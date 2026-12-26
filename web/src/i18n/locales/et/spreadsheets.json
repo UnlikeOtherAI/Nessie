@@ -30,15 +30,44 @@
         "Arvutustabeli tüpiseeritud veergudega loendina kasutamiseks vali <strong>Make a table from this</strong>. <tables>Impordi see Tablesisse</tables>, et töötada eraldi koopiaga selle viimati salvestatud versioonist."
       ]
     },
+    "openFile": {
+      "title": "Ava fail, mis on juba dokumentides",
+      "text": [
+        "Fail .xlsx, .csv või .tsv võib olla dokumentides failina, mitte tabelina, näiteks vestlusest salvestatuna. Seda saab seal lugeda ja muutmiseks muuta tabeliks."
+      ],
+      "steps": [
+        "Ava faili menüü või ava fail.",
+        "Vali <strong>Ava tabelina</strong>. Nessie loeb faili ja avab samas kaustas uue tabeli."
+      ],
+      "after": [
+        "Algne fail jääb oma kohale muutmata. See erineb arvutist faili toomisest: see teeb tabeli kohe. Et valida fail ühte kausta, klõpsa kausta tühjal alal paremklõpsuga ja vali <strong>Failist .xlsx, .csv või .tsv</strong>.",
+        "Pead saama kausta muuta. Vana fail .xls korral on valik hall: salvesta see .xlsx-ina ja laadi see üles."
+      ]
+    },
     "edit": {
       "title": "Tööta ruudustikus",
       "items": [
         "<strong>Valemid ja vormindus.</strong> Valemid, arvuvormingud, fondid, värvid, ääred, külmutatud read ja veerud ning mitu lehte ühes spreadsheetis töötavad kõik. <strong>Vorming</strong> näitab või peidab vormindustööriistariba.",
         "<strong>Sorteeri.</strong> Vali vahemik ja vajuta <strong>Sorteeri…</strong>. Sorteeri ühe või mitme veeru järgi ning märgi <strong>Andmetel on päisereal</strong>, et pealkirjad jääksid üles.",
-        "<strong>Filter.</strong> <strong>Filter</strong> lisab filtri igale veerule. Filtreeri märgitud väärtuste või tingimuse järgi, näiteks <strong>Suurem kui</strong> või <strong>Tekst sisaldab</strong>. Ruudustikust ülal olev riba loetleb kasutusel olevad filtrid; <strong>Tühjenda kõik</strong> eemaldab need.",
+        "<strong>Filter.</strong> <strong>Filter</strong> lisab filtri igale veerule. Filtreeri märgitud väärtuste või tingimuse järgi, näiteks <strong>Suurem kui</strong> või <strong>Tekst sisaldab</strong>. Ruudustiku kohal olev riba loetleb kasutusel olevad filtrid; <strong>Tühjenda kõik</strong> eemaldab need. Pärast väärtuste muutmist kontrollib <strong>Rakenda uuesti</strong> read filtritega uuesti.",
         "<strong>Otsi ja asenda.</strong> Otsi seda lehte, kõiki lehti või vahemikku, valikutega sobitada suurtäht, sobitada terved lahtrid, otsida valemite seest või kasutada regulaarseid avaldisi.",
         "<strong>Täisekraan.</strong> Täidab akna ruudustikuga.",
         "<strong>Telefonis või tahvlis.</strong> Rakendustes puuduta lahtrit, et see valida, ja puuduta uuesti, et seda muuta. Vahemiku valimiseks lohista ümaraid pidemeid või puuduta päist, et valida terve rida või veerg. Valemi kirjutamise ajal lisab lahtri puudutamine selle aadressi. Veeru laiuse muutmiseks vali veerg ja lohista selle päises olevat pidet."
+      ]
+    },
+    "formulas": {
+      "title": "Kasuta valemeid ja mitut lehte",
+      "text": [
+        "Kirjuta valem lahtrisse või ruudustiku kohal olevasse valemiribasse, alustades märgiga =. See võib viidata lahtritele teistel lehtedel."
+      ],
+      "items": [
+        "<strong>Brauseris.</strong> Allservas olevad sakid on lehed. Lisa uus plussnupuga ja nimeta sakk ümber topeltklõpsuga.",
+        "Paremklõpsa sakil või vajuta selle noolt, et viia leht vasakule või paremale, nimetada see ümber, muuta selle värvi, dubleerida, peita või kustutada. Viimast nähtavat lehte ei saa peita ega kustutada.",
+        "Plussnupu kõrval olev lehtede loendi nupp loetleb kõik lehed. Vali seal peidetud leht, et see uuesti nähtavale tuua.",
+        "<strong>Rakendustes.</strong> <strong>Lehed</strong> ruudustiku all sisaldab valikuid <strong>Lisa leht</strong>, <strong>Nimeta ümber…</strong>, <strong>Dubleeri</strong>, <strong>Sakivärv</strong>, <strong>Liiguta vasakule</strong>, <strong>Liiguta paremale</strong>, <strong>Peida</strong>, <strong>Näita</strong> ja <strong>Kustuta</strong>."
+      ],
+      "after": [
+        "Rakendused ei arvuta valemeid ise. Seal kirjutatud valem kuvatakse nii, nagu sa selle kirjutasid, kuni Nessie saadab tulemuse tagasi, seega kuni see hetk, kui oled võrguühenduseta, jääb see nii."
       ]
     },
     "together": {

@@ -8,17 +8,23 @@
   "where": {
     "title": "Kde ju nájdete",
     "items": [
-      "Otvorte <strong>Kanály</strong>. <strong>Doručená pošta</strong> je prvá časť ponuky, nad položkami <strong>S hviezdičkou</strong>, <strong>Projekty</strong>, <strong>Kanály</strong> a <strong>Priame správy</strong>.",
+      "Otvorte <strong>Kanály</strong>. <strong>Doručená pošta</strong> je prvá sekcia ponuky, nad <strong>S hviezdičkou</strong>, <strong>Projekty</strong>, <strong>Zdieľané kanály</strong> a <strong>Priame správy</strong>.",
       "<strong>Vlákna</strong> a neprečítané správy sú teraz v <strong>Doručenej pošte</strong>, nie v samostatných riadkoch navrchu ponuky. Staré odkazy na poštu, vlákna a neprečítané správy sa otvoria tam.",
-      "V <strong>Vaše nastavenia</strong> → <strong>Pripojené účty</strong> alebo <strong>Administrácia</strong> → <strong>E-mailové adresy</strong> zvoľte <strong>Otvoriť poštu</strong>."
+      "V <strong>Vaše nastavenia</strong> → <strong>Pripojené účty</strong> alebo <strong>Administrácia</strong> → <strong>E-mailové adresy</strong> zvoľte <strong>Otvoriť poštu</strong>.",
+      "Keď je schránka pripojená, rovnaká pošta je aj pod <clients>Clients</clients> › <strong>Schránky</strong> › <strong>Všetky</strong>."
     ]
   },
   "connect": {
     "title": "Pripojenie e-mailového účtu",
+    "text": [
+      "Môžete začať z <strong>Vaše nastavenia</strong> → <strong>Pripojené účty</strong> → <strong>E-mail</strong> → <strong>Pripojiť schránku</strong>, alebo z <strong>Clients</strong> › <strong>Schránky</strong> cez <strong>Pripojiť schránku</strong>. Kým nie je pripojená žiadna schránka, <strong>Pripojiť e-mail</strong> sa zobrazí aj pod <strong>Doručená pošta</strong> v <strong>Kanály</strong>."
+    ],
     "steps": [
-      "Vedľa <strong>Doručenej pošty</strong> stlačte <strong>+</strong> a zvoľte <strong>Pripojiť schránku</strong>.",
-      "Vyberte Gmail, Microsoft 365 alebo inú adresu. Pri Gmaile a Microsoft 365 sa prihlásite u poskytovateľa. Ostatné adresy používajú svoje servery IMAP a SMTP a heslo.",
-      "Schránka sa zobrazí pod <strong>Doručenou poštou</strong>. V jej ponuke <strong>⋯</strong> nájdete <strong>Nastavenia schránky</strong> a <strong>Synchronizovať</strong>."
+      "Ak sa vás opýtajú <strong>Kde je váš e-mail?</strong>, vyberte <strong>Gmail</strong>, <strong>iCloud Mail</strong> alebo <strong>Iná e-mailová adresa</strong>. Inak zadajte svoju e-mailovú adresu a stlačte <strong>Pokračovať</strong>. Nessie vyhľadá nastavenia.",
+      "Pri Google alebo Microsoft sa bezpečne prihláste u poskytovateľa. Pri ostatných adresách zadajte heslo. Niektorí poskytovatelia, vrátane iCloud, vyžadujú heslo pre aplikáciu, ktoré vytvoríte vo svojom účte u daného poskytovateľa.",
+      "Ak chcete, pomenujte pripojenie a potom stlačte <strong>Pripojiť</strong>.",
+      "Ak sa nastavenia nedajú nájsť, zadajte <strong>Poštový server</strong>, alebo vyberte <strong>Zadať všetky nastavenia</strong> a vyplňte <strong>E-mail</strong>, <strong>Používateľské meno</strong>, <strong>Heslo</strong> a príchodzí a odchodný <strong>Poštový server</strong>, <strong>Port</strong> a <strong>Zabezpečenie</strong>. Porty a zabezpečenie nechajte na <strong>Automaticky</strong>, aby sa vyskúšali štandardné. Podporované sú len šifrované spojenia.",
+      "Schránka sa zobrazí pod <strong>Doručená pošta</strong>. Ak chcete vybrať, ktorí agenti ju môžu používať, otvorte jej stránku účtu cez <strong>Vaše nastavenia</strong> → <strong>Pripojené účty</strong> a prejdite na <strong>Agenti s prístupom</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Agent číta schránku až po tom, čo k nej dostane prístup.",
       "Čo agent prečíta zo schránky <strong>Iba vy</strong>, sa kolegom neukazuje.",
       "Presun do koša sa dá vrátiť z priečinka <strong>Kôš</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Upravte, otestujte alebo odpojte schránku",
+    "items": [
+      "Otvorte stránku účtu schránky cez <strong>Vaše nastavenia</strong> → <strong>Pripojené účty</strong>. Tieto ovládacie prvky slúžia pre poštové servery, ktoré ste zadali s heslom.",
+      "<strong>Upraviť</strong> mení názov, heslo alebo servery a pred uložením overí nové prihlásenie. Heslo nechajte prázdne, ak ho chcete zachovať.",
+      "<strong>Otestovať</strong> overí pripojenie a povie <strong>Pripojenie k schránke funguje.</strong>, alebo prečo nie.",
+      "<strong>Odpojiť</strong> okamžite odoberie prístup vašim agentom. Nič v samotnej schránke sa nemení.",
+      "Schránku osobného účtu spravuje človek, ktorý ju pripojil. Pri zdieľanej schránke to robí vlastník alebo správca."
+    ]
+  },
+  "problems": {
+    "title": "Keď schránka potrebuje pozornosť",
+    "text": [
+      "Výstražná značka s textom <strong>Vyžaduje pozornosť</strong> sa zobrazí pri schránke v ponuke. V <strong>Schránky</strong> môže schránka zobrazovať <strong>Odhlásený</strong> s <strong>Znova pripojiť</strong>, alebo <strong>Skontrolovať nastavenia schránky</strong>, keď je prístup k pošte vypnutý alebo čítanie nie je povolené."
+    ],
+    "items": [
+      "<strong>Prihláste sa znova, aby sa obnovila synchronizácia.</strong>: znova pripojte schránku.",
+      "<strong>Synchronizácia schránky je vypnutá.</strong> alebo <strong>Táto schránka nedovoľuje čítanie.</strong>: skontrolujte nastavenia schránky.",
+      "Obmedzenie počtu požiadaviek alebo časový limit u poskytovateľa: chvíľu počkajte a obnovte stránku.",
+      "Ak sa zobrazí, že sa zmenilo zobrazenie priečinka, obnovte stránku. Ak poskytovateľ nepodporuje filter vyhľadávania, odstráňte ho.",
+      "Odmietnuté heslo alebo odmietnuté zabezpečené spojenie sa zobrazí počas pripájania alebo testu. Skontrolujte heslo alebo použite heslo pre aplikáciu.",
+      "Ak vaša organizácia nedovoľuje tejto aplikácii prístup k e-mailu, opýtajte sa správcu e-mailu."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Koncepty Gmailu, ktoré potrebujú Gmail",
+    "items": [
+      "Koncept Gmailu s prílohami alebo s obsahom, ktorý Nessie nemôže bezpečne upraviť, musí odoslať Gmail. Použite <strong>Otvoriť Gmail na odoslanie tohto konceptu</strong>.",
+      "Ak môže byť staršia verzia už konceptom Gmailu, obnovte pôvodný text, alebo pred odoslaním svojich úprav vyberte <strong>Vytvoriť nový koncept Gmailu</strong>.",
+      "Ak sa aktualizácia konceptu alebo odoslanie nedá potvrdiť, pozrite sa do konceptov alebo odoslanej pošty v Gmaile. Nessie to neodošle znova. Potom napíšte nový e-mail."
     ]
   }
 }

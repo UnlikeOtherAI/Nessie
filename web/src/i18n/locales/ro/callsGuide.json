@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Porniți un apel video dintr-o conversație, iar Nessie sună persoanele din ea. Apelul propriu-zis rulează în serviciul de întâlniri pe care îl folosește echipa dvs.: Google Meet, Jitsi sau Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "text": [
+      "Deschideți un canal sau un mesaj direct și apăsați <strong>Porniți un apel</strong> în antet. Cât timp rulează un apel, același buton spune <strong>Alăturați-vă apelului</strong>. Puteți cere și Asistentului dvs. personal să pornească un apel."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Trebuie să fiți membru al conversației, iar aceasta trebuie să aibă cel puțin o altă persoană. O notă pentru dvs. nu are buton de apel.",
+      "Într-o conversație cu un agent, butonul este <strong>Sunați asistentul</strong>, adică un apel vocal cu agentul. Vedeți <voice>apelurile vocale</voice>.",
+      "Echipa dvs. are nevoie de un serviciu de apeluri, iar unele servicii cer ca și contul dvs. să fie conectat. Vedeți secțiunile de mai jos."
+    ]
+  },
+  "start": {
+    "title": "Porniți un apel",
+    "steps": [
+      "Deschideți conversația și apăsați <strong>Porniți un apel</strong>.",
+      "Fereastra <strong>Apel pornit</strong> arată serviciul folosit și <strong>Se așteaptă răspunsurile</strong> cât timp ceilalți sunt sunați.",
+      "Apăsați <strong>Alăturați-vă apelului</strong> ca să deschideți întâlnirea. <strong>Copiați linkul</strong> copiază adresa ei."
+    ],
+    "items": [
+      "<strong>Răspunsuri</strong> arată fiecare persoană ca <strong>Se așteaptă răspunsul</strong>, <strong>Acceptată</strong>, <strong>Refuzată</strong>, <strong>Pierdut</strong> sau <strong>Cancelled</strong>.",
+      "<strong>Anulați apelul</strong> oprește sunatul înainte ca cineva să se fi alăturat. <strong>Încheie apelul</strong> termină un apel aflat în desfășurare.",
+      "Un canal are câte un singur apel odată. Dacă unul rulează deja, <strong>Apel deja în desfășurare</strong> oferă <strong>Alăturați-vă apelului existent</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Răspundeți sau refuzați un apel",
+    "text": [
+      "Toți ceilalți din conversație sunt sunați. O fereastră <strong>Apel primit</strong> apare pe orice ecran Nessie pe care îl au deschis, cu sonerie, iar telefonul sau browserul lor poate afișa o alertă."
+    ],
+    "steps": [
+      "Citiți cine a pornit apelul și în ce canal.",
+      "Apăsați <strong>Acceptă</strong> ca să deschideți întâlnirea sau <strong>Refuză</strong> ca să spuneți că nu vă alăturați."
+    ],
+    "after": [
+      "Soneria rămâne tăcută în timpul modului Focus și al orelor liniștite. Dacă apelul este deja deschis, fereastra spune asta, iar dvs. vă puteți alătura în continuare din link."
+    ]
+  },
+  "missed": {
+    "title": "Găsiți un apel pierdut",
+    "text": [
+      "Un apel sună 45 de secunde, dacă instalarea dvs. nu este setată altfel. Dacă nimeni nu acceptă în acest timp, apelul este marcat ca pierdut: apare un mesaj <strong>Apel pierdut</strong> în canal, iar persoanele care nu au răspuns primesc o alertă. Linkul rămâne disponibil cât timp întâlnirea încă rulează."
+    ]
+  },
+  "provider": {
+    "title": "Alegeți serviciul de apeluri",
+    "text": [
+      "Un proprietar sau administrator al organizației alege serviciul pentru fiecare echipă. O echipă nouă pornește cu Google Meet, deci până când cineva o schimbă, persoana care pornește un apel are nevoie de un cont Google conectat."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong>, apoi <strong>Teams</strong>, și alegeți echipa.",
+      "La <strong>General</strong>, găsiți <strong>Apeluri</strong>.",
+      "Alegeți serviciul. Apelurile noi din echipa aceea îl folosesc."
+    ],
+    "after": [
+      "Jitsi nu are nevoie de cont. Google Meet și Microsoft Teams sunt oferite doar când instalarea dvs. Nessie a fost configurată pentru ele."
+    ]
+  },
+  "connect": {
+    "title": "Conectați Google sau Microsoft",
+    "text": [
+      "Când echipa dvs. folosește Google Meet sau Microsoft Teams, persoana care pornește apelul are nevoie de propriul cont conectat, pentru că întâlnirea se creează în acel cont. Persoanele invitate au nevoie doar de link."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Dacă Nessie vă cere, apăsați <strong>Conectați Google</strong> și permiteți crearea linkurilor Google Meet. Vedeți <accounts>conturile conectate</accounts>.",
+      "<strong>Microsoft Teams.</strong> Apăsați <strong>Conectați Microsoft</strong>. Întâlnirile Teams necesită un cont de la serviciu sau de la școală. Fiecare întâlnire este rezervată pe o oră și se poate intra și după aceea.",
+      "Dacă ați conectat mai multe conturi Microsoft, deconectați-l pe cel care nu doriți să fie folosit."
+    ]
+  },
+  "meetings": {
+    "title": "Citiți un card de întâlnire",
+    "text": [
+      "O întâlnire pe care un agent o postează într-o conversație apare ca un card marcat <strong>Online</strong> sau <strong>În persoană</strong>. Numără răspunsurile ca <strong>Acceptată</strong>, <strong>Refuzată</strong>, <strong>Poate</strong> și <strong>Fără răspuns</strong>. Ca să programați singur o întâlnire, folosiți <calendar>calendarul echipei</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Apel",
+        "meaning": "Un apel video live, pornit dintr-o conversație."
+      },
+      {
+        "term": "Serviciu de apeluri",
+        "meaning": "Google Meet, Jitsi sau Microsoft Teams, unde are loc întâlnirea."
+      },
+      {
+        "term": "Sunare",
+        "meaning": "Scurtul interval în care ceilalți sunt întrebați dacă acceptă sau refuză."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Nessie creează linkul și se ocupă de sunare. Întâlnirea se deschide în serviciul de apeluri, deci Nessie nu transmite și nu înregistrează sunetul sau imaginea ei. Înregistrarea, dacă există, este o funcție a acelui serviciu.",
+      "Nessie ține o evidență a celor invitați la un apel și a modului în care au răspuns.",
+      "Ca să vorbiți cu un agent prin voce, vedeți <voice>apelurile vocale</voice>."
+    ]
+  }
+}

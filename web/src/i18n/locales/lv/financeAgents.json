@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Ko aģenti un savienotās programmas var darīt ar Finanses",
+    "text": [
+      "Nessie aģenti var sagatavot finanšu darbu no jūsu pasta, failiem un grāmatvedības sistēmas. Programma, ko pievienojat, piemēram, Claude vai ChatGPT, var lasīt jūsu Finanses ierakstus un sagatavot izmaiņas. Viss, kas apstiprina naudas kustību, gaida cilvēku, ja vien neesat devis programmai atļauju lemt par apstiprinājumiem jūsu vietā."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "Pieprasījumi apstiprināšanai atrodas Finanses lapā ierakstam, ko tie mainītu: skatiet <approvals>Pārskatiet un apstipriniet pieprasījumu</approvals>.",
+      "Aģents <strong>CFO</strong> atrodas sadaļā <strong>Admin</strong> › <strong>Aģenti</strong> › <strong>Iebūvētie</strong>.",
+      "Xero atrodas sadaļā <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Pieņemiet Finanses noteikumus un pārbaudiet savu Finanses piekļuvi: skatiet <finance>Finanses: sāciet šeit</finance>. Aģents vai programma nekad nesaņem vairāk piekļuves, nekā persona, kuras vārdā tā darbojas."
+    ]
+  },
+  "approvals": {
+    "title": "Pārskatiet un apstipriniet pieprasījumu",
+    "text": [
+      "Kad savienota programma sagatavo naudas ierakstu, apstiprinājumu vai izsniegtu dokumentu, nekas nemainās, kamēr persona to neapstiprina. Programma parasti dod saiti uz pieprasījumu."
+    ],
+    "items": [
+      "<strong>Kases grāmatas apstiprinājumi</strong>: sadaļā <cash>Konti, Darījumi, darījums, kvīts vai ieplānotais ieraksts</cash> un sadaļā <bank>banku saskaņošana</bank> izrakstu un atbilstības pieprasījumiem.",
+      "<strong>Saistību apstiprinājumi</strong>: sadaļā <suppliers>piegādātājs vai rēķins</suppliers>.",
+      "<strong>Virsgrāmatas apstiprinājumi</strong>: sadaļā <ledger>Vispārējā virsgrāmata</ledger>.",
+      "Rēķini, kredītrēķini, pierādījumi, PDF nosūtīšana e-pastā, saņemtie maksājumi, sadalījumi, atmaksas, strīdi, izdevējs un numuru sērijas: sadaļā <invoicing>šī melnraksta, dokumenta, maksājuma vai izdevēja iestatījuma lapa</invoicing>.",
+      "Xero grāmatu īpašums: sadaļā <strong>Īpašumtiesību pieprasījumi</strong> <strong>Apps</strong> › <strong>Xero</strong> › <strong>Pārskats</strong>."
+    ],
+    "after": [
+      "Atveriet pieprasījumu un pārbaudiet summas, kontus, datumus, piegādātāju vai klientu un failus, ko tas rāda. Izvēlieties <strong>Apstiprināt</strong>, lai to izpildītu, vai <strong>Noraidīt</strong>. Pēc tam pieprasījumā rakstīts <strong>Apstiprināts</strong> vai <strong>Noraidīts</strong>; pieprasījums, kas tika atsaukts vai palika pārāk ilgi, rāda <strong>Cancelled</strong> vai <strong>Beidzies</strong>.",
+      "Apstiprināšanai nepieciešama tā pati Finanses atļauja, kāda vajadzīga darbības veikšanai pašam. Pārskaitījuma apstiprināšana atjauno tikai kases grāmatu un nenosūta naudu."
+    ]
+  },
+  "connectXero": {
+    "title": "Savienojiet Xero",
+    "text": [
+      "Xero ir izvēles: Finanses Nessie darbojas arī bez tā. Savienojiet to, kad vēlaties, lai aģents strādātu jūsu Xero grāmatās."
+    ],
+    "steps": [
+      "Atveriet <strong>Apps</strong> › <strong>Xero</strong> un izvēlieties <strong>Savienot</strong>.",
+      "Pieteikieties Xero pats un izvēlieties organizāciju.",
+      "Atveriet aģentu, kuram jāizmanto Xero, un tā cilnē <strong>Rīki</strong> atļaujiet Xero rīkus, kas tam nepieciešami."
+    ],
+    "after": [
+      "Xero rīki lasa organizāciju, kontu plānu, nodokļu likmes, kontaktpersonas un piegādātāju rēķinus. Tie var izveidot kontaktpersonas, izveidot un rediģēt piegādātāju rēķinu melnrakstus un pievienot rēķinam failu līdz 10 MB. Šie rīki neapstiprina un nemaksā rēķinus. Kopīgā savienojumā katra persona pieslēdzas ar savu Xero kontu."
+    ]
+  },
+  "books": {
+    "title": "Pasakiet, kura komanda pieder Xero grāmatas",
+    "text": [
+      "Īpašumtiesību deklarācija rezervē Xero organizācijas pārdošanas ierakstus vienai Nessie komandai. Tā nevienam neļauj lasīt vai mainīt šos ierakstus, un aģentiem tā nav vajadzīga, lai izmantotu Xero rīkus. Jums komandai vajadzīga Finanses grāmatu atļauja Skatīt un Admin; ja tādas nav, lapa piedāvā <strong>Piekļuves noteikumi</strong>."
+    ],
+    "steps": [
+      "Atveriet <strong>Apps</strong> › <strong>Xero</strong> › <strong>Pārskats</strong> un sadaļā <strong>Grāmatu īpašums</strong> izvēlieties <strong>Savienojums</strong>.",
+      "Izvēlieties <strong>Pārskatīt īpašumtiesības</strong> un pārbaudiet komandu, Xero grāmatas un savienojumu.",
+      "Atzīmējiet <strong>Apstiprinu, ka visi attiecīgie pārdošanas ieraksti šajās Xero grāmatās pieder šai Nessie komandai.</strong> Izvēlieties <strong>Saglabāt deklarāciju</strong>, pēc tam <strong>Apstiprināt īpašumtiesības</strong>."
+    ],
+    "after": [
+      "Vienā instalācijā tās pašas Xero grāmatas var turēt tikai viena Nessie komanda. <strong>Atsaukt deklarāciju</strong> to beidz; vēsture tiek saglabāta."
+    ]
+  },
+  "cfo": {
+    "title": "Liekiet CFO aģentu strādāt",
+    "text": [
+      "<strong>CFO</strong> ir iebūvēts grāmatvedības aģents. Tas atjauno un uztur uzņēmuma grāmatas no reāliem ierakstiem, piemēram, pasta, pasūtījumu vēstures no veikala un jūsu pievienotās grāmatvedības sistēmas. Tas nav grāmatvedis vai nodokļu konsultants."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Aģenti</strong> › <strong>Iebūvētie</strong>, izvēlieties <strong>CFO</strong> un <strong>Atvērt sarunu</strong>.",
+      "Norādiet, kuram uzņēmumam, periodam, grāmatvedības sistēmai un valstīm darbs attiecas.",
+      "Atbildiet, vai vēlaties tikai melnrakstus, kas sagatavo ierakstus jūsu pārskatīšanai, vai pilnu ierakstu sagatavošanu, kas veic arī grāmatvedības soļus, par kuriem vienojaties.",
+      "Atbildiet uz tā jautājumiem, kad tie rodas. Tas ieraksta jūsu lēmumus noteikumu krājumā, lai neprasītu divreiz, un uztur katra pirkuma reģistru."
+    ],
+    "after": [
+      "Pirms darba sākšanas CFO pārbauda jūsu valsts pašreizējos noteikumus un norāda savus avotus. Pirms izmantošanas tam otrs aģents pārrēķina tā skaitļus. Pirms jebkāda maksājuma tas parāda maksājuma saņēmēju, summu, valūtu, kontu un mērķi un gaida jūsu atbildi. Tas ir norādījums, ko tas ievēro, nevis bloķējums programmatūrā, tādēļ pārbaudiet, kam tam ir piekļuve. Tas nepierakstās kā jūs un neiesniedz nodokļu deklarācijas; to dara jūs vai jūsu grāmatvedis.",
+      "Lai tam dotu pastāvīgus noteikumus, publicējiet dokumentu ar nosaukumu <strong>finance.md</strong> dokumentu telpā, ko jūsu komanda var redzēt. Projekta <strong>finance.md</strong> aizstāj komandas. Turiet to īsu: ielādējas tikai garas versijas sākums."
+    ]
+  },
+  "files": {
+    "title": "Jautājiet aģentam par savu finanšu skaitļiem",
+    "text": [
+      "Nessie aģenti, arī CFO, nevar lasīt vai mainīt ierakstus Finanses lapās. Dodiet tiem failu."
+    ],
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Pārskati</strong>, izvēlieties periodu un <strong>Piemērot periodu</strong>.",
+      "Zem <strong>Grāmatveža eksports</strong> izvēlieties <strong>Iesaldēt eksportu</strong> un lejupielādējiet <strong>CSV</strong>.",
+      "Pievienojiet failu privātā sarunā ar aģentu un uzdodiet savu jautājumu, piemēram, kuri rēķini ir nokavēti vai kopsavilkumu pa piegādātājiem."
+    ],
+    "after": [
+      "Eksports attiecas uz izvēlēto periodu un uzskaita visas sadaļas, ko tas izlaida, tāpēc norādiet, kuru periodu domājat. Ikviens, kas var lasīt sarunu, var atvērt failu."
+    ]
+  },
+  "programs": {
+    "title": "Izmantojiet finanses no savienotas programmas",
+    "text": [
+      "Pievienojiet Claude, ChatGPT vai citu programmu, kā aprakstīts <connect>Savienojiet lietotni ar Nessie</connect>. Tā darbojas vienā komandā vienlaikus, kā jūs."
+    ],
+    "terms": [
+      {
+        "term": "Lasīt Finanses",
+        "meaning": "Programma var lasīt kases grāmatu, kvītis, bankas izrakstus, pārskatus, rēķinu melnrakstus, rēķinus, kredītrēķinus un maksājumus, ko atļauj jūsu tiesības. Klientu dati prasa arī <strong>Lasīt Klienti</strong>."
+      },
+      {
+        "term": "Sagatavot Finanses ierakstus",
+        "meaning": "Tā var saglabāt kvītis, piegādātājus, kategorijas, ieplānotos ierakstus, sasaistes, pārskatu iestatījumus, eksportus un rēķinu melnrakstus, un sagatavot pieprasījumus, ko apstiprināsiet jūs."
+      },
+      {
+        "term": "Lemt apstiprinājumus jūsu vietā",
+        "meaning": "Tā var apstiprināt vai noraidīt pieprasījumus jūsu vārdā, arī Finanses pieprasījumus. Atstājiet to izslēgtu, ja vēlaties, lai katru naudas ierakstu apstiprina jūs."
+      }
+    ],
+    "after": [
+      "Ja ir ieslēgti tikai Lasīt Finanses un Sagatavot Finanses ierakstus, šie darbi paliek pie cilvēka: naudas ierakstīšana, kvītis ievietošana vai anulēšana, izraksta parakstīšana, piegādātāju rēķini un to maksājumi, virsgrāmatas ieraksti un perioda slēgšana, kā arī rēķinu izrakstīšana un nosūtīšana e-pastā. Programma tiem atver pieprasījumu.",
+      "Pārlūkprogrammas palīgs Finanses lapā redz tikai lapas nosaukumu un Finanses navigāciju, nevis jūsu ierakstus."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Gaida",
+        "meaning": "Gaida personas lēmumu."
+      },
+      {
+        "term": "Apstiprināts",
+        "meaning": "Persona piekrita, un izmaiņa tika veikta."
+      },
+      {
+        "term": "Noraidīts",
+        "meaning": "Pieprasījums tika noraidīts; nekas nemainījās."
+      },
+      {
+        "term": "Beidzies",
+        "meaning": "Neviens nelēma laikā."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Finanses ieraksti pieder izvēlētajai komandai, un neviens pieprasījums nepāriet citai komandai.",
+      "Nessie nepārvieto naudu. Maksājuma ierakstīšana vai pārskaitījuma apstiprināšana maina tikai grāmatas.",
+      "Pirms paļaujaties uz aģenta sagatavotajiem skaitļiem vai tos tālāk sūtāt, pārbaudiet tos."
+    ]
+  }
+}

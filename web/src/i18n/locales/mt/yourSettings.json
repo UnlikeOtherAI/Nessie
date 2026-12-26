@@ -15,24 +15,29 @@
         "Fuq iOS u Android, agħżel it-tim tiegħek qabel tiftaħ <strong>Amministrazzjoni</strong>. Jekk ma tarax din l-għażla, fittex taħt <strong>Aktar</strong>. Il-permessi tiegħek f’dak it-tim jiddeterminaw liema settings tista’ tibdel."
       ],
       "items": [
-        "<strong>Profil</strong> — kif tidher.",
-        "<strong>Kontijiet konnessi</strong> → <strong>Email</strong> — il-kontijiet tal-email u tal-kalendarju tiegħek, u x’jara t-tim tiegħek mill-kalendarju tiegħek.",
-        "<strong>Dehra</strong> — kuluri, navigazzjoni, daqs tat-test u settings oħra tal-wiri.",
-        "<strong>Notifiki</strong> — liema notifiki jitwasslu u meta.",
-        "<strong>Sigurtà</strong> → <strong>Ċwievet tal-aċċess</strong> — ċwievet u dettalji tad-dħul issejvjati għall-integrazzjonijiet."
+        "<strong>Profil</strong>: ir-ritratt tiegħek, l-status, kif tidher, in-numru tat-telefon tiegħek u l-għażliet tan-notifiki tiegħek.",
+        "<strong>Notifiki</strong>: liema notifiki jiġu kkonsenjati u meta.",
+        "<strong>Dehra</strong>: temi, navigazzjoni, daqs tat-test u ritratti tal-aġenti.",
+        "<strong>Status</strong>: x’qed tagħmel, murija ħdejn ismek, u l-iskedi tiegħu.",
+        "<strong>Google</strong>: il-kontijiet Google tiegħek u dak li Nessie tista’ taċċessa fihom.",
+        "<strong>Kontijiet konnessi</strong>: il-kontijiet tal-email, tal-chat, tal-għodda tal-proġetti, tal-browser, tal-AI u tal-apps tiegħek.",
+        "<strong>Il-kompjuters tiegħek</strong>: il-kompjuters li konnettjaw. Ara <computers>Nessie Computer</computers>.",
+        "<strong>Sigurtà</strong>: iċ-ċwievet tal-aċċess tiegħek, is-sessjonijiet u l-programmi ffirmati bħalek."
+      ],
+      "after": [
+        "Gwest ta’ tim ma jarax <strong>Google</strong>, <strong>Kontijiet konnessi</strong> jew <strong>Il-kompjuters tiegħek</strong>."
       ]
     },
     "appearance": {
       "title": "Ibdel kif tidher Nessie",
       "items": [
-        "Iftaħ <strong>Settings tiegħek</strong> → <strong>Dehra</strong> → <strong>Kuluri</strong> biex tagħżel <strong>Tema</strong> għall-kont tiegħek.",
-        "It-tema <strong>Classic</strong> issegwi l-issettjar tal-wiri tat-telefon: sfond griż skur fil-modalità skura u abjad fil-modalità ċara.",
+        "Iftaħ <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Dehra</strong> → <strong>Kuluri</strong> biex tagħżel <strong>Tema</strong> għall-kont tiegħek. Ara <themes>Agħżel tema</themes>.",
         "Taħt <strong>Stili</strong>, agħżel id-<strong>Daqs tat-test</strong> jew l-<strong>Istil tan-navigazzjoni</strong> tiegħek. <strong>Klassiku</strong> jelenka l-konverżazzjonijiet tal-aġent ħdejn iċ-chat. <strong>Siġra</strong> telenkahom taħt l-aġent fil-menu tax-xellug u tiftaħ id-dokumenti bħala siġra.",
         "Fejn l-app tappoġġjaha, ibdel l-<strong>Ikona tal-app</strong> taħt <strong>Stili</strong>.",
         "Biex tibdel il-lingwa ta’ Nessie, iftaħ il-menu tal-kont tiegħek u agħżel <strong>Lingwa</strong>."
       ],
       "after": [
-        "<strong>Ritratti tal-aġenti</strong> turi s-settings tar-ritratti tat-tim. Is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jbiddluhom għat-tim."
+        "<strong>Ritratti tal-aġenti</strong> jissettja kif jinġibdu l-aġenti tat-tim tiegħek. Ara <portraits>ritratti tal-aġenti</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Iftaħ <strong>Settings tiegħek</strong> → <strong>Notifiki</strong>. L-istess kontrolli jinsabu fuq <strong>Profil</strong>. Il-bidliet jissejvjaw hekk kif tagħmilhom."
       ],
       "items": [
-        "Taħt <strong>Push</strong>, uża <strong>Push attivat</strong> biex tikkontrolla t-twassil. Taħt <strong>Innotifikani dwar</strong>, agħżel it-tipi li trid, bħal <strong>Messaġġi tal-kanali</strong> jew <strong>Mentions</strong>. Itfi <strong>Uri t-test tal-messaġġ</strong> biex iżżomm it-test tal-messaġġ barra min-notifiki push. Fin-notifiki dwar messaġġi diretti, l-isem tal-konverżazzjoni jidher biss jekk ikun differenti minn isem il-mittent.",
+        "Taħt <strong>Push</strong>, uża <strong>Push attiv</strong> biex tikkontrolla l-kunsinna, u agħżel it-tipi taħt <strong>Ibagħtli notifika dwar</strong>. Ara <kinds>x’jibgħat kull tip</kinds>.",
+        "Itfi <strong>Uri t-test tal-messaġġ</strong> biex it-test tal-messaġġi jibqa’ barra mill-notifiki push. Notifiki ta’ messaġġi diretti juru biss l-isem tal-konverżazzjoni meta jkun differenti mill-isem tal-bagħat.",
         "Meta jintwera t-test tal-messaġġi, in-notifiki għal tweġibiet ta’ aktar minn 20 kelma jistgħu juru sommarju ta’ linja waħda miktub mill-aġent. Għal tweġibiet iqsar jintwera t-test tal-messaġġ.",
         "Ixgħel <strong>Sigħat kwieti</strong> u agħżel <strong>Bidu</strong>, <strong>Tmiem</strong> u <strong>Żona tal-ħin</strong> biex tikkalma t-twassil skont skeda.",
         "Għal pawża fuq it-tagħmir Nessie kollu tiegħek, uża <strong>Modalità Fokus</strong> → <strong>Pawża d-distrazzjonijiet</strong>. Din tqiegħed f’pawża notifiki push, badges tal-app u enfasi mhux moqrija sakemm titfiha.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Qabbad kalendarju ta’ Microsoft",
       "text": [
-        "Il-kalendarju tiegħek jista’ jkun ta’ Google jew ta’ Microsoft. Kalendarju ta’ Google jitqabbad f’<strong>Kalendarju u Meet</strong>. Għal Microsoft:"
+        "Il-kalendarju tiegħek jista’ jkun Google jew Microsoft. Kalendarju ta’ Google jiġi konness fuq <googleGuide>L-impostazzjonijiet tiegħek → Google</googleGuide>. Għal Microsoft:"
       ],
       "steps": [
         "F’<strong>Email</strong>, agħfas <strong>Qabbad kaxxa postali</strong>, agħżel <strong>Microsoft</strong> u idħol. Il-kont jitqabbad għall-email.",
@@ -150,6 +156,9 @@
       "title": "Ċwievet tal-aċċess",
       "text": [
         "<strong>Sigurtà</strong> → <strong>Ċwievet tal-aċċess</strong> jelenka ċ-ċwievet u d-dettalji tad-dħul issejvjati għall-integrazzjonijiet: tiegħek u dawk tal-organizzazzjoni, tat-tim fejn taħdem u tal-proġetti tiegħu. Il-valuri tagħhom jibqgħu fil-kaxxaforti."
+      ],
+      "after": [
+        "Biex iżżid, tirrevoka jew tillimita ċavetta, ara <security>Sigurtà u dħul</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Il-kulur tiegħek, kif isejħulek l-aġenti u x’jara t-tim tiegħek mill-kalendarju tiegħek japplikaw f’organizzazzjoni waħda. F’organizzazzjoni oħra terġa’ tagħżel.",
         "Kont ta’ Google jew ta’ Microsoft jappartjeni lit-tim fejn qabbadtu."
+      ]
+    },
+    "photo": {
+      "title": "Ibdel ir-ritratt tal-profil tiegħek",
+      "steps": [
+        "Iftaħ <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Profil</strong>.",
+        "Taħt <strong>Ritratt tal-profil</strong>, ipprema <strong>Tella’ ritratt</strong> jew <strong>Ibdel ir-ritratt</strong> u agħżel fajl PNG, JPG jew WebP ta’ sa 5 MB.",
+        "Iġbed l-istampa biex timxiha u uża s-slider biex tikber jew tnaqqas. Ipprema <strong>Issejvja r-ritratt</strong>."
+      ],
+      "after": [
+        "Ipprema <strong>Neħħi</strong> biex tneħħi r-ritratt tiegħek.",
+        "Jekk tidħol bl-UnlikeOtherAI, hu jżomm ir-ritratt tiegħek, għalhekk bidla hawn tapplika kullimkien fejn tuża dak il-kont."
+      ]
+    },
+    "telephone": {
+      "title": "Żid in-numru tat-telefon tiegħek",
+      "text": [
+        "<strong>Numru tat-telefon</strong> jinsab fuq <strong>Profil</strong> meta tidħol bl-UnlikeOtherAI. Gwesti ma għandhomx dan."
+      ],
+      "steps": [
+        "Ikteb in-numru tiegħek bil-kodiċi tal-pajjiż tiegħu, bħal +44, u ipprema <strong>Issejvja n-numru</strong>.",
+        "Jekk it-tim tiegħek għandu numru tal-SMS fl-istess pajjiż, Nessie tibgħatlek kodiċi permezz ta’ SMS. Jekk ebda wieħed ma jaslek, ipprema <strong>Ivverifika n-numru tiegħi</strong>.",
+        "Ikteb il-<strong>Kodiċi ta’ sitt numri</strong> u ipprema <strong>Ikkonferma l-kodiċi</strong>. In-numru mbagħad juri bħala <strong>Ivverifikata</strong>."
+      ],
+      "after": [
+        "<strong>Viżibbli għall-kollegi</strong> jiddeċiedi jekk it-tim tiegħek jarax in-numru. Meta tbiddel numru ivverifikat, dak il-qadim jibqa’ attiv sakemm tivverifika l-ġdid."
+      ]
+    },
+    "status": {
+      "title": "Issettja l-status tiegħek",
+      "text": [
+        "Status juri x’qed tagħmel. L-istampa tiegħu tidher ħdejn ismek, u hija tiegħek fit-timijiet kollha ta’ organizzazzjoni waħda."
+      ],
+      "steps": [
+        "Iftaħ il-menu tal-kont tiegħek u agħżel <strong>Issettja status</strong>, jew <strong>Editja l-istatus</strong> ladarba jkollok wieħed. Tista’ wkoll tiftaħ <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Status</strong>.",
+        "Għal wieħed komuni, ipprema <strong>F’laqgħa</strong>, <strong>Marid</strong> jew <strong>Vaganza</strong> ħdejn <strong>Żieda mgħaġġla</strong>. Jinħoloq u jitqabbad.",
+        "Għal tiegħek, ipprema <strong>Status ġdid</strong>, agħżel <strong>Ikona</strong>, ikteb <strong>Tikketta</strong> u ipprema <strong>Żid status</strong>.",
+        "Fuq il-paġna tal-istatus, agħżel <strong>Ħassar awtomatikament</strong>: <strong>Qatt</strong>, jew ħin minn 15 minuta sa 24 siegħa. Status ġdid jiġi issettjat biex jitħassar wara siegħa.",
+        "Ixgħel <strong>Attiva</strong> biex juriha."
+      ],
+      "after": [
+        "Status wieħed biss jista’ jkun imixgħel fl-istess ħin. L-istatus tiegħek jidher ukoll fil-menu tal-kont: agħżel wieħed biex juriha, jew uża <strong>Neħħi l-istatus</strong> biex titneħħa."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Ixgħel status skont skeda",
+      "steps": [
+        "Iftaħ l-istatus u ipprema <strong>Żid skeda</strong>.",
+        "Agħżel <strong>Tip</strong>. Għal <strong>Kull ġimgħa</strong>, agħżel il-jiem, <strong>Ħin tal-bidu</strong>, <strong>Ħin tat-tmiem</strong> u <strong>Żona tal-ħin</strong>. Għal <strong>Firxa ta’ dati</strong>, daħħal meta <strong>Jibda</strong> u <strong>Jispiċċa</strong>.",
+        "Ipprema <strong>Żid skeda</strong>."
+      ],
+      "after": [
+        "L-istatus jixgħel waħdu fil-ħin skedat. It-tfija bl-idejn ma twaqqafx skeda li qed taħdem."
+      ]
+    },
+    "availability": {
+      "title": "Uri jekk int disponibbli",
+      "text": [
+        "Il-menu tal-kont tiegħek juri d-disponibbiltà tiegħek: <strong>Attiva</strong>, <strong>Assenti</strong> jew <strong>Offline</strong>. Agħżel wieħed mit-tliet settings taħtu."
+      ],
+      "terms": [
+        {
+          "term": "Awtomatiku",
+          "meaning": "Nessie tiddeċiedi. Turi assenti wara ħames minuti mingħajr attività jew meta Nessie tkun moħbija fil-isfond."
+        },
+        {
+          "term": "Attiva",
+          "meaning": "Turi attiv waqt li Nessie tkun konnessa, kemm jekk tkun qed tużaha jew le."
+        },
+        {
+          "term": "Assenti",
+          "meaning": "Turi assenti sakemm tagħżel xi ħaġa oħra."
+        }
+      ],
+      "after": [
+        "Meta Nessie tkun magħluqa jew tkun telfet il-konnessjoni, turi offline, kwalunkwe ma tkun għażilt."
+      ]
+    },
+    "themes": {
+      "title": "Agħżel tema",
+      "text": [
+        "Taħt <strong>Dehra</strong> → <strong>Kuluri</strong>, agħżel tema. <strong>Uża d-default tat-tim</strong> isegwi dak li tkun issettjat it-tim jew l-organizzazzjoni tiegħek; tema li tagħżel int stess tieħu preċedenza fuq dak id-default."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Navigazzjoni blu navy madwar wiċċ tax-xogħol abjad."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Wiċċi tar-ramel sħun b’kontrolli terrakotta."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Navigazzjoni tal-prugna ħdejn paġna kważi bajda. Fuq it-telefon issegwi minflok id-dehra tat-telefon: sfond tal-faħam fil-mod skur u wieħed abjad fil-mod ċar."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Wiċċi tal-ardesja newtrali b’aċċent blu ċar."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Wiċċi ċari, test skur u aċċenti blu."
+        },
+        {
+          "term": "Iswed u Abjad",
+          "meaning": "Wiċċi bojod b’kontrolli sewda u griżi."
+        },
+        {
+          "term": "It-temi Forest, Ocean, Sunset, Rose u Graphite",
+          "meaning": "Temi skuri bil-ħadra, bit-teal, bl-oranġjo, bil-prugna u bil-griż."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Separazzjoni massima għat-test, il-kontrolli u l-wiċċi."
+        },
+        {
+          "term": "Sistema",
+          "meaning": "Issegwi s-settings ċar jew skur tat-tagħmir tiegħek."
+        }
+      ],
+      "after": [
+        "Jekk l-organizzazzjoni tiegħek għandha kuluri tagħha, jew xi ħadd ittella’ tema, dawk jidhru fl-istess lista. Il-kuluri tal-organizzazzjoni jissettjaw fuq <teams>Timijiet u l-organizzazzjoni tiegħek</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Tella’ t-tema tiegħek stess",
+      "text": [
+        "L-amministraturi tat-tim jistgħu jżidu temi għat-tim tagħhom. L-amministraturi tal-organizzazzjoni jistgħu jżidu temi għal tim jew għall-organizzazzjoni kollha."
+      ],
+      "steps": [
+        "Fuq <strong>Kuluri</strong>, ipprema <strong>Tella’ tema personalizzata</strong>.",
+        "Jekk għandek bżonn punt ta’ bidu, ipprema <strong>Niżżel eżempju</strong> u editja l-fajl ġewwa.",
+        "Agħżel il-<strong>fajl ZIP</strong> tiegħek. Jista’ jkun ta’ 128 KiB sa l-iktar. Nessie turi l-isem u l-kuluri tat-tema, jew tgħid x’inhu ħażin fil-fajl.",
+        "Taħt <strong>Disponibbli għal</strong>, agħżel <strong>Dan it-tim</strong> jew <strong>Organizzazzjoni</strong>. Ixgħel <strong>Agħmlu default</strong> jekk in-nies li ma għażlux tema għandhom jirċevuha.",
+        "Ipprema <strong>Tella’</strong>."
+      ],
+      "after": [
+        "Biex tbiddel id-default aktar tard, agħżlu taħt <strong>Tema default</strong>. Jekk tmexxi t-tnejn il-livelli, <strong>Default għal</strong> jagħżel liema minnhom qed tissettja, u d-default ta’ tim jieħu preċedenza fuq dak tal-organizzazzjoni.",
+        "Biex titneħħa tema mitella’, ipprema l-buttuna tal-ħassar fuq ir-ringiela tagħha u ikkonferma. Kull min jużaha jieħu d-default tat-tim tiegħu."
+      ]
+    },
+    "portraits": {
+      "title": "Agħżel kif jidhru r-ritratti tal-aġenti",
+      "text": [
+        "Taħt <strong>Dehra</strong> → <strong>Ritratti tal-aġenti</strong>, is-sidien u l-amministraturi tal-organizzazzjoni jagħżlu l-<strong>Stil tal-ritratt</strong> għal tim. Kulħadd ieħor jista’ jara liema stil qed jintuża."
+      ],
+      "items": [
+        "L-istili huma <strong>Professjonisti illustrati</strong>, <strong>Professjonisti fotorealistiċi</strong>, <strong>Gwida tal-foresta</strong>, <strong>Għajnuniet retro</strong>, <strong>Mejda magika</strong>, <strong>Nessies żgħar</strong> u <strong>Kompletament personalizzat</strong>.",
+        "Għal <strong>Kompletament personalizzat</strong>, iddeskrivi l-istil tiegħek f’sa 200 karattru.",
+        "Sidien u amministraturi jaraw ukoll stil <strong>Għall-organizzazzjoni kollha</strong>. L-għażla ta’ tim waħdu tieħu preċedenza sakemm <strong>L-istess stil għal kull tim</strong> ikun mixgħul.",
+        "Li tbiddel l-istil joffri li jerġa’ jiġu ddisinjati r-ritratti eżistenti. Il-bidla għal ritratt lest hija bla ħlas, kull disinn ġdid jitħallas mit-tim tiegħek, u l-istampi mitellgħa jibqgħu kif inhuma."
+      ]
+    },
+    "notificationKinds": {
+      "title": "X’tista’ tiġi nnotifikat dwaru",
+      "text": [
+        "Kull tip jibda mixgħul."
+      ],
+      "terms": [
+        {
+          "term": "Messaġġi tal-kanali",
+          "meaning": "Postijiet ġodda f’kanali li int membru fihom."
+        },
+        {
+          "term": "Mentions",
+          "meaning": "Messaġġi li jsemmuk b’@mention."
+        },
+        {
+          "term": "Allerti tal-budget",
+          "meaning": "Budget li jilħaq il-livell ta’ twissija tiegħu. Dan l-iswiċċ jidher biss għas-sidien u l-amministraturi tal-organizzazzjoni."
+        },
+        {
+          "term": "Falliment ta’ kompitu skedat",
+          "meaning": "Kompitu skedat li waqaf jaħdem u jeħtieġ attenzjoni."
+        },
+        {
+          "term": "Xogħol assenjat",
+          "meaning": "Xogħol tal-proġett li persuna oħra assenjatlek."
+        },
+        {
+          "term": "Għarfien ippubblikat",
+          "meaning": "Paġni ta’ għarfien ġodda ppubblikati fejn għandek aċċess."
+        },
+        {
+          "term": "Klijenti li jeħtieġu attenzjoni",
+          "meaning": "Kanal tal-Clients jeħtieġ jerġa’ jiġi konness, aġent jeħtieġ għajnuna ma’ klijent, jew it-tweġibiet awtomatiċi huma mwaqqfa."
+        },
+        {
+          "term": "Sessjonijiet ta’ kodifikazzjoni",
+          "meaning": "Sessjoni ta’ kodifikazzjoni fuq il-kompjuter tiegħek stess tistenna t-tweġiba tiegħek, tispiċċa l-kelma tagħha, tfalli jew tingħalaq."
+        }
+      ],
+      "after": [
+        "Nessie taqbeż notifika biss meta l-app tkun fil-fokus u diġà turi dik il-konverżazzjoni jew paġna eżatta. Fi postijiet oħra f’Nessie tiġi banner, u t-tagħmir irreġistrat tiegħek jirċievi n-notifika tas-sistema.",
+        "Konverżazzjoni mmutata ma tibgħat ebda push, anke meta tkun issemmiet. L-alert xorta jidher fil-kampnar tiegħek. Avviżi li l-amministraturi jimmarkaw bħala obbligatorji jilħqu lilek anke minn konverżazzjoni mmutata; ara <channels>Kanali u messaġġi diretti</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Alerts dwar nies li tissorvelja",
+      "text": [
+        "L-amministraturi tat-tim jaraw ukoll <strong>Membri taħt superviżjoni</strong> fuq <strong>Notifiki</strong>. Agħżel liema minn <strong>Diqa</strong>, <strong>Il-gwida tiegħek</strong> u <strong>Il-qabżien ta’ regola</strong> jgħaddulek alert. Alerts ta’ <strong>Sigurtà</strong> dejjem mixgħula.",
+        "Ara <supervision>x’tfisser kull alert</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Il-kontijiet konnessi tiegħek",
+      "text": [
+        "<strong>Kontijiet konnessi</strong> telenka l-logins li għandek f’servizzi oħra, b’tab wieħed għal kull skop. Google għandu paġna tiegħu, <strong>Google</strong>; ara <googleGuide>Qabbad Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "Email",
+          "meaning": "Il-kontijiet tal-email u tal-kalendarju tiegħek għajr Google, u dak li t-tim tiegħek jara mill-kalendarju tiegħek."
+        },
+        {
+          "term": "Chat",
+          "meaning": "Il-konnessjoni tiegħek ma’ Slack."
+        },
+        {
+          "term": "Għodod tal-proġetti",
+          "meaning": "Kontijiet li bihom jidħlu l-għodod tat-tickets u tal-kodiċi tal-proġetti tiegħek."
+        },
+        {
+          "term": "Browsers",
+          "meaning": "Il-<browsers>browser tal-cloud</browsers> li l-aġenti tiegħek jużaw u s-siti li daħħalthom fihom."
+        },
+        {
+          "term": "Fornitur tal-inferenza tal-AI",
+          "meaning": "Pjan tal-AI li diġà tħallas, jew <localModels>mudell fuq il-kompjuter tiegħek</localModels>, biex l-aġenti li possjedi jaħdmu fuqu."
+        },
+        {
+          "term": "Apps",
+          "meaning": "Apps li konnettejt għal rasek, li kull aġent li tkellem magħhom jista’ jużahom għalik."
+        }
+      ],
+      "after": [
+        "Iftaħ kont biex tara <strong>Aġenti b’aċċess</strong>, <strong>Iċċekkja l-aċċess</strong> u <strong>Użat f’</strong>, li juri x’jieqaf jaħdem jekk il-kont jintemm. Għal kontijiet ta’ Slack, Microsoft u Google tista’ wkoll <strong>Erġa’ ssinkronizza</strong>, <strong>Skonnettja</strong> jew <strong>Ħassar id-dejta importata</strong>. Dak li ġie importat jibqa’ sakemm tħassru."
+      ]
+    },
+    "accountStatus": {
+      "title": "X’tfisser status tal-kont",
+      "terms": [
+        {
+          "term": "Konness",
+          "meaning": "Qed jaħdem."
+        },
+        {
+          "term": "Jeħtieġ attenzjoni",
+          "meaning": "Xi ħaġa waqfet, bħal dħul li skada jew pjan li spiċċa l-kwota tiegħu. Is-sentenza ħdejha tgħid x’għandek tagħmel."
+        },
+        {
+          "term": "Mhux lest",
+          "meaning": "Bdejt tqabbad app u ma spiċċajtx tidħol."
+        },
+        {
+          "term": "Mitfi",
+          "meaning": "Miskonness jew mitfi. Ebda ħaġa ma tużah sakemm jerġa’ jixgħel jew jerġa’ jiġi konness."
+        },
+        {
+          "term": "Żball",
+          "meaning": "Falla. Segwi s-sentenza ħdejh, normalment billi terġa’ tissinkronizza jew terġa’ tqabbad."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Għin ittejjeb Nessie",
+      "text": [
+        "Fl-aħħar ta’ <strong>Profil</strong>, fejn Nessie tiegħek tiġbor għadd tal-prodott, <strong>Għin ittejjeb Nessie</strong> għandu swiċċ wieħed: <strong>Aqsam l-għadd tal-prodott</strong>. Huwa mixgħul b’mod awtomatiku u japplika għall-browser jew l-app li qed tuża."
+      ],
+      "items": [
+        "Jitgħodd: l-oqsma miftuħa, il-ħin attiv, il-messaġġi mibgħuta b’suċċess jew falliment, il-ħolqien ta’ kompiti u dokumenti, il-pjattaforma u l-pajjiż approssimattiv.",
+        "Mhux inklużi: ismijiet, identifikaturi tal-kont jew tat-tagħmir, test tal-messaġġi, titoli tad-dokumenti, indirizzi tal-paġni jew pożizzjoni preċiża.",
+        "Jekk titfih, jitneħħew l-għadd li għadu ma nbagħatx. Totali ta’ kuljum li diġà ġew magħqudin ma jistgħux jitneħħew għal persuna waħda."
       ]
     }
   }

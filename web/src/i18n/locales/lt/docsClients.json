@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Nustatykite darbdavius ir skyrius",
+  "finance": {
+    "title": "Finansams yra atskiri vadovai",
     "text": [
-      "Skiltyje <strong>Admin › Finansai › Darbdaviai ir skyriai</strong> pridėkite darbdavį ir prieš įvesdami jo teisinius duomenis pasirinkite jo šalį. Skiltyje <strong>Atlyginimai</strong> nurodykite įsigaliojimo datą ir tai, ar antrasis asmuo turi patvirtinti. Pridėkite skyrius ir jų sąnaudų kodus.",
-      "Skiltyje Administravimas › Finansai › Prieiga įgaliotas komandos administratorius arba platformos administratorius pasirenka komandos narį ir pažymi jo darbo užmokesčio apskaitos vaidmenis. Tvirtinančiam asmeniui pasirinkite konkrečius arba visus skyrius. Norėdami panaikinti vaidmenį, nuimkite žymą ir išsaugokite.",
-      "<strong>Atlyginimų tvarkytojas</strong> paruošia atlyginimo skaičiavimą. <strong>Atlyginimų tvirtintojas</strong> peržiūri jam priskirtus skyrius. Kai reikia, priskirkite abu vaidmenis ir suteikite atskirus leidimus tokioms užduotims kaip atlyginimų eksportavimas. Jei esate vienintelis komandos administratorius, skiltyje Administravimas › Finansai › Prieiga › Darbo užmokesčio vaidmenys pasirinkite <strong>save</strong>. Norėdami paruošti darbo užmokesčio skaičiavimą, pasirinkite <strong>Atlyginimų tvarkytojas</strong>, o norėdami nustatyti darbdavius ir tvirtinimo nuostatas – <strong>Darbo užmokesčio nustatymai</strong>. Jei skaičiavimą tvirtinsite patys, taip pat pasirinkite <strong>Atlyginimų tvirtintojas</strong> ir <strong>Išsaugoti vaidmenį</strong>. Prieš pradėdami skaičiavimą skiltyje Finansų nustatymai › Darbo užmokestis › Tvirtinimas išjunkite <strong>Turi patvirtinti antras asmuo</strong>. Matomas finansų skyrius nesuteikia prieigos prie atlyginimų."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Fiksuokite darbo valandas ir nebuvimus",
-    "text": [
-      "Skiltyje <strong>Finansai › Atlyginimai › Laikas ir nebuvimai</strong> pasirinkite mokėjimo laikotarpį ir asmenį. Fiksuokite jo valandas ar atostogas pagal kiekvieną dieną. Peržiūrėkite ir patvirtinkite įrašus prieš juos naudodami atlyginimų skaičiavime.",
-      "Norėdami įrašyti savo darbo valandas, atverkite <strong>Finansai › Mano atlyginimas ir išlaidos › Laikas ir nebuvimai</strong>.",
-      "Pasirinkite <strong>Įkelti valandas</strong>, kad įklijuotumėte eilutes arba įkeltumėte failą. Suraskite atlyginimo numerį, datą ir valandas. Papildomų valandų stulpelius pavadinkite pagal sutartus tarifus. Peržiūrėkite kiekvieną eilutę ir importuokite. Raskite originalų failą ir atšalinti nei liestą importą atlyginimo skaičiavimų istorijoje. Norėdami nustatyti tarifą, atverkite asmens sutartį ir pasirinkite <strong>Valandiniai tarифai ir laikas</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Importuokite asmenis arba atlyginimo sumas",
-    "text": [
-      "Skiltyje <strong>Asmenys, gaunantys atlyginimą</strong> pasirinkite <strong>Importuoti asmenis</strong>. Jei importuojate sumas iš savo atlyginimų teikėjo, atverkite atlyginimų skaičiavimo juodraštį ir pasirinkite <strong>Įkelti sumas</strong>. Sutaupinkite stulpelius, peržiūrėkite eilutes ir taikykite importą.",
-      "Atverkite <strong>Asmenys, gaunantys atlyginimą › Importas › Ankstesni importai</strong>, kad rastumėte originalų failą arba atšalintumėte asmenų importą, kurio įrašai dar nenaudojami. Po importo atverkite importuotą asmenį ir susiekite jį su pasirinktos komandos nariu. Norėdami vėliau pakeisti šį ryšį, atverkite jo <strong>Sutartį</strong> ir pasirinkite <strong>Pakeisti komandos narį</strong>.",
-      "Peržiūrėdami importavimo eilutę, kuri sukuria naują asmenį, galite pasirinkti dabartinės komandos narį, kad susietumėte jo prisijungimą."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Raskite savo atlyginimo lapus",
-    "text": [
-      "Skiltyje <strong>Finansai › Mano atlyginimas ir išlaidos › Atlyginimo lapai</strong> patvirtinkite savo tapatybę, kad galėtumėte peržiūrėti ir atsisiųsti išduotus atlyginimo lapus.",
-      "Įgalioti atlyginimų tarnautojai gali atverti išduotus atlyginimo lapus iš baigto atlyginimo skaičiavimo ir patvirtinti savo tapatybę, kai jų paprašoma."
-    ]
-  },
-  "financePayroll": {
-    "title": "Skaičiuoti darbo užmokestį",
-    "steps": [
-      "Finansų skiltyje atverkite darbuotojų sąrašą. Įveskite darbuotojo numerį ir sutarties sąlygas su jų įsigaliojimo data. Kai pridedate žmogų prie atlyginimų, įveskite jo vardą taip, kaip jis turi būti rodomas atlyginimo lapeliuose. Prisieti prisijungimą yra neprivaloma. Vardą vėliau galite pataisyti nurodydami priežastį. Išleisti atlyginimo lapeliai išlaiko vardą, kuriuo buvo išleisti.",
-      "Skyriuje „Atlyginimai“ pasirinkite <strong>Pradėti atlyginimų skaičiavimą</strong> ir nurodykite darbdavį. Peržiūrėkite siūlomas savaitines ar mėnesines datas ir, jei reikia, pakoreguokite laikotarpį bei faktinę datą laukelyje <strong>Atlyginimo išmokėjimo data</strong>. Jungtinės Karalystės atlyginimams patikrinkite atskirą laukelį <strong>Išmokėjimo data JK mokesčiams</strong>, naudojamą PAYE sistemoje. Jei reikia, pakeiskite PAYE datą.",
-      "Atidarykite kiekvieno darbuotojo įrašą ir peržiūrėkite uždarbį, išskaitas bei darbdavio įmokas. Įrašydami sumas ranka nurodykite šaltinį. Jei norite naudoti sukonfigūruotą reguliarų elementą, pasirinkite <strong>Pridėti reguliarų atlyginimo elementą</strong>, pasirinkite elementą ir įveskite jo sumą.",
-      "Atidarykite <strong>Kas pasikeitė</strong>, kad palygintumėte grynąjį atlyginimą su ankstesnio užbaigto to paties darbdavio skaičiavimo suma ta pačia valiuta. Atidarykite <strong>Sumos</strong>, kad matytumėte padalinių posumas. Peržiūroje rodomi tik tie darbuotojai ir sumos, prie kurių turite prieigą.",
-      "Prieš tvirtinimą įtraukite visus, kurie turi teisę dalyvauti šiame skaičiavime, arba nurodykite priežastį dėl kiekvieno išbraukto asmens. Kai paliekate žmogų už skaičiavimo ribų, nurodykite, ar jam nieko nemokama už tą laikotarpį, ar bus sumokėta vėliau, ir pridėkite pastabą.",
-      "Vykdykite atlyginimų skaičiavimo patvirtinimo tvarką. Baigę skaičiavimą išleiskite atlyginimo lapus. Norėdami pataisyti baigtą skaičiavimą, atverkite jį ir sukurkite pataisą dėl skirto sumos."
-    ],
-    "after": [
-      "Atlyginimų puslapyje atverkite <strong>Reikia dėmesio</strong>, kad rastumėte atlyginimo skaičiavimus, kuriuos galite tvirtinti arba baigti. Kai skaičiavimui reikia antrojo tvirtinančio asmens, paprašykite kito asmens, turinčio atlyginimų tvirtinimo vaidmenį, jį peržiūrėti.",
-      "Jei atlyginimas atidėtas, skiltyje <strong>Reikia dėmesio</strong> atverkite pradinio laikotarpio papildomą skaičiavimą. Peržiūrėkite už persidengiančias datas jau išduotus algalapius ir jų pataisymus. Pasirinkite <strong>Įvesti likusį atlyginimą</strong> arba <strong>Patvirtinti, kad algalapiai apima visą atlyginimą</strong> ir įrašykite priežastį. Užbaikite papildomą skaičiavimą, kad priminimas dingtų.",
-      "Norėdami pataisyti ankstesnes sąlygas, atverkite asmens <strong>Sutartį</strong> ir pasirinkite <strong>Pataisyti klaidą</strong>. Pasirinkite versiją, įveskite teisingus duomenis ir nurodykite priežastį. Peržiūrėkite ten išvardytus užrakintus atlyginimo skaičiavimus. Baigtam skaičiavimui pasirinkite <strong>Ruošti pataisą</strong>, kad atvertumėte juodraštį dėl skirto sumos.",
-      "Jei sumokėjote už Nessie ribų, atverkite baigto skaičiavimo <strong>Mokėjimai</strong> skirtuką ir pasirinkite <strong>Pažymėti kaip apmokėtą</strong>. Pažymėkite dar neapmokėtus žmones. Nurodykite datą ir iš kur sumokėjote, pridėkite mokėjimo nuorodą, jei turite, ir išsaugokite. Norėdami atšaukti įrašą, nurodykite priežastį. Originalus įrašas lieka Istorijoje. Mokėjimo datai taikoma finansų knygos ataskaitų laiko juosta. Kol ji nenustatyta, naudojama UTC.",
-      "27 ES šalių ir Jungtinės Karalystės darbo dokumentus eksportuokite buhalteriui. Jei eksportuojami ir jūsų atlyginimo duomenys, patvirtinkite savo tapatybę. Naudodami įprastą atlyginimų teikėjo paslaugą ar įprastą ataskaitų teikimo tvarką pateikite ataskaitas."
-    ]
-  },
-  "teamFinance": {
-    "title": "Darbas su komandos finansais",
-    "text": [
-      "Pasirinkite komandą ir pagrindinėje navigacijoje atidarykite <strong>Finansai</strong>. Kiekviena komanda turi savo įrašus. Jūsų prieigos teisės toje komandoje lemia, ką galite matyti ir keisti. Telefone atidarykite skiltį Finansai iš kortelių juostos arba skilties Klientai. Norėdami pakeisti įmonę, pasirinkite Apžvalga.",
-      "Finansų nustatymuose atverkite prieigos skiltį. Įgaliotas komandos administratorius gali suteikti nariui teisę skaityti kasos knygą arba priskirti buhalterio vaidmenį.",
-      "Norėdami ieškoti arba susiaurinti rezultatus, šalia sąrašo pavadinimo atverkite filtrus. Skaičius ant piktogramos rodo aktyvių filtrų skaičių.",
-      "Bakstelėkite arba spustelėkite datos lauką, kad atidarytumėte kalendorių. Datos lauke pasirinkite dieną, o mėnesio lauke pasirinkite mėnesį.",
-      "Atlikdami pradinę sąranką pasirinkite <strong>Peržiūrėti pavyzdį</strong>, jei norite peržiūrėti išgalvotus įrašus. Komandos kasos knygoje įrašote jau įvykusius pinigų judėjimus. Net ir pervedimo įrašas tik fiksuoja judėjimą jūsų apskaitos knygose.",
-      "Jei prijungta programa prašo pakeisti „Xero“ apskaitos knygų nuosavybę, atverkite <strong>Programos</strong> › <strong>Xero</strong> › <strong>Apžvalga</strong>. Pasirinkite komandos ryšį ir patikrinkite „Xero“ organizaciją, tada patvirtinkite arba atmeskite prašymą. „Nessie“ finansai veikia ir be „Xero“."
-    ],
-    "items": [
-      "<financePayrollSetup>Nustatykite darbdavius ir skyrius</financePayrollSetup>",
-      "<financePayroll>Skaičiuoti darbo užmokestį</financePayroll>",
-      "<financePayrollTime>Fiksuokite darbo valandas ir nebuvimus</financePayrollTime>",
-      "<financePayrollImport>Importuokite asmenis arba atlyginimo sumas</financePayrollImport>",
-      "<financePayrollPayslips>Raskite savo atlyginimo lapus</financePayrollPayslips>",
-      "<financePayrollDetails>Patikrinkite savo darbo užmokesčio duomenis</financePayrollDetails>",
-      "<financeClientBalance>Patikrinkite kliento likutį</financeClientBalance>",
-      "<financeAccounts>Peržiūrėti sąskaitas ir taisyti operacijas</financeAccounts>",
-      "<financeCategories>Priskirkite operacijoms kategorijas ir žymas</financeCategories>",
-      "<financeReceipts>Įkelti ir įregistruoti išlaidų kvitą</financeReceipts>",
-      "<financeReceiptMatching>Susiekite kvitą su įregistruota išlaida</financeReceiptMatching>",
-      "<financeSupplierBills>Sekite tiekėjų sąskaitas ir mokėjimus</financeSupplierBills>",
-      "<financeBank>Suderinti banko išrašą</financeBank>",
-      "<financeTemplates>Pakartotinai naudokite operacijų ir pavedimų šablonus</financeTemplates>",
-      "<financeSchedules>Suplanuoti pasikartojantį įrašą</financeSchedules>",
-      "<financeCashReports>Peržiūrėkite pinigų ataskaitas ir įšaldykite buhalterio eksportą</financeCashReports>",
-      "<financeReporting>Nustatykite ataskaitų nuostatas ir valiutų kursus</financeReporting>",
-      "<financeInvoices>Paruošti ir išrašyti sąskaitą faktūrą arba kreditinę sąskaitą</financeInvoices>",
-      "<financePayments>Taikykite mokėjimus ir sekite ginčijamas sąskaitas faktūras</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Peržiūrėti sąskaitas ir taisyti operacijas",
-    "steps": [
-      "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos</strong> ir pasirinkite <strong>Pridėti sąskaitą</strong>. Įveskite jos pavadinimą, valiutą, atidarymo datą ir pradinį likutį. Naujiems įrašams naudokite aktyvią sąskaitą.",
-      "Telefone atverkite filtrus, kad pakeistumėte laikotarpį arba išvalytumėte paiešką. Norėdami pasirinkti kitą įmonę, finansų apžvalgoje atverkite įmonių sąrašą.",
-      "Atidarykite sąskaitą, kad peržiūrėtumėte jos operacijas. Nustatykite <strong>Iki</strong>, kad matytumėte likutį pagal pasirinktą įrašo datą. Pasirinkite <strong>Tvarkyti sąskaitą</strong>, kad ją pervadintumėte, archyvuotumėte arba vėl aktyvuotumėte. Prieš archyvuodami, baikite likusius planus. Sąskaita išlaiko savo istoriją ir likutį.",
-      "Iš sąskaitos arba iš <strong>Operacijos</strong> atidarykite įrašą, kurį norite taisyti. Pirma pašalinkite banko išrašo atitikimą, o jei tai pervedimas, patikrinkite abi sąskaitas. Pasirinkite <strong>Storninti operaciją</strong> arba <strong>Storninti pervedimą</strong> ir įveskite datą bei priežastį. Pervedimo storno kompensuoja abu įrašus. Jei operacija atsirado iš kvito, atidarykite kvitą ir jį ištaisykite.",
-      "Prijungtų programų prašymus peržiūrėkite skiltyje <strong>Kasos knygos patvirtinimai</strong>.",
-      "Norėdami patikrinti išsaugotą operaciją, atverkite <strong>Finansai</strong> › <strong>Mėnesio uždarymas</strong> › <strong>Rasti finansinę operaciją</strong> ir įveskite pradinį operacijos raktą. Reikia pasirinktos komandos operacijų atkūrimo leidimo ir teisės peržiūrėti susijusį įrašą."
-    ]
-  },
-  "financeCategories": {
-    "title": "Priskirkite operacijoms kategorijas ir žymas",
-    "steps": [
-      "Atverkite <strong>Administravimas › Finansų nustatymai</strong> › <strong>Kategorijos ir žymos</strong>, kad pridėtumėte, pervadintumėte, archyvuotumėte ar atkurtumėte kategoriją ar žymą. Archyvuoti elementai lieka esamose operacijose ir nebegali būti priskiriami naujoms. Atverkite kategoriją ar žymą, kad pamatytumėte atitinkamas operacijas.",
-      "Skiltyje <strong>Operacijos</strong> atverkite įrašą, kad priskirtumėte kategorijas ir žymas. Norėdami jį paskirstyti tarp kategorijų, įveskite sumas, kurių suma lygi pradinei operacijos sumai su ženklu operacijos valiuta. Įraše saugoma šių pakeitimų istorija.",
-      "Istorijoje rodoma, kas pakeitė kategoriją ar žymą, jei vardas žinomas."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Įkelti ir įregistruoti išlaidų kvitą",
-    "steps": [
-      "Filtruokite kvitus pagal būseną. Operacijų sąrašą atnaujinkite pritaikę datų intervalą.",
-      "Finansų skiltyje atverkite savo atlyginimą ir išlaidas, pridėkite kvitą, nurodykite, kas mokėjo, ir nusiųskite buhalterijai. Čia matysite jo būseną. Buhalteris gali priimti tikrintiną kvitą arba grąžinti jį nurodęs priežastį. Norėdami atsisiųsti išduotą algalapį, atverkite algalapius ir patvirtinkite savo tapatybę. Kvitų skiltyje matysite, kiek darbuotojų kvitų dar reikia patikrinti. Priimtą kvitą galite atverti kasos knygoje. Pakartotinai pateikę grąžintą kvitą, jūs ir buhalteris kvito kortelėje galite atverti <strong>Ankstesni pateikimai</strong> ir peržiūrėti ankstesnius duomenis bei grąžinimo priežastį. Pradinis failas lieka pridėtas. Jei „iOS“ ar „Android“ programėlėje nesate tikri, ar kvitas išsiųstas, prieš siųsdami dar kartą patikrinkite jo būseną.",
-      "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong>. Prireikus pridėkite tiekėją, tada pasirinkite <strong>Pridėti kvitą</strong> ir prikabinkite originalų XML, PDF, JPEG arba PNG failą, iki 10 MiB. Įveskite kvite nurodytą sumą ir valiutą. Pasiūlymo galite paprašyti ir pridėdami kvitą. Kvitą taip pat galite nufotografuoti telefonu. Prieš išsaugodami peržiūroje patikrinkite, ar aiškiai matyti data ir bendra suma. Galite nuskaityti pardavėją, datą, valiutą, bendrą sumą ir nurodytą PVM. Prieš išsaugodami patikrinkite duomenis ir trūkstamus įveskite patys.",
-      "Atidarykite išsaugotą kvitą ir pasirinkite <strong>Įregistruoti išlaidas</strong>. Pasirinkite aktyvią sąskaitą kvito valiuta ir įveskite faktinę mokėjimo datą. Originalą galite atsisiųsti iš kvito.",
-      "Norėdami ištaisyti įregistruotą kvitą, pirma pašalinkite banko išrašo atitikimą iš jo operacijos. Atidarykite kvitą, pasirinkite <strong>Anuliuoti kvitą</strong> ir nurodykite priežastį bei korekcijos datą. Originalas ir korekcija lieka skiltyje <strong>Kvitų istorija</strong>.",
-      "Prijungtų programų prašymus peržiūrėkite skiltyje <strong>Kasos knygos patvirtinimai</strong>."
-    ],
-    "after": [
-      "Administratorius gali atskirai suteikti teises pridėti ir taisyti kvitus, registruoti išlaidas ir anuliuoti kvitus. Jei Finansų skiltyje siūloma dar kartą atverti dublikatą, atveriamas jūsų įkeltas kvitas.",
-      "Norėdami detalizuoti neįregistruotą kvitą, atidarykite <strong>Eilutės</strong> ir pasirinkite <strong>Pridėti kvito eilutę</strong> arba <strong>Redaguoti eilutes</strong>. Prieš įrašydami ar susiedami kvitą, patikrinkite, ar eilutės sudaro išsaugotą kvito sumą. Jei tas pats failas jau buvo išsaugotas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>, kad atidarytumėte originalą ir patikrintumėte jo duomenis.",
-      "Pasirinkite originalų failą, jei norite jį peržiūrėti arba atsisiųsti. Jei kvite nurodyta vieneto kaina apima PVM, pasirinkite kainą su PVM ir įveskite nurodytą kainą.",
-      "Pasirinkite <strong>Siūlyti kategoriją</strong>, kad komandos modelis pasiūlytų išlaidų kategoriją. Palyginkite pasiūlymą su originalu, tada jį priimkite arba pasirinkite kitą kategoriją. Kategorija pritaikoma išlaidoms, kai jas užregistruojate arba susiejate. Pirmiausia pridėkite išlaidų kategorijas skiltyje <strong>Finansai</strong> › <strong>Nuostatos</strong>. Jei failo perskaityti nepavyksta arba DI modelis nepasiekiamas, kategoriją pasirinkite patys."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Susiekite kvitą su įregistruota išlaida",
-    "steps": [
-      "Skiltyje <strong>Finansai</strong> › <strong>Kvitai</strong> atidarykite išsaugotą neįregistruotą kvitą ir pasirinkite <strong>Rasti esamą išlaidą</strong>. Taip pat galite pradėti nuo išeinančios išlaidos skiltyje <strong>Operacijos</strong> ir pasirinkti <strong>Rasti kvitą</strong>.",
-      "Pasirinkite atitinkantį įrašą ir spustelėkite <strong>Susieti kvitą</strong>. Suma ir valiuta turi sutapti. Jei abiejuose įrašuose nurodytas tiekėjas, tai turi būti tas pats tiekėjas. Pradinis failas lieka kvite, o išlaida išlaiko savo likutį ir banko atitikmenį.",
-      "Norėdami pataisyti susiejimą, atidarykite kvitą, pasirinkite <strong>Atsieti kvitą</strong> ir nurodykite priežastį. Prireikus tada pasirinkite kitą išlaidą. Jei laikotarpis uždarytas, pirmiausia jį atidarykite skiltyje <strong>Banko sutaikinimas</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Sekite tiekėjų sąskaitas ir mokėjimus",
-    "steps": [
-      "Tiekėjų skiltyje atverkite sąskaitas. Neapmokėtos sąskaitos rodomos pagal mokėjimo terminą. Filtruokite pagal terminą, kad pamatytumėte bendrą laikotarpio skolą kiekviena valiuta. Pasirinkite sąskaitą jos duomenims peržiūrėti.",
-      "Tiekėjams tuo pačiu pavadinimu naudokite skirtingus nuorodos numerius.",
-      "Atidarykite <strong>Finansai</strong> › <strong>Tiekėjai</strong>, pasirinkite tiekėją ir spustelėkite <strong>Išsaugoti sąskaitą</strong>. Įveskite sąskaitos duomenis ir išsaugokite. Norėdami išsaugoti originalą kartu su sąskaita, pasirinkite neįregistruotą <strong>Šaltinio kvitas</strong>, kurio suma ir valiuta sutampa. Jame turi būti nurodytas tas pats tiekėjas arba tiekėjo laukas turi būti tuščias. Atidarykite šaltinio kvitą, kad atsisiųstumėte originalą.",
-      "Atidarykite išsaugotą sąskaitą skiltyje <strong>Tiekėjų sąskaitos</strong>. Norėdami sumažinti skolą, pasirinkite <strong>Įregistruoti tiekėjo kreditą</strong> ir įveskite kreditą, ne didesnį nei likusi neapmokėta suma. Jei pinigai jau sumokėti, pasirinkite <strong>Įregistruoti jau atliktą mokėjimą</strong> ir aktyvią sąskaitą sąskaitos valiuta. Galite įregistruoti dalinį mokėjimą. Išsaugojus pridedamas išeinančių pinigų įrašas.",
-      "Norėdami pataisyti mokėjimo įrašą, pirmiausia pašalinkite banko atitikmenį iš jo pinigų įrašo. Tiekėjo sąskaitoje pasirinkite <strong>Storninti mokėjimo įrašą</strong>, nurodykite priežastį ir naudokite datą atvirame laikotarpyje. Mokėjimas ir korekcija lieka sąskaitos istorijoje.",
-      "Norėdami pataisyti tiekėjo kreditinį dokumentą, <strong>atšaukite jo įrašą sąskaitos istorijoje</strong>. Prieš <strong>anuliuodami sąskaitą</strong>, atšaukite susietus mokėjimus ir kreditinius įrašus. Sąskaita, pirminis dokumentas ir istorija išsaugomi.",
-      "Kai prijungta programa pasiūlo pakeitimą, atidarykite tiekėjo įrašą arba sąskaitą. Patikrinkite sumas ir pinigų judėjimą, tada patvirtinkite arba atmeskite pasiūlymą.",
-      "Susiekite užregistruotą debeto operaciją su sąskaita. Atsiejus išsaugomas pradinis pinigų judėjimas."
-    ]
-  },
-  "financeBank": {
-    "title": "Suderinti banko išrašą",
-    "steps": [
-      "Skiltyje <strong>Administravimas › Finansų nustatymai › Bankų ryšiai</strong> pridėkite pirmą banko ryšį. Ieškokite banko visose palaikomose šalyse arba pasirinkite šalį ir peržiūrėkite jos bankus. Pasirinkite banką ir „finAPI“ suteikite tik skaitymo prieigą. Grįžę lentelėje matysite banką ir jo sąskaitas.",
-      "Atidarykite <strong>Finansai</strong> › <strong>Banko išrašo suderinimas</strong> › <strong>Importuoti išrašą</strong>. Pasirinkite sąskaitą, įveskite išrašo pabaigos datą ir banko uždarymo likutį, tada prikabinkite originalų UTF-8 CSV failą. Taip pat galite atverti sąskaitą skiltyje <strong>Sąskaitos</strong> ir pasirinkti <strong>Banko išrašo suderinimas</strong>. Ta pati sąskaita lieka pasirinkta importuojant ir grįžus atgal.",
-      "Naudokite stulpelius <code>reference,date,description,amount</code>, datas formatu <code>YYYY-MM-DD</code>, o sumas rašykite su dešimtainiu tašku. Teigiamos sumos žymi pinigų įplaukas, neigiamos – pinigų išmokas.",
-      "Laikotarpiui be banko operacijų įkelkite CSV failą, kuriame yra tik pirmiau nurodytos stulpelių antraštės. Įveskite atviro laikotarpio pabaigos datą, kuriai dar neišsaugotas šios sąskaitos išrašas. Įveskite ankstesnio išrašo galutinį likutį arba sąskaitos pradinį likutį, jei tai pirmasis išrašas. Pasirinkite <strong>Peržiūrėti importą</strong>, tada <strong>Importuoti išrašą</strong>.",
-      "Pasirinkite <strong>Peržiūrėti importą</strong> ir patikrinkite negaliojančias, dublikuotas ar prieštaringas eilutes. Ištaisykite klaidas CSV faile ir pakartokite importą. Atidarykite neatitinkančią eilutę ir pasirinkite <strong>Susieti operaciją</strong> – tos pačios sąskaitos įrašą su tokia pačia suma su ženklu.",
-      "Jei vienoje banko išrašo eilutėje yra keli įrašai, pavyzdžiui, pervedimas ir jo mokestis, toje eilutėje pasirinkite <strong>Sujungti operacijas</strong>. Pasirinkite bent du tinkamus tos pačios sąskaitos įrašus ta pačia valiuta, kurių sumos su ženklais tiksliai sudaro eilutės sumą. Pasirinkite <strong>Susieti pasirinktas operacijas</strong> ir patvirtinkite.",
-      "Atidarykite programos užklausą naudodami nuorodą į atitinkamą išrašo eilutę. Palyginkite <strong>Prieš</strong> ir <strong>Po</strong>, kad patikrintumėte susijusių įrašų datas ir sumas. Užklausoje pasirinkite <strong>Susieti pasirinktas operacijas</strong>, kad ją patvirtintumėte.",
-      "Pasirinkite <strong>Uždaryti išrašą</strong>, kai visos eilutės ir operacijos iki pabaigos datos susietos ir likučiai sutampa. Norėdami ką nors ištaisyti, naudokite <strong>Atidaryti išrašą iš naujo</strong> naujausiame uždarytame išraše ir nurodykite priežastį. Galite peržiūrėti jo istoriją ir atsisiųsti išsaugotą originalą.",
-      "Atidarykite išrašo eilutę ir susiejimo istorijoje peržiūrėkite operacijas prieš pakeitimą ir po jo, naudotojo ID bei pakeitimo laiką.",
-      "Atidarykite prijungtos programos pasiūlymo nuorodą. Patikrinkite banko išrašo eilutes arba likučius, tada patvirtinkite arba atmeskite pakeitimą."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Pakartotinai naudokite operacijų ir pavedimų šablonus",
-    "steps": [
-      "Skiltyje <strong>Finansai</strong> › <strong>Operacijos</strong> atidarykite <strong>Operacijų šablonai</strong> ir pasirinkite <strong>Naujas šablonas</strong>. Pasirinkite pajamas, išlaidas arba pavedimą. Išsaugokite sąskaitą ir aprašymą bei pageidaujamas numatytąsias reikšmes, kurias norite pakartotinai naudoti. Pavedimui pasirinkite paskirties sąskaitą.",
-      "Pasirinkite <strong>Naudoti šabloną</strong>, kad atidarytumėte naują įrašą su tomis numatytosiomis reikšmėmis. Prieš įregistruodami patikrinkite datą ir faktines sumas. Pavedimui tarp skirtingų valiutų įveskite <strong>Gauta suma</strong> paskirties valiuta. Pasirenkamas <strong>Pavedimo mokestis</strong> įregistruojamas atskirai kaip išlaida.",
-      "Norėdami pakartoti pavedimą pagal grafiką, atidarykite <strong>Suplanuoti įrašai</strong> › <strong>Naujas grafikas</strong> ir lauke <strong>Suplanuotos operacijos tipas</strong> pasirinkite <strong>Pavedimas</strong>. Nustatykite periodiškumą. Kai ateina data, pasirinkite <strong>Įregistruoti įrašą</strong> ir prieš registruodami patikrinkite duomenis."
-    ],
-    "after": [
-      "Taip pat <strong>Operacijų šablonus</strong> galite atidaryti meniu Finansai. Atidarykite išsaugotą šabloną ir pasirinkite <strong>Redaguoti šabloną</strong>, kad pakeistumėte jo numatytąsias reikšmes, arba <strong>Archyvuoti šabloną</strong>, kad pašalintumėte jį iš galimų šablonų sąrašo."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Suplanuoti pasikartojantį įrašą",
-    "steps": [
-      "Atidarykite <strong>Finansai</strong> › <strong>Planuojami įrašai</strong> › <strong>Naujas planas</strong>. Pasirinkite aktyvią sąskaitą ir įveskite teigiamą sumą pinigų įplaukoms arba neigiamą sumą pinigų išmokoms.",
-      "Nustatykite dažnumą ir pirmąją datą. Planą galite baigti tam tikra data arba po nurodyto pasikartojimų skaičiaus. Prieš išsaugodami patikrinkite <strong>Artimiausi pasikartojimai</strong>.",
-      "Kai įrašas priklauso, pasirinkite <strong>Įregistruoti įrašą</strong> ir patvirtinkite faktinę sumą bei aprašymą, kad jis būtų įrašytas, arba pasirinkite <strong>Praleisti įrašą</strong>. Būsimus įrašus redaguokite, planą sustabdykite, atnaujinkite arba atšaukite naudodami plano valdiklius. Kai planą atnaujinate, pasirinkite, ar peržiūrėti praleistas datas, ar jas praleisti.",
-      "Susieta programa gali paprašyti užregistruoti įrašą, kurio terminas suėjo. Atidarykite grafiką iš prašymo ir prieš nuspręsdami patikrinkite datą, sąskaitas ir sumas. Iš įvykdyto prašymo galite atidaryti užregistruotą operaciją."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Naujuose eksportuose pateikiami laikotarpio pradžios ir pabaigos pinigų likučiai. Atvirkštiniams įrašams taikomas pradinio įrašo dienos valiutos kursas. Gautinų sumų ataskaitinė riba nustatoma pagal ataskaitos laiko juostą."
-    ],
-    "title": "Peržiūrėkite pinigų ataskaitas ir įšaldykite buhalterio eksportą",
-    "steps": [
-      "Skiltyje <strong>Finansai</strong> raskite <strong>Pinigų likučiai</strong> ir pasirinkite <strong>Ataskaitos</strong>. Nustatykite <strong>Nuo</strong> ir <strong>Iki</strong>, pasirinktinai pasirinkite ataskaitų valiutą ir spustelėkite <strong>Taikyti laikotarpį</strong>.",
-      "Patikrinkite sąskaitų likučius iki pabaigos datos, įskaitant archyvuotas sąskaitas. <strong>Pinigų srautai</strong> rodo gautas sumas, mokėjimus ir grynąjį judėjimą kiekvienoje pirminėje valiutoje. Pavedimai rodomi šaltinio įrašuose ir į pinigų srautų sumas neįtraukiami. Korekcijos įskaičiuojamos į korekcijos datą.",
-      "Pasirinkite valiutos sumą, kad filtruotumėte <strong>Šaltinio įrašai</strong>, o norėdami pamatyti įrašo informaciją, atidarykite jį. Konvertuotos sumos naudoja išsaugotus kursus, galiojančius tiksliai įrašo datai, ir nurodo, kiek įrašų buvo neįtraukta.",
-      "Skiltyje <strong>Buhalterio eksportas</strong> spustelėkite <strong>Įšaldyti eksportą</strong>. Eksportas yra įšaldyta kopija. Šalia išsaugotos laiko žymos atsisiųskite CSV arba JSON formatą. Norėdami vėliau atsisiųsti tuos pačius duomenis, iš naujo atidarykite tą patį laikotarpį ir naudokite išsaugotą eksportą. Eksportas apima pasirinkto laikotarpio pinigų įrašus.",
-      "<strong>Mėnesio pabaiga</strong> → ZIP. Prieš bendrindami faile manifest.json patikrinkite modelio versiją, pridėtus originalus ir trūkstamus dokumentus. Norėdami pridėti pateikimo patvirtinimą, įkelkite jį į komandos užduotį ir susiekite mėnesio uždarymo puslapyje."
-    ],
-    "after": [
-      "Eksportuojami bankinių išrašų, kurie baigiasi pasirinktu laikotarpiu, duomenys ir nuorodos į jų originalus. Kai įmanoma, eksportas apima gautinas sumas ir tiekėjų sąskaitas iki pabaigos datos. Eksporte nurodomos visos skiltys, kurių nepavyko įtraukti. Norint atsisiųsti išsaugotą eksportą su gautinomis sumomis, reikia turėti prieigą prie tų įrašų.",
-      "Komandai, turinčiai įrašytas gautinas sumas, prieš pridedant pinigų sąskaitą galima užšaldyti eksportą. Reikia leidimo peržiūrėti ir kurti kasos įrašus bei skaityti komandos gautinas sumas.",
-      "Skiltyje <strong>Mėnesio pabaigos</strong> darbo užmokesčio eksportavimo teisę turintys naudotojai gali atsisiųsti atskirą darbo užmokesčio ZIP failą. Atlyginimo failuose yra atlyginimo elementų sumos, mokėjimų sąrašas ir atlyginimo lapai. Jei galite eksportuoti ir pinigų apskaitos duomenis, galite įtraukti darbo užmokestį į pinigų apskaitos ZIP failą. Užbaigtame darbo užmokesčio skaičiavime pasirinkę „Atsisiųsti buhalteriui“, gausite CSV failą su darbo užmokesčio elementais ir į skaičiavimą neįtrauktų asmenų pastabomis."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Apskaitos ataskaitos",
-    "text": [
-      "Atverkite Finansai → Ataskaitos → Apskaitos ataskaitos ir pasirinkite laikotarpį. Atverkite sąskaitą, kad pamatytumėte jos likutį sudarančius įrašus. Ataskaitose ir atsisiųstuose failuose pateikiami užregistruoti įrašai iki rodomo eilės numerio."
-    ]
-  },
-  "financeReporting": {
-    "title": "Nustatykite ataskaitų nuostatas ir valiutų kursus",
-    "steps": [
-      "Skiltyje <strong>Administravimas › Finansų nustatymai</strong> › <strong>Ataskaitos</strong> nustatykite ataskaitų valiutą, laiko juostą ir finansinių metų pradžią.",
-      "Norėdami išsaugoti valiutos keitimo kursą, skiltyje <strong>Ataskaitos</strong> pasirinkite <strong>Pridėti valiutos kursą</strong>. Įveskite šaltinio ir tikslo valiutas, kurso datą, kursą ir kurso šaltinį. Išsaugotą reikšmę pakeiskite pasirinkdami <strong>Ištaisyti kursą</strong>. Ankstesnės jos versijos išlieka istorijoje.",
-      "Naudokite <strong>Peržiūrėti konvertavimą</strong>, kad patikrintumėte valiutų porą, datą ir sumą. Nessie konvertuoja tik tada, kai išsaugotas kursas atitinka tą kryptį ir datą. Pradinė suma ir valiuta išlieka kaip įrašytos."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Paruošti ir išrašyti sąskaitą faktūrą arba kreditinę sąskaitą",
-    "steps": [
-      "Nustatykite <strong>Išdavėją ir numeravimą</strong> skiltyje <strong>Administravimas › Finansų nustatymai</strong>. Atidarykite <strong>Sąskaitos faktūros › Nauja sąskaita faktūra</strong>, pasirinkite išsaugotą komandos klientą, kuriam norite išrašyti sąskaitą, užpildykite dokumentą ir jį išsaugokite. Norėdami paruošti kreditinę sąskaitą, atidarykite išrašytą sąskaitą faktūrą ir pasirinkite <strong>Peržiūrėti kreditinę sąskaitą</strong>.",
-      "Atidarykite išsaugotą juodraštį ir pasirinkite <strong>Peržiūrėti išsaugotą sąskaitą</strong>. Patikrinkite faktus ir pasirinkite <strong>Paruošti numeruotą dokumentą</strong>. Naudokite <strong>Atidaryti numeruotą paruošimą</strong> arba raskite jį skiltyje <strong>Paruošti dokumentai</strong>, tada pasirinkite <strong>Atsisiųsti fiksuotą PDF</strong>.",
-      "Paruošime pasirinkite <strong>Susieti originalius įrodymus</strong> ir iš komandos bilieto, kurį galite skaityti, pasirinkite originalų JSON. Patikrinkite, ar jame įrašyta, kada gavėjui buvo išsiųstas tikslus PDF arba kada jis galėjo su juo susipažinti. Peržiūrėkite faktus ir pasirinkite <strong>Įrašyti šiuos įrodymus</strong>.",
-      "Čekijos dokumentams, kuriems reikia deklaracijų, kiekvienas atsakingas asmuo gali pasirinkti <strong>Atsisiųsti mano deklaraciją</strong>, tada prie komandos bilieto prikabinti savo originalų JSON ir įrašyti savo patvirtinimą. Abi rolės apima dvi atskiras atsakomybes – už operaciją ir už apskaitos įrašą.",
-      "Kai reikalingi įrodymai įrašyti, pasirinkite <strong>Baigti išrašymą</strong> ir <strong>Patvirtinti išrašymą</strong>. Rezultatui patikrinti naudokite <strong>Atidaryti išrašytą dokumentą</strong>. Numeruotas paruošimas laikomas išrašytu, kai patvirtinate ir Nessie įrašo išrašymą.",
-      "Skiltyje „Finansai“ atidarykite išrašytą kreditinę sąskaitą. Priskirkite turimą kreditą sąskaitai arba užregistruokite jau grąžintą sumą."
-    ],
-    "after": [
-      "Skiltyje <strong>Admin › Finance settings › Business entities</strong> pasirinkite bet kurios įmonės <strong>Invoice settings</strong> (arba perjunkite įmones skiltyje <strong>Issuer and numbering</strong>). Kiekvienas komandos verslo subjektas saugo savo adresus, privalomus rekvizitus, 2026 m. taisykles visoms 27 ES šalims ir Jungtinei Karalystei, PNG arba JPEG logotipą, šabloną, akcento spalvą, banko duomenis, numeravimo serijas, juodraščius ir išrašytas sąskaitas. Prieš išsaugodami patikrinkite maketą paspaudę <strong>Download sample PDF</strong> skiltyje <strong>Appearance &amp; logo</strong>. Prijungta programa taip pat gali skaityti, išsaugoti ir ištrinti juodraščius bet kurioje iš šių įmonių, kai nurodo įmonę.",
-      "Norėdami išsiųsti fiksuotą PDF failą el. paštu iš sunumeruoto paruošimo, dokumento išrašymo dieną (UTC) pasirinkite <strong>Siųsti PDF el. paštu</strong>. Pasirinkite komandai bendrą „Mail“ pašto dėžutę ir patikrinkite išsaugotą gavėją, PDF failą bei pranešimą. Pasirinkite <strong>Peržiūrėti el. laišką</strong>, tada – <strong>Siųsti el. laišką</strong>. Jei rezultatas neaiškus, pasirinkite <strong>Tikrinti siuntimo būseną</strong>. Pašto serverio priėmimas fiksuoja perdavimo įrodymą. Grįžkite į paruošimą ir patvirtinkite išrašymą."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Patikrinkite kliento likutį",
-    "text": [
-      "Atverkite <strong>Klientai</strong>, pasirinkite klientą ir atverkite <strong>Finansai</strong>.",
-      "<strong>Sąskaitų likutis</strong> rodo dar neapmokėtą išrašytų sąskaitų sumą. <strong>Grynasis likutis</strong> iš jos atima to paties skolininko užregistruotų įmokų ir kreditų likusias nepaskirstytas sumas. Kiekviena valiuta rodoma atskirai. Neigiamas grynasis likutis reiškia kreditą kliento naudai. Jei reikalingi įrašai neprieinami, grynasis likutis nerodomas.",
-      "Jei tas pats skolininkas turi neapmokėtą 120 GBP sąskaitą ir užregistruotą nepaskirstytą 50 GBP įmoką, sąskaitų likutis yra 120 GBP, o grynasis likutis – 70 GBP.",
-      "Pradelstas sumas rasite skiltyje <strong>Sutartiniai mokėjimo terminai</strong>. Jei registruotas sumas galima tik vienu būdu padalyti į ginčijamą ir neginčijamą dalis, neginčijama dalis, kurios mokėjimo terminas praėjo, rodoma kaip pradelsta. Jei galimi keli skirstymo būdai, likučio padalijimas lieka nenustatytas."
-    ]
-  },
-  "financePayments": {
-    "title": "Taikykite mokėjimus ir sekite ginčijamas sąskaitas faktūras",
-    "steps": [
-      "Atverkite <strong>Finansai</strong> › <strong>Užregistruoti gavimai ir grąžinimai</strong> ir pasirinkite <strong>Įrašyti gautus pinigus</strong>, jei pinigai jau gauti. Įveskite pirminį skolininką, sumą, valiutą ir datą bei nurodykite pradinį išrašą ar kvitą. Peržiūrėkite įrašą ir patvirtinkite jį.",
-      "Atverkite kvitą ir pasirinkite <strong>Paskirstyti sąskaitai faktūrai</strong>. Pasirinkite išrašytą sąskaitą faktūrą ir sumą. Norėdami ištaisyti paskirstymą, pasirinkite <strong>Anuliuoti visą paskirstymą</strong>, o prireikus vėliau atlikite naują paskirstymą. Anksčiau grąžintoms sumoms iš nepaskirstytos sumos įrašyti naudokite <strong>Įrašyti stebimą grąžinimą</strong>.",
-      "Skiltyje <strong>Sąskaitos faktūros</strong> atverkite išrašytą sąskaitą faktūrą. Pasirinkite <strong>Įrašyti ginčą</strong> ir nurodykite sumą, datą, priežastį bei šaltinį. Kai ginčas išspręstas, pasirinkite <strong>Išspręsti ginčą</strong> ir įrašykite sprendimo datą, priežastį bei šaltinį.",
-      "Skiltyje <strong>Finansai</strong> › <strong>Užregistruoti gavimai ir grąžinimai</strong> peržiūrėkite laukiančius prašymus užregistruoti gautus pinigus, priskirti įmoką arba kreditą sąskaitai, visiškai atšaukti priskyrimą arba užregistruoti jau atliktą pinigų grąžinimą. Patikrinkite skolininką, sumą ir datą, tada patvirtinkite arba atmeskite prašymą. Jei apskaitos įrašai pasikeitė, prašykite naujos peržiūros.",
-      "<strong>Sutartinis grafikas</strong> skiltyje <strong>Finansai</strong> naudoja užregistruotas mokėjimo datas, paskirstymus ir ginčus, kad parodytų, kas mokėtina. Jame rodomos sutartos datos ir sumos."
+      "Sąskaitos faktūros, kasos knyga, banko suderinimas, tiekėjų sąskaitos, darbo užmokestis ir ataskaitos aprašyti <finance>Finansų vadovuose</finance>."
     ]
   },
   "purpose": {
     "title": "Kam tai skirta",
     "text": [
-      "Klientai yra vieta, kurioje gyvena kiekvienas pokalbis su klientu, nepriklausomai nuo kanalo, kuriuo jis atėjo: el. paštu, SMS, WhatsApp, Facebook, Instagram ar svetainės pokalbių langelyje. Jūsų komanda ir agentai dirba toje pačioje gautųjų dėžutėje, todėl žmogus mato, ką pasakė agentas, gali perimti pokalbį ir jį grąžinti."
+      "Clients – tai vieta, kur gyvena pokalbiai su klientais, nesvarbu, iš kurio kanalo jie atėjo: el. paštu, SMS žinute, WhatsApp, Facebook, Instagram, Apple Messages for Business ar jūsų svetainės pokalbiu. Jūsų komanda ir agentai dirba tame pačiame gautiesiems, todėl žmogus gali matyti, ką pasakė agentas, perimti pokalbį ir jį grąžinti."
     ]
   },
   "where": {
     "title": "Kur tai rasti",
     "items": [
       "Kompiuteryje atverkite <strong>Clients</strong> ir pamatysite <strong>Dashboard</strong>. Telefono programėlėse bakstelėkite <strong>Clients</strong> skirtukų juostoje arba skiltyje <strong>More</strong> ir meniu pasirinkite puslapį.",
-      "Jei negavote patvirtinimo, kad susitikimas sukurtas, prieš dar kartą siųsdami kvietimus patikrinkite kalendorių.",
-      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>, skirtus <strong>Jūsų dienos</strong>, <strong>Komanda</strong> ir <strong>Pamainos</strong>. Skyrius pradžioje suskleistas, o jūsų pasirinkimą šis įrenginys įsimena. Bendrinamas kalendorius rodo dalyvius.",
-      "Telefono programose klientų meniu palieskite tris taškus šalia pašto dėžutės, kad atidarytumėte jos nustatymus. Po kalendoriumi esantis sąrašas paaiškina, ką reiškia kiekviena spalva.",
-      "Klientų meniu yra <strong>Gautieji</strong> su <strong>Visi</strong>, <strong>Mano</strong> ir <strong>Nepriskirti</strong>, tada po vieną eilutę kiekvienam kanalui skiltyje <strong>Paskyros</strong> ir po vieną kiekvienam etapui skiltyje <strong>Gyvavimo ciklas</strong>. Jūsų asmeniniai kanalai pažymėti <strong>Tik jums</strong>, o šalia <strong>Gautieji</strong> esantis + atveria <strong>Pridėti kanalą</strong>.",
-      "<strong>Užduotys</strong> meniu viršuje išvardija tolesnius veiksmus, kuriuos jūsų komanda turi atlikti.",
-      "Visos komandos nustatymai yra <strong>Administravimas</strong> › <strong>Klientai</strong>: <strong>Kanalai</strong>, <strong>Išsaugoti atsakymai</strong> ir <strong>Kalbos ir vertimas</strong>."
+      "Klientų meniu yra <strong>Gautieji</strong> su <strong>Visi</strong>, <strong>Mano</strong> ir <strong>Nepriskirti</strong>, tada jūsų kanalai skiltyje <strong>Paskyros</strong> ir po vieną eilutę kiekvienam etapui skiltyje <strong>Gyvavimo ciklas</strong>. Jei priklausote daugiau nei vienai komandai, atsiranda ir grupė <strong>Komandos</strong>. Jūsų asmeniniai kanalai pažymėti <strong>Tik jums</strong>, o + šalia <strong>Gautieji</strong> atveria <strong>Pridėti kanalą</strong>.",
+      "<strong>Užduotys</strong>, meniu viršuje, išvardija tolesnius veiksmus, kuriuos jūsų komanda turi atlikti. <strong>Kalendoriai</strong>, <strong>Siuntimo dėžutė</strong>, <strong>Naujienlaiškis</strong>, <strong>Siuntimas</strong>, <strong>Kontaktai</strong> ir <strong>Įmonės</strong> turi savo grupes, o <strong>Pašto dėžutės</strong> atsiranda, kai prijungta pašto dėžutė.",
+      "Nustatymai yra skiltyje <strong>Administravimas</strong> › <strong>Klientai</strong>: <strong>Kanalai</strong>, <strong>Išsaugoti atsakymai</strong>, <strong>El. pašto sekimas</strong>, <strong>Klientų įrašai</strong> (kuriuose yra <strong>Pardavimų gyvavimo ciklas</strong>) ir <strong>Kalbos ir vertimas</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Prieš pradedant",
     "items": [
-      "Pokalbiai atkeliauja, kai prijungtas kanalas. Tai gali padaryti bet kas iš komandos, sau ar komandai; žr. <channels>Klientų kanalai</channels>."
+      "Pokalbiai atkeliauja, kai prijungtas kanalas. Tai gali padaryti bet kas iš komandos, sau ar komandai; žr. <channels>Klientų kanalai</channels>.",
+      "Žinutės iš svetainės formų aprašytos <contactForms>kontaktų formose</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Pradėkite dieną Skydelyje",
     "text": [
-      "<strong>Skydelis</strong> rodo, kiek klientų yra kiekviename gyvavimo etape, kontaktus, kurie gali būti tas pats asmuo, atviras pokalbius, kas iš komandos yra prisijungęs, ir kiek pokalbių neseniai buvo atidaryta bei uždaryta. Kiekvienas skaičius atveria sąrašą, kuriame jis slypi. Nauja komanda čia mato trumpą paruošimo vadovą: <strong>Prijungti kanalą</strong>, tada <strong>Nuspręsti, kas atsako</strong>."
+      "Atidarykite <strong>Klientai</strong> › <strong>Skydelis</strong>, kad pamatytumėte, kur stovi jūsų klientai ir kas laukia. Komanda, kuri dar neturi kanalo, čia mato trumpą nustatymo vadovą: <strong>Prijunkite kanalą</strong>, tada <strong>Nuspręskite, kas atsako</strong>."
+    ],
+    "items": [
+      "<strong>Gyvavimo ciklas</strong>: kiek klientų yra kiekviename etape. Paspauskite etapą, kad pamatytumėte tuos žmones.",
+      "Kontaktai, kurie galbūt yra tas pats asmuo, kad galėtumėte juos sujungti.",
+      "<strong>Gautieji</strong>: atviri pokalbiai su skirtukais <strong>Atvira</strong>, <strong>Priskirta</strong> ir <strong>Nepriskirti</strong>. Paspauskite eilutę, kad ją perskaitytumėte, arba <strong>Rodyti visus</strong>.",
+      "<strong>Komandos nariai</strong>: kas prisijungęs, nesiruošia ar neprisijungęs, ir kiek atvirų pokalbių turi kiekvienas asmuo.",
+      "<strong>Pokalbiai</strong>: kiek atidaryta ir uždaryta per paskutines 7, 14 ar 30 dienų (14, jei nepakeičiate), palyginti su ankstesniu laikotarpiu. Uždaryta reiškia išspręsta arba uždaryta po neveiklumo."
+    ],
+    "after": [
+      "Viršuje esanti eilutė sako, kada skaičiai paskutinį kartą atnaujinti; paspauskite <strong>Atnaujinti</strong>, kad juos perskaitytumėte iš naujo. Su daugiau nei viena komanda pasirinkite komandą arba <strong>Visos komandos</strong>. Komandų administratoriai, turintys CRM, gauna ir <strong>Redaguoti gyvavimo ciklo etapus</strong>."
     ]
   },
   "reply": {
     "title": "Atsakykite į pokalbį",
     "steps": [
-      "Atidarykite <strong>Gautieji</strong> › <strong>Nepriskirti</strong>, kad pamatytumėte, ką niekas nepasiėmė, arba <strong>Mano</strong> savo pokalbiams. Naudokite <strong>Rodyti</strong>, kad rūšiuotumėte pagal <strong>Laukia ilgiausiai</strong>.",
+      "Atidarykite <strong>Gautieji</strong> › <strong>Nepriskirti</strong>, kad pamatytumėte, ką niekas nepasiėmė, arba <strong>Mano</strong>, kad pamatytumėte savo. Ilgiausiai laukiantys rodomi pirmi.",
       "Atidarykite pokalbį. Šalia jo yra kliento duomenys: jo įrašas, kiti kanalai, el. pašto adresai ir numeriai.",
       "Jei perimate nepriskirtą komandos pokalbį, atidarykite priskirtojo meniu ir pasirinkite <strong>Priskirti man</strong>.",
       "Rašykite laukelyje po <strong>Atsakymas</strong> ir paspauskite <strong>Siųsti</strong>. Įveskite /, kad įterptumėte išsaugotą atsakymą. El. paštu <strong>Rašyti su DI</strong> parengia pirmą versiją, kurią galite redaguoti.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Jei juodraštyje nurodyta, kad siunčiant bus bendrinamas dokumentas ar vaizdo įrašas iš <strong>Dokumentai</strong>, siuntimas ar planavimas sukuria nuorodą, kurią gali atidaryti bet kas. Norėdami nutraukti tos nuorodos veikimą, atidarykite <publicDocument>dokumento bendrinimo valdymą</publicDocument> ir išjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>.",
-      "Organizacijos savininkas ar administratorius nustato poraštę skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> › <strong>El. pašto parašai</strong>. Pradėkite nuo dizaino arba naudokite <strong>Keisti dizainą</strong>, tada pasirinkite išdėstymą, logotipą, akcento spalvą, skyriklį, susietą banerį ir smulkų tekstą. Parašo duomenyse pasirinkite paveikslėlį, kad galėtumėte naudoti <strong>Pridėti nuorodą</strong> arba <strong>Aprašyti paveikslėlį</strong>. Įjunkite <strong>Naudoti visuose el. pašto adresuose</strong>, kad tai taptų įmonės numatytuoju parašu. Kiekvienas adresas gali pasirinkti savo variantą skiltyje <strong>Naudoti įmonės parašą</strong>.",
-      "Jei įmanoma, paraše naudokite mažesnius nei 100 KB vaizdus. Vieno vaizdo įkėlimo riba yra 500 KB.",
-      "Savo parašo duomenis įrašykite skiltyje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>.",
-      "Organizacijos administratoriai gali pridėti parašus visiems, o komandos administratoriai – savo komandai. Šiai komandai skirtą parašą pasirinkite savo profilyje arba rašydami laišką.",
+      "Organizacijos savininkas ar administratorius parašo įmonės parašą, o jūs užpildote savo duomenis: žr. <emailAddresses>Nustatykite įmonės el. pašto adresus ir parašus</emailAddresses>.",
       "Jei pristatymas nepatvirtintas, prieš rašydami kitą laišką patikrinkite išsiųstus laiškus savo pašto tarnyboje.",
       "Jei juodraščio negalima saugiai redaguoti arba pakeitimas nepatvirtintas, prieš rašydami naują laišką patikrinkite juodraštį sistemoje „Gmail“.",
       "Agento pasiūlytame laiške pasirinkite „Redaguoti“. Prieš siųsdami patikrinkite gavėjus ir parašą.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Skaitykite ir atsakykite bet kuria kalba",
     "text": [
-      "Nustatykite kalbas, kuriomis kalbate, skiltyje <strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kalbos ir vertimas</strong>, ir ar nauji pokalbiai verčiami automatiškai, ar tada, kai paprašote. Pokalbyje <strong>Versti žinutę</strong> parodo žinutę jūsų kalba, o <strong>Rodyti originalą</strong> grąžina pradinę. Rašykite atsakymą savo kalba: atsakymo langelis nurodo, kokia kalba klientas jį gaus, ir „Nessie“ jį išverčia prieš siunčiant."
+      "Vertimas įjungiamas kiekvienai komandai, o vertimas naudoja komandos kreditus. Skiltyje <strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kalbos ir vertimas</strong> kiekvienas asmuo nustato <strong>Jūsų kalbos</strong>: <strong>Kalbos, kurias mokate</strong>, <strong>Versti klientų žinutes į</strong> ir <strong>Numatytoji naujiems pokalbiams</strong>. Tai gali palikti originalias žinutes, versti, kai paprašote, arba versti automatiškai. Pakeitimai išsaugomi iš karto."
+    ],
+    "steps": [
+      "Komandos administratorius ar organizacijos administratorius pasirenka <strong>Vertimo lygį</strong> skiltyje <strong>Ši komanda</strong>, tada įjungia <strong>DI vertimą</strong>.",
+      "Norėdami įrašyti, kokia kalba kalba klientas, atidarykite asmenį arba kontaktą, kurio dar nėra CRM, ir eikite į <strong>Kalbos</strong>. Užpildykite <strong>Kalba</strong>. Jei yra dvi ar daugiau kalbų, pasirinkite <strong>Atsakyti kalba</strong>. Tam reikia leidimo tvarkyti kontakto kanalus.",
+      "Įjunkite <strong>Tik žmonės, kalbantys viena iš šių kalbų, gali tvarkyti šį klientą</strong>, kad apribotumėte, kas gali perimti pokalbį. Kiti gauna pranešimą, kad klientui reikia operatoriaus, kalbančio viena iš jo kalbų.",
+      "Pokalbyje antraštėje atidarykite kalbų mygtuką ir pasirinkite <strong>Versti šį pokalbį</strong> arba <strong>Rodyti šį pokalbį originalo kalbomis</strong>. <strong>Versti žinutę</strong> išverčia vieną žinutę, o <strong>Rodyti originalą</strong> grąžina ją atgal.",
+      "Atsakymą rašykite savo kalba. Atsakymo lauke nurodoma, kokia kalba gaus klientas, ir Nessie išverčia jį jums siunčiant, be peržiūros žingsnio. Žinutėje vėliau matote, ką gavo klientas, ir jūsų originalą."
+    ],
+    "after": [
+      "Jei atsakymo išversti nepavyksta, nieko neišsiunčiama. Pastabos ir DI el. laiškų juodraščiai neverčiami."
     ]
   },
   "savedReplies": {
     "title": "Pakartotinai naudokite išsaugotus atsakymus",
     "text": [
-      "<strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Išsaugoti atsakymai</strong> laiko trumpus atsakymus, kuriuos jūsų komanda dažnai duoda. Bet kuriame atsakyme įveskite / arba paspauskite išsaugotų atsakymų mygtuką, kad įterptumėte vieną. Bet ką parašėte galima išsaugoti su <strong>Išsaugoti parašytą kaip atsakymą…</strong>; jis išsaugomas kaip juodraštis ir pasirodo sąraše, kai paskelbiamas."
+      "<strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Išsaugoti atsakymai</strong> saugo trumpus atsakymus, kuriuos jūsų komanda dažnai duoda. Bet kuriame atsakyme įveskite / arba paspauskite išsaugotų atsakymų mygtuką, kad įterptumėte vieną. Ten rodomi tik paskelbti atsakymai. Ką tik parašytą tekstą galite išsaugoti su <strong>Išsaugoti parašytą kaip atsakymą…</strong>; jis išsaugomas kaip juodraštis ir atsiranda sąraše, kai paskelbiamas."
+    ],
+    "steps": [
+      "Atsakymai laikomi komandos Docs erdvėje. Jei jos dar nėra, paspauskite <strong>Sukurti atsakymų erdvę</strong> ir suteikite jai pavadinimą. Jei yra daugiau nei viena, pasirinkite ją skiltyje <strong>Atsakymų erdvė</strong>.",
+      "Paspauskite <strong>Naujas atsakymas</strong>, suteikite jam pavadinimą ir atsakymo tekstą, tada paspauskite <strong>Išsaugoti atsakymą</strong>. Čia parašytas atsakymas iš karto paskelbiamas.",
+      "Norėdami atsinešti atsakymus iš kitur, paspauskite <strong>Importuoti</strong> ir pasirinkite JSON failą, kuriame iki 1 000 atsakymų ir iki 2 MB. Importuoti atsakymai lieka juodraščiais, kol kas nors juos paskelbs.",
+      "Norėdami rasti atsakymą, naudokite <strong>Ieškoti atsakymų</strong>. Paspauskite eilutę, kad ją redaguotumėte, arba <strong>Atidaryti Docs</strong>, kad atvertumėte visą erdvę."
+    ],
+    "after": [
+      "Prieš išsaugodami atsakymą, pašalinkite kliento duomenis. Kad pridėtumėte arba importuotumėte atsakymus, reikia rašymo teisės į erdvę."
     ]
   },
   "tasks": {
     "title": "Sekite tolesnius veiksmus Užduotyse",
     "text": [
-      "<strong>Užduotys</strong> išvardija veiksmus, kuriuos jūsų komanda pažadėjo klientui: perskambinti penktadienį, išsiųsti pasiūlymą. Pridėkite vieną iš asmens ar įmonės įrašo su <strong>Tolesni veiksmai</strong> ar <strong>Pridėti tolesnį veiksmą</strong>. Filtruokite pagal <strong>Priskirta</strong> ir <strong>Rodyti</strong> — <strong>Atviros</strong>, <strong>Pradelstos</strong> ar <strong>Istorija</strong> — ir atverkite užduotį, kad <strong>Pažymėti atlikta</strong>, pasirinktumėte naują datą ar nustatytumėte priminimą. „iPhone“ ir „Android“ įrenginiuose užduočių sąrašą atnaujinsite patraukę jį žemyn."
+      "<strong>Užduotys</strong> išvardija veiksmus, kuriuos jūsų komanda pažadėjo klientui: perskambinti penktadienį, išsiųsti pasiūlymą."
+    ],
+    "steps": [
+      "Pridėkite užduotį iš asmens ar įmonės įrašo su <strong>Tolesni veiksmai</strong> arba <strong>Pridėti tolesnį veiksmą</strong>. Nurodykite, koks yra <strong>Kitas žingsnis</strong>, kam jis <strong>Priskirtas</strong> ir <strong>Nauja data</strong>. <strong>Nustatyti priminimą</strong> iš pradžių įjungtas; pasirinkite <strong>Priminimo laiką</strong>. Laikas naudoja jūsų naršyklės laiko juostą.",
+      "Skiltyje <strong>Užduotys</strong> filtruokite pagal <strong>Priskirta</strong> (<strong>Mano</strong>, <strong>Visi</strong> arba vienas asmuo) ir <strong>Rodyti</strong> (<strong>Atvira</strong>, <strong>Vėluojančios</strong> arba <strong>Istorija</strong>). Pavėluotos datos pažymimos.",
+      "Atidarykite užduotį, kad pamatytumėte, kam ji priskirta, kada turi būti atlikta, jos priminimą ir nuorodą į įrašą. Paspauskite <strong>Pažymėti kaip atliktą</strong> arba <strong>Pasirinkti naują datą</strong> ir, jei norite, nurodykite priežastį, tada <strong>Išsaugoti datą</strong>.",
+      "Norėdami atsisakyti užduoties, paspauskite <strong>Atšaukti užduotį</strong>, nurodykite priežastį ir paspauskite <strong>Patvirtinti atšaukimą</strong>. <strong>Istorija</strong> parodo, kada ji sukurta ir kas pasikeitė."
+    ],
+    "after": [
+      "Priminimas – tai įspėjimas Nessie viduje asmeniui, kuriam priskirta užduotis. Klientui nieko neišsiunčiama. Pakeitus datą, anksčiau nuskaitytas priminimas nebegalioja, o neperskaitytas pakeičiamas nauju.",
+      "iPhone ir Android telefonuose, kad atnaujintumėte, patraukite užduočių sąrašą žemyn."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Jūs atsakėte ir laukiate jo."
       },
       {
+        "term": "Atidėta",
+        "meaning": "Atidėta vėlesniam laikui. Nauja kliento žinutė grąžina ją į Reikia atsakymo."
+      },
+      {
+        "term": "Reikia nukreipti",
+        "meaning": "Sulaikyta, kol bus nukreipta. Agentas į ją automatiškai neatsako."
+      },
+      {
         "term": "Išspręsta",
         "meaning": "Kas nors iš komandos pažymėjo kaip atlikta."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Bet kas iš komandos gali prijungti kanalą, sau ar komandai; Facebook ir Instagram reikia organizacijos savininko ar administratoriaus. Kanale, prijungtame kaip <strong>Komanda</strong>, visi komandos nariai gali atsakyti, kam bebūtų priskirtas pokalbis.",
       "Agentas siunčia tik ribotą automatinių atsakymų kiekį per valandą ir per dieną vienam pokalbiui, tada sustoja ir apie tai praneša.",
-      "Facebook, Instagram ir WhatsApp leidžia atsakyti tik per 24 valandas nuo paskutinės kliento žinutės. Atsakymo langelis praneša, kai šis langas uždarytas.",
+      "Facebook, Instagram ir WhatsApp riboja, kada galite atsakyti. Agentai ir visi WhatsApp naudotojai turi 24 valandas nuo paskutinės kliento žinutės. Facebook ir Instagram asmuo gali atsakyti iki septynių dienų, jei jūsų Nessie serveryje įjungta Meta žmogaus agento funkcija. Atsakymo lauke rodoma, kada langas užsidaro; vėliau galite tik pridėti pastabą.",
       "Skiltyje <strong>Gautieji</strong> › <strong>Paskyros</strong> jūsų asmeniniai kanalai rodomi šalia komandos kanalų, pažymėti <strong>Tik jums</strong>. Atidarykite pašto dėžutės meniu ir pasirinkite <strong>Atidaryti pašto dėžutės nustatymus</strong>, kad ją tvarkytumėte.",
-      "Pašto dėžutės nustatymuose galite suteikti prieigą konkrečiam agentui, perduoti nuosavybę kitam asmeniui arba bendrinti pašto dėžutę su komanda; žr. <share>Kanalo bendrinimas su komanda</share>. Naujasis Gmail savininkas turi prisijungti."
+      "Pašto dėžutės nustatymuose galite suteikti prieigą konkrečiam agentui, perduoti nuosavybę kitam asmeniui arba bendrinti pašto dėžutę su komanda; žr. <share>Kanalo bendrinimas su komanda</share>. Naujasis Gmail savininkas turi prisijungti.",
+      "Prijungta DI programa gali dirbti ir su Clients; žr. <connect>prijungti DI programą</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Žmonės, turintys prieigą skaityti veiklą, gali ją atidaryti be agentų tvarkymo valdiklių. Veiklos istorijoje nėra žinučių rašymo laukelio."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Didžioji knyga",
-    "text": [
-      "Atidarykite <strong>Administravimas › Finansų nustatymai › Didžiosios knygos sąranka</strong> ir pasirinkite valiutą bei pradžios datą. Čia pridėkite sąskaitas. Skiltyje <strong>Finance › General ledger</strong> užregistruokite tos dienos pradinius likučius. Prieš registruodami patikrinkite įrašus ir valiutų kursus, prireikus atšaukite įrašą atvirkštiniu įrašu ir uždarykite patikrintą laikotarpį.",
-      "Programų pasiūlymus peržiūrėkite didžiojoje knygoje. Prieš uždarydami laikotarpį patikrinkite neįregistruotus dokumentus, o vėlesnius koregavimus registruokite atvirame laikotarpyje."
+  "calendars": {
+    "title": "Kalendoriai šalia jūsų pokalbių",
+    "items": [
+      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>, skirtus <strong>Jūsų dienos</strong>, <strong>Komanda</strong> ir <strong>Pamainos</strong>. Skyrius pradžioje suskleistas, o jūsų pasirinkimą šis įrenginys įsimena. Bendrinamas kalendorius rodo dalyvius.",
+      "Po kalendoriumi sąraše paaiškinama, ką reiškia kiekviena spalva.",
+      "Jei negavote patvirtinimo, kad susitikimas sukurtas, prieš dar kartą siųsdami kvietimus patikrinkite kalendorių."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Patikrinkite savo darbo užmokesčio duomenis",
+  "findConversation": {
+    "title": "Raskite reikalingą pokalbį",
+    "steps": [
+      "Atidarykite <strong>Gautieji</strong> ir pasirinkite <strong>Mano</strong>, <strong>Nepriskirti</strong> arba <strong>Visi</strong>.",
+      "Mygtukas sąrašo viršuje rodo būseną ir tvarką, iš pradžių <strong>Atvira</strong> ir <strong>Laukia ilgiausiai</strong>. Pasirinkite būseną: <strong>Atvira</strong>, <strong>Reikia atsakymo</strong>, <strong>Laukiama kliento</strong>, <strong>Atidėta</strong>, <strong>Reikia nukreipti</strong>, <strong>Išspręsta</strong>, <strong>Uždaryta po neveiklumo</strong> arba <strong>Visos būsenos</strong>.",
+      "Pasirinkite <strong>Laukia ilgiausiai</strong>, <strong>Naujausi</strong> arba <strong>Seniausi</strong>, kad nustatytumėte tvarką, arba įjunkite <strong>Neatsakyta</strong>.",
+      "Paspauskite paieškos piktogramą, įveskite <strong>Ieškoti pokalbių</strong> ir paspauskite Enter. Paiešką uždarykite su X."
+    ],
+    "after": [
+      "Kiekvienas pritaikytas filtras rodomas kaip žymė virš sąrašo, pavyzdžiui komanda, atsakingas asmuo, paskyra, kontaktas, etapas ar jūsų paieška. Pašalinkite žymę, kad išplėstumėte sąrašą. Jei nieko neatitinka, matote <strong>Šiame rodinyje pokalbių nėra.</strong>",
+      "Jei pasirenkate vieną paskyrą skiltyje <strong>Paskyros</strong>, jos adresas rodomas virš sąrašo su <strong>Kanalo nustatymai</strong>. Jūsų tvarka įsimenama šioje naršyklėje."
+    ]
+  },
+  "newMessage": {
+    "title": "Parašykite klientui, kuris pirmas nerašė",
     "text": [
-      "Skiltyje <strong>Finansai › Mano atlyginimas ir išlaidos › Mano duomenys</strong> patvirtinkite savo tapatybę, kad peržiūrėtumėte savo dabartinius atlyginimo duomenis. Pasirinkite <strong>Pranešti atlyginimų tarnybai, kad kas nors pasikeitė</strong>, pasirinkite kategoriją ir išsiųskite prašymą. Rezultatą patikrinkite skiltyje <strong>Pakeitimo prašymai</strong>. Atlyginimų tarnautojai gali peržiūrėti šiuos prašymus skiltyje <strong>Asmenys, gaunantys atlyginimą</strong>.",
-      "Prašyme nurodykite, ką reikia pakeisti, ir, jei žinote, įsigaliojimo datą. Dar neišnagrinėtą prašymą galite atšaukti."
+      "Mygtukas viršuje, Gautųjų sąraše, rodo <strong>Naujas laiškas</strong> arba <strong>Nauja SMS žinutė</strong>, arba <strong>Nauja žinutė</strong>, kai jūsų komanda gali siųsti abu. Jis atsiranda, kai komandos el. pašto paskyra ar tekstinių žinučių numeris gali siųsti. Kad naudotumėte konkrečią, pirmiausia pasirinkite ją skiltyje <strong>Paskyros</strong>."
+    ],
+    "steps": [
+      "El. laiškui pasirinkite <strong>Nuo</strong>, įveskite <strong>El. pašto adresas</strong>, <strong>Tema</strong> ir <strong>Žinutė</strong>, pridėkite failus, jei reikia, ir paspauskite <strong>Siųsti</strong>.",
+      "Tekstinei žinutei pasirinkite <strong>Nuo</strong>, įveskite <strong>Mobiliojo numeris</strong> su šalies kodu, pavyzdžiui +44 7700 900123, parašykite <strong>Žinutė</strong> (iki 1 600 simbolių) ir paspauskite <strong>Siųsti</strong>. Komanda ją apmoka iš savo išankstinio kredito."
+    ],
+    "after": [
+      "Pokalbis tampa jūsų, kai jis išsiunčiamas. Tol, kol neišsiųsta, tai, ką parašėte, išsaugoma kaip juodraštis.",
+      "Jei išankstinio kredito nepakanka, pridėkite kredito ir bandykite dar kartą. Jei klientas jau turi pokalbį, nieko neišsiunčiama, o vietoj to galite atidaryti tą pokalbį.",
+      "Siuntėją nustatyti žr. <emailAddresses>el. pašto adresai</emailAddresses> ir <phoneNumbers>telefono numeriai</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Pasirinkite kanalą, pridėkite failus ir patikrinkite pristatymą",
+    "items": [
+      "Eilutė virš atsakymo lauko rodo <strong>Nuo</strong> ir paskyrą, iš kurios siunčiamas atsakymas. Kai klientas parašė keliais kanalais, atidarykite šią eilutę, kad pasirinktumėte; ji pradeda nuo kanalo, kuriuo klientas rašė naujausiai.",
+      "<strong>Pridėti failus</strong> galimas el. paštu ir Facebook. Instagram ir tekstinės žinutės čia failų neprima.",
+      "Kai kurie kanalai riboja žinutės ilgį. Artėjant ribai, atsiranda skaitiklis.",
+      "Po kiekviena jūsų išsiųsta žinute matote <strong>Laukia siuntimo</strong>, <strong>Siunčiama</strong>, <strong>Išsiųsta</strong>, <strong>Pristatyta</strong>, <strong>Perskaityta</strong>, <strong>Pristatymas nepatvirtintas</strong> arba <strong>Siuntimas nepavyko</strong>, kiek kanalas tai praneša. El. paštas pristatymo patvirtinimo nesiunčia, todėl rodoma kaip išsiųsta.",
+      "Jei pristatymas nepatvirtintas, paspauskite <strong>Tikrinti pristatymą</strong> po atsakymo lauku. Jis patikrina iš naujo, neišsiųsdamas antros kopijos. Jei siuntimas nepavyko, rodoma priežastis, o <strong>Redaguoti ir bandyti dar kartą</strong> grąžina žinutę į lauką.",
+      "Norėdami išsiųsti, paspauskite Ctrl ir Enter, o Mac kompiuteryje – Command ir Enter."
+    ]
+  },
+  "salesStages": {
+    "title": "Pavadinkite savo pardavimų etapus",
+    "text": [
+      "Komandos administratoriai etapus nustato skiltyje <strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Klientų įrašai</strong> › <strong>Pardavimų gyvavimo ciklas</strong>. Visi kiti juos gali skaityti. Etapai, saugomi jūsų CRM įrašuose, yra atskiras sąrašas; žr. <crm>CRM vadovą</crm>."
+    ],
+    "steps": [
+      "Kiekvienam etapui nustatykite <strong>Etapo pavadinimas</strong>, <strong>Spalva</strong>, <strong>Veidas</strong> ir <strong>Kada naudoti šį etapą</strong>. Paskutinis yra tai, ką agentas skaito, kai nusprendžia, kuriame etape yra santykis.",
+      "Etapams surikiuoti naudokite <strong>Perkelti aukštyn</strong> ir <strong>Perkelti žemyn</strong>, o naujam – <strong>Pridėti etapą</strong>.",
+      "Norėdami nebenaudoti etapo, paspauskite <strong>Archyvuoti etapą</strong> ir pasirinkite <strong>Perkelti esamus priskyrimus į</strong>, arba <strong>Archyvuoti tik jei nenaudojamas</strong>. <strong>Nekontaktuota</strong> ir <strong>Kontaktuota · šalta</strong> archyvuoti negalima.",
+      "Paspauskite <strong>Išsaugoti pakeitimus</strong>. Jei kitas administratorius tuo tarpu pakeitė etapus, galite iš naujo pritaikyti savo tekstą arba palikti dabartinius nustatymus."
+    ]
+  },
+  "phones": {
+    "title": "Naudokite Clients telefono programose",
+    "items": [
+      "iPhone, iPad ir Android įrenginiuose Clients atsidaro kaip vietiniai ekranai, įskaitant Skydelį, Gautuosius, Siuntimo dėžutę, kontaktus, įmones, naujienlaiškius, kontaktų formas, siuntimą, paštą ir kalendorių.",
+      "Klientų meniu bakstelėkite tris taškus šalia pašto dėžutės, kad atidarytumėte jos nustatymus."
     ]
   }
 }

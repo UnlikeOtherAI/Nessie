@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM in komunikacijski kanali"
         },
+        "teamFinance": {
+          "label": "Finance ekipe"
+        },
         "softwareFactory": {
           "label": "Programska tovarna"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Panoge",
           "summary": "Sobe za pobeg, restavracije, arhitekti, gradbeniki, pivovarne in še več."
-        },
-        "teamFinance": {
-          "label": "Finance ekipe"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Rešitve",
       "sales": "Prodajni oddelek",
       "crm": "CRM in komunikacijski kanali",
+      "teamFinance": "Finance ekipe",
       "softwareFactory": "Programska tovarna",
       "projectManagement": "Vodenje projektov",
       "localAi": "Lastni modeli UI",
@@ -161,8 +162,7 @@
       "support": "Podpora strankam",
       "sharedDocuments": "Skupni dokumenti",
       "employees": "Digitalni zaposleni",
-      "industries": "Panoge",
-      "teamFinance": "Finance ekipe"
+      "industries": "Panoge"
     },
     "documentation": {
       "title": "Dokumentacija"

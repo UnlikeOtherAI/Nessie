@@ -12,7 +12,7 @@
       "Mesajın menüsünden bağlantısını kopyalayarak mesajı ilgili ekip ve sohbette açabilir veya kendiniz için okunmadı olarak işaretleyebilirsiniz.",
       "Okunmamışları proje, <strong>Doğrudan</strong> ve <strong>Paylaşılan</strong> olarak görmek için <strong>Kanallar</strong>'ın tepesindeki <strong>Gelen Kutusu</strong>'nu açın. Bir mesaja dokunarak konuşmada açın. Yalnızca üyesi olduğunuz kanallar sayılır. Bir kanala her katıldığınızda sayaç sıfırdan başlar.",
       "<strong>Kanallar</strong> görünümünde, daraltılan her bölüm içindeki okunmamış öğelerin toplam sayısını gösterir.",
-      "Telefon uygulamalarında <strong>Kanallar</strong> sayfasını açın ve alt sekmelerin üzerindeki kayan <strong>+</strong> düğmesine dokunun. <strong>Mesaj</strong>, <strong>Proje</strong>, <strong>Kanal</strong> veya <strong>Ajan</strong> seçeneğini seçin. Görev oluşturabileceğiniz bir projeniz varsa <strong>Görev</strong> seçeneği de görünür.",
+      "Telefon uygulamalarında <strong>Kanallar</strong>’ı açın ve alt sekmelerin üstündeki yüzen <strong>+</strong>’a dokunun. <strong>Mesaj</strong> veya <strong>Kanal</strong>’ı seçin. Oluşturma izniniz varsa <strong>Proje</strong>, <strong>Ajan</strong> ve <strong>Görev</strong> görünür.",
       "Mobil uygulamanın alt gezinme çubuğunda <strong>Daha fazla</strong> seçeneğine dokunun. Menü açıkken artı düğmesi gizlenir.",
       "Sol menüdeki <strong>Kişisel Asistan</strong>, kendi asistanınızla olan sohbettir. Asistanınızdan ekibin güncel üye listesinde birini bulmasını isteyin.",
       "Konuştuğunuz her ajanın sohbetleri menüde kendi adının altındadır. <strong>Yeni sohbet</strong>, bir tane daha başlatır.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Birkaç adım süren çalışmayı takip edin",
     "items": [
-      "Ajanın çalıştırmalar arasında sürdürmesi gereken işler için mesaj kutusundan <strong>Set goal</strong> seçeneğini belirleyin. Neyin tamamlanmış sayılacağını açıklayın ve mesajı gönderin. Hedef kartı durumunu gösterir ve uygun olduğunda <strong>Pause</strong>, <strong>Resume</strong> veya <strong>Stop</strong> seçeneklerini sunar. Gereksinimler değişirse aynı konuşmada takip mesajı gönderin.",
+      "Hedef, birkaç çalışma boyunca bitene kadar ajanın izlemesini istediğiniz iştir.",
       "Ajan bir yapılacaklar kartı gönderdiğinde, tamamlanan adım sayısını okuyun ve geriye kalanları genişleterek nelerin kaldığını görün. Ajan yapılacakları tamamladıkça kart güncellenir."
+    ],
+    "steps": [
+      "Bir ajanla olan sohbette ne istediğinizi ve neyin bitmiş sayılacağını yazın.",
+      "Gönder yerine mesaj kutusundaki <strong>Hedef belirle</strong>’ye basın. Bu, mesajınızı hedef olarak gönderir.",
+      "Hedef kartını izleyin. Durumunu, varsa engelini ve hedefin tamamlanmış sayılması için neyin doğru olması gerektiğini gösterir.",
+      "Tutmak için <strong>Duraklat</strong>, devam etmek için <strong>Resume</strong>, bitirmek için <strong>Durdur</strong>’a basın. Kart yalnızca geçerli olanları sunar.",
+      "Hedefi değiştirmek için aynı sohbette sorun."
+    ],
+    "ticket": "Bir görev üzerinde çalışmak için görevi açın ve ajanın işinde <strong>Hedef olarak çalıştır</strong>’a basın. Görevin panosunu düzenleme iznine sahip olmanız gerekir.",
+    "states": [
+      "<strong>Aktif</strong>: ajan buna doğru çalışıyor.",
+      "<strong>Bekleniyor</strong>: bir yanıt veya onay gibi bir şeyi bekliyor.",
+      "<strong>Duraklatıldı</strong>: biri onu durdurdu. <strong>Resume</strong>’a basın.",
+      "<strong>Engellendi</strong>: devam edemiyor. Kart nedenini söyler.",
+      "<strong>Tamamlandı</strong> veya <strong>İptal edildi</strong>: sona erdi."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Bir kişinin gerektirdiği bir eylemden önce ajan durur ve çalıştığı sohbete bir kart gönderir. Kart ne yapmak istediğini ve nedenini anlatır.",
     "steps": [
       "Kartı okuyun. Ajanın ne yapmak istediğini incelemek için sunulduğunda <strong>Show the details</strong> seçeneğini kullanın. Ekran görüntüleriyle bir kayıt yorumu göndermenizi istiyorsa onaylamadan önce yorumu ve görselleri kontrol edin.",
-      "İlerlemesine izin vermek için <strong>Onayla</strong> düğmesine basın; e-posta ise <strong>Gönder</strong> düğmesine basın. Ajan kaldığı yerden devam eder.",
+      "Devam etmesi için <strong>Onayla</strong>’ya basın. Bir e-posta için düğme <strong>Gönder</strong>’dir; ajan e-postayı kendi adresinden yazdıysa <strong>E-postayı gönder</strong>’dir. Ajan durduğu yerden devam eder.",
       "Önerilen eylemi reddetmek için <strong>Cancel</strong> düğmesine basın. Farklı bir değişiklik istiyorsanız ajanın yeni bir öneri hazırlayabilmesi için bunu konuşmada açıklayın."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Bazı kartlar birden fazla yanıt sunar. Örneğin Agent Designer’ın önerisinde <strong>Kabul et</strong>, <strong>Düzenle</strong> ve <strong>Reddet</strong> bulunur.",
       "Onaylaması gereken kişi sizseniz ama o sohbeti göremiyorsanız, kart ayrıca Kişisel Asistan sohbetinize de gelir.",
       "Kendi Gmail hesabınızdan gelen e-postalar için <strong>Onayla ve bir daha sorma</strong> ya da <strong>E-posta göndermeden önce sormayı durdur</strong> (<strong>bugün için</strong>, <strong>30 gün için</strong> ya da <strong>ben kapatana kadar</strong>) bir kural kaydeder. Bunu <strong>Bağlı hesaplar</strong> bölümünden geri alabilirsiniz. Hiçbir zaman bir zamanlamaya ya da otomasyona uygulanmaz.",
-      "Ayrı bir onay listesi yoktur. Onaylar her zaman geldikleri sohbettedir.",
+      "Nessie’de onaylar için ayrı bir liste yoktur. Onaylar, geldikleri sohbette bulunur. Ajanın kendi adresinden gelen bir e-postanın kartı, yanıtladığınızda kapanır ve denetim günlüğü kararı tutar. Bağladığınız bir program, izin verdiyseniz sizi bekleyen onayları listeleyip karar verebilir; bkz. <connect>Bir uygulama bağlayın</connect>.",
       "Onay veya izin kartını kartın üzerindeki denetimlerle yanıtlayın. Bir kart bir sağlayıcıda oturum açmanızı isterse bunu karttan yapın.",
       "Karar verdikten sonra da yayın kartından sayfayı veya yapılacaklar listesini açabilirsiniz."
     ],
@@ -276,7 +291,7 @@
     "title": "Bir şey ters gittiğinde",
     "items": [
       "Bir çalıştırma başarısız olursa, ajan nedenini sohbette açıkça söyler: meşgul bir model, güncellenmesi gereken bir kimlik bilgisi ya da modeli için çok uzun bir sohbet.",
-      "Ajanın sayfası bunları <strong>Etkinlik</strong> → <strong>Başarısız çalıştırmalar</strong> altında listeler.",
+      "Ajanın sayfası bunları <strong>Etkinlik</strong> → <strong>Başarısız görevler</strong> altında listeler.",
       "Çoğu hatanın kimin düzeltebileceğini söylerler. Düzeltildikten sonra yeniden sorun."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Bir ajanla sesli aramalar",
     "intro": "Konuşma başlığından doğrudan bir ajanla canlı sesli görüşme başlatın. Ses doğrudan cihazınız ile Fish Audio, OpenAI veya Google arasında iletilir, metin dökümü ise konuşmaya aktarılır.",
     "steps": [
-      "Aramak istediğiniz ajanla bir konuşma açın ve başlıktaki arama düğmesine basın. Telefon uygulamalarında istendiğinde mikrofon erişimine izin verin.",
-      "Hakkında → Model → Diğer seçenekler → Ses — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Arama sırasında sesi kesmeden onayları, kartları veya yanıtları görmek için Sohbete dön seçeneğini kullanın."
+      "Ajanla olan sohbetinizi açın ve üst kısımdaki arama düğmesine basın. Telefon uygulamalarında, sorulduğunda mikrofon erişimine izin verin.",
+      "Konuşun. Siz ve ajan ne söylerseniz, konuşurken sohbette metin olarak görünür.",
+      "Aramayı bitirmeden onayları, kartları veya yanıtları görmek için <strong>Sohbete dön</strong>’e basın. Aramayı kapatmak için <strong>Aramayı bitir</strong>’e basın."
     ],
     "notes": [
       "Ham mikrofon ve hoparlör sesi doğrudan Fish Audio, OpenAI veya Google’a gönderilir; Nessie tarafından asla ses olarak saklanmaz veya aktarılmaz.",
@@ -333,6 +348,13 @@
       "Son paket onaylanmadan bağlantı kesilirse Nessie alınan metni korur ve kaydı ile dosyayı kısmi olarak işaretler.",
       "Bir arama, ödemesini karşılayacak kredi olduğu sürece devam eder. Arama sırasında kredi biterse, sonundan yaklaşık bir dakika önce üç kısa bip sesi duyarsınız, ajan vedalaşır ve arama kaydında kredinin bittiği belirtilir.",
       "iPhone, iPad ve Android uygulamaları web’deki sesin aynısıyla arar: ajanın ayarına göre Fish Audio, OpenAI ya da Google."
+    ],
+    "voice": "Sesi seçmek için ajanın sayfasını açın, <strong>Hakkında</strong> → <strong>Model</strong> → <strong>Diğer seçenekler</strong> → <strong>Ses</strong>. Liste şöyle gruplanır: <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> ve <strong>Google voice (gemini-4-live)</strong>; <strong>Dağıtım varsayılanı</strong> seçimi Nessie’nize bırakır. Telefon numarasındaki aramalar ayrı bir ayar kullanır: <agentPhone>Telefon sesi</agentPhone>."
+  },
+  "respond": {
+    "title": "Ajanlar ne zaman yanıt verir",
+    "text": [
+      "Her kanal, ajanların anılmadan ne zaman yanıt vereceğini <strong>Ayrıntılar</strong> → <strong>Ajanlar nasıl yanıt verir</strong> altında belirler. Ayarlamak için <channels>Kanallar ve doğrudan mesajlar</channels> bölümüne bakın."
     ]
   }
 }

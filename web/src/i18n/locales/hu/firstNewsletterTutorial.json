@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Beállít egy feliratkozási űrlapot, maga is feliratkozik a listájára, megtervez egy e-mailt, teszteli, elküldi, és elolvassa az eredményeket. A példában a Juniper Café a tavaszi menüjéről küld híreket. Az első olvasó Ön lesz, így senki mást nem ér el az üzenet."
+    ],
+    "items": [
+      "Csapatpostafiók, amelyről küldhet. Egy szervezettulajdonos vagy -adminisztrátor ad hozzá egyet; lásd: <mailbox>Csapatcím hozzáadása</mailbox>.",
+      "Ügyfélrekordok, amelyeket csapata számára beállítottak, ez automatikusan történik. Lásd: <crm>Kapcsolattartók és a CRM</crm>, ha egy oldal mást mond.",
+      "Saját e-mail-cím, amellyel feliratkozhat."
+    ]
+  },
+  "sender": {
+    "title": "1. Állítsa be a feladót",
+    "steps": [
+      "Nyissa meg a <strong>Clients</strong> › <strong>Hírlevél</strong> › <strong>Beállítások</strong> menüpontot, és keresse meg a <strong>Küldés</strong> részt. A csapatpostafiókja a <strong>Küldési címek</strong> alatt szerepel.",
+      "Írja be a kávézó levelezési címét a <strong>Levelezési cím</strong> mezőbe, és kattintson a mezőn kívülre. A Nessie minden e-mail láblécében megjeleníti, és megjelenik a <strong>Mentve.</strong> jelzés."
+    ]
+  },
+  "signup": {
+    "title": "2. Készítsen feliratkozási űrlapot, és iratkozzon fel rá",
+    "steps": [
+      "Nyissa meg a <strong>Clients</strong> › <strong>Hírlevél</strong> › <strong>Feliratkozási űrlapok</strong> menüpontot, és nyomja meg az <strong>Új feliratkozási űrlap</strong> gombot. A <strong>Nevet</strong> mezőbe írja be: <strong>Juniper hírek</strong>, a <strong>Csatlakozók</strong> mezőt hagyja a saját új listáján, majd nyomja meg a <strong>Űrlap létrehozása</strong> gombot.",
+      "Az <strong>Űrlap</strong> fülön ellenőrizze, hogy a <strong>Visszaigazoló e-mail feladója</strong> a csapatpostafiókját mutatja-e. Ha nem, válassza ki.",
+      "Nyissa meg a <strong>Hozzáadás a weboldalához</strong> részt, és a <strong>Hivatkozás az űrlaphoz</strong> alatt nyomja meg a <strong>Nyitott</strong> gombot. Írja be a saját e-mail-címét az oldalon, és küldje el, majd nyomja meg a megérkező e-mailben lévő gombot. Most már a listán van, az űrlap <strong>Feliratkozások</strong> fülén pedig rövid várakozás után a <strong>A listán</strong> állapot látszik."
+    ]
+  },
+  "design": {
+    "title": "3. Tervezze meg az e-mailt",
+    "steps": [
+      "Nyissa meg a <strong>Clients</strong> › <strong>Hírlevél</strong> › <strong>Kampányok</strong> menüpontot, és nyomja meg az <strong>Új kampány</strong> gombot. A <strong>Nevet</strong> mezőbe írja be: <strong>Tavaszi menü</strong>, a <strong>Küldés ide</strong> alatt pedig válassza ki az új listáját.",
+      "A <strong>Kiindulás</strong> alatt válassza a <strong>Kialakítások</strong> lehetőséget, és nyomja meg a <strong>51 kialakítás böngészése</strong> gombot. Válassza az <strong>Étel és ital</strong> kategóriát, nyisson meg egy tetszőleges kialakítást, nyomja meg az <strong>Ezt a kialakítást használja</strong> gombot, majd a <strong>Kampány létrehozása</strong> gombot.",
+      "A kampány oldalon a <strong>Küldés előtt ellenőrizze</strong> alatt keresse meg a <strong>Feladó</strong> részt: az <strong>Address</strong> alatt válassza a postafiókját, a <strong>Nevet</strong> mezőbe pedig írja be: <strong>Juniper Café</strong>. Ezután állítsa be a <strong>Tárgysor</strong> mezőt erre: <strong>A tavaszi menünk itt van</strong>.",
+      "Nyomja meg az <strong>E-mail szerkesztése</strong> gombot. Jelölje ki a kialakítás főcímét, írja be a sajátját, például: <strong>Tavasz az asztalon</strong>, majd nyomja meg a <strong>Kész</strong> gombot. A szerkesztő a munka közben mentést végez."
+    ],
+    "after": [
+      "Mielőtt valódi olvasóknak küldi, cserélje ki a kialakításban maradt többi mintaszöveget."
+    ]
+  },
+  "send": {
+    "title": "4. Tesztelje, küldje el, és olvassa el az eredményeket",
+    "steps": [
+      "Nyomja meg a <strong>Teszt küldése a postafiókomba</strong> gombot. A Nessie megmondja, melyik címre ment. Nyissa meg az e-mailt, és olvassa el úgy, ahogy egy olvasó tenné.",
+      "Nyomja meg a <strong>Küldés…</strong> gombot. A Nessie kiszámolja, kinek megy, majd nyomja meg a <strong>Küldés 1 személynek</strong> gombot. Az elküldött e-mailt nem lehet visszavonni.",
+      "Nyissa meg a feliratkozáskor megadott címre érkező e-mailt, és kattintson benne egy hivatkozásra. Ezután nyissa meg újra a kampányt a <strong>Kampányok</strong> alatt, és olvassa el az <strong>Áttekintés</strong> részt, amely megmutatja a megnyitásokat, a kattintásokat, a leiratkozásokat és a visszapattanásokat."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működött",
+    "text": [
+      "A kampány <strong>Elküldve</strong> jelölést kap, a <strong>Címzettek</strong> listában pedig megjelenik az Ön címe és az, amit tett. A megnyitások és kattintások megjelenése eltarthat egy ideig."
+    ],
+    "items": [
+      "<strong>Nincs visszaigazoló e-mail.</strong> Nézze meg a spam mappát, és ellenőrizze a <strong>Visszaigazoló e-mail feladója</strong> alatt kiválasztott postafiókot. A <strong>Feliratkozások</strong> fül újra elküldheti a visszaigazolást. Lásd: <signups>Feliratkozások gyűjtése a weboldalán</signups>.",
+      "<strong>Nem tudja megnyomni a Küldés gombot.</strong> Az oldalon a <strong>Még hiányzik</strong> felirat áll, és megnevezi, mi hiányzik: egy lista, egy feladó, egy tárgy vagy az e-mail."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<site>Helyezze el a feliratkozási űrlapot a weboldalán</site>",
+      "<builder>Használja a szerkesztő további blokkjait</builder>",
+      "<contact>Fogadjon üzeneteket kapcsolatfelvételi űrlappal</contact>",
+      "<workflow>Automatizáljon egy rutint munkafolyamattal</workflow>"
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Postavite adrese e-pošte s kojih vaše poduzeće šalje poruke, na primjer adresu za prodaju ili podršku, odaberite koji agenti ih smiju koristiti i dajte odlaznoj e-pošti potpis tvrtke."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Administracija</strong> › <strong>Adrese e-pošte</strong> prikazuje vaše povezane račune i, za vlasnike i administratore organizacije, zajedničke adrese odabranog tima. Pritisnite adresu da otvorite njezinu stranicu.",
+      "Kartica <strong>Potpisi e-pošte</strong> na istoj stranici sadrži potpise. Prikazuje se vlasnicima i administratorima organizacije te osobama koje upravljaju potpisima tima.",
+      "Vaši osobni podaci za potpis i izbor nalaze se pod <strong>Vaše postavke</strong> › <strong>Profil</strong>.",
+      "Da biste odgovarali kupcima s neke adrese, dodajte je u Clients. Pogledajte <channels>Kanali za kupce</channels>. Za čitanje vlastite pošte pogledajte <inbox>Dolazna pošta e-pošte</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Povežite vlastitu adresu",
+    "steps": [
+      "Otvorite <strong>Administracija</strong> › <strong>Adrese e-pošte</strong> i pritisnite <strong>Poveži osobnu e-poštu</strong>.",
+      "Unesite svoju adresu e-pošte i pritisnite <strong>Nastavi</strong>. Nessie traži postavke poslužitelja i pita što je potrebno za prijavu."
+    ],
+    "after": [
+      "Osobna adresa ostaje privatna, osim ako je ne podijelite s timom."
+    ]
+  },
+  "team": {
+    "title": "Dodajte adresu tima",
+    "text": [
+      "Morate biti vlasnik ili administrator organizacije, uz odabrani tim."
+    ],
+    "steps": [
+      "Otvorite <strong>Administracija</strong> › <strong>Adrese e-pošte</strong> i pritisnite <strong>Dodaj adresu</strong>.",
+      "Unesite adresu, pritisnite <strong>Nastavi</strong> i prijavite se kako se traži.",
+      "Pod <strong>Koji agenti je smiju koristiti?</strong> uključite agente koji u njoj smiju raditi, zatim pritisnite <strong>Nastavi</strong>. Svaku e-poruku koju agent pošalje s nje čeka vaše odobrenje.",
+      "Pod <strong>Odgovarati kupcima s nje?</strong> pritisnite <strong>Dodaj u Clients</strong> da adresa bude u zajedničkom sandučiću tima, ili <strong>Ne sada</strong>."
+    ],
+    "after": [
+      "Kad je adresa povezana, zatvaranje dijaloga je zadržava. Na dva pitanja možete odgovoriti kasnije, na stranici adrese i u Clientsu.",
+      "Odgovaranje iz sandučića Clients isprva je isključeno. Uključite ga gumbom <strong>Aktiviraj slanje</strong> na stranici kanala."
+    ]
+  },
+  "share": {
+    "title": "Podijelite adresu s timom",
+    "text": [
+      "Da adresu koju ste sami povezali učinite zajedničkom za tim, otvorite njezinu stranicu, pritisnite <strong>Podijeli s</strong> i naziv svog tima. Dijeljenje radi samo u jednom smjeru. <share>Podijelite kanal s timom</share> objašnjava što tim dobiva i što ostaje privatno."
+    ]
+  },
+  "page": {
+    "title": "Upravljanje adresom",
+    "text": [
+      "Stranica adrese prikazuje njezin status i, ovisno o računu, sljedeće dijelove:"
+    ],
+    "items": [
+      "<strong>Radnje za dolaznu poštu</strong>: koji agenti čitaju novu poštu, pod <strong>Čitači dolazne pošte</strong>.",
+      "Postavke potpisa za ovu adresu.",
+      "Agenti s pristupom adresi.",
+      "Mjesta na kojima se adresa koristi.",
+      "Upravljački gumbi za uređivanje ili odspajanje sandučića, za osobe koje ih smiju koristiti."
+    ]
+  },
+  "signature": {
+    "title": "Napišite potpis tvrtke",
+    "text": [
+      "Organizacija ima jedan zadani potpis tvrtke. Piše ga vlasnik ili administrator organizacije. Promjena stiže do svake adrese koja ga koristi, od sljedeće poslane e-poruke."
+    ],
+    "steps": [
+      "Otvorite <strong>Administracija</strong> › <strong>Adrese e-pošte</strong> › <strong>Potpisi e-pošte</strong>.",
+      "Pod <strong>Počnite od dizajna</strong> odaberite <strong>Jednostavno</strong>, <strong>Logotip lijevo</strong>, <strong>S banerom</strong> ili <strong>Kompaktno</strong>. <strong>Promijeni dizajn</strong> nudi ih ponovno.",
+      "Napišite zaključak. Za podatke koji se razlikuju od osobe do osobe koristite <strong>Umetni polje</strong>.",
+      "Dodajte logotip, baner, poveznice, boju naglaska, razdjelnik ili sitni tekst. Slika može imati najviše 500 KB.",
+      "Provjerite pregled, uključite ili isključite <strong>Koristi na svim adresama e-pošte</strong> i pritisnite <strong>Spremi potpis</strong>."
+    ],
+    "after": [
+      "Ispod prekidača Nessie navodi na koliko je adresa potpis uključen."
+    ]
+  },
+  "fields": {
+    "title": "Odredite koje podatke ljudi upisuju",
+    "text": [
+      "Pod <strong>Polja potpisa</strong> na istoj kartici dodajte polje, primjerice broj mobitela, pomoću <strong>Dodaj polje</strong>. <strong>Položaj</strong> i <strong>Telefon</strong> tu su za početak. Nazovite polje pitanjem na koje će ljudi odgovarati.",
+      "Nessie u <code>{EMAIL}</code> upisuje adresu s koje je e-poruka poslana. Svaka osoba ostala polja upisuje pod <strong>Vaše postavke</strong> › <strong>Profil</strong>. Redak čija su sva polja prazna se izostavlja.",
+      "Trenutno se <code>{FULL_NAME}</code> ostavlja prazno kada osoba potpisuje vlastitu e-poruku u organizaciji koja se prijavljuje putem jedinstvene prijave, zato dodajte vlastito polje za ime."
+    ],
+    "after": [
+      "Uklanjanje polja briše i sve odgovore svih na njega. To se ne može poništiti."
+    ]
+  },
+  "library": {
+    "title": "Čuvajte više potpisa",
+    "text": [
+      "Popis <strong>Potpisi e-pošte</strong> na vrhu kartice sadrži <strong>Zadani potpis tvrtke</strong>, <strong>Potpise organizacije</strong> i <strong>Potpise tima</strong>. Odaberite <strong>Dodaj potpis</strong> pod skupinom koju želite, dajte mu naziv i spremite ga. Brisanjem potpisa osobe koje su ga koristile vraćaju se na zadani potpis tvrtke."
+    ]
+  },
+  "mine": {
+    "title": "Odaberite vlastiti potpis",
+    "steps": [
+      "Otvorite <strong>Vaše postavke</strong> › <strong>Profil</strong> i pronađite odjeljak za potpis.",
+      "Pod <strong>Moj potpis za ovaj tim</strong> odaberite potpis. Ovo se prikazuje kada postoje potpisi osim zadanog potpisa tvrtke.",
+      "Ispunite <strong>Vaši podaci</strong> i pritisnite <strong>Spremi podatke</strong>."
+    ],
+    "after": [
+      "Kada pišete e-poruku, kontrola <strong>Potpis tvrtke</strong> određuje ima li ta jedna e-poruka potpis."
+    ]
+  },
+  "address": {
+    "title": "Postavite potpis jedne adrese",
+    "text": [
+      "Na stranici adrese uključite ili isključite <strong>Koristi potpis tvrtke</strong>. <strong>Slijedi postavku tvrtke</strong> vraća izbor tvrtke.",
+      "Pod <strong>Kada agent sam odgovara</strong> odaberite <strong>Potpiši kao osoba</strong> i izaberite <strong>Čiji su kontakt podaci</strong>, ili <strong>Potpiši kao agent</strong> i upišite <strong>Redak ispod imena agenta</strong>."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Samo vlasnici i administratori organizacije mogu dodavati adrese tima.",
+      "Adresa tima pripada timu koji je bio odabran kada ste je dodavali. Ne pojavljuje se u drugim timovima.",
+      "Kasnija promjena potpisa ne mijenja poštu koja je već poslana."
+    ]
+  }
+}

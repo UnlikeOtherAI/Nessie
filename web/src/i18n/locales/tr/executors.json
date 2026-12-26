@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Yazmalar bir kopyaya gider ve yalnızca bir kişi onları yükseltir",
       "draft": "Bir ajan dosyalarınıza asla yazmaz. <code>file.write</code>, Nessie Computer’ın kendi durum dizini altında, çalıştırmaya bağlı sınırlı bir yazma üzerine kopyalama ağacı oluşturur; o çalıştırma için sonraki okumalar ve listeler taslağı görür. Kodlama oturumları da dâhil olmak üzere konuk işi aynı yazma üzerine kopyalama geçici alanını kullanır.",
-      "promote": "Bir taslağı gerçek çalışma alanına uygulamak, tek bir işlemdir — <code>workspace.promote</code> — ve sistemdeki tek ana makine yazmasıdır. Modele dönük hiçbir şeması yoktur: hiçbir ajan, asistan ya da çağıran tarafından sağlanan bir yol bir taslağı ana makine yazmasına çeviremez. Bunun yerine bir kişi <strong>İncelenmiş taslaklarınız</strong>’ı açar, <strong>Yükseltmeyi incele</strong>’ye basar ve mevcut parolasıyla onaylar. Sunucu daha sonra komutu oluşturmadan önce, onaylanmış inceleme özetini, manifesto özetini, kaynak çalıştırmayı, kullanıcıyı ve ajanı, yetki revizyonunu, işlem iznini ve etkin yerel ilkeyi yeniden denetler. Makinede Nessie Computer manifestoyu kendisi yeniden oluşturur ve değişmiş bir özeti reddeder — böylece inceleme sonrasında yapılan bir düzenleme, incelemenin onayının arkasına gizlenemez.",
+      "promote": "Taslağı gerçek çalışma alanına uygulamak tek bir işlemdir: <code>workspace.promote</code>. Sistemde ana bilgisayara yazan tek işlem budur. Modele yönelik bir şeması yoktur; hiçbir ajan, asistan ya da çağıran tarafından verilen bir yol, taslağı ana bilgisayara yazmaya çeviremez. Bunun yerine kişi <strong>İncelediğiniz taslaklar</strong>’ı açar, <strong>İncele ve uygula</strong>’ya basar ve mevcut şifresiyle onaylar. Sunucu, komutu oluşturmadan önce onaylanan inceleme özetini, manifesto özetini, kaynak çalıştırmayı, kullanıcıyı ve ajanı, yetki revizyonunu, işlem iznini ve etkin yerel ilkeyi yeniden kontrol eder. Bilgisayarda Nessie Computer manifestoyu kendisi yeniden oluşturur ve değişmiş bir özeti reddeder. Böylece inceleme sonrasında yapılan bir düzenleme, incelemenin onayıyla birlikte geçemez.",
       "apply": "Uygulama kendisi tanımlayıcı tabanlı ve günlüklüdür. Yerel yardımcı, çalışma alanı kökünü ve taslağı yol olarak değil, zaten açılmış dizin tanımlayıcıları olarak alır; her bileşeni takip etmeyen işlemlerle doğrular, sembolik bağlantıları, sabit bağlantıları, özel dosyaları ve bağlama geçişlerini reddeder ve hiçbir şey çalışmadan önce ya doğrulanmış manifestoyu tamamlayan ya da orijinali geri yükleyen, tümü-ya-da-kurtar bir günlük tutar."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Bir operatör neyi verir ve nasıl geri alır",
       "exact": "Bir bilgisayarı kullanma izni tek bir anahtar değildir. Bir ajan, yalnızca o <em>tam</em> bilgisayar ve o <em>tam</em> işlem için bir izne sahipse, <em>ve</em> olağan mantıksal araç ilkesi buna izin veriyorsa, <em>ve</em> çalıştırmanın kapsamı eşleşiyorsa, <em>ve</em> makinenin kendi yerel ilkesi buna izin veriyorsa bir işlemi çağırabilir. Bir bilgisayara bir işlem vermek, bu nedenle başka hiçbir bilgisayarda yetki vermez ve hiçbir şey makinenin sahibinin üzerinde izin verdiğinin ötesine uzanmaz.",
       "immediate": "Ajan erişimi ve paylaşım, sayfanın kendisinde hemen geçerli olur; onay devamı, parola isteği ya da yeni bir kimlik doğrulama adımı yoktur. Bilgisayarın <strong>Ajanlar</strong> sekmesinde bir yönetici, bir ajanın makineye erişimini doğrudan açar ya da kapatır; <strong>Kişiler</strong> sekmesinde ise bir kişiye Kullanabilir ya da Yönetici verir ya da kullanımı bir projeye ya da mevcut ekipteki herkese aynı şekilde genişletir. Yalnızca kendi asistan sohbetinizde — asla paylaşılan bir kanalda, zamanlanmış bir işte ya da başka bir ajanın çalıştırmasında değil — asistan bunun yerine bir ajan erişimi ya da atama değişikliği hazırlayabilir; bu, o sohbette bir onay kartı gönderir. Üzerindeki İzin ver düğmesine basana kadar hiçbir şey değişmez ve sohbet metni asla bir onay değildir.",
-      "password": "İki değişiklik, onayın olduğu anda hâlâ mevcut parolanızı yeniden girmenizi gerektirir: bir kişiye, bir ajan yerine makineyi veren asistan tarafından hazırlanmış bir atama; ve meslektaşlarının sahibi gibi bilgisayarda komut başlatmasına izin veren kalıcı bir ilke — gözetimsiz görev işi ilkesi. Bağlantıyı kesmek ya da bir makineyi kaldırmak bilerek hiçbirini istemez; çünkü bir acil durdurma düğmesi, durdurduğu şeye ulaşmaktan daha zor olamaz. İncelenmiş bir taslağın yükseltilmesi her zaman ister. Denetim izi, eylemi yapan kişiyi ve asistanın katılımını ayrı ayrı kaydeder.",
+      "password": "İki değişiklik hâlâ onay anında mevcut şifrenizi yeniden girmenizi gerektirir: bir asistanın hazırladığı ve makineyi bir ajan yerine bir kişiye veren atama; ve incelenmiş bir taslağın uygulanması. Bir makineyi bağlantıdan çıkarmak ya da kaldırmak bilerek bunu istemez, çünkü acil durdurma düğmesi, durdurduğu şeyden daha zor erişilir olmamalıdır. Denetim kaydı, işlemi yapan kişiyi ve asistanın katılımını ayrı ayrı kaydeder.",
       "states": "Bir bilgisayar küçük, açık bir durum kümesinden geçer:",
       "lifecycle": "Açın <strong>Kapatın veya kaldır</strong> üzerinde computer’s sayfa. Kullanın <strong>Kapatın for now</strong> içiçinde durdur yeni çalışma ve <strong>Açın</strong> içiçinde resume. <strong>Disconnect</strong> ends pairing. <strong>kaldır şuradan Nessie</strong> also removes computer şuradan list. Eğer siz paused it üzerinde computer, resume it there."
     }
@@ -258,6 +258,46 @@
       "Açın bir row for <strong>Overview</strong>, computer’s connection durum ve what it ebilir do. Kullanın <strong>Sessions</strong> içinde header içiçinde find sessions across sizin computers.",
       "İçiçinde bir proje’s computers, open that proje’s <strong>ayarlar</strong> › <strong>Computers</strong>. Eğer bir local folder change needs sizin approval, use <strong>Review edits</strong> above list.",
       "<strong>Online</strong> means machine olur connected. Kontrol edin <strong>kişiler</strong> ve <strong>ajanlar</strong> üzerinde computer’s sayfa for erişim. Eğer machine olur <strong>Offline</strong> veya <strong>Turned off</strong>, follow <recovery>Get bir computer back online</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Bir bilgisayarı kontrol edin ve yeniden adlandırın",
+    "text": [
+      "Her bilgisayarın kendi sayfası vardır. Sekmeler: <strong>Genel bakış</strong>, <strong>Ajanlar</strong>, <strong>Kişiler</strong>, <strong>Oturumlar</strong> ve <strong>Etkinlik</strong>. Dosya eşitlemesini görebiliyorsanız <strong>Eşitleme</strong> de görünür. Sayfanın üstünde bilgisayarın çevrimiçi olup olmadığı, işletim sistemi, en son ne zaman görüldüğü ve nasıl kullanabileceğiniz yazar."
+    ],
+    "steps": [
+      "<strong>Bilgisayarlar</strong> bölümünden bilgisayarı açın.",
+      "Adını değiştirmek için sayfanın üstündeki ada basın, yeni adı yazın ve onaylayın. Bilgisayarı yalnızca yöneticileri yeniden adlandırabilir.",
+      "<strong>Genel bakış</strong> sekmesinde <strong>Şu an</strong> bölümünü okuyun: bilgisayarın durumu ve çalışan oturum sayısı. <strong>Oturumları gör</strong> onları açar.",
+      "<strong>Nessie’de ayarlanan</strong> bölümünde adı, <strong>Kullanabilecek ajanlar</strong> ve <strong>Kimler kullanabilir</strong> alanlarını okuyun. Yöneticiler bunları <strong>Ajanları seç</strong> ve <strong>Değiştirin</strong> ile değiştirebilir.",
+      "<strong>Bilgisayarda ayarlanan</strong> bölümünü okuyun. Bu bölüm makinenin kendisinde neye izin verildiğini gösterir: <strong>Ajanların okuyabileceği klasörler</strong>, <strong>Ajanların çalıştırabileceği programlar (komut satırı araçları)</strong>, <strong>Ajanların kullanabileceği uygulamalar</strong> ve <strong>Bu bilgisayarda çalışan yapay zekâ</strong>. Bunları Nessie’de değil, o makinedeki Nessie Computer’da değiştirirsiniz. Listeleri yalnızca bilgisayarın yöneticileri görür."
+    ],
+    "after": [
+      "Nessie Desktop’ta, kullandığınız bilgisayar ayrıca <strong>Bu cihazda Nessie Computer’ı başlat veya durdur</strong> seçeneğini sunar."
+    ]
+  },
+  "activity": {
+    "title": "Bir bilgisayarın ne yaptığına bakın",
+    "steps": [
+      "Bilgisayarı açın ve <strong>Etkinlik</strong>’i seçin.",
+      "<strong>Onayınızı bekliyor</strong> altında, bir ajanın klasörlerinizden birinin kopyasında yaptığı değişikliklere bakmak için <strong>Düzenlemeleri incele</strong>’yi seçin. Siz onaylayana kadar gerçek dosyalarınız olduğu gibi kalır.",
+      "Bilgisayarın yöneticilerinin gördüğü <strong>Son zamanlarda</strong> bölümünde neyin çalıştığını okuyun: <strong>Chrome’unuzdaki tarayıcı</strong>, <strong>Kodlama oturumu</strong> veya <strong>Klasör kopyalarındaki iş</strong>. Ayrıca bunların başlayıp başlamadığını, çalışıp çalışmadığını, bitip bitmediğini, başarısız olup olmadığını, bağlantısını kaybedip kaybetmediğini ya da bakılması gerekip gerekmediğini görün.",
+      "İşin nerede istendiğini görmek için <strong>Konuşmayı aç</strong>’ı seçin."
+    ]
+  },
+  "localApps": {
+    "title": "Bir bilgisayardaki yerel uygulamaları kullanın",
+    "text": [
+      "Yerel uygulamalar, bilgisayardaki ajanlara araç sunan diğer programlardır; örneğin Kelpie, T3 Code ve makinenin kendisinde çalışan, Claude Code ya da Codex için zaten kurulmuş araç sunucuları. Yeni bağlanan bir ekipte, biri kapatana kadar kurulu her yerel uygulama açıktır. Daha önce bağlanmış bir ekip yalnızca sahibinin adını verdiklerini tutar. Bir bilgisayar en fazla sekiz uygulama sunar."
+    ],
+    "steps": [
+      "Makinedeki Nessie Computer’da <strong>Erişim</strong> › <strong>Yerel uygulamalar</strong>’ı açın ve ajanların kullanmaması gereken her şeyi kapatın.",
+      "Nessie’de yöneticiler, bilgisayarın <strong>Genel bakış</strong> sayfasında hangi yerel uygulamaların kullanılabilir olduğunu, hangilerinin kurulu olmadığını ya da başlatılamadığını görür.",
+      "Bir konuşmada <strong>Bir bilgisayarda çalıştır</strong>’ı seçin. Bir <strong>Ajan</strong> seçin, <strong>Neler yapabilir</strong> alanını <strong>Bu bilgisayardaki yerel uygulamalar</strong> olarak ayarlayın, bir <strong>Bilgisayar</strong> seçin, bir <strong>Talimat</strong> yazın ve <strong>Bilgisayar çalıştırmasını başlat</strong>’ı seçin.",
+      "Ajan yerel uygulamaları kullanırken mesaj kutusunda bilgisayarın adı ve uygulamaların ne zaman biteceği görünür. Daha erken durdurmak için <strong>Bitir</strong>’i seçin."
+    ],
+    "after": [
+      "Ajan, o konuşmadaki sonraki mesajlarınız için yerel uygulamaları elinde tutar. Bu, <strong>Bitir</strong>’i seçtiğinizde, iki saat kullanılmadan sonra ya da toplam on iki saatten sonra duracaktır. Bilgisayar kapatıldığında, bağlantısı kesildiğinde ya da erişiminiz geri alındığında da durur. <strong>Bitir</strong> düğmesini yalnızca çalıştıran kişi görür. Programın kendi ayarları bilgisayarda kalır; Nessie yalnızca uygulamanın adını alır."
     ]
   }
 }

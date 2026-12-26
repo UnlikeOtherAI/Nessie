@@ -48,7 +48,7 @@
   "where": {
     "title": "Ku ta gjeni",
     "items": [
-      "Agjenti: <strong>Admin</strong> › <strong>Agjentët</strong> › <strong>Të përbashkëta</strong>, pastaj skedat e tij <strong>Qasja</strong> dhe <strong>Cilësimet</strong>.",
+      "Agjenti: <strong>Admin</strong> › <strong>Agjentët</strong> › <strong>Të ndarë</strong>, pastaj skeda e tij <strong>Rreth</strong>, dhe <strong>Të avancuara</strong> → <strong>Qasja</strong>.",
       "Burimi: <strong>Dokumentet</strong>, dosja me listën tuaj, pastaj <strong>Ndarja & cilësimet</strong>.",
       "Kanali: <strong>Admin</strong> › <strong>Klientët</strong>, pastaj faqja e kanalit.",
       "Rezultati: <strong>Klientët</strong> › <strong>Kutia e daljes</strong> › <strong>Për shqyrtim</strong>, dhe regjistrat te <strong>Klientët</strong> › <strong>Kontaktet</strong> dhe <strong>Bizneset</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Hapni <strong>Dokumentet</strong> dhe dosjen që mban listën dhe dokumentin tuaj të ofertës.",
       "Hapni <strong>Ndarja & cilësimet</strong>. Nën <strong>Agjentët me qasje</strong>, zgjidhni agjentin dhe prisni derisa të zhduket <strong>Duke ruajtur…</strong>.",
-      "Te skeda <strong>Qasja</strong> e agjentit, kontrolloni që mjetet <strong>Baza e njohurive</strong> dhe <strong>Spreadsheet-et</strong> janë të ndezura. Pa to agjenti nuk mund ta hapë dosjen që i është dhënë."
+      "Te <strong>Të avancuara</strong> → <strong>Qasja</strong> e agjentit, kontrollo që veglat <strong>Baza e njohurive</strong> dhe <strong>Spreadsheet-et</strong> janë të ndezura. Pa to agjenti nuk mund ta hapë dosjen që i është dhënë."
     ],
     "after": [
       "Ndajeni vetëm dosjen që i duhet punës, jo një hapësirë të tërë. Agjenti sheh vetëm atë që ndani me të."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Lejojeni të kërkojë",
     "text": [
-      "Te skeda <strong>Qasja</strong> e agjentit, kërkoni mjetet për <strong>web</strong> dhe ndizni <strong>Web Search</strong> dhe <strong>Web Fetch</strong>. Kjo mjafton për të lexuar faqet e kompanive, direktoritë dhe regjistrat publikë të biznesit."
+      "Te <strong>Të avancuara</strong> → <strong>Qasja</strong> e agjentit, kërko veglat për <strong>web</strong> dhe ndiz <strong>Web Search</strong> dhe <strong>Web Fetch</strong>. Kjo mjafton për të lexuar faqet e kompanive, drejtoritë dhe regjistrat publikë të biznesit."
     ],
     "after": [
       "Një faqe interneti që kërkon hyrje ose që nuk shfaq përmbajtjen e saj me një marrje të thjeshtë ka nevojë për një shfletues. Ai është një leje e veçantë nga një pronar ose administrator: shihni <browsers>Agjentët me shfletues</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Lejojeni të mbajë atë që gjen",
     "steps": [
-      "Te skeda <strong>Qasja</strong> e agjentit, gjeni seksionin <strong>DeepCRM</strong>.",
+      "Te <strong>Të avancuara</strong> → <strong>Qasja</strong> e agjentit, gjej seksionin <strong>DeepCRM</strong>.",
       "Ndizni grupet për leximin e regjistrave dhe për krijimin dhe përditësimin e regjistrave dhe shënimeve. Lëreni fshirjen të fikur.",
       "Një mjet i shënuar <strong>Joaktiv deri sa ta japë një pronar ose administrator</strong> kërkon që një prej tyre ta ndezë."
     ],

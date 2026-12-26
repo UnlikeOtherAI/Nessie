@@ -56,7 +56,7 @@
       "title": "在哪里找到它",
       "items": [
         "左侧导航栏中的<strong>管理后台</strong> → <strong>人员</strong>。",
-        "<strong>管理后台</strong> → <strong>概览</strong>：有待处理的邀请时，点击其所在行会打开人员页面并定位到<strong>待处理的邀请</strong>。"
+        "在 <strong>人员与组织</strong> 下的 <strong>管理后台</strong> → <strong>人员</strong> → <strong>概览</strong>:当有邀请等待处理时,其所在行会打开 <strong>待处理的邀请</strong> 下的人员页面。"
       ],
       "after": [
         "该页面始终显示你当前所在的团队。要查看其他团队的成员，请用团队切换器切换到该团队，然后再次打开人员页面。"
@@ -142,6 +142,8 @@
       "items": [
         "<strong>Owner</strong> 和 <strong>Admin</strong> 是管理角色。组织所有者和管理员可以管理组织，并在托管计费中管理付款。团队管理角色仅适用于该团队。",
         "<strong>Member</strong> 是团队工作人员的普通角色。提供 <strong>Viewer</strong> 时，它授予更有限的访问权限。",
+        "组织所有者和管理员拥有相同的管理权限。只有所有者可以<handOver>移交所有权</handOver>。所有者通常无法被移除、停用或更改为其他角色。",
+        "<strong>来宾</strong> 是来自团队外部、只在选定项目中工作的人。见 <guests>邀请来宾</guests>。",
         "<strong>Organisation-wide</strong> 团队包含组织中的所有人，包括未来成员。其所有者和管理员来自组织，因此 People 对该团队没有单独的成员列表。"
       ],
       "after": [
@@ -377,8 +379,95 @@
     },
     "enterprise": {
       "title": "使用团队的自定义地址",
+      "text": [
+        "组织所有者和管理员可以在使用 UnlikeOtherAI 登录的 Nessie 上,把他们拥有的域名指向一个团队。见 <ownAddress>使用你自己的团队地址</ownAddress>。"
+      ]
+    },
+    "signInProblems": {
+      "title": "登录问题",
+      "text": [
+        "当 Nessie 让你退出登录或无法让你进入时,提示信息会说明原因。"
+      ],
+      "terms": [
+        {
+          "term": "此设备已退出登录",
+          "meaning": "有人结束了这个会话,也许是你在另一台设备上操作的。请重新登录。见 <sessions>让一台设备退出登录</sessions>。"
+        },
+        {
+          "term": "无法确认你对此团队的访问权限",
+          "meaning": "登录服务无法确认你的访问权限。请重新登录。"
+        },
+        {
+          "term": "你对此组织的访问已被关闭",
+          "meaning": "请让其所有者或管理员重新开启,或使用其他账户登录。"
+        },
+        {
+          "term": "不再是此组织的成员",
+          "meaning": "你的登录服务不再将你列为成员。请询问该组织的所有者或管理员。"
+        },
+        {
+          "term": "登录已取消,或登录已过期",
+          "meaning": "请重新开始登录。"
+        },
+        {
+          "term": "未授予此团队的访问权限",
+          "meaning": "请询问团队管理员。"
+        },
+        {
+          "term": "目前无法检查团队访问权限,或登录服务未响应",
+          "meaning": "请稍等片刻后重试。"
+        },
+        {
+          "term": "此团队需要再次进行登录验证",
+          "meaning": "请为该团队重新登录。"
+        },
+        {
+          "term": "此设备上已不再登录",
+          "meaning": "请使用 <strong>+</strong> 重新添加该账户。"
+        }
+      ],
+      "after": [
+        "如果提示说应用无法完成你组织的登录,请在网页浏览器中打开你组织的登录链接。"
+      ]
+    },
+    "approval": {
+      "title": "等待批准的邀请",
+      "text": [
+        "一些组织要求管理员批准邀请。此时邀请会显示 <strong>等待组织管理员批准。</strong>,并且无法从 Nessie 中重新发送或取消。",
+        "批准在你的登录提供方中完成,而不是在 Nessie 中。<strong>概览</strong> 页面会显示有多少邀请在等待批准。"
+      ]
+    },
+    "handOver": {
+      "title": "移交所有权",
+      "text": [
+        "只有所有者可以这样做,并且只能移交给一位活跃的人员。"
+      ],
       "steps": [
-        "在 Admin → Enterprise 中保存域名，添加页面上列出的 DNS 记录，然后测试 DNS。原有的团队地址仍然可以使用。"
+        "打开 <strong>管理后台</strong> → <strong>人员</strong> → <strong>组织中的所有人</strong>。",
+        "打开将成为所有者的人员,然后按 <strong>移交所有权</strong>。",
+        "阅读提问,然后再次按 <strong>移交所有权</strong>。"
+      ],
+      "after": [
+        "该人员将成为组织的所有者。你会成为 <strong>管理员</strong>,并保留同样的管理权限。"
+      ]
+    },
+    "notConnected": {
+      "title": "未连接的团队",
+      "text": [
+        "如果某个团队不再与你的登录提供方相连,其成员将无法列出,该团队也无法打开。重新登录无济于事。",
+        "Nessie 中没有重新连接它的按钮。管理员必须在你的登录提供方中重新创建该团队。"
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "管理自动访问",
+      "items": [
+        "关闭 <strong>自动添加人员</strong> 可一次暂停所有域名。使用 <strong>暂停添加人员</strong> 确认。",
+        "域名会显示 <strong>等待 DNS</strong>、<strong>已验证,尚未开启</strong>、<strong>已开启</strong>、<strong>已暂停</strong> 或 <strong>已释放</strong>。不能使用个人电子邮件服务商,每个子域名分别验证。",
+        "如果某条 DNS 记录已失效,请按 <strong>生成新记录</strong>。",
+        "按 <strong>添加已在这里的人员</strong>,可添加之前加入的符合条件的人员。运行结果会显示检查、匹配、添加、已有访问权限或失败的数量。<strong>停止添加</strong> 会结束该运行,<strong>再次运行</strong> 会重复一次。",
+        "如果你的登录提供方不再接受设置某个域名的管理员,请按 <strong>重新授权</strong>,然后按团队名称操作。",
+        "<strong>移除域名</strong> 会停止该规则。人员会保留其访问权限,你也可以再次添加该域名。",
+        "某个团队的管理员可以开启 <strong>将此域名的人员添加到此团队</strong>。"
       ]
     }
   }

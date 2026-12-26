@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs pieslēgsiet savu Mac vai Windows datoru savai Nessie komandai, ļausiet vienam aģentam to izmantot un lūgsiet aģentam tajā uzrakstīt failu. Aģents raksta atsevišķā kopijā, tāpēc jūsu paši faili paliek nemainīti, līdz tos apstiprināsiet."
+    ],
+    "items": [
+      "Mac ar Apple mikroshēmu (M1 vai jaunāku), kurā darbojas macOS 15 vai jaunāka versija, vai 64 bitu Windows 10 vai 11 dators. Uzstādīšanas rokasgrāmatā ir sīkāka informācija par <mac>Mac</mac> un <windows>Windows</windows>.",
+      "Nessie konts komandā, kurai dators strādās, atvērts jūsu tīmekļa pārlūkā ar izvēlētu šo komandu. Savu datoru pieslēgt nav vajadzīga īpaša loma.",
+      "Jūsu pašu privāts aģents. Šajā mācībā to sauc par <strong>Kafejnīcas palīgs</strong>. Lai izveidotu vienu, skatiet <agent>Izveidojiet savu pirmo aģentu</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Uzstādiet un pieslēdziet Nessie Computer",
+    "steps": [
+      "Datorā, ko pieslēdzat, atveriet <strong>Admin</strong> → <strong>Computers</strong> un nospiediet <strong>Lejupielādēt Mac datoram</strong> vai <strong>Lejupielādēt Windows datoram</strong>. Instalētājs tiek lejupielādēts.",
+      "Uzstādiet to. Mac datorā atveriet failu, velciet <strong>Nessie Computer</strong> uz Applications, atveriet to un, ja macOS to prasa, atļaujiet tā fona palīgu sistēmas iestatījumos. Windows datorā palaidiet instalētāju, pārbaudiet, vai izdevējs ir UnlikeOtherAI s.r.o., un pēc tam atveriet <strong>Nessie Computer</strong> no Start. Lietotne parāda astoņciparu kodu.",
+      "Programmā Nessie Computer nospiediet <strong>Atvērt Nessie, lai pabeigtu</strong>. Nessie atveras pārlūkā ar logu <strong>Pievienot datoru</strong>, kurā redzams dators, kam pieder kods.",
+      "Pārbaudiet datora nosaukumu un komandu, pēc tam nospiediet <strong>Savienot</strong>. Nessie pārbauda savienojumu un parāda <strong>Dators savienots</strong> ar mapi, ko aģenti drīkst izmantot: mapi ar nosaukumu Nessie jūsu sākuma mapē.",
+      "Nospiediet <strong>Turpināt</strong>, nekam to nekopīgojiet un nospiediet <strong>Saglabāt un izvēlēties aģentus</strong>. Datora lapa atveras cilnē <strong>Aģenti</strong>."
+    ],
+    "after": [
+      "Kods darbojas vienreiz un ir derīgs desmit minūtes. Ja tas ir beidzies, iegūstiet jaunu programmā Nessie Computer. <connect>Savienojuma soļi</connect> aptver pārējos gadījumus."
+    ]
+  },
+  "allow": {
+    "title": "2. Ļaujiet vienam aģentam to izmantot",
+    "steps": [
+      "Ieslēdziet slēdzi blakus <strong>Kafejnīcas palīgs</strong>. Tas saglabājas uzreiz, un aģents tagad drīkst izmantot šo datoru tikai tajā, ko Nessie Computer tur atļauj.",
+      "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> → <strong>Mani</strong>, atlasiet <strong>Kafejnīcas palīgs</strong> un nospiediet <strong>Atvērt sarunu</strong>. Atveras jūsu privātā saruna ar aģentu."
+    ]
+  },
+  "ask": {
+    "title": "3. Lūdziet aģentam kaut ko izdarīt",
+    "text": [
+      "Darbu datorā sākat no sarunas. Šim vienam pieprasījumam izvēlaties, ko aģents tur drīkst darīt."
+    ],
+    "steps": [
+      "Ziņojuma laukā nospiediet pogu <strong>Palaist datorā</strong>. Atveras logs ar tādu pašu nosaukumu, sadaļā <strong>Aģents</strong> ir <strong>Kafejnīcas palīgs</strong>.",
+      "Sadaļā <strong>Ko tas drīkst darīt</strong> izvēlieties <strong>Rakstīt un pārskatīt melnrakstu kopiju</strong>. Jūsu dators sadaļā <strong>Dators</strong> parādās kā <strong>Privātais dators</strong>; atlasiet to, ja tas vēl nav atlasīts.",
+      "Sadaļā <strong>Norādījums</strong> ierakstiet: “Uzrakstiet failu specials.txt ar šodienas piedāvājumiem: burkānu kūka £3 un tomātu zupa £4.50. Pēc tam uzskaitiet, ko mainījāt.”",
+      "Nospiediet <strong>Sākt datora palaišanu</strong>. Jūsu norādījums parādās sarunā, un aģents strādā un atbild, ka izveidoja <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Paskatieties, ko tas izdarīja",
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Computers</strong>, atlasiet savu datoru un izvēlieties <strong>Darbība</strong>. Sadaļā <strong>Gaida jūsu apstiprinājumu</strong> redzat <strong>Izmaiņas vienā failā</strong>.",
+      "Atveriet mapi Nessie savā sākuma mapē. Tajā nav <code>specials.txt</code>, jo aģents rakstīja kopijā un jūs to neesat apstiprinājis."
+    ],
+    "after": [
+      "Pagaidām atstājiet izmaiņu, kur tā ir. Tās apstiprināšanai jāapstiprina, kas esat; <activity>datora darbības sadaļa</activity> aptver izmaiņu pārskatīšanu."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai tas strādāja",
+    "text": [
+      "Tas strādāja, ja aģenta atbildē ir minēts <code>specials.txt</code> un datora cilnē <strong>Darbība</strong> redzamas <strong>Izmaiņas vienā failā</strong>."
+    ],
+    "items": [
+      "<strong>Nav gatava neviena dators</strong>, kam seko iemesls, logā <strong>Palaist datorā</strong>. Ja tur rakstīts, ka neviens dators šim aģentam nav kopīgots, ieslēdziet aģenta slēdzi datora cilnē <strong>Aģenti</strong>. Ja rakstīts, ka datori, ko tas varētu izmantot, ir bezsaistē, pamodiniet datoru un atveriet Nessie Computer: skatiet <offline>Atgrieziet datoru tiešsaistē</offline>.",
+      "Aģents atbildēja, bet nekas negaida apstiprinājumu. Lūdziet vēlreiz ar <strong>Rakstīt un pārskatīt melnrakstu kopiju</strong> un norādījumā paturiet “uzskaitiet, ko mainījāt”, lai aģents pārskatītu savu kopiju."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<whoCanUse>Izlemiet, kas vēl drīkst izmantot datoru</whoCanUse>.",
+      "<operations>Skatiet, ko vēl aģents var darīt ar datoru</operations>.",
+      "<codingTicket>Liekt aģentam rakstīt kodu biļetei</codingTicket>.",
+      "<ownModel>Palaist aģentu ar modeli savā datorā</ownModel>."
+    ]
+  }
+}

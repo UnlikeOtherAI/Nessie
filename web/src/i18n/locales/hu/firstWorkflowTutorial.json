@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Egy kétlépéses munkafolyamatot épít egy kávézónak: a Nessie beolvassa egy beszállító nyilvános weboldalát, majd egy ügynök közzétesz egy rövid összefoglalót egy csatornán. Tesztelni fogja, egyszer lefuttatja, és elolvassa a futást."
+    ],
+    "items": [
+      "Szervezettulajdonosnak vagy -adminisztrátornak kell lennie, mert csak ők hoznak létre és futtatnak munkafolyamatokat. Lásd: <roles>Hozzáférési szintek</roles>.",
+      "Megosztott ügynök, nem privát, amelyet hozzáadtak egy csatornához. Lásd: <firstAgent>Első ügynök létrehozása</firstAgent> és <sharing>Ki használhatja, és ki módosíthatja</sharing>.",
+      "Csatorna az összefoglalónak. Lásd: <firstChannel>Csatorna indítása és beszélgetés a csapatával</firstChannel>.",
+      "Egy nyilvános weboldal címe, amelyet figyelni szeretne, például egy beszállító hírek oldala."
+    ]
+  },
+  "draw": {
+    "title": "1. Rajzolja meg a munkafolyamatot",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Munkafolyamatok</strong> menüpontot, és válassza az <strong>Új munkafolyamat</strong> lehetőséget. A tervező egy üres vászonnal nyílik meg.",
+      "A vászon tetején lévő névmezőbe írja be: <strong>Beszállítói hírek</strong>.",
+      "A vászon bal oldalán válassza az <strong>Eszközök</strong>, majd a <strong>Webes lekérés</strong> lehetőséget. Jelölje ki az új lépést, és a <strong>Lépés beállításai</strong> alatt az <strong>URL</strong> mezőbe írja be az oldal címét, a https://-sel kezdve.",
+      "Nyomja meg a <strong>+</strong> jelet a Webes lekérés lépés kimenetén, majd az <strong>Ügynökök</strong>, és az Ön ügynöke. Az ügynök-lépés utána jelenik meg, már összekötve.",
+      "Jelölje ki az ügynök-lépést. A <strong>Csatornát</strong> alatt válassza ki a csatornáját. Az <strong>Utasítás</strong> mezőbe írja: <em>Foglalja össze ezt az oldalt három rövid sorban a kávézó csapatának:</em>, majd a <strong>Korábbi lépés kimenetének használata</strong> alatt látható, a Webes lekérésre vonatkozó jelet másolja a szöveg végére.",
+      "Válassza a <strong>Munkafolyamat létrehozása</strong> lehetőséget. A gomb eltűnik, és a munkafolyamat ettől kezdve magától mentődik."
+    ],
+    "after": [
+      "Az a jel adja át az oldal szövegét az ügynöknek. Lásd: <draw>Munkafolyamat rajzolása</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Teszteltse",
+    "text": [
+      "A tesztfuttatás valódi futás: az ügynöke dolgozik, és közzétesz a csatornában."
+    ],
+    "steps": [
+      "Válassza a <strong>Tesztfuttatás</strong> lehetőséget. A Nessie elmenti a munkafolyamatot, telepíti, és elindít egy futást.",
+      "Amikor a futás véget ér, jelölje ki az egyes lépéseket, és nézze meg az <strong>Utolsó tesztfuttatás</strong> alatt. Mindkettő <strong>Befejezett</strong> állapotot mutat."
+    ]
+  },
+  "run": {
+    "title": "3. Futtassa, és olvassa el a futást",
+    "text": [
+      "A tesztfuttatás már telepítette a munkafolyamatot, így kézzel nincs mit telepíteni. A telepítés az a másolat, amely fut."
+    ],
+    "steps": [
+      "Térjen vissza az <strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Munkafolyamatok</strong> menüponthoz, nyissa meg a <strong>Beszállítói hírek</strong> munkafolyamatot, majd annak telepítését. Válassza a <strong>Futtatás indítása</strong> lehetőséget.",
+      "A <strong>Futások</strong> alatt nyissa meg a legújabb futást. Látja a <strong>Futtatás kimenete</strong> részt, és azt, hogy az egyes lépések mit csináltak."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működött",
+    "text": [
+      "A futás <strong>Befejezett</strong> állapotú, és az ügynök oldalról szóló három sora megjelenik a csatornában. Ha a futás hibás lett:"
+    ],
+    "items": [
+      "Ha az ügynök-lépésen ez áll: <strong>Az ügynöki feladat célja nem érhető el ehhez a munkafolyamat-futáshoz.</strong>, az ügynök nincs azon a csatornán. Adja hozzá a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából, majd futtassa újra.",
+      "Ha a Webes lekérés lépés hibázott, ellenőrizze, hogy az <strong>URL</strong> mezőben lévő cím bejelentkezés nélkül megnyílik-e. A hiba a lépésen látszik; lásd: <failed>Hibás vagy blokkolt futás javítása</failed>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<triggers>Indítsa automatikusan</triggers>: adjon hozzá ütemezést, hogy minden reggel lefusson.",
+      "<install>Telepítse és futtassa</install>: szüneteltesse vagy kapcsolja ki a telepítést.",
+      "<batch>Kötegelt feladatok</batch>, amelyekkel egy listát egyenként dolgozhat fel.",
+      "<scheduled>Ügynök végezzen valamit ütemezetten</scheduled>."
+    ]
+  }
+}

@@ -9,7 +9,7 @@
     "title": "Unde le găsiți",
     "items": [
       "În <strong>Proiecte</strong>, extindeți un proiect și alegeți <strong>Tablouri</strong>. Fiecare panou este listat dedesubt; panoul implicit al proiectului se deschide primul.",
-      "Pe telefon, deschideți proiectul; panourile sunt o bandă în partea de sus a panoului.",
+      "Pe telefon, deschideți proiectul; tablourile sunt o bandă în partea de sus a tabloului. Vedeți <phone>Tablouri și proiecte pe telefon</phone>.",
       "<strong>Creați nou</strong> → <strong>Tichet</strong> adaugă un tichet la orice proiect și panou, de oriunde din aplicație.",
       "Căutarea unui tichet după titlu îl deschide pe panoul său."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Setările panoului",
     "text": [
-      "Deschideți un panou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong> și <strong>Surse conectate</strong>. La <strong>General</strong> redenumiți panoul, schimbați pictograma și alegeți <strong>Setați ca implicit</strong> ca să fie panoul pe care se deschide proiectul.",
-      "În setările panoului, deschide partajarea și alege echipa și permisiunea. Echipa poate vizualiza, vizualiza și comenta, crea tichete și edita tichetele atribuite fiecărei persoane sau edita toate tichetele editabile. Cu permisiunea pentru tichete proprii, un tichet nou este atribuit autorului. După schimbarea sau eliminarea atribuirii, persoana poate în continuare să citească și să comenteze. Modifică sau retrage accesul pe rândul echipei. Panoul partajat apare în lista proiectelor."
+      "Deschideți un tablou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong>, <strong>Surse conectate</strong> și <strong>Partajare</strong>. Pe <strong>General</strong> redenumiți tabloul, schimbați pictograma și alegeți <strong>Setează ca implicit</strong> ca să fie tabloul la care se deschide proiectul.",
+      "Un invitat nu vede fila <strong>Partajare</strong>. Vedeți <share>Partajați un tablou cu altă echipă</share> pentru ce face acea filă."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Verificările nu mută niciodată un tichet: îl puteți muta în Gata cu verificări nebifate. Alegerea unui link către un document deschide documentul în Documente, unde un fișier poate fi descărcat; un link nu oferă nimănui acces la un document pe care nu-l putea deschide până atunci.",
-      "Un flux de lucru este mai strict. Nu poate muta un tichet în Gata cât timp o verificare este nebifată, decât dacă fluxul permite asta cu un motiv, care se postează pe tichet. verificările care controlează site-ul live țin tichetul afară din Gata pentru toată lumea până trec."
+      "Un flux de lucru este mai strict. Nu poate muta un tichet în Finalizat cât timp o evaluare nu este bifată, decât dacă acest lucru a fost permis în flux, cu un motiv, care se postează pe tichet. Evaluările care verifică site-ul live țin tichetul departe de Finalizat pentru toată lumea, până trec. <live>Verificarea live</live> explică cum se configurează acestea."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Fila General din setările panoului, cu numele panoului, pictograma, o notă că acesta este panoul implicit, secțiunea Project Manager cu butonul Configurați cu Project Manager și Șterge board.",
       "caption": "Setările tabloului → General, unde se află Project Manager."
     }
+  },
+  "shareBoard": {
+    "title": "Partajați un tablou cu altă echipă",
+    "text": [
+      "Echipele sunt separate: altă echipă nu vede nimic din ale dumneavoastră decât dacă cineva îl partajează. Partajați câte un tablou, intenționat, cu o altă echipă din care faceți parte. Echipa respectivă primește doar acest tablou, nu proiectul sau celelalte tablouri ale lui."
+    ],
+    "steps": [
+      "Deschideți tabloul și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong> → <strong>Partajare</strong>. Dacă puteți vedea tabloul, dar nu îi puteți schimba setările, alegeți <strong>Configurați</strong> → <strong>Partajare</strong>.",
+      "Alegeți <strong>Partajează cu prima echipă</strong>, sau <strong>Partajați tabloul</strong> dacă tabloul este deja partajat.",
+      "Sub <strong>Echipă</strong>, alegeți o echipă. Lista conține celelalte echipe din care faceți parte, inclusiv echipe din alte organizații.",
+      "Sub <strong>Acces</strong>, alegeți ce poate face echipa respectivă.",
+      "Alegeți <strong>Partajați tabloul</strong>. Echipa apare sub <strong>Echipe cu acces</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Poate vedea",
+        "meaning": "Citește tabloul, tichetele și comentariile lor."
+      },
+      {
+        "term": "Poate vedea și comenta",
+        "meaning": "Adaugă și comentarii la tichete."
+      },
+      {
+        "term": "Poate crea și edita propriile tichete",
+        "meaning": "Creează și tichete, care sunt atribuite celui care le creează, și editează titlul, descrierea, coloana și prioritatea tichetelor atribuite lui. La alte tichete, inclusiv la unul reatribuit sau nealocat, pot vedea și comenta."
+      },
+      {
+        "term": "Poate edita",
+        "meaning": "Creează și tichete și editează titlul, descrierea, coloana și prioritatea oricărui tichet care poate fi editat dintr-un tablou partajat."
+      }
+    ],
+    "after": [
+      "Ca să schimbați sau să încheiați accesul, alegeți <strong>Editează accesul</strong> lângă echipă, alegeți alt nivel sau <strong>Fără acces</strong> și alegeți <strong>Salvează</strong>.",
+      "Doar echipa care deține tabloul poate schimba partajarea, iar dumneavoastră trebuie să fiți membru deplin al ei, nu invitat. Oricine poate deschide proiectul poate acorda <strong>Poate vedea</strong>. Celelalte trei niveluri cer permisiunea de a schimba tablourile proiectului."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Deschideți un tablou partajat cu echipa dumneavoastră",
+    "steps": [
+      "Treceți la echipa cu care a fost partajat tabloul, apoi alegeți <strong>Proiecte</strong> → <strong>Răsfoiește toate proiectele</strong>.",
+      "Sub <strong>Tablouri partajate cu această echipă</strong>, alegeți tabloul. Secțiunea apare doar când s-a partajat ceva.",
+      "Verificați eticheta de lângă numele tabloului, care este nivelul dumneavoastră de acces. Imaginea mică arată echipa de unde provine tabloul.",
+      "Alegeți un tichet ca să-l citiți. Cu accesul potrivit puteți comenta, îl puteți edita sau puteți alege <strong>Sarcină nouă</strong>."
+    ],
+    "after": [
+      "Un tablou partajat se afișează ca o listă, inclusiv tichetele arhivate. Un tichet arată titlul, descrierea, coloana, prioritatea și comentariile. Persoanele atribuite, etichetele, tipurile, atașamentele și documentele legate nu se afișează.",
+      "Unele tichete pot fi doar citite: cele arhivate, care nu primesc nici comentarii, tichetele legate de GitHub, Jira, Linear sau Trello, și tichetele care au avut o aprobare sau un pas de flux de lucru. Un tichet care cere <live>verificare live</live> nu poate fi mutat în Finalizat până când trece verificarea.",
+      "Proiectul în sine rămâne închis pentru echipa dumneavoastră. Invitații echipei dumneavoastră nu primesc tablouri partajate."
+    ]
+  },
+  "clientTicket": {
+    "title": "Un tichet dintr-o conversație cu Clienții",
+    "text": [
+      "Un tichet creat dintr-o conversație cu un client spune <strong>Creat dintr-o conversație cu Clienții</strong>. <strong>Deschide conversația</strong> de lângă el vă duce acolo, dacă aveți voie să citiți acea conversație."
+    ],
+    "after": [
+      "Ca să creați unul, vedeți <clients>Transformați o conversație într-un tichet</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Tablouri și proiecte pe telefon",
+    "text": [
+      "Aplicațiile pentru iPhone și Android au ecrane proprii pentru proiecte și tablouri."
+    ],
+    "items": [
+      "Alegerea unui proiect din <strong>Proiecte</strong> deschide tabloul lui pe telefon și <strong>Prezentare generală</strong> pe tabletă. Filele din partea de sus trec între secțiunile proiectului, inclusiv <strong>Prezentare generală</strong>, <strong>Tablouri</strong>, <strong>Documente</strong>, <strong>Tablouri de bord</strong> și <strong>Setări</strong>.",
+      "Când un proiect are mai multe tablouri, numele lor stau deasupra tichetelor. În vederile cu carduri și cu rânduri, alegeți <strong>Toate</strong> sau numele unei coloane de sub ele ca să restrângeți lista la acea coloană.",
+      "Butonul plus adaugă un tichet. În partea de sus a tabloului îl puteți filtra, puteți deschide <strong>Setările tabloului…</strong> și puteți deschide un meniu pentru sincronizarea surselor conectate, arhivarea tichetelor încheiate, membrii proiectului și <strong>Tablou nou…</strong>. Ce intrări apar depinde de tablou și de accesul dumneavoastră.",
+      "Un tichet se deschide ca o foaie. După ce editați titlul sau descrierea, alegeți <strong>Salvează</strong>.",
+      "Setările tabloului au aceleași file ca pe web. Setările proiectului oferă <strong>General</strong>, <strong>Persoane</strong>, <strong>Tablouri</strong>, <strong>Câmpuri</strong>, <strong>Computere</strong> și <strong>Verificare live</strong>.",
+      "Tablourile partajate cu echipa dumneavoastră sunt listate sub <strong>Tablouri partajate cu această echipă</strong> pe ecranul <strong>Toate proiectele</strong>."
+    ]
   }
 }

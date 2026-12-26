@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Werkgevers en afdelingen instellen",
+  "finance": {
+    "title": "Finance heeft eigen handleidingen",
     "text": [
-      "Voeg in <strong>Admin › Financiën › Werkgevers en afdelingen</strong> een werkgever toe en kies het land voordat u de juridische gegevens invoert. Stel in <strong>Loonadministratie</strong> de ingangsdatum in en geef aan of een tweede persoon goedkeuring moet verlenen. Voeg de afdelingen en hun kostencodes toe.",
-      "Onder Beheer › Financiën › Toegang kan een bevoegde teambeheerder of platformbeheerder een teamlid kiezen en salarisrollen aanvinken. Kies voor goedkeuring specifieke afdelingen of alle afdelingen. Om een rol in te trekken, verwijdert u het vinkje en slaat u de wijziging op.",
-      "Een <strong>Loonadministrator</strong> bereidt de loonadministratie voor. Een <strong>Loongoedkeurder</strong> beoordeelt de afdelingen waaraan is toegewezen. Wijs beide rollen toe wanneer nodig en geef aparte bevoegdheden voor taken zoals het exporteren van de loonadministratie. Ben je de enige teambeheerder, selecteer dan <strong>jezelf</strong> onder Beheer › Financiën › Toegang › Salarisrollen. Kies <strong>Loonadministrator</strong> om een loonrun voor te bereiden en <strong>Salarisinstellingen</strong> om werkgevers en goedkeuringsvoorkeuren in te stellen. Kies ook <strong>Loongoedkeurder</strong> om de loonrun zelf goed te keuren en kies daarna <strong>Rol opslaan</strong>. Zet vóór de start onder Financiële instellingen › Salarisadministratie › Goedkeuring de optie <strong>Een tweede persoon moet goedkeuren</strong> uit. Een zichtbaar onderdeel Financiën geeft geen toegang tot salarissen."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Uren en absenties vastleggen",
-    "text": [
-      "Selecteer in <strong>Financiën › Loonadministratie › Uren en absenties</strong> een loonperiode en een persoon. Leg per dag de uren of het verlof vast. Controleer de vermeldingen en keur ze goed voordat u ze voor de loonadministratie gebruikt.",
-      "Open <strong>Financiën › Mijn loon en onkosten › Uren en absenties</strong> om uw eigen uren te registreren.",
-      "Kies <strong>Uren overnemen</strong> om regels te plakken of een bestand te uploaden. Laat loonnummer, datum en uren overeenkomen. Noem kolommen voor extra uren naar de afgesproken tarieven. Controleer elke regel en importeer. Vind het oorspronkelijke bestand en maak een ongebruikte import ongedaan in de geschiedenis van de loonrun. Om een tarief in te stellen, opent u het contract van de persoon en kiest u <strong>Uurtarieven en tijd</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Personen of loonbedragen importeren",
-    "text": [
-      "Kies in <strong>Personen in loonadministratie</strong> <strong>Personen importeren</strong>. Voor bedragen uit uw loonleverancier opent u een conceptloonrun en kiest u <strong>Bedragen overnemen</strong>. Werk de kolommen af, controleer de regels en pas de import toe.",
-      "Open <strong>Personen in loonadministratie › Importeren › Eerdere imports</strong> om het oorspronkelijke bestand te vinden of een personenimport ongedaan te maken waarvan de records nog niet zijn gebruikt. Open na de import de geïmporteerde persoon en koppel deze aan een lid van het geselecteerde team. Om het koppeling later te wijzigen, opent u diens <strong>Contract</strong> en kiest u <strong>Teamlid wijzigen</strong>.",
-      "Wanneer u een importregel beoordeelt die een nieuwe persoon aanmaakt, kunt u een lid van het huidige team selecteren om zijn of haar sign-in aan te koppelen."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Uw loonstroken vinden",
-    "text": [
-      "Bevestigt in <strong>Financiën › Mijn loon en onkosten › Loonstroken</strong> uw identiteit, dan kunt u de uitgegeven loonstroken bekijken en downloaden.",
-      "Bevoegde medewerkers van de loonadministratie kunnen uitgegeven loonstroken openen vanuit de afgeronde loonrun en hun identiteit bevestigen wanneer daarom wordt gevraagd."
-    ]
-  },
-  "financePayroll": {
-    "title": "Lonen verwerken",
-    "steps": [
-      "Open in Financiën de lijst met werknemers. Voeg het personeelsnummer en de contractvoorwaarden met ingangsdatum toe. Voer bij het iemand toevoegen aan de loonadministratie diens naam in zoals deze op de loonstrookjes moet verschijnen. Het koppelen van diens sign-in is optioneel. U kunt de naam later met een reden corrigeren. Uitgegeven loonstrookjes behouden de naam waarmee ze zijn uitgegeven.",
-      "Kies in de loonadministratie <strong>Start een loonrun</strong> en selecteer de werkgever. Controleer de voorgestelde wekelijkse of maandelijkse data en pas indien nodig de periode en de werkelijke <strong>betaaldatum</strong> aan. Controleer bij de Britse loonadministratie de aparte <strong>betaaldatum voor de Britse heffing</strong> die voor PAYE wordt gebruikt. Pas de PAYE-datum zo nodig aan.",
-      "Open het dossier van elke werknemer om de verdiensten, inhoudingen en werkgeversbijdragen te controleren. Vermeld bij handmatig ingevoerde bedragen de bron. Wil je een ingesteld regelmatig loonbestanddeel gebruiken, kies dan <strong>Regelmatig loonbestanddeel toevoegen</strong>, selecteer het bestanddeel en voer het bedrag in.",
-      "Open <strong>Wat is er gewijzigd</strong> om het netsalaris te vergelijken met de vorige afgeronde run voor dezelfde werkgever en valuta. Open <strong>Totalen</strong> voor de subtotalen per afdeling. Bij de controle zie je alleen de werknemers en totalen waartoe je toegang hebt.",
-      "Neem vóór goedkeuring iedereen op die in aanmerking komt voor de run of leg per uitsluiting een reden vast. Geef aan wanneer u iemand buiten een run laat of diegene voor de periode geen loon toegekend krijgt of later wordt uitbetaald, en voeg een notitie toe.",
-      "Volg de goedkeuringsregel van de loonrun. Rond de run af om loonstroken uit te geven. Om een afgeronde run te corrigeren opent u deze en maakt u een correctie voor het verschil."
-    ],
-    "after": [
-      "Open <strong>Aandacht vereist</strong> op de pagina Loonadministratie om de loonrunnen te vinden die u kunt goedkeuren of afronden. Als een run een tweede goedkeurder vereist, vraagt u een ander persoon met de rol voor loongoedkeuring deze te beoordelen.",
-      "Open bij uitgesteld loon onder <strong>Aandacht vereist</strong> de vervolgverwerking voor het oorspronkelijke loontijdvak. Controleer de al uitgegeven loonstroken voor overlappende datums en de correcties daarop. Kies <strong>Resterend loon invoeren</strong> of <strong>Bevestigen dat de loonstroken het volledige loon dekken</strong> en noteer de reden. Rond de vervolgverwerking af om de herinnering te verwijderen.",
-      "Om eerdere voorwaarden te corrigeren, opent u het <strong>Contract</strong> van de persoon en kiest u <strong>Een fout corrigeren</strong>. Selecteer de versie, voer de juiste gegevens in en geef een reden. Controleer de daar vermelde afgesloten loonrunnen. Kies voor een afgeronde run <strong>Correctie voorbereiden</strong> om een concept voor het verschil te openen.",
-      "Open na betaling buiten Nessie <strong>Betalingen</strong> in de afgeronde run en kies <strong>Markeren als betaald</strong>. Vink de mensen aan die je nog niet hebt betaald. Voer de datum in en waaruit je hebt betaald, voeg zo je een betalingsreferentie hebt toe en sla op. Om de vastlegging ongedaan te maken, geef een opgegeven reden. Het origineel blijft in de Geschiedenis. Voor de betaaldatum geldt de rapportagetijdzone van het financiële boek. Tot die is ingesteld geldt UTC.",
-      "Exporteer voor de 27 EU-landen en het Verenigd Koninkrijk de werkdocumenten voor je accountant. Bevestig je identiteit als de export ook je eigen loon bevat. Dien de opgaaf in via je gebruikelijke salarisverwerker of aangifteprocedure."
-    ]
-  },
-  "teamFinance": {
-    "title": "Werken met de financiën van het team",
-    "text": [
-      "Selecteer je team en open <strong>Financiën</strong> in de hoofdnavigatie. Elk team heeft eigen gegevens. Je toegang binnen dat team bepaalt wat je kunt zien en wijzigen. Open Financiën op je telefoon via de tabbladbalk of via Klanten. Kies Overzicht om van bedrijf te wisselen.",
-      "Open Toegang in de financiële instellingen. Een bevoegde teambeheerder kan een lid leestoegang tot het kasboek of de rol van boekhouder geven.",
-      "Open de filters naast de titel van de lijst om te zoeken of de resultaten te beperken. Het getal op het pictogram geeft het aantal actieve filters aan.",
-      "Tik of klik op het datumveld om de kalender te openen. Kies een dag voor een specifieke datum of een maand als het veld om een maand vraagt.",
-      "Kies tijdens het instellen <strong>Bekijk een voorbeeld</strong> om fictieve gegevens te bekijken. In het kasboek van het team leg je geld vast dat al is verplaatst. Ook een overboeking legt alleen de beweging in je administratie vast.",
-      "Als een gekoppeld programma vraagt om het eigendom van de boekhouding in Xero te wijzigen, open dan <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overzicht</strong>. Selecteer de teamverbinding en controleer de Xero-organisatie. Bevestig of weiger vervolgens het verzoek. Nessie Financiën werkt ook zonder Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Werkgevers en afdelingen instellen</financePayrollSetup>",
-      "<financePayroll>Lonen verwerken</financePayroll>",
-      "<financePayrollTime>Uren en absenties vastleggen</financePayrollTime>",
-      "<financePayrollImport>Personen of loonbedragen importeren</financePayrollImport>",
-      "<financePayrollPayslips>Uw loonstroken vinden</financePayrollPayslips>",
-      "<financePayrollDetails>Controleer je salarisgegevens</financePayrollDetails>",
-      "<financeClientBalance>Controleer het saldo van een klant</financeClientBalance>",
-      "<financeAccounts>Rekeningen controleren en transacties corrigeren</financeAccounts>",
-      "<financeCategories>Transacties categoriseren en labelen</financeCategories>",
-      "<financeReceipts>Een uitgavenbon opslaan en boeken</financeReceipts>",
-      "<financeReceiptMatching>Een bon koppelen aan een geregistreerde uitgave</financeReceiptMatching>",
-      "<financeSupplierBills>Leverancierfacturen en betalingen bijhouden</financeSupplierBills>",
-      "<financeBank>Een bankafschrift afstemmen</financeBank>",
-      "<financeTemplates>Transactie- en overboekingssjablonen hergebruiken</financeTemplates>",
-      "<financeSchedules>Een terugkerende boeking inplannen</financeSchedules>",
-      "<financeCashReports>Kasrapporten bekijken en een export voor de accountant vastleggen</financeCashReports>",
-      "<financeReporting>Rapportagevoorkeuren en wisselkoersen instellen</financeReporting>",
-      "<financeInvoices>Een factuur of creditnota voorbereiden en uitgeven</financeInvoices>",
-      "<financePayments>Betalingen toepassen en betwiste facturen bijhouden</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Rekeningen controleren en transacties corrigeren",
-    "steps": [
-      "Open <strong>Financiën</strong> › <strong>Rekeningen</strong> en kies <strong>Rekening toevoegen</strong>. Vul de naam, valuta, openingsdatum en het beginsaldo in. Gebruik voor nieuwe boekingen een actieve rekening.",
-      "Open op je telefoon de filters om de periode te wijzigen of de zoekopdracht te wissen. Open de lijst met bedrijven in het financiële overzicht om van bedrijf te wisselen.",
-      "Open een rekening om de transacties te bekijken. Stel <strong>Tot en met</strong> in om het saldo op die boekingsdatum te zien. Kies <strong>Rekening beheren</strong> om de rekening te hernoemen, te archiveren of weer te activeren. Beëindig de resterende schema's voordat je archiveert. De rekening behoudt haar geschiedenis en saldo.",
-      "Open vanuit de rekening of via <strong>Transacties</strong> de boeking die je wilt corrigeren. Verwijder eerst een eventuele koppeling met een bankafschrift en controleer bij een overboeking beide rekeningen. Kies <strong>Transactie storneren</strong> of <strong>Overboeking storneren</strong> en vul de datum en reden in. Bij het storneren van een overboeking worden beide boekingen gecompenseerd. Komt de transactie uit een bon, open dan de bon om die te corrigeren.",
-      "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>.",
-      "Open <strong>Financiën</strong> › <strong>Maandafsluiting</strong> › <strong>Financiële bewerking opzoeken</strong> en voer de oorspronkelijke bewerkingssleutel in. Je hebt in het geselecteerde team toestemming nodig voor herstel van bewerkingen en inzage in het bijbehorende record."
-    ]
-  },
-  "financeCategories": {
-    "title": "Transacties categoriseren en labelen",
-    "steps": [
-      "Open <strong>Beheer › Financiële instellingen</strong> › <strong>Categorieën en tags</strong> om een categorie of label toe te voegen, te hernoemen, te archiveren of te herstellen. Gearchiveerde items blijven gekoppeld aan bestaande transacties en zijn niet beschikbaar voor nieuwe toewijzingen. Open een categorie of label om de bijbehorende transacties te zien.",
-      "Open in <strong>Transacties</strong> een regel om categorieën en labels toe te wijzen. Om deze over categorieën te verdelen, voer je bedragen in die samen het oorspronkelijke bedrag met teken optellen (positief voor ontvangsten, negatief voor uitgaven) in de valuta van de transactie. De regel bewaart een geschiedenis van deze wijzigingen.",
-      "De geschiedenis toont wie een categorie of tag heeft gewijzigd als de naam beschikbaar is."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Een uitgavenbon opslaan en boeken",
-    "steps": [
-      "Filter bonnen op status. Pas bij Transacties een datumbereik toe om de lijst bij te werken.",
-      "Open onder Financiën Mijn loon en onkosten. Voeg een bon toe, geef aan wie heeft betaald en stuur deze naar de boekhouding. Hier ziet u de status. De boekhouder kan een te controleren bon accepteren of met een reden terugsturen. Open Loonstroken en bevestig uw identiteit om een uitgegeven loonstrook te downloaden. Bij Bonnen ziet u hoeveel bonnen van medewerkers nog moeten worden gecontroleerd. Nadat u een bon hebt geaccepteerd, kunt u deze in het kasboek openen. Nadat je een teruggestuurde bon opnieuw hebt ingediend, kunnen jij en de boekhouder bij de bon <strong>Eerdere inzendingen</strong> openen om de eerdere gegevens en de reden van terugsturen te bekijken. Het oorspronkelijke bestand blijft bijgevoegd. Weet je op iOS of Android niet zeker of een bon is verzonden? Controleer dan de status voordat je de bon opnieuw verstuurt.",
-      "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als XML, PDF, JPEG of PNG toe, tot 10 MiB. Vul het bedrag en de valuta in zoals die op de bon staan. Je kunt ook een suggestie vragen wanneer je de bon toevoegt. U kunt de bon ook met uw telefoon fotograferen. Controleer vóór het opslaan in het voorbeeld of de datum en het totaalbedrag leesbaar zijn. Laat de naam van de winkel, de datum, de valuta, het totaalbedrag en de vermelde btw uitlezen. Controleer de gegevens en vul ontbrekende waarden in voordat u opslaat.",
-      "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Selecteer een actieve rekening in de valuta van de bon en vul de werkelijke betaaldatum in. Je kunt het origineel downloaden via de bon.",
-      "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>.",
-      "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>."
-    ],
-    "after": [
-      "Een beheerder kan afzonderlijke rechten geven voor het toevoegen en bewerken van bonnen, het boeken van uitgaven en het ongeldig maken van bonnen. Wanneer Financiën aanbiedt een duplicaat opnieuw te openen, wordt de bon geopend die je zelf hebt geüpload.",
-      "Om een niet-geboekte bon uit te splitsen, open je <strong>Regels</strong> en kies je <strong>Bonregel toevoegen</strong> of <strong>Regels bewerken</strong>. Controleer of de regels optellen tot het bedrag van de opgeslagen bon voordat je de bon boekt of koppelt. Als hetzelfde bestand al is bewaard, kies je <strong>Bewaarde bon openen</strong> om het origineel te openen en de gegevens te controleren.",
-      "Selecteer het oorspronkelijke bestand om het te bekijken of te downloaden. Als de afgedrukte eenheidsprijs btw bevat, kies je voor inclusief btw en voer je de afgedrukte prijs in.",
-      "Kies <strong>Categorie voorstellen</strong> om het model van je team om een uitgavencategorie te vragen. Vergelijk het voorstel met het origineel en accepteer het of kies een andere categorie. De categorie wordt op de uitgave toegepast wanneer u die boekt of koppelt. Voeg eerst uitgavencategorieën toe via <strong>Financiën</strong> › <strong>Voorkeuren</strong>. Kan het bestand niet worden gelezen of is er geen AI-model beschikbaar, kies dan zelf de categorie."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Een bon koppelen aan een geregistreerde uitgave",
-    "steps": [
-      "In <strong>Financiën</strong> › <strong>Bonnen</strong> open je een opgeslagen bon die nog niet is geboekt en kies je <strong>Bestaande uitgave zoeken</strong>. Je kunt ook beginnen bij een uitgaande uitgave in <strong>Transacties</strong> en <strong>Bon zoeken</strong> kiezen.",
-      "Selecteer de overeenkomende boeking en kies <strong>Bon koppelen</strong>. Het bedrag en de valuta moeten overeenkomen. Als beide boekingen een leverancier vermelden, moet het dezelfde leverancier zijn. Het oorspronkelijke bestand blijft bij de bon en de uitgave behoudt het saldo en de bankkoppeling.",
-      "Om een koppeling te corrigeren, open je de bon, kies je <strong>Bonkoppeling verwijderen</strong> en geef je een reden op. Kies daarna indien nodig een andere uitgave. Voor een afgesloten periode open je die eerst opnieuw in <strong>Bankafstemming</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Leverancierfacturen en betalingen bijhouden",
-    "steps": [
-      "Open onder Leveranciers het tabblad Facturen om openstaande facturen op volgorde van vervaldatum te zien. Filter op vervaldatum voor het totaal per valuta in die periode. Selecteer een factuur voor de details.",
-      "Gebruik een unieke referentie voor elke leverancier met dezelfde naam.",
-      "Open <strong>Financiën</strong> › <strong>Leveranciers</strong>, kies de leverancier en gebruik <strong>Factuur opslaan</strong>. Vul de factuurgegevens in en sla op. Om het origineel bij de factuur te bewaren, kies je een niet-geboekte <strong>Bron-bon</strong> met hetzelfde bedrag en dezelfde valuta. Die moet dezelfde leverancier vermelden of de leverancier leeg laten. Open de bron-bon om het origineel te downloaden.",
-      "Open de opgeslagen factuur in <strong>Leverancierfacturen</strong>. Om het bedrag dat je verschuldigd bent te verlagen, kies je <strong>Leveranciers-creditering registreren</strong> en vul je een creditering in tot het openstaande bedrag. Voor geld dat je al hebt betaald, kies je <strong>Reeds gedane betaling registreren</strong> en selecteer je een actieve rekening in de valuta van de factuur. Je kunt ook een gedeeltelijke betaling registreren. Bij opslaan wordt een uitgaande kasboeking toegevoegd.",
-      "Om een betalingsregistratie te corrigeren, verwijder je eerst de eventuele bankkoppeling van de kasboeking. Kies in de leverancierfactuur <strong>Betalingsregistratie tegenboeken</strong>, geef een reden op en gebruik een datum in een open periode. De betaling en de correctie blijven zichtbaar in de factuurgeschiedenis.",
-      "Corrigeer een leverancierscredit door <strong>deze in de factuurgeschiedenis terug te draaien</strong>. Draai de bijbehorende betalingen en crediteringen terug voordat je <strong>de factuur annuleert</strong>. De factuur, het originele bewijsstuk en de geschiedenis blijven bewaard.",
-      "Wanneer een gekoppeld programma een wijziging voorstelt, open je de leverancier of factuur. Controleer de bedragen en eventuele geldbewegingen en keur het voorstel goed of wijs het af.",
-      "Koppel een geboekte afschrijving aan de factuur. Bij het ontkoppelen blijft de oorspronkelijke boeking behouden."
-    ]
-  },
-  "financeBank": {
-    "title": "Een bankafschrift afstemmen",
-    "steps": [
-      "Voeg onder <strong>Beheer › Financiële instellingen › Bankverbindingen</strong> je eerste bankverbinding toe. Zoek je bank in alle ondersteunde landen of kies een land om de banken daar te bekijken. Selecteer de bank en geef in finAPI alleen-lezen toegang. Als je terugkomt, staan de bank en de rekeningen in de tabel.",
-      "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> › <strong>Afschrift importeren</strong>. Kies de rekening, vul de einddatum van het afschrift en het slotsaldo van de bank in, en voeg het originele UTF-8-CSV-bestand toe. Je kunt de rekening ook openen onder <strong>Rekeningen</strong> en vervolgens <strong>Bankafstemming</strong> kiezen. Dezelfde rekening blijft geselecteerd tijdens het importeren en wanneer je teruggaat.",
-      "Gebruik de kolommen <code>reference,date,description,amount</code>, datums in <code>YYYY-MM-DD</code> en bedragen met een decimaalpunt. Gebruik positieve bedragen voor inkomend geld en negatieve bedragen voor uitgaand geld.",
-      "Upload voor een periode zonder bankmutaties een CSV-bestand met alleen de bovenstaande kolomkoppen. Voer een einddatum in de open periode in waarvoor nog geen afschrift voor deze rekening is opgeslagen. Gebruik het eindsaldo van het vorige afschrift of het beginsaldo van de rekening als dit het eerste afschrift is. Kies <strong>Import controleren</strong> en daarna <strong>Afschrift importeren</strong>.",
-      "Kies <strong>Import controleren</strong> en controleer ongeldige, dubbele of conflicterende regels. Corrigeer fouten in het CSV-bestand en probeer de import opnieuw. Open een niet-gekoppelde regel en kies <strong>Transactie koppelen</strong> voor een boeking op dezelfde rekening met hetzelfde bedrag en hetzelfde plus- of minteken.",
-      "Als één bankregel meerdere boekingen omvat, zoals een overboeking en de bijbehorende kosten, kies je op die regel <strong>Transacties combineren</strong>. Selecteer twee of meer geschikte boekingen op dezelfde rekening en in dezelfde valuta waarvan de bedragen met hun plus- of minteken precies optellen tot het bedrag op de regel. Kies <strong>Geselecteerde transacties koppelen</strong> en bevestig.",
-      "Open het verzoek van het programma via de link naar de betreffende afschriftregel. Vergelijk <strong>Voor</strong> en <strong>Na</strong> en controleer de datums en bedragen van de betrokken boekingen. Kies in het verzoek <strong>Geselecteerde transacties koppelen</strong> om het te bevestigen.",
-      "Kies <strong>Afschrift afsluiten</strong> zodra alle regels en transacties tot en met de einddatum zijn gekoppeld en de saldi overeenkomen. Om te corrigeren, gebruik je <strong>Afschrift heropenen</strong> bij het laatst afgesloten afschrift en vul je een reden in. Je kunt de geschiedenis bekijken en het bewaarde origineel downloaden.",
-      "Open een afschriftregel en bekijk in de koppelgeschiedenis de transacties vóór en na de wijziging, de gebruikers-ID en het tijdstip van de wijziging.",
-      "Open de link naar het voorstel van het gekoppelde programma. Controleer de afschriftregels of saldi en keur de wijziging daarna goed of wijs die af."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Transactie- en overboekingssjablonen hergebruiken",
-    "steps": [
-      "In <strong>Financiën</strong> › <strong>Transacties</strong> open je <strong>Transactiesjablonen</strong> en kies je <strong>Nieuw sjabloon</strong>. Kies inkomsten, uitgave of overboeking. Sla de rekening en omschrijving op, samen met de standaardwaarden die je wilt hergebruiken. Kies bij een overboeking de doelrekening.",
-      "Kies <strong>Sjabloon gebruiken</strong> om een nieuwe boeking te openen met die standaardwaarden. Controleer de datum en de werkelijke bedragen voordat je de boeking registreert. Voor een overboeking tussen valuta's voer je het <strong>Ontvangen bedrag</strong> in de doelvaluta in. Een optionele <strong>Overboekingskosten</strong> wordt apart als uitgave geregistreerd.",
-      "Om een overboeking volgens een schema te herhalen, open je <strong>Geplande boekingen</strong> › <strong>Nieuw schema</strong> en kies je <strong>Overboeking</strong> onder <strong>Type geplande transactie</strong>. Stel de herhaling in. Zodra de datum is bereikt, kies je <strong>Boeking registreren</strong> en controleer je de gegevens voordat je de boeking vastlegt."
-    ],
-    "after": [
-      "Je kunt ook <strong>Transactiesjablonen</strong> openen via het menu Financiën. Open een opgeslagen sjabloon en kies <strong>Sjabloon bewerken</strong> om de standaardwaarden te wijzigen, of <strong>Sjabloon archiveren</strong> om het uit de lijst met beschikbare sjablonen te verwijderen."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Een terugkerende boeking inplannen",
-    "steps": [
-      "Open <strong>Financiën</strong> › <strong>Geplande boekingen</strong> › <strong>Nieuw schema</strong>. Kies een actieve rekening en vul een positief bedrag in voor inkomend geld of een negatief bedrag voor uitgaand geld.",
-      "Stel de frequentie en de eerste datum in. Je kunt het schema op een datum laten eindigen of na een aantal herhalingen. Controleer <strong>Volgende voorkomens</strong> voordat je opslaat.",
-      "Wanneer een boeking verschuldigd is, kies <strong>Boeking vastleggen</strong> en bevestig het werkelijke bedrag en de omschrijving om te boeken, of kies <strong>Boeking overslaan</strong>. Gebruik de schemabediening om toekomstige boekingen te wijzigen, het schema te pauzeren, te hervatten of te annuleren. Bij het hervatten kies je of gemiste data gecontroleerd of overgeslagen worden.",
-      "Een gekoppelde app kan je vragen een vervallen boeking vast te leggen. Open de planning vanuit het verzoek en controleer de datum, rekeningen en bedragen voordat je beslist. Via het voltooide verzoek open je de geboekte transactie."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Nieuwe exports bevatten de begin- en eindsaldi van de periode. Tegenboekingen gebruiken de wisselkoers van de datum van de oorspronkelijke boeking. De afsluitgrens voor vorderingen volgt de tijdzone van het rapport."
-    ],
-    "title": "Kasrapporten bekijken en een export voor de accountant vastleggen",
-    "steps": [
-      "Zoek in <strong>Financiën</strong> naar <strong>Kassaldi</strong> en kies <strong>Rapporten</strong>. Stel <strong>Van</strong> en <strong>Tot</strong> in, kies eventueel een rapportagevaluta en selecteer <strong>Periode toepassen</strong>.",
-      "Controleer de rekeningsaldi tot en met de einddatum, inclusief gearchiveerde rekeningen. <strong>Kasstroom</strong> toont ontvangsten, betalingen en netto mutatie in elke oorspronkelijke valuta. Overboekingen verschijnen in de brontransacties en vallen buiten de totalen van de kasstroom. Correcties tellen mee op de correctiedatum.",
-      "Kies een valutatotaal om de <strong>Brontransacties</strong> te filteren en open daarna een boeking om de details te zien. Omgerekende totalen gebruiken de opgeslagen koersen voor de exacte boekingsdatum en tonen hoeveel boekingen zijn uitgesloten.",
-      "Kies onder <strong>Export voor accountant</strong> de optie <strong>Export vastleggen</strong>. Download CSV of JSON naast het opgeslagen tijdstempel. Om dezelfde gegevens later opnieuw te downloaden, open je dezelfde periode en gebruik je de opgeslagen export. De export bevat de kasgegevens voor de gekozen periode.",
-      "<strong>Maandafsluiting</strong> → ZIP. Controleer vóór het delen in manifest.json de modelversie, de bijgevoegde originelen en de ontbrekende bewijsstukken. Upload een indieningsbevestiging naar een teamticket en koppel deze bij de maandafsluiting om de bevestiging mee te sturen."
-    ],
-    "after": [
-      "De export bevat details van bankafschriften die in de geselecteerde periode eindigen, met links naar de originelen. Indien beschikbaar bevat de export ook debiteuren en leveranciersfacturen tot en met de einddatum. In de export staat welke onderdelen niet konden worden opgenomen. Om een opgeslagen export met debiteuren te downloaden, heb je toegang nodig tot die gegevens.",
-      "Heeft je team vorderingen op klanten vastgelegd, dan kun je een export vastzetten voordat je een kasrekening toevoegt. Je hebt rechten nodig om kasboekingen te bekijken en aan te maken en om de vorderingen van het team in te zien.",
-      "In <strong>Eind van de maand</strong> kunnen gebruikers met exportbevoegdheid een apart loonbestanden-ZIP downloaden. De loonbestanden bevatten totalen per loonbestanddeel, de betalingslijst en loonstroken. Heeft u ook toegang tot cash-export, dan kunt u ervoor kiezen de loongegevens in de cash-ZIP op te nemen. In een afgeronde loonrun slaat Download voor de accountant een CSV-bestand op met loonbestanddelen en eventuele uitgeslotene personen, inclusief hun notities."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Boekhoudkundige overzichten",
-    "text": [
-      "Open Financiën → Rapporten → Boekhoudkundige overzichten en kies een periode. Open een rekening om de boekingen achter het saldo te bekijken. De rapporten en downloads bevatten geboekte posten tot en met het getoonde volgnummer."
-    ]
-  },
-  "financeReporting": {
-    "title": "Rapportagevoorkeuren en wisselkoersen instellen",
-    "steps": [
-      "Open in <strong>Beheer › Financiële instellingen</strong> › <strong>Rapportage</strong> en stel een rapportagevaluta, tijdzone en begin van het boekjaar in.",
-      "Om een omrekeningskoers op te slaan, kies je in <strong>Rapportage</strong> de optie <strong>Wisselkoers toevoegen</strong>. Voer de bron- en doelvaluta, de koersdatum, de koers en de bron in. Gebruik <strong>Koers corrigeren</strong> om een opgeslagen waarde te vervangen. Eerdere versies blijven in de geschiedenis bewaard.",
-      "Gebruik <strong>Omrekening voorvertonen</strong> om een valutapaar, een datum en een bedrag te controleren. Nessie rekent alleen om wanneer een opgeslagen koers overeenkomt met die richting en datum. Het oorspronkelijke bedrag en de valuta blijven zoals geregistreerd."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Een factuur of creditnota voorbereiden en uitgeven",
-    "steps": [
-      "Stel <strong>Uitgever en nummering</strong> in bij <strong>Beheer › Financiële instellingen</strong>. Open <strong>Facturen › Nieuwe factuur</strong>, kies een opgeslagen klant van het team, vul het document in en sla het op. Om een creditnota voor te bereiden, open je de uitgegeven factuur en kies <strong>Creditnota controleren</strong>.",
-      "Open het opgeslagen concept en kies <strong>Opgeslagen factuur controleren</strong>. Controleer de gegevens en kies <strong>Genummerd document voorbereiden</strong>. Gebruik <strong>Genummerde voorbereiding openen</strong> of zoek die onder <strong>Voorbereide documenten</strong>, en kies daarna <strong>Vaste PDF downloaden</strong>.",
-      "Kies bij de voorbereiding <strong>Origineel bewijs koppelen</strong> en selecteer het originele JSON-bestand uit een teamticket dat je kunt lezen. Controleer of het vastlegt wanneer de ontvanger de exacte PDF heeft ontvangen of er toegang toe had. Controleer de gegevens en kies <strong>Dit bewijs vastleggen</strong>.",
-      "Voor Tsjechische documenten die verklaringen vereisen, kan elke verantwoordelijke persoon <strong>Mijn verklaring downloaden</strong> gebruiken. Daarna koppelt het eigen originele JSON-bestand aan een teamticket en legt de eigen acceptatie vast. De twee rollen dekken de verantwoordelijkheid voor de transactie en die voor de boeking in de administratie.",
-      "Wanneer het vereiste bewijs is vastgelegd, kies <strong>Uitgifte afronden</strong> en <strong>Uitgifte bevestigen</strong>. Gebruik <strong>Uitgegeven document openen</strong> om het resultaat te controleren. De genummerde voorbereiding geldt als uitgegeven zodra je bevestigt en Nessie de uitgifte vastlegt.",
-      "Open in Financiën de uitgegeven creditnota. Wijs het beschikbare tegoed toe aan een factuur of registreer een terugbetaling die al is gedaan."
-    ],
-    "after": [
-      "Kies in <strong>Admin › Finance settings › Business entities</strong> bij elk bedrijf <strong>Invoice settings</strong> (of wissel van bedrijf binnen <strong>Issuer and numbering</strong>). Elke bedrijfsentiteit in het team bewaart eigen adressen, wettelijke vermeldingen, 2026-regels voor alle 27 EU-landen en het Verenigd Koninkrijk, PNG- of JPEG-logo, sjabloon, accentkleur, bankgegevens, nummerreeksen, concepten en uitgegeven facturen. Kies <strong>Download sample PDF</strong> bij <strong>Appearance &amp; logo</strong> om de opmaak vóór het opslaan te controleren. Een gekoppeld programma kan ook concepten lezen, opslaan en verwijderen in elk van deze bedrijven als het het bedrijf opgeeft.",
-      "Om het vaste PDF-bestand uit de genummerde voorbereiding per e-mail te versturen, kies je <strong>PDF per e-mail versturen</strong> op de uitgiftedatum van het document (UTC). Selecteer een met het team gedeelde Mail-postbus en controleer de opgeslagen ontvanger, het PDF-bestand en het bericht. Kies <strong>E-mail controleren</strong> en daarna <strong>E-mail verzenden</strong>. Als het resultaat onduidelijk is, kies je <strong>Verzendstatus controleren</strong>. Acceptatie door de mailserver legt het bewijs van verzending vast. Keer terug naar de voorbereiding om de uitgifte te bevestigen."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Controleer het saldo van een klant",
-    "text": [
-      "Open <strong>Klanten</strong>, selecteer de klant en open <strong>Financiën</strong>.",
-      "Het <strong>Factuursaldo</strong> toont wat er nog openstaat op uitgereikte facturen. Het <strong>Nettosaldo</strong> trekt de beschikbare, nog niet toegewezen bedragen van geregistreerde ontvangsten en creditnota’s voor dezelfde debiteur af. Elke valuta wordt apart weergegeven. Een negatief nettosaldo is een tegoed voor de klant. Als de benodigde gegevens ontbreken, is het nettosaldo niet beschikbaar.",
-      "Met een openstaande factuur van 120 GBP en een geregistreerde, nog niet toegewezen ontvangst van 50 GBP voor dezelfde debiteur is het factuursaldo 120 GBP en het nettosaldo 70 GBP.",
-      "Bekijk achterstallige bedragen onder <strong>Contractuele vervaldata</strong>. Als de geregistreerde bedragen maar één verdeling toelaten tussen het betwiste en het onbetwiste deel, verschijnt het onbetwiste bedrag na de vervaldatum als achterstallig. Als er meerdere verdelingen mogelijk zijn, blijft de verdeling van het resterende saldo onbepaald."
-    ]
-  },
-  "financePayments": {
-    "title": "Betalingen toepassen en betwiste facturen bijhouden",
-    "steps": [
-      "Kies in <strong>Financiën</strong> › <strong>Geregistreerde ontvangsten en terugbetalingen</strong> de optie <strong>Ontvangen geld registreren</strong> voor geld dat al is ontvangen. Voer de oorspronkelijke debiteur, het bedrag, de valuta en de datum in, en geef het oorspronkelijke afschrift of ontvangstbewijs aan. Controleer de registratie en bevestig deze.",
-      "Open het ontvangstbewijs en kies <strong>Toewijzen aan een factuur</strong>. Selecteer de uitgereikte factuur en het bedrag. Om een toewijzing te corrigeren, kies je <strong>Volledige toewijzing terugboeken</strong> en maak daarna indien nodig een nieuwe toewijzing. Gebruik <strong>Waargenomen terugbetaling registreren</strong> voor eerder teruggegeven geld uit het niet-toegewezen bedrag.",
-      "Open een uitgereikte factuur onder <strong>Facturen</strong>. Kies <strong>Betwisting registreren</strong> en geef het bedrag, de datum, de reden en de bron op. Wanneer de betwisting is afgerond, kies je <strong>Betwisting afhandelen</strong> en registreer je de datum, reden en bron van de afhandeling.",
-      "Bekijk onder <strong>Financiën</strong> › <strong>Geregistreerde ontvangsten en terugbetalingen</strong> openstaande verzoeken om ontvangen geld te registreren, een betaling of credit aan een factuur toe te wijzen, een toewijzing volledig terug te draaien of een al uitgevoerde terugbetaling te registreren. Controleer de debiteur, het bedrag en de datum en bevestig of weiger het verzoek. Vraag om een nieuwe beoordeling als de boekingen zijn gewijzigd.",
-      "Het <strong>Contractueel betalingsschema</strong> in <strong>Financiën</strong> gebruikt geregistreerde vervaldatums, toewijzingen en betwistingen om weer te geven wat verschuldigd is. Het toont de overeengekomen data en bedragen."
+      "Facturen, het kasboek, bankafstemming, leveranciersrekeningen, salarisadministratie en rapporten staan in <finance>de Finance-handleidingen</finance>."
     ]
   },
   "purpose": {
     "title": "Waarvoor het dient",
     "text": [
-      "Clients is waar elk gesprek met een klant leeft, ongeacht het kanaal waarlangs het binnenkwam: e-mail, sms, WhatsApp, Facebook, Instagram of de chat op je website. Je team en je agents werken in dezelfde inbox, zodat een persoon kan zien wat een agent heeft gezegd, een gesprek kan overnemen en het weer kan teruggeven."
+      "Clients is waar gesprekken met klanten staan, welk kanaal ze ook gebruikten: e-mail, sms, WhatsApp, Facebook, Instagram, Apple Messages for Business of de chat op je website. Je team en je agents werken in hetzelfde postvak, zodat iemand kan zien wat een agent heeft gezegd, een gesprek kan overnemen en het weer kan teruggeven."
     ]
   },
   "where": {
     "title": "Waar je het vindt",
     "items": [
       "Open op de computer <strong>Clients</strong> om het <strong>Dashboard</strong> te bekijken. Tik in de telefoonapps op <strong>Clients</strong> in de tabbalk of onder <strong>More</strong> en kies dan een pagina in het menu.",
-      "Als je geen bevestiging krijgt dat de vergadering is aangemaakt, kijk dan in je agenda voordat je de uitnodigingen opnieuw verstuurt.",
-      "Open <strong>Calendars</strong> direct boven <strong>Outbox</strong> voor <strong>Jouw dagen</strong>, <strong>Team</strong> en <strong>Diensten</strong>. De sectie begint ingeklapt en onthoudt je keuze op dit apparaat. Een gedeelde agenda toont de deelnemers.",
-      "Tik in de telefoonapps op de drie puntjes naast een mailbox in het klantenmenu om de instellingen ervan te openen. Onder de agenda staat een lijst die uitlegt wat elke kleur betekent.",
-      "Het menu Clients heeft <strong>Inbox</strong> met <strong>Alle</strong>, <strong>Mijn</strong> en <strong>Niet toegewezen</strong>, daarna één rij per kanaal onder <strong>Accounts</strong> en één per fase onder <strong>Levensfase</strong>. Je persoonlijke kanalen zijn gemarkeerd met <strong>Alleen jij</strong>, en de + naast <strong>Inbox</strong> opent <strong>Kanaal toevoegen</strong>.",
-      "<strong>Taken</strong>, bovenaan het menu, toont de vervolgacties die je team moet doen.",
-      "Instellingen voor het hele team staan onder <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanalen</strong>, <strong>Opgeslagen antwoorden</strong> en <strong>Talen & vertaling</strong>."
+      "Het Clients-menu heeft <strong>Postvak IN</strong> met <strong>Alle</strong>, <strong>Mijn</strong> en <strong>Niet toegewezen</strong>, daarna je kanalen onder <strong>Accounts</strong> en één rij per fase onder <strong>Levensfase</strong>. Zit je in meer dan één team, dan verschijnt ook een groep <strong>Teams</strong>. Je persoonlijke kanalen zijn gemarkeerd met <strong>Alleen jij</strong>, en de + naast <strong>Postvak IN</strong> opent <strong>Kanaal toevoegen</strong>.",
+      "<strong>Taken</strong>, bovenaan het menu, toont de opvolgacties die je team moet doen. <strong>Agenda's</strong>, <strong>Outbox</strong>, <strong>Nieuwsbrief</strong>, <strong>Outreach</strong>, <strong>Contacten</strong> en <strong>Bedrijven</strong> hebben elk hun eigen groep, en <strong>Mailboxen</strong> verschijnt zodra er een mailbox is gekoppeld.",
+      "Instellingen staan onder <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanalen</strong>, <strong>Opgeslagen antwoorden</strong>, <strong>E-mailtracking</strong>, <strong>Klantgegevens</strong> (dat omvat <strong>Verkoopfase</strong>) en <strong>Talen & vertaling</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Voordat je begint",
     "items": [
-      "Gesprekken komen binnen zodra een kanaal is gekoppeld. Iedereen in het team kan er een koppelen, voor zichzelf of voor het team; zie <channels>Klantkanalen</channels>."
+      "Gesprekken komen binnen zodra een kanaal is gekoppeld. Iedereen in het team kan er een koppelen, voor zichzelf of voor het team; zie <channels>Klantkanalen</channels>.",
+      "Berichten van websiteformulieren staan in <contactForms>contactformulieren</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Begin de dag op het Dashboard",
     "text": [
-      "Het <strong>Dashboard</strong> toont hoeveel klanten in elke levensfase zitten, contacten die mogelijk dezelfde persoon zijn, de openstaande gesprekken, wie in het team online is, en hoeveel gesprekken er recent zijn geopend en gesloten. Elk getal opent de lijst erachter. Een nieuw team ziet hier in plaats daarvan een korte installatiegids: <strong>Een kanaal koppelen</strong>, daarna <strong>Bepalen wie antwoordt</strong>."
+      "Open <strong>Clients</strong> › <strong>Dashboard</strong> om te zien waar je klanten staan en wat er wacht. Een team zonder kanaal ziet hier een korte installatiegids: <strong>Een kanaal koppelen</strong>, daarna <strong>Bepalen wie antwoordt</strong>."
+    ],
+    "items": [
+      "<strong>Levensfase</strong>: hoeveel klanten er in elke fase zitten. Druk op een fase om die mensen te zien.",
+      "Contacten die mogelijk dezelfde persoon zijn, zodat je ze kunt samenvoegen.",
+      "<strong>Postvak IN</strong>: open gesprekken, met tabbladen voor <strong>Open</strong>, <strong>Toegewezen</strong> en <strong>Niet toegewezen</strong>. Druk op een rij om hem te lezen, of op <strong>Alles bekijken</strong>.",
+      "<strong>Teamleden</strong>: wie online, weg of offline is, en hoeveel open gesprekken elke persoon heeft.",
+      "<strong>Gesprekken</strong>: hoeveel er de laatste 7, 14 of 30 dagen zijn geopend en gesloten (14, tenzij je het wijzigt), vergeleken met de periode ervoor. Gesloten betekent opgelost of gesloten na inactiviteit."
+    ],
+    "after": [
+      "De regel bovenaan zegt wanneer de cijfers voor het laatst zijn bijgewerkt; druk op <strong>Vernieuwen</strong> om ze opnieuw te lezen. Heb je meer dan één team, kies dan een team of <strong>Alle teams</strong>. Teambeheerders met een CRM krijgen ook <strong>Levensfasen bewerken</strong>."
     ]
   },
   "reply": {
     "title": "Een gesprek beantwoorden",
     "steps": [
-      "Open <strong>Inbox</strong> › <strong>Niet toegewezen</strong> om te zien wat niemand heeft overgenomen, of <strong>Mijn</strong> voor je eigen gesprekken. Gebruik <strong>Tonen</strong> om te sorteren op <strong>Langst wachtend</strong>.",
+      "Open <strong>Postvak IN</strong> › <strong>Niet toegewezen</strong> om te zien wat niemand heeft opgepakt, of <strong>Mijn</strong> voor je eigen gesprekken. Wie het langst wacht, staat eerst.",
       "Open een gesprek. De gegevens van de klant staan ernaast: hun record, hun andere kanalen en hun e-mailadressen en nummers.",
       "Neem je een niet-toegewezen teamgesprek over, open dan het menu van de toegewezene en kies <strong>Aan mij toewijzen</strong>.",
       "Schrijf in het vak onder <strong>Antwoord</strong> en druk op <strong>Verzenden</strong>. Typ / om een opgeslagen antwoord in te voegen. Bij e-mail schrijft <strong>Met AI concipiëren</strong> een eerste versie die jij kunt bewerken.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Als het concept meldt dat verzenden een document of video uit <strong>Documenten</strong> deelt, maakt verzenden of inplannen een link die iedereen kan openen. Om die link te stoppen, open je <publicDocument>de deelinstellingen van het document</publicDocument> en zet je <strong>Iedereen met de link kan bekijken</strong> uit.",
-      "Een eigenaar of beheerder van de organisatie stelt de voettekst in via <strong>Admin</strong> › <strong>E-mailadressen</strong> › <strong>E-mailhandtekeningen</strong>. Begin met een ontwerp of gebruik <strong>Ontwerp wijzigen</strong>, en kies dan een indeling, logo, accentkleur, scheidingslijn, gekoppelde banner en kleine lettertjes. Selecteer een afbeelding in de handtekeninggegevens om <strong>Link toevoegen</strong> of <strong>Afbeelding beschrijven</strong> te gebruiken. Zet <strong>Gebruiken op elk e-mailadres</strong> aan om die de standaard van het bedrijf te maken. Elk adres kan een eigen keuze maken onder <strong>Bedrijfshandtekening gebruiken</strong>.",
-      "Gebruik waar mogelijk afbeeldingen van minder dan 100 KB voor je handtekening. De uploadlimiet is 500 KB per afbeelding.",
-      "Vul je eigen handtekeninggegevens in bij <strong>Jouw instellingen</strong> › <strong>Profiel</strong>.",
-      "Organisatiebeheerders kunnen handtekeningen toevoegen voor iedereen en teambeheerders voor hun eigen team. Kies je handtekening voor dit team in je profiel of tijdens het schrijven van een e-mail.",
+      "Een eigenaar of beheerder van de organisatie schrijft de handtekening van het bedrijf, en jij vult je eigen gegevens in: zie <emailAddresses>Zakelijke e-mailadressen en handtekeningen instellen</emailAddresses>.",
       "Is de bezorging niet bevestigd, controleer dan de verzonden berichten bij je e-mailprovider voordat je nog een bericht schrijft.",
       "Kun je een concept niet veilig bewerken of is de wijziging niet bevestigd? Controleer het concept in Gmail voordat je een nieuwe e-mail begint.",
       "Kies Bewerken bij de e-mail die de agent voorstelt. Controleer de ontvangers en de handtekening voordat je de e-mail verstuurt.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Lezen en antwoorden in elke taal",
     "text": [
-      "Stel de talen die je spreekt in onder <strong>Admin</strong> › <strong>Clients</strong> › <strong>Talen & vertaling</strong>, en of nieuwe gesprekken automatisch worden vertaald of wanneer je erom vraagt. In een gesprek toont <strong>Bericht vertalen</strong> een bericht in jouw taal, en <strong>Origineel tonen</strong> gaat terug. Schrijf je antwoord in je eigen taal: het antwoordvak zegt in welke taal de klant het krijgt, en Nessie vertaalt het voordat het wordt verstuurd."
+      "Vertalen staat per team aan, en vertalen gebruikt de tegoeden van het team. Onder <strong>Admin</strong> › <strong>Clients</strong> › <strong>Talen & vertaling</strong> stelt elke persoon <strong>Jouw talen</strong> in: <strong>Talen die je spreekt</strong>, <strong>Klantberichten vertalen naar</strong> en <strong>Standaard voor nieuwe gesprekken</strong>. Die laatste kan de originele berichten bewaren, vertalen wanneer je erom vraagt, of automatisch vertalen. Wijzigingen worden opgeslagen zodra je ze maakt."
+    ],
+    "steps": [
+      "Een teambeheerder of beheerder van de organisatie kiest onder <strong>Dit team</strong> een <strong>Vertaalniveau</strong> en zet daarna <strong>AI-vertaling</strong> aan.",
+      "Om vast te leggen welke taal een klant spreekt, open je de persoon, of een contact dat nog niet in de CRM staat, en ga je naar <strong>Talen</strong>. Vul <strong>Spreekt</strong> in. Bij twee of meer talen kies je <strong>Antwoorden in</strong>. Hiervoor heb je toestemming nodig om de kanalen van het contact te beheren.",
+      "Zet <strong>Alleen mensen die een van deze talen spreken mogen deze klant behandelen</strong> aan om te beperken wie het gesprek kan overnemen. Anderen krijgen te horen dat de klant een medewerker nodig heeft die een van hun talen spreekt.",
+      "Open in een gesprek de knop met de talen in de koptekst en kies <strong>Dit gesprek vertalen</strong> of <strong>Dit gesprek tonen in de oorspronkelijke talen</strong>. <strong>Bericht vertalen</strong> vertaalt één bericht en <strong>Origineel tonen</strong> zet het terug.",
+      "Schrijf je antwoord in je eigen taal. Het antwoordveld laat zien in welke taal de klant het krijgt, en Nessie vertaalt het bij het verzenden, zonder controlestap. Het bericht toont daarna wat de klant heeft ontvangen en je origineel."
+    ],
+    "after": [
+      "Kan het antwoord niet worden vertaald, dan wordt er niets verzonden. Notities en AI-conceptmails worden niet vertaald."
     ]
   },
   "savedReplies": {
     "title": "Antwoorden hergebruiken met opgeslagen antwoorden",
     "text": [
-      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Opgeslagen antwoorden</strong> bevat korte antwoorden die je team vaak geeft. Typ in elk antwoord / of druk op de knop voor opgeslagen antwoorden om er één in te voegen. Alles wat je hebt geschreven, kun je bewaren met <strong>Wat je schreef opslaan als antwoord…</strong>; het wordt opgeslagen als concept en verschijnt in de lijst zodra het is gepubliceerd."
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Opgeslagen antwoorden</strong> bevat korte antwoorden die je team vaak geeft. Typ in elk antwoord / of druk op de knop voor opgeslagen antwoorden om er een in te voegen. Alleen gepubliceerde antwoorden verschijnen daar. Alles wat je hebt geschreven, kun je bewaren met <strong>Wat je hebt geschreven opslaan als antwoord…</strong>; het wordt opgeslagen als concept en verschijnt in de lijst zodra het is gepubliceerd."
+    ],
+    "steps": [
+      "Antwoorden staan in een Docs-ruimte van het team. Is er nog geen, druk dan op <strong>De ruimte voor antwoorden maken</strong> en geef hem een naam. Heb je er meer dan één, kies er dan een onder <strong>Ruimte voor antwoorden</strong>.",
+      "Druk op <strong>Nieuw antwoord</strong>, geef het een titel en de tekst van het antwoord, en druk op <strong>Antwoord opslaan</strong>. Een antwoord dat hier is geschreven, wordt meteen gepubliceerd.",
+      "Wil je antwoorden van elders overnemen, druk dan op <strong>Importeren</strong> en kies een JSON-bestand van maximaal 1.000 antwoorden en 2 MB. Geïmporteerde antwoorden blijven concepten tot iemand ze publiceert.",
+      "Gebruik <strong>Antwoorden zoeken</strong> om er een te vinden. Druk op een rij om hem te bewerken, of op <strong>Openen in Docs</strong> voor de hele ruimte."
+    ],
+    "after": [
+      "Verwijder klantgegevens voordat je een antwoord opslaat. Je hebt schrijfrechten nodig op de ruimte om antwoorden toe te voegen of te importeren."
     ]
   },
   "tasks": {
     "title": "Vervolgacties bijhouden in Taken",
     "text": [
-      "<strong>Taken</strong> toont de acties die je team een klant heeft beloofd: vrijdag terugbellen, de offerte sturen. Voeg er een toe vanuit het record van een persoon of bedrijf met <strong>Vervolgstappen</strong> of <strong>Vervolgactie toevoegen</strong>. Filter op <strong>Toegewezen aan</strong> en <strong>Tonen</strong> — <strong>Open</strong>, <strong>Verlopen</strong> of <strong>Geschiedenis</strong> — en open een taak om die als <strong>Gereed markeren</strong>, een nieuwe datum te kiezen of een herinnering in te stellen. Trek op de iPhone en op Android de takenlijst omlaag om deze te vernieuwen."
+      "<strong>Taken</strong> toont de acties die je team een klant heeft beloofd: terugbellen op vrijdag, de offerte sturen."
+    ],
+    "steps": [
+      "Voeg er een toe vanuit het gegevensblad van een persoon of bedrijf met <strong>Vervolgstappen</strong> of <strong>Vervolgactie toevoegen</strong>. Zeg wat de <strong>Volgende stap</strong> is, aan wie die <strong>Toegewezen aan</strong> is en de <strong>Nieuwe datum</strong>. <strong>Herinnering instellen</strong> staat in het begin aan; kies de <strong>Tijd van herinnering</strong>. Tijden gebruiken de tijdzone van je browser.",
+      "Filter in <strong>Taken</strong> op <strong>Toegewezen aan</strong> (<strong>Mijn</strong>, <strong>Iedereen</strong> of één persoon) en op <strong>Tonen</strong> (<strong>Open</strong>, <strong>Verlopen</strong> of <strong>Geschiedenis</strong>). Late data worden gemarkeerd.",
+      "Open een taak om te zien aan wie hij is toegewezen, wanneer hij verloopt, zijn herinnering en een link naar het gegevensblad. Druk op <strong>Als afgerond markeren</strong>, of op <strong>Kies een nieuwe datum</strong> en geef eventueel de reden, en daarna op <strong>Datum opslaan</strong>.",
+      "Wil je een taak laten vallen, druk dan op <strong>Taak annuleren</strong>, geef een reden en druk op <strong>Annulering bevestigen</strong>. <strong>Geschiedenis</strong> toont wanneer hij is gemaakt en wat er is veranderd."
+    ],
+    "after": [
+      "Een herinnering is een melding in Nessie voor de persoon aan wie de taak is toegewezen. Er wordt niets naar de klant gestuurd. Het wijzigen van de datum vervangt een eerdere herinnering die nog niet is gelezen.",
+      "Op iPhone en Android trek je naar beneden in de takenlijst om die te vernieuwen."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Jij hebt geantwoord en wacht op hen."
       },
       {
+        "term": "Uitgesteld",
+        "meaning": "Opzij gezet voor later. Een nieuw bericht van de klant zet het terug bij Heeft antwoord nodig."
+      },
+      {
+        "term": "Toewijzing nodig",
+        "meaning": "Vastgehouden tot het is toegewezen. Een agent beantwoordt het niet automatisch."
+      },
+      {
         "term": "Afgehandeld",
         "meaning": "Iemand in het team heeft het als klaar gemarkeerd."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Iedereen in het team kan een kanaal koppelen, voor zichzelf of voor het team; Facebook en Instagram vereisen een eigenaar of beheerder van de organisatie. Op een kanaal dat als <strong>Team</strong> is gekoppeld, kan iedereen in het team antwoorden, ongeacht aan wie het gesprek is toegewezen.",
       "Een agent verstuurt slechts een beperkt aantal automatische antwoorden per uur en per dag naar één gesprek, pauzeert daarna en zegt dat.",
-      "Facebook, Instagram en WhatsApp staan een antwoord alleen toe binnen 24 uur na het laatste bericht van de klant. Het antwoordvak laat je zien wanneer dat venster is gesloten.",
+      "Facebook, Instagram en WhatsApp beperken wanneer je kunt antwoorden. Agents, en iedereen op WhatsApp, hebben 24 uur vanaf het laatste bericht van de klant. Op Facebook en Instagram kan een persoon tot zeven dagen antwoorden, als je Nessie-server de menselijke-agentfunctie van Meta heeft. Het antwoordveld toont wanneer het venster sluit; daarna kun je alleen nog een notitie toevoegen.",
       "Open onder <strong>Inbox</strong> › <strong>Accounts</strong>. Je persoonlijke kanalen staan naast de teamkanalen, gemarkeerd met <strong>Alleen jij</strong>. Open het menu van een persoonlijk postvak en kies <strong>Postbusinstellingen openen</strong> om het te beheren.",
-      "In de postbusinstellingen kun je een specifieke agent toegang geven, het eigendom overdragen aan iemand anders of de postbus met je team delen; zie <share>Een kanaal met je team delen</share>. Een nieuwe Gmail-eigenaar moet inloggen."
+      "In de postbusinstellingen kun je een specifieke agent toegang geven, het eigendom overdragen aan iemand anders of de postbus met je team delen; zie <share>Een kanaal met je team delen</share>. Een nieuwe Gmail-eigenaar moet inloggen.",
+      "Een gekoppelde AI-app kan ook met Clients werken; zie <connect>een AI-app koppelen</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Mensen met toegang om activiteit te lezen kunnen die openen zonder de bediening om agents te beheren. De activiteitgeschiedenis heeft geen berichtenvak."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Grootboek",
-    "text": [
-      "Open <strong>Beheer › Financiële instellingen › Grootboekinstellingen</strong> en kies de valuta en begindatum. Voeg hier de rekeningen toe. Boek in <strong>Finance › General ledger</strong> de beginsaldi op die datum. Controleer opgeslagen records en wisselkoersen voordat je boekt, draai boekingen zo nodig terug en sluit de gecontroleerde periode af.",
-      "Beoordeel programmavoorstellen in het grootboek. Controleer vóór afsluiting welke brondocumenten nog niet zijn geboekt en verwerk latere correcties in een open periode."
+  "calendars": {
+    "title": "Agenda's naast je gesprekken",
+    "items": [
+      "Open <strong>Calendars</strong> direct boven <strong>Outbox</strong> voor <strong>Jouw dagen</strong>, <strong>Team</strong> en <strong>Diensten</strong>. De sectie begint ingeklapt en onthoudt je keuze op dit apparaat. Een gedeelde agenda toont de deelnemers.",
+      "Onder de agenda legt een lijst uit wat elke kleur betekent.",
+      "Als je geen bevestiging krijgt dat de vergadering is aangemaakt, kijk dan in je agenda voordat je de uitnodigingen opnieuw verstuurt."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Controleer je salarisgegevens",
+  "findConversation": {
+    "title": "Het gesprek vinden dat je nodig hebt",
+    "steps": [
+      "Open <strong>Postvak IN</strong> en kies <strong>Mijn</strong>, <strong>Niet toegewezen</strong> of <strong>Alle</strong>.",
+      "De knop bovenaan de lijst toont de status en de volgorde, eerst <strong>Open</strong> en <strong>Langst wachtend</strong>. Kies een status: <strong>Open</strong>, <strong>Heeft antwoord nodig</strong>, <strong>Wachten op klant</strong>, <strong>Uitgesteld</strong>, <strong>Toewijzing nodig</strong>, <strong>Afgehandeld</strong>, <strong>Gesloten na inactiviteit</strong> of <strong>Alle statussen</strong>.",
+      "Kies <strong>Langst wachtend</strong>, <strong>Nieuwste</strong> of <strong>Oudste</strong> om de volgorde in te stellen, of zet <strong>Onbeantwoord</strong> aan.",
+      "Druk op het zoekpictogram, typ in <strong>Gesprekken zoeken</strong> en druk op Enter. Sluit het zoeken met het kruisje."
+    ],
+    "after": [
+      "Elk filter dat je hebt toegepast, verschijnt als een chip boven de lijst, zoals een team, een toegewezen persoon, een account, een contact, een fase of je zoekopdracht. Verwijder een chip om de lijst te verbreden. Komt niets overeen, dan zie je <strong>Geen gesprekken voor deze weergave.</strong>",
+      "Selecteer je onder <strong>Accounts</strong> één account, dan verschijnt het adres ervan boven de lijst met <strong>Kanaalinstellingen</strong>. Je volgorde wordt in deze browser onthouden."
+    ]
+  },
+  "newMessage": {
+    "title": "Een klant een bericht sturen die niet eerst heeft geschreven",
     "text": [
-      "Bevestigt in <strong>Financiën › Mijn loon en onkosten › Mijn gegevens</strong> uw identiteit, dan bekijkt u uw huidige loongegevens. Kies <strong>Doorgeven dat er iets is gewijzigd</strong>, selecteer een categorie en verstuur het verzoek. Controleer het resultaat onder <strong>Wijzigingsverzoeken</strong>. Medewerkers van de loonadministratie beoordelen deze verzoeken via <strong>Personen in loonadministratie</strong>.",
-      "Beschrijf in het verzoek wat er moet veranderen en voeg de ingangsdatum toe als je die weet. Je kunt een openstaand verzoek intrekken."
+      "De knop bovenaan de lijst van het Postvak IN zegt <strong>Nieuwe e-mail</strong> of <strong>Nieuwe sms</strong>, of <strong>Nieuw bericht</strong> wanneer je team beide kan versturen. Hij verschijnt wanneer een e-mailaccount of een sms-nummer van je team kan versturen. Wil je een bepaalde gebruiken, selecteer die dan eerst onder <strong>Accounts</strong>."
+    ],
+    "steps": [
+      "Voor een e-mail kies je <strong>Van</strong>, typ je het <strong>E-mailadres</strong>, het <strong>Onderwerp</strong> en het <strong>Bericht</strong>, voeg je bestanden toe als je ze nodig hebt, en druk je op <strong>Verzenden</strong>.",
+      "Voor een sms kies je <strong>Van</strong>, typ je het <strong>Mobiele nummer</strong> met landcode, bijvoorbeeld +44 7700 900123, schrijf je het <strong>Bericht</strong> (tot 1.600 tekens) en druk je op <strong>Verzenden</strong>. Het team betaalt ervoor uit zijn vooruitbetaalde tegoed."
+    ],
+    "after": [
+      "Het gesprek is van jou zodra het is verzonden. Wat je hebt getypt, wordt tot die tijd bewaard als concept.",
+      "Is er niet genoeg vooruitbetaald tegoed, voeg dan tegoed toe en probeer het opnieuw. Heeft de klant al een gesprek, dan wordt er niets verzonden en kun je dat gesprek openen.",
+      "Om de afzender in te stellen, zie <emailAddresses>e-mailadressen</emailAddresses> en <phoneNumbers>telefoonnummers</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Het kanaal kiezen, bestanden toevoegen en de aflevering controleren",
+    "items": [
+      "De regel boven het antwoordveld zegt <strong>Van</strong> en het account waarvandaan je antwoord wordt verstuurd. Heeft een klant op meer dan één kanaal geschreven, open dan die regel om te kiezen; hij begint met het kanaal dat de klant het meest recent heeft gebruikt.",
+      "<strong>Bestanden bijvoegen</strong> is beschikbaar bij e-mail en Facebook. Instagram en sms nemen hier geen bijgevoegde bestanden aan.",
+      "Sommige kanalen beperken hoe lang een bericht mag zijn. Er verschijnt een teller wanneer je de limiet nadert.",
+      "Onder elk bericht dat je hebt verstuurd, zie je <strong>Wacht op verzending</strong>, <strong>Verzenden</strong>, <strong>Verzonden</strong>, <strong>Afgeleverd</strong>, <strong>Gelezen</strong>, <strong>Aflevering niet bevestigd</strong> of <strong>Verzenden mislukt</strong>, voor zover het kanaal dat meldt. E-mail geeft geen afleverbewijs, dus het toont als verzonden.",
+      "Is de aflevering niet bevestigd, druk dan onder het antwoordveld op <strong>Aflevering controleren</strong>. Het kijkt opnieuw zonder een tweede kopie te versturen. Is het verzenden mislukt, dan wordt de reden getoond en zet <strong>Bewerken en opnieuw proberen</strong> het bericht terug.",
+      "Druk op Ctrl en Enter, of op Command en Enter op een Mac, om te verzenden."
+    ]
+  },
+  "salesStages": {
+    "title": "Je verkoopfasen benoemen",
+    "text": [
+      "Teambeheerders stellen de fasen in onder <strong>Admin</strong> › <strong>Clients</strong> › <strong>Klantgegevens</strong> › <strong>Verkoopfase</strong>. Iedereen anders kan ze lezen. De fasen die op gegevens in je CRM worden bewaard, zijn een aparte lijst; zie <crm>de CRM-handleiding</crm>."
+    ],
+    "steps": [
+      "Stel voor elke fase de <strong>Naam van de fase</strong>, <strong>Kleur</strong>, <strong>Icoon</strong> en <strong>Wanneer deze fase gebruiken</strong> in. Die laatste is wat de agent leest wanneer hij bepaalt in welke fase een relatie zit.",
+      "Gebruik <strong>Omhoog</strong> en <strong>Omlaag</strong> om de fasen te ordenen, en <strong>Fase toevoegen</strong> voor een nieuwe.",
+      "Wil je een fase uitfaseren, druk dan op <strong>Fase archiveren</strong> en kies <strong>Huidige gesprekken verplaatsen naar</strong>, of <strong>Alleen archiveren als niet in gebruik</strong>. <strong>Niet benaderd</strong> en <strong>Benaderd · Koud</strong> kunnen niet worden gearchiveerd.",
+      "Druk op <strong>Wijzigingen opslaan</strong>. Heeft een andere beheerder de fasen intussen gewijzigd, dan kun je je tekst opnieuw toepassen of de huidige instellingen behouden."
+    ]
+  },
+  "phones": {
+    "title": "Clients gebruiken in de telefoonapps",
+    "items": [
+      "Op iPhone, iPad en Android opent Clients als eigen schermen, met het Dashboard, Postvak IN, Outbox, contacten, bedrijven, nieuwsbrieven, contactformulieren, outreach, mail en agenda.",
+      "Tik in het Clients-menu op de drie puntjes naast een mailbox om de instellingen ervan te openen."
     ]
   }
 }

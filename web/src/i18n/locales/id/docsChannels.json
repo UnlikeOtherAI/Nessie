@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Untuk apa ini",
     "text": [
-      "Saluran adalah alamat tempat pelanggan Anda menulis: gelembung obrolan di situs web Anda, Halaman Facebook atau akun Instagram Anda, alamat email, nomor seluler, atau nomor WhatsApp Business. Hubungkan sekali, untuk diri sendiri atau untuk tim Anda, dan pesannya masuk ke kotak masuk Klien, tempat Anda, tim Anda, dan agen yang Anda tempatkan di saluran itu menjawabnya."
+      "Saluran adalah alamat tempat pelanggan Anda menulis: gelembung obrolan di situs web Anda, Halaman Facebook atau akun Instagram Anda, alamat email, nomor ponsel, nomor WhatsApp Business atau, di server yang disiapkan untuknya, Apple Messages for Business. Hubungkan sekali, dan pesannya masuk ke kotak masuk Klien, tempat Anda, tim Anda, dan agen yang Anda tempatkan di saluran itu menjawabnya."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Klien</strong> › <strong>Saluran</strong> mencantumkan setiap saluran, dengan <strong>Tambah saluran</strong> di bagian atas.",
       "Di menu Klien, setiap saluran memiliki barisnya sendiri di bawah <strong>Kotak masuk</strong> › <strong>Akun</strong>, dan saluran pribadi Anda ditandai <strong>Hanya Anda</strong>. Tombol + di samping <strong>Kotak masuk</strong> juga membuka <strong>Tambah saluran</strong>.",
-      "Nomor seluler berada di <strong>Admin</strong> › <strong>Nomor telepon</strong>, dan alamat email bersama di <strong>Admin</strong> › <strong>Alamat email</strong>. Buka alamat Anda sendiri di daftar alamat email untuk mengelola pengaturannya. Hanya pemilik dan admin organisasi yang dapat mengelola alamat email tim dan nomor telepon."
+      "Nomor ponsel ada di <strong>Admin</strong> › <strong>Nomor telepon</strong>, dan alamat email bersama ada di <strong>Admin</strong> › <strong>Alamat email</strong>. Buka alamat Anda sendiri di Alamat email untuk mengelola pengaturannya. Hanya pemilik dan admin organisasi yang dapat mengelola alamat email dan nomor telepon tim. Lihat <phoneNumbers>Nomor telepon</phoneNumbers> dan <emailAddresses>Alamat email dan tanda tangan</emailAddresses>."
     ]
   },
   "before": {
     "title": "Sebelum Anda mulai",
     "items": [
-      "Siapa pun di tim dapat menambahkan obrolan situs web, alamat email, nomor seluler, atau nomor WhatsApp. Facebook dan Instagram memerlukan pemilik atau admin organisasi.",
+      "Siapa pun di tim dapat menambahkan obrolan situs web, alamat email, atau nomor WhatsApp. Facebook, Instagram, dan Apple Messages for Business memerlukan pemilik atau admin organisasi.",
       "Untuk Facebook dan Instagram: sebuah Halaman Facebook yang Anda kelola dengan tugas Pesan, dan untuk Instagram, akun profesional yang ditautkan ke Halaman itu.",
       "Untuk email: alamat yang dapat Anda masuki. Pemilik dan admin organisasi juga dapat menambahkan kotak surat tim yang terhubung di <strong>Admin</strong> › <strong>Alamat email</strong>.",
-      "Untuk nomor seluler: nomor yang telah ditambahkan pemilik atau admin organisasi di <strong>Admin</strong> › <strong>Nomor telepon</strong>, untuk Anda atau tim Anda.",
-      "Untuk WhatsApp: nomor WhatsApp Business yang dapat Anda verifikasi saat masuk dengan Meta."
+      "Untuk nomor ponsel: pemilik atau admin organisasi terlebih dahulu menambahkannya di <strong>Admin</strong> › <strong>Nomor telepon</strong>. Anda dapat menambahkan nomor pribadi Anda sendiri. Nomor tim dapat ditambahkan oleh orang yang mengelola tim atau saluran nomor tersebut.",
+      "Untuk WhatsApp: nomor WhatsApp Business yang dapat Anda verifikasi saat masuk dengan Meta.",
+      "Untuk Apple Messages for Business: merek yang disetujui Apple yang telah disiapkan untuk tim Anda oleh siapa pun yang menjalankan server Nessie Anda."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Menambahkan nomor telepon",
     "text": [
-      "Pemilik atau admin organisasi menambahkan nomor di <strong>Admin</strong> › <strong>Nomor telepon</strong> › <strong>Tambah nomor</strong>. Pilih negara tempat Anda membutuhkan nomor dan badan usaha yang mengajukannya.",
-      "Cari negara berdasarkan nama. Setiap hasil menampilkan bendera, jenis nomor yang ditawarkan, dan ikon berlabel untuk panggilan atau SMS. Pada awalnya, daftar menampilkan negara yang menerima alamat usaha Anda saat ini untuk setidaknya satu jenis nomor. Aktifkan <strong>Tampilkan semua negara</strong> di atas daftar untuk menyertakan negara yang mewajibkan alamat setempat atau yang ketentuannya belum terkonfirmasi.",
-      "Jika tersedia, opsi panggilan dan SMS sudah dipilih. Anda juga dapat memilih hanya panggilan atau hanya SMS sesuai ketersediaan. Kemudian pilih jenis nomor yang ditawarkan, yaitu seluler, lokal, nasional, atau bebas pulsa.",
-      "Periksa alamat usaha dan dokumen yang diwajibkan negara tersebut untuk jenis nomor itu. Masukkan alamat fisik usaha. Jika diminta bukti alamat, lampirkan sebagai berkas terpisah. Anda dapat menggunakan kembali dokumen pendaftaran badan usaha yang sama jika negara tujuan menerimanya.",
-      "Sebelum persetujuan, <strong>Pratinjau nomor</strong> menampilkan hingga tiga contoh. Pratinjau tidak memesan nomor. Setelah mendapat persetujuan jika diperlukan, pilih dari semua nomor yang cocok dan tersedia saat pembelian. Periksa harga bulanan sebelum mengonfirmasi.",
-      "Panggilan awalnya dinonaktifkan. Untuk menggunakannya, pilih secara terpisah siapa yang menjawab dan izinkan penagihan biaya panggilan. Jika nomor menerima SMS, pilih tim lalu pilih <strong>Kotak masuk Klien</strong> atau agen pada <strong>Ke mana pesan teks masuk sebaiknya dikirim?</strong>."
+      "Pemilik atau admin organisasi menambahkan nomor di <strong>Admin</strong> › <strong>Nomor telepon</strong> › <strong>Tambah nomor</strong>. <phoneNumbers>Nomor telepon</phoneNumbers> menjelaskan aplikasinya, pemeriksaan identitas, siapa yang menjawab panggilan, dan berapa biaya panggilan. Untuk membaca dan menjawab SMS sebuah nomor di Klien, tambahkan sebagai saluran:"
     ],
     "steps": [
       "Di <strong>Tambah saluran</strong>, tekan <strong>Hubungkan</strong> pada <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Agen menerimanya setiap kali pesan pelanggan masuk di saluran ini, terpisah dari yang ditulis pelanggan. Instruksi itu tidak sampai kepadanya di tempat lain.",
       "Panjangnya hingga 4.000 karakter. Kosongkan kotak untuk menghapusnya.",
-      "<strong>Akses</strong> agen, di bawah <strong>Saluran Klien</strong>, mencantumkan setiap saluran yang diikutinya dan apakah ia memiliki instruksi di sana."
+      "<strong>Lanjutan</strong> → <strong>Akses</strong> agen, di bawah <strong>Saluran Klien</strong>, mencantumkan setiap saluran tempat agen itu berada dan apakah ia memiliki instruksi di sana."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Perlu diketahui",
     "items": [
-      "Nomor WhatsApp yang Anda hubungkan di sini untuk percakapan. Nomor ini tidak ditawarkan untuk templat Outreach di bawah <strong>Kirim untuk persetujuan</strong>.",
+      "Nomor WhatsApp yang Anda hubungkan di sini untuk percakapan. Nomor itu tidak dapat mengajukan teks Penjangkauan untuk persetujuan atau mengirim kelompok pesan WhatsApp.",
       "Balasan WhatsApp tersedia selama 24 jam setelah pesan terakhir pelanggan. Di Facebook dan Instagram, periksa <strong>Balasan</strong> pada halaman kanal. Bagian ini menunjukkan kapan orang di tim Anda dapat membalas hingga tujuh hari.",
       "Agen obrolan situs web hanya membaca folder yang Anda pilih, apa pun lainnya yang mungkin dilihatnya di tempat lain.",
       "Agen mengirim paling banyak 8 balasan otomatis per jam dan 30 per hari ke satu percakapan.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Jika penyiapan terhenti, buka nomor tersebut lalu pilih <strong>Selesaikan penyiapan</strong>. Jika kanal yang ada menyatakan <strong>Perlu dihubungkan kembali</strong>, pilih <strong>Hubungkan kembali</strong> dan pilih nomor yang sama di Meta agar riwayat kanal tetap terjaga.",
       "<strong>SMS.</strong> Di <strong>Admin</strong> › <strong>Nomor telepon</strong>, buka nomor tersebut lalu periksa <strong>Detail</strong>nya. Jika penyiapan pesan terhenti, gunakan <strong>Lanjutkan penyiapan</strong> jika ditawarkan. Jika penyedia belum mengonfirmasi hasilnya, gunakan <strong>Periksa status</strong> sebelum mencoba lagi. Jika pesan teks tim gagal karena kredit prabayar tidak mencukupi, tambahkan kredit ke tim yang ditugaskan sebelum mencoba lagi.",
       "<strong>Chat situs web.</strong> Buka halaman desain chat lalu periksa <strong>Tampilkan di situs web Anda</strong> di bawah <strong>Pasang di situs web Anda</strong>. Jika aktif tetapi pengunjung masih tidak dapat melihat chat, gunakan <strong>Salin kode</strong> untuk memeriksa bahwa situs memiliki embed untuk chat ini. Buka halaman yang diterbitkan dan kirim pesan uji. Pastikan pesan muncul di <strong>Klien</strong> › <strong>Kotak masuk</strong> pada akun chat tersebut."
+    ]
+  },
+  "apple": {
+    "title": "Hubungkan Apple Messages for Business",
+    "text": [
+      "Jawab pelanggan yang menulis kepada merek Anda di aplikasi Pesan Apple. Kartunya muncul di <strong>Tambah saluran</strong> untuk pemilik dan admin organisasi, dan hanya jika server Nessie Anda telah disiapkan untuk merek Anda."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Klien</strong> › <strong>Kanal</strong> dan tekan <strong>Tambah saluran</strong>.",
+      "Pada <strong>Apple Messages for Business</strong>, tekan <strong>Hubungkan</strong>."
+    ],
+    "after": [
+      "Pelanggan harus menulis lebih dulu, dari situs web Anda, aplikasi Anda, atau daftar Anda di Apple Maps. Balasan berupa teks. Jika pelanggan menutup percakapan, Anda tidak dapat membalas sampai mereka menulis lagi. Kirim uji coba dari perangkat Apple sungguhan sebelum Anda memberi tahu pelanggan."
+    ]
+  },
+  "manage": {
+    "title": "Urutkan ulang, ganti nama, dan putuskan saluran",
+    "items": [
+      "<strong>Urutkan ulang.</strong> Di bawah <strong>Kotak Masuk</strong> › <strong>Akun</strong> di menu Klien, seret kotak surat yang terhubung ke tempat baru. Dengan keyboard, tekan Spasi untuk mengambilnya, pindahkan dengan tombol panah, dan tekan Spasi untuk meletakkannya, atau tekan Escape untuk membatalkan. Ini muncul saat Anda memiliki lebih dari satu.",
+      "<strong>Ganti nama.</strong> Buka saluran email dan tekan <strong>Edit</strong>. Nama inilah yang dilihat tim Anda di Klien. Alamatnya tidak berubah.",
+      "<strong>Putuskan.</strong> Buka saluran, tekan <strong>Putuskan saluran</strong> dan konfirmasi. Nessie berhenti menerima dan mengirim pesan untuk saluran itu. Percakapan yang sudah ada di Kotak Masuk tetap ada. Tombol ini ditawarkan kepada orang yang boleh memutuskan saluran.",
+      "Untuk berhenti menampilkan obrolan situs web, matikan <strong>Tampilkan di situs web Anda</strong> di halaman desainnya."
     ]
   }
 }

@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sreabhadh oibre",
+    "text": [
+      "Is sraith céimeanna seasta é sreabhadh oibre a ritheann Nessie san ord a tharraingíonn tú iad: leathanach a fháil, a sheiceáil an bhfuil sé athraithe, gníomhaire a iarraidh air breathnú air, teachtaireacht a phostáil. Úsáid ceann nuair is gá an obair chéanna a dhéanamh ar an mbealach céanna gach uair.",
+      "Chun go ndéanfadh gníomhaire amháin post ar chloig nó tar éis imeachta, is leor <automations>trigger</automations>."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear iad",
+    "items": [
+      "<strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Workflows</strong> liostaíonn na sreabhadh oibre. Osclaíonn <strong>Sreabhadh oibre nua</strong> an dearthóir.",
+      "Oscail sreabhadh oibre sa liosta chun a chéimeanna agus a shuiteálacha a fheiceáil, ansin oscail suiteáil chun a triggers agus a rith a fheiceáil.",
+      "Taispeánann <strong>Cad a theip?</strong> ag barr an liosta na rithte a theip ó gach suiteáil is féidir leat a fheiceáil.",
+      "Le haghaidh seachadadh bogearraí tá dearthóir eile ann, faoi <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong>, le <strong>Foilsigh</strong> agus spleáchais ticéad. Féach <factory>Software Factory</factory>. Clúdaíonn an leathanach seo na sreabhadh oibre in Uathoibriúcháin.",
+      "Tá an cluaisín Workflows céanna ag na haipeanna guthán agus táblaí, le <strong>Sreabhadh oibre nua</strong>, <strong>Iompórtáil</strong> agus an dearthóir."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Cruthaíonn, athraíonn, suiteálann agus scriosann úinéir nó riarthóir eagraíochta sreabhadh oibre agus cuireann siad triggers leo. Is féidir le baill eile rith a theip a oscailt a bhfuil rochtain acu air.",
+      "Teastaíonn gníomhaire agus cainéal dó chun go n-oibreoidh céim ghníomhaire. Féach <agents>Gníomhairí</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Tarraing sreabhadh oibre",
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Workflows</strong> agus roghnaigh <strong>Sreabhadh oibre nua</strong>.",
+      "Tabhair ainm dó sa réimse ag barr an leathanaigh.",
+      "Cuir an chéad chéim leis ó na tíleanna ar thaobh chlé an chanbháis, nó cliceáil ar dheis ar an gcanbhás. Ar scáileán tadhall, brúigh agus coinnigh. Tosaíonn sreabhadh oibre de ghnáth le céim trigger.",
+      "Cuir an chéad chéim eile leis an <strong>+</strong> ar aschur na céime roimhe. Cuirtear an chéim nua ina diaidh agus nasctar í.",
+      "Roghnaigh céim chun <strong>Socruithe céime</strong> a oscailt. Tabhair <strong>Ainm</strong> di agus líon isteach na réimsí dá cineál.",
+      "Roghnaigh <strong>Cruthaigh sreabhadh oibre</strong>. Ón bpointe sin sábhálann an sreabhadh oibre é féin de réir mar a athraíonn tú é."
+    ],
+    "items": [
+      "<strong>Naisc:</strong> tarraing ó aschur céime go dtí an chéad chéim eile. Caithfidh gach céim a bheith mar chuid de shlabhra amháin. Tá nasc amach amháin ag céim, ach amháin aicmitheoir, a bhfuil ceann acu ag gach toradh. Ní féidir brainsí a athnascadh, agus ní féidir don slabhra lúb a dhéanamh.",
+      "<strong>Ag bogadh thart:</strong> <strong>Roghnaigh (V)</strong> tarraingíonn céimeanna, agus <strong>Bog thart (H)</strong> tarraingíonn an canbhás. <strong>Taispeáin gach céim</strong> oiriúnaíonn an sreabhadh oibre iomlán ar an scáileán.",
+      "<strong>Céim a bhaint:</strong> roghnaigh í agus roghnaigh <strong>Remove step</strong>, nó brúigh Delete. Fiafraíonn Nessie díot ar dtús, mar nach bhfuil aisghabháil ann.",
+      "<strong>Sna haipeanna guthán:</strong> tarraing céim chun í a bhogadh. Chun dhá chéim a nascadh, brúigh aschur na chéad chéime agus roghnaigh an chéad chéim eile ón liosta."
+    ],
+    "after": [
+      "Má shábhálann duine eile an sreabhadh oibre céanna agus tú ag eagarthóireacht, deir an ceanntásc <strong>Shábháil duine eile an sreabhadh oibre seo — coinnítear do chanbhás</strong>. Roghnaigh <strong>Keep mine</strong> chun do cheannsa a shábháil, nó <strong>Take theirs</strong> chun ceann eile a lódáil.",
+      "Is féidir leat freisin iarraidh ar do Chúntóir Pearsanta sreabhadh oibre a dhréachtú agus ansin é a oscailt anseo."
+    ]
+  },
+  "kinds": {
+    "title": "Cineálacha céime",
+    "terms": [
+      {
+        "term": "Spreagadh",
+        "meaning": "Marcálann sé cá dtosaíonn an sreabhadh oibre: imeacht, eatramh, de láimh, sceidealta nó webhook. Ní thosaíonn sé aon rud leis féin. Cuir an sceideal, webhook nó imeacht iarbhír leis an <triggers>suiteáil</triggers>."
+      },
+      {
+        "term": "Céim ghníomhaire",
+        "meaning": "Déanann gníomhaire píosa oibre. Roghnaigh an gníomhaire agus an <strong>Cainéal</strong>, scríobh an <strong>Treoir</strong> agus, más mian leat, <strong>Ábhar (roghnach)</strong>, ainm gearr don phost. Ní thosaíonn an t-ábhar snáithe nua: freagraíonn an gníomhaire sa chainéal."
+      },
+      {
+        "term": "Cuardach agus léamh gréasáin",
+        "meaning": "Cuardaigh an gréasán le <strong>Ceist chuardaigh</strong>, nó léigh leathanach amháin ag <strong>URL</strong>. Ní bhaineann gníomhaire leis."
+      },
+      {
+        "term": "State Get, State Put agus Change Detect",
+        "meaning": "Coinnigh luach idir ritheanna faoi <strong>Eochair stáit</strong>. Léann State Get é, stórálann State Put é, agus cuireann Change Detect <strong>Luach le comparáid</strong> i gcomparáid leis an rud a sábháladh an uair dheireanach."
+      },
+      {
+        "term": "Seol teachtaireacht",
+        "meaning": "Postálann sé teachtaireacht sheasta gan gníomhaire a rith. Níl réimsí aige féin go fóill: cuir <code>body</code> agus <code>channelId</code> leis faoi <strong>JSON casta</strong>. Is é an chuid dheireanach dá sheoladh id an chainéil."
+      },
+      {
+        "term": "Claochlaigh",
+        "meaning": "Athchruthaíonn sé aschur céime roimhe seo le slonn JMESPath. Rith tástála ar dtús, agus taispeánann an painéal gach aschur roimhe, ionas gur féidir leat réimsí a roghnú as."
+      },
+      {
+        "term": "Aicmitheoir",
+        "meaning": "Cuireann sé ceist amháin ar mhúnla agus seolann sé an rith síos conair don fhreagra. Féach <classify>Cuir ceist agus brainseáil</classify>."
+      }
+    ],
+    "after": [
+      "Chun toradh a phasáil ó chéim amháin go dtí an chéad chéim eile, úsáid <strong>Úsáid aschur céime roimhe</strong> nó greamaigh comhartha cosúil le <code>steps.STEP.output.result</code> idir lúibíní cuasacha dúbailte i réimse. Líonann Nessie isteach é nuair a ritheann an rith.",
+      "Is féidir le sreabhaidh oibre allmhairithe céim <strong>Timpeallacht seolta</strong> a bheith iontu freisin."
+    ]
+  },
+  "classify": {
+    "title": "Cuir ceist agus brainseáil",
+    "steps": [
+      "Cuir céim <strong>Aicmitheoir</strong> leis agus roghnaigh cineál na freagra: <strong>Roghnaigh rogha amháin</strong>, <strong>Tá nó níl</strong> nó <strong>Scór</strong>.",
+      "Scríobh an <strong>Ceist</strong>. Fág <strong>Cad a léann sé (roghnach)</strong> folamh chun ionchur an rite agus aschur gach céime roimhe a thabhairt dó.",
+      "Maidir le <strong>Roghnaigh rogha amháin</strong>, ainmnigh dhá thoradh go 16 agus abair cathain a roghnófar gach ceann. Socraigh <strong>Muinín íosta (%)</strong> chun freagraí amhrasacha a sheoladh chuig <strong>Níl a fhios</strong>. Ag 0 glactar i gcónaí leis an tuairim is fearr.",
+      "Maidir le <strong>Tá nó níl</strong>, socraigh <strong>Tá ó (%)</strong> agus, más cabhair é, déan cur síos ar cad a chuireann i gcomhair tá agus níl.",
+      "Maidir le <strong>Scór</strong>, déan cur síos ar an <strong>Scála</strong> i ndá go deich leibhéal, is ísle ar dtús, agus roinn 0 go 100 ina <strong>Raonta</strong> suas le hocht.",
+      "Do gach toradh, roghnaigh <strong>Lean ar aghaidh ar a chonair féin</strong> nó <strong>Stop anseo</strong>. Ní mór go leanfadh ceann amháin ar a laghad ar aghaidh.",
+      "Cuir céimeanna i ndiaidh gach toraidh lena <strong>+</strong> féin."
+    ],
+    "after": [
+      "Ritheann na céimeanna ar an gconair roghnaithe amháin. Marcáiltear na cinn eile <strong>Scipeáilte</strong> agus leanann an rith ar aghaidh."
+    ]
+  },
+  "test": {
+    "title": "Tástáil sreabhadh oibre",
+    "steps": [
+      "Sa dearthóir, roghnaigh <strong>Rith tástála</strong>. Sábhálann Nessie an sreabhadh oibre, suiteálann sé mura bhfuil sé suiteáilte fós, agus tosaíonn sé rith.",
+      "Féach ar na céimeanna ar an gcanbhás. Roghnaigh céim chun a <strong>An tástáil dheireanach</strong> a fheiceáil, leis an toradh, an earráid agus an t-aschur."
+    ],
+    "after": [
+      "Is rith fíor é rith tástála. Seoltar teachtaireachtaí, oibríonn gníomhairí agus athraítear luachanna sábháilte. Cuir ar chainéal tástála é mura bhfuil sé sin ceart."
+    ]
+  },
+  "install": {
+    "title": "Suiteáil agus rith é",
+    "text": [
+      "Ní dhéanann sreabhadh oibre sábháilte aon rud leis féin. Is é an suiteáil an cóip a fhéadfaidh rith, agus is ann a ceangaltar triggers."
+    ],
+    "steps": [
+      "Oscail an sreabhadh oibre sa liosta. Taispeánann sé <strong>Dréacht</strong> go dtí go mbíonn suiteáil aige.",
+      "Roghnaigh <strong>Install</strong>.",
+      "Ar an suiteáil, roghnaigh <strong>Tosaigh rith</strong>.",
+      "Oscail rith faoi <strong>Rití</strong> chun an <strong>Ionchur an rite</strong>, an <strong>Aschur an rite</strong> agus cad a rinne gach céim a fheiceáil."
+    ],
+    "after": [
+      "Is féidir le suiteáil a bheith <strong>Gníomhach</strong>, <strong>Curtha ar sos</strong> nó <strong>Díchumasaithe</strong>. Mura bhfuil sí gníomhach, ní thosaíonn a rití ná a spreagthaí."
+    ]
+  },
+  "triggers": {
+    "title": "Tosaigh go huathoibríoch",
+    "steps": [
+      "Oscail an suiteáil agus, faoi <strong>Spreagthaí</strong>, roghnaigh <strong>Cuir spreagadh leis</strong>.",
+      "Roghnaigh sceideal, eatramh, webhook, imeacht nó spreagadh de láimh agus líon isteach é.",
+      "Roghnaigh <strong>Cruthaigh spreagadh</strong>. Tá sé le feiceáil ar an suiteáil anois; oscail é chun a stair a fheiceáil."
+    ],
+    "after": [
+      "Tá na socruithe do gach cineál i <automations>Spreagthaí agus uathoibriúcháin</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Déan rith a theip nó a bhlocáiltear a dheisiú",
+    "steps": [
+      "Roghnaigh <strong>Cad a theip?</strong> sa liosta sreabhadh oibre, nó oscail an rith óna shuiteáil.",
+      "Léigh an earráid ar an rith agus ar an gcéim a theip. Taispeánann <strong>Ionchur</strong> agus <strong>Aschur</strong> cad a fuair an chéim agus cad a thug sí ar ais.",
+      "Socraigh an chúis, agus roghnaigh ansin <strong>Bain triail eile as</strong>. Tosaíonn Nessie rith nua agus taispeánann sé cén rith atá sé mar athdhéanamh air."
+    ],
+    "items": [
+      "<strong>Cealaigh</strong> stopann rith atá ar feitheamh nó ag rith. Ní thosaíonn céimeanna nár thosaigh cheana.",
+      "<strong>Block</strong> coinníonn céim atá fós ar feitheamh. Fanann an rith nuair a shroicheann sé í.",
+      "<strong>Díbhlocáil</strong> ceadaíonn do chéim bhlocáilte rith.",
+      "<strong>Scipeáil</strong> téann thar chéim atá ar feitheamh nó blocáilte."
+    ],
+    "after": [
+      "Tá na rialuithe seo do úinéirí agus riarthóirí eagraíochta. Tosaíodh go huathoibríoch rith a theip le <strong>Níl ach sreabhadh oibre a ritheann mar sheirbhís. Caithfidh duine an sreabhadh oibre a thosú chun an chéim ghníomhaire seo a rith.</strong>: roghnaigh <strong>Tosaigh rith</strong> chun é a rith le do chuid cead féin."
+    ]
+  },
+  "transfer": {
+    "title": "Easpórtáil, iompórtáil agus scrios",
+    "steps": [
+      "Chun cóip a choinneáil nó sreabhadh oibre a bhogadh, oscail é agus roghnaigh <strong>Easpórtáil</strong>. Faigheann tú comhad <code>.workflow.json</code>.",
+      "Chun ceann a thabhairt isteach, roghnaigh <strong>Iompórtáil</strong> in aice leis an réimse cuardaigh sa liosta sreabhadh oibre agus roghnaigh an comhad. Tagann sé isteach mar dhréacht.",
+      "Chun dréacht a bhaint, oscail é agus roghnaigh <strong>Scrios</strong>. Ní féidir sreabhadh oibre a bhfuil suiteáil déanta air a scriosadh."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Dréacht",
+        "meaning": "Sábháilte, gan suiteáil fós."
+      },
+      {
+        "term": "Gníomhach",
+        "meaning": "Suiteáilte agus réidh le rith. Féadfaidh an liosta a rá freisin cé mhéad de na suiteálacha atá gníomhach."
+      },
+      {
+        "term": "Staid an rite",
+        "meaning": "<strong>Ar feitheamh</strong>, <strong>Ag rith</strong>, <strong>Críochnaithe</strong>, <strong>Theip air</strong> nó <strong>Cancelled</strong>."
+      },
+      {
+        "term": "Staid na céime",
+        "meaning": "An rud céanna, gan Cancelled, móide <strong>Blocked (Blocáilte)</strong>, a fhanann le duine, agus <strong>Scipeáilte</strong>, nár rith."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Baineann sreabhaidh oibre leis an bhfoireann a roghnaigh tú.",
+      "Úsáideann céimeanna gníomhaire i rith a thosaigh duine cead an duine sin.",
+      "Le haghaidh obair ar liosta taifead go leor, ceann i ndiaidh a chéile, úsáid <taskSets>poist baisc</taskSets>."
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie richten das Team eines erfundenen Designstudios ein, Juniper Studio. Am Ende hat Ihr Team einen eigenen Namen und ein eigenes Bild, zwei Kolleginnen oder Kollegen sind eingeladen, eine davon ist Administrator, und Ihr Profil zeigt Ihr Foto und den Namen, mit dem Agenten Sie ansprechen."
+    ],
+    "items": [
+      "Ein Nessie-Cloud-Konto, dem die Organisation gehört, etwa jenes, mit dem Sie sich gerade angemeldet haben. Siehe <signUp>Erste Schritte mit Nessie Cloud</signUp>.",
+      "Die E-Mail-Adressen von zwei Kolleginnen oder Kollegen.",
+      "Ein quadratisches Bild für das Team und ein Foto von Ihnen, als PNG- oder JPEG-Datei. Das Teambild darf höchstens 1 MB groß sein."
+    ]
+  },
+  "name": {
+    "title": "1. Team benennen",
+    "text": [
+      "Name und Bild zeigen Kolleginnen und Kollegen, welchem Team sie beigetreten sind. Nur Inhaber und Administratoren der Organisation können sie ändern."
+    ],
+    "steps": [
+      "Wählen Sie in der linken Leiste <strong>Admin</strong> und dann <strong>Personen</strong>. Wählen Sie unter <strong>Personen und Organisation</strong> <strong>Teams</strong> und drücken Sie Ihr Team. Die Registerkarte <strong>Allgemein</strong> öffnet sich.",
+      "Tippen Sie bei <strong>Teamname</strong> <strong>Juniper Studio</strong> ein und drücken Sie die Eingabetaste. Die Seite zeigt <strong>Gespeichert</strong>.",
+      "Drücken Sie unter <strong>Team-Avatar</strong> <strong>Bild hochladen</strong> und wählen Sie Ihr Teambild. Das neue Bild erscheint neben der Schaltfläche."
+    ],
+    "after": [
+      "Der Teamumschalter zeigt jetzt Juniper Studio und sein Bild."
+    ]
+  },
+  "invite": {
+    "title": "2. Zwei Kolleginnen oder Kollegen einladen",
+    "text": [
+      "Legen Sie vor dem Einladen fest, was neue Mitglieder öffnen können. Mitglieder können immer Docs und Kanäle nutzen."
+    ],
+    "steps": [
+      "Wählen Sie <strong>Admin</strong> und dann <strong>Personen</strong>. Öffnen Sie auf der Registerkarte <strong>Mitglieder</strong> den <strong>Standardzugriff des Teams</strong> und stellen Sie <strong>Dev</strong> auf <strong>Verweigern</strong>, weil im Studio niemand Software schreibt. Lassen Sie die anderen Bereiche unverändert.",
+      "Drücken Sie <strong>Personen einladen</strong> und wählen Sie <strong>Per E-Mail einladen</strong>. Geben Sie bei <strong>E-Mail</strong> <strong>sam@example.com</strong> ein, mit der echten Adresse Ihrer Kollegin oder Ihres Kollegen, tippen Sie dann bei <strong>Name (optional)</strong> <strong>Sam</strong> ein und drücken Sie <strong>Einladung senden</strong>. Eine Meldung sagt <strong>Einladung gesendet</strong>.",
+      "Laden Sie Ihre zweite Kollegin oder Ihren zweiten Kollegen auf die gleiche Weise ein, mit deren Adresse und dem Namen <strong>Priya</strong>.",
+      "Öffnen Sie die Registerkarte <strong>Ausstehende Einladungen</strong>. Beide Einladungen stehen dort, bis Ihre Kolleginnen und Kollegen sie per E-Mail annehmen."
+    ]
+  },
+  "admin": {
+    "title": "3. Eine Kollegin oder einen Kollegen zum Administrator machen",
+    "text": [
+      "Eingeladene Personen werden als Mitglieder aufgenommen. Sam wird Ihnen helfen, das Team zu führen, also wird Sam Administrator. Tun Sie das, sobald Sam die Einladung angenommen hat."
+    ],
+    "steps": [
+      "Drücken Sie auf der Registerkarte <strong>Mitglieder</strong> auf Sam.",
+      "Wählen Sie unter <strong>Rolle</strong> <strong>Administrator</strong>. Die Änderung wird gespeichert, sobald Sie sie wählen."
+    ],
+    "after": [
+      "Sams Zeile unter <strong>Mitglieder</strong> zeigt jetzt <strong>Administrator</strong>. Priya bleibt <strong>Mitglied</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Ihr Profil einrichten",
+    "steps": [
+      "Öffnen Sie Ihr Kontomenü und wählen Sie <strong>Ihre Einstellungen</strong>, dann <strong>Profil</strong>, falls es nicht schon geöffnet ist.",
+      "Drücken Sie unter Ihrem Foto <strong>Foto ersetzen</strong> (dort steht <strong>Foto hochladen</strong>, wenn noch keines vorhanden ist), wählen Sie Ihre Datei, positionieren Sie sie und drücken Sie <strong>Foto speichern</strong>. Ihr neues Foto erscheint.",
+      "Tragen Sie unter <strong>Wie Sie erscheinen</strong> bei <strong>Name oder Anrede</strong> ein, wie Agenten Sie nennen sollen, zum Beispiel <strong>Alex</strong>, und drücken Sie <strong>Speichern</strong>. Die Seite zeigt <strong>Gespeichert.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es geklappt hat",
+    "text": [
+      "Der Teamumschalter zeigt <strong>Juniper Studio</strong> mit Ihrem Bild. <strong>Admin</strong> → <strong>Personen</strong> führt Sie auf, und Sam und Priya, sobald sie angenommen haben."
+    ],
+    "items": [
+      "Eine Einladung wurde nicht gesendet, weil Nessie Zahlung verlangt oder meldet, dass alle Plätze belegt sind: siehe <seats>Plätze und Einladungen</seats>.",
+      "Eine Einladung zeigt <strong>Warten auf die Genehmigung durch eine Organisationsverwaltung.</strong>: Ihr Anmeldeanbieter muss sie zuerst genehmigen. Siehe <approval>Einladungen, die auf Genehmigung warten</approval>."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "<firstChannel>Einen Kanal starten, sprechen, in einem Thread antworten und anrufen</firstChannel>.",
+      "<roles>Die richtige Zugriffsstufe wählen</roles> erklärt jede Rolle und jede Bereichseinstellung.",
+      "<teams>Teams und Ihre Organisation</teams> behandelt den Namen der Organisation, das Logo, die Farben und weitere Teams.",
+      "<yourSettings>Ihre Einstellungen</yourSettings> behandelt Benachrichtigungen, Darstellung und verbundene Konten."
+    ]
+  }
+}

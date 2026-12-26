@@ -160,7 +160,7 @@
     "writes": {
       "heading": "As escritas vão para uma cópia, e só uma pessoa as promove",
       "draft": "Um agente nunca escreve nos seus ficheiros. O <code>file.write</code> cria uma árvore limitada de cópia de escrita sob demanda no diretório de estado do próprio Nessie Computer, associada à execução, e as leituras e listagens posteriores dessa execução veem o rascunho. O trabalho na convidada, incluindo as sessões de programação, usa a mesma área temporária de cópia de escrita sob demanda.",
-      "promote": "Aplicar um rascunho ao espaço de trabalho real é uma única operação — <code>workspace.promote</code> — e é a única escrita no anfitrião em todo o sistema. Não tem nenhum esquema voltado para o modelo: nenhum agente, nenhum assistente e nenhum caminho fornecido pelo chamador consegue transformar um rascunho numa escrita no anfitrião. Em vez disso, uma pessoa abre <strong>Os seus rascunhos revistos</strong>, carrega em <strong>Rever promoção</strong> e confirma com a sua palavra-passe atual. O servidor volta a verificar então o resumo de revisão reconhecido, o resumo do manifesto, a execução, o utilizador e o agente de origem, a revisão de autorização, a concessão da operação e a política local ativa antes de criar o comando. Na máquina, o Nessie Computer reconstrói ele próprio o manifesto e recusa um resumo que tenha mudado — para que uma edição feita depois da revisão não possa entrar com a aprovação dessa revisão.",
+      "promote": "Aplicar um rascunho ao espaço de trabalho real é uma única operação, <code>workspace.promote</code>, e é a única escrita no computador host do sistema. Não tem qualquer esquema visível para o modelo: nenhum agente, nenhum assistente e nenhum caminho indicado pelo chamador pode transformar um rascunho numa escrita no host. Em vez disso, uma pessoa abre <strong>Os seus rascunhos revistos</strong>, carrega em <strong>Rever e aplicar</strong> e confirma com a sua palavra-passe atual. O servidor verifica então o resumo da revisão reconhecido, o resumo do manifesto, a execução, o utilizador e o agente de origem, a revisão da autorização, a concessão da operação e a política local ativa, antes de criar o comando. No computador, o Nessie Computer reconstrói ele próprio o manifesto e recusa um resumo que mudou, pelo que uma edição feita depois da revisão não pode passar com a aprovação da revisão.",
       "apply": "A própria aplicação é baseada em descritores e tem diário. O auxiliar nativo recebe a raiz do espaço de trabalho e o rascunho já como descritores de diretório abertos, nunca como caminhos; valida cada componente com operações que não seguem ligações, recusa ligações simbólicas, ligações físicas, ficheiros especiais e atravessamentos de montagem, e mantém um diário de tudo-ou-recuperar, para que uma falha a meio conclua o manifesto validado ou repunha o original antes de qualquer outra coisa correr."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "O que um operador concede, e como o retira",
       "exact": "A permissão para usar um computador não é um interruptor único. Um agente só pode invocar uma operação quando tem uma concessão para esse <em>exato</em> computador e para essa <em>exata</em> operação, <em>e</em> a política lógica normal de ferramentas o permite, <em>e</em> o âmbito da execução corresponde, <em>e</em> a política local da própria máquina o permite. Conceder a um computador uma operação não autoriza, portanto, nada noutro, e nada chega mais longe do que o que o proprietário da máquina permite nela.",
       "immediate": "O acesso dos agentes e a partilha produzem efeito de imediato na própria página, sem nenhum passo de continuação de aprovação, pedido de palavra-passe ou passo de autenticação nova. No separador <strong>Agentes</strong> do computador, um gestor liga ou desliga diretamente o acesso de um agente à máquina; no separador <strong>Pessoas</strong> dá a uma pessoa Pode usar ou Administrador, ou estende o uso a um projeto ou a todos na equipa atual, da mesma forma. Na sua própria conversa com o assistente — só aí, nunca num canal partilhado, numa tarefa agendada ou na execução de outro agente — o assistente pode preparar uma alteração de acesso de agente ou de atribuição, que publica um cartão de confirmação nessa conversa; nada muda até carregar em Permitir acesso nele, e o texto de uma conversa nunca é uma confirmação.",
-      "password": "Duas alterações continuam a exigir que volte a introduzir a sua palavra-passe atual no momento da confirmação: uma atribuição preparada pelo assistente que dá a uma pessoa, e não a um agente, a máquina; e uma política permanente que permite aos colegas iniciar comandos nela como seu proprietário, a política de trabalho de tickets sem supervisão. Desligar ou remover uma máquina, deliberadamente, não pede nenhuma das duas, porque um interruptor de emergência nunca deve ser mais difícil de alcançar do que aquilo que para. A promoção de um rascunho revisto exige sempre. O registo de auditoria regista separadamente a pessoa que agiu e o envolvimento do assistente.",
+      "password": "Duas alterações ainda exigem que volte a escrever a sua palavra-passe atual no momento da confirmação: uma atribuição preparada por um assistente que dá a máquina a uma pessoa, e não a um agente, e a promoção de um rascunho revisto. Desligar ou remover uma máquina não pede nenhuma das duas, porque um interruptor de emergência nunca pode ser mais difícil de alcançar do que aquilo que trava. O registo de auditoria indica separadamente a pessoa que agiu e a participação do assistente.",
       "states": "Um computador passa por um conjunto pequeno e explícito de estados:",
       "lifecycle": "Abra <strong>Desativar ou remover</strong> na página do computador. Use <strong>Desativar por enquanto</strong> para interromper novos trabalhos e <strong>Ativar</strong> para retomar. <strong>Desconectar</strong> encerra o emparelhamento. <strong>Remover do Nessie</strong> também remove o computador da lista. Se você o pausou no computador, retome-o lá."
     }
@@ -258,6 +258,46 @@
       "Abra uma linha para ver <strong>Visão geral</strong>, o status da conexão do computador e o que ele pode fazer. Use <strong>Sessões</strong> no cabeçalho para encontrar sessões nos seus computadores.",
       "Para os computadores de um projeto, abra <strong>Configurações</strong> › <strong>Computadores</strong> desse projeto. Se uma alteração em uma pasta local precisar da sua aprovação, use <strong>Revisar edições</strong> acima da lista.",
       "<strong>Online</strong> significa que a máquina está conectada. Confira <strong>Pessoas</strong> e <strong>Agentes</strong> na página do computador para ver o acesso. Se a máquina estiver <strong>Offline</strong> ou <strong>Desativado</strong>, siga <recovery>Coloque um computador novamente online</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Veja e mude o nome de um computador",
+    "text": [
+      "Cada computador tem a sua própria página com os separadores <strong>Visão geral</strong>, <strong>Agentes</strong>, <strong>Pessoas</strong>, <strong>Sessões</strong> e <strong>Atividade</strong>, e <strong>Sincronização</strong> quando pode ver a sincronização de documentos. No topo da página vê se está online, o sistema operativo, quando foi visto pela última vez e como pode usá-lo."
+    ],
+    "steps": [
+      "Abra o computador em <strong>Computadores</strong>.",
+      "Para mudar o nome, carregue no nome no topo da página, escreva o novo nome e confirme. Só os administradores do computador podem mudar o nome.",
+      "Leia <strong>Neste momento</strong> no separador <strong>Visão geral</strong>: o estado do computador e quantas sessões estão a correr. <strong>Ver sessões</strong> abre-as.",
+      "Leia <strong>Definido no Nessie</strong> para ver o nome, os <strong>Agentes que o podem usar</strong> e <strong>Quem o pode usar</strong>. Os administradores podem mudá-los com <strong>Escolher agentes</strong> e <strong>Alterar</strong>.",
+      "Leia a parte intitulada <strong>Definido em</strong> seguido do nome do computador para ver o que foi permitido na própria máquina: <strong>Pastas que os agentes podem ler</strong>, <strong>Programas que os agentes podem executar (ferramentas de linha de comandos)</strong>, <strong>Aplicações que os agentes podem usar</strong> e <strong>IA que corre neste computador</strong>. Estas opções mudam-se no Nessie Computer dessa máquina, não no Nessie, e só os administradores do computador veem as listas."
+    ],
+    "after": [
+      "No Nessie Desktop, o computador que está a usar oferece também <strong>Iniciar ou parar o Nessie Computer neste dispositivo</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Veja o que um computador fez",
+    "steps": [
+      "Abra o computador e escolha <strong>Atividade</strong>.",
+      "Em <strong>À espera da sua aprovação</strong>, escolha <strong>Rever edições</strong> para ver as alterações que um agente fez a uma cópia de uma das suas pastas. Os seus ficheiros reais ficam como estão até os aprovar.",
+      "Em <strong>Recentemente</strong>, que os administradores do computador veem, leia o que foi executado: <strong>Navegador no seu Chrome</strong>, <strong>Sessão de programação</strong> ou <strong>Trabalho em cópias de pastas</strong>, e se está a iniciar, a correr, terminado, com falhas, sem ligação ou à espera de uma verificação.",
+      "Escolha <strong>Abrir a conversa</strong> para ver onde o trabalho foi pedido."
+    ]
+  },
+  "localApps": {
+    "title": "Use aplicações locais num computador",
+    "text": [
+      "As aplicações locais são outros programas no computador que oferecem ferramentas aos agentes, como o Kelpie, o T3 Code e os servidores de ferramentas já configurados para o Claude Code ou o Codex que correm na própria máquina. Numa equipa recém-ligada, cada aplicação local instalada fica ativa até alguém a desligar. Uma equipa ligada antes mantém só o que o proprietário indicou. Um computador oferece no máximo oito."
+    ],
+    "steps": [
+      "No Nessie Computer da máquina, abra <strong>Acesso</strong> › <strong>Aplicações locais</strong> e desligue tudo o que os agentes não devam usar.",
+      "No Nessie, os administradores veem na <strong>Visão geral</strong> do computador quais as aplicações locais disponíveis e quais não estão instaladas ou não conseguiram arrancar.",
+      "Numa conversa, escolha <strong>Executar num computador</strong>. Escolha um <strong>Agente</strong>, defina <strong>O que pode fazer</strong> como <strong>Aplicações locais neste computador</strong>, escolha um <strong>Computador</strong>, escreva uma <strong>Instrução</strong> e escolha <strong>Iniciar execução no computador</strong>.",
+      "Enquanto o agente tiver as aplicações locais, a caixa de mensagens mostra o nome do computador e a hora a que terminam. Escolha <strong>Terminar</strong> para parar mais cedo."
+    ],
+    "after": [
+      "O agente mantém as aplicações locais para as suas mensagens seguintes nessa conversa. Isso para quando escolher <strong>Terminar</strong>, após duas horas sem uso ou doze horas no total, ou quando o computador for desligado ou desconectado, ou quando o seu acesso for retirado. Só a pessoa que a iniciou vê <strong>Terminar</strong>. As definições próprias do programa ficam no computador, e o Nessie recebe apenas o nome da aplicação."
     ]
   }
 }

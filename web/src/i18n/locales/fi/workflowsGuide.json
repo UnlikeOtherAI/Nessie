@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Mihin työnkulut on tarkoitettu",
+    "text": [
+      "Työnkulku on kiinteä vaiheiden sarja, jonka Nessie ajaa siinä järjestyksessä, jossa piirrät ne: hae sivu, tarkista, onko se muuttunut, pyydä agenttia katsomaan sitä, lähetä viesti. Käytä sitä, kun sama työ on tehtävä aina samalla tavalla.",
+      "Jos haluat agentin tekevän työn ajastimella tai tapahtuman jälkeen, riittää <automations>liipaisin</automations>."
+    ]
+  },
+  "where": {
+    "title": "Mistä ne löytyvät",
+    "items": [
+      "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Työnkulut</strong> listaa työnkulut. <strong>Uusi työnkulku</strong> avaa suunnittelijan.",
+      "Avaa työnkulku luettelosta nähdäksesi sen vaiheet ja asennukset, ja avaa asennus nähdäksesi sen liipaisimet ja ajot.",
+      "<strong>Mikä epäonnistui?</strong> luettelon yläreunassa näyttää epäonnistuneet ajot kaikista asennuksista, jotka näet.",
+      "Ohjelmistotoimitusta varten on toinen suunnittelija kohdassa <strong>Dev</strong> → <strong>Työ</strong> → <strong>Työnkulut</strong>, jossa ovat <strong>Julkaise</strong> ja tikettien riippuvuudet. Katso <factory>Software Factory</factory>. Tämä sivu kattaa Automaatioiden työnkulut.",
+      "Puhelin- ja tablet-sovelluksissa on sama Työnkulut-välilehti, jossa ovat <strong>Uusi työnkulku</strong>, <strong>Tuo</strong> ja suunnittelija."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Organisaation omistaja tai ylläpitäjä luo, muuttaa, asentaa ja poistaa työnkulkuja ja lisää niihin liipaisimia. Muut jäsenet voivat avata epäonnistuneet ajot, joihin heillä on pääsy.",
+      "Agenttivaihe tarvitsee agentin ja kanavan, jossa se voi työskennellä. Katso <agents>Agentit</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Piirrä työnkulku",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Työnkulut</strong> ja valitse <strong>Uusi työnkulku</strong>.",
+      "Anna sille nimi kentässä yläreunassa.",
+      "Lisää ensimmäinen vaihe piirtoalueen vasemman reunan ruuduista tai napsauta piirtoaluetta hiiren oikealla painikkeella. Kosketusnäytöllä paina ja pidä painettuna. Työnkulku alkaa yleensä liipaisinvaiheella.",
+      "Lisää seuraava vaihe edellisen vaiheen ulostulon <strong>+</strong>-merkillä. Uusi vaihe sijoitetaan sen jälkeen ja yhdistetään.",
+      "Valitse vaihe avataksesi <strong>Vaiheen asetukset</strong>. Anna sille <strong>Nimi</strong> ja täytä sen lajin kentät.",
+      "Valitse <strong>Luo työnkulku</strong>. Tästä eteenpäin työnkulku tallentuu itsestään, kun muutat sitä."
+    ],
+    "items": [
+      "<strong>Yhteydet:</strong> vedä vaiheen ulostulosta seuraavaan vaiheeseen. Jokaisen vaiheen on kuuluttava yhteen ketjuun. Vaiheesta lähtee yksi yhteys, paitsi luokittelijasta, jolla on yksi yhteys jokaista tulosta kohden. Haarat eivät voi yhtyä uudelleen, eikä ketju voi kiertää.",
+      "<strong>Liikkuminen:</strong> <strong>Valitse (V)</strong> vetää vaiheita ja <strong>Liiku (H)</strong> vetää piirtoaluetta. <strong>Näytä kaikki vaiheet</strong> sovittaa koko työnkulun näytölle.",
+      "<strong>Vaiheen poistaminen:</strong> valitse se ja valitse <strong>Poista vaihe</strong> tai paina Delete. Nessie kysyy ensin, koska kumoamista ei ole.",
+      "<strong>Puhelinsovelluksissa:</strong> vedä vaihe siirtääksesi sitä. Yhdistääksesi kaksi vaihetta napauta ensimmäisen ulostuloa ja valitse seuraava luettelosta."
+    ],
+    "after": [
+      "Jos joku muu tallentaa saman työnkulun, kun muokkaat sitä, otsikossa lukee <strong>Joku muu tallensi tämän työnkulun — piirtoalueesi säilyy</strong>. Valitse <strong>Säilytä omani</strong> tallentaaksesi oman, tai <strong>Ota heidän</strong> ladataksesi heidän.",
+      "Voit myös pyytää Henkilökohtaista avustajaasi laatimaan työnkulun ja avata sen täällä."
+    ]
+  },
+  "kinds": {
+    "title": "Vaiheiden lajit",
+    "terms": [
+      {
+        "term": "Triggeri",
+        "meaning": "Merkitsee kohdan, josta työnkulku alkaa: tapahtuma, väli, manuaalinen, ajastettu tai webhook. Se ei käynnistä mitään itse. Lisää varsinainen aikataulu, webhook tai tapahtuma <triggers>asennukseen</triggers>."
+      },
+      {
+        "term": "Agenttivaihe",
+        "meaning": "Agentti tekee osan työstä. Valitse agentti ja <strong>Kanava</strong>, kirjoita <strong>Ohje</strong> ja halutessasi <strong>Aihe (valinnainen)</strong>, lyhyt nimi työlle. Aihe ei aloita uutta ketjua: agentti vastaa kanavassa."
+      },
+      {
+        "term": "Web Search ja Web Fetch",
+        "meaning": "Hae verkosta <strong>Hakukysely</strong>-kentällä tai lue yksi sivu <strong>URL</strong>-osoitteesta. Agenttia ei käytetä."
+      },
+      {
+        "term": "State Get, State Put ja Change Detect",
+        "meaning": "Säilyttää arvon ajojen välillä <strong>Tilan avaimen</strong> alla. State Get lukee sen, State Put tallentaa sen ja Change Detect vertaa <strong>Vertailtavaa arvoa</strong> viimeksi tallennettuun."
+      },
+      {
+        "term": "Message Send",
+        "meaning": "Lähettää kiinteän viestin ilman agentin ajamista. Sillä ei ole vielä omia kenttiä: lisää <code>body</code> ja <code>channelId</code> kohdassa <strong>Lisäasetukset JSON</strong>. Kanavan tunnus on sen osoitteen viimeinen osa."
+      },
+      {
+        "term": "Transform",
+        "meaning": "Muokkaa aiemman vaiheen tulosta JMESPath-lausekkeella. Aja ensin testi, niin paneeli näyttää jokaisen aiemman tuloksen ja voit valita siitä kenttiä."
+      },
+      {
+        "term": "Classifier",
+        "meaning": "Kysyy mallilta yhden kysymyksen ja ohjaa ajon polkuun vastauksen mukaan. Katso <classify>Kysy kysymys ja haarauta</classify>."
+      }
+    ],
+    "after": [
+      "Välittääksesi tuloksen yhdeltä vaiheelta seuraavalle käytä <strong>Käytä aiemman vaiheen tulosta</strong> -toimintoa tai liitä kenttään merkkijono kuten <code>steps.STEP.output.result</code> kaksinkertaisissa aaltosulkeissa. Nessie täyttää sen, kun ajo suoritetaan.",
+      "Tuodut työnkulut voivat sisältää myös vaiheen <strong>Käynnistysympäristö</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Kysy kysymys ja haarauta",
+    "steps": [
+      "Lisää <strong>Classifier</strong>-vaihe ja valitse vastauksen tyyppi: <strong>Valitse yksi vaihtoehto</strong>, <strong>Kyllä tai ei</strong> tai <strong>Pistemäärä</strong>.",
+      "Kirjoita <strong>Kysymys</strong>. Jätä <strong>Mitä se lukee (valinnainen)</strong> tyhjäksi, niin se saa ajon syötteen ja kaikkien aiempien vaiheiden tulokset.",
+      "Kohdassa <strong>Valitse yksi vaihtoehto</strong> nimeä kaksi–16 tulosta ja kerro, milloin kukin valitaan. Aseta <strong>Vähimmäisvarmuus (%)</strong>, jotta epävarmat vastaukset menevät kohtaan <strong>Ei varma</strong>. Arvolla 0 paras arvaus otetaan aina.",
+      "Kohdassa <strong>Kyllä tai ei</strong> aseta <strong>Kyllä alkaen (%)</strong> ja kuvaa halutessasi, mikä lasketaan kyllä- ja mikä ei-vastaukseksi.",
+      "Kohdassa <strong>Pistemäärä</strong> kuvaa <strong>Asteikko</strong> kahdesta kymmeneen tasosta, alin ensin, ja jaa 0–100 enintään kahdeksaan <strong>Välit</strong>-väliin.",
+      "Valitse jokaiselle tulokselle <strong>Jatka omaa polkuaan</strong> tai <strong>Pysähdy tähän</strong>. Ainakin yhden on jatkuttava.",
+      "Lisää vaiheet jokaisen tuloksen jälkeen omalla <strong>+</strong>-merkilläsi."
+    ],
+    "after": [
+      "Ajetaan vain valitun polun vaiheet. Muut merkitään <strong>Ohitettu</strong>-tilaan, ja ajo jatkuu."
+    ]
+  },
+  "test": {
+    "title": "Testaa työnkulku",
+    "steps": [
+      "Valitse suunnittelijassa <strong>Testiajo</strong>. Nessie tallentaa työnkulun, asentaa sen, jos sitä ei ole vielä asennettu, ja aloittaa ajon.",
+      "Seuraa piirtoalueen vaiheita. Valitse vaihe nähdäksesi sen <strong>Viimeisin testiajo</strong>, tuloksen, virheen ja tulosteen."
+    ],
+    "after": [
+      "Testiajo on oikea ajo. Viestejä lähetetään, agentit työskentelevät ja tallennetut arvot muuttuvat. Ohjaa se testikanavaan, jos sillä on väliä."
+    ]
+  },
+  "install": {
+    "title": "Asenna ja aja se",
+    "text": [
+      "Tallennettu työnkulku ei tee mitään itsestään. Asennus on kopio, joka voi ajaa ja johon liipaisimet liitetään."
+    ],
+    "steps": [
+      "Avaa työnkulku luettelosta. Se näyttää <strong>Luonnos</strong>, kunnes siinä on asennus.",
+      "Valitse <strong>Asenna</strong>.",
+      "Valitse asennuksesta <strong>Aloita ajo</strong>.",
+      "Avaa ajo kohdasta <strong>Ajot</strong> nähdäksesi <strong>Ajon syötteen</strong>, <strong>Ajon tuloksen</strong> ja mitä kukin vaihe teki."
+    ],
+    "after": [
+      "Asennus voi olla <strong>Aktiivinen</strong>, <strong>Keskeytetty</strong> tai <strong>Poistettu käytöstä</strong>. Ellei se ole aktiivinen, sen ajot ja liipaisimet eivät käynnisty."
+    ]
+  },
+  "triggers": {
+    "title": "Käynnistä se automaattisesti",
+    "steps": [
+      "Avaa asennus ja valitse kohdasta <strong>Triggerit</strong> <strong>Lisää triggeri</strong>.",
+      "Valitse aikataulu, väli, webhook, tapahtuma tai manuaalinen triggeri ja täytä se.",
+      "Valitse <strong>Luo triggeri</strong>. Se näkyy nyt asennuksessa; avaa se nähdäksesi sen historian."
+    ],
+    "after": [
+      "Kunkin lajin asetukset ovat kohdassa <automations>Triggerit ja automaatiot</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Korjaa epäonnistunut tai estynyt ajo",
+    "steps": [
+      "Valitse työnkulkuluettelosta <strong>Mikä epäonnistui?</strong>, tai avaa ajo sen asennuksesta.",
+      "Lue virhe ajosta ja epäonnistuneesta vaiheesta. <strong>Syöte</strong> ja <strong>Tulos</strong> näyttävät, mitä vaihe sai ja palautti.",
+      "Korjaa syy ja valitse <strong>Yritä uudelleen</strong>. Nessie aloittaa uuden ajon ja näyttää, minkä ajon yritys se on."
+    ],
+    "items": [
+      "<strong>Peruuta</strong> pysäyttää odottavan tai käynnissä olevan ajon. Vaiheet, joita ei ole aloitettu, eivät käynnisty.",
+      "<strong>Estä</strong> pitää odottavan vaiheen. Ajo odottaa, kun se saavuttaa sen.",
+      "<strong>Poista esto</strong> antaa estetyn vaiheen ajaa.",
+      "<strong>Ohita</strong> ohittaa odottavan tai estetyn vaiheen."
+    ],
+    "after": [
+      "Nämä säätimet ovat organisaation omistajille ja ylläpitäjille. Ajo, joka epäonnistuu viestillä <strong>Tämä työnkulku toimii palveluna. Henkilön on käynnistettävä työnkulku, jotta tämä agenttivaihe voi ajaa.</strong>, käynnistyi automaattisesti: valitse <strong>Aloita ajo</strong> ajaaksesi sen omilla oikeuksillasi."
+    ]
+  },
+  "transfer": {
+    "title": "Vie, tuo ja poista",
+    "steps": [
+      "Jos haluat säilyttää kopion tai siirtää työnkulun, avaa se ja valitse <strong>Vienti</strong>. Saat tiedoston <code>.workflow.json</code>.",
+      "Tuodaksesi sellaisen valitse työnkulkuluettelossa hakukentän vieressä <strong>Tuo</strong> ja valitse tiedosto. Se tulee luonnoksena.",
+      "Poistaaksesi luonnoksen avaa se ja valitse <strong>Poista</strong>. Asennettua työnkulkua ei voi poistaa."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Luonnos",
+        "meaning": "Tallennettu, ei vielä asennusta."
+      },
+      {
+        "term": "Aktiivinen",
+        "meaning": "Asennettu ja valmis ajettavaksi. Luettelo voi myös kertoa, kuinka monta asennuksista on aktiivisia."
+      },
+      {
+        "term": "Ajon tila",
+        "meaning": "<strong>Odottaa</strong>, <strong>Käynnissä</strong>, <strong>Valmistunut</strong>, <strong>Epäonnistui</strong> tai <strong>Peruttu</strong>."
+      },
+      {
+        "term": "Vaiheen tila",
+        "meaning": "Sama ilman Peruttu-tilaa, lisäksi <strong>Estynyt</strong>, joka odottaa jotakuta, ja <strong>Ohitettu</strong>, joka ei ajettu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Työnkulut kuuluvat valitsemaasi tiimiin.",
+      "Agenttivaiheet ajossa, jonka henkilö käynnisti, käyttävät tuon henkilön oikeuksia.",
+      "Työhön, joka käy läpi monta tietuetta yksi kerrallaan, käytä <taskSets>eräajoja</taskSets>."
+    ]
+  }
+}

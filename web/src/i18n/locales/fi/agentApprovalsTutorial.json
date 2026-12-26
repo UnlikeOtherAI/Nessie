@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Annat kahvilan agentin kirjoittaa asiakkaalle sähköpostin, joka lähtee vasta, kun sinä sanot niin. Hyväksyt yhden, hylkäät toisen ja löydät molemmat päätökset. Nessie kysyy ennen jokaista sähköpostia, jonka agentti kirjoittaa omasta osoitteestaan. Otat tämän ominaisuuden käyttöön, eikä erillistä hyväksyntäasetusta tarvitse valita."
+    ],
+    "items": [
+      "Sinulla on agentti, jonka loit itse. Tämä opas käyttää agenttia Menu writer kohdasta <firstAgent>Luo ensimmäinen agentti</firstAgent>.",
+      "Sähköposti on määritettävä Nessenissä. Jos ei ole, agentin <email>sähköpostiasetukset</email> näyttävät <strong>Sähköposti ei ole vielä käytettävissä täällä.</strong>",
+      "Sinun on oltava organisaation omistaja tai ylläpitäjä, jotta voit lukea tarkastuslokin viimeisessä vaiheessa. Katso <roles>käyttöoikeustasot</roles>.",
+      "Sinulla on oltava oma sähköpostiosoite, joka toimii asiakkaan sijaisena."
+    ]
+  },
+  "allow": {
+    "title": "1. Anna agentin kirjoittaa sähköposti",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong>, sitten <strong>Agentit</strong>, valitse <strong>Jaettu</strong> ja valitse Menu writer. Valitse <strong>Tarkemmat</strong> ja sitten <strong>Käyttöoikeudet</strong>, ja siirry kohtaan <strong>Sähköposti</strong>. Näet agentin sähköpostiosoitteen.",
+      "Kytke päälle <strong>Vastaanota sähköposti</strong>. Tiimisi jäsenet voivat nyt kirjoittaa agentille, ja seuraava kytkin tulee käyttöön.",
+      "Kytke päälle <strong>Voi kirjoittaa sähköposteja, jotka lähetetään sinun kauttasi</strong>. Sen alla lukee <strong>Sinä painat Lähetä jokaisesta.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Pyydä sähköposti ja hyväksy se",
+    "steps": [
+      "Valitse agentin sivun yläreunasta <strong>Avaa keskustelu</strong>. Lähetä tämä viesti ja kirjoita oma osoitteesi kohtaan [your address]: “Lähetä sähköposti osoitteeseen [your address] aiheella Your catering order. Kerro, että toimitamme 20 lounasta perjantaina klo 12.00, ja allekirjoita viesti kahvilan nimissä.”",
+      "Odota korttia, jonka otsikko on <strong>Lähetettävä sähköposti</strong>. Lue, kenelle se menee, aihe ja viesti. Mitään ei ole vielä lähetetty.",
+      "Valitse <strong>Lähetä sähköposti</strong>. Kortti sulkeutuu, Menu writer jatkaa työtään ja sähköposti menee sinun osoitteeseesi."
+    ],
+    "after": [
+      "Kortti, johon kukaan ei vastaa, vanhenee 30 minuutin kuluttua, eikä mitään lähetetä."
+    ]
+  },
+  "decline": {
+    "title": "3. Hylkää yksi",
+    "steps": [
+      "Lähetä saman keskustelun sisällä: “Lähetä sama osoite uudelleen ja kerro, että toimitus on jatkossa ilmainen.” Uusi kortti <strong>Lähetettävä sähköposti</strong> ilmestyy.",
+      "Valitse <strong>Peruuta</strong>. Kortti sulkeutuu, eikä sähköpostia lähetetä. Jos haluat toisen viestin, kerro Menu writerille, mitä pitää muuttaa."
+    ]
+  },
+  "history": {
+    "title": "4. Etsi päätöksesi",
+    "text": [
+      "Kortti ei jää keskusteluun, kun olet vastannut siihen. Tarkastusloki säilyttää tiedon."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong>, sitten <strong>Turvallisuus</strong>, sitten <strong>Tarkastusloki</strong>. Tähän tarvitaan organisaation omistaja tai ylläpitäjä.",
+      "Etsi merkinnät <strong>Approval approved</strong> ja <strong>Approval rejected</strong>. Voit rajata listaa kohdalla <strong>Mitä</strong>. Avaa merkintä, niin näet, kuka päätti ja milloin."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Olet valmis, kun ensimmäinen sähköposti on saapuneissa, toinen ei koskaan tule perille ja tarkastusloki näyttää molemmat päätökset. Jos korttia ei näy, tarkista nämä."
+    ],
+    "items": [
+      "Agentti sanoo, ettei se voi lähettää sähköpostia. Tarkista, että <strong>Vastaanota sähköposti</strong> ja <strong>Voi kirjoittaa sähköposteja, jotka lähetetään sinun kauttasi</strong> ovat molemmat päällä. Katso <email>sen sähköpostiosoite</email>.",
+      "Et luonut agenttia itse. Kortin vastaa agentin omistaja. Katso <ownership>kuka voi muuttaa agenttia</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<cards>Vastaa siihen, mitä agentti kysyy</cards>, myös muista korttityypeistä.",
+      "<audit>Hae tarkastuslokista</audit>.",
+      "<customer>Vastaa asiakkaille yhdestä postilaatikosta</customer>."
+    ]
+  }
+}

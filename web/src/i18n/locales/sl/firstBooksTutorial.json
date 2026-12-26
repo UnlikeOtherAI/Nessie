@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Vodili boste majhno gotovinsko knjigo za Juniper Corner Café: en bančni račun, £240.00 prejetih, £86.40 izdanih z njegovim potrdilom ter izpisek banke, usklajen in zaprt. Na koncu se knjižno stanje in stanje na banki ujemata pri £653.60.",
+      "To so pravi zapisi v knjigah vaše ekipe. Za vajo uporabite ekipo, ki je namenjena preizkušanju."
+    ],
+    "items": [
+      "Ekipa, ki ima Finance. Finance preizkušajo z omejenim številom ekip.",
+      "Vloga <strong>Knjigovodja</strong>. Glejte <access>kdo lahko uporablja knjige</access>.",
+      "Datoteka potrdila za nakup za £86.40: PDF, JPEG ali PNG, do 10 MiB. Za vajo zadosti vsaka jasna slika.",
+      "Če ima ekipa že gotovinsko knjigo, uporabite samo nov račun in pustite ostale pri miru."
+    ]
+  },
+  "record": {
+    "title": "1. Dodajte konto in zabeležite dve transakciji",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Konti</strong>. Če se prikažejo pogoji za Finance, jih preberite, označite štiri izjave in izberite <strong>Sprejmi in nadaljuj</strong>. Izberite <strong>Dodaj konto</strong>, za <strong>Ime</strong> vnesite <strong>Tekoči račun</strong>, za <strong>Valuta</strong> izberite <strong>GBP</strong>, pustite današnji <strong>Datum</strong>, za <strong>Začetno stanje</strong> vnesite <strong>500.00</strong> in izberite <strong>Dodaj konto</strong>. Konto se prikaže s svojim stanjem.",
+      "Odprite <strong>Finance</strong> › <strong>Transakcije</strong> in izberite <strong>Zabeleži transakcijo</strong>. Pod <strong>Konto</strong> izberite <strong>Tekoči račun</strong>, pustite današnji <strong>Datum</strong>, za <strong>Opis</strong> vnesite <strong>Naročilo za catering</strong>, za <strong>Znesek</strong> pa <strong>240.00</strong>, nato izberite <strong>Zabeleži transakcijo</strong>. Nessie sporoči, da je shranjeno v gotovinsko knjigo ekipe.",
+      "Drugo transakcijo zabeležite enako: <strong>Kavna zrna</strong>, znesek <strong>-86.40</strong>. Znak minus pomeni, da je denar odliv."
+    ],
+    "after": [
+      "Na kontu je zdaj £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Priložite potrdilo",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Potrdila</strong> in izberite <strong>Dodaj potrdilo</strong>. Pod <strong>Izvirna datoteka</strong> izberite <strong>Izberi datoteko</strong> in izberite svoje potrdilo. Za <strong>Opis</strong> vnesite <strong>Kavna zrna</strong>, za <strong>Datum</strong> danes, <strong>GBP</strong> in <strong>86.40</strong>, nato izberite <strong>Dodaj potrdilo</strong>. Potrdilo se shrani kot <strong>Čaka na vnos</strong>.",
+      "Odprite potrdilo, izberite <strong>Poišči obstoječi strošek</strong>, izberite vnos <strong>Kavna zrna</strong> in izberite <strong>Poveži potrdilo</strong>. Potrdilo preide v <strong>Zabeleženo</strong>. Nobeno stanje se ne spremeni."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Uvozite izpisek banke",
+    "text": [
+      "Ponavadi to datoteko prenesete iz svoje banke. Za vajo uporabite spodnji dve vrstici in namesto <code>YYYY-MM-DD</code> vstavite današnji datum."
+    ],
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> in izberite <strong>Uvozi izpisek</strong>. Izberite <strong>Tekoči račun</strong>, za <strong>Končni datum izpiska</strong> vnesite danes in za <strong>Končno stanje na banki</strong> vnesite <strong>653.60</strong>. Izberite <strong>Namesto tega prilepi CSV</strong>, vrstice prilepite v <strong>Besedilo CSV</strong> in izberite <strong>Preglej uvoz</strong>. Obe vrstici sta označeni z <strong>Nova postavka</strong>. Izberite <strong>Uvozi izpisek</strong>. Izpisek se odpre."
+    ]
+  },
+  "close": {
+    "title": "4. Uskladite postavke in zaprite izpisek",
+    "steps": [
+      "Na izpisku izberite <strong>Preglej nepovezane postavke</strong>. Odprite postavko <strong>Naročilo za catering</strong>, izberite vnos pod <strong>Ustrezne transakcije</strong> in izberite <strong>Uskladi transakcijo</strong>. Postavka je zdaj usklajena.",
+      "Vrnite se nazaj in enako naredite za <strong>Kavna zrna</strong>. <strong>Nepovezane postavke</strong> so zdaj prazne.",
+      "Odprite zavihek <strong>Izpiski</strong> in izberite izpisek. <strong>Razlika</strong> je nič. Izberite <strong>Zapri izpisek</strong> in potrdite. Izpisek preide iz <strong>Odprto</strong> v <strong>Zaprto</strong>."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Izpisek pove <strong>Zaprto</strong>, njegovo <strong>Knjižno stanje</strong> je £653.60, <strong>Razlika</strong> pa je nič."
+    ],
+    "items": [
+      "Če <strong>Preglej uvoz</strong> javi vrstico, preverite, ali je vsak datum današnji, zapisan kot leto, mesec, dan z vezaji, in ali zneski uporabljajo decimalno piko. Glejte <statements>uvoz izpiska</statements>.",
+      "Če <strong>Zapri izpisek</strong> manjka, je nekaj do končnega datuma še neusklajeno ali razlika ni nič. Vsaka transakcija, zabeležena na tem kontu do tega datuma, potrebuje tudi svojo postavko na izpisku. Glejte <closing>zapiranje izpiska</closing>."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<categories>Razvrstite in označite transakcije</categories>.",
+      "<receipts>Shranite potrdilo in iz njega zabeležite strošek</receipts>, kadar denar še ni vnesen.",
+      "<schedules>Določite ponavljajoč se vnos</schedules> ali <reopen>znova odprite izpisek</reopen>, da ga popravite.",
+      "<invoiceTutorial>Pošljite svoj prvi račun in zabeležite njegovo plačilo</invoiceTutorial>."
+    ]
+  }
+}

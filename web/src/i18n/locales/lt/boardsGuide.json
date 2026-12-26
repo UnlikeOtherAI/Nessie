@@ -9,7 +9,7 @@
     "title": "Kur juos rasti",
     "items": [
       "Skiltyje <strong>Projektai</strong> išskleiskite projektą ir pasirinkite <strong>Lentos</strong>. Kiekviena lenta išvardijama po juo; projekto numatytoji lenta atsidaro pirmoji.",
-      "Telefone atidarykite projektą; lentos rodomos juostoje viršuje.",
+      "Telefone atidarykite projektą; lentos rodomos juostoje viršuje. Žr. <phone>Lentos ir projektai telefone</phone>.",
       "<strong>Kurti naują</strong> → <strong>Užduotis</strong> prideda užduotį bet kuriam projektui ir lentai iš bet kurios programos vietos.",
       "Ieškant užduoties pagal pavadinimą, ji atsidaro savo lentoje."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Lentos nustatymai",
     "text": [
-      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai: <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong> ir <strong>Prijungti šaltiniai</strong>. Skirtuke <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad ji taptų lenta, kurią projektas atidaro pirmiausia.",
-      "Lentos nustatymuose atverkite bendrinimą ir pasirinkite komandą bei teises. Galima peržiūrėti, peržiūrėti ir komentuoti, kurti užduotis ir redaguoti asmeniškai priskirtas užduotis arba redaguoti visas redaguojamas užduotis. Turint teisę redaguoti savo užduotis, nauja užduotis priskiriama jos kūrėjui. Pakeitus arba pašalinus priskyrimą galima toliau skaityti ir komentuoti. Prieigą pakeiskite arba pašalinkite komandos eilutėje. Bendrinama lenta rodoma projektų sąraše."
+      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai yra <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong>, <strong>Prijungti šaltiniai</strong> ir <strong>Bendrinimas</strong>. Skiltyje <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad projektas atsidarytų šioje lentoje.",
+      "Svečias nemato skirtuko <strong>Bendrinimas</strong>. Žr. <share>Bendrinti lentą su kita komanda</share>, ką tas skirtukas daro."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Patikros niekada nepersikelia užduoties: galite perkelti ją į Atlikta, kol patikros dar nepažymėtos. Pasirinkus dokumento nuorodą, dokumentas atsidaro Dokumentuose, kur failą galima atsisiųsti; nuoroda niekam nesuteikia prieigos prie dokumento, kurio anksčiau negalėjo atverti.",
-      "Darbo eiga griežtesnė. Ji negali perkelti užduoties į Atlikta, kol kuri nors patikra nepažymėta, nebent darbo eigoje tai leista nurodant priežastį, kuri paskelbiama užduotyje. Patikros, tikrinančios veikiančią svetainę, užduotį visiems laiko už Atlikta ribų, kol jos nepraeina."
+      "Darbo eiga griežtesnė. Ji negali perkelti užduoties į Atlikta, kol Eval nepažymėtas, nebent darbo eigoje tai leista su priežastimi, kuri įrašoma prie užduoties. Eval, tikrinantys tiesioginę svetainę, laiko užduotį ne Atlikta visiems, kol jie neišlaikomi. <live>Tiesioginis patikrinimas</live> paaiškina, kaip juos nustatyti."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Lentos nustatymų skirtukas Bendra su lentos pavadinimu, piktograma, pastaba, kad tai numatytoji lenta, skiltis Projektų vadovas su mygtuku Nustatyti su Projektų vadovu ir Ištrinti lentą.",
       "caption": "Lentos nustatymai → Bendra, kur yra Projektų vadovas."
     }
+  },
+  "shareBoard": {
+    "title": "Bendrinkite lentą su kita komanda",
+    "text": [
+      "Komandos yra atskiros: kita komanda nemato nieko iš jūsų, kol kas nors to nebendrina. Bendrinate po vieną lentą, tyčia, su kita komanda, kuriai priklausote. Ta komanda gauna tik šią lentą, o ne projektą ar kitas jo lentas."
+    ],
+    "steps": [
+      "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong> → <strong>Bendrinimas</strong>. Jei matote lentą, bet negalite keisti jos nustatymų, pasirinkite <strong>Konfigūruoti</strong> → <strong>Bendrinimas</strong>.",
+      "Pasirinkite <strong>Bendrinti su pirmąja komanda</strong> arba <strong>Bendrinti lentą</strong>, jei lenta jau bendrinama.",
+      "Skiltyje <strong>Komanda</strong> pasirinkite komandą. Sąraše yra kitos komandos, kuriose esate, įskaitant komandas kitose organizacijose.",
+      "Skiltyje <strong>Prieiga</strong> pasirinkite, ką ta komanda gali daryti.",
+      "Pasirinkite <strong>Bendrinti lentą</strong>. Komanda rodoma skiltyje <strong>Komandos, turinčios prieigą</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Gali peržiūrėti",
+        "meaning": "Skaityti lentą, jos užduotis ir jų komentarus."
+      },
+      {
+        "term": "Gali peržiūrėti ir komentuoti",
+        "meaning": "Taip pat pridėti komentarų prie užduočių."
+      },
+      {
+        "term": "Gali kurti ir redaguoti savo užduotis",
+        "meaning": "Taip pat kurti užduotis, kurios priskiriamos tam, kas jas sukuria, ir redaguoti pavadinimą, aprašymą, stulpelį ir prioritetą užduočių, priskirtų jiems. Kitose užduotyse, įskaitant tas, kurios perpriskirtos ar nepriskirtos, jie gali peržiūrėti ir komentuoti."
+      },
+      {
+        "term": "Gali redaguoti",
+        "meaning": "Taip pat kurti užduotis ir redaguoti pavadinimą, aprašymą, stulpelį ir prioritetą bet kurios užduoties, kurią galima redaguoti iš bendrinamos lentos."
+      }
+    ],
+    "after": [
+      "Norėdami pakeisti ar baigti prieigą, pasirinkite <strong>Redaguoti prieigą</strong> šalia komandos, pasirinkite kitą lygį arba <strong>Be prieigos</strong> ir pasirinkite <strong>Išsaugoti</strong>.",
+      "Bendrinti gali keisti tik komanda, kuri valdo lentą, ir turite būti pilnas jos narys, o ne svečias. Bet kas, galintis atidaryti projektą, gali suteikti <strong>Gali peržiūrėti</strong>. Kiti trys lygiai reikalauja leidimo keisti projekto lentas."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Atidarykite lentą, bendrinamą su jūsų komanda",
+    "steps": [
+      "Persijunkite į komandą, su kuria lenta bendrinama, tada pasirinkite <strong>Projektai</strong> → <strong>Naršyti visus projektus</strong>.",
+      "Skiltyje <strong>Lentos, bendrinamos su šia komanda</strong> pasirinkite lentą. Skyrius rodomas tik tada, kai kas nors yra bendrinama.",
+      "Patikrinkite šalia lentos pavadinimo esančią žymą – tai jūsų prieigos lygis. Mažas paveikslėlis rodo komandą, iš kurios lenta atkeliavo.",
+      "Pasirinkite užduotį, kad ją perskaitytumėte. Turėdami tinkamą prieigą galite komentuoti, ją redaguoti arba pasirinkti <strong>New task</strong>."
+    ],
+    "after": [
+      "Bendrinama lenta rodoma kaip sąrašas, įskaitant archyvuotas užduotis. Užduotis rodo savo pavadinimą, aprašymą, stulpelį, prioritetą ir komentarus. Atsakingieji, žymos, tipai, priedai ir susieti dokumentai nerodomi.",
+      "Kai kurias užduotis galima tik skaityti: archyvuotas, kurios taip pat negauna komentarų, užduotis, susietas su GitHub, Jira, Linear ar Trello, ir užduotis, kurioms buvo taikytas patvirtinimas ar darbo eigos žingsnis. Užduotis, kuriai reikia <live>tiesioginio patikrinimo</live>, negali būti perkelta į Atlikta, kol patikrinimas neišlaikytas.",
+      "Pats projektas lieka uždarytas jūsų komandai. Jūsų komandos svečiai bendrinamų lentų negauna."
+    ]
+  },
+  "clientTicket": {
+    "title": "Užduotis iš Klientų pokalbio",
+    "text": [
+      "Užduotis, sukurta iš pokalbio su klientu, sako <strong>Sukurta iš Klientų pokalbio</strong>. Šalia esantis <strong>Atidaryti pokalbį</strong> nuveda ten, jei galite skaityti tą pokalbį."
+    ],
+    "after": [
+      "Norėdami sukurti tokią, žr. <clients>Pokalbio pavertimas užduotimi</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Lentos ir projektai telefone",
+    "text": [
+      "iPhone ir Android programos turi savo projektų ir lentų ekranus."
+    ],
+    "items": [
+      "Pasirinkus projektą skiltyje <strong>Projektai</strong>, telefone atidaroma jo lenta, o planšetėje – <strong>Apžvalga</strong>. Viršuje esantys skirtukai perjungia projekto skyrius, įskaitant <strong>Apžvalga</strong>, <strong>Lentos</strong>, <strong>Docs</strong>, <strong>Skydeliai</strong> ir <strong>Nustatymai</strong>.",
+      "Kai projekte yra daugiau nei viena lenta, jų pavadinimai rodomi virš užduočių. Kortelių ir eilučių rodiniuose pasirinkite <strong>Visi</strong> arba stulpelio pavadinimą žemiau jų, kad sąrašas būtų susiaurintas iki to stulpelio.",
+      "Pliuso mygtukas prideda užduotį. Lentos viršuje galite ją filtruoti, atidaryti <strong>Lentos nustatymai…</strong> ir atidaryti meniu, skirtą sinchronizuoti prijungtus šaltinius, archyvuoti baigtas užduotis, peržiūrėti projekto narius ir <strong>Nauja lenta…</strong>. Kurie įrašai rodomi, priklauso nuo lentos ir jūsų prieigos.",
+      "Užduotis atsidaro kaip lapas. Pakeitę jos pavadinimą ar aprašymą, pasirinkite <strong>Išsaugoti</strong>.",
+      "Lentos nustatymai turi tuos pačius skirtukus kaip žiniatinklyje. Projekto nustatymuose siūlomi <strong>Bendra</strong>, <strong>Žmonės</strong>, <strong>Lentos</strong>, <strong>Laukai</strong>, <strong>Kompiuteriai</strong> ir <strong>Tiesioginis patikrinimas</strong>.",
+      "Komandos bendrinamos lentos išvardytos skiltyje <strong>Lentos, bendrinamos su šia komanda</strong> ekrane <strong>Visi projektai</strong>."
+    ]
   }
 }

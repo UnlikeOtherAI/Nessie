@@ -15,17 +15,25 @@ import { GuideSections, type GuideSection } from './guide'
 
 const sections: GuideSection[] = [
   { id: 'sign-in', key: 'signIn' },
+  { id: 'sign-in-problems', key: 'signInProblems' },
   { id: 'custom-team-domain', key: 'enterprise' },
   { id: 'switch-teams', key: 'switchTeams' },
   { id: 'accept-an-invitation', key: 'acceptInvitation' },
   { id: 'where-to-find-it', key: 'where' },
   { id: 'see-who-is-in-your-team', key: 'team' },
   { id: 'invite-someone', key: 'invite' },
-  { id: 'automatic-team-access', key: 'automaticAccess' },
+  { id: 'invitations-waiting-for-approval', key: 'approval' },
+  {
+    id: 'automatic-team-access',
+    key: 'automaticAccess',
+    subsections: [{ id: 'manage-automatic-access', key: 'manageAutomaticAccess' }],
+  },
   { id: 'invite-a-guest', key: 'guests' },
   { id: 'everyone-in-the-organisation', key: 'organisation' },
   { id: 'access-levels', key: 'accessLevels' },
+  { id: 'hand-over-ownership', key: 'handOver' },
   { id: 'show-inactive-people', key: 'inactive' },
+  { id: 'team-not-connected', key: 'notConnected' },
   {
     figures: [{ height: 800, key: 'calendarMine', src: '/media/people/calendar-mine.webp', width: 1280 }],
     id: 'plan-your-days',
@@ -71,7 +79,13 @@ const sections: GuideSection[] = [
   { id: 'good-to-know', key: 'good' },
 ]
 
-const tags = linkTags({ billing: '/docs/billing#seats-and-invitations' })
+const tags = linkTags({
+  billing: '/docs/billing#seats-and-invitations',
+  guests: '/docs/people#invite-a-guest',
+  handOver: '/docs/people#hand-over-ownership',
+  ownAddress: '/docs/teams-and-organisation#own-team-address',
+  sessions: '/docs/security#sessions',
+})
 
 export const PeopleGuidePage = () => {
   const copy = useCopy('peopleGuide')

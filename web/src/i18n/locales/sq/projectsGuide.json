@@ -9,9 +9,9 @@
     "title": "Ku t’i gjeni",
     "items": [
       "<strong>Projektet</strong> në navigimin kryesor liston projektet e ekipit tuaj. Zgjeroni një prej tyre për të arritur te <strong>Përmbledhja</strong>, <strong>Tabelat</strong>, <strong>Dokumentet</strong>, <strong>Panelet</strong> dhe <strong>Cilësimet</strong>.",
-      "<strong>Shfleto të gjitha projektet</strong>, nën listë, tregon projektet në ekipin tuaj aktual, përfshirë projektet publike ku nuk jeni bashkuar.",
+      "<strong>Shfleto të gjitha projektet</strong>, nën listë, hap faqen <strong>Të gjitha projektet</strong>. Ajo tregon projektet publike të ekipit tënd aktual, përfshi ato ku nuk je bashkuar, dhe projektet ku je. Projektet e mbrojtura ku nuk je ti nuk listohen, përveç nëse je pronar ose administrator i organizatës.",
       "<strong>Projekt i ri</strong>, nën listë, dhe <strong>Krijo të re</strong> → <strong>Projekt</strong> nisin një të ri.",
-      "Në telefon, përdorni projektin e zgjeruar te <strong>Projektet</strong> për të zgjedhur seksionin e tij."
+      "Në telefon, përdor projektin e zgjeruar te <strong>Projektet</strong> për të zgjedhur seksionin e tij; shiko <phone>Tabelat dhe projektet në telefon</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projekte të ndara me një ekip tjetër",
     "text": [
-      "Kur një tabelë e një projekti ndahet me një ekip tjetër, fotoja e vogël e atij ekipi shfaqet pranë emrit të projektit në lista dhe në krye të projektit. Një tabelë e marrë tregon foton e ekipit nga i cili vjen."
+      "Kur një tabelë në një projekt ndahet me një ekip tjetër, imazhi i vogël i atij ekipi shfaqet pranë emrit të projektit në lista dhe në krye të projektit. Një tabelë që ke marrë tregon imazhin e ekipit nga i cili erdhi. Ndarja është diçka që një person e bën me qëllim; shiko <share>Ndaj një tabelë me një ekip tjetër</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Emri, përshkrimi dhe fotografia",
     "text": [
-      "Te <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>, ndryshoni <strong>Emrin</strong>, <strong>Përshkrimin</strong> ose <strong>Fotografinë e projektit</strong>. Zgjidhni një emoji ose ngarkoni një fotografi. Ndryshimet ruhen ndërsa i bëni."
+      "Ndrysho <strong>Emrin</strong>, <strong>Përshkrimin</strong> ose <strong>Foton e projektit</strong> nën <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>. Menyja te rreshti i projektit në <strong>Projektet</strong> hap të njëjtën faqe me <strong>Cilësimet e projektit</strong>. Ndryshimet ruhen ndërsa i bën."
+    ],
+    "steps": [
+      "Hapni <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong> të projektit.",
+      "Për ta riemërtuar, shkruaj <strong>Emrin</strong> e ri.",
+      "Për një emoji, zgjidh <strong>Zgjidh emoji</strong>, ose <strong>Ndrysho emoji</strong> nëse ka tashmë një, dhe zgjidh një.",
+      "Për një foto, zgjidh <strong>Ngarko foton</strong>, ose <strong>Zëvendëso foton</strong>. Tërhiq imazhin për ta pozicionuar, zmadho me rrëshqitësin dhe zgjidh <strong>Përdor foton</strong>."
+    ],
+    "after": [
+      "Një projekt ka ose një emoji ose një foto, jo të dyja: zgjedhja e njërës zëvendëson tjetrën. Fotot mund të jenë skedarë PNG ose JPG, dhe imazhet katrore funksionojnë më mirë."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Verifikimi në faqen e publikuar",
-    "text": "Në cilësimet e projektit zgjidhni faqen HTTPS të publikuar dhe, nëse duhet, një tabelë testimi të ekipit. Kërkesa mbetet e hapur derisa të kalojnë kontrollet."
+    "text": [
+      "Verifikimi live e mban një biletë jashtë statusit E përfunduar deri sa të kalojë një kontroll kundrejt faqes së publikuar, kështu që një ndryshim i bashkuar konsiderohet i përfunduar vetëm kur funksionon aty ku e përdorin njerëzit."
+    ],
+    "steps": [
+      "Hapni <strong>Cilësimet</strong> → <strong>Verifikimi live</strong> të projektit.",
+      "Te <strong>Faqja e publikuar</strong>, shkruaj adresën HTTPS të API-t të publikuar. Duhet të raportojë cilin revizion po ekzekuton.",
+      "Nëse kontrollet do të krijojnë bileta, zgjidh një <strong>Projekt testi (opsional)</strong> dhe një <strong>Tabelë testi</strong>.",
+      "Plotëso <strong>Depoja Forgejo</strong> vetëm nëse do të regjistrosh bashkimet e Forgejo me dorë.",
+      "Zgjidhni <strong>Ruaj</strong>."
+    ],
+    "after": [
+      "Për t'i ruajtur këto cilësime duhet të jesh pronar ose administrator i ekipit që mund të ndryshojë edhe projektin. Pasi ruhet faqja e parë, projekti kërkon verifikim live. <strong>Pastro adresën</strong> heq faqen, dhe biletat që kërkojnë kontroll presin deri sa të vendosësh një tjetër."
+    ]
   },
   "qualityReadiness": {
     "title": "Mungesa në gjurmimin e cilësisë së softuerit dhe sinjale inxhinierike",
     "text": [
       "Në projektet e softuerit, <strong>Përmbledhja</strong> shfaq katër karta të qeta operacionale kur diçka kërkon vëmendje — <strong>Kërkon veprimin tuaj</strong>, <strong>Pulsi live i inxhinierisë</strong>, <strong>Presioni nga klientët dhe prodhimi</strong> dhe <strong>Gabimet e përsëritura të agjentëve</strong> (me veprime me një klikim <strong>Shëno si të mbajtur</strong> dhe <strong>Hiq</strong>) — plus kontrollet e gjurmueshmërisë që mungojnë për gjurmimin e gabimeve, raportimin e rënieve (si Sentry), monitorimin e serverëve, analitikën e produktit ose komentet e klientëve, objektivin e verifikimit live dhe <code>development.md</code>. Çdo rresht të çon direkt te ekrani i konfigurimit.",
       "Zgjidh <strong>Nuk nevojitet</strong> për çdo element që nuk vlen, ose fshih kontrollet për projektet jo-softuerike. Riktheji elementet e hequra ose aktivizo kontrollet për një projekt të ri te <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>. Shih <cto>CTO dhe inxhinieria</cto> për udhëzuesin e plotë të udhëzuesve, retrospektivave dhe MCP."
+    ]
+  },
+  "star": {
+    "title": "Vendos yll te një projekt",
+    "text": [
+      "Ylli mban projektet që përdor më shumë në krye të <strong>Projektet</strong>. Yjet janë të tuajat; nuk ndryshojnë atë që sheh dikush tjetër."
+    ],
+    "steps": [
+      "Te <strong>Projektet</strong>, zgjidh yllin te rreshti i projektit. Në aplikacionet e telefonit dhe tabletit, hap menunë te rreshti dhe shtoje te <strong>Me yll</strong> aty.",
+      "Projekti zhvendoset te <strong>Me yll</strong>, mbi projektet e tjera.",
+      "Për të hequr yllin, hap menunë te rreshti i projektit në <strong>Me yll</strong> dhe zgjidh ta heqësh nga <strong>Me yll</strong>."
+    ],
+    "after": [
+      "Një projekt i arkivuar nuk ka yll."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Fto një mysafir në një projekt",
+    "text": [
+      "Një mysafir është dikush nga jashtë ekipit që punon vetëm në projektet që zgjedh ti. Pronarët dhe administratorët e ekipit mund të ftojnë nga projekti; <guests>Fto një mysafir në projekte të zgjedhura</guests> thotë çfarë mund të shohë një mysafir."
+    ],
+    "steps": [
+      "Hap <strong>Cilësimet</strong> → <strong>Personat</strong> të projektit dhe zgjidh <strong>Fto një mysafir</strong>.",
+      "Shkruaj adresën e tij email, kontrollo që janë shënuar projektet e duhura dhe zgjidh <strong>Dërgo ftesën</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Ndaj një kompjuter me një projekt",
+    "text": [
+      "Një kompjuter i lidhur me Nessie Computer mund të ndahet me një projekt, kështu që anëtarët e tij mund ta përdorin për punën e atij projekti. <computers>Nessie Computer</computers> shpjegon si lidhet një kompjuter."
+    ],
+    "steps": [
+      "Hap <strong>Cilësimet</strong> → <strong>Kompjuterët</strong> të projektit dhe zgjidh <strong>Ndaj një kompjuter</strong>.",
+      "Zgjidh një nga kompjuterët që ke lidhur. Hapet te skeda e tij <strong>Personat</strong>. Për një kompjuter që dikush tjetër e ka ndarë me ty si administrator, zgjidh <strong>Të gjithë kompjuterët</strong> dhe hape nga aty.",
+      "Te <strong>Projektet</strong>, zgjidh projektin te <strong>Zgjidh një projekt</strong>, pastaj <strong>Shto projektin</strong>."
+    ],
+    "after": [
+      "Ndarja e një kompjuteri me një projekt i lejon edhe administratorët e ekipit ta menaxhojnë. Për ta ndaluar, zgjidh <strong>Hiq</strong> pranë projektit në të njëjtën skedë."
+    ]
+  },
+  "liveEvals": {
+    "title": "Shto një kontroll live te një biletë",
+    "steps": [
+      "Hap biletën dhe gjej <strong>Verifikimet</strong>.",
+      "Shkruaj kontrollin te <strong>Verifikim i ri</strong>.",
+      "Zgjidh një <strong>Metodë verifikimi</strong>.",
+      "Zgjidh <strong>Shto verifikimin</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Lista e kontrollit",
+        "meaning": "Një verifikim i zakonshëm që një person ose agjent e shënon. Nuk është kontroll live."
+      },
+      {
+        "term": "Përgjigje HTTPS",
+        "meaning": "Nessie kërkon <strong>Shtegun e kërkesës</strong> në faqen e publikuar dhe kërkon <strong>Tekstin e pritur të përgjigjes</strong> në një përgjigje të suksesshme."
+      },
+      {
+        "term": "Krijo dhe arkivo një biletë sandbox",
+        "meaning": "Nessie krijon një biletë skicë në tabelën e testit përmes faqes së publikuar, e lexon dhe e arkivon. Kjo funksionon vetëm kur faqja e publikuar është e njëjta Nessie ku po punon."
+      },
+      {
+        "term": "Rrjedha e vëzhguar",
+        "meaning": "Dikush tjetër nga ai që shkroi ndryshimin e provon dhe regjistron çfarë ndodhi. Te <strong>Hapi i mundshëm i bllokuar</strong> mund të thuash se mund të <strong>Ka nevojë për një person që klikon</strong>, <strong>Ka nevojë për një pajisje</strong> ose <strong>Ka nevojë për një llogari ose çelës të jashtëm</strong>."
+      }
+    ],
+    "after": [
+      "Kushdo që mund të ndryshojë projektin mund të shtojë një kontroll live. Ndryshimi ose heqja e tij është për pronarët dhe administratorët e ekipit. Një biletë që është tashmë te E përfunduar duhet të rihapet së pari. Një kontroll live e bën biletën të kërkojë verifikim edhe para se projekti të ketë një faqe të publikuar."
+    ]
+  },
+  "liveResults": {
+    "title": "Ekzekuto kontrollin dhe lexo rezultatin",
+    "text": [
+      "Kutia <strong>Verifikimi live</strong> te biletë tregon gjendjen, faqen e publikuar, commit-et e bashkuara dhe të publikuara, dhe rezultatin e secilit kontroll."
+    ],
+    "steps": [
+      "Prit deri sa faqja e publikuar të shërbejë ndryshimin e bashkuar, pastaj zgjidh <strong>Kontrollo përsëri</strong>. Kushdo që mund ta ndryshojë biletën mund ta bëjë këtë.",
+      "Për një rrjedhë të vëzhguar, zgjidh rezultatin, shkruaj <strong>Rezultatin e vëzhguar</strong> dhe zgjidh <strong>Regjistro rezultatin</strong>. Pronarët dhe administratorët e ekipit, dhe agjenti testues i caktuar, mund ta regjistrojnë.",
+      "Nëse një hap është i bllokuar, bëje vetë atë hap, zgjidh <strong>Kontrollo përsëri</strong> dhe regjistro rezultatin e ri."
+    ],
+    "terms": [
+      {
+        "term": "Cakto verifikimin",
+        "meaning": "Projekti nuk ka ende një faqe të publikuar. Biletë mbetet jashtë E përfunduar."
+      },
+      {
+        "term": "Duke pritur publikimin",
+        "meaning": "Faqja ende nuk shërben ndryshimin e bashkuar."
+      },
+      {
+        "term": "Duke pritur verifikimin live",
+        "meaning": "Revizioni i publikuar është konfirmuar. Kontrollet live te Verifikimet duhet ende të kalojnë."
+      },
+      {
+        "term": "Kontrolli live dështoi",
+        "meaning": "Biletë është kthyer te Në punë. Lexo dështimin përpara se të përgatitësh një rregullim."
+      },
+      {
+        "term": "I bllokuar live",
+        "meaning": "Dikush duhet të plotësojë një hap. Biletë mbetet jashtë E përfunduar."
+      },
+      {
+        "term": "I verifikuar live",
+        "meaning": "Kontrollet kaluan dhe biletë mund të kalojë te E përfunduar."
+      }
+    ],
+    "after": [
+      "Pronarët dhe administratorët e ekipit shohin gjithashtu <strong>Regjistrimi i bashkimit dhe testuesi</strong> te biletë. Aty zgjedhin <strong>Agjentin autor</strong> dhe një <strong>Agjent testues i pavarur</strong>, pastaj <strong>Cakto testuesin</strong>. Një agjent që e shkroi ndryshimin nuk mund ta testojë.",
+      "Për një biletë, puna e së cilës nuk u dorëzua përmes një depoje të lidhur, dhe në një projekt me depon Forgejo të vendosur, mund të shkruajnë edhe <strong>Kërkesën e bashkuar për ndryshime në Forgejo</strong> dhe <strong>Commit-in e bashkuar</strong> të plotë, pastaj zgjedhin <strong>Regjistro bashkimin</strong>. Biletë tregon kush e regjistroi dhe thotë <strong>Bashkimi nuk u konfirmua me hostin</strong>."
     ]
   }
 }

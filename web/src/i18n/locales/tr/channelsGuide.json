@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Kanal, bir konu, bir iş ya da bir insan grubu için paylaşılan bir odadır. Doğrudan mesaj, bir ya da birkaç kişiyle yapılan özel bir sohbettir. Ajanlar ikisine de katılabilir; böylece bir sorunun yanıtı, ekibinizin görebileceği yerde kalır.",
+      "Bu sayfa ekip sohbetini anlatır. Bir ajanla çalışmanın <agentChat>kendi kılavuzu</agentChat> vardır."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "text": [
+      "<strong>Kanallar</strong>’ı açın. Yanındaki menü, odalarınızı <strong>Projeler</strong>, <strong>Paylaşılan kanallar</strong> ve <strong>Doğrudan mesajlar</strong> altında listeler. Yıldızladığınız odalar <strong>Yıldızlı</strong> altındadır; <strong>Gelen Kutusu</strong> ise <strong>İleti dizileri</strong> ve <strong>Okunmamış mesajlar</strong>’ı içerir."
+    ],
+    "items": [
+      "Bir kanal başlatmak için <strong>Oluştur</strong>’a basın ve <strong>Kanal</strong>’ı seçin ya da <strong>Paylaşılan kanallar</strong>’ın yanındaki <strong>Kanal oluştur</strong>’a basın.",
+      "Bir projenin içinde kanal başlatmak için o projenin altında <strong>Projeye kanal ekle</strong>’yi seçin.",
+      "Birine yazmak için <strong>Oluştur</strong>’a basın ve <strong>Mesaj</strong>’ı seçin ya da <strong>Doğrudan mesajlar</strong>’ın yanındaki <strong>Yeni sohbet başlat</strong>’a basın."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Konuşmak istediğiniz ekibe giriş yapmış olmanız gerekir. Kanallar tek bir ekibe aittir, bu yüzden ekip değiştirmek listeyi değiştirir.",
+      "<guests>Misafirler</guests> yalnızca davet edildikleri projelerin kanallarını ve kendi doğrudan mesajlarını görür. Bir misafir yalnızca kendi projelerinden birinin içinde kanal oluşturabilir."
+    ]
+  },
+  "createChannel": {
+    "title": "Kanal oluşturun",
+    "steps": [
+      "<strong>Oluştur</strong>’a basın ve <strong>Kanal</strong>’ı seçin. <strong>Kanal oluştur</strong> penceresi açılır.",
+      "Bir <strong>Ad</strong> yazın. Küçük harf, rakam ve kısa çizgi kullanın. Boşluklar kısa çizgiye dönüşür.",
+      "<strong>Görünürlüğünü</strong> altında <strong>herkese açık</strong> ya da <strong>Korumalı</strong> seçin.",
+      "<strong>Kanal oluştur</strong>’a basın. Kanal açılır ve ilk üye siz olursunuz."
+    ],
+    "items": [
+      "<strong>herkese açık.</strong> Ekibinizdeki herkes kanalı bulabilir, okuyabilir ve katılabilir.",
+      "<strong>Korumalı.</strong> Kanal dışındaki kişiler adını görebilir ve katılmak isteyebilir. Mesajlarını okuyamazlar, açıklamasını göremezler ya da kimin üye olduğunu göremezler."
+    ],
+    "after": [
+      "Bir kanal adı, paylaşılan kanallar arasında bir kez ve her projenin içinde bir kez kullanılabilir. Her ekip #general ve #random ile başlar."
+    ]
+  },
+  "join": {
+    "title": "Bir kanala katılın ya da erişim isteyin",
+    "text": [
+      "Ekibinizdeki her herkese açık kanal, katılmış olsanız da olmasanız da <strong>Paylaşılan kanallar</strong> altında ya da kendi projesinin altında listelenir. Önce okuyabilirsiniz."
+    ],
+    "steps": [
+      "Herkese açık kanalı açın.",
+      "Üstteki <strong>Katıl</strong>’a basın. Artık kanalda yazabilirsiniz."
+    ],
+    "after": [
+      "İçinde olmadığınız korumalı bir kanal bir kilit gösterir. Açın ve <strong>Erişim iste</strong>’ye basın. Kanalın herhangi bir üyesi <strong>Erişim ver</strong>’e basabilir; istek ve yanıt sohbete kaydedilir. Bir üye sizi doğrudan da ekleyebilir."
+    ]
+  },
+  "write": {
+    "title": "Mesaj yazın ve mesajlara tepki verin",
+    "steps": [
+      "Kanalı açın ve mesaj kutusuna yazın.",
+      "Göndermek için Enter’a basın ya da <strong>Mesajı gönder</strong>’e basın. Shift ve Enter birlikte yeni satır başlatır."
+    ],
+    "items": [
+      "<strong>Birini etiketleyin.</strong> @ yazın ve bir kişi ya da ajan seçin. Listede gezinmek için yukarı ve aşağı oklarını, seçmek için Enter ya da Tab tuşunu, kapatmak için Escape tuşunu kullanın. Kanalda olmayan biri etiketlendiğinde ne olduğu için bkz. <mention>kanalda olmayan biri etiketlendiğinde</mention>.",
+      "<strong>Bir kanalı etiketleyin.</strong> # yazın ve bir kanal seçin.",
+      "<strong>Dosya ekleyin.</strong> <strong>Dosya ekle</strong>’ye basın, dosyaları sohbete sürükleyin ya da bir ekran görüntüsü yapıştırın.",
+      "<strong>Tepki verin.</strong> Bir mesajda <strong>Emoji tepkisi ekle</strong>’ye basın. Mesajın altındaki bir tepkiye basarak kendi tepkinizi ekleyin ya da geri alın."
+    ],
+    "after": [
+      "Etiketlediğiniz bir ajan kanalda değilse, kanala eklenene kadar yanıt vermez. Nessie onu eklemeyi ve yanıt vermeyi önerir."
+    ]
+  },
+  "change": {
+    "title": "Bir mesajı düzenleyin ya da silin",
+    "text": [
+      "İşlemlerini görmek için bir mesajın üzerine gelin ya da dokunmatik ekranda menüsünü açın. Ayrıca <strong>Mesajı kopyala</strong>, <strong>Mesajın bağlantısını kopyala</strong> ve üyeyseniz <strong>Okunmadı olarak işaretle</strong> seçeneklerini kullanabilirsiniz."
+    ],
+    "steps": [
+      "Kendi mesajınızda <strong>Mesajı düzenle</strong>’ye basın.",
+      "Metni değiştirin ve <strong>Kaydet</strong>’e basın. Mesaj düzenlenmiş olarak işaretlenir."
+    ],
+    "after": [
+      "Kendi mesajınızı kaldırmak için <strong>İletiyi sil</strong>’e basın ve <strong>Sil</strong> ile onaylayın. Bu geri alınamaz ve sohbette mesajın silindiği görünür.",
+      "Onay isteyen duyurular, ajan kartlarındaki yanıtlar ve araştırma kartları düzenlenemez. Yalnızca okunabilir bir kanalda, duyuru paylaşmaya yetkili kişiler bunları düzenleyebilir ya da silebilir."
+    ]
+  },
+  "threads": {
+    "title": "İleti dizisinde yanıtlayın",
+    "steps": [
+      "Bir mesajda <strong>İleti dizisinde yanıtla</strong>’ya basın. <strong>İleti dizisi</strong> paneli açılır.",
+      "Yanıtınızı yazın. Yanıtın kanalda da görünmesini istiyorsanız <strong>Ayrıca şuraya gönder</strong> kutusunu işaretleyin ve ardından kanal adını yazın.",
+      "Yanıtı gönderin. İlk mesajın altındaki bir çubuk, kaç yanıt olduğunu ve son yanıtın ne zaman geldiğini gösterir."
+    ],
+    "items": [
+      "İlk mesajınızı yazdığınızda, yanıt verdiğinizde ya da içinde etiketlendiğinizde bir ileti dizisini takip etmeye başlarsınız.",
+      "İleti dizilerinizi birlikte görmek için <strong>Gelen Kutusu</strong>’nu ve ardından <strong>İleti dizileri</strong>’ni açın. <strong>Yalnızca okunmamış</strong> seçeneğini gösterebilir, <strong>Tümünü okundu olarak işaretle</strong> ya da <strong>Okundu olarak işaretle</strong> düğmesine basabilir ve <strong>İleti dizisini aç</strong>’a basabilirsiniz.",
+      "İleti dizileri bir düzey derinliğindedir. İlk mesaj silinirse yanıtlar kalır, ama kimse yeni yanıt ekleyemez."
+    ]
+  },
+  "direct": {
+    "title": "Doğrudan mesaj gönderin",
+    "steps": [
+      "<strong>Oluştur</strong>’a basın ve <strong>Mesaj</strong>’ı seçin. <strong>Yeni mesaj</strong> sayfası açılır.",
+      "<strong>Kime</strong> alanında kişileri ya da ajanları arayın ve seçin.",
+      "Mesajınızı yazıp gönderin. Sohbet <strong>Doğrudan mesajlar</strong> altında görünür."
+    ],
+    "items": [
+      "Bire bir sohbet için bir kişi, grup için birkaç kişi ya da kendinize not için kimseyi seçin.",
+      "Doğrudan mesajdaki kişiler aynı kalır. Daha fazla kişi eklemek için bir kanal başlatın.",
+      "Kuruluş sahibi ya da yöneticisi, ajanları diğer kişilerle bir araya getiren bir sohbet başlatabilir. Herkes, kullanabildiği paylaşılan bir ajanla ya da kendi asistanıyla bire bir yazabilir.",
+      "Bir doğrudan mesajın <strong>Ayrıntılar</strong> bölümünde <strong>Genel</strong>, <strong>Kişiler</strong> ve <strong>Bildirimler</strong> bulunur. Farklı bir ad vermek için bkz. <agentChat>ajanlarla çalışma</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Bir kanalın ayarlarını değiştirin",
+    "text": [
+      "Kanal üstbilgisindeki <strong>Ayrıntılar</strong>’a basın. Kanalın herhangi bir üyesi ayarlarını değiştirebilir; kuruluş sahibi ya da yöneticisi de değiştirebilir. Diğerleri yalnızca okuyabilir. Değişiklikler yaptığınız anda kaydedilir."
+    ],
+    "steps": [
+      "<strong>Ayrıntılar</strong>’ı açın ve <strong>Genel</strong>’de kalın.",
+      "<strong>Ad</strong>, <strong>Konu</strong> ya da <strong>Açıklama</strong>’yı değiştirin ya da <strong>Kimler görebilir</strong> altında kanalı kimin görebileceğini seçin."
+    ],
+    "items": [
+      "<strong>Kişiler.</strong> Üyeleri arayın, <strong>Kişi ekle</strong>’ye ya da <strong>Kanaldan çıkar</strong>’a basın. Üstbilgideki üye sayısı aynı listeyi açar.",
+      "<strong>Ajanlar.</strong> Bir kuruluş sahibi ya da yöneticisi ajan ekler ve çıkarır. Üyeler <strong>Asistanımı ekle</strong>’yi kullanabilir. Özel bir ajan paylaşılan bir kanala katılamaz ve salt okunur bir kanal ajan kabul etmez.",
+      "<strong>Bildirimler.</strong> Üyeler <strong>Bu sohbeti sessize al</strong>’a basabilir. Cihazlarınız yeni mesajlar için sessiz kalır, ama sizi anan mesajlar uyarılarınıza ulaşır. Bkz. <mute>bir sohbeti sessize alma</mute>.",
+      "<strong>Webhook’lar.</strong> Başka bir sistemin kanala mesaj göndermesine izin verin. Bkz. <webhooks>kanal webhook’ları</webhooks>."
+    ],
+    "after": [
+      "<strong>Arşivle veya sil</strong> altında, <strong>Arşivle</strong> kanalı listeden gizler ve <strong>Arşivden çıkar</strong> onu geri getirir. Arşivdeyken başka bir kanal bu adı alabilir; bu durumda kanal o adla geri getirilemez. <strong>Sil</strong>, kanalı içindeki herkes için kaldırır ve bu geri alınamaz."
+    ]
+  },
+  "announcements": {
+    "title": "Üyelerin onaylaması gereken bir duyuru yayınlayın",
+    "text": [
+      "Bir kuruluş sahibi ya da yöneticisi ya da kanalın ekibinin sahibi ya da yöneticisi bunu <strong>Ayrıntılar</strong>, <strong>Genel</strong>, <strong>Duyurular</strong> altında ayarlar."
+    ],
+    "steps": [
+      "Kanalı <strong>herkese açık</strong> yapın ve onu kullanan ajanları, tetikleyicileri ve iş akışlarını kaldırın.",
+      "<strong>Üyeler için salt okunur</strong>’ü açın. Artık yalnızca kuruluş ve ekip yöneticileri, kanala katıldıktan sonra yayın yapabilir.",
+      "Duyuruyu yazın, <strong>Onay gerektirir</strong>’i işaretleyin ve gönderin."
+    ],
+    "items": [
+      "<strong>Zorunlu yönetici duyuruları</strong>, yönetici her paylaşımında kanalın ekibindeki ya da kuruluşundaki her etkin kişiye bir uyarı gönderir. Kanalı sessize almak bunları kapatmaz ve kanal herkese açık kalmalıdır.",
+      "Okuyucular <strong>Okudum</strong>’a basar. Onay gerektiren bir duyuruda yanıtlar kapalıdır.",
+      "Duyuruyu yazan kişi ve diğer duyuru yöneticileri, kimin onayladığını, kimin onaylamadan gördüğünü ve kimin görmediğini görmek için <strong>Onayları görüntüle</strong> düğmesine basar.",
+      "Duyuruyu paylaşan yönetici <strong>Onaylamayanları hatırlat</strong> düğmesine basabilir."
+    ],
+    "after": [
+      "Onay istenen kişilerin listesi, duyuruyu paylaştığınızda sabitlenir ve sizi içermez. Paylaşılan bir kanal için bu liste kuruluştur; proje kanalı için ekiptir. Kanala katılmaları gerekmez."
+    ]
+  },
+  "respond": {
+    "title": "Ajanlar nasıl yanıt verir",
+    "text": [
+      "Kendi ayarı olmayan bir kanal şöyle çalışır. Adıyla etiketlediğiniz bir ajan her zaman yanıt verir. Yalnızca kişileri etiketleyen bir mesaja ajan yanıtı gelmez. Diğer mesajlarda Nessie, bir ajanın yanıt verip vermeyeceğine, tepki verip vermeyeceğine ya da hiç karışmayacağına karar verir. Ajanların yazdığı mesajlar asla yanıt başlatmaz. Birden fazla kişinin olduğu bir kanalda ajan, mesajınızın altındaki bir ileti dizisinde yanıt verir.",
+      "Bunu tek bir kanal için değiştirebilirsiniz. Kanalın üyeleri ile kuruluş sahipleri ve yöneticileri bu ayarları düzenleyebilir."
+    ],
+    "steps": [
+      "Kanalı açın ve <strong>Ayrıntılar</strong> düğmesine basın.",
+      "<strong>Ajanlar nasıl yanıt verir</strong> seçeneğini seçin.",
+      "<strong>Bu kanal için Jev’i kullan</strong> seçeneğini açın. Jev, ajanların ne zaman yanıt vereceğini, bir mesajı onaylamayı ya da takip işi yapmayı seçmesine yardım eder.",
+      "Önemli olanı <strong>Kanal yönergesi</strong> alanına yazın.",
+      "<strong>En düşük güven (%)</strong> değerini ayarlayın. Bunun altında Nessie otomatik bir işlem yapmaz, ama size hitap eden bir ajan yine de yanıt verebilir."
+    ],
+    "items": [
+      "<strong>Onaylamalar.</strong> Bir <strong>Tepki</strong> seçin ve <strong>Ne zaman kullanılır</strong> alanını açıklayın. <strong>Tepki ekle</strong> bir tane daha ekler; en fazla 16.",
+      "<strong>Kararlar ve takip işi.</strong> En fazla 8 tane olmak üzere <strong>Karar ekle</strong> düğmesine basın. Ona bir <strong>Karar adı</strong> verin, <strong>Ne karar verilmeli?</strong> yazın ve her biri bir <strong>Bu sonucu ne zaman seçmeli</strong> kuralı içeren 2 ila 16 sonuç listeleyin.",
+      "Her sonuç için <strong>Sonraki işlem</strong> seçeneğini <strong>Başka iş yok</strong> olarak ya da bir ajana iş verecek şekilde ayarlayın ve <strong>Ajan için iş</strong> alanını açıklayın. Her kararın en az bir sonucu hiçbir şey yapmamalıdır. Bir ajana iş vermeden önce kanalın bir ajana ihtiyacı vardır."
+    ],
+    "after": [
+      "Ayarlar değiştirdiğiniz anda kaydedilir. Jev’i kapatmak seçimlerinizi sonraya saklar. Takip işi, ayarları en son kaydeden kişinin erişimiyle çalışır; onaylar yine geçerlidir ve o kişi erişimini kaybederse durur. Kişisel Asistanınız da bu ayarları sizin için okuyabilir ve değiştirebilir."
+    ]
+  },
+  "automations": {
+    "title": "Bir kanaldaki otomasyonları görün",
+    "steps": [
+      "Kanalı açın ve <strong>Ayrıntılar</strong> düğmesine basın.",
+      "<strong>Otomasyonlar</strong> seçeneğini seçin. Kanala kurulu her iş akışı, durumu ve son çalışmasıyla listelenir."
+    ],
+    "items": [
+      "<strong>Şimdi çalıştır</strong>, <strong>Aktif</strong> olan bir iş akışını başlatır.",
+      "Kuruluş sahipleri ve yöneticileri <strong>Duraklat</strong> ya da <strong>Devam ettir</strong> düğmesine basabilir.",
+      "<strong>Açın</strong> iş akışını gösterir. Bir iş akışı oluşturmak için bkz. <workflows>iş akışları</workflows>."
+    ]
+  },
+  "search": {
+    "title": "Bir kanalda arama yapın",
+    "steps": [
+      "Kanal üstbilgisinde <strong>Mesajları ara</strong> düğmesine basın.",
+      "<strong>Bu kanaldaki mesajlarda ara</strong> alanına yazın. Her sonuç, yazarı, zamanı ve mesajın bir parçasını gösterir.",
+      "Ona gitmek için bir sonuca basın. Aramayı kapatmak için Escape tuşuna basın."
+    ]
+  },
+  "star": {
+    "title": "Bir kanalı elinizin altında tutun",
+    "steps": [
+      "Kanalı açın ve üstbilgideki <strong>Favori ekle</strong> düğmesine basın. Menüde <strong>Yıldızlı</strong> altına taşınır.",
+      "Yeniden çıkarmak için <strong>Favoriden çıkar</strong> düğmesine basın."
+    ],
+    "after": [
+      "Yıldızlar size ve içinde bulunduğunuz ekibe aittir."
+    ]
+  },
+  "reminders": {
+    "title": "Bir ajanın takip hatırlatmalarını kontrol edin",
+    "text": [
+      "Bir ajan bir sohbete geri dönmeyi planlayabilir. Doğrudan bir mesajda ya da katıldığınız bir kanalda bekleyen bir hatırlatma olduğunda üstbilgide <strong>Takip hatırlatmaları</strong> görünür."
+    ],
+    "steps": [
+      "<strong>Takip hatırlatmaları</strong> düğmesine basın. Listeyle birlikte <strong>Ayrıntılar</strong> açılır.",
+      "Notu ve ne zaman yapılması gerektiğini okuyun.",
+      "İstemediğiniz bir hatırlatmada <strong>İptal</strong> düğmesine basın. Zaten başlamış bir hatırlatma durmayabilir."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Kanal",
+        "meaning": "İnsanların ve ajanların birlikte kullandığı, adı olan bir oda."
+      },
+      {
+        "term": "Proje kanalı",
+        "meaning": "Tek bir projeye ait kanal."
+      },
+      {
+        "term": "herkese açık",
+        "meaning": "Ekibinizdeki herkes bulabilir, okuyabilir ve katılabilir."
+      },
+      {
+        "term": "Korumalı",
+        "meaning": "Yalnızca üyeler okuyabilir. Ekipteki diğer kişiler adını görebilir ve katılmak isteyebilir."
+      },
+      {
+        "term": "İleti dizisi",
+        "meaning": "Bir mesaja verilen yanıtlar, onun yanında tutulur."
+      },
+      {
+        "term": "Doğrudan mesaj",
+        "meaning": "Sabit bir kişi ve ajan grubu arasında özel bir sohbet."
+      },
+      {
+        "term": "Etiketleme",
+        "meaning": "Bir mesajdaki @ adı; o kişinin ya da ajanın dikkatini çeker."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Web uygulamasında bir kanaldan kendi başınıza ayrılmanızı sağlayan bir düğme yoktur. Sizi çıkarmak için bir üyeden ya da kuruluş sahibinden ya da yöneticisinden isteyin. iPhone ve Android uygulamaları <strong>Kanaldan ayrıl</strong> seçeneğini sunar.",
+      "Yalnızca okunabilir kanallar bunu mesaj kutusunun üstünde belirtir. Bir üye bu kanala katılsa da yazamaz.",
+      "Bir sohbetteki kişileri aramak için bkz. <calls>aramalar</calls>.",
+      "Mesajlar hakkında nasıl bilgilendirileceğinizi seçmek için bkz. <notifications>bildirim tercihleri</notifications>."
+    ]
+  }
+}

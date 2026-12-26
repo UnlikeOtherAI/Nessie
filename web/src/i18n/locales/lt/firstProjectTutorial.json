@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Suplanuosite kavinės pavasario meniu lentoje: projektą, lentą, tris užduotis ir vieną iš tų užduočių, kurią atliks agentas."
+    ],
+    "items": [
+      "Turite būti organizacijos savininkas arba administratorius (žr. <roles>Prieigos lygiai</roles>), nes tik jie gali suteikti agentui užduočių įrankius ir taisyklę, kuri jį paleidžia.",
+      "Jums reikia jūsų pačių privataus agento su pasirinktu modeliu. Žr. <firstAgent>Sukurkite savo pirmąjį agentą</firstAgent> ir, kad suprastumėte privataus bei bendro skirtumą, <sharing>Kas gali naudotis ir kas gali keisti</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Sukurkite projektą ir jo lentą",
+    "steps": [
+      "Skiltyje <strong>Projektai</strong> pasirinkite <strong>Naujas projektas</strong>. Atsidaro langas <strong>Sukurkite projektą</strong>.",
+      "Lauke <strong>Pavadinimą</strong> įveskite <strong>Pavasario meniu</strong> ir pasirinkite <strong>Sukurti projektą</strong>. Projektas atsidaro su viena jau sukurta lenta – <strong>Pagrindinę lentą</strong>.",
+      "Sąraše <strong>Projektai</strong>, po <strong>Pavasario meniu</strong>, pasirinkite <strong>Nauja lenta</strong> – pliuso mygtuką šalia <strong>Lentos</strong>. Atsidaro langas <strong>Nauja lenta</strong>.",
+      "Lauke <strong>Pavadinimą</strong> įveskite <strong>Meniu paleidimas</strong>, palikite <strong>Pradėti su numatytaisiais stulpeliais</strong> ir pasirinkite <strong>Sukurti lentą</strong>. Nauja lenta atsidaro su stulpeliais <strong>Atlikti</strong>, <strong>Vykdoma</strong>, <strong>Peržiūra</strong> ir <strong>Atlikta</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Pridėkite tris užduotis ir perkelkite vieną",
+    "steps": [
+      "Lentoje <strong>Meniu paleidimas</strong> pasirinkite <strong>New task</strong>, lauke <strong>Pavadinimą</strong> įveskite <strong>Pasiūlyti tris pavasario patiekalus</strong> ir pasirinkite <strong>Sukurti užduotį</strong>. Užduotis atsiranda skiltyje <strong>Atlikti</strong>.",
+      "Tokiu pačiu būdu pridėkite dar dvi, pavadinimais <strong>Įkainoti naujus patiekalus</strong> ir <strong>Atspausdinti meniu kortelės</strong>. Skiltyje <strong>Atlikti</strong> dabar yra trys kortelės.",
+      "Vilkite kortelę <strong>Įkainoti naujus patiekalus</strong> į <strong>Vykdoma</strong>. Ji lieka ten, o jos būsena dabar tokia pati kaip tos skilties."
+    ],
+    "after": [
+      "Žr. <columns>Stulpeliai</columns>, kad sužinotumėte, ką reiškia kiekvienas stulpelis."
+    ]
+  },
+  "agent": {
+    "title": "3. Nustatykite agentą dirbti su užduotimis",
+    "text": [
+      "Agentas nepradeda dirbti su užduotimi tol, kol neturi įrankių jai naudoti ir taisyklės, kuri nurodo pradėti."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Mano</strong>, pasirinkite savo agentą, tada <strong>Išplėstinė</strong> → <strong>Prieiga</strong>. Skiltyje <strong>Įrankiai ir programėlės</strong>, poskiltyje <strong>Projektai ir užduotys</strong>, įjunkite <strong>Skaityti užduotį</strong>, <strong>Komentuoti užduotį</strong> ir <strong>Perkelti užduotį</strong>. Kiekvienas jungiklis išsaugomas, kai jį paspaudžiate.",
+      "Pasirinkite skirtuką <strong>Paleidikliai</strong>, tada <strong>Pridėti paleidiklį pačiam</strong>. Lauke <strong>Paleidiklio pavadinimas</strong> įveskite <strong>Pavasario meniu užduotys</strong> ir pasirinkite paleidiklio tipą <strong>Užduoties pokytis</strong>. Forma rodo užduočių nustatymus.",
+      "Skiltyje <strong>Darbo projektas</strong> pasirinkite <strong>Pavasario meniu</strong>, o skiltyje <strong>Lenta</strong> – <strong>Meniu paleidimas</strong>. Lauke <strong>Darbo eigos instrukcijos</strong> parašykite: <em>Perskaitykite užduotį. Pridėkite komentarą su trimis pavasario patiekalų idėjomis, po vieną eilutę. Tada perkelkite užduotį į Peržiūra.</em> Pasirinkite <strong>Sukurti paleidiklį</strong>. Paleidiklis rodomas skirtuke <strong>Paleidikliai</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Perduokite užduotį agentui",
+    "steps": [
+      "Grįžkite į <strong>Projektai</strong> → <strong>Pavasario meniu</strong> → <strong>Meniu paleidimas</strong> ir atidarykite <strong>Pasiūlyti tris pavasario patiekalus</strong>. Skiltyje <strong>Vykdytojas</strong> pasirinkite savo agentą. Pasirinkimas išsaugomas iš karto ir darbas prasideda.",
+      "Toje pačioje užduotyje pasirinkite <strong>Atidaryti darbo giją</strong>. Matote, kaip agentas dirba, ir jis ten skelbia savo eigą."
+    ],
+    "after": [
+      "Kortelė <strong>Darbas pradėtas</strong> taip pat atsiranda jūsų pokalbyje su agentu, skiltyje <strong>Vykstantys</strong>. Žr. <started>Kai agentas pradeda dirbti su jūsų užduotimi</started>."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar viskas veikia",
+    "text": [
+      "Užduotis turi naują komentarą su trimis patiekalų idėjomis, o jos kortelė yra skiltyje <strong>Peržiūra</strong>. Jei taip nėra:"
+    ],
+    "items": [
+      "Užduotyje rašoma <strong>Šiam priskyrimui nesukonfigūruotas joks paleidiklis.</strong> Taisyklės nėra arba ji nurodo kitą lentą. Patikrinkite paleidiklio <strong>Darbo projektas</strong> ir <strong>Lenta</strong>, tada skiltyje <strong>Vykdytojas</strong> iš naujo pasirinkite agentą. Žr. <trigger>Pradėkite darbą su užduotimi</trigger>.",
+      "Agentas paleistas, bet nepridėjo komentaro arba neperkėlė kortelės. Patikrinkite tris įrankių jungiklius 3 žingsnyje; žr. <access>Pasirinkite, ką jis gali naudoti</access>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<trigger>Pradėkite darbą su užduotimi</trigger>: pradėkite darbą, kai užduotis patenka į stulpelį, ir pasirinkite, kas ją užbaigia.",
+      "<projectCreate>Sukurkite projektą</projectCreate>: matomumas, nariai ir nustatymai.",
+      "<knowledge>Padėkite savo dokumentus ten, kur jais gali naudotis komanda ir agentai</knowledge>.",
+      "<coding>Leiskite agentui parašyti kodą užduočiai</coding>."
+    ]
+  }
+}

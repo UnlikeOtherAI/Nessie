@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM 与客户渠道"
         },
+        "teamFinance": {
+          "label": "团队财务"
+        },
         "softwareFactory": {
           "label": "软件工厂"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "行业",
           "summary": "密室逃脱、餐厅、建筑师、建筑商、啤酒厂等。"
-        },
-        "teamFinance": {
-          "label": "团队财务"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "解决方案",
       "sales": "销售部门",
       "crm": "CRM 与客户渠道",
+      "teamFinance": "团队财务",
       "softwareFactory": "软件工厂",
       "projectManagement": "项目管理",
       "localAi": "自有 AI 模型",
@@ -161,8 +162,7 @@
       "support": "客户支持",
       "sharedDocuments": "共享文档",
       "employees": "数字员工",
-      "industries": "行业",
-      "teamFinance": "团队财务"
+      "industries": "行业"
     },
     "documentation": {
       "title": "文档"

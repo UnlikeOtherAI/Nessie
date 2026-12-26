@@ -63,6 +63,22 @@
         "<strong>Någon annan ändrade raden först.</strong> Cellen visar det senaste värdet och ett meddelande anger vem som ändrade det. <strong>Använd mitt</strong> sätter tillbaka ditt värde."
       ]
     },
+    "column": {
+      "title": "Ställ in en kolumn",
+      "steps": [
+        "Tryck på <strong>+</strong> i slutet av rubriken för att lägga till en kolumn. För att ändra en, öppna dess meny och välj <strong>Redigera kolumn</strong>. <strong>Infoga en kolumn till vänster</strong> och <strong>Infoga en kolumn till höger</strong> lägger till en bredvid den.",
+        "Skriv <strong>Namn</strong> och välj <strong>Typ</strong>.",
+        "För ett Tal eller Heltal kan du ange en <strong>Enhet</strong>, till exempel £ eller kg, och för ett Tal <strong>Decimaler</strong>, från 0 till 10. För ett Val, lista <strong>Val</strong> med <strong>Lägg till ett val</strong>, och använd pilarna för att ordna dem.",
+        "Under <strong>Vad den innehåller</strong>, beskriv vad som ska stå i kolumnen.",
+        "Slå på <strong>Får inte vara tom</strong> eller <strong>Inga dubbletter</strong> om du behöver dem.",
+        "Tryck på <strong>Lägg till kolumn</strong> eller <strong>Spara</strong>."
+      ],
+      "after": [
+        "Om befintliga rader står i vägen säger Nessie hur många och erbjuder <strong>Visa dessa rader</strong>. En typändring som skulle tömma värden säger det på knappen innan du trycker. Ett val som rader fortfarande använder kan inte tas bort förrän du ändrar de raderna.",
+        "<strong>För agenter</strong> visar, när du redigerar en kolumn, nyckeln som agenter anropar den med.",
+        "<strong>Dölj</strong> i kolumnens meny tar bort den från rutnätet utan att radera den; knappen <strong>Kolumner</strong> visar den igen."
+      ]
+    },
     "filter": {
       "title": "Filtrera, sortera och sammanfatta",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Kolumner</strong> visar och döljer kolumner.",
         "<strong>Sammanfatta</strong> grupperar raderna efter en till tre kolumner och visar för varje grupp <strong>Antal rader</strong> och, om du vill, summor, medelvärden, lägsta eller högsta värde, eller hur många olika värden en kolumn har. Klicka på en grupp för att se dess rader.",
         "<strong>Sök i den här tabellen</strong> hittar rader där någon textkolumn innehåller det du skriver.",
-        "Raden under tabellen kan visa en summa för varje kolumn: <strong>Lägg till en summa</strong>, och välj sedan Ifylld, Tom, Olika värden, Summa, Medelvärde, Lägsta eller Högsta. Den räknar de rader som filtret och sökningen visar."
+        "Raden under tabellen kan visa en summa för varje kolumn: <strong>Lägg till en summa</strong>, och välj sedan Ifylld, Tom, Olika värden, Summa, Medelvärde, Lägsta eller Högsta. Den räknar de rader som filtret och sökningen visar.",
+        "<strong>Datum i ett filter.</strong> En datumkolumn kan också vara <strong>denna vecka</strong>, <strong>denna månad</strong>, <strong>förra månaden</strong> eller <strong>under de senaste… dagarna</strong>.",
+        "<strong>Datum i en sammanfattning.</strong> När du grupperar efter en datumkolumn, välj <strong>per dag</strong>, <strong>per vecka</strong>, <strong>per månad</strong> eller <strong>per år</strong>. Det börjar med per månad."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Om meningen inte är vad du menade trycker du på <strong>Ändra det</strong> och justerar villkoren genom att klicka. <strong>Bygg för hand</strong> öppnar samma byggare utan att ställa några frågor. En fråga läser bara tabellen, så den ändrar aldrig en rad.",
         "Nessie använder ditt teams AI-modell för att göra om frågan till en förfrågan. Modellen får kolumnerna i den här tabellen och i dina andra tabeller, aldrig raderna."
+      ]
+    },
+    "askCode": {
+      "title": "Redigera en fråga som kod",
+      "text": [
+        "Kodredigeraren skriver ut frågan helt. Den kan uttrycka villkor som byggaren inte kan rita, till exempel en grupp inuti en grupp."
+      ],
+      "steps": [
+        "I <strong>Ställ en fråga</strong>, tryck på knappen ⋯ överst i panelen och välj <strong>Redigera som kod (avancerat)</strong>.",
+        "Ändra texten under <strong>Som kod</strong>. Kolumnerna namnges med de nycklar som agenter använder, som visas under <strong>För agenter</strong> när du redigerar en kolumn.",
+        "Tryck på <strong>Använd</strong>. Om något är fel säger meningar under redigeraren vad och var, och inget ändras.",
+        "Tryck på <strong>Kör</strong>."
+      ],
+      "after": [
+        "Om byggaren kan visa din fråga öppnas den med den. Om inte, förblir frågan som kod och <strong>Kör</strong> använder den som den är skriven. <strong>Stäng koden</strong> stänger redigeraren, och <strong>Bygg den manuellt</strong> öppnar byggaren i stället."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Den som kan se en tabell kan ändra dess rader och kolumner. Historik och ångra är skyddsnätet.",
         "För att ändra vem som kan se en tabell öppnar du dess meny <strong>Mer</strong>, väljer <strong>Tabellinställningar</strong> och ändrar <strong>Vem kan se och ändra den</strong>. Att öppna ett projekts tabell för hela teamet erbjuds bara den som kan ändra projektet, och bara en person, aldrig en agent.",
         "En tabell som någon inte kan se syns inte i deras lista. Team ser aldrig varandras tabeller."
+      ]
+    },
+    "manage": {
+      "title": "Hitta, byt namn på, länka till eller ta bort en tabell",
+      "steps": [
+        "Under <strong>Dokument</strong>, öppna <strong>Tabeller</strong> och skriv i <strong>Hitta en tabell efter namn</strong>, och öppna sedan tabellen.",
+        "För att byta namn, tryck på dess namn överst, skriv det nya och tryck på Enter. Namnet kan också ändras under <strong>Mer</strong> → <strong>Tabellinställningar</strong>.",
+        "För att skicka någon dit, välj <strong>Mer</strong> → <strong>Kopiera länk</strong>. De behöver fortfarande åtkomst till tabellen för att öppna den.",
+        "För att ta bort den, välj <strong>Mer</strong> → <strong>Ta bort tabell</strong> och bekräfta."
+      ],
+      "after": [
+        "En borttagen tabell kan återställas i 30 dagar från <strong>Nyligen borttagna</strong>."
       ]
     },
     "agents": {

@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "ما الذي ستفعله",
+    "text": [
+      "ستخطط لقائمة الربيع لمقهى على لوحة: مشروع، ولوحة، وثلاث تذاكر، وإحدى هذه التذاكر تنجزها وكيل."
+    ],
+    "items": [
+      "يجب أن تكون مالك المؤسسة أو مسؤولها (انظر <roles>مستويات الصلاحية</roles>)، لأن هؤلاء وحدهم يستطيعون منح الوكيل أدوات التذاكر والقاعدة التي تبدأ عمله.",
+      "تحتاج إلى وكيل خاص تملكه، مع نموذج مختار. انظر <firstAgent>أنشئ وكيلك الأول</firstAgent>، وللفرق بين الخاص والمشترك، انظر <sharing>من يستطيع استخدامه ومن يستطيع تغييره</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. أنشئ المشروع ولوحته",
+    "steps": [
+      "في <strong>المشاريع</strong>، اختر <strong>New project</strong>. تفتح نافذة <strong>Create a project</strong>.",
+      "اكتب <strong>قائمة الربيع</strong> في <strong>الاسم</strong> واختر <strong>Create project</strong>. يفتح المشروع ومعه لوحة واحدة موجودة بالفعل، هي <strong>Main board</strong>.",
+      "في قائمة <strong>المشاريع</strong>، تحت <strong>قائمة الربيع</strong>، اختر <strong>New board</strong>، وهو زر الإضافة بجانب <strong>اللوحات</strong>. تفتح نافذة <strong>New board</strong>.",
+      "اكتب <strong>إطلاق القائمة</strong> في <strong>الاسم</strong>، واترك <strong>Start with the default columns</strong> كما هو، واختر <strong>Create board</strong>. تفتح اللوحة الجديدة ومعها الأعمدة <strong>للتنفيذ</strong> و<strong>قيد التنفيذ</strong> و<strong>المراجعة</strong> و<strong>Done</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. أضف ثلاث تذاكر وانقل واحدة",
+    "steps": [
+      "في <strong>إطلاق القائمة</strong>، اختر <strong>New task</strong>، واكتب <strong>اقتراح ثلاثة أطباق ربيعية</strong> في <strong>Title</strong>، واختر <strong>Create task</strong>. تظهر التذكرة في <strong>للتنفيذ</strong>.",
+      "أضف تذكرتين أخريين بالطريقة نفسها، بعنوانين <strong>تسعير الأطباق الجديدة</strong> و<strong>Print the menu cards</strong>. يحتوي <strong>للتنفيذ</strong> الآن على ثلاث بطاقات.",
+      "اسحب البطاقة <strong>تسعير الأطباق الجديدة</strong> إلى <strong>قيد التنفيذ</strong>. تبقى هناك، وتصبح حالتها هي حالة ذلك العمود."
+    ],
+    "after": [
+      "انظر <columns>الأعمدة</columns> لمعرفة ما يمثله كل عمود."
+    ]
+  },
+  "agent": {
+    "title": "3. اضبط الوكيل ليعمل على التذاكر",
+    "text": [
+      "لا يبدأ الوكيل العمل على تذكرة قبل أن تكون لديه الأدوات لاستخدامها وقاعدة تقول له أن يبدأ."
+    ],
+    "steps": [
+      "افتح <strong>Admin</strong> → <strong>الوكلاء</strong> → <strong>Mine</strong>، واختر وكيلك، ثم <strong>متقدم</strong> → <strong>Access</strong>. تحت <strong>Tools and apps</strong>، في <strong>Projects & tickets</strong>، فعّل <strong>Read Ticket</strong> و<strong>التعليق على التذكرة</strong> و<strong>نقل التذكرة</strong>. يُحفظ كل مفتاح فور الضغط عليه.",
+      "اختر تبويب <strong>المشغّلات</strong>، ثم <strong>Add a trigger yourself</strong>. في <strong>Trigger name</strong> اكتب <strong>Spring menu tickets</strong>، واختر نوع المشغّل <strong>Ticket change</strong>. يعرض النموذج إعدادات التذكرة.",
+      "اختر <strong>قائمة الربيع</strong> تحت <strong>مشروع العمل</strong> و<strong>إطلاق القائمة</strong> تحت <strong>Board</strong>. في <strong>تعليمات سير العمل</strong>، اكتب: <em>اقرأ التذكرة. أضف تعليقاً فيه ثلاث أفكار لأطباق الربيع، سطر لكل فكرة. ثم انقل التذكرة إلى المراجعة.</em> اختر <strong>Create trigger</strong>. يظهر المشغّل في تبويب <strong>المشغّلات</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. سلّم التذكرة إلى الوكيل",
+    "steps": [
+      "ارجع إلى <strong>المشاريع</strong> → <strong>قائمة الربيع</strong> → <strong>إطلاق القائمة</strong> وافتح <strong>اقتراح ثلاثة أطباق ربيعية</strong>. تحت <strong>Assignee</strong>، اختر وكيلك. يُحفظ الاختيار فوراً ويبدأ العمل.",
+      "في التذكرة نفسها، اختر <strong>Open the work thread</strong>. سترى الوكيل يعمل، ويكتب تقدمه هناك."
+    ],
+    "after": [
+      "تظهر بطاقة <strong>Started work</strong> أيضاً في محادثتك مع الوكيل، تحت <strong>الجارية</strong>. انظر <started>عندما يبدأ وكيل العمل على تذكرتك</started>."
+    ]
+  },
+  "check": {
+    "title": "تحقق أن العملية نجحت",
+    "text": [
+      "للتذكرة تعليق جديد فيه ثلاث أفكار لأطباق، وبطاقتها في <strong>المراجعة</strong>. إذا لم يكن كذلك:"
+    ],
+    "items": [
+      "تقول التذكرة <strong>لم يُعدّ أي مشغّل لهذا التكليف.</strong> القاعدة مفقودة، أو تسمي لوحة أخرى. تحقق من <strong>مشروع العمل</strong> و<strong>Board</strong> في المشغّل، ثم اختر الوكيل مرة أخرى تحت <strong>Assignee</strong>. انظر <trigger>ابدأ العمل من تذكرة</trigger>.",
+      "عمل الوكيل لكنه لم يضف تعليقاً أو لم ينقل البطاقة. تحقق من مفاتيح الأدوات الثلاثة في الخطوة 3؛ انظر <access>اختر ما يحق له استخدامه</access>."
+    ]
+  },
+  "next": {
+    "title": "الخطوات التالية",
+    "items": [
+      "<trigger>ابدأ العمل من تذكرة</trigger>: ابدأ العمل عندما تدخل تذكرة عموداً، واختر ما ينهيه.",
+      "<projectCreate>أنشئ مشروعاً</projectCreate>: الظهور والأعضاء والإعدادات.",
+      "<knowledge>ضع مستنداتك حيث يستطيع الفريق والوكلاء استخدامها</knowledge>.",
+      "<coding>اجعل وكيلاً يكتب شيفرة لتذكرة</coding>."
+    ]
+  }
+}

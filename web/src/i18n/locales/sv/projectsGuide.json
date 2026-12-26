@@ -9,9 +9,9 @@
     "title": "Så hittar du dem",
     "items": [
       "<strong>Projekt</strong> i huvudnavigeringen listar projekten i ditt team. Expandera ett för att nå dess <strong>Översikt</strong>, <strong>Tavlor</strong>, <strong>Dokument</strong>, <strong>Instrumentpaneler</strong> och <strong>Inställningar</strong>.",
-      "<strong>Bläddra bland alla projekt</strong> under listan visar projekt i det aktuella teamet, inklusive offentliga projekt som du inte har gått med i.",
+      "<strong>Bläddra bland alla projekt</strong>, under listan, öppnar sidan <strong>Alla projekt</strong>. Den visar det aktuella teamets offentliga projekt, även dem du inte har gått med i, och de projekt du är med i. Skyddade projekt du inte är med i visas inte, om du inte är organisationsägare eller administratör.",
       "<strong>Nytt projekt</strong>, under listan, och <strong>Skapa ny</strong> → <strong>Projekt</strong> startar båda ett nytt.",
-      "På en telefon använder du det expanderade projektet i <strong>Projekt</strong> för att välja dess avsnitt."
+      "På en telefon använder du det utökade projektet under <strong>Projekt</strong> för att välja dess avsnitt; se <phone>Tavlor och projekt på en telefon</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projekt som delas med ett annat team",
     "text": [
-      "När en tavla i ett projekt delas med ett annat team visas det teamets lilla bild bredvid projektets namn i listor och högst upp i projektet. En tavla du har fått visar bilden av teamet den kommer från."
+      "När en tavla i ett projekt delas med ett annat team visas det teamets lilla bild bredvid projektets namn i listor och överst i projektet. En tavla du har fått visar bilden för teamet den kom från. Delning är något en person gör med avsikt; se <share>Dela en tavla med ett annat team</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Namn, beskrivning och bild",
     "text": [
-      "Under <strong>Inställningar</strong> → <strong>Allmänt</strong> ändrar du projektets <strong>Namn</strong>, <strong>Beskrivning</strong> eller <strong>Projektbild</strong>. Välj en emoji eller ladda upp en bild. Ändringar sparas medan du gör dem."
+      "Ändra projektets <strong>Namn</strong>, <strong>Beskrivning</strong> eller <strong>Projektbild</strong> under <strong>Inställningar</strong> → <strong>Allmänt</strong>. Menyn på projektets rad i <strong>Projekt</strong> öppnar samma sida med <strong>Projektinställningar</strong>. Ändringar sparas när du gör dem."
+    ],
+    "steps": [
+      "Öppna projektets <strong>Inställningar</strong> → <strong>Allmänt</strong>.",
+      "För att byta namn skriver du det nya <strong>Namnet</strong>.",
+      "För en emojibild väljer du <strong>Välj emoji</strong>, eller <strong>Byt emoji</strong> om den redan har en, och väljer en.",
+      "För ett foto väljer du <strong>Ladda upp foto</strong>, eller <strong>Byt foto</strong>. Dra bilden för att placera den, zooma med reglaget och välj <strong>Använd foto</strong>."
+    ],
+    "after": [
+      "Ett projekt har antingen en emoji eller ett foto, inte båda: när du väljer ena ersätts den andra. Foton kan vara PNG- eller JPG-filer, och kvadratiska bilder fungerar bäst."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Verifiering på den driftsatta webbplatsen",
-    "text": "Välj den driftsatta HTTPS-webbplatsen och vid behov en testtavla i teamet i projektinställningarna. Ärendet förblir öppet tills kontrollerna har godkänts."
+    "text": [
+      "Livekontroll håller ett ärende utanför Klart tills en kontroll mot den publicerade webbplatsen har godkänts, så en sammanfogad ändring räknas som klar först när den fungerar där folk använder den."
+    ],
+    "steps": [
+      "Öppna projektets <strong>Inställningar</strong> → <strong>Livekontroll</strong>.",
+      "Under <strong>Publicerad webbplats</strong> anger du HTTPS-adressen till det publicerade API:t. Det måste rapportera vilken revision det kör.",
+      "Om kontroller ska skapa ärenden väljer du ett <strong>Testprojekt (valfritt)</strong> och en <strong>Testtavla</strong>.",
+      "Fyll i <strong>Forgejo-repository</strong> bara om du vill registrera Forgejo-sammanfogningar för hand.",
+      "Välj <strong>Spara</strong>."
+    ],
+    "after": [
+      "För att spara dessa inställningar måste du vara teamägare eller administratör som också kan ändra projektet. När den första webbplatsen har sparats kräver projektet livekontroll. <strong>Rensa mål</strong> tar bort webbplatsen, och ärenden som kräver en kontroll väntar tills du anger en igen."
+    ]
   },
   "qualityReadiness": {
     "title": "Luckor i spårbarhet för programvara och utvecklingssignaler",
     "text": [
       "På programvaruprojekt visar <strong>Översikt</strong> fyra lugna driftkort när något kräver uppmärksamhet — <strong>Kräver din åtgärd</strong>, <strong>Livepuls för utveckling</strong>, <strong>Kund- och produktionstryck</strong> och <strong>Upprepade agentmisstag</strong> (med ett-klicksåtgärderna <strong>Markera som följd</strong> och <strong>Pensionera</strong>) — plus saknade spårbarhetskontroller för felspårning, kraschrapportering (som Sentry), serverövervakning, produktanalys eller kundfeedback, mål för liveverifiering och <code>development.md</code>. Varje rad leder direkt till inställningsskärmen.",
       "Välj <strong>Behövs inte</strong> på punkter som inte gäller, eller dölj kontrollerna för projekt som inte är programvara. Återställ dolda punkter eller slå på kontroller för ett nytt projekt under <strong>Inställningar</strong> → <strong>Allmänt</strong>. Se <cto>CTO & utveckling</cto> för hela guiden om handböcker, retrospektiv och MCP."
+    ]
+  },
+  "star": {
+    "title": "Stjärnmärk ett projekt",
+    "text": [
+      "Stjärnmärkning håller de projekt du använder mest överst i <strong>Projekt</strong>. Stjärnor är dina egna; de ändrar inte vad någon annan ser."
+    ],
+    "steps": [
+      "Under <strong>Projekt</strong> väljer du stjärnan på projektets rad. I appar för telefon och surfplatta öppnar du menyn på raden och lägger till det under <strong>Stjärnmärkt</strong> där.",
+      "Projektet flyttas till <strong>Stjärnmärkt</strong>, ovanför de andra projekten.",
+      "För att ta bort stjärnan öppnar du menyn på projektets rad under <strong>Stjärnmärkt</strong> och väljer att ta bort det från <strong>Stjärnmärkt</strong>."
+    ],
+    "after": [
+      "Ett arkiverat projekt har ingen stjärna."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Bjud in en gäst till ett projekt",
+    "text": [
+      "En gäst är någon utanför teamet som bara arbetar i de projekt du väljer. Teamägare och administratörer kan bjuda in en från projektet; <guests>Bjud in en gäst till utvalda projekt</guests> förklarar vad en gäst kan se."
+    ],
+    "steps": [
+      "Öppna projektets <strong>Inställningar</strong> → <strong>Personer</strong> och välj <strong>Bjud in en gäst</strong>.",
+      "Ange deras e-postadress, kontrollera att rätt projekt är markerade och välj <strong>Skicka inbjudan</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Dela en dator med ett projekt",
+    "text": [
+      "En dator som är ansluten med Nessie Computer kan delas med ett projekt, så att dess medlemmar kan använda den för projektets arbete. <computers>Nessie Computer</computers> förklarar hur man ansluter en."
+    ],
+    "steps": [
+      "Öppna projektets <strong>Inställningar</strong> → <strong>Datorer</strong> och välj <strong>Dela en dator</strong>.",
+      "Välj en av de datorer du anslöt. Den öppnas på sin flik <strong>Personer</strong>. För en dator som någon annan delade med dig som administratör väljer du <strong>Alla datorer</strong> och öppnar den därifrån.",
+      "Under <strong>Projekt</strong> väljer du projektet i <strong>Välj ett projekt</strong> och sedan <strong>Lägg till projekt</strong>."
+    ],
+    "after": [
+      "Att dela en dator med ett projekt låter även teamets administratörer hantera den. För att sluta väljer du <strong>Ta bort</strong> bredvid projektet på samma flik."
+    ]
+  },
+  "liveEvals": {
+    "title": "Lägg till en livekontroll till ett ärende",
+    "steps": [
+      "Öppna ärendet och hitta <strong>Kontroller</strong>.",
+      "Skriv kontrollen under <strong>Ny kontroll</strong>.",
+      "Välj en <strong>Kontrollmetod</strong>.",
+      "Välj <strong>Lägg till kontroll</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Checklista",
+        "meaning": "En vanlig kontroll som en person eller agent bockar av. Det är inte en livekontroll."
+      },
+      {
+        "term": "HTTPS-svar",
+        "meaning": "Nessie begär <strong>Begärd sökväg</strong> på den publicerade webbplatsen och letar efter <strong>Förväntad svarstext</strong> i ett lyckat svar."
+      },
+      {
+        "term": "Skapa och arkivera ett sandlådeärende",
+        "meaning": "Nessie skapar ett tillfälligt ärende på testtavlan via den publicerade webbplatsen, läser det och arkiverar det. Detta fungerar bara när den publicerade webbplatsen är samma Nessie som du arbetar i."
+      },
+      {
+        "term": "Observerat flöde",
+        "meaning": "Någon annan än den som skrev ändringen prövar den och registrerar vad som hände. Under <strong>Möjligt blockerat steg</strong> kan du ange att det kan <strong>Behöver att en person klickar</strong>, <strong>Behöver en enhet</strong> eller <strong>Behöver ett externt konto eller en nyckel</strong>."
+      }
+    ],
+    "after": [
+      "Alla som kan ändra projektet kan lägga till en livekontroll. Att ändra eller ta bort en är för teamägare och administratörer. Ett ärende som redan är Klart måste öppnas igen först. En livekontroll gör att ärendet kräver verifiering även innan projektet har en publicerad webbplats."
+    ]
+  },
+  "liveResults": {
+    "title": "Kör kontrollen och läs resultatet",
+    "text": [
+      "Rutan <strong>Livekontroll</strong> på ärendet visar status, den publicerade webbplatsen, de sammanfogade och publicerade commiterna och resultatet av varje kontroll."
+    ],
+    "steps": [
+      "Vänta tills den publicerade webbplatsen visar den sammanfogade ändringen, och välj sedan <strong>Kontrollera igen</strong>. Alla som kan redigera ärendet kan göra detta.",
+      "För ett observerat flöde väljer du utfallet, skriver det <strong>Observerade resultatet</strong> och väljer <strong>Registrera resultat</strong>. Teamägare och administratörer, och den tilldelade testagenten, kan registrera det.",
+      "Om ett steg är blockerat gör du det steget själv, väljer <strong>Kontrollera igen</strong> och registrerar det nya utfallet."
+    ],
+    "terms": [
+      {
+        "term": "Ställ in verifiering",
+        "meaning": "Projektet har ännu ingen publicerad webbplats. Ärendet stannar utanför Klart."
+      },
+      {
+        "term": "Väntar på driftsättning",
+        "meaning": "Webbplatsen visar ännu inte den sammanfogade ändringen."
+      },
+      {
+        "term": "Väntar på livekontroll",
+        "meaning": "Den publicerade revisionen är bekräftad. Livekontrollerna måste fortfarande godkännas."
+      },
+      {
+        "term": "Livekontroll misslyckades",
+        "meaning": "Ärendet är tillbaka i Pågår. Läs felet innan du förbereder en rättning."
+      },
+      {
+        "term": "Blockerad för livekontroll",
+        "meaning": "Någon måste slutföra ett steg. Ärendet stannar utanför Klart."
+      },
+      {
+        "term": "Verifierad live",
+        "meaning": "Kontrollerna godkändes och ärendet kan flyttas till Klart."
+      }
+    ],
+    "after": [
+      "Teamägare och administratörer ser också <strong>Sammanfogningspost och testare</strong> på ärendet. Där väljer de <strong>Skrivagent</strong> och en <strong>Oberoende testagent</strong>, och sedan <strong>Tilldela testare</strong>. En agent som skrev ändringen kan inte testa den.",
+      "För ett ärende vars arbete inte levererades via ett anslutet repository, och i ett projekt med ett Forgejo-repository inställt, kan de också ange den <strong>Sammanfogade Forgejo-pull requesten</strong> och hela <strong>Sammanfogade commiten</strong>, och sedan välja <strong>Registrera sammanfogning</strong>. Ärendet visar vem som registrerade den och säger <strong>Sammanfogning inte bekräftad av värden</strong>."
     ]
   }
 }

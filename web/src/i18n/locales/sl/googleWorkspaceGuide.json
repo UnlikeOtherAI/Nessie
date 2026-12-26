@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Povežite svoj račun Google, agenti, s katerimi se pogovarjate, pa lahko delajo z Gmailom, Google Calendar, Meetom, Stiki, Drive, Docs, Sheets in Slides v vašem imenu: poiščejo e-pošto in pripravijo osnutek odgovora, preverijo, kdaj ste prosti, preberejo datoteko na Drive ali dodajo vrstice v spreadsheet. Vsako dovoljenje izberete sami. Pošiljanje e-pošte ter spreminjanje dokumenta ali spreadsheeta počaka na vašo odobritev."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Vaše nastavitve</strong> → <strong>Google</strong>: povežite račun, izberite, kaj smejo agenti, in odprite vsak račun.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> ali <strong>Google Slides</strong> → <strong>Poveži</strong>, nato <strong>Upravljaj storitve Google</strong>. Odpre se ista stran.",
+      "V pogovoru: ko agent potrebuje račun ali dovoljenje, ki ga še niste dali, vas kartica z naslovom <strong>Potreben je račun Google</strong> ali <strong>Potrebno dovoljenje</strong> pripelje tja z gumbom <strong>Poveži Google</strong> ali <strong>Upravljaj storitve Google</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Prijava v Google mora biti nastavljena na vašem Nessie. Če stran pravi, da Google ni na voljo, vprašajte tistega, ki ga upravlja.",
+      "Uporabite svoj račun Google. V organizaciji Google Workspace lahko vaš skrbnik omeji, katera dovoljenja lahko dodelite.",
+      "Dovoljenje, označeno z <strong>Še ni na voljo</strong>, na vašem Nessie še ni omogočeno. Kdor ga upravlja, ga mora omogočiti, preden ga kdo lahko dodeli. Drive, Docs, Sheets in Slides privzeto niso omogočeni.",
+      "Vaš osebni pomočnik lahko uporablja Google takoj, ko dodelite dovoljenje. Vsak drug agent potrebuje tudi vklopljena orodja za Google pod <strong>Dostop</strong> na svoji strani."
+    ]
+  },
+  "connect": {
+    "title": "Povežite svoj račun",
+    "steps": [
+      "Odprite <strong>Vaše nastavitve</strong> → <strong>Google</strong>. Če imate že naveden račun in želite drugega, izberite <strong>Poveži Google</strong>.",
+      "Vsako dovoljenje je na začetku vklopljeno. Izklopite tista, ki jih ne želite.",
+      "Izberite <strong>Dodeli izbrana dovoljenja</strong> ali <strong>Dodeli vsa dovoljenja</strong> za vsa razpoložljiva.",
+      "Sprejmite na zaslonu soglasij Google. Vrnete se v Nessie, vaš račun pa je naveden."
+    ],
+    "after": [
+      "Za kasnejšo spremembo dostopa odprite račun. Pod <strong>Dovoljenja</strong> izberite <strong>Dodeli</strong>, da zahtevate dovoljenje pri Googlu, ali <strong>Blokiraj</strong>, da ga v Nessie izklopite brez prekinitve povezave."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Izberite, kateri agenti smejo uporabljati vaš Gmail",
+    "text": [
+      "Gmail ima svoj seznam agentov, poleg vaših dovoljenj. Vaš osebni pomočnik je dovoljen, ko se povežete."
+    ],
+    "steps": [
+      "Odprite <strong>Vaše nastavitve</strong> → <strong>Google</strong>, nato odprite svoj račun.",
+      "Pod <strong>Agenti z dostopom</strong> vklopite vsakega agenta, ki sme uporabljati ta poštni predal. Agent mora imeti vklopljena tudi svoja orodja za Gmail."
+    ],
+    "after": [
+      "Koledar, Meet, Stiki, Drive, Docs, Sheets in Slides nimajo seznama: agent z vklopljenimi orodji za Google jih lahko uporablja v vaših pogovorih."
+    ]
+  },
+  "products": {
+    "title": "Kaj lahko agenti naredijo v vsakem izdelku",
+    "items": [
+      "<strong>Gmail</strong>: iščejo vašo e-pošto, berejo sporočila, niti in priloge, shranijo prilogo v Nessie, pišejo in popravljajo osnutke, jih pošljejo, ko jih odobrite, ter označijo, arhivirajo, označijo kot prebrano ali premaknejo nit v koš.",
+      "<strong>Google Calendar</strong>: naštejejo vaše koledarje, berejo dogodke, vidijo, kdaj ste zasedeni, ustvarijo, spremenijo in prekličejo dogodke ter odgovarjajo na vabila.",
+      "<strong>Google Meet</strong>: ustvarijo povezavo Meet za klic ali za dogodek v koledarju. Glejte <calls>Klici</calls>.",
+      "<strong>Stiki</strong>: poiščejo ime, ki ga omenite, v vaših stikih in imeniku vaše organizacije, da dobijo e-poštni naslov.",
+      "<strong>Google Drive</strong>: iščejo vaše datoteke, vidijo njihove podrobnosti, berejo njihovo besedilo in shranijo kopijo datoteke v Nessie. Nič na Drive ni spremenjeno, premaknjeno, deljeno ali izbrisano.",
+      "<strong>Google Docs</strong>: berejo dokument, ustvarijo novega in dodajo besedilo vanj.",
+      "<strong>Google Sheets</strong>: berejo celice in zavihke, dodajajo vrstice in zamenjujejo vrednosti v območju.",
+      "<strong>Google Slides</strong>: berejo besedilo in opombe govorca v predstavitvi."
+    ],
+    "after": [
+      "Ko je dodeljeno dovoljenje <strong>Preberi svojo e-pošto</strong>, lahko svoj Gmail sami berete v Nessie: na strani računa izberite <strong>Odpri pošto</strong>."
+    ]
+  },
+  "approvals": {
+    "title": "Kaj čaka na vašo odobritev",
+    "items": [
+      "Pošiljanje e-pošte vedno čaka na vas. Nobena nastavitev tega ne izklopi.",
+      "Ustvarjanje dokumenta, dodajanje besedila vanj, dodajanje vrstic in zamenjava celic vsako čakajo na vas. Kartica prikaže točno besedilo ali celice, odobritev pa zapiše prav to.",
+      "Ustvarjanje dogodka koledarja z gosti, spreminjanje seznama gostov dogodka in preklic dogodka čakajo na vas.",
+      "Dogodek brez gostov, sprememba dogodka, ki se ne dotakne seznama gostov, in vaš odgovor na vabilo ne čakajo. Google lahko gostom še vedno sporoči spremembo.",
+      "Pisanje in urejanje e-pošte, ustvarjanje povezave Meet in shranjevanje datoteke v Nessie ne čakajo."
+    ],
+    "after": [
+      "Če želite, da agent brez vprašanja spreminja koledar namesto vas, odprite svoj račun in uporabite <strong>Pomoč pri koledarju</strong> → <strong>Naj agent obravnava koledarska dejanja…</strong>. Izberite <strong>Ukrepaj, kadarkoli vprašam, brez potrditve</strong> ali <strong>Odloči znotraj opombe, ki jo napišem</strong> in opišite, kaj sme odločiti. To velja za vaše zahteve, nikoli za urnike ali avtomatizacije, in nikoli za pošiljanje e-pošte."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Dodeljeno",
+        "meaning": "Google to dovoli, agenti pa to lahko uporabljajo."
+      },
+      {
+        "term": "Blokirano tukaj",
+        "meaning": "Google to dovoli, vi pa ste to v Nessie izklopili. Google ne more odvzeti posameznega dovoljenja, zato račun prekinite, da ga odstranite pri Googlu."
+      },
+      {
+        "term": "Zavrnjeno pri Googlu",
+        "meaning": "Nessie ga je zahteval, vi pa ga na zaslonu Google niste dovolili. Izberite <strong>Vprašaj znova</strong>."
+      },
+      {
+        "term": "Še ni na voljo",
+        "meaning": "Kdor upravlja vaš Nessie, tega ni omogočil, zato ga ni mogoče dodeliti."
+      },
+      {
+        "term": "Potrebna ponovna avtorizacija",
+        "meaning": "Google shranjene prijave ne sprejema več. Prijavite se znova."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Obnovite dostop ali spremenite račune Google",
+    "items": [
+      "Če vaš račun kaže <strong>Potrebna ponovna avtorizacija</strong>, ga odprite in pod <strong>Stanje in podatki</strong> izberite <strong>Ponovno se prijavite v Google</strong>.",
+      "Dovoljenje, označeno z <strong>Blokirano tukaj</strong>, ostane blokirano tudi po novi prijavi v Google. Izberite <strong>Odblokiraj</strong>, da agenti spet lahko uporabljajo.",
+      "Za dodajanje drugega računa odprite <strong>Vaše nastavitve</strong> → <strong>Google</strong> in izberite <strong>Poveži Google</strong>. Če jih je več, agentu povejte, kateri naslov naj uporabi, če to vpraša.",
+      "Če želite, da Nessie preneha uporabljati račun, ga odprite in pod <strong>Stanje in podatki</strong> izberite <strong>Prekini povezavo</strong>. <strong>Delete imported data</strong> je ločeno dejanje, ki odstrani, kar je bilo uvoženo."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Agenti vidijo samo tisto, kar lahko odpre vaš račun Google. Uporabljajo ga, ko jih prosite, ali po urniku, ki ga nastavite sami, in kar preberejo, je prikazano samo vam.",
+      "Povezava pripada vam v ekipi, v kateri ste jo ustvarili. V drugi ekipi se povežite znova.",
+      "Agent bere datoteke do 20 MB kot besedilo. Večja datoteka ali slika prikaže samo svoje podrobnosti. Kopija, shranjena v Nessie, je lahko do 25 MB, prav tako priloga shranjene e-pošte.",
+      "Ena sprememba spreadsheeta je omejena na 500 vrstic, 2.000 celic in 20.000 znakov. En dodatek v dokument je omejen na 20.000 znakov.",
+      "Agenti, ki delajo na nalogi, ne morejo uporabljati vašega Drive, Docs, Sheets ali Slides."
+    ]
+  }
+}

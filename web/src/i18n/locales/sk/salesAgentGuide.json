@@ -48,7 +48,7 @@
   "where": {
     "title": "Kde to nájdete",
     "items": [
-      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Zdieľané</strong>, potom jeho karty <strong>Prístup</strong> a <strong>Nastavenia</strong>.",
+      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Zdieľané</strong>, potom jeho karta <strong>Info</strong> a <strong>Rozšírené</strong> → <strong>Prístup</strong>.",
       "Zdroj: <strong>Dokumenty</strong>, priečinok so zoznamom, potom <strong>Zdieľanie &amp; nastavenia</strong>.",
       "Kanál: <strong>Admin</strong> › <strong>Clients</strong>, potom stránka kanála.",
       "Výsledok: <strong>Clients</strong> › <strong>Odchádzajúce</strong> › <strong>Na kontrolu</strong> a záznamy v <strong>Clients</strong> › <strong>Kontakty</strong> a <strong>Firmy</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Otvorte <strong>Dokumenty</strong> a priečinok, ktorý obsahuje zoznam a váš dokument s ponukou.",
       "Otvorte <strong>Zdieľanie & nastavenia</strong>. Pod <strong>Agenti s prístupom</strong> vyberte agenta a počkajte, kým zmizne <strong>Ukladá sa…</strong>.",
-      "Na karte <strong>Prístup</strong> agenta skontrolujte, že nástroje <strong>Znalostná báza</strong> a <strong>Spreadsheety</strong> sú zapnuté. Bez nich agent nemôže otvoriť priečinok, ktorý dostal."
+      "V časti agenta <strong>Rozšírené</strong> → <strong>Prístup</strong> skontrolujte, či sú zapnuté nástroje <strong>Znalostná báza</strong> a <strong>Spreadsheety</strong>. Bez nich agent nemôže otvoriť priečinok, ktorý dostal."
     ],
     "after": [
       "Zdieľajte iba jeden priečinok, ktorý úloha potrebuje, nie celý priestor. Agent vidí iba to, čo mu zdieľate."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Nechajte ho skúmať",
     "text": [
-      "Na karte <strong>Prístup</strong> agenta vyhľadajte nástroje pre <strong>web</strong> a zapnite <strong>Webové vyhľadávanie</strong> a <strong>Webové načítanie</strong>. To stačí na čítanie webových stránok firiem, adresárov a verejných obchodných registrov."
+      "V časti agenta <strong>Rozšírené</strong> → <strong>Prístup</strong> vyhľadajte nástroje pre slovo <strong>web</strong> a zapnite <strong>Webové vyhľadávanie</strong> a <strong>Webové načítanie</strong>. To stačí na čítanie firemných webov, adresárov a verejných obchodných registrov."
     ],
     "after": [
       "Webová stránka, ktorá vyžaduje prihlásenie alebo nezobrazuje svoj obsah pri jednoduchom načítaní, potrebuje prehliadač. To je samostatný grant od vlastníka alebo správcu organizácie; pozri <browsers>Agenti s prehliadačmi</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Nechajte ho uchovávať to, čo nájde",
     "steps": [
-      "Na karte <strong>Prístup</strong> agenta nájdite sekciu <strong>DeepCRM</strong>.",
+      "V časti agenta <strong>Rozšírené</strong> → <strong>Prístup</strong> nájdite sekciu <strong>DeepCRM</strong>.",
       "Zapnite skupiny pre čítanie záznamov a pre vytváranie a aktualizáciu záznamov a poznámok. Mazanie nechajte vypnuté.",
       "Nástroj označený <strong>Vypnuté, kým ho vlastník alebo správca neudelí</strong> potrebuje jedného z nich, aby ho zapol."
     ],

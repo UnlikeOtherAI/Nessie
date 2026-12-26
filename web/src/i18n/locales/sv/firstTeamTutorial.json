@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du ställer in teamet för en påhittad designstudio, Juniper Studio. När du är klar har ditt team ett eget namn och en egen bild, två kollegor har blivit inbjudna, en av dem är administratör, och din profil visar ditt foto och det namn som agenter kallar dig."
+    ],
+    "items": [
+      "Ett Nessie Cloud-konto som äger organisationen, till exempel det du just har registrerat dig med. Se <signUp>Kom igång med Nessie Cloud</signUp>.",
+      "E-postadresserna till två kollegor.",
+      "En kvadratisk bild för teamet och ett foto av dig själv, som PNG- eller JPEG-filer. Teambilden får vara högst 1 MB."
+    ]
+  },
+  "name": {
+    "title": "1. Ge teamet ett namn",
+    "text": [
+      "Ditt namn och din bild visar för kollegor vilket team de har gått med i. Bara organisationsägare och administratörer kan ändra dem."
+    ],
+    "steps": [
+      "Välj <strong>Admin</strong> i den vänstra listen, sedan <strong>Personer</strong>. Under <strong>Personer och organisation</strong> väljer du <strong>Team</strong> och trycker på ditt team. Fliken <strong>Allmänt</strong> öppnas.",
+      "Skriv <strong>Juniper Studio</strong> under <strong>Teamnamn</strong> och tryck på Enter. Sidan säger <strong>Sparad</strong>.",
+      "Under <strong>Teamavatar</strong> trycker du på <strong>Ladda upp bild</strong> och väljer din teambild. Den nya bilden visas bredvid knappen."
+    ],
+    "after": [
+      "Teamväxlaren visar nu Juniper Studio och dess bild."
+    ]
+  },
+  "invite": {
+    "title": "2. Bjud in två kollegor",
+    "text": [
+      "Ange vad nya medlemmar får öppna innan du bjuder in någon. Medlemmar kan alltid använda Dokument och Kanaler."
+    ],
+    "steps": [
+      "Välj <strong>Admin</strong>, sedan <strong>Personer</strong>. På fliken <strong>Medlemmar</strong> öppnar du <strong>Standardinställningar för teamavsnitt</strong> och sätter <strong>Dev</strong> till <strong>Neka</strong>, eftersom ingen på studion skriver programvara. Lämna de andra avsnitten som de är.",
+      "Tryck på <strong>Bjud in personer</strong> och välj <strong>Bjud in via e-post</strong>. Skriv <strong>sam@example.com</strong> under <strong>E-post</strong>, med din kollegas riktiga adress, skriv sedan <strong>Sam</strong> under <strong>Namn (valfritt)</strong> och tryck på <strong>Skicka inbjudan</strong>. Ett meddelande säger <strong>Inbjudan skickad</strong>.",
+      "Bjud in din andra kollega på samma sätt, med deras adress och namnet <strong>Priya</strong>.",
+      "Öppna fliken <strong>Väntande inbjudningar</strong>. Båda inbjudningarna visas tills dina kollegor godkänner dem via e-post."
+    ]
+  },
+  "admin": {
+    "title": "3. Gör en kollega till administratör",
+    "text": [
+      "Personer du bjuder in blir medlemmar. Sam ska hjälpa dig att driva teamet, så Sam blir administratör. Gör detta när Sam har godkänt inbjudan."
+    ],
+    "steps": [
+      "Tryck på Sam på fliken <strong>Medlemmar</strong>.",
+      "Under <strong>Roll</strong> väljer du <strong>Admin</strong>. Ändringen sparas när du väljer den."
+    ],
+    "after": [
+      "Sams rad under <strong>Medlemmar</strong> visar nu <strong>Admin</strong>. Priya förblir <strong>Medlem</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Ställ in din profil",
+    "steps": [
+      "Öppna din kontomeny och välj <strong>Dina inställningar</strong>, sedan <strong>Profil</strong> om den inte redan är öppen.",
+      "Under ditt foto trycker du på <strong>Byt foto</strong> (det står <strong>Ladda upp foto</strong> om det inte finns något), väljer din fil, placerar den och trycker på <strong>Spara foto</strong>. Ditt nya foto visas.",
+      "Under <strong>Hur du visas</strong> skriver du vad agenter ska kalla dig under <strong>Namn eller tilltalsform</strong>, till exempel <strong>Alex</strong>, och trycker på <strong>Spara</strong>. Sidan säger <strong>Sparad.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Teamväxlaren visar <strong>Juniper Studio</strong> med din bild. <strong>Admin</strong> → <strong>Personer</strong> listar dig, och listar Sam och Priya när de har godkänt."
+    ],
+    "items": [
+      "En inbjudan skickades inte eftersom Nessie begär betalning eller säger att alla platser är använda: se <seats>Platser och inbjudningar</seats>.",
+      "En inbjudan visar <strong>Väntar på att en organisationsadministratör ska godkänna den.</strong>: din inloggningsleverantör måste godkänna den först. Se <approval>Inbjudningar som väntar på godkännande</approval>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<firstChannel>Starta en kanal, prata, svara i en tråd och ring</firstChannel>.",
+      "<roles>Välj rätt behörighetsnivå</roles> förklarar varje roll och alla avsnittsinställningar.",
+      "<teams>Team och din organisation</teams> beskriver organisationens namn, logotyp, färger och fler team.",
+      "<yourSettings>Dina inställningar</yourSettings> beskriver aviseringar, utseende och anslutna konton."
+    ]
+  }
+}

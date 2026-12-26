@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je laat een klein model draaien op je eigen Mac of Windows-pc met Ollama, kiest het voor één privéagent, en controleert of je computer het antwoord heeft geschreven. Nessie stuurt nog steeds het verzoek, dus wat de agent ervoor moet lezen, reist naar je computer."
+    ],
+    "items": [
+      "Een computer die al met Nessie Computer aan je team is gekoppeld en aan staat. Zie <firstComputer>Een Nessie Computer koppelen</firstComputer>.",
+      "Genoeg vrije schijfruimte en geheugen voor het model. Het voorbeeld, <code>qwen3:8b</code>, is een download van ongeveer 5 GB.",
+      "Een eigen privéagent. Deze handleiding noemt hem <strong>Café-helper</strong>. Om er een te maken, zie <firstAgent>Maak je eerste agent</firstAgent>.",
+      "AI op eigen computers van mensen is toegestaan in je organisatie. Een eigenaar of beheerder van de organisatie zet dit één keer aan: zie <allow>AI op eigen computers van mensen toestaan</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Laat het model draaien",
+    "steps": [
+      "Installeer Ollama op je verbonden computer via de <ollama>downloadpagina van Ollama</ollama> en open het. Ollama draait daarna op de achtergrond.",
+      "Open Terminal op een Mac of PowerShell op Windows, typ <code>ollama pull qwen3:8b</code> en druk op Enter. Het model wordt gedownload, en het commando meldt succes wanneer het klaar is."
+    ]
+  },
+  "offer": {
+    "title": "2. Controleer of Nessie Computer het ziet",
+    "steps": [
+      "Open Nessie Computer, kies bovenaan je team en open het tabblad <strong>AI</strong>.",
+      "Zoek onder <strong>Modelservers</strong> naar <strong>Ollama</strong>. Die toont <strong>Online</strong>, het adres op deze computer en <code>qwen3:8b</code>. Je hoeft het niet toe te voegen: Nessie Computer vindt Ollama op de gebruikelijke poort."
+    ],
+    "after": [
+      "Ontbreekt het model, druk dan op <strong>Verbindingen controleren</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Kies het voor één agent",
+    "steps": [
+      "Open in Nessie <strong>Admin</strong> → <strong>Agents</strong> → <strong>Mijn</strong> en selecteer <strong>Café-helper</strong>. De pagina van de agent opent op het tabblad <strong>Info</strong>.",
+      "Open onder <strong>Model</strong> het modelveld en typ <code>qwen3</code>. Het model verschijnt onder <strong>Jouw computers</strong>.",
+      "Selecteer het. De keuze wordt meteen opgeslagen, en alleen deze agent verandert."
+    ]
+  },
+  "talk": {
+    "title": "4. Praat met de agent",
+    "steps": [
+      "Druk op <strong>Gesprek openen</strong> op de pagina van de agent. Een groene stip naast de naam van de agent bovenaan zegt <strong>Lokaal model online</strong> wanneer je er met de muis naartoe gaat.",
+      "Typ “Schrijf een korte krijtbordregel voor de worteltaart van vandaag, £3 per punt.” en stuur het. De agent antwoordt. Het eerste antwoord kan langer duren terwijl het model laadt."
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "Typ direct na het antwoord <code>ollama ps</code> in hetzelfde terminalvenster. Het toont <code>qwen3:8b</code> als geladen, omdat je computer het net heeft gedraaid. Een agent die op een model op je computer is ingesteld, valt nooit terug op een cloudmodel, dus het antwoord kwam van daar."
+    ],
+    "items": [
+      "Het model staat niet onder <strong>Jouw computers</strong>. Controleer of de computer aan staat met Nessie Computer en of Ollama open is, en of AI op eigen computers van mensen is toegestaan. Druk daarna op <strong>Verbindingen controleren</strong> op het tabblad <strong>AI</strong> en laad de pagina van de agent opnieuw.",
+      "Er komt geen antwoord en de stip naast de naam van de agent wordt rood, met <strong>Lokaal model offline</strong> wanneer je er met de muis naartoe gaat. Open Ollama en Nessie Computer op die computer, en zie <words>Wat de woorden betekenen</words>."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "<share>Laat je team het model gebruiken</share>.",
+      "<server>Koppel een andere modelserver</server>.",
+      "<models>Vergelijk modellen en let op de kosten</models>."
+    ]
+  }
+}

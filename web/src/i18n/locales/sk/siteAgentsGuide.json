@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Na čo slúžia agenti stránok",
+    "text": [
+      "Agent stránky je chatovací asistent, ktorý pridáte na webovú stránku alebo webový produkt. Pomáha človeku so stránkou, na ktorej je: môže ju vysvetliť, vyplniť polia a používať jej ovládacie prvky, kým on sleduje.",
+      "Každá stránka má vlastného agenta a vlastné nastavenie a na stránku pridáte jeden riadok skriptu."
+    ]
+  },
+  "where": {
+    "title": "Kde ich nájdete",
+    "text": [
+      "Prepnite sa na tím, ktorý bude vlastniť agenta stránky, otvorte <strong>Admin</strong> a vyberte <strong>Agenti stránok</strong>. Je to tiež karta vedľa vašich agentov. Zoznam ukazuje každý <strong>Názov produktu</strong>, <strong>Adresu stránky</strong> a <strong>Stav</strong>."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "items": [
+      "Musíte byť vlastník alebo správca organizácie. Každý agent stránky patrí tímu, ktorý ste zvolili.",
+      "Potrebujete stránku obsluhovanú cez HTTPS, ktorej stránky a politiku bezpečnosti obsahu môžete meniť.",
+      "Ľudia, ktorí používajú chat, potrebujú účet Nessie a tím, pokiaľ váš produkt nezaručuje za vlastných návštevníkov. To je opísané nižšie."
+    ]
+  },
+  "add": {
+    "title": "Pridajte agenta stránky",
+    "steps": [
+      "V <strong>Agenti stránok</strong> vyberte <strong>Pridať agenta stránky</strong>.",
+      "Zadajte <strong>Názov produktu</strong>, 2 až 80 znakov. Chat návštevníkov pozná agenta pod týmto názvom.",
+      "Zadajte <strong>Adresu stránky</strong>: presný pôvod vašej stránky, ako je opísané v časti Ktoré adresy fungujú.",
+      "Zapnite <strong>Dostupné v Nessie</strong>, ak má váš tím chatovať s týmto agentom aj v Nessie a dávať mu nástroje alebo plány. <strong>Otvoriť agenta</strong> vás potom zavedie k jeho nastaveniam.",
+      "Pridajte <strong>Poznámky k nastaveniu</strong>, ak si chcete poznačiť informácie o stránke pre správcov. Chat na vašej stránke ich nečíta.",
+      "Vyberte <strong>Uložiť nastavenie</strong>. Ak ho neskôr chcete zmeniť, otvorte agenta, upravte <strong>Nastavenie produktu</strong> a vyberte <strong>Uložiť zmeny</strong>."
+    ],
+    "after": [
+      "Uloženie nespúšťa skúšobnú verziu ani predplatné."
+    ]
+  },
+  "install": {
+    "title": "Vložte skript na svoju stránku",
+    "steps": [
+      "Otvorte agenta stránky a nájdite <strong>Inštalovať na vašu stránku</strong>.",
+      "Skopírujte <strong>Inštalačný skript</strong>. Vyzerá ako riadok nižšie, s vaším vlastným identifikátorom inštalácie namiesto zástupného textu.",
+      "Pridajte ho na stránky, kde majú mať ľudia možnosť požiadať o pomoc, a potom načítajte jednu z týchto stránok."
+    ],
+    "after": [
+      "Skript predvolene zobrazuje vlastné tlačidlo, ktoré otvorí chat. Ak chcete chat umiestniť do vlastného prvku, pridajte <code>data-mount</code> s identifikátorom tohto prvku a <code>data-launcher=\"false\"</code>. Skript sa dá načítať na ľubovoľnom počte stránok; každé nové úplné načítanie stránky spustí nový chat."
+    ]
+  },
+  "address": {
+    "title": "Ktoré adresy fungujú",
+    "items": [
+      "Použite presný pôvod: <code>https://</code>, názov hostiteľa a port, len ak nie je obvyklý.",
+      "Vynechajte cesty, reťazce dotazu a zástupné znaky. Koncová lomka je prijatá.",
+      "Každá subdoména je samostatná adresa. Skript zaregistrovaný pre jednu z nich nefunguje na inej.",
+      "Adresa musí používať HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Povoľte to vo svojej politike bezpečnosti obsahu",
+    "text": [
+      "Ak vaša stránka posiela politiku bezpečnosti obsahu, musí povoliť skript, jeho pripojenie k API a rámec chatu. Na Nessie Cloud to znamená tieto položky:"
+    ],
+    "after": [
+      "Tlačidlo chatu tiež používa vložené štýly, takže politika, ktorá ich zakazuje, ich musí povoliť, aby sa tlačidlo zobrazilo správne. Keď hostujete Nessie sami, použite adresy vášho vlastného API a webovej aplikácie."
+    ]
+  },
+  "signIn": {
+    "title": "Ako sa návštevník prihlási",
+    "steps": [
+      "Návštevník otvorí chat a vidí <strong>Prihláste sa, ak chcete použiť chat.</strong> Vyberie <strong>Prihlásiť sa</strong>.",
+      "V okne <strong>Pripojiť chat Nessie</strong> sa prihlási cez UnlikeOtherAI, vyberie <strong>Tím</strong> a zvolí <strong>Pokračovať</strong>.",
+      "Vráti sa na stránku a môže položiť svoju otázku."
+    ],
+    "after": [
+      "Vaša stránka nikdy nedostane jeho prihlasovacie údaje ani profil. Stránka, ktorej vlastné prihlásenie funguje s Nessie, môže odovzdať tím, ktorý si osoba už zvolila, takže tieto kroky preskočí. Vaši vývojári musia vytvoriť toto prepojenie."
+    ]
+  },
+  "visitors": {
+    "title": "Pustite návštevníkov vlastného produktu",
+    "text": [
+      "Návštevníci bez účtu Nessie môžu dostať pomoc so stránkou, keď ich váš produkt už overil. To dá prácu vašim vývojárom: server produktu musí podpisovať krátkodobé tokeny súkromným kľúčom, ktorý zodpovedá verejnému kľúču, ktorý tu registrujete."
+    ],
+    "steps": [
+      "Prihláste sa do Nessie cez UnlikeOtherAI ako správca a otvorte agenta stránky.",
+      "V časti <strong>Overení návštevníci produktu</strong> zadajte <strong>Nepriehľadný odkaz na nájomcu produktu</strong>: 16 až 128 písmen, číslic, pomlčiek alebo podčiarkovníkov, ktoré zastupujú zákazníka vo vašom produkte.",
+      "Vložte <strong>Verejný podpisový kľúč (JWK)</strong>, verejný kľúč RSA.",
+      "Vyberte <strong>Autorizovať návštevníkov produktu</strong>."
+    ],
+    "after": [
+      "Kredity AI vášho tímu platia za týchto návštevníkov. Dostávajú pomoc so stránkou a ich rozhovory uchováva Nessie. Keď Nessie oznámi, že autorizáciu treba obnoviť, obnovte ju. <strong>Vypnúť návštevníkov produktu</strong> to ukončí."
+    ]
+  },
+  "abilities": {
+    "title": "Čo agent môže urobiť na stránke",
+    "items": [
+      "Prečítať, čo je na aktuálnej stránke vidieť, a nasledovať viditeľné odkazy na tej istej stránke.",
+      "Vyplniť polia a používať tlačidlá a ďalšie ovládacie prvky, jeden krok za druhým.",
+      "Používať akcie, ktoré pre túto stránku zaregistrovali vaši vývojári.",
+      "Ukázať človeku obrázok aktuálneho zobrazenia. Samotný asistent obrázok nevidí."
+    ],
+    "after": [
+      "Pracuje s vlastným prístupom návštevníka k vašej stránke. Vynecháva skryté, súkromné polia, polia pre heslá a platobné karty. Nemôže čítať stránky, na ktorých človek nie je, ani priamo volať váš server. Že niečo urobil na stránke, ešte neznamená, že to váš produkt uložil, preto požiadajte ľudí, aby skontrolovali dôležité zmeny."
+    ]
+  },
+  "teaching": {
+    "title": "Naučte ho postup",
+    "text": [
+      "Vlastník organizácie alebo správca tímu, ktorý vlastní agenta stránky, ho môže naučiť, ako na stránke urobiť prácu. Rozhovory ostatných ľudí potom používajú uložené postupy."
+    ],
+    "steps": [
+      "Otvorte chat na svojej stránke, prihlásený s tímom, ktorý agenta vlastní. Uvidíte <strong>Učenie je zapnuté. Postupy sa pred uložením kontrolujú na súkromné údaje.</strong>",
+      "Vysvetlite prácu a požiadajte asistenta, aby si zapamätal, ako ju robiť.",
+      "Prečítajte si kroky, ktoré navrhne, a potom vyberte <strong>Uložiť postup</strong>."
+    ],
+    "after": [
+      "Nessie najprv skontroluje text na súkromné údaje. Ak ho nedokáže urobiť bezpečným, zobrazí <strong>Tento postup sa nedal uložiť. Odstráňte súkromné údaje a skúste to znova.</strong> Uložený postup opisuje ovládacie prvky a kroky, nie zákazníkov ani záznamy. Keď sa zmenia akcie na stránke, naučte ho postup znova."
+    ]
+  },
+  "pays": {
+    "title": "Kto platí za využitie AI",
+    "items": [
+      "Pre prihláseného používateľa Nessie platí tím, ktorý si zvolil, podľa svojich vlastných pravidiel pre modely a kredity.",
+      "Za návštevníkov vášho vlastného produktu platí tím, ktorý ich autorizoval.",
+      "Kontrola postupu pred uložením tiež využíva platené požiadavky AI, aj keď je zamietnutá.",
+      "Ak kredity dôjdu, chat zobrazí správu o fakturácii. Niekto, kto spravuje fakturáciu, môže pridať kredity a ostatní členovia ich môžu požiadať."
+    ],
+    "after": [
+      "Jedna relácia môže pri jednom agentovi stránky za desať minút urobiť 60 požiadaviek a kontrol postupov. Jedna požiadavka môže mať až 24 krokov."
+    ]
+  },
+  "remove": {
+    "title": "Odstrániť agenta stránky",
+    "steps": [
+      "Otvorte agenta stránky a vyberte <strong>Odstrániť nastavenie</strong>.",
+      "Potvrďte tlačidlom <strong>Odstrániť nastavenie</strong>."
+    ],
+    "after": [
+      "Tým sa odstráni agent stránky aj jeho nastavenie a inštalačný skript sa prestane pripájať. Odstráňte aj skript zo svojej stránky."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Agent stránky",
+        "meaning": "Jeden agent a jeho nastavenie pre jednu stránku."
+      },
+      {
+        "term": "Inštalačný skript",
+        "meaning": "Riadok kódu, ktorý umiestni chat na vašu stránku. Identifikátor v ňom určuje nastavenie a sám osebe neudeľuje prístup."
+      },
+      {
+        "term": "Pôvod",
+        "meaning": "Začiatok webovej adresy: protokol, názov hostiteľa a port, bez cesty."
+      },
+      {
+        "term": "Postup",
+        "meaning": "Uložené všeobecné kroky na vykonanie práce na vašej stránke."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Pre ľudí prihlásených do Nessie vydrží chat počas relácie prehliadača a Nessie neuchováva prepis.",
+      "Chat na vašej stránke nepoužíva dokumenty, pamäť, nástroje ani súkromné pokyny agenta, a to ani vtedy, keď je agent dostupný v Nessie.",
+      "Samostatný agent stránky pre každý produkt udržiava ich nastavenie a prístup oddelene."
+    ]
+  }
+}

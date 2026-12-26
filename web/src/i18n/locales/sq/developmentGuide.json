@@ -75,7 +75,7 @@
       "Përshkruani detyrën nën <strong>Çfarë duhet të bëjë Codex?</strong> dhe shtypni <strong>Nis</strong>.",
       "Dialogu shfaq <strong>Duke nisur Codex në …</strong>, pastaj hap seancën. Dërgoni vazhdime, shtypni <strong>Ndërpre</strong> për të ndaluar një radhë, dhe <strong>Mbyll</strong> për ta përfunduar, si me çdo seancë tjetër."
     ],
-    "assistant": "Zgjidhni modelin e Asistentit personal te <strong>Cilësimet → Modeli</strong> i tij. Nëse ai model funksionon në një host lokal, kontrolloni që hosti të jetë në linjë. Dialogu i nisjes përdor Codex në kompjuterin e zgjedhur. Nëse nisja kërkon miratim ose Nessie nuk mund të tregojë nëse Codex filloi, zgjidhni <strong>Hap bisedën</strong> dhe kontrolloni përgjigjen e asistentit para se të provoni përsëri.",
+    "assistant": "Zgjidhni modelin e Asistentit Personal te <strong>Rreth → Modeli</strong>. Nëse ai model punon në një host lokal, kontrolloni që host-i është online. Nëse seanca e kodimit kërkon miratim ose Nessie nuk mund të thotë nëse ka filluar, zgjidhni <strong>Hap bisedën</strong> dhe kontrolloni përgjigjen e asistentit para se ta nisni përsëri.",
     "before": "Lejoni Asistentin tuaj personal në kompjuter te <strong>Agjentët</strong>. Nëse <strong>Seancë e re</strong> nuk është e disponueshme, ndiqni mesazhin në faqen e kompjuterit. Riktheni në linjë një kompjuter jashtë linje, rifilloni një kompjuter të pezulluar në Nessie Computer ose shtoni një dosje të lejuar nëse mungon. Nëse kërkesa e nisjes nuk arriti te Nessie dhe dialogu ofron <strong>Provo përsëri</strong>, përdoreni për të riprovuar të njëjtën kërkesë. Nëse kompjuteri nuk mund ta hapë dosjen, korrigjoni nëndosjen ose zgjidhni një dosje tjetër dhe niseni seancën përsëri."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Skeda Personat e një kompjuteri në Nessie: një ndërrues për gjithë ekipin, pronari dhe një person me Mund ta përdorë, dhe një projekt.",
       "caption": "Personat vendos kush mund ta përdorë kompjuterin; Agjentët vendos cilët agjentë."
     }
+  },
+  "unattended": {
+    "title": "Lejoni agjentët të punojnë tiketat kur jeni larg",
+    "text": [
+      "Ndezja e një agjenti për një kompjuter është leja për të punuar tiketat atje. Nuk ka leje të veçantë për t’u dhënë dhe asgjë tjetër për t’u rinovuar."
+    ],
+    "steps": [
+      "Hapni kompjuterin te <strong>Admin</strong> › <strong>Kompjuterët</strong> dhe zgjidhni <strong>Agjentët</strong>.",
+      "Ndizni agjentin që punon tiketat tuaja.",
+      "Konfiguroni rrjedhën e tiketave në tabelën e projektit me <strong>Konfiguro me Menaxherin e projektit</strong>.",
+      "Për ta ndalur agjentin të punojë në atë kompjuter, fikeni përsëri. Ai nuk dërgon më komanda atje dhe mbyll seancat e tiketave në kompjuter."
+    ],
+    "after": [
+      "Puna e tiketave ekzekutohet me llogarinë e kompjuterit, me hyrjet e asaj llogarie në Git dhe në kodim. Pyetjet inxhinierike dhe miratimet vijnë akoma te ju, përveç nëse pronari i kompjuterit ka lejuar agjentin e tiketave t’i përgjigjet pyetjeve të veta. Fikja e agjentit është mënyra për ta ndaluar: asgjë nuk e ndal punën e tiketave pas një numri orësh ose një shume shpenzimesh.",
+      "Lista <strong>Qasja e përhershme</strong> te skeda <strong>Aktiviteti</strong> e një kompjuteri mban vetëm regjistrimet e mëparshme. Nuk keni nevojë të vendosni asgjë atje."
+    ]
   }
 }

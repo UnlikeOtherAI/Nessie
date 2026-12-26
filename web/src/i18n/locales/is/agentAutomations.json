@@ -6,12 +6,11 @@
       "<strong>Spurðu í samtalinu.</strong> Segðu umboðsmanni hvað hann á að gera og hvenær — „alla mánudaga klukkan 8:00, taktu saman verkmiðana frá síðustu viku“ — og hann vistar tímaáætlunina sjálfur.",
       "Síða umboðsmanns → <strong>Kveikjur</strong>: það sem vekur þennan umboðsmann. Eigandi eða stjórnandi fyrirtækisins sér kveikjur teymisins á honum og sínar eigin einkakveikjur; aðrir sjá kveikjurnar sem þeir settu upp í eigin samtölum við hann. Tímaáætlanir sem hafa þegar keyrt einu sinni birtast undir <strong>Lokið</strong>. <strong>Spyrja … um nýja tímaáætlun</strong> opnar samtalið þitt við umboðsmanninn, sem getur sjálfur sett upp tímaáætlun. Eigandi eða stjórnandi fyrirtækisins fær líka <strong>Bæta við kveikju sjálfur</strong>, sem opnar eyðublaðið fyrir hvaða tegund kveikju sem er.",
       "<strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Tímaáætlanir og kveikjur</strong> — kveikjur sem þú hefur aðgang að, með síum eftir umboðsmanni, verkefni, gerð og stöðu.",
-      "Opnaðu Verkflæði í síma eða spjaldtölvu og pikkaðu á Flytja inn. Veldu .workflow.json-skrá, athugaðu nafnið og pikkaðu aftur á Flytja inn. Verkflæðið opnast sem drög.",
-      "Opnaðu verkflæði í ritlinum í síma eða spjaldtölvu. Dragðu skref til að færa það. Til að tengja tvö skref skaltu pikka á úttak fyrra skrefsins og velja næsta skref af listanum.",
+      "<workflows>Vinnuflæði</workflows> og <batchJobs>hópverk</batchJobs> hafa sína eigin flipa við hliðina á kveikjunum undir <strong>Sjálfvirkni</strong>.",
       "Samtal við <strong>Persónulega aðstoðarmanninn</strong> þinn, annað en aðalsamtal hans → <strong>Kveikjur</strong>: kveikjurnar sem þú settir upp og birta þar. Aðeins þú sérð þær.",
       "Þegar aðeins þú og umboðsmaður eigið í hlut skaltu opna hvaða samtal sem er, annað en aðalsamtal umboðsmannsins, og velja <strong>Kveikjur</strong> til að sjá kveikjurnar sem birta þar. Allt annað sem birtir þar er undir <strong>Birtir líka hér</strong>.",
       "Í rás skaltu opna <strong>Details</strong> → <strong>Automations</strong> til að sjá hvað hefur verið sett upp fyrir rásina.",
-      "Stillingar dálks á verkefnaborði, skjalamappa og tölvupóststillingar pósthólfs bjóða upp á þær kveikjur sem eiga heima þar: breyting á verkmiða, breyting á skjali og tölvupóstur móttekinn."
+      "Mappa skjala og stillingar tölvupósts pósthólfs bjóða upp á þær kveikjur sem eiga þar heima: breyting á skjali og móttekinn tölvupóstur. Verkefnatafla býður upp á <strong>Setja upp með Verkefnastjóra</strong> fyrir <tickets>vinnu við verkmiða</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Tímaáætlun</strong> — einu sinni á ákveðnum tíma, eða endurtekin áætlun eins og <strong>Virka daga 9:00</strong>, í því tímabelti sem þú velur.",
       "<strong>Bil</strong> — á x mínútna fresti, frá fyrstu keyrslu sem þú velur, og má hafa <strong>Hætta eftir</strong> tímamark.",
       "<strong>Atburður</strong> — þegar eitthvað gerist í Nessie, til dæmis þegar verkmiði breytir stöðu, vinnuflæði lýkur, ný athugasemd berst á Facebook-síðu eða Instagram-reikningi teymisins, eða móttakendur opna fréttabréf.",
-      "<strong>Vefkrókur</strong> — þegar önnur þjónusta kallar á Nessie með eigin lykli þessarar kveikju. Veldu ótraust inntak til að flokka gögn án þess að ræsa aðstoðarmanninn. Grunsamleg gögn bíða yfirferðar. Þú getur vistað flokk og tilvísun í DeepCRM og það getur sett sjálfvirkar aðgerðir í gang.",
+      "<strong>Vefkrókur</strong>: þegar önnur þjónusta kallar á Nessie með eigin lykli þessarar kveikju. Fyrir gögn frá fólki eða þjónustum sem þú treystir ekki, sjá <untrusted>Flokkaðu óörugg gögn</untrusted>.",
       "<strong>Breyting á verkmiða</strong> — þegar einhver úthlutar verkmiða til umboðsmannsins eða færir hann í dálk þar sem vinna hefst. Hver verkmiði fær sinn eigin vinnuþráð. Spjaldið <strong>Vinna hafin</strong> og fréttir af honum fara í samtal á hvert verkefni: samtal eigandans hjá einkaumboðsmanni, eða samtal þess sem hóf vinnuna hjá sameiginlegum umboðsmanni.",
       "<strong>Breyting á skjali</strong> — eftir að einhver vistar verkefnaskjal sem umboðsmaðurinn fylgist með. Hann yfirfer breytinguna í þræði.",
       "<strong>Tölvupóstur móttekinn</strong> — þegar póstur berst í pósthólf: <strong>Yfirfara tölvupóst</strong>, <strong>Undirbúa svar</strong> eða <strong>Svara sjálfkrafa</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Fáðu uppfærslur umboðsmanns í tölvupósti",
     "steps": [
-      "Á síðu sameiginlegs umboðsmanns skaltu opna <strong>Access</strong> og kveikja á <strong>Email me what it sends</strong>. Rofinn er tiltækur fyrir umboðsmenn sem mega senda áskrifendum tölvupóst.",
+      "Á síðu sameiginlegs umboðsmanns, opnaðu <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> og kveiktu á <strong>Sendu mér það sem hann sendir</strong>. Rofinn er í boði fyrir umboðsmenn sem mega senda áskrifendum tölvupóst.",
       "Þegar umboðsmaðurinn sendir áskrifendum uppfærslu kemur hún frá eigin netfangi umboðsmannsins. Ef uppfærslan notar efni sem ekki allir áskrifendur geta lesið biður umboðsmaðurinn um yfirferð í samtalinu áður en hann sendir.",
-      "Farðu aftur í <strong>Access</strong> og slökktu á rofanum til að hætta að fá uppfærslur. Hver liðsfélagi stjórnar sinni eigin áskrift."
+      "Farðu aftur í <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> og slökktu á rofanum til að hætta að fá uppfærslur. Hver samstarfsmaður stýrir sinni áskrift."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Kveikjur á Persónulega aðstoðarmanninum þínum eru einungis þínar. Þær birtast í þínu eigin samtali við hann, nema þú biðjir hann að tímasetja verk eða skilaboð fyrir rás sem þú ert í.",
       "Síða kveikju tengir undir <strong>Áfangastaður</strong> í samtalið sem hún birtir í, nema það sé aðalsamtal umboðsmannsins eða samtal sem þú getur ekki opnað. Ef það samtal er undir <strong>Í gangi</strong> skaltu nota <strong>Færa uppfærslur í nýtt samtal</strong> í valmynd þess; til að færa eina rútínu, eða staka áminningu, skaltu segja umboðsmanninum það. Sjá <conversations>að vinna með umboðsmanni</conversations>.",
       "Fyrir utan Persónulega aðstoðarmanninn þinn taka innbyggðir umboðsmenn ekki við kveikjum af eyðublaðinu. Þú getur samt beðið innbyggðan umboðsmann í samtali um að tímasetja vinnu: til dæmis beðið Mælaborðshönnuðinn að uppfæra mælaborð samkvæmt tímaáætlun. Fyrir webhook, atburð eða aðra tegund kveikju skaltu nota Persónulega aðstoðarmanninn þinn eða einn af þínum eigin umboðsmönnum.",
-      "Vinnuflæði og hópkeyrslur eru til hliðar við kveikjur undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Keyrðu verkflæðið í ritlinum til að uppfæra sýnishorn af niðurstöðum skrefanna fyrir valið teymi. Opnaðu lotuverk í teyminu þar sem þú bjóst það til. Verkflæðisskráin telur þær uppsetningar sem þú sérð í valda teyminu.",
+      "Opnaðu hópverk í teyminu þar sem þú bjóst það til. Vinnuflæðalistinn telur aðeins uppsetningar sem þú getur séð í völdu teymi.",
       "Þegar verkflæði kemur að lokuðu skrefi bíður það. Stjórnandi getur opnað keyrsluna og opnað skrefið eða sleppt því. Ef keyrslan er afturkölluð hefjast skrefin sem bíða ekki.",
       "Ef atburður ræsir verkflæði með skrefi sem einstaklingur þarf að ræsa fyrir fulltrúa, mistekst keyrslan. Opnaðu keyrsluna til að sjá ástæðuna. Ræstu nýja keyrslu handvirkt með þínum eigin heimildum.",
       "Um samtöl, samþykki og að stöðva keyrslu sjá <conversations>að vinna með umboðsmanni</conversations>."
     ]
   },
-  "repository": "Veldu fyrst verkefnisrás. Ef tíminn rennur út við uppsetningu skaltu bíða í 90 sekúndur og biðja tæknistjórann að tengjast aftur áður en viðgerð hefst eða skipt er um leynilykil. Veldu GitHub eða Forgejo í kveikjum og ræstu staðbundin forrit á Nessie Computer. Þegar tæknistjórinn svarar skaltu svara upphafsskilaboðunum sjálf eða sjálfur og tilgreina kóðasafn, sameiningarbeiðni og verkbeiðni. Fyrir Forgejo skaltu vista forritstákn á vélinni með fj auth add-token. Notaðu Nessie Computer með kóðasafnsforritinu og heimild til að stjórna vefkrókum. Opnaðu kveikjuna og virkjaðu hana aftur eftir undirritaða prófun. Prófunin setur enga vinnu af stað. Biddu tæknistjórann að laga tenginguna eða skipta um leynilykil. Eftir virkjun athugar Nessie kóðasafnið og sendir uppfærslur úr rýni og prófunum í upprunalegu T3 Code-lotuna. Reglulegar athuganir sækja uppfærslur sem vantaði. Niðurstöðurnar sjást í ferli kveikjunnar. Kveikjan tekur við atburðum fyrir allar sameiningarbeiðnir í kóðasafninu. Valda beiðnin er aðeins notuð til staðfestingar. Þegar þú hefur eytt kveikjunni skaltu fjarlægja tilgreindan vefkrók sérstaklega úr kóðasafninu.",
   "sentry": {
     "title": "Breyttu Sentry-atvikum í villuverkmiða",
     "steps": [
@@ -164,7 +162,7 @@
       "Veldu <strong>Nessie-verkefni</strong>, <strong>Borð</strong> og <strong>Tegund verkmiða</strong> Villa. Undir <strong>Beina Sentry-verkefnum í yfirflokka</strong> skaltu slá inn slóðarheiti hvers Sentry-verkefnis og velja yfirflokk þess.",
       "Hafðu <strong>Ný og endurkomin atvik</strong> stillt til að takmarka umferð. <strong>Sérhver villuatburður</strong> krefst Sentry Business eða Enterprise og áskriftar að villuvefkróki.",
       "Í Sentry skaltu búa til innri samþættingu. Límdu leyniatriði hennar í <strong>Leyniatriði Sentry-viðskiptavinar</strong> og ýttu síðan á <strong>Búa til kveikju</strong>. Afritaðu <strong>Vefslóð vefkróks</strong> sem birtist yfir í Sentry og gerðu áskrift að atvikavefkrókum.",
-      "Í <strong>Forritum</strong> í Nessie skaltu tengja lestraraðgangslykil Sentry sem verkefnið deilir og veita umboðsmanninum þau lestrarverkfæri sem hann þarf og eru samþykkt. Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum kveikirðu á <strong>Lesa verkmiða</strong> og <strong>Uppfæra verkmiða</strong>. Notaðu rás í verkefninu sem á að taka við niðurstöðunum og segðu umboðsmanninum að varðveita núverandi lýsingu þegar hann bætir niðurstöðum við."
+      "Í Nessie <strong>Apps</strong>, tengdu lesaðgangs-lykil fyrir Sentry sem verkefnið deilir og veittu umboðsmanninum yfirfarin lestrarverkfæri hans. Undir <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> umboðsmannsins, virkjaðu <strong>Lesa verkmiða</strong> og <strong>Uppfæra verkmiða</strong>. Notaðu rás í verkefninu sem tekur við og segðu umboðsmanninum að varðveita núverandi lýsingu þegar hann bætir niðurstöðum við."
     ],
     "limits": "Hvert Sentry-atvik fær einn verkmiða og fyrstu greiningu. Endurteknir atburðir uppfæra kvittun þess án nýrrar keyrslu líkans; endurkomur leyfa eina eftirfylgni á hvert atvik á dag (UTC). Mannlegar breytingar á verkmiðanum haldast óbreyttar. Mörg mismunandi atvik geta þó valdið mörgum greiningum, svo notaðu eftir atvikum útgjaldastillingar umboðsmannsins og teymisins.",
     "recovery": "Athugaðu afhendingarsöguna á kveikjunni ef verkmiði birtist ekki. Endurheimtu aðganginn eða lagaðu áfangastaðinn og vistuð afhending getur reynt aftur. Prófaðu frá Sentry; Keyra núna er ekki í boði. Til að skipta um leyniatriði skaltu líma nýja gildið og ýta á Vista leyniatriði viðskiptavinar. Vistaða leyniatriðið birtist aldrei aftur."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Hlé eftir villur",
     "text": "Tímasett kveikja fer í hlé eftir þrjár bilanir í röð. Skoðaðu villuna í Kveikjum og haltu áfram eftir lagfæringu."
+  },
+  "events": {
+    "title": "Veldu atburðinn",
+    "text": [
+      "Atburðarkveikja vekur umboðsmann þegar eitthvað gerist. Í eyðublaðinu fyrir þinn eigin eða sameiginlegan umboðsmann velurðu hana undir <strong>Hvað gerist</strong>. Persónulegi aðstoðarmaðurinn þinn og <workflows>vinnuflæði</workflows> eru með styttri eyðublöð."
+    ],
+    "terms": [
+      {
+        "term": "Móttekinn tölvupóstur",
+        "meaning": "Póstur berst í pósthólf. Hann er á listanum þegar þú hefur pósthólf sem þú getur notað."
+      },
+      {
+        "term": "Einhver skrifar athugasemd við færslu",
+        "meaning": "Sérhver ný opinber athugasemd við eina Facebook-síðu eða Instagram-aðgang, í þræði færslunnar. Tengdu aðganginn undir <strong>Viðskiptavinir</strong> → <strong>Rásir</strong>, veldu hann undir <strong>Rás</strong> og veldu síðan <strong>Stinga upp á svörum til samþykktar</strong> eða <strong>Svara sjálfkrafa</strong>."
+      },
+      {
+        "term": "Viðtakendur opna, smella á eða afskrá sig af fréttabréfi",
+        "meaning": "Það sem viðtakendur gerðu frá síðustu tilkynningu til umboðsmannsins, með þræði fyrir hverja herferð. Fréttabréfin sem hann fylgist með eru valin undir <strong>Viðskiptavinir</strong> → <strong>Fréttabréf</strong>."
+      },
+      {
+        "term": "Ný GitHub-útgáfa",
+        "meaning": "Veldu <strong>Verkefni</strong> og <strong>GitHub-uppsprettu</strong> og skrifaðu <strong>Fyrirmæli</strong>. Geymslan verður að vera tengd undir <strong>Tengdar uppsprettur</strong> í stillingum töflunnar með <strong>Lesa og skrifa</strong>, og umboðsmaðurinn verður þegar að vera í opinberri rás þess verkefnis. Eldri útgáfur eru sleppt. Merkimiðar, athugasemdir og lokun eru skrifuð til baka á GitHub; forgangur er áfram í Nessie."
+      },
+      {
+        "term": "Tæknileg flokkun fyrir þjónustuver",
+        "meaning": "Umboðsmaðurinn metur útgáfur sem þjónustuverið tengir við verkmiða, en þjónustuverið svarar viðskiptavininum. Veldu <strong>Rás</strong>, <strong>Verkefni</strong> og <strong>Töflu</strong>."
+      },
+      {
+        "term": "Annar atburður (ítarlegt)",
+        "meaning": "Skrifaðu <strong>Fyrirmæli</strong>, opnaðu síðan <strong>Ítarlegt</strong> og skráðu <strong>Heiti atburða</strong>, einn á línu. <strong>Síujson atburðar</strong> er valfrjálst."
+      }
+    ],
+    "after": [
+      "Þessir atburðir ná alltaf til alls teymisins og hafa enga <strong>Keyra núna</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Vektu umboðsmann þegar skjal breytist",
+    "steps": [
+      "Í <documents>Skjölum</documents>, opnaðu valmynd möppu, skjals eða skráar og veldu <strong>Segðu umboðsmanni þegar þetta breytist…</strong>. Þú getur líka opnað síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong> → <strong>Breyting á skjali</strong>.",
+      "Veldu opinberu rás verkefnisins og <strong>Bil</strong>. Þrengdu með <strong>Mappa</strong>, <strong>Síður</strong> (allt að 50) eða <strong>Merkimiðar</strong>.",
+      "Undir <strong>Vektu umboðsmanninn við</strong>, veldu <strong>Skjöl</strong>, <strong>Skrár</strong> eða bæði.",
+      "Undir <strong>Vektu hann við</strong>, veldu <strong>Hverja vistun</strong> eða <strong>Útgáfu</strong>. Kveiktu á <strong>Vekja einnig við vistanir annars umboðsmanns</strong> ef þú vilt þær líka.",
+      "Stilltu <strong>Biðtíma (sekúndur)</strong>. Hann er 180 nema þú breytir honum, frá 10 til 3600. Allar vistanir innan hans vekja umboðsmanninn einu sinni.",
+      "Skrifaðu <strong>Fyrirmælin</strong> og búðu til kveikjuna."
+    ],
+    "items": [
+      "Valmyndaratriðið birtist í bili sem allir í rásinni geta lesið, fyrir fólk sem má búa til kveikjur.",
+      "Töflureiknar vekja hann aldrei, og vistanir umboðsmannsins sjálfs gera það ekki heldur.",
+      "Umboðsmaðurinn yfirfer hvert skjal í eigin þræði. Skjalið sýnir að það var sent til yfirferðar og síðar að það var yfirfarið.",
+      "Ef umboðsmaðurinn missir aðgang, eða bilið verður þrengra en rásin, hættir kveikjan. Lagaðu aðganginn og veldu <strong>Resume</strong>. Hún hefur enga <strong>Keyra núna</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Hefjið vinnu út frá verkmiða",
+    "steps": [
+      "Á töflunni, veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong> → <strong>Almennt</strong> → <strong>Setja upp með Verkefnastjóra</strong>. Til að fylla út eyðublaðið sjálf/ur, opnaðu síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong> → <strong>Breyting á verkmiða</strong>.",
+      "Veldu <strong>Töflu</strong> og, ef þú vilt, <strong>Gerðir verkmiða</strong>.",
+      "Kveiktu á <strong>Hefja þegar verkmiði er úthlutaður þessum umboðsmanni</strong>, merktu við dálka undir <strong>Hefja vinnu þegar verkmiði fer í</strong>, eða bæði.",
+      "Undir <strong>Vinnu lýkur þegar verkmiði fer í</strong>, veldu þá dálka sem ljúka vinnunni.",
+      "Skrifaðu <strong>Fyrirmæli vinnuflæðis</strong> og búðu til kveikjuna."
+    ],
+    "items": [
+      "Aðeins sá sem má breyta töflunni getur hafið vinnu með því að færa verkmiða. Færsla frá umboðsmanni, API-lykli eða tengdri töflu gerir það ekki.",
+      "<strong>Úthluta verkmiðanum á umboðsmanninn þegar vinna hefst</strong> tekur verkmiða sem enginn á.",
+      "Til að ræsa aðeins handvirkt, veldu <strong>Aðeins þegar ég staðfesti Keyra núna</strong>. Opnaðu síðan verkmiðann, veldu <strong>Keyra núna</strong> við hliðina á reglunni og staðfestu með <strong>Hefja þennan verkmiða</strong>.",
+      "Fyrir einkabundinn umboðsmann velurðu <strong>Vinnuverkefni</strong>, og vinna hefst aðeins þegar einhver úthlutar umboðsmanninum verkmiða.",
+      "Dálkur sem regla notar sýnir merkið <strong>Vinnuflæði umboðsmanns</strong>. Sjá <boards>uppsetningu vinnuflæðis með Verkefnastjóra</boards>.",
+      "Umboðsmaðurinn þarf verkfæri fyrir verkmiða til að vinna í þeim, og þau eru slökkt þar til þau eru veitt. Opnaðu <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> hans og athugaðu að <strong>Lesa verkmiða</strong>, <strong>Skrifa athugasemd við verkmiða</strong> og <strong>Færa verkmiða</strong> séu kveikt."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Gefðu verkmiðavinnu tölvu",
+    "text": [
+      "Verkmiðavinna sem þarf kóða eða skipanalínu keyrir á <computers>Nessie Computer</computers>. Umboðsmaðurinn verður að vera bættur við einkatölvu."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Computers</strong> og opnaðu tölvuna.",
+      "Á flipanum <strong>Umboðsmenn</strong> hennar, bættu umboðsmanninum við."
+    ],
+    "after": [
+      "Ef þú fjarlægir umboðsmanninn hættir hann að keyra skipanir og lokar verkmiðalotum sínum á þeirri tölvu. Ef tölvan er ótengd lokast þær þegar hún tengist aftur. Engin takmörk á klukkustundum eða kostnaði stöðva vinnuna."
+    ]
+  },
+  "workflowStart": {
+    "title": "Ræstu vinnuflæði úr kveikju",
+    "steps": [
+      "Opnaðu <workflows>vinnuflæðið</workflows> og síðan uppsetningu þess.",
+      "Undir <strong>Kveikjur</strong>, veldu <strong>Bæta við kveikju</strong>. Þú getur líka búið til nýja kveikju annars staðar og stillt <strong>Tegund markmiðs</strong> á <strong>Verkflæði</strong>.",
+      "Veldu <strong>Tímaáætlun</strong>, <strong>Tímabil</strong>, <strong>Vefkrókur</strong>, <strong>Atburður</strong> eða <strong>Handvirkt</strong> og fylltu það út."
+    ],
+    "after": [
+      "Kveikja vinnuflæðis nær til alls teymisins. Keyrsla sem hefst sjálfkrafa getur ekki keyrt skref umboðsmanns sem þarf manneskju: ræstu það vinnuflæði sjálf/ur."
+    ]
+  },
+  "untrusted": {
+    "title": "Flokkaðu óörugg gögn",
+    "text": [
+      "Notaðu þetta fyrir vefkrók sem tekur á móti texta frá ókunnugum, til dæmis opnu eyðublaði. Jev yfirfer og flokkar hverja sendingu án þess að ræsa umboðsmanninn, opna tengla eða lesa skrárnar þínar."
+    ],
+    "steps": [
+      "Opnaðu síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong> og veldu <strong>Vefkrókur</strong>.",
+      "Undir <strong>Webhook source</strong>, veldu <strong>Ótraust inntak</strong>.",
+      "Sláðu inn 2 til 8 flokka, aðskilda með kommum.",
+      "Til að halda skrá yfir skýrt inntak, merktu við <strong>Búa til DeepCRM-skráningu fyrir skýrt inntak</strong> og fylltu út <strong>Object slug</strong>, <strong>Title field slug</strong> og <strong>Category field slug</strong>. Sjálfvirkni CRM-kerfisins þíns getur þá keyrt.",
+      "Búðu til kveikjuna og gefðu sendandanum vistfangið hennar. Lestu það sem berst í sendingarsögu kveikjunnar."
+    ],
+    "terms": [
+      {
+        "term": "Flokkað",
+        "meaning": "Inntakið var skýrt og hefur flokk."
+      },
+      {
+        "term": "Hugsanleg íhlutun og Þarfnast yfirferðar",
+        "meaning": "Það helst í sendingarsögunni svo þú getir skoðað það."
+      },
+      {
+        "term": "Skoða upprunalegt inntak · geymt í 7 daga",
+        "meaning": "Opnar það sem var sent. Eftir það er upprunalega ekki lengur aðgengilegt."
+      }
+    ],
+    "after": [
+      "Kveikjan er alltaf einkamál og ræsir aldrei keyrslu. Flokkarnir og CRM-reitirnir eru fastir þegar hún hefur verið búin til.",
+      "Hún tekur við JSON allt að 16 KiB og 30 nýjum sendingum á mínútu. Eins sendingar eru taldar einu sinni."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Sendu GitHub- eða Forgejo-yfirferðir aftur í kóðunarlotu",
+    "text": [
+      "Þessi kveikja sendir uppfærslur um yfirferð og CI á pull request aftur í T3 Code-lotuna sem vinnur að henni."
+    ],
+    "steps": [
+      "Athugaðu að þú eigir Nessie Computer, hafir aðgang að verkefninu og sért eigandi eða stjórnandi stofnunarinnar. Umboðsmaðurinn þarf heimildina Verkefnisstjóri, aðgang að tölvunni og verður að vera í rásinni.",
+      "Á þeirri tölvu, skráðu þig inn á GitHub eða Forgejo úr skipanalínunni, með aðgangi sem má stjórna vefkrókum geymslunnar. Fyrir Forgejo, vistaðu aðgangslykil forrits.",
+      "Opnaðu síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong>, veldu <strong>Vefkrókur</strong>, og síðan <strong>GitHub / Forgejo</strong> undir <strong>Webhook source</strong>.",
+      "Veldu verkefnisrás og ræstu <strong>Local apps</strong> á Nessie Computer þinni.",
+      "Þegar CTO svarar, svaraðu ræsingarskilaboðunum sjálf/ur með geymslunni, pull request og verkmiðanum.",
+      "Bíddu eftir að undirritaða prófunin sé staðfest, opnaðu síðan kveikjuna og veldu <strong>Resume</strong>. Prófunin ræsir ekkert verk."
+    ],
+    "items": [
+      "Ef uppsetningin rennur út á tíma, bíddu í 90 sekúndur og biddu CTO um að tengjast aftur áður en þú lagar sendandann eða skiptir um leyndarmál hans.",
+      "Kveikjan tekur við atburðum fyrir sérhvern pull request í geymslunni. Sá sem þú nefndir er notaður til að staðfesta tenginguna.",
+      "Nessie athugar einnig geymsluna reglulega til að ná í uppfærslur sem það missti af.",
+      "Sendingarsaga kveikjunnar sýnir hvað barst og hvort tölvan gat staðfest það.",
+      "Eftir að þú eyðir kveikjunni, fjarlægðu sjálf/ur vefkrókinn sem hún nefnir úr geymslunni."
+    ]
+  },
+  "takeOver": {
+    "title": "Veittu heimild að nýju eða taktu við kveikju",
+    "steps": [
+      "Opnaðu kveikju merkta <strong>Þarfnast endurnýjaðrar heimildar</strong> og lestu hvers vegna hún stöðvaðist.",
+      "Lagaðu orsökina og veldu síðan <strong>Veita heimild að nýju</strong>.",
+      "Ef einhver annar veitti heimild fyrir kveikju sem nær til alls teymisins, segir Nessie það. Veldu <strong>Taka við og veita heimild að nýju</strong> til að ræsa hana aftur með aðgangi umboðsmannsins. Fyrir Sentry-vefkrók notar yfirtaka aðgang þinn að verkefninu sem tekur við."
+    ],
+    "after": [
+      "Aðeins eigandi eða stjórnandi stofnunarinnar getur gert þetta, í teyminu þar sem kveikjan var sett upp."
+    ]
   }
 }

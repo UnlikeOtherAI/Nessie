@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie lassen einen Agenten jeden Werktagmorgen eine kurze Zusammenfassung im Kanal #kitchen des Cafés posten. Am Ende haben Sie einen Zeitplan, den Sie einmal getestet haben, und Sie wissen, wo seine Läufe aufgelistet sind."
+    ],
+    "items": [
+      "Ein Agent, der schon in einem Kanal ist. Diese Anleitung nutzt den Menütexter in #kitchen aus <firstAgent>Ersten Agenten anlegen</firstAgent>.",
+      "Sie sind Organisations-Eigentümer oder Admin. Das brauchen Sie, um den Zeitplan von der Seite des Agenten aus von Hand auszuführen. Siehe <roles>Zugriffsstufen</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Den Zeitplan anfragen",
+    "steps": [
+      "Öffnen Sie den Kanal #kitchen und senden Sie eine ganz normale Nachricht, zum Beispiel: „Uns geht das Basilikum aus. Wer kann nachbestellen?“ Die Zusammenfassung hat nun etwas zu berichten.",
+      "Tippen Sie @, wählen Sie Menütexter aus der Liste und fügen Sie hinzu: „Poste jeden Werktag um 8:00 hier eine kurze Zusammenfassung dessen, was seit dem letzten Werktag in diesem Kanal geschrieben wurde, und liste jede Frage auf, die niemand beantwortet hat. Nenne den Zeitplan Küchenzusammenfassung.“ Drücken Sie <strong>Nachricht senden</strong>.",
+      "Lesen Sie die Antwort. Menütexter sagt, dass der Zeitplan gespeichert ist und wann er als Nächstes läuft. Fragt er etwas, etwa Ihre Zeitzone, antworten Sie darauf."
+    ],
+    "after": [
+      "Weil Sie ihn angefordert haben, ist der Zeitplan nur für Sie privat. Er läuft mit Ihrem Zugriff, und nur Sie sehen ihn und können ihn ändern."
+    ]
+  },
+  "review": {
+    "title": "2. Prüfen, was gespeichert wurde",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong>, dann <strong>Agenten</strong>, wählen Sie <strong>Geteilt</strong> und wählen Sie Menütexter aus. Seine Seite öffnet sich.",
+      "Wählen Sie <strong>Auslöser</strong>. Ein Auslöser namens Küchenzusammenfassung steht in der Liste.",
+      "Drücken Sie auf seinen Namen. Die Seite des Auslösers zeigt, wann er läuft, und seinen <strong>Nächsten Lauf</strong>. Das sollte 8:00 Uhr am nächsten Werktag sein."
+    ]
+  },
+  "test": {
+    "title": "3. Einmal ausführen",
+    "steps": [
+      "Drücken Sie auf der Seite des Auslösers <strong>Jetzt starten</strong>. Eine Zeile unter <strong>Letzte Zustellungen</strong> zeigt den Versuch. <strong>Zugestellt</strong> bedeutet, dass Menütexter mit der Arbeit begonnen hat.",
+      "Gehen Sie zurück zu #kitchen und warten Sie auf den Beitrag. Er sollte die Basilikum-Frage als unbeantwortet nennen."
+    ],
+    "after": [
+      "Jeder spätere Lauf wird auf derselben Seite unter <strong>Letzte Zustellungen</strong> ergänzt."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es funktioniert hat",
+    "text": [
+      "Der Zeitplan funktioniert, wenn unter <strong>Letzte Zustellungen</strong> Ihr Testlauf steht und die Zusammenfassung in #kitchen erscheint. Wenn nicht, prüfen Sie diese Punkte."
+    ],
+    "items": [
+      "Die Zustellung zeigt <strong>Fehlgeschlagen</strong> oder <strong>Übersprungen</strong>. Lesen Sie den Grund daneben. Siehe <history>warum ein Auslöser lief oder nicht lief</history>.",
+      "Es gibt keinen Auslöser Küchenzusammenfassung. Menütexter hat den Zeitplan nicht gespeichert. Senden Sie die Anfrage erneut, mit dem Tag, der Uhrzeit und dem, was gepostet werden soll. Siehe <conversation>Zeitplan aus einer Unterhaltung</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "<manage>Den Auslöser pausieren, ändern oder löschen</manage>. Pausieren Sie ihn jetzt, wenn Sie ihn nur zum Ausprobieren angelegt haben.",
+      "<types>Sehen Sie, was sonst noch einen Agenten wecken kann</types>.",
+      "<approvals>Einen Agenten nachfragen lassen, bevor er handelt</approvals>."
+    ]
+  }
+}

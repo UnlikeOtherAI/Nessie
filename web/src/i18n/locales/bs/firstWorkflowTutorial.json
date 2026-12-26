@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Šta ćete raditi",
+    "text": [
+      "Napravićete tok rada u dva koraka za kafić: Nessie čita javnu web stranicu dobavljača, zatim agent objavljuje kratak sažetak u kanalu. Testirat ćete ga, pokrenuti jednom i pročitati pokretanje."
+    ],
+    "items": [
+      "Morate biti vlasnik ili administrator organizacije, jer samo oni kreiraju i pokreću tokove rada. Pogledajte <roles>Nivoi pristupa</roles>.",
+      "Zajednički agent, a ne privatni, koji je dodat u kanal. Pogledajte <firstAgent>Napravite prvog agenta</firstAgent> i <sharing>Ko ga može koristiti i ko ga može mijenjati</sharing>.",
+      "Kanal za sažetak. Pogledajte <firstChannel>Pokrenite kanal i razgovarajte s timom</firstChannel>.",
+      "Adresa javne web stranice koju pratite, na primjer stranica s vijestima dobavljača."
+    ]
+  },
+  "draw": {
+    "title": "1. Nacrtajte tok rada",
+    "steps": [
+      "Otvorite <strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Tokovi rada</strong> i izaberite <strong>Novi tok rada</strong>. Dizajner se otvara s praznim platnom.",
+      "U polje za naziv na vrhu upišite <strong>Novosti dobavljača</strong>.",
+      "Na lijevoj strani platna izaberite <strong>Alati</strong>, zatim <strong>Web Fetch</strong>. Izaberite novi korak i u <strong>Postavke koraka</strong> upišite adresu svoje stranice, počevši s https://, u <strong>URL</strong>.",
+      "Izaberite <strong>+</strong> na izlazu koraka Web Fetch, zatim <strong>Agenti</strong> i svog agenta. Korak agenta se pojavljuje iza njega, već povezan.",
+      "Izaberite korak agenta. Izaberite svoj kanal pod <strong>Kanal</strong>. U <strong>Uputstvo</strong> napišite <em>Sažmi ovu stranicu u tri kratka reda za tim kafića:</em> pa na kraj kopirajte oznaku prikazanu pod <strong>Koristi izlaz prethodnog koraka</strong> za Web Fetch.",
+      "Izaberite <strong>Kreiraj tok rada</strong>. Dugme nestaje, a tok rada se od sada čuva sam."
+    ],
+    "after": [
+      "Oznaka je ono što agentu predaje tekst stranice. Pogledajte <draw>Nacrtajte tok rada</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Testirajte ga",
+    "text": [
+      "Probno pokretanje je pravo pokretanje: vaš agent radi i objavljuje u kanalu."
+    ],
+    "steps": [
+      "Izaberite <strong>Probno pokretanje</strong>. Nessie čuva tok rada, instalira ga i pokreće rad.",
+      "Kada se probno pokretanje završi, izaberite svaki korak i pogledajte pod <strong>Posljednje probno pokretanje</strong>. Oba prikazuju <strong>Završeno</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Pokrenite ga i pročitajte pokretanje",
+    "text": [
+      "Probno pokretanje je već instaliralo tok rada, pa nema ništa da se instalira ručno. Instalacija je kopija koja se izvršava."
+    ],
+    "steps": [
+      "Vratite se na <strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Tokovi rada</strong>, otvorite <strong>Novosti dobavljača</strong>, zatim njegovu instalaciju. Izaberite <strong>Pokreni izvršavanje</strong>.",
+      "Pod <strong>Pokretanja</strong> otvorite najnovije pokretanje. Vidite njegov <strong>Izlaz pokretanja</strong> i šta je radio svaki korak."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je uspjelo",
+    "text": [
+      "Pokretanje je <strong>Završeno</strong>, a agentova tri reda o stranici se pojavljuju u vašem kanalu. Ako pokretanje nije uspjelo:"
+    ],
+    "items": [
+      "Ako korak agenta kaže <strong>Cilj zadatka agenta nije dostupan za ovo pokretanje toka rada.</strong>, agent nije u tom kanalu. Dodajte ga pod <strong>Detalji</strong> → <strong>Agenti</strong> kanala, zatim pokrenite ponovo.",
+      "Ako korak Web Fetch nije uspio, provjerite da se adresa u <strong>URL</strong> otvara bez prijave. Greška je na koraku; pogledajte <failed>Popravite neuspjelo ili blokirano pokretanje</failed>."
+    ]
+  },
+  "next": {
+    "title": "Šta dalje",
+    "items": [
+      "<triggers>Pokrenite ga automatski</triggers>: dodajte raspored da se pokreće svakog jutra.",
+      "<install>Instalirajte i pokrenite ga</install>: pauzirajte ili isključite instalaciju.",
+      "<batch>Grupni poslovi</batch> za obradu liste jednu po jednu stavku.",
+      "<scheduled>Neka agent nešto uradi po rasporedu</scheduled>."
+    ]
+  }
+}

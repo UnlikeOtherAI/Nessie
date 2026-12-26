@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Připojte svůj účet Google a agenti, se kterými mluvíte, mohou pracovat s Gmailem, Google Calendar, Google Meet, Kontakty, Google Drive, Google Docs, Google Sheets a Google Slides jako vy: najdou e-mail a připraví koncept odpovědi, zjistí, kdy máte volno, přečtou soubor na Disku nebo přidají řádky do tabulky. Každé oprávnění si vybíráte sami. Odeslání e-mailu a změna dokumentu nebo tabulky čeká na vaše schválení."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Vaše nastavení</strong> → <strong>Google</strong>: připojte účet, zvolte, co mohou agenti dělat, a otevřete každý účet.",
+      "<strong>Aplikace</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> nebo <strong>Google Slides</strong> → <strong>Připojit</strong>, pak <strong>Spravovat služby Google</strong>. Otevře se stejná stránka.",
+      "V konverzaci: když agent potřebuje účet nebo oprávnění, které jste mu nedali, karta s nadpisem <strong>Je potřeba účet Google</strong> nebo <strong>Je potřeba oprávnění</strong> vás tam přenese přes <strong>Připojit Google</strong> nebo <strong>Spravovat služby Google</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Přihlášení ke Google musí být ve vaší Nessie nastaveno. Pokud stránka uvádí, že Google není k dispozici, zeptejte se toho, kdo ji spravuje.",
+      "Používejte svůj vlastní účet Google. V organizaci Google Workspace může váš správce omezit, která oprávnění smíte udělit.",
+      "Oprávnění označené <strong>Zatím není k dispozici</strong> nebylo ve vaší Nessie zapnuto. Kdo ji spravuje, ho musí zapnout, než ho kdokoli může udělit. Drive, Docs, Sheets a Slides nejsou ve výchozím stavu zapnuté.",
+      "Váš osobní asistent může používat Google hned, jakmile jste udělil oprávnění. Jiný agent potřebuje mít zapnuté své nástroje pro Google, a to v části <strong>Přístup</strong> na jeho stránce."
+    ]
+  },
+  "connect": {
+    "title": "Připojení účtu",
+    "steps": [
+      "Otevřete <strong>Vaše nastavení</strong> → <strong>Google</strong>. Pokud už máte účet v seznamu a chcete další, zvolte <strong>Připojit Google</strong>.",
+      "Každé oprávnění je zpočátku zapnuté. Vypněte ta, která nechcete.",
+      "Zvolte <strong>Udělit vybraná oprávnění</strong>, nebo <strong>Udělit všechna oprávnění</strong> pro všechna dostupná.",
+      "Potvrďte na obrazovce souhlasu Google. Vrátíte se do Nessie a váš účet je v seznamu."
+    ],
+    "after": [
+      "Přístup později změníte tak, že účet otevřete. V části <strong>Oprávnění</strong> zvolte <strong>Udělit</strong>, pokud chcete od Google oprávnění vyžádat, nebo <strong>Zablokovat</strong>, pokud ho chcete vypnout v Nessie bez odpojení účtu."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Vyberte, kteří agenti mohou používat váš Gmail",
+    "text": [
+      "Gmail má vlastní seznam agentů nad rámec vašich oprávnění. Váš osobní asistent je povolen, jakmile účet připojíte."
+    ],
+    "steps": [
+      "Otevřete <strong>Vaše nastavení</strong> → <strong>Google</strong> a otevřete svůj účet.",
+      "V části <strong>Agenti s přístupem</strong> zapněte každého agenta, který smí tuto schránku používat. Agent také potřebuje zapnuté své nástroje pro Gmail."
+    ],
+    "after": [
+      "Google Calendar, Google Meet, Kontakty, Google Drive, Google Docs, Google Sheets a Google Slides nemají seznam: agent se zapnutými nástroji pro Google je může používat ve vašich konverzacích."
+    ]
+  },
+  "products": {
+    "title": "Co mohou agenti dělat v jednotlivých produktech",
+    "items": [
+      "<strong>Gmail</strong>: hledat ve vašem e-mailu, číst zprávy, vlákna a přílohy, uložit přílohu do Nessie, psát a upravovat koncepty, odeslat je, až je schválíte, a označit, archivovat, označit jako přečtené nebo přesunout vlákno do koše.",
+      "<strong>Google Calendar</strong>: vypsat vaše kalendáře, číst události, zjistit, kdy jste zaneprázdněni, vytvářet, měnit a rušit události a odpovídat na pozvánky.",
+      "<strong>Google Meet</strong>: vytvořit odkaz na Meet pro hovor nebo pro událost v kalendáři. Viz <calls>Hovory</calls>.",
+      "<strong>Kontakty</strong>: najít jméno, které zmíníte, ve vašich kontaktech a v adresáři vaší organizace, a získat e-mailovou adresu.",
+      "<strong>Google Drive</strong>: hledat vaše soubory, zobrazit jejich podrobnosti, číst jejich text a uložit kopii souboru do Nessie. Na Disku se nic nemění, nepřesouvá, nesdílí ani nemaže.",
+      "<strong>Google Docs</strong>: číst dokument, vytvořit nový a přidat do něj text.",
+      "<strong>Google Sheets</strong>: číst buňky a listy, přidávat řádky a nahrazovat hodnoty v oblasti.",
+      "<strong>Google Slides</strong>: číst text a poznámky řečníka v prezentaci."
+    ],
+    "after": [
+      "Pokud máte udělené oprávnění <strong>Číst e-mail</strong>, můžete svůj Gmail číst i sami v Nessie: na stránce účtu zvolte <strong>Otevřít poštu</strong>."
+    ]
+  },
+  "approvals": {
+    "title": "Co čeká na vaše schválení",
+    "items": [
+      "Odeslání e-mailu vždy čeká na vás. Žádné nastavení to nevypne.",
+      "Vytvoření dokumentu, přidání textu do něj, přidání řádků a nahrazení buněk čeká vždy na vás. Karta ukáže přesný text nebo buňky a schválení zapíše přesně to.",
+      "Vytvoření události s hosty, změna seznamu hostů události a zrušení události čekají na vás.",
+      "Událost bez hostů, změna události, která se nedotýká seznamu hostů, a vaše odpověď na pozvánku nečekají. Google může hosty o změně přesto informovat.",
+      "Psaní a třídění e-mailů, vytvoření odkazu na Meet a uložení souboru do Nessie nečekají."
+    ],
+    "after": [
+      "Chcete-li, aby agent za vás dělal změny v kalendáři bez dotazu, otevřete svůj účet a použijte <strong>Pomoc s kalendářem</strong> → <strong>Nechat agenta řešit akce v kalendáři…</strong>. Zvolte <strong>Jednat, kdykoli požádám, bez potvrzení</strong>, nebo <strong>Rozhodovat v mezích poznámky, kterou napíšu</strong>, a popište, co smí rozhodovat. Týká se to jen vašich požadavků, nikdy plánů ani automatizací, a nikdy odesílání e-mailů."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Povoleno",
+        "meaning": "Google to povoluje a agenti to mohou používat."
+      },
+      {
+        "term": "Zde zablokováno",
+        "meaning": "Google to povoluje, ale vy jste to v Nessie vypnuli. Google nedokáže vzít zpět jednotlivé oprávnění, takže k jeho odebrání u Google účet odpojte."
+      },
+      {
+        "term": "Zamítnuto u Google",
+        "meaning": "Nessie to požadovala, ale na obrazovce Google jste to nepovolili. Zvolte <strong>Požádat znovu</strong>."
+      },
+      {
+        "term": "Zatím není k dispozici",
+        "meaning": "Kdo spravuje vaši Nessie, to nezapnul, takže to nelze udělit."
+      },
+      {
+        "term": "Vyžaduje opětovné ověření",
+        "meaning": "Google už uložené přihlášení nepřijímá. Přihlaste se znovu."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Obnovte přístup nebo změňte účty Google",
+    "items": [
+      "Pokud váš účet hlásí <strong>Vyžaduje opětovné ověření</strong>, otevřete ho a pod <strong>Stav a data</strong> zvolte <strong>Znovu se přihlásit do Google</strong>.",
+      "Oprávnění označené <strong>Zde zablokováno</strong> zůstane zablokované i po dalším přihlášení ke Google. Zvolte <strong>Odblokovat</strong>, aby ho agenti mohli zase používat.",
+      "Chcete-li přidat další účet, otevřete <strong>Vaše nastavení</strong> → <strong>Google</strong> a zvolte <strong>Připojit Google</strong>. Pokud máte více účtů, řekněte agentovi, který e-mail má použít, pokud se zeptá.",
+      "Chcete-li, aby Nessie účet přestala používat, otevřete ho a pod <strong>Stav a data</strong> zvolte <strong>Odpojit</strong>. <strong>Smazat importovaná data</strong> je samostatná akce, která odstraní to, co bylo importováno."
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Agenti vidí jen to, co váš účet Google může otevřít. Používají to, když je o to požádáte, nebo podle plánu, který jste si sami nastavili, a to, co přečtou, se ukáže jen vám.",
+      "Připojení patří vám v týmu, ve kterém jste ho vytvořili. V jiném týmu se připojte znovu.",
+      "Agent čte soubory do 20 MB jako text. Větší soubor nebo obrázek ukáže jen své podrobnosti. Kopie uložená do Nessie může mít až 25 MB, stejně jako uložená příloha e-mailu.",
+      "Jedna změna v tabulce je omezena na 500 řádků, 2 000 buněk a 20 000 znaků. Jedno přidání do dokumentu je omezeno na 20 000 znaků.",
+      "Agenti pracující na úkolu nemohou používat váš Disk, Dokumenty, Tabulky ani Prezentace."
+    ]
+  }
+}

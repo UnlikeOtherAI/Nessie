@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Línia d’ordres des del codi font",
     "heading": "macOS",
-    "body": "Cal Apple silicon i macOS 15 o posterior. Obriu el DMG, arrossegueu Nessie Computer a Aplicacions i obriu-lo. Quan se us demani, permeteu el servei auxiliar en segon pla a Configuració del Sistema."
+    "body": "Cal un Mac amb Apple silicon i macOS 15 o posterior. Obre la imatge DMG, arrossega Nessie Computer a Aplicacions i després obre’l. Quan et ho demani, permet-li l’ajudant de fons a Configuració del sistema. L’aplicació no és compatible amb Mac amb processador Intel. En un Mac Intel amb macOS 12 o posterior, pots compilar la línia d’ordres des del codi font amb l’enllaç de sota; el treball que necessita una màquina virtual de seguretat s’ha d’executar en un altre ordinador."
   },
   "windows": {
     "heading": "Nessie Computer per a Windows",
@@ -27,7 +27,7 @@
       "Introdueix el codi i tria <strong>Continua</strong>. Comprova el nom de l'ordinador i l'equip seleccionat i després tria <strong>Connecta</strong>. El codi funciona una vegada i caduca al cap de deu minuts. Si caduca, tria <strong>Obtén un codi nou</strong> a Nessie Computer.",
       "Mantén Nessie Computer obert i l'ordinador despert mentre Nessie prova la connexió. Quan vegis <strong>Ordinador connectat</strong>, revisa les carpetes i els programes que es mostren."
     ],
-    "desktop": "A Nessie Desktop per a Windows o Linux, si la pestanya d'instal·lació ofereix <strong>Connecta aquest ordinador</strong>, tria-la per connectar l'ordinador que estàs utilitzant."
+    "desktop": "A Nessie Desktop a Windows, si la pestanya d’instal·lació ofereix <strong>Connecta aquest ordinador</strong>, tria-la per connectar la màquina que fas servir."
   },
   "startupHeading": "Inici, estat i actualitzacions",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problema",
         "meaning": "Obre Nessie Computer a la màquina afectada i llegeix el missatge d’aquest equip. Si ha fallat un canvi de configuració local, fes servir <strong>Ho torna a provar</strong> quan se’t demani."
+      },
+      {
+        "term": "Acabant",
+        "meaning": "Acaba la feina que té i no n’accepta de nova."
+      },
+      {
+        "term": "Sense acabar",
+        "meaning": "Nessie Computer en aquest ordinador no s’ha posat en contacte des que s’ha afegit. Deixa l’aplicació oberta en aquell ordinador; aquesta pàgina s’actualitza sola."
       }
     ],
     "after": [
       "Si afegeixes un equip que ja està connectat, Nessie Computer obre la connexió existent i en conserva els permisos. Si cancel·les l’aparellament mentre està fora de línia, pots tancar el diàleg. La cancel·lació s’acaba quan torna la connexió."
     ]
   },
-  "startup": "Al Mac i al Windows, fes servir <strong>Configuració</strong> › <strong>Obre Nessie Computer quan iniciï sessió</strong> si vols que s’iniciï en entrar. <strong>Reinicia un equip si s’atura</strong> reinicia una connexió interrompuda. Un equip que pauses es manté en pausa fins que el reprens."
+  "startup": "Al Mac i al Windows, fes servir <strong>Configuració</strong> › <strong>Obre Nessie Computer quan iniciï sessió</strong> si vols que s’iniciï en entrar. <strong>Reinicia un equip si s’atura</strong> reinicia una connexió interrompuda. Un equip que pauses es manté en pausa fins que el reprens.",
+  "share": {
+    "title": "Comparteix un ordinador mentre el connectes",
+    "text": [
+      "Després de <strong>Ordinador connectat</strong>, tria <strong>Continua</strong>. El pas següent pregunta si vols compartir l’ordinador amb l’equip. Fins ara només tu el pots fer servir."
+    ],
+    "steps": [
+      "Perquè tot l’equip el pugui usar, activa <strong>Tothom de</strong> seguit del nom de l’equip.",
+      "O bé, sota <strong>O escriu persones</strong>, afegeix les persones que l’han d’usar. Cadascuna rep <strong>Pot utilitzar</strong>.",
+      "Tria <strong>Desa i tria agents</strong>. Nessie desa la compartició i obre la pestanya <strong>Agents</strong> de l’ordinador, on tries quins agents el poden fer servir.",
+      "Per mantenir-lo només per a tu, tria <strong>Només jo de moment</strong>. S’obre la pàgina de l’ordinador."
+    ],
+    "after": [
+      "Ho pots canviar més tard a la pestanya <strong>Persones</strong> de l’ordinador. Si la compartició no es pot desar, el pas ho diu i pots tornar-ho a provar o compartir-lo més tard des de la pàgina de l’ordinador."
+    ]
+  }
 }

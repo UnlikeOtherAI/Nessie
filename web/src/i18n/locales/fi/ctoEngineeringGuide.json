@@ -43,20 +43,76 @@
       "useWhen": "Käytä, kun haluat agentin"
     },
     "rows": [
-      ["<strong>CTO-perehdytys</strong><br/><code>cto-onboarding</code>", "Käyttöönotto", "Tutkivan projektin arkistot, taulut ja dokumentit, kysyvän vain puuttuvat kysymykset ja laativan tai päivittävän tiimin ja projektin <code>development.md</code>-käsikirjat."],
-      ["<strong>Haasta minut</strong><br/><code>grill-me</code>", "Suunnittelu", "Haastattelee sinua koko uudesta projektista kysymyskorteilla ja kirjoittaa sen jälkeen projektin yhteenvedon, päätöslokin ja arkkitehtuurin sen Dokumentteihin."],
-      ["<strong>Haasta dokumenttien kanssa</strong><br/><code>grill-with-docs</code>", "Suunnittelu", "Haastattelevan sinua perusteellisesti suunnittelun epäselvyyksien ratkaisemiseksi ennen koodausta olemassa oleviin dokumentteihin ja koodikantaan tukeutuen."],
-      ["<strong>Määrittelyksi</strong><br/><code>to-spec</code>", "Suunnittelu", "Muuttavan yhtenäisen keskustelun tiiviiksi, testattavaksi tuotemäärittelyksi selkeine rajoineen ja esimerkkeineen."],
-      ["<strong>Tiketeiksi</strong><br/><code>to-tickets</code>", "Suunnittelu", "Pilkkovan hyväksytyn määrittelyn pieniksi, erikseen varmennettaviksi pystysuuntaisiksi tiketeiksi projektitaululle."],
-      ["<strong>Koodikannan suunnittelu</strong><br/><code>codebase-design</code>", "Arkkitehtuuri", "Suunnittelevan selkeät moduulirajat ja käyttävän olemassa olevia näkymiä ja apufunktioita uudelleen ennen uuden koodin kirjoittamista."],
-      ["<strong>Toteuta</strong><br/><code>implement</code>", "Rakentaminen", "Rakentavan sovitun tiketin alusta loppuun testivetoisella kehityksellä, oikealla varmennuksella ja siistillä pull requestilla Nessie Computerissa tai T3 Codessa."],
-      ["<strong>Bugien diagnosointi</strong><br/><code>diagnosing-bugs</code>", "Virheenjäljitys", "Toistavan kaatumisen tai regression ensin epäonnistuvalla testillä, eristävän juurisyyn ja korjaavan sen pysyvästi."],
-      ["<strong>Koodikatselmus</strong><br/><code>code-review</code>", "Katselmus", "Ajavan korkean signaalin kriittisen katselmuksen määritetyillä katselmoijilla, eri malliperheillä ja tallennetuilla säännöillä ennen yhdistämistä."],
-      ["<strong>Kehitysretro</strong><br/><code>retro</code>", "Oppiminen", "Tutkivan viimeaikaisten ajojen jälkiä, PR-palautetta ja tallennettuja sääntöjä kitkan vähentämiseksi, aiempien oppien varmistamiseksi ja vanhentuneiden sääntöjen poistamiseksi."],
-      ["<strong>Yhdistä Sentry</strong><br/><code>connect-sentry</code>", "Havaittavuus", "Opastavan sinua Sentryn kaatumiswebhookien ja vain luku -tyyppisten ongelmahakujen kytkemisessä suoraan projektiin."],
-      ["<strong>Yhdistä Clients tuotteeseen</strong><br/><code>connect-clients-to-product</code>", "Palaute", "Linkittävän asiakaskeskusteluja Nessie Clientsista kehitysjonoon säilyttäen asiakkaiden yksityisyysrajat ehjinä."],
-      ["<strong>Yhdistä signaalit</strong><br/><code>connect-signals</code>", "Havaittavuus", "Yhdistävän virheenseurannan, kaatumisraportit, palvelinvalvonnan, tuoteanalytiikan ja live-tarkistuksen Yleiskatsauksen seurantapuutteiden korjaamiseksi."],
-      ["<strong>Lupausten vartija</strong><br/><code>promise-keeper</code>", "Laatu", "Määrittelevän mitattavia luotettavuus-, nopeus- tai kustannuslupauksia objektiivisine tarkistuksineen ja kytkevän toistuvia tarkistuskierroksia niiden ylläpitämiseksi."]
+      [
+        "<strong>CTO-perehdytys</strong><br/><code>cto-onboarding</code>",
+        "Käyttöönotto",
+        "Tutkivan projektin arkistot, taulut ja dokumentit, kysyvän vain puuttuvat kysymykset ja laativan tai päivittävän tiimin ja projektin <code>development.md</code>-käsikirjat."
+      ],
+      [
+        "<strong>Haasta minut</strong><br/><code>grill-me</code>",
+        "Suunnittelu",
+        "Haastattelee sinua koko uudesta projektista kysymyskorteilla ja kirjoittaa sen jälkeen projektin yhteenvedon, päätöslokin ja arkkitehtuurin sen Dokumentteihin."
+      ],
+      [
+        "<strong>Haasta dokumenttien kanssa</strong><br/><code>grill-with-docs</code>",
+        "Suunnittelu",
+        "Haastattelevan sinua perusteellisesti suunnittelun epäselvyyksien ratkaisemiseksi ennen koodausta olemassa oleviin dokumentteihin ja koodikantaan tukeutuen."
+      ],
+      [
+        "<strong>Määrittelyksi</strong><br/><code>to-spec</code>",
+        "Suunnittelu",
+        "Muuttavan yhtenäisen keskustelun tiiviiksi, testattavaksi tuotemäärittelyksi selkeine rajoineen ja esimerkkeineen."
+      ],
+      [
+        "<strong>Tiketeiksi</strong><br/><code>to-tickets</code>",
+        "Suunnittelu",
+        "Pilkkovan hyväksytyn määrittelyn pieniksi, erikseen varmennettaviksi pystysuuntaisiksi tiketeiksi projektitaululle."
+      ],
+      [
+        "<strong>Koodikannan suunnittelu</strong><br/><code>codebase-design</code>",
+        "Arkkitehtuuri",
+        "Suunnittelevan selkeät moduulirajat ja käyttävän olemassa olevia näkymiä ja apufunktioita uudelleen ennen uuden koodin kirjoittamista."
+      ],
+      [
+        "<strong>Toteuta</strong><br/><code>implement</code>",
+        "Rakentaminen",
+        "Rakentavan sovitun tiketin alusta loppuun testivetoisella kehityksellä, oikealla varmennuksella ja siistillä pull requestilla Nessie Computerissa tai T3 Codessa."
+      ],
+      [
+        "<strong>Bugien diagnosointi</strong><br/><code>diagnosing-bugs</code>",
+        "Virheenjäljitys",
+        "Toistavan kaatumisen tai regression ensin epäonnistuvalla testillä, eristävän juurisyyn ja korjaavan sen pysyvästi."
+      ],
+      [
+        "<strong>Koodikatselmus</strong><br/><code>code-review</code>",
+        "Katselmus",
+        "Ajavan korkean signaalin kriittisen katselmuksen määritetyillä katselmoijilla, eri malliperheillä ja tallennetuilla säännöillä ennen yhdistämistä."
+      ],
+      [
+        "<strong>Kehitysretro</strong><br/><code>retro</code>",
+        "Oppiminen",
+        "Tutkivan viimeaikaisten ajojen jälkiä, PR-palautetta ja tallennettuja sääntöjä kitkan vähentämiseksi, aiempien oppien varmistamiseksi ja vanhentuneiden sääntöjen poistamiseksi."
+      ],
+      [
+        "<strong>Yhdistä Sentry</strong><br/><code>connect-sentry</code>",
+        "Havaittavuus",
+        "Opastavan sinua Sentryn kaatumiswebhookien ja vain luku -tyyppisten ongelmahakujen kytkemisessä suoraan projektiin."
+      ],
+      [
+        "<strong>Yhdistä Clients tuotteeseen</strong><br/><code>connect-clients-to-product</code>",
+        "Palaute",
+        "Linkittävän asiakaskeskusteluja Nessie Clientsista kehitysjonoon säilyttäen asiakkaiden yksityisyysrajat ehjinä."
+      ],
+      [
+        "<strong>Yhdistä signaalit</strong><br/><code>connect-signals</code>",
+        "Havaittavuus",
+        "Yhdistävän virheenseurannan, kaatumisraportit, palvelinvalvonnan, tuoteanalytiikan ja live-tarkistuksen Yleiskatsauksen seurantapuutteiden korjaamiseksi."
+      ],
+      [
+        "<strong>Lupausten vartija</strong><br/><code>promise-keeper</code>",
+        "Laatu",
+        "Määrittelevän mitattavia luotettavuus-, nopeus- tai kustannuslupauksia objektiivisine tarkistuksineen ja kytkevän toistuvia tarkistuskierroksia niiden ylläpitämiseksi."
+      ]
     ]
   },
   "playbooks": {
@@ -141,12 +197,46 @@
       "access": "Vaikutus ja oikeus"
     },
     "rows": [
-      ["<strong>Agentin taidot</strong><br/>Selaa valikoimaa ja aseta kunkin taidon tilaksi Saatavilla, Aina tai Poissuljettu", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Luku / Kirjoitus<br/><code>agents_read</code>, <code>agents_write</code>"],
-      ["<strong>Kehityskäsikirjat</strong><br/>Lue, luonnostele ja pyydä julkaisemaan tiimin tai projektin <code>development.md</code>", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Luku / Kirjoitus<br/><code>documents_read</code>, <code>documents_write</code>"],
-      ["<strong>Dev-malliasetukset</strong><br/>Lue havaitut mallit ja päivitä oletusarvoiset koodaus- ja katselmusmallit", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Luku / Kirjoitus<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
-      ["<strong>Projektin yleiskatsauksen tila ja tarkistukset</strong><br/>Lue kaikki 4 toiminnallista signaalikorttia ja seurantapuutteet, piilota/palauta tarkistuksia ja ratkaise taantuneita sääntöjä", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Luku / Kirjoitus<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Muistetut kehityssäännöt</strong><br/>Listaa, kirjaa, varmenna (pidetty tai toistunut) ja poista käytöstä projekti- tai tiimisääntöjä", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Luku / Kirjoitus / Poisto<br/><code>boards_read</code>, <code>boards_write</code>"],
-      ["<strong>Jäljepohjainen retrodiagnostiikka</strong><br/>Tutki viimeaikaisia työkaluvirheiden keskittymiä, toistuvia uudelleenyrityssilmukoita ja säännön vaikutusta ennen/jälkeen", "<code>nessie_retro_run_traces</code>", "Luku<br/><code>coding_sessions_read</code>"]
+      [
+        "<strong>Agentin taidot</strong><br/>Selaa valikoimaa ja aseta kunkin taidon tilaksi Saatavilla, Aina tai Poissuljettu",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Luku / Kirjoitus<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Kehityskäsikirjat</strong><br/>Lue, luonnostele ja pyydä julkaisemaan tiimin tai projektin <code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Luku / Kirjoitus<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev-malliasetukset</strong><br/>Lue havaitut mallit ja päivitä oletusarvoiset koodaus- ja katselmusmallit",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Luku / Kirjoitus<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Projektin yleiskatsauksen tila ja tarkistukset</strong><br/>Lue kaikki 4 toiminnallista signaalikorttia ja seurantapuutteet, piilota/palauta tarkistuksia ja ratkaise taantuneita sääntöjä",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Luku / Kirjoitus<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Muistetut kehityssäännöt</strong><br/>Listaa, kirjaa, varmenna (pidetty tai toistunut) ja poista käytöstä projekti- tai tiimisääntöjä",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Luku / Kirjoitus / Poisto<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Jäljepohjainen retrodiagnostiikka</strong><br/>Tutki viimeaikaisia työkaluvirheiden keskittymiä, toistuvia uudelleenyrityssilmukoita ja säännön vaikutusta ennen/jälkeen",
+        "<code>nessie_retro_run_traces</code>",
+        "Luku<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Koodaussessiot</strong><br/>Lue T3-sessioita, käynnistä ja järjestä ketjuja ja pyydä tuomaan aiempi T3-historia. Hyväksyntä, rekisteröinti ja vahvistus tietokoneella pysyvät sinulla",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Luku / Kirjoitus<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Koonnit</strong><br/>Listaa tiimin koonnit ja lue yksi niistä. Koonnin voi pysäyttää vain joku, jolla on hallinta, sen sivulla Nessiessä",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Luku<br/><code>coding_sessions_read</code>"
+      ]
     ],
     "recipeTitle": "Esimerkki: tarkista ja viritä projekti Claude Codesta tai Codexista",
     "recipeSteps": [

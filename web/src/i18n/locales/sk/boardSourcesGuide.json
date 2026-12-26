@@ -127,5 +127,29 @@
     "after": [
       "Tieto presuny vyžadujú <strong>Čítať a zapisovať</strong>. Keď niekto zatvorí problém v Githube, zobrazí sa v <strong>Zatvorené</strong> bez ohľadu na spôsob zatvorenia alebo na to, či stále obsahuje štítok priebehu."
     ]
+  },
+  "providers": {
+    "title": "Čo každý poskytovateľ potrebuje",
+    "text": [
+      "Ktoré tlačidlá vidíte pod <strong>Účet</strong>, závisí od toho, ako je váš Nessie nastavený. Jira a Trello sa zobrazia, iba ak je pre ne nastavené prihlásenie."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Prihláste sa alebo vložte osobný prístupový token s oprávneniami uvedenými pod <before>Predtým, než začnete</before>. Pod <strong>Čo priniesť</strong> vyberte repozitár alebo projekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Prihláste sa do Jira. Pod <strong>Čo priniesť</strong> vyberte projekt; zoznam ukazuje webovú lokalitu a kľúč projektu vedľa každého názvu."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Prihláste sa do Trello. Pod <strong>Čo priniesť</strong> vyberte jednu z otvorených nástenok."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Vložte <strong>Osobný API kľúč</strong>, alebo sa prihláste tam, kde je to ponúkané. Kľúč vytvorte v Linear pod Settings → Security & access. Dajte mu čítanie, ak chcete skopírovať tím na nástenku, alebo čítanie a zápis, ak má presun karty sem presunúť aj problém. Pod <strong>Čo priniesť</strong> vyberte tím."
+      }
+    ]
   }
 }

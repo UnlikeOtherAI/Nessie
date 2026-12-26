@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Modelli IA</strong> › <strong>IA sui computer delle persone</strong>: se le persone possono usare affatto l’IA sui propri computer. Solo proprietari e amministratori dell’organizzazione.",
       "Su Mac e Windows, apri Nessie Computer, scegli il team in alto, quindi apri la scheda <strong>AI</strong>. Trova Claude Code e Codex sotto <strong>Su questa macchina</strong>, e i server sotto <strong>Model servers</strong>.",
-      "La scheda <strong>Impostazioni</strong> dell’agente › <strong>Modello</strong>, sotto <strong>I tuoi computer</strong>: dove lo scegli.",
+      "La scheda <strong>Informazioni</strong> dell’agente › <strong>Modello</strong>, sotto <strong>I tuoi computer</strong>: qui lo scegli.",
       "<strong>Le tue impostazioni</strong> › <strong>Account collegati</strong> › <strong>Fornitore di inferenza IA</strong>: i modelli locali di ciascun computer, con <strong>Metti in pausa i modelli locali</strong> e <strong>Disconnetti i modelli locali</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Sul computer, accedi una volta a Codex o Claude Code: esegui <code>codex</code> o <code>claude</code> in un terminale.",
       "Apri Nessie Computer, scegli il team e apri <strong>IA</strong>. Sotto <strong>Su questo computer</strong>, il programma mostra l’account con cui è connesso, e il suo interruttore è attivo.",
-      "In Nessie, apri la scheda <strong>Impostazioni</strong> › <strong>Modello</strong> dell’agente. Sotto <strong>I tuoi computer</strong>, scegli <strong>Codex su</strong> oppure <strong>Claude Code su</strong> e il nome del computer.",
-      "Leggi la nota sotto il campo — i tuoi prompt e le risposte vanno a OpenAI o Anthropic secondo il tuo piano — e salva."
+      "In Nessie, apri la scheda <strong>Informazioni</strong> dell’agente › <strong>Modello</strong>. Sotto <strong>I tuoi computer</strong>, scegli <strong>Codex su</strong> o <strong>Claude Code su</strong> e il nome del computer.",
+      "Leggi la nota sotto il campo: i tuoi prompt e le risposte vanno a OpenAI o Anthropic secondo il tuo piano. La scelta viene salvata da sola."
     ],
     "after": [
       "Più dettagli, incluso cosa fare quando si è disconnessi: <agents>Farlo girare su Codex o Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Sceglierlo per un agente",
     "steps": [
-      "Apri la scheda <strong>Impostazioni</strong> dell’agente e vai su <strong>Modello</strong>.",
+      "Apri la scheda <strong>Informazioni</strong> dell’agente e vai su <strong>Modello</strong>.",
       "Apri il campo del modello. Sotto <strong>I tuoi computer</strong>, scegli il modello; un modello di un server che hai aggiunto prende il nome del server, come «Studio GPU · qwen3:8b». Digitare nel campo cerca per uno dei due nomi.",
-      "Salva. La pagina dell’agente indica poi dove gira."
+      "La scelta viene salvata da sola."
     ],
     "after": [
-      "Sul computer non c’è alcuna approvazione: scegliere e salvare è l’approvazione, e può farlo solo il proprietario del computer."
+      "Sul computer non è richiesta alcuna approvazione: scegliere il modello è l’approvazione, e può farlo solo il proprietario del computer."
     ]
   },
   "check": {
     "title": "Verificare che funzioni",
     "steps": [
       "Fai una domanda breve all’agente nella sua conversazione.",
-      "Verifica che risponda, e che l’intestazione della conversazione o la sua pagina indichi il computer su cui gira.",
+      "Verifica che risponda. Guarda il punto accanto al nome dell’agente nella conversazione: dice <strong>Modello locale online</strong>.",
       "Se non risponde, leggi il messaggio sotto il suo campo modello, <strong>IA che gira su questo computer</strong> del computer in <strong>Admin</strong> › <strong>Computer</strong>, e <strong>Fornitore di inferenza IA</strong> nelle tue impostazioni. Le parole sono spiegate più sotto."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Un agente del team che gira sul tuo computer risponde ai tuoi colleghi solo finché condividi quel computer con tutto il team: <strong>Tutti in</strong> il tuo team, nel menu <strong>Accesso</strong> del computer nell’elenco Computer oppure nella sua scheda <strong>Persone</strong>. I tuoi colleghi vedono allora «Viene eseguito su» il computer, condiviso con il tuo team. Se disattivi la condivisione, il loro messaggio successivo attende te.",
       "Tutti condividono la capacità del computer. Un server di modelli risponde a una richiesta alla volta, a meno che il suo proprietario non la aumenti. Claude Code o Codex su un computer risponde a quattro alla volta, un piano ChatGPT a due. Le richieste oltre questo limite attendono il proprio turno; nessuno passa per primo."
+    ]
+  },
+  "pause": {
+    "title": "Metti in pausa, riprendi o disconnetti",
+    "text": [
+      "Usali quando vuoi i modelli di un computer per il tuo lavoro, o quando gli agenti devono smettere di usarli."
+    ],
+    "steps": [
+      "Apri <strong>Le tue impostazioni</strong> › <strong>Account collegati</strong> › <strong>Fornitore di inferenze AI</strong> e trova il computer sotto <strong>Ollama locale</strong>. Vi sono elencati anche i modelli degli altri tuoi server di modelli.",
+      "Premi <strong>Metti in pausa i modelli locali</strong>. Nessie smette di inviare richieste a ogni modello locale di quel computer finché non riprendi.",
+      "Premi <strong>Riprendi i modelli locali</strong> quando il computer è pronto a ricevere di nuovo richieste."
+    ],
+    "items": [
+      "<strong>Disconnetti i modelli locali</strong> chiede una conferma. Gli agenti smettono poi di usare i modelli locali di quel computer, e il computer resta collegato a Nessie con le sue altre autorizzazioni. La riga allora dice <strong>Accesso revocato: riconnetti il computer prima che un agente possa usarlo.</strong>",
+      "Sotto <strong>Avanzate</strong>, <strong>Richieste alla volta</strong> imposta quante richieste il computer risponde contemporaneamente, da 1 a 16. Tutti i suoi modelli locali condividono questo numero.",
+      "Gli stessi comandi sono nella pagina del computer: <strong>Admin</strong> › <strong>Computer</strong>, apri il computer, poi <strong>Spegnili o accendili</strong> sotto <strong>IA in esecuzione su questo computer</strong>. Claude Code e Codex hanno lì i loro pulsanti di pausa e disconnessione.",
+      "Nelle app per telefono e tablet li trovi sotto <strong>Admin</strong> › <strong>Modelli IA</strong>.",
+      "I piani ChatGPT hanno i loro pulsanti <strong>Sospendi ChatGPT</strong> e <strong>Disconnetti ChatGPT da Nessie</strong>.",
+      "Se <strong>Riprendi i modelli locali</strong> è grigio e la riga dice <strong>Prima di riprendere i modelli locali, verifica su questo computer che la precedente richiesta a Ollama sia terminata.</strong>, Nessie non riesce a capire se una richiesta precedente è finita. Assicurati che si sia fermata, per esempio chiudendo Ollama e riaprendolo, poi esegui questo comando su quel computer e riprendi."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Scegli <strong>Aggiungi un piano ChatGPT</strong>. Dai alla connessione un nome che riconosci, ad esempio “ChatGPT OR Main” o “Account di lavoro”.",
       "Scegli <strong>Sign in with ChatGPT</strong> e segui qualsiasi conferma mostrata dalla tua versione installata.",
       "Il browser apre l’accesso di OpenAI. Scegli l’account con il piano che vuoi usare e completa l’accesso.",
-      "Torna a Nessie Computer. Quando il piano mostra <strong>Accesso effettuato</strong>, apri in Nessie <strong>Le tue impostazioni</strong> › <strong>Conti collegati</strong> › <strong>Piani AI</strong>.",
+      "Torna a Nessie Computer. Quando il piano mostra <strong>Accesso effettuato</strong>, apri <strong>Le tue impostazioni</strong> › <strong>Account collegati</strong> › <strong>Fornitore di inferenze AI</strong> di Nessie.",
       "Trova la tua connessione ChatGPT con il nome e scegli il suo <strong>Modello</strong>. L’elenco arriva dall’account con cui sei connesso sul computer; ad esempio, Sol, Terra o Luna compaiono solo se quell’account le offre."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Dettatura locale in inglese",
     "text": [
       "Nell'app nativa Nessie, apri <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Se <strong>Local English dictation</strong> è disponibile sul tuo dispositivo, scarica il suo modello e consenti l'accesso al microfono quando registri per la prima volta. Usa il microfono in una conversazione per dettare e rivedere il testo prima di inviarlo.",
+      "Il modello è un download di 663 MB e funziona solo in inglese. Richiede almeno 2 GB di spazio libero e un dispositivo a 64 bit con almeno 8 GB di memoria. Su un dispositivo che non soddisfa questi requisiti, l’app lo dice e non offre il download.",
       "Su Mac e Windows con <strong>Nessie Dictation</strong> nel menu dell'avatar, sceglilo per aprire la finestra di dettatura. Su Mac puoi anche guardare sotto <strong>Nessie</strong> › <strong>Tools</strong> per <strong>Dictation</strong>. Usa un'app nativa per impostare la dettatura locale dal browser.",
       "Il riconoscimento viene eseguito sul tuo dispositivo. Il download continua mentre l'app è aperta e riprende quando la riapri. L'app verifica i file prima di rendere il modello disponibile.",
       "Con la dettatura locale disattivata, il modello del team invia la registrazione al servizio vocale del tuo team. Controlla il testo prima di inviarlo.",
-      "Su un telefono o un tablet puoi rimuovere il modello scaricato nella stessa pagina per liberare spazio e scaricarlo di nuovo in seguito."
+      "Su telefono o tablet, <strong>Voce e audio</strong> ha <strong>Apri dettatura e cronologia</strong>. Si apre la schermata <strong>Dettatura</strong>, dove scarichi il modello e attivi o disattivi la dettatura con <strong>Abilita dettatura</strong>.",
+      "Su Mac e Windows, scegli <strong>Disattiva dettatura locale</strong> sotto <strong>Voce e audio</strong> per smettere di usare il modello, e <strong>Attiva la dettatura locale</strong> per tornare indietro. Per eliminare un modello scaricato, apri <strong>Impostazioni</strong> › <strong>Modelli</strong> nella finestra Dettatura e premi <strong>Rimuovi</strong> accanto a esso."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Se la tua Nessie app installata offre <strong>Keyboard setup</strong> in Dictation, scarica il modello e consenti l'accesso al microfono in Nessie per prima. Apri <strong>Keyboard setup</strong> per abilitare la tastiera.",
       "Su Android, abilita <strong>Nessie Dictation</strong> nelle impostazioni della tastiera del telefono e selezionala in un campo di testo. Tocca <strong>Dictate</strong>, parla, quindi tocca <strong>Stop and insert</strong>. Se vedi <strong>Allow microphone</strong> o <strong>Set up dictation</strong>, aprilo per finire la configurazione in Nessie.",
       "Su iPhone, aggiungi <strong>Nessie Dictation</strong> sotto <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> e attiva <strong>Allow Full Access</strong> per la dettatura. Selezionala con il tasto globe in un campo di testo normale. Scegli <strong>Dictate in Nessie</strong>, registra in Nessie, quindi torna e tocca la trascrizione entro due minuti per inserirla."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Usa il telefono come tastiera per un computer",
+    "text": [
+      "Parla o scrivi sul telefono e le parole compaiono nell’app attiva su un computer. Un telefono Android si collega via Bluetooth come una tastiera. Un iPhone o iPad invia il testo tramite la tua rete locale alla finestra di dettatura di Nessie su un Mac o un PC Windows.",
+      "Apri la schermata di dettatura nell’app Nessie: <strong>Admin</strong> › <strong>Modelli IA</strong> › <strong>Voce e audio</strong> › <strong>Apri dettatura e cronologia</strong>. Poi premi <strong>Tastiera del computer</strong>.",
+      "Per dettare, <dictation>scarica prima il modello in inglese</dictation> sul telefono. Puoi scrivere anche senza."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: collegati via Bluetooth",
+    "text": [
+      "Ti serve Android 9 o successivo e un computer con Bluetooth. Non installi nulla sul computer."
+    ],
+    "steps": [
+      "Attiva il Bluetooth sul telefono e sul computer.",
+      "Nella schermata <strong>Tastiera del computer</strong>, premi <strong>Avvia tastiera</strong> e consenti i permessi che Android chiede.",
+      "Per un computer non ancora abbinato, premi <strong>Rendi visibile per 2 minuti</strong>, aggiungi il telefono nelle impostazioni Bluetooth del computer e approva le richieste di abbinamento.",
+      "Torna in Nessie e scegli il tuo computer dall’elenco.",
+      "Sul computer, seleziona la disposizione di tastiera US e disattiva Caps Lock e i metodi di input. Poi attiva <strong>Ho selezionato la disposizione standard US, disattivato Caps Lock e disabilitato i metodi di input su questo computer.</strong>",
+      "Clicca il campo di testo sul computer.",
+      "Tieni premuto il pulsante grande per parlare, oppure toccalo per avviare e toccalo di nuovo per finire. Controlla e modifica il testo nella casella, poi premi <strong>Scrivi sul computer</strong>."
+    ],
+    "items": [
+      "Si possono digitare solo i caratteri stampabili della disposizione US. Se il testo contiene accenti, emoji, a capo o tabulazioni, non viene inviato nulla.",
+      "<strong>Invio</strong>, <strong>Backspace</strong>, <strong>Scheda</strong>, <strong>Esc</strong> e i pulsanti freccia premono quei tasti sul computer.",
+      "Tieni lo schermo aperto mentre scrivi. Nessie non vede il campo sul computer, quindi controllalo prima di inviare di nuovo qualcosa."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone e iPad: scrivi attraverso la rete",
+    "text": [
+      "Ti serve un Mac o un PC Windows con la finestra di dettatura di Nessie, sulla stessa rete Wi-Fi del telefono. Vedi <desktop>L’app desktop di Nessie</desktop>."
+    ],
+    "steps": [
+      "Sul computer, apri la finestra Dettatura e vai su <strong>Impostazioni</strong> › <strong>Telefono</strong>. Attiva <strong>Telefono come tastiera</strong> e premi <strong>Mostra codice di abbinamento</strong>.",
+      "Nella schermata <strong>Tastiera del computer</strong> del telefono, premi <strong>Scansiona codice di abbinamento</strong> e inquadra il codice con la fotocamera.",
+      "Se non riesci a scansionarlo, premi <strong>Inserisci il codice a mano</strong> e scegli il computer. Controlla che entrambe le schermate mostrino la stessa impronta, digita il codice di 6 cifre e premi <strong>Abbina</strong>.",
+      "Clicca il campo di testo sul computer.",
+      "Tieni premuto il pulsante grande per parlare, oppure toccalo per avviare e toccalo di nuovo per finire. Il testo viene scritto sul computer non appena viene riconosciuto. Puoi anche scrivere nella casella e premere <strong>Scrivi sul computer</strong>."
+    ],
+    "items": [
+      "Ogni codice di abbinamento funziona una sola volta, per due minuti. Consenti l’accesso alla rete locale sul telefono quando lo chiede.",
+      "Su un Mac, consenti l’app in <strong>Impostazioni di sistema</strong> › <strong>Privacy e sicurezza</strong> › <strong>Accessibilità</strong>, altrimenti non può scrivere.",
+      "Il testo va all’app in primo piano sul computer, mai dentro Nessie stesso. Passa dagli appunti del computer, che lo conservano anche dopo.",
+      "Il tuo parlato viene trasformato in testo sul telefono, e il testo va direttamente al computer attraverso la tua rete.",
+      "Per annullare l’abbinamento, premi <strong>Dimentica computer</strong> sul telefono, oppure <strong>Rimuovi</strong> accanto al telefono sotto <strong>Telefoni abbinati</strong> sul computer."
     ]
   },
   "dictationAppearance": "Su Windows e Mac, scegli un tema in Le tue impostazioni → Aspetto → Colori. La finestra di dettatura e la barra di registrazione si aggiornano anche mentre sono aperte. La dettatura usa lo stesso tema anche quando la apri da Nessie su iOS o Android.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Usa <strong>Cronologia</strong> per trovare e copiare una trascrizione. Per cambiare quanto tempo viene conservata, apri <strong>Impostazioni</strong>. Su le build Apple supportate, la schermata della cronologia mostra se il testo si sincronizza tramite iCloud. Anche le eliminazioni si sincronizzano. L'audio rimane sul dispositivo.",
-      "Su Mac e Windows, le app locali compatibili possono usare il servizio di dettatura. In <strong>Voce e audio</strong> › <strong>Altre app</strong>, disattiva l'accesso o crea una nuova chiave."
+      "Su Mac e Windows, le app locali compatibili possono usare il servizio di dettatura. Apri <strong>Voce e audio</strong> e trova <strong>Altre app su questo computer</strong>. Disattiva <strong>Condividi con altre app</strong> per smettere di condividere, oppure scegli <strong>Crea una nuova chiave</strong> per escludere le app che usano quella attuale. <strong>Mostra chiave di accesso</strong> rivela la chiave."
     ],
     "text": [
       "Quando vedi <strong>Abilita in qualsiasi app</strong> su Mac o Windows, puoi impostare la dettatura nell'app al tuo cursore."

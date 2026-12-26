@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "ما الذي ستفعله",
+    "text": [
+      "ستُعدّ مجلداً مشتركاً لمستندات صالة الخدمة في المقهى، وتضع فيه صفحة مكتوبة وملفاً مرفوعاً، وتُدخل زميلاً واحداً ووكيلاً واحداً، ثم يجيب الوكيل عن سؤال من هذه المستندات."
+    ],
+    "items": [
+      "زميل موجود بالفعل في فريقك. انظر <firstTeam>أعدّ فريقك وادعُ الناس</firstTeam>.",
+      "وكيل خاص بك تستطيع التحدث معه، مع اختيار نموذج له. انظر <firstAgent>أنشئ وكيلك الأول</firstAgent>.",
+      "ملف نصي قصير على حاسوبك اسمه <strong>price-list.txt</strong> يحتوي على سطرين: <em>Flat white 3.20</em> و<em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. أنشئ المساحة",
+    "text": [
+      "المساحة مجلد مشترك له صلاحياته الخاصة. تنشئ واحدة حتى تنتمي هذه المستندات إلى مجموعة، لا إليك وحدك."
+    ],
+    "steps": [
+      "اختر <strong>Docs</strong> من الشريط الجانبي الأيسر. تفتح المستندات للفريق الذي أنت فيه.",
+      "اختر <strong>جديد</strong> → <strong>Space…</strong>. تفتح نافذة <strong>Create a space</strong>.",
+      "اكتب <strong>صالة الخدمة</strong> في <strong>الاسم</strong>، واترك <strong>Visibility</strong> على <strong>Private</strong>، وضع علامة على وكيلك تحت <strong>الوكلاء</strong>، ثم اختر <strong>Create space</strong>. تظهر <strong>صالة الخدمة</strong> تحت <strong>Spaces</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. أضف المستندات",
+    "steps": [
+      "افتح <strong>صالة الخدمة</strong> واختر <strong>جديد</strong> → <strong>Document</strong>. يفتح محرر.",
+      "اكتب <strong>Opening hours</strong> عنواناً، وفي النص اكتب <em>نفتح من 8 حتى 17 كل يوم. أيام الخميس والجمعة نبقى مفتوحين حتى 21.</em>. ثم اختر <strong>Publish</strong>. تظهر الصفحة في المجلد؛ لن يجدها البحث إذا كانت مسودة.",
+      "ارجع إلى المجلد، واختر <strong>جديد</strong> → <strong>Upload…</strong>، ثم اختر <strong>price-list.txt</strong>. يظهر التقدم في أسفل المجلد، ثم يظهر الملف بجانب صفحتك."
+    ]
+  },
+  "share": {
+    "title": "3. أدخل زميلك",
+    "steps": [
+      "والمجلد <strong>صالة الخدمة</strong> مفتوح، اختر <strong>Sharing & settings</strong>، وهو زر المنزلقات في شريط الأدوات. تفتح نافذة <strong>Space settings</strong>. وكيلك معلَّم بالفعل تحت <strong>Agents with access</strong>.",
+      "ضع علامة على زميلك تحت <strong>People with access</strong>، ثم اختر <strong>Close</strong>. يُحفظ التغيير فور إجرائه، ويجد زميلك الآن <strong>صالة الخدمة</strong> في <strong>Docs</strong> الخاص به."
+    ],
+    "after": [
+      "المساحة <strong>Private</strong> مفتوحة لك وللأشخاص والوكلاء الذين تضيفهم. انظر <spaceSettings>تغيير من في المساحة</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. اسأل وكيلك",
+    "steps": [
+      "افتح <strong>Admin</strong> → <strong>الوكلاء</strong>، واختر وكيلك، ثم <strong>فتح المحادثة</strong>.",
+      "أرسل: <em>باستخدام مستندات الصالة، في أي ساعة نغلق يوم الجمعة وكم يكلّف flat white بحليب الشوفان؟</em> يبحث الوكيل في المساحة ويرد."
+    ],
+    "after": [
+      "يجب أن تكون الإجابة <strong>21:00</strong> و<strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "تحقق أن العملية نجحت",
+    "text": [
+      "يعطي الوكيل الرقمين من مستنديك. إذا قال إنه لا يجدهما:"
+    ],
+    "items": [
+      "افتح <strong>صالة الخدمة</strong> → <strong>Sharing & settings</strong>، وتحقق أن وكيلك معلَّم تحت <strong>Agents with access</strong>.",
+      "إذا كانت الصفحة موسومة بـ<strong>مسودة</strong>، فافتحها واختر <strong>Publish</strong>. قد يحتاج ملف رفعته للتو إلى لحظة قبل أن يصبح قابلاً للبحث، فاسأل مرة أخرى. انظر <files>رفع الملفات وفتحها</files>."
+    ]
+  },
+  "next": {
+    "title": "الخطوات التالية",
+    "items": [
+      "<write>اكتب مستنداً وانشره</write>: المسودات والوسوم والروابط بين الصفحات.",
+      "<visibility>من يرى ماذا</visibility> و<ask>اطلب من وكيل أن يقرأ أو يكتب</ask>.",
+      "<channel>ابدأ قناة وتحدّث مع فريقك</channel>.",
+      "<scheduled>اجعل وكيلاً يقوم بعمل وفق جدول</scheduled>."
+    ]
+  }
+}

@@ -127,5 +127,29 @@
     "after": [
       "Nämä liikkeet vaativat <strong>Lue ja kirjoita</strong>. Kun joku sulkee ongelman GitHubissa, se näkyy <strong>Suljettu</strong> -tilassa riippumatta siitä, miten se suljettiin tai onko sillä edelleen edistymistunniste."
     ]
+  },
+  "providers": {
+    "title": "Mitä kukin palveluntarjoaja tarvitsee",
+    "text": [
+      "Mitkä painikkeet näet kohdassa <strong>Tili</strong>, riippuu siitä, miten Nessie on määritetty. Jira ja Trello näkyvät vain, kun niiden kirjautuminen on määritetty."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Kirjaudu sisään tai liitä henkilökohtainen käyttöoikeustunnus, jolla on kohdassa <before>Ennen aloittamista</before> luetellut oikeudet. Valitse kohdasta <strong>Mitä tuodaan</strong> repositorio tai projekti."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Kirjaudu Jiraan. Valitse kohdasta <strong>Mitä tuodaan</strong> projekti; luettelossa jokaisen nimen vieressä näkyy sivusto ja projektin avain."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Kirjaudu Trelloon. Valitse kohdasta <strong>Mitä tuodaan</strong> yksi avoimista tauluistasi."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Liitä <strong>Henkilökohtainen API-avain</strong> tai kirjaudu sisään, jos se on tarjolla. Luo avain Linearissa kohdassa Settings → Security & access. Anna sille Read, jos haluat kopioida tiimin tauluun, tai Read ja Write, jos kortin siirtämisen tänne pitäisi siirtää myös ongelma. Valitse kohdasta <strong>Mitä tuodaan</strong> tiimi."
+      }
+    ]
   }
 }

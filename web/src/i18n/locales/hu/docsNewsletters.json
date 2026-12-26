@@ -21,7 +21,7 @@
       "Egy csapat-postafiók, amelyről küldhet, az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt csatlakoztatva. A válaszok oda érkeznek vissza.",
       "Egy névjegylista a kiválasztott csapatban. Lásd: <lists>Névjegyek és CRM</lists>. A kampány ütemezése előtt ellenőrizd, hogy olvashatod-e a címzetteket, és küldhetsz-e a postafiókból.",
       "A postacíme a <strong>Hírlevél</strong> › <strong>Beállítások</strong> › <strong>Küldés</strong> alatt. Minden e-mail láblécében megjelenik.",
-      "A feladói címeket közvetlenül a hírlevél beállításaiban is kezelheted.",
+      "A küldési címeket a <strong>Hírlevél</strong> › <strong>Beállítások</strong> részben is kezelheti, a <strong>Küldés folyamatban</strong> alatt.",
       "Ha nincs elérhető feladó, csatlakoztasson postafiókot a piszkozatból vagy a feliratkozási űrlapról."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Lépjen a <strong>Clients</strong> › <strong>Hírlevél</strong> › <strong>Kampányok</strong> menübe, és nyomja meg az <strong>Új kampány</strong> gombot.",
       "Adjon neki <strong>Nevet</strong> a csapata számára, válassza ki, kinek a <strong>Küldés ide</strong>, és a <strong>Kiindulás</strong> alatt válasszon kialakítást, elrendezést, egy saját sablont vagy egy korábbi kampányt. Nyomja meg a <strong>Kampány létrehozása</strong> gombot.",
-      "A kampány oldala az <strong>Ellenőrzés küldés előtt</strong> alatt sorolja fel, ami még hiányzik. Válassza ki a <strong>Feladó</strong> címet, és írja meg a <strong>Tárgyat</strong> és az <strong>Előnézeti szöveget</strong>.",
+      "A kampányoldal a <strong>Check before sending</strong> alatt sorolja fel, ami még hiányzik. Válassza ki a <strong>From</strong> címet, mellette töltse ki a feladó <strong>Nevet</strong> mezőjét, és írja meg a <strong>Subject</strong> és a <strong>Preview text</strong> mezőt. A <strong>Send…</strong> gomb addig nem elérhető, amíg a nevet ki nem tölti.",
       "Nyomja meg az <strong>E-mail megírása</strong> gombot. Megnyílik a szerkesztő.",
       "Adjon hozzá blokkokat a bal oldali listából, és állítsa be a betűtípusokat és színeket az <strong>E-mail stílusa</strong> alatt. Közben mentődik. Nyomja meg a <strong>Kész</strong> gombot a visszatéréshez.",
       "Nyomja meg a <strong>Teszt küldése a postafiókomba</strong> gombot, és olvassa el úgy, ahogy a címzett fogja.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Üzenetek fogadása kapcsolatfelvételi űrlappal",
-    "steps": [
-      "Lépjen a <strong>Kapcsolatok</strong> › <strong>Kapcsolatfelvételi űrlapok</strong> menübe, és nyomja meg az <strong>Új kapcsolatfelvételi űrlap</strong> gombot.",
-      "Válassza ki a listát, amelybe az emberek csatlakoznak, és a <strong>Nyelvet</strong>, majd nyomja meg az <strong>Űrlap létrehozása</strong> gombot.",
-      "Az <strong>Űrlap</strong> lapon állítsa be a <strong>Mezőket</strong> — e-mail, név, telefon, üzenet, választások, jelölőnégyzetek —, az <strong>Értesítse ezt a postafiókot</strong> alatt pedig válassza ki, ki kap e-mailt minden üzenetről.",
-      "Másolja ki a kódot a <strong>Hozzáadás a weboldalához</strong> részből, vagy ossza meg a hivatkozást."
-    ],
-    "after": [
-      "Minden üzenet megmarad az <strong>Üzenetek</strong> lapon, a személy pedig a CRM egyik nyilvántartásához párosodik, vagy új nyilvántartásként jön létre. A marketing-jelölőnégyzet soha nem kötelező. Aki bejelöli, megerősítő e-mailt kap, és a kampányok csak a megerősítése után érik el."
+    "text": [
+      "A kapcsolatfelvételi űrlap a weboldalán van, vagy hivatkozásként működik. Minden üzenet megmarad, a küldője bekerül a CRM-be és az űrlap listájába, a csapat postafiókja pedig értesíthető. Az űrlapokat a <strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> alatt találja. A <contactForms>Kapcsolatfelvételi űrlapok</contactForms> részben olvashat arról, hogyan készítsen egyet, hogyan tegye fel a weboldalára, és hogyan olvassa az üzeneteit."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "A csapat bármely tagja írhat és küldhet a csapat listáinak, azzal a postafiókkal, amelyről küldhet.",
       "Saját képei a Dokumentumok egyik mappájából származnak, amelyet a <strong>Beállítások</strong> › <strong>Képek</strong> alatt választ ki. A Nessie készletképeihez nem kell mappa.",
       "A gombok, linkek, a lábléc és a színes sávon vagy kártyán lévő szöveg olyan színt kap, amely olvasható a mögötte lévő színen, hacsak nem választ saját színt.",
-      "Hogy a botok ne férjenek hozzá az űrlapjaihoz, adjon hozzá Cloudflare Turnstile-t vagy hCaptcha-t a <strong>Beállítások</strong> › <strong>Spamvédelem</strong> alatt."
+      "Ha saját szolgáltatójától származó robotellenőrzést szeretne az űrlapjaihoz adni, lásd a <strong>Spam protection</strong> részt a <strong>Beállítások</strong> alatt."
+    ]
+  },
+  "settings": {
+    "title": "Hírlevél-beállítások megadása",
+    "text": [
+      "Nyissa meg a <strong>Clients</strong> › <strong>Hírlevél</strong> › <strong>Beállítások</strong> részt. A beállítások a kiválasztott csapatra vonatkoznak. Az új feliratkozókról szóló értesítéseket Ön választja ki."
+    ],
+    "items": [
+      "<strong>Küldés folyamatban</strong>: a <strong>Küldési címek</strong> alatt láthatja a csapat postafiókjait, amelyekről küldhet, vagy csatlakoztathat egyet. Adja meg a <strong>Levelezési cím</strong> címet. Ez minden e-mail láblécében megjelenik, ahogy a törvény előírja.",
+      "<strong>Pictures</strong>: nyomja meg a <strong>Choose a folder</strong> gombot, válasszon egy mappát a Dokumentumokban, majd nyomja meg a <strong>Use this folder</strong> gombot. A szerkesztőből feltöltött képek is ide kerülnek.",
+      "<strong>Spam protection</strong>: az űrlapokban már van beépített védelem. Cloudflare Turnstile vagy hCaptcha hozzáadásához válasszon <strong>Challenge provider</strong> szolgáltatót, írja be a saját fiókjából származó <strong>Site key</strong> és <strong>Titok kulcsa</strong> értékeket, majd nyomja meg a <strong>Save protection</strong> gombot. A titkos kulcsot a rendszer többé nem mutatja. Turnstile esetén adja hozzá a widget hosztneveihez azokat a weboldalakat, ahol az űrlap megjelenik. Ezután minden olyan feliratkozási űrlapnál, amelynek kérnie kell, kapcsolja be a <strong>Managed challenge</strong> beállítást a <strong>Protection</strong> alatt."
+    ],
+    "after": [
+      "Az e-mailben lévő leiratkozási hivatkozás egy oldalt nyit meg, ahol az olvasó kiválasztja a <strong>This mailing list</strong> lehetőséget vagy a csapata összes hírlevelét, megadhatja az okot, és megnyomja az <strong>Unsubscribe</strong> gombot. Ez azonnal érvénybe lép. Az oldal ezután felajánlja a <strong>Subscribe again</strong> lehetőséget, ha tévedésből történt."
     ]
   }
 }

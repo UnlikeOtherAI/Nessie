@@ -56,7 +56,7 @@
       "title": "Hvar þetta er",
       "items": [
         "<strong>Stjórnun</strong> í hliðarstikunni til vinstri → <strong>Fólk</strong>.",
-        "<strong>Stjórnun</strong> → <strong>Yfirlit</strong>: þegar boð bíða opnast röðin þeirra á Fólk með <strong>Boð í bið</strong>."
+        "<strong>Admin</strong> → <strong>Fólk</strong> → <strong>Overview</strong> undir <strong>Fólk og stofnun</strong>: þegar boð bíða opnast röðin þeirra í Fólk á <strong>Pending invitations</strong>."
       ],
       "after": [
         "Síðan sýnir alltaf teymið sem þú vinnur í. Til að sjá fólk í öðru teymi skiptirðu yfir í það teymi með teymisvalinu og opnar Fólk aftur."
@@ -142,6 +142,8 @@
       "items": [
         "<strong>Owner</strong> og <strong>Admin</strong> eru stjórnunarhlutverk. Eigendur og stjórnendur fyrirtækis geta stjórnað fyrirtækinu og, fyrir hýsta innheimtu, séð um greiðslur þess. Stjórnunarhlutverk teymis gildir fyrir það teymi.",
         "<strong>Member</strong> er venjulegt hlutverk fyrir manneskju sem vinnur í teyminu. <strong>Viewer</strong>, þar sem það er í boði, veitir takmarkaðri aðgang.",
+        "Eigendur og stjórnendur stofnunar hafa sömu stjórnunarheimildir. Aðeins eigandinn getur <handOver>afhent eignarhaldið</handOver>. Ekki er hægt að fjarlægja eigandann, gera hann óvirkan eða gefa honum annað hlutverk á venjulegan hátt.",
+        "<strong>Guest</strong> er einhver utan teymisins sem vinnur aðeins í völdum verkefnum. Sjá <guests>Bjóða gesti</guests>.",
         "<strong>Organisation-wide</strong> teymi innihalda alla í fyrirtækinu, þar með talið framtíðarmeðlimi. Eigendur þeirra og stjórnendur koma úr fyrirtækinu, svo People hefur engan sérstakan meðlimalista fyrir það teymi."
       ],
       "after": [
@@ -377,8 +379,95 @@
     },
     "enterprise": {
       "title": "Notaðu eigið lén fyrir teymið",
+      "text": [
+        "Eigendur og stjórnendur stofnunar geta beint léni sem þeir eiga að einu teymi, á Nessie sem skráir fólk inn með UnlikeOtherAI. Sjá <ownAddress>Notaðu þitt eigið vistfang teymisins</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Vandamál við innskráningu",
+      "text": [
+        "Þegar Nessie skráir þig út eða hleypir þér ekki inn segir skilaboðin hvers vegna."
+      ],
+      "terms": [
+        {
+          "term": "Þetta tæki var skráð út",
+          "meaning": "Einhver lauk þessari setu, kannski þú í öðru tæki. Skráðu þig inn aftur. Sjá <sessions>Skrá tæki út</sessions>."
+        },
+        {
+          "term": "Ekki tókst að staðfesta aðgang þinn að þessu teymi",
+          "meaning": "Innskráningarþjónustan gat ekki staðfest aðgang þinn. Skráðu þig inn aftur."
+        },
+        {
+          "term": "Aðgangur þinn að þessari stofnun hefur verið óvirkjaður",
+          "meaning": "Biddu einhvern eiganda eða stjórnanda um að virkja hann aftur, eða skráðu þig inn með öðrum reikningi."
+        },
+        {
+          "term": "Þú ert ekki lengur meðlimur þessarar stofnunar",
+          "meaning": "Innskráningarþjónustan þín skráir þig ekki lengur sem meðlim. Spurðu eiganda eða stjórnanda stofnunarinnar."
+        },
+        {
+          "term": "Innskráningu var hætt, eða Innskráning er runnin út",
+          "meaning": "Byrjaðu innskráningu aftur."
+        },
+        {
+          "term": "Aðgangur að þessu teymi var ekki veittur",
+          "meaning": "Spurðu stjórnanda teymisins."
+        },
+        {
+          "term": "Ekki er hægt að athuga aðgang að teyminu núna, eða innskráningarþjónustan svaraði ekki",
+          "meaning": "Bíddu augnablik og reyndu aftur."
+        },
+        {
+          "term": "Þetta teymi krefst annarrar staðfestingar við innskráningu",
+          "meaning": "Skráðu þig inn aftur fyrir það teymi."
+        },
+        {
+          "term": "Ekki lengur innskráð/ur á þessu tæki",
+          "meaning": "Bættu reikningnum við aftur með <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Ef skilaboðin segja að appið geti ekki lokið innskráningu fyrir fyrirtækið þitt skaltu opna innskráningartengil fyrirtækisins í vefvafra."
+      ]
+    },
+    "approval": {
+      "title": "Boð sem bíða samþykkis",
+      "text": [
+        "Sumar stofnanir krefjast þess að stjórnandi samþykki boð. Það sýnir þá <strong>Bíður eftir samþykki stjórnanda fyrirtækis.</strong> og ekki er hægt að senda það aftur eða afturkalla það úr Nessie.",
+        "Samþykkið er veitt hjá innskráningarveitunni þinni, ekki í Nessie. Yfirlitssíðan <strong>Overview</strong> sýnir hversu mörg boð bíða þess."
+      ]
+    },
+    "handOver": {
+      "title": "Afhenda eignarhald",
+      "text": [
+        "Aðeins eigandinn getur gert þetta, og aðeins við virka manneskju."
+      ],
       "steps": [
-        "Vistaðu lénið undir Admin → Enterprise, bættu við DNS-færslunum sem birtast og prófaðu DNS. Upprunalegt vistfang teymisins virkar áfram."
+        "Opnaðu <strong>Admin</strong> → <strong>Fólk</strong> → <strong>Allir í stofnuninni</strong>.",
+        "Opnaðu manneskjuna sem verður eigandi og ýttu á <strong>Afhenda eignarhald</strong>.",
+        "Lestu spurninguna og ýttu aftur á <strong>Afhenda eignarhald</strong>."
+      ],
+      "after": [
+        "Manneskjan verður eigandi stofnunarinnar. Þú verður <strong>Admin</strong> og heldur sama stjórnunaraðgangi."
+      ]
+    },
+    "notConnected": {
+      "title": "Teymi sem er ekki tengt",
+      "text": [
+        "Ef teymi er ekki lengur tengt innskráningarveitunni þinni er ekki hægt að birta meðlimi þess og ekki hægt að opna það. Ný innskráning hjálpar ekki.",
+        "Það er enginn hnappur í Nessie til að tengja það aftur. Stjórnandi þarf að búa teymið til aftur hjá innskráningarveitunni þinni."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Stýrðu sjálfvirkum aðgangi",
+      "items": [
+        "Slökktu á <strong>Add people automatically</strong> til að setja öll lén í bið í einu. Staðfestu með <strong>Pause adding people</strong>.",
+        "Lén sýnir <strong>Waiting for DNS</strong>, <strong>Verified — not on yet</strong>, <strong>On</strong>, <strong>Paused</strong> eða <strong>Released</strong>. Ekki er hægt að nota netfangaveitur fyrir einkanotkun, og hvert undirlén er staðfest sér.",
+        "Ef DNS-færsla virkar ekki lengur ýttu á <strong>Issue a new record</strong>.",
+        "Ýttu á <strong>Bæta við fólki sem er þegar komið</strong> til að bæta við fólki sem er þegar komið og passar, en gekk í teymið áður. Keyrslan sýnir hversu margir voru athugaðir, passa, bættir við, höfðu aðgang fyrir eða mistókust. <strong>Stop adding</strong> lýkur henni og <strong>Run again</strong> endurtekur hana.",
+        "Ef innskráningarveitan þín tekur ekki lengur við stjórnandanum sem setti upp lén ýtirðu á <strong>Re-authorize</strong> og síðan á heiti teymisins.",
+        "<strong>Remove domain</strong> stöðvar regluna. Fólk heldur aðgangi sínum og þú getur bætt léninu við aftur.",
+        "Stjórnandi eins teymis getur kveikt á <strong>Bæta fólki af þessu léni við þetta teymi</strong>."
       ]
     }
   }

@@ -10,17 +10,22 @@
     "access": "UOA가 공개 주소에서 HTTPS를 통해 API의 서명된 구성과 공개 키를 가져올 수 있어야 합니다. API에 사설 주소만 있으면 각 서비스를 따로 테스트하고 로그인을 막는 원인을 알려 주세요."
   },
   "needs": {
-    "heading": "내 컴퓨터에서 Nessie 실행하기",
-    "intro": "컴퓨터를 기존 팀에 연결하려면 <computers>Nessie Computer를 설치</computers>하세요. 전체 플랫폼을 운영하려면 아래 단계를 따르세요.",
-    "open": "서비스가 준비되면 이 컴퓨터에서 <app>Nessie</app>를 여세요. API의 비공개 설정 링크를 사용해 첫 번째 소유자 계정을 만드세요. 이 로컬 설치는 공개 인터넷에 노출하지 마세요.",
+    "heading": "내 컴퓨터에 Nessie 설치하기",
+    "intro": "이는 한 대의 컴퓨터에서 전체 플랫폼을 실행하여 그 컴퓨터에서 쓰게 합니다. 대신 기존 팀에 컴퓨터를 연결하려면 <computers>Nessie Computer 설치</computers>를 하세요. 필요한 것은 다음과 같습니다.",
+    "open": "이 컴퓨터에서 <app>Nessie</app>를 여세요. 첫 계정을 만들려면 비공개 로그에 적힌 일회용 설정 링크를 여세요. 이 설치본은 공용 인터넷에 노출하지 마세요. 로그는 다음 위치에 있습니다.",
     "production": "서버에 배포하기",
     "items": [
       "<strong><code>pgvector</code>가 포함된 PostgreSQL.</strong> 선택 사항이 아니며 다른 것으로 대체할 수 없습니다. 마이그레이션이 <code>CREATE EXTENSION vector</code>를 실행하고 <code>vector(1024)</code> 열을 만듭니다. 프로덕션에서는 <code>pgvector/pgvector:pg17</code>을 실행합니다.",
-      "<strong>Node 22와 pnpm.</strong> <code>infrastructure/docker/</code>의 모든 Dockerfile은 <code>node:22-slim</code>을 기반으로 빌드되며, 저장소는 루트 <code>package.json</code>에 패키지 관리자 버전(<code>pnpm@10.22.0</code>)을 고정합니다.",
+      "<strong>Node.js 22 또는 24와 pnpm.</strong> <code>infrastructure/docker/</code>의 모든 Dockerfile은 <code>node:22-slim</code>에서 빌드되며, 저장소는 루트 <code>package.json</code>(<code>pnpm@10.22.0</code>)에서 패키지 관리자를 고정해 둡니다.",
       "<strong>OpenAI 호환 모델 엔드포인트와 해당 키.</strong> 에이전트와 임베딩 모두 이 엔드포인트를 거칩니다. 아래의 “추론 구성”을 참고하세요.",
       "<strong>S3 호환 객체 스토리지.</strong> 로컬 개발 환경이 아닌 모든 배포에 필요합니다. <code>local</code> 모드 외에서는 로컬 디스크 업로드가 거부되며, 기능이 제한된 채 시작되는 것이 아니라 시작 자체가 실패합니다. “단일 머신 또는 관리형 클라우드”를 참고하세요."
     ],
-    "tooling": "아래에서 설명하는 컨테이너 방식에는 Docker와 리버스 프록시가 필요하며, 인터넷에서 접근하려면 도메인과 TLS도 필요합니다."
+    "tooling": "아래에서 설명하는 컨테이너 방식에는 Docker와 리버스 프록시가 필요하며, 인터넷에서 접근하려면 도메인과 TLS도 필요합니다.",
+    "ports": "포트 5454와 5455가 비어 있어야 합니다. 그렇지 않다면 <code>NESSIE_API_PORT</code>와 <code>NESSIE_ADMIN_PORT</code>를 다른 빈 포트 두 개로 설정하고, 스크립트가 출력하는 주소를 쓰세요. 일반 사용자로 실행하고, root로 실행하지 마세요. 매번 같은 사용자로 실행하세요. 새 체크아웃을 쓰고, 다른 배포의 자격 증명이 없는 터미널을 쓰세요. GitHub 계정이나 Remember 계정은 필요하지 않습니다.",
+    "run": "저장소를 복제하고 설치 스크립트를 실행하세요. 고정된 패키지를 설치하고, Nessie를 빌드하고, Docker에서 PostgreSQL을 시작하고, 데이터베이스를 준비한 다음 앱을 시작합니다. 터미널은 열어 두세요.",
+    "ready": "Nessie가 준비되었다는 메시지를 기다리세요. 그다음 두 번째 터미널에서 확인하세요. 제대로 작동하는 설치본은 <code>\"ready\":true</code>로 응답합니다. 이는 Nessie와 그 데이터베이스를 확인할 뿐, 여러분이 연결한 모델이나 다른 서비스는 확인하지 않습니다.",
+    "owner": "여러분의 이메일 주소와 다른 곳에서는 쓰지 않는 비밀번호로 소유자 계정을 만드세요. 링크나 로그는 절대 공유하지 마세요. 링크가 만료되었다면 앱을 중지한 뒤 다시 시작하여 새 링크를 받으세요.",
+    "failed": "Nessie가 준비되기 전에 스크립트가 멈추면, 같은 로그를 읽으세요."
   },
   "components": {
     "heading": "구성 요소와 연결 방식",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "추론 구성",
     "chat": "채팅은 OpenAI와 호환됩니다. <code>NESSIE_MODEL_BASE_URL</code>은 엔드포인트, <code>NESSIE_MODEL_API_KEY</code>는 bearer 토큰, <code>NESSIE_MODEL_PROVIDER</code>는 어댑터를 지정합니다. Nessie에는 <code>openai</code>, <code>kimi</code>, <code>deepseek</code> 어댑터가 포함되며 그 외 공급자에는 범용 OpenAI 호환 커넥터로 연결합니다. <code>NESSIE_MODEL_NAME</code>은 배포의 기본 모델을 설정하지만 개별 에이전트에서 선택한 모델이 우선합니다.",
-    "embeddings": "<strong>임베딩은 별도로 라우팅됩니다.</strong> 채팅 공급자가 임베딩을 제공하지 않을 수 있기 때문입니다. 예를 들어 DeepSeek에는 임베딩 엔드포인트가 없습니다. 설정하지 않은 <code>NESSIE_EMBEDDING_*</code> 필드는 각각 채팅 공급자의 설정을 상속하므로 아무것도 설정하지 않으면 채팅 엔드포인트를 통해 임베딩합니다. 채팅 공급자가 임베딩할 수 없다면 <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code>을 설정하고, 서비스별로 라우팅하는 프록시에서는 서비스 세그먼트도 설정하세요. 설정이 잘못되면 명시적으로 실패하지 않습니다. 메모리 회상과 지식 베이스 검색은 어휘 검색으로 성능이 저하된 채 계속 실행되며 <code>kb_search: query embedding failed</code>를 로그에 남깁니다."
+    "embeddings": "<strong>임베딩은 별도로 라우팅됩니다.</strong> 채팅 공급자가 임베딩을 제공하지 않을 수 있기 때문입니다. 예를 들어 DeepSeek에는 임베딩 엔드포인트가 없습니다. 설정하지 않은 <code>NESSIE_EMBEDDING_*</code> 필드는 각각 채팅 공급자의 설정을 상속하므로 아무것도 설정하지 않으면 채팅 엔드포인트를 통해 임베딩합니다. 채팅 공급자가 임베딩할 수 없다면 <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code>을 설정하고, 서비스별로 라우팅하는 프록시에서는 서비스 세그먼트도 설정하세요. 설정이 잘못되면 명시적으로 실패하지 않습니다. 메모리 회상과 지식 베이스 검색은 어휘 검색으로 성능이 저하된 채 계속 실행되며 <code>kb_search: query embedding failed</code>를 로그에 남깁니다.",
+    "local": "다음을 설정하지 않으면 한 대의 컴퓨터 설치본은 같은 컴퓨터의 Ollama를 씁니다. <local>에이전트에 모델 주기</local>를 참고하세요."
   },
   "signIn": {
     "mobileLaunch": "다시 로그인해야 하면 앱이 로그인 화면을 엽니다. 상단에서 팀을 선택하면 앱 전체에 적용됩니다. 한 기기에서 테마나 집중 모드를 변경하면 같은 계정으로 로그인한 다른 기기에도 반영됩니다.",
@@ -150,6 +156,52 @@
     "title": "초대받은 팀 찾기",
     "text": [
       "로그인한 후 팀이 보이지 않으면 초대받은 계정을 사용했는지 확인하고 원래 초대를 다시 여세요. 그래도 들어갈 수 없다면 초대한 사람에게 주소와 팀 액세스를 확인해 달라고 요청하세요."
+    ]
+  },
+  "choose": {
+    "title": "Nessie 실행 방법 고르기",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "우리가 실행하고, 여러분은 브라우저에서 로그인합니다. <cloud>Nessie Cloud 시작하기</cloud>부터 시작하세요."
+      },
+      {
+        "term": "내 컴퓨터 한 대",
+        "meaning": "Linux나 macOS 컴퓨터에서 전체 플랫폼을 실행하여 그 컴퓨터에서 씁니다. <local>내 컴퓨터에 Nessie 설치하기</local>를 참고하세요."
+      },
+      {
+        "term": "팀을 위한 서버",
+        "meaning": "단일 로그인, 도메인, 객체 스토리지가 있는 여러분 자신의 인프라에서 실행합니다. <server>서버에 배포하기</server>를 참고하세요."
+      },
+      {
+        "term": "컴퓨터만 연결",
+        "meaning": "팀에 이미 Nessie가 있고, 그 에이전트가 여러분의 컴퓨터에서 일하게 하고 싶습니다. <computers>Nessie Computer 설치</computers>."
+      }
+    ],
+    "after": [
+      "여러분이 직접 Nessie를 실행한다면 <licence>Nessie Source License</licence>가 조건을 정합니다. 사람과 에이전트 수에 관계없이 모든 기능을 쓸 수 있고, 여러분의 호스팅과 연결한 서비스 비용은 여러분이 내며, 일부 조직은 유료 라이선스가 필요합니다."
+    ]
+  },
+  "localModel": {
+    "title": "에이전트에 모델 주기",
+    "text": [
+      "Nessie는 모델 없이도 시작되고 소유자 계정을 만들 수 있지만, 에이전트가 답하려면 모델이 필요합니다. 기본적으로 로컬 설치본은 같은 컴퓨터의 다음 주소에서 <ollama>Ollama</ollama>를 씁니다."
+    ],
+    "steps": [
+      "Ollama를 설치하고 시작하세요.",
+      "다른 터미널에서 채팅 모델과 임베딩 모델을 내려받으세요. 설치 스크립트는 이들을 내려받지 않습니다."
+    ],
+    "after": [
+      "다른 제공자를 쓰려면, Nessie를 시작하기 전에 <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code>, <code>NESSIE_MODEL_API_KEY</code>를 설정하세요. 임베딩 모델은 숫자 1,024개를 반환해야 합니다. <inference>추론 설정</inference>을 참고하세요."
+    ]
+  },
+  "localCare": {
+    "title": "중지, 재시작, 백업",
+    "text": [
+      "Nessie를 중지하려면 첫 번째 터미널에서 Ctrl+C를 누르세요. 다시 시작하려면 체크아웃 폴더에서 다음을 실행하세요."
+    ],
+    "after": [
+      "업데이트하기 전에 두 가지를 함께 백업하세요. 하나는 자체 Docker 볼륨에 있는 데이터베이스이고, 다른 하나는 업로드한 파일과 보호된 데이터를 여는 키가 들어 있는 <code>~/.nessie/self-host</code> 폴더 전체입니다. 백업은 비공개로 보관하세요. 볼륨을 지우거나 키를 잃으면 데이터를 복구할 수 없을 수 있습니다."
     ]
   }
 }

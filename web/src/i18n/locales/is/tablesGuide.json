@@ -63,6 +63,22 @@
         "<strong>Einhver annar breytti röðinni fyrst.</strong> Reiturinn sýnir nýjasta gildið og skilaboð segja hver breytti því. <strong>Nota mitt</strong> setur þitt gildi aftur inn."
       ]
     },
+    "column": {
+      "title": "Settu upp dálk",
+      "steps": [
+        "Ýttu á <strong>+</strong> í enda hausins til að bæta við dálki. Til að breyta einum, opnaðu valmynd hans og veldu <strong>Breyta dálki</strong>. <strong>Setja dálk til vinstri</strong> og <strong>Setja dálk til hægri</strong> bæta við dálki við hliðina á honum.",
+        "Skrifaðu <strong>Heiti</strong> og veldu <strong>Gerð</strong>.",
+        "Fyrir gerðina tala eða heiltala geturðu gefið <strong>Einingu</strong>, eins og £ eða kg, og fyrir tölu <strong>Aukastafi</strong>, frá 0 til 10. Fyrir val, skráðu <strong>Valkostina</strong> með <strong>Bæta við vali</strong>, og notaðu örvarnar til að raða þeim.",
+        "Undir <strong>Hvað hann geymir</strong>, segðu hvað á að fara í dálkinn.",
+        "Kveiktu á <strong>Má ekki vera tómt</strong> eða <strong>Engar tvíteknar</strong> ef þú þarft þess.",
+        "Ýttu á <strong>Bæta við dálki</strong> eða <strong>Vista</strong>."
+      ],
+      "after": [
+        "Ef núverandi línur standa í vegi segir Nessie hversu margar og býður <strong>Sýna þessar línur</strong>. Breyting á gerð sem myndi tæma gildi segir það á hnappinum áður en þú ýtir á hann. Val sem línur nota enn er ekki hægt að fjarlægja fyrr en þú breytir þeim línum.",
+        "<strong>Fyrir umboðsmenn</strong>, þegar þú breytir dálki, sýnir lykilinn sem umboðsmenn kalla hann.",
+        "<strong>Fela</strong> í valmynd dálksins tekur hann úr töflunni án þess að eyða honum; hnappurinn <strong>Dálkar</strong> sækir hann aftur."
+      ]
+    },
     "filter": {
       "title": "Sía, raða og taka saman",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Dálkar</strong> sýnir og felur dálka.",
         "<strong>Taka saman</strong> flokkar raðirnar eftir einum til þremur dálkum og sýnir fyrir hvern flokk <strong>Fjöldi raða</strong> og, ef þú vilt, samtölur, meðaltöl, lægsta eða hæsta gildi, eða hversu mörg mismunandi gildi dálkur hefur. Smelltu á flokk til að sjá raðir hans.",
         "<strong>Leita í þessari töflu</strong> finnur raðir þar sem textadálkur inniheldur það sem þú skrifar.",
-        "Línan undir reitanetinu getur sýnt samtölu fyrir hvern dálk: <strong>Bæta við samtölu</strong>, og velja síðan Útfyllt, Autt, Mismunandi gildi, Samtala, Meðaltal, Lægst eða Hæst. Hún telur raðirnar sem sían og leitin sýna."
+        "Línan undir reitanetinu getur sýnt samtölu fyrir hvern dálk: <strong>Bæta við samtölu</strong>, og velja síðan Útfyllt, Autt, Mismunandi gildi, Samtala, Meðaltal, Lægst eða Hæst. Hún telur raðirnar sem sían og leitin sýna.",
+        "<strong>Dagsetningar í síu.</strong> Dagsetningardálkur getur líka verið <strong>þessa viku</strong>, <strong>þennan mánuð</strong>, <strong>síðasta mánuð</strong> eða <strong>síðustu … daga</strong>.",
+        "<strong>Dagsetningar í samantekt.</strong> Þegar þú flokkar eftir dagsetningardálki, veldu <strong>eftir degi</strong>, <strong>eftir viku</strong>, <strong>eftir mánuði</strong> eða <strong>eftir ári</strong>. Hann byrjar á mánuðum."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Ef setningin er ekki það sem þú meintir, ýttu á <strong>Breyta henni</strong> og stilltu skilyrðin með smellum. <strong>Byggja handvirkt</strong> opnar sama smið án þess að spyrja neins. Spurning les aðeins töfluna, þannig að hún breytir aldrei röð.",
         "Nessie notar gervigreindarlíkan teymisins þíns til að breyta spurningunni í fyrirspurn. Líkaninu eru sendir dálkar þessarar töflu og annarra taflna þinna, aldrei raðirnar."
+      ]
+    },
+    "askCode": {
+      "title": "Breyttu spurningu sem kóða",
+      "text": [
+        "Kóðaritillinn skrifar spurninguna út í heild. Hann getur tjáð skilyrði sem smiðurinn getur ekki teiknað, eins og hóp inni í hóp."
+      ],
+      "steps": [
+        "Í <strong>Spyrja spurningar</strong>, ýttu á ⋯-hnappinn efst á spjaldinu og veldu <strong>Breyta sem kóða (ítarlegt)</strong>.",
+        "Breyttu textanum undir <strong>Sem kóði</strong>. Dálkar heita eftir lyklunum sem umboðsmenn nota, sem sýndir eru undir <strong>Fyrir umboðsmenn</strong> þegar þú breytir dálki.",
+        "Ýttu á <strong>Beita</strong>. Ef eitthvað er rangt segja setningar undir ritlinum hvað og hvar, og ekkert breytist.",
+        "Ýttu á <strong>Keyra</strong>."
+      ],
+      "after": [
+        "Ef smiðurinn getur sýnt spurninguna þína opnast hann með henni. Ef ekki, helst spurningin sem kóði og <strong>Keyra</strong> notar hana eins og hún er skrifuð. <strong>Loka kóðanum</strong> lokar ritlinum og <strong>Byggja það handvirkt</strong> opnar smiðinn í staðinn."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Hver sem getur séð töflu getur breytt röðum hennar og dálkum. Saga og afturköllun eru öryggisnetið.",
         "Til að breyta því hver getur séð töflu opnarðu valmyndina <strong>Meira</strong> á töflunni, velur <strong>Stillingar töflu</strong> og breytir <strong>Hver getur séð og breytt henni</strong>. Að opna töflu verkefnis fyrir öllu teyminu er aðeins boðið þeim sem getur breytt því verkefni, og það getur aðeins manneskja gert, aldrei umboðsmaður.",
         "Tafla sem einhver getur ekki séð birtist ekki á lista hans. Teymi sjá aldrei töflur annarra teyma."
+      ]
+    },
+    "manage": {
+      "title": "Finndu, endurnefndu, tengdu eða eyddu gagnatöflu",
+      "steps": [
+        "Í <strong>Skjöl</strong>, opnaðu <strong>Gagnatöflur</strong> og skrifaðu í <strong>Finna gagnatöflu eftir heiti</strong>, og opnaðu síðan töfluna.",
+        "Til að endurnefna hana, ýttu á heiti hennar efst, skrifaðu nýja heitið og ýttu á Enter. Hægt er að breyta heitinu líka í <strong>Meira</strong> → <strong>Stillingar gagnatöflu</strong>.",
+        "Til að senda einhverjum á hana, veldu <strong>Meira</strong> → <strong>Afrita tengil</strong>. Þeir þurfa samt aðgang að töflunni til að opna hana.",
+        "Til að eyða henni, veldu <strong>Meira</strong> → <strong>Eyða gagnatöflu</strong> og staðfestu."
+      ],
+      "after": [
+        "Hægt er að endurheimta eydda gagnatöflu í 30 daga úr <strong>Nýlega eytt</strong>."
       ]
     },
     "agents": {

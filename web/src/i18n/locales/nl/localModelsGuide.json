@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>AI-modellen</strong> › <strong>AI op de eigen computers van mensen</strong>: of mensen AI op hun eigen computers überhaupt mogen gebruiken. Alleen eigenaars en beheerders van de organisatie.",
       "Open op Mac en Windows Nessie Computer, kies bovenaan het team en open het tabblad <strong>AI</strong>. Vind Claude Code en Codex onder <strong>Op deze computer</strong> en de servers onder <strong>Modelservers</strong>.",
-      "Het tabblad <strong>Instellingen</strong> van de agent › <strong>Model</strong>, onder <strong>Jouw computers</strong>: waar je het kiest.",
+      "Het tabblad <strong>Info</strong> van de agent › <strong>Model</strong>, onder <strong>Jouw computers</strong>: hier kies je het.",
       "<strong>Jouw instellingen</strong> › <strong>Gekoppelde accounts</strong> › <strong>AI-inferentieprovider</strong>: de lokale modellen van elke computer, met <strong>Lokale modellen pauzeren</strong> en <strong>Lokale modellen ontkoppelen</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Meld je op de computer één keer aan bij Codex of Claude Code: voer <code>codex</code> of <code>claude</code> uit in een terminal.",
       "Open Nessie Computer, kies het team en open <strong>AI</strong>. Onder <strong>Op deze computer</strong> toont het programma het account waarmee het is aangemeld, en de schakelaar staat aan.",
-      "Open in Nessie de <strong>Instellingen</strong> › <strong>Model</strong> van de agent. Kies onder <strong>Jouw computers</strong> <strong>Codex op</strong> of <strong>Claude Code op</strong> en de naam van de computer.",
-      "Lees de notitie onder het veld — je prompts en antwoorden gaan naar OpenAI of Anthropic onder je abonnement — en sla op."
+      "Open in Nessie het tabblad <strong>Info</strong> van de agent › <strong>Model</strong>. Kies onder <strong>Jouw computers</strong> <strong>Codex op</strong> of <strong>Claude Code op</strong> en de naam van de computer.",
+      "Lees de notitie onder het veld: je prompts en antwoorden gaan onder je abonnement naar OpenAI of Anthropic. De keuze wordt vanzelf opgeslagen."
     ],
     "after": [
       "Meer details, ook over wat je moet doen als je bent afgemeld: <agents>Draaien op Codex of Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Kies het voor een agent",
     "steps": [
-      "Open het tabblad <strong>Instellingen</strong> van de agent en ga naar <strong>Model</strong>.",
+      "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
       "Open het modelveld. Kies onder <strong>Jouw computers</strong> het model; een model van een server die je hebt toegevoegd, heet naar die server, zoals „Studio GPU · qwen3:8b”. Typen in het veld zoekt op beide namen.",
-      "Sla op. De pagina van de agent zegt dan waar hij draait."
+      "De keuze wordt vanzelf opgeslagen."
     ],
     "after": [
-      "Er is geen goedkeuring op de computer: kiezen en opslaan is de goedkeuring, en alleen de eigenaar van de computer kan dat doen."
+      "Op de computer is geen goedkeuring nodig: het kiezen van het model is de goedkeuring, en alleen de eigenaar van de computer kan dat doen."
     ]
   },
   "check": {
     "title": "Controleer of het werkt",
     "steps": [
       "Vraag de agent iets kort in zijn gesprek.",
-      "Controleer of hij antwoordt, en of de kop van het gesprek of zijn pagina de computer noemt waarop hij draait.",
+      "Controleer of het antwoordt. Wijs de stip naast de naam van de agent in het gesprek aan: die zegt <strong>Lokaal model online</strong>.",
       "Antwoordt hij niet, lees dan het bericht onder zijn modelveld, de <strong>AI die op deze computer draait</strong> van de computer onder <strong>Admin</strong> › <strong>Computers</strong>, en de <strong>AI-inferentieprovider</strong> in je instellingen. De woorden worden hieronder uitgelegd."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Een teamagent die op jouw computer draait, antwoordt je teamgenoten alleen zolang je die computer met iedereen in het team deelt: <strong>Iedereen in</strong> je team, in het menu <strong>Toegang</strong> van de computer in de lijst Computers of op het tabblad <strong>Personen</strong>. Je teamgenoten zien dan “Draait op” de computer, gedeeld met je team. Zet het delen uit, dan wacht hun volgende bericht op jou.",
       "Iedereen deelt de capaciteit van de computer. Een modelserver beantwoordt één verzoek tegelijk, tenzij de eigenaar dat verhoogt. Claude Code of Codex op een computer beantwoordt er vier tegelijk, en een ChatGPT-abonnement twee. Verzoeken daarboven wachten op hun beurt; niemand gaat eerst."
+    ]
+  },
+  "pause": {
+    "title": "Pauzeren, hervatten of loskoppelen",
+    "text": [
+      "Gebruik deze wanneer je de modellen van een computer voor je eigen werk wilt, of wanneer agents ze niet meer moeten gebruiken."
+    ],
+    "steps": [
+      "Open <strong>Jouw instellingen</strong> › <strong>Gekoppelde accounts</strong> › <strong>AI-inferentieprovider</strong> en zoek de computer onder <strong>Local Ollama</strong>. Modellen van je andere modelservers staan daar ook.",
+      "Druk op <strong>Lokale modellen pauzeren</strong>. Nessie stopt met het sturen van verzoeken naar elk lokaal model op die computer tot je het hervat.",
+      "Druk op <strong>Lokale modellen hervatten</strong> wanneer de computer weer verzoeken kan aannemen."
+    ],
+    "items": [
+      "<strong>Lokale modellen loskoppelen</strong> vraagt om bevestiging. Agents stoppen dan met het gebruiken van de lokale modellen van die computer, en de computer blijft met zijn overige machtigingen aan Nessie gekoppeld. De rij toont dan <strong>Ingetrokken — koppel het opnieuw voordat een agent het kan gebruiken.</strong>",
+      "Onder <strong>Geavanceerd</strong> stelt <strong>Verzoeken tegelijk</strong> in hoeveel verzoeken de computer tegelijk beantwoordt, van 1 tot 16. Al zijn lokale modellen delen dat getal.",
+      "Dezelfde knoppen staan op de pagina van de computer zelf: <strong>Admin</strong> › <strong>Computers</strong>, open de computer, dan <strong>Zet ze uit of aan</strong> onder <strong>AI die op deze computer draait</strong>. Claude Code en Codex hebben daar hun pauze- en loskoppelknoppen.",
+      "In de telefoon- en tablet-apps vind je ze onder <strong>Admin</strong> › <strong>AI-modellen</strong>.",
+      "ChatGPT-abonnementen hebben hun eigen knoppen <strong>ChatGPT pauzeren</strong> en <strong>ChatGPT loskoppelen van Nessie</strong>.",
+      "Staat <strong>Lokale modellen hervatten</strong> grijs en zegt de rij <strong>Bevestig op deze computer dat het vorige Ollama-verzoek is gestopt voordat je lokale modellen hervat.</strong>, dan kon Nessie niet vaststellen of een eerder verzoek is geëindigd. Zorg dat het gestopt is, bijvoorbeeld door Ollama af te sluiten en opnieuw te openen, voer daarna op die computer dit commando uit en hervat."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Kies <strong>ChatGPT-abonnement toevoegen</strong>. Geef de verbinding een naam die je herkent, zoals “ChatGPT OR Main” of “Werkaccount”.",
       "Kies <strong>Inloggen met ChatGPT</strong> en volg eventuele bevestiging die je geïnstalleerde versie toont.",
       "Je browser opent de aanmeldpagina van OpenAI. Kies het account met het abonnement dat je wilt gebruiken en rond het aanmelden af.",
-      "Ga terug naar Nessie Computer. Wanneer het abonnement <strong>Aangemeld</strong> toont, open je in Nessie <strong>Jouw instellingen</strong> › <strong>Gekoppelde accounts</strong> › <strong>AI-abonnementen</strong>.",
+      "Keer terug naar Nessie Computer. Wanneer het abonnement <strong>Aangemeld</strong> toont, open je in Nessie <strong>Jouw instellingen</strong> › <strong>Gekoppelde accounts</strong> › <strong>AI-inferentieprovider</strong>.",
       "Zoek je benoemde ChatGPT-verbinding en kies daarbij het <strong>Model</strong>. De lijst komt van het account dat op je computer is aangemeld. Sol, Terra of Luna verschijnen bijvoorbeeld alleen als dat account ze aanbiedt."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Lokaal dicteren in het Engels",
     "text": [
       "Open in de native Nessie-app <strong>Admin</strong> › <strong>AI-modellen</strong> › <strong>Spraak en audio</strong>. Is <strong>Lokale Engelse dicteerfunctie</strong> beschikbaar op je apparaat, download dan het model en geef toegang tot de microfoon wanneer je voor het eerst opneemt. Gebruik de microfoon in een gesprek om te dicteren en controleer de tekst voordat je hem verstuurt.",
+      "Het model is een download van 663 MB en alleen Engels. Het heeft minstens 2 GB vrije ruimte nodig en een 64-bits apparaat met minstens 8 GB geheugen. Op een apparaat dat hieraan niet voldoet, zegt de app dat en biedt ze de download niet aan.",
       "Kies op Mac- en Windows-builds met <strong>Nessie Dictation</strong> in het avatarmenu die optie om het dicteervenster te openen. Op Mac kun je ook onder <strong>Nessie</strong> › <strong>Tools</strong> naar <strong>Dicteren</strong> gaan. Gebruik een native app om lokaal dicteren vanuit de browser in te stellen.",
       "Herkenning draait op je apparaat. Een download gaat door zolang de app open is en wordt hervat wanneer je haar opnieuw opent. De app controleert de bestanden voordat het model beschikbaar wordt.",
       "Als lokaal dicteren uit staat, stuurt het teammodel je opname naar de spraakdienst van je team. Controleer de tekst voordat je die verstuurt.",
-      "Op een telefoon of tablet kun je het gedownloade model op dezelfde pagina verwijderen om ruimte vrij te maken en het later opnieuw downloaden."
+      "Op een telefoon of tablet heeft <strong>Spraak en audio</strong> de optie <strong>Dicteren en geschiedenis openen</strong>. Die opent het scherm <strong>Dicteren</strong>, waar je het model downloadt en dicteren aan- of uitzet met <strong>Dicteren inschakelen</strong>.",
+      "Op Mac en Windows kies je onder <strong>Spraak en audio</strong> <strong>Lokaal dicteren uitzetten</strong> om het model niet meer te gebruiken, en <strong>Lokaal dicteren aanzetten</strong> om het terug te zetten. Om een gedownload model te verwijderen, open je in het venster Dicteren <strong>Instellingen</strong> › <strong>Modellen</strong> en druk je naast het model op <strong>Verwijderen</strong>."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Biedt je geïnstalleerde Nessie-app <strong>Toetsenbord instellen</strong> in Dicteren, download dan eerst het model en geef in Nessie toegang tot de microfoon. Open <strong>Toetsenbord instellen</strong> om het toetsenbord in te schakelen.",
       "Schakel op Android <strong>Nessie Dictation</strong> in bij de toetsenbordinstellingen van de telefoon en selecteer het in een tekstveld. Tik op <strong>Dicteren</strong>, spreek en tik daarna op <strong>Stoppen en invoegen</strong>. Zie je <strong>Microfoon toestaan</strong> of <strong>Dicteren instellen</strong>, open dat dan om de configuratie in Nessie te voltooien.",
       "Voeg op iPhone <strong>Nessie Dictation</strong> toe via <strong>Instellingen</strong> › <strong>Algemeen</strong> › <strong>Toetsenbord</strong> › <strong>Toetsenborden</strong> en schakel voor dicteren <strong>Volledige toegang toestaan</strong> in. Selecteer het met de wereldboltoets in een normaal tekstveld. Kies <strong>Dicteren in Nessie</strong>, neem op in Nessie en keer terug om binnen twee minuten op het transcript te tikken zodat het wordt ingevoegd."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Gebruik je telefoon als toetsenbord voor een computer",
+    "text": [
+      "Spreek of typ op je telefoon en de woorden verschijnen in de app die op een computer de focus heeft. Een Android-telefoon verbindt via Bluetooth als een toetsenbord. Een iPhone of iPad stuurt de tekst via je lokale netwerk naar het dicteervenster van Nessie op een Mac of Windows-pc.",
+      "Open het scherm voor dicteren in de Nessie-app: <strong>Admin</strong> › <strong>AI-modellen</strong> › <strong>Spraak en audio</strong> › <strong>Dicteren en geschiedenis openen</strong>. Druk daarna op <strong>Computertoetsenbord</strong>.",
+      "Om te dicteren moet je eerst <dictation>het Engelse model downloaden</dictation> op de telefoon. Zonder het model kun je typen."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: verbinden via Bluetooth",
+    "text": [
+      "Je hebt Android 9 of later nodig en een computer met Bluetooth. Op de computer installeer je niets."
+    ],
+    "steps": [
+      "Zet Bluetooth aan op de telefoon en op de computer.",
+      "Druk op het scherm <strong>Computertoetsenbord</strong> op <strong>Toetsenbord starten</strong> en sta de machtigingen toe die Android vraagt.",
+      "Voor een computer die je nog niet hebt gekoppeld, druk je op <strong>2 minuten zichtbaar maken</strong>, voeg je de telefoon toe in de Bluetooth-instellingen van de computer en keur je de koppelingsvragen goed.",
+      "Kies daarna in Nessie je computer uit de lijst.",
+      "Kies op de computer de Amerikaanse toetsenbordindeling en zet Caps Lock en invoermethoden uit. Zet daarna <strong>Ik heb de standaard Amerikaanse toetsenbordindeling gekozen, Caps Lock uitgezet en invoermethoden uitgeschakeld op deze computer.</strong> aan.",
+      "Klik op het tekstveld op de computer.",
+      "Houd de grote knop ingedrukt om te praten, of tik erop om te beginnen en tik nogmaals om te stoppen. Controleer en bewerk de tekst in het vak en druk daarna op <strong>Typen op computer</strong>."
+    ],
+    "items": [
+      "Alleen de afdrukbare tekens van de Amerikaanse indeling kunnen worden getypt. Bevat de tekst accenten, emoji, regeleinden of tabs, dan wordt er niets verstuurd.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong> en de pijltjesknoppen drukken die toetsen op de computer in.",
+      "Houd het scherm open tijdens het typen. Nessie kan het veld op de computer niet zien, dus controleer het voordat je iets nogmaals verstuurt."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone en iPad: typen via je netwerk",
+    "text": [
+      "Je hebt een Mac of Windows-pc nodig met het dicteervenster van Nessie, op hetzelfde wifi-netwerk als de telefoon. Zie <desktop>De Nessie-desktopapp</desktop>."
+    ],
+    "steps": [
+      "Open op de computer het dicteervenster en ga naar <strong>Instellingen</strong> › <strong>Telefoon</strong>. Zet <strong>Telefoon als toetsenbord</strong> aan en druk op <strong>Koppelcode tonen</strong>.",
+      "Druk op het scherm <strong>Computertoetsenbord</strong> van de telefoon op <strong>Koppelcode scannen</strong> en richt de camera op de code.",
+      "Kun je hem niet scannen, druk dan op <strong>Code handmatig invoeren</strong> en kies de computer. Controleer of beide schermen dezelfde vingerafdruk tonen, typ de code van 6 cijfers en druk op <strong>Koppelen</strong>.",
+      "Klik op het tekstveld op de computer.",
+      "Houd de grote knop ingedrukt om te praten, of tik erop om te beginnen en tik nogmaals om te stoppen. De tekst wordt op de computer getypt zodra hij is herkend. Je kunt ook in het vak typen en op <strong>Typen op computer</strong> drukken."
+    ],
+    "items": [
+      "Elke koppelcode werkt één keer, twee minuten lang. Sta lokale netwerktoegang op de telefoon toe wanneer die erom vraagt.",
+      "Op een Mac moet je de app toestaan onder <strong>Systeeminstellingen</strong> › <strong>Privacy en beveiliging</strong> › <strong>Toegankelijkheid</strong>, anders kan hij niet typen.",
+      "Tekst gaat naar de app die vooraan staat op de computer, nooit naar Nessie zelf. Hij gaat via het klembord van de computer, dat hem daarna bewaart.",
+      "Je spraak wordt op de telefoon omgezet in tekst, en de tekst gaat rechtstreeks via je netwerk naar de computer.",
+      "Om de koppeling op te heffen, druk je op de telefoon op <strong>Computer vergeten</strong>, of op de computer op <strong>Verwijderen</strong> naast de telefoon onder <strong>Gekoppelde telefoons</strong>."
     ]
   },
   "dictationAppearance": "Kies op Windows en Mac een thema via Je instellingen → Weergave → Kleuren. Het dicteervenster en de opnamebalk veranderen direct mee, ook als ze openstaan. Als je dicteren opent vanuit Nessie op iOS of Android, gebruikt het ook hetzelfde thema.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Gebruik <strong>Geschiedenis</strong> om een transcript te vinden en te kopiëren. Open <strong>Instellingen</strong> om te wijzigen hoe lang het wordt bewaard. Op ondersteunde Apple-builds toont het geschiedenisscherm of tekst via iCloud wordt gesynchroniseerd. Verwijderingen worden ook gesynchroniseerd. Audio blijft op het apparaat.",
-      "Compatibele lokale apps kunnen op Mac en Windows de dicteerservice gebruiken. Schakel in <strong>Spraak en audio</strong> › <strong>Andere apps</strong> de toegang uit of maak een nieuwe sleutel."
+      "Op Mac en Windows kunnen compatibele lokale apps de dicteerdienst gebruiken. Open <strong>Spraak en audio</strong> en zoek <strong>Andere apps op deze computer</strong>. Zet <strong>Delen met andere apps</strong> uit om het delen te stoppen, of kies <strong>Nieuwe sleutel maken</strong> om apps die de huidige sleutel gebruiken af te snijden. <strong>Toegangssleutel tonen</strong> laat de sleutel zien."
     ],
     "text": [
       "Zie je op Mac of Windows <strong>In elke app inschakelen</strong>, dan kun je dicteren instellen in de app waar je cursor staat."

@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "ما الذي ستفعله",
+    "text": [
+      "سترسل بريداً واحداً إلى قائمة قصيرة من جهات الاتصال، وتتحقق من يستلمه قبل إرساله، وترى ما أُرسل. المثال هو مقهى Juniper Café يخبر ثلاثة من زبائنه المنتظمين أنه مغلق يوم الاثنين."
+    ],
+    "items": [
+      "قناة بريد إلكتروني في الفريق المحدد لديك وقادرة على الإرسال. لإنشاء واحدة، <share>شارك عنوان بريد إلكتروني مع فريقك</share> أو <email>اربط عنواناً</email>.",
+      "لإنشاء دفعة وإرسالها، تحتاج إلى إدارة تلك القناة، أو أن تكون مالك المؤسسة أو مسؤولها.",
+      "سجلات عملاء مُعدّة لفريقك، وهذا يحدث تلقائياً. انظر <crm>جهات الاتصال و CRM</crm> إذا قالت صفحة غير ذلك.",
+      "ثلاثة عناوين بريد إلكتروني يمكنك فتحها، لترى وصول الرسالة."
+    ]
+  },
+  "contacts": {
+    "title": "1. أضف جهات الاتصال إلى قائمة",
+    "steps": [
+      "افتح <strong>العملاء</strong>، واضغط <strong>+</strong> بجانب <strong>جهات الاتصال</strong>، واختر <strong>Add contacts</strong>. تحت <strong>How</strong>، اختر <strong>Paste text</strong>.",
+      "في <strong>Text with people in it</strong>، اكتب ثلاثة أسطر، كل سطر فيه اسم وأحد عناوينك: <strong>Sam Hill</strong> و<strong>Priya Nair</strong> و<strong>Tom Reed</strong>. اضغط <strong>Find contacts</strong>. يعرض Nessie الأشخاص الذين قرأهم، مع علامة صح بجانب كل واحد.",
+      "تحت <strong>Add to list</strong>، اختر <strong>New list…</strong> وأدخل <strong>زبائن المقهى</strong> تحت <strong>List name</strong>. اضغط <strong>Add 3 to Café regulars</strong>، ثم <strong>Done</strong>."
+    ],
+    "after": [
+      "تظهر القائمة تحت <strong>جهات الاتصال</strong>. إضافة الأشخاص لا ترسل أي رسالة لأحد."
+    ]
+  },
+  "write": {
+    "title": "2. اكتب الرسالة",
+    "text": [
+      "الإغلاق شيء يحتاج الناس إلى معرفته، لذلك تستخدم هذه الدفعة الغرض <strong>Service</strong>. استخدم <strong>التسويق</strong> للعروض والأخبار؛ فهو يصل فقط إلى الأشخاص الذين تأكدت موافقتهم على التسويق."
+    ],
+    "steps": [
+      "افتح <strong>العملاء</strong> › <strong>التواصل</strong> › <strong>Batches</strong> واضغط <strong>New batch</strong>.",
+      "أدخل <strong>Monday closure</strong> تحت <strong>الاسم</strong>، واختر قناة بريدك الإلكتروني تحت <strong>Send from</strong>، واختر <strong>زبائن المقهى</strong> تحت <strong>To</strong>، واضبط <strong>Purpose</strong> على <strong>Service</strong>.",
+      "اترك <strong>Template</strong> على <strong>Write my own message</strong>. أدخل <strong>Closed on Monday</strong> بوصفه <strong>Subject</strong>، واكتب في الرسالة <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "اضغط <strong>Create draft</strong>. تفتح صفحة الدفعة، وتحفظ تغييراتك أثناء العمل."
+    ]
+  },
+  "send": {
+    "title": "3. راجعها وأرسلها",
+    "steps": [
+      "اضغط <strong>Review…</strong>. يقرأ Nessie القائمة، ثم يعرض من يستلم الرسالة ومن لا يستلمها ولماذا، ونموذجاً فيه اسم أول حقيقي، والتكلفة المقدّرة.",
+      "اقرأ النموذج، ثم اضغط <strong>Send to 3 people</strong>. لا يمكن استرجاع رسالة أُرسلت."
+    ],
+    "after": [
+      "تُرسل الرسائل بمعدل بضع رسائل في الدقيقة، ويمكنك مغادرة الصفحة."
+    ]
+  },
+  "check": {
+    "title": "تحقق أن العملية نجحت",
+    "text": [
+      "تحسب صفحة الدفعة ما أُرسل، ويسرد <strong>Recipients</strong> كل شخص مع ما حدث له. عندما يقول الثلاثة <strong>Sent</strong>، انظر في صناديق بريدك الثلاثة. تعني Sent أن الرسالة سُلّمت إلى مزود بريدك الإلكتروني؛ البريد لا يؤكد الوصول."
+    ],
+    "items": [
+      "<strong>قناتك غير مدرجة تحت Send from.</strong> لا تستطيع الإرسال بعد، أو لا تستطيع الرد عليها. يشرح <channel>ربط عنوان بريد إلكتروني</channel> كيف يبدأ عنوان الفريق الإرسال.",
+      "<strong>يقول أحدهم Not sent.</strong> السبب بجانب اسمه، مثل عدم وجود رقم أو عنوان، أو أنه تلقى دفعة أخرى خلال آخر 24 ساعة. يوجد المزيد في <follow>تتبع الدفعة أثناء إرسالها</follow>."
+    ]
+  },
+  "next": {
+    "title": "الخطوات التالية",
+    "items": [
+      "<templates>احفظ الصياغات في القوالب</templates>",
+      "<outbox>راجع الرسائل التي أعدّها وكيل، واحدة تلو الأخرى</outbox>",
+      "<inbox>رُد على الردود في صندوق وارد Clients</inbox>",
+      "<newsletter>أرسل نشرتك البريدية الأولى</newsletter>"
+    ]
+  }
+}

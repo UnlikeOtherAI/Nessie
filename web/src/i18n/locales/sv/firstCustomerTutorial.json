@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du lägger en chattbubbla på din webbplats, låter en agent svara en besökare utifrån dina egna anteckningar och tar sedan över konversationen och svarar själv. Du får en fungerande kanal vars meddelanden kommer in i Clients-inkorgen. Exemplet är ett café som heter Juniper Café."
+    ],
+    "items": [
+      "En webbplats du kan redigera, eller någon som kan klistra in en kodrad i den.",
+      "Ett utrymme i Dokument med <strong>Synlighet</strong> satt till <strong>Organisation</strong>, som innehåller en publicerad sida med dina öppettider. Se <space>Skapa ett utrymme</space> och <publish>Skriv och publicera</publish>.",
+      "Vilken medlem som helst i teamet kan göra resten av stegen."
+    ]
+  },
+  "create": {
+    "title": "1. Skapa chatten",
+    "steps": [
+      "Öppna <strong>Clients</strong> och välj <strong>+</strong> bredvid <strong>Inkorg</strong>. Dialogrutan <strong>Lägg till en kanal</strong> öppnas.",
+      "Under <strong>Webbchatt</strong> väljer du <strong>Lägg till webbchatt</strong>. Ett kort formulär ersätter listan över kanaler.",
+      "Ge den namnet <strong>Juniper Café webbplats</strong>, ange din webbplats adress under <strong>Vilken webbplats är den till för?</strong> och välj <strong>Skapa</strong>. Skriv adressen exakt så som besökarna ser den, utan https://, eftersom www.juniper.example och juniper.example räknas som två webbplatser. Chattens designsida öppnas med en förhandsvisning."
+    ]
+  },
+  "agent": {
+    "title": "2. Låt en agent svara",
+    "text": [
+      "Nessie har en inbyggd supportagent. Den svarar bara utifrån de mappar du ger den och överlämnar chatten till ditt team när svaret inte finns där."
+    ],
+    "steps": [
+      "Under <strong>Vem svarar</strong> väljer du <strong>Låt Support svara automatiskt</strong>. Support visas under <strong>Agenter</strong> med rollen <strong>Svarar automatiskt</strong>.",
+      "Under <strong>Svar från dessa mappar</strong> väljer du ditt utrymme under <strong>Lägg till mapp</strong>. Dess namn visas ovanför listan."
+    ]
+  },
+  "install": {
+    "title": "3. Sätt den på din webbplats",
+    "steps": [
+      "Under <strong>Sätt den på din webbplats</strong> väljer du <strong>Kopiera kod</strong> och klistrar in raden i din webbplats precis före den avslutande body-taggen, och publicerar sedan webbplatsen. Den som driver webbplatsen kan göra det åt dig.",
+      "Öppna din webbplats, klicka på chattbubblan och skicka <strong>Har ni öppet på söndag?</strong>. Svaret från Support visas i chatten, och designsidans status ändras till att chatten är aktiv på din webbplats."
+    ]
+  },
+  "answer": {
+    "title": "4. Svara själv",
+    "steps": [
+      "Öppna <strong>Clients</strong> › <strong>Inkorg</strong> › <strong>Ej tilldelade</strong> och öppna konversationen. En rad överst i konversationen säger att automatiska svar är på.",
+      "Välj <strong>Ta över</strong>. Agenten slutar svara i den här konversationen.",
+      "Under <strong>Svara</strong> skriver du <strong>Ja, vi har öppet på söndag från nio till två.</strong> och väljer <strong>Skicka</strong>. Besökaren ser ditt meddelande i chatten på din webbplats."
+    ],
+    "after": [
+      "För att lämna tillbaka konversationen till Support väljer du <strong>Återuppta automatiska svar</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Besökarens fråga, agentens svar och ditt svar finns alla i en konversation under <strong>Inkorg</strong>. Om något saknas:"
+    ],
+    "items": [
+      "<strong>Ingen bubbla på din webbplats.</strong> Adressen under <strong>Förvara den säkert</strong> måste stämma exakt med webbplatsen. När en sida nekas nämner designsidan den och erbjuder en knapp för att lägga till den. <website>Sätt en chatt på din webbplats</website> har mer.",
+      "<strong>Inget svar från Support.</strong> Designsidans status säger när ingen mapp är vald eller när ingen agent svarar. Kontrollera att sidan i ditt utrymme är publicerad, så att Nessie kan söka i den."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<services>Vem som kan svara och vad agenter får göra</services>",
+      "<inbox>Tilldela, avsluta och skriv konversationer</inbox>",
+      "<crm>Håll reda på de personer som skriver</crm>",
+      "<outreach>Skicka ett meddelande till en lista med kontakter</outreach>"
+    ]
+  }
+}

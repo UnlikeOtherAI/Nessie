@@ -18,13 +18,16 @@ export const InboxGuidePage = () => {
   return (
     <>
       <GuideSection copy={copy.purpose} id="what-it-is-for" />
-      <GuideSection copy={copy.where} id="where-to-find-it" />
+      <GuideSection copy={copy.where} id="where-to-find-it" tags={tags} />
       <GuideSection copy={copy.connect} id="connect-email" />
+      <GuideSection copy={copy.manage} id="manage-a-mailbox" />
+      <GuideSection copy={copy.problems} id="mailbox-problems" />
       <GuideSection copy={copy.privacy} id="personal-and-team-mailboxes" tags={tags} />
       <GuideSection copy={copy.organise} id="read-and-organise" />
       <GuideSection copy={copy.shortcuts} id="keyboard-shortcuts" />
       <GuideSection copy={copy.activity} id="nessie-conversations" />
       <GuideSection copy={copy.compose} id="write-and-send" />
+      <GuideSection copy={copy.gmailDrafts} id="gmail-drafts" />
       <GuideSection copy={copy.files} id="files-and-images" tags={tags} />
       <GuideSection copy={copy.actions} id="turn-email-into-work" />
       <GuideSection copy={copy.apps} id="ai-apps" tags={tags} />

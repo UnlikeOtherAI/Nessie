@@ -8,7 +8,7 @@
     "items": [
       "En Dev, abre Trabajo y elige Flujos de trabajo. Empieza con una plantilla o un lienzo vacío. Toca un paso para editarlo. Guarda el borrador y publica una versión. Edita el plan del ticket en sus dependencias.",
       "Abre <strong>Dev</strong> en la barra lateral principal, debajo de <strong>Proyectos</strong>. Se abre en <strong>Trabajo</strong>.",
-      "El menú de Dev tiene tres páginas, <strong>Trabajo</strong>, <strong>Máquinas</strong> y <strong>Comprobaciones CI fallidas</strong>, y después <strong>Te espera</strong> y <strong>Tickets en curso</strong> con una fila por ticket. Tus sesiones de T3 Code aparecen a continuación, bajo <strong>Sesiones T3</strong>; púlsalo para abrir o cerrar la lista.",
+      "El menú de Dev tiene seis páginas: <strong>Trabajo</strong>, <strong>Máquinas</strong>, <strong>Builderella</strong>, <strong>Comprobaciones CI fallidas</strong>, <strong>DeepTest</strong> y <strong>Preferencias de modelos</strong>; después, <strong>Te necesita</strong> y <strong>Tickets en curso</strong>, con una fila por ticket. Tus sesiones de T3 Code están debajo, en <strong>Sesiones T3</strong>; pulsa para abrir o cerrar la lista.",
       "En el móvil, Dev se abre en su menú. Elige ahí <strong>Trabajo</strong> o un ticket.",
       "La página de una máquina se abre desde su fila en <strong>Máquinas</strong>. Tiene las pestañas <strong>Supervisión</strong>, <strong>Sesiones de ordenadores</strong> y <strong>Disponibilidad</strong>, y <strong>Pausar todo el trabajo</strong> arriba. <strong>Supervisión</strong> muestra en una gráfica el uso del procesador y de los gráficos durante los últimos 60 segundos; en las apps para teléfono y tableta, toca la gráfica para leer un momento concreto."
     ]
@@ -89,7 +89,7 @@
       "<strong>Tus equipos:</strong> tu propio trabajo va primero. Solo aceptan tickets del equipo cuando los prestas.",
       "<strong>Compartidos contigo:</strong> ordenadores de otras personas que puedes usar."
     ],
-    "columns": "Un icono verde indica que el ordenador está conectado. Cada fila muestra cuántas <strong>Sesiones de programación</strong> se ejecutan de las que permite la máquina (<strong>4 de 6 en uso</strong>) y, debajo, <strong>Acepta trabajo</strong> o por qué no; si pueden ejecutarse <strong>Compilaciones</strong>; y su <strong>Carga</strong>, CPU y memoria. La carga se lee mientras la página está abierta; <strong>Sin lectura.</strong> significa que la máquina no ha informado en los últimos 30 segundos, a menudo porque está sin conexión. Elige <strong>Carga en directo</strong> para ver las lecturas en vivo de todas las máquinas.",
+    "columns": "Un icono verde indica que el ordenador está en línea. Cada fila muestra cuántas <strong>Sesiones de programación</strong> se ejecutan de las que permite la máquina (<strong>4 de 6 en uso</strong>) y, debajo, <strong>Acepta trabajo</strong> o el motivo por el que no acepta; si pueden ejecutarse <strong>Compilaciones</strong>; y su <strong>Carga</strong>, CPU y memoria. La carga se lee mientras la página está abierta. <strong>Sin lectura.</strong> significa que la máquina no ha informado en los últimos 30 segundos, a menudo porque está desconectada. Elige <strong>Carga en directo</strong> para ver las lecturas en directo de todas las máquinas, o <strong>Compilaciones</strong> para las compilaciones del equipo.",
     "t3": "La sección <strong>T3 Code</strong> de abajo lista las conexiones de T3 Code que usa Dev, si cada una está <strong>Conectado</strong> y el ordenador en el que se ejecuta (<strong>Se ejecuta en</strong>).",
     "figure": {
       "alt": "La página Máquinas de Dev: máquinas del equipo, tus equipos y ordenadores compartidos contigo, cada uno con sesiones de programación en uso, compilaciones y carga, y después las conexiones de T3 Code.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev en las apps para teléfono",
-    "intro": "En las apps para teléfono, abre <strong>Más</strong> y elige <strong>Dev</strong>. Se abre en su menú (<strong>Trabajo</strong>, <strong>Máquinas</strong> y <strong>Comprobaciones CI fallidas</strong>, y después los tickets que te esperan y los tickets en curso), y puedes tirar hacia abajo en cualquier pantalla para volver a leerla.",
+    "intro": "En las aplicaciones del teléfono, abre <strong>Más</strong> y elige <strong>Dev</strong>. Se abre en su menú (<strong>Trabajo</strong>, <strong>Máquinas</strong>, <strong>Builderella</strong>, <strong>Comprobaciones CI fallidas</strong>, <strong>DeepTest</strong> y <strong>Preferencias de modelos</strong>, y después los tickets que te necesitan y los tickets en curso). Puedes deslizar hacia abajo en cualquier pantalla para volver a leerlo.",
     "items": [
       "<strong>Trabajo</strong>: cambia entre <strong>En curso</strong> y <strong>Terminados</strong> y abre un ticket.",
       "Un ticket: lee su etapa, sus sesiones de programación y <strong>Qué ha pasado</strong>, y elige la plataforma o la máquina en <strong>Dónde se ejecuta</strong>. Cuando una sesión te espera, pulsa <strong>Responder en T3 Code</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Abre <strong>Dev → DeepTest</strong> para leer un informe de ejemplo y probar la verificación de identidad y el acuerdo con datos de muestra.",
-    "access": "Después, abre <strong>Acceso</strong> para ver el acuerdo de ejemplo y el estado simulado de tu verificación. La lista de personas aparece cuando hay un proyecto de seguridad en esta pestaña."
+    "preview": "Abre <strong>Dev → DeepTest</strong> para que se revise el código de un repositorio en busca de debilidades de seguridad. Antes de tu primera revisión verificas tu identidad y tu organización firma el acuerdo de DeepTest.",
+    "access": "<deepTest>Ejecutar una revisión de seguridad de un repositorio</deepTest> explica cada paso, cómo leer los resultados y quién puede verlos."
+  },
+  "dashboard": {
+    "title": "Ver la carga de un ordenador y las cuotas de las cuentas",
+    "steps": [
+      "Abre <strong>Dev → Máquinas</strong> y elige <strong>Carga en directo</strong> para todas las máquinas, o abre una máquina y elige <strong>Supervisión</strong>.",
+      "Elige una disposición: <strong>Indicadores</strong>, <strong>Barras</strong> o <strong>Historial</strong>. Tu elección se recuerda en el dispositivo.",
+      "Lee <strong>CPU</strong>, <strong>GPU</strong>, <strong>Memoria</strong>, <strong>Disco</strong> y <strong>VRAM</strong>, con el historial de los últimos 60 segundos. <strong>Procesos principales</strong> muestra qué está usando la máquina; la tabla completa está en la página propia de la máquina.",
+      "Lee <strong>Cuotas de las cuentas</strong> para ver los límites de suscripción de las aplicaciones de programación con sesión iniciada en tus ordenadores, incluidas Claude Code, Codex, Kimi, el sitio web de Grok, Grok Build, Cursor, Antigravity y OpenCode Go. La cuota semanal aparece primero, con el momento en que se restablece."
+    ],
+    "terms": [
+      {
+        "term": "En directo",
+        "meaning": "Están llegando lecturas."
+      },
+      {
+        "term": "Conectando…",
+        "meaning": "Nessie está abriendo las lecturas."
+      },
+      {
+        "term": "Sin respuesta",
+        "meaning": "El ordenador no responde."
+      },
+      {
+        "term": "Esperando lecturas del sistema",
+        "meaning": "El ordenador está conectado, pero todavía no ha enviado lecturas."
+      },
+      {
+        "term": "Última lectura",
+        "meaning": "Las cifras son antiguas. Proceden del último informe recibido."
+      },
+      {
+        "term": "No se pudieron cargar las lecturas",
+        "meaning": "Nessie no pudo obtener las lecturas."
+      }
+    ],
+    "after": [
+      "Solo la persona que conectó un ordenador puede ver sus cuotas de cuentas. Una cuenta con sesión iniciada en varios ordenadores aparece una sola vez y no se suma. Las lecturas solo se recogen mientras alguien las está viendo. Para los límites del sitio web de Grok, abre la aplicación SysMon en ese ordenador e inicia sesión en Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Leer qué está haciendo una compilación",
+    "text": [
+      "Cada compilación muestra <strong>Duración</strong>, <strong>Reservado</strong>, <strong>Pasos</strong> y <strong>Última actividad</strong>, con una de estas palabras. <strong>Preguntar al asistente</strong> abre una conversación con tu asistente personal sobre la compilación y la deja en marcha."
+    ],
+    "terms": [
+      {
+        "term": "En espera",
+        "meaning": "La compilación no ha empezado."
+      },
+      {
+        "term": "No puede empezar",
+        "meaning": "Todos los obstáculos informados son permanentes, así que esperar no servirá de nada."
+      },
+      {
+        "term": "En ejecución",
+        "meaning": "La compilación está funcionando."
+      },
+      {
+        "term": "En silencio",
+        "meaning": "La compilación está en marcha y no ha imprimido nada durante un rato."
+      },
+      {
+        "term": "Parece bloqueada",
+        "meaning": "Builderella no informa de ninguna salida, y durante al menos un minuto el procesador y la memoria apenas han cambiado."
+      },
+      {
+        "term": "Uso desconocido",
+        "meaning": "No hay ninguna lectura de cuánto está usando la compilación."
+      },
+      {
+        "term": "Por encima de su parte",
+        "meaning": "La compilación usa más de lo que reservó. Los límites son orientativos, así que las compilaciones pueden hacerlo."
+      },
+      {
+        "term": "Sin informe",
+        "meaning": "La máquina que la ejecuta dejó de informar. La compilación podría seguir en marcha."
+      },
+      {
+        "term": "Deteniendo",
+        "meaning": "Nessie espera a que Builderella confirme la limpieza y libere lo que retenía la compilación."
+      },
+      {
+        "term": "Detenida",
+        "meaning": "La compilación se detuvo."
+      },
+      {
+        "term": "Terminada",
+        "meaning": "La compilación ha terminado."
+      },
+      {
+        "term": "Comprobando la limpieza",
+        "meaning": "La compilación ha terminado y se está comprobando su limpieza."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Detener una compilación o abandonar una compartida",
+    "text": [
+      "Los botones aparecen solo cuando tienes el control de la compilación."
+    ],
+    "steps": [
+      "Abre la compilación.",
+      "Elige <strong>Detener compilación</strong> para una compilación en marcha, <strong>Quitar de la cola</strong> para una que está esperando, o <strong>Abandonar compilación compartida</strong> para una que otros también esperan.",
+      "Lee la confirmación. En una compilación que ya ha empezado, marca <strong>Entiendo que el trabajo podría seguir avanzando.</strong>",
+      "Confirma, o elige <strong>Dejar en marcha</strong> si cambias de opinión."
+    ],
+    "after": [
+      "Los recursos siguen reservados hasta que se confirme la limpieza. Abandonar una compilación compartida puede dejar que siga en marcha: otras personas todavía pueden usarla, y Builderella la detiene solo si eras el último. Si Nessie indica que la detención no está confirmada, revisa Builderella antes de volver a intentarlo."
+    ]
+  },
+  "failingCi": {
+    "title": "Seguir las comprobaciones fallidas de tus repositorios",
+    "text": [
+      "<strong>Comprobaciones CI fallidas</strong> enumera las pull requests con comprobaciones fallidas en los repositorios que elijas. Las lee a través de la conexión de GitHub del equipo, no a través de tus ordenadores."
+    ],
+    "steps": [
+      "Abre <strong>Dev → Comprobaciones CI fallidas</strong>. Si GitHub no está conectado, elige <strong>Gestionar conexión de GitHub</strong>.",
+      "Elige <strong>Elegir repositorios</strong>, busca cada uno con <strong>Buscar repositorios de GitHub</strong>, selecciónalo y elige <strong>Hecho</strong>. Solo se comprueban los repositorios seleccionados.",
+      "Ajusta <strong>Pull requests por repositorio</strong> (3 para empezar, de 1 a 20).",
+      "Elige <strong>Ordenar por</strong>: <strong>Actualizados recientemente primero</strong>, <strong>Actualizaciones más antiguas primero</strong> o <strong>Nombre del repositorio</strong>.",
+      "Elige <strong>Actualizar</strong> para volver a leer las comprobaciones."
+    ],
+    "after": [
+      "La elección de repositorios, el límite y el orden se guardan en el dispositivo que usas. Si algunos resultados no se pudieron leer, la página indica que la lista puede estar incompleta y no los da por correctos."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Aprobar que T3 se ejecute en un ordenador e importar el historial de T3",
+    "text": [
+      "Estos pasos son para ordenadores con Windows, desde la pestaña <strong>Sesiones</strong> de un ordenador. Las solicitudes llegan desde Nessie Computer en esa máquina, así que no aparece nada hasta que ofrezca una."
+    ],
+    "steps": [
+      "Abre el ordenador, elige <strong>Sesiones</strong> y elige <strong>Permiso de ejecución de T3</strong>.",
+      "En <strong>Permitir T3 en este ordenador</strong>, elige <strong>Revisar solicitud</strong> en una solicitud disponible.",
+      "Confirma la solicitud en el cuadro protegido de Nessie Computer en el ordenador y después actualiza la página.",
+      "Introduce el código de inicio de sesión y elige <strong>Aprobar para este equipo</strong>. El permiso dura hasta 24 horas. <strong>Revocar permiso</strong> lo termina y no deshace el trabajo ya ejecutado.",
+      "Para traer sesiones de T3 anteriores, el propietario del ordenador elige <strong>Importar historial T3</strong>, después <strong>Solicitar permiso</strong> para un origen que ofrezca el ordenador, después <strong>Revisar permiso</strong> y aprueba con el código de inicio de sesión. Después, envía la solicitud <strong>Importar el historial T3 conservado</strong> y confírmala en Nessie Computer."
+    ],
+    "after": [
+      "Si la página dice que no hay ninguna solicitud vigente, abre Nessie Computer en el ordenador y comprueba que su servicio protegido está conectado. Si dice que el ordenador no ha ofrecido un origen de historial de T3 conservado, no hay historial que importar. Revocar un permiso de importación no borra el historial ya copiado."
+    ]
   }
 }

@@ -11,21 +11,54 @@
       "Pour changer d’ordinateur, rouvrez le sélecteur et choisissez un autre. <strong>Effacer le choix de navigateur</strong> supprime la sélection pour les messages futurs. Utilisez <strong>Activité dans cette conversation</strong> pour vérifier un travail de navigateur ou appuyez sur <strong>Arrêter</strong> pendant qu’il travaille."
     ]
   },
+  "manage": {
+    "title": "Gérer vos navigateurs connectés",
+    "text": [
+      "Chaque Mac ou PC Windows où vous êtes connecté à Nessie, et chaque navigateur Kelpie connecté avec votre compte, figure dans la liste. Vous seul pouvez la voir."
+    ],
+    "steps": [
+      "Ouvrez <strong>Vos paramètres</strong> › <strong>Comptes connectés</strong> › <strong>Navigateurs</strong>. Depuis <strong>Choisir un navigateur</strong>, vous pouvez aussi appuyer sur <strong>Gérer vos navigateurs</strong>.",
+      "Sous <strong>Vos navigateurs</strong>, appuyez sur <strong>Déconnecter</strong> à côté d’un navigateur que Nessie ne doit plus utiliser, puis confirmez. Il n’accepte plus de travail venant de Nessie, et le travail déjà en cours là-bas est arrêté.",
+      "Pour le remettre en service, appuyez sur <strong>Autoriser la connexion</strong>. Il apparaît hors ligne tant que cet ordinateur ne s’est pas reconnecté.",
+      "Sous <strong>Votre activité de navigation</strong>, vérifiez ce que vos navigateurs ont fait dans l’équipe où vous vous trouvez, et appuyez sur <strong>Arrêter</strong> à côté du travail encore en cours."
+    ],
+    "terms": [
+      {
+        "term": "Prêt",
+        "meaning": "Le navigateur est connecté et peut recevoir du travail."
+      },
+      {
+        "term": "Disponible à l’ouverture",
+        "meaning": "L’ordinateur est connecté et Nessie peut ouvrir sa fenêtre de navigation si besoin."
+      },
+      {
+        "term": "En pause, Déconnecté, Hors ligne",
+        "meaning": "Le navigateur ne peut pas recevoir de travail pour l’instant. Reprenez-le, connectez-vous ou ouvrez l’application sur cet ordinateur."
+      },
+      {
+        "term": "Déconnecté",
+        "meaning": "Vous l’avez déconnecté. Appuyez sur <strong>Autoriser la connexion</strong> pour l’utiliser à nouveau."
+      }
+    ],
+    "after": [
+      "Arrêter le travail n’annule pas ce qui s’est déjà passé sur une page web."
+    ]
+  },
   "where": {
     "title": "Où le trouver",
     "items": [
       "<strong>Dans la conversation.</strong> Pendant que l’agent utilise son navigateur, une image en direct de celui-ci s’affiche dans le coin inférieur droit de la conversation, au-dessus de la zone de saisie.",
       "<strong>La colonne Navigateur.</strong> Appuyez sur <strong>Navigateur</strong> dans la barre de droite d’une conversation avec l’agent. Sur un téléphone, <strong>Navigateur</strong> se trouve dans l’en-tête de la conversation.",
       "<strong>Votre propre navigateur.</strong> Ouvrez votre conversation avec vous-même et appuyez sur <strong>Navigateur</strong>. C’est là que vous vous connectez aux comptes qu’utilisent vos agents.",
-      "<strong>Qui peut utiliser un navigateur.</strong> Ouvrez l’agent, puis <strong>Accès</strong>, et repérez l’interrupteur <strong>Navigateur</strong> sous <strong>Navigateur dans le cloud</strong>."
+      "<strong>Qui peut utiliser un navigateur.</strong> Ouvrez l’agent, puis <strong>Avancé</strong> → <strong>Accès</strong>, et trouvez l’interrupteur <strong>Navigateur</strong> sous <strong>Navigateur cloud</strong>."
     ]
   },
   "before": {
     "title": "Avant d’utiliser le navigateur cloud",
     "steps": [
-      "Un superutilisateur de toute l’instance Nessie configure le compte Browserbase partagé dans <strong>Superutilisateurs → Navigateurs cloud</strong>. Vous n’avez pas besoin de clé API. Consultez votre solde prépayé dans <strong>Facturation</strong>. Le temps de navigateur est facturé par minute commencée, au prix indiqué dans les paramètres du navigateur. Nessie paie l’abonnement mensuel fixe.",
+      "Un superutilisateur de l’instance Nessie configure le compte Browserbase partagé sous <strong>Superutilisateurs → Navigateurs cloud</strong>. Nessie fournit ce compte : vous n’en connectez pas un et vous n’avez pas besoin de clé API. Vérifiez votre solde prépayé dans <strong>Crédits et facturation</strong>. Le temps de navigation est facturé à la minute commencée, au prix indiqué dans les réglages du navigateur. Nessie paie l’abonnement mensuel fixe.",
       "Si le navigateur indique que la facturation doit être vérifiée, choisissez <strong>Ouvrir la facturation</strong> ou contactez l’administrateur de votre organisation.",
-      "Activez <strong>Navigateur</strong> dans l’onglet <strong>Accès</strong> de l’agent. Un agent qui ne l’a pas n’ouvre jamais de navigateur.",
+      "Activez <strong>Navigateur</strong> sous <strong>Avancé</strong> → <strong>Accès</strong> de l’agent pour autoriser la navigation cloud payante.",
       "Connectez-vous une fois aux comptes que l’agent doit utiliser, comme décrit sous <signIn>Connexions et mots de passe</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Si la commande a expiré, appuyez à nouveau sur <strong>Prendre le contrôle</strong>. Si une autre fenêtre de votre ordinateur détient le contrôle, appuyez sur <strong>Prendre le contrôle ici</strong> pour le déplacer."
     ]
   },
+  "controls": {
+    "title": "Utiliser les commandes du navigateur",
+    "text": [
+      "La colonne Navigateur indique les onglets laissés ouverts et la dernière fois qu’ils ont été vus. Appuyez sur <strong>Ouvrir le navigateur</strong> pour les faire revenir. Pour piloter la page, appuyez sur <strong>Plein écran</strong> et prenez le contrôle. La barre affiche :"
+    ],
+    "items": [
+      "<strong>Retour</strong>, <strong>Suivant</strong> et <strong>Actualiser</strong>.",
+      "Une liste d’onglets, lorsque plusieurs sont ouverts.",
+      "Le champ d’adresse. Il accepte uniquement les adresses <code>https</code> ; appuyez sur Entrée pour y aller.",
+      "<strong>Taille de la fenêtre</strong> : <strong>Ordinateur portable</strong>, <strong>Ordinateur</strong>, <strong>Large</strong>, <strong>Tablette</strong> ou <strong>Téléphone</strong>. Si quelqu’un d’autre utilise le navigateur, la taille peut changer une fois que vous êtes seul dedans.",
+      "<strong>Accueil</strong>, qui ouvre la page d’accueil."
+    ],
+    "after": [
+      "Un nouveau navigateur s’ouvre sur la page d’accueil. Pour choisir la vôtre, ouvrez <strong>Vos paramètres</strong> › <strong>Comptes connectés</strong> › <strong>Navigateurs</strong> et renseignez <strong>Page d’accueil</strong>. Les propriétaires et administrateurs de l’organisation définissent les pages d’accueil de l’organisation et de l’équipe sous <strong>Connexions de l’entreprise</strong>, et peuvent les verrouiller. Laissez le champ vide pour utiliser le niveau supérieur."
+    ]
+  },
   "handoff": {
     "title": "Connectez-vous lorsque l’agent vous remet le navigateur",
     "steps": [
@@ -85,12 +134,52 @@
       "Choisissez le bouton <strong>Remettre à</strong> avec le nom de votre agent. Cela répond à la carte afin que l’agent puisse continuer."
     ]
   },
+  "reset": {
+    "title": "Se déconnecter et réinitialiser un navigateur",
+    "text": [
+      "Une réinitialisation efface toutes les connexions du navigateur et le relance sans onglets enregistrés. Vous ne pouvez pas retirer un seul site."
+    ],
+    "steps": [
+      "Pour votre navigateur personnel ou le navigateur de l’équipe, ouvrez votre conversation avec vous-même, appuyez sur <strong>Navigateur</strong> et choisissez <strong>Personnel</strong> ou <strong>Équipe</strong>. Pour le navigateur d’un agent, vous pouvez aussi ouvrir l’agent, puis <strong>Avancé</strong> → <strong>Accès</strong>.",
+      "Fermez le navigateur s’il est ouvert.",
+      "Appuyez sur <strong>Se déconnecter et réinitialiser</strong> et confirmez."
+    ],
+    "items": [
+      "Vous seul pouvez réinitialiser votre navigateur personnel.",
+      "Le navigateur de l’équipe peut être réinitialisé par toute personne s’étant connectée à un site qu’il contient, ou par un propriétaire ou administrateur de l’organisation. La réinitialisation touche tous les agents de l’équipe.",
+      "Une réinitialisation ne vous déconnecte pas des services eux-mêmes. Pour cela, utilisez la page de sécurité de chaque service.",
+      "<strong>Connexions des navigateurs</strong>, sous <strong>Comptes connectés</strong> › <strong>Navigateurs</strong>, liste les services auxquels vous êtes connecté et le navigateur qui conserve chacun."
+    ]
+  },
   "signIn": {
     "title": "Connexions et mots de passe",
     "items": [
       "<strong>Connectez-vous une fois.</strong> Ouvrez votre conversation avec vous-même, appuyez sur <strong>Navigateur</strong>, choisissez <strong>Équipe</strong> et connectez-vous au compte comme vous le faites d’habitude. Nessie vous demande de confirmer que la connexion est partagée avec toute l’équipe. Dès lors, les agents qui ont accès au navigateur travaillent dans ce compte.",
       "<strong>Le personnel reste personnel.</strong> Choisissez <strong>Personnel</strong> pour vos propres comptes. Ils ne servent que dans vos conversations privées avec vos propres agents.",
       "<strong>Les mots de passe restent entre les mains des personnes.</strong> Lorsqu’une page demande un mot de passe ou un code, l’agent vous le demande au moyen d’une carte dans la conversation. Ce que vous saisissez va directement dans le champ de cette page ; l’agent ne le voit jamais, et il n’est pas conservé dans la conversation."
+    ]
+  },
+  "which": {
+    "title": "Choisir votre navigateur personnel, le navigateur de l’équipe ou une fenêtre privée",
+    "text": [
+      "Dans votre conversation avec vous-même, appuyez sur <strong>Navigateur</strong> et choisissez-en un avant d’appuyer sur <strong>Ouvrir le navigateur</strong>. <strong>Personnel</strong> est sélectionné par défaut."
+    ],
+    "terms": [
+      {
+        "term": "Personnel",
+        "meaning": "Votre propre navigateur dans cette équipe. Les sites où vous vous connectez restent connectés pour votre assistant personnel et vos agents personnels, dans vos conversations privées, et pour personne d’autre."
+      },
+      {
+        "term": "Équipe",
+        "meaning": "Le navigateur de l’équipe. Chaque agent de cette équipe peut utiliser les sites où vous vous connectez. Avant que vous preniez le contrôle, Nessie demande <strong>Partager vos connexions avec toute l’équipe ?</strong> Appuyez sur <strong>Partager avec l’équipe</strong> pour continuer."
+      },
+      {
+        "term": "Privé",
+        "meaning": "Une fenêtre pour un site auquel vous ne faites pas confiance. Rien n’est enregistré : ni connexions ni onglets."
+      }
+    ],
+    "after": [
+      "Lorsque vous avez fini dans un navigateur que vous avez ouvert vous-même, appuyez sur <strong>Terminé</strong>."
     ]
   },
   "words": {

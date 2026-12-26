@@ -1,0 +1,207 @@
+{
+  "intro": "Votre organisation regroupe vos équipes, et chaque équipe conserve son propre travail. Les propriétaires et administrateurs de l’organisation utilisent cette page pour créer des équipes, leur donner des noms et des adresses, définir l’apparence de l’organisation et archiver une équipe qui n’est plus nécessaire.",
+  "how": {
+    "title": "Comment l’organisation, les équipes et les projets s’articulent",
+    "text": [
+      "Votre organisation compte une ou plusieurs équipes. Chaque équipe a ses propres projets, conversations, agents, documents et connexions. Un projet appartient à une seule équipe.",
+      "Les équipes sont séparées. Ce qu’une équipe crée n’est pas visible dans une autre, même pour un propriétaire ou un administrateur de l’organisation. Pour travailler dans une autre équipe, changez d’équipe. L’organisation partage ses personnes, ses propriétaires et administrateurs, ses réglages et sa facturation."
+    ],
+    "items": [
+      "Un <strong>Owner</strong> ou un <strong>Admin</strong> de l’organisation gère l’organisation et ses équipes. Les deux ont les mêmes droits de gestion. Seul le propriétaire peut transmettre la propriété.",
+      "Un propriétaire ou administrateur d’une équipe gère les personnes de cette équipe : ses membres, ses invités et ses membres supervisés. Voir <people>Personnes et connexion</people>.",
+      "Un <strong>gestionnaire de facturation</strong> peut voir le solde de crédits partagé de l’organisation et effectuer des paiements. Voir <billing>Facturation</billing>."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "Ouvrez <strong>Admin</strong> → <strong>Personnes</strong>, puis <strong>Vue d’ensemble</strong>, <strong>Équipes</strong> ou <strong>Organisation</strong> sous <strong>Personnes et organisation</strong>.",
+      "Pour créer une équipe, ouvrez le nom ou l’image de l’équipe actuelle pour ouvrir <strong>Équipes</strong>, puis choisissez <strong>Ajouter une équipe ou une famille</strong>."
+    ],
+    "after": [
+      "<strong>Vue d’ensemble</strong> et <strong>Organisation</strong> sont réservées aux propriétaires et administrateurs de l’organisation. Les autres personnes peuvent voir la liste des équipes, mais ne peuvent pas la modifier."
+    ]
+  },
+  "overview": {
+    "title": "Vérifier ce qui attend une décision",
+    "text": [
+      "<strong>Vue d’ensemble</strong> ne liste que ce qui attend une décision. Appuyez sur une ligne pour ouvrir la page où vous décidez."
+    ],
+    "items": [
+      "Les invitations que personne n’a acceptées, y compris celles qui attendent une approbation chez votre fournisseur de connexion.",
+      "Les planifications qui se sont arrêtées.",
+      "Les tickets qui attendent un ordinateur hors ligne.",
+      "Les comptes d’entreprise ou d’équipe qui demandent de l’attention.",
+      "Les règles d’accès automatique aux équipes qui doivent être autorisées à nouveau.",
+      "DeepCRM ne tient plus à jour les outils d’agent d’une équipe.",
+      "Des agents utilisent encore un modèle désactivé.",
+      "Des crédits épuisés, ou une recharge automatique qui demande de l’attention."
+    ],
+    "after": [
+      "Lorsque rien n’attend, la page affiche <strong>Aucune décision à prendre</strong>. Si elle ne peut pas vérifier quelque chose, elle vous le dit, afin qu’une liste vide ne soit pas prise pour une absence de problème."
+    ]
+  },
+  "create": {
+    "title": "Créer une équipe",
+    "text": [
+      "Les propriétaires et administrateurs de l’organisation peuvent ajouter une équipe à l’organisation dans laquelle ils se trouvent. Cela nécessite une instance de Nessie qui connecte les personnes avec UnlikeOtherAI."
+    ],
+    "steps": [
+      "Ouvrez le nom ou l’image de l’équipe actuelle, puis choisissez <strong>Ajouter une équipe ou une famille</strong>.",
+      "Choisissez l’onglet <strong>Dans</strong> le nom de votre organisation.",
+      "Saisissez un <strong>Nom</strong>. Vérifiez l’<strong>Adresse</strong>, ou saisissez la vôtre.",
+      "Appuyez sur <strong>Créer l’équipe</strong>."
+    ],
+    "after": [
+      "Nessie ouvre la nouvelle équipe. Pour créer à la place une organisation séparée, voir <install>Démarrer avec Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Renommer une équipe et changer son adresse",
+    "text": [
+      "Ouvrez <strong>Équipes</strong> dans Admin et appuyez sur l’équipe. L’onglet <strong>Général</strong> contient son nom, son adresse, son image et son fournisseur d’appels."
+    ],
+    "steps": [
+      "Passez à l’équipe à modifier. Avec UnlikeOtherAI, une équipe ne peut être renommée que depuis l’intérieur.",
+      "Saisissez le nouveau <strong>Nom de l’équipe</strong>, puis appuyez sur Entrée ou passez à un autre champ. Le nom est enregistré.",
+      "Pour changer l’adresse, saisissez une nouvelle <strong>Adresse de l’équipe</strong>. Lisez la ligne qui affiche l’ancienne et la nouvelle adresse, puis appuyez sur <strong>Changer d’adresse</strong>."
+    ],
+    "items": [
+      "L’ancienne adresse cesse de fonctionner dès que vous la changez.",
+      "Une adresse compte de 2 à 63 caractères : lettres, chiffres et tirets. Elle commence et se termine par une lettre ou un chiffre, ne contient pas deux tirets de suite et n’est pas composée uniquement de chiffres. Certains mots sont réservés.",
+      "Le nom appartient à votre équipe UnlikeOtherAI : le renommer ici le renomme donc dans les autres produits UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Définir l’image d’une équipe",
+    "steps": [
+      "Passez à l’équipe, ouvrez-la depuis <strong>Équipes</strong> dans Admin et repérez <strong>Avatar de l’équipe</strong> dans l’onglet <strong>Général</strong>.",
+      "Appuyez sur <strong>Importer une image</strong> et choisissez une image PNG, JPEG ou WebP d’au plus 1 Mo. Les images carrées conviennent le mieux.",
+      "Pour revenir à une image générée, appuyez sur <strong>Supprimer</strong>."
+    ],
+    "after": [
+      "Seuls les propriétaires et administrateurs de l’organisation peuvent la modifier. UnlikeOtherAI conserve l’image, elle apparaît donc aussi pour cette équipe dans les autres produits UnlikeOtherAI. Elle est distincte du logo de l’organisation."
+    ]
+  },
+  "calls": {
+    "title": "Choisir où s’ouvrent les appels d’une équipe",
+    "text": [
+      "Sous <strong>Appels</strong>, dans l’onglet <strong>Général</strong> de l’équipe, choisissez <strong>Google Meet</strong>, <strong>Jitsi</strong> ou <strong>Microsoft Teams</strong>. Un fournisseur qui n’est pas configuré pour votre Nessie ne peut pas être choisi. Voir <calls>Appels</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Vérifier ce qu’une équipe remplace",
+    "text": [
+      "L’onglet <strong>Remplacements</strong> affiche les réglages en vigueur pour une équipe, d’où vient chacun et s’il est verrouillé. Appuyez sur une ligne pour ouvrir la page où ce réglage est modifié."
+    ],
+    "steps": [
+      "Passez à l’équipe. L’onglet d’une autre équipe vous demande d’abord de changer d’équipe.",
+      "Ouvrez l’équipe depuis <strong>Équipes</strong> et choisissez <strong>Remplacements</strong>."
+    ],
+    "items": [
+      "<strong>Modèles</strong> : <strong>Où fonctionnent les modèles</strong> et <strong>Ordinateurs locaux</strong>.",
+      "<strong>Agents</strong> : <strong>Style des portraits des agents</strong> et <strong>Fuseau horaire</strong>.",
+      "<strong>Connexions</strong> : <strong>Boîtes connectées</strong>, <strong>Accès navigateur</strong> et <strong>Page d’accueil</strong>.",
+      "<strong>Documents</strong> : <strong>Partage des documents</strong>.",
+      "<strong>Secrets</strong> : <strong>Clés disponibles</strong>."
+    ],
+    "after": [
+      "Une ligne grisée indique qui peut ouvrir ce réglage."
+    ]
+  },
+  "profile": {
+    "title": "Définir le nom, le logo et le fuseau horaire de l’organisation",
+    "steps": [
+      "Ouvrez <strong>Organisation</strong> dans Admin. Vous êtes sur l’onglet <strong>Profil</strong>.",
+      "Modifiez le <strong>Nom de l’organisation</strong>, puis appuyez sur Entrée ou passez à un autre champ.",
+      "Sous <strong>Logo</strong>, appuyez sur <strong>Importer un logo</strong> ou <strong>Remplacer le logo</strong>, positionnez l’image et appuyez sur <strong>Enregistrer le logo</strong>. Un carré PNG ou JPG convient le mieux.",
+      "Sous <strong>Fuseau horaire</strong>, choisissez une valeur par défaut pour l’organisation et, si vous le souhaitez, une pour l’équipe dans laquelle vous êtes."
+    ],
+    "after": [
+      "Le logo s’affiche dans la barre latérale et sur l’écran de connexion. Avec UnlikeOtherAI, renommer l’organisation ici la renomme partout où ce compte est utilisé.",
+      "Le fuseau horaire par défaut s’applique aux personnes qui n’ont pas défini le leur, et au travail des agents que personne n’a lancé, comme une planification. Il ne modifie le fuseau horaire de personne."
+    ]
+  },
+  "theme": {
+    "title": "Donner à votre organisation ses propres couleurs",
+    "text": [
+      "Un thème d’organisation est proposé à tout le monde dans l’organisation, et sert de thème par défaut pour quiconque n’en a pas choisi. Les personnes peuvent toujours choisir un autre thème dans <yourSettings>Vos paramètres</yourSettings>."
+    ],
+    "steps": [
+      "Ouvrez <strong>Organisation</strong> dans Admin et choisissez l’onglet <strong>Apparence</strong>.",
+      "Sous <strong>Apparence</strong>, choisissez <strong>Clair</strong> ou <strong>Foncé</strong>.",
+      "Choisissez la couleur d’<strong>Accent</strong>, puis l’<strong>Arrière-plan</strong>. Désactivez <strong>Dériver de l’accent</strong> si vous voulez choisir vous-même la couleur de la <strong>Barre latérale</strong>.",
+      "Lisez <strong>Vérifications</strong> à côté des champs."
+    ],
+    "after": [
+      "L’application affiche vos couleurs pendant que vous êtes sur cette page, et votre propre thème revient lorsque vous la quittez. Pour garder le thème de l’organisation, choisissez-le sous Apparence dans <yourSettings>Vos paramètres</yourSettings>.",
+      "Les modifications sont enregistrées au fur et à mesure. Une combinaison qui échoue à une vérification bloquante, comme un accent qui ne se distingue pas de l’arrière-plan, n’est pas enregistrée tant que vous ne l’avez pas corrigée. <strong>Vérifications</strong> signale aussi les éléments autorisés mais difficiles à lire.",
+      "Pour revenir aux thèmes standard, appuyez sur <strong>Supprimer le thème</strong>. Toutes les personnes qui n’ont pas choisi de thème reviennent à Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Utiliser votre propre adresse d’équipe",
+    "text": [
+      "Vous pouvez faire pointer un domaine que vous possédez vers une équipe. Son ouverture conduit à l’adresse habituelle de l’équipe, qui continue de fonctionner."
+    ],
+    "steps": [
+      "Passez à l’équipe. Ouvrez <strong>Admin</strong> → <strong>Entreprise</strong>, ou <strong>Organisation</strong> → <strong>Profil</strong> → <strong>Domaine personnalisé pour cette équipe</strong>.",
+      "Saisissez le domaine sans protocole, port ni chemin, puis appuyez sur <strong>Enregistrer le domaine</strong>.",
+      "Chez votre fournisseur de domaine, ajoutez les enregistrements CNAME et TXT que Nessie affiche. Utilisez le mode DNS seul. Pour un domaine racine, utilisez un CNAME aplati ou un ALIAS.",
+      "Appuyez sur <strong>Tester le DNS</strong>. Quand les deux enregistrements sont corrects, la page affiche <strong>Les deux enregistrements DNS sont corrects.</strong> et l’adresse connectée."
+    ],
+    "after": [
+      "Les modifications DNS peuvent mettre du temps à atteindre tous les résolveurs. Si un test échoue, la page indique l’enregistrement à corriger. Pour cesser d’utiliser votre domaine, appuyez sur <strong>Déconnecter le domaine</strong>.",
+      "Seuls les propriétaires et administrateurs de l’organisation, sur une instance de Nessie avec connexion UnlikeOtherAI, voient cette page. Si elle indique que les domaines personnalisés ne sont pas configurés, votre Nessie n’en propose pas."
+    ]
+  },
+  "delete": {
+    "title": "Supprimer une équipe",
+    "text": [
+      "Supprimer une équipe l’archive et arrête sa facturation. Tout le monde perd l’accès, y compris les ordinateurs connectés et les programmes connectés en tant que personnes. Elle archive aussi l’équipe dans UnlikeOtherAI et dans chaque produit qui lui est relié.",
+      "Rien n’est effacé. L’équipe est marquée pour une suppression définitive, et cette suppression est suspendue."
+    ],
+    "steps": [
+      "Passez à l’équipe que vous voulez supprimer.",
+      "Ouvrez <strong>Admin</strong> → <strong>Avancé</strong> et choisissez <strong>Danger</strong>.",
+      "Appuyez sur <strong>Supprimer l’équipe</strong>, puis sur <strong>Oui, continuer</strong>.",
+      "Lisez la deuxième question et appuyez sur <strong>Oui, supprimer l’équipe</strong>. Pour vous arrêter à l’une ou l’autre question, appuyez sur <strong>Conserver l’équipe</strong>."
+    ],
+    "after": [
+      "Seul un propriétaire ou administrateur de l’organisation connecté avec UnlikeOtherAI peut le faire. Les administrateurs de l’équipe peuvent ouvrir <strong>Danger</strong> mais ne peuvent pas supprimer l’équipe."
+    ]
+  },
+  "archived": {
+    "title": "Après l’archivage d’une équipe",
+    "text": [
+      "Nessie affiche <strong>Archivage</strong> suivi du nom de l’équipe pendant qu’elle arrête la facturation. Cela peut prendre quelques minutes. Il confirme ensuite que l’équipe est archivée, que tout le monde a été déconnecté et que la facturation est arrêtée. Appuyez sur <strong>Continuer vers la connexion</strong>.",
+      "Si vous voyez <strong>Archivage non confirmé</strong>, la facturation et l’accès peuvent encore être actifs. Vérifiez votre connexion et appuyez sur <strong>Réessayer</strong>. <strong>Quitter sans confirmation</strong> vous mène à la connexion sans cette confirmation.",
+      "Les autres équipes et les abonnements de toute l’organisation ne sont pas touchés. Les paiements déjà effectués, les soldes et les documents juridiques sont conservés."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Organisation",
+        "meaning": "Votre entreprise ou votre groupe. Elle regroupe les équipes, les personnes et la facturation."
+      },
+      {
+        "term": "Équipe",
+        "meaning": "Un espace séparé pour le travail, avec ses propres projets, conversations et agents."
+      },
+      {
+        "term": "Projet",
+        "meaning": "Un travail réalisé dans une seule équipe."
+      },
+      {
+        "term": "Pour toute l’organisation",
+        "meaning": "Une équipe dont font partie tous les membres de l’organisation, y compris les personnes qui arrivent plus tard."
+      },
+      {
+        "term": "Défini par l’organisation, Verrouillé par l’organisation",
+        "meaning": "Dans <strong>Remplacements</strong> : d’où vient une valeur, et si l’équipe peut la modifier."
+      }
+    ]
+  }
+}

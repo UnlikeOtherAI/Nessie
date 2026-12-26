@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Čo budete robiť",
+    "text": [
+      "Spustíte malý model na vlastnom počítači Mac alebo Windows pomocou Ollama, vyberiete ho pre jedného súkromného agenta a overíte, že odpoveď napísal váš počítač. Nessie stále posiela požiadavku, takže to, čo agent potrebuje na jej prečítanie, putuje do vášho počítača."
+    ],
+    "items": [
+      "Počítač už pripojený k vášmu tímu cez Nessie Computer, zapnutý. Pozrite si <firstComputer>Pripojte Nessie Computer</firstComputer>.",
+      "Dosť voľného miesta na disku a pamäte pre model. Príklad <code>qwen3:8b</code> je stiahnutie asi 5 GB.",
+      "Súkromný agent, ktorý máte. Tento návod ho volá <strong>Pomocník kaviarne</strong>. Ak chcete jedného vytvoriť, pozrite si <firstAgent>Vytvorte prvého agenta</firstAgent>.",
+      "AI na vlastných počítačoch ľudí je vo vašej organizácii povolená. Vlastník alebo správca organizácie ju zapne raz: pozrite si <allow>Povoliť AI na vlastných počítačoch ľudí</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Spustite model",
+    "steps": [
+      "Na pripojenom počítači nainštalujte Ollama zo <ollama>stránky na stiahnutie Ollama</ollama> a otvorte ju. Ollama potom beží na pozadí.",
+      "Otvorte Terminál na Macu alebo PowerShell vo Windowse, napíšte <code>ollama pull qwen3:8b</code> a stlačte Enter. Model sa stiahne a po dokončení príkaz oznámi úspech."
+    ]
+  },
+  "offer": {
+    "title": "2. Overte, že ho Nessie Computer vidí",
+    "steps": [
+      "Otvorte Nessie Computer, hore vyberte svoj tím a otvorte kartu <strong>AI</strong>.",
+      "V časti <strong>Servery modelov</strong> hľadajte <strong>Ollama</strong>. Zobrazuje <strong>Online</strong>, adresu na tomto počítači a <code>qwen3:8b</code>. Nemusíte ju pridávať: Nessie Computer nájde Ollama na jej obvyklom porte."
+    ],
+    "after": [
+      "Ak model chýba, stlačte <strong>Skontrolovať pripojenia</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Vyberte ho pre jedného agenta",
+    "steps": [
+      "V Nessie otvorte <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moje</strong> a vyberte <strong>Pomocník kaviarne</strong>. Stránka agenta sa otvorí na karte <strong>Info</strong>.",
+      "V časti <strong>Model</strong> otvorte pole modelu a napíšte <code>qwen3</code>. Model sa zobrazí v časti <strong>Vaše počítače</strong>.",
+      "Vyberte ho. Výber sa uloží hneď a mení sa iba tento agent."
+    ]
+  },
+  "talk": {
+    "title": "4. Porozprávajte sa s agentom",
+    "steps": [
+      "Stlačte <strong>Otvoriť konverzáciu</strong> na stránke agenta. Zelená bodka pri mene agenta hore zobrazuje <strong>Lokálny model online</strong>, keď na ňu ukážete.",
+      "Napíšte „Napíš krátky nápis na tabuľu pre dnešný mrkvový koláč, 3 libry za kúsok.“ a odošlite ho. Agent odpovie. Prvá odpoveď môže trvať dlhšie, kým sa model načíta."
+    ]
+  },
+  "check": {
+    "title": "Overte, že to funguje",
+    "text": [
+      "Hneď po odpovedi napíšte do rovnakého okna terminálu <code>ollama ps</code>. Zobrazí <code>qwen3:8b</code> ako načítaný, pretože ho váš počítač práve spustil. Agent nastavený na model vo vašom počítači sa nikdy nevráti k cloudovému modelu, takže odpoveď prišla odtiaľ."
+    ],
+    "items": [
+      "Model nie je v časti <strong>Vaše počítače</strong>. Skontrolujte, či je počítač zapnutý s Nessie Computer a otvorenou Ollama a či je AI na vlastných počítačoch ľudí povolená. Potom na karte <strong>AI</strong> stlačte <strong>Skontrolovať pripojenia</strong> a znova načítajte stránku agenta.",
+      "Neprichádza žiadna odpoveď a bodka pri mene agenta zčervená, s <strong>Lokálny model offline</strong>, keď na ňu ukážete. Otvorte Ollama a Nessie Computer na tomto počítači a pozrite si <words>Čo znamenajú slová</words>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<share>Nechajte tím používať model</share>.",
+      "<server>Pripojte iný server modelov</server>.",
+      "<models>Porovnajte modely a sledujte náklady</models>."
+    ]
+  }
+}

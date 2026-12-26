@@ -15,24 +15,29 @@
         "iOS un Android ierīcēs vispirms izvēlieties komandu un tad atveriet sadaļu <strong>Admin</strong>. Ja tā nav redzama, meklējiet to sadaļā <strong>Vairāk</strong>. Jūsu tiesības šajā komandā nosaka, kurus iestatījumus varat mainīt."
       ],
       "items": [
-        "<strong>Profils</strong> — kā jūs izskatāties.",
-        "<strong>Savienotie konti</strong> → <strong>E-pasts</strong> — jūsu pasta un kalendāra konti un tas, ko jūsu komanda redz no jūsu kalendāra.",
-        "<strong>Appearance</strong> — krāsas, navigācija, teksta lielums un citi attēlojuma iestatījumi.",
-        "<strong>Notifications</strong> — kuri paziņojumi tiek piegādāti un kad.",
-        "<strong>Drošība</strong> → <strong>Piekļuves atslēgas</strong> — integrācijām saglabātās atslēgas un pieteikšanās dati."
+        "<strong>Profils</strong>: jūsu foto, statuss, kā jūs parādāties, jūsu tālruņa numurs un paziņojumu izvēles.",
+        "<strong>Paziņojumi</strong>: kuri paziņojumi tiek piegādāti un kad.",
+        "<strong>Izskats</strong>: motīvi, navigācija, teksta izmērs un aģentu portreti.",
+        "<strong>Statuss</strong>: ko jūs darāt, redzams blakus jūsu vārdam, un tā grafiki.",
+        "<strong>Google</strong>: jūsu Google konti un tas, ko Nessie tajos drīkst piekļūt.",
+        "<strong>Savienotie konti</strong>: jūsu e-pasta, tērzēšanas, projektu rīku, pārlūkprogrammas, AI un lietotņu konti.",
+        "<strong>Jūsu datori</strong>: datori, ko esat savienojis. Skatiet <computers>Nessie Computer</computers>.",
+        "<strong>Drošība</strong>: jūsu piekļuves atslēgas, sesijas un programmas, kas pieteiktas kā jūs."
+      ],
+      "after": [
+        "Komandas viesis neredz <strong>Google</strong>, <strong>Savienotos kontus</strong> vai <strong>Jūsu datorus</strong>."
       ]
     },
     "appearance": {
       "title": "Mainiet Nessie izskatu",
       "items": [
-        "Atveriet <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>, lai savam kontam izvēlētos <strong>Theme</strong>.",
-        "Motīvs <strong>Classic</strong> seko tālruņa izskata iestatījumam: tumšajā režīmā fons ir tumši pelēks, gaišajā – balts.",
+        "Atveriet <strong>Jūsu iestatījumi</strong> → <strong>Izskats</strong> → <strong>Krāsas</strong>, lai izvēlētos <strong>Motīvu</strong> savam kontam. Skatiet <themes>Izvēlēties motīvu</themes>.",
         "Sadaļā <strong>Styles</strong> izvēlieties <strong>Text size</strong> vai <strong>Navigation style</strong>. <strong>Classic</strong> aģenta sarunas uzskaita blakus tērzēšanai. <strong>Tree</strong> tās uzskaita zem aģenta kreisajā izvēlnē un dokumentus atver kā koku.",
         "Ja lietotne to atbalsta, sadaļā <strong>Styles</strong> mainiet <strong>App icon</strong>.",
         "Lai mainītu Nessie valodu, atveriet konta izvēlni un izvēlieties <strong>Language</strong>."
       ],
       "after": [
-        "<strong>Agent portraits</strong> rāda komandas portretu iestatījumus. Organizācijas īpašnieki un administratori tos var mainīt komandai."
+        "<strong>Aģentu portreti</strong> nosaka, kā tiek zīmēti jūsu komandas aģenti. Skatiet <portraits>aģentu portretus</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Atveriet <strong>Your settings</strong> → <strong>Notifications</strong>. Tās pašas vadīklas ir arī sadaļā <strong>Profile</strong>. Izmaiņas tiek saglabātas uzreiz."
       ],
       "items": [
-        "Sadaļā <strong>Push</strong> izmantojiet <strong>Push enabled</strong>, lai kontrolētu piegādi. Sadaļā <strong>Notify me about</strong> izvēlieties vajadzīgos veidus, piemēram, <strong>Channel messages</strong> vai <strong>Mentions</strong>. Izslēdziet <strong>Show message text</strong>, lai ziņu teksts neparādītos push paziņojumos. Tiešo ziņojumu paziņojumos sarunas nosaukums ir redzams tikai tad, ja tas atšķiras no sūtītāja vārda.",
+        "Sadaļā <strong>Push</strong> izmantojiet <strong>Push ieslēgts</strong>, lai kontrolētu piegādi, un izvēlieties veidus sadaļā <strong>Paziņot man par</strong>. Skatiet <kinds>ko katrs veids nosūta</kinds>.",
+        "Izslēdziet <strong>Rādīt ziņas tekstu</strong>, lai ziņu teksts netiktu rādīts push paziņojumos. Tiešo ziņu paziņojumos sarunas nosaukums tiek rādīts tikai tad, ja tas atšķiras no sūtītāja vārda.",
         "Ja tiek rādīts ziņojuma teksts, paziņojumā par atbildi, kas garāka par 20 vārdiem, var tikt parādīts aģenta rakstīts vienas rindas kopsavilkums. Īsākām atbildēm tiek rādīts ziņojuma teksts.",
         "Ieslēdziet <strong>Quiet hours</strong> un izvēlieties <strong>Start</strong>, <strong>End</strong> un <strong>Time zone</strong>, lai pēc grafika apklusinātu piegādi.",
         "Lai apturētu paziņojumus visās Nessie ierīcēs, izmantojiet <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Tas aptur push paziņojumus, lietotnes emblēmas un neizlasīto izcelšanu, līdz to izslēdzat.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Savienot Microsoft kalendāru",
       "text": [
-        "Jūsu kalendārs var būt no Google vai Microsoft. Google kalendāru savieno sadaļā <strong>Kalendārs un Meet</strong>. Microsoft gadījumā:"
+        "Jūsu kalendārs var būt Google vai Microsoft. Google kalendārs tiek savienots sadaļā <googleGuide>Jūsu iestatījumi → Google</googleGuide>. Microsoft gadījumā:"
       ],
       "steps": [
         "Sadaļā <strong>E-pasts</strong> nospiediet <strong>Savienot pastkasti</strong>, izvēlieties <strong>Microsoft</strong> un piesakieties. Konts tiek savienots e-pastam.",
@@ -150,6 +156,9 @@
       "title": "Piekļuves atslēgas",
       "text": [
         "<strong>Drošība</strong> → <strong>Piekļuves atslēgas</strong> uzskaita integrācijām saglabātās atslēgas un pieteikšanās datus: jūsu pašu un organizācijas, komandas, kurā strādājat, un tās projektu. To vērtības paliek seifā."
+      ],
+      "after": [
+        "Lai pievienotu, atsauktu vai ierobežotu atslēgu, skatiet <security>Drošība un pierakstīšanās</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Jūsu krāsa, tas, kā jūs uzrunā aģenti, un tas, ko jūsu komanda redz no jūsu kalendāra, ir spēkā vienā organizācijā. Citā organizācijā izvēlaties no jauna.",
         "Google vai Microsoft konts pieder komandai, kurā to savienojāt."
+      ]
+    },
+    "photo": {
+      "title": "Mainīt profila foto",
+      "steps": [
+        "Atveriet <strong>Jūsu iestatījumi</strong> → <strong>Profils</strong>.",
+        "Sadaļā <strong>Profila foto</strong> nospiediet <strong>Augšupielādēt foto</strong> vai <strong>Aizstāt foto</strong> un izvēlieties PNG, JPG vai WebP failu līdz 5 MB.",
+        "Velciet attēlu, lai to pārvietotu, un izmantojiet slīdni, lai tuvinātu. Nospiediet <strong>Saglabāt foto</strong>."
+      ],
+      "after": [
+        "Nospiediet <strong>Noņemt</strong>, lai noņemtu savu foto.",
+        "Ja pierakstāties ar UnlikeOtherAI, tas glabā jūsu foto, tātad šeit veiktā izmaiņa attiecas uz visur, kur izmantojat šo kontu."
+      ]
+    },
+    "telephone": {
+      "title": "Pievienot tālruņa numuru",
+      "text": [
+        "<strong>Tālruņa numurs</strong> atrodas sadaļā <strong>Profils</strong>, kad pierakstāties ar UnlikeOtherAI. Viesiem tā nav."
+      ],
+      "steps": [
+        "Ierakstiet savu numuru ar valsts kodu, piemēram, +44, un nospiediet <strong>Saglabāt numuru</strong>.",
+        "Ja jūsu komandai ir teksta numurs tajā pašā valstī, Nessie jums nosūta kodu īsziņā. Ja neviens nenāk, nospiediet <strong>Pārbaudīt manu numuru</strong>.",
+        "Ierakstiet <strong>Sešciparu kodu</strong> un nospiediet <strong>Apstiprināt kodu</strong>. Tad numurs tiek rādīts kā <strong>Pārbaudīts</strong>."
+      ],
+      "after": [
+        "<strong>Redzams kolēģiem</strong> nosaka, vai jūsu komanda redz numuru. Mainot pārbaudītu numuru, vecais paliek aktīvs, līdz pārbaudāt jauno."
+      ]
+    },
+    "status": {
+      "title": "Iestatīt savu statusu",
+      "text": [
+        "Statuss parāda, ko jūs darāt. Tā attēls parādās blakus jūsu vārdam, un tas ir jūsu visās vienas organizācijas komandās."
+      ],
+      "steps": [
+        "Atveriet konta izvēlni un izvēlieties <strong>Iestatīt statusu</strong>, vai <strong>Rediģēt statusus</strong>, kad jau ir viens. Varat arī atvērt <strong>Jūsu iestatījumi</strong> → <strong>Statuss</strong>.",
+        "Bieži lietotam statusam nospiediet <strong>Sanāksmē</strong>, <strong>Slims</strong> vai <strong>Brīvdiena</strong> blakus <strong>Ātri pievienot</strong>. Tas tiek izveidots un ieslēgts.",
+        "Savam statusam nospiediet <strong>Jauns statuss</strong>, izvēlieties <strong>Ikonu</strong>, ierakstiet <strong>Etiķeti</strong> un nospiediet <strong>Pievienot statusu</strong>.",
+        "Statusa lapā izvēlieties <strong>Notīrīt automātiski</strong>: <strong>Nekad</strong> vai laiku no 15 minūtēm līdz 24 stundām. Jauns statuss tiek iestatīts uz notīrīšanu pēc 1 stundas.",
+        "Ieslēdziet <strong>Aktīvs</strong>, lai to parādītu."
+      ],
+      "after": [
+        "Vienlaikus var būt ieslēgts tikai viens statuss. Jūsu statusi ir uzskaitīti arī konta izvēlnē: atlasiet vienu, lai to parādītu, vai izmantojiet <strong>Notīrīt statusu</strong>, lai to noņemtu."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Ieslēgt statusu pēc grafika",
+      "steps": [
+        "Atveriet statusu un nospiediet <strong>Pievienot grafiku</strong>.",
+        "Izvēlieties <strong>Tipu</strong>. Ar <strong>Nedēļas</strong> izvēlieties dienas, <strong>Sākuma laiku</strong>, <strong>Beigu laiku</strong> un <strong>Laika joslu</strong>. Ar <strong>Datumu diapazonu</strong> ievadiet, kad tas <strong>Sākas</strong> un <strong>Beidzas</strong>.",
+        "Nospiediet <strong>Pievienot grafiku</strong>."
+      ],
+      "after": [
+        "Statuss ieslēdzas pats ieplānotajā laikā. Ja to izslēdzat ar roku, darbojošos grafiku tas neaptur."
+      ]
+    },
+    "availability": {
+      "title": "Parādīt, vai esat pieejams",
+      "text": [
+        "Konta izvēlnē redzama jūsu pieejamība: <strong>Aktīvs</strong>, <strong>Prom</strong> vai <strong>Bezsaistē</strong>. Zem tās izvēlieties vienu no trim iestatījumiem."
+      ],
+      "terms": [
+        {
+          "term": "Automātiski",
+          "meaning": "Lemj Nessie. Jūs redzat kā prom pēc piecām minūtēm bez aktivitātes vai kamēr Nessie ir paslēpta fonā."
+        },
+        {
+          "term": "Aktīvs",
+          "meaning": "Jūs redzat kā aktīvu, kamēr Nessie ir savienota, neatkarīgi no tā, vai to lietojat."
+        },
+        {
+          "term": "Prom",
+          "meaning": "Jūs redzat kā prom, līdz izvēlaties ko citu."
+        }
+      ],
+      "after": [
+        "Kad Nessie ir aizvērta vai zaudējusi savienojumu, jūs redzat kā bezsaistē neatkarīgi no tā, ko izvēlējāties."
+      ]
+    },
+    "themes": {
+      "title": "Izvēlēties motīvu",
+      "text": [
+        "Sadaļā <strong>Izskats</strong> → <strong>Krāsas</strong> atlasiet motīvu. <strong>Izmantot komandas noklusējumu</strong> seko tam, ko komanda vai organizācija ir iestatījusi; motīvs, ko izvēlaties pats, ir svarīgāks par šo noklusējumu."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Tumši zila navigācija ap baltu darba virsmu."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Silta smilšu virsma ar terakotas krāsas vadīklām."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Plūmju krāsas navigācija blakus gandrīz baltai lapai. Tālrunī tas seko tālruņa izskatam: tumšajā režīmā antracīta fons, gaišajā režīmā balts fons."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Neitrālas šīferakmens virsmas ar skaidru zilu akcentu."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Gaišas virsmas, tumšs teksts un zili akcenti."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Baltas virsmas ar melnām un pelēkām vadīklām."
+        },
+        {
+          "term": "Mežs, Okeāns, Saulriets, Roze, Grafīts",
+          "meaning": "Tumši motīvi zaļā, zilganzaļā, oranžā, plūmju un pelēkā krāsā."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Maksimāla atdalīšana tekstam, vadīklām un virsmām."
+        },
+        {
+          "term": "System",
+          "meaning": "Seko jūsu ierīces gaišajam vai tumšajam iestatījumam."
+        }
+      ],
+      "after": [
+        "Ja jūsu organizācijai ir savas krāsas vai kāds ir augšupielādējis motīvu, tie parādās tajā pašā sarakstā. Organizācijas krāsas iestata sadaļā <teams>Komandas un organizācija</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Augšupielādēt savu motīvu",
+      "text": [
+        "Komandas administratori var pievienot motīvus savai komandai. Organizācijas administratori var pievienot tos komandai vai visai organizācijai."
+      ],
+      "steps": [
+        "Sadaļā <strong>Krāsas</strong> nospiediet <strong>Augšupielādēt pielāgotu motīvu</strong>.",
+        "Ja vajag sākumpunktu, nospiediet <strong>Lejupielādēt piemēru</strong> un rediģējiet failu iekšā.",
+        "Izvēlieties savu <strong>ZIP failu</strong>. Tas var būt līdz 128 KiB. Nessie parāda motīva nosaukumu un krāsas vai saka, kas ar failu nav kārtībā.",
+        "Sadaļā <strong>Pieejams</strong> izvēlieties <strong>Šī komanda</strong> vai <strong>Organizācija</strong>. Ieslēdziet <strong>Padarīt par noklusējumu</strong>, ja cilvēkiem, kas nav izvēlējušies motīvu, tam jābūt piešķirtam.",
+        "Nospiediet <strong>Augšupielādēt</strong>."
+      ],
+      "after": [
+        "Lai vēlāk mainītu noklusējumu, izvēlieties to sadaļā <strong>Noklusējuma motīvs</strong>. Ja pārvaldāt abus līmeņus, <strong>Noklusējums priekš</strong> izvēlas, kuru iestatāt, un komandas noklusējums ir svarīgāks par organizācijas noklusējumu.",
+        "Lai noņemtu augšupielādētu motīvu, nospiediet dzēšanas pogu tā rindā un apstipriniet. Ikviens, kas to izmanto, saņem savas komandas noklusējumu."
+      ]
+    },
+    "portraits": {
+      "title": "Izvēlēties, kā izskatās aģentu portreti",
+      "text": [
+        "Sadaļā <strong>Izskats</strong> → <strong>Agent portraits</strong> organizācijas īpašnieki un administratori izvēlas komandas <strong>Portreta stilu</strong>. Visi pārējie var redzēt, kāds stils ir lietots."
+      ],
+      "items": [
+        "Stili ir <strong>Draudzīgi profesionāļi</strong>, <strong>Fotoreālistiski profesionāļi</strong>, <strong>Meža gidi</strong>, <strong>Retro palīgi</strong>, <strong>Burvīgais galds</strong>, <strong>Mazie Nessie</strong> un <strong>Pilnībā pielāgots</strong>.",
+        "Stilam <strong>Pilnībā pielāgots</strong> aprakstiet savu stilu līdz 200 rakstzīmēm.",
+        "Īpašnieki un administratori redz arī stilu <strong>Visai organizācijai</strong>. Komandas pašas izvēle ir svarīgāka, ja vien nav ieslēgts <strong>Viens stils visām komandām</strong>.",
+        "Mainot stilu, piedāvā pārzīmēt esošos portretus. Pāreja uz gatavu portretu ir bez maksas, katrs jauns zīmējums tiek piemērots jūsu komandai, un augšupielādētie attēli paliek tādi, kādi ir."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Par ko var saņemt paziņojumus",
+      "text": [
+        "Katrs veids sākumā ir ieslēgts."
+      ],
+      "terms": [
+        {
+          "term": "Kanālu ziņas",
+          "meaning": "Jauni ieraksti kanālos, kuru dalībnieki esat."
+        },
+        {
+          "term": "Pieminēšanas",
+          "meaning": "Ziņas, kurās jūs pieminēts ar @."
+        },
+        {
+          "term": "Budžeta brīdinājumi",
+          "meaning": "Budžets sasniedz brīdinājuma līmeni. Šo slēdzi redz tikai organizācijas īpašnieki un administratori."
+        },
+        {
+          "term": "Ieplānoto uzdevumu kļūmes",
+          "meaning": "Ieplānots uzdevums apstājās un prasa uzmanību."
+        },
+        {
+          "term": "Piešķirtais darbs",
+          "meaning": "Projekta darbs, ko jums piešķīra cits cilvēks."
+        },
+        {
+          "term": "Publicētas zināšanas",
+          "meaning": "Jauni zināšanu lapas, kur jums ir piekļuve."
+        },
+        {
+          "term": "Clients, kam vajag uzmanību",
+          "meaning": "Clients kanālam jāatjauno savienojums, aģentam vajag palīdzību ar klientu vai automātiskās atbildes ir pauzētas."
+        },
+        {
+          "term": "Kodēšanas sesijas",
+          "meaning": "Kodēšanas sesija jūsu pašu datorā gaida jūsu atbildi, pabeidz savu gājienu, neizdodas vai aizveras."
+        }
+      ],
+      "after": [
+        "Nessie izlaiž paziņojumu tikai tad, ja lietotne ir fokusā un jau rāda tieši šo sarunu vai lapu. Citur Nessie jūs saņemat baneri, un jūsu reģistrētās ierīces saņem sistēmas paziņojumu.",
+        "Izslēgta saruna nesūta push paziņojumu, pat ja jūs pieminēts. Brīdinājums joprojām parādās jūsu zvanā. Paziņojumi, ko administratori atzīmē kā obligātus, sasniedz jūs arī no izslēgtas sarunas; skatiet <channels>Kanāli un tiešās ziņas</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Brīdinājumi par cilvēkiem, ko uzraugāt",
+      "text": [
+        "Komandu administratori sadaļā <strong>Paziņojumi</strong> redz arī <strong>Uzraudzītos dalībniekus</strong>. Izvēlieties, kuri no <strong>Ciešanas</strong>, <strong>Jūsu norādījumi</strong> un <strong>Noteikuma apiešana</strong> jūs brīdina. Brīdinājumi par <strong>Drošību</strong> vienmēr ir ieslēgti.",
+        "Skatiet <supervision>ko nozīmē katrs brīdinājums</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Jūsu savienotie konti",
+      "text": [
+        "<strong>Savienotie konti</strong> uzskaita pierakstīšanās datus citos pakalpojumos, ar vienu cilni katram nolūkam. Google ir sava lapa, <strong>Google</strong>; skatiet <googleGuide>Savienot Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-pasts",
+          "meaning": "Jūsu e-pasta un kalendāra konti, izņemot Google, un to, ko jūsu komanda redz no jūsu kalendāra."
+        },
+        {
+          "term": "Tērzēšana",
+          "meaning": "Jūsu Slack savienojums."
+        },
+        {
+          "term": "Projektu rīki",
+          "meaning": "Konti, ar kuriem jūsu projektu biļešu un koda rīki pierakstās."
+        },
+        {
+          "term": "Pārlūkprogrammas",
+          "meaning": "<browsers>Mākoņa pārlūkprogramma</browsers>, ko jūsu aģenti izmanto, un vietnes, kurās esat tos pierakstījis."
+        },
+        {
+          "term": "AI izvades pakalpojumu sniedzējs",
+          "meaning": "AI plāns, par kuru jau maksājat, vai <localModels>modelis jūsu pašu datorā</localModels>, uz kura jūsu piederošie aģenti var darboties."
+        },
+        {
+          "term": "Lietotnes",
+          "meaning": "Lietotnes, ko esat savienojis sev, un kuras jebkurš aģents, ar kuru runājat, var izmantot jūsu vārdā."
+        }
+      ],
+      "after": [
+        "Atveriet kontu, lai redzētu <strong>Aģenti ar piekļuvi</strong>, <strong>Pārbaudīt piekļuvi</strong> un <strong>Izmantots</strong>, kas parāda, kas pārstās darboties, ja konts tiks noņemts. Slack, Microsoft un Google kontiem varat arī <strong>Sinhronizēt no jauna</strong>, <strong>Atvienot</strong> vai <strong>Dzēst importētos datus</strong>. Importētie dati paliek, līdz tos dzēšat."
+      ]
+    },
+    "accountStatus": {
+      "title": "Ko nozīmē konta statuss",
+      "terms": [
+        {
+          "term": "Savienots",
+          "meaning": "Darbojas."
+        },
+        {
+          "term": "Nepieciešama uzmanība",
+          "meaning": "Kaut kas ir apstājies, piemēram, beigusies pierakstīšanās vai plāns ir pārsniedzis kvotu. Blakus esošais teikums saka, ko darīt."
+        },
+        {
+          "term": "Nav pabeigts",
+          "meaning": "Jūs sākāt savienot lietotni, bet nepabeidzāt pierakstīšanos."
+        },
+        {
+          "term": "Izslēgts",
+          "meaning": "Atvienots vai izslēgts. Neko neizmanto, kamēr to neieslēdz vai nesavieno no jauna."
+        },
+        {
+          "term": "Kļūda",
+          "meaning": "Tas neizdevās. Sekojiet blakus esošajam teikumam, parasti sinhronizējot no jauna vai savienojot atkārtoti."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Palīdzēt uzlabot Nessie",
+      "text": [
+        "<strong>Profila</strong> apakšā, kur jūsu Nessie apkopo produkta skaitļus, <strong>Palīdzēt uzlabot Nessie</strong> ir viens slēdzis: <strong>Kopīgot produkta skaitļus</strong>. Tas pēc noklusējuma ir ieslēgts un attiecas uz pārlūkprogrammu vai lietotni, ko lietojat."
+      ],
+      "items": [
+        "Tiek skaitīts: atvērtās sadaļas, aktīvais laiks, pabeigtās vai neizdevušās ziņu nosūtīšanas, uzdevumu un dokumentu izveide, platforma un aptuvenā valsts.",
+        "Netiek iekļauts: vārdi, konta vai ierīces identifikatori, ziņu teksts, dokumentu nosaukumi, lapu adreses vai precīza atrašanās vieta.",
+        "Izslēdzot, tiek notīrīti skaitļi, kas vēl nav nosūtīti. Dienas kopsummas, kas jau ir apvienotas, vienai personai nevar noņemt."
       ]
     }
   }

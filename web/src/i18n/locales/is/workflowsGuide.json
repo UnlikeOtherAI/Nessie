@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Til hvers vinnuflæði eru",
+    "text": [
+      "Vinnuflæði er fast röð skrefa sem Nessie keyrir í þeirri röð sem þú teiknar þau: sækja síðu, athuga hvort hún breyttist, biðja umboðsmann að skoða hana, birta skilaboð. Notaðu það þegar sama verkið þarf að gerast eins í hvert skipti.",
+      "Til að láta einn umboðsmann vinna verk á tímamæli eða eftir atburð, nægir <automations>kveikja</automations>."
+    ]
+  },
+  "where": {
+    "title": "Hvar þau eru",
+    "items": [
+      "<strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Vinnuflæði</strong> sýnir vinnuflæðin. <strong>Nýtt vinnuflæði</strong> opnar hönnunarforritið.",
+      "Opnaðu vinnuflæði í listanum til að sjá skrefin og uppsetningarnar, opnaðu síðan uppsetningu til að sjá kveikjur hennar og keyrslur.",
+      "<strong>Hvað mistókst?</strong> efst í listanum sýnir mistókstar keyrslur úr hverri uppsetningu sem þú sérð.",
+      "Fyrir hugbúnaðarafhendingu er annað hönnunarforrit, undir <strong>Dev</strong> → <strong>Verk</strong> → <strong>Vinnuflæði</strong>, með <strong>Birta</strong> og háðum miðum. Sjá <factory>Hugbúnaðarverksmiðjuna</factory>. Þessi síða fjallar um vinnuflæðin í Sjálfvirkni.",
+      "Forrit fyrir síma og spjaldtölvur hafa sama flipann Vinnuflæði, með <strong>Nýtt vinnuflæði</strong>, <strong>Flytja inn</strong> og hönnunarforritinu."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Eigandi eða stjórnandi stofnunar býr til, breytir, setur upp og eyðir vinnuflæðum og bætir kveikjum við þau. Aðrir meðlimir geta opnað mistókstar keyrslur sem þeir hafa aðgang að.",
+      "Umboðsmannsskref þarf umboðsmann og rás til að vinna í. Sjá <agents>Umboðsmenn</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Teiknaðu vinnuflæði",
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Vinnuflæði</strong> og veldu <strong>Nýtt vinnuflæði</strong>.",
+      "Gefðu því heiti í reitnum efst.",
+      "Bættu fyrsta skrefinu við úr flísunum vinstra megin á teikniborðinu, eða hægrismelltu á teikniborðið. Á snertiskjá, ýttu og haltu. Vinnuflæði byrjar venjulega á kveikjuskrefi.",
+      "Bættu næsta skrefi við með <strong>+</strong> á úttaki fyrra skrefsins. Nýja skrefið er sett á eftir því og tengt.",
+      "Veldu skref til að opna <strong>Stillingar skrefs</strong>. Gefðu því <strong>Heiti</strong> og fylltu út reitina fyrir gerð þess.",
+      "Veldu <strong>Búa til vinnuflæði</strong>. Frá því augnabliki vistar vinnuflæðið sig sjálft þegar þú breytir því."
+    ],
+    "items": [
+      "<strong>Tengingar:</strong> dragðu frá úttaki skrefs að næsta skrefi. Sérhvert skref verður að vera hluti af einni keðju. Skref hefur eina tengingu út, nema flokkari, sem hefur eina fyrir hverja niðurstöðu. Greinar geta ekki sameinast aftur og keðjan getur ekki farið í hring.",
+      "<strong>Færsla um:</strong> <strong>Velja (V)</strong> dregur skref og <strong>Færa um (H)</strong> dregur teikniborðið. <strong>Sýna öll skref</strong> passar allt vinnuflæðið á skjáinn.",
+      "<strong>Fjarlægja skref:</strong> veldu það og veldu <strong>Fjarlægja skref</strong>, eða ýttu á Delete. Nessie spyr fyrst, því ekki er hægt að afturkalla.",
+      "<strong>Í forritum fyrir síma:</strong> dragðu skref til að færa það. Til að tengja tvö skref, ýttu á úttak fyrra skrefsins og veldu það næsta af listanum."
+    ],
+    "after": [
+      "Ef einhver annar vistar sama vinnuflæði meðan þú breytir því, segir hausinn <strong>Einhver annar vistaði þetta vinnuflæði — teikniborðið þitt er geymt</strong>. Veldu <strong>Halda mínu</strong> til að vista þitt, eða <strong>Taka þeirra</strong> til að hlaða þeirra útgáfu.",
+      "Þú getur líka beðið Persónulega aðstoðarmanninn þinn um að semja vinnuflæði og opnað það síðan hér."
+    ]
+  },
+  "kinds": {
+    "title": "Gerðir skrefa",
+    "terms": [
+      {
+        "term": "Kveikja",
+        "meaning": "Merkir hvar vinnuflæðið byrjar: atburður, bil, handvirkt, áætlað eða vefkrókur. Það ræsir ekkert af sjálfu sér. Bættu raunverulegri áætlun, vefkróki eða atburði við <triggers>uppsetninguna</triggers>."
+      },
+      {
+        "term": "Umboðsmannsskref",
+        "meaning": "Umboðsmaður vinnur verk. Veldu umboðsmanninn og <strong>Rás</strong>, skrifaðu <strong>Fyrirmæli</strong> og, ef þú vilt, <strong>Efni (valfrjálst)</strong>, stutt heiti á verkinu. Efnið byrjar ekki nýjan þráð: umboðsmaðurinn svarar í rásinni."
+      },
+      {
+        "term": "Vefleit og vefsókn",
+        "meaning": "Leitaðu á vefnum með <strong>Leitarfyrirspurn</strong>, eða lestu eina síðu á <strong>URL</strong>. Enginn umboðsmaður kemur við sögu."
+      },
+      {
+        "term": "Stöðulesun, stöðuskrif og breytingagreining",
+        "meaning": "Geymir gildi milli keyrslna undir <strong>Stöðulykli</strong>. Stöðulesun les það, stöðuskrif geymir það, og breytingagreining ber saman <strong>Gildi til samanburðar</strong> við það sem var vistað síðast."
+      },
+      {
+        "term": "Skilaboðasending",
+        "meaning": "Birtir fast skilaboð án þess að keyra umboðsmann. Það hefur enn engin eigin reiti: bættu við <code>body</code> og <code>channelId</code> undir <strong>Ítarlegt JSON</strong>. Auðkenni rásarinnar er síðasti hluti vefslóðar hennar."
+      },
+      {
+        "term": "Umbreyting",
+        "meaning": "Mótar úttak fyrra skrefs með JMESPath-tjáningu. Keyrðu próf fyrst og spjaldið sýnir úttak hvers fyrra skrefs, svo þú getir valið reiti úr því."
+      },
+      {
+        "term": "Flokkari",
+        "meaning": "Spyr líkan eina spurningu og sendir keyrsluna eftir þeirri leið sem svarið gefur. Sjá <classify>Spurðu spurningar og greindu í leiðir</classify>."
+      }
+    ],
+    "after": [
+      "Til að senda niðurstöðu frá einu skrefi í það næsta, notaðu <strong>Nota úttak fyrra skrefs</strong> eða límdu tákn eins og <code>steps.STEP.output.result</code> í tvöföldum krullusvigum í reit. Nessie fyllir það inn þegar keyrslan fer af stað.",
+      "Innflutt vinnuflæði geta líka innihaldið skrefið <strong>Ræsa umhverfi</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Spurðu spurningar og greindu í leiðir",
+    "steps": [
+      "Bættu við skrefinu <strong>Flokkari</strong> og veldu tegund svars: <strong>Velja einn valkost</strong>, <strong>Já eða nei</strong> eða <strong>Stig</strong>.",
+      "Skrifaðu <strong>Spurninguna</strong>. Skildu <strong>Hvað það les (valfrjálst)</strong> eftir autt til að gefa því inntak keyrslunnar og úttak hvers fyrra skrefs.",
+      "Fyrir <strong>Velja einn valkost</strong>, nefndu tvær til 16 niðurstöður og segðu hvenær eigi að velja hverja. Stilltu <strong>Lágmarksvissa (%)</strong> til að senda vafasöm svör í <strong>Óviss</strong>. Við 0 er alltaf tekin besta ágiskunin.",
+      "Fyrir <strong>Já eða nei</strong>, stilltu <strong>Já frá (%)</strong> og, ef það hjálpar, lýstu hvað teljist já og hvað nei.",
+      "Fyrir <strong>Stig</strong>, lýstu <strong>Kvarðanum</strong> í tveimur til tíu þrepum, lægsta fyrst, og skiptu síðan 0 til 100 í allt að átta <strong>Bil</strong>.",
+      "Fyrir hverja niðurstöðu, veldu <strong>Halda áfram á eigin leið</strong> eða <strong>Stoppa hér</strong>. Að minnsta kosti ein verður að halda áfram.",
+      "Bættu við skrefum eftir hverja niðurstöðu með eigin <strong>+</strong>."
+    ],
+    "after": [
+      "Aðeins skrefin á valinni leið keyra. Hin eru merkt <strong>Sleppt</strong> og keyrslan heldur áfram."
+    ]
+  },
+  "test": {
+    "title": "Prófaðu vinnuflæði",
+    "steps": [
+      "Í hönnunarforritinu, veldu <strong>Prófunarkeyrsla</strong>. Nessie vistar vinnuflæðið, setur það upp ef það er ekki þegar uppsett og ræsir keyrslu.",
+      "Fylgstu með skrefunum á teikniborðinu. Veldu skref til að sjá <strong>Síðustu prófunarkeyrslu</strong>, með niðurstöðunni, villunni og úttakinu."
+    ],
+    "after": [
+      "Prófunarkeyrsla er alvöru keyrsla. Skilaboð eru send, umboðsmenn vinna og vistuð gildi breytast. Beindu henni á prófunarrás ef það skiptir máli."
+    ]
+  },
+  "install": {
+    "title": "Settu upp og keyrðu það",
+    "text": [
+      "Vistað vinnuflæði gerir ekkert af sjálfu sér. Uppsetning er afritið sem getur keyrt og sem kveikjur eru tengdar við."
+    ],
+    "steps": [
+      "Opnaðu vinnuflæðið á listanum. Það sýnir <strong>Drög</strong> þar til það hefur uppsetningu.",
+      "Veldu <strong>Install</strong>.",
+      "Á uppsetningunni, veldu <strong>Ræsa keyrslu</strong>.",
+      "Opnaðu keyrslu undir <strong>Keyrslur</strong> til að sjá <strong>Inntak keyrslu</strong>, <strong>Úttak keyrslu</strong> og hvað hvert skref gerði."
+    ],
+    "after": [
+      "Uppsetning getur verið <strong>Virk</strong>, <strong>Í bið</strong> eða <strong>Óvirk</strong>. Nema hún sé virk, ræsast keyrslur hennar og kveikjur ekki."
+    ]
+  },
+  "triggers": {
+    "title": "Ræstu það sjálfkrafa",
+    "steps": [
+      "Opnaðu uppsetninguna og veldu <strong>Bæta við kveikju</strong> undir <strong>Kveikjur</strong>.",
+      "Veldu áætlun, bil, vefkrók, atburð eða handvirka kveikju og fylltu hana út.",
+      "Veldu <strong>Búa til kveikju</strong>. Hún birtist nú á uppsetningunni; opnaðu hana til að sjá söguna hennar."
+    ],
+    "after": [
+      "Stillingar fyrir hverja gerð eru í <automations>Kveikjum og sjálfvirkni</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Lagfærðu keyrslu sem mistókst eða var stöðvuð",
+    "steps": [
+      "Veldu <strong>Hvað mistókst?</strong> á listanum yfir vinnuflæði, eða opnaðu keyrsluna úr uppsetningu hennar.",
+      "Lestu villuna á keyrslunni og á skrefinu sem mistókst. <strong>Inntak</strong> og <strong>Úttak</strong> sýna það sem skrefið fékk og skilaði.",
+      "Lagfærðu orsökina, veldu síðan <strong>Reyna aftur</strong>. Nessie ræsir nýja keyrslu og sýnir hvaða keyrsla hún er endurtekning á."
+    ],
+    "items": [
+      "<strong>Hætta við</strong> stöðvar keyrslu sem bíður eða er í gangi. Skref sem hafa ekki hafist fara ekki af stað.",
+      "<strong>Stöðva</strong> heldur skrefi sem bíður ennþá. Keyrslan bíður þegar hún kemur að því.",
+      "<strong>Aflétta stöðvun</strong> leyfir stöðvuðu skrefi að keyra.",
+      "<strong>Sleppa</strong> sleppir skrefi sem bíður eða er stöðvað."
+    ],
+    "after": [
+      "Þessar stýringar eru fyrir eigendur og stjórnendur stofnunar. Keyrsla sem mistekst með <strong>Þetta vinnuflæði keyrir sem þjónusta. Einhver manneskja verður að ræsa vinnuflæðið til að keyra þetta umboðsmannsskref.</strong> var ræst sjálfkrafa: veldu <strong>Ræsa keyrslu</strong> til að keyra hana með þínum eigin heimildum."
+    ]
+  },
+  "transfer": {
+    "title": "Flyttu út, inn og eyddu",
+    "steps": [
+      "Til að geyma afrit eða færa vinnuflæði, opnaðu það og veldu <strong>Flytja út</strong>. Þú færð skrá sem heitir <code>.workflow.json</code>.",
+      "Til að flytja eitt inn, veldu <strong>Flytja inn</strong> við hliðina á leitarreitnum á listanum yfir vinnuflæði og veldu skrána. Hún kemur inn sem drög.",
+      "Til að fjarlægja drög, opnaðu þau og veldu <strong>Eyða</strong>. Vinnuflæði sem hefur verið sett upp er ekki hægt að eyða."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Drög",
+        "meaning": "Vistað, án uppsetningar enn."
+      },
+      {
+        "term": "Virk",
+        "meaning": "Uppsett og tilbúið til keyrslu. Listinn getur líka sagt hversu margar uppsetningar eru virkar."
+      },
+      {
+        "term": "Staða keyrslu",
+        "meaning": "<strong>Bíður</strong>, <strong>Í keyrslu</strong>, <strong>Lokið</strong>, <strong>Mistókst</strong> eða <strong>Hætt við</strong>."
+      },
+      {
+        "term": "Staða skrefs",
+        "meaning": "Það sama og án Hætt við, auk <strong>Stöðvað</strong>, sem bíður eftir einhverjum, og <strong>Sleppt</strong>, sem keyrði ekki."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Vinnuflæði tilheyra teyminu sem þú hefur valið.",
+      "Umboðsmannsskref í keyrslu sem manneskja ræsti nota heimildir þeirrar manneskju.",
+      "Fyrir vinnu við lista með mörgum skráningum, eina í einu, notaðu <taskSets>hópverk</taskSets>."
+    ]
+  }
+}

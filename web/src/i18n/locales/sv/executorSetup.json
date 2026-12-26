@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Kommandoraden från källkoden",
     "heading": "macOS",
-    "body": "Kräver Apple silicon och macOS 15 eller senare. Öppna DMG-filen, dra Nessie Computer till Program och öppna appen. Tillåt bakgrundshjälpen i Systeminställningar när du blir tillfrågad."
+    "body": "Kräver Mac med Apple-chip och macOS 15 eller senare. Öppna DMG-filen, dra Nessie Computer till Program och öppna sedan appen. Tillåt dess bakgrundshjälpare i Systeminställningar när du blir ombedd. Appen stöder inte Intel-Mac. På en Intel-Mac med macOS 12 eller senare kan du bygga kommandoradsverktyget från källkoden med länken nedan. Arbete som kräver en sandbox-virtuell maskin måste köras på en annan dator."
   },
   "windows": {
     "heading": "Nessie Computer för Windows",
@@ -27,7 +27,7 @@
       "Ange koden och välj <strong>Fortsätt</strong>. Kontrollera datornamnet och det valda teamet och välj sedan <strong>Anslut</strong>. Koden fungerar en gång och löper ut efter tio minuter. Om den löper ut väljer du <strong>Hämta en ny kod</strong> i Nessie Computer.",
       "Låt Nessie Computer vara öppet och maskinen vaken medan Nessie testar anslutningen. När du ser <strong>Dator ansluten</strong> granskar du de mappar och program som visas."
     ],
-    "desktop": "I Nessie Desktop på Windows eller Linux väljer du <strong>Anslut den här datorn</strong> om installationsfliken erbjuder det, för att ansluta maskinen du använder."
+    "desktop": "I Nessie Desktop på Windows, om installationsfliken erbjuder <strong>Anslut den här datorn</strong>, väljer du det för att ansluta datorn du använder."
   },
   "startupHeading": "Start, status och uppdateringar",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problem",
         "meaning": "Öppna Nessie Computer på den berörda maskinen och läs meddelandet för teamet. Om en ändring av lokala inställningar misslyckades använder du <strong>Försök igen</strong> när du blir ombedd."
+      },
+      {
+        "term": "Avslutar",
+        "meaning": "Den avslutar arbetet den har och tar inget nytt."
+      },
+      {
+        "term": "Inte klar",
+        "meaning": "Nessie Computer på den har inte hört av sig sedan den lades till. Låt appen vara öppen där; den här sidan uppdateras av sig själv."
       }
     ],
     "after": [
       "Om du lägger till ett team som redan är anslutet öppnar Nessie Computer den befintliga anslutningen och behåller dess behörigheter. Om du avbryter parningen offline kan du stänga dialogen. Avbrytandet slutförs när anslutningen återkommer."
     ]
   },
-  "startup": "På Mac och Windows använder du <strong>Inställningar</strong> › <strong>Öppna Nessie Computer när jag loggar in</strong> om du vill att den ska starta vid inloggning. <strong>Starta om ett team om det stoppas</strong> startar om en avbruten anslutning. Ett team som du pausar förblir pausat tills du återupptar det."
+  "startup": "På Mac och Windows använder du <strong>Inställningar</strong> › <strong>Öppna Nessie Computer när jag loggar in</strong> om du vill att den ska starta vid inloggning. <strong>Starta om ett team om det stoppas</strong> startar om en avbruten anslutning. Ett team som du pausar förblir pausat tills du återupptar det.",
+  "share": {
+    "title": "Dela en dator när du ansluter den",
+    "text": [
+      "Efter <strong>Dator ansluten</strong> väljer du <strong>Fortsätt</strong>. Nästa steg frågar om datorn ska delas med ditt team. Hittills är det bara du som kan använda den."
+    ],
+    "steps": [
+      "För att hela teamet ska kunna använda den, slå på <strong>Alla i</strong> följt av ditt teams namn.",
+      "Eller, under <strong>Eller ange personer</strong>, lägg till de personer som ska få använda den. Var och en får <strong>Kan använda</strong>.",
+      "Välj <strong>Spara och välj agenter</strong>. Nessie sparar delningen och öppnar datorns flik <strong>Agenter</strong>, där du väljer vilka agenter som får använda den.",
+      "För att bara du ska använda den, välj <strong>Bara jag för tillfället</strong>. Datorns sida öppnas."
+    ],
+    "after": [
+      "Du kan ändra detta senare på datorns flik <strong>Personer</strong>. Om delningen inte går att spara säger steget det, och du kan försöka igen eller dela den senare från datorns sida."
+    ]
+  }
 }

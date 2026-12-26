@@ -11,21 +11,54 @@
       "Per canviar d'ordinador, torna a obrir el selector i tria'n un altre. <strong>Esborra la tria del navegador</strong> elimina la selecció per als missatges futurs. Fes servir <strong>Activitat en aquesta conversa</strong> per comprovar una tasca del navegador o prem <strong>Atura</strong> mentre està treballant."
     ]
   },
+  "manage": {
+    "title": "Gestiona els teus navegadors connectats",
+    "text": [
+      "Cada Mac o PC amb Windows on has iniciat la sessió a Nessie, i cada navegador Kelpie amb sessió iniciada amb el teu compte, apareix a la llista. Només tu la pots veure."
+    ],
+    "steps": [
+      "Obre <strong>La teva configuració</strong> › <strong>Comptes connectats</strong> › <strong>Navegadors</strong>. A <strong>Tria un navegador</strong>, també pots prémer <strong>Gestiona els teus navegadors</strong>.",
+      "A <strong>Els teus navegadors</strong>, prem <strong>Desconnecta</strong> al costat d’un navegador que ja no vols que Nessie utilitzi, i confirma. Deixa d’acceptar feina de Nessie, i la feina que ja s’executa allà s’atura.",
+      "Per tornar-lo a fer servir, prem <strong>Permet la connexió</strong>. Apareixerà com a fora de línia fins que aquell ordinador es torni a connectar.",
+      "A <strong>La teva activitat als navegadors</strong>, comprova què han fet els teus navegadors a l’equip en què ets, i prem <strong>Atura</strong> al costat de la feina que encara s’executa."
+    ],
+    "terms": [
+      {
+        "term": "Preparat",
+        "meaning": "El navegador està connectat i pot acceptar feina."
+      },
+      {
+        "term": "Disponible per obrir",
+        "meaning": "L’ordinador té sessió iniciada i Nessie pot obrir la finestra del seu navegador quan calgui."
+      },
+      {
+        "term": "En pausa, Sessió tancada, Fora de línia",
+        "meaning": "El navegador no pot acceptar feina ara. Reprèn-lo, inicia la sessió o obre l’aplicació en aquell ordinador."
+      },
+      {
+        "term": "Desconnectat",
+        "meaning": "Tu l’has desconnectat. Prem <strong>Permet la connexió</strong> per tornar-lo a fer servir."
+      }
+    ],
+    "after": [
+      "Aturar la feina no desfà el que ja ha passat en una pàgina web."
+    ]
+  },
   "where": {
     "title": "On trobar-ho",
     "items": [
       "<strong>A la conversa.</strong> Mentre l'agent fa servir el seu navegador, una imatge en directe apareix a la cantonada inferior dreta de la conversa, per sobre de la caixa de missatges.",
       "<strong>La columna del Navegador.</strong> Prem <strong>Navegador</strong> a la barra de la dreta d'una conversa amb l'agent. En un telèfon, <strong>Navegador</strong> és a la capçalera de la conversa.",
       "<strong>El teu propi navegador.</strong> Obre la teva conversa amb tu mateix i prem <strong>Navegador</strong>. Aquí és on inicies sessió als comptes que fan servir els teus agents.",
-      "<strong>Qui pot fer servir un navegador.</strong> Obre l'agent, després <strong>Accés</strong>, i troba l'interruptor <strong>Navegador</strong> a <strong>Navegador al núvol</strong>."
+      "<strong>Qui pot fer servir un navegador.</strong> Obre l’agent, després <strong>Avançat</strong> → <strong>Accés</strong>, i busca l’interruptor <strong>Navegador</strong> sota <strong>Navegador al núvol</strong>."
     ]
   },
   "before": {
     "title": "Abans de fer servir el navegador al núvol",
     "steps": [
-      "Un superusuari de tota la instància de Nessie configura el compte compartit de Browserbase a <strong>Superusuaris → Navegadors al núvol</strong>. No necessites cap clau API. Consulta el saldo prepagat a <strong>Facturació</strong>. El temps del navegador es cobra per cada minut iniciat al preu que es mostra a la configuració del navegador. Nessie paga la quota mensual fixa.",
+      "Un superusuari de la instància de Nessie configura el compte compartit de Browserbase a <strong>Superusuaris → Navegadors al núvol</strong>. Nessie proporciona aquest compte, així que no n’has de connectar cap i no necessites una clau API. Comprova el saldo prepagat a <strong>Crèdits i facturació</strong>. El temps de navegador es factura per minut començat, al preu que es mostra a la configuració del navegador. Nessie paga la subscripció mensual fixa.",
       "Si el navegador indica que cal revisar la facturació, tria <strong>Obre la facturació</strong> o contacta amb l’administrador de la teva organització.",
-      "Activa <strong>Navegador</strong> a la pestanya <strong>Accés</strong> de l'agent. Un agent sense aquest interruptor mai no obre un navegador.",
+      "Activa <strong>Navegador</strong> a <strong>Avançat</strong> → <strong>Accés</strong> de l’agent per permetre la navegació de pagament al núvol.",
       "Inicia sessió una vegada als comptes que ha de fer servir l'agent, tal com es descriu a <signIn>Inicis de sessió i contrasenyes</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Si el control ha caducat, prem <strong>Assumeix el control</strong> de nou. Si una altra finestra teva té el control, prem <strong>Assumeix el control aquí</strong> per traslladar-lo."
     ]
   },
+  "controls": {
+    "title": "Fes servir els controls del navegador",
+    "text": [
+      "La columna Navegador mostra les pestanyes que el navegador tenia obertes i quan es van veure per última vegada. Prem <strong>Obre el navegador</strong> per recuperar-les. Per controlar la pàgina, prem <strong>Escriptori</strong> i pren el control. La barra d’allà conté:"
+    ],
+    "items": [
+      "<strong>Enrere</strong>, <strong>Endavant</strong> i <strong>Recarrega</strong>.",
+      "Una llista de pestanyes, quan n’hi ha més d’una d’obertes.",
+      "El camp d’adreça. Només accepta adreces <code>https</code>; prem Intro per anar-hi.",
+      "<strong>Mida de la finestra</strong>: <strong>Portàtil</strong>, <strong>Escriptori</strong>, <strong>Ampla</strong>, <strong>Tauleta</strong> o <strong>Telèfon</strong>. Si algú més fa servir el navegador, la mida pot canviar quan només hi siguis tu.",
+      "<strong>Inici</strong>, que va a la pàgina d’inici."
+    ],
+    "after": [
+      "Un navegador nou s’obre a la pàgina d’inici. Per definir-ne una de pròpia, obre <strong>La teva configuració</strong> › <strong>Comptes connectats</strong> › <strong>Navegadors</strong> i omple <strong>Pàgina d’inici</strong>. Els propietaris i administradors de l’organització defineixen les pàgines d’inici de l’organització i de l’equip a <strong>Connexions de l’empresa</strong>, i les poden bloquejar. Deixa el camp buit per fer servir el nivell superior."
+    ]
+  },
   "handoff": {
     "title": "Inicia sessió quan l'agent et lliuri el navegador",
     "steps": [
@@ -85,12 +134,52 @@
       "Tria el botó <strong>Torna-ho a lliurar a</strong> amb el nom del teu agent. Això respon la targeta perquè l'agent pugui continuar."
     ]
   },
+  "reset": {
+    "title": "Tanca la sessió i reinicia un navegador",
+    "text": [
+      "Un reinici esborra totes les sessions iniciades al navegador i el torna a començar sense pestanyes desades. No pots eliminar només un lloc."
+    ],
+    "steps": [
+      "Per al teu navegador personal o el navegador de l’equip, obre la teva conversa amb tu mateix, prem <strong>Navegador</strong> i tria <strong>Personal</strong> o <strong>Equip</strong>. Per al navegador d’un agent, també pots obrir l’agent i després <strong>Avançat</strong> → <strong>Accés</strong>.",
+      "Tanca el navegador si està obert.",
+      "Prem <strong>Tanca la sessió i reinicia</strong> i confirma."
+    ],
+    "items": [
+      "Només tu pots reiniciar el teu navegador personal.",
+      "El navegador de l’equip pot reiniciar-lo qualsevol que hagi iniciat sessió en un lloc que hi sigui, o un propietari o administrador de l’organització. El reinici afecta tots els agents de l’equip.",
+      "Un reinici no tanca la sessió als serveis en si. Per fer-ho, fes servir la pàgina de seguretat de cada servei.",
+      "<strong>Les teves sessions al navegador</strong>, sota <strong>Comptes connectats</strong> › <strong>Navegadors</strong>, enumera els serveis on has iniciat sessió i quin navegador conserva cadascun."
+    ]
+  },
   "signIn": {
     "title": "Inicis de sessió i contrasenyes",
     "items": [
       "<strong>Inicia sessió una vegada.</strong> Obre la teva conversa amb tu mateix, prem <strong>Navegador</strong>, tria <strong>Equip</strong> i inicia sessió al compte com sempre. Nessie et demana que confirmis que l'inici de sessió es comparteix amb tot l'equip. A partir d'aquell moment, els agents amb accés al navegador treballen en aquest compte.",
       "<strong>Els personals es queden personals.</strong> Tria <strong>Personal</strong> per als teus propis comptes. Només s'utilitzen a les teves converses privades amb els teus propis agents.",
       "<strong>Les contrasenyes es queden amb les persones.</strong> Quan una pàgina necessita una contrasenya o un codi, l'agent te'ls demana amb una targeta a la conversa. Allò que escrius va directament al camp d'aquella pàgina; l'agent mai no ho veu i no es guarda a la conversa."
+    ]
+  },
+  "which": {
+    "title": "Tria el teu navegador personal, el navegador de l’equip o una finestra privada",
+    "text": [
+      "A la teva conversa amb tu mateix, prem <strong>Navegador</strong> i tria una opció abans de prémer <strong>Obre el navegador</strong>. <strong>Personal</strong> està seleccionat des del principi."
+    ],
+    "terms": [
+      {
+        "term": "Personal",
+        "meaning": "El teu navegador propi en aquest equip. Els llocs on inicies sessió es mantenen iniciats per al teu Assistent personal i per als teus agents personals en les teves converses privades, i per a ningú més."
+      },
+      {
+        "term": "Equip",
+        "meaning": "El navegador de l’equip. Tots els agents d’aquest equip poden fer servir els llocs on tu hagis iniciat sessió. Abans que prenguis el control, Nessie pregunta <strong>Vols compartir les teves sessions amb tot l’equip?</strong> Prem <strong>Comparteix amb l’equip</strong> per continuar."
+      },
+      {
+        "term": "Privat",
+        "meaning": "Una finestra per a un lloc que no és de confiança. No es desa res: ni sessions ni pestanyes."
+      }
+    ],
+    "after": [
+      "Quan hagis acabat en un navegador que has obert tu mateix, prem <strong>Fet</strong>."
     ]
   },
   "words": {

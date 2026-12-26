@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Perustat kahvilan salitoiminnan asiakirjoille yhteisen kansion, lisäät siihen kirjoitetun sivun ja ladatun tiedoston, otat mukaan yhden työtoverin ja yhden agentin ja pyydät agenttia vastaamaan kysymykseen niiden perusteella."
+    ],
+    "items": [
+      "Työtoveri, joka on jo tiimissäsi. Katso <firstTeam>Perusta tiimi ja kutsu ihmisiä</firstTeam>.",
+      "Oma agentti, jonka kanssa voit keskustella ja jolle on valittu malli. Katso <firstAgent>Luo ensimmäinen agenttisi</firstAgent>.",
+      "Lyhyt tekstitiedosto tietokoneellasi nimeltä <strong>price-list.txt</strong>, jossa on kaksi riviä: <em>Flat white 3.20</em> ja <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Luo tila",
+    "text": [
+      "Tila on yhteinen kansio, jolla on oma käyttöoikeus. Luot sellaisen, jotta nämä asiakirjat kuuluvat ryhmälle eivätkä pelkästään sinulle."
+    ],
+    "steps": [
+      "Valitse vasemmasta reunapalkista <strong>Dokumentit</strong>. Dokumentit avautuu tiimille, jossa olet.",
+      "Valitse <strong>Uusi</strong> → <strong>Tila…</strong>. Ikkuna <strong>Luo tila</strong> avautuu.",
+      "Kirjoita <strong>Nimi</strong>-kenttään <strong>Salitoiminta</strong>, jätä <strong>Näkyvyys</strong> arvoon <strong>Yksityinen</strong>, rastita agenttisi kohdassa <strong>Agentit</strong> ja valitse <strong>Luo tila</strong>. <strong>Salitoiminta</strong> näkyy kohdassa <strong>Tilat</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Lisää asiakirjat",
+    "steps": [
+      "Avaa <strong>Salitoiminta</strong> ja valitse <strong>Uusi</strong> → <strong>Dokumentti</strong>. Muokkain avautuu.",
+      "Kirjoita otsikoksi <strong>Aukioloajat</strong> ja tekstiin <em>Olemme auki joka päivä klo 8–17. Torstaisin ja perjantaisin olemme auki klo 21 asti.</em> Valitse sitten <strong>Julkaise</strong>. Sivu näkyy kansiossa; luonnosta haku ei löytäisi.",
+      "Palaa kansioon, valitse <strong>Uusi</strong> → <strong>Lataa…</strong> ja valitse <strong>price-list.txt</strong>. Edistyminen näkyy kansion alareunassa, ja sen jälkeen tiedosto näkyy sivusi vieressä."
+    ]
+  },
+  "share": {
+    "title": "3. Päästä työtoverisi mukaan",
+    "steps": [
+      "Kun <strong>Salitoiminta</strong> on auki, valitse <strong>Jakaminen ja asetukset</strong>, työkalurivin säätöpainike. Ikkuna <strong>Tilan asetukset</strong> avautuu. Agenttisi on jo rastitettu kohdassa <strong>Agentit, joilla on käyttöoikeus</strong>.",
+      "Rastita työtoverisi kohdassa <strong>Henkilöt, joilla on käyttöoikeus</strong> ja valitse <strong>Sulje</strong>. Muutos tallentuu heti, kun teet sen, ja työtoverisi löytää <strong>Salitoiminnan</strong> omista <strong>Dokumenteistaan</strong>."
+    ],
+    "after": [
+      "<strong>Yksityinen</strong> tila on avoinna sinulle ja henkilöille ja agenteille, jotka lisäät. Katso <spaceSettings>Muuta, kuka kuuluu tilaan</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Kysy agentiltasi",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Agentit</strong>, valitse agenttisi ja sitten <strong>Avaa keskustelu</strong>.",
+      "Lähetä: <em>Salitoiminnan asiakirjojen perusteella, mihin aikaan sulkeudumme perjantaisin ja mitä flat white kauralla maksaa?</em> Agentti etsii tilasta tiedot ja vastaa."
+    ],
+    "after": [
+      "Vastauksen pitäisi olla <strong>21:00</strong> ja <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se onnistui",
+    "text": [
+      "Agentti antaa molemmat luvut kahdesta asiakirjastasi. Jos se sanoo, ettei löydä niitä:"
+    ],
+    "items": [
+      "Avaa <strong>Salitoiminta</strong> → <strong>Jakaminen ja asetukset</strong> ja tarkista, että agenttisi on rastitettu kohdassa <strong>Agentit, joilla on käyttöoikeus</strong>.",
+      "Jos sivussa lukee <strong>Luonnos</strong>, avaa se ja valitse <strong>Julkaise</strong>. Juuri ladattu tiedosto voi vaatia hetken ennen kuin sitä voi hakea, joten kysy uudelleen. Katso <files>Lataa tiedostoja ja avaa ne</files>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<write>Kirjoita ja julkaise asiakirja</write>: luonnokset, tunnisteet ja linkit sivujen välillä.",
+      "<visibility>Kuka näkee mitäkin</visibility> ja <ask>Pyydä agenttia lukemaan tai kirjoittamaan</ask>.",
+      "<channel>Aloita kanava ja keskustele tiimisi kanssa</channel>.",
+      "<scheduled>Anna agentin tehdä jotain aikataulun mukaan</scheduled>."
+    ]
+  }
+}

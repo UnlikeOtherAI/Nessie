@@ -15,24 +15,29 @@
         "iOS ve Android’de <strong>Yönetici</strong> bölümünü açmadan önce ekibinizi seçin. Bu seçeneği görmüyorsanız <strong>Diğer</strong> bölümüne bakın. Hangi ayarları değiştirebileceğinizi o ekipteki izinleriniz belirler."
       ],
       "items": [
-        "<strong>Profil</strong> — nasıl göründüğünüz.",
-        "<strong>Bağlı hesaplar</strong> → <strong>E-posta</strong> — e-posta ve takvim hesaplarınız ve ekibinizin takviminizden ne gördüğü.",
-        "<strong>Appearance</strong> — colours, navigation, metin size ve other display ayarlar.",
-        "<strong>Notifications</strong> — which notifications get delivered ve when.",
-        "<strong>Güvenlik</strong> → <strong>Erişim anahtarları</strong> — entegrasyonlar için kaydedilmiş anahtarlar ve oturum açma bilgileri."
+        "<strong>Profil</strong>: fotoğrafınız, durumunuz, nasıl göründüğünüz, telefon numaranız ve bildirim tercihleriniz.",
+        "<strong>Bildirimler</strong>: hangi bildirimlerin ne zaman iletileceği.",
+        "<strong>Görünüm</strong>: temalar, gezinme, yazı boyutu ve ajan portreleri.",
+        "<strong>Durum</strong>: adınızın yanında görünen ne yaptığınız ve zamanlamaları.",
+        "<strong>Google</strong>: Google hesaplarınız ve Nessie'nin onlardaki erişimi.",
+        "<strong>Bağlı hesaplar</strong>: e-posta, sohbet, proje aracı, tarayıcı, yapay zeka ve uygulama hesaplarınız.",
+        "<strong>Bilgisayarlarınız</strong>: bağladığınız bilgisayarlar. Bkz. <computers>Nessie Computer</computers>.",
+        "<strong>Güvenlik</strong>: erişim anahtarlarınız, oturumlarınız ve sizin adınıza oturum açmış programlar."
+      ],
+      "after": [
+        "Bir ekibin konuğu <strong>Google</strong>, <strong>Bağlı hesaplar</strong> veya <strong>Bilgisayarlarınız</strong> bölümlerini görmez."
       ]
     },
     "appearance": {
       "title": "Nessie’nin görünümünü değiştirin",
       "items": [
-        "Hesabınız için bir <strong>Tema</strong> seçmek üzere <strong>Ayarlarınız</strong> → <strong>Görünüm</strong> → <strong>Renkler</strong> bölümünü açın.",
-        "<strong>Classic</strong> teması telefonunuzun görünüm ayarına uyar: koyu modda arka plan kömür grisi, açık modda beyazdır.",
+        "Hesabınız için bir <strong>Tema</strong> seçmek üzere <strong>Ayarlarınız</strong> → <strong>Görünüm</strong> → <strong>Renkler</strong> bölümünü açın. Bkz. <themes>Tema seçin</themes>.",
         "<strong>Stiller</strong> altında <strong>Metin boyutu</strong> veya <strong>Gezinme stili</strong> seçin. <strong>Klasik</strong>, bir ajanın konuşmalarını sohbetin yanında listeler. <strong>Ağaç</strong>, bunları sol menüde ajanın altında listeler ve belgeleri ağaç olarak açar.",
         "Uygulama destekliyorsa <strong>Uygulama simgesi</strong> ayarını <strong>Stiller</strong> altında değiştirin.",
         "Nessie’nin dilini değiştirmek için hesap menünüzü açın ve <strong>Dil</strong> seçeneğini seçin."
       ],
       "after": [
-        "<strong>Ajan portreleri</strong>, ekibin portre ayarlarını gösterir. Kuruluş sahipleri ve yöneticileri bunları ekip için değiştirebilir."
+        "<strong>Ajan portreleri</strong>, ekibinizin ajanlarının nasıl çizileceğini belirler. Bkz. <portraits>ajan portreleri</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Açın <strong>Sizin ayarlar</strong> → <strong>Notifications</strong>. The same controls olur üzerinde <strong>Profile</strong>. Changes save as siz make them."
       ],
       "items": [
-        "Under <strong>Push</strong>, use <strong>Push enabled</strong> içiçinde control delivery. Under <strong>Notify me about</strong>, choose kinds siz want, such as <strong>kanal mesajlar</strong> veya <strong>Mentions</strong>. Kapatın <strong>göster mesaj metin</strong> içiçinde keep mesaj metin out of push notifications. Doğrudan mesaj bildirimlerinde sohbet adı yalnızca gönderenin adından farklıysa gösterilir.",
+        "<strong>Push</strong> altında iletimi kontrol etmek için <strong>Push etkin</strong> seçeneğini kullanın ve <strong>Bana şunları bildir</strong> altında türleri seçin. Bkz. <kinds>her türün ne gönderdiği</kinds>.",
+        "Mesaj metnini push bildirimlerinin dışında tutmak için <strong>Mesaj metnini göster</strong> seçeneğini kapatın. Doğrudan mesaj bildirimleri, konuşma adını yalnızca gönderenin adından farklıysa gösterir.",
         "Mesaj metni gösterildiğinde, 20 kelimeyi aşan yanıtların bildirimlerinde ajanın yazdığı tek satırlık bir özet görünebilir. Daha kısa yanıtlarda mesaj metni gösterilir.",
         "Açın <strong>Quiet hours</strong> ve choose <strong>başlat</strong>, <strong>End</strong> ve <strong>saat zone</strong> içiçinde quiet delivery üzerinde bir schedule.",
         "İçiçinde bir pause across sizin Nessie devices, use <strong>Focus mode</strong> → <strong>Pause distractions</strong>. It pauses push notifications, app badges ve unread emphasis until siz turn it off.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Bir Microsoft takvimi bağlayın",
       "text": [
-        "Takviminiz Google ya da Microsoft olabilir. Google takvimi <strong>Takvim ve Meet</strong> bölümünde bağlanır. Microsoft için:"
+        "Takviminiz Google veya Microsoft olabilir. Google takvimi <googleGuide>Ayarlarınız → Google</googleGuide> bölümünde bağlanır. Microsoft için:"
       ],
       "steps": [
         "<strong>E-posta</strong> bölümünde <strong>Posta kutusu bağla</strong> seçeneğine dokunun, <strong>Microsoft</strong> seçin ve oturum açın. Hesap e-posta için bağlanır.",
@@ -150,6 +156,9 @@
       "title": "Erişim anahtarları",
       "text": [
         "<strong>Güvenlik</strong> → <strong>Erişim anahtarları</strong>, entegrasyonlar için kaydedilmiş anahtarları ve oturum açma bilgilerini listeler: sizinkiler ve kuruluşun, çalıştığınız ekibin ve projelerinin anahtarları. Değerleri kasada kalır."
+      ],
+      "after": [
+        "Bir anahtar eklemek, iptal etmek veya sınırlamak için <security>Güvenlik ve oturum açma</security> bölümüne bakın."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Renginiz, ajanların size nasıl hitap ettiği ve ekibinizin takviminizden gördükleri tek bir kuruluşta geçerlidir. Başka bir kuruluşta yeniden seçersiniz.",
         "Bir Google ya da Microsoft hesabı, onu bağladığınız ekibe aittir."
+      ]
+    },
+    "photo": {
+      "title": "Profil fotoğrafınızı değiştirin",
+      "steps": [
+        "<strong>Ayarlarınız</strong> → <strong>Profil</strong> bölümünü açın.",
+        "<strong>Profil fotoğrafı</strong> altında <strong>Fotoğraf yükle</strong> veya <strong>Fotoğrafı değiştir</strong> düğmesine basın ve en fazla 5 MB boyutunda bir PNG, JPG veya WebP dosyası seçin.",
+        "Resmi taşımak için sürükleyin, yakınlaştırmak için kaydırıcıyı kullanın. <strong>Fotoğrafı kaydet</strong> düğmesine basın."
+      ],
+      "after": [
+        "Fotoğrafınızı kaldırmak için <strong>Kaldır</strong> düğmesine basın.",
+        "UnlikeOtherAI ile oturum açarsanız fotoğrafınızı o tutar; bu yüzden burada yaptığınız değişiklik, o hesabı kullandığınız her yerde geçerli olur."
+      ]
+    },
+    "telephone": {
+      "title": "Telefon numaranızı ekleyin",
+      "text": [
+        "UnlikeOtherAI ile oturum açtığınızda <strong>Telefon numarası</strong> <strong>Profil</strong> bölümündedir. Konuklarda bu yoktur."
+      ],
+      "steps": [
+        "Numaranızı ülke koduyla birlikte yazın, örneğin +44, ve <strong>Numarayı kaydet</strong> düğmesine basın.",
+        "Ekibinizin aynı ülkede bir metin numarası varsa Nessie size bir kod gönderir. Hiç gelmezse <strong>Numaramı doğrula</strong> düğmesine basın.",
+        "<strong>Altı haneli kod</strong>u yazın ve <strong>Kodu onayla</strong> düğmesine basın. Numara ardından <strong>Doğrulandı</strong> olarak görünür."
+      ],
+      "after": [
+        "<strong>Meslektaşlara görünür</strong>, ekibinizin numarayı görüp görmeyeceğine karar verir. Doğrulanmış bir numarayı değiştirdiğinizde, yeni numarayı doğrulayana kadar eski numara etkin kalır."
+      ]
+    },
+    "status": {
+      "title": "Durumunuzu ayarlayın",
+      "text": [
+        "Durum, ne yaptığınızı söyler. Resmi adınızın yanında görünür ve bir kuruluştaki ekipler arasında sizindir."
+      ],
+      "steps": [
+        "Hesap menünüzü açın ve <strong>Durum oluştur</strong> seçeneğini seçin ya da bir durumunuz olduktan sonra <strong>Durumları düzenle</strong>'yi seçin. <strong>Ayarlarınız</strong> → <strong>Durum</strong> bölümünü de açabilirsiniz.",
+        "Yaygın bir durum için <strong>Hızlı ekle</strong> altındaki <strong>Toplantıda</strong>, <strong>Hastayım</strong> veya <strong>Tatilde</strong> düğmesine basın. Durum oluşturulur ve açılır.",
+        "Kendi durumunuz için <strong>Yeni durum</strong> düğmesine basın, bir <strong>Simge</strong> seçin, bir <strong>Etiket</strong> yazın ve <strong>Durum ekle</strong> düğmesine basın.",
+        "Durumun sayfasında <strong>Otomatik olarak temizle</strong> seçeneğini seçin: <strong>Asla</strong> ya da 15 dakika ile 24 saat arasında bir süre. Yeni bir durum, 1 saat sonra temizlenecek şekilde ayarlanır.",
+        "Göstermek için <strong>Aktif</strong> seçeneğini açın."
+      ],
+      "after": [
+        "Aynı anda yalnızca bir durum açık olabilir. Durumlarınız hesap menüsünde de listelenir: göstermek için birini seçin veya kaldırmak için <strong>Durumu temizle</strong> seçeneğini kullanın."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Bir durumu zamanlamayla açın",
+      "steps": [
+        "Durumu açın ve <strong>Plan ekle</strong> düğmesine basın.",
+        "Bir <strong>Tür</strong> seçin. <strong>Haftalık</strong> için günleri, bir <strong>Başlangıç saati</strong>ni, bir <strong>Bitiş saati</strong>ni ve bir <strong>Saat dilimi</strong>ni seçin. <strong>Tarih aralığı</strong> için ise <strong>Başlar</strong> ve <strong>Biter</strong> alanlarına ne zaman olacağını girin.",
+        "<strong>Plan ekle</strong> düğmesine basın."
+      ],
+      "after": [
+        "Durum, zamanlanmış saatte kendiliğinden açılır. Elle kapatmak, çalışmakta olan bir planı durdurmaz."
+      ]
+    },
+    "availability": {
+      "title": "Müsait olup olmadığınızı gösterin",
+      "text": [
+        "Hesap menüsü müsaitliğinizi gösterir: <strong>Aktif</strong>, <strong>Uzakta</strong> veya <strong>Çevrimdışı</strong>. Bunun altında üç ayardan birini seçin."
+      ],
+      "terms": [
+        {
+          "term": "Otomatik",
+          "meaning": "Nessie karar verir. Beş dakika işlem yapmazsanız veya Nessie arka planda gizliyse Uzakta görünürsünüz."
+        },
+        {
+          "term": "Aktif",
+          "meaning": "Nessie bağlıyken, kullanıp kullanmadığınıza bakılmaksızın Aktif görünürsünüz."
+        },
+        {
+          "term": "Uzakta",
+          "meaning": "Başka bir şey seçene kadar Uzakta görünürsünüz."
+        }
+      ],
+      "after": [
+        "Nessie kapalıysa veya bağlantısını kaybettiyse, ne seçmiş olursanız olun Çevrimdışı görünürsünüz."
+      ]
+    },
+    "themes": {
+      "title": "Bir tema seçin",
+      "text": [
+        "<strong>Görünüm</strong> → <strong>Renkler</strong> altında bir tema seçin. <strong>Ekip varsayılanını kullan</strong>, ekibinizin veya kuruluşunuzun ayarladığı her şeyi izler; kendiniz seçtiğiniz tema bu varsayılana göre önceliklidir."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Beyaz bir çalışma yüzeyinin çevresinde lacivert gezinme."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Terrakota kontrollü, sıcak kum yüzeyler."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Beyaza yakın bir sayfanın yanında erik rengi gezinme. Telefonda bunun yerine telefonun görünümünü izler: koyu modda kömür rengi, açık modda beyaz arka plan."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Nötr arduvaz yüzeyler ve belirgin bir mavi vurgu."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Açık yüzeyler, koyu metin ve mavi vurgular."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Siyah ve gri kontrollü beyaz yüzeyler."
+        },
+        {
+          "term": "Orman, Okyanus, Gün batımı, Gül, Grafit",
+          "meaning": "Yeşil, turkuaz, turuncu, erik ve gri renkte koyu temalar."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Metin, kontroller ve yüzeyler için en yüksek ayrım."
+        },
+        {
+          "term": "System",
+          "meaning": "Cihazınızın açık veya koyu ayarını izler."
+        }
+      ],
+      "after": [
+        "Kuruluşunuzun kendi renkleri varsa veya biri bir tema yüklediyse, bunlar aynı listede görünür. Kuruluş renkleri <teams>Ekipler ve kuruluşunuz</teams> bölümünde ayarlanır."
+      ]
+    },
+    "customTheme": {
+      "title": "Kendi temanızı yükleyin",
+      "text": [
+        "Ekip yöneticileri kendi ekipleri için temalar ekleyebilir. Kuruluş yöneticileri bunları bir ekip için veya tüm kuruluş için ekleyebilir."
+      ],
+      "steps": [
+        "<strong>Renkler</strong> altında <strong>Özel Tema Yükle</strong> düğmesine basın.",
+        "Bir başlangıç noktasına ihtiyacınız varsa <strong>Örneği indir</strong> düğmesine basın ve içindeki dosyayı düzenleyin.",
+        "<strong>ZIP dosyası</strong>nızı seçin. En fazla 128 KiB olabilir. Nessie temanın adını ve renklerini gösterir ya da dosyada neyin yanlış olduğunu söyler.",
+        "<strong>Kullanılabilir olduğu</strong> altında <strong>Bu ekip</strong> veya <strong>Kuruluş</strong> seçin. Tema seçmemiş kişilerin bunu almasını istiyorsanız <strong>Varsayılan yap</strong> seçeneğini açın.",
+        "<strong>Yükle</strong> düğmesine basın."
+      ],
+      "after": [
+        "Varsayılanı daha sonra değiştirmek için <strong>Varsayılan tema</strong> altında seçin. İki düzeyi de yönetiyorsanız <strong>Şunun varsayılanı</strong> hangisini ayarladığınızı seçer; bir ekibin varsayılanı kuruluşunkine göre önceliklidir.",
+        "Yüklenen bir temayı kaldırmak için satırındaki silme düğmesine basın ve onaylayın. Onu kullanan herkes kendi ekibinin varsayılanına döner."
+      ]
+    },
+    "portraits": {
+      "title": "Ajan portrelerinin nasıl görüneceğini seçin",
+      "text": [
+        "<strong>Görünüm</strong> → <strong>Ajan portreleri</strong> altında kuruluş sahipleri ve yöneticileri bir ekip için <strong>Portre stili</strong>ni seçer. Diğer herkes hangi stilin kullanıldığını görebilir."
+      ],
+      "items": [
+        "Stiller şunlardır: <strong>Friendly Professionals</strong>, <strong>Photorealistic Professionals</strong>, <strong>Woodland Guides</strong>, <strong>Retro Helpers</strong>, <strong>Enchanted Desk</strong>, <strong>Little Nessies</strong> ve <strong>Completely Custom</strong>.",
+        "<strong>Completely Custom</strong> için stilinizi en fazla 200 karakterle anlatın.",
+        "Sahipler ve yöneticiler ayrıca <strong>Tüm kuruluş için</strong> bir stil de görür. <strong>Her ekip için aynı stil</strong> açık değilse ekibin kendi seçimi önceliklidir.",
+        "Stili değiştirmek, mevcut portreleri yeniden çizme seçeneği sunar. Hazır bir portreye geçmek ücretsizdir; yeni her çizim ekibinize faturalandırılır ve yüklenen resimler olduğu gibi kalır."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Hangi bildirimleri alabilirsiniz",
+      "text": [
+        "Her tür açık olarak başlar."
+      ],
+      "terms": [
+        {
+          "term": "Kanal iletileri",
+          "meaning": "Üyesi olduğunuz kanallardaki yeni gönderiler."
+        },
+        {
+          "term": "Bahsedilmeler",
+          "meaning": "Sizi @ ile anan iletiler."
+        },
+        {
+          "term": "Bütçe uyarıları",
+          "meaning": "Bir bütçe uyarı seviyesine ulaştığında. Bu anahtarı yalnızca kuruluş sahipleri ve yöneticileri görür."
+        },
+        {
+          "term": "Zamanlanmış görev hataları",
+          "meaning": "Çalışmayı durduran ve dikkat isteyen zamanlanmış bir görev."
+        },
+        {
+          "term": "Atanan işler",
+          "meaning": "Başka birinin size atadığı proje işi."
+        },
+        {
+          "term": "Yayımlanan bilgi",
+          "meaning": "Erişiminiz olan yerlerde yeni yayımlanan bilgi sayfaları."
+        },
+        {
+          "term": "Dikkat isteyen Müşteriler",
+          "meaning": "Bir Müşteriler kanalının yeniden bağlanması gerekiyor, bir ajanın bir müşteri konusunda yardıma ihtiyacı var veya otomatik yanıtlar duraklatıldı."
+        },
+        {
+          "term": "Kodlama oturumları",
+          "meaning": "Kendi bilgisayarınızdaki bir kodlama oturumu yanıtınızı bekliyor, turunu bitiriyor, başarısız oluyor veya kapanıyor."
+        }
+      ],
+      "after": [
+        "Nessie bir bildirimi yalnızca uygulama odaktayken ve zaten tam o sohbeti veya sayfayı gösteriyorsa atlar. Başka yerlerde bir afiş alırsınız ve kayıtlı cihazlarınız sistem bildirimini alır.",
+        "Sessize alınmış bir sohbet, siz bahsedilseniz bile push göndermez. Uyarı yine de çan simgenizde görünür. Yöneticilerin zorunlu olarak işaretlediği duyurular, sessize alınmış bir sohbetten bile size ulaşır; bkz. <channels>Kanallar ve doğrudan mesajlar</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Gözettiğiniz kişilerle ilgili uyarılar",
+      "text": [
+        "Ekip yöneticileri <strong>Bildirimler</strong> bölümünde <strong>Gözetim altındaki üyeler</strong>i de görür. <strong>Sıkıntı</strong>, <strong>Yönergeleriniz</strong> ve <strong>Bir kuralı aşmak</strong> uyarılarından hangilerinin size ulaşacağını seçin. <strong>Güvenlik</strong> uyarıları her zaman açıktır.",
+        "Her uyarının ne anlama geldiğini görmek için <supervision>her uyarının anlamı</supervision> bölümüne bakın."
+      ]
+    },
+    "accounts": {
+      "title": "Bağlı hesaplarınız",
+      "text": [
+        "<strong>Bağlı hesaplar</strong>, başka hizmetlerde sahip olduğunuz oturum açmaları listeler; her amaç için bir sekme vardır. Google'ın kendi sayfası vardır, <strong>Google</strong>; bkz. <googleGuide>Google Workspace'i bağlayın</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-posta",
+          "meaning": "Google dışındaki e-posta ve takvim hesaplarınız ile takviminizin ekibinizce nasıl görüldüğü."
+        },
+        {
+          "term": "Sohbet",
+          "meaning": "Slack bağlantınız."
+        },
+        {
+          "term": "Proje araçları",
+          "meaning": "Projelerinizin bilet ve kod araçlarının oturum açtığı hesaplar."
+        },
+        {
+          "term": "Tarayıcılar",
+          "meaning": "Ajanlarınızın kullandığı <browsers>bulut tarayıcısı</browsers> ve onları oturum açtığınız siteler."
+        },
+        {
+          "term": "Yapay zeka çıkarım sağlayıcısı",
+          "meaning": "Zaten ödediğiniz bir yapay zeka planı veya sahip olduğunuz ajanların çalışması için <localModels>kendi bilgisayarınızdaki bir model</localModels>."
+        },
+        {
+          "term": "Uygulamalar",
+          "meaning": "Kendiniz için bağladığınız uygulamalar; konuştuğunuz herhangi bir ajan sizin için bunları kullanabilir."
+        }
+      ],
+      "after": [
+        "Bir hesabı açarak <strong>Erişimi olan ajanlar</strong>, <strong>Erişimi denetle</strong> ve <strong>Kullanıldığı yer</strong> bölümlerini görün; hesap giderse neyin çalışmayı durduracağını bu gösterir. Slack, Microsoft ve Google hesapları için ayrıca <strong>Yeniden eşitle</strong>, <strong>Bağlantıyı kes</strong> veya <strong>İçe aktarılan verileri sil</strong> seçeneklerini de kullanabilirsiniz. İçe aktarılanlar, siz silene kadar kalır."
+      ]
+    },
+    "accountStatus": {
+      "title": "Bir hesabın durumu ne anlama gelir",
+      "terms": [
+        {
+          "term": "Bağlı",
+          "meaning": "Çalışıyor."
+        },
+        {
+          "term": "Dikkat gerekiyor",
+          "meaning": "Bir şey durdu; örneğin süresi dolmuş bir oturum açma veya kotası bitmiş bir plan. Yanındaki cümle ne yapılacağını söyler."
+        },
+        {
+          "term": "Tamamlanmadı",
+          "meaning": "Bir uygulamayı bağlamaya başladınız ama oturum açmayı bitirmediniz."
+        },
+        {
+          "term": "Kapatıldı",
+          "meaning": "Bağlantısı kesilmiş veya kapatılmış. Yeniden açılana veya yeniden bağlanana kadar hiçbir şey onu kullanmaz."
+        },
+        {
+          "term": "Hata",
+          "meaning": "Başarısız oldu. Yanındaki cümleyi izleyin; genellikle yeniden eşitleyerek veya yeniden bağlanarak."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Nessie'yi geliştirmeye yardım edin",
+      "text": [
+        "<strong>Profil</strong>'in altında, Nessie'nizin ürün sayımlarını topladığı yerde, <strong>Nessie'yi geliştirmeye yardım edin</strong> bölümünde tek bir anahtar vardır: <strong>Ürün sayımlarını paylaş</strong>. Varsayılan olarak açıktır ve kullandığınız tarayıcıya veya uygulamaya uygulanır."
+      ],
+      "items": [
+        "Sayılanlar: açılan alanlar, etkin süre, tamamlanan veya başarısız olan ileti gönderimleri, görev ve belge oluşturma, platform ve yaklaşık ülke.",
+        "Dahil edilmeyenler: adlar, hesap veya cihaz tanımlayıcıları, ileti metni, belge başlıkları, sayfa adresleri veya kesin konum.",
+        "Kapatmak, henüz gönderilmemiş sayımları temizler. Zaten birleştirilmiş günlük toplamlar bir kişi için kaldırılamaz."
       ]
     }
   }

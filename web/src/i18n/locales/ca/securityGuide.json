@@ -1,0 +1,202 @@
+{
+  "intro": "Usa aquesta pàgina per veure com les persones i els programes entren al teu Nessie, guardar claus secretes, tancar una sessió que no reconeixes i comprovar què s’ha fet en un equip.",
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "Obre <strong>Admin</strong> → <strong>Seguretat</strong>.",
+      "Per a les teves pròpies claus, programes i sessions, obre el menú del compte → <strong>La teva configuració</strong> → <strong>Seguretat</strong>."
+    ],
+    "after": [
+      "Tothom veu <strong>Claus d’accés</strong>, <strong>Nessie MCP</strong> i <strong>Sessions actives</strong>. <strong>Inici de sessió únic</strong>, <strong>Registre d’auditoria</strong> i <strong>Compartició de documents</strong> són per a les persones que gestionen l’organització."
+    ]
+  },
+  "signIn": {
+    "title": "Com funciona l’inici de sessió",
+    "text": [
+      "Quan el teu Nessie fa iniciar la sessió a les persones a través d’UnlikeOtherAI, aquest servei gestiona la teva contrasenya i la verificació en dos passos, i els canvies allà. Una instal·lació sense això manté els seus propis comptes, amb contrasenyes guardades per Nessie.",
+      "Nessie pot demanar un codi del teu autenticador quan mostres una clau desada. Vegeu <showKey>Mostra o copia una clau</showKey>. Si no pots iniciar la sessió, vegeu <problems>Problemes d’inici de sessió</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Comprova l’inici de sessió únic",
+    "text": [
+      "Els propietaris i administradors poden veure si la teva organització fa iniciar la sessió a les persones a través del seu propi proveïdor d’identitat. La connexió es configura i es canvia a UnlikeOtherAI, no a Nessie."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Seguretat</strong> → <strong>Inici de sessió únic</strong>.",
+      "Llegeix l’estat de cada connexió a <strong>Proveïdors d’identitat</strong>, i la regla a <strong>Inici de sessió obligatori</strong>.",
+      "Per canviar qualsevol de les dues coses, el propietari de l’organització a UnlikeOtherAI prem <strong>Gestiona a UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "L’inici de sessió obligatori és una de tres regles: les persones encara poden usar altres mètodes permesos, les persones amb un domini de correu verificat de l’organització han d’usar l’inici de sessió únic, o tothom de l’organització ho ha de fer. Una instal·lació que no usa UnlikeOtherAI no té inici de sessió únic d’organització."
+    ]
+  },
+  "sessions": {
+    "title": "Tanca la sessió d’un dispositiu",
+    "steps": [
+      "Obre <strong>Seguretat</strong> i tria <strong>Sessions actives</strong>. Enumera els dispositius que han iniciat la sessió al teu compte i quan va estar actiu cadascun per última vegada.",
+      "Troba un dispositiu que no fas servir o que no reconeixes, i prem <strong>Tanca la sessió</strong>.",
+      "Confirma <strong>Tancar la sessió d’aquest dispositiu?</strong>. Aquest dispositiu es desconnecta de seguida."
+    ],
+    "after": [
+      "El dispositiu que fas servir està marcat com a <strong>Aquest dispositiu</strong>. Per tancar la sessió d’aquest, usa <strong>Tanca la sessió</strong> al menú del compte."
+    ]
+  },
+  "password": {
+    "title": "Canvia la contrasenya",
+    "text": [
+      "Això s’aplica a les instal·lacions que mantenen els seus propis comptes. Si el teu compte inicia la sessió a través d’un proveïdor d’identitat, canvia la contrasenya amb aquest proveïdor."
+    ],
+    "steps": [
+      "Obre <strong>Seguretat</strong> → <strong>Sessions actives</strong> i troba <strong>Contrasenya</strong>.",
+      "Escriu la teva <strong>Contrasenya actual</strong>, després una <strong>Contrasenya nova</strong> d’almenys 8 caràcters, i torna-la a escriure a <strong>Confirma la contrasenya nova</strong>.",
+      "Prem <strong>Canvia la contrasenya</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Afegeix una clau",
+    "text": [
+      "Una clau d’accés és un secret desat, com un testimoni per a un servei, que els agents poden usar sense que l’enganxis en una conversa."
+    ],
+    "steps": [
+      "Obre <strong>Seguretat</strong> → <strong>Claus d'accés</strong> i prem <strong>Afegeix una clau</strong>.",
+      "Escriu una <strong>Clau secreta</strong>, el nom del secret: lletres majúscules, nombres i guionets baixos, començant per una lletra. Després escriu-ne el <strong>Valor</strong>.",
+      "Si ajuda, afegeix un <strong>Nom d’usuari</strong>, una <strong>Adreça web</strong> i una <strong>Nota</strong>.",
+      "A <strong>Disponible per a</strong>, tria <strong>Només jo</strong>, <strong>Un projecte</strong>, <strong>Aquest equip</strong> o <strong>Tota l’organització</strong>.",
+      "Prem <strong>Desa el secret</strong>."
+    ],
+    "after": [
+      "Només un propietari o administrador de l’organització pot desar una clau per a un projecte, un equip o l’organització. La clau de qualsevol altra persona es desa com a pròpia.",
+      "Per mostrar, copiar o editar una clau, vegeu <showKey>Mostra o copia una clau</showKey> i <editKey>Edita una clau</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Saps quina clau s’usa",
+    "text": [
+      "La mateixa clau secreta es pot desar a més d’un nivell. L’ordre és organització, equip, projecte, i després la teva pròpia. Guanya la més específica.",
+      "Per evitar-ho, un propietari o administrador activa <strong>Evita les substitucions</strong> en desar una clau compartida. Aleshores guanya la clau més àmplia, i no es pot afegir una clau nova amb el mateix nom per sota."
+    ],
+    "items": [
+      "<strong>D’on ve</strong> mostra <strong>Efectiva</strong> per a la clau en ús i <strong>Bloquejada</strong> per a una que evita les substitucions.",
+      "Una clau atenuada no és la que s’usa. La columna indica què la substitueix o la bloqueja."
+    ]
+  },
+  "revoke": {
+    "title": "Revoca una clau",
+    "steps": [
+      "Troba la clau a <strong>Claus d’accés</strong> i prem <strong>Revoca</strong>.",
+      "Confirma <strong>Revocar aquesta clau?</strong> amb <strong>Revoca el secret</strong>. La clau deixa de funcionar a tots els llocs on s’usava."
+    ],
+    "after": [
+      "Pots revocar les teves pròpies claus. Els propietaris i administradors de l’organització poden revocar les compartides. Activa <strong>Mostra les revocades</strong> per veure les claus revocades i caducades."
+    ]
+  },
+  "programs": {
+    "title": "Gestiona els programes que inicien sessió com tu",
+    "text": [
+      "Un programa com ChatGPT, Claude o un agent de programació pot iniciar la sessió com tu a través de Nessie MCP. Funciona amb el teu accés. Vegeu <connect>Connecta el teu agent a Nessie</connect>."
+    ],
+    "steps": [
+      "Obre <strong>Seguretat</strong> → <strong>Nessie MCP</strong>.",
+      "Llegeix <strong>Programes amb la teva sessió</strong>: cada programa, si és <strong>Activa</strong>, <strong>Caducada</strong> o <strong>Revocada</strong>, i quan caduca.",
+      "Prem un programa per veure què pot fer, a quins equips i bústies pot accedir i quan es va usar per última vegada.",
+      "Per acabar el seu accés, prem <strong>Revoca</strong>."
+    ],
+    "after": [
+      "L’accés dura fins a la data que es mostra, o fins que es revoca o passen 90 dies sense usar-lo.",
+      "Per vincular un agent de línia d’ordres, prem <strong>Vincula un agent</strong>, introdueix el <strong>Codi de vinculació</strong> que mostra l’eina, llegeix el que podrà fer i prem <strong>Permet</strong>. Permet-lo només si acabes d’executar tu mateix aquesta eina."
+    ]
+  },
+  "codingSessions": {
+    "title": "Deixa que un programa iniciï sessions de programació",
+    "text": [
+      "Això s’ofereix per al teu propi programa actiu que té el permís <strong>Controla la feina de programació</strong>."
+    ],
+    "steps": [
+      "Obre el programa des de <strong>Programes amb la teva sessió</strong>.",
+      "A <strong>Inicia sessions de programació</strong>, tria un <strong>entorn T3</strong> i un <strong>agent de Nessie</strong>.",
+      "Prem <strong>Permet els inicis</strong>. Per retirar-ho més tard, prem <strong>Revoca</strong> en aquesta secció."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Controla els programes vinculats de l’organització",
+    "text": [
+      "Els administradors de l’organització veuen <strong>Agents vinculats de l’organització</strong> a la pestanya <strong>Nessie MCP</strong> de l’Admin. Cada entrada indica en nom de qui <strong>Funciona com</strong> i es pot revocar.",
+      "Si desactives <strong>Permet la vinculació d’agents</strong>, deixen d’aprovar-se programes nous. Els programes que ja estan vinculats tampoc no poden actuar als equips de l’organització mentre està desactivat."
+    ]
+  },
+  "audit": {
+    "title": "Cerca al registre d’auditoria",
+    "text": [
+      "Els propietaris i administradors poden veure qui ha fet cada cosa. El registre mostra l’equip en què treballes, juntament amb les entrades sobre l’organització en conjunt. Per veure un altre equip, canvia-hi."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Seguretat</strong> → <strong>Registre d’auditoria</strong>.",
+      "Filtra-ho amb <strong>Qui</strong>, <strong>Concepte</strong>, <strong>On</strong>, <strong>De</strong> i <strong>Per a</strong>, i tria <strong>Totes</strong>, <strong>Correctes</strong>, <strong>Refusades</strong> o <strong>Fallides</strong>.",
+      "Prem una entrada per obrir-la. <strong>Neteja els filtres</strong> torna a mostrar-ho tot."
+    ],
+    "after": [
+      "<strong>Qui</strong> enumera fins a les 100 persones i programes més actius."
+    ]
+  },
+  "entry": {
+    "title": "Llegeix una entrada d’auditoria",
+    "items": [
+      "<strong>Què ha passat</strong>: quan, qui, què, el resultat i el motiu, i el registre, l’equip, el projecte o la conversa implicats.",
+      "<strong>Detalls</strong>: tota la resta que s’ha registrat amb l’acció.",
+      "<strong>El registre</strong>: el codi de l’acció, qui l’ha fet, la sol·licitud, l’adreça IP, el navegador o l’aplicació i el número d’entrada.",
+      "<strong>Relacionades</strong>: altres entrades de la mateixa persona, o de la mateixa acció."
+    ]
+  },
+  "verify": {
+    "title": "Comprova i exporta el registre d’auditoria",
+    "steps": [
+      "Prem <strong>Verifica la integritat</strong>. Comprova cada entrada de l’organització amb l’anterior.",
+      "Llegeix el resultat. Indica que totes les entrades s’han verificat, quantes de més antigues són anteriors a la verificació i no es poden comprovar, o on la traça no coincideix. Prem <strong>Obre aquesta entrada</strong> per veure-la.",
+      "Per fer-ne una còpia, defineix els filtres i prem <strong>Exporta</strong>. Obtens un fitxer CSV amb cada entrada que coincideix, o totes si no hi ha cap filtre."
+    ],
+    "after": [
+      "Una traça que no coincideix vol dir que una entrada s’ha canviat, eliminat, afegit o mogut. Cada exportació també queda registrada al registre."
+    ]
+  },
+  "sharing": {
+    "title": "Controla compartir documents amb un enllaç",
+    "text": [
+      "Un enllaç permet que algú obri un document sense iniciar sessió. Està permès tret que el desactivis. Per compartir un document, mira <shareDocument>Comparteix un document amb un enllaç</shareDocument>."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Seguretat</strong> → <strong>Compartició de documents</strong>.",
+      "Per a l’organització, defineix <strong>Permet compartir amb enllaç</strong>. Els equips ho segueixen tret que triïn el contrari. Activa <strong>Igual per a tots els equips</strong> per impedir que triïn.",
+      "Per a l’equip en què ets, defineix <strong>Permet compartir amb enllaç a</strong> aquest equip.",
+      "Revisa la llista del que es comparteix amb enllaç. Prem <strong>Atura la compartició</strong> per acabar un enllaç per a tothom."
+    ],
+    "after": [
+      "Mentre la compartició està desactivada, els enllaços existents no s’obren."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Sessió",
+        "meaning": "Un dispositiu o navegador amb sessió iniciada."
+      },
+      {
+        "term": "Clau d’accés",
+        "meaning": "Un secret desat que Nessie i els seus agents poden fer servir."
+      },
+      {
+        "term": "Clau secreta",
+        "meaning": "El nom d’una clau d’accés, que serveix per decidir quina preval."
+      },
+      {
+        "term": "Programa vinculat",
+        "meaning": "Un programa que has permès treballar a Nessie en nom teu."
+      },
+      {
+        "term": "Refusat",
+        "meaning": "Al registre d’auditoria: s’ha intentat fer alguna cosa i no s’ha permès."
+      }
+    ]
+  }
+}

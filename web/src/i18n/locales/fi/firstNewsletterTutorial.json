@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Perustat ilmoittautumislomakkeen, liityt sen listalle itse, suunnittelet sähköpostin, testaat sen, lähetät sen ja luet tulokset. Esimerkki on Juniper Café, joka lähettää uutisia kevätmenustaan. Ensimmäinen lukijasi olet sinä, joten mikään ei tavoita ketään muuta."
+    ],
+    "items": [
+      "Tiimin postilaatikko, jolta lähettää. Organisaation omistaja tai ylläpitäjä lisää sen; katso <mailbox>Lisää tiimin osoite</mailbox>.",
+      "Asiakastietueet tiimillesi, mikä tapahtuu automaattisesti. Katso <crm>Yhteystiedot ja CRM</crm>, jos sivu sanoo muuta.",
+      "Oma sähköpostiosoite, jolla ilmoittaudut."
+    ]
+  },
+  "sender": {
+    "title": "1. Määritä lähettäjä",
+    "steps": [
+      "Avaa <strong>Clients</strong> › <strong>Uutiskirje</strong> › <strong>Asetukset</strong> ja etsi kohta <strong>Lähetetään</strong>. Tiimisi postilaatikko näkyy kohdassa <strong>Lähettäjäosoitteet</strong>.",
+      "Kirjoita kahvilan postiosoite kohtaan <strong>Postiosoite</strong> ja napsauta ruudun ulkopuolelle. Nessie tulostaa sen jokaisen sähköpostin alatunnisteeseen, ja näkyviin tulee <strong>Tallennettu.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Tee ilmoittautumislomake ja liity siihen",
+    "steps": [
+      "Avaa <strong>Clients</strong> › <strong>Uutiskirje</strong> › <strong>Ilmoittautumislomakkeet</strong> ja paina <strong>Uusi ilmoittautumislomake</strong>. Kirjoita <strong>Nimi</strong>-kenttään <strong>Juniper news</strong>, jätä <strong>Ilmoittautujat</strong> omaan uuteen listaansa ja paina <strong>Luo lomake</strong>.",
+      "Tarkista <strong>Lomake</strong>-välilehdeltä, että <strong>Vahvistussähköposti lähettäjältä</strong> näyttää tiimisi postilaatikon. Jos ei, valitse se.",
+      "Avaa <strong>Lisää sivustollesi</strong> ja paina kohdassa <strong>Linkki lomakkeeseen</strong> <strong>Avaa</strong>. Kirjoita sivulle oma sähköpostiosoitteesi ja lähetä se, ja paina sitten saapuvassa viestissä olevaa painiketta. Olet nyt listalla, ja lomakkeen <strong>Ilmoittautumiset</strong>-välilehti näyttää sinut lyhyen odotuksen jälkeen kohdassa <strong>Listalla</strong>."
+    ]
+  },
+  "design": {
+    "title": "3. Suunnittele sähköposti",
+    "steps": [
+      "Avaa <strong>Clients</strong> › <strong>Uutiskirje</strong> › <strong>Kampanjat</strong> ja paina <strong>Uusi kampanja</strong>. Kirjoita <strong>Nimi</strong>-kohtaan <strong>Kevätmenu</strong> ja valitse <strong>Lähetä vastaanottajille</strong> -kohdasta uusi listasi.",
+      "Valitse kohdasta <strong>Aloita</strong> <strong>Mallit</strong> ja paina <strong>Selaa 51 mallia</strong>. Valitse <strong>Ruoka ja juoma</strong>, avaa malli, josta pidät, paina <strong>Käytä tätä mallia</strong> ja sitten <strong>Luo kampanja</strong>.",
+      "Etsi kampanjasivulta kohta <strong>Tarkista ennen lähettämistä</strong> ja sen alta <strong>Lähettäjä</strong>: valitse <strong>Address</strong>-kohdassa postilaatikkosi ja kirjoita <strong>Nimi</strong>-kohtaan <strong>Juniper Café</strong>. Aseta sitten <strong>Aihe</strong>-riville <strong>Our spring menu is here</strong>.",
+      "Paina <strong>Muokkaa sähköpostia</strong>. Valitse mallin otsikko, kirjoita oma, kuten <strong>Kevät pöydässä</strong>, ja paina <strong>Valmis</strong>. Muokkain tallentaa muutokset samalla kun kirjoitat."
+    ],
+    "after": [
+      "Korvaa mallin muut esimerkkisanat ennen kuin lähetät sen oikeille lukijoille."
+    ]
+  },
+  "send": {
+    "title": "4. Testaa, lähetä ja lue tulokset",
+    "steps": [
+      "Paina <strong>Lähetä testi postilaatikkooni</strong>. Nessie kertoo, mihin osoitteeseen se meni. Avaa sähköposti ja lue se niin kuin lukija lukisi.",
+      "Paina <strong>Lähetä…</strong>. Nessie selvittää, kuka sen saa, ja paina sitten <strong>Lähetä 1 henkilölle</strong>. Lähetettyä sähköpostia ei voi perua.",
+      "Avaa sähköposti, joka saapuu osoitteeseesi, johon ilmoittauduit, ja napsauta siinä olevaa linkkiä. Avaa sitten kampanja uudelleen kohdasta <strong>Kampanjat</strong> ja lue <strong>Yleiskatsaus</strong>, joka näyttää avaukset, napsautukset, tilaukset pois ja palautuneet viestit."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se onnistui",
+    "text": [
+      "Kampanjan merkintä on <strong>Lähetetty</strong>, ja <strong>Vastaanottajat</strong> näyttää osoitteesi ja sen, mitä teit. Avaukset ja napsautukset voivat kestää hetken näkyäkseen."
+    ],
+    "items": [
+      "<strong>Vahvistussähköpostia ei tule.</strong> Katso roskapostikansiosta ja tarkista postilaatikko, joka on valittu kohdassa <strong>Vahvistussähköposti lähettäjältä</strong>. <strong>Ilmoittautumiset</strong>-välilehti voi lähettää vahvistuksen uudelleen. Katso <signups>Kerää ilmoittautumisia verkkosivuiltasi</signups>.",
+      "<strong>Et voi painaa Lähetä-painiketta.</strong> Sivu sanoo <strong>Vielä tarvitaan</strong> ja kertoo, mitä puuttuu: lista, lähettäjä, aihe tai sähköposti."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<site>Lisää ilmoittautumislomake verkkosivuillesi</site>",
+      "<builder>Käytä muokkaimen muita lohkoja</builder>",
+      "<contact>Vastaanota viestejä yhteydenottolomakkeella</contact>",
+      "<workflow>Automatisoi rutiini työnkululla</workflow>"
+    ]
+  }
+}

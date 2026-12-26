@@ -316,6 +316,8 @@ export const DevAgentCapacitySchema = z.object({
 // load, subscription records, raw capacities and any fields added to telemetry.
 export const TicketPlacementCatalogueSchema = z.object({
   catalogue: z.literal('ticket-placement/v1'),
+  /** The ticket's last finished session. It can still be read. */
+  endedSessionId: z.string().uuid().optional(),
   ...capacityOmissions,
   machines: z.array(z.object({ id: z.string().uuid(), platform: DevPlatformSchema.nullable(),
     now: z.object({ sessions: DevUseNowSchema, builds: DevUseNowSchema }),

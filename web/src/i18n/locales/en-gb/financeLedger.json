@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "The general ledger holds your team’s books: the chart of accounts, the journals posted to it and the periods you have closed. Reports show your cash and your accounting position, and at month end you can download a package of records for your accountant.",
+      "Cash entries, invoices and supplier bills reach the accounting statements only after you post them to the ledger."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Ledger setup</strong>, to set up the books and accounts.",
+      "<strong>Finance</strong> › <strong>General ledger</strong>, with <strong>Chart of accounts</strong>, <strong>Journals and activity</strong>, <strong>Source review</strong> and <strong>Period close</strong>.",
+      "<strong>Finance</strong> › <strong>Reports</strong>, with <strong>Cash reports</strong> and <strong>Accounting statements</strong>. The Finance overview also has a <strong>Reports</strong> button.",
+      "<strong>Finance</strong> › <strong>Month end</strong>.",
+      "<strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Reporting</strong>, for the reporting currency and exchange rates."
+    ],
+    "after": [
+      "The Nessie apps for iPhone, iPad and Android have their own ledger, statement and month-end screens."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Accept the Finance terms and check your access on <finance>Finance: start here</finance>. What you can see and do in the ledger depends on your Finance access in the selected team.",
+      "Record the money first: see the <financeCash>cash book</financeCash>, <financeInvoicing>invoicing</financeInvoicing> and <financeSuppliers>suppliers and bills</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Set up the books",
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Ledger setup</strong>.",
+      "Choose the <strong>Book currency</strong> and the <strong>First accounting date</strong>, then choose <strong>Set up books</strong>. You cannot change either of them afterwards.",
+      "Add your accounts, then post the opening balances dated on the first accounting date."
+    ]
+  },
+  "accounts": {
+    "title": "Build the chart of accounts",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>General ledger</strong> › <strong>Chart of accounts</strong> and choose <strong>Add account</strong>.",
+      "Enter the <strong>Account code</strong> and <strong>Account name</strong>, and choose the <strong>Account type</strong>: <strong>Asset</strong>, <strong>Liability</strong>, <strong>Equity</strong>, <strong>Income</strong> or <strong>Expense</strong>.",
+      "Choose an account’s row to see the journals that use it."
+    ]
+  },
+  "journals": {
+    "title": "Post and reverse journals",
+    "steps": [
+      "Open <strong>General ledger</strong> › <strong>Journals and activity</strong> and choose <strong>New journal</strong>. You need at least two accounts.",
+      "Choose the <strong>Journal type</strong>: <strong>Opening balances</strong>, <strong>Manual journal</strong>, <strong>Accrual</strong> or <strong>Adjustment</strong>. Opening balances must be dated on the first accounting date.",
+      "Enter the <strong>Accounting date</strong> and a description, then fill in each line with an account, debit or credit and an amount. Use <strong>Add line</strong> for more. The debit and credit totals must match.",
+      "Choose <strong>Post journal</strong>."
+    ],
+    "after": [
+      "To correct a posted journal, open it and choose <strong>Reverse journal</strong>. Give a date in an open period and the reason. The reversal posts every line on the opposite side and the original stays in history."
+    ]
+  },
+  "sources": {
+    "title": "Post saved records to the ledger",
+    "text": [
+      "Source review lists the Finance records you have saved: <strong>Cash transaction</strong>, <strong>Issued invoice or credit note</strong>, <strong>Customer payment</strong>, <strong>Customer refund</strong>, <strong>Supplier bill</strong> and <strong>Supplier bill adjustment</strong>. Change the <strong>Record type</strong> in the filters to see each kind."
+    ],
+    "steps": [
+      "Open <strong>General ledger</strong> › <strong>Source review</strong>.",
+      "On a record marked <strong>Ready for review</strong>, choose <strong>Review for posting</strong>.",
+      "Check the description, choose an account and side for each line, and make the debits and credits match the record’s amount.",
+      "Choose <strong>Post journal</strong>."
+    ],
+    "after": [
+      "A record in another currency shows <strong>Needs an exact rate</strong> until you save a rate for its date in <strong>Finance settings</strong> › <strong>Reporting</strong>.",
+      "For a cash transaction, customer payment or refund, Nessie may offer matching records. If two describe the same money, choose the match under <strong>Same payment or refund</strong> so it is posted once. To post the record separately, choose <strong>Post this record on its own</strong> and give a reason.",
+      "If the record’s date is in a closed period, give an accounting date in an open period and the <strong>Reason for the adjustment</strong>. The journal keeps the original date and reason.",
+      "Changes to the ledger proposed by an agent or connected program wait under <strong>Ledger approvals</strong>. See <financeAgents>Xero, the CFO agent and finance approvals</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Close an accounting period",
+    "text": [
+      "Closing locks the date you choose and every earlier date, permanently. Review the reports and the unposted records first."
+    ],
+    "steps": [
+      "Open <strong>General ledger</strong> › <strong>Period close</strong>.",
+      "Enter <strong>Close through (inclusive)</strong>. Nessie shows how many source records are still unposted up to that date.",
+      "Choose <strong>Source review</strong> to check them. If some remain unposted and you are closing anyway, tick <strong>I’ve reviewed the unposted source records for this close.</strong>",
+      "Enter the reason and choose <strong>Close period</strong>."
+    ],
+    "after": [
+      "Post a record you find later with a date in an open period, as an adjustment."
+    ]
+  },
+  "cashReports": {
+    "title": "Review cash balances and cash flow",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Reports</strong> › <strong>Cash reports</strong>.",
+      "In the filters, set <strong>From</strong> and <strong>Through</strong>, choose a reporting currency if you want converted totals, and choose <strong>Apply period</strong>.",
+      "Check the balances through the end date, including archived accounts.",
+      "Choose a currency under <strong>Cash flow</strong> to filter the <strong>Source entries</strong>, then open an entry to see its record."
+    ],
+    "after": [
+      "<strong>Cash flow</strong> shows receipts, payments and net movement in each original currency. Transfers appear in the source entries and stay out of the cash flow totals. Corrections count on the date of the correction.",
+      "Converted totals use the rate saved for each entry’s booking date and say how many entries were left out. The <strong>Preferences</strong> button beside that message opens <strong>Finance settings</strong> › <strong>Reporting</strong>, where you can add the missing rates."
+    ]
+  },
+  "statements": {
+    "title": "Read the accounting statements",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Reports</strong> › <strong>Accounting statements</strong> and set the period in the filters.",
+      "Choose <strong>Trial balance</strong>, <strong>Profit and loss</strong> or <strong>Balance sheet</strong>.",
+      "Open an account row to see its postings, then open a posting to view its journal. Choose <strong>Back to statements</strong> to return.",
+      "Choose <strong>Keep this version in the link</strong> to fix the dates and journal position, so later postings do not change the figures at that link.",
+      "Download the version on screen as <strong>CSV</strong> or <strong>JSON</strong>."
+    ],
+    "after": [
+      "The statements include posted journals only, up to the journal position shown. <strong>Review source records</strong> takes you to the records for the same dates."
+    ]
+  },
+  "monthEnd": {
+    "title": "Close the month and send your accountant the records",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Month end</strong> and choose the <strong>Month</strong>. Last month is selected to begin with.",
+      "Clear the checks: <strong>Receipts awaiting entry</strong>, <strong>Unmatched bank lines</strong> and <strong>Unposted sources through month end</strong>. Choose a row to open what is left.",
+      "Choose <strong>Period close</strong> if you want to lock the month in the ledger.",
+      "To include a filing acknowledgement or other proof, attach it to a ticket in this team, choose <strong>Link filing evidence from a ticket</strong>, and pick the file.",
+      "If a country choice appears under <strong>Package for</strong>, pick a country or <strong>Internal review</strong>. Country packages cover months in 2026.",
+      "If you may export payroll, tick <strong>Include finalized payroll</strong> to put it in the same ZIP.",
+      "Choose <strong>Download monthly ZIP</strong>."
+    ],
+    "after": [
+      "Open <code>manifest.json</code> in the ZIP before you share it. It lists what was included and the known gaps, such as missing values or original files. A large package arrives as numbered files with an index: keep them in one folder and open the .001 file in 7-Zip.",
+      "The package holds working papers from this team’s records. Your accountant files any required returns separately, and Nessie files nothing. Authorised payroll staff can also download payroll working papers on their own: see <financePayroll>Payroll</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Freeze a cash export for your accountant",
+    "steps": [
+      "In <strong>Finance</strong> › <strong>Reports</strong> › <strong>Cash reports</strong>, apply the period.",
+      "Under <strong>Accountant export</strong>, choose <strong>Freeze export</strong>.",
+      "Choose <strong>CSV</strong> or <strong>JSON</strong> beside the saved time. To download the same data later, apply the same period and use the saved export."
+    ],
+    "after": [
+      "A frozen export keeps the opening and closing balances, cash entries, rates, bank statement details and links to the originals. Receivables and supplier bills through the end date are included when you can read them, and the file lists any section it left out. To download an export that holds receivables, you need access to them.",
+      "A team that has recorded receivables can freeze an export before adding a cash account, if you may view and create cash records and read the receivables."
+    ]
+  },
+  "reporting": {
+    "title": "Set reporting preferences and exchange rates",
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Reporting</strong>.",
+      "Choose the <strong>Reporting currency</strong>, <strong>Reporting time zone</strong> and the month and day your financial year starts, then choose <strong>Save reporting preferences</strong>.",
+      "To save a conversion rate, choose <strong>Add exchange rate</strong>. Enter the two currencies, the rate date, the rate and its source, then choose <strong>Save exchange rate</strong>.",
+      "To replace a saved rate, open it and choose <strong>Correct rate</strong>. Earlier versions stay in history.",
+      "Use <strong>Preview conversion</strong> to check a currency pair, date and amount."
+    ],
+    "after": [
+      "Nessie converts only when a saved rate matches the direction and the exact date. The original amount and currency stay as recorded. A financial year cannot start on 29 February."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "In the books", "meaning": "The record has a journal in the ledger." },
+      { "term": "Ready for review", "meaning": "The record is saved and waiting for you to post it." },
+      { "term": "Needs an exact rate", "meaning": "No saved exchange rate matches the record’s currency and date." },
+      { "term": "Before opening date", "meaning": "The record is dated before your first accounting date." },
+      { "term": "In a closed period", "meaning": "The record’s date is locked, so it is posted as an adjustment." },
+      { "term": "Posted after this report", "meaning": "The journal was posted after the version of the report you are reading." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "The books belong to the selected team. Nothing is shared with another team.",
+      "Cash reports are built from cash entries, and accounting statements from posted journals, so their figures can differ.",
+      "Cash reports are not a statement of statutory profit or of tax due."
+    ]
+  }
+}

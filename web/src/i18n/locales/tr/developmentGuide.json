@@ -75,7 +75,7 @@
       "Görevi <strong>Codex ne yapmalı?</strong> altında tarif edin ve <strong>Başlat</strong>’a basın.",
       "İletişim kutusu <strong>Codex başlatılıyor…</strong> yazar, ardından oturumu açar. Takip mesajları gönderin; bir turu durdurmak için <strong>Kesintiye uğrat</strong>’a, oturumu sonlandırmak için <strong>Kapat</strong>’a basın; tıpkı diğer oturumlarda olduğu gibi."
     ],
-    "assistant": "Seçiçinde Personal Assistant’s model under its <strong>ayarlar → Model</strong>. Eğer that model runs üzerinde bir local host, check that host olur online. The başlat dialog uses Codex üzerinde selected computer. Eğer başlat needs approval veya Nessie cannot tell whether Codex başladı, select <strong>Açın konuşma</strong> ve check assistant’s reply before starting again.",
+    "assistant": "Kişisel Asistanınızın modelini <strong>Hakkında → Model</strong> altından seçin. Model yerel bir sunucuda çalışıyorsa, sunucunun çevrimiçi olduğunu kontrol edin. Kodlama oturumu onay gerektiriyorsa ya da Nessie'nin başlayıp başlamadığını anlayamıyorsa, <strong>Sohbeti açın</strong> seçeneğini seçin ve yeniden başlatmadan önce asistanın yanıtını kontrol edin.",
     "before": "Allow sizin Personal Assistant üzerinde computer under <strong>ajanlar</strong>. Eğer <strong>yeni session</strong> olur unavailable, follow mesaj üzerinde computer’s sayfa. Bring bir offline computer back online, resume bir paused computer içinde Nessie Computer, veya ekle bir allowed folder if it olur missing. Eğer başlat istek failed içiçinde reach Nessie ve dialog offers <strong>Deneyin again</strong>, use it içiçinde retry same istek. Bilgisayar klasörü açamıyorsa alt klasörü düzeltin veya başka bir klasör seçip oturumu yeniden başlatın."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Nessie’de bir bilgisayarın Kişiler sekmesi: ekibindeki herkes için bir anahtar, sahip ve Kullanabilir izni olan bir kişi ve bir proje.",
       "caption": "Kişiler, bilgisayarı kimin kullanabileceğine; Ajanlar ise hangi ajanların kullanabileceğine karar verir."
     }
+  },
+  "unattended": {
+    "title": "Siz uzaktayken ajanların görevleri çalışmasına izin verin",
+    "text": [
+      "Bir bilgisayar için bir ajanı açmak, orada görevleri çalışma iznidir. Verilecek ayrı bir izin yoktur ve yenilenecek başka bir şey yoktur."
+    ],
+    "steps": [
+      "Bilgisayarı <strong>Yönetici</strong> › <strong>Computers</strong> altında açın ve <strong>Ajanlar</strong> seçeneğini seçin.",
+      "Görevlerinizi yürüten ajanı açın.",
+      "Projenin panosunda görev akışını <strong>Project Manager ile kur</strong> seçeneğiyle kurun.",
+      "Ajanın o bilgisayarda çalışmasını durdurmak için onu yeniden kapatın. Oraya başka komut göndermez ve o bilgisayardaki görev oturumlarını kapatır."
+    ],
+    "after": [
+      "Görev çalışmaları, bilgisayarın hesabı altında, o hesabın Git ve kodlama oturum açmalarıyla yürür. Mühendislik soruları ve onaylar, bilgisayarın sahibi görev ajanının kendi sorularını yanıtlamasına izin vermedikçe hâlâ size gelir. Ajanı kapatmak onu durdurmanın yoludur: hiçbir şey, birkaç saat ya da belirli bir harcama tutarından sonra görev çalışmasını sonlandırmaz.",
+      "Bir bilgisayarın <strong>Etkinlik</strong> sekmesindeki <strong>Kalıcı erişim</strong> listesi yalnızca eski kayıtları tutar. Orada bir şey ayarlamanız gerekmez."
+    ]
   }
 }

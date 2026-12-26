@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Kam paredzēta algu aprēķināšana",
+    "text": [
+      "Algu aprēķināšana glabā, kam maksājat un ar kādiem noteikumiem, sagatavo katru algu izmaksas ciklu, nodrošina tā pārbaudi un apstiprinājumu un izdod algas lapiņas. Maksājat no sava bankas konta, un deklarācijas iesniedzat paši vai caur savu algu pakalpojumu sniedzēju; Nessie nedara ne vienu, ne otru."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "Savā komandā atveriet <strong>Finanses</strong>. Izvēlieties <strong>Algu aprēķins</strong> algu cikliem, <strong>Algu aprēķina personas</strong> personām un līgumiem un <strong>Laiks un prombūtne</strong> stundām un atvaļinājumiem.",
+      "Jūsu pašu algas lapiņas, dati un stundas atrodas sadaļā <strong>Finanses</strong> › <strong>Mana alga un izdevumi</strong>.",
+      "Darba devēji, nodaļas, apstiprināšanas noteikumi un algu lomas atrodas sadaļā <strong>Finanšu iestatījumi</strong>, kuru atverat no Finanšu izvēlnes vai sadaļā <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Pieņemiet Finanšu noteikumus un pārbaudiet, vai Finanses jums ir pieejamas: skatiet <finance>Finanses: sākums</finance>. Persona, kas izvēlnē redz Finanses, joprojām nevar piekļūt algām, kamēr nav algu lomas."
+    ]
+  },
+  "setup": {
+    "title": "Konfigurējiet darba devējus un nodaļas",
+    "text": [
+      "Vajadzīga loma <strong>Algu iestatīšana</strong>. Katrs darba devējs ir uzņēmums, kas maksā cilvēkiem."
+    ],
+    "steps": [
+      "Atveriet <strong>Finanšu iestatījumi</strong> › <strong>Konfigurējiet darba devējus un nodaļas</strong> un izvēlieties <strong>Pievienot darba devēju</strong>.",
+      "Izvēlieties <strong>Valsts</strong> (vienu no 27 ES valstīm vai Apvienoto Karalisti), pēc tam <strong>Turpināt</strong>. Darba devēja valsti vēlāk nevar mainīt; pievienojiet citu darba devēju.",
+      "Ievadiet <strong>Juridisko nosaukumu</strong>, <strong>Algu reģistrāciju</strong> un <strong>Algu pakalpojumu sniedzēju</strong>, pēc tam izvēlieties <strong>Turpināt</strong>.",
+      "Iestatiet <strong>Izmaksas ciklu</strong> (mēnesī vai nedēļā), izmaksas dienu, to, kas notiek, ja <strong>Izmaksas diena iekrīt nedēļas nogalē</strong>, un datumu sadaļā <strong>Attiecas no</strong>, pēc tam izvēlieties <strong>Saglabāt</strong>.",
+      "Vēlreiz atveriet darba devēju, lai pievienotu nodaļas: ievadiet <strong>Nosaukumu</strong> un <strong>Izmaksu kodu</strong> un izvēlieties <strong>Pievienot nodaļu</strong>. Dzēšot nodaļu, kurā ir cilvēki, sistēma jautā, uz kurieni tos pārvietot."
+    ],
+    "after": [
+      "Sadaļā <strong>Finanšu iestatījumi</strong> › <strong>Algu aprēķins</strong> ieslēdziet vai izslēdziet <strong>Otrai personai jāapstiprina</strong>, iestatiet <strong>Atšķirīgs no pēdējās reizes (%)</strong> un saglabājiet <strong>Regulārās pozīcijas</strong> (ienākumi, atskaitījumi vai darba devēja izmaksas, ko pievienojat algu aprēķiniem pēc nosaukuma). Katrs algu aprēķins saglabā apstiprināšanas noteikumu, ar kuru tas tika sākts."
+    ]
+  },
+  "roles": {
+    "title": "Lomas",
+    "text": [
+      "Algu lomas ir atsevišķas no naudas grāmatas lomām. Lai piešķirtu lomu, atveriet <strong>Finanšu iestatījumi</strong> › <strong>Piekļuve</strong>, atrodiet <strong>Algu aprēķina lomas</strong>, izvēlieties <strong>Komandas dalībnieks</strong>, atzīmējiet lomas un izvēlieties <strong>Saglabāt lomu</strong>. Apstiprinātājam norādiet arī nodaļas, ko viņš pārvalda, vai <strong>Visas nodaļas, ieskaitot personas bez nodaļas</strong>. Lai noņemtu lomu, noņemiet atzīmi un saglabājiet.",
+      "Komandas administrators, kuram ir piešķirta algu pilnvara, vai platformas administrators var piešķirt lomas. Algas lomas piešķiršana var ļaut šai personai redzēt, cik maksā citiem."
+    ],
+    "terms": [
+      {
+        "term": "Algu aprēķina administrators",
+        "meaning": "Sagatavo algu aprēķinu: personas, līgumus un algu ciklus."
+      },
+      {
+        "term": "Algu aprēķina apstiprinātājs",
+        "meaning": "Pārskata un apstiprina algu ciklus viņam piešķirtajām nodaļām."
+      },
+      {
+        "term": "Algu iestatīšana",
+        "meaning": "Iestata darba devējus, nodaļas, apstiprināšanas noteikumus un regulārās pozīcijas."
+      },
+      {
+        "term": "Grāmatvedis (tikai lasīšana)",
+        "meaning": "Lasa algu ierakstus, tos nemainot."
+      }
+    ],
+    "after": [
+      "Vienai personai var būt vairākas lomas. Darba dokumentu lejupielādei vajadzīga sava eksporta atļauja."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Ja esat vienīgais administrators",
+    "text": [
+      "Ja esat komandas vienīgais īpašnieks vai administrators, varat piešķirt sev algu lomas."
+    ],
+    "steps": [
+      "Atveriet <strong>Finanšu iestatījumi</strong> › <strong>Piekļuve</strong> un sadaļā <strong>Algu lomas</strong> kā komandas dalībnieku izvēlieties <strong>Sevi</strong>.",
+      "Atzīmējiet <strong>Algu aprēķina administrators</strong>, lai sagatavotu algu ciklus, un <strong>Algu iestatīšana</strong>, lai konfigurētu darba devējus. Lai apstiprinātu paši savus ciklus, atzīmējiet arī <strong>Algu aprēķina apstiprinātājs</strong>.",
+      "Izvēlieties <strong>Saglabāt lomu</strong>.",
+      "Pirms pirmā algu cikla sākšanas atveriet <strong>Finanšu iestatījumi</strong> › <strong>Algu aprēķins</strong> un izslēdziet <strong>Otrai personai jāapstiprina</strong>."
+    ],
+    "after": [
+      "Ja šis iestatījums ir ieslēgts, persona, kas sagatavoja ciklu, to nevar apstiprināt. Iestatījuma maiņa nemaina jau esošos ciklus."
+    ]
+  },
+  "people": {
+    "title": "Pievienojiet cilvēkus, kuriem maksājat",
+    "steps": [
+      "Sadaļā <strong>Finanses</strong> atveriet <strong>Algu aprēķina personas</strong> un izvēlieties <strong>Pievienot personu</strong>.",
+      "Izvēlieties darba devēju, ievadiet <strong>Algas numuru</strong> un <strong>Vārdu algas lapiņās</strong>, un, ja vēlaties, izmantojiet <strong>Piesaistīt komandas dalībnieku (pēc izvēles)</strong>, lai persona varētu pieteikties un redzēt savus ierakstus. Izvēlieties <strong>Pievienot personu</strong>.",
+      "Personas lapā izvēlieties <strong>Mainīt algu vai līgumu</strong>. Ievadiet datumu, no kura noteikumi stājas spēkā, amatu, valsti, valūtu, <strong>Izmaksas biežums</strong>, <strong>Pamatalgu par algas periodu</strong> un iemeslu, pēc tam izvēlieties <strong>Saglabāt līguma noteikumus</strong>."
+    ],
+    "after": [
+      "Lai vēlāk labotu vārdu algas lapiņā, izvēlieties <strong>Rediģēt vārdu algas lapiņā</strong> un norādiet iemeslu. Jau izdotās algas lapiņas saglabā vārdu, ar kuru tās tika izdotas.",
+      "Piesaistīts dalībnieks var redzēt algas lapiņas, kas ir pabeigtas, kamēr viņš ir piesaistīts. <strong>Mainīt komandas dalībnieku</strong> maina piesaisti, un tās noņemšana beidz viņa piekļuvi."
+    ]
+  },
+  "payRuns": {
+    "title": "Aprēķināt darba algu",
+    "steps": [
+      "Sadaļā <strong>Algu aprēķins</strong> izvēlieties <strong>Sākt algu ciklu</strong> un atlasiet darba devēju. Pārbaudiet ieteiktos nedēļas vai mēneša datumus, pēc vajadzības pielāgojiet periodu un <strong>Izmaksas dienu</strong> un izvēlieties valūtu. Britu algām pārbaudiet arī <strong>Izmaksas datumu UK nodoklim</strong>, ko izmanto PAYE.",
+      "Atveriet katru personu un ierakstiet viņas algu. Izvēlieties <strong>Ievadīt summas manuāli</strong> un norādiet, no kurienes ir skaitļi; izmantojiet <strong>Aprēķināt algu</strong>, kad Nessie var to aprēķināt, vai ievietojiet summas no faila. Lai izmantotu regulāru pozīciju, izvēlieties <strong>Pievienot regulāru algas pozīciju</strong> un ievadiet tās summu.",
+      "Atveriet <strong>Kas mainījies</strong>, lai salīdzinātu saņemto algu ar iepriekšējo pabeigto ciklu tam pašam darba devējam un valūtai, un <strong>Kopsummas</strong> nodaļu apakšsummām. Redzat tikai tās personas un kopsummas, kurām jums ir piekļuve.",
+      "Pirms apstiprināšanas iekļaujiet visus, kas ir tiesīgi, vai izslēdziet ar iemeslu: <strong>Par šo periodu algu nav jāmaksā</strong> vai <strong>Tiks samaksāts vēlāk</strong>, kā arī piezīme.",
+      "Izvēlieties <strong>Apstiprināt algu ciklu</strong> un apstipriniet, ka pārbaudījāt summas.",
+      "Izvēlieties <strong>Pabeigt un izdot algas lapiņas</strong>. Tas bloķē skaitļus un izdod algas lapiņas."
+    ],
+    "after": [
+      "Cilnē <strong>Nepieciešama uzmanība</strong> algu lapā uzskaitīti cikli, kas gaida jūsu apstiprinājumu, apstiprināti cikli, kas gatavi pabeigšanai, un personas, kurām vajadzīga informācija.",
+      "Atliktai algai atveriet nākamo soli sākotnējam periodam no <strong>Nepieciešama uzmanība</strong>. Ja algas lapiņa jau sedz pārklājošos datumus, pārskatiet to un izvēlieties <strong>Ievadīt atlikušo algu</strong> vai <strong>Apstiprināt, ka algas lapiņas sedz visu algu</strong> un ierakstiet iemeslu."
+    ]
+  },
+  "time": {
+    "title": "Reģistrējiet nostrādātās stundas un prombūtnes",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Laiks un prombūtne</strong> un izvēlieties <strong>Algas periodu</strong> un personu.",
+      "Katrai dienai ievadiet parastās stundas, papildu stundas vai prombūtni un izvēlieties <strong>Saglabāt dienu</strong>. Stundas likmes iestatiet ar <strong>Stundas likmes un laiks</strong> personas līgumā.",
+      "Pārbaudiet ierakstus un izvēlieties <strong>Apstiprināt stundas algai</strong>."
+    ],
+    "after": [
+      "Lai ierakstītu savu laiku, atveriet <strong>Finanses</strong> › <strong>Mana alga un izdevumi</strong> › <strong>Laiks un prombūtne</strong> un, kad tas ir pabeigts, izvēlieties <strong>Apstiprināt manas stundas</strong>. Cilne parādās, kad jums ir algas periods.",
+      "Algas periods, ko izmantojis algu cikls, ir bloķēts.",
+      "Lai ielādētu stundas no faila, izvēlieties <strong>Ievietot stundas</strong> un izpildiet <import>tālāk norādītos importa soļus</import>. Saskaņojiet algas numuru, datumu un stundas, un katru papildu stundu kolonnu nosauciet pēc saskaņotās likmes."
+    ]
+  },
+  "import": {
+    "title": "Importēt personas, stundas vai algu summas",
+    "text": [
+      "Ielīmējiet šūnas vai izvēlieties UTF-8 CSV, TSV vai vienlapas XLSX failu ar kolonnu virsrakstiem. Failā var būt līdz 200 rindām, 32 kolonnām un 256 KiB. Vispirms saglabājiet formulas kā vērtības."
+    ],
+    "steps": [
+      "Personām un līgumiem atveriet <strong>Algu aprēķina personas</strong> un izvēlieties <strong>Importēt personas</strong>. Skaitļiem no sava algu pakalpojumu sniedzēja atveriet ciklu uzmetumu un izvēlieties <strong>Ievietot summas</strong>.",
+      "Izvēlieties failu vai ielīmējiet šūnas, pēc tam izvēlieties <strong>Saskaņot kolonnas</strong> un iestatiet, ko katra kolonna satur.",
+      "Izvēlieties <strong>Pārbaudīt</strong>, izlabojiet vai izlaidiet rindas, ko Nessie atzīmē, un izvēlieties <strong>Importēt</strong>. Rindai, kas izveido jaunu personu, varat piesaistīt pašreizējās komandas dalībnieku."
+    ],
+    "after": [
+      "<strong>Iepriekšējie importi</strong> saglabā sākotnējos failus. Personu importu var atsaukt, kamēr neviens neizmanto tā ierakstus. Cikla vēsture uzskaita tā summu un stundu importus; izvēlieties <strong>Atsaukt šo importu</strong>, kamēr importētie ieraksti nav mainīti un cikls joprojām ir uzmetums."
+    ]
+  },
+  "corrections": {
+    "title": "Labot kļūdu",
+    "text": [
+      "Izvēlieties atbilstoši tam, kas bija nepareizi: līguma noteikumi vai pabeigta cikla skaitļi."
+    ],
+    "steps": [
+      "Nepareizu noteikumu gadījumā atveriet personu sadaļā <strong>Algu aprēķina personas</strong> un izvēlieties <strong>Labot kļūdu</strong>. Izvēlieties versiju, ievadiet pareizos datus un norādiet iemeslu. Nessie uzskaita bloķētos algu ciklus, kas izmantoja vecos noteikumus; pabeigtam ciklam izvēlieties <strong>Sagatavot labojumu</strong>.",
+      "Nepareizu skaitļu gadījumā atveriet pabeigto ciklu, izvēlieties <strong>Labot šo ciklu</strong>, norādiet iemeslu un izvēlieties <strong>Izveidot labojumu</strong>.",
+      "Labojuma uzmetumā ievadiet tikai starpību, ar negatīvu summu, lai samazinātu rindu, un pēc tam apstipriniet un pabeidziet to kā jebkuru citu ciklu."
+    ],
+    "after": [
+      "Sākotnējās algas lapiņas paliek tādas, kādas tika izdotas. Izvēlieties <strong>Mainījās no datuma</strong>, nevis <strong>Labot kļūdu</strong>, ja noteikumi mainījās un nebija nepareizi."
+    ]
+  },
+  "payments": {
+    "title": "Reģistrēt, kam ir izmaksāta alga",
+    "text": [
+      "Vispirms maksājiet no sava bankas konta. Nessie nosūta naudu nevienam."
+    ],
+    "steps": [
+      "Atveriet pabeigto ciklu un cilni <strong>Maksājumi</strong>. Ja vēlaties sarakstu savai bankai, izvēlieties <strong>Lejupielādēt maksājumu sarakstu</strong>.",
+      "Izvēlieties <strong>Atzīmēt kā samaksātu</strong> un noņemiet atzīmi no tiem, kuriem vēl neesat samaksājis.",
+      "Ievadiet datumu, konta, ko izmantojāt, nosaukumu un maksājuma atsauci, ja tāda ir, pēc tam izvēlieties <strong>Saglabāt maksājuma ierakstu</strong>. Šajos laukos neievietojiet pilnus konta numurus."
+    ],
+    "after": [
+      "Lai atsauktu ierakstu, izvēlieties <strong>Atsaukt “atzīmēts kā samaksāts”</strong> un norādiet iemeslu. Sākotnējais ieraksts paliek sadaļā <strong>Maksājumu vēsture</strong>. Maksājuma datums izmanto Finanšu grāmatas pārskatu laika joslu, kas ir UTC, kamēr tā nav iestatīta. Nodokļi un apdrošināšana, ko esat parādā iestādēm, šeit nav ierakstīti."
+    ]
+  },
+  "payslips": {
+    "title": "Atradiet savas algas lapas",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Mana alga un izdevumi</strong> › <strong>Algas lapiņas</strong>.",
+      "Sadaļā <strong>Apstipriniet, ka esat tas</strong> izvēlieties <strong>Nosūtīt kodu</strong> un ievadiet sešciparu kodu no sava pieteikšanās pakalpojuma, kā arī autentifikatora kodu, ja to prasa.",
+      "Atveriet algu periodu, lai skatītu algas lapiņu, vai izvēlieties <strong>Lejupielādēt algas lapiņu</strong>."
+    ],
+    "after": [
+      "Cilne parādās, kad esat izdevis algas lapiņas, kas piesaistītas jūsu pieteikšanās kontam. Algu darbinieki var atvērt citu cilvēku algas lapiņas no pabeigta cikla; savas viņi atver šeit."
+    ]
+  },
+  "myDetails": {
+    "title": "Pārbaudiet savus algas datus",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Mana alga un izdevumi</strong> › <strong>Mani dati</strong> un apstipriniet savu identitāti.",
+      "Lai ziņotu par izmaiņām, izvēlieties <strong>Pastāstīt algu daļai, ka kaut kas mainījies</strong>, izvēlieties <strong>Vārds algas lapiņās</strong>, <strong>Nodoklis vai apdrošināšana</strong> vai <strong>Kas cits</strong>, norādiet, kam vajadzētu būt, un pievienojiet datumu, ja to zināt, pēc tam izvēlieties <strong>Nosūtīt algu daļai</strong>.",
+      "Sekojiet rezultātam sadaļā <strong>Izmaiņu pieprasījumi</strong>. Kamēr pieprasījums gaida, varat to <strong>Atsaukt</strong>."
+    ],
+    "after": [
+      "Pieprasījumu var lasīt tikai jūsu algu komanda. Banku vai adrešu izmaiņām sazinieties ar algu daļu caur parasto drošo kanālu. Algu darbinieki pārskata pieprasījumus sadaļā <strong>Algu aprēķina personas</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Ko Nessie aprēķina katrai valstij",
+    "text": [
+      "Vienmēr varat ievadīt sava algu pakalpojumu sniedzēja skaitļus. Nessie arī ir aprēķina noteikumi visām 27 ES valstīm un Apvienotajai Karalistei, bet katrs aptver vienu šauru, biežu gadījumu 2026. gadam (Apvienotajā Karalistē 2026.–27. gada nodokļu gads). Ka valsts ir sarakstā, nenozīmē, ka jūsu darbinieks tajā ietilpst.",
+      "Aprēķinam vajadzīgs pilns kalendārais mēnesis vai pilna nedēļa Īrijai un Apvienotajai Karalistei, kā arī pamatalga, kas ir viss bruto naudas atalgojums šai izmaksai. Vairākās valstīs arī vajadzīgs, lai izmaksas diena iekristu strādātajā mēnesī. Apvienotās Karalistes noteikumi ņem nedēļas vai mēneša parasto algu personām, kas nav direktori, un neņem vērā pensijas, aizdevumus un neregulārus maksājumus. Vācijas noteikumi attiecas uz Bavāriju, nodokļu klasi I un vienu veselības apdrošinātāju."
+    ],
+    "steps": [
+      "Personas lapā atveriet <strong>Nodokļu un apdrošināšanas dati</strong>, atbildiet uz jautājumiem par viņa valsti, norādiet, no kurienes ir informācija, un izvēlieties <strong>Saglabāt datus</strong>.",
+      "Cikla uzmetumā atveriet personu un sadaļā <strong>Aprēķināt algu</strong> izvēlieties <strong>Priekšskatīt aprēķinu</strong>.",
+      "Pārbaudiet skaitļus un izvēlieties <strong>Izmantot šīs summas</strong>. Ja Nessie nevar aprēķināt, tā norāda iemeslu vai uzskaita, kas trūkst; ievadiet pakalpojumu sniedzēja skaitļus manuāli."
+    ],
+    "after": [
+      "Pirms apstiprināšanas pārbaudiet aprēķinātos skaitļus. Daži noteikumi attiecas tikai uz daļu no 2026. gada. Labojuma ciklā aprēķins nav pieejams. Nessie nesūta deklarācijas un nemaksā nodokļu iestādēm."
+    ]
+  },
+  "papers": {
+    "title": "Nododiet grāmatvedim darba dokumentus",
+    "text": [
+      "Algu administrators vai grāmatvedis ar neierobežotu algu eksporta piekļuvi var izmantot <strong>Lejupielādēt grāmatvedim</strong> vai <strong>Lejupielādēt cikla ZIP</strong> pabeigtam ciklam. Ja lejupielādē ir arī jūsu pašu alga, vispirms apstipriniet savu identitāti. Veselam mēnesim izmantojiet <strong>Lejupielādēt algu darba dokumentus</strong> mēneša beigu lapā: skatiet <ledger>Virsgrāmata, pārskati un mēneša beigas</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Melnraksts",
+        "meaning": "Cikls tiek sagatavots, un tā skaitļi var mainīties."
+      },
+      {
+        "term": "Apstiprināts",
+        "meaning": "Apstiprinātājs ir parakstījis ciklu; tas gaida pabeigšanu."
+      },
+      {
+        "term": "Pabeigta",
+        "meaning": "Algas lapiņas ir izdotas un skaitļi ir bloķēti."
+      },
+      {
+        "term": "Nepieciešama informācija",
+        "meaning": "Personai trūkst noteikumu vai summu."
+      },
+      {
+        "term": "Ievadīts manuāli",
+        "meaning": "Persona ierakstīja skaitļus."
+      },
+      {
+        "term": "Aprēķinājis Nessie",
+        "meaning": "Nessie aprēķināja skaitļus pēc valsts noteikumiem."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Algas pieder izvēlētajai komandai. Katrai komandai ir savi darba devēji, cilvēki un cikli.",
+      "Nessie nepārvieto naudu, nesūta deklarācijas un nekam nereģistrē iestādēs.",
+      "Algu ierakstu glabāšana tik ilgi, cik prasa likums, ir jūsu atbildība; jautājiet grāmatvedim, cik ilgi tas ir."
+    ]
+  }
+}

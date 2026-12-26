@@ -173,5 +173,30 @@
     "after": [
       "Solo las personas con permiso para eliminar el panel ven esta acción. Al eliminarlo, se borran permanentemente el panel, su conversación compartida y sus actualizaciones programadas."
     ]
+  },
+  "dataSources": {
+    "title": "De dónde vienen los datos del panel",
+    "text": [
+      "Un widget lee de una fuente. Un panel puede usar tres tipos de datos."
+    ],
+    "items": [
+      "Las tareas propias del proyecto. Pídeselo a Diseñador de paneles; no hace falta ninguna conexión ni token.",
+      "Un servicio conectado, leído por HTTPS. Puede actualizarse según un horario.",
+      "Un archivo que adjuntas en la conversación. Es una importación estática: muestra el archivo tal como estaba y no se actualiza."
+    ],
+    "after": [
+      "Si añades un widget tú mismo y no hay nada que elegir, el panel dice <strong>Aún no hay fuentes de datos conectadas</strong>. Pide a Diseñador de paneles que cree una fuente, o elige <strong>Abrir Aplicaciones y conexiones</strong> para <connections>conectar una aplicación</connections> primero.",
+      "Cuando un panel está abierto junto a una conversación, <strong>Notas de las fuentes</strong> debajo lista cada fuente que puedes ver y la marca como <strong>Fuente HTTPS</strong> o <strong>importación estática</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Renombrar un panel",
+    "steps": [
+      "Abre el panel y elige su nombre arriba.",
+      "Escribe el nombre nuevo y pulsa Intro. Escape mantiene el nombre anterior. En las aplicaciones para teléfono y tableta, elige <strong>Renombrar panel</strong> en el menú de arriba a la derecha."
+    ],
+    "after": [
+      "Renombrar es para la persona que creó el panel y para los propietarios y administradores de la organización. Los paneles de un proyecto archivado no se pueden renombrar."
+    ]
   }
 }

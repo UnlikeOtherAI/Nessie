@@ -15,24 +15,29 @@
         "Kies op iOS en Android eerst je team en open dan <strong>Admin</strong>. Zie je die optie niet, kijk dan onder <strong>Meer</strong>. Je rechten in dat team bepalen welke instellingen je kunt wijzigen."
       ],
       "items": [
-        "<strong>Profiel</strong> — hoe je eruitziet.",
-        "<strong>Gekoppelde accounts</strong> → <strong>E-mail</strong> — je mail- en agenda-accounts, en wat je team van je agenda ziet.",
-        "<strong>Uiterlijk</strong> — kleuren, navigatie, tekstgrootte en andere weergave-instellingen.",
-        "<strong>Meldingen</strong> — welke meldingen worden bezorgd en wanneer.",
-        "<strong>Beveiliging</strong> → <strong>Toegangssleutels</strong> — sleutels en inloggegevens die voor integraties zijn opgeslagen."
+        "<strong>Profiel</strong>: je foto, status, hoe je verschijnt, je telefoonnummer en je meldingskeuzes.",
+        "<strong>Meldingen</strong>: welke meldingen wanneer worden afgeleverd.",
+        "<strong>Uiterlijk</strong>: thema's, navigatie, tekstgrootte en agentportretten.",
+        "<strong>Status</strong>: wat je aan het doen bent, zichtbaar naast je naam, en de bijbehorende schema's.",
+        "<strong>Google</strong>: je Google-accounts en wat Nessie daarin mag benaderen.",
+        "<strong>Gekoppelde accounts</strong>: je e-mail-, chat-, projecttool-, browser-, AI- en app-accounts.",
+        "<strong>Jouw computers</strong>: de computers die je hebt verbonden. Zie <computers>Nessie Computer</computers>.",
+        "<strong>Beveiliging</strong>: je toegangssleutels, sessies en de programma's die als jou zijn aangemeld."
+      ],
+      "after": [
+        "Een gast van een team ziet <strong>Google</strong>, <strong>Gekoppelde accounts</strong> of <strong>Jouw computers</strong> niet."
       ]
     },
     "appearance": {
       "title": "Wijzigen hoe Nessie eruitziet",
       "items": [
-        "Open <strong>Je instellingen</strong> → <strong>Uiterlijk</strong> → <strong>Kleuren</strong> om een <strong>Thema</strong> voor je account te kiezen.",
-        "Het thema <strong>Classic</strong> volgt de weergave-instelling van je telefoon: antraciet in de donkere modus en wit in de lichte modus.",
+        "Open <strong>Jouw instellingen</strong> → <strong>Uiterlijk</strong> → <strong>Kleuren</strong> om een <strong>Thema</strong> voor je account te kiezen. Zie <themes>Een thema kiezen</themes>.",
         "Kies onder <strong>Stijlen</strong> je <strong>Tekstgrootte</strong> of <strong>Navigatiestijl</strong>. <strong>Klassiek</strong> toont de gesprekken van een agent naast de chat. <strong>Structuur</strong> toont ze onder de agent in het linkermenu en opent documenten als een structuur.",
         "Wijzig waar de app dit ondersteunt het <strong>Apppictogram</strong> onder <strong>Stijlen</strong>.",
         "Open je accountmenu en kies <strong>Taal</strong> om de taal van Nessie te wijzigen."
       ],
       "after": [
-        "<strong>Agentportretten</strong> toont de portretinstellingen van het team. Eigenaren en beheerders van de organisatie kunnen die voor het team wijzigen."
+        "<strong>Agentportretten</strong> bepaalt hoe de agents van je team worden getekend. Zie <portraits>agentportretten</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Open <strong>Je instellingen</strong> → <strong>Meldingen</strong>. Dezelfde bediening staat bij <strong>Profiel</strong>. Wijzigingen worden meteen opgeslagen."
       ],
       "items": [
-        "Gebruik onder <strong>Push</strong> <strong>Push ingeschakeld</strong> om de bezorging te regelen. Kies onder <strong>Breng me op de hoogte van</strong> de soorten die je wilt, zoals <strong>Kanaalberichten</strong> of <strong>Vermeldingen</strong>. Schakel <strong>Berichttekst tonen</strong> uit om berichttekst uit pushmeldingen te houden. Bij meldingen van privéberichten verschijnt de gespreksnaam alleen als die afwijkt van de naam van de afzender.",
+        "Gebruik onder <strong>Push</strong> de optie <strong>Push ingeschakeld</strong> om de levering te bepalen, en kies soorten onder <strong>Stuur me meldingen over</strong>. Zie <kinds>wat elk soort verstuurt</kinds>.",
+        "Zet <strong>Berichttekst tonen</strong> uit om berichttekst uit pushmeldingen te houden. Meldingen van directe berichten tonen alleen de gespreksnaam als die afwijkt van de naam van de afzender.",
         "Als berichttekst wordt getoond, kunnen meldingen voor antwoorden van meer dan 20 woorden een samenvatting van één regel van de agent tonen. Bij kortere antwoorden zie je de berichttekst.",
         "Schakel <strong>Stille uren</strong> in en kies <strong>Start</strong>, <strong>Einde</strong> en <strong>Tijdzone</strong> om de bezorging volgens een schema stil te zetten.",
         "Gebruik voor een pauze op al je Nessie-apparaten <strong>Focusmodus</strong> → <strong>Afleiding pauzeren</strong>. Hiermee pauzeer je pushmeldingen, appbadges en nadruk op ongelezen totdat je de optie uitschakelt.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Een Microsoft-agenda koppelen",
       "text": [
-        "Je agenda kan van Google of Microsoft zijn. Een Google-agenda koppel je onder <strong>Agenda & Meet</strong>. Voor Microsoft:"
+        "Je agenda kan van Google of van Microsoft zijn. Een Google-agenda koppel je via <googleGuide>Jouw instellingen → Google</googleGuide>. Voor Microsoft:"
       ],
       "steps": [
         "Klik onder <strong>E-mail</strong> op <strong>Mailbox koppelen</strong>, kies <strong>Microsoft</strong> en meld je aan. Het account is gekoppeld voor e-mail.",
@@ -150,6 +156,9 @@
       "title": "Toegangssleutels",
       "text": [
         "<strong>Beveiliging</strong> → <strong>Toegangssleutels</strong> toont de sleutels en inloggegevens die voor integraties zijn opgeslagen: die van jou en die van de organisatie, het team waarin je werkt en zijn projecten. Hun waarden blijven in de kluis."
+      ],
+      "after": [
+        "Om een sleutel toe te voegen, in te trekken of te beperken, zie <security>Beveiliging en inloggen</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Je kleur, hoe agents je noemen en wat je team van je agenda ziet, gelden in één organisatie. In een andere organisatie kies je opnieuw.",
         "Een Google- of Microsoft-account hoort bij het team waarin je het hebt gekoppeld."
+      ]
+    },
+    "photo": {
+      "title": "Je profielfoto wijzigen",
+      "steps": [
+        "Open <strong>Jouw instellingen</strong> → <strong>Profiel</strong>.",
+        "Tik onder <strong>Profielfoto</strong> op <strong>Foto uploaden</strong> of <strong>Foto vervangen</strong> en kies een PNG-, JPG- of WebP-bestand van maximaal 5 MB.",
+        "Sleep de afbeelding om hem te verplaatsen en gebruik de schuifregelaar om in of uit te zoomen. Tik op <strong>Foto opslaan</strong>."
+      ],
+      "after": [
+        "Tik op <strong>Verwijderen</strong> om je foto weg te halen.",
+        "Als je met UnlikeOtherAI aanmeldt, bewaart die je foto, dus een wijziging hier geldt overal waar je dat account gebruikt."
+      ]
+    },
+    "telephone": {
+      "title": "Je telefoonnummer toevoegen",
+      "text": [
+        "<strong>Telefoonnummer</strong> staat bij <strong>Profiel</strong> als je met UnlikeOtherAI aanmeldt. Gasten hebben het niet."
+      ],
+      "steps": [
+        "Typ je nummer met de landcode, zoals +44, en tik op <strong>Nummer opslaan</strong>.",
+        "Als je team een sms-nummer in hetzelfde land heeft, stuurt Nessie je een sms met een code. Komt er geen, tik dan op <strong>Mijn nummer verifiëren</strong>.",
+        "Typ de <strong>Zescijferige code</strong> en tik op <strong>Code bevestigen</strong>. Het nummer staat daarna als <strong>Geverifieerd</strong>."
+      ],
+      "after": [
+        "<strong>Zichtbaar voor collega's</strong> bepaalt of je team het nummer ziet. Wanneer je een geverifieerd nummer wijzigt, blijft het oude actief tot je het nieuwe hebt geverifieerd."
+      ]
+    },
+    "status": {
+      "title": "Je status instellen",
+      "text": [
+        "Een status zegt wat je aan het doen bent. De afbeelding ervan verschijnt naast je naam, en hij is van jou in alle teams van één organisatie."
+      ],
+      "steps": [
+        "Open je accountmenu en kies <strong>Een status instellen</strong>, of <strong>Statussen bewerken</strong> zodra je er een hebt. Je kunt ook <strong>Jouw instellingen</strong> → <strong>Status</strong> openen.",
+        "Voor een veelgebruikte status tik je naast <strong>Snel toevoegen</strong> op <strong>In vergadering</strong>, <strong>Ziek</strong> of <strong>Vakantie</strong>. Hij wordt aangemaakt en ingeschakeld.",
+        "Voor een eigen status tik je op <strong>Nieuwe status</strong>, kies je een <strong>Icoon</strong>, typ je een <strong>Label</strong> en tik je op <strong>Status toevoegen</strong>.",
+        "Kies op de pagina van de status bij <strong>Automatisch wissen</strong>: <strong>Nooit</strong>, of een tijd van 15 minuten tot 24 uur. Een nieuwe status wordt ingesteld om na 1 uur te worden gewist.",
+        "Zet <strong>Actief</strong> aan om hem te tonen."
+      ],
+      "after": [
+        "Er kan maar één status tegelijk aan staan. Je statussen staan ook in het accountmenu: selecteer er een om hem te tonen, of gebruik <strong>Status wissen</strong> om hem te verwijderen."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Een status volgens een schema aanzetten",
+      "steps": [
+        "Open de status en tik op <strong>Schema toevoegen</strong>.",
+        "Kies een <strong>Type</strong>. Bij <strong>Wekelijks</strong> kies je de dagen, een <strong>Begintijd</strong>, een <strong>Eindtijd</strong> en een <strong>Tijdzone</strong>. Bij <strong>Datumbereik</strong> vul je in wanneer hij <strong>Begint</strong> en <strong>Eindigt</strong>.",
+        "Tik op <strong>Schema toevoegen</strong>."
+      ],
+      "after": [
+        "De status zet zichzelf aan op het geplande moment. Hem met de hand uitzetten stopt een schema dat loopt niet."
+      ]
+    },
+    "availability": {
+      "title": "Laten zien of je beschikbaar bent",
+      "text": [
+        "Je accountmenu toont je beschikbaarheid: <strong>Actief</strong>, <strong>Weg</strong> of <strong>Offline</strong>. Kies een van de drie instellingen eronder."
+      ],
+      "terms": [
+        {
+          "term": "Automatisch",
+          "meaning": "Nessie beslist. Je staat als weg vermeld na vijf minuten zonder activiteit, of terwijl Nessie op de achtergrond verborgen is."
+        },
+        {
+          "term": "Actief",
+          "meaning": "Je staat als actief vermeld zolang Nessie verbonden is, of je het nu gebruikt of niet."
+        },
+        {
+          "term": "Weg",
+          "meaning": "Je staat als weg vermeld tot je iets anders kiest."
+        }
+      ],
+      "after": [
+        "Wanneer Nessie is gesloten of de verbinding is verloren, sta je als offline vermeld, wat je ook hebt gekozen."
+      ]
+    },
+    "themes": {
+      "title": "Een thema kiezen",
+      "text": [
+        "Selecteer onder <strong>Uiterlijk</strong> → <strong>Kleuren</strong> een thema. <strong>Teamstandaard gebruiken</strong> volgt wat je team of organisatie heeft ingesteld; een thema dat je zelf kiest, gaat voor op die standaard."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Marineblauwe navigatie rond een wit werkvlak."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Warme zandkleurige vlakken met terracotta bedieningselementen."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Pruimkleurige navigatie naast een bijna witte pagina. Op een telefoon volgt het in plaats daarvan het uiterlijk van de telefoon: een antracieten achtergrond in de donkere modus en een witte in de lichte modus."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Neutrale leisteenkleurige vlakken met een duidelijk blauw accent."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Lichte vlakken, donkere tekst en blauwe accenten."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Witte vlakken met zwarte en grijze bedieningselementen."
+        },
+        {
+          "term": "Forest, Ocean, Sunset, Rose en Graphite",
+          "meaning": "Donkere thema's in groen, turquoise, oranje, pruim en grijs."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Maximale scheiding tussen tekst, bedieningselementen en vlakken."
+        },
+        {
+          "term": "System",
+          "meaning": "Volgt de lichte of donkere instelling van je apparaat."
+        }
+      ],
+      "after": [
+        "Als je organisatie eigen kleuren heeft, of iemand een thema heeft geüpload, staan die in dezelfde lijst. Kleuren van de organisatie stel je in bij <teams>Teams en je organisatie</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Je eigen thema uploaden",
+      "text": [
+        "Teambeheerders kunnen thema's voor hun team toevoegen. Beheerders van de organisatie kunnen ze voor een team of voor de hele organisatie toevoegen."
+      ],
+      "steps": [
+        "Tik bij <strong>Kleuren</strong> op <strong>Eigen thema uploaden</strong>.",
+        "Heb je een beginpunt nodig, tik dan op <strong>Voorbeeld downloaden</strong> en bewerk het bestand dat erin zit.",
+        "Kies je <strong>ZIP-bestand</strong>. Het mag maximaal 128 KiB zijn. Nessie toont de naam en kleuren van het thema, of zegt wat er mis is met het bestand.",
+        "Kies onder <strong>Beschikbaar voor</strong> <strong>Dit team</strong> of <strong>Organisatie</strong>. Zet <strong>Als standaard instellen</strong> aan als mensen die geen thema hebben gekozen het moeten krijgen.",
+        "Tik op <strong>Uploaden</strong>."
+      ],
+      "after": [
+        "Om de standaard later te wijzigen, kies je die bij <strong>Standaardthema</strong>. Beheer je beide niveaus, dan bepaalt <strong>Standaard voor</strong> welk van de twee je instelt, en de standaard van een team gaat voor op die van de organisatie.",
+        "Om een geüpload thema te verwijderen, tik je op de verwijderknop in de rij en bevestig je. Wie het gebruikt, krijgt de teamstandaard."
+      ]
+    },
+    "portraits": {
+      "title": "Kiezen hoe agentportretten eruitzien",
+      "text": [
+        "Onder <strong>Uiterlijk</strong> → <strong>Agentportretten</strong> kiezen eigenaren en beheerders van de organisatie de <strong>Portretstijl</strong> voor een team. Alle anderen kunnen zien welke stijl wordt gebruikt."
+      ],
+      "items": [
+        "De stijlen zijn <strong>Vriendelijke professionals</strong>, <strong>Fotorealistische professionals</strong>, <strong>Bosgidsen</strong>, <strong>Retro-helpers</strong>, <strong>Betoverd bureau</strong>, <strong>Kleine Nessies</strong> en <strong>Volledig op maat</strong>.",
+        "Bij <strong>Volledig op maat</strong> beschrijf je je stijl in maximaal 200 tekens.",
+        "Eigenaren en beheerders zien ook een stijl <strong>Voor de hele organisatie</strong>. De keuze van een team gaat voor, tenzij <strong>Dezelfde stijl voor elk team</strong> aan staat.",
+        "Bij het wijzigen van de stijl wordt aangeboden bestaande portretten opnieuw te tekenen. Overschakelen naar een kant-en-klaar portret is gratis; elke nieuwe tekening wordt aan je team in rekening gebracht, en geüploade afbeeldingen blijven zoals ze zijn."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Waarover je een melding kunt krijgen",
+      "text": [
+        "Elk soort staat standaard aan."
+      ],
+      "terms": [
+        {
+          "term": "Kanaalberichten",
+          "meaning": "Nieuwe berichten in kanalen waar je lid van bent."
+        },
+        {
+          "term": "Vermeldingen",
+          "meaning": "Berichten die je met @ noemen."
+        },
+        {
+          "term": "Budgetmeldingen",
+          "meaning": "Een budget dat zijn waarschuwingsniveau bereikt. Alleen eigenaren en beheerders van de organisatie zien deze schakelaar."
+        },
+        {
+          "term": "Mislukte geplande taken",
+          "meaning": "Een geplande taak die is gestopt met draaien en aandacht nodig heeft."
+        },
+        {
+          "term": "Toegewezen werk",
+          "meaning": "Projectwerk dat een ander aan jou heeft toegewezen."
+        },
+        {
+          "term": "Gepubliceerde kennis",
+          "meaning": "Kennispagina's die nieuw zijn gepubliceerd waar je toegang toe hebt."
+        },
+        {
+          "term": "Clients die aandacht nodig hebben",
+          "meaning": "Een Clients-kanaal moet opnieuw worden verbonden, een agent heeft hulp nodig bij een klant, of automatische antwoorden zijn gepauzeerd."
+        },
+        {
+          "term": "Codeersessies",
+          "meaning": "Een codeersessie op je eigen computer wacht op je antwoord, rondt zijn beurt af, mislukt of sluit."
+        }
+      ],
+      "after": [
+        "Nessie slaat een melding alleen over wanneer de app in focus is en al precies dat gesprek of die pagina toont. Elders in Nessie krijg je een banner, en je geregistreerde apparaten krijgen de systeemmelding.",
+        "Een gedempt gesprek stuurt geen push, ook niet als je wordt genoemd. De melding verschijnt nog steeds in je bel. Aankondigingen die beheerders als verplicht markeren, bereiken je ook uit een gedempt gesprek; zie <channels>Kanalen en directe berichten</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Meldingen over mensen die je begeleidt",
+      "text": [
+        "Teambeheerders zien ook <strong>Leden onder toezicht</strong> bij <strong>Meldingen</strong>. Kies welke van <strong>Verdriet</strong>, <strong>Jouw richtlijnen</strong> en <strong>Een regel omzeilen</strong> je waarschuwen. Meldingen over <strong>Veiligheid</strong> staan altijd aan.",
+        "Zie <supervision>wat elke melding betekent</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Je gekoppelde accounts",
+      "text": [
+        "<strong>Gekoppelde accounts</strong> toont de logins die je bij andere diensten hebt, met één tabblad per doel. Google heeft een eigen pagina, <strong>Google</strong>; zie <googleGuide>Google Workspace koppelen</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "E-mail",
+          "meaning": "Je e-mail- en agendaaccounts die geen Google zijn, en wat je team van je agenda ziet."
+        },
+        {
+          "term": "Chat",
+          "meaning": "Je Slack-koppeling."
+        },
+        {
+          "term": "Projecttools",
+          "meaning": "Accounts waarmee de ticket- en codetools van je projecten inloggen."
+        },
+        {
+          "term": "Browsers",
+          "meaning": "De <browsers>browser in de cloud</browsers> die je agents gebruiken, en de sites waarop je ze hebt aangemeld."
+        },
+        {
+          "term": "Aanbieder van AI-inferentie",
+          "meaning": "Een AI-abonnement dat je al betaalt, of een <localModels>model op je eigen computer</localModels>, waarop de agents die je bezit draaien."
+        },
+        {
+          "term": "Apps",
+          "meaning": "Apps die je voor jezelf hebt gekoppeld, die elke agent met wie je praat voor jou mag gebruiken."
+        }
+      ],
+      "after": [
+        "Open een account om <strong>Agents met toegang</strong>, <strong>Toegang controleren</strong> en <strong>Gebruikt in</strong> te zien, waarin staat wat stopt met werken als het account wegvalt. Bij Slack-, Microsoft- en Google-accounts kun je ook <strong>Opnieuw synchroniseren</strong>, <strong>Verbinding verbreken</strong> of <strong>Geïmporteerde gegevens verwijderen</strong> kiezen. Wat is geïmporteerd, blijft staan tot je het verwijdert."
+      ]
+    },
+    "accountStatus": {
+      "title": "Wat de status van een account betekent",
+      "terms": [
+        {
+          "term": "Verbonden",
+          "meaning": "Werkt."
+        },
+        {
+          "term": "Aandacht nodig",
+          "meaning": "Er is iets gestopt, zoals een verlopen aanmelding of een abonnement dat zijn quotum heeft bereikt. De zin ernaast zegt wat je moet doen."
+        },
+        {
+          "term": "Niet afgerond",
+          "meaning": "Je bent begonnen een app te koppelen en hebt het aanmelden niet afgemaakt."
+        },
+        {
+          "term": "Uitgeschakeld",
+          "meaning": "Losgekoppeld of uitgezet. Niets gebruikt het totdat het weer is ingeschakeld of opnieuw is verbonden."
+        },
+        {
+          "term": "Fout",
+          "meaning": "Het is mislukt. Volg de zin ernaast, meestal door opnieuw te synchroniseren of opnieuw te verbinden."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Help Nessie te verbeteren",
+      "text": [
+        "Onderaan <strong>Profiel</strong>, waar je Nessie productaantallen verzamelt, staat één schakelaar onder <strong>Help Nessie te verbeteren</strong>: <strong>Productaantallen delen</strong>. Die staat standaard aan en geldt voor de browser of app die je gebruikt."
+      ],
+      "items": [
+        "Geteld worden: geopende onderdelen, actieve tijd, voltooide of mislukte verzonden berichten, aanmaken van taken en documenten, platform en ongeveer land.",
+        "Niet opgenomen: namen, account- of apparaatidentificaties, berichttekst, documenttitels, paginaadressen of nauwkeurige locatie.",
+        "Uitschakelen wist de aantallen die nog niet zijn verstuurd. Dagtotalen die al zijn samengevoegd, kunnen niet voor één persoon worden verwijderd."
       ]
     }
   }

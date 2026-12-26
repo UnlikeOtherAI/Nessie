@@ -56,7 +56,7 @@
       "title": "Waar je het vindt",
       "items": [
         "<strong>Admin</strong> in het linkermenu → <strong>Mensen</strong>.",
-        "<strong>Admin</strong> → <strong>Overzicht</strong>: als er uitnodigingen openstaan, opent hun rij Mensen op <strong>Openstaande uitnodigingen</strong>."
+        "<strong>Admin</strong> → <strong>Mensen</strong> → <strong>Overzicht</strong> onder <strong>Personen en organisatie</strong>: wanneer er uitnodigingen wachten, opent hun rij Mensen op <strong>Openstaande uitnodigingen</strong>."
       ],
       "after": [
         "De pagina toont altijd het team waarin je werkt. Wil je de mensen van een ander team zien, wissel dan met de teamwisselaar naar dat team en open Mensen opnieuw."
@@ -142,6 +142,8 @@
       "items": [
         "<strong>Eigenaar</strong> en <strong>Beheerder</strong> zijn beheerrollen. Eigenaren en beheerders van de organisatie kunnen de organisatie beheren en bij gehoste facturering de betalingen regelen. Een teambeheerrol geldt voor dat team.",
         "<strong>Lid</strong> is de gewone rol voor iemand die in het team werkt. <strong>Kijker</strong>, waar die wordt aangeboden, geeft beperktere toegang.",
+        "Eigenaren en beheerders van de organisatie hebben dezelfde beheerrechten. Alleen de eigenaar kan het <handOver>eigendom overdragen</handOver>. De eigenaar kan op de gewone manier niet worden verwijderd, gedeactiveerd of een andere rol krijgen.",
+        "Een <strong>Gast</strong> is iemand van buiten het team die alleen in gekozen projecten werkt. Zie <guests>Een gast uitnodigen</guests>.",
         "<strong>Organisatiebreed</strong> teams bevatten iedereen in de organisatie, ook toekomstige leden. Hun eigenaren en beheerders komen uit de organisatie, dus Mensen heeft voor dat team geen afzonderlijke ledenlijst."
       ],
       "after": [
@@ -377,8 +379,95 @@
     },
     "enterprise": {
       "title": "Een eigen teamadres gebruiken",
+      "text": [
+        "Eigenaren en beheerders van de organisatie kunnen een domein dat zij bezitten naar één team laten verwijzen, op een Nessie die mensen aanmeldt met UnlikeOtherAI. Zie <ownAddress>Je eigen teamadres gebruiken</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemen met inloggen",
+      "text": [
+        "Wanneer Nessie je uitlogt of je niet binnenlaat, staat in de melding waarom."
+      ],
+      "terms": [
+        {
+          "term": "Dit apparaat is uitgelogd",
+          "meaning": "Iemand heeft deze sessie beëindigd, misschien jij vanaf een ander apparaat. Log opnieuw in. Zie <sessions>Een apparaat uitloggen</sessions>."
+        },
+        {
+          "term": "Je toegang tot dit team kon niet worden bevestigd",
+          "meaning": "De inlogdienst kon je toegang niet bevestigen. Log opnieuw in."
+        },
+        {
+          "term": "Je toegang tot deze organisatie is uitgeschakeld",
+          "meaning": "Vraag een van de eigenaren of beheerders om hem weer in te schakelen, of log in met een ander account."
+        },
+        {
+          "term": "Je bent geen lid meer van deze organisatie",
+          "meaning": "Je inlogdienst vermeldt je niet langer als lid. Vraag een eigenaar of beheerder van de organisatie."
+        },
+        {
+          "term": "Inloggen is geannuleerd, of het inloggen is verlopen",
+          "meaning": "Begin opnieuw met inloggen."
+        },
+        {
+          "term": "Toegang tot dit team is niet verleend",
+          "meaning": "Vraag de teambeheerder."
+        },
+        {
+          "term": "We kunnen de teamtoegang nu niet controleren, of de inlogdienst heeft niet geantwoord",
+          "meaning": "Wacht even en probeer het opnieuw."
+        },
+        {
+          "term": "Dit team vraagt om een andere verificatie bij het inloggen",
+          "meaning": "Log voor dat team opnieuw in."
+        },
+        {
+          "term": "Niet meer ingelogd op dit apparaat",
+          "meaning": "Voeg het account opnieuw toe met <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Als de melding zegt dat de app het inloggen van je organisatie niet kan afronden, open dan de inloglink van je organisatie in een webbrowser."
+      ]
+    },
+    "approval": {
+      "title": "Uitnodigingen die op goedkeuring wachten",
+      "text": [
+        "Sommige organisaties vereisen dat een beheerder een uitnodiging goedkeurt. Die toont dan <strong>Wacht op goedkeuring door een organisatiebeheerder.</strong> en kan vanuit Nessie niet opnieuw worden verstuurd of geannuleerd.",
+        "De goedkeuring wordt gegeven bij je inlogprovider, niet in Nessie. De pagina <strong>Overzicht</strong> toont hoeveel uitnodigingen erop wachten."
+      ]
+    },
+    "handOver": {
+      "title": "Eigendom overdragen",
+      "text": [
+        "Alleen de eigenaar kan dit doen, en alleen naar een actief persoon."
+      ],
       "steps": [
-        "Sla onder Admin → Enterprise je domein op, voeg de getoonde DNS-records toe en test de DNS-instellingen. Het oorspronkelijke teamadres blijft werken."
+        "Open <strong>Admin</strong> → <strong>Mensen</strong> → <strong>Iedereen in de organisatie</strong>.",
+        "Open de persoon die eigenaar wordt en druk op <strong>Eigendom overdragen</strong>.",
+        "Lees de vraag en druk nogmaals op <strong>Eigendom overdragen</strong>."
+      ],
+      "after": [
+        "De persoon wordt eigenaar van de organisatie. Jij wordt <strong>Admin</strong> en behoudt dezelfde beheertoegang."
+      ]
+    },
+    "notConnected": {
+      "title": "Een team dat niet is gekoppeld",
+      "text": [
+        "Als een team niet langer is gekoppeld aan je inlogprovider, kunnen de leden niet worden weergegeven en kan het team niet worden geopend. Opnieuw inloggen helpt niet.",
+        "Er is in Nessie geen knop om het opnieuw te koppelen. Een beheerder moet het team opnieuw aanmaken bij je inlogprovider."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Automatische toegang beheren",
+      "items": [
+        "Zet <strong>Mensen automatisch toevoegen</strong> uit om alle domeinen tegelijk te pauzeren. Bevestig met <strong>Toevoegen pauzeren</strong>.",
+        "Een domein toont <strong>Wacht op DNS</strong>, <strong>Geverifieerd, nog niet aan</strong>, <strong>Aan</strong>, <strong>Gepauzeerd</strong> of <strong>Vrijgegeven</strong>. Persoonlijke e-mailproviders kunnen niet worden gebruikt, en elk subdomein wordt apart geverifieerd.",
+        "Als een DNS-record niet meer werkt, druk dan op <strong>Een nieuw record aanmaken</strong>.",
+        "Druk op <strong>Mensen die er al zijn toevoegen</strong> om passende mensen toe te voegen die eerder zijn gekomen. De run toont hoeveel er zijn gecontroleerd, gevonden, toegevoegd, al toegang hadden of mislukten. <strong>Toevoegen stoppen</strong> beëindigt hem en <strong>Opnieuw uitvoeren</strong> herhaalt hem.",
+        "Als je inlogprovider de beheerder die een domein heeft ingesteld niet langer accepteert, druk dan op <strong>Opnieuw autoriseren</strong>, gevolgd door de teamnaam.",
+        "<strong>Domein verwijderen</strong> stopt de regel. Mensen behouden hun toegang, en je kunt het domein opnieuw toevoegen.",
+        "Een beheerder van één team kan <strong>Mensen uit dit domein aan dit team toevoegen</strong> aanzetten."
       ]
     }
   }

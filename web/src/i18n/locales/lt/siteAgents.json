@@ -16,6 +16,7 @@
   "start": {
     "title": "Pradžia",
     "text": "Nessie Admin atidarykite pasirinktos komandos Svetainės agentus, užregistruokite tikslų saugų svetainės šaltinį ir nukopijuokite jos diegimo skriptą. Pridėkite tą vieną skriptą į svetainę, kad būtų rodomas pokalbis. Nessie naudoja tą pačią integraciją savo Pagalbos skydelyje, kur žmonės gali perjungti puslapio pagalbą ir Pokalbį.",
-    "setUp": "Nustatyti svetainės agentą"
+    "setUp": "Nustatyti svetainės agentą",
+    "guide": "Perskaitykite <guide>kaip nustatyti ir paleisti svetainės agentą</guide>."
   }
 }

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du ansluter Claude till Nessie, väljer vad den får göra, frågar den vilka projekt ditt team har och låter den skapa ett ärende. Du får också veta var du kopplar från den."
+    ],
+    "items": [
+      "Ett Nessie-konto i ett team som har minst ett projekt vars tavla du får ändra. Om du inte har något, gör <project>ditt första projekt</project> först.",
+      "Ett Claude-konto som låter dig lägga till en anslutning. På ett Team- eller Enterprise-abonnemang lägger en ägare till den för alla; se <claude>ansluta Claude</claude>.",
+      "En organisation som tillåter anslutna program. Dess administratörer kan <organisation>stänga av detta</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Lägg till Nessie i Claude",
+    "steps": [
+      "I Claude på webben eller i Claude Desktop, öppna Anpassa › Anslutningar, välj Lägg till och välj alternativet för anpassad webbanslutning. Claude visar ett formulär för den nya anslutningen.",
+      "Namnge den Nessie, ange adressen som visas under dessa steg som dess URL och välj Fortsätt. Claude visar de inställningar den hittade.",
+      "Välj Logga in nu och Registrera automatiskt för OAuth-klienten, och slutför tillägget av anslutningen. Din webbläsare öppnar Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Tillåt anslutningen i Nessie",
+    "steps": [
+      "Om Nessie frågar var anslutningen ska granskas, välj <strong>Fortsätt i webbläsaren</strong>, och logga in om du blir ombedd.",
+      "Om du ser <strong>Vilket team vill du ansluta?</strong>, välj teamet som har ditt projekt. Fönstret <strong>Anslut ett program</strong> öppnas.",
+      "Kontrollera kontot, teamet och adressen du återvänder till, och att behörigheterna inkluderar <strong>Läs tavlor</strong> och <strong>Ändra tavlor</strong>. Lämna de andra valen som de är.",
+      "Välj <strong>Tillåt</strong>. Du återvänder till Claude, som nu har Nessie som anslutning."
+    ],
+    "after": [
+      "Tillåt en anslutning bara när du just har startat den själv. Claude kan då göra i det här teamet det ditt eget konto kan göra, inom behörigheterna på den skärmen."
+    ]
+  },
+  "ask": {
+    "title": "3. Fråga om ditt teams arbete",
+    "steps": [
+      "Starta en ny chatt i Claude och skicka “List my Nessie projects”. Om Claude frågar innan det använder ett verktyg, tillåt det. Svaret anger de projekt du kan se i teamet."
+    ]
+  },
+  "change": {
+    "title": "4. Låt Claude skapa ett ärende",
+    "steps": [
+      "I samma chatt, skicka “Create a ticket called Book the window cleaner in the Shop refit project”, med namnet på ett av dina egna projekt. Claude säger vilket ärende den skapade.",
+      "I Nessie, öppna det projektets tavla. Det nya ärendet finns där, och ditt team ser det som vilket annat som helst."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Hitta var du kopplar från den",
+    "steps": [
+      "I Nessie, öppna kontomenyn, välj <strong>Dina inställningar</strong> › <strong>Säkerhet</strong> och välj <strong>Nessie MCP</strong>. Listan har rubriken <strong>Program inloggade som dig</strong>.",
+      "Hitta Claude i listan. <strong>Återkalla</strong> på dess rad avslutar dess åtkomst direkt, utan att fråga igen, så tryck bara på den när du vill koppla från."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Ärendet finns på projektets tavla, och Claude visas under <strong>Program inloggade som dig</strong> som <strong>Aktiv</strong>.",
+      "Om Nessie säger <strong>Den här anslutningsbegäran har gått ut eller redan besvarats.</strong>, har godkännandeskärmen väntat i mer än tio minuter eller redan använts. Börja om från Claude. Om Claude säger att en behörighet saknas, återkalla anslutningen, anslut igen och markera den behörigheten. Se <trouble>om något går fel</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Nästa steg",
+    "items": [
+      "Se <can>vad en ansluten app kan göra</can>.",
+      "Anslut <chatgpt>ChatGPT</chatgpt> i stället, eller också.",
+      "<teams>Lägg till ett annat team</teams> i anslutningen."
+    ]
+  }
+}

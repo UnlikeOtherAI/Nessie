@@ -56,7 +56,7 @@
       "title": "Nerede bulunur",
       "items": [
         "Sol menüde <strong>Yönetici</strong> → <strong>Kişiler</strong>.",
-        "<strong>Yönetici</strong> → <strong>Genel Bakış</strong>: bekleyen davetler olduğunda, satırları Kişiler sayfasını <strong>Bekleyen davetler</strong> sekmesinde açar."
+        "<strong>Yönetici</strong> → <strong>Kişiler</strong> → <strong>Genel bakış</strong>, <strong>Kişiler ve kuruluş</strong> altında: davetler beklediğinde satırı Kişiler’i <strong>Bekleyen davetler</strong> ile açar."
       ],
       "after": [
         "Sayfa her zaman içinde çalıştığınız ekibi gösterir. Başka bir ekibin kişilerini görmek için ekip değiştiriciyle o ekibe geçin ve Kişiler'i yeniden açın."
@@ -142,6 +142,8 @@
       "items": [
         "<strong>sahip</strong> ve <strong>yönetici</strong> olur management roles. Organisation sahipler ve yöneticiler ebilir administer kuruluş ve, for hosted billing, yönet its payments. A ekip management rol applies içiçinde that ekip.",
         "<strong>Member</strong> olur ordinary rol for someone çalışıyor içinde ekip. <strong>Viewer</strong>, where offered, grants more limited erişim.",
+        "Kuruluş sahipleri ve yöneticilerinin yönetim yetkileri aynıdır. Yalnızca sahip <handOver>sahipliği devredebilir</handOver>. Sahip, olağan yollarla kaldırılamaz, pasifleştirilemez ya da başka bir role atanamaz.",
+        "<strong>Misafir</strong>, ekip dışından ve yalnızca seçilen projelerde çalışan biridir. Bkz. <guests>Misafir davet edin</guests>.",
         "<strong>Organisation-wide</strong> teams içer everyone içinde kuruluş, including future members. Their sahipler ve yöneticiler come şuradan kuruluş, so kişiler has no separate membership list for that ekip."
       ],
       "after": [
@@ -377,8 +379,95 @@
     },
     "enterprise": {
       "title": "Ekibiniz için kendi adresinizi kullanın",
+      "text": [
+        "Kuruluş sahipleri ve yöneticileri, UnlikeOtherAI ile oturum açtıran bir Nessie’de, sahip oldukları bir alan adını tek bir ekibe yönlendirebilir. Bkz. <ownAddress>Kendi ekip adresinizi kullanın</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Oturum açma sorunları",
+      "text": [
+        "Nessie sizi oturumdan çıkardığında ya da içeri almadığında, mesaj nedenini söyler."
+      ],
+      "terms": [
+        {
+          "term": "Bu cihazın oturumu kapatıldı",
+          "meaning": "Bu oturumu biri sonlandırdı, belki başka bir cihazdan siz. Yeniden oturum açın. Bkz. <sessions>Bir cihazın oturumunu kapatın</sessions>."
+        },
+        {
+          "term": "Bu ekipteki erişiminiz doğrulanamadı",
+          "meaning": "Oturum açma hizmeti erişiminizi doğrulayamadı. Yeniden oturum açın."
+        },
+        {
+          "term": "Bu kuruluşa erişiminiz kapatıldı",
+          "meaning": "Sahiplerinden ya da yöneticilerinden birinden yeniden açmasını isteyin ya da başka bir hesapla oturum açın."
+        },
+        {
+          "term": "Artık bu kuruluşun üyesi değilsiniz",
+          "meaning": "Oturum açma hizmetiniz sizi artık üye olarak listelemiyor. Kuruluşun bir sahibine ya da yöneticisine sorun."
+        },
+        {
+          "term": "Oturum açma iptal edildi ya da oturum açma süresi doldu",
+          "meaning": "Yeniden oturum açmaya başlayın."
+        },
+        {
+          "term": "Bu ekibe erişim verilmedi",
+          "meaning": "Ekip yöneticisine sorun."
+        },
+        {
+          "term": "Şu anda ekip erişimini denetleyemiyoruz ya da oturum açma hizmeti yanıt vermedi",
+          "meaning": "Bir süre bekleyip yeniden deneyin."
+        },
+        {
+          "term": "Bu ekip başka bir oturum açma doğrulaması istiyor",
+          "meaning": "O ekip için yeniden oturum açın."
+        },
+        {
+          "term": "Bu cihazda artık oturum açık değil",
+          "meaning": "Hesabı <strong>+</strong> ile yeniden ekleyin."
+        }
+      ],
+      "after": [
+        "Mesaj, uygulamanın kuruluşunuzun oturum açmasını tamamlayamadığını söylüyorsa, kuruluşunuzun oturum açma bağlantısını bir web tarayıcısında açın."
+      ]
+    },
+    "approval": {
+      "title": "Onay bekleyen davetler",
+      "text": [
+        "Bazı kuruluşlar bir davetin bir yönetici tarafından onaylanmasını ister. Bu davet <strong>Kuruluş yöneticisinin onaylaması bekleniyor.</strong> yazar ve Nessie’den yeniden gönderilemez ya da iptal edilemez.",
+        "Onay, Nessie’de değil, oturum açma sağlayıcınızda verilir. <strong>Genel bakış</strong> sayfası onay bekleyen davet sayısını gösterir."
+      ]
+    },
+    "handOver": {
+      "title": "Sahipliği devredin",
+      "text": [
+        "Bunu yalnızca sahip yapabilir ve yalnızca etkin bir kişiye yapabilir."
+      ],
       "steps": [
-        "Admin → Enterprise bölümünde alan adınızı kaydedin, gösterilen DNS kayıtlarını ekleyin ve DNS ayarlarını test edin. Ekibinizin eski adresi çalışmaya devam eder."
+        "<strong>Yönetici</strong> → <strong>Kişiler</strong> → <strong>Kuruluştaki herkes</strong> yolunu açın.",
+        "Sahip olacak kişiyi açın ve <strong>Sahipliği devret</strong> düğmesine basın.",
+        "Soruyu okuyun ve yeniden <strong>Sahipliği devret</strong> düğmesine basın."
+      ],
+      "after": [
+        "Kişi kuruluşun sahibi olur. Siz bir <strong>Yönetici</strong> olursunuz ve aynı yönetim erişimini korursunuz."
+      ]
+    },
+    "notConnected": {
+      "title": "Bağlı olmayan bir ekip",
+      "text": [
+        "Bir ekip artık oturum açma sağlayıcınıza bağlı değilse, üyeleri listelenemez ve açılamaz. Yeniden oturum açmak yardımcı olmaz.",
+        "Nessie’de bunu yeniden bağlayacak bir düğme yoktur. Bir yöneticinin ekibi oturum açma sağlayıcınızda yeniden oluşturması gerekir."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Otomatik erişimi yönetin",
+      "items": [
+        "Her alan adını aynı anda duraklatmak için <strong>Kişileri otomatik ekle</strong> seçeneğini kapatın. <strong>Kişi eklemeyi duraklat</strong> ile onaylayın.",
+        "Bir alan adı <strong>DNS bekleniyor</strong>, <strong>Doğrulandı, henüz açık değil</strong>, <strong>Açık</strong>, <strong>Duraklatıldı</strong> ya da <strong>Serbest bırakıldı</strong> gösterir. Kişisel e-posta sağlayıcıları kullanılamaz ve her alt alan ayrı ayrı doğrulanır.",
+        "Bir DNS kaydı artık çalışmıyorsa, <strong>Yeni kayıt yayınla</strong> düğmesine basın.",
+        "Daha önce katılmış eşleşen kişileri eklemek için <strong>Zaten buradaki kişileri ekle</strong> düğmesine basın. Çalıştırma, kaç kişinin denetlendiğini, eşleştiğini, eklendiğini, zaten erişimi olduğunu ya da başarısız olduğunu gösterir. <strong>Eklemeyi durdur</strong> bunu sonlandırır, <strong>Yeniden çalıştır</strong> ise tekrarlar.",
+        "Oturum açma sağlayıcınız bir alanı kuran yöneticiyi artık kabul etmiyorsa, <strong>Yeniden yetkilendir</strong> düğmesine ve ardından ekip adına basın.",
+        "<strong>Alanı kaldır</strong> kuralı durdurur. Kişiler erişimlerini korur ve alanı yeniden ekleyebilirsiniz.",
+        "Bir ekibin yöneticisi, <strong>Bu alandan gelen kişileri bu ekibe ekle</strong> seçeneğini açabilir."
       ]
     }
   }

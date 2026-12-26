@@ -1,0 +1,202 @@
+{
+  "intro": "Notaðu þessa síðu til að sjá hvernig fólk og forrit komast inn í Nessie, geyma leynilykla, ljúka setu sem þú þekkir ekki og athuga hvað hefur verið gert í teymi.",
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Opnaðu <strong>Admin</strong> → <strong>Security</strong>.",
+      "Fyrir þína eigin lykla, forrit og setur skaltu opna reikningsvalmyndina → <strong>Stillingarnar þínar</strong> → <strong>Security</strong>."
+    ],
+    "after": [
+      "Allir sjá <strong>Access keys</strong>, <strong>Nessie MCP</strong> og <strong>Virkar lotur</strong>. <strong>Single sign-on</strong>, <strong>Audit log</strong> og <strong>Document sharing</strong> eru fyrir fólk sem sér um stofnunina."
+    ]
+  },
+  "signIn": {
+    "title": "Hvernig innskráning virkar",
+    "text": [
+      "Þegar Nessie skráir fólk inn í gegnum UnlikeOtherAI sér sú þjónusta um lykilorðið þitt og tveggjaþrepa staðfestingu, og þú breytir þeim þar. Uppsetning án hennar heldur eigin reikningum, með lykilorðum sem Nessie geymir.",
+      "Nessie gæti beðið um kóða úr auðkennisforritinu þínu þegar þú sýnir vistaðan lykil. Sjá <showKey>Sýna eða afrita lykil</showKey>. Ef þú kemst ekki inn, sjá <problems>Vandamál við innskráningu</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Athugaðu einfalda innskráningu",
+    "text": [
+      "Eigendur og stjórnendur geta séð hvort stofnunin skráir fólk inn í gegnum eigin auðkenningarveitu. Tengingin er sett upp og breytt í UnlikeOtherAI, ekki í Nessie."
+    ],
+    "steps": [
+      "Opnaðu <strong>Admin</strong> → <strong>Security</strong> → <strong>Single sign-on</strong>.",
+      "Lestu stöðu hverrar tengingar undir <strong>Identity providers</strong>, og regluna undir <strong>Required sign-in</strong>.",
+      "Til að breyta einhverju af þessu ýtir eigandi stofnunarinnar í UnlikeOtherAI á <strong>Manage in UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Krafin innskráning er ein af þremur reglum: fólk getur enn notað aðrar leyfðar aðferðir, fólk með staðfest netfangslén stofnunar verður að nota einfalda innskráningu, eða allir í stofnuninni verða að gera það. Uppsetning sem notar ekki UnlikeOtherAI hefur enga innskráningu fyrir stofnunina."
+    ]
+  },
+  "sessions": {
+    "title": "Skráðu tæki út",
+    "steps": [
+      "Opnaðu <strong>Security</strong> og veldu <strong>Virkar lotur</strong>. Þar eru tækin sem eru innskráð á reikninginn þinn og hvenær hvert þeirra var síðast virkt.",
+      "Finndu tæki sem þú notar ekki eða þekkir ekki og ýttu á <strong>Skrá út</strong>.",
+      "Staðfestu <strong>Sign out this device?</strong>. Það tæki er skráð út strax."
+    ],
+    "after": [
+      "Tækið sem þú notar er merkt <strong>This device</strong>. Til að skrá það tæki út notarðu <strong>Skrá út</strong> í reikningsvalmyndinni."
+    ]
+  },
+  "password": {
+    "title": "Breyttu lykilorðinu þínu",
+    "text": [
+      "Þetta á við um uppsetningar sem halda eigin reikningum. Ef þinn reikningur skráir þig inn í gegnum auðkenningarveitu skaltu breyta lykilorðinu hjá henni."
+    ],
+    "steps": [
+      "Opnaðu <strong>Security</strong> → <strong>Virkar lotur</strong> og finndu <strong>Lykilorð</strong>.",
+      "Sláðu inn <strong>Current password</strong>, síðan <strong>New password</strong> sem er að minnsta kosti 8 stafir, og aftur undir <strong>Confirm new password</strong>.",
+      "Ýttu á <strong>Change password</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Bættu við lykli",
+    "text": [
+      "Aðgangslykill er vistað leyndarmál, eins og aðgangsmerki fyrir þjónustu, sem umboðsmenn geta notað án þess að þú límir það inn í samtal."
+    ],
+    "steps": [
+      "Opnaðu <strong>Security</strong> → <strong>Access keys</strong> og ýttu á <strong>Add a key</strong>.",
+      "Sláðu inn <strong>Leyndarlykill</strong>, heiti leyndarmálsins: hástafir, tölustafir og undirstrik, byrjar á bókstaf. Sláðu síðan inn <strong>Value</strong>.",
+      "Ef það hjálpar skaltu bæta við <strong>User name</strong>, <strong>Web address</strong> og <strong>Note</strong>.",
+      "Undir <strong>Aðgengilegt</strong> velurðu <strong>Bara ég</strong>, <strong>Verkefni</strong>, <strong>Þetta teymi</strong> eða <strong>The whole organisation</strong>.",
+      "Ýttu á <strong>Save secret</strong>."
+    ],
+    "after": [
+      "Aðeins eigandi eða stjórnandi stofnunar getur vistað lykil fyrir verkefni, teymi eða stofnunina. Lykill annarra er vistaður sem þeirra eigin.",
+      "Til að sýna, afrita eða breyta lykli, sjá <showKey>Sýna eða afrita lykil</showKey> og <editKey>Breyta lykli</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Vitaðu hvaða lykill er notaður",
+    "text": [
+      "Sama leyndarlykil er hægt að vista á fleiri en einu stigi. Röðin er stofnun, teymi, verkefni og síðan þinn eigin. Sá sem er sértækastur sigrar.",
+      "Til að stöðva það kveikir eigandi eða stjórnandi á <strong>Prevent overrides</strong> þegar sameiginlegur lykill er vistaður. Þá sigrar víðari lykillinn, og ekki er hægt að bæta við nýjum lykli með sama heiti undir honum."
+    ],
+    "items": [
+      "<strong>Where it comes from</strong> sýnir <strong>Effective</strong> fyrir lykilinn sem er í notkun og <strong>Locked</strong> fyrir þann sem kemur í veg fyrir yfirskrift.",
+      "Daufur lykill er ekki sá sem er í notkun. Dálkurinn segir hvað yfirskrifar hann eða læsir honum."
+    ]
+  },
+  "revoke": {
+    "title": "Afturkallaðu lykil",
+    "steps": [
+      "Finndu lykilinn undir <strong>Access keys</strong> og ýttu á <strong>Revoke</strong>.",
+      "Staðfestu <strong>Revoke this key?</strong> með <strong>Revoke secret</strong>. Lykillinn hættir að virka alls staðar þar sem hann var notaður."
+    ],
+    "after": [
+      "Þú getur afturkallað þína eigin lykla. Eigendur og stjórnendur stofnunar geta afturkallað sameiginlega lykla. Kveiktu á <strong>Show revoked</strong> til að sjá afturkallaða og útrunna lykla."
+    ]
+  },
+  "programs": {
+    "title": "Stýrðu forritum sem skráð eru inn sem þú",
+    "text": [
+      "Forrit eins og ChatGPT, Claude eða kóðunarumboðsmaður getur skráð sig inn sem þú í gegnum Nessie MCP. Það vinnur með þínum aðgangi. Sjá <connect>Tengdu umboðsmanninn þinn við Nessie</connect>."
+    ],
+    "steps": [
+      "Opnaðu <strong>Security</strong> → <strong>Nessie MCP</strong>.",
+      "Lestu <strong>Forrit skráð inn sem þú</strong>: hvert forrit, hvort það er <strong>Virk</strong>, <strong>Útrunnið</strong> eða <strong>Afturkallað</strong>, og hvenær það rennur út.",
+      "Ýttu á forrit til að sjá hvað það getur gert, hvaða teymi og pósthólf það nær til og hvenær það var síðast notað.",
+      "Til að ljúka aðgangi þess, ýttu á <strong>Afturkalla</strong>."
+    ],
+    "after": [
+      "Aðgangur gildir til dagsetningarinnar sem sýnd er, eða þar til hann er afturkallaður eða hefur verið ónotaður í 90 daga.",
+      "Til að para skipanalínu-umboðsmann, ýttu á <strong>Para umboðsmann</strong>, sláðu inn <strong>Parkóðann</strong> sem verkfærið sýnir, lestu hvað það getur gert og ýttu á <strong>Leyfa</strong>. Leyfðu það aðeins ef þú varst nýbúin eða nýbúinn að keyra það verkfæri sjálf eða sjálfur."
+    ]
+  },
+  "codingSessions": {
+    "title": "Leyfðu forriti að ræsa kóðunarlotur",
+    "text": [
+      "Þetta er í boði fyrir þitt eigið virka forrit sem hefur heimildina <strong>Stjórna kóðunarvinnu</strong>."
+    ],
+    "steps": [
+      "Opnaðu forritið úr <strong>Forrit skráð inn sem þú</strong>.",
+      "Undir <strong>Ræsa kóðunarlotur</strong>, veldu <strong>T3-umhverfi</strong> og <strong>Nessie-umboðsmann</strong>.",
+      "Ýttu á <strong>Leyfa ræsingar</strong>. Til að draga það til baka síðar, ýttu á <strong>Afturkalla</strong> í þeim kafla."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Stjórnaðu paruðum forritum fyrir stofnunina",
+    "text": [
+      "Stjórnendur stofnunar sjá <strong>Paraðir umboðsmenn stofnunar</strong> á flipanum <strong>Nessie MCP</strong> í Stjórnun. Hver færsla sýnir hvern hún <strong>Vinnur sem</strong> og hægt er að afturkalla hana.",
+      "Ef slökkt er á <strong>Leyfa pörun umboðsmanna</strong> er ekki hægt að samþykkja ný forrit. Forrit sem þegar eru pöruð geta heldur ekki athafnað sig í teymum stofnunarinnar meðan slökkt er á því."
+    ]
+  },
+  "audit": {
+    "title": "Leitaðu í endurskoðunarskránni",
+    "text": [
+      "Eigendur og stjórnendur geta séð hver gerði hvað. Skráin sýnir teymið sem þú vinnur í, ásamt færslum um stofnunina í heild. Til að sjá annað teymi, skiptu yfir í það."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Öryggi</strong> → <strong>Endurskoðunarskrá</strong>.",
+      "Þrengdu leitina með <strong>Hver</strong>, <strong>Hvað</strong>, <strong>Hvar</strong>, <strong>Frá</strong> og <strong>Til</strong>, og veldu <strong>Allt</strong>, <strong>Tókst</strong>, <strong>Hafnað</strong> eða <strong>Mistókst</strong>.",
+      "Ýttu á færslu til að opna hana. <strong>Hreinsa síur</strong> sýnir allt aftur."
+    ],
+    "after": [
+      "<strong>Hver</strong> sýnir allt að 100 virkustu einstaklingana og forritin."
+    ]
+  },
+  "entry": {
+    "title": "Lestu færslu í endurskoðunarskránni",
+    "items": [
+      "<strong>Hvað gerðist</strong>: hvenær, hver, hvað, niðurstaðan og af hverju, og skráin, teymið, verkefnið eða samtalið sem tengist.",
+      "<strong>Upplýsingar</strong>: annað sem var skráð með aðgerðinni.",
+      "<strong>Skráin</strong>: aðgerðarkóðinn, gerandinn, beiðnin, IP-talan, vafrinn eða forritið og númer færslunnar.",
+      "<strong>Tengt</strong>: aðrar færslur frá sama einstaklingi, eða fyrir sömu aðgerð."
+    ]
+  },
+  "verify": {
+    "title": "Athugaðu og fluttu út endurskoðunarskrána",
+    "steps": [
+      "Ýttu á <strong>Sannreyna heilleika</strong>. Það athugar hverja færslu stofnunarinnar miðað við þá sem var þar á undan.",
+      "Lestu niðurstöðuna. Þar kemur fram að allar færslur hafi staðist sannprófun, hversu margar eldri færslur séu frá því fyrir sannprófun og því ekki sé hægt að athuga þær, eða hvar slóðin passar ekki. Ýttu á <strong>Opna þessa færslu</strong> til að sjá hana.",
+      "Til að taka afrit, stilltu síurnar og ýttu á <strong>Flytja út</strong>. Þú færð CSV-skrá með öllum samsvarandi færslum, eða öllum ef engin sía er valin."
+    ],
+    "after": [
+      "Slóð sem passar ekki þýðir að færslu hafi verið breytt, eytt, bætt við eða færð til. Hver útflutningur er sjálfur skráður í endurskoðunarskrána."
+    ]
+  },
+  "sharing": {
+    "title": "Stjórnaðu deilingu skjala með tengli",
+    "text": [
+      "Tengill gerir einhverjum kleift að opna skjal án þess að skrá sig inn. Það er leyft nema þú slökkvir á því. Til að deila skjali, sjá <shareDocument>Deildu skjali með tengli</shareDocument>."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Öryggi</strong> → <strong>Deiling skjala</strong>.",
+      "Fyrir stofnunina, stilltu <strong>Leyfa deilingu með tengli</strong>. Teymi fylgja því nema þau velji annað. Kveiktu á <strong>Sama fyrir öll teymi</strong> til að koma í veg fyrir að þau geti valið.",
+      "Fyrir teymið sem þú ert í, stilltu <strong>Leyfa deilingu með tengli í</strong> því teymi.",
+      "Skoðaðu listann yfir það sem er deilt með tengli. Ýttu á <strong>Hætta deilingu</strong> til að ljúka tengli fyrir alla."
+    ],
+    "after": [
+      "Meðan deiling er slökkt opnast núverandi tenglar ekki."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Lota",
+        "meaning": "Eitt innskráð tæki eða vafri."
+      },
+      {
+        "term": "Aðgangslykill",
+        "meaning": "Vistað leyndarmál sem Nessie og umboðsmenn þess geta notað."
+      },
+      {
+        "term": "Leyndarlykill",
+        "meaning": "Heiti aðgangslykils, notað til að ákveða hvaða lykill gildir."
+      },
+      {
+        "term": "Parað forrit",
+        "meaning": "Forrit sem þú leyfðir að vinna í Nessie sem þú."
+      },
+      {
+        "term": "Hafnað",
+        "meaning": "Í endurskoðunarskránni: reynt var að gera eitthvað og það var ekki leyft."
+      }
+    ]
+  }
+}

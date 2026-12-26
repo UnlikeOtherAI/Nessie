@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Cruthóidh tú gníomhaire a scríobhann cur síos ar an gclár dubh do chaifé bheag, cuirfidh tú sa chainéal é agus gheobhaidh tú a chéad fhreagra. Ag deireadh an tsocraithe beidh gníomhaire comhroinnte agat ar féidir le do fhoireann iarraidh air arís amárach."
+    ],
+    "items": [
+      "Bí sínithe isteach i do fhoireann. Féach <signIn>sínigh isteach i do fhoireann</signIn>.",
+      "Bí ina úinéir nó riarthóir eagraíochta, mar ní féidir ach leo gníomhaire a chur le cainéal. Féach <roles>leibhéil rochtana</roles>.",
+      "Bíodh creidmheasa nó samhail agat féin ar a ritheann gníomhairí. Má chruthaíonn tú an gníomhaire le Dearthóir na ngníomhairí, úsáidtear creidmheasa. Féach <billing>billeáil</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Cruthaigh an gníomhaire",
+    "steps": [
+      "Brúigh <strong>Cruthaigh</strong> agus roghnaigh <strong>Gníomhaire</strong>. Osclaíonn leathanach an ghníomhaire nua ar an gcluaisín <strong>Cruthaigh</strong>, le comhrá Dhearthóir na ngníomhairí in aice le <strong>Dréacht</strong> folamh.",
+      "Sa chomhrá, clóscríobh an méid seo a leanas agus brúigh <strong>Seol</strong>: “Ainmnigh é Scríobhaí an Bhiachláir. Scríobhann sé cur síos ar an gclár dubh ar an mbia inár gcaifé. Dhá abairt chairdiúla ar a mhéad, agus ní chumann sé comhábhair riamh. Comhroinn leis an bhfoireann é.” Líonann Dearthóir na ngníomhairí an <strong>Dréacht</strong>. Má chuireann sé ceist ort, freagair í.",
+      "Léigh an <strong>Dréacht</strong>. Ba chóir go mbeadh an t-ainm Scríobhaí an Bhiachláir agus <strong>Comhroinnte leis an bhfoireann</strong> air. Má thaispeánann sé <strong>Tusa amháin</strong>, iarr ar Dhearthóir na ngníomhairí an gníomhaire a chomhroinnt leis an bhfoireann.",
+      "Brúigh <strong>Cruthaigh gníomhaire</strong>. Osclaíonn do chomhrá féin le Scríobhaí an Bhiachláir."
+    ]
+  },
+  "add": {
+    "title": "2. Cuir sa chainéal é",
+    "steps": [
+      "Brúigh <strong>Cruthaigh</strong> agus roghnaigh <strong>Cainéal</strong>. In <strong>Ainm</strong>, clóscríobh <code>kitchen</code>, fág <strong>Infheictheacht</strong> ar <strong>Public</strong> agus brúigh <strong>Cruthaigh cainéal</strong>. Osclaíonn an cainéal nua.",
+      "Brúigh <strong>Details</strong> i gceannteideal an chainéil agus roghnaigh <strong>Gníomhairí</strong>. Faoi <strong>Cuir leis an gcainéal seo</strong>, brúigh <strong>Cuir leis</strong> in aice le Scríobhaí an Bhiachláir. Teastaíonn úinéir nó riarthóir eagraíochta chuige seo. Feiceann tú Scríobhaí an Bhiachláir i measc na ngníomhairí sa chainéal anois."
+    ]
+  },
+  "ask": {
+    "title": "3. Iarr air rud éigin",
+    "steps": [
+      "Fill ar chomhrá #kitchen. Sa bhosca teachtaireachta, clóscríobh @, roghnaigh Scríobhaí an Bhiachláir ón liosta agus cuir leis: “Is é anraith an lae ná tráta rósta le basil. Scríobh an líne ar an gclár dubh, le do thoil.” Brúigh <strong>Seol an teachtaireacht</strong>. Taispeántar do theachtaireacht le hainm Scríobhaí an Bhiachláir ann.",
+      "Fan ar an bhfreagra. Tagann sé faoi do theachtaireacht, sa chainéal nó mar snáithe. Mura snáithe é, oscail na freagraí faoi do theachtaireacht. Ba chóir duit abairt nó dhó faoin anraith a fheiceáil."
+    ],
+    "after": [
+      "Chun an focal a athrú, freagair faoin bhfreagra agus luaigh Scríobhaí an Bhiachláir arís, mar shampla: “@Scríobhaí an Bhiachláir níos giorra, le do thoil.”"
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Tá tú críochnaithe nuair a fhreagair Scríobhaí an Bhiachláir i #kitchen. Mura dtagann rud ar bith, seiceáil an dá rud seo."
+    ],
+    "items": [
+      "Níl Scríobhaí an Bhiachláir sa chainéal. Oscail <strong>Details</strong>, ansin <strong>Gníomhairí</strong>, agus cuir leis é. Mura féidir an cnaipe <strong>Cuir leis</strong> a bhrú, iarr ar úinéir nó riarthóir eagraíochta. Féach <settings>socruithe an chainéil</settings>.",
+      "Clóscríobhadh an t-ainm de láimh agus ní roghnaíodh é ón liosta, mar sin is téacs simplí é. Clóscríobh @ arís, roghnaigh Scríobhaí an Bhiachláir agus seol an teachtaireacht arís. Féach <respond>conas a fhreagraíonn gníomhairí</respond>."
+    ]
+  },
+  "next": {
+    "title": "Cad é an chéad chéim eile",
+    "items": [
+      "<scheduled>Cuir gníomhaire ag obair de réir sceidil</scheduled>.",
+      "<instructions>Athraigh an rud a insítear dó a dhéanamh</instructions>.",
+      "<access>Roghnaigh cad is féidir leis a úsáid</access>, mar shampla cuardach gréasáin nó do chuid doiciméad.",
+      "<conversations>Oibrigh le gníomhairí i gcomhráite agus i gcainéil</conversations>."
+    ]
+  }
+}

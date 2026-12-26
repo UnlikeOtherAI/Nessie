@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Agents schrijven hun antwoorden met AI-modellen. Je kiest nooit een van de modellen van je organisatie op naam: je kiest een niveau, en het niveau bepaalt het model en hoe hard het nadenkt. Deze pagina beschrijft waar elk niveau op draait, waar verzoeken worden verwerkt, wie elk niveau mag kiezen en wat je verder kunt gebruiken."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Admin</strong> → <strong>AI-modellen</strong>. Iedereen kan hem openen. Eigenaren en beheerders van de organisatie wijzigen daar de instellingen, de eigenaren en beheerders van een team wijzigen het deel van het team, en alle anderen lezen wat van toepassing is en bij wie ze terechtkunnen.",
+      "De pagina heeft twee tabbladen: <strong>Modellen</strong> voor niveaus en plaatsen, en <strong>Spraak en audio</strong> voor dicteren op het apparaat dat je gebruikt.",
+      "Om een niveau voor één agent te kiezen, open je de agent en ga je naar <strong>Model</strong>. Zie <agentModel>Kies zijn model</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Modelniveaus",
+    "text": [
+      "Onder <strong>Niveaus waaruit mensen kunnen kiezen</strong> staat elk niveau op een eigen rij. Er staat bij waarvoor het niveau dient, hoeveel antwoorden of langere taken een aantal credits daarmee kopen, en het model waarop het draait voor het team waarin je werkt."
+    ],
+    "terms": [
+      {
+        "term": "Laag",
+        "meaning": "Snel, routinematig werk tegen de laagste kosten."
+      },
+      {
+        "term": "Gemiddeld",
+        "meaning": "Een goede balans tussen kosten en kwaliteit voor het meeste werk."
+      },
+      {
+        "term": "Hoog",
+        "meaning": "Sterker redeneren voor moeilijkere vragen, tegen hogere kosten."
+      },
+      {
+        "term": "Extra hoog",
+        "meaning": "Complex werk dat in veel stappen zorgvuldig nadenken vraagt."
+      },
+      {
+        "term": "Max",
+        "meaning": "De moeilijkste problemen. Trager en duurder."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Het meest capabele model op de hoogste inspanning. Het traagst en het duurst."
+      }
+    ],
+    "after": [
+      "De mensen die Nessie beheren kiezen het model achter elk niveau en hoeveel het nadenkt. Wanneer zij dat wijzigen, gebruiken agents het nieuwe model vanaf hun volgende run.",
+      "Eén agent kan zo worden ingesteld dat hij meer of minder nadenkt dan zijn niveau. Zie <thinking>Nadenken</thinking>.",
+      "Een niveau dat <strong>Hier niet aangeboden.</strong> toont, kun je niet kiezen: er is geen model voor ingesteld op de plek waar de modellen van je team draaien, of een beheerder heeft het uitgeschakeld."
+    ]
+  },
+  "prices": {
+    "title": "Wat een niveau kost",
+    "text": [
+      "Werk met de modellen van je organisatie wordt betaald met credits. Een hoger niveau kost meer voor hetzelfde werk.",
+      "Vergelijk niveaus aan de hand van de schatting op elke rij: hoeveel antwoorden of langere taken een vast aantal credits koopt. Die is berekend op de huidige modelprijzen, dus het is een richtlijn en geen offerte. Een niveau zonder gepubliceerde prijs toont geen schatting.",
+      "De pagina toont niet de prijs van elk model. Om credits te kopen, het saldo te controleren of te zien wat er is afgeschreven, open je <strong>Admin</strong> → <strong>Credits en facturering</strong>; zie <billing>Credits en facturering</billing>."
+    ],
+    "after": [
+      "Werken in één regio verhoogt de prijs, zoals de volgende sectie uitlegt. Een eigen AI-abonnement, of een model op je eigen computer, gebruikt geen credits van je organisatie."
+    ]
+  },
+  "residency": {
+    "title": "Waar modellen draaien",
+    "text": [
+      "Eigenaren en beheerders van de organisatie kiezen waar verzoeken aan AI-modellen worden verwerkt. Dat verandert niet waar Nessie je documenten of gesprekken opslaat."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>AI-modellen</strong>.",
+      "Kies onder <strong>Waar modellen draaien</strong> <strong>Overal</strong>, <strong>Alleen Verenigde Staten</strong> of <strong>Alleen Europese Unie</strong>. Elke kaart toont de prijs en de modellen die erop draaien.",
+      "Lees het dialoogvenster, dat laat zien wat er verandert, en bevestig daarna met de knop die de plaats noemt."
+    ],
+    "items": [
+      "<strong>Overal</strong>: elke leverancier verwerkt een verzoek in welke regio hij zelf kiest, tegen de <strong>Standaardprijs</strong>. Dit blijft gelden tot iemand iets anders kiest. Chinese aanbieders zijn niet inbegrepen: Nessie biedt geen modellen van Chinese leveranciers aan.",
+      "<strong>Alleen Verenigde Staten</strong> of <strong>Alleen Europese Unie</strong>: elk verzoek wordt daar verwerkt. Een team dat in één regio draait, betaalt 10% meer dan bij Overal. De modelleveranciers rekenen dit en het gaat naar hen, niet naar Nessie.",
+      "<strong>Niet beschikbaar</strong>: er zijn op je Nessie geen modellen ingesteld voor die plek, dus die kun je niet kiezen. Vraag het aan de mensen die dat beheren."
+    ],
+    "after": [
+      "Elke agent wijzigt bij zijn volgende run. Runs die al bezig zijn, eindigen waar ze begonnen. Een niveau kan op de ene plek op een ander model draaien dan op de andere, omdat een model alleen wordt aangeboden waar zijn leverancier het kan verwerken."
+    ]
+  },
+  "require": {
+    "title": "Verplicht het voor elk team",
+    "text": [
+      "De plek van de organisatie is alleen een standaard, tenzij je die verplicht stelt."
+    ],
+    "steps": [
+      "Zet <strong>Deze instellingen voor elk team verplicht stellen</strong> aan. Het dialoogvenster zegt hoeveel teams verhuizen.",
+      "Bevestig. Elk team draait nu op de plek van de organisatie met de niveau-instellingen van de organisatie, en geen enkel team kan die wijzigen."
+    ],
+    "after": [
+      "Met de schakelaar uit kan een team ergens anders draaien en de niveaus strenger maken. Om voor één team te kiezen, schakel je naar dat team en kies je onder <strong>Waar modellen draaien voor</strong> en de naam van het team <strong>Volg de organisatie</strong> of een van de drie plaatsen. Eigenaren en beheerders van de organisatie en de eigen eigenaren en beheerders van het team kunnen dit doen. Zet je de schakelaar weer uit, dan krijgt elk team terug wat het eerder had gekozen."
+    ]
+  },
+  "access": {
+    "title": "Wie een niveau kan kiezen",
+    "text": [
+      "Elk niveau staat open voor <strong>Iedereen</strong>, voor <strong>Alleen beheerders</strong> of voor <strong>Niemand</strong>. Dit bepaalt wie het niveau voor een agent mag kiezen, niet wie met de agent mag praten."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>AI-modellen</strong> en ga naar <strong>Niveaus waaruit mensen kunnen kiezen</strong>.",
+      "Kies aan het einde van de rij van een niveau wie het mag gebruiken. De kolom <strong>Organisatie</strong> geldt voor elk team. De kolom met de naam van je team geldt alleen voor dat team.",
+      "Gebruiken agents al een niveau dat je op <strong>Niemand</strong> hebt gezet, lees dan het dialoogvenster, dat zegt hoeveel agents het zijn en op welk niveau ze gaan draaien, en bevestig daarna."
+    ],
+    "after": [
+      "Een team kan een niveau strenger maken dan de organisatie, nooit ruimer. Er moet altijd minstens één niveau beschikbaar blijven. Beheerders zijn hier de eigenaren en beheerders van de organisatie en de eigen eigenaren en beheerders van het team.",
+      "Een agent op een niveau dat <strong>Alleen beheerders</strong> wordt, houdt dat niveau. Een agent op een niveau dat <strong>Niemand</strong> wordt, draait op het dichtstbijzijnde lagere niveau dat nog wordt aangeboden, of op het laagste niveau erboven, en keert terug naar het opgeslagen niveau als dat weer wordt aangeboden."
+    ]
+  },
+  "ownComputers": {
+    "title": "AI op de eigen computers van mensen",
+    "text": [
+      "Mensen kunnen agents draaien op een model dat op hun eigen computer staat, of op Codex of Claude Code die daar is geïnstalleerd. Eigenaren en beheerders van de organisatie bepalen of dit is toegestaan, via <strong>Admin</strong> → <strong>AI-modellen</strong> onder <strong>AI op de eigen computers van mensen</strong>.",
+      "Dit toestaan kiest voor niemand een computer of model. Zie <localModels>AI-modellen op je eigen computers</localModels> voor hoe je dit aanzet, voor elk team vergrendelt en een computer koppelt."
+    ]
+  },
+  "personalPlan": {
+    "title": "Gebruik je eigen AI-abonnement",
+    "steps": [
+      "Open <strong>Je instellingen</strong> → <strong>Gekoppelde accounts</strong> → <strong>AI-inferentieprovider</strong>.",
+      "Druk onder <strong>Persoonlijke modelabonnementen</strong> bij je provider op de knop <strong>Koppelen</strong>, plak de sleutel in <strong>Abonnementssleutel</strong> en druk op <strong>Abonnement koppelen</strong>.",
+      "Open de agent, ga naar <strong>Model</strong> en laat hem onder <strong>Meer opties</strong> op je eigen model draaien."
+    ],
+    "after": [
+      "Je koppeling blijft privé. Anderen mogen een agent gebruiken die jij hem hebt toegewezen, of het model van die agent vervangen, maar zij kunnen je koppeling niet beheren of hergebruiken. Als je een abonnement loskoppelt, stoppen agents die erop zijn ingesteld totdat je het weer koppelt of een ander model kiest.",
+      "Een ChatGPT-abonnement koppel je in plaats daarvan via Nessie Computer; zie <chatgpt>Een ChatGPT-abonnement koppelen</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Dicteer met een model op je apparaat",
+    "text": [
+      "Op het tabblad <strong>Spraak en audio</strong> zet <strong>Lokale Engelse dicteerfunctie</strong> spraak op je eigen apparaat om in tekst, zonder gebruikskosten. Deze instellingen horen bij dat apparaat en veranderen de modellen van je team niet."
+    ],
+    "steps": [
+      "Open de app van Nessie op het apparaat en ga daarna naar <strong>Admin</strong> → <strong>AI-modellen</strong> → <strong>Spraak en audio</strong>.",
+      "Druk op <strong>Gratis model downloaden</strong>. De download is 663 MB en heeft minstens 2 GB vrije ruimte nodig.",
+      "Wanneer de pagina zegt dat Engelse dictatie klaar is, druk je in een gesprek op de microfoon, spreek je en controleer je de tekst voordat je verstuurt."
+    ],
+    "after": [
+      "Lokaal dicteren heeft een 64-bits apparaat met minstens 8 GB geheugen nodig. Een browser kan het model niet downloaden. Meer over de desktop- en telefoonapps staat in <dictation>Lokale Engelse dicteerfunctie</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Niveau",
+        "meaning": "Wat je voor een agent kiest in plaats van een model. Er zijn er maximaal zes, van Laag tot Ultra."
+      },
+      {
+        "term": "Draait op",
+        "meaning": "Het model dat in je team antwoordt voor een niveau."
+      },
+      {
+        "term": "Volg de organisatie",
+        "meaning": "Het team gebruikt de plek van de organisatie en verandert mee wanneer die verandert."
+      },
+      {
+        "term": "Verplicht door de organisatie",
+        "meaning": "Een eigenaar of beheerder van de organisatie heeft de plek voor elk team ingesteld."
+      },
+      {
+        "term": "Het eigen model van iemand",
+        "meaning": "Een model op iemands computer, of een AI-abonnement dat iemand zelf betaalt. De organisatie kiest het niet en betaalt het niet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Waar modellen draaien heeft betrekking op de modellen die je organisatie betaalt. Het stopt geen model op de eigen computer van iemand.",
+      "Om de instellingen van een ander team te wijzigen, schakel je eerst naar dat team."
+    ]
+  }
+}

@@ -56,7 +56,7 @@
       "title": "Wo Sie es finden",
       "items": [
         "<strong>Admin</strong> in der linken Leiste → <strong>Personen</strong>.",
-        "<strong>Admin</strong> → <strong>Übersicht</strong>: Wenn Einladungen warten, öffnet ihre Zeile die Personen mit <strong>Ausstehende Einladungen</strong>."
+        "<strong>Admin</strong> → <strong>Personen</strong> → <strong>Übersicht</strong> unter <strong>Personen und Organisation</strong>: Wenn Einladungen warten, öffnet ihre Zeile Personen auf <strong>Ausstehende Einladungen</strong>."
       ],
       "after": [
         "Die Seite zeigt immer das Team, in dem Sie gerade arbeiten. Um die Personen eines anderen Teams zu sehen, wechseln Sie mit dem Teamwechsler in dieses Team und öffnen Sie Personen erneut."
@@ -142,6 +142,8 @@
       "items": [
         "<strong>Inhaber</strong> und <strong>Administrator</strong> sind Verwaltungsrollen. Organisationsinhaber und Administratoren können die Organisation verwalten und bei gehosteter Abrechnung deren Zahlungen. Eine Teamverwaltungsrolle gilt für das jeweilige Team.",
         "<strong>Mitglied</strong> ist die übliche Rolle für Personen, die im Team arbeiten. <strong>Leseberechtigt</strong> bietet, sofern verfügbar, eingeschränkteren Zugriff.",
+        "Organisations-Eigentümer und Admins haben dieselben Verwaltungsrechte. Nur der Eigentümer kann das <handOver>Eigentum übertragen</handOver>. Der Eigentümer kann auf die übliche Weise nicht entfernt, deaktiviert oder in eine andere Rolle versetzt werden.",
+        "Ein <strong>Gast</strong> ist jemand von außerhalb des Teams, der nur in ausgewählten Projekten arbeitet. Siehe <guests>Einen Gast einladen</guests>.",
         "Teams für die <strong>gesamte Organisation</strong> umfassen alle Personen der Organisation, einschließlich künftiger Mitglieder. Ihre Inhaber und Administratoren werden aus der Organisation übernommen. Daher gibt es unter „Personen“ keine separate Mitgliederliste für dieses Team."
       ],
       "after": [
@@ -377,8 +379,95 @@
     },
     "enterprise": {
       "title": "Eigene Teamadresse verwenden",
+      "text": [
+        "Organisations-Eigentümer und Admins können eine Domain, die ihnen gehört, auf ein Team richten, auf einem Nessie, das Personen mit UnlikeOtherAI anmeldet. Siehe <ownAddress>Eigene Team-Adresse nutzen</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Probleme bei der Anmeldung",
+      "text": [
+        "Wenn Nessie Sie abmeldet oder Sie nicht hineinlässt, sagt die Meldung, warum."
+      ],
+      "terms": [
+        {
+          "term": "Dieses Gerät wurde abgemeldet",
+          "meaning": "Jemand hat diese Sitzung beendet, vielleicht Sie selbst von einem anderen Gerät. Melden Sie sich erneut an. Siehe <sessions>Ein Gerät abmelden</sessions>."
+        },
+        {
+          "term": "Ihr Zugang zu diesem Team konnte nicht bestätigt werden",
+          "meaning": "Der Anmeldedienst konnte Ihren Zugang nicht bestätigen. Melden Sie sich erneut an."
+        },
+        {
+          "term": "Ihr Zugang zu dieser Organisation wurde abgeschaltet",
+          "meaning": "Bitten Sie einen ihrer Eigentümer oder Admins, ihn wieder einzuschalten, oder melden Sie sich mit einem anderen Konto an."
+        },
+        {
+          "term": "Nicht mehr Mitglied dieser Organisation",
+          "meaning": "Ihr Anmeldedienst führt Sie nicht mehr als Mitglied. Fragen Sie einen Eigentümer oder Admin der Organisation."
+        },
+        {
+          "term": "Die Anmeldung wurde abgebrochen oder ist abgelaufen",
+          "meaning": "Beginnen Sie die Anmeldung erneut."
+        },
+        {
+          "term": "Der Zugang zu diesem Team wurde nicht gewährt",
+          "meaning": "Fragen Sie die Team-Administration."
+        },
+        {
+          "term": "Der Teamzugang kann im Moment nicht geprüft werden, oder der Anmeldedienst hat nicht geantwortet",
+          "meaning": "Warten Sie einen Moment und versuchen Sie es erneut."
+        },
+        {
+          "term": "Dieses Team verlangt eine weitere Bestätigung der Anmeldung",
+          "meaning": "Melden Sie sich für dieses Team erneut an."
+        },
+        {
+          "term": "Auf diesem Gerät nicht mehr angemeldet",
+          "meaning": "Fügen Sie das Konto mit <strong>+</strong> erneut hinzu."
+        }
+      ],
+      "after": [
+        "Sagt die Meldung, dass die App die Anmeldung Ihrer Organisation nicht abschließen kann, öffnen Sie den Anmeldelink Ihrer Organisation in einem Webbrowser."
+      ]
+    },
+    "approval": {
+      "title": "Einladungen, die auf Genehmigung warten",
+      "text": [
+        "Manche Organisationen verlangen, dass ein Admin eine Einladung genehmigt. Sie zeigt dann <strong>Warten auf die Genehmigung durch eine Organisationsverwaltung.</strong> und lässt sich in Nessie weder erneut senden noch abbrechen.",
+        "Die Genehmigung erteilt Ihr Anmeldedienst, nicht Nessie. Die Seite <strong>Übersicht</strong> zeigt, wie viele Einladungen darauf warten."
+      ]
+    },
+    "handOver": {
+      "title": "Eigentum übertragen",
+      "text": [
+        "Nur der Eigentümer kann das tun, und nur an eine aktive Person."
+      ],
       "steps": [
-        "Speichere unter Admin → Enterprise deine Domain, lege die angezeigten DNS-Einträge an und prüfe sie mit DNS testen. Die bisherige Teamadresse funktioniert weiterhin."
+        "Öffnen Sie <strong>Admin</strong> → <strong>Personen</strong> → <strong>Alle in der Organisation</strong>.",
+        "Öffnen Sie die Person, die Eigentümer werden soll, und drücken Sie <strong>Eigentum übertragen</strong>.",
+        "Lesen Sie die Frage und drücken Sie noch einmal <strong>Eigentum übertragen</strong>."
+      ],
+      "after": [
+        "Die Person wird Eigentümer der Organisation. Sie werden <strong>Admin</strong> und behalten dieselben Verwaltungsrechte."
+      ]
+    },
+    "notConnected": {
+      "title": "Ein Team, das nicht verbunden ist",
+      "text": [
+        "Ist ein Team nicht mehr mit Ihrem Anmeldedienst verknüpft, lassen sich seine Mitglieder nicht auflisten, und es lässt sich nicht öffnen. Erneutes Anmelden hilft nicht.",
+        "In Nessie gibt es keine Schaltfläche, um es wieder zu verbinden. Ein Administrator muss das Team in Ihrem Anmeldedienst neu anlegen."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Automatischen Zugang verwalten",
+      "items": [
+        "Schalten Sie <strong>Personen automatisch hinzufügen</strong> aus, um alle Domains auf einmal zu pausieren. Bestätigen Sie mit <strong>Hinzufügen pausieren</strong>.",
+        "Eine Domain zeigt <strong>Wartet auf DNS</strong>, <strong>Bestätigt — noch nicht aktiv</strong>, <strong>Ein</strong>, <strong>Pausiert</strong> oder <strong>Freigegeben</strong>. Persönliche E-Mail-Anbieter lassen sich nicht nutzen, und jede Subdomain wird einzeln bestätigt.",
+        "Funktioniert ein DNS-Eintrag nicht mehr, drücken Sie <strong>Neuen Eintrag ausstellen</strong>.",
+        "Drücken Sie <strong>Bereits vorhandene Personen hinzufügen</strong>, um passende Personen hinzuzufügen, die früher beigetreten sind. Der Lauf zeigt, wie viele geprüft, zugeordnet, hinzugefügt, schon berechtigt oder fehlgeschlagen sind. <strong>Hinzufügen stoppen</strong> beendet ihn, und <strong>Erneut ausführen</strong> wiederholt ihn.",
+        "Akzeptiert Ihr Anmeldedienst den Administrator, der eine Domain eingerichtet hat, nicht mehr, drücken Sie <strong>Erneut autorisieren</strong> und dann den Teamnamen.",
+        "<strong>Domain entfernen</strong> beendet die Regel. Personen behalten ihren Zugang, und Sie können die Domain später wieder hinzufügen.",
+        "Ein Admin eines Teams kann <strong>Personen von dieser Domain zum Team hinzufügen</strong> einschalten."
       ]
     }
   }

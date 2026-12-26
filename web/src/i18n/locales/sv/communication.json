@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanaler.</strong> Öppna kanaler som alla i teamet kan gå med i, och skyddade kanaler som bara medlemmarna kan öppna.",
       "<strong>Trådar.</strong> Svar ligger under meddelandet de svarar på, med egen räknare för olästa, så att huvudchatten förblir läsbar.",
-      "<strong>Direktmeddelanden.</strong> Skriv till en person eller en liten grupp, och gör konversationen till en grupp när någon mer behöver vara med.",
+      "<strong>Direktmeddelanden.</strong> Skriv till en person eller en liten grupp. För att få med fler personer, starta en kanal.",
       "<strong>Nämningar och notiser.</strong> Nämn en person eller en agent. Räknare för olästa och en klocka visar vad som väntar, och en nämning når din dator eller telefon som en notis.",
       "<strong>Filer.</strong> Släpp en fil i ett meddelande. Varje konversation samlar sina filer på en flik, och ett tryck sparar en fil i Dokument.",
       "<strong>Reaktioner, ändringar och sökning.</strong> Reagera med en emoji, ändra eller ta bort det du skrivit och sök i en kanals meddelanden.",
-      "<strong>Samtal.</strong> Starta ett samtal från en konversation så ringer det hos dem som är med i den. Själva samtalet körs i den mötestjänst som ditt team använder, till exempel Google Meet eller Jitsi.",
+      "<strong>Samtal.</strong> Starta ett samtal från en konversation så ringer det de personer som finns i den. Själva samtalet körs i mötestjänsten som ditt team använder, till exempel Google Meet, Jitsi eller Microsoft Teams.",
       "<strong>Webhooks.</strong> Dina andra system kan posta i en kanal: bygget blev klart, en beställning kom in."
     ]
   },

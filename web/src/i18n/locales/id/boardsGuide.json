@@ -9,7 +9,7 @@
     "title": "Di mana menemukannya",
     "items": [
       "Di <strong>Proyek</strong>, perluas sebuah proyek dan pilih <strong>Papan</strong>. Setiap papan tercantum di bawahnya; papan default proyek terbuka lebih dulu.",
-      "Di ponsel, buka proyeknya; papan-papan itu berupa deretan di bagian atas papan.",
+      "Di ponsel, buka proyek; papan berada di baris atas di bagian atas papan. Lihat <phone>Papan dan proyek di ponsel</phone>.",
       "<strong>Buat baru</strong> → <strong>Tiket</strong> menambahkan tiket ke proyek dan papan mana pun dari mana saja di aplikasi.",
       "Mencari tiket berdasarkan judulnya akan membukanya di papannya."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Pengaturan papan",
     "text": [
-      "Buka sebuah papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>. Tab-tabnya adalah <strong>Umum</strong>, <strong>Kolom</strong>, <strong>Pemantau</strong>, <strong>Label</strong>, <strong>Jenis</strong>, dan <strong>Sumber terhubung</strong>. Pada <strong>Umum</strong>, Anda mengganti nama papan, mengubah ikonnya, dan memilih <strong>Jadikan default</strong> agar papan itu menjadi papan tempat proyek terbuka.",
-      "Di pengaturan papan, buka Berbagi lalu pilih tim dan izinnya. Tim dapat melihat, melihat dan berkomentar, membuat tiket dan mengedit tiket yang ditugaskan kepada masing-masing orang, atau mengedit semua tiket yang dapat diedit. Dengan izin tiket sendiri, tiket baru ditugaskan kepada pembuatnya. Setelah penugasan dialihkan atau dihapus, orang tersebut tetap dapat membaca dan berkomentar. Ubah atau cabut akses pada baris tim. Papan bersama muncul di direktori proyek."
+      "Buka papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong>. Tabnya adalah <strong>Umum</strong>, <strong>Kolom</strong>, <strong>Pemantau</strong>, <strong>Label</strong>, <strong>Jenis</strong>, <strong>Sumber terhubung</strong>, dan <strong>Berbagi</strong>. Pada <strong>Umum</strong> Anda mengganti nama papan, mengubah ikonnya, dan memilih <strong>Jadikan default</strong> agar menjadi papan yang dibuka proyek.",
+      "Tamu tidak melihat tab <strong>Berbagi</strong>. Lihat <share>Bagikan papan ke tim lain</share> untuk fungsi tab itu."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Pemeriksaan tidak pernah memindahkan tiket: Anda bisa memindahkan tiket ke Selesai meski pemeriksaannya belum dicentang. Memilih tautan dokumen membuka dokumen di Dokumen, tempat berkas dapat diunduh; tautan tidak memberi siapa pun akses ke dokumen yang tidak bisa mereka buka sebelumnya.",
-      "Alur kerja lebih ketat. Alur kerja tidak dapat memindahkan tiket ke Selesai selama ada pemeriksaan yang belum dicentang, kecuali hal itu diizinkan dalam alur kerja dengan alasan yang diposting di tiket. Pemeriksaan yang menguji situs live menahan tiket dari Selesai untuk semua orang sampai lolos."
+      "Alur kerja lebih ketat. Alur kerja tidak dapat memindahkan tiket ke Selesai selama sebuah Evaluasi belum dicentang, kecuali hal itu diizinkan di alur kerja dengan alasan, yang diposting di tiket. Evaluasi yang memeriksa situs langsung membuat tiket tetap di luar Selesai untuk semua orang sampai lolos. <live>Verifikasi langsung</live> menjelaskan cara mengaturnya."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Tab Umum dari pengaturan papan dengan nama papan, ikon, catatan bahwa ini adalah papan default, bagian Manajer Proyek dengan tombol Siapkan dengan Manajer Proyek, dan Hapus papan.",
       "caption": "Pengaturan papan → Umum, tempat Manajer Proyek berada."
     }
+  },
+  "shareBoard": {
+    "title": "Bagikan papan ke tim lain",
+    "text": [
+      "Tim terpisah: tim lain tidak melihat apa pun milik Anda kecuali seseorang membagikannya. Anda membagikan satu papan pada satu waktu, dengan sengaja, kepada tim lain yang Anda ikuti. Tim itu hanya mendapat papan ini, bukan proyek atau papan lainnya."
+    ],
+    "steps": [
+      "Buka papan dan pilih <strong>Konfigurasi</strong> → <strong>Pengaturan papan…</strong> → <strong>Berbagi</strong>. Jika Anda dapat melihat papan tetapi tidak dapat mengubah pengaturannya, pilih <strong>Konfigurasi</strong> → <strong>Berbagi</strong>.",
+      "Pilih <strong>Bagikan dengan tim pertama Anda</strong>, atau <strong>Bagikan papan</strong> jika papan sudah dibagikan.",
+      "Di bawah <strong>Tim</strong>, pilih sebuah tim. Daftarnya berisi tim lain yang Anda ikuti, termasuk tim di organisasi lain.",
+      "Di bawah <strong>Akses</strong>, pilih apa yang boleh dilakukan tim itu.",
+      "Pilih <strong>Bagikan papan</strong>. Tim itu muncul di bawah <strong>Tim dengan akses</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Dapat melihat",
+        "meaning": "Membaca papan, tiketnya, dan komentarnya."
+      },
+      {
+        "term": "Dapat melihat dan berkomentar",
+        "meaning": "Juga menambahkan komentar ke tiket."
+      },
+      {
+        "term": "Dapat membuat dan mengedit tiket sendiri",
+        "meaning": "Juga membuat tiket, yang ditugaskan kepada siapa pun yang membuatnya, dan mengedit judul, deskripsi, kolom, dan prioritas tiket yang ditugaskan kepada mereka. Pada tiket lain, termasuk yang sudah dialihkan atau dibatalkan penugasannya, mereka dapat melihat dan berkomentar."
+      },
+      {
+        "term": "Dapat mengedit",
+        "meaning": "Juga membuat tiket dan mengedit judul, deskripsi, kolom, dan prioritas setiap tiket yang dapat diedit dari papan bersama."
+      }
+    ],
+    "after": [
+      "Untuk mengubah atau mengakhiri akses, pilih <strong>Edit akses</strong> di samping tim, pilih tingkat lain atau <strong>Tanpa akses</strong>, lalu pilih <strong>Save</strong>.",
+      "Hanya tim yang memiliki papan yang dapat mengubah pembagian, dan Anda harus menjadi anggota penuh, bukan tamu. Siapa pun yang dapat membuka proyek dapat memberi <strong>Dapat melihat</strong>. Tiga tingkat lainnya memerlukan izin untuk mengubah papan proyek."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Buka papan yang dibagikan ke tim Anda",
+    "steps": [
+      "Pindah ke tim tempat papan dibagikan, lalu pilih <strong>Proyek</strong> → <strong>Jelajahi semua proyek</strong>.",
+      "Di bawah <strong>Papan yang dibagikan ke tim ini</strong>, pilih papannya. Bagian ini muncul hanya ketika ada sesuatu yang dibagikan.",
+      "Periksa label di samping nama papan, yang merupakan tingkat akses Anda. Gambar kecil menunjukkan tim asal papan.",
+      "Pilih tiket untuk membacanya. Dengan akses yang tepat, Anda dapat berkomentar, mengeditnya, atau memilih <strong>Tugas baru</strong>."
+    ],
+    "after": [
+      "Papan bersama ditampilkan sebagai daftar, termasuk tiket yang diarsipkan. Tiket menampilkan judul, deskripsi, kolom, prioritas, dan komentarnya. Penerima tugas, label, jenis, lampiran, dan dokumen tertaut tidak ditampilkan.",
+      "Beberapa tiket hanya dapat dibaca: yang diarsipkan, yang juga tidak menerima komentar, tiket yang ditautkan ke GitHub, Jira, Linear, atau Trello, dan tiket yang sudah memiliki persetujuan atau langkah alur kerja. Tiket yang memerlukan <live>verifikasi langsung</live> tidak dapat dipindahkan ke Selesai sampai pemeriksaannya lolos.",
+      "Proyek itu sendiri tetap tertutup bagi tim Anda. Tamu tim Anda tidak mendapatkan papan bersama."
+    ]
+  },
+  "clientTicket": {
+    "title": "Tiket dari percakapan Klien",
+    "text": [
+      "Tiket yang dibuat dari percakapan dengan pelanggan menyebut <strong>Dibuat dari percakapan Klien</strong>. <strong>Buka percakapan</strong> di sampingnya membawa Anda ke sana, jika Anda boleh membaca percakapan itu."
+    ],
+    "after": [
+      "Untuk membuatnya, lihat <clients>Ubah percakapan menjadi tiket</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Papan dan proyek di ponsel",
+    "text": [
+      "Aplikasi iPhone dan Android memiliki layar sendiri untuk proyek dan papan."
+    ],
+    "items": [
+      "Memilih proyek di <strong>Proyek</strong> membuka papannya di ponsel, dan <strong>Ikhtisar</strong>-nya di tablet. Tab di bagian atas berpindah di antara bagian proyek, termasuk <strong>Ikhtisar</strong>, <strong>Papan</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, dan <strong>Pengaturan</strong>.",
+      "Ketika sebuah proyek memiliki lebih dari satu papan, namanya berada di atas tiket. Di tampilan kartu dan baris, pilih <strong>Semua</strong> atau nama kolom di bawahnya untuk mempersempit daftar ke kolom itu.",
+      "Tombol plus menambah tiket. Di bagian atas papan Anda dapat memfilternya, membuka <strong>Pengaturan papan…</strong>, dan membuka menu untuk menyinkronkan sumber terhubung, mengarsipkan tiket yang selesai, anggota proyek, dan <strong>Papan baru…</strong>. Entri yang muncul bergantung pada papan dan akses Anda.",
+      "Tiket dibuka sebagai lembar. Setelah mengedit judul atau deskripsinya, pilih <strong>Save</strong>.",
+      "Pengaturan papan memiliki tab yang sama dengan di web. Pengaturan proyek menawarkan <strong>Umum</strong>, <strong>Orang</strong>, <strong>Papan</strong>, <strong>Bidang</strong>, <strong>Komputer</strong>, dan <strong>Live verification</strong>.",
+      "Papan yang dibagikan ke tim Anda tercantum di bawah <strong>Papan yang dibagikan ke tim ini</strong> pada layar <strong>Semua proyek</strong>."
+    ]
   }
 }

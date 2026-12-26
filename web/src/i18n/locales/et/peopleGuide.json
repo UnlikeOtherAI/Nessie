@@ -56,7 +56,7 @@
       "title": "Kust seda leida",
       "items": [
         "Vasakus ribas <strong>Admin</strong> → <strong>Inimesed</strong>.",
-        "<strong>Admin</strong> → <strong>Ülevaade</strong>: kui kutsed on ootel, avab nende rida lehe Inimesed vahekaardil <strong>Ootel kutsed</strong>."
+        "<strong>Admin</strong> → <strong>Inimesed</strong> → <strong>Ülevaade</strong> jaotises <strong>Inimesed ja organisatsioon</strong>: kui kutsed ootavad, avab nende rida lehe Inimesed jaotisega <strong>Ootel kutsed</strong>."
       ],
       "after": [
         "Leht näitab alati meeskonda, kus sa parajasti töötad. Teise meeskonna inimeste nägemiseks lülitu meeskonnavahetajaga sinna meeskonda ja ava Inimesed uuesti."
@@ -142,6 +142,8 @@
       "items": [
         "<strong>Owner</strong> ja <strong>Admin</strong> on haldusrollid. Organisatsiooni omanikud ja administraatorid saavad organisatsiooni hallata ning hostitud arvelduse puhul selle makseid korraldada. Meeskonna haldusroll kehtib selles meeskonnas.",
         "<strong>Member</strong> on meeskonnas töötava inimese tavaroll. <strong>Viewer</strong>, kui seda pakutakse, annab piiratumad õigused.",
+        "Organisatsiooni omanikel ja administraatoritel on samad haldusõigused. Ainult omanik saab <handOver>anda omandiõiguse üle</handOver>. Omanikku ei saa tavapäraselt eemaldada, deaktiveerida ega talle teist rolli anda.",
+        "<strong>Külaline</strong> on keegi väljastpoolt meeskonda, kes töötab ainult valitud projektides. Vaata <guests>Kutsu külaline</guests>.",
         "<strong>Organisation-wide</strong> meeskonnad hõlmavad kõiki organisatsiooni liikmeid, ka tulevasi. Nende omanikud ja administraatorid tulevad organisatsioonist, seega pole People'is selle meeskonna jaoks eraldi liikmeloendit."
       ],
       "after": [
@@ -377,8 +379,95 @@
     },
     "enterprise": {
       "title": "Tiimi oma aadress",
+      "text": [
+        "Organisatsiooni omanikud ja administraatorid saavad suunata enda omatava domeeni ühele meeskonnale Nessie’s, mis logib inimesi sisse UnlikeOtherAI kaudu. Vaata <ownAddress>Kasuta oma meeskonna aadressi</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Sisselogimise probleemid",
+      "text": [
+        "Kui Nessie logib sind välja või ei lase sisse, ütleb teade põhjuse."
+      ],
+      "terms": [
+        {
+          "term": "Sellest seadmest logiti välja",
+          "meaning": "Keegi lõpetas selle seansi, võib-olla sina teisest seadmest. Logi uuesti sisse. Vaata <sessions>Logi seade välja</sessions>."
+        },
+        {
+          "term": "Ei õnnestunud kinnitada sinu juurdepääsu sellele meeskonnale",
+          "meaning": "Sisselogimisteenus ei saanud sinu juurdepääsu kinnitada. Logi uuesti sisse."
+        },
+        {
+          "term": "Sinu juurdepääs sellele organisatsioonile on välja lülitatud",
+          "meaning": "Palu ühelt selle omanikelt või administraatorilt see uuesti sisse lülitada või logi sisse teise kontoga."
+        },
+        {
+          "term": "Ei ole enam selle organisatsiooni liige",
+          "meaning": "Sinu sisselogimisteenus ei loetle sind enam liikmena. Küsi organisatsiooni omanikult või administraatorilt."
+        },
+        {
+          "term": "Sisselogimine katkestati või Sisselogimine aegus",
+          "meaning": "Alusta sisselogimist uuesti."
+        },
+        {
+          "term": "Juurdepääsu sellele meeskonnale ei antud",
+          "meaning": "Küsi meeskonna administraatorilt."
+        },
+        {
+          "term": "Me ei saa praegu meeskonna juurdepääsu kontrollida või sisselogimisteenus ei vastanud",
+          "meaning": "Oota hetk ja proovi uuesti."
+        },
+        {
+          "term": "See meeskond nõuab uut sisselogimise kinnitust",
+          "meaning": "Logi selle meeskonna jaoks uuesti sisse."
+        },
+        {
+          "term": "Sellel seadmel ei olda enam sisse logitud",
+          "meaning": "Lisa konto uuesti nupuga <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Kui teade ütleb, et rakendus ei saa su organisatsiooni sisselogimist lõpule viia, ava oma organisatsiooni sisselogimislink veebibrauseris."
+      ]
+    },
+    "approval": {
+      "title": "Kutsed, mis ootavad kinnitust",
+      "text": [
+        "Mõned organisatsioonid nõuavad, et administraator kinnitaks kutse. Siis kuvatakse <strong>Ootab organisatsiooni administraatori kinnitust.</strong> ning seda ei saa Nessie’st uuesti saata ega tühistada.",
+        "Kinnitus antakse sinu sisselogimisteenuses, mitte Nessie’s. Lehel <strong>Ülevaade</strong> näed, mitu kutset seda ootavad."
+      ]
+    },
+    "handOver": {
+      "title": "Anna omandiõigus üle",
+      "text": [
+        "Seda saab teha ainult omanik ja ainult aktiivsele inimesele."
+      ],
       "steps": [
-        "Salvesta domeen jaotises Admin → Enterprise, lisa kuvatud DNS-kirjed ja testi DNS-i. Tiimi algne aadress töötab edasi."
+        "Ava <strong>Admin</strong> → <strong>Inimesed</strong> → <strong>Kõik organisatsioonis</strong>.",
+        "Ava inimene, kellest saab omanik, ja vajuta <strong>Anna omandiõigus üle</strong>.",
+        "Loe küsimus läbi ja vajuta uuesti <strong>Anna omandiõigus üle</strong>."
+      ],
+      "after": [
+        "Sellest inimesest saab organisatsiooni omanik. Sinust saab <strong>Admin</strong> ja sul säilib sama haldusjuurdepääs."
+      ]
+    },
+    "notConnected": {
+      "title": "Ühendamata meeskond",
+      "text": [
+        "Kui meeskond ei ole enam seotud sinu sisselogimisteenusega, ei saa selle liikmeid loetleda ega meeskonda avada. Uuesti sisselogimine ei aita.",
+        "Nessie’s ei ole nuppu selle uuesti ühendamiseks. Administraator peab meeskonna sinu sisselogimisteenuses uuesti looma."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Automaatse juurdepääsu haldamine",
+      "items": [
+        "Lülita <strong>Lisa inimesed automaatselt</strong> välja, et peatada kõik domeenid korraga. Kinnita nupuga <strong>Peata inimeste lisamine</strong>.",
+        "Domeen näitab <strong>Ootab DNS-i</strong>, <strong>Kinnitatud — pole veel sisse lülitatud</strong>, <strong>Sisse lülitatud</strong>, <strong>Peatatud</strong> või <strong>Vabastatud</strong>. Isiklikke e-posti teenuseid ei saa kasutada ja iga alamdomeen kinnitatakse eraldi.",
+        "Kui DNS-kirje enam ei tööta, vajuta <strong>Väljasta uus kirje</strong>.",
+        "Vajuta <strong>Lisa juba siin olevad inimesed</strong>, et lisada varem liitunud sobivaid inimesi. Käivitus näitab, mitu kontrolliti, sobitati, lisati, neil oli juba juurdepääs või mis ebaõnnestus. <strong>Lõpeta lisamine</strong> lõpetab selle ja <strong>Käivita uuesti</strong> kordab seda.",
+        "Kui sinu sisselogimisteenus ei võta enam vastu administraatorit, kes domeeni seadistas, vajuta <strong>Autoriseeri uuesti</strong> ja seejärel meeskonna nime.",
+        "<strong>Eemalda domeen</strong> lõpetab reegli. Inimesed säilitavad oma juurdepääsu ja domeeni saab uuesti lisada.",
+        "Ühe meeskonna administraator saab lülitada sisse <strong>Lisa selle domeeni inimesed sellesse meeskonda</strong>."
       ]
     }
   }

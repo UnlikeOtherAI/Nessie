@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Čemu je DeepTest",
+    "text": [
+      "DeepTest pregleda kodo v skladišču zaradi varnostnih šibkosti in pokaže kodo za vsako od njih. Povežete skladišče, modeli umetne inteligence DeepTest ga preberejo, drugi, neodvisni pregledovalec z umetno inteligenco pa oporeka resnim ugotovitvam, preden jih vidite. DeepTest nikoli ne spremeni vaše kode."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "Izberite <strong>Dev</strong>, nato <strong>DeepTest</strong>.",
+      "Varnostni projekti so navedeni tudi v meniju <strong>Projekti</strong>, označeni z opozorilnim trikotnikom. Ključavnica pomeni, da vaša identiteta še ni preverjena.",
+      "Na iPhonu in Androidu je DeepTest pod <strong>Več</strong>, nato <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "text": [
+      "Seznam šibkih točk v vaši programski opremi je nevaren v napačnih rokah. DeepTest zato preveri, kdo ga uporablja, vaša organizacija pa se strinja, na čem ga sme uporabljati. Prijavljeni morate biti z UnlikeOtherAI Authenticator, DeepTest pa mora biti nastavljen na vašem strežniku Nessie.",
+      "Dokler nimate dostopa, stran ponuja <strong>Odpri primer poročila</strong>: končan pregled izmišljene storitve za plačila s sedmimi ugotovitvami, da vidite, kako pregled izgleda."
+    ],
+    "steps": [
+      "Izberite <strong>Preveri s Stripe</strong> in Stripe dajte fotografijo svoje potne listine, vozniškega dovoljenja ali osebne izkaznice ter selfi. To naredite enkrat. Stran pove, da Stripe preverja vaše dokumente, in se sama posodobi, ko je preverjanje končano.",
+      "Če preverjanje ne uspe, stran pove, zakaj (fotografije ni bilo mogoče prebrati, selfi se ni ujemal, dokument je potekel ali je bilo preverjanje zaprto, preden je bilo končano). Izberite <strong>Poskusi znova s Stripe</strong>.",
+      "Izberite <strong>Preberi in podpiši</strong>, da odprete sporazum. Ena oseba s pooblastilom to enkrat podpiše za vso organizacijo. Sporazum pravi, da bo organizacija DeepTest uporabljala samo na programski opremi, ki je njena, ali za katero ima pisno dovoljenje za testiranje.",
+      "Vpišite <strong>Vaša vloga v</strong> svoji organizaciji, obkljukajte obe polji in pritisnite gumb <strong>Podpiši za</strong>, ki se konča z imenom vaše organizacije.",
+      "Če naj podpiše nekdo drug, izberite <strong>Prosi drugo osebo za podpis</strong>, izberite osebo in izberite <strong>Pošlji zahtevo</strong>. Nessie jim pošlje sporočilo s povezavo. Preverijo svojo identiteto, nato preberejo in podpišejo."
+    ],
+    "after": [
+      "<strong>Preberi sporazum</strong> ga odpre kadarkoli. Ko je vaša identiteta preverjena in sporazum podpisan, lahko začnete varnostni projekt."
+    ]
+  },
+  "create": {
+    "title": "Ustvarite varnostni projekt",
+    "text": [
+      "Vsak varnostni projekt pregleda eno skladišče. Ustvarjanje projekta ima štiri korake: skladišče, dovoljenje, osebe in pripravljenost."
+    ],
+    "steps": [
+      "Izberite <strong>Nov projekt</strong>. Odpre se okno za nov projekt na <strong>Kje je koda?</strong>",
+      "Pustite izbrano <strong>Drug strežnik Git</strong>. Deluje z vsakim skladiščem, do katerega dosežete z naslovom in žetonom, vključno s skladišči na GitHub in GitLab. Izbiri GitHub in GitLab pove, da nobeden račun ni povezan.",
+      "Vnesite <strong>Naslov skladišča</strong> (naslov, iz katerega bi ga klonirali), <strong>Žeton za dostop samo za branje</strong>, ki lahko bere samo to skladišče, in <strong>Vejo</strong>. Izberite <strong>Nadaljuj</strong>.",
+      "Obkljukajte izjavo, da vaša organizacija je lastnica skladišča ali ima pisno dovoljenje lastnika za testiranje. Skupaj z njo se zabeležita vaše preverjeno ime in datum. Izberite <strong>Nadaljuj</strong>.",
+      "Projektu dajte <strong>Ime projekta</strong>, dodajte <strong>Osebe, ki jo lahko odprejo</strong> in izberite <strong>Ustvari projekt</strong>.",
+      "Izberite <strong>Odpri projekt</strong>."
+    ],
+    "after": [
+      "Ob ustvarjanju projekta se poskusi zagnati tudi prvi pregled. Če projekt še vedno pove <strong>Še ni pregledano</strong>, izberite <strong>Začni pregled</strong>."
+    ]
+  },
+  "review": {
+    "title": "Spremljajte pregled",
+    "steps": [
+      "Odprite projekt. Stanje na vrhu pove, kje je pregled.",
+      "Medtem ko pregled teče, spremljajte <strong>Opravljena preverjanja</strong>, da vidite, kako daleč je prišel. Ugotovitve se pod tem prikažejo, ko jih DeepTest potrdi.",
+      "Če želite, zapustite stran. Pregled še vedno teče, pregled velikega skladišča pa lahko traja ure.",
+      "Ko je pregled končan, izberite <strong>Pregledaj znova</strong>, da zaženete novega. Izberite <strong>Ocene</strong>, da vidite vsak pregled skladišča, kdaj se je začel, njegov rezultat in koliko ugotovitev je imel."
+    ],
+    "after": [
+      "Domača stran DeepTest ima zavihek <strong>Projekti</strong>, ki navaja vsak varnostni projekt z zadnjim pregledom, deležem pregledanega skladišča in odprtimi ugotovitvami."
+    ]
+  },
+  "findings": {
+    "title": "Preberite ugotovitve",
+    "steps": [
+      "Odprite projekt in izberite <strong>Ugotovitve</strong>. Vsaka vrstica ima resnost, ugotovitev, kako prepričan je DeepTest in njeno nalogo.",
+      "Izberite ugotovitev. Stran se začne s tem, kaj ni v redu, nato <strong>Kje</strong>, <strong>Najdeno</strong> in <strong>Prekršeno pravilo</strong>.",
+      "Preberite <strong>Kaj je DeepTest našel</strong> in <strong>Dokazi</strong>, kodo, na kateri temelji ugotovitev. Pove, ali se koda ujema s pregledano revizijo ali je ni bilo mogoče primerjati z njo.",
+      "Preberite <strong>Zakaj je pomembno</strong> in <strong>Kako odpraviti</strong>.",
+      "Preverite <strong>Drugo mnenje</strong>. Ugotovitve pod stopnjo Visoka drugemu pregledovalcu ne pošljemo."
+    ],
+    "terms": [
+      {
+        "term": "Kritično",
+        "meaning": "Kdorkoli jo lahko zdaj uporabi za dostop do podatkov ali denarja."
+      },
+      {
+        "term": "Visoka",
+        "meaning": "Resna šibkost, ki zahteva določen dostop ali znanje za uporabo."
+      },
+      {
+        "term": "Srednja",
+        "meaning": "Omejena škoda ali težko dosegljivo."
+      },
+      {
+        "term": "Nizka",
+        "meaning": "Oslabi zaščito, ne da bi odprl pot noter."
+      },
+      {
+        "term": "Potrjeno",
+        "meaning": "Koda to dokazuje. Pri kritičnih in visokih ugotovitvah se je strinjal tudi drugi pregledovalec."
+      },
+      {
+        "term": "Verjetno",
+        "meaning": "Koda kaže nanjo, vendar enega koraka ni mogoče dokazati samo iz kode."
+      },
+      {
+        "term": "Potrebuje vaš pregled",
+        "meaning": "DeepTest ni mogel odločiti. Mora pogledati nekdo, ki pozna sistem."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Ugotovitev spremenite v nalogo",
+    "text": [
+      "Ugotovitev ne postane naloga, dokler je kdo ne zahteva."
+    ],
+    "steps": [
+      "Odprite ugotovitev.",
+      "V glavi izberite <strong>Naloga</strong>. Nessie ustvari nalogo na tabli varnostnega projekta in odpre tablo pri tej nalogi.",
+      "Pozneje izberite <strong>Odpri nalogo</strong> pri isti ugotovitvi, da se vrnete k njej."
+    ],
+    "after": [
+      "Stolpec nalog prikazuje <strong>Za narediti</strong>, <strong>V teku</strong> ali <strong>Popravljeno, ni ponovno preverjeno</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Oglejte si, kaj je bilo preverjeno",
+    "steps": [
+      "Odprite projekt in izberite <strong>Kaj je bilo preverjeno</strong>.",
+      "Preberite <strong>Datoteke</strong>. <strong>Preverjene</strong> so izvorne datoteke, na katere je bilo uporabljeno vsako pravilo, <strong>Prebrano za kontekst</strong> zajema konfiguracijo, dokumentacijo in teste, <strong>Izpuščeno</strong> pa odvisnosti, generirano kodo, slike in druge datoteke, ki nimajo česa pregledati.",
+      "Preberite <strong>Pravila</strong>. Za vsako pravilo prikaže mesta, ki so bila preverjena, opravljena, neuspešna in nedoločena.",
+      "Preberite <strong>Česa ta pregled ne more povedati</strong>, preden čisti rezultat obravnavate kot dokaz."
+    ]
+  },
+  "people": {
+    "title": "Izberite, kdo lahko odpre projekt",
+    "steps": [
+      "Odprite projekt in pritisnite gumb <strong>Člani</strong>, ki pokaže, koliko jih je.",
+      "Če želite nekoga dodati, ga poiščite pod <strong>Osebe, ki jo lahko odprejo</strong> in izberite <strong>Dodaj v projekt</strong>.",
+      "Če želite nekoga odstraniti, izberite <strong>Odstrani iz projekta</strong> ob njegovem imenu. Projekt mora imeti vsaj eno osebo."
+    ],
+    "after": [
+      "Vsaka dodana oseba pred odprtjem projekta preveri svojo identiteto. Nekdo, ki je dodan v projekt in ni preverjen, vidi samo stran, ki ga prosi za preverjanje identitete.",
+      "Zavihek <strong>Dostop</strong> na domači strani DeepTest prikaže podpisani sporazum, vašo lastno identiteto in vsako osebo v varnostnem projektu, skupaj z navedbo, ali je preverjena."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Še ni pregledano",
+        "meaning": "Pregled skladišča tega projekta še ni bil zagnan."
+      },
+      {
+        "term": "Pripravljanje",
+        "meaning": "DeepTest prenaša skladišče in ugotavlja, kaj je treba preveriti."
+      },
+      {
+        "term": "Pregledovanje",
+        "meaning": "Pregled teče."
+      },
+      {
+        "term": "Končano",
+        "meaning": "Zadnji pregled je končan."
+      },
+      {
+        "term": "Potrebuje vas",
+        "meaning": "Pregled se je ustavil in potrebuje nekaj od vas, na primer nov dostop do skladišča."
+      },
+      {
+        "term": "Ustavljeno",
+        "meaning": "Pregled je bil ustavljen."
+      },
+      {
+        "term": "Neuspešno",
+        "meaning": "Pregled ni bil končan."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "DeepTest samo bere skladišče. Nikoli ne potiska, ne odpira zahtevkov za spremembe in ne spreminja nastavitev. Koda, ki jo bere, se pošlje ponudnikom umetne inteligence, navedenim v sporazumu, in ničesar ne pošlje na vaše strežnike, razen če vaša organizacija podpiše ločeno dovoljenje za testiranje.",
+      "Nessie hrani žeton za dostop šifrirano in ga uporablja samo za pridobivanje kode za preglede.",
+      "Ugotovitve vidijo samo člani varnostnega projekta, vsak od njih pa mora biti preverjen. Skrbniki ekipe in organizacije zunaj projekta jih ne vidijo. Ugotovitve se nikoli ne pojavijo v iskanju, v <strong>Kanali</strong> ali v drugih projektih.",
+      "Stripe hrani fotografije iz preverjanja identitete. Nessie prejme samo rezultat: vaše preverjeno ime in datum.",
+      "Varnostni projekti pripadajo izbrani ekipi. Vaša preverjena identiteta in podpisani sporazum veljata za celotno organizacijo."
+    ]
+  }
+}

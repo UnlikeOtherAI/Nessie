@@ -63,6 +63,22 @@
         "<strong>Orang lain mengubah baris lebih dulu.</strong> Sel menampilkan nilai terbaru dan pesan menyebutkan siapa yang mengubahnya. <strong>Pakai milik saya</strong> mengembalikan nilai Anda."
       ]
     },
+    "column": {
+      "title": "Atur kolom",
+      "steps": [
+        "Tekan <strong>+</strong> di ujung judul untuk menambah kolom. Untuk mengubah kolom, buka menunya dan pilih <strong>Sunting kolom</strong>. <strong>Sisipkan kolom di kiri</strong> dan <strong>Sisipkan kolom di kanan</strong> menambahkan kolom di sampingnya.",
+        "Ketik <strong>Nama</strong> dan pilih <strong>Jenis</strong>.",
+        "Untuk Angka atau Bilangan bulat, Anda dapat memberi <strong>Satuan</strong>, misalnya £ atau kg, dan untuk Angka, <strong>Angka desimal</strong>, dari 0 sampai 10. Untuk Pilihan, daftarkan <strong>Pilihan</strong> dengan <strong>Tambah pilihan</strong>, dan gunakan panah untuk mengurutkannya.",
+        "Di bawah <strong>Isinya</strong>, tulis apa yang masuk ke kolom.",
+        "Nyalakan <strong>Tidak boleh kosong</strong> atau <strong>Tidak boleh ganda</strong> jika Anda memerlukannya.",
+        "Tekan <strong>Tambah kolom</strong> atau <strong>Save</strong>."
+      ],
+      "after": [
+        "Jika baris yang ada menghalangi, Nessie menyebutkan jumlahnya dan menawarkan <strong>Tampilkan baris ini</strong>. Perubahan jenis yang akan mengosongkan nilai memberi tahu hal itu pada tombol sebelum Anda menekannya. Pilihan yang masih dipakai baris tidak dapat dihapus sampai Anda mengubah baris-baris itu.",
+        "<strong>Untuk agen</strong>, saat Anda menyunting kolom, menampilkan kunci yang dipakai agen untuk memanggilnya.",
+        "<strong>Sembunyikan</strong> di menu kolom mengeluarkannya dari kisi tanpa menghapusnya; tombol <strong>Kolom</strong> memunculkannya kembali."
+      ]
+    },
     "filter": {
       "title": "Filter, urutkan, dan ringkas",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Kolom</strong> menampilkan dan menyembunyikan kolom.",
         "<strong>Ringkas</strong> mengelompokkan baris menurut satu hingga tiga kolom dan menampilkan, untuk setiap grup, <strong>Jumlah baris</strong> serta, jika diinginkan, total, rata-rata, nilai terendah atau tertinggi, atau berapa banyak nilai berbeda dalam sebuah kolom. Klik grup untuk melihat barisnya.",
         "<strong>Cari di tabel ini</strong> menemukan baris yang kolom teksnya berisi apa yang Anda ketik.",
-        "Baris di bawah kisi dapat menampilkan total untuk setiap kolom: <strong>Tambah total</strong>, lalu pilih Terisi, Kosong, Nilai berbeda, Total, Rata-rata, Terendah, atau Tertinggi. Ini menghitung baris yang ditampilkan filter dan pencarian."
+        "Baris di bawah kisi dapat menampilkan total untuk setiap kolom: <strong>Tambah total</strong>, lalu pilih Terisi, Kosong, Nilai berbeda, Total, Rata-rata, Terendah, atau Tertinggi. Ini menghitung baris yang ditampilkan filter dan pencarian.",
+        "<strong>Tanggal dalam filter.</strong> Kolom tanggal juga dapat berisi <strong>minggu ini</strong>, <strong>bulan ini</strong>, <strong>bulan lalu</strong> atau <strong>dalam… hari terakhir</strong>.",
+        "<strong>Tanggal dalam ringkasan.</strong> Saat Anda mengelompokkan menurut kolom tanggal, pilih <strong>per hari</strong>, <strong>per minggu</strong>, <strong>per bulan</strong> atau <strong>per tahun</strong>. Awalnya menurut bulan."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Jika kalimatnya bukan yang Anda maksud, tekan <strong>Ubah</strong> dan sesuaikan kondisinya dengan mengklik. <strong>Buat secara manual</strong> membuka penyusun yang sama tanpa menanyakan apa pun. Pertanyaan hanya membaca tabel, jadi tidak pernah mengubah baris.",
         "Nessie menggunakan model AI tim Anda untuk mengubah pertanyaan menjadi kueri. Model hanya menerima kolom dari tabel ini dan tabel Anda yang lain, tidak pernah baris."
+      ]
+    },
+    "askCode": {
+      "title": "Sunting pertanyaan sebagai kode",
+      "text": [
+        "Editor kode menuliskan pertanyaan secara lengkap. Editor ini dapat menyatakan kondisi yang tidak bisa digambar oleh pembuat kueri, misalnya kelompok di dalam kelompok."
+      ],
+      "steps": [
+        "Di <strong>Ajukan pertanyaan</strong>, tekan tombol ⋯ di bagian atas panel dan pilih <strong>Sunting sebagai kode (lanjutan)</strong>.",
+        "Ubah teks di bawah <strong>Sebagai kode</strong>. Kolom dinamai dengan kunci yang dipakai agen, yang ditampilkan di bawah <strong>Untuk agen</strong> saat Anda menyunting kolom.",
+        "Tekan <strong>Terapkan</strong>. Jika ada yang salah, kalimat di bawah editor menjelaskan apa dan di mana, dan tidak ada yang berubah.",
+        "Tekan <strong>Jalankan</strong>."
+      ],
+      "after": [
+        "Jika pembuat kueri dapat menampilkan pertanyaan Anda, ia terbuka dengan pertanyaan itu. Jika tidak, pertanyaan tetap sebagai kode dan <strong>Jalankan</strong> memakainya seperti yang ditulis. <strong>Tutup kode</strong> menutup editor, dan <strong>Bangun dengan tangan</strong> membuka pembuat kueri sebagai gantinya."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Siapa pun yang dapat melihat tabel dapat mengubah barisnya dan kolomnya. Riwayat dan urungkan adalah jaring pengamannya.",
         "Untuk mengubah siapa yang dapat melihat tabel, buka menu <strong>Lainnya</strong> tabel, pilih <strong>Pengaturan tabel</strong>, lalu ubah <strong>Siapa yang dapat melihat dan mengubahnya</strong>. Membuka tabel proyek untuk seluruh tim hanya ditawarkan kepada orang yang dapat mengubah proyek tersebut, dan hanya orang yang dapat melakukannya, bukan agen.",
         "Tabel yang tidak dapat dilihat seseorang tidak muncul di daftarnya. Tim tidak pernah melihat tabel tim lain."
+      ]
+    },
+    "manage": {
+      "title": "Temukan, ganti nama, tautkan, atau hapus tabel",
+      "steps": [
+        "Di <strong>Dokumen</strong>, buka <strong>Tabel</strong> lalu ketik di <strong>Cari tabel menurut nama</strong>, kemudian buka tabelnya.",
+        "Untuk mengganti namanya, tekan namanya di bagian atas, ketik nama baru, lalu tekan Enter. Nama juga dapat diubah di <strong>Lainnya</strong> → <strong>Pengaturan tabel</strong>.",
+        "Untuk mengirim seseorang ke tabel itu, pilih <strong>Lainnya</strong> → <strong>Salin tautan</strong>. Mereka tetap memerlukan akses ke tabel untuk membukanya.",
+        "Untuk menghapusnya, pilih <strong>Lainnya</strong> → <strong>Hapus tabel</strong> lalu konfirmasi."
+      ],
+      "after": [
+        "Tabel yang dihapus dapat dipulihkan selama 30 hari dari <strong>Baru dihapus</strong>."
       ]
     },
     "agents": {

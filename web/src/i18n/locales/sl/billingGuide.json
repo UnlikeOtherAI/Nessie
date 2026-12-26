@@ -3,7 +3,7 @@
     "title": "Kdo lahko vidi obračunavanje",
     "text": [
       "Odprite <strong>Skrbništvo</strong> → <strong>Krediti in obračunavanje</strong> ali sledite povezavi za obračunavanje v opozorilu ali obvestilu o dostopu.",
-      "Lastniki in skrbniki organizacije lahko vidijo račun, kredite, naročnine in zgodovino plačil za vse ekipe v organizaciji. Če upravljate samo ekipo, preklopite nanjo in odprite <strong>Krediti in obračunavanje</strong>, da vidite njeno <strong>Uporabo ekipe</strong>. Samo upravljavci obračunavanja organizacije lahko vidijo skupno stanje ali izvajajo plačila."
+      "Lastniki in skrbniki organizacije lahko vidijo račun, kredite, naročnine in zgodovino plačil za vse ekipe v organizaciji. Če upravljate samo ekipo, preklopite na to ekipo in odprite <strong>Krediti in obračunavanje</strong>, da vidite njeno <strong>Poraba ekipe</strong>. Lastniki in skrbniki organizacije so upravljavci obračunavanja organizacije: samo oni lahko vidijo skupno stanje ali plačujejo."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Če uporabljate različico Nessie iz trgovine App Store, za plačila odprite svojo ekipo v spletnem brskalniku."
     ]
   },
+  "trial": {
+    "title": "Uporabite brezplačno preizkusno obdobje",
+    "text": [
+      "Nova organizacija začne z brezplačnim preizkusnim obdobjem za osebo, ki jo ustvari. Preizkusno obdobje krije samo njen sedež: plačano delo, kot sta AI in oblačni brskalniki, še vedno potrebuje kredite.",
+      "Opomnik v <strong>Opozorila</strong> navede dan, ko se preizkusno obdobje konča, in ponudi <strong>Nastavitev obračunavanja</strong>. Vidijo ga samo osebe, ki upravljajo obračunavanje. Lahko ga zavrnejo, naslednji dan pa se vrne."
+    ],
+    "items": [
+      "Vabilo koga koli med preizkusnim obdobjem konča brezplačno obdobje. Preden vabilo začne veljati, je potrebno plačilo za vsak trenutni sedež in novega. Vprašani ste ob pošiljanju vabila, ne ob sprejetju.",
+      "Ko se preizkusno obdobje konča brez plačila, obvestilo nadomesti strani vaše ekipe. Upravljavci obračunavanja lahko iz njega nastavijo obračunavanje; vsi drugi dobijo sporočilo, naj vprašajo lastnika ali skrbnika organizacije. Delo ekipe je shranjeno.",
+      "Brezplačni dnevi se pozneje ne zaračunajo."
+    ]
+  },
   "seats": {
     "title": "Mesta in povabila",
     "text": [
       "Zahteve glede sedežev so odvisne od vašega paketa. Pri paketu z določenim številom sedežev lahko povabilo potrebuje prost sedež. Če Nessie pove, da jih ni, prekličite neuporabljeno povabilo ali se za več sedežev obrnite na podporo.",
-      "Če pošiljanje ali ponovno pošiljanje zahteva plačilo, sledite naslednjemu koraku, prikazanemu v povabilu. Lastnik ali skrbnik organizacije lahko odpre <strong>Krediti in obračunavanje</strong>, izvede plačilo, nato se vrne in povabilo znova pošlje."
+      "Če pošiljanje ali ponovno pošiljanje zahteva plačilo, sledite naslednjemu koraku, prikazanemu v povabilu. Lastnik ali skrbnik organizacije lahko odpre <strong>Krediti in obračunavanje</strong>, izvede plačilo, nato se vrne in povabilo znova pošlje.",
+      "Ali izberete število sedežev, je odvisno od načrta. <strong>Mesta za nakup</strong> se prikaže samo pri načrtu s stalnimi sedeži. Obdobje obračuna jih imenuje <strong>Stalna mesta</strong> ali <strong>Samodejna mesta</strong> in pokaže, koliko jih je veljalo za vsak del meseca. <guests>Gost</guests> uporablja plačano mesto kot vsak član."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Ko kreditov zmanjka, se delo, ki jih potrebuje, ustavi. Kjer je na voljo, uporabite <strong>Zaprosi za kredite</strong>, da obvestite upravljavca obračunavanja, ali se obrnite na skrbnika ekipe. Ko so krediti na voljo, dejanje ponovite sami."
     ]
   },
+  "usage": {
+    "title": "Oglejte si, kaj je bilo zaračunano in porabljeno",
+    "text": [
+      "<strong>Krediti in obračunavanje</strong> prikazuje nekaj drugega osebam, ki upravljajo obračunavanje organizacije, in skrbnikom ekipe."
+    ],
+    "items": [
+      "Lastniki in skrbniki organizacije vidijo <strong>Doslej zaračunano</strong> z njegovimi vrsticami ter <strong>Stanje kreditov</strong> z morebitnim zneskom, rezerviranim za delo, ki še teče. Vsaka številka pove, kdaj je bila zajeta.",
+      "Če želite videti en mesec podrobno, pritisnite <strong>Ogled obračunskih obdobij</strong> in nato <strong>Poglej obdobje</strong>. Prikaže vrstice naročnin, <strong>Obračun porabe</strong> z krediti, ki jih je vsaka porabila, začetno in končno stanje ter dokumente, vključno z <strong>Razčlenitev porabe</strong>, kadar je na voljo.",
+      "Lastniki in skrbniki ekipe, ki ne upravljajo obračunavanja organizacije, vidijo stran z naslovom <strong>Poraba ekipe</strong> za ekipo, v kateri so, z <strong>Zabeleženo dejavnostjo</strong>, <strong>Zabeleženo porabo kreditov</strong> po viru in <strong>Shranjeno zgodovino kreditov ekipe</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Kreditni proračuni",
     "text": [
-      "Kreditni proračuni nikoli ne ustavijo plačanega dela; ustavi ga le to, da zmanjka kreditov. Cilj kreditov za en zagon ali kot privzeta vrednost agenta je priporočilo: agent ga skuša upoštevati in delo vseeno dokonča.",
-      "Lastniki, skrbniki in upravitelji obračunavanja vidijo vsak proračun in njegovo porabo v <strong>Skrbništvo</strong> → <strong>Operativna uporaba</strong>. Če starejši proračun navaja, da pri svoji meji ustavi plačano delo, v njegovi vrstici izberite drugo pravilo ali pritisnite <strong>Izbriši</strong>."
+      "Proračuni kreditov nikoli ne ustavijo plačanega dela; ustavi ga samo zmanjkanje kreditov. Agent lahko za vsak zagon ima privzeti ciljni znesek kreditov. To je nasvet: agent si prizadeva ostati v njem in vseeno dokonča delo. Spletna aplikacija zanj nima polja, zato prosite svojega Osebnega pomočnika, naj ga nastavi, ali uporabite povezano aplikacijo, ki sme spreminjati agente.",
+      "Lastniki, skrbniki in upravljavci obračunavanja vidijo vsak proračun in kaj je porabil pod <strong>Admin</strong> → <strong>Poraba delovanja</strong>, na strani z naslovom <strong>Poraba in omejitve</strong>. Če starejši proračun pravi, da ob doseženi omejitvi ustavi plačano delo, lahko upravljavec obračunavanja v njegovi vrstici izbere <strong>Podeduj</strong> ali <strong>Brez omejitve na tej ravni</strong>, ali pritisne <strong>Izbriši</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Omejite shranjene datoteke",
+    "text": [
+      "Shranjene datoteke imajo lastno omejitev prostora, ločeno od kreditov. Nastavijo jo lastniki in skrbniki organizacije."
+    ],
+    "steps": [
+      "Preklopite na ekipo, ki jo želite, nato odprite <strong>Admin</strong> → <strong>Poraba delovanja</strong> in poiščite <strong>Kvote shrambe</strong>.",
+      "Vsaka vrstica prikaže, koliko je shranjeno: za organizacijo, izbrano ekipo in vsak projekt te ekipe.",
+      "Ob vrstici vpišite omejitev v GB in zapustite polje. Shrani se samodejno. Pustite prazno za neomejeno."
+    ],
+    "after": [
+      "Ena omejitev velja za vsako novo datoteko: ekipina, če je ima, sicer projektna, sicer organizacijska. Datoteka, ki bi čez to omejitev presegla shrambo, je zavrnjena. Proračuni kreditov ne spreminjajo omejitev shrambe."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Če se ponudba spremeni, pritisnite <strong>Preglej posodobljene možnosti</strong> in izberite znova. Če se samodejno dopolnjevanje ustavi, preverite način plačila in opozorilo za obračunavanje za naslednji korak."
     ]
   },
+  "addOns": {
+    "title": "Upravljajte naročnine in dodatke",
+    "text": [
+      "Ko se v razdelku <strong>Krediti in obračunavanje</strong> prikaže <strong>Naročnine in dodatki</strong>, lahko lastniki in skrbniki organizacije pregledajo razpoložljive ponudbe in trenutne naročnine. Če se odločite preklicati dodatek, preverite <strong>Konča se</strong>, nato pritisnite <strong>Potrdi preklic</strong>."
+    ]
+  },
   "history": {
     "title": "Preglejte obračunsko obdobje ali prenesite račun",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Če se zgodovina še usklajuje, pritisnite <strong>Osveži zgodovino</strong>, da preverite znova. Če vidite ločeni zgodovini <strong>Aktivno obračunavanje</strong> in <strong>Peskanik · testna plačila</strong>, izberite tisto, ki jo potrebujete."
-    ]
-  },
-  "addOns": {
-    "title": "Upravljajte naročnine in dodatke",
-    "text": [
-      "Ko se v razdelku <strong>Krediti in obračunavanje</strong> prikaže <strong>Naročnine in dodatki</strong>, lahko lastniki in skrbniki organizacije pregledajo razpoložljive ponudbe in trenutne naročnine. Če se odločite preklicati dodatek, preverite <strong>Konča se</strong>, nato pritisnite <strong>Potrdi preklic</strong>."
     ]
   },
   "recovery": {

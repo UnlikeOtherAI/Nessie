@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater effectue des recherches sur une question dans le web public et rédige un rapport avec ses sources. Utilisez-le lorsqu’une question demande plus de lecture qu’une réponse rapide dans une conversation. Vous convenez de ce qu’il doit examiner avant le début de la recherche, et le rapport est enregistré dans Documents.",
+  "sections": {
+    "find": {
+      "title": "Où le trouver",
+      "items": [
+        "Dans une conversation ou un fil de réponses, appuyez sur le bouton <strong>Rechercher avec DeepWater</strong> à côté de la zone de message. Tout ce que vous avez saisi devient la question, et le résultat revient dans cette conversation.",
+        "Ouvrez <strong>Docs</strong> et choisissez <strong>Recherche</strong> pour voir toutes les recherches que vous pouvez voir, de la plus récente à la plus ancienne. <strong>Nouvelle recherche</strong> envoie là son résultat dans votre conversation avec votre <assistant>Assistant personnel</assistant>. L’entrée <strong>Recherche</strong> apparaît tant que DeepWater est activé pour votre équipe.",
+        "Dans les applications pour téléphone, ouvrez le menu des éléments que vous pouvez ajouter à un message et choisissez <strong>Rechercher avec DeepWater</strong>, ou ouvrez <strong>Docs</strong> et choisissez <strong>Recherche</strong>."
+      ],
+      "after": [
+        "Les invités d’une équipe n’ont pas le bouton Recherche."
+      ]
+    },
+    "before": {
+      "title": "Avant de commencer",
+      "text": [
+        "DeepWater reste désactivé tant qu’un propriétaire ou administrateur de l’équipe ne l’active pas pour celle-ci. S’il est désactivé ou doit être mis à jour, le bouton Recherche s’ouvre tout de même et l’indique."
+      ],
+      "steps": [
+        "Ouvrez <strong>Applications</strong> et choisissez <strong>Recherche DeepWater</strong>.",
+        "Appuyez sur <strong>Activer DeepWater</strong>. Si l’équipe dispose déjà d’une version antérieure, appuyez sur <strong>Mettre à jour DeepWater</strong>."
+      ],
+      "after": [
+        "Si la page indique que DeepWater n’est pas configuré sur ce serveur Nessie, la personne qui gère le serveur doit d’abord terminer cette configuration. Si Nessie indique que votre connexion n’est pas liée, appuyez sur <strong>Reconnectez-vous</strong> et utilisez le compte de votre organisation.",
+        "<strong>Désactiver DeepWater</strong> empêche toute personne de l’équipe de lancer une recherche et retire les outils de recherche des agents. Les rapports terminés restent dans Documents. Tant qu’une recherche est encore ouverte, DeepWater ne peut être ni désactivé ni mis à jour : laissez-la se terminer ou annulez-la."
+      ]
+    },
+    "brief": {
+      "title": "Convenir du brief",
+      "steps": [
+        "Appuyez sur le bouton Recherche, ou sur <strong>Nouvelle recherche</strong>.",
+        "Sous <strong>Que souhaitez-vous rechercher ?</strong>, rédigez votre question. Sous <strong>Arrière-plan</strong>, vous pouvez indiquer à qui le rapport est destiné, ce que vous savez déjà et ce qu’il faut laisser de côté.",
+        "Appuyez sur <strong>Planifier avec DeepWater</strong>. Le planificateur de recherche répond par des questions et un premier plan.",
+        "Répondez dans la zone de réponse et appuyez sur <strong>Envoyer</strong>, ou appuyez sur Ctrl+Entrée (⌘+Entrée sur Mac). <strong>Propose une autre approche</strong> demande au planificateur un autre plan.",
+        "Vérifiez les axes de recherche et les réglages, puis lancez la recherche."
+      ],
+      "after": [
+        "Rien n’est recherché tant que vous ne lancez pas. Un brief que vous n’avez pas lancé reste privé pour vous. Une question compte de 3 à 20 000 caractères, et l’arrière-plan jusqu’à 50 000. Si votre texte semble contenir un mot de passe ou une clé, Nessie vous demande de le retirer."
+      ]
+    },
+    "pillars": {
+      "title": "Modifier les axes de recherche",
+      "text": [
+        "Les axes de recherche sont les parties de la question que la recherche couvre. Chacun devient un chapitre du rapport."
+      ],
+      "items": [
+        "Cliquez sur un axe de recherche pour le réécrire.",
+        "Utilisez les flèches pour déplacer un axe vers le haut ou vers le bas, et la croix pour le retirer.",
+        "Appuyez sur <strong>Ajouter un axe de recherche</strong> pour écrire le vôtre. Un brief peut comporter jusqu’à 60 axes de moins de 500 caractères chacun.",
+        "Vos modifications sont envoyées avec votre prochaine réponse, ou au lancement. D’ici là, elles sont marquées <strong>Pas encore envoyé</strong>, et <strong>Annuler</strong> les retire."
+      ],
+      "after": [
+        "<strong>Comparer les plans de recherche</strong> place le <strong>Plan de travail</strong> à côté d’une <strong>Étude d’un chapitre</strong> et d’une <strong>Autre période</strong>. Choisissez-en un pour le modifier."
+      ]
+    },
+    "settings": {
+      "title": "Choisir la profondeur, la longueur et la langue",
+      "text": [
+        "Le planificateur propose chaque réglage. Un réglage que vous modifiez est marqué <strong>Votre choix</strong> ; <strong>Laisser DeepWater choisir</strong> le lui rend. Le planificateur peut encore modifier votre choix et explique pourquoi."
+      ],
+      "terms": [
+        {
+          "term": "Niveau d’approfondissement",
+          "meaning": "La quantité de recherche effectuée : <strong>Léger</strong> (une orientation rapide), <strong>Standard</strong> (une couverture équilibrée pour la plupart des questions), <strong>Approfondie</strong> (une lecture plus large et davantage de vérifications) ou <strong>Très approfondi</strong> (la recherche la plus large)."
+        },
+        {
+          "term": "Niveau de détail du rapport",
+          "meaning": "La quantité de détails de chaque chapitre : <strong>Bref</strong>, <strong>Standard</strong>, <strong>Détaillé</strong>, <strong>Exhaustif</strong> ou <strong>Dissertation</strong>. Dissertation ajoute une rédaction plus longue et un examen des preuves, donc cela peut prendre plus de temps. Il n’a pas de longueur fixe."
+        },
+        {
+          "term": "Langue du rapport",
+          "meaning": "La langue dans laquelle le rapport est rédigé."
+        },
+        {
+          "term": "Langues des sources",
+          "meaning": "Sous <strong>Paramètres avancés</strong>. Les sources en anglais sont toujours recherchées ; ajoutez d’autres langues pour les rechercher aussi. Cela ne change pas la langue du rapport."
+        },
+        {
+          "term": "Recherche de sources",
+          "meaning": "Sous <strong>Paramètres avancés</strong>. <strong>Standard</strong>, ou <strong>Premium</strong>, qui lit davantage de résultats pour chaque recherche."
+        },
+        {
+          "term": "Sources datant de",
+          "meaning": "Sous <strong>Paramètres avancés</strong>. La fraîcheur minimale des sources : <strong>À tout moment</strong>, ou le dernier jour, la dernière semaine, le dernier mois ou la dernière année."
+        },
+        {
+          "term": "Style d’écriture",
+          "meaning": "Sous <strong>Paramètres avancés</strong>. <strong>Standard</strong>, <strong>Scientifique</strong>, <strong>Littéraire</strong>, <strong>Hebdomadaire d’actualité</strong>, <strong>Texte brut</strong>, <strong>Narratif</strong>, <strong>Explicatif</strong> ou <strong>Synthèse décisionnelle</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Lancer la recherche",
+      "steps": [
+        "Sous <strong>Format du rapport</strong>, choisissez <strong>Rapport complet</strong> ou <strong>Synthèse uniquement</strong>. Synthèse uniquement n’écrit pas le rapport final.",
+        "Laissez <strong>Publier sur research.deepwater.live</strong> désactivé, sauf si toute personne disposant du lien doit pouvoir lire le rapport terminé.",
+        "Appuyez sur <strong>Lancer le rapport complet</strong> ou <strong>Lancer la synthèse</strong>."
+      ],
+      "after": [
+        "Le bouton Lancer reste indisponible tant que le planificateur répond ou que le brief ne comporte aucun axe de recherche ; la ligne sous le bouton indique pourquoi. Nessie n’affiche aucun prix pour une recherche. Si votre organisation n’a pas assez de crédit, un message l’indique."
+      ]
+    },
+    "follow": {
+      "title": "Suivre l’avancement",
+      "text": [
+        "Une carte de recherche apparaît dans la conversation et se met à jour au fil du travail, de sorte que vous pouvez quitter la page. Elle affiche les étapes, les sources trouvées jusqu’ici et la durée de la recherche. Appuyez sur <strong>Voir le brief</strong> pour voir ce qui a été convenu.",
+        "Lorsqu’une synthèse est prête avant le rapport complet, appuyez sur <strong>Ouvrir la synthèse</strong> pendant que le reste continue. Lorsque la recherche se termine, Nessie répond sous la carte et vous prévient."
+      ]
+    },
+    "read": {
+      "title": "Lire le rapport et vérifier ses sources",
+      "steps": [
+        "Appuyez sur <strong>Ouvrir le rapport complet dans Documents</strong>. Pour une recherche qui ne produit qu’une synthèse, ouvrez la synthèse.",
+        "Sur un ordinateur, placez le pointeur sur un paragraphe pour voir ses sources à côté du rapport, et cliquez pour les garder affichées. Sur un téléphone ou une fenêtre étroite, touchez un paragraphe ou un numéro de référence.",
+        "Ouvrez l’adresse d’une source pour vérifier ce qu’elle dit. <strong>Sources</strong>, avec un nombre, au-dessus du rapport les liste toutes."
+      ],
+      "after": [
+        "Un rapport lancé dans le canal d’un projet est enregistré dans les <documents>Docs</documents> de ce projet. Un rapport lancé dans un message direct, avec votre Assistant personnel, ou depuis <strong>Docs</strong> → <strong>Recherche</strong> est enregistré dans <strong>Mes documents</strong>."
+      ]
+    },
+    "download": {
+      "title": "Télécharger ou copier le rapport",
+      "text": [
+        "La carte de recherche, sa ligne sous <strong>Recherche</strong> et la réponse qui annonce le résultat proposent les mêmes boutons."
+      ],
+      "items": [
+        "<strong>Télécharger le rapport (.md)</strong> ou <strong>Télécharger le résumé (.md)</strong> enregistre le texte tel que DeepWater l’a écrit.",
+        "<strong>Télécharger les sources (.csv)</strong> enregistre la liste des sources dans un fichier de tableur.",
+        "<strong>Copier le Markdown</strong> copie le rapport. Si votre navigateur ne le permet pas, le texte s’affiche sélectionné pour que vous le copiiez.",
+        "<strong>Ouvrir sur research.deepwater.live</strong> apparaît si vous avez publié le rapport."
+      ]
+    },
+    "retry": {
+      "title": "Lorsqu’un résultat n’est pas enregistré ou qu’une recherche ne se termine pas",
+      "items": [
+        "Si le rapport est terminé mais n’a pas pu être enregistré dans Documents, la carte indique pourquoi. Appuyez sur <strong>Réessayer l’importation</strong>. Cela enregistre le résultat existant et ne relance pas la recherche. Seule la personne qui a demandé la recherche peut le faire.",
+        "Si l’autorisation de la recherche n’est plus valable, appuyez sur <strong>Nouvelle recherche</strong> et validez un nouveau brief.",
+        "Si une recherche indique <strong>Inachevée</strong>, appuyez sur <strong>Recommencer</strong> pour ouvrir un nouveau brief avec la même question."
+      ]
+    },
+    "cancel": {
+      "title": "Annuler une recherche",
+      "steps": [
+        "Ouvrez la recherche avec <strong>Voir le brief</strong> ou <strong>Continuer le brief</strong>.",
+        "Appuyez sur <strong>Abandonner le brief</strong> avant son démarrage, ou sur <strong>Annuler la recherche</strong> une fois qu’elle tourne.",
+        "Confirmez avec <strong>Ignorer</strong> ou <strong>Arrêter la recherche</strong>."
+      ],
+      "after": [
+        "L’arrêt prend un moment, et la carte affiche <strong>Annulé</strong> une fois l’arrêt effectif. Une recherche arrêtée ne peut pas reprendre. Un propriétaire ou un administrateur de l’équipe peut aussi annuler une recherche en cours depuis la page DeepWater, sous <strong>Applications</strong>, lorsqu’elle bloque une modification à cet endroit."
+      ]
+    },
+    "words": {
+      "title": "Le sens des termes",
+      "terms": [
+        {
+          "term": "Accord sur le brief",
+          "meaning": "Vous, ou un agent, et le planificateur définissez encore ce qu’il faut rechercher."
+        },
+        {
+          "term": "Démarrage et Recherche",
+          "meaning": "La recherche a commencé et tourne. Pendant ce temps, l’étiquette peut indiquer l’étape en cours, comme <strong>Recherche de sources</strong>."
+        },
+        {
+          "term": "Préparation, Recherche de sources, Recherche, Rédaction du résumé, Rédaction du rapport final",
+          "meaning": "Les étapes d’une recherche en cours. Chacune est en attente, en cours, terminée, en échec, arrêtée ou ignorée."
+        },
+        {
+          "term": "Terminée",
+          "meaning": "Le résultat est prêt."
+        },
+        {
+          "term": "Inachevée",
+          "meaning": "La recherche s’est terminée sans aboutir."
+        },
+        {
+          "term": "Annulé",
+          "meaning": "Quelqu’un l’a arrêtée."
+        }
+      ]
+    },
+    "good": {
+      "title": "Bon à savoir",
+      "items": [
+        "Un agent qui dispose de DeepWater peut se mettre d’accord sur un brief et lancer une recherche pour vous. Ses recherches restent privées pour les personnes qui peuvent voir la conversation, et ne peuvent pas être publiées. Vous pouvez lire son brief et l’annuler.",
+        "Une fois qu’une recherche a démarré, les autres personnes de la conversation ne peuvent la suivre que si elles ont le droit de voir ce sur quoi elle se base. Une personne qui n’a pas ce droit voit qu’elle est masquée.",
+        "Chaque équipe a ses propres recherches. Changer d’équipe affiche celles de cette équipe.",
+        "Un rapport est rédigé à partir de ce que DeepWater a trouvé. Vérifiez les sources avant d’agir sur cette base."
+      ]
+    }
+  }
+}

@@ -75,7 +75,7 @@
       "Περιγράψτε την εργασία στο <strong>Τι πρέπει να κάνει το Codex;</strong> και πατήστε <strong>Έναρξη</strong>.",
       "Ο διάλογος δείχνει <strong>Εκκίνηση του Codex στο …</strong>, και μετά ανοίγει τη συνεδρία. Στείλτε συνέχειες, πατήστε <strong>Διακοπή</strong> για να σταματήσετε μια σειρά, και <strong>Κλείσιμο</strong> για να τερματίσετε, όπως σε κάθε συνεδρία."
     ],
-    "assistant": "Στα ελληνικά: Choose the Personal Assistant’s model under its <strong>Settings → Model</strong>. If that model runs on a local host, check that the host is online. The start dialog uses Codex on the selected computer. If the start needs approval or Nessie cannot tell whether Codex started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
+    "assistant": "Επιλέξτε το μοντέλο του Προσωπικού Βοηθού κάτω από το <strong>Πληροφορίες → Μοντέλο</strong>. Αν αυτό το μοντέλο τρέχει σε τοπικό host, ελέγξτε ότι ο host είναι online. Αν η συνεδρία προγραμματισμού χρειάζεται έγκριση ή το Nessie δεν μπορεί να διαπιστώσει αν ξεκίνησε, επιλέξτε <strong>Άνοιγμα της συνομιλίας</strong> και ελέγξτε την απάντηση του βοηθού πριν ξεκινήσετε ξανά.",
     "before": "Στα ελληνικά: Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request. Αν ο υπολογιστής δεν μπορεί να ανοίξει τον φάκελο, διορθώστε τον υποφάκελο ή επιλέξτε άλλον φάκελο και ξεκινήστε ξανά τη συνεδρία."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Η καρτέλα Άτομα ενός υπολογιστή στο Nessie: ένας διακόπτης για όλους στην ομάδα, ο ιδιοκτήτης και ένα άτομο με Μπορεί να χρησιμοποιεί, και ένα έργο.",
       "caption": "Τα Άτομα αποφασίζουν ποιος μπορεί να χρησιμοποιεί τον υπολογιστή· οι Agents αποφασίζουν ποιοι agents."
     }
+  },
+  "unattended": {
+    "title": "Αφήστε τους agents να δουλεύουν τα tickets όσο λείπετε",
+    "text": [
+      "Η ενεργοποίηση ενός agent για έναν υπολογιστή είναι η άδεια να δουλεύει εκεί τα tickets. Δεν υπάρχει χωριστή άδεια να δώσετε και τίποτα άλλο να ανανεώσετε."
+    ],
+    "steps": [
+      "Ανοίξτε τον υπολογιστή στο <strong>Admin</strong> › <strong>Υπολογιστές</strong> και επιλέξτε <strong>Agents</strong>.",
+      "Ενεργοποιήστε τον agent που δουλεύει τα tickets σας.",
+      "Ρυθμίστε τη ροή των tickets στον πίνακα του έργου με <strong>Ρύθμιση με τον Project Manager</strong>.",
+      "Για να σταματήσει ο agent να δουλεύει σε αυτόν τον υπολογιστή, απενεργοποιήστε τον ξανά. Δεν στέλνει άλλες εντολές εκεί και κλείνει τις συνεδρίες των tickets στον υπολογιστή."
+    ],
+    "after": [
+      "Η δουλειά των tickets τρέχει με τον λογαριασμό του υπολογιστή, με τις συνδέσεις Git και προγραμματισμού εκείνου του λογαριασμού. Οι τεχνικές ερωτήσεις και οι εγκρίσεις εξακολουθούν να έρχονται σε εσάς, εκτός αν ο ιδιοκτήτης του υπολογιστή έχει επιτρέψει στον agent των tickets να απαντά στις δικές του ερωτήσεις. Η απενεργοποίηση του agent είναι ο τρόπος να τον σταματήσετε: τίποτα δεν τερματίζει τη δουλειά των tickets μετά από ορισμένες ώρες ή ένα ποσό δαπάνης.",
+      "Η λίστα <strong>Μόνιμη πρόσβαση</strong> στην καρτέλα <strong>Δραστηριότητα</strong> ενός υπολογιστή κρατά μόνο παλαιότερες εγγραφές. Δεν χρειάζεται να ρυθμίσετε κάτι εκεί."
+    ]
   }
 }

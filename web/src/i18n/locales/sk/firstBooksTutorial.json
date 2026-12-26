@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Čo urobíte",
+    "text": [
+      "Povediete malú pokladničnú knihu pre kaviareň Juniper Corner Café: jeden bankový účet, 240,00 £ príjem, 86,40 £ výdavok s jeho dokladom a bankový výpis spárovaný a uzavretý. Na konci sa zostatok podľa knihy a bankový zostatok zhodujú na 653,60 £.",
+      "Ide o skutočné záznamy v účtovníctve vášho tímu. Na precvičenie použite tím, ktorý slúži na skúšanie."
+    ],
+    "items": [
+      "Tím, ktorý má Financie. Financie sa skúšajú s obmedzeným počtom tímov.",
+      "Úloha <strong>Účtovník</strong>. Pozrite si <access>kto môže používať účtovníctvo</access>.",
+      "Súbor s dokladom k nákupu za 86,40 £: PDF, JPEG alebo PNG, najviac 10 MiB. Na precvičenie postačí ktorýkoľvek čitateľný obrázok.",
+      "Ak má tím už pokladničnú knihu, použite iba nový účet a ostatné nechajte tak, ako sú."
+    ]
+  },
+  "record": {
+    "title": "1. Pridajte účet a zaznamenajte dve transakcie",
+    "steps": [
+      "Otvorte <strong>Financie</strong> › <strong>Účty</strong>. Ak sa zobrazia podmienky Financií, prečítajte si ich, označte štyri vyhlásenia a vyberte <strong>Prijať a pokračovať</strong>. Vyberte <strong>Pridať účet</strong>, do poľa <strong>Názov</strong> zadajte <strong>Bežný účet</strong>, za <strong>Menu</strong> vyberte <strong>GBP</strong>, nechajte dnešný <strong>Dátum</strong>, do poľa <strong>Počiatočný zostatok</strong> zadajte <strong>500.00</strong> a vyberte <strong>Pridať účet</strong>. Účet sa zobrazí so svojím zostatkom.",
+      "Otvorte <strong>Financie</strong> › <strong>Transakcie</strong> a vyberte <strong>Zaznamenať transakciu</strong>. Pod <strong>Účet</strong> vyberte <strong>Bežný účet</strong>, nechajte dnešný <strong>Dátum</strong>, do poľa <strong>Popis</strong> zadajte <strong>Objednávka cateringu</strong> a do poľa <strong>Suma</strong> zadajte <strong>240.00</strong>, potom vyberte <strong>Zaznamenať transakciu</strong>. Nessie oznámi, že je uložená v pokladničnej knihe tímu.",
+      "Druhú transakciu zaznamenajte rovnako: <strong>Kávové zrná</strong>, suma <strong>-86.40</strong>. Znamienko mínus znamená, že ide o výdavok."
+    ],
+    "after": [
+      "Účet teraz drží 653,60 £."
+    ]
+  },
+  "receipt": {
+    "title": "2. Priložte doklad",
+    "steps": [
+      "Otvorte <strong>Financie</strong> › <strong>Doklady</strong> a vyberte <strong>Pridať doklad</strong>. Pod <strong>Pôvodný súbor</strong> vyberte <strong>Vybrať súbor</strong> a zvoľte svoj doklad. Do poľa <strong>Popis</strong> zadajte <strong>Kávové zrná</strong>, do <strong>Dátum</strong> dnešný dátum, <strong>GBP</strong> a <strong>86.40</strong>, potom vyberte <strong>Pridať doklad</strong>. Doklad sa uloží ako <strong>Čaká na zápis</strong>.",
+      "Otvorte doklad, vyberte <strong>Nájsť existujúci výdavok</strong>, označte záznam <strong>Kávové zrná</strong> a vyberte <strong>Prepojiť doklad</strong>. Doklad sa presunie do <strong>Zaznamenané</strong>. Žiadny zostatok sa nemení."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importujte bankový výpis",
+    "text": [
+      "Tento súbor zvyčajne stiahnete z banky. Pre návod použite dva riadky nižšie a nahraďte <code>YYYY-MM-DD</code> dnešným dátumom."
+    ],
+    "steps": [
+      "Otvorte <strong>Financie</strong> › <strong>Bankové párovanie</strong> a vyberte <strong>Importovať výpis</strong>. Vyberte <strong>Bežný účet</strong>, do poľa <strong>Dátum konca výpisu</strong> zadajte dnešný dátum a do poľa <strong>Konečný bankový zostatok</strong> zadajte <strong>653.60</strong>. Vyberte <strong>Namiesto toho vložiť CSV</strong>, riadky vložte do <strong>CSV text</strong> a vyberte <strong>Skontrolovať import</strong>. Oba riadky sú označené ako <strong>Nový riadok</strong>. Vyberte <strong>Importovať výpis</strong>. Výpis sa otvorí."
+    ]
+  },
+  "close": {
+    "title": "4. Spárujte riadky a uzavrite výpis",
+    "steps": [
+      "Na výpise vyberte <strong>Skontrolovať nespárované riadky</strong>. Otvorte riadok <strong>Objednávka cateringu</strong>, pod <strong>Vhodné transakcie</strong> označte záznam a vyberte <strong>Spárovať transakciu</strong>. Riadok je teraz spárovaný.",
+      "Vráťte sa a urobte to isté pre <strong>Kávové zrná</strong>. <strong>Nespárované riadky</strong> sú prázdne.",
+      "Otvorte kartu <strong>Výpisy</strong> a vyberte výpis. <strong>Rozdiel</strong> je nula. Vyberte <strong>Uzavrieť výpis</strong> a potvrďte. Výpis sa zmení zo stavu <strong>Otvorené</strong> na <strong>Zatvorené</strong>."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Výpis je <strong>Zatvorené</strong>, jeho <strong>Zostatok podľa knihy</strong> je 653,60 £ a <strong>Rozdiel</strong> je nula."
+    ],
+    "items": [
+      "Ak <strong>Skontrolovať import</strong> hlási riadok, skontrolujte, či je každý dátum dnešný, zapísaný ako rok, mesiac, deň s pomlčkami, a či sumy používajú desatinnú bodku. Pozrite si <statements>import výpisu</statements>.",
+      "Ak chýba <strong>Uzavrieť výpis</strong>, niečo až do konca obdobia je stále nespárované alebo rozdiel nie je nula. Každá transakcia zaznamenaná na tomto účte do tohto dátumu potrebuje aj svoj riadok na výpise. Pozrite si <closing>uzavretie výpisu</closing>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<categories>Zaraďte transakcie do kategórií a označte ich štítkami</categories>.",
+      "<receipts>Založte doklad a zaznamenajte z neho výdavok</receipts>, ak peniaze ešte neboli zadané.",
+      "<schedules>Naplánujte opakujúci sa záznam</schedules> alebo <reopen>znovu otvorte výpis</reopen>, ak ho chcete opraviť.",
+      "<invoiceTutorial>Pošlite prvú faktúru a zaznamenajte jej platbu</invoiceTutorial>."
+    ]
+  }
+}

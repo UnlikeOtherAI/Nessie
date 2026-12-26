@@ -59,6 +59,96 @@
         "A Administração e As suas definições têm as mesmas páginas da app web; o que vê depende da sua função. As ligações para páginas do Nessie na resposta de um agente ou num cartão abrem na app. Ligações partilhadas e formulários públicos abrem num navegador.",
         "Para comunicar um problema, agite o telemóvel ou o tablet. Os comentários abrem com uma imagem do ecrã anexada, que pode remover antes de enviar. Nada acontece enquanto houver uma palavra-passe ou uma chave no ecrã."
       ]
+    },
+    "searchCovers": {
+      "title": "O que a pesquisa abrange",
+      "text": [
+        "A página de pesquisa completa percorre estes grupos e mostra apenas o que pode abrir: Agentes, Aplicações, Quadros, Canais, Computadores, Contas ligadas, Conversas, Registos de clientes, Painéis, Documentos, Correio de agentes, Correio ligado, Memória, Mensagens, Pessoas, Projetos, Espaços de documentos, Tarefas em lote, Sessões de computador, Tickets e Gatilhos.",
+        "<strong>Texto completo</strong> encontra as palavras que escreveu. <strong>Semântica</strong> mantém essas correspondências e acrescenta correspondências por significado entre mensagens, tickets, documentos e memórias."
+      ],
+      "after": [
+        "Uma linha acima dos resultados indica quando um grupo deu apenas parte dos seus resultados, demorou demasiado, não pôde ser contactado, ainda não está ligado, ou não é pesquisado porque a sua secção está desligada para si."
+      ]
+    },
+    "alertKinds": {
+      "title": "O que chega aos Alertas",
+      "text": [
+        "Quais destes vê depende do seu papel e daquilo em que participa."
+      ],
+      "terms": [
+        {
+          "term": "Conversas",
+          "meaning": "Alguém o menciona, publica um anúncio, ou lhe liga e você não atende. Veja <calls>Chamadas</calls>."
+        },
+        {
+          "term": "Convites",
+          "meaning": "É convidado para uma equipa. Carregue em <strong>Aceitar</strong> na linha."
+        },
+        {
+          "term": "Aprovações",
+          "meaning": "Uma pessoa ou um agente precisa da sua aprovação."
+        },
+        {
+          "term": "Trabalho",
+          "meaning": "Um trabalho é-lhe atribuído, um lembrete de tarefa vence, ou um ticket que acompanha muda."
+        },
+        {
+          "term": "Documentos",
+          "meaning": "Um conhecimento é publicado para si, um documento é partilhado consigo, ou um ficheiro sincronizado precisa da sua decisão."
+        },
+        {
+          "term": "Automatizações",
+          "meaning": "Uma tarefa agendada para, um fluxo de trabalho falha, uma tarefa em lote precisa de atenção, uma fonte de quadro deixa de sincronizar ou um gatilho de ticket precisa de acesso à máquina."
+        },
+        {
+          "term": "Computadores e programação",
+          "meaning": "Uma sessão de programação precisa de si ou terminou, ou a sincronização de documentos ou um modelo local no seu computador precisa de atenção."
+        },
+        {
+          "term": "Ligações",
+          "meaning": "Uma conta de correio ou de calendário sua deixa de funcionar, ou um canal de Clientes precisa de atenção."
+        },
+        {
+          "term": "Administração",
+          "meaning": "Orçamentos, faturação da equipa, acesso automático às equipas, pedidos de números de telefone e preocupações sobre alguém que supervisiona, para as pessoas responsáveis por eles."
+        }
+      ],
+      "after": [
+        "Silenciar uma conversa para as suas notificações push, não os seus alertas. Para escolher o que chega aos seus dispositivos, veja <kinds>sobre o que pode ser notificado</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Enviar feedback",
+      "steps": [
+        "Abra o menu da sua conta e escolha <strong>Enviar feedback</strong>. Abre-se a página <strong>Feedback</strong>.",
+        "Carregue em <strong>Enviar feedback</strong>.",
+        "Preencha o <strong>Título</strong> e os <strong>Detalhes</strong>. Diga o que aconteceu e o que esperava.",
+        "Para acrescentar uma captura de ecrã ou outro ficheiro, carregue em <strong>Anexar ficheiro</strong>.",
+        "Carregue em <strong>Enviar feedback</strong>."
+      ],
+      "text": [
+        "O feedback é registado como um issue no GitHub que contém o seu nome e o seu endereço de correio. Por predefinição, vai para o repositório público do Nessie, por isso não escreva lá nada privado. O próprio ficheiro anexado não é copiado para lá, apenas o seu nome."
+      ],
+      "after": [
+        "<strong>O seu feedback</strong> lista o que enviou. <strong>Enviado para o GitHub</strong> tem uma ligação <strong>Ver issue</strong>. <strong>Registado</strong> significa que o Nessie o guardou sem abrir um issue, e <strong>Falha no envio</strong> significa que o envio falhou, embora o Nessie tenha guardado o seu texto."
+      ]
+    },
+    "strip": {
+      "title": "A mensagem acima da aplicação",
+      "text": [
+        "As pessoas que gerem o Nessie podem mostrar uma mensagem curta numa faixa acima da aplicação. Se tiver uma ligação, selecione a faixa para a abrir. Carregue em × para a fechar nesse dispositivo. Uma nova versão da mensagem volta a aparecer."
+      ]
+    },
+    "accounts": {
+      "title": "Usar várias contas",
+      "steps": [
+        "Abra o menu da sua conta.",
+        "Carregue no <strong>+</strong> ao lado do seu nome (<strong>Adicionar outra conta</strong>) e inicie sessão.",
+        "Para mudar de conta, abra o menu outra vez e selecione a outra."
+      ],
+      "after": [
+        "Um dispositivo guarda até seis contas. Para acrescentar mais uma depois disso, termine a sessão de uma. Com mais de uma sessão iniciada, a opção de terminar sessão indica a conta que termina."
+      ]
     }
   }
 }

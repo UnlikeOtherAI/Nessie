@@ -69,7 +69,7 @@
       "Izpolnite <strong>Ime</strong>, <strong>Za kaj je</strong> in <strong>Najprej napisano v</strong>, nato pritisnite <strong>Ustvari predlogo</strong>.",
       "Napišite besedilo za vsak kanal. Besedilo SMS-a je lahko dolgo do 1.600 znakov; e-pošta ima zadevo in sporočilo.",
       "Pritisnite <strong>Dodaj jezik</strong> ali uporabite <strong>Prevedi…</strong> pri prvem jeziku, da dodate ostale.",
-      "Za WhatsApp odprite meni besedila in izberite <strong>Pošlji v odobritev</strong>. Meta preveri vsako besedilo za WhatsApp, preden lahko odpre pogovor."
+      "Besedilo za WhatsApp ima v svojem meniju <strong>Pošlji v odobritev</strong>. Ne deluje pri številki WhatsApp, povezani pod <channels>Kanali strank</channels>."
     ],
     "after": [
       "Predlogo lahko v odgovor v nabiralniku vstavite tudi z <strong>Vstavi predlogo</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Serija doseže največ 500 ljudi, nihče pa ne dobi več kot ene serije v 24 urah.",
       "Trženjska besedila SMS dobijo vrstico za odjavo, trženjske e-pošte pa povezavo za odjavo, dodano samodejno.",
-      "Serije WhatsApp lahko nastavite in dobite odobritev njihovih predlog, vendar serije WhatsApp še niso dostavljene. Za zdaj uporabite SMS ali e-pošto.",
+      "Serije WhatsApp še niso dostavljene, številka WhatsApp, povezana pod <channels>Kanali strank</channels>, pa ne more dobiti odobrenih predlog. Za zdaj uporabite SMS ali e-pošto.",
       "Odhodni nabiralnik deluje za kanale SMS in e-pošte. Osebni pomočnik ne pripravlja sporočil odhodnega nabiralnika; to počne agent na kanalu."
     ]
   }

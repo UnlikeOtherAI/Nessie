@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater recherchiert eine Frage im öffentlichen Web und schreibt einen Bericht mit seinen Quellen. Nutzen Sie es, wenn eine Frage mehr Lektüre braucht als eine schnelle Antwort im Gespräch. Sie legen fest, was es untersuchen soll, bevor die Recherche beginnt, und der Bericht wird in Dokumente gespeichert.",
+  "sections": {
+    "find": {
+      "title": "So finden Sie ihn",
+      "items": [
+        "Drücken Sie in einem Gespräch oder einem Antwort-Thread neben dem Nachrichtenfeld die Schaltfläche <strong>Mit DeepWater recherchieren</strong>. Was Sie schon geschrieben haben, wird zur Frage, und das Ergebnis kommt in dieses Gespräch zurück.",
+        "Öffnen Sie <strong>Docs</strong> und wählen Sie <strong>Recherche</strong>, um jede Recherche zu sehen, die Sie sehen dürfen, die neueste zuerst. <strong>Neue Recherche</strong> dort sendet ihr Ergebnis in Ihre Unterhaltung mit Ihrem <assistant>persönlichen Assistenten</assistant>. Der Eintrag <strong>Recherche</strong> erscheint, solange DeepWater für Ihr Team eingeschaltet ist.",
+        "In den Telefon-Apps öffnen Sie das Menü der Dinge, die Sie einer Nachricht hinzufügen können, und wählen <strong>Mit DeepWater recherchieren</strong>, oder Sie öffnen <strong>Docs</strong> und wählen <strong>Recherche</strong>."
+      ],
+      "after": [
+        "Gäste eines Teams haben die Schaltfläche Recherche nicht."
+      ]
+    },
+    "before": {
+      "title": "Bevor Sie beginnen",
+      "text": [
+        "DeepWater ist aus, bis ein Inhaber oder Administrator des Teams es einschaltet. Ist es aus oder muss es aktualisiert werden, öffnet sich die Schaltfläche Recherche trotzdem und sagt das."
+      ],
+      "steps": [
+        "Öffnen Sie <strong>Apps</strong> und wählen Sie <strong>DeepWater-Recherche</strong>.",
+        "Drücken Sie <strong>DeepWater einschalten</strong>. Hat das Team schon eine ältere Version, drücken Sie <strong>DeepWater aktualisieren</strong>."
+      ],
+      "after": [
+        "Sagt die Seite, dass DeepWater auf diesem Nessie-Server nicht eingerichtet ist, muss die Person, die den Server betreibt, das zuerst abschließen. Sagt Nessie, dass Ihre Anmeldung nicht verknüpft ist, drücken Sie <strong>Erneut anmelden</strong> und verwenden Sie Ihr Organisationskonto.",
+        "<strong>DeepWater ausschalten</strong> verhindert, dass jemand im Team eine Recherche startet, und entfernt die Recherchewerkzeuge der Agenten. Fertige Berichte bleiben in Dokumente. Solange eine Recherche noch offen ist, lässt sich DeepWater nicht ausschalten oder aktualisieren: Lassen Sie sie fertig laufen oder brechen Sie sie ab."
+      ]
+    },
+    "brief": {
+      "title": "Den Auftrag festlegen",
+      "steps": [
+        "Drücken Sie die Schaltfläche Recherche oder <strong>Neue Recherche</strong>.",
+        "Schreiben Sie unter <strong>Was möchtest du recherchieren?</strong> Ihre Frage. Unter <strong>Hintergrund</strong> können Sie ergänzen, für wen der Bericht ist, was Sie schon wissen und was weggelassen werden soll.",
+        "Drücken Sie <strong>Mit DeepWater planen</strong>. Der Rechercheplaner antwortet mit Fragen und einem ersten Plan.",
+        "Antworten Sie im Antwortfeld und drücken Sie <strong>Senden</strong> oder Strg+Eingabe (⌘+Eingabe auf dem Mac). <strong>Schlage einen anderen Ansatz vor</strong> bittet den Planer um einen anderen Plan.",
+        "Prüfen Sie die Schwerpunkte und die Einstellungen und starten Sie dann die Recherche."
+      ],
+      "after": [
+        "Es wird nichts recherchiert, bevor Sie starten. Ein Auftrag, den Sie nicht gestartet haben, ist nur für Sie sichtbar. Eine Frage hat 3 bis 20.000 Zeichen, der Hintergrund bis zu 50.000. Sieht Ihr Text aus, als enthielte er ein Passwort oder einen Schlüssel, bittet Nessie Sie, ihn zu entfernen."
+      ]
+    },
+    "pillars": {
+      "title": "Die Schwerpunkte bearbeiten",
+      "text": [
+        "Die Schwerpunkte sind die Teile der Frage, die die Recherche abdeckt. Jeder wird zu einem Kapitel des Berichts."
+      ],
+      "items": [
+        "Klicken Sie auf einen Schwerpunkt, um ihn neu zu schreiben.",
+        "Mit den Pfeilen verschieben Sie einen Schwerpunkt nach oben oder unten, mit dem Kreuz entfernen Sie ihn.",
+        "Drücken Sie <strong>Schwerpunkt hinzufügen</strong>, um einen eigenen zu schreiben. Ein Auftrag enthält bis zu 60 Schwerpunkte mit jeweils weniger als 500 Zeichen.",
+        "Ihre Änderungen werden mit Ihrer nächsten Antwort gesendet oder wenn Sie starten. Bis dahin sind sie mit <strong>Noch nicht gesendet</strong> markiert, und <strong>Rückgängig</strong> nimmt sie zurück."
+      ],
+      "after": [
+        "<strong>Recherchepläne vergleichen</strong> stellt den <strong>Arbeitsplan</strong> neben <strong>Ein Kapitel untersuchen</strong> und <strong>Anderer Zeitraum</strong>. Wählen Sie einen aus, um ihn zu bearbeiten."
+      ]
+    },
+    "settings": {
+      "title": "Tiefe, Länge und Sprache wählen",
+      "text": [
+        "Der Planer schlägt jede Einstellung vor. Eine Einstellung, die Sie ändern, ist mit <strong>Deine Auswahl</strong> markiert; <strong>DeepWater entscheiden lassen</strong> gibt sie zurück. Der Planer darf Ihre Auswahl trotzdem ändern und erklärt, warum."
+      ],
+      "terms": [
+        {
+          "term": "Wie gründlich",
+          "meaning": "Wie viel recherchiert wird: <strong>Kompakt</strong> (eine schnelle Orientierung), <strong>Standard</strong> (ausgewogene Abdeckung für die meisten Fragen), <strong>Gründlich</strong> (breitere Lektüre und mehr Prüfung) oder <strong>Umfangreich</strong> (die breiteste Recherche)."
+        },
+        {
+          "term": "Berichtsdetail",
+          "meaning": "Wie viel jedes Kapitel sagt: <strong>Kurz</strong>, <strong>Standard</strong>, <strong>Detailliert</strong>, <strong>Ausführlich</strong> oder <strong>Dissertation</strong>. Dissertation fügt längere Ausarbeitung und eine Prüfung der Belege hinzu, daher kann sie länger dauern. Sie hat keine feste Länge."
+        },
+        {
+          "term": "Berichtssprache",
+          "meaning": "Die Sprache, in der der Bericht geschrieben wird."
+        },
+        {
+          "term": "Quellsprachen",
+          "meaning": "Unter <strong>Erweiterte Einstellungen</strong>. Englische Quellen werden immer durchsucht; fügen Sie weitere Sprachen hinzu, die ebenfalls durchsucht werden sollen. Das ändert die Berichtssprache nicht."
+        },
+        {
+          "term": "Quellensuche",
+          "meaning": "Unter <strong>Erweiterte Einstellungen</strong>. <strong>Standard</strong> oder <strong>Premium</strong>, das bei jeder Suche mehr Ergebnisse liest."
+        },
+        {
+          "term": "Quellen aus",
+          "meaning": "Unter <strong>Erweiterte Einstellungen</strong>. Wie aktuell Quellen sein müssen: <strong>Jederzeit</strong> oder der letzte Tag, die letzte Woche, der letzte Monat oder das letzte Jahr."
+        },
+        {
+          "term": "Schreibstil",
+          "meaning": "Unter <strong>Erweiterte Einstellungen</strong>. <strong>Standard</strong>, <strong>Wissenschaftlich</strong>, <strong>Literarisch</strong>, <strong>Wochenrückblick</strong>, <strong>Nur Text</strong>, <strong>Erzählend</strong>, <strong>Erklärend</strong> oder <strong>Managementstil</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Die Recherche starten",
+      "steps": [
+        "Wählen Sie unter <strong>Berichtsformat</strong> <strong>Vollständiger Bericht</strong> oder <strong>Nur Zusammenfassung</strong>. Nur Zusammenfassung schreibt keinen endgültigen Bericht.",
+        "Lassen Sie <strong>Auf research.deepwater.live veröffentlichen</strong> aus, außer jeder mit dem Link soll den fertigen Bericht lesen können.",
+        "Drücken Sie <strong>Vollständigen Bericht starten</strong> oder <strong>Zusammenfassung starten</strong>."
+      ],
+      "after": [
+        "Der Start bleibt nicht verfügbar, solange der Planer antwortet oder der Auftrag keinen Schwerpunkt hat; die Zeile unter der Schaltfläche sagt, warum. Nessie zeigt keinen Preis für Recherchen. Hat Ihre Organisation nicht genug Guthaben, sagt eine Meldung das."
+      ]
+    },
+    "follow": {
+      "title": "Den Fortschritt verfolgen",
+      "text": [
+        "Eine Recherchekarte erscheint im Gespräch und aktualisiert sich, während die Arbeit läuft, damit Sie die Seite verlassen können. Sie zeigt die Phasen, die bisher gefundenen Quellen und wie lange die Recherche läuft. Drücken Sie <strong>Brief ansehen</strong>, um zu sehen, was vereinbart wurde.",
+        "Ist eine Zusammenfassung vor dem vollständigen Bericht fertig, drücken Sie <strong>Zusammenfassung öffnen</strong>, während der Rest weiterläuft. Ist die Recherche fertig, antwortet Nessie unter der Karte und benachrichtigt Sie."
+      ]
+    },
+    "read": {
+      "title": "Den Bericht lesen und seine Quellen prüfen",
+      "steps": [
+        "Drücken Sie <strong>Vollständigen Bericht in Dokumente öffnen</strong>. Bei einer Recherche nur mit Zusammenfassung öffnen Sie die Zusammenfassung.",
+        "Am Computer bewegen Sie den Mauszeiger über einen Absatz, um seine Quellen neben dem Bericht zu sehen, und klicken Sie, um sie dort zu behalten. Auf einem Telefon oder in einem schmalen Fenster tippen Sie auf einen Absatz oder eine Verweisnummer.",
+        "Öffnen Sie die Adresse einer Quelle, um zu prüfen, was sie sagt. <strong>Quellen</strong> mit Anzahl über dem Bericht listet alle auf."
+      ],
+      "after": [
+        "Ein Bericht, der im Kanal eines Projekts gestartet wurde, wird in den <documents>Docs</documents> dieses Projekts gespeichert. Einer, der in einer Direktnachricht gestartet wurde, mit Ihrem persönlichen Assistenten oder über <strong>Docs</strong> → <strong>Recherche</strong>, wird in <strong>Meine Dokumente</strong> gespeichert."
+      ]
+    },
+    "download": {
+      "title": "Den Bericht herunterladen oder kopieren",
+      "text": [
+        "Die Recherchekarte, ihre Zeile unter <strong>Recherche</strong> und die Antwort, die das Ergebnis ankündigt, bieten dieselben Schaltflächen."
+      ],
+      "items": [
+        "<strong>Bericht herunterladen (.md)</strong> oder <strong>Zusammenfassung herunterladen (.md)</strong> speichert den Text so, wie DeepWater ihn geschrieben hat.",
+        "<strong>Quellen herunterladen (.csv)</strong> speichert die Quellenliste als Tabellendatei.",
+        "<strong>Markdown kopieren</strong> kopiert den Bericht. Erlaubt Ihr Browser das nicht, wird der Text für Sie markiert angezeigt, damit Sie ihn kopieren können.",
+        "<strong>Auf research.deepwater.live öffnen</strong> erscheint, wenn Sie den Bericht veröffentlicht haben."
+      ]
+    },
+    "retry": {
+      "title": "Wenn ein Ergebnis nicht gespeichert wird oder eine Recherche nicht abgeschlossen ist",
+      "items": [
+        "Ist der Bericht fertig, konnte aber nicht in Dokumente gespeichert werden, nennt die Karte den Grund. Drücken Sie <strong>Import erneut versuchen</strong>. Das speichert das vorhandene Ergebnis und wiederholt die Recherche nicht. Nur die Person, die die Recherche angefordert hat, kann das tun.",
+        "Wenn die Erlaubnis für die Recherche nicht mehr gilt, drücken Sie <strong>Neue Recherche</strong> und vereinbaren Sie ein neues Briefing.",
+        "Wenn bei einer Recherche <strong>Nicht abgeschlossen</strong> steht, drücken Sie <strong>Neu beginnen</strong>, um ein neues Briefing mit derselben Frage zu öffnen."
+      ]
+    },
+    "cancel": {
+      "title": "Eine Recherche abbrechen",
+      "steps": [
+        "Öffnen Sie die Recherche mit <strong>Brief ansehen</strong> oder <strong>Brief fortsetzen</strong>.",
+        "Drücken Sie <strong>Briefing verwerfen</strong>, bevor die Recherche gestartet ist, oder <strong>Recherche abbrechen</strong>, sobald sie läuft.",
+        "Bestätigen Sie mit <strong>Verwerfen</strong> oder <strong>Recherche beenden</strong>."
+      ],
+      "after": [
+        "Das Beenden dauert einen Moment. Die Karte zeigt <strong>Abgebrochen</strong>, wenn es geschehen ist. Eine beendete Recherche kann nicht fortgesetzt werden. Ein Teambesitzer oder Administrator kann eine offene Recherche auch auf der DeepWater-Seite unter <strong>Apps</strong> abbrechen, wenn sie dort eine Änderung blockiert."
+      ]
+    },
+    "words": {
+      "title": "Was die Begriffe bedeuten",
+      "terms": [
+        {
+          "term": "Briefing abstimmen",
+          "meaning": "Sie oder ein Agent und der Planer legen noch fest, was recherchiert werden soll."
+        },
+        {
+          "term": "Gestartet und Recherche läuft",
+          "meaning": "Die Recherche ist gestartet und läuft. Während sie läuft, kann die Bezeichnung die aktuelle Phase nennen, etwa <strong>Suche</strong>."
+        },
+        {
+          "term": "Einrichtung, Suche, Recherche, Zusammenfassung erstellen, Abschlussbericht erstellen",
+          "meaning": "Die Phasen einer laufenden Recherche. Jede ist ausstehend, in Arbeit, abgeschlossen, fehlgeschlagen, beendet oder übersprungen."
+        },
+        {
+          "term": "Beendet",
+          "meaning": "Das Ergebnis ist fertig."
+        },
+        {
+          "term": "Nicht abgeschlossen",
+          "meaning": "Die Recherche endete, ohne fertig zu werden."
+        },
+        {
+          "term": "Abgebrochen",
+          "meaning": "Jemand hat sie beendet."
+        }
+      ]
+    },
+    "good": {
+      "title": "Gut zu wissen",
+      "items": [
+        "Ein Agent, dem DeepWater zur Verfügung steht, kann für Sie ein Briefing vereinbaren und eine Recherche starten. Ihre Recherche bleibt für die Personen privat, die die Unterhaltung sehen können, und kann nicht veröffentlicht werden. Sie können ihr Briefing lesen und die Recherche abbrechen.",
+        "Sobald eine Recherche gestartet ist, können andere Personen in der Unterhaltung sie nur verfolgen, wenn sie sehen dürfen, worauf sie beruht. Wer das nicht darf, sieht, dass sie zurückgehalten wird.",
+        "Jedes Team hat seine eigenen Recherchen. Beim Wechsel des Teams sehen Sie die Recherchen dieses Teams.",
+        "Ein Bericht wird aus dem geschrieben, was DeepWater gefunden hat. Prüfen Sie die Quellen, bevor Sie danach handeln."
+      ]
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie verbinden Claude mit Nessie, wählen, was es tun darf, fragen es, welche Projekte Ihr Team hat, und lassen es ein Ticket anlegen. Außerdem finden Sie, wo Sie die Verbindung wieder trennen."
+    ],
+    "items": [
+      "Ein Nessie-Konto in einem Team, das mindestens ein Projekt hat, dessen Board Sie ändern dürfen. Haben Sie keines, erledigen Sie zuerst <project>Ihr erstes Projekt</project>.",
+      "Ein Claude-Konto, mit dem Sie einen Connector hinzufügen können. Im Team- oder Enterprise-Tarif fügt ein Inhaber ihn für alle hinzu; siehe <claude>Claude verbinden</claude>.",
+      "Eine Organisation, die verbundene Programme erlaubt. Ihre Administratoren können das <organisation>ausschalten</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Nessie zu Claude hinzufügen",
+    "steps": [
+      "Öffnen Sie in Claude im Web oder in der Claude-Desktop-App Anpassen › Connectors, wählen Sie Hinzufügen und die Option für benutzerdefinierte Web-Connectors. Claude zeigt ein Formular für den neuen Connector.",
+      "Nennen Sie ihn Nessie, geben Sie die Adresse, die unter diesen Schritten steht, als URL ein und wählen Sie Weiter. Claude zeigt die Einstellungen, die es gefunden hat.",
+      "Wählen Sie für den OAuth-Client Jetzt anmelden und Automatisch registrieren, und schließen Sie das Hinzufügen des Connectors ab. Ihr Browser öffnet Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Die Verbindung in Nessie erlauben",
+    "steps": [
+      "Fragt Nessie, wo Sie die Verbindung prüfen sollen, wählen Sie <strong>Im Browser fortfahren</strong> und melden Sie sich an, falls Sie dazu aufgefordert werden.",
+      "Sehen Sie <strong>Welches Team möchten Sie verbinden?</strong>, wählen Sie das Team, das Ihr Projekt hat. Das Fenster <strong>Programm verbinden</strong> öffnet sich.",
+      "Prüfen Sie das Konto, das Team und die Adresse, zu der Sie zurückkehren, und ob die Berechtigungen <strong>Boards lesen</strong> und <strong>Boards ändern</strong> enthalten. Lassen Sie die übrigen Auswahlen, wie sie sind.",
+      "Wählen Sie <strong>Erlauben</strong>. Sie kehren zu Claude zurück, das Nessie nun als Connector hat."
+    ],
+    "after": [
+      "Erlauben Sie eine Verbindung nur, wenn Sie sie gerade selbst gestartet haben. Claude kann dann in diesem Team alles tun, was Ihr eigenes Konto tun kann, innerhalb der Berechtigungen auf diesem Bildschirm."
+    ]
+  },
+  "ask": {
+    "title": "3. Nach der Arbeit Ihres Teams fragen",
+    "steps": [
+      "Starten Sie in Claude einen neuen Chat und senden Sie „Liste meine Nessie-Projekte“. Fragt Claude, bevor es ein Werkzeug verwendet, erlauben Sie es. Die Antwort nennt die Projekte, die Sie in diesem Team sehen."
+    ]
+  },
+  "change": {
+    "title": "4. Claude ein Ticket anlegen lassen",
+    "steps": [
+      "Senden Sie im selben Chat „Erstelle ein Ticket namens Fensterputzer buchen im Projekt Ladenumbau“ und verwenden Sie dabei den Namen eines Ihrer eigenen Projekte. Claude sagt, welches Ticket es angelegt hat.",
+      "Öffnen Sie in Nessie das Board dieses Projekts. Das neue Ticket ist dort, und Ihr Team sieht es wie jedes andere."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Finden, wo Sie die Verbindung trennen",
+    "steps": [
+      "Öffnen Sie in Nessie das Kontomenü, wählen Sie <strong>Ihre Einstellungen</strong> › <strong>Sicherheit</strong> und wählen Sie <strong>Nessie MCP</strong>. Die Liste trägt die Überschrift <strong>Als Sie angemeldete Programme</strong>.",
+      "Suchen Sie Claude in der Liste. <strong>Entziehen</strong> in seiner Zeile beendet den Zugriff sofort, ohne erneut zu fragen. Drücken Sie es also nur, wenn Sie die Verbindung trennen wollen."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es geklappt hat",
+    "text": [
+      "Das Ticket steht auf dem Board des Projekts, und Claude erscheint unter <strong>Als Sie angemeldete Programme</strong> als <strong>Aktiv</strong>.",
+      "Sagt Nessie <strong>Diese Verbindungsanfrage ist abgelaufen oder wurde bereits beantwortet.</strong>, dann hat der Genehmigungsbildschirm länger als zehn Minuten gewartet oder wurde schon benutzt. Starten Sie in Claude neu. Sagt Claude, dass eine Berechtigung fehlt, entziehen Sie die Verbindung, verbinden Sie sie erneut und setzen Sie den Haken bei dieser Berechtigung. Siehe <trouble>wenn etwas schiefgeht</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "Siehe <can>was eine verbundene App tun kann</can>.",
+      "Verbinden Sie stattdessen oder zusätzlich <chatgpt>ChatGPT</chatgpt>.",
+      "<teams>Ein weiteres Team</teams> zur Verbindung hinzufügen."
+    ]
+  }
+}

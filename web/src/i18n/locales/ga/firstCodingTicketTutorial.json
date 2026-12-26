@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Scríobhfaidh tú ticéad d’athrú beag ar shuíomh gréasáin caifé, cuirfidh tú gníomhaire ag tosú seisiúin códaithe dó ar do ríomhaire, agus déanfaidh tú athbhreithniú ar an iarratas tarraingthe a thagann ar ais. Tosóidh tú an seisiún féin ó chainéal an tionscadail, ionas go bhfeiceann tú gach cuid sula ligeann tú do ghníomhaire ticéid a oibriú gan mhaoirseacht."
+    ],
+    "items": [
+      "Ríomhaire duit féin, nasctha leis an bhfoireann, agus stór suíomh an chaifé air. Féach <computer>Nasc Ríomhaire Nessie agus lig do ghníomhaire é a úsáid</computer>.",
+      "<t3>T3 Code</t3> ag rith ar an ríomhaire sin, sínithe isteach i Claude Code nó Codex, agus an stór curtha leis mar thionscadal. Caithfidh an ríomhaire brainse a bhrú agus iarratas tarraingthe a oscailt ar GitHub nó Forgejo freisin.",
+      "Tionscadal le clár, a bhfuil tú i do bhall de agus a bhfuil tú in ann é a chur in eagar. Féach <project>Pleanáil obair ar chlár</project>.",
+      "Gníomhaire a roinntear leis an bhfoireann, curtha leis an <channels>gcainéal</channels> a bhaineann leis an tionscadal agus ceadaithe ar do ríomhaire ar a <computers>chluaisín Gníomhairí</computers>. Tugtar <strong>CTO</strong> air sa tsocrú seo. Féach <agent>Cruthaigh do chéad ghníomhaire</agent>.",
+      "Webhook stóir fíoraithe sa tionscadal. Ní thosóidh Nessie seisiún T3 Code gan é. Teastaíonn úinéir nó riarthóir eagraíochta chun é a shocrú, agus iarratas tarraingthe atá ceangailte le ticéad ann cheana: lean <repository>Cuir athbhreithnithe GitHub nó Forgejo ar ais chuig seisiún códaithe</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Scríobh an ticéad",
+    "steps": [
+      "Oscail clár an tionscadail agus brúigh <strong>Tasc nua</strong>. Osclaíonn fuinneog an ticéid nua.",
+      "In <strong>Teideal</strong>, clóscríobh <strong>Cuir uaireanta oscailte an Domhnaigh leis</strong>.",
+      "In <strong>Cur síos</strong>, clóscríobh: “Taispeáin 10:00 go 16:00 don Domhnach ar an leathanach uaireanta oscailte. Coinnigh uaireanta na seachtaine mar atá siad.”",
+      "Brúigh <strong>Cruthaigh tasc</strong>. Tagann an ticéad ar an gclár le uimhir a bhfuil giorrúchán do thionscadail agus comhaireamh ann, mar shampla <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Tosaigh an obair",
+    "steps": [
+      "Oscail cainéal an tionscadail agus brúigh an cnaipe <strong>Rith ar ríomhaire</strong> sa bhosca teachtaireachta. Osclaíonn fuinneog den ainm céanna.",
+      "Faoi <strong>Gníomhaire</strong>, roghnaigh <strong>CTO</strong>. Faoi <strong>Cad is féidir leis a dhéanamh</strong>, roghnaigh <strong>Aipeanna áitiúla ar an ríomhaire seo</strong>, agus faoi <strong>Ríomhaire</strong>, roghnaigh <strong>Ríomhaire príobháideach</strong>.",
+      "In <strong>Treoir</strong>, clóscríobh: “Léigh ticéad CAF-1. Tosaigh seisiún T3 Code i stór suíomh an chaifé chun an t-athrú a dhéanamh, rith na tástálacha agus oscail iarratas tarraingthe a ainmníonn CAF-1. Inis dom seoladh an iarratais tarraingthe.” Úsáid d’uimhir ticéid féin.",
+      "Brúigh <strong>Tosaigh rith ríomhaire</strong>. Taispeántar do threoir sa chainéal, agus freagraíonn an gníomhaire tar éis dó an seisiún a thosú."
+    ]
+  },
+  "follow": {
+    "title": "3. Lean an seisiún códaithe",
+    "steps": [
+      "Oscail <strong>Dev</strong> sa bharra taobh agus brúigh <strong>T3 Sessions</strong> ina roghchlár. Liostáiltear an seisiún nua, ainmnithe i ndiaidh an tionscadail agus na hoibre.",
+      "Oscail an seisiún. Feiceann tú na treoracha a fuair sé, an rud a scríobh an gníomhaire códaithe agus gach uirlis a rith sé. Fan go dtuairisceoidh sé an t-iarratas tarraingthe."
+    ],
+    "after": [
+      "Má iarrann an seisiún ceadú nó rún, oscail é in T3 Code agus freagair ann é. Chun treoracha breise a thabhairt dó, clóscríobh sa réimse teachtaireachta agus brúigh <strong>Seol</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Athbhreithnigh an t-iarratas tarraingthe",
+    "steps": [
+      "Oscail an t-iarratas tarraingthe ag an seoladh a thug an gníomhaire nó an seisiún duit, ar GitHub nó Forgejo. Léigh na comhaid athraithe agus torthaí a seiceálacha.",
+      "Má theastaíonn athrú éigin, seol teachtaireacht chuig an seisiún a deir cad é, agus fan go mbrúfaidh sé arís. Nuair a bheidh tú sásta, ceadaigh agus cumaisc an t-iarratas tarraingthe.",
+      "Oscail an ticéad ar an gclár, greamaigh seoladh an iarratais tarraingthe sa bhosca tuairime agus brúigh <strong>Postáil</strong>. Ansin tarraing an ticéad go <strong>Críochnaithe</strong>."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "D’oibrigh sé má thaispeánann an t-iarratas tarraingthe cumaisc uaireanta an Domhnaigh agus go luaitear do thicéad ann, agus go bhfuil an ticéad faoi <strong>Críochnaithe</strong>."
+    ],
+    "items": [
+      "Deir an gníomhaire go gcaithfidh tú webhook stóir a fhíorú agus a chumasú. Tá an webhook ón liosta ag barr an leathanaigh ar iarraidh nó curtha ar sos: lean <repository>céimeanna an webhook</repository> agus roghnaigh <strong>Resume</strong> ar an triggear.",
+      "Deir an gníomhaire nach bhfuil T3 Code ag rith nó nach féidir leis cóip oibre a aimsiú. Oscail T3 Code ar an ríomhaire, cinntigh go bhfuil an stór ar cheann de na tionscadail aige, agus brúigh <strong>Rith ar ríomhaire</strong> arís."
+    ]
+  },
+  "next": {
+    "title": "Cad é an chéad chéim eile",
+    "items": [
+      "<devTickets>Lean obair ticéad i Dev</devTickets>.",
+      "<unattended>Lig do ghníomhaire ticéid a oibriú nuair a bhíonn tú as láthair</unattended>.",
+      "<factory>Socraigh sreabhadh oibre le hathbhreithniú neamhspleách</factory>."
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Följ leverantörsfakturor och vad du är skyldig",
+    "text": [
+      "Håll dina leverantörer och deras fakturor på ett ställe, se vad som förfaller och registrera vad som har betalats. Nessie registrerar betalningar; det skickar inga pengar."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "text": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Leverantörer och fakturor</strong>. Sidan har rubriken <strong>Leverantörer</strong> och flikarna <strong>Leverantörer</strong> och <strong>Leverantörsfakturor</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "text": [
+      "Att lägga till leverantörer och registrera fakturor kräver rollen <strong>Bokförare</strong>. För att registrera en betalning behöver du ett konto i fakturans valuta. Se <financeCash>kassaboken</financeCash>. Om ditt team har fler än ett företag ser du standardföretaget."
+    ]
+  },
+  "suppliers": {
+    "title": "Lägg till en leverantör",
+    "steps": [
+      "Under <strong>Leverantörer</strong> väljer du <strong>Lägg till leverantör</strong>.",
+      "Ange ett <strong>Namn</strong> och om du vill en <strong>Referens</strong>. Använd en tydlig referens för att skilja leverantörer med samma namn åt.",
+      "Välj <strong>Lägg till leverantör</strong>. Om den redan finns väljer du <strong>Öppna befintlig leverantör</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Registrera en faktura",
+    "steps": [
+      "Öppna leverantören.",
+      "Under <strong>Spara faktura</strong> anger du en <strong>Referens</strong> som är unik för just den leverantören, <strong>Fakturadatum</strong>, <strong>Förfallodatum</strong>, <strong>Valuta</strong> och <strong>Belopp</strong>.",
+      "För att spara originalet tillsammans med fakturan väljer du ett <strong>Källkvitto</strong> som inte är registrerat än, med samma belopp och valuta och med den leverantören eller ingen leverantör angiven.",
+      "Välj <strong>Spara faktura</strong>. Fakturan visas med sitt utestående belopp. Öppna källkvittot för att ladda ner originalet."
+    ]
+  },
+  "payments": {
+    "title": "Registrera en betalning eller en leverantörskredit",
+    "steps": [
+      "Öppna fakturan och välj <strong>Registrera betalning som redan gjorts</strong>.",
+      "Under <strong>Betalningskälla</strong> väljer du <strong>Registrera ny debitering</strong> och anger en referens, datum, konto och belopp. Det lägger till pengar ut i din kassabok. Eller välj <strong>Koppla en registrerad debitering</strong> och sedan <strong>Hitta en debitering</strong> om betalningen redan finns där.",
+      "Spara. Det utestående beloppet minskar. Du kan betala i delbelopp.",
+      "Om leverantören har gett dig kredit väljer du <strong>Registrera leverantörskredit</strong> och anger en referens, datum och belopp upp till det utestående beloppet."
+    ],
+    "after": [
+      "För att rätta en betalning som du registrerat här tar du bort eventuell bankmatchning från dess kassapost. Välj sedan <strong>Motbokför betalningspost</strong> under <strong>Fakturaaktivitet</strong> och ange <strong>Orsak till återföring</strong> och ett datum i en öppen period. Kontot får inte vara arkiverat. <strong>Makulera leverantörskredit</strong> rättar en kredit.",
+      "<strong>Koppla bort betalningslänken</strong> tar bort en kopplad debitering från fakturan. Fakturans saldo går tillbaka och kassaposten finns kvar. <strong>Öppna kassapost</strong> tar dig dit."
+    ]
+  },
+  "void": {
+    "title": "Makulera en faktura",
+    "steps": [
+      "Motbokför eller koppla bort först varje betalning och makulera varje kredit på fakturan.",
+      "Välj <strong>Makulera faktura</strong>, ange <strong>Skäl för makuleringen</strong> och <strong>Datum</strong> och bekräfta."
+    ],
+    "after": [
+      "Fakturan, dess källkvitto och dess historik finns kvar i registret."
+    ]
+  },
+  "unpaid": {
+    "title": "Se vad som förfaller",
+    "steps": [
+      "Öppna fliken <strong>Leverantörsfakturor</strong>. <strong>Obetalda fakturor</strong> listas i ordning efter förfallodatum.",
+      "Filtrera på <strong>Förfallodatum</strong> med <strong>Från</strong> och <strong>T.o.m.</strong>. <strong>Utestående</strong> visar summan för varje valuta under den perioden.",
+      "Välj en faktura för att öppna den."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Utestående",
+        "meaning": "Det som återstår att betala på en faktura."
+      },
+      {
+        "term": "Leverantörskredit",
+        "meaning": "Ett belopp som leverantören drar av på det du är skyldig."
+      },
+      {
+        "term": "Registrerad debitering",
+        "meaning": "Pengar ut som redan finns i din kassabok."
+      },
+      {
+        "term": "Källkvitto",
+        "meaning": "Det arkiverade originaldokumentet för fakturan."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "När ett program eller en agent vill ändra en leverantör eller faktura godkänner en person ändringen. Se <financeAgents>Xero, agenter och godkännanden</financeAgents>."
+    ]
+  }
+}

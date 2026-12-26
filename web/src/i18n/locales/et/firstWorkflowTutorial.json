@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Ehitad kohviku jaoks kahesammulise töövoo: Nessie loeb tarnija avalikku veebilehte ning seejärel postitab agent kanalisse selle lühikese kokkuvõtte. Katsetad seda, käivitad korra ja loed käivitust."
+    ],
+    "items": [
+      "Pead olema organisatsiooni omanik või administraator, sest ainult nemad loovad ja käivitavad töövooge. Vaata <roles>Juurdepääsutasemed</roles>.",
+      "Jagatud agent, mitte privaatne, mis on lisatud kanalile. Vaata <firstAgent>Loo oma esimene agent</firstAgent> ja <sharing>Kes seda kasutada ja muuta saab</sharing>.",
+      "Kanal kokkuvõtte jaoks. Vaata <firstChannel>Alusta kanalit ja vestle oma meeskonnaga</firstChannel>.",
+      "Avaliku veebilehe aadress, mida jälgida, näiteks tarnija uudiste leht."
+    ]
+  },
+  "draw": {
+    "title": "1. Joonista töövoog",
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Töövood</strong> ja vali <strong>Uus töövoog</strong>. Avaneb kujundaja tühja lõuendiga.",
+      "Lõuendi ülaosas olevasse nimeväljale kirjuta <strong>Tarnija uudised</strong>.",
+      "Lõuendi vasakul pool vali <strong>Tööriistad</strong>, seejärel <strong>Veebi toomine</strong>. Vali uus samm ja kirjuta jaotises <strong>Sammu seaded</strong> väljale <strong>URL</strong> oma lehe aadress, alustades https://-ga.",
+      "Vali Veebi toomise sammu väljundil <strong>+</strong>, seejärel <strong>Agendid</strong> ja oma agent. Agendi samm ilmub selle järele juba ühendatuna.",
+      "Vali agendi samm. Vali jaotises <strong>Kanal</strong> oma kanal. Jaotises <strong>Juhis</strong> kirjuta <em>Võta see leht kokku kolme lühikese reaga kohviku meeskonnale:</em> ja kopeeri selle lõppu Veebi toomise jaoks jaotises <strong>Kasuta varasema sammu väljundit</strong> kuvatav märk.",
+      "Vajuta <strong>Loo töövoog</strong>. Nupp kaob ja töövoog salvestub edaspidi iseenesest."
+    ],
+    "after": [
+      "Märk annab lehe teksti agendile. Vaata <draw>Joonista töövoog</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Katseta seda",
+    "text": [
+      "Katsekäivitus on päris käivitus: sinu agent töötab ja postitab kanalisse."
+    ],
+    "steps": [
+      "Vali <strong>Katsekäivitus</strong>. Nessie salvestab töövoo, paigaldab selle ja alustab käivitust.",
+      "Kui käivitus lõpeb, vali iga samm ja vaata jaotist <strong>Viimane katsekäivitus</strong>. Mõlemad näitavad <strong>Lõpetatud</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Käivita ja loe käivitust",
+    "text": [
+      "Katsekäivitus paigaldas töövoo juba, seega pole midagi käsitsi paigaldada. Paigaldus on koopia, mis käivitub."
+    ],
+    "steps": [
+      "Mine tagasi <strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Töövood</strong>, ava <strong>Tarnija uudised</strong> ja seejärel selle paigaldus. Vali <strong>Alusta käivitust</strong>.",
+      "Jaotises <strong>Käitused</strong> ava uusim käivitus. Näed <strong>Käivituse väljundit</strong> ja seda, mida iga samm tegi."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see õnnestus",
+    "text": [
+      "Käivitus on <strong>Lõpetatud</strong> ja agendi kolm rida lehe kohta ilmuvad sinu kanalisse. Kui käivitus ebaõnnestus:"
+    ],
+    "items": [
+      "Kui agendi samm ütleb <strong>Agendi ülesande sihtmärk ei ole selle töövoo käivituse jaoks saadaval.</strong>, ei ole agent selles kanalis. Lisa ta kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> kaudu ja käivita seejärel uuesti.",
+      "Kui Veebi toomise samm ebaõnnestus, kontrolli, et aadress jaotises <strong>URL</strong> avaneb ilma sisselogimiseta. Viga on sammul; vaata <failed>Ebaõnnestunud või blokeeritud käivituse parandamine</failed>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<triggers>Käivita see automaatselt</triggers>: lisa ajakava, et see käivituks iga hommik.",
+      "<install>Paigalda ja käivita see</install>: peata või keela paigaldus.",
+      "<batch>Partiitööd</batch>, et töödelda nimekirja ühe kirje kaupa.",
+      "<scheduled>Lase agendil teha midagi ajakava järgi</scheduled>."
+    ]
+  }
+}

@@ -36,10 +36,25 @@
       "steps": [
         "Öffnen Sie oben in der Leiste <strong>Suche</strong> und geben Sie mindestens zwei Zeichen ein.",
         "Wählen Sie <strong>Volltext</strong>, um nach den eingegebenen Wörtern zu suchen, oder <strong>Semantisch</strong>, um, sofern verfügbar, auch Treffer mit ähnlicher Bedeutung einzubeziehen.",
-        "Öffnen Sie ein Dokument in den Ergebnissen unter <strong>Wissen</strong>. Die Suche verwendet das ausgewählte Team und Ihre Zugriffsrechte."
+        "Öffnen Sie ein Dokument aus den Ergebnissen unter <strong>Dokumente</strong>. Die Suche verwendet das ausgewählte Team und Ihren Zugriff."
       ],
       "after": [
-        "Wenn eine hochgeladene Datei nicht in den Ergebnissen erscheint, klicken Sie mit der rechten Maustaste auf die Zeile und öffnen Sie <strong>Informationen abrufen</strong>. Unter <strong>Durchsuchbar</strong> sehen Sie, ob Nessie die Datei indexiert hat oder warum dies nicht möglich war."
+        "Wenn eine hochgeladene Datei in den Ergebnissen fehlt, öffnen Sie <getInfo>Informationen</getInfo>, um zu sehen, ob Nessie sie indexiert hat oder warum nicht."
+      ]
+    },
+    "getInfo": {
+      "title": "Sehen, wer eine Datei sehen kann und ob die Suche sie findet",
+      "steps": [
+        "Klicken Sie mit der rechten Maustaste auf ein Dokument, eine Datei, einen Ordner oder einen Bereich und wählen Sie <strong>Informationen</strong>. Oder wählen Sie es aus und drücken Sie Strg+I (Cmd+I auf einem Mac).",
+        "Lesen Sie die Angaben. Drücken Sie den Pfad neben <strong>Speicherort</strong>, um in diesen Ordner zu gehen, oder drücken Sie <strong>Teilen</strong>, um zu ändern, wer Zugriff hat."
+      ],
+      "items": [
+        "<strong>Art</strong>, <strong>Größe</strong>, <strong>Erstellt</strong> und <strong>Geändert</strong> beschreiben das Element. Ein Ordner zeigt zusätzlich, was er <strong>Enthält</strong>.",
+        "<strong>Auf dem Datenträger</strong> erscheint, wenn das Element mehr Speicher belegt als seine Größe, etwa weil frühere Versionen aufbewahrt werden.",
+        "<strong>Freigabe</strong> sagt in einfachen Worten, wer es sehen kann.",
+        "<strong>Suche</strong> zeigt <strong>Durchsuchbar</strong>, <strong>Indexierung…</strong> oder <strong>Suche wird vorbereitet…</strong>. Bei einem Ordner wird gezählt, was durchsuchbar ist, was noch indexiert wird und was nicht indexiert ist.",
+        "<strong>Indexierung fehlgeschlagen</strong> bedeutet, dass Nessie es nicht lesen konnte. Drücken Sie <strong>Erneut versuchen</strong> oder wählen Sie im Menü des Elements <strong>Indexierung wiederholen</strong>, wenn Sie es bearbeiten dürfen.",
+        "<strong>Nicht indexiert</strong> nennt den Grund: Das Dokument ist noch ein Entwurf, die Datei ist von einer Art, die nicht durchsuchbar ist, sie ist größer als 128 MiB, es wurde kein Text gefunden, oder ein Spreadsheet hat noch keine gespeicherte Version."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Ein Dokument schreiben und veröffentlichen",
       "steps": [
         "Öffnen Sie das Dokument und drücken Sie <strong>Bearbeiten</strong>.",
-        "Schreiben Sie. Überschriften, Listen, Tabellen, Links und Bilder funktionieren alle, und Ihre Änderungen werden während des Tippens gespeichert.",
+        "Schreiben Sie. In einem vorhandenen Dokument werden Ihre Änderungen beim Tippen gespeichert.",
         "Drücken Sie <strong>Veröffentlichen</strong>, wenn es für andere bereit ist, oder behalten Sie es als Entwurf. Drücken Sie <strong>Fertig</strong>, um das Bearbeiten zu beenden."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Entwürfe.</strong> Ein Dokument mit der Markierung <strong>Entwurf</strong> ist noch nicht veröffentlicht. Die Suche findet es erst, wenn es veröffentlicht ist. Änderungen werden bis zur Veröffentlichung im selben Entwurf gespeichert.",
         "<strong>Labels.</strong> Tippen Sie Labels unter den Text; ein Komma oder Leerzeichen macht jedes zu einem Schlagwort, über das Sie Dokumente finden.",
         "<strong>Verknüpfungen zwischen Dokumenten.</strong> Tippen Sie <strong>[[</strong> und den Anfang eines Titels, um ein anderes Dokument zu verlinken. Gibt es es noch nicht, bietet Nessie an, es anzulegen. Ein Dokument listet unter <strong>Verlinkt von</strong> die Dokumente auf, die auf es verweisen.",
-        "<strong>Anhänge.</strong> <strong>Anhang hinzufügen</strong> unten im Dokument hängt eine Datei an, ohne sie in den Ordner zu legen.",
-        "<strong>Assistent.</strong> Die Schaltfläche <strong>Assistent</strong> oben rechts öffnet einen Agenten neben dem Dokument. Er liest das Dokument, auf dem Sie sind, und kann es für Sie bearbeiten, über dasselbe Bearbeiten und Speichern, das Sie verwenden."
+        "<strong>Seitenassistent.</strong> Die Schaltfläche <strong>Seitenassistent</strong> oben rechts öffnet einen Agenten neben dem Dokument. Er liest das Dokument, auf dem Sie sich befinden, und kann es für Sie bearbeiten, über dasselbe Bearbeiten und Speichern, das Sie verwenden."
+      ]
+    },
+    "format": {
+      "title": "Text formatieren",
+      "text": [
+        "Die Leiste über dem Text enthält <strong>Fett</strong>, <strong>Kursiv</strong>, <strong>Überschrift 1</strong>, <strong>Überschrift 2</strong>, <strong>Aufzählung</strong>, <strong>Nummerierte Liste</strong>, <strong>Zitat</strong>, <strong>Code im Text</strong>, <strong>Codeblock</strong>, <strong>Verknüpfen</strong> und <strong>Dokument verknüpfen</strong>."
+      ],
+      "items": [
+        "Um einen Weblink hinzuzufügen, markieren Sie die Wörter, drücken <strong>Verknüpfen</strong>, tippen die Adresse ein und drücken die Eingabetaste. Eine leere Adresse entfernt den Link.",
+        "Die Leiste hat keine Schaltfläche für Tabellen oder Bilder. Tabellen und Bilder, die schon in einem Dokument sind, werden mit ihr angezeigt.",
+        "Ein neues Dokument wird erst gespeichert, wenn Sie <strong>Veröffentlichen</strong> oder <strong>Als Entwurf speichern</strong> drücken. Sie können einen Änderungskommentar hinzufügen, der sagt, was sich geändert hat.",
+        "In einem gespeicherten Dokument gibt <strong>Weitere Dokumentaktionen</strong> → <strong>Diese Version benennen…</strong> dem aktuellen Text einen Namen."
+      ]
+    },
+    "attachments": {
+      "title": "Eine Datei an ein Dokument anhängen",
+      "steps": [
+        "Öffnen Sie das Dokument.",
+        "Drücken Sie <strong>Anhang hinzufügen</strong> und wählen Sie eine Datei.",
+        "Die Datei steht unter <strong>Anhänge</strong>, unterhalb des Textes, mit der Anzahl der angehängten Dateien."
+      ],
+      "items": [
+        "Wechseln Sie zwischen <strong>Listenansicht</strong> und <strong>Rasteransicht</strong>. Öffnen Sie eine Vorschau, laden Sie eine Datei herunter oder löschen Sie sie aus der Liste. Beim Löschen wird vorher nachgefragt.",
+        "Sobald ein Dokument einen Anhang hat, können Sie auch eine weitere Datei auf die Liste ziehen.",
+        "Ein Anhang gehört zum Dokument. Er erscheint nicht im Ordner. Zum Hinzufügen und Löschen brauchen Sie die Berechtigung zum Bearbeiten."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Vorschauen.</strong> PDFs, Bilder, Videos, Audiodateien und Textdateien öffnen sich in Dokumente. Andere Office-Dateien, Bücher und weitere lange Dateien öffnen sich als durchsuchbare Textvorschau; laden Sie die Datei für ihr ursprüngliches Layout herunter.",
         "<strong>Word-Dokumente.</strong> Laden Sie eine .docx-Datei hoch, um ihren Text und ihre Grundstruktur in ein bearbeitbares Nessie-Dokument zu übernehmen. Die Formatierung kann abweichen. Die Originaldatei bleibt auch nach dem Bearbeiten des Dokuments zum Herunterladen verfügbar.",
         "<strong>Spreadsheet-Dateien.</strong> Eine hochgeladene .xlsx-, .csv- oder .tsv-Datei wird hier zu einem Spreadsheet, das Sie bearbeiten können. Siehe <spreadsheets>Spreadsheets</spreadsheets>.",
-        "<strong>Textdateien.</strong> Markdown-, HTML- und reine Textdateien lassen sich direkt mit <strong>Markdown bearbeiten</strong>, <strong>HTML bearbeiten</strong> oder <strong>Textdatei bearbeiten</strong> ändern.",
+        "<strong>Textdateien.</strong> Öffnen Sie eine Markdown-Datei und drücken Sie <strong>Bearbeiten</strong>, um sie zu ändern. Eine HTML-Datei öffnet sich mit ihrem Code und der Seite, beschrieben unter <websiteCode>dem Code der Seite</websiteCode>.",
         "<strong>Eine neue Dateiversion.</strong> Wenn Sie eine Datei in einer anderen App bearbeiten, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong> und dann die überarbeitete Datei. Link und Versionsverlauf bleiben erhalten.",
         "<strong>Archive.</strong> Eine .zip-Datei oder ein anderes Archiv zeigt seinen Inhalt mit <strong>Archivinhalt anzeigen</strong>. <strong>Entpacken</strong> legt den Inhalt in einen neuen Ordner daneben. Sie können die ZIP-Datei für einen späteren Download aufbewahren. Das ursprüngliche Archiv bleibt auch nach dem Entpacken erhalten."
+      ]
+    },
+    "longFile": {
+      "title": "In einer langen Datei suchen",
+      "text": [
+        "Bücher, lange Dateien und Office-Dateien, die nicht importiert sind, öffnen sich als <strong>Lesbare Vorschau</strong>: der Text der Datei, in Teile aufgeteilt."
+      ],
+      "steps": [
+        "Tippen Sie unter <strong>Diese Datei durchsuchen</strong> ein und drücken Sie <strong>Suchen</strong>.",
+        "Drücken Sie neben einem Treffer <strong>Teil lesen</strong>, um diesen Teil zu öffnen, oder tippen Sie eine Zahl bei <strong>Teil</strong> ein und drücken Sie <strong>Los</strong>."
+      ],
+      "after": [
+        "Wenn Nessie die Vorschau nicht fertig vorbereiten konnte, drücken Sie <strong>Vorbereitung erneut versuchen</strong>. Eine Datei über 128 MiB hat keine Vorschau. Laden Sie sie stattdessen herunter."
+      ]
+    },
+    "workbooks": {
+      "title": "Eine Excel-Datei Zeile für Zeile durcharbeiten",
+      "text": [
+        "Wenn Sie eine .xlsx-Datei mit <strong>Hochladen…</strong> hochladen, wird sie zu einem Spreadsheet. Eine Excel-Datei, die noch eine Datei ist, etwa eine aus einer Unterhaltung gespeicherte, öffnet sich als <strong>Arbeitsmappenvorschau</strong>. Wählen Sie ein <strong>Tabellenblatt</strong> oder geben Sie eine Zahl bei <strong>Gehe zu Zeile</strong> ein und drücken Sie <strong>Los</strong>. Die Originaldatei bleibt unverändert."
+      ],
+      "steps": [
+        "Drücken Sie <strong>Zeilen verarbeiten</strong>, um einen Stapelauftrag einzurichten, der die Datei abarbeitet. Siehe <taskSets>Stapelaufträge</taskSets>.",
+        "Drücken Sie <strong>Fortschritts-Spreadsheet verknüpfen</strong> und wählen Sie das Spreadsheet, in dem Ihre Agenten ihre Recherche festhalten. Das erste Tabellenblatt braucht die Spalten <strong>Quellzeile</strong> und <strong>Recherchestatus</strong>, und es braucht eine gespeicherte Version. Sie brauchen die Berechtigung, die Datei zu bearbeiten.",
+        "Drücken Sie <strong>Fortschritt aktualisieren</strong>, um die neueste gespeicherte Version zu lesen. Die Vorschau zeigt den Status neben jeder Zeile."
+      ],
+      "items": [
+        "<strong>Quellzeile</strong> ist die Zeilennummer in der ursprünglichen Excel-Datei, wobei die Kopfzeile als Zeile 1 zählt.",
+        "<strong>Recherchestatus</strong> akzeptiert Nicht begonnen, In Recherche, Abgeschlossen, Duplikat, Erneut versuchen, Blockiert oder Übersprungen.",
+        "<strong>Kommentierte Kopie herunterladen</strong> speichert die Werte des Tabellenblatts mit dem hinzugefügten Fortschritt. Formatierung, Formeln und andere Tabellenblätter bleiben im Original-Download.",
+        "Eine CSV-, TSV-, SQLite-, JSON- oder JSONL-Datei hat unter <strong>Weitere Dateiaktionen</strong> den Eintrag <strong>Mit Stapelauftrag verarbeiten</strong>."
+      ]
+    },
+    "storage": {
+      "title": "Was zu tun ist, wenn der Speicher voll ist",
+      "text": [
+        "Der Streifen unten in Dokumente zeigt, wie viel Speicher Ihre Organisation belegt hat und, falls ein Limit gesetzt ist, das Limit."
+      ],
+      "items": [
+        "Wenn der Speicher fast voll ist, warnt ein Upload mit <strong>Das könnte Ihren Speicher überschreiten</strong> und zeigt, wie viel noch frei ist.",
+        "Eine Datei, die nicht passt, zeigt <strong>Nicht hochgeladen — Speicher ist voll</strong>. Dateien, die dahinter warten, können <strong>Übersprungen — Speicher ist voll</strong> zeigen. Eine Kopie zeigt <strong>Nicht kopiert — Speicher ist voll</strong>.",
+        "Um Platz zu schaffen, löschen Sie hochgeladene Dateien, die Sie nicht mehr brauchen. Ihre Versionen werden mit ihnen aus dem Speicher entfernt. Ein Dokument zu archivieren behält, was es speichert.",
+        "Ein Besitzer oder Administrator der Organisation kann das Limit unter <strong>Admin</strong> → <strong>Operative Nutzung</strong> im Bereich <strong>Speicherkontingente</strong> erhöhen. Ein leeres Limit bedeutet unbegrenzt."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Wireframes",
       "text": [
         "Ein Wireframe ist eine einfache Skizze einer Website oder App: was auf jeder Seite steht und wie die Seiten zusammenhängen, bevor jemand Farben auswählt. Wählen Sie <strong>Neu</strong> → <strong>Wireframe</strong> und beschreiben Sie es wie eine Website. Die Seiten erscheinen nacheinander, während sie gezeichnet werden.",
-        "Folgen Sie Links in der Vorschau oder wählen Sie eine Seite aus der Liste daneben. <strong>Zeigen & fragen</strong>, <strong>Rückgängig</strong> und <strong>Wiederholen</strong> funktionieren wie bei einer Website. <strong>Karten</strong> und <strong>Linien</strong> ändern, wie das Wireframe für alle gezeichnet wird, die es öffnen, und <strong>Vollbild</strong> zeigt eine Seite für sich allein.",
+        "Folgen Sie den Links in der Vorschau oder wählen Sie eine Seite aus der Liste daneben. <strong>Zeigen & fragen</strong>, <strong>Rückgängig</strong> und <strong>Wiederholen</strong> funktionieren wie auf einer Website. <strong>Karten</strong> und <strong>Linien</strong> ändern, wie das Wireframe für alle gezeichnet wird, die es öffnen, und <strong>Vollbild</strong> zeigt eine Seite allein. Auf einem schmalen Bildschirm drücken Sie <strong>Dateien</strong>, um die Liste der Seiten zu öffnen.",
         "Die Unterhaltung ist nur für Sie sichtbar. Gespeicherte Änderungen werden allen angezeigt, die das Wireframe öffnen können."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Wer was sehen kann",
       "text": [
-        "Wo ein Dokument liegt, bestimmt, wer es sehen kann. Öffnen Sie <strong>Informationen</strong> oder <strong>Teilen…</strong> in seinem Menü, um die Antwort für jedes Dokument in einfachen Worten zu sehen."
+        "Wo ein Dokument liegt, bestimmt, wer es sehen kann. Öffnen Sie <strong>Informationen</strong> oder <strong>Teilen</strong> in seinem Menü, um für jedes Dokument die Antwort in einfachen Worten zu sehen."
       ],
       "items": [
         "<strong>Meine Dokumente</strong> – nur Sie, plus jede Person, mit der Sie ein Dokument teilen.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Ein Dokument aus Meine Dokumente teilen",
       "steps": [
-        "Klicken Sie mit der rechten Maustaste auf das Dokument, die Datei oder den Ordner und wählen Sie <strong>Teilen…</strong>.",
+        "Klicken Sie mit der rechten Maustaste auf das Dokument, die Datei oder den Ordner und wählen Sie <strong>Teilen</strong>.",
         "Wählen Sie unter <strong>Person hinzufügen…</strong> eine Person.",
         "Wählen Sie <strong>Kann anzeigen</strong>, damit sie es lesen und herunterladen kann, oder <strong>Kann bearbeiten</strong>, damit sie es auch ändern kann.",
         "Drücken Sie <strong>Fertig</strong>. Sie sieht es sofort unter <strong>Mit mir geteilt</strong>; niemand muss es genehmigen."
@@ -216,6 +297,31 @@
       "after": [
         "Wer Ihr Dokument bearbeiten kann, darf es trotzdem nicht teilen, verschieben, veröffentlichen oder löschen. Seine Änderungen werden als Versionen unter seinem Namen gespeichert, und Sie veröffentlichen sie. Die Ordnerfreigabe gilt auch für später hinzugefügte Inhalte. Verwalten Sie die Freigabe im Team des Dokuments. Empfänger sehen nur Dokumente und Ordnernamen, auf die sie Zugriff haben. Geteilte Dokumente erscheinen nicht in der Suche der anderen Person.",
         "Wenn du ein Dokument direkt mit einer Person teilst, kann ein Ziel, das in ihrem Namen ausgeführt wird, den Text lesen, solange die Freigabe gilt. Die empfangende Person kann die gespeicherte Antwort im Gespräch zum Ziel lesen, solange das Dokument freigegeben bleibt und sie Zugriff auf die übrigen Quellen hat."
+      ]
+    },
+    "removeShared": {
+      "title": "Etwas aus „Mit mir geteilt“ entfernen",
+      "steps": [
+        "Öffnen Sie <strong>Mit mir geteilt</strong> und klicken Sie mit der rechten Maustaste auf das Element.",
+        "Wählen Sie <strong>Aus „Mit mir geteilt“ entfernen</strong>."
+      ],
+      "after": [
+        "Damit endet die Freigabe für Sie sofort, ohne erneute Nachfrage. Um das Element zurückzubekommen, bitten Sie die Person, die es geteilt hat, es erneut mit Ihnen zu teilen."
+      ]
+    },
+    "projectRead": {
+      "title": "Das Projekt eine veröffentlichte Version lesen lassen",
+      "text": [
+        "Ein veröffentlichtes Dokument in einem Projekt kann auf Personen beschränkt werden, die lesen dürfen, worauf es beruht, etwa ein privates Gespräch, das ein Agent verwendet hat. Das bloße Veröffentlichen öffnet es nicht allen im Projekt."
+      ],
+      "steps": [
+        "Öffnen Sie das veröffentlichte Dokument.",
+        "Drücken Sie unter dem Titel <strong>Lassen … dies lesen</strong>. Dort steht der Name des Projekts.",
+        "Lesen Sie den angezeigten Text, den das Projekt genau so sehen wird, und drücken Sie <strong>Teilen</strong>."
+      ],
+      "after": [
+        "Alle im Projekt können danach diesen veröffentlichten Text lesen, und E-Mail-Antworten, die Sie erlaubt haben, dürfen ihn zitieren. Entwürfe und die Dateien, aus denen er stammt, bleiben privat. Eine neue veröffentlichte Version braucht eine neue Prüfung.",
+        "Drücken Sie im selben Dialog <strong>Freigabe beenden</strong>, um sie zurückzunehmen. Sie müssen das Dokument verwalten und alles lesen können, worauf es beruht."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Teilen Sie ein Dokument oder eine Datei mit einer Person, die kein Nessie-Konto hat. Sie können ein Team- oder Projektdokument teilen, das Sie öffnen und bearbeiten können, oder ein eigenes Dokument unter <strong>Meine Dokumente</strong>, sofern Ihr Team das Teilen per Link erlaubt. Sensible Dokumente und Dokumente, die nur für einen Agenten bestimmt sind, lassen sich so nicht teilen."
       ],
       "steps": [
-        "Klicken Sie in Dokumente oder in den Dateien eines Agenten mit der rechten Maustaste auf die Datei und wählen Sie Teilen.",
+        "Klicken Sie in Dokumenten oder in den Dateien eines Agenten mit der rechten Maustaste auf die Datei und wählen Sie <strong>Teilen</strong>.",
         "Begrenzen Sie die Downloads (standardmäßig drei), setzen Sie ein Ablaufdatum oder geben Sie den Link für alle oder nur eine E-Mail-Adresse frei. Der einzelne Empfänger benötigt einen Code aus seinem Postfach. Eine Stunde nach dem ersten Download läuft der Link ab.",
-        "Erstellen Sie den Link und kopieren oder verschicken Sie ihn per E-Mail. Der Empfänger öffnet die Seite und klickt auf Download. Im selben Dialog können Sie die Freigabe beenden."
+        "Erstellen Sie den Link und kopieren Sie ihn oder senden Sie ihn per E-Mail aus dem Dialog. Der Empfänger öffnet die Seite und wählt <strong>Herunterladen</strong>. Die Freigabe können Sie im selben Dialog beenden."
       ],
       "after": [
         "Ein Link kann auch spätere Versionen des Dokuments anzeigen. Er funktioniert nicht mehr, wenn das Dokument archiviert, gelöscht oder als vertraulich markiert wird. Wird das Dokument in ein anderes Team verschoben, wird der Link widerrufen.",
-        "Organisationsinhaber oder Administratoren können im ausgewählten Team <strong>Sicherheit</strong> → <strong>Dokumentfreigabe</strong> öffnen. Wenn sie die Linkfreigabe dort ausschalten, funktionieren bestehende Links nicht, solange die Einstellung deaktiviert ist. Um eine bestimmte URL dauerhaft stillzulegen, wählen Sie für diesen Link <strong>Freigabe beenden</strong>. Bei erneuter Freigabe des Dokuments wird eine neue URL erstellt."
+        "Organisationsinhaber oder Administratoren können im ausgewählten Team <strong>Sicherheit</strong> → <strong>Dokumentfreigabe</strong> öffnen. Wenn sie die Linkfreigabe dort ausschalten, funktionieren bestehende Links nicht, solange die Einstellung deaktiviert ist. Um eine bestimmte URL dauerhaft stillzulegen, wählen Sie für diesen Link <strong>Freigabe beenden</strong>. Bei erneuter Freigabe des Dokuments wird eine neue URL erstellt.",
+        "Unter <strong>Dokumentfreigabe</strong> sorgt <strong>Für alle Teams gleich</strong> dafür, dass Teams nicht anders wählen als die Organisation. Dort steht auch die Liste der Dokumente, die im ausgewählten Team per Link geteilt sind, jeweils mit <strong>Freigabe beenden</strong>."
+      ],
+      "items": [
+        "Ein geschriebenes Dokument hat außerdem den Schalter <strong>Alle mit dem Link können das Dokument ansehen</strong>. Damit ist es jedem zugänglich, der die Adresse hat, ohne Anmeldung. Bei einer Webseite steht der Schalter an erster Stelle, und die Download-Optionen finden Sie unter <strong>Stattdessen die Datei zum Herunterladen senden</strong>.",
+        "Spreadsheets, Ordner und Wireframes können noch nicht per Link geteilt werden. Der Dialog sagt das, und er sagt auch, wenn Ihre Organisation die Freigabe per Link ausgeschaltet hat.",
+        "Ein Element mit Link ist in seinem Ordner und unter <strong>Informationen</strong> mit <strong>Per Link freigegeben</strong> markiert.",
+        "Wenn ein Link existiert, aber nicht mehr öffnen kann, lautet der Schalter <strong>Diesen Link behalten</strong>. Schalten Sie ihn aus, um die Adresse außer Betrieb zu nehmen.",
+        "Der Empfänger braucht kein Konto. Bei einem Link, der auf eine Adresse beschränkt ist, drückt er <strong>Code per E-Mail anfordern</strong>, gibt den <strong>Downloadcode</strong> aus seinem Posteingang ein und drückt <strong>Herunterladen</strong>. Ein geschriebenes Dokument mit Bildern wird als ZIP-Datei heruntergeladen."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Umbenennen</strong> (F2) ändert den Namen direkt an Ort und Stelle.",
         "<strong>Verschieben nach…</strong> öffnet eine Ordnerauswahl. Sie können Einträge auch auf einen Ordner ziehen. Würde das Verschieben ändern, wer es sehen kann, sagt Nessie Ihnen, wer es danach sieht, und fragt vorher nach.",
         "<strong>Löschen</strong> fragt bei einem einzelnen Dokument oder einem kleinen Ordner einmal nach. Beim Löschen eines Ordners mit mehr Inhalt oder mehrerer Einträge gleichzeitig wird ein zweites Mal gefragt, weil dabei alles darin für alle gelöscht wird. Löschen lässt sich nicht rückgängig machen."
+      ]
+    },
+    "copyItems": {
+      "title": "Dokumente in einen anderen Ordner kopieren",
+      "text": [
+        "Sie können zwischen den obersten Ordnern kopieren: Meine Dokumente, Projektordner, Bereiche und die Dokumente der Agenten. Innerhalb eines dieser Ordner können Sie Elemente verschieben, aber nicht kopieren."
+      ],
+      "steps": [
+        "Klicken Sie mit der rechten Maustaste auf ein Element und wählen Sie <strong>Verschieben nach…</strong>, oder markieren Sie vorher mehrere.",
+        "Öffnen Sie einen anderen obersten Ordner und wählen Sie, wohin die Elemente sollen.",
+        "Lesen Sie, wer sie dort sehen wird, und drücken Sie dann <strong>Hierher kopieren</strong>. <strong>Hierher verschieben</strong> verschiebt sie stattdessen."
+      ],
+      "items": [
+        "Sie können Elemente auch in den anderen Ordner ziehen. Dann fragt Nessie <strong>Hierher verschieben</strong> oder <strong>Hierher kopieren</strong>. Halten Sie beim Ablegen Alt (Option auf einem Mac) gedrückt, um sofort zu kopieren. Wenn Sie die Originale nur lesen können, ist Ziehen der Weg, sie zu kopieren.",
+        "Eine Kopie ist ein neues Dokument mit dem aktuellen Text, seinen Labels und seinen Anhängen. Sie hat keinen Versionsverlauf, keine Kommentare, Notizen oder Freigaben. Von einem veröffentlichten Dokument wird der veröffentlichte Text kopiert.",
+        "Nessie lehnt eine Übertragung ab, die eingeschränkte Inhalte mehr Personen zeigen würde. Fehlt der Platz, zeigt es <strong>Nicht kopiert — Speicher ist voll</strong>."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Ein Dokument archivieren",
+      "steps": [
+        "Öffnen Sie das Dokument.",
+        "Drücken Sie <strong>Weitere Dokumentaktionen</strong> und wählen Sie <strong>Dokument archivieren</strong>.",
+        "Bestätigen Sie mit <strong>Dokument archivieren</strong>."
+      ],
+      "after": [
+        "Das Dokument verlässt seinen Ordner, und sein Versionsverlauf bleibt erhalten. Dokumente hat keine Schaltfläche, die es zurückholt. Archivieren Sie deshalb nur, was Sie abgeschlossen haben. Das Menü erscheint, wenn Sie das Dokument verwalten dürfen."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "Eine ZIP-Datei kann bis zu 500 Einträge und 60 MiB enthalten. Sie enthält den Inhalt ausgewählter Ordner, die Sie lesen dürfen. Dokumente werden als Markdown oder HTML gespeichert, Tabellen als .xlsx, Wireframes als .wf.zip und Dateien in ihrem Originalformat. Ist die Auswahl zu groß, laden Sie sie in kleineren Gruppen herunter."
       ]
     },
+    "keyboard": {
+      "title": "Mit der Tastatur arbeiten",
+      "text": [
+        "In den Ansichten <strong>Spalten</strong> und <strong>Liste</strong> markieren Sie ein Element und verwenden diese Tasten. Wo Strg steht, verwenden Sie auf einem Mac Cmd."
+      ],
+      "items": [
+        "Pfeil nach oben und unten bewegen die Auswahl, mit Umschalt wählen Sie einen Bereich. Pos1 und Ende springen zum ersten und letzten Element.",
+        "Eingabe öffnet das Element. Pfeil rechts öffnet einen Ordner und Pfeil links geht zurück.",
+        "Tippen Sie den Anfang eines Namens ein, um dorthin zu springen.",
+        "F2 benennt um, Entf löscht nach Rückfrage, und Escape hebt die Auswahl auf.",
+        "Strg+A wählt alles aus, Strg+I öffnet <strong>Informationen</strong>, und Strg+Umschalt+N legt einen neuen Ordner an. Ein Browser kann Strg+Umschalt+N für sich behalten.",
+        "Umschalt+F10 oder die Menütaste öffnet das Menü des Elements."
+      ]
+    },
     "phone": {
       "title": "Auf Ihrem Telefon",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Mit der Schaltfläche + legst du ein neues Dokument an. Das Menü erstellt Ordner, Tabellenblätter, Tabellen und Wireframes, importiert ein Tabellenblatt und lädt Dateien hoch.",
-        "Tippe auf eine Zeile, um darin zu schreiben. Die Schaltflächen darüber formatieren die markierten Wörter oder das, was du als Nächstes tippst. Du kannst Dokumente veröffentlichen und Versionen benennen. Noch nicht gespeicherter Text bleibt auf dem Telefon. Ein Dokument mit Inhalten, die die App nicht bearbeiten kann, öffnet sich nur zum Lesen.",
+        "Tippen Sie auf eine Zeile, um darin zu schreiben. Die Schaltflächen darüber formatieren die markierten Wörter oder das, was Sie als Nächstes eingeben. Der Editor bietet außerdem <strong>Aufgabenliste</strong>, <strong>Trennlinie</strong>, <strong>Tabelle</strong>, <strong>Unterstrichen</strong> und <strong>Durchgestrichen</strong> an. Sie können Dokumente veröffentlichen und Versionen benennen.",
         "Tabellenblätter lassen sich in den Apps anlegen, importieren und bearbeiten. Siehe <spreadsheets>Spreadsheets</spreadsheets>.",
         "Textdateien lassen sich bearbeiten. Ton und Video werden auf der Seite der Datei abgespielt. PDFs und Bilder öffnen sich im Betrachter des Telefons. Eine HTML-Datei hat <strong>Vorschau</strong> und <strong>Code</strong>, und was du im Code änderst, wird von selbst gespeichert. Die App stellt die Seite selbst dar und führt nie ihre Skripte aus, daher kann sie in einem Browser anders aussehen; tippe auf <strong>Herunterladen</strong>, um die Datei zu speichern und dort zu öffnen. Auch SVG-Dateien werden dargestellt, und Wireframes öffnen sich mit funktionierenden Seiten und Links. Tippe auf eine SVG-Datei, um hineinzuzoomen.",
         "<strong>Mit Agent bearbeiten</strong> bei einem Wireframe oder einer HTML-Datei öffnet einen Chat mit einem Agenten, der sie ändern kann. Der Chat ist nur für dich sichtbar. Alle, die die Datei öffnen können, sehen, was gespeichert ist. Alles andere steht im Menü <strong>Mehr</strong> unter <strong>Details</strong>: Versionen, Kommentare, Freigabe und bei einem Wireframe <strong>Karten</strong> oder <strong>Linien</strong>.",
         "Um eine Notiz hinzuzufügen, halte den Finger auf einem Absatz, um Wörter zu markieren, und tippe dann auf <strong>Notiz hinzufügen</strong>. Tippe auf eine hervorgehobene Stelle, um ihre Notiz zu lesen und zu antworten. Reicht die Markierung über einen Zeilenumbruch hinaus, gilt die Notiz für die Wörter davor. In einem Codeblock kannst du keine Wörter für eine Notiz markieren.",
-        "<strong>Versionsverlauf</strong> zeigt einen Text statt zwei Spalten. Entfernte Wörter haben ein Minuszeichen und sind durchgestrichen. Hinzugefügte Wörter haben ein Pluszeichen und sind unterstrichen."
+        "<strong>Versionsverlauf</strong> zeigt einen Text statt zwei Spalten. Entfernte Wörter haben ein Minuszeichen und sind durchgestrichen. Hinzugefügte Wörter haben ein Pluszeichen und sind unterstrichen.",
+        "Ein Dokument mit Inhalten, die die App nicht bewahren kann, öffnet sich zum Lesen. <strong>Trotzdem bearbeiten</strong> fragt vorher nach, denn beim Speichern gehen die Inhalte verloren, die der Editor nicht halten kann.",
+        "Wörter, die nicht gespeichert wurden, bleiben auf dem Telefon. Sie erscheinen als <strong>Nicht gespeicherte Wörter auf diesem Gerät</strong>, wo <strong>Meine Wörter wiederherstellen</strong> sie zurückbringt.",
+        "Das Menü eines Elements hat <strong>Verschieben oder kopieren</strong>. <strong>Teilen</strong> umfasst öffentliche und Download-Links, und ein veröffentlichtes Projektdokument bietet <strong>Das Projekt lesen lassen</strong> an.",
+        "Eine Excel-Datei hat die <strong>Arbeitsmappenvorschau</strong>, <strong>Zeilen verarbeiten</strong> und das verknüpfte Fortschritts-Spreadsheet."
+      ]
+    },
+    "ownWindow": {
+      "title": "Ein Dokument in einem eigenen Fenster öffnen",
+      "text": [
+        "In der <desktop>Nessie-Desktop-App</desktop> bekommt ein geöffnetes Dokument oder eine Datei ein eigenes Fenster, das seinen Namen trägt. Es hat dieselben Anhänge, denselben Versionsverlauf, dieselben Kommentare und denselben Editor, aber ohne die Seitenleiste. Im Browser öffnen sich Dokumente neben Ihren Ordnern."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Gespeicherte Versionen und die Erstellung bleiben, solange das Dokument besteht. Umbenennen, Verschieben, Archivieren und Veröffentlichen werden 31 Tage aufbewahrt, und die Liste nennt das Datum, ab dem sie antworten kann. Eine gekürzte Liste sagt das; sie wirkt nie vollständig."
       ]
     },
+    "research": {
+      "title": "Recherche mit DeepWater",
+      "text": [
+        "DeepWater recherchiert eine Frage und schreibt einen Bericht, den Sie in Dokumenten öffnen können. Starten Sie sie mit <strong>Recherche</strong> neben dem Nachrichtenfeld in einer Unterhaltung oder unter <strong>Docs</strong>. Siehe <deepwater>Recherche mit DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Agenten und Dokumente",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Sehen, wer in einem Dokument ist",
       "text": [
         "Wenn andere – Personen oder Agenten – dasselbe Dokument oder dasselbe Spreadsheet geöffnet haben, erscheinen ihre Bilder oben, und ihre Stelle im Text ist markiert. Fahren Sie mit der Maus über ein Bild, um zu sehen, wo sie sind."
+      ]
+    },
+    "connected": {
+      "title": "Was ChatGPT oder Claude mit Ihren Dokumenten tun können",
+      "text": [
+        "Ein verbundenes Programm arbeitet in Ihrem Namen, innerhalb der Berechtigungen, die Sie ihm geben. Siehe <connect>ChatGPT und Claude verbinden</connect>."
+      ],
+      "items": [
+        "ChatGPT und Claude können Dokumente auflisten und lesen, Entwürfe anlegen und bearbeiten und Spreadsheets ändern.",
+        "Claude und andere Programme, die mit dem vollständigen Connector von Nessie verbunden sind, können außerdem Dokumente durchsuchen, um Freigabe für einen Entwurf bitten, Dateien hochladen, Wireframes bearbeiten und mit Tabellen arbeiten.",
+        "Sie können sehen, wie Dokumente per Link geteilt sind, und einen Link beenden, wenn Sie dürfen. Einen Link erstellen können sie nicht."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Gut zu wissen",
       "items": [
         "Dokumente gehören zu einem Team. Nichts aus einem anderen Team erscheint hier, auch nicht für Organisationsinhaber und Administratoren.",
-        "Ein gelöschtes Dokument lässt sich nicht wiederherstellen. Ein archiviertes ist aus seinem Ordner verschwunden, aber seine Versionen bleiben erhalten.",
+        "Ein gelöschtes Dokument kann nicht wiederhergestellt werden. Ein <archive>archiviertes</archive> behält seine Versionen, aber Dokumente hat keine Schaltfläche, die es zurückholt.",
         "Agenten folgen denselben Zugriffsregeln wie Personen. Ein Agent, der in einen Bereich nicht hineindarf, kann dessen Inhalt nicht lesen, wer auch immer fragt.",
         "Verbundene KI-Apps wie ChatGPT und Claude können Ihre Dokumente in Ihrem Namen lesen und bearbeiten. Siehe <connect>ChatGPT und Claude verbinden</connect>."
-      ]
-    },
-    "research": {
-      "title": "Recherche mit DeepWater",
-      "text": [
-        "Öffnen Sie <strong>Recherche</strong> neben dem Nachrichtenfeld eines Gesprächs oder Antwortverlaufs oder unter <strong>Dokumente</strong>. Ist sie nicht verfügbar, folgen Sie den Einrichtungshinweisen; Organisationsinhaber oder Administratoren können sie für das Team aktivieren."
-      ],
-      "steps": [
-        "Geben Sie Ihre Frage und Hintergrundinformationen ein und planen Sie mit DeepWater. Präzisieren Sie die Kapitel im Austausch mit dem Planer. Prüfen Sie seine Vorschläge vor dem Start.",
-        "Wählen Sie Recherchetiefe, Kapiteldetail und Berichtssprache. Die erweiterten Einstellungen enthalten Suchqualität, Quellensprachen, Aktualität und Schreibstil. Die Tiefe bestimmt den Rechercheaufwand; Kapiteldetail legt keine genaue Wortzahl fest. Änderungen werden mit Ihrer nächsten Antwort oder beim Start gesendet.",
-        "Wählen Sie einen vollständigen Bericht oder nur eine Zusammenfassung und starten Sie. Die Recherchekarte im Gespräch wird aktualisiert. Eine gespeicherte Zusammenfassung lässt sich öffnen, während der vollständige Bericht entsteht. Öffnen Sie das Ergebnis in Dokumente, um Belege zu prüfen, oder laden Sie Bericht und Quellen herunter."
-      ],
-      "items": [
-        "Der Abbruch fordert einen Stopp an; warten Sie auf die Bestätigung. Gestoppte Recherchen lassen sich nicht fortsetzen. Ein erneuter Import speichert ein vorhandenes Ergebnis erneut, ohne die Recherche zu wiederholen. Hat sich Ihr Zugriff geändert, folgen Sie dem Hinweis zum Start einer neuen Recherche.",
-        "Ihr noch nicht gestarteter Rechercheauftrag ist privat. Die Veröffentlichung auf research.deepwater.live ist standardmäßig ausgeschaltet; wenn Sie sie einschalten, wird der fertige Bericht öffentlich.",
-        "Unter Berichtsdetail wählt Dissertation erschöpfende Kapitel mit ausführlicherer Ausarbeitung und Prüfung der Belege. Das kann länger dauern; eine feste Länge gibt es nicht. Die Recherchetiefe bleibt unabhängig. Nur Zusammenfassung überspringt den Abschlussbericht, auch bei Dissertation. Mit DeepWater entscheiden lassen überlassen Sie beide Detaileinstellungen wieder dem Planer."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "Das Menü Neu: Ordner, Dokument, Spreadsheet, Website, Wireframe und Hochladen.",
-      "caption": "Neu legt einen Ordner, ein Dokument, ein Spreadsheet, eine Website oder einen Wireframe an oder lädt Dateien hoch."
+      "caption": "Neu legt einen Ordner, ein Dokument, ein Spreadsheet, eine Tabelle, eine Website oder ein Wireframe an oder lädt Dateien hoch."
     },
     "website": {
       "alt": "Die Website eines Cafés neben dem Chat mit dem Web Designer. Die Überschrift der Seite ist ausgewählt, und die Nachricht „Bitte kürzer und zentriert“ wird gleich gesendet.",
@@ -442,7 +608,7 @@
       "caption": "Aus Meine Dokumente teilen: Wählen Sie eine Person und ob sie anzeigen oder bearbeiten darf."
     },
     "menu": {
-      "alt": "Das Menü eines Dokuments: Öffnen, Bearbeiten, Informationen, Teilen, Versionsverlauf, Umbenennen, Verschieben nach, Link kopieren und Löschen.",
+      "alt": "Das Menü für ein Dokument: Öffnen, Bearbeiten, Informationen, Teilen, Versionsverlauf, Umbenennen, Verschieben nach, Link kopieren und Löschen.",
       "caption": "Klicken Sie mit der rechten Maustaste auf ein beliebiges Dokument oder einen Ordner für dessen Menü."
     },
     "select": {

@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Lo que vas a hacer",
+    "text": [
+      "Vas a planificar la carta de primavera de una cafetería en un tablero: un proyecto, un tablero, tres tickets y uno de esos tickets resuelto por un agente."
+    ],
+    "items": [
+      "Tienes que ser propietario o administrador de la organización (consulta <roles>Niveles de acceso</roles>), porque solo ellos pueden dar a un agente las herramientas de tickets y la regla que lo pone en marcha.",
+      "Necesitas un agente privado que sea tuyo, con un modelo elegido. Consulta <firstAgent>Crea tu primer agente</firstAgent> y, para la diferencia entre privado y compartido, <sharing>Quién puede usarlo y quién puede cambiarlo</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Crea el proyecto y su tablero",
+    "steps": [
+      "En <strong>Proyectos</strong>, elige <strong>Nuevo proyecto</strong>. Se abre el diálogo <strong>Crear un proyecto</strong>.",
+      "Escribe <strong>Carta de primavera</strong> en <strong>Nombre</strong> y elige <strong>Crear proyecto</strong>. El proyecto se abre con un tablero ya creado, <strong>Tablero principal</strong>.",
+      "En la lista de <strong>Proyectos</strong>, debajo de <strong>Carta de primavera</strong>, elige <strong>Nuevo tablero</strong>, el botón de más junto a <strong>Tableros</strong>. Se abre el diálogo <strong>Nuevo tablero</strong>.",
+      "Escribe <strong>Lanzamiento de la carta</strong> en <strong>Nombre</strong>, deja <strong>Empezar con las columnas predeterminadas</strong> y elige <strong>Crear tablero</strong>. El tablero nuevo se abre con las columnas <strong>Por hacer</strong>, <strong>En curso</strong>, <strong>Revisión</strong> y <strong>Hecho</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Añade tres tickets y mueve uno",
+    "steps": [
+      "En <strong>Lanzamiento de la carta</strong>, elige <strong>Nueva tarea</strong>, escribe <strong>Proponer tres platos de primavera</strong> en <strong>Título</strong> y elige <strong>Crear tarea</strong>. El ticket aparece en <strong>Por hacer</strong>.",
+      "Añade otros dos de la misma forma, con los títulos <strong>Calcular el precio de los platos nuevos</strong> e <strong>Imprimir las tarjetas de la carta</strong>. <strong>Por hacer</strong> tiene ahora tres tarjetas.",
+      "Arrastra la tarjeta <strong>Calcular el precio de los platos nuevos</strong> a <strong>En curso</strong>. Se queda ahí, y su estado es ahora el de esa columna."
+    ],
+    "after": [
+      "Consulta <columns>Columnas</columns> para saber qué representa cada columna."
+    ]
+  },
+  "agent": {
+    "title": "3. Configura el agente para trabajar con tickets",
+    "text": [
+      "Un agente no empieza con un ticket hasta que tiene las herramientas para usarlo y una regla que le dice que empiece."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Mías</strong>, elige tu agente y después <strong>Avanzado</strong> → <strong>Acceso</strong>. En <strong>Herramientas y aplicaciones</strong>, dentro de <strong>Proyectos y tickets</strong>, activa <strong>Leer ticket</strong>, <strong>Comentar en el ticket</strong> y <strong>Mover ticket</strong>. Cada interruptor se guarda al pulsarlo.",
+      "Elige la pestaña <strong>Activadores</strong> y después <strong>Añadir un activador manualmente</strong>. En <strong>Nombre del activador</strong> escribe <strong>Tickets de la carta de primavera</strong> y elige el tipo de activador <strong>Cambio de ticket</strong>. El formulario muestra los ajustes del ticket.",
+      "Elige <strong>Carta de primavera</strong> en <strong>Proyecto de trabajo</strong> y <strong>Lanzamiento de la carta</strong> en <strong>Tablero</strong>. En <strong>Instrucciones de trabajo</strong>, escribe: <em>Lee el ticket. Añade un comentario con tres ideas de platos de primavera, una por línea. Después mueve el ticket a Revisión.</em> Elige <strong>Crear activador</strong>. El activador aparece en la pestaña <strong>Activadores</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Pasa el ticket al agente",
+    "steps": [
+      "Vuelve a <strong>Proyectos</strong> → <strong>Carta de primavera</strong> → <strong>Lanzamiento de la carta</strong> y abre <strong>Proponer tres platos de primavera</strong>. En <strong>Responsable</strong>, elige tu agente. La elección se guarda al momento y pone el trabajo en marcha.",
+      "En el mismo ticket, elige <strong>Abrir el hilo de trabajo</strong>. Verás al agente trabajando, y publica allí su progreso."
+    ],
+    "after": [
+      "Una tarjeta de <strong>Trabajo iniciado</strong> también aparece en tu conversación con el agente, en <strong>En curso</strong>. Consulta <started>Cuando un agente empieza con tu ticket</started>."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que ha funcionado",
+    "text": [
+      "El ticket tiene un comentario nuevo con tres ideas de platos, y su tarjeta está en <strong>Revisión</strong>. Si no es así:"
+    ],
+    "items": [
+      "El ticket dice <strong>No se configuró ningún disparador para esta asignación.</strong> Falta la regla, o nombra otro tablero. Revisa <strong>Proyecto de trabajo</strong> y <strong>Tablero</strong> en el activador, y después elige de nuevo el agente en <strong>Responsable</strong>. Consulta <trigger>Empezar a trabajar desde un ticket</trigger>.",
+      "El agente se ejecutó pero no añadió ningún comentario ni movió la tarjeta. Revisa los tres interruptores de herramientas del paso 3; consulta <access>Elegir lo que puede usar</access>."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<trigger>Empezar a trabajar desde un ticket</trigger>: empieza a trabajar cuando un ticket entra en una columna, y elige qué lo termina.",
+      "<projectCreate>Crear un proyecto</projectCreate>: visibilidad, miembros y ajustes.",
+      "<knowledge>Pon tus documentos donde el equipo y los agentes puedan usarlos</knowledge>.",
+      "<coding>Haz que un agente escriba código para un ticket</coding>."
+    ]
+  }
+}

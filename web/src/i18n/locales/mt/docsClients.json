@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Waqqaf l-impjegaturi u d-dipartimenti",
+  "finance": {
+    "title": "Il-Finanzi għandhom gwidi tagħhom",
     "text": [
-      "Taħt <strong>Amministrazzjoni › Finanzi › Impjegaturi u dipartimenti</strong>, żid impjegatur u agħżel il-pajjiż tiegħu qabel iddaħħal id-dettalji legali. Taħt <strong>Pagi</strong>, agħżel id-data tad-dħul fis-seħħ u indika jekk hemmx bżonn l-approvazzjoni ta’ persuna oħra. Żid id-dipartimenti u l-kodiċijiet tal-ispejjeż tagħhom.",
-      "F’Amministrazzjoni › Finanzi › Aċċess, amministratur tat-tim awtorizzat jew amministratur tal-pjattaforma jagħżel membru tat-tim u jimmarka r-rwoli tiegħu fil-pagi. Għal min japprova, agħżel dipartimenti speċifiċi jew id-dipartimenti kollha. Biex tneħħi rwol, neħħi l-marka u ssejvja.",
-      "<strong>Maniġer tal-pagi</strong> jipprepara l-pagi. <strong>Approvatur tal-pagi</strong> jerġa’ jirrevedi d-dipartimenti li ġew assinjati lilu. Agħżel iż-żewġ rwoli meta jkun meħtieġ u agħti permessi separati għal kompiti bħal esportazzjoni tal-pagi. Jekk inti l-uniku amministratur tat-tim, agħżel <strong>lilek innifsek</strong> f’Amministrazzjoni › Finanzi › Aċċess › Rwoli tal-pagi. Agħżel <strong>Maniġer tal-pagi</strong> biex tħejji ċiklu tal-pagi u <strong>Konfigurazzjoni tal-pagi</strong> biex tikkonfigura l-impjegaturi u l-preferenzi tal-approvazzjoni. Biex tapprova ċ-ċiklu inti stess, agħżel ukoll <strong>Approvatur tal-pagi</strong> u mbagħad <strong>Issejvja r-rwol</strong>. Qabel tibda ċ-ċiklu, iftaħ Issettjar tal-finanzi › Pagi › Approvazzjoni u itfi <strong>Trid tapprova persuna oħra</strong>. Il-fatt li tara t-taqsima tal-finanzi ma jagħtikx aċċess għas-salarji."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Irreġistra s-sigħat tax-xogħol u l-assenzi",
-    "text": [
-      "Taħt <strong>Finanzi › Pagi › Ħin tax-xogħol u assenzi</strong>, agħżel perjodu tal-pagi u persuna. Irreġistra s-sigħat jew il-leave għal kull ġurnata. Iċċekkja u approva r-reġistrazzjonijiet qabel tużahom fil-kalkolu tal-pagi.",
-      "Biex tirreġistra s-sigħat tiegħek, iftaħ <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Ħin tax-xogħol u assenzi</strong>.",
-      "Agħżel <strong>Dħol sigħat</strong> biex teħheġ ringieli jew tgħella’ fajl. Qabbel in-numru tal-impjegat, id-data u s-sigħat. Sejjem il-kolonni ta’ sigħat żejda skont ir-rati mqabbaħla. Irrevedi kull ringiela u importja. Sib il-fornizzinali u ħassar import li ma ġiex immiss mill-idejn fl-istorja tal-kalkoli tal-pagi. Biex tissettja rata, iftaħ il-kuntratt tal-impjegat agħżel <strong>Rati sigħat u ħin</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Importa impjegati jew ammonti tal-pagi",
-    "text": [
-      "Taħt <strong>Impjegati fuq il-lista tal-pagi</strong>, agħżel <strong>Importa impjegati</strong>. Biex iġġib l-ammonti mingħand il-fornitur tal-pagi, iftaħ abbozz tal-kalkolu tal-pagi u agħżel <strong>Importa ammonti</strong>. Qabbel il-kolonni, iċċekkja r-ringieli u applika l-importazzjoni.",
-      "Iftaħ <strong>Impjegati fuq il-lista tal-pagi › Importa › Importi preċedenti</strong> biex issib il-fornizzinali jew tħassar import ta’ impjegati li r-rekords tagħhom għadhom mhux użati. Wara l-import, iftaħ l-impjegat importat biex tgħaqqdu ma’ membru tat-tim magħżul. Biex tibdel il-link aktar tard, iftaħ <strong>Kuntratt</strong> tiegħu agħżel <strong>Bdel membru tat-tim</strong>.",
-      "Meta tirrevedi ringiela ta’ import li toħloq persuna ġdida, tista’ tagħżel membru tal-preswa tim biex tgħaqqad is-sign-in tiegħu."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Ara r-rendikonti tal-paga tiegħek",
-    "text": [
-      "Taħt <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Rendikonti tal-paga</strong>, ikkonferma l-identità tiegħek biex tara u tniżżel ir-rendikonti tal-paga li nħarġu għalik.",
-      "Persunal awtorizzat tal-pagi jista’ jiftaħ ir-rendikonti tal-paga maħruġa mill-kalkolu temm u jikkonferma l-identità tiegħu meta jitlabih."
-    ]
-  },
-  "financePayroll": {
-    "title": "Ipproċessa l-pagi",
-    "steps": [
-      "Fit-taqsima tal-finanzi, iftaħ il-lista tal-impjegati. Żid in-numru tal-impjegat u l-kundizzjonijiet tal-kuntratt bid-data li fiha jidħlu fis-seħħ. Meta żżid xi ħadd mal-pagi, daħħal l-isem tiegħu kif għandu jidher fuq il-payslips. Li tgħaqqad is-sign-in tiegħu huwa fakultattiv. Tista’ tikkoreġi l-isem aktar tard b’reaġun. Il-payslips li ġew maħruġa jżommu l-isem li bih ġew maħruġa.",
-      "Fil-Pagi agħżel <strong>Ibda kalkolu tal-pagi</strong> u agħżel l-impjegatur. Iċċekkja d-dati suġġeriti għall-ġimgħa jew għax-xahar. Jekk hemm bżonn, aġġusta l-perjodu u d-data effettiva f’<strong>Jum il-ħlas</strong>. Għall-pagi fir-Renju Unit iċċekkja wkoll id-<strong>Data tal-ħlas għat-taxxa tar-Renju Unit</strong> li tintuża għall-PAYE. Ibdel id-data tal-PAYE jekk hemm bżonn.",
-      "Iftaħ ir-rekord ta’ kull persuna biex tiċċekkja l-qligħ, it-tnaqqis u l-kontribuzzjonijiet tal-impjegatur. Irreġistra s-sors meta ddaħħal l-ammonti manwalment. Biex tuża entrata regolari diġà ssettjata, agħżel <strong>Żid entrata regolari tal-paga</strong>, agħżel l-entrata u daħħal l-ammont.",
-      "Iftaħ <strong>X’inbidel</strong> biex tqabbel il-paga netta mal-aħħar kalkolu komplut għall-istess impjegatur fl-istess munita. F’<strong>Totali</strong> tara s-subtotali skont id-dipartiment. Ir-rieżami juri biss il-persuni u t-totali li għandek aċċess għalihom.",
-      "Qabel l-approvazzjoni, oħloq lil kulħadd li huwa eliġibbli għall-kalkolu jew irreġistra raġuni għal kull esklużjoni. Meta tneħħi xi ħadd minn run, indika jekk huwiex dovut lura mingħajr ħlas għal dak il-perjodu jew jekk jiġix imħallas aktar tard, u żid nota.",
-      "Segwi r-regola tal-approvazzjoni tal-kalkolu tal-pagi. Lesti l-kalkolu biex toħroġ ir-rendikonti tal-paga. Biex tikkoreġi kalkolu lest, iftħu u oħloq korrezzjoni għad-differenza."
-    ],
-    "after": [
-      "Iftaħ <strong>Jeħtieġ attenzjoni</strong> fuq il-paġna tal-Pagi biex issib il-kalkoli tal-pagi li tista’ tapprova jew temmi. Meta kalkolu jeħtieġ approvatur ieħor, staqsi persuna oħra bir-rwol ta’ approvazzjoni tal-pagi biex jerġa’ jirrevedih.",
-      "Għal paga differita, iftaħ iċ-ċiklu ta’ segwitu għall-perjodu oriġinali minn <strong>Jeħtieġ attenzjoni</strong>. Iċċekkja l-karti tal-paga diġà maħruġa għal dati li jidħlu fuq xulxin u l-korrezzjonijiet tagħhom. Agħżel <strong>Daħħal il-paga li għadha dovuta</strong> jew <strong>Ikkonferma li l-karti tal-paga jkopru l-paga kollha</strong> u niżżel ir-raġuni. Lesti ċ-ċiklu ta’ segwitu biex tneħħi t-tfakkira.",
-      "Biex tikkoreġi kundizzjonijiet ta’ qabel, iftaħ <strong>Kuntratt</strong> tal-impjegat agħżel <strong>Issewwi żball</strong>. Agħżel il-verżjoni, daħħal id-dettalji korretti u agħti raġuni. Irrevedi l-kalkoli tal-pagi mblukkati elenkati hemm. Għal kalkolu temm, agħżel <strong>Waqqaf korrezzjoni</strong> biex tiftaħ abbozz għad-differenza.",
-      "Wara li ħallsu barra minn Nessie, iftaħ <strong>Ħlasijiet</strong> fil-kalkolu temm u agħżel <strong>Marka bħala mħallsa</strong>. Neħħi l-persuni li għadhom ma ħallsithom. Daħħal id-data u minn fejn ħallsu, imbagħad żid referenza tal-ħlas jekk għandek waħda u żomm. Biex tħassar ir-rekord, agħti raġuni. L-oriġinal jibqa’ fit-Tarix. Għad-data tal-ħlas tapplika ż-żona tal-ħin tar-rapporti tal-ktieb finanzjarju. Sakemm tiġi kkonfigurata, jintuża UTC.",
-      "Għas-27 pajjiż tal-UE u r-Renju Unit, esporta d-dokumenti tax-xogħol għall-kontabilist. Jekk l-esportazzjoni tinkludi l-paga tiegħek, ikkonferma l-identità tiegħek. Ibgħat id-dikjarazzjonijiet permezz tal-fornitur tal-pagi li tuża s-soltu jew segwi l-proċedura normali tiegħek."
-    ]
-  },
-  "teamFinance": {
-    "title": "Naħdmu bil-finanzi tat-tim",
-    "text": [
-      "Agħżel it-tim tiegħek u iftaħ <strong>Finanzi</strong> fin-navigazzjoni ewlenija. Kull tim għandu r-rekords tiegħu stess. L-aċċess tiegħek f'dak it-tim jiddetermina x'tista' tara u tbiddel. Fuq it-telefown, iftaħ Finanzi mill-istrixxa tat-tabs jew mit-taqsima Klijenti. Agħżel Ħarsa ġenerali biex taqleb għal negozju ieħor.",
-      "Iftaħ Aċċess fis-settings tal-finanzi. Amministratur awtorizzat tat-tim jista’ jagħti lil membru aċċess biex jaqra l-ktieb tal-kassa jew ir-rwol ta’ kontabilist.",
-      "Iftaħ il-filtri ħdejn it-titlu tal-lista biex tfittex jew tillimita r-riżultati. In-numru fuq l-ikona juri kemm hemm filtri attivi.",
-      "Tektek jew ikklikkja fuq il-qasam tad-data biex tiftaħ il-kalendarju. Agħżel jum għal data speċifika, jew xahar jekk il-qasam jitlob ix-xahar.",
-      "Waqt il-konfigurazzjoni, agħżel <strong>Ara eżempju</strong> biex tara rekords fittizji. Fil-kotba tal-flus tat-tim tirreġistra flus li diġà ċaqlqu. Anke dħul ta' trasferiment jirreġistra biss il-moviment fil-kotba tiegħek.",
-      "Jekk programm konness jitlob bidla fis-sjieda tal-kotba ta’ Xero, iftaħ <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ħarsa ġenerali</strong>. Agħżel il-konnessjoni tat-tim u ċċekkja l-organizzazzjoni f’Xero, imbagħad ikkonferma jew irrifjuta t-talba. Il-finanzi ta’ Nessie jaħdmu mingħajr Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Waqqaf l-impjegaturi u d-dipartimenti</financePayrollSetup>",
-      "<financePayroll>Ipproċessa l-pagi</financePayroll>",
-      "<financePayrollTime>Irreġistra s-sigħat tax-xogħol u l-assenzi</financePayrollTime>",
-      "<financePayrollImport>Importa impjegati jew ammonti tal-pagi</financePayrollImport>",
-      "<financePayrollPayslips>Ara r-rendikonti tal-paga tiegħek</financePayrollPayslips>",
-      "<financePayrollDetails>Iċċekkja d-dettalji tal-paga tiegħek</financePayrollDetails>",
-      "<financeClientBalance>Iċċekkja l-bilanċ ta’ klijent</financeClientBalance>",
-      "<financeAccounts>Irrevedi l-kontijiet u ikkoreġi t-tranżazzjonijiet</financeAccounts>",
-      "<financeCategories>Ikkategorizza u ittikketta t-tranżazzjonijiet</financeCategories>",
-      "<financeReceipts>Ħażen u ipposta riċevuta ta' spiża</financeReceipts>",
-      "<financeReceiptMatching>Orbot riċevuta ma' spiża rreġistrata</financeReceiptMatching>",
-      "<financeSupplierBills>Segwi fatturi tal-fornituri u ħlasijiet</financeSupplierBills>",
-      "<financeBank>Ikkonċilja dikjarazzjoni bankarja</financeBank>",
-      "<financeTemplates>Erġa' tuża mudelli ta' tranżazzjonijiet u trasferimenti</financeTemplates>",
-      "<financeSchedules>Ipprogramma entrata rikorrenti</financeSchedules>",
-      "<financeCashReports>Irrevedi r-rapporti tal-flus u iffriża esportazzjoni għall-kontabbli</financeCashReports>",
-      "<financeReporting>Issettja preferenzi tar-rapportar u r-rati tal-kambju</financeReporting>",
-      "<financeInvoices>Ħejji u oħroġ fattura jew nota ta' kreditu</financeInvoices>",
-      "<financePayments>Applika l-ħlasijiet u segwi l-fatturi kontestati</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Irrevedi l-kontijiet u ikkoreġi t-tranżazzjonijiet",
-    "steps": [
-      "Iftaħ <strong>Finanzi</strong> › <strong>Kontijiet</strong> u agħżel <strong>Żid kont</strong>. Daħħal l-isem, il-munita, id-data tal-bidu u l-bilanċ tal-bidu. Uża kont attiv għal entrati ġodda.",
-      "Fuq il-mowbajl, iftaħ il-filtri biex tibdel il-perjodu jew tneħħi t-tfittxija. Biex tagħżel negozju ieħor, iftaħ il-lista tan-negozji fil-ħarsa ġenerali tal-finanzi.",
-      "Iftaħ kont biex tirrevedi t-tranżazzjonijiet tiegħu. Issettja <strong>Sa</strong> biex tara l-bilanċ sa dik id-data tar-reġistrazzjoni. Agħżel <strong>Immaniġġja l-kont</strong> biex tbiddel l-isem, tarkivja jew terġa' tattiva. Qabel tarkivja, ittemm l-iskedi li jibqgħu. Il-kont iżomm l-istorja u l-bilanċ tiegħu.",
-      "Mill-kont jew mit-<strong>Tranżazzjonijiet</strong>, iftaħ l-entrata li trid tikkoreġi. Qabel xejn, neħħi kwalunkwe qbil ma' dikjarazzjoni bankarja, u iċċekkja ż-żewġ kontijiet għal trasferiment. Agħżel <strong>Ibbilanċja t-tranżazzjoni</strong> jew <strong>Ibbilanċja t-trasferiment</strong> u daħħal id-data u r-raġuni. Ibbilanċjar ifisser kontro-entrata li tikkanċella l-effett tal-entrata oriġinali, u ibbilanċjar ta' trasferiment jagħmel dan għaż-żewġ entrati. Jekk it-tranżazzjoni ġejja minn riċevuta, iftaħ ir-riċevuta biex tikkoreġiha.",
-      "Irrevedi t-talbiet mill-programmi konnessi f’<strong>Approvazzjonijiet tal-ktieb tal-flus</strong>.",
-      "Biex tiċċekkja operazzjoni ssejvjata, iftaħ <strong>Finanzi</strong> › <strong>Għeluq tax-xahar</strong> › <strong>Fittex operazzjoni finanzjarja</strong> u daħħal iċ-ċavetta oriġinali. Jeħtieġlek permess għall-irkupru ta’ operazzjonijiet fit-tim magħżul u permess biex tara r-rekord relatat."
-    ]
-  },
-  "financeCategories": {
-    "title": "Ikkategorizza u ittikketta t-tranżazzjonijiet",
-    "steps": [
-      "Iftaħ <strong>Amministrazzjoni › Settings tal-finanzi</strong> › <strong>Kategoriji u tikketti</strong> biex iżżid, tbiddel isem, tarkivja jew terġa' tirkupra kategorija jew tikketta. L-oġġetti mtarkivjati jibqgħu fuq it-tranżazzjonijiet eżistenti u ma jkunux disponibbli għal assenjazzjonijiet ġodda. Iftaħ kategorija jew tikketta biex tara t-tranżazzjonijiet korrispondenti.",
-      "Fi <strong>Tranżazzjonijiet</strong>, iftaħ ir-rekord biex tassenja kategoriji u tikketti. Biex tqassam ir-rekord bejn kategoriji, daħħal ammonti li jammontaw sal-ammont oriġinali bis-sinjal tiegħu fil-munita tat-tranżazzjoni. Ir-rekord iżomm storja ta' dawn il-bidliet.",
-      "L-istorja turi min biddel kategorija jew tikketta jekk l-isem ikun disponibbli."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Ħażen u ipposta riċevuta ta' spiża",
-    "steps": [
-      "Iffiltra l-irċevuti skont l-istatus. Applika medda ta’ dati fit-tranżazzjonijiet biex taġġorna l-lista.",
-      "Fil-Finanzi, iftaħ il-paga u l-ispejjeż tiegħek, żid irċevuta, indika min ħallas u ibgħatha lill-kontabilità. Tista’ ssegwi l-istat tagħha hawn. Il-kontabilist jista’ jaċċetta l-irċevuta li qed tistenna reviżjoni jew jibgħatha lura b’raġuni. Biex tniżżel rendikont tal-paga maħruġ, iftaħ ir-rendikonti tal-paga u kkonferma l-identità tiegħek. Fit-taqsima tal-irċevuti tara kemm hemm irċevuti tal-impjegati li għad iridu jiġu ċċekkjati. Wara li taċċetta rċevuta, tista’ tiftaħha fil-ktieb tal-flus kontanti. Wara li terġa’ tibgħat irċevuta li ntbagħtet lura, int u l-kontabilist tistgħu tiftaħu <strong>Sottomissjonijiet preċedenti</strong> fid-dettalji tal-irċevuta biex taraw id-dettalji preċedenti u r-raġuni għar-ritorn. Il-fajl oriġinali jibqa’ mehmuż. Fuq iOS u Android, jekk m’intix ċert jekk l-irċevuta ntbagħtitx, iċċekkja l-istatus tagħha qabel terġa’ tibgħatha.",
-      "Iftaħ <strong>Finanzi</strong> › <strong>Riċevuti</strong>. Żid il-fornitur jekk ikun meħtieġ, imbagħad agħżel <strong>Żid riċevuta</strong> u eħmeż il-XML, PDF, JPEG jew PNG oriġinali, sa 10 MiB. Daħħal l-ammont u l-munita kif jidhru fuq ir-riċevuta. Tista’ titlob suġġeriment ukoll meta żżid l-irċevuta. Tista’ wkoll tieħu ritratt tal-irċevuta bit-telefon. Qabel issalvah, iċċekkja fil-previżjoni li d-data u l-ammont totali jinqraw sew. Tista’ titlob li jinqraw l-isem tal-bejjiegħ, id-data, il-munita, it-total u l-VAT indikata. Qabel issalva, iċċekkja l-valuri u daħħal dawk neqsin.",
-      "Iftaħ ir-riċevuta mħażna u agħżel <strong>Irrekord spiża</strong>. Agħżel kont attiv fl-istess munita tar-riċevuta u daħħal id-data attwali tal-ħlas. Tista' tniżżel l-oriġinal mir-riċevuta.",
-      "Biex tikkoreġi riċevuta ppostjata, neħħi l-ebda qbil ma' dikjarazzjoni bankarja mit-tranżazzjoni tagħha qabel xejn. Iftaħ ir-riċevuta, agħżel <strong>Annulla riċevuta</strong> u agħti raġuni u data tal-korrezzjoni. Kemm l-oriġinal kif ukoll il-korrezzjoni jibqgħu fl-<strong>Istorja tar-riċevuti</strong>.",
-      "Irrevedi t-talbiet mill-programmi konnessi f’<strong>Approvazzjonijiet tal-ktieb tal-flus</strong>."
-    ],
-    "after": [
-      "Amministratur jista’ jagħti permessi separati biex jiżdiedu u jiġu editjati l-irċevuti, jiġu rreġistrati l-ispejjeż jew jiġu annullati l-irċevuti. Jekk il-Finanzi joffru li jerġgħu jiftħu duplikat, jiftħu l-irċevuta li tellajt int.",
-      "Biex tiddettalja riċevuta mhux ippostjata, iftaħ <strong>Linji tal-oġġetti</strong> u agħżel <strong>Żid linja tar-riċevuta</strong> jew <strong>Editja l-linji</strong>. Iċċekkja li l-linji jilħqu l-ammont tar-riċevuta salvata qabel ma tirreġistraha jew torbitha ma' rekord ieħor. Jekk l-istess fajl diġà nżamm, agħżel <strong>Iftaħ ir-riċevuta miżmuma</strong> biex tiftaħ l-oriġinali u tiċċekkja d-dettalji tiegħu.",
-      "Agħżel il-fajl oriġinali biex tipprevedih jew tniżżlu. Jekk il-prezz unitarju stampat jinkludi l-VAT, agħżel il-prezz bil-VAT u daħħal il-prezz stampat.",
-      "Agħżel <strong>Issuġġerixxi kategorija</strong> biex titlob lill-mudell tat-tim tiegħek jissuġġerixxi kategorija tal-ispejjeż. Qabbel is-suġġeriment mal-oriġinal, imbagħad aċċettah jew agħżel kategorija oħra. Il-kategorija tiġi applikata għall-ispiża meta tirreġistraha jew torbotha. L-ewwel żid kategoriji tal-ispejjeż f’<strong>Finanzi</strong> › <strong>Preferenzi</strong>. Jekk il-fajl ma jistax jinqara jew m’hemm l-ebda mudell tal-IA disponibbli, agħżel il-kategorija int."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Orbot riċevuta ma' spiża rreġistrata",
-    "steps": [
-      "Fi <strong>Finanzi</strong> › <strong>Riċevuti</strong>, iftaħ riċevuta maħżuna mhux ippostjata u agħżel <strong>Fittex spiża eżistenti</strong>. Tista' wkoll tibda minn spiża ħarġa fi <strong>Tranżazzjonijiet</strong> u agħżel <strong>Fittex riċevuta</strong>.",
-      "Agħżel ir-rekord korrispondenti u agħżel <strong>Orbot ir-riċevuta</strong>. L-ammont u l-munita trid taqbel. Jekk iż-żewġ rekords jsemmu fornitur, dan irid ikun l-istess wieħed. Il-fajl oriġinali jibqa' fuq ir-riċevuta, u l-ispiża żżomm il-bilanċ u l-korrispondenza bankarja tagħha.",
-      "Biex tibdel rabta, iftaħ ir-riċevuta, agħżel <strong>Iddiskonnettja r-riċevuta</strong> u agħti raġuni. Imbagħad agħżel spiża oħra jekk hemm bżonn. Għal perjodu magħluq, erġa' iftaħ dak il-perjodu l-ewwel f'<strong>Rikonċiljazzjoni bankarja</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Segwi fatturi tal-fornituri u ħlasijiet",
-    "steps": [
-      "Taħt Fornituri, iftaħ Fatturi biex tara l-fatturi mhux imħallsa fl-ordni tad-data meta jkun dovut il-ħlas. Iffiltra skont dik id-data biex tara t-total dovut f’kull munita għall-perjodu. Agħżel fattura biex tara d-dettalji.",
-      "Uża referenza distinta għal kull fornitur bl-istess isem.",
-      "Iftaħ <strong>Finanzi</strong> › <strong>Fornituri</strong>, agħżel il-fornitur u uża <strong>Ħażen il-fattura</strong>. Daħħal id-dettalji tal-fattura u ħażinhom. Biex iż-żomm l-oriġinal mal-fattura, agħżel <strong>Riċevuta sors</strong> mhux ippostjata bl-istess ammont u munita. Trid ikollha l-istess fornitur jew ikun bla fornitur. Iftaħ ir-riċevuta sors biex tniżżel l-oriġinal.",
-      "Iftaħ il-fattura maħżuna f'<strong>Fatturi tal-fornituri</strong>. Biex tnaqqas dak li għandek tħallas, agħżel <strong>Irreġistra kreditu tal-fornitur</strong> u daħħal kreditu sa l-ammont li għadu dovut. Għal flus diġà mħallsa, agħżel <strong>Irreġistra ħlas li diġà sar</strong> u agħżel kont attiv bl-istess munita tal-fattura. Tista' tirreġistra ħlas parzjali. Il-ħażna tirreġistra entrata ta' flus li joħorġu.",
-      "Biex tikkoreġi rekord ta' ħlas, qabel xejn neħħi kwalunkwe korrispondenza bankarja mill-entrata tal-flus tiegħu. Fil-fattura tal-fornitur, agħżel <strong>Ikkumpensa r-rekord tal-ħlas</strong>, daħħal raġuni u uża data f'perjodu miftuħ. Il-ħlas u l-korrezzjoni jibqgħu fl-istorja tal-fattura.",
-      "Biex tikkoreġi nota ta’ kreditu tal-fornitur, <strong>irreġġagħha lura mill-istorja tal-fattura</strong>. Qabel <strong>tannulla l-fattura</strong>, irreġġa’ lura l-pagamenti u n-noti ta’ kreditu marbuta magħha. Il-fattura, l-irċevuta oriġinali u l-istorja jinżammu.",
-      "Meta programm konness jipproponi bidla, iftaħ il-fornitur jew il-fattura. Iċċekkja l-ammonti u kull moviment ta’ flus, imbagħad approva jew irrifjuta l-proposta.",
-      "Orbot id-debitu rreġistrat mal-fattura. Id-dħul oriġinali jinżamm jekk tneħħi r-rabta."
-    ]
-  },
-  "financeBank": {
-    "title": "Ikkonċilja dikjarazzjoni bankarja",
-    "steps": [
-      "F’<strong>Amministrazzjoni › Settings tal-finanzi › Konnessjonijiet bankarji</strong>, żid l-ewwel konnessjoni bankarja tiegħek. Fittex il-bank fil-pajjiżi kollha appoġġjati jew agħżel pajjiż biex tara l-banek tiegħu. Agħżel il-bank u approva l-aċċess għall-qari biss f’finAPI. Meta terġa’ lura, fit-tabella tara l-bank u l-kontijiet tiegħu.",
-      "Iftaħ <strong>Finanzi</strong> › <strong>Konċiljazzjoni bankarja</strong> › <strong>Importa dikjarazzjoni</strong>. Agħżel il-kont, daħħal id-data tat-tmiem tad-dikjarazzjoni u l-bilanċ tal-għeluq tal-bank, u eħmeż il-CSV UTF-8 oriġinali. Tista’ wkoll tiftaħ il-kont minn <strong>Kontijiet</strong> u tagħżel <strong>Konċiljazzjoni bankarja</strong>. L-istess kont jibqa’ magħżul waqt l-importazzjoni u meta tmur lura.",
-      "Uża l-kolonni <code>reference,date,description,amount</code>, id-dati fil-format <code>YYYY-MM-DD</code>, u ammonti b'punt deċimali. Uża ammonti pożittivi għal dħul u ammonti negattivi għal ħruġ.",
-      "Għal perjodu mingħajr moviment fil-kont bankarju, tella’ fajl CSV li fih biss l-intestaturi tal-kolonni msemmija hawn fuq. Daħħal data tat-tmiem fil-perjodu miftuħ li għaliha għad m’hemmx dikjarazzjoni ssejvjata għal dan il-kont. Daħħal il-bilanċ tal-għeluq tad-dikjarazzjoni ta’ qabel, jew il-bilanċ tal-ftuħ tal-kont jekk din hi l-ewwel dikjarazzjoni. Agħżel <strong>Irrevedi l-importazzjoni</strong> u mbagħad <strong>Importa dikjarazzjoni</strong>.",
-      "Agħżel <strong>Irrevedi l-importazzjoni</strong> u iċċekkja kwalunkwe ringiela invalida, duplikata jew kunflittwali. Ikkoreġi l-iżbalji fil-CSV u erġa' pprova l-importazzjoni. Iftaħ linja mhux abbinata u agħżel <strong>Abbina t-tranżazzjoni</strong> għal entrata fl-istess kont bl-istess ammont u bl-istess sinjal.",
-      "Jekk linja waħda tad-dikjarazzjoni tkopri diversi entrati, bħal trasferiment u t-tariffa tiegħu, agħżel <strong>Għaqqad it-tranżazzjonijiet</strong> fuq dik il-linja. Agħżel żewġ entrati eliġibbli jew aktar fl-istess kont u munita li l-ammonti tagħhom bis-sinjal jagħtu eżattament l-ammont tal-linja. Agħżel <strong>Abbina t-tranżazzjonijiet magħżula</strong> u kkonferma.",
-      "Iftaħ it-talba tal-programm mill-link għal dik il-linja tad-dikjarazzjoni. Qabbel <strong>Qabel</strong> u <strong>Wara</strong> biex tiċċekkja d-dati u l-ammonti tal-entrati kkonċernati. Agħżel <strong>Abbina t-tranżazzjonijiet magħżula</strong> fit-talba biex tikkonfermaha.",
-      "Agħżel <strong>Agħlaq id-dikjarazzjoni</strong> meta l-linji u t-tranżazzjonijiet kollha sa d-data tat-tmiem ikunu abbinati u l-bilanċi jaqblu. Biex tagħmel korrezzjoni, uża <strong>Erġa' iftaħ id-dikjarazzjoni</strong> fl-aħħar dikjarazzjoni magħluqa u daħħal raġuni. Tista' tirrevedi l-istorja tagħha u tniżżel l-oriġinal miżmum.",
-      "Iftaħ linja tar-rendikont u ara l-istorja tat-tqabbil biex tivverifika t-tranżazzjonijiet qabel u wara l-bidla, l-ID tal-utent u l-ħin tal-bidla.",
-      "Iftaħ il-link għall-proposta mill-programm konness. Iċċekkja l-entrati tar-rendikont bankarju jew il-bilanċi, imbagħad approva jew irrifjuta l-bidla."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Erġa' tuża mudelli ta' tranżazzjonijiet u trasferimenti",
-    "steps": [
-      "Fi <strong>Finanzi</strong> › <strong>Tranżazzjonijiet</strong>, iftaħ <strong>Mudelli tat-tranżazzjonijiet</strong> u agħżel <strong>Mudell ġdid</strong>. Agħżel dħul, spiża jew trasferiment. Ħażen il-kont u d-deskrizzjoni, flimkien ma' kwalunkwe default li trid terġa' tuża. Għal trasferiment, agħżel il-kont tad-destinazzjoni.",
-      "Agħżel <strong>Uża l-mudell</strong> biex tiftaħ entrata ġdida b'dawk id-default. Ikkontrolla d-data u l-ammonti attwali qabel tirreġistra. Għal trasferiment bejn munitajiet differenti, daħħal <strong>Ammont irċevut</strong> fil-munita tad-destinazzjoni. <strong>Tariffa tat-trasferiment</strong> fakultattiva titreġistra separatament bħala spiża.",
-      "Biex tirrepeti trasferiment fuq skeda, iftaħ <strong>Entrati pjanati</strong> › <strong>Skeda ġdida</strong> u agħżel <strong>Trasferiment</strong> taħt <strong>Tip ta' tranżazzjoni pjanata</strong>. Issettja l-irkurrenza. Meta tasal id-data, agħżel <strong>Irreġistra entrata</strong> u iċċekkja d-dettalji qabel tirreġistraha."
-    ],
-    "after": [
-      "Tista' wkoll tiftaħ <strong>Mudelli tat-tranżazzjonijiet</strong> mill-menu tal-Finanzi. Iftaħ mudell salvat u agħżel <strong>Immodifika l-mudell</strong> biex tibdel il-valuri predefiniti tiegħu jew <strong>Archivja l-mudell</strong> biex titneħħa mil-lista tal-mudelli disponibbli."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Ipprogramma entrata rikorrenti",
-    "steps": [
-      "Iftaħ <strong>Finanzi</strong> › <strong>Entrati programmati</strong> › <strong>Skeda ġdida</strong>. Agħżel kont attiv u daħħal ammont pożittiv għal dħul jew ammont negattiv għal ħruġ.",
-      "Issettja l-frekwenza u l-ewwel data. Tista' tispiċċa l-iskeda f'data jew wara numru ta' okkorrenzi. Iċċekkja <strong>Okkorrenzi li jmiss</strong> qabel ma tisalva.",
-      "Meta entrata tkun dovuta, agħżel <strong>Irrekord l-entrata</strong> u ikkonferma l-ammont attwali u d-deskrizzjoni biex tippostjaha, jew agħżel <strong>Aqbeż l-entrata</strong>. Uża l-kontrolli tal-iskeda biex tirrevedi entrati futuri, twaqqaf, terġa' tibda jew tikkanċella l-iskeda. Meta terġa' tibda, agħżel jekk trid tirrevedi jew taqbeż id-dati mitlufa.",
-      "App konnessa tista’ titolbok tirreġistra entrata li waslet biex tiġi rreġistrata. Iftaħ l-iskeda mit-talba u ċċekkja d-data, il-kontijiet u l-ammonti qabel tiddeċiedi. It-talba kompluta twasslek għat-tranżazzjoni rreġistrata."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "L-esportazzjonijiet il-ġodda jinkludu l-bilanċ tal-flus fil-bidu u fit-tmiem tal-perjodu. Treġġigħ lura juża r-rata tal-kambju tad-data tal-entrata oriġinali. Il-limitu taż-żmien għar-riċevibbli jsegwi ż-żona tal-ħin tar-rapport."
-    ],
-    "title": "Irrevedi r-rapporti tal-flus u iffriża esportazzjoni għall-kontabbli",
-    "steps": [
-      "Fi <strong>Finanzi</strong>, sib <strong>Bilanċi tal-flus</strong> u agħżel <strong>Rapporti</strong>. Issettja <strong>Minn</strong> u <strong>Sa</strong>, agħżel munita tar-rapportar jekk trid, u agħżel <strong>Applika l-perjodu</strong>.",
-      "Iċċekkja l-bilanċi tal-kontijiet sad-data tat-tmiem, inklużi l-kontijiet arkivjati. <strong>Fluss tal-flus</strong> juri d-dħul, il-ħlasijiet u l-moviment nett f'kull munita oriġinali. It-trasferimenti jidhru fl-entrati sors u jibqgħu barra mit-totali tal-fluss tal-flus. Il-korrezzjonijiet jitqiesu fid-data tal-korrezzjoni.",
-      "Agħżel totali ta' munita biex tiffiltra <strong>Entrati sors</strong>, imbagħad iftaħ entrata biex tara d-dettalji tagħha. It-totali konvertiti jużaw rati salvati għad-data eżatta tal-entrata u juru kemm entrati ġew eskluži.",
-      "Taħt <strong>Esportazzjoni għall-kontabbli</strong>, agħżel <strong>Iffriża l-esportazzjoni</strong>. Niżżel CSV jew JSON ħdejn it-timestamp salvat. Biex tniżżel l-istess dejta aktar tard, erġa' iftaħ l-istess perjodu u uża l-esportazzjoni salvata. Din l-esportazzjoni hija kopja fissa tar-rekords tal-flus għall-perjodu magħżul.",
-      "<strong>Tmiem ix-xahar</strong> → ZIP. Qabel taqsmu, iċċekkja l-verżjoni tal-mudell, l-oriġinali inklużi u d-dokumenti nieqsa f’manifest.json. Biex tinkludi konferma tal-preżentazzjoni, tellagħha f’biljett tat-tim u għaqqadha mill-paġna tal-għeluq tax-xahar."
-    ],
-    "after": [
-      "L-esportazzjoni tinkludi dettalji tad-dikjarazzjonijiet bankarji li jispiċċaw fil-perjodu magħżul u links għall-oriġinali tagħhom. Tinkludi wkoll il-krediti u l-fatturi tal-fornituri sad-data tat-tmiem, meta jkunu disponibbli. L-esportazzjoni telenka kwalunkwe taqsima li ma setgħetx tinkludi. Biex tniżżel esportazzjoni salvata li fiha krediti, għandek bżonn aċċess għal dawk ir-rekords.",
-      "Jekk it-tim għandu ammonti dovuti mill-klijenti li diġà ġew irreġistrati, tista’ tiffriża esportazzjoni qabel ma żżid kont tal-flus kontanti. Għandek bżonn permess biex tara u toħloq rekords tal-flus kontanti u biex taqra l-ammonti dovuti lit-tim.",
-      "Fit-<strong>ZIP tat-tmiem tax-xahar</strong>, dawk awtorizzati għall-esportazzjoni jistgħu jniżżlu ZIP separat tal-pagi. Il-fajls tal-pagi jinkludu t-totali tal-elementi tal-paga, il-lista tal-ħlasijiet u r-rendikonti tal-paga. Jekk għandek wkoll aċċess għall-esportazzjoni tal-flus kontanti, tista’ tagħżel tinkludi l-pagi fiż-ŻIP tal-flus kontanti. F’kalkolu tal-pagi temm, Niżżel għall-kontabilista jsaiva CSV bl-elementi tal-paga u kwalunkwe persuna utesa, flimkien man-noti tagħha."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Rapporti tal-kontabbiltà",
-    "text": [
-      "Iftaħ Finanzi → Rapporti → Rapporti tal-kontabbiltà u agħżel perjodu. Iftaħ kont biex tara l-entrati li jiffurmaw il-bilanċ tiegħu. Ir-rapporti u l-fajls imniżżla jinkludu l-entrati rreġistrati sal-għadd tas-sekwenza muri."
-    ]
-  },
-  "financeReporting": {
-    "title": "Issettja preferenzi tar-rapportar u r-rati tal-kambju",
-    "steps": [
-      "Fi <strong>Amministrazzjoni › Settings tal-finanzi</strong> › <strong>Rapportar</strong>, issettja munita tar-rapportar, żona taż-żmien u l-bidu tas-sena finanzjarja.",
-      "Biex tissalva rata tal-kambju, agħżel <strong>Żid rata tal-kambju</strong> fi <strong>Rapportar</strong>. Daħħal il-munitajiet tas-sors u tad-destinazzjoni, id-data tar-rata, ir-rata u s-sors. Uża <strong>Ikkoreġi r-rata</strong> biex tissostitwixxi valur salvat. Il-verżjonijiet preċedenti tiegħu jibqgħu fl-istorja.",
-      "Uża <strong>Ara minn qabel il-konverżjoni</strong> biex tiċċekkja par ta' munitajiet, data u ammont. Nessie jikkonverti biss meta rata salvata taqbel mad-direzzjoni u mad-data. L-ammont oriġinali u l-munita oriġinali jibqgħu kif irreġistrati."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Ħejji u oħroġ fattura jew nota ta' kreditu",
-    "steps": [
-      "Issettja <strong>Emittent u numerazzjoni</strong> f'<strong>Amministrazzjoni › Settings tal-finanzi</strong>. Iftaħ <strong>Fatturi › Fattura ġdida</strong>, agħżel klijent tat-tim salvat li tfattura lilu, imla d-dokument u salvah. Biex tħejji nota ta' kreditu, iftaħ il-fattura maħruġa u agħżel <strong>Irrevedi n-nota ta' kreditu</strong>.",
-      "Iftaħ l-abbozz salvat u agħżel <strong>Irrevedi l-fattura salvata</strong>. Iċċekkja l-fatti u agħżel <strong>Lesti d-dokument numerat</strong>. Uża <strong>Iftaħ il-preparazzjoni numerata</strong> jew sibha taħt <strong>Dokumenti preparati</strong>, imbagħad agħżel <strong>Niżżel il-PDF fiss</strong>.",
-      "Fil-preparazzjoni, agħżel <strong>Irbot l-evidenza oriġinali</strong> u agħżel il-JSON oriġinali minn tiket tat-tim li tista' taqra. Iċċekkja li jirrekord meta d-destinatarju ngħata l-PDF eżatt jew seta' jaċċessah. Irrevedi l-fatti u agħżel <strong>Irrekord din l-evidenza</strong>.",
-      "Għal dokumenti Ċeki li jeħtieġu dikjarazzjonijiet, kull persuna responsabbli tista' tuża <strong>Niżżel id-dikjarazzjoni tiegħi</strong>, imbagħad teħmeż il-JSON oriġinali tagħha ma' tiket tat-tim u tirrekord l-aċċettazzjoni tagħha stess. Iż-żewġ rwoli jkopru żewġ responsabbiltajiet distinti: waħda għat-tranżazzjoni u oħra għall-entrata kontabilistika.",
-      "Meta l-evidenza meħtieġa tkun irrekordjata, agħżel <strong>Lesti l-ħruġ</strong> u <strong>Ikkonferma l-ħruġ</strong>. Uża <strong>Iftaħ id-dokument maħruġ</strong> biex tiċċekkja r-riżultat. Il-preparazzjoni numerata titqies bħala maħruġa wara li tikkonferma u Nessie jirrekord il-ħruġ.",
-      "F’Finanzi, iftaħ in-nota ta’ kreditu maħruġa. Alloka l-kreditu disponibbli lil fattura jew irreġistra rifużjoni li diġà tħallset."
-    ],
-    "after": [
-      "F’<strong>Admin › Finance settings › Business entities</strong>, agħżel <strong>Invoice settings</strong> fuq kwalunkwe kumpanija (jew aqleb bejn il-kumpaniji f’<strong>Issuer and numbering</strong>). Kull entità kummerċjali fit-tim iżżomm l-indirizzi tagħha, id-dikjarazzjonijiet statutorji, ir-regoli tal-2026 għas-27 pajjiż tal-UE u r-Renju Unit, il-logo PNG jew JPEG, il-mudell, il-kulur ta’ aċċent, id-dettalji bankarji, is-serje tan-numerazzjoni, l-abbozzi u l-fatturi maħruġa. Agħżel <strong>Download sample PDF</strong> f’<strong>Appearance &amp; logo</strong> biex tiċċekkja t-tqassim qabel issalva. Programm konness jista’ wkoll jaqra, isalva u jħassar abbozzi fi kwalunkwe waħda minn dawn il-kumpaniji meta jsemmi l-kumpanija.",
-      "Biex tibgħat bl-email il-PDF iffissat mill-preparazzjoni nnumerata, agħżel <strong>Ibgħat il-PDF bl-email</strong> fid-data tal-ħruġ tad-dokument (UTC). Agħżel kaxxa postali Mail kondiviża mat-tim u iċċekkja d-destinatarju salvat, il-PDF u l-messaġġ. Agħżel <strong>Irrevedi l-email</strong>, imbagħad <strong>Ibgħat l-email</strong>. Jekk ir-riżultat ma jkunx ċar, agħżel <strong>Iċċekkja l-istatus tal-bgħit</strong>. L-aċċettazzjoni mis-server tal-posta tirrekordja evidenza tat-trasmissjoni. Erġa' lura għall-preparazzjoni biex tikkonferma l-ħruġ."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Iċċekkja l-bilanċ ta’ klijent",
-    "text": [
-      "Iftaħ <strong>Klijenti</strong>, agħżel il-klijent u iftaħ <strong>Finanzi</strong>.",
-      "Il-<strong>Bilanċ tal-fatturi</strong> juri l-ammont li għad irid jitħallas fuq il-fatturi maħruġa. Il-<strong>Bilanċ nett</strong> inaqqas l-ammonti disponibbli u mhux allokati mill-ħlasijiet riċevuti u l-krediti rreġistrati għall-istess debitur. Kull munita tidher għal rasha. Bilanċ nett negattiv ifisser li l-klijent għandu bilanċ ta’ kreditu. Jekk ir-rekords meħtieġa ma jkunux disponibbli, il-bilanċ nett ma jintweriex.",
-      "Fattura miftuħa ta’ 120 GBP u ħlas riċevut ta’ 50 GBP, irreġistrat u mhux allokat għall-istess debitur, jagħtu bilanċ tal-fatturi ta’ 120 GBP u bilanċ nett ta’ 70 GBP.",
-      "Ara l-ammonti li qabżu d-data tal-ħlas fit-taqsima <strong>Skeda kuntrattwali</strong>. Jekk l-ammonti rreġistrati jippermettu tqassim wieħed biss bejn il-parti kkontestata u dik mhux ikkontestata, il-parti mhux ikkontestata li qabżet id-data tal-ħlas tidher bħala skaduta. Jekk hemm aktar minn tqassim wieħed possibbli, it-tqassim tal-bilanċ li jifdal jibqa’ mhux determinat."
-    ]
-  },
-  "financePayments": {
-    "title": "Applika l-ħlasijiet u segwi l-fatturi kontestati",
-    "steps": [
-      "Fi <strong>Finanzi</strong> › <strong>Ħlasijiet u rimborsi rreġistrati</strong>, agħżel <strong>Irreġistra flus mirċevuti</strong> għal flus diġà rċevuti. Daħħal id-debitur oriġinali, l-ammont, il-munita u d-data, u identifika l-istatement jew ir-riċevuta oriġinali. Irrevedi u kkonferma r-rekord.",
-      "Iftaħ ir-riċevuta u agħżel <strong>Alloka għal fattura</strong>. Agħżel il-fattura maħruġa u l-ammont. Biex tikkoreġi allokazzjoni, agħżel <strong>Irrevoka l-allokazzjoni sħiħa</strong>, imbagħad agħmel allokazzjoni ġdida jekk ikun hemm bżonn. Uża <strong>Irreġistra rimbors osservat</strong> għal flus diġà rritornati mill-ammont mhux allokat.",
-      "Iftaħ fattura maħruġa fi <strong>Fatturi</strong>. Agħżel <strong>Irreġistra tilwima</strong> u agħti l-ammont, id-data, ir-raġuni u s-sors. Meta t-tilwima tiġi solvuta, agħżel <strong>Issolvi t-tilwima</strong> u rreġistra d-data, ir-raġuni u s-sors tas-soluzzjoni.",
-      "F’<strong>Finanzi</strong> › <strong>Ħlasijiet u rimborsi rreġistrati</strong>, irrevedi t-talbiet pendenti biex tirreġistra flus li rċevejt, tapplika ħlas jew kreditu għal fattura, treġġa’ lura allokazzjoni sħiħa jew tirreġistra rifużjoni li diġà saret. Iċċekkja d-debitur, l-ammont u d-data, imbagħad ikkonferma jew irrifjuta t-talba. Jekk il-ktieb tal-kontijiet inbidel, itlob reviżjoni ġdida.",
-      "Is-<strong>Skeda kuntrattwali</strong> fi <strong>Finanzi</strong> tuża d-dati tal-iskadenza rreġistrati, l-allokazzjonijiet u t-tilwimiet biex turi x'inhu dovut. Turi d-dati u l-ammonti miftiehma."
+      "Il-fatturi, il-kotba tal-kontanti, ir-rikonċiljazzjoni tal-bank, il-bills tal-fornituri, il-pagi u r-rapporti huma koperti fi <finance>il-gwidi tal-Finanzi</finance>."
     ]
   },
   "purpose": {
     "title": "Għall-xiex hu",
     "text": [
-      "Clients hija fejn tgħix kull konversazzjoni ma’ klijent, kwalunkwe kanal minnu ġiet: email, messaġġ tat-test, WhatsApp, Facebook, Instagram jew il-chat fuq il-websajt tiegħek. It-tim tiegħek u l-aġenti tiegħek jaħdmu fl-istess inbox, sabiex persuna tkun tista’ tara x’qal aġent, tieħu konversazzjoni u tgħaddiha lura."
+      "Clients huwa fejn jgħixu l-konversazzjonijiet mal-klijenti, minn fejn ikunu daħlu: email, messaġġ tat-test, WhatsApp, Facebook, Instagram, Apple Messages for Business jew il-chat tal-websajt tiegħek. It-tim tiegħek u l-aġenti tiegħek jaħdmu fl-istess kaxxa tad-dħul, għalhekk persuna tista’ tara x’qal aġent, tieħu konversazzjoni u tgħaddiha lura."
     ]
   },
   "where": {
     "title": "Fejn issibha",
     "items": [
       "Fuq kompjuter, iftaħ <strong>Clients</strong> biex tara <strong>Dashboard</strong>. Fl-apps tal-mowbajl, agħfas <strong>Clients</strong> fil-bar tat-tabs jew taħt <strong>More</strong>, imbagħad agħżel paġna mill-menu.",
-      "Jekk ma tirċevix konferma li nħolqot il-laqgħa, iċċekkja l-kalendarju tiegħek qabel terġa’ tibgħat l-istediniet.",
-      "Iftaħ <strong>Calendars</strong> eżatt fuq <strong>Outbox</strong> għal <strong>Il-jiem tiegħek</strong>, <strong>It-tim</strong> u <strong>Xiftijiet</strong>. It-taqsima tibda magħluqa u tiftakar l-għażla tiegħek fuq dan l-apparat. Kalendarju kondiviż juri l-parteċipanti.",
-      "Fl-apps tal-mowbajl, agħfas it-tliet tikek ħdejn kaxxa postali fil-menu tal-klijenti biex tiftaħ is-settings tagħha. Taħt il-kalendarju, lista tispjega xi jfisser kull kulur.",
-      "Il-menu tal-Clients għandu <strong>Inbox</strong> b’<strong>Kollha</strong>, <strong>Tiegħi</strong> u <strong>Mhux assenjat</strong>, imbagħad ringiela għal kull kanal taħt <strong>Kontijiet</strong> u waħda għal kull stadju taħt <strong>Ċiklu tal-ħajja</strong>. Il-kanali personali tiegħek huma mmarkati <strong>Tiegħi biss</strong>, u l-+ ħdejn <strong>Inbox</strong> jiftaħ <strong>Żid kanal</strong>.",
-      "<strong>Kompiti</strong>, fuq nett tal-menu, jelenka l-follow-ups li t-tim tiegħek għandu jagħmel.",
-      "L-issettjar għat-tim kollu jinsab taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Tweġibiet imsejvin</strong> u <strong>Lingwi u traduzzjoni</strong>."
+      "Il-menu ta’ Clients għandu <strong>Kaxxa tad-dħul</strong> b’<strong>Kollha</strong>, <strong>Tiegħi</strong> u <strong>Mhux assenjat</strong>, imbagħad il-kanali tiegħek taħt <strong>Kontijiet</strong> u ringiela waħda għal kull stadju taħt <strong>Ċiklu tal-ħajja</strong>. Jekk tappartjeni għal aktar minn tim wieħed, jidher ukoll grupp <strong>Timijiet</strong>. Il-kanali personali tiegħek huma mmarkati <strong>Tiegħi biss</strong>, u l-+ ħdejn <strong>Kaxxa tad-dħul</strong> jiftaħ <strong>Żid kanal</strong>.",
+      "<strong>Kompiti</strong>, qrib il-quċċata tal-menu, jelenka l-follow-ups li t-tim tiegħek irid jagħmel. <strong>Kalendarji</strong>, <strong>Outbox</strong>, <strong>Newsletter</strong>, <strong>Outreach</strong>, <strong>Kuntatti</strong> u <strong>Negozji</strong> għandhom il-gruppi tagħhom, u <strong>Kaxex tal-posta</strong> jidher ladarba tkun konnessa kaxxa tal-posta.",
+      "Is-settings jinsabu taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Tweġibiet imsejvin</strong>, <strong>Traċċar tal-email</strong>, <strong>Rekords tal-klijenti</strong> (li fihom <strong>Ċiklu tal-bejgħ</strong>) u <strong>Lingwi u traduzzjoni</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Qabel ma tibda",
     "items": [
-      "Konversazzjonijiet jaslu ladarba jkun konness kanal. Kulħadd fit-tim jista’ jikkonnettja wieħed, għalih jew għat-tim; ara <channels>Kanali tal-klijenti</channels>."
+      "Konversazzjonijiet jaslu ladarba jkun konness kanal. Kulħadd fit-tim jista’ jikkonnettja wieħed, għalih jew għat-tim; ara <channels>Kanali tal-klijenti</channels>.",
+      "Messaġġi minn formoli tal-websajt huma koperti f’<contactForms>formoli ta’ kuntatt</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Ibda l-ġurnata fuq id-Dashboard",
     "text": [
-      "Id-<strong>Dashboard</strong> juri kemm klijenti jinsabu f’kull stadju tal-lifecycle, kuntatti li jistgħu jkunu l-istess persuna, il-konversazzjonijiet miftuħa, min fit-tim hu online, u kemm konversazzjonijiet infetħu u ngħalqu reċentement. Kull numru jiftaħ il-lista ta’ wara. Tim ġdid jara hawn gwida qasira tal-issettjar minflok: <strong>Ikkonnetti kanal</strong>, imbagħad <strong>Iddeċiedi min iwieġeb</strong>."
+      "Iftaħ <strong>Clients</strong> › <strong>Dashboard</strong> biex tara fejn jinsabu l-klijenti tiegħek u x’qed jistenna. Tim li għadu ma għandux kanal jara hawn gwida qasira ta’ issettjar: <strong>Qabbad kanal</strong>, imbagħad <strong>Iddeċiedi min iwieġeb</strong>."
+    ],
+    "items": [
+      "<strong>Ċiklu tal-ħajja</strong>: kemm klijenti jinsabu f’kull stadju. Agħfas stadju biex tara dawk in-nies.",
+      "Kuntatti li jistgħu jkunu l-istess persuna, sabiex tkun tista’ tgħaqqadhom.",
+      "<strong>Kaxxa tad-dħul</strong>: konversazzjonijiet miftuħa, b’tabs għal <strong>Miftuħa</strong>, <strong>Assenjata</strong> u <strong>Mhux assenjat</strong>. Agħfas ringiela biex taqraha, jew <strong>Ara kollha</strong>.",
+      "<strong>Membri tat-tim</strong>: min hu online, barra jew offline, u kemm konversazzjoni miftuħa għandu kull persuna.",
+      "<strong>Konversazzjonijiet</strong>: kemm inftħu u ngħalqu fl-aħħar 7, 14 jew 30 jum (14 sakemm tbiddilha), imqabbla mal-perjodu ta’ qabel. Magħluq ifisser issolvut jew magħluq wara inattività."
+    ],
+    "after": [
+      "Il-linja fuq nett turi meta l-figuri nħadmu l-aħħar; agħfas <strong>Aġġorna</strong> biex terġa’ taqrahom. B’aktar minn tim wieħed, agħżel tim jew <strong>It-timijiet kollha</strong>. Amministraturi tat-tim b’CRM jiksbu wkoll <strong>Editja l-istadji taċ-ċiklu</strong>."
     ]
   },
   "reply": {
     "title": "Wieġeb għal konversazzjoni",
     "steps": [
-      "Iftaħ <strong>Inbox</strong> › <strong>Mhux assenjat</strong> biex tara dak li ħadd ma ħa, jew <strong>Tiegħi</strong> għal tiegħek. Uża <strong>Uri</strong> biex tordna skont <strong>L-iktar li ilu jistenna</strong>.",
+      "Iftaħ <strong>Kaxxa tad-dħul</strong> › <strong>Mhux assenjat</strong> biex tara dak li ħadd ma ħa, jew <strong>Tiegħi</strong> għal tiegħek. Dawk li ilhom jistennew l-itwal jidhru l-ewwel.",
       "Iftaħ konversazzjoni. Id-dettalji tal-klijent jinsabu ħdejha: ir-rekord tiegħu, il-kanali l-oħra tiegħu u l-emails u n-numri tiegħu.",
       "Jekk qed tieħu konverżazzjoni tat-tim mhux assenjata, iftaħ il-menu tal-assenjat u agħżel <strong>Assenja lili</strong>.",
       "Ikteb fil-kaxxa taħt <strong>Tweġiba</strong> u agħfas <strong>Ibgħat</strong>. Ikteb / biex tidħol tweġiba mħejjija. Fuq l-email, <strong>Abbozza bl-IA</strong> jikteb verżjoni ewlenija għalik biex teditjaha.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Jekk l-abbozz jgħid li l-bgħit se jaqsam dokument jew video minn <strong>Dokumenti</strong>, il-bgħit jew l-iskedar joħolqu link li kulħadd jista’ jiftaħ. Biex tneħħi dak il-link, iftaħ <publicDocument>il-kontrolli tal-kondiviżjoni tad-dokument</publicDocument> u itfi <strong>Kull min għandu l-link jista’ jara</strong>.",
-      "Is-sid jew l-amministratur tal-organizzazzjoni jistabbilixxi l-footer f’<strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong> › <strong>Firem tal-email</strong>. Ibda minn disinn jew uża <strong>Ibdel id-disinn</strong>, imbagħad agħżel id-dispożizzjoni, il-logo, il-kulur tal-aċċent, id-diviżur, il-banner imqabbad u t-tipa żgħira. Agħżel stampa fid-dettalji tal-firma biex tuża <strong>Żid link</strong> jew <strong>Iddeskrivi l-istampa</strong>. Ixgħel <strong>Uża f’kull indirizz tal-email</strong> biex issir id-default tal-kumpanija. Kull indirizz jista’ jagħmel l-għażla tiegħu taħt <strong>Uża l-firma tal-kumpanija</strong>.",
-      "Fejn possibbli, uża stampi tal-firma iżgħar minn 100 KB. Il-limitu għat-tlugħ huwa ta’ 500 KB għal kull stampa.",
-      "Imla d-dettalji tal-firma tiegħek f’<strong>Is-settings tiegħek</strong> › <strong>Profil</strong>.",
-      "L-amministraturi tal-organizzazzjoni jistgħu jżidu firem għal kulħadd, u l-amministraturi tat-tim jistgħu jżiduhom għat-tim tagħhom. Agħżel il-firma tiegħek għal dan it-tim fil-profil tiegħek jew waqt li tikteb email.",
+      "Sid jew amministratur tal-organizzazzjoni jikteb il-firma tal-kumpanija, u int timla d-dettalji tiegħek stess: ara <emailAddresses>Issettja l-indirizzi tal-email tal-kumpanija u l-firem</emailAddresses>.",
       "Jekk il-kunsinna mhix ikkonfermata, iċċekkja l-posta mibgħuta għand il-fornitur tiegħek qabel tikteb messaġġ ieħor.",
       "Jekk l-abbozz ma jistax jiġi editjat b’mod sikur jew il-bidla mhix ikkonfermata, iċċekkjah fil-Gmail qabel tibda email ġdida.",
       "Agħżel Editja fl-email li jipproponi l-aġent. Iċċekkja r-riċevituri u l-firma qabel tibgħatha.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Aqra u wieġeb b’kwalunkwe lingwa",
     "text": [
-      "Issettja l-lingwi li titkellem taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Lingwi u traduzzjoni</strong>, u jekk il-konversazzjonijiet l-godda jiġux tradotti awtomatikament jew meta titlob. F’konversazzjoni, <strong>Ittraduċi l-messaġġ</strong> juri messaġġ bil-lingwa tiegħek u <strong>Uri l-oriġinal</strong> jmur lura. Ikteb it-tweġiba bil-lingwa tiegħek: il-kaxxa tat-tweġiba tgħid f’liema lingwa jirċievieha l-klijent, u Nessie jittradjha qabel ma tintbagħat."
+      "Traduzzjoni hija mixgħula għal kull tim, u t-traduzzjoni tuża l-krediti tat-tim. Taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Lingwi u traduzzjoni</strong>, kull persuna tissettja <strong>Il-lingwi tiegħek</strong>: <strong>Lingwi li titkellem</strong>, <strong>Ittraduċi messaġġi tal-klijenti għal</strong> u <strong>Default għal konversazzjonijiet ġodda</strong>, li jistgħu jżommu l-messaġġi oriġinali, jittraduċu meta titlob, jew jittraduċu awtomatikament. Il-bidliet jinħażnu hekk kif tagħmilhom."
+    ],
+    "steps": [
+      "Amministratur tat-tim jew amministratur tal-organizzazzjoni jagħżel <strong>Livell tat-traduzzjoni</strong> taħt <strong>Dan it-tim</strong>, imbagħad jixgħel <strong>Traduzzjoni AI</strong>.",
+      "Biex tirrekord x’jitkellem klijent, iftaħ il-persuna, jew kuntatt li għadu mhux fis-CRM, u mur fuq <strong>Lingwi</strong>. Imla <strong>Jitkellem</strong>. Bi tnejn jew aktar lingwi, agħżel <strong>Iwieġeb bi</strong>. Dan jeħtieġ permess biex timmaniġġja l-kanali tal-kuntatt.",
+      "Ixgħel <strong>Biss persuni li jitkellmu waħda minn dawn il-lingwi jistgħu jimmaniġġjaw dan il-klijent</strong> biex tillimita min jista’ jieħu l-konversazzjoni. Oħrajn jiġu mgħarrfa li l-klijent jeħtieġ operatur li jitkellem waħda mil-lingwi tiegħu.",
+      "F’konversazzjoni, iftaħ il-buttuna tal-lingwi fl-intestatura u agħżel <strong>Ittraduċi din il-konversazzjoni</strong> jew <strong>Uri din il-konversazzjoni fil-lingwi oriġinali</strong>. <strong>Ittraduċi l-messaġġ</strong> jittraduċi messaġġ wieħed, u <strong>Uri l-oriġinal</strong> imur lura.",
+      "Ikteb it-tweġiba tiegħek bil-lingwa tiegħek. Il-kaxxa tat-tweġiba turi f’liema lingwa jirċievi l-klijent, u Nessie jittraduċi hekk kif tibgħat, mingħajr pass ta’ reviżjoni. Imbagħad il-messaġġ juri dak li rċieva l-klijent u l-oriġinal tiegħek."
+    ],
+    "after": [
+      "Jekk it-tweġiba ma tistax tiġi tradotta, xejn ma jintbagħat. Noti u drafts ta’ email tal-AI ma jiġux tradotti."
     ]
   },
   "savedReplies": {
     "title": "Erġa’ tuża t-tweġibiet bi tweġibiet imsejvin",
     "text": [
-      "<strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Tweġibiet imsejvin</strong> iżomm tweġibiet qosra li t-tim tiegħek jagħti ta’ spiss. F’kull tweġiba, ikteb / jew agħfas il-buttuna tat-tweġibiet imsejvin biex tidħol waħda. Kull ma tkun ikteb jista’ jinżamm b’<strong>Issejvja dak li kittibt bħala tweġiba…</strong>; jiġi ssejvjat bħala abbozz u jidher fil-lista ladarba jiġi ppubblikat."
+      "<strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Tweġibiet imsejvin</strong> iżomm it-tweġibiet qosra li t-tim tiegħek jagħti spiss. F’kull tweġiba, ikteb / jew agħfas il-buttuna tat-tweġibiet imsejvin biex tidħol waħda. Hemm jidhru biss tweġibiet ippubblikati. Kull ma tkun ktibt jista’ jinżamm bil-<strong>Issejvja dak li kiteb bħala tweġiba…</strong>; jinħażen bħala draft u jidher fil-lista ladarba jiġi ppubblikat."
+    ],
+    "steps": [
+      "It-tweġibiet jinsabu f’spazju tad-Dokumenti tat-tim. Jekk għadu m’hemm wieħed, agħfas <strong>Oħloq spazju għat-tweġibiet</strong> u agħtih isem. B’aktar minn wieħed, agħżlu taħt <strong>Spazju tat-tweġibiet</strong>.",
+      "Agħfas <strong>Tweġiba ġdida</strong>, agħtiha titlu u t-test tat-tweġiba, u agħfas <strong>Issejvja t-tweġiba</strong>. Tweġiba miktuba hawn tiġi ppubblikata minnufih.",
+      "Biex iġġib tweġibiet minn post ieħor, agħfas <strong>Importa</strong> u agħżel fajl JSON b’sa 1,000 tweġiba u 2 MB. It-tweġibiet importati jibqgħu drafts sakemm xi ħadd jippubblikahom.",
+      "Uża <strong>Fittex tweġibiet</strong> biex issib waħda. Agħfas ringiela biex teditjaha, jew <strong>Iftaħ f’Dokumenti</strong> għall-ispazju kollu."
+    ],
+    "after": [
+      "Neħħi d-dettalji tal-klijent qabel tissejvja tweġiba. Trid aċċess ta’ kitba għall-ispazju biex iżżid jew timporta tweġibiet."
     ]
   },
   "tasks": {
     "title": "Żomm track tas-segwitu f’Kompiti",
     "text": [
-      "<strong>Kompiti</strong> jelenka l-azzjonijiet li t-tim wiegħed lil klijent: ċempel nhar il-Ġimgħa, ibgħat il-quotation. Żid waħda minn rekord ta’ persuna jew negozju b’<strong>Passi li jmiss</strong> jew <strong>Żid segwitu</strong>. Ifiltra skont <strong>Assenjat lil</strong> u <strong>Uri</strong> — <strong>Miftuħ</strong>, <strong>Skadut</strong> jew <strong>Storja</strong> — u iftaħ task biex <strong>Immarka bħala lest</strong>, tagħżel data ġdida jew tissettja tfakkira. Fuq iPhone u Android, iġbed il-lista tal-kompiti ’l isfel biex taġġornaha."
+      "<strong>Kompiti</strong> jelenka l-azzjonijiet li t-tim tiegħek wiegħed lil klijent: nerġgħu nċemplu nhar il-Ġimgħa, nibagħtu l-kwotazzjoni."
+    ],
+    "steps": [
+      "Żid wieħed mir-rekord ta’ persuna jew negozju b’<strong>Passi li jmiss</strong> jew <strong>Żid segwitu</strong>. Għid x’inhu l-<strong>Pass li jmiss</strong>, lil min huwa <strong>Assenjat lil</strong> u d-<strong>Data ġdida</strong>. <strong>Issettja tfakkira</strong> hija mixgħula biex tibda; agħżel il-<strong>Ħin tat-tfakkira</strong>. Il-ħinijiet jużaw iż-żona tal-ħin tal-browser tiegħek.",
+      "F’<strong>Kompiti</strong>, ifilltra b’<strong>Assenjat lil</strong> (<strong>Tiegħi</strong>, <strong>Kulħadd</strong> jew persuna waħda) u <strong>Uri</strong> (<strong>Miftuħa</strong>, <strong>Skadut</strong> jew <strong>Storja</strong>). Id-dati tard jiġu mmarkati.",
+      "Iftaħ kompitu biex tara lil min hu assenjat, meta jiskadi, it-tfakkira tiegħu u link għar-rekord. Agħfas <strong>Immarka lest</strong>, jew <strong>Agħżel data ġdida</strong> u għid għaliex jekk trid, imbagħad <strong>Issejvja d-data</strong>.",
+      "Biex tneħħi kompitu, agħfas <strong>Ikkanċella l-kompitu</strong>, agħti raġuni u agħfas <strong>Ikkonferma l-kanċellazzjoni</strong>. <strong>Storja</strong> turi meta nħoloq u x’inbidel."
+    ],
+    "after": [
+      "Tfakkira hija alert ġewwa Nessie għall-persuna li l-kompitu hu assenjat lilha. Xejn ma jintbagħat lill-klijent. Il-bidla tad-data tieħu post tfakkira preċedenti li ma nqrietx.",
+      "Fuq iPhone u Android, ġibed ’l isfel fuq il-lista tal-kompiti biex taġġornaha."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Int wieġebt u qed tistenna lilhom."
       },
       {
+        "term": "Imqiegħed għal wara",
+        "meaning": "Imqiegħed fuq ġenb għal aktar tard. Messaġġ ġdid mill-klijent iġibu lura għal Jeħtieġ tweġiba."
+      },
+      {
+        "term": "Jeħtieġ instradament",
+        "meaning": "Miżmum sakemm jiġi instradat. Aġent ma jweġibux awtomatikament."
+      },
+      {
         "term": "Solvut",
         "meaning": "Xi ħadd fit-tim immarkaha bħala lesta."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Kulħadd fit-tim jista’ jikkonnettja kanal, għalih jew għat-tim; Facebook u Instagram jeħtieġu sid jew amministratur tal-organizzazzjoni. Fuq kanal konness bħala <strong>Tat-tim</strong>, kulħadd fit-tim jista’ jwieġeb, minkejja min hu assenjat il-konverżazzjoni.",
       "Aġent jibgħat biss numru limitat ta’ tweġibiet awtomatiċi kull siegħa u kuljum lil konversazzjoni waħda, imbagħad jieqaf u jgħid hekk.",
-      "Facebook, Instagram u WhatsApp jippermettu tweġiba biss fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent. Il-kaxxa tat-tweġiba tgħidlek meta dak iż-żmien ikun għadda.",
+      "Facebook, Instagram u WhatsApp jillimitaw meta tista’ twieġeb. Aġenti, u kulħadd fuq WhatsApp, għandhom 24 siegħa mill-aħħar messaġġ tal-klijent. Fuq Facebook u Instagram, persuna tista’ twieġeb sa seba’ ijiem fejn is-server Nessie tiegħek għandu l-funzjoni tal-aġent uman ta’ Meta. Il-kaxxa tat-tweġiba turi meta jingħalaq it-tieqa; wara dan tista’ żżid biss nota.",
       "Taħt <strong>Inbox</strong> › <strong>Kontijiet</strong>, il-kanali personali tiegħek jidhru ħdejn il-kanali tat-tim, immarkati <strong>Tiegħi biss</strong>. Iftaħ il-menu ta’ kaxxa tal-posta personali u agħżel <strong>Iftaħ settings tal-kaxxa tal-posta</strong> biex timmaniġġjaha.",
-      "Fis-settings tal-kaxxa tal-posta tista’ tagħti aċċess lil aġent partikolari, tittrasferixxi s-sjieda lil persuna oħra jew taqsam il-kaxxa tal-posta mat-tim tiegħek; ara <share>Aqsam kanal mat-tim tiegħek</share>. Is-sid il-ġdid tal-Gmail irid jidħol."
+      "Fis-settings tal-kaxxa tal-posta tista’ tagħti aċċess lil aġent partikolari, tittrasferixxi s-sjieda lil persuna oħra jew taqsam il-kaxxa tal-posta mat-tim tiegħek; ara <share>Aqsam kanal mat-tim tiegħek</share>. Is-sid il-ġdid tal-Gmail irid jidħol.",
+      "App ta’ AI konnessa tista’ taħdem ma’ Clients wkoll; ara <connect>qabbad app ta’ AI</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Nies b’aċċess biex jaqraw l-attività jistgħu jiftħuha mingħajr il-kontrolli għall-immaniġġjar tal-aġenti. L-istorja tal-attività m’għandhiex kaxxa biex tikkomponi messaġġ."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Ktieb ġenerali",
-    "text": [
-      "Iftaħ <strong>Amministrazzjoni › Settings tal-finanzi › Konfigurazzjoni tar-reġistru ġenerali</strong> u agħżel il-munita u d-data tal-bidu. Żid il-kontijiet hawn. F’<strong>Finance › General ledger</strong> irreġistra l-bilanċi tal-ftuħ għal dik id-data. Iċċekkja r-rekords u r-rati tal-kambju qabel tirreġistra, aqleb l-entrati meta jkun meħtieġ u agħlaq il-perjodu li tkun ivverifikajt.",
-      "Irrevedi l-proposti tal-programmi fil-ktieb ġenerali. Iċċekkja d-dokumenti mhux irreġistrati qabel l-għeluq u rreġistra l-aġġustamenti sussegwenti f’perjodu miftuħ."
+  "calendars": {
+    "title": "Kalendarji ħdejn il-konversazzjonijiet tiegħek",
+    "items": [
+      "Iftaħ <strong>Calendars</strong> eżatt fuq <strong>Outbox</strong> għal <strong>Il-jiem tiegħek</strong>, <strong>It-tim</strong> u <strong>Xiftijiet</strong>. It-taqsima tibda magħluqa u tiftakar l-għażla tiegħek fuq dan l-apparat. Kalendarju kondiviż juri l-parteċipanti.",
+      "Taħt il-kalendarju, lista tispjega x’tfisser kull kulur.",
+      "Jekk ma tirċevix konferma li nħolqot il-laqgħa, iċċekkja l-kalendarju tiegħek qabel terġa’ tibgħat l-istediniet."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Iċċekkja d-dettalji tal-paga tiegħek",
+  "findConversation": {
+    "title": "Sib il-konversazzjoni li tixtieq",
+    "steps": [
+      "Iftaħ <strong>Kaxxa tad-dħul</strong> u agħżel <strong>Tiegħi</strong>, <strong>Mhux assenjat</strong> jew <strong>Kollha</strong>.",
+      "Il-buttuna fuq nett tal-lista turi l-istat u l-ordni, fil-bidu <strong>Miftuħa</strong> u <strong>Ilu jistenna l-aktar</strong>. Agħżel stat: <strong>Miftuħa</strong>, <strong>Jeħtieġ tweġiba</strong>, <strong>Qed jistenna l-klijent</strong>, <strong>Imqiegħed għal wara</strong>, <strong>Jeħtieġ instradament</strong>, <strong>Solvut</strong>, <strong>Magħluqa wara inattività</strong> jew <strong>L-istati kollha</strong>.",
+      "Agħżel <strong>Ilu jistenna l-aktar</strong>, <strong>L-aktar ġdid</strong> jew <strong>L-aktar qadim</strong> biex tissettja l-ordni, jew ixgħel <strong>Mhux imwieġeb</strong>.",
+      "Agħfas l-ikona tat-tfittxija, ikteb f’<strong>Fittex konversazzjonijiet</strong> u agħfas Enter. Agħlaq it-tfittxija bl-X."
+    ],
+    "after": [
+      "Kull filtru li applikajt jidher bħala chip fuq il-lista, bħal tim, assenjat, kont, kuntatt, stadju jew it-tfittxija tiegħek. Neħħi chip biex twessa’ l-lista. Meta xejn ma jaqbel, tara <strong>Ebda konversazzjoni ma taqbel ma’ din il-ħarsa.</strong>",
+      "Jekk tagħżel kont wieħed taħt <strong>Kontijiet</strong>, l-indirizz tiegħu jidher fuq il-lista b’<strong>Issettjar tal-kanal</strong>. L-ordni tiegħek tinżamm f’dan il-browser."
+    ]
+  },
+  "newMessage": {
+    "title": "Ibgħat messaġġ lil klijent li ma kitibx l-ewwel",
     "text": [
-      "Taħt <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Id-dettalji tiegħi</strong>, ikkonferma l-identità tiegħek biex tara d-dettalji tal-pagi attwali tiegħek. Agħżel <strong>Għid lill-pagi li xi ħaġa nbidlet</strong>, agħżel kategorija ubgħat it-talba. Iċċekkja r-riżultat taħt <strong>Talbiet għal bidliet</strong>. Persunal tal-pagi jista’ jerġa’ jirrevedi dawn it-talbiet minn <strong>Impjegati fuq il-lista tal-pagi</strong>.",
-      "Spjega fit-talba x’għandu jinbidel u żid id-data ta’ meta tidħol fis-seħħ il-bidla jekk tafha. Tista’ tirtira talba li għadha pendenti."
+      "Il-buttuna fuq nett tal-lista tal-Kaxxa tad-dħul tgħid <strong>Email ġdida</strong> jew <strong>Messaġġ tat-test ġdid</strong>, jew <strong>Messaġġ ġdid</strong> meta t-tim tiegħek jista’ jibgħat it-tnejn. Tidher meta kont tal-email jew numru tat-test tat-tim tiegħek jista’ jibgħat. Biex tuża wieħed partikolari, agħżlu l-ewwel taħt <strong>Kontijiet</strong>."
+    ],
+    "steps": [
+      "Għal email, agħżel <strong>Minn</strong>, ikteb l-<strong>Indirizz tal-email</strong>, is-<strong>Suġġett</strong> u l-<strong>Messaġġ</strong>, żid fajls jekk teħtieġhom, u agħfas <strong>Ibgħat</strong>.",
+      "Għal messaġġ tat-test, agħżel <strong>Minn</strong>, ikteb in-<strong>Numru tal-mobile</strong> bil-kodiċi tal-pajjiż tiegħu, pereżempju +44 7700 900123, ikteb il-<strong>Messaġġ</strong> (sa 1,600 karattru) u agħfas <strong>Ibgħat</strong>. It-tim iħallas għalih mill-krediti minn qabel."
+    ],
+    "after": [
+      "Il-konversazzjoni tkun tiegħek ladarba tintbagħat. Dak li kiteb jinżamm bħala draft sa dak iż-żmien.",
+      "Jekk m’hemmx biżżejjed kreditu minn qabel, żid kreditu u erġa’ pprova. Jekk il-klijent diġà għandu konversazzjoni, xejn ma jintbagħat u tista’ tiftaħ dik il-konversazzjoni minflok.",
+      "Biex tissettja min jibgħat, ara <emailAddresses>indirizzi tal-email</emailAddresses> u <phoneNumbers>numri tat-telefon</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Agħżel il-kanal, żid fajls u iċċekkja l-kunsinna",
+    "items": [
+      "Il-linja ta’ fuq il-kaxxa tat-tweġiba tgħid <strong>Minn</strong> u l-kont li minnu tintbagħat it-tweġiba tiegħek. Meta klijent ikun kiteb fuq aktar minn kanal wieħed, iftaħ dik il-linja biex tagħżel; tibda fuq il-kanal li hu użah l-aktar reċentement.",
+      "<strong>Eħmeż fajls</strong> huwa disponibbli fuq email u Facebook. Instagram u messaġġi tat-test ma jaċċettawx fajls mehmuża hawn.",
+      "Xi kanali jillimitaw kemm jista’ jkun twil messaġġ. Kontatur jidher hekk kif tersaq lejn il-limitu.",
+      "Taħt kull messaġġ li bgħatt, tara <strong>Qed jistenna biex jintbagħat</strong>, <strong>Qed jintbagħat</strong>, <strong>Mibgħut</strong>, <strong>Kunsinnat</strong>, <strong>Maqri</strong>, <strong>Kunsinna mhux ikkonfermata</strong> jew <strong>Bgħit falla</strong>, sa fejn il-kanal jirrapportah. L-email ma jagħtix riċevuta tal-kunsinna, għalhekk jidher bħala mibgħut.",
+      "Jekk il-kunsinna ma tkunx ikkonfermata, agħfas <strong>Iċċekkja l-kunsinna</strong> taħt il-kaxxa tat-tweġiba. Terġa’ tara mingħajr ma tibgħat kopja oħra. Jekk it-tbigħid falla, ir-raġuni tintwera u <strong>Editja u erġa’ pprova</strong> jerġa’ jpoġġi l-messaġġ fil-kitba.",
+      "Agħfas Ctrl u Enter, jew Command u Enter fuq Mac, biex tibgħat."
+    ]
+  },
+  "salesStages": {
+    "title": "Semmi l-istadji tal-bejgħ tiegħek",
+    "text": [
+      "L-amministraturi tat-tim jissettjaw l-istadji taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Rekords tal-klijenti</strong> › <strong>Ċiklu tal-bejgħ</strong>. Kulħadd ieħor jista’ jaqrahom. L-istadji miżmuma fuq rekords fis-CRM tiegħek huma lista separata; ara <crm>il-gwida tas-CRM</crm>."
+    ],
+    "steps": [
+      "Għal kull stadju, issettja <strong>Isem l-istadju</strong>, <strong>Kulur</strong>, <strong>Wiċċ</strong> u <strong>Meta tuża dan l-istadju</strong>. L-aħħar wieħed huwa dak li l-aġent jaqra meta jiddeċiedi f’liema stadju tinsab relazzjoni.",
+      "Uża <strong>Ċaqlaq ’il fuq</strong> u <strong>Ċaqlaq ’l isfel</strong> biex tordna l-istadji, u <strong>Żid stadju</strong> għal wieħed ġdid.",
+      "Biex tneħħi stadju, agħfas <strong>Arkivja l-istadju</strong> u agħżel <strong>Ċaqlaq l-assenjazzjonijiet attwali għal</strong>, jew <strong>Arkivja biss jekk ma jintużax</strong>. <strong>Ma nkellimx</strong> u <strong>Ikkuntattjat · Kiesaħ</strong> ma jistgħux jiġu arkivjati.",
+      "Agħfas <strong>Issejvja l-bidliet</strong>. Jekk amministratur ieħor ibiddel l-istadji fl-istess ħin, tista’ terġa’ tapplika t-test tiegħek jew iżżomm is-settings attwali."
+    ]
+  },
+  "phones": {
+    "title": "Uża Clients fl-apps tat-telefon",
+    "items": [
+      "Fuq iPhone, iPad u Android, Clients jinfetħu bħala skrins nattivi, inklużi d-Dashboard, il-Kaxxa tad-dħul, l-Outbox, il-kuntatti, in-negozji, il-newsletters, il-formoli tal-kuntatt, l-outreach, il-posta u l-kalendarju.",
+      "Agħfas it-tliet punti ħdejn kaxxa tal-posta fil-menu ta’ Clients biex tiftaħ is-settings tagħha."
     ]
   }
 }

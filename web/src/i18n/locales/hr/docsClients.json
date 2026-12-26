@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Postavljanje poslodavaca i odjela",
+  "finance": {
+    "title": "Financije imaju vlastite vodiče",
     "text": [
-      "U izborniku <strong>Administracija › Financije › Poslodavci i odjeli</strong> dodajte poslodavca i odaberite njegovu državu prije unošenja pravnih podataka. U modulu <strong>Obračun plaća</strong> postavite datum stupanja na snagu i odredite je li potrebno odobrenje druge osobe. Dodajte odjele i njihove šifre troškova.",
-      "U odjeljku Administracija › Financije › Pristup ovlašteni administrator tima ili administrator platforme odabire člana tima i označava njegove uloge za obračun plaća. Za odobravanje odaberite pojedine ili sve odjele. Za uklanjanje uloge uklonite kvačicu i spremite promjenu.",
-      "<strong>Upravitelj obračuna plaća</strong> priprema obračun plaća. <strong>Odobritelj obračuna plaća</strong> pregledava odjele koji su mu dodijeljeni. Po potrebi dodijelite obje uloge i dajte posebne dozvole za zadatke poput izvoza obračuna plaća. Ako ste jedini administrator tima, odaberite <strong>sebe</strong> u odjeljku Administracija › Financije › Pristup › Uloge za obračun plaća. Odaberite <strong>Upravitelj obračuna plaća</strong> za pripremu obračuna plaća i <strong>Postavke obračuna plaća</strong> za postavljanje poslodavaca i pravila odobravanja. Da biste sami odobrili obračun, odaberite i <strong>Odobritelj obračuna plaća</strong> pa <strong>Spremi ulogu</strong>. Prije početka obračuna u Postavke financija › Plaće › Odobrenje isključite <strong>Potrebno je odobrenje druge osobe</strong>. Vidljivost odjeljka Financije ne daje pristup plaćama."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Evidentiranje radnih sati i odsutnosti",
-    "text": [
-      "U izborniku <strong>Financije › Obračun plaća › Radno vrijeme i odsutnosti</strong> odaberite obračunsko razdoblje i osobu. Zabilježite njezine sate ili odsutnost za svaki dan. Pregledajte i odobrite unose prije nego što ih upotrijebite u obračunu plaća.",
-      "Za unos vlastitih sati otvorite <strong>Financije › Moja plaća i troškovi › Radno vrijeme i odsutnosti</strong>.",
-      "Odaberite <strong>Uvezi sate</strong> za lijepljenje redaka ili prenos datoteke. Uskladite broj zaposlenika, datum i sate. Nazovite stupce za prekovremene sate prema dogovorenim stopama. Pregledajte svaki redak i uvezite ih. Izvornu datoteku pronađite i poništite netaknut uvoz u povijesti obračunskih serija. Za postavljanje stope otvorite osobin ugovor i odaberite <strong>Satnice i vrijeme</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Uvoz osoba ili iznosa plaća",
-    "text": [
-      "U odjeljku <strong>Zaposlenici na platnom popisu</strong> odaberite <strong>Uvezi zaposlenike</strong>. Za iznose iz vašeg pružatelja usluga obračuna plaća otvorite nacrt obračuna plaća i odaberite <strong>Uvezi iznose</strong>. Uskladite stupce, pregledajte retke i primijenite uvoz.",
-      "Otvorite <strong>Zaposlenici na platnom popisu › Uvoz › Prethodni uvozi</strong> kako biste pronašli izvornu datoteku ili poništili uvoz osoba čiji zapisi još nisu upotrijebljeni. Nakon uvoza otvorite uvezensku osobu da je povežete s članom odabranog tima. Da biste kasnije promijenili tu poveznicu, otvorite njezin <strong>Ugovor</strong> i odaberite <strong>Promijeni člana tima</strong>.",
-      "Prilikom pregledavanja retka uvoza koji stvara novu osobu, možete odabrati člana trenutnog tima kako biste povezali njihovu prijavu."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Pronalaženje obračunskih listića",
-    "text": [
-      "U izborniku <strong>Financije › Moja plaća i troškovi › Obračunske liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdane obračunske listiće.",
-      "Ovlašteno osoblje obračuna plaća može otvoriti izdane obračunske listiće iz završene obračunske serije i potvrditi svoj identitet kada se zatraži."
-    ]
-  },
-  "financePayroll": {
-    "title": "Obračun plaća",
-    "steps": [
-      "U Financijama otvorite popis zaposlenika. Dodajte broj zaposlenika i uvjete ugovora s datumom početka primjene. Kada nekoga dodajete u obračun plaća, unesite njegovo ime onako kako bi trebalo appear na obračunskim listama. Povezivanje prijave nije obavezno. Ime možete ispraviti kasnije uz navođenje razloga. Izdane obračunske liste zadržavaju ime s kojim su izdane.",
-      "U obračunu plaća odaberite <strong>Pokreni obračun plaća</strong> i poslodavca. Pregledajte predložene tjedne ili mjesečne datume i po potrebi prilagodite razdoblje i stvarni <strong>datum isplate plaće</strong>. Za obračun plaća za Ujedinjeno Kraljevstvo provjerite zasebni <strong>Datum isplate za porez u UK-u</strong> koji se koristi za PAYE. Po potrebi promijenite datum za PAYE.",
-      "Otvorite zapis svake osobe kako biste pregledali zarade, odbitke i doprinose poslodavca. Kada unosite iznose ručno, zabilježite izvor. Za korištenje konfigurirane redovne stavke odaberite <strong>Dodaj redovnu stavku plaće</strong>, odaberite stavku i unesite njezin iznos.",
-      "Otvorite <strong>Što se promijenilo</strong> kako biste usporedili isplaćeni iznos s prethodnim završenim obračunom za istog poslodavca i valutu. Otvorite <strong>Ukupno</strong> za međuzbrojeve po odjelima. Pregled sadrži samo osobe i ukupne iznose kojima možete pristupiti.",
-      "Prije odobravanja uključite sve osobe koje imaju pravo na obračunsku seriju ili zabilježite razlog za svako isključenje. Kada nekoga izostavite iz serije, navedite je li za to razdoblje dužno bez plaće ili će biti plaćeno kasnije i dodajte bilješku.",
-      "Slijedite pravilo odobravanja obračunske serije. Završite seriju kako biste izdali obračunske listiće. Za ispravak završene serije otvorite je i izradite korekciju za razliku."
-    ],
-    "after": [
-      "Otvorite <strong>Zahtijeva pažnju</strong> na stranici Obračun plaća da biste pronašli obračunske serije koje možete odobriti ili završiti. Kada obračunska serija zahtijeva drugog odobritelja, zamolite drugu osobu s ulogom za odobravanje obračuna plaća da je pregleda.",
-      "Za odgođenu plaću u odjeljku <strong>Zahtijeva pažnju</strong> otvorite naknadni obračun za izvorno razdoblje. Pregledajte već izdane platne liste za datume koji se preklapaju i njihove ispravke. Odaberite <strong>Unesi preostalu plaću</strong> ili <strong>Potvrdi da platne liste pokrivaju cijelu plaću</strong> i zabilježite razlog. Dovršite naknadni obračun da biste uklonili podsjetnik.",
-      "Za ispravak ranijih uvjeta otvorite osobin <strong>Ugovor</strong> i odaberite <strong>Ispravi pogrešku</strong>. Odaberite verziju, unesite točne podatke i navedite razlog. Pregledajte zaključane obračunske serije navedene tamo. Za završenu obračunsku seriju odaberite <strong>Priprevi ispravak</strong> da otvorite nacrt za razliku.",
-      "Nakon isplate izvan Nessieja otvorite <strong>Plaćanja</strong> u završenoj seriji i odaberite <strong>Označi kao isplaćeno</strong>. Očistite osobe kojima još niste platili. Unesite datum i mjesto isplate, zatim dodajte referencu plaćanja ako je imate i spremite. Za poništavanje zapisa navedite razlog. Izvorni zapis ostaje u Povijesti. Za datum plaćanja vrijedi vremenska zona izvještavanja financijske knjige. Dok je ne postavite, koristi se UTC.",
-      "Za 27 zemalja EU-a i Ujedinjenu Kraljevinu izvezite radne dokumente za računovođu. Ako izvoz uključuje i vašu plaću, potvrdite svoj identitet. Za predaju obrazaca koristite uobičajenog pružatelja usluga obračuna plaća ili postupak predaje."
-    ]
-  },
-  "teamFinance": {
-    "title": "Rad s financijama tima",
-    "text": [
-      "Odaberite tim i u glavnoj navigaciji otvorite <strong>Financije</strong>. Svaki tim ima vlastite zapise. Vaš pristup u timu određuje što možete vidjeti i mijenjati. Na telefonu otvorite Financije na traci s karticama ili u odjeljku Klijenti. Za promjenu tvrtke odaberite Pregled.",
-      "Otvorite Pristup u postavkama financija. Ovlašteni administrator tima može članu dodijeliti pristup za čitanje blagajničke knjige ili ulogu knjigovođe.",
-      "Otvorite filtre uz naslov popisa za pretraživanje ili sužavanje rezultata. Broj na ikoni pokazuje koliko je filtara aktivno.",
-      "Dodirnite ili kliknite polje za datum da biste otvorili kalendar. Odaberite dan za točan datum ili mjesec ako polje traži mjesec.",
-      "Pri postavljanju financija odaberite <strong>Pogledajte primjer</strong> za pregled izmišljenih zapisa. U blagajničkoj knjizi tima bilježite novac koji se već kretao. Čak i unos prijenosa samo bilježi kretanje u vašim knjigama.",
-      "Ako povezani program zatraži promjenu vlasništva nad poslovnim knjigama u Xero, otvorite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Odaberite vezu tima, provjerite organizaciju u Xero te potvrdite ili odbijte zahtjev. Nessie financije rade i bez Xero."
-    ],
-    "items": [
-      "<financePayrollSetup>Postavljanje poslodavaca i odjela</financePayrollSetup>",
-      "<financePayroll>Obračun plaća</financePayroll>",
-      "<financePayrollTime>Evidentiranje radnih sati i odsutnosti</financePayrollTime>",
-      "<financePayrollImport>Uvoz osoba ili iznosa plaća</financePayrollImport>",
-      "<financePayrollPayslips>Pronalaženje obračunskih listića</financePayrollPayslips>",
-      "<financePayrollDetails>Provjerite svoje podatke za obračun plaće</financePayrollDetails>",
-      "<financeClientBalance>Provjerite saldo klijenta</financeClientBalance>",
-      "<financeAccounts>Pregledajte račune i ispravite transakcije</financeAccounts>",
-      "<financeCategories>Kategorizacija i označavanje transakcija</financeCategories>",
-      "<financeReceipts>Pohranite i evidentirajte potvrdu o trošku</financeReceipts>",
-      "<financeReceiptMatching>Poveži potvrdu s evidentiranim troškom</financeReceiptMatching>",
-      "<financeSupplierBills>Pratite račune dobavljača i plaćanja</financeSupplierBills>",
-      "<financeBank>Uskladite izvod banke</financeBank>",
-      "<financeTemplates>Ponovno upotrijebite predloške transakcija i prijenosa</financeTemplates>",
-      "<financeSchedules>Zakažite ponavljajući unos</financeSchedules>",
-      "<financeCashReports>Pregledajte izvješća o gotovini i zamrznite izvoz za računovođu</financeCashReports>",
-      "<financeReporting>Postavite postavke izvješćivanja i tečajeve</financeReporting>",
-      "<financeInvoices>Pripremite i izdajte račun ili ispravak računa</financeInvoices>",
-      "<financePayments>Dodjela uplata i praćenje osporenih faktura</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Pregledajte račune i ispravite transakcije",
-    "steps": [
-      "Otvorite <strong>Financije</strong> › <strong>Računi</strong> i odaberite <strong>Dodaj račun</strong>. Unesite naziv, valutu, datum početka i početni saldo. Za nove unose koristite aktivni račun.",
-      "Na telefonu otvorite filtre da biste promijenili razdoblje ili očistili pretragu. Za promjenu tvrtke otvorite popis poslovnih subjekata u pregledu financija.",
-      "Otvorite račun da pregledate njegove transakcije. Postavite <strong>Do</strong> da vidite saldo na taj datum knjiženja. Odaberite <strong>Upravljaj računom</strong> za preimenovanje, arhiviranje ili ponovnu aktivaciju. Prije arhiviranja završite preostale rasporede. Račun zadržava svoju povijest i saldo.",
-      "S računa ili iz <strong>Transakcije</strong> otvorite unos koji želite ispraviti. Prvo uklonite svako poklapanje s izvodom banke, provjeravajući oba računa kod prijenosa. Odaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prijenos</strong> i unesite datum i razlog. Storno prijenosa poništava oba unosa. Ako je transakcija nastala iz potvrde, otvorite potvrdu da je ispravite.",
-      "Zahtjeve povezanih programa pregledajte u odjeljku <strong>Odobrenja blagajničke knjige</strong>.",
-      "Za provjeru spremljene operacije otvorite <strong>Financije</strong> › <strong>Zaključenje mjeseca</strong> › <strong>Pronađi financijsku operaciju</strong> i unesite izvorni ključ. Potrebne su dozvole odabranog tima za dohvat operacija i pregled povezanog zapisa."
-    ]
-  },
-  "financeCategories": {
-    "title": "Kategorizacija i označavanje transakcija",
-    "steps": [
-      "Otvorite <strong>Administracija › Financijske postavke</strong> › <strong>Kategorije i oznake</strong> za dodavanje, preimenovanje, arhiviranje ili vraćanje kategorije ili oznake. Arhivirane stavke ostaju na postojećim transakcijama i nisu dostupne za nove dodjele. Otvorite kategoriju ili oznaku da biste vidjeli odgovarajuće transakcije.",
-      "U odjeljku <strong>Transakcije</strong> otvorite stavku da biste dodijelili kategorije i oznake. Da biste je podijelili među kategorijama, unesite iznose čiji zbroj odgovara izvornom predznačenom iznosu u valuti transakcije. Stavka čuva povijest ovih promjena.",
-      "Povijest pokazuje tko je promijenio kategoriju ili oznaku ako je ime dostupno."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Pohranite i evidentirajte potvrdu o trošku",
-    "steps": [
-      "Filtrirajte račune prema statusu. U transakcijama primijenite raspon datuma da biste ažurirali popis.",
-      "U Financijama otvorite Moja plaća i troškovi, dodajte račun, navedite tko je platio i pošaljite ga računovodstvu. Ovdje možete pratiti status. Računovođa ga može prihvatiti ili vratiti uz obrazloženje među računima za provjeru. Za preuzimanje izdane platne liste otvorite platne liste i potvrdite identitet. U pregledu računa vidite koliko računa zaposlenika čeka provjeru. Nakon što prihvatite račun, možete ga otvoriti u blagajničkoj knjizi. Nakon ponovnog slanja vraćenog računa vi i knjigovođa možete u pojedinostima računa otvoriti <strong>Prethodna slanja</strong> i vidjeti ranije podatke i razlog vraćanja. Izvorna datoteka ostaje priložena. Ako na iOS-u ili Androidu niste sigurni je li račun poslan, provjerite njegov status prije ponovnog slanja.",
-      "Otvorite <strong>Financije</strong> › <strong>Potvrde</strong>. Po potrebi dodajte dobavljača, zatim odaberite <strong>Dodaj potvrdu</strong> i priložite izvorni XML, PDF, JPEG ili PNG, do 10 MiB. Unesite iznos i valutu prikazane na potvrdi. Prijedlog možete zatražiti i pri dodavanju računa. Račun možete i fotografirati mobitelom. Prije spremanja provjerite jesu li datum i ukupan iznos čitljivi u pretpregledu. Zatražite očitavanje trgovca, datuma, valute, ukupnog iznosa i iskazanog PDV-a. Prije spremanja provjerite podatke i ručno unesite one koji nedostaju.",
-      "Otvorite spremljenu potvrdu i odaberite <strong>Evidentiraj trošak</strong>. Odaberite aktivni račun u valuti potvrde i unesite stvarni datum plaćanja. Izvornik možete preuzeti iz potvrde.",
-      "Za ispravak knjižene potvrde prvo uklonite svako poklapanje s izvodom banke iz njezine transakcije. Otvorite potvrdu, odaberite <strong>Poništi potvrdu</strong> i navedite razlog i datum ispravka. Izvornik i ispravak ostaju u <strong>Povijest potvrda</strong>.",
-      "Zahtjeve povezanih programa pregledajte u odjeljku <strong>Odobrenja blagajničke knjige</strong>."
-    ],
-    "after": [
-      "Administrator može dodijeliti zasebne dozvole za dodavanje i uređivanje računa, knjiženje troškova i poništavanje računa. Ako Financije ponude ponovno otvaranje duplikata, otvorit će račun koji ste vi prenijeli.",
-      "Za raščlambu neproknjižene potvrde na stavke otvorite <strong>Stavke retka</strong> i odaberite <strong>Dodaj redak potvrde</strong> ili <strong>Uredi retke</strong>. Prije evidentiranja ili povezivanja provjerite da se stavke retka zbrajaju u iznos spremljene potvrde. Ako je ista datoteka već bila pohranjena, odaberite <strong>Otvori pohranjenu potvrdu</strong> da otvorite izvornik i provjerite njegove pojedinosti.",
-      "Odaberite izvornu datoteku za pregled ili preuzimanje. Ako otisnuta jedinična cijena uključuje PDV, odaberite cijenu s PDV-om i unesite otisnutu cijenu.",
-      "Odaberite <strong>Predloži kategoriju</strong> da model vašeg tima predloži kategoriju troška. Provjerite prijedlog prema izvorniku, zatim ga prihvatite ili odaberite drugu kategoriju. Kategorija se primjenjuje na trošak kada ga evidentirate ili povežete. Najprije dodajte kategorije troškova u <strong>Financije</strong> › <strong>Postavke</strong>. Ako se datoteka ne može pročitati ili AI model nije dostupan, sami odaberite kategoriju."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Poveži potvrdu s evidentiranim troškom",
-    "steps": [
-      "U odjeljku <strong>Financije</strong> › <strong>Potvrde</strong> otvorite spremljenu neknjiženu potvrdu i odaberite <strong>Pronađi postojeći trošak</strong>. Također možete krenuti od odlaznog troška u odjeljku <strong>Transakcije</strong> i odabrati <strong>Pronađi potvrdu</strong>.",
-      "Odaberite odgovarajući zapis i odaberite <strong>Poveži potvrdu</strong>. Iznos i valuta moraju se podudarati. Ako oba zapisa navode dobavljača, mora biti riječ o istom dobavljaču. Izvorna datoteka ostaje na potvrdi, a trošak zadržava svoj saldo i usklađenje s bankovnim izvodom.",
-      "Za ispravak veze otvorite potvrdu, odaberite <strong>Odvoji potvrdu</strong> i unesite razlog. Zatim po potrebi odaberite drugi trošak. Za zatvoreno razdoblje prvo ga ponovno otvorite u <strong>Usklađivanje banke</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Pratite račune dobavljača i plaćanja",
-    "steps": [
-      "U odjeljku Dobavljači otvorite Računi da biste vidjeli neplaćene račune prema datumu dospijeća. Filtrirajte prema dospijeću za prikaz ukupnog duga po valuti za to razdoblje. Odaberite račun za pojedinosti.",
-      "Upotrijebite različitu referencu za svakog dobavljača istog naziva.",
-      "Otvorite <strong>Financije</strong> › <strong>Dobavljači</strong>, odaberite dobavljača i odaberite <strong>Spremi račun</strong>. Unesite podatke o računu i spremite ga. Da biste račun povezali s izvornim dokumentom, u polju <strong>Izvorna potvrda</strong> odaberite neknjiženu potvrdu s istim iznosom i valutom. Ona mora navoditi istog dobavljača ili imati prazno polje dobavljača. Za preuzimanje originala otvorite izvornu potvrdu.",
-      "Otvorite spremljeni račun u odjeljku <strong>Računi dobavljača</strong>. Da biste smanjili iznos koji dugujete, odaberite <strong>Evidentiraj odobrenje dobavljača</strong> i unesite odobrenje do iznosa koji je još neplaćen, čime se smanjuje račun. Za novac koji ste već platili odaberite <strong>Evidentiraj već izvršeno plaćanje</strong> i odaberite aktivni račun u valuti računa. Moguće je evidentirati djelomično plaćanje. Spremanjem se dodaje odlazni unos gotovine.",
-      "Za ispravak zapisa o plaćanju prvo uklonite svako podudaranje s bankom iz njegova unosa gotovine. Na računu dobavljača odaberite <strong>Storniraj zapis o plaćanju</strong>, unesite razlog i upotrijebite datum u otvorenom razdoblju. Plaćanje i ispravak ostaju u povijesti računa.",
-      "Da biste ispravili dobavljačko odobrenje, <strong>stornirajte ga u povijesti računa</strong>. Prije <strong>poništenja računa</strong> stornirajte povezana plaćanja i odobrenja. Račun, izvorni dokument i povijest ostaju sačuvani.",
-      "Kada povezani program predloži izmjenu, otvorite dobavljača ili račun. Provjerite iznose i kretanje novca, a zatim odobrite ili odbijte prijedlog.",
-      "Povežite evidentirano terećenje s računom. Uklanjanje veze zadržava izvorno knjiženje."
-    ]
-  },
-  "financeBank": {
-    "title": "Uskladite izvod banke",
-    "steps": [
-      "U <strong>Administracija › Financijske postavke › Bankovne veze</strong> dodajte prvu bankovnu vezu. Potražite banku u svim podržanim državama ili odaberite državu za prikaz njezinih banaka. Odaberite banku i u finAPI-ju odobrite pristup samo za čitanje. Nakon povratka tablica prikazuje banku i njezine račune.",
-      "Otvorite <strong>Financije</strong> › <strong>Usklađivanje banke</strong> › <strong>Uvezi izvod</strong>. Odaberite račun, unesite datum završetka izvoda i zaključni saldo banke te priložite izvorni CSV u kodiranju UTF-8. Račun možete otvoriti i u odjeljku <strong>Računi</strong>, pa odabrati <strong>Usklađivanje banke</strong>. Isti račun ostaje odabran tijekom uvoza i kada se vratite.",
-      "Koristite stupce <code>reference,date,description,amount</code>, datume u obliku <code>YYYY-MM-DD</code> i iznose s decimalnom točkom. Za uplate koristite pozitivne iznose, a za isplate negativne.",
-      "Za razdoblje bez prometa na računu učitajte CSV datoteku koja sadrži samo navedena zaglavlja stupaca. Unesite datum završetka u otvorenom razdoblju za koji još nije spremljen izvod za taj račun. Unesite završno stanje prethodnog izvoda ili početno stanje računa ako je ovo prvi izvod. Odaberite <strong>Pregledaj uvoz</strong>, a zatim <strong>Uvezi izvod</strong>.",
-      "Odaberite <strong>Pregledaj uvoz</strong> i provjerite neispravne, duplicirane ili proturječne retke. Ispravite greške u CSV-u i ponovno pokrenite uvoz. Otvorite nepovezani redak i odaberite <strong>Poveži transakciju</strong> za unos na istom računu s istim predznačenim iznosom.",
-      "Ako jedna stavka bankovnog izvoda obuhvaća više unosa, primjerice prijenos i pripadajuću naknadu, na toj stavci odaberite <strong>Kombiniraj transakcije</strong>. Odaberite najmanje dva prihvatljiva unosa na istom računu i u istoj valuti čiji iznosi s predznakom daju točan iznos stavke. Odaberite <strong>Poveži odabrane transakcije</strong> i potvrdite.",
-      "Otvorite zahtjev programa putem poveznice na tu stavku izvoda. Usporedite <strong>Prije</strong> i <strong>Poslije</strong> kako biste provjerili datume i iznose obuhvaćenih unosa. U zahtjevu odaberite <strong>Poveži odabrane transakcije</strong> za potvrdu.",
-      "Odaberite <strong>Zatvori izvod</strong> kada su svi redci i transakcije do datuma završetka povezani i salda se podudaraju. Za ispravak upotrijebite <strong>Ponovno otvori izvod</strong> na posljednjem zatvorenom izvodu i unesite razlog. Možete pregledati njegovu povijest i preuzeti zadržani izvornik.",
-      "Otvorite redak izvoda pa u povijesti povezivanja provjerite transakcije prije i nakon promjene, ID korisnika i vrijeme promjene.",
-      "Otvorite poveznicu na prijedlog iz povezanog programa. Provjerite stavke izvoda ili stanja pa odobrite ili odbijte promjenu."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Ponovno upotrijebite predloške transakcija i prijenosa",
-    "steps": [
-      "U odjeljku <strong>Financije</strong> › <strong>Transakcije</strong> otvorite <strong>Predlošci transakcija</strong> i odaberite <strong>Novi predložak</strong>. Odaberite prihod, trošak ili prijenos. Spremite račun i opis te sve zadane vrijednosti koje želite ponovno koristiti. Za prijenos odaberite odredišni račun.",
-      "Odaberite <strong>Koristi predložak</strong> da otvorite novi unos s tim zadanim vrijednostima. Prije evidentiranja provjerite datum i stvarne iznose. Za prijenos između valuta u polje <strong>Primljeni iznos</strong> unesite iznos u odredišnoj valuti. Neobavezna <strong>Naknada za prijenos</strong> evidentira se zasebno kao trošak.",
-      "Da biste ponavljali prijenos prema rasporedu, otvorite <strong>Zakazani unosi</strong> › <strong>Novi raspored</strong> i pod <strong>Vrsta zakazane transakcije</strong> odaberite <strong>Prijenos</strong>. Postavite učestalost ponavljanja. Kad datum dospije, odaberite <strong>Evidentiraj unos</strong> i provjerite pojedinosti prije evidentiranja."
-    ],
-    "after": [
-      "Možete otvoriti i <strong>Predlošci transakcija</strong> iz izbornika Financije. Otvorite spremljeni predložak i odaberite <strong>Uredi predložak</strong> za izmjenu zadanih vrijednosti ili <strong>Arhiviraj predložak</strong> za uklanjanje s popisa dostupnih predložaka."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Zakažite ponavljajući unos",
-    "steps": [
-      "Otvorite <strong>Financije</strong> › <strong>Zakazani unosi</strong> › <strong>Novi raspored</strong>. Odaberite aktivni račun i unesite pozitivan iznos za uplatu ili negativan iznos za isplatu.",
-      "Postavite učestalost i prvi datum. Raspored možete završiti na datum ili nakon određenog broja ponavljanja. Prije spremanja provjerite <strong>Sljedeća ponavljanja</strong>.",
-      "Kada je unos dospio, odaberite <strong>Evidentiraj unos</strong> i potvrdite stvarni iznos i opis kako biste ga proknjižili, ili odaberite <strong>Preskoči unos</strong>. Pomoću kontrola rasporeda uredite buduće unose, pauzirajte, nastavite ili otkažite raspored. Pri nastavku odaberite hoćete li pregledati ili preskočiti propuštene datume.",
-      "Povezana aplikacija može zatražiti da evidentirate dospjelu stavku. Otvorite raspored iz zahtjeva i prije odluke provjerite datum, račune i iznose. Dovršeni zahtjev vodi do evidentirane transakcije."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Novi izvozi uključuju početno i završno stanje razdoblja. Storno koristi tečaj s datuma izvornog knjiženja. Presjek potraživanja prati vremensku zonu izvještaja."
-    ],
-    "title": "Pregledajte izvješća o gotovini i zamrznite izvoz za računovođu",
-    "steps": [
-      "U odjeljku <strong>Financije</strong> pronađite <strong>Stanja gotovine</strong> i odaberite <strong>Izvješća</strong>. Postavite <strong>Od</strong> i <strong>Do</strong>, po želji odaberite valutu izvješćivanja i odaberite <strong>Primijeni razdoblje</strong>.",
-      "Provjerite stanja računa do datuma završetka, uključujući arhivirane račune. <strong>Novčani tok</strong> prikazuje primitke, izdatke i neto promjenu u svakoj izvornoj valuti. Prijenosi se pojavljuju u izvornim unosima i nisu uključeni u ukupne iznose novčanog toka. Ispravci se uračunavaju na datum ispravka.",
-      "Odaberite ukupan iznos u valuti da filtrirate <strong>Izvorni unosi</strong>, zatim otvorite unos kako biste vidjeli pojedinosti. Preračunati ukupni iznosi koriste spremljene tečajeve za točan datum unosa i prikazuju koliko je unosa isključeno.",
-      "U odjeljku <strong>Izvoz za računovođu</strong> odaberite <strong>Zamrzni izvoz</strong>. Preuzmite CSV ili JSON uz spremljenu vremensku oznaku. Zamrznuti izvoz je nepromjenjiva kopija. Da kasnije preuzmete iste podatke, ponovno otvorite isto razdoblje i upotrijebite spremljeni izvoz. Izvoz obuhvaća zapise o gotovini za odabrano razdoblje.",
-      "<strong>Zaključak mjeseca</strong> → ZIP. Prije dijeljenja u datoteci manifest.json provjerite verziju modela, priložene izvornike i dokumentaciju koja nedostaje. Za uključivanje potvrde o predaji prenesite je u timski zadatak i povežite na stranici za kraj mjeseca."
-    ],
-    "after": [
-      "Izvoz uključuje pojedinosti izvoda banke koji završavaju u odabranom razdoblju te poveznice na njihove izvornike. Uključuje potraživanja i račune dobavljača do datuma završetka, kada su dostupni. Izvoz navodi sve odjeljke koje nije mogao uključiti. Za preuzimanje spremljenog izvoza s potraživanjima potreban vam je pristup tim zapisima.",
-      "Za tim s evidentiranim potraživanjima možete zamrznuti izvoz prije dodavanja gotovinskog računa. Potrebno vam je dopuštenje za pregled i izradu gotovinskih zapisa te za čitanje potraživanja tima.",
-      "Ovlašteni izvoznici mogu preuzeti zasebnu ZIP datoteku s obračunom plaća u <strong>Kraj mjeseca</strong>. Datoteke obračuna plaća sadrže ukupne iznose stavki plaće, popis plaćanja i obračunske listiće. Ako također imate pristup izvozu gotovine, možete odabrati uključivanje obračuna plaća u ZIP gotovine. U završenoj obračunskoj seriji, Preuzmi za računovoču sprema CSV datoteku sa stavkama plaće i svim osobama koje su ispuštene, uz njihove bilješke."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Računovodstveni izvještaji",
-    "text": [
-      "Otvorite Financije → Izvještaji → Računovodstveni izvještaji i odaberite razdoblje. Otvorite konto da biste vidjeli knjiženja iza salda. Izvještaji i preuzete datoteke obuhvaćaju knjiženja do prikazanog rednog broja."
-    ]
-  },
-  "financeReporting": {
-    "title": "Postavite postavke izvješćivanja i tečajeve",
-    "steps": [
-      "U odjeljku <strong>Administracija › Financijske postavke</strong> › <strong>Izvještavanje</strong> postavite valutu izvješćivanja, vremensku zonu i početak financijske godine.",
-      "Za spremanje tečaja u <strong>Postavkama</strong> odaberite <strong>Dodaj tečaj</strong>. Unesite izvornu i ciljnu valutu, datum tečaja, tečaj i izvor. Upotrijebite <strong>Ispravi tečaj</strong> za zamjenu spremljene vrijednosti. Ranije verzije ostaju u povijesti.",
-      "Upotrijebite <strong>Pregled pretvorbe</strong> za provjeru para valuta, datuma i iznosa. Nessie pretvara samo kada spremljeni tečaj odgovara tom smjeru i datumu. Izvorni iznos i valuta ostaju onakvi kakvi su evidentirani."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Pripremite i izdajte račun ili ispravak računa",
-    "steps": [
-      "Postavite <strong>Izdavatelj i numeracija</strong> u <strong>Administracija › Financijske postavke</strong>. Otvorite <strong>Računi › Novi račun</strong>, odaberite spremljenog klijenta tima kojem se izdaje račun, ispunite dokument i spremite ga. Za pripremu ispravka računa otvorite izdani račun i odaberite <strong>Pregledaj ispravak računa</strong>.",
-      "Otvorite spremljeni nacrt i odaberite <strong>Pregledaj spremljeni račun</strong>. Provjerite činjenice i odaberite <strong>Pripremi numerirani dokument</strong>. Upotrijebite <strong>Otvori numeriranu pripremu</strong> ili je pronađite pod <strong>Pripremljeni dokumenti</strong>, zatim odaberite <strong>Preuzmi fiksni PDF</strong>.",
-      "U pripremi odaberite <strong>Poveži izvorni dokaz</strong> i odaberite izvorni JSON iz timskog tiketa kojem imate pristup. Provjerite bilježi li kada je primatelj dobio točan PDF ili mu je omogućen pristup. Pregledajte činjenice i odaberite <strong>Evidentiraj ovaj dokaz</strong>.",
-      "Za češke dokumente koji zahtijevaju izjave, svaka odgovorna osoba može odabrati <strong>Preuzmi moju izjavu</strong>, zatim priložiti svoj izvorni JSON timskom tiketu i evidentirati vlastito prihvaćanje. Ta dva zasebna zaduženja obuhvaćaju odgovornost za transakciju i odgovornost za knjiženje.",
-      "Kada je potrebni dokaz evidentiran, odaberite <strong>Dovrši izdavanje</strong> i <strong>Potvrdi izdavanje</strong>. Pomoću <strong>Otvori izdani dokument</strong> provjerite rezultat. Numerirana priprema smatra se izdanom nakon što potvrdite i Nessie evidentira izdavanje.",
-      "U Financijama otvorite izdano knjižno odobrenje. Rasporedite raspoloživi iznos na račun ili evidentirajte već izvršeni povrat novca."
-    ],
-    "after": [
-      "U <strong>Admin › Finance settings › Business entities</strong> odaberite <strong>Invoice settings</strong> za bilo koju tvrtku (ili promijenite tvrtku u <strong>Issuer and numbering</strong>). Svaki poslovni subjekt u timu čuva vlastite adrese, zakonske podatke, pravila za 2026. za svih 27 zemalja EU-a i Ujedinjeno Kraljevstvo, PNG ili JPEG logotip, predložak, boju, bankovne podatke, serije numeriranja, nacrte i izdane račune. Odaberite <strong>Download sample PDF</strong> u <strong>Appearance &amp; logo</strong> za provjeru izgleda prije spremanja. Povezani program također može čitati, spremati i brisati nacrte u bilo kojoj od ovih tvrtki kada navede tvrtku.",
-      "Da biste zaključani PDF iz numerirane pripreme poslali e-poštom, na datum izdavanja dokumenta (UTC) odaberite <strong>Pošalji PDF e-poštom</strong>. Odaberite poštanski sandučić Mail koji dijelite s timom i provjerite spremljenog primatelja, PDF i poruku. Odaberite <strong>Pregledaj e-poruku</strong>, zatim <strong>Pošalji e-poruku</strong>. Ako ishod nije jasan, odaberite <strong>Provjeri status slanja</strong>. Prihvaćanje poruke na poslužitelju e-pošte bilježi dokaz o prijenosu. Vratite se na pripremu i potvrdite izdavanje."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Provjerite saldo klijenta",
-    "text": [
-      "Otvorite <strong>Klijenti</strong>, odaberite klijenta i otvorite <strong>Financije</strong>.",
-      "<strong>Saldo računa</strong> prikazuje nepodmireni iznos izdanih računa. <strong>Neto stanje</strong> od njega oduzima raspoložive neraspoređene iznose primljenih uplata i odobrenja za istog dužnika. Svaka je valuta prikazana zasebno. Negativno neto stanje znači da klijent ima iznos u svoju korist. Ako potrebni podaci nisu dostupni, neto stanje nije dostupno.",
-      "Otvoreni račun od 120 GBP i evidentirana neraspoređena uplata od 50 GBP za istog dužnika daju saldo računa od 120 GBP i neto stanje od 70 GBP.",
-      "Iznose kojima je prošao rok plaćanja provjerite u odjeljku <strong>Ugovoreni rokovi dospijeća</strong>. Ako evidentirani iznosi dopuštaju samo jednu podjelu na sporni i nesporni dio, nesporni dio kojem je prošao rok prikazuje se kao dospio. Ako je moguće više podjela, podjela preostalog salda ostaje nerazjašnjena."
-    ]
-  },
-  "financePayments": {
-    "title": "Dodjela uplata i praćenje osporenih faktura",
-    "steps": [
-      "U odjeljku <strong>Financije</strong> › <strong>Evidentirane uplate i povrati</strong> odaberite <strong>Evidentiraj primljeni novac</strong> za novac koji je već primljen. Unesite izvornog dužnika, iznos, valutu i datum te navedite izvorni izvod ili potvrdu. Pregledajte i potvrdite zapis.",
-      "Otvorite potvrdu i odaberite <strong>Dodijeli fakturi</strong>. Odaberite izdanu fakturu i iznos. Da biste ispravili dodjelu, odaberite <strong>Storniraj cjelokupnu dodjelu</strong>, a zatim po potrebi napravite novu dodjelu. Upotrijebite <strong>Evidentiraj zabilježeni povrat</strong> za ranije vraćeni novac iz nedodijeljenog iznosa.",
-      "Otvorite izdanu fakturu u odjeljku <strong>Fakture</strong>. Odaberite <strong>Evidentiraj spor</strong> i unesite iznos, datum, razlog i izvor. Kada se spor riješi, odaberite <strong>Riješi spor</strong> i evidentirajte datum, razlog i izvor rješenja.",
-      "U odjeljku <strong>Financije</strong> › <strong>Evidentirane uplate i povrati</strong> pregledajte zahtjeve na čekanju za evidentiranje primljenog novca, primjenu uplate ili odobrenja na račun, potpuno poništenje raspodjele ili evidentiranje već izvršenog povrata. Provjerite dužnika, iznos i datum pa potvrdite ili odbijte zahtjev. Ako su se knjiženja promijenila, zatražite novi pregled.",
-      "<strong>Ugovorni raspored</strong> u odjeljku <strong>Financije</strong> koristi evidentirane datume dospijeća, dodjele i sporove da prikaže što dospijeva. Prikazuje ugovorene datume i iznose."
+      "Računi, blagajnička knjiga, usklađivanje banke, računi dobavljača, plaće i izvješća obrađeni su u <finance>vodičima za financije</finance>."
     ]
   },
   "purpose": {
     "title": "Čemu služi",
     "text": [
-      "Clients je mjesto gdje živi svaki razgovor s kupcem, na kojem god kanalu je stigao: e-pošta, tekstualna poruka, WhatsApp, Facebook, Instagram ili chat na vašoj web-stranici. Vaš tim i vaši agenti rade u istom sandučiću, pa osoba može vidjeti što je agent rekao, preuzeti razgovor i vratiti ga."
+      "Clients je mjesto gdje žive razgovori s kupcima, bez obzira na kanal po kojem su stigli: e-pošta, tekstualna poruka, WhatsApp, Facebook, Instagram, Apple Messages for Business ili chat na vašem web-mjestu. Vaš tim i vaši agenti rade u istoj pristigloj pošti, pa osoba može vidjeti što je agent rekao, preuzeti razgovor i vratiti ga."
     ]
   },
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
       "Na računalu otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. U aplikacijama za telefon dodirnite <strong>Clients</strong> na traci kartica ili pod <strong>More</strong>, zatim u izborniku odaberite stranicu.",
-      "Ako ne dobijete potvrdu da je sastanak zakazan, provjerite kalendar prije ponovnog slanja pozivnica.",
-      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong> za <strong>Vaši dani</strong>, <strong>Tim</strong> i <strong>Smjene</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju. Dijeljeni kalendar prikazuje sudionike.",
-      "U aplikacijama za telefon dodirnite tri točke pokraj poštanskog sandučića u izborniku klijenata da biste otvorili njegove postavke. Popis ispod kalendara objašnjava što znači svaka boja.",
-      "Izbornik Clients ima <strong>Sandučić</strong> s <strong>Sve</strong>, <strong>Moji</strong> i <strong>Nedodijeljeno</strong>, zatim po jedan redak za svaki kanal pod <strong>Računi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>. Vaši osobni kanali označeni su s <strong>Samo vi</strong>, a gumb + pored <strong>Sandučić</strong> otvara <strong>Dodaj kanal</strong>.",
-      "<strong>Zadaci</strong>, na vrhu izbornika, popisuje naknadne radnje koje vaš tim treba obaviti.",
-      "Postavke za cijeli tim nalaze se pod <strong>Administracija</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Spremljeni odgovori</strong> i <strong>Jezici i prijevod</strong>."
+      "Izbornik Clients ima <strong>Pristigla pošta</strong> sa <strong>Sve</strong>, <strong>Moji</strong> i <strong>Nedodijeljeno</strong>, zatim vaše kanale pod <strong>Računi</strong> i jedan redak za svaku fazu pod <strong>Životni ciklus</strong>. Ako ste u više od jednog tima, pojavljuje se i grupa <strong>Timove</strong>. Vaši osobni kanali označeni su s <strong>Samo vi</strong>, a znak + pokraj <strong>Pristigla pošta</strong> otvara <strong>Dodaj kanal</strong>.",
+      "<strong>Zadaci</strong>, pri vrhu izbornika, navodi praćenja koje vaš tim treba obaviti. <strong>Kalendari</strong>, <strong>Odlazna pošta</strong>, <strong>Newsletter</strong>, <strong>Outreach</strong>, <strong>Kontakti</strong> i <strong>Tvrtke</strong> imaju vlastite grupe, a <strong>Sandučići</strong> se pojavljuju kad je sandučić povezan.",
+      "Postavke su pod <strong>Administracija</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Spremljeni odgovori</strong>, <strong>Praćenje e-pošte</strong>, <strong>Zapisi o klijentima</strong> (koji uključuje <strong>Životni ciklus prodaje</strong>) i <strong>Jezici i prijevod</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Prije nego što počnete",
     "items": [
-      "Razgovori stižu kad je kanal povezan. Svatko iz tima može povezati kanal, za sebe ili za tim; pogledajte <channels>Kanale s kupcima</channels>."
+      "Razgovori stižu kad je kanal povezan. Svatko iz tima može povezati kanal, za sebe ili za tim; pogledajte <channels>Kanale s kupcima</channels>.",
+      "Poruke s web-obrazaca obrađene su u <contactForms>obrascima za kontakt</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Započnite dan na Dashboardu",
     "text": [
-      "<strong>Nadzorna ploča</strong> prikazuje koliko je kupaca u svakoj fazi životnog ciklusa, kontakte koji mogu biti ista osoba, otvorene razgovore, tko je u timu na mreži te koliko se razgovora nedavno otvorilo i zatvorilo. Svaki broj otvara popis iza sebe. Novi tim ovdje vidi kratki vodič za postavljanje: <strong>Poveži kanal</strong>, zatim <strong>Odredi tko odgovara</strong>."
+      "Otvorite <strong>Clients</strong> › <strong>Nadzorna ploča</strong> da vidite gdje su vaši kupci i što čeka. Tim bez kanala još uvijek ovdje vidi kratki vodič za postavljanje: <strong>Poveži kanal</strong>, zatim <strong>Odredi tko odgovara</strong>."
+    ],
+    "items": [
+      "<strong>Životni ciklus</strong>: koliko kupaca je u svakoj fazi. Pritisnite fazu da vidite te ljude.",
+      "Kontakti koji mogu biti ista osoba, pa ih možete spojiti.",
+      "<strong>Pristigla pošta</strong>: otvoreni razgovori, s karticama <strong>Otvoreno</strong>, <strong>Dodijeljeno</strong> i <strong>Nedodijeljeno</strong>. Pritisnite redak da ga pročitate ili <strong>Prikaži sve</strong>.",
+      "<strong>Članovi tima</strong>: tko je na mreži, odsutan ili izvan mreže i koliko otvorenih razgovora ima svaka osoba.",
+      "<strong>Razgovori</strong>: koliko ih je otvoreno i zatvoreno u zadnjih 7, 14 ili 30 dana (14 ako ništa ne promijenite), u usporedbi s prethodnim razdobljem. Zatvoreno znači riješeno ili zatvoreno nakon neaktivnosti."
+    ],
+    "after": [
+      "Redak na vrhu kaže kad su brojke zadnji put ažurirane; pritisnite <strong>Osvježi</strong> da ih ponovno pročitate. S više timova odaberite tim ili <strong>Svi timovi</strong>. Administratori tima s CRM-om dobivaju i <strong>Uredi faze životnog ciklusa</strong>."
     ]
   },
   "reply": {
     "title": "Odgovorite na razgovor",
     "steps": [
-      "Otvorite <strong>Sandučić</strong> › <strong>Nedodijeljeno</strong> da vidite što nitko nije preuzeo, ili <strong>Moji</strong> za svoje. Upotrijebite <strong>Prikaži</strong> za sortiranje po <strong>Najduže čeka</strong>.",
+      "Otvorite <strong>Pristigla pošta</strong> › <strong>Nedodijeljeno</strong> da vidite što nitko nije preuzeo, ili <strong>Moji</strong> za svoje. Najdulje čekajući dolaze prvi.",
       "Otvorite razgovor. Pored njega su podaci o kupcu: njegov zapis, drugi kanali i adrese e-pošte i brojevi.",
       "Ako preuzimate nedodijeljeni timski razgovor, otvorite izbornik dodijeljenog i odaberite <strong>Dodijeli meni</strong>.",
       "Napišite u okvir ispod <strong>Odgovori</strong> i pritisnite <strong>Pošalji</strong>. Upišite / da umetnete spremljeni odgovor. Kod e-pošte <strong>Napiši nacrt s AI-jem</strong> napiše prvu verziju koju uređujete.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Ako nacrt kaže da će slanje podijeliti dokument ili video iz <strong>Dokumenata</strong>, slanje ili zakazivanje stvara poveznicu koju može otvoriti bilo tko. Da biste zaustavili rad te poveznice, otvorite <publicDocument>postavke dijeljenja dokumenta</publicDocument> i isključite <strong>Svatko s poveznicom može pregledavati</strong>.",
-      "Vlasnik ili administrator organizacije postavlja podnožje u <strong>Administracija</strong> › <strong>Adrese e-pošte</strong> › <strong>Potpisi e-pošte</strong>. Počnite od dizajna ili upotrijebite <strong>Promijeni dizajn</strong>, zatim odaberite izgled, logotip, boju naglaska, razdjelnik, povezani banner i sitni tisak. U pojedinostima potpisa odaberite sliku da biste upotrijebili <strong>Dodaj poveznicu</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svim adresama e-pošte</strong> da bi potpis bio zadani potpis tvrtke. Svaka adresa može sama odabrati pod <strong>Koristi potpis tvrtke</strong>.",
-      "Kad god je moguće, upotrijebite slike za potpis manje od 100 KB. Ograničenje prijenosa je 500 KB po slici.",
-      "Upišite svoje podatke za potpis u <strong>Vaše postavke</strong> › <strong>Profil</strong>.",
-      "Administratori organizacije mogu dodavati potpise za sve, a administratori tima za svoj tim. Odaberite potpis za taj tim u profilu ili pri pisanju e-pošte.",
+      "Vlasnik ili administrator organizacije piše potpis tvrtke, a vi ispunjavate svoje podatke: pogledajte <emailAddresses>Postavljanje adresa e-pošte tvrtke i potpisa</emailAddresses>.",
       "Ako isporuka nije potvrđena, prije pisanja nove poruke provjerite poslanu poštu kod svog pružatelja usluge.",
       "Ako se skica ne može sigurno urediti ili izmjena nije potvrđena, provjerite je na Gmailu prije nego što počnete pisati novu poruku.",
       "Na e-poruci koju predlaže agent odaberite Uredi. Prije slanja provjerite primatelje i potpis.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Čitajte i odgovarajte na bilo kojem jeziku",
     "text": [
-      "Postavite jezike koje govorite pod <strong>Administracija</strong> › <strong>Clients</strong> › <strong>Jezici i prijevod</strong> te želite li da se novi razgovori prevode automatski ili kad to zatražite. U razgovoru <strong>Prevedi poruku</strong> prikazuje poruku na vašem jeziku, a <strong>Prikaži izvornik</strong> vraća izvornik. Napišite odgovor na svom jeziku: okvir za odgovor kaže na kojem jeziku kupac će ga dobiti, a Nessie ga prevodi prije slanja."
+      "Prijevod je uključen za svaki tim, a prevođenje troši kredite tima. Pod <strong>Administracija</strong> › <strong>Clients</strong> › <strong>Jezici i prijevod</strong> svaka osoba postavlja <strong>Vaši jezici</strong>: <strong>Jezici koje govorite</strong>, <strong>Prevedi poruke kupaca na</strong> i <strong>Zadano za nove razgovore</strong>, što može zadržati izvorne poruke, prevoditi kad to zatražite ili prevoditi automatski. Promjene se spremaju čim ih napravite."
+    ],
+    "steps": [
+      "Administrator tima ili administrator organizacije odabire <strong>Razina prijevoda</strong> pod <strong>Ovaj tim</strong>, zatim uključuje <strong>AI prijevod</strong>.",
+      "Da biste zabilježili koji jezik kupac govori, otvorite osobu ili kontakt koji još nije u CRM-u i idite na <strong>Jezici</strong>. Ispunite <strong>Govori</strong>. Uz dva ili više jezika odaberite <strong>Odgovori na</strong>. Za to treba dopuštenje za upravljanje kanalima kontakta.",
+      "Uključite <strong>Samo osobe koje govore jedan od ovih jezika smiju voditi ovog klijenta</strong> da biste ograničili tko može preuzeti razgovor. Ostali dobivaju poruku da klijent traži operatera koji govori jedan od njihovih jezika.",
+      "U razgovoru otvorite gumb za jezike u zaglavlju i odaberite <strong>Prevedi ovaj razgovor</strong> ili <strong>Prikaži ovaj razgovor na izvornim jezicima</strong>. <strong>Prevedi poruku</strong> prevodi jednu poruku, a <strong>Prikaži izvornik</strong> vraća je.",
+      "Napišite odgovor na svom jeziku. Okvir za odgovor kaže koji jezik dobiva kupac, a Nessie prevodi dok šaljete, bez koraka pregleda. Poruka zatim prikazuje što je kupac primio i vaš izvorni tekst."
+    ],
+    "after": [
+      "Ako se odgovor ne može prevesti, ništa se ne šalje. Bilješke i nacrti e-pošte s umjetnom inteligencijom ne prevode se."
     ]
   },
   "savedReplies": {
     "title": "Ponovno koristite odgovore spremljene u odgovorima",
     "text": [
-      "<strong>Administracija</strong> › <strong>Clients</strong> › <strong>Spremljeni odgovori</strong> sadrži kratke odgovore koje vaš tim često daje. U bilo kojem odgovoru upišite / ili pritisnite gumb spremljenih odgovora da umetnete jedan. Sve što ste napisali može se zadržati pomoću <strong>Spremi napisano kao odgovor…</strong>; sprema se kao nacrt i pojavljuje se na popisu kad se objavi."
+      "<strong>Administracija</strong> › <strong>Clients</strong> › <strong>Spremljeni odgovori</strong> sadrži kratke odgovore koje vaš tim često daje. U bilo kojem odgovoru upišite / ili pritisnite gumb spremljenih odgovora da umetnete jedan. Tamo se pojavljuju samo objavljeni odgovori. Sve što ste napisali može se spremiti pod <strong>Spremi što ste napisali kao odgovor…</strong>; sprema se kao nacrt i pojavljuje se na popisu kad se objavi."
+    ],
+    "steps": [
+      "Odgovori žive u prostoru Docs tima. Ako ga još nema, pritisnite <strong>Stvori prostor za odgovore</strong> i dajte mu naziv. Uz više prostora odaberite jedan pod <strong>Prostor za odgovore</strong>.",
+      "Pritisnite <strong>Novi odgovor</strong>, dajte mu naslov i tekst odgovora te pritisnite <strong>Spremi odgovor</strong>. Odgovor napisan ovdje odmah se objavljuje.",
+      "Za prijenos odgovora iz drugih izvora pritisnite <strong>Uvezi</strong> i odaberite JSON datoteku s najviše 1,000 odgovora i 2 MB. Uvezeni odgovori ostaju nacrti dok ih netko ne objavi.",
+      "Za pronalaženje odgovora upotrijebite <strong>Pretraži odgovore</strong>. Pritisnite redak da ga uredite ili <strong>Otvori u Docs</strong> za cijeli prostor."
+    ],
+    "after": [
+      "Uklonite podatke o kupcu prije nego što spremite odgovor. Za dodavanje ili uvoz odgovora treba vam pravo pisanja u prostoru."
     ]
   },
   "tasks": {
     "title": "Pratite naknadne radnje u Tasks",
     "text": [
-      "<strong>Zadaci</strong> popisuju radnje koje je vaš tim obećao kupcu: nazvati u petak, poslati ponudu. Dodajte jednu iz zapisa osobe ili tvrtke pomoću <strong>Sljedeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodijeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Povijest</strong> — i otvorite zadatak da ga označite s <strong>Označi kao gotovo</strong>, odaberete novi datum ili postavite podsjetnik. Na iPhoneu i Androidu povucite popis zadataka prema dolje da biste ga osvježili."
+      "<strong>Zadaci</strong> navodi radnje koje je vaš tim obećao kupcu: nazvati natrag u petak, poslati ponudu."
+    ],
+    "steps": [
+      "Dodajte jedan iz zapisa osobe ili tvrtke pomoću <strong>Sljedeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Recite što je <strong>Sljedeći korak</strong>, kome je <strong>Dodijeljeno</strong> i <strong>Novi datum</strong>. <strong>Postavi podsjetnik</strong> je na početku uključen; odaberite <strong>Vrijeme podsjetnika</strong>. Vremena koriste vremensku zonu vašeg preglednika.",
+      "U <strong>Zadaci</strong> filtrirajte prema <strong>Dodijeljeno</strong> (<strong>Moji</strong>, <strong>Svi</strong> ili jedna osoba) i <strong>Prikaži</strong> (<strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Povijest</strong>). Zakasnjeli datumi su označeni.",
+      "Otvorite zadatak da vidite kome je dodijeljen, kada je rok, njegov podsjetnik i poveznicu na zapis. Pritisnite <strong>Označi kao gotovo</strong> ili <strong>Odaberi novi datum</strong> i, ako želite, napišite zašto, zatim <strong>Spremi datum</strong>.",
+      "Za odustajanje od zadatka pritisnite <strong>Otkaži zadatak</strong>, navedite razlog i pritisnite <strong>Potvrdi otkazivanje</strong>. <strong>Povijest</strong> prikazuje kada je stvoren i što se promijenilo."
+    ],
+    "after": [
+      "Podsjetnik je obavijest unutar Nessieja za osobu kojoj je zadatak dodijeljen. Kupcu se ništa ne šalje. Promjena datuma zamjenjuje raniji podsjetnik koji nije pročitan.",
+      "Na iPhoneu i Androidu povucite prema dolje na popisu zadataka da ga osvježite."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Vi ste odgovorili i čekate njih."
       },
       {
+        "term": "Odgođeno",
+        "meaning": "Odloženo za kasnije. Nova poruka kupca vraća ga pod Treba odgovor."
+      },
+      {
+        "term": "Treba usmjeriti",
+        "meaning": "Zadržano dok se ne usmjeri. Agent ga ne odgovara automatski."
+      },
+      {
         "term": "Riješeno",
         "meaning": "Netko iz tima ga je označio kao završen."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Svatko iz tima može povezati kanal, za sebe ili za tim; Facebook i Instagram zahtijevaju vlasnika ili administratora organizacije. Na kanalu povezanom kao <strong>Tim</strong> svi u timu mogu odgovarati, bez obzira kome je razgovor dodijeljen.",
       "Agent šalje ograničen broj automatskih odgovora na sat i dan jednom razgovoru, zatim pauzira i to kaže.",
-      "Facebook, Instagram i WhatsApp dopuštaju odgovor samo unutar 24 sata od posljednje poruke kupca. Polje za odgovor kaže kad je taj prozor zatvoren.",
+      "Facebook, Instagram i WhatsApp ograničavaju kada možete odgovoriti. Agenti, a na WhatsAppu svi, imaju 24 sata od zadnje poruke kupca. Na Facebooku i Instagramu osoba može odgovoriti do sedam dana ako Nessie poslužitelj ima Metinu značajku ljudskog agenta. Okvir za odgovor pokazuje kad prozor zatvara; nakon toga možete samo dodati bilješku.",
       "Pod <strong>Sandučić</strong> › <strong>Računi</strong> vaši osobni sandučići prikazuju se uz timske kanale, označeni s <strong>Samo vi</strong>. Otvorite izbornik osobnog sandučića i odaberite <strong>Otvori postavke sandučića</strong> da ga upravljate.",
-      "U postavkama sandučića možete odobriti određenog agenta, prenijeti vlasništvo na drugu osobu ili podijeliti sandučić s timom; pogledajte <share>Podijelite kanal s timom</share>. Novi vlasnik Gmail računa mora se prijaviti."
+      "U postavkama sandučića možete odobriti određenog agenta, prenijeti vlasništvo na drugu osobu ili podijeliti sandučić s timom; pogledajte <share>Podijelite kanal s timom</share>. Novi vlasnik Gmail računa mora se prijaviti.",
+      "Povezana aplikacija s umjetnom inteligencijom može raditi i s Clientsom; pogledajte <connect>povezivanje aplikacije s umjetnom inteligencijom</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Osobe s pristupom za čitanje aktivnosti mogu je otvoriti bez kontrola za upravljanje agentima. Povijest aktivnosti nema uređivač poruka."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Glavna knjiga",
-    "text": [
-      "Otvorite <strong>Administracija › Financijske postavke › Postavke glavne knjige</strong> i odaberite valutu i datum početka. Ovdje dodajte konta. U odjeljku <strong>Finance › General ledger</strong> proknjižite početna stanja na taj datum. Prije knjiženja provjerite spremljene zapise i tečajeve, po potrebi stornirajte knjiženje i zatvorite pregledano razdoblje.",
-      "Pregledajte prijedloge programa u glavnoj knjizi. Provjerite neproknjižene isprave prije zatvaranja i evidentirajte naknadne ispravke u otvorenom razdoblju."
+  "calendars": {
+    "title": "Kalendari uz vaše razgovore",
+    "items": [
+      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong> za <strong>Vaši dani</strong>, <strong>Tim</strong> i <strong>Smjene</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju. Dijeljeni kalendar prikazuje sudionike.",
+      "Ispod kalendara popis objašnjava što znači svaka boja.",
+      "Ako ne dobijete potvrdu da je sastanak zakazan, provjerite kalendar prije ponovnog slanja pozivnica."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Provjerite svoje podatke za obračun plaće",
+  "findConversation": {
+    "title": "Pronađite razgovor koji vam treba",
+    "steps": [
+      "Otvorite <strong>Pristigla pošta</strong> i odaberite <strong>Moji</strong>, <strong>Nedodijeljeno</strong> ili <strong>Sve</strong>.",
+      "Gumb na vrhu popisa pokazuje stanje i redoslijed, u početku <strong>Otvoreno</strong> i <strong>Najdulje čeka</strong>. Odaberite stanje: <strong>Otvoreno</strong>, <strong>Treba odgovor</strong>, <strong>Čeka se kupac</strong>, <strong>Odgođeno</strong>, <strong>Treba usmjeriti</strong>, <strong>Riješeno</strong>, <strong>Zatvoreno zbog neaktivnosti</strong> ili <strong>Sva stanja</strong>.",
+      "Odaberite <strong>Najdulje čeka</strong>, <strong>Najnovije</strong> ili <strong>Najstarije</strong> da postavite redoslijed, ili uključite <strong>Bez odgovora</strong>.",
+      "Pritisnite ikonu pretrage, upišite u <strong>Pretraži razgovore</strong> i pritisnite Enter. Zatvorite pretragu s X."
+    ],
+    "after": [
+      "Svaki primijenjeni filtar pojavljuje se kao oznaka iznad popisa, na primjer tim, osoba kojoj je dodijeljeno, račun, kontakt, faza ili vaša pretraga. Uklonite oznaku da proširite popis. Kad ništa ne odgovara, vidite <strong>Nema razgovora za ovaj prikaz.</strong>",
+      "Ako odaberete jedan račun pod <strong>Računi</strong>, njegova adresa pojavljuje se iznad popisa uz <strong>Postavke kanala</strong>. Vaš redoslijed pamti se u ovom pregledniku."
+    ]
+  },
+  "newMessage": {
+    "title": "Pišite kupcu koji nije prvi napisao",
     "text": [
-      "U izborniku <strong>Financije › Moja plaća i troškovi › Moji podaci</strong> potvrdite svoj identitet da biste pregledali svoje trenutne podatke obračuna plaća. Odaberite <strong>Prijavi promjenu za obračun plaća</strong>, odaberite kategoriju i pošaljite zahtjev. Provjerite ishod pod <strong>Zahtjevi za promjenu</strong>. Osoblje obračuna plaća može pregledati te zahtjeve u odjeljku <strong>Zaposlenici na platnom popisu</strong>.",
-      "U zahtjevu opišite što treba promijeniti i navedite datum stupanja na snagu ako ga znate. Zahtjev možete povući dok je na čekanju."
+      "Gumb na vrhu popisa pristigle pošte glasi <strong>Nova e-pošta</strong> ili <strong>Nova tekstualna poruka</strong>, ili <strong>Nova poruka</strong> kad vaš tim može slati oboje. Pojavljuje se kad račun e-pošte ili broj za tekstualne poruke u vašem timu može slati. Da biste koristili određeni, prvo ga odaberite pod <strong>Računi</strong>."
+    ],
+    "steps": [
+      "Za e-poštu odaberite <strong>Od</strong>, upišite <strong>Adresa e-pošte</strong>, <strong>Predmet</strong> i <strong>Poruka</strong>, dodajte datoteke ako trebate i pritisnite <strong>Pošalji</strong>.",
+      "Za tekstualnu poruku odaberite <strong>Od</strong>, upišite <strong>Broj mobitela</strong> s pozivnim brojem države, na primjer +44 7700 900123, napišite <strong>Poruka</strong> (do 1,600 znakova) i pritisnite <strong>Pošalji</strong>. Tim to plaća iz svojih unaprijed plaćenih kredita."
+    ],
+    "after": [
+      "Razgovor je vaš čim se pošalje. Ono što ste upisali čuva se kao nacrt do tada.",
+      "Ako nema dovoljno unaprijed plaćenih kredita, dodajte kredit i pokušajte ponovno. Ako kupac već ima razgovor, ništa se ne šalje i umjesto toga možete otvoriti taj razgovor.",
+      "Za postavljanje pošiljatelja pogledajte <emailAddresses>adrese e-pošte</emailAddresses> i <phoneNumbers>telefonske brojeve</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Odaberite kanal, dodajte datoteke i provjerite isporuku",
+    "items": [
+      "Redak iznad okvira za odgovor glasi <strong>Od</strong> i račun s kojeg odgovor ide. Kad je kupac pisao na više kanala, otvorite taj redak za izbor; počinje s kanalom koji je kupac najnovije koristio.",
+      "<strong>Priloži datoteke</strong> dostupno je za e-poštu i Facebook. Instagram i tekstualne poruke ovdje ne primaju priložene datoteke.",
+      "Neki kanali ograničavaju koliko poruka može biti duga. Brojač se pojavljuje kako se približavate granici.",
+      "Ispod svake poruke koju ste poslali vidite <strong>Čeka slanje</strong>, <strong>Šalje se</strong>, <strong>Poslano</strong>, <strong>Isporučeno</strong>, <strong>Pregledano</strong>, <strong>Isporuka nije potvrđena</strong> ili <strong>Slanje nije uspjelo</strong>, koliko kanal to prijavljuje. E-pošta ne daje potvrdu isporuke, pa se prikazuje kao poslano.",
+      "Ako isporuka nije potvrđena, pritisnite <strong>Provjeri isporuku</strong> ispod okvira za odgovor. Provjera ponovno čita stanje bez slanja druge kopije. Ako slanje nije uspjelo, prikazuje se razlog, a <strong>Uredi i pokušaj ponovno</strong> vraća poruku u okvir.",
+      "Pritisnite Ctrl i Enter, odnosno Command i Enter na Macu, za slanje."
+    ]
+  },
+  "salesStages": {
+    "title": "Imenujte svoje faze prodaje",
+    "text": [
+      "Administratori tima postavljaju faze pod <strong>Administracija</strong> › <strong>Clients</strong> › <strong>Zapisi o klijentima</strong> › <strong>Životni ciklus prodaje</strong>. Svi ostali ih mogu čitati. Faze zapisane na zapisima u vašem CRM-u zaseban su popis; pogledajte <crm>vodič za CRM</crm>."
+    ],
+    "steps": [
+      "Za svaku fazu postavite <strong>Naziv faze</strong>, <strong>Boju</strong>, <strong>Izgled</strong> i <strong>Kada koristiti ovu fazu</strong>. Posljednje je ono što agent čita kad odlučuje u kojoj je fazi odnos.",
+      "Upotrijebite <strong>Pomakni gore</strong> i <strong>Pomakni dolje</strong> za redoslijed faza, a <strong>Dodaj fazu</strong> za novu.",
+      "Za ukidanje faze pritisnite <strong>Arhiviraj fazu</strong> i odaberite <strong>Premjesti trenutne dodjele u</strong> ili <strong>Arhiviraj samo ako se ne koristi</strong>. <strong>Nije kontaktiran</strong> i <strong>Kontaktiran · Hladan</strong> ne mogu se arhivirati.",
+      "Pritisnite <strong>Spremi promjene</strong>. Ako je drugi administrator u međuvremenu promijenio faze, možete ponovno primijeniti svoj tekst ili zadržati postojeće postavke."
+    ]
+  },
+  "phones": {
+    "title": "Koristite Clients u aplikacijama za telefon",
+    "items": [
+      "Na iPhoneu, iPadu i Androidu Clients se otvara kao izvorni zasloni, uključujući Nadzornu ploču, Pristiglu poštu, Odlaznu poštu, kontakte, tvrtke, newslettere, obrasce za kontakt, Outreach, poštu i kalendar.",
+      "Dodirnite tri točke pored sandučića u izborniku Clients da otvorite njegove postavke."
     ]
   }
 }

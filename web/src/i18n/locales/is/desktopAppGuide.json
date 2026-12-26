@@ -1,0 +1,179 @@
+{
+  "title": "Notaðu Nessie Desktop á Mac eða Windows tölvu",
+  "summary": "Settu upp Nessie skjáforritið, sjáðu hvað það bætir við vafrann og uppfærðu, dreifðu eða fjarlægðu það.",
+  "navLabel": "Skjáforrit",
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Nessie Desktop er Nessie í sérstökum glugga á tölvunni þinni. Þú skráir þig inn í sama teymi og sérð sömu samtöl, umboðsmenn, skjöl og töflur og í vafranum.",
+      "Það bætir við nokkru sem vafraflipi getur ekki gert, og það getur látið umboðsmenn vinna á tölvunni sem það er sett upp á."
+    ]
+  },
+  "adds": {
+    "title": "Það sem það bætir við vafrann",
+    "items": [
+      "<nessie>Nessie Computer fylgir með</nessie>, svo þú þarft ekki að sækja neitt annað til að tengja þessa tölvu.",
+      "<strong>Opna vafra á þessu tæki</strong> í aðgangsvalmyndinni þinni opnar <browser>vafra á tölvunni þinni sem umboðsmenn geta notað</browser>.",
+      "<dictation>Nessie Dictation</dictation> breytir töluðu ensku í texta á tölvunni þinni.",
+      "Skjöl <documents>opnast í sínum eigin gluggum</documents>.",
+      "Á Mac er það með sínar eigin <menus>valmyndarskipanir</menus> og <alerts>tilkynningar</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Sæktu forritið af <download>niðurhalssíðunni</download>. Það er gert fyrir:"
+    ],
+    "items": [
+      "Macs með Apple silicon sem keyra macOS 15 eða nýrra.",
+      "64 bita Windows tölvur."
+    ],
+    "after": [
+      "Það er ekkert skjáforrit fyrir Intel Mac eða Linux. Nessie virkar í vafranum þar."
+    ]
+  },
+  "mac": {
+    "title": "Settu það upp á Mac",
+    "steps": [
+      "Á <download>niðurhalssíðunni</download>, sæktu Nessie fyrir Mac.",
+      "Opnaðu skrána sem þú sóttir og dragðu Nessie í Forrit möppuna þína.",
+      "Opnaðu Nessie úr Forritum og skráðu þig inn. Innskráningin opnast í venjulega vafranum þínum og skilar þér aftur í forritið."
+    ],
+    "after": [
+      "Ef þú lokaðir vafranum eða skiptir um skoðun skaltu velja <strong>Hætta við innskráningu</strong> í forritinu og byrja upp á nýtt."
+    ]
+  },
+  "windows": {
+    "title": "Settu það upp á Windows",
+    "steps": [
+      "Á <download>niðurhalssíðunni</download>, sæktu Nessie fyrir Windows.",
+      "Keyrðu skrána sem þú sóttir. Hún setur Nessie upp fyrir þinn eigin Windows aðgang og þarf ekki stjórnandaréttindi.",
+      "Opnaðu Nessie og skráðu þig inn. Innskráningin opnast í venjulega vafranum þínum og skilar þér aftur í forritið."
+    ]
+  },
+  "menus": {
+    "title": "Valmyndarskipanir á Mac",
+    "text": [
+      "Valmyndirnar efst á skjánum innihalda þessar skipanir:"
+    ],
+    "items": [
+      "<strong>Verkfæri</strong>, inni í <strong>Nessie</strong> valmyndinni: <strong>Dictation</strong> og <strong>Opna vafra</strong>.",
+      "<strong>Gluggi</strong>: <strong>Opna vafra</strong>.",
+      "<strong>Mail</strong>: <strong>Nýr tölvupóstur</strong>, <strong>Svara</strong>, <strong>Svara öllum</strong>, <strong>Áfram</strong>, <strong>Geyma</strong>, <strong>Merkja ólesið</strong> og <strong>Fáni</strong>, hver með flýtilykli sýndum við hliðina. Þær virka á meðan aðalglugginn í Nessie er fremstur."
+    ],
+    "after": [
+      "Nessie Desktop hefur ekkert eigið tákn nálægt Windows klukkunni eða meðal táknanna hægra megin á Mac valmyndastikunni. Tákn með plús þar tilheyrir <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Tengdu þessa tölvu fyrir umboðsmennina þína",
+    "text": [
+      "Umboðsmenn hafa enga eigin tölvu. Nessie Desktop inniheldur það sem þarf til að þeir geti notað þína. Þú ákveður hvaða teymi og fólk getur notað hana. Skrefin eru ólík á Mac og Windows."
+    ]
+  },
+  "companionMac": {
+    "title": "Á Mac",
+    "steps": [
+      "Í Nessie Desktop, opnaðu <strong>Computers</strong> og veldu <strong>Add a computer</strong>.",
+      "Veldu <strong>Já, það er uppsett</strong>, síðan <strong>Bæta þessari vél við? Opna Nessie Computer</strong>.",
+      "Í Nessie Computer, veldu <strong>Bæta við öðru teymi</strong>. Þá birtist átta stafa kóði.",
+      "Ýttu á <strong>Afrita</strong>, límdu kóðann inn í Nessie og fylgdu skrefunum til að <strong>Tengja</strong>."
+    ],
+    "after": [
+      "Nessie Computer er staðurinn þar sem þú velur möppurnar, forritin og vefsíðurnar sem umboðsmenn mega nota. Sjá <setup>tengingu teymis</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Á Windows",
+    "steps": [
+      "Í Nessie Desktop, opnaðu <strong>Computers</strong> og veldu <strong>Add a computer</strong>.",
+      "Veldu <strong>Connect this computer</strong>.",
+      "Veldu möppuna sem umboðsmenn mega lesa.",
+      "Þegar Nessie segir <strong>Computer connected</strong>, veldu <strong>Halda áfram</strong> og ákveddu hver annar getur notað hana."
+    ],
+    "after": [
+      "Tölva tengd á þennan hátt virkar aðeins meðan Nessie Desktop er í gangi. Eftir að þú lokar og opnar forritið aftur skaltu opna tölvuna í <strong>Computers</strong>, velja <strong>Ræsa eða stöðva Nessie Computer á þessu tæki</strong> og síðan <strong>Ræsa tölvu</strong>.",
+      "Fyrir tölvu sem á að vera tiltæk áfram, eða til að leyfa forrit og fleiri möppur, settu upp <setup>Nessie Computer</setup> og tengdu hana í staðinn."
+    ]
+  },
+  "browser": {
+    "title": "Opnaðu vafra sem umboðsmenn þínir geta notað",
+    "steps": [
+      "Veldu myndina þína til að opna aðgangsvalmyndina.",
+      "Veldu <strong>Opna vafra á þessu tæki</strong>."
+    ],
+    "after": [
+      "<browser>Vafrar</browser> útskýrir hvernig þú velur vafra fyrir umboðsmann og hvað hann getur gert þar."
+    ]
+  },
+  "dictation": {
+    "title": "Dikteraðu á þessari tölvu",
+    "text": [
+      "Opnaðu aðgangsvalmyndina og veldu <strong>Nessie Dictation</strong>. Á Mac geturðu líka valið <strong>Dictation</strong> úr <strong>Verkfæri</strong> í <strong>Nessie</strong> valmyndinni. Uppsetning, flýtilyklar og persónuvernd eru í <dictation>diktun á tölvunni þinni</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Skjöl í sínum eigin gluggum",
+    "text": [
+      "Þegar þú opnar skjal úr skjalavafranum opnast það í sérstökum glugga, svo þú getur haft það við hliðina á samtali eða töflu. Möppur opnast áfram í aðalglugganum. Í vafra opnast skjalið í staðinn við hliðina á listanum."
+    ]
+  },
+  "alerts": {
+    "title": "Tilkynningar á Mac",
+    "steps": [
+      "Í Nessie Desktop, opnaðu <strong>Stillingarnar þínar</strong>, síðan <strong>Notifications</strong>.",
+      "Kveiktu á <strong>Push enabled</strong> og leyfðu beiðnina frá macOS.",
+      "Ef ekkert berst skaltu athuga að Nessie sé leyft undir <strong>Kerfisstillingar</strong> → <strong>Notifications</strong> á Mac-tölvunni þinni."
+    ],
+    "after": [
+      "Talan á Nessie tákninu í Dock telur ólesin skilaboð, úthlutuð verkefni og birta þekkingu. Tilkynningar og talan hætta að uppfærast þegar þú hættir í forritinu."
+    ]
+  },
+  "updates": {
+    "title": "Haltu því uppfærðu",
+    "text": [
+      "Breytingar á Nessie sjálfu berast í forritið á sama hátt og í vafrann: þegar forritið endurhleðst.",
+      "Forritið hefur líka sínar eigin útgáfur. Þegar það finnur nýrri útgáfu spyr það <strong>Uppfæra Nessie?</strong> Veldu <strong>Uppfæra núna</strong>, <strong>Minna mig á á morgun</strong> eða <strong>Sleppa þessari útgáfu</strong>. Uppfærsla endurræsir forritið.",
+      "Þú getur líka sótt nýjustu útgáfuna af <download>niðurhalssíðunni</download> og sett hana upp yfir þá sem þú átt. Forrit sem var sett upp úr MSI skránni uppfærir sig ekki sjálft."
+    ]
+  },
+  "deploy": {
+    "title": "Settu það upp fyrir fyrirtæki",
+    "text": [
+      "Fyrir Windows býður <download>niðurhalssíðan</download> upp á MSI skrá fyrir hugbúnaðardreifingartól, svo kerfisstjóri geti sett Nessie upp á mörgum tölvum.",
+      "Dreifingartólið þitt þarf líka að skila nýrri útgáfum, því MSI uppsetningin uppfærir sig ekki sjálf."
+    ]
+  },
+  "remove": {
+    "title": "Fjarlægðu það",
+    "steps": [
+      "Ef þú tengdir þessa tölvu, opnaðu hana í <strong>Computers</strong> og veldu fyrst <strong>Remove from Nessie</strong>. Að fjarlægja forritið eitt og sér tekur tölvuna ekki úr Nessie.",
+      "Hættu í Nessie.",
+      "Á Mac, dragðu Nessie úr Forritum í Ruslið. Á Windows, fjarlægðu Nessie af listanum yfir uppsett forrit í Stillingum Windows."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Forritið sem þú vinnur í, uppsett á Mac eða Windows tölvu."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Hlutinn sem gerir umboðsmönnum kleift að nota tölvu. Hann fylgir með Nessie Desktop og er líka sérstakt forrit fyrir tölvur þar sem þú þarft ekki Nessie sjálft."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Tegund Windows uppsetningarskrár sem dreifingartól fyrirtækja geta sett upp fyrir þig."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Gögn teymisins þíns virka eins og í vafranum. Teymið sem þú hefur valið ræður því hvað þú sérð.",
+      "Niðurhölin fyrir Mac og Windows eru undirrituð af UnlikeOtherAI s.r.o., og Mac forritið er yfirfarið af Apple."
+    ]
+  }
+}

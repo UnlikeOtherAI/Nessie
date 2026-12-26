@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Ein Kontaktformular lässt Personen über Ihre Website, eine App oder einen Link an Ihr Team schreiben. Jede Nachricht wird in Nessie aufbewahrt, der Absender wird in Ihr CRM und in die eigene Liste des Formulars aufgenommen, und ein Team-Postfach kann darüber informiert werden."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "<strong>Kunden</strong> › <strong>Kontakte</strong> › <strong>Kontaktformulare</strong> listet die Formulare des Teams auf, mit <strong>Neues Kontaktformular</strong> oben.",
+      "Jedes Formular hat drei Reiter: <strong>Formular</strong>, <strong>Auf Ihrer Website einbinden</strong> und <strong>Nachrichten</strong>.",
+      "Ein Formular, das auf einer Website live ist, wird auch unter <strong>Kanäle</strong> aufgelistet, solange <strong>Unter Kanäle anzeigen</strong> eingeschaltet ist."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Alle im Team können die Formulare des Teams erstellen und ändern.",
+      "Um per E-Mail über Nachrichten informiert zu werden und die Marketing-Bestätigung zu senden, verbinden Sie ein Team-Postfach. Siehe <email>Firmen-E-Mail-Adressen</email>.",
+      "Damit Absender in Ihr CRM aufgenommen werden, braucht Ihr Team sein CRM. Ohne es bleibt die Nachricht trotzdem erhalten. Siehe <crm>Kontakte und das CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Ein Formular erstellen",
+    "steps": [
+      "Drücken Sie <strong>Neues Kontaktformular</strong>.",
+      "Geben Sie ihm einen <strong>Namen</strong> für Ihr Team, wählen Sie <strong>Personen kommen in</strong> (eine eigene neue Liste oder die Liste eines anderen Kontaktformulars) und die <strong>Sprache</strong>, dann drücken Sie <strong>Formular erstellen</strong>.",
+      "Schreiben Sie auf dem Reiter <strong>Formular</strong>, was das Formular sagt: den Titel, die Zeile unter dem Titel, die Schaltfläche und die Worte, die nach dem Senden erscheinen. Eine leere Einstellung verwendet die Worte, die grau angezeigt werden.",
+      "Legen Sie die <strong>Felder</strong> fest. Wählen Sie <strong>Feld hinzufügen…</strong>, geben Sie jedem Feld eine <strong>Bezeichnung</strong> und eine <strong>Art</strong>, markieren Sie es als <strong>Erforderlich</strong>, wenn es beantwortet werden muss, und verschieben Sie Felder nach oben oder unten.",
+      "Wählen Sie unter <strong>Dieses Postfach benachrichtigen</strong>, wer für jede Nachricht eine E-Mail bekommt, oder lassen Sie <strong>Niemand wird benachrichtigt</strong> stehen.",
+      "Wählen Sie unter <strong>Die Person kommt auf</strong> die Dankesseite von Nessie oder eine Seite Ihrer Website. Das gilt, wenn Ihre Website das Formular direkt absendet.",
+      "Prüfen Sie die <strong>Vorschau</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Die Felder wählen",
+    "text": [
+      "Das sind die Arten von Feldern:"
+    ],
+    "items": [
+      "<strong>E-Mail</strong>, die E-Mail-Adresse des Absenders.",
+      "<strong>Text</strong> und <strong>Nachricht</strong>, eine einzeilige Antwort oder eine längere Notiz.",
+      "<strong>Smartphone</strong>.",
+      "<strong>Auswahlliste</strong> und <strong>Optionsfelder</strong>, eine Auswahl aus Ihren Optionen. Schreiben Sie eine Option pro Zeile.",
+      "<strong>Kontrollkästchen</strong> und <strong>Mehrere Kontrollkästchen</strong>.",
+      "<strong>Marketing-Kontrollkästchen</strong>, das um Zustimmung zum Versand von Marketing bittet."
+    ],
+    "after": [
+      "<strong>Gespeichert in</strong> nennt das CRM-Feld, in das eine Antwort geschrieben wird. Ein Feld kann auch <strong>Nur bei der Nachricht</strong> aufbewahrt werden."
+    ]
+  },
+  "consent": {
+    "title": "Um Marketing-Zustimmung bitten",
+    "text": [
+      "Das Marketing-Kontrollkästchen ist nie verpflichtend. Eine Nachricht an Sie ist keine Zustimmung zu Marketing, daher füllt ein Formular nur Listen, die eine Zustimmung verlangen.",
+      "Wer das Kästchen ankreuzt, bekommt eine Bestätigungs-E-Mail. Kampagnen an die Liste erreichen diese Person erst, nachdem sie deren Link gedrückt hat. Drückt sie ihn nicht innerhalb von 30 Tagen, zeigt die Nachricht <strong>Nie bestätigt</strong>."
+    ]
+  },
+  "install": {
+    "title": "Das Formular auf Ihrer Website einbinden",
+    "steps": [
+      "Öffnen Sie das Formular und wählen Sie <strong>Auf Ihrer Website einbinden</strong>.",
+      "Drücken Sie unter <strong>Einbettungscode</strong> auf <strong>Code kopieren</strong> und fügen Sie ihn auf Ihrer Website dort ein, wo das Formular erscheinen soll.",
+      "Oder teilen Sie den <strong>Link zum Formular</strong>; er öffnet das Formular auf einer eigenen Seite. Das passt zu einer App, einer Nachricht oder einem QR-Code.",
+      "Wenn ein Entwickler oder ein Coding-Assistent die Arbeit macht, drücken Sie <strong>Anleitung kopieren</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Was der Besucher sieht",
+    "text": [
+      "Der Besucher füllt Ihre Felder aus und drückt Ihre Schaltfläche. Danach zeigt das Formular Ihre Worte nach dem Senden anstelle der Felder. Ein einfaches Formular, das von Ihrer eigenen Website abgeschickt wird, sendet die Daten an die Dankesseite von Nessie oder an die Seite, die Sie gewählt haben.",
+      "Ist ein Pflichtfeld leer oder die E-Mail-Adresse ungültig, sagt das Formular das. Kommen zu viele Nachrichten von einer Adresse, bittet es, es später noch einmal zu versuchen.",
+      "Um Bots abzuhalten, hat jedes Formular ein verborgenes Fallenfeld, eine Prüfung, die der Browser selbst durchführt, und Grenzen dafür, wie oft ein Ort senden kann."
+    ]
+  },
+  "messages": {
+    "title": "Die Nachrichten lesen",
+    "steps": [
+      "Öffnen Sie das Formular und wählen Sie <strong>Nachrichten</strong>.",
+      "Suchen Sie oder nutzen Sie <strong>Anzeigen</strong>, um <strong>Alle</strong>, <strong>Ungelesen</strong> oder <strong>Marketing gewünscht</strong> aufzulisten.",
+      "Drücken Sie auf eine Nachricht. Von dort aus können Sie <strong>Per E-Mail antworten</strong>, im CRM <strong>Datensatz öffnen</strong> oder <strong>Nachricht löschen</strong>."
+    ],
+    "after": [
+      "Das Löschen einer Nachricht entfernt sie für alle. Der CRM-Datensatz und sein Platz auf der Liste bleiben erhalten.",
+      "Die E-Mail an Ihr Team-Postfach führt jede Antwort auf, und eine Antwort darauf schreibt an die Person."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Nimmt Nachrichten an",
+        "meaning": "Das Formular funktioniert."
+      },
+      {
+        "term": "Nimmt keine Nachrichten an",
+        "meaning": "Die Liste des Formulars wurde gelöscht. Wählen Sie auf dem Reiter <strong>Formular</strong> eine andere Liste."
+      },
+      {
+        "term": "Bestätigung gesendet",
+        "meaning": "Die Person hat das Marketing-Kästchen angekreuzt und noch nicht bestätigt."
+      },
+      {
+        "term": "Marketing bestätigt",
+        "meaning": "Die Person hat per E-Mail bestätigt."
+      },
+      {
+        "term": "Nie bestätigt",
+        "meaning": "Die Bestätigung wurde nicht rechtzeitig gedrückt."
+      },
+      {
+        "term": "Wegwerfadresse",
+        "meaning": "Die Adresse stammt von einem Dienst für temporäre E-Mail."
+      },
+      {
+        "term": "Ungewöhnlich schnell gesendet",
+        "meaning": "Das Formular wurde schneller ausgefüllt, als ein Mensch es normalerweise tut."
+      },
+      {
+        "term": "Mehrfach gesendet",
+        "meaning": "Dieselbe Adresse hat innerhalb des letzten Tages schon an die Kontaktformulare des Teams geschrieben."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein Team kann bis zu 50 Kontaktformulare haben.",
+      "Eine einzeilige Antwort darf bis zu 500 Zeichen lang sein, eine Nachricht bis zu 5.000.",
+      "Nachrichten werden nach einem Jahr gelöscht. Die CRM-Datensätze bleiben erhalten.",
+      "Das Löschen eines Formulars stoppt es auf Ihrer Website und unter seinem Link und löscht seine Nachrichten. Personen, die schon auf seiner Liste stehen, bleiben dort.",
+      "Um stattdessen Newsletter-Anmeldungen zu sammeln, nutzen Sie ein Anmeldeformular. Siehe <newsletters>Newsletter</newsletters>."
+    ]
+  }
+}

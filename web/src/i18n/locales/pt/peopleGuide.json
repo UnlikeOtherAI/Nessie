@@ -56,7 +56,7 @@
       "title": "Onde encontrar",
       "items": [
         "<strong>Admin</strong> na barra da esquerda → <strong>Pessoas</strong>.",
-        "<strong>Admin</strong> → <strong>Visão geral</strong>: quando há convites à espera, a respetiva linha abre Pessoas em <strong>Convites pendentes</strong>."
+        "<strong>Admin</strong> → <strong>Pessoas</strong> → <strong>Visão geral</strong> em <strong>Pessoas e organização</strong>: quando há convites à espera, a respetiva linha abre Pessoas em <strong>Convites pendentes</strong>."
       ],
       "after": [
         "A página mostra sempre a equipa em que está a trabalhar. Para ver as pessoas de outra equipa, mude para essa equipa com o seletor de equipas e volte a abrir Pessoas."
@@ -142,6 +142,8 @@
       "items": [
         "<strong>Proprietário</strong> e <strong>Administrador</strong> são funções de gerenciamento. Proprietários e administradores da organização podem administrar a organização e, no faturamento hospedado, gerenciar seus pagamentos. Uma função de gerenciamento de equipe aplica-se a essa equipe.",
         "<strong>Membro</strong> é a função comum de quem trabalha na equipe. <strong>Visualizador</strong>, quando oferecido, concede um acesso mais limitado.",
+        "Os proprietários e administradores da organização têm as mesmas permissões de gestão. Só o proprietário pode <handOver>transferir a propriedade</handOver>. O proprietário não pode ser removido, desativado nem receber outra função de forma normal.",
+        "Um <strong>Convidado</strong> é alguém de fora da equipa que trabalha apenas em projetos escolhidos. Veja <guests>Convidar um convidado</guests>.",
         "As equipes <strong>Em toda a organização</strong> incluem todas as pessoas da organização, inclusive membros futuros. Seus proprietários e administradores vêm da organização, portanto Pessoas não tem uma lista de membros separada para essa equipe."
       ],
       "after": [
@@ -377,8 +379,95 @@
     },
     "enterprise": {
       "title": "Usar um endereço próprio para a equipa",
+      "text": [
+        "Os proprietários e administradores da organização podem apontar um domínio que possuam para uma equipa, numa Nessie que autentica pessoas com a UnlikeOtherAI. Veja <ownAddress>Usar o endereço próprio da sua equipa</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemas de início de sessão",
+      "text": [
+        "Quando a Nessie o desconecta ou não o deixa entrar, a mensagem indica o motivo."
+      ],
+      "terms": [
+        {
+          "term": "Este dispositivo foi desconectado",
+          "meaning": "Alguém terminou esta sessão, talvez você a partir de outro dispositivo. Inicie sessão novamente. Veja <sessions>Terminar sessão num dispositivo</sessions>."
+        },
+        {
+          "term": "Não foi possível confirmar o seu acesso a esta equipa",
+          "meaning": "O serviço de início de sessão não conseguiu confirmar o seu acesso. Inicie sessão novamente."
+        },
+        {
+          "term": "O seu acesso a esta organização foi desativado",
+          "meaning": "Peça a um dos seus proprietários ou administradores que o reative, ou inicie sessão com outra conta."
+        },
+        {
+          "term": "Já não é membro desta organização",
+          "meaning": "O seu serviço de início de sessão já não o indica como membro. Peça a um proprietário ou administrador da organização."
+        },
+        {
+          "term": "O início de sessão foi cancelado, ou o início de sessão expirou",
+          "meaning": "Comece o início de sessão de novo."
+        },
+        {
+          "term": "O acesso a esta equipa não foi concedido",
+          "meaning": "Peça ao administrador da equipa."
+        },
+        {
+          "term": "Não é possível verificar agora o acesso à equipa, ou o serviço de início de sessão não respondeu",
+          "meaning": "Aguarde um momento e tente novamente."
+        },
+        {
+          "term": "Esta equipa exige outra verificação de início de sessão",
+          "meaning": "Inicie sessão novamente nessa equipa."
+        },
+        {
+          "term": "Já não tem sessão iniciada neste dispositivo",
+          "meaning": "Adicione a conta novamente com <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Se a mensagem disser que a aplicação não consegue concluir o início de sessão da sua organização, abra a ligação de início de sessão da sua organização num browser."
+      ]
+    },
+    "approval": {
+      "title": "Convites à espera de aprovação",
+      "text": [
+        "Algumas organizações exigem que um administrador aprove um convite. Nesse caso, aparece <strong>A aguardar aprovação de um administrador da organização.</strong> e não pode ser reenviado nem cancelado a partir da Nessie.",
+        "A aprovação é dada no seu fornecedor de início de sessão, não na Nessie. A página <strong>Visão geral</strong> mostra quantos convites estão a aguardá-la."
+      ]
+    },
+    "handOver": {
+      "title": "Transferir a propriedade",
+      "text": [
+        "Só o proprietário pode fazer isto, e apenas para uma pessoa ativa."
+      ],
       "steps": [
-        "Em Admin → Enterprise, guarde o domínio, adicione os registos DNS apresentados e teste o DNS. O endereço original da equipa continua a funcionar."
+        "Abra <strong>Admin</strong> → <strong>Pessoas</strong> → <strong>Todos na organização</strong>.",
+        "Abra a pessoa que vai passar a ser a proprietária e carregue em <strong>Transferir a propriedade</strong>.",
+        "Leia a pergunta e carregue novamente em <strong>Transferir a propriedade</strong>."
+      ],
+      "after": [
+        "A pessoa passa a ser a proprietária da organização. Você passa a ser <strong>Admin</strong> e mantém o mesmo acesso de gestão."
+      ]
+    },
+    "notConnected": {
+      "title": "Uma equipa que não está ligada",
+      "text": [
+        "Se uma equipa já não estiver ligada ao seu fornecedor de início de sessão, os seus membros não podem ser listados e a equipa não pode ser aberta. Iniciar sessão novamente não ajuda.",
+        "Não existe nenhum botão na Nessie para a voltar a ligar. Um administrador tem de recriar a equipa no seu fornecedor de início de sessão."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Gerir o acesso automático",
+      "items": [
+        "Desative <strong>Adicionar pessoas automaticamente</strong> para pausar todos os domínios de uma vez. Confirme com <strong>Pausar a adição de pessoas</strong>.",
+        "Um domínio mostra <strong>A aguardar DNS</strong>, <strong>Verificado — ainda não ativo</strong>, <strong>Ativo</strong>, <strong>Em pausa</strong> ou <strong>Libertado</strong>. Não podem ser usados os fornecedores de correio pessoal, e cada subdomínio é verificado em separado.",
+        "Se um registo DNS deixar de funcionar, carregue em <strong>Emitir um novo registo</strong>.",
+        "Carregue em <strong>Adicionar pessoas que já estão aqui</strong> para acrescentar as pessoas correspondentes que entraram antes. A execução mostra quantas foram verificadas, correspondidas, adicionadas, já tinham acesso ou falharam. <strong>Parar a adição</strong> termina-a e <strong>Executar de novo</strong> repete-a.",
+        "Se o seu fornecedor de início de sessão deixar de aceitar o administrador que configurou um domínio, carregue em <strong>Reautorizar</strong> seguido do nome da equipa.",
+        "<strong>Remover domínio</strong> para a regra. As pessoas mantêm o acesso, e pode voltar a adicionar o domínio.",
+        "Um administrador de uma equipa pode ativar <strong>Adicionar pessoas deste domínio a esta equipa</strong>."
       ]
     }
   }

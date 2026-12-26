@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du skriver en opgave for en lille ændring på en cafés hjemmeside, lader en agent starte en kodesession for den på din computer og gennemgår den pull request, der kommer tilbage. Du starter selv sessionen fra projektets kanal, så du ser hvert trin, før du lader en agent arbejde på opgaver uden tilsyn."
+    ],
+    "items": [
+      "En computer, du selv ejer, forbundet til teamet, med caféens websites repository på. Se <computer>Forbind en Nessie Computer, og lad en agent bruge den</computer>.",
+      "<t3>T3 Code</t3> kørende på den computer, logget ind med Claude Code eller Codex, med repositoryet tilføjet som et projekt. Computeren skal også kunne pushe en branch og åbne en pull request på GitHub eller Forgejo.",
+      "Et projekt med et board, som du er medlem af, og som du kan redigere. Se <project>Planlæg arbejde på et board</project>.",
+      "En agent, der er delt med teamet, tilføjet til projektets <channels>kanal</channels> og tilladt på din computer under fanen <computers>Agenter</computers>. Denne vejledning kalder den <strong>CTO</strong>. Se <agent>Opret din første agent</agent>.",
+      "En verificeret repository-webhook i projektet. Nessie starter ikke en T3 Code-session uden den. Opsætning kræver en organisationsejer eller administrator og en eksisterende pull request knyttet til en opgave. Følg <repository>Send GitHub- eller Forgejo-gennemgange tilbage til en kodesession</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Skriv opgaven",
+    "steps": [
+      "Åbn projektets board, og tryk på <strong>Ny opgave</strong>. Vinduet for ny opgave åbnes.",
+      "Skriv <strong>Tilføj åbningstiderne for søndag</strong> i <strong>Titel</strong>.",
+      "Skriv i <strong>Beskrivelse</strong>: »Vis 10:00 til 16:00 for søndag på siden med åbningstider. Behold hverdagens tider, som de er.«",
+      "Tryk på <strong>Opret opgave</strong>. Opgaven vises på boardet med et nummer, der består af dit projekts forkortelse og et løbenummer, fx <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Start arbejdet",
+    "steps": [
+      "Åbn projektets kanal, og tryk på knappen <strong>Kør på en computer</strong> i beskedfeltet. Et vindue med samme navn åbnes.",
+      "Under <strong>Agent</strong> vælges <strong>CTO</strong>. Under <strong>Hvad den må</strong> vælges <strong>Lokale apps på denne computer</strong>, og under <strong>Computer</strong> vælges <strong>Privat computer</strong>.",
+      "Skriv i <strong>Instruktion</strong>: »Læs opgave CAF-1. Start en T3 Code-session i caféens websites repository for at lave ændringen, kør testene og åbn en pull request, der nævner CAF-1. Fortæl mig adressen på pull requesten.« Brug dit eget opgavenummer.",
+      "Tryk på <strong>Start computerkørsel</strong>. Din instruktion vises i kanalen, og agenten svarer, når den har startet sessionen."
+    ]
+  },
+  "follow": {
+    "title": "3. Følg kodesessionen",
+    "steps": [
+      "Åbn <strong>Dev</strong> i sidemenuen, og tryk på <strong>T3 Sessions</strong> i dens menu. Den nye session står på listen, navngivet efter projektet og arbejdet.",
+      "Åbn sessionen. Du ser de instruktioner, den har fået, hvad kodeagenten skrev, og hvert værktøj den kørte. Vent, til den melder pull requesten."
+    ],
+    "after": [
+      "Hvis sessionen beder om godkendelse eller en hemmelighed, åbnes den i T3 Code, og du svarer der. For at give den flere instruktioner skrives i beskedfeltet, og <strong>Send</strong> trykkes."
+    ]
+  },
+  "review": {
+    "title": "4. Gennemgå pull requesten",
+    "steps": [
+      "Åbn pull requesten på den adresse, agenten eller sessionen gav dig, på GitHub eller Forgejo. Læs de ændrede filer og resultaterne af dets kontroller.",
+      "Hvis noget skal ændres, sendes sessionen en besked om, hvad, og derefter venter du på, at den pusher igen. Når du er tilfreds, godkendes og flettes pull requesten.",
+      "Åbn opgaven på boardet, indsæt pull requestens adresse i kommentarfeltet, og tryk på <strong>Send</strong>. Træk derefter opgaven til <strong>Færdig</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Det virkede, hvis den flettede pull request viser søndagens tider og nævner din opgave, og opgaven står under <strong>Færdig</strong>."
+    ],
+    "items": [
+      "Agenten siger, at du skal verificere og aktivere en repository-webhook. Webhooken fra listen øverst mangler eller er sat på pause. Følg <repository>webhook-trinene</repository>, og vælg <strong>Genoptag</strong> på triggeren.",
+      "Agenten siger, at T3 Code ikke kører, eller at den ikke kan finde en checkout. Åbn T3 Code på computeren, kontrollér at repositoryet er et af dets projekter, og tryk på <strong>Kør på en computer</strong> igen."
+    ]
+  },
+  "next": {
+    "title": "Det næste",
+    "items": [
+      "<devTickets>Følg arbejdet med opgaver i Dev</devTickets>.",
+      "<unattended>Lad en agent arbejde på opgaver, mens du er væk</unattended>.",
+      "<factory>Opsæt en arbejdsgang med uafhængig gennemgang</factory>."
+    ]
+  }
+}

@@ -127,5 +127,29 @@
     "after": [
       "Deze verplaatsingen hebben <strong>Lezen en schrijven</strong> nodig. Wanneer iemand een issue in GitHub sluit, verschijnt die onder <strong>Gesloten</strong>, ongeacht hoe die is gesloten of of die nog het voortgangslabel heeft."
     ]
+  },
+  "providers": {
+    "title": "Wat elke provider nodig heeft",
+    "text": [
+      "Welke knoppen je onder <strong>Account</strong> ziet, hangt af van hoe je Nessie is ingesteld. Jira en Trello verschijnen alleen wanneer het inloggen ervoor is ingesteld."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Log in, of plak een persoonlijk toegangstoken met de scopes die onder <before>Voordat je begint</before> staan. Kies onder <strong>Wat binnenhalen</strong> een repository of project."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Log in bij Jira. Kies onder <strong>Wat binnenhalen</strong> een project; de lijst toont de site en projectsleutel naast elke naam."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Log in bij Trello. Kies onder <strong>Wat binnenhalen</strong> een van je open borden."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Plak een <strong>Persoonlijke API-sleutel</strong>, of log in waar dat wordt aangeboden. Maak de sleutel in Linear aan onder Settings → Security & access. Geef hem Read om een team op een bord te kopiëren, of Read and Write als het verplaatsen van een kaart hier het issue moet verplaatsen. Kies onder <strong>Wat binnenhalen</strong> een team."
+      }
+    ]
   }
 }

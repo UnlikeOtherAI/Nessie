@@ -1,259 +1,23 @@
 {
-  "financePayrollSetup": {
-    "title": "Zaměstnavatelé a oddělení",
+  "finance": {
+    "title": "Finance mají vlastní průvodce",
     "text": [
-      "V nabídce Správa › Finance otevřete <strong>Zaměstnavatelé a oddělení</strong>. Nejprve vyberte zemi, pak zadejte údaje zaměstnavatele a výplatní den. Přidejte oddělení s nákladovými kódy. V části <strong>Mzdy</strong> nastavte platnost změn a zda musí schválit druhá osoba. Každá uzávěrka si ponechá své pravidlo schvalování.",
-      "Ve správě otevřete Finance › Přístup, vyberte člena týmu a zaškrtněte jeho mzdové role. Uložit je může pověřený správce týmu nebo správce platformy. U schvalovatele vyberte konkrétní či všechna oddělení. Roli odeberete zrušením zaškrtnutí a uložením.",
-      "<strong>Správce mezd</strong> připravuje mzdy. <strong>Schvalovatel mezd</strong> kontroluje mzdy v přidělených odděleních. Podle potřeby přidělte obě role a udělte samostatná oprávnění k dalším úkonům, například k exportu mezd. Pokud jste jediným správcem týmu, v nabídce Správa › Finance › Přístup › Mzdové role vyberte <strong>Vy</strong>. Pro přípravu výpočtu mezd zvolte <strong>Správce mezd</strong> a pro nastavení zaměstnavatelů a pravidel schvalování <strong>Nastavení mezd</strong>. Chcete-li výpočet sami schválit, vyberte také <strong>Schvalovatel mezd</strong> a zvolte <strong>Uložit roli</strong>. Před zahájením výpočtu v Nastavení financí › Mzdy › Schvalování vypněte možnost <strong>Musí schválit druhá osoba</strong>. Zobrazení sekce Finance samo o sobě nezpřístupní mzdy."
-    ]
-  },
-  "financePayrollTime": {
-    "title": "Pracovní doba a nepřítomnost",
-    "text": [
-      "V <strong>Finance › Mzdy › Pracovní doba a nepřítomnost</strong> vyberte výplatní období a osobu. Zaznamenejte odpracované hodiny nebo nepřítomnost za každý den. Před použitím záznamů ve mzdovém běhu je zkontrolujte a schvalte.",
-      "Vlastní pracovní dobu zaznamenáte v části <strong>Finance › Moje výplaty a výdaje › Pracovní doba a nepřítomnost</strong>.",
-      "Zvolte <strong>Importovat hodiny</strong> a vložte řádky nebo nahrajte soubor. Přiřaďte osobní číslo, datum a hodiny. Sloupce dalších hodin pojmenujte podle sjednaných sazeb. Zkontrolujte řádky a potvrďte import. V historii výplatního období najdete původní soubor a můžete vrátit import, pokud se údaje nezměnily. Sazbu nastavíte ve smlouvě zaměstnance pod <strong>Hodinové sazby a pracovní doba</strong>."
-    ]
-  },
-  "financePayrollImport": {
-    "title": "Importovat zaměstnance nebo částky",
-    "text": [
-      "V části <strong>Zaměstnanci ve mzdové evidenci</strong> zvolte <strong>Importovat zaměstnance</strong>. U částek od vašeho mzdového poskytovatele otevřete rozpracovaný výplatní běh a zvolte <strong>Importovat částky</strong>. Spárujte sloupce, zkontrolujte řádky a proveďte import.",
-      "V části <strong>Zaměstnanci ve mzdové evidenci › Importovat zaměstnance › Předchozí importy</strong> najdete původní soubor a můžete vrátit import, jehož záznamy se ještě nepoužily. Po importu otevřete záznam zaměstnance a propojte jej se členem vybraného týmu. Pozdější změny uděláte v části <strong>Mzda a smlouva</strong> volbou <strong>Změnit člena týmu</strong>.",
-      "Při kontrole řádku importu, který zakládá novou osobu, můžete vybrat člena aktuálního týmu a propojit jeho přihlášení."
-    ]
-  },
-  "financePayrollPayslips": {
-    "title": "Zobrazení výplatních pásek",
-    "text": [
-      "V <strong>Finance › Moje výplaty a výdaje › Výplatní pásky</strong> potvrďte svou identitu a zobrazte si vydané výplatní pásky nebo je stáhněte.",
-      "Mzdoví pracovníci s oprávněním mohou otevřít vydané výplatní pásky z dokončené výplaty. Na výzvu potvrdí svou totožnost."
-    ]
-  },
-  "financePayroll": {
-    "title": "Zpracování mezd",
-    "steps": [
-      "Ve Financích otevřete Zaměstnance ve mzdové evidenci. Přidejte osobní číslo a zadejte smluvní podmínky s datem účinnosti. Při přidávání osoby do mezd zadejte její jméno tak, jak má vypadat na výplatních páskách. Propojení přihlášení je nepovinné. Jméno můžete opravit později s uvedením důvodu. Vydané výplatní pásky si ponechávají jméno, s nímž byly vydány.",
-      "V části Mzdy vyberte <strong>Založit výplatní běh</strong> a zvolte zaměstnavatele. Zkontrolujte navrhovaná týdenní nebo měsíční data a v případě potřeby upravte období a skutečný <strong>Výplatní den</strong>. U zpracování mezd ve Spojeném království zkontrolujte samostatný <strong>Výplatní den pro britskou daň</strong>, který se používá pro PAYE. V případě potřeby datum pro PAYE upravte.",
-      "Otevřete jednotlivé osoby a zkontrolujte výdělky, srážky a odvody zaměstnavatele. Při ručním zadávání částek uveďte zdroj. Chcete-li využít nakonfigurovanou pravidelnou složku mzdy, vyberte <strong>Přidat pravidelnou složku mzdy</strong>, zvolte složku a zadejte její částku.",
-      "Otevřete <strong>Co se změnilo</strong> a porovnejte čistou mzdu s předchozím dokončeným během pro stejného zaměstnavatele a měnu. Otevřete <strong>Součty</strong> a zobrazte dílčí součty podle oddělení. Při kontrole uvidíte pouze osoby a součty, ke kterým máte přístup.",
-      "Před schválením zahrňte všechny zaměstnance, kteří do výplaty patří, nebo u každého vynechaného uveďte důvod. Pokud někoho vynecháte z výpočtu mezd, uveďte, zda mu za dané období nenáleží mzda, nebo bude vyplacen později, a přidejte poznámku.",
-      "Postupujte podle schvalovacího pravidla výplatního běhu. Běh dokončete a vydáte tak výplatní pásky. Chcete-li opravit dokončený běh, otevřete jej a vytvořite opravu rozdílu."
-    ],
-    "after": [
-      "Na stránce mezd otevřete <strong>Vyžaduje pozornost</strong>. Najdete tam výplaty, které můžete schválit nebo dokončit. Pokud je nutné druhé schválení, požádejte jiného schvalovatele mezd.",
-      "U odložené mzdy otevřete v části <strong>Vyžaduje pozornost</strong> navazující výpočet za původní období. Zkontrolujte již vydanou výplatní pásku za překrývající se období i její opravy. Zvolte <strong>Zadat zbývající mzdu</strong> nebo <strong>Potvrdit, že pásky pokrývají celou mzdu</strong> a uveďte důvod. Dokončením navazujícího výpočtu připomínku odstraníte.",
-      "Chcete-li opravit dřívější podmínky, otevřete u zaměstnance část <strong>Mzda a smlouva</strong> a zvolte <strong>Opravit chybu</strong>. Vyberte verzi, zadejte správné údaje a uveďte důvod. Zkontrolujte uvedené uzamčené výplaty. U dokončené výplaty zvolte <strong>Připravit opravu</strong> a otevře se koncept pro rozdíl.",
-      "Po zaplacení mimo Nessie otevřete u dokončené výplaty kartu <strong>Platby</strong> a zvolte <strong>Označit jako vyplacené</strong>. Zrušte výběr zaměstnanců, kterým jste ještě nezaplatili. Zadejte datum a označení použitého účtu, případně přidejte referenci platby, a uložte záznam. Chcete-li záznam vrátit zpět, uveďte důvod. Původní záznam zůstane v historii plateb. Datum platby se řídí časovým pásmem pro výkazy finanční knihy. Do nastavení platí UTC.",
-      "Pro 27 zemí EU a Spojené království exportujte podklady pro účetní. Pokud export zahrnuje i vaši mzdu, potvrďte svou totožnost. Přiznání odešlete pomocí svého obvyklého poskytovatele mzdových služeb nebo běžného procesu podávání přiznání."
-    ]
-  },
-  "teamFinance": {
-    "title": "Práce s financemi týmu",
-    "text": [
-      "Vyberte svůj tým a v hlavní navigaci otevřete <strong>Finance</strong>. Každý tým má vlastní záznamy. Vaše přístupová práva v daném týmu určují, co můžete zobrazit a měnit. Na telefonu otevřete Finance z lišty karet nebo ze sekce Klienti. Pokud chcete přepnout na jinou firmu, zvolte Přehled.",
-      "V nastavení financí otevřete Přístup. Oprávněný správce týmu může přiřadit členovi týmu roli čtenáře peněžního deníku nebo účetního.",
-      "Vedle názvu seznamu otevřete filtry a zadejte hledaný výraz nebo zužte výběr. Číslo na ikoně udává počet aktivních filtrů.",
-      "Klepnutím nebo kliknutím na pole s datem otevřete kalendář. Vyberte konkrétní den, nebo celý měsíc, pokud pole vyžaduje měsíc.",
-      "Při nastavování financí zvolte <strong>Zobrazit příklad</strong> a prohlédněte si ukázkové záznamy. Do týmové pokladní knihy zapisujete peněžní pohyby, které už proběhly. I zápis převodu zaznamenává pohyb pouze ve vašich účetních knihách.",
-      "Pokud připojený program požádá o změnu správy účetnictví v Xeru, otevřete <strong>Aplikace</strong> › <strong>Xero</strong> › <strong>Přehled</strong>. Vyberte připojení týmu, zkontrolujte organizaci v Xeru a žádost potvrďte nebo zamítněte. Finance v Nessie fungují i bez Xera."
-    ],
-    "items": [
-      "<financePayrollSetup>Nastavení zaměstnavatelů a oddělení</financePayrollSetup>",
-      "<financePayroll>Zpracování mezd</financePayroll>",
-      "<financePayrollTime>Pracovní doba a nepřítomnost</financePayrollTime>",
-      "<financePayrollImport>Importovat zaměstnance nebo částky</financePayrollImport>",
-      "<financePayrollPayslips>Zobrazení výplatních pásek</financePayrollPayslips>",
-      "<financePayrollDetails>Kontrola vlastních mzdových údajů</financePayrollDetails>",
-      "<financeClientBalance>Zkontrolujte zůstatek klienta</financeClientBalance>",
-      "<financeAccounts>Kontrola účtů a oprava transakcí</financeAccounts>",
-      "<financeCategories>Zařazení a označení transakcí</financeCategories>",
-      "<financeReceipts>Založení a zaúčtování výdajového dokladu</financeReceipts>",
-      "<financeReceiptMatching>Připojení účtenky k zaúčtovanému výdaji</financeReceiptMatching>",
-      "<financeSupplierBills>Sledování přijatých faktur a plateb</financeSupplierBills>",
-      "<financeBank>Párování bankovního výpisu</financeBank>",
-      "<financeTemplates>Opakované použití šablon transakcí a převodů</financeTemplates>",
-      "<financeSchedules>Naplánování opakovaného pohybu</financeSchedules>",
-      "<financeCashReports>Kontrola peněžních přehledů a uložení exportu pro účetní</financeCashReports>",
-      "<financeReporting>Nastavení předvoleb přehledů a směnných kurzů</financeReporting>",
-      "<financeInvoices>Příprava a vystavení faktury nebo opravného dokladu</financeInvoices>",
-      "<financePayments>Přiřazování plateb a sledování sporných faktur</financePayments>"
-    ]
-  },
-  "financeAccounts": {
-    "title": "Kontrola účtů a oprava transakcí",
-    "steps": [
-      "Otevřete <strong>Finance</strong> › <strong>Účty</strong> a zvolte <strong>Přidat účet</strong>. Zadejte jeho název, měnu, datum zahájení a počáteční zůstatek. Pro nové zápisy používejte aktivní účet.",
-      "V telefonu otevřete Filtry a změňte období nebo vymažte hledaný výraz. Firmu můžete přepnout v části Podnikatelské subjekty na přehledu financí.",
-      "Otevřete účet a zkontrolujte jeho transakce. Nastavte <strong>Do</strong> a zobrazí se zůstatek k tomuto datu zaúčtování. Zvolte <strong>Spravovat účet</strong>, kde účet můžete přejmenovat, archivovat nebo znovu aktivovat. Před archivací ukončete zbývající plány opakovaných zápisů. Účet si zachovává historii i zůstatek.",
-      "Z účtu nebo ze sekce <strong>Transakce</strong> otevřete zápis, který chcete opravit. Nejprve zrušte případné spárování s výpisem a u převodu zkontrolujte oba účty. Zvolte <strong>Stornovat pohyb</strong> nebo <strong>Stornovat převod</strong>, zadejte datum a důvod. Storno převodu vyrovnává oba zápisy. Pokud transakce pochází z dokladu, opravte ji otevřením tohoto dokladu.",
-      "Požadavky připojených programů zkontrolujte v části <strong>Schvalování peněžních záznamů</strong>.",
-      "Uloženou operaci ověříte v nabídce <strong>Finance</strong> › <strong>Měsíční uzávěrka</strong> › <strong>Vyhledat finanční operaci</strong>. Zadejte původní klíč operace. Potřebujete oprávnění k dohledávání operací ve vybraném týmu a k zobrazení příslušného záznamu."
-    ]
-  },
-  "financeCategories": {
-    "title": "Zařazení a označení transakcí",
-    "steps": [
-      "Otevřete <strong>Správa › Nastavení financí</strong> › <strong>Kategorie a štítky</strong>, kde můžete přidat, přejmenovat, archivovat nebo obnovit kategorii či štítek. Archivované položky zůstanou u stávajících transakcí, ale nelze je přiřadit k novým. Otevřete kategorii nebo štítek a zobrazí se odpovídající transakce.",
-      "Na stránce <strong>Transakce</strong> otevřete položku a přiřaďte jí kategorie a štítky. Chcete-li ji rozdělit mezi kategorie, zadejte částky, jejichž součet odpovídá původní částce včetně znaménka v měně transakce. Položka uchovává historii těchto změn.",
-      "Pokud je jméno dostupné, historie ukazuje, kdo změnil kategorii nebo štítek."
-    ]
-  },
-  "financeReceipts": {
-    "title": "Založení a zaúčtování výdajového dokladu",
-    "steps": [
-      "Účtenky můžete filtrovat podle stavu. V transakcích vyberte období a potvrďte je, aby se seznam aktualizoval.",
-      "Ve Financích otevřete Moje výplaty a výdaje, přidejte účtenku, uveďte, kdo platil, a odešlete ji do účtárny. Zde uvidíte její stav. Účetní ji v části Účtenky ke kontrole přijme nebo vrátí s důvodem. Pro stažení vystavené výplatní pásky otevřete Výplatní pásky a potvrďte svou totožnost. V přehledu účtenek uvidíte počet zaměstnaneckých účtenek čekajících na kontrolu. Po přijetí můžete účtenku otevřít v pokladní knize. Po opětovném odeslání vrácené účtenky můžete vy i účetní v detailu účtenky otevřít <strong>Předchozí podání</strong> a zobrazit původní údaje a důvod vrácení. Původní soubor zůstává přiložený. Pokud si v aplikaci pro iOS nebo Android nejste jistí, zda se účtenka odeslala, zkontrolujte před dalším odesláním její stav.",
-      "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong>. Je-li to potřeba, přidejte dodavatele, poté zvolte <strong>Přidat doklad</strong> a připojte originál ve formátu XML, PDF, JPEG nebo PNG, nejvýše 10 MiB. Zadejte částku a měnu uvedenou na dokladu. O návrh můžete požádat i při přidávání účtenky. Účtenku můžete také vyfotit telefonem. Před uložením v náhledu zkontrolujte, zda jsou datum a celková částka čitelné. Zvolte Načíst údaje z účtenky. Zkontrolujte obchodníka, datum, měnu, celkovou částku a uvedenou DPH. Před uložením údaje opravte nebo doplňte ručně.",
-      "Otevřete uložený doklad a zvolte <strong>Zaúčtovat výdaj</strong>. Vyberte aktivní účet v měně dokladu a zadejte skutečné datum platby. Originál si z dokladu můžete stáhnout.",
-      "Zaúčtovaný doklad opravíte tak, že nejprve zrušíte případné spárování s výpisem u jeho transakce. Otevřete doklad, zvolte <strong>Stornovat doklad</strong> a uveďte důvod a datum opravy. Původní záznam i oprava zůstanou v sekci <strong>Historie dokladu</strong>.",
-      "Požadavky připojených programů zkontrolujte v části <strong>Schvalování peněžních záznamů</strong>."
-    ],
-    "after": [
-      "Správce může zvlášť udělit oprávnění k přidávání a úpravám dokladů, zaúčtování výdajů a stornování dokladů. Pokud Finance nabídnou otevření duplicitního dokladu, otevře se doklad, který jste nahráli vy.",
-      "Chcete-li rozepsat nezaúčtovanou účtenku na položky, otevřete <strong>Položky</strong> a zvolte <strong>Přidat položku účtenky</strong> nebo <strong>Upravit položky</strong>. Před zaúčtováním nebo propojením zkontrolujte, zda se položky sčítají na částku uložené účtenky. Pokud už byl stejný soubor uložen, zvolte <strong>Otevřít ponechanou účtenku</strong>, otevřete původní dokument a zkontrolujte jeho údaje.",
-      "Výběrem původního souboru jej zobrazíte nebo stáhnete. Pokud jednotková cena na účtence zahrnuje DPH, zvolte možnost Včetně DPH a zadejte uvedenou cenu.",
-      "Pomocí volby <strong>Navrhnout kategorii</strong> požádejte model svého týmu o návrh kategorie výdajů. Návrh porovnejte s originálem a pak ho přijměte, nebo vyberte jinou kategorii. Kategorie se použije u výdaje, až ho zaúčtujete nebo připojíte. Kategorie výdajů nejprve přidejte v nabídce <strong>Finance</strong> › <strong>Předvolby</strong>. Pokud soubor nelze přečíst nebo není k dispozici žádný model AI, vyberte kategorii sami."
-    ]
-  },
-  "financeReceiptMatching": {
-    "title": "Připojení účtenky k zaúčtovanému výdaji",
-    "steps": [
-      "V části <strong>Finance</strong> › <strong>Účtenky</strong> otevřete uloženou nezaúčtovanou účtenku a zvolte <strong>Najít zaúčtovaný výdaj</strong>. Můžete také začít u odchozího výdaje v <strong>Transakce</strong> a zvolit <strong>Najít účtenku</strong>.",
-      "Vyberte odpovídající záznam a zvolte <strong>Připojit účtenku</strong>. Částka a měna se musí shodovat. Pokud oba záznamy uvádějí dodavatele, musí jít o stejného dodavatele. Původní soubor zůstane u účtenky a výdaj si zachová svůj zůstatek a párování s bankou.",
-      "Chcete-li opravit připojení, otevřete účtenku, zvolte <strong>Odpojit účtenku</strong> a uveďte důvod. Pokud je potřeba, poté zvolte jiný výdaj. Uzavřené období nejprve znovu otevřete v <strong>Párování výpisu</strong>."
-    ]
-  },
-  "financeSupplierBills": {
-    "title": "Sledování přijatých faktur a plateb",
-    "steps": [
-      "V části Dodavatelé otevřete záložku Faktury. Neuhrazené faktury jsou seřazené podle splatnosti. Filtrem data splatnosti zobrazíte dlužnou částku za období v každé měně zvlášť. Výběrem faktury otevřete její detail.",
-      "Pro každého dodavatele se stejným názvem použijte odlišnou referenci.",
-      "Otevřete <strong>Finance</strong> › <strong>Dodavatelé</strong>, zvolte dodavatele a použijte <strong>Uložit fakturu</strong>. Zadejte údaje faktury a uložte je. Chcete-li k faktuře uchovat originál, zvolte nezaúčtovaný <strong>Zdrojový doklad</strong> se stejnou částkou a měnou. Musí uvádět stejného dodavatele, nebo mít dodavatele prázdného. Originál si stáhnete tak, že otevřete zdrojový doklad.",
-      "Otevřete uloženou fakturu v <strong>Přijaté faktury</strong>. Chcete-li snížit částku k úhradě, zvolte <strong>Zaznamenat dobropis dodavatele</strong> a zadejte dobropis nejvýše do výše nezaplacené částky. U částek, které jste již zaplatili, zvolte <strong>Zaznamenat provedenou platbu</strong> a vyberte aktivní účet v měně faktury. Můžete zaznamenat i částečnou platbu. Uložením se přidá odchozí peněžní pohyb.",
-      "Chcete-li opravit záznam o platbě, nejprve u jejího peněžního pohybu odstraňte případné párování s bankou. Na faktuře zvolte <strong>Stornovat záznam o platbě</strong>, zadejte důvod a použijte datum v otevřeném období. Platba i oprava zůstanou v historii faktury.",
-      "V historii faktury opravte dobropis volbou <strong>Stornovat dodavatelský dobropis</strong>. Před stornem faktury stornujte její platby a dobropisy. Pak zvolte <strong>Stornovat přijatou fakturu</strong>. Faktura, zdrojový doklad i historie zůstanou uložené.",
-      "Když připojený program navrhne změnu, otevřete dodavatele nebo fakturu. Zkontrolujte částky a pohyb peněz a návrh schvalte nebo zamítněte.",
-      "Připojte zaznamenaný odpis k faktuře. Odpojením se původní peněžní pohyb zachová."
-    ]
-  },
-  "financeBank": {
-    "title": "Párování bankovního výpisu",
-    "steps": [
-      "V <strong>Správa › Nastavení financí › Bankovní připojení</strong> zvolte Přidat první bankovní připojení. Vyhledejte banku ve všech podporovaných zemích nebo vyberte zemi a procházejte její banky. Zvolte banku a ve finAPI schvalte přístup pouze pro čtení. Po návratu uvidíte v tabulce banku a její účty.",
-      "Otevřete <strong>Finance</strong> › <strong>Párování výpisu</strong> › <strong>Importovat výpis</strong>. Zvolte účet, zadejte datum konce výpisu a závěrečný zůstatek banky a připojte originální soubor UTF-8 CSV. Účet můžete otevřít také v části <strong>Účty</strong> a pak zvolit <strong>Párování výpisu</strong>. Stejný účet zůstane vybraný při importu i po návratu zpět.",
-      "Použijte sloupce <code>reference,date,description,amount</code>, data ve formátu <code>YYYY-MM-DD</code> a částky s desetinnou tečkou. Kladné částky používejte pro příjmy a záporné částky pro výdaje.",
-      "Období bez pohybů na účtu zaznamenáte nahráním souboru CSV, který obsahuje pouze uvedené názvy sloupců. Zadejte datum konce v otevřeném období, ke kterému pro tento účet ještě není uložený výpis. Zadejte konečný zůstatek předchozího výpisu. U prvního výpisu použijte počáteční zůstatek účtu. Zvolte <strong>Zkontrolovat import</strong> a potom <strong>Importovat výpis</strong>.",
-      "Zvolte <strong>Zkontrolovat import</strong> a ověřte, zda nejsou neplatné, duplicitní nebo rozporné řádky. Chyby v CSV opravte a import znovu spusťte. Otevřete nespárovaný řádek a zvolte <strong>Spárovat transakci</strong> pro zápis na stejném účtu se stejnou částkou včetně znaménka.",
-      "Pokud jeden řádek výpisu zahrnuje více zápisů, například převod a poplatek za něj, zvolte na daném řádku <strong>Spojit transakce</strong>. Vyberte alespoň dva způsobilé zápisy na stejném účtu ve stejné měně, jejichž částky se znaménky dávají přesně částku na výpisu. Zvolte <strong>Spárovat vybrané transakce</strong> a akci potvrďte.",
-      "Otevřete požadavek programu z odkazu na příslušný řádek výpisu. Porovnejte <strong>Před změnou</strong> a <strong>Po změně</strong> a zkontrolujte data a částky dotčených zápisů. V požadavku zvolte <strong>Spárovat vybrané transakce</strong>, čímž ho potvrdíte.",
-      "Zvolte <strong>Uzavřít výpis</strong>, až budou všechny řádky a transakce do data konce výpisu spárovány a zůstatky budou souhlasit. Opravu provedete tak, že u posledního uzavřeného výpisu použijete <strong>Znovu otevřít výpis</strong> a uvedete důvod. Historii si můžete prohlédnout a stáhnout uložený originál.",
-      "Otevřete řádek výpisu a v části Historie párování zkontrolujte transakce před změnou a po ní, ID uživatele a čas změny.",
-      "Otevřete odkaz na návrh z připojeného programu. Zkontrolujte položky výpisu nebo zůstatky a změnu schvalte nebo zamítněte."
-    ]
-  },
-  "financeTemplates": {
-    "title": "Opakované použití šablon transakcí a převodů",
-    "steps": [
-      "V části <strong>Finance</strong> › <strong>Transakce</strong> otevřete <strong>Šablony transakcí</strong> a zvolte <strong>Nová šablona</strong>. Zvolte příjem, výdaj nebo převod. Uložte účet a popis spolu s výchozími hodnotami, které chcete znovu použít. U převodu zvolte cílový účet.",
-      "Zvolte <strong>Použít šablonu</strong> a otevřete nový záznam s těmito výchozími hodnotami. Před zaúčtováním zkontrolujte datum a skutečné částky. U převodu mezi měnami do pole <strong>Přijatá částka</strong> zadejte částku v cílové měně. Volitelný <strong>Poplatek za převod</strong> se zaznamená samostatně jako výdaj.",
-      "Chcete-li převod opakovat podle plánu, otevřete <strong>Plánované zápisy</strong> › <strong>Nový plán</strong> a v části <strong>Typ naplánované transakce</strong> zvolte <strong>Převod</strong>. Nastavte opakování. Až nastane termín, zvolte <strong>Zaúčtovat pohyb</strong> a před zaúčtováním zkontrolujte údaje."
-    ],
-    "after": [
-      "Také můžete otevřít <strong>Šablony transakcí</strong> z nabídky Finance. Otevřete uloženou šablonu a zvolte <strong>Upravit šablonu</strong>, abyste změnili její výchozí hodnoty, nebo <strong>Archivovat šablonu</strong>, abyste ji odebrali ze seznamu dostupných šablon."
-    ]
-  },
-  "financeSchedules": {
-    "title": "Naplánování opakovaného pohybu",
-    "steps": [
-      "Otevřete <strong>Finance</strong> › <strong>Plánované zápisy</strong> › <strong>Nové plánování</strong>. Zvolte aktivní účet a zadejte kladnou částku pro příjem nebo zápornou částku pro výdaj.",
-      "Nastavte četnost a první datum. Plánování můžete ukončit k určitému datu nebo po určitém počtu opakování. Před uložením zkontrolujte <strong>Nejbližší termíny</strong>.",
-      "Až nastane termín zápisu, zvolte <strong>Zaúčtovat pohyb</strong> a pro zaúčtování potvrďte skutečnou částku a popis, nebo zvolte <strong>Přeskočit pohyb</strong>. Pomocí ovládacích prvků plánování můžete upravovat budoucí zápisy, pozastavit, obnovit nebo zrušit plánování. Při obnovení zvolte, zda chcete zkontrolovat zmeškané termíny, nebo je přeskočit.",
-      "Připojená aplikace vás může požádat o zaúčtování splatné položky. Ze žádosti otevřete plán a před rozhodnutím zkontrolujte datum, účty a částky. Vyřízená žádost odkazuje na zaúčtovanou transakci."
-    ]
-  },
-  "financeCashReports": {
-    "text": [
-      "Nové exporty obsahují počáteční a konečné zůstatky za období. Storno používá směnný kurz k datu původního zápisu. Uzávěrka pohledávek se řídí časovým pásmem výkazu."
-    ],
-    "title": "Kontrola peněžních přehledů a uložení exportu pro účetní",
-    "steps": [
-      "V části <strong>Finance</strong> najděte <strong>Zůstatky peněžních účtů</strong> a zvolte <strong>Přehledy</strong>. Nastavte <strong>Od</strong> a <strong>Do</strong>, volitelně zvolte měnu výkazu a vyberte <strong>Použít období</strong>.",
-      "Zkontrolujte zůstatky účtů k datu konce, včetně archivovaných účtů. <strong>Peněžní toky</strong> zobrazují příjmy, platby a čistý pohyb v každé původní měně. Převody se objeví mezi zdrojovými pohyby a nejsou zahrnuty do součtů peněžních toků. Opravy se započítají k datu opravy.",
-      "Zvolte součet v měně a filtrujte <strong>Zdrojové pohyby</strong>, poté otevřete záznam a zobrazte jeho podrobnosti. Přepočtené součty používají uložené kurzy pro přesné datum záznamu a ukazují, kolik záznamů bylo vyloučeno.",
-      "Pod položkou <strong>Export pro účetní</strong> zvolte <strong>Uložit pevnou kopii</strong>. Vedle uloženého časového razítka stáhněte CSV nebo JSON. Chcete-li stáhnout stejná data později, znovu otevřete stejné období a použijte uložený export. Export obsahuje peněžní záznamy za zvolené období.",
-      "<strong>Měsíční uzávěrka</strong> → ZIP. Před předáním zkontrolujte v souboru manifest.json verzi modelu, přiložené originály a chybějící podklady. Chcete-li přiložit potvrzení o podání, nahrajte ho do týmového úkolu a připojte ho při měsíční uzávěrce."
-    ],
-    "after": [
-      "Export obsahuje podrobnosti o výpisech z bankovních účtů končících ve zvoleném období a odkazy na jejich originály. Pokud jsou k dispozici, zahrnuje také pohledávky a dodavatelské faktury až do koncového data. V exportu jsou uvedeny případné oddíly, které se nepodařilo zahrnout. Pro stažení uloženého exportu s pohledávkami potřebujete přístup k těmto záznamům.",
-      "Pokud tým už eviduje pohledávky, můžete uložit pevnou kopii exportu ještě před přidáním peněžního účtu. Potřebujete oprávnění zobrazovat a vytvářet peněžní záznamy a číst pohledávky týmu.",
-      "Oprávnění exportéři mohou v části <strong>Měsíční uzávěrka</strong> stáhnout samostatný mzdový ZIP. Soubory obsahují součty mzdových položek, seznam plateb a výplatní pásky. Pokud máte také oprávnění k exportu hotovosti, můžete zvolit zahrnutí mezd do hotovostního ZIP. U dokončené výplaty uloží Download for accountant CSV soubor s mzdovými položkami a případně vyloučenými osobami včetně jejich poznámek."
-    ]
-  },
-  "financeAccountingStatements": {
-    "title": "Účetní výkazy",
-    "text": [
-      "Otevřete Finance → Přehledy → Účetní výkazy a vyberte období. Otevřete účet a zkontrolujte zápisy, ze kterých vychází jeho zůstatek. Výkazy i soubory ke stažení zahrnují zaúčtované zápisy do zobrazeného pořadového čísla."
-    ]
-  },
-  "financeReporting": {
-    "title": "Nastavení předvoleb přehledů a směnných kurzů",
-    "steps": [
-      "V části <strong>Správa › Nastavení financí</strong> › <strong>Výkaznictví</strong> nastavte měnu výkazu, časové pásmo a začátek finančního roku.",
-      "Chcete-li uložit kurz přepočtu, na stránce <strong>Výkaznictví</strong> zvolte <strong>Přidat směnný kurz</strong>. Zadejte zdrojovou a cílovou měnu, datum kurzu, hodnotu kurzu a zdroj. Pomocí <strong>Opravit kurz</strong> nahradíte uloženou hodnotu. Její předchozí verze zůstanou v historii.",
-      "Pomocí <strong>Zobrazit náhled převodu</strong> ověřte měnový pár, datum a částku. Nessie provede přepočet pouze tehdy, když uložený kurz odpovídá tomuto směru a datu. Původní částka a měna zůstanou zachovány tak, jak byly zaznamenány."
-    ]
-  },
-  "financeInvoices": {
-    "title": "Příprava a vystavení faktury nebo opravného dokladu",
-    "steps": [
-      "V sekci <strong>Správa › Nastavení financí</strong> nastavte <strong>Vystavovatel a číslování</strong>. Otevřete <strong>Faktury › Nová faktura</strong>, vyberte z klientů týmu toho, kterému fakturujete, doplňte doklad a uložte jej. Opravný doklad připravíte tak, že otevřete vystavenou fakturu a zvolíte <strong>Zkontrolovat opravný doklad</strong>.",
-      "Otevřete uložený koncept a zvolte <strong>Zkontrolovat uloženou fakturu</strong>. Ověřte údaje a zvolte <strong>Připravit očíslovaný doklad</strong>. Použijte <strong>Otevřít očíslovaný doklad</strong> nebo najděte doklad v sekci <strong>Připravené doklady</strong>, a poté zvolte <strong>Stáhnout neměnné PDF</strong>.",
-      "V přípravě zvolte <strong>Připojit původní důkaz</strong> a vyberte originální JSON z týmového tiketu, který můžete číst. Ověřte, že dokládá, kdy příjemce dostal k dispozici nebo mu byl odeslán právě tento soubor PDF. Zkontrolujte údaje a zvolte <strong>Uložit tento důkaz</strong>.",
-      "U českých dokladů, které vyžadují prohlášení, si každá odpovědná osoba může zvolit <strong>Stáhnout moje prohlášení</strong>, poté připojit svůj originální JSON k týmovému tiketu a potvrdit převzetí své odpovědnosti. Jedna role odpovídá za účetní případ a druhá za jeho zaúčtování.",
-      "Jakmile je požadovaný důkaz zaznamenán, zvolte <strong>Dokončit vystavení</strong> a <strong>Potvrdit vystavení</strong>. Výsledek zkontrolujete pomocí <strong>Otevřít vystavený doklad</strong>. Očíslovaný doklad se považuje za vystavený po potvrzení, kdy Nessie vystavení zaznamená.",
-      "Ve Financích otevřete vystavený dobropis. Dostupnou částku přiřaďte k faktuře nebo zaevidujte už provedenou vratku."
-    ],
-    "after": [
-      "V <strong>Admin › Nastavení financí › Obchodní subjekty</strong> zvolte u libovolné firmy <strong>Nastavení fakturace</strong> (nebo přepněte firmu přímo v <strong>Výstavce a číslování</strong>). Každá společnost v týmu má vlastní adresy, zákonné údaje, pravidla pro rok 2026 pro všech 27 zemí EU a Spojené království, logo PNG nebo JPEG, šablonu, doplňkovou barvu, bankovní spojení, číselné řady, koncepty i vystavené faktury. V kartě <strong>Vzhled a logo</strong> zvolte <strong>Stáhnout ukázkové PDF</strong> a zkontrolujte rozvržení před uložením. Připojený program může také číst, ukládat a mazat koncepty v kterékoli z těchto firem, pokud firmu uvede.",
-      "Chcete-li odeslat neměnné PDF z přípravy očíslovaného dokladu, zvolte v den vystavení (podle UTC) <strong>Odeslat PDF e-mailem</strong>. Vyberte poštovní schránku Mail sdílenou s týmem a zkontrolujte uloženého příjemce, PDF i zprávu. Zvolte <strong>Zkontrolovat e-mail</strong> a poté <strong>Odeslat e-mail</strong>. Pokud není výsledek jasný, zvolte <strong>Zkontrolovat stav odeslání</strong>. Jakmile poštovní server přijme zprávu, Nessie uloží doklad o odeslání. Vraťte se k připravenému dokladu a potvrďte vystavení."
-    ]
-  },
-  "financeClientBalance": {
-    "title": "Zkontrolujte zůstatek klienta",
-    "text": [
-      "Otevřete <strong>Klienti</strong>, vyberte klienta a otevřete <strong>Finance</strong>.",
-      "<strong>Zůstatek faktur</strong> ukazuje částku, která zbývá uhradit na vystavených fakturách. <strong>Čistý zůstatek</strong> od ní odečítá dostupné nepřiřazené částky z přijatých plateb a dobropisů stejného dlužníka. Každá měna se zobrazuje zvlášť. Záporný čistý zůstatek znamená, že má klient částku k dobru. Pokud nejsou potřebné záznamy dostupné, nelze zobrazit čistý zůstatek.",
-      "U otevřené faktury na 120 GBP a zaznamenané nepřiřazené platby 50 GBP pro stejného dlužníka je zůstatek faktur 120 GBP a čistý zůstatek 70 GBP.",
-      "Částky po splatnosti najdete v části <strong>Smluvní splatnosti</strong>. Pokud zaznamenané částky umožňují jediné rozdělení na spornou a nespornou část, nesporná část po datu splatnosti se zobrazí jako částka po splatnosti. Pokud připadá v úvahu více rozdělení, rozdělení zbývajícího zůstatku zůstává nejasné."
-    ]
-  },
-  "financePayments": {
-    "title": "Přiřazování plateb a sledování sporných faktur",
-    "steps": [
-      "Na stránce <strong>Finance</strong> › <strong>Evidované příjmy a vratky</strong> zvolte <strong>Zaznamenat přijaté peníze</strong> u peněz, které už byly přijaty. Zadejte původního dlužníka, částku, měnu a datum a uveďte původní výpis nebo doklad o příjmu. Zkontrolujte záznam a potvrďte jej.",
-      "Otevřete doklad o příjmu a zvolte <strong>Přiřadit k faktuře</strong>. Vyberte vystavenou fakturu a částku. Chcete-li opravit přiřazení, zvolte <strong>Zrušit celé přiřazení</strong> a případně proveďte nové přiřazení. Pro peníze vrácené dříve z nepřiřazené částky použijte <strong>Zaznamenat provedené vrácení</strong>.",
-      "Na stránce <strong>Faktury</strong> otevřete vystavenou fakturu. Zvolte <strong>Zaznamenat spor</strong>, zadejte částku, datum, důvod a zdroj. Až bude spor vyřešen, zvolte <strong>Uzavřít spor</strong> a zaznamenejte datum vyřešení, důvod a zdroj.",
-      "V nabídce <strong>Finance</strong> › <strong>Evidované příjmy a vratky</strong> zkontrolujte čekající žádosti o zápis přijatých peněz, přiřazení platby nebo dobropisu k faktuře, úplné zrušení přiřazení nebo zápis již provedeného vrácení peněz. Ověřte dlužníka, částku a datum, pak žádost potvrďte nebo zamítněte. Pokud se účetní záznamy změnily, vyžádejte si novou kontrolu.",
-      "Přehled <strong>Smluvní splatnosti</strong> na stránce <strong>Finance</strong> využívá zaznamenané splatnosti, přiřazení a spory k zobrazení toho, co je splatné. Zobrazuje dohodnuté termíny a částky."
+      "Faktury, pokladní kniha, párování s bankou, dodavatelské faktury, mzdy a přehledy jsou popsány v <finance>průvodcích financemi</finance>."
     ]
   },
   "purpose": {
     "title": "K čemu to slouží",
     "text": [
-      "Klienti jsou místem, kde žije každá konverzace se zákazníkem, ať přišla z jakéhokoli kanálu: e-mail, SMS, WhatsApp, Facebook, Instagram nebo chat na vašem webu. Váš tým a vaši agenti pracují ve stejné schránce, takže člověk vidí, co agent řekl, může konverzaci převzít a vrátit ji zpět."
+      "Klienti jsou místo, kde žijí konverzace se zákazníky, ať přišly kterýmkoli kanálem: e-mailem, SMS, WhatsAppem, Facebookem, Instagramem, Apple Messages for Business nebo chatem na vašem webu. Váš tým a vaši agenti pracují ve stejné doručené poště, takže člověk vidí, co agent řekl, může konverzaci převzít a vrátit ji zpět."
     ]
   },
   "where": {
     "title": "Kde to najdete",
     "items": [
       "Na počítači otevřete sekci <strong>Klienti</strong>. Zobrazí se <strong>Přehled</strong>. V aplikacích pro telefony klepněte na <strong>Klienti</strong> v dolní liště nebo v nabídce <strong>Více</strong> a potom vyberte stránku z nabídky.",
-      "Pokud se vytvoření schůzky nepotvrdí, před dalším odesláním pozvánek zkontrolujte kalendář.",
-      "Otevřete <strong>Kalendáře</strong> přímo nad <strong>Outbox</strong> pro <strong>Vaše dny</strong>, <strong>Tým</strong> a <strong>Směny</strong>. Část je zpočátku sbalená a na tomto zařízení si pamatuje vaši volbu. Sdílený kalendář ukazuje své účastníky.",
-      "V aplikacích pro telefon klepněte v nabídce klientů na tři tečky vedle schránky a otevřete její nastavení. Pod kalendářem je seznam, který vysvětluje, co která barva znamená.",
-      "Menu Klientů má <strong>Doručené</strong> s <strong>Vše</strong>, <strong>Moje</strong> a <strong>Nepřiřazené</strong>, pak jeden řádek na kanál pod <strong>Účty</strong> a jeden na fázi v sekci <strong>Životní cyklus</strong>. Vaše osobní kanály jsou označené <strong>Jen vy</strong> a znaménko + vedle <strong>Doručené</strong> otevře <strong>Přidat kanál</strong>.",
-      "<strong>Úkoly</strong> nahoře v menu vypisují navazující kroky, které má tým udělat.",
-      "Nastavení pro celý tým je pod <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanály</strong>, <strong>Uložené odpovědi</strong> a <strong>Jazyky a překlady</strong>."
+      "Nabídka Klientů obsahuje <strong>Doručené</strong> s <strong>Vše</strong>, <strong>Moje</strong> a <strong>Nepřiřazené</strong>, poté vaše kanály v části <strong>Účty</strong> a jeden řádek pro každou fázi v části <strong>Životní cyklus</strong>. Pokud jste členem více týmů, objeví se i skupina <strong>Týmy</strong>. Vaše osobní kanály jsou označeny <strong>Jen vy</strong> a znaménko + vedle <strong>Doručené</strong> otevře <strong>Přidat kanál</strong>.",
+      "<strong>Úkoly</strong> blízko začátku nabídky vypisují návazné kroky, které má váš tým udělat. <strong>Kalendáře</strong>, <strong>K odeslání</strong>, <strong>Newsletter</strong>, <strong>Oslovení</strong>, <strong>Kontakty</strong> a <strong>Firmy</strong> mají vlastní skupiny a <strong>Schránky</strong> se objeví, jakmile je připojena schránka.",
+      "Nastavení je v <strong>Správa</strong> › <strong>Klienti</strong>: <strong>Kanály</strong>, <strong>Uložené odpovědi</strong>, <strong>Sledování e-mailů</strong>, <strong>Záznamy zákazníků</strong> (který zahrnuje <strong>Fáze obchodního vztahu</strong>) a <strong>Jazyky a překlad</strong>."
     ]
   },
   "salesLifecycle": {
@@ -267,19 +31,30 @@
   "before": {
     "title": "Než začnete",
     "items": [
-      "Konverzace přicházejí, jakmile je kanál připojen. Kanál může připojit kdokoli v týmu, pro sebe nebo pro tým; viz <channels>Zákaznické kanály</channels>."
+      "Konverzace přicházejí, jakmile je kanál připojen. Kanál může připojit kdokoli v týmu, pro sebe nebo pro tým; viz <channels>Zákaznické kanály</channels>.",
+      "Zprávy z formulářů na webu jsou popsány v <contactForms>kontaktních formulářích</contactForms>."
     ]
   },
   "dashboard": {
     "title": "Začněte den na Přehledu",
     "text": [
-      "<strong>Přehled</strong> ukazuje, kolik zákazníků je v jednotlivých fázích životního cyklu, kontakty, které mohou být tatáž osoba, otevřené konverzace, kdo z týmu je online, a kolik konverzací se nedávno otevřelo a zavřelo. Každé číslo otevře seznam, který za ním stojí. Nový tým tu místo toho vidí krátkého průvodce nastavením: <strong>Připojit kanál</strong>, pak <strong>Rozhodnout, kdo odpovídá</strong>."
+      "Otevřete <strong>Klienti</strong> › <strong>Přehled</strong>, kde uvidíte, kde jsou vaši zákazníci a co čeká. Tým, který ještě nemá kanál, tu uvidí krátkého průvodce nastavením: <strong>Připojte kanál</strong>, poté <strong>Rozhodněte, kdo odpovídá</strong>."
+    ],
+    "items": [
+      "<strong>Životní cyklus</strong>: kolik zákazníků je v jednotlivých fázích. Stiskněte fázi a uvidíte tyto lidi.",
+      "Kontakty, které mohou být stejný člověk, abyste je mohli sloučit.",
+      "<strong>Doručené</strong>: otevřené konverzace, se záložkami <strong>Otevřené</strong>, <strong>Přiřazené</strong> a <strong>Nepřiřazené</strong>. Stiskněte řádek pro přečtení, nebo <strong>Zobrazit vše</strong>.",
+      "<strong>Členové týmu</strong>: kdo je online, pryč nebo offline, a kolik otevřených konverzací má každý člověk.",
+      "<strong>Konverzace</strong>: kolik se jich otevřelo a uzavřelo za posledních 7, 14 nebo 30 dní (14, pokud nic nezměníte), v porovnání s předchozím obdobím. Uzavřené znamená vyřešené nebo uzavřené po neaktivitě."
+    ],
+    "after": [
+      "Řádek nahoře říká, kdy byla čísla naposledy aktualizována; <strong>Obnovit</strong> je načte znovu. U více týmů zvolte tým nebo <strong>Všechny týmy</strong>. Správci týmu s CRM dostanou také <strong>Upravit fáze životního cyklu</strong>."
     ]
   },
   "reply": {
     "title": "Odpovězte na konverzaci",
     "steps": [
-      "Otevřete <strong>Schránku</strong> › <strong>Nepřiřazené</strong>, abyste viděli, co si nikdo nevzal, nebo <strong>Moje</strong> pro své vlastní. Pomocí <strong>Zobrazit</strong> seřadíte podle <strong>Nejdéle čeká</strong>.",
+      "Otevřete <strong>Doručené</strong> › <strong>Nepřiřazené</strong>, kde uvidíte, co si nikdo nevzal, nebo <strong>Moje</strong> pro své vlastní. Nejdéle čekající jsou nahoře.",
       "Otevřete konverzaci. Vedle ní jsou údaje o zákazníkovi: jeho záznam, jeho další kanály a jeho e-maily a čísla.",
       "Pokud přebíráte nepřiřazenou týmovou konverzaci, otevřete nabídku řešitele a zvolte <strong>Přiřadit mně</strong>.",
       "Napište do pole pod <strong>Odpověď</strong> a stiskněte <strong>Odeslat</strong>. Zadáním / vložíte uloženou odpověď. U e-mailu vám <strong>Napsat s AI</strong> připraví první verzi k úpravám.",
@@ -363,10 +138,7 @@
     ],
     "after": [
       "Pokud koncept říká, že odesláním se sdílí dokument nebo video z <strong>Dokumenty</strong>, odesláním nebo naplánováním vznikne odkaz, který může otevřít kdokoli. Aby tento odkaz přestal fungovat, otevřete <publicDocument>nastavení sdílení dokumentu</publicDocument> a vypněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>.",
-      "Vlastník nebo správce organizace nastaví patičku v <strong>Správa</strong> › <strong>E-mailové adresy</strong> › <strong>E-mailové podpisy</strong>. Začněte z návrhu nebo použijte <strong>Změnit návrh</strong>, pak zvolte rozložení, logo, barvu zvýraznění, oddělovač, banner s odkazem a drobný text. V údajích podpisu vyberte obrázek a použijte <strong>Přidat odkaz</strong> nebo <strong>Popsat obrázek</strong>. Zapněte <strong>Používat u všech e-mailových adres</strong>, aby se stal výchozím firemním podpisem. Každá adresa si to může nastavit sama v <strong>Používat firemní podpis</strong>.",
-      "Pokud je to možné, používejte v podpisu obrázky menší než 100 KB. Maximální velikost nahrávaného obrázku je 500 KB.",
-      "Údaje svého podpisu vyplňte v <strong>Vaše nastavení</strong> › <strong>Profil</strong>.",
-      "Správci organizace přidávají podpisy pro všechny, správci týmu pro svůj tým. Podpis pro tento tým si vyberte v profilu nebo při psaní e-mailu.",
+      "Vlastník nebo správce organizace napíše firemní podpis a vy doplníte své vlastní údaje: viz <emailAddresses>Nastavení firemních e-mailových adres a podpisů</emailAddresses>.",
       "Pokud doručení není potvrzené, před napsáním dalšího e-mailu zkontrolujte odeslanou poštu u svého poskytovatele.",
       "Pokud koncept nelze bezpečně upravit nebo se změnu nepodařilo potvrdit, zkontrolujte ho v Gmailu, než začnete psát nový e-mail.",
       "U e-mailu navrženého agentem zvolte Upravit. Před odesláním zkontrolujte příjemce a podpis.",
@@ -377,19 +149,48 @@
   "translate": {
     "title": "Čtěte a odpovídejte v jakémkoli jazyce",
     "text": [
-      "Jazyky, kterými mluvíte, nastavíte v <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Jazyky a překlady</strong>, a také to, zda se nové konverzace překládají automaticky, nebo až na vaši žádost. V konverzaci <strong>Přeložit zprávu</strong> ukáže zprávu ve vašem jazyce a <strong>Zobrazit originál</strong> se vrátí zpět. Svou odpověď napište ve svém jazyce: pole pro odpověď říká, v jakém jazyce ji zákazník dostane, a Nessie ji přeloží, než se odešle."
+      "Překlad je zapnutý pro každý tým a překládání využívá kredity týmu. V <strong>Správa</strong> › <strong>Klienti</strong> › <strong>Jazyky a překlad</strong> každý člověk nastaví <strong>Vaše jazyky</strong>: <strong>Jazyky, kterými mluvíte</strong>, <strong>Překládat zprávy zákazníků do</strong> a <strong>Výchozí nastavení nových konverzací</strong>. To může ponechat původní zprávy, překládat na vyžádání, nebo překládat automaticky. Změny se ukládají hned, jak je uděláte."
+    ],
+    "steps": [
+      "Správce týmu nebo správce organizace zvolí <strong>Úroveň překladu</strong> pod <strong>Tento tým</strong> a poté zapne <strong>Překlad pomocí AI</strong>.",
+      "Chcete-li zapsat, jakým jazykem zákazník mluví, otevřete osobu, nebo kontakt, který ještě není v CRM, a přejděte na <strong>Jazyky</strong>. Vyplňte <strong>Mluví</strong>. Pokud jsou dva nebo více jazyků, zvolte <strong>Odpovídat v</strong>. K tomu potřebujete oprávnění spravovat kanály kontaktu.",
+      "Zapněte <strong>Zákazníka smí obsluhovat jen lidé, kteří mluví některým z těchto jazyků</strong>, aby se omezilo, kdo může konverzaci převzít. Ostatním se sdělí, že zákazník vyžaduje operátora, který mluví některým z jeho jazyků.",
+      "V konverzaci otevřete tlačítko jazyků v záhlaví a zvolte <strong>Přeložit tuto konverzaci</strong>, nebo <strong>Zobrazit konverzaci v původních jazycích</strong>. <strong>Přeložit zprávu</strong> přeloží jednu zprávu a <strong>Zobrazit originál</strong> vás vrátí zpět.",
+      "Napište odpověď ve svém jazyce. Pole pro odpověď ukazuje, jakým jazykem zákazník zprávu dostane, a Nessie ji přeloží při odeslání bez kroku kontroly. Zpráva pak ukazuje, co zákazník dostal, a váš původní text."
+    ],
+    "after": [
+      "Pokud odpověď nelze přeložit, neodešle se nic. Poznámky a e-mailové koncepty psané AI se nepřekládají."
     ]
   },
   "savedReplies": {
     "title": "Používejte znovu odpovědi z uložených odpovědí",
     "text": [
-      "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Uložené odpovědi</strong> obsahuje krátké odpovědi, které váš tým často dává. V kterékoli odpovědi napište / nebo stiskněte tlačítko uložených odpovědí a vložte jednu. Cokoli, co jste napsali, lze uložit tlačítkem <strong>Uložit, co jste napsali, jako odpověď…</strong>; uloží se jako koncept a po zveřejnění se objeví v seznamu."
+      "<strong>Správa</strong> › <strong>Klienti</strong> › <strong>Uložené odpovědi</strong> obsahuje krátké odpovědi, které váš tým dává často. V libovolné odpovědi napište / nebo stiskněte tlačítko uložených odpovědí a jednu vložte. Zobrazí se tam jen zveřejněné odpovědi. Cokoli, co jste napsali, můžete uložit tlačítkem <strong>Uložit napsaný text jako odpověď…</strong>; uloží se jako koncept a v seznamu se objeví, až bude zveřejněn."
+    ],
+    "steps": [
+      "Odpovědi jsou v prostoru Dokumentů týmu. Pokud ještě žádný není, stiskněte <strong>Vytvořit prostor pro odpovědi</strong> a dejte mu název. Pokud je jich více, zvolte ten správný v části <strong>Prostor odpovědí</strong>.",
+      "Stiskněte <strong>Nová odpověď</strong>, zadejte název a text odpovědi a stiskněte <strong>Uložit odpověď</strong>. Odpověď napsaná zde se zveřejní hned.",
+      "Chcete-li přenést odpovědi odjinud, stiskněte <strong>Importovat</strong> a zvolte soubor JSON s nejvýše 1 000 odpověďmi a 2 MB. Importované odpovědi zůstanou koncepty, dokud je někdo nezveřejní.",
+      "Pomocí <strong>Hledat odpovědi</strong> najděte jednu. Stiskněte řádek pro úpravu, nebo <strong>Otevřít v Dokumentech</strong> pro celý prostor."
+    ],
+    "after": [
+      "Před uložením odpovědi odstraňte údaje o zákazníkovi. Pro přidání nebo import odpovědí potřebujete přístup k zápisu do prostoru."
     ]
   },
   "tasks": {
     "title": "Hlídejte navazující kroky v Úkolech",
     "text": [
-      "<strong>Úkoly</strong> vypisují věci, které tým zákazníkovi slíbil: zavolat v pátek, poslat nabídku. Přidáte je ze záznamu osoby nebo firmy tlačítkem <strong>Další kroky</strong> nebo <strong>Přidat navazující krok</strong>. Filtrujte podle <strong>Přiřazeno</strong> a <strong>Zobrazit</strong> — <strong>Otevřené</strong>, <strong>Po termínu</strong> nebo <strong>Historie</strong> — a úkol otevřete, abyste ho <strong>Označili jako hotový</strong>, zvolili nové datum nebo nastavili připomínku. Na iPhonu i Androidu seznam úkolů obnovíte potažením dolů."
+      "<strong>Úkoly</strong> vypisují kroky, které váš tým zákazníkovi slíbil: zavolat v pátek, poslat nabídku."
+    ],
+    "steps": [
+      "Přidejte úkol z kartotéky osoby nebo firmy tlačítkem <strong>Další kroky</strong> nebo <strong>Přidat další krok</strong>. Napište, co je <strong>Další krok</strong>, komu je <strong>Přiřazeno</strong> a <strong>Nový termín</strong>. <strong>Nastavit připomínku</strong> je zpočátku zapnuto; zvolte <strong>Čas připomínky</strong>. Časy používají časové pásmo vašeho prohlížeče.",
+      "V <strong>Úkoly</strong> filtrujte podle <strong>Přiřazeno</strong> (<strong>Moje</strong>, <strong>Všichni</strong> nebo jeden člověk) a <strong>Zobrazit</strong> (<strong>Otevřené</strong>, <strong>Po termínu</strong> nebo <strong>Historie</strong>). Pozdní termíny jsou označeny.",
+      "Otevřete úkol a uvidíte, komu je přiřazen, kdy má termín, jeho připomínku a odkaz na záznam. Stiskněte <strong>Označit jako hotové</strong>, nebo <strong>Zvolit nový termín</strong> a případně napište proč, poté <strong>Uložit termín</strong>.",
+      "Chcete-li úkol zrušit, stiskněte <strong>Zrušit úkol</strong>, uveďte důvod a stiskněte <strong>Potvrdit zrušení</strong>. <strong>Historie</strong> ukazuje, kdy byl vytvořen a co se měnilo."
+    ],
+    "after": [
+      "Připomínka je upozornění uvnitř Nessie pro člověka, kterému je úkol přiřazen. Zákazníkovi se nic neodešle. Změna termínu nahradí dřívější připomínku, která nebyla přečtena.",
+      "Na iPhonu a Androidu stáhněte seznam úkolů dolů, aby se obnovil."
     ]
   },
   "tickets": {
@@ -431,6 +232,14 @@
         "meaning": "Vy jste odpověděli a čekáte na něj."
       },
       {
+        "term": "Odloženo",
+        "meaning": "Odloženo na později. Nová zpráva od zákazníka ji vrátí do části Čeká na odpověď."
+      },
+      {
+        "term": "Vyžaduje směrování",
+        "meaning": "Drženo, dokud nebude přesměrováno. Agent na ni neodpovídá automaticky."
+      },
+      {
         "term": "Vyřešeno",
         "meaning": "Někdo z týmu ji označil jako hotovou."
       },
@@ -457,9 +266,10 @@
     "items": [
       "Kanál může připojit kdokoli v týmu, pro sebe nebo pro tým; Facebook a Instagram vyžadují vlastníka nebo správce organizace. U kanálu připojeného jako <strong>Týmový</strong> může odpovídat každý v týmu, bez ohledu na to, komu je konverzace přiřazena.",
       "Agent odešle jen omezený počet automatických odpovědí za hodinu a za den jedné konverzaci, pak se pozastaví a řekne to.",
-      "Facebook, Instagram a WhatsApp dovolují odpovědět jen do 24 hodin od poslední zprávy zákazníka. Pole pro odpověď vám řekne, kdy toto okno skončilo.",
+      "Facebook, Instagram a WhatsApp omezují, kdy můžete odpovědět. Agenti a na WhatsAppu všichni mají 24 hodin od poslední zprávy zákazníka. Na Facebooku a Instagramu může člověk odpovídat až sedm dní, pokud má váš server Nessie funkci lidského agenta od Mety. Pole pro odpověď ukazuje, kdy okno skončí; poté můžete jen přidat poznámku.",
       "V části Klienti otevřete <strong>Doručené</strong> › <strong>Účty</strong>. Své osobní kanály najdete vedle týmových kanálů, označené <strong>Jen vy</strong>. Pro správu otevřete nabídku osobní schránky a zvolte <strong>Otevřít nastavení schránky</strong>.",
-      "V nastavení schránky můžete povolit přístup konkrétnímu agentovi, převést vlastnictví na jinou osobu, nebo schránku sdílet s týmem; viz <share>Sdílení kanálu s týmem</share>. Nový vlastník schránky Gmail se musí přihlásit."
+      "V nastavení schránky můžete povolit přístup konkrétnímu agentovi, převést vlastnictví na jinou osobu, nebo schránku sdílet s týmem; viz <share>Sdílení kanálu s týmem</share>. Nový vlastník schránky Gmail se musí přihlásit.",
+      "Připojená aplikace AI může pracovat i s Klienty; viz <connect>připojení aplikace AI</connect>."
     ]
   },
   "assignment": {
@@ -485,18 +295,70 @@
       "Lidé s přístupem ke čtení aktivity ji mohou otevřít bez ovládacích prvků pro správu agentů. Historie aktivity nemá editor zpráv."
     ]
   },
-  "financeGeneralLedger": {
-    "title": "Hlavní kniha",
-    "text": [
-      "Otevřete <strong>Správa › Nastavení financí › Nastavení hlavní knihy</strong> a vyberte měnu a první účetní den. Zde přidejte účty. V části <strong>Finance › Hlavní kniha</strong> zaúčtujte k tomuto dni počáteční zůstatky. Před zaúčtováním zkontrolujte uložené doklady a kurzy. Po kontrole období uzavřete a případný opravný zápis zaúčtujte do otevřeného období.",
-      "Návrhy programů kontrolujte v hlavní knize. Před uzávěrkou zkontrolujte nezaúčtované doklady a případné pozdější opravy zaúčtujte v otevřeném období."
+  "calendars": {
+    "title": "Kalendáře vedle konverzací",
+    "items": [
+      "Otevřete <strong>Kalendáře</strong> přímo nad <strong>Outbox</strong> pro <strong>Vaše dny</strong>, <strong>Tým</strong> a <strong>Směny</strong>. Část je zpočátku sbalená a na tomto zařízení si pamatuje vaši volbu. Sdílený kalendář ukazuje své účastníky.",
+      "Pod kalendářem je seznam, který vysvětluje, co znamená každá barva.",
+      "Pokud se vytvoření schůzky nepotvrdí, před dalším odesláním pozvánek zkontrolujte kalendář."
     ]
   },
-  "financePayrollDetails": {
-    "title": "Kontrola vlastních mzdových údajů",
+  "findConversation": {
+    "title": "Najděte konverzaci, kterou potřebujete",
+    "steps": [
+      "Otevřete <strong>Doručené</strong> a zvolte <strong>Moje</strong>, <strong>Nepřiřazené</strong> nebo <strong>Vše</strong>.",
+      "Tlačítko nahoře v seznamu ukazuje stav a pořadí, zpočátku <strong>Otevřené</strong> a <strong>Nejdéle čekající</strong>. Zvolte stav: <strong>Otevřené</strong>, <strong>Čeká na odpověď</strong>, <strong>Čeká se na zákazníka</strong>, <strong>Odloženo</strong>, <strong>Vyžaduje směrování</strong>, <strong>Vyřešeno</strong>, <strong>Uzavřeno pro nečinnost</strong> nebo <strong>Všechny stavy</strong>.",
+      "Zvolte <strong>Nejdéle čekající</strong>, <strong>Nejnovější</strong> nebo <strong>Nejstarší</strong> pro pořadí, nebo zapněte <strong>Bez odpovědi</strong>.",
+      "Stiskněte ikonu hledání, napište do pole <strong>Hledat konverzace</strong> a stiskněte Enter. Hledání zavřete křížkem."
+    ],
+    "after": [
+      "Každý použitý filtr se zobrazí jako štítek nad seznamem, například tým, přiřazený člověk, účet, kontakt, fáze nebo vaše hledání. Štítek odstraníte, když chcete seznam rozšířit. Když nic neodpovídá, uvidíte <strong>Tomuto zobrazení neodpovídají žádné konverzace.</strong>",
+      "Pokud vyberete jeden účet v části <strong>Účty</strong>, jeho adresa se zobrazí nad seznamem s <strong>Nastavení kanálu</strong>. Vaše pořadí si tento prohlížeč zapamatuje."
+    ]
+  },
+  "newMessage": {
+    "title": "Napište zákazníkovi, který nenapsal jako první",
     "text": [
-      "V části <strong>Finance › Moje výplaty a výdaje › Moje údaje</strong> potvrďte totožnost a zobrazte si aktuální mzdové údaje. Zvolte <strong>Nahlásit změnu mzdové účtárně</strong>, vyberte kategorii a odešlete žádost. Výsledek najdete v části <strong>Žádosti o změnu</strong>. Mzdoví pracovníci mohou žádosti zkontrolovat v části <strong>Zaměstnanci ve mzdové evidenci</strong>.",
-      "V žádosti uveďte, co se má změnit, a přidejte datum účinnosti, pokud ho znáte. Nevyřízenou žádost můžete vzít zpět."
+      "Tlačítko nahoře v seznamu Doručených se jmenuje <strong>Nový e-mail</strong> nebo <strong>Nová SMS</strong>, případně <strong>Nová zpráva</strong>, když váš tým může posílat obojí. Objeví se, když ve vašem týmu může odeslat e-mailový účet nebo textové číslo. Chcete-li použít konkrétní, nejdřív ho vyberte v části <strong>Účty</strong>."
+    ],
+    "steps": [
+      "U e-mailu zvolte <strong>Od</strong>, napište <strong>E-mailová adresa</strong>, <strong>Předmět</strong> a <strong>Zpráva</strong>, případně připojte soubory, a stiskněte <strong>Odeslat</strong>.",
+      "U SMS zvolte <strong>Od</strong>, napište <strong>Mobilní číslo</strong> s předvolbou země, například +44 7700 900123, napište <strong>Zpráva</strong> (až 1 600 znaků) a stiskněte <strong>Odeslat</strong>. Tým ji zaplatí z předplacených kreditů."
+    ],
+    "after": [
+      "Jakmile je zpráva odeslána, konverzace je vaše. Co jste napsali, se do té doby uchová jako koncept.",
+      "Pokud není dost předplacených kreditů, přidejte kredit a zkuste to znovu. Pokud má zákazník už konverzaci, nic se neodešle a můžete místo toho otevřít tu konverzaci.",
+      "Odesílatele nastavíte podle <emailAddresses>e-mailových adres</emailAddresses> a <phoneNumbers>telefonních čísel</phoneNumbers>."
+    ]
+  },
+  "replyDetails": {
+    "title": "Zvolte kanál, připojte soubory a zkontrolujte doručení",
+    "items": [
+      "Řádek nad polem pro odpověď říká <strong>Od</strong> a účet, ze kterého odpověď odchází. Když zákazník napsal na více kanálech, otevřete tento řádek a zvolte; začíná na kanálu, který zákazník použil naposledy.",
+      "<strong>Připojit soubory</strong> je k dispozici u e-mailu a Facebooku. Instagram a SMS zde přílohy nepřijímají.",
+      "Některé kanály omezují délku zprávy. Když se přiblížíte limitu, objeví se počítadlo.",
+      "Pod každou odeslanou zprávou vidíte <strong>Čeká na odeslání</strong>, <strong>Odesílání</strong>, <strong>Odeslané</strong>, <strong>Doručeno</strong>, <strong>Zobrazeno</strong>, <strong>Doručení nepotvrzeno</strong> nebo <strong>Odeslání selhalo</strong>, podle toho, co kanál hlásí. E-mail nepotvrzuje doručení, takže se zobrazí jako odeslaný.",
+      "Pokud doručení není potvrzeno, stiskněte pod polem pro odpověď <strong>Zkontrolovat doručení</strong>. Kontrola proběhne znovu bez odeslání druhé kopie. Pokud odeslání selhalo, zobrazí se důvod a tlačítko <strong>Upravit a zkusit znovu</strong> vrátí zprávu zpět k úpravě.",
+      "K odeslání stiskněte Ctrl a Enter, na Macu Command a Enter."
+    ]
+  },
+  "salesStages": {
+    "title": "Pojmenujte obchodní fáze",
+    "text": [
+      "Správci týmu nastavují fáze v <strong>Správa</strong> › <strong>Klienti</strong> › <strong>Záznamy zákazníků</strong> › <strong>Fáze obchodního vztahu</strong>. Všichni ostatní je mohou číst. Fáze uložené u záznamů ve vašem CRM jsou samostatný seznam; viz <crm>průvodce CRM</crm>."
+    ],
+    "steps": [
+      "U každé fáze nastavte <strong>Název fáze</strong>, <strong>Barvu</strong>, <strong>Výraz</strong> a <strong>Kdy tuto fázi použít</strong>. Poslední je to, co agent čte, když rozhoduje, v jaké fázi vztah je.",
+      "Pomocí <strong>Posunout nahoru</strong> a <strong>Posunout dolů</strong> seřaďte fáze a <strong>Přidat fázi</strong> přidejte novou.",
+      "Chcete-li fázi vyřadit, stiskněte <strong>Archivovat fázi</strong> a zvolte <strong>Přesunout stávající přiřazení do fáze</strong>, nebo <strong>Archivovat jen nepoužívanou fázi</strong>. <strong>Neoslovený kontakt</strong> a <strong>Oslovený bez zájmu</strong> nelze archivovat.",
+      "Stiskněte <strong>Uložit změny</strong>. Pokud mezitím jiný správce fáze změnil, můžete znovu použít svůj text, nebo ponechat současné nastavení."
+    ]
+  },
+  "phones": {
+    "title": "Klienti v telefonních aplikacích",
+    "items": [
+      "Na iPhonu, iPadu a Androidu se Klienti otevírají jako nativní obrazovky, včetně Přehledu, Doručených, K odeslání, kontaktů, firem, newsletterů, kontaktních formulářů, oslovení, pošty a kalendáře.",
+      "Klepněte na tři tečky vedle poštovní schránky v nabídce Klientů a otevřete tak její nastavení."
     ]
   }
 }

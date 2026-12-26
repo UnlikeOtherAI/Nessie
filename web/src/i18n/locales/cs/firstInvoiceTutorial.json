@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Založíte instalatérskou živnost Kettle Lane Plumbing, vystavíte fakturu Marigold Café na 120 £ za výměnu kohoutku, pošlete PDF e-mailem a zaznamenáte platbu. Na konci budete mít vystavenou fakturu s přiřazenými penězi.",
+      "Příklad popisuje britskou OSVČ, která není registrovaná k DPH, a klienta ve Spojeném království. Pokud je vaše firma registrovaná k DPH nebo je váš klient v zahraničí, přečtěte si nejdřív <countryRules>, co pravidla jednotlivých zemí pokrývají</countryRules>. Standardní britská sazba DPH vyžaduje zásadu pro okamžik zdanitelného plnění, kterou Finance zatím nemohou zapsat. Finance kontrolují, co zadáte; daňové poradenství neposkytují, takže odpovídejte podle toho, co je pravda pro vaši firmu."
+    ],
+    "items": [
+      "Tým, který má Finance, a zatím žádný podnikatelský subjekt. Finance se zkoušejí jen s omezeným počtem týmů.",
+      "Oprávnění od správce platformy, nastavené v Pravidlech přístupu, ke správě podnikatelských subjektů, vystavovatelů, konceptů faktur, faktur a přijatých plateb. Vlastník nebo správce týmu tato oprávnění ve výchozím stavu nemá. Viz <access>kdo může pracovat s účetnictvím</access>.",
+      "Záznam <businesses>firmy</businesses> pro Marigold Café a záznam <contacts>osoby</contacts> pro vašeho kontaktu tam, s e-mailovou adresou, v <strong>Klientech</strong>.",
+      "<mailboxes>Schránka sdílená s týmem</mailboxes> v sekci <strong>Mail</strong>.",
+      "Klient, který souhlasil s přijímáním faktur e-mailem. Finance se na to ptají a jinak fakturu nevystaví.",
+      "Čas odeslat fakturu v den, který na ní uvedete. Finance ten den počítají podle UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Nastavte svou firmu",
+    "steps": [
+      "Otevřete <strong>Finance</strong>. Přečtěte si <terms>podmínky Financí</terms> až do konce, zaškrtněte všechna čtyři prohlášení a zvolte <strong>Přijímám podmínky a pokračuji</strong>. Pokud jste je už dříve přijali, Finance se otevřou hned.",
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Podnikatelské subjekty</strong> a zvolte <strong>Přidat podnikatelský subjekt</strong>. Jako <strong>Název subjektu</strong> zadejte <strong>Kettle Lane Plumbing</strong>, v poli <strong>Země</strong> zvolte <strong>Spojené království</strong> a v poli <strong>Typ subjektu</strong> zvolte <strong>OSVČ</strong>, pak zvolte <strong>Uložit subjekt</strong>. Firma se objeví v seznamu.",
+      "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong> a zvolte <strong>Předvyplnit z obchodního subjektu</strong>. V části <strong>Firemní údaje</strong> doplňte <strong>Adresa, řádek 1</strong>, <strong>Obec nebo město</strong>, <strong>PSČ</strong> a <strong>Kontaktní údaje vystavovatele</strong>. V části <strong>Daně a pravidla</strong> zkontrolujte, že u <strong>Registrace k DPH</strong> je uvedeno <strong>Neplátce DPH</strong>, zadejte datum, od kterého to platí, do pole <strong>Status DPH platný od</strong> a zvolte <strong>Bez konce</strong>. V části <strong>Vzhled a logo</strong> zadejte svůj účet v části <strong>Bankovní a platební údaje</strong>, pak zadejte <strong>14</strong> do pole <strong>Výchozí splatnost (dny)</strong> a <strong>Splatnost do 14 dnů</strong> do pole <strong>Výchozí platební podmínky</strong>. Zvolte <strong>Uložit údaje vystavovatele</strong>. Nessie zobrazí <strong>Zapsáno ve Financích.</strong>",
+      "Na záložce <strong>Číslování</strong> zvolte jako <strong>Typ dokladu</strong> možnost <strong>Faktura</strong>, do pole <strong>Předpona čísla</strong> zadejte <strong>INV-</strong> a do pole <strong>První číslo</strong> zadejte <strong>1</strong>, pak zvolte <strong>Vytvořit číselnou řadu</strong>. Řada se objeví v seznamu."
+    ]
+  },
+  "draft": {
+    "title": "2. Připravte koncept faktury",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Faktury</strong> a zvolte <strong>Nová faktura</strong>. Na záložce <strong>Strany</strong> zvolte <strong>Vybrat odběratele</strong>, vyberte Marigold Café a zvolte <strong>Zkopírovat aktuální jméno do konceptu</strong>. Vyplňte <strong>Adresa, řádek 1</strong>, <strong>Obec nebo město</strong>, <strong>PSČ</strong> a <strong>Kód země</strong> (<strong>GB</strong>). Pak zvolte <strong>Vybrat kontakt pro doručení</strong>, vyberte svůj kontakt a zvolte tlačítko <strong>Použít</strong>, které ukazuje jeho e-mailovou adresu.",
+      "Na záložce <strong>Dokument</strong> zkontrolujte, že měna je <strong>GBP</strong>, datum vystavení je dnešek, datum splatnosti je o 14 dnů později a platební podmínky jsou vyplněné. Na záložce <strong>Čáry</strong> zvolte <strong>Přidat položku</strong> a zadejte <strong>Výměna kuchyňského kohoutku</strong>, množství <strong>1</strong>, jednotkovou cenu <strong>120.00</strong> a slevu <strong>0</strong>. Zvolte <strong>Bez výpočtu daně</strong>."
+    ],
+    "after": [
+      "Tlačítko Uložit tu není. Koncept se uloží sám, jakmile jsou povinná pole platná, a zpráva nad ním pak ukáže <strong>Uloženo ve Financích.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Vystavte a odešlete fakturu",
+    "text": [
+      "Vystavení má vlastní kontroly. Číslo se nejdřív rezervuje a faktura se počítá jako vystavená, až Finance mají záznam, že jste ji odeslali v den vystavení."
+    ],
+    "steps": [
+      "Zvolte <strong>Zkontrolovat uloženou fakturu</strong>. Vyberte svou <strong>Číselnou řadu</strong> a odpovězte na otázky, volitelné nechte prázdné: obě země <strong>Spojené království (GB)</strong>, typ příjemce <strong>Firma</strong>, typ plnění <strong>Služby</strong>, stav plnění <strong>Dokončeno</strong>, způsob slevy <strong>Žádná</strong>, dřívější platba <strong>Ne</strong> a jako <strong>Datum plnění</strong> dnešek. Zvolte <strong>Další</strong>: režim daně <strong>Tuzemské plnění neplátce DPH</strong>, stav daňového identifikátoru <strong>Nepřiděleno</strong> (kavárna v tomto příkladu žádný nemá), základ pro splatnost <strong>Dohodnuté datum</strong>, souhlas s elektronickým dokladem <strong>Ano</strong> a jako <strong>Plánované datum zpřístupnění zákazníkovi</strong> dnešek. Zvolte <strong>Další</strong>, zadejte <strong>Konec účetního období</strong> pro své aktuální období, u zákonného zadržení zvolte <strong>Ne</strong> a pak zvolte <strong>Ověřit tyto údaje</strong>.",
+      "Zvolte <strong>Připravit očíslovaný doklad</strong>, pak <strong>Otevřít očíslovaný doklad</strong>. Zvolte <strong>Stáhnout neměnné PDF</strong> a zkontrolujte ho. Stránka uvádí, že číslo je rezervované a vystavení čeká.",
+      "Zvolte <strong>Odeslat PDF e-mailem</strong>, vyberte schránku svého týmu, zvolte <strong>Zkontrolovat e-mail</strong> a pak <strong>Odeslat e-mail</strong>. Nessie oznámí, že poštovní server e-mail přijal a Finance uložily přenos. Pokud místo toho nabídne <strong>Zaznamenat odeslání</strong>, zvolte je.",
+      "Zvolte <strong>Dokončit vystavení</strong>, pak <strong>Potvrdit vystavení</strong>. Zvolte <strong>Otevřít vystavený doklad</strong>. Faktura se nyní objeví pod <strong>Všechny vystavené</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Zaznamenejte platbu",
+    "text": [
+      "Udělejte to, až 120 £ dorazí na váš účet. Zaznamenání žádné peníze nepřesune."
+    ],
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Přijaté platby</strong> a zvolte <strong>Zaznamenat přijaté peníze</strong>. Zvolte Marigold Café pomocí <strong>Vybrat dlužníka</strong>, zadejte <strong>Marigold Café</strong> do pole <strong>Kdo skutečně zaplatil</strong>, pak <strong>120.00</strong>, <strong>GBP</strong> a datum, kdy peníze dorazily. Zvolte <strong>Vybrat podklad</strong>, napište referenci z výpisu z účtu, zvolte <strong>Použít tuto referenci</strong>, pak <strong>Zkontrolovat záznam</strong> a <strong>Potvrdit záznam</strong>.",
+      "Zvolte <strong>Otevřít platbu</strong>, pak <strong>Přiřadit k faktuře</strong>. Zvolte svou fakturu, zadejte <strong>120.00</strong> a datum, sporné části nechte prázdné, pak zvolte <strong>Zkontrolovat záznam</strong> a <strong>Potvrdit záznam</strong>."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "U platby se pod <strong>Dostupné k přiřazení nebo vrácení</strong> nic nezobrazí a vaše faktura je uvedena pod <strong>Finance</strong> › <strong>Faktury</strong> › <strong>Všechny vystavené</strong>."
+    ],
+    "items": [
+      "Pokud jsou údaje odmítnuty nebo vystavení není dostupné, zkontrolujte, že datum vystavení, datum plnění a plánované datum zpřístupnění jsou dnešní, že obě adresy jsou úplné a že jsou vyplněna data stavu DPH. Pak zkontrolujte svá <access>oprávnění</access>. Více v <issue>příprava a vystavení</issue>.",
+      "Pokud chybí nebo je zablokováno <strong>Odeslat PDF e-mailem</strong>, nejdřív stáhněte neměnné PDF, zkontrolujte, že koncept měl kontakt pro doručení s e-mailovou adresou a že tým má sdílenou schránku, a odešlete ho v den vystavení. Viz <email>odeslání PDF e-mailem</email>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<credits>Vystavte dobropis nebo zrušte fakturu</credits>, pokud na ní bylo něco špatně.",
+      "<overdue>Podívejte se, co je splatné a po splatnosti</overdue>.",
+      "<booksTutorial>Veďte pokladní knihu a kontrolujte ji proti bance</booksTutorial>."
+    ]
+  }
+}

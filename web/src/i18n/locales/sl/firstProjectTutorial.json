@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Na tabli boste načrtovali pomladni jedilnik kavarne: projekt, tablo, tri naloge in eno od teh nalog, ki jo opravi agent."
+    ],
+    "items": [
+      "Biti morate lastnik ali skrbnik organizacije (glejte <roles>Ravni dostopa</roles>), ker lahko samo oni dajo agentu orodja za naloge in pravilo, ki ga zažene.",
+      "Potrebujete zasebnega agenta, ki je vaš, z izbranim modelom. Glejte <firstAgent>Ustvarite prvega agenta</firstAgent> in za razliko med zasebnim in deljenim <sharing>Kdo ga lahko uporablja in kdo ga lahko spreminja</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Ustvarite projekt in njegovo tablo",
+    "steps": [
+      "V <strong>Projekti</strong> izberite <strong>Nov projekt</strong>. Odpre se pogovorno okno <strong>Ustvarite projekt</strong>.",
+      "V polje <strong>Ime</strong> vpišite <strong>Pomladni jedilnik</strong> in izberite <strong>Ustvari projekt</strong>. Projekt se odpre z eno tablo, <strong>Glavno tablo</strong>.",
+      "Na seznamu <strong>Projekti</strong> pod <strong>Pomladni jedilnik</strong> izberite <strong>Nova tabla</strong>, gumb plus poleg <strong>Table</strong>. Odpre se pogovorno okno <strong>Nova tabla</strong>.",
+      "V <strong>Ime</strong> vpišite <strong>Predstavitev jedilnika</strong>, pustite <strong>Začni s privzetimi stolpci</strong> in izberite <strong>Ustvari tablo</strong>. Nova tabla se odpre s stolpci <strong>Za narediti</strong>, <strong>V teku</strong>, <strong>Pregled</strong> in <strong>Opravljeno</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Dodajte tri naloge in eno premaknite",
+    "steps": [
+      "Na <strong>Predstavitev jedilnika</strong> izberite <strong>Nova naloga</strong>, v <strong>Naslov</strong> vpišite <strong>Predlagaj tri pomladne jedi</strong> in izberite <strong>Ustvari nalogo</strong>. Naloga se prikaže pod <strong>Za narediti</strong>.",
+      "Dodajte še dve na enak način, z naslovoma <strong>Pripravi cene novih jedi</strong> in <strong>Natisni kartice jedilnika</strong>. <strong>Za narediti</strong> zdaj vsebuje tri kartice.",
+      "Povlecite kartico <strong>Pripravi cene novih jedi</strong> v <strong>V teku</strong>. Ostane tam, njen status pa je zdaj tisti iz tega stolpca."
+    ],
+    "after": [
+      "Glejte <columns>Stolpci</columns>, kaj pomeni posamezen stolpec."
+    ]
+  },
+  "agent": {
+    "title": "3. Nastavite agenta, da dela naloge",
+    "text": [
+      "Agent ne začne z nalogo, dokler nima orodij za njeno uporabo in pravila, ki pravi, naj začne."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moji</strong>, izberite svojega agenta, nato <strong>Napredno</strong> → <strong>Dostop</strong>. Pod <strong>Orodja in aplikacije</strong>, v <strong>Projekti in naloge</strong>, vklopite <strong>Preberi nalogo</strong>, <strong>Komentiraj nalogo</strong> in <strong>Premakni nalogo</strong>. Vsako stikalo se shrani takoj, ko ga pritisnete.",
+      "Izberite zavihek <strong>Sprožilci</strong>, nato <strong>Dodajte sprožilec sami</strong>. V <strong>Ime sprožilca</strong> vpišite <strong>Naloge pomladnega jedilnika</strong> in izberite vrsto sprožilca <strong>Sprememba naloge</strong>. Obrazec prikaže nastavitve naloge.",
+      "Pod <strong>Delovni projekt</strong> izberite <strong>Pomladni jedilnik</strong> in pod <strong>Tabla</strong> izberite <strong>Predstavitev jedilnika</strong>. V <strong>Navodila za delovni tok</strong> napišite: <em>Preberi nalogo. Dodaj komentar s tremi predlogi pomladnih jedi, po ena vrstica za vsako. Nato premakni nalogo v Pregled.</em> Izberite <strong>Ustvari sprožilec</strong>. Sprožilec je naveden na zavihku <strong>Sprožilci</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Predajte nalogo agentu",
+    "steps": [
+      "Vrnite se na <strong>Projekti</strong> → <strong>Pomladni jedilnik</strong> → <strong>Predstavitev jedilnika</strong> in odprite <strong>Predlagaj tri pomladne jedi</strong>. Pod <strong>Dodeljeno</strong> izberite svojega agenta. Izbira se shrani takoj in začne delo.",
+      "V isti nalogi izberite <strong>Odpri nit dela</strong>. Vidite agenta pri delu, ta pa tam objavlja svoj napredek."
+    ],
+    "after": [
+      "Kartica <strong>Delo se je začelo</strong> se prikaže tudi v vašem pogovoru z agentom, pod <strong>V teku</strong>. Glejte <started>Ko agent začne z vašo nalogo</started>."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Naloga ima nov komentar s tremi predlogi jedi, njena kartica pa je v <strong>Pregledu</strong>. Če ni:"
+    ],
+    "items": [
+      "Naloga pravi <strong>Za to dodelitev ni bil nastavljen noben sprožilec.</strong> Pravilo manjka ali pa navaja drugo tablo. Preverite <strong>Delovni projekt</strong> in <strong>Tabla</strong> na sprožilcu, nato znova izberite agenta pod <strong>Dodeljeno</strong>. Glejte <trigger>Začnite delo z naloge</trigger>.",
+      "Agent je deloval, a ni dodal komentarja ali ni premaknil kartice. Preverite tri stikala za orodja iz 3. koraka; glejte <access>Izberite, kaj sme uporabljati</access>."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<trigger>Začnite delo z naloge</trigger>: začnite delo, ko naloga vstopi v stolpec, in izberite, kaj jo konča.",
+      "<projectCreate>Ustvarite projekt</projectCreate>: vidnost, člani in nastavitve.",
+      "<knowledge>Dajte svoje dokumente tja, kjer jih lahko uporabljata ekipa in agenti</knowledge>.",
+      "<coding>Naj agent napiše kodo za nalogo</coding>."
+    ]
+  }
+}

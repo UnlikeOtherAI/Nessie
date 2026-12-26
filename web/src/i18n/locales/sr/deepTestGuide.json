@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Čemu služi DeepTest",
+    "text": [
+      "DeepTest pregleda kod u repozitorijumu zbog bezbednosnih slabosti i prikazuje kod iza svake od njih. Povežete repozitorijum, AI modeli DeepTest-a ga čitaju, a drugi, nezavisni AI recenzent proverava ozbiljne nalaze pre nego što ih vidite. DeepTest nikada ne menja vaš kod."
+    ]
+  },
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "Izaberite <strong>Dev</strong>, pa <strong>DeepTest</strong>.",
+      "Bezbednosni projekti su takođe navedeni u meniju <strong>Projekti</strong>, označeni trouglom upozorenja. Lokot znači da vaš identitet još nije proveren.",
+      "Na iPhone-u i Android-u, DeepTest je pod <strong>Više</strong>, pa <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "text": [
+      "Spisak slabih tačaka vašeg softvera je opasan u pogrešnim rukama. Zato DeepTest proverava ko ga koristi, a vaša organizacija se saglasi na čemu sme da se koristi. Treba da se prijavite sa UnlikeOtherAI Authenticator-om, a DeepTest mora biti podešen na vašem Nessie serveru.",
+      "Dok nemate pristup, stranica nudi <strong>Otvori primer izveštaja</strong>: gotov pregled izmišljene usluge plaćanja sa sedam nalaza, da vidite kako izgleda pregled."
+    ],
+    "steps": [
+      "Izaberite <strong>Proveri sa Stripe-om</strong> i dajte Stripe-u fotografiju vašeg pasoša, vozačke dozvole ili lične karte i selfi. Ovo radite jednom. Stranica kaže da Stripe proverava vaša dokumenta i da se ažurira sama kada se provera završi.",
+      "Ako provera ne uspe, stranica kaže zašto (fotografija nije mogla da se pročita, selfi se nije poklopio, dokument je istekao ili je provera zatvorena pre završetka). Izaberite <strong>Pokušaj ponovo sa Stripe-om</strong>.",
+      "Izaberite <strong>Pročitaj i potpiši</strong> da otvorite sporazum. Jedna osoba sa ovlašćenjem potpisuje za celu organizaciju, jednom. Sporazum kaže da organizacija koristi DeepTest samo na softveru koji poseduje ili za koji ima pisanu dozvolu da ga testira.",
+      "Ukucajte <strong>Vaša uloga u</strong> vašoj organizaciji, označite oba polja i pritisnite dugme <strong>Potpiši za</strong>, koje se završava nazivom vaše organizacije.",
+      "Ako treba da potpiše neko drugi, izaberite <strong>Zamolite nekog drugog da potpiše</strong>, izaberite osobu i izaberite <strong>Pošalji zahtev</strong>. Nessie joj šalje poruku sa linkom. Ona proverava svoj identitet, pa pročita i potpiše."
+    ],
+    "after": [
+      "<strong>Pročitaj sporazum</strong> ga otvara u bilo kom trenutku. Kada je vaš identitet proveren i sporazum potpisan, možete pokrenuti bezbednosni projekat."
+    ]
+  },
+  "create": {
+    "title": "Napravite bezbednosni projekat",
+    "text": [
+      "Svaki bezbednosni projekat pregleda jedan repozitorijum. Pravljenje projekta ima četiri koraka: repozitorijum, dozvola, ljudi i spremno."
+    ],
+    "steps": [
+      "Izaberite <strong>Novi projekat</strong>. Prozor novog projekta se otvara na <strong>Gde je kod?</strong>",
+      "Ostavite izabrano <strong>Drugi Git server</strong>. Radi sa bilo kojim repozitorijumom do kojeg možete doći adresom i tokenom, uključujući repozitorijume na GitHub-u i GitLab-u. Izbori GitHub i GitLab kažu da nijedan nalog nije povezan.",
+      "Unesite <strong>Adresu repozitorijuma</strong> (adresu sa koje biste klonirali), <strong>Token samo za čitanje</strong> koji može da čita taj jedan repozitorijum, i <strong>Granu</strong>. Izaberite <strong>Nastavi</strong>.",
+      "Označite izjavu da organizacija poseduje repozitorijum ili ima pisanu dozvolu vlasnika za njegovo testiranje. Vaše potvrđeno ime i datum se beleže uz nju. Izaberite <strong>Nastavi</strong>.",
+      "Dajte projektu <strong>Naziv projekta</strong>, dodajte <strong>Ljude koji mogu da ga otvore</strong> i izaberite <strong>Napravi projekat</strong>.",
+      "Izaberite <strong>Otvori projekat</strong>."
+    ],
+    "after": [
+      "Pravljenje projekta takođe pokušava da pokrene njegov prvi pregled. Ako projekat i dalje kaže <strong>Još nije pregledano</strong>, izaberite <strong>Pokreni pregled</strong>."
+    ]
+  },
+  "review": {
+    "title": "Pratite pregled",
+    "steps": [
+      "Otvorite projekat. Status na vrhu pokazuje gde je pregled.",
+      "Dok pregled radi, pratite <strong>Završene provere</strong> da vidite koliko je odmakao. Nalazi se pojavljuju ispod kako ih DeepTest potvrđuje.",
+      "Napustite stranicu ako želite. Pregled nastavlja da radi, a pregled velikog repozitorijuma može trajati satima.",
+      "Kada je pregled završen, izaberite <strong>Pregledaj ponovo</strong> da pokrenete još jedan. Izaberite <strong>Recenzije</strong> da vidite svaki pregled repozitorijuma, kada je počeo, njegov rezultat i koliko je nalaza imao."
+    ],
+    "after": [
+      "Početna stranica DeepTest-a ima karticu <strong>Projekti</strong> koja navodi svaki bezbednosni projekat sa njegovim poslednjim pregledom, koliko je repozitorijuma provereno i otvorenim nalazima."
+    ]
+  },
+  "findings": {
+    "title": "Čitajte nalaze",
+    "steps": [
+      "Otvorite projekat i izaberite <strong>Nalazi</strong>. Svaki red ima ozbiljnost, nalaz, koliko je DeepTest siguran i svoj zadatak.",
+      "Izaberite nalaz. Stranica počinje sa tim šta nije u redu, zatim <strong>Gde</strong>, <strong>Pronađeno</strong> i <strong>Pravilo prekršeno</strong>.",
+      "Pročitajte <strong>Šta je DeepTest pronašao</strong> i <strong>Dokaz</strong>, kod na kome se nalaz zasniva. Piše da li kod odgovara pregledanom commit-u ili se nije mogao uporediti sa njim.",
+      "Pročitajte <strong>Zašto je važno</strong> i <strong>Kako to popraviti</strong>.",
+      "Proverite <strong>Druga procena</strong>. Nalazi ispod Visokog se ne šalju drugom recenzentu."
+    ],
+    "terms": [
+      {
+        "term": "Kritično",
+        "meaning": "Svako ga sada može koristiti da dođe do podataka ili novca."
+      },
+      {
+        "term": "Visok",
+        "meaning": "Ozbiljna slabost koja zahteva neki pristup ili veštinu da se iskoristi."
+      },
+      {
+        "term": "Srednji",
+        "meaning": "Ograničena šteta, ili teško dostupno."
+      },
+      {
+        "term": "Nizak",
+        "meaning": "Slabi zaštitu, ali ne otvara put unutra."
+      },
+      {
+        "term": "Potvrđeno",
+        "meaning": "Kod to dokazuje. Za kritične i visoke nalaze, drugi recenzent se takođe složio."
+      },
+      {
+        "term": "Verovatno",
+        "meaning": "Kod ukazuje na to, ali jedan korak nije mogao biti dokazan samo iz koda."
+      },
+      {
+        "term": "Potrebna vaša provera",
+        "meaning": "DeepTest nije mogao da odluči. Neko ko poznaje sistem treba da pogleda."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Pretvorite nalaz u zadatak",
+    "text": [
+      "Nalaz ne postaje zadatak dok ga neko ne zatraži."
+    ],
+    "steps": [
+      "Otvorite nalaz.",
+      "Izaberite <strong>Zadatak</strong> u zaglavlju. Nessie pravi zadatak na tabli bezbednosnog projekta i otvara tablu na tom zadatku.",
+      "Kasnije, izaberite <strong>Otvori zadatak</strong> na istom nalazu da se vratite na njega."
+    ],
+    "after": [
+      "Kolona zadataka prikazuje <strong>Za rad</strong>, <strong>U toku</strong> ili <strong>Ispravljeno, nije ponovo provereno</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Pogledajte šta je provereno",
+    "steps": [
+      "Otvorite projekat i izaberite <strong>Šta je provereno</strong>.",
+      "Pročitajte <strong>Fajlove</strong>. <strong>Provereni</strong> fajlovi su izvorni fajlovi na koje je primenjeno svako pravilo, <strong>Pročitano za kontekst</strong> obuhvata konfiguraciju, dokumentaciju i testove, a <strong>Izostavljeno</strong> obuhvata zavisnosti, generisani kod, slike i druge fajlove bez ičega za pregled.",
+      "Pročitajte <strong>Pravila</strong>. Za svako pravilo prikazuje mesta koja su proverena, prošla, pala i neodlučena.",
+      "Pročitajte <strong>Šta ovaj pregled ne može da vam kaže</strong> pre nego što čist rezultat shvatite kao dokaz."
+    ]
+  },
+  "people": {
+    "title": "Izaberite ko može da otvori projekat",
+    "steps": [
+      "Otvorite projekat i pritisnite dugme <strong>Članovi</strong>, koje prikazuje koliko ih ima.",
+      "Da dodate nekoga, pronađite ga pod <strong>Ljudi koji mogu da ga otvore</strong> i izaberite <strong>Dodaj u projekat</strong>.",
+      "Da uklonite nekoga, izaberite <strong>Ukloni iz projekta</strong> pored njegovog imena. Projekat mora imati bar jednu osobu."
+    ],
+    "after": [
+      "Svako dodat proverava svoj identitet pre nego što mu se projekat otvori. Neko dodat u projekat ko nije proveren vidi samo stranicu koja traži da proveri svoj identitet.",
+      "Kartica <strong>Pristup</strong> na početnoj stranici DeepTest-a prikazuje potpisani sporazum, vaš sopstveni identitet i svaku osobu u bezbednosnom projektu, sa tim da li je proverena."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Još nije pregledano",
+        "meaning": "Nijedan pregled repozitorijuma ovog projekta nije pokrenut."
+      },
+      {
+        "term": "Pripremanje",
+        "meaning": "DeepTest preuzima repozitorijum i utvrđuje šta treba proveriti."
+      },
+      {
+        "term": "Pregledanje",
+        "meaning": "Pregled je u toku."
+      },
+      {
+        "term": "Završeno",
+        "meaning": "Najnoviji pregled je završen."
+      },
+      {
+        "term": "Čeka vas",
+        "meaning": "Pregled je stao i treba mu nešto od vas, na primer novi pristup repozitorijumu."
+      },
+      {
+        "term": "Zaustavljeno",
+        "meaning": "Pregled je zaustavljen."
+      },
+      {
+        "term": "Neuspelo",
+        "meaning": "Pregled nije završen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "DeepTest samo čita repozitorijum. Nikada ništa ne šalje, ne otvara zahteve za povlačenje niti menja podešavanja. Kod koji čita šalje se AI provajderima navedenim u sporazumu, i ništa ne šalje na vaše servere osim ako vaša organizacija ne potpiše posebno ovlašćenje za testiranje.",
+      "Nessie čuva token za pristup šifrovan i koristi ga samo da preuzme kod za preglede.",
+      "Nalaze bezbednosnog projekta vide samo članovi projekta, i svaki mora biti proveren. Administratori tima i organizacije van projekta ne mogu ih videti. Nalazi se nikada ne pojavljuju u pretrazi, u <strong>Kanali</strong>ma ili u drugim projektima.",
+      "Stripe čuva fotografije iz provere identiteta. Nessie dobija samo rezultat: vaše potvrđeno ime i datum.",
+      "Bezbednosni projekti pripadaju izabranom timu. Vaš potvrđeni identitet i potpisani sporazum važe za celu organizaciju."
+    ]
+  }
+}

@@ -36,10 +36,25 @@
       "steps": [
         "Hapni <strong>Kërko</strong> në shiritin e sipërm dhe shkruani të paktën dy karaktere.",
         "Zgjidhni <strong>Tekst i plotë</strong> për të kërkuar fjalët që futët ose <strong>Semantik</strong> për të përfshirë përputhje sipas kuptimit kur janë të disponueshme.",
-        "Hapni një dokument nga rezultatet e <strong>Njohurive</strong>. Kërkimi përdor ekipin e zgjedhur dhe qasjen tuaj."
+        "Hapni një dokument nga rezultatet e <strong>Dokumentet</strong>. Kërkimi përdor ekipin e zgjedhur dhe qasjen tuaj."
       ],
       "after": [
-        "Nëse një skedar i ngarkuar mungon nga rezultatet, klikoni me të djathtën mbi rreshtin e tij dhe hapni <strong>Merr informacion</strong>. <strong>I kërkueshëm</strong> tregon nëse Nessie e ka indeksuar ose pse nuk mundi."
+        "Nëse një skedar i ngarkuar mungon nga rezultatet, hapni <getInfo>Merr informacion</getInfo> për të parë nëse Nessie e ka indeksuar ose pse nuk mundi."
+      ]
+    },
+    "getInfo": {
+      "title": "Shihni kush mund ta shohë një skedar dhe nëse kërkimi e gjen",
+      "steps": [
+        "Klikoni me të djathtën mbi një dokument, skedar, dosje ose hapësirë dhe zgjidhni <strong>Merr informacion</strong>, ose zgjidhni atë dhe shtypni Ctrl+I (Cmd+I në Mac).",
+        "Lexoni detajet. Shtypni shtegun pranë <strong>Ku</strong> për të shkuar te ajo dosje, ose shtypni <strong>Ndaj</strong> për të ndryshuar kush ka qasje."
+      ],
+      "items": [
+        "<strong>Lloji</strong>, <strong>Madhësia</strong>, <strong>Krijuar</strong> dhe <strong>Ndryshuar</strong> e përshkruajnë elementin. Një dosje tregon edhe çfarë <strong>Përmban</strong>.",
+        "<strong>Në disk</strong> shfaqet kur elementi zë më shumë hapësirë se madhësia e tij, për shembull sepse mbahen versionet e mëparshme.",
+        "<strong>Ndarja</strong> thotë me fjalë të thjeshta kush e shikon.",
+        "<strong>Kërkimi</strong> thotë <strong>E kërkueshme</strong>, <strong>Indeksohet…</strong> ose <strong>Duke përgatitur kërkimin…</strong>. Për një dosje numëron çfarë është e kërkueshme, çfarë indeksohet akoma dhe çfarë nuk është indeksuar.",
+        "<strong>Indeksimi dështoi</strong> do të thotë që Nessie nuk mundi ta lexojë. Shtypni <strong>Provo përsëri</strong>, ose zgjidhni <strong>Provo indeksimin përsëri</strong> nga menyja e elementit nëse mund ta redaktoni.",
+        "<strong>Nuk është indeksuar</strong> jep arsyen: dokumenti është ende draft, skedari është i llojit që nuk kërkohet, është mbi 128 MiB, nuk u gjet asnjë tekst në të, ose një spreadsheet nuk ka ende version të ruajtur."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Shkruani dhe publikoni një dokument",
       "steps": [
         "Hapni dokumentin dhe shtypni <strong>Redakto</strong>.",
-        "Shkruani. Titujt, listat, tabelat, lidhjet dhe imazhet funksionojnë të gjitha, dhe ndryshimet ruhen ndërsa shkruani.",
+        "Shkruani. Në një dokument që ekziston, ndryshimet ruhen ndërsa shkruani.",
         "Shtypni <strong>Publiko</strong> kur është gati për të tjerët, ose mbajeni si draft. Shtypni <strong>Gati</strong> për të ndaluar redaktimin."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Draftet.</strong> Një dokument i shënuar <strong>Draft</strong> nuk është publikuar ende. Kërkimi e gjen vetëm kur të jetë. Ndryshimet ruhen në të njëjtin draft deri në publikim.",
         "<strong>Etiketat.</strong> Shkruani etiketat nën tekst; një presje ose hapësirë e kthen çdo etiketë në një shenjë me të cilën mund të gjeni dokumente.",
         "<strong>Lidhjet mes dokumenteve.</strong> Shkruani <strong>[[</strong> dhe fillimin e një titulli për të lidhur një dokument tjetër. Nëse nuk ekziston ende, Nessie ju ofron ta krijojë. Një dokument liston dokumentet që lidhen me të nën <strong>Lidhur nga</strong>.",
-        "<strong>Bashkëngjitjet.</strong> <strong>Shto bashkëngjitje</strong> në fund të një dokumenti shton një skedar tek ai, pa e vendosur në dosje.",
-        "<strong>Asistenti.</strong> Butoni <strong>Asistenti</strong> në të djathtën e sipërme hap një agjent pranë dokumentit. Ai lexon dokumentin ku jeni dhe mund ta redaktojë për ju, përmes të njëjtit Redakto dhe ruajtjes që përdorni ju."
+        "<strong>Asistenti i faqes.</strong> Butoni <strong>Asistenti i faqes</strong> në krye djathtas hap një agjent pranë dokumentit. Ai lexon dokumentin ku jeni dhe mund ta redaktojë për ju, përmes të njëjtit Redakto dhe Ruaj që përdorni ju."
+      ]
+    },
+    "format": {
+      "title": "Formatoni tekstin",
+      "text": [
+        "Shiriti mbi tekst ka <strong>Trashë</strong>, <strong>Të pjerrëta</strong>, <strong>Titulli 1</strong>, <strong>Titulli 2</strong>, <strong>Listë me pika</strong>, <strong>Listë e numëruar</strong>, <strong>Citim</strong>, <strong>Kod brenda tekstit</strong>, <strong>Bllok kodi</strong>, <strong>Lidh</strong> dhe <strong>Lidh dokumentin</strong>."
+      ],
+      "items": [
+        "Për të shtuar një lidhje në internet, zgjidhni fjalët, shtypni <strong>Lidh</strong>, shkruani adresën dhe shtypni Enter. Një adresë bosh e heq lidhjen.",
+        "Shiriti nuk ka buton për tabela ose foto. Tabelat dhe fotot që janë tashmë në një dokument shfaqen me të.",
+        "Një dokument i ri nuk ruhet derisa të shtypni <strong>Publiko</strong> ose <strong>Ruaj si draft</strong>. Mund të shtoni një koment ndryshimi për të thënë çfarë është.",
+        "Në një dokument të ruajtur, <strong>Më shumë veprime për dokumentin</strong> → <strong>Emërto këtë version…</strong> i jep tekstit aktual një emër."
+      ]
+    },
+    "attachments": {
+      "title": "Bashkëngjitni një skedar te një dokument",
+      "steps": [
+        "Hapni dokumentin.",
+        "Shtypni <strong>Shto bashkëngjitje</strong> dhe zgjidhni një skedar.",
+        "Skedari listohet te <strong>Bashkëngjitjet</strong>, nën tekst, me numrin e skedarëve të bashkëngjitur."
+      ],
+      "items": [
+        "Kaloni mes <strong>Pamja e listës</strong> dhe <strong>Pamja e rrjetës</strong>. Hapni një paraparje, shkarkoni një skedar ose fshijeni nga lista. Fshirja pyet së pari.",
+        "Pasi një dokument ka një bashkëngjitje, mund të tërhiqni edhe një skedar tjetër mbi listë.",
+        "Një bashkëngjitje i përket dokumentit. Nuk shfaqet në dosje. Shtimi dhe fshirja kërkojnë leje për redaktim."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Parapamje.</strong> PDF-të, imazhet, videot, audion dhe skedarët tekst hapen te Dokumentet. Skedarët e tjerë të Office, librat dhe skedarët e gjatë hapen si pamje paraprake teksti ku mund të kërkoni; shkarkoni skedarin për paraqitjen origjinale.",
         "<strong>Dokumente Word.</strong> Ngarkoni një skedar .docx për të importuar tekstin dhe strukturën bazë të tij në një dokument Nessie të redaktueshëm. Formatimi mund të ndryshojë. Skedari origjinal mbetet i disponueshëm për shkarkim edhe pasi ta redaktoni dokumentin.",
         "<strong>Skedarët e spreadsheet-eve.</strong> Një skedar .xlsx, .csv ose .tsv i ngarkuar bëhet një spreadsheet që mund ta redaktoni këtu. Shihni <spreadsheets>Spreadsheet-et</spreadsheets>.",
-        "<strong>Skedarët tekst.</strong> Skedarët Markdown, HTML dhe tekst i thjeshtë mund të redaktohen në vend me <strong>Redakto Markdown</strong>, <strong>Redakto HTML</strong> ose <strong>Redakto skedarin tekst</strong>.",
+        "<strong>Skedarët e tekstit.</strong> Hapni një skedar Markdown dhe shtypni <strong>Redakto</strong> për ta ndryshuar. Një skedar HTML hapet me kodin e tij dhe faqen, të përshkruara te <websiteCode>kodi i faqes</websiteCode>.",
         "<strong>Një version i ri i një skedari.</strong> Nëse redaktoni një skedar në një aplikacion tjetër, zgjidhni <strong>Ngarko version të ri…</strong> nga menyja e skedarit dhe zgjidhni skedarin e rishikuar. Lidhja dhe historiku i versioneve mbeten me të.",
         "<strong>Arkivat.</strong> Një .zip ose arkiv tjetër shfaq përmbajtjen e vet me <strong>View archive contents</strong>. <strong>Unarchive</strong> i vendos në një dosje të re pranë tij. Mund ta mbash ZIP-in për ta shkarkuar më vonë. Arkivi origjinal mbetet në vend pas shpaketimit."
+      ]
+    },
+    "longFile": {
+      "title": "Kërkoni brenda një skedari të gjatë",
+      "text": [
+        "Librat, skedarët e gjatë dhe skedarët e Office që nuk janë importuar hapen si një <strong>Paraparje e lexueshme</strong>: teksti i skedarit, i ndarë në pjesë."
+      ],
+      "steps": [
+        "Shkruani te <strong>Kërko në këtë skedar</strong> dhe shtypni <strong>Kërko</strong>.",
+        "Shtypni <strong>Lexo pjesën</strong> pranë një përputhjeje për ta hapur atë pjesë, ose shkruani një numër te <strong>Pjesa</strong> dhe shtypni <strong>Shko</strong>."
+      ],
+      "after": [
+        "Nëse Nessie nuk arriti ta përfundojë përgatitjen e paraparjes, shtypni <strong>Provo përgatitjen përsëri</strong>. Një skedar mbi 128 MiB nuk ka paraparje: shkarkojeni."
+      ]
+    },
+    "workbooks": {
+      "title": "Ndiqni kërkimin në një skedar Excel rresht pas rreshti",
+      "text": [
+        "Ngarkimi i një skedari .xlsx me <strong>Ngarko…</strong> e bën atë një spreadsheet. Një skedar Excel që është ende skedar, si një i ruajtur nga një bisedë, hapet si <strong>Shikimi i librit të punës</strong>. Zgjidhni një <strong>Fleta e punës</strong>, ose shkruani një numër te <strong>Shko te rreshti</strong> dhe shtypni <strong>Shko</strong>. Skedari origjinal mbetet i pandryshuar."
+      ],
+      "steps": [
+        "Shtypni <strong>Përpuno rreshtat</strong> për të krijuar një punë në grup që punon nëpër skedar. Shihni <taskSets>punët në grup</taskSets>.",
+        "Shtypni <strong>Lidh spreadsheet-in e progresit</strong> dhe zgjidhni spreadsheet-in ku agjentët tuaj regjistrojnë kërkimin e tyre. Fleta e tij e parë ka nevojë për kolonat <strong>Rreshti burimor</strong> dhe <strong>Statusi i kërkimit</strong>, dhe ka nevojë për një version të ruajtur. Ju nevojitet leje për të redaktuar skedarin.",
+        "Shtypni <strong>Rifresko progresin</strong> për të lexuar versionin më të fundit të ruajtur. Paraparja tregon statusin pranë çdo rreshti."
+      ],
+      "items": [
+        "<strong>Rreshti burimor</strong> është numri i rreshtit në skedarin origjinal Excel, duke numëruar titullin si rreshtin 1.",
+        "<strong>Statusi i kërkimit</strong> pranon Nuk ka filluar, Duke kërkuar, I përfunduar, Dublikatë, Provo përsëri, I bllokuar ose I anashkaluar.",
+        "<strong>Shkarko kopjen me shënime</strong> ruan vlerat e fletës së punës me progresin e shtuar. Formatimi, formulat dhe fletët e tjera mbeten në shkarkimin origjinal.",
+        "Një skedar CSV, TSV, SQLite, JSON ose JSONL ka <strong>Përpuno me Punën në grup</strong> nën <strong>Më shumë veprime për skedarin</strong>."
+      ]
+    },
+    "storage": {
+      "title": "Çfarë të bëni kur hapësira është plot",
+      "text": [
+        "Shiriti në fund të Dokumenteve tregon sa hapësirë ka përdorur organizata juaj dhe, nëse është vendosur një limit, limitin."
+      ],
+      "items": [
+        "Kur hapësira është gati të mbushet, një ngarkim paralajmëron <strong>Kjo mund ta kalojë hapësirën tuaj</strong> dhe thotë sa mbetet.",
+        "Një skedar që nuk ka vend shfaq <strong>Nuk u ngarkua — hapësira është plot</strong>, dhe skedarët që presin pas tij mund të shfaqin <strong>Anashkaluar — hapësira është plot</strong>. Një kopje shfaq <strong>Nuk u kopjua — hapësira është plot</strong>.",
+        "Për të bërë vend, fshini skedarët e ngarkuar që nuk ju nevojiten më. Versionet e tyre hiqen nga hapësira me ta. Arkivimi i një dokumenti mban ato që ruan.",
+        "Një pronar ose administrator i organizatës mund ta ngrejë limitin te <strong>Admin</strong> → <strong>Përdorimi operacional</strong>, nën <strong>Kuotat e hapësirës</strong>. Një limit bosh do të thotë i pakufizuar."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Wireframe-et",
       "text": [
         "Një wireframe është një skicë e thjeshtë e një sajti ose aplikacioni: çfarë ka në çdo faqe dhe si lidhen faqet, para se dikush të zgjedhë ngjyra. Zgjidhni <strong>E re</strong> → <strong>Wireframe</strong> dhe përshkruajeni, siç do ta përshkruanit një sajt. Faqet shfaqen njëra pas tjetrës ndërsa vizatohen.",
-        "Ndiqni lidhjet në pamjen paraprake ose zgjidhni një faqe nga lista pranë saj. <strong>Point & ask</strong>, <strong>Undo</strong> dhe <strong>Redo</strong> funksionojnë si te sajti. <strong>Cards</strong> dhe <strong>Lines</strong> ndryshojnë mënyrën si vizatohet wireframe-i për këdo që e hap, ndërsa <strong>Fullscreen</strong> e shfaq një faqe më vete.",
+        "Ndiqni lidhjet në paraparje, ose zgjidhni një faqe nga lista pranë saj. <strong>Point & ask</strong>, <strong>Zhbëj</strong> dhe <strong>Redo</strong> funksionojnë si në një faqe interneti. <strong>Cards</strong> dhe <strong>Lines</strong> ndryshojnë mënyrën si vizatohet wireframe-i për të gjithë ata që e hapin, dhe <strong>Ekran i plotë</strong> shfaq një faqe vetë. Në një ekran të ngushtë, shtypni <strong>Skedarët</strong> për të hapur listën e faqeve.",
         "Biseda është private për ju. Ndryshimet e ruajtura shfaqen për këdo që mund ta hapë wireframe-in."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Kush mund të shohë çfarë",
       "text": [
-        "Ku ndodhet një dokument vendos kush mund ta shohë. Hapni <strong>Informacioni</strong>, ose <strong>Ndarja…</strong> në menunë e tij, për të parë përgjigjen për çdo dokument me fjalë të thjeshta."
+        "Vendi ku ndodhet një dokument përcakton kush mund ta shohë. Hapni <strong>Merr informacion</strong>, ose <strong>Ndaj</strong> në menynë e tij, për të parë përgjigjen për çdo dokument me fjalë të thjeshta."
       ],
       "items": [
         "<strong>Dokumentet e mia</strong> — vetëm ju, plus kushdo me të cilin ndani një dokument.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Ndani një dokument nga Dokumentet e mia",
       "steps": [
-        "Klikoni me butonin e djathtë mbi dokumentin, skedarin ose dosjen dhe zgjidhni <strong>Ndarja…</strong>.",
+        "Klikoni me të djathtën mbi dokumentin, skedarin ose dosjen dhe zgjidhni <strong>Ndaj</strong>.",
         "Zgjidhni një person te <strong>Shto një person…</strong>.",
         "Zgjidhni <strong>Mund ta shohë</strong> për ta lejuar ta lexojë dhe shkarkojë, ose <strong>Mund ta redaktojë</strong> për ta lejuar ta ndryshojë edhe atë.",
         "Shtypni <strong>Gati</strong>. E shohin menjëherë te <strong>Të ndara me mua</strong>; askush nuk duhet ta miratojë."
@@ -216,6 +297,31 @@
       "after": [
         "Dikush që mund ta redaktojë dokumentin tuaj akoma nuk mund ta ndajë, zhvendosë, publikojë ose fshijë. Ndryshimet e tij ruhen si versione me emrin e tij, dhe ju i publikoni. Ndarja e një dosjeje përfshin edhe përmbajtjen e shtuar më vonë. Menaxhojeni ndarjen në ekipin të cilit i përket dokumenti. Marrësit shohin vetëm dokumentet dhe emrat e dosjeve ku kanë qasje. Dokumentet e ndara nuk shfaqen në kërkimin e personit tjetër.",
         "Nëse e ndani një dokument drejtpërdrejt me dikë, një objektiv që ekzekutohet në emër të atij personi mund ta lexojë tekstin për sa kohë që ndarja është aktive. Marrësi mund ta lexojë përgjigjen e ruajtur në bisedën për qëllimin për sa kohë që dokumenti vazhdon të ndahet me të dhe ka qasje te burimet e tjera."
+      ]
+    },
+    "removeShared": {
+      "title": "Hiqni diçka nga Të ndara me mua",
+      "steps": [
+        "Hapni <strong>Të ndara me mua</strong> dhe klikoni me të djathtën mbi elementin.",
+        "Zgjidhni <strong>Hiq nga Të ndara me mua</strong>."
+      ],
+      "after": [
+        "Kjo e mbyll ndarjen për ju menjëherë, pa pyetur sërish. Për ta marrë elementin përsëri, kërkojeni personit që e ndau ta ndajë sërish me ju."
+      ]
+    },
+    "projectRead": {
+      "title": "Lejoni projektin të lexojë një version të publikuar",
+      "text": [
+        "Një dokument i publikuar në një projekt mund të kufizohet për personat që mund të lexojnë atë nga u bë, si një bisedë private që përdori një agjent. Publikimi vetëm nuk e hap atë për të gjithë në projekt."
+      ],
+      "steps": [
+        "Hapni dokumentin e publikuar.",
+        "Nën titull, shtypni <strong>Lëri … ta lexojë këtë</strong>, që mban emrin e projektit.",
+        "Lexoni tekstin që shfaqet, që është saktësisht ajo që do të shohë projekti, dhe shtypni <strong>Ndaj</strong>."
+      ],
+      "after": [
+        "Të gjithë në projekt mund ta lexojnë atëherë atë tekst të publikuar, dhe përgjigjet me email që keni lejuar mund ta citojnë. Draftet dhe skedarët nga ku erdhi qëndrojnë private. Një version i ri i publikuar kërkon një rishikim të ri.",
+        "Shtypni <strong>Ndal ndarjen</strong> në të njëjtin dialog për ta marrë mbrapsht. Duhet të jeni në gjendje të menaxhoni dokumentin dhe të lexoni gjithçka nga u bë."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Ndani një dokument ose skedar me dikë që nuk ka llogari Nessie. Mund të ndani një dokument ekipi ose projekti që mund ta hapni dhe ta redaktoni, ose një dokument që zotëroni te <strong>Dokumentet e mia</strong>, nëse ekipi juaj lejon ndarjen me lidhje. Dokumentet e ndjeshme dhe dokumentet private për një agjent nuk mund të ndahen në këtë mënyrë."
       ],
       "steps": [
-        "Te Dokumentet ose te skedarët e një agjenti, kliko me të djathtën mbi skedarin dhe zgjidh Ndaj.",
+        "Te Dokumentet ose te skedarët e një agjenti, klikoni me të djathtën mbi skedarin dhe zgjidhni <strong>Ndaj</strong>.",
         "Kufizo numrin e shkarkimeve (tre si parazgjedhje), cakto afatin ose lejo qasje për këdo me lidhjen ose për një marrës të vetëm. Marrësit i duhet kodi i dërguar me email. Lidhja skadon një orë pas shkarkimit të parë.",
-        "Krijo lidhjen dhe kopjoje ose dërgoje me email. Marrësi hap faqen dhe zgjedh Shkarko. Ndarjen mund ta ndalosh nga e njëjta dritare."
+        "Krijoni lidhjen, pastaj kopjojeni ose dërgojeni me email nga dialogu. Marrësi hap faqen dhe zgjedh <strong>Shkarko</strong>. Mund ta ndalni ndarjen nga i njëjti dialog."
       ],
       "after": [
         "Një lidhje mund të shfaqë versione të mëvonshme të dokumentit. Ajo ndalon së hapuri nëse dokumenti arkivohet, fshihet ose bëhet sensitiv. Zhvendosja e dokumentit në një ekip tjetër e revokon lidhjen.",
-        "Një pronar ose administrator organizate mund të hapë <strong>Siguria</strong> → <strong>Ndarja e dokumenteve</strong> në ekipin e zgjedhur. Çaktivizimi i ndarjes së lidhjeve aty bllokon lidhjet ekzistuese ndërsa cilësimi është i çaktivizuar. Për të hequr përgjithmonë një URL specifike, zgjidhni <strong>Ndalo ndarjen</strong> për atë lidhje. Ndarja e dokumentit përsëri krijon një URL të re."
+        "Një pronar ose administrator organizate mund të hapë <strong>Siguria</strong> → <strong>Ndarja e dokumenteve</strong> në ekipin e zgjedhur. Çaktivizimi i ndarjes së lidhjeve aty bllokon lidhjet ekzistuese ndërsa cilësimi është i çaktivizuar. Për të hequr përgjithmonë një URL specifike, zgjidhni <strong>Ndalo ndarjen</strong> për atë lidhje. Ndarja e dokumentit përsëri krijon një URL të re.",
+        "Te <strong>Ndarja e dokumenteve</strong>, <strong>E njëjta për çdo ekip</strong> ndalon ekipet të zgjedhin ndryshe nga organizata. Lista e dokumenteve të ndara me lidhje në ekipin e zgjedhur është gjithashtu aty, secili me <strong>Ndal ndarjen</strong>."
+      ],
+      "items": [
+        "Një dokument me shkrim ka edhe ndërruesin <strong>Këdo me lidhjen mund ta shohë</strong>, që e shfaq atë për këdo që ka adresën, pa u futur. Për një faqe interneti, ndërrues shfaqet i pari, dhe opsionet e shkarkimit janë te <strong>Dërgo skedarin për ta shkarkuar</strong>.",
+        "Fletët e kalkulimit, dosjet dhe wireframe-t nuk mund të ndahen ende me lidhje. Dialogu e thotë këtë, dhe thotë edhe kur organizata juaj e ka çaktivizuar ndarjen me lidhje.",
+        "Një element me lidhje shënohet me <strong>Ndarë me lidhje</strong> në dosjen e tij dhe te <strong>Merr informacion</strong>.",
+        "Nëse një lidhje ekziston por nuk mund të hapet më, ndërrues shfaq <strong>Mbaje këtë lidhje</strong>. Fikeni për ta hequr adresën.",
+        "Marrësi nuk ka nevojë për llogari. Për një lidhje të kufizuar në një adresë, ai shtyp <strong>Më dërgo një kod me email</strong>, fut <strong>Kodi i shkarkimit</strong> nga kutia e tij postare dhe shtyp <strong>Shkarko</strong>. Një dokument i shkruar me foto shkarkohet si skedar ZIP."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Riemërto</strong> (F2) ndryshon emrin e tij aty ku është.",
         "<strong>Zhvendos te…</strong> hap një zgjedhës dosjesh. Mund të tërhiqni elemente edhe mbi një dosje. Nëse zhvendosja do të ndryshonte kush e sheh, Nessie ju thotë kush do ta shohë më pas dhe pyet së pari.",
         "<strong>Fshi</strong> pyet një herë për një dokument të vetëm ose një dosje të vogël. Fshirja e një dosjeje me më shumë brenda, ose e disa elementeve njëherësh, pyet edhe një herë, sepse fshin çdo gjë brenda për të gjithë. Fshirja nuk mund të zhbëhet."
+      ]
+    },
+    "copyItems": {
+      "title": "Kopjoni dokumente në një dosje tjetër",
+      "text": [
+        "Mund të kopjoni midis dosjeve kryesore: Dokumentet e mia, dosjet e projekteve, hapësirat dhe dokumentet e agjentëve. Brenda njërës prej tyre mund t’i zhvendosni elementët, por jo t’i kopjoni."
+      ],
+      "steps": [
+        "Klikoni me të djathtën mbi një element dhe zgjidhni <strong>Zhvendos te…</strong>, ose zgjidhni disa më parë.",
+        "Hapni një dosje tjetër kryesore dhe zgjidhni ku duhet të shkojnë elementët.",
+        "Lexoni kush do t’i shohë atje, pastaj shtypni <strong>Kopjo këtu</strong>. <strong>Zhvendos këtu</strong> i zhvendos në vend të kësaj."
+      ],
+      "items": [
+        "Mund edhe t’i tërhiqni elementët në dosjen tjetër, që pyet <strong>Zhvendos këtu</strong> ose <strong>Kopjo këtu</strong>. Mbani Alt (Option në Mac) gjatë lëshimit për të kopjuar menjëherë. Nëse mund vetëm t’i lexoni origjinalet, tërheqja është mënyra për t’i kopjuar ato.",
+        "Një kopje është një dokument i ri me tekstin aktual, etiketat dhe bashkëngjitjet e tij. Nuk ka historik versionesh, koment, shënime apo ndarje. Nga një dokument i publikuar, kopjohet teksti i publikuar.",
+        "Nessie refuzon një transferim që do t’i tregonte përmbajtje të kufizuar më shumë personave, dhe shfaq <strong>Nuk u kopjua — hapësira është plot</strong> kur nuk ka vend."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Arkivoni një dokument",
+      "steps": [
+        "Hapni dokumentin.",
+        "Shtypni <strong>Më shumë veprime për dokumentin</strong> dhe zgjidhni <strong>Arkivo dokumentin</strong>.",
+        "Konfirmoni me <strong>Arkivo dokumentin</strong>."
+      ],
+      "after": [
+        "Dokumenti del nga dosja e tij dhe historiku i versioneve mbahet. Te Dokumentet nuk ka buton që e kthen, prandaj arkivoni vetëm atë që e keni mbaruar. Menyja shfaqet nëse mund ta menaxhoni dokumentin."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "Një ZIP mban deri në 500 artikuj dhe 60 MiB. Ai përfshin përmbajtjen e dosjeve të zgjedhura që mund t’i lexoni. Dokumentet mbërrijnë si Markdown ose HTML, tabelat si .xlsx, wireframe-et si .wf.zip dhe skedarët në formatin e tyre origjinal. Nëse zgjedhja është shumë e madhe, shkarkojeni në grupe më të vogla."
       ]
     },
+    "keyboard": {
+      "title": "Punoni me tastierën",
+      "text": [
+        "Te pamjet <strong>Kolonat</strong> dhe <strong>Lista</strong>, zgjidhni një element dhe përdorni këta taste. Aty ku thuhet Ctrl, përdorni Cmd në Mac."
+      ],
+      "items": [
+        "Up dhe Down lëvizin zgjedhjen, me Shift për të zgjedhur një interval. Home dhe End kalojnë te elementi i parë dhe i fundit.",
+        "Enter hap elementin. Right hap një dosje dhe Left kthehet prapa.",
+        "Shkruani fillimin e një emri për të shkuar drejt tij.",
+        "F2 riemëron, Delete fshin pasi pyet, dhe Escape heq zgjedhjen.",
+        "Ctrl+A zgjedh gjithçka, Ctrl+I hap <strong>Merr informacion</strong> dhe Ctrl+Shift+N krijon një dosje të re. Një shfletues mund ta mbajë Ctrl+Shift+N për vete.",
+        "Shift+F10 ose tasti Menu hap menynë e elementit."
+      ]
+    },
     "phone": {
       "title": "Në telefonin tuaj",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Me butonin + krijoni një dokument të ri. Menyja krijon dosje, fletëllogaritëse, tabela dhe skica strukturore, importon një fletëllogaritëse dhe ngarkon skedarë.",
-        "Prekni një rresht për të shkruar në të. Butonat sipër tij formatojnë fjalët që zgjidhni, ose atë që shkruani më pas. Mund të publikoni dokumente dhe t’u vini emra versioneve. Fjalët e paruajtura mbeten në telefon. Një dokument me përmbajtje që aplikacioni nuk mund ta ndryshojë hapet vetëm për shikim.",
+        "Prekni një rresht për të shkruar në të. Butonat mbi të formatojnë fjalët që zgjidhni, ose atë që shkruani më pas, dhe redaktuesi ofron edhe <strong>Listë detyrash</strong>, <strong>Ndarës</strong>, <strong>Tabelë</strong>, <strong>Nënvizo</strong> dhe <strong>Kalo me vizë</strong>. Mund të publikoni dokumente dhe të emëroni versione.",
         "Në aplikacione, fletëllogaritëset mund të krijohen, importohen dhe ndryshohen. Shihni <spreadsheets>Spreadsheet-et</spreadsheets>.",
         "Skedarët me tekst mund të ndryshohen. Zëri dhe videoja luhen në faqen e vetë skedarit. PDF-të dhe fotot hapen në shikuesin e telefonit. Një skedar HTML ka <strong>Preview</strong> dhe <strong>Code</strong>, dhe ajo që ndryshoni te Code ruhet vetë. Aplikacioni e vizaton vetë faqen dhe nuk i ekzekuton kurrë skriptet e saj, prandaj në një shfletues mund të duket ndryshe; shtypni <strong>Shkarko</strong> për ta ruajtur skedarin dhe për ta hapur atje. Edhe skedarët SVG vizatohen, dhe skicat strukturore hapen me faqe dhe lidhje që funksionojnë. Prekni një skedar SVG për ta zmadhuar.",
         "<strong>Redakto me agjent</strong> te një skicë strukturore ose skedar HTML hap një bisedë me një agjent që mund ta ndryshojë. Biseda është private për ju. Kushdo që mund ta hapë skedarin sheh atë që është ruajtur. Gjithçka tjetër është te menyja <strong>Më shumë</strong>, nën <strong>Hollësitë</strong>: versionet, komentet, ndarja dhe, për një skicë strukturore, <strong>Cards</strong> ose <strong>Lines</strong>.",
         "Për të shtuar një shënim, prekni dhe mbani shtypur për të zgjedhur fjalë në një paragraf, pastaj prekni <strong>Shto shënim</strong>. Prekni një pjesë të shënuar për të lexuar shënimin e saj dhe për t’u përgjigjur. Nëse zgjedhja kalon përtej një ndërprerjeje rreshti, shënimi merr fjalët para saj. Nuk mund të zgjidhni fjalë në një bllok kodi për një shënim.",
-        "<strong>Historiku i versioneve</strong> shfaq një tekst në vend të dy kolonave. Fjalët e hequra kanë shenjën minus dhe janë të vizuara përmes. Fjalët e shtuara kanë shenjën plus dhe janë të nënvizuara."
+        "<strong>Historiku i versioneve</strong> shfaq një tekst në vend të dy kolonave. Fjalët e hequra kanë shenjën minus dhe janë të vizuara përmes. Fjalët e shtuara kanë shenjën plus dhe janë të nënvizuara.",
+        "Një dokument me përmbajtje që aplikacioni nuk mund ta mbajë hapet për lexim. <strong>Redakto gjithsesi</strong> pyet së pari, sepse ruajtja heq atë që redaktuesi nuk mund ta mbajë.",
+        "Fjalët që nuk janë ruajtur mbeten në telefon. Shfaqen si <strong>Fjalë të paruajtura në këtë pajisje</strong>, ku <strong>Rikthe fjalët e mia</strong> i sjell përsëri.",
+        "Menyja e një elementi ka <strong>Zhvendos ose kopjo</strong>. <strong>Ndaj</strong> përfshin lidhje publike dhe shkarkimi, dhe një dokument i publikuar i projektit ofron <strong>Lëri projektin ta lexojë këtë</strong>.",
+        "Një skedar Excel ka <strong>Shikimin e librit të punës</strong>, <strong>Përpuno rreshtat</strong> dhe spreadsheet-in e lidhur të progresit."
+      ]
+    },
+    "ownWindow": {
+      "title": "Hapni një dokument në dritaren e vet",
+      "text": [
+        "Te <desktop>aplikacioni desktop i Nessie</desktop>, hapja e një dokumenti ose skedari i jep një dritare të vetën, me emrin e tij. Ka të njëjtat bashkëngjitje, historik versionesh, koment dhe redaktues, pa shiritin anësor. Në një shfletues, dokumentet hapen pranë dosjeve tuaja."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Versionet e ruajtura dhe krijimi qëndrojnë për sa kohë ekziston dokumenti. Riemërtimet, zhvendosjet, arkivimet dhe publikimet ruhen 31 ditë, dhe lista tregon nga cila datë mund të përgjigjet. Një listë e shkurtuar e thotë këtë; nuk duket kurrë e plotë."
       ]
     },
+    "research": {
+      "title": "Kërkim me DeepWater",
+      "text": [
+        "DeepWater kërkon një pyetje dhe shkruan një raport që mund ta hapni te Dokumentet. Nisni me <strong>Kërkim</strong> pranë kutisë së mesazhit në një bisedë, ose te <strong>Dokumentet</strong>. Shihni <deepwater>Kërkimi me DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Agjentët dhe dokumentet",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Shikoni kush është në një dokument",
       "text": [
         "Kur të tjerët — persona ose agjentë — kanë të njëjtin dokument ose spreadsheet të hapur, fotografitë e tyre shfaqen në krye, dhe vendi i tyre në tekst shënohet. Kaloni mbi një fotografi për të parë ku ndodhen."
+      ]
+    },
+    "connected": {
+      "title": "Çfarë mund të bëjnë ChatGPT ose Claude me dokumentet tuaja",
+      "text": [
+        "Një program që lidhni punon në emrin tuaj, brenda lejeve që i jepni. Shihni <connect>Lidhni ChatGPT dhe Claude</connect>."
+      ],
+      "items": [
+        "ChatGPT dhe Claude mund të listojnë dhe lexojnë dokumente, të krijojnë dhe redaktojnë drafte, dhe të ndryshojnë spreadsheet-et.",
+        "Claude dhe programe të tjera të lidhura me konektorin e plotë të Nessie mund të kërkojnë edhe në dokumente, të kërkojnë të publikojnë një draft për miratimin tuaj, të ngarkojnë skedarë, të redaktojnë wireframe-t dhe të punojnë me tabela.",
+        "Ata mund të shohin si ndahen dokumentet me lidhje dhe të ndalojnë një lidhje, nëse ju lejohet. Nuk mund ta krijojnë një të tillë."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Dobi për të ditur",
       "items": [
         "Dokumentet i përkasin një ekipi. Asgjë nga një ekip tjetër nuk shfaqet këtu, edhe për pronarët dhe administratorët e organizatës.",
-        "Një dokument i fshirë nuk mund të rikthehet. Një i arkivuar zhduket nga dosja e vet, por versionet e tij ruhen.",
+        "Një dokument i fshirë nuk mund të rikthehet. Një dokument i <archive>arkivuar</archive> mban versionet e veta, por te Dokumentet nuk ka buton që e kthen.",
         "Agjentët ndjekin të njëjtën qasje si njerëzit. Një agjent që nuk lejohet në një hapësirë nuk mund të lexojë atë që ka brenda, kushdo që e kërkon.",
         "Aplikacionet e lidhura AI si ChatGPT dhe Claude mund t’i lexojnë dhe redaktojnë dokumentet tuaja si ju. Shihni <connect>Lidh ChatGPT dhe Claude</connect>."
-      ]
-    },
-    "research": {
-      "title": "Kërkim me DeepWater",
-      "text": [
-        "Hapni <strong>Kërkim</strong> pranë fushës së mesazhit në një bisedë ose varg përgjigjesh, ose te <strong>Dokumentet</strong>. Nëse nuk është i disponueshëm, ndiqni udhëzimet e konfigurimit; një pronar ose administrator i organizatës mund ta aktivizojë për ekipin."
-      ],
-      "steps": [
-        "Shkruani pyetjen dhe kontekstin, pastaj planifikoni me DeepWater. Përgjigjuni planifikuesit për të saktësuar kapitujt. Kontrolloni propozimet para fillimit.",
-        "Zgjidhni thellësinë e kërkimit, hollësinë e kapitujve dhe gjuhën e raportit. Cilësimet e avancuara përfshijnë cilësinë e kërkimit, gjuhët e burimeve, aktualitetin dhe stilin e shkrimit. Thellësia përcakton përpjekjen kërkimore; hollësia e kapitujve nuk cakton një numër të saktë fjalësh. Ndryshimet dërgohen me përgjigjen tjetër ose kur filloni.",
-        "Zgjidhni një raport të plotë ose vetëm një përmbledhje dhe filloni. Karta e kërkimit përditësohet në bisedë. Mund të hapni një përmbledhje të ruajtur ndërsa raporti i plotë po përgatitet. Hapni rezultatin te Dokumentet për të kontrolluar citimet ose shkarkoni raportin dhe burimet."
-      ],
-      "items": [
-        "Anulimi kërkon ndalimin; prisni konfirmimin. Një kërkim i ndalur nuk mund të rifillojë. Riprovimi i importimit ruan sërish një rezultat ekzistues, pa përsëritur kërkimin. Nëse qasja ka ndryshuar, ndiqni udhëzimet për të filluar një kërkim të ri.",
-        "Kërkesa ende e pafilluar është private. Publikimi në research.deepwater.live është i çaktivizuar si parazgjedhje; aktivizimi e bën publik raportin e përfunduar.",
-        "Te hollësitë e raportit, Disertacion zgjedh kapituj shterues me hartim më të zgjeruar dhe shqyrtim të provave. Mund të zgjasë më shumë, pa gjatësi të përcaktuar. Thellësia e kërkimit mbetet e pavarur. Vetëm përmbledhje anashkalon raportin përfundimtar, përfshirë disertacionin. Lëre DeepWater të zgjedhë ia kthen planifikuesit të dyja cilësimet e hollësive."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "Menuja Të re: Dosje, Dokument, Spreadsheet, Sajt, Wireframe dhe Ngarko.",
-      "caption": "Të re shton një dosje, dokument, spreadsheet, sajt ose wireframe, ose ngarkon skedarë."
+      "caption": "E re shton një dosje, dokument, spreadsheet, tabelë, faqe interneti ose wireframe, ose ngarkon skedarë."
     },
     "website": {
       "alt": "Sajti i një kafeneje i hapur pranë bisedës me Web Designer. Titulli i faqes është përzgjedhur dhe mesazhi “Bëje më të shkurtër dhe vëre në qendër” është gati të dërgohet.",
@@ -442,7 +608,7 @@
       "caption": "Ndaj nga Dokumentet e mia: zgjidhni një person dhe nëse mund ta shohë ose redaktojë."
     },
     "menu": {
-      "alt": "Menuja e një dokumenti: Hap, Redakto, Informacioni, Ndarja, Historiku i versioneve, Riemërto, Zhvendos te, Kopjo lidhjen dhe Fshi.",
+      "alt": "Menyja e një dokumenti: Hap, Redakto, Merr informacion, Ndaj, Historiku i versioneve, Riemëro, Zhvendos te, Kopjo lidhjen dhe Fshi.",
       "caption": "Klikoni me butonin e djathtë mbi çdo dokument ose dosje për menunë e tij."
     },
     "select": {

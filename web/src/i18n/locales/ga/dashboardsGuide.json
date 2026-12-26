@@ -173,5 +173,30 @@
     "after": [
       "Ní fheiceann ach daoine a bhfuil cead acu an deais a scriosadh an gníomh seo. Baineann scriosadh an deais, a chomhrá comhroinnte agus a nuashonruithe sceidealta go buan."
     ]
+  },
+  "dataSources": {
+    "title": "Cá dtagann sonraí an dashboard",
+    "text": [
+      "Léann giuirléid ó fhoinse. Tá trí chineál sonraí ann is féidir le dashboard a úsáid."
+    ],
+    "items": [
+      "Ticéid an tionscadail féin. Iarr ar Dashboard Designer; ní theastaíonn nasc ná comhartha.",
+      "Seirbhís nasctha, léite thar HTTPS. Is féidir í a athnuachan de réir sceidealaithe.",
+      "Comhad a cheanglaíonn tú sa chomhrá. Is iompórtáil statach é: taispeánann sé an comhad mar a bhí sé agus ní athnuachan sé."
+    ],
+    "after": [
+      "Má chuireann tú giuirléid leat féin agus nach bhfuil rud ar bith le roghnú, deir an painéal <strong>Níl foinsí sonraí nasctha fós</strong>. Iarr ar Dashboard Designer foinse a chruthú, nó roghnaigh <strong>Oscail Apps & naisc</strong> chun <connections>aip a nascadh</connections> ar dtús.",
+      "Nuair a bhíonn dashboard oscailte in aice le comhrá, liostaíonn <strong>Nótaí foinse</strong> faoi gach foinse is féidir leat a fheiceáil agus marcálann sé <strong>foinse HTTPS</strong> nó <strong>iompórtáil statach</strong> í."
+    ]
+  },
+  "rename": {
+    "title": "Athainmnigh dashboard",
+    "steps": [
+      "Oscail an dashboard agus roghnaigh a ainm ag barr an scáileáin.",
+      "Clóscríobh an t-ainm nua agus brúigh Enter. Coinníonn Escape an sean-ainm. In aipeanna guthán agus táibléid, roghnaigh <strong>Athainmnigh dashboard</strong> sa roghchlár ag barr na láimhe deise."
+    ],
+    "after": [
+      "Is don duine a chruthaigh an dashboard agus d’úinéirí agus riarthóirí na heagraíochta an t-athainmniú. Ní féidir dashboards tionscadal cartlannaithe a athainmniú."
+    ]
   }
 }

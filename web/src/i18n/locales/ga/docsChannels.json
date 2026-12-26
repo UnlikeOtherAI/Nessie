@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Cad chuige a bhfuil sé",
     "text": [
-      "Is seoladh é cainéal a seolann do chustaiméirí teachtaireachtaí chuige: cnap comhrá ar do shuíomh gréasáin, do Leathanach Facebook nó do chuntas Instagram, seoladh ríomhphoist, uimhir ghutháin nó uimhir WhatsApp Business. Nasc uair amháin é, duit féin nó don fhoireann, agus tagann a theachtaireachtaí isteach i mbosca isteach Clients, áit a bhfreagraíonn tusa, d’fhoireann agus na gníomhairí a chuireann tú ar an gcainéal iad."
+      "Is seoladh é cainéal a scríobhann do chustaiméirí chuige: burbalóg comhrá ar do shuíomh gréasáin, do leathanach Facebook nó do chuntas Instagram, seoladh ríomhphoist, uimhir ghutháin, uimhir WhatsApp Business nó, ar fhreastalaí atá socraithe dó, Apple Messages for Business. Nasc uair amháin é, agus tagann a theachtaireachtaí isteach i mbosca isteach Clients, áit a bhfreagraíonn tusa, do fhoireann agus na gníomhairí a chuir tú ar an gcainéal iad."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Cainéil</strong> liostálann gach cainéal, agus <strong>Cuir cainéal leis</strong> ag barr an leathanaigh.",
       "Sa roghchlár Clients, tá a líne féin ag gach cainéal faoi <strong>Bosca isteach</strong> › <strong>Cuntais</strong>, agus tá do chainéil phearsanta marcáilte <strong>Tusa amháin</strong>. Oscann an + in aice le <strong>Bosca isteach</strong> <strong>Cuir cainéal leis</strong> freisin.",
-      "Tá uimhreacha ghutháin faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>, agus seoltaí ríomhphoist roinnte faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>. Oscail do sheoladh féin ar liosta na seoltaí ríomhphoist chun a shocruithe a bhainistiú. Ní féidir ach le húinéirí agus le riarthóirí na heagraíochta seoltaí ríomhphoist na foirne agus uimhreacha gutháin a bhainistiú."
+      "Tá uimhreacha guthán faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>, agus seoltaí ríomhphoist roinnte faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>. Oscail do sheoladh féin faoi Email addresses chun a shocruithe a bhainistiú. Ní féidir ach le húinéirí agus riarthóirí na heagraíochta seoltaí ríomhphoist agus uimhreacha gutháin na foirne a bhainistiú. Féach <phoneNumbers>Phone numbers</phoneNumbers> agus <emailAddresses>Email addresses and signatures</emailAddresses>."
     ]
   },
   "before": {
     "title": "Sula dtosaíonn tú",
     "items": [
-      "Is féidir le duine ar bith san fhoireann comhrá ar shuíomh gréasáin, seoladh ríomhphoist, uimhir ghutháin nó uimhir WhatsApp a chur leis. Teastaíonn úinéir nó riarthóir na heagraíochta do Facebook agus Instagram.",
+      "Is féidir le duine ar bith sa fhoireann comhrá gréasáin, seoladh ríomhphoist nó uimhir WhatsApp a chur leis. Teastaíonn úinéir nó riarthóir eagraíochta le haghaidh Facebook, Instagram agus Apple Messages for Business.",
       "Le haghaidh Facebook agus Instagram: Leathanach Facebook a bhainistíonn tú leis an tasc Teachtaireacht, agus, le haghaidh Instagram, cuntas gairmiúil nasctha leis an Leathanach sin.",
       "Le haghaidh ríomhphoist: seoladh ar féidir leat logáil isteach ann. Is féidir le húinéirí agus riarthóirí na heagraíochta bosca poist foirne nasctha a chur leis freisin faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>.",
-      "Le haghaidh uimhir ghutháin phóca: uimhir a chuir úinéir nó riarthóir na heagraíochta leis faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>, duitse nó don fhoireann.",
-      "Le haghaidh WhatsApp: uimhir WhatsApp Business ar féidir leat a dheimhniú nuair a logálann tú isteach le Meta."
+      "Le haghaidh uimhir ghutháin: cuireann úinéir nó riarthóir eagraíochta leis ar dtús faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>. Is féidir leat do uimhir phearsanta féin a chur leis. Is féidir le duine a bhainistíonn an fhoireann nó cainéal na huimhreach uimhir fhoirne a chur leis.",
+      "Le haghaidh WhatsApp: uimhir WhatsApp Business ar féidir leat a dheimhniú nuair a logálann tú isteach le Meta.",
+      "Le haghaidh Apple Messages for Business: branda a bhfuil ceadú ag Apple air agus a shocraigh an duine a reachtálann do fhreastalaí Nessie do d’fhoireann."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Cuir uimhir ghutháin leis",
     "text": [
-      "Cuireann úinéir nó riarthóir na heagraíochta uimhir leis faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong> › <strong>Cuir uimhir leis</strong>. Roghnaigh an tír inar mian leat uimhir a fháil agus an gnólacht atá ag déanamh an iarratais.",
-      "Cuardaigh an tír de réir ainm. Taispeánann gach toradh bratach na tíre, na cineálacha uimhreacha atá ar fáil agus deilbhíní lipéadaithe le haghaidh glaonna nó SMS. Ar dtús feicfidh tú na tíortha a ghlacann le seoladh reatha an ghnólachta do chineál amháin uimhreach ar a laghad. Cuir <strong>Taispeáin gach tír</strong> ar siúl os cionn an liosta chun tíortha a chur san áireamh a éilíonn seoladh áitiúil nó nach bhfuil a gcuid rialacha deimhnithe fós.",
-      "Roghnaítear glaonna agus SMS de réir réamhshocraithe má tá siad ar fáil le chéile. Féadfaidh tú glaonna amháin nó SMS amháin a roghnú freisin má thairgtear iad. Ansin roghnaigh cineál atá ar fáil — uimhir mhóibíleach, áitiúil, náisiúnta nó saorghlao.",
-      "Seiceáil cén seoladh gnó agus cé na doiciméid a éilíonn an tír don chineál sin uimhreach. Tabhair seoladh fisiciúil an ghnólachta. Má iarrtar cruthúnas ar an seoladh, ceangail mar chomhad ar leith é. Is féidir doiciméad clárúcháin an ghnólachta chéanna a úsáid arís má ghlacann an tír atá roghnaithe agat leis.",
-      "Roimh an gceadú taispeánann <strong>Réamhamharc ar uimhreacha</strong> suas le trí shampla. Ní chuirtear aon uimhir in áirithe sa réamhamharc. Tar éis aon cheadú a theastaíonn, roghnaigh as na huimhreacha oiriúnacha go léir atá ar fáil tráth an cheannaigh agus seiceáil an praghas míosúil sula ndeimhníonn tú.",
-      "Bíonn glaonna múchta ar dtús. Chun glaonna a úsáid, roghnaigh ar leithligh cé a fhreagraíonn agus ceadaigh na táillí glaonna. Má fhaigheann an uimhir SMS, roghnaigh an fhoireann agus roghnaigh <strong>Bosca isteach Clients</strong> nó gníomhaire faoi <strong>Cá gcaithfidh téacsanna isteacha dul?</strong>."
+      "Cuireann úinéir nó riarthóir eagraíochta uimhreacha leis faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong> › <strong>Add number</strong>. Míníonn <phoneNumbers>Phone numbers</phoneNumbers> an iarratas, an seiceáil aitheantais, cé a fhreagraíonn glaonna agus cad a chosnaíonn glaonna. Chun téacsanna uimhreach a léamh agus a fhreagairt in Clients, cuir isteach mar chainéal é:"
     ],
     "steps": [
       "I <strong>Cuir cainéal leis</strong>, brúigh <strong>Nasc</strong> faoi <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Faigheann an gníomhaire iad gach uair a thagann teachtaireacht chustaiméara ar an gcainéal seo, scartha ón méid a scríobh an custaiméir. Ní shroicheann siad é in áit ar bith eile.",
       "Is féidir leo a bheith suas le 4,000 carachtar. Glan an bosca chun iad a bhaint.",
-      "Liostálann <strong>Rochtain</strong> an ghníomhaire, faoi <strong>Cainéil Clients</strong>, gach cainéal a bhfuil sé air agus an bhfuil treoracha aige ansin."
+      "Liostálann <strong>Advanced</strong> → <strong>Access</strong> an ghníomhaire, faoi <strong>Clients channels</strong>, gach cainéal a bhfuil sé ann agus an bhfuil treoracha aige ann."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Go maith le fios",
     "items": [
-      "Is don chomhrá an uimhir WhatsApp a nascann tú anseo. Ní thairgtear í do theimpléid Outreach faoi <strong>Seol isteach le haghaidh ceadaithe</strong>.",
+      "Is le haghaidh comhráite an uimhir WhatsApp a nascann tú anseo. Ní féidir léi focail Outreach a chur faoi bhráid ceadaithe ná lotaí WhatsApp a sheoladh.",
       "Tá freagraí WhatsApp ar fáil ar feadh 24 uair tar éis na teachtaireachta deireanaí ón gcustaiméir. Ar Facebook agus Instagram, seiceáil <strong>Replies</strong> ar leathanach an chainéil. Taispeánann sé cathain is féidir le daoine ar d’fhoireann freagra a thabhairt ar feadh suas le seacht lá.",
       "Ní léann gníomhaire comhrá suímh ghréasáin ach na fillteáin a roghnaigh tú, ge bith cad eile a fheiceann sé in áiteanna eile.",
       "Seolann gníomhaire 8 bhfreagra uathoibríocha ar a mhéad in aghaidh na huaire agus 30 sa lá do chomhrá amháin.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Má cuireadh isteach ar an socrú, oscail an uimhir agus roghnaigh <strong>Finish setup</strong>. Má deir cainéal atá ann cheana <strong>Needs reconnecting</strong>, roghnaigh <strong>Reconnect</strong> agus roghnaigh an uimhir chéanna in Meta chun stair an chainéil a choinneáil.",
       "<strong>SMS.</strong> In <strong>Admin</strong> › <strong>Phone numbers</strong>, oscail an uimhir agus seiceáil a <strong>Details</strong>. Má cuireadh isteach ar shocrú na teachtaireachtaí, úsáid <strong>Continue setup</strong> nuair a thairgtear é. Mura bhfuil an toradh deimhnithe ag an soláthraí, úsáid <strong>Check status</strong> sula mbaineann tú triail eile as. Má theipeann ar théacs foirne de bharr easpa creidmheasa réamhíoctha, cuir creidmheas leis an bhfoireann sannta sula mbaineann tú triail eile as.",
       "<strong>Comhrá suímh ghréasáin.</strong> Oscail leathanach deartha an chomhrá agus seiceáil <strong>Show on your website</strong> faoi <strong>Put it on your website</strong>. Má tá sé ar siúl agus mura féidir le cuairteoirí an comhrá a fheiceáil fós, úsáid <strong>Copy code</strong> chun seiceáil go bhfuil an leabú don chomhrá seo ar an suíomh. Oscail an leathanach foilsithe agus seol teachtaireacht tástála. Seiceáil go bhfeictear í in <strong>Clients</strong> › <strong>Inbox</strong> faoi chuntas an chomhrá sin."
+    ]
+  },
+  "apple": {
+    "title": "Nasc Apple Messages for Business",
+    "text": [
+      "Freagair custaiméirí a scríobhann chuig do bhranda in aip Messages de chuid Apple. Tagann cárta dó faoi <strong>Cuir cainéal leis</strong> d’úinéirí agus do riarthóirí eagraíochta, agus ansin amháin nuair a bheidh do fhreastalaí Nessie socraithe do do bhranda."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> agus brúigh <strong>Cuir cainéal leis</strong>.",
+      "Ar <strong>Apple Messages for Business</strong>, brúigh <strong>Connect</strong>."
+    ],
+    "after": [
+      "Caithfidh an custaiméir scríobh ar dtús, ó do shuíomh gréasáin, ó d’aip nó ó do liosta in Apple Maps. Is téacs iad na freagraí. Mura ndúnann an custaiméir an comhrá, ní féidir leat freagra a thabhairt go scríobhann sé arís. Seol tástáil ó fheiceáil Apple fíor sula n-insíonn tú do chustaiméirí faoi."
+    ]
+  },
+  "manage": {
+    "title": "Athordaigh, athainmnigh agus dínasc cainéil",
+    "items": [
+      "<strong>Athordaigh.</strong> Faoi <strong>Bosca isteach</strong> › <strong>Accounts</strong> sa roghchlár Clients, tarraing bosca poist nasctha go háit nua. Leis an méarchlár, brúigh Space chun é a thógáil, bog é leis na saigheada agus brúigh Space chun é a scaoileadh, nó brúigh Escape chun cealú. Tagann sé seo chun solais nuair a bhíonn níos mó ná ceann amháin agat.",
+      "<strong>Athainmnigh.</strong> Oscail cainéal ríomhphoist agus brúigh <strong>Edit</strong>. Is é an t-ainm a fheiceann do fhoireann in Clients. Ní athraíonn an seoladh.",
+      "<strong>Dínasc.</strong> Oscail an cainéal, brúigh <strong>Disconnect channel</strong> agus deimhnigh. Stopann Nessie teachtaireachtaí a fháil agus a sheoladh dó. Fanann comhráite atá sa Bhosca Isteach. Tairgtear an cnaipe do dhaoine a bhfuil cead acu an cainéal a dhíshuí.",
+      "Chun comhrá gréasáin a stopadh ó bheith le feiceáil, cas as <strong>Show on your website</strong> ar a leathanach dearaidh."
     ]
   }
 }

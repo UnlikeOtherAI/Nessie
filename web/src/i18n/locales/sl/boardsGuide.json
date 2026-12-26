@@ -9,7 +9,7 @@
     "title": "Kje jih najdete",
     "items": [
       "V <strong>Projektih</strong> razširite projekt in izberite <strong>Table</strong>. Vsaka tabla je našteta spodaj; privzeta tabla projekta se odpre prva.",
-      "Na telefonu odprite projekt; table so v vrstici na vrhu table.",
+      "Na telefonu odprite projekt; table so v vrsti na vrhu table. Glejte <phone>Table in projekti na telefonu</phone>.",
       "<strong>Ustvari novo</strong> → <strong>Naloga</strong> doda nalogo v katerikoli projekt in tablo od koder koli v aplikaciji.",
       "Iskanje naloge po njenem naslovu jo odpre na njeni tabli."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Nastavitve table",
     "text": [
-      "Odprite tablo in izberite <strong>Nastavi</strong> → <strong>Nastavitve table…</strong>. Zavihki so <strong>Splošno</strong>, <strong>Stolpci</strong>, <strong>Spremljevalci</strong>, <strong>Oznake</strong>, <strong>Vrste</strong> in <strong>Povezani viri</strong>. Na zavihku <strong>Splošno</strong> preimenujete tablo, spremenite njeno ikono in izberete <strong>Naredi privzeto</strong>, da postane tabla, na kateri se projekt odpre.",
-      "V nastavitvah table odprite skupno rabo ter izberite ekipo in dovoljenje. Ekipa si lahko ogleduje naloge, jih ogleduje in komentira, ustvarja naloge in ureja tiste, ki so dodeljene posamezniku, ali ureja vse naloge, ki jih je mogoče spreminjati. Z dovoljenjem za lastne naloge se nova naloga dodeli avtorju. Če se dodelitev spremeni ali odstrani, lahko še vedno bere in komentira. Dostop spremenite ali odstranite v vrstici ekipe. Tabla v skupni rabi je v seznamu projektov."
+      "Odprite tablo in izberite <strong>Nastavi</strong> → <strong>Nastavitve table…</strong>. Zavihki so <strong>Splošno</strong>, <strong>Stolpci</strong>, <strong>Spremljevalci</strong>, <strong>Oznake</strong>, <strong>Vrste</strong>, <strong>Povezani viri</strong> in <strong>Deljenje</strong>. Na <strong>Splošno</strong> preimenujete tablo, spremenite njeno ikono in izberete <strong>Nastavi kot privzeto</strong>, da postane to tabla, ki se ob odprtju projekta prikaže sama.",
+      "Gost ne vidi zavihka <strong>Deljenje</strong>. Glejte <share>Delitev table z drugo ekipo</share>, kaj ta zavihek počne."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Preverjanja nikoli ne premaknejo naloge: lahko jo premaknete v Opravljeno tudi z neoznačenimi preverjanji. Izbira povezave do dokumenta ga odpre v Dokumentih, kjer je datoteko mogoče prenesti; povezava nikomur ne da dostopa do dokumenta, ki ga prej ni mogel odpreti.",
-      "Delovni tok je strožji. Ne more premakniti naloge v Opravljeno, dokler je katero preverjanje neoznačeno, razen če je to v delovnem toku dovoljeno z razlogom, ki se objavi na nalogi. Preverjanja žive strani držijo nalogo zunaj Opravljeno za vse, dokler ne uspejo."
+      "Delovni tok je strožji. Nalog ne sme premakniti v Opravljeno, dokler je Eval neodkljukan, razen če je bilo to v delovnem toku dovoljeno z razlogom, ki se objavi na nalogi. Evali, ki preverjajo živo spletno stran, nalogo držijo zunaj stolpca Opravljeno za vse, dokler ne uspejo. <live>Preverba v živo</live> razloži, kako jih nastavite."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Zavihek Splošno nastavitev table z imenom table, ikono, opombo, da je to privzeta tabla, razdelkom Vodja projekta z gumbom Nastavi z Vodjo projekta ter Izbriši tablo.",
       "caption": "Nastavitve table → Splošno, kjer je Vodja projekta."
     }
+  },
+  "shareBoard": {
+    "title": "Delite tablo z drugo ekipo",
+    "text": [
+      "Ekipe so ločene: druga ekipa ne vidi ničesar vašega, dokler nekdo tega ne deli. Eno tablo naenkrat, namenoma, delite z drugo ekipo, ki ji pripadate. Ta ekipa dobi samo to tablo, ne projekta ali drugih tabel."
+    ],
+    "steps": [
+      "Odprite tablo in izberite <strong>Nastavi</strong> → <strong>Nastavitve table…</strong> → <strong>Deljenje</strong>. Če tablo vidite, ne morete pa spreminjati njenih nastavitev, izberite <strong>Nastavi</strong> → <strong>Deljenje</strong>.",
+      "Izberite <strong>Deli z vašo prvo ekipo</strong> ali <strong>Deli tablo</strong>, če je tabla že deljena.",
+      "Pod <strong>Ekipni</strong> izberite ekipo. Seznam vsebuje druge ekipe, ki jim pripadate, tudi ekipe v drugih organizacijah.",
+      "Pod <strong>Dostop</strong> izberite, kaj ta ekipa lahko počne.",
+      "Izberite <strong>Deli tablo</strong>. Ekipa se prikaže pod <strong>Ekipe z dostopom</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Lahko si ogleda",
+        "meaning": "Bere tablo, njene naloge in njihove komentarje."
+      },
+      {
+        "term": "Lahko si ogleda in komentira",
+        "meaning": "Doda tudi komentarje k nalogam."
+      },
+      {
+        "term": "Lahko ustvarja in ureja svoje naloge",
+        "meaning": "Ustvari tudi naloge, ki so dodeljene tistemu, ki jih ustvari, in ureja naslov, opis, stolpec in prioriteto nalog, dodeljenih njemu. Pri drugih nalogah, vključno s tisto, ki je bila ponovno dodeljena ali odvzeta, lahko samo gleda in komentira."
+      },
+      {
+        "term": "Lahko ureja",
+        "meaning": "Ustvari tudi naloge in ureja naslov, opis, stolpec in prioriteto katere koli naloge, ki jo je mogoče urejati z deljene table."
+      }
+    ],
+    "after": [
+      "Za spremembo ali prekinitev dostopa izberite ob ekipi <strong>Uredi dostop</strong>, izberite drugo raven ali <strong>Brez dostopa</strong> in izberite <strong>Shrani</strong>.",
+      "Deljenje lahko spreminja samo ekipa, ki je lastnica table, in morate biti njen polni član, ne gost. Kdorkoli, ki lahko odpre projekt, lahko da <strong>Lahko si ogleda</strong>. Druge tri ravni potrebujejo dovoljenje za spreminjanje projektovih tabel."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Odprite tablo, deljeno z vašo ekipo",
+    "steps": [
+      "Preklopite na ekipo, s katero je bila tabla deljena, nato izberite <strong>Projekti</strong> → <strong>Prebrskaj vse projekte</strong>.",
+      "Pod <strong>Table, deljene s to ekipo</strong> izberite tablo. Razdelek se prikaže samo, kadar je kaj deljeno.",
+      "Preverite oznako ob imenu table, to je vaša raven dostopa. Majhna slika prikazuje ekipo, iz katere je tabla.",
+      "Izberite nalogo, da jo preberete. Z ustreznim dostopom lahko komentirate, jo urejate ali izberete <strong>Nova naloga</strong>."
+    ],
+    "after": [
+      "Deljena tabla je prikazana kot seznam, vključno z arhiviranimi nalogami. Naloga prikaže naslov, opis, stolpec, prioriteto in komentarje. Odgovorne osebe, oznake, vrste, priloge in povezani dokumenti niso prikazani.",
+      "Nekatere naloge lahko samo berete: arhivirane, ki tudi ne sprejmejo komentarjev, naloge, povezane z GitHub, Jira, Linear ali Trello, in naloge, ki so imele odobritev ali korak delovnega toka. Naloga, ki potrebuje <live>preverbo v živo</live>, ne more v Opravljeno, dokler preverba ne uspe.",
+      "Sam projekt ostane zaprt za vašo ekipo. Gosti vaše ekipe ne dobijo deljenih tabel."
+    ]
+  },
+  "clientTicket": {
+    "title": "Naloga iz pogovora v Clients",
+    "text": [
+      "Naloga, ustvarjena iz pogovora s stranko, pove <strong>Ustvarjeno iz pogovora v Clients</strong>. Poleg nje vas <strong>Odpri pogovor</strong> odpre tja, če smete brati ta pogovor."
+    ],
+    "after": [
+      "Za ustvarjanje glejte <clients>Pretvorite pogovor v nalogo</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Table in projekti na telefonu",
+    "text": [
+      "Aplikaciji za iPhone in Android imata lastne zaslone za projekte in table."
+    ],
+    "items": [
+      "Izbira projekta v <strong>Projekti</strong> na telefonu odpre njegovo tablo, na tablici pa njegov <strong>Pregled</strong>. Zavihki na vrhu se premikajo med razdelki projekta, vključno s <strong>Pregled</strong>, <strong>Table</strong>, <strong>Dokumenti</strong>, <strong>Nadzorne plošče</strong> in <strong>Nastavitve</strong>.",
+      "Kadar ima projekt več tabel, so njihova imena nad nalogami. V pogledu kartic in vrstic izberite <strong>Vse</strong> ali ime stolpca pod njimi, da seznam zožite na ta stolpec.",
+      "Gumb plus doda nalogo. Na vrhu table jo lahko filtrirate, odprete <strong>Nastavitve table…</strong> in odprete meni za sinhronizacijo povezanih virov, arhiviranje končanih nalog, člane projekta in <strong>Nova tabla…</strong>. Kateri vnosi se prikažejo, je odvisno od table in vašega dostopa.",
+      "Naloga se odpre kot list. Po urejanju naslova ali opisa izberite <strong>Shrani</strong>.",
+      "Nastavitve table imajo iste zavihke kot na spletu. Nastavitve projekta ponujajo <strong>Splošno</strong>, <strong>Osebe</strong>, <strong>Table</strong>, <strong>Polja</strong>, <strong>Računalniki</strong> in <strong>Preverba v živo</strong>.",
+      "Table, deljene z vašo ekipo, so na zaslonu <strong>Vsi projekti</strong> našteta pod <strong>Table, deljene s to ekipo</strong>."
+    ]
   }
 }

@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez configurer l’équipe d’un studio de design imaginaire, Juniper Studio. À la fin, votre équipe a son propre nom et sa propre image, deux collègues ont été invités, l’un d’eux est administrateur, et votre profil affiche votre photo et le nom que les agents utilisent pour vous."
+    ],
+    "items": [
+      "Un compte Nessie Cloud qui possède l’organisation, comme celui que vous venez de créer. Voir <signUp>Démarrer avec Nessie Cloud</signUp>.",
+      "Les adresses e-mail de deux collègues.",
+      "Une image carrée pour l’équipe et une photo de vous, au format PNG ou JPEG. L’image de l’équipe doit faire 1 Mo ou moins."
+    ]
+  },
+  "name": {
+    "title": "1. Nommer l’équipe",
+    "text": [
+      "Votre nom et votre image indiquent aux collègues l’équipe qu’ils ont rejointe. Seuls les propriétaires et administrateurs de l’organisation peuvent les modifier."
+    ],
+    "steps": [
+      "Dans la barre de gauche, choisissez <strong>Admin</strong>, puis <strong>Personnes</strong>. Sous <strong>Personnes et organisation</strong>, choisissez <strong>Équipes</strong> et appuyez sur votre équipe. L’onglet <strong>Général</strong> s’ouvre.",
+      "Sous <strong>Nom de l’équipe</strong>, tapez <strong>Juniper Studio</strong> et appuyez sur Entrée. La page indique <strong>Enregistré</strong>.",
+      "Sous <strong>Avatar de l’équipe</strong>, appuyez sur <strong>Importer une image</strong> et choisissez l’image de votre équipe. La nouvelle image apparaît à côté du bouton."
+    ],
+    "after": [
+      "Le sélecteur d’équipe affiche maintenant Juniper Studio et son image."
+    ]
+  },
+  "invite": {
+    "title": "2. Inviter deux collègues",
+    "text": [
+      "Réglez ce que les nouveaux membres peuvent ouvrir avant d’inviter qui que ce soit. Les membres peuvent toujours utiliser Docs et Canaux."
+    ],
+    "steps": [
+      "Choisissez <strong>Admin</strong>, puis <strong>Personnes</strong>. Sur l’onglet <strong>Membres</strong>, ouvrez <strong>Accès par défaut de l’équipe</strong> et réglez <strong>Dev</strong> sur <strong>Refuser</strong>, car personne au studio n’écrit de logiciel. Laissez les autres sections telles quelles.",
+      "Appuyez sur <strong>Inviter des personnes</strong> et choisissez <strong>Inviter par e-mail</strong>. Saisissez <strong>sam@example.com</strong> dans <strong>E-mail</strong>, avec l’adresse réelle de votre collègue, puis tapez <strong>Sam</strong> dans <strong>Nom (facultatif)</strong> et appuyez sur <strong>Envoyer l’invitation</strong>. Un message indique <strong>Invitation envoyée</strong>.",
+      "Invitez votre deuxième collègue de la même façon, avec son adresse et le nom <strong>Priya</strong>.",
+      "Ouvrez l’onglet <strong>Invitations en attente</strong>. Les deux invitations restent listées jusqu’à ce que vos collègues les acceptent par e-mail."
+    ]
+  },
+  "admin": {
+    "title": "3. Faire d’un collègue un administrateur",
+    "text": [
+      "Les personnes que vous invitez deviennent membres. Sam vous aidera à gérer l’équipe, donc Sam devient administrateur. Faites-le une fois que Sam a accepté l’invitation."
+    ],
+    "steps": [
+      "Sur l’onglet <strong>Membres</strong>, appuyez sur Sam.",
+      "Sous <strong>Rôle</strong>, choisissez <strong>Admin</strong>. La modification s’enregistre dès que vous la choisissez."
+    ],
+    "after": [
+      "La ligne de Sam dans <strong>Membres</strong> affiche maintenant <strong>Admin</strong>. Priya reste <strong>Membre</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Configurer votre profil",
+    "steps": [
+      "Ouvrez le menu de votre compte et choisissez <strong>Vos paramètres</strong>, puis <strong>Profil</strong> s’il n’est pas déjà ouvert.",
+      "Sous votre photo, appuyez sur <strong>Remplacer la photo</strong> (il est écrit <strong>Importer une photo</strong> s’il n’y en a pas), choisissez votre fichier, positionnez-le et appuyez sur <strong>Enregistrer la photo</strong>. Votre nouvelle photo apparaît.",
+      "Sous <strong>Votre apparence</strong>, tapez le nom que les agents doivent utiliser dans <strong>Nom ou formule d'appel</strong>, par exemple <strong>Alex</strong>, et appuyez sur <strong>Enregistrer</strong>. La page indique <strong>Enregistré.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "Le sélecteur d’équipe affiche <strong>Juniper Studio</strong> avec votre image. <strong>Admin</strong> → <strong>Personnes</strong> vous liste, et liste Sam et Priya une fois qu’ils ont accepté."
+    ],
+    "items": [
+      "Une invitation n’a pas été envoyée parce que Nessie demande un paiement ou indique que tous les sièges sont utilisés : voir <seats>Sièges et invitations</seats>.",
+      "Une invitation affiche <strong>En attente de l’approbation d’un administrateur de l’organisation.</strong> : votre fournisseur de connexion doit d’abord l’approuver. Voir <approval>Invitations en attente d’approbation</approval>."
+    ]
+  },
+  "next": {
+    "title": "Et ensuite",
+    "items": [
+      "<firstChannel>Démarrer un canal, discuter, répondre dans un fil et appeler</firstChannel>.",
+      "<roles>Choisir le bon niveau d’accès</roles> explique chaque rôle et chaque réglage de section.",
+      "<teams>Équipes et votre organisation</teams> couvre le nom de l’organisation, son logo, ses couleurs et d’autres équipes.",
+      "<yourSettings>Vos paramètres</yourSettings> couvre les notifications, l’apparence et les comptes connectés."
+    ]
+  }
+}

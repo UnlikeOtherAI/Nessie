@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater istražuje pitanje na javnom vebu i piše izveštaj sa svojim izvorima. Koristite ga kada pitanje zahteva više čitanja nego brz odgovor u razgovoru. Pre početka istraživanja dogovarate šta treba da istraži, a izveštaj se čuva u Dokumentima.",
+  "sections": {
+    "find": {
+      "title": "Gde ga pronaći",
+      "items": [
+        "U razgovoru ili niti odgovora, pritisnite dugme <strong>Istraživanje uz DeepWater</strong> pored polja za poruku. Sve što ste ukucali postaje pitanje, a rezultat se vraća u taj razgovor.",
+        "Otvorite <strong>Dokumenti</strong> i izaberite <strong>Istraživanje</strong> da vidite svako istraživanje koje smete da vidite, od najnovijeg. <strong>Novo istraživanje</strong> tamo šalje njegov rezultat u razgovor sa vašim <assistant>Ličnim asistentom</assistant>. Stavka <strong>Istraživanje</strong> se pojavljuje dok je DeepWater uključen za vaš tim.",
+        "U aplikacijama za telefon, otvorite meni stvari koje možete dodati poruci i izaberite <strong>Istraživanje uz DeepWater</strong>, ili otvorite <strong>Dokumenti</strong> i izaberite <strong>Istraživanje</strong>."
+      ],
+      "after": [
+        "Gosti tima nemaju dugme Istraživanje."
+      ]
+    },
+    "before": {
+      "title": "Pre nego što počnete",
+      "text": [
+        "DeepWater je isključen dok vlasnik ili administrator tima ne uključi za tim. Ako je isključen ili treba da se ažurira, dugme Istraživanje se i dalje otvara i to kaže."
+      ],
+      "steps": [
+        "Otvorite <strong>Apps</strong> i izaberite <strong>DeepWater istraživanje</strong>.",
+        "Pritisnite <strong>Uključi DeepWater</strong>. Ako tim već ima stariju verziju, pritisnite <strong>Ažuriraj DeepWater</strong>."
+      ],
+      "after": [
+        "Ako stranica kaže da DeepWater nije podešen na ovom Nessie serveru, osoba koja upravlja serverom to mora prvo završiti. Ako Nessie kaže da vaša prijava nije povezana, pritisnite <strong>Prijavi se ponovo</strong> i koristite nalog vaše organizacije.",
+        "<strong>Isključi DeepWater</strong> zaustavlja svakoga u timu da pokreće istraživanje i uklanja agentima alate za istraživanje. Završeni izveštaji ostaju u Dokumentima. Dok je istraživanje još otvoreno, DeepWater se ne može isključiti niti ažurirati: pustite ga da završi ili ga otkažite."
+      ]
+    },
+    "brief": {
+      "title": "Dogovorite sažetak",
+      "steps": [
+        "Pritisnite dugme Istraživanje ili <strong>Novo istraživanje</strong>.",
+        "Pod <strong>Šta želite da istražite?</strong>, napišite pitanje. Pod <strong>Pozadina</strong>, možete dodati za koga je izveštaj, šta već znate i šta da izostavite.",
+        "Pritisnite <strong>Planiraj sa DeepWater</strong>. Planer istraživanja odgovara pitanjima i prvim planom.",
+        "Odgovorite u polju za odgovor i pritisnite <strong>Pošalji</strong>, ili pritisnite Ctrl+Enter (⌘+Enter na Mac-u). <strong>Predloži drugačiji pristup</strong> traži od planera drugi plan.",
+        "Proverite stubove i podešavanja, pa pokrenite istraživanje."
+      ],
+      "after": [
+        "Ništa se ne istražuje dok ne pokrenete. Sažetak koji niste pokrenuli je privatan za vas. Pitanje ima od 3 do 20.000 znakova, a pozadina do 50.000. Ako vaš tekst izgleda kao da sadrži lozinku ili ključ, Nessie traži da je uklonite."
+      ]
+    },
+    "pillars": {
+      "title": "Uredite stubove",
+      "text": [
+        "Stubovi su delovi pitanja koje istraživanje pokriva. Svaki postaje poglavlje izveštaja."
+      ],
+      "items": [
+        "Kliknite stub da ga ponovo napišete.",
+        "Koristite strelice da pomerite stub gore ili dole, a krstić da ga uklonite.",
+        "Pritisnite <strong>Dodaj stub</strong> da napišete svoj. Sažetak ima do 60 stubova, svaki od manje od 500 znakova.",
+        "Vaše izmene se šalju uz sledeći odgovor, ili kada pokrenete. Dotle su označene sa <strong>Još nije poslano</strong>, a <strong>Poništi</strong> ih vraća."
+      ],
+      "after": [
+        "<strong>Uporedi planove istraživanja</strong> postavlja <strong>Radni plan</strong> pored <strong>Studije jednog odeljka</strong> i <strong>Drugog vremenskog opsega</strong>. Izaberite jedan da ga uredite."
+      ]
+    },
+    "settings": {
+      "title": "Izaberite dubinu, dužinu i jezik",
+      "text": [
+        "Planer predlaže svako podešavanje. Podešavanje koje promenite obeležava se sa <strong>Vaš izbor</strong>; <strong>Neka DeepWater izabere</strong> ga vraća. Planer može i dalje promeniti vaš izbor i objašnjava zašto."
+      ],
+      "terms": [
+        {
+          "term": "Koliko temeljno",
+          "meaning": "Koliko se istraživanja radi: <strong>Svetla</strong> (brza orijentacija), <strong>Standardno</strong> (uravnotežen obuhvat za većinu pitanja), <strong>Duboko</strong> (šire čitanje i više provere) ili <strong>Najšire</strong> (najširi pregled)."
+        },
+        {
+          "term": "Detaljnost izveštaja",
+          "meaning": "Koliko svako poglavlje kaže: <strong>Kratko</strong>, <strong>Standardno</strong>, <strong>Detaljno</strong>, <strong>Iscrpno</strong> ili <strong>Disertacija</strong>. Disertacija dodaje duže sastavljanje i pregled dokaza, pa može trajati duže. Nema fiksnu dužinu."
+        },
+        {
+          "term": "Jezik izveštaja",
+          "meaning": "Jezik na kome je izveštaj napisan."
+        },
+        {
+          "term": "Jezici izvora",
+          "meaning": "Pod <strong>Napredna podešavanja</strong>. Engleski izvori se uvek pretražuju; dodajte druge jezike da se pretražuju i oni. Ovo ne menja jezik izveštaja."
+        },
+        {
+          "term": "Pretraga izvora",
+          "meaning": "Pod <strong>Napredna podešavanja</strong>. <strong>Standardno</strong>, ili <strong>Premium</strong>, koji čita više rezultata za svaku pretragu."
+        },
+        {
+          "term": "Izvori od",
+          "meaning": "Pod <strong>Napredna podešavanja</strong>. Koliko izvori moraju biti skorašnji: <strong>Bilo kada</strong>, ili poslednji dan, nedelja, mesec ili godina."
+        },
+        {
+          "term": "Stil pisanja",
+          "meaning": "Pod <strong>Napredna podešavanja</strong>. <strong>Standardno</strong>, <strong>Naučni</strong>, <strong>Književni</strong>, <strong>Nedeljne vesti</strong>, <strong>Običan tekst</strong>, <strong>Pripovedni</strong>, <strong>Objašnjavajući</strong> ili <strong>Izvršni</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Pokrenite istraživanje",
+      "steps": [
+        "Pod <strong>Format izveštaja</strong>, izaberite <strong>Pun izveštaj</strong> ili <strong>Samo sažetak</strong>. Samo sažetak ne piše konačni izveštaj.",
+        "Ostavite <strong>Objavi na research.deepwater.live</strong> isključeno, osim ako svako ko ima link treba da može da pročita završeni izveštaj.",
+        "Pritisnite <strong>Pokreni pun izveštaj</strong> ili <strong>Pokreni sažetak</strong>."
+      ],
+      "after": [
+        "Pokretanje ostaje nedostupno dok planer odgovara ili dok sažetak nema nijedan stub; red ispod dugmeta kaže zašto. Nessie ne prikazuje cenu za istraživanje. Ako vaša organizacija nema dovoljno kredita, poruka to kaže."
+      ]
+    },
+    "follow": {
+      "title": "Pratite napredak",
+      "text": [
+        "Kartica istraživanja se pojavljuje u razgovoru i ažurira se dok posao traje, pa možete napustiti stranicu. Prikazuje faze, izvore pronađene do sada i koliko dugo istraživanje traje. Pritisnite <strong>Prikaži sažetak</strong> da vidite šta je dogovoreno.",
+        "Kada je sažetak spreman pre punog izveštaja, pritisnite <strong>Otvori sažetak</strong> dok ostatak nastavlja. Kada se istraživanje završi, Nessie odgovara ispod kartice i obaveštava vas."
+      ]
+    },
+    "read": {
+      "title": "Pročitajte izveštaj i proverite njegove izvore",
+      "steps": [
+        "Pritisnite <strong>Otvori pun izveštaj u Dokumentima</strong>. Za istraživanje samo sa sažetkom, otvorite sažetak.",
+        "Na računaru, postavite pokazivač na pasus da vidite njegove izvore pored izveštaja, a kliknite da ih zadržite tu. Na telefonu ili uskom prozoru, dodirnite pasus ili referentni broj.",
+        "Otvorite adresu izvora da proverite šta kaže. <strong>Traženje</strong>, sa brojem, iznad izveštaja ih sve navodi."
+      ],
+      "after": [
+        "Izveštaj pokrenut u kanalu projekta čuva se u <documents>Dokumentima</documents> tog projekta. Onaj pokrenut u direktnoj poruci, sa vašim Ličnim asistentom ili iz <strong>Dokumenti</strong> → <strong>Istraživanje</strong> čuva se u <strong>Moji dokumenti</strong>."
+      ]
+    },
+    "download": {
+      "title": "Preuzmite ili kopirajte izveštaj",
+      "text": [
+        "Kartica istraživanja, njen red pod <strong>Istraživanje</strong> i odgovor koji objavljuje rezultat nude ista dugmad."
+      ],
+      "items": [
+        "<strong>Preuzmi izveštaj (.md)</strong>, ili <strong>Preuzmi sažetak (.md)</strong>, čuva tekst onakav kakav ga je DeepWater napisao.",
+        "<strong>Preuzmi izvore (.csv)</strong> čuva listu izvora kao fajl tabele.",
+        "<strong>Kopiraj markdown</strong> kopira izveštaj. Ako vaš pregledač to ne dozvoljava, tekst se prikazuje označen da ga kopirate.",
+        "<strong>Otvori na research.deepwater.live</strong> se pojavljuje ako ste objavili izveštaj."
+      ]
+    },
+    "retry": {
+      "title": "Kada rezultat nije sačuvan ili istraživanje ne završi",
+      "items": [
+        "Ako je izveštaj završen ali nije mogao da se sačuva u Dokumentima, kartica kaže zašto. Pritisnite <strong>Pokušaj uvoz ponovo</strong>. Čuva postojeći rezultat i ne ponavlja istraživanje. Ovo može da uradi samo osoba koja je zatražila istraživanje.",
+        "Ako dozvola za istraživanje više nije važeća, pritisnite <strong>Novo istraživanje</strong> i potvrdite novi zadatak.",
+        "Ako istraživanje piše <strong>Nije završeno</strong>, pritisnite <strong>Počni ponovo</strong> da otvorite novi zadatak s istim pitanjem."
+      ]
+    },
+    "cancel": {
+      "title": "Otkazivanje istraživanja",
+      "steps": [
+        "Otvorite istraživanje pomoću <strong>Prikaži sažetak</strong> ili <strong>Nastavi sažetak</strong>.",
+        "Pritisnite <strong>Odbaci sažetak</strong> dok još nije počelo, ili <strong>Otkaži istraživanje</strong> kad je već u toku.",
+        "Potvrdite pomoću <strong>Odbaci</strong> ili <strong>Zaustavi istraživanje</strong>."
+      ],
+      "after": [
+        "Zaustavljanje traje malo, a kartica piše <strong>Otkazan</strong> kad se to završi. Zaustavljeno istraživanje ne može se nastaviti. Vlasnik tima ili administrator može otkazati otvoreno istraživanje i sa stranice DeepWater, u odeljku <strong>Apps</strong>, kad ono blokira neku izmenu tamo."
+      ]
+    },
+    "words": {
+      "title": "Šta znače reči",
+      "terms": [
+        {
+          "term": "Dogovaranje sažetka",
+          "meaning": "Vi ili agent i planer još dogovaraju šta će se istraživati."
+        },
+        {
+          "term": "Pokretanje i Istraživanje",
+          "meaning": "Istraživanje je pokrenuto i radi. Dok radi, oznaka može prikazivati trenutnu fazu, na primer <strong>Pretraga</strong>."
+        },
+        {
+          "term": "Priprema, Pretraga, Istraživanje, Sastavljanje sažetka, Sastavljanje konačnog izveštaja",
+          "meaning": "Faze istraživanja koje radi. Svaka je na čekanju, u toku, završena, neuspela, zaustavljena ili preskočena."
+        },
+        {
+          "term": "Završeno",
+          "meaning": "Rezultat je spreman."
+        },
+        {
+          "term": "Nije završeno",
+          "meaning": "Istraživanje se završilo bez potpunog ishoda."
+        },
+        {
+          "term": "Otkazan",
+          "meaning": "Neko ga je zaustavio."
+        }
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Agent kome je dat DeepWater može za vas dogovoriti sažetak i pokrenuti istraživanje. Njegovo istraživanje ostaje privatno za ljude koji mogu da vide razgovor i ne može se objaviti. Možete pročitati njegov sažetak i otkazati ga.",
+        "Kad je istraživanje počelo, drugi ljudi u razgovoru mogu da ga prate samo ako smeju da vide ono na čemu je zasnovano. Ko nema pravo, vidi da je sadržaj skriven.",
+        "Svaki tim ima svoja istraživanja. Kad promenite tim, vidite istraživanja tog tima.",
+        "Izveštaj se piše na osnovu onoga što je DeepWater pronašao. Pre nego što nešto preduzmete, proverite izvore."
+      ]
+    }
+  }
+}

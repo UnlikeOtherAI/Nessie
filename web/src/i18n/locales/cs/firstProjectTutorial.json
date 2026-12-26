@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Naplánujete jarní menu kavárny na nástěnce: projekt, nástěnku, tři úkoly a jeden z těchto úkolů nechte splnit agentem."
+    ],
+    "items": [
+      "Musíte být vlastníkem nebo správcem organizace (viz <roles>Úrovně přístupu</roles>), protože jen oni mohou agentovi dát nástroje pro úkoly a pravidlo, které ho spustí.",
+      "Potřebujete soukromého agenta, který je váš, s vybraným modelem. Viz <firstAgent>Vytvořte prvního agenta</firstAgent> a rozdíl mezi soukromým a sdíleným najdete v <sharing>Kdo ho může používat a kdo ho může měnit</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Vytvořte projekt a jeho nástěnku",
+    "steps": [
+      "V <strong>Projekty</strong> zvolte <strong>Nový projekt</strong>. Otevře se dialog <strong>Vytvořit projekt</strong>.",
+      "Do pole <strong>Název</strong> napište <strong>Jarní menu</strong> a zvolte <strong>Vytvořit projekt</strong>. Projekt se otevře s jednou nástěnkou, <strong>Hlavní nástěnka</strong>.",
+      "V seznamu <strong>Projekty</strong> pod <strong>Jarní menu</strong> zvolte <strong>Nová nástěnka</strong>, tlačítko plus vedle <strong>Nástěnky</strong>. Otevře se dialog <strong>Nová nástěnka</strong>.",
+      "Do pole <strong>Název</strong> napište <strong>Spuštění menu</strong>, ponechte <strong>Začít s výchozími sloupci</strong> a zvolte <strong>Vytvořit tabuli</strong>. Nová nástěnka se otevře se sloupci <strong>Úkoly</strong>, <strong>Probíhající</strong>, <strong>Kontrola</strong> a <strong>Hotovo</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Přidejte tři úkoly a jeden přesuňte",
+    "steps": [
+      "Na <strong>Spuštění menu</strong> zvolte <strong>Nový úkol</strong>, do pole <strong>Název</strong> napište <strong>Navrhnout tři jarní jídla</strong> a zvolte <strong>Vytvořit úkol</strong>. Úkol se objeví v <strong>Úkoly</strong>.",
+      "Stejným způsobem přidejte další dva, s názvy <strong>Ocenit nová jídla</strong> a <strong>Vytisknout jídelní lístky</strong>. <strong>Úkoly</strong> teď obsahují tři karty.",
+      "Přetáhněte kartu <strong>Ocenit nová jídla</strong> do <strong>Probíhající</strong>. Zůstane tam a jejím stavem je teď stav toho sloupce."
+    ],
+    "after": [
+      "Co který sloupec znamená, najdete v <columns>Sloupcích</columns>."
+    ]
+  },
+  "agent": {
+    "title": "3. Nastavte agenta, aby zpracovával úkoly",
+    "text": [
+      "Agent nezačne s úkolem, dokud nemá nástroje, aby je mohl použít, a pravidlo, které mu říká, aby začal."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> → <strong>Agenti</strong> → <strong>Moje</strong>, zvolte svého agenta a pak <strong>Pokročilé</strong> → <strong>Přístup</strong>. V části <strong>Nástroje a aplikace</strong>, v <strong>Projekty a tikety</strong>, zapněte <strong>Číst úkol</strong>, <strong>Komentovat úkol</strong> a <strong>Přesunout úkol</strong>. Každý přepínač se uloží hned, jak ho stisknete.",
+      "Zvolte záložku <strong>Spouštěče</strong> a pak <strong>Přidat spouštěč ručně</strong>. Do pole <strong>Název triggeru</strong> napište <strong>Úkoly jarního menu</strong> a zvolte typ spouštěče <strong>Změna úkolu</strong>. Formulář ukáže nastavení úkolů.",
+      "U <strong>Projekt práce</strong> zvolte <strong>Jarní menu</strong> a u <strong>Nástěnka</strong> zvolte <strong>Spuštění menu</strong>. Do pole <strong>Pokyny pro práci</strong> napište: <em>Přečtěte si úkol. Přidejte komentář se třemi nápady na jarní jídla, každý na jeden řádek. Pak přesuňte úkol do Kontroly.</em> Zvolte <strong>Vytvořit trigger</strong>. Spouštěč se objeví na záložce <strong>Spouštěče</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Předejte úkol agentovi",
+    "steps": [
+      "Vraťte se do <strong>Projekty</strong> → <strong>Jarní menu</strong> → <strong>Spuštění menu</strong> a otevřete <strong>Navrhnout tři jarní jídla</strong>. U <strong>Přiřazeno</strong> zvolte svého agenta. Volba se uloží okamžitě a práce začne.",
+      "V tomtéž úkolu zvolte <strong>Otevřít pracovní vlákno</strong>. Uvidíte, jak agent pracuje, a jeho průběžné zprávy se zobrazují právě tam."
+    ],
+    "after": [
+      "Karta <strong>Práce zahájena</strong> se objeví také ve vaší konverzaci s agentem, pod <strong>Probíhající</strong>. Viz <started>Když agent začne na vašem úkolu</started>."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Úkol má nový komentář se třemi nápady na jídla a jeho karta je v <strong>Kontrole</strong>. Pokud ne:"
+    ],
+    "items": [
+      "Úkol hlásí <strong>Pro přiřazení nebyl nastaven žádný spouštěč.</strong> Pravidlo chybí, nebo jmenuje jinou nástěnku. Zkontrolujte <strong>Projekt práce</strong> a <strong>Nástěnka</strong> u spouštěče a pak znovu zvolte agenta u <strong>Přiřazeno</strong>. Viz <trigger>Spuštění práce z úkolu</trigger>.",
+      "Agent proběhl, ale nepřidal komentář nebo kartu nepřesunul. Zkontrolujte tři přepínače nástrojů v kroku 3; viz <access>Výběr toho, co smí používat</access>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<trigger>Spuštění práce z úkolu</trigger>: začněte pracovat, když úkol vstoupí do sloupce, a vyberte, co ho dokončí.",
+      "<projectCreate>Vytvoření projektu</projectCreate>: viditelnost, členové a nastavení.",
+      "<knowledge>Uložte své dokumenty tam, kde je může používat tým i agenti</knowledge>.",
+      "<coding>Nechte agenta napsat kód pro úkol</coding>."
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Księga główna przechowuje księgi twojego zespołu: plan kont, dzienniki zaksięgowane w niej oraz okresy, które zamknąłeś. Raporty pokazują twoją gotówkę i stan księgowy, a na koniec miesiąca możesz pobrać pakiet zapisów dla swojego księgowego.",
+      "Zapisy kasowe, faktury i rachunki dostawców trafiają do zestawień księgowych dopiero po zaksięgowaniu ich w księdze."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Konfiguracja księgi</strong>, aby ustawić księgi i konta.",
+      "<strong>Finanse</strong> › <strong>Księga główna</strong>, z <strong>Plan kont</strong>, <strong>Dzienniki i aktywność</strong>, <strong>Przegląd źródeł</strong> i <strong>Zamknięcie okresu</strong>.",
+      "<strong>Finanse</strong> › <strong>Raporty</strong>, z <strong>Raporty kasowe</strong> i <strong>Zestawienia księgowe</strong>. Przegląd Finansów ma też przycisk <strong>Raporty</strong>.",
+      "<strong>Finanse</strong> › <strong>Zamknięcie miesiąca</strong>.",
+      "<strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Raportowanie</strong>, dla waluty raportowej i kursów wymiany."
+    ],
+    "after": [
+      "Aplikacje Nessie na iPhone, iPada i Androida mają własne ekrany księgi, zestawień i zamknięcia miesiąca."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Zaakceptuj warunki Finansów i sprawdź swój dostęp w <finance>Finanse: zacznij tutaj</finance>. To, co możesz zobaczyć i zrobić w księdze, zależy od twojego dostępu do Finansów w wybranym zespole.",
+      "Najpierw zarejestruj pieniądze: zobacz <financeCash>księgę kasową</financeCash>, <financeInvoicing>fakturowanie</financeInvoicing> i <financeSuppliers>dostawców i faktury</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Ustaw księgi",
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Konfiguracja księgi</strong>.",
+      "Wybierz <strong>Walutę księgi</strong> i <strong>Pierwszą datę księgową</strong>, a potem wybierz <strong>Ustaw księgi</strong>. Później nie da się zmienić żadnej z nich.",
+      "Dodaj swoje konta, a potem zaksięguj salda otwarcia datowane na pierwszą datę księgową."
+    ]
+  },
+  "accounts": {
+    "title": "Zbuduj plan kont",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Księga główna</strong> › <strong>Plan kont</strong> i wybierz <strong>Dodaj konto</strong>.",
+      "Wpisz <strong>Kod konta</strong> i <strong>Nazwę konta</strong>, a potem wybierz <strong>Typ konta</strong>: <strong>Aktywa</strong>, <strong>Zobowiązania</strong>, <strong>Kapitał własny</strong>, <strong>Przychód</strong> albo <strong>Wydatek</strong>.",
+      "Wybierz wiersz konta, aby zobaczyć dzienniki, które go używają."
+    ]
+  },
+  "journals": {
+    "title": "Zaksięguj i cofnij dzienniki",
+    "steps": [
+      "Otwórz <strong>Księga główna</strong> › <strong>Dzienniki i aktywność</strong> i wybierz <strong>Nowy dziennik</strong>. Potrzebujesz co najmniej dwóch kont.",
+      "Wybierz <strong>Typ dziennika</strong>: <strong>Salda otwarcia</strong>, <strong>Dziennik ręczny</strong>, <strong>Naliczenie</strong> albo <strong>Korekta</strong>. Salda otwarcia muszą być datowane na pierwszą datę księgową.",
+      "Wpisz <strong>Datę księgową</strong> i opis, a potem uzupełnij każdą pozycję: konto, Winien lub Ma oraz kwotę. Użyj <strong>Dodaj pozycję</strong>, aby dodać kolejne. Sumy winien i ma muszą się zgadzać.",
+      "Wybierz <strong>Zaksięguj dziennik</strong>."
+    ],
+    "after": [
+      "Aby poprawić zaksięgowany dziennik, otwórz go i wybierz <strong>Cofnij dziennik</strong>. Podaj datę w otwartym okresie i powód. Storno księguje każdą pozycję po przeciwnej stronie, a oryginał zostaje w historii."
+    ]
+  },
+  "sources": {
+    "title": "Zaksięguj zapisane rekordy w księdze",
+    "text": [
+      "Przegląd źródeł wymienia zapisane rekordy Finansów: <strong>Transakcja kasowa</strong>, <strong>Wystawiona faktura lub nota kredytowa</strong>, <strong>Płatność od klienta</strong>, <strong>Zwrot dla klienta</strong>, <strong>Rachunek dostawcy</strong> i <strong>Korekta rachunku dostawcy</strong>. Zmień <strong>Rodzaj rekordu</strong> w filtrach, aby zobaczyć każdy rodzaj."
+    ],
+    "steps": [
+      "Otwórz <strong>Księga główna</strong> › <strong>Przegląd źródeł</strong>.",
+      "Przy rekordzie oznaczonym <strong>Gotowe do przeglądu</strong> wybierz <strong>Przejrzyj do zaksięgowania</strong>.",
+      "Sprawdź opis, wybierz konto i stronę dla każdej pozycji, a winien i ma ustaw tak, aby zgadzały się z kwotą rekordu.",
+      "Wybierz <strong>Zaksięguj dziennik</strong>."
+    ],
+    "after": [
+      "Rekord w innej walucie pokazuje <strong>Potrzebny dokładny kurs</strong>, dopóki nie zapiszesz kursu dla jego daty w <strong>Ustawienia finansów</strong> › <strong>Raportowanie</strong>.",
+      "Dla transakcji kasowej, płatności klienta lub zwrotu Nessie może zaproponować pasujące rekordy. Jeśli dwa opisują te same pieniądze, wybierz dopasowanie w sekcji <strong>Ta sama płatność lub zwrot</strong>, aby zostało zaksięgowane raz. Aby zaksięgować rekord osobno, wybierz <strong>Zaksięguj ten rekord osobno</strong> i podaj powód.",
+      "Jeśli data rekordu należy do zamkniętego okresu, podaj datę księgową w otwartym okresie oraz <strong>Powód korekty</strong>. Dziennik zachowuje oryginalną datę i powód.",
+      "Zmiany księgi głównej zaproponowane przez agenta lub podłączony program czekają w <strong>Zatwierdzenia księgi głównej</strong>. Zobacz <financeAgents>Xero, agent CFO i zatwierdzenia finansów</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Zamknij okres księgowy",
+    "text": [
+      "Zamknięcie blokuje wybraną datę i wszystkie wcześniejsze daty na stałe. Najpierw sprawdź raporty i niezaksięgowane rekordy."
+    ],
+    "steps": [
+      "Otwórz <strong>Księga główna</strong> › <strong>Zamknięcie okresu</strong>.",
+      "Wpisz <strong>Zamknij do (włącznie)</strong>. Nessie pokaże, ile rekordów źródłowych do tej daty wciąż nie jest zaksięgowanych.",
+      "Wybierz <strong>Przegląd źródeł</strong>, aby je sprawdzić. Jeśli niektóre zostają niezaksięgowane, a i tak zamykasz, zaznacz <strong>Sprawdziłem niezaksięgowane rekordy źródłowe dla tego zamknięcia.</strong>",
+      "Wpisz powód i wybierz <strong>Zamknij okres</strong>."
+    ],
+    "after": [
+      "Rekord, który znajdziesz później, zaksięguj z datą w otwartym okresie, jako korektę."
+    ]
+  },
+  "cashReports": {
+    "title": "Sprawdź salda kasowe i przepływy pieniężne",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Raporty</strong> › <strong>Raporty kasowe</strong>.",
+      "W filtrach ustaw <strong>Od</strong> i <strong>Do dnia</strong>, wybierz walutę raportową, jeśli chcesz sumy przeliczone, i wybierz <strong>Zastosuj okres</strong>.",
+      "Sprawdź salda do daty końcowej, także dla zarchiwizowanych kont.",
+      "Wybierz walutę w sekcji <strong>Przepływy pieniężne</strong>, aby przefiltrować <strong>Wpisy źródłowe</strong>, a potem otwórz wpis, aby zobaczyć jego rekord."
+    ],
+    "after": [
+      "<strong>Przepływy pieniężne</strong> pokazują wpływy, płatności i przepływ netto w każdej pierwotnej walucie. Przelewy pojawiają się we wpisach źródłowych i nie wchodzą do sum przepływów. Korekty liczą się w dniu korekty.",
+      "Sumy przeliczone używają kursu zapisanego dla daty księgowania każdego wpisu i mówią, ile wpisów pominięto. Przycisk <strong>Preferencje</strong> obok tej wiadomości otwiera <strong>Ustawienia finansów</strong> › <strong>Raportowanie</strong>, gdzie możesz dodać brakujące kursy."
+    ]
+  },
+  "statements": {
+    "title": "Czytaj zestawienia księgowe",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Raporty</strong> › <strong>Zestawienia księgowe</strong> i ustaw okres w filtrach.",
+      "Wybierz <strong>Bilans próbny</strong>, <strong>Rachunek zysków i strat</strong> albo <strong>Bilans</strong>.",
+      "Otwórz wiersz konta, aby zobaczyć jego zapisy, a potem otwórz zapis, aby zobaczyć jego dziennik. Aby wrócić, wybierz <strong>Wróć do zestawień</strong>.",
+      "Wybierz <strong>Zachowaj tę wersję w linku</strong>, aby utrwalić daty i pozycję dziennika, tak aby późniejsze zapisy nie zmieniały liczb pod tym linkiem.",
+      "Pobierz wersję z ekranu jako <strong>CSV</strong> lub <strong>JSON</strong>."
+    ],
+    "after": [
+      "Zestawienia obejmują tylko zaksięgowane dzienniki, do pokazanej pozycji dziennika. <strong>Przejrzyj rekordy źródłowe</strong> prowadzi do rekordów z tych samych dat."
+    ]
+  },
+  "monthEnd": {
+    "title": "Zamknij miesiąc i wyślij księgowemu zapisy",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Zamknięcie miesiąca</strong> i wybierz <strong>Miesiąc</strong>. Na początku wybrany jest poprzedni miesiąc.",
+      "Wyczyść sprawdzenia: <strong>Rachunki oczekujące na wpis</strong>, <strong>Niedopasowane wiersze banku</strong> i <strong>Niezaksięgowane źródła do końca miesiąca</strong>. Wybierz wiersz, aby otworzyć to, co zostało.",
+      "Wybierz <strong>Zamknięcie okresu</strong>, jeśli chcesz zablokować miesiąc w księdze.",
+      "Aby dołączyć potwierdzenie złożenia lub inny dowód, dołącz go do zgłoszenia w tym zespole, wybierz <strong>Połącz dowód złożenia ze zgłoszenia</strong> i wskaż plik.",
+      "Jeśli w <strong>Pakiet dla</strong> pojawi się wybór kraju, wybierz kraj albo <strong>Przegląd wewnętrzny</strong>. Pakiety krajowe obejmują miesiące w 2026 roku.",
+      "Jeśli możesz eksportować płace, zaznacz <strong>Dołącz zatwierdzone płace</strong>, aby znalazły się w tym samym ZIP.",
+      "Wybierz <strong>Pobierz miesięczny ZIP</strong>."
+    ],
+    "after": [
+      "Przed udostępnieniem otwórz w ZIP plik <code>manifest.json</code>. Wymienia on, co zostało dołączone, oraz znane braki, na przykład brakujące wartości lub oryginalne pliki. Duży pakiet przychodzi jako ponumerowane pliki z indeksem: trzymaj je w jednym folderze i otwórz plik .001 w 7-Zip.",
+      "Pakiet zawiera robocze dokumenty z zapisów tego zespołu. Twój księgowy składa wymagane deklaracje osobno, a Nessie niczego nie składa. Upoważniony personel płacowy może też pobrać robocze dokumenty płacowe samodzielnie: zobacz <financePayroll>Płace</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Zamroź eksport gotówkowy dla księgowego",
+    "steps": [
+      "W <strong>Finanse</strong> › <strong>Raporty</strong> › <strong>Raporty kasowe</strong> zastosuj okres.",
+      "W sekcji <strong>Eksport dla księgowego</strong> wybierz <strong>Zamroź eksport</strong>.",
+      "Wybierz <strong>CSV</strong> lub <strong>JSON</strong> obok zapisanego czasu. Aby później pobrać te same dane, zastosuj ten sam okres i użyj zapisanego eksportu."
+    ],
+    "after": [
+      "Zamrożony eksport zachowuje salda otwarcia i zamknięcia, wpisy kasowe, kursy, szczegóły wyciągów bankowych i linki do oryginałów. Należności i rachunki dostawców do daty końcowej są uwzględnione, gdy możesz je odczytać, a plik wymienia każdą sekcję, którą pominął. Aby pobrać eksport zawierający należności, potrzebujesz do nich dostępu.",
+      "Zespół, który zapisał należności, może zamrozić eksport przed dodaniem konta gotówkowego, jeśli możesz przeglądać i tworzyć zapisy gotówkowe oraz czytać należności."
+    ]
+  },
+  "reporting": {
+    "title": "Ustaw preferencje raportowania i kursy walut",
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Raportowanie</strong>.",
+      "Wybierz <strong>Walutę raportową</strong>, <strong>Strefę czasową raportowania</strong> oraz miesiąc i dzień, w których zaczyna się twój rok finansowy, a potem wybierz <strong>Zapisz preferencje raportowania</strong>.",
+      "Aby zapisać kurs przeliczenia, wybierz <strong>Dodaj kurs wymiany</strong>. Wpisz dwie waluty, datę kursu, kurs i jego źródło, a potem wybierz <strong>Zapisz kurs wymiany</strong>.",
+      "Aby zastąpić zapisany kurs, otwórz go i wybierz <strong>Popraw kurs</strong>. Wcześniejsze wersje zostają w historii.",
+      "Użyj <strong>Podgląd przeliczenia</strong>, aby sprawdzić parę walut, datę i kwotę."
+    ],
+    "after": [
+      "Nessie przelicza tylko wtedy, gdy zapisany kurs pasuje do kierunku i dokładnej daty. Pierwotna kwota i waluta zostają tak, jak zapisano. Rok finansowy nie może zaczynać się 29 lutego."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "W księgach",
+        "meaning": "Rekord ma dziennik w księdze głównej."
+      },
+      {
+        "term": "Gotowe do przeglądu",
+        "meaning": "Rekord jest zapisany i czeka, aż go zaksięgujesz."
+      },
+      {
+        "term": "Potrzebny dokładny kurs",
+        "meaning": "Żaden zapisany kurs wymiany nie pasuje do waluty i daty rekordu."
+      },
+      {
+        "term": "Przed datą otwarcia",
+        "meaning": "Rekord jest datowany przed pierwszą datą księgową."
+      },
+      {
+        "term": "W zamkniętym okresie",
+        "meaning": "Data rekordu jest zablokowana, więc zostaje zaksięgowany jako korekta."
+      },
+      {
+        "term": "Zaksięgowane po tym raporcie",
+        "meaning": "Dziennik został zaksięgowany po wersji raportu, którą czytasz."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Księgi należą do wybranego zespołu. Nic nie jest współdzielone z innym zespołem.",
+      "Raporty kasowe są budowane z wpisów kasowych, a zestawienia księgowe z zaksięgowanych dzienników, więc ich liczby mogą się różnić.",
+      "Raporty kasowe nie są zestawieniem zysku ustawowego ani podatku należnego."
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Nastavili boste vodovodno podjetje Kettle Lane Plumbing, izdali račun podjetju Marigold Café za 120 £ za zamenjavo pipe, po e-pošti poslali PDF in zabeležili plačilo. Na koncu imate izdan račun z dodeljenim plačilom.",
+      "Primer je samostojni podjetnik iz Združenega kraljestva, ki ni registriran za DDV, in stranka iz Združenega kraljestva. Če je vaše podjetje registrirano za DDV ali je stranka v tujini, pred začetkom preberite <countryRules>kaj zajemajo pravila posamezne države</countryRules>. Standardna stopnja DDV v Združenem kraljestvu zahteva pravilnik o trenutku obdavčitve, ki ga Finance še ne more zabeležiti. Finance preveri, kar vnesete; ne daje davčnih nasvetov, zato odgovorite s tem, kar drži za vaše podjetje."
+    ],
+    "items": [
+      "Ekipa, ki ima Finance, še brez poslovnega subjekta. Finance je preizkusno na voljo omejenemu številu ekip.",
+      "Dovoljenje skrbnika platforme, dodeljeno v Pravilih dostopa, za upravljanje poslovnih subjektov, izdajateljev, osnutkov računov, računov in prejetih plačil. Lastnik ali skrbnik ekipe teh pravic privzeto nima. Glejte <access>kdo lahko uporablja knjige</access>.",
+      "<businesses>Zapis podjetja</businesses> za Marigold Café in <contacts>zapis osebe</contacts> za vašo kontaktno osebo tam, z e-poštnim naslovom, v <strong>Clients</strong>.",
+      "<mailboxes>Poštni predal, deljen z ekipo</mailboxes> v <strong>Mail</strong>.",
+      "Stranka, ki se je strinjala, da prejema račune po e-pošti. Finance to vpraša in tega računa brez tega ne izda.",
+      "Čas za pošiljanje računa na dan, ki ga datirate. Finance šteje ta dan po UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Nastavite svoje podjetje",
+    "steps": [
+      "Odprite <strong>Finance</strong>. Preberite <terms>pogoje Finance</terms> do konca, označite vseh štiri izjave in izberite <strong>Sprejmi in nadaljuj</strong>. Če ste jih že sprejeli, se Finance odpre takoj.",
+      "Odprite <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Poslovni subjekti</strong> in izberite <strong>Dodaj poslovni subjekt</strong>. Za <strong>Ime subjekta</strong> vpišite <strong>Kettle Lane Plumbing</strong>, pod <strong>Država</strong> izberite <strong>Združeno kraljestvo</strong>, pod <strong>Vrsta subjekta</strong> pa <strong>Samostojni podjetnik</strong>, nato izberite <strong>Shrani subjekt</strong>. Podjetje se prikaže na seznamu.",
+      "Odprite <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Izdajatelj in številčenje</strong> in izberite <strong>Predizpolni iz poslovnega subjekta</strong>. Pod <strong>Podatki o podjetju</strong> dodajte <strong>Naslov, 1. vrstica</strong>, <strong>Kraj</strong>, <strong>Poštna številka</strong> in <strong>Kontaktni podatki izdajatelja</strong>. Pod <strong>Davki in pravila</strong> preverite, da pri <strong>Registracija za DDV</strong> piše <strong>Ni registriran za DDV</strong>, vnesite datum, od kdaj ta stanje velja, v <strong>Veljavnost statusa DDV od</strong> in izberite <strong>Brez končnega datuma</strong>. Pod <strong>Videz in logotip</strong> vnesite svoj račun pod <strong>Bančni in plačilni podatki</strong>, nato <strong>14</strong> v <strong>Privzeti rok v dneh</strong> in <strong>Plačilo v 14 dneh</strong> v <strong>Privzeti plačilni pogoji</strong>. Izberite <strong>Shrani podatke izdajatelja</strong>. Nessie prikaže <strong>Zabeleženo s strani Finance.</strong>",
+      "Na zavihku <strong>Številčenje</strong> izberite <strong>Račun</strong> kot <strong>Vrsta dokumenta</strong>, v <strong>Predpona številke</strong> vpišite <strong>INV-</strong> in v <strong>Prva številka</strong> vpišite <strong>1</strong>, nato izberite <strong>Ustvari serijo številčenja</strong>. Serija se prikaže na seznamu."
+    ]
+  },
+  "draft": {
+    "title": "2. Pripravite račun",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Računi</strong> in izberite <strong>Nov račun</strong>. Na zavihku <strong>Stranke</strong> izberite <strong>Izberi, komu zaračunati</strong>, izberite Marigold Café in nato <strong>Kopiraj trenutno ime v ta osnutek</strong>. Vpišite <strong>Naslov, 1. vrstica</strong>, <strong>Kraj</strong>, <strong>Poštna številka</strong> in <strong>Koda države</strong> (<strong>GB</strong>). Nato izberite <strong>Izberi kontakt za dostavo</strong>, izberite svojo kontaktno osebo in gumb <strong>Uporabi</strong>, ki prikazuje njihov e-poštni naslov.",
+      "Na zavihku <strong>Dokument</strong> preverite, da je valuta <strong>GBP</strong>, predvideni datum izdaje je danes, rok plačila je 14 dni pozneje in plačilni pogoji so izpolnjeni. Na zavihku <strong>Postavke</strong> izberite <strong>Dodaj postavko</strong> in vpišite <strong>Zamenjava kuhinjske pipe</strong>, količina <strong>1</strong>, cena na enoto <strong>120.00</strong> in popust <strong>0</strong>. Izberite <strong>Brez obračuna davka</strong>."
+    ],
+    "after": [
+      "Gumba Shrani ni. Osnutek se shrani sam, ko so obvezna polja veljavna, sporočilo nad njim pa nato prikaže <strong>Shranjeno v Finance.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Izdajte in pošljite račun",
+    "text": [
+      "Izdaja ima lastne preverbe. Številka se najprej rezervira, račun pa šteje za izdanega, ko ima Finance zapis, da ste ga poslali na dan izdaje."
+    ],
+    "steps": [
+      "Izberite <strong>Preglej shranjeni račun</strong>. Izberite svojo <strong>Serijo številčenja</strong> in odgovorite na vprašanja, neobvezna pustite prazna: obe državi <strong>Združeno kraljestvo (GB)</strong>, vrsta prejemnika <strong>Podjetje</strong>, vrsta dobave <strong>Storitve</strong>, status dobave <strong>Dokončano</strong>, obravnava popusta <strong>Brez</strong>, predhodno plačilo <strong>Ne</strong> in danes kot <strong>Datum dobave</strong>. Izberite <strong>Naprej</strong>: obravnava DDV <strong>Domače, ni registrirano za DDV</strong>, status davčne številke <strong>Ni dodeljena</strong> (kavarna v tem primeru je nima), osnova za rok plačila <strong>Dogovorjeni datum</strong>, soglasje za elektronski dokument <strong>Da</strong> in danes kot <strong>Predvideni datum razpoložljivosti za stranko</strong>. Izberite <strong>Naprej</strong>, vpišite <strong>Konec obračunskega obdobja</strong> za tekoče obdobje in <strong>Ne</strong> za pravni zadržek, nato izberite <strong>Preveri ta dejstva</strong>.",
+      "Izberite <strong>Pripravi oštevilčeni dokument</strong>, nato <strong>Odpri pripravo oštevilčenega dokumenta</strong>. Izberite <strong>Prenesi fiksni PDF</strong> in ga preglejte. Stran pove, da je številka rezervirana in izdaja čaka.",
+      "Izberite <strong>Pošlji PDF po e-pošti</strong>, izberite poštni predal ekipe, nato <strong>Preglej e-pošto</strong> in <strong>Pošlji e-pošto</strong>. Nessie sporoči, da je poštni strežnik sprejel e-pošto in da je Finance shranil prenos. Če namesto tega ponudi <strong>Zabeleži pošiljanje</strong>, izberite to.",
+      "Izberite <strong>Zaključi izdajo</strong>, nato <strong>Potrdi izdajo</strong>. Izberite <strong>Odpri izdani dokument</strong>. Račun se zdaj prikaže pod <strong>Vse izdane</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Zabeležite plačilo",
+    "text": [
+      "To storite, ko £120 pride na vaš bančni račun. Zabeležitev ne premakne nobenega denarja."
+    ],
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Prejeta plačila</strong> in izberite <strong>Zabeleži prejeti denar</strong>. Izberite Marigold Café z <strong>Izberi dolžnika</strong>, pod <strong>Kdo je dejansko plačal</strong> vpišite <strong>Marigold Café</strong>, nato <strong>120.00</strong>, <strong>GBP</strong> in datum, ko je denar prispel. Izberite <strong>Izberi dokazilo</strong>, vpišite sklic iz svojega bančnega izpiska, izberite <strong>Uporabi ta sklic</strong>, nato <strong>Preglej zapis</strong> in <strong>Potrdi zapis</strong>.",
+      "Izberite <strong>Odpri plačilo</strong>, nato <strong>Dodeli računu</strong>. Izberite svoj račun, vpišite <strong>120.00</strong> in datum, sporni del pustite prazen, nato izberite <strong>Preglej zapis</strong> in <strong>Potrdi zapis</strong>."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Plačilo pod <strong>Na voljo za dodelitev ali vračilo</strong> ne kaže ničesar več, vaš račun pa je naveden pod <strong>Finance</strong> › <strong>Računi</strong> › <strong>Vse izdane</strong>."
+    ],
+    "items": [
+      "Če so dejstva zavrnjena ali izdaja ni na voljo, preverite, ali so datum izdaje, datum dobave in predvideni datum razpoložljivosti danes, ali sta oba naslova popolna in ali so datumi veljavnosti statusa DDV izpolnjeni. Nato preverite svoja <access>dovoljenja</access>. Več v <issue>pripravi in izdaji</issue>.",
+      "Če <strong>Pošlji PDF po e-pošti</strong> manjka ali je blokirano, najprej prenesite fiksni PDF, preverite, ali je osnutek imel kontakt za dostavo z e-poštnim naslovom in ali ima ekipa skupni poštni predal, ter pošljite na dan izdaje. Glejte <email>pošiljanje PDF po e-pošti</email>."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<credits>Odobrite ali prekličite račun</credits>, če je bilo na njem kaj napačno.",
+      "<overdue>Oglejte si, kaj zapade in kaj je zapadlo</overdue>.",
+      "<booksTutorial>Vodite gotovinsko knjigo in jo preverite z banko</booksTutorial>."
+    ]
+  }
+}

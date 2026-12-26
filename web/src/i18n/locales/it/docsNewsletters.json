@@ -21,7 +21,7 @@
       "Una casella di posta del team da cui inviare, collegata in <strong>Admin</strong> › <strong>Indirizzi email</strong>. Le risposte vi tornano.",
       "Un elenco di contatti nel tuo team selezionato. Vedi <lists>Contatti e il CRM</lists>. Verifica che puoi leggere i destinatari e inviare dal mailbox prima di programmare una campagna.",
       "Il tuo indirizzo postale in <strong>Newsletter</strong> › <strong>Impostazioni</strong> › <strong>Invio</strong>. Viene stampato nel piè di pagina di ogni email.",
-      "Puoi anche gestire gli indirizzi dei mittenti direttamente dalle impostazioni della newsletter.",
+      "Puoi anche gestire gli indirizzi mittente in <strong>Newsletter</strong> › <strong>Impostazioni</strong>, sotto <strong>Invio</strong>.",
       "Se non è disponibile alcun mittente, collega una casella di posta dalla bozza o dal modulo di iscrizione."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Vai su <strong>Clienti</strong> › <strong>Newsletter</strong> › <strong>Campagne</strong> e premi <strong>Nuova campagna</strong>.",
       "Dalle un <strong>Nome</strong> per il tuo team, scegli a chi <strong>Invia a</strong> e, sotto <strong>Parti da</strong>, scegli un modello, un layout, uno dei tuoi modelli salvati o una campagna passata. Premi <strong>Crea campagna</strong>.",
-      "La pagina della campagna elenca ciò che manca ancora in <strong>Verifica prima dell’invio</strong>. Scegli l’indirizzo <strong>Mittente</strong> e scrivi l’<strong>Oggetto</strong> e il <strong>Testo di anteprima</strong>.",
+      "La pagina della campagna elenca ciò che manca sotto <strong>Controlla prima di inviare</strong>. Scegli l’indirizzo <strong>Da</strong>, compila accanto il <strong>Nome</strong> del mittente, e scrivi l’<strong>Oggetto</strong> e il <strong>Testo di anteprima</strong>. <strong>Invia…</strong> resta non disponibile finché il nome non è compilato.",
       "Premi <strong>Scrivi l’email</strong>. Si apre l’editor.",
       "Aggiungi blocchi dall’elenco a sinistra e imposta caratteri e colori in <strong>Stile dell’email</strong>. Si salva man mano. Premi <strong>Fatto</strong> per tornare indietro.",
       "Premi <strong>Invia una prova alla mia casella</strong> e leggila come la leggerà un destinatario.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Ricevere messaggi con un modulo di contatto",
-    "steps": [
-      "Vai su <strong>Contatti</strong> › <strong>Moduli di contatto</strong> e premi <strong>Nuovo modulo di contatto</strong>.",
-      "Scegli l’elenco a cui le persone si iscrivono e la <strong>Lingua</strong>, poi premi <strong>Crea modulo</strong>.",
-      "Nella scheda <strong>Modulo</strong>, imposta i <strong>Campi</strong> — email, nome, telefono, messaggio, scelte, caselle di spunta — e in <strong>Avvisa questa casella</strong>, scegli chi riceve un’email per ogni messaggio.",
-      "Copia il codice da <strong>Aggiungi al tuo sito</strong>, oppure condividi il link."
-    ],
-    "after": [
-      "Ogni messaggio viene conservato nella scheda <strong>Messaggi</strong>, e la persona viene abbinata a una scheda nel tuo CRM oppure aggiunta come nuova. La casella di spunta per il marketing non è mai obbligatoria. Chi la seleziona riceve un’email di conferma, e le campagne lo raggiungono solo dopo che ha confermato."
+    "text": [
+      "Un modulo di contatto va sul tuo sito oppure funziona come link. Ogni messaggio viene conservato, il suo mittente viene aggiunto al tuo CRM e alla lista del modulo, e si può avvisare una casella di posta del team. Trovi i moduli in <strong>Clienti</strong> › <strong>Contatti</strong> › <strong>Moduli di contatto</strong>. <contactForms>Moduli di contatto</contactForms> spiega come crearne uno, aggiungerlo al sito e leggerne i messaggi."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Chiunque nel team può scrivere e inviare agli elenchi del team, da una casella da cui ha il permesso di inviare.",
       "Le tue immagini provengono da una cartella dei Documenti, che scegli in <strong>Impostazioni</strong> › <strong>Immagini</strong>. Le immagini d’archivio di Nessie non richiedono alcuna cartella.",
       "Pulsanti, link, piè di pagina e testo su una fascia o una scheda colorata prendono un colore leggibile rispetto a ciò che c’è dietro, a meno che tu non scelga un colore.",
-      "Per fermare i bot sui moduli, aggiungi Cloudflare Turnstile o hCaptcha in <strong>Impostazioni</strong> › <strong>Protezione dallo spam</strong>."
+      "Per aggiungere ai tuoi moduli un controllo anti-bot del tuo fornitore, vedi <strong>Protezione dallo spam</strong> in <strong>Impostazioni</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Configurare le impostazioni della newsletter",
+    "text": [
+      "Apri <strong>Clienti</strong> › <strong>Newsletter</strong> › <strong>Impostazioni</strong>. Le impostazioni valgono per il team selezionato. Gli avvisi per i nuovi iscritti li scegli tu."
+    ],
+    "items": [
+      "<strong>Invio</strong>: sotto <strong>Indirizzi da cui inviare</strong>, vedi le caselle di posta del team da cui puoi inviare, oppure collegane una. Inserisci il tuo <strong>Indirizzo postale</strong>. Viene stampato nel piè di pagina di ogni email, come richiede la legge.",
+      "<strong>Immagini</strong>: premi <strong>Scegli una cartella</strong>, seleziona una cartella in Documenti e premi <strong>Usa questa cartella</strong>. Anche i caricamenti dal generatore finiscono lì.",
+      "<strong>Protezione dallo spam</strong>: i moduli hanno già una protezione integrata. Per aggiungere Cloudflare Turnstile o hCaptcha, scegli un <strong>Fornitore della verifica</strong>, inserisci la <strong>Chiave del sito</strong> e la <strong>Chiave segreta</strong> dal tuo account e premi <strong>Salva la protezione</strong>. Il segreto non viene mostrato di nuovo. Per Turnstile, aggiungi ogni sito in cui va il modulo agli hostname del widget. Poi attiva <strong>Verifica anti-bot</strong> sotto <strong>Protezione</strong> in ogni modulo di iscrizione che deve chiederla."
+    ],
+    "after": [
+      "Il link di annullamento dell’iscrizione in un’email apre una pagina in cui il lettore sceglie <strong>Questa lista</strong> oppure tutte le newsletter del tuo team, può dire perché e preme <strong>Annulla l’iscrizione</strong>. Ha effetto subito. La pagina poi offre <strong>Iscriviti di nuovo</strong> nel caso fosse un errore."
     ]
   }
 }

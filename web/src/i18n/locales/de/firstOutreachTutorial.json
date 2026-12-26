@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie senden eine E-Mail an eine kurze Liste von Kontakten, prüfen vor dem Versand, wer sie bekommt, und sehen, was gesendet wurde. Das Beispiel ist das Café Juniper Café, das drei Stammkunden mitteilt, dass es am Montag geschlossen ist."
+    ],
+    "items": [
+      "Ein E-Mail-Kanal in Ihrem ausgewählten Team, der senden kann. Um einen anzulegen, <share>teilen Sie eine E-Mail-Adresse mit Ihrem Team</share> oder <email>verbinden Sie eine</email>.",
+      "Um eine Aussendung anzulegen und zu senden, müssen Sie diesen Kanal verwalten können oder Inhaber bzw. Administrator der Organisation sein.",
+      "Kundendatensätze für Ihr Team, die automatisch angelegt werden. Siehe <crm>Kontakte und das CRM</crm>, falls eine Seite etwas anderes sagt.",
+      "Drei E-Mail-Adressen, die Sie öffnen können, damit Sie sehen, wie die Nachricht ankommt."
+    ]
+  },
+  "contacts": {
+    "title": "1. Kontakte zu einer Liste hinzufügen",
+    "steps": [
+      "Öffnen Sie <strong>Clients</strong>, drücken Sie das <strong>+</strong> neben <strong>Kontakte</strong> und wählen Sie <strong>Kontakte hinzufügen</strong>. Wählen Sie unter <strong>Wie</strong> <strong>Text einfügen</strong>.",
+      "Tippen Sie unter <strong>Text, in dem Personen vorkommen</strong> drei Zeilen ein, jede mit einem Namen und einer Ihrer Adressen: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> und <strong>Tom Reed</strong>. Drücken Sie <strong>Kontakte finden</strong>. Nessie zeigt die Personen, die es gelesen hat, mit einem Haken neben jeder.",
+      "Wählen Sie unter <strong>Zur Liste hinzufügen</strong> <strong>Neue Liste…</strong> und tragen Sie unter <strong>Listenname</strong> <strong>Café-Stammkunden</strong> ein. Drücken Sie <strong>3 zu Café-Stammkunden hinzufügen</strong> und dann <strong>Erledigt</strong>."
+    ],
+    "after": [
+      "Die Liste erscheint unter <strong>Kontakte</strong>. Wer Personen hinzufügt, sendet damit keine Nachricht."
+    ]
+  },
+  "write": {
+    "title": "2. Nachricht schreiben",
+    "text": [
+      "Eine Schließung ist etwas, das Menschen wissen müssen, deshalb nutzt diese Aussendung den Zweck <strong>Service</strong>. Verwenden Sie <strong>Marketing</strong> für Angebote und Neuigkeiten; sie erreicht nur Personen, deren Einwilligung zu Marketing bestätigt ist."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Aussendungen</strong> und drücken Sie <strong>Neue Aussendung</strong>.",
+      "Tragen Sie unter <strong>Namen</strong> <strong>Montag geschlossen</strong> ein, wählen Sie unter <strong>Senden von</strong> Ihren E-Mail-Kanal, wählen Sie unter <strong>An</strong> <strong>Café-Stammkunden</strong> und setzen Sie <strong>Zweck</strong> auf <strong>Service</strong>.",
+      "Lassen Sie <strong>Vorlage</strong> auf <strong>Eigene Nachricht schreiben</strong>. Tragen Sie als <strong>Betreff</strong> <strong>Montags geschlossen</strong> ein und tippen Sie in die Nachricht <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Drücken Sie <strong>Entwurf erstellen</strong>. Die Seite der Aussendung öffnet sich und speichert Ihre Änderungen während der Arbeit."
+    ]
+  },
+  "send": {
+    "title": "3. Prüfen und senden",
+    "steps": [
+      "Drücken Sie <strong>Prüfen…</strong>. Nessie liest die Liste und zeigt dann, wer die Nachricht bekommt, wer nicht und warum, eine Probe mit einem echten Vornamen darin und die geschätzten Kosten.",
+      "Lesen Sie die Probe und drücken Sie dann <strong>An 3 Personen senden</strong>. Eine gesendete Nachricht lässt sich nicht zurückholen."
+    ],
+    "after": [
+      "Die Nachrichten gehen einige pro Minute hinaus, und Sie können die Seite verlassen."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es geklappt hat",
+    "text": [
+      "Die Seite der Aussendung zählt, was gesendet wurde, und unter <strong>Empfänger</strong> steht jede Person mit dem Ergebnis. Wenn alle drei <strong>Gesendet</strong> zeigen, sehen Sie in Ihren drei Postfächern nach. Gesendet heißt, dass die Nachricht an Ihren E-Mail-Anbieter übergeben wurde; E-Mail bestätigt die Zustellung nicht."
+    ],
+    "items": [
+      "<strong>Ihr Kanal steht nicht unter Senden von.</strong> Er kann noch nicht senden, oder Sie können darauf nicht antworten. <channel>Eine E-Mail-Adresse verbinden</channel> erklärt, wie eine Teamadresse zu senden beginnt.",
+      "<strong>Jemand zeigt Nicht gesendet.</strong> Der Grund steht neben dem Namen, etwa keine Nummer oder Adresse, oder dass die Person in den letzten 24 Stunden schon eine andere Aussendung erhalten hat. <follow>Eine Aussendung während des Versands verfolgen</follow> enthält mehr."
+    ]
+  },
+  "next": {
+    "title": "Wie es weitergeht",
+    "items": [
+      "<templates>Wortlaut in Vorlagen speichern</templates>",
+      "<outbox>Von einem Agenten vorbereitete Nachrichten einzeln prüfen</outbox>",
+      "<inbox>Auf die Antworten im Posteingang von Clients antworten</inbox>",
+      "<newsletter>Ihren ersten Newsletter senden</newsletter>"
+    ]
+  }
+}

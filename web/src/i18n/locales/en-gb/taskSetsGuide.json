@@ -1,0 +1,152 @@
+{
+  "purpose": {
+    "title": "What batch jobs are for",
+    "text": [
+      "A batch job works through a list one item at a time: research each company in a spreadsheet, or summarise each record in a file. One model does the same job for every item and Nessie keeps every result.",
+      "The menu calls the feature <strong>Batch jobs</strong>. Its pages call each one a task set. They are the same thing."
+    ]
+  },
+  "where": {
+    "title": "Where to find them",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Batch jobs</strong> → <strong>New task set</strong>.",
+      "In Documents, open a CSV, TSV, SQLite, JSON or JSON Lines file, then <strong>More file actions</strong> → <strong>Process with Batch Job</strong>. On an uploaded Excel workbook, choose <strong>Process rows</strong>.",
+      "Open a task set in the list to see its progress and its items.",
+      "The phone and tablet apps have Batch jobs under Automations too."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "You need a model to do the work: one of your organisation’s models, one on your own model plan, or a local model on a computer connected to Nessie. See <models>Local models</models>.",
+      "For a file as input, upload it to <documents>Documents</documents> first.",
+      "A task set is yours. It belongs to the team you have selected, and only you can see and run it."
+    ]
+  },
+  "create": {
+    "title": "Create a task set",
+    "steps": [
+      "Choose <strong>New task set</strong>.",
+      "Give it a <strong>Name</strong> and an <strong>Objective</strong>.",
+      "Under <strong>Shared instructions</strong>, say what to do with every item, what the result should look like and how to record that nothing was found.",
+      "Choose the processor, the input, the output and, if you want, an agent to take over afterwards.",
+      "Choose <strong>Create task set</strong>. It is saved as a <strong>Draft</strong>; nothing runs until you start it."
+    ],
+    "after": [
+      "While a task set is unfinished, open <strong>Edit task set</strong> on its page to change it. Changes save as you make them. You cannot edit while an item is running, and the input file is fixed once the set has items."
+    ]
+  },
+  "processor": {
+    "title": "Choose who processes each item",
+    "terms": [
+      { "term": "Processor model", "meaning": "The model that works through the items. A local model never falls back to a cloud model." },
+      { "term": "Research tools", "meaning": "<strong>No web research</strong>, or <strong>Processor’s configured search</strong>. A local model needs Ollama search set up on its computer; without it, the job stops and says so." },
+      { "term": "Parallel requests across task sets", "meaning": "Each task set runs one item at a time. This limits how many task sets use the same processor at once. The default is 1." },
+      { "term": "Maximum attempts per item", "meaning": "How often a failing item is tried before the set stops. The default is 3 and the most is 10." }
+    ]
+  },
+  "input": {
+    "title": "Choose the input",
+    "text": [
+      "Pick a file under <strong>Input file</strong>, or leave it out and add items yourself. The set uses the version you picked, even if the file is edited later."
+    ],
+    "terms": [
+      { "term": "File format", "meaning": "CSV, TSV, XLSX, SQLite, JSON or JSON Lines. Nessie fills this in from the file; change it if it guessed wrong." },
+      { "term": "Worksheet, Table and Record path", "meaning": "Where the records are: the <strong>Worksheet</strong> in a workbook, the <strong>Table</strong> in SQLite (required), or the <strong>Record path</strong> in JSON. Leave the record path empty if the file is a list at the top level." },
+      { "term": "Header row, First row and Last row", "meaning": "The row with the field names, usually 1, and the range to process. Leave the first and last row empty to process everything." },
+      { "term": "Key field", "meaning": "Optional. A field that identifies each record, such as company_id." },
+      { "term": "Input fields", "meaning": "Which fields each item gets, one per line as <code>name = source field or column number</code>. Leave empty to include all." }
+    ]
+  },
+  "manual": {
+    "title": "Add items yourself",
+    "steps": [
+      "Create the task set without an input file.",
+      "On its page, choose <strong>Add item</strong> while it is still a draft.",
+      "Write the <strong>Item instructions</strong>. Set <strong>Input type</strong> to Text or JSON and fill in <strong>Input data</strong> if the item needs it.",
+      "If the item builds on earlier ones, choose them under <strong>Add a prerequisite</strong>. Their results are passed to this item.",
+      "Choose <strong>Add item</strong>. Items run in the order shown."
+    ]
+  },
+  "output": {
+    "title": "Choose where results go",
+    "text": [
+      "Every result is kept on the task set. <strong>Save results as</strong> decides whether Nessie also writes a file."
+    ],
+    "terms": [
+      { "term": "Results in this task set", "meaning": "No file. Open each item to read its result." },
+      { "term": "Files in Documents", "meaning": "A <strong>Text</strong> or <strong>JSON Lines</strong> file in the <strong>Output folder</strong> you choose." },
+      { "term": "A new Excel spreadsheet", "meaning": "A new workbook in the output folder. Under <strong>Result columns</strong>, write one column per line as <code>column name = result field</code>; the model must return those fields." },
+      { "term": "Keep original columns", "meaning": "Copies every row of an Excel input into the new workbook and adds a Research status column and your result columns. It needs a worksheet and header row. Other sheets, formatting and formulas are not copied, and your file is not changed." }
+    ]
+  },
+  "receiver": {
+    "title": "Hand the results to an agent",
+    "steps": [
+      "Under <strong>Receiver (optional)</strong>, choose a <strong>Receiver agent</strong>.",
+      "Choose the <strong>Receiver conversation</strong> where it should carry on.",
+      "Write the <strong>Receiver instructions</strong>. When the set finishes, the agent gets the results with them."
+    ],
+    "after": [
+      "The set page shows the delivery as <strong>Not sent</strong>, <strong>Pending</strong>, <strong>Delivered</strong> or <strong>Blocked</strong>. If it is blocked, check the conversation and choose <strong>Retry delivery</strong>. The finished items are not run again. Being in a conversation does not by itself let an agent share data there that the others may not see."
+    ]
+  },
+  "run": {
+    "title": "Start, pause and cancel",
+    "steps": [
+      "Choose <strong>Start processing</strong>. A file is imported first, then items run one by one.",
+      "Follow the count of completed items. <strong>Open current item</strong> shows the one running now, and <strong>Refresh</strong> reads the latest state.",
+      "To stop for a while, choose <strong>Pause task set</strong>. The current item stops, then the set waits. <strong>Resume task set</strong> carries on and keeps finished results.",
+      "To stop for good, choose <strong>Cancel task set</strong>. A cancelled set cannot be resumed."
+    ],
+    "after": [
+      "When it finishes, <strong>Open saved output</strong> opens the file, and <strong>Open input file</strong> and <strong>Open receiver conversation</strong> take you to the other two ends."
+    ]
+  },
+  "items": {
+    "title": "Retry or skip an item",
+    "steps": [
+      "Open the item in the <strong>Items</strong> table. It shows the status, the reason, the number of attempts, the input and any result.",
+      "If it failed or is waiting for a prerequisite, choose <strong>Retry item</strong> or <strong>Skip item</strong>. Only the next unfinished item can be retried or skipped.",
+      "After a skip the set is paused. Choose <strong>Resume task set</strong>."
+    ],
+    "after": [
+      "You can edit the instructions, input and prerequisites of an item that has not completed. An item whose prerequisite was skipped stays blocked until you change its prerequisites."
+    ]
+  },
+  "attention": {
+    "title": "When a set needs attention",
+    "text": [
+      "The set page shows the reason. Fix it, then resume the set or retry the item."
+    ],
+    "terms": [
+      { "term": "The processor", "meaning": "It is offline, paused or out of slots; its connection or permission changed; or it could not finish the item. Start or resume the computer, reconnect the model or subscription, or select the processor again. A local processor that has been offline for over 30 minutes raises an alert." },
+      { "term": "The device cannot confirm that generation stopped", "meaning": "Resolve the occupied slot on that computer before anything else runs there." },
+      { "term": "This item does not fit the selected model’s context", "meaning": "Select fewer fields or choose a model with a larger context. Nessie does not cut the input short." },
+      { "term": "The model repeated the same steps, or asked for a tool it cannot use", "meaning": "Review the instructions and research setting, then retry or skip the item." },
+      { "term": "The last request’s result was lost", "meaning": "The model may already have done the work. Retry only if running the item again is safe." },
+      { "term": "This item reached its retry limit", "meaning": "Read the item, then retry it or skip it." },
+      { "term": "Ollama search", "meaning": "Set it up on the computer, or replace a rejected credential. If the quota is used up, wait for it to reset. If a response is too large, ask a narrower question." },
+      { "term": "The result does not match the spreadsheet", "meaning": "The result is not valid JSON, a mapped field is missing or a value is too long for an Excel cell. Change the instructions or the mapping, or save as JSON Lines, then retry." },
+      { "term": "Input or output is unavailable or changed", "meaning": "Restore your access or the file. If the file itself changed, create a new set from the version you want. If the output folder is gone, choose another." },
+      { "term": "The receiver could not be reached", "meaning": "Results are saved. Check the agent’s conversation and its permission to read them, then retry delivery." },
+      { "term": "Your access needs reauthorisation", "meaning": "Restore your access to the organisation and to the input, then retry." },
+      { "term": "Ask an administrator to review this set", "meaning": "A record or permission could not be verified. An organisation admin needs to look at it." }
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Set status", "meaning": "<strong>Draft</strong>, <strong>Importing</strong>, <strong>Ready</strong>, <strong>Processing</strong>, <strong>Waiting</strong> (for capacity or a computer), <strong>Paused</strong>, <strong>Needs attention</strong>, <strong>Completed</strong> or <strong>Cancelled</strong>." },
+      { "term": "Item status", "meaning": "<strong>Pending</strong>, <strong>Processing</strong>, <strong>Completed</strong>, <strong>Failed</strong>, <strong>Skipped</strong> or <strong>Waiting for a prerequisite</strong>." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Temporary waits for a computer or a free slot do not use up attempts.",
+      "Spending targets never stop the next item or swap the model. Usage is still recorded, and a provider with no credit left cannot answer.",
+      "For a fixed series of different steps, use a <workflows>workflow</workflows>."
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Biznesi yt mund të ketë numra telefoni të vetat në Nessie për SMS, telefonata ose të dyja. SMS-et nga klientët mund të arrijnë te Kutia hyrëse e klientëve ose të shkojnë te një agjent, dhe një agjent mund t'u përgjigjet telefonatave."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Admin</strong> › <strong>Numrat e telefonit</strong> ka tre skeda: <strong>Numrat</strong>, <strong>Aplikacionet</strong> dhe <strong>Telefonatat</strong>, me <strong>Shto numër</strong> lart. Është për pronarët dhe administratorët e organizatës.",
+      "<strong>Admin</strong> › <strong>Ekipet</strong> › ekipi yt › <strong>Numrat e telefonit</strong> liston numrat e ekipit tënd të zgjedhur dhe kush i përgjigjet secilit.",
+      "Telefonatat ku ke marrë pjesë janë te <strong>Thirrjet e mia</strong> në <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>.",
+      "Për të lexuar dhe përgjigjur SMS-ve te Klientët, shto numrin si kanal. Shiko <channels>Kanalet e klientëve</channels>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Personi që shton një numër duhet të jetë pronar ose administrator i organizatës.",
+      "Serveri yt Nessie ka nevojë për lidhjen me ofruesin e SMS-ve. Nëse nuk ka, ekrani e thotë këtë, dhe cili do që administron serverin mund ta konfigurojë.",
+      "Ki gati emrin ligjor, numrin e regjistrimit dhe adresën e biznesit që do ta zotërojë numrin, dhe dokumentet që kërkon shteti.",
+      "SMS-et dhe telefonatat në një numër të ekipit paguhen nga kreditet e paguara paraprakisht të ekipit. Shiko <billing>Kreditet dhe faturimi</billing>."
+    ]
+  },
+  "add": {
+    "title": "Shto një numër",
+    "steps": [
+      "Hap <strong>Admin</strong> › <strong>Numrat e telefonit</strong> dhe shtyp <strong>Shto numër</strong>.",
+      "Zgjidh shtetin te <strong>Nga cili shtet duhet të jetë numri?</strong> Shtetet që kërkojnë adresë lokale, ose rregullat e të cilëve nuk janë konfirmuar, shfaqen kur ndez <strong>Shfaq të gjitha shtetet</strong>. Nëse një biznes ka aplikuar më parë, mund ta zgjedhësh te <strong>Biznesi ligjor</strong>.",
+      "Nëse shteti ofron zgjedhje, zgjidh telefonatat, SMS-et ose të dyja, pastaj <strong>Lloji i numrit</strong>: <strong>Celular</strong>, <strong>Lokal</strong>, <strong>Kombëtar</strong> ose <strong>Falas (pa tarifë)</strong>. <strong>Parapamja e numrave</strong> shfaq deri në tre shembuj. Ata nuk janë të rezervuar. Shtyp <strong>Tjetra</strong>.",
+      "Plotëso të dhënat e biznesit dhe ngarko dokumentet që kërkon shteti. Çdo skedar është një PDF, JPEG ose PNG nën 5 MB. Përgjigjet e tua ruhen ndërsa shkon.",
+      "Nëse kërkohet një kontroll identiteti, plotësoje. Shiko seksionin për identitetin më poshtë.",
+      "Jep një <strong>Email-in e kontaktit të aplikimit</strong> dhe shtyp <strong>Dërgo aplikacionin</strong>. Ofruesi dërgon përditësimet e statusit në atë adresë.",
+      "Kur aplikimi miratohet, zgjidh numrin ose numrat e tu. Emëro çdo numër nëse dëshiron, zgjidh një adresë biznesi nëse numri e kërkon, dhe kontrollo çmimin mujor.",
+      "Shtyp butonin që tregon sa numra po shton dhe çmimin mujor, pastaj paguaj. Çdo numër është një pagesë e veçantë mujore."
+    ],
+    "after": [
+      "Nëse çmimet nuk shfaqen, zgjidh rajonin e faturimit të organizatës tënde kur Nessie të pyet."
+    ]
+  },
+  "status": {
+    "title": "Ndiq aplikimin tënd",
+    "text": [
+      "Hap <strong>Admin</strong> › <strong>Numrat e telefonit</strong> › <strong>Aplikacionet</strong> dhe shtyp një aplikim. Mund të largohesh ndërsa ofruesi e shqyrton. Shtyp <strong>Kontrollo statusin</strong> për të pyetur përsëri. Për të ndaluar një aplikim, zgjidh <strong>Anulo aplikacionin</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Draft",
+        "meaning": "Nuk është dërguar ende. Mund të vazhdosh nga ku e le."
+      },
+      {
+        "term": "Dërguar ose Në shqyrtim",
+        "meaning": "Ofruesi po e shqyrton."
+      },
+      {
+        "term": "Miratuar përkohësisht",
+        "meaning": "Shqyrtimi nuk ka përfunduar. Prit statusin Miratuar para se të zgjedhësh një numër."
+      },
+      {
+        "term": "Duhet veprim",
+        "meaning": "Diçka duhet korrigjuar. Hap aplikimin, ndrysho atë që kërkohet dhe dërgoje përsëri."
+      },
+      {
+        "term": "Miratuar",
+        "meaning": "Mund të zgjedhësh një numër."
+      },
+      {
+        "term": "Skaduar",
+        "meaning": "Miratimi mbaroi. Pyet atë që administron serverin tënd Nessie."
+      },
+      {
+        "term": "E anuluar",
+        "meaning": "E mbyllur. Mund të nisësh një aplikim të ri për të njëjtin biznes dhe shtet."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Verifiko identitetin e përfaqësuesit",
+    "text": [
+      "Disa aplikime kërkojnë që personi që përfaqëson biznesin të provojë kush është, te <strong>Verifiko identitetin e përfaqësuesit</strong>. Ky verifikim është i ndarë nga miratimi i aplikimit."
+    ],
+    "steps": [
+      "Ki gati ID-në origjinale që kërkohet, dhe përdor një pajisje me kamerë.",
+      "Shtyp <strong>Nis verifikimin e identitetit</strong>.",
+      "Shtyp <strong>Hap në këtë pajisje</strong>, ose skano kodin me një pajisje tjetër.",
+      "Ndiq udhëzimet e ofruesit dhe lexo njoftimin e pëlqimit para se të ndash diçka.",
+      "Kthehu te Nessie dhe shtyp <strong>Kontrollo statusin</strong>. Mbyllja e faqes së ofruesit nuk do të thotë që je verifikuar."
+    ],
+    "after": [
+      "Lidhja skadon. Nëse ndodh kjo, shtyp <strong>Merr një lidhje të re verifikimi</strong>. Mos e ndaj lidhjen me askënd."
+    ]
+  },
+  "team": {
+    "title": "Jepe numrin një ekipi dhe konfiguro mesazhet",
+    "text": [
+      "Një numër i përket një ekipi. Kur hap një numër që nuk ka ekip ndërsa ke një ekip të zgjedhur, Nessie e cakton atë ekip dhe pastaj konfiguron mesazhet vetë. Faqja shfaq <strong>Po e përgatisim numrin tënd</strong> ndërsa kjo ecën, dhe vazhdon nëse largohesh.",
+      "Nëse konfigurimi ndalet me një mesazh, shtyp <strong>Vazhdo konfigurimin</strong>. Deri sa konfigurimi të përfundojë, numri shfaq <strong>Duhet konfigurim</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Zgjidh kujt i përket numri",
+    "text": [
+      "Me ekipin e numrit të zgjedhur, hap numrin dhe zgjidh te <strong>Kush e zotëron këtë numër?</strong>: <strong>Numër i ekipit</strong>, <strong>Numri im personal</strong> ose <strong>Numri i një kolegu tjetër</strong>. Për të kaluar një numër personal te dikush tjetër, së pari bëje përsëri numër ekipi."
+    ]
+  },
+  "answering": {
+    "title": "Zgjidh kush përgjigjet SMS-ve dhe telefonatave",
+    "steps": [
+      "Me ekipin e numrit të zgjedhur, hap numrin.",
+      "Nën <strong>Ku duhet të shkojnë SMS-et hyrëse?</strong>, zgjidh <strong>Kutia hyrëse e klientëve</strong> ose një agjent. Një numër personal ofron Asistentin personal të atij personi në vend të Kutisë hyrëse të klientëve.",
+      "Nën <strong>Cili agjent duhet t'u përgjigjet telefonatave?</strong>, zgjidh një agjent, ose <strong>Vetëm SMS</strong> (<strong>Telefonatat të fikura</strong> te një numër vetëm për telefonata) për të mos marrë telefonata."
+    ],
+    "after": [
+      "Vetëm kolegët që kanë verifikuar numrin e tyre të telefonit mund t'i dërgojnë SMS numrit.",
+      "Zgjedhja e një agjenti për SMS-të e lejon atë të përgjigjet vetë, dhe e autorizon të shpenzojë kreditet e paguara paraprakisht të ekipit për ato përgjigje.",
+      "Telefonatat nisin të fikura. Ndezja e tyre nuk kushton asgjë vetë. Telefonatat dhe audio e drejtpërdrejtë faturohen për minutë, ndërsa përdorimi i modelit faturohet me token."
+    ]
+  },
+  "countries": {
+    "title": "Në cilat shtete mund të dërgojë SMS një numër",
+    "text": [
+      "Një numër dërgon SMS brenda shtetit të vet. Për të dërguar SMS në shtete të tjera, shkruaj me email te <email/>. Mesazhe nga numra të huaj mund të arrijnë ende, varësisht nga operatorët, por marrja e një mesazhi nuk të lejon t'i përgjigjesh."
+    ]
+  },
+  "calls": {
+    "title": "Shiko dhe bëj telefonata",
+    "text": [
+      "Hap numrin nga <strong>Admin</strong> › <strong>Ekipet</strong> › ekipi yt › <strong>Numrat e telefonit</strong>. Njerëzit që menaxhojnë numrin shohin listën e tij <strong>Telefonatat</strong>: numrin tjetër, <strong>Statusin</strong>, <strong>Kohën</strong>, <strong>Thirrësin</strong>, <strong>Kohëzgjatjen</strong> dhe <strong>Kreditet e telefonit</strong>."
+    ],
+    "items": [
+      "Me telefonatat të ndezura, shkruaj një <strong>Numër për të thirrur</strong> dhe shtyp <strong>Telefono</strong>. Numri që thërret duhet të jetë në të njëjtin shtet me numrin tënd.",
+      "Ndërsa një telefonatë po bie ose është e lidhur, mund të shtypësh <strong>Mbyll thirrjen</strong>. Një telefonatë e lidhur mund të kalohet me <strong>Transfero</strong>.",
+      "<strong>Historiku i thirrjes</strong> tregon çfarë tha agjenti, për njerëzit që morën pjesë në telefonatë. Fjalimi i thirrësit nuk regjistrohet dhe nuk ka riprodhim.",
+      "<strong>Thirrjet e mia</strong> në <strong>Cilësimet tuaja</strong> › <strong>Profili</strong> liston telefonatat ku ke marrë pjesë."
+    ]
+  },
+  "usage": {
+    "title": "Kontrollo përdorimin e telefonatave dhe kreditin",
+    "text": [
+      "Nën <strong>Admin</strong> › <strong>Numrat e telefonit</strong> › <strong>Telefonatat</strong>, zgjidh një <strong>Muaj</strong> për të parë numrin e telefonatave, kohën e lidhjes, minutat e faturuara dhe kreditet e telefonit për secilin person. Tokenët e modelit faturohen veçmas."
+    ],
+    "items": [
+      "Nuk ka limit telefonate për të vendosur. Një telefonatë zgjat aq sa e mbulojnë kreditet e paguara paraprakisht të ekipit, deri në katër orë.",
+      "Nëse kreditet mbarojnë, thirrësi dëgjon tre bip të shkurtër rreth një minutë para fundit, agjenti të thotë lamtumirë dhe lista shfaq <strong>Përfundoi: kreditet mbaruan</strong>. Një telefonatë që arrin katër orët shfaq <strong>Përfundoi: u arrit gjatësia maksimale e telefonatës</strong>.",
+      "Nën <strong>SMS-të e paguara paraprakisht</strong> te një numër ekipi, mund të rezervosh kredite ekipi ekzistuese për SMS-et hyrëse: shkruaj një shumë nën <strong>Kredite shtesë për SMS-et hyrëse</strong> dhe shtyp <strong>Rezervo kreditet</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Pezullo ose liro një numër",
+    "steps": [
+      "Hap numrin nga <strong>Admin</strong> › <strong>Numrat e telefonit</strong>.",
+      "Nën <strong>Pezullo ose liro</strong>, shtyp <strong>Pezullo dërgimin</strong> ose, te një numër vetëm për telefonata, <strong>Pezullo telefonatat</strong>. Qiraja mujore vazhdon.",
+      "Për ta hequr numrin, shtyp <strong>Liro numrin</strong>. Telefonatat dhe mesazhet e ardhshme ndalojnë, dhe mund të mos mund ta marrësh të njëjtin numër përsëri."
+    ],
+    "after": [
+      "<strong>Ndrysho numrin</strong> nën <strong>Detajet e numrit</strong> ndryshon emrin dhe përshkrimin e tij. Ndryshimet ruhen vetvetiu."
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Një numër paguhet çdo muaj. SMS-et dhe telefonatat paguhen përveç tij.",
+      "Një SMS i gjatë mund të ndahet në disa segmente të faturuara.",
+      "Një numër i liruar nuk mund të marrë telefonata dhe nuk mund të dërgojë ose marrë SMS.",
+      "Telefonata emergjente dhe identifikimi i thirrësit janë cilësime të ofruesit. Ato nuk menaxhohen në Nessie."
+    ]
+  }
+}

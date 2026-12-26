@@ -3,7 +3,6 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "Linkul de predare deschide conversația care a primit solicitarea.",
       "Selectați echipa, apoi deschideți <strong>Admin</strong> → <strong>Agenți</strong>. Folosiți <strong>Ale mele</strong> pentru agenții dvs. privați, <strong>Partajate</strong> pentru agenții echipei pe care îi puteți vedea și <strong>Încorporat</strong> pentru agenții incluși în Nessie.",
       "<strong>Agent nou</strong> din partea de sus a listei, sau meniul <strong>Creați</strong> → <strong>Agent</strong>, pornește unul nou.",
       "Selectați un agent din listă pentru a-i deschide pagina. Dacă oferă <strong>Deschideți conversația</strong>, folosiți opțiunea pentru a vorbi cu el. Comutați la <strong>Agent Store</strong> din același ecran pentru a găsi agenți pe care îi puteți adăuga echipei.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "Cele trei tipuri de agenți",
     "items": [
-      "<strong>Asistentul dvs. personal.</strong> Îl are fiecare. Conversația lui vă este privată, iar acolo lucrează cu permisiunile dvs.: documentele, conturile și proiectele dvs.",
+      "<strong>Asistentul dvs. personal.</strong> Fiecare persoană are unul. Conversația lui este privată pentru dumneavoastră, iar acolo lucrează cu permisiunile dumneavoastră: documentele, conturile și proiectele dumneavoastră. Vedeți <assistant>asistentul dumneavoastră personal</assistant>.",
       "<strong>Agenții încorporați.</strong> Sunt marcați cu <strong>Furnizat de Nessie</strong> și sunt la fel în fiecare echipă. Fiecare are o conversație privată cu dvs., lucrează acolo cu permisiunile dvs. și se modifică doar când Nessie este actualizată.",
       "<strong>Agenții proprii.</strong> Cei pe care îi creează echipa dvs. Un agent privat apare sub <strong>Ale mele</strong>; unul partajat, sub <strong>Partajate</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Instrumentele încorporate sunt pornite, dacă nu le dezactivați; aplicațiile conectate și instrumentele protejate sunt dezactivate implicit."
   },
   "hire": {
-    "advertising": "Angajează agentul de publicitate din magazinul de agenți și deschide conversația. Întreabă la ce clienți are acces echipa prin autentificarea ta UnlikeOtherAI. Alege clientul înainte de a întreba despre o campanie. Verifică contul, suma și datele înainte de a aproba o modificare. Dacă rezultatul nu este clar, cere verificarea campaniei înainte de a încerca din nou. Înainte de publicare, verificați conținutul reclamei și direcționarea efectivă. Pe Amazon verificați și produsul și oferta. Pe Amazon și Microsoft, suma pentru perioada programată este rezervată local. Cheltuielile zilnice pot depăși media, iar furnizorul nu a confirmat un plafon total. Pentru a încărca o imagine sau un videoclip, deschideți materialele clientului din cererea aprobată. Cere alertele echipei și deciziile consemnate în jurnalul ei de audit. Cererea de aprobare include un link către politica oficială a platformei privind bugetul. Dacă se modifică o campanie în timpul verificării, cere-i agentului să îți arate versiunea actuală și să facă o nouă propunere. Cereți agentului să caute o țară sau o limbă pentru schiță, să modifice detaliile sau imaginea de copertă a campaniei ori să actualizeze textul pentru o anumită limbă și platformă.",
+    "advertising": "<strong>Agentul de publicitate</strong> gestionează campaniile clienților pe care îi aveți în AdGoes.live. Citește datele dumneavoastră cu autentificarea UnlikeOtherAI, așa că nu trebuie să-i dați niciun token sau nicio parolă a furnizorului, și cere aprobarea dumneavoastră înainte de fiecare modificare.",
     "title": "Angajați un agent furnizat de Nessie",
     "intro": "Nessie furnizează agenți făcuți pentru o singură treabă. Primul este <strong>Directorul de vânzări</strong>: găsește de lucru pentru firmă și ajută la câștigarea lui, după metoda de vânzări a Nessie. Angajarea lui îl adaugă în echipa dvs. ca agent partajat al cărui responsabil sunteți. Îi schimbați instrucțiunile, modelul și instrumentele ca la orice agent creat de dvs.",
     "steps": [
@@ -93,7 +92,31 @@
         "Fiecare are propriul comutator în <strong>Primii pași</strong>, pentru cine îl poate acorda sau retrage."
       ],
       "note": "Directorul de vânzări nu cere nimic din toate acestea."
-    }
+    },
+    "advertisingSteps": [
+      "Deschideți <strong>Admin</strong> → <strong>Agent Store</strong>. Pe cardul <strong>Agentul de publicitate</strong>, apăsați <strong>Angajați</strong>, apoi deschideți conversația lui.",
+      "Întrebați ce clienți poate accesa echipa dumneavoastră. Alegeți unul înainte să întrebați despre o campanie.",
+      "Începeți cu o întrebare sau cu o ciornă, de exemplu cu campaniile acelui client și cu rezultatele lor.",
+      "Când propune o modificare, citiți cardul. Verificați clientul și modificarea exactă. Dacă modificarea poate cheltui bani, verificați contul de publicitate, bugetul zilnic, moneda și fusul orar.",
+      "Apăsați <strong>Aprobă</strong> ca să permiteți acea modificare sau <strong>Anulează</strong> ca s-o refuzați. Fiecare modificare are nevoie de propria aprobare.",
+      "Dacă rezultatul nu este clar sau expiră, cereți agentului să verifice campania înainte să încercați din nou."
+    ],
+    "advertisingTermsIntro": "Ce arată cardul de aprobare:",
+    "advertisingTerms": [
+      "<strong>Client</strong> și <strong>Cont de publicitate</strong>: a cui este campania și ce cont plătește.",
+      "<strong>Buget zilnic</strong> și <strong>Maximum pe durata de viață</strong>: suma zilnică și, dacă furnizorul o are, cea mai mare sumă pe care o poate cheltui.",
+      "<strong>Fus orar</strong>, <strong>Început</strong>, <strong>Sfârșit</strong> sau <strong>Datele livrării (inclusiv)</strong>: când rulează, în fusul orar al programului contului de publicitate. <strong>Sfârșit (exclusiv)</strong> înseamnă că livrarea se oprește în acel moment.",
+      "<strong>Rezervare locală</strong>: suma pe care o ține Nessie pentru întregul program, acolo unde furnizorul stabilește un buget zilnic mediu, cum fac Amazon și Microsoft. Nu este un plafon pe durata de viață, iar cheltuielile zilnice pot depăși media.",
+      "<strong>Creația pentru examinare</strong> și <strong>Targetarea efectivă</strong>: anunțul și audiența salvate, de verificat înainte ca un anunț pus pe pauză să fie lansat. Pentru Amazon, verificați și lista de produse și oferta.",
+      "<strong>Termenii furnizorului privind bugetul</strong>: regulile proprii ale furnizorului, cu un link către politica oficială a bugetului."
+    ],
+    "advertisingNotes": [
+      "Ca să încărcați o imagine sau un video, folosiți <strong>Deschide resursele clientului</strong> din cererea aprobată. Ca să conectați un cont de publicitate, folosiți <strong>Continuă la furnizor</strong> de pe cardul lui.",
+      "Puteți cere alertele echipei și deciziile de audit fără să alegeți un client. Ca să confirmați o alertă, o aprobați pe un card.",
+      "Dacă între timp campania se schimbă, cât timp o examinați, cereți agentului să arate versiunea actuală și să propună din nou modificarea.",
+      "Poate găsi țările și limbile din ciorne, poate edita detaliile campaniei sau imaginea de copertă și poate actualiza textul salvat pentru o limbă și o platformă.",
+      "Ca să activați sau să dezactivați operațiuni individuale, deschideți <strong>Avansat</strong> → <strong>Acces</strong> → <strong>Instrumente și aplicații</strong> ale agentului angajat și folosiți secțiunea <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Găsiți și partajați copii în Agent Store",
@@ -131,7 +154,7 @@
       "<strong>Sarcini</strong> — liste de verificare reutilizabile pe care le parcurge, când to-do-urile sunt activate.",
       "<strong>Subagenți</strong> — agenții cărora le poate da lucru.",
       "<strong>Declanșatoare</strong> — tot ce îl trezește: programe, evenimente, webhook-uri și porniri manuale. Vedeți <automations>declanșatoare și automatizări</automations>.",
-      "<strong>Avansat</strong> — ce deschideți rar: <strong>Documentele</strong> lui, <strong>Amintirile</strong> lui, <strong>Accesul</strong> (ce poate folosi și cine îl poate folosi) și <strong>Activitatea</strong> (conversațiile și rulările eșuate), apoi comutatorul pentru to-do-uri și ștergerea lui."
+      "<strong>Avansat</strong>: ce deschideți rar, adică <strong>Documente</strong>, <strong>Amintiri</strong>, <strong>Acces</strong> (ce poate folosi și cine îl poate folosi) și <strong>Activitate</strong> (<strong>Conversații</strong>, <strong>Sarcini eșuate</strong> și <strong>Ajutoarele pornite de el</strong>), apoi comutatorul pentru sarcini și ștergerea lui."
     ],
     "header": "În partea de sus a paginii, <strong>Open conversation</strong> este disponibil pentru agenții cu care puteți vorbi direct. Dacă puteți vizualiza un agent partajat, dar nu îl puteți edita, utilizați <strong>Creați o copie pe care o dețineți</strong> pentru a face propria copie. Sub nume, în fiecare filă, puteți vedea ce face agentul și cine îl gestionează. <strong>Stop</strong> apare în timp ce funcționează.",
     "figureAlt": "Pagina unui agent pe fila Despre, cu rândul de file de la Despre până la Avansat",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Instrucțiunile</strong>, de pe fila <strong>Despre</strong>, sunt punctul de plecare al fiecărei rulări. Spuneți la ce servește agentul, cum trebuie să lucreze și când trebuie să întrebe. Sunt salvate ca documentul <code>AGENTS.md</code> al agentului. Preferințele pe care agentul le învață într-o conversație rămân în memorie. Pentru a-i schimba instrucțiunile permanente, editați-le aici.",
       "Instrucțiunile pot fi atât de lungi cât cere munca: agentul le citește mereu integral. Când sunt lungi, <strong>Despre</strong> semnalează acest lucru, pentru că instrucțiunile mai scurte lasă mai mult loc pentru munca propriu-zisă.",
-      "<strong>Mai multe opțiuni</strong> de sub instrucțiuni conține <strong>Ton și stil</strong>: cum vorbește agentul cu oamenii (alegeți un stil, cum ar fi <strong>Concis și direct</strong>, apoi modificați formularea) și vocea în care vorbește la un apel. Stilul său de lucru este păstrat în <code>personality.md</code>.",
+      "<strong>Mai multe opțiuni</strong> de sub instrucțiuni conțin <strong>Voce și mod</strong>: sub <strong>Cum vorbește agentul cu dumneavoastră</strong>, alegeți un stil, precum <strong>Scurt și direct</strong>, apoi editați formularea. Stilul său de lucru se păstrează în <code>personality.md</code>. Vocea pe care o folosește la apeluri se stabilește sub <strong>Model</strong>.",
       "<strong>Avansat</strong> → <strong>Documente</strong> este spațiul de documente propriu al agentului. Puneți acolo materialul de referință, iar el îl citește când lucrează. Un document poate fi partajat mai restrâns decât agentul.",
       "Dacă <strong>About</strong> afișează <strong>Restore required instructions</strong>, cineva a arhivat un fișier de care agentul are nevoie. Persoana care gestionează agentul poate alege <strong>Restore required file</strong> pentru a-l restaura cu istoricul salvat.",
       "Dacă în fila <strong>Despre</strong> apare o schiță mai nouă, selectează <strong>Deschide schița</strong> pentru a o verifica. Alege <strong>Folosește schița v…</strong> sau <strong>Păstrează versiunea actuală</strong> și confirmă alegerea. Ambele versiuni rămân în istoric. Pentru a alege o versiune, trebuie să poți edita agentul și citi toate versiunile fișierului.",
@@ -190,7 +213,7 @@
       "<strong>Cine îl poate folosi</strong> — dacă agentul este privat sau partajat cu echipa și cine îl deține.",
       "<strong>Instrumente și aplicații</strong> — instrumentele proprii ale Nessie, cum ar fi căutarea pe web, documentele și tichetele, și aplicațiile pe care echipa dvs. le-a conectat.",
       "<strong>Sesiuni de programare</strong> — permisiuni separate pentru citirea și controlul sesiunilor. Activarea unei permisiuni nu face disponibilă o operație neacceptată.",
-      "<strong>Răsfoițir în cloud</strong> — permite agentului să folosească site-uri web în browserul echipei. Un proprietar sau administrator al organizației îl activează. Vedeți <browsers>agenții cu browsere</browsers>.",
+      "<strong>Browser în cloud</strong> — permite agentului să folosească site-uri web în browserul echipei. Un proprietar sau administrator al organizației îl activează. Vedeți <browsers>agenții cu browsere</browsers>.",
       "<strong>E-mail</strong> — îi dă agentului o adresă de e-mail proprie.",
       "<strong>Computere, aplicații și cercetare</strong> linkuri către locul în care acordați acces. Utilizați fila <strong>Agents</strong> a unui computer, <strong>Agents a unei aplicații cu acces</strong> sau pagina serviciului de cercetare. Pentru a permite agentului să folosească un cont pe care l-ați conectat, urmați linkul către <strong>Conturi conectate</strong> și gestionați accesul la contul însuși.",
       "<strong>Canale Clienți</strong> — fiecare canal Clienți pe care se află agentul în această echipă: tipul lui, rolul agentului acolo, dacă agentul are instrucțiuni pentru el și, pentru un chat de site web, dosarele din care răspunde și răspunsurile automate de azi. Fiecare rând deschide pagina canalului, unde se schimbă rolul și instrucțiunile. Secțiunea mai spune: „Când răspunde vizitatorilor site-ului, acest agent poate folosi doar dosarele de răspuns selectate și instrumentele de răspuns către clienți.”"
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Vocea lui la telefon",
-    "text": "<strong>Despre</strong> → <strong>Model</strong> → <strong>Mai multe opțiuni</strong> → <strong>Voce telefonică</strong> alege modelul și vocea cu care agentul vorbește la un apel telefonic. Numerele de telefon ale echipei se configurează în Clients; vedeți <crm>numere de telefon și canale pentru clienți</crm>. În apelurile cu invitați, agentul salută apelantul fără să folosească instrucțiunile sale private."
+    "text": "<strong>Despre</strong> → <strong>Model</strong> → <strong>Mai multe opțiuni</strong> → <strong>Vocea pentru telefon</strong> alege modelul și vocea cu care agentul vorbește într-un apel telefonic. Este separată de <strong>Voce</strong>, tot sub <strong>Mai multe opțiuni</strong>, care este vocea pentru apelurile pe care le faceți din aplicație. Numerele de telefon ale echipei se configurează în Clienți; vedeți <crm>numerele de telefon și canalele cu clienții</crm>. La apelurile de la invitați, agentul salută apelantul fără să folosească instrucțiunile sale private."
   },
   "model": {
     "title": "Alegeți modelul",
@@ -223,11 +246,11 @@
       "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
       "Sub <strong>Cât de capabil ar trebui să fie?</strong>, alegeți un nivel, de la <strong>Scăzut</strong> la <strong>Ultra</strong>. Fiecare arată modelul pe care rulează și aproximativ câte răspunsuri sau sarcini mai lungi cumpără un anumit număr de credite; un nivel mai înalt costă mai mult pentru aceeași muncă. Un nivel pe care nu îl puteți alege apare estompat și spune de ce; vedeți <levelAccess>Cine poate alege un nivel</levelAccess>.",
       "Sub <strong>Gândire</strong>, păstrați <strong>Standard</strong> sau alegeți <strong>Rapid</strong> pentru răspunsuri mai rapide ori <strong>Profund</strong> pentru unele mai atente; vedeți <thinking>Gândire</thinking>.",
-      "Deschideți <strong>Mai multe opțiuni</strong> ca să rulați agentul pe unul dintre propriile modele, ca să setați <strong>Efortul</strong> (cât de mult gândește modelul) pentru modelul propriu și <strong>Contextul de lucru</strong>, care poate lăsa agentul să decidă ce să țină minte la sarcinile lungi."
+      "Deschideți <strong>Mai multe opțiuni</strong> ca să setați <strong>Contextul de lucru</strong> și <strong>Vocea</strong> pentru apel. Pentru unul dintre propriile modele, apare și <strong>Gândire</strong>, care stabilește cât de mult gândește modelul."
     ],
     "notes": [
       "Alegeți un nivel, niciodată un model după nume. Cei care administrează Nessie aleg modelul din spatele fiecărui nivel și cât de mult gândește. Când îl schimbă, agentul dvs. folosește noul model de la rularea următoare.",
-      "Claude poate gândi chiar și la cea mai mică setare a efortului de raționament.",
+      "Pe propriul model, <strong>Dezactivat</strong> oprește gândirea doar acolo unde modelul o permite. Unele modele mai gândesc puțin, la cel mai mic nivel.",
       "Modelele din spatele nivelurilor depind și de locul unde organizația dvs. permite rularea modelelor; vedeți <residency>Unde rulează modelele</residency>. Când echipa dvs. rulează într-o singură regiune, rândul de sub nivel o spune, de exemplu „Procesat în Uniunea Europeană.“",
       "Pentru a rula un agent pe un abonament AI pe care îl plătiți deja, conectați-l în <strong>Conturi conectate</strong>. Un agent poate rula și pe un model de pe propriul computer; vedeți <localModels>modelele AI de pe propriile computere</localModels>.",
       "Dacă nu este configurat niciun model pentru locul în care pot rula modelele echipei dvs., câmpul pentru model o spune și numește locul. Alegeți unul dintre propriile modele sau cereți unui proprietar ori administrator să aleagă alt loc.",
@@ -246,7 +269,7 @@
         "Cei care administrează Nessie decid ce înseamnă Standard și Profund pentru fiecare nivel. Alegerea dvs. își păstrează sensul când mutați agentul pe alt nivel.",
         "Dacă un nivel nu mai oferă alegerea agentului, agentul folosește Standard, iar câmpul modelului o spune.",
         "Rapid sau Profund apare lângă nivel pe fila <strong>Despre</strong> a agentului și în panoul agentului dintr-un canal, de exemplu <strong>Ridicat · Gândire profundă</strong>. Standard nu adaugă nimic.",
-        "Pe un model propriu nu există control pentru Gândire: <strong>Mai multe opțiuni</strong> păstrează <strong>Efortul</strong>, pe scala furnizorului."
+        "Pe unul dintre propriile modele, opțiunile <strong>Gândire</strong> ale nivelului sunt înlocuite: <strong>Mai multe opțiuni</strong> arată <strong>Gândire</strong> pe scala furnizorului, de la <strong>Dezactivat</strong> până la <strong>Ultra</strong>."
       ]
     },
     "residency": {
@@ -321,6 +344,22 @@
         "Doar proprietarul computerului îl poate alege, pentru propriii agenți.",
         "Programul nu rulează niciodată singur instrumente. Le propune, iar Nessie le rulează cu permisiunile agentului, ca la orice alt model.",
         "Nu vi se cere o fereastră de context: programul o gestionează singur."
+      ]
+    },
+    "workingContext": {
+      "title": "Contextul de lucru",
+      "text": [
+        "Sub <strong>Model</strong> → <strong>Mai multe opțiuni</strong>, <strong>Contextul de lucru</strong> stabilește cum se descurcă agentul cu ce trebuie să țină minte în timpul unei sarcini. Nu limitează ce poate cheltui o sarcină."
+      ],
+      "terms": [
+        {
+          "term": "Standard",
+          "meaning": "Modul obișnuit. Fiecare agent începe de aici."
+        },
+        {
+          "term": "Gestionat de agent",
+          "meaning": "Agentul decide ce să păstreze, ce să scurteze și ce să reia pe parcurs. Poate ajuta la sarcinile lungi. Costul și calitatea depind de model."
+        }
       ]
     }
   },
@@ -397,7 +436,7 @@
       "<strong>Privat</strong> / <strong>Partajate</strong> — cine poate vedea și folosi agentul.",
       "<strong>Deținut de dvs.</strong> / <strong>Deținut de echipă</strong> — cine îl poate modifica.",
       "<strong>Ajutor</strong> — un agent temporar pe care alt agent l-a pornit pentru o parte a lucrului său.",
-      "<strong>Necesită atenție</strong> — pe fila Despre: ceva oprește agentul să lucreze cum trebuie, de exemplu un model care nu mai este oferit sau un declanșator care s-a oprit. Trimite la remediere."
+      "<strong>Necesită atenție</strong>: în fila Despre, ceva oprește agentul din a lucra cum trebuie, de exemplu un model care nu mai este oferit sau un declanșator care s-a oprit. Trimite la remediere; vedeți <attention>Remediați ce semnalează Necesită atenție</attention>."
     ]
   },
   "good": {
@@ -408,6 +447,177 @@
       "Fiecare e-mail scris de un agent așteaptă ca o persoană să apese <strong>Trimite</strong>.",
       "Pentru a vorbi cu agenții, a le direcționa lucrul și a răspunde la ce vă cer, vedeți <conversations>lucrul cu un agent</conversations>.",
       "O aplicație conectată, precum ChatGPT sau Claude, vă poate modifica un agent după ce permiteți <strong>Creați și modificați agenți</strong>; vedeți <connectAgents>Modificați un agent dintr-o aplicație conectată</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Urmăriți canalele sale cu Clienți",
+    "text": [
+      "Pe pagina <strong>Avansat</strong> → <strong>Acces</strong> a agentului, <strong>Canale Clienți</strong> listează fiecare canal cu clienți la care lucrează. Apăsați un canal ca să-i deschideți pagina, unde se schimbă rolul și instrucțiunile."
+    ],
+    "items": [
+      "<strong>Acest canal este deconectat.</strong> Apăsați <strong>Deschideți canalul</strong> și reconectați-l.",
+      "<strong>Acest canal poate doar citi mesaje deocamdată.</strong> Agentul nu poate trimite acolo răspunsuri până când acest lucru este remediat pe pagina canalului.",
+      "<strong>Accesul agentului pe acest canal trebuie reînnoit.</strong> Apăsați <strong>Deschideți canalul</strong> și reînnoiți-i rolul.",
+      "Un rând de chat pe site afișează și dosarele din care răspunde, răspunsurile automate de azi și dacă sunt puse pe pauză.",
+      "Ca să puneți agentul pe alt canal, apăsați <strong>Adaugă la alt canal</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Lăsați întreaga echipă să discute cu un agent partajat, unu la unu",
+    "text": [
+      "Un membru întâlnește de obicei un agent partajat într-un canal. Un proprietar sau administrator al organizației poate da și fiecărei persoane din echipă un chat privat cu el."
+    ],
+    "steps": [
+      "Deschideți fila <strong>Avansat</strong> a agentului, alegeți <strong>Acces</strong> și găsiți <strong>Cine îl poate folosi</strong>.",
+      "Activați <strong>Persoanele din echipă pot discuta cu el unu la unu</strong>."
+    ],
+    "after": [
+      "Fiecare persoană primește un chat propriu, iar agentul lucrează acolo cu ce poate vedea persoana respectivă. Nimeni altcineva din echipă nu vede acel chat.",
+      "Comutatorul este pentru un agent partajat creat de echipa dumneavoastră. Nu este oferit pentru agenții încorporați sau pentru subagenți. Plasarea agentului într-un chat cu mai multe persoane cere în continuare un proprietar sau administrator al organizației.",
+      "Cât timp este dezactivat, doar proprietarul agentului și proprietarii și administratorii organizației pot porni un astfel de chat. Un membru supravegheat poate folosi în continuare doar agenții pe care îi permit administratorii lui."
+    ]
+  },
+  "needsAttention": {
+    "title": "Remediați ce semnalează Necesită atenție",
+    "text": [
+      "Fila <strong>Despre</strong> arată o listă <strong>Necesită atenție</strong> când ceva oprește agentul din a lucra cum trebuie. Fiecare rând are un link către locul unde se remediază."
+    ],
+    "terms": [
+      {
+        "term": "Modelul său nu mai este disponibil, așa că nu poate porni lucrări noi.",
+        "meaning": "Apăsați <strong>Alegeți alt model</strong> și alegeți un nivel sau un model sub <strong>Model</strong>."
+      },
+      {
+        "term": "Adresa lui de e-mail este suspendată",
+        "meaning": "Urmează motivul, dacă există unul. Apăsați <strong>Deschideți setările lui de e-mail</strong>."
+      },
+      {
+        "term": "Un declanșator s-a oprit din rulat.",
+        "meaning": "Proprietarii și administratorii organizației văd asta, cu un număr când sunt mai multe. Apăsați <strong>Deschideți declanșatoarele</strong>, remediați cauza, apoi vedeți <automations>declanșatoarele și automatizările</automations>."
+      },
+      {
+        "term": "O sarcină pe care a pornit-o singur a eșuat.",
+        "meaning": "Apăsați <strong>Vezi ce a mers greșit</strong>. Se deschide <strong>Activitate</strong>, care spune de ce."
+      }
+    ],
+    "after": [
+      "Dacă agentul nu se află în niciun canal pe care îl vedeți, asta apare sub <strong>Unde lucrează</strong>. Adăugați-l din canal."
+    ]
+  },
+  "memoryService": {
+    "title": "Conectați serviciul de memorie și verificați-l",
+    "text": [
+      "Amintirile învățate sunt păstrate de un serviciu de memorie separat, pe care îl conectează cel care administrează Nessie-ul dumneavoastră. Nu aveți nimic de configurat în aplicație, iar pagina <strong>Amintiri</strong> nu spune dacă serviciul este conectat."
+    ],
+    "steps": [
+      "Deschideți <strong>Apps</strong>, alegeți <strong>Verified by Nessie</strong> și selectați <strong>Memorie</strong>.",
+      "Sub <strong>Conexiune</strong>, apăsați <strong>Verificați conexiunea</strong>. Nessie încearcă o citire și o salvare în numele dumneavoastră și nu scrie nicio amintire.",
+      "Citiți rezultatul pentru <strong>Citirea amintirilor</strong> și <strong>Salvarea amintirilor</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Funcționează",
+        "meaning": "Partea aceea este conectată."
+      },
+      {
+        "term": "Nu este configurat pe acest Nessie",
+        "meaning": "Cei care îl administrează nu au conectat un serviciu de memorie."
+      },
+      {
+        "term": "Are nevoie de autentificarea dumneavoastră UnlikeOtherAI în această echipă",
+        "meaning": "Conectați-vă cu UnlikeOtherAI în această echipă, apoi verificați din nou."
+      },
+      {
+        "term": "Nu este asociat cu acest Nessie: serviciul de memorie este oprit sau are alt secret",
+        "meaning": "Întrebați persoanele care administrează Nessie-ul dumneavoastră."
+      },
+      {
+        "term": "Serviciul de memorie l-a refuzat",
+        "meaning": "Întrebați persoanele care administrează Nessie-ul dumneavoastră."
+      },
+      {
+        "term": "Serviciul de memorie nu a răspuns; încercați din nou în curând",
+        "meaning": "Așteptați puțin și verificați din nou."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Citiți e-mailul unui agent",
+    "text": [
+      "Deschideți <strong>Avansat</strong> → <strong>Acces</strong> → <strong>E-mail</strong> al agentului și apăsați <strong>Deschide căsuța</strong>. Puteți citi e-mailurile aici, dar nu le puteți scrie. Adresa lui este în partea de sus."
+    ],
+    "items": [
+      "<strong>Mesaje primite</strong>, <strong>Trimise</strong>, <strong>Carantină</strong> și <strong>Spam</strong> arată mesaje diferite.",
+      "În <strong>Mesaje primite</strong> și <strong>Trimise</strong>, folosiți <strong>Caută e-mailuri</strong>, apoi apăsați <strong>Caută</strong>. Apăsați un rezultat ca să deschideți conversația la acel mesaj.",
+      "Dacă administrați agentul, fiecare mesaj primit are butoane: <strong>Marchează ca spam</strong> sau <strong>Blochează expeditorul</strong> în mesajele primite, <strong>Eliberează în mesajele primite</strong>, <strong>Marchează ca spam</strong> sau <strong>Blochează expeditorul</strong> în carantină, și <strong>Restabilește în mesajele primite</strong> sau <strong>Blochează expeditorul</strong> în spam. Restabilirea unui mesaj permite și expeditorului lui.",
+      "E-mailurile din <strong>Spam</strong> sau <strong>Carantină</strong> se șterg după șapte zile de când ajung acolo. Un mesaj reținut arată data.",
+      "Dacă pagina spune că nu puteți citi e-mailul agentului, apăsați <strong>Deschide Accesul</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "De ce a fost reținut un mesaj",
+    "items": [
+      "<strong>Serviciul de e-mail a găsit malware în acest mesaj.</strong>",
+      "<strong>Domeniul expeditorului nu a confirmat că a trimis acest mesaj.</strong>",
+      "<strong>Serviciul de e-mail a marcat acest mesaj ca spam.</strong>",
+      "<strong>Cineva a marcat acest mesaj ca spam.</strong>",
+      "<strong>Expeditorul nu face parte din această echipă și nu este pe lista permisă.</strong>",
+      "<strong>Adresa expeditorului nu a putut fi verificată.</strong>",
+      "<strong>Expeditorul este blocat.</strong>",
+      "<strong>Au sosit prea multe mesaje în ultima oră.</strong>",
+      "<strong>Jev a găsit text care încearcă să dea instrucțiuni agentului sau să-l preia.</strong>",
+      "<strong>Prea lung pentru ca Jev să-l verifice. Eliberați-l doar dacă aveți încredere în el.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Lucrați prin sarcinile unui agent",
+    "text": [
+      "O sarcină este o listă de verificare pe care un agent o parcurge, pas cu pas. Un șablon este o listă de verificare pe care o păstrați și o porniți din nou și din nou.",
+      "Deschideți fila <strong>Sarcini</strong> a agentului. Dacă sarcinile sunt dezactivate, fila arată comutatorul <strong>Activează sarcinile pentru acest agent</strong>. Acesta se află și în fila <strong>Avansat</strong>. Doar un proprietar sau administrator al organizației îl poate activa sau dezactiva."
+    ],
+    "steps": [
+      "Apăsați <strong>Sarcină nouă</strong>. Activați <strong>Salvează ca șablon</strong> ca să creați un șablon în schimb.",
+      "Acolo unde <strong>Vizibilitatea</strong> este oferită, alegeți <strong>Doar dvs.</strong> sau <strong>Partajată cu echipa</strong>.",
+      "Dați-i un titlu sau, pentru un șablon, un nume și o descriere.",
+      "Sub <strong>Pașii în ordine</strong>, dați fiecărui pas un <strong>Titlu</strong> și <strong>Instrucțiuni</strong>. Folosiți <strong>Adaugă pas</strong> pentru mai mulți și săgețile ca să schimbați ordinea.",
+      "Apăsați <strong>Creează sarcina</strong> sau <strong>Creează șablonul</strong>. Apare în listă, cu starea și progresul ei."
+    ],
+    "after": [
+      "Oricine poate vedea agentul poate citi pașii unei sarcini partajate, așa că nu puneți parole și chei în ei."
+    ]
+  },
+  "todoRun": {
+    "title": "Rulați o sarcină și urmăriți-o",
+    "steps": [
+      "Apăsați o sarcină din listă ca s-o deschideți.",
+      "Alegeți <strong>Canalul în care se rulează</strong> și apăsați <strong>Rulează acum</strong>. Agentul trebuie să fie în acel canal; o sarcină privată rulează doar în conversația dumneavoastră cu el.",
+      "Urmăriți pașii. Fiecare este <strong>În așteptare</strong>, <strong>În lucru</strong>, <strong>Încheiat</strong>, <strong>Eșuat</strong> sau <strong>Omis</strong>. Puteți stabili singur starea unui pas dacă ați creat sarcina, dacă sunteți proprietarul agentului sau proprietar ori administrator al organizației.",
+      "Apăsați <strong>Deschideți firul</strong> ca să citiți conversația sau <strong>Anulează sarcina</strong> ca s-o opriți."
+    ],
+    "after": [
+      "O sarcină este <strong>Deschisă</strong>, <strong>În lucru</strong>, <strong>Încheiată</strong> sau <strong>Anulată</strong>. <strong>Fă șablon</strong> la o sarcină deschisă salvează pașii ei pentru data viitoare."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Folosiți și repetați un șablon",
+    "items": [
+      "<strong>Creează sarcină din șablon</strong> pornește o sarcină nouă dintr-un șablon <strong>Activă</strong>. Un șablon poate fi și <strong>Ciornă</strong> sau <strong>Arhivat</strong>.",
+      "<strong>Editează</strong> schimbă șablonul. Se salvează pe măsură ce scrieți. <strong>Arhivează</strong> îl scoate din uz.",
+      "<strong>Repetă programat</strong> îl rulează la fiecare câteva ore. Alegeți <strong>Canalul</strong> și <strong>La fiecare (ore)</strong>, apoi apăsați <strong>Creează programul</strong>. Acest lucru îl pot face proprietarii și administratorii organizației.",
+      "Doar proprietarii și administratorii organizației pot gestiona șabloanele partajate. Șabloanele dumneavoastră private vi le puteți modifica singur.",
+      "Un agent poate propune un șablon partajat. Acesta afișează <strong>propus de agent</strong> și <strong>așteaptă aprobarea</strong> până când un administrator răspunde cardului din conversație. Un șablon pe care îl propune pentru lucrul dumneavoastră privat poate fi folosit imediat."
+    ]
+  },
+  "phoneApps": {
+    "title": "Agenții în aplicațiile de telefon",
+    "text": [
+      "Aplicațiile pentru iPhone, iPad și Android au ecrane proprii pentru agenți. Deschideți <strong>Admin</strong>, în bara de jos sau sub <strong>Mai multe</strong>, apoi <strong>Agenți</strong>."
+    ],
+    "items": [
+      "Folosiți cipurile <strong>Ale mele</strong>, <strong>Partajate</strong> și <strong>Încorporate</strong>, iar <strong>Agent nou</strong> ca să adăugați unul. <strong>Agent Store</strong> este o filă lângă <strong>Agenți</strong>.",
+      "Pagina unui agent are aceleași file ca pe web. <strong>Documente</strong>, <strong>Amintiri</strong>, <strong>Acces</strong> și <strong>Activitate</strong> sunt rânduri sub <strong>Avansat</strong>.",
+      "Ajutorul pentru schimbarea unui agent este un rând <strong>Design Assistant</strong> sub numele lui, nu un buton în bara de titlu.",
+      "Aici se află și <strong>Publică în Agent Store</strong>, căsuța de e-mail și <strong>Deschide conversația</strong>."
     ]
   }
 }

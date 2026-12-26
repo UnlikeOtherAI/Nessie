@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Hva DeepTest er til for",
+    "text": [
+      "DeepTest gjennomgår koden i et repositorium for sikkerhetssvakheter og viser koden bak hver av dem. Du kobler til et repositorium, DeepTests KI-modeller leser det, og en andre, uavhengig KI-gjennomgåer utfordrer de alvorlige funnene før du ser dem. DeepTest endrer aldri koden din."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "Velg <strong>Dev</strong>, deretter <strong>DeepTest</strong>.",
+      "Sikkerhetsprosjekter står også i menyen <strong>Prosjekter</strong>, merket med en varseltrekant. Et lås-symbol betyr i stedet at identiteten din ikke er bekreftet ennå.",
+      "På iPhone og Android ligger DeepTest under <strong>Mer</strong>, deretter <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "text": [
+      "En liste over svake punkter i programvaren din er farlig i feil hender. DeepTest sjekker derfor hvem som bruker den, og organisasjonen din godtar hva den får brukes på. Du må være logget inn med UnlikeOtherAI Authenticator, og DeepTest må være satt opp på Nessie-serveren din.",
+      "Inntil du har tilgang, tilbyr siden <strong>Åpne eksempelrapporten</strong>: en ferdig gjennomgang av en oppdiktet betalingstjeneste med sju funn, slik at du kan se hvordan en gjennomgang ser ut."
+    ],
+    "steps": [
+      "Velg <strong>Bekreft med Stripe</strong> og gi Stripe et bilde av passet, førerkortet eller ID-kortet ditt, og en selfie. Du gjør dette én gang. Siden sier at Stripe sjekker dokumentene dine, og oppdaterer seg selv når sjekken er ferdig.",
+      "Hvis sjekken mislykkes, sier siden hvorfor (bildet kunne ikke leses, selfien stemte ikke, dokumentet er utløpt, eller sjekken ble avsluttet før den var ferdig). Velg <strong>Prøv igjen med Stripe</strong>.",
+      "Velg <strong>Les og signer</strong> for å åpne avtalen. Én person med myndighet til det signerer for hele organisasjonen, én gang. Den sier at organisasjonen bare bruker DeepTest på programvare den eier, eller har skriftlig tillatelse til å teste.",
+      "Skriv inn <strong>Din rolle i</strong> organisasjonen din, kryss av i begge boksene og trykk på knappen <strong>Signer for</strong>, som slutter med navnet på organisasjonen din.",
+      "Hvis noen andre skal signere, velg <strong>Be noen andre om å signere</strong>, velg personen og velg <strong>Send forespørsel</strong>. Nessie sender dem en melding med en lenke. De bekrefter identiteten sin, og leser og signerer deretter."
+    ],
+    "after": [
+      "<strong>Les avtalen</strong> åpner den når som helst. Når identiteten din er bekreftet og avtalen er signert, kan du starte et sikkerhetsprosjekt."
+    ]
+  },
+  "create": {
+    "title": "Opprett et sikkerhetsprosjekt",
+    "text": [
+      "Hvert sikkerhetsprosjekt gjennomgår ett repositorium. Å opprette et prosjekt har fire trinn: repositorium, tillatelse, personer og klar."
+    ],
+    "steps": [
+      "Velg <strong>Nytt prosjekt</strong>. Vinduet for nytt prosjekt åpnes på <strong>Hvor er koden?</strong>",
+      "La <strong>En annen Git-server</strong> være valgt. Den fungerer med ethvert repositorium du kan nå med en adresse og et token, også repositorier på GitHub og GitLab. Valgene for GitHub og GitLab sier at ingen konto er koblet til.",
+      "Skriv inn <strong>Adresse til repositoriet</strong> (adressen du ville klonet fra), et <strong>Token med skrivebeskyttet tilgang</strong> som kan lese akkurat det repositoriet, og <strong>Grenen</strong>. Velg <strong>Fortsett</strong>.",
+      "Kryss av for påstanden om at organisasjonen din eier repositoriet, eller har skriftlig tillatelse fra eieren til å teste det. Ditt bekreftede navn og datoen registreres sammen med den. Velg <strong>Fortsett</strong>.",
+      "Gi prosjektet et <strong>Prosjektnavn</strong>, legg til <strong>Personer som kan åpne det</strong> og velg <strong>Opprett prosjekt</strong>.",
+      "Velg <strong>Åpne prosjektet</strong>."
+    ],
+    "after": [
+      "Når du oppretter prosjektet, prøver det også å starte den første gjennomgangen. Hvis prosjektet fortsatt sier <strong>Ikke gjennomgått ennå</strong>, velg <strong>Start en gjennomgang</strong>."
+    ]
+  },
+  "review": {
+    "title": "Følg en gjennomgang",
+    "steps": [
+      "Åpne prosjektet. Statusen øverst viser hvor gjennomgangen står.",
+      "Mens en gjennomgang kjører, følg med på <strong>Sjekker utført</strong> for å se hvor langt den har kommet. Funn dukker opp nedenfor etter hvert som DeepTest bekrefter dem.",
+      "Forlat siden hvis du vil. Gjennomgangen fortsetter å kjøre, og gjennomgang av et stort repositorium kan ta flere timer.",
+      "Når en gjennomgang er ferdig, velg <strong>Gjennomgå igjen</strong> for å kjøre en til. Velg <strong>Anmeldelser</strong> for å se alle gjennomganger av repositoriet, når de startet, resultatet og hvor mange funn de hadde."
+    ],
+    "after": [
+      "Startsiden til DeepTest har en fane <strong>Prosjekter</strong> som lister hvert sikkerhetsprosjekt med siste gjennomgang, hvor stor del av repositoriet som ble sjekket, og de åpne funnene."
+    ]
+  },
+  "findings": {
+    "title": "Les funnene",
+    "steps": [
+      "Åpne prosjektet og velg <strong>Funn</strong>. Hver rad har en alvorlighetsgrad, funnet, hvor sikker DeepTest er, og sin sak.",
+      "Velg et funn. Siden starter med hva som er galt, deretter <strong>Hvor</strong>, <strong>Funnet</strong> og <strong>Regel brutt</strong>.",
+      "Les <strong>Hva DeepTest fant</strong> og <strong>Bevis</strong>, koden funnet bygger på. Den sier om koden stemmer med den gjennomgåtte committen, eller om den ikke kunne sammenlignes med den.",
+      "Les <strong>Hvorfor det betyr noe</strong> og <strong>Hvordan fikse det</strong>.",
+      "Sjekk <strong>Annen vurdering</strong>. Funn under Høy sendes ikke til en annen vurderer."
+    ],
+    "terms": [
+      {
+        "term": "Kritisk",
+        "meaning": "Hvem som helst kan bruke den nå for å nå data eller penger."
+      },
+      {
+        "term": "Høy",
+        "meaning": "En alvorlig svakhet som krever en viss tilgang eller kunnskap for å utnyttes."
+      },
+      {
+        "term": "Middels",
+        "meaning": "Begrenset skade, eller vanskelig å nå."
+      },
+      {
+        "term": "Lav",
+        "meaning": "Svekker en beskyttelse uten å åpne en vei inn."
+      },
+      {
+        "term": "Bekreftet",
+        "meaning": "Koden beviser det. For kritiske og høye funn var også en annen vurderer enig."
+      },
+      {
+        "term": "Sannsynlig",
+        "meaning": "Koden peker mot det, men ett steg kunne ikke bevises ut fra koden alene."
+      },
+      {
+        "term": "Trenger din gjennomgang",
+        "meaning": "DeepTest kunne ikke avgjøre. Noen som kjenner systemet bør se på det."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Gjør et funn om til en sak",
+    "text": [
+      "Et funn blir ikke en sak før noen ber om det."
+    ],
+    "steps": [
+      "Åpne funnet.",
+      "Velg <strong>Sak</strong> i toppen. Nessie oppretter en sak på sikkerhetsprosjektets tavle og åpner tavlen ved den saken.",
+      "Senere velger du <strong>Åpne sak</strong> på det samme funnet for å gå tilbake til det."
+    ],
+    "after": [
+      "Sakskolonnen viser <strong>Å gjøre</strong>, <strong>Pågår</strong> eller <strong>Fikset, ikke kontrollert på nytt</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Se hva som ble sjekket",
+    "steps": [
+      "Åpne prosjektet og velg <strong>Hva ble sjekket</strong>.",
+      "Les <strong>Filer</strong>. <strong>Sjekket</strong> er kildefiler der hver regel ble brukt, <strong>Lest for sammenheng</strong> dekker konfigurasjon, dokumentasjon og tester, og <strong>Utelatt</strong> dekker avhengigheter, generert kode, bilder og andre filer uten noe å gjennomgå.",
+      "Les <strong>Regler</strong>. For hver regel viser den stedene som ble sjekket, bestått, ikke bestått og ikke avgjort.",
+      "Les <strong>Hva denne gjennomgangen ikke kan fortelle deg</strong> før du tar et rent resultat som bevis."
+    ]
+  },
+  "people": {
+    "title": "Velg hvem som kan åpne et prosjekt",
+    "steps": [
+      "Åpne prosjektet og trykk på knappen <strong>Medlemmer</strong>, som viser hvor mange det er.",
+      "For å legge til noen, finn dem under <strong>Personer som kan åpne det</strong> og velg <strong>Legg til i prosjektet</strong>.",
+      "For å fjerne noen, velg <strong>Fjern fra prosjekt</strong> ved siden av navnet deres. Et prosjekt må ha minst én person."
+    ],
+    "after": [
+      "Alle som legges til, bekrefter identiteten sin før prosjektet åpnes for dem. En person som er lagt til et prosjekt uten å ha blitt bekreftet, ser bare en side som ber dem bekrefte identiteten sin.",
+      "Fanen <strong>Tilgang</strong> på startsiden til DeepTest viser den signerte avtalen, din egen identitet og hver person i et sikkerhetsprosjekt, og om de er bekreftet."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Ikke gjennomgått ennå",
+        "meaning": "Ingen gjennomgang av dette prosjektets repositorium har kjørt."
+      },
+      {
+        "term": "Forbereder",
+        "meaning": "DeepTest henter repositoriet og finner ut hva som skal sjekkes."
+      },
+      {
+        "term": "Gjennomgår",
+        "meaning": "En gjennomgang kjører."
+      },
+      {
+        "term": "Avsluttet",
+        "meaning": "Den siste gjennomgangen er ferdig."
+      },
+      {
+        "term": "Venter på deg",
+        "meaning": "Gjennomgangen stoppet og trenger noe fra deg, for eksempel ny tilgang til repositoriet."
+      },
+      {
+        "term": "Stoppet",
+        "meaning": "Gjennomgangen ble stoppet."
+      },
+      {
+        "term": "Mislyktes",
+        "meaning": "Gjennomgangen ble ikke fullført."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "DeepTest leser bare repositoriet. Det sender aldri noe, åpner aldri pull requests og endrer aldri innstillinger. Koden det leser, sendes til KI-leverandørene som er nevnt i avtalen, og det sender ingenting til serverne dine med mindre organisasjonen din signerer en egen testtillatelse.",
+      "Nessie lagrer tilgangstokenet kryptert og bruker det bare til å hente koden for gjennomganger.",
+      "Bare medlemmene av et sikkerhetsprosjekt ser funnene, og hver må være bekreftet. Team- og organisasjonsadministratorer utenfor prosjektet kan ikke se dem. Funn dukker aldri opp i søk, i <strong>Kanaler</strong> eller i andre prosjekter.",
+      "Stripe beholder bildene fra identitetskontrollen. Nessie får bare resultatet: ditt bekreftede navn og datoen.",
+      "Sikkerhetsprosjekter hører til det valgte teamet. Din bekreftede identitet og den signerte avtalen gjelder for hele organisasjonen."
+    ]
+  }
+}

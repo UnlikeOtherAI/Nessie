@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous envoyez un e-mail à une courte liste de contacts, vérifiez qui le recevra avant son envoi et voyez ce qui a été envoyé. L’exemple est un café, Juniper Café, qui annonce à trois habitués qu’il sera fermé le lundi."
+    ],
+    "items": [
+      "Un canal e-mail dans l’équipe sélectionnée, capable d’envoyer. Pour en créer un, <share>partagez une adresse e-mail avec votre équipe</share> ou <email>connectez-en une</email>.",
+      "Pour créer et envoyer un envoi groupé, vous devez gérer ce canal, ou être propriétaire ou administrateur de l’organisation.",
+      "Des fiches clients configurées pour votre équipe, ce qui se fait automatiquement. Voir <crm>Contacts et CRM</crm> si une page indique le contraire.",
+      "Trois adresses e-mail auxquelles vous avez accès, pour voir le message arriver."
+    ]
+  },
+  "contacts": {
+    "title": "1. Ajouter les contacts à une liste",
+    "steps": [
+      "Ouvrez <strong>Clients</strong>, appuyez sur <strong>+</strong> à côté de <strong>Contacts</strong> et choisissez <strong>Ajouter des contacts</strong>. Sous <strong>Comment</strong>, choisissez <strong>Coller du texte</strong>.",
+      "Dans <strong>Texte contenant des personnes</strong>, saisissez trois lignes, chacune avec un nom et l’une de vos adresses : <strong>Sam Hill</strong>, <strong>Priya Nair</strong> et <strong>Tom Reed</strong>. Appuyez sur <strong>Trouver les contacts</strong>. Nessie affiche les personnes qu’il a lues, avec une coche à côté de chacune.",
+      "Sous <strong>Ajouter à la liste</strong>, choisissez <strong>Nouvelle liste…</strong> et saisissez <strong>Habitués du café</strong> sous <strong>Nom de la liste</strong>. Appuyez sur <strong>Ajouter 3 à Habitués du café</strong>, puis sur <strong>Terminé</strong>."
+    ],
+    "after": [
+      "La liste apparaît sous <strong>Contacts</strong>. Ajouter des personnes n’envoie aucun message."
+    ]
+  },
+  "write": {
+    "title": "2. Rédiger le message",
+    "text": [
+      "Une fermeture est une information que les gens doivent connaître, donc cet envoi utilise la finalité <strong>Service</strong>. Utilisez <strong>Marketing</strong> pour les offres et les nouvelles ; il n’atteint que les personnes dont le consentement au marketing est confirmé."
+    ],
+    "steps": [
+      "Ouvrez <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Envois groupés</strong> et appuyez sur <strong>Nouvel envoi groupé</strong>.",
+      "Saisissez <strong>Fermeture le lundi</strong> sous <strong>Nom</strong>, choisissez votre canal e-mail sous <strong>Envoyer depuis</strong>, choisissez <strong>Habitués du café</strong> sous <strong>À</strong> et réglez <strong>Objectif</strong> sur <strong>Service</strong>.",
+      "Laissez <strong>Modèle</strong> sur <strong>Écrire mon propre message</strong>. Saisissez <strong>Fermé le lundi</strong> comme <strong>Objet</strong> et, dans le message, tapez <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Appuyez sur <strong>Créer le brouillon</strong>. La page de l’envoi groupé s’ouvre et enregistre vos modifications au fur et à mesure."
+    ]
+  },
+  "send": {
+    "title": "3. Vérifier et envoyer",
+    "steps": [
+      "Appuyez sur <strong>Vérifier…</strong>. Nessie lit la liste, puis affiche qui reçoit le message, qui ne le reçoit pas et pourquoi, un exemple avec un vrai prénom, et le coût estimé.",
+      "Lisez l’exemple, puis appuyez sur <strong>Envoyer à 3 personnes</strong>. Un message envoyé ne peut pas être rappelé."
+    ],
+    "after": [
+      "Les messages partent quelques-uns par minute, et vous pouvez quitter la page."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "La page de l’envoi groupé compte ce qui a été envoyé, et <strong>Destinataires</strong> affiche chaque personne avec ce qui s’est passé. Quand les trois indiquent <strong>Envoyés</strong>, regardez dans vos trois boîtes de réception. Envoyé signifie que le message a été remis à votre fournisseur de messagerie ; l’e-mail ne confirme pas la livraison."
+    ],
+    "items": [
+      "<strong>Votre canal n’apparaît pas sous Envoyer depuis.</strong> Il ne peut pas encore envoyer, ou vous ne pouvez pas y répondre. <channel>Connecter une adresse e-mail</channel> explique comment une adresse d’équipe commence à envoyer.",
+      "<strong>Quelqu’un affiche Non envoyé.</strong> La raison figure à côté de son nom, par exemple l’absence de numéro ou d’adresse, ou le fait qu’il a reçu un autre envoi dans les 24 dernières heures. <follow>Suivre un envoi pendant son déroulement</follow> donne plus de détails."
+    ]
+  },
+  "next": {
+    "title": "Et ensuite",
+    "items": [
+      "<templates>Conserver les formulations dans des modèles</templates>",
+      "<outbox>Vérifier les messages préparés par un agent, un à la fois</outbox>",
+      "<inbox>Répondre aux réponses dans la boîte de réception Clients</inbox>",
+      "<newsletter>Envoyer votre première newsletter</newsletter>"
+    ]
+  }
+}

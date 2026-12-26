@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "DeepTest ne içindir",
+    "text": [
+      "DeepTest, bir depodaki kodu güvenlik zayıflıkları açısından inceler ve her birinin arkasındaki kodu gösterir. Bir depo bağlarsınız, DeepTest’in yapay zekâ modelleri onu okur ve ikinci, bağımsız bir yapay zekâ incelemecisi, ciddi bulguları siz görmeden önce sorgular. DeepTest kodunuzu asla değiştirmez."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Dev</strong>, ardından <strong>DeepTest</strong> seçin.",
+      "Güvenlik projeleri <strong>Projeler</strong> menüsünde de listelenir ve bir uyarı üçgeniyle işaretlenir. Bunun yerine bir kilit görünürse kimliğiniz henüz doğrulanmamış demektir.",
+      "iPhone ve Android’de DeepTest, <strong>Daha fazla</strong> altında, sonra <strong>Dev</strong> altındadır."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Yazılımınızdaki zayıf noktaların listesi yanlış ellerde tehlikelidir. Bu yüzden DeepTest kimin kullandığını denetler ve kuruluşunuz üzerinde neyin test edilebileceğini kabul eder. UnlikeOtherAI Authenticator ile oturum açmış olmanız gerekir ve DeepTest Nessie sunucunuzda kurulu olmalıdır.",
+      "Erişiminiz olana kadar sayfa <strong>Örnek raporu aç</strong> seçeneğini sunar: yedi bulgusu olan, uydurma bir ödeme hizmeti için tamamlanmış bir inceleme; böylece bir incelemenin nasıl göründüğünü görebilirsiniz."
+    ],
+    "steps": [
+      "<strong>Stripe ile doğrulayın</strong> seçeneğini seçin ve Stripe’a pasaport, ehliyet ya da kimlik kartınızın bir fotoğrafını ve bir selfie verin. Bunu bir kez yaparsınız. Sayfa, Stripe’ın belgelerinizi kontrol ettiğini söyler ve kontrol bittiğinde kendiliğinden güncellenir.",
+      "Kontrol başarısız olursa sayfa nedenini söyler (fotoğraf okunamadı, selfie eşleşmedi, belgenin süresi dolmuş ya da kontrol bitmeden kapatılmış). <strong>Stripe ile yeniden deneyin</strong> seçeneğini seçin.",
+      "Sözleşmeyi açmak için <strong>Oku ve imzala</strong> seçeneğini seçin. Bunu yapmaya yetkili bir kişi, tüm kuruluş adına bir kez imzalar. Kuruluşun DeepTest’i yalnızca sahibi olduğu ya da yazılı izin aldığı yazılımda kullanacağını belirtir.",
+      "Kuruluşunuzdaki <strong>Rolünüz</strong> alanına yazın, iki kutuyu da işaretleyin ve kuruluşunuzun adıyla biten <strong>Adına imzala</strong> düğmesine basın.",
+      "Başka birinin imzalaması gerekiyorsa <strong>Başka birinden imzalamasını iste</strong> seçeneğini seçin, kişiyi seçin ve <strong>İstek gönder</strong> seçeneğine basın. Nessie, kişiye bir bağlantının olduğu bir mesaj gönderir. Kimliğini doğrular, sonra sözleşmeyi okuyup imzalar."
+    ],
+    "after": [
+      "<strong>Sözleşmeyi oku</strong> seçeneği onu istediğiniz zaman açar. Kimliğiniz doğrulandığında ve sözleşme imzalandığında bir güvenlik projesi başlatabilirsiniz."
+    ]
+  },
+  "create": {
+    "title": "Bir güvenlik projesi oluşturun",
+    "text": [
+      "Her güvenlik projesi bir depoyu inceler. Proje oluşturmanın dört adımı vardır: depo, izin, kişiler ve hazır."
+    ],
+    "steps": [
+      "<strong>Yeni proje</strong> seçeneğini seçin. Yeni proje penceresi <strong>Kod nerede?</strong> ekranında açılır.",
+      "<strong>Başka bir Git sunucusu</strong> seçili kalsın. Adres ve belirteçle erişebildiğiniz her depoyla çalışır; GitHub ve GitLab’daki depolar dahil. GitHub ve GitLab seçenekleri, bağlı bir hesap olmadığını söyler.",
+      "<strong>Depo adresi</strong>ni (klonlayacağınız adres), yalnızca o depoyu okuyabilen bir <strong>Yalnızca okuma erişim belirteci</strong>ni ve <strong>Dal</strong>ı girin. <strong>Devam et</strong> seçeneğini seçin.",
+      "Kuruluşunuzun depoya sahip olduğunu ya da sahibinden test etmek için yazılı izin aldığını belirten ifadeyi işaretleyin. Doğrulanmış adınız ve tarih onunla birlikte kaydedilir. <strong>Devam et</strong> seçeneğini seçin.",
+      "Projeye bir <strong>Proje adı</strong> verin, <strong>Açabilen kişiler</strong> ekleyin ve <strong>Proje oluştur</strong> seçeneğini seçin.",
+      "<strong>Projeyi aç</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Proje oluşturulduğunda ilk incelemesini de başlatmayı dener. Proje hâlâ <strong>Henüz incelenmedi</strong> diyorsa <strong>İncelemeyi başlat</strong> seçeneğini seçin."
+    ]
+  },
+  "review": {
+    "title": "Bir incelemeyi takip edin",
+    "steps": [
+      "Projeyi açın. En üstteki durum, incelemenin nerede olduğunu gösterir.",
+      "İnceleme çalışırken, ne kadar ilerlediğini görmek için <strong>Tamamlanan kontroller</strong>e bakın. DeepTest onayladıkça bulgular aşağıda görünür.",
+      "İsterseniz sayfadan ayrılın. İnceleme çalışmaya devam eder ve büyük bir deponun incelemesi saatler sürebilir.",
+      "İnceleme bittiğinde başka bir tane çalıştırmak için <strong>Yeniden incele</strong> seçeneğini seçin. Deponun her incelemesini, ne zaman başladığını, sonucunu ve kaç bulgu olduğunu görmek için <strong>Yorumlar</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "DeepTest’in ana sayfasında, her güvenlik projesini en son incelemesi, deponun ne kadarının kontrol edildiği ve açık bulgularla listeleyen bir <strong>Projeler</strong> sekmesi bulunur."
+    ]
+  },
+  "findings": {
+    "title": "Bulguları okuyun",
+    "steps": [
+      "Projeyi açın ve <strong>Bulgular</strong> seçeneğini seçin. Her satırda bir önem derecesi, bulgu, DeepTest’in ne kadar emin olduğu ve bileti bulunur.",
+      "Bir bulgu seçin. Sayfa önce neyin yanlış olduğunu, sonra <strong>Nerede</strong>, <strong>Bulundu</strong> ve <strong>İhlal edilen kural</strong> bilgilerini gösterir.",
+      "<strong>DeepTest’in bulduğu</strong> ve bulgunun dayandığı kod olan <strong>Kanıt</strong>’ı okuyun. Kodun incelenen commit ile eşleşip eşleşmediğini ya da onunla karşılaştırılamadığını söyler.",
+      "<strong>Neden önemli</strong> ve <strong>Nasıl düzeltilir</strong> bölümlerini okuyun.",
+      "<strong>İkinci görüş</strong>’ü kontrol edin. Yüksek seviyesinin altındaki bulgular ikinci bir incelemeciye gönderilmez."
+    ],
+    "terms": [
+      {
+        "term": "Kritik",
+        "meaning": "Şu anda herkes veriye ya da paraya ulaşmak için kullanabilir."
+      },
+      {
+        "term": "Yüksek",
+        "meaning": "Bazı erişim ya da beceri gerektiren ciddi bir zayıflık."
+      },
+      {
+        "term": "Orta",
+        "meaning": "Sınırlı zarar ya da ulaşması zor."
+      },
+      {
+        "term": "Düşük",
+        "meaning": "İçeri bir yol açmadan bir korumayı zayıflatır."
+      },
+      {
+        "term": "Doğrulanmış",
+        "meaning": "Kod bunu kanıtlar. Kritik ve yüksek bulgularda ikinci bir inceleyici de katılmıştır."
+      },
+      {
+        "term": "Muhtemel",
+        "meaning": "Kod buna işaret eder, ancak adımlardan biri yalnızca koddan kanıtlanamadı."
+      },
+      {
+        "term": "Sizin incelemenizi gerektirir",
+        "meaning": "DeepTest karar veremedi. Sistemi bilen biri bakmalı."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Bir bulguyu bilete dönüştürün",
+    "text": [
+      "Biri istemedikçe bir bulgu bilete dönüşmez."
+    ],
+    "steps": [
+      "Bulguyu açın.",
+      "Üstbilgide <strong>Görev</strong> seçeneğini seçin. Nessie, güvenlik projesinin panosunda bir bilet oluşturur ve panoyu o bilette açar.",
+      "Daha sonra, geri dönmek için aynı bulguda <strong>Bileti aç</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Bilet sütunu <strong>Yapılacak</strong>, <strong>Devam ediyor</strong> ya da <strong>Düzeltildi, yeniden kontrol edilmedi</strong> gösterir."
+    ]
+  },
+  "coverage": {
+    "title": "Neyin kontrol edildiğini görün",
+    "steps": [
+      "Projeyi açın ve <strong>Neler kontrol edildi</strong> seçeneğini seçin.",
+      "<strong>Dosyalar</strong>’ı okuyun. <strong>Kontrol edilen</strong> dosyalar, her kuralın uygulandığı kaynak dosyalardır; <strong>Bağlam için okunan</strong> yapılandırmayı, belgeleri ve testleri kapsar; <strong>Dışarıda bırakılan</strong> bağımlılıkları, üretilen kodu, görselleri ve incelenecek bir şeyi olmayan diğer dosyaları kapsar.",
+      "<strong>Kurallar</strong>’ı okuyun. Her kural için kontrol edilen, geçen, başarısız olan ve karar verilemeyen yerleri gösterir.",
+      "Temiz bir sonucu kanıt sayıp saymadan önce <strong>Bu inceleme size ne söyleyemez</strong> bölümünü okuyun."
+    ]
+  },
+  "people": {
+    "title": "Bir projeyi kimlerin açabileceğini seçin",
+    "steps": [
+      "Projeyi açın ve kaç kişi olduğunu gösteren <strong>Üyeler</strong> düğmesine basın.",
+      "Birini eklemek için onu <strong>Açabilen kişiler</strong> altında bulun ve <strong>Projeye ekle</strong> seçeneğini seçin.",
+      "Birini çıkarmak için adının yanındaki <strong>Projeden çıkar</strong> seçeneğini seçin. Bir projede en az bir kişi kalmalıdır."
+    ],
+    "after": [
+      "Eklenen herkes, proje ona açılmadan önce kimliğini doğrular. Kimliği doğrulanmamış bir projeye eklenen kişi yalnızca kimliğini doğrulamasını isteyen bir sayfa görür.",
+      "Anasayfadaki <strong>Erişim</strong> sekmesi, imzalanmış sözleşmeyi, kendi kimliğinizi ve bir güvenlik projesindeki herkesi, doğrulanıp doğrulanmadığıyla birlikte gösterir."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Henüz incelenmedi",
+        "meaning": "Bu projenin deposu için hiçbir inceleme çalışmadı."
+      },
+      {
+        "term": "Hazırlanıyor",
+        "meaning": "DeepTest depoyu çekiyor ve neyi kontrol edeceğini çözüyor."
+      },
+      {
+        "term": "İnceleniyor",
+        "meaning": "Bir inceleme çalışıyor."
+      },
+      {
+        "term": "Tamamlandı",
+        "meaning": "En son inceleme tamamlandı."
+      },
+      {
+        "term": "Sizi bekliyor",
+        "meaning": "İnceleme durdu ve sizden bir şey istiyor; örneğin depoya yeni erişim."
+      },
+      {
+        "term": "Durduruldu",
+        "meaning": "İnceleme durduruldu."
+      },
+      {
+        "term": "Başarısız",
+        "meaning": "İnceleme tamamlanamadı."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "DeepTest yalnızca depoyu okur. Asla göndermez, çekme isteği açmaz ya da ayarları değiştirmez. Okuduğu kod, sözleşmede adı geçen yapay zekâ sağlayıcılarına gönderilir; kuruluşunuz ayrı bir test yetkilendirmesi imzalamadıkça sunucularınıza hiçbir şey göndermez.",
+      "Nessie erişim belirtecini şifreli olarak saklar ve yalnızca incelemeler için kodu çekmek amacıyla kullanır.",
+      "Bir güvenlik projesinin bulgularını yalnızca projenin üyeleri görür ve her birinin kimliği doğrulanmış olmalıdır. Projenin dışındaki ekip ve kuruluş yöneticileri göremez. Bulgular asla arama sonuçlarında, <strong>Kanallar</strong>’da ya da diğer projelerde görünmez.",
+      "Stripe, kimlik kontrolündeki fotoğrafları saklar. Nessie’ye yalnızca sonuç bildirilir: doğrulanmış adınız ve tarih.",
+      "Güvenlik projeleri seçili ekibe aittir. Doğrulanmış kimliğiniz ve imzalanmış sözleşme tüm kuruluş için geçerlidir."
+    ]
+  }
+}

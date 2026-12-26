@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du planlegger en kafés vårmeny på en tavle: et prosjekt, en tavle, tre saker, og én av sakene utført av en agent."
+    ],
+    "items": [
+      "Du må være eier eller administrator i organisasjonen (se <roles>Tilgangsnivåer</roles>), fordi bare de kan gi en agent verktøyene for saker og regelen som starter den.",
+      "Du trenger en privat agent som du eier, med en modell valgt. Se <firstAgent>Opprett din første agent</firstAgent> og, for forskjellen mellom privat og delt, <sharing>Hvem som kan bruke den og hvem som kan endre den</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Lag prosjektet og tavlen",
+    "steps": [
+      "Under <strong>Prosjekter</strong> velger du <strong>Nytt prosjekt</strong>. Dialogen <strong>Opprett et prosjekt</strong> åpnes.",
+      "Skriv <strong>Vårmeny</strong> i <strong>Navn</strong> og velg <strong>Opprett prosjekt</strong>. Prosjektet åpnes med én tavle allerede på plass, <strong>Hovedtavle</strong>.",
+      "I listen under <strong>Prosjekter</strong>, under <strong>Vårmeny</strong>, velger du <strong>Ny tavle</strong>, plusstegnet ved siden av <strong>Tavler</strong>. Dialogen <strong>Ny tavle</strong> åpnes.",
+      "Skriv <strong>Menylansering</strong> i <strong>Navn</strong>, la <strong>Start med standardkolonnene</strong> stå, og velg <strong>Opprett tavle</strong>. Den nye tavlen åpnes med kolonnene <strong>Å gjøre</strong>, <strong>Pågår</strong>, <strong>Gjennomgang</strong> og <strong>Ferdig</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Legg til tre saker og flytt én",
+    "steps": [
+      "På <strong>Menylansering</strong> velger du <strong>Ny oppgave</strong>, skriver <strong>Foreslå tre vårretter</strong> i <strong>Tittel</strong> og velger <strong>Opprett oppgave</strong>. Saken vises under <strong>Å gjøre</strong>.",
+      "Legg til to til på samme måte, med titlene <strong>Prisett de nye rettene</strong> og <strong>Skriv ut menykortene</strong>. <strong>Å gjøre</strong> har nå tre kort.",
+      "Dra kortet <strong>Prisett de nye rettene</strong> til <strong>Pågår</strong>. Det blir værende der, og statusen er nå den til den kolonnen."
+    ],
+    "after": [
+      "Se <columns>Kolonner</columns> for hva en kolonne står for."
+    ]
+  },
+  "agent": {
+    "title": "3. Sett opp agenten til å jobbe med saker",
+    "text": [
+      "En agent starter ikke på en sak før den har verktøyene for å bruke den og en regel som sier at den skal starte."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Mine</strong>, velg agenten din, og deretter <strong>Avansert</strong> → <strong>Tilgang</strong>. Under <strong>Verktøy og apper</strong>, i <strong>Prosjekter og saker</strong>, slår du på <strong>Les sak</strong>, <strong>Kommenter sak</strong> og <strong>Flytt sak</strong>. Hver bryter lagres når du trykker på den.",
+      "Velg fanen <strong>Utløsere</strong>, deretter <strong>Legg til en utløser selv</strong>. Skriv <strong>Vårmeny-saker</strong> under <strong>Utløsernavn</strong>, og velg utløsertypen <strong>Sakendring</strong>. Skjemaet viser sakinnstillingene.",
+      "Velg <strong>Vårmeny</strong> under <strong>Arbeidsprosjekt</strong> og <strong>Menylansering</strong> under <strong>Tavle</strong>. Under <strong>Arbeidsflytinstruksjoner</strong> skriver du: <em>Les saken. Legg til en kommentar med tre ideer til vårretter, én per linje. Flytt deretter saken til Gjennomgang.</em> Velg <strong>Opprett utløser</strong>. Utløseren vises på fanen <strong>Utløsere</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Overlat saken til agenten",
+    "steps": [
+      "Gå tilbake til <strong>Prosjekter</strong> → <strong>Vårmeny</strong> → <strong>Menylansering</strong> og åpne <strong>Foreslå tre vårretter</strong>. Under <strong>Ansvarlig</strong> velger du agenten din. Valget lagres med en gang og starter arbeidet.",
+      "I samme sak velger du <strong>Åpne arbeidstråden</strong>. Du ser agenten jobbe, og den legger fremdriften sin der."
+    ],
+    "after": [
+      "Et kort med <strong>Arbeid startet</strong> vises også i samtalen din med agenten, under <strong>Pågående</strong>. Se <started>Når en agent starter på saken din</started>."
+    ]
+  },
+  "check": {
+    "title": "Kontroller at det virket",
+    "text": [
+      "Saken har en ny kommentar med tre rettideer, og kortet står under <strong>Gjennomgang</strong>. Hvis ikke:"
+    ],
+    "items": [
+      "Saken sier <strong>Ingen utløser var satt opp for denne tildelingen.</strong> Regelen mangler, eller den nevner en annen tavle. Kontroller <strong>Arbeidsprosjekt</strong> og <strong>Tavle</strong> på utløseren, og velg deretter agenten under <strong>Ansvarlig</strong> på nytt. Se <trigger>Start arbeid fra en sak</trigger>.",
+      "Agenten kjørte, men la ikke til en kommentar eller flyttet ikke kortet. Kontroller de tre verktøybryterne i trinn 3; se <access>Velg hva den får bruke</access>."
+    ]
+  },
+  "next": {
+    "title": "Det neste",
+    "items": [
+      "<trigger>Start arbeid fra en sak</trigger>: start arbeid når en sak går inn i en kolonne, og velg hva som avslutter den.",
+      "<projectCreate>Opprett et prosjekt</projectCreate>: synlighet, medlemmer og innstillinger.",
+      "<knowledge>Legg dokumentene dine der teamet og agentene kan bruke dem</knowledge>.",
+      "<coding>La en agent skrive kode for en sak</coding>."
+    ]
+  }
+}

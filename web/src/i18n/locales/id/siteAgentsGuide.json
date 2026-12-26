@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Untuk apa agen situs",
+    "text": [
+      "Agen situs adalah asisten obrolan yang Anda tambahkan ke situs web atau produk web. Asisten ini membantu orang dengan halaman yang sedang mereka buka: ia bisa menjelaskannya, mengisi kolom, dan memakai kontrolnya sementara orang itu melihat.",
+      "Setiap situs memiliki agen dan pengaturannya sendiri, dan Anda menambahkan satu baris skrip ke situs."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "text": [
+      "Beralihlah ke tim yang akan memiliki agen situs, buka <strong>Admin</strong>, lalu pilih <strong>Agen situs</strong>. Ini juga berupa tab di samping agen Anda. Daftar menampilkan setiap <strong>Nama produk</strong>, <strong>Alamat situs</strong> dan <strong>Status</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Anda harus menjadi pemilik atau admin organisasi. Setiap agen situs termasuk dalam tim yang Anda pilih.",
+      "Anda memerlukan situs yang disajikan lewat HTTPS, yang halaman dan kebijakan keamanan kontennya dapat Anda ubah.",
+      "Orang yang memakai obrolan perlu akun Nessie dan sebuah tim, kecuali produk Anda menjamin pengunjungnya sendiri. Itu dijelaskan di bawah."
+    ]
+  },
+  "add": {
+    "title": "Tambahkan agen situs",
+    "steps": [
+      "Di <strong>Agen situs</strong>, pilih <strong>Tambah agen situs</strong>.",
+      "Masukkan <strong>Nama produk</strong>, 2 sampai 80 karakter. Obrolan pengunjung mengenal agen dengan nama ini.",
+      "Masukkan <strong>Alamat situs</strong>: origin persis situs Anda, seperti dijelaskan di bagian Alamat mana yang berfungsi.",
+      "Nyalakan <strong>Tersedia di Nessie</strong> jika tim Anda juga sebaiknya mengobrol dengan agen ini di Nessie dan memberinya alat atau jadwal. <strong>Buka agen</strong> kemudian membawa Anda ke pengaturannya.",
+      "Tambahkan <strong>Catatan pengaturan</strong> jika Anda ingin menyimpan catatan tentang situs untuk administrator. Obrolan di situs Anda tidak membacanya.",
+      "Pilih <strong>Simpan pengaturan</strong>. Untuk mengubahnya nanti, buka agen, sunting <strong>Pengaturan produk</strong>, lalu pilih <strong>Simpan perubahan</strong>."
+    ],
+    "after": [
+      "Menyimpan tidak memulai uji coba atau langganan."
+    ]
+  },
+  "install": {
+    "title": "Pasang skrip di situs Anda",
+    "steps": [
+      "Buka agen situs dan cari <strong>Pasang di situs Anda</strong>.",
+      "Salin <strong>Skrip pemasangan</strong>. Bentuknya seperti baris di bawah, dengan id pemasangan Anda sendiri menggantikan tempat isian.",
+      "Tambahkan ke halaman tempat orang harus bisa meminta bantuan, lalu buka salah satu halaman itu."
+    ],
+    "after": [
+      "Secara default, skrip menampilkan tombolnya sendiri yang membuka obrolan. Untuk menempatkan obrolan di dalam elemen Anda sendiri, tambahkan <code>data-mount</code> dengan id elemen itu dan <code>data-launcher=\"false\"</code>. Skrip dapat dimuat di halaman mana pun dalam jumlah berapa pun; setiap pemuatan halaman penuh memulai obrolan baru."
+    ]
+  },
+  "address": {
+    "title": "Alamat mana yang berfungsi",
+    "items": [
+      "Gunakan origin yang persis: <code>https://</code>, nama host, dan hanya jika bukan yang biasa, portnya.",
+      "Jangan sertakan path, query string, atau wildcard. Garis miring di akhir diterima.",
+      "Setiap subdomain adalah alamat yang terpisah. Skrip yang didaftarkan untuk satu subdomain tidak berfungsi di subdomain lain.",
+      "Alamat harus memakai HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Izinkan di kebijakan keamanan konten Anda",
+    "text": [
+      "Jika situs Anda mengirim kebijakan keamanan konten, kebijakan itu harus mengizinkan skrip, sambungannya ke API, dan bingkai obrolan. Di Nessie Cloud, artinya entri berikut:"
+    ],
+    "after": [
+      "Tombol obrolan juga memakai gaya sebaris, jadi kebijakan yang melarangnya perlu mengizinkannya agar tombol tampil dengan benar. Jika Anda menjalankan Nessie sendiri, gunakan alamat API dan aplikasi web Anda sendiri."
+    ]
+  },
+  "signIn": {
+    "title": "Cara pengunjung masuk",
+    "steps": [
+      "Pengunjung membuka obrolan dan melihat <strong>Masuk untuk memakai obrolan.</strong> Mereka memilih <strong>Masuk</strong>.",
+      "Di jendela <strong>Hubungkan obrolan Nessie</strong>, mereka masuk dengan UnlikeOtherAI, memilih <strong>Tim</strong>, lalu memilih <strong>Lanjutkan</strong>.",
+      "Mereka kembali ke situs dan dapat mengajukan pertanyaan."
+    ],
+    "after": [
+      "Situs Anda tidak pernah menerima detail masuk atau profil mereka. Situs yang login-nya sendiri bekerja dengan Nessie dapat menyerahkan tim yang sudah dipilih orang itu, sehingga mereka melewati langkah-langkah ini. Pengembang Anda harus membangun sambungan itu."
+    ]
+  },
+  "visitors": {
+    "title": "Izinkan pengunjung produk Anda sendiri",
+    "text": [
+      "Pengunjung tanpa akun Nessie dapat mendapat bantuan halaman jika produk Anda sudah memverifikasi mereka. Ini membutuhkan kerja dari pengembang Anda: server produk harus menandatangani token berumur pendek dengan kunci privat yang cocok dengan kunci publik yang Anda daftarkan di sini."
+    ],
+    "steps": [
+      "Masuk ke Nessie dengan UnlikeOtherAI sebagai administrator dan buka agen situs.",
+      "Di bawah <strong>Pengunjung produk yang terautentikasi</strong>, masukkan <strong>Referensi tenant produk buram</strong>: 16 sampai 128 huruf, angka, tanda hubung, atau garis bawah yang mewakili pelanggan di produk Anda.",
+      "Tempel <strong>Kunci penandatanganan publik (JWK)</strong>, yaitu kunci RSA publik.",
+      "Pilih <strong>Otorisasi pengunjung produk</strong>."
+    ],
+    "after": [
+      "Kredit AI tim Anda membayar pengunjung ini. Mereka mendapat bantuan dengan halaman, dan percakapan mereka disimpan oleh Nessie. Perpanjang otorisasi saat Nessie memintanya. <strong>Nonaktifkan pengunjung produk</strong> mengakhirinya."
+    ]
+  },
+  "abilities": {
+    "title": "Apa yang bisa dilakukan agen di sebuah halaman",
+    "items": [
+      "Membaca apa yang terlihat di halaman saat ini dan mengikuti tautan yang terlihat di situs yang sama.",
+      "Mengisi kolom dan memakai tombol serta kontrol lain, satu langkah pada satu waktu.",
+      "Memakai tindakan yang didaftarkan pengembang Anda untuk halaman itu.",
+      "Menampilkan kepada orang itu gambar tampilan saat ini. Asisten itu sendiri tidak dapat melihat gambarnya."
+    ],
+    "after": [
+      "Agen bekerja dengan akses pengunjung sendiri ke situs Anda. Agen tidak membaca kolom tersembunyi, pribadi, kata sandi, dan kartu pembayaran. Agen tidak dapat membaca halaman yang tidak sedang dibuka orang itu atau memanggil server Anda secara langsung. Tindakan di halaman bukan bukti bahwa produk Anda menyimpannya, jadi mintalah orang memeriksa perubahan penting."
+    ]
+  },
+  "teaching": {
+    "title": "Ajari agen sebuah prosedur",
+    "text": [
+      "Pemilik organisasi atau admin tim yang memiliki agen situs dapat mengajarinya cara mengerjakan suatu tugas di situs. Obrolan orang lain kemudian memakai apa yang sudah disimpan."
+    ],
+    "steps": [
+      "Buka obrolan di situs Anda, masuk dengan tim pemilik. Anda melihat <strong>Pengajaran aktif. Prosedur diperiksa untuk informasi pribadi sebelum disimpan.</strong>",
+      "Jelaskan tugasnya, lalu minta asisten mengingat cara mengerjakannya.",
+      "Baca langkah yang diusulkan, lalu pilih <strong>Simpan prosedur</strong>."
+    ],
+    "after": [
+      "Nessie memeriksa teks untuk informasi pribadi lebih dulu. Jika tidak dapat membuatnya aman, Nessie menampilkan <strong>Prosedur ini tidak dapat disimpan. Hapus detail pribadi dan coba lagi.</strong> Prosedur yang tersimpan menjelaskan kontrol dan langkah, bukan pelanggan atau catatan. Jika tindakan di halaman berubah, ajarkan ulang."
+    ]
+  },
+  "pays": {
+    "title": "Siapa yang membayar pemakaian AI",
+    "items": [
+      "Untuk pengguna Nessie yang sudah masuk, tim yang mereka pilih membayar, sesuai aturan model dan kredit tim itu.",
+      "Untuk pengunjung produk Anda sendiri, tim yang mengotorisasi mereka membayar.",
+      "Memeriksa prosedur sebelum menyimpannya juga memakai permintaan AI berbayar, bahkan ketika ditolak.",
+      "Jika kredit habis, obrolan menampilkan pesan penagihan. Orang yang mengelola penagihan dapat menambah kredit, dan anggota lain dapat memintanya."
+    ],
+    "after": [
+      "Satu sesi dapat membuat 60 permintaan dan pemeriksaan prosedur dalam sepuluh menit pada satu agen situs. Satu permintaan dapat mencapai 24 langkah."
+    ]
+  },
+  "remove": {
+    "title": "Hapus agen situs",
+    "steps": [
+      "Buka agen situs dan pilih <strong>Hapus pengaturan</strong>.",
+      "Konfirmasi dengan <strong>Hapus pengaturan</strong>."
+    ],
+    "after": [
+      "Ini menghapus agen situs beserta pengaturannya, dan skrip pemasangan berhenti terhubung. Hapus juga skrip dari situs Anda."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Agen situs",
+        "meaning": "Satu agen dan pengaturannya untuk satu situs."
+      },
+      {
+        "term": "Skrip pemasangan",
+        "meaning": "Baris kode yang menempatkan obrolan di situs Anda. Id di dalamnya mengenali pengaturan itu dan tidak memberi akses dengan sendirinya."
+      },
+      {
+        "term": "Origin",
+        "meaning": "Awal alamat web: protokol, nama host, dan port, tanpa path apa pun."
+      },
+      {
+        "term": "Prosedur",
+        "meaning": "Langkah umum yang tersimpan untuk mengerjakan suatu tugas di situs Anda."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Untuk orang yang masuk ke Nessie, obrolan berlangsung selama sesi browser, dan Nessie tidak menyimpan transkrip.",
+      "Obrolan di situs Anda tidak memakai dokumen, memori, alat, atau instruksi pribadi agen, bahkan ketika agen tersedia di Nessie.",
+      "Agen situs terpisah untuk setiap produk menjaga pengaturan dan aksesnya tetap terpisah."
+    ]
+  }
+}

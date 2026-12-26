@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "문서",
     "categories": {
+      "tutorials": {
+        "label": "튜토리얼",
+        "summary": "새 팀이 Nessie에서 처음 하는 작업을 단계별로 따라 하는 안내입니다."
+      },
+      "chat": {
+        "label": "팀 채팅",
+        "summary": "채널과 개인 메시지에서 이야기하고, 서로에게 전화를 걸고, 메일과 읽지 않은 대화를 따라잡으세요."
+      },
       "agents": {
         "label": "에이전트",
         "summary": "에이전트를 만들고, 대화하며, 일정과 이벤트에 따라 일하게 합니다."
@@ -18,13 +26,21 @@
         "label": "고객과 영업",
         "summary": "모든 채널에서 고객에게 답하고, CRM을 관리하며, 목록의 사람들에게 연락합니다."
       },
+      "finance": {
+        "label": "재무",
+        "summary": "현금 장부를 기록하고, 송장을 보내고, 공급업체에 지급하고, 급여를 처리하고, 월말을 마감하세요."
+      },
       "computers": {
         "label": "컴퓨터",
         "summary": "에이전트에게 실제 컴퓨터를 주고, 이미 가진 AI 모델로 실행합니다."
       },
+      "admin": {
+        "label": "관리",
+        "summary": "조직의 사람, 팀, 보안, AI 모델, 청구를 관리하세요."
+      },
       "connect": {
         "label": "설치 및 연결",
-        "summary": "Nessie를 설치하고, API를 사용하며, ChatGPT, Claude, MCP 도구를 연결합니다."
+        "summary": "Nessie를 설치하고, 사용법을 익히고, API를 쓰고, ChatGPT, Claude, MCP 도구를 연결하세요."
       }
     },
     "menu": {
@@ -51,6 +67,11 @@
       "navLabel": "CRM과 고객 채널",
       "title": "에이전트와 공유하는 CRM과 모든 고객 채널",
       "summary": "사람과 에이전트가 함께 쓰는 하나의 CRM에 웹사이트 채팅, 문자 메시지, Facebook, Instagram, 공유 메일함, 뉴스레터와 소셜 미디어를 모읍니다."
+    },
+    "teamFinance": {
+      "navLabel": "팀 재무",
+      "title": "Nessie 재무로 팀의 장부를 관리하세요",
+      "summary": "고객이 아직 갚아야 할 금액을 확인하고, 지출의 영수증을 찾고, 장부를 은행 명세서와 대조하세요."
     },
     "employees": {
       "navLabel": "디지털 직원",
@@ -287,15 +308,230 @@
       "title": "귀사가 아는 내용으로 답하는 고객 지원",
       "summary": "모든 고객 채널을 하나의 받은편지함에 모읍니다. 에이전트는 귀사가 고른 문서를 바탕으로 고객의 언어로 답하고, 확신이 없으면 사람에게 넘깁니다."
     },
-    "teamFinance": {
-      "navLabel": "팀 재무",
-      "title": "Nessie 재무로 팀의 장부를 관리하세요",
-      "summary": "고객이 아직 갚아야 할 금액을 확인하고, 지출의 영수증을 찾고, 장부를 은행 명세서와 대조하세요."
-    },
     "inboxGuide": {
       "navLabel": "받은편지함",
       "title": "받은편지함에서 이메일과 읽지 않은 대화 보기",
       "summary": "메일박스를 연결하고, 이메일을 정리해 답장하고, 메시지를 업무로 만드세요."
+    },
+    "financeGuide": {
+      "navLabel": "재무",
+      "title": "팀의 금전 기록 관리하기",
+      "summary": "재무를 열고, 약관에 동의하고, 장부를 쓸 사람을 고르고, 사업체를 설정하세요."
+    },
+    "financeCash": {
+      "navLabel": "현금 장부",
+      "title": "돈을 기록하고 영수증 보관하기",
+      "summary": "계정을 추가하고, 거래를 기록하고, 영수증을 보관하고, 서식과 일정을 쓰고, 잘못된 내용을 고치세요."
+    },
+    "financeBank": {
+      "navLabel": "은행과 대사",
+      "title": "장부를 은행과 대조하기",
+      "summary": "은행을 연결해 잔액을 보고, 명세서를 가져오고, 항목을 대조하고, 기간을 마감하세요."
+    },
+    "financeSuppliers": {
+      "navLabel": "공급업체와 청구서",
+      "title": "공급업체 청구서와 미지급금 관리하기",
+      "summary": "공급업체를 추가하고, 청구서, 지급, 크레딧을 기록하고, 지급 기한이 된 항목을 확인하세요."
+    },
+    "financeInvoicing": {
+      "navLabel": "송장과 지급",
+      "title": "고객에게 송장을 보내고 지급 내역 기록하기",
+      "summary": "발행자 정보를 설정하고, 번호가 매겨진 송장과 대변 전표를 발행하고, 지급을 기록하고, 고객별 미수금을 확인하세요."
+    },
+    "financeLedger": {
+      "navLabel": "원장과 보고서",
+      "title": "장부를 유지하고, 보고서를 만들고, 월말을 마감하기",
+      "summary": "총계정원장을 설정하고, 기록을 전기하고, 현금과 회계 보고서를 읽고, 월간 기록을 회계사에게 보내세요."
+    },
+    "financePayroll": {
+      "navLabel": "급여",
+      "title": "급여 처리",
+      "summary": "고용주와 급여 역할을 설정하고, 급여를 실행하고 승인하고, 급여명세서를 발행하고, 누가 지급받았는지 기록하세요."
+    },
+    "financeCompliance": {
+      "navLabel": "준법과 등록부",
+      "title": "신고 기한과 등록 변경 사항 관리하기",
+      "summary": "각 사업체의 신고 기한을 알림과 함께 관리하고, 국가 등록부를 지켜보고, 나라마다 무엇을 요구하는지 찾아보세요."
+    },
+    "financeAgents": {
+      "navLabel": "에이전트와 승인",
+      "title": "재무에서 에이전트와 연결된 프로그램 쓰기",
+      "summary": "프로그램이 제안한 내용을 승인하고, Xero를 연결하고, CFO 에이전트를 일하게 하고, Claude 또는 ChatGPT에서 재무를 쓰세요."
+    },
+    "channelsGuide": {
+      "navLabel": "채널과 메시지",
+      "title": "채널과 개인 메시지로 팀과 이야기하기",
+      "summary": "채널을 만들고 참여하고, 개인 메시지를 보내고, 스레드에서 답장하고, 에이전트의 응답 방식을 고르세요."
+    },
+    "callsGuide": {
+      "navLabel": "통화",
+      "title": "통화 걸고 받기",
+      "summary": "대화에 있는 사람들에게 전화를 걸고, 통화를 받거나 거절하고, Google Meet, Jitsi 또는 Microsoft Teams를 고르세요."
+    },
+    "workflowsGuide": {
+      "navLabel": "워크플로",
+      "title": "워크플로로 정해진 단계를 차례로 실행하기",
+      "summary": "Nessie에서 워크플로를 그리고, 시험하고, 설치하고, 실행하세요. 자동으로 시작하고, 실패한 실행을 고치세요."
+    },
+    "taskSetsGuide": {
+      "navLabel": "일괄 작업",
+      "title": "일괄 작업으로 목록을 차례로 처리하기",
+      "summary": "모델에 파일이나 항목 목록을 주고, 하나씩 처리하게 한 다음 모든 결과를 보관하세요."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "이메일과 서명",
+      "title": "회사 이메일 주소와 서명 설정하기",
+      "summary": "팀 이메일 주소를 추가하고, 누가 쓸지 정하고, 보내는 이메일에 회사 서명을 넣으세요."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "전화번호",
+      "title": "전화번호, 문자, 통화 관리하기",
+      "summary": "사업용 전화번호를 추가하고, 그 번호의 문자와 전화를 누가 받을지 정하고, 통화 요금을 확인하세요."
+    },
+    "contactFormsGuide": {
+      "navLabel": "문의 양식",
+      "title": "연락처 양식으로 메시지 받기",
+      "summary": "웹사이트용 문의 양식을 만들고, 그 양식으로 사람들이 보낸 메시지를 읽으세요."
+    },
+    "deepwaterGuide": {
+      "navLabel": "DeepWater로 조사하기",
+      "title": "DeepWater로 질문 조사하기",
+      "summary": "DeepWater와 조사할 내용을 정하고, 진행 상황을 따라가고, 보고서를 읽은 다음 문서에서 출처를 확인하세요."
+    },
+    "aiModelsGuide": {
+      "navLabel": "AI 모델과 비용",
+      "title": "AI 모델을 고르고 비용 확인하기",
+      "summary": "각 모델 수준이 무엇으로 실행되고 얼마인지, 모델이 어디에서 돌아가는지, 누가 수준을 고를 수 있는지, 그리고 내 AI 요금제나 컴퓨터를 쓰는 방법."
+    },
+    "connectionsGuide": {
+      "navLabel": "연결과 도구",
+      "title": "회사의 연결, 앱, 도구 관리하기",
+      "summary": "관리자용입니다. 회사가 연결한 것을 확인하고, 앱을 잠그거나 필수로 지정하고, 에이전트가 쓸 수 있는 도구를 고르세요."
+    },
+    "personalAssistant": {
+      "navLabel": "개인 비서",
+      "title": "개인 비서와 함께 일하기",
+      "summary": "여러분의 권한으로, 여러분의 비서에게 찾기, 쓰기, 일정 잡기, 후속 조치를 맡기세요."
+    },
+    "teamsGuide": {
+      "navLabel": "팀과 조직",
+      "title": "조직과 팀 관리하기",
+      "summary": "팀을 만들고 이름을 바꾸고, 조직의 로고, 시간대, 테마를 정하고, 자신의 팀 주소를 쓰고, 팀을 삭제하세요."
+    },
+    "securityGuide": {
+      "navLabel": "보안",
+      "title": "계정과 팀을 안전하게 지키기",
+      "summary": "세션, 액세스 키, 연결된 프로그램을 관리하고, 감사 로그를 확인하고, 링크로 문서를 공유하는 것을 관리하세요."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest 보안 검토",
+      "title": "저장소의 보안 검토 실행하기",
+      "summary": "본인을 확인하고, 계약에 서명하고, DeepTest가 저장소를 검토하게 한 다음 찾은 내용을 읽으세요."
+    },
+    "desktopAppGuide": {
+      "navLabel": "데스크톱 앱",
+      "title": "Mac이나 Windows PC에서 Nessie Desktop 쓰기",
+      "summary": "Nessie 데스크톱 앱을 설치하고, 브라우저에 더해 무엇이 추가되는지 보고, 업데이트하거나 배포하거나 삭제하세요."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Google Workspace 연결하기",
+      "summary": "Google 계정을 연결하고, 에이전트가 Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets, Slides에서 무엇을 할 수 있을지 고르세요."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "고객에게 답하기",
+      "title": "하나의 받은 편지함에서 고객에게 답하기",
+      "summary": "웹사이트에 채팅 말풍선을 붙이고, 에이전트가 여러분의 메모를 바탕으로 답하게 한 다음, 대화를 넘겨받아 고객 받은 편지함에서 답장하세요."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "연락처 목록에 메시지 보내기",
+      "title": "연락처 목록에 메시지 한 통 보내기",
+      "summary": "연락처를 목록에 추가하고, 이메일 한 통을 쓰고, 누가 받을지 검토하고, 보낸 다음 발송 내역을 확인하세요."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "뉴스레터 보내기",
+      "title": "첫 뉴스레터 보내기",
+      "summary": "발신자와 가입 양식을 설정하고, 이메일을 디자인하고, 시험하고, 보낸 다음 결과를 읽으세요."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "첫 에이전트 만들기",
+      "title": "첫 에이전트를 만들고 일 맡기기",
+      "summary": "에이전트를 만들고, 채널에 넣고, 일 하나를 부탁한 다음 그 답변을 읽으세요."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "에이전트 일정 잡기",
+      "title": "에이전트가 일정에 따라 무언가 하게 하기",
+      "summary": "에이전트가 평일 아침마다 요약을 올리게 하고, 한 번 시험한 다음 그 실행 기록을 찾으세요."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "에이전트의 작업 승인하기",
+      "title": "에이전트가 행동하기 전에 먼저 묻게 하기",
+      "summary": "에이전트가 쓴 이메일이 여러분이 승인해야만 나가게 하고, 지난 결정 내역을 찾으세요."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "사이트 에이전트",
+      "title": "웹사이트에 사이트 에이전트 추가하기",
+      "summary": "사이트용 채팅 도우미를 설정하고, 스크립트를 설치하고, 누가 쓸 수 있는지 정하고, 절차를 가르치세요."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "송장 보내기",
+      "title": "첫 송장을 보내고 지급 내역 기록하기",
+      "summary": "사업체를 설정하고, 송장 한 장을 발행해 이메일로 보내고, 돈이 들어오면 기록하세요."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "현금 장부 쓰기",
+      "title": "현금 장부를 쓰고 은행과 대조하기",
+      "summary": "계정을 추가하고, 영수증과 함께 거래 두 건을 기록한 다음, 은행 명세서를 가져와 대조하고 마감하세요."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Claude에서 Nessie 쓰기",
+      "title": "Claude에서 Nessie 쓰기",
+      "summary": "Claude를 Nessie에 연결하고, Claude가 할 수 있는 일을 고르고, 팀의 업무에 대해 묻고, 티켓을 만들게 하세요."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "보드에서 작업 계획하기",
+      "title": "보드에서 작업을 계획하고 티켓을 에이전트에게 넘기기",
+      "summary": "프로젝트와 보드를 만들고, 티켓 세 개를 추가하고, 하나를 옮기고, 에이전트가 다른 하나를 처리하게 하세요."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "문서 공유하기",
+      "title": "팀과 에이전트가 쓸 수 있도록 문서 두기",
+      "summary": "공유 공간을 만들고, 페이지와 파일을 추가하고, 동료와 에이전트를 초대한 다음 질문하세요."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "워크플로로 자동화하기",
+      "title": "워크플로로 반복 업무 자동화하기",
+      "summary": "웹 페이지를 읽고 에이전트가 요약하는 두 단계 워크플로를 그린 다음, 시험하고 실행하세요."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "팀 설정하기",
+      "title": "팀을 설정하고 사람들 초대하기",
+      "summary": "팀 이름을 짓고, 사진을 넣고, 동료 두 명을 초대하고, 자신의 프로필을 설정하세요."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "채널 시작하기",
+      "title": "채널을 시작하고, 이야기하고, 통화하기",
+      "summary": "채널을 만들고, 사람들을 추가하고, 스레드에서 답장하고, 개인 메시지를 보내고, 통화를 시작하세요."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "모델과 비용",
+      "title": "AI 모델 수준을 고르고 비용 관리하기",
+      "summary": "모델 수준을 비교하고, 비싼 수준을 제한하고, 에이전트의 수준을 정하고, 사용한 내역을 확인하세요."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "컴퓨터 연결하기",
+      "title": "Nessie Computer를 연결하고 에이전트가 쓰게 하기",
+      "summary": "Mac이나 Windows PC에 Nessie Computer를 설치하고, 에이전트 하나가 쓰게 하고, 에이전트가 거기에서 작성한 파일을 확인하세요."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "에이전트와 티켓 코딩하기",
+      "title": "에이전트가 티켓의 코드를 작성하게 하기",
+      "summary": "티켓을 쓰고, 에이전트가 여러분의 컴퓨터에서 코딩 세션을 시작하게 하고, 그 세션을 따라가며, 풀 리퀘스트를 검토하세요."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "내 AI 모델 실행하기",
+      "title": "내 컴퓨터의 모델로 에이전트 실행하기",
+      "summary": "내 컴퓨터에서 Ollama로 작은 모델을 실행하고, 에이전트 하나에 고른 다음, 답변을 컴퓨터가 썼는지 확인하세요."
     }
   }
 }

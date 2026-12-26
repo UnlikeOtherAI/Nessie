@@ -48,7 +48,7 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "Agent: <strong>Admin</strong> › <strong>Agendid</strong> › <strong>Jagatud</strong>, seejärel vahekaardid <strong>Ligipääs</strong> ja <strong>Seaded</strong>.",
+      "Agent: <strong>Admin</strong> › <strong>Agendid</strong> › <strong>Jagatud</strong>, seejärel tema vahekaart <strong>Teave</strong> ja <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong>.",
       "Allikas: <strong>Dokumendid</strong>, kaust sinu nimekirjaga, seejärel <strong>Jagamine ja seaded</strong>.",
       "Kanal: <strong>Admin</strong> › <strong>Kliendid</strong>, seejärel kanali leht.",
       "Tulemus: <strong>Kliendid</strong> › <strong>Väljuv kast</strong> › <strong>Vaata üle</strong>, ning kirjed jaotistes <strong>Kliendid</strong> › <strong>Kontaktid</strong> ja <strong>Ettevõtted</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Ava <strong>Dokumendid</strong> ja kaust, kus on nimekiri ja sinu pakkumise dokument.",
       "Ava <strong>Jagamine ja seaded</strong>. Jaotises <strong>Ligipääsuga agendid</strong> vali agent ja oota, kuni <strong>Salvestan…</strong> kaob.",
-      "Agendi vahekaardil <strong>Ligipääs</strong> kontrolli, et tööriistad <strong>Teadmistebaas</strong> ja <strong>Spreadsheets</strong> on sisse lülitatud. Ilma nendeta ei saa agent avada kausta, mis talle anti."
+      "Agendi <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> all kontrolli, et tööriistad <strong>Teadmistebaas</strong> ja <strong>Spreadsheets</strong> oleksid sisse lülitatud. Ilma nendeta ei saa agent avada kausta, mis talle anti."
     ],
     "after": [
       "Jaga ainult üht kausta, mida töö vajab, mitte kogu ruumi. Agent näeb ainult seda, mida sa talle jagad."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Lase tal uurida",
     "text": [
-      "Agendi vahekaardil <strong>Ligipääs</strong> otsi tööriistu märksõnaga <strong>web</strong> ja lülita sisse <strong>Veebiotsing</strong> ja <strong>Veebi toomine</strong>. See on piisav, et lugeda ettevõtete veebilehti, katalooge ja avalikke ärregistreid."
+      "Agendi <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> all otsi tööriistu sõnaga <strong>web</strong> ja lülita sisse <strong>Veebiotsing</strong> ja <strong>Veebi toomine</strong>. Sellest piisab, et lugeda ettevõtete veebisaite, katalooge ja avalikke äriregistreid."
     ],
     "after": [
       "Veebileht, mis nõuab sisselogimist või ei näita oma sisu lihtsa toomisega, vajab brauserit. See on omaniku või administraatori eraldi luba: vaata <browsers>Agendid brauseriga</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Lase tal hoida, mida ta leiab",
     "steps": [
-      "Agendi vahekaardil <strong>Ligipääs</strong> leia jaotis <strong>DeepCRM</strong>.",
+      "Agendi <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> all leia jaotis <strong>DeepCRM</strong>.",
       "Lülita sisse rühmad kirjete lugemiseks ning kirjete ja märkmete loomiseks ja uuendamiseks. Kustutamine jäta välja.",
       "Tööriist, mis on märgitud <strong>Väljas, kuni omanik või administraator selle annab</strong>, vajab, et üks neist selle sisse lülitaks."
     ],

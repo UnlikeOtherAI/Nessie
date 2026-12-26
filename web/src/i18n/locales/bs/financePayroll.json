@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Čemu služi platni spisak",
+    "text": [
+      "Platni spisak čuva koga plaćate i pod kojim uslovima, sastavlja svaki obračun plata, daje ga na provjeru i odobrenje i izdaje platne listove. Plaćate iz svoje banke, a prijave podnosite sami ili preko svog provajdera platnog spiska; Nessie ni jedno ni drugo ne radi."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "U svom timu otvorite <strong>Finansije</strong>. Izaberite <strong>Platni spisak</strong> za obračune plata, <strong>Osobe na obračunu plata</strong> za osobe i ugovore, i <strong>Radno vrijeme i odsustva</strong> za sate i odsustva.",
+      "Vaši vlastiti platni listovi, podaci i sati nalaze se u <strong>Finansije</strong> › <strong>Moja plata i troškovi</strong>.",
+      "Poslodavci, odjeli, pravila odobravanja i uloge za obračun plata nalaze se u <strong>Postavke finansija</strong>, koje otvarate iz menija Finansija ili pod <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Prihvatite uslove za Finansije i provjerite da su Finansije otvorene za vas: pogledajte <finance>Finansije: počnite ovdje</finance>. Osoba koja u meniju vidi Finansije i dalje nema pristup platama dok ne dobije ulogu za obračun plata."
+    ]
+  },
+  "setup": {
+    "title": "Postavljanje poslodavaca i odjela",
+    "text": [
+      "Potrebna vam je uloga <strong>Postavljanje platnog spiska</strong>. Svaki poslodavac je jedan poslovni subjekt koji isplaćuje ljude."
+    ],
+    "steps": [
+      "Otvorite <strong>Postavke finansija</strong> › <strong>Postavljanje poslodavaca i odjela</strong> i izaberite <strong>Dodaj poslodavca</strong>.",
+      "Izaberite <strong>Državu</strong> (jednu od 27 zemalja EU ili Ujedinjenog Kraljevstva), zatim <strong>Nastavi</strong>. Državu poslodavca kasnije ne možete promijeniti; umjesto toga dodajte novog poslodavca.",
+      "Unesite <strong>Pravni naziv</strong>, <strong>Registraciju za obračun plata</strong> i <strong>Provajdera platnog spiska</strong>, zatim izaberite <strong>Nastavi</strong>.",
+      "Postavite <strong>Ciklus isplate</strong> (mjesečno ili sedmično), dan isplate, šta se dešava <strong>Kada dan isplate padne vikendom</strong> i datum u <strong>Važi od</strong>, zatim izaberite <strong>Sačuvaj</strong>.",
+      "Ponovo otvorite poslodavca da dodate odjele: unesite <strong>Naziv</strong> i <strong>Šifru troška</strong> i izaberite <strong>Dodaj odjel</strong>. Kada uklanjate odjel u kojem ima osoba, sistem pita kamo da ih premjestite."
+    ],
+    "after": [
+      "Pod <strong>Postavke finansija</strong> › <strong>Platni spisak</strong>, uključite ili isključite <strong>Drugu osobu mora odobriti</strong>, postavite <strong>Različito od prošlog puta (%)</strong> i sačuvajte <strong>Redovne stavke</strong> (zarade, odbitke ili troškove poslodavca koje po nazivu dodajete u obračune plata). Svaki obračun zadržava pravilo odobravanja s kojim je započeo."
+    ]
+  },
+  "roles": {
+    "title": "Uloge",
+    "text": [
+      "Uloge za obračun plata odvojene su od uloga u knjizi gotovine. Da dodijelite ulogu, otvorite <strong>Postavke finansija</strong> › <strong>Pristup</strong>, pronađite <strong>Uloge za obračun plata</strong>, izaberite <strong>Člana tima</strong>, označite uloge i izaberite <strong>Sačuvaj ulogu</strong>. Za odobravača izaberite i odjele koje pokriva, ili <strong>Svi odjeli, uključujući osobe bez odjela</strong>. Da uklonite ulogu, odznačite je i sačuvajte.",
+      "Administrator tima kome je dodijeljeno ovlašćenje za obračun plata, ili administrator platforme, može dodjeljivati uloge. Dodjela uloge za plate može omogućiti toj osobi da vidi koliko se plaća drugim ljudima."
+    ],
+    "terms": [
+      {
+        "term": "Menadžer za obračun plata",
+        "meaning": "Priprema platni spisak: osobe, ugovore i obračune plata."
+      },
+      {
+        "term": "Odobravač obračuna plata",
+        "meaning": "Pregleda i odobrava obračune plata za odjele koji su mu dodijeljeni."
+      },
+      {
+        "term": "Postavljanje platnog spiska",
+        "meaning": "Postavlja poslodavce, odjele, pravila odobravanja i redovne stavke."
+      },
+      {
+        "term": "Računovođa (samo čitanje)",
+        "meaning": "Čita evidencije platnog spiska bez mijenjanja."
+      }
+    ],
+    "after": [
+      "Jedna osoba može imati više uloga. Preuzimanje radnih papira zahtijeva posebno ovlašćenje za izvoz."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Ako ste jedini administrator",
+    "text": [
+      "Ako ste jedini vlasnik ili administrator tima, možete sami sebi dodijeliti uloge za obračun plata."
+    ],
+    "steps": [
+      "Otvorite <strong>Postavke finansija</strong> › <strong>Pristup</strong> i, pod <strong>Uloge za obračun plata</strong>, izaberite <strong>Sebe</strong> kao člana tima.",
+      "Označite <strong>Menadžer za obračun plata</strong> da pripremate obračune plata i <strong>Postavljanje platnog spiska</strong> da podesite poslodavce. Da odobravate sopstvene obračune, označite i <strong>Odobravač obračuna plata</strong>.",
+      "Izaberite <strong>Sačuvaj ulogu</strong>.",
+      "Prije nego što započnete prvi obračun plata, otvorite <strong>Postavke finansija</strong> › <strong>Platni spisak</strong> i isključite <strong>Drugu osobu mora odobriti</strong>."
+    ],
+    "after": [
+      "Kada je to podešavanje uključeno, osoba koja je pripremila obračun ne može ga odobriti. Promjena podešavanja ne mijenja obračune koji već postoje."
+    ]
+  },
+  "people": {
+    "title": "Dodajte ljude koje plaćate",
+    "steps": [
+      "U <strong>Finansije</strong>, otvorite <strong>Osobe na obračunu plata</strong> i izaberite <strong>Dodaj osobu</strong>.",
+      "Izaberite poslodavca, unesite <strong>Broj za plaću</strong> i <strong>Ime na platnim listama</strong>, a ako želite, koristite <strong>Poveži člana tima (opcionalno)</strong> da se osoba može prijaviti i vidjeti vlastite evidencije. Izaberite <strong>Dodaj osobu</strong>.",
+      "Na stranici osobe izaberite <strong>Promijeni platu ili ugovor</strong>. Unesite datum kada uslovi stupaju na snagu, radno mjesto, državu, valutu, <strong>Učestalost isplate</strong>, <strong>Osnovnu platu po periodu obračuna</strong> i razlog, zatim izaberite <strong>Sačuvaj uslove ugovora</strong>."
+    ],
+    "after": [
+      "Ako kasnije treba ispraviti ime na platnom listu, izaberite <strong>Uredi ime na platnom listu</strong> i upišite razlog. Platni listovi koji su već izdati zadržavaju ime s kojim su izdati.",
+      "Povezani član tima može vidjeti platne listove završene dok je povezan. <strong>Promijeni člana tima</strong> mijenja vezu, a njeno uklanjanje prekida njegov pristup."
+    ]
+  },
+  "payRuns": {
+    "title": "Obračun plata",
+    "steps": [
+      "U <strong>Platnom spisku</strong>, izaberite <strong>Pokreni obračun plata</strong> i izaberite poslodavca. Provjerite predložene sedmične ili mjesečne datume, po potrebi prilagodite period i <strong>Dan isplate</strong>, pa izaberite valutu. Za obračun plata u Ujedinjenom Kraljevstvu provjerite i <strong>Datum isplate za porez UK</strong>, koji se koristi za PAYE.",
+      "Otvorite svaku osobu i evidentirajte njenu platu. Izaberite <strong>Unesi iznose ručno</strong> i navedite odakle su brojke, koristite <strong>Izračunaj platu</strong> tamo gdje Nessie može izračunati, ili uvezite iznose iz datoteke. Da koristite redovnu stavku, izaberite <strong>Dodaj redovnu stavku plate</strong> i unesite njen iznos.",
+      "Otvorite <strong>Šta se promijenilo</strong> da uporedite isplaćenu platu s prethodnim završenim obračunom za istog poslodavca i valutu, i <strong>Ukupne iznose</strong> za međuzbirove po odjelima. Vidite samo osobe i ukupne iznose kojima imate pristup.",
+      "Prije odobrenja uključite sve koji ispunjavaju uslove ili ih izostavite uz razlog: <strong>Ne duguje se plata za ovaj period</strong> ili <strong>Biće isplaćeno kasnije</strong>, plus napomena.",
+      "Izaberite <strong>Odobri obračun plata</strong> i potvrdite da ste provjerili iznose.",
+      "Izaberite <strong>Završi i izdaj platne listove</strong>. Ovo zaključava brojke i izdaje platne listove."
+    ],
+    "after": [
+      "Kartica <strong>Treba pažnju</strong> na stranici Platnog spiska navodi obračune koji čekaju vaše odobrenje, odobrene obračune spremne za završetak i osobe kojima trebaju podaci.",
+      "Za odgođenu platu, otvorite praćenje za originalni period iz <strong>Treba pažnju</strong>. Ako platni list već pokriva preklapajuće datume, pregledajte ga, zatim izaberite <strong>Unesi preostalu platu</strong> ili <strong>Potvrdi da platni listovi pokrivaju svu platu</strong> i evidentirajte razlog."
+    ]
+  },
+  "time": {
+    "title": "Evidentiranje radnih sati i odsustava",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Radno vrijeme i odsustva</strong> i izaberite <strong>Period obračuna</strong> i osobu.",
+      "Unesite redovne sate, eventualne dodatne sate ili odsustvo za svaki dan i izaberite <strong>Sačuvaj dan</strong>. Satnice postavite pomoću <strong>Satnice i vrijeme</strong> na ugovoru osobe.",
+      "Provjerite unose i izaberite <strong>Odobri sate za platu</strong>."
+    ],
+    "after": [
+      "Da evidentirate vlastito vrijeme, otvorite <strong>Finansije</strong> › <strong>Moja plata i troškovi</strong> › <strong>Radno vrijeme i odsustva</strong> i izaberite <strong>Potvrdi moje sate</strong> kada budu kompletni. Kartica se pojavljuje kada za vas postoji period obračuna.",
+      "Period obračuna koji je koristio obračun plata je zaključan.",
+      "Da učitate sate iz datoteke, izaberite <strong>Uvezi sate</strong>, zatim slijedite <import>korake uvoza ispod</import>. Uskladite broj za platu, datum i sate, i nazovite svaku kolonu dodatnih sati prema dogovorenoj satnici."
+    ]
+  },
+  "import": {
+    "title": "Uvezite osobe, sate ili iznose plata",
+    "text": [
+      "Nalijepite ćelije ili izaberite UTF-8 CSV, TSV ili XLSX datoteku s jednim listom i naslovima kolona. Datoteka može imati najviše 200 redova, 32 kolone i 256 KiB. Prvo formule sačuvajte kao vrijednosti."
+    ],
+    "steps": [
+      "Za osobe i ugovore, otvorite <strong>Osobe na obračunu plata</strong> i izaberite <strong>Uvezi osobe</strong>. Za brojke od svog provajdera platnog spiska, otvorite nacrt obračuna plata i izaberite <strong>Uvezi iznose</strong>.",
+      "Izaberite datoteku ili nalijepite ćelije, zatim izaberite <strong>Uskladi kolone</strong> i postavite šta sadrži svaka kolona.",
+      "Izaberite <strong>Provjeri</strong>, ispravite ili preskočite redove koje Nessie označi, i izaberite <strong>Uvezi</strong>. Za red koji stvara novu osobu, možete povezati člana trenutnog tima."
+    ],
+    "after": [
+      "<strong>Prethodni uvozi</strong> čuvaju originalne datoteke. Uvoz osoba možete poništiti dok ništa ne koristi njegove evidencije. Historija obračuna navodi njegove uvoze iznosa i sati; izaberite <strong>Poništi ovaj uvoz</strong> dok su uvezeni unosi nepromijenjeni i obračun je još nacrt."
+    ]
+  },
+  "corrections": {
+    "title": "Ispravite grešku",
+    "text": [
+      "Izaberite prema tome šta je bilo pogrešno: uslovi ugovora ili brojke u završenom obračunu."
+    ],
+    "steps": [
+      "Za pogrešne uslove, otvorite osobu pod <strong>Osobe na obračunu plata</strong> i izaberite <strong>Ispravi grešku</strong>. Izaberite verziju, unesite ispravne podatke i navedite razlog. Nessie navodi zaključane obračune plata koji su koristili stare uslove; za završen obračun izaberite <strong>Pripremi ispravku</strong>.",
+      "Za pogrešne brojke, otvorite završen obračun, izaberite <strong>Ispravi ovaj obračun</strong>, upišite razlog i izaberite <strong>Napravi ispravku</strong>.",
+      "U nacrtu ispravke unesite samo razliku, s negativnim iznosom da smanjite stavku, zatim je odobrite i završite kao i svaki drugi obračun."
+    ],
+    "after": [
+      "Originalni platni listovi ostaju onakvi kakvi su izdati. Izaberite <strong>Promijenilo se od datuma</strong> umjesto <strong>Ispravi grešku</strong> kada su uslovi promijenjeni, a nisu bili pogrešni."
+    ]
+  },
+  "payments": {
+    "title": "Evidentirajte ko je plaćen",
+    "text": [
+      "Prvo platite iz svoje banke. Nessie ne šalje novac."
+    ],
+    "steps": [
+      "Otvorite završen obračun i karticu <strong>Plaćanja</strong>. Izaberite <strong>Preuzmi spisak plaćanja</strong> ako ga želite za svoju banku.",
+      "Izaberite <strong>Označi kao plaćeno</strong> i odznačite osobe kojima još niste platili.",
+      "Unesite datum, naziv računa koji ste koristili i referencu plaćanja ako je imate, zatim izaberite <strong>Sačuvaj zapis o plaćanju</strong>. Nemojte u ova polja upisivati cijele brojeve računa."
+    ],
+    "after": [
+      "Da poništite zapis, izaberite <strong>Poništi „označeno kao plaćeno”</strong> i upišite razlog. Originalni zapis ostaje u <strong>Historiji plaćanja</strong>. Datum plaćanja koristi vremensku zonu za izvještavanje knjige Finansija, a to je UTC dok se ne postavi. Porez i osiguranje koje se duguje nadležnim organima ovdje se ne evidentiraju."
+    ]
+  },
+  "payslips": {
+    "title": "Pronalaženje platnih lista",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Moja plata i troškovi</strong> › <strong>Platni listovi</strong>.",
+      "Pod <strong>Potvrdite da ste to vi</strong>, izaberite <strong>Pošalji kôd</strong> i unesite šestocifreni kôd iz svoje usluge za prijavu, plus kôd iz aplikacije za autentifikaciju ako se traži.",
+      "Otvorite period obračuna da vidite platni list, ili izaberite <strong>Preuzmi platni list</strong>."
+    ],
+    "after": [
+      "Kartica se pojavljuje kada su vam izdati platni listovi povezani s vašom prijavom. Osoblje za obračun plata može otvoriti tuđe platne listove iz završenog obračuna; vlastite otvara ovdje."
+    ]
+  },
+  "myDetails": {
+    "title": "Provjerite svoje podatke za obračun plate",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Moja plata i troškovi</strong> › <strong>Moji podaci</strong> i potvrdite svoj identitet.",
+      "Da prijavite promjenu, izaberite <strong>Javi platnom spisku da se nešto promijenilo</strong>, izaberite <strong>Ime na platnim listama</strong>, <strong>Porez ili osiguranje</strong> ili <strong>Nešto drugo</strong>, navedite kako treba biti i dodajte datum ako ga znate, zatim izaberite <strong>Pošalji platnom spisku</strong>.",
+      "Pratite ishod pod <strong>Zahtjevi za promjenu</strong>. Zahtjev možete <strong>Povući</strong> dok čeka."
+    ],
+    "after": [
+      "Zahtjev može čitati samo vaš tim za obračun plata. Za promjene banke ili adrese, kontaktirajte obračun plata preko svog uobičajenog sigurnog kanala. Osoblje za obračun plata pregleda zahtjeve pod <strong>Osobe na obračunu plata</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Šta Nessie izračunava za svaku državu",
+    "text": [
+      "Uvijek možete unijeti brojke svog provajdera platnog spiska. Nessie takođe ima pravila za izračun za svih 27 zemalja EU i Ujedinjeno Kraljevstvo, ali svako pokriva jedan uzak, čest slučaj za 2026. (u Ujedinjenom Kraljevstvu porezna godina 2026–27). To što je država na listi ne znači da vaš zaposlenik odgovara tom slučaju.",
+      "Izračun zahtijeva cijeli kalendarski mjesec, ili cijelu sedmicu za Irsku i Ujedinjeno Kraljevstvo, i osnovnu platu koja je ukupna bruto gotovinska plata za tu isplatu. Nekoliko zemalja takođe traži da dan isplate padne u mjesecu koji se obračunava. Pravila za Ujedinjeno Kraljevstvo uzimaju redovnu sedmičnu ili mjesečnu platu za osobe koje nisu direktori, i izostavljaju penzije, zajmove i nepravilne isplate. Pravila za Njemačku pokrivaju Bavarsku, poreznu klasu I i jednog zdravstvenog osiguravatelja."
+    ],
+    "steps": [
+      "Na stranici osobe otvorite <strong>Podaci o porezu i osiguranju</strong>, odgovorite na pitanja za njihovu državu, navedite odakle su informacije i izaberite <strong>Sačuvaj podatke</strong>.",
+      "U nacrtu obračuna otvorite osobu i izaberite <strong>Pregled izračuna</strong> pod <strong>Izračunaj platu</strong>.",
+      "Provjerite brojke i izaberite <strong>Koristi ove iznose</strong>. Ako Nessie ne može izračunati, kaže zašto ili navodi šta nedostaje; unesite brojke provajdera ručno."
+    ],
+    "after": [
+      "Provjerite izračunate brojke prije nego ih odobrite. Neka pravila važe samo za dio 2026. godine. Izračun se ne nudi u obračunu ispravke. Nessie ne podnosi prijave niti plaća porezne organe."
+    ]
+  },
+  "papers": {
+    "title": "Dajte računovođi radne papire",
+    "text": [
+      "Menadžer za obračun plata ili računovođa s neograničenim pristupom izvozu platnog spiska može na završenom obračunu izabrati <strong>Preuzmi za računovođu</strong> ili <strong>Preuzmi ZIP obračuna</strong>. Ako preuzimanje uključuje vašu vlastitu platu, prvo potvrđujete identitet. Za cijeli mjesec, koristite <strong>Preuzmi radne papire platnog spiska</strong> na stranici kraja mjeseca: pogledajte <ledger>Glavna knjiga, izvještaji i kraj mjeseca</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "terms": [
+      {
+        "term": "Nacrt",
+        "meaning": "Obračun se priprema i njegove brojke se mogu mijenjati."
+      },
+      {
+        "term": "Odobreno",
+        "meaning": "Odobravač je potpisao obračun; čeka da se završi."
+      },
+      {
+        "term": "Završena",
+        "meaning": "Platni listovi su izdati i brojke su zaključane."
+      },
+      {
+        "term": "Treba podatke",
+        "meaning": "Osobi nedostaju uslovi ili iznosi."
+      },
+      {
+        "term": "Unijeto ručno",
+        "meaning": "Osoba je unijela brojke."
+      },
+      {
+        "term": "Izračunao Nessie",
+        "meaning": "Nessie je izračunao brojke prema pravilima za državu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Platni spisak pripada izabranom timu. Svaki tim ima svoje poslodavce, osobe i obračune.",
+      "Nessie ne pomjera novac, ne šalje prijave i ništa ne podnosi nadležnom organu.",
+      "Čuvanje evidencija platnog spiska onoliko dugo koliko zakon traži je vaša odgovornost; pitajte svog računovođu koliko je to."
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Čo môžu agenti a pripojené programy robiť s Financiami",
+    "text": [
+      "Agenti v Nessie môžu pripraviť finančnú prácu z vašej pošty, súborov a účtovného systému. Program, ktorý pripojíte, napríklad Claude alebo ChatGPT, môže čítať vaše finančné záznamy a pripraviť zmeny. Všetko, čo potvrdzuje peniaze v záznamoch, čaká na človeka, pokiaľ ste programu nedali oprávnenie rozhodovať o schváleniach za vás."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "Žiadosti na schválenie sú na stránke Financie záznamu, ktorý by menili: pozrite si <approvals>Skontrolovanie a schválenie žiadosti</approvals>.",
+      "Agent <strong>CFO</strong> je v <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Vstavané</strong>.",
+      "Xero je v <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "text": [
+      "Prijmite podmienky Financií a skontrolujte svoj prístup k Financiám: pozrite si <finance>Financie: začiatok</finance>. Agent ani program nikdy nedostane väčší prístup, než má osoba, za ktorú koná."
+    ]
+  },
+  "approvals": {
+    "title": "Skontrolovanie a schválenie žiadosti",
+    "text": [
+      "Keď pripojený program pripraví záznam o peniazoch, podpis alebo vystavený doklad, nič sa nezmení, kým ho osoba neschváli. Program vám zvyčajne dá odkaz na žiadosť."
+    ],
+    "items": [
+      "<strong>Schválenia peňažného denníka</strong>: v časti <cash>Účty, Transakcie, transakcia, bloček alebo naplánovaný záznam</cash> a pri <bank>bankovom zosúhlasení</bank> pre žiadosti o výpis a párovanie.",
+      "<strong>Schválenia záväzkov</strong>: pri <suppliers>dodávateľovi alebo faktúre dodávateľa</suppliers>.",
+      "<strong>Schválenia hlavnej knihy</strong>: v <ledger>Hlavnej knihe</ledger>.",
+      "Faktúry, dobropisy, dôkazy, odoslanie PDF e-mailom, prijaté platby, alokácie, vrátenia peňazí, reklamácie, vydavateľ a číselné rady: na <invoicing>stránke tohto konceptu, dokladu, platby alebo nastavenia vydavateľa</invoicing>.",
+      "Vlastníctvo účtovných kníh Xero: v časti <strong>Žiadosti o vlastníctvo</strong> v <strong>Apps</strong> › <strong>Xero</strong> › <strong>Prehľad</strong>."
+    ],
+    "after": [
+      "Otvorte žiadosť a skontrolujte sumy, účty, dátumy, dodávateľa alebo klienta a súbory, ktoré zobrazuje. Zvoľte <strong>Schváliť</strong>, ak sa má vykonať, alebo <strong>Odmietnuť</strong>. Žiadosť potom uvádza <strong>Schválené</strong> alebo <strong>Zamietnuté</strong>; žiadosť, ktorá bola stiahnutá alebo čakala príliš dlho, uvádza <strong>Zrušený</strong> alebo <strong>Vypršané</strong>.",
+      "Na schválenie treba rovnaké oprávnenie v Financiách ako na to, aby ste akciu urobili sami. Schválenie prevodu aktualizuje iba peňažný denník a žiadne peniaze neposiela."
+    ]
+  },
+  "connectXero": {
+    "title": "Pripojte Xero",
+    "text": [
+      "Xero je voliteľné: Financie v Nessie fungujú aj bez neho. Pripojte ho, keď chcete, aby agent pracoval vo vašich účtovných knihách Xero."
+    ],
+    "steps": [
+      "Otvorte <strong>Apps</strong> › <strong>Xero</strong> a zvoľte <strong>Pripojiť</strong>.",
+      "Prihláste sa do Xero sami a zvoľte organizáciu.",
+      "Otvorte agenta, ktorý má Xero používať, a na jeho karte <strong>Nástroje</strong> povoľte nástroje Xero, ktoré potrebuje."
+    ],
+    "after": [
+      "Nástroje Xero čítajú organizáciu, účtovnú osnovu, sadzby dane, kontakty a faktúry dodávateľov. Môžu vytvárať kontakty, vytvárať a upravovať koncepty faktúr dodávateľov a pripojiť k faktúre súbor do veľkosti 10 MB. Tieto nástroje faktúry neschvaľujú ani neplatia. Pri zdieľanom pripojení sa každá osoba prihlasuje vlastným účtom Xero."
+    ]
+  },
+  "books": {
+    "title": "Určite, ktorý tím vlastní účtovné knihy Xero",
+    "text": [
+      "Vyhlásenie o vlastníctve vyhradí predajné záznamy účtovnej knihy Xero pre jeden tím Nessie. Nikomu nedá právo tieto záznamy čítať ani meniť a agenti ho na používanie nástrojov Xero nepotrebujú. Pre tím potrebujete oprávnenie Finance účtovné knihy Zobraziť a Správca; ak ich nemáte, stránka ponúka <strong>Pravidlá prístupu</strong>."
+    ],
+    "steps": [
+      "Otvorte <strong>Apps</strong> › <strong>Xero</strong> › <strong>Prehľad</strong> a v časti <strong>Vlastníctvo účtovných kníh</strong> zvoľte <strong>Pripojenie</strong>.",
+      "Zvoľte <strong>Skontrolovať vlastníctvo</strong> a overte tím, účtovné knihy Xero a pripojenie.",
+      "Zaškrtnite <strong>Potvrdzujem, že všetky relevantné predajné záznamy v týchto účtovných knihách Xero patria tomuto tímu Nessie.</strong> Zvoľte <strong>Uložiť vyhlásenie</strong> a potom <strong>Potvrdiť vlastníctvo</strong>."
+    ],
+    "after": [
+      "Tie isté účtovné knihy Xero môže v jednej inštalácii držať iba jeden tím Nessie. <strong>Zrušiť vyhlásenie</strong> ho ukončí; história sa zachová."
+    ]
+  },
+  "cfo": {
+    "title": "Nechajte agenta CFO pracovať",
+    "text": [
+      "<strong>CFO</strong> je vstavaný agent pre účtovníctvo. Obnovuje a vedie knihy firmy zo skutočných záznamov, ako sú pošta, história objednávok z obchodu a účtovný systém, ktorý pripojíte. Nie je účtovník ani daňový poradca."
+    ],
+    "steps": [
+      "Otvorte <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Vstavané</strong>, zvoľte <strong>CFO</strong> a <strong>Otvoriť konverzáciu</strong>.",
+      "Povedzte, pre ktorú firmu, obdobie, účtovný systém a krajiny práca platí.",
+      "Odpovedzte, či chcete iba koncepty, ktoré pripravia záznamy na vašu kontrolu, alebo úplnú prípravu záznamov, ktorá navyše vykoná účtovné kroky, na ktorých sa dohodnete.",
+      "Odpovedajte na jeho otázky, keď prídu. Zapisuje vaše rozhodnutia do pravidiel, aby sa nepýtal dvakrát, a vedie register každého nákupu."
+    ],
+    "after": [
+      "CFO pred začiatkom pozrie aktuálne pravidlá pre vašu krajinu a zapíše si zdroje. Pred použitím svojich čísel nechá ich prepočítať druhého agenta. Pred každou platbou vám ukáže príjemcu, sumu, menu, účet a účel a čaká na vašu odpoveď. Ide o pokyn, ktorý dodržiava, nie o zámok v softvéri, preto skontrolujte, k čomu má prístup. Neprihlasuje sa za vás a nepodáva daňové priznania: to robíte vy alebo váš účtovník.",
+      "Ak mu chcete dať trvalé pravidlá, zverejnite dokument s názvom <strong>finance.md</strong> v priestore Dokumentov, ktorý váš tím vidí. Súbor <strong>finance.md</strong> v projekte má prednosť pred tímovým. Držte ho krátky: načíta sa iba začiatok dlhého súboru."
+    ]
+  },
+  "files": {
+    "title": "Opýtajte sa agenta na svoje finančné údaje",
+    "text": [
+      "Agenti v Nessie vrátane CFO nemôžu čítať ani meniť záznamy na stránkach Financií. Dajte im súbor."
+    ],
+    "steps": [
+      "Otvorte <strong>Financie</strong> › <strong>Reporty</strong>, vyberte obdobie a zvoľte <strong>Použiť obdobie</strong>.",
+      "V časti <strong>Export pre účtovníka</strong> zvoľte <strong>Zmraziť export</strong> a potom stiahnite <strong>CSV</strong>.",
+      "Súbor priložte v súkromnej konverzácii s agentom a položte otázku, napríklad ktoré faktúry sú po splatnosti alebo súhrn podľa dodávateľa."
+    ],
+    "after": [
+      "Export pokrýva obdobie, ktoré ste zvolili, a uvádza všetky časti, ktoré vynechal, preto napíšte, ktoré obdobie myslíte. Súbor môže otvoriť každý, kto vie čítať konverzáciu."
+    ]
+  },
+  "programs": {
+    "title": "Používanie Financií z pripojeného programu",
+    "text": [
+      "Pripojte Claude, ChatGPT alebo iný program tak, ako je opísané v <connect>Pripojenie aplikácie k Nessie</connect>. Pracuje v jednom tíme naraz, ako vy."
+    ],
+    "terms": [
+      {
+        "term": "Čítať Financie",
+        "meaning": "Program môže čítať peňažný denník, bločky, bankové výpisy, reporty, koncepty faktúr, faktúry, dobropisy a platby, na ktoré máte oprávnenie. Údaje o klientoch vyžadujú aj <strong>Čítať Klientov</strong>."
+      },
+      {
+        "term": "Pripravovať záznamy Financií",
+        "meaning": "Môže uložiť bločky, dodávateľov, kategórie, naplánované záznamy, párovania, nastavenia reportov, exporty a koncepty faktúr a pripraviť žiadosti, ktoré schválite vy."
+      },
+      {
+        "term": "Rozhodovať schválenia za vás",
+        "meaning": "Môže schvaľovať alebo odmietať žiadosti vo vašom mene, vrátane žiadostí o Financie. Nechajte to vypnuté, ak chcete, aby každý záznam o peniazoch schválili vy."
+      }
+    ],
+    "after": [
+      "Iba s oprávnením Čítať Financie a Pripravovať záznamy Financií ostávajú tieto veci na človeku: zaznamenávanie peňazí, zaúčtovanie alebo zrušenie bločka, podpisovanie výpisu, dodávateľské faktúry a ich platby, záznamy v hlavnej knihe a uzávierka obdobia a vystavovanie a odosielanie faktúr e-mailom. Program pre ne otvorí žiadosť.",
+      "Asistent prehliadača na stránke Financií vidí iba názov stránky a navigáciu Financií, nie vaše záznamy."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Čaká",
+        "meaning": "Čaká na rozhodnutie osoby."
+      },
+      {
+        "term": "Schválené",
+        "meaning": "Osoba súhlasila a zmena bola urobená."
+      },
+      {
+        "term": "Zamietnuté",
+        "meaning": "Žiadosť bola odmietnutá; nič sa nezmenilo."
+      },
+      {
+        "term": "Vypršané",
+        "meaning": "Nikto nerozhodol včas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Záznamy Financií patria vybranému tímu a žiadna žiadosť neprechádza do iného tímu.",
+      "Nessie nepresúva peniaze. Zaznamenanie platby alebo schválenie prevodu mení iba knihy.",
+      "Skontrolujte čísla, ktoré vytvorí agent, skôr než sa na ne spoliehate alebo ich pošlete ďalej."
+    ]
+  }
+}

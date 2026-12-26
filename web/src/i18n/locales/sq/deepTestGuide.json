@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben DeepTest",
+    "text": [
+      "DeepTest shqyrton kodin e një depoje për dobësi sigurie dhe tregon kodin pas secilës prej tyre. Lidh një depo, modelet e AI të DeepTest e lexojnë, dhe një shqyrtues i dytë AI, i pavarur, sfidon gjetjet serioze përpara se t'i shohësh. DeepTest nuk e ndryshon kurrë kodin tënd."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "Zgjidh <strong>Dev</strong>, pastaj <strong>DeepTest</strong>.",
+      "Projektet e sigurisë listohen gjithashtu në menynë <strong>Projektet</strong>, të shënuara me një trekëndësh paralajmërimi. Një bravë tregon që identiteti yt nuk është verifikuar ende.",
+      "Në iPhone dhe Android, DeepTest është nën <strong>Më shumë</strong>, pastaj <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Një listë e pikave të dobëta të softuerit tënd është e rrezikshme në duar të gabuara. DeepTest prandaj kontrollon kush e përdor, dhe organizata jote pranon për çfarë mund të përdoret. Duhet të jesh i identifikuar me UnlikeOtherAI Authenticator, dhe DeepTest duhet të jetë konfiguruar në serverin tënd Nessie.",
+      "Deri sa të kesh qasje, faqja ofron <strong>Hap shembullin e raportit</strong>: një shqyrtim i përfunduar i një shërbimi shembull pagesash të shpikur, me shtatë gjetje, që të shohësh si duket një shqyrtim."
+    ],
+    "steps": [
+      "Zgjidh <strong>Verifiko me Stripe</strong> dhe jepi Stripe një foto të pasaportës, lejes së drejtimit ose kartës së identitetit tënde dhe një selfie. E bën vetëm një herë. Faqja thotë se Stripe po kontrollon dokumentet e tua dhe përditësohet vetë kur kontrolli ka përfunduar.",
+      "Nëse kontrolli dështon, faqja thotë pse (foto nuk u lexua, selfie nuk u përput, dokumenti ka skaduar, ose kontrolli u mbyll para se të përfundonte). Zgjidh <strong>Provo përsëri me Stripe</strong>.",
+      "Zgjidh <strong>Lexo dhe nënshkruaj</strong> për të hapur marrëveshjen. Një person me autoritetin për ta bërë këtë nënshkruan për gjithë organizatën, një herë. Ajo thotë se organizata do ta përdorë DeepTest vetëm në softuer që e zotëron ose ka leje me shkrim për ta testuar.",
+      "Shkruaj <strong>Roli yt te</strong> organizata jote, shëno të dyja kutitë dhe shtyp butonin <strong>Nënshkruaj për</strong>, që përfundon me emrin e organizatës sate.",
+      "Nëse dikush tjetër duhet të nënshkruajë, zgjidh <strong>Kërko dikë tjetër të nënshkruajë</strong>, zgjidh personin dhe zgjidh <strong>Dërgo kërkesën</strong>. Nessie u dërgon atyre një mesazh me një lidhje. Ata verifikojnë identitetin, pastaj lexojnë dhe nënshkruajnë."
+    ],
+    "after": [
+      "<strong>Lexo marrëveshjen</strong> e hap në çdo kohë. Kur identiteti yt është verifikuar dhe marrëveshja është nënshkruar, mund të nisësh një projekt sigurie."
+    ]
+  },
+  "create": {
+    "title": "Krijo një projekt sigurie",
+    "text": [
+      "Çdo projekt sigurie shqyrton një depo. Krijimi i një projekti ka katër hapa: depo, leje, persona dhe gati."
+    ],
+    "steps": [
+      "Zgjidh <strong>Projekt i ri</strong>. Dritarja e projektit të ri hapet te <strong>Ku është kodi?</strong>",
+      "Lëre të zgjedhur <strong>Një server tjetër Git</strong>. Funksionon me çdo depo ku arrin me një adresë dhe një token, përfshirë depot në GitHub dhe GitLab. Zgjedhjet për GitHub dhe GitLab thonë që nuk është lidhur asnjë llogari.",
+      "Fut <strong>Adresën e depos</strong> (adresën nga e klonon), një <strong>Token qasjeje vetëm për lexim</strong> që mund ta lexojë vetëm atë depo, dhe <strong>Degën</strong>. Zgjidh <strong>Vazhdo</strong>.",
+      "Shëno deklaratën që organizata jote e zotëron depon, ose ka leje me shkrim nga pronari për ta testuar. Emri yt i verifikuar dhe data regjistrohen bashkë me të. Zgjidh <strong>Vazhdo</strong>.",
+      "Jepi projektit një <strong>Emër projekti</strong>, shto <strong>Personat që mund ta hapin</strong> dhe zgjidh <strong>Krijo projektin</strong>.",
+      "Zgjidh <strong>Hap projektin</strong>."
+    ],
+    "after": [
+      "Krijimi i projektit gjithashtu provon të nisë shqyrtimin e parë. Nëse projekti ende thotë <strong>Nuk është shqyrtuar ende</strong>, zgjidh <strong>Nis një shqyrtim</strong>."
+    ]
+  },
+  "review": {
+    "title": "Ndiq një shqyrtim",
+    "steps": [
+      "Hap projektin. Statusi lart tregon ku është shqyrtimi.",
+      "Ndërsa një shqyrtim po zhvillohet, shiko <strong>Kontrollet e kryera</strong> për të parë sa ka përparuar. Gjetjet shfaqen më poshtë ndërsa DeepTest i konfirmon.",
+      "Largohu nga faqja nëse dëshiron. Shqyrtimi vazhdon, dhe shqyrtimi i një depoje të madhe mund të zgjasë orë.",
+      "Kur një shqyrtim ka përfunduar, zgjidh <strong>Shqyrto sërish</strong> për të nisur një tjetër. Zgjidh <strong>Vlerësimet</strong> për të parë çdo shqyrtim të depos, kur filloi, rezultatin e tij dhe sa gjetje pati."
+    ],
+    "after": [
+      "Faqja kryesore e DeepTest ka një skedë <strong>Projektet</strong> që liston çdo projekt sigurie me shqyrtimin e fundit, sa pjesë e depos u kontrollua dhe gjetjet e hapura."
+    ]
+  },
+  "findings": {
+    "title": "Lexo gjetjet",
+    "steps": [
+      "Hap projektin dhe zgjidh <strong>Gjetjet</strong>. Çdo rresht ka një ashpërsi, gjetjen, sa i sigurt është DeepTest dhe biletën e vet.",
+      "Zgjidh një gjetje. Faqja fillon me atë që nuk shkon, pastaj <strong>Ku</strong>, <strong>Gjetur</strong> dhe <strong>Rregulli i thyer</strong>.",
+      "Lexo <strong>Çfarë gjeti DeepTest</strong> dhe <strong>Provat</strong>, kodin mbi të cilin mbështetet gjetja. Thotë nëse kodi përputhet me commit-in e shqyrtuar ose nuk mund të krahasohej me të.",
+      "Lexo <strong>Pse ka rëndësi</strong> dhe <strong>Si ta rregullosh</strong>.",
+      "Kontrollo <strong>Mendimin e dytë</strong>. Gjetjet nën High nuk dërgohen te një shqyrtues i dytë."
+    ],
+    "terms": [
+      {
+        "term": "Kritike",
+        "meaning": "Kushdo mund ta përdorë tani për të arritur të dhëna ose para."
+      },
+      {
+        "term": "E lartë",
+        "meaning": "Një dobësi serioze që kërkon disa qasje ose aftësi për t'u përdorur."
+      },
+      {
+        "term": "Mesatare",
+        "meaning": "Dëm i kufizuar, ose e vështirë për t'u arritur."
+      },
+      {
+        "term": "E ulët",
+        "meaning": "Dobëson një mbrojtje pa hapur një rrugë hyrjeje."
+      },
+      {
+        "term": "I konfirmuar",
+        "meaning": "Kodi e vërteton. Për gjetjet Kritike dhe të Larta, një shqyrtues i dytë gjithashtu është pajtuar."
+      },
+      {
+        "term": "I mundshëm",
+        "meaning": "Kodi tregon drejt tij, por një hap nuk mund të vërtetohet vetëm nga kodi."
+      },
+      {
+        "term": "Ka nevojë për shqyrtimin tënd",
+        "meaning": "DeepTest nuk mundi të vendosë. Dikush që e njeh sistemin duhet ta shikojë."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Kthe një gjetje në bilet",
+    "text": [
+      "Një gjetje nuk bëhet bilet derisa dikush ta kërkojë."
+    ],
+    "steps": [
+      "Hap gjetjen.",
+      "Zgjidh <strong>Biletë</strong> në krye. Nessie krijon një biletë në tabelën e projektit të sigurisë dhe hap tabelën te ajo bilete.",
+      "Më vonë, zgjidh <strong>Hap biletën</strong> te e njëjta gjetje për t'u kthyer te ajo."
+    ],
+    "after": [
+      "Kolona e biletës tregon <strong>Për të bërë</strong>, <strong>Në punë</strong> ose <strong>Rregulluar, pa u rikontrolluar</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Shiko çfarë u kontrollua",
+    "steps": [
+      "Hap projektin dhe zgjidh <strong>Çfarë u kontrollua</strong>.",
+      "Lexo <strong>Skedarët</strong>. <strong>Të kontrolluara</strong> janë skedarë burimi mbi të cilët u zbatua çdo rregull, <strong>Lexuar për kontekst</strong> mbulon konfigurimin, dokumentacionin dhe testet, dhe <strong>Të lënë jashtë</strong> mbulon varësitë, kodin e gjeneruar, imazhet dhe skedarët e tjerë pa asgjë për të shqyrtuar.",
+      "Lexo <strong>Rregullat</strong>. Për çdo rregull tregon vendet e kontrolluara, të kaluara, të dështuara dhe të pavendosura.",
+      "Lexo <strong>Çfarë nuk mund të të tregojë ky shqyrtim</strong> përpara se ta trajtosh një rezultat të pastër si provë."
+    ]
+  },
+  "people": {
+    "title": "Zgjidh kush mund ta hapë një projekt",
+    "steps": [
+      "Hap projektin dhe shtyp butonin <strong>Anëtarët</strong>, që tregon sa janë.",
+      "Për të shtuar dikë, gjeje te <strong>Personat që mund ta hapin</strong> dhe zgjidh <strong>Shto në projekt</strong>.",
+      "Për të hequr dikë, zgjidh <strong>Hiq nga projekti</strong> pranë emrit të tij. Një projekt duhet të mbajë të paktën një person."
+    ],
+    "after": [
+      "Çdokush i shtuar verifikon identitetin para se projekti të hapet për të. Dikush i shtuar në një projekt që nuk është verifikuar sheh vetëm një faqe që i kërkon të verifikojë identitetin.",
+      "Skeda <strong>Qasja</strong> te faqja kryesore e DeepTest tregon marrëveshjen e nënshkruar, identitetin tënd dhe çdo person në një projekt sigurie, me atë nëse është verifikuar."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Nuk është shqyrtuar ende",
+        "meaning": "Asnjë shqyrtim i depos së këtij projekti nuk ka funksionuar."
+      },
+      {
+        "term": "Duke u përgatitur",
+        "meaning": "DeepTest po e merr depon dhe po përcakton çfarë do të kontrollojë."
+      },
+      {
+        "term": "Duke u shqyrtuar",
+        "meaning": "Po zhvillohet një shqyrtim."
+      },
+      {
+        "term": "E përfunduar",
+        "meaning": "Shqyrtimi i fundit ka përfunduar."
+      },
+      {
+        "term": "Ka nevojë për ju",
+        "meaning": "Shqyrtimi u ndal dhe ka nevojë për diçka nga ti, për shembull qasje të re te depoja."
+      },
+      {
+        "term": "Ndaluar",
+        "meaning": "Shqyrtimi u ndal."
+      },
+      {
+        "term": "Dështoi",
+        "meaning": "Shqyrtimi nuk u përfundua."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "DeepTest vetëm e lexon depon. Nuk shtyn kurrë, nuk hap pull request dhe nuk ndryshon cilësimet. Kodi që lexon dërgohet te ofruesit e AI të emëruar në marrëveshje, dhe nuk dërgon asgjë te serverat e tua, përveç nëse organizata jote nënshkruan një autorizim të veçantë testimi.",
+      "Nessie e ruan token e qasjes të enkriptuar, dhe e përdor vetëm për të marrë kodin për shqyrtimet.",
+      "Vetëm anëtarët e një projekti sigurie i shohin gjetjet e tij, dhe secili duhet të jetë i verifikuar. Administratorët e ekipit dhe të organizatës jashtë projektit nuk mund t'i shohin. Gjetjet nuk shfaqen kurrë në kërkim, në <strong>Kanalet</strong> ose në projekte të tjera.",
+      "Stripe i mban fotot nga kontrolli i identitetit. Nessie njoftohet vetëm për rezultatin: emrin tënd të verifikuar dhe datën.",
+      "Projektet e sigurisë i përkasin ekipit të zgjedhur. Identiteti yt i verifikuar dhe marrëveshja e nënshkruar vlejnë për gjithë organizatën."
+    ]
+  }
+}

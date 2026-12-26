@@ -4,10 +4,10 @@ import { admittedT3Review } from '../../src/run/ticket-work-merged-pr.js'
 import { reviewTicket } from '../../src/run/dev-ticket-review.js'
 import { reviewBlocksDelivery, deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
 import assert from 'node:assert/strict'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { PublicationRejected, reconcilePublication, publishTicket, reconcilePull, verifiedTransfer } from '../../src/run/dev-ticket-pull-request.js'
-import { readWriter, type TicketWriter } from '../../src/run/dev-ticket-writer.js'
-import type { TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
+import { pullRequestMarker, readWriter, type TicketWriter } from '../../src/run/dev-ticket-writer.js'
+import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 
 function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
   const github = route.repository.provider === 'github'
@@ -53,12 +53,37 @@ function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
   return { request, state, url }
 }
 
+/** A stock session opens its own pull request and is seldom idle. Linking it never opens another. */
+async function checkWorkingSession(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, route: TicketWorkspace,
+  state: ReturnType<typeof fixtureHost>['state'], request: ReturnType<typeof fixtureHost>['request']) {
+  const input = { sessionId: writer.id, head: state.head }
+  const publish = async (on: TicketWorkspace) => publishTicket(db, (await readWriter(db, writer.id))!, link, input,
+    async () => [on], async () => {}, async () => request, true)
+  await assert.rejects(publish(route), /Wait for the writer/)
+  const where = { id: writer.id }
+  const { intent } = await db.devTicketWriter.findUniqueOrThrow({ where, select: { intent: true } })
+  const stock: TicketWorkspace = { ...route, isolation: 'stock' }
+  await db.devTicketWriter.update({ where, data: { intent: { ...intent as object, policy: digest(stock) } } })
+  await assert.rejects(publish(stock), /still working/)
+  assert.equal((await readWriter(db, writer.id))!.prAttemptAt, null)
+  const before = { ...state }
+  Object.assign(state, { hidden: false, body: pullRequestMarker(writer) })
+  assert.equal((await publish(stock)).number, 7)
+  assert.equal((await readWriter(db, writer.id))!.prNumber, 7)
+  assert.equal(state.posts, 0)
+  Object.assign(state, before)
+  await db.devTicketWriter.update({ where, data: { intent: intent as object, prNumber: null, prHead: null } })
+  await db.agentTicketWork.update({ where: { id: writer.workId },
+    data: { pullRequestUrl: null, lastPrState: null, prSeenAt: null, deliveryReceipt: Prisma.DbNull } })
+}
+
 export async function checkPublication(db: PrismaClient, writer: TicketWriter, route: TicketWorkspace) {
   const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: writer.id } })
   const { request, state, url } = fixtureHost(writer, route)
   const publish = async (head = 'a'.repeat(40), pullRequestUrl?: string) => publishTicket(db,
     (await readWriter(db, writer.id))!, link, { sessionId: writer.id, head, pullRequestUrl },
     async () => [route], async () => {}, async () => request)
+  await checkWorkingSession(db, writer, link, route, state, request)
   await assert.rejects(publish(undefined, url.replace('demo/app', 'demo/other')), /changed/)
   await assert.rejects(publish('b'.repeat(40)), /changed/)
   assert.equal(state.posts, 0)

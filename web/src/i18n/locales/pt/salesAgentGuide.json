@@ -48,7 +48,7 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
-      "O agente: <strong>Admin</strong> › <strong>Agentes</strong> › <strong>Partilhados</strong>, depois os separadores <strong>Acesso</strong> e <strong>Definições</strong>.",
+      "O agente: <strong>Admin</strong> › <strong>Agentes</strong> › <strong>Partilhados</strong>, depois o separador <strong>Sobre</strong>, e <strong>Avançado</strong> → <strong>Acesso</strong>.",
       "A fonte: <strong>Docs</strong>, a pasta com a sua lista, depois <strong>Partilha & definições</strong>.",
       "O canal: <strong>Admin</strong> › <strong>Clientes</strong>, depois a página do canal.",
       "O resultado: <strong>Clientes</strong> › <strong>Caixa de saída</strong> › <strong>Para rever</strong>, e os registos em <strong>Clientes</strong> › <strong>Contactos</strong> e <strong>Empresas</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Abra os <strong>Docs</strong> e a pasta que contém a lista e o documento da sua proposta.",
       "Abra <strong>Partilha & definições</strong>. Em <strong>Agentes com acesso</strong>, selecione o agente e aguarde até <strong>A guardar…</strong> desaparecer.",
-      "No separador <strong>Acesso</strong> do agente, verifique se as ferramentas <strong>Base de conhecimento</strong> e <strong>Spreadsheets</strong> estão ativas. Sem elas, o agente não consegue abrir a pasta que lhe foi dada."
+      "Em <strong>Avançado</strong> → <strong>Acesso</strong> do agente, confirme que as ferramentas <strong>Base de conhecimento</strong> e <strong>Spreadsheets</strong> estão ativas. Sem elas, o agente não consegue abrir a pasta que lhe foi dada."
     ],
     "after": [
       "Partilhe apenas a pasta que o trabalho precisa, e não um espaço inteiro. O agente só vê o que lhe partilhar."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Deixe-o pesquisar",
     "text": [
-      "No separador <strong>Acesso</strong> do agente, procure as ferramentas por <strong>web</strong> e ative <strong>Pesquisa na web</strong> e <strong>Obter da web</strong>. Isso basta para ler os sites das empresas, os diretórios e os registos públicos de empresas."
+      "Em <strong>Avançado</strong> → <strong>Acesso</strong> do agente, procure nas ferramentas por <strong>web</strong> e ative <strong>Pesquisa na web</strong> e <strong>Obter da web</strong>. Isso basta para ler sites de empresas, diretórios e registos públicos de empresas."
     ],
     "after": [
       "Um site que exija início de sessão, ou que não mostre o seu conteúdo a uma simples obtenção, precisa de um navegador. Isso é uma concessão separada de um proprietário ou administrador: veja <browsers>Agentes com navegador</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Deixe-o guardar o que encontra",
     "steps": [
-      "No separador <strong>Acesso</strong> do agente, encontre a secção <strong>DeepCRM</strong>.",
+      "Em <strong>Avançado</strong> → <strong>Acesso</strong> do agente, encontre a secção <strong>DeepCRM</strong>.",
       "Ative os grupos para ler registos e para criar e atualizar registos e notas. Deixe a eliminação desligada.",
       "Uma ferramenta marcada como <strong>Desativada até um proprietário ou administrador a conceder</strong> precisa que um deles a ative."
     ],

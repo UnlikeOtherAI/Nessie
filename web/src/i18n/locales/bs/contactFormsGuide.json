@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Kontakt formular omogućava ljudima da pišu vašem timu s vaše web stranice, iz aplikacije ili preko linka. Svaka poruka se čuva u Nessieju, pošiljalac se dodaje u vaš CRM i na listu samog formulara, a o njoj se može obavijestiti timski sandučić."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "<strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Kontakt formulari</strong> navodi formulare tima, s <strong>Novi kontakt formular</strong> na vrhu.",
+      "Svaki formular ima tri kartice: <strong>Formular</strong>, <strong>Dodaj na svoju web stranicu</strong> i <strong>Poruke</strong>.",
+      "Formular koji je aktivan na web stranici takođe se navodi pod <strong>Kanali</strong> dok je uključeno <strong>Prikaži pod Kanali</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Svi u timu mogu kreirati i mijenjati formulare tima.",
+      "Da vas obavještavaju o porukama e-poštom i da šalju marketinšku potvrdu, povežite timski sandučić. Pogledajte <email>Adrese kompanijske e-pošte</email>.",
+      "Da se pošiljaoci dodaju u vaš CRM, vašem timu treba njegov CRM. Bez njega, poruka se i dalje čuva. Pogledajte <crm>Kontakti i CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Napravite formular",
+    "steps": [
+      "Pritisnite <strong>Novi kontakt formular</strong>.",
+      "Dajte mu <strong>Naziv</strong> za vaš tim, izaberite <strong>Ljudi se pridružuju</strong> (vlastitu novu listu, ili listu drugog kontakt formulara) i <strong>Jezik</strong>, zatim pritisnite <strong>Kreiraj formular</strong>.",
+      "Na kartici <strong>Formular</strong> napišite što formular kaže: naslov, red ispod naslova, dugme i riječi prikazane nakon slanja. Prazna postavka koristi riječi prikazane sivo.",
+      "Podesite <strong>Polja</strong>. Izaberite <strong>Dodaj polje…</strong>, dajte svakom polju <strong>Oznaku</strong> i <strong>Vrstu</strong>, označite ga kao <strong>Obavezno</strong> ako mora biti popunjeno, i pomjerajte polja gore ili dolje.",
+      "Pod <strong>Obavijesti ovaj sandučić</strong>, izaberite ko dobija e-poštu za svaku poruku, ili ostavite <strong>Niko se ne obavještava e-poštom</strong>.",
+      "Pod <strong>Posjetilac se preusmjerava na</strong>, izaberite Nessiejevu stranicu zahvale ili stranicu na vašoj web stranici. Ovo važi kada vaša web stranica direktno šalje formular.",
+      "Provjerite <strong>Pregled</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Izaberite polja",
+    "text": [
+      "Ovo su vrste polja:"
+    ],
+    "items": [
+      "<strong>E-pošta</strong>, adresa e-pošte pošiljaoca.",
+      "<strong>Tekst</strong> i <strong>Poruka</strong>, jedan red ili duža bilješka.",
+      "<strong>Telefon</strong>.",
+      "<strong>Padajući meni</strong> i <strong>Radio dugmad</strong>, jedan izbor iz vaših opcija. Napišite jednu opciju po redu.",
+      "<strong>Polje za potvrdu</strong> i <strong>Više polja za potvrdu</strong>.",
+      "<strong>Polje za potvrdu marketinga</strong>, koje traži saglasnost za slanje marketinga."
+    ],
+    "after": [
+      "<strong>Sačuva se u</strong> imenuje polje CRM-a u koje se odgovor upisuje. Polje može biti i <strong>Čuva se samo uz poruku</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Tražite saglasnost za marketing",
+    "text": [
+      "Polje za marketinšku potvrdu nikada nije obavezno. Pisanje vama nije saglasnost za marketing, pa formular puni samo liste koje traže saglasnost.",
+      "Osoba koja označi polje dobija e-poštu za potvrdu. Kampanje za listu stižu joj tek kada pritisne njen link. Ako ga ne pritisne u roku od 30 dana, poruka prikazuje <strong>Nikada nije potvrđeno</strong>."
+    ]
+  },
+  "install": {
+    "title": "Dodajte formular na svoju web stranicu",
+    "steps": [
+      "Otvorite formular i izaberite <strong>Dodaj na svoju web stranicu</strong>.",
+      "Pod <strong>Kod za ugradnju</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite ga na svoju web stranicu tamo gdje formular treba da se pojavi.",
+      "Ili podijelite <strong>Link do formulara</strong>, koji otvara formular na zasebnoj stranici. Pogodan je za aplikaciju, poruku ili QR kod.",
+      "Ako posao radi programer ili asistent za kodiranje, pritisnite <strong>Kopiraj opis zadatka</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Šta posjetilac vidi",
+    "text": [
+      "Posjetilac popunjava vaša polja i pritisne vaše dugme. Formular tada umjesto polja prikazuje vaše riječi nakon slanja. Običan formular poslan s vaše web stranice šalje ih na Nessiejevu stranicu zahvale ili na stranicu koju ste izabrali.",
+      "Ako obavezno polje ostane prazno ili adresa e-pošte nije ispravna, formular to kaže. Ako mnogo poruka stigne s jedne adrese, traži da pokuša kasnije.",
+      "Da zaustavi botove, svaki formular ima skriveno polje-zamku, provjeru koju pregledač obavlja sam i ograničenja koliko često jedno mjesto može slati."
+    ]
+  },
+  "messages": {
+    "title": "Čitajte poruke",
+    "steps": [
+      "Otvorite formular i izaberite <strong>Poruke</strong>.",
+      "Pretražite, ili koristite <strong>Prikaži</strong> da navedete <strong>Sve</strong>, <strong>Nepročitano</strong> ili <strong>Tražili marketing</strong>.",
+      "Pritisnite poruku. Iz nje možete <strong>Odgovoriti e-poštom</strong>, <strong>Otvoriti zapis</strong> u CRM-u ili <strong>Obriši poruku</strong>."
+    ],
+    "after": [
+      "Brisanje poruke uklanja je za sve. Zapis u CRM-u i njegovo mjesto na listi ostaju.",
+      "E-pošta na timski sandučić navodi svaki odgovor, a odgovor na nju piše osobi."
+    ]
+  },
+  "words": {
+    "title": "Šta znače riječi",
+    "terms": [
+      {
+        "term": "Prima poruke",
+        "meaning": "Formular radi."
+      },
+      {
+        "term": "Ne prima poruke",
+        "meaning": "Lista formulara je obrisana. Izaberite drugu listu na kartici <strong>Formular</strong>."
+      },
+      {
+        "term": "Potvrda poslana",
+        "meaning": "Osoba je označila marketinško polje i još nije potvrdila."
+      },
+      {
+        "term": "Marketing potvrđen",
+        "meaning": "Osoba je potvrdila e-poštom."
+      },
+      {
+        "term": "Nikada nije potvrđeno",
+        "meaning": "Potvrda nije pritisnuta na vrijeme."
+      },
+      {
+        "term": "Privremena adresa",
+        "meaning": "Adresa dolazi od servisa za privremenu e-poštu."
+      },
+      {
+        "term": "Poslato neobično brzo",
+        "meaning": "Formular je popunjen brže nego što to obično čini osoba."
+      },
+      {
+        "term": "Poslato mnogo puta",
+        "meaning": "Ista adresa je ranije u zadnjih dan pisala na kontakt formulare tima."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Tim može imati do 50 kontakt formulara.",
+      "Odgovor u jednom redu može imati do 500 znakova, a poruka do 5.000.",
+      "Poruke se brišu nakon godinu dana. Zapisi u CRM-u ostaju.",
+      "Brisanje formulara zaustavlja ga na vašoj web stranici i njegovom linku, i briše njegove poruke. Ljudi koji su već na njegovoj listi ostaju tamo.",
+      "Da umjesto toga prikupljate prijave za newsletter, koristite formular za prijavu. Pogledajte <newsletters>Newsletteri</newsletters>."
+    ]
+  }
+}

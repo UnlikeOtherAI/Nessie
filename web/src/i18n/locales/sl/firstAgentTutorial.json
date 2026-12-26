@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Ustvarili boste agenta, ki za majhno kavarno piše opise na tabli, ga dodali v kanal in dobili prvi odgovor. Na koncu imate deljenega agenta, ki ga lahko vaša ekipa vpraša tudi jutri."
+    ],
+    "items": [
+      "Prijavljeni ste v svojo ekipo. Glejte <signIn>prijava v ekipo</signIn>.",
+      "Ste lastnik ali skrbnik organizacije, ker lahko samo oni dodajo agenta v kanal. Glejte <roles>ravni dostopa</roles>.",
+      "Imate kredite ali lasten model, na katerem bodo agenti delovali. Ustvarjanje agenta z Agent Designer porabi kredite. Glejte <billing>zaračunavanje</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Ustvarite agenta",
+    "steps": [
+      "Pritisnite <strong>Ustvari</strong> in izberite <strong>Agent</strong>. Nova stran agenta se odpre na zavihku <strong>Ustvari</strong>, poleg klepeta Agent Designer pa je prazen <strong>Osnutek</strong>.",
+      "V klepet vtipkajte naslednje in pritisnite <strong>Pošlji</strong>: „Poimenuj ga Menu writer. Piše opise na tabli za hrano v naši kavarni. Največ dva prijazna stavka, nikoli ne izmišlja sestavin. Deli ga z ekipo.“ Agent Designer izpolni <strong>Osnutek</strong>. Če vas kaj vpraša, odgovorite.",
+      "Preberite <strong>Osnutek</strong>. Na njem mora biti ime Menu writer in <strong>Deljeno z ekipo</strong>. Če piše <strong>Samo vi</strong>, prosite Agent Designer, naj agenta deli z ekipo.",
+      "Pritisnite <strong>Ustvari agenta</strong>. Odpre se vaš lasten pogovor z Menu writer."
+    ]
+  },
+  "add": {
+    "title": "2. Dodajte ga v kanal",
+    "steps": [
+      "Pritisnite <strong>Ustvari</strong> in izberite <strong>Kanal</strong>. V polje <strong>Ime</strong> vtipkajte <code>kitchen</code>, <strong>Vidnost</strong> pustite na <strong>Javno</strong> in pritisnite <strong>Ustvari kanal</strong>. Novi kanal se odpre.",
+      "V glavi kanala pritisnite <strong>Podrobnosti</strong> in izberite <strong>Agenti</strong>. Pod <strong>Dodaj v ta kanal</strong> pritisnite <strong>Dodaj</strong> ob Menu writer. To zahteva lastnika ali skrbnika organizacije. Menu writer se zdaj prikaže med agenti v kanalu."
+    ]
+  },
+  "ask": {
+    "title": "3. Vprašajte ga za nekaj",
+    "steps": [
+      "Vrnite se v pogovor #kitchen. V polje za sporočilo vtipkajte @, s seznama izberite Menu writer in dodajte: „Današnja juha je pečeni paradižnik z baziliko. Prosim, napišite vrstico za tablo.“ Pritisnite <strong>Pošlji sporočilo</strong>. Vaše sporočilo se prikaže z imenom Menu writer v njem.",
+      "Počakajte na odgovor. Prikaže se pod vašim sporočilom, bodisi v kanalu bodisi kot nit. Če je v niti, odprite odgovore pod vašim sporočilom. Videti bi morali en ali dva stavka o juhi."
+    ],
+    "after": [
+      "Če želite spremeniti besedilo, odgovorite pod odgovorom in znova omenite Menu writer, na primer: „@Menu writer krajše, prosim.“"
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Končali ste, ko je Menu writer odgovoril v #kitchen. Če nič ne prispe, preverite ti dve stvari."
+    ],
+    "items": [
+      "Menu writer ni v kanalu. Odprite <strong>Podrobnosti</strong>, nato <strong>Agenti</strong>, in ga dodajte. Če gumba <strong>Dodaj</strong> ni mogoče pritisniti, prosite lastnika ali skrbnika organizacije. Glejte <settings>nastavitve kanala</settings>.",
+      "Ime ste vtipkali ročno in ga niste izbrali s seznama, zato je navadno besedilo. Znova vtipkajte @, izberite Menu writer in pošljite sporočilo znova. Glejte <respond>kako agenti odgovarjajo</respond>."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<scheduled>Naj agent nekaj naredi po urniku</scheduled>.",
+      "<instructions>Spremenite, kaj mu je naročeno</instructions>.",
+      "<access>Izberite, kaj sme uporabljati</access>, na primer spletno iskanje ali vaše dokumente.",
+      "<conversations>Delajte z agenti v pogovorih in kanalih</conversations>."
+    ]
+  }
+}

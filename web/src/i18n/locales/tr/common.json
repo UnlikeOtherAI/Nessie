@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM ve müşteri kanalları"
         },
+        "teamFinance": {
+          "label": "Ekip finansı"
+        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Sektörler",
           "summary": "Kaçış odaları, restoranlar, mimarlar, inşaatçılar, bira fabrikaları ve daha fazlası."
-        },
-        "teamFinance": {
-          "label": "Ekip finansı"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Çözümler",
       "sales": "Satış departmanı",
       "crm": "CRM ve müşteri kanalları",
+      "teamFinance": "Ekip finansı",
       "softwareFactory": "Software Factory",
       "projectManagement": "Proje yönetimi",
       "localAi": "Kendi yapay zekâ modelleriniz",
@@ -161,8 +162,7 @@
       "support": "Müşteri desteği",
       "sharedDocuments": "Paylaşılan belgeler",
       "employees": "Dijital çalışanlar",
-      "industries": "Sektörler",
-      "teamFinance": "Ekip finansı"
+      "industries": "Sektörler"
     },
     "documentation": {
       "title": "Dokümantasyon"

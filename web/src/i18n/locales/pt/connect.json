@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Entre com a sua conta habitual da Nessie, escolha uma equipa e reveja as permissões que concede ao ChatGPT. Nessa equipa, pode pedir-lhe que encontre um projeto, atualize um pedido, liste e leia documentos, crie ou edite um rascunho de documento, edite uma folha de cálculo, procure a ficha de um cliente, leia as mensagens recebidas de clientes ou prepare um rascunho de newsletter. Também pode preparar uma mensagem de seguimento na caixa de saída ou procurar um canal ou um número de telefone que a equipa já utilize.",
     "dev": "Se conceder ao ChatGPT acesso de leitura à área Dev, pode consultar o estado de uma sessão de programação ou perguntar «Que máquina está a trabalhar em cada pedido?». Para iniciar ou alterar uma sessão, abra a Nessie.",
-    "limits": "A aplicação para o ChatGPT não pode enviar mensagens de prospeção, comprar números de telefone, efetuar pagamentos nem iniciar sessões de programação ou agentes. Para a ligar por conta própria, adicione um novo servidor personalizado no ChatGPT.",
+    "limits": "Os passos abaixo usam o endereço da aplicação Nessie para o ChatGPT, que termina em <code>/mcp/chatgpt</code> e oferece um conjunto mais curto de ferramentas: não pode enviar campanhas de contacto, comprar números de telefone, fazer pagamentos nem executar sessões de programação ou agentes. O endereço geral em <address>O endereço</address> é outro, para conectores personalizados, com todas as secções de ferramentas. Para ligar a aplicação ChatGPT, adicione um novo servidor personalizado no ChatGPT.",
     "steps": [
       "Abra <plugins>Plugins do ChatGPT</plugins>, selecione o botão de mais e depois <strong>Adicionar servidor MCP personalizado</strong>.",
       "Chame-lhe <strong>Nessie</strong> e, em <strong>Ligação</strong>, introduza <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "O que decide ao ligar",
     "intro": "No navegador, escolha sua equipe pelo nome da organização e pela imagem ou pelas iniciais da equipe. Em <strong>Conectar um programa</strong>, confira a conta, a equipe e o endereço de retorno. Continue apenas se você tiver acabado de iniciar a conexão nesse aplicativo.",
     "items": [
-      "<strong>O que pode fazer.</strong> Todas as permissões solicitadas estão selecionadas. Desmarque a opção para escolhê-las individualmente ou selecione todas e remova as que não quiser conceder. Publicar um documento nunca é uma permissão: a aplicação só pode pedir, e você aprova cada um.",
+      "<strong>O que pode fazer.</strong> Se a aplicação não pedir permissões de aprovação, <strong>Todas as permissões pedidas</strong> fica marcado. Desmarque-o para escolher as permissões uma a uma, a partir de uma lista vazia. Se a aplicação também pedir permissões de aprovação, essa caixa não aparece: cada permissão é listada, com as de aprovação desmarcadas e as restantes marcadas. <strong>Marcar todas</strong> e <strong>Limpar tudo</strong> alteram todas as permissões, exceto as de aprovação. Publicar um documento nunca é uma permissão: a aplicação só pode pedir, e aprova cada pedido.",
       "<strong>Quais equipes.</strong> Para conexões que oferecem uma escolha, comece com sua equipe atual ou selecione <strong>Todas as minhas equipes</strong>. Isso inclui equipes às quais você entrar mais tarde. O aplicativo funciona em uma equipe por vez e as regras de cada equipe se aplicam."
     ],
     "lifetime": "Uma ligação dura até a revogar, ou até a aplicação ficar 90 dias sem a usar. Cada vez que a aplicação a usa, os 90 dias recomeçam."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "O que pode fazer",
     "items": [
-      "<strong>Tickets:</strong> encontrar projetos e quadros, criar, editar e mover tickets, comentar, anexar ficheiros, ligar documentos que pode ler e gerir etiquetas, tipos de ticket e listas de verificação.",
+      "<strong>Projetos e tickets:</strong> encontrar projetos e quadros, criar, editar e mover tickets, comentar, anexar ficheiros, ligar documentos que pode ler, e gerir etiquetas, tipos de ticket e listas de verificação.",
       "<strong>Documentos:</strong> ler os seus espaços de conhecimento, redigir e editar documentos e spreadsheets, e pedir-lhe que publique um.",
-      "<strong>Clientes:</strong> leia conversas e contatos de clientes permitidos, gerencie conversas e listas e prepare newsletters ou contatos de prospecção. Respostas de clientes e envios de prospecção precisam de <strong>Enviar mensagens aos clientes</strong>. O envio de newsletters continua sendo feito por uma pessoa.",
-      "<strong>Agentes:</strong> consulte os agentes que pode ver e a forma como cada um está configurado. Com <strong>Criar e alterar agentes</strong>, também pode criar agentes e alterar os que tem permissão para editar."
+      "<strong>Tabelas:</strong> ler e alterar as tabelas da sua equipa e importar ou exportar ficheiros CSV ou Excel, quando as bases de dados da equipa estão ativas.",
+      "<strong>Correio:</strong> pesquisar e ler as caixas de correio que marcar, e organizar, criar rascunhos ou enviar apenas onde também o permitir.",
+      "<strong>Canais:</strong> ler e pesquisar as suas mensagens não lidas, tópicos e mensagens diretas, marcá-las como lidas e publicar mensagens em seu nome.",
+      "<strong>Calendário:</strong> ver quando as pessoas estão disponíveis, na medida em que o partilhem, alterar o seu próprio horário e ausências, e marcar reuniões e eventos do calendário do Nessie.",
+      "<strong>Clientes:</strong> ler e gerir as conversas, contactos, listas e canais permitidos e, com <strong>Enviar mensagens a clientes</strong>, enviar respostas, campanhas de contacto e newsletters, incluindo rascunhos preparados na Caixa de saída. Um e-mail de uma caixa de correio privada, ou com um documento ainda não partilhado, é algo que envia você mesmo.",
+      "<strong>Finanças:</strong> ler os registos e relatórios que as suas permissões de Finanças permitem e preparar registos e rascunhos de faturas, enquanto uma pessoa continua a importar extratos e a aprovar ações financeiras.",
+      "<strong>Aprovações:</strong> ver os pedidos que esperam por si e, se o permitir, aprová-los ou recusá-los em seu nome.",
+      "<strong>Agentes:</strong> ler os agentes que pode ver e como está configurado cada um e, com <strong>Criar e alterar agentes</strong>, também criar agentes e alterar os que pode editar.",
+      "<strong>Sessões de programação:</strong> ler as conversas de programação nos computadores ligados e, se o permitir, iniciar e controlar trabalho de programação.",
+      "<strong>Website:</strong> usar as páginas do website registado da sua equipa num navegador alojado."
     ],
     "phoneVerification": "Para verificar o seu número de telefone, abra a ligação fornecida pela aplicação e introduza o código recebido por SMS no Nessie.",
-    "start": "Inicie uma conversa com algo como «liste os meus projetos do Nessie»."
+    "start": "Inicie uma conversa com algo como «liste os meus projetos do Nessie».",
+    "sections": "O que uma aplicação pode alcançar depende também do seu próprio acesso e das partes do Nessie que tem na equipa. <sections>Domínios e secções de ferramentas</sections> lista cada secção e a permissão de que precisa."
   },
   "tools": {
     "heading": "Como uma aplicação encontra as ferramentas",

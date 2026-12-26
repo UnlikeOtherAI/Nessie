@@ -226,6 +226,16 @@
         "<strong>Diagnostika retrospektívy zo záznamov behov</strong><br/>Preskúmajte časté chyby nástrojov, opakované slučky pokusov a vplyv pravidiel pred a po",
         "<code>nessie_retro_run_traces</code>",
         "Čítanie<br/><code>coding_sessions_read</code>"
+      ],
+      [
+        "<strong>Kódovacie relácie</strong><br/>Čítajte relácie T3, spúšťajte a usporadúvajte vlákna a žiadajte import staršej histórie T3. Schvaľovanie, zápis a potvrdenie na počítači zostávajú na vás",
+        "<code>nessie_t3_catalog_http_orchestration_shellSnapshot</code><br/><code>nessie_coding_session_schema_get</code><br/><code>nessie_t3_session_rpc_orchestration_launchThread</code><br/><code>nessie_dev_thread_organize</code>, <code>nessie_dev_thread_group</code><br/><code>nessie_retained_import_issuers_list</code>, <code>nessie_retained_issuer_enrollment_request</code>, <code>nessie_retained_import_grants_list</code>",
+        "Čítanie / Zápis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Zostavy</strong><br/>Vypíšte zostavy tímu a prečítajte si jednu z nich. Zastaviť zostavu môže len ten, kto ju ovláda, na jej stránke v Nessie",
+        "<code>nessie_dev_builds_list</code><br/><code>nessie_dev_build_get</code>",
+        "Čítanie<br/><code>coding_sessions_read</code>"
       ]
     ],
     "recipeTitle": "Príklad: audit a doladenie projektu z Claude Code alebo Codex",

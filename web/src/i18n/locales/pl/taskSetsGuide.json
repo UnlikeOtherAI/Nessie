@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Do czego służą zadania wsadowe",
+    "text": [
+      "Zadanie wsadowe przechodzi przez listę pozycja po pozycji: sprawdza każdą firmę z arkusza albo podsumowuje każdy rekord w pliku. Jeden model wykonuje tę samą pracę dla każdej pozycji, a Nessie zachowuje wszystkie wyniki.",
+      "W menu funkcja nazywa się <strong>Zadania wsadowe</strong>. Na stronach każde zadanie nazywa się zestawem zadań. To jedno i to samo."
+    ]
+  },
+  "where": {
+    "title": "Gdzie je znaleźć",
+    "items": [
+      "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Zadania wsadowe</strong> → <strong>Nowy zestaw zadań</strong>.",
+      "W Dokumentach otwórz plik CSV, TSV, SQLite, JSON lub JSON Lines, a potem <strong>Więcej działań pliku</strong> → <strong>Przetwórz zadaniem wsadowym</strong>. Przy przesłanym skoroszycie Excel wybierz <strong>Przetwórz wiersze</strong>.",
+      "Otwórz zestaw zadań na liście, aby zobaczyć jego postęp i pozycje.",
+      "Aplikacje na telefon i tablet mają Zadania wsadowe także w sekcji Automatyzacje."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Potrzebujesz modelu, który wykona pracę: jednego z modeli twojej organizacji, jednego z twojego własnego planu modeli albo lokalnego modelu na komputerze połączonym z Nessie. Zobacz <models>Modele lokalne</models>.",
+      "Jeśli wejściem ma być plik, najpierw prześlij go do <documents>Dokumentów</documents>.",
+      "Zestaw zadań jest twój. Należy do wybranego zespołu, a tylko ty możesz go zobaczyć i uruchomić."
+    ]
+  },
+  "create": {
+    "title": "Utwórz zestaw zadań",
+    "steps": [
+      "Wybierz <strong>Nowy zestaw zadań</strong>.",
+      "Podaj <strong>Nazwę</strong> i <strong>Cel</strong>.",
+      "W sekcji <strong>Wspólne instrukcje</strong> napisz, co zrobić z każdą pozycją, jak ma wyglądać wynik i jak zapisać, że niczego nie znaleziono.",
+      "Wybierz przetwarzającego, wejście, wyjście i, jeśli chcesz, agenta, który przejmie wyniki później.",
+      "Wybierz <strong>Utwórz zestaw zadań</strong>. Zestaw zostaje zapisany jako <strong>Szkic</strong>; nic nie działa, dopóki go nie uruchomisz."
+    ],
+    "after": [
+      "Dopóki zestaw zadań nie jest ukończony, otwórz na jego stronie <strong>Edytuj zestaw zadań</strong>, aby go zmienić. Zmiany zapisują się od razu. Nie można edytować, gdy pozycja jest w toku, a plik wejściowy jest stały, gdy zestaw ma już pozycje."
+    ]
+  },
+  "processor": {
+    "title": "Wybierz, kto przetwarza każdą pozycję",
+    "terms": [
+      {
+        "term": "Model przetwarzający",
+        "meaning": "Model, który przechodzi przez pozycje. Model lokalny nigdy nie przełącza się na model w chmurze."
+      },
+      {
+        "term": "Narzędzia badawcze",
+        "meaning": "<strong>Bez wyszukiwania w sieci</strong> albo <strong>Skonfigurowane wyszukiwanie przetwarzającego</strong>. Model lokalny potrzebuje wyszukiwania Ollama ustawionego na swoim komputerze; bez tego zadanie zatrzymuje się i o tym informuje."
+      },
+      {
+        "term": "Równoległe żądania między zestawami zadań",
+        "meaning": "Każdy zestaw zadań przetwarza jedną pozycję naraz. To ogranicza, ile zestawów zadań jednocześnie korzysta z tego samego przetwarzającego. Domyślnie 1."
+      },
+      {
+        "term": "Maksymalna liczba prób na pozycję",
+        "meaning": "Ile razy nieudana pozycja jest ponawiana, zanim zestaw się zatrzyma. Domyślnie 3, najwięcej 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Wybierz wejście",
+    "text": [
+      "Wybierz plik w sekcji <strong>Plik wejściowy</strong> albo zostaw to pole puste i dodaj pozycje ręcznie. Zestaw używa wersji, którą wybrałeś, nawet jeśli plik zostanie później zmieniony."
+    ],
+    "terms": [
+      {
+        "term": "Format pliku",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON lub JSON Lines. Nessie wypełnia to sam na podstawie pliku; zmień, jeśli zgadł źle."
+      },
+      {
+        "term": "Arkusz, Tabela i Ścieżka rekordów",
+        "meaning": "Gdzie są rekordy: <strong>Arkusz</strong> w skoroszycie, <strong>Tabela</strong> w SQLite (wymagana) albo <strong>Ścieżka rekordów</strong> w JSON. Zostaw ścieżkę rekordów pustą, jeśli plik to lista na najwyższym poziomie."
+      },
+      {
+        "term": "Wiersz nagłówka, Pierwszy wiersz i Ostatni wiersz",
+        "meaning": "Wiersz z nazwami pól, zwykle 1, oraz zakres do przetworzenia. Zostaw pierwszy i ostatni wiersz puste, aby przetworzyć wszystko."
+      },
+      {
+        "term": "Pole klucza",
+        "meaning": "Opcjonalne. Pole, które identyfikuje każdy rekord, na przykład company_id."
+      },
+      {
+        "term": "Pola wejściowe",
+        "meaning": "Jakie pola dostaje każda pozycja, po jednym w wierszu, w postaci <code>nazwa = pole źródłowe lub numer kolumny</code>. Zostaw puste, aby dołączyć wszystkie."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Dodaj pozycje ręcznie",
+    "steps": [
+      "Utwórz zestaw zadań bez pliku wejściowego.",
+      "Na jego stronie wybierz <strong>Dodaj pozycję</strong>, dopóki zestaw jest jeszcze szkicem.",
+      "Napisz <strong>Instrukcje pozycji</strong>. Ustaw <strong>Typ wejścia</strong> na Tekst albo JSON i wypełnij <strong>Dane wejściowe</strong>, jeśli pozycja ich potrzebuje.",
+      "Jeśli pozycja opiera się na wcześniejszych, wybierz je w sekcji <strong>Dodaj warunek wstępny</strong>. Ich wyniki zostaną przekazane tej pozycji.",
+      "Wybierz <strong>Dodaj pozycję</strong>. Pozycje działają w kolejności pokazanej na liście."
+    ]
+  },
+  "output": {
+    "title": "Wybierz, dokąd trafią wyniki",
+    "text": [
+      "Każdy wynik zostaje zapisany w zestawie zadań. <strong>Zapisz wyniki jako</strong> decyduje, czy Nessie zapisze także plik."
+    ],
+    "terms": [
+      {
+        "term": "Wyniki w tym zestawie zadań",
+        "meaning": "Bez pliku. Otwórz każdą pozycję, aby przeczytać jej wynik."
+      },
+      {
+        "term": "Pliki w Dokumentach",
+        "meaning": "Plik <strong>Tekst</strong> albo <strong>JSON Lines</strong> w <strong>Folderze wyjściowym</strong>, który wybierzesz."
+      },
+      {
+        "term": "Nowy arkusz Excel",
+        "meaning": "Nowy skoroszyt w folderze wyjściowym. W sekcji <strong>Kolumny wyników</strong> wpisz jedną kolumnę w wierszu, w postaci <code>nazwa kolumny = pole wyniku</code>; model musi zwrócić te pola."
+      },
+      {
+        "term": "Zachowaj oryginalne kolumny",
+        "meaning": "Kopiuje każdy wiersz wejściowego Excela do nowego skoroszytu i dodaje kolumnę Status badania oraz twoje kolumny wyników. Wymaga arkusza i wiersza nagłówka. Inne arkusze, formatowanie i formuły nie są kopiowane, a twój plik się nie zmienia."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Przekaż wyniki agentowi",
+    "steps": [
+      "W sekcji <strong>Odbiorca (opcjonalnie)</strong> wybierz <strong>Agenta odbiorcę</strong>.",
+      "Wybierz <strong>Rozmowę odbiorcy</strong>, w której praca ma być kontynuowana.",
+      "Napisz <strong>Instrukcje odbiorcy</strong>. Gdy zestaw się skończy, agent dostanie wyniki razem z nimi."
+    ],
+    "after": [
+      "Strona zestawu pokazuje dostawę jako <strong>Nie wysłano</strong>, <strong>Oczekujące</strong>, <strong>Dostarczono</strong> albo <strong>Zablokowane</strong>. Jeśli jest zablokowana, sprawdź rozmowę i wybierz <strong>Ponów dostawę</strong>. Gotowe pozycje nie są uruchamiane ponownie. Sama obecność w rozmowie nie pozwala agentowi udostępnić tam danych, których nie widzą pozostali."
+    ]
+  },
+  "run": {
+    "title": "Uruchom, wstrzymaj i anuluj",
+    "steps": [
+      "Wybierz <strong>Rozpocznij przetwarzanie</strong>. Najpierw plik zostaje zaimportowany, potem pozycje działają jedna po drugiej.",
+      "Śledź licznik ukończonych pozycji. <strong>Otwórz bieżącą pozycję</strong> pokazuje tę, która działa teraz, a <strong>Odśwież</strong> wczytuje najnowszy stan.",
+      "Aby zatrzymać na chwilę, wybierz <strong>Wstrzymaj zestaw zadań</strong>. Bieżąca pozycja się zatrzymuje, a zestaw czeka. <strong>Wznów zestaw zadań</strong> prowadzi dalej i zachowuje gotowe wyniki.",
+      "Aby zatrzymać na dobre, wybierz <strong>Anuluj zestaw zadań</strong>. Anulowanego zestawu nie można wznowić."
+    ],
+    "after": [
+      "Po zakończeniu <strong>Otwórz zapisane wyjście</strong> otwiera plik, a <strong>Otwórz plik wejściowy</strong> i <strong>Otwórz rozmowę odbiorcy</strong> prowadzą do dwóch pozostałych końców."
+    ]
+  },
+  "items": {
+    "title": "Ponów lub pomiń pozycję",
+    "steps": [
+      "Otwórz pozycję w tabeli <strong>Pozycje</strong>. Pokazuje status, powód, liczbę prób, wejście i wynik.",
+      "Jeśli pozycja się nie udała albo czeka na warunek wstępny, wybierz <strong>Ponów pozycję</strong> albo <strong>Pomiń pozycję</strong>. Można to zrobić tylko z następną nieukończoną pozycją.",
+      "Po pominięciu zestaw zostaje wstrzymany. Wybierz <strong>Wznów zestaw zadań</strong>."
+    ],
+    "after": [
+      "Możesz zmienić instrukcje, wejście i warunki wstępne pozycji, która nie została ukończona. Pozycja, której warunek wstępny został pominięty, pozostaje zablokowana, dopóki nie zmienisz jej warunków."
+    ]
+  },
+  "attention": {
+    "title": "Gdy zestaw wymaga uwagi",
+    "text": [
+      "Strona zestawu pokazuje powód. Napraw go, a potem wznów zestaw albo ponów pozycję."
+    ],
+    "terms": [
+      {
+        "term": "Przetwarzający",
+        "meaning": "Jest offline, wstrzymany albo nie ma wolnych miejsc; jego połączenie lub uprawnienie się zmieniło; albo nie mógł dokończyć pozycji. Uruchom albo wznów komputer, połącz ponownie model lub subskrypcję albo wybierz przetwarzającego jeszcze raz. Przetwarzający lokalny, który jest offline ponad 30 minut, wywołuje alert."
+      },
+      {
+        "term": "Urządzenie nie może potwierdzić, że generowanie się zatrzymało",
+        "meaning": "Zwolnij zajęte miejsce na tym komputerze, zanim cokolwiek tam ruszy."
+      },
+      {
+        "term": "Ta pozycja nie mieści się w kontekście wybranego modelu",
+        "meaning": "Wybierz mniej pól albo model z większym kontekstem. Nessie nie skraca wejścia."
+      },
+      {
+        "term": "Model powtórzył te same kroki albo poprosił o narzędzie, którego nie może użyć",
+        "meaning": "Sprawdź instrukcje i ustawienie badania, a potem ponów albo pomiń pozycję."
+      },
+      {
+        "term": "Wynik ostatniego żądania przepadł",
+        "meaning": "Model mógł już wykonać pracę. Ponów tylko wtedy, gdy ponowne uruchomienie pozycji jest bezpieczne."
+      },
+      {
+        "term": "Ta pozycja osiągnęła limit prób",
+        "meaning": "Przeczytaj pozycję, a potem ją ponów albo pomiń."
+      },
+      {
+        "term": "Wyszukiwanie Ollama",
+        "meaning": "Ustaw je na komputerze albo zastąp odrzucone poświadczenie. Jeśli limit został wyczerpany, poczekaj na jego odnowienie. Jeśli odpowiedź jest zbyt duża, zadaj węższe pytanie."
+      },
+      {
+        "term": "Wynik nie pasuje do arkusza",
+        "meaning": "Wynik nie jest poprawnym JSON, brakuje mapowanego pola albo wartość jest za długa dla komórki Excela. Zmień instrukcje lub mapowanie albo zapisz jako JSON Lines, a potem ponów."
+      },
+      {
+        "term": "Wejście lub wyjście jest niedostępne albo zmienione",
+        "meaning": "Przywróć swój dostęp lub plik. Jeśli sam plik się zmienił, utwórz nowy zestaw z wybranej wersji. Jeśli folder wyjściowy zniknął, wybierz inny."
+      },
+      {
+        "term": "Nie udało się dotrzeć do odbiorcy",
+        "meaning": "Wyniki są zapisane. Sprawdź rozmowę agenta i jego uprawnienie do ich odczytu, a potem ponów dostawę."
+      },
+      {
+        "term": "Twój dostęp wymaga ponownej autoryzacji",
+        "meaning": "Przywróć swój dostęp do organizacji i do wejścia, a potem ponów."
+      },
+      {
+        "term": "Poproś administratora o przejrzenie tego zestawu",
+        "meaning": "Nie udało się zweryfikować rekordu ani uprawnienia. Administrator organizacji musi na to spojrzeć."
+      }
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Status zestawu",
+        "meaning": "<strong>Szkic</strong>, <strong>Importowanie</strong>, <strong>Gotowe</strong>, <strong>Przetwarzanie</strong>, <strong>Oczekuje</strong> (na wolne miejsce albo komputer), <strong>Wstrzymane</strong>, <strong>Wymaga uwagi</strong>, <strong>Ukończona</strong> albo <strong>Anulowany</strong>."
+      },
+      {
+        "term": "Status pozycji",
+        "meaning": "<strong>Oczekujące</strong>, <strong>Przetwarzanie</strong>, <strong>Ukończona</strong>, <strong>Niepowodzenie</strong>, <strong>Pominięto</strong> albo <strong>Oczekuje na warunek wstępny</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Tymczasowe oczekiwanie na komputer albo wolne miejsce nie zużywa prób.",
+      "Cele wydatków nigdy nie zatrzymują następnej pozycji ani nie zmieniają modelu. Zużycie nadal jest zapisywane, a dostawca bez kredytu nie może odpowiedzieć.",
+      "Do stałej serii różnych kroków użyj <workflows>przepływu pracy</workflows>."
+    ]
+  }
+}

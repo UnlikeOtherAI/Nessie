@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Paned oma veebisaidile vestlusmulli, lased agendil vastata külastajale sinu enda märkmete põhjal, seejärel võtad vestluse üle ja vastad ise. Sul on üks toimiv kanal, mille sõnumid jõuavad postkasti Kliendid. Näites on kohvik nimega Juniper Café."
+    ],
+    "items": [
+      "Veebisait, mida saad muuta, või keegi, kes suudab sinna kleepida ühe koodirea.",
+      "Ruum jaotises Dokumendid, mille <strong>Nähtavus</strong> on seatud väärtusele <strong>Organisatsioon</strong> ja milles on avaldatud leht sinu lahtiolekuaegadega. Vaata <space>Loo ruum</space> ja <publish>Kirjuta ja avalda</publish>.",
+      "Ülejäänud sammud võib teha iga meeskonnaliige."
+    ]
+  },
+  "create": {
+    "title": "1. Loo vestlus",
+    "steps": [
+      "Ava <strong>Kliendid</strong> ja vajuta postkasti <strong>Postkast</strong> kõrval nuppu <strong>+</strong>. Avaneb dialoog <strong>Lisa kanal</strong>.",
+      "Valiku <strong>Veebilehe vestlus</strong> juures vajuta <strong>Lisa veebilehe vestlus</strong>. Lühike vorm asendab kanalite loendi.",
+      "Anna sellele nimi <strong>Juniper Café website</strong>, sisesta oma veebisaidi aadress väljale <strong>Millise veebisaidi jaoks see on?</strong> ja vajuta <strong>Loo</strong>. Kirjuta aadress täpselt nii, nagu külastajad seda näevad, ilma https://-ita, sest www.juniper.example ja juniper.example loetakse kahe saidina. Vestluse kujundusleht avaneb eelvaatega."
+    ]
+  },
+  "agent": {
+    "title": "2. Lase agendil vastata",
+    "text": [
+      "Nessiel on sisseehitatud agent Support. See vastab ainult kaustadest, mille sellele annad, ja annab vestluse üle sinu meeskonnale, kui vastust seal pole."
+    ],
+    "steps": [
+      "Jaotises <strong>Kes vastavad</strong> vajuta <strong>Lase Supportil vastata automaatselt</strong>. Support ilmub rubriiki <strong>Agendid</strong> rolliga <strong>Vastab automaatselt</strong>.",
+      "Jaotises <strong>Vastused nendest kaustadest</strong> vali oma ruum jaotisest <strong>Lisa kaust</strong>. Selle nimi ilmub loendi kohale."
+    ]
+  },
+  "install": {
+    "title": "3. Pane see oma veebisaidile",
+    "steps": [
+      "Jaotises <strong>Pane see oma veebisaidile</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi rida enne lõpetavat body-silti oma saidile, seejärel avalda sait. Seda võib sinu eest teha, kes saiti haldab.",
+      "Ava oma veebisait, klõpsa vestlusmullil ja saada <strong>Are you open on Sunday?</strong>. Supporti vastus ilmub vestlusesse ja kujunduslehe olek muutub, teatades, et vestlus on sinu saidil aktiivne."
+    ]
+  },
+  "answer": {
+    "title": "4. Vasta ise",
+    "steps": [
+      "Ava <strong>Kliendid</strong> › <strong>Postkast</strong> › <strong>Määramata</strong> ja ava vestlus. Vestluse ülaosas olev rida ütleb, et automaatvastused on sisse lülitatud.",
+      "Vajuta <strong>Take over</strong>. Agent lõpetab selles vestluses vastamise.",
+      "Jaotises <strong>Vasta</strong> kirjuta <strong>Jah, pühapäeval oleme lahti üheksast kaheni.</strong> ja vajuta <strong>Saada</strong>. Külastaja näeb sinu sõnumit vestluses sinu veebisaidil."
+    ],
+    "after": [
+      "Vestluse tagasi andmiseks Supportile vajuta <strong>Jätka automaatvastuseid</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, kas see töötas",
+    "text": [
+      "Külastaja küsimus, agendi vastus ja sinu vastus on kõik ühes vestluses rubriigis <strong>Postkast</strong>. Kui midagi puudub:"
+    ],
+    "items": [
+      "<strong>Veebisaidil ei ole mullit.</strong> Jaotises <strong>Hoia see alles</strong> olev aadress peab saidiga täpselt kattuma. Kui leht keeldutakse, nimetab kujundusleht selle ja pakub nuppu selle lisamiseks. <website>Pane vestlus oma veebisaidile</website> sisaldab rohkem.",
+      "<strong>Supportilt ei tule vastust.</strong> Kujunduslehe olek ütleb, millal kausta ei ole valitud või ükski agent ei vasta. Kontrolli, et sinu ruumi leht on avaldatud, et Nessie saaks seda otsida."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<services>Kes saavad vastata ja mida agendid tohivad teha</services>",
+      "<inbox>Määra, lahenda ja kirjuta vestlusi</inbox>",
+      "<crm>Pea arvestust inimeste üle, kes kirjutavad</crm>",
+      "<outreach>Saada üks sõnum kontaktide nimekirjale</outreach>"
+    ]
+  }
+}

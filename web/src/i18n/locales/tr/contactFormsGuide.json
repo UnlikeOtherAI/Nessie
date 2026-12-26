@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Bir iletişim formu, insanların web sitenizden, bir uygulamadan ya da bir bağlantıdan ekibinize yazmasını sağlar. Her mesaj Nessie’de tutulur, gönderen CRM’inize ve formun kendi listesine eklenir ve bir ekip posta kutusuna haber verilebilir."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kişiler</strong> › <strong>İletişim formları</strong>, ekibin formlarını listeler; en üstte <strong>Yeni iletişim formu</strong> bulunur.",
+      "Her formun üç sekmesi vardır: <strong>Form</strong>, <strong>Sitenize ekleyin</strong> ve <strong>Mesajlar</strong>.",
+      "Bir web sitesinde yayında olan form, <strong>Kanallar altında göster</strong> açıkken <strong>Kanallar</strong> altında da listelenir."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Ekipteki herkes ekibin formlarını oluşturabilir ve değiştirebilir.",
+      "Mesajlardan e-postayla haberdar olmak ve pazarlama onay mesajını göndermek için bir ekip posta kutusu bağlayın. Bkz. <email>Şirket e-posta adresleri</email>.",
+      "Gönderenlerin CRM’inize eklenmesi için ekibinizin CRM’i olmalıdır. Olmadan mesaj yine de saklanır. Bkz. <crm>Kişiler ve CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Bir form oluşturun",
+    "steps": [
+      "<strong>Yeni iletişim formu</strong> düğmesine basın.",
+      "Ekibiniz için bir <strong>Ad</strong> verin, <strong>Katılan kişiler</strong> seçeneğini (kendi yeni listesi ya da başka bir iletişim formunun listesi) ve <strong>Dil</strong>’i seçin, ardından <strong>Form oluştur</strong> düğmesine basın.",
+      "<strong>Form</strong> sekmesinde formun ne dediğini yazın: başlık, başlığın altındaki satır, düğme ve gönderimden sonra gösterilen sözler. Boş bir ayar, gri renkte gösterilen sözleri kullanır.",
+      "<strong>Alanlar</strong>’ı ayarlayın. <strong>Alan ekle…</strong> seçeneğini seçin, her alana bir <strong>Etiket</strong> ve <strong>Tür</strong> verin, yanıtlanması gerekiyorsa <strong>Zorunlu</strong> olarak işaretleyin ve alanları yukarı ya da aşağı taşıyın.",
+      "<strong>Bu posta kutusuna bildir</strong> altında her mesaj için kimin e-posta alacağını seçin ya da <strong>Kimseye e-posta gönderilmez</strong> seçeneğini bırakın.",
+      "<strong>Açılan sayfa</strong> altında Nessie’nin teşekkür sayfasını ya da sitenizdeki bir sayfayı seçin. Bu, sitenizin formu doğrudan gönderdiğinde geçerlidir.",
+      "<strong>Önizleme</strong>’yi kontrol edin."
+    ]
+  },
+  "fields": {
+    "title": "Alanları seçin",
+    "text": [
+      "Alan türleri şunlardır:"
+    ],
+    "items": [
+      "<strong>E-posta</strong>, gönderenin e-posta adresi.",
+      "<strong>Metin</strong> ve <strong>Mesaj</strong>, tek satır ya da daha uzun bir not.",
+      "<strong>Telefon</strong>.",
+      "<strong>Açılır liste</strong> ve <strong>Radyo düğmeleri</strong>, seçenekleriniz arasından tek bir seçim. Her satıra bir seçenek yazın.",
+      "<strong>Onay kutusu</strong> ve <strong>Birden fazla onay kutusu</strong>.",
+      "<strong>Pazarlama onay kutusu</strong>, pazarlama mesajı göndermek için izin ister."
+    ],
+    "after": [
+      "<strong>Kaydedildiği yer</strong>, bir yanıtın yazıldığı CRM alanının adını gösterir. Bir alan ayrıca <strong>Yalnızca mesajla birlikte saklanır</strong> olarak da ayarlanabilir."
+    ]
+  },
+  "consent": {
+    "title": "Pazarlama izni isteyin",
+    "text": [
+      "Pazarlama onay kutusu hiçbir zaman zorunlu değildir. Size yazmak pazarlamaya onay vermek anlamına gelmez; bu yüzden form yalnızca izin gerektiren listeleri doldurur.",
+      "Onay kutusunu işaretleyen kişi bir onay e-postası alır. Listeye yönelik kampanyalar, ancak bağlantısına bastıktan sonra ona ulaşır. 30 gün içinde basmazlarsa mesaj <strong>Hiç onaylanmadı</strong> gösterir."
+    ]
+  },
+  "install": {
+    "title": "Formu web sitenize ekleyin",
+    "steps": [
+      "Formu açın ve <strong>Sitenize ekleyin</strong> seçeneğini seçin.",
+      "<strong>Gömme kodu</strong> altında <strong>Kodu kopyala</strong> düğmesine basın ve formun görünmesini istediğiniz yere web sitenize yapıştırın.",
+      "Ya da formun kendi sayfasında açılan <strong>Formun bağlantısı</strong>nı paylaşın. Bir uygulama, bir mesaj ya da bir QR kodu için uygundur.",
+      "İşi bir geliştirici ya da kodlama asistanı yapıyorsa <strong>Brifi kopyala</strong> düğmesine basın."
+    ]
+  },
+  "visitor": {
+    "title": "Ziyaretçinin gördükleri",
+    "text": [
+      "Ziyaretçi alanlarınızı doldurur ve düğmenize basar. Form, gönderimden sonra alanlar yerine sizin sözlerinizi gösterir. Kendi sitenizden gönderilen düz bir form, ziyaretçiyi Nessie’nin teşekkür sayfasına ya da seçtiğiniz sayfaya gönderir.",
+      "Zorunlu bir alan boşsa ya da e-posta adresi geçerli değilse form bunu söyler. Tek bir adresten çok fazla mesaj gelirse, daha sonra tekrar denemesi istenir.",
+      "Botları durdurmak için her formda gizli bir tuzak alanı, tarayıcının kendiliğinden yaptığı bir kontrol ve bir yerden ne sıklıkta gönderilebileceğine dair sınırlar bulunur."
+    ]
+  },
+  "messages": {
+    "title": "Mesajları okuyun",
+    "steps": [
+      "Formu açın ve <strong>Mesajlar</strong> seçeneğini seçin.",
+      "Arama yapın ya da <strong>Tümü</strong>, <strong>Okunmamış</strong> ya da <strong>Pazarlama istedi</strong> listelemek için <strong>Göster</strong>’i kullanın.",
+      "Bir mesaja basın. Buradan <strong>E-postayla yanıtla</strong>, CRM’de <strong>Kaydı aç</strong> ya da <strong>İletiyi sil</strong> seçeneklerini kullanabilirsiniz."
+    ],
+    "after": [
+      "Bir mesajı silmek onu herkes için kaldırır. CRM kaydı ve listedeki yeri kalır.",
+      "Ekip posta kutunuza giden e-posta her yanıtı listeler ve buna yanıt vermek kişiye yazar."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Mesaj alınıyor",
+        "meaning": "Form çalışıyor."
+      },
+      {
+        "term": "Mesaj alınmıyor",
+        "meaning": "Formun listesi silindi. <strong>Form</strong> sekmesinde başka bir liste seçin."
+      },
+      {
+        "term": "Onay gönderildi",
+        "meaning": "Kişi pazarlama kutusunu işaretledi ve henüz onaylamadı."
+      },
+      {
+        "term": "Pazarlama onaylandı",
+        "meaning": "Kişi e-postayla onayladı."
+      },
+      {
+        "term": "Hiç onaylanmadı",
+        "meaning": "Onay zamanında basılmadı."
+      },
+      {
+        "term": "Geçici adres",
+        "meaning": "Adres geçici bir e-posta hizmetinden geliyor."
+      },
+      {
+        "term": "Olağandışı hızlı gönderildi",
+        "meaning": "Form, bir kişinin normalde doldurduğundan daha hızlı dolduruldu."
+      },
+      {
+        "term": "Birçok kez gönderildi",
+        "meaning": "Aynı adres son bir gün içinde ekibin iletişim formlarına daha önce de yazdı."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir ekip en fazla 50 iletişim formuna sahip olabilir.",
+      "Tek satırlık bir yanıt en fazla 500 karakter, bir mesaj en fazla 5,000 karakter olabilir.",
+      "Mesajlar bir yıl sonra silinir. CRM kayıtları kalır.",
+      "Bir formu silmek, web sitenizdeki ve bağlantısındaki yayını durdurur ve mesajlarını siler. Listesine zaten eklenmiş kişiler orada kalır.",
+      "Bunun yerine bülten kayıt formu toplamak için bkz. <newsletters>Bültenler</newsletters>."
+    ]
+  }
+}

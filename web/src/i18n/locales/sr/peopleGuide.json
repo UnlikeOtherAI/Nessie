@@ -56,7 +56,7 @@
       "title": "Gde to pronaći",
       "items": [
         "<strong>Admin</strong> u levoj traci → <strong>Ljudi</strong>.",
-        "<strong>Admin</strong> → <strong>Pregled</strong>: kada čekaju pozivnice, njihov red otvara Ljude na kartici <strong>Pozivnice na čekanju</strong>."
+        "<strong>Admin</strong> → <strong>Osobe</strong> → <strong>Pregled</strong> pod <strong>Ljudi i organizacija</strong>: kada čekaju pozivnice, njihov red otvara Ljude na <strong>Pozivnice na čekanju</strong>."
       ],
       "after": [
         "Stranica uvek prikazuje tim u kojem radite. Da biste videli ljude drugog tima, prebacite se na taj tim preko prebacivača timova i ponovo otvorite Ljude."
@@ -142,6 +142,8 @@
       "items": [
         "<strong>Vlasnik</strong> i <strong>Administrator</strong> upravljačke su uloge. Vlasnici i administratori organizacije mogu upravljati organizacijom i, za hosting plaćanje, njezinim plaćanjima. Uloga upravljanja timom primjenjuje se na taj tim.",
         "<strong>Član</strong> je uobičajena uloga za osobu koja radi u timu. <strong>Pregledavatelj</strong>, ako je ponuđen, daje ograničeniji pristup.",
+        "Vlasnici i administratori organizacije imaju iste dozvole za upravljanje. Samo vlasnik može da <handOver>preda vlasništvo</handOver>. Vlasnik se na uobičajen način ne može ukloniti, deaktivirati niti dobiti drugu ulogu.",
+        "<strong>Gost</strong> je neko izvan tima ko radi samo na izabranim projektima. Pogledajte <guests>Pozovite gosta</guests>.",
         "Timovi <strong>za cijelu organizaciju</strong> uključuju sve osobe u organizaciji, uključujući buduće članove. Njihovi vlasnici i administratori dolaze iz organizacije pa Osobe nemaju zaseban spisak članstva za taj tim."
       ],
       "after": [
@@ -377,8 +379,95 @@
     },
     "enterprise": {
       "title": "Сопствена адреса тима",
+      "text": [
+        "Vlasnici i administratori organizacije mogu da usmere domen koji poseduju na jedan tim, na Nessie-ju koji prijavljuje ljude preko UnlikeOtherAI. Pogledajte <ownAddress>Koristite sopstvenu adresu tima</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemi sa prijavom",
+      "text": [
+        "Kada vas Nessie odjavi ili vas ne pusti unutra, poruka kaže zašto."
+      ],
+      "terms": [
+        {
+          "term": "Ovaj uređaj je odjavljen",
+          "meaning": "Neko je završio ovu sesiju, možda vi sa drugog uređaja. Prijavite se ponovo. Pogledajte <sessions>Odjavite uređaj</sessions>."
+        },
+        {
+          "term": "Nismo mogli da potvrdimo vaš pristup ovom timu",
+          "meaning": "Servis za prijavu nije mogao da potvrdi vaš pristup. Prijavite se ponovo."
+        },
+        {
+          "term": "Vaš pristup ovoj organizaciji je isključen",
+          "meaning": "Zamolite nekog od njenih vlasnika ili administratora da ga ponovo uključi, ili se prijavite drugim nalogom."
+        },
+        {
+          "term": "Više niste član ove organizacije",
+          "meaning": "Vaš servis za prijavu vas više ne navodi kao člana. Zamolite vlasnika ili administratora organizacije."
+        },
+        {
+          "term": "Prijava je otkazana ili je istekla",
+          "meaning": "Počnite ponovo da se prijavljujete."
+        },
+        {
+          "term": "Pristup ovom timu nije odobren",
+          "meaning": "Zamolite administratora tima."
+        },
+        {
+          "term": "Trenutno ne možemo da proverimo pristup timu, ili servis za prijavu nije odgovorio",
+          "meaning": "Sačekajte malo i pokušajte ponovo."
+        },
+        {
+          "term": "Ovaj tim zahteva još jednu proveru prijave",
+          "meaning": "Prijavite se ponovo za taj tim."
+        },
+        {
+          "term": "Više niste prijavljeni na ovom uređaju",
+          "meaning": "Dodajte nalog ponovo pomoću <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Ako poruka kaže da aplikacija ne može da završi prijavu za vašu organizaciju, otvorite link za prijavu vaše organizacije u veb pregledaču."
+      ]
+    },
+    "approval": {
+      "title": "Pozivnice koje čekaju odobrenje",
+      "text": [
+        "Neke organizacije zahtevaju da administrator odobri pozivnicu. Tada se prikazuje <strong>Čeka odobrenje administratora organizacije.</strong> i ne može se ponovo poslati niti otkazati iz Nessie-ja.",
+        "Odobrenje se daje kod vašeg provajdera za prijavu, a ne u Nessie-ju. Stranica <strong>Pregled</strong> pokazuje koliko pozivnica čeka na to."
+      ]
+    },
+    "handOver": {
+      "title": "Predaj vlasništvo",
+      "text": [
+        "Ovo može da uradi samo vlasnik, i to samo aktivnoj osobi."
+      ],
       "steps": [
-        "У одељку Admin → Enterprise сачувајте домен, додајте приказане DNS записе и проверите DNS. Првобитна адреса тима и даље ради."
+        "Otvorite <strong>Admin</strong> → <strong>Osobe</strong> → <strong>Svi u organizaciji</strong>.",
+        "Otvorite osobu koja će postati vlasnik i pritisnite <strong>Predaj vlasništvo</strong>.",
+        "Pročitajte pitanje i ponovo pritisnite <strong>Predaj vlasništvo</strong>."
+      ],
+      "after": [
+        "Ta osoba postaje vlasnik organizacije. Vi postajete <strong>Admin</strong> i zadržavate isti pristup za upravljanje."
+      ]
+    },
+    "notConnected": {
+      "title": "Tim koji nije povezan",
+      "text": [
+        "Ako tim više nije povezan sa vašim provajderom za prijavu, njegovi članovi se ne mogu navesti i tim se ne može otvoriti. Ponovna prijava ne pomaže.",
+        "U Nessie-ju ne postoji dugme za ponovno povezivanje. Administrator mora ponovo da napravi tim kod vašeg provajdera za prijavu."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Upravljajte automatskim pristupom",
+      "items": [
+        "Isključite <strong>Dodaj ljude automatski</strong> da biste odjednom pauzirali sve domene. Potvrdite sa <strong>Pauziraj dodavanje ljudi</strong>.",
+        "Domen prikazuje <strong>Čeka se DNS</strong>, <strong>Potvrđen — još nije uključen</strong>, <strong>Uključeno</strong>, <strong>Pauzirano</strong> ili <strong>Oslobođeno</strong>. Lični provajderi e-pošte ne mogu se koristiti, a svaki poddomen se potvrđuje posebno.",
+        "Ako DNS zapis više ne radi, pritisnite <strong>Izdaj novi zapis</strong>.",
+        "Pritisnite <strong>Dodaj ljude koji su već tu</strong> da dodate odgovarajuće ljude koji su se ranije pridružili. Pokretanje pokazuje koliko je proverenih, uparenih, dodatih, koliko ih već ima pristup ili je neuspelo. <strong>Zaustavi dodavanje</strong> ga završava, a <strong>Pokreni ponovo</strong> ga ponavlja.",
+        "Ako vaš provajder za prijavu više ne prihvata administratora koji je podesio domen, pritisnite <strong>Ponovo autorizuj</strong>, pa naziv tima.",
+        "<strong>Ukloni domen</strong> zaustavlja pravilo. Ljudi zadržavaju pristup, a domen možete ponovo dodati.",
+        "Administrator jednog tima može uključiti <strong>Dodaj ljude sa ovog domena u ovaj tim</strong>."
       ]
     }
   }

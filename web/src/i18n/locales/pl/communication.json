@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanały.</strong> Publiczne, do których może dołączyć każdy z zespołu, i chronione, które otwierają tylko ich członkowie.",
       "<strong>Wątki.</strong> Odpowiedzi są pod wiadomością, na którą odpowiadają, z własnym licznikiem nieprzeczytanych, więc główny czat pozostaje czytelny.",
-      "<strong>Wiadomości prywatne.</strong> Pisz do jednej osoby lub małej grupy i zamień rozmowę w grupę, gdy ma dołączyć ktoś jeszcze.",
+      "<strong>Wiadomości prywatne.</strong> Pisz do jednej osoby lub niewielkiej grupy. Aby dołączyć więcej osób, utwórz kanał.",
       "<strong>Wzmianki i powiadomienia.</strong> Wspomnij osobę lub agenta. Liczniki nieprzeczytanych i dzwonek pokazują, co czeka, a wzmianka dociera na komputer lub telefon jako powiadomienie.",
       "<strong>Pliki.</strong> Wrzuć plik do wiadomości. Każda rozmowa trzyma swoje pliki na jednej karcie, a jedno naciśnięcie zapisuje plik w Dokumentach.",
       "<strong>Reakcje, edycje i wyszukiwanie.</strong> Reaguj emoji, edytuj lub usuwaj to, co napisałeś, i szukaj w wiadomościach kanału.",
-      "<strong>Rozmowy.</strong> Rozpocznij rozmowę głosową z poziomu czatu, a urządzenia osób w nim zadzwonią jak telefon. Sama rozmowa odbywa się w usłudze spotkań, z której korzysta twój zespół, na przykład Google Meet lub Jitsi.",
+      "<strong>Rozmowy.</strong> Rozpocznij rozmowę z konwersacji, a zadzwoni ona do osób w niej uczestniczących. Sama rozmowa przebiega w usłudze spotkań, której używa Twój zespół, na przykład Google Meet, Jitsi lub Microsoft Teams.",
       "<strong>Webhooki.</strong> Twoje inne systemy mogą pisać na kanał: build zakończony, przyszło zamówienie."
     ]
   },

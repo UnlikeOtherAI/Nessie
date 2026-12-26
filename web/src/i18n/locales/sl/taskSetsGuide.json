@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Čemu služijo paketna opravila",
+    "text": [
+      "Paketno opravilo obdeluje seznam po eno postavko naenkrat: raziskuje vsako podjetje v preglednici ali povzema vsak zapis v datoteki. En model opravi isto delo za vsako postavko, Nessie pa hrani vsak rezultat.",
+      "Meni imenuje funkcijo <strong>Paketna opravila</strong>. Njene strani vsako imenujejo nabor opravil. To je isto."
+    ]
+  },
+  "where": {
+    "title": "Kje jih najdete",
+    "items": [
+      "<strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Paketna opravila</strong> → <strong>Nov nabor opravil</strong>.",
+      "V Dokumentih odprite datoteko CSV, TSV, SQLite, JSON ali JSON Lines, nato <strong>Več dejanj z datoteko</strong> → <strong>Obdelaj s paketnim opravilom</strong>. Pri naloženem delovnem zvezku Excel izberite <strong>Obdelaj vrstice</strong>.",
+      "Odprite nabor opravil na seznamu, da vidite njegov napredek in postavke.",
+      "Aplikaciji za telefon in tablico imata Paketna opravila prav tako pod Avtomatizacije."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Potrebujete model, ki opravi delo: enega od modelov vaše organizacije, enega iz svojega načrta modelov ali lokalni model na računalniku, povezanem z Nessie. Glejte <models>Lokalni modeli</models>.",
+      "Za datoteko kot vir jo najprej naložite v <documents>Dokumente</documents>.",
+      "Nabor opravil je vaš. Pripada ekipi, ki ste jo izbrali, in samo vi ga lahko vidite in zaženete."
+    ]
+  },
+  "create": {
+    "title": "Ustvarite nabor opravil",
+    "steps": [
+      "Izberite <strong>Nov nabor opravil</strong>.",
+      "Vnesite <strong>Ime</strong> in <strong>Cilj</strong>.",
+      "Pod <strong>Skupna navodila</strong> povejte, kaj storiti z vsako postavko, kako naj bo videti rezultat in kako zapisati, da ničesar niso našli.",
+      "Izberite obdelovalca, vir, izhod in, če želite, agenta, ki prevzame kasneje.",
+      "Izberite <strong>Ustvari nabor opravil</strong>. Shrani se kot <strong>Osnutek</strong>; nič se ne zažene, dokler ga ne začnete."
+    ],
+    "after": [
+      "Dokler je nabor nedokončan, ga spremenite tako, da na njegovi strani odprete <strong>Uredi nabor opravil</strong>. Spremembe se shranjujejo sproti. Med obdelavo postavke ne morete urejati, vhodna datoteka pa je fiksna, ko nabor vsebuje postavke."
+    ]
+  },
+  "processor": {
+    "title": "Izberite, kdo obdela vsako postavko",
+    "terms": [
+      {
+        "term": "Model obdelovalca",
+        "meaning": "Model, ki obdeluje postavke. Lokalni model nikoli ne preide na oblačni model."
+      },
+      {
+        "term": "Orodja za raziskave",
+        "meaning": "<strong>Brez spletnega raziskovanja</strong> ali <strong>Iskanje, nastavljeno za obdelovalca</strong>. Lokalni model potrebuje na svojem računalniku nastavljeno iskanje Ollama; brez njega se opravilo ustavi in to pove."
+      },
+      {
+        "term": "Vzporedne zahteve v naborih opravil",
+        "meaning": "Vsak nabor opravil obdeluje eno postavko naenkrat. To omeji, koliko naborov opravil hkrati uporablja istega obdelovalca. Privzeto je 1."
+      },
+      {
+        "term": "Največ poskusov na postavko",
+        "meaning": "Kolikokrat se neuspešna postavka poskusi, preden se nabor ustavi. Privzeto je 3, največ pa 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Izberite vir",
+    "text": [
+      "Izberite datoteko pod <strong>Vhodna datoteka</strong> ali jo izpustite in postavke dodajte sami. Nabor uporabi različico, ki ste jo izbrali, tudi če se datoteka pozneje uredi."
+    ],
+    "terms": [
+      {
+        "term": "Oblika datoteke",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON ali JSON Lines. Nessie to izpolni iz datoteke; spremenite, če je uganila napačno."
+      },
+      {
+        "term": "Delovni list, Tabela in pot do zapisov",
+        "meaning": "Kje so zapisi: <strong>Delovni list</strong> v delovnem zvezku, <strong>Tabela</strong> v SQLite (obvezno) ali <strong>Pot do zapisov</strong> v JSON. Pot do zapisov pustite prazno, če je datoteka seznam na vrhu."
+      },
+      {
+        "term": "Vrstica glave, Prva vrstica in Zadnja vrstica",
+        "meaning": "Vrstica z imeni polj, ponavadi 1, in obseg, ki se obdela. Prvo in zadnjo vrstico pustite prazno, da obdelate vse."
+      },
+      {
+        "term": "Ključno polje",
+        "meaning": "Neobvezno. Polje, ki določa vsak zapis, na primer company_id."
+      },
+      {
+        "term": "Vhodna polja",
+        "meaning": "Katera polja dobi vsaka postavka, po eno v vrstici v obliki <code>name = source field or column number</code>. Pustite prazno, da vključite vsa."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Postavke dodajte sami",
+    "steps": [
+      "Ustvarite nabor opravil brez vhodne datoteke.",
+      "Na njegovi strani izberite <strong>Dodaj postavko</strong>, medtem ko je še osnutek.",
+      "Napišite <strong>Navodila za postavko</strong>. Nastavite <strong>Vrsto vnosa</strong> na Besedilo ali JSON in izpolnite <strong>Podatke vnosa</strong>, če jih postavka potrebuje.",
+      "Če postavka temelji na prejšnjih, jih izberite pod <strong>Dodaj predpogoj</strong>. Njihovi rezultati se posredujejo tej postavki.",
+      "Izberite <strong>Dodaj postavko</strong>. Postavke se izvajajo v prikazanem vrstnem redu."
+    ]
+  },
+  "output": {
+    "title": "Izberite, kam gredo rezultati",
+    "text": [
+      "Vsak rezultat se hrani v naboru opravil. <strong>Shrani rezultate kot</strong> določa, ali Nessie zapiše tudi datoteko."
+    ],
+    "terms": [
+      {
+        "term": "Rezultati v tem naboru opravil",
+        "meaning": "Brez datoteke. Odprite vsako postavko, da preberete njen rezultat."
+      },
+      {
+        "term": "Datoteke v Dokumentih",
+        "meaning": "Datoteka <strong>Besedilo</strong> ali <strong>JSON Lines</strong> v <strong>Izhodni mapi</strong>, ki jo izberete."
+      },
+      {
+        "term": "Nova preglednica Excel",
+        "meaning": "Nov delovni zvezek v izhodni mapi. Pod <strong>Stolpci rezultatov</strong> zapišite en stolpec na vrstico v obliki <code>column name = result field</code>; model mora vrniti ta polja."
+      },
+      {
+        "term": "Ohrani prvotne stolpce",
+        "meaning": "Kopira vsako vrstico vhoda Excel v nov delovni zvezek in doda stolpec Stanje raziskave ter vaše stolpce rezultatov. Potrebuje delovni list in vrstico glave. Drugi listi, oblikovanje in formule se ne kopirajo, vaša datoteka pa se ne spremeni."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Predajte rezultate agentu",
+    "steps": [
+      "Pod <strong>Prejemnik (neobvezno)</strong> izberite <strong>Agent prejemnik</strong>.",
+      "Izberite <strong>Pogovor prejemnika</strong>, v katerem naj nadaljuje.",
+      "Napišite <strong>Navodila prejemnika</strong>. Ko se nabor konča, agent s tem dobi rezultate."
+    ],
+    "after": [
+      "Stran nabora prikaže dostavo kot <strong>Ni poslano</strong>, <strong>Čaka</strong>, <strong>Dostavljeno</strong> ali <strong>Blokirano</strong>. Če je blokirano, preverite pogovor in izberite <strong>Ponovi dostavo</strong>. Končane postavke se ne izvedejo znova. Že sama udeležba agenta v pogovoru ne pomeni, da sme tam deliti podatke, ki jih drugi morda ne vidijo."
+    ]
+  },
+  "run": {
+    "title": "Zaženite, začasno ustavite in prekličite",
+    "steps": [
+      "Izberite <strong>Začni obdelavo</strong>. Datoteka se najprej uvozi, nato se postavke izvajajo ena za drugo.",
+      "Spremljajte število dokončanih postavk. <strong>Odpri trenutno postavko</strong> prikaže tisto, ki teče zdaj, <strong>Osveži</strong> pa prebere najnovejše stanje.",
+      "Če se želite za nekaj časa ustaviti, izberite <strong>Začasno ustavi nabor opravil</strong>. Trenutna postavka se ustavi, nato nabor čaka. <strong>Nadaljuj nabor opravil</strong> nadaljuje in ohrani dokončane rezultate.",
+      "Če se želite ustaviti za vedno, izberite <strong>Prekliči nabor opravil</strong>. Preklicanega nabora ni mogoče nadaljevati."
+    ],
+    "after": [
+      "Ko se konča, <strong>Odpri shranjeni izhod</strong> odpre datoteko, <strong>Odpri vhodno datoteko</strong> in <strong>Odpri pogovor prejemnika</strong> pa vas popeljejo na preostala dva konca."
+    ]
+  },
+  "items": {
+    "title": "Ponovite ali preskočite postavko",
+    "steps": [
+      "Odprite postavko v tabeli <strong>Postavke</strong>. Prikaže stanje, razlog, število poskusov, vhod in vsak rezultat.",
+      "Če ni uspela ali čaka na predpogoj, izberite <strong>Ponovi postavko</strong> ali <strong>Preskoči postavko</strong>. Ponoviti ali preskočiti je mogoče samo naslednjo nedokončano postavko.",
+      "Po preskoku je nabor začasno ustavljen. Izberite <strong>Nadaljuj nabor opravil</strong>."
+    ],
+    "after": [
+      "Navodila, vhod in predpogoje postavke, ki ni dokončana, lahko urejate. Postavka, katere predpogoj je bil preskočen, ostane blokirana, dokler ne spremenite njenih predpogojev."
+    ]
+  },
+  "attention": {
+    "title": "Kdaj nabor potrebuje pozornost",
+    "text": [
+      "Stran nabora prikaže razlog. Odpravite ga, nato nadaljujte nabor ali ponovite postavko."
+    ],
+    "terms": [
+      {
+        "term": "Obdelovalec",
+        "meaning": "Ni na povezavi, je začasno ustavljen ali nima prostih mest; njegova povezava ali dovoljenje sta se spremenila; ali pa postavke ni mogel dokončati. Zaženite ali nadaljujte računalnik, znova povežite model ali naročnino ali znova izberite obdelovalca. Lokalni obdelovalec, ki je brez povezave več kot 30 minut, sproži opozorilo."
+      },
+      {
+        "term": "Naprava ne more potrditi, da je generiranje ustavljeno",
+        "meaning": "Najprej sprostite zasedeno mesto na tem računalniku, preden se tam kaj drugega izvaja."
+      },
+      {
+        "term": "Ta postavka ne sodi v kontekst izbranega modela",
+        "meaning": "Izberite manj polj ali model z večjim kontekstom. Nessie vhoda ne skrajša."
+      },
+      {
+        "term": "Model je ponovil enake korake ali zahteval orodje, ki ga ne more uporabiti",
+        "meaning": "Preglejte navodila in nastavitev raziskovanja, nato postavko ponovite ali preskočite."
+      },
+      {
+        "term": "Rezultat zadnje zahteve je izgubljen",
+        "meaning": "Model je morda delo že opravil. Ponovite le, če je ponovni zagon postavke varen."
+      },
+      {
+        "term": "Ta postavka je dosegla mejo poskusov",
+        "meaning": "Preberite postavko, nato jo ponovite ali preskočite."
+      },
+      {
+        "term": "Iskanje Ollama",
+        "meaning": "Nastavite ga na računalniku ali zamenjajte zavrnjeno poverilnico. Če je kvota porabljena, počakajte, da se ponastavi. Če je odgovor prevelik, zastavite ožje vprašanje."
+      },
+      {
+        "term": "Rezultat ne ustreza preglednici",
+        "meaning": "Rezultat ni veljaven JSON, manjka preslikano polje ali pa je vrednost predolga za celico Excel. Spremenite navodila ali preslikavo ali shranite kot JSON Lines, nato ponovite."
+      },
+      {
+        "term": "Vhod ali izhod ni na voljo ali se je spremenil",
+        "meaning": "Obnovite svoj dostop ali datoteko. Če se je sama datoteka spremenila, ustvarite nov nabor iz različice, ki jo želite. Če izhodna mapa ni več tu, izberite drugo."
+      },
+      {
+        "term": "Prejemnika ni bilo mogoče doseči",
+        "meaning": "Rezultati so shranjeni. Preverite pogovor agenta in njegovo dovoljenje za branje, nato ponovite dostavo."
+      },
+      {
+        "term": "Vaš dostop potrebuje ponovno avtorizacijo",
+        "meaning": "Obnovite svoj dostop do organizacije in vhoda, nato ponovite."
+      },
+      {
+        "term": "Prosite skrbnika, naj pregleda ta nabor",
+        "meaning": "Zapisa ali dovoljenja ni bilo mogoče preveriti. Skrbnik organizacije si ga mora ogledati."
+      }
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Stanje nabora",
+        "meaning": "<strong>Osnutek</strong>, <strong>Uvoz</strong>, <strong>Pripravljeno</strong>, <strong>Obdelava</strong>, <strong>Čaka</strong> (na prostor ali računalnik), <strong>Začasno ustavljeno</strong>, <strong>Potrebuje pozornost</strong>, <strong>Končano</strong> ali <strong>Preklicana</strong>."
+      },
+      {
+        "term": "Stanje postavke",
+        "meaning": "<strong>Čaka</strong>, <strong>Obdelava</strong>, <strong>Končano</strong>, <strong>Neuspešno</strong>, <strong>Preskočeno</strong> ali <strong>Čaka na predpogoj</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Začasna čakanja na računalnik ali prosto mesto ne porabijo poskusov.",
+      "Cilji porabe nikoli ne ustavijo naslednje postavke in ne zamenjajo modela. Poraba se še vedno beleži, ponudnik brez preostalih kreditov pa ne more odgovoriti.",
+      "Za fiksno zaporedje različnih korakov uporabite <workflows>delovni tok</workflows>."
+    ]
+  }
+}

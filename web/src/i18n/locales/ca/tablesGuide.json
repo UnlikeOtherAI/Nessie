@@ -63,6 +63,22 @@
         "<strong>Algú altre ha canviat la fila primer.</strong> La cel·la mostra l'últim valor i un missatge diu qui l'ha canviat. <strong>Fes servir la meva</strong> torna a posar el teu valor."
       ]
     },
+    "column": {
+      "title": "Configura una columna",
+      "steps": [
+        "Prem <strong>+</strong> al final de la capçalera per afegir una columna. Per canviar-ne una, obre el seu menú i tria <strong>Edita la columna</strong>. <strong>Insereix una columna a l’esquerra</strong> i <strong>Insereix una columna a la dreta</strong> n’afegeixen una al costat.",
+        "Escriu el <strong>Nom</strong> i tria el <strong>Tipus</strong>.",
+        "Per a un Nombre o un Nombre sencer, pots indicar una <strong>Unitat</strong>, com £ o kg, i per a un Nombre, els <strong>Decimals</strong>, de 0 a 10. Per a una Opció, enumera les <strong>Opcions</strong> amb <strong>Afegeix una opció</strong>, i fes servir les fletxes per ordenar-les.",
+        "Sota <strong>Què conté</strong>, digues què hi ha d’anar a la columna.",
+        "Activa <strong>No pot quedar buit</strong> o <strong>Sense duplicats</strong> si els necessites.",
+        "Prem <strong>Afegeix una columna</strong> o <strong>Desa</strong>."
+      ],
+      "after": [
+        "Si les files existents ho impedeixen, Nessie diu quantes són i ofereix <strong>Mostra aquestes files</strong>. Un canvi de tipus que buidaria valors ho diu al botó abans que el premis. Una opció que encara fan servir files no es pot eliminar fins que canviïs aquestes files.",
+        "<strong>Per als agents</strong>, quan edites una columna, mostra la clau amb què la criden els agents.",
+        "<strong>Amaga</strong> al menú de la columna la treu de la graella sense eliminar-la; el botó <strong>Columnes</strong> la torna a posar."
+      ]
+    },
     "filter": {
       "title": "Filtra, ordena i resumeix",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Columnes</strong> mostra i amaga columnes.",
         "<strong>Resum</strong> agrupa les files per una a tres columnes i mostra, per a cada grup, el <strong>Nombre de files</strong> i, si vols, totals, mitjanes, el valor més baix o el més alt, o quants valors diferents té una columna. Fes clic en un grup per veure'n les files.",
         "<strong>Cerca en aquesta taula</strong> troba les files on alguna columna de text conté el que escriguis.",
-        "La línia sota la graella pot mostrar un total per a cada columna: <strong>Afegeix un total</strong>, i després tria Omplert, Buit, Valors diferents, Total, Mitjana, Mínim o Màxim. Compta les files que mostren el filtre i la cerca."
+        "La línia sota la graella pot mostrar un total per a cada columna: <strong>Afegeix un total</strong>, i després tria Omplert, Buit, Valors diferents, Total, Mitjana, Mínim o Màxim. Compta les files que mostren el filtre i la cerca.",
+        "<strong>Dates en un filtre.</strong> Una columna de data també pot ser <strong>aquesta setmana</strong>, <strong>aquest mes</strong>, <strong>el mes passat</strong> o <strong>en els últims… dies</strong>.",
+        "<strong>Dates en un resum.</strong> Quan agrupes per una columna de data, tria <strong>per dia</strong>, <strong>per setmana</strong>, <strong>per mes</strong> o <strong>per any</strong>. Comença per mes."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Si la frase no és el que volies, prem <strong>Canvia-la</strong> i ajusta les condicions fent clic. <strong>Construeix-la a mà</strong> obre el mateix constructor sense preguntar res. Una pregunta només llegeix la taula, així que mai no canvia una fila.",
         "Nessie fa servir el model d'IA del teu equip per convertir la pregunta en una consulta. Envia al model les columnes d'aquesta taula i de les teves altres taules, mai les files."
+      ]
+    },
+    "askCode": {
+      "title": "Edita una pregunta com a codi",
+      "text": [
+        "L’editor de codi escriu la pregunta completa. Pot expressar condicions que el constructor no pot dibuixar, com un grup dins d’un altre grup."
+      ],
+      "steps": [
+        "A <strong>Fes una pregunta</strong>, prem el botó ⋯ de la part superior del panell i tria <strong>Edita com a codi (avançat)</strong>.",
+        "Canvia el text sota <strong>Com a codi</strong>. Les columnes tenen el nom de les claus que fan servir els agents, que es mostren sota <strong>Per als agents</strong> quan edites una columna.",
+        "Prem <strong>Aplica</strong>. Si hi ha algun error, les frases sota l’editor diuen què és i on, i no canvia res.",
+        "Prem <strong>Executa</strong>."
+      ],
+      "after": [
+        "Si el constructor pot mostrar la teva pregunta, s’obre amb ella. Si no, la pregunta es queda com a codi i <strong>Executa</strong> la fa servir tal com està escrita. <strong>Tanca el codi</strong> tanca l’editor, i <strong>Construeix-ho a mà</strong> obre el constructor en lloc seu."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Qui pot veure una taula en pot canviar les files i les columnes. L'historial i desfer són la xarxa de seguretat.",
         "Per canviar qui pot veure una taula, obre el seu menú <strong>Més</strong>, tria <strong>Configuració de la taula</strong> i canvia <strong>Qui la pot veure i canviar</strong>. Obrir la taula d'un projecte a tot l'equip només s'ofereix a qui pot canviar aquell projecte, i només una persona ho pot fer, mai un agent.",
         "Una taula que algú no pot veure no apareix a la seva llista. Els equips mai no veuen les taules dels altres."
+      ]
+    },
+    "manage": {
+      "title": "Cerca, canvia el nom, enllaça o suprimeix una taula",
+      "steps": [
+        "A <strong>Documents</strong>, obre <strong>Taules</strong> i escriu a <strong>Cerca una taula pel nom</strong>, i després obre la taula.",
+        "Per canviar-li el nom, prem el nom de dalt, escriu el nou i prem Intro. El nom també es pot canviar a <strong>Més</strong> → <strong>Configuració de la taula</strong>.",
+        "Per enviar-li algú, tria <strong>Més</strong> → <strong>Copia l’enllaç</strong>. Encara necessita accés a la taula per obrir-la.",
+        "Per suprimir-la, tria <strong>Més</strong> → <strong>Suprimeix la taula</strong> i confirma."
+      ],
+      "after": [
+        "Una taula suprimida es pot restaurar durant 30 dies des de <strong>Suprimits recentment</strong>."
       ]
     },
     "agents": {

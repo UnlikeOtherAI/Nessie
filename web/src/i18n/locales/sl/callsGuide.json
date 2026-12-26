@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Video klic začnete iz pogovora, Nessie pa pozvoni ljudi v njem. Sam klic poteka v storitvi za srečanja, ki jo uporablja vaša ekipa: Google Meet, Jitsi ali Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "text": [
+      "Odprite kanal ali neposredno sporočilo in v glavi pritisnite <strong>Začni klic</strong>. Med tekočim klicem isti gumb piše <strong>Pridruži se klicu</strong>. Lahko tudi prosite svojega osebnega pomočnika, naj začne klic."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Biti morate član pogovora, ta pa mora imeti vsaj še eno osebo. Opomba zase nima gumba za klic.",
+      "V pogovoru z agentom se gumb imenuje <strong>Pokliči svojega pomočnika</strong>, to je glasovni klic z agentom. Glejte <voice>glasovne klice</voice>.",
+      "Vaša ekipa potrebuje storitev za klice, nekatere storitve pa zahtevajo povezan račun. Glejte razdelke spodaj."
+    ]
+  },
+  "start": {
+    "title": "Začnite klic",
+    "steps": [
+      "Odprite pogovor in pritisnite <strong>Začni klic</strong>.",
+      "Okno <strong>Klic se je začel</strong> prikaže uporabljeno storitev in <strong>Čakanje na odgovore</strong>, medtem ko kličemo ostale.",
+      "Pritisnite <strong>Pridruži se klicu</strong>, da odprete srečanje. <strong>Kopiraj povezavo</strong> kopira njen naslov."
+    ],
+    "items": [
+      "<strong>Odzivi</strong> prikazujejo vsako osebo kot <strong>Čaka na odgovor</strong>, <strong>Sprejeto</strong>, <strong>Zavrnjeno</strong>, <strong>Zgrešeno</strong> ali <strong>Preklicana</strong>.",
+      "<strong>Prekliči klic</strong> ustavi zvonjenje, preden se kdo pridruži. <strong>Končaj klic</strong> konča klic, ki teče.",
+      "Kanal ima naenkrat en klic. Če že teče, <strong>Klic že poteka</strong> ponudi <strong>Pridruži se obstoječemu klicu</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Sprejmite ali zavrnite klic",
+    "text": [
+      "Vsi drugi v pogovoru so poklicani. Okno <strong>Dohodni klic</strong> se prikaže na vsakem zaslonu Nessie, ki ga imajo odprtega, z zvonjenjem, njihov telefon ali brskalnik pa lahko prikaže obvestilo."
+    ],
+    "steps": [
+      "Preberite, kdo je začel klic in v katerem kanalu.",
+      "Pritisnite <strong>Sprejmi</strong>, da odprete srečanje, ali <strong>Zavrni</strong>, da poveste, da se ne boste pridružili."
+    ],
+    "after": [
+      "Zvonjenje ostane tiho med načinom Fokus in tihimi urami. Če je klic že odprt, okno to pove, pridružite pa se lahko še vedno prek povezave."
+    ]
+  },
+  "missed": {
+    "title": "Poiščite zgrešen klic",
+    "text": [
+      "Klic zvoni 45 sekund, razen če je vaša namestitev nastavljena drugače. Če v tem času nihče ne sprejme, je klic označen kot zgrešen: v kanalu se prikaže sporočilo <strong>Zgrešen klic</strong>, ljudje, ki se niso odzvali, pa dobijo obvestilo. Povezava ostane na voljo, dokler srečanje še teče."
+    ]
+  },
+  "provider": {
+    "title": "Izberite storitev za klice",
+    "text": [
+      "Lastnik ali skrbnik organizacije izbere storitev za vsako ekipo. Nova ekipa začne z Google Meet, zato mora, dokler kdo tega ne spremeni, oseba, ki začne klic, imeti povezan račun Google."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong>, nato <strong>Ekipe</strong> in izberite ekipo.",
+      "Na <strong>Splošno</strong> poiščite <strong>Klici</strong>.",
+      "Izberite storitev. Novi klici v tej ekipi jo bodo uporabljali."
+    ],
+    "after": [
+      "Jitsi ne potrebuje računa. Google Meet in Microsoft Teams sta ponujena samo, če je vaša namestitev Nessie nastavljena zanju."
+    ]
+  },
+  "connect": {
+    "title": "Povežite Google ali Microsoft",
+    "text": [
+      "Če vaša ekipa uporablja Google Meet ali Microsoft Teams, mora oseba, ki začne klic, imeti povezan svoj račun, ker se srečanje ustvari v tem računu. Ljudje, ki so samo povabljeni, potrebujejo samo povezavo."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Če Nessie vpraša, pritisnite <strong>Poveži Google</strong> in dovolite ustvarjanje povezav za Google Meet. Glejte <accounts>povezane račune</accounts>.",
+      "<strong>Microsoft Teams.</strong> Pritisnite <strong>Poveži Microsoft</strong>. Srečanja v Teams potrebujejo službeni ali šolski račun. Vsako srečanje je rezervirano za eno uro, pridružiti pa se mu je mogoče tudi po tem.",
+      "Če ste povezali več računov Microsoft, prekinite povezavo tistega, ki ga ne želite uporabiti."
+    ]
+  },
+  "meetings": {
+    "title": "Preberite kartico srečanja",
+    "text": [
+      "Srečanje, ki ga agent objavi v pogovoru, se prikaže kot kartica, označena z <strong>Na spletu</strong> ali <strong>Osebno</strong>. Šteje odgovore kot <strong>Sprejeto</strong>, <strong>Zavrnjeno</strong>, <strong>Morda</strong> in <strong>Brez odgovora</strong>. Če srečanje želite določiti sami, uporabite <calendar>ekipni koledar</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Klic",
+        "meaning": "Video srečanje v živo, začeto iz pogovora."
+      },
+      {
+        "term": "Storitev za klice",
+        "meaning": "Google Meet, Jitsi ali Microsoft Teams, kjer poteka srečanje."
+      },
+      {
+        "term": "Zvonjenje",
+        "meaning": "Kratek čas, v katerem so drugi ljudje vprašani, ali sprejmejo ali zavrnejo klic."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Nessie ustvari povezavo in poskrbi za zvonjenje. Srečanje se odpre v storitvi za klice, zato Nessie ne prenaša niti ne snema njenega zvoka ali slike. Snemanje, če obstaja, je zmožnost te storitve.",
+      "Nessie hrani zapis o tem, koga so povabili na klic in kako se je odzval.",
+      "Za pogovor z agentom po glasu glejte <voice>glasovne klice</voice>."
+    ]
+  }
+}

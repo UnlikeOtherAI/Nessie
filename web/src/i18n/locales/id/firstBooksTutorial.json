@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan menyimpan buku kas kecil untuk Juniper Corner Café: satu rekening bank, £240.00 masuk, £86.40 keluar dengan kwitansinya, dan rekening koran yang dicocokkan serta ditutup. Di akhir, saldo buku dan saldo bank sama, yaitu £653.60.",
+      "Ini adalah catatan asli dalam buku tim Anda. Untuk berlatih, gunakan tim yang disediakan untuk mencoba hal-hal."
+    ],
+    "items": [
+      "Tim yang memiliki Keuangan. Keuangan sedang diuji coba dengan sejumlah tim terbatas.",
+      "Peran <strong>Bookkeeper</strong>. Lihat <access>siapa yang dapat memakai buku</access>.",
+      "Berkas kwitansi untuk pembelian £86.40: PDF, JPEG, atau PNG, hingga 10 MiB. Gambar yang jelas sudah cukup untuk latihan.",
+      "Jika tim sudah memiliki buku kas, gunakan rekening baru saja dan biarkan yang lain."
+    ]
+  },
+  "record": {
+    "title": "1. Tambahkan rekening dan catat dua transaksi",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Rekening</strong>. Jika syarat Keuangan muncul, baca, centang keempat pernyataan dan pilih <strong>Terima & lanjutkan</strong>. Pilih <strong>Tambah akun</strong>, masukkan <strong>Rekening giro</strong> sebagai <strong>Nama</strong>, pilih <strong>GBP</strong> sebagai <strong>Mata uang</strong>, biarkan <strong>Tanggal</strong> hari ini, masukkan <strong>500.00</strong> sebagai <strong>Saldo awal</strong>, lalu pilih <strong>Tambah akun</strong>. Akun muncul dengan saldonya.",
+      "Buka <strong>Keuangan</strong> › <strong>Transaksi</strong> dan pilih <strong>Catat transaksi</strong>. Pilih <strong>Rekening giro</strong> di bawah <strong>Rekening</strong>, biarkan <strong>Tanggal</strong> hari ini, masukkan <strong>Pesanan katering</strong> sebagai <strong>Deskripsi</strong> dan <strong>240.00</strong> sebagai <strong>Jumlah</strong>, lalu pilih <strong>Catat transaksi</strong>. Nessie menyatakan transaksi itu tersimpan ke buku kas tim.",
+      "Catat transaksi kedua dengan cara yang sama: <strong>Biji kopi</strong>, jumlah <strong>-86.40</strong>. Tanda minus membuatnya menjadi uang keluar."
+    ],
+    "after": [
+      "Rekening sekarang berisi £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Lampirkan kwitansi",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Kwitansi</strong> dan pilih <strong>Tambah kwitansi</strong>. Pilih <strong>Pilih file</strong> di bawah <strong>File asli</strong> dan pilih kwitansi Anda. Masukkan <strong>Biji kopi</strong> sebagai <strong>Deskripsi</strong>, hari ini sebagai <strong>Tanggal</strong>, <strong>GBP</strong> dan <strong>86.40</strong>, lalu pilih <strong>Tambah kwitansi</strong>. Kwitansi diarsipkan sebagai <strong>Menunggu entri</strong>.",
+      "Buka kwitansi, pilih <strong>Temukan biaya yang sudah ada</strong>, pilih entri <strong>Biji kopi</strong>, lalu pilih <strong>Tautkan kwitansi</strong>. Kwitansi berpindah ke <strong>Tercatat</strong>. Tidak ada saldo yang berubah."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Impor rekening koran bank",
+    "text": [
+      "Biasanya Anda mengunduh berkas ini dari bank Anda. Untuk latihan, gunakan dua baris di bawah dan ganti <code>YYYY-MM-DD</code> dengan tanggal hari ini."
+    ],
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Rekonsiliasi bank</strong> dan pilih <strong>Impor rekening koran</strong>. Pilih <strong>Rekening giro</strong>, masukkan hari ini sebagai <strong>Tanggal akhir rekening koran</strong> dan <strong>653.60</strong> sebagai <strong>Saldo penutupan bank</strong>. Pilih <strong>Tempel CSV sebagai gantinya</strong>, tempel barisnya ke <strong>Teks CSV</strong>, dan pilih <strong>Tinjau impor</strong>. Kedua baris ditandai <strong>Baris baru</strong>. Pilih <strong>Impor rekening koran</strong>. Rekening koran terbuka."
+    ]
+  },
+  "close": {
+    "title": "4. Cocokkan baris dan tutup rekening koran",
+    "steps": [
+      "Pada rekening koran, pilih <strong>Tinjau baris yang belum dicocokkan</strong>. Buka baris <strong>Pesanan katering</strong>, pilih entri di bawah <strong>Transaksi yang memenuhi syarat</strong>, lalu pilih <strong>Cocokkan transaksi</strong>. Baris itu sekarang sudah dicocokkan.",
+      "Kembali dan lakukan hal yang sama untuk <strong>Biji kopi</strong>. <strong>Baris yang belum dicocokkan</strong> kosong.",
+      "Buka tab <strong>Rekening koran</strong> dan pilih rekening koran tersebut. <strong>Selisih</strong> adalah nol. Pilih <strong>Tutup rekening koran</strong> dan konfirmasi. Status rekening koran berubah dari <strong>Terbuka</strong> menjadi <strong>Tertutup</strong>."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Rekening koran menyatakan <strong>Tertutup</strong>, <strong>Saldo buku</strong>-nya £653.60, dan <strong>Selisih</strong> adalah nol."
+    ],
+    "items": [
+      "Jika <strong>Tinjau impor</strong> melaporkan sebuah baris, periksa apakah setiap tanggal adalah hari ini, ditulis sebagai tahun, bulan, hari dengan tanda hubung, dan jumlahnya memakai titik desimal. Lihat <statements>mengimpor rekening koran</statements>.",
+      "Jika <strong>Tutup rekening koran</strong> tidak ada, berarti masih ada yang belum dicocokkan hingga tanggal akhir, atau selisihnya belum nol. Setiap transaksi yang dicatat di rekening ini hingga tanggal itu juga memerlukan baris rekening korannya. Lihat <closing>menutup rekening koran</closing>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<categories>Kategorikan dan beri tag pada transaksi</categories>.",
+      "<receipts>Arsipkan kwitansi dan catat biaya darinya</receipts>, jika uangnya belum dimasukkan.",
+      "<schedules>Jadwalkan entri berulang</schedules>, atau <reopen>buka kembali rekening koran</reopen> untuk mengoreksinya.",
+      "<invoiceTutorial>Kirim faktur pertama Anda dan catat pembayarannya</invoiceTutorial>."
+    ]
+  }
+}

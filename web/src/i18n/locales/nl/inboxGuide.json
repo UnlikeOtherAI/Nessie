@@ -8,17 +8,23 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "Open <strong>Kanalen</strong>. <strong>Postvak IN</strong> is het eerste onderdeel van het menu, boven <strong>Met ster</strong>, <strong>Projecten</strong>, <strong>Kanalen</strong> en <strong>Directe berichten</strong>.",
+      "Open <strong>Kanalen</strong>. <strong>Postvak IN</strong> is het eerste onderdeel van het menu, boven <strong>Met ster</strong>, <strong>Projecten</strong>, <strong>Gedeelde kanalen</strong> en <strong>Directe berichten</strong>.",
       "<strong>Threads</strong> en ongelezen berichten staan nu in <strong>Postvak IN</strong>, niet in aparte regels bovenaan het menu. Oude links naar mail, threads en ongelezen berichten openen daar.",
-      "Kies bij <strong>Je instellingen</strong> → <strong>Gekoppelde accounts</strong>, of <strong>Beheer</strong> → <strong>E-mailadressen</strong>, voor <strong>Mail openen</strong>."
+      "Kies bij <strong>Je instellingen</strong> → <strong>Gekoppelde accounts</strong>, of <strong>Beheer</strong> → <strong>E-mailadressen</strong>, voor <strong>Mail openen</strong>.",
+      "Zodra een mailbox is gekoppeld, staat dezelfde post ook onder <clients>Clients</clients> › <strong>Mailboxen</strong> › <strong>Alle</strong>."
     ]
   },
   "connect": {
     "title": "Een e-mailaccount koppelen",
+    "text": [
+      "Je kunt beginnen via <strong>Jouw instellingen</strong> → <strong>Gekoppelde accounts</strong> → <strong>E-mail</strong> → <strong>Mailbox koppelen</strong>, of via <strong>Clients</strong> › <strong>Mailboxen</strong> met <strong>Een mailbox koppelen</strong>. Zolang er geen mailbox is gekoppeld, verschijnt <strong>E-mail koppelen</strong> ook onder <strong>Postvak IN</strong> in <strong>Kanalen</strong>."
+    ],
     "steps": [
-      "Druk naast <strong>Postvak IN</strong> op <strong>+</strong> en kies <strong>Mailbox koppelen</strong>.",
-      "Kies Gmail, Microsoft 365 of een ander adres. Bij Gmail en Microsoft 365 meld je je aan bij de aanbieder. Andere adressen gebruiken hun IMAP- en SMTP-servers en een wachtwoord.",
-      "De mailbox verschijnt onder <strong>Postvak IN</strong>. In het menu <strong>⋯</strong> vind je <strong>Mailboxinstellingen</strong> en <strong>Nu synchroniseren</strong>."
+      "Als je wordt gevraagd <strong>Waar is je e-mail?</strong>, kies dan <strong>Gmail</strong>, <strong>iCloud Mail</strong> of <strong>Ander e-mailadres</strong>. Anders voer je je e-mailadres in en druk je op <strong>Doorgaan</strong>. Nessie zoekt de instellingen op.",
+      "Bij Google of Microsoft meld je je veilig aan bij de aanbieder. Voor andere adressen voer je je wachtwoord in. Sommige aanbieders, waaronder iCloud, hebben een app-specifiek wachtwoord nodig; dat maak je aan in je account bij die aanbieder.",
+      "Geef de verbinding desgewenst een naam en druk daarna op <strong>Koppelen</strong>.",
+      "Als de instellingen niet worden gevonden, voer dan de <strong>Mailserver</strong> in, of kies <strong>Alle instellingen invoeren</strong> en vul je <strong>E-mail</strong>, <strong>Gebruikersnaam</strong>, <strong>Wachtwoord</strong> en de inkomende en uitgaande <strong>Mailserver</strong>, <strong>Poort</strong> en <strong>Beveiliging</strong> in. Laat poorten en beveiliging op <strong>Automatisch</strong> staan om de standaardwaarden te proberen. Alleen versleutelde verbindingen worden ondersteund.",
+      "De mailbox verschijnt onder <strong>Postvak IN</strong>. Om te kiezen welke agents hem mogen gebruiken, open je de accountpagina via <strong>Jouw instellingen</strong> → <strong>Gekoppelde accounts</strong> en ga naar <strong>Agents met toegang</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Een agent leest een mailbox pas nadat hij er toegang toe heeft gekregen.",
       "Wat een agent uit een mailbox <strong>Alleen jij</strong> leest, wordt niet aan collega’s getoond.",
       "Weggooien kun je terugdraaien vanuit de <strong>Prullenbak</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Een mailbox bewerken, testen of loskoppelen",
+    "items": [
+      "Open de accountpagina van de mailbox via <strong>Jouw instellingen</strong> → <strong>Gekoppelde accounts</strong>. Deze knoppen gelden voor mailservers die je met een wachtwoord hebt ingevoerd.",
+      "<strong>Bewerken</strong> wijzigt de naam, het wachtwoord of de servers, en controleert de nieuwe aanmelding voordat het wordt opgeslagen. Laat het wachtwoord leeg om het te behouden.",
+      "<strong>Testen</strong> controleert de verbinding en zegt <strong>De verbinding met de mailbox werkt.</strong> of waarom niet.",
+      "<strong>Verbinding verbreken</strong> haalt de toegang van je agents direct weg. Er verandert niets in de mailbox zelf.",
+      "De persoon die een persoonlijke mailbox heeft gekoppeld, beheert hem. Voor een gedeelde mailbox doet dat een eigenaar of beheerder."
+    ]
+  },
+  "problems": {
+    "title": "Wanneer een mailbox aandacht nodig heeft",
+    "text": [
+      "Bij de mailbox in het menu verschijnt een waarschuwingsteken met de tekst <strong>Aandacht nodig</strong>. In <strong>Mailboxen</strong> kan de mailbox <strong>Afgemeld</strong> tonen met <strong>Opnieuw verbinden</strong>, of <strong>Mailboxinstellingen controleren</strong> wanneer mailtoegang is uitgezet of lezen niet is toegestaan."
+    ],
+    "items": [
+      "<strong>Meld je opnieuw aan om de synchronisatie te hervatten.</strong>: koppel de mailbox opnieuw.",
+      "<strong>Mailboxsynchronisatie is uitgeschakeld.</strong> of <strong>Deze mailbox staat lezen niet toe.</strong>: controleer de mailboxinstellingen.",
+      "Een limiet op het aantal verzoeken of een time-out bij de aanbieder: wacht even en vernieuw de pagina.",
+      "Als er staat dat de mapweergave is gewijzigd, vernieuw dan. Ondersteunt de aanbieder een zoekfilter niet, verwijder het dan.",
+      "Een geweigerd wachtwoord of een geweigerde beveiligde verbinding verschijnt tijdens het koppelen of testen. Controleer het wachtwoord, of gebruik een app-specifiek wachtwoord.",
+      "Staat je organisatie niet toe dat deze app toegang tot e-mail krijgt, vraag dan je e-mailbeheerder."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail-concepten die Gmail nodig hebben",
+    "items": [
+      "Een Gmail-concept met bijlagen, of met inhoud die Nessie niet veilig kan bewerken, moet vanuit Gmail worden verzonden. Gebruik <strong>Gmail openen om dit concept te verzenden</strong>.",
+      "Kan een eerdere versie al een Gmail-concept zijn, probeer dan de oorspronkelijke tekst opnieuw om het te herstellen, of kies <strong>Een nieuw Gmail-concept maken</strong> voordat je je wijzigingen verstuurt.",
+      "Kan een bijwerking van een concept of een verzending niet worden bevestigd, kijk dan in je Gmail-concepten of in Verzonden. Nessie verstuurt het niet opnieuw. Begin daarna een nieuwe e-mail."
     ]
   }
 }

@@ -127,5 +127,29 @@
     "after": [
       "Ezekhez a mozgatásokhoz <strong>Olvasás és írás</strong> hozzáférés kell. Ha valaki lezár egy ügyet a GitHubon, az a <strong>Lezárt</strong> oszlopban jelenik meg, függetlenül attól, hogyan zárták le, vagy megmaradt-e rajta a folyamat címkéje."
     ]
+  },
+  "providers": {
+    "title": "Mit igényel az egyes szolgáltatók",
+    "text": [
+      "A <strong>Fiók</strong> alatt látható gombok attól függnek, hogyan állították be a Nessie-t. A Jira és a Trello csak akkor jelenik meg, ha a bejelentkezésüket beállították."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Jelentkezzen be, vagy illesszen be egy személyes hozzáférési tokent a <before>Mielőtt elkezdi</before> alatt felsorolt jogosultságokkal. A <strong>Mit hozzon be</strong> alatt válasszon tárolót vagy projektet."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Jelentkezzen be a Jirába. A <strong>Mit hozzon be</strong> alatt válasszon projektet; a lista minden név mellett megmutatja a webhelyet és a projektkulcsot."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Jelentkezzen be a Trellóba. A <strong>Mit hozzon be</strong> alatt válasszon egy nyitott táblát."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Illesszen be egy <strong>Személyes API-kulcsot</strong>, vagy jelentkezzen be ott, ahol ez fel van ajánlva. A kulcsot a Linearban hozza létre a Beállítások → Biztonság és hozzáférés menüpont alatt. Adjon neki Olvasás jogot, ha csak egy csapatot másol táblára, vagy Olvasás és írás jogot, ha az itteni kártya áthelyezése a problémát is át kell hogy helyezze. A <strong>Mit hozzon be</strong> alatt válasszon csapatot."
+      }
+    ]
   }
 }

@@ -3,7 +3,7 @@
     "title": "Qui peut voir la facturation",
     "text": [
       "Ouvrez <strong>Administration</strong> → <strong>Crédits et facturation</strong>, ou suivez le lien de facturation dans une alerte ou un avis d'accès.",
-      "Les propriétaires et administrateurs d'organisation peuvent voir la facture, les crédits, les abonnements et l'historique des paiements de toutes les équipes de l'organisation. Si vous ne chapeautez qu'une équipe, passez à cette équipe et ouvrez <strong>Crédits et facturation</strong> pour voir son <strong>Utilisation de l'équipe</strong>. Seuls les gestionnaires de facturation de l'organisation peuvent voir le solde partagé ou effectuer des paiements."
+      "Les propriétaires et administrateurs de l’organisation peuvent voir la facture, les crédits, les abonnements et l’historique des paiements de toutes les équipes de l’organisation. Si vous administrez seulement une équipe, passez à cette équipe et ouvrez <strong>Crédits et facturation</strong> pour voir son <strong>Utilisation de l’équipe</strong>. Les propriétaires et administrateurs de l’organisation sont les responsables de la facturation : eux seuls voient le solde partagé ou effectuent des paiements."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Si vous utilisez une version App Store de Nessie, ouvrez votre équipe dans un navigateur web pour effectuer des paiements."
     ]
   },
+  "trial": {
+    "title": "Utiliser l’essai gratuit",
+    "text": [
+      "Une nouvelle organisation démarre avec un essai gratuit pour la personne qui la crée. L’essai ne couvre que son siège : le travail payant, comme l’IA et les navigateurs dans le cloud, demande toujours des crédits.",
+      "Un rappel dans <strong>Alertes</strong> indique le jour où l’essai se termine et propose <strong>Configurer la facturation</strong>. Seules les personnes qui gèrent la facturation le voient. Elles peuvent le fermer, et il réapparaît le lendemain."
+    ],
+    "items": [
+      "Inviter quelqu’un pendant l’essai met fin à la période gratuite. Avant que l’invitation fonctionne, un paiement est nécessaire pour chaque siège actuel et le nouveau. Vous êtes interrogé au moment où vous envoyez l’invitation, et non lorsqu’elle est acceptée.",
+      "Lorsque l’essai se termine sans paiement, un avis remplace les pages de votre équipe. Les responsables de la facturation peuvent configurer la facturation depuis cet avis ; les autres sont invités à demander à un propriétaire ou un administrateur de l’organisation. Le travail de l’équipe est conservé.",
+      "Les jours gratuits ne sont pas facturés ensuite."
+    ]
+  },
   "seats": {
     "title": "Places et invitations",
     "text": [
       "Les besoins en places dépendent de votre plan. Sur un plan à places fixes, une invitation peut nécessiter une place disponible. Si Nessie indique qu'il n'y en a aucune, annulez une invitation inutilisée ou contactez le support pour obtenir plus de places.",
-      "Si l'envoi ou le renvoi nécessite un paiement, suivez l'étape suivante affichée dans l'invitation. Un propriétaire ou administrateur d'organisation peut ouvrir <strong>Crédits et facturation</strong>, effectuer le paiement, puis revenir et renvoyer l'invitation."
+      "Si l'envoi ou le renvoi nécessite un paiement, suivez l'étape suivante affichée dans l'invitation. Un propriétaire ou administrateur d'organisation peut ouvrir <strong>Crédits et facturation</strong>, effectuer le paiement, puis revenir et renvoyer l'invitation.",
+      "Le choix du nombre de sièges dépend du forfait. <strong>Sièges à acheter</strong> n’apparaît que pour un forfait à sièges fixes. Un cycle de facturation indique les sièges en <strong>Nombre de places fixe</strong> ou en <strong>Nombre de places automatique</strong>, et montre combien ont été appliqués sur chaque partie du mois. Un <guests>invité</guests> utilise un siège payant, comme tout membre."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Lorsque les crédits s'épuisent, le travail qui en a besoin s'interrompt. Utilisez <strong>Demander des crédits</strong> là où il est proposé pour notifier un gestionnaire de facturation, ou contactez votre administrateur d'équipe. Une fois les crédits disponibles, réessayez l'action vous-même."
     ]
   },
+  "usage": {
+    "title": "Voir ce qui a été facturé et utilisé",
+    "text": [
+      "<strong>Crédits et facturation</strong> affiche des informations différentes pour les personnes qui gèrent la facturation de l’organisation et pour les administrateurs d’une équipe."
+    ],
+    "items": [
+      "Les propriétaires et administrateurs de l’organisation voient <strong>Montant à ce jour</strong> avec ses lignes, et le <strong>Solde de crédits</strong> avec tout montant réservé pour un travail encore en cours. Chaque chiffre indique à quel moment il a été relevé.",
+      "Pour voir un mois en détail, appuyez sur <strong>Voir les cycles de facturation</strong>, puis sur <strong>Voir le cycle</strong>. Il affiche les lignes d’abonnement, les <strong>Frais d’utilisation</strong> avec les crédits consommés par chacun, le solde d’ouverture et de clôture, et les documents éventuels, y compris un <strong>Détail de l’utilisation</strong> lorsqu’il est disponible.",
+      "Les propriétaires et administrateurs d’une équipe qui ne gèrent pas la facturation de l’organisation voient une page intitulée <strong>Utilisation de l’équipe</strong> pour l’équipe dans laquelle ils se trouvent, avec <strong>Activité enregistrée</strong>, <strong>Consommation de crédits enregistrée</strong> par source et <strong>Historique conservé des crédits de l’équipe</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Budgets de crédits",
     "text": [
-      "Les budgets de crédits n’arrêtent jamais le travail payant ; seul l’épuisement des crédits l’arrête. Un objectif de crédits fixé pour une exécution, ou par défaut pour un agent, est indicatif : l’agent cherche à le respecter et termine tout de même le travail.",
-      "Les propriétaires, les administrateurs et les gestionnaires de facturation voient chaque budget et ses dépenses dans <strong>Administration</strong> → <strong>Utilisation opérationnelle</strong>. Si un ancien budget indique qu’il arrête le travail payant à son plafond, choisissez une autre règle sur sa ligne ou appuyez sur <strong>Supprimer</strong>."
+      "Les budgets de crédits n’arrêtent jamais un travail payant ; seul l’épuisement des crédits le fait. Un agent peut avoir un objectif de crédits par défaut pour chaque exécution. C’est un conseil : l’agent vise à rester dans cet objectif et termine tout de même le travail. L’application web n’a pas de champ pour cela ; demandez donc à votre Assistant personnel de le régler, ou utilisez une application connectée autorisée à modifier les agents.",
+      "Les propriétaires, administrateurs et responsables de la facturation voient chaque budget et ce qu’il a dépensé sous <strong>Admin</strong> → <strong>Utilisation opérationnelle</strong>, sur une page intitulée <strong>Utilisation et limites</strong>. Si un ancien budget indique qu’il arrête le travail payant à son plafond, un responsable de la facturation peut choisir <strong>Hériter</strong> ou <strong>Aucun plafond pour cette portée</strong> sur sa ligne, ou appuyer sur <strong>Supprimer</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Limiter les fichiers stockés",
+    "text": [
+      "Les fichiers stockés ont leur propre limite d’espace, distincte des crédits. Les propriétaires et administrateurs de l’organisation la définissent."
+    ],
+    "steps": [
+      "Passez à l’équipe voulue, puis ouvrez <strong>Admin</strong> → <strong>Utilisation opérationnelle</strong> et repérez <strong>Quotas de stockage</strong>.",
+      "Chaque ligne indique la quantité stockée : pour l’organisation, pour l’équipe sélectionnée et pour chacun des projets de cette équipe.",
+      "Saisissez une limite en Go à côté d’une ligne, puis quittez le champ. Elle s’enregistre automatiquement. Laissez le champ vide pour une capacité illimitée."
+    ],
+    "after": [
+      "Une seule limite s’applique à chaque nouveau fichier : celle de l’équipe si elle en a une, sinon celle du projet, sinon celle de l’organisation. Un fichier qui dépasserait cette limite est refusé. Les budgets de crédits ne modifient pas les limites de stockage."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Si une offre change, appuyez sur <strong>Examiner les options mises à jour</strong> et choisissez à nouveau. Si la recharge automatique s'arrête, vérifiez le mode de paiement et l'alerte de facturation pour la prochaine étape."
     ]
   },
+  "addOns": {
+    "title": "Gérer les abonnements et les extensions",
+    "text": [
+      "Lorsque <strong>Abonnements et extensions</strong> apparaît dans <strong>Crédits et facturation</strong>, les propriétaires et administrateurs d'organisation peuvent examiner les offres disponibles et les abonnements actuels. Si vous choisissez d'annuler une extension, vérifiez <strong>Fin</strong>, puis appuyez sur <strong>Confirmer l'annulation</strong>."
+    ]
+  },
   "history": {
     "title": "Examiner un cycle de facturation ou télécharger une facture",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Si l'historique est encore en réconciliation, appuyez sur <strong>Actualiser l'historique</strong> pour vérifier à nouveau. Si vous voyez un historique séparé <strong>Facturation en direct</strong> et <strong>Sandbox · paiements de test</strong>, choisissez celui dont vous avez besoin."
-    ]
-  },
-  "addOns": {
-    "title": "Gérer les abonnements et les extensions",
-    "text": [
-      "Lorsque <strong>Abonnements et extensions</strong> apparaît dans <strong>Crédits et facturation</strong>, les propriétaires et administrateurs d'organisation peuvent examiner les offres disponibles et les abonnements actuels. Si vous choisissez d'annuler une extension, vérifiez <strong>Fin</strong>, puis appuyez sur <strong>Confirmer l'annulation</strong>."
     ]
   },
   "recovery": {

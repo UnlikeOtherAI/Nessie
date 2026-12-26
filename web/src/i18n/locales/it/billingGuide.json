@@ -3,7 +3,7 @@
     "title": "Chi può vedere la fatturazione",
     "text": [
       "Apri <strong>Amministrazione</strong> → <strong>Crediti e fatturazione</strong>, oppure segui il collegamento alla fatturazione in un avviso o in un avviso di accesso.",
-      "I proprietari e gli amministratori dell'organizzazione possono vedere la fattura, i crediti, le sottoscrizioni e la cronologia dei pagamenti di tutti i team nell'organizzazione. Se gestisci solo un team, passa a quel team e apri <strong>Crediti e fatturazione</strong> per vedere il suo <strong>Utilizzo del team</strong>. Solo i responsabili della fatturazione dell'organizzazione possono vedere il saldo condiviso o effettuare pagamenti."
+      "I proprietari e gli amministratori dell’organizzazione possono vedere la fattura, i crediti, gli abbonamenti e lo storico dei pagamenti di tutti i team dell’organizzazione. Se amministri solo un team, passa a quel team e apri <strong>Crediti e fatturazione</strong> per vedere il suo <strong>Utilizzo del team</strong>. I proprietari e gli amministratori dell’organizzazione sono i responsabili della fatturazione: solo loro possono vedere il saldo condiviso o effettuare pagamenti."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Se usi una versione App Store di Nessie, apri il tuo team in un browser web per effettuare pagamenti."
     ]
   },
+  "trial": {
+    "title": "Usa la prova gratuita",
+    "text": [
+      "Una nuova organizzazione parte con una prova gratuita per la persona che la crea. La prova copre solo il suo posto: il lavoro a pagamento, come l’IA e i browser nel cloud, richiede ancora crediti.",
+      "Un promemoria in <strong>Avvisi</strong> indica il giorno in cui finisce la prova e propone <strong>Configura la fatturazione</strong>. Lo vedono solo le persone che gestiscono la fatturazione. Possono chiuderlo, e ricompare il giorno dopo."
+    ],
+    "items": [
+      "Invitare qualcuno durante la prova termina il periodo gratuito. Prima che l’invito funzioni, serve il pagamento per ogni posto attuale e per il nuovo. Ti viene chiesto quando invii l’invito, non quando viene accettato.",
+      "Quando la prova finisce senza pagamento, un avviso sostituisce le pagine del tuo team. I responsabili della fatturazione possono configurarla da lì; tutti gli altri ricevono l’invito a chiedere a un proprietario o amministratore dell’organizzazione. Il lavoro del team viene conservato.",
+      "I giorni gratuiti non vengono addebitati in seguito."
+    ]
+  },
   "seats": {
     "title": "Posti e inviti",
     "text": [
       "I requisiti di sedute dipendono dal tuo piano. Su un piano con sedute fisse, un invito può richiedere una seduta disponibile. Se Nessie dice che non ce ne sono, annulla un invito non utilizzato o contatta il supporto per ottenere più sedute.",
-      "Se l'invio o il reinvio richiede un pagamento, segui il passaggio successivo mostrato nell'invito. Un proprietario o amministratore dell'organizzazione può aprire <strong>Crediti e fatturazione</strong>, completare il pagamento, quindi tornare e inviare di nuovo l'invito."
+      "Se l'invio o il reinvio richiede un pagamento, segui il passaggio successivo mostrato nell'invito. Un proprietario o amministratore dell'organizzazione può aprire <strong>Crediti e fatturazione</strong>, completare il pagamento, quindi tornare e inviare di nuovo l'invito.",
+      "Poter scegliere il numero di posti dipende dal piano. <strong>Posti da acquistare</strong> compare solo per un piano con posti fissi. Un ciclo di fatturazione indica i posti come <strong>Numero fisso di posti</strong> o <strong>Numero automatico di posti</strong> e mostra quanti si sono applicati in ciascuna parte del mese. Un <guests>ospite</guests> usa un posto a pagamento, come ogni membro."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Quando i crediti esauriscono, il lavoro che richiede crediti si interrompe. Usa <strong>Richiedi crediti</strong> dove disponibile per notificare un responsabile della fatturazione, o contatta il tuo amministratore del team. Quando i crediti sono disponibili, riesegui l'azione tu stesso."
     ]
   },
+  "usage": {
+    "title": "Vedi cosa è stato addebitato e usato",
+    "text": [
+      "<strong>Crediti e fatturazione</strong> mostra cose diverse alle persone che gestiscono la fatturazione dell’organizzazione e agli amministratori di un team."
+    ],
+    "items": [
+      "I proprietari e gli amministratori dell’organizzazione vedono <strong>Spesa finora</strong> con le sue voci e il <strong>Saldo crediti</strong> con l’importo riservato per il lavoro ancora in corso. Ogni cifra indica quando è stata rilevata.",
+      "Per vedere nel dettaglio un mese, premi <strong>Visualizza i cicli di fatturazione</strong> e poi <strong>Visualizza il ciclo</strong>. Mostra le voci di abbonamento, <strong>Addebiti per i consumi</strong> con i crediti consumati da ciascuno, il saldo di apertura e di chiusura, e i documenti, incluso un <strong>Dettaglio dei consumi</strong> quando è disponibile.",
+      "I proprietari e gli amministratori di un team che non gestiscono la fatturazione dell’organizzazione vedono una pagina intitolata <strong>Utilizzo del team</strong> per il team in cui si trovano, con <strong>Attività registrata</strong>, <strong>Consumo di crediti registrato</strong> per fonte e <strong>Cronologia conservata dei crediti del team</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Budget di crediti",
     "text": [
-      "I budget di crediti non fermano mai il lavoro a pagamento; lo ferma solo l’esaurimento dei crediti. Un obiettivo di crediti impostato per un’esecuzione, o come valore predefinito di un agente, è indicativo: l’agente cerca di restarci dentro e porta comunque a termine il lavoro.",
-      "Proprietari, amministratori e responsabili della fatturazione vedono ogni budget e la sua spesa in <strong>Amministrazione</strong> → <strong>Utilizzo operativo</strong>. Se un vecchio budget indica che ferma il lavoro a pagamento al suo limite, scegli un’altra regola nella sua riga o premi <strong>Elimina</strong>."
+      "I budget di crediti non fermano mai il lavoro a pagamento; lo fa solo l’esaurimento dei crediti. Un agente può avere un obiettivo di crediti predefinito per ogni esecuzione. È un consiglio: l’agente cerca di restare entro il limite e completa comunque il lavoro. La web app non ha un campo per questo, quindi chiedi al tuo Assistente personale di impostarlo, oppure usa un’app collegata che può modificare gli agenti.",
+      "I proprietari, gli amministratori e i responsabili della fatturazione vedono ogni budget e quanto ha speso in <strong>Admin</strong> → <strong>Utilizzo operativo</strong>, in una pagina intitolata <strong>Utilizzo e limiti</strong>. Se un budget più vecchio dice che blocca il lavoro a pagamento al suo tetto, un responsabile della fatturazione può scegliere <strong>Eredita</strong> o <strong>Nessun limite per questo ambito</strong> nella sua riga, oppure premere <strong>Elimina</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Limita i file archiviati",
+    "text": [
+      "I file archiviati hanno un proprio limite di spazio, separato dai crediti. Lo impostano i proprietari e gli amministratori dell’organizzazione."
+    ],
+    "steps": [
+      "Passa al team che vuoi, poi apri <strong>Admin</strong> → <strong>Utilizzo operativo</strong> e trova <strong>Quote di archiviazione</strong>.",
+      "Ogni riga mostra quanto è archiviato: per l’organizzazione, per il team selezionato e per ciascuno dei progetti di quel team.",
+      "Scrivi un limite in GB accanto a una riga e lascia il campo. Si salva da solo. Lascialo vuoto per nessun limite."
+    ],
+    "after": [
+      "Un limite vale per ogni nuovo file: quello del team se ne ha uno, altrimenti quello del progetto, altrimenti quello dell’organizzazione. Un file che porterebbe l’archiviazione oltre quel limite viene rifiutato. I budget di crediti non cambiano i limiti di archiviazione."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Se un'offerta cambia, premi <strong>Rivedi le opzioni aggiornate</strong> e scegli di nuovo. Se il top-up automatico si interrompe, controlla il metodo di pagamento e l'avviso di fatturazione per il passaggio successivo."
     ]
   },
+  "addOns": {
+    "title": "Gestisci sottoscrizioni e add-on",
+    "text": [
+      "Quando <strong>Sottoscrizioni e add-on</strong> appare in <strong>Crediti e fatturazione</strong>, i proprietari e gli amministratori dell'organizzazione possono esaminare le offerte disponibili e le sottoscrizioni attuali. Se scegli di annullare un add-on, controlla <strong>Termina</strong>, quindi premi <strong>Conferma annullamento</strong>."
+    ]
+  },
   "history": {
     "title": "Rivedi un ciclo di fatturazione o scarica una fattura",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Se la cronologia è ancora in riconciliazione, premi <strong>Aggiorna cronologia</strong> per verificare di nuovo. Se vedi <strong>Fatturazione live</strong> e <strong>Sandbox · test di pagamento</strong> separati, scegli quello di cui hai bisogno."
-    ]
-  },
-  "addOns": {
-    "title": "Gestisci sottoscrizioni e add-on",
-    "text": [
-      "Quando <strong>Sottoscrizioni e add-on</strong> appare in <strong>Crediti e fatturazione</strong>, i proprietari e gli amministratori dell'organizzazione possono esaminare le offerte disponibili e le sottoscrizioni attuali. Se scegli di annullare un add-on, controlla <strong>Termina</strong>, quindi premi <strong>Conferma annullamento</strong>."
     ]
   },
   "recovery": {

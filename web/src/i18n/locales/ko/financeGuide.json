@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "팀의 금전 기록 보관하기",
+    "text": [
+      "재무는 팀이 장부를 보관하는 곳입니다. 계정, 영수증, 은행 명세서, 공급업체 청구서, 인보이스, 급여를 다룹니다. 팀마다 기록이 따로 있으며, 팀 사이에서 공유되는 것은 없습니다.",
+      "재무는 돈을 기록합니다. 거래나 결제를 기록해도 은행에서 돈이 움직이지는 않습니다."
+    ]
+  },
+  "where": {
+    "title": "찾는 곳",
+    "text": [
+      "팀을 선택한 다음 주 메뉴에서 <strong>재무</strong>를 여세요. 접근 권한이 있는 메뉴 항목만 보입니다."
+    ],
+    "items": [
+      "<strong>재무</strong>(개요)와 <strong>내 급여 및 경비</strong>.",
+      "<strong>입출금</strong>: <strong>영수증</strong>, <strong>거래</strong>, <strong>계정</strong>, <strong>공급업체 및 청구서</strong>, <strong>은행 대사</strong>.",
+      "<strong>영업</strong>: <strong>인보이스</strong>, <strong>크레딧 노트</strong>, <strong>받은 지급</strong>, <strong>Clients</strong>.",
+      "<strong>사람 및 급여</strong>와 <strong>예약</strong>: 급여, 월말, 준수, 보고서, 일반 원장.",
+      "<strong>재무 설정</strong>: <strong>관리</strong> › <strong>재무 설정</strong>에서도 찾을 수 있습니다."
+    ]
+  },
+  "terms": {
+    "title": "재무 약관에 동의하기",
+    "text": [
+      "각 사람은 재무를 쓰기 전에 약관에 한 번 동의해야 합니다. 여기에는 <strong>내 급여 및 경비</strong>, <strong>재무 설정</strong>, 에이전트가 여러분을 위해 사용하는 재무 도구가 포함됩니다."
+    ],
+    "steps": [
+      "<strong>재무</strong>를 여세요. <strong>재무 및 CFO 에이전트 약관과 법적 고지</strong> 창이 열립니다.",
+      "약관을 읽고 맨 아래까지 스크롤하세요. 그 아래의 네 가지 진술이 활성화됩니다.",
+      "네 가지 진술에 모두 체크하세요. <strong>동의하고 계속</strong>이 활성화됩니다.",
+      "<strong>동의하고 계속</strong>을 고르세요. 재무가 열립니다. <strong>거절하고 나가기</strong>를 고르면 채널로 돌아갑니다."
+    ],
+    "after": [
+      "네 가지 진술은 Nessie가 소프트웨어이자 AI 도구이며, 인가받은 회사, 세무 자문, 감사인 또는 회계 법인이 아니라고 말합니다. 여러분과 여러분의 사업체가 수치를 확인하고 신고와 납부에 책임을 진다고 말합니다. AI, 계산, 제3자 데이터는 틀릴 수 있으므로 유능한 사람이 검토해야 한다고 말합니다. 그리고 여러분이 제1조의 책임 제한에 동의한다고 말합니다.",
+      "영어본과 체코어본이 정본입니다. 약관의 새 버전이 게시되면 다시 동의하도록 요청받습니다."
+    ]
+  },
+  "access": {
+    "title": "누가 장부를 쓸 수 있는지 정하기",
+    "text": [
+      "팀 소유자나 관리자라고 해서 재무 기록이 자동으로 열리지는 않습니다. 현금출납장 접근 권한과 급여 접근 권한은 따로 줍니다."
+    ],
+    "steps": [
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>접근</strong>을 여세요.",
+      "<strong>팀원</strong> 아래에서 사람을 고르세요.",
+      "<strong>현금출납장 역할</strong> 아래에서 <strong>현금출납장 열람자</strong> 또는 <strong>기장 담당자</strong>를 고르세요. 역할을 없애려면 <strong>지정된 역할 없음</strong>을 고르세요.",
+      "<strong>역할 저장</strong>을 고르세요."
+    ],
+    "after": [
+      "<strong>현금출납장 열람자</strong>는 현금출납장을 볼 수 있습니다. <strong>기장 담당자</strong>는 거래를 기록하고, 영수증을 편집하고, 은행 항목을 대사할 수도 있습니다. 영수증 무효화와 은행 연결 해제에는 기장 담당자 역할에 포함되지 않은 별도의 권한이 필요하며, 플랫폼 관리자가 접근 규칙에서 추가합니다.",
+      "역할 양식은 플랫폼 관리자가 이 권한을 넘겨줄 수 있도록 허용한 팀 소유자나 관리자에게만 보입니다. 자기 자신에게 현금출납장 역할을 줄 수는 없으며, 게스트는 목록에 나타나지 않습니다.",
+      "<strong>급여 역할</strong>은 같은 화면에 있습니다. <strong>급여 관리자</strong>, <strong>급여 승인자</strong>, <strong>급여 설정</strong>, <strong>회계사(읽기 전용)</strong>가 있습니다. 팀의 유일한 활성 소유자나 관리자는 관리자, 승인자, 설정 역할에 <strong>본인</strong>을 고를 수 있습니다. <financePayroll>급여</financePayroll>를 참고하세요.",
+      "플랫폼 관리자는 접근 규칙에서 인보이스, 크레딧 노트, 초안, 발행자, 정산에 대한 권한을 관리합니다. 결제를 기록하고 인보이스에 적용하려면 정산 권한이 필요합니다."
+    ]
+  },
+  "overview": {
+    "title": "재무 개요 읽기",
+    "text": [
+      "<strong>재무</strong> › <strong>재무</strong>에서는 기다리는 항목과 보유한 항목을 볼 수 있습니다. <strong>영수증 추가</strong> 버튼이 있으며, 인보이스를 만들 수 있다면 <strong>새 인보이스</strong> 버튼도 있습니다."
+    ],
+    "items": [
+      "<strong>할 일</strong>은 <strong>입력 대기 영수증</strong>과 <strong>대사되지 않은 은행 줄</strong>을 각각 개수와 함께 나열합니다. 기다리는 항목이 없으면 영수증과 은행 줄이 최신 상태라고 표시합니다.",
+      "<strong>현금 잔액</strong>은 위에 적힌 날짜까지의 잔액을 보여 주며, <strong>보고서</strong> 버튼이 있습니다.",
+      "인보이스를 볼 수 있다면 개요에는 인보이스 잔액과 <strong>계약상 지급 일정</strong>도 요약됩니다. <financeInvoicing>인보이스</financeInvoicing>를 참고하세요."
+    ],
+    "after": [
+      "새 팀에는 대신 첫 단계가 나타납니다. <strong>결제에 쓰는 계정 추가</strong>, <strong>첫 영수증 기록 또는 은행 명세서 가져오기</strong>, 그리고 <strong>고객에게 청구할 준비가 되면 인보이스 설정</strong>입니다.",
+      "장부에 접근할 수 없어도 영수증을 제출하고 <strong>내 급여 및 경비</strong>에서 내 급여를 볼 수 있습니다. 재무는 제한된 수의 팀에서 시험 중이기도 하며, 여러분의 팀에서 열려 있지 않으면 개요가 그렇게 알려 줍니다."
+    ]
+  },
+  "entities": {
+    "title": "사업체 설정하기",
+    "text": [
+      "사업체는 회사, 개인사업자, 파트너십 또는 개인 장부 한 세트입니다. 팀이 기록을 관리하는 사업체마다 하나씩 추가하세요."
+    ],
+    "steps": [
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>사업체</strong>를 여세요.",
+      "<strong>사업체 추가</strong>를 고르세요. 양식이 열립니다.",
+      "<strong>사업체 이름</strong>, <strong>국가</strong>(EU 국가 또는 영국), <strong>사업체 유형</strong>, <strong>통화</strong>를 입력하세요. 통화는 국가에 따라 자동으로 채워집니다.",
+      "해당하는 등록 정보와 세금 정보를 추가하세요. 이것이 주요 사업체라면 <strong>기본 사업체로 설정</strong>에 체크하세요.",
+      "<strong>사업체 저장</strong>을 고르세요. 사업체가 목록에 나타납니다."
+    ],
+    "after": [
+      "목록에서 <strong>인보이스 설정</strong>을 열거나, 사업체의 준수 일정을 열거나, <strong>기본으로 설정</strong> 또는 <strong>보관</strong>을 고를 수 있습니다. 이 화면에서는 저장된 사업체를 편집할 방법이 없습니다. 처음 추가한 사업체가 그 전에 보관된 기록을 넘겨받습니다.",
+      "<strong>계정</strong>, <strong>거래</strong>, <strong>영수증</strong>, 공급업체와 은행 대사는 기본 사업체의 장부를 보여 줍니다. 개요에서 다른 사업체를 고르면 바뀌는 것은 인보이스 설정과 인보이스 및 준수 화면이며 현금출납장은 바뀌지 않습니다. <strong>기본으로 설정</strong>은 팀 전체가 보는 현금출납장을 바꿉니다."
+    ]
+  },
+  "phone": {
+    "title": "휴대폰에서 재무 사용하기",
+    "text": [
+      "휴대폰에서는 탭 막대나 Clients에서 재무를 여세요."
+    ],
+    "items": [
+      "목록 제목 옆의 <strong>필터</strong>를 열면 검색하거나 결과를 좁힐 수 있습니다. 아이콘의 숫자는 켜진 필터 개수입니다.",
+      "iPhone이나 Android 휴대폰에서 영수증을 추가할 때 <strong>영수증 사진 찍기</strong>는 카메라를 사용합니다.",
+      "사업체는 개요의 <strong>사업체</strong> 아래에 있습니다."
+    ]
+  },
+  "assistant": {
+    "title": "재무 페이지에서 도움 받기",
+    "text": [
+      "모든 재무 페이지에는 그 페이지를 설명하는 <strong>도움말</strong> 패널이 있습니다. 패널을 보이거나 숨길 수 있습니다. 도우미 채팅이 켜져 있으면 단계를 설명하고 페이지를 찾도록 도울 수 있습니다. 화면에 보이는 이름, 금액, 파일은 읽을 수 없습니다."
+    ]
+  },
+  "words": {
+    "title": "용어 뜻",
+    "terms": [
+      {
+        "term": "현금출납장",
+        "meaning": "팀의 계정과, 그 계정에 들어오고 나간 돈입니다."
+      },
+      {
+        "term": "사업체",
+        "meaning": "팀이 장부를 관리하는 사업체 하나입니다."
+      },
+      {
+        "term": "기본 사업체",
+        "meaning": "팀이 보는 현금출납장의 사업체입니다."
+      },
+      {
+        "term": "대사하다",
+        "meaning": "은행 명세서와 여러분의 기록이 일치하는지 확인합니다."
+      },
+      {
+        "term": "장부 반영됨",
+        "meaning": "장부에 기록되었습니다. 반영된 기록은 삭제하지 않고 반대 항목으로 정정합니다."
+      }
+    ]
+  },
+  "guides": {
+    "title": "재무 안내서",
+    "items": [
+      "<financeCash>현금출납장</financeCash>: 계정, 거래, 영수증.",
+      "<financeBank>은행과 대사</financeBank>: 은행 연결과 명세서.",
+      "<financeSuppliers>공급업체 및 청구서</financeSuppliers>: 여러분이 갚아야 할 것.",
+      "<financeInvoicing>인보이스</financeInvoicing>: 인보이스, 크레딧 노트, 받은 지급.",
+      "<financeLedger>일반 원장과 보고서</financeLedger>: 분개장, 명세서, 월말.",
+      "<financePayroll>급여</financePayroll>: 사람, 급여 실행, 급여명세서.",
+      "<financeCompliance>준수</financeCompliance>: 기한과 등록부.",
+      "<financeAgents>Xero, 에이전트, 승인</financeAgents>: 에이전트와 연결된 프로그램이 하려는 작업 검토."
+    ]
+  }
+}

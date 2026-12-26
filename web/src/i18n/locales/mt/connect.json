@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Idħol bil-kont tas-soltu tiegħek ta’ Nessie, agħżel tim u ċċekkja l-permessi li tagħti lil ChatGPT. F’dak it-tim tista’ titolbu jsib proġett, jaġġorna biljett, jurik lista tad-dokumenti u jaqrahom, joħloq jew jeditja abbozz ta’ dokument, jeditja spreadsheet, ifittex rekord ta’ klijent, jaqra l-messaġġi li jkunu bagħtu l-klijenti jew iħejji abbozz ta’ bullettin. Tista’ wkoll tħejji messaġġ ta’ segwitu fil-kaxxa tal-ħruġ jew tfittex kanal jew numru tat-telefown li t-tim diġà juża.",
     "dev": "Jekk tagħti lil ChatGPT permess biex jaqra d-data fit-taqsima Dev, tista’ tiċċekkja l-istat ta’ sessjoni ta’ programmazzjoni jew tistaqsi “Liema magna qed taħdem fuq liema biljett?” Biex tibda jew tibdel sessjoni, iftaħ Nessie.",
-    "limits": "L-app għal ChatGPT ma tistax tibgħat messaġġi lil klijenti potenzjali, tixtri numri tat-telefown, tagħmel pagamenti jew tħaddem sessjonijiet ta’ programmazzjoni jew aġenti. Biex tqabbadha int, żid server personalizzat ġdid f’ChatGPT.",
+    "limits": "Il-passi hawn taħt jużaw l-indirizz tal-app ta' Nessie għal ChatGPT, li jispiċċa b'<code>/mcp/chatgpt</code> u joffri sett iqsar ta' għodod: ma jistax jibgħat outreach, jixtri numri tat-telefon, jagħmel pagamenti jew imexxi sessjonijiet tal-kodiċi jew aġenti. L-indirizz ġenerali taħt <address>L-indirizz</address> huwa ieħor, għal konnettuers personalizzati, b'kull taqsima ta' għodod. Biex tgħaqqad l-app ta' ChatGPT int stess, żid server personalizzat ġdid f'ChatGPT.",
     "steps": [
       "Iftaħ <plugins>ChatGPT Plugins</plugins>, agħfas il-buttuna plus, imbagħad <strong>Żid server personalizzat tal-MCP</strong>.",
       "Agħtiha l-isem <strong>Nessie</strong>, u taħt <strong>Konnessjoni</strong> daħħal <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "X’tiddeċiedi meta tikkonnettja",
     "intro": "Fil-brawżer, agħżel it-tim tiegħek mill-isem tal-organizzazzjoni u mir-ritratt jew mill-inizjali tat-tim. Fuq <strong>Qabbad programm</strong>, iċċekkja l-kont, it-tim u l-indirizz tar-ritorn. Kompli biss jekk għadek kemm bdejt il-konnessjoni f’dik l-app.",
     "items": [
-      "<strong>X’jista’ jagħmel.</strong> Il-permessi kollha mitluba jkunu magħżula fil-bidu. Neħħi l-marka biex tagħżilhom wieħed wieħed, jew agħżilhom kollha u neħħi dawk li ma tridx tagħti. Il-pubblikazzjoni ta’ dokument qatt mhijiex permess: l-app tista’ biss titlob, u int tapprova kull wieħed.",
+      "<strong>X’jista' jagħmel.</strong> Jekk l-app ma titlobx permessi ta' approvazzjoni, <strong>Il-permessi kollha mitluba</strong> tkun immarkata. Neħħi l-immarkar biex tagħżel il-permessi wieħed wieħed, minn lista vojta. Jekk l-app titlob ukoll permessi ta' approvazzjoni, dik il-kaxxa ma tidhirx: kull permess jidher fil-lista, dawk ta' approvazzjoni mhux immarkati u l-oħrajn immarkati. <strong>Immarka kollox</strong> u <strong>Neħħi kollox</strong> ibdlu kull permess ħlief dawk ta' approvazzjoni. Il-pubblikazzjoni ta' dokument qatt mhija permess: l-app tista' biss titlob, u int tapprova kull wieħed.",
       "<strong>Liema timijiet.</strong> Għal konnessjonijiet li joffru għażla, ibda bit-tim kurrenti tiegħek jew agħżel <strong>It-timijiet kollha tiegħi</strong>. Dan jinkludi timijiet li tingħaqad magħhom aktar tard. L-app taħdem f’tim wieħed kull darba u r-regoli ta’ kull tim japplikaw."
     ],
     "lifetime": "Konnessjoni tibqa’ sakemm titwarrab, jew sakemm l-app tmur 90 ġurnata mingħajr ma tużah. Kull darba li l-app tuża l-konnessjoni, it-90 ġurnata jerġgħu jibdew."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "X’jista’ jagħmel",
     "items": [
-      "<strong>Biljetti:</strong> isib proġetti u boards, joħloq, jeditja u jmexxi biljetti, jikkummenta, janness fajls, jorbot dokumenti li tista' taqra, u jimmaniġġja t-tikketti, it-tipi tal-biljetti u l-checklists.",
+      "<strong>Proġetti u tickets:</strong> sib proġetti u boards, oħloq, editja u mexxi tickets, ikkummenta, attakka fajls, torbot dokumenti li tista' taqra, u mmaniġġja tikketti, tipi ta' tickets u checklists.",
       "<strong>Dokumenti:</strong> jaqra l-ispazji tal-għarfien tiegħek, jabbozza u jeditja dokumenti u spreadsheets, u jitlobek tippubblika wieħed.",
-      "<strong>Klijenti:</strong> aqra konverżazzjonijiet u kuntatti tal-klijenti permessi, immaniġġja konverżazzjonijiet u listi, u ħejji newsletters jew komunikazzjoni. It-tweġibiet tal-klijenti u l-bgħit ta’ komunikazzjoni jeħtieġu <strong>Ibgħat messaġġi lill-klijenti</strong>. Il-bgħit tan-newsletters jibqa’ f’idejn persuna.",
-      "<strong>Aġenti:</strong> aqra l-aġenti li tara u kif hu mwaqqaf kull wieħed. B’<strong>Oħloq u tibdel aġenti</strong>, tista’ wkoll toħloq aġenti u tbiddel dawk li tista’ teditja."
+      "<strong>Tables:</strong> aqra u ibdel it-tables tat-tim tiegħek u importa jew esporta fajls CSV jew Excel, fejn id-databases tat-tim huma mixgħula.",
+      "<strong>Mail:</strong> fittex u aqra l-mailboxes li timmarka, u organizza, abbozza jew ibgħat biss fejn tagħti wkoll il-permess.",
+      "<strong>Kanali:</strong> aqra u fittex il-messaġġi mhux moqrija, il-ħjut u l-messaġġi diretti tiegħek, immarkahom bħala moqrija u ibgħat messaġġi bismek.",
+      "<strong>Kalendarju:</strong> ara meta n-nies huma ħielsa sal-punt li jaqsmuh, ibdel is-sigħat u l-permessi tiegħek stess, u ippjana laqgħat u avvenimenti tal-kalendarju ta' Nessie.",
+      "<strong>Klijenti:</strong> aqra u mmaniġġja l-konverżazzjonijiet, il-kuntatti, il-listi u l-kanali permessi, u b'<strong>Ibgħat lill-klijenti</strong> tibgħat tweġibiet, outreach u newsletters, inklużi abbozzi ta' Outbox ippreparati, għalkemm email minn mailbox privata jew b'dokument li għadu mhux maqsum huwa wieħed li tibgħatu int stess.",
+      "<strong>Finanzi:</strong> aqra r-rekords u r-rapporti li jippermettulek il-permessi tal-Finanzi tiegħek, u tħejji rekords u abbozzi ta' fatturi, filwaqt li persuna xorta timporta l-istqarrijiet tal-kont u tapprova l-azzjonijiet finanzjarji.",
+      "<strong>Approvazzjonijiet:</strong> ara t-talbiet li qed jistennew għalik u, jekk tagħti l-permess, approvahom jew iċħadhom f'ismek.",
+      "<strong>Aġenti:</strong> aqra l-aġenti li tista' tara u kif kull wieħed huwa stabbilit, u b'<strong>Oħloq u tibdel aġenti</strong> toħloq ukoll aġenti u tibdel dawk li tista' teditja.",
+      "<strong>Sessjonijiet tal-kodiċi:</strong> aqra konverżazzjonijiet tal-kodiċi fuq kompjuters konnessi u, jekk tagħti l-permess, ibda u mmexxi xogħol tal-kodiċi.",
+      "<strong>Websajt:</strong> uża l-paġni tal-websajt reġistrat tat-tim tiegħek f'browser ospitat."
     ],
     "phoneVerification": "Biex tivverifika n-numru tat-telefon tiegħek, iftaħ il-link li tagħtik l-app u daħħal il-kodiċi tal-SMS f’Nessie.",
-    "start": "Ibda konversazzjoni b’xi ħaġa bħal “elenka l-proġetti Nessie tiegħi”."
+    "start": "Ibda konversazzjoni b’xi ħaġa bħal “elenka l-proġetti Nessie tiegħi”.",
+    "sections": "Dak li app tista' tilħaq jiddependi wkoll fuq l-aċċess tiegħek stess u l-partijiet ta' Nessie li għandek fit-tim. <sections>Oqsma u taqsimiet ta' għodod</sections> jelenka kull taqsima u l-permess li teħtieġ."
   },
   "tools": {
     "heading": "Kif app issib l-għodod",

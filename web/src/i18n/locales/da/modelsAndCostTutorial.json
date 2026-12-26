@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du skal beslutte, hvad AI koster hos Juniper Studio, et opdigtet designstudie. Til sidst er de to dyreste modelniveauer kun åbne for administratorer, én agent kører på et niveau, du har valgt, du ved, hvad der begrænser forbruget, og du ved, hvor du kan se, hvad der blev brugt.",
+      "Nessie har ingen budgetgrænse, der stopper arbejdet ved et beløb, du selv sætter. Kreditter betales på forhånd, og arbejde, der kræver dem, sættes på pause, når de løber tør."
+    ],
+    "items": [
+      "Du ejer organisationen eller er en af dens administratorer, og du styrer dens fakturering. Se <whoBills>Hvem kan se fakturering</whoBills>.",
+      "Fakturering er sat op for organisationen. Se <setUp>Opsæt fakturering</setUp>.",
+      "Én agent til at afprøve et niveau på. Se <firstAgent>Opret din første agent og giv den en opgave</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Sammenlign, hvad niveauerne koster",
+    "steps": [
+      "Vælg i den venstre kolonne <strong>Admin</strong> og derefter <strong>AI-modeller</strong>. Find <strong>Niveauer, folk kan vælge</strong>, som lister niveauerne fra <strong>Lav</strong> til <strong>Ultra</strong>.",
+      "Læs linjen på hver række, der viser, hvor mange svar eller længere opgaver et antal kreditter køber. Et højere niveau køber færre af dem."
+    ],
+    "after": [
+      "Tallene er skøn baseret på aktuelle modelpriser, ikke et tilbud. Et niveau, der viser <strong>Tilbydes ikke her.</strong>, kan ikke vælges, og du kan se bort fra det nedenfor."
+    ]
+  },
+  "limit": {
+    "title": "2. Hold de dyre niveauer for administratorer",
+    "steps": [
+      "Ved slutningen af rækken <strong>Max</strong>, under <strong>Organisation</strong>, vælg <strong>Kun administratorer</strong>.",
+      "Gør det samme på rækken <strong>Ultra</strong>. Hver ændring gemmes, når du vælger den."
+    ],
+    "after": [
+      "Kun administratorer kan nu vælge <strong>Max</strong> eller <strong>Ultra</strong> for en agent. Alle, der kunne tale med en agent før, kan stadig gøre det."
+    ]
+  },
+  "agent": {
+    "title": "3. Vælg et niveau for én agent",
+    "steps": [
+      "Vælg <strong>Admin</strong>, derefter <strong>Agenter</strong>, og tryk på din agent. Den åbner på fanen <strong>Om</strong>.",
+      "Under <strong>Model</strong> vælger du <strong>Mellem</strong>, som passer til de fleste opgaver. Valget gemmes, og agenten bruger det fra sin næste kørsel."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Sæt, hvad der begrænser forbruget",
+    "steps": [
+      "Vælg <strong>Admin</strong>, derefter <strong>Forbrug + fakturering</strong>. <strong>Kreditter og fakturering</strong> åbnes. Læs <strong>Kreditsaldo</strong>: det er, hvad arbejdet kan bruge, før det sættes på pause.",
+      "Læs linjen under <strong>Køb kreditter</strong> og <strong>Automatisk optankning</strong>, som siger, om automatisk optankning er slået til. Lad den være slukket, så intet tilføjer kreditter uden dig."
+    ],
+    "after": [
+      "Hvis du senere slår automatisk optankning til, angiver hver mulighed, du kan vælge, det højeste beløb, den tilføjer i en måned."
+    ]
+  },
+  "usage": {
+    "title": "5. Find, hvad der er brugt",
+    "steps": [
+      "Læs under <strong>Kreditter og fakturering</strong> <strong>Hidtil regning</strong> for denne periodes gebyrer.",
+      "Tryk på <strong>Vis faktureringscyklusser</strong>, og derefter <strong>Vis cyklus</strong> ved en måned. <strong>Forbrugsgebyrer</strong> lister, hvad der har brugt kreditter."
+    ],
+    "after": [
+      "En ny organisation har måske ingen cyklus endnu. Siden siger så <strong>Der er endnu ingen tilgængelige faktureringscyklusser.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Tjek, at det virkede",
+    "text": [
+      "Under <strong>AI-modeller</strong> viser rækkerne <strong>Max</strong> og <strong>Ultra</strong> <strong>Kun administratorer</strong>, og din agents <strong>Model</strong> viser <strong>Mellem</strong>."
+    ],
+    "items": [
+      "Du kan ikke ændre, hvem der må vælge et niveau: kun organisationsejere og administratorer kan indstille kolonnen <strong>Organisation</strong>. Se <access>Hvem kan vælge et niveau</access>.",
+      "<strong>Køb kreditter</strong> og <strong>Automatisk optankning</strong> kan ikke trykkes på, eller siden vises ikke for dig: spørg den person, der styrer faktureringen. Se <whoBills>Hvem kan se fakturering</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Hvad er det næste",
+    "items": [
+      "<budgets>Kreditbudgetter</budgets> forklarer, hvad et ældre budget viser, og hvorfor det ikke stopper arbejdet.",
+      "<topUp>Køb kreditter eller opsæt automatisk optankning</topUp>.",
+      "<levels>Modelniveauer</levels> og <thinking>Tænkning</thinking> forklarer, hvad hvert valg ændrer.",
+      "<ownModel>Kør en agent på en model på din egen computer</ownModel>, som ikke bruger din organisations kreditter."
+    ]
+  }
+}

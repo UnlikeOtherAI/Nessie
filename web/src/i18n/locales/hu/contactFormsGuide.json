@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A kapcsolatfelvételi űrlap lehetővé teszi, hogy az emberek a weboldaláról, egy alkalmazásból vagy egy hivatkozásról írjanak a csapatának. Minden üzenet a Nessie-ben marad, a küldő bekerül a CRM-be és az űrlap saját listájára, a csapat egyik postafiókja pedig értesítést kaphat róla."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A <strong>Clients</strong> › <strong>Kapcsolatok</strong> › <strong>Kapcsolatfelvételi űrlapok</strong> listázza a csapat űrlapjait, a lista tetején az <strong>Új kapcsolatfelvételi űrlap</strong> gombbal.",
+      "Minden űrlapnak három lapja van: <strong>Űrlap</strong>, <strong>Hozzáadás a weboldalához</strong> és <strong>Üzenetek</strong>.",
+      "Az a űrlap, amely élőben van egy weboldalon, a <strong>Megjelenítés a Csatornák alatt</strong> bekapcsolt állapotban a <strong>Csatornák</strong> alatt is szerepel."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "items": [
+      "A csapat bármely tagja létrehozhatja és módosíthatja a csapat űrlapjait.",
+      "Ahhoz, hogy e-mailben értesítést kapjon az üzenetekről, és el tudja küldeni a marketinges megerősítést, csatlakoztasson csapatpostafiókot. Lásd: <email>Céges e-mail-címek</email>.",
+      "Ahhoz, hogy a küldők bekerüljenek a CRM-be, a csapatának szüksége van a CRM-re. Enélkül az üzenet is megmarad. Lásd: <crm>Kapcsolatok és a CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Űrlap készítése",
+    "steps": [
+      "Nyomja meg az <strong>Új kapcsolatfelvételi űrlap</strong> gombot.",
+      "Adjon neki egy <strong>Nevet</strong> a csapata számára, válassza ki a <strong>Csatlakozás</strong> beállítást (saját új listát vagy egy másik kapcsolatfelvételi űrlap listáját), valamint a <strong>Nyelvet</strong>, majd nyomja meg a <strong>Űrlap létrehozása</strong> gombot.",
+      "Az <strong>Űrlap</strong> lapon írja meg, mit mond az űrlap: a címet, a cím alatti sort, a gombot és a küldés után megjelenő szöveget. Ha egy beállítás üres, a szürkével jelölt szöveg jelenik meg.",
+      "Állítsa be a <strong>Mezőket</strong>. Válassza az <strong>Mező hozzáadása…</strong> lehetőséget, adjon minden mezőnek <strong>Címkét</strong> és <strong>Típust</strong>, jelölje meg a <strong>Kötelező</strong> mezőket, ha választ kell adni rájuk, és mozgassa fel vagy le a mezőket.",
+      "A <strong>Értesítse ezt a postafiókot</strong> alatt válassza ki, ki kapjon e-mailt minden üzenetről, vagy hagyja a <strong>Senkinek nem küldünk e-mailt</strong> beállítást.",
+      "A <strong>Ide érkezik</strong> alatt válassza a Nessie köszönőoldalát vagy a weboldalán lévő egyik oldalt. Ez akkor érvényes, ha a weboldala közvetlenül küldi el az űrlapot.",
+      "Ellenőrizze az <strong>Előnézetet</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Mezők kiválasztása",
+    "text": [
+      "Ezek a mezőtípusok:"
+    ],
+    "items": [
+      "<strong>E-mail</strong>, a küldő e-mail-címe.",
+      "<strong>Szöveg</strong> és <strong>Üzenet</strong>, egy sor vagy hosszabb megjegyzés.",
+      "<strong>Telefon</strong>.",
+      "<strong>Legördülő lista</strong> és <strong>Rádiógombok</strong>, egy választás a megadott lehetőségek közül. Soronként egy lehetőséget írjon.",
+      "<strong>Jelölőnégyzet</strong> és <strong>Több jelölőnégyzet</strong>.",
+      "<strong>Marketing jelölőnégyzet</strong>, amely a marketingüzenetek küldéséhez kér hozzájárulást."
+    ],
+    "after": [
+      "A <strong>Mentés ide</strong> megnevezi azt a CRM-mezőt, amelybe a válasz kerül. Egy mező <strong>Csak az üzenettel együtt tárolva</strong> is lehet."
+    ]
+  },
+  "consent": {
+    "title": "Marketinghozzájárulás kérése",
+    "text": [
+      "A marketing jelölőnégyzet soha nem kötelező. Ha valaki ír Önnek, az nem jelent hozzájárulást a marketinghez, ezért az űrlap csak olyan listákat tölt fel, amelyek megerősítést igényelnek.",
+      "Aki bejelöli a négyzetet, megerősítő e-mailt kap. A listának szóló kampányok csak akkor érik el, ha megnyomja a benne lévő hivatkozást. Ha 30 napon belül nem nyomja meg, az üzenet a <strong>Soha nem erősítették meg</strong> állapotot mutatja."
+    ]
+  },
+  "install": {
+    "title": "Az űrlap hozzáadása a weboldalához",
+    "steps": [
+      "Nyissa meg az űrlapot, és válassza a <strong>Hozzáadás a weboldalához</strong> lehetőséget.",
+      "A <strong>Beágyazási kód</strong> alatt nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a weboldalába azon a helyen, ahol az űrlapnak meg kell jelennie.",
+      "Vagy ossza meg az <strong>Űrlap hivatkozását</strong>, amely az űrlapot a saját oldalán nyitja meg. Alkalmas alkalmazáshoz, üzenethez vagy QR-kódhoz.",
+      "Ha egy fejlesztő vagy kódolási asszisztens végzi a munkát, nyomja meg a <strong>A leírás másolása</strong> gombot."
+    ]
+  },
+  "visitor": {
+    "title": "Amit a látogató lát",
+    "text": [
+      "A látogató kitölti a mezőket, és megnyomja az Ön gombját. Ezután az űrlap a mezők helyett megmutatja az Ön küldés utáni szövegét. Ha a saját weboldaláról egyszerű űrlapot küldenek el, az a Nessie köszönőoldalára vagy az Ön által választott oldalra viszi a látogatót.",
+      "Ha egy kötelező mező üres, vagy az e-mail-cím nem érvényes, az űrlap ezt jelzi. Ha egy címről túl sok üzenet érkezik, megkéri őket, hogy később próbálják újra.",
+      "A robotok megállítására minden űrlapnak van egy rejtett csalogató mezője, a böngésző magától elvégez egy ellenőrzést, és korlátozott, hogy egy helyről milyen gyakran lehet küldeni."
+    ]
+  },
+  "messages": {
+    "title": "Üzenetek olvasása",
+    "steps": [
+      "Nyissa meg az űrlapot, és válassza az <strong>Üzenetek</strong> lehetőséget.",
+      "Keressen, vagy a <strong>Megjelenítés</strong> segítségével listázza az <strong>Összes</strong>, az <strong>Olvasatlan</strong> vagy a <strong>Marketingre kért</strong> üzeneteket.",
+      "Nyomjon egy üzenetre. Abból választhatja a <strong>Válasz e-mailben</strong> lehetőséget, a CRM-ben a <strong>Rekord megnyitása</strong> lehetőséget, vagy a <strong>Üzenet törlése</strong> lehetőséget."
+    ],
+    "after": [
+      "Egy üzenet törlése mindenki számára eltávolítja. A CRM-rekord és a listában lévő helye megmarad.",
+      "A csapat postafiókjába érkező e-mail minden választ felsorol, és arra válaszolva a személynek írhat."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Fogad üzeneteket",
+        "meaning": "Az űrlap működik."
+      },
+      {
+        "term": "Nem fogad üzeneteket",
+        "meaning": "Az űrlap listáját törölték. Válasszon másik listát az <strong>Űrlap</strong> lapon."
+      },
+      {
+        "term": "Elküldte a visszaigazolást",
+        "meaning": "A személy bejelölte a marketing négyzetet, és még nem erősítette meg."
+      },
+      {
+        "term": "Marketing megerősítve",
+        "meaning": "A személy e-mailben megerősítette."
+      },
+      {
+        "term": "Soha nem erősítették meg",
+        "meaning": "A megerősítést nem nyomták meg időben."
+      },
+      {
+        "term": "Eldobható cím",
+        "meaning": "A cím ideiglenes e-mail-szolgáltatótól származik."
+      },
+      {
+        "term": "Szokatlanul gyorsan küldve",
+        "meaning": "Az űrlapot gyorsabban töltötték ki, mint ahogy egy ember általában teszi."
+      },
+      {
+        "term": "Sokszor küldve",
+        "meaning": "Ugyanez a cím az elmúlt egy napban már írt a csapat kapcsolatfelvételi űrlapjainak valamelyikére."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy csapatnak legfeljebb 50 kapcsolatfelvételi űrlapja lehet.",
+      "Egy soros válasz legfeljebb 500 karakter, egy üzenet pedig legfeljebb 5000 karakter lehet.",
+      "Az üzeneteket egy év után törlik. A CRM-rekordok megmaradnak.",
+      "Egy űrlap törlése megállítja a weboldalán és a hivatkozásán, és törli az üzeneteit. Az listájukon már szereplő személyek ott maradnak.",
+      "Hírlevél-feliratkozások gyűjtéséhez használjon feliratkozási űrlapot. Lásd: <newsletters>Hírlevelek</newsletters>."
+    ]
+  }
+}

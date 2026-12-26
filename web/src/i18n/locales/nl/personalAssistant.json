@@ -1,0 +1,87 @@
+{
+  "intro": "Iedereen heeft een Personal Assistant. Dat is een agent die alleen voor jou werkt, met jouw machtigingen, zodat je hem kunt vragen om dingen te zoeken, te schrijven, in te plannen of op te volgen zonder eerst een agent in te stellen.",
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Personal Assistant</strong> in het linkermenu opent je gesprek ermee.",
+      "De belknop in dat gesprek start een spraakgesprek ermee.",
+      "<strong>Admin</strong> → <strong>Agents</strong> → <strong>Mijn</strong> opent de pagina. Nessie beheert hem, dus de instelling kan daar niet worden gewijzigd. Je kunt in je eigen gesprekken kiezen welk model hij gebruikt."
+    ]
+  },
+  "holds": {
+    "title": "Wat het kan doen",
+    "items": [
+      "Hij heeft altijd elke ingebouwde tool, ook tools die later worden toegevoegd, dus er is niets om aan te zetten. Hij leest en schrijft documenten, werkt met tickets en projecten, zoekt mensen op en maakt kanalen aan.",
+      "Hij kan werk voor later inplannen, een vergaderlink maken en een gesprek starten.",
+      "Hij werkt met jouw machtigingen. Hij kan lezen wat jij kunt lezen, en niets meer.",
+      "Hij ontwerpt of verwijdert geen agents. Vraag je om er een, dan verwijst hij je door naar de Agent Designer, met een link <strong>Daar doorgaan</strong>.",
+      "Om een van je computers te gebruiken, voeg je hem toe op het tabblad <strong>Agents</strong> van die computer."
+    ],
+    "after": [
+      "Acties die een persoon vragen, zoals een e-mail versturen, wachten nog steeds tot jij ze goedkeurt op een kaartje. Zie <conversations>werken met een agent</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Je privégesprek",
+    "items": [
+      "Alleen jij kunt het lezen. Daar kan de assistent alles gebruiken wat jij kunt lezen, en wat hij schrijft blijft van jou totdat je het deelt.",
+      "Dingen die steeds terugkomen, zoals een herhaald schema, krijgen hun eigen gesprek onder <strong>Doorlopend</strong>.",
+      "Als jij degene bent die iets moet goedkeuren maar dat gesprek niet kunt zien, komt het kaartje ook hier.",
+      "Om het portret te wijzigen, vraag je het. Alleen jij ziet het portret."
+    ]
+  },
+  "later": {
+    "title": "Schema's, triggers en bewakingen",
+    "items": [
+      "Vraag hem iets later of herhaald te doen. Vraag wat je hebt ingepland, of vraag hem een schema te wijzigen of te stoppen. Zie <schedules>een schema maken vanuit een gesprek</schedules>.",
+      "Zijn triggers zijn altijd privé. Open een ander gesprek met hem dan het hoofdgesprek en kies <strong>Triggers</strong> om te zien wat er wordt geplaatst.",
+      "Vraag hem je te laten weten wanneer iets binnenkomt, zoals een e-mail of Slack-antwoord waarop je wacht. Hij houdt het in de gaten en meldt zich alleen wanneer een passend bericht binnenkomt. Zie <watches>laten melden wanneer iets binnenkomt</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Voeg je assistent toe aan een kanaal",
+    "steps": [
+      "Open een kanaal waar je lid van bent en kies <strong>Details</strong> → <strong>Agents</strong>.",
+      "Druk op <strong>Mijn assistent toevoegen</strong>. Mensen in het kanaal kunnen er nu een taak aan geven.",
+      "Om hem te verwijderen, druk je naast hem op <strong>Uit kanaal verwijderen</strong>."
+    ],
+    "after": [
+      "Anderen kunnen hem over het gedeelde gesprek vragen. Je privédocumenten blijven privé, en hij kan daar minder dan in je eigen gesprek met hem. Heeft hij een nieuwe autorisatie nodig, verwijder hem dan en voeg hem opnieuw toe."
+    ]
+  },
+  "accounts": {
+    "title": "Gekoppelde accounts en inloggegevens",
+    "text": [
+      "Open je accountmenu → <strong>Jouw instellingen</strong> → <strong>Gekoppelde accounts</strong> om je mail, agenda, Slack en AI-abonnementen te koppelen. Een mailbox die je koppelt, is beschikbaar voor je assistent, tenzij je dat uitzet onder <strong>Agents met toegang</strong>."
+    ],
+    "items": [
+      "<strong>Opgeslagen browserinloggegevens.</strong> Sites waarop je inlogt in je <strong>Persoonlijke</strong> browser blijven ingelogd voor je assistent en je eigen agents in je privégesprekken. Zie <signIns>inloggegevens en wachtwoorden</signIns>.",
+      "<strong>Veilige invoer.</strong> Wanneer een pagina een wachtwoord of code nodig heeft, plaatst die een kaartje. Wat je typt gaat naar de pagina; de assistent ziet het nooit en het wordt niet in het gesprek bewaard.",
+      "Vraag hem welke browseraccounts en AI-abonnementen je hebt gekoppeld. Hij kan vertellen welke er zijn, nooit hun sleutels."
+    ]
+  },
+  "people": {
+    "title": "Iemand zoeken",
+    "text": [
+      "Vraag je assistent om iemand te zoeken in de huidige ledenlijst van je team, bijvoorbeeld wie een naam hoort bij voordat je die persoon een bericht stuurt. Hij kijkt alleen naar het team waarin je werkt."
+    ]
+  },
+  "supervised": {
+    "title": "Als je een lid onder toezicht bent",
+    "items": [
+      "Je eigen assistent is altijd voor je beschikbaar, en de beheerders van je team kunnen je gesprekken ermee niet lezen.",
+      "Hij volgt de richtlijnen en uren die je beheerders instellen.",
+      "Hij kan geen e-mail, gesprekken, sociale media, Klanten, nieuwsbrieven, een browser of gekoppelde apps gebruiken, en kan geen agents ontwerpen. Hij kan je eigen agenda en de week van het team nog wel lezen."
+    ],
+    "after": [
+      "Zie <supervision>leden onder toezicht</supervision>. Een teambeheerder kan ook de eigen assistent van een lid vragen een richtlijn voor dat lid toe te voegen."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een assistent hoort bij jou in het team waarin je werkt. Een ander team heeft zijn eigen gesprek ermee.",
+      "Om een agent te maken die andere mensen gebruiken, zie <agents>agents</agents>."
+    ]
+  }
+}

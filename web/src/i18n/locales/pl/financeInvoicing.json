@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Finanse przechowują twoje faktury i noty kredytowe oraz zapisują, co klienci zapłacili. Piszesz szkic, rezerwujesz numer przez stały plik PDF, wysyłasz go, potwierdzasz wystawienie, a potem przypisujesz każdą płatność do faktur, których dotyczy. To, ile każdy klient jeszcze wisi, wynika z tych zapisów.",
+      "Finanse rejestrują pieniądze, które już się przesunęły. Nie obciążają klienta i nie pobierają pieniędzy z konta bankowego."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Finanse</strong> › <strong>Faktury</strong>, z widokami <strong>Wszystkie wystawione</strong>, <strong>Szkice</strong> i <strong>Gotowe do wystawienia</strong>.",
+      "<strong>Finanse</strong> › <strong>Noty kredytowe</strong> i <strong>Finanse</strong> › <strong>Otrzymane płatności</strong>.",
+      "<strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Wystawca i numeracja</strong>, czyli dane firmy i serie numerów.",
+      "Karta klienta w <strong>Clients</strong> › <strong>Finanse</strong>, z tym, ile ten klient jeszcze wisi."
+    ],
+    "after": [
+      "Aplikacje Nessie na iPhone, iPada i Androida mają własne ekrany dla faktur, not kredytowych i otrzymanych płatności."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Zaakceptuj warunki Finansów i sprawdź swój dostęp. <finance>Finanse: zacznij tutaj</finance> wyjaśnia oba.",
+      "Dodaj każdą spółkę, jednoosobową działalność lub inną firmę, na którą wystawiasz faktury, jako <finance>podmiot gospodarczy</finance>.",
+      "Ustaw <crm>rekordy klientów</crm> zespołu. Faktura jest wystawiana klientowi na podstawie tych rekordów."
+    ]
+  },
+  "issuer": {
+    "title": "Ustaw wystawcę, logo i serie numeracji",
+    "text": [
+      "Każdy podmiot gospodarczy ma własne dane firmy, logo, układ, dane bankowe, serie numerów, szkice i wystawione faktury. Aby otworzyć ustawienia jednego podmiotu, wybierz <strong>Invoice settings</strong> na przeglądzie Finansów albo w <strong>Ustawienia finansów</strong> › <strong>Podmioty gospodarcze</strong>."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Wystawca i numeracja</strong>. Jeśli zespół ma więcej niż jedną firmę, wybierz tę, którą konfigurujesz, w polu <strong>Podmiot gospodarczy</strong>.",
+      "Jeśli nic jeszcze nie zapisano, możesz wybrać <strong>Uzupełnij z podmiotu gospodarczego</strong>, aby zacząć od rekordu podmiotu.",
+      "W <strong>Dane firmy</strong> wpisz nazwę prawną, formę prawną, adres, rejestracje oraz dane kontaktowe i rejestrowe, które mają się pojawić na twoich dokumentach.",
+      "W <strong>Podatki i zasady</strong> sprawdź kraj, wybierz walutę i wpisz rejestrację VAT wraz z datami, w których jest ważna. Wpisuj tylko daty, które możesz pokazać. Nieznana data końca i brak daty końca to różne odpowiedzi.",
+      "W <strong>Wygląd i logo</strong> wgraj logo w PNG lub JPEG do 2 MiB, o bokach od 16 do 4096 pikseli. Wybierz jego położenie i rozmiar, <strong>Szablon faktury</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> albo <strong>Menedżerski</strong>), format papieru, kolor akcentu, język faktury i kolumny do pokazania.",
+      "W <strong>Dane bankowe i płatności</strong> wpisz konto, instrukcje płatności, domyślną liczbę dni do płatności i domyślne warunki płatności.",
+      "Wybierz <strong>Download sample PDF</strong>, aby sprawdzić układ, a potem <strong>Zapisz dane wystawcy</strong>.",
+      "W <strong>Numeracja</strong> wybierz rodzaj dokumentu, prefiks złożony z liter A–Z, cyfr 0–9, / lub -, oraz pierwszy nieużyty numer. Wybierz <strong>Utwórz serię numeracji</strong>. Faktury i noty kredytowe potrzebują osobnych serii."
+    ],
+    "after": [
+      "Możesz zapisać niepełne dane, ale zapisanie ich nie pozwala wystawić dokumentu. Zmiany logo i układu dotyczą faktur wystawionych później. Dokumenty już wystawione zostają bez zmian. Numery nigdy nie są używane dwa razy.",
+      "Edycja tych danych i tworzenie serii wymagają osobnego uprawnienia. Zapytaj administratora zespołu o <strong>Ustawienia finansów</strong> › <strong>Dostęp</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Czego dotyczą zasady kraju",
+    "text": [
+      "Kraj wystawcy wynika z podmiotu gospodarczego. Nessie ma zasady fakturowania dla 27 krajów UE i Wielkiej Brytanii. Daty wystawienia i dostawy dokumentu muszą przypadać w 2026 lub 2027 roku albo w 2026, jeśli używasz jednego z dwóch starszych zestawów zasad dla Wielkiej Brytanii lub Czech oznaczonych 2026. Gdy wybierzesz kraj, karta w <strong>Podatki i zasady</strong> pokazuje jego walutę, standardowe i obniżone stawki VAT, format numeru VAT, rejestr firm, czas przechowywania dokumentów oraz stan elektronicznego fakturowania w 2026 roku."
+    ],
+    "items": [
+      "Zasady obejmują faktury ze stawką standardową, obniżoną, zerową i zwolnione, faktury od firmy niezarejestrowanej jako podatnik VAT, odwrotne obciążenie między firmami z UE, eksport poza zakresem VAT oraz lokalne przeliczenie VAT na fakturze w walucie obcej.",
+      "Opcje oznaczone <strong>(unsupported)</strong>, na przykład kasowa metoda rozliczania, ryczałt, procedury marży, grupy VAT, samofakturowanie i Irlandia Północna, nie mogą być użyte do wystawienia dokumentu.",
+      "Wielka Brytania: faktura ze standardową stawką VAT wymaga też datowanej polityki momentu powstania obowiązku podatkowego z dowodem. Ta strona pokazuje, czy jest zapisana, i nie może jej dodać. Bez niej nie wystawisz faktury ze standardową stawką dla Wielkiej Brytanii.",
+      "Czechy: osoby odpowiedzialne za transakcję i za zapis księgowy składają każda oświadczenie, zanim dokument będzie można wystawić.",
+      "Tam, gdzie kraj wymaga ustrukturyzowanych faktur elektronicznych, karta to mówi. Sprawdź to, zanim polegniesz na PDF w tym kraju."
+    ]
+  },
+  "drafts": {
+    "title": "Napisz szkic faktury",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Faktury</strong> i wybierz <strong>Nowa faktura</strong>. Ten sam przycisk jest na przeglądzie Finansów. Domyślne ustawienia wystawcy mogą uzupełnić walutę, datę wystawienia, termin płatności i warunki płatności.",
+      "W <strong>Kontrahenci</strong> wybierz <strong>Wybierz odbiorcę faktury</strong>. Dodaj płatnika, jeśli płaci ktoś inny, oraz kontakt do dostawy, jeśli będziesz wysyłać PDF e-mailem. Kontakt do dostawy potrzebuje adresu e-mail.",
+      "Nazwę na dokumencie wpisz albo wybierz <strong>Skopiuj obecną nazwę do tego szkicu</strong>.",
+      "W <strong>Dokument</strong> sprawdź walutę, zamierzone daty wystawienia i płatności, warunki płatności oraz dane wystawcy.",
+      "W <strong>Lines</strong> wybierz <strong>Dodaj pozycję</strong>. Każdej pozycji podaj opis, ilość, cenę jednostkową, rabat (0, jeśli go nie ma) oraz sposób obliczenia podatku: <strong>Bez obliczania podatku</strong>, <strong>Podatek doliczony do netto</strong> albo <strong>Podatek wliczony w cenę</strong>.",
+      "Aby zachować plik pomocniczy przy szkicu, otwórz <strong>Załączone dowody</strong>, wybierz istniejący plik, który możesz odczytać, podejrzyj go i wybierz <strong>Połącz ten plik</strong>."
+    ],
+    "after": [
+      "Nie ma przycisku Zapisz. Zmiany zapisują się, gdy wszystkie wymagane pola są poprawne, a komunikat nad szkicem mówi, czy są zapisane. Jeśli poprzedni zapis ma nieznany wynik, wybierz <strong>Sprawdź stan zapisu</strong>. Jeśli ktoś zapisał inną wersję, wybierz <strong>Kontynuuj od zapisanej wersji</strong> i przepisz z poniższych zachowanych wersji zmiany, które nadal chcesz mieć.",
+      "Szkic nie tworzy faktury ani kwoty do zapłaty. Aby go usunąć, wybierz <strong>Usuń szkic</strong> z <strong>Akcje</strong>. Usuniętego szkicu nie da się przywrócić.",
+      "Agenci i podłączone programy mogą przygotować pracę Finansów do sprawdzenia przez ciebie. Zobacz <financeAgents>Xero, agent CFO i zatwierdzenia Finansów</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Przygotuj fakturę z numerem i potwierdź wystawienie",
+    "steps": [
+      "Otwórz zapisany szkic i wybierz <strong>Przejrzyj zapisaną fakturę</strong>. Odpowiedz na pytania o odbiorcę, dostawę, podatek i daty oraz wybierz serię numeracji. Wybierz <strong>Sprawdź te dane</strong>.",
+      "Wybierz <strong>Przygotuj dokument z numeracją</strong>. To rezerwuje numer i utrwala dane, które sprawdziłeś. Faktura nie jest jeszcze wystawiona.",
+      "Wybierz <strong>Otwórz przygotowanie z numeracją</strong> albo znajdź je później w <strong>Gotowe do wystawienia</strong>. Wybierz <strong>Pobierz zabezpieczony PDF</strong>.",
+      "Wyślij PDF albo daj klientowi do niego dostęp w dniu wystawienia wydrukowanym na nim (UTC). Możesz wysłać go e-mailem z Nessie, jak opisano poniżej.",
+      "Jeśli wysłałeś go inaczej, wybierz <strong>Dołącz oryginalny dowód</strong> i wybierz oświadczenie w formacie JSON dołączone do zgłoszenia w tym zespole. Zapisuje ono, kiedy i jak odbiorca otrzymał dokładny PDF albo mógł do niego uzyskać dostęp. <strong>Pobierz pusty szablon dowodu</strong> daje strukturę do uzupełnienia. Następnie wybierz <strong>Zarejestruj ten dowód</strong>.",
+      "W przypadku czeskiego dokumentu, który wymaga oświadczeń, każda odpowiedzialna osoba używa <strong>Pobierz moje oświadczenie</strong>, dołącza swój plik JSON do zgłoszenia zespołu i rejestruje własną akceptację.",
+      "Wybierz <strong>Zakończ wystawienie</strong>, a potem <strong>Potwierdź wystawienie</strong>. Użyj <strong>Otwórz wystawiony dokument</strong>, aby sprawdzić wynik."
+    ],
+    "after": [
+      "Finanse liczą fakturę jako wystawioną dopiero po twoim potwierdzeniu. Potwierdzenie niczego nie wysyła. Wystawienie wymaga zarejestrowanego przesłania albo dostępu odbiorcy w dniu wystawienia, więc zaplanuj wysłanie PDF na ten dzień.",
+      "Wystawiona faktura pojawia się w <strong>Wszystkie wystawione</strong>. Otwórz ją, aby zobaczyć kwoty, spory i <strong>Pobierz PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Wyślij PDF e-mailem",
+    "text": [
+      "Potrzebujesz skrzynki w <strong>Mail</strong>, współdzielonej z zespołem, kontaktu do dostawy z adresem e-mail w szkicu, a dzisiejsza data musi być datą wystawienia na PDF (UTC)."
+    ],
+    "steps": [
+      "W przygotowaniu z numeracją pobierz zabezpieczony PDF, a potem wybierz <strong>Wyślij PDF e-mailem</strong>.",
+      "Wybierz skrzynkę zespołu i sprawdź odbiorcę, temat, załącznik i treść wiadomości.",
+      "Wybierz <strong>Sprawdź e-mail</strong>, a potem <strong>Wyślij e-mail</strong>.",
+      "Jeśli serwer pocztowy przyjął e-mail, ale Finanse jeszcze go nie zapisały, wybierz <strong>Zapisz wysyłkę</strong>. Potem wróć do przygotowania i potwierdź wystawienie."
+    ],
+    "after": [
+      "Jeśli wynik jest niejasny, wybierz <strong>Sprawdź status wysyłki</strong>, zanim wyślesz kolejną kopię. Serwer pocztowy mógł już ją przyjąć."
+    ]
+  },
+  "credits": {
+    "title": "Wystaw notę kredytową lub anuluj fakturę",
+    "text": [
+      "Wystawioną fakturę koryguje się notą kredytową. Aby anulować fakturę, wystaw notę na całą pozostałą kwotę. Faktura pierwotna i wszystkie płatności zostają w historii."
+    ],
+    "steps": [
+      "Otwórz wystawioną fakturę i wybierz <strong>Sprawdź notę kredytową</strong>.",
+      "Podaj powód, wybierz pozycje, które zmniejszasz, i wpisz każde zmniejszenie. Wybierz <strong>Sprawdź te dane</strong>.",
+      "Wybierz <strong>Przygotuj dokument z numeracją</strong>, a potem pobierz, wyślij i zakończ go tak samo jak fakturę.",
+      "Otwórz wystawioną notę kredytową z <strong>Finanse</strong> › <strong>Noty kredytowe</strong>. Wybierz <strong>Przypisz do faktury</strong>, aby wykorzystać kredyt, albo <strong>Zarejestruj zaobserwowany zwrot</strong> dla pieniędzy, które już oddałeś."
+    ],
+    "after": [
+      "Wystawienie noty kredytowej, jej zastosowanie i zwrot pieniędzy to osobne kroki. Kredyt, który nie został przypisany, nie płaci faktury, a zapis zwrotu nie wysyła żadnych pieniędzy."
+    ]
+  },
+  "payments": {
+    "title": "Zarejestruj płatność i przypisz ją do faktur",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Otrzymane płatności</strong> i wybierz <strong>Zarejestruj otrzymane pieniądze</strong>.",
+      "Wybierz pierwotnego dłużnika, czyli klienta, który jest winien pieniądze. Jeśli zapłacił ktoś inny, wpisz, kto faktycznie zapłacił.",
+      "Wpisz kwotę, walutę i datę transakcji. Wybierz <strong>Wybierz dowód</strong>, wpisz odniesienie z wyciągu bankowego albo z potwierdzenia wpłaty gotówkowej i wybierz <strong>Użyj tego odniesienia</strong>.",
+      "Wybierz <strong>Sprawdź zapis</strong>, a potem <strong>Potwierdź zapis</strong>.",
+      "Otwórz płatność i wybierz <strong>Przypisz do faktury</strong>. Wybierz fakturę, wpisz całą lub część pieniędzy oraz datę, a potem sprawdź i potwierdź. Jeśli wiesz, jaka część tego przypisania jest sporna, wpisz ją. Zostaw pole puste, gdy nie wiesz."
+    ],
+    "after": [
+      "Nic nie jest przypisywane automatycznie. Pieniądze, których nie przypisałeś, pozostają dostępne, a możesz je przypisać tylko do faktur tego samego dłużnika, wystawcy i waluty.",
+      "Aby poprawić przypisanie, wybierz <strong>Cofnij całe przypisanie</strong>, podaj powód i przypisz ponownie. Aby zarejestrować pieniądze, które już odesłałeś z nieużytej kwoty, wybierz <strong>Zarejestruj zaobserwowany zwrot</strong>.",
+      "Jeśli Nessie nie może potwierdzić wyniku zapisu, wybierz <strong>Sprawdź pierwotny wynik</strong>, zanim spróbujesz ponownie, aby nic nie zostało zapisane dwa razy."
+    ]
+  },
+  "disputes": {
+    "title": "Zapisz spór i rozstrzygnij go",
+    "steps": [
+      "Otwórz wystawioną fakturę z <strong>Finanse</strong> › <strong>Faktury</strong> i wybierz <strong>Zapisz spór</strong>.",
+      "Wpisz sporne kwoty według pozycji, datę obowiązywania, powód i to, gdzie zgłoszono spór, na przykład e-mail lub telefon.",
+      "Gdy sprawa zostanie załatwiona, wybierz <strong>Rozstrzygnij spór</strong> i zapisz datę, powód i źródło."
+    ]
+  },
+  "balance": {
+    "title": "Sprawdź saldo klienta",
+    "text": [
+      "Otwórz klienta w <strong>Clients</strong> i wybierz <strong>Finanse</strong>.",
+      "<strong>Saldo faktur</strong> to kwota nadal należna z wystawionych faktur. <strong>Pozycja netto</strong> odejmuje płatności i kredyty zapisane dla tego samego dłużnika, których jeszcze nie przypisano. Ujemna pozycja netto oznacza, że klient ma nadpłatę. Każda waluta pokazana jest w osobnym wierszu. Jeśli nie są dostępne wszystkie potrzebne zapisy, Nessie informuje, że pozycja netto jest niedostępna.",
+      "Na przykład otwarta faktura na £120 i płatność na £50, która nie została jeszcze przypisana, dają saldo faktur £120 i pozycję netto £70."
+    ]
+  },
+  "schedule": {
+    "title": "Zobacz, co jest należne i przeterminowane",
+    "text": [
+      "<strong>Umowne terminy płatności</strong> na przeglądzie Finansów i w widoku Finansów klienta grupuje to, co jest należne, według dat uzgodnionych na twoich fakturach. Korzysta z zapisanych terminów płatności, przypisań i sporów. Kwoty są oznaczone jako <strong>Przeterminowane</strong>, <strong>Sporne</strong> albo <strong>Brak terminu płatności</strong>.",
+      "Niesporna kwota po terminie płatności liczy się jako przeterminowana, gdy zapisy pozwalają podzielić saldo między sporne i niesporne tylko na jeden sposób. Jeśli możliwych jest kilka podziałów, podział pozostaje nierozstrzygnięty."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Szkic",
+        "meaning": "Faktura, którą piszesz. Nie ma numeru i nic nie jest należne."
+      },
+      {
+        "term": "Oczekuje na wystawienie",
+        "meaning": "Numer jest zarezerwowany, a PDF zabezpieczony, ale wystawienie nie zostało jeszcze zapisane."
+      },
+      {
+        "term": "Wystawiona",
+        "meaning": "Finanse zapisały dokument jako wystawiony."
+      },
+      {
+        "term": "Do zapłaty",
+        "meaning": "Część faktury, która zostaje po przypisanych jej płatnościach i kredytach."
+      },
+      {
+        "term": "Do przypisania lub zwrotu",
+        "meaning": "Część płatności lub kredytu, której jeszcze nie przypisano ani nie zwrócono."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Finanse nie tworzą linków do płatności i nie wysyłają automatycznie przypomnień o płatności.",
+      "Salda obejmują to, co zapisano w Nessie. Księgi prowadzone gdzie indziej i płatności, których nikt nie zapisał, nie są uwzględnione.",
+      "Strona listy to jedna strona zapisów, więc nie czytaj jej jako sumy.",
+      "Finanse pokazują tylko zapisy wybranego zespołu, do których masz dostęp. Zapisy każdego podmiotu gospodarczego są trzymane osobno."
+    ]
+  }
+}

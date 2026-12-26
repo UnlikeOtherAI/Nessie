@@ -30,7 +30,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Modele AI</strong> › <strong>AI pe computerele oamenilor</strong>: dacă persoanele pot folosi AI pe propriile computere. Doar proprietarii și administratorii organizației.",
       "Pe Mac și Windows, deschideți Nessie Computer, alegeți echipa din partea de sus, apoi deschideți fila <strong>AI</strong>. Găsiți Claude Code și Codex sub <strong>Pe acest computer</strong> și serverele sub <strong>Model servere</strong>.",
-      "Fila <strong>Setări</strong> a agentului › <strong>Model</strong>, sub <strong>Computerele dvs.</strong>: unde îl alegeți.",
+      "Fila <strong>Despre</strong> a agentului › <strong>Model</strong>, sub <strong>Computerele dvs.</strong>: aici îl alegeți.",
       "<strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Furnizor de inferență AI</strong>: modelele locale ale fiecărui computer, cu <strong>Pune pe pauză modelele locale</strong> și <strong>Deconectați local models</strong>."
     ]
   },
@@ -63,8 +63,8 @@
     "steps": [
       "Pe computer, autentificați-vă o dată în Codex sau Claude Code: rulați <code>codex</code> sau <code>claude</code> într-un terminal.",
       "Deschideți Nessie Computer, alegeți echipa și deschideți <strong>AI</strong>. Sub <strong>Pe acest computer</strong>, programul arată contul în care este autentificat, iar comutatorul este activat.",
-      "În Nessie, deschideți fila <strong>Setări</strong> a agentului › <strong>Model</strong>. Sub <strong>Computerele dvs.</strong>, alegeți <strong>Codex pe</strong> sau <strong>Claude Code pe</strong> și numele computerului.",
-      "Citiți nota de sub câmp — solicitările și răspunsurile dvs. merg către OpenAI sau Anthropic, conform planului dvs. — și salvați."
+      "În Nessie, deschideți fila <strong>Despre</strong> a agentului › <strong>Model</strong>. Sub <strong>Computerele dvs.</strong>, alegeți <strong>Codex pe</strong> sau <strong>Claude Code pe</strong> și numele computerului.",
+      "Citiți nota de sub câmp: prompturile și răspunsurile dvs. ajung la OpenAI sau Anthropic, în baza planului dvs. Alegerea se salvează singură."
     ],
     "after": [
       "Mai multe detalii, inclusiv ce să faceți când sunteți deconectat: <agents>Rulați-l cu Codex sau Claude Code</agents>."
@@ -112,19 +112,19 @@
   "choose": {
     "title": "Alegeți-l pentru un agent",
     "steps": [
-      "Deschideți fila <strong>Setări</strong> a agentului și mergeți la <strong>Model</strong>.",
+      "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
       "Deschideți câmpul de model. Sub <strong>Computerele dvs.</strong>, alegeți modelul; un model de la un server adăugat poartă numele serverului, precum „Studio GPU · qwen3:8b”. Scrierea în câmp caută după oricare dintre nume.",
-      "Salvați. Pagina agentului arată apoi unde rulează."
+      "Alegerea se salvează singură."
     ],
     "after": [
-      "Pe computer nu există aprobare: alegerea și salvarea reprezintă aprobarea, iar doar proprietarul computerului o poate face."
+      "Pe computer nu există aprobare: alegerea modelului este aprobarea, iar doar proprietarul computerului o poate face."
     ]
   },
   "check": {
     "title": "Verificați că funcționează",
     "steps": [
       "Cereți agentului ceva scurt în conversația lui.",
-      "Verificați că răspunde și că antetul conversației sau pagina lui numește computerul pe care rulează.",
+      "Verificați că răspunde. Uitați-vă la punctul de lângă numele agentului din conversație: spune <strong>Model local online</strong>.",
       "Dacă nu răspunde, citiți mesajul de sub câmpul lui de model, <strong>AI care rulează pe acest computer</strong> al computerului din <strong>Admin</strong> › <strong>Computere</strong> și <strong>Furnizor de inferență AI</strong> din setările dvs. Cuvintele sunt explicate mai jos."
     ],
     "after": [
@@ -136,6 +136,25 @@
     "text": [
       "Un agent de echipă care rulează pe computerul dvs. răspunde colegilor dvs. doar cât timp partajați acel computer cu toți membrii echipei: <strong>Toți din</strong> echipa dvs., în meniul <strong>Acces</strong> al computerului din lista Computere sau pe fila sa <strong>Persoane</strong>. Colegii dvs. văd apoi „Runs on” computerul, partajat cu echipa dvs. Dezactivați partajarea și următorul lor mesaj așteaptă după dumneavoastră.",
       "Toată lumea împarte capacitatea computerului. Un server de model răspunde la o cerere pe rând, dacă proprietarul nu o mărește. Claude Code sau Codex de pe un computer răspund la patru deodată, iar un plan ChatGPT la două. Cererile peste acest număr așteaptă rândul lor; nimeni nu trece primul."
+    ]
+  },
+  "pause": {
+    "title": "Puneți pe pauză, reluați sau deconectați",
+    "text": [
+      "Folosiți acestea când vreți modelele unui computer pentru lucrul dvs., sau când agenții ar trebui să înceteze să le folosească."
+    ],
+    "steps": [
+      "Deschideți <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Furnizor de inferență AI</strong> și găsiți computerul sub <strong>Local Ollama</strong>. Modelele de la celelalte servere de modele sunt listate și ele acolo.",
+      "Apăsați <strong>Pune pe pauză modelele locale</strong>. Nessie nu mai trimite cereri către niciun model local de pe acel computer până când reluați.",
+      "Apăsați <strong>Reluați modelele locale</strong> când computerul este din nou gata să primească cereri."
+    ],
+    "items": [
+      "<strong>Deconectați modelele locale</strong> vă cere confirmare. Agenții nu mai folosesc apoi modelele locale ale acelui computer, iar computerul rămâne conectat la Nessie cu celelalte permisiuni ale sale. Rândul spune apoi <strong>Revocat — conectați-l din nou înainte ca un agent să-l poată folosi.</strong>",
+      "Sub <strong>Avansat</strong>, <strong>Cereri deodată</strong> stabilește câte cereri răspunde computerul în același timp, de la 1 la 16. Toate modelele sale locale împart acest număr.",
+      "Aceleași comenzi sunt pe pagina computerului: <strong>Admin</strong> › <strong>Computere</strong>, deschideți computerul, apoi <strong>Oprește-le sau pornește-le</strong> sub <strong>AI care rulează pe acest computer</strong>. Claude Code și Codex au acolo butoanele lor de pauză și deconectare.",
+      "În aplicațiile de telefon și tabletă, le găsiți la <strong>Admin</strong> › <strong>Modele AI</strong>.",
+      "Planurile ChatGPT au propriile butoane <strong>Pune ChatGPT pe pauză</strong> și <strong>Deconectează ChatGPT de la Nessie</strong>.",
+      "Dacă <strong>Reluați modelele locale</strong> este estompat și rândul spune <strong>Confirmați pe acest computer că cererea anterioară către Ollama s-a oprit înainte să reluați modelele locale.</strong>, Nessie nu a putut stabili dacă o cerere anterioară s-a încheiat. Asigurați-vă că s-a oprit, de exemplu închizând Ollama și deschizând-o din nou, apoi rulați comanda aceasta pe acel computer și reluați."
     ]
   },
   "words": {
@@ -195,7 +214,7 @@
       "Alegeți <strong>Adăugați un plan ChatGPT</strong>. Dați conexiunii un nume pe care îl recunoașteți, de exemplu „ChatGPT OR Main” sau „Cont de lucru”.",
       "Alegeți <strong>Conectați-vă cu ChatGPT</strong> și urmați orice confirmare afișată de versiunea instalată.",
       "Browserul deschide autentificarea OpenAI. Alegeți contul cu planul pe care doriți să îl folosiți și finalizați autentificarea.",
-      "Reveniți la Nessie Computer. Când planul afișează <strong>Autentificat</strong>, deschideți în Nessie <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Planuri AI</strong>.",
+      "Reveniți la Nessie Computer. Când planul arată <strong>Conectat</strong>, deschideți în Nessie <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong> › <strong>Furnizor de inferență AI</strong>.",
       "Găsiți conexiunea ChatGPT cu numele dat și alegeți <strong>Model</strong>. Lista vine de la contul autentificat pe computerul dvs.; de exemplu, Sol, Terra sau Luna apar doar dacă acel cont le oferă."
     ],
     "after": [
@@ -210,10 +229,12 @@
     "title": "Dictare locală în engleză",
     "text": [
       "În aplicația nativă Nessie, deschideți <strong>Admin</strong> › <strong>AI model</strong> › <strong>Voice și audio</strong>. Dacă <strong>Dictarea locală în limba engleză</strong> este disponibilă pe dispozitivul dvs., descărcați modelul acestuia și permiteți accesul la microfon atunci când înregistrați prima dată. Utilizați microfonul într-o conversație pentru a dicta și revizui textul înainte de a trimite.",
+      "Modelul are o descărcare de 663 MB și este doar în engleză. Are nevoie de cel puțin 2 GB de spațiu liber și de un dispozitiv pe 64 de biți cu cel puțin 8 GB de memorie. Pe un dispozitiv care nu îndeplinește aceste condiții, aplicația spune asta și nu oferă descărcarea.",
       "Pe versiunile Mac și Windows cu <strong>Nessie Dictation</strong> în meniul avatar, alegeți-l pentru a deschide fereastra de dictare. Pe Mac puteți căuta și în <strong>Nessie</strong> › <strong>Tools</strong> pentru <strong>Dictation</strong>. Utilizați o aplicație nativă pentru a configura dictarea locală din browser.",
       "Recunoașterea rulează pe dispozitivul dvs. Descărcarea continuă în timp ce aplicația este deschisă și reia când o redeschideți. Aplicația verifică fișierele înainte de a pune la dispoziție modelul.",
       "Cu dictarea locală dezactivată, modelul echipei trimite înregistrarea serviciului vocal al echipei. Verifică textul înainte de trimitere.",
-      "Pe un telefon sau o tabletă, puteți elimina modelul descărcat din aceeași pagină pentru a elibera spațiu și îl puteți descărca din nou mai târziu."
+      "Pe un telefon sau o tabletă, <strong>Voce și audio</strong> are <strong>Deschideți dictarea și istoricul</strong>. Se deschide ecranul <strong>Dictare</strong>, unde descărcați modelul și activați sau dezactivați dictarea cu <strong>Activați dictarea</strong>.",
+      "Pe Mac și Windows, alegeți <strong>Oprește dictarea locală</strong> sub <strong>Voce și audio</strong> ca să nu mai folosiți modelul, și <strong>Pornește dictarea locală</strong> ca să reveniți. Ca să ștergeți un model descărcat, deschideți <strong>Setări</strong> › <strong>Modele</strong> în fereastra Dictare și apăsați <strong>Elimină</strong> lângă el."
     ]
   },
   "article": {
@@ -228,6 +249,54 @@
       "Dacă aplicația Nessie instalată oferă <strong>Keyboard setup</strong> în Dictation, descărcați mai întâi modelul și permiteți accesul la microfon în Nessie. Deschideți <strong>Keyboard setup</strong> pentru a activa tastatura.",
       "Pe Android, activați <strong>Nessie Dictation</strong> în setările tastaturii telefonului și selectați-l într-un câmp de text. Atingeți <strong>Dictate</strong>, vorbiți, apoi atingeți <strong>Stop și inserați</strong>. Dacă vedeți <strong>Permite microfon</strong> sau <strong>Configurați dictarea</strong>, deschideți-l pentru a finaliza configurarea în Nessie.",
       "Pe iPhone, adăugați <strong>Nessie Dictation</strong> sub <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> și activați <strong>Allow Full Access</strong> pentru dictare. Selectați-l cu tasta glob într-un câmp de text normal. Alegeți <strong>Dictate in Nessie</strong>, înregistrați în Nessie, apoi reveniți și atingeți transcrierea în două minute pentru a o introduce."
+    ]
+  },
+  "computerKeyboard": {
+    "title": "Folosiți telefonul ca tastatură pentru un computer",
+    "text": [
+      "Vorbiți sau scrieți pe telefon, iar cuvintele apar în aplicația care are focusul pe un computer. Un telefon Android se conectează prin Bluetooth, ca o tastatură. Un iPhone sau iPad trimite textul prin rețeaua dvs. locală către fereastra de dictare a Nessie de pe un Mac sau PC cu Windows.",
+      "Deschideți ecranul de dictare în aplicația Nessie: <strong>Admin</strong> › <strong>Modele AI</strong> › <strong>Voce și audio</strong> › <strong>Deschideți dictarea și istoricul</strong>. Apoi apăsați <strong>Tastatura computerului</strong>.",
+      "Ca să dictați, mai întâi <dictation>descărcați modelul în engleză</dictation> pe telefon. Puteți scrie și fără el."
+    ]
+  },
+  "computerKeyboardAndroid": {
+    "title": "Android: conectați-vă prin Bluetooth",
+    "text": [
+      "Aveți nevoie de Android 9 sau mai nou și de un computer cu Bluetooth. Nu instalați nimic pe computer."
+    ],
+    "steps": [
+      "Porniți Bluetooth pe telefon și pe computer.",
+      "Pe ecranul <strong>Tastatura computerului</strong>, apăsați <strong>Pornește tastatura</strong> și permiteți permisiunile pe care le cere Android.",
+      "Pentru un computer cu care nu ați făcut asociere, apăsați <strong>Fă vizibil timp de 2 minute</strong>, adăugați telefonul în setările Bluetooth ale computerului și aprobați cererile de asociere.",
+      "Reveniți în Nessie și alegeți computerul din listă.",
+      "Pe computer, selectați aspectul de tastatură US și dezactivați Caps Lock și metodele de introducere. Apoi activați <strong>Am selectat aspectul standard de tastatură US, am dezactivat Caps Lock și metodele de introducere pe acest computer.</strong>",
+      "Dați clic în câmpul de text de pe computer.",
+      "Țineți apăsat butonul mare ca să vorbiți, sau atingeți-l ca să începeți și atingeți din nou ca să terminați. Verificați și editați textul din casetă, apoi apăsați <strong>Scrieți pe computer</strong>."
+    ],
+    "items": [
+      "Pot fi scrise doar caracterele tipăribile ale aspectului US. Dacă textul conține accente, emoji, linii noi sau tabulatori, nu se trimite nimic.",
+      "<strong>Enter</strong>, <strong>Backspace</strong>, <strong>Tab</strong>, <strong>Esc</strong> și butoanele cu săgeți apasă acele taste pe computer.",
+      "Țineți ecranul deschis cât scrieți. Nessie nu vede câmpul de pe computer, deci verificați-l înainte să trimiteți din nou ceva."
+    ]
+  },
+  "computerKeyboardIphone": {
+    "title": "iPhone și iPad: scrieți prin rețeaua dvs.",
+    "text": [
+      "Aveți nevoie de un Mac sau PC cu Windows cu fereastra de dictare a Nessie, pe aceeași rețea Wi-Fi cu telefonul. Vezi <desktop>Aplicația desktop Nessie</desktop>."
+    ],
+    "steps": [
+      "Pe computer, deschideți fereastra Dictare și mergeți la <strong>Setări</strong> › <strong>Telefon</strong>. Activați <strong>Telefonul ca tastatură</strong> și apăsați <strong>Arată codul de asociere</strong>.",
+      "Pe ecranul <strong>Tastatura computerului</strong> al telefonului, apăsați <strong>Scanează codul de asociere</strong> și îndreptați camera spre cod.",
+      "Dacă nu îl puteți scana, apăsați <strong>Introduceți codul manual</strong> și alegeți computerul. Verificați că ambele ecrane arată aceeași amprentă, scrieți codul de 6 cifre și apăsați <strong>Asociază</strong>.",
+      "Dați clic în câmpul de text de pe computer.",
+      "Țineți apăsat butonul mare ca să vorbiți, sau atingeți-l ca să începeți și atingeți din nou ca să terminați. Textul este scris pe computer imediat ce este recunoscut. Puteți scrie și în casetă și apăsați <strong>Scrieți pe computer</strong>."
+    ],
+    "items": [
+      "Fiecare cod de asociere funcționează o dată, timp de două minute. Permiteți accesul la rețeaua locală pe telefon când vi se cere.",
+      "Pe Mac, permiteți aplicația la <strong>Setări sistem</strong> › <strong>Confidențialitate și securitate</strong> › <strong>Accesibilitate</strong>, altfel nu poate scrie.",
+      "Textul ajunge în aplicația din față de pe computer, niciodată în Nessie însăși. Trece prin clipboardul computerului, care îl păstrează după aceea.",
+      "Vorbirea dvs. este transformată în text pe telefon, iar textul merge direct la computer prin rețeaua dvs.",
+      "Ca să desfaceți asocierea, apăsați <strong>Uită computerul</strong> pe telefon, sau <strong>Elimină</strong> lângă telefon sub <strong>Telefoane asociate</strong> pe computer."
     ]
   },
   "dictationAppearance": "Pe Windows și Mac, alegeți o temă din Setările dvs. → Aspect → Culori. Fereastra de dictare și bara de înregistrare se actualizează chiar dacă sunt deschise. Dictarea folosește aceeași temă și când o deschideți din Nessie pe iOS sau Android.",
@@ -251,7 +320,7 @@
     ],
     "after": [
       "Utilizați <strong>History</strong> pentru a găsi și copia o transcriere. Pentru a modifica cât timp este păstrat, deschideți <strong>Settings</strong>. Pe versiunile Apple acceptate, ecranul istoric arată dacă textul se sincronizează prin iCloud. Se sincronizează și ștergerile. Audio rămâne pe dispozitiv.",
-      "Pe Mac și Windows, aplicațiile locale compatibile pot folosi serviciul de dictare. În <strong>Voce și audio</strong> › <strong>Alte aplicații</strong>, dezactivați accesul sau creați o cheie nouă."
+      "Pe Mac și Windows, aplicațiile locale compatibile pot folosi serviciul de dictare. Deschideți <strong>Voce și audio</strong> și găsiți <strong>Alte aplicații de pe acest computer</strong>. Dezactivați <strong>Partajează cu alte aplicații</strong> ca să opriți partajarea, sau alegeți <strong>Creează o cheie nouă</strong> ca să tăiați aplicațiile care folosesc cea actuală. <strong>Arată cheia de acces</strong> o dezvăluie."
     ],
     "text": [
       "Când vedeți <strong>Enable în orice aplicație</strong> pe Mac sau Windows, puteți configura dictarea în aplicație de la cursorul dvs."

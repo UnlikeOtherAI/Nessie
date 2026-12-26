@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Pentru ce este salarizarea",
+    "text": [
+      "Salarizarea ține evidența persoanelor pe care le plătiți și a condițiilor lor, pregătește fiecare rulaj de plată, îl face verificat și aprobat și emite fluturașii. Plătiți din banca dumneavoastră și depuneți declarațiile singur sau prin furnizorul dumneavoastră de salarizare; Nessie nu face niciuna dintre acestea."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "În echipa dumneavoastră, deschideți <strong>Finanțe</strong>. Alegeți <strong>Salarizare</strong> pentru rulajele de plată, <strong>Persoane din salarizare</strong> pentru persoane și contracte și <strong>Timp și absențe</strong> pentru ore și concedii.",
+      "Propriii fluturași, datele și orele sunt în <strong>Finanțe</strong> › <strong>Salariul și cheltuielile mele</strong>.",
+      "Angajatorii, departamentele, regulile de aprobare și rolurile de salarizare sunt în <strong>Setările financiare</strong>, pe care le deschideți din meniul Finanțe sau din <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Acceptați condițiile Finanțelor și verificați că Finanțele vă sunt deschise: vedeți <finance>Finanțe: începeți aici</finance>. O persoană care vede Finanțele în meniu tot nu are acces la salarii până nu deține un rol de salarizare."
+    ]
+  },
+  "setup": {
+    "title": "Configurați angajatorii și departamentele",
+    "text": [
+      "Aveți nevoie de rolul <strong>Configurarea salarizării</strong>. Fiecare angajator este o afacere care plătește persoane."
+    ],
+    "steps": [
+      "Deschideți <strong>Setările financiare</strong> › <strong>Angajatorii și departamentele</strong> și alegeți <strong>Adăugați un angajator</strong>.",
+      "Alegeți <strong>Țară</strong> (una dintre cele 27 de țări ale UE sau Regatul Unit), apoi <strong>Continuă</strong>. Țara unui angajator nu se poate schimba mai târziu; adăugați în schimb un alt angajator.",
+      "Introduceți <strong>Denumirea legală</strong>, <strong>Înregistrarea în salarizare</strong> și <strong>Furnizorul de salarizare</strong>, apoi alegeți <strong>Continuă</strong>.",
+      "Setați <strong>Ciclul de plată</strong> (lunar sau săptămânal), ziua de plată, ce se întâmplă <strong>Când ziua de plată cade într-un weekend</strong> și data din <strong>Se aplică de la</strong>, apoi alegeți <strong>Salvează</strong>.",
+      "Deschideți din nou angajatorul ca să adăugați departamente: introduceți un <strong>Nume</strong> și un <strong>Cod de cost</strong> și alegeți <strong>Adăugați departament</strong>. Dacă ștergeți un departament în care sunt persoane, Nessie vă întreabă unde să le mutați."
+    ],
+    "after": [
+      "Sub <strong>Setările financiare</strong> › <strong>Salarizare</strong>, activați sau dezactivați <strong>O a doua persoană trebuie să aprobe</strong>, setați <strong>Diferit față de ultima dată (%)</strong> și salvați <strong>Elementele recurente</strong> (câștiguri, reineri sau costuri ale angajatorului pe care le adăugați în rulaje după nume). Fiecare rulaj de plată păstrează regula de aprobare cu care a pornit."
+    ]
+  },
+  "roles": {
+    "title": "Roluri",
+    "text": [
+      "Rolurile de salarizare sunt separate de rolurile din registrul de casă. Ca să acordați un rol, deschideți <strong>Setările financiare</strong> › <strong>Acces</strong>, găsiți <strong>Roluri de salarizare</strong>, alegeți un <strong>Membru al echipei</strong>, bifați rolurile și alegeți <strong>Salvați rolul</strong>. Pentru un aprobator, alegeți și departamentele pe care le acoperă sau <strong>Toate departamentele, inclusiv persoanele fără departament</strong>. Ca să scoateți un rol, debifați-l și salvați.",
+      "Un administrator al echipei căruia i s-a delegat salarizarea sau un administrator al platformei poate atribui roluri. Acordarea unui rol de salarizare poate permite acelei persoane să vadă ce salarii primesc alți oameni."
+    ],
+    "terms": [
+      {
+        "term": "administrator al salarizării",
+        "meaning": "Pregătește salarizarea: persoanele, contractele și rulajele de plată."
+      },
+      {
+        "term": "aprobator al salarizării",
+        "meaning": "Verifică și aprobă rulajele de plată pentru departamentele care i-au fost atribuite."
+      },
+      {
+        "term": "Configurarea salarizării",
+        "meaning": "Configurează angajatorii, departamentele, regulile de aprobare și elementele recurente."
+      },
+      {
+        "term": "Contabil (doar citire)",
+        "meaning": "Citește înregistrările de salarizare fără să le modifice."
+      }
+    ],
+    "after": [
+      "O persoană poate avea mai multe roluri. Descărcarea documentelor de lucru necesită o permisiune separată de export."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Dacă sunteți singurul administrator",
+    "text": [
+      "Dacă sunteți singurul proprietar sau administrator al echipei, vă puteți acorda singur roluri de salarizare."
+    ],
+    "steps": [
+      "Deschideți <strong>Setările financiare</strong> › <strong>Acces</strong> și, sub <strong>Roluri de salarizare</strong>, alegeți <strong>Dumneavoastră</strong> ca membru al echipei.",
+      "Bifați <strong>administrator al salarizării</strong> ca să pregătiți rulaje de plată și <strong>Configurarea salarizării</strong> ca să configurați angajatorii. Ca să aprobați propriile rulaje, bifați și <strong>aprobator al salarizării</strong>.",
+      "Alegeți <strong>Salvați rolul</strong>.",
+      "Înainte de a începe primul rulaj de plată, deschideți <strong>Setările financiare</strong> › <strong>Salarizare</strong> și dezactivați <strong>O a doua persoană trebuie să aprobe</strong>."
+    ],
+    "after": [
+      "Cu această setare pornită, persoana care a pregătit un rulaj nu îl poate aproba. Schimbarea setării nu modifică rulajele care există deja."
+    ]
+  },
+  "people": {
+    "title": "Adăugați persoanele pe care le plătiți",
+    "steps": [
+      "În <strong>Finanțe</strong>, deschideți <strong>Persoane din salarizare</strong> și alegeți <strong>Adăugați o persoană</strong>.",
+      "Alegeți angajatorul, introduceți <strong>Numărul de salarizare</strong> și <strong>Numele de pe fluturași</strong> și, dacă doriți, folosiți <strong>Legați un membru al echipei (opțional)</strong>, ca persoana să se poată conecta și să-și vadă propriile înregistrări. Alegeți <strong>Adăugați o persoană</strong>.",
+      "Pe pagina persoanei, alegeți <strong>Schimbați salariul sau contractul</strong>. Introduceți data de la care intră în vigoare condițiile, titlul postului, țara, moneda, <strong>Frecvența plății</strong>, <strong>Salariul de bază pe perioadă de plată</strong> și un motiv, apoi alegeți <strong>Salvați termenii contractului</strong>."
+    ],
+    "after": [
+      "Ca să corectați mai târziu numele de pe fluturaș, alegeți <strong>Editați numele de pe fluturaș</strong> și scrieți un motiv. Fluturașii deja emiși păstrează numele cu care au fost emiși.",
+      "Un membru legat poate vedea fluturașii finalizați cât timp este legat. <strong>Schimbați membrul echipei</strong> schimbă legătura, iar eliminarea ei îi încheie accesul."
+    ]
+  },
+  "payRuns": {
+    "title": "Calculul salariilor",
+    "steps": [
+      "În <strong>Salarizare</strong>, alegeți <strong>Porniți un rulaj de plată</strong> și selectați angajatorul. Verificați datele săptămânale sau lunare sugerate, ajustați perioada și <strong>Ziua de plată</strong> dacă este nevoie și alegeți moneda. Pentru salarizarea din Marea Britanie, verificați și <strong>Data de plată pentru impozitul din Marea Britanie</strong>, folosită pentru PAYE.",
+      "Deschideți fiecare persoană și înregistrați plata. Alegeți <strong>Introduceți sumele manual</strong> și spuneți de unde provin cifrele, folosiți <strong>Calculați plata</strong> acolo unde Nessie poate calcula sau aduceți sume dintr-un fișier. Ca să folosiți un element recurent, alegeți <strong>Adăugați un element salarial recurent</strong> și introduceți suma lui.",
+      "Deschideți <strong>Ce s-a schimbat</strong> ca să comparați plata primită cu ultimul rulaj finalizat pentru același angajator și aceeași monedă, și <strong>Totaluri</strong> pentru subtotalurile pe departamente. Vedeți doar persoanele și totalurile la care aveți acces.",
+      "Înainte de aprobare, includeți toate persoanele eligibile sau lăsați-le afară cu un motiv: <strong>Nu li se datorează plată pentru această perioadă</strong> sau <strong>Vor fi plătite mai târziu</strong>, plus o notă.",
+      "Alegeți <strong>Aprobați rulajul de plată</strong> și confirmați că ați verificat sumele.",
+      "Alegeți <strong>Finalizați și emiteți fluturașii</strong>. Aceasta blochează cifrele și emite fluturașii."
+    ],
+    "after": [
+      "Fila <strong>Necesită atenție</strong> de pe pagina Salarizare listează rulajele care așteaptă aprobarea dumneavoastră, rulajele aprobate gata de finalizat și persoanele care au nevoie de detalii.",
+      "Pentru plata amânată, deschideți urmărirea pentru perioada inițială din <strong>Necesită atenție</strong>. Dacă un fluturaș acoperă deja date care se suprapun, verificați-l și apoi alegeți <strong>Introduceți plata rămasă</strong> sau <strong>Confirmați că fluturașii acoperă toată plata</strong> și înregistrați motivul."
+    ]
+  },
+  "time": {
+    "title": "Înregistrați orele și absențele",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Timp și absențe</strong> și selectați <strong>Perioada de plată</strong> și o persoană.",
+      "Introduceți orele normale, orele suplimentare sau o absență pentru fiecare zi și alegeți <strong>Salvați ziua</strong>. Setați tarifele orare cu <strong>Tarife orare și timp</strong> din contractul persoanei.",
+      "Verificați înregistrările și alegeți <strong>Aprobați orele pentru plată</strong>."
+    ],
+    "after": [
+      "Ca să înregistrați propriul timp, deschideți <strong>Finanțe</strong> › <strong>Salariul și cheltuielile mele</strong> › <strong>Timp și absențe</strong> și alegeți <strong>Confirmați orele mele</strong> când sunt complete. Fila apare când există o perioadă de plată pentru dumneavoastră.",
+      "O perioadă de plată folosită de un rulaj de plată este blocată.",
+      "Ca să încărcați ore dintr-un fișier, alegeți <strong>Importați orele</strong>, apoi urmați <import>pașii de import de mai jos</import>. Potriviți numărul de salarizare, data și orele, iar fiecare coloană de ore suplimentare denumiți-o după tariful convenit."
+    ]
+  },
+  "import": {
+    "title": "Importați persoane, ore sau sume de plată",
+    "text": [
+      "Lipiți celule sau alegeți un fișier CSV, TSV sau XLSX cu o singură foaie, în UTF-8, cu titluri de coloane. Un fișier poate avea până la 200 de rânduri, 32 de coloane și 256 KiB. Salvați mai întâi formulele ca valori."
+    ],
+    "steps": [
+      "Pentru persoane și contracte, deschideți <strong>Persoane din salarizare</strong> și alegeți <strong>Importați persoane</strong>. Pentru sume din furnizorul dumneavoastră de salarizare, deschideți un rulaj de plată în ciornă și alegeți <strong>Aduceți sumele</strong>.",
+      "Alegeți fișierul sau lipiți celulele, apoi alegeți <strong>Potriviți coloanele</strong> și stabiliți ce conține fiecare coloană.",
+      "Alegeți <strong>Verificați</strong>, corectați sau săriți peste rândurile semnalate de Nessie și alegeți <strong>Importă</strong>. Pentru un rând care creează o persoană nouă, puteți lega un membru al echipei curente."
+    ],
+    "after": [
+      "<strong>Importurile anterioare</strong> păstrează fișierele originale. Puteți anula un import de persoane cât timp nimic nu folosește înregistrările sale. Istoricul unui rulaj listează importurile sale de sume și de ore; alegeți <strong>Anulați acest import</strong> cât timp înregistrările importate nu sunt modificate și rulajul este încă o ciornă."
+    ]
+  },
+  "corrections": {
+    "title": "Corectați o greșeală",
+    "text": [
+      "Alegeți după ce a fost greșit: termenii contractului sau cifrele dintr-un rulaj finalizat."
+    ],
+    "steps": [
+      "Pentru termeni greșiți, deschideți persoana din <strong>Persoane din salarizare</strong> și alegeți <strong>Corectați o greșeală</strong>. Selectați versiunea, introduceți datele corecte și scrieți un motiv. Nessie listează rulajele blocate care au folosit vechii termeni; pentru un rulaj finalizat, alegeți <strong>Pregătiți corecția</strong>.",
+      "Pentru cifre greșite, deschideți rulajul finalizat, alegeți <strong>Corectați acest rulaj</strong>, scrieți un motiv și alegeți <strong>Creați corecția</strong>.",
+      "În ciorna corecției, introduceți doar diferența, cu o sumă negativă pentru a reduce o linie, apoi aprobați-o și finalizați-o ca orice rulaj."
+    ],
+    "after": [
+      "Fluturașii originali rămân așa cum au fost emiși. Alegeți <strong>S-a schimbat de la o dată</strong> în loc de <strong>Corectați o greșeală</strong> atunci când termenii s-au schimbat și nu au fost greșiți."
+    ]
+  },
+  "payments": {
+    "title": "Înregistrați cine a fost plătit",
+    "text": [
+      "Plătiți mai întâi din banca dumneavoastră. Nessie nu trimite bani."
+    ],
+    "steps": [
+      "Deschideți rulajul finalizat și fila <strong>Plăți</strong>. Alegeți <strong>Descărcați lista de plăți</strong> dacă o doriți pentru bancă.",
+      "Alegeți <strong>Marcați ca plătit</strong> și debifați persoanele pe care încă nu le-ați plătit.",
+      "Introduceți data, o etichetă pentru contul folosit și o referință de plată, dacă aveți una, apoi alegeți <strong>Salvați înregistrarea plății</strong>. Nu introduceți numere complete de cont în aceste câmpuri."
+    ],
+    "after": [
+      "Ca să anulați o înregistrare, alegeți <strong>Anulați „marcat ca plătit”</strong> și scrieți un motiv. Originalul rămâne în <strong>Istoricul plăților</strong>. Data plății folosește fusul orar de raportare al cărții de Finanțe, care este UTC până când este setat. Impozitele și asigurările datorate autorităților nu se înregistrează aici."
+    ]
+  },
+  "payslips": {
+    "title": "Găsiți fluturașii de salariu",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Salariul și cheltuielile mele</strong> › <strong>Fluturași</strong>.",
+      "Sub <strong>Confirmați că sunteți dumneavoastră</strong>, alegeți <strong>Trimiteți un cod</strong> și introduceți codul de șase cifre din serviciul de autentificare, plus codul din aplicația de autentificare dacă vi se cere.",
+      "Deschideți o perioadă de plată ca să vedeți fluturașul sau alegeți <strong>Descărcați fluturașul</strong>."
+    ],
+    "after": [
+      "Fila apare după ce au fost emiși fluturași legați de autentificarea dumneavoastră. Personalul de salarizare poate deschide fluturașii altor persoane dintr-un rulaj finalizat; pe ai lor îi deschid aici."
+    ]
+  },
+  "myDetails": {
+    "title": "Verificați datele dvs. de salarizare",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Salariul și cheltuielile mele</strong> › <strong>Datele mele</strong> și confirmați identitatea.",
+      "Ca să raportați o schimbare, alegeți <strong>Spuneți salarizării că ceva s-a schimbat</strong>, alegeți <strong>Numele de pe fluturași</strong>, <strong>Impozit sau asigurare</strong> sau <strong>Altceva</strong>, spuneți cum trebuie să fie și adăugați o dată dacă o cunoașteți, apoi alegeți <strong>Trimiteți la salarizare</strong>.",
+      "Urmăriți rezultatul sub <strong>Cereri de modificare</strong>. Puteți <strong>Retrage</strong> o cerere cât timp așteaptă."
+    ],
+    "after": [
+      "Doar echipa dumneavoastră de salarizare poate citi cererea. Pentru modificări de cont bancar sau de adresă, contactați salarizarea prin canalul dumneavoastră sigur obișnuit. Personalul de salarizare verifică cererile sub <strong>Persoane din salarizare</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Ce calculează Nessie pentru fiecare țară",
+    "text": [
+      "Puteți introduce oricând cifrele furnizorului dumneavoastră de salarizare. Nessie are și reguli de calcul pentru toate cele 27 de țări ale UE și pentru Regatul Unit, dar fiecare acoperă un caz restrâns și frecvent pentru 2026 (anul fiscal 2026–27 în Regatul Unit). Faptul că o țară este listată nu înseamnă că angajatul dumneavoastră se încadrează.",
+      "Un calcul are nevoie de o lună calendaristică întreagă sau, pentru Irlanda și Regatul Unit, de o săptămână întreagă, și de un salariu de bază care este întreaga plată brută în numerar pentru acea plată. Mai multe țări cer și ca ziua de plată să cadă în luna lucrată. Regulile din Regatul Unit iau salariul obișnuit săptămânal sau lunar pentru persoanele care nu sunt directori și lasă afară pensiile, împrumuturile și plățile neregulate. Regulile pentru Germania acoperă Bavaria, clasa fiscală I și un singur asigurător de sănătate."
+    ],
+    "steps": [
+      "Pe pagina persoanei, deschideți <strong>Detalii despre impozit și asigurare</strong>, răspundeți la întrebările pentru țara lor, spuneți de unde provin informațiile și alegeți <strong>Salvați detaliile</strong>.",
+      "Într-un rulaj în ciornă, deschideți persoana și alegeți <strong>Previzualizați calculul</strong> sub <strong>Calculați plata</strong>.",
+      "Verificați cifrele și alegeți <strong>Folosiți aceste sume</strong>. Dacă Nessie nu poate calcula, spune de ce sau enumeră ce lipsește; introduceți manual cifrele furnizorului."
+    ],
+    "after": [
+      "Verificați cifrele calculate înainte de a le aproba. Unele reguli se aplică doar unei părți din 2026. Calculul nu este oferit într-un rulaj de corecție. Nessie nu trimite declarații și nu plătește autoritățile fiscale."
+    ]
+  },
+  "papers": {
+    "title": "Dați contabilului documentele de lucru",
+    "text": [
+      "Un administrator al salarizării sau un contabil cu acces nerestricționat la exportul de salarizare poate folosi <strong>Descărcați pentru contabil</strong> sau <strong>Descărcați ZIP-ul rulajului</strong> la un rulaj finalizat. Dacă descărcarea include propriul salariu, mai întâi vă confirmați identitatea. Pentru o lună întreagă, folosiți <strong>Descărcați documentele de lucru pentru salarizare</strong> de pe pagina de sfârșit de lună: vedeți <ledger>Registrul contabil general, rapoartele și sfârșitul lunii</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Ciornă",
+        "meaning": "Rulajul este pregătit și cifrele se pot schimba."
+      },
+      {
+        "term": "Aprobat",
+        "meaning": "Un aprobator a semnat rulajul; așteaptă să fie finalizat."
+      },
+      {
+        "term": "Finished",
+        "meaning": "Fluturașii sunt emiși și cifrele sunt blocate."
+      },
+      {
+        "term": "Necesită detalii",
+        "meaning": "Persoanei îi lipsesc termeni sau sume."
+      },
+      {
+        "term": "Introdusă manual",
+        "meaning": "O persoană a introdus cifrele."
+      },
+      {
+        "term": "Calculată de Nessie",
+        "meaning": "Nessie a calculat cifrele din regulile țării."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Salarizarea aparține echipei selectate. Fiecare echipă are propriii angajatori, persoane și rulaje.",
+      "Nessie nu mută bani, nu trimite declarații și nu depune nimic la o autoritate.",
+      "Păstrarea înregistrărilor de salarizare cât timp cere legea este responsabilitatea dumneavoastră; întrebați contabilul cât timp este asta."
+    ]
+  }
+}

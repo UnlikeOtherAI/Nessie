@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs sāksiet kanālu kāda darba vajadzībām uzņēmumā Juniper Studio, izdomātā dizaina studijā, pievienosiet tam divus kolēģus, tur īsi sarunāsieties un viņiem zvanīsiet. Beigās kanālā būs jūsu ziņojums ar atbildi pavedienā, jūs būsiet nosūtījis tiešo ziņu un būsiet sācis zvanu."
+    ],
+    "items": [
+      "Komanda ar diviem kolēģiem, šeit Sam un Priya, kuri ir pieņēmuši savus uzaicinājumus. Skatiet <firstTeam>Iestatiet komandu un uzaiciniet cilvēkus</firstTeam>.",
+      "Komanda, kuras zvani izmanto Jitsi, kam nav vajadzīgs konts. Organizācijas īpašnieks vai administrators to izvēlas komandas lapā sadaļā <strong>Zvani</strong>. Skatiet <callService>Izvēlieties zvanu pakalpojumu</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Izveidojiet kanālu",
+    "steps": [
+      "Kreisajā joslā atveriet <strong>Kanāli</strong>. Blakus <strong>Koplietotie kanāli</strong> nospiediet plusu, <strong>Izveidot kanālu</strong>. Atveras logs <strong>Izveidot kanālu</strong>.",
+      "Laukā <strong>Nosaukums</strong> ierakstiet <strong>client-website</strong>, atstājiet <strong>Redzamību</strong> uz <strong>Publisks</strong> un nospiediet <strong>Izveidot kanālu</strong>. Kanāls atveras, un jūs esat tā pirmais dalībnieks."
+    ]
+  },
+  "people": {
+    "title": "2. Pievienojiet kolēģus",
+    "steps": [
+      "Kanāla galvenē nospiediet <strong>Dalībnieki (1)</strong>. Atveras <strong>Details</strong> ar cilni <strong>Cilvēki</strong>.",
+      "Nospiediet <strong>Pievienot cilvēkus</strong>, pēc tam nospiediet <strong>Pievienot</strong> blakus Sam un blakus Priya."
+    ],
+    "after": [
+      "Aizveriet <strong>Details</strong>. Galvenē tagad ir trīs dalībnieki, un kanāls parādās Sam un Priya sarakstā sadaļā <strong>Koplietotie kanāli</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Uzrakstiet ziņojumu un atbildiet pavedienā",
+    "steps": [
+      "Ziņojuma laukā ierakstiet <strong>@</strong> un izvēlieties Sam, pēc tam ierakstiet <strong>vai tu vari nosūtīt jaunās fotogrāfijas mājaslapai?</strong> un nospiediet Enter. Jūsu ziņojums parādās kanālā, un pieminējums pievērš Sam uzmanību.",
+      "Novietojiet kursoru uz sava ziņojuma un nospiediet <strong>Atbildēt pavedienā</strong>. Paneļis <strong>Pavediens</strong> atveras blakus kanālam.",
+      "Panelī ierakstiet <strong>Man tās vajag līdz piektdienai.</strong> un nospiediet Enter. Josla zem jūsu pirmā ziņojuma norāda, ka ir viena atbilde."
+    ],
+    "after": [
+      "Pavediens saglabā turpinājumu kopā ar jautājumu, tāpēc kanāls paliek skaidrs."
+    ]
+  },
+  "direct": {
+    "title": "4. Nosūtiet tiešo ziņu",
+    "steps": [
+      "Blakus <strong>Tiešās ziņas</strong> nospiediet plusu, <strong>Sākt jaunu tērzēšanu</strong>. Atveras lapa <strong>Jauns ziņojums</strong>.",
+      "Laukā <strong>Kam</strong> meklējiet Priya un izvēlieties viņu. Ierakstiet <strong>Vai tu varētu paskatīties uz krāsām, pirms Sam nosūta fotogrāfijas?</strong> un nospiediet Enter. Saruna parādās sadaļā <strong>Tiešās ziņas</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Sāciet zvanu",
+    "steps": [
+      "Vēlreiz atveriet <strong>client-website</strong> un galvenē nospiediet <strong>Sākt zvanu</strong>. Atveras logs <strong>Zvans sākts</strong>, un Sam un Priya tiek zvanīts.",
+      "Nospiediet <strong>Pievienoties zvanam</strong>, lai atvērtu sapulci."
+    ],
+    "after": [
+      "Katrs kolēģis redz logu <strong>Ienākošais zvans</strong> jebkurā Nessie ekrānā, ko viņš ir atvēris, un nospiež <strong>Pieņemt</strong>, lai pievienotos, vai <strong>Noraidīt</strong>. Logs <strong>Zvans sākts</strong> rāda katru atbildi sadaļā <strong>Atbildes</strong>."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai tas strādāja",
+    "text": [
+      "<strong>client-website</strong> uzskaita trīs dalībniekus un rāda jūsu ziņojumu ar tā pavedienu, un jūsu ziņojums Priya ir sadaļā <strong>Tiešās ziņas</strong>."
+    ],
+    "items": [
+      "Pievienojot cilvēkus, Sam vai Priya netiek piedāvāti: viņi vēl nav pieņēmuši savu uzaicinājumu. Skatiet <pending>Skatiet, kas ir jūsu komandā</pending>.",
+      "<strong>Sākt zvanu</strong> rāda <strong>Pievienojiet vēl vienu personu, lai sāktu zvanu</strong>: vispirms pievienojiet kādu kanālam.",
+      "Zvans nesākas un prasa pieslēgt kontu: jūsu komanda izmanto Google Meet vai Microsoft Teams. Izvēlieties Jitsi vai <callAccount>pieslēdziet kontu</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<firstAgent>Izveidojiet savu pirmo aģentu un dodiet tam darbu</firstAgent>.",
+      "<settings>Mainiet kanāla iestatījumus</settings>, piemēram, tēmu, to, kas to redz, un to, kas tajā ir.",
+      "<respond>Kā aģenti atbild</respond> izskaidro, kas notiek, kad aģents ir kanālā.",
+      "<calls>Zvani</calls> aptver neatbildētos zvanus un citus zvanu pakalpojumus."
+    ]
+  }
+}

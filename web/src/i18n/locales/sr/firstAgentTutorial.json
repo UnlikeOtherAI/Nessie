@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Šta ćete uraditi",
+    "text": [
+      "Napravićete agenta koji piše opise na tabli za jedan mali kafić, stavićete ga u kanal i dobićete njegov prvi odgovor. Na kraju imate deljenog agenta koga vaš tim može ponovo pitati sutra."
+    ],
+    "items": [
+      "Budite prijavljeni u svoj tim. Pogledajte <signIn>prijavu u svoj tim</signIn>.",
+      "Budite vlasnik ili administrator organizacije, jer samo oni mogu da dodaju agenta u kanal. Pogledajte <roles>nivoe pristupa</roles>.",
+      "Imate kredite ili sopstveni model na kojem agenti rade. Pravljenje agenta pomoću Projektanta agenata troši kredite. Pogledajte <billing>naplatu</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Napravite agenta",
+    "steps": [
+      "Pritisnite <strong>Napravi</strong> i izaberite <strong>Agent</strong>. Stranica novog agenta se otvara na kartici <strong>Napravi</strong>, sa razgovorom Projektanta agenata pored praznog <strong>Nacrta</strong>.",
+      "U razgovoru ukucajte sledeće i pritisnite <strong>Pošalji</strong>: „Nazovi ga Pisac menija. Piše opise na tabli za hranu u našem kafiću. Najviše dve prijateljske rečenice, i nikada ne izmišlja sastojke. Podeli ga sa timom.“ Projektant agenata popunjava <strong>Nacrt</strong>. Ako vas nešto pita, odgovorite.",
+      "Pročitajte <strong>Nacrt</strong>. Treba da pokazuje ime Pisac menija i <strong>Deljeno sa timom</strong>. Ako piše <strong>Samo vi</strong>, zamolite Projektanta agenata da podeli agenta sa timom.",
+      "Pritisnite <strong>Napravi agenta</strong>. Otvara se vaš razgovor sa Piscem menija."
+    ]
+  },
+  "add": {
+    "title": "2. Stavite ga u kanal",
+    "steps": [
+      "Pritisnite <strong>Napravi</strong> i izaberite <strong>Kanal</strong>. U polje <strong>Naziv</strong> ukucajte <code>kitchen</code>, ostavite <strong>Vidljivost</strong> na <strong>Javno</strong> i pritisnite <strong>Napravi kanal</strong>. Novi kanal se otvara.",
+      "Pritisnite <strong>Detalji</strong> u zaglavlju kanala i izaberite <strong>Agenti</strong>. Pod <strong>Dodaj u ovaj kanal</strong>, pritisnite <strong>Dodaj</strong> pored Pisca menija. Ovo zahteva vlasnika ili administratora organizacije. Pisac menija se sada pojavljuje među agentima u kanalu."
+    ]
+  },
+  "ask": {
+    "title": "3. Zamolite ga za nešto",
+    "steps": [
+      "Vratite se na razgovor #kitchen. U polje za poruku ukucajte @, izaberite Pisac menija sa spiska i dodajte: „Današnja supa je pečeni paradajz sa bosiljkom. Molim vas napišite red za tablu.“ Pritisnite <strong>Pošalji poruku</strong>. Vaša poruka se pojavljuje sa imenom Pisca menija u njoj.",
+      "Sačekajte odgovor. Pojavljuje se ispod vaše poruke, ili u kanalu ili kao nit. Ako je nit, otvorite odgovore ispod vaše poruke. Trebalo bi da vidite jednu ili dve rečenice o supi."
+    ],
+    "after": [
+      "Da promenite formulaciju, odgovorite ispod odgovora i ponovo pomenite Pisca menija, na primer: „@Pisac menija kraće, molim.“"
+    ]
+  },
+  "check": {
+    "title": "Proverite da je uspelo",
+    "text": [
+      "Završili ste kad vam je Pisac menija odgovorio u #kitchen. Ako ništa ne stigne, proverite ove dve stvari."
+    ],
+    "items": [
+      "Pisac menija nije u kanalu. Otvorite <strong>Detalji</strong>, pa <strong>Agenti</strong>, i dodajte ga. Ako se dugme <strong>Dodaj</strong> ne može pritisnuti, zamolite vlasnika ili administratora organizacije. Pogledajte <settings>podešavanja kanala</settings>.",
+      "Ime je ukucano ručno, a ne izabrano sa spiska, pa je običan tekst. Ukucajte @ ponovo, izaberite Pisca menija i pošaljite poruku ponovo. Pogledajte <respond>kako agenti odgovaraju</respond>."
+    ]
+  },
+  "next": {
+    "title": "Šta sledi",
+    "items": [
+      "<scheduled>Neka agent nešto radi po rasporedu</scheduled>.",
+      "<instructions>Promenite šta mu se kaže da radi</instructions>.",
+      "<access>Izaberite šta sme da koristi</access>, na primer pretragu weba ili svoje dokumente.",
+      "<conversations>Radite sa agentima u razgovorima i kanalima</conversations>."
+    ]
+  }
+}

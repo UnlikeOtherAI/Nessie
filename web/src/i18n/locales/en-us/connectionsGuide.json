@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "Admins decide what the company has connected for its agents, which apps people may or must connect, and which connected tools agents can use. This page covers those jobs. To connect a service for yourself, see <connectApp>Connect a service in Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Admin</strong> → <strong>Company connections</strong>: shared mailboxes, the browser home page and locked apps. Organization owners and admins only.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: lock an app or require it.",
+      "<strong>Admin</strong> → <strong>Advanced</strong> → <strong>Tool registry</strong>: approve or disable tools. Organization owners and admins only."
+    ]
+  },
+  "company": {
+    "title": "See what the company has connected",
+    "text": [
+      "Under <strong>Accounts</strong>, <strong>Company connections</strong> lists the accounts of the team you are working in and those of the whole organization. Each row says whose it is."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Company connections</strong>.",
+      "Select an account to open its page.",
+      "Use <strong>Agents with access</strong> to choose which agents may work with it, <strong>Check access</strong> to test one agent step by step, and <strong>Used in</strong> to see what would stop working if the account were removed."
+    ],
+    "after": [
+      "To see another team’s connections, switch to that team. If a connection stops working, see <repair>Repair or disconnect a service</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Connect a shared mailbox",
+    "text": [
+      "A shared mailbox is one like support@ or hello@ that the team already uses. Agents read it and reply from it directly; nothing is copied into Nessie."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Company connections</strong> and find <strong>Shared mailboxes for</strong> your team.",
+      "Enter the mailbox address and continue. Nessie looks up the mail server settings. Sign in with the provider, or enter the password or app-specific password it asks for.",
+      "Open the new mailbox in the list and switch on the agents that may use it."
+    ],
+    "after": [
+      "An agent also needs the mailbox tools switched on in its own tool list. Access to a mailbox says which mailbox it may use; the tool switch says whether it may use mailboxes at all.",
+      "A company email address that Nessie provides is set up elsewhere; see <emailAddresses>Company email addresses</emailAddresses>. For Gmail and Drive accounts, see <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Set the cloud browser’s home page",
+    "text": [
+      "Nessie supplies the cloud browser; there is no account to connect. The <strong>Browser</strong> section of <strong>Company connections</strong> says whether cloud browsers are connected and, where a price is set, what a minute costs."
+    ],
+    "steps": [
+      "In the <strong>Browser</strong> section, find <strong>Home page for the whole organization</strong> or the home page for your team.",
+      "Enter a public web address. A browser opens there before an agent goes anywhere else. Leave the field empty to follow the level above."
+    ],
+    "after": [
+      "Browser time is paid for with prepaid credits; see <billing>Credits and billing</billing>. For using a browser with an agent, see <browsers>Browsers</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Lock an app",
+    "text": [
+      "Members cannot connect a locked app themselves. Accounts that are already connected keep working until someone removes them."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong>, open the app and go to <strong>Manage</strong>.",
+      "Press <strong>Lock for your organization</strong> and confirm."
+    ],
+    "after": [
+      "The apps you have locked are listed under <strong>Locked apps</strong> on <strong>Company connections</strong>, where you can unlock them. The people who run a Nessie can also lock an app for every organization on it, and only they can lift that lock.",
+      "An app that says it is blocked for your organization cannot be connected at all."
+    ]
+  },
+  "required": {
+    "title": "Require an app",
+    "text": [
+      "Each person is asked to connect a required app with their own account. A team’s owners and admins can require an app for their team. Organization owners and admins can also require it for the whole organization or for a project."
+    ],
+    "steps": [
+      "Open <strong>Apps</strong> and open the app.",
+      "If the app already has an account, open <strong>Accounts</strong>. Otherwise press <strong>Connect for you</strong> and leave <strong>Who can use it</strong> on <strong>Just you</strong>.",
+      "Switch on <strong>Mandatory for the whole team</strong>, <strong>Mandatory for the whole organization</strong> or <strong>Mandatory for a project</strong>. For a project, choose it first.",
+      "If you like, change <strong>Priority</strong>. Lower numbers are listed first."
+    ],
+    "after": [
+      "The switch is saved straight away, whether or not you go on to connect the app yourself. Apps built into Nessie cannot be required.",
+      "A person who has not connected a required app sees <strong>Required actions</strong> when they sign in or reload, with <strong>Connect</strong> beside each app. They can close it, and will see it again. A project requirement reaches the members of that project. Guests are not asked."
+    ]
+  },
+  "registry": {
+    "title": "Look through the tool registry",
+    "text": [
+      "The registry lists every tool an agent can be given: those Nessie ships, those that come from connected apps, and those from a paired session."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Advanced</strong> → <strong>Tool registry</strong>.",
+      "Narrow the list with the tabs <strong>All</strong>, <strong>Built-in</strong>, <strong>Custom</strong>, <strong>Apps</strong> and <strong>Session</strong>, the status filter or <strong>Search tools</strong>.",
+      "Select a tool to read what it does and which agents may use it."
+    ]
+  },
+  "approve": {
+    "title": "Approve or disable a connected tool",
+    "text": [
+      "A tool from an app connected for a team, project or organization waits for review before any agent can call it. If the app later changes what a tool does, it waits again. Built-in tools are not reviewed here."
+    ],
+    "steps": [
+      "In the registry, choose <strong>Pending review</strong> in the status filter.",
+      "Open a tool, read what it does, and press <strong>Approve</strong> or <strong>Disable</strong>.",
+      "To decide several at once, check them in the list, press <strong>Review selected tools</strong>, then <strong>Approve selected</strong> or <strong>Disable selected</strong>."
+    ],
+    "after": [
+      "Check what each tool does before you approve it. Some can change or delete data. No agent can call a disabled tool. An app’s <strong>Manage</strong> tab also offers to review its new capabilities."
+    ]
+  },
+  "agents": {
+    "title": "Choose which agents get a tool",
+    "text": [
+      "Approving a tool does not always give it to an agent. What you do next depends on what the tool’s page says under <strong>Agent access</strong>."
+    ],
+    "items": [
+      "If the tool is off by default, switch on the row of each agent that should have it. Switching a row off takes away only that permission.",
+      "Otherwise, choose the tool on each agent’s own page with the rest of its tools. See <agentAccess>Give an agent access</agentAccess>."
+    ],
+    "after": [
+      "An app’s page shows who can use it under <strong>Agents with access</strong>. The Personal Assistant always has every built-in tool it is eligible for."
+    ]
+  },
+  "overrides": {
+    "title": "See what a team sets for itself",
+    "text": [
+      "Open <strong>Admin</strong> → <strong>Teams</strong>, open the team and choose <strong>Overrides</strong>. It shows the values in force for the team, including <strong>Connected mailboxes</strong>, <strong>Browser access</strong> and <strong>Homepage</strong>. Each row opens the page where the setting is changed. The tab is filled in only for the team you are working in. See <teams>Teams and your organization</teams>."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Pending review",
+        "meaning": "The tool is waiting for an admin. No agent can call it yet."
+      },
+      {
+        "term": "Active",
+        "meaning": "The tool is approved or ships with Nessie. An agent given it can call it."
+      },
+      {
+        "term": "Disabled",
+        "meaning": "No agent can call the tool."
+      },
+      {
+        "term": "Locked",
+        "meaning": "Members cannot connect the app themselves. Existing accounts keep working."
+      },
+      {
+        "term": "Mandatory",
+        "meaning": "Each person the requirement reaches is asked to connect their own account."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Company connections are what the company has signed in to. Apps is the catalog of services that can be connected.",
+      "Another team’s connections are not shown until you switch to it.",
+      "Requiring an app does not connect it for anyone: each person signs in with their own account."
+    ]
+  }
+}

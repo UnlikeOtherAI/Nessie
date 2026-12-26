@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "你将完成的事",
+    "text": [
+      "你将为一家水暖公司 Kettle Lane Plumbing 设置账户，向 Marigold Café 开具 £120 的发票（更换一个水龙头），通过电子邮件发送 PDF，并记录付款。完成后，你会得到一张已开具的发票，且其款项已完成分配。",
+      "示例中是一位英国个体经营者，未进行增值税登记，客户也位于英国。如果你的企业已进行增值税登记，或客户在海外，请先阅读<countryRules>各国规则涵盖的内容</countryRules>。英国标准税率增值税需要一项税务时点政策，而 Finance 目前还无法记录该政策。Finance 只检查你输入的内容，不提供税务建议，因此请按你的企业实际情况作答。"
+    ],
+    "items": [
+      "一个已启用 Finance 的团队，且尚未有企业主体。Finance 目前仅向有限数量的团队开放试用。",
+      "平台管理员在访问规则中授予的权限，允许管理企业主体、开票方、发票草稿、发票和已收款项。团队所有者或管理员默认不具备这些权限。参见<access>谁可以使用账簿</access>。",
+      "在<strong>客户</strong>中为 Marigold Café 建立一条<businesses>企业记录</businesses>，并为该处的联系人建立一条带电子邮件地址的<contacts>个人记录</contacts>。",
+      "在 <strong>Mail</strong> 中有一个<mailboxes>与团队共享的邮箱</mailboxes>。",
+      "一位同意以电子邮件接收发票的客户。Finance 会询问此事，否则不会开具这张发票。",
+      "在发票上注明的开具日当天发送。Finance 按 UTC 计算该日期。"
+    ]
+  },
+  "setUp": {
+    "title": "1. 设置你的企业",
+    "steps": [
+      "打开<strong>财务</strong>。将<terms>Finance 条款</terms>读到底部，勾选全部四项声明，然后选择<strong>接受并继续</strong>。如果你之前已接受过，Finance 会立即打开。",
+      "打开<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>企业主体</strong>，选择<strong>添加企业主体</strong>。在<strong>主体名称</strong>中输入 <strong>Kettle Lane Plumbing</strong>，在<strong>国家/地区</strong>下选择<strong>英国</strong>，在<strong>主体类型</strong>下选择<strong>个体经营者</strong>，然后选择<strong>保存主体</strong>。该企业会出现在列表中。",
+      "打开<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>开票方与编号</strong>，选择<strong>从企业主体预填</strong>。在<strong>企业信息</strong>下填写<strong>地址第 1 行</strong>、<strong>城市</strong>、<strong>邮政编码</strong>和<strong>开票方联系方式</strong>。在<strong>税务与规则</strong>下，确认<strong>增值税登记</strong>显示为<strong>未进行增值税登记</strong>，在<strong>增值税状态生效日期</strong>中输入该状态开始生效的日期，然后选择<strong>无结束日期</strong>。在<strong>外观与标志</strong>下，于<strong>银行与付款信息</strong>中填写你的账户；在<strong>默认到期天数</strong>中填入 <strong>14</strong>，在<strong>默认付款条款</strong>中填入<strong>14 天内付款</strong>。选择<strong>保存开票方信息</strong>。Nessie 会显示<strong>已由 Finance 记录。</strong>",
+      "在<strong>编号</strong>选项卡中，将<strong>文档类型</strong>选择为<strong>发票</strong>，在<strong>编号前缀</strong>中输入 <strong>INV-</strong>，在<strong>起始编号</strong>中输入 <strong>1</strong>，然后选择<strong>创建编号系列</strong>。该系列会出现在列表中。"
+    ]
+  },
+  "draft": {
+    "title": "2. 起草发票",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>发票</strong>，选择<strong>新建发票</strong>。在<strong>往来方</strong>选项卡中，选择<strong>选择开票对象</strong>，选中 Marigold Café，然后选择<strong>将当前名称复制到此草稿</strong>。填写其<strong>地址第 1 行</strong>、<strong>城市</strong>、<strong>邮政编码</strong>和<strong>国家代码</strong>（<strong>GB</strong>）。然后选择<strong>选择送达联系人</strong>，选中你的联系人，并点击显示其电子邮件地址的<strong>Use</strong>按钮。",
+      "在<strong>文档</strong>选项卡中，确认货币为 <strong>GBP</strong>，开具日期为今天，到期日为 14 天后，并已填写付款条款。在 <strong>Lines</strong> 选项卡中，选择<strong>添加明细行</strong>，输入<strong>更换厨房水龙头</strong>，数量 <strong>1</strong>，单价 <strong>120.00</strong>，折扣 <strong>0</strong>。选择<strong>不计算税额</strong>。"
+    ],
+    "after": [
+      "没有保存按钮。必填字段有效后，草稿会自动保存，上方的提示随即显示<strong>已保存到 Finance。</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. 开具并发送",
+    "text": [
+      "开具发票有其自身的检查。系统会先预留编号；一旦 Finance 记录到你已在开具日当天发送了发票，该发票即视为已开具。"
+    ],
+    "steps": [
+      "选择<strong>查看已保存的发票</strong>。选择你的<strong>编号系列</strong>，并回答问题，可选项留空：两个国家均为<strong>英国 (GB)</strong>，接收方类型为<strong>企业</strong>，供应类型为<strong>服务</strong>，供应状态为<strong>已完成</strong>，折扣处理为<strong>无</strong>，提前付款为<strong>否</strong>，<strong>供应日期</strong>填今天。选择<strong>下一条</strong>：税务处理为<strong>国内交易，未进行增值税登记</strong>，税务识别号状态为<strong>未分配</strong>（本例中的咖啡馆没有此号），到期日依据为<strong>约定日期</strong>，电子文档协议为<strong>是</strong>，<strong>计划客户可接收日期</strong>填今天。选择<strong>下一条</strong>，为当前会计期间输入<strong>会计期间结束日</strong>，法律保留选择<strong>否</strong>，然后选择<strong>核对这些事实</strong>。",
+      "选择<strong>准备编号文档</strong>，然后选择<strong>打开编号准备</strong>。选择<strong>下载固定 PDF</strong>并检查。页面会显示编号已预留，开具待定。",
+      "选择<strong>通过电子邮件发送 PDF</strong>，选择你的团队邮箱，选择<strong>审阅邮件</strong>，然后选择<strong>发送邮件</strong>。Nessie 会提示邮件服务器已接受该邮件，且 Finance 已保存发送记录。如果改为显示<strong>记录发送</strong>，请选择它。",
+      "选择<strong>完成开具</strong>，然后选择<strong>确认开具</strong>。选择<strong>打开已开具的文档</strong>。该发票现在会出现在<strong>全部已开具</strong>下。"
+    ]
+  },
+  "payment": {
+    "title": "4. 记录付款",
+    "text": [
+      "在这笔 £120 到达你的银行账户时进行此操作。记录付款不会移动任何资金。"
+    ],
+    "steps": [
+      "打开<strong>财务</strong> › <strong>已收款项</strong>，选择<strong>记录收到的款项</strong>。使用<strong>选择付款方</strong>选择 Marigold Café，在<strong>实际付款方</strong>下输入 <strong>Marigold Café</strong>，然后输入 <strong>120.00</strong>、<strong>GBP</strong>，以及款项到账的日期。选择<strong>选择凭证</strong>，输入银行对账单上的参考编号，选择<strong>使用此参考编号</strong>，然后选择<strong>审阅记录</strong>和<strong>确认记录</strong>。",
+      "选择<strong>打开付款</strong>，然后选择<strong>分配到发票</strong>。选择你的发票，输入 <strong>120.00</strong> 和日期，争议金额部分留空，然后选择<strong>审阅记录</strong>和<strong>确认记录</strong>。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "付款在<strong>可供分配或退款</strong>下显示为零，并且你的发票列在<strong>财务</strong> › <strong>发票</strong> › <strong>全部已开具</strong>下。"
+    ],
+    "items": [
+      "如果内容被拒绝或无法开具，请检查开具日期、供应日期和计划可用日期是否为今天，两个地址是否完整，以及增值税状态日期是否已填写。然后检查你的<access>权限</access>。更多内容参见<issue>准备和开具</issue>。",
+      "如果<strong>通过电子邮件发送 PDF</strong>缺失或被阻止，请先下载固定 PDF，检查草稿中是否有带电子邮件地址的送达联系人，并确认团队有共享邮箱，然后在开具日发送。参见<email>通过电子邮件发送 PDF</email>。"
+    ]
+  },
+  "next": {
+    "title": "接下来",
+    "items": [
+      "如果发票上有错误内容，请<credits>对发票开具贷项或取消</credits>。",
+      "<overdue>查看哪些款项到期和逾期</overdue>。",
+      "<booksTutorial>记录现金簿，并与银行对账</booksTutorial>。"
+    ]
+  }
+}

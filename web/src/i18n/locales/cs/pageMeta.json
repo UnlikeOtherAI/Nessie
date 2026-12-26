@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Dokumentace",
     "categories": {
+      "tutorials": {
+        "label": "Návody",
+        "summary": "Krok za krokem projdeme první úkoly, které nový tým dělá v Nessie."
+      },
+      "chat": {
+        "label": "Týmový chat",
+        "summary": "Mluvte v kanálech a přímých zprávách, volejte si a sledujte poštu a nepřečtené konverzace."
+      },
       "agents": {
         "label": "Agenti",
         "summary": "Vytvářejte agenty, mluvte s nimi a dávejte je do práce podle plánů a událostí."
@@ -18,13 +26,21 @@
         "label": "Klienti a prodej",
         "summary": "Odpovídejte zákazníkům na všech kanálech, veďte CRM a oslovujte seznamy."
       },
+      "finance": {
+        "label": "Finance",
+        "summary": "Veďte pokladní knihu, posílejte faktury, platte dodavatele, zpracujte mzdy a uzavírejte měsíc."
+      },
       "computers": {
         "label": "Počítače",
         "summary": "Dejte agentům skutečný počítač a nechte je běžet na AI modelech, které už máte."
       },
+      "admin": {
+        "label": "Administrace",
+        "summary": "Spravujte lidi, týmy, zabezpečení, modely AI a fakturaci pro svou organizaci."
+      },
       "connect": {
         "label": "Instalace a připojení",
-        "summary": "Nainstalujte Nessie, používejte jeho API a připojte ChatGPT, Claude a nástroje MCP."
+        "summary": "Nainstalujte Nessie, seznamte se s ním, použijte jeho API a připojte ChatGPT, Claude a nástroje MCP."
       }
     },
     "menu": {
@@ -296,6 +312,226 @@
       "navLabel": "Doručená pošta",
       "title": "E-mail a nepřečtené konverzace v Doručené poště",
       "summary": "Připojte schránky, třiďte a vyřizujte e-maily, dožeňte odpovědi a měňte zprávy v práci."
+    },
+    "financeGuide": {
+      "navLabel": "Finance",
+      "title": "Veďte účetní záznamy vašeho týmu",
+      "summary": "Otevřete Finance, přijměte podmínky, zvolte, kdo může používat účetnictví, a nastavte své firmy."
+    },
+    "financeCash": {
+      "navLabel": "Pokladní kniha",
+      "title": "Zaznamenávejte peníze a uchovávejte účtenky",
+      "summary": "Přidávejte účty, zapisujte transakce, ukládejte účtenky, používejte šablony a plány a opravujte chyby."
+    },
+    "financeBank": {
+      "navLabel": "Banka a párování",
+      "title": "Porovnejte své účetnictví s bankou",
+      "summary": "Připojte banku, zobrazte zůstatky, importujte výpisy, párujte položky a uzavřete období."
+    },
+    "financeSuppliers": {
+      "navLabel": "Dodavatelé a faktury",
+      "title": "Sledujte dodavatelské faktury a své závazky",
+      "summary": "Přidávejte dodavatele, zapisujte faktury, platby a dobropisy a sledujte, co je splatné."
+    },
+    "financeInvoicing": {
+      "navLabel": "Faktury a platby",
+      "title": "Fakturujte klienty a zaznamenávejte, co zaplatili",
+      "summary": "Nastavte údaje o vystavovateli, vystavujte číslované faktury a dobropisy, zapisujte platby a sledujte, kolik dluží každý klient."
+    },
+    "financeLedger": {
+      "navLabel": "Hlavní kniha a přehledy",
+      "title": "Veďte účetnictví, sestavujte přehledy a uzavírejte měsíc",
+      "summary": "Nastavte hlavní knihu, zaúčtujte záznamy, čtěte přehledy pokladny a účetnictví a pošlete účetnímu záznamy za měsíc."
+    },
+    "financePayroll": {
+      "navLabel": "Mzdy",
+      "title": "Zpracování mezd",
+      "summary": "Nastavte zaměstnavatele a mzdové role, spusťte a schvalte výplaty, vystavte výplatní lístky a zaznamenejte, kdo byl vyplacen."
+    },
+    "financeCompliance": {
+      "navLabel": "Povinnosti a rejstříky",
+      "title": "Sledujte termíny podání a změny v rejstřících",
+      "summary": "Veďte termíny podání každé firmy s upozorněními, sledujte státní rejstříky a vyhledejte, co která země požaduje."
+    },
+    "financeAgents": {
+      "navLabel": "Agenti a schválení",
+      "title": "Používejte agenty a propojené programy s Finance",
+      "summary": "Schvalujte, co program navrhne, připojte Xero, nechte pracovat agenta CFO a používejte Finance z Claude nebo ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Kanály a zprávy",
+      "title": "Mluvte s týmem v kanálech a přímých zprávách",
+      "summary": "Vytvářejte kanály a připojujte se k nim, posílejte přímé zprávy, odpovídejte ve vláknech a zvolte, jak agenti odpovídají."
+    },
+    "callsGuide": {
+      "navLabel": "Hovory",
+      "title": "Začněte hovor a přijměte ho",
+      "summary": "Zavolejte lidem v konverzaci, přijměte nebo odmítněte hovor a zvolte Google Meet, Jitsi nebo Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Pracovní postupy",
+      "title": "Spusťte pevnou řadu kroků jako pracovní postup",
+      "summary": "Nakreslete, otestujte, nainstalujte a spusťte pracovní postupy v Nessie, spouštějte je automaticky a opravte běh, který selhal."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Dávkové úlohy",
+      "title": "Projděte seznam pomocí dávkové úlohy",
+      "summary": "Dejte modelu soubor nebo seznam položek, nechte ho zpracovávat je jednu po druhé a uchovejte každý výsledek."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "E-mail a podpisy",
+      "title": "Nastavte firemní e-mailové adresy a podpisy",
+      "summary": "Přidejte týmové e-mailové adresy, zvolte, kdo je používá, a dejte odchozí poště firemní podpis."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Telefonní čísla",
+      "title": "Spravujte telefonní čísla, SMS a hovory",
+      "summary": "Přidejte firemní telefonní číslo, zvolte, kdo odpovídá na jeho SMS a hovory, a zjistěte, kolik hovory stojí."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Kontaktní formuláře",
+      "title": "Přijímejte zprávy kontaktním formulářem",
+      "summary": "Vytvořte kontaktní formulář pro svůj web a čtěte zprávy, které přes něj lidé odešlou."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Výzkum s DeepWater",
+      "title": "Prozkoumejte otázku s DeepWater",
+      "summary": "Domluvte se s DeepWater, co má prozkoumat, sledujte jeho postup a potom si v Dokumentech přečtěte zprávu a ověřte její zdroje."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Modely AI a náklady",
+      "title": "Vyberte modely AI a zjistěte, kolik stojí",
+      "summary": "Na čem a za kolik běží každá úroveň modelu, kde modely běží, kdo smí zvolit úroveň, a použití vlastního tarifu AI nebo počítače."
+    },
+    "connectionsGuide": {
+      "navLabel": "Připojení a nástroje",
+      "title": "Spravujte firemní připojení, aplikace a nástroje",
+      "summary": "Pro správce: zjistěte, co firma připojila, zamkněte nebo vyžadujte aplikace a zvolte, které nástroje mohou agenti používat."
+    },
+    "personalAssistant": {
+      "navLabel": "Osobní asistent",
+      "title": "Pracujte s osobním asistentem",
+      "summary": "Požádejte svého asistenta, aby podle vašich oprávnění něco našel, napsal, naplánoval a sledoval."
+    },
+    "teamsGuide": {
+      "navLabel": "Týmy a organizace",
+      "title": "Spravujte svou organizaci a její týmy",
+      "summary": "Vytvářejte týmy a přejmenovávejte je, nastavte logo, časové pásmo a motiv organizace, použijte vlastní adresu týmu a smažte tým."
+    },
+    "securityGuide": {
+      "navLabel": "Zabezpečení",
+      "title": "Chraňte svůj účet a tým",
+      "summary": "Spravujte relace, přístupové klíče a spárované programy, kontrolujte auditní záznam a řiďte sdílení dokumentů odkazem."
+    },
+    "deepTestGuide": {
+      "navLabel": "Bezpečnostní kontroly DeepTest",
+      "title": "Proveďte bezpečnostní kontrolu repozitáře",
+      "summary": "Ověřte svou totožnost, podepište smlouvu, nechte DeepTest zkontrolovat repozitář a přečtěte si, co našel."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Desktopová aplikace",
+      "title": "Používejte Nessie Desktop na Macu nebo počítači s Windows",
+      "summary": "Nainstalujte desktopovou aplikaci Nessie, zjistěte, co přidává oproti prohlížeči, a aktualizujte ji, nasaďte nebo odeberte."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Připojte Google Workspace",
+      "summary": "Připojte svůj účet Google a zvolte, co smí agenti dělat v Gmailu, Kalendáři, Meetu, Kontaktech, Disku, Dokumentech, Tabulkách a Prezentacích."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Odpovídejte zákazníkům",
+      "title": "Odpovídejte zákazníkům z jedné schránky",
+      "summary": "Umístěte na web bublinu chatu, nechte agenta odpovídat z vašich vlastních poznámek a potom konverzaci převezměte a odpovězte v doručené poště Klienti."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Napište seznamu kontaktů",
+      "title": "Pošlete jednu zprávu seznamu kontaktů",
+      "summary": "Přidejte kontakty do seznamu, napište jeden e-mail, zkontrolujte, kdo ho dostane, odešlete ho a ověřte, co bylo odesláno."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Pošlete newsletter",
+      "title": "Pošlete svůj první newsletter",
+      "summary": "Nastavte odesílatele a formulář pro přihlášení, navrhněte e-mail, otestujte ho, odešlete a přečtěte si výsledky."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Vytvořte prvního agenta",
+      "title": "Vytvořte prvního agenta a dejte mu úkol",
+      "summary": "Vytvořte agenta, přidejte ho do kanálu, požádejte ho o jednu věc a přečtěte si jeho odpověď."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Naplánujte agenta",
+      "title": "Nechte agenta něco dělat podle plánu",
+      "summary": "Nechte agenta každé pracovní ráno zveřejnit shrnutí, jednou ho vyzkoušejte a najděte jeho běhy."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Schvalte práci agenta",
+      "title": "Nechte agenta, aby se před jednáním zeptal",
+      "summary": "Nechte agenta psát e-maily, které odejdou až po vašem schválení, a najděte svá dřívější rozhodnutí."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Agenti webu",
+      "title": "Přidejte agenta na svůj web",
+      "summary": "Nastavte chatovacího asistenta pro svůj web, nainstalujte jeho skript, řiďte, kdo ho smí používat, a naučte ho postupy."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Pošlete fakturu",
+      "title": "Pošlete první fakturu a zaznamenejte její platbu",
+      "summary": "Nastavte svou firmu, vystavte a e-mailem pošlete jednu fakturu a zapište peníze, až dorazí."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Veďte pokladní knihu",
+      "title": "Veďte pokladní knihu a porovnejte ji s bankou",
+      "summary": "Přidejte účet, zaznamenejte dvě transakce s účtenkou, potom naimportujte, spárujte a uzavřete výpis z banky."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Používejte Nessie z Claude",
+      "title": "Používejte Nessie z Claude",
+      "summary": "Připojte Claude k Nessie, zvolte, co smí dělat, zeptejte se ho na práci vašeho týmu a nechte ho vytvořit úkol."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Plánujte práci na nástěnce",
+      "title": "Plánujte práci na nástěnce a předejte úkol agentovi",
+      "summary": "Vytvořte projekt a nástěnku, přidejte tři úkoly, jeden přesuňte a nechte agenta zpracovat jiný."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Sdílejte své dokumenty",
+      "title": "Uložte dokumenty tam, kde je tým a agenti mohou použít",
+      "summary": "Vytvořte sdílený prostor, přidejte stránku a soubor, pozvěte kolegu a agenta a položte otázku."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatizujte pomocí pracovního postupu",
+      "title": "Automatizujte rutinní úkol pracovním postupem",
+      "summary": "Nakreslete dvoukrokový pracovní postup, který načte webovou stránku a nechá agenta ji shrnout, potom ho otestujte a spusťte."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Nastavte svůj tým",
+      "title": "Nastavte svůj tým a pozvěte lidi",
+      "summary": "Pojmenujte svůj tým, dejte mu obrázek, pozvěte dva kolegy a nastavte svůj vlastní profil."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Založte kanál",
+      "title": "Založte kanál, mluvte a volejte",
+      "summary": "Vytvořte kanál, přidejte lidi, odpovězte ve vlákně, pošlete přímou zprávu a zahajte hovor."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modely a náklady",
+      "title": "Vyberte úrovně modelů AI a řiďte náklady",
+      "summary": "Porovnejte úrovně modelů, omezte ty drahé, nastavte úroveň agenta a zjistěte, co se spotřebovalo."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Připojte počítač",
+      "title": "Připojte Nessie Computer a nechte agenta ho používat",
+      "summary": "Nainstalujte Nessie Computer na Mac nebo počítač s Windows, nechte jednoho agenta, aby ho používal, a zjistěte, kde agent připraví soubor."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Naprogramujte úkol s agentem",
+      "title": "Nechte agenta napsat kód pro úkol",
+      "summary": "Napište úkol, nechte agenta spustit programátorskou relaci na vašem počítači, sledujte ji a zkontrolujte pull request."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Spusťte vlastní model AI",
+      "title": "Spusťte agenta na modelu ve vašem vlastním počítači",
+      "summary": "Spusťte malý model pomocí Ollama na svém počítači, zvolte ho pro jednoho agenta a ověřte, že odpověď napsal váš počítač."
     }
   }
 }

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Umieścisz dymek czatu na swojej stronie, pozwolisz agentowi odpowiadać odwiedzającym na podstawie twoich notatek, a potem przejmiesz rozmowę i odpowiesz sam. Będziesz mieć jeden działający kanał, którego wiadomości trafiają do skrzynki Clients. Przykładem jest kawiarnia Juniper Café."
+    ],
+    "items": [
+      "Strona, którą możesz edytować, albo ktoś, kto wklei w niej jedną linijkę kodu.",
+      "Przestrzeń w Dokumentach z <strong>Widocznością</strong> ustawioną na <strong>Organizacja</strong>, zawierająca opublikowaną stronę z godzinami otwarcia. Zob. <space>Utwórz przestrzeń</space> i <publish>Pisz i publikuj</publish>.",
+      "Każdy członek zespołu może wykonać resztę tych kroków."
+    ]
+  },
+  "create": {
+    "title": "1. Utwórz czat",
+    "steps": [
+      "Otwórz <strong>Clients</strong> i naciśnij <strong>+</strong> obok <strong>Skrzynka odbiorcza</strong>. Otworzy się okno <strong>Dodaj kanał</strong>.",
+      "W sekcji <strong>Czat na stronie</strong> naciśnij <strong>Dodaj czat na stronie</strong>. Krótki formularz zastąpi listę kanałów.",
+      "Nazwij go <strong>Strona Juniper Café</strong>, wpisz adres swojej strony w polu <strong>Dla której strony jest?</strong> i naciśnij <strong>Utwórz</strong>. Wpisz adres dokładnie tak, jak widzą go odwiedzający, bez https://, bo www.juniper.example i juniper.example to dwie różne strony. Strona projektu czatu otworzy się z podglądem."
+    ]
+  },
+  "agent": {
+    "title": "2. Pozwól agentowi odpowiadać",
+    "text": [
+      "Nessie ma wbudowanego agenta Support. Odpowiada tylko na podstawie folderów, które mu dasz, i przekazuje czat zespołowi, gdy odpowiedzi tam nie ma."
+    ],
+    "steps": [
+      "W sekcji <strong>Kto odpowiada</strong> naciśnij <strong>Pozwól Support odpowiadać automatycznie</strong>. Support pojawi się w sekcji <strong>Agenci</strong> z rolą <strong>Odpowiada automatycznie</strong>.",
+      "W sekcji <strong>Odpowiedzi z tych folderów</strong> wybierz swoją przestrzeń w polu <strong>Dodaj folder</strong>. Jej nazwa pojawi się nad listą."
+    ]
+  },
+  "install": {
+    "title": "3. Umieść go na swojej stronie",
+    "steps": [
+      "W sekcji <strong>Pokaż na swojej stronie</strong> naciśnij <strong>Kopiuj kod</strong> i wklej linijkę do swojej strony tuż przed znacznikiem zamknięcia body, a potem opublikuj stronę. Osoba prowadząca stronę może to zrobić za ciebie.",
+      "Otwórz swoją stronę, kliknij dymek czatu i wyślij <strong>Czy w niedzielę jesteście otwarci?</strong>. Odpowiedź od Support pojawi się w czacie, a status strony projektu zmieni się na informację, że czat działa na twojej stronie."
+    ]
+  },
+  "answer": {
+    "title": "4. Odpowiedz sam",
+    "steps": [
+      "Otwórz <strong>Clients</strong> › <strong>Skrzynka odbiorcza</strong> › <strong>Nieprzydzielone</strong> i otwórz rozmowę. Linia na górze rozmowy mówi, że automatyczne odpowiedzi są włączone.",
+      "Naciśnij <strong>Przejmij</strong>. Agent przestaje odpowiadać w tej rozmowie.",
+      "W sekcji <strong>Odpowiedz</strong> wpisz <strong>Tak, w niedzielę jesteśmy otwarci od dziewiątej do drugiej.</strong> i naciśnij <strong>Wyślij</strong>. Odwiedzający widzi twoją wiadomość w czacie na twojej stronie."
+    ],
+    "after": [
+      "Aby oddać rozmowę Support, naciśnij <strong>Wznów automatyczne odpowiedzi</strong>."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Pytanie odwiedzającego, odpowiedź agenta i twoja odpowiedź są w jednej rozmowie w sekcji <strong>Skrzynka odbiorcza</strong>. Jeśli czegoś brakuje:"
+    ],
+    "items": [
+      "<strong>Brak dymka na twojej stronie.</strong> Adres w sekcji <strong>Bezpieczeństwo</strong> musi dokładnie pasować do strony. Gdy strona zostanie odrzucona, strona projektu ją nazwie i zaproponuje przycisk, by ją dodać. <website>Umieść czat na swojej stronie</website> zawiera więcej informacji.",
+      "<strong>Brak odpowiedzi od Support.</strong> Status strony projektu mówi, kiedy nie wybrano folderu albo żaden agent nie odpowiada. Sprawdź, czy strona w twojej przestrzeni jest opublikowana, aby Nessie mógł ją przeszukać."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<services>Kto może odpowiadać i co mogą robić agenci</services>",
+      "<inbox>Przydzielaj, zamykaj i pisz rozmowy</inbox>",
+      "<crm>Prowadź zapisy osób, które piszą</crm>",
+      "<outreach>Wyślij jedną wiadomość do listy kontaktów</outreach>"
+    ]
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "intro": "Vaše organizace drží vaše týmy a každý tým drží vlastní práci. Vlastníci a správci organizace používají tuto stránku k vytváření týmů, k pojmenování a zadání jejich adres, k nastavení vzhledu organizace a k archivaci týmu, který už není potřeba.",
+  "how": {
+    "title": "Jak spolu souvisejí organizace, týmy a projekty",
+    "text": [
+      "Vaše organizace má jeden nebo více týmů. Každý tým má vlastní projekty, konverzace, agenty, dokumenty a připojení. Projekt žije v jednom týmu.",
+      "Týmy jsou oddělené. To, co jeden tým vytvoří, se v jiném nezobrazí, a to ani vlastníkovi nebo správci organizace. Chcete-li pracovat v jiném týmu, přepněte se do něj. Organizace sdílí své lidi, své vlastníky a správce, své nastavení a své fakturace."
+    ],
+    "items": [
+      "<strong>Vlastník</strong> nebo <strong>Správce</strong> organizace spravuje organizaci a její týmy. Oba mají stejná oprávnění ke správě. Předat vlastnictví může jen vlastník.",
+      "Vlastník nebo správce jednoho týmu spravuje lidi v tom týmu: jeho členy, hosty a dohlížené členy. Viz <people>Lidé a přihlašování</people>.",
+      "<strong>Správce fakturace</strong> vidí společný zůstatek kreditů organizace a může provádět platby. Viz <billing>Fakturace</billing>."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "Otevřete <strong>Správa</strong> → <strong>Lidé</strong>, pak <strong>Přehled</strong>, <strong>Týmy</strong> nebo <strong>Organizace</strong> v části <strong>Lidé a organizace</strong>.",
+      "Chcete-li vytvořit tým, otevřete název nebo obrázek aktuálního týmu a otevřete tím <strong>Týmy</strong>, pak zvolte <strong>Přidat tým nebo rodinu</strong>."
+    ],
+    "after": [
+      "<strong>Přehled</strong> a <strong>Organizace</strong> jsou určeny pro vlastníky a správce organizace. Ostatní lidé mohou vidět seznam týmů, ale nemohou ho měnit."
+    ]
+  },
+  "overview": {
+    "title": "Zkontrolujte, co čeká na rozhodnutí",
+    "text": [
+      "<strong>Přehled</strong> ukazuje jen to, co čeká na rozhodnutí. Klikněte na řádek a otevřete stránku, kde to rozhodnete."
+    ],
+    "items": [
+      "Pozvánky, které nikdo nepřijal, včetně těch, které čekají na schválení u vašeho poskytovatele přihlášení.",
+      "Plány, které přestaly běžet.",
+      "Lístky čekající na počítač, který je offline.",
+      "Firemní nebo týmové účty, které vyžadují pozornost.",
+      "Pravidla automatického přístupu do týmu, která je třeba znovu autorizovat.",
+      "DeepCRM už neudržuje nástroje agentů týmu aktuální.",
+      "Agenti, kteří stále používají model, který byl vypnut.",
+      "Kredity, které došly, nebo automatické dobíjení, které vyžaduje pozornost."
+    ],
+    "after": [
+      "Když nic nečeká, stránka napíše <strong>Nic nevyžaduje rozhodnutí</strong>. Pokud něco nedokáže zkontrolovat, řekne vám to, aby se prázdný seznam nezaměnil za úplně v pořádku."
+    ]
+  },
+  "create": {
+    "title": "Vytvořte tým",
+    "text": [
+      "Vlastníci a správci organizace mohou do organizace, ve které jsou, přidat tým. K tomu je potřeba Nessie, který přihlašuje lidi pomocí UnlikeOtherAI."
+    ],
+    "steps": [
+      "Otevřete název nebo obrázek aktuálního týmu a zvolte <strong>Přidat tým nebo rodinu</strong>.",
+      "Zvolte kartu <strong>V</strong> názvu vaší organizace.",
+      "Zadejte <strong>Název</strong>. Zkontrolujte <strong>Adresu</strong>, nebo napište vlastní.",
+      "Stiskněte <strong>Vytvořit tým</strong>."
+    ],
+    "after": [
+      "Nessie otevře nový tým. Chcete-li místo toho vytvořit samostatnou organizaci, podívejte se na <install>Začínáme s Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Přejmenujte tým a změňte jeho adresu",
+    "text": [
+      "V části Správa otevřete <strong>Týmy</strong> a klikněte na tým. Karta <strong>Obecné</strong> obsahuje jeho název, adresu, obrázek a poskytovatele hovorů."
+    ],
+    "steps": [
+      "Přepněte se do týmu, který chcete změnit. U UnlikeOtherAI lze tým přejmenovat jen zevnitř něj.",
+      "Napište nový <strong>Název týmu</strong>, pak stiskněte Enter nebo přejděte do jiného pole. Název se uloží.",
+      "Chcete-li změnit adresu, napište novou <strong>Adresu týmu</strong>. Přečtěte si řádek, který ukazuje starou a novou adresu, a pak stiskněte <strong>Změnit adresu</strong>."
+    ],
+    "items": [
+      "Stará adresa přestane fungovat, jakmile ji změníte.",
+      "Adresa má 2 až 63 znaků: písmena, číslice a pomlčky. Začíná a končí písmenem nebo číslicí, nemá dvě pomlčky za sebou a nejsou to jen čísla. Některá slova jsou vyhrazená.",
+      "Název patří vašemu týmu v UnlikeOtherAI, takže přejmenování zde ho přejmenuje i v ostatních produktech UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Nastavte obrázek týmu",
+    "steps": [
+      "Přepněte se do týmu, otevřete ho z <strong>Týmy</strong> v části Správa a na kartě <strong>Obecné</strong> najděte <strong>Avatar týmu</strong>.",
+      "Stiskněte <strong>Nahrát obrázek</strong> a vyberte obrázek PNG, JPEG nebo WebP do 1 MB. Nejlépe fungují čtvercové obrázky.",
+      "Chcete-li se vrátit ke generovanému obrázku, stiskněte <strong>Odebrat</strong>."
+    ],
+    "after": [
+      "Změnit ho mohou jen vlastníci a správci organizace. Obrázek drží UnlikeOtherAI, takže se pro tento tým zobrazí i v ostatních produktech UnlikeOtherAI. Je oddělený od loga organizace."
+    ]
+  },
+  "calls": {
+    "title": "Zvolte, kde se otevírají hovory týmu",
+    "text": [
+      "V části <strong>Hovory</strong> na kartě <strong>Obecné</strong> týmu zvolte <strong>Google Meet</strong>, <strong>Jitsi</strong> nebo <strong>Microsoft Teams</strong>. Poskytovatele, který není pro vaše Nessie nastavený, nelze zvolit. Viz <calls>Hovory</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Zkontrolujte, co tým přepisuje",
+    "text": [
+      "Karta <strong>Přepsání</strong> ukazuje nastavení platná pro jeden tým, odkud každé pochází a zda je zamčené. Klikněte na řádek a otevřete stránku, kde se toto nastavení mění."
+    ],
+    "steps": [
+      "Přepněte se do týmu. Karta jiného týmu vás nejdřív požádá, abyste se do něj přepnuli.",
+      "Otevřete tým z <strong>Týmy</strong> a zvolte <strong>Přepsání</strong>."
+    ],
+    "items": [
+      "<strong>Modely</strong>: <strong>Kde modely běží</strong> a <strong>Místní počítače</strong>.",
+      "<strong>Agenti</strong>: <strong>Styl portrétů agentů</strong> a <strong>Časové pásmo</strong>.",
+      "<strong>Připojení</strong>: <strong>Připojené schránky</strong>, <strong>Přístup k prohlížeči</strong> a <strong>Domovská stránka</strong>.",
+      "<strong>Dokumenty</strong>: <strong>Sdílení dokumentů</strong>.",
+      "<strong>Tajné klíče</strong>: <strong>Dostupné klíče</strong>."
+    ],
+    "after": [
+      "Šedý řádek říká, kdo může toto nastavení otevřít."
+    ]
+  },
+  "profile": {
+    "title": "Nastavte název organizace, logo a časové pásmo",
+    "steps": [
+      "V části Správa otevřete <strong>Organizace</strong>. Jste na kartě <strong>Profil</strong>.",
+      "Změňte <strong>Název organizace</strong>, pak stiskněte Enter nebo přejděte do jiného pole.",
+      "V části <strong>Logo</strong> stiskněte <strong>Nahrát logo</strong> nebo <strong>Nahradit logo</strong>, upravte polohu obrázku a stiskněte <strong>Uložit logo</strong>. Nejlépe funguje čtvercové PNG nebo JPG.",
+      "V části <strong>Časové pásmo</strong> zvolte výchozí pro organizaci a případně i pro tým, ve kterém jste."
+    ],
+    "after": [
+      "Logo se zobrazuje v postranním panelu a na přihlašovací obrazovce. U UnlikeOtherAI přejmenování organizace zde ji přejmenuje všude, kde se tento účet používá.",
+      "Výchozí časové pásmo platí pro lidi, kteří si své nenastavili, a pro práci agentů, kterou nikdo nespustil, například plán. Nemění něčí vlastní časové pásmo."
+    ]
+  },
+  "theme": {
+    "title": "Dejte své organizaci vlastní barvy",
+    "text": [
+      "Motiv organizace se nabízí všem v organizaci a je výchozí pro každého, kdo si motiv nevybral. Lidé si mohou stále zvolit jakýkoli jiný motiv v <yourSettings>Vaše nastavení</yourSettings>."
+    ],
+    "steps": [
+      "V části Správa otevřete <strong>Organizace</strong> a zvolte kartu <strong>Vzhled</strong>.",
+      "V části <strong>Vzhled</strong> zvolte <strong>Světlý</strong> nebo <strong>Tmavý</strong>.",
+      "Zvolte barvu <strong>Zvýraznění</strong> a potom <strong>Pozadí</strong>. Vypněte <strong>Odvodit ze zvýraznění</strong>, pokud chcete barvu <strong>Postranní panel</strong> zvolit sami.",
+      "Přečtěte si <strong>Kontroly</strong> vedle polí."
+    ],
+    "after": [
+      "Aplikace zobrazuje vaše barvy, dokud jste na této stránce, a když ji opustíte, vrátí se váš vlastní motiv. Chcete-li zachovat motiv organizace, zvolte ho v části Vzhled v <yourSettings>Vaše nastavení</yourSettings>.",
+      "Změny se ukládají hned, jak je uděláte. Kombinace, která neprojde blokující kontrolou, například zvýraznění, které se od pozadí neodliší, se neuloží, dokud ji neopravíte. <strong>Kontroly</strong> také upozorní na věci, které jsou povolené, ale špatně čitelné.",
+      "Chcete-li se vrátit ke standardním motivům, stiskněte <strong>Odebrat motiv</strong>. Každý, kdo si motiv nevybral, se vrátí k motivu Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Vlastní adresa týmu",
+    "text": [
+      "Doménu, kterou vlastníte, můžete nasměrovat na jeden tým. Otevření ji přenese lidi na obvyklou adresu týmu, která dál funguje."
+    ],
+    "steps": [
+      "Přepněte se do týmu. Otevřete <strong>Správa</strong> → <strong>Enterprise</strong>, nebo <strong>Organizace</strong> → <strong>Profil</strong> → <strong>Vlastní doména pro tento tým</strong>.",
+      "Zadejte doménu bez protokolu, portu nebo cesty a stiskněte <strong>Uložit doménu</strong>.",
+      "U svého poskytovatele domény přidejte záznamy CNAME a TXT, které Nessie zobrazí. Použijte režim pouze DNS. Pro kořenovou doménu použijte zploštělý CNAME nebo ALIAS.",
+      "Stiskněte <strong>Otestovat DNS</strong>. Když jsou oba záznamy správné, stránka napíše <strong>Oba DNS záznamy jsou správné.</strong> a ukáže připojenou adresu."
+    ],
+    "after": [
+      "Změny DNS mohou trvat, než se dostanou ke každému resolveru. Pokud test selže, stránka řekne, který záznam opravit. Chcete-li přestat používat svou doménu, stiskněte <strong>Odpojit doménu</strong>.",
+      "Tuto stránku vidí jen vlastníci a správci organizace v Nessie s přihlašováním přes UnlikeOtherAI. Pokud se na ní píše, že vlastní domény nejsou nastaveny, vaše Nessie je nenabízí."
+    ]
+  },
+  "delete": {
+    "title": "Smazat tým",
+    "text": [
+      "Smazání týmu ho archivuje a zastaví jeho fakturaci. Všichni ztratí přístup, včetně připojených počítačů a programů přihlášených jako lidé. Archivuje také tým v UnlikeOtherAI a ve všech produktech k němu připojených.",
+      "Nic se nemaže. Tým je označen pro trvalé smazání a toto smazání je pozastaveno."
+    ],
+    "steps": [
+      "Přepněte se do týmu, který chcete smazat.",
+      "Otevřete <strong>Správa</strong> → <strong>Pokročilé</strong> a zvolte <strong>Nebezpečí</strong>.",
+      "Stiskněte <strong>Smazat tým</strong> a pak <strong>Ano, pokračovat</strong>.",
+      "Přečtěte si druhou otázku a stiskněte <strong>Ano, smazat tým</strong>. Chcete-li se u kterékoli otázky zastavit, stiskněte <strong>Ponechat tým</strong>."
+    ],
+    "after": [
+      "To může udělat jen vlastník nebo správce organizace přihlášený přes UnlikeOtherAI. Správci samotného týmu mohou otevřít <strong>Nebezpečí</strong>, ale tým smazat nemohou."
+    ]
+  },
+  "archived": {
+    "title": "Po archivaci týmu",
+    "text": [
+      "Zatímco tým přestává být účtován, Nessie zobrazí <strong>Archivace</strong> a název týmu. To může trvat několik minut. Pak potvrdí, že je tým archivován, že všichni byli odhlášeni a že fakturace byla zastavena. Stiskněte <strong>Pokračovat k přihlášení</strong>.",
+      "Pokud vidíte <strong>Archivace nebyla potvrzena</strong>, fakturace a přístup mohou být stále aktivní. Zkontrolujte připojení a stiskněte <strong>Zkusit znovu</strong>. <strong>Odejít bez potvrzení</strong> vás přesune k přihlášení bez tohoto potvrzení.",
+      "Ostatní týmy a předplatná pro celou organizaci nejsou ovlivněna. Již provedené platby, zůstatky a právní záznamy se zachovávají."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Organizace",
+        "meaning": "Vaše firma nebo skupina. Drží týmy, lidi a fakturaci."
+      },
+      {
+        "term": "Tým",
+        "meaning": "Samostatný prostor pro práci, s vlastními projekty, konverzacemi a agenty."
+      },
+      {
+        "term": "Projekt",
+        "meaning": "Část práce uvnitř jednoho týmu."
+      },
+      {
+        "term": "Pro celou organizaci",
+        "meaning": "Tým, do kterého patří každý v organizaci, včetně lidí, kteří se připojí později."
+      },
+      {
+        "term": "Nastaveno organizací, Zamčeno organizací",
+        "meaning": "V <strong>Přepsání</strong>: odkud hodnota pochází a zda ji tým může změnit."
+      }
+    ]
+  }
+}

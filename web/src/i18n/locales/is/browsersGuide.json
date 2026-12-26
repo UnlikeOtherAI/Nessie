@@ -11,21 +11,54 @@
       "Til að skipta um tölvu skaltu opna valgluggann aftur og velja aðra. <strong>Clear browser choice</strong> fjarlægir valið fyrir framtíðarskilaboð. Notaðu <strong>Activity in this conversation</strong> til að athuga vafraverk eða ýttu á <strong>Stop</strong> meðan það er í vinnslu."
     ]
   },
+  "manage": {
+    "title": "Stýrðu tengdum vöfrum þínum",
+    "text": [
+      "Á listanum eru allar Mac- og Windows-tölvur þar sem þú ert innskráð/ur í Nessie, og allir Kelpie-vafrar sem eru tengdir aðgangnum þínum. Aðeins þú sérð listann."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Vafrar</strong>. Undir <strong>Veldu vafra</strong> geturðu líka ýtt á <strong>Stjórna vöfrunum þínum</strong>.",
+      "Undir <strong>Vafrarnir þínir</strong> skaltu ýta á <strong>Aftengja</strong> við vafra sem Nessie á ekki lengur að nota, og staðfesta. Hann hættir að taka við verkefnum frá Nessie og verk sem eru þegar í gangi þar eru stöðvuð.",
+      "Til að leyfa honum aftur að vinna skaltu ýta á <strong>Leyfa tengingu</strong>. Hann birtist sem óvirkur þar til sú tölva tengist aftur.",
+      "Undir <strong>Virkni vafra þinna</strong> skaltu athuga hvað vafrarnir þínir hafa gert í teyminu sem þú ert í, og ýta á <strong>Stöðva</strong> við verk sem eru enn í gangi."
+    ],
+    "terms": [
+      {
+        "term": "Tilbúinn",
+        "meaning": "Vafrinn er tengdur og getur tekið við verkefnum."
+      },
+      {
+        "term": "Tiltækur til opnunar",
+        "meaning": "Tölvan er innskráð og Nessie getur opnað glugga vafrans þegar þörf krefur."
+      },
+      {
+        "term": "Í bið, Útskráð, Án tengingar",
+        "meaning": "Vafrinn getur ekki tekið við verkefnum núna. Haltu honum áfram, skráðu inn eða opnaðu appið á þeirri tölvu."
+      },
+      {
+        "term": "Aftengd",
+        "meaning": "Þú aftengdir hann. Ýttu á <strong>Leyfa tengingu</strong> til að nota hann aftur."
+      }
+    ],
+    "after": [
+      "Að stöðva verk afturkallar ekki það sem þegar hefur gerst á vefsíðu."
+    ]
+  },
   "where": {
     "title": "Hvar þetta er",
     "items": [
       "<strong>Í samtalinu.</strong> Á meðan umboðsmaðurinn notar vafra sinn situr lifandi mynd af honum í neðra hægra horninu á samtalinu, fyrir ofan skilaboðareitinn.",
       "<strong>Vafradálkurinn.</strong> Ýttu á <strong>Vafri</strong> í hliðarstikunni hægra megin á samtali við umboðsmanninn. Í síma er <strong>Vafri</strong> í haus samtalsins.",
       "<strong>Þinn eigin vafri.</strong> Opnaðu samtalið þitt við sjálfan þig og ýttu á <strong>Vafri</strong>. Hér skráirðu þig inn á reikningana sem umboðsmennirnir þínir nota.",
-      "<strong>Hver má nota vafra.</strong> Opnaðu umboðsmanninn, síðan <strong>Aðgangur</strong>, og finndu rofann <strong>Vafri</strong> undir <strong>Skýjavafri</strong>."
+      "<strong>Hver má nota vafra.</strong> Opnaðu agentinn, síðan <strong>Ítarlegt</strong> → <strong>Aðgangur</strong>, og finndu rofann <strong>Vafri</strong> undir <strong>Skýjavafri</strong>."
     ]
   },
   "before": {
     "title": "Áður en þú notar skýjavafrann",
     "steps": [
-      "Ofurnotandi fyrir allt Nessie-tilvikið setur upp sameiginlegan Browserbase-reikning undir <strong>Ofurnotendur → Skýjavafrar</strong>. Þú þarft engan API-lykil. Skoðaðu fyrirframgreidda inneign undir <strong>Innheimta</strong>. Vafratími er rukkaður fyrir hverja byrjaða mínútu á verðinu sem birtist í vafrastillingunum. Nessie greiðir fasta mánaðaráskrift.",
+      "Ofurnotandi í Nessie setur upp sameiginlegan Browserbase-reikning undir <strong>Ofurnotendur → Skýjavafrar</strong>. Nessie útvegar þann reikning, þannig að þú tengir engan og þarft ekki API-lykil. Athugaðu fyrirframgreidda stöðu þína undir <strong>Inneign og reikningar</strong>. Vafratími er rukkaður fyrir hverja byrjaða mínútu á verðinu sem sýnt er í stillingum vafra. Nessie greiðir fasta mánaðaráskriftina.",
       "Ef vafrinn segir að yfirfara þurfi reikningamál skaltu velja <strong>Opna reikningamál</strong> eða hafa samband við kerfisstjóra stofnunarinnar.",
-      "Kveiktu á <strong>Vafri</strong> á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum. Umboðsmaður án hans opnar aldrei vafra.",
+      "Kveiktu á <strong>Vafri</strong> undir <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> hjá agentinum til að leyfa greidda skýjavafrun.",
       "Skráðu þig einu sinni inn á reikningana sem umboðsmaðurinn á að nota, eins og lýst er undir <signIn>Innskráningar og lykilorð</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Ef stjórn rann út skaltu ýta á <strong>Take control</strong> aftur. Ef annar gluggi hjá þér heldur stjórn skaltu ýta á <strong>Take control here</strong> til að færa hana."
     ]
   },
+  "controls": {
+    "title": "Notaðu stjórntæki vafrans",
+    "text": [
+      "Dálkurinn Vafri sýnir flipana sem vafrinn var skilinn eftir með og hvenær þeir sáust síðast. Ýttu á <strong>Opna vafra</strong> til að fá þá aftur. Til að stjórna síðunni skaltu ýta á <strong>Fullur skjár</strong> og taka stjórnina. Stikan þar hefur:"
+    ],
+    "items": [
+      "<strong>Til baka</strong>, <strong>Áfram</strong> og <strong>Endurhlaða</strong>.",
+      "Lista yfir flipa, þegar fleiri en einn er opinn.",
+      "Vistfangsreit. Hann tekur aðeins við <code>https</code>-vistföngum; ýttu á Enter til að fara.",
+      "<strong>Stærð glugga</strong>: <strong>Fartölva</strong>, <strong>Tölva</strong>, <strong>Breiður</strong>, <strong>Spjaldtölva</strong> eða <strong>Sími</strong>. Ef einhver annar notar vafrann getur stærðin breyst þegar þú ert einn/ein í honum.",
+      "<strong>Heim</strong>, sem fer á upphafssíðuna."
+    ],
+    "after": [
+      "Nýr vafri opnast á upphafssíðunni. Til að stilla þína eigin skaltu opna <strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong> › <strong>Vafrar</strong> og fylla út <strong>Upphafssíða</strong>. Eigendur og stjórnendur fyrirtækisins stilla upphafssíður fyrirtækisins og teymisins undir <strong>Tengingar fyrirtækis</strong> og geta læst þeim. Skildu reitinn eftir tómann til að nota stillinguna á efra stigi."
+    ]
+  },
   "handoff": {
     "title": "Skráðu þig inn þegar umboðsmaðurinn afhendir þér vafrann",
     "steps": [
@@ -85,12 +134,52 @@
       "Veldu hnappinn <strong>Hand back to</strong> með heiti umboðsmannsins þíns. Þetta svarar spjaldinu svo umboðsmaðurinn geti haldið áfram."
     ]
   },
+  "reset": {
+    "title": "Skráðu út og endurstilltu vafra",
+    "text": [
+      "Endurstilling hreinsar allar innskráningar í vafranum og ræsir hann aftur án vistaðra flipa. Ekki er hægt að fjarlægja eina síðu eina og sér."
+    ],
+    "steps": [
+      "Fyrir þinn persónulega vafra eða teymisvafrann skaltu opna samtalið við sjálfan þig, ýta á <strong>Vafri</strong> og velja <strong>Persónulegt</strong> eða <strong>Teymi</strong>. Fyrir vafra agents geturðu líka opnað agentinn og síðan <strong>Ítarlegt</strong> → <strong>Aðgangur</strong>.",
+      "Lokaðu vafranum ef hann er opinn.",
+      "Ýttu á <strong>Skrá út og endurstilla</strong> og staðfestu."
+    ],
+    "items": [
+      "Aðeins þú getur endurstillt þinn persónulega vafra.",
+      "Hver sem hefur skráð sig inn á síðu í teymisvafranum getur endurstillt hann, eins og eigendur og stjórnendur fyrirtækisins. Endurstillingin hefur áhrif á alla agenta teymisins.",
+      "Endurstilling skráir þig ekki út úr þjónustunum sjálfum. Til þess þarftu að nota öryggissíðu hverrar þjónustu.",
+      "<strong>Innskráningar þínar í vafra</strong>, undir <strong>Tengdir reikningar</strong> › <strong>Vafrar</strong>, sýnir þjónusturnar sem þú skráðir þig inn á og hvaða vafri heldur utan um hverja þeirra."
+    ]
+  },
   "signIn": {
     "title": "Innskráningar og lykilorð",
     "items": [
       "<strong>Skráðu þig einu sinni inn.</strong> Opnaðu samtalið þitt við sjálfan þig, ýttu á <strong>Vafri</strong>, veldu <strong>Teymi</strong> og skráðu þig inn á reikninginn eins og þú gerir alltaf. Nessie biður þig um að staðfesta að innskráningin sé deild með öllu teyminu. Upp frá því vinna umboðsmenn með vafraaðgang í þeim reikningi.",
       "<strong>Persónulegt helst persónulegt.</strong> Veldu <strong>Persónulegt</strong> fyrir þína eigin reikninga. Þeir eru aðeins notaðir í einkasamtölum þínum við þína eigin umboðsmenn.",
       "<strong>Lykilorð haldast hjá fólki.</strong> Þegar síða þarfnast lykilorðs eða kóða biður umboðsmaðurinn þig um það með spjaldi í samtalinu. Það sem þú skrifar fer beint í reitinn á þeirri síðu; umboðsmaðurinn sér það aldrei, og það er ekki geymt í samtalinu."
+    ]
+  },
+  "which": {
+    "title": "Veldu þinn persónulega vafra, teymisvafrann eða einkagluggann",
+    "text": [
+      "Í samtalinu við sjálfan þig skaltu ýta á <strong>Vafri</strong> og velja einn áður en þú ýtir á <strong>Opna vafra</strong>. <strong>Persónulegt</strong> er valið fyrirfram."
+    ],
+    "terms": [
+      {
+        "term": "Persónulegt",
+        "meaning": "Þinn eigin vafri í þessu teymi. Síður sem þú skráir þig inn á haldast innskráðar fyrir Persónulega aðstoðarmanninn þinn og persónulega agenta þína í einkasamtölum, og fyrir engan annan."
+      },
+      {
+        "term": "Teymi",
+        "meaning": "Teymisvafrinn. Allir agentar þessa teymis geta notað síðurnar sem þú skráir þig inn á. Áður en þú tekur stjórnina spyr Nessie <strong>Deila innskráningunum þínum með öllu teyminu?</strong> Ýttu á <strong>Deila með teyminu</strong> til að halda áfram."
+      },
+      {
+        "term": "Einka",
+        "meaning": "Gluggi fyrir síðu sem þú treystir ekki. Ekkert er vistað: engar innskráningar og engir flipar."
+      }
+    ],
+    "after": [
+      "Þegar þú hefur lokið verki í vafra sem þú opnaðir sjálf/ur skaltu ýta á <strong>Lokið</strong>."
     ]
   },
   "words": {

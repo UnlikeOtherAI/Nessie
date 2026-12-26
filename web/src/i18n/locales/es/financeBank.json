@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Compara tus libros con el banco",
+    "text": [
+      "La conciliación demuestra que tu libro de caja y el banco coinciden. Importas un extracto, asocias cada línea con un asiento registrado y cierras el periodo. También puedes conectar un banco para ver sus saldos y sus movimientos recientes."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Finanzas</strong> › <strong>Conciliación bancaria</strong>, con las pestañas <strong>Líneas sin conciliar</strong>, <strong>Líneas conciliadas</strong> y <strong>Extractos</strong>.",
+      "Desde una cuenta, en <strong>Finanzas</strong> › <strong>Cuentas</strong>, elige <strong>Conciliación bancaria</strong>.",
+      "<strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Conexiones bancarias</strong>, o el botón <strong>Conexiones bancarias</strong> en <strong>Cuentas</strong> y <strong>Conciliación bancaria</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "text": [
+      "Añade la cuenta en el <financeCash>libro de caja</financeCash>. Conciliar, importar y conectar un banco necesitan el rol <strong>Contable</strong>; un lector solo puede mirar. Si tu equipo tiene más de un negocio, estas páginas muestran el negocio predeterminado."
+    ]
+  },
+  "connect": {
+    "title": "Conecta un banco para ver sus saldos",
+    "text": [
+      "Una conexión es de solo lectura. No añade asientos a tu libro de caja ni líneas a un extracto, así que sigues conciliando con un archivo importado."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> › <strong>Ajustes de finanzas</strong> › <strong>Conexiones bancarias</strong>.",
+      "Elige <strong>Añadir tu primera conexión bancaria</strong> o <strong>Añadir conexión bancaria</strong>.",
+      "Usa <strong>Buscar países o bancos</strong>, o elige un país o <strong>Todos los bancos</strong>, y selecciona tu banco.",
+      "Aprueba el acceso de solo lectura en finAPI. Cuando vuelvas, la tabla muestra el <strong>Banco</strong>, las <strong>Cuentas conectadas</strong> y el <strong>Estado</strong>.",
+      "Abre la conexión para ver los movimientos recientes, hasta 100 de los últimos 30 días. Elige <strong>Actualizar datos bancarios</strong> para ponerlos al día."
+    ],
+    "after": [
+      "Los estados son <strong>Esperando autorización en el banco</strong>, <strong>El enlace ha caducado</strong>, <strong>Comprobando la autorización</strong>, <strong>Conectado</strong> y <strong>Desconectando</strong>. La persona que inició una conexión puede usar <strong>Continuar en el banco</strong> o <strong>Comprobar conexión</strong> para terminarla.",
+      "<strong>Desconectar</strong> corta el acceso y borra de tu equipo los saldos y movimientos guardados. Necesita un permiso aparte que el rol Contable no incluye.",
+      "Donde las conexiones bancarias no estén configuradas en tu instalación, Finanzas indica que el proveedor no está disponible."
+    ]
+  },
+  "import": {
+    "title": "Importa un extracto",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Conciliación bancaria</strong> y elige <strong>Importar extracto</strong>.",
+      "Elige la <strong>Cuenta</strong> e introduce la <strong>Fecha de cierre del extracto</strong> y el <strong>Saldo final del banco</strong>.",
+      "Añade el <strong>Archivo CSV del extracto</strong>, o elige <strong>Pegar texto CSV</strong>. El archivo puede tener hasta 512 KB y 1.000 filas, guardado en UTF-8.",
+      "Elige <strong>Revisar importación</strong>. Cada fila aparece marcada como <strong>Línea nueva</strong> o <strong>Ya guardada</strong>, y se enumeran los errores. Corrige el archivo y vuelve a revisarlo si hace falta.",
+      "Elige <strong>Importar extracto</strong>. Las líneas nuevas aparecen en <strong>Líneas sin conciliar</strong>."
+    ],
+    "after": [
+      "Las columnas son <code>reference,date,description,amount</code>, con fechas como <code>YYYY-MM-DD</code> y un punto decimal en los importes. El dinero que entra es positivo y el que sale es negativo.",
+      "Para un periodo sin movimientos, sube un archivo con solo los encabezados de columna. Usa como fecha de cierre una fecha del periodo abierto que aún no tenga extracto para esa cuenta, y como saldo el saldo de cierre del extracto anterior, o el saldo inicial de la cuenta para su primer extracto.",
+      "Si el mismo archivo ya está guardado, elige <strong>Ver extracto</strong>."
+    ]
+  },
+  "match": {
+    "title": "Concilia las líneas del extracto",
+    "steps": [
+      "En <strong>Líneas sin conciliar</strong>, abre una línea. Las <strong>Transacciones aptas</strong> son asientos de la misma cuenta con el mismo importe con signo.",
+      "Selecciona el asiento y elige <strong>Conciliar movimiento</strong> en la ventana que se abre.",
+      "Si una línea cubre varios asientos, como una transferencia y su comisión, elige <strong>Combinar movimientos</strong>. Selecciona dos o más asientos sin conciliar que sumen exactamente la línea.",
+      "Elige <strong>Conciliar movimientos seleccionados</strong> y confirma. La línea pasa a <strong>Líneas conciliadas</strong>."
+    ],
+    "after": [
+      "Si nada encaja, elige <strong>Abrir Transacciones</strong> y registra antes el asiento. Para deshacer una conciliación, abre la línea y elige <strong>Deshacer conciliación</strong>. En un extracto cerrado, primero hay que reabrirlo."
+    ]
+  },
+  "close": {
+    "title": "Cierra un extracto",
+    "steps": [
+      "Abre la pestaña <strong>Extractos</strong> y selecciona el extracto. Muestra el <strong>Saldo contable</strong>, la <strong>Diferencia</strong> y lo que aún está sin conciliar.",
+      "Usa <strong>Revisar líneas sin conciliar</strong> para resolver lo que quede.",
+      "Cuando todas las líneas y todos los movimientos hasta la fecha de cierre estén conciliados y la diferencia sea cero, elige <strong>Cerrar extracto</strong>. Pasa de <strong>Abierto</strong> a <strong>Cerrado</strong>."
+    ],
+    "after": [
+      "Si la fecha de cierre o el saldo final son incorrectos, elige <strong>Corregir datos del extracto</strong> e indica un <strong>Motivo</strong>. <strong>Descargar el CSV original</strong> te da el archivo que importaste."
+    ]
+  },
+  "reopen": {
+    "title": "Reabre un extracto cerrado",
+    "steps": [
+      "Abre el último extracto cerrado de la cuenta. Reabre antes los posteriores.",
+      "Elige <strong>Reabrir extracto</strong>, escribe un <strong>Motivo</strong> y confirma. Ahora puedes cambiar las conciliaciones y los asientos de ese periodo.",
+      "Vuelve a cerrar el extracto cuando cuadre."
+    ],
+    "after": [
+      "<strong>Historial del extracto</strong> guarda lo que cambió."
+    ]
+  },
+  "history": {
+    "title": "Mira quién cambió una conciliación",
+    "steps": [
+      "Abre la línea del extracto.",
+      "Abre <strong>Historial de conciliación</strong>. Muestra <strong>Antes</strong> y <strong>Después</strong> de cada cambio, el ID de usuario y la hora.",
+      "Elige <strong>Ver transacción</strong> para abrir un asiento."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Línea del extracto",
+        "meaning": "Una fila del archivo del banco."
+      },
+      {
+        "term": "Conciliada",
+        "meaning": "La línea está vinculada a uno o más asientos del libro de caja."
+      },
+      {
+        "term": "Saldo contable",
+        "meaning": "El saldo que muestra tu libro de caja en la fecha de cierre del extracto."
+      },
+      {
+        "term": "Diferencia",
+        "meaning": "La diferencia entre el saldo final del banco y el saldo contable."
+      },
+      {
+        "term": "Cerrado",
+        "meaning": "El periodo está terminado. Sus conciliaciones quedan bloqueadas hasta que se reabra el extracto."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Cuando un programa o un agente pide cambiar una conciliación o un extracto, una persona lo aprueba: consulta <financeAgents>Xero, agentes y aprobaciones</financeAgents>."
+    ]
+  }
+}

@@ -12,7 +12,7 @@
       "Kopioi viestin valikosta linkki, joka avaa viestin oikean tiimin keskustelussa, tai merkitse viesti itsellesi lukemattomaksi.",
       "Avaa <strong>Saapuneet</strong> <strong>Kanavien</strong> yläosasta nähdäksesi lukemattomat projekteittain sekä <strong>Yksityiset</strong> ja <strong>Jaetut</strong>. Napauta viestiä avataksesi sen keskustelussa. Vain kanavat, joiden jäsen olet, lasketaan. Aina kun liityt kanavalle, sen laskuri alkaa nollasta.",
       "Kohdassa <strong>Kanavat</strong> kukin suljettu osio näyttää, montako lukematonta kohdetta siinä on.",
-      "Avaa puhelinsovelluksissa <strong>Kanavat</strong> ja napauta alavälilehtien yläpuolella kelluvaa <strong>+</strong>-painiketta. Valitse <strong>Viesti</strong>, <strong>Projekti</strong>, <strong>Kanava</strong> tai <strong>Agentti</strong>. <strong>Tehtävä</strong> näkyy, jos sinulla on projekti, jossa voit luoda tehtäviä.",
+      "Puhelinsovelluksissa avaa <strong>Kanavat</strong> ja napauta kelluvaa <strong>+</strong>-painiketta alavälilehtien yläpuolella. Valitse <strong>Viesti</strong> tai <strong>Kanava</strong>. <strong>Projekti</strong>, <strong>Agentti</strong> ja <strong>Tiketti</strong> näkyvät, jos saat luoda ne.",
       "Napauta mobiilisovelluksen alareunan navigointipalkissa <strong>Lisää</strong>. Pluspainike pysyy piilossa, kun valikko on auki.",
       "<strong>Personal Assistant</strong> vasemmassa valikossa on oman avustajasi keskustelu. Pyydä avustajaasi etsimään henkilö tiimin ajantasaisesta jäsenluettelosta.",
       "Jokaisen agentin keskustelut ovat valikossa sen nimen alla. <strong>Uusi keskustelu</strong> aloittaa uuden.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Seuraa useita vaiheita vaativaa työtä",
     "items": [
-      "Jos agentin pitäisi jatkaa työtä suorituskerroilla, valitse viestikentässä <strong>Aseta tavoite</strong>. Kuvaa, mikä tarkoittaa valmista, ja lähetä viesti. Tavoitekortti näyttää tilan ja tarjoaa tarvittaessa toiminnot <strong>Keskeytä</strong>, <strong>Jatka</strong> tai <strong>Lopeta</strong>. Lähetä vaatimusten muuttuessa jatkoviesti samaan keskusteluun.",
+      "Tavoite on työ, jonka haluat agentin jatkavan useiden ajojen ajan, kunnes se on valmis.",
       "Kun agentti julkaisee tehtäväkortin, lue valmiiden vaiheiden määrä ja laajenna jäljellä olevat vaiheet nähdäksesi, mitä on vielä tehtävä. Kortti päivittyy agentin edetessä."
+    ],
+    "steps": [
+      "Kirjoita agentin kanssa käydyssä keskustelussa, mitä haluat ja mikä merkitsisi valmista.",
+      "Valitse viestikentän <strong>Aseta tavoite</strong> lähetyksen sijaan. Tämä lähettää viestisi tavoitteena.",
+      "Seuraa tavoitekorttia. Se näyttää tilan, mahdollisen esteen ja sen, mitä pitää olla totta, jotta tavoite on valmis.",
+      "Valitse <strong>Keskeytä</strong> pitääksesi sen tauolla, <strong>Jatka</strong> jatkaaksesi tai <strong>Pysäytä</strong> lopettaaksesi sen. Kortti tarjoaa vain sovellettavat valinnat.",
+      "Jos haluat muuttaa tavoitetta, kysy samassa keskustelussa."
+    ],
+    "ticket": "Tikettityötä varten avaa tiketti ja valitse agentin työstä <strong>Suorita tavoitteena</strong>. Tarvitset oikeuden muokata tiketin taulua.",
+    "states": [
+      "<strong>Aktiivinen</strong>: agentti työskentelee sen eteen.",
+      "<strong>Odottaa</strong>: se odottaa jotakin, kuten vastausta tai hyväksyntää.",
+      "<strong>Keskeytetty</strong>: joku piti sen tauolla. Valitse <strong>Jatka</strong>.",
+      "<strong>Estynyt</strong>: se ei pääse eteenpäin. Kortti kertoo syyn.",
+      "<strong>Valmis</strong> tai <strong>Peruttu</strong>: se on päättynyt."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Ennen toimenpidettä, joka vaatii ihmisen, agentti pysähtyy ja lähettää kortin keskusteluun, jossa se työskentelee. Kortissa kerrotaan, mitä se haluaa tehdä ja miksi.",
     "steps": [
       "Lue kortti. Tarkista agentin suunnittelema toiminto valitsemalla tarjottu <strong>Näytä tiedot</strong>. Jos agentti pyytää julkaisemaan tiketin kommentin kuvakaappauksineen, tarkista kommentti ja kuvat ennen hyväksymistä.",
-      "Paina <strong>Hyväksy</strong> tai sähköpostin kohdalla <strong>Lähetä</strong>, jotta se saa jatkaa. Agentti jatkaa siitä, mihin se pysähtyi.",
+      "Valitse <strong>Hyväksy</strong>, jotta se voi jatkua. Sähköpostissa painike on <strong>Lähetä</strong>, tai <strong>Lähetä sähköposti</strong>, kun agentti kirjoitti sen omasta osoitteestaan. Agentti jatkaa siitä, mihin se pysähtyi.",
       "Paina <strong>Peruuta</strong> hylätäksesi ehdotetun toiminnon. Jos haluat toisenlaisen muutoksen, kerro siitä keskustelussa, jotta agentti voi valmistella uuden ehdotuksen."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Joissakin korteissa on useampi vastausvaihtoehto. Agent Designerin ehdotuksessa on esimerkiksi <strong>Hyväksy</strong>, <strong>Muokkaa</strong> ja <strong>Hylkää</strong>.",
       "Jos sinun pitää hyväksyä asia, mutta et näe kyseistä keskustelua, kortti tulee myös Personal Assistant -keskusteluusi.",
       "Omasta Gmailistasi lähtevästä sähköpostista <strong>Hyväksy, äläkä kysy uudelleen</strong> tai <strong>Lopeta sähköpostin lähettämisen kysyminen</strong> (<strong>tänään</strong>, <strong>30 päivän ajan</strong> tai <strong>kunnes kytken pois</strong>) tallentaa säännön. Voit perua sen kohdassa <strong>Yhdistetyt tilit</strong>. Sääntö ei koskaan koske aikataulua tai automaatiota.",
-      "Hyväksyntöjen erillistä luetteloa ei ole. Ne ovat aina siinä keskustelussa, josta ne tulivat.",
+      "Nessiessä ei ole erillistä hyväksyntälistaa. Hyväksynnät ovat siinä keskustelussa, josta ne tulivat. Agentin omasta osoitteesta lähetetyn sähköpostin kortti sulkeutuu, kun olet vastannut siihen, ja tarkastusloki säilyttää päätöksen. Yhdistämäsi ohjelma voi listata ja hyväksyä sinulle odottavat päätökset, jos olet sallinut sen; katso <connect>Yhdistä sovellus</connect>.",
       "Vastaa hyväksyntä- tai käyttöoikeuskorttiin kortin omilla painikkeilla. Jos kortti pyytää kirjautumaan palveluntarjoajaan, tee se kortista.",
       "Voit avata sivun tai tehtävälistan julkaisukortista myös päätöksen jälkeen."
     ],
@@ -276,7 +291,7 @@
     "title": "Kun jokin menee pieleen",
     "items": [
       "Jos ajo epäonnistuu, agentti kertoo syyn keskustelussa sanoin: malli on kiireinen, tunnistetiedot pitää päivittää tai keskustelu on liian pitkä mallilleen.",
-      "Agentin sivu luettelee ne kohdassa <strong>Toiminta</strong> → <strong>Epäonnistuneet ajot</strong>.",
+      "Agentin sivu listaa ne kohdassa <strong>Toiminta</strong> → <strong>Epäonnistuneet tehtävät</strong>.",
       "Useimmat virheet kertovat, kuka voi korjata ne. Pyydä uudelleen, kun ne on korjattu."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Äänipuhelut agentin kanssa",
     "intro": "Aloita reaaliaikainen äänikeskustelu agentin kanssa suoraan keskustelun otsikkopalkista. Ääni kulkee suoraan laitteesi ja Fish Audion, OpenAI:n tai Googlen välillä, ja tekstilitterointi tallentuu keskusteluun.",
     "steps": [
-      "Avaa keskustelu agentin kanssa ja paina otsikon puhelupainiketta. Salli puhelinsovelluksissa mikrofonin käyttö, kun sitä pyydetään.",
-      "Tietoja → Malli → Lisäasetukset → Ääni — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Palaa chattiin puhelun aikana nähdäksesi hyväksynnät, kortit ja vastaukset katkaisematta ääntä."
+      "Avaa keskustelu agentin kanssa ja valitse otsikon puhelupainike. Puhelinsovelluksissa salli mikrofonin käyttö, kun sitä pyydetään.",
+      "Puhu. Sinun ja agentin sanomat näkyvät keskustelussa tekstinä puhelun aikana.",
+      "Valitse <strong>Takaisin keskusteluun</strong>, jos haluat nähdä hyväksynnät, kortit tai vastaukset lopettamatta puhelua. Valitse <strong>Lopeta puhelu</strong>, jos haluat katkaista."
     ],
     "notes": [
       "Mikrofonin ja kaiuttimen raaka ääni kulkee suoraan Fish Audion, OpenAI:lle tai Googlelle, eikä Nessie koskaan tallenna tai välitä sitä äänenä.",
@@ -333,6 +348,13 @@
       "Jos yhteys katkeaa ennen viimeisen erän kuittausta, Nessie säilyttää vastaanotetun tekstin ja merkitsee tallenteen sekä ladattavan tiedoston osittaiseksi.",
       "Puhelu kestää niin kauan kuin sen maksamiseen on krediittejä. Jos ne loppuvat kesken puhelun, kuulet noin minuuttia ennen loppua kolme lyhyttä piippausta, agentti hyvästelee ja puhelun tallenteessa kerrotaan, että krediitit loppuivat.",
       "iPhone-, iPad- ja Android-sovellukset soittavat samalla äänellä kuin verkossa: Fish Audiolla, OpenAI:lla tai Googlella agentin asetuksen mukaan."
+    ],
+    "voice": "Äänen valitset avaamalla agentin sivun, sitten <strong>Tietoja</strong> → <strong>Malli</strong> → <strong>Lisää asetuksia</strong> → <strong>Ääni</strong>. Lista on ryhmitelty näin: <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> ja <strong>Google voice (gemini-4-live)</strong>. <strong>Käyttöönoton oletus</strong> jättää valinnan Nessielle. Puhelinnumeroon tehtävät puhelut käyttävät erillistä asetusta, <agentPhone>Puhelimen ääni</agentPhone>."
+  },
+  "respond": {
+    "title": "Kun agentit vastaavat",
+    "text": [
+      "Jokainen kanava päättää, milloin sen agentit vastaavat ilman mainintaa, kohdassa <strong>Tiedot</strong> → <strong>Miten agentit vastaavat</strong>. Katso <channels>Kanavat ja suorat viestit</channels>, miten se määritetään."
     ]
   }
 }

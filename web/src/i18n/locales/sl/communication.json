@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanali.</strong> Javni, kamor se lahko pridruži kdor koli iz ekipe, in zaščiteni, ki jih lahko odprejo samo njihovi člani.",
       "<strong>Niti.</strong> Odgovori so pod sporočilom, na katero odgovarjajo, s svojim štetjem neprebranih, zato glavni klepet ostane berljiv.",
-      "<strong>Neposredna sporočila.</strong> Pišite eni osebi ali majhni skupini in pogovor spremenite v skupino, ko se mora pridružiti še kdo.",
+      "<strong>Neposredna sporočila.</strong> Pišite eni osebi ali majhni skupini. Če želite dodati več ljudi, začnite kanal.",
       "<strong>Omembe in obvestila.</strong> Omenite osebo ali agenta. Števci neprebranih in zvonec kažejo, kaj čaka, omemba pa vas doseže kot obvestilo na računalniku ali telefonu.",
       "<strong>Datoteke.</strong> Spustite datoteko v sporočilo. Vsak pogovor hrani svoje datoteke na enem zavihku, z enim pritiskom pa datoteko shranite v Dokumente.",
       "<strong>Odzivi, urejanje in iskanje.</strong> Odzovite se z emojijem, uredite ali izbrišite, kar ste napisali, in iščite po sporočilih kanala.",
-      "<strong>Klici.</strong> Začnite klic iz pogovora in vsem v njem zazvoni naprava, kot pri telefonskem klicu. Sam klic poteka v storitvi za sestanke, ki jo uporablja vaša ekipa, na primer v Google Meet ali Jitsiju.",
+      "<strong>Klici.</strong> Začnite klic iz pogovora, in zazvoni ljudem v njem. Sam klic poteka v storitvi za srečanja, ki jo uporablja vaša ekipa, na primer Google Meet, Jitsi ali Microsoft Teams.",
       "<strong>Webhooki.</strong> Vaši drugi sistemi lahko pošiljajo v kanal: build je končan, prispelo je naročilo."
     ]
   },

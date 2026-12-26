@@ -69,7 +69,7 @@
       "Popunite <strong>Naziv</strong>, <strong>Čemu služi</strong> i <strong>Prvo napisan u</strong>, pa pritisnite <strong>Napravi šablon</strong>.",
       "Napišite tekst za svaki kanal. Tekst može imati do 1.600 znakova; imejl ima predmet i poruku.",
       "Pritisnite <strong>Dodaj jezik</strong>, ili upotrebite <strong>Prevedi…</strong> na prvom jeziku, da dodate ostale.",
-      "Za WhatsApp, otvorite meni teksta i izaberite <strong>Pošalji na odobrenje</strong>. Meta proverava svaki WhatsApp tekst pre nego što može da otvori razgovor."
+      "Tekst za WhatsApp ima <strong>Pošalji na odobrenje</strong> u svom meniju. Ne radi sa WhatsApp brojem povezanim pod <channels>Kanali za klijente</channels>."
     ],
     "after": [
       "Šablon se može staviti i u odgovor u Inboxu preko <strong>Umetni šablon</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Serija dopire najviše do 500 ljudi, i niko ne dobija više od jedne serije u 24 sata.",
       "Marketinške tekstualne poruke dobijaju liniju za odjavu, a marketinški imejlovi link za odjavu, dodate za vas.",
-      "Možete podesiti WhatsApp serije i dobiti odobrenje za njihove šablone, ali WhatsApp serije još nisu isporučene. Za sada koristite tekst ili imejl.",
+      "Serije za WhatsApp još nisu isporučive, a WhatsApp broj povezan pod <channels>Kanali za klijente</channels> ne može da dobije odobrene šablone. Za sada koristite tekst ili imejl.",
       "Odlazna pošta radi za tekstualne i imejl kanale. Lični asistent ne priprema poruke za Odlaznu poštu; to radi agent na kanalu."
     ]
   }

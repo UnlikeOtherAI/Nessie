@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Houd de geldregistraties van je team bij",
+    "text": [
+      "Finance is de plek waar een team zijn boeken bijhoudt: accounts, bonnen, bankafschriften, leveranciersfacturen, facturen en loonadministratie. Elk team heeft eigen registraties, en niets wordt tussen teams gedeeld.",
+      "Finance legt geld vast. Een transactie of betaling vastleggen verplaatst geen geld bij je bank."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "text": [
+      "Selecteer je team en open daarna <strong>Financiën</strong> in de hoofdnavigatie. Je ziet alleen de menu-onderdelen waartoe je toegang hebt."
+    ],
+    "items": [
+      "<strong>Financiën</strong> (het overzicht) en <strong>Mijn salaris en onkosten</strong>.",
+      "<strong>Geld in en uit</strong>: <strong>Bonnen</strong>, <strong>Transacties</strong>, <strong>Accounts</strong>, <strong>Leveranciers en rekeningen</strong> en <strong>Bankafstemming</strong>.",
+      "<strong>Verkoop</strong>: <strong>Facturen</strong>, <strong>Creditnota's</strong>, <strong>Ontvangen betalingen</strong> en <strong>Clients</strong>.",
+      "<strong>Personeel en loon</strong> en <strong>Boeken</strong>: loonadministratie, maandafsluiting, naleving, rapporten en het grootboek.",
+      "<strong>Financiën-instellingen</strong>: ook onder <strong>Admin</strong> › <strong>Financiën-instellingen</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Accepteer de Finance-voorwaarden",
+    "text": [
+      "Elke persoon accepteert de voorwaarden één keer voordat hij Finance gebruikt, inclusief <strong>Mijn salaris en onkosten</strong>, <strong>Financiën-instellingen</strong> en de Finance-tools die een agent voor jou gebruikt."
+    ],
+    "steps": [
+      "Open <strong>Financiën</strong>. Het venster <strong>Voorwaarden en juridische disclaimer voor de Finance- & CFO-agent</strong> opent.",
+      "Lees de voorwaarden en scrol naar beneden. De vier verklaringen eronder worden beschikbaar.",
+      "Vink alle vier de verklaringen aan. <strong>Accepteren en doorgaan</strong> wordt beschikbaar.",
+      "Kies <strong>Accepteren en doorgaan</strong>. Finance opent. Als je <strong>Weigeren en verlaten</strong> kiest, kom je terug bij Kanalen."
+    ],
+    "after": [
+      "De vier verklaringen zeggen dat Nessie een software- en AI-hulpmiddel is en geen erkende onderneming, belastingadviseur, accountant of accountantskantoor; dat jij en je bedrijf de cijfers controleren en verantwoordelijk zijn voor het indienen en betalen; dat AI, berekeningen en gegevens van derden fouten kunnen bevatten, dus een bevoegd persoon moet ze nakijken; en dat je de aansprakelijkheidsbeperking in clausule 1 accepteert.",
+      "De Engelse en Tsjechische teksten zijn de bindende. Wanneer een nieuwe versie van de voorwaarden wordt gepubliceerd, word je gevraagd die opnieuw te accepteren."
+    ]
+  },
+  "access": {
+    "title": "Kies wie de boeken mag gebruiken",
+    "text": [
+      "Teameigenaar of beheerder zijn geeft op zich geen toegang tot Finance-registraties. Toegang tot het kasboek en tot de loonadministratie wordt apart toegekend."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Toegang</strong>.",
+      "Kies een persoon onder <strong>Teamlid</strong>.",
+      "Kies onder <strong>Rol in het kasboek</strong> <strong>Lezer kasboek</strong> of <strong>Boekhouder</strong>. Kies <strong>Geen toegewezen rol</strong> om de rol te verwijderen.",
+      "Kies <strong>Rol opslaan</strong>."
+    ],
+    "after": [
+      "Een <strong>Lezer kasboek</strong> kan het kasboek bekijken. Een <strong>Boekhouder</strong> kan ook transacties vastleggen, bonnen bewerken en banktransacties afstemmen. Een bon ongeldig maken en een bank ontkoppelen vragen een aparte bevoegdheid die de rol Boekhouder niet bevat; een platformbeheerder voegt die toe in de Toegangsregels.",
+      "Het formulier met rollen is alleen zichtbaar voor een teameigenaar of beheerder aan wie een platformbeheerder heeft toegestaan deze bevoegdheden door te geven. Je kunt zelf geen rol in het kasboek toewijzen, en gasten worden niet getoond.",
+      "<strong>Loonrollen</strong> staan op hetzelfde scherm: <strong>Loonadministrator</strong>, <strong>Loongoedkeurder</strong>, <strong>Loonconfiguratie</strong> en <strong>Accountant (alleen lezen)</strong>. De enige actieve eigenaar of beheerder van een team kan voor de rollen van administrator, goedkeurder en configuratie <strong>Jezelf</strong> kiezen. Zie <financePayroll>Loonadministratie</financePayroll>.",
+      "Een platformbeheerder beheert de bevoegdheden voor facturen, creditnota's, concepten, uitgevers en afrekeningen in de Toegangsregels. Een betaling vastleggen en die aan een factuur toewijzen vragen bevoegdheden voor afrekeningen."
+    ]
+  },
+  "overview": {
+    "title": "Lees het Finance-overzicht",
+    "text": [
+      "<strong>Financiën</strong> › <strong>Financiën</strong> toont wat er wacht en wat je beheert. Er zijn knoppen om <strong>Bon toevoegen</strong> en, als je facturen mag maken, <strong>Nieuwe factuur</strong>."
+    ],
+    "items": [
+      "<strong>Te doen</strong> toont <strong>Bonnen wachtend op invoer</strong> en <strong>Niet-gekoppelde banklijnen</strong>, elk met een aantal. Als er niets wacht, staat er dat je bonnen en banklijnen up-to-date zijn.",
+      "<strong>Kassaldo's</strong> toont saldi tot de datum die erboven staat, met een knop <strong>Rapporten</strong>.",
+      "Als je facturen kunt zien, vat het overzicht ook de saldi van de facturen samen en de <strong>Contractuele vervaldata</strong>. Zie <financeInvoicing>Facturatie</financeInvoicing>."
+    ],
+    "after": [
+      "Een nieuw team ziet in plaats daarvan eerste stappen: <strong>Voeg het account toe waarmee je betaalt</strong>, <strong>Leg je eerste bon vast of importeer een bankafschrift</strong> en <strong>Stel facturatie in wanneer je een klant wilt factureren</strong>.",
+      "Zonder toegang tot de boeken kun je nog steeds bonnen indienen en je eigen loon zien onder <strong>Mijn salaris en onkosten</strong>. Finance wordt ook getest met een beperkt aantal teams, en waar het voor jouw team niet open is, zegt het overzicht dat."
+    ]
+  },
+  "entities": {
+    "title": "Stel je bedrijfsentiteiten in",
+    "text": [
+      "Een bedrijfsentiteit is een bedrijf, eenmanszaak, vennootschap of persoonlijke boekhouding. Voeg er één toe voor elk bedrijf waarvoor je team registraties bijhoudt."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Bedrijfsentiteiten</strong>.",
+      "Kies <strong>Bedrijfsentiteit toevoegen</strong>. Het formulier opent.",
+      "Vul de <strong>Naam van de entiteit</strong>, het <strong>Land</strong> (een EU-land of het Verenigd Koninkrijk), het <strong>Type entiteit</strong> en de <strong>Valuta</strong> in. De valuta wordt op basis van het land ingevuld.",
+      "Voeg de registratie- en belastinggegevens toe die van toepassing zijn. Vink <strong>Als standaard entiteit instellen</strong> aan als dit het hoofdbedrijf is.",
+      "Kies <strong>Entiteit opslaan</strong>. Het bedrijf verschijnt in de lijst."
+    ],
+    "after": [
+      "In de lijst kun je <strong>Factuurinstellingen</strong> openen, de compliancekalender van het bedrijf openen, of <strong>Als standaard instellen</strong> of <strong>Archiveren</strong> kiezen. Op dit scherm kun je een opgeslagen bedrijf niet bewerken. Het eerste bedrijf dat je toevoegt, neemt de registraties over die er eerder waren.",
+      "<strong>Accounts</strong>, <strong>Transacties</strong>, <strong>Bonnen</strong>, leveranciers en bankafstemming tonen de boeken van het standaardbedrijf. Een ander bedrijf kiezen op het overzicht wijzigt de factuurinstellingen en de factuur- en nalevingsweergaven, niet het kasboek. <strong>Als standaard instellen</strong> wijzigt welk kasboek het hele team ziet."
+    ]
+  },
+  "phone": {
+    "title": "Gebruik Finance op je telefoon",
+    "text": [
+      "Open Finance op je telefoon vanuit de tabbalk of vanuit Clients."
+    ],
+    "items": [
+      "Open <strong>Filters</strong> naast de titel van een lijst om de resultaten te zoeken of te beperken. Het getal op het pictogram toont hoeveel filters actief zijn.",
+      "Wanneer je een bon toevoegt op een iPhone of Android-telefoon, gebruikt <strong>Een fotobon maken</strong> de camera.",
+      "Je bedrijven staan onder <strong>Bedrijfsentiteiten</strong> op het overzicht."
+    ]
+  },
+  "assistant": {
+    "title": "Krijg hulp op een Finance-pagina",
+    "text": [
+      "Elke Finance-pagina heeft een paneel <strong>Help</strong> dat de pagina uitlegt. Je kunt het tonen of verbergen. Waar de assistentchat is ingeschakeld, kan die de stappen uitleggen en helpen een pagina te vinden. Ze kan de namen, bedragen of bestanden op je scherm niet lezen."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Kasboek",
+        "meaning": "De accounts van je team en het geld dat erop in en uit is geboekt."
+      },
+      {
+        "term": "Bedrijfsentiteit",
+        "meaning": "Eén bedrijf waarvan je team de boeken bijhoudt."
+      },
+      {
+        "term": "Standaardbedrijf",
+        "meaning": "Het bedrijf waarvan het team het kasboek ziet."
+      },
+      {
+        "term": "Afstemmen",
+        "meaning": "Controleren of het afschrift van de bank en je registraties overeenkomen."
+      },
+      {
+        "term": "Geboekt",
+        "meaning": "Vastgelegd in de boeken. Een geboekte registratie wordt gecorrigeerd met een tegenboeking, niet verwijderd."
+      }
+    ]
+  },
+  "guides": {
+    "title": "De Finance-gidsen",
+    "items": [
+      "<financeCash>Kasboek</financeCash>: accounts, transacties en bonnen.",
+      "<financeBank>Bank en afstemming</financeBank>: bankkoppelingen en afschriften.",
+      "<financeSuppliers>Leveranciers en facturen</financeSuppliers>: wat je verschuldigd bent.",
+      "<financeInvoicing>Facturatie</financeInvoicing>: facturen, creditnota's en ontvangen betalingen.",
+      "<financeLedger>Grootboek en rapporten</financeLedger>: journaalposten, overzichten en maandafsluiting.",
+      "<financePayroll>Loonadministratie</financePayroll>: personen, loonruns en loonstroken.",
+      "<financeCompliance>Naleving</financeCompliance>: deadlines en registers.",
+      "<financeAgents>Xero, agents en goedkeuringen</financeAgents>: nakijken wat agents en verbonden programma's willen doen."
+    ]
+  }
+}

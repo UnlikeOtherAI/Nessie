@@ -8,17 +8,23 @@
   "where": {
     "title": "Dónde está",
     "items": [
-      "Abre <strong>Canales</strong>. <strong>Bandeja de entrada</strong> es la primera sección del menú, encima de <strong>Destacados</strong>, <strong>Proyectos</strong>, <strong>Canales</strong> y <strong>Mensajes directos</strong>.",
+      "Abre <strong>Canales</strong>. <strong>Bandeja de entrada</strong> es la primera sección del menú, encima de <strong>Destacados</strong>, <strong>Proyectos</strong>, <strong>Canales compartidos</strong> y <strong>Mensajes directos</strong>.",
       "Los <strong>Hilos</strong> y los mensajes sin leer están ahora dentro de la <strong>Bandeja de entrada</strong>, no en filas aparte arriba del menú. Los enlaces antiguos al correo, los hilos y lo no leído se abren allí.",
-      "En <strong>Tus ajustes</strong> → <strong>Cuentas conectadas</strong>, o <strong>Administración</strong> → <strong>Direcciones de correo</strong>, elige <strong>Abrir correo</strong>."
+      "En <strong>Tus ajustes</strong> → <strong>Cuentas conectadas</strong>, o <strong>Administración</strong> → <strong>Direcciones de correo</strong>, elige <strong>Abrir correo</strong>.",
+      "Cuando un buzón está conectado, el mismo correo también aparece en <clients>Clientes</clients> › <strong>Buzones</strong> › <strong>Todas</strong>."
     ]
   },
   "connect": {
     "title": "Conectar una cuenta de correo",
+    "text": [
+      "Puedes empezar desde <strong>Tus ajustes</strong> → <strong>Cuentas conectadas</strong> → <strong>Correo</strong> → <strong>Conectar buzón</strong>, o desde <strong>Clientes</strong> › <strong>Buzones</strong> con <strong>Conectar un buzón</strong>. Mientras no haya ningún buzón conectado, <strong>Conectar correo</strong> también aparece debajo de <strong>Bandeja de entrada</strong> en <strong>Canales</strong>."
+    ],
     "steps": [
-      "Junto a <strong>Bandeja de entrada</strong>, pulsa <strong>+</strong> y elige <strong>Conectar buzón</strong>.",
-      "Elige Gmail, Microsoft 365 u otra dirección. Gmail y Microsoft 365 te piden iniciar sesión con el proveedor. Las demás usan sus servidores IMAP y SMTP y una contraseña.",
-      "El buzón aparece bajo <strong>Bandeja de entrada</strong>. Su menú <strong>⋯</strong> ofrece <strong>Ajustes del buzón</strong> y <strong>Sincronizar ahora</strong>."
+      "Si te preguntan <strong>¿Dónde está tu correo?</strong>, elige <strong>Gmail</strong>, <strong>iCloud Mail</strong> o <strong>Otra dirección de correo</strong>. Si no, escribe tu dirección de correo y pulsa <strong>Continuar</strong>. Nessie busca los ajustes.",
+      "Para Google o Microsoft, inicia sesión de forma segura con el proveedor. Para otras direcciones, escribe tu contraseña. Algunos proveedores, incluido iCloud, necesitan una contraseña específica de aplicación, que creas en tu cuenta de ese proveedor.",
+      "Pon un nombre a la conexión si quieres y pulsa <strong>Conectar</strong>.",
+      "Si no se encuentran los ajustes, escribe el <strong>Servidor de correo</strong>, o elige <strong>Introducir todos los ajustes</strong> y rellena tu <strong>Correo</strong>, <strong>Nombre de usuario</strong>, <strong>Contraseña</strong> y el <strong>Servidor de correo</strong> de entrada y de salida, el <strong>Puerto</strong> y la <strong>Seguridad</strong>. Deja puertos y seguridad en <strong>Automático</strong> para que se prueben los estándar. Solo se admiten conexiones cifradas.",
+      "El buzón aparece debajo de <strong>Bandeja de entrada</strong>. Para elegir qué agentes pueden usarlo, abre la página de su cuenta desde <strong>Tus ajustes</strong> → <strong>Cuentas conectadas</strong> y ve a <strong>Agentes con acceso</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Un agente solo lee un buzón después de recibir acceso a él.",
       "Lo que un agente lee de un buzón <strong>Solo tú</strong> no se muestra a tus compañeros.",
       "Enviar a la papelera se puede deshacer desde la <strong>Papelera</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Edita, prueba o desconecta un buzón",
+    "items": [
+      "Abre la página de cuenta del buzón desde <strong>Tus ajustes</strong> → <strong>Cuentas conectadas</strong>. Estos controles son para los servidores de correo que introdujiste con contraseña.",
+      "<strong>Editar</strong> cambia el nombre, la contraseña o los servidores, y comprueba el nuevo inicio de sesión antes de guardar. Deja la contraseña vacía para conservarla.",
+      "<strong>Probar</strong> comprueba la conexión y dice <strong>La conexión al buzón funciona.</strong> o por qué no.",
+      "<strong>Desconectar</strong> quita de inmediato el acceso de tus agentes. No se toca nada del propio buzón.",
+      "La persona que conectó un buzón personal lo gestiona. En un buzón compartido, lo hace un propietario o administrador."
+    ]
+  },
+  "problems": {
+    "title": "Cuando un buzón necesita atención",
+    "text": [
+      "Aparece una marca de aviso con el texto <strong>Requiere atención</strong> en el buzón del menú. En <strong>Buzones</strong>, el buzón puede mostrar <strong>Sesión cerrada</strong> con <strong>Volver a conectar</strong>, o <strong>Comprobar la configuración del buzón</strong> cuando la sincronización del correo está desactivada o no se permite leerlo."
+    ],
+    "items": [
+      "<strong>Vuelve a iniciar sesión para reanudar la sincronización.</strong>: vuelve a conectar el buzón.",
+      "<strong>La sincronización del buzón está desactivada.</strong> o <strong>Este buzón no permite lectura.</strong>: comprueba la configuración del buzón.",
+      "Un límite de peticiones o un tiempo de espera agotado en el proveedor: espera un poco y actualiza.",
+      "Si dice que la vista de carpetas ha cambiado, actualiza. Si el proveedor no admite un filtro de búsqueda, quítalo.",
+      "Una contraseña rechazada o una conexión segura denegada aparece al conectar o probar. Comprueba la contraseña, o usa una específica de aplicación.",
+      "Si tu organización no permite que esta aplicación acceda al correo, pide ayuda a tu administrador de correo."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Borradores de Gmail que necesitan Gmail",
+    "items": [
+      "Un borrador de Gmail con adjuntos, o con contenido que Nessie no puede editar con seguridad, tiene que enviarse desde Gmail. Usa <strong>Abrir Gmail para enviar el borrador</strong>.",
+      "Si una versión anterior puede ser ya un borrador de Gmail, vuelve a intentar el texto original para recuperarlo, o elige <strong>Crear un borrador de Gmail</strong> antes de enviar tus cambios.",
+      "Si no se puede confirmar la actualización de un borrador o un envío, mira en tus borradores de Gmail o en los enviados. Nessie no lo vuelve a enviar. Después empieza un correo nuevo."
     ]
   }
 }

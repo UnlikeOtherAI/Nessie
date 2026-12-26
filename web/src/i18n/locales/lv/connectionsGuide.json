@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Administratori izlemj, ko uzņēmums savienojis saviem aģentiem, kuras lietotnes cilvēki drīkst vai drīkst savienot un kurus savienotos rīkus aģenti var izmantot. Šī lapa attiecas uz šiem uzdevumiem. Lai savienotu pakalpojumu sev, skatiet <connectApp>Pakalpojuma savienošana sadaļā Apps</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Admin</strong> → <strong>Uzņēmuma savienojumi</strong>: kopīgās pastkastes, pārlūkprogrammas sākumlapa un bloķētās lietotnes. Tikai organizācijas īpašnieki un administratori.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: bloķēt lietotni vai to padarīt obligātu.",
+      "<strong>Admin</strong> → <strong>Papildu</strong> → <strong>Rīku reģistrs</strong>: apstiprināt vai atspējot rīkus. Tikai organizācijas īpašnieki un administratori."
+    ]
+  },
+  "company": {
+    "title": "Skatīt, ko uzņēmums ir savienojis",
+    "text": [
+      "Sadaļā <strong>Konti</strong> <strong>Uzņēmuma savienojumi</strong> uzskaita to komandas kontus, kurā strādājat, un visas organizācijas kontus. Katrā rindā ir norādīts, kam tas pieder."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Uzņēmuma savienojumi</strong>.",
+      "Izvēlieties kontu, lai atvērtu tā lapu.",
+      "Izmantojiet <strong>Agents with access</strong>, lai izvēlētos, kuri aģenti var ar to strādāt, <strong>Check access</strong>, lai soli pa solim pārbaudītu vienu aģentu, un <strong>Izmantots</strong>, lai redzētu, kas pārstātu darboties, ja konts tiktu noņemts."
+    ],
+    "after": [
+      "Lai redzētu citas komandas savienojumus, pārslēdzieties uz to komandu. Ja savienojums pārstāj darboties, skatiet <repair>Pakalpojuma labošana vai atvienošana</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Savienot kopīgu pastkasti",
+    "text": [
+      "Kopīgā pastkaste ir tāda kā support@ vai hello@, ko komanda jau izmanto. Aģenti to lasa un atbild no tās tieši; nekas netiek kopēts Nessie."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Uzņēmuma savienojumi</strong> un atrodiet <strong>Shared mailboxes for</strong> jūsu komandai.",
+      "Ievadiet pastkastes adresi un turpiniet. Nessie meklē pasta servera iestatījumus. Pierakstieties pie pakalpojumu sniedzēja vai ievadiet paroli vai lietotnes specifisko paroli, ko tas prasa.",
+      "Atveriet jauno pastkasti sarakstā un ieslēdziet aģentus, kas to drīkst izmantot."
+    ],
+    "after": [
+      "Aģentam jābūt ieslēgtiem arī pastkastes rīkiem savā rīku sarakstā. Piekļuve pastkastei norāda, kuru pastkasti tā drīkst izmantot; rīka slēdzis norāda, vai tā vispār drīkst izmantot pastkastes.",
+      "Uzņēmuma e-pasta adrese, ko nodrošina Nessie, tiek iestatīta citur; skatiet <emailAddresses>Uzņēmuma e-pasta adreses</emailAddresses>. Gmail un Drive kontiem skatiet <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Iestatīt mākoņa pārlūkprogrammas sākumlapu",
+    "text": [
+      "Mākoņa pārlūkprogrammu nodrošina Nessie; konts nav jāsavieno. Sadaļā <strong>Uzņēmuma savienojumi</strong> sadaļa <strong>Pārlūkprogramma</strong> norāda, vai mākoņa pārlūkprogrammas ir savienotas, un, ja cena ir iestatīta, cik maksā minūte."
+    ],
+    "steps": [
+      "Sadaļā <strong>Pārlūkprogramma</strong> atrodiet <strong>Sākumlapa visai organizācijai</strong> vai savas komandas sākumlapu.",
+      "Ievadiet publisko tīmekļa adresi. Pārlūkprogramma tur atveras, pirms aģents dodas jebkur citur. Lai sekotu augstākam līmenim, atstājiet lauku tukšu."
+    ],
+    "after": [
+      "Pārlūkprogrammas laiks tiek apmaksāts ar priekšapmaksas kredītiem; skatiet <billing>Credits and billing</billing>. Par pārlūkprogrammas izmantošanu ar aģentu skatiet <browsers>Pārlūkprogrammas</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Bloķēt lietotni",
+    "text": [
+      "Dalībnieki paši nevar savienot bloķētu lietotni. Jau savienotie konti turpina darboties, līdz kāds tos noņem."
+    ],
+    "steps": [
+      "Atveriet <strong>Apps</strong>, atveriet lietotni un dodieties uz <strong>Manage</strong>.",
+      "Nospiediet <strong>Lock for your organisation</strong> un apstipriniet."
+    ],
+    "after": [
+      "Lietotnes, ko esat bloķējis, ir uzskaitītas sadaļā <strong>Bloķētās lietotnes</strong> lapā <strong>Uzņēmuma savienojumi</strong>, kur tās varat atbloķēt. Cilvēki, kas pārvalda Nessie, var bloķēt lietotni arī katrai organizācijai, kurā tā ir, un tikai viņi var noņemt šo bloķējumu.",
+      "Lietotni, kas ir norādīta kā bloķēta jūsu organizācijai, nevar savienot vispār."
+    ]
+  },
+  "required": {
+    "title": "Padarīt lietotni obligātu",
+    "text": [
+      "Katram cilvēkam tiek lūgts savienot obligātu lietotni ar savu kontu. Komandas īpašnieki un administratori var padarīt lietotni obligātu savai komandai. Organizācijas īpašnieki un administratori var to padarīt obligātu arī visai organizācijai vai projektam."
+    ],
+    "steps": [
+      "Atveriet <strong>Apps</strong> un atveriet lietotni.",
+      "Ja lietotnei jau ir konts, atveriet <strong>Konti</strong>. Citādi nospiediet <strong>Connect for you</strong> un atstājiet <strong>Kas to var izmantot</strong> uz <strong>Tikai jūs</strong>.",
+      "Ieslēdziet <strong>Mandatory for the whole team</strong>, <strong>Mandatory for the whole organisation</strong> vai <strong>Mandatory for a project</strong>. Projektam vispirms izvēlieties projektu.",
+      "Ja vēlaties, mainiet <strong>Prioritāte</strong>. Mazāki skaitļi tiek uzskaitīti pirmie."
+    ],
+    "after": [
+      "Slēdzis tiek saglabāts uzreiz, neatkarīgi no tā, vai pats turpināt lietotnes savienošanu. Lietotnes, kas iebūvētas Nessie, nevar padarīt obligātas.",
+      "Cilvēks, kas nav savienojis obligātu lietotni, redz <strong>Obligātās darbības</strong>, kad pierakstās vai pārlādē lapu, ar <strong>Savienot</strong> blakus katrai lietotnei. Viņš to var aizvērt, un redzēs to vēlreiz. Projekta prasība attiecas uz šā projekta dalībniekiem. Viesiem nelūdz."
+    ]
+  },
+  "registry": {
+    "title": "Pārlūkot rīku reģistru",
+    "text": [
+      "Reģistrā ir uzskaitīts katrs rīks, ko aģentam var dot: tie, ko piegādā Nessie, tie, kas nāk no savienotām lietotnēm, un tie, kas nāk no savienotas sesijas."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> → <strong>Papildu</strong> → <strong>Rīku reģistrs</strong>.",
+      "Sašaurināt sarakstu var ar cilnēm <strong>All</strong>, <strong>Iebūvētie</strong>, <strong>Pielāgotie</strong>, <strong>Apps</strong> un <strong>Sesija</strong>, statusa filtru vai <strong>Meklēt rīkus</strong>.",
+      "Izvēlieties rīku, lai izlasītu, ko tas dara un kuri aģenti to drīkst izmantot."
+    ]
+  },
+  "approve": {
+    "title": "Apstiprināt vai atspējot savienotu rīku",
+    "text": [
+      "Rīks no lietotnes, kas savienota komandai, projektam vai organizācijai, gaida pārskatīšanu, pirms jebkurš aģents var to izsaukt. Ja lietotne vēlāk maina, ko rīks dara, tas gaida vēlreiz. Iebūvētie rīki šeit netiek pārskatīti."
+    ],
+    "steps": [
+      "Reģistrā statusa filtrā izvēlieties <strong>Gaida pārskatīšanu</strong>.",
+      "Atveriet rīku, izlasiet, ko tas dara, un nospiediet <strong>Apstiprināt</strong> vai <strong>Atspējot</strong>.",
+      "Lai izlemtu vairākus reizē, atzīmējiet tos sarakstā, nospiediet <strong>Pārskatīt atlasītos rīkus</strong>, pēc tam <strong>Apstiprināt atlasītos</strong> vai <strong>Atspējot atlasītos</strong>."
+    ],
+    "after": [
+      "Pirms apstiprināšanas pārbaudiet, ko katrs rīks dara. Daži var mainīt vai dzēst datus. Neviens aģents nevar izsaukt atspējotu rīku. Lietotnes cilnē <strong>Manage</strong> arī tiek piedāvāts pārskatīt tās jaunās iespējas."
+    ]
+  },
+  "agents": {
+    "title": "Izvēlieties, kuri aģenti saņem rīku",
+    "text": [
+      "Rīka apstiprināšana ne vienmēr to dod aģentam. Nākamais solis atkarīgs no tā, ko rīka lapa rāda sadaļā <strong>Agent access</strong>."
+    ],
+    "items": [
+      "Ja rīks pēc noklusējuma ir izslēgts, ieslēdziet katra aģenta rindu, kuram tas jāizmanto. Rindas izslēgšana atņem tikai šo atļauju.",
+      "Citādi izvēlieties rīku katra aģenta pašā lapā kopā ar pārējiem tā rīkiem. Skatiet <agentAccess>Piešķirt aģentam piekļuvi</agentAccess>."
+    ],
+    "after": [
+      "Lietotnes lapa rāda, kas to var izmantot, sadaļā <strong>Agents with access</strong>. Personiskajam asistentam vienmēr ir visi iebūvētie rīki, uz kuriem tas ir tiesīgs."
+    ]
+  },
+  "overrides": {
+    "title": "Skatīt, ko komanda iestata pati",
+    "text": [
+      "Atveriet <strong>Admin</strong> → <strong>Teams</strong>, atveriet komandu un izvēlieties <strong>Pārrakstījumi</strong>. Tur redzamas komandai spēkā esošās vērtības, tostarp <strong>Pievienotās pastkastes</strong>, <strong>Piekļuve pārlūkprogrammai</strong> un <strong>Sākumlapa</strong>. Katra rinda atver lapu, kur iestatījums tiek mainīts. Cilne ir aizpildīta tikai komandai, ar kuru strādājat. Skatiet <teams>Komandas un jūsu organizācija</teams>."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Gaida pārskatīšanu",
+        "meaning": "Rīks gaida administratoru. Neviens aģents to vēl nevar izsaukt."
+      },
+      {
+        "term": "Aktīvs",
+        "meaning": "Rīks ir apstiprināts vai nāk kopā ar Nessie. Aģents, kam tas dots, to var izsaukt."
+      },
+      {
+        "term": "Atspējots",
+        "meaning": "Neviens aģents nevar izsaukt šo rīku."
+      },
+      {
+        "term": "Bloķēts",
+        "meaning": "Dalībnieki paši nevar savienot lietotni. Esošie konti turpina darboties."
+      },
+      {
+        "term": "Obligāts",
+        "meaning": "Katram cilvēkam, uz kuru attiecas prasība, tiek lūgts savienot savu kontu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Uzņēmuma savienojumi ir tas, kam uzņēmums ir pierakstījies. Apps ir to pakalpojumu katalogs, ko var savienot.",
+      "Citas komandas savienojumi netiek rādīti, kamēr neesat pārslēdzies uz to.",
+      "Lietotnes padarīšana obligātu nevienu nesavieno: katrs cilvēks pierakstās ar savu kontu."
+    ]
+  }
+}

@@ -10,17 +10,22 @@
     "access": "UOA harus dapat mengambil konfigurasi bertanda tangan dan kunci publik API melalui HTTPS dari alamat publik. Jika API hanya memiliki alamat privat, uji setiap layanan secara terpisah dan beri tahu saya apa yang menghalangi proses masuk."
   },
   "needs": {
-    "heading": "Jalankan Nessie di mesin Anda sendiri",
-    "intro": "Untuk menghubungkan komputer ke tim yang sudah ada, <computers>instal Nessie Computer</computers>. Untuk menjalankan seluruh platform, ikuti langkah-langkah di bawah.",
-    "open": "Setelah layanan siap, buka <app>Nessie</app> di mesin ini. Gunakan tautan penyiapan privat dari API untuk membuat akun pemilik pertama. Jangan membuka instalasi lokal ini ke internet publik.",
+    "heading": "Pasang Nessie di komputer Anda sendiri",
+    "intro": "Ini menjalankan seluruh platform di satu mesin, untuk Anda pakai di mesin itu. Untuk menghubungkan komputer ke tim yang sudah ada, <computers>pasang Nessie Computer</computers>. Anda memerlukan:",
+    "open": "Buka <app>Nessie</app> di mesin ini. Untuk membuat akun pertama, buka tautan pengaturan sekali pakai yang tertulis di log pribadi. Jauhkan pemasangan ini dari internet publik. Log ada di:",
     "production": "Men-deploy di server",
     "items": [
       "<strong>PostgreSQL dengan <code>pgvector</code>.</strong> Ini wajib dan tidak dapat diganti: migrasi menjalankan <code>CREATE EXTENSION vector</code> dan membuat kolom <code>vector(1024)</code>. Produksi menggunakan <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 dan pnpm.</strong> Setiap Dockerfile di <code>infrastructure/docker/</code> dibangun di atas <code>node:22-slim</code>, dan repositori menetapkan versi pengelola paket di <code>package.json</code> akar (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 atau 24 dan pnpm.</strong> Setiap Dockerfile di <code>infrastructure/docker/</code> dibangun di atas <code>node:22-slim</code>, dan repositori mengunci pengelola paketnya di <code>package.json</code> root (<code>pnpm@10.22.0</code>).",
       "<strong>Endpoint model yang kompatibel dengan OpenAI beserta kuncinya.</strong> Agen dan embedding sama-sama menggunakannya. Lihat “Mengonfigurasi inferensi” di bawah.",
       "<strong>Penyimpanan objek yang kompatibel dengan S3</strong>, untuk setiap penerapan selain lingkungan pengembang lokal. Unggahan pada disk lokal ditolak di luar mode <code>local</code>, dan penolakan itu menggagalkan proses mulai, bukan sekadar mengurangi fungsi. Lihat “Satu mesin atau cloud terkelola”."
     ],
-    "tooling": "Docker dan reverse proxy diperlukan untuk metode kontainer yang dijelaskan di bawah, serta domain dan TLS untuk apa pun yang dapat diakses dari internet."
+    "tooling": "Docker dan reverse proxy diperlukan untuk metode kontainer yang dijelaskan di bawah, serta domain dan TLS untuk apa pun yang dapat diakses dari internet.",
+    "ports": "Port 5454 dan 5455 harus kosong, atau atur <code>NESSIE_API_PORT</code> dan <code>NESSIE_ADMIN_PORT</code> ke dua port kosong lain dan gunakan alamat yang ditampilkan skrip. Jalankan sebagai pengguna biasa, bukan root, dan sebagai pengguna yang sama setiap kali. Gunakan salinan baru dari repositori dan terminal yang tidak menyimpan kredensial dari pemasangan lain. Anda tidak memerlukan akun GitHub atau akun Remember.",
+    "run": "Klon repositori dan jalankan skrip pemasangan. Skrip ini memasang paket yang dikunci, membangun Nessie, memulai PostgreSQL di Docker, menyiapkan basis data, dan menjalankan aplikasi. Biarkan terminal tetap terbuka:",
+    "ready": "Tunggu pesan bahwa Nessie siap. Lalu periksa dari terminal kedua. Pemasangan yang berfungsi menjawab dengan <code>\"ready\":true</code>. Ini memeriksa Nessie dan basis datanya, bukan model atau layanan lain yang Anda hubungkan:",
+    "owner": "Buat akun pemilik dengan alamat email Anda sendiri dan kata sandi yang tidak Anda pakai di tempat lain. Jangan pernah membagikan tautan atau log. Jika tautan sudah kedaluwarsa, hentikan aplikasi lalu jalankan lagi untuk mendapatkan yang baru.",
+    "failed": "Jika skrip berhenti sebelum Nessie siap, baca log yang sama."
   },
   "components": {
     "heading": "Komponen dan hubungan di antaranya",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Mengonfigurasi inferensi",
     "chat": "Chat kompatibel dengan OpenAI. <code>NESSIE_MODEL_BASE_URL</code> adalah endpoint, <code>NESSIE_MODEL_API_KEY</code> adalah token bearer, dan <code>NESSIE_MODEL_PROVIDER</code> menentukan adaptor—Nessie mengompilasi adaptor untuk <code>openai</code>, <code>kimi</code>, dan <code>deepseek</code>, serta mengakses penyedia lain melalui konektor umum yang kompatibel dengan OpenAI. <code>NESSIE_MODEL_NAME</code> menetapkan model default penerapan, tetapi pilihan model pada masing-masing agen tetap diutamakan.",
-    "embeddings": "<strong>Embedding dirutekan secara terpisah</strong>, karena penyedia chat mungkin tidak menyediakannya sama sekali—DeepSeek, misalnya, tidak memiliki endpoint embedding. Setiap bidang <code>NESSIE_EMBEDDING_*</code> yang tidak ditetapkan mewarisi penyedia chat, sehingga penerapan yang tidak menetapkan satu pun akan membuat embedding melalui endpoint chat. Tetapkan <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code>, dan, pada proxy yang merutekan berdasarkan layanan, segmen layanan, ketika penyedia chat tidak dapat membuat embedding. Kesalahan konfigurasi ini gagal secara diam-diam: pengambilan memori dan pencarian basis pengetahuan beralih ke jalur leksikal dan tetap berjalan sambil mencatat <code>kb_search: query embedding failed</code>."
+    "embeddings": "<strong>Embedding dirutekan secara terpisah</strong>, karena penyedia chat mungkin tidak menyediakannya sama sekali—DeepSeek, misalnya, tidak memiliki endpoint embedding. Setiap bidang <code>NESSIE_EMBEDDING_*</code> yang tidak ditetapkan mewarisi penyedia chat, sehingga penerapan yang tidak menetapkan satu pun akan membuat embedding melalui endpoint chat. Tetapkan <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code>, dan, pada proxy yang merutekan berdasarkan layanan, segmen layanan, ketika penyedia chat tidak dapat membuat embedding. Kesalahan konfigurasi ini gagal secara diam-diam: pengambilan memori dan pencarian basis pengetahuan beralih ke jalur leksikal dan tetap berjalan sambil mencatat <code>kb_search: query embedding failed</code>.",
+    "local": "Pemasangan satu komputer menggunakan Ollama di mesin yang sama kecuali Anda mengatur ini. Lihat <local>Beri agen model</local>."
   },
   "signIn": {
     "mobileLaunch": "Jika Anda perlu masuk kembali, aplikasi membuka layar masuk. Gunakan pemilih tim di bagian atas untuk berpindah tim di seluruh aplikasi. Jika Anda mengubah tema atau mode Fokus di satu perangkat, perubahan itu juga terlihat di perangkat lain tempat Anda masuk.",
@@ -150,6 +156,52 @@
     "title": "Temukan tim yang mengundang Anda",
     "text": [
       "Jika Anda tidak dapat melihat tim setelah login, pastikan Anda menggunakan akun yang diundang lalu buka kembali undangan asli. Jika masih tidak dapat masuk, minta orang yang mengundang Anda memeriksa alamat dan akses tim Anda."
+    ]
+  },
+  "choose": {
+    "title": "Pilih cara menjalankan Nessie",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Kami yang menjalankannya dan Anda masuk dari peramban Anda. Mulailah dengan <cloud>Mulai dengan Nessie Cloud</cloud>."
+      },
+      {
+        "term": "Satu komputer milik Anda sendiri",
+        "meaning": "Seluruh platform di mesin Linux atau macOS, untuk dipakai di mesin itu. Lihat <local>Pasang Nessie di komputer Anda sendiri</local>."
+      },
+      {
+        "term": "Server untuk tim Anda",
+        "meaning": "Anda menjalankannya di infrastruktur Anda sendiri dengan single sign-on, domain, dan penyimpanan objek. Lihat <server>Menerapkan di server</server>."
+      },
+      {
+        "term": "Hanya hubungkan komputer",
+        "meaning": "Tim Anda sudah punya Nessie dan Anda ingin agennya bekerja di komputer Anda. <computers>Pasang Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Jika Anda menjalankan Nessie sendiri, <licence>Lisensi Sumber Nessie</licence> mengatur ketentuannya: Anda mendapat setiap fitur untuk jumlah orang dan agen berapa pun, Anda membayar hosting sendiri dan layanan yang Anda hubungkan, dan sebagian organisasi memerlukan lisensi berbayar."
+    ]
+  },
+  "localModel": {
+    "title": "Beri agen model",
+    "text": [
+      "Nessie mulai dan Anda bisa membuat akun pemilik tanpa model, tetapi agen memerlukan model untuk menjawab. Secara default, pemasangan lokal menggunakan <ollama>Ollama</ollama> di mesin yang sama, di alamat ini:"
+    ],
+    "steps": [
+      "Pasang dan jalankan Ollama.",
+      "Di terminal lain, unduh model obrolan dan model embedding. Skrip pemasangan tidak mengunduhnya."
+    ],
+    "after": [
+      "Untuk memakai penyedia lain, atur <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code>, dan <code>NESSIE_MODEL_API_KEY</code> sebelum Anda menjalankan Nessie. Model embedding harus mengembalikan 1.024 angka. Lihat <inference>Mengonfigurasi inferensi</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Hentikan, mulai ulang, dan cadangkan",
+    "text": [
+      "Tekan Ctrl+C di terminal pertama untuk menghentikan Nessie. Untuk memulainya lagi, jalankan ini dari salinan repositori:"
+    ],
+    "after": [
+      "Sebelum memperbarui, cadangkan dua hal bersamaan: basis data, yang ada di volume Docker tersendiri, dan seluruh folder <code>~/.nessie/self-host</code>, yang menyimpan berkas unggahan Anda dan kunci yang membuka data terlindungi. Simpan cadangan secara pribadi. Jika Anda menghapus volume atau kehilangan kunci, data mungkin tidak bisa dipulihkan."
     ]
   }
 }

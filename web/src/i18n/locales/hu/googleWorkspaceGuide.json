@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Csatlakoztassa a Google-fiókját, és az ügynökök, akikkel beszélget, Ön helyett dolgozhatnak a Gmaillel, a Google Naptárral, a Meettel, a Kapcsolatokkal, a Drive-val, a Docsszal, a Sheetsszel és a Slidesszal: e-mailt kereshetnek és válaszpiszkozatot írhatnak, megnézhetik, mikor van szabad ideje, olvashatnak egy fájlt a Drive-on, vagy sorokat adhatnak egy táblázathoz. Minden engedélyt Ön választ ki. Az e-mail küldése, valamint egy dokumentum vagy táblázat módosítása az Ön jóváhagyására vár."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Az Ön beállításai</strong> → <strong>Google</strong>: fiók csatlakoztatása, annak megadása, mit tehetnek az ügynökök, és minden fiók megnyitása.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Naptár</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> vagy <strong>Google Slides</strong> → <strong>Csatlakoztatás</strong>, majd <strong>Google-szolgáltatások kezelése</strong>. Ugyanarra az oldalra jut.",
+      "Beszélgetésben: ha egy ügynöknek olyan fiók vagy engedély kell, amelyet nem adott meg, a <strong>Google-fiók szükséges</strong> vagy az <strong>Engedély szükséges</strong> címmel megjelenő kártya ide visz, a <strong>Google csatlakoztatása</strong> vagy a <strong>Google-szolgáltatások kezelése</strong> gombbal."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "items": [
+      "A Google-bejelentkezést be kell állítani a Nessie-ben. Ha az oldal azt írja, hogy a Google nem érhető el, kérdezze meg azt, aki kezeli.",
+      "Saját Google-fiókot használjon. Egy Google Workspace szervezetben a rendszergazda korlátozhatja, mely engedélyeket adhatja meg.",
+      "A <strong>Még nem érhető el</strong> jelölésű engedélyt a Nessie-ben még nem engedélyezték. Aki kezeli, köteles engedélyezni, mielőtt bárki megadhatná. A Drive, a Docs, a Sheets és a Slides alapértelmezés szerint nincs engedélyezve.",
+      "A személyi asszisztense használhatja a Google-t, amint megadott egy engedélyt. Bármely más ügynöknek be kell kapcsolni a Google-eszközeit is, az oldalán a <strong>Hozzáférés</strong> alatt."
+    ]
+  },
+  "connect": {
+    "title": "Csatlakoztassa a fiókját",
+    "steps": [
+      "Nyissa meg az <strong>Az Ön beállításai</strong> → <strong>Google</strong> menüpontot. Ha már van listázott fiókja, és másikat szeretne, válassza a <strong>Google csatlakoztatása</strong> lehetőséget.",
+      "Minden engedély be van kapcsolva kezdetben. Kapcsolja ki azokat, amelyekre nincs szüksége.",
+      "Válassza a <strong>Kijelölt engedélyek megadása</strong> lehetőséget, vagy az <strong>Összes engedély megadása</strong> gombot az összes elérhető engedélyhez.",
+      "Fogadja el a Google hozzájárulási képernyőjén. Visszatér a Nessie-be, és a fiókja listában lesz."
+    ],
+    "after": [
+      "A hozzáférés később történő módosításához nyissa meg a fiókot. Az <strong>Engedélyek</strong> alatt a <strong>Megadás</strong> gombbal kérhet engedélyt a Google-től, a <strong>Letiltás</strong> gombbal pedig egy engedélyt kikapcsolhat a Nessie-ben, a fiók leválasztása nélkül."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Válassza ki, mely ügynökök használhatják a Gmailjét",
+    "text": [
+      "A Gmailnek saját ügynöklistája van, az engedélyei mellett. A személyi asszisztense a csatlakozáskor engedélyezett."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Az Ön beállításai</strong> → <strong>Google</strong> menüpontot, majd nyissa meg a fiókját.",
+      "A <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt kapcsolja be azokat az ügynököket, amelyek használhatják ezt a postafiókot. Az ügynöknek a Gmail-eszközeit is be kell kapcsolni."
+    ],
+    "after": [
+      "A Naptárnak, a Meetnek, a Kapcsolatoknak, a Drive-nak, a Docsnak, a Sheetsnek és a Slidesnak nincs listája: egy ügynök, amelynek Google-eszközei be vannak kapcsolva, használhatja őket a beszélgetéseiben."
+    ]
+  },
+  "products": {
+    "title": "Mit tehetnek az ügynökök az egyes termékekben",
+    "items": [
+      "<strong>Gmail</strong>: e-mailek keresése, üzenetek, szálak és mellékletek olvasása, melléklet mentése a Nessie-be, válaszpiszkozatok írása és átdolgozása, ezek elküldése az Ön jóváhagyása után, valamint szálak címkézése, archiválása, olvasottnak jelölése vagy a kukába helyezése.",
+      "<strong>Google Naptár</strong>: naptárainak listázása, események olvasása, annak megnézése, mikor van elfoglalva, események létrehozása, módosítása és törlése, valamint meghívókra való válaszadás.",
+      "<strong>Google Meet</strong>: Meet-hivatkozás készítése hívásra vagy naptáreseményhez. Lásd: <calls>Hívások</calls>.",
+      "<strong>Kapcsolatok</strong>: az Ön által említett név keresése a kapcsolatai és a szervezete címtára között, hogy megkapják az e-mail-címet.",
+      "<strong>Google Drive</strong>: fájlok keresése, részleteik megtekintése, szövegük olvasása, és egy fájl másolatának mentése a Nessie-be. A Drive-ban semmi nem módosul, nem kerül át, nem osztódik meg és nem törlődik.",
+      "<strong>Google Docs</strong>: dokumentum olvasása, létrehozása, és szöveg hozzáadása hozzá.",
+      "<strong>Google Sheets</strong>: cellák és lapok olvasása, sorok hozzáadása, és egy tartomány értékeinek cseréje.",
+      "<strong>Google Slides</strong>: egy prezentáció szövegének és előadói jegyzeteinek olvasása."
+    ],
+    "after": [
+      "Ha megadta a <strong>Levelek olvasása</strong> engedélyt, a Gmailjét magát is olvashatja a Nessie-ben: válassza a <strong>Levelezés megnyitása</strong> lehetőséget a fiók oldalán."
+    ]
+  },
+  "approvals": {
+    "title": "Mi vár az Ön jóváhagyására",
+    "items": [
+      "Az e-mail küldése mindig az Ön jóváhagyására vár. Ezt semmilyen beállítás nem kapcsolja ki.",
+      "Dokumentum létrehozása, szöveg hozzáadása egyhez, sorok hozzáadása és cellák cseréje mind az Ön jóváhagyására vár. A kártya megmutatja a pontos szöveget vagy cellákat, és a jóváhagyás pontosan azt írja be.",
+      "Vendégekkel rendelkező naptáresemény létrehozása, egy esemény vendéglistájának módosítása és egy esemény törlése az Ön jóváhagyására vár.",
+      "Vendég nélküli esemény, olyan esemény módosítása, amely nem érinti a vendéglistát, és a meghívóra adott válasza nem vár. A Google ettől még értesítheti a vendégeket a változásról.",
+      "E-mailek piszkozatának írása és rendezése, Meet-hivatkozás készítése, és fájl mentése a Nessie-be nem vár."
+    ],
+    "after": [
+      "Ha azt szeretné, hogy egy ügynök kérdezés nélkül intézze a naptári változtatásokat, nyissa meg a fiókját, és használja a <strong>Naptárasszisztencia</strong> → <strong>Ügynök kezelhesse a naptári műveleteket…</strong> lehetőséget. Válassza az <strong>Hajtsa végre, valahányszor kérem, megerősítés nélkül</strong> vagy a <strong>Döntsön az általam írt jegyzeten belül</strong> lehetőséget, és írja le, miről dönthet. Ez az Ön kéréseire vonatkozik, sosem az ütemezésekre vagy automatizálásokra, és sosem az e-mail küldésére."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Megadva",
+        "meaning": "A Google engedélyezi, és az ügynökök használhatják."
+      },
+      {
+        "term": "Itt letiltva",
+        "meaning": "A Google engedélyezi, de Ön a Nessie-ben kikapcsolta. A Google egyetlen engedélyt sem tud visszavonni, ezért a Google-nél való eltávolításhoz válassza le a fiókot."
+      },
+      {
+        "term": "Elutasítva a Google-nél",
+        "meaning": "A Nessie kérte, de Ön nem engedélyezte a Google képernyőjén. Válassza az <strong>Újrakérés</strong> lehetőséget."
+      },
+      {
+        "term": "Még nem érhető el",
+        "meaning": "Aki a Nessie-t kezeli, még nem engedélyezte, ezért nem lehet megadni."
+      },
+      {
+        "term": "Új hitelesítés szükséges",
+        "meaning": "A Google már nem fogadja el a mentett bejelentkezést. Jelentkezzen be újra."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Hozzáférés visszaállítása vagy Google-fiókok módosítása",
+    "items": [
+      "Ha a fiókja azt mutatja, hogy <strong>Új hitelesítés szükséges</strong>, nyissa meg, és az <strong>Állapot és adatok</strong> alatt válassza a <strong>Jelentkezzen be újra a Google-be</strong> lehetőséget.",
+      "Az <strong>Itt letiltva</strong> jelölésű engedély egy újabb Google-bejelentkezés után is letiltva marad. A <strong>Letiltás feloldása</strong> lehetőséggel újra használhatják az ügynökök.",
+      "Másik fiók hozzáadásához nyissa meg az <strong>Az Ön beállításai</strong> → <strong>Google</strong> menüpontot, és válassza a <strong>Google csatlakoztatása</strong> lehetőséget. Ha több fiók van, és az ügynök kéri, mondja meg neki, melyik címet használja.",
+      "Ha azt szeretné, hogy a Nessie ne használjon egy fiókot, nyissa meg, és az <strong>Állapot és adatok</strong> alatt válassza a <strong>Leválasztás</strong> lehetőséget. Az <strong>Importált adatok törlése (Delete imported data)</strong> külön művelet, amely eltávolítja a beimportált adatokat."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Az ügynökök csak azt látják, amit a Google-fiókja megnyithat. Akkor használják, amikor kéri őket, vagy az Ön által beállított ütemezés szerint, és amit elolvasnak, az csak Önnek látszik.",
+      "A kapcsolat ahhoz a csapathoz tartozik, amelyben létrehozta. Másik csapatban újra csatlakoztassa.",
+      "Egy ügynök a 20 MB-nál kisebb fájlokat szövegként olvassa. A nagyobb fájl vagy egy kép csak a részleteit mutatja. A Nessie-be mentett másolat legfeljebb 25 MB lehet, ugyanígy a mentett e-mail-melléklet is.",
+      "Egy táblázat egyszeri módosítása legfeljebb 500 sorra, 2000 cellára és 20 000 karakterre korlátozódik. Egy dokumentumhoz egyszerre legfeljebb 20 000 karakter adható hozzá.",
+      "A jegyen dolgozó ügynökök nem használhatják a Drive-ot, a Docsot, a Sheetst vagy a Slidest."
+    ]
+  }
+}

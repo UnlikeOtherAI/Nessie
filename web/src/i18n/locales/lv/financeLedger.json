@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Virsgrāmatā glabājas jūsu komandas grāmatas: kontu plāns, tajā ierakstītie žurnāli un slēgtie periodi. Pārskati rāda jūsu naudu un grāmatvedības stāvokli, un mēneša beigās varat lejupielādēt ierakstu paku savam grāmatvedim.",
+      "Naudas ieraksti, rēķini un piegādātāju rēķini nonāk grāmatvedības pārskatos tikai pēc tam, kad tos ierakstāt virsgrāmatā."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Virsgrāmatas iestatīšana</strong>, lai iestatītu grāmatas un kontus.",
+      "<strong>Finanses</strong> › <strong>Virsgrāmata</strong>, ar <strong>Kontu plāns</strong>, <strong>Žurnāli un aktivitāte</strong>, <strong>Avotu pārskatīšana</strong> un <strong>Perioda slēgšana</strong>.",
+      "<strong>Finanses</strong> › <strong>Pārskati</strong>, ar <strong>Naudas pārskati</strong> un <strong>Grāmatvedības pārskati</strong>. Finanšu pārskatā ir arī poga <strong>Pārskati</strong>.",
+      "<strong>Finanses</strong> › <strong>Mēneša beigas</strong>.",
+      "<strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Pārskati</strong>, lai iestatītu pārskatu valūtu un valūtas kursus."
+    ],
+    "after": [
+      "Nessie lietotnēm iPhone, iPad un Android ir savi virsgrāmatas, izraksta un mēneša beigu ekrāni."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Pieņemiet Finanšu noteikumus un pārbaudiet savu piekļuvi sadaļā <finance>Finanses: sākums</finance>. To, ko varat redzēt un darīt virsgrāmatā, nosaka jūsu Finanšu piekļuve izvēlētajā komandā.",
+      "Vispirms reģistrējiet naudu: skatiet <financeCash>naudas grāmatu</financeCash>, <financeInvoicing>rēķinu izrakstīšanu</financeInvoicing> un <financeSuppliers>piegādātājus un rēķinus</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Iestatiet grāmatas",
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Virsgrāmatas iestatīšana</strong>.",
+      "Izvēlieties <strong>Grāmatu valūta</strong> un <strong>Pirmais grāmatvedības datums</strong>, pēc tam izvēlieties <strong>Iestatīt grāmatas</strong>. Vēlāk nevarat mainīt nevienu no tiem.",
+      "Pievienojiet savus kontus, pēc tam ierakstiet sākuma atlikumus, datētus ar pirmo grāmatvedības datumu."
+    ]
+  },
+  "accounts": {
+    "title": "Izveidojiet kontu plānu",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Virsgrāmata</strong> › <strong>Kontu plāns</strong> un izvēlieties <strong>Pievienot kontu</strong>.",
+      "Ievadiet <strong>Konta kodu</strong> un <strong>Konta nosaukumu</strong> un izvēlieties <strong>Konta veidu</strong>: <strong>Aktīvs</strong>, <strong>Saistības</strong>, <strong>Kapitāls</strong>, <strong>Ieņēmumi</strong> vai <strong>Izdevumi</strong>.",
+      "Izvēlieties konta rindu, lai redzētu žurnālus, kas to izmanto."
+    ]
+  },
+  "journals": {
+    "title": "Ierakstīt un atcelt žurnālus",
+    "steps": [
+      "Atveriet <strong>Virsgrāmata</strong> › <strong>Žurnāli un aktivitāte</strong> un izvēlieties <strong>Jauns žurnāls</strong>. Vajadzīgi vismaz divi konti.",
+      "Izvēlieties <strong>Žurnāla veidu</strong>: <strong>Sākuma atlikumi</strong>, <strong>Manuāls žurnāls</strong>, <strong>Uzkrājums</strong> vai <strong>Korekcija</strong>. Sākuma atlikumiem jābūt datētiem ar pirmo grāmatvedības datumu.",
+      "Ievadiet <strong>Grāmatvedības datumu</strong> un aprakstu, pēc tam aizpildiet katru rindu ar kontu, debetu vai kredītu un summu. Lai pievienotu vēl, izmantojiet <strong>Pievienot rindu</strong>. Debeta un kredīta kopsummām jāsakrīt.",
+      "Izvēlieties <strong>Ierakstīt žurnālu</strong>."
+    ],
+    "after": [
+      "Lai labotu jau ierakstītu žurnālu, atveriet to un izvēlieties <strong>Atcelt žurnālu</strong>. Norādiet datumu atvērtā periodā un iemeslu. Atcelšana ieraksta katru rindu pretējā pusē, un sākotnējais žurnāls paliek vēsturē."
+    ]
+  },
+  "sources": {
+    "title": "Ierakstīt saglabātos ierakstus virsgrāmatā",
+    "text": [
+      "Avotu pārskatīšana uzskaita Finanšu ierakstus, ko esat saglabājis: <strong>Naudas darījums</strong>, <strong>Izdots rēķins vai kredītrēķins</strong>, <strong>Klienta maksājums</strong>, <strong>Klienta atmaksa</strong>, <strong>Piegādātāja rēķins</strong> un <strong>Piegādātāja rēķina korekcija</strong>. Lai redzētu katru veidu, filtros mainiet <strong>Ieraksta veidu</strong>."
+    ],
+    "steps": [
+      "Atveriet <strong>Virsgrāmata</strong> › <strong>Avotu pārskatīšana</strong>.",
+      "Ierakstam, kas atzīmēts kā <strong>Gatavs pārskatīšanai</strong>, izvēlieties <strong>Pārskatīt ierakstīšanai</strong>.",
+      "Pārbaudiet aprakstu, katrai rindai izvēlieties kontu un pusi un pārliecinieties, ka debets un kredīts sakrīt ar ieraksta summu.",
+      "Izvēlieties <strong>Ierakstīt žurnālu</strong>."
+    ],
+    "after": [
+      "Ieraksts citā valūtā rāda <strong>Nepieciešams precīzs kurss</strong>, līdz saglabājat tā datuma kursu sadaļā <strong>Finanšu iestatījumi</strong> › <strong>Pārskati</strong>.",
+      "Naudas darījumam, klienta maksājumam vai atmaksai Nessie var piedāvāt atbilstošus ierakstus. Ja divi apraksta to pašu naudu, izvēlieties sakritību sadaļā <strong>Tas pats maksājums vai atmaksa</strong>, lai to ierakstītu vienreiz. Lai ierakstītu šo ierakstu atsevišķi, izvēlieties <strong>Ierakstīt šo ierakstu atsevišķi</strong> un norādiet iemeslu.",
+      "Ja ieraksta datums ir slēgtā periodā, norādiet grāmatvedības datumu atvērtā periodā un <strong>Korekcijas iemeslu</strong>. Žurnāls saglabā sākotnējo datumu un iemeslu.",
+      "Aģenta vai pieslēgtas programmas ierosinātās virsgrāmatas izmaiņas gaida sadaļā <strong>Virsgrāmatas apstiprinājumi</strong>. Skatiet <financeAgents>Xero, CFO aģentu un finanšu apstiprinājumus</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Slēgt grāmatvedības periodu",
+    "text": [
+      "Slēgšana neatgriezeniski bloķē izvēlēto datumu un visus agrākos datumus. Vispirms pārskatiet pārskatus un neierakstītos ierakstus."
+    ],
+    "steps": [
+      "Atveriet <strong>Virsgrāmata</strong> › <strong>Perioda slēgšana</strong>.",
+      "Ievadiet <strong>Slēgt līdz (ieskaitot)</strong>. Nessie parāda, cik avota ierakstu līdz šim datumam vēl nav ierakstīti.",
+      "Izvēlieties <strong>Avotu pārskatīšana</strong>, lai tos pārbaudītu. Ja daži vēl nav ierakstīti, bet slēdzat tik un tā, atzīmējiet <strong>Esmu pārskatījis neierakstītos avota ierakstus šai slēgšanai.</strong>",
+      "Ievadiet iemeslu un izvēlieties <strong>Slēgt periodu</strong>."
+    ],
+    "after": [
+      "Ierakstu, ko atradīsiet vēlāk, ierakstiet kā korekciju ar datumu atvērtā periodā."
+    ]
+  },
+  "cashReports": {
+    "title": "Pārskatīt naudas atlikumus un naudas plūsmu",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Pārskati</strong> › <strong>Naudas pārskati</strong>.",
+      "Filtros iestatiet <strong>No</strong> un <strong>Līdz</strong>, ja vēlaties konvertētas summas, izvēlieties pārskatu valūtu un izvēlieties <strong>Lietot periodu</strong>.",
+      "Pārbaudiet atlikumus līdz beigu datumam, arī arhivētiem kontiem.",
+      "Zem <strong>Naudas plūsma</strong> izvēlieties valūtu, lai filtrētu <strong>Avota ierakstus</strong>, un atveriet ierakstu, lai redzētu tā ierakstu."
+    ],
+    "after": [
+      "<strong>Naudas plūsma</strong> rāda ieņēmumus, maksājumus un neto kustību katrā sākotnējā valūtā. Pārvedumi parādās avota ierakstos un nav iekļauti naudas plūsmas kopsummās. Korekcijas tiek skaitītas korekcijas datumā.",
+      "Konvertētās kopsummas izmanto katram ierakstam saglabāto kursu pēc uzskaites datuma un norāda, cik ierakstu izlaists. Poga <strong>Iestatījumi</strong> blakus šim ziņojumam atver <strong>Finanšu iestatījumi</strong> › <strong>Pārskati</strong>, kur varat pievienot trūkstošos kursus."
+    ]
+  },
+  "statements": {
+    "title": "Lasīt grāmatvedības pārskatus",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Pārskati</strong> › <strong>Grāmatvedības pārskati</strong> un filtros iestatiet periodu.",
+      "Izvēlieties <strong>Bilances pārbaude</strong>, <strong>Peļņas un zaudējumu aprēķins</strong> vai <strong>Bilance</strong>.",
+      "Atveriet konta rindu, lai redzētu tā ierakstus, pēc tam atveriet ierakstu, lai redzētu tā žurnālu. Lai atgrieztos, izvēlieties <strong>Atpakaļ uz pārskatiem</strong>.",
+      "Izvēlieties <strong>Saglabāt šo versiju saitē</strong>, lai fiksētu datumus un žurnāla pozīciju, lai vēlākie ieraksti nemainītu skaitļus šajā saitē.",
+      "Lejupielādējiet ekrānā redzamo versiju kā <strong>CSV</strong> vai <strong>JSON</strong>."
+    ],
+    "after": [
+      "Pārskatos ir tikai ierakstītie žurnāli līdz parādītajai žurnāla pozīcijai. <strong>Pārskatīt avota ierakstus</strong> ved uz ierakstiem tiem pašiem datumiem."
+    ]
+  },
+  "monthEnd": {
+    "title": "Aizvērt mēnesi un nosūtīt grāmatvedim ierakstus",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Mēneša beigas</strong> un izvēlieties <strong>Mēnesis</strong>. Sākumā ir izvēlēts iepriekšējais mēnesis.",
+      "Izpildiet pārbaudes: <strong>Čeki, kas gaida ierakstīšanu</strong>, <strong>Nesaistītās bankas rindas</strong> un <strong>Neierakstīti avoti līdz mēneša beigām</strong>. Izvēlieties rindu, lai atvērtu to, kas vēl palicis.",
+      "Izvēlieties <strong>Perioda slēgšana</strong>, ja vēlaties bloķēt mēnesi virsgrāmatā.",
+      "Lai iekļautu iesniegšanas apstiprinājumu vai citu pierādījumu, pievienojiet to biļetei šajā komandā, izvēlieties <strong>Saistīt iesniegšanas pierādījumu no biļetes</strong> un izvēlieties failu.",
+      "Ja zem <strong>Pakete valstij</strong> parādās valsts izvēle, izvēlieties valsti vai <strong>Iekšējā pārskatīšana</strong>. Valstu paketes aptver 2026. gada mēnešus.",
+      "Ja varat eksportēt algas, atzīmējiet <strong>Iekļaut apstiprinātās algas</strong>, lai tās būtu tajā pašā ZIP failā.",
+      "Izvēlieties <strong>Lejupielādēt mēneša ZIP</strong>."
+    ],
+    "after": [
+      "Pirms kopīgošanas ZIP failā atveriet <code>manifest.json</code>. Tajā uzskaitīts, kas iekļauts, un zināmie trūkumi, piemēram, trūkstošas vērtības vai oriģinālie faili. Liela pakete tiek piegādāta kā numurēti faili ar indeksu: glabājiet tos vienā mapē un atveriet .001 failu programmā 7-Zip.",
+      "Pakete satur darba dokumentus no šīs komandas ierakstiem. Jūsu grāmatvedis iesniedz vajadzīgās deklarācijas atsevišķi, Nessie neiesniedz nevienu. Pilnvarots algu darbinieks var lejupielādēt algu darba dokumentus arī pats: skatiet <financePayroll>Algas</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Iesaldēt naudas eksportu grāmatvedim",
+    "steps": [
+      "Sadaļā <strong>Finanses</strong> › <strong>Pārskati</strong> › <strong>Naudas pārskati</strong> lietojiet periodu.",
+      "Zem <strong>Eksports grāmatvedim</strong> izvēlieties <strong>Iesaldēt eksportu</strong>.",
+      "Blakus saglabātajam laikam izvēlieties <strong>CSV</strong> vai <strong>JSON</strong>. Lai vēlāk lejupielādētu tos pašus datus, lietojiet to pašu periodu un izmantojiet saglabāto eksportu."
+    ],
+    "after": [
+      "Iesaldētais eksports saglabā sākuma un beigu atlikumus, naudas ierakstus, kursus, bankas izraksta informāciju un saites uz oriģinālajiem dokumentiem. Debitoru parādi un piegādātāju rēķini līdz beigu datumam ir iekļauti, ja varat tos lasīt, un fails uzskaita jebkuru izlaisto sadaļu. Lai lejupielādētu eksportu, kurā ir debitoru parādi, jums jābūt piekļuvei tiem.",
+      "Komanda, kurai ir ierakstīti debitoru parādi, var iesaldēt eksportu pirms naudas konta pievienošanas, ja drīkstat skatīt un izveidot naudas ierakstus un lasīt debitoru parādus."
+    ]
+  },
+  "reporting": {
+    "title": "Iestatiet pārskatu iestatījumus un valūtas kursus",
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Pārskati</strong>.",
+      "Izvēlieties <strong>Pārskatu valūta</strong>, <strong>Pārskatu laika josla</strong> un mēnesi un dienu, kad sākas jūsu finanšu gads, pēc tam izvēlieties <strong>Saglabāt pārskatu iestatījumus</strong>.",
+      "Lai saglabātu konvertācijas kursu, izvēlieties <strong>Pievienot valūtas kursu</strong>. Ievadiet abas valūtas, kursa datumu, kursu un tā avotu, pēc tam izvēlieties <strong>Saglabāt valūtas kursu</strong>.",
+      "Lai aizstātu saglabātu kursu, atveriet to un izvēlieties <strong>Labot kursu</strong>. Iepriekšējās versijas paliek vēsturē.",
+      "Lai pārbaudītu valūtu pāri, datumu un summu, izmantojiet <strong>Priekšskatīt konvertāciju</strong>."
+    ],
+    "after": [
+      "Nessie konvertē tikai tad, kad saglabātais kurss atbilst virzienam un precīzam datumam. Sākotnējā summa un valūta paliek tādas, kādas ierakstītas. Finanšu gads nevar sākties 29. februārī."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Virsgrāmatā",
+        "meaning": "Ierakstam virsgrāmatā ir žurnāls."
+      },
+      {
+        "term": "Gatavs pārskatīšanai",
+        "meaning": "Ieraksts ir saglabāts un gaida, kad to ierakstīsit."
+      },
+      {
+        "term": "Nepieciešams precīzs kurss",
+        "meaning": "Nav saglabāta valūtas kursa, kas atbilstu ieraksta valūtai un datumam."
+      },
+      {
+        "term": "Pirms sākuma datuma",
+        "meaning": "Ieraksta datums ir pirms jūsu pirmā grāmatvedības datuma."
+      },
+      {
+        "term": "Slēgtā periodā",
+        "meaning": "Ieraksta datums ir bloķēts, tāpēc tas tiek ierakstīts kā korekcija."
+      },
+      {
+        "term": "Ierakstīts pēc šī pārskata",
+        "meaning": "Žurnāls tika ierakstīts pēc pārskata versijas, ko lasāt."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Grāmatas pieder izvēlētajai komandai. Nekas netiek kopīgots ar citu komandu.",
+      "Naudas pārskati veidoti no naudas ierakstiem, bet grāmatvedības pārskati no ierakstītajiem žurnāliem, tāpēc to skaitļi var atšķirties.",
+      "Naudas pārskati nav likumīgās peļņas vai samaksājamā nodokļa pārskats."
+    ]
+  }
+}

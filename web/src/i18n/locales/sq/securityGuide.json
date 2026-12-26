@@ -1,0 +1,202 @@
+{
+  "intro": "Përdor këtë faqe për të parë si hyjnë njerëzit dhe programet në Nessie, për të mbajtur çelësat sekretë, për të mbyllur një seancë që nuk e njeh dhe për të kontrolluar çfarë është bërë në një ekip.",
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "Hap <strong>Admin</strong> → <strong>Siguria</strong>.",
+      "Për çelësat, programet dhe seancat e tua, hap menunë e llogarisë → <strong>Cilësimet tuaja</strong> → <strong>Siguria</strong>."
+    ],
+    "after": [
+      "Të gjithë shohin <strong>Çelësat e qasjes</strong>, <strong>Nessie MCP</strong> dhe <strong>Seancat aktive</strong>. <strong>Hyrja e vetme (SSO)</strong>, <strong>Regjistri i auditimit</strong> dhe <strong>Ndarja e dokumenteve</strong> janë për personat që menaxhojnë organizatën."
+    ]
+  },
+  "signIn": {
+    "title": "Si funksionon hyrja",
+    "text": [
+      "Kur Nessie yt i identifikon njerëzit përmes UnlikeOtherAI, ai shërbim menaxhon fjalëkalimin dhe verifikimin me dy hapa, dhe ti i ndryshon ato aty. Një instalim pa të mban llogaritë e veta, me fjalëkalimet e mbajtura nga Nessie.",
+      "Nessie mund të kërkojë një kod nga aplikacioni yt i autentifikimit kur shfaq një çelës të ruajtur. Shiko <showKey>Shfaq ose kopjo një çelës</showKey>. Nëse nuk mund të hysh, shiko <problems>Problemet me hyrjen</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Kontrollo hyrjen e vetme",
+    "text": [
+      "Pronarët dhe administratorët mund të shohin nëse organizata e tyre i identifikon njerëzit përmes ofruesit të vet të identitetit. Lidhja konfigurohet dhe ndryshohet në UnlikeOtherAI, jo në Nessie."
+    ],
+    "steps": [
+      "Hap <strong>Admin</strong> → <strong>Siguria</strong> → <strong>Hyrja e vetme (SSO)</strong>.",
+      "Lexo gjendjen e secilës lidhje te <strong>Ofruesit e identitetit</strong>, dhe rregullin te <strong>Hyrja e kërkuar</strong>.",
+      "Për të ndryshuar ndonjërën, pronari i organizatës në UnlikeOtherAI shtyp <strong>Menaxho në UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Hyrja e kërkuar është një nga tre rregulla: njerëzit mund të përdorin ende metoda të tjera të lejuara, njerëzit me një domain email të verifikuar të organizatës duhet të përdorin hyrjen e vetme, ose të gjithë në organizatë duhet ta përdorin. Një instalim që nuk përdor UnlikeOtherAI nuk ka hyrje të vetme të organizatës."
+    ]
+  },
+  "sessions": {
+    "title": "Nxirr një pajisje nga llogaria",
+    "steps": [
+      "Hap <strong>Siguria</strong> dhe zgjidh <strong>Seancat aktive</strong>. Lista tregon pajisjet e identifikuara në llogarinë tënde dhe kur ishte aktive për herë të fundit çdo pajisje.",
+      "Gjej një pajisje që nuk e përdor ose nuk e njeh dhe shtyp <strong>Dil</strong>.",
+      "Konfirmo <strong>Të dalim nga kjo pajisje?</strong> Ajo pajisje del nga llogaria menjëherë."
+    ],
+    "after": [
+      "Pajisja që përdor ti shënohet <strong>Kjo pajisje</strong>. Për të dalë nga kjo, përdor <strong>Dil</strong> në menunë e llogarisë."
+    ]
+  },
+  "password": {
+    "title": "Ndrysho fjalëkalimin tënd",
+    "text": [
+      "Kjo vlen për instalimet që mbajnë llogaritë e veta. Nëse yti të identifikon përmes një ofruesi identiteti, ndrysho fjalëkalimin me atë ofrues."
+    ],
+    "steps": [
+      "Hap <strong>Siguria</strong> → <strong>Seancat aktive</strong> dhe gjej <strong>Fjalëkalimin</strong>.",
+      "Shkruaj <strong>Fjalëkalimin aktual</strong>, pastaj një <strong>Fjalëkalim të ri</strong> me të paktën 8 karaktere, dhe përsëri te <strong>Konfirmo fjalëkalimin e ri</strong>.",
+      "Shtyp <strong>Ndrysho fjalëkalimin</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Shto një çelës",
+    "text": [
+      "Një çelës qasjeje është një sekret i ruajtur, si një token për një shërbim, që agjentët mund ta përdorin pa e ngjitur ti në një bisedë."
+    ],
+    "steps": [
+      "Hap <strong>Siguria</strong> → <strong>Çelësat e qasjes</strong> dhe shtyp <strong>Shto një çelës</strong>.",
+      "Shkruaj një <strong>Çelësi sekret</strong>, emrin e sekretit: shkronja të mëdha, numra dhe nënvija, që fillon me një shkronjë. Pastaj shkruaj <strong>Vlerën</strong> e tij.",
+      "Nëse ndihmon, shto një <strong>Emër përdoruesi</strong>, <strong>Adresë web</strong> dhe <strong>Shënim</strong>.",
+      "Te <strong>E disponueshme për</strong>, zgjidh <strong>Vetëm unë</strong>, <strong>Një projekt</strong>, <strong>Ky ekip</strong> ose <strong>E gjithë organizata</strong>.",
+      "Shtyp <strong>Ruaj sekretin</strong>."
+    ],
+    "after": [
+      "Vetëm një pronar ose administrator i organizatës mund të ruajë një çelës për një projekt, një ekip ose organizatën. Çelësi i çdo tjetri ruhet si i vetë atij.",
+      "Për të shfaqur, kopjuar ose ndryshuar një çelës, shiko <showKey>Shfaq ose kopjo një çelës</showKey> dhe <editKey>Ndrysho një çelës</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Dije cili çelës përdoret",
+    "text": [
+      "I njëjti çelës sekret mund të ruhet në më shumë se një nivel. Rendi është organizata, ekipi, projekti, pastaj çelësi yt. Ai më specifiku fiton.",
+      "Për ta ndaluar këtë, një pronar ose administrator ndez <strong>Parandalo mbivendosjet</strong> kur ruan një çelës të përbashkët. Çelësi më i gjerë atëherë fiton, dhe nuk mund të shtohet një çelës i ri me të njëjtin emër nën të."
+    ],
+    "items": [
+      "<strong>Nga vjen</strong> tregon <strong>Efektiv</strong> për çelësin që përdoret dhe <strong>I kyçur</strong> për atë që parandalon mbivendosjet.",
+      "Një çelës i zbehur nuk është ai që përdoret. Kolona thotë çfarë e mbivendos ose e kyç."
+    ]
+  },
+  "revoke": {
+    "title": "Revoko një çelës",
+    "steps": [
+      "Gjej çelësin te <strong>Çelësat e qasjes</strong> dhe shtyp <strong>Revoko</strong>.",
+      "Konfirmo <strong>Të revokohet ky çelës?</strong> me <strong>Revoko sekretin</strong>. Çelësi pushon së punuari kudo ku ishte përdorur."
+    ],
+    "after": [
+      "Mund të revokosh çelësat e tu. Pronarët dhe administratorët e organizatës mund të revokojnë ata të përbashkët. Ndiz <strong>Shfaq të revokuarat</strong> për të parë çelësat e revokuar dhe të skaduar."
+    ]
+  },
+  "programs": {
+    "title": "Menaxho programet që hyjnë si ti",
+    "text": [
+      "Një program si ChatGPT, Claude ose një agjent kodimi mund të hyjë si ti përmes Nessie MCP. Ai punon me qasjen tënde. Shiko <connect>Lidh agjentin tënd me Nessie</connect>."
+    ],
+    "steps": [
+      "Hap <strong>Siguria</strong> → <strong>Nessie MCP</strong>.",
+      "Lexoni <strong>Programet e hyra me emrin tënd</strong>: çdo program, nëse është <strong>Aktiv</strong>, <strong>Skaduar</strong> ose <strong>E revokuar</strong>, dhe kur skadon.",
+      "Klikoni një program për të parë çfarë mund të bëjë, cilat ekipe dhe kutia postare mund t’i arrijë dhe kur u përdor për herë të fundit.",
+      "Për t’i dhënë fund qasjes së tij, klikoni <strong>Revoko</strong>."
+    ],
+    "after": [
+      "Qasja vlen deri në datën e treguar, ose deri sa të revokohet ose të kalojë 90 ditë pa u përdorur.",
+      "Për të çiftuar një agjent të linjës së komandës, klikoni <strong>Çifto një agjent</strong>, shkruani <strong>Kodin e çiftimit</strong> që shfaq mjeti, lexoni çfarë do të mund të bëjë dhe klikoni <strong>Lejo</strong>. Lejoje vetëm nëse sapo e ke ekzekutuar vetë atë mjet."
+    ]
+  },
+  "codingSessions": {
+    "title": "Lejo një program të nisë sesione kodimi",
+    "text": [
+      "Kjo ofrohet për programin tuaj aktiv që ka lejen <strong>Kontrollo punën e kodimit</strong>."
+    ],
+    "steps": [
+      "Hapni programin nga <strong>Programet e hyra me emrin tënd</strong>.",
+      "Te <strong>Nis sesione kodimi</strong>, zgjidhni një <strong>T3 environment</strong> dhe një <strong>Agjent i Nessie</strong>.",
+      "Klikoni <strong>Lejo nisjet</strong>. Për ta tërhequr më vonë, klikoni <strong>Revoko</strong> në atë seksion."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Kontrolloni programet e çiftuara për organizatën",
+    "text": [
+      "Administratorët e organizatës e shohin <strong>Agjentët e çiftuar të organizatës</strong> te skeda <strong>Nessie MCP</strong> në Admin. Çdo hyrje tregon si <strong>Punon si</strong> dhe mund të revokohet.",
+      "Kur fiket <strong>Lejo çiftimin e agjentëve</strong>, programet e reja nuk miratohen. Programet tashmë të çiftuara gjithashtu nuk mund të veprojnë në ekipet e organizatës kur kjo është e fikur."
+    ]
+  },
+  "audit": {
+    "title": "Kërkoni te regjistri i auditimit",
+    "text": [
+      "Pronarët dhe administratorët mund të shohin kush bëri çfarë. Regjistri tregon ekipin ku punoni, bashkë me hyrjet për organizatën në tërësi. Për të parë një ekip tjetër, kaloni te ai."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Siguria</strong> → <strong>Regjistri i auditimit</strong>.",
+      "Ngushtojeni me <strong>Kush</strong>, <strong>Çfarë</strong>, <strong>Ku</strong>, <strong>Nga</strong> dhe <strong>Për</strong>, dhe zgjidhni <strong>Të gjitha</strong>, <strong>Të suksesshme</strong>, <strong>Të refuzuara</strong> ose <strong>Dështoi</strong>.",
+      "Klikoni një hyrje për ta hapur. <strong>Pastro filtrat</strong> shfaq përsëri gjithçka."
+    ],
+    "after": [
+      "<strong>Kush</strong> liston deri në 100 personat dhe programet më aktive."
+    ]
+  },
+  "entry": {
+    "title": "Lexoni një hyrje auditimi",
+    "items": [
+      "<strong>Çfarë ndodhi</strong>: kur, kush, çfarë, rezultati dhe arsyeja, si edhe regjistrimi, ekipi, projekti ose biseda që u përfshi.",
+      "<strong>Detajet</strong>: çdo gjë tjetër e regjistruar me veprimin.",
+      "<strong>Regjistrimi</strong>: kodi i veprimit, aktori, kërkesa, adresa IP, shfletuesi ose aplikacioni dhe numri i hyrjes.",
+      "<strong>Të lidhura</strong>: hyrje të tjera nga i njëjti person, ose për të njëjtin veprim."
+    ]
+  },
+  "verify": {
+    "title": "Kontrolloni dhe eksportoni regjistrin e auditimit",
+    "steps": [
+      "Klikoni <strong>Verifiko integritetin</strong>. Ai kontrollon çdo hyrje të organizatës krahasuar me atë që i paraprin.",
+      "Lexoni rezultatin. Ai thotë nëse të gjitha hyrjet u verifikuan, sa të vjetra janë para verifikimit dhe nuk mund të kontrollohen, ose ku zinxhiri nuk përputhet. Klikoni <strong>Hap atë hyrje</strong> për ta parë.",
+      "Për të marrë një kopje, vendosni filtrat dhe klikoni <strong>Eksporto</strong>. Merrni një skedar CSV me çdo hyrje që përputhet, ose me të gjitha nëse nuk ka filtër."
+    ],
+    "after": [
+      "Një zinxhir që nuk përputhet do të thotë se një hyrje u ndryshua, u hoq, u shtua ose u zhvendos. Çdo eksport regjistrohet vetë në regjistër."
+    ]
+  },
+  "sharing": {
+    "title": "Kontrolloni ndarjen e dokumenteve me lidhje",
+    "text": [
+      "Një lidhje e lejon dikë të hapë një dokument pa u hyrë. Kjo lejohet, përveç nëse e fikni. Për të ndarë një dokument, shihni <shareDocument>Ndani një dokument me lidhje</shareDocument>."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Siguria</strong> → <strong>Ndarja e dokumenteve</strong>.",
+      "Për organizatën, vendosni <strong>Lejo ndarjen me lidhje</strong>. Ekipet e ndjekin, përveç nëse zgjedhin ndryshe. Ndizni <strong>E njëjta për çdo ekip</strong> për t’i penguar ata të zgjedhin.",
+      "Për ekipin ku jeni, vendosni <strong>Lejo ndarjen me lidhje në</strong> atë ekip.",
+      "Kontrolloni listën e asaj që ndahet me lidhje. Klikoni <strong>Ndalo ndarjen</strong> për t’i dhënë fund një lidhjeje për të gjithë."
+    ],
+    "after": [
+      "Kur ndarja është e fikur, lidhjet ekzistuese nuk hapen."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Seanca",
+        "meaning": "Një pajisje ose shfletues i vetëm me hyrje të bërë."
+      },
+      {
+        "term": "Çelësi i qasjes",
+        "meaning": "Një sekret i ruajtur që Nessie dhe agjentët e saj mund ta përdorin."
+      },
+      {
+        "term": "Çelësi sekret",
+        "meaning": "Emri i një çelësi qasjeje, që përdoret për të vendosur cili prej tyre përparon."
+      },
+      {
+        "term": "Program i çiftuar",
+        "meaning": "Një program që ke lejuar të punojë në Nessie në emrin tënd."
+      },
+      {
+        "term": "Refuzuar",
+        "meaning": "Në regjistrin e auditimit: diçka u provua dhe nuk u lejua."
+      }
+    ]
+  }
+}

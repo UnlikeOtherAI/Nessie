@@ -127,5 +127,29 @@
     "after": [
       "Aquests moviments necessiten <strong>Lectura i escriptura</strong>. Quan algú tanca una incidència a GitHub, apareix a <strong>Tancat</strong>, independentment de com s'hagi tancat o de si encara té l'etiqueta de progrés."
     ]
+  },
+  "providers": {
+    "title": "Què necessita cada proveïdor",
+    "text": [
+      "Els botons que veus sota <strong>Compte</strong> depenen de com s’hagi configurat el teu Nessie. Jira i Trello només apareixen quan s’ha configurat l’inici de sessió per a ells."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Inicia sessió, o enganxa un token d’accés personal amb els permisos enumerats a <before>Abans de començar</before>. Sota <strong>Què s'ha d'importar</strong>, tria un repositori o un projecte."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Inicia sessió a Jira. Sota <strong>Què s'ha d'importar</strong>, tria un projecte; la llista mostra el lloc i la clau del projecte al costat de cada nom."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Inicia sessió a Trello. Sota <strong>Què s'ha d'importar</strong>, tria un dels teus taulers oberts."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Enganxa una <strong>Clau d’API personal</strong>, o inicia sessió si s’ofereix. Crea la clau a Linear sota Configuració → Seguretat i accés. Dona-li Lectura per copiar un equip a un tauler, o Lectura i escriptura si moure una targeta aquí ha de moure la incidència. Sota <strong>Què s'ha d'importar</strong>, tria un equip."
+      }
+    ]
   }
 }

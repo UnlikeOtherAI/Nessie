@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Agenci piszą odpowiedzi za pomocą modeli AI. Nigdy nie wybierasz modelu organizacji po nazwie: wybierasz poziom, a poziom decyduje o modelu i o tym, jak mocno on myśli. Ta strona opisuje, na czym działa każdy poziom, gdzie przetwarzane są żądania, kto może wybrać każdy poziom i z czego jeszcze możesz korzystać."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Administracja</strong> → <strong>Modele AI</strong>. Każdy może ją otworzyć. Właściciele i administratorzy organizacji zmieniają tam ustawienia, właściciele i administratorzy zespołu zmieniają część dla zespołu, a wszyscy inni czytają, co obowiązuje, i kogo zapytać.",
+      "Strona ma dwie zakładki: <strong>Modele</strong> dla poziomów i miejsc oraz <strong>Głos i dźwięk</strong> do dyktowania na urządzeniu, którego używasz.",
+      "Aby wybrać poziom dla jednego agenta, otwórz agenta i przejdź do <strong>Model</strong>. Zobacz <agentModel>Wybierz jego model</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Poziomy modeli",
+    "text": [
+      "W sekcji <strong>Poziomy do wyboru dla ludzi</strong> każdy wiersz to jeden poziom. Pokazuje, do czego służy, ile odpowiedzi albo dłuższych zadań kupuje określona liczba kredytów oraz model, na którym działa dla zespołu, w którym pracujesz."
+    ],
+    "terms": [
+      {
+        "term": "Niski",
+        "meaning": "Szybka, rutynowa praca przy najniższym koszcie."
+      },
+      {
+        "term": "Średni",
+        "meaning": "Dobra równowaga kosztu i jakości w większości prac."
+      },
+      {
+        "term": "Wysoki",
+        "meaning": "Mocniejsze rozumowanie przy trudniejszych pytaniach, w wyższym koszcie."
+      },
+      {
+        "term": "Extra high",
+        "meaning": "Złożona praca, która wymaga starannego myślenia w wielu krokach."
+      },
+      {
+        "term": "Max",
+        "meaning": "Najtrudniejsze problemy. Wolniej i drożej."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Najzdolniejszy model przy najwyższym wysiłku. Najwolniejszy i najdroższy."
+      }
+    ],
+    "after": [
+      "Osoby, które prowadzą Nessie, wybierają model stojący za każdym poziomem i to, ile on myśli. Gdy to zmienią, agenci używają nowego modelu od swojego następnego uruchomienia.",
+      "Jeden agent może być ustawiony tak, by myślał więcej lub mniej niż wynosi jego poziom. Zobacz <thinking>Myślenie</thinking>.",
+      "Poziomu, przy którym widać <strong>Tu niedostępne.</strong>, nie da się wybrać: nie ma dla niego skonfigurowanego modelu tam, gdzie działają modele twojego zespołu, albo administrator go wyłączył."
+    ]
+  },
+  "prices": {
+    "title": "Ile kosztuje poziom",
+    "text": [
+      "Praca na modelach twojej organizacji jest opłacana kredytami. Wyższy poziom kosztuje więcej za tę samą pracę.",
+      "Porównuj poziomy po szacunku przy każdym wierszu: ile odpowiedzi albo dłuższych zadań kupuje określona liczba kredytów. Jest liczony z bieżących cen modeli, więc to wskazówka, a nie wycena. Poziom bez opublikowanej ceny nie pokazuje szacunku.",
+      "Strona nie podaje cen dla każdego modelu osobno. Aby kupić kredyty, sprawdzić saldo albo zobaczyć, co zostało naliczone, otwórz <strong>Administracja</strong> → <strong>Kredyty i rozliczenia</strong>; zobacz <billing>Kredyty i rozliczenia</billing>."
+    ],
+    "after": [
+      "Działanie w jednym regionie podnosi cenę, jak wyjaśnia następna sekcja. Własny plan AI albo model na własnym komputerze nie zużywa kredytów twojej organizacji."
+    ]
+  },
+  "residency": {
+    "title": "Gdzie działają modele",
+    "text": [
+      "Właściciele i administratorzy organizacji wybierają, gdzie przetwarzane są żądania do modeli AI. To nie zmienia tego, gdzie Nessie przechowuje twoje dokumenty i rozmowy."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Modele AI</strong>.",
+      "W sekcji <strong>Gdzie działają modele</strong> wybierz <strong>Gdziekolwiek</strong>, <strong>Tylko Stany Zjednoczone</strong> albo <strong>Tylko Unia Europejska</strong>. Każda karta pokazuje swoją cenę i modele, które działają.",
+      "Przeczytaj okno dialogowe, które wymienia, co się zmieni, a potem potwierdź przyciskiem z nazwą miejsca."
+    ],
+    "items": [
+      "<strong>Gdziekolwiek</strong>: każdy dostawca przetwarza żądanie w tym swoim regionie, jaki wybierze, w <strong>Standardowa cena</strong>. Obowiązuje, dopóki ktoś nie wybierze inaczej. Nie obejmuje Chin: Nessie nie oferuje modeli chińskich dostawców.",
+      "<strong>Tylko Stany Zjednoczone</strong> albo <strong>Tylko Unia Europejska</strong>: każde żądanie jest tam przetwarzane. Zespół działający w jednym regionie kosztuje o 10% więcej niż przy Gdziekolwiek. Dopłatę pobierają dostawcy modeli, nie Nessie.",
+      "<strong>Niedostępne</strong>: w twoim Nessie nie ma modeli skonfigurowanych dla tego miejsca, więc nie można go wybrać. Zapytaj osoby, które to prowadzą."
+    ],
+    "after": [
+      "Każdy agent zmienia się przy swoim następnym uruchomieniu. Uruchomienia już trwające kończą się tam, gdzie się zaczęły. Poziom może działać na innym modelu w jednym miejscu niż w drugim, bo model jest oferowany tylko tam, gdzie jego dostawca może go obsłużyć."
+    ]
+  },
+  "require": {
+    "title": "Wymagaj tego dla każdego zespołu",
+    "text": [
+      "Miejsce organizacji jest tylko ustawieniem domyślnym, dopóki go nie wymagasz."
+    ],
+    "steps": [
+      "Włącz <strong>Wymagaj tych ustawień dla każdego zespołu</strong>. Okno dialogowe mówi, ile zespołów zostanie przeniesionych.",
+      "Potwierdź. Każdy zespół działa teraz w miejscu organizacji z ustawieniami poziomów organizacji i nikt w zespole ich nie zmieni."
+    ],
+    "after": [
+      "Przy wyłączonym przełączniku zespół może działać gdzie indziej i może zaostrzać poziomy. Aby wybrać dla jednego zespołu, przełącz się na ten zespół i w sekcji <strong>Gdzie modele działają dla</strong> oraz nazwy zespołu wybierz <strong>Zgodnie z organizacją</strong> albo jedno z trzech miejsc. Mogą to zrobić właściciele i administratorzy organizacji oraz własni właściciele i administratorzy zespołu. Ponowne wyłączenie przełącznika przywraca każdemu zespołowi to, co wybrał wcześniej."
+    ]
+  },
+  "access": {
+    "title": "Kto może wybrać poziom",
+    "text": [
+      "Każdy poziom jest otwarty dla <strong>Wszyscy</strong>, dla <strong>Tylko administratorzy</strong> albo dla <strong>Nikt</strong>. To decyduje, kto może wybrać poziom dla agenta, a nie kto może rozmawiać z agentem."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Modele AI</strong> i przejdź do <strong>Poziomy do wyboru dla ludzi</strong>.",
+      "Na końcu wiersza poziomu wybierz, kto może z niego korzystać. Kolumna <strong>Organizacja</strong> obejmuje każdy zespół. Kolumna z nazwą twojego zespołu obejmuje tylko ten zespół.",
+      "Jeśli agenci już używają poziomu, który ustawiłeś na <strong>Nikt</strong>, przeczytaj okno dialogowe, które mówi, ilu ich jest i na którym poziomie będą działać, a potem potwierdź."
+    ],
+    "after": [
+      "Zespół może zaostrzyć poziom względem organizacji, ale nigdy go nie poluzować. Co najmniej jeden poziom musi pozostać dostępny. Administratorami są tu właściciele i administratorzy organizacji oraz właściciele i administratorzy zespołu.",
+      "Agent na poziomie, który staje się <strong>Tylko administratorzy</strong>, zachowuje go. Agent na poziomie, który staje się <strong>Nikt</strong>, działa na najbliższym niższym poziomie, który nadal jest dostępny, albo na najniższym powyżej, i wraca do zapisanego poziomu, gdy znów będzie dostępny."
+    ]
+  },
+  "ownComputers": {
+    "title": "AI na własnych komputerach ludzi",
+    "text": [
+      "Ludzie mogą uruchamiać agentów na modelu działającym na ich własnym komputerze albo na Codex lub Claude Code zainstalowanym tam. Czy jest to dozwolone, decydują właściciele i administratorzy organizacji w <strong>Administracja</strong> → <strong>Modele AI</strong>, w sekcji <strong>AI na własnych komputerach ludzi</strong>.",
+      "Zezwolenie nie wybiera komputera ani modelu za nikogo. Zobacz <localModels>Modele AI na twoich komputerach</localModels>, jak to włączyć, zablokować dla każdego zespołu i podłączyć komputer."
+    ]
+  },
+  "personalPlan": {
+    "title": "Używaj własnego planu AI",
+    "steps": [
+      "Otwórz <strong>Twoje ustawienia</strong> → <strong>Połączone konta</strong> → <strong>Dostawca wnioskowania AI</strong>.",
+      "W sekcji <strong>Personal model subscriptions</strong> naciśnij przycisk <strong>Link</strong> przy swoim dostawcy, wklej klucz w polu <strong>Subscription key</strong> i naciśnij <strong>Link subscription</strong>.",
+      "Otwórz agenta, przejdź do <strong>Model</strong> i w sekcji <strong>Więcej opcji</strong> uruchom go na swoim własnym modelu."
+    ],
+    "after": [
+      "Twoje połączenie pozostaje prywatne. Inne osoby mogą korzystać z agenta, do którego go przypisałeś, albo zmienić model tego agenta, ale nie mogą zarządzać twoim połączeniem ani go używać. Jeśli odłączysz subskrypcję, agenci ustawieni na jej działanie przestają działać, dopóki jej nie podłączysz ponownie albo nie wybiorą innego modelu.",
+      "Plan ChatGPT łączy się przez Nessie Computer; zobacz <chatgpt>Połącz plan ChatGPT</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Dyktuj modelem na swoim urządzeniu",
+    "text": [
+      "Na zakładce <strong>Głos i dźwięk</strong> <strong>Local English dictation</strong> zamienia mowę na tekst na twoim urządzeniu, bez opłat za użycie. Te ustawienia dotyczą tego urządzenia i nie zmieniają modeli twojego zespołu."
+    ],
+    "steps": [
+      "Otwórz aplikację Nessie na urządzeniu, a potem <strong>Administracja</strong> → <strong>Modele AI</strong> → <strong>Głos i dźwięk</strong>.",
+      "Naciśnij <strong>Download free model</strong>. Pobranie ma 663 MB i wymaga co najmniej 2 GB wolnego miejsca.",
+      "Gdy strona napisze, że dyktowanie po angielsku jest gotowe, naciśnij mikrofon w rozmowie, mów i sprawdź tekst przed wysłaniem."
+    ],
+    "after": [
+      "Dyktowanie lokalne wymaga urządzenia 64-bitowego z co najmniej 8 GB pamięci. Przeglądarka nie może pobrać modelu. Więcej o aplikacjach na komputer i telefon znajdziesz w <dictation>Local English dictation</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Poziom",
+        "meaning": "To, co wybierasz dla agenta zamiast modelu. Jest do sześciu, od Low do Ultra."
+      },
+      {
+        "term": "Działa na",
+        "meaning": "Model, który odpowiada na danym poziomie w twoim zespole."
+      },
+      {
+        "term": "Zgodnie z organizacją",
+        "meaning": "Zespół używa miejsca organizacji i zmienia się wraz z nim."
+      },
+      {
+        "term": "Wymagane przez organizację",
+        "meaning": "Właściciel albo administrator organizacji ustawił miejsce dla każdego zespołu."
+      },
+      {
+        "term": "Własny model osoby",
+        "meaning": "Model na czyimś komputerze albo plan AI, za który ktoś płaci. Organizacja go nie wybiera ani za niego nie płaci."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Miejsca działania modeli dotyczą modeli, za które płaci twoja organizacja. Nie zatrzymują modelu na czyimś własnym komputerze.",
+      "Aby zmienić ustawienia innego zespołu, najpierw przełącz się na ten zespół."
+    ]
+  }
+}

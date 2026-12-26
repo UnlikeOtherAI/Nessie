@@ -10,17 +10,22 @@
     "access": "UOA peab saama API allkirjastatud seadistuse ja avalikud võtmed HTTPS-i kaudu avalikult aadressilt. Kui API-l on ainult privaatne aadress, testi teenuseid eraldi ja ütle mulle, mis takistab sisselogimist."
   },
   "needs": {
-    "heading": "Käitage Nessie't oma masinas",
-    "intro": "Arvuti ühendamiseks olemasoleva meeskonnaga <computers>paigalda Nessie Computer</computers>. Kogu platvormi käitamiseks järgi allolevaid samme.",
-    "open": "Kui teenused on valmis, ava selles masinas <app>Nessie</app>. Esimese omanikukonto loomiseks kasuta API privaatset seadistuslinki. Hoia see kohalik paigaldus avalikust internetist eemal.",
+    "heading": "Paigalda Nessie oma arvutisse",
+    "intro": "See käivitab kogu platvormi ühel masinal, et seda kasutada sellel masinal. Arvuti ühendamiseks olemasolevasse meeskonda <computers>paigalda Nessie Computer</computers>. Vajad:",
+    "open": "Ava <app>Nessie</app> sellel masinal. Esimese konto loomiseks ava ühekordse seadistuse link, mis on kirjutatud privaatsesse logisse. Hoia see paigaldus avalikust internetist eemal. Logi asub:",
     "production": "Juurutamine serverisse",
     "items": [
       "<strong>PostgreSQL koos <code>pgvector</code>-iga.</strong> See on kohustuslik ja seda ei saa millegagi asendada: migratsioonid käivitavad <code>CREATE EXTENSION vector</code> ning loovad <code>vector(1024)</code> veerud. Tootmiskeskkond kasutab <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 ja pnpm.</strong> Kõik kataloogi <code>infrastructure/docker/</code> Dockerfile'id põhinevad kujutisel <code>node:22-slim</code> ning hoidla paketihaldur on määratud juurkataloogi failis <code>package.json</code> (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 või 24 ja pnpm.</strong> Iga Dockerfile kaustas <code>infrastructure/docker/</code> ehitub <code>node:22-slim</code> peale ning hoidla kinnitab oma paketihalduri juurkausta failis <code>package.json</code> (<code>pnpm@10.22.0</code>).",
       "<strong>OpenAI-ga ühilduv mudeli lõpp-punkt ja selle võti.</strong> Nii agendid kui ka vektoriesituste loomine kasutavad seda. Vt allpool jaotist „Järelduste seadistamine”.",
       "<strong>S3-ühilduv objektisalvestus</strong> kõigi juurutuste jaoks peale kohaliku arenduskeskkonna. Väljaspool režiimi <code>local</code> keeldutakse kohaliku ketta kasutamisest üleslaadimisteks. Keeldumine peatab käivituse, mitte ei jäta teenust osaliselt tööle — vt jaotist „Üks masin või hallatav pilv”."
     ],
-    "tooling": "Allpool kirjeldatud konteinerlahenduseks on vaja Dockerit ja pöördpuhverserverit; internetist ligipääsetava teenuse jaoks on vaja domeeni ja TLS-i."
+    "tooling": "Allpool kirjeldatud konteinerlahenduseks on vaja Dockerit ja pöördpuhverserverit; internetist ligipääsetava teenuse jaoks on vaja domeeni ja TLS-i.",
+    "ports": "Pordid 5454 ja 5455 peavad olema vabad, või määra <code>NESSIE_API_PORT</code> ja <code>NESSIE_ADMIN_PORT</code> kahe teise vaba pordi peale ning kasuta aadressi, mille skript prindib. Käivita see tavalise kasutajana, mitte juurkasutajana, ja alati sama kasutajana. Kasuta värsket koopiat ja terminali, millel ei ole teise paigalduse volitusi. Sul ei ole vaja GitHubi kontot ega Remember'i kontot.",
+    "run": "Klooni hoidla ja käivita paigaldusskript. See paigaldab kinnitatud paketid, ehitab Nessie, käivitab Dockeris PostgreSQL'i, valmistab andmebaasi ette ja käivitab rakenduse. Jäta terminal lahti:",
+    "ready": "Oota sõnumit, et Nessie on valmis. Seejärel kontrolli seda teisest terminalist. Töötav paigaldus vastab <code>\"ready\":true</code>. See kontrollib Nessie'it ja selle andmebaasi, mitte mudelit ega muud teenust, mida ühendad:",
+    "owner": "Loo omaniku konto oma e-posti aadressi ja parooliga, mida kasutad mujal. Ära kunagi jaga linki ega logi. Kui link on aegunud, peata rakendus ja käivita uuesti, et saada uus.",
+    "failed": "Kui skript peatub enne, kui Nessie on valmis, loe sama logi."
   },
   "components": {
     "heading": "Komponendid ja nende koostöö",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Järelduste seadistamine",
     "chat": "Vestlus kasutab OpenAI-ga ühilduvat liidest. <code>NESSIE_MODEL_BASE_URL</code> määrab lõpp-punkti, <code>NESSIE_MODEL_API_KEY</code> kandja-tokeni ja <code>NESSIE_MODEL_PROVIDER</code> adapteri. Nessie sisaldab adaptereid väärtustele <code>openai</code>, <code>kimi</code> ja <code>deepseek</code>; teiste teenustega ühendutakse üldise OpenAI-ga ühilduva ühenduse kaudu. <code>NESSIE_MODEL_NAME</code> määrab juurutuse vaikimisi mudeli, kuid konkreetsele agendile valitud mudel on sellest tähtsam.",
-    "embeddings": "<strong>Manustamised suunatakse eraldi</strong>, sest vestluse teenusepakkuja ei pruugi neid pakkuda — näiteks DeepSeekil pole manustamise lõpp-punkti. Iga määramata <code>NESSIE_EMBEDDING_*</code> väli pärib vestluse teenusepakkuja seaded, nii et kui ühtki neist ei määrata, tehakse manustamised vestluse lõpp-punkti kaudu. Kui vestluse teenusepakkuja manustamist ei toeta, määrake <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ja teenuse järgi suunavas puhverserveris ka teenuse segment. Vale seadistus põhjustab vaikse, mitte selge vea: mälu meenutamine ja teadmusbaasi otsing lähevad üle leksikaalsele otsingule ning jätkavad tööd, logides selle käigus <code>kb_search: query embedding failed</code>."
+    "embeddings": "<strong>Manustamised suunatakse eraldi</strong>, sest vestluse teenusepakkuja ei pruugi neid pakkuda — näiteks DeepSeekil pole manustamise lõpp-punkti. Iga määramata <code>NESSIE_EMBEDDING_*</code> väli pärib vestluse teenusepakkuja seaded, nii et kui ühtki neist ei määrata, tehakse manustamised vestluse lõpp-punkti kaudu. Kui vestluse teenusepakkuja manustamist ei toeta, määrake <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ja teenuse järgi suunavas puhverserveris ka teenuse segment. Vale seadistus põhjustab vaikse, mitte selge vea: mälu meenutamine ja teadmusbaasi otsing lähevad üle leksikaalsele otsingule ning jätkavad tööd, logides selle käigus <code>kb_search: query embedding failed</code>.",
+    "local": "Ühe arvuti paigaldus kasutab sama masina Ollamat, kui sa neid seadeid ei määra. Vaata <local>Anna agentidele mudel</local>."
   },
   "signIn": {
     "mobileLaunch": "Kui pead uuesti sisse logima, avab rakendus sisselogimiskuva. Rakenduses meeskonna vahetamiseks kasuta ülaosas olevat meeskonnavalikut. Kui muudad ühes seadmes teemat või keskendumisrežiimi, näed muudatust ka teistes seadmetes, kuhu oled sisse loginud.",
@@ -150,6 +156,52 @@
     "title": "Leia meeskond, kuhu sind kutsuti",
     "text": [
       "Kui sa ei näe meeskonda pärast sisselogimist, kontrolli, et kasutasid kutsutud kontot, ja ava algne kutse uuesti. Kui ikka sisse ei saa, palu kutsujal kontrollida aadressi ja sinu meeskonna juurdepääsu."
+    ]
+  },
+  "choose": {
+    "title": "Vali, kuidas Nessie'i käitada",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Meie käitame seda ja sina logid sisse brauserist. Alusta jaotisest <cloud>Alusta Nessie Cloudiga</cloud>."
+      },
+      {
+        "term": "Üks oma arvuti",
+        "meaning": "Kogu platvorm Linuxi või macOS-i masinal, kasutamiseks sellel masinal. Vaata <local>Paigalda Nessie oma arvutisse</local>."
+      },
+      {
+        "term": "Server sinu meeskonnale",
+        "meaning": "Sa käitad seda oma infrastruktuuril koos ühekordse sisselogimise, domeeni ja objektisalvestusega. Vaata <server>Serverisse paigaldamine</server>."
+      },
+      {
+        "term": "Ainult arvuti ühendamine",
+        "meaning": "Sinu meeskonnal on Nessie juba olemas ja soovid, et selle agendid töötaksid sinu masinal. <computers>Paigalda Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Kui käitad Nessiet ise, määrab <licence>Nessie Source License</licence> tingimused: saad kõik funktsioonid mis tahes arvu inimeste ja agentidega, maksad oma hostimise ja ühendatud teenuste eest ning osa organisatsioone vajab tasulist litsentsi."
+    ]
+  },
+  "localModel": {
+    "title": "Anna agentidele mudel",
+    "text": [
+      "Nessie käivitub ja sa saad luua omaniku konto ilma mudelita, aga agendid vajavad vastamiseks mudelit. Vaikimisi kasutab kohalik paigaldus sama masina <ollama>Ollamat</ollama> sellel aadressil:"
+    ],
+    "steps": [
+      "Paigalda ja käivita Ollama.",
+      "Teises terminalis tõmba vestlusmudel ja manustamismudel. Paigaldusskript neid ei laadi alla."
+    ],
+    "after": [
+      "Teise teenusepakkuja kasutamiseks määra enne Nessie käivitamist <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> ja <code>NESSIE_MODEL_API_KEY</code>. Manustamismudel peab tagastama 1,024 arvu. Vaata <inference>Järelduse seadistamine</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Peata, käivita uuesti ja tee koopia",
+    "text": [
+      "Nessie peatamiseks vajuta esimeses terminalis Ctrl+C. Et see uuesti käivitada, käivita koopiakaustast järgmine:"
+    ],
+    "after": [
+      "Enne uuendamist tee koopia kahest asjast korraga: andmebaasist, mis on oma Dockeri mahus, ja kogu kaustast <code>~/.nessie/self-host</code>, mis hoiab sinu üleslaaditud faile ja võtmeid, mis avavad kaitstud andmed. Hoia koopiad privaatsed. Kui mahu eemaldad või võtmed kaotad, ei pruugi andmeid taastada."
     ]
   }
 }

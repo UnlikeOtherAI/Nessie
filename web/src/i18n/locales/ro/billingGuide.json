@@ -3,7 +3,7 @@
     "title": "Cine poate vedea facturarea",
     "text": [
       "Deschideți <strong>Admin</strong> → <strong>Credite și facturare</strong> sau urmați linkul de facturare dintr-o alertă sau notificare de acces.",
-      "Proprietarii și administratorii organizației pot vedea factura, creditele, abonamentele și istoricul plăților pentru toate echipele din organizație. Dacă administrați doar o echipă, treceți la acea echipă și deschideți <strong>Credits and billing</strong> pentru a vedea utilizarea <strong>Team </strong>. Numai managerii de facturare ale organizației pot vedea soldul comun sau pot efectua plăți."
+      "Proprietarii și administratorii organizației pot vedea factura, creditele, abonamentele și istoricul plăților pentru toate echipele din organizație. Dacă administrați doar o echipă, comutați la acea echipă și deschideți <strong>Credite și facturare</strong> ca să vedeți <strong>Utilizarea echipei</strong>. Proprietarii și administratorii organizației sunt responsabilii de facturare ai organizației: doar ei pot vedea soldul comun sau pot face plăți."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Dacă utilizați o versiune App Store a Nessie, deschideți-vă echipa într-un browser web pentru a efectua plăți."
     ]
   },
+  "trial": {
+    "title": "Folosiți perioada de probă gratuită",
+    "text": [
+      "O organizație nouă începe cu o perioadă de probă gratuită pentru persoana care o creează. Proba acoperă doar locul ei: lucrul plătit, cum ar fi AI-ul și browserele în cloud, cere în continuare credite.",
+      "Un memento din <strong>Alerte</strong> numește ziua în care se termină proba și oferă <strong>Configurarea facturării</strong>. Îl văd doar persoanele care gestionează facturarea. Îl pot închide, iar el revine a doua zi."
+    ],
+    "items": [
+      "Invitarea oricui în timpul probei încheie perioada gratuită. Înainte ca invitația să funcționeze, este nevoie de plată pentru fiecare loc actual și pentru cel nou. Vi se cere confirmarea când trimiteți invitația, nu când este acceptată.",
+      "Când proba se termină fără plată, o notificare înlocuiește paginile echipei dumneavoastră. Responsabilii de facturare pot configura facturarea din ea; ceilalți sunt rugați să se adreseze unui proprietar sau administrator al organizației. Lucrul echipei este salvat.",
+      "Zilele gratuite nu se taxează ulterior."
+    ]
+  },
   "seats": {
     "title": "Locuri și invitații",
     "text": [
       "Cerințele de locuri depind de planul dvs. Pe un plan cu locuri fixe, o invitație poate avea nevoie de un loc disponibil. Dacă Nessie spune că nu există, anulați o invitație nefolosită sau contactați asistența pentru mai multe locuri.",
-      "Dacă trimiterea sau retrimiterea necesită plată, urmați următorul pas afișat în invitație. Proprietarul sau administratorul unei organizații poate deschide <strong>Credits și facturare</strong>, poate finaliza plata, apoi poate returna și trimite din nou invitația."
+      "Dacă trimiterea sau retrimiterea necesită plată, urmați următorul pas afișat în invitație. Proprietarul sau administratorul unei organizații poate deschide <strong>Credits și facturare</strong>, poate finaliza plata, apoi poate returna și trimite din nou invitația.",
+      "Dacă alegeți numărul de locuri depinde de plan. <strong>Locuri de cumpărat</strong> apare doar pentru un plan cu locuri fixe. Un ciclu de facturare numește locurile ca <strong>Locuri fixe</strong> sau <strong>Locuri automate</strong> și arată câte s-au aplicat în fiecare parte a lunii. Un <guests>invitat</guests> folosește un loc plătit, ca orice membru."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Când creditele se epuizează, munca care necesită credite se întrerupe. Utilizați <strong>Solicitați credite</strong> acolo unde vi se oferă pentru a notifica un manager de facturare sau contactați administratorul echipei. Odată ce creditele sunt disponibile, reîncercați singur acțiunea."
     ]
   },
+  "usage": {
+    "title": "Vedeți ce s-a taxat și ce s-a folosit",
+    "text": [
+      "<strong>Credite și facturare</strong> arată altceva persoanelor care gestionează facturarea organizației și proprietarilor și administratorilor unei echipe."
+    ],
+    "items": [
+      "Proprietarii și administratorii organizației văd <strong>Costuri până acum</strong> cu liniile sale și <strong>Soldul creditului</strong> cu orice sumă rezervată pentru lucrul încă în desfășurare. Fiecare cifră arată când a fost luată.",
+      "Ca să vedeți o lună în detaliu, apăsați <strong>Vizualizați ciclurile de facturare</strong>, apoi <strong>Vizualizați ciclul</strong>. Se arată liniile de abonament, <strong>Costurile de utilizare</strong> cu creditele consumate de fiecare, soldul de deschidere și de închidere și orice documente, inclusiv o <strong>Detalierea utilizării</strong> atunci când există una.",
+      "Proprietarii și administratorii unei echipe care nu gestionează facturarea organizației văd o pagină intitulată <strong>Utilizarea echipei</strong> pentru echipa în care se află, cu <strong>Activitate înregistrată</strong>, <strong>Utilizarea creditelor înregistrate</strong> pe surse și <strong>Istoricul creditelor echipei păstrat</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Bugete de credite",
     "text": [
-      "Bugetele de credite nu opresc niciodată munca plătită; o oprește doar epuizarea creditelor. O țintă de credite setată pentru o rulare sau ca implicit al unui agent este o recomandare: agentul încearcă să se încadreze în ea și totuși termină munca.",
-      "Proprietarii, administratorii și responsabilii de facturare văd fiecare buget și cât s-a cheltuit în <strong>Admin</strong> → <strong>Utilizare operațională</strong>. Dacă un buget mai vechi spune că oprește munca plătită la limita sa, alegeți altă regulă pe rândul lui sau apăsați <strong>Șterge</strong>."
+      "Bugetele de credite nu opresc niciodată lucrul plătit; doar terminarea creditelor o face. Un agent poate avea o țintă implicită de credite pentru fiecare rulare. Este un sfat: agentul urmărește să se încadreze în ea și totuși termină lucrul. Aplicația web nu are câmp pentru asta, așa că cereți Asistentului dvs. personal să o seteze sau folosiți o aplicație conectată care are voie să modifice agenți.",
+      "Proprietarii, administratorii și responsabilii de facturare văd fiecare buget și ce a cheltuit, sub <strong>Admin</strong> → <strong>Utilizarea operațiunilor</strong>, pe o pagină intitulată <strong>Utilizare și limite</strong>. Dacă un buget mai vechi spune că oprește lucrul plătit la plafonul lui, un responsabil de facturare poate alege <strong>Moștenește</strong> sau <strong>Fără plafon la acest nivel</strong> în rândul lui sau poate apăsa <strong>Șterge</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Limitați fișierele stocate",
+    "text": [
+      "Fișierele stocate au propriul spațiu limită, separat de credite. Proprietarii și administratorii organizației îl stabilesc."
+    ],
+    "steps": [
+      "Treceți la echipa dorită, apoi deschideți <strong>Admin</strong> → <strong>Utilizarea operațiunilor</strong> și găsiți <strong>Cote de stocare</strong>.",
+      "Fiecare rând arată cât este stocat: pentru organizație, pentru echipa selectată și pentru fiecare proiect al acelei echipe.",
+      "Scrieți o limită în GB lângă un rând și părăsiți câmpul. Se salvează singură. Lăsați-l gol pentru nelimitat."
+    ],
+    "after": [
+      "O limită se aplică fiecărui fișier nou: a echipei, dacă are una, altfel a proiectului, altfel a organizației. Un fișier care ar depăși limita de stocare este refuzat. Bugetele de credite nu schimbă limitele de stocare."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Dacă o ofertă se modifică, apăsați <strong>Examinați opțiunile actualizate</strong> și alegeți din nou. Dacă încărcarea automată se oprește, verificați metoda de plată și alerta de facturare pentru următorul pas."
     ]
   },
+  "addOns": {
+    "title": "Gestionați abonamentele și suplimentele",
+    "text": [
+      "Când <strong>Abonamente și suplimente</strong> apare în <strong>Credite și facturare</strong>, proprietarii și administratorii organizațiilor pot examina ofertele disponibile și abonamentele curente. Dacă alegeți să anulați un supliment, bifați <strong>Ends</strong>, apoi apăsați <strong>Confirm cancellation</strong>."
+    ]
+  },
   "history": {
     "title": "Examinați un ciclu de facturare sau descărcați o factură",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Dacă istoricul este încă în curs de reconciliere, apăsați <strong>Reîmprospătați istoricul</strong> pentru a verifica din nou. Dacă vedeți <strong>Facturare live </strong> și <strong>Sandbox · testați istoricul plăților</strong>, alegeți-l pe cel de care aveți nevoie."
-    ]
-  },
-  "addOns": {
-    "title": "Gestionați abonamentele și suplimentele",
-    "text": [
-      "Când <strong>Abonamente și suplimente</strong> apare în <strong>Credite și facturare</strong>, proprietarii și administratorii organizațiilor pot examina ofertele disponibile și abonamentele curente. Dacă alegeți să anulați un supliment, bifați <strong>Ends</strong>, apoi apăsați <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {

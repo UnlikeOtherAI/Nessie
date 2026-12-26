@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Vad arbetsflöden är till för",
+    "text": [
+      "Ett arbetsflöde är en fast serie steg som Nessie kör i den ordning du ritar dem: hämta en sida, kontrollera om den har ändrats, be en agent titta på den, publicera ett meddelande. Använd ett när samma arbete måste ske på samma sätt varje gång.",
+      "För att låta en agent göra ett jobb med en timer eller efter en händelse räcker en <automations>utlösare</automations>."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du dem",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Arbetsflöden</strong> listar arbetsflödena. <strong>Nytt arbetsflöde</strong> öppnar designern.",
+      "Öppna ett arbetsflöde i listan för att se dess steg och installationer, och öppna sedan en installation för att se dess utlösare och körningar.",
+      "<strong>Vad misslyckades?</strong> högst upp i listan visar misslyckade körningar från varje installation du kan se.",
+      "För mjukvaruleverans finns en andra designer, under <strong>Dev</strong> → <strong>Arbete</strong> → <strong>Arbetsflöden</strong>, med <strong>Publicera</strong> och ärendeberoenden. Se <factory>Software Factory</factory>. Den här sidan täcker arbetsflödena i Automatiseringar.",
+      "Telefon- och surfplattans appar har samma flik för arbetsflöden, med <strong>Nytt arbetsflöde</strong>, <strong>Importera</strong> och designern."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "En organisationsägare eller administratör skapar, ändrar, installerar och tar bort arbetsflöden och lägger till utlösare i dem. Andra medlemmar kan öppna misslyckade körningar som de har åtkomst till.",
+      "Ett agentsteg behöver en agent och en kanal för den att arbeta i. Se <agents>Agenter</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Rita ett arbetsflöde",
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Arbetsflöden</strong> och välj <strong>Nytt arbetsflöde</strong>.",
+      "Ge det ett namn i fältet överst.",
+      "Lägg till det första steget från brickorna till vänster på arbetsytan, eller högerklicka på arbetsytan. På en pekskärm, tryck och håll kvar. Ett arbetsflöde börjar oftast med ett utlösarsteg.",
+      "Lägg till nästa steg med <strong>+</strong> på föregående steg utgång. Det nya steget placeras efter det och kopplas ihop med det.",
+      "Markera ett steg för att öppna <strong>Steginställningar</strong>. Ge det ett <strong>Namn</strong> och fyll i fälten för dess typ.",
+      "Välj <strong>Skapa arbetsflöde</strong>. Från och med då sparar arbetsflödet sig självt när du ändrar det."
+    ],
+    "items": [
+      "<strong>Kopplingar:</strong> dra från ett steg utgång till nästa steg. Varje steg måste vara en del av en kedja. Ett steg har en koppling ut, utom en klassificerare, som har en för varje utfall. Grenar kan inte förenas igen och kedjan kan inte gå i loop.",
+      "<strong>Flytta runt:</strong> <strong>Markera (V)</strong> drar steg och <strong>Flytta runt (H)</strong> drar arbetsytan. <strong>Visa alla steg</strong> anpassar hela arbetsflödet till skärmen.",
+      "<strong>Ta bort ett steg:</strong> markera det och välj <strong>Ta bort steg</strong>, eller tryck på Delete. Nessie frågar först, eftersom det inte finns någon ångra.",
+      "<strong>I telefonens appar:</strong> dra ett steg för att flytta det. För att koppla ihop två steg, tryck på det första stegets utgång och välj nästa i listan."
+    ],
+    "after": [
+      "Om någon annan sparar samma arbetsflöde medan du redigerar, står det i sidhuvudet <strong>Någon annan sparade det här arbetsflödet — din arbetsyta behålls</strong>. Välj <strong>Behåll mitt</strong> för att spara ditt, eller <strong>Ta deras</strong> för att läsa in deras.",
+      "Du kan också be din personliga assistent skriva ett utkast till ett arbetsflöde och sedan öppna det här."
+    ]
+  },
+  "kinds": {
+    "title": "Stegtyperna",
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Markerar var arbetsflödet börjar: händelse, intervall, manuell, schemalagd eller webhook. Det startar inget i sig självt. Lägg till det verkliga schemat, webhooken eller händelsen i <triggers>installationen</triggers>."
+      },
+      {
+        "term": "Agentsteg",
+        "meaning": "En agent gör en del av arbetet. Välj agenten och <strong>Kanal</strong>, skriv <strong>Instruktion</strong> och, om du vill, ett <strong>Ämne (valfritt)</strong>, ett kort namn på jobbet. Ämnet startar inte en ny tråd: agenten svarar i kanalen."
+      },
+      {
+        "term": "Webbsökning och webbhämtning",
+        "meaning": "Sök på webben med en <strong>Sökfråga</strong>, eller läs en sida i taget från en <strong>URL</strong>. Ingen agent är inblandad."
+      },
+      {
+        "term": "Tillstånd hämta, Tillstånd spara och Ändringskontroll",
+        "meaning": "Behåller ett värde mellan körningar under en <strong>Tillståndsnyckel</strong>. Tillstånd hämta läser det, Tillstånd spara lagrar det, och Ändringskontroll jämför ett <strong>Värde att jämföra</strong> med det som sparades förra gången."
+      },
+      {
+        "term": "Meddelandeutskick",
+        "meaning": "Publicerar ett fast meddelande utan att köra en agent. Det har inga egna fält ännu: lägg till <code>body</code> och <code>channelId</code> under <strong>Avancerad JSON</strong>. Kanalens id är den sista delen av dess adress."
+      },
+      {
+        "term": "Omvandla",
+        "meaning": "Formar om utdata från ett tidigare steg med ett JMESPath-uttryck. Kör ett test först så visar panelen varje tidigare utdata, så att du kan välja fält från den."
+      },
+      {
+        "term": "Klassificerare",
+        "meaning": "Ställer en modell en fråga och skickar körningen längs en väg för svaret. Se <classify>Ställ en fråga och förgrena</classify>."
+      }
+    ],
+    "after": [
+      "För att skicka ett resultat från ett steg till nästa, använd <strong>Använd utdata från tidigare steg</strong> eller klistra in en token som <code>steps.STEP.output.result</code> inom dubbla klammerparenteser i ett fält. Nessie fyller i den när körningen går.",
+      "Importerade arbetsflöden kan också innehålla ett steg <strong>Starta miljö</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Ställ en fråga och förgrena",
+    "steps": [
+      "Lägg till ett steg <strong>Klassificerare</strong> och välj svarstyp: <strong>Välj ett alternativ</strong>, <strong>Ja eller nej</strong> eller <strong>Poäng</strong>.",
+      "Skriv <strong>Fråga</strong>. Lämna <strong>Vad den läser (valfritt)</strong> tomt för att ge den körningens indata och varje tidigare stegs utdata.",
+      "För <strong>Välj ett alternativ</strong>, ange två till 16 utfall och beskriv när var och en ska väljas. Ställ in <strong>Lägsta säkerhet (%)</strong> för att skicka tveksamma svar till <strong>Osäker</strong>. Vid 0 används alltid den bästa gissningen.",
+      "För <strong>Ja eller nej</strong>, ställ in <strong>Ja från (%)</strong> och, om det hjälper, beskriv vad som räknas som ja och som nej.",
+      "För <strong>Poäng</strong>, beskriv <strong>Skalan</strong> i två till tio nivåer, lägst först, och dela sedan upp 0 till 100 i upp till åtta <strong>Intervall</strong>.",
+      "För varje utfall, välj <strong>Fortsätt på sin egen väg</strong> eller <strong>Stoppa här</strong>. Minst ett måste fortsätta.",
+      "Lägg till steg efter varje utfall med dess egna <strong>+</strong>."
+    ],
+    "after": [
+      "Endast stegen på den valda vägen körs. De andra markeras <strong>Hoppad över</strong> och körningen fortsätter."
+    ]
+  },
+  "test": {
+    "title": "Testa ett arbetsflöde",
+    "steps": [
+      "I designern, välj <strong>Testkörning</strong>. Nessie sparar arbetsflödet, installerar det om det inte är installerat än och startar en körning.",
+      "Titta på stegen på arbetsytan. Markera ett steg för att se dess <strong>Senaste testkörningen</strong>, med resultatet, felet och utdata."
+    ],
+    "after": [
+      "En testkörning är en riktig körning. Meddelanden skickas, agenter arbetar och sparade värden ändras. Rikta den mot en testkanal om det spelar roll."
+    ]
+  },
+  "install": {
+    "title": "Installera och kör det",
+    "text": [
+      "Ett sparat arbetsflöde gör ingenting på egen hand. En installation är kopian som kan köras och som utlösare kopplas till."
+    ],
+    "steps": [
+      "Öppna arbetsflödet i listan. Det visar <strong>Utkast</strong> tills det har en installation.",
+      "Välj <strong>Installera</strong>.",
+      "På installationen, välj <strong>Starta körning</strong>.",
+      "Öppna en körning under <strong>Körningar</strong> för att se <strong>Körningens indata</strong>, <strong>Körningsresultat</strong> och vad varje steg gjorde."
+    ],
+    "after": [
+      "En installation kan vara <strong>Aktiv</strong>, <strong>Pausad</strong> eller <strong>Inaktiverad</strong>. Om den inte är aktiv startar inte dess körningar och utlösare."
+    ]
+  },
+  "triggers": {
+    "title": "Starta det automatiskt",
+    "steps": [
+      "Öppna installationen och, under <strong>Utlösare</strong>, välj <strong>Lägg till utlösare</strong>.",
+      "Välj en schemalagd, intervall-, webhook-, händelse- eller manuell utlösare och fyll i den.",
+      "Välj <strong>Skapa utlösare</strong>. Den visas nu på installationen; öppna den för att se dess historik."
+    ],
+    "after": [
+      "Inställningarna för varje typ finns under <automations>Utlösare och automatiseringar</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Åtgärda en misslyckad eller blockerad körning",
+    "steps": [
+      "Välj <strong>Vad misslyckades?</strong> i arbetsflödeslistan, eller öppna körningen från dess installation.",
+      "Läs felet på körningen och på steget som misslyckades. <strong>Indata</strong> och <strong>Utdata</strong> visar vad steget tog emot och returnerade.",
+      "Åtgärda orsaken och välj sedan <strong>Försök igen</strong>. Nessie startar en ny körning och visar vilken körning den är ett nytt försök av."
+    ],
+    "items": [
+      "<strong>Avbryt</strong> stoppar en väntande eller pågående körning. Steg som inte har startat startar inte.",
+      "<strong>Blockera</strong> håller ett steg som fortfarande väntar. Körningen väntar när den når det.",
+      "<strong>Avblockera</strong> låter ett blockerat steg köras.",
+      "<strong>Hoppa över</strong> passerar ett väntande eller blockerat steg."
+    ],
+    "after": [
+      "Dessa kontroller är till för organisationens ägare och administratörer. En körning som misslyckas med <strong>Det här arbetsflödet körs som en tjänst. En person måste starta arbetsflödet för att köra det här agentsteget.</strong> startades automatiskt: välj <strong>Starta körning</strong> för att köra den med dina egna behörigheter."
+    ]
+  },
+  "transfer": {
+    "title": "Exportera, importera och ta bort",
+    "steps": [
+      "För att behålla en kopia eller flytta ett arbetsflöde, öppna det och välj <strong>Exportera</strong>. Du får en fil <code>.workflow.json</code>.",
+      "För att föra in ett, välj <strong>Importera</strong> bredvid sökfältet i arbetsflödeslistan och välj filen. Det kommer in som ett utkast.",
+      "För att ta bort ett utkast, öppna det och välj <strong>Ta bort</strong>. Ett arbetsflöde som har installerats kan inte tas bort."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Utkast",
+        "meaning": "Sparat, utan någon installation än."
+      },
+      {
+        "term": "Aktiv",
+        "meaning": "Installerad och redo att köras. Listan kan också visa hur många av installationerna som är aktiva."
+      },
+      {
+        "term": "Körningens status",
+        "meaning": "<strong>Väntande</strong>, <strong>Kör</strong>, <strong>Slutförd</strong>, <strong>Misslyckad</strong> eller <strong>Avbrutet</strong>."
+      },
+      {
+        "term": "Stegets status",
+        "meaning": "Samma, utan Avbrutet, plus <strong>Blockerad</strong>, som väntar på någon, och <strong>Hoppad över</strong>, som inte kördes."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Arbetsflöden hör till teamet du har valt.",
+      "Agentsteg i en körning som en person startade använder den personens behörigheter.",
+      "För arbete på en lista med många poster, en i taget, använd <taskSets>batchjobb</taskSets>."
+    ]
+  }
+}

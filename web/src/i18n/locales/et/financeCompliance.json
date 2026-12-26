@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Milleks on vastavus ja registrid",
+    "text": [
+      "<strong>Vastavus ja registrid</strong> hoiab sinu ettevõtete esitamistähtajad ühes loendis, tuletab meeskonnale neid meelde enne tähtaega ja kirjutab muudatused ametlikesse äriregistritesse. See ei koosta ega saada ühtegi deklaratsiooni."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "Jaotises <strong>Finance</strong> vali Finance'i menüüst <strong>Vastavus ja registrid</strong>.",
+      "Nimekirjast <strong>Finance'i seaded</strong> › <strong>Äriüksused</strong> ja Finance'i ülevaate ettevõtte valijast saad avada selle ühe ettevõtte jaoks."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Lisa kõigepealt oma ettevõtted koos riigi, registrinumbri ja käibemaksukohustuslasena registreerimisega: vaata <finance>Finance: alusta siit</finance>. Igaüks, kellel on kassaraamatu ligipääs, saab seda lehte lugeda. Lisamiseks, genereerimiseks või muutmiseks on vaja rolli <strong>Raamatupidaja</strong> või samaväärset luba."
+    ]
+  },
+  "deadlines": {
+    "title": "Genereeri ettevõtte tähtajad",
+    "steps": [
+      "Vahekaardil <strong>Tähtajad</strong> vali jaotises <strong>Filter by entity</strong> üks ettevõte.",
+      "Vali <strong>Maksuaasta</strong> (2025, 2026 või 2027).",
+      "Vali <strong>Genereeri 2026 kalender</strong>, asendades 2026 oma aastaga."
+    ],
+    "after": [
+      "Nessie loob tähtajad ettevõtte riigi, tüübi, käibemaksukohustuslasena registreerimise ja majandusaasta põhjal ning hakkab jälgima selle peamist riigiregistrit. Kontrolli kuupäevi koos raamatupidajaga: need pärinevad Nessie reeglite nimekirjast ja sinu juhtum võib erineda, näiteks pikendusega.",
+      "Sama aasta uuesti genereerimine säilitab kuupäevad, mida oled muutnud."
+    ]
+  },
+  "add": {
+    "title": "Lisa oma tähtaeg",
+    "steps": [
+      "Vali <strong>Lisa meeldetuletus / tähtaeg</strong>.",
+      "Sisesta <strong>Äriüksus</strong>, <strong>Pealkiri</strong>, <strong>Asutus</strong> ja <strong>Tähtaeg</strong>. Vali <strong>Kategooria</strong>, <strong>Ekspordivorming</strong> ja <strong>Kordumine</strong> ning lisa vajadusel märkmed.",
+      "Väljale <strong>Meeldetuletused päeva enne (komadega eraldatud)</strong> jäta 30, 14, 7, 3, 1 või sisesta kuni 12 numbrit vahemikus 0 kuni 365.",
+      "Vali <strong>Salvesta tähtaeg</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Muuda kuupäeva või märgi esitamine tehtuks",
+    "steps": [
+      "Kuupäeva nihutamiseks või selle meeldetuletuste muutmiseks vali <strong>Kohanda kuupäev ja meeldetuletused</strong>, sisesta uus <strong>Tähtaeg</strong> ja <strong>Kohandamise põhjus</strong> ning vali <strong>Salvesta muudatused</strong>.",
+      "Kui esitamine on tehtud, vali <strong>Märgi esitatuks</strong>."
+    ],
+    "after": [
+      "Kohandatud tähtaeg näitab nii uut kuupäeva kui ka seadusest tulenevat kuupäeva. <strong>Märgi esitatuks</strong> salvestab selle ainult Nessies, peatab selle meeldetuletused ja seda ei saa sellel lehel tagasi võtta. Esitamise enda tõendiks seo see pileti kaudu kuu lõpu lehelt: vaata <ledger>Pearaamat, aruanded ja kuu lõpp</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Meeldetuletused",
+    "text": [
+      "Meeldetuletuse päevadel saadab Nessie teatise meeskonnaliikmetele, kes saavad Financeit kasutada. Vali teatis, et avada selle ettevõtte tähtajad."
+    ]
+  },
+  "registers": {
+    "title": "Jälgi riiklikku registrit",
+    "steps": [
+      "Ava <strong>Riiklikud registrid</strong> ja vali <strong>Jälgi registrit</strong>.",
+      "Vali <strong>Äriüksus</strong> ja sisesta selle <strong>Välise ettevõtte ID</strong>, mis on tema number selles registris.",
+      "Vali <strong>Jälgimise režiim</strong> ja seejärel <strong>Salvesta jälgimine</strong>."
+    ],
+    "after": [
+      "Nessie saab ise kontrollida Tšehhi ARES registrit, Ühendkuningriigi Companies House'i, Prantsusmaa Annuaire des Entreprises'i ja Soome PRH-d (<strong>Auto API</strong>), umbes iga kuue tunni järel; <strong>Kontrolli kohe</strong> kontrollib kohe. Teiste riikide puhul kasuta <strong>Ava portaal</strong>, otsi ettevõte üles ja vali <strong>Salvesta registrikontroll</strong>, et sisestada ametlik nimi, staatus, käibemaksu staatus ja järgmised tähtajad. Kui automaatne kontroll ebaõnnestub, sisesta üks käsitsi samal viisil."
+    ]
+  },
+  "changes": {
+    "title": "Vaata registri muudatusi üle",
+    "text": [
+      "Kui kontroll erineb eelmisest, ilmub see jaotisse <strong>Viimased registri muudatused</strong> märgisega <strong>Vajab ülevaatust</strong>, koos vana ja uue väärtusega. Ettevõtte esimene kontroll loetleb kõik leitud väärtused.",
+      "Nessie rakendab muudatuse kohe: uuendab ettevõtte ametlikku nime, käibemaksu andmeid ning raamatute ja kinnituse esitamise tähtaegu. <strong>Kinnita lugemine</strong> ainult märgib, et oled selle näinud, seega kontrolli ettevõtet ja selle tähtaegu ning paranda kõik, mis on vale."
+    ]
+  },
+  "catalogue": {
+    "title": "Vaata, mida iga riik nõuab",
+    "text": [
+      "Vahekaart <strong>28 riigi eksportid</strong> loetleb 27 EL-i riigi ja Ühendkuningriigi kohta maksuameti, dokumendid nende vormingu, sageduse ja tähtaja reegliga ning ametlikud registrid koos lingiga igale portaalile. Vali riik väljal <strong>Riik</strong>, et näha ainult ühte. Nimed ja reeglid on inglise keeles.",
+      "Nimekiri on viiteks. See ei loo ega laadi alla esitamisfaile. Seda teeb sinu raamatupidaja või su deklaratsioonitarkvara."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Tähtaja ületanud",
+        "meaning": "Avatud tähtajad, mille kuupäev on möödas."
+      },
+      {
+        "term": "30 päeva jooksul",
+        "meaning": "Avatud tähtajad järgmisel kuul."
+      },
+      {
+        "term": "Ülevaatamata muudatused",
+        "meaning": "Registrimuudatused, mida keegi pole kinnitanud."
+      },
+      {
+        "term": "Aktiivsed jälgijad",
+        "meaning": "Jälgitavad registrid."
+      },
+      {
+        "term": "Esitatud",
+        "meaning": "Keegi on märkinud esitamise tehtuks."
+      },
+      {
+        "term": "Registrist sünkroonitud",
+        "meaning": "Kuupäev tuli registrikontrollist."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Tähtajad ja registrid kuuluvad valitud meeskonnale ning igaüks neist ühele ettevõttele.",
+      "Nessie ei esita deklaratsioone ja meeldetuletus ei garanteeri, et tähtaegade loend on täielik."
+    ]
+  }
+}

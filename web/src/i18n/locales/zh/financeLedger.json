@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "它的用途",
+    "text": [
+      "总账保存你团队的账目：会计科目表、过账的日记账，以及你已结账的期间。报表显示你的现金状况和会计状况；月末时，你可以下载一份记录包，交给你的会计师。",
+      "现金记录、发票和供应商账单只有在你过账到总账之后，才会进入会计报表。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>总账设置</strong>，用于设置账簿和科目。",
+      "<strong>财务</strong> › <strong>总账</strong>，其中包括<strong>会计科目表</strong>、<strong>日记账与活动</strong>、<strong>来源审阅</strong>和<strong>期末结账</strong>。",
+      "<strong>财务</strong> › <strong>报表</strong>，其中包括<strong>现金报表</strong>和<strong>会计报表</strong>。财务概览页也有一个<strong>报表</strong>按钮。",
+      "<strong>财务</strong> › <strong>月末</strong>。",
+      "<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>报告</strong>，用于设置报告币种和汇率。"
+    ],
+    "after": [
+      "适用于 iPhone、iPad 和 Android 的 Nessie 应用有各自的总账、对账单和月末页面。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "在 <finance>财务：入门</finance> 中接受财务条款，并检查你的访问权限。你在总账中能看到和做什么，取决于你在所选团队中的财务访问权限。",
+      "先记录资金：参见<financeCash>现金簿</financeCash>、<financeInvoicing>开票</financeInvoicing>和<financeSuppliers>供应商与账单</financeSuppliers>。"
+    ]
+  },
+  "setup": {
+    "title": "设置账簿",
+    "steps": [
+      "打开<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>总账设置</strong>。",
+      "选择<strong>账簿币种</strong>和<strong>首个会计日期</strong>，然后选择<strong>设置账簿</strong>。之后两者都无法更改。",
+      "添加你的科目，然后以首个会计日期为日期过账期初余额。"
+    ]
+  },
+  "accounts": {
+    "title": "建立会计科目表",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>总账</strong> › <strong>会计科目表</strong>，然后选择<strong>添加科目</strong>。",
+      "输入<strong>科目代码</strong>和<strong>科目名称</strong>，并选择<strong>科目类型</strong>：<strong>资产</strong>、<strong>负债</strong>、<strong>权益</strong>、<strong>收入</strong>或<strong>支出</strong>。",
+      "选择某个科目所在的行，即可查看使用该科目的日记账。"
+    ]
+  },
+  "journals": {
+    "title": "过账与冲销日记账",
+    "steps": [
+      "打开<strong>总账</strong> › <strong>日记账与活动</strong>，然后选择<strong>新建日记账</strong>。你至少需要两个科目。",
+      "选择<strong>日记账类型</strong>：<strong>期初余额</strong>、<strong>手工日记账</strong>、<strong>应计</strong>或<strong>调整</strong>。期初余额必须以首个会计日期为日期。",
+      "输入<strong>会计日期</strong>和说明，然后为每一行填写科目、借方或贷方以及金额。如需更多行，请使用<strong>添加明细行</strong>。借方合计与贷方合计必须相等。",
+      "选择<strong>过账日记账</strong>。"
+    ],
+    "after": [
+      "要更正已过账的日记账，请打开它并选择<strong>冲销日记账</strong>。请输入一个仍开放的期间内的日期，并填写原因。冲销会在相反方向过账每一行，原始日记账则保留在历史记录中。"
+    ]
+  },
+  "sources": {
+    "title": "将已保存的记录过账到总账",
+    "text": [
+      "来源审阅列出你已保存的财务记录：<strong>现金交易</strong>、<strong>已开具的发票或贷项通知单</strong>、<strong>客户付款</strong>、<strong>客户退款</strong>、<strong>供应商账单</strong>和<strong>供应商账单调整</strong>。在筛选器中更改<strong>记录类型</strong>，即可查看每一类记录。"
+    ],
+    "steps": [
+      "打开<strong>总账</strong> › <strong>来源审阅</strong>。",
+      "在标记为<strong>待审阅</strong>的记录上，选择<strong>审阅以过账</strong>。",
+      "核对说明，为每一行选择科目和借贷方向，并使借方与贷方金额与该记录的金额一致。",
+      "选择<strong>过账日记账</strong>。"
+    ],
+    "after": [
+      "以其他币种记录的交易会显示<strong>需要精确汇率</strong>，直到你在<strong>财务设置</strong> › <strong>报告</strong>中保存该日期的汇率。",
+      "对于现金交易、客户付款或退款，Nessie 可能会提供匹配的记录。如果两条记录描述的是同一笔款项，请在<strong>同一笔付款或退款</strong>下选择匹配项，使其只过账一次。要单独过账该记录，请选择<strong>单独过账此记录</strong>并填写原因。",
+      "如果该记录的日期位于已结账期间，请输入一个仍开放期间的会计日期，并填写<strong>调整原因</strong>。日记账会保留原始日期和原因。",
+      "智能体或已连接程序提出的总账更改，会等待在<strong>总账审批</strong>下处理。参见 <financeAgents>Xero、CFO 智能体与财务审批</financeAgents>。"
+    ]
+  },
+  "close": {
+    "title": "结账一个会计期间",
+    "text": [
+      "结账会永久锁定你选择的日期以及之前的所有日期。请先审阅报表和未过账的记录。"
+    ],
+    "steps": [
+      "打开<strong>总账</strong> › <strong>期末结账</strong>。",
+      "输入<strong>结账截至（含）</strong>。Nessie 会显示截至该日期仍未过账的来源记录数量。",
+      "选择<strong>来源审阅</strong>进行检查。如果仍有部分记录未过账，而你仍要结账，请勾选<strong>我已审阅本次结账中未过账的来源记录。</strong>",
+      "输入原因，然后选择<strong>结账期间</strong>。"
+    ],
+    "after": [
+      "如果你之后发现某条记录，请以开放期间内的日期将其作为调整过账。"
+    ]
+  },
+  "cashReports": {
+    "title": "查看现金余额和现金流量",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>报表</strong> › <strong>现金报表</strong>。",
+      "在筛选器中设置<strong>发件人</strong>和<strong>截至</strong>，如需换算后的合计，请选择一个报告币种，然后选择<strong>应用期间</strong>。",
+      "核对截至结束日期的余额，包括已归档的账户。",
+      "在<strong>现金流量</strong>下选择一种币种，以筛选<strong>来源分录</strong>，然后打开某条分录查看其记录。"
+    ],
+    "after": [
+      "<strong>现金流量</strong>以每种原始币种显示收款、付款和净变动。转账会出现在来源分录中，但不计入现金流量合计。更正会计入更正发生的日期。",
+      "换算后的合计使用每条分录记账日期所保存的汇率，并说明有多少分录被排除在外。该消息旁边的<strong>偏好设置</strong>按钮会打开<strong>财务设置</strong> › <strong>报告</strong>，你可以在那里添加缺少的汇率。"
+    ]
+  },
+  "statements": {
+    "title": "阅读会计报表",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>报表</strong> › <strong>会计报表</strong>，并在筛选器中设置期间。",
+      "选择<strong>试算平衡表</strong>、<strong>损益表</strong>或<strong>资产负债表</strong>。",
+      "打开某个科目所在的行，查看其过账；然后打开某笔过账，查看其日记账。选择<strong>返回报表</strong>即可返回。",
+      "选择<strong>在链接中保留此版本</strong>，以固定日期和日记账位置，使之后的过账不会改变该链接中的数字。",
+      "将屏幕上的版本下载为 <strong>CSV</strong> 或 <strong>JSON</strong>。"
+    ],
+    "after": [
+      "报表只包括已过账的日记账，并截至所显示的日记账位置。<strong>审阅来源记录</strong>会带你到相同日期的记录。"
+    ]
+  },
+  "monthEnd": {
+    "title": "结算当月并将记录发送给会计师",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>月末</strong>，然后选择<strong>月份</strong>。默认先选中上一个月。",
+      "清除检查项：<strong>待录入的收据</strong>、<strong>未匹配的银行行</strong>和<strong>截至月末未过账的来源</strong>。选择某一行即可打开剩余的项目。",
+      "如果你想在总账中锁定该月，请选择<strong>期末结账</strong>。",
+      "要加入提交回执或其他证明，请将其附加到本团队的工单中，选择<strong>从工单关联申报凭证</strong>，然后选择该文件。",
+      "如果在<strong>打包用于</strong>下出现国家选项，请选择一个国家或<strong>内部审阅</strong>。国家包涵盖 2026 年的各个月份。",
+      "如果你可能需要导出工资，请勾选<strong>包括已定稿的工资</strong>，将其放入同一个 ZIP 文件。",
+      "选择<strong>下载月度 ZIP</strong>。"
+    ],
+    "after": [
+      "分享前，请打开 ZIP 中的 <code>manifest.json</code>。它列出了包含的内容以及已知缺漏，例如缺失的数值或原始文件。大型包会以带索引的编号文件形式提供：请将它们放在同一文件夹中，并用 7-Zip 打开 .001 文件。",
+      "该包包含来自本团队记录的工作底稿。你的会计师会另行提交所需的申报表，Nessie 不提交任何文件。获授权的工资人员也可以自行下载工资工作底稿：参见<financePayroll>工资</financePayroll>。"
+    ]
+  },
+  "export": {
+    "title": "为会计师冻结现金导出文件",
+    "steps": [
+      "在<strong>财务</strong> › <strong>报表</strong> › <strong>现金报表</strong>中，应用期间。",
+      "在<strong>会计师导出</strong>下，选择<strong>冻结导出</strong>。",
+      "在已保存时间旁选择 <strong>CSV</strong> 或 <strong>JSON</strong>。如需稍后下载相同的数据，请应用相同的期间，并使用已保存的导出。"
+    ],
+    "after": [
+      "冻结的导出文件会保留期初和期末余额、现金分录、汇率、银行对账单明细以及指向原始凭证的链接。在你有权查看的情况下，截至结束日期的应收款项和供应商账单也会包括在内；文件会列出任何被略去的部分。要下载包含应收款项的导出文件，你需要有权访问这些应收款项。",
+      "如果你有权查看和创建现金记录并能读取应收款项，已记录应收款项的团队可以在添加现金账户之前冻结导出文件。"
+    ]
+  },
+  "reporting": {
+    "title": "设置报表偏好和汇率",
+    "steps": [
+      "打开<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>报告</strong>。",
+      "选择<strong>报告币种</strong>、<strong>报告时区</strong>以及财政年度开始的月份和日期，然后选择<strong>保存报告偏好</strong>。",
+      "要保存换算汇率，请选择<strong>添加汇率</strong>。输入两种币种、汇率日期、汇率及其来源，然后选择<strong>保存汇率</strong>。",
+      "要替换已保存的汇率，请打开该汇率并选择<strong>更正汇率</strong>。较早的版本会保留在历史记录中。",
+      "使用<strong>预览换算</strong>检查某一币种组合、日期和金额。"
+    ],
+    "after": [
+      "只有当已保存的汇率方向和确切日期都与之相符时，Nessie 才会进行换算。原始金额和币种保持记录时的状态。财政年度不能从 2 月 29 日开始。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "已入账",
+        "meaning": "该记录在总账中已有对应的日记账。"
+      },
+      {
+        "term": "待审阅",
+        "meaning": "该记录已保存，正等待你过账。"
+      },
+      {
+        "term": "需要精确汇率",
+        "meaning": "没有已保存的汇率与该记录的币种和日期相符。"
+      },
+      {
+        "term": "早于开账日期",
+        "meaning": "该记录的日期早于你的首个会计日期。"
+      },
+      {
+        "term": "位于已结账期间",
+        "meaning": "该记录的日期已被锁定，因此将作为调整过账。"
+      },
+      {
+        "term": "在本报表之后过账",
+        "meaning": "该日记账是在你正在阅读的报表版本之后过账的。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "账簿属于所选团队，不与其他团队共享。",
+      "现金报表根据现金分录编制，会计报表根据已过账的日记账编制，因此两者的数字可能不同。",
+      "现金报表不是法定利润表，也不是应缴税款的报表。"
+    ]
+  }
+}

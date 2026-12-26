@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Til hvers umboðsmenn vefsíðna eru",
+    "text": [
+      "Umboðsmaður vefsíðu er spjallaðstoðarmaður sem þú bætir við vefsíðu eða vefvöru. Hann hjálpar fólkinu með síðuna sem það er á: getur útskýrt hana, fyllt út reiti og notað stýringar hennar meðan það fylgist með.",
+      "Hver vefsíða hefur sinn eigin umboðsmann og uppsetningu, og þú bætir einni línu af skriftu við vefsíðuna."
+    ]
+  },
+  "where": {
+    "title": "Hvar þau eru",
+    "text": [
+      "Skiptu yfir í það teymi sem á að eiga umboðsmann vefsíðunnar, opnaðu <strong>Stjórnun</strong> og veldu <strong>Umboðsmenn vefsíðu</strong>. Það er líka flipi við hliðina á umboðsmönnum þínum. Listinn sýnir hvert <strong>Heiti vöru</strong>, <strong>Vefslóð síðu</strong> og <strong>Stöðu</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Þú þarft að vera eigandi eða stjórnandi stofnunarinnar. Hver umboðsmaður vefsíðu tilheyrir því teymi sem þú hefur valið.",
+      "Þú þarft vefsíðu sem er þjónustuð yfir HTTPS og þú mátt breyta síðum hennar og efnisöryggisstefnunni (content security policy).",
+      "Fólk sem notar spjallið þarf Nessie-aðgang og teymi, nema vara þín staðfesti sína eigin gesti. Það er lýst hér að neðan."
+    ]
+  },
+  "add": {
+    "title": "Bættu við umboðsmanni vefsíðu",
+    "steps": [
+      "Í <strong>Umboðsmenn vefsíðu</strong>, veldu <strong>Bæta við umboðsmanni vefsíðu</strong>.",
+      "Sláðu inn <strong>Heiti vöru</strong>, 2 til 80 stafir. Spjall gesta þekkir umboðsmanninn undir þessu heiti.",
+      "Sláðu inn <strong>Vefslóð síðu</strong>: nákvæman uppruna vefsíðunnar þinnar, eins og lýst er undir Hvaða vefslóðir virka.",
+      "Kveiktu á <strong>Í boði í Nessie</strong> ef teymið þitt á líka að geta spjallað við þennan umboðsmann í Nessie og gefa honum verkfæri eða áætlanir. <strong>Opna umboðsmann</strong> fer þá með þig í stillingar hans.",
+      "Bættu við <strong>Uppsetningarathugasemdum</strong> ef þú vilt halda athugasemdum um síðuna fyrir stjórnendur. Spjallið á vefsíðunni þinni les þær ekki.",
+      "Veldu <strong>Vista uppsetningu</strong>. Til að breyta henni síðar, opnaðu umboðsmanninn, breyttu <strong>Vöruuppsetningu</strong> og veldu <strong>Vista breytingar</strong>."
+    ],
+    "after": [
+      "Vistun hefur ekki áhrif á prufuáskrift eða áskrift."
+    ]
+  },
+  "install": {
+    "title": "Settu skriftuna á vefsíðuna þína",
+    "steps": [
+      "Opnaðu umboðsmann vefsíðunnar og finndu <strong>Setja upp á vefsíðunni þinni</strong>.",
+      "Afritaðu <strong>Uppsetningarskriftuna</strong>. Hún lítur út eins og línan hér að neðan, með þínu eigin auðkenni uppsetningar í stað staðgengilsins.",
+      "Bættu henni við síðurnar þar sem fólk á að geta beðið um hjálp, og opnaðu síðan eina af þeim."
+    ],
+    "after": [
+      "Sjálfgefið sýnir skriftan sinn eigin hnapp sem opnar spjallið. Til að setja spjallið inni í þínu eigin frumefni, bættu við <code>data-mount</code> með auðkenni þess frumefnis og <code>data-launcher=\"false\"</code>. Hægt er að hlaða skriftunni á hvaða fjölda síðna sem er; ný full síðuhleðsla byrjar nýtt spjall."
+    ]
+  },
+  "address": {
+    "title": "Hvaða vefslóðir virka",
+    "items": [
+      "Notaðu nákvæman uppruna: <code>https://</code>, lénsheitið og, aðeins ef það er ekki hið venjulega, gáttina.",
+      "Slepptu slóðum, fyrirspurnarstrengjum og villustöfum (wildcards). Skástrik í lokin er samþykkt.",
+      "Hvert undirlén er sérstök vefslóð. Skrift sem er skráð fyrir eitt virkar ekki á öðru.",
+      "Vefslóðin verður að nota HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Leyfðu það í efnisöryggisstefnunni þinni",
+    "text": [
+      "Ef vefsíðan þín sendir efnisöryggisstefnu (content security policy) verður hún að leyfa skriftuna, tenginguna við API-ið og spjallrammann. Á Nessie Cloud eru það þessar færslur:"
+    ],
+    "after": [
+      "Spjallhnappurinn notar líka innlínustíla, svo stefna sem bannar þá þarf að leyfa þá til að hnappurinn birtist rétt. Þegar þú hýsir Nessie sjálf/ur, notaðu þín eigin API- og vefforritsföng."
+    ]
+  },
+  "signIn": {
+    "title": "Hvernig gestur skráir sig inn",
+    "steps": [
+      "Gesturinn opnar spjallið og sér <strong>Skráðu þig inn til að nota spjallið.</strong> Hann velur <strong>Skrá inn</strong>.",
+      "Í glugganum <strong>Tengja Nessie-spjall</strong> skráir hann sig inn með UnlikeOtherAI, velur <strong>Teymi</strong> og velur <strong>Halda áfram</strong>.",
+      "Hann snýr aftur á vefsíðuna og getur spurt spurningar sinnar."
+    ],
+    "after": [
+      "Vefsíðan þín fær aldrei innskráningarupplýsingar hans né prófíl. Vefsíða þar sem eigin innskráning virkar með Nessie getur afhent teymið sem viðkomandi hefur þegar valið, svo hann sleppir þessum skrefum. Forritarar þínir verða að smíða þá tengingu."
+    ]
+  },
+  "visitors": {
+    "title": "Hleyptu inn gestum vörunnar þinnar",
+    "text": [
+      "Gestir án Nessie-aðgangs geta fengið hjálp á síðu þegar vara þín hefur þegar staðfest þá. Þetta kallar á vinnu hjá forriturum þínum: þjónn vörunnar verður að undirrita stutt-líf tákn með einkalykli sem passar við opinbera lykilinn sem þú skráir hér."
+    ],
+    "steps": [
+      "Skráðu þig inn í Nessie með UnlikeOtherAI sem stjórnandi og opnaðu umboðsmann vefsíðunnar.",
+      "Undir <strong>Staðfestir gestir vöru</strong>, sláðu inn <strong>Ógagnsæja auðkenni viðskiptavinar vöru</strong>: 16 til 128 stafir, tölustafir, bandstrik eða undirstrik sem standa fyrir viðskiptavininn í vörunni þinni.",
+      "Límdu inn <strong>Opinberan undirskriftarlykil (JWK)</strong>, opinberan RSA-lykil.",
+      "Veldu <strong>Heimila gesti vöru</strong>."
+    ],
+    "after": [
+      "Gervigreindareiningar teymisins þíns greiða fyrir þessa gesti. Þeir fá hjálp við síðuna og Nessie vistar samtöl þeirra. Endurnýjaðu heimildina þegar Nessie segir að hennar sé þörf. <strong>Slökkva á vörugestum</strong> lýkur þessu."
+    ]
+  },
+  "abilities": {
+    "title": "Hvað umboðsmaðurinn getur gert á síðu",
+    "items": [
+      "Lesið það sem sést á núverandi síðu og fylgt sýnilegum tenglum á sömu vefsíðu.",
+      "Fyllt út reiti og notað hnappa og aðrar stýringar, eitt skref í einu.",
+      "Notað aðgerðir sem forritarar þínir hafa skráð fyrir síðuna.",
+      "Sýnt fólkinu mynd af núverandi sýn. Aðstoðarmaðurinn sjálfur sér ekki myndina."
+    ],
+    "after": [
+      "Hann virkar með eigin aðgangi gestsins að vefsíðunni þinni. Hann sleppir földum reitum, einkareitum, lykilorðsreitum og greiðslukortareitum. Hann getur ekki lesið síður sem viðkomandi er ekki á né kallað beint á þjóninn þinn. Að gera eitthvað á síðunni er ekki sönnun þess að varan þín hafi vistað það, svo biddu fólk um að athuga mikilvægar breytingar."
+    ]
+  },
+  "teaching": {
+    "title": "Kenndu honum verklag",
+    "text": [
+      "Eigandi eða stjórnandi stofnunar, eða teymisins sem á umboðsmann vefsíðunnar, getur kennt honum hvernig á að vinna verk á vefsíðunni. Samtöl annarra nota þá það sem var vistað."
+    ],
+    "steps": [
+      "Opnaðu spjallið á vefsíðunni þinni, skráð/ur inn með eigandateyminu. Þú sérð <strong>Kennsla er kveikt. Verklag er athugað með tilliti til einkaupplýsinga áður en það er vistað.</strong>",
+      "Útskýrðu verkið og biddu aðstoðarmanninn um að muna hvernig eigi að vinna það.",
+      "Lestu skrefin sem hann leggur til, veldu síðan <strong>Vista verklag</strong>."
+    ],
+    "after": [
+      "Nessie athugar textann fyrst með tilliti til einkaupplýsinga. Ef ekki er hægt að gera hann öruggan segir það <strong>Ekki var hægt að vista þetta verklag. Fjarlægðu einkaupplýsingar og reyndu aftur.</strong> Vistað verklag lýsir stýringum og skrefum, ekki viðskiptavinum eða skráningum. Þegar aðgerðir síðunnar breytast, kenndu það aftur."
+    ]
+  },
+  "pays": {
+    "title": "Hver greiðir fyrir gervigreindarnotkunina",
+    "items": [
+      "Fyrir innskráðan Nessie-notanda greiðir teymið sem hann valdi, samkvæmt eigin líkana- og einingareglum.",
+      "Fyrir vörugesti vörunnar þinnar greiðir teymið sem heimilaði þá.",
+      "Athugun á verklagi áður en það er vistað notar líka greiddar gervigreindarbeiðnir, jafnvel þegar henni er hafnað.",
+      "Ef einingarnar klárast sýnir spjallið skilaboð um reikninga. Sá sem sér um reikninga getur bætt við einingum og aðrir meðlimir geta beðið um þær."
+    ],
+    "after": [
+      "Ein seta getur gert 60 beiðnir og verklagsathuganir á tíu mínútum á einum umboðsmanni vefsíðu. Ein beiðni getur tekið allt að 24 skref."
+    ]
+  },
+  "remove": {
+    "title": "Eyddu umboðsmanni vefsíðu",
+    "steps": [
+      "Opnaðu umboðsmann vefsíðunnar og veldu <strong>Eyða uppsetningu</strong>.",
+      "Staðfestu með <strong>Eyða uppsetningu</strong>."
+    ],
+    "after": [
+      "Þetta fjarlægir umboðsmann vefsíðunnar og uppsetningu hans, og uppsetningarskriftan hættir að tengjast. Fjarlægðu skriftuna af vefsíðunni þinni líka."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Umboðsmaður vefsíðu",
+        "meaning": "Einn umboðsmaður og uppsetning hans fyrir eina vefsíðu."
+      },
+      {
+        "term": "Uppsetningarskrift",
+        "meaning": "Kóðalínan sem setur spjallið á vefsíðuna þína. Auðkennið í henni greinir uppsetninguna og veitir enga aðgang ein og sér."
+      },
+      {
+        "term": "Uppruni",
+        "meaning": "Upphaf vefslóðar: samskiptareglan, lénsheitið og gáttin, án slóðar."
+      },
+      {
+        "term": "Verklag",
+        "meaning": "Vistuð, almenn skref til að vinna verk á vefsíðunni þinni."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Fyrir fólk sem er skráð inn í Nessie varir spjallið meðan vafrasetan stendur og Nessie geymir ekki afrit af samtalinu.",
+      "Spjallið á vefsíðunni þinni notar ekki skjöl, minningar, verkfæri eða einkaleiðbeiningar umboðsmannsins, jafnvel þegar hann er í boði í Nessie.",
+      "Sérstakur umboðsmaður vefsíðu fyrir hverja vöru heldur uppsetningu þeirra og aðgangi aðskildum."
+    ]
+  }
+}

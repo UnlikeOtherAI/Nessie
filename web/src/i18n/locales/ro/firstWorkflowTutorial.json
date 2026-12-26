@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți construi un flux de lucru în doi pași pentru o cafenea: Nessie citește o pagină web publică a unui furnizor, apoi un agent postează pe un canal un rezumat scurt al ei. Îl veți testa, îl veți porni o dată și veți citi rularea."
+    ],
+    "items": [
+      "Trebuie să fiți proprietar sau administrator al organizației, pentru că doar ei creează și rulează fluxuri de lucru. Vezi <roles>Niveluri de acces</roles>.",
+      "Un agent partajat, nu unul privat, adăugat pe un canal. Vezi <firstAgent>Creați primul agent</firstAgent> și <sharing>Cine îl poate folosi și cine îl poate modifica</sharing>.",
+      "Un canal pentru rezumat. Vezi <firstChannel>Porniți un canal și vorbiți cu echipa</firstChannel>.",
+      "Adresa unei pagini web publice de urmărit, cum ar fi pagina de noutăți a unui furnizor."
+    ]
+  },
+  "draw": {
+    "title": "1. Desenați fluxul de lucru",
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Fluxuri de lucru</strong> și alegeți <strong>Flux de lucru nou</strong>. Se deschide editorul, cu o pânză goală.",
+      "În câmpul de nume din partea de sus, scrieți <strong>Noutăți despre furnizor</strong>.",
+      "În stânga pânzei alegeți <strong>Instrumente</strong>, apoi <strong>Web Fetch</strong>. Selectați pasul nou și, la <strong>Setările pasului</strong>, scrieți adresa paginii, începând cu https://, la <strong>URL</strong>.",
+      "Alegeți <strong>+</strong> de la ieșirea pasului Web Fetch, apoi <strong>Agenți</strong> și agentul dvs. Pasul agentului apare după el, deja conectat.",
+      "Selectați pasul agentului. Alegeți canalul dvs. la <strong>Canal</strong>. La <strong>Instrucțiune</strong>, scrieți <em>Rezumați această pagină în trei rânduri scurte pentru echipa cafenelei:</em> și apoi copiați la final simbolul afișat sub <strong>Folosiți rezultatul pasului anterior</strong> pentru Web Fetch.",
+      "Alegeți <strong>Creați fluxul de lucru</strong>. Butonul dispare, iar fluxul de lucru se salvează singur de acum înainte."
+    ],
+    "after": [
+      "Simbolul este cel care trimite textul paginii către agent. Vezi <draw>Desenați un flux de lucru</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Testați-l",
+    "text": [
+      "O rulare de test este o rulare reală: agentul dvs. lucrează și postează pe canal."
+    ],
+    "steps": [
+      "Alegeți <strong>Rulare de test</strong>. Nessie salvează fluxul de lucru, îl instalează și pornește o rulare.",
+      "Când rularea se termină, selectați fiecare pas și uitați-vă la <strong>Ultima rulare de test</strong>. Ambele arată <strong>Finalizat</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Rulați-l și citiți rularea",
+    "text": [
+      "Rularea de test a instalat deja fluxul de lucru, deci nu trebuie să instalați nimic manual. O instalare este copia care rulează."
+    ],
+    "steps": [
+      "Reveniți la <strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Fluxuri de lucru</strong>, deschideți <strong>Noutăți despre furnizor</strong> și apoi instalarea lui. Alegeți <strong>Porniți rularea</strong>.",
+      "La <strong>Rulări</strong>, deschideți cea mai nouă rulare. Vedeți <strong>Rezultatul rulării</strong> și ce a făcut fiecare pas."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Rularea este <strong>Finalizată</strong>, iar cele trei rânduri ale agentului despre pagină apar pe canalul dvs. Dacă rularea a eșuat:"
+    ],
+    "items": [
+      "Dacă pasul agentului spune <strong>Ținta sarcinii agentului nu este disponibilă pentru această rulare a fluxului de lucru.</strong>, agentul nu este pe acel canal. Adăugați-l din <strong>Detalii</strong> → <strong>Agenți</strong> ale canalului, apoi rulați din nou.",
+      "Dacă pasul Web Fetch a eșuat, verificați că adresa de la <strong>URL</strong> se deschide fără autentificare. Eroarea este pe pas; vezi <failed>Remediați o rulare eșuată sau blocată</failed>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<triggers>Porniți-l automat</triggers>: adăugați un program ca să ruleze în fiecare dimineață.",
+      "<install>Instalați-l și rulați-l</install>: opriți sau dezactivați o instalare.",
+      "<batch>Lucrări în lot</batch> pentru parcurgerea unei liste, un element pe rând.",
+      "<scheduled>Lăsați un agent să facă ceva după un program</scheduled>."
+    ]
+  }
+}

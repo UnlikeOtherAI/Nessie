@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "X’se tagħmel",
+    "text": [
+      "Int se tiddeċiedi kemm jiswa l-IA f’Juniper Studio, studio tad-disinn fittizju. Fl-aħħar, iż-żewġ livelli ta’ mudelli l-aktar għalja jinfetħu għall-amministraturi biss, aġent wieħed jaħdem fuq livell li għażilt int, tkun taf x’jillimita l-ispiża u tkun taf fejn taqra x’intuża.",
+      "Nessie m’għandhiex budget li jieqaf ix-xogħol f’ċifra li tissettja int. Il-krediti jitħallsu minn qabel, u x-xogħol li jeħtieġhom jieqaf meta jispiċċaw."
+    ],
+    "items": [
+      "Int sid l-organizzazzjoni jew wieħed mill-amministraturi tagħha, u timmaniġġja l-billing tagħha. Ara <whoBills>Min jista’ jara l-billing</whoBills>.",
+      "Il-billing huwa stabbilit għall-organizzazzjoni. Ara <setUp>Stabbilixxi l-billing</setUp>.",
+      "Aġent wieħed biex tipprova livell fuqu. Ara <firstAgent>Oħloq l-ewwel aġent tiegħek u agħtih xogħol</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Qabbel kemm jiswew il-livelli",
+    "steps": [
+      "Fil-kolonna tax-xellug agħżel <strong>Amministrazzjoni</strong>, imbagħad <strong>Mudelli tal-IA</strong>. Sib <strong>Livelli li n-nies jagħżlu minnhom</strong>, li telenka l-livelli minn <strong>Baxx</strong> sa <strong>Ultra</strong>.",
+      "Aqra l-linja f’kull ringiela li turi kemm tweġibiet jew xogħlijiet itwal ix-xiri ta’ ammont ta’ krediti jagħmel. Livell ogħla jixtri inqas minnhom."
+    ],
+    "after": [
+      "Iċ-ċifri huma stimi mill-prezzijiet attwali tal-mudelli, mhux offerta. Livell li juri <strong>Mhux offrut hawn.</strong> ma jistax jintgħażel, u tista’ tinjorah iktar ’l isfel."
+    ]
+  },
+  "limit": {
+    "title": "2. Żomm il-livelli għalja għall-amministraturi",
+    "steps": [
+      "Fl-aħħar tar-ringiela <strong>Max</strong>, taħt <strong>Organizzazzjoni</strong>, agħżel <strong>Amministraturi biss</strong>.",
+      "Agħmel l-istess fuq ir-ringiela <strong>Ultra</strong>. Kull bidla tinħażen hekk kif tagħżilha."
+    ],
+    "after": [
+      "Issa l-amministraturi biss jistgħu jagħżlu <strong>Max</strong> jew <strong>Ultra</strong> għal aġent. Kull min seta’ jitkellem ma’ aġent qabel għadu jista’."
+    ]
+  },
+  "agent": {
+    "title": "3. Agħżel livell għal aġent wieħed",
+    "steps": [
+      "Agħżel <strong>Amministrazzjoni</strong>, imbagħad <strong>Aġenti</strong>, u agħfas fuq l-aġent tiegħek. Jinfetaħ fuq it-tab <strong>Dwar</strong>.",
+      "Taħt <strong>Mudell</strong>, agħżel <strong>Medju</strong>, li jaqbel għall-biċċa l-kbira tax-xogħol. L-għażla tinħażen, u l-aġent jużaha mill-ewwel tmexxija tiegħu."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Issettja x’jillimita l-ispiża",
+    "steps": [
+      "Agħżel <strong>Amministrazzjoni</strong>, imbagħad <strong>Użu + Billing</strong>. Jinfetaħ <strong>Krediti u kontijiet</strong>. Aqra <strong>Bilanċ tal-krediti</strong>: dan huwa dak li x-xogħol jista’ juża qabel ma jieqaf.",
+      "Aqra l-linja taħt <strong>Ixtri krediti</strong> u <strong>Żieda awtomatika</strong>, li tgħid jekk iż-żieda awtomatika hijiex mixgħula. Ħallihom mitfija, sabiex ebda ħaġa ma żżid krediti mingħajrek."
+    ],
+    "after": [
+      "Jekk iktar tard tixgħel iż-żieda awtomatika, kull għażla li tista’ tagħżel tgħid l-ogħla ammont li jżid f’xahar."
+    ]
+  },
+  "usage": {
+    "title": "5. Sib x’intuża",
+    "steps": [
+      "Fuq <strong>Krediti u kontijiet</strong>, aqra <strong>Sa issa</strong> għall-ħlasijiet ta’ dan il-perjodu.",
+      "Agħfas <strong>Ara ċ-ċikli tal-kontijiet</strong>, imbagħad <strong>Ara ċiklu</strong> fuq xahar. <strong>Ħlasijiet tal-użu</strong> telenka dak li kiel krediti."
+    ],
+    "after": [
+      "Organizzazzjoni ġdida tista’ tkun għadha m’għandhiex ċiklu. Il-paġna allura tgħid <strong>Għadu ma hemm l-ebda ċiklu tal-kontijiet disponibbli.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Fuq <strong>Mudelli tal-IA</strong>, ir-ringieli <strong>Max</strong> u <strong>Ultra</strong> juru <strong>Amministraturi biss</strong>, u l-<strong>Mudell</strong> tal-aġent tiegħek juri <strong>Medju</strong>."
+    ],
+    "items": [
+      "Ma tistax tibdel min jista’ jagħżel livell: sidien u amministraturi tal-organizzazzjoni biss jistgħu jissettjaw il-kolonna <strong>Organizzazzjoni</strong>. Ara <access>Min jista’ jagħżel livell</access>.",
+      "<strong>Ixtri krediti</strong> u <strong>Żieda awtomatika</strong> ma jistgħux jintgħafsu, jew il-paġna ma turihielek: staqsi lil min jimmaniġġja l-billing. Ara <whoBills>Min jista’ jara l-billing</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "X’jiġi wara",
+    "items": [
+      "<budgets>Budgets tal-krediti</budgets> jispjega x’juri budget iktar antik u għaliex ma jwaqqafx ix-xogħol.",
+      "<topUp>Ixtri krediti jew stabbilixxi ż-żieda awtomatika</topUp>.",
+      "<levels>Livelli tal-mudelli</levels> u <thinking>Thinking</thinking> jispjegaw x’jinbidel b’kull għażla.",
+      "<ownModel>Ħaddem aġent fuq mudell fuq il-kompjuter tiegħek stess</ownModel>, li ma jużax il-krediti tal-organizzazzjoni tiegħek."
+    ]
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Un formulaire de contact permet aux personnes de vous écrire depuis votre site web, une application ou un lien. Chaque message est conservé dans Nessie, l’expéditeur est ajouté à votre CRM et à la liste propre au formulaire, et une boîte mail d’équipe peut être prévenue."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Formulaires de contact</strong> liste les formulaires de l’équipe, avec <strong>Nouveau formulaire de contact</strong> en haut.",
+      "Chaque formulaire comporte trois onglets : <strong>Formulaire</strong>, <strong>Ajouter à votre site</strong> et <strong>Messages</strong>.",
+      "Un formulaire en ligne sur un site web figure aussi sous <strong>Canaux</strong> tant que <strong>Afficher dans Canaux</strong> est activé."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Toute personne de l’équipe peut créer et modifier les formulaires de l’équipe.",
+      "Pour être averti des messages par e-mail, et pour envoyer la confirmation marketing, connectez une boîte mail d’équipe. Voir <email>Adresses e-mail de l’entreprise</email>.",
+      "Pour que les expéditeurs soient ajoutés à votre CRM, votre équipe a besoin de son CRM. Sans lui, le message est tout de même conservé. Voir <crm>Contacts et le CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Créer un formulaire",
+    "steps": [
+      "Appuyez sur <strong>Nouveau formulaire de contact</strong>.",
+      "Donnez-lui un <strong>Nom</strong> pour votre équipe, choisissez où <strong>Les personnes rejoignent</strong> (sa propre nouvelle liste, ou la liste d’un autre formulaire de contact) et la <strong>Langue</strong>, puis appuyez sur <strong>Créer le formulaire</strong>.",
+      "Dans l’onglet <strong>Formulaire</strong>, rédigez ce que le formulaire dit : le titre, la ligne sous le titre, le bouton et les mots affichés après l’envoi. Un réglage vide utilise les mots affichés en gris.",
+      "Réglez les <strong>Champs</strong>. Choisissez <strong>Ajouter un champ…</strong>, donnez à chaque champ une <strong>Étiquette</strong> et un <strong>Type</strong>, cochez <strong>Obligatoire</strong> s’il doit recevoir une réponse, et déplacez les champs vers le haut ou vers le bas.",
+      "Sous <strong>Prévenir cette boîte mail</strong>, choisissez qui reçoit un e-mail pour chaque message, ou laissez <strong>Personne n’est prévenu par e-mail</strong>.",
+      "Sous <strong>La personne arrive sur</strong>, choisissez la page de remerciement de Nessie ou une page de votre site. Ce réglage s’applique lorsque votre site envoie directement le formulaire.",
+      "Vérifiez l’<strong>Aperçu</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Choisir les champs",
+    "text": [
+      "Voici les types de champs :"
+    ],
+    "items": [
+      "<strong>E-mail</strong>, l’adresse e-mail de l’expéditeur.",
+      "<strong>Texte</strong> et <strong>Message</strong>, une seule ligne ou une note plus longue.",
+      "<strong>Téléphone</strong>.",
+      "<strong>Liste déroulante</strong> et <strong>Boutons radio</strong>, un choix parmi vos options. Écrivez une option par ligne.",
+      "<strong>Case à cocher</strong> et <strong>Plusieurs cases à cocher</strong>.",
+      "<strong>Case marketing</strong>, qui demande le consentement à recevoir des messages marketing."
+    ],
+    "after": [
+      "<strong>Enregistré dans</strong> indique le champ du CRM où la réponse est écrite. Un champ peut aussi être <strong>Conservé avec le message uniquement</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Demander le consentement marketing",
+    "text": [
+      "La case marketing n’est jamais obligatoire. Vous écrire ne vaut pas accord pour recevoir du marketing : un formulaire n’alimente donc que les listes qui exigent un consentement.",
+      "Une personne qui coche la case reçoit un e-mail de confirmation. Les campagnes envoyées à la liste ne l’atteignent qu’après qu’elle a appuyé sur son lien. Si elle ne le fait pas dans les 30 jours, le message affiche <strong>Jamais confirmé</strong>."
+    ]
+  },
+  "install": {
+    "title": "Ajouter le formulaire à votre site",
+    "steps": [
+      "Ouvrez le formulaire et choisissez <strong>Ajouter à votre site</strong>.",
+      "Sous <strong>Code d’intégration</strong>, appuyez sur <strong>Copier le code</strong> et collez-le sur votre site à l’endroit où le formulaire doit apparaître.",
+      "Ou partagez le <strong>Lien vers le formulaire</strong>, qui ouvre le formulaire sur une page à part. Il convient à une application, à un message ou à un code QR.",
+      "Si un développeur ou un assistant de code fait le travail, appuyez sur <strong>Copier les consignes</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Ce que voit le visiteur",
+    "text": [
+      "Le visiteur remplit vos champs et appuie sur votre bouton. Le formulaire affiche alors vos mots après l’envoi à la place des champs. Un formulaire simple envoyé depuis votre propre site les mène à la page de remerciement de Nessie ou à la page que vous avez choisie.",
+      "Si un champ obligatoire est vide ou si l’adresse e-mail n’est pas valide, le formulaire le signale. Si trop de messages arrivent d’une même adresse, il demande de réessayer plus tard.",
+      "Pour bloquer les robots, chaque formulaire possède un champ piège caché, une vérification que le navigateur effectue seul et des limites sur le nombre d’envois depuis un même endroit."
+    ]
+  },
+  "messages": {
+    "title": "Lire les messages",
+    "steps": [
+      "Ouvrez le formulaire et choisissez <strong>Messages</strong>.",
+      "Recherchez, ou utilisez <strong>Afficher</strong> pour lister <strong>Tous</strong>, <strong>Non lus</strong> ou <strong>Marketing demandé</strong>.",
+      "Appuyez sur un message. Depuis celui-ci, vous pouvez <strong>Répondre par e-mail</strong>, <strong>Ouvrir la fiche</strong> dans le CRM, ou <strong>Supprimer le message</strong>."
+    ],
+    "after": [
+      "Supprimer un message le retire pour tout le monde. La fiche du CRM et sa place dans la liste restent.",
+      "L’e-mail envoyé à votre boîte mail d’équipe reprend chaque réponse, et y répondre écrit à la personne."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Reçoit des messages",
+        "meaning": "Le formulaire fonctionne."
+      },
+      {
+        "term": "Ne reçoit plus de messages",
+        "meaning": "La liste du formulaire a été supprimée. Choisissez une autre liste dans l’onglet <strong>Formulaire</strong>."
+      },
+      {
+        "term": "Confirmation envoyée",
+        "meaning": "La personne a coché la case marketing et n’a pas encore confirmé."
+      },
+      {
+        "term": "Marketing confirmé",
+        "meaning": "La personne a confirmé par e-mail."
+      },
+      {
+        "term": "Jamais confirmé",
+        "meaning": "La confirmation n’a pas été validée à temps."
+      },
+      {
+        "term": "Adresse jetable",
+        "meaning": "L’adresse provient d’un service de messagerie temporaire."
+      },
+      {
+        "term": "Envoyé anormalement vite",
+        "meaning": "Le formulaire a été rempli plus vite qu’une personne ne le fait d’habitude."
+      },
+      {
+        "term": "Envoyé plusieurs fois",
+        "meaning": "La même adresse a déjà écrit aux formulaires de contact de l’équipe au cours de la dernière journée."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Une équipe peut avoir jusqu’à 50 formulaires de contact.",
+      "Une réponse sur une seule ligne peut compter jusqu’à 500 caractères, et un message jusqu’à 5 000.",
+      "Les messages sont supprimés au bout d’un an. Les fiches du CRM restent.",
+      "Supprimer un formulaire l’arrête sur votre site web et supprime son lien ainsi que ses messages. Les personnes déjà inscrites sur sa liste y restent.",
+      "Pour recueillir plutôt des inscriptions à la lettre d’information, utilisez un formulaire d’inscription. Voir <newsletters>Lettres d’information</newsletters>."
+    ]
+  }
+}

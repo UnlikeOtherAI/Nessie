@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Dokumentasi",
     "categories": {
+      "tutorials": {
+        "label": "Tutorial",
+        "summary": "Panduan langkah demi langkah untuk pekerjaan pertama yang dilakukan tim baru di Nessie."
+      },
+      "chat": {
+        "label": "Chat tim",
+        "summary": "Bicara di saluran dan pesan langsung, saling menelepon, dan ikuti surat serta percakapan yang belum dibaca."
+      },
       "agents": {
         "label": "Agen",
         "summary": "Buat agen, ajak bicara dengan mereka, dan minta mereka bekerja sesuai jadwal dan peristiwa."
@@ -18,13 +26,21 @@
         "label": "Klien dan penjualan",
         "summary": "Jawab pelanggan di setiap saluran, kelola CRM, dan hubungi daftar kontak."
       },
+      "finance": {
+        "label": "Keuangan",
+        "summary": "Kelola buku kas, kirim faktur, bayar pemasok, jalankan penggajian dan tutup bulan."
+      },
       "computers": {
         "label": "Komputer",
         "summary": "Berikan agen komputer sungguhan, dan jalankan mereka dengan model AI yang sudah Anda miliki."
       },
+      "admin": {
+        "label": "Administrasi",
+        "summary": "Kelola orang, tim, keamanan, model AI, dan penagihan untuk organisasi Anda."
+      },
       "connect": {
         "label": "Pasang dan hubungkan",
-        "summary": "Pasang Nessie, gunakan API-nya, dan hubungkan ChatGPT, Claude, dan alat MCP."
+        "summary": "Pasang Nessie, pelajari cara memakainya, gunakan API-nya, dan hubungkan ChatGPT, Claude, dan alat MCP."
       }
     },
     "menu": {
@@ -51,6 +67,11 @@
       "navLabel": "CRM dan kanal pelanggan",
       "title": "CRM dan semua kanal pelanggan, bersama agen Anda",
       "summary": "Satu CRM untuk manusia dan agen, dengan chat situs web, pesan teks, Facebook, Instagram, kotak masuk bersama, buletin, dan media sosial."
+    },
+    "teamFinance": {
+      "navLabel": "Keuangan tim",
+      "title": "Kelola pembukuan tim dengan Nessie Finance",
+      "summary": "Lihat berapa yang masih harus dibayar pelanggan, temukan kwitansi di balik setiap biaya, dan cocokkan pembukuan dengan rekening koran bank."
     },
     "employees": {
       "navLabel": "Karyawan digital",
@@ -287,15 +308,230 @@
       "title": "Dukungan pelanggan yang menjawab dari apa yang Anda ketahui",
       "summary": "Semua saluran pelanggan dalam satu kotak masuk. Agen menjawab dari dokumen yang Anda pilih, dalam bahasa pelanggan, dan menyerahkan ke orang bila ia tidak yakin."
     },
-    "teamFinance": {
-      "navLabel": "Keuangan tim",
-      "title": "Kelola pembukuan tim dengan Nessie Finance",
-      "summary": "Lihat berapa yang masih harus dibayar pelanggan, temukan kwitansi di balik setiap biaya, dan cocokkan pembukuan dengan rekening koran bank."
-    },
     "inboxGuide": {
       "navLabel": "Kotak Masuk",
       "title": "Email dan pesan belum dibaca di Kotak Masuk",
       "summary": "Hubungkan kotak surat, rapikan dan balas email, kejar balasan, dan ubah pesan menjadi pekerjaan."
+    },
+    "financeGuide": {
+      "navLabel": "Keuangan",
+      "title": "Simpan catatan keuangan tim Anda",
+      "summary": "Buka Keuangan, setujui ketentuannya, pilih siapa yang boleh memakai buku, dan siapkan usaha Anda."
+    },
+    "financeCash": {
+      "navLabel": "Buku kas",
+      "title": "Catat uang dan simpan kuitansi",
+      "summary": "Tambahkan rekening, catat transaksi, simpan kuitansi, gunakan templat dan jadwal, serta perbaiki kesalahan."
+    },
+    "financeBank": {
+      "navLabel": "Bank dan rekonsiliasi",
+      "title": "Periksa buku Anda terhadap bank",
+      "summary": "Hubungkan bank untuk melihat saldo, impor laporan, cocokkan baris dan tutup periode."
+    },
+    "financeSuppliers": {
+      "navLabel": "Pemasok dan tagihan",
+      "title": "Lacak tagihan pemasok dan apa yang Anda utang",
+      "summary": "Tambahkan pemasok, catat tagihan, pembayaran, dan kredit, lalu lihat apa yang jatuh tempo."
+    },
+    "financeInvoicing": {
+      "navLabel": "Faktur dan pembayaran",
+      "title": "Tagih klien dan catat pembayaran mereka",
+      "summary": "Siapkan rincian penerbit Anda, terbitkan faktur dan nota kredit bernomor, catat pembayaran, dan lihat berapa yang harus dibayar setiap klien."
+    },
+    "financeLedger": {
+      "navLabel": "Buku besar dan laporan",
+      "title": "Simpan pembukuan, jalankan laporan, dan tutup bulan",
+      "summary": "Siapkan buku besar umum, posting catatan, baca laporan kas dan akuntansi, serta kirim catatan bulan itu kepada akuntan Anda."
+    },
+    "financePayroll": {
+      "navLabel": "Penggajian",
+      "title": "Memproses penggajian",
+      "summary": "Siapkan pemberi kerja dan peran penggajian, jalankan dan setujui pembayaran gaji, terbitkan slip gaji, dan catat siapa yang sudah dibayar."
+    },
+    "financeCompliance": {
+      "navLabel": "Kepatuhan dan daftar",
+      "title": "Lacak tenggat pelaporan dan perubahan daftar",
+      "summary": "Simpan tenggat pelaporan setiap usaha dengan pengingat, pantau daftar nasional, dan cari apa yang diminta setiap negara."
+    },
+    "financeAgents": {
+      "navLabel": "Agen dan persetujuan",
+      "title": "Gunakan agen dan program terhubung dengan Keuangan",
+      "summary": "Setujui apa yang diusulkan sebuah program, hubungkan Xero, minta agen CFO bekerja, dan gunakan Keuangan dari Claude atau ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Saluran dan pesan",
+      "title": "Bicara dengan tim Anda di saluran dan pesan langsung",
+      "summary": "Buat dan ikuti saluran, kirim pesan langsung, balas di utas, dan pilih cara agen menanggapi."
+    },
+    "callsGuide": {
+      "navLabel": "Panggilan",
+      "title": "Mulai dan jawab panggilan",
+      "summary": "Telepon orang-orang dalam percakapan, jawab atau tolak panggilan, dan pilih Google Meet, Jitsi, atau Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Alur kerja",
+      "title": "Jalankan serangkaian langkah tetap dengan alur kerja",
+      "summary": "Gambar, uji, pasang, dan jalankan alur kerja di Nessie, mulai secara otomatis, dan perbaiki jalannya yang gagal."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Pekerjaan kelompok",
+      "title": "Kerjakan daftar dengan pekerjaan kelompok",
+      "summary": "Berikan model sebuah berkas atau daftar item, minta model mengerjakannya satu per satu, dan simpan setiap hasil."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "Email dan tanda tangan",
+      "title": "Siapkan alamat email perusahaan dan tanda tangan",
+      "summary": "Tambahkan alamat email tim, pilih siapa yang memakainya, dan beri email keluar tanda tangan perusahaan."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Nomor telepon",
+      "title": "Kelola nomor telepon, SMS, dan panggilan",
+      "summary": "Tambahkan nomor telepon bisnis, pilih siapa yang menjawab SMS dan panggilannya, dan periksa berapa biaya panggilan."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Formulir kontak",
+      "title": "Terima pesan dengan formulir kontak",
+      "summary": "Buat formulir kontak untuk situs web Anda dan baca pesan yang dikirim orang melaluinya."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Riset dengan DeepWater",
+      "title": "Teliti sebuah pertanyaan dengan DeepWater",
+      "summary": "Sepakati apa yang akan diteliti dengan DeepWater, ikuti kemajuannya, lalu baca laporannya dan periksa sumbernya di Dokumen."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Model AI dan biaya",
+      "title": "Pilih model AI dan lihat biayanya",
+      "summary": "Apa yang dijalankan dan berapa biaya setiap tingkat model, di mana model berjalan, siapa yang boleh memilih tingkat, serta memakai paket AI atau komputer Anda sendiri."
+    },
+    "connectionsGuide": {
+      "navLabel": "Koneksi dan alat",
+      "title": "Kelola koneksi, aplikasi, dan alat perusahaan",
+      "summary": "Untuk admin: lihat apa yang sudah dihubungkan perusahaan, kunci atau wajibkan aplikasi, dan pilih alat apa yang boleh dipakai agen."
+    },
+    "personalAssistant": {
+      "navLabel": "Asisten Pribadi",
+      "title": "Bekerja dengan Asisten Pribadi Anda",
+      "summary": "Minta asisten pribadi Anda mencari, menulis, menjadwalkan, dan menindaklanjuti hal-hal, sesuai izin Anda."
+    },
+    "teamsGuide": {
+      "navLabel": "Tim dan organisasi",
+      "title": "Kelola organisasi dan timnya",
+      "summary": "Buat dan ganti nama tim, atur logo, zona waktu, dan tema organisasi, gunakan alamat tim sendiri, dan hapus tim."
+    },
+    "securityGuide": {
+      "navLabel": "Keamanan",
+      "title": "Jaga akun dan tim Anda tetap aman",
+      "summary": "Kelola sesi, kunci akses, dan program yang dipasangkan, periksa log audit, dan atur pembagian dokumen lewat tautan."
+    },
+    "deepTestGuide": {
+      "navLabel": "Tinjauan keamanan DeepTest",
+      "title": "Jalankan tinjauan keamanan sebuah repositori",
+      "summary": "Verifikasi identitas Anda, tandatangani perjanjian, minta DeepTest meninjau sebuah repositori, dan baca temuannya."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Aplikasi desktop",
+      "title": "Gunakan Nessie Desktop di Mac atau PC Windows",
+      "summary": "Pasang aplikasi desktop Nessie, lihat apa yang ditambahkannya dibanding peramban, lalu perbarui, terapkan, atau hapus."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Hubungkan Google Workspace",
+      "summary": "Hubungkan akun Google Anda dan pilih apa yang boleh dilakukan agen di Gmail, Kalender, Meet, Kontak, Drive, Dokumen, Spreadsheet, dan Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Jawab pelanggan",
+      "title": "Jawab pelanggan dari satu kotak masuk",
+      "summary": "Pasang gelembung obrolan di situs web Anda, biarkan agen menjawab dari catatan Anda sendiri, lalu ambil alih percakapan dan balas di kotak masuk Klien."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Kirim pesan ke daftar kontak",
+      "title": "Kirim satu pesan ke daftar kontak",
+      "summary": "Tambahkan kontak ke daftar, tulis satu email, tinjau siapa yang akan menerimanya, kirim, dan periksa apa yang sudah terkirim."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Kirim buletin",
+      "title": "Kirim buletin pertama Anda",
+      "summary": "Siapkan pengirim dan formulir pendaftaran, desain email, uji, kirim, dan baca hasilnya."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Buat agen pertama Anda",
+      "title": "Buat agen pertama Anda dan beri pekerjaan",
+      "summary": "Buat agen, tambahkan ke saluran, minta satu hal, lalu baca jawabannya."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Jadwalkan agen",
+      "title": "Minta agen melakukan sesuatu sesuai jadwal",
+      "summary": "Minta agen memposting ringkasan setiap pagi hari kerja, uji sekali, dan temukan jalannya."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Setujui pekerjaan agen",
+      "title": "Buat agen bertanya sebelum bertindak",
+      "summary": "Biarkan agen menulis email yang hanya terkirim setelah Anda setujui, dan temukan keputusan Anda di masa lalu."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Agen situs",
+      "title": "Tambahkan agen situs ke situs web Anda",
+      "summary": "Siapkan asisten obrolan untuk situs Anda, pasang skripnya, atur siapa yang boleh memakainya, dan ajarkan prosedurnya."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Kirim faktur",
+      "title": "Kirim faktur pertama Anda dan catat pembayarannya",
+      "summary": "Siapkan usaha Anda, terbitkan dan kirim satu faktur lewat email, lalu catat uangnya saat masuk."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Simpan buku kas",
+      "title": "Simpan buku kas dan periksa terhadap bank",
+      "summary": "Tambahkan rekening, catat dua transaksi dengan kuitansi, lalu impor, cocokkan, dan tutup laporan bank."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Pakai Nessie dari Claude",
+      "title": "Pakai Nessie dari Claude",
+      "summary": "Hubungkan Claude ke Nessie, pilih apa yang boleh dilakukannya, tanyakan pekerjaan tim Anda, dan minta Claude membuat tiket."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Rencanakan pekerjaan di papan",
+      "title": "Rencanakan pekerjaan di papan dan serahkan tiket ke agen",
+      "summary": "Buat proyek dan papan, tambahkan tiga tiket, pindahkan satu, dan minta agen mengerjakan yang lain."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Bagikan dokumen Anda",
+      "title": "Simpan dokumen Anda di tempat tim dan agen dapat memakainya",
+      "summary": "Buat ruang bersama, tambahkan halaman dan berkas, izinkan rekan dan agen masuk, lalu ajukan pertanyaan."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Otomatiskan dengan alur kerja",
+      "title": "Otomatiskan rutinitas dengan alur kerja",
+      "summary": "Gambar alur kerja dua langkah yang membaca halaman web dan meminta agen meringkasnya, lalu uji dan jalankan."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Siapkan tim Anda",
+      "title": "Siapkan tim Anda dan undang orang",
+      "summary": "Beri nama tim Anda, berikan gambar, undang dua rekan, dan atur profil Anda sendiri."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Mulai saluran",
+      "title": "Mulai saluran, bicara, dan telepon",
+      "summary": "Buat saluran, tambahkan orang, balas di utas, kirim pesan langsung, dan mulai panggilan."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Model dan biaya",
+      "title": "Pilih tingkat model AI dan kendalikan biaya",
+      "summary": "Bandingkan tingkat model, batasi yang mahal, atur tingkat untuk agen, dan lihat apa yang sudah dipakai."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Hubungkan komputer",
+      "title": "Hubungkan Nessie Computer dan biarkan agen memakainya",
+      "summary": "Pasang Nessie Computer di Mac atau PC Windows, biarkan satu agen memakainya, dan lihat berkas yang disusun agen di sana."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Tulis kode untuk tiket dengan agen",
+      "title": "Minta agen menulis kode untuk sebuah tiket",
+      "summary": "Tulis tiket, minta agen memulai sesi pemrograman di komputer Anda, ikuti jalannya, dan tinjau pull request-nya."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Jalankan model AI Anda sendiri",
+      "title": "Jalankan agen dengan model di komputer Anda sendiri",
+      "summary": "Jalankan model kecil dengan Ollama di komputer Anda sendiri, pilih untuk satu agen, dan periksa bahwa komputer Anda yang menulis jawabannya."
     }
   }
 }

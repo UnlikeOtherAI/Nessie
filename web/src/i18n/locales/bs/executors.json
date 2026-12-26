@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Pisanja idu u kopiju, a promovišu ih samo ljudi",
       "draft": "Agent nikad ne piše u vaše datoteke. <code>file.write</code> kreira ograničeno copy-on-write stablo unutar sopstvenog direktorijuma stanja Nessie Computera, vezano za pokretanje, a kasnija čitanja i navođenja za to pokretanje vide nacrt. Rad u gostu, uključujući sesije programiranja, koristi isti copy-on-write privremeni prostor.",
-      "promote": "Primjena nacrta na pravi radni prostor je jedna operacija — <code>workspace.promote</code> — i to je jedini upis na host u sistemu. Nema šeme okrenute modelu uopšte: nijedan agent, nijedan asistent i nijedna putanja koju dostavi pozivalac ne mogu nacrt pretvoriti u upis na host. Umjesto toga, osoba otvara <strong>Vaši pregledani nacrti</strong>, pritisne <strong>Pregledaj promociju</strong> i potvrđuje svojom trenutnom lozinkom. Server tada ponovo provjerava potvrđeni digest pregleda, digest manifesta, pokretanje porijekla, korisnika i agenta, reviziju ovlašćenja, dozvolu operacije i aktivnu lokalnu politiku prije nego što kreira komandu. Na mašini, Nessie Computer sam ponovo gradi manifest i odbija digest koji se promijenio — tako izmjena napravljena nakon pregleda ne može proći na odobrenju pregleda.",
+      "promote": "Primjena nacrta na stvarni radni prostor je jedna radnja, <code>workspace.promote</code>, i to je jedini upis na računar u sistemu. Za model nema nikakvu shemu: nijedan agent, asistent ni putanja koju zadaje pozivalac ne mogu nacrt pretvoriti u upis na računar. Umjesto toga, osoba otvara <strong>Vaši pregledani nacrti</strong>, pritisne <strong>Pregledaj i primijeni</strong> i potvrđuje svojom trenutnom lozinkom. Server zatim ponovo provjerava potvrđeni digest pregleda, digest manifesta, izvorni rad, korisnika i agenta, reviziju ovlaštenja, odobrenje radnje i aktivnu lokalnu politiku, prije nego što napravi naredbu. Na računaru Nessie Computer sam ponovo gradi manifest i odbija digest koji se promijenio, pa izmjena napravljena nakon pregleda ne može proći na osnovu odobrenja tog pregleda.",
       "apply": "Sama primjena je zasnovana na deskriptorima i bilježi se u dnevnik. Nativni pomoćnik prima korijen radnog prostora i nacrt kao već otvorene deskriptore direktorijuma, nikad kao putanje; provjerava svaku komponentu operacijama bez praćenja linkova, odbija simboličke linkove, tvrde linkove, specijalne datoteke i prelaske montiranja, i vodi dnevnik sve-ili-oporavi tako da pad ili završi provjereni manifest ili vrati originalno prije nego što išta drugo radi."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Šta operater dodjeljuje i kako to ponovo oduzima",
       "exact": "Dozvola za korištenje računara nije jedan prekidač. Agent može pozvati operaciju samo kad ima dodjelu za taj <em>tačni</em> računar i tu <em>tačnu</em> operaciju, <em>i</em> opšta logička politika alata to dozvoljava, <em>i</em> obim pokretanja se podudara, <em>i</em> lokalna politika same mašine to dopušta. Dodjela operacije jednom računaru prema tome ne ovlašćuje ništa na drugom, i ništa ne dopire dalje od onoga što vlasnik mašine dozvoljava na njoj.",
       "immediate": "Pristup agenta i dijeljenje oba stupaju na snagu odmah na samoj stranici, bez nastavka odobrenja, traženja lozinke ili koraka ponovne provjere identiteta. Na kartici <strong>Agenti</strong> računara, menadžer direktno uključuje ili isključuje pristup agenta mašini; na <strong>Ljudi</strong> daje osobi Može koristiti ili Admin, ili proširuje korištenje na projekat ili na sve u trenutnom timu, na isti način. U vašem vlastitom razgovoru s asistentom — samo tamo, nikad na zajedničkom kanalu, zakazanom poslu ili u tuđem pokretanju agenta — asistent umjesto toga može pripremiti promjenu pristupa agenta ili dodjele, što objavljuje karticu za potvrdu u tom razgovoru; ništa se ne mijenja dok na njoj ne pritisnete Dozvoli pristup, a tekst u razgovoru nikad nije potvrda.",
-      "password": "Dvije promjene i dalje zahtijevaju da ponovo unesete svoju trenutnu lozinku u trenutku potvrde: dodjela koju je pripremio asistent, a koja daje mašinu osobi, a ne agentu; i stalna politika koja kolegama dozvoljava da pokreću komande na njoj kao njen vlasnik, politika rada na tiketima bez nadzora. Prekid veze ili uklanjanje mašine namjerno ne traže nijednu, jer se prekidač za hitno zaustavljanje ne smije učiniti težim za dohvatanje od onoga što zaustavlja. Promocija pregledanog nacrta to uvijek traži. Revizijski trag bilježi osobu koja je djelovala i uključenost asistenta zasebno.",
+      "password": "Dvije promjene i dalje zahtijevaju da ponovo unesete svoju trenutnu lozinku u trenutku potvrde: dodjela koju priprema asistent, a koja daje računar osobi, a ne agentu, i promocija pregledanog nacrta. Odspajanje ili uklanjanje računara namjerno ne traži nijedno, jer prekidač za hitno gašenje nikada ne smije biti teži za korištenje od onoga što zaustavlja. Revizijski zapis bilježi osobu koja djeluje i uključenost asistenta odvojeno.",
       "states": "Računar prolazi kroz mali, eksplicitan skup stanja:",
       "lifecycle": "Otvorite <strong>Isključi ili ukloni</strong> na stranici računara. Upotrijebite <strong>Za sada isključi</strong> da zaustavite novi rad i <strong>Uključi</strong> da nastavite. <strong>Odspoji</strong> završava uparivanje. <strong>Ukloni iz Nessieja</strong> uklanja i računar sa spiska. Ako ste ga pauzirali na računaru, nastavite ga tamo."
     }
@@ -258,6 +258,46 @@
       "Otvorite red za <strong>Pregled</strong>, status veze računara i ono što može raditi. Upotrijebite <strong>Sesije</strong> u zaglavlju da pronađete sesije na svojim računarima.",
       "Za računare projekta otvorite <strong>Postavke</strong> tog projekta › <strong>Računari</strong>. Ako promjena lokalne fascikle treba vaše odobrenje, upotrijebite <strong>Pregledaj izmjene</strong> iznad spiska.",
       "<strong>Na mreži</strong> znači da je mašina povezana. Provjerite <strong>Ljudi</strong> i <strong>Agenti</strong> na stranici računara za pristup. Ako je mašina <strong>Van mreže</strong> ili <strong>Isključena</strong>, slijedite <recovery>Vratite računar na mrežu</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Provjerite i preimenujte računar",
+    "text": [
+      "Svaki računar ima svoju stranicu sa karticama <strong>Pregled</strong>, <strong>Agenti</strong>, <strong>Ljudi</strong>, <strong>Sesije</strong> i <strong>Aktivnost</strong>, i <strong>Sinhronizacija</strong> kada možete vidjeti sinhronizaciju dokumenata. Na vrhu stranice piše da li je računar na mreži, njegov operativni sistem, kada je posljednji put viđen i kako ga možete koristiti."
+    ],
+    "steps": [
+      "Otvorite računar iz <strong>Računari</strong>.",
+      "Da ga preimenujete, pritisnite ime na vrhu stranice, upišite novo ime i potvrdite. Samo administratori računara ga mogu preimenovati.",
+      "Pročitajte <strong>Upravo sada</strong> na kartici <strong>Pregled</strong>: status računara i koliko sesija radi. <strong>Pogledaj sesije</strong> ih otvara.",
+      "Pročitajte <strong>Postavljeno u Nessie</strong> da vidite ime, <strong>Agenti koji ga smiju koristiti</strong> i <strong>Ko ga može koristiti</strong>. Administratori ih mogu promijeniti sa <strong>Izaberi agente</strong> i <strong>Promijeni</strong>.",
+      "Pročitajte dio pod naslovom <strong>Postavljeno na</strong> i imenom računara da vidite šta je dozvoljeno na samom uređaju: <strong>Fascikle koje agenti smiju čitati</strong>, <strong>Programi koje agenti smiju pokretati (alati za komandnu liniju)</strong>, <strong>Aplikacije koje agenti smiju koristiti</strong> i <strong>AI koji radi na ovom računaru</strong>. Ovo mijenjate u Nessie Computer na tom uređaju, a ne u Nessie, i samo administratori računara vide spiskove."
+    ],
+    "after": [
+      "U Nessie Desktop, računar koji koristite nudi i <strong>Pokreni ili zaustavi Nessie Computer na ovom uređaju</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Pogledajte šta je računar radio",
+    "steps": [
+      "Otvorite računar i izaberite <strong>Aktivnost</strong>.",
+      "Pod <strong>Čeka vaše odobrenje</strong>, izaberite <strong>Pregledaj izmjene</strong> da pogledate izmjene koje je agent napravio na kopiji jedne od vaših fascikli. Vaše stvarne datoteke ostaju iste dok ih ne odobrite.",
+      "Pod <strong>Nedavno</strong>, što vide administratori računara, pročitajte šta se pokretalo: <strong>Pregledač u vašem Chromeu</strong>, <strong>Sesija kodiranja</strong> ili <strong>Rad u kopijama fascikli</strong>, i da li se pokreće, radi, završeno je, nije uspjelo, izgubilo vezu ili treba provjeru.",
+      "Izaberite <strong>Otvori razgovor</strong> da vidite gdje je rad zatražen."
+    ]
+  },
+  "localApps": {
+    "title": "Koristite lokalne aplikacije na računaru",
+    "text": [
+      "Lokalne aplikacije su drugi programi na računaru koji agentima nude alate, na primjer Kelpie, T3 Code i serveri alata već postavljeni za Claude Code ili Codex koji rade na samom uređaju. Na novopovezanom timu svaka instalirana lokalna aplikacija je uključena dok je neko ne isključi. Tim povezan ranije zadržava samo ono što mu je vlasnik naveo. Računar nudi najviše osam."
+    ],
+    "steps": [
+      "U Nessie Computer na uređaju otvorite <strong>Pristup</strong> › <strong>Lokalne aplikacije</strong> i isključite sve što agenti ne bi smjeli koristiti.",
+      "U Nessie, administratori na <strong>Pregledu</strong> računara vide koje su lokalne aplikacije dostupne, a koje nisu instalirane ili nisu uspjele da se pokrenu.",
+      "U razgovoru izaberite <strong>Pokreni na računaru</strong>. Izaberite <strong>Agent</strong>, postavite <strong>Šta smije raditi</strong> na <strong>Lokalne aplikacije na ovom računaru</strong>, izaberite <strong>Računar</strong>, napišite <strong>Uputstvo</strong> i izaberite <strong>Pokreni rad računara</strong>.",
+      "Dok agent ima lokalne aplikacije, polje za poruke prikazuje ime računara i vrijeme kada one završavaju. Izaberite <strong>Završi</strong> da zaustavite ranije."
+    ],
+    "after": [
+      "Agent zadržava lokalne aplikacije za vaše kasnije poruke u tom razgovoru. To prestaje kada izaberete <strong>Završi</strong>, nakon dva sata bez korištenja ili dvanaest sati ukupno, ili kada se računar isključi ili odspoji, ili kada se vaš pristup ukine. Samo osoba koja ju je pokrenula vidi <strong>Završi</strong>. Postavke samog programa ostaju na računaru, a Nessie prima samo ime aplikacije."
     ]
   }
 }

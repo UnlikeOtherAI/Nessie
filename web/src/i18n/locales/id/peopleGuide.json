@@ -56,7 +56,7 @@
       "title": "Lokasinya",
       "items": [
         "<strong>Admin</strong> di bilah kiri → <strong>Orang</strong>.",
-        "<strong>Admin</strong> → <strong>Ringkasan</strong>: saat ada undangan menunggu, barisnya membuka Orang pada <strong>Undangan tertunda</strong>."
+        "<strong>Admin</strong> → <strong>Orang</strong> → <strong>Ikhtisar</strong> di bawah <strong>Orang dan organisasi</strong>: jika ada undangan yang menunggu, barisnya membuka Orang di <strong>Undangan tertunda</strong>."
       ],
       "after": [
         "Halaman selalu menampilkan tim tempat Anda bekerja. Untuk melihat orang dari tim lain, pindah ke tim itu dengan pengganti tim, lalu buka Orang lagi."
@@ -142,6 +142,8 @@
       "items": [
         "<strong>Pemilik</strong> dan <strong>Admin</strong> adalah peran pengelolaan. Pemilik dan admin organisasi dapat mengelola organisasi dan, untuk penagihan ter-host, mengelola pembayarannya. Peran pengelolaan tim berlaku untuk tim tersebut.",
         "<strong>Anggota</strong> adalah peran biasa bagi seseorang yang bekerja dalam tim. <strong>Penonton</strong>, jika ditawarkan, memberikan akses yang lebih terbatas.",
+        "Pemilik dan admin organisasi memiliki izin pengelolaan yang sama. Hanya pemilik yang dapat <handOver>menyerahkan kepemilikan</handOver>. Pemilik tidak dapat dikeluarkan, dinonaktifkan, atau diberi peran lain dengan cara biasa.",
+        "<strong>Tamu</strong> adalah seseorang dari luar tim yang hanya bekerja di proyek tertentu yang dipilih. Lihat <guests>Undang tamu</guests>.",
         "Tim <strong>Seluruh organisasi</strong> mencakup semua orang dalam organisasi, termasuk anggota di masa depan. Pemilik dan adminnya berasal dari organisasi, sehingga Orang tidak memiliki daftar keanggotaan terpisah untuk tim tersebut."
       ],
       "after": [
@@ -377,8 +379,95 @@
     },
     "enterprise": {
       "title": "Gunakan alamat tim sendiri",
+      "text": [
+        "Pemilik dan admin organisasi dapat mengarahkan domain yang mereka miliki ke satu tim, pada Nessie yang memasukkan orang dengan UnlikeOtherAI. Lihat <ownAddress>Gunakan alamat tim Anda sendiri</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Masalah saat masuk",
+      "text": [
+        "Ketika Nessie mengeluarkan Anda atau tidak mengizinkan Anda masuk, pesannya menjelaskan alasannya."
+      ],
+      "terms": [
+        {
+          "term": "Perangkat ini sudah keluar",
+          "meaning": "Seseorang mengakhiri sesi ini, mungkin Anda dari perangkat lain. Masuk lagi. Lihat <sessions>Keluarkan perangkat</sessions>."
+        },
+        {
+          "term": "Akses Anda ke tim ini tidak dapat dikonfirmasi",
+          "meaning": "Layanan masuk tidak dapat mengonfirmasi akses Anda. Masuk lagi."
+        },
+        {
+          "term": "Akses Anda ke organisasi ini sudah dimatikan",
+          "meaning": "Minta salah satu pemilik atau admin untuk menyalakannya kembali, atau masuk dengan akun lain."
+        },
+        {
+          "term": "Bukan lagi anggota organisasi ini",
+          "meaning": "Layanan masuk Anda tidak lagi mencantumkan Anda sebagai anggota. Minta pemilik atau admin organisasi."
+        },
+        {
+          "term": "Login dibatalkan, atau Login kedaluwarsa",
+          "meaning": "Mulai login lagi."
+        },
+        {
+          "term": "Akses ke tim ini belum diberikan",
+          "meaning": "Minta administrator tim."
+        },
+        {
+          "term": "Kami tidak dapat memeriksa akses tim sekarang, atau layanan masuk tidak merespons",
+          "meaning": "Tunggu sebentar lalu coba lagi."
+        },
+        {
+          "term": "Tim ini memerlukan verifikasi masuk lain",
+          "meaning": "Masuk lagi untuk tim itu."
+        },
+        {
+          "term": "Tidak lagi masuk di perangkat ini",
+          "meaning": "Tambahkan akun lagi dengan <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Jika pesannya menyatakan bahwa aplikasi tidak dapat menyelesaikan login organisasi Anda, buka tautan login organisasi Anda di peramban web."
+      ]
+    },
+    "approval": {
+      "title": "Undangan yang menunggu persetujuan",
+      "text": [
+        "Beberapa organisasi mewajibkan admin menyetujui undangan. Undangan itu kemudian menampilkan <strong>Menunggu admin organisasi menyetujuinya.</strong> dan tidak dapat dikirim ulang atau dibatalkan dari Nessie.",
+        "Persetujuan diberikan di penyedia login Anda, bukan di Nessie. Halaman <strong>Ikhtisar</strong> menampilkan berapa undangan yang menunggunya."
+      ]
+    },
+    "handOver": {
+      "title": "Serahkan kepemilikan",
+      "text": [
+        "Hanya pemilik yang dapat melakukan ini, dan hanya kepada orang yang aktif."
+      ],
       "steps": [
-        "Di Admin → Enterprise, simpan domain, tambahkan data DNS yang ditampilkan, lalu uji DNS. Alamat tim semula tetap berfungsi."
+        "Buka <strong>Admin</strong> → <strong>Orang</strong> → <strong>Semua di organisasi</strong>.",
+        "Buka orang yang akan menjadi pemilik dan tekan <strong>Serahkan kepemilikan</strong>.",
+        "Baca pertanyaannya lalu tekan <strong>Serahkan kepemilikan</strong> sekali lagi."
+      ],
+      "after": [
+        "Orang itu menjadi pemilik organisasi. Anda menjadi <strong>Admin</strong> dan tetap memiliki akses pengelolaan yang sama."
+      ]
+    },
+    "notConnected": {
+      "title": "Tim yang tidak terhubung",
+      "text": [
+        "Jika sebuah tim tidak lagi tertaut ke penyedia login Anda, anggotanya tidak dapat didaftar dan tim itu tidak dapat dibuka. Masuk lagi tidak membantu.",
+        "Tidak ada tombol di Nessie untuk menghubungkannya kembali. Seorang administrator harus membuat ulang tim di penyedia login Anda."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Kelola akses otomatis",
+      "items": [
+        "Matikan <strong>Tambahkan orang secara otomatis</strong> untuk menjeda semua domain sekaligus. Konfirmasi dengan <strong>Jeda penambahan orang</strong>.",
+        "Sebuah domain menampilkan <strong>Menunggu DNS</strong>, <strong>Terverifikasi — belum aktif</strong>, <strong>Aktif</strong>, <strong>Dijeda</strong> atau <strong>Dilepas</strong>. Penyedia email pribadi tidak dapat digunakan, dan setiap subdomain diverifikasi secara terpisah.",
+        "Jika catatan DNS tidak lagi berfungsi, tekan <strong>Terbitkan catatan baru</strong>.",
+        "Tekan <strong>Tambahkan orang yang sudah ada di sini</strong> untuk menambahkan orang yang cocok dan sudah bergabung sebelumnya. Jalannya menampilkan berapa orang yang diperiksa, cocok, ditambahkan, sudah memiliki akses, atau gagal. <strong>Hentikan penambahan</strong> mengakhirinya dan <strong>Jalankan lagi</strong> mengulanginya.",
+        "Jika penyedia login Anda tidak lagi menerima administrator yang mengatur sebuah domain, tekan <strong>Otorisasi ulang</strong> lalu nama timnya.",
+        "<strong>Hapus domain</strong> menghentikan aturan. Orang-orang tetap memiliki aksesnya, dan Anda dapat menambahkan domain itu lagi.",
+        "Admin satu tim dapat menyalakan <strong>Tambahkan orang dari domain ini ke tim ini</strong>."
       ]
     }
   }

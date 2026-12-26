@@ -150,5 +150,89 @@
     "text": [
       "Má deir dialóg cruthaithe go bhfuil an t-iarratas ag fanacht le toradh, úsáid <strong>Retry</strong> sa dialóg sin. Seiceálann Nessie an t-iarratas céanna agus coinníonn sé a shonraí faoi ghlas go dtí go mbíonn an toradh ar eolas aige. Fan leis an toradh bunaidh sula dtosaíonn tú taifead nua."
     ]
+  },
+  "importSpreadsheet": {
+    "title": "Iompórtáil teagmhálaithe ó scarbhileog",
+    "text": [
+      "Úsáid seo le haghaidh liosta a choinníonn tú cheana i scarbhileog. Teastaíonn taifid custaiméirí socraithe don fhoireann roghnaithe."
+    ],
+    "steps": [
+      "Oscail <strong>Add contacts</strong>, roghnaigh <strong>Import</strong> agus ansin <strong>File</strong>. Uaslódáil comhad CSV, XLSX, XLS nó ODS le sraith ceannteideal, nó roghnaigh <strong>Úsáid scarbhileog a sábhaladh i Documents</strong>, aimsigh é agus roghnaigh é. Léitear scarbhileog shábháilte mar a bhí sí nuair a sábháladh í; ní áirítear eagarthóireachtaí ina dhiaidh sin.",
+      "Mura féidir le Nessie a rá cad a choinníonn na colúin, iarrann sé ort <strong>Say what each column holds.</strong> Roghnaigh réimse, <strong>Leave out</strong> nó <strong>A new detail…</strong> do gach colún. Ní mór ainm a bheith i gcolún amháin. Úsáid <strong>Change worksheet or header row</strong> má léigh sé an ceann mícheart.",
+      "Athbhreithnigh na daoine a fuarthas. Bain tic de dhuine ar bith nach dteastaíonn uait, cuardaigh le <strong>Find in these people</strong>, agus oscail <strong>Show them</strong> chun na sraitheanna nach féidir a chur leis a fheiceáil, mar shampla seoladh ríomhphoist mícheart nó uimhir ghutháin gan a cód tíre. Filleann <strong>Change</strong> in aice leis na colúin ar an mapáil.",
+      "Roghnaigh liosta faoi <strong>Add to list</strong> más maith leat, ansin brúigh <strong>Add … contacts</strong>. Ní chuirtear daoine atá i do theagmhálaithe cheana leis arís, ach cuirtear leis an liosta iad fós.",
+      "Nuair a chríochnaíonn sé, liostálann <strong>See which</strong> cad a tharla do gach sraith. Taispeánann <strong>Open person</strong> an taifead, triailann <strong>Replay this row</strong> sraith éiginnte arís, agus sábhálann <strong>Download issues CSV</strong> na sraitheanna a bhí fadhbanna acu."
+    ],
+    "after": [
+      "Glacann iompórtáil amháin comhad suas le 8 MB, 10,000 sraith, 100 colún agus 20 scarbhileog oibre.",
+      "Má dhúnann tú an dialóg agus an iompórtáil ar siúl, cuireann sé an iompórtáil ar sos. Oscail <strong>Add contacts</strong> arís chun <strong>Resume import</strong> nó <strong>Leave the rest out</strong>. Scriostar na sraitheanna a stáigeáil tú nuair a chríochnaíonn an iompórtáil nó a cealaítear í, nó tar éis 24 uair an chloig.",
+      "B’fhéidir go bhfuil taifead ann cheana do shraith éiginnte. Seiceáil do CRM sula n-iompórtálann tú arís í.",
+      "Má caithfidh an CRM sonraí nua a cheadú ar dtús, ní scríobhtar aon rud go n-aontaíonn tú leis ansin agus go dtriailleann tú arís.",
+      "Is féidir iompórtálacha a sheoladh freisin tríd an <api>API</api>, a oibríonn mar tusa, le do chead féin agus leis na céimeanna agus na teorainneacha céanna. Is féidir le <connect>aip AI nasctha</connect> ceann a rith freisin."
+    ]
+  },
+  "peopleList": {
+    "title": "Aimsigh daoine sa liosta",
+    "text": [
+      "Taispeánann <strong>Clients</strong> › <strong>Contacts</strong> › <strong>Daoine</strong> gach duine a <strong>Ainm</strong>, a <strong>Channels</strong>, a <strong>Lifecycle stage</strong>, a <strong>Ríomhphost</strong>, a <strong>Phone</strong> agus cé mhéad comhrá atá <strong>Open</strong>."
+    ],
+    "items": [
+      "Breathnaíonn <strong>Search people</strong> ar ainmneacha, seoltaí ríomhphoist agus uimhreacha gutháin. Tá sé i bhfolach agus tú ag scagadh de réir céime.",
+      "Le níos mó ná foireann amháin, roghnaigh foireann nó <strong>Gach foireann</strong>. Laistigh d’fhoireann amháin, cúngaíonn <strong>All lifecycle stages</strong> an liosta go céim amháin.",
+      "Liostáiltear teagmhálaithe nach bhfuil sa CRM agat fós ar dtús, agus ansin iad siúd <strong>In your CRM</strong>. Osclaíonn <strong>Show all</strong> na cinn eile.",
+      "Nuair a thaispeánann an liosta cuntas amháin, ainmníonn sliseanna <strong>Reached through</strong> é.",
+      "Tá <strong>Add to list</strong> ag gach sraith. Tá <strong>Add contacts</strong> agus <strong>Deleted</strong> ar an leathanach."
+    ]
+  },
+  "customFields": {
+    "title": "Cuir réimsí saincheaptha leis",
+    "text": [
+      "Coinníonn réimsí saincheaptha an rud nach gcoinníonn an taifead caighdeánach, mar shampla uimhir ballraíochta nó dáta conartha. Oscail <strong>Fields</strong> ag barr <strong>Daoine</strong>, <strong>Businesses</strong> nó <strong>Suímh</strong>. Is féidir le húinéirí agus riarthóirí foirne amháin iad a chur leis nó a athrú."
+    ],
+    "steps": [
+      "Brúigh <strong>Add field</strong>, tabhair <strong>Ainm</strong> dó agus roghnaigh <strong>Type</strong>, mar shampla <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Yes / no</strong>, <strong>Choice from a list</strong> nó <strong>Link to a record</strong>.",
+      "Le liosta roghanna, cuir leo le <strong>Add choice</strong>. Cas air <strong>Is féidir níos mó ná luach amháin a shealbhú</strong> má theastaíonn roinnt luachanna ó thaifead amháin.",
+      "Cuir <strong>Help text</strong> leis chun an réimse a mhíniú don duine a líonann isteach é, ansin brúigh <strong>Save</strong>."
+    ],
+    "after": [
+      "Ní féidir cineál réimse a athrú tar éis é a chruthú, agus ní féidir roghanna atá ann cheana a bhaint. Folaíonn <strong>Archive</strong> réimse; fanann a luachanna i stair an CRM. Bainistíonn an CRM roinnt réimsí agus níl iad ar fáil ach le léamh."
+    ]
+  },
+  "crmStages": {
+    "title": "Athraigh céimeanna saoil ar thaifid",
+    "text": [
+      "Is le do CRM féin na céimeanna ar thaifead duine. Tá siad ar leith ó na céimeanna díolacháin a úsáideann an Bosca Isteach agus an Bosca Amach, a dtugtar cur síos orthu i <clients>treoir Clients</clients>."
+    ],
+    "steps": [
+      "Oscail an rogha <strong>Lifecycle stage</strong> ar thaifead agus roghnaigh <strong>Edit those lifecycle stages</strong>, má thairgtear duit é.",
+      "Athainmnigh céim, roghnaigh a deilbhín agus a dath, bain í, nó brúigh <strong>Cuir céim leis</strong>. Is féidir suas le 30 a bheith ann.",
+      "Sábhálfar d’athruithe de réir mar a dhéanann tú iad. Fanann céimeanna a baineadh ar thaifid stairiúla."
+    ]
+  },
+  "mergeUnlinked": {
+    "title": "Cumaisc teagmháil nach bhfuil sa CRM fós",
+    "text": [
+      "Nuair a scríobh duine ó sheoladh nó uimhir nua, is féidir leat an teagmháil sin a nascadh leis an gceann a bhfuil agat cheana, sula gcruthaíonn tú taifead nó gan taifead a chruthú."
+    ],
+    "steps": [
+      "Oscail <strong>Not in your CRM yet</strong> agus brúigh <strong>Link</strong> chun an teagmháil a oscailt. Is féidir leat <strong>Link to a person</strong> nó <strong>Create a person</strong> a dhéanamh ansin freisin.",
+      "Faoi <strong>Emails and numbers</strong>, brúigh <strong>Merge into…</strong> agus cuardaigh de réir ainm, seoladh nó uimhreach don teagmháil atá ar an duine céanna.",
+      "Roghnaigh <strong>Keep this contact</strong> nó <strong>Keep this record</strong>. Cuir tic le <strong>Cumasc na taifid i DeepCRM freisin</strong> má tá taifead ag an mbeirt agus gur mian leat iad a nascadh, ansin brúigh <strong>Merge</strong>."
+    ],
+    "after": [
+      "Cuireann <strong>Unmerge</strong> cumasc ar ais. Taispeánann stair na teagmhála cad a cumasc. Ní féidir ach le bainisteoir gach cainéil a tháinig na teagmhálaithe tríd iad a chumasc.",
+      "Chun seoladh nó uimhir amháin a scaradh amach, oscail a roghchlár agus roghnaigh <strong>Move to a new contact</strong>."
+    ]
+  },
+  "directories": {
+    "title": "Brabhsáil cineálacha taifead eile",
+    "text": [
+      "B’fhéidir go gcoinníonn do CRM cineálacha taifead eile seachas daoine, gnólachtaí agus suímh. Braitheann na cineálacha atá ann ar CRM na foirne."
+    ],
+    "steps": [
+      "Oscail taifead, téigh go <strong>Details</strong> agus brúigh <strong>Open record directory</strong>. Is féidir le riarthóirí <strong>Fields</strong> a oscailt freisin, ansin <strong>Custom data</strong> agus <strong>Record types</strong>, agus cineál a roghnú.",
+      "Úsáid <strong>Cuardaigh taifid</strong> chun ceann a aimsiú, nó <strong>Create record</strong> chun ceann a chur leis.",
+      "Faoi <strong>Show records</strong>, athraigh idir taifid <strong>Active</strong> agus <strong>Deleted</strong>."
+    ]
   }
 }

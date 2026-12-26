@@ -10,17 +10,22 @@
     "access": "UOA muss die signierte Konfiguration und die öffentlichen Schlüssel der API über HTTPS an einer öffentlichen Adresse abrufen können. Hat die API nur eine private Adresse, teste die Dienste einzeln und sag mir, was die Anmeldung verhindert."
   },
   "needs": {
-    "heading": "Nessie auf dem eigenen Rechner betreiben",
-    "intro": "Um einen Computer mit einem bestehenden Team zu verbinden, <computers>installieren Sie Nessie Computer</computers>. Um die gesamte Plattform zu betreiben, folgen Sie den Schritten unten.",
-    "open": "Sobald die Dienste bereit sind, öffnen Sie <app>Nessie</app> auf diesem Rechner. Erstellen Sie über den privaten Einrichtungslink der API das erste Inhaberkonto. Machen Sie diese lokale Installation nicht über das öffentliche Internet erreichbar.",
+    "heading": "Nessie auf Ihrem eigenen Computer installieren",
+    "intro": "Dies betreibt die ganze Plattform auf einem Rechner, den Sie an diesem Rechner nutzen. Um stattdessen einen Computer mit einem bestehenden Team zu verbinden, <computers>installieren Sie Nessie Computer</computers>. Sie brauchen:",
+    "open": "Öffnen Sie <app>Nessie</app> auf diesem Rechner. Um das erste Konto anzulegen, öffnen Sie den einmaligen Einrichtungslink im privaten Protokoll. Halten Sie diese Installation vom öffentlichen Internet fern. Das Protokoll liegt unter:",
     "production": "Bereitstellung auf einem Server",
     "items": [
       "<strong>PostgreSQL mit <code>pgvector</code>.</strong> Nicht optional und nicht ersetzbar: Die Migrationen führen <code>CREATE EXTENSION vector</code> aus und erstellen Spalten vom Typ <code>vector(1024)</code>. In der Produktion läuft <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 und pnpm.</strong> Alle Dockerfiles in <code>infrastructure/docker/</code> basieren auf <code>node:22-slim</code>, und das Repository legt den Paketmanager in der obersten <code>package.json</code> fest (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 oder 24 und pnpm.</strong> Jedes Dockerfile in <code>infrastructure/docker/</code> baut auf <code>node:22-slim</code> auf, und das Repository legt seinen Paketmanager in der Root-<code>package.json</code> fest (<code>pnpm@10.22.0</code>).",
       "<strong>Ein OpenAI-kompatibler Modell-Endpunkt und ein zugehöriger Schlüssel.</strong> Sowohl Agenten als auch Einbettungen verwenden ihn. Siehe unten „Inferenz konfigurieren“.",
       "<strong>S3-kompatibler Objektspeicher</strong> für alle Deployments außer der lokalen Entwicklungsumgebung. Uploads auf eine lokale Festplatte werden außerhalb des Modus <code>local</code> abgelehnt. Der Start schlägt dann fehl, statt mit Einschränkungen fortzufahren – siehe „Ein Rechner oder eine verwaltete Cloud“."
     ],
-    "tooling": "Für den weiter unten beschriebenen Containerbetrieb benötigen Sie Docker und einen Reverse-Proxy. Für alles, was aus dem Internet erreichbar ist, brauchen Sie außerdem eine Domain und TLS."
+    "tooling": "Für den weiter unten beschriebenen Containerbetrieb benötigen Sie Docker und einen Reverse-Proxy. Für alles, was aus dem Internet erreichbar ist, brauchen Sie außerdem eine Domain und TLS.",
+    "ports": "Die Ports 5454 und 5455 müssen frei sein, oder setzen Sie <code>NESSIE_API_PORT</code> und <code>NESSIE_ADMIN_PORT</code> auf zwei andere freie Ports und verwenden Sie die Adresse, die das Skript ausgibt. Führen Sie es als gewöhnlicher Benutzer aus, nicht als root, und jedes Mal als derselbe Benutzer. Verwenden Sie einen frischen Checkout und ein Terminal, das keine Zugangsdaten aus einer anderen Installation enthält. Sie brauchen kein GitHub-Konto und kein Remember-Konto.",
+    "run": "Klonen Sie das Repository und führen Sie das Installationsskript aus. Es installiert die festgelegten Pakete, baut Nessie, startet PostgreSQL in Docker, richtet die Datenbank ein und startet die App. Lassen Sie das Terminal offen:",
+    "ready": "Warten Sie auf die Meldung, dass Nessie bereit ist. Prüfen Sie es dann aus einem zweiten Terminal. Eine funktionierende Installation antwortet mit <code>\"ready\":true</code>. Das prüft Nessie und seine Datenbank, nicht ein Modell oder einen anderen Dienst, den Sie anschließen:",
+    "owner": "Legen Sie das Eigentümerkonto mit Ihrer eigenen E-Mail-Adresse und einem Passwort an, das Sie nirgends sonst verwenden. Teilen Sie den Link oder das Protokoll nie. Ist der Link abgelaufen, beenden Sie die App und starten Sie sie neu, um einen neuen zu erhalten.",
+    "failed": "Bricht das Skript ab, bevor Nessie bereit ist, lesen Sie dasselbe Protokoll."
   },
   "components": {
     "heading": "Die Komponenten und ihr Zusammenspiel",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Inferenz konfigurieren",
     "chat": "Der Chat ist OpenAI-kompatibel. <code>NESSIE_MODEL_BASE_URL</code> gibt den Endpunkt an, <code>NESSIE_MODEL_API_KEY</code> den Bearer-Schlüssel und <code>NESSIE_MODEL_PROVIDER</code> den Adapter. Nessie enthält Adapter für <code>openai</code>, <code>kimi</code> und <code>deepseek</code>; alle anderen Anbieter werden über den generischen OpenAI-kompatiblen Connector erreicht. <code>NESSIE_MODEL_NAME</code> legt das Standardmodell des Deployments fest. Die individuelle Modellauswahl eines Agenten hat weiterhin Vorrang.",
-    "embeddings": "<strong>Einbettungen werden getrennt weitergeleitet</strong>, da der Chat-Anbieter sie möglicherweise gar nicht bereitstellt – DeepSeek hat beispielsweise keinen Einbettungs-Endpunkt. Jedes nicht gesetzte Feld <code>NESSIE_EMBEDDING_*</code> übernimmt den Chat-Anbieter. Setzt ein Deployment keines dieser Felder, laufen Einbettungen also über den Chat-Endpunkt. Wenn der Chat-Anbieter keine Einbettungen unterstützt, setzen Sie <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> und bei einem nach Dienst routenden Proxy auch den Dienstpfad. Eine falsche Konfiguration führt zu einem stillen Fehler: Der Abruf aus dem Gedächtnis und die Suche in der Wissensdatenbank wechseln auf eine lexikalische Suche und laufen weiter. Dabei wird <code>kb_search: query embedding failed</code> protokolliert."
+    "embeddings": "<strong>Einbettungen werden getrennt weitergeleitet</strong>, da der Chat-Anbieter sie möglicherweise gar nicht bereitstellt – DeepSeek hat beispielsweise keinen Einbettungs-Endpunkt. Jedes nicht gesetzte Feld <code>NESSIE_EMBEDDING_*</code> übernimmt den Chat-Anbieter. Setzt ein Deployment keines dieser Felder, laufen Einbettungen also über den Chat-Endpunkt. Wenn der Chat-Anbieter keine Einbettungen unterstützt, setzen Sie <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> und bei einem nach Dienst routenden Proxy auch den Dienstpfad. Eine falsche Konfiguration führt zu einem stillen Fehler: Der Abruf aus dem Gedächtnis und die Suche in der Wissensdatenbank wechseln auf eine lexikalische Suche und laufen weiter. Dabei wird <code>kb_search: query embedding failed</code> protokolliert.",
+    "local": "Eine Installation auf einem einzelnen Computer verwendet Ollama auf demselben Rechner, sofern Sie das nicht ändern. Siehe <local>Agenten ein Modell geben</local>."
   },
   "signIn": {
     "mobileLaunch": "Falls du dich erneut anmelden musst, öffnet die App die Anmeldung. Über die Teamauswahl oben wechseln Sie das Team für die gesamte App. Wenn du das Design oder den Fokusmodus auf einem Gerät änderst, siehst du die Änderung auch auf deinen anderen angemeldeten Geräten.",
@@ -150,6 +156,52 @@
     "title": "Eingeladenes Team finden",
     "text": [
       "Wenn Sie das Team nach der Anmeldung nicht sehen, prüfen Sie, ob Sie das eingeladene Konto verwendet haben, und öffnen Sie die ursprüngliche Einladung erneut. Wenn Sie weiterhin keinen Zugriff haben, bitten Sie die einladende Person, die Adresse und Ihren Teamzugriff zu prüfen."
+    ]
+  },
+  "choose": {
+    "title": "Wählen Sie, wie Sie Nessie betreiben",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Wir betreiben es, und Sie melden sich in Ihrem Browser an. Beginnen Sie mit <cloud>Erste Schritte mit Nessie Cloud</cloud>."
+      },
+      {
+        "term": "Ein eigener Computer",
+        "meaning": "Die ganze Plattform auf einem Linux- oder macOS-Rechner, zur Nutzung auf diesem Rechner. Siehe <local>Nessie auf Ihrem eigenen Computer installieren</local>."
+      },
+      {
+        "term": "Ein Server für Ihr Team",
+        "meaning": "Sie betreiben es auf Ihrer eigenen Infrastruktur mit Single Sign-on, einer Domain und Objektspeicher. Siehe <server>Auf einem Server bereitstellen</server>."
+      },
+      {
+        "term": "Nur einen Computer verbinden",
+        "meaning": "Ihr Team hat Nessie schon, und Sie möchten, dass seine Agenten auf Ihrem Rechner arbeiten. <computers>Nessie Computer installieren</computers>."
+      }
+    ],
+    "after": [
+      "Wenn Sie Nessie selbst betreiben, legt die <licence>Nessie Source License</licence> die Bedingungen fest: Sie erhalten jede Funktion mit beliebig vielen Personen und Agenten, Sie zahlen Ihr eigenes Hosting und die Dienste, die Sie anschließen, und manche Organisationen brauchen eine kostenpflichtige Lizenz."
+    ]
+  },
+  "localModel": {
+    "title": "Agenten ein Modell geben",
+    "text": [
+      "Nessie startet, und Sie können das Eigentümerkonto ohne Modell anlegen, aber Agenten brauchen eines, um zu antworten. Standardmäßig verwendet eine lokale Installation <ollama>Ollama</ollama> auf demselben Rechner, unter dieser Adresse:"
+    ],
+    "steps": [
+      "Installieren und starten Sie Ollama.",
+      "Laden Sie in einem anderen Terminal das Chatmodell und das Einbettungsmodell herunter. Das Installationsskript lädt sie nicht herunter."
+    ],
+    "after": [
+      "Um einen anderen Anbieter zu nutzen, setzen Sie <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> und <code>NESSIE_MODEL_API_KEY</code>, bevor Sie Nessie starten. Das Einbettungsmodell muss 1.024 Zahlen zurückgeben. Siehe <inference>Inferenz konfigurieren</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Anhalten, neu starten und sichern",
+    "text": [
+      "Drücken Sie im ersten Terminal Strg+C, um Nessie anzuhalten. Um es wieder zu starten, führen Sie dies im Checkout aus:"
+    ],
+    "after": [
+      "Bevor Sie aktualisieren, sichern Sie zwei Dinge zusammen: die Datenbank, die in einem eigenen Docker-Volume liegt, und den ganzen Ordner <code>~/.nessie/self-host</code>, der Ihre hochgeladenen Dateien und die Schlüssel enthält, die geschützte Daten öffnen. Bewahren Sie die Sicherungen privat auf. Wenn Sie das Volume entfernen oder die Schlüssel verlieren, sind die Daten möglicherweise nicht wiederherstellbar."
     ]
   }
 }

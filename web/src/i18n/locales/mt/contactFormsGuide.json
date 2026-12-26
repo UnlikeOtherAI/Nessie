@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "Formola tal-kuntatt tħalli n-nies jiktbu lit-tim tiegħek mill-websajt tiegħek, minn app jew minn link. Kull messaġġ jinżamm f'Nessie, il-mittent jiżdied mas-CRM tiegħek u mal-lista tal-formola stess, u mailbox tat-tim tista' tiġi infurmata dwaru."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kuntatti</strong> › <strong>Formoli tal-kuntatt</strong> jelenka l-formoli tat-tim, b'<strong>Formola ġdida tal-kuntatt</strong> fuq nett.",
+      "Kull formola għandha tliet tabs: <strong>Formola</strong>, <strong>Żid mas-sit tiegħek</strong> u <strong>Messaġġi</strong>.",
+      "Formola li tkun ħajja fuq websajt tidher ukoll taħt <strong>Kanali</strong> waqt li <strong>Uri taħt Kanali</strong> tkun mixgħula."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Kulħadd fit-tim jista' joħloq u jbiddel il-formoli tat-tim.",
+      "Biex tiġi infurmat dwar messaġġi bl-email, u biex tibgħat l-konferma tal-marketing, għaqqad mailbox tat-tim. Ara <email>Indirizzi tal-posta elettronika tal-kumpanija</email>.",
+      "Biex il-mittenti jiżdiedu mas-CRM tiegħek, it-tim tiegħek jeħtieġ is-CRM tiegħu. Mingħajru, il-messaġġ xorta jinżamm. Ara <crm>Kuntatti u s-CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Ibni formola",
+    "steps": [
+      "Agħfas <strong>Formola ġdida tal-kuntatt</strong>.",
+      "Agħtiha <strong>Isem</strong> għat-tim tiegħek, agħżel <strong>In-nies jingħaqdu</strong> (lista ġdida tagħha, jew lista ta' formola oħra tal-kuntatt) u l-<strong>Lingwa</strong>, imbagħad agħfas <strong>Oħloq formola</strong>.",
+      "Fit-tab <strong>Formola</strong>, ikteb dak li tgħid il-formola: it-titlu, is-sentenza taħt it-titlu, il-buttuna u l-kliem li jidher wara l-bgħit. Issettjar vojt juża l-kliem li jidher bl-griż.",
+      "Issettja l-<strong>Kampi</strong>. Agħżel <strong>Żid kamp…</strong>, agħti lil kull kamp <strong>Tikketta</strong> u <strong>Tip</strong>, immarkah bħala <strong>Meħtieġ</strong> jekk irid ikun imwieġeb, u tella' jew inżel il-kampi.",
+      "Taħt <strong>Għarraf lil din il-mailbox</strong>, agħżel min jirċievi email għal kull messaġġ, jew ħalli <strong>Ħadd ma jiġi emailjat</strong>.",
+      "Taħt <strong>Jaslu fuq</strong>, agħżel il-paġna tal-grazzi ta' Nessie jew paġna fuq is-sit tiegħek. Dan japplika meta s-sit tiegħek jibgħat il-formola direttament.",
+      "Iċċekkja l-<strong>Preview</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Agħżel il-kampi",
+    "text": [
+      "Dawn huma t-tipi ta' kamp:"
+    ],
+    "items": [
+      "<strong>Email</strong>, l-indirizz tal-posta elettronika tal-mittent.",
+      "<strong>Test</strong> u <strong>Messaġġ</strong>, linja waħda jew nota itwal.",
+      "<strong>Telefon</strong>.",
+      "<strong>Dropdown</strong> u <strong>Buttuni tar-radju</strong>, għażla waħda mill-għażliet tiegħek. Ikteb għażla waħda f'kull linja.",
+      "<strong>Kaxxa tal-immarkar</strong> u <strong>Diversi kaxxi tal-immarkar</strong>.",
+      "<strong>Kaxxa tal-immarkar għall-marketing</strong>, li titlob kunsens biex jintbagħtu messaġġi tal-marketing."
+    ],
+    "after": [
+      "<strong>Miktub f’</strong> jgħid liema kamp tas-CRM jingħata t-tweġiba. Kamp jista' wkoll ikun <strong>Miżmum mal-messaġġ biss</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Itlob kunsens għall-marketing",
+    "text": [
+      "Il-kaxxa tal-immarkar għall-marketing qatt ma tkun meħtieġa. Li tikteb lilek ma jfissirx qbil għall-marketing, allura formola timla biss listi li jeħtieġu kunsens.",
+      "Min jimmarka l-kaxxa jirċievi email ta' konferma. Kampanji lil-lista jilħqu lilu biss wara li jagħfas il-link tagħha. Jekk ma jagħfasx fi żmien 30 jum, il-messaġġ juri <strong>Qatt ma ġie kkonfermat</strong>."
+    ]
+  },
+  "install": {
+    "title": "Żid il-formola mas-sit tiegħek",
+    "steps": [
+      "Iftaħ il-formola u agħżel <strong>Żid mas-sit tiegħek</strong>.",
+      "Taħt <strong>Kodiċi tal-inkorporazzjoni</strong>, agħfas <strong>Ikkopja l-kodiċi</strong> u paste fis-sit tiegħek fejn għandha tidher il-formola.",
+      "Inkella qsim il-<strong>Link tal-formola</strong>, li tiftaħ il-formola f'paġna waħdha. Jaqbel għal app, messaġġ jew QR code.",
+      "Jekk developer jew assistent tal-kodiċi qed jagħmel ix-xogħol, agħfas <strong>Ikkopja l-brief</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Dak li jara l-viżitatur",
+    "text": [
+      "Il-viżitatur jimla l-kampi tiegħek u jagħfas il-buttuna tiegħek. Mbagħad il-formola turi l-kliem tiegħek wara li tintbagħat minflok il-kampi. Formola sempliċi mibgħuta mis-sit tiegħek tibgħatha lill-paġna tal-grazzi ta' Nessie jew lill-paġna li għażilt.",
+      "Jekk kamp meħtieġ ikun vojt jew l-indirizz tal-email ma jkunx validu, il-formola tgħid dan. Jekk ħafna messaġġi jaslu minn indirizz wieħed, titlobha tipprova aktar tard.",
+      "Biex jiġu evitati bots, kull formola għandha kamp moħbi ta' trap, kontroll li l-browser jagħmel waħdu, u limiti fuq kemm spiss post wieħed jista' jibgħat."
+    ]
+  },
+  "messages": {
+    "title": "Aqra l-messaġġi",
+    "steps": [
+      "Iftaħ il-formola u agħżel <strong>Messaġġi</strong>.",
+      "Fittex, jew uża <strong>Uri</strong> biex telenka <strong>Kollha</strong>, <strong>Mhux moqrija</strong> jew <strong>Talbu għall-marketing</strong>.",
+      "Agħfas messaġġ. Minnu tista' <strong>Wieġeb bl-email</strong>, <strong>Iftaħ ir-rekord</strong> fis-CRM, jew <strong>Ħassar il-messaġġ</strong>."
+    ],
+    "after": [
+      "Li titħassar messaġġ titneħħa għal kulħadd. Ir-rekord tas-CRM u postu fil-lista jibqgħu.",
+      "L-email lill-mailbox tat-tim tgħid kull tweġiba, u meta twieġeb għaliha tikteb lill-persuna."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Qed jaċċettaw messaġġi",
+        "meaning": "Il-formola taħdem."
+      },
+      {
+        "term": "Ma qegħdux jaċċettaw messaġġi",
+        "meaning": "Il-lista tal-formola ġiet imħassra. Agħżel lista oħra fit-tab <strong>Formola</strong>."
+      },
+      {
+        "term": "Konferma mibgħuta",
+        "meaning": "Il-persuna mmarkat il-kaxxa tal-marketing u għadha ma kkonfermatx."
+      },
+      {
+        "term": "Marketing ikkonfermat",
+        "meaning": "Il-persuna kkonfermat bl-email."
+      },
+      {
+        "term": "Qatt ma ġie kkonfermat",
+        "meaning": "Il-konferma ma ġietx imgħafsa fil-ħin."
+      },
+      {
+        "term": "Indirizz temporanju",
+        "meaning": "L-indirizz ġej minn servizz ta' email temporanju."
+      },
+      {
+        "term": "Mibgħuta b'veloċità mhux tas-soltu",
+        "meaning": "Il-formola ġiet imlija aktar malajr milli persuna normalment tagħmel."
+      },
+      {
+        "term": "Mibgħuta ħafna drabi",
+        "meaning": "L-istess indirizz kiteb lill-formoli tal-kuntatt tat-tim qabel f'dan l-aħħar jum."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Tim jista' jkollu sa 50 formola tal-kuntatt.",
+      "Tweġiba ta' linja waħda tista' tkun sa 500 karattru, u messaġġ sa 5,000.",
+      "Il-messaġġi jitħassru wara sena. Ir-rekords tas-CRM jibqgħu.",
+      "Li titħassar formola tieqaf fuq is-sit tiegħek u l-link tagħha, u titħassar messaġġi tagħha. Persuni diġà fil-lista tagħha jibqgħu hemm.",
+      "Biex tiġbor reġistrazzjonijiet għan-newsletter minflok, uża formola ta' reġistrazzjoni. Ara <newsletters>Newsletters</newsletters>."
+    ]
+  }
+}

@@ -17,6 +17,7 @@ import { CanonicalPath, LocaleProvider } from './i18n/locale-context'
 import type { LocaleCode } from './i18n/locales'
 import { localizePath } from './i18n/paths'
 import { LandingTeamsProvider } from './signed-in-teams/use-landing-teams'
+import { ForwardMovedSection } from './pages/moved-sections'
 import { NotFound } from './pages/not-found'
 import { pages } from './pages/registry'
 import { PageShell, ScrollToLocation } from './pages/shell'
@@ -84,6 +85,7 @@ const FamilyRoutes = ({ locale }: { locale: LocaleCode }) => (
 const MainRoutes = ({ locale }: { locale: LocaleCode }) => (
   <LandingTeamsProvider apiOrigin={apiOrigin}>
     <ScrollToLocation />
+    <ForwardMovedSection locale={locale} />
     {/* No Suspense boundary: a boundary would hydrate its content in a later
         pass, after the provider's effects have run, and the header would no
         longer match its prerendered markup. Everything the first render needs

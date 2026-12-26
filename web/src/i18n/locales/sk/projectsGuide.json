@@ -9,9 +9,9 @@
     "title": "Kde ich nájdete",
     "items": [
       "<strong>Projekty</strong> v hlavnej navigácii vypisuje projekty vo vašom tíme. Rozbaľte jeden, aby ste sa dostali k jeho <strong>Prehľadu</strong>, <strong>Nástenkám</strong>, <strong>Dokumentom</strong>, <strong>Dashboardom</strong> a <strong>Nastaveniam</strong>.",
-      "<strong>Prehľadávať všetky projekty</strong> pod zoznamom zobrazuje projekty v aktuálnom tíme vrátane verejných projektov, ku ktorým ste sa nepripojili.",
+      "<strong>Prehľadávať všetky projekty</strong> pod zoznamom otvorí stránku <strong>Všetky projekty</strong>. Zobrazuje verejné projekty vášho aktuálneho tímu vrátane tých, ku ktorým ste sa nepripojili, a projekty, v ktorých ste. Chránené projekty, v ktorých nie ste, sa nezobrazujú, pokiaľ nie ste vlastník alebo správca organizácie.",
       "<strong>Nový projekt</strong> pod zoznamom a <strong>Vytvoriť nové</strong> → <strong>Projekt</strong> začnú nový.",
-      "V telefóne použite rozbalený projekt v časti <strong>Projekty</strong> a vyberte jeho sekciu."
+      "Na telefóne použite rozbalený projekt v <strong>Projekty</strong> a vyberte jeho časť; pozrite si <phone>Tabule a projekty na telefóne</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projekty zdieľané s iným tímom",
     "text": [
-      "Keď je nástenka projektu zdieľaná s iným tímom, malý obrázok toho tímu sa zobrazí vedľa názvu projektu v zoznamoch aj navrchu projektu. Prijatá nástenka ukazuje obrázok tímu, od ktorého pochádza."
+      "Keď je tabuľa v projekte zdieľaná s iným tímom, malý obrázok tohto tímu sa zobrazí vedľa názvu projektu v zoznamoch a v hornej časti projektu. Tabuľa, ktorú ste dostali, ukazuje obrázok tímu, z ktorého prišla. Zdieľanie robí osoba úmyselne; pozrite si <share>Zdieľanie tabule s iným tímom</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Názov, popis a obrázok",
     "text": [
-      "V časti <strong>Nastavenia</strong> → <strong>Všeobecné</strong> zmeňte <strong>Názov</strong>, <strong>Popis</strong> alebo <strong>Obrázok projektu</strong>. Vyberte emoji alebo nahrajte obrázok. Zmeny sa ukladajú priebežne."
+      "Zmeňte <strong>Názov</strong>, <strong>Popis</strong> alebo <strong>Obrázok projektu</strong> pod <strong>Nastavenia</strong> → <strong>Všeobecné</strong>. Ponuka na riadku projektu v <strong>Projekty</strong> otvorí tú istú stránku cez <strong>Nastavenia projektu</strong>. Zmeny sa ukladajú hneď, ako ich robíte."
+    ],
+    "steps": [
+      "Otvorte <strong>Nastavenia</strong> → <strong>Všeobecné</strong> projektu.",
+      "Ak ho chcete premenovať, napíšte nový <strong>Názov</strong>.",
+      "Pre obrázok s emoji vyberte <strong>Vybrať emoji</strong>, alebo <strong>Zmeniť emoji</strong>, ak už nejaký má, a vyberte ho.",
+      "Pre fotku vyberte <strong>Nahrať fotku</strong>, alebo <strong>Nahradiť fotku</strong>. Obrázok presuňte, aby sa správne umiestnil, priblížte posúvačom a vyberte <strong>Použiť fotku</strong>."
+    ],
+    "after": [
+      "Projekt má buď emoji, alebo fotku, nie oboje: výber jedného nahradí druhé. Fotky môžu byť súbory PNG alebo JPG a najlepšie fungujú štvorcové obrázky."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Overenie v nasadenom prostredí",
-    "text": "V nastaveniach projektu vyberte nasadenú stránku HTTPS a prípadne testovaciu nástenku tímu. Úloha zostane otvorená, kým kontroly neprejdú."
+    "text": [
+      "Overenie v nasadenom prostredí drží úlohu mimo stavu Hotovo, kým kontrola voči nasadenému webu neprejde. Zlúčená zmena sa tak považuje za hotovú až vtedy, keď funguje tam, kde ju ľudia používajú."
+    ],
+    "steps": [
+      "Otvorte <strong>Nastavenia</strong> projektu → <strong>Overenie v nasadenom prostredí</strong>.",
+      "Pod <strong>Nasadený web</strong> zadajte adresu HTTPS nasadeného API. Musí hlásiť, akú revíziu beží.",
+      "Ak kontroly budú vytvárať úlohy, vyberte <strong>Testovací projekt (nepovinné)</strong> a <strong>Testovacia tabuľa</strong>.",
+      "Vyplňte <strong>Repozitár Forgejo</strong>, iba ak chcete zlúčenia vo Forgejo zaznamenávať ručne.",
+      "Zvoľte <strong>Uložiť</strong>."
+    ],
+    "after": [
+      "Na uloženie týchto nastavení musíte byť vlastník alebo správca tímu, ktorý môže zároveň meniť projekt. Keď sa uloží prvý web, projekt vyžaduje overenie v nasadenom prostredí. <strong>Vymazať cieľ</strong> web odstráni a úlohy, ktoré vyžadujú kontrolu, čakajú, kým ho nastavíte znova."
+    ]
   },
   "qualityReadiness": {
     "title": "Chýbajúce sledovanie kvality softvéru a vývojárske signály",
     "text": [
       "Pri softvérových projektoch zobrazuje <strong>Prehľad</strong> štyri pokojné prevádzkové karty, keď si niečo vyžaduje pozornosť — <strong>Vyžaduje vašu akciu</strong>, <strong>Živý vývojársky pulz</strong>, <strong>Tlak od zákazníkov a z produkcie</strong> a <strong>Opakované chyby agentov</strong> (s jednoklikovými akciami <strong>Označiť ako dodržané</strong> a <strong>Vyradiť</strong>) — plus chýbajúce kontroly sledovateľnosti pre sledovanie chýb, hlásenie pádov (napr. Sentry), monitoring serverov, produktovú analytiku alebo spätnú väzbu zákazníkov, cieľ živého overenia a <code>development.md</code>. Každý riadok vedie priamo na obrazovku nastavenia.",
       "Pri neaktuálnej položke zvoľte <strong>Netreba</strong> alebo skryte kontroly pre neprogramové projekty. Zamietnuté položky obnovíte alebo kontroly pre nový projekt zapnete v <strong>Nastavenia</strong> → <strong>Všeobecné</strong>. Úplného sprievodcu príručkami, retrospektívami a MCP nájdete na stránke <cto>CTO a vývoj</cto>."
+    ]
+  },
+  "star": {
+    "title": "Označte projekt hviezdičkou",
+    "text": [
+      "Hviezdička udržiava projekty, ktoré používate najviac, na vrchu v <strong>Projekty</strong>. Hviezdičky sú vaše; nemenia, čo vidí ktokoľvek iný."
+    ],
+    "steps": [
+      "V <strong>Projekty</strong> vyberte hviezdičku na riadku projektu. V aplikáciách pre telefón a tablet otvorte ponuku na riadku a pridajte ho tam do <strong>S hviezdičkou</strong>.",
+      "Projekt sa presunie do <strong>S hviezdičkou</strong>, nad ostatné projekty.",
+      "Ak chcete hviezdičku odstrániť, otvorte ponuku na riadku projektu v <strong>S hviezdičkou</strong> a vyberte odstránenie z <strong>S hviezdičkou</strong>."
+    ],
+    "after": [
+      "Archivovaný projekt nemá hviezdičku."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Pozvite hosťa do projektu",
+    "text": [
+      "Hosť je niekto zvonku tímu, kto pracuje iba v projektoch, ktoré vyberiete. Vlastníci a správcovia tímu môžu pozvať hosťa z projektu; <guests>Pozvanie hosťa do vybraných projektov</guests> hovorí, čo hosť môže vidieť."
+    ],
+    "steps": [
+      "Otvorte <strong>Nastavenia</strong> projektu → <strong>Ľudia</strong> a vyberte <strong>Pozvať hosťa</strong>.",
+      "Zadajte jeho e-mailovú adresu, skontrolujte, či sú označené správne projekty, a vyberte <strong>Odoslať pozvánku</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Zdieľajte počítač s projektom",
+    "text": [
+      "Počítač pripojený cez Nessie Computer možno zdieľať s projektom, aby ho jeho členovia mohli používať pri práci na tomto projekte. <computers>Nessie Computer</computers> vysvetľuje, ako ho pripojiť."
+    ],
+    "steps": [
+      "Otvorte <strong>Nastavenia</strong> projektu → <strong>Počítače</strong> a vyberte <strong>Zdieľajte počítač</strong>.",
+      "Vyberte jeden z počítačov, ktoré ste pripojili. Otvorí sa na karte <strong>Ľudia</strong>. Pre počítač, ktorý vám ako správca zdieľal niekto iný, vyberte <strong>Všetky počítače</strong> a otvorte ho odtiaľ.",
+      "Pod <strong>Projekty</strong> vyberte projekt v <strong>Vybrať projekt</strong> a potom <strong>Pridať projekt</strong>."
+    ],
+    "after": [
+      "Zdieľanie počítača s projektom umožní aj správcom tímu spravovať ho. Ak chcete zdieľanie zastaviť, vyberte <strong>Odstrániť</strong> vedľa projektu na tej istej karte."
+    ]
+  },
+  "liveEvals": {
+    "title": "Pridajte kontrolu v nasadenom prostredí k úlohe",
+    "steps": [
+      "Otvorte úlohu a nájdite <strong>Kontroly</strong>.",
+      "Napíšte kontrolu do <strong>Nová kontrola</strong>.",
+      "Vyberte <strong>Spôsob kontroly</strong>.",
+      "Vyberte <strong>Pridať kontrolu</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kontrolný zoznam",
+        "meaning": "Bežná kontrola, ktorú označí osoba alebo agent. Nie je to kontrola v nasadenom prostredí."
+      },
+      {
+        "term": "Odpoveď HTTPS",
+        "meaning": "Nessie požiada o <strong>Cestu požiadavky</strong> na nasadenom webe a v úspešnej odpovedi hľadá <strong>Očakávaný text odpovede</strong>."
+      },
+      {
+        "term": "Vytvoriť a archivovať testovaciu úlohu",
+        "meaning": "Nessie vytvorí pracovnú úlohu na testovacej tabuli cez nasadený web, prečíta ju a archivuje. Funguje to iba vtedy, keď je nasadený web rovnaké Nessie, v ktorom pracujete."
+      },
+      {
+        "term": "Pozorovaný postup",
+        "meaning": "Zmenu nevyvinul ten, kto ju vyskúša, a zaznamenáva, čo sa stalo. Pod <strong>Možný blokovaný krok</strong> môžete uviesť, že môže <strong>Potrebovať, aby niekto klikol</strong>, <strong>Potrebovať zariadenie</strong> alebo <strong>Potrebovať externý účet alebo kľúč</strong>."
+      }
+    ],
+    "after": [
+      "Každý, kto môže projekt meniť, môže pridať kontrolu v nasadenom prostredí. Meniť alebo odstraňovať ju môžu vlastníci a správcovia tímu. Úloha, ktorá je už v stave Hotovo, sa najprv musí znova otvoriť. Kontrola v nasadenom prostredí urobí úlohu overenie vyžadujúcou aj vtedy, keď projekt ešte nemá nasadený web."
+    ]
+  },
+  "liveResults": {
+    "title": "Spustite kontrolu a prečítajte si výsledok",
+    "text": [
+      "Pole <strong>Overenie v nasadenom prostredí</strong> na úlohe ukazuje stav, nasadený web, zlúčené a nasadené commity a výsledok každej kontroly."
+    ],
+    "steps": [
+      "Počkajte, kým nasadený web bude poskytovať zlúčenú zmenu, a potom vyberte <strong>Skontrolovať znova</strong>. Môže to urobiť každý, kto môže úlohu upravovať.",
+      "Pri pozorovanom postupe vyberte výsledok, napíšte <strong>Pozorovaný výsledok</strong> a vyberte <strong>Zaznamenať výsledok</strong>. Môžu ho zaznamenať vlastníci a správcovia tímu a priradený agent testér.",
+      "Ak je krok blokovaný, urobte ten krok sami, vyberte <strong>Skontrolovať znova</strong> a zaznamenajte nový výsledok."
+    ],
+    "terms": [
+      {
+        "term": "Nastaviť overenie",
+        "meaning": "Projekt ešte nemá nasadený web. Úloha zostáva mimo stavu Hotovo."
+      },
+      {
+        "term": "Čaká sa na nasadenie",
+        "meaning": "Web ešte neposkytuje zlúčenú zmenu."
+      },
+      {
+        "term": "Čaká sa na overenie v nasadenom prostredí",
+        "meaning": "Nasadená revízia je potvrdená. Živé kontroly ešte musia prejsť."
+      },
+      {
+        "term": "Kontrola v nasadenom prostredí zlyhala",
+        "meaning": "Úloha sa vrátila do stavu Prebieha. Pred prípravou opravy si prečítajte, čo zlyhalo."
+      },
+      {
+        "term": "Blokované v nasadenom prostredí",
+        "meaning": "Niekto musí dokončiť krok. Úloha zostáva mimo stavu Hotovo."
+      },
+      {
+        "term": "Overené v nasadenom prostredí",
+        "meaning": "Kontroly prešli a úloha sa môže presunúť do stavu Hotovo."
+      }
+    ],
+    "after": [
+      "Vlastníci a správcovia tímu vidia na úlohe aj <strong>Záznam zlúčenia a testér</strong>. Tam vyberú <strong>Agent autora</strong> a <strong>Nezávislého agenta testéra</strong> a potom <strong>Priradiť testéra</strong>. Agent, ktorý zmenu napísal, ju nemôže otestovať.",
+      "Pre úlohu, ktorej práca nebola doručená cez pripojený repozitár, a v projekte s nastaveným repozitárom Forgejo môžu tiež zadať <strong>Zlúčenú požiadavku Forgejo</strong> a úplný <strong>Zlúčený commit</strong> a potom vybrať <strong>Zaznamenať zlúčenie</strong>. Úloha ukazuje, kto ho zaznamenal, a hovorí <strong>Zlúčenie nie je potvrdené hostiteľom</strong>."
     ]
   }
 }

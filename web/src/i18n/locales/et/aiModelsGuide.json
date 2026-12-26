@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Agendid kirjutavad oma vastused tehisintellekti mudelitega. Organisatsiooni mudelit ei vali sa kunagi nime järgi: valid taseme ja tase määrab mudeli ning selle, kui palju see mõtleb. See lehekülg kirjeldab, mida iga tase kasutab, kus päringuid töödeldakse, kes võib iga taset valida ja mida veel kasutada saad."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong>. Seda võivad avada kõik. Organisatsiooni omanikud ja administraatorid muudavad seal seadeid, meeskonna enda omanikud ja administraatorid muudavad meeskonna osa ning kõik teised loevad, mis kehtib, ja näevad, keda küsida.",
+      "Lehel on kaks sakki: <strong>Mudelid</strong> tasemete ja asukohtade jaoks ning <strong>Voice and audio</strong> diktaadiks seadmes, mida kasutad.",
+      "Ühe agendi taseme valimiseks ava agent ja mine jaotisse <strong>Mudel</strong>. Vaata <agentModel>Selle mudeli valimine</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Mudeli tasemed",
+    "text": [
+      "Jaotises <strong>Tasemed, mida inimesed valivad</strong> on iga rida üks tase. Seal öeldakse, milleks tase on, kui palju vastuseid või pikemaid ülesandeid ühe krediidipaketi eest saab ja millist mudelit kasutatakse meeskonnas, kus sa töötad."
+    ],
+    "terms": [
+      {
+        "term": "Madal",
+        "meaning": "Kiire tavatöö madalaima hinnaga."
+      },
+      {
+        "term": "Keskmine",
+        "meaning": "Hea tasakaal hinna ja kvaliteedi vahel enamiku töö jaoks."
+      },
+      {
+        "term": "Kõrge",
+        "meaning": "Tugevam arutlus rasketele küsimustele suurema hinnaga."
+      },
+      {
+        "term": "Väga kõrge",
+        "meaning": "Keeruline töö, mis vajab hoolikat mõtlemist mitme sammu kaupa."
+      },
+      {
+        "term": "Max",
+        "meaning": "Kõige raskemad probleemid. Aeglasem ja kallim."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Kõige võimekam mudel oma kõrgeima pingutusega. Kõige aeglasem ja kallim."
+      }
+    ],
+    "after": [
+      "Nessie inimesed valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutavad agendid uut mudelit alates järgmisest jooksust.",
+      "Ühe agendi mõtlemist saab seada rohkem või vähem, kui tema tase teeb. Vaata <thinking>Mõtlemist</thinking>.",
+      "Taset, mis näitab <strong>Siin ei ole pakutud.</strong>, ei saa valida: selle jaoks pole seadistatud mudelit seal, kus sinu meeskonna mudelid töötavad, või administraator on selle välja lülitanud."
+    ]
+  },
+  "prices": {
+    "title": "Mis maksab tase",
+    "text": [
+      "Töö organisatsiooni mudelitega makstakse krediitidega. Kõrgem tase maksab sama töö eest rohkem.",
+      "Võrdle tasemeid iga rea hinnangu järgi: mitu vastust või pikemat ülesannet antud arvu krediitidega ostab. See arvutatakse praeguste mudelihindade järgi, seega on see suunis, mitte pakkumine. Tase, millel pole avaldatud hinda, ei näita hinnangut.",
+      "Lehel ei ole loetletud iga mudeli hindu. Krediitide ostmiseks, jäägi kontrollimiseks või selleks, mida on maksustatud, ava <strong>Admin</strong> → <strong>Credits and billing</strong>; vaata <billing>Credits and billing</billing>."
+    ],
+    "after": [
+      "Töötamine ühes piirkonnas lisab hinnale, nagu järgmine jaotis selgitab. Sinu enda tehisintellekti tellimus või sinu enda arvutis olev mudel ei kasuta sinu organisatsiooni krediite."
+    ]
+  },
+  "residency": {
+    "title": "Kus mudelid töötavad",
+    "text": [
+      "Organisatsiooni omanikud ja administraatorid valivad, kus töödeldakse päringuid tehisintellekti mudelitele. See ei muuda seda, kus Nessie hoiab sinu dokumente või vestlusi."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong>.",
+      "Jaotises <strong>Kus mudelid töötavad</strong> vali <strong>Kus iganes</strong>, <strong>Ainult Ameerika Ühendriigid</strong> või <strong>Ainult Euroopa Liit</strong>. Iga kaart näitab oma hinda ja mudeleid, mis seal töötavad.",
+      "Loe dialoogi, mis loetleb, mis muutub, ja kinnita nupuga, mis nimetab asukoha."
+    ],
+    "items": [
+      "<strong>Kus iganes</strong>: iga teenusepakkuja töötleb päringu selles oma piirkonnas, mille ta valib, <strong>Standardhinnaga</strong>. See kehtib, kuni keegi teisiti ei vali. See ei hõlma Hiinat: Nessie ei paku mudeleid Hiina teenusepakkujatelt.",
+      "<strong>Ainult Ameerika Ühendriigid</strong> või <strong>Ainult Euroopa Liit</strong>: iga päring töödeldakse seal. Meeskond, mis töötab ühes piirkonnas, maksab 10% rohkem kui Kus iganes. Selle hinnalisa võtavad mudelipakkujad ja see läheb neile, mitte Nessiele.",
+      "<strong>Pole saadaval</strong>: selles kohas ei ole sinu Nessies mudeleid seadistatud, seega seda ei saa valida. Küsi neilt, kes seda haldavad."
+    ],
+    "after": [
+      "Iga agent muutub oma järgmisel jooksul. Juba käivad jooksud lõpevad seal, kus alustasid. Tase võib ühes kohas töötada teise mudeliga kui teises, sest mudel on pakutud ainult seal, kus pakkuja seda töödelda saab."
+    ]
+  },
+  "require": {
+    "title": "Nõua seda igalt meeskonnalt",
+    "text": [
+      "Organisatsiooni koht on ainult vaikeseade, kui sa seda ei nõua."
+    ],
+    "steps": [
+      "Lülita sisse <strong>Nõua neid seadeid igalt meeskonnalt</strong>. Dialoog ütleb, mitu meeskonda liigub.",
+      "Kinnita. Iga meeskond töötab nüüd organisatsiooni kohas organisatsiooni taseme seadetega ja ükski meeskond ei saa neid muuta."
+    ],
+    "after": [
+      "Kui lüliti on väljas, võib meeskond töötada mujal ja muuta tasemeid rangemaks. Ühe meeskonna jaoks valimiseks lülitu sinna meeskonda ja vali jaotises <strong>Kus mudelid töötavad meeskonnale</strong> ning meeskonna nime all <strong>Järgi organisatsiooni</strong> või üks kolmest kohast. Seda saavad teha organisatsiooni omanikud ja administraatorid ning meeskonna enda omanikud ja administraatorid. Lüliti uuesti väljalülitamine annab igale meeskonnale tagasi selle, mille ta varem valis."
+    ]
+  },
+  "access": {
+    "title": "Kes saab taset valida",
+    "text": [
+      "Iga tase on avatud <strong>Kõigile</strong>, <strong>Ainult administraatoritele</strong> või <strong>Mitte kellelegi</strong>. See otsustab, kes saab agendi jaoks taset valida, mitte seda, kes saab agendiga rääkida."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong> ja mine jaotisse <strong>Tasemed, mida inimesed valivad</strong>.",
+      "Taseme rea lõpus vali, kes seda kasutada saab. Veerg <strong>Organisatsioon</strong> katab iga meeskonda. Veerg sinu meeskonna nimega katab ainult seda meeskonda.",
+      "Kui agendid juba kasutavad taset, mille oled seadnud väärtusele <strong>Mitte keegi</strong>, loe dialoogi, mis ütleb, mitu ja millist taset nad kasutama hakkavad, ning kinnita."
+    ],
+    "after": [
+      "Meeskond saab taset muuta organisatsioonist rangemaks, mitte lõdvemaks. Vähemalt üks tase peab jääma saadavaks. Siin on administraatorid organisatsiooni omanikud ja administraatorid ning meeskonna enda omanikud ja administraatorid.",
+      "Agent tasemel, mis muutub väärtusele <strong>Ainult administraatoritele</strong>, jääb sellele. Agent tasemel, mis muutub väärtusele <strong>Mitte keegi</strong>, töötab järgmisel allpool oleval tasemel, mis on veel pakutud, või lähimal kõrgemal, ning naaseb salvestatud tasemele, kui see uuesti pakutakse."
+    ]
+  },
+  "ownComputers": {
+    "title": "Tehisintellekt inimeste enda arvutites",
+    "text": [
+      "Inimesed saavad käitada agente mudelil, mis töötab nende enda arvutis, või seal installitud Codexis või Claude Code’is. Organisatsiooni omanikud ja administraatorid otsustavad, kas see on lubatud, lehel <strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong> jaotises <strong>Tehisintellekt inimeste enda arvutites</strong>.",
+      "Lubamine ei vali kellelegi arvutit ega mudelit. Vaata <localModels>tehisintellekti mudeleid oma arvutites</localModels>, kuidas seda sisse lülitada, iga meeskonna jaoks lukustada ja arvuti ühendada."
+    ]
+  },
+  "personalPlan": {
+    "title": "Kasuta oma tehisintellekti tellimust",
+    "steps": [
+      "Ava <strong>Sinu seaded</strong> → <strong>Ühendatud kontod</strong> → <strong>Tehisintellekti pakkuja</strong>.",
+      "Jaotises <strong>Isiklikud mudelitellimused</strong> vajuta oma pakkuja nuppu <strong>Link</strong>, kleebi võti väljale <strong>Tellimuse võti</strong> ja vajuta <strong>Ühenda tellimus</strong>.",
+      "Ava agent, mine jaotisse <strong>Mudel</strong> ja käivita ta jaotises <strong>Rohkem valikuid</strong> oma mudelil."
+    ],
+    "after": [
+      "Sinu ühendus jääb privaatseks. Teised inimesed võivad kasutada agenti, mille sulle määrasid, või vahetada selle agendi mudelit, kuid nad ei saa sinu ühendust hallata ega taaskasutada. Kui tühistad tellimuse, siis agendid, mis on seatud sellel töötama, peatuvad, kuni sa selle uuesti ühendad või valid muu mudeli.",
+      "ChatGPT tellimus ühendatakse hoopis Nessie Computeri kaudu; vaata <chatgpt>ChatGPT tellimuse ühendamist</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Diktaadi tegemine seadmes oleva mudeliga",
+    "text": [
+      "Vahekaardil <strong>Voice and audio</strong> muudab <strong>Kohalik ingliskeelne dikteerimine</strong> kõne tekstiks sinu enda seadmes, ilma kasutustasudeta. Need seaded kuuluvad sellele seadmele ega muuda sinu meeskonna mudeleid."
+    ],
+    "steps": [
+      "Ava Nessie rakendus seadmel, seejärel <strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong> → <strong>Voice and audio</strong>.",
+      "Vajuta <strong>Laadi alla tasuta mudel</strong>. Allalaadimine on 663 MB ja nõuab vähemalt 2 GB vaba ruumi.",
+      "Kui lehel öeldakse, et ingliskeelne dikteerimine on valmis, vajuta vestluses mikrofoni, räägi ja kontrolli teksti enne saatmist."
+    ],
+    "after": [
+      "Kohalik dikteerimine nõuab 64-bitist seadet vähemalt 8 GB mäluga. Brauser ei saa mudelit alla laadida. Lauaarvuti ja telefonirakenduste kohta on rohkem teavet jaotises <dictation>Kohalik ingliskeelne dikteerimine</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Tase",
+        "meaning": "See, mille valid agendi jaoks mudeli asemel. Neid on kuni kuus, madalast kuni Ultrani."
+      },
+      {
+        "term": "Töötab mudelil",
+        "meaning": "Mudel, mis vastab taseme eest sinu meeskonnas."
+      },
+      {
+        "term": "Järgi organisatsiooni",
+        "meaning": "Meeskond kasutab organisatsiooni kohta ja muutub koos sellega."
+      },
+      {
+        "term": "Organisatsioon nõuab",
+        "meaning": "Organisatsiooni omanik või administraator on seadnud koha igale meeskonnale."
+      },
+      {
+        "term": "Inimese enda mudel",
+        "meaning": "Mudel kellegi arvutis või tehisintellekti tellimus, mille eest ta maksab. Organisatsioon ei vali seda ega maksa selle eest."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Kus mudelid töötavad hõlmab mudeleid, mida sinu organisatsioon maksab. See ei peata mudelit inimese enda arvutis.",
+      "Teise meeskonna seadete muutmiseks lülitu enne sinna meeskonda."
+    ]
+  }
+}

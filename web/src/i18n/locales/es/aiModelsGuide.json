@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Los agentes escriben sus respuestas con modelos de IA. Nunca eliges uno de los modelos de tu organización por su nombre: eliges un nivel, y el nivel decide el modelo y cuánto razona. Esta página explica en qué funciona cada nivel, dónde se procesan las solicitudes, quién puede elegir cada nivel y qué más puedes usar."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Admin</strong> → <strong>Modelos de IA</strong>. Todos pueden abrirla. Los propietarios y administradores de la organización cambian ahí los ajustes; los propietarios y administradores de un equipo cambian la parte del equipo, y los demás ven qué se aplica y a quién preguntar.",
+      "La página tiene dos pestañas: <strong>Modelos</strong> para los niveles y los lugares, y <strong>Voz y audio</strong> para el dictado en el dispositivo que usas.",
+      "Para elegir un nivel para un agente, abre el agente y ve a <strong>Modelo</strong>. Consulta <agentModel>Elegir su modelo</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Niveles de modelo",
+    "text": [
+      "En <strong>Niveles entre los que se elige</strong>, cada fila es un nivel. Indica para qué sirve el nivel, cuántas respuestas o tareas más largas compra un número de créditos en él, y el modelo que usa para el equipo en el que trabajas."
+    ],
+    "terms": [
+      {
+        "term": "Baja",
+        "meaning": "Trabajo rápido y rutinario al coste más bajo."
+      },
+      {
+        "term": "Media",
+        "meaning": "Un buen equilibrio entre coste y calidad para la mayoría del trabajo."
+      },
+      {
+        "term": "Alta",
+        "meaning": "Razonamiento más sólido para preguntas más difíciles, a un coste mayor."
+      },
+      {
+        "term": "Extra alto",
+        "meaning": "Trabajo complejo que necesita un razonamiento cuidadoso a lo largo de muchos pasos."
+      },
+      {
+        "term": "Máximo",
+        "meaning": "Los problemas más difíciles. Más lento y más caro."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "El modelo más capaz con su mayor esfuerzo. El más lento y el más caro."
+      }
+    ],
+    "after": [
+      "Las personas que gestionan Nessie eligen el modelo que hay detrás de cada nivel y cuánto razona. Cuando lo cambian, los agentes usan el modelo nuevo desde su siguiente ejecución.",
+      "Un agente puede configurarse para razonar más o menos que su nivel. Consulta <thinking>Razonamiento</thinking>.",
+      "Un nivel que muestra <strong>No se ofrece aquí.</strong> no se puede elegir: no hay ningún modelo configurado para él donde funcionan los modelos de tu equipo, o un administrador lo ha desactivado."
+    ]
+  },
+  "prices": {
+    "title": "Cuánto cuesta cada nivel",
+    "text": [
+      "El trabajo con los modelos de tu organización se paga con créditos. Un nivel más alto cuesta más por el mismo trabajo.",
+      "Compara los niveles por la estimación de cada fila: cuántas respuestas o tareas más largas compra un número fijo de créditos. Se calcula con los precios actuales de los modelos, así que es una guía y no un presupuesto. Un nivel sin precio publicado no muestra estimación.",
+      "La página no enumera los precios de cada modelo. Para comprar créditos, revisar el saldo o ver qué se cobró, abre <strong>Admin</strong> → <strong>Créditos y facturación</strong>; consulta <billing>Créditos y facturación</billing>."
+    ],
+    "after": [
+      "Ejecutar en una región aumenta el precio, como explica la siguiente sección. Un plan de IA propio, o un modelo en tu propio ordenador, no usa los créditos de tu organización."
+    ]
+  },
+  "residency": {
+    "title": "Dónde funcionan los modelos",
+    "text": [
+      "Los propietarios y administradores de la organización eligen dónde se procesan las solicitudes a los modelos de IA. No cambia dónde Nessie guarda tus documentos o conversaciones."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Modelos de IA</strong>.",
+      "En <strong>Dónde funcionan los modelos</strong>, elige <strong>En cualquier lugar</strong>, <strong>Solo Estados Unidos</strong> o <strong>Solo Unión Europea</strong>. Cada tarjeta muestra su precio y los modelos que ejecuta.",
+      "Lee el cuadro de diálogo, que enumera lo que cambia, y confirma con el botón que nombra el lugar."
+    ],
+    "items": [
+      "<strong>En cualquier lugar</strong>: cada proveedor procesa una solicitud en la región de las suyas que elija, al <strong>Precio estándar</strong>. Se aplica hasta que alguien elija otra cosa. No incluye China: Nessie no ofrece modelos de proveedores chinos.",
+      "<strong>Solo Estados Unidos</strong> o <strong>Solo Unión Europea</strong>: cada solicitud se procesa allí. Un equipo que funciona en una sola región cuesta un 10 % más que en En cualquier lugar. Los proveedores de modelos cobran este recargo y se lo quedan ellos, no Nessie.",
+      "<strong>No disponible</strong>: no hay modelos configurados para ese lugar en tu Nessie, así que no se puede elegir. Pregunta a las personas que lo gestionan."
+    ],
+    "after": [
+      "Cada agente cambia en su siguiente ejecución. Las ejecuciones que ya están en curso terminan donde empezaron. Un nivel puede funcionar con un modelo distinto en un lugar que en otro, porque un modelo solo se ofrece donde su proveedor puede procesarlo."
+    ]
+  },
+  "require": {
+    "title": "Exigirlo para todos los equipos",
+    "text": [
+      "El lugar de la organización solo es un valor predeterminado, salvo que lo exijas."
+    ],
+    "steps": [
+      "Activa <strong>Exigir esta configuración a todos los equipos</strong>. El cuadro de diálogo indica cuántos equipos cambiarán.",
+      "Confirma. Ahora todos los equipos funcionan en el lugar de la organización con la configuración de niveles de la organización, y ningún equipo puede cambiarla."
+    ],
+    "after": [
+      "Con el interruptor desactivado, un equipo puede funcionar en otro lugar y puede hacer los niveles más estrictos. Para elegir por un equipo, cambia a ese equipo y, en <strong>Dónde funcionan los modelos de</strong> y el nombre del equipo, elige <strong>Seguir a la organización</strong> o uno de los tres lugares. Pueden hacerlo los propietarios y administradores de la organización y los propios propietarios y administradores del equipo. Si vuelves a desactivar el interruptor, cada equipo recupera lo que había elegido antes."
+    ]
+  },
+  "access": {
+    "title": "Quién puede elegir un nivel",
+    "text": [
+      "Cada nivel está abierto a <strong>Todos</strong>, a <strong>Solo administradores</strong> o a <strong>Nadie</strong>. Esto decide quién puede elegir el nivel para un agente, no quién puede hablar con el agente."
+    ],
+    "steps": [
+      "Abre <strong>Admin</strong> → <strong>Modelos de IA</strong> y ve a <strong>Niveles que eligen las personas</strong>.",
+      "Al final de la fila de un nivel, elige quién puede usarlo. La columna <strong>Organización</strong> abarca todos los equipos. La columna con el nombre de tu equipo abarca solo ese equipo.",
+      "Si los agentes ya usan un nivel que pusiste en <strong>Nadie</strong>, lee el cuadro de diálogo, que indica cuántos y en qué nivel funcionarán, y luego confirma."
+    ],
+    "after": [
+      "Un equipo puede hacer un nivel más estricto que la organización, nunca más flexible. Al menos un nivel debe seguir disponible. Los administradores aquí son los propietarios y administradores de la organización y los propios propietarios y administradores del equipo.",
+      "Un agente que está en un nivel que pasa a <strong>Solo administradores</strong> lo conserva. Un agente que está en un nivel que pasa a <strong>Nadie</strong> funciona en el nivel inferior más cercano que siga ofreciéndose, o en el superior más bajo, y vuelve a su nivel guardado si se ofrece de nuevo."
+    ]
+  },
+  "ownComputers": {
+    "title": "IA en los ordenadores de las personas",
+    "text": [
+      "Las personas pueden ejecutar agentes con un modelo alojado en su propio ordenador, o con Codex o Claude Code instalados allí. Los propietarios y administradores de la organización deciden si se permite, en <strong>Admin</strong> → <strong>Modelos de IA</strong>, en <strong>IA en los ordenadores propios</strong>.",
+      "Permitirlo no elige un ordenador ni un modelo para nadie. Consulta <localModels>Modelos de IA en tus ordenadores</localModels> para saber cómo activarlo, bloquearlo para todos los equipos y conectar un ordenador."
+    ]
+  },
+  "personalPlan": {
+    "title": "Usar tu propio plan de IA",
+    "steps": [
+      "Abre <strong>Tus ajustes</strong> → <strong>Cuentas conectadas</strong> → <strong>Proveedor de inferencia de IA</strong>.",
+      "En <strong>Suscripciones personales de modelos</strong>, pulsa el botón <strong>Vincular</strong> de tu proveedor, pega la clave en <strong>Clave de suscripción</strong> y pulsa <strong>Vincular suscripción</strong>.",
+      "Abre el agente, ve a <strong>Modelo</strong> y, en <strong>Más opciones</strong>, haz que funcione con tu propio modelo."
+    ],
+    "after": [
+      "Tu conexión sigue siendo privada. Otras personas pueden usar un agente que les asignaste, o cambiar el modelo de ese agente, pero no pueden gestionar ni reutilizar tu conexión. Si desconectas una suscripción, los agentes configurados para funcionar con ella se detienen hasta que la vuelvas a conectar o elijas otro modelo.",
+      "Un plan de ChatGPT se conecta a través de Nessie Computer; consulta <chatgpt>Conectar un plan de ChatGPT</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Dictar con un modelo en tu dispositivo",
+    "text": [
+      "En la pestaña <strong>Voz y audio</strong>, <strong>Dictado local en inglés</strong> convierte la voz en texto en tu propio dispositivo, sin cargos de uso. Estos ajustes pertenecen a ese dispositivo y no cambian los modelos de tu equipo."
+    ],
+    "steps": [
+      "Abre la aplicación de Nessie en el dispositivo y luego ve a <strong>Admin</strong> → <strong>Modelos de IA</strong> → <strong>Voz y audio</strong>.",
+      "Pulsa <strong>Descargar modelo gratuito</strong>. La descarga ocupa 663 MB y necesita al menos 2 GB de espacio libre.",
+      "Cuando la página indique que el dictado en inglés está listo, pulsa el micrófono en una conversación, habla y revisa el texto antes de enviarlo."
+    ],
+    "after": [
+      "El dictado local necesita un dispositivo de 64 bits con al menos 8 GB de memoria. Un navegador no puede descargar el modelo. Hay más información sobre las aplicaciones de escritorio y de teléfono en <dictation>Dictado local en inglés</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Nivel",
+        "meaning": "Lo que eliges para un agente en lugar de un modelo. Hay hasta seis, de Bajo a Ultra."
+      },
+      {
+        "term": "Funciona con",
+        "meaning": "El modelo que responde por un nivel en tu equipo."
+      },
+      {
+        "term": "Seguir a la organización",
+        "meaning": "El equipo usa el lugar de la organización y cambia cuando cambia este."
+      },
+      {
+        "term": "Exigido por la organización",
+        "meaning": "Un propietario o administrador de la organización ha fijado el lugar para todos los equipos."
+      },
+      {
+        "term": "Modelo propio de una persona",
+        "meaning": "Un modelo en el ordenador de alguien, o un plan de IA que paga esa persona. La organización no lo elige ni lo paga."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Dónde funcionan los modelos se refiere a los modelos que paga tu organización. No detiene un modelo que esté en el ordenador de una persona.",
+      "Para cambiar los ajustes de otro equipo, cambia primero a ese equipo."
+    ]
+  }
+}

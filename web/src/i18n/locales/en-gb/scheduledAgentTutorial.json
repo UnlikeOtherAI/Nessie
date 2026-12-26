@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will have an agent post a short summary in a café's #kitchen channel every weekday morning. At the end you have a schedule you have tested once, and you know where its runs are listed."
+    ],
+    "items": [
+      "Have an agent that is already in a channel. This tutorial uses Menu writer in #kitchen from <firstAgent>Create your first agent</firstAgent>.",
+      "Be an organisation owner or admin. You need this to run the schedule by hand from the agent’s page. See <roles>access levels</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Ask for the schedule",
+    "steps": [
+      "Open the #kitchen channel and send an ordinary message, for example: “We are low on basil. Who can order more?” The summary now has something to report.",
+      "Type @, choose Menu writer from the list and add: “Every weekday at 8:00, post a short summary here of what was written in this channel since the last working day, and list any question nobody answered. Call the schedule Kitchen summary.” Press <strong>Send message</strong>.",
+      "Read the reply. Menu writer says the schedule is saved and when it runs next. If it asks something, such as your time zone, answer it."
+    ],
+    "after": [
+      "Because you asked for it, the schedule is private to you: it runs with your access, and only you see it and can change it."
+    ]
+  },
+  "review": {
+    "title": "2. Check what was saved",
+    "steps": [
+      "Open <strong>Admin</strong>, then <strong>Agents</strong>, choose <strong>Shared</strong> and select Menu writer. Its page opens.",
+      "Choose <strong>Triggers</strong>. A trigger called Kitchen summary is listed.",
+      "Press its name. The trigger’s page shows when it runs and its <strong>Next run</strong>, which should be 8:00 on the next weekday."
+    ]
+  },
+  "test": {
+    "title": "3. Run it once",
+    "steps": [
+      "On the trigger’s page, press <strong>Run now</strong>. A line under <strong>Recent deliveries</strong> shows the attempt, and <strong>Delivered</strong> means Menu writer started work.",
+      "Go back to #kitchen and wait for the post. It should mention the basil question as unanswered."
+    ],
+    "after": [
+      "Every later run is added to <strong>Recent deliveries</strong> on the same page."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The schedule works when <strong>Recent deliveries</strong> shows your test run and the summary is in #kitchen. If it is not, check these."
+    ],
+    "items": [
+      "The delivery says <strong>Failed</strong> or <strong>Skipped</strong>. Read the reason beside it. See <history>why a trigger did or did not run</history>.",
+      "There is no Kitchen summary trigger. Menu writer did not save the schedule. Send the request again with the day, the time and what to post. See <conversation>schedule from a conversation</conversation>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<manage>Pause, change or delete the trigger</manage>. Pause it now if you made it only to try this.",
+      "<types>See what else can wake an agent</types>.",
+      "<approvals>Make an agent ask before it acts</approvals>."
+    ]
+  }
+}

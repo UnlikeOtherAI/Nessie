@@ -8,7 +8,7 @@
     "items": [
       "V sekci Vývoj otevřete Práci a vyberte Pracovní postupy. Začněte šablonou nebo prázdným plátnem. Klepnutím upravte krok. Uložte koncept a publikujte verzi. Plán tiketu upravíte v jeho závislostech.",
       "V hlavním postranním panelu otevřete <strong>Vývoj</strong> pod položkou <strong>Projekty</strong>. Otevře se na stránce <strong>Práce</strong>.",
-      "Nabídka sekce Vývoj má tři stránky, <strong>Práce</strong>, <strong>Stroje</strong> a <strong>Neúspěšné kontroly CI</strong>, a potom <strong>Čeká na vás</strong> a <strong>Tikety v práci</strong> s jedním řádkem na tiket. Vaše relace T3 Code najdete za nimi pod položkou <strong>Relace T3</strong>; stisknutím ji seznam otevřete nebo zavřete.",
+      "Nabídka Vývoje má šest stránek: <strong>Práce</strong>, <strong>Stroje</strong>, <strong>Builderella</strong>, <strong>Neúspěšné kontroly CI</strong>, <strong>DeepTest</strong> a <strong>Předvolby modelů</strong>, poté <strong>Potřebuje vás</strong> a <strong>Tikety v práci</strong> s jedním řádkem na tiket. Vaše relace T3 Code jsou pod položkou <strong>Relace T3</strong>; stisknutím seznam otevřete nebo zavřete.",
       "Na telefonu se Vývoj otevře na své nabídce. Vyberte v ní <strong>Práce</strong> nebo tiket.",
       "Stránka stroje se otevře z jeho řádku na stránce <strong>Stroje</strong>. Má karty <strong>Sledování</strong>, <strong>Relace počítačů</strong> a <strong>Dostupnost</strong> a nahoře tlačítko <strong>Pozastavit všechnu práci</strong>. <strong>Sledování</strong> ukazuje v grafu vytížení procesoru a grafiky za posledních 60 sekund; v aplikacích pro telefon a tablet se grafu dotkněte a přečtete si hodnotu v daném okamžiku."
     ]
@@ -89,7 +89,7 @@
       "<strong>Vaše počítače:</strong> vaše vlastní práce má přednost. Týmové tikety přijímají, jen když je půjčíte.",
       "<strong>Sdílené s vámi:</strong> počítače jiných lidí, které smíte používat."
     ],
-    "columns": "Zelená ikona znamená, že je počítač online. Každý řádek ukazuje, kolik <strong>Programovacích relací</strong> běží z kolika, které stroj dovoluje (<strong>Využito 4 z 6</strong>), a pod tím <strong>Přijímá práci</strong> nebo důvod, proč ne; zda smějí běžet <strong>Buildy</strong>; a jeho <strong>Zátěž</strong>, CPU a paměť. Zátěž se čte, dokud je stránka otevřená; <strong>Údaj není k dispozici.</strong> znamená, že se stroj posledních 30 sekund neozval, často proto, že je offline. Živé hodnoty všech strojů zobrazíte volbou <strong>Živá zátěž</strong>.",
+    "columns": "Zelená ikona znamená, že počítač je online. Každý řádek ukazuje, kolik <strong>Relací programování</strong> běží z kolika, které stroj dovoluje (<strong>4 z 6 využito</strong>), a pod tím <strong>Přijímá práci</strong>, nebo proč ne; zda mohou běžet <strong>Buildy</strong>; a jeho <strong>Zátěž</strong>, CPU a paměť. Zátěž se čte, dokud je stránka otevřená; <strong>Údaj není k dispozici</strong> znamená, že stroj za posledních 30 sekund nic nehlásil, často proto, že je offline. Zvolte <strong>Živá zátěž</strong> pro živé údaje každého stroje, nebo <strong>Buildy</strong> pro buildy týmu.",
     "t3": "Část <strong>T3 Code</strong> dole vypisuje připojení T3 Code, která Vývoj používá, zda je každé <strong>Připojeno</strong> a na kterém počítači T3 Code <strong>Běží na</strong>.",
     "figure": {
       "alt": "Stránka Stroje v sekci Vývoj: týmové stroje, vaše počítače a počítače sdílené s vámi, každý s obsazenými programovacími relacemi, buildy a zátěží, a pod nimi připojení T3 Code.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev v aplikacích pro telefony",
-    "intro": "V aplikacích pro telefony otevřete <strong>Více</strong> a zvolte <strong>Vývoj</strong>. Otevře se na své nabídce (<strong>Práce</strong>, <strong>Stroje</strong> a <strong>Neúspěšné kontroly CI</strong>, potom tikety, které čekají na vás, a tikety v práci) a stažením dolů na kterékoli obrazovce ji načtete znovu.",
+    "intro": "V telefonních aplikacích otevřete <strong>Více</strong> a zvolte <strong>Vývoj</strong>. Otevře se na své nabídce (<strong>Práce</strong>, <strong>Stroje</strong>, <strong>Builderella</strong>, <strong>Neúspěšné kontroly CI</strong>, <strong>DeepTest</strong> a <strong>Předvolby modelů</strong>, poté tikety, které potřebují vás, a tikety v práci). Na libovolné obrazovce ji můžete znovu zobrazit stažením dolů.",
     "items": [
       "<strong>Práce</strong>: přepínejte mezi <strong>Probíhající</strong> a <strong>Dokončené</strong> a otevřete tiket.",
       "Tiket: přečtěte si jeho fázi, jeho programovací relace a <strong>Co se stalo</strong> a pod <strong>Kde poběží</strong> zvolte platformu nebo stroj. Když relace čeká na vás, stiskněte <strong>Odpovědět v T3 Code</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "V nabídce <strong>Vývoj → DeepTest</strong> si můžete přečíst ukázkovou zprávu a vyzkoušet ověření totožnosti a práci se smlouvou na vzorových datech.",
-    "access": "Po dokončení kroků otevřete <strong>Přístup</strong>. Uvidíte ukázkovou smlouvu a simulovaný stav ověření totožnosti. Seznam lidí se zobrazí, jakmile je v této kartě bezpečnostní projekt."
+    "preview": "Otevřete <strong>Vývoj → DeepTest</strong>, aby se kód v repozitáři zkontroloval na bezpečnostní slabiny. Před první kontrolou ověříte svou totožnost a vaše organizace podepíše dohodu DeepTest.",
+    "access": "<deepTest>Spuštění bezpečnostní kontroly repozitáře</deepTest> popisuje každý krok, jak číst nálezy a kdo je může vidět."
+  },
+  "dashboard": {
+    "title": "Sledování zátěže počítače a limitů účtů",
+    "steps": [
+      "Otevřete <strong>Vývoj → Stroje</strong> a zvolte <strong>Živá zátěž</strong> pro všechny stroje, nebo otevřete jeden stroj a zvolte <strong>Sledování</strong>.",
+      "Zvolte rozložení: <strong>Ukazatele</strong>, <strong>Pruhy</strong> nebo <strong>Historie</strong>. Vaše volba se na zařízení zapamatuje.",
+      "Čtěte <strong>CPU</strong>, <strong>GPU</strong>, <strong>Paměť</strong>, <strong>Disk</strong> a <strong>VRAM</strong> s historií za posledních 60 sekund. <strong>Nejnáročnější procesy</strong> ukazuje, co stroj zatěžuje; úplná tabulka je na vlastní stránce stroje.",
+      "Čtěte <strong>Limity účtů</strong>, tedy limity předplatného aplikací pro programování přihlášených na vašich počítačích, včetně Claude Code, Codex, Kimi, webu Grok, Grok Build, Cursor, Antigravity a OpenCode Go. Nejdřív se ukazuje týdenní příděl spolu s časem, kdy se obnoví."
+    ],
+    "terms": [
+      {
+        "term": "Živě",
+        "meaning": "Údaje přicházejí."
+      },
+      {
+        "term": "Připojuji…",
+        "meaning": "Nessie údaje načítá."
+      },
+      {
+        "term": "Neodpovídá",
+        "meaning": "Počítač neodpovídá."
+      },
+      {
+        "term": "Čekání na údaje systému",
+        "meaning": "Počítač je připojen, ale ještě neposlal údaje."
+      },
+      {
+        "term": "Poslední údaj",
+        "meaning": "Čísla jsou stará. Pocházejí z poslední přijaté zprávy."
+      },
+      {
+        "term": "Údaje se nepodařilo načíst",
+        "meaning": "Nessie údaje nemohla načíst."
+      }
+    ],
+    "after": [
+      "Limity účtů vidí jen člověk, který počítač připojil. Účet přihlášený na několika počítačích se zobrazí jednou a nesčítá se. Údaje se sbírají jen tehdy, když je někdo prohlíží. Limity webu Grok zobrazíte tak, že na tomto počítači otevřete aplikaci SysMon a přihlásíte se do Groku."
+    ]
+  },
+  "buildStates": {
+    "title": "Zjistěte, co build dělá",
+    "text": [
+      "Každý build ukazuje <strong>Uplynulý čas</strong>, <strong>Rezervováno</strong>, <strong>Kroky</strong> a <strong>Poslední aktivita</strong>, s jedním z těchto slov. <strong>Zeptat se asistenta</strong> otevře konverzaci s vaším osobním asistentem o buildu a nechá ji běžet."
+    ],
+    "terms": [
+      {
+        "term": "Čeká",
+        "meaning": "Build ještě nezačal."
+      },
+      {
+        "term": "Nemůže začít",
+        "meaning": "Každá překážka, která pro něj byla nahlášena, je trvalá, takže čekání nepomůže."
+      },
+      {
+        "term": "Běží",
+        "meaning": "Build pracuje."
+      },
+      {
+        "term": "Tichý",
+        "meaning": "Build běží a delší dobu nic nevypsal."
+      },
+      {
+        "term": "Vypadá jako zaseknutý",
+        "meaning": "Builderella nehlásí žádný výstup a alespoň minutu se procesor a paměť téměř nezměnily."
+      },
+      {
+        "term": "Využití neznámé",
+        "meaning": "Není údaj o tom, kolik build využívá."
+      },
+      {
+        "term": "Nad svůj podíl",
+        "meaning": "Build využívá více, než rezervoval. Limity jsou pouze doporučení, takže to buildy mohou dělat."
+      },
+      {
+        "term": "Bez hlášení",
+        "meaning": "Stroj, na kterém build běží, přestal hlásit. Build může stále běžet."
+      },
+      {
+        "term": "Zastavování",
+        "meaning": "Nessie čeká, až Builderella potvrdí úklid a uvolnění toho, co build držel."
+      },
+      {
+        "term": "Zastaveno",
+        "meaning": "Build byl zastaven."
+      },
+      {
+        "term": "Dokončená",
+        "meaning": "Build skončil."
+      },
+      {
+        "term": "Kontrola úklidu",
+        "meaning": "Build skončil a kontroluje se jeho úklid."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Zastavení buildu nebo opuštění sdíleného",
+    "text": [
+      "Tlačítka se zobrazí jen tehdy, když build řídíte vy."
+    ],
+    "steps": [
+      "Otevřete build.",
+      "Zvolte <strong>Zastavit sestavení</strong> u běžícího buildu, <strong>Odebrat z fronty</strong> u čekajícího, nebo <strong>Opustit sdílené sestavení</strong> u buildu, na který čekají i ostatní.",
+      "Přečtěte si potvrzení. U buildu, který už začal, zaškrtněte <strong>Rozumím, že práce může stále probíhat.</strong>",
+      "Potvrďte, nebo zvolte <strong>Nechat běžet</strong>, pokud si to rozmyslíte."
+    ],
+    "after": [
+      "Prostředky zůstanou rezervované, dokud nebude úklid potvrzen. Opuštění sdíleného buildu ho může nechat běžet dál: ostatní ho mohou používat dál a Builderella ho zastaví jen tehdy, pokud jste byli poslední. Pokud Nessie hlásí, že zastavení není potvrzeno, před dalším pokusem zkontrolujte Builderella."
+    ]
+  },
+  "failingCi": {
+    "title": "Sledování neúspěšných kontrol ve vašich repozitářích",
+    "text": [
+      "<strong>Neúspěšné kontroly CI</strong> vypisují pull requesty s neúspěšnými kontrolami ve zvolených repozitářích. Čtou je přes GitHub připojení týmu, ne přes vaše počítače."
+    ],
+    "steps": [
+      "Otevřete <strong>Vývoj → Neúspěšné kontroly CI</strong>. Pokud GitHub není připojen, zvolte <strong>Spravovat připojení GitHubu</strong>.",
+      "Zvolte <strong>Vybrat repozitáře</strong>, u každého ho najděte pomocí <strong>Hledat repozitáře na GitHubu</strong>, vyberte jej a zvolte <strong>Hotovo</strong>. Kontrolují se jen vybrané repozitáře.",
+      "Nastavte <strong>Pull requestů na repozitář</strong> (zpočátku 3, od 1 do 20).",
+      "Zvolte <strong>Řadit podle</strong>: <strong>Nejnovější aktualizace</strong>, <strong>Nejstarší aktualizace</strong> nebo <strong>Název repozitáře</strong>.",
+      "Zvolte <strong>Obnovit</strong>, aby se kontroly načetly znovu."
+    ],
+    "after": [
+      "Výběr repozitářů, limit a pořadí řazení se uloží na zařízení, které používáte. Pokud některé výsledky nebylo možné načíst, stránka uvede, že seznam může být neúplný, a neoznačí je jako úspěšné."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Schválení spouštění T3 na počítači a import historie T3",
+    "text": [
+      "Tyto kroky platí pro počítače s Windows, z karty <strong>Relace</strong> počítače. Žádosti přicházejí z Nessie Computer na tom stroji, takže se nic nezobrazí, dokud je nenabídne."
+    ],
+    "steps": [
+      "Otevřete počítač, zvolte <strong>Relace</strong> a zvolte <strong>Oprávnění ke spouštění T3</strong>.",
+      "V části <strong>Povolit T3 na tomto počítači</strong> zvolte u dostupné žádosti <strong>Zkontrolovat žádost</strong>.",
+      "Potvrďte žádost v chráněném dialogu Nessie Computer na počítači a poté stránku obnovte.",
+      "Zadejte přihlašovací kód a zvolte <strong>Schválit pro tento tým</strong>. Oprávnění platí až 24 hodin. <strong>Odvolat oprávnění</strong> ho ukončí, ale neodvolá práci, která už proběhla.",
+      "Chcete-li přenést dřívější relace T3, vlastník počítače zvolí <strong>Importovat historii T3</strong>, poté <strong>Požádat o oprávnění</strong> u zdroje, který počítač nabízí, poté <strong>Zkontrolovat oprávnění</strong> a schválí jej přihlašovacím kódem. Poté odešlete žádost <strong>Importovat uchovanou historii T3</strong> a potvrďte ji v Nessie Computer."
+    ],
+    "after": [
+      "Pokud stránka uvádí, že není k dispozici žádná aktuální žádost, otevřete Nessie Computer na počítači a zkontrolujte, zda je jeho chráněná služba připojena. Pokud uvádí, že počítač nenabídl uchovaný zdroj T3, není co importovat. Odvolání oprávnění k importu nesmaže historii, která už byla zkopírována."
+    ]
   }
 }

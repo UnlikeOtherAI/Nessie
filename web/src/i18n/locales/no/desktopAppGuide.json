@@ -1,0 +1,179 @@
+{
+  "title": "Bruk Nessie Desktop på en Mac eller Windows-PC",
+  "summary": "Installer Nessie-skrivebordsappen, se hva den legger til i forhold til nettleseren, og oppdater, rull ut eller fjern den.",
+  "navLabel": "Skrivebordsapp",
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Nessie Desktop er Nessie i et eget vindu på datamaskinen din. Du logger på samme team og ser de samme samtalene, agentene, dokumentene og tavlene som i nettleseren.",
+      "Appen legger til noen ting som en nettleserfane ikke kan gjøre, og den kan la agentene dine arbeide på datamaskinen den er installert på."
+    ]
+  },
+  "adds": {
+    "title": "Hva den legger til i forhold til nettleseren",
+    "items": [
+      "<nessie>Nessie Computer følger med</nessie>, så du trenger ikke laste ned noe mer for å koble til denne datamaskinen.",
+      "<strong>Åpne nettleser på denne enheten</strong> i kontomenyen åpner en <browser>nettleser på datamaskinen din som agentene dine kan bruke</browser>.",
+      "<dictation>Nessie-diktering</dictation> gjør engelsk tale til tekst på datamaskinen din.",
+      "Dokumenter <documents>åpnes i egne vinduer</documents>.",
+      "På en Mac har den egne <menus>menykommandoer</menus> og <alerts>varsler</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Før du begynner",
+    "text": [
+      "Hent appen fra <download>nedlastingssiden</download>. Den er laget for:"
+    ],
+    "items": [
+      "Mac-maskiner med Apple-brikke, som kjører macOS 15 eller nyere.",
+      "64-bits Windows-PC-er."
+    ],
+    "after": [
+      "Det finnes ingen skrivebordsapp for Intel-Mac-er eller Linux. Der fungerer Nessie i nettleseren."
+    ]
+  },
+  "mac": {
+    "title": "Installer på en Mac",
+    "steps": [
+      "Last ned Nessie for Mac fra <download>nedlastingssiden</download>.",
+      "Åpne filen du lastet ned, og dra Nessie over i mappen Programmer.",
+      "Åpne Nessie fra Programmer og logg på. Påloggingen åpnes i den vanlige nettleseren din og sender deg tilbake til appen."
+    ],
+    "after": [
+      "Hvis du lukket nettleseren eller ombestemte deg, velg <strong>Avbryt pålogging</strong> i appen og start på nytt."
+    ]
+  },
+  "windows": {
+    "title": "Installer på Windows",
+    "steps": [
+      "Last ned Nessie for Windows fra <download>nedlastingssiden</download>.",
+      "Kjør filen du lastet ned. Den installerer Nessie for din egen Windows-konto og krever ikke administratorrettigheter.",
+      "Åpne Nessie og logg på. Påloggingen åpnes i den vanlige nettleseren din og sender deg tilbake til appen."
+    ]
+  },
+  "menus": {
+    "title": "Menykommandoer på en Mac",
+    "text": [
+      "Menyene øverst på skjermen inneholder disse kommandoene:"
+    ],
+    "items": [
+      "<strong>Verktøy</strong>, i menyen <strong>Nessie</strong>: <strong>Diktering</strong> og <strong>Åpne nettleser</strong>.",
+      "<strong>Vindu</strong>: <strong>Åpne nettleser</strong>.",
+      "<strong>Mail</strong>: <strong>Ny e-post</strong>, <strong>Svar</strong>, <strong>Svar alle</strong>, <strong>Frem</strong>, <strong>Arkiver</strong>, <strong>Merk som ulest</strong> og <strong>Flagg</strong>, hver med en hurtigtast vist ved siden av. De virker mens hovedvinduet til Nessie er øverst."
+    ],
+    "after": [
+      "Nessie Desktop har ikke noe eget ikon ved Windows-klokken eller blant ikonene til høyre på Mac-menylinjen. Et ikon med et pluss der hører til <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Koble til denne datamaskinen for agentene dine",
+    "text": [
+      "Agenter har ingen egen datamaskin. Nessie Desktop inneholder det som trengs for å la dem bruke din. Du bestemmer hvilke team og personer som kan bruke den. Trinnene er forskjellige på Mac og Windows."
+    ]
+  },
+  "companionMac": {
+    "title": "På en Mac",
+    "steps": [
+      "Åpne <strong>Maskiner</strong> i Nessie Desktop og velg <strong>Legg til en datamaskin</strong>.",
+      "Velg <strong>Ja, den er installert</strong>, og deretter <strong>Legger du til denne maskinen? Åpne Nessie Computer</strong>.",
+      "I Nessie Computer velg <strong>Legg til et annet team</strong>. Den viser en kode med åtte siffer.",
+      "Trykk <strong>Kopier</strong>, lim inn koden i Nessie og følg trinnene for å <strong>Koble til</strong>."
+    ],
+    "after": [
+      "I Nessie Computer velger du mappene, programmene og nettstedene agentene får bruke. Se <setup>koble til et team</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "På Windows",
+    "steps": [
+      "Åpne <strong>Maskiner</strong> i Nessie Desktop og velg <strong>Legg til en datamaskin</strong>.",
+      "Velg <strong>Koble til denne datamaskinen</strong>.",
+      "Velg mappen agentene får lese.",
+      "Når Nessie sier <strong>Datamaskin tilkoblet</strong>, velg <strong>Fortsett</strong> og bestem hvem andre som kan bruke den."
+    ],
+    "after": [
+      "En datamaskin som er koblet til på denne måten, fungerer bare mens Nessie Desktop kjører. Etter at du har lukket og åpnet appen igjen, åpner du datamaskinen i <strong>Maskiner</strong>, velger <strong>Start eller stopp Nessie Computer på denne enheten</strong>, og deretter <strong>Start datamaskin</strong>.",
+      "For en datamaskin som skal være tilgjengelig hele tiden, eller for å tillate flere programmer og mapper, installer <setup>Nessie Computer</setup> og koble den til i stedet."
+    ]
+  },
+  "browser": {
+    "title": "Åpne en nettleser agentene dine kan bruke",
+    "steps": [
+      "Trykk på bildet ditt for å åpne kontomenyen.",
+      "Velg <strong>Åpne nettleser på denne enheten</strong>."
+    ],
+    "after": [
+      "<browser>Nettlesere</browser> forklarer hvordan du velger en nettleser for en agent og hva den kan gjøre der."
+    ]
+  },
+  "dictation": {
+    "title": "Diktere på denne datamaskinen",
+    "text": [
+      "Åpne kontomenyen og velg <strong>Nessie-diktering</strong>. På en Mac kan du også velge <strong>Diktering</strong> fra <strong>Verktøy</strong> i menyen <strong>Nessie</strong>. Oppsett, hurtigtaster og personvern finner du under <dictation>diktering på datamaskinen din</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Dokumenter i egne vinduer",
+    "text": [
+      "Når du åpner et dokument fra dokumentleseren, åpnes det i et eget vindu, slik at du kan ha det ved siden av en samtale eller en tavle. Mapper åpnes fortsatt i hovedvinduet. I en nettleser åpnes dokumentet ved siden av listen i stedet."
+    ]
+  },
+  "alerts": {
+    "title": "Varsler på en Mac",
+    "steps": [
+      "Åpne <strong>Dine innstillinger</strong> i Nessie Desktop, og deretter <strong>Varsler</strong>.",
+      "Slå på <strong>Push aktivert</strong> og tillat forespørselen fra macOS.",
+      "Hvis ingenting kommer, kontroller at Nessie har lov under <strong>Systeminnstillinger</strong> → <strong>Varsler</strong> på Mac-en din."
+    ],
+    "after": [
+      "Tallet på Nessie-ikonet i Dock viser uleste meldinger, tildelt arbeid og publisert kunnskap. Varsler og tallet slutter å oppdateres når du avslutter appen."
+    ]
+  },
+  "updates": {
+    "title": "Hold det oppdatert",
+    "text": [
+      "Endringer i selve Nessie når appen på samme måte som nettleseren: når appen laster seg på nytt.",
+      "Appen har også egne versjoner. Når den finner en nyere, spør den <strong>Oppdatere Nessie?</strong> Velg <strong>Oppdater nå</strong>, <strong>Påminn meg i morgen</strong> eller <strong>Hopp over denne versjonen</strong>. Oppdatering starter appen på nytt.",
+      "Du kan også laste ned den siste versjonen fra <download>nedlastingssiden</download> og installere den over den du har. En app installert fra MSI-filen oppdaterer seg ikke selv."
+    ]
+  },
+  "deploy": {
+    "title": "Installer i hele firmaet",
+    "text": [
+      "For Windows tilbyr <download>nedlastingssiden</download> en MSI-fil for verktøy for programvareutrulling, slik at en administrator kan installere Nessie på mange PC-er.",
+      "Verktøyet for utrulling må også levere senere versjoner, fordi MSI-installasjonen ikke oppdaterer seg selv."
+    ]
+  },
+  "remove": {
+    "title": "Fjern den",
+    "steps": [
+      "Hvis du har koblet til denne datamaskinen, åpne den i <strong>Maskiner</strong> og velg <strong>Fjern fra Nessie</strong> først. Å avinstallere appen alene fjerner ikke datamaskinen fra Nessie.",
+      "Avslutt Nessie.",
+      "På en Mac drar du Nessie fra Programmer til Papirkurv. På Windows avinstallerer du Nessie fra listen over installerte apper i Windows-innstillinger."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Appen du arbeider i, installert på en Mac eller Windows-PC."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Delen som lar agenter bruke en datamaskin. Den følger med Nessie Desktop og finnes også som egen app for datamaskiner der du ikke trenger selve Nessie."
+      },
+      {
+        "term": "MSI",
+        "meaning": "En type Windows-installasjonsfil som verktøy for utrulling i firmaer kan installere for deg."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Teamets data fungerer på samme måte som i nettleseren. Teamet du har valgt bestemmer hva du ser.",
+      "Nedlastingene for Mac og Windows er signert av UnlikeOtherAI s.r.o., og Mac-appen er kontrollert av Apple."
+    ]
+  }
+}

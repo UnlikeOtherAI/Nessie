@@ -10,17 +10,22 @@
     "access": "UOA 需要通过 HTTPS 从公网地址获取 API 的已签名配置和公钥。如果 API 只有私网地址，请分别测试各项服务，并告诉我是什么阻碍了登录。"
   },
   "needs": {
-    "heading": "在自己的机器上运行 Nessie",
-    "intro": "要将计算机连接到现有团队，请<computers>安装 Nessie Computer</computers>。要运行整个平台，请按以下步骤操作。",
-    "open": "服务就绪后，在本机打开 <app>Nessie</app>。使用 API 提供的私密设置链接创建第一个所有者账户。请勿将此本地安装暴露到公共互联网。",
+    "heading": "在你自己的电脑上安装 Nessie",
+    "intro": "这会在一台机器上运行整个平台，供你在该机器上使用。若要将一台电脑连接到已有的团队，请<computers>安装 Nessie Computer</computers>。你需要：",
+    "open": "在这台机器上打开<app>Nessie</app>。要创建第一个账户，请打开写在私有日志中的一次性设置链接。请让此安装不接入公共互联网。日志位于：",
     "production": "部署到服务器",
     "items": [
       "<strong>带有 <code>pgvector</code> 的 PostgreSQL。</strong>这不是可选项，也无法替代——迁移会执行 <code>CREATE EXTENSION vector</code> 并创建 <code>vector(1024)</code> 列。生产环境运行的是 <code>pgvector/pgvector:pg17</code>。",
-      "<strong>Node 22 和 pnpm。</strong><code>infrastructure/docker/</code> 中的每个 Dockerfile 都基于 <code>node:22-slim</code> 构建，并且代码仓库在根目录的 <code>package.json</code> 中固定了其包管理器版本（<code>pnpm@10.22.0</code>）。",
+      "<strong>Node.js 22 或 24 以及 pnpm。</strong><code>infrastructure/docker/</code>中的每个 Dockerfile 都基于 <code>node:22-slim</code> 构建，且仓库在根目录的 <code>package.json</code> 中固定了其包管理器（<code>pnpm@10.22.0</code>）。",
       "<strong>一个兼容 OpenAI 的模型端点及其密钥。</strong>智能体和嵌入都通过它进行。请参阅下文的“配置推理”。",
       "<strong>兼容 S3 的对象存储</strong>，适用于任何非本地开发环境的部署。在 <code>local</code> 模式之外，本地磁盘上的上传会被拒绝，而这一拒绝会导致启动失败，而不是以降级模式启动——请参阅“一台机器，或托管云”。"
     ],
-    "tooling": "下文描述的容器部署路径需要 Docker 和反向代理；任何能够从互联网访问的内容，则需要一个域名以及 TLS。"
+    "tooling": "下文描述的容器部署路径需要 Docker 和反向代理；任何能够从互联网访问的内容，则需要一个域名以及 TLS。",
+    "ports": "端口 5454 和 5455 必须空闲，或者将 <code>NESSIE_API_PORT</code> 和 <code>NESSIE_ADMIN_PORT</code> 设为另外两个空闲端口，并使用脚本打印的地址。请以普通用户身份运行，不要以 root 身份运行，并且每次都使用同一用户。请使用全新的代码检出，并使用不包含其他部署凭据的终端。你不需要 GitHub 账户或 Remember 账户。",
+    "run": "克隆仓库并运行安装脚本。它会安装固定版本的软件包、构建 Nessie、在 Docker 中启动 PostgreSQL、准备数据库并启动应用。请保持终端打开：",
+    "ready": "等待 Nessie 显示已就绪的消息。然后在第二个终端中进行检查。安装正常时，会返回<code>\"ready\":true</code>。此检查只针对 Nessie 及其数据库，不针对你连接的任何模型或其他服务：",
+    "owner": "使用你自己的电子邮件地址和一个不用于其他任何地方的密码创建所有者账户。切勿分享链接或日志。如果链接已过期，请停止应用并重新启动，以获取新链接。",
+    "failed": "如果脚本在 Nessie 就绪之前停止，请阅读同一份日志。"
   },
   "components": {
     "heading": "各组件及其协同方式",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "配置推理",
     "chat": "对话功能兼容 OpenAI。<code>NESSIE_MODEL_BASE_URL</code> 是端点，<code>NESSIE_MODEL_API_KEY</code> 是 Bearer 令牌，<code>NESSIE_MODEL_PROVIDER</code> 则指定适配器的名称——Nessie 为 <code>openai</code>、<code>kimi</code> 和 <code>deepseek</code> 编译了适配器，其他任何提供方则通过通用的兼容 OpenAI 连接器访问。<code>NESSIE_MODEL_NAME</code> 设置部署的默认模型，但单个智能体自身选择的模型优先级更高。",
-    "embeddings": "<strong>嵌入是单独路由的</strong>，因为对话提供方可能完全不提供嵌入服务——例如 DeepSeek 就没有嵌入端点。每个未设置的 <code>NESSIE_EMBEDDING_*</code> 字段都会继承对话提供方的配置，因此若一个部署一个都不设置，它便会通过对话端点进行嵌入。当对话提供方无法嵌入时，请设置 <code>NESSIE_EMBEDDING_PROVIDER</code>、<code>NESSIE_EMBEDDING_MODEL</code>，并且在按服务路由的代理上，还需设置服务段。出错时的表现是悄无声息的，而非明显报错：记忆召回和知识库搜索会降级到词法通道并继续运行，同时记录 <code>kb_search: query embedding failed</code>。"
+    "embeddings": "<strong>嵌入是单独路由的</strong>，因为对话提供方可能完全不提供嵌入服务——例如 DeepSeek 就没有嵌入端点。每个未设置的 <code>NESSIE_EMBEDDING_*</code> 字段都会继承对话提供方的配置，因此若一个部署一个都不设置，它便会通过对话端点进行嵌入。当对话提供方无法嵌入时，请设置 <code>NESSIE_EMBEDDING_PROVIDER</code>、<code>NESSIE_EMBEDDING_MODEL</code>，并且在按服务路由的代理上，还需设置服务段。出错时的表现是悄无声息的，而非明显报错：记忆召回和知识库搜索会降级到词法通道并继续运行，同时记录 <code>kb_search: query embedding failed</code>。",
+    "local": "单机安装默认使用同一台机器上的 Ollama，除非你设置了以下选项。参见<local>为智能体设置模型</local>。"
   },
   "signIn": {
     "mobileLaunch": "如果需要重新登录，应用会打开登录界面。在顶部选择团队，即可为整个应用切换团队。在一台设备上更改主题或专注模式后，已登录同一账号的其他设备也会随之更新。",
@@ -150,6 +156,52 @@
     "title": "找到受邀加入的团队",
     "text": [
       "如果登录后看不到团队，请确认使用了受邀账户，并再次打开原始邀请。如果仍无法进入，请让邀请者检查地址和你的团队访问权限。"
+    ]
+  },
+  "choose": {
+    "title": "选择运行 Nessie 的方式",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "由我们运行，你通过浏览器登录。请从<cloud>开始使用 Nessie Cloud</cloud>入手。"
+      },
+      {
+        "term": "你自己的一台电脑",
+        "meaning": "整个平台运行在 Linux 或 macOS 机器上，供在该机器上使用。参见<local>在你自己的电脑上安装 Nessie</local>。"
+      },
+      {
+        "term": "供团队使用的服务器",
+        "meaning": "你在自己的基础设施上运行它，并配有单点登录、域名和对象存储。参见<server>在服务器上部署</server>。"
+      },
+      {
+        "term": "仅连接一台电脑",
+        "meaning": "你的团队已有 Nessie，你希望其智能体在你的机器上工作。请<computers>安装 Nessie Computer</computers>。"
+      }
+    ],
+    "after": [
+      "如果你自己运行 Nessie，则<licence>Nessie Source License</licence>规定了相关条款：你可以使用全部功能，人数和智能体数量不限；你需为自己的托管以及所连接的服务付费；部分组织需要付费许可证。"
+    ]
+  },
+  "localModel": {
+    "title": "为智能体设置模型",
+    "text": [
+      "Nessie 可以启动，你也可以在没有模型的情况下创建所有者账户，但智能体需要模型才能回答。默认情况下，本地安装会使用同一台机器上位于以下地址的<ollama>Ollama</ollama>："
+    ],
+    "steps": [
+      "安装并启动 Ollama。",
+      "在另一个终端中，拉取对话模型和嵌入模型。安装脚本不会下载它们。"
+    ],
+    "after": [
+      "要使用其他服务商，请在启动 Nessie 之前设置<code>NESSIE_MODEL_PROVIDER</code>、<code>NESSIE_MODEL_BASE_URL</code>、<code>NESSIE_MODEL_NAME</code>和<code>NESSIE_MODEL_API_KEY</code>。嵌入模型必须返回 1,024 个数字。参见<inference>配置推理</inference>。"
+    ]
+  },
+  "localCare": {
+    "title": "停止、重启和备份",
+    "text": [
+      "在第一个终端中按 Ctrl+C 即可停止 Nessie。要再次启动，请在代码检出目录中运行以下命令："
+    ],
+    "after": [
+      "更新之前，请同时备份两项内容：数据库（位于其自己的 Docker 卷中），以及整个<code>~/.nessie/self-host</code>文件夹（其中保存你上传的文件，以及用于解锁受保护数据的密钥）。请妥善保管备份。如果删除了卷或丢失了密钥，数据可能无法恢复。"
     ]
   }
 }

@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Pokrenite videopoziv iz razgovora i Nessie zove ljude u njemu. Sam poziv odvija se u servisu za sastanke koji vaš tim koristi: Google Meet, Jitsi ili Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "text": [
+      "Otvorite kanal ili izravnu poruku i pritisnite <strong>Pokreni poziv</strong> u zaglavlju. Dok poziv traje, isti gumb glasi <strong>Pridruži se pozivu</strong>. Možete i zamoliti svog osobnog asistenta da pokrene poziv."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Morate biti član razgovora, a potrebna je barem još jedna osoba. Bilješka za sebe nema gumb za poziv.",
+      "U razgovoru s agentom gumb glasi <strong>Nazovi svog asistenta</strong>, što je glasovni poziv s agentom. Vidi <voice>glasovni pozivi</voice>.",
+      "Vaš tim treba servis za pozive, a neki servisi traže da se poveže vaš račun. Vidi odjeljke u nastavku."
+    ]
+  },
+  "start": {
+    "title": "Pokrenite poziv",
+    "steps": [
+      "Otvorite razgovor i pritisnite <strong>Pokreni poziv</strong>.",
+      "Prozor <strong>Poziv pokrenut</strong> prikazuje servis u upotrebi i <strong>Čekam odgovore</strong> dok se ostali zovu.",
+      "Pritisnite <strong>Pridruži se pozivu</strong> da otvorite sastanak. <strong>Kopiraj poveznicu</strong> kopira njegovu adresu."
+    ],
+    "items": [
+      "<strong>Odgovori</strong> prikazuje svaku osobu kao <strong>Čeka se odgovor</strong>, <strong>Prihvaćeno</strong>, <strong>Odbijeno</strong>, <strong>Propušteno</strong> ili <strong>Otkazan</strong>.",
+      "<strong>Otkaži poziv</strong> zaustavlja zvonjavu prije nego se netko pridruži. <strong>Završi poziv</strong> završava poziv koji je u tijeku.",
+      "Kanal ima jedan poziv u isto vrijeme. Ako je već u tijeku, <strong>Poziv je već u tijeku</strong> nudi <strong>Pridruži se postojećem pozivu</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Prihvatite ili odbijte poziv",
+    "text": [
+      "Svi ostali u razgovoru dobivaju zvonjavu. Prozor <strong>Dolazni poziv</strong> pojavljuje se na svakom Nessie ekranu koji imaju otvoren, uz melodiju, a njihov telefon ili preglednik može prikazati obavijest."
+    ],
+    "steps": [
+      "Pročitajte tko je započeo poziv i u kojem kanalu.",
+      "Pritisnite <strong>Prihvati</strong> da otvorite sastanak, ili <strong>Odbij</strong> da kažete da se nećete pridružiti."
+    ],
+    "after": [
+      "Melodija zvona ostaje utišana u načinu fokusa i tihim satima. Ako je poziv već otvoren, prozor to kaže i još se možete pridružiti preko poveznice."
+    ]
+  },
+  "missed": {
+    "title": "Pronađite propušteni poziv",
+    "text": [
+      "Poziv zvoni 45 sekundi, osim ako je vaša instalacija drukčije postavljena. Ako ga nitko ne prihvati u tom roku, poziv se označava kao propušten: u kanalu se pojavljuje poruka <strong>Propušten poziv</strong>, a ljudi koji nisu odgovorili dobivaju obavijest. Poveznica ostaje dostupna dok sastanak još traje."
+    ]
+  },
+  "provider": {
+    "title": "Odaberite servis za pozive",
+    "text": [
+      "Vlasnik ili administrator organizacije bira servis za svaki tim. Novi tim počinje s Google Meetom, pa dok netko ne promijeni postavku, osoba koja pokreće poziv treba povezan Google račun."
+    ],
+    "steps": [
+      "Otvorite <strong>Administracija</strong>, zatim <strong>Timove</strong>, i odaberite tim.",
+      "Na <strong>Općenito</strong> pronađite <strong>Pozivi</strong>.",
+      "Odaberite servis. Novi pozivi u tom timu koriste ga."
+    ],
+    "after": [
+      "Jitsi ne treba račun. Google Meet i Microsoft Teams nude se samo kad je vaša Nessie instalacija postavljena za njih."
+    ]
+  },
+  "connect": {
+    "title": "Povežite Google ili Microsoft",
+    "text": [
+      "Kad vaš tim koristi Google Meet ili Microsoft Teams, osoba koja pokreće poziv treba svoj povezan račun, jer se sastanak stvara u tom računu. Pozvani ljudi trebaju samo poveznicu."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Ako Nessie to traži, pritisnite <strong>Poveži Google</strong> i dopustite mu stvaranje Google Meet poveznica. Vidi <accounts>povezane račune</accounts>.",
+      "<strong>Microsoft Teams.</strong> Pritisnite <strong>Poveži Microsoft</strong>. Teams sastanci trebaju poslovni ili školski račun. Svaki sastanak rezervira se na jedan sat i nakon toga se može ponovno pridružiti.",
+      "Ako ste povezali više Microsoft računa, prekinite vezu s onim koji ne želite koristiti."
+    ]
+  },
+  "meetings": {
+    "title": "Pročitajte karticu sastanka",
+    "text": [
+      "Sastanak koji agent objavi u razgovoru pojavljuje se kao kartica označena s <strong>Na mreži</strong> ili <strong>Uživo</strong>. Broji odgovore kao <strong>Prihvaćeno</strong>, <strong>Odbijeno</strong>, <strong>Možda</strong> i <strong>Bez odgovora</strong>. Da sami zakažete sastanak, koristite <calendar>kalendar tima</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "terms": [
+      {
+        "term": "Poziv",
+        "meaning": "Video sastanak uživo, pokrenut iz razgovora."
+      },
+      {
+        "term": "Servis za pozive",
+        "meaning": "Google Meet, Jitsi ili Microsoft Teams, gdje se sastanak održava."
+      },
+      {
+        "term": "Zvonjava",
+        "meaning": "Kratko vrijeme u kojem se ostali pozivaju da prihvate ili odbiju poziv."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Nessie stvara poveznicu i brine o zvonjavi. Sastanak se otvara u servisu za pozive, pa Nessie ne prenosi niti snima njegov zvuk ili sliku. Snimanje, ako postoji, značajka je tog servisa.",
+      "Nessie bilježi tko je pozvan na poziv i kako je odgovorio.",
+      "Za razgovor s agentom glasom vidi <voice>glasovni pozivi</voice>."
+    ]
+  }
+}

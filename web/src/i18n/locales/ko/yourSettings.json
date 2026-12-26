@@ -15,24 +15,29 @@
         "iOS와 Android에서는 팀을 선택한 후 <strong>관리</strong> 메뉴를 여세요. 메뉴가 보이지 않으면 <strong>더보기</strong>에서 찾으세요. 해당 팀에서 부여받은 권한에 따라 변경할 수 있는 설정이 달라집니다."
       ],
       "items": [
-        "<strong>프로필</strong> — 표시 방식.",
-        "<strong>연결된 계정</strong> → <strong>이메일</strong> — 메일과 캘린더 계정, 그리고 팀이 내 캘린더에서 보는 내용.",
-        "<strong>모양</strong> — 색상, 탐색, 텍스트 크기 및 기타 표시 설정입니다.",
-        "<strong>알림</strong> — 어떤 알림이 언제 전달되는지 설정합니다.",
-        "<strong>보안</strong> → <strong>액세스 키</strong> — 연동용으로 저장한 키와 로그인 정보."
+        "<strong>프로필</strong>: 사진, 상태, 표시 방식, 전화번호, 알림 선택입니다.",
+        "<strong>알림</strong>: 어떤 알림을 언제 받을지 정합니다.",
+        "<strong>모양</strong>: 테마, 탐색, 글자 크기, 에이전트 초상화입니다.",
+        "<strong>상태</strong>: 이름 옆에 표시되는 현재 활동과 그 일정입니다.",
+        "<strong>Google</strong>: Google 계정과 Nessie가 그 계정에서 접근할 수 있는 항목입니다.",
+        "<strong>연결된 계정</strong>: 이메일, 채팅, 프로젝트 도구, 브라우저, AI, 앱 계정입니다.",
+        "<strong>내 컴퓨터</strong>: 연결한 컴퓨터입니다. <computers>Nessie Computer</computers>를 참고하세요.",
+        "<strong>보안</strong>: 액세스 키, 세션, 본인 명의로 로그인한 프로그램입니다."
+      ],
+      "after": [
+        "팀의 게스트에게는 <strong>Google</strong>, <strong>연결된 계정</strong>, <strong>내 컴퓨터</strong>가 보이지 않습니다."
       ]
     },
     "appearance": {
       "title": "Nessie의 모양 변경",
       "items": [
-        "<strong>내 설정</strong> → <strong>모양</strong> → <strong>색상</strong>을 열어 계정의 <strong>테마</strong>를 선택하세요.",
-        "<strong>Classic</strong> 테마는 휴대폰의 화면 설정을 따릅니다. 다크 모드에서는 배경이 짙은 회색이고 라이트 모드에서는 흰색입니다.",
+        "<strong>내 설정</strong> → <strong>모양</strong> → <strong>색상</strong>을 열어 본인 계정의 <strong>테마</strong>를 고르세요. <themes>테마 고르기</themes>를 참고하세요.",
         "<strong>스타일</strong>에서 <strong>텍스트 크기</strong> 또는 <strong>탐색 스타일</strong>을 선택하세요. <strong>클래식</strong>은 채팅 옆에 에이전트의 대화를 나열합니다. <strong>트리</strong>는 왼쪽 메뉴의 에이전트 아래에 대화를 나열하고 문서를 트리로 엽니다.",
         "앱에서 지원하는 경우 <strong>스타일</strong>에서 <strong>앱 아이콘</strong>을 변경하세요.",
         "Nessie의 언어를 바꾸려면 계정 메뉴를 열고 <strong>언어</strong>를 선택하세요."
       ],
       "after": [
-        "<strong>에이전트 초상화</strong>에는 팀의 초상화 설정이 표시됩니다. 조직 소유자와 관리자는 팀에 대해 초상화를 변경할 수 있습니다."
+        "<strong>에이전트 초상화</strong>는 팀의 에이전트를 어떻게 그릴지 정합니다. <portraits>에이전트 초상화</portraits>를 참고하세요."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "<strong>내 설정</strong> → <strong>알림</strong>을 여세요. 같은 제어 기능은 <strong>프로필</strong>에도 있습니다. 변경 사항은 변경하는 즉시 저장됩니다."
       ],
       "items": [
-        "<strong>푸시</strong>에서 <strong>푸시 사용</strong>을 사용해 전달을 제어하세요. <strong>알림 받을 항목</strong>에서 <strong>채널 메시지</strong> 또는 <strong>멘션</strong>과 같이 원하는 종류를 선택하세요. 푸시 알림에 메시지 텍스트가 표시되지 않게 하려면 <strong>메시지 텍스트 표시</strong>를 끄세요. 다이렉트 메시지 알림에는 대화 이름이 보낸 사람의 이름과 다를 때만 대화 이름이 표시됩니다.",
+        "<strong>푸시</strong> 아래에서 <strong>푸시 사용</strong>으로 전달을 관리하고, <strong>다음에 대해 알림</strong> 아래에서 종류를 고르세요. <kinds>각 종류가 보내는 내용</kinds>을 참고하세요.",
+        "<strong>메시지 내용 표시</strong>를 끄면 푸시 알림에 메시지 내용이 나타나지 않습니다. 개인 메시지 알림은 대화 이름이 보낸 사람의 이름과 다를 때만 대화 이름을 보여 줍니다.",
         "메시지 내용을 표시하도록 설정하면 20단어를 넘는 답변의 알림에 에이전트가 작성한 한 줄 요약이 표시될 수 있습니다. 더 짧은 답변은 메시지 내용이 표시됩니다.",
         "<strong>방해 금지 시간</strong>을 켜고 <strong>시작</strong>, <strong>종료</strong> 및 <strong>시간대</strong>를 선택해 일정에 따라 전달을 조용히 하세요.",
         "Nessie 기기 전체에서 일시중지하려면 <strong>집중 모드</strong> → <strong>방해 요소 일시중지</strong>를 사용하세요. 끌 때까지 푸시 알림, 앱 배지 및 읽지 않음 강조 표시가 일시중지됩니다.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Microsoft 캘린더 연결하기",
       "text": [
-        "캘린더는 Google이나 Microsoft를 쓸 수 있습니다. Google 캘린더는 <strong>캘린더 및 Meet</strong>에서 연결합니다. Microsoft의 경우:"
+        "캘린더는 Google 또는 Microsoft를 사용할 수 있습니다. Google 캘린더는 <googleGuide>내 설정 → Google</googleGuide>에서 연결합니다. Microsoft는 다음과 같습니다."
       ],
       "steps": [
         "<strong>이메일</strong>에서 <strong>메일함 연결</strong>을 누르고 <strong>Microsoft</strong>를 고른 뒤 로그인합니다. 계정이 이메일용으로 연결됩니다.",
@@ -150,6 +156,9 @@
       "title": "액세스 키",
       "text": [
         "<strong>보안</strong> → <strong>액세스 키</strong>에는 연동용으로 저장한 키와 로그인 정보가 나열됩니다. 내 것과 조직, 작업 중인 팀, 그 팀의 프로젝트의 것입니다. 값은 금고에 보관됩니다."
+      ],
+      "after": [
+        "키를 추가, 취소 또는 제한하려면 <security>보안 및 로그인</security>을 참고하세요."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "내 색상, 에이전트가 부르는 이름, 팀이 내 캘린더에서 보는 내용은 한 조직 안에서 적용됩니다. 다른 조직에서는 다시 고릅니다.",
         "Google이나 Microsoft 계정은 연결한 팀에 속합니다."
+      ]
+    },
+    "photo": {
+      "title": "프로필 사진 바꾸기",
+      "steps": [
+        "<strong>내 설정</strong> → <strong>프로필</strong>을 여세요.",
+        "<strong>프로필 사진</strong> 아래에서 <strong>사진 업로드</strong> 또는 <strong>사진 교체</strong>를 누르고, 5MB 이하의 PNG, JPG 또는 WebP 파일을 고르세요.",
+        "사진을 끌어서 위치를 옮기고, 슬라이더로 확대하세요. <strong>사진 저장</strong>을 누르세요."
+      ],
+      "after": [
+        "사진을 없애려면 <strong>제거</strong>를 누르세요.",
+        "UnlikeOtherAI로 로그인하면 사진은 UnlikeOtherAI에 보관되므로, 여기서 바꾼 사진은 그 계정을 쓰는 모든 곳에 적용됩니다."
+      ]
+    },
+    "telephone": {
+      "title": "전화번호 추가",
+      "text": [
+        "UnlikeOtherAI로 로그인하면 <strong>프로필</strong>에 <strong>전화번호</strong>가 있습니다. 게스트에게는 이 항목이 없습니다."
+      ],
+      "steps": [
+        "+44처럼 국가 번호를 포함해 번호를 입력하고 <strong>번호 저장</strong>을 누르세요.",
+        "팀에 같은 나라의 문자 메시지 번호가 있다면 Nessie가 코드를 문자로 보냅니다. 아무것도 오지 않으면 <strong>내 번호 확인</strong>을 누르세요.",
+        "<strong>6자리 코드</strong>를 입력하고 <strong>코드 확인</strong>을 누르세요. 그러면 번호가 <strong>검증됨</strong>으로 표시됩니다."
+      ],
+      "after": [
+        "<strong>동료에게 표시</strong>는 팀이 번호를 볼 수 있을지 정합니다. 검증된 번호를 바꾸면 새 번호를 검증할 때까지 이전 번호는 계속 활성 상태로 남습니다."
+      ]
+    },
+    "status": {
+      "title": "상태 설정",
+      "text": [
+        "상태는 지금 무엇을 하고 있는지 알려 줍니다. 상태의 그림은 이름 옆에 표시되며, 한 조직 안의 팀들에서 모두 본인의 상태로 보입니다."
+      ],
+      "steps": [
+        "계정 메뉴를 열고 <strong>상태 설정</strong>을 고르세요. 상태를 하나 만든 뒤에는 <strong>상태 편집</strong>이 나타납니다. <strong>내 설정</strong> → <strong>상태</strong>를 열어도 됩니다.",
+        "자주 쓰는 상태는 <strong>빠른 추가</strong> 옆의 <strong>회의 중</strong>, <strong>병가</strong> 또는 <strong>휴가</strong>를 누르세요. 상태가 만들어지고 바로 켜집니다.",
+        "직접 만들려면 <strong>새 상태</strong>를 누르고, <strong>아이콘</strong>을 고르고, <strong>라벨</strong>을 입력한 다음 <strong>상태 추가</strong>를 누르세요.",
+        "상태 페이지에서 <strong>자동으로 지우기</strong>를 고르세요. <strong>안 함</strong>이나 15분에서 24시간 사이의 시간을 고를 수 있습니다. 새 상태는 기본적으로 1시간 뒤에 지워지도록 설정됩니다.",
+        "보이게 하려면 <strong>활성</strong>을 켜세요."
+      ],
+      "after": [
+        "한 번에 켤 수 있는 상태는 하나뿐입니다. 본인의 상태는 계정 메뉴에도 나열됩니다. 상태를 고르면 표시되며, <strong>상태 지우기</strong>를 쓰면 제거됩니다."
+      ]
+    },
+    "statusSchedule": {
+      "title": "일정에 따라 상태 켜기",
+      "steps": [
+        "상태를 열고 <strong>일정 추가</strong>를 누르세요.",
+        "<strong>유형</strong>을 고르세요. <strong>매주</strong>를 고르면 요일, <strong>시작 시간</strong>, <strong>종료 시간</strong>, <strong>시간대</strong>를 고르세요. <strong>날짜 범위</strong>를 고르면 <strong>시작</strong>과 <strong>종료</strong> 날짜를 입력하세요.",
+        "<strong>일정 추가</strong>를 누르세요."
+      ],
+      "after": [
+        "예약된 시간이 되면 상태가 스스로 켜집니다. 직접 끈다고 해서 진행 중인 일정이 멈추지는 않습니다."
+      ]
+    },
+    "availability": {
+      "title": "가능 여부 표시",
+      "text": [
+        "계정 메뉴에는 본인의 가능 여부가 표시됩니다. <strong>활성</strong>, <strong>자리 비움</strong> 또는 <strong>오프라인</strong>입니다. 그 아래에서 세 가지 설정 중 하나를 고르세요."
+      ],
+      "terms": [
+        {
+          "term": "자동",
+          "meaning": "Nessie가 정합니다. 5분 동안 활동이 없거나 Nessie가 배경에 숨겨져 있으면 자리 비움으로 표시됩니다."
+        },
+        {
+          "term": "활성",
+          "meaning": "Nessie가 연결되어 있는 동안에는 실제로 쓰고 있는지와 관계없이 활성으로 표시됩니다."
+        },
+        {
+          "term": "자리 비움",
+          "meaning": "다른 것을 고를 때까지 자리 비움으로 표시됩니다."
+        }
+      ],
+      "after": [
+        "Nessie가 닫혀 있거나 연결이 끊어지면, 무엇을 골랐든 오프라인으로 표시됩니다."
+      ]
+    },
+    "themes": {
+      "title": "테마 고르기",
+      "text": [
+        "<strong>모양</strong> → <strong>색상</strong>에서 테마를 고르세요. <strong>팀 기본값 사용</strong>은 팀이나 조직이 설정한 것을 따릅니다. 직접 고른 테마는 그 기본값보다 우선합니다."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "흰색 작업 면을 둘러싼 남색 탐색 영역입니다."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "테라코타 컨트롤이 있는 따뜻한 모래색 면입니다."
+        },
+        {
+          "term": "Classic",
+          "meaning": "거의 흰색인 페이지 옆의 자주색 탐색 영역입니다. 휴대폰에서는 대신 휴대폰의 모양을 따릅니다. 어두운 모드에서는 짙은 회색 배경, 밝은 모드에서는 흰색 배경입니다."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "중립적인 슬레이트 색 면과 선명한 파란색 강조색입니다."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "밝은 면, 어두운 글자, 파란색 강조색입니다."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "흰색 면에 검은색과 회색 컨트롤이 있습니다."
+        },
+        {
+          "term": "숲, 바다, 노을, 장미, 흑연",
+          "meaning": "초록, 청록, 주황, 자주, 회색 계열의 어두운 테마입니다."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "글자, 컨트롤, 면이 최대한 뚜렷하게 구분됩니다."
+        },
+        {
+          "term": "시스템",
+          "meaning": "기기의 밝기 설정(밝게 또는 어둡게)을 따릅니다."
+        }
+      ],
+      "after": [
+        "조직에 고유한 색이 있거나 누군가 테마를 업로드했다면, 그 테마도 같은 목록에 나타납니다. 조직 색은 <teams>팀과 조직</teams>에서 설정합니다."
+      ]
+    },
+    "customTheme": {
+      "title": "나만의 테마 업로드",
+      "text": [
+        "팀 관리자는 자기 팀의 테마를 추가할 수 있습니다. 조직 관리자는 팀 또는 조직 전체를 위한 테마를 추가할 수 있습니다."
+      ],
+      "steps": [
+        "<strong>색상</strong>에서 <strong>사용자 지정 테마 업로드</strong>를 누르세요.",
+        "시작점이 필요하면 <strong>예시 내려받기</strong>를 누르고 파일 안을 편집하세요.",
+        "<strong>ZIP 파일</strong>을 고르세요. 최대 128KiB입니다. Nessie가 테마의 이름과 색을 보여 주며, 파일에 문제가 있으면 그 내용을 알려 줍니다.",
+        "<strong>공개 대상</strong>에서 <strong>이 팀</strong> 또는 <strong>조직</strong>을 고르세요. 테마를 고르지 않은 사람에게 이 테마를 주려면 <strong>기본으로 설정</strong>을 켜세요.",
+        "<strong>업로드</strong>를 누르세요."
+      ],
+      "after": [
+        "나중에 기본값을 바꾸려면 <strong>기본 테마</strong>에서 고르세요. 두 수준을 모두 관리한다면 <strong>기본 적용 대상</strong>에서 설정할 대상을 고르세요. 팀의 기본값은 조직의 기본값보다 우선합니다.",
+        "업로드한 테마를 제거하려면 해당 행의 삭제 버튼을 누르고 확인하세요. 그 테마를 쓰던 사람은 팀의 기본 테마를 받습니다."
+      ]
+    },
+    "portraits": {
+      "title": "에이전트 초상화 모습 고르기",
+      "text": [
+        "<strong>모양</strong> → <strong>에이전트 초상화</strong>에서 조직 소유자와 관리자는 팀의 <strong>초상화 스타일</strong>을 고릅니다. 다른 사람은 어떤 스타일이 쓰이는지 볼 수 있습니다."
+      ],
+      "items": [
+        "스타일은 <strong>친근한 전문가</strong>, <strong>사실적인 전문가</strong>, <strong>숲속 안내자</strong>, <strong>레트로 도우미</strong>, <strong>마법의 책상</strong>, <strong>작은 네시</strong>, <strong>완전 맞춤</strong>입니다.",
+        "<strong>완전 맞춤</strong>을 고르면 원하는 스타일을 200자 이내로 설명하세요.",
+        "소유자와 관리자는 <strong>조직 전체 대상</strong> 스타일도 볼 수 있습니다. <strong>모든 팀에 같은 스타일</strong>을 켜지 않으면 팀이 직접 고른 스타일이 우선합니다.",
+        "스타일을 바꾸면 기존 초상화를 다시 그릴지 묻습니다. 기성 초상화로 바꾸는 것은 무료이며, 새로 그릴 때마다 팀에 비용이 청구됩니다. 업로드한 사진은 그대로 유지됩니다."
+      ]
+    },
+    "notificationKinds": {
+      "title": "알림을 받을 항목",
+      "text": [
+        "모든 종류는 처음에 켜져 있습니다."
+      ],
+      "terms": [
+        {
+          "term": "채널 메시지",
+          "meaning": "속한 채널의 새 게시물입니다."
+        },
+        {
+          "term": "멘션",
+          "meaning": "@로 여러분을 멘션한 메시지입니다."
+        },
+        {
+          "term": "예산 알림",
+          "meaning": "예산이 경고 수준에 도달한 경우입니다. 이 스위치는 조직 소유자와 관리자에게만 보입니다."
+        },
+        {
+          "term": "예약 작업 실패",
+          "meaning": "예약 작업이 실행을 멈춰서 확인이 필요한 경우입니다."
+        },
+        {
+          "term": "배정된 작업",
+          "meaning": "다른 사람이 여러분에게 배정한 프로젝트 작업입니다."
+        },
+        {
+          "term": "게시된 지식",
+          "meaning": "여러분이 접근할 수 있는 곳에 새로 게시된 지식 페이지입니다."
+        },
+        {
+          "term": "확인이 필요한 고객 채널",
+          "meaning": "고객 채널을 다시 연결해야 하거나, 에이전트가 고객 응대에 도움이 필요하거나, 자동 응답이 일시 중지된 경우입니다."
+        },
+        {
+          "term": "코딩 세션",
+          "meaning": "본인 컴퓨터의 코딩 세션이 여러분의 답을 기다리거나, 차례를 마치거나, 실패하거나, 닫힌 경우입니다."
+        }
+      ],
+      "after": [
+        "Nessie는 앱이 활성화되어 있고 바로 그 대화나 페이지를 이미 보여 주고 있을 때만 알림을 건너뜁니다. 그 밖의 Nessie 화면에서는 배너가 표시되고, 등록된 기기는 시스템 알림을 받습니다.",
+        "음소거한 대화는 멘션을 받아도 푸시를 보내지 않습니다. 알림은 여전히 종 아이콘에 나타납니다. 관리자가 필수로 표시한 공지는 음소거한 대화에서도 여러분에게 도착합니다. <channels>채널과 개인 메시지</channels>를 참고하세요."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "감독하는 사람에 대한 알림",
+      "text": [
+        "팀 관리자는 <strong>알림</strong>에서 <strong>보호 대상 구성원</strong>도 볼 수 있습니다. <strong>괴로움</strong>, <strong>내 지침</strong>, <strong>규칙 우회</strong> 중 어떤 것이 여러분에게 알림을 보낼지 고르세요. <strong>안전</strong> 알림은 항상 켜져 있습니다.",
+        "<supervision>각 알림의 의미</supervision>를 참고하세요."
+      ]
+    },
+    "accounts": {
+      "title": "연결된 계정",
+      "text": [
+        "<strong>연결된 계정</strong>에는 다른 서비스에 가진 로그인이 목적별 탭으로 나열됩니다. Google은 별도의 <strong>Google</strong> 페이지가 있습니다. <googleGuide>Google Workspace 연결하기</googleGuide>를 참고하세요."
+      ],
+      "terms": [
+        {
+          "term": "이메일",
+          "meaning": "Google이 아닌 이메일 및 캘린더 계정과 팀이 여러분의 캘린더에서 보는 내용입니다."
+        },
+        {
+          "term": "채팅",
+          "meaning": "여러분의 Slack 연결입니다."
+        },
+        {
+          "term": "프로젝트 도구",
+          "meaning": "프로젝트의 티켓 도구와 코드 도구가 로그인할 때 쓰는 계정입니다."
+        },
+        {
+          "term": "브라우저",
+          "meaning": "에이전트가 사용하는 <browsers>클라우드 브라우저</browsers>와 에이전트를 로그인시킨 사이트입니다."
+        },
+        {
+          "term": "AI 추론 제공자",
+          "meaning": "이미 비용을 내고 있는 AI 요금제 또는 여러분이 소유한 에이전트가 실행될 <localModels>본인 컴퓨터의 모델</localModels>입니다."
+        },
+        {
+          "term": "앱",
+          "meaning": "여러분이 직접 연결한 앱이며, 여러분과 대화하는 어떤 에이전트든 여러분을 위해 사용할 수 있습니다."
+        }
+      ],
+      "after": [
+        "계정을 열면 <strong>액세스 권한이 있는 에이전트</strong>, <strong>액세스 확인</strong>, <strong>사용처</strong>가 보입니다. 사용처에서는 계정이 끊기면 무엇이 작동하지 않게 되는지 확인할 수 있습니다. Slack, Microsoft, Google 계정은 <strong>다시 동기화</strong>, <strong>연결 해제</strong> 또는 <strong>가져온 데이터 삭제</strong>도 할 수 있습니다. 가져온 항목은 여러분이 삭제할 때까지 남아 있습니다."
+      ]
+    },
+    "accountStatus": {
+      "title": "계정 상태의 의미",
+      "terms": [
+        {
+          "term": "연결됨",
+          "meaning": "정상 작동 중입니다."
+        },
+        {
+          "term": "확인 필요",
+          "meaning": "로그인 기간이 만료되었거나 요금제의 할당량이 다 떨어지는 등 무언가 멈췄습니다. 옆의 문장이 무엇을 해야 하는지 알려 줍니다."
+        },
+        {
+          "term": "완료되지 않음",
+          "meaning": "앱 연결을 시작했지만 로그인을 끝내지 않았습니다."
+        },
+        {
+          "term": "꺼짐",
+          "meaning": "연결 해제되었거나 꺼져 있습니다. 다시 켜거나 연결하기 전까지 아무것도 이 계정을 사용하지 않습니다."
+        },
+        {
+          "term": "오류",
+          "meaning": "실패했습니다. 옆의 문장을 따르세요. 보통 다시 동기화하거나 다시 연결하면 됩니다."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Nessie 개선에 도움 주기",
+      "text": [
+        "Nessie가 제품 사용 횟수를 수집하는 <strong>프로필</strong> 하단의 <strong>Nessie 개선에 도움 주기</strong>에는 스위치가 하나 있습니다. <strong>제품 사용 횟수 공유</strong>입니다. 기본적으로 켜져 있으며, 사용 중인 브라우저나 앱에 적용됩니다."
+      ],
+      "items": [
+        "집계되는 항목: 연 영역, 활동 시간, 완료되거나 실패한 메시지 전송, 작업과 문서 생성, 플랫폼과 대략적인 국가입니다.",
+        "포함되지 않는 항목: 이름, 계정 또는 기기 식별자, 메시지 내용, 문서 제목, 페이지 주소, 정확한 위치입니다.",
+        "끄면 아직 보내지 않은 집계는 지워집니다. 이미 합산된 일별 합계는 한 사람만 골라 지울 수 없습니다."
       ]
     }
   }

@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Sínigh isteach le do ghnáthchuntas Nessie, roghnaigh foireann agus seiceáil na ceadanna a thugann tú do ChatGPT. San fhoireann sin, is féidir leat iarraidh air tionscadal a aimsiú, ticéad a nuashonrú, doiciméid a liostú agus a léamh, dréacht de dhoiciméad a chruthú nó a chur in eagar, scarbhileog a chur in eagar, taifead custaiméara a chuardach, teachtaireachtaí isteach ó chustaiméirí a léamh nó dréacht de nuachtlitir a ullmhú. Is féidir leat teachtaireacht leantach a ullmhú sa bhosca amach freisin, nó cainéal nó uimhir theileafóin atá in úsáid ag an bhfoireann cheana féin a chuardach.",
     "dev": "Má thugann tú cead léitheoireachta do ChatGPT sa rannán Dev, is féidir leat stádas seisiúin ríomhchláraithe a sheiceáil nó fiafraí de “Cén ríomhaire atá ag obair ar cén ticéad?” Oscail Nessie chun seisiún a thosú nó a athrú.",
-    "limits": "Ní féidir leis an aip do ChatGPT teachtaireachtaí a sheoladh chuig custaiméirí ionchasacha, uimhreacha teileafóin a cheannach, íocaíochtaí a dhéanamh ná seisiúin ríomhchláraithe nó gníomhairí a rith. Chun í a nascadh tú féin, cuir freastalaí saincheaptha nua le ChatGPT.",
+    "limits": "Úsáideann na céimeanna thíos seoladh aip Nessie do ChatGPT, a chríochnaíonn le <code>/mcp/chatgpt</code> agus a thairgeann tacar níos giorra uirlisí: ní féidir leis teachtaireachtaí eachtracha a sheoladh, uimhreacha gutháin a cheannach, íocaíochtaí a dhéanamh nó seisiúin códaithe nó gníomhairí a reáchtáil. Is seoladh difriúil é an seoladh ginearálta faoi <address>An seoladh</address>, do nascairí saincheaptha, agus tá gach roinn uirlisí ann. Chun aip ChatGPT a nascadh leat féin, cuir freastalaí saincheaptha nua leis in ChatGPT.",
     "steps": [
       "Oscail <plugins>ChatGPT Plugins</plugins>, roghnaigh an cnaipe plus, ansin <strong>Add custom MCP server</strong>.",
       "Tabhair <strong>Nessie</strong> air, agus faoi <strong>Connection</strong> clóscríobh <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "Cad a chinneann tú nuair a nascann tú",
     "intro": "Sa bhrabhsálaí, roghnaigh d’fhoireann de réir ainm na heagraíochta agus phictiúr nó inisealacha na foirne. Ar <strong>Connect a program</strong>, seiceáil an cuntas, an fhoireann agus an seoladh fillte. Lean ar aghaidh ach amháin má thosaigh tú an ceangal san aip sin díreach anois.",
     "items": [
-      "<strong>Cad is féidir léi a dhéanamh.</strong> Bíonn gach cead a iarrtar roghnaithe ar dtús. Bain an tic chun iad a roghnú ceann ar cheann, nó roghnaigh iad go léir agus bain na cinn nach mian leat a thabhairt. Níl foilsiú doiciméid ina cheadúnas riamh: ní féidir leis an aip ach iarraidh, agus ceadaíonn tusa gach ceann acu.",
+      "<strong>Cad is féidir leis a dhéanamh.</strong> Mura n-iarrann an aip aon chead formheasa, bíonn <strong>Gach cead iarrtha</strong> marcáilte. Dímharcáil é chun ceadanna a roghnú ceann ar cheann, ag tosú ó liosta folamh. Má iarrann an aip ceadanna formheasa freisin, ní thaispeántar an bosca sin: liostaítear gach cead, agus na ceadanna formheasa dímharcáilte agus na cinn eile marcáilte. Athraíonn <strong>Marcáil uile</strong> agus <strong>Glan uile</strong> gach cead ach amháin na ceadanna formheasa. Ní cead é foilsiú doiciméid riamh: ní féidir leis an aip ach iarraidh, agus ceadaíonn tú gach ceann acu.",
       "<strong>Cé na foirne.</strong> Maidir le ceangail a thairgeann rogha, tosaigh le d’fhoireann reatha nó roghnaigh <strong>All my teams</strong>. Áirítear leis sin foirne a nglacann tú leo níos déanaí. Oibríonn an aip i bhfoireann amháin ag an am agus bíonn rialacha gach foirne i bhfeidhm."
     ],
     "lifetime": "Maireann nasc go dtí go gcúlghairfidh tú é, nó go dtí go mbeidh an aip 90 lá gan an nasc a úsáid. Gach uair a úsáideann an aip é, tosaíonn na 90 lá arís."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Cad is féidir léi a dhéanamh",
     "items": [
-      "<strong>Ticéid:</strong> tionscadail agus clár a aimsiú, ticéid a chruthú, a chur in eagar agus a bhogadh, tuairimí a scríobh, comhaid a cheangal, doiciméid is féidir leat a léamh a nascadh, agus lipéid, cineálacha ticéad agus liostaí seiceála a bhainistiú.",
+      "<strong>Tionscadail agus ticéid:</strong> tionscadail agus boird a aimsiú, ticéid a chruthú, a chur in eagar agus a bhogadh, tuairimí a scríobh, comhaid a cheangal, doiciméid is féidir leat a léamh a nascadh, agus lipéid, cineálacha ticéad agus seiceáil liostaí a bhainistiú.",
       "<strong>Doiciméid:</strong> do spásanna eolais a léamh, dréachtaí agus spreadsheets a dhréachtú agus a chur in eagar, agus iarraidh ort ceann a fhoilsiú.",
-      "<strong>Clients:</strong> léigh comhráite agus teagmhálaithe ceadaithe custaiméirí, bainistigh comhráite agus liostaí, agus ullmhaigh nuachtlitreacha nó teagmháil amach. Teastaíonn <strong>Message customers</strong> ó fhreagraí custaiméirí agus seoltaí teagmhála amach. Fanann seoladh nuachtlitreacha le duine.",
-      "<strong>Gníomhairí:</strong> léigh na gníomhairí a fheiceann tú agus conas atá gach ceann socraithe. Le <strong>Gníomhairí a chruthú agus a athrú</strong>, is féidir leat gníomhairí a chruthú freisin agus na cinn is féidir leat a chur in eagar a athrú."
+      "<strong>Táblaí:</strong> táblaí d’fhoirne a léamh agus a athrú agus comhaid CSV nó Excel a iompórtáil nó a easpórtáil, nuair a bhíonn bunachair shonraí na foirne ar siúl.",
+      "<strong>Ríomhphost:</strong> cuardaigh agus léigh na bosca poist a mharcálann tú, agus eagraigh, dréachtaigh nó seol iad ach amháin nuair a cheadaíonn tú freisin é.",
+      "<strong>Cainéil:</strong> do neamhléite, do shnáitheanna agus do theachtaireachtaí díreacha a léamh agus a chuardach, iad a mharcáil mar léite, agus teachtaireachtaí a phostáil mar tú féin.",
+      "<strong>Féilire:</strong> féach cathain a bhíonn daoine saor a mhéid is a roinneann siad é, athraigh do chuid uaireanta agus do shaoire féin, agus cuir cruinnithe agus imeachtaí féilire Nessie in ord ama.",
+      "<strong>Custaiméirí:</strong> comhráite, teagmhálacha, liostaí agus cainéil cheadaithe a léamh agus a bhainistiú, agus le <strong>Teachtaireacht do chustaiméirí</strong> freagraí, fógraí agus nuachlitreacha a sheoladh, lena n-áirítear dréacht-Outbox ullmhaithe, cé gur ritheann ríomhphost ó bhosca poist phríobháideach nó le doiciméad nach roinntear fós leat a sheoltar tú féin.",
+      "<strong>Airgeadas:</strong> na taifid agus na tuairiscí a cheadaíonn do chuid ceadanna Airgeadais a léamh, agus taifid agus dréacht-sonrasc a ullmhú, cé go n-iompórtálann duine fós ráitis agus go ndeimhníonn sé gníomhartha airgeadais.",
+      "<strong>Formheasanna:</strong> na hiarratais atá ag fanacht leat a fheiceáil agus, má cheadaíonn tú é, iad a fhormheas nó a dhiúltú ar do shon.",
+      "<strong>Gníomhairí:</strong> na gníomhairí is féidir leat a fheiceáil agus conas a bunaíodh gach ceann acu a léamh, agus le <strong>Gníomhairí a chruthú agus a athrú</strong> gníomhairí a chruthú freisin agus na cinn is féidir leat a chur in eagar a athrú.",
+      "<strong>Seisiúin chódaithe:</strong> comhráite códaithe ar ríomhairí nasctha a léamh agus, má cheadaíonn tú é, obair chódaithe a thosú agus a rialú.",
+      "<strong>Suíomh gréasáin:</strong> leathanaigh suíomh gréasáin chláraithe d’fhoirne a úsáid i mbrabhsálaí curtha ar fáil."
     ],
     "phoneVerification": "Chun d’uimhir theileafóin a fhíorú, oscail an nasc a thugann an aip duit agus cuir isteach an cód SMS in Nessie.",
-    "start": "Tosaigh comhrá le rud éigin mar “liostaigh mo thionscadail Nessie”."
+    "start": "Tosaigh comhrá le rud éigin mar “liostaigh mo thionscadail Nessie”.",
+    "sections": "Braitheann an rud is féidir le haip a bhaint amach freisin ar do rochtain féin agus ar na codanna de Nessie atá agat sa fhoireann. Liostaíonn <sections>fearainn uirlisí agus codanna</sections> gach roinn agus an cead a theastaíonn uaithi."
   },
   "tools": {
     "heading": "Conas a aimsíonn aip na huirlisí",

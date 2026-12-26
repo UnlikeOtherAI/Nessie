@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Lased kohviku agendil kirjutada kliendile e-kirja, mis lahkub alles siis, kui sina seda lubad. Kiidad ühe heaks, lükkad teise tagasi ja leiad mõlema otsuse üles. Nessie küsib enne iga e-kirja, mille agent kirjutab oma aadressilt. Selle võimaluse lülitad sisse ja eraldi kinnitusseadet ei ole valida."
+    ],
+    "items": [
+      "Sul on agent, mille oled ise loonud. See õpetus kasutab agenti Menu writer lehelt <firstAgent>Loo oma esimene agent</firstAgent>.",
+      "E-post peab olema sinu Nessies seadistatud. Kui ei ole, ütlevad agendi <email>e-posti seaded</email>: <strong>E-post ei ole siin veel saadaval.</strong>",
+      "Oled organisatsiooni omanik või administraator, et lugeda viimases sammus auditilogi. Vaata <roles>juurdepääsutasemeid</roles>.",
+      "Sul on oma e-posti aadress, mis asendab klienti."
+    ]
+  },
+  "allow": {
+    "title": "1. Lase agendil e-kirju kirjutada",
+    "steps": [
+      "Ava <strong>Admin</strong>, siis <strong>Agendid</strong>, vali <strong>Jagatud</strong> ja vali Menu writer. Vali <strong>Täpsemalt</strong>, siis <strong>Juurdepääs</strong> ja mine jaotisse <strong>E-post</strong>. Näed agendi e-posti aadressi.",
+      "Lülita sisse <strong>Võta vastu e-kirju</strong>. Meeskonnaliikmed saavad nüüd agendile kirjutada ja järgmine lüliti muutub saadavaks.",
+      "Lülita sisse <strong>Võib kirjutada sinu saadetavaid e-kirju</strong>. Selle all loed: <strong>Igale neist vajutad ise nuppu Saada.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Telli e-kiri ja kinnita see",
+    "steps": [
+      "Lehe ülaosas vajuta <strong>Ava vestlus</strong>. Saada see, pannes oma aadressi kohale [your address]: „Saada e-kiri aadressile [your address] teemaga Sinu cateringi tellimus. Ütle, et toome reedel kell 12:00 20 lõunat, ja allkirjasta kohviku nimel.“",
+      "Oota kaarti pealkirjaga <strong>Saadetav kiri</strong>. Loe, kellele see läheb, teema ja sõnum. Midagi ei ole veel saadetud.",
+      "Vajuta <strong>Saada e-kiri</strong>. Kaart sulgub, Menu writer jätkab ja e-kiri läheb sinu aadressile."
+    ],
+    "after": [
+      "Kaart, millele keegi ei vasta, aegub 30 minuti pärast ja midagi ei saadeta."
+    ]
+  },
+  "decline": {
+    "title": "3. Lükka üks tagasi",
+    "steps": [
+      "Samas vestluses saada: „Saada sama aadressile uuesti e-kiri, et öelda, et toimetamine on edaspidi tasuta.“ Ilmub uus kaart <strong>Saadetav kiri</strong>.",
+      "Vajuta <strong>Tühista</strong>. Kaart sulgub ja e-kirja ei saadeta. Teistsuguse sõnumi saamiseks ütle Menu writerile, mida muuta."
+    ]
+  },
+  "history": {
+    "title": "4. Leia oma otsused",
+    "text": [
+      "Kaart ei jää pärast vastamist vestlusse. Auditilogi säilitab kirje."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong>, siis <strong>Turvalisus</strong>, siis <strong>Auditilogi</strong>. See nõuab organisatsiooni omanikku või administraatorit.",
+      "Leia kirjed <strong>Kinnitus heaks kiidetud</strong> ja <strong>Kinnitus tagasi lükatud</strong>. Loendit saad kitsendada valikuga <strong>Mis</strong>. Kirjet vajutades näed, kes ja millal otsustas."
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see töötas",
+    "text": [
+      "Oled valmis, kui esimene e-kiri on sinu postkastis, teine ei jõua kunagi kohale ja auditilogis on mõlemad otsused. Kui kaarti ei ilmu, kontrolli neid."
+    ],
+    "items": [
+      "Agent ütleb, et ei saa e-posti saata. Kontrolli, et <strong>Võta vastu e-kirju</strong> ja <strong>Võib kirjutada sinu saadetavaid e-kirju</strong> on mõlemad sisse lülitatud. Vaata <email>agendi e-posti aadressi</email>.",
+      "Sina ei loonud agenti. Kaart on mõeldud agendi omanikule vastamiseks. Vaata <ownership>kes saab agenti muuta</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<cards>Vasta sellele, mida agent küsib</cards>, sealhulgas muud tüüpi kaartidele.",
+      "<audit>Otsi auditilogist</audit>.",
+      "<customer>Vasta klientidele ühest postkastist</customer>."
+    ]
+  }
+}
