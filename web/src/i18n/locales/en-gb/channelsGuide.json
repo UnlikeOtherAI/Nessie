@@ -194,8 +194,8 @@
   "star": {
     "title": "Keep a channel at hand",
     "steps": [
-      "Open the channel and press <strong>Add favorite</strong> in the header. It moves to <strong>Starred</strong> in the menu.",
-      "To take it out again, press <strong>Remove favorite</strong>."
+      "Open the channel and press <strong>Add to Starred</strong> in the header. It moves to <strong>Starred</strong> in the menu.",
+      "To take it out again, press <strong>Remove from Starred</strong>."
     ],
     "after": [
       "Stars belong to you and to the team you are in."
