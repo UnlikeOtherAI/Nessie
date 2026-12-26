@@ -80,13 +80,22 @@ internal val JSONObject.id get() = text("id")
 internal fun segment(value: String) = Uri.encode(value).takeUnless { it == "." || it == ".." }.orEmpty()
 
 // The Android host still supports API 24. API timestamps arrive in UTC with optional milliseconds.
-internal fun parseTime(raw: String): Date? = runCatching {
-    val format = if (raw.contains('.')) "yyyy-MM-dd'T'HH:mm:ss.SSSXXX" else "yyyy-MM-dd'T'HH:mm:ssXXX"
-    SimpleDateFormat(format, Locale.ROOT).parse(raw)
+private val parseTimeFractional = object : ThreadLocal<SimpleDateFormat>() {
+    override fun initialValue() = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.ROOT)
+}
+private val parseTimeWhole = object : ThreadLocal<SimpleDateFormat>() {
+    override fun initialValue() = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.ROOT)
+}
+private val wireTimeFormat = object : ThreadLocal<SimpleDateFormat>() {
+    override fun initialValue() = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT)
+        .apply { timeZone = TimeZone.getTimeZone("UTC") }
+}
+
+internal fun parseTime(raw: String): Date? = if (raw.isEmpty()) null else runCatching {
+    (if (raw.contains('.')) parseTimeFractional else parseTimeWhole).get()!!.parse(raw)
 }.getOrNull()
 
-internal fun wireTime(date: Date): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT)
-    .apply { timeZone = TimeZone.getTimeZone("UTC") }.format(date)
+internal fun wireTime(date: Date): String = wireTimeFormat.get()!!.format(date)
 
 internal class PageCopy private constructor(val locale: Locale, private val data: JSONObject, val launch: Boolean) {
     fun text(table: String, key: String, vararg values: Pair<String, Any?>): String {
