@@ -44,8 +44,6 @@ type WorkflowsListColumnProps = {
    * says what access is needed instead of inviting a build that would fail.
    */
   canAuthor: boolean
-  /** Whether the visual designer can open here; the empty line points elsewhere when it cannot. */
-  designerAvailable: boolean
   failedRunsCount: number
   filteredTemplates: WorkflowTemplateRecord[]
   onImported: (template: WorkflowTemplateRecord) => void
@@ -66,7 +64,6 @@ type WorkflowsListColumnProps = {
  */
 export const WorkflowsListColumn = ({
   canAuthor,
-  designerAvailable,
   failedRunsCount,
   filteredTemplates,
   onImported,
@@ -143,11 +140,9 @@ export const WorkflowsListColumn = ({
             >
               {() => sortedTemplatesCount === 0 ? (
                 <EmptyState
-                  action={designerAvailable ? (
-                    <Button onClick={onNewWorkflow} variant="primary">{t('newWorkflowFromList')}</Button>
-                  ) : undefined}
+                  action={<Button onClick={onNewWorkflow} variant="primary">{t('newWorkflowFromList')}</Button>}
                 >
-                  {t(designerAvailable ? 'noWorkflows' : 'noWorkflowsSmallScreen')}
+                  {t('noWorkflows')}
                 </EmptyState>
               ) : (
                 <>

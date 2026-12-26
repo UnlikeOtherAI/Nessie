@@ -180,7 +180,6 @@ test('WorkflowTemplateDetail does not duplicate the column workflow title and st
   await i18n.loadNamespaces(['workflows', 'common'])
 
   const detail = createElement(WorkflowTemplateDetail, {
-    canEdit: true,
     installations: [],
     isInstalling: false,
     onEdit: () => undefined,

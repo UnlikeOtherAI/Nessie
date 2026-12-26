@@ -441169,58 +441169,6 @@
         }
       }
     },
-    "workflows.designerNeedsLargerScreen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The workflow designer needs a larger screen. Open this workflow on a tablet or a computer."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Návrhář workflow potřebuje větší obrazovku. Otevřete toto workflow na tabletu nebo počítači."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Workflow-Designer braucht einen größeren Bildschirm. Öffne diesen Workflow auf einem Tablet oder Computer."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The workflow designer needs a larger screen. Open this workflow on a tablet or a computer."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The workflow designer needs a larger screen. Open this workflow on a tablet or a computer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El diseñador de workflows necesita una pantalla más grande. Abre este workflow en una tableta o un ordenador."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le concepteur de workflow a besoin d’un écran plus grand. Ouvrez ce workflow sur une tablette ou un ordinateur."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il designer workflow ha bisogno di uno schermo più grande. Apri questo workflow su un tablet o un computer."
-          }
-        }
-      }
-    },
     "workflows.draft": {
       "localizations": {
         "en": {
@@ -447665,58 +447613,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nessun workflow. Creane uno nel designer."
-          }
-        }
-      }
-    },
-    "workflows.noWorkflowsSmallScreen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No workflows yet. Build one on a tablet or a computer."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zatím tu nejsou žádné workflow. Vytvořte ho na tabletu nebo počítači."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Workflows. Erstelle einen auf einem Tablet oder Computer."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No workflows yet. Build one on a tablet or a computer."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No workflows yet. Build one on a tablet or a computer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no hay workflows. Crea uno en una tableta o un ordenador."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun workflow pour le moment. Créez-en un sur une tablette ou un ordinateur."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun workflow. Creane uno su un tablet o un computer."
           }
         }
       }

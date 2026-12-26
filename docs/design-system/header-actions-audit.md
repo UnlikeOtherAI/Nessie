@@ -111,9 +111,8 @@ PagePreview and PageEditor pass `bottomActions` to KnowledgePane. Those render
 through the web-only ResponsivePageHeader action bar; only KnowledgePane's
 separate `actions` property is published by ScreenHeader. They do not require
 native recapture for a partition-helper-only change. Workflow designer is also
-excluded: `designer-availability.ts` requires split navigation, while
-`mobile-shell.ts` publishes native page headers only for single navigation.
-The actual phone guard has no actions. Knowledge's draft Save
+excluded: at the time of this audit it was withheld from single navigation,
+the only layout `mobile-shell.ts` publishes native page headers for. Knowledge's draft Save
 splice and all generated chat-tool entries were explicitly reviewed.
 
 ## Native prerequisite and check status

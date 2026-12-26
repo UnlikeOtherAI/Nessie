@@ -206,8 +206,6 @@
   "openStepSettings": "Ouvrir les réglages de l’étape",
   "panTool": "Déplacer (H)",
   "selectTool": "Sélectionner (V)",
-  "designerNeedsLargerScreen": "Le concepteur de workflow a besoin d’un écran plus grand. Ouvrez ce workflow sur une tablette ou un ordinateur.",
-  "noWorkflowsSmallScreen": "Aucun workflow pour le moment. Créez-en un sur une tablette ou un ordinateur.",
   "runStatus": {
     "pending": "En attente",
     "running": "En cours",
