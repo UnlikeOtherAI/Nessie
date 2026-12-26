@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { sealSecret } from '@nessie/comms-connect'
+import { privateGmailInboxChanges, privateGmailMessageThreadId } from '../src/comms-private-gmail-sweep.js'
 import { readConnectedMailConversation } from '../src/connected-mail.js'
 import { markConnectedMailConversationRead } from '../src/connected-mail-read-state.js'
 const org = '11111111-1111-4111-8111-111111111111'
@@ -49,4 +50,54 @@ test('human mark refuses an unrelated provider message without a write', async (
   } }
   await assert.rejects(markConnectedMailConversationRead(prisma, actor, { ...input, messageIds: ['foreign'] }, deps))
   assert.equal(writes, 0)
+})
+
+test('a Gmail quota failure leaves sign-in intact and logs only the operation and classification', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {})
+  const deps = { encryptionSecret: 'test-secret', fetchImpl: async () => new Response(JSON.stringify({
+    error: { message: 'private provider detail', errors: [{ reason: 'userRateLimitExceeded' }] },
+  }), { status: 403 }) }
+  await assert.rejects(readConnectedMailConversation(prisma, actor, input, deps), { code: 'PROVIDER_FAILED' })
+  assert.deepEqual(warn.mock.calls.map((call) => call.arguments), [
+    ['[connected-mail] Gmail read failed', { operation: 'thread', status: 403, quota: true, retryable: true }],
+  ])
+})
+
+test('private reply index discards the result if the mailbox disappears during the read', async () => {
+  let revoked = false
+  const scoped = { commsConnection: {
+    findMany: async () => revoked ? [] : prisma.commsConnection.findMany(),
+    findUnique: async () => revoked ? null : prisma.commsConnection.findUnique({ where: { id: account } }),
+  } } as unknown as PrismaClient
+  let calls = 0
+  const deps = { encryptionSecret: 'test-secret', sharedGmailHistory: true, fetchImpl: async () => {
+    calls++
+    revoked = true
+    return new Response(JSON.stringify({ threads: [{ id: 'private', historyId: '42' }] }))
+  } }
+  await assert.rejects(privateGmailInboxChanges(scoped, actor, account, deps), { code: 'NOT_FOUND' })
+  await assert.rejects(privateGmailInboxChanges(scoped, actor, account, deps), { code: 'NOT_FOUND' })
+  assert.equal(calls, 1)
+})
+
+test('private thread lookup checks access twice, handles missing mail and sanitizes quota failures', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {})
+  let revoked = false
+  const scoped = { commsConnection: {
+    findMany: async () => revoked ? [] : prisma.commsConnection.findMany(),
+    findUnique: async () => revoked ? null : prisma.commsConnection.findUnique({ where: { id: account } }),
+  } } as unknown as PrismaClient
+  const lookup = (status: number) => privateGmailMessageThreadId(scoped, actor, account, {
+    encryptionSecret: 'test-secret', sharedGmailHistory: true, fetchImpl: async () => {
+      if (status === 200) revoked = true
+      return new Response(JSON.stringify(status === 200 ? { threadId: 'private' }
+        : { error: { message: 'private detail', errors: [{ reason: 'userRateLimitExceeded' }] } }), { status })
+    },
+  }, { providerMessageId: 'sent', rfcMessageId: null })
+  assert.equal(await lookup(404), null)
+  await assert.rejects(lookup(429), { code: 'PROVIDER_FAILED', quota: true })
+  assert.deepEqual(warn.mock.calls.map((call) => call.arguments), [
+    ['[connected-mail] Gmail read failed', { operation: 'backfill', status: 429, quota: true, retryable: true }],
+  ])
+  await assert.rejects(lookup(200), { code: 'NOT_FOUND' })
 })

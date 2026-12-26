@@ -249,7 +249,7 @@
   "good": {
     "title": "Dobi për të ditur",
     "items": [
-      "Përgatitja nuk dërgon asgjë. Kushdo në ekip mund ta lexojë Kutinë e daljes, por vetëm një person që mund t’i përgjigjet në atë kanal mund t’i dërgojë mesazhet e saj.",
+      "Përgatitja nuk dërgon asgjë. Kushdo në ekip mund ta lexojë Kutinë e daljes, por vetëm një person që mund t’i përgjigjet në atë kanal mund t’i dërgojë mesazhet e saj. Edhe kur detyra është private, karta e miratimit tregon se i gjithë ekipi mund t’i lexojë draftet.",
       "Kërkimi i agjentit punon me modelin e tij dhe përdor kreditet e ekipit tuaj, përveç nëse modeli i tij ekzekutohet në një kompjuter tuaj: shihni <localModels>Modelet e IA-së në kompjuterët tuaj</localModels>.",
       "Mesazhet e Kutisë së daljes janë për një person secila. Për të dërguar të njëjtin mesazh te një listë e tërë, përdorni një grup përhapjeje: shihni <outreach>Përhapja dhe Kutia e daljes</outreach>.",
       "Agjenti e lexon Kutinë e daljes të kanaleve të tij në çdo listë, përfshirë çfarë u dërgua, nëse mbërriti dhe nëse klienti ka shkruar. Për rishikimin javor të të dhënave të klientëve përdorni një orar privat. Pronari duhet të ketë qasje te të dhënat dhe të miratojë detyrën dhe vendin ku agjenti publikon rezultatet.",

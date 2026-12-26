@@ -91,4 +91,8 @@ test('publishing links a pull request the session opened, after its repository m
   await assert.rejects(publish(null, { ...stock, isolation: 'dedicated_branch_only' }), /changed/)
   await assert.rejects(reconcilePull(writer, stock, { sessionId: writer.id, head: HEAD },
     host(writer, marker, false).request, async () => assert.fail('No POST')), /ticket\/work is not on the repository host/)
+  // A session pushes often, so the agent's commit is often an older one. The answer names the one to publish.
+  await assert.rejects(reconcilePull(writer, stock, { sessionId: writer.id, head: BASE },
+    host(writer, marker).request, async () => assert.fail('No POST')),
+  (error: Error) => error.message.includes('is at ' + HEAD + ' ') && error.message.includes('not at ' + BASE + '.'))
 })

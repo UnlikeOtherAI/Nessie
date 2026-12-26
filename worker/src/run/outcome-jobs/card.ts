@@ -16,10 +16,12 @@ const endpointName = (id: string | undefined, key: string | undefined,
   names: ReadonlyMap<string, string>): string => names.get(id ?? key ?? '') ?? 'Unresolved agent'
 
 const proposalLines = (proposal: Proposal, names: ReadonlyMap<string, string>, profiles: ProfileNames): string[] => [
-  `Audience: ${proposal.scope.audience.kind}${proposal.scope.audience.kind === 'project'
+  `Job audience: ${proposal.scope.audience.kind}${proposal.scope.audience.kind === 'project'
     ? ` (${proposal.scope.audience.projectId})` : ''}`,
   `Destination: ${proposal.scope.destination
     ? `${proposal.scope.destination.kind} ${proposal.scope.destination.ref}` : 'this conversation'}`,
+  ...(proposal.scope.destination?.audience === 'team'
+    ? ['Everyone on this team can read the Outbox drafts. Each send needs separate approval.'] : []),
   `Deliverables: ${proposal.deliverables.join('; ') || 'none specified'}`,
   `Resources: ${proposal.scope.resourceRefs.join('; ') || 'none specified'}`,
   `Permitted actions: ${proposal.scope.allowedActions.join('; ') || 'none specified'}`,

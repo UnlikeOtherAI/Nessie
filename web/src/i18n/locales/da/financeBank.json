@@ -1,6 +1,6 @@
 {
   "purpose": {
-    "title": "Kontrollér dine bøger mod banken",
+    "title": "Hvad det er til",
     "text": [
       "Afstemning viser, at din kassebog og banken stemmer overens. Du importerer et kontoudtog, matcher hver linje med en registreret post og afslutter perioden. Du kan også tilslutte en bank for at se dens saldi og seneste transaktioner."
     ]

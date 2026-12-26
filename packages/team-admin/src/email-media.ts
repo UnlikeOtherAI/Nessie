@@ -118,14 +118,17 @@ export const checkAgentEmailBodyMedia = async (deps: AgentMediaReadDeps, input: 
   (await validateEmailBodyMedia(deps, input)).status
 
 export const prepareAgentEmailBodyMedia = (
-  deps: AgentMediaReadDeps & EmailPicturePublishDeps, input: AgentMediaInput, beforePublish?: () => void,
+  deps: AgentMediaReadDeps & EmailPicturePublishDeps, input: AgentMediaInput,
+  beforePublish?: () => void | Promise<void>,
 ) => prepareEmailBodyMedia(deps, input, beforePublish)
 
-export const prepareEmailBodyMedia = async (deps: EmailMediaPrepareDeps, input: MediaInput, beforePublish?: () => void):
+export const prepareEmailBodyMedia = async (
+  deps: EmailMediaPrepareDeps, input: MediaInput, beforePublish?: () => void | Promise<void>,
+):
 Promise<{ ok: true } | { ok: false; refusals: EmailMediaRefusal[] }> => {
   const { status: { documents, refusals }, pictures } = await validateEmailBodyMedia(deps, input)
   if (refusals.length) return { ok: false, refusals }
-  beforePublish?.()
+  if (beforePublish) await beforePublish()
   const { organizationId, teamId, actor } = input
   const userId = actor.kind === 'person' ? actor.actorContext.actor.actorId
     : actor.kind === 'agent' ? actor.actorId : actor.userId

@@ -249,7 +249,7 @@
   "good": {
     "title": "Da sapere",
     "items": [
-      "La preparazione non invia nulla. Tutto il team può leggere l’Outbox, ma solo una persona che può rispondere su quel canale può inviarne i messaggi.",
+      "La preparazione non invia nulla. Tutto il team può leggere l’Outbox, ma solo una persona che può rispondere su quel canale può inviarne i messaggi. Anche se l’incarico è privato, la scheda di approvazione indica che tutto il team può leggere le bozze.",
       "La ricerca dell’agente gira sul suo modello e usa i crediti del tuo team, a meno che il suo modello non giri su un computer tuo: vedi <localModels>Modelli IA sui tuoi computer</localModels>.",
       "I messaggi dell’Outbox sono per una persona alla volta. Per inviare lo stesso messaggio a un intero elenco, usa un lotto di outreach: vedi <outreach>Outreach e Outbox</outreach>.",
       "L’agente legge l’Outbox dei suoi canali in ogni elenco, compreso ciò che è stato inviato, se è arrivato e se il cliente ha risposto. Per esaminare ogni settimana i record dei clienti, usa una pianificazione privata. Il titolare deve avere accesso ai record e approvare l’attività e il luogo in cui l’agente pubblicherà i risultati.",

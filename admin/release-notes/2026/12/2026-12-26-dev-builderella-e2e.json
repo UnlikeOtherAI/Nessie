@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fix Dev Builderella Playwright E2E strict locators and fixture warmup",
+  "changes": [
+    "Scoped the Builderella overview and machine-link Playwright locators to avoid strict-mode collisions and added a dedicated Vite pre-bundling fixture entry with cold-compile warmup for the Dev builds E2E suite. Nothing changes in the app."
+  ]
+}

@@ -2,7 +2,6 @@ import type { PrismaClient } from '@prisma/client'
 import {
   listGmailMailThreads,
   readGmailMailThread,
-  GmailApiError,
 } from '@nessie/comms-google'
 import {
   ImapError,
@@ -20,9 +19,9 @@ import {
   type ConnectedMailThreadSummary,
 } from '@nessie/schemas'
 
-import { markCommsConnectionNeedsReauthorization } from './comms-credential-coordinator.js'
 import {
   commonFailure,
+  gmailReadFailure,
   ConnectedMailError,
   externalReadFor,
   gmailCredential,
@@ -147,16 +146,7 @@ export const listConnectedMailThreads = async (
       await gmailCredential(prisma, actor, input.accountId, deps)
       return validatedPage(page)
     } catch (error) {
-      const common = commonFailure(error, deps)
-      if (common) throw common
-      if (error instanceof GmailApiError && error.status === 401) {
-        await markCommsConnectionNeedsReauthorization(prisma, credential.id)
-        throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
-      }
-      if (error instanceof GmailApiError && error.scopeMissing) {
-        throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-      }
-      throw new ConnectedMailError('PROVIDER_FAILED')
+      throw await gmailReadFailure(prisma, credential.id, error, deps, 'list')
     }
   }
   const connection = await mailboxForActor(
@@ -226,19 +216,7 @@ export const readConnectedMailConversation = async (
       await gmailCredential(prisma, actor, input.accountId, deps)
       return withAttachmentPaths(input, mapConversation(conversation, conversation.earlierMessagesMayExist))
     } catch (error) {
-      const common = commonFailure(error, deps)
-      if (common) throw common
-      if (error instanceof GmailApiError && error.status === 401) {
-        await markCommsConnectionNeedsReauthorization(prisma, credential.id)
-        throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
-      }
-      if (error instanceof GmailApiError && error.status === 404) {
-        throw new ConnectedMailError('NOT_FOUND')
-      }
-      if (error instanceof GmailApiError && error.scopeMissing) {
-        throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-      }
-      throw new ConnectedMailError('PROVIDER_FAILED')
+      throw await gmailReadFailure(prisma, credential.id, error, deps, 'thread')
     }
   }
   const connection = await mailboxForActor(

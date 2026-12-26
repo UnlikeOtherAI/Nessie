@@ -57,8 +57,8 @@ export const runClientsOutboxReadTool = async (
     conversationId: args.conversationId ?? null, since: args.since ?? null, until: args.until ?? null }
   const after = args.cursor ? decodeOutboxCursor(args.cursor, filters) : undefined
   if (after === null) {
-    throw new Error('That cursor is not one this read gave you: it belongs to another list or other filters. '
-      + 'Read again without it.')
+    throw new Error('The cursor is incomplete, was copied incorrectly or belongs to another list or other filters. '
+      + 'Copy nextCursor exactly from the previous page of this read, or start again without a cursor.')
   }
   const channels = await agentClientChannels(context, 'read', true)
   const endpointIds = channels.map(channel => channel.endpointId)
@@ -147,7 +147,8 @@ export const runClientsOutboxReadTool = async (
   const scheduledHint = hasScheduledSiblings
     ? ' Scheduled drafts in the batch cannot be revised until a person cancels their schedule.'
     : ''
-  return { outputPreview: `${JSON.stringify({ view, items, nextCursor, rules, ...(requests.length ? { requests } : {}) })}\n${view === 'with_agent'
+  // Keep the position in the first part of a shortened preview.
+  return { outputPreview: `${JSON.stringify({ view, nextCursor, items, rules, ...(requests.length ? { requests } : {}) })}\n${view === 'with_agent'
     ? `Rewrite each one with clients_message_revise; the note says what the person wants changed.${withAgentHint}${scheduledHint}`
     : 'Use clients_message_revise on editable drafts with their current revision. A person reviews them in the Outbox.'}` }
 }

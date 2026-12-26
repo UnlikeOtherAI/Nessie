@@ -151,6 +151,20 @@ and raw human author, independently of the recent-message window. A queued
 trigger cannot lose its author's disclosure boundary just because later
 conversation pushes it outside that window; delegated and legacy triggers keep
 their explicit or unknown source authors rather than borrowing a later speaker.
+Queued policy and direct mention decisions verify the original message author
+and current room access before loading history for both local and UOA accounts.
+A delegated agent post in these paths must match its recorded agent, parent
+run, team and effective person. Recheck that person's access on a separate
+reader. Dispatch keeps the agent's own roles and grants no live user turn.
+Outside policy rooms a delegated mention with no matching agent stops before
+reading history or asking the model. A removed message ends its queued decision.
+The `send_message` receipt reports whether an engagement decision was queued.
+Only the subsequent decision can establish which agents will reply.
+Private conversation windows use the same live authority for filtering.
+A missing process-local receipt is prepared from the captured identity.
+Denial or an unavailable identity service defers the decision without using
+another login or treating the history as empty.
+
 The classifier snapshot also carries its input basis and private source authors,
 which are admitted even when those older turns are no longer in the transcript.
 Malformed snapshot lineage stops execution. At run start, the refreshed policy

@@ -14,7 +14,7 @@ import { startCommsEmailConversation } from '../comms-email-start.js'
 import { CommsMailboxReplyError, sendOutboxMailboxReply } from '../comms-mailbox-reply.js'
 import { sendCommsSmsReply } from '../comms-sms-reply.js'
 import { recoverCommsReply } from '../comms-reply-recovery.js'
-import { checkOutboxEmailRecipients, checkOutboxReply, checkReviewedRecipients, outboxReplyBinding } from './followup-transport.js'
+import { checkOutboxEmailRecipients, checkOutboxReply, outboxReplyBinding } from './followup-transport.js'
 import { sendCommsFirstSms } from '../comms-sms-start.js'
 import type { ConnectedMailDeps } from '../connected-mail.js'
 import { SmsDomainError } from '../sms-domain.js'
@@ -22,10 +22,11 @@ import type { SmsPrepaidAuthority } from '../sms-prepaid.js'
 import { smsReplyDependencies } from '../sms-reply-readiness.js'
 import type { CommsSmsRuntime } from '../sms-runtime.js'
 import { OUTBOX_UNSCHEDULED } from './answers.js'
-import { outboxEmailAddressingFor, outboxEmailRecipients } from './email-addressing.js'
+import { outboxEmailRecipients } from './email-addressing.js'
+import { reviewOutboxDelivery } from './reviewed-delivery.js'
 import { OutboxError, type OutboxScope } from './errors.js'
 import { outboxMessageFor } from './message.js'
-import { lockOutboxItem, outboxSendableEndpoints, requireOutboxRevision, requireOutboxStatus } from './rows.js'
+import { lockOutboxItem, requireOutboxRevision, requireOutboxStatus } from './rows.js'
 
 /**
  * Sending one item (docs/standards/clients-outbox.md → "Sending"): a claim
@@ -79,13 +80,7 @@ export const claimOutboxItemForSend = async (
   requireOutboxStatus(row, ['to_review', 'scheduled'])
   requireOutboxRevision(row, input.expectedRevision)
   const words = outboxMessageFor(OutboxChannelSchema.parse(row.channel), input.message)
-  const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
-  const endpointId = addressing?.emailSenderEndpointId ?? row.endpointId
-  if (!(await outboxSendableEndpoints(tx, scope, [endpointId])).has(endpointId)) {
-    throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
-  }
-  const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
-  await checkReviewedRecipients(tx, row, scope.userId, endpointId, recipients)
+  const { addressing, endpointId, recipients } = await reviewOutboxDelivery(tx, scope, row, input.message)
   const sendKey = randomUUID()
   const emailMediaRequired = row.channel === 'email'
     && hasEmailBodyMedia(words.body)

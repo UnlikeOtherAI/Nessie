@@ -1,6 +1,6 @@
 {
   "purpose": {
-    "title": "Ellenőrizze könyveit a bankkal",
+    "title": "Mire való",
     "text": [
       "A banki egyeztetés azt mutatja meg, hogy a pénztárkönyve és a bank egyezik. Importál egy kivonatot, minden tételt egy rögzített tételhez párosít, majd lezárja az időszakot. Bankot is csatlakoztathat, hogy megnézze az egyenlegeit és a legutóbbi tranzakciókat."
     ]

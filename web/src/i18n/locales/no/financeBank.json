@@ -1,6 +1,6 @@
 {
   "purpose": {
-    "title": "Sjekk regnskapet mot banken",
+    "title": "Hva det er til for",
     "text": [
       "Avstemming viser at kassaboken og banken stemmer overens. Du importerer en kontoutskrift, matcher hver linje mot en registrert post og avslutter perioden. Du kan også koble til en bank for å se saldoene og de siste transaksjonene."
     ]

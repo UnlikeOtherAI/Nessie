@@ -272,6 +272,7 @@ const presentOutcomeJobRevision = async (
       respondentUserIds: [job.requesterUserId],
       preparedActions: { accept: { tool: 'outcome_job_approve', arguments: {
         jobId, revisionId,
+        ...(proposal.scope.destination?.audience === 'team' ? { outboxAudience: 'team' } : {}),
       } } },
       afterCardCreated: async (tx, cardId) => {
         const current = await tx.outcomeJob.updateMany({
@@ -316,7 +317,7 @@ export const runOutcomeJobPresentTool = async (
 export const runOutcomeJobApproveTool = async (
   context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = Approve.parse(input)
+  const args = Approve.extend({ outboxAudience: z.literal('team').optional() }).parse(input)
   await approveOutcomeJobSetup(context.prisma, context.actorContext, args.jobId, {
     revisionId: args.revisionId, responseMessageId: context.run.messageId,
   })

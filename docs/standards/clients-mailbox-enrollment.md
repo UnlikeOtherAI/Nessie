@@ -104,6 +104,13 @@ rights, Gmail sharing, the owner-only dual SMTP proof) with the private
 mailbox transfer routes. The browser
 journey and its waivers are in the product contract's Verification section.
 
+## Refreshing mail
+
+**Sync now** checks the signed-in manager's own authority against the selected
+team and mailbox before each read. A shared Gmail channel also checks the
+saved sharing authority. Scheduled refreshes continue to use the designated
+monitor. Renewing the monitor cannot substitute for the manager's sign-in.
+
 ## MCP
 
 Use `nessie_clients_channel_disconnect` with `clients_write` and `confirm: true`
