@@ -200,9 +200,9 @@ function patchProjectBuildGradle(contents) {
 ${SHERPA_REPO_MARKER}
 allprojects {
     repositories {
-        exclusiveContent {
-            forRepository { maven { url 'https://xdcobra.github.io/maven' } }
-            filter { includeGroup 'com.xdcobra.sherpa' }
+        maven {
+            url 'https://xdcobra.github.io/maven'
+            content { includeGroup 'com.xdcobra.sherpa' }
         }
     }
 }

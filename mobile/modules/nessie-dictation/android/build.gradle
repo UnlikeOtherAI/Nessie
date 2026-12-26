@@ -8,9 +8,9 @@ version = '1.0.0'
 // Resolve sherpa-onnx and onnxruntime AARs directly so Android never links the
 // React Native wrapper (which eagerly loads FFmpeg, libarchive, and ONNX at startup).
 repositories {
-  exclusiveContent {
-    forRepository { maven { url 'https://xdcobra.github.io/maven' } }
-    filter { includeGroup 'com.xdcobra.sherpa' }
+  maven {
+    url 'https://xdcobra.github.io/maven'
+    content { includeGroup 'com.xdcobra.sherpa' }
   }
   google()
   mavenCentral()
