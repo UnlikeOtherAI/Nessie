@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -317,14 +318,19 @@ private fun Block(
         .padding(start = (if (hasRing) 9.dp else 11.dp) - saved, end = 6.dp - saved)
     val tagged = modifier.testTag("fam.block")
     val label = entry.label
+    // A child's larger words would be broken in the middle in a narrow block.
+    val view = if (isTight) FamView.GrownUp else LocalFamView.current
+    val words = @Composable { inside: Modifier ->
+        CompositionLocalProvider(LocalFamView provides view) { Words(entry, shape, isTight, isNarrow, inside) }
+    }
     if (entry.onClick != null) {
         val spoken = Modifier.semantics { contentDescription = label }
         Box(tagged.clip(corner).clickable(role = Role.Button, onClick = entry.onClick).then(spoken).then(box)) {
-            Words(entry, shape, isTight, isNarrow, Modifier.clearAndSetSemantics {})
+            words(Modifier.clearAndSetSemantics {})
         }
     } else {
         Box(tagged.clearAndSetSemantics { contentDescription = label }.then(box)) {
-            Words(entry, shape, isTight, isNarrow, Modifier)
+            words(Modifier)
         }
     }
 }

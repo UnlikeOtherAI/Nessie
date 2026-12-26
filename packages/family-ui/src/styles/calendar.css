@@ -74,7 +74,8 @@ button.fam-block:hover { filter: brightness(0.97); }
 /* A narrow block writes its words smaller and leaves its time to the hours beside it. */
 .fam-block { container-type: inline-size; }
 @container (max-width: 104px) {
-  .fam-block b { font: var(--fam-text-small); font-weight: 600; }
+  /* A child's larger words would be broken in the middle here, so everyone's are the same size. */
+  .fam-block b { font: var(--fam-text-small); font-size: 12px; font-weight: 600; }
   .fam-block small { display: none; }
 }
 /* Two at once in a narrow day: the words get the block's own edges. */
