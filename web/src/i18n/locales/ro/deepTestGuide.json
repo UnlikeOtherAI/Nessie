@@ -59,6 +59,34 @@
       "Pagina principală a DeepTest are o filă <strong>Proiecte</strong> care listează fiecare proiect de securitate cu ultima revizuire, cât din depozit a fost verificat și constatările deschise."
     ]
   },
+  "tracks": {
+    "title": "Alegeți ce se revizuiește",
+    "text": [
+      "O revizuire rulează până la trei direcții în paralel. Le alegeți când creați un proiect sau porniți o revizuire."
+    ],
+    "steps": [
+      "Alegeți <strong>Porniți o revizuire</strong> sau <strong>Revizuiți din nou</strong>, bifați direcțiile sub <strong>Direcții de revizuire</strong> și porniți revizuirea.",
+      "Ca să verificați doar ce s-a schimbat, alegeți <strong>Revizuire parțială</strong> și introduceți commitul sau ramura cu care se compară.",
+      "Fiecare direcție are propriul card cu progresul și constatările ei. <strong>Pauză</strong>, <strong>Reluare</strong>, <strong>Reîncercare</strong> și <strong>Anulare</strong> acționează doar asupra acelei direcții."
+    ],
+    "terms": [
+      {
+        "term": "Revizuire de securitate",
+        "meaning": "Citește codul în căutarea slăbiciunilor și a verificărilor lipsă."
+      },
+      {
+        "term": "Arhitectură",
+        "meaning": "Citește cum se potrivesc părțile sistemului și ce depinde de ce."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Atacă un sistem în funcțiune ca să vadă ce cedează. Rulează doar acolo unde DeepTest a fost pregătit pentru asta și doar împotriva țintelor acoperite de regulile aprobate. Altfel, direcția eșuează și spune de ce."
+      }
+    ],
+    "after": [
+      "Cât timp pagina arată <strong>În direct</strong>, progresul și constatările noi apar imediat. Deocamdată, direcțiile, progresul în direct și rapoartele sunt doar în aplicația web."
+    ]
+  },
   "findings": {
     "title": "Citiți constatările",
     "steps": [
@@ -122,6 +150,17 @@
       "Citiți <strong>Ce nu vă poate spune această revizuire</strong> înainte să considerați un rezultat curat drept dovadă."
     ]
   },
+  "reports": {
+    "title": "Obțineți un raport",
+    "steps": [
+      "Deschideți proiectul și alegeți <strong>Rapoarte</strong>. DeepTest creează un raport HTML și unul JSON de fiecare dată când se încheie o direcție.",
+      "Ca să creați altul, alegeți o direcție și un format (HTML, JSON, Markdown sau PDF), apoi <strong>Generați raportul</strong>.",
+      "Când arată <strong>Gata</strong>, alegeți <strong>Vizualizare</strong> ca să îl citiți sau <strong>Descărcare</strong> ca să îl salvați. Un PDF poate fi doar descărcat."
+    ],
+    "after": [
+      "Un raport conține aceleași puncte slabe ca și constatările, așa că distribuiți-l cu aceeași grijă."
+    ]
+  },
   "people": {
     "title": "Alegeți cine poate deschide un proiect",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "O revizuire rulează."
       },
       {
+        "term": "În pauză",
+        "meaning": "Cineva a pus revizuirea în pauză. <strong>Reluare</strong> o continuă."
+      },
+      {
         "term": "Finished",
         "meaning": "Ultima revizuire s-a încheiat."
       },
       {
         "term": "Necesită atenția dvs.",
-        "meaning": "Revizuirea s-a oprit și are nevoie de ceva de la dvs., de exemplu de acces nou la depozit."
+        "meaning": "Unele verificări nu au putut fi terminate. <strong>Reîncercare</strong> le repetă."
       },
       {
         "term": "Oprită",

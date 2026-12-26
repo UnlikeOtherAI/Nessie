@@ -59,6 +59,34 @@
       "La página de inicio de DeepTest tiene una pestaña <strong>Proyectos</strong> que enumera cada proyecto de seguridad con su última revisión, cuánto del repositorio se comprobó y los hallazgos abiertos."
     ]
   },
+  "tracks": {
+    "title": "Elige qué se revisa",
+    "text": [
+      "Una revisión ejecuta hasta tres pistas a la vez. Elígelas al crear un proyecto o al iniciar una revisión."
+    ],
+    "steps": [
+      "Elige <strong>Iniciar una revisión</strong> o <strong>Revisar de nuevo</strong>, marca las pistas en <strong>Pistas de revisión</strong> e inicia la revisión.",
+      "Para revisar solo lo que cambió, elige <strong>Revisión parcial</strong> e indica el commit o la rama con que comparar.",
+      "Cada pista tiene su propia tarjeta con su progreso y sus hallazgos. <strong>Pausar</strong>, <strong>Reanudar</strong>, <strong>Reintentar</strong> y <strong>Cancelar</strong> afectan solo a esa pista."
+    ],
+    "terms": [
+      {
+        "term": "Revisión de seguridad",
+        "meaning": "Lee el código en busca de debilidades y comprobaciones que faltan."
+      },
+      {
+        "term": "Arquitectura",
+        "meaning": "Lee cómo encajan las partes del sistema y qué depende de qué."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Ataca un sistema en marcha para ver qué cede. Solo funciona donde DeepTest se configuró para ello y solo contra objetivos que cubren sus reglas aprobadas. Si no, la pista falla y dice por qué."
+      }
+    ],
+    "after": [
+      "Mientras la página diga <strong>En vivo</strong>, el progreso y los hallazgos nuevos aparecen al momento. Por ahora, las pistas, el progreso en vivo y los informes solo están en la aplicación web."
+    ]
+  },
   "findings": {
     "title": "Leer los hallazgos",
     "steps": [
@@ -122,6 +150,17 @@
       "Lee <strong>Lo que esta revisión no puede decirte</strong> antes de dar por buena una revisión sin hallazgos."
     ]
   },
+  "reports": {
+    "title": "Obtén un informe",
+    "steps": [
+      "Abre el proyecto y elige <strong>Informes</strong>. DeepTest crea un informe HTML y otro JSON cada vez que termina una pista.",
+      "Para crear otro, elige una pista y un formato (HTML, JSON, Markdown o PDF) y luego <strong>Generar informe</strong>.",
+      "Cuando diga <strong>Listo</strong>, elige <strong>Ver</strong> para leerlo o <strong>Descargar</strong> para guardarlo. Un PDF solo se puede descargar."
+    ],
+    "after": [
+      "Un informe recoge los mismos puntos débiles que los hallazgos, así que compártelo con el mismo cuidado."
+    ]
+  },
   "people": {
     "title": "Elegir quién puede abrir un proyecto",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Hay una revisión en marcha."
       },
       {
+        "term": "En pausa",
+        "meaning": "Alguien puso la revisión en pausa. <strong>Reanudar</strong> la continúa."
+      },
+      {
         "term": "Terminada",
         "meaning": "La última revisión ha terminado."
       },
       {
         "term": "Te espera",
-        "meaning": "La revisión se detuvo y necesita algo de ti, por ejemplo un nuevo acceso al repositorio."
+        "meaning": "Algunas comprobaciones no se pudieron terminar. <strong>Reintentar</strong> las vuelve a probar."
       },
       {
         "term": "Detenida",

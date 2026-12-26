@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../primitives/icons'
-import type { CodeExcerpt } from './deep-test-model'
+import type { CodeExcerpt } from '../../../lib/deep-test-model'
 
 type CodeExcerptViewProps = {
   /** The reviewed commit the excerpt was compared with; absent for a suggested fix. */

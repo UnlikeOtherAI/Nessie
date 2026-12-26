@@ -59,6 +59,34 @@
       "La pàgina d’inici de DeepTest té una pestanya <strong>Projectes</strong> que enumera cada projecte de seguretat amb la seva revisió més recent, quant del repositori s’ha revisat i les troballes obertes."
     ]
   },
+  "tracks": {
+    "title": "Tria què es revisa",
+    "text": [
+      "Una revisió executa fins a tres pistes alhora. Tria-les en crear un projecte o en iniciar una revisió."
+    ],
+    "steps": [
+      "Tria <strong>Inicia una revisió</strong> o <strong>Torna a revisar</strong>, marca les pistes a <strong>Pistes de revisió</strong> i inicia la revisió.",
+      "Per revisar només el que ha canviat, tria <strong>Revisió parcial</strong> i indica el commit o la branca amb què comparar.",
+      "Cada pista té la seva pròpia targeta amb el progrés i les troballes. <strong>Posa en pausa</strong>, <strong>Reprèn</strong>, <strong>Torna-ho a provar</strong> i <strong>Cancel·la</strong> només afecten aquella pista."
+    ],
+    "terms": [
+      {
+        "term": "Revisió de seguretat",
+        "meaning": "Llegeix el codi per trobar-hi debilitats i comprovacions que falten."
+      },
+      {
+        "term": "Arquitectura",
+        "meaning": "Llegeix com encaixen les parts del sistema i què depèn de què."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Ataca un sistema en marxa per veure què cedeix. Només funciona on el DeepTest s’ha configurat per fer-ho i només contra objectius que cobreixen les seves regles aprovades. Si no, la pista falla i diu per què."
+      }
+    ],
+    "after": [
+      "Mentre la pàgina digui <strong>En directe</strong>, el progrés i les troballes noves apareixen a l’instant. De moment, les pistes, el progrés en directe i els informes només són a l’aplicació web."
+    ]
+  },
   "findings": {
     "title": "Llegeix les troballes",
     "steps": [
@@ -122,6 +150,17 @@
       "Llegeix <strong>Què no pot dir-te aquesta revisió</strong> abans de considerar un resultat net com a prova."
     ]
   },
+  "reports": {
+    "title": "Obtén un informe",
+    "steps": [
+      "Obre el projecte i tria <strong>Informes</strong>. El DeepTest crea un informe HTML i un de JSON cada vegada que acaba una pista.",
+      "Per crear-ne un altre, tria una pista i un format (HTML, JSON, Markdown o PDF) i després <strong>Genera un informe</strong>.",
+      "Quan digui <strong>A punt</strong>, tria <strong>Mostra</strong> per llegir-lo o <strong>Baixa</strong> per desar-lo. Un PDF només es pot baixar."
+    ],
+    "after": [
+      "Un informe recull els mateixos punts febles que les troballes, així que comparteix-lo amb la mateixa cura."
+    ]
+  },
   "people": {
     "title": "Tria qui pot obrir un projecte",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Hi ha una revisió en marxa."
       },
       {
+        "term": "En pausa",
+        "meaning": "Algú ha posat la revisió en pausa. <strong>Reprèn</strong> la continua."
+      },
+      {
         "term": "Acabada",
         "meaning": "La revisió més recent ha acabat."
       },
       {
         "term": "Et necessita",
-        "meaning": "La revisió s’ha aturat i necessita alguna cosa de tu, per exemple un accés nou al repositori."
+        "meaning": "Algunes comprovacions no s’han pogut acabar. <strong>Torna-ho a provar</strong> les repeteix."
       },
       {
         "term": "Aturada",

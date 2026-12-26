@@ -22417,6 +22417,10 @@ model SecurityProject {
   permissionDeclaredByUserId String   @map("permission_declared_by_user_id") @db.Uuid
   permissionDeclaredAt       DateTime @default(now()) @map("permission_declared_at")
   latestInvestigationId      String?  @map("latest_investigation_id") @db.VarChar(64)
+  latestJobId                String?  @map("latest_job_id") @db.VarChar(64)
+  defaultTracks              String[] @default(["security"]) @map("default_tracks")
+  decepticonTarget           String?  @map("decepticon_target") @db.VarChar(2048)
+  decepticonWorkspace        String?  @map("decepticon_workspace") @db.VarChar(1024)
   createdAt                  DateTime @default(now()) @map("created_at")
   updatedAt                  DateTime @updatedAt @map("updated_at")
 
@@ -22427,19 +22431,22 @@ model SecurityProject {
 }
 
 model SecurityProjectReview {
-  id              String    @id @default(uuid()) @db.Uuid
-  projectId       String    @map("project_id") @db.Uuid
-  organizationId  String    @map("organization_id") @db.Uuid
-  investigationId String    @map("investigation_id") @db.VarChar(64)
-  packName        String    @default("software-security") @map("pack_name") @db.VarChar(120)
-  branch          String    @db.VarChar(255)
-  commit          String?   @db.VarChar(64)
-  state           String    @default("preparing") @db.VarChar(32)
-  startedByUserId String    @map("started_by_user_id") @db.Uuid
-  startedAt       DateTime  @default(now()) @map("started_at")
-  finishedAt      DateTime? @map("finished_at")
-  createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @updatedAt @map("updated_at")
+  id                  String    @id @default(uuid()) @db.Uuid
+  projectId           String    @map("project_id") @db.Uuid
+  organizationId      String    @map("organization_id") @db.Uuid
+  investigationId     String    @map("investigation_id") @db.VarChar(64)
+  jobId               String?   @map("job_id") @db.VarChar(64)
+  tracks              String[]  @default(["security"])
+  trackInvestigations Json?     @map("track_investigations")
+  packName            String    @default("software-security") @map("pack_name") @db.VarChar(120)
+  branch              String    @db.VarChar(255)
+  commit              String?   @db.VarChar(64)
+  state               String    @default("preparing") @db.VarChar(32)
+  startedByUserId     String    @map("started_by_user_id") @db.Uuid
+  startedAt           DateTime  @default(now()) @map("started_at")
+  finishedAt          DateTime? @map("finished_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 

@@ -59,6 +59,34 @@
       "DeepTest’in ana sayfasında, her güvenlik projesini en son incelemesi, deponun ne kadarının kontrol edildiği ve açık bulgularla listeleyen bir <strong>Projeler</strong> sekmesi bulunur."
     ]
   },
+  "tracks": {
+    "title": "Neyin inceleneceğini seçin",
+    "text": [
+      "Bir inceleme aynı anda en fazla üç kol çalıştırır. Bunları proje oluştururken veya inceleme başlatırken seçersiniz."
+    ],
+    "steps": [
+      "<strong>İncelemeyi başlat</strong> veya <strong>Yeniden incele</strong> seçeneğini seçin, <strong>İnceleme kolları</strong> altında kolları işaretleyin ve incelemeyi başlatın.",
+      "Yalnızca değişenleri denetlemek için <strong>Kısmi inceleme</strong> seçeneğini seçin ve karşılaştırılacak commit’i veya dalı girin.",
+      "Her kolun ilerlemesini ve bulgularını gösteren kendi kartı vardır. <strong>Duraklat</strong>, <strong>Devam et</strong>, <strong>Yeniden dene</strong> ve <strong>İptal</strong> yalnızca o kolu etkiler."
+    ],
+    "terms": [
+      {
+        "term": "Güvenlik incelemesi",
+        "meaning": "Kodu zayıflıklar ve eksik denetimler açısından okur."
+      },
+      {
+        "term": "Mimari",
+        "meaning": "Sistemin parçalarının nasıl bir araya geldiğini ve neyin neye bağlı olduğunu okur."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Neyin dayanamadığını görmek için çalışan bir sisteme saldırır. Yalnızca DeepTest’in bunun için kurulduğu yerde ve yalnızca onaylanmış kuralların kapsadığı hedeflere karşı çalışır. Aksi halde kol başarısız olur ve nedenini söyler."
+      }
+    ],
+    "after": [
+      "Sayfada <strong>Canlı</strong> yazdığı sürece ilerleme ve yeni bulgular anında görünür. Kollar, canlı ilerleme ve raporlar şimdilik yalnızca web uygulamasında."
+    ]
+  },
   "findings": {
     "title": "Bulguları okuyun",
     "steps": [
@@ -122,6 +150,17 @@
       "Temiz bir sonucu kanıt sayıp saymadan önce <strong>Bu inceleme size ne söyleyemez</strong> bölümünü okuyun."
     ]
   },
+  "reports": {
+    "title": "Rapor alın",
+    "steps": [
+      "Projeyi açın ve <strong>Raporlar</strong> seçeneğini seçin. DeepTest, bir kol her bittiğinde bir HTML ve bir JSON raporu hazırlar.",
+      "Yeni bir rapor için bir kol ve bir biçim (HTML, JSON, Markdown veya PDF) seçin, ardından <strong>Rapor oluştur</strong> seçeneğini seçin.",
+      "<strong>Hazır</strong> yazdığında okumak için <strong>Görüntüle</strong>, kaydetmek için <strong>İndir</strong> seçeneğini seçin. PDF yalnızca indirilebilir."
+    ],
+    "after": [
+      "Rapor, bulgularla aynı zayıf noktaları listeler; bu yüzden aynı özenle paylaşın."
+    ]
+  },
   "people": {
     "title": "Bir projeyi kimlerin açabileceğini seçin",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Bir inceleme çalışıyor."
       },
       {
+        "term": "Duraklatıldı",
+        "meaning": "Birisi incelemeyi duraklattı. <strong>Devam et</strong> incelemeyi sürdürür."
+      },
+      {
         "term": "Tamamlandı",
         "meaning": "En son inceleme tamamlandı."
       },
       {
         "term": "Sizi bekliyor",
-        "meaning": "İnceleme durdu ve sizden bir şey istiyor; örneğin depoya yeni erişim."
+        "meaning": "Bazı denetimler tamamlanamadı. <strong>Yeniden dene</strong> bunları tekrarlar."
       },
       {
         "term": "Durduruldu",

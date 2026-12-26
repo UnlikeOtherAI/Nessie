@@ -59,6 +59,34 @@
       "La home page di DeepTest ha una scheda <strong>Progetti</strong> che elenca ogni progetto di sicurezza con la sua ultima revisione, quanta parte del repository è stata controllata e i rilievi aperti."
     ]
   },
+  "tracks": {
+    "title": "Scegliere cosa controllare",
+    "text": [
+      "Una revisione esegue fino a tre tracce in parallelo. Le scegli quando crei un progetto o avvii una revisione."
+    ],
+    "steps": [
+      "Scegli <strong>Avvia una revisione</strong> o <strong>Rivedi di nuovo</strong>, seleziona le tracce sotto <strong>Tracce di revisione</strong> e avvia la revisione.",
+      "Per controllare solo le modifiche, scegli <strong>Revisione parziale</strong> e inserisci il commit o il branch con cui confrontare.",
+      "Ogni traccia ha una scheda con il suo avanzamento e i suoi rilievi. <strong>Pausa</strong>, <strong>Riprendi</strong>, <strong>Riprova</strong> e <strong>Annulla</strong> agiscono solo su quella traccia."
+    ],
+    "terms": [
+      {
+        "term": "Revisione sicurezza",
+        "meaning": "Legge il codice in cerca di debolezze e controlli mancanti."
+      },
+      {
+        "term": "Architettura",
+        "meaning": "Legge come si incastrano le parti del sistema e cosa dipende da cosa."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Attacca un sistema in funzione per vedere cosa cede. Funziona solo dove DeepTest è stato configurato per farlo e solo contro obiettivi coperti dalle sue regole approvate. Altrimenti la traccia non riesce e dice perché."
+      }
+    ],
+    "after": [
+      "Finché la pagina indica <strong>Live</strong>, l’avanzamento e i nuovi rilievi compaiono subito. Per ora tracce, avanzamento live e report sono solo nell’app web."
+    ]
+  },
   "findings": {
     "title": "Leggi i rilievi",
     "steps": [
@@ -122,6 +150,17 @@
       "Leggi <strong>Cosa non può dirti questa revisione</strong> prima di considerare un esito pulito come una prova."
     ]
   },
+  "reports": {
+    "title": "Ottenere un report",
+    "steps": [
+      "Apri il progetto e scegli <strong>Report</strong>. DeepTest crea un report HTML e uno JSON ogni volta che una traccia finisce.",
+      "Per crearne un altro, scegli una traccia e un formato (HTML, JSON, Markdown o PDF), poi <strong>Genera report</strong>.",
+      "Quando indica <strong>Pronto</strong>, scegli <strong>Visualizza</strong> per leggerlo o <strong>Scarica</strong> per salvarlo. Un PDF si può solo scaricare."
+    ],
+    "after": [
+      "Un report elenca gli stessi punti deboli dei rilievi: condividilo con la stessa cautela."
+    ]
+  },
   "people": {
     "title": "Scegli chi può aprire un progetto",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Una revisione è in corso."
       },
       {
+        "term": "In pausa",
+        "meaning": "Qualcuno ha messo in pausa la revisione. <strong>Riprendi</strong> la fa continuare."
+      },
+      {
         "term": "Conclusa",
         "meaning": "L’ultima revisione è terminata."
       },
       {
         "term": "Ha bisogno di te",
-        "meaning": "La revisione si è fermata e ha bisogno di qualcosa da te, per esempio un nuovo accesso al repository."
+        "meaning": "Alcuni controlli non sono stati completati. <strong>Riprova</strong> li ripete."
       },
       {
         "term": "Fermata",

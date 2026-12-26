@@ -18,7 +18,15 @@ import {
   createSecurityProject,
   getSecurityProjectDetail,
   listSecurityProjects,
+  startSecurityReview,
 } from '../src/services/deeptest-projects.js'
+import {
+  controlSecurityProjectReview,
+  listSecurityProjectReports,
+  readSecurityProjectReport,
+  requestSecurityProjectReport,
+} from '../src/services/deeptest-reports.js'
+import { mapFindingAnnouncement } from '../src/services/deeptest-mapper.js'
 import {
   addSecurityProjectMember,
   ensureSecurityFindingTicket,
@@ -574,6 +582,293 @@ test('createRequestHelpers blocks org-admin non-members and unverified members f
   // Verified org-owner Carol who is NOT a member: denied
   assert.equal(await helpers.isProjectAccessibleToActor(actorFor(CAROL_ID, 'uoa-carol'), PROJECT_ID), false)
   assert.equal(await helpers.canActorModifyProject(actorFor(CAROL_ID, 'uoa-carol'), PROJECT_ID), false)
+})
+
+test('multi-track jobs (security, decepticon, architecture), DB reports API, and live WS finding announcements', async () => {
+  const compliance: UoaDeepTestComplianceClient = {
+    getKycStatus: async (identity) => ({
+      self: {
+        user_id: identity.subject,
+        state: 'verified',
+        verified_at: '2026-12-20T10:00:00.000Z',
+        verified_name: 'Alice',
+        refusal_reason: null,
+      },
+      members: {},
+    }),
+    createKycSession: async () => ({ session_id: 's1', url: 'https://verify.stripe.com/s1', status: 'verified' }),
+    refreshKycStatus: async (identity) => ({
+      self: {
+        user_id: identity.subject,
+        state: 'verified',
+        verified_at: '2026-12-20T10:00:00.000Z',
+        verified_name: 'Alice',
+        refusal_reason: null,
+      },
+    }),
+    getOrgContract: async (identity) => ({
+      organisation_id: 'uoa-org-1',
+      organisation_name: 'Northwind Ltd',
+      contract_key: 'deeptest_authorization',
+      document: { version: '1.0', revised_at: '2026-12-20', draft: false, sha256: 'abc', sections: [] },
+      agreement: {
+        state: 'signed',
+        signed_at: '2026-12-20T10:00:00.000Z',
+        signed_by_user_id: 'uoa-alice',
+        signed_by_name: 'Alice',
+        signer_role: 'CTO',
+        version: '1.0',
+        verification_reference: 'REF-1',
+      },
+      viewer_kyc: {
+        user_id: identity.subject,
+        state: 'verified',
+        verified_at: '2026-12-20T10:00:00.000Z',
+        verified_name: 'Alice',
+        refusal_reason: null,
+      },
+    }),
+    signOrgContract: async () => { throw new Error('unused') },
+    askOrgContractSigner: async () => { throw new Error('unused') },
+  }
+
+  let requestedTracks: string[] = []
+  let controlledAction: string | null = null
+  const mockJob = {
+    id: 'job-1',
+    name: 'Payments API (main)',
+    status: 'running',
+    status_reason: null,
+    source: { kind: 'git', display_name: 'payments', ref: 'main', revision: 'cafebabe1234' },
+    selected_tracks: ['security', 'decepticon', 'architecture'] as ('security' | 'decepticon' | 'architecture')[],
+    tracks: [
+      {
+        track: 'security' as const,
+        investigation_id: 'inv-sec',
+        pack: { name: 'software-security-fast', version: '1', title: 'Security' },
+        status: 'running',
+        status_reason: null,
+        started_at: '2026-12-21T00:00:00.000Z',
+        finished_at: null,
+        completion: 0.5,
+        obligations: { total: 10, done: 5, by_status: { satisfied: 5, pending: 5 } },
+        findings: { total: 1, by_severity: { high: 1 }, by_status: { validated: 1 } },
+        work_items: { total: 2, by_status: { leased: 1, succeeded: 1 } },
+        workers: { active: 2, gone: 0 },
+        reports: [],
+      },
+      {
+        track: 'decepticon' as const,
+        investigation_id: 'inv-dec',
+        pack: { name: 'software-security-fast', version: '1', title: 'Decepticon' },
+        status: 'running',
+        status_reason: null,
+        started_at: '2026-12-21T00:00:00.000Z',
+        finished_at: null,
+        completion: 0.35,
+        obligations: { total: 0, done: 0, by_status: {} },
+        findings: { total: 0, by_severity: {}, by_status: {} },
+        work_items: { total: 0, by_status: {} },
+        workers: { active: 0, gone: 0 },
+        decepticon: { status: 'running', detail: { stage: 'scanning', progress_pct: 35 } },
+        reports: [],
+      },
+      {
+        track: 'architecture' as const,
+        investigation_id: 'inv-arch',
+        pack: { name: 'software-architecture', version: '1', title: 'Architecture' },
+        status: 'completed',
+        status_reason: null,
+        started_at: '2026-12-21T00:00:00.000Z',
+        finished_at: '2026-12-21T00:05:00.000Z',
+        completion: 1,
+        obligations: { total: 4, done: 4, by_status: { satisfied: 4 } },
+        findings: { total: 1, by_severity: { medium: 1 }, by_status: { validated: 1 } },
+        work_items: { total: 1, by_status: { succeeded: 1 } },
+        workers: { active: 0, gone: 0 },
+        reports: [],
+      },
+    ],
+    findings_total: 2,
+    findings_by_severity: { high: 1, medium: 1 },
+    reports_ready: 1,
+    created_at: '2026-12-21T00:00:00.000Z',
+    started_at: '2026-12-21T00:00:00.000Z',
+    finished_at: null,
+  }
+
+  const reportRow = {
+    id: 'rep-1',
+    investigation_id: 'inv-arch',
+    job_id: 'job-1',
+    track: 'architecture' as const,
+    format: 'html',
+    status: 'ready' as const,
+    content_type: 'text/html; charset=utf-8',
+    size_bytes: 2048,
+    digest: 'abc123',
+    error: null,
+    created_at: '2026-12-21T00:05:00.000Z',
+    completed_at: '2026-12-21T00:05:02.000Z',
+  }
+
+  const deepTestClient: DeepTestClient = {
+    storeSourceCredential: async () => ({ credential_ref: 'sc_1' }),
+    createInvestigation: async () => { throw new Error('should use createJob') },
+    startInvestigation: async () => { throw new Error('should use createJob') },
+    getInvestigation: async () => { throw new Error('should use getJob') },
+    listFindings: async () => [],
+    getFinding: async () => ({
+      id: 'find-arch-1',
+      investigation_id: 'inv-arch',
+      job_id: 'job-1',
+      track: 'architecture',
+      title: 'Circular dependency between domain and transport',
+      severity: 'medium',
+      status: 'validated',
+    }),
+    getCoverage: async () => ({ artifacts: { total: 10, accounted: 10 } }),
+    listRequirements: async () => [],
+    listPacks: async () => [],
+    createJob: async (_ctx, body) => {
+      requestedTracks = body.tracks
+      return mockJob
+    },
+    getJob: async () => mockJob,
+    listJobFindings: async () => [
+      { id: 'find-sec-1', investigation_id: 'inv-sec', job_id: 'job-1', track: 'security', title: 'SQL injection', severity: 'high', status: 'validated' },
+      { id: 'find-arch-1', investigation_id: 'inv-arch', job_id: 'job-1', track: 'architecture', title: 'Circular dependency', severity: 'medium', status: 'validated' },
+    ],
+    listJobReports: async () => [reportRow],
+    requestJobReports: async () => ({ reports: [{ ...reportRow, id: 'rep-2', status: 'requested' }] }),
+    controlJob: async (_ctx, _jobId, action) => {
+      controlledAction = action
+      return mockJob
+    },
+    getReportContent: async () => ({
+      contentType: 'text/html; charset=utf-8',
+      contentDisposition: null,
+      body: Buffer.from('<h1>Architecture Report</h1>'),
+    }),
+    downloadReport: async () => ({
+      contentType: 'text/html; charset=utf-8',
+      contentDisposition: 'attachment; filename="arch.html"',
+      body: Buffer.from('<h1>Architecture Report</h1>'),
+    }),
+  }
+
+  const reviewRows: any[] = []
+  const projectRecord: any = {
+    id: PROJECT_ID,
+    name: 'Payments API',
+    organizationId: ORG_ID,
+    teamId: TEAM_ID,
+    isSecurityProject: true,
+    deletedAt: null,
+    securityProject: {
+      projectId: PROJECT_ID,
+      repositoryHost: 'git',
+      repositoryLabel: 'https://git.northwind.test/payments.git',
+      repositoryUrl: 'https://git.northwind.test/payments.git',
+      branch: 'main',
+      encryptedGitToken: null,
+      defaultTracks: ['security', 'decepticon', 'architecture'],
+      decepticonTarget: 'https://staging.northwind.test',
+      decepticonWorkspace: '/ws/northwind',
+      latestInvestigationId: 'inv-sec',
+      latestJobId: 'job-1',
+    },
+    securityProjectReviews: reviewRows,
+    securityFindingTickets: [],
+    members: [{ userId: ALICE_ID, user: { id: ALICE_ID, displayName: 'Alice', email: 'alice@test', uoaSub: 'uoa-alice' } }],
+  }
+
+  const mockPrisma: any = {
+    $transaction: async (fn: any) => fn(mockPrisma),
+    organization: {
+      findUnique: async () => ({ id: ORG_ID, name: 'Northwind Ltd', externalOrgId: 'uoa-org-1' }),
+    },
+    team: {
+      findUnique: async () => ({ id: TEAM_ID, externalTeamId: 'uoa-team-1' }),
+    },
+    user: {
+      findUnique: async () => ({ id: ALICE_ID, displayName: 'Alice', email: 'alice@test', uoaSub: 'uoa-alice' }),
+    },
+    project: { findFirst: async () => projectRecord },
+    securityProjectReview: {
+      create: async ({ data }: any) => {
+        const created = { id: 'rev-1', ...data, finishedAt: null }
+        reviewRows.unshift(created)
+        return created
+      },
+    },
+    securityProject: {
+      update: async ({ data }: any) => {
+        Object.assign(projectRecord.securityProject, data)
+        return projectRecord.securityProject
+      },
+    },
+  }
+
+  const deps: DeepTestServiceDeps = {
+    prisma: mockPrisma,
+    encryptionKeyRing: { primary: { id: 'k1', key: Buffer.alloc(32, 1) }, keys: new Map([['k1', Buffer.alloc(32, 1)]]) } as any,
+    personDisplays: { getByUserIds: async () => new Map() } as any,
+    uoaCompliance: compliance,
+    deepTestClient,
+    deepTestIdentity: null,
+  }
+
+  const started = await startSecurityReview(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-1', PROJECT_ID, {
+    tracks: ['security', 'decepticon', 'architecture'],
+    decepticon: { target: 'https://staging.northwind.test' },
+  })
+  assert.equal(started.jobId, 'job-1')
+  assert.deepEqual(requestedTracks, ['security', 'decepticon', 'architecture'])
+
+  const detail = await getSecurityProjectDetail(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-2', PROJECT_ID)
+  assert.equal(detail.project.review?.parts.length, 3)
+  assert.deepEqual(detail.project.review?.parts.map((p) => p.kind), ['security', 'decepticon', 'architecture'])
+  assert.equal(detail.project.review?.parts[1]?.decepticonStage, 'scanning')
+  assert.equal(detail.findings.length, 2)
+  assert.deepEqual(detail.findings.map((f) => f.track), ['security', 'architecture'])
+  assert.equal(detail.reports.length, 1)
+  assert.equal(detail.reports[0]?.id, 'rep-1')
+  assert.equal(detail.liveWsPath, `/api/v1/integrations/deeptest/projects/${PROJECT_ID}/ws`)
+
+  const listedReports = await listSecurityProjectReports(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-3', PROJECT_ID)
+  assert.equal(listedReports.length, 1)
+  const reqReports = await requestSecurityProjectReport(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-4', PROJECT_ID, {
+    format: 'html',
+    track: 'architecture',
+  })
+  assert.equal(reqReports[0]?.id, 'rep-2')
+
+  const inline = await readSecurityProjectReport(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-5', PROJECT_ID, 'rep-1', 'content')
+  assert.match(inline.body.toString(), /Architecture Report/)
+
+  await controlSecurityProjectReview(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-mt-6', PROJECT_ID, {
+    action: 'pause',
+    track: 'security',
+  })
+  assert.equal(controlledAction, 'pause')
+
+  const announcement = mapFindingAnnouncement({
+    event_seq: 42,
+    event_type: 'finding.proposed',
+    at: '2026-12-21T00:03:00.000Z',
+    job_id: 'job-1',
+    track: 'decepticon',
+    investigation_id: 'inv-dec',
+    finding_id: 'find-dec-1',
+    title: 'Admin auth bypass',
+    severity: 'critical',
+    status: 'proposed',
+    subjects: [{ kind: 'file', key: 'src/admin.ts' }],
+  })
+  assert.equal(announcement.track, 'decepticon')
+  assert.equal(announcement.severity, 'critical')
+  assert.equal(announcement.where, 'src/admin.ts')
 })
 
 test('DeepTest rejects cross-team or guest userIds when selected-team roster is wired', async () => {

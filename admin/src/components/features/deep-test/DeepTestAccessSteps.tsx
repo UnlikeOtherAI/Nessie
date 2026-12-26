@@ -5,7 +5,7 @@ import { Button } from '../../primitives/Button'
 import { Icon } from '../../primitives/icons'
 import { Notice } from '../../primitives/Notice'
 import { SetupStep } from '../../shared/SetupStep'
-import { hasDeepTestAccess, type DeepTestAccess } from './deep-test-model'
+import { hasDeepTestAccess, type DeepTestAccess } from '../../../lib/deep-test-model'
 import { useDeepTestWords } from './deep-test-words'
 
 type DeepTestAccessStepsProps = {

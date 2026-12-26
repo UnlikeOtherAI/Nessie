@@ -59,6 +59,34 @@
       "DeepTesti avalehel on vahekaart <strong>Projektid</strong>, mis loetleb iga turvaprojekti viimase ülevaatuse, kui suure osa hoidlast kontrolliti ja avatud leiud."
     ]
   },
+  "tracks": {
+    "title": "Vali, mida üle vaadatakse",
+    "text": [
+      "Ülevaatus käitab kuni kolme suunda kõrvuti. Vali need projekti loomisel või ülevaatuse alustamisel."
+    ],
+    "steps": [
+      "Vali <strong>Käivita ülevaatus</strong> või <strong>Vaata uuesti üle</strong>, märgi suunad jaotises <strong>Ülevaatuse suunad</strong> ja alusta ülevaatust.",
+      "Ainult muudatuste kontrollimiseks vali <strong>Osaline ülevaatus</strong> ja sisesta commit või haru, millega võrrelda.",
+      "Igal suunal on oma kaart edenemise ja leidudega. <strong>Peata</strong>, <strong>Jätka</strong>, <strong>Proovi uuesti</strong> ja <strong>Tühista</strong> mõjutavad ainult seda suunda."
+    ],
+    "terms": [
+      {
+        "term": "Turvaülevaatus",
+        "meaning": "Loeb koodi, et leida nõrkusi ja puuduvaid kontrolle."
+      },
+      {
+        "term": "Arhitektuur",
+        "meaning": "Loeb, kuidas süsteemi osad kokku sobivad ja mis millest sõltub."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Ründab töötavat süsteemi, et näha, mis järele annab. See töötab ainult seal, kus DeepTest on selleks seadistatud, ja ainult sihtmärkide vastu, mida kinnitatud reeglid katavad. Muidu suund ebaõnnestub ja ütleb, miks."
+      }
+    ],
+    "after": [
+      "Kui lehel on <strong>Otse</strong>, ilmuvad edenemine ja uued leiud kohe. Suunad, otse edenemine ja aruanded on esialgu ainult veebirakenduses."
+    ]
+  },
   "findings": {
     "title": "Loe leide",
     "steps": [
@@ -122,6 +150,17 @@
       "Loe <strong>Mida see ülevaatus ei saa öelda</strong> enne, kui käsitled puhast tulemust tõendina."
     ]
   },
+  "reports": {
+    "title": "Hangi aruanne",
+    "steps": [
+      "Ava projekt ja vali <strong>Aruanded</strong>. DeepTest koostab HTML- ja JSON-aruande iga kord, kui suund lõpeb.",
+      "Uue tegemiseks vali suund ja vorming (HTML, JSON, Markdown või PDF) ning seejärel <strong>Koosta aruanne</strong>.",
+      "Kui seal on <strong>Valmis</strong>, vali <strong>Vaata</strong>, et seda lugeda, või <strong>Laadi alla</strong>, et see salvestada. PDF-i saab ainult alla laadida."
+    ],
+    "after": [
+      "Aruandes on samad nõrgad kohad mis leidudes, seega jaga seda sama ettevaatlikult."
+    ]
+  },
   "people": {
     "title": "Vali, kes saab projekti avada",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Ülevaatus käib."
       },
       {
+        "term": "Pausil",
+        "meaning": "Keegi peatas ülevaatuse ajutiselt. <strong>Jätka</strong> jätkab seda."
+      },
+      {
         "term": "Lõpetatud",
         "meaning": "Viimane ülevaatus on lõppenud."
       },
       {
         "term": "Vajab sind",
-        "meaning": "Ülevaatus peatus ja vajab sinult midagi, näiteks uut ligipääsu hoidlale."
+        "meaning": "Mõnda kontrolli ei saanud lõpetada. <strong>Proovi uuesti</strong> kordab neid."
       },
       {
         "term": "Peatatud",
