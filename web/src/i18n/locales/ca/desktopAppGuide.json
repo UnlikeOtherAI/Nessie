@@ -1,0 +1,179 @@
+{
+  "title": "Fes servir Nessie Desktop en un Mac o un PC amb Windows",
+  "summary": "Instal·la l’aplicació d’escriptori de Nessie, mira què afegeix respecte al navegador, i actualitza-la, desplega-la o elimina-la.",
+  "navLabel": "Aplicació d’escriptori",
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Nessie Desktop és Nessie en una finestra pròpia al teu ordinador. Hi inicies sessió al mateix equip i veus les mateixes converses, agents, documents i taulers que al navegador.",
+      "Afegeix algunes coses que una pestanya del navegador no pot fer, i pot permetre que els teus agents treballin a l’ordinador on està instal·lada."
+    ]
+  },
+  "adds": {
+    "title": "Què afegeix respecte al navegador",
+    "items": [
+      "<nessie>Nessie Computer ve inclòs</nessie>, així que no cal baixar res més per connectar aquest ordinador.",
+      "<strong>Obre el navegador en aquest dispositiu</strong> al menú del compte obre un <browser>navegador al teu ordinador que els teus agents poden fer servir</browser>.",
+      "<dictation>Nessie Dictation</dictation> converteix la parla en anglès en text al teu ordinador.",
+      "Els documents <documents>s’obren en finestres pròpies</documents>.",
+      "En un Mac, té les seves pròpies <menus>ordres de la barra de menús</menus> i <alerts>notificacions</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Abans de començar",
+    "text": [
+      "Baixa l’aplicació des de la <download>pàgina de descàrrega</download>. És per a:"
+    ],
+    "items": [
+      "Macs amb Apple silicon, amb macOS 15 o posterior.",
+      "PC amb Windows de 64 bits."
+    ],
+    "after": [
+      "No hi ha aplicació d’escriptori per a Macs Intel ni per a Linux. Allà Nessie funciona al navegador."
+    ]
+  },
+  "mac": {
+    "title": "Instal·la-la en un Mac",
+    "steps": [
+      "A la <download>pàgina de descàrrega</download>, baixa Nessie per a Mac.",
+      "Obre el fitxer que has baixat i arrossega Nessie a la carpeta Aplicacions.",
+      "Obre Nessie des d’Aplicacions i inicia sessió. La sessió s’obre al navegador habitual i et torna a l’aplicació."
+    ],
+    "after": [
+      "Si has tancat el navegador o t’ho has repensat, tria <strong>Cancel·la l’inici de sessió</strong> a l’aplicació i torna a començar."
+    ]
+  },
+  "windows": {
+    "title": "Instal·la-la a Windows",
+    "steps": [
+      "A la <download>pàgina de descàrrega</download>, baixa Nessie per a Windows.",
+      "Executa el fitxer que has baixat. S’instal·la per al teu compte de Windows i no necessita administrador.",
+      "Obre Nessie i inicia sessió. La sessió s’obre al navegador habitual i et torna a l’aplicació."
+    ]
+  },
+  "menus": {
+    "title": "Ordres de la barra de menús en un Mac",
+    "text": [
+      "Els menús de la part superior de la pantalla inclouen aquestes ordres:"
+    ],
+    "items": [
+      "<strong>Eines</strong>, dins del menú <strong>Nessie</strong>: <strong>Dictation</strong> i <strong>Obre el navegador</strong>.",
+      "<strong>Finestra</strong>: <strong>Obre el navegador</strong>.",
+      "<strong>Mail</strong>: <strong>Correu nou</strong>, <strong>Respon</strong>, <strong>Respon a tots</strong>, <strong>Endavant</strong>, <strong>Arxiva</strong>, <strong>Marca com a no llegit</strong> i <strong>Marca</strong>, cadascun amb una drecera de teclat al costat. Funcionen mentre la finestra principal de Nessie és al davant."
+    ],
+    "after": [
+      "Nessie Desktop no té icona pròpia ni al rellotge de Windows ni entre les icones de la dreta de la barra de menús del Mac. Una icona amb un signe més hi pertany a <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Connecta aquest ordinador per als teus agents",
+    "text": [
+      "Els agents no tenen ordinador propi. Nessie Desktop inclou el necessari perquè en puguin fer servir el teu. Tu decideixes quins equips i persones el poden fer servir. Els passos canvien entre Mac i Windows."
+    ]
+  },
+  "companionMac": {
+    "title": "En un Mac",
+    "steps": [
+      "A Nessie Desktop, obre <strong>Ordinadors</strong> i tria <strong>Afegeix un ordinador</strong>.",
+      "Tria <strong>Sí, ja està instal·lat</strong>, i després <strong>Afegint aquesta màquina? Obre Nessie Computer</strong>.",
+      "A Nessie Computer, tria <strong>Afegeix un altre equip</strong>. Mostra un codi de vuit dígits.",
+      "Prem <strong>Copia</strong>, enganxa el codi a Nessie i segueix els passos per a <strong>Connecta</strong>."
+    ],
+    "after": [
+      "Nessie Computer és on tries les carpetes, programes i llocs web que els agents poden fer servir. Vegeu <setup>connectar un equip</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "A Windows",
+    "steps": [
+      "A Nessie Desktop, obre <strong>Ordinadors</strong> i tria <strong>Afegeix un ordinador</strong>.",
+      "Tria <strong>Connecta aquest ordinador</strong>.",
+      "Escull la carpeta que els agents poden llegir.",
+      "Quan Nessie digui <strong>Ordinador connectat</strong>, tria <strong>Continua</strong> i decideix qui més el pot fer servir."
+    ],
+    "after": [
+      "Un ordinador connectat així només funciona mentre Nessie Desktop està obert. Després de tancar i tornar a obrir l’aplicació, obre l’ordinador a <strong>Ordinadors</strong>, tria <strong>Inicia o atura Nessie Computer en aquest dispositiu</strong> i després <strong>Inicia l’ordinador</strong>.",
+      "Per a un ordinador que ha de seguir disponible, o per permetre programes i més carpetes, instal·la <setup>Nessie Computer</setup> i connecta’l en lloc d’això."
+    ]
+  },
+  "browser": {
+    "title": "Obre un navegador que els teus agents puguin fer servir",
+    "steps": [
+      "Toca la teva foto per obrir el menú del compte.",
+      "Tria <strong>Obre el navegador en aquest dispositiu</strong>."
+    ],
+    "after": [
+      "<browser>Navegadors</browser> explica com triar un navegador per a un agent i què hi pot fer."
+    ]
+  },
+  "dictation": {
+    "title": "Dictar en aquest ordinador",
+    "text": [
+      "Obre el menú del compte i tria <strong>Nessie Dictation</strong>. En un Mac també pots triar <strong>Dictation</strong> des d’<strong>Eines</strong> al menú <strong>Nessie</strong>. La configuració, les dreceres i la privadesa són a <dictation>el dictat al teu ordinador</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Documents en finestres pròpies",
+    "text": [
+      "Quan obres un document des del navegador de documents, s’obre en una finestra separada, així el pots tenir al costat d’una conversa o d’un tauler. Les carpetes encara s’obren a la finestra principal. En un navegador web, el document s’obre al costat de la llista."
+    ]
+  },
+  "alerts": {
+    "title": "Notificacions en un Mac",
+    "steps": [
+      "A Nessie Desktop, obre <strong>La teva configuració</strong> i després <strong>Notificacions</strong>.",
+      "Activa <strong>Push activat</strong> i permet la sol·licitud des de macOS.",
+      "Si no arriba res, comprova que Nessie està permesa a <strong>Configuració del sistema</strong> → <strong>Notificacions</strong> del teu Mac."
+    ],
+    "after": [
+      "El número de la icona de Nessie al Dock compta els missatges no llegits, la feina assignada i el coneixement publicat. Les notificacions i el número deixen d’actualitzar-se quan surts de l’aplicació."
+    ]
+  },
+  "updates": {
+    "title": "Mantén-ho actualitzat",
+    "text": [
+      "Els canvis a Nessie mateix arriben a l’aplicació de la mateixa manera que al navegador: quan es torna a carregar.",
+      "L’aplicació també té versions pròpies. Quan en troba una de més nova, pregunta <strong>Actualitzar Nessie?</strong> Tria <strong>Actualitza ara</strong>, <strong>Recorda-m’ho demà</strong> o <strong>Omet aquesta versió</strong>. Actualitzar reinicia l’aplicació.",
+      "També pots baixar l’última versió des de la <download>pàgina de descàrrega</download> i instal·lar-la sobre la que tens. Una aplicació instal·lada des del fitxer MSI no s’actualitza sola."
+    ]
+  },
+  "deploy": {
+    "title": "Instal·lar-la en una empresa",
+    "text": [
+      "Per a Windows, la <download>pàgina de descàrrega</download> ofereix un fitxer MSI per a eines de desplegament de programari, perquè un administrador pugui instal·lar Nessie en molts PC.",
+      "La teva eina de desplegament també ha de subministrar les versions posteriors, perquè la instal·lació MSI no s’actualitza sola."
+    ]
+  },
+  "remove": {
+    "title": "Elimina-la",
+    "steps": [
+      "Si has connectat aquest ordinador, obre’l a <strong>Ordinadors</strong> i tria primer <strong>Elimina de Nessie</strong>. Desinstal·lar només l’aplicació no elimina l’ordinador de Nessie.",
+      "Surt de Nessie.",
+      "En un Mac, arrossega Nessie des d’Aplicacions a la Paperera. A Windows, desinstal·la Nessie des de la llista d’aplicacions instal·lades a Configuració de Windows."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "L’aplicació on treballes, instal·lada en un Mac o un PC amb Windows."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "La part que permet als agents fer servir un ordinador. Ve amb Nessie Desktop i també és una aplicació separada per a ordinadors on no cal Nessie mateix."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Un tipus d’instal·lador de Windows que les eines de desplegament d’empreses poden instal·lar per a tu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Les dades del teu equip funcionen igual que al navegador. L’equip que has seleccionat decideix què veus.",
+      "Les descàrregues per a Mac i Windows estan signades per UnlikeOtherAI s.r.o., i l’aplicació per a Mac és revisada per Apple."
+    ]
+  }
+}

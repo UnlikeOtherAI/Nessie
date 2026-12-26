@@ -16,6 +16,7 @@
   "start": {
     "title": "Pour commencer",
     "text": "Dans Nessie Admin, ouvrez Agents de site pour l’équipe sélectionnée, enregistrez l’origine sécurisée exacte du site et copiez son script d’installation. Ajoutez ce seul script au site pour afficher le chat. Nessie utilise la même intégration dans son panneau d’aide, où l’on peut passer de l’aide sur la page au Chat.",
-    "setUp": "Mettre en place un agent de site"
+    "setUp": "Mettre en place un agent de site",
+    "guide": "Lisez <guide>comment configurer et lancer un agent de site</guide>."
   }
 }

@@ -63,7 +63,7 @@
     },
     "tools": {
       "heading": "Agentin työkalun antaminen",
-      "projection": "Palvelimen yhdistäminen ei anna sen työkaluja kenellekään. Kun ilmentymä asennetaan, Nessie tutkii sen ja projisoi jokaisen sen ilmoittaman työkalun työkalurekisteriin; juuri tämän ylläpito näyttää kohdassa <code>/admin/advanced/tools</code> — sisäänrakennetut työkalut, MCP-työkalut, paketti-työkalut ja tietokonetyökalut yhdessä luettelossa, kukin lähteensä ja tilansa kanssa.",
+      "projection": "Palvelimen yhdistäminen ei anna sen työkaluja kenellekään. Kun instanssi asennetaan, Nessie tutkii sen ja lisää jokaisen sen ilmoittaman työkalun työkalurekisteriin. Omistajat ja ylläpitäjät näkevät sen kohdassa <strong>Ylläpito</strong>, <strong>Tarkemmat</strong>, <strong>Työkalurekisteri</strong>: sisäänrakennetut työkalut, MCP-työkalut, pakettityökalut ja tietokonetyökalut yhdessä listassa, kukin lähteineen ja tiloineen.",
       "status": "Projisoidulla työkalulla on yksi kolmesta tilasta: <code>active</code>, <code>pending_review</code> tai <code>disabled</code>. Jaetun laajuuden asennuksen työkalut saapuvat tilaan <code>pending_review</code> ja ne on hyväksyttävä sillä sivulla, ennen kuin agentti näkee ne; oman <code>user</code>-laajuuden asennuksen työkalut ovat heti aktiivisia, koska ainoa altistuva henkilö olet sinä. Tarkistus on toistuva, ei kertaluonteinen toimitus: jos myöhempi tutkimus huomaa työkalun kuvauksen tai skeeman ajautuneen, se palaa tilaan <code>pending_review</code> eikä sitä tarjota, ennen kuin joku tarkistaa muutoksen.",
       "whoMayCall": "Mitkä agentit saavat sitten kutsua aktiivista työkalua, ratkaistaan kahdella tavalla:",
       "callItems": [
@@ -71,7 +71,7 @@
         "Muuten työkalu on oletuksena päällä laajuutensa piirissä oleville agenteille, ja yksittäiset agentit kytketään pois työkalun tietopaneelista."
       ],
       "grants": "Oikeus nimeää täsmälleen yhden toimijan — roolin tai agentin, ei kumpaakaan yhtä aikaa — ja kielto voittaa sallinnan. <code>user</code>-laajuuden yhteydessä kysymystä ei synny: mikä tahansa agentti, jonka kanssa tuo henkilö puhuu, voi käyttää sitä, ja ainoa asia, joka sen pidättää, on nimenomainen pois kytkeminen.",
-      "wrongPlace": "Yksi asia on helppo etsiä väärästä paikasta: ylläpidon <code>/settings/accounts</code> on <em>yhdistetyt tilit</em> — Slack, postilaatikot, mallitilaukset ja OAuth-linkit Linearille, Jiralle, GitHubille ja Trellolle, jotka tukevat ulkoisia tauluja. MCP-liittimet ovat osoitteessa <code>/admin/apps</code>, ja niiden tuottamat työkalut osoitteessa <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Liittimiä etsitään helposti väärästä paikasta. <strong>Yhdistetyt tilit</strong> asetuksissasi sisältää Slackin, postilaatikot, mallitilaukset ja kirjautumiset Linearille, Jiralle, GitHubille ja Trellolle, joiden varassa ulkoiset taulut toimivat. MCP-liittimet ovat kohdassa <strong>Apps</strong>, ja niiden tuottamat työkalut ovat kohdassa <strong>Työkalurekisteri</strong>."
     },
     "approvals": {
       "heading": "Hyväksyntäportit työkalukutsuissa",
@@ -79,9 +79,8 @@
       "intro": "On kaksi selvästi erillistä porttia, ja ne määritetään eri tavalla.",
       "items": [
         "<strong>Rakenteelliset portit</strong> ovat tiettyjen sisäänrakennettujen työkalujen ominaisuus, eikä niitä voi määrittää. Agentin oman postilaatikon tai yhdistetyn postilaatikon kautta lähetettävä posti, Gmail-luonnoksen lähettäminen, postitilin irrottaminen, kalenteritapahtuman luominen, muuttaminen tai peruminen sekä selaintoiminto, joka kirjoittaisi sivustolle, johon selain ei ole kirjautunut, ovat kaikki porttien takana. Niille on 24 tunnin ikkuna vastata tavallisen 30 minuutin sijaan.",
-        "<strong>Käytäntöportit</strong> tulevat <code>tool</code>/<code>invoke</code>-parin käytäntösäännöistä. Kutsun sallivassa säännössä voi olla <code>requiresApproval</code>, ja ilman vahvistettua hyväksyntää arviointi palauttaa <code>APPROVAL_REQUIRED</code> sen sijaan, että ajaisi kutsun. Säännöt arvioidaan ensin kielto, ja ne järjestetään laajuuden mukaan."
-      ],
-      "gap": "Mikä ylläpitonäkymä kirjoittaa työkalulle <code>requiresApproval</code>-käytäntösäännön, on epäselvää — tietomalli ja täytäntöönpano ovat molemmat paikallaan, mutta emme ole pystyneet vahvistamaan näkymää, joka kirjoittaa tällaisen säännön."
+        "<strong>Käytäntöportit</strong> tulevat käytäntösäännöistä, jotka koskevat paria <code>tool</code>/<code>invoke</code>. Kutsua sallivassa säännössä voi olla <code>requiresApproval</code>, ja ilman vahvistettua hyväksyntää arviointi palauttaa <code>APPROVAL_REQUIRED</code> eikä suorita kutsua. Säännöt arvioidaan ensin kieltävinä ja järjestetään laajuuden mukaan. Mikään Nessie-näkymä ei kirjoita tätä asetusta: alustan ylläpitäjä lisää tällaisen säännön API:n kautta."
+      ]
     }
   },
   "officialConnectors": {
@@ -92,7 +91,7 @@
       "body": "Avaa <strong>Apps</strong> ja valitse <strong>Verified by Nessie</strong>. Kohdassa <strong>Every app Nessie supports</strong> voit hakea jokaista palvelua, johon Nessie yhdistää; <strong>Load more</strong> näyttää loput luettelosta. <strong>Made by Nessie</strong> tarkoittaa sovellusta, jota Nessie ajaa itse, <strong>Built into Nessie</strong> yhtä Nessien omista liittimistä ja <strong>Reviewed by Nessie</strong> palveluntarjoajan omaa liitintä: Nessie tarkisti, että palveluntarjoaja julkaisee sen ja miten kirjaudut sisään, mutta ei ole kokeillut sitä oikealla tilillä.",
       "audience": "Kun yhdistät sovelluksen, valitse, ketkä voivat käyttää tiliä. Mukautetulla valinnalla voit lisätä henkilöitä, projekteja tai kaikki projektit. Voit muuttaa käyttöoikeuksia myöhemmin sovelluksen tilivälilehdellä.",
       "accounts": "Mikä tahansa sovellus voi sisältää niin monta yhdistettyä tiliä kuin tarvitset, myös saman yleisön sisällä. Anna yhdistäessäsi valinnainen tilin nimi — esimerkiksi Testi tai Tuotanto — tai muokkaa sitä myöhemmin kohdasta Muokkaa yleisöä. Odoon, Google Analyticsin, Stripen ja Fermentean kohdalla jokaisella tilillä on lisäksi <strong>Accounts</strong>-kohdassa kytkin <strong>Basic tools</strong> ja <strong>Full toolset</strong>: Basic antaa agenteille arkipäivän työkalut ja Full lisää kaikki palvelun dokumentoimat toiminnot.",
-      "required": "Jokainen jäsen yhdistää oman tilinsä kuhunkin pakolliseen sovellukseen. Tiimin ylläpitäjä voi määrätä sovelluksen tiimille pakolliseksi. Organisaation ylläpitäjä voi tehdä saman myös koko organisaatiolle tai projektille. Valitse kirjautumisen tai sivun päivityksen jälkeen kunkin pakollisen sovelluksen vierestä Yhdistä. Pienemmät prioriteettinumerot näkyvät ensin."
+      "required": "Jokainen jäsen yhdistää henkilökohtaisen tilinsä jokaiseen vaadittuun sovellukseen. Tiimin ylläpitäjät voivat vaatia sovelluksen tiimille. Organisaation ylläpitäjät voivat vaatia sen myös organisaatiolle tai projektille. Kirjautuessa tai päivityksen jälkeen valitse Yhdistä kunkin vaaditun sovelluksen vierestä. Pienemmät järjestysnumerot näkyvät ensin. Katso <connections>Yhteydet</connections>, mitä kukin yhdistää ja mistä."
     },
     "odoo": {
       "heading": "Odoo",
@@ -110,14 +109,7 @@
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ja Slides",
       "purpose": "Yhdistä Google-tilisi, niin agentit, joiden kanssa keskustelet, voivat käyttää Gmailiasi, Google Calendaria, Meetiä, yhteystietojasi, Driveä, Docsia, Sheetsiä ja Slidesia. Valitset jokaisen luvan itse, ja agentit käyttävät tiliäsi vain omissa keskusteluissasi.",
       "where": "Valitse asetuksista <strong>Google</strong>. Myös <strong>Apps</strong>-kohdassa Gmail, Google Drive, Google Docs, Google Sheets ja Google Slides vievät sinne: valitse <strong>Connect</strong> ja sitten <strong>Manage Google services</strong>.",
-      "before": "Käytä omaa Google-tiliäsi. Google Workspace -organisaatiossa ylläpitäjä päättää, mitä lupia saa antaa.",
-      "steps": [
-        "Ota kohdassa <strong>Permissions</strong> käyttöön, mitä agentit saavat tehdä, esimerkiksi <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> tai <strong>Add and change rows in your Google Sheets</strong>.",
-        "Valitse <strong>Grant selected permissions</strong> tai koko luettelolle <strong>Grant all permissions</strong>.",
-        "Hyväksy luvat Googlen suostumusnäkymässä. Palaat Nessieen, jossa tilisi näkyy luettelossa.",
-        "Jos haluat lisätä luvan myöhemmin, avaa tili ja valitse sen vierestä <strong>Grant</strong>. Jos haluat pysäyttää luvan katkaisematta yhteyttä, valitse <strong>Block</strong>."
-      ],
-      "goodToKnow": "Agentit toimivat puolestasi ja näkevät vain sen, minkä Google-tilisi voi avata. Ennen kuin agentti luo Google-dokumentin, lisää siihen tekstiä tai muuttaa Google-taulukkoa, Nessie näyttää sinulle tarkan tekstin tai jokaisen solun ja odottaa hyväksyntääsi. Agentit eivät muuta, siirrä, jaa tai poista Driven tiedostoja. Jos agentti tarvitsee luvan, jota et ole antanut, se lisää painikkeen Google-asetuksiisi keskusteluusi henkilökohtaisen avustajasi kanssa. Lupa, jossa on merkintä <strong>Not available yet</strong>, ei ole vielä käytössä Nessie-asennuksessasi; asennuksen ylläpitäjä voi ottaa sen käyttöön."
+      "more": "Myönnät jokaisen luvan itse, ja Nessie kysyy ennen kuin agentti kirjoittaa Google-dokumenttiin tai -taulukkoon. Agentit eivät muuta, siirrä, jaa tai poista tiedostoja Drivessa. Vaiheet, luvat ja toimet, kun jokin lupa puuttuu, löytyvät kohdasta <google>Google Workspace</google>."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -363,14 +355,14 @@
     },
     "connect": {
       "heading": "Kaksi tapaa yhdistää",
-      "browser": "Sovellus, joka voi avata selaimen — ChatGPT, Claude, Claude Code, Codex — käyttää MCP-valtuutusprofiilia: OAuth 2.1 PKCE-menetelmällä (S256), dynaamista asiakasrekisteröintiä osoitteessa <code>POST /mcp/oauth/register</code>, uusimistunnuksia ja resurssi-indikaattoreita. Sovellus ohjaa henkilön osoitteeseen <code>/settings/security</code>, he valitsevat, mitä se saa tehdä ja mihin heidän tiimeistään se yltää, ja selain palaa sovellukseen koodin kanssa. Sen käyttöoikeustunnus on voimassa tunnin, ja jokainen uusimistunnus toimii kerran; yhteys on voimassa, kunnes se peruutetaan tai sitä ei ole käytetty 90 päivään.",
+      "browser": "Sovellus, joka voi avata selaimen (ChatGPT, Claude, Claude Code, Codex), käyttää MCP-valtuutusprofiilia: OAuth 2.1 ja PKCE (S256), dynaaminen asiakasrekisteröinti osoitteessa <code>POST /mcp/oauth/register</code>, päivitystunnukset ja resurssi-indikaattorit. Sovellus lähettää henkilön <strong>Suojaus</strong>-asetuksiin, hän valitsee, mitä se saa tehdä ja mihin hänen tiimeihinsä se pääsee, ja selain palaa sovellukseen koodin kanssa. Sen käyttötunnus on voimassa tunnin, ja jokainen päivitystunnus toimii kerran. Yhteys kestää, kunnes se peruutetaan tai sitä ei ole käytetty 90 päivään.",
       "device": "Komentorivin agentti ei hallitse selainta eikä voi isännöidä takaisinkutsu-URL-osoitetta, joten se pariutuu laitekoodi-valtuutuksella (RFC 8628).",
       "steps": [
         "Agentti kutsuu <code>POST /mcp/auth/device</code> kentillä <code>clientName</code> ja <code>scopes</code>, jotka se haluaa. Se saa takaisin <code>device_code</code>-koodin, lyhyen <code>user_code</code>-koodin, <code>verification_uri</code>-osoitteen ja <code>verification_uri_complete</code>-osoitteen, jossa koodi on jo kyselyssä, sekä kyselyn <code>interval</code>-arvon ja <code>expires_in</code>-arvon. Se tulostaa osoitteen.",
-        "Henkilö avaa tuon osoitteen kirjautuneena sisään osoitteessa <code>/settings/security</code>. He näkevät, mikä agentti pyytää, minkä tilin nimissä se toimisi, kuinka kauan, ja tarkalleen, mitä se voisi tehdä — ja valitsevat <strong>Salli</strong> tai <strong>Älä salli</strong>.",
+        "Henkilö avaa tämän osoitteen kirjautuneena <strong>Suojaus</strong>-asetuksissaan. Hän näkee, mikä agentti pyytää, kenen tilillä se toimisi ja kuinka kauan, sekä tarkalleen, mitä se voisi tehdä. Hän valitsee <strong>Salli</strong> tai <strong>Älä salli</strong>.",
         "Agentti kysyy <code>POST /mcp/auth/token</code> -päätepistettä <code>deviceCode</code>-koodilla ja noudattaa tilojen <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ja <code>access_denied</code> ohjeita. Onnistuessaan se saa <code>{ access_token, token_type, scope, expires_at }</code>. Agentti, joka aloitti asetuksella <code>\"refresh\": true</code>, saa lisäksi <code>refresh_token</code>- ja <code>expires_in</code>-arvot, uusii yhteytensä samassa päätepisteessä ja pitää sen voimassa niin kauan kuin sitä käytetään."
       ],
-      "humanStep": "Kaikki pyydetyt oikeudet on valittu. Poista valinta, jos haluat valita oikeudet yksitellen, tai valitse kaikki ja poista ne, joita et halua antaa. Yksittäisvalinnassa mitään oikeutta ei ole aluksi valittu. Kummassakin tapauksessa on ihmisen vaihe, koska tunnistetieto perii henkilön oikeudet, joten henkilön on valittava lainata ne. Mikään tässä ei luo pääsyä tyhjästä. Yhdistäminen voidaan myös kytkeä pois koko organisaatiolta osoitteessa <code>/admin/security?tab=programs</code>, ja tuo vastaus tarkistetaan, kun joku sallii yhteyden, ei kun agentti aloittaa sen."
+      "humanStep": "Jos sovellus ei pyydä hyväksyntälupia, <strong>Kaikki pyydetyt luvat</strong> on valittuna. Poista valinta, jos haluat valita luvat yksitellen alkaen tyhjästä listasta. Jos sovellus pyytää myös hyväksyntälupia, tätä ruutua ei näytetä: jokainen lupa on listattu, hyväksyntäluvat ilman valintaa ja muut valittuina. <strong>Valitse kaikki</strong> ja <strong>Tyhjennä kaikki</strong> muuttavat kaikkia lupia paitsi hyväksyntälupia. Molemmissa tapauksissa tarvitaan ihmisen vaihe, koska valtakirja perii henkilön oikeudet, joten henkilön on itse päätettävä lainata ne. Mitään ei synny tyhjästä. Yhteyden muodostamisen voi kytkeä pois koko organisaatiolta kohdassa <strong>Ylläpito › Suojaus › Nessie MCP</strong>. Tämä vastaus tarkistetaan, kun joku sallii yhteyden, ei kun agentti sitä aloittaa."
     },
     "discovery": {
       "heading": "Löytäminen",
@@ -406,7 +398,9 @@
         "mailWrite": "Postin järjestäminen näissä laatikoissa, luonnokset ja sähköpostiin liittyvät toiminnot",
         "mailSend": "Lähettäminen näistä laatikoista kysymättä joka kerta. Jokaisen viestin voi kumota 15 sekunnin ajan",
         "channelsRead": "Lukemattomien yhteenveto, ketjut, kanavat ja yksityisviestit",
-        "channelsWrite": "Keskustelujen merkitseminen luetuiksi ja viestien julkaiseminen nimissäsi"
+        "channelsWrite": "Keskustelujen merkitseminen luetuiksi ja viestien julkaiseminen nimissäsi",
+        "approvalsRead": "Tiimissä sinun päätöstäsi odottavat pyynnöt",
+        "approvalsWrite": "Näiden pyyntöjen hyväksyminen tai hylkääminen puolestasi"
       },
       "missingScope": "Kutsu ilman tarvitsemaansa laajuutta palautuu työkalun tuloksena, joka nimeää laajuuden, joka pitää pyytää, eikä siirtovirheenä, joten malli voi raportoida jotakin hyödyllistä sen sijaan, että yrittäisi uudelleen seinään.",
       "trackers": "Ulkoisille seurantatyökaluille ei ole omaa työkalujoukkoa. Taulu on taulu riippumatta siitä, syntyvätkö sen tehtävät Nessiessä vai peilataanko ne Linearista, Jirasta, GitHubista tai Trellosta, joten yksi työkalujoukko kattaa molemmat, ja jokainen tehtävä kertoo, mistä se on. Ero on kirjoittamisessa: luku-peilatusta lähteestä peilattu taulu hylkää kirjoituksen sanoin ja kertoo agentille, että toinen järjestelmä omistaa tiketin eikä uudelleen yrittäminen auta."
@@ -436,6 +430,186 @@
         "Uutiskirjeraportit ovat vain luku -tilassa. Ratkaise uusi yleisö ennen toimitusta.",
         "Hyväksy dokumenttien julkaiseminen Nessiessä. Rahoitustoimet, kuten rahan kirjaaminen, tositteiden kuittaus sekä laskujen myöntäminen tai lähettäminen, edellyttävät silti ihmistä."
       ]
+    },
+    "sections": {
+      "heading": "Työkalualueet ja osiot",
+      "intro": "Nessie ryhmittelee MCP-työkalunsa alueisiin ja alueet osioihin, joten sovellus lataa vain tarvitsemansa. Sovellus listaa osiot, lukee yhden ja suorittaa siitä työkalun. Työkalun suorittaminen vaatii alla olevan luvan, nimetyn Nessie-osan vastaavan tiimiosan, jos sellainen mainitaan, ja oman pääsysi tietueeseen.",
+      "discovery": [
+        "<code>nessie_tool_section_list</code> listaa alueet, osiot, pidempien töiden oppaat ja luvat, joita ei vielä ole myönnetty. Sillä voi myös hakea.",
+        "<code>nessie_tool_section_get</code> lukee yhden osion oppaan ja työkalujen nimet tai nimettyjen työkalujen syötemuodot.",
+        "<code>nessie_skill_get</code> lukee osion oppaan tai pidemmän työn oppaan sen mainitsemien työkalujen muotoineen.",
+        "<code>nessie_tool_run_read</code>, <code>nessie_tool_run_write</code> ja <code>nessie_tool_run_delete</code> suorittavat työkalun sen mukaan, lukeeko, muuttaako vai poistaako se.",
+        "<code>nessie_team_list</code> listaa yhdistetyt tiimit, ja <code>nessie_team_target</code> antaa osoitteen yhdelle niistä."
+      ],
+      "columns": {
+        "section": "Osio",
+        "covers": "Mitä kattaa",
+        "read": "Lukeminen",
+        "change": "Muuttaminen",
+        "needs": "Tarvittava tiimiosa"
+      },
+      "none": "Ei mitään",
+      "areas": {
+        "projects": "Projektit",
+        "clients": "Asiakkaita",
+        "admin": "Ylläpito",
+        "computers": "Tietokoneet",
+        "finance": "Talous"
+      },
+      "rows": {
+        "projects": {
+          "title": "Projektit ja tiketit",
+          "covers": "Projektit, taulut, tiketit, tarkistuslistat, arvioinnit, tunnisteet, tyypit, riippuvuudet, laatuvalmius ja tekniset korjaukset."
+        },
+        "documents": {
+          "title": "Asiakirjat",
+          "covers": "Tietotilat, dokumentit, tiedostot, wireframet, julkisten linkkien jakaminen ja julkaisupyynnöt."
+        },
+        "spreadsheets": {
+          "title": "Spreadsheets",
+          "covers": "Taulukot, alueet, kaavat, solujen haku, rivit, sarakkeet ja muotoilu."
+        },
+        "tables": {
+          "title": "Tietotaulut",
+          "covers": "Tietotaulut: rivit, sarakkeet, tallennetut näkymät sekä CSV- ja Excel-tuonti ja -vienti. Näkyy vain paikoissa, joissa tiimin tietokannat on otettu käyttöön."
+        },
+        "mail": {
+          "title": "Posti",
+          "covers": "Yhdistetyt postilaatikot: haku, lukeminen, järjestäminen, luonnosten kirjoittaminen, lähettäminen peruutusmahdollisuudella ja postin arkistointi Nessieen."
+        },
+        "channelsInbox": {
+          "title": "Kanavien saapuneet",
+          "covers": "Lukemattomat, huoneet, yksityisviestit, ketjut ja haku. Merkitse luetuksi ja vastaa."
+        },
+        "calendar": {
+          "title": "Kalenteri",
+          "covers": "Kuka on varattu, poissa tai vapaana, työaikasi ja vapaasi, kokoukset ja Nessie-kalenterit."
+        },
+        "clientsInbox": {
+          "title": "Asiakkaat: Saapuneet",
+          "covers": "Asiakaskeskustelut sähköpostissa, tekstiviesteissä, Facebookissa, Instagramissa ja chatissa: vastaaminen, kääntäminen ja myyntivaiheiden asettaminen."
+        },
+        "clientsOutbox": {
+          "title": "Asiakkaat: Lähtevät",
+          "covers": "Valmisteltujen sähköpostien ja tekstiviestien tarkistus, muokkaus, ajastus ja lähetys. Sähköpostin, jonka liitettä ei ole vielä jaettu tai joka lähtee yksityisestä postilaatikosta, lähettää henkilö."
+        },
+        "clientsSignatures": {
+          "title": "Asiakkaat: Sähköpostin allekirjoitukset",
+          "covers": "Yrityksen allekirjoitus, sen kentät, jäsenten arvot ja postilaatikoiden oletukset."
+        },
+        "clientsContacts": {
+          "title": "Asiakkaat: Yhteystiedot",
+          "covers": "Asiakkaat, yhteystietolistat, henkilöllisyyslinkit ja kaksoiskappaleiden yhdistäminen."
+        },
+        "clientsCrm": {
+          "title": "Asiakkaat: CRM",
+          "covers": "CRM-tietueet, kentät, suhteet, lokit, profiilit, päätökset ja ehdotukset."
+        },
+        "clientsImports": {
+          "title": "Asiakkaat: Tuonnit",
+          "covers": "Tuontilähteet sekä yhteystietotuonnin välivarastointi, kartoitus ja suoritus."
+        },
+        "clientsFollowups": {
+          "title": "Asiakkaat: Seurannat",
+          "covers": "Asiakkaiden seurantatehtävät."
+        },
+        "clientsOutreach": {
+          "title": "Asiakkaat: Yhteydenotot",
+          "covers": "Yhteydenottoerät ja uudelleenkäytettävät viestipohjat, mukaan lukien lähettäminen ja peruuttaminen."
+        },
+        "clientsNewsletters": {
+          "title": "Asiakkaat: Uutiskirjeet",
+          "covers": "Uutiskirjeiden suunnittelu, lähettäminen ja ajastaminen sekä niiden vastaanottajat, aineistot ja asetukset."
+        },
+        "clientsForms": {
+          "title": "Asiakkaat: Lomakkeet",
+          "covers": "Uutiskirjeen tilauslomakkeet, verkkosivujen yhteydenottolomakkeet, tilaukset ja lähetykset."
+        },
+        "clientsChannels": {
+          "title": "Asiakkaat: Kanavat",
+          "covers": "Asiakkaiden sähköpostitilit, Facebook ja Instagram, verkkosivujen chatit, käyttöoikeudet, agentit ja palvelut."
+        },
+        "clientsPhone": {
+          "title": "Asiakkaat: Puhelin",
+          "covers": "Numeroiden hakeminen ja ostaminen, kuka vastaa niihin, puheluiden soittaminen ja siirtäminen."
+        },
+        "financeCash": {
+          "title": "Talous: Kassa ja kuitit",
+          "covers": "Kassatapahtumat, kuitit, pankkitiliotteet ja luokat."
+        },
+        "financeBilling": {
+          "title": "Talous: Laskutus ja laskutus",
+          "covers": "Talousasiakkaat, laskut, hyvitykset, PDF-tiedostot, selvitykset ja riidat. Osa tiedoista vaatii myös taulun, Asiakkaiden tai postin lukuluvan."
+        },
+        "financePayables": {
+          "title": "Talous: Toimittajalaskut",
+          "covers": "Toimittajalaskut ja niihin ehdotetut muutokset."
+        },
+        "financeLedger": {
+          "title": "Talous: Pääkirja ja kirjanpito",
+          "covers": "Pääkirjatapahtumat ja -tiliotteet sekä ehdotetut kirjaukset ja tilinpäätökset."
+        },
+        "financeReports": {
+          "title": "Talous: Raportit ja valuutat",
+          "covers": "Kassaraportit, viennit, saatavien aikataulut, raportointiasetukset ja valuuttakurssit."
+        },
+        "approvals": {
+          "title": "Hyväksynnät",
+          "covers": "Päätöstä odottavat pyynnöt, mukaan lukien dokumenttien julkaisu ja agenttien ohjeluonnokset. Agenttiluonnokset vaativat myös <code>agents_write</code>-luvan."
+        },
+        "agents": {
+          "title": "Agentit",
+          "covers": "Agentit ja niiden asetukset, käyttöoikeudet, tietokoneet, taidot, muisti, huoneet, liipaisimet, aliagentit ja mallit."
+        },
+        "builds": {
+          "title": "Dev: Rakennukset",
+          "covers": "Rakennustyöntekijöiden kapasiteetti, jonojen viiveet ja rakennusten edistyminen."
+        },
+        "codingSessions": {
+          "title": "Koodaussessiot",
+          "covers": "Koodaussessiot yhdistetyillä tietokoneilla, niiden käynnistäminen ja järjestäminen, mallien asetukset ja retrojäljet."
+        },
+        "website": {
+          "title": "Verkkosivusto",
+          "covers": "Hostattu selain tiimisi rekisteröidyllä verkkosivustolla."
+        },
+        "team": {
+          "title": "Tiimi",
+          "covers": "Tiimin profiilikuvan vaihtaminen. Se ei vaadi laajuutta, vain <strong>Vaihda tiimin profiilikuva</strong> -ruudun valinnan hyväksymisnäytöllä."
+        }
+      },
+      "filing": "Jotkin muutokset ulottuvat toiselle alueelle ja tarvitsevat myös sen luvan: postin arkistoiminen tauluun, dokumenttitilaan tai talouteen sekä tiketin tekeminen asiakaskeskustelusta.",
+      "teamAddress": "Ohjelma, jonka pitäisi toimia vain yhdessä tiimissä, voi käyttää tiimin omaa osoitetta: <code>/mcp/teams/</code> ja tiimin tunnus samassa isännässä. <code>nessie_team_target</code> palauttaa sen, ja toisen tiimin tunnus hylätään siinä. Tiimin on oltava sellainen, jonka yhteys sai.",
+      "chatgpt": "<code>/mcp/chatgpt</code> tarjoaa lyhyemmän luettelon Nessie ChatGPT -sovellukselle. Kaikki nämä osoitteet hyväksyvät vain <code>POST</code>-pyyntöjä."
     }
+  },
+  "agentRequest": {
+    "title": "Yhdistä sovellus, jota agentti pyytää",
+    "text": [
+      "Kun agentti, jonka kanssa puhut, tarvitsee sovellusta, se voi laittaa keskusteluun <strong>Yhdistä sovellus</strong> -kortin."
+    ],
+    "steps": [
+      "Tarkista, mikä agentti pyytää ja mitä kortti sanoo käyttävänsä. Valitse sitten painike <strong>Yhdistä</strong> ja sovelluksen nimi.",
+      "Viimeistele palveluntarjoajan kirjautuminen. Jos selain esti ikkunan, valitse <strong>Avaa kirjautuminen ↗</strong>. Jos sovellus tarvitsee avaimen, syötä se ja valitse <strong>Tallenna ja vahvista avain</strong>.",
+      "Jos kortti sanoo <strong>Valitse, mitä yhdistetään</strong>, valitse organisaatio, jossa agentin pitää työskennellä."
+    ],
+    "after": [
+      "Yhteys on sinun omaan käyttöösi, ja kortin voi käyttää vain henkilö, joka pyysi sitä. Pyyntö vanhenee 30 minuutissa. Pyydä agenttia uudelleen, jos haluat uuden kortin. Kortti, jossa lukee <strong>Yhteyttä ei voitu muodostaa</strong>, tarjoaa painikkeen <strong>Yritä uudelleen</strong>."
+    ]
+  },
+  "customApp": {
+    "title": "Lisää sovellus, jota ei ole kaupassa",
+    "text": [
+      "Jos palveluntarjoaja antaa sinulle etäisen MCP-palvelimen osoitteen, voit lisätä sen itse."
+    ],
+    "steps": [
+      "Avaa <strong>Apps</strong> ja valitse <strong>Lisää oma sovellus</strong>.",
+      "Liitä turvallinen osoite kenttään <strong>Sovelluksen osoite</strong>, anna halutessasi <strong>Nimi</strong> ja valitse <strong>Lisää sovellus</strong>.",
+      "Nessie tarkistaa, miten sovellus yhdistyy, ja näyttää kirjautumistiedot ennen kuin tili luodaan.",
+      "Valitse <strong>Connect for you</strong> tai <strong>Yhdistä projektia tai kanavaa varten</strong>, jos haluat asettaa sovelluksen yhteiselle yleisölle, ja viimeistele kirjautuminen."
+    ],
+    "after": [
+      "Lisää vain osoitteita palveluntarjoajalta, johon luotat: agentit, joille annat sovelluksen, voivat lähettää sille tietoja. Jaetussa yhteydessä uusia ominaisuuksia ei voi käyttää, ennen kuin organisaation omistaja tai ylläpitäjä tarkistaa ne painikkeella <strong>Tarkista uudet ominaisuudet</strong> sovelluksen <strong>Manage</strong>-välilehdeltä."
+    ]
   }
 }

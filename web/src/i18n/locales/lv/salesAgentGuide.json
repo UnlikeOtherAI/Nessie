@@ -48,7 +48,7 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "Aģents: <strong>Admin</strong> › <strong>Aģenti</strong> › <strong>Koplietotie</strong>, pēc tam cilnes <strong>Piekļuve</strong> un <strong>Iestatījumi</strong>.",
+      "Aģents: <strong>Admin</strong> › <strong>Aģenti</strong> › <strong>Koplietots</strong>, tad tā cilne <strong>Par</strong> un <strong>Papildu</strong> → <strong>Piekļuve</strong>.",
       "Avots: <strong>Dokumenti</strong>, mape ar jūsu sarakstu, pēc tam <strong>Kopīgošana & iestatījumi</strong>.",
       "Kanāls: <strong>Admin</strong> › <strong>Klienti</strong>, pēc tam kanāla lapa.",
       "Rezultāts: <strong>Klienti</strong> › <strong>Izejošās ziņas</strong> › <strong>Jāpārskata</strong>, un ieraksti <strong>Klienti</strong> › <strong>Kontakti</strong> un <strong>Uzņēmumi</strong>."
@@ -95,7 +95,7 @@
     "steps": [
       "Atveriet <strong>Dokumenti</strong> un mapi, kurā ir saraksts un jūsu piedāvājuma dokuments.",
       "Atveriet <strong>Kopīgošana & iestatījumi</strong>. Sadaļā <strong>Aģenti ar piekļuvi</strong> izvēlieties aģentu un pagaidiet, līdz pazūd <strong>Saglabā…</strong>.",
-      "Aģenta cilnē <strong>Piekļuve</strong> pārbaudiet, vai rīki <strong>Zināšanu bāze</strong> un <strong>Spreadsheets</strong> ir ieslēgti. Bez tiem aģents nevar atvērt mapi, kas tam dota."
+      "Aģenta <strong>Papildu</strong> → <strong>Piekļuve</strong> sadaļā pārbaudiet, vai ir ieslēgti rīki <strong>Zināšanu bāze</strong> un <strong>Spreadsheets</strong>. Bez tiem aģents nevar atvērt mapi, kas tam dota."
     ],
     "after": [
       "Kopīgojiet tikai vienu mapi, ko darbs vajag, nevis visu telpu. Aģents redz tikai to, ko tam kopīgojat."
@@ -104,7 +104,7 @@
   "research": {
     "title": "Ļaujiet tam pētīt",
     "text": [
-      "Aģenta cilnē <strong>Piekļuve</strong> meklējiet rīkus ar vārdu <strong>tīmeklis</strong> un ieslēdziet <strong>Tīmekļa meklēšana</strong> un <strong>Tīmekļa ielāde</strong>. Tas ir pietiekami, lai lasītu uzņēmumu tīmekļa vietnes, katalogus un publiskos uzņēmumu reģistrus."
+      "Aģenta <strong>Papildu</strong> → <strong>Piekļuve</strong> sadaļā meklējiet rīkus ar vārdu <strong>web</strong> un ieslēdziet <strong>Tīmekļa meklēšana</strong> un <strong>Tīmekļa ielāde</strong>. Tas ir pietiekami, lai lasītu uzņēmumu vietnes, katalogus un publiskos uzņēmumu reģistrus."
     ],
     "after": [
       "Tīmekļa vietnei, kurai nepieciešama pieteikšanās vai kas neparāda saturu vienkāršai ielādei, nepieciešama pārlūkprogramma. Tā ir atsevišķa atļauja no īpašnieka vai administratora: skatiet <browsers>Aģenti ar pārlūkprogrammām</browsers>."
@@ -113,7 +113,7 @@
   "crm": {
     "title": "Ļaujiet tam paturēt atrasto",
     "steps": [
-      "Aģenta cilnē <strong>Piekļuve</strong> atrodiet sadaļu <strong>DeepCRM</strong>.",
+      "Aģenta <strong>Papildu</strong> → <strong>Piekļuve</strong> sadaļā atrodiet sadaļu <strong>DeepCRM</strong>.",
       "Ieslēdziet grupas ierakstu lasīšanai un ierakstu un piezīmju izveidei un atjaunināšanai. Dzēšanu atstājiet izslēgtu.",
       "Rīku, kas atzīmēts kā <strong>Izslēgts, līdz īpašnieks vai administrators to piešķir</strong>, vajag viens no viņiem, lai to ieslēgtu."
     ],

@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Šta ćete uraditi",
+    "text": [
+      "Vodićete malu knjigu gotovine za Juniper Corner Café: jedan bankovni račun, £240.00 primljeno, £86.40 izdato sa potvrdom, i izvod sa banke usklađen i zatvoren. Na kraju se stanje u knjigama i stanje na banci slažu, na £653.60.",
+      "Ovo su stvarne evidencije u knjigama vašeg tima. Za vežbu koristite tim namenjen probama."
+    ],
+    "items": [
+      "Tim koji ima Finansije. Finansije se isprobavaju sa ograničenim brojem timova.",
+      "Uloga <strong>Knjigovođa</strong>. Pogledajte <access>ko može da koristi knjige</access>.",
+      "Fajl priznanice za kupovinu od £86.40: PDF, JPEG ili PNG, do 10 MiB. Za vežbu je dovoljna svaka jasna slika.",
+      "Ako tim već ima knjigu gotovine, koristite samo novi račun i ostale ne dirajte."
+    ]
+  },
+  "record": {
+    "title": "1. Dodajte račun i evidentirajte dve transakcije",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Bankovni računi</strong>. Ako se pojave uslovi za Finansije, pročitajte ih, označite četiri izjave i izaberite <strong>Prihvati i nastavi</strong>. Izaberite <strong>Dodaj račun</strong>, unesite <strong>Tekući račun</strong> kao <strong>Naziv</strong>, izaberite <strong>GBP</strong> kao <strong>Valutu</strong>, ostavite današnji <strong>Datum</strong>, unesite <strong>500.00</strong> kao <strong>Početno stanje</strong> i izaberite <strong>Dodaj račun</strong>. Račun se pojavljuje sa svojim stanjem.",
+      "Otvorite <strong>Finansije</strong> › <strong>Transakcije</strong> i izaberite <strong>Evidentiraj transakciju</strong>. Izaberite <strong>Tekući račun</strong> pod <strong>Račun</strong>, ostavite današnji <strong>Datum</strong>, unesite <strong>Narudžbina za catering</strong> kao <strong>Opis</strong> i <strong>240.00</strong> kao <strong>Iznos</strong>, pa izaberite <strong>Evidentiraj transakciju</strong>. Nessie kaže da je sačuvano u knjizi gotovine tima.",
+      "Evidentirajte drugu transakciju na isti način: <strong>Zrna kafe</strong>, iznos <strong>-86.40</strong>. Znak minus znači da je novac izašao."
+    ],
+    "after": [
+      "Račun sada ima £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Priložite priznanicu",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong> i izaberite <strong>Dodaj priznanicu</strong>. Izaberite <strong>Izaberi fajl</strong> pod <strong>Originalni fajl</strong> i izaberite svoju priznanicu. Unesite <strong>Zrna kafe</strong> kao <strong>Opis</strong>, danas kao <strong>Datum</strong>, <strong>GBP</strong> i <strong>86.40</strong>, pa izaberite <strong>Dodaj priznanicu</strong>. Priznanica se čuva kao <strong>Čeka unos</strong>.",
+      "Otvorite priznanicu, izaberite <strong>Pronađi postojeći trošak</strong>, izaberite stavku <strong>Zrna kafe</strong> i izaberite <strong>Poveži priznanicu</strong>. Priznanica prelazi u <strong>Evidentirano</strong>. Nijedan saldo se ne menja."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Uvezite izvod sa banke",
+    "text": [
+      "Obično ovaj fajl preuzimate sa svoje banke. Za vežbu koristite dva reda ispod i zamenite <code>YYYY-MM-DD</code> današnjim datumom."
+    ],
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Bankovno usklađivanje</strong> i izaberite <strong>Uvezi izvod</strong>. Izaberite <strong>Tekući račun</strong>, unesite danas kao <strong>Datum kraja izvoda</strong> i <strong>653.60</strong> kao <strong>Završno stanje na banci</strong>. Izaberite <strong>Nalepi CSV umesto toga</strong>, nalepite redove u <strong>CSV tekst</strong> i izaberite <strong>Pregledaj uvoz</strong>. Oba reda su označena sa <strong>Nova stavka</strong>. Izaberite <strong>Uvezi izvod</strong>. Izvod se otvara."
+    ]
+  },
+  "close": {
+    "title": "4. Uskladite stavke i zatvorite izvod",
+    "steps": [
+      "Na izvodu izaberite <strong>Pregledaj nepovezane stavke</strong>. Otvorite stavku <strong>Narudžbina za catering</strong>, izaberite unos pod <strong>Odgovarajuće transakcije</strong> i izaberite <strong>Uskladi transakciju</strong>. Stavka je sada usklađena.",
+      "Vratite se i uradite isto za <strong>Zrna kafe</strong>. <strong>Nepovezane stavke</strong> su prazne.",
+      "Otvorite karticu <strong>Izvodi</strong> i izaberite izvod. <strong>Razlika</strong> je nula. Izaberite <strong>Zatvori izvod</strong> i potvrdite. Izvod prelazi iz <strong>Otvoreno</strong> u <strong>Zatvoreno</strong>."
+    ]
+  },
+  "check": {
+    "title": "Proverite da je uspelo",
+    "text": [
+      "Izvod kaže <strong>Zatvoreno</strong>, njegovo <strong>Stanje u knjigama</strong> je £653.60, a <strong>Razlika</strong> je nula."
+    ],
+    "items": [
+      "Ako <strong>Pregledaj uvoz</strong> prijavi neki red, proverite da je svaki datum današnji, napisan kao godina, mesec, dan sa crticama, i da iznosi koriste decimalnu tačku. Pogledajte <statements>uvoz izvoda</statements>.",
+      "Ako <strong>Zatvori izvod</strong> nedostaje, nešto do krajnjeg datuma je još nepovezano ili razlika nije nula. Svaka transakcija evidentirana na ovom računu do tog datuma takođe treba svoju stavku izvoda. Pogledajte <closing>zatvaranje izvoda</closing>."
+    ]
+  },
+  "next": {
+    "title": "Šta sledi",
+    "items": [
+      "<categories>Kategorizujte i označite transakcije</categories>.",
+      "<receipts>Arhivirajte priznanicu i evidentirajte trošak iz nje</receipts>, kad novac još nije unet.",
+      "<schedules>Zakažite ponavljajući unos</schedules>, ili <reopen>ponovo otvorite izvod</reopen> da ga ispravite.",
+      "<invoiceTutorial>Pošaljite prvu fakturu i evidentirajte njenu uplatu</invoiceTutorial>."
+    ]
+  }
+}

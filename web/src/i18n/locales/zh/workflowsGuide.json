@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "工作流的用途",
+    "text": [
+      "工作流是一系列固定的步骤，Nessie 会按照你绘制的顺序运行：获取一个页面、检查它是否已更改、请智能体查看，然后发布一条消息。当同一项工作每次都必须以相同方式完成时，就使用工作流。",
+      "如果只需让某个智能体按计时器或在某个事件之后完成一项工作，使用<automations>触发器</automations>即可。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它们",
+    "items": [
+      "<strong>管理后台</strong> → <strong>自动化</strong> → <strong>工作流</strong>会列出工作流。<strong>新建工作流</strong>会打开设计器。",
+      "在列表中打开某个工作流，即可查看其步骤和安装项；再打开某个安装项，即可查看其触发器和运行记录。",
+      "列表顶部的<strong>哪里失败了？</strong>会显示你能看到的所有安装项中失败的运行记录。",
+      "对于软件交付，还有第二个设计器，位于<strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong>下，包含<strong>发布</strong>和工单依赖关系。参见<factory>软件工厂</factory>。本页介绍自动化中的工作流。",
+      "手机和平板应用中有相同的工作流标签页，包含<strong>新建工作流</strong>、<strong>导入</strong>和设计器。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "组织所有者或管理员可以创建、更改、安装和删除工作流，并为其添加触发器。其他成员可以打开他们有权访问的失败运行记录。",
+      "智能体步骤需要一个智能体，以及该智能体工作所在的频道。参见<agents>智能体</agents>。"
+    ]
+  },
+  "draw": {
+    "title": "绘制工作流",
+    "steps": [
+      "打开<strong>管理后台</strong> → <strong>自动化</strong> → <strong>工作流</strong>，然后选择<strong>新建工作流</strong>。",
+      "在顶部的字段中为其命名。",
+      "从画布左侧的方块中添加第一个步骤，或右键单击画布。在触摸屏上，请按住不放。工作流通常以触发器步骤开始。",
+      "使用上一个步骤输出端的<strong>+</strong>添加下一个步骤。新步骤会放在其后并与之相连。",
+      "选择一个步骤，即可打开<strong>步骤设置</strong>。为其填写<strong>名称</strong>，并填写该类型所需的字段。",
+      "选择<strong>创建工作流</strong>。此后，工作流会随你的更改自动保存。"
+    ],
+    "items": [
+      "<strong>连接：</strong>从一个步骤的输出端拖动到下一个步骤。每个步骤都必须属于同一条链。一个步骤只有一个输出连接，但分类器例外，它为每种结果各有一个连接。分支不能再次汇合，链也不能形成循环。",
+      "<strong>移动画布：</strong><strong>选择 (V)</strong>用于拖动步骤，<strong>平移 (H)</strong>用于拖动画布。<strong>显示所有步骤</strong>会将整个工作流调整到屏幕范围内。",
+      "<strong>删除步骤：</strong>选择该步骤并选择<strong>删除步骤</strong>，或按 Delete 键。由于无法撤销，Nessie 会先询问你。",
+      "<strong>在手机应用中：</strong>拖动步骤即可移动它。要连接两个步骤，请轻点第一个步骤的输出端，然后从列表中选择下一个步骤。"
+    ],
+    "after": [
+      "如果你在编辑时其他人保存了同一个工作流，标题栏会显示<strong>其他人已保存此工作流，你的画布已保留</strong>。选择<strong>保留我的</strong>即可保存你的版本，或选择<strong>使用对方的</strong>即可加载对方的版本。",
+      "你也可以请你的个人助理起草一个工作流，然后在此处打开。"
+    ]
+  },
+  "kinds": {
+    "title": "步骤的类型",
+    "terms": [
+      {
+        "term": "触发器",
+        "meaning": "标明工作流从哪里开始：事件、间隔、手动、定时或 webhook。它本身不会启动任何内容。请将真正的计划、webhook 或事件添加到<triggers>安装项</triggers>中。"
+      },
+      {
+        "term": "智能体步骤",
+        "meaning": "智能体负责完成一项工作。选择智能体和<strong>频道</strong>，写下<strong>指令</strong>，如果需要，还可以填写<strong>主题（可选）</strong>，即该工作的简短名称。主题不会开启新的线程：智能体会在频道中回复。"
+      },
+      {
+        "term": "Web Search 与 Web Fetch",
+        "meaning": "用<strong>搜索查询</strong>在网上搜索，或读取某个<strong>URL</strong>上的一个页面。不涉及任何智能体。"
+      },
+      {
+        "term": "State Get、State Put 与 Change Detect",
+        "meaning": "在多次运行之间，将一个值保存在某个<strong>状态键</strong>下。State Get 读取该值，State Put 存储该值，Change Detect 则将<strong>要比较的值</strong>与上次保存的内容进行比较。"
+      },
+      {
+        "term": "Message Send",
+        "meaning": "发布一条固定消息，不运行智能体。它目前没有自己的字段：请在<strong>高级 JSON</strong>下添加 <code>body</code> 和 <code>channelId</code>。频道的 id 是其地址的最后一部分。"
+      },
+      {
+        "term": "Transform",
+        "meaning": "使用 JMESPath 表达式重新整理前面某个步骤的输出。先运行一次测试，面板会显示前面每个步骤的输出，以便你从中选择字段。"
+      },
+      {
+        "term": "分类器",
+        "meaning": "向模型提出一个问题，并根据答案将运行引导至相应路径。参见<classify>提出问题并分支</classify>。"
+      }
+    ],
+    "after": [
+      "要将一个步骤的结果传递给下一个步骤，请使用<strong>使用前面步骤的输出</strong>，或在字段中粘贴以双花括号括起的标记，例如 <code>steps.STEP.output.result</code>。Nessie 会在运行执行时填入该值。",
+      "导入的工作流还可以包含<strong>启动环境</strong>步骤。"
+    ]
+  },
+  "classify": {
+    "title": "提出问题并分支",
+    "steps": [
+      "添加<strong>分类器</strong>步骤，并选择答案类型：<strong>选择一个选项</strong>、<strong>是或否</strong>或<strong>评分</strong>。",
+      "填写<strong>问题</strong>。将<strong>读取内容（可选）</strong>留空，即可让它获得运行的输入以及前面每个步骤的输出。",
+      "对于<strong>选择一个选项</strong>，请命名两到十六个结果，并说明何时选择每一个。设置<strong>最低置信度（%）</strong>，可将存疑的答案发送到<strong>不确定</strong>。设为 0 时，则始终采用最佳猜测。",
+      "对于<strong>是或否</strong>，设置<strong>为“是”的最低概率（%）</strong>；如果有帮助，还可以说明什么算作是、什么算作否。",
+      "对于<strong>评分</strong>，用两到十个等级描述<strong>量表</strong>，最低等级在前；然后将 0 至 100 划分为最多八个<strong>区间</strong>。",
+      "对于每个结果，选择<strong>沿自己的路径继续</strong>或<strong>在此停止</strong>。至少要有一个结果继续。",
+      "在每个结果之后，使用其自己的<strong>+</strong>添加步骤。"
+    ],
+    "after": [
+      "只有所选路径上的步骤会运行。其他步骤会标记为<strong>已跳过</strong>，运行继续进行。"
+    ]
+  },
+  "test": {
+    "title": "测试工作流",
+    "steps": [
+      "在设计器中，选择<strong>测试运行</strong>。Nessie 会保存工作流，如果尚未安装，则先安装它，然后开始运行。",
+      "观察画布上的步骤。选择某个步骤即可查看其<strong>上次测试运行</strong>，包括结果、错误和输出。"
+    ],
+    "after": [
+      "测试运行是真实的运行。消息会被发送，智能体会工作，已保存的值也会更改。如果这很重要，请将其指向测试频道。"
+    ]
+  },
+  "install": {
+    "title": "安装并运行",
+    "text": [
+      "已保存的工作流本身不会做任何事情。安装项是可以运行的副本，触发器会附加到它上面。"
+    ],
+    "steps": [
+      "在列表中打开该工作流。在它有安装项之前，它会显示<strong>草稿</strong>。",
+      "选择<strong>安装</strong>。",
+      "在安装项上，选择<strong>开始运行</strong>。",
+      "在<strong>运行</strong>下打开某次运行，即可查看<strong>运行输入</strong>、<strong>运行输出</strong>以及每个步骤所做的事情。"
+    ],
+    "after": [
+      "安装项可以是<strong>生效中</strong>、<strong>已暂停</strong>或<strong>已停用</strong>。除非处于生效中，否则它的运行和触发器都不会启动。"
+    ]
+  },
+  "triggers": {
+    "title": "自动启动",
+    "steps": [
+      "打开安装项，然后在<strong>触发器</strong>下选择<strong>添加触发器</strong>。",
+      "选择计划、间隔、webhook、事件或手动触发器，并填写相关内容。",
+      "选择<strong>创建触发器</strong>。它现在会显示在安装项上；打开它即可查看其历史记录。"
+    ],
+    "after": [
+      "每种类型的设置位于<automations>触发器与自动化</automations>中。"
+    ]
+  },
+  "failed": {
+    "title": "修复失败或受阻的运行",
+    "steps": [
+      "在工作流列表中选择<strong>哪里失败了？</strong>，或从其安装项中打开该次运行。",
+      "阅读该次运行以及失败步骤上的错误。<strong>输入</strong>和<strong>输出</strong>会显示该步骤接收到和返回的内容。",
+      "修复原因，然后选择<strong>重试</strong>。Nessie 会开始一次新的运行，并显示它是哪次运行的重试。"
+    ],
+    "items": [
+      "<strong>取消</strong>会停止待处理或正在运行的运行。尚未开始的步骤不会启动。",
+      "<strong>Block</strong>会暂停仍待处理的步骤。运行到达该步骤时会等待。",
+      "<strong>取消阻止</strong>会让被阻止的步骤运行。",
+      "<strong>跳过</strong>会略过待处理或被阻止的步骤。"
+    ],
+    "after": [
+      "这些控件仅供组织所有者和管理员使用。若某次运行因<strong>此工作流以服务方式运行。必须由人员启动该工作流，才能运行此智能体步骤。</strong>而失败，则说明它是自动启动的：请选择<strong>开始运行</strong>，以你自己的权限运行它。"
+    ]
+  },
+  "transfer": {
+    "title": "导出、导入和删除",
+    "steps": [
+      "要保留副本或迁移工作流，请打开它并选择<strong>导出</strong>。你会得到一个 <code>.workflow.json</code> 文件。",
+      "要导入工作流，请在工作流列表中搜索框旁选择<strong>导入</strong>，然后选择文件。它会以草稿形式出现。",
+      "要删除草稿，请打开它并选择<strong>删除</strong>。已安装的工作流无法删除。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "草稿",
+        "meaning": "已保存，尚无安装项。"
+      },
+      {
+        "term": "生效中",
+        "meaning": "已安装并可运行。列表中还可能显示有多少安装项处于生效中。"
+      },
+      {
+        "term": "运行状态",
+        "meaning": "<strong>待处理</strong>、<strong>运行中</strong>、<strong>已完成</strong>、<strong>失败</strong>或<strong>Cancelled</strong>。"
+      },
+      {
+        "term": "步骤状态",
+        "meaning": "与上述相同，但不包括 Cancelled，另外还有<strong>Blocked（受阻）</strong>（等待某人处理）和<strong>已跳过</strong>（未运行）。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "工作流属于你所选的团队。",
+      "由某人启动的运行中，其智能体步骤使用该人员的权限。",
+      "如需逐条处理大量记录的列表，请使用<taskSets>批处理任务</taskSets>。"
+    ]
+  }
+}

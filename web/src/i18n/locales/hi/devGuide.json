@@ -8,7 +8,7 @@
     "items": [
       "Dev में काम खोलें और वर्कफ़्लो चुनें। टेम्पलेट या खाली कैनवास से शुरू करें। किसी चरण को बदलने के लिए उस पर टैप करें। ड्राफ़्ट सेव करें और एक संस्करण प्रकाशित करें। टिकट की योजना बदलने के लिए उसकी निर्भरताएँ खोलें।",
       "मुख्य साइडबार में <strong>Projects</strong> (प्रोजेक्ट) के नीचे <strong>Dev</strong> खोलें। यह <strong>Work</strong> (काम) पर खुलता है।",
-      "Dev के मेनू में तीन पेज हैं: <strong>Work</strong>, <strong>Machines</strong> (मशीनें) और <strong>Failing CI</strong> (विफल CI), फिर हर टिकट की एक पंक्ति के साथ <strong>Needs you</strong> (आपकी ज़रूरत) और <strong>Tickets in progress</strong> (चालू टिकट)। उनके बाद <strong>T3 Sessions</strong> आते हैं, जहाँ आपके T3 Code सेशन हैं; सूची खोलने या बंद करने के लिए इसे दबाएँ।",
+      "Dev के मेन्यू में छह पेज हैं: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> और <strong>Model preferences</strong>। उनके बाद <strong>आपकी ज़रूरत है</strong> और <strong>Tickets in progress</strong> हैं, जिनमें हर ticket की एक पंक्ति है। आपके T3 Code सेशन इनके बाद <strong>T3 Sessions</strong> के अंतर्गत हैं। सूची खोलने या बंद करने के लिए इसे दबाएँ।",
       "फ़ोन पर Dev अपने मेनू पर खुलता है। वहाँ से <strong>Work</strong> या कोई टिकट चुनें।",
       "मशीन का अपना पेज <strong>Machines</strong> में उसकी पंक्ति से खुलता है। उसमें <strong>Monitor</strong> (निगरानी), <strong>Computer sessions</strong> (कंप्यूटर सेशन) और <strong>Availability</strong> (उपलब्धता) टैब हैं, और ऊपर <strong>Pause all work</strong> (सारा काम रोकें)। <strong>Monitor</strong> पिछले 60 सेकंड में प्रोसेसर और ग्राफ़िक्स का उपयोग चार्ट में दिखाता है; फ़ोन और टैबलेट ऐप्स में किसी पल का मान देखने के लिए चार्ट को छुएँ।"
     ]
@@ -89,7 +89,7 @@
       "<strong>Your computers</strong> (आपके कंप्यूटर): आपका अपना काम पहले। टीम के टिकट वे तभी लेते हैं जब आप उन्हें उधार दें।",
       "<strong>Shared with you</strong> (आपके साथ साझा): दूसरों के कंप्यूटर जिन्हें आप इस्तेमाल कर सकते हैं।"
     ],
-    "columns": "हरे रंग का आइकन बताता है कि कंप्यूटर ऑनलाइन है। हर पंक्ति बताती है कि मशीन की सीमा में से कितने <strong>Coding sessions</strong> चल रहे हैं (<strong>4 of 6 in use</strong>, यानी 6 में से 4 इस्तेमाल में), और नीचे <strong>Taking work</strong> (काम ले रही है) या क्यों नहीं; क्या <strong>Builds</strong> (बिल्ड) चल सकते हैं; और उसका <strong>Load</strong> (लोड): CPU और मेमोरी। लोड पेज खुला रहने पर पढ़ा जाता है; <strong>No reading</strong> (कोई रीडिंग नहीं) का मतलब है कि मशीन ने पिछले 30 सेकंड में रिपोर्ट नहीं की, अक्सर इसलिए कि वह ऑफ़लाइन है। हर मशीन की लाइव रीडिंग के लिए <strong>Live load</strong> (लाइव लोड) चुनें।",
+    "columns": "हरा आइकन बताता है कि कंप्यूटर ऑनलाइन है। हर पंक्ति में दिखता है कि मशीन कितने <strong>Coding sessions</strong> चला सकती है और इनमें से कितने चल रहे हैं (<strong>4 of 6 in use</strong>)। उसके नीचे <strong>Taking work</strong> या न लेने का कारण लिखा है; यह भी कि <strong>Builds</strong> चल सकते हैं या नहीं; और उसका <strong>Load</strong>, CPU और मेमोरी। Load तब पढ़ा जाता है जब पेज खुला हो। <strong>No reading</strong> का मतलब है कि मशीन पिछले 30 सेकंड में रिपोर्ट नहीं कर रही, अक्सर इसलिए कि वह ऑफ़लाइन है। हर मशीन की लाइव रीडिंग के लिए <strong>Live load</strong> चुनें, या टीम के बिल्ड के लिए <strong>Builds</strong>।",
     "t3": "नीचे <strong>T3 Code</strong> खंड में वे T3 Code कनेक्शन हैं जिन्हें Dev इस्तेमाल करता है, हर एक <strong>Connected</strong> (जुड़ा) है या नहीं, और वह कंप्यूटर जिस पर वह <strong>Runs on</strong> (चलता है)।",
     "figure": {
       "alt": "Dev का Machines पेज: टीम की मशीनें, आपके कंप्यूटर और आपके साथ साझा कंप्यूटर, हर एक के इस्तेमाल में कोडिंग सेशन, बिल्ड और लोड, फिर T3 Code कनेक्शन।",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "फ़ोन ऐप्स में Dev",
-    "intro": "फ़ोन ऐप्स में <strong>More</strong> खोलें और <strong>Dev</strong> चुनें। यह अपने मेनू पर खुलता है (<strong>Work</strong>, <strong>Machines</strong> और <strong>Failing CI</strong>, फिर वे टिकट जिन्हें आपकी ज़रूरत है और चालू टिकट)। किसी भी स्क्रीन को दोबारा पढ़ने के लिए उसे नीचे खींचें।",
+    "intro": "फ़ोन ऐप में <strong>More</strong> खोलें और <strong>Dev</strong> चुनें। वह अपने मेन्यू पर खुलता है (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> और <strong>Model preferences</strong>, फिर वे tickets जिन्हें आपकी ज़रूरत है, और वे tickets जो प्रगति में हैं)। किसी भी स्क्रीन पर नीचे खींचकर इसे दोबारा पढ़ सकते हैं।",
     "items": [
       "<strong>Work</strong>: <strong>In progress</strong> और <strong>Done</strong> के बीच बदलें और कोई टिकट खोलें।",
       "टिकट: उसका चरण, उसके कोडिंग सेशन और <strong>What happened</strong> पढ़ें, और <strong>Where it runs</strong> में प्लैटफ़ॉर्म या मशीन चुनें। जब कोई सेशन आपका इंतज़ार करे, तो <strong>Answer in T3 Code</strong> दबाएँ।",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "नमूना रिपोर्ट पढ़ने और उदाहरण डेटा के साथ पहचान की जाँच और समझौते के चरण आज़माने के लिए <strong>Dev → DeepTest</strong> खोलें।",
-    "access": "फिर नमूना समझौता और अपनी पहचान जाँच की सिमुलेटेड स्थिति देखने के लिए <strong>पहुँच</strong> खोलें। इस टैब में सुरक्षा परियोजना होने पर लोगों की सूची दिखती है।"
+    "preview": "किसी repository के कोड की सुरक्षा कमज़ोरियों की समीक्षा कराने के लिए <strong>Dev → DeepTest</strong> खोलें। पहली समीक्षा से पहले आप अपनी पहचान सत्यापित करते हैं, और आपकी संस्था DeepTest अनुबंध पर हस्ताक्षर करती है।",
+    "access": "<deepTest>किसी repository की सुरक्षा समीक्षा चलाएँ</deepTest> में हर चरण, नतीजे पढ़ने का तरीका और यह कि उन्हें कौन देख सकता है, समझाया गया है।"
+  },
+  "dashboard": {
+    "title": "कंप्यूटर का लोड और अकाउंट कोटा देखें",
+    "steps": [
+      "<strong>Dev → Machines</strong> खोलें और हर मशीन के लिए <strong>Live load</strong> चुनें, या एक मशीन खोलकर <strong>Monitor</strong> चुनें।",
+      "कोई लेआउट चुनें: <strong>Gauges</strong>, <strong>Bars</strong> या <strong>History</strong>। आपकी पसंद इस डिवाइस पर याद रखी जाती है।",
+      "<strong>CPU</strong>, <strong>GPU</strong>, <strong>मेमोरी</strong>, <strong>Disk</strong> और <strong>VRAM</strong> पढ़ें, साथ में पिछले 60 सेकंड का इतिहास। <strong>Top processes</strong> बताता है कि मशीन पर क्या चल रहा है; पूरी तालिका मशीन के अपने पेज पर है।",
+      "<strong>Account quotas</strong> पढ़ें। इसमें आपके कंप्यूटरों पर साइन इन कोडिंग ऐप्स की सदस्यता सीमाएँ हैं, जिनमें Claude Code, Codex, Kimi, Grok वेबसाइट, Grok Build, Cursor, Antigravity और OpenCode Go शामिल हैं। साप्ताहिक हिस्सा पहले दिखता है, उसके रीसेट होने के समय के साथ।"
+    ],
+    "terms": [
+      {
+        "term": "Live",
+        "meaning": "रीडिंग आ रही हैं।"
+      },
+      {
+        "term": "कनेक्ट हो रहा है…",
+        "meaning": "Nessie रीडिंग खोल रहा है।"
+      },
+      {
+        "term": "जवाब नहीं दे रहा",
+        "meaning": "कंप्यूटर जवाब नहीं दे रहा।"
+      },
+      {
+        "term": "सिस्टम रीडिंग का इंतज़ार",
+        "meaning": "कंप्यूटर जुड़ा है, पर उसने अभी तक रीडिंग नहीं भेजी है।"
+      },
+      {
+        "term": "आखिरी रीडिंग",
+        "meaning": "आँकड़े पुराने हैं। वे आखिरी मिली रिपोर्ट से हैं।"
+      },
+      {
+        "term": "रीडिंग लोड नहीं हो सकीं",
+        "meaning": "Nessie रीडिंग नहीं ला सका।"
+      }
+    ],
+    "after": [
+      "सिर्फ़ वही व्यक्ति किसी कंप्यूटर के अकाउंट कोटा देख सकता है जिसने उसे जोड़ा है। जो अकाउंट कई कंप्यूटरों पर साइन इन है, वह एक बार दिखता है और उसकी गिनती नहीं जोड़ी जाती। रीडिंग तभी इकट्ठी होती हैं जब कोई उन्हें देख रहा हो। Grok वेबसाइट की सीमाओं के लिए उस कंप्यूटर पर SysMon ऐप खोलें और Grok में साइन इन करें।"
+    ]
+  },
+  "buildStates": {
+    "title": "देखें कि बिल्ड क्या कर रहा है",
+    "text": [
+      "हर बिल्ड दिखाता है <strong>Elapsed</strong>, <strong>Reserved</strong>, <strong>Steps</strong> और <strong>Last activity</strong>, और इनमें से कोई एक शब्द। <strong>Ask your assistant</strong> आपके Personal Assistant के साथ बिल्ड के बारे में बातचीत खोलता है और उसे चलता रहने देता है।"
+    ],
+    "terms": [
+      {
+        "term": "इंतज़ार",
+        "meaning": "बिल्ड शुरू नहीं हुआ है।"
+      },
+      {
+        "term": "शुरू नहीं हो सकता",
+        "meaning": "इसके लिए बताई गई हर रुकावट स्थायी है, इसलिए इंतज़ार से कुछ नहीं बदलेगा।"
+      },
+      {
+        "term": "चल रहा है",
+        "meaning": "बिल्ड काम कर रहा है।"
+      },
+      {
+        "term": "शांत",
+        "meaning": "बिल्ड चल रहा है, पर कुछ देर से कुछ भी नहीं छपा है।"
+      },
+      {
+        "term": "रुका हुआ लग रहा है",
+        "meaning": "Builderella कोई आउटपुट नहीं दिखा रहा, और कम से कम एक मिनट से प्रोसेसर और मेमोरी में लगभग कोई बदलाव नहीं हुआ है।"
+      },
+      {
+        "term": "उपयोग अज्ञात",
+        "meaning": "यह पता करने की कोई रीडिंग नहीं है कि बिल्ड कितना इस्तेमाल कर रहा है।"
+      },
+      {
+        "term": "अपने हिस्से से ज़्यादा",
+        "meaning": "बिल्ड उससे ज़्यादा इस्तेमाल कर रहा है जितना उसने आरक्षित किया था। सीमाएँ सिर्फ़ सलाह हैं, इसलिए बिल्ड ऐसा कर सकते हैं।"
+      },
+      {
+        "term": "कोई रिपोर्ट नहीं",
+        "meaning": "जिस मशीन पर यह चल रहा है, उसने रिपोर्ट करना बंद कर दिया है। बिल्ड फिर भी चल रहा हो सकता है।"
+      },
+      {
+        "term": "रुक रहा है",
+        "meaning": "Nessie इंतज़ार कर रहा है कि Builderella सफ़ाई की पुष्टि करे और वह सब छोड़ दे जो बिल्ड ने रोके रखा था।"
+      },
+      {
+        "term": "रोका गया",
+        "meaning": "बिल्ड रोक दिया गया।"
+      },
+      {
+        "term": "पूरा हुआ",
+        "meaning": "बिल्ड खत्म हो चुका है।"
+      },
+      {
+        "term": "सफ़ाई की जाँच",
+        "meaning": "बिल्ड खत्म हो चुका है और उसकी सफ़ाई की जाँच हो रही है।"
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "बिल्ड रोकें या साझा बिल्ड छोड़ें",
+    "text": [
+      "बटन तभी दिखते हैं जब बिल्ड पर आपका नियंत्रण हो।"
+    ],
+    "steps": [
+      "बिल्ड खोलें।",
+      "चल रहे बिल्ड के लिए <strong>Stop build</strong>, कतार में इंतज़ार कर रहे बिल्ड के लिए <strong>Remove from queue</strong>, या जिस साझा बिल्ड का दूसरे लोग भी इंतज़ार कर रहे हैं उसके लिए <strong>Leave shared build</strong> चुनें।",
+      "पुष्टि वाला संदेश पढ़ें। जो बिल्ड शुरू हो चुका है, उसके लिए <strong>मैं समझता हूँ कि काम अभी जारी हो सकता है।</strong> पर निशान लगाएँ।",
+      "पक्का करें, या अपना विचार बदलने के लिए <strong>Keep running</strong> चुनें।"
+    ],
+    "after": [
+      "सफ़ाई की पुष्टि होने तक संसाधन आरक्षित रहते हैं। साझा बिल्ड छोड़ने से वह चलता रह सकता है: दूसरे लोग अब भी उसे इस्तेमाल कर सकते हैं, और Builderella उसे तभी रोकता है जब आप आखिरी व्यक्ति थे। अगर Nessie कहे कि रोकना पक्का नहीं हुआ, तो दोबारा कोशिश करने से पहले Builderella जाँचें।"
+    ]
+  },
+  "failingCi": {
+    "title": "अपनी repositories की विफल जाँचें देखें",
+    "text": [
+      "<strong>Failing CI</strong> उन pull requests की सूची देता है जिनकी जाँचें आपकी चुनी हुई repositories में विफल हैं। यह उन्हें टीम के GitHub कनेक्शन से पढ़ता है, आपके कंप्यूटरों से नहीं।"
+    ],
+    "steps": [
+      "<strong>Dev → Failing CI</strong> खोलें। अगर GitHub कनेक्ट नहीं है, तो <strong>Manage GitHub connection</strong> चुनें।",
+      "<strong>Choose repositories</strong> चुनें, <strong>Search GitHub repositories</strong> से हर एक को खोजें, उसे चुनें और <strong>पूरा हुआ</strong> चुनें। सिर्फ़ चुनी हुई repositories की जाँच होती है।",
+      "<strong>Pull requests per repository</strong> सेट करें (शुरू में 3, 1 से 20 के बीच)।",
+      "<strong>Sort by</strong> चुनें: <strong>Recently updated first</strong>, <strong>Oldest updates first</strong> या <strong>Repository name</strong>।",
+      "जाँचें दोबारा पढ़ने के लिए <strong>रिफ़्रेश करें</strong> चुनें।"
+    ],
+    "after": [
+      "repositories का चुनाव, सीमा और क्रम उस डिवाइस पर सहेजे जाते हैं जिसका आप उपयोग करते हैं। अगर कुछ नतीजे पढ़े नहीं जा सके, तो पेज बताता है कि सूची अधूरी हो सकती है, और उन्हें पास हुए के रूप में नहीं दिखाता।"
+    ]
+  },
+  "t3Permissions": {
+    "title": "किसी कंप्यूटर पर T3 चलाने की मंज़ूरी दें, और T3 इतिहास आयात करें",
+    "text": [
+      "ये कदम Windows कंप्यूटरों के लिए हैं, कंप्यूटर के <strong>Sessions</strong> टैब से। अनुरोध उस मशीन पर Nessie Computer से आते हैं, इसलिए जब तक वह कोई अनुरोध नहीं देता, कुछ भी सूची में नहीं आता।"
+    ],
+    "steps": [
+      "कंप्यूटर खोलें, <strong>Sessions</strong> चुनें और <strong>T3 execution permission</strong> चुनें।",
+      "<strong>इस कंप्यूटर पर T3 को चलने दें</strong> के अंतर्गत, किसी उपलब्ध अनुरोध पर <strong>Review request</strong> चुनें।",
+      "कंप्यूटर पर सुरक्षित Nessie Computer संवाद में अनुरोध की पुष्टि करें, फिर पेज रिफ़्रेश करें।",
+      "साइन इन कोड डालें और <strong>Approve for this team</strong> चुनें। अनुमति 24 घंटे तक चलती है। <strong>Revoke permission</strong> इसे खत्म करता है, पर जो काम पहले चल चुका है उसे वापस नहीं करता।",
+      "पुराने T3 सेशन लाने के लिए, कंप्यूटर का मालिक <strong>Import T3 history</strong> चुनता है, फिर कंप्यूटर द्वारा दिए गए स्रोत के लिए <strong>Request permission</strong>, फिर <strong>Review permission</strong> और साइन इन कोड से मंज़ूरी देता है। इसके बाद <strong>Import retained T3 history</strong> अनुरोध भेजें और उसकी पुष्टि Nessie Computer में करें।"
+    ],
+    "after": [
+      "अगर पेज कहे कि कोई मौजूदा अनुरोध उपलब्ध नहीं है, तो कंप्यूटर पर Nessie Computer खोलें और जाँचें कि उसकी सुरक्षित सेवा जुड़ी है। अगर वह कहे कि कंप्यूटर ने कोई रखा हुआ T3 स्रोत नहीं दिया है, तो आयात करने के लिए कोई इतिहास नहीं है। आयात की अनुमति रद्द करने से पहले से कॉपी किया गया इतिहास नहीं मिटता।"
+    ]
   }
 }

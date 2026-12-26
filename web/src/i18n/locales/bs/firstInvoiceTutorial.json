@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Šta ćete raditi",
+    "text": [
+      "Postavićete poslovanje za vodoinstalaterske usluge, Kettle Lane Plumbing, izdati fakturu Marigold Café na £120 za zamjenu slavine, poslati PDF e-poštom i evidentirati uplatu. Na kraju imate izdatu fakturu s uplatom dodijeljenom njoj.",
+      "Primjer je samostalni privrednik iz Velike Britanije koji nije registrovan za PDV, s klijentom u Velikoj Britaniji. Ako je vaše poslovanje registrovano za PDV ili je vaš klijent u inostranstvu, pročitajte <countryRules>šta pokrivaju pravila po državama</countryRules> prije nego počnete. Standardni britanski PDV zahtijeva pravilo o poreznom trenutku koje Finansije još ne mogu evidentirati. Finansije provjeravaju ono što unesete; ne daju poreski savjet, zato odgovorite onim što je istinito za vaše poslovanje."
+    ],
+    "items": [
+      "Tim koji ima Finansije, bez poslovnog subjekta. Finansije se isprobavaju s ograničenim brojem timova.",
+      "Dozvola administratora platforme, data u Pravilima pristupa, za upravljanje poslovnim subjektima, izdavaocima, nacrtima faktura, fakturama i primljenim uplatama. Vlasnik ili administrator tima to ne dobija automatski. Pogledajte <access>ko može koristiti knjige</access>.",
+      "<businesses>Zapis o poslovnom subjektu</businesses> za Marigold Café i <contacts>zapis o osobi</contacts> za vašu kontakt osobu tamo, s e-mail adresom, u <strong>Klijenti</strong>.",
+      "<mailboxes>Poštansko sanduče podijeljeno s timom</mailboxes> u <strong>Mail</strong>.",
+      "Klijent koji je pristao da prima fakture e-poštom. Finansije to pitaju, i inače neće izdati ovu fakturu.",
+      "Vrijeme da pošaljete fakturu na dan koji ste upisali kao datum. Finansije taj dan broje po UTC-u."
+    ]
+  },
+  "setUp": {
+    "title": "1. Postavite svoje poslovanje",
+    "steps": [
+      "Otvorite <strong>Finansije</strong>. Pročitajte <terms>Uslove za finansije</terms> do kraja, označite sve četiri izjave i izaberite <strong>Prihvati i nastavi</strong>. Ako ste ih ranije prihvatili, Finansije se odmah otvaraju.",
+      "Otvorite <strong>Admin</strong> › <strong>Postavke finansija</strong> › <strong>Poslovni subjekti</strong> i izaberite <strong>Dodaj poslovni subjekt</strong>. Upišite <strong>Kettle Lane Plumbing</strong> kao <strong>Naziv subjekta</strong>, izaberite <strong>Ujedinjeno Kraljevstvo</strong> pod <strong>Država</strong> i <strong>Samostalni privrednik</strong> pod <strong>Vrsta subjekta</strong>, zatim izaberite <strong>Sačuvaj subjekt</strong>. Poslovanje se pojavljuje na spisku.",
+      "Otvorite <strong>Admin</strong> › <strong>Postavke finansija</strong> › <strong>Izdavalac i numeracija</strong> i izaberite <strong>Popuni iz poslovnog subjekta</strong>. Pod <strong>Podaci o poslovanju</strong> dodajte <strong>Adresa, red 1</strong>, <strong>Grad ili mjesto</strong>, <strong>Poštanski broj</strong> i <strong>Kontakt podaci izdavaoca</strong>. Pod <strong>Porez i pravila</strong> provjerite da <strong>Registracija za PDV</strong> kaže <strong>Nije registrovan za PDV</strong>, unesite datum od kada to vrijedi u <strong>Status za PDV važi od</strong> i izaberite <strong>Bez datuma završetka</strong>. Pod <strong>Izgled i logo</strong> unesite svoj račun pod <strong>Bankovni i platni podaci</strong>, zatim <strong>14</strong> u <strong>Podrazumijevani broj dana za plaćanje</strong> i <strong>Plaćanje u roku od 14 dana</strong> u <strong>Podrazumijevani uslovi plaćanja</strong>. Izaberite <strong>Sačuvaj podatke izdavaoca</strong>. Nessie prikazuje <strong>Evidentirao Finansije.</strong>",
+      "Na kartici <strong>Numeracija</strong> izaberite <strong>Faktura</strong> kao <strong>Vrsta dokumenta</strong>, upišite <strong>INV-</strong> u <strong>Prefiks broja</strong> i <strong>1</strong> u <strong>Prvi broj</strong>, zatim izaberite <strong>Kreiraj seriju numeracije</strong>. Serija se pojavljuje na spisku."
+    ]
+  },
+  "draft": {
+    "title": "2. Napravite nacrt fakture",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Fakture</strong> i izaberite <strong>Nova faktura</strong>. Na kartici <strong>Strane</strong> izaberite <strong>Izaberi kome se fakturiše</strong>, odaberite Marigold Café i izaberite <strong>Kopiraj trenutni naziv u ovaj nacrt</strong>. Popunite <strong>Adresa, red 1</strong>, <strong>Grad ili mjesto</strong>, <strong>Poštanski broj</strong> i <strong>Kod države</strong> (<strong>GB</strong>). Zatim izaberite <strong>Izaberi kontakt za dostavu</strong>, odaberite svog kontakta i kliknite dugme <strong>Koristi</strong> koje pokazuje njegovu e-mail adresu.",
+      "Na kartici <strong>Dokument</strong> provjerite da je valuta <strong>GBP</strong>, da je predviđeni datum izdavanja danas, da je datum dospijeća 14 dana kasnije i da su uslovi plaćanja popunjeni. Na kartici <strong>Lines</strong> izaberite <strong>Dodaj stavku</strong> i upišite <strong>Zamjena kuhinjske slavine</strong>, količinu <strong>1</strong>, jediničnu cijenu <strong>120.00</strong> i popust <strong>0</strong>. Izaberite <strong>Bez obračuna poreza</strong>."
+    ],
+    "after": [
+      "Nema dugmeta Sačuvaj. Nacrt se čuva sam čim su obavezna polja ispravna, a poruka iznad njega tada kaže <strong>Sačuvano u Finansijama.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Izdajte i pošaljite",
+    "text": [
+      "Izdavanje ima svoje provjere. Broj se prvo rezerviše, a faktura se smatra izdatom čim Finansije imaju zapis da ste je poslali na datum izdavanja."
+    ],
+    "steps": [
+      "Izaberite <strong>Pregledaj sačuvanu fakturu</strong>. Izaberite svoju <strong>Seriju numeracije</strong> i odgovorite na pitanja, ostavljajući prazna opciona polja: obje države <strong>Ujedinjeno Kraljevstvo (GB)</strong>, vrsta primaoca <strong>Firma</strong>, vrsta isporuke <strong>Usluge</strong>, status isporuke <strong>Završeno</strong>, tretman popusta <strong>Nema</strong>, ranija uplata <strong>Ne</strong> i danas kao <strong>Datum isporuke</strong>. Izaberite <strong>Sljedeće</strong>: tretman poreza <strong>Domaća, nije registrovan za PDV</strong>, status poreznog identifikatora <strong>Nije dodijeljen</strong> (kafić u ovom primjeru ga nema), osnova za datum dospijeća <strong>Dogovoreni datum</strong>, saglasnost za elektronski dokument <strong>Da</strong> i danas kao <strong>Planirani datum dostupnosti kupcu</strong>. Izaberite <strong>Sljedeće</strong>, unesite <strong>Kraj obračunskog perioda</strong> za tekući period i <strong>Ne</strong> za pravnu zadršku, zatim izaberite <strong>Provjeri ove činjenice</strong>.",
+      "Izaberite <strong>Pripremi brojčani dokument</strong>, zatim <strong>Otvori pripremu brojčanog dokumenta</strong>. Izaberite <strong>Preuzmi fiksni PDF</strong> i provjerite ga. Stranica kaže da je broj rezervisan i da je izdavanje na čekanju.",
+      "Izaberite <strong>Pošalji PDF e-poštom</strong>, izaberite poštansko sanduče tima, izaberite <strong>Pregledaj e-poštu</strong>, pa <strong>Pošalji e-poruku</strong>. Nessie kaže da je poštanski server prihvatio e-poruku i da je Finansije sačuvala slanje. Ako umjesto toga nudi <strong>Evidentiraj slanje</strong>, izaberite to.",
+      "Izaberite <strong>Finalizuj izdavanje</strong>, zatim <strong>Potvrdi izdavanje</strong>. Izaberite <strong>Otvori izdati dokument</strong>. Faktura se sada pojavljuje pod <strong>Sve izdate</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Evidentirajte uplatu",
+    "text": [
+      "Uradite ovo kada £120 stigne na vaš račun. Evidentiranje ne pomjera nikakav novac."
+    ],
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Primljena plaćanja</strong> i izaberite <strong>Evidentiraj primljeni novac</strong>. Izaberite Marigold Café pomoću <strong>Izaberi dužnika</strong>, upišite <strong>Marigold Café</strong> pod <strong>Ko je zapravo platio</strong>, zatim <strong>120.00</strong>, <strong>GBP</strong> i datum kada je novac stigao. Izaberite <strong>Izaberi dokaz</strong>, upišite referencu iz svog bankovnog izvoda, izaberite <strong>Koristi ovu referencu</strong>, zatim <strong>Pregledaj evidenciju</strong> i <strong>Potvrdi evidenciju</strong>.",
+      "Izaberite <strong>Otvori plaćanje</strong>, zatim <strong>Dodijeli fakturi</strong>. Izaberite svoju fakturu, unesite <strong>120.00</strong> i datum, ostavite osporeni dio prazan, zatim izaberite <strong>Pregledaj evidenciju</strong> i <strong>Potvrdi evidenciju</strong>."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je uspjelo",
+    "text": [
+      "Plaćanje ne pokazuje ništa preostalo pod <strong>Dostupno za dodjelu ili povrat</strong>, a vaša faktura je navedena pod <strong>Finansije</strong> › <strong>Fakture</strong> › <strong>Sve izdate</strong>."
+    ],
+    "items": [
+      "Ako su činjenice odbijene ili izdavanje nije dostupno, provjerite da su datum izdavanja, datum isporuke i planirani datum dostupnosti današnji, da su obje adrese potpune i da su datumi statusa PDV-a popunjeni. Zatim provjerite svoja <access>ovlaštenja</access>. Više u <issue>pripremi i izdavanju</issue>.",
+      "Ako <strong>Pošalji PDF e-poštom</strong> nedostaje ili je blokirano, prvo preuzmite fiksni PDF, provjerite da je nacrt imao kontakt za dostavu s e-mail adresom i da tim ima zajedničko poštansko sanduče, pa pošaljite na datum izdavanja. Pogledajte <email>slanje PDF-a e-poštom</email>."
+    ]
+  },
+  "next": {
+    "title": "Šta dalje",
+    "items": [
+      "<credits>Odobrite ili otkažite fakturu</credits> ako je nešto na njoj bilo pogrešno.",
+      "<overdue>Pogledajte šta dospijeva i šta kasni</overdue>.",
+      "<booksTutorial>Vodite blagajnu i provjerite je li u skladu s bankom</booksTutorial>."
+    ]
+  }
+}

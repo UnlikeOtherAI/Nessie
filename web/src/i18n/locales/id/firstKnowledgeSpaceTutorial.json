@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan menyiapkan folder bersama untuk dokumen area depan sebuah kafe, menaruh satu halaman tertulis dan satu berkas yang diunggah di dalamnya, mengizinkan satu rekan kerja dan satu agen masuk, lalu meminta agen menjawab pertanyaan dari dokumen-dokumen itu."
+    ],
+    "items": [
+      "Seorang rekan kerja yang sudah ada di tim Anda. Lihat <firstTeam>Siapkan tim Anda dan undang orang</firstTeam>.",
+      "Agen milik Anda yang bisa Anda ajak bicara, dengan model yang sudah dipilih. Lihat <firstAgent>Buat agen pertama Anda</firstAgent>.",
+      "Sebuah berkas teks singkat di komputer Anda bernama <strong>price-list.txt</strong> dengan dua baris: <em>Flat white 3.20</em> dan <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Buat ruang",
+    "text": [
+      "Ruang adalah folder bersama dengan aksesnya sendiri. Anda membuatnya agar dokumen-dokumen ini menjadi milik sekelompok orang, bukan milik Anda sendiri."
+    ],
+    "steps": [
+      "Pilih <strong>Dokumen</strong> di bilah kiri. Dokumen terbuka untuk tim yang sedang Anda gunakan.",
+      "Pilih <strong>Baru</strong> → <strong>Ruang…</strong>. Dialog <strong>Buat ruang</strong> terbuka.",
+      "Ketik <strong>Area depan</strong> di <strong>Nama</strong>, biarkan <strong>Visibilitas</strong> di <strong>Pribadi</strong>, centang agen Anda di bawah <strong>Agen</strong>, lalu pilih <strong>Buat ruang</strong>. <strong>Area depan</strong> muncul di bawah <strong>Ruang</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Tambahkan dokumennya",
+    "steps": [
+      "Buka <strong>Area depan</strong> dan pilih <strong>Baru</strong> → <strong>Dokumen</strong>. Editor terbuka.",
+      "Ketik <strong>Jam buka</strong> sebagai judul dan, di teksnya, <em>Kami buka pukul 8 sampai 17 setiap hari. Pada hari Kamis dan Jumat kami buka sampai pukul 21.</em> Lalu pilih <strong>Terbitkan</strong>. Halaman itu dicantumkan di folder; draf tidak akan ditemukan oleh pencarian.",
+      "Kembali ke folder, pilih <strong>Baru</strong> → <strong>Unggah…</strong> dan pilih <strong>price-list.txt</strong>. Kemajuannya tampil di bagian bawah folder, lalu berkas itu muncul di samping halaman Anda."
+    ]
+  },
+  "share": {
+    "title": "3. Izinkan rekan kerja Anda masuk",
+    "steps": [
+      "Dengan <strong>Area depan</strong> terbuka, pilih <strong>Berbagi & pengaturan</strong>, tombol dengan ikon geser di bilah alat. Dialog <strong>Pengaturan ruang</strong> terbuka. Agen Anda sudah dicentang di bawah <strong>Agen dengan akses</strong>.",
+      "Centang rekan kerja Anda di bawah <strong>Orang dengan akses</strong>, lalu pilih <strong>Tutup</strong>. Perubahan disimpan begitu Anda membuatnya, dan rekan kerja Anda sekarang menemukan <strong>Area depan</strong> di <strong>Dokumen</strong> miliknya sendiri."
+    ],
+    "after": [
+      "Ruang <strong>Pribadi</strong> terbuka bagi Anda dan orang serta agen yang Anda tambahkan. Lihat <spaceSettings>Ubah siapa yang ada di ruang</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Tanyakan kepada agen Anda",
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Agen</strong>, pilih agen Anda, lalu pilih <strong>Buka percakapan</strong>.",
+      "Kirim: <em>Berdasarkan dokumen Area depan, pukul berapa kita tutup pada hari Jumat dan berapa harga flat white dengan susu oat?</em> Agen mencari di ruang itu dan membalas."
+    ],
+    "after": [
+      "Jawabannya seharusnya <strong>21:00</strong> dan <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Agen memberi kedua angka dari dua dokumen Anda. Jika ia mengatakan tidak dapat menemukannya:"
+    ],
+    "items": [
+      "Buka <strong>Area depan</strong> → <strong>Berbagi & pengaturan</strong> dan periksa bahwa agen Anda sudah dicentang di bawah <strong>Agen dengan akses</strong>.",
+      "Jika halaman ditandai <strong>Draf</strong>, buka dan pilih <strong>Terbitkan</strong>. Berkas yang baru saja Anda unggah bisa butuh sebentar sebelum dapat dicari, jadi tanyakan lagi. Lihat <files>Unggah berkas dan buka</files>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<write>Tulis dan terbitkan dokumen</write>: draf, label, dan tautan antarhalaman.",
+      "<visibility>Siapa yang bisa melihat apa</visibility> dan <ask>Minta agen membaca atau menulis</ask>.",
+      "<channel>Mulai saluran dan bicara dengan tim Anda</channel>.",
+      "<scheduled>Minta agen melakukan sesuatu sesuai jadwal</scheduled>."
+    ]
+  }
+}

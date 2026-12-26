@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Što ćete raditi",
+    "text": [
+      "Pokrenut ćete mali model na svom Macu ili Windows računalu pomoću Ollame, odabrati ga za jednog privatnog agenta i provjeriti je li vaše računalo napisalo odgovor. Nessie i dalje šalje zahtjev, pa ono što agent treba pročitati za njega putuje do vašeg računala."
+    ],
+    "items": [
+      "Računalo već povezano s vašim timom pomoću Nessie Computera, uključeno. Pogledajte <firstComputer>Povežite Nessie Computer</firstComputer>.",
+      "Dovoljno slobodnog prostora na disku i memorije za model. Primjer, <code>qwen3:8b</code>, preuzimanje je oko 5 GB.",
+      "Privatni agent vaš vlastiti. Ovaj vodič ga naziva <strong>Pomoćnik kafića</strong>. Da biste ga napravili, pogledajte <firstAgent>Stvorite prvog agenta</firstAgent>.",
+      "AI na vlastitim računalima ljudi dopušten je u vašoj organizaciji. Vlasnik organizacije ili administrator to jednom uključuje: pogledajte <allow>Dopusti AI na vlastitim računalima ljudi</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Pokrenite model",
+    "steps": [
+      "Na povezanom računalu instalirajte Ollamu sa <ollama>stranice za preuzimanje Ollame</ollama> i otvorite je. Ollama tada radi u pozadini.",
+      "Na Macu otvorite Terminal, a na Windowsu PowerShell, upišite <code>ollama pull qwen3:8b</code> i pritisnite Enter. Model se preuzima, a naredba javlja uspjeh kad završi."
+    ]
+  },
+  "offer": {
+    "title": "2. Provjerite vidi li ga Nessie Computer",
+    "steps": [
+      "Otvorite Nessie Computer, na vrhu odaberite svoj tim i otvorite karticu <strong>AI</strong>.",
+      "Pod <strong>Poslužitelji modela</strong> potražite <strong>Ollama</strong>. Piše <strong>Na mreži</strong>, adresu na ovom računalu i <code>qwen3:8b</code>. Ne morate je dodavati: Nessie Computer pronalazi Ollamu na njezinom uobičajenom priključku."
+    ],
+    "after": [
+      "Ako model nedostaje, pritisnite <strong>Provjeri veze</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Odaberite ga za jednog agenta",
+    "steps": [
+      "U Nessieju otvorite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moji</strong> i odaberite <strong>Pomoćnik kafića</strong>. Stranica agenta otvara se na kartici <strong>O agentu</strong>.",
+      "Pod <strong>Model</strong> otvorite polje modela i upišite <code>qwen3</code>. Model se pojavljuje pod <strong>Vaša računala</strong>.",
+      "Odaberite ga. Izbor se odmah sprema i mijenja se samo ovaj agent."
+    ]
+  },
+  "talk": {
+    "title": "4. Razgovarajte s agentom",
+    "steps": [
+      "Pritisnite <strong>Otvori razgovor</strong> na stranici agenta. Zelena točka pored imena agenta na vrhu kaže <strong>Lokalni model na mreži</strong> kad na nju pokažete.",
+      "Upišite „Napiši kratak natpis na ploču za današnju mrkvinu tortu, 3 £ komad.“ i pošaljite. Agent odgovara. Prvi odgovor može trajati dulje dok se model učitava."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je radilo",
+    "text": [
+      "Odmah nakon odgovora upišite <code>ollama ps</code> u istom prozoru terminala. Ispisuje <code>qwen3:8b</code> kao učitan, jer ga vaše računalo upravo pokrenulo. Agent postavljen na model na vašem računalu nikad ne prelazi na model u oblaku, pa je odgovor došao odatle."
+    ],
+    "items": [
+      "Model nije pod <strong>Vaša računala</strong>. Provjerite je li računalo uključeno s Nessie Computerom i otvorenom Ollamom te je li AI na vlastitim računalima ljudi dopušten. Zatim pritisnite <strong>Provjeri veze</strong> na kartici <strong>AI</strong> i ponovno učitajte stranicu agenta.",
+      "Odgovor ne stiže, a točka pored imena agenta postane crvena, s <strong>Lokalni model nije na mreži</strong> kad na nju pokažete. Otvorite Ollamu i Nessie Computer na tom računalu i pogledajte <words>Značenje pojmova</words>."
+    ]
+  },
+  "next": {
+    "title": "Što dalje",
+    "items": [
+      "<share>Omogućite timu da koristi model</share>.",
+      "<server>Povežite drugi poslužitelj modela</server>.",
+      "<models>Usporedite modele i pazite na trošak</models>."
+    ]
+  }
+}

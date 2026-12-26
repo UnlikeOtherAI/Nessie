@@ -63,6 +63,22 @@
         "<strong>Someone else changed the row first.</strong> The cell shows the latest value and a message names who changed it. <strong>Use mine</strong> puts your value back."
       ]
     },
+    "column": {
+      "title": "Set up a column",
+      "steps": [
+        "Press <strong>+</strong> at the end of the header to add a column. To change one, open its menu and choose <strong>Edit column</strong>. <strong>Insert a column left</strong> and <strong>Insert a column right</strong> add one beside it.",
+        "Type the <strong>Name</strong> and choose the <strong>Type</strong>.",
+        "For a Number or Whole number you can give a <strong>Unit</strong>, such as £ or kg, and for a Number the <strong>Decimal places</strong>, from 0 to 10. For a Choice, list the <strong>Choices</strong> with <strong>Add a choice</strong>, and use the arrows to order them.",
+        "Under <strong>What it holds</strong>, say what goes in the column.",
+        "Switch on <strong>Can’t be empty</strong> or <strong>No duplicates</strong> if you need them.",
+        "Press <strong>Add column</strong> or <strong>Save</strong>."
+      ],
+      "after": [
+        "If existing rows stand in the way, Nessie says how many and offers <strong>Show these rows</strong>. A change of type that would empty values says so on the button before you press it. A choice that rows still use cannot be removed until you change those rows.",
+        "<strong>For agents</strong>, when you edit a column, shows the key agents call it by.",
+        "<strong>Hide</strong> in the column’s menu takes it out of the grid without deleting it; the <strong>Columns</strong> button brings it back."
+      ]
+    },
     "filter": {
       "title": "Filter, sort and summarise",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Columns</strong> shows and hides columns.",
         "<strong>Summarise</strong> groups the rows by one to three columns and shows, for each group, the <strong>Number of rows</strong> and, if you want, totals, averages, the lowest or highest value, or how many different values a column has. Click a group to see its rows.",
         "<strong>Search this table</strong> finds rows where any text column contains what you type.",
-        "The line under the grid can show a total for each column: <strong>Add a total</strong>, then choose Filled in, Blank, Different values, Total, Average, Lowest or Highest. It counts the rows the filter and the search show."
+        "The line under the grid can show a total for each column: <strong>Add a total</strong>, then choose Filled in, Blank, Different values, Total, Average, Lowest or Highest. It counts the rows the filter and the search show.",
+        "<strong>Dates in a filter.</strong> A date column can also be <strong>this week</strong>, <strong>this month</strong>, <strong>last month</strong> or <strong>in the last… days</strong>.",
+        "<strong>Dates in a summary.</strong> When you group by a date column, choose <strong>by day</strong>, <strong>by week</strong>, <strong>by month</strong> or <strong>by year</strong>. It starts by month."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "If the sentence is not what you meant, press <strong>Change it</strong> and adjust the conditions by clicking. <strong>Build it by hand</strong> opens the same builder without asking anything. A question only reads the table, so it never changes a row.",
         "Nessie uses your team's AI model to turn the question into a query. It sends the model the columns of this table and of your other tables, never the rows."
+      ]
+    },
+    "askCode": {
+      "title": "Edit a question as code",
+      "text": [
+        "The code editor writes the question out in full. It can express conditions that the builder cannot draw, such as a group inside a group."
+      ],
+      "steps": [
+        "In <strong>Ask a question</strong>, press the ⋯ button at the top of the panel and choose <strong>Edit as code (advanced)</strong>.",
+        "Change the text under <strong>As code</strong>. Columns are named by the keys that agents use, shown under <strong>For agents</strong> when you edit a column.",
+        "Press <strong>Apply</strong>. If something is wrong, sentences under the editor say what and where, and nothing changes.",
+        "Press <strong>Run</strong>."
+      ],
+      "after": [
+        "If the builder can show your question, it opens with it. If not, the question stays as code and <strong>Run</strong> uses it as written. <strong>Close the code</strong> shuts the editor, and <strong>Build it by hand</strong> opens the builder instead."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Anyone who can see a table can change its rows and its columns. History and undo are the safety net.",
         "To change who can see a table, open its <strong>More</strong> menu, choose <strong>Table settings</strong> and change <strong>Who can see and change it</strong>. Opening a project's table to the whole team is offered only to someone who can change that project, and only a person can do it, never an agent.",
         "A table someone cannot see does not appear in their list. Teams never see each other's tables."
+      ]
+    },
+    "manage": {
+      "title": "Find, rename, link to or delete a table",
+      "steps": [
+        "In <strong>Docs</strong>, open <strong>Tables</strong> and type in <strong>Find a table by name</strong>, then open the table.",
+        "To rename it, press its name at the top, type the new one and press Enter. The name can also be changed in <strong>More</strong> → <strong>Table settings</strong>.",
+        "To send someone to it, choose <strong>More</strong> → <strong>Copy link</strong>. They still need access to the table to open it.",
+        "To delete it, choose <strong>More</strong> → <strong>Delete table</strong> and confirm."
+      ],
+      "after": [
+        "A deleted table can be restored for 30 days from <strong>Recently deleted</strong>."
       ]
     },
     "agents": {

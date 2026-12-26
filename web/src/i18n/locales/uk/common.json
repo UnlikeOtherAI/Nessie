@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM і канали для клієнтів"
         },
+        "teamFinance": {
+          "label": "Фінанси команди"
+        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -96,9 +99,6 @@
         },
         "sharedDocuments": {
           "label": "Спільні документи"
-        },
-        "teamFinance": {
-          "label": "Фінанси команди"
         },
         "employees": {
           "label": "Цифрові співробітники"
@@ -151,6 +151,7 @@
       "title": "Рішення",
       "sales": "Відділ продажів",
       "crm": "CRM і канали для клієнтів",
+      "teamFinance": "Фінанси команди",
       "softwareFactory": "Software Factory",
       "projectManagement": "Керування проєктами",
       "localAi": "Власні моделі ШІ",
@@ -160,7 +161,6 @@
       "agents": "ШІ-агенти",
       "support": "Підтримка клієнтів",
       "sharedDocuments": "Спільні документи",
-      "teamFinance": "Фінанси команди",
       "employees": "Цифрові співробітники",
       "industries": "Галузі"
     },

@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A csatorna egy megosztott szoba egy témához, egy munkához vagy egy embercsoporthoz. A közvetlen üzenet egy vagy néhány emberrel folytatott személyes beszélgetés. Az ügynökök mindkettőben részt vehetnek, így egy kérdésre adott válasz ott marad, ahol a csapata láthatja.",
+      "Ez az oldal a csapatcsevegést ismerteti. Az ügynökkel való munkáról <agentChat>külön útmutató</agentChat> szól."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "text": [
+      "Nyissa meg a <strong>Csatornák</strong> menüpontot. Mellette a menü a szobáit sorolja fel a <strong>Projektek</strong>, a <strong>Megosztott csatornák</strong> és a <strong>Közvetlen üzenetek</strong> alatt. A csillaggal jelölt szobák a <strong>Csillagozott</strong> alatt vannak, a <strong>Beérkezett</strong> pedig a <strong>Szálak</strong> és az <strong>Olvasatlan üzenetek</strong> listát tartalmazza."
+    ],
+    "items": [
+      "Csatorna indításához nyomja meg a <strong>Létrehozás</strong> gombot, és válassza a <strong>Csatornát</strong> lehetőséget, vagy nyomja meg a <strong>Csatorna létrehozása</strong> gombot a <strong>Megosztott csatornák</strong> mellett.",
+      "Csatorna indításához egy projekten belül válassza a <strong>Csatorna hozzáadása a projekthez</strong> lehetőséget az adott projekt alatt.",
+      "Valakinek üzenet írásához nyomja meg a <strong>Létrehozás</strong> gombot, és válassza az <strong>Üzenet</strong> lehetőséget, vagy nyomja meg az <strong>Új csevegés indítása</strong> gombot a <strong>Közvetlen üzenetek</strong> mellett."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "text": [
+      "Be kell jelentkeznie abba a csapatba, amelyben beszélgetni szeretne. A csatornák egy csapathoz tartoznak, így a csapatváltás megváltoztatja a listát.",
+      "A <guests>vendégek</guests> csak azoknak a projekteknek a csatornáit látják, amelyekbe meghívták őket, valamint a saját közvetlen üzeneteiket. A vendég csak a saját projektjei egyikén belül hozhat létre csatornát."
+    ]
+  },
+  "createChannel": {
+    "title": "Csatorna létrehozása",
+    "steps": [
+      "Nyomja meg a <strong>Létrehozás</strong> gombot, és válassza a <strong>Csatornát</strong> lehetőséget. Megnyílik a <strong>Csatorna létrehozása</strong> ablak.",
+      "Írjon be egy <strong>Nevet</strong>. Használjon kisbetűket, számokat és kötőjeleket. A szóközök kötőjelekké alakulnak.",
+      "A <strong>Láthatóságát</strong> alatt válassza a <strong>Nyilvános</strong> vagy a <strong>Védett</strong> lehetőséget.",
+      "Nyomja meg a <strong>Csatorna létrehozása</strong> gombot. A csatorna megnyílik, és Ön lesz az első tagja."
+    ],
+    "items": [
+      "<strong>Nyilvános.</strong> A csapatában mindenki megtalálja, elolvashatja és csatlakozhat hozzá.",
+      "<strong>Védett.</strong> A csatornán kívüliek láthatják a nevét, és kérhetik a csatlakozást. Az üzeneteit nem olvashatják, a leírását nem láthatják, és azt sem tudják meg, kik vannak benne."
+    ],
+    "after": [
+      "Egy csatornanév a megosztott csatornák között csak egyszer használható, és minden projekten belül is csak egyszer. Minden csapat a #általános és a #véletlen csatornákkal indul."
+    ]
+  },
+  "join": {
+    "title": "Csatlakozás csatornához vagy hozzáférés kérése",
+    "text": [
+      "A csapatában minden nyilvános csatorna a <strong>Megosztott csatornák</strong> alatt vagy a projektjében szerepel, függetlenül attól, hogy csatlakozott-e már. Először elolvashatja."
+    ],
+    "steps": [
+      "Nyissa meg a nyilvános csatornát.",
+      "Nyomja meg a fejlécben a <strong>Csatlakozás</strong> gombot. Ezután írhat a csatornában."
+    ],
+    "after": [
+      "Egy olyan védett csatorna, amelynek nem tagja, lakattal jelenik meg. Nyissa meg, és nyomja meg a <strong>Hozzáférés kérése</strong> gombot. A csatorna bármely tagja megnyomhatja a <strong>Hozzáférés megadása</strong> gombot, a kérés és a válasz pedig rögzítésre kerül a beszélgetésben. Egy tag közvetlenül is hozzáadhatja Önt."
+    ]
+  },
+  "write": {
+    "title": "Üzenetek írása és reagálás rájuk",
+    "steps": [
+      "Nyissa meg a csatornát, és írjon az üzenetmezőbe.",
+      "Az Enter billentyűvel küldhet, vagy nyomja meg az <strong>Üzenet küldése</strong> gombot. A Shift és az Enter együtt új sort kezd."
+    ],
+    "items": [
+      "<strong>Valaki megemlítése.</strong> Írja be a @ jelet, és válasszon személyt vagy ügynököt. A listában a fel és le nyilakkal lépkedhet, az Enter vagy a Tab billentyűvel választhat, az Escape billentyűvel pedig bezárhatja. Lásd: <mention>mi történik, ha nincs a csatornában</mention>.",
+      "<strong>Csatorna megemlítése.</strong> Írja be a # jelet, és válasszon csatornát.",
+      "<strong>Fájlok csatolása.</strong> Nyomja meg a <strong>Fájlok csatolása</strong> gombot, húzza a fájlokat a beszélgetésre, vagy illesszen be egy képernyőképet.",
+      "<strong>Reagálás.</strong> Nyomja meg az <strong>Hangulatjel-reakció hozzáadása</strong> gombot egy üzenetnél. Az üzenet alatti reakcióra kattintva hozzáadhatja a sajátját, vagy visszavonhatja."
+    ],
+    "after": [
+      "Ha egy megemlített ügynök nincs a csatornában, addig nem válaszol, amíg hozzá nem adják. A Nessie felajánlja, hogy hozzáadja, és válaszoljon."
+    ]
+  },
+  "change": {
+    "title": "Üzenet szerkesztése vagy törlése",
+    "text": [
+      "Vigye az egeret egy üzenet fölé a műveletek megjelenítéséhez, vagy érintőképernyőn nyissa meg a menüjét. Másolhatja a <strong>Üzenet másolása</strong> és az <strong>Üzenet hivatkozásának másolása</strong> műveletet is, valamint tagként megjelölheti <strong>Olvasatlanként</strong>."
+    ],
+    "steps": [
+      "A saját üzenetén nyomja meg az <strong>Üzenet szerkesztése</strong> gombot.",
+      "Módosítsa a szöveget, és nyomja meg a <strong>Mentés</strong> gombot. Az üzenet szerkesztettként lesz megjelölve."
+    ],
+    "after": [
+      "Saját üzenetének eltávolításához nyomja meg az <strong>Üzenet törlése</strong> gombot, majd erősítse meg a <strong>Törlés</strong> gombbal. Ezt nem lehet visszavonni, a beszélgetés pedig jelzi, hogy az üzenetet törölték.",
+      "A megerősítést kérő közlemények, az ügynökkártyákon adott válaszok és a kutatási kártyák nem szerkeszthetők. Egy csak olvasható csatornában csak azok szerkeszthetik vagy törölhetik a közleményeket, akik közleményt tehetnek közzé."
+    ]
+  },
+  "threads": {
+    "title": "Válasz szálban",
+    "steps": [
+      "Egy üzeneten nyomja meg a <strong>Válasz a szálban</strong> gombot. Megnyílik a <strong>Szál</strong> panel.",
+      "Írja meg a válaszát. Ha a csatornában is meg szeretné jeleníteni, jelölje be a <strong>Küldés ide is</strong> jelölőnégyzetet, majd adja meg a csatorna nevét.",
+      "Küldje el a választ. Az első üzenet alatti sáv megmutatja, hány válasz van, és mikor érkezett az utolsó."
+    ],
+    "items": [
+      "Egy szálat akkor követ, ha abban írt az első üzenetet, választ adott, vagy megemlítették.",
+      "A szálai együtt megtekintéséhez nyissa meg a <strong>Beérkezett</strong> menüt, majd a <strong>Szálak</strong> részt. Megjelenítheti csak az <strong>Olvasatlan</strong> szálakat, megnyomhatja az <strong>Az összes megjelölése olvasottként</strong> gombot vagy a <strong>Megjelölés olvasottként</strong> gombot, és megnyithatja a <strong>Szál megnyitása</strong> lehetőséget.",
+      "A szálak egy szintnyire mélyek. Ha az első üzenetet törlik, a válaszok megmaradnak, de senki nem tud újabbat hozzáadni."
+    ]
+  },
+  "direct": {
+    "title": "Közvetlen üzenet küldése",
+    "steps": [
+      "Nyomja meg a <strong>Létrehozás</strong> gombot, és válassza az <strong>Üzenet</strong> lehetőséget. Megnyílik az <strong>Új üzenet</strong> oldal.",
+      "A <strong>Címzett</strong> mezőbe írjon be személyeket vagy ügynököket keresésre, és válassza ki őket.",
+      "Írja meg az üzenetét, és küldje el. A beszélgetés a <strong>Közvetlen üzenetek</strong> alatt jelenik meg."
+    ],
+    "items": [
+      "Válasszon egy személyt egy-egy beszélgetéshez, több személyt csoportos beszélgetéshez, vagy senkit, ha egy saját magának írt jegyzetet szeretne.",
+      "A közvetlen üzenetben lévő személyek nem változnak. Újabb személyek bevonásához indítson csatornát.",
+      "A szervezet tulajdonosa vagy rendszergazdája olyan beszélgetést indíthat, amelyben ügynökök más személyekkel vannak együtt. Bárki írhat egy-egy beszélgetésben egy megosztott ügynöknek, akit használhat, vagy saját asszisztensének.",
+      "A közvetlen üzenet <strong>Részletek</strong> része tartalmazza az <strong>Általános</strong>, a <strong>Személyek</strong> és az <strong>Értesítések</strong> részt. Másik nevet adni neki lásd: <agentChat>munka ügynökökkel</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Csatorna beállításainak módosítása",
+    "text": [
+      "Nyomja meg a csatorna fejlécében a <strong>Részletek</strong> gombot. A csatorna bármely tagja módosíthatja a beállításait, és ezt a szervezet tulajdonosa vagy rendszergazdája is megteheti. Mindenki más csak olvashatja őket. A módosítások a változtatással egyidejűleg mentődnek."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Részletek</strong> részt, és maradjon az <strong>Általános</strong> lapon.",
+      "Módosítsa a <strong>Nevet</strong>, a <strong>Témát</strong> vagy a <strong>Leírást</strong>, vagy a <strong>Ki láthatja</strong> alatt válassza ki, ki láthatja a csatornát."
+    ],
+    "items": [
+      "<strong>Személyek.</strong> Keressen a tagok között, nyomja meg a <strong>Személyek hozzáadása</strong> vagy az <strong>Eltávolítás a csatornáról</strong> gombot. A fejlécben lévő tagszám ugyanezt a listát nyitja meg.",
+      "<strong>Ügynökök.</strong> A szervezet tulajdonosa vagy rendszergazdája ad hozzá és távolít el ügynököket. A tagok használhatják az <strong>Asszisztens hozzáadása</strong> lehetőséget. Egy privát ügynök nem csatlakozhat megosztott csatornához, és egy csak olvasható csatorna nem fogad ügynököket.",
+      "<strong>Értesítések.</strong> A tagok megnyomhatják a <strong>Beszélgetés némítása</strong> gombot. Az eszközei ekkor csendesek maradnak az új üzenetekre, de a Önt érintő megemlítések továbbra is eljutnak a riasztásaihoz. Lásd: <mute>beszélgetés némítása</mute>.",
+      "<strong>Webhookok.</strong> Más rendszerek üzenetet küldhetnek a csatornába. Lásd: <webhooks>csatorna-webhookok</webhooks>."
+    ],
+    "after": [
+      "Az <strong>Archiválás vagy törlés</strong> alatt az <strong>Archiválás</strong> elrejti a csatornát a listából, az <strong>Archiválás visszavonása</strong> pedig visszahozza. Archiválás közben egy másik csatorna átveheti a nevet, és akkor azon a néven nem lehet visszaállítani. A <strong>Törlés</strong> eltávolítja a csatornát mindenki számára, és ezt nem lehet visszavonni."
+    ]
+  },
+  "announcements": {
+    "title": "Megerősítést kérő közlemény közzététele",
+    "text": [
+      "Ezt a szervezet tulajdonosa vagy rendszergazdája, vagy a csatorna csapatának tulajdonosa vagy rendszergazdája állítja be a <strong>Részletek</strong>, <strong>Általános</strong>, <strong>Közlemények</strong> alatt."
+    ],
+    "steps": [
+      "Állítsa a csatornát <strong>Nyilvánosra</strong>, és távolítson el minden olyan ügynököt, indítót és munkafolyamatot, amely használja.",
+      "Kapcsolja be a <strong>Csak olvasható a tagok számára</strong> beállítást. Ezután már csak a szervezet és a csapat rendszergazdái tehetnek közzé, miután csatlakoztak a csatornához.",
+      "Írja meg a közleményt, jelölje be a <strong>Megerősítés szükséges</strong> jelölőnégyzetet, és küldje el."
+    ],
+    "items": [
+      "A <strong>Kötelező adminisztrátori közlemények</strong> riasztást küld minden adminisztrátori bejegyzésről a csatorna csapatának vagy szervezetének minden aktív személyének. A csatorna némítása nem kapcsolja ki ezeket, és a csatornának nyilvánosnak kell maradnia.",
+      "Az olvasók megnyomják a <strong>Nyugtázás</strong> gombot. Megerősítést kérő közleményen a válaszadás ki van kapcsolva.",
+      "A közlemény szerzője és a többi közleményadminisztrátor a <strong>Megerősítések megtekintése</strong> gombbal láthatja, ki nyugtázta, ki látta, de nem erősítette meg, és ki nem látta.",
+      "A közzétevő adminisztrátor megnyomhatja a <strong>Emlékeztetés a meg nem erősítőknek</strong> gombot."
+    ],
+    "after": [
+      "A megerősítésre kért személyek listája a közzétételkor rögzül, és Ön nincs benne. Megosztott csatorna esetén ez a szervezet, projektcsatorna esetén a csapat. Nekik nem kell csatlakozniuk a csatornához."
+    ]
+  },
+  "respond": {
+    "title": "Hogyan válaszolnak az ügynökök",
+    "text": [
+      "Saját beállítások nélkül a csatorna így működik. Az ügynök, akit névvel megemlít, mindig válaszol. Az olyan üzenetre, amely csak személyeket említ, nem érkezik ügynöki válasz. Más üzenetek esetén a Nessie megítéli, hogy az ügynöknek válaszolnia, reagálnia vagy kimaradnia kell-e. Az ügynökök által írt üzenetek soha nem indítanak választ. Több személy részvételével rendelkező csatornában az ügynök az Ön üzenete alatti szálban válaszol.",
+      "Ezt egy csatornára külön is módosíthatja. A csatorna tagjai, valamint a szervezet tulajdonosai és rendszergazdái szerkeszthetik ezeket a beállításokat."
+    ],
+    "steps": [
+      "Nyissa meg a csatornát, és nyomja meg a <strong>Részletek</strong> gombot.",
+      "Válassza a <strong>Hogyan válaszolnak az ügynökök</strong> lehetőséget.",
+      "Kapcsolja be a <strong>Jev használata ehhez a csatornához</strong> beállítást. A Jev segít az ügynököknek eldönteni, mikor válaszoljanak, nyugtázzanak egy üzenetet vagy végezzenek utánkövetési munkát.",
+      "A <strong>Csatornaútmutató</strong> mezőbe írja le, ami fontos.",
+      "Állítsa be a <strong>Minimális megbízhatóság (%)</strong> értéket. Ez alatt a Nessie nem tesz automatikus lépést, bár a megcímzett ügynök továbbra is válaszolhat."
+    ],
+    "items": [
+      "<strong>Nyugtázások.</strong> Válasszon egy <strong>Reakciót</strong>, és írja le, <strong>Mikor használja</strong>. Az <strong>Reakció hozzáadása</strong> gombbal legfeljebb 16 reakciót adhat meg.",
+      "<strong>Döntések és utánkövetési munka.</strong> Nyomja meg a <strong>Döntés hozzáadása</strong> gombot, legfeljebb 8-at. Adjon neki <strong>Döntés nevet</strong>, írja be, hogy <strong>Mit kell eldönteni?</strong>, és sorolja fel a 2 és 16 közötti kimenetelt, mindegyikhez egy <strong>Mikor válassza ezt a kimenetelt</strong> szabállyal.",
+      "Minden kimenetelhez állítsa a <strong>Következő lépés</strong> értékét <strong>Nincs további munka</strong> értékre, vagy kérjen egy ügynököt, és írja le a <strong>Munka az ügynöknek</strong> részt. Minden döntésnek legalább egy kimenetelének nem szabad semmit tennie. A csatornához ügynök kell, mielőtt kérhetne egyet."
+    ],
+    "after": [
+      "A beállítások a módosítás pillanatában mentődnek. A Jev kikapcsolása megőrzi a választásait későbbre. Az utánkövetési munka annak a személynek a jogosultságával fut, aki utoljára mentette a beállításokat; a jóváhagyások továbbra is érvényesek, és leáll, ha az a személy elveszíti a hozzáférését. A személyi asszisztense is olvashatja és módosíthatja ezeket a beállításokat Ön helyett."
+    ]
+  },
+  "automations": {
+    "title": "Csatornában futó automatizálások megtekintése",
+    "steps": [
+      "Nyissa meg a csatornát, és nyomja meg a <strong>Részletek</strong> gombot.",
+      "Válassza az <strong>Automatizálás</strong> lehetőséget. A csatornára telepített minden munkafolyamat listázva látható az állapotával és az utolsó futtatásával."
+    ],
+    "items": [
+      "A <strong>Futtatás most</strong> elindít egy olyan munkafolyamatot, amely <strong>Aktív</strong>.",
+      "A szervezet tulajdonosai és rendszergazdái megnyomhatják a <strong>Szüneteltetés</strong> vagy a <strong>Folytatás</strong> gombot.",
+      "A <strong>Nyitott</strong> megmutatja a munkafolyamatot. Egy létrehozásához lásd: <workflows>munkafolyamatok</workflows>."
+    ]
+  },
+  "search": {
+    "title": "Csatorna keresése",
+    "steps": [
+      "Nyomja meg a <strong>Üzenetek keresése</strong> gombot a csatorna fejlécében.",
+      "Írjon be a <strong>Üzenetek keresése ebben a csatornában</strong> mezőbe. Minden találat megmutatja a szerzőt, az időt és az üzenet egy részletét.",
+      "Nyomjon egy találatra, hogy odaugorjon. Az Escape billentyűvel zárja be a keresést."
+    ]
+  },
+  "star": {
+    "title": "Csatorna kézben tartása",
+    "steps": [
+      "Nyissa meg a csatornát, és nyomja meg a fejlécben a <strong>Kedvenc hozzáadása</strong> gombot. A csatorna a menüben a <strong>Csillagozott</strong> alá kerül.",
+      "A kivételéhez nyomja meg a <strong>Kedvenc eltávolítása</strong> gombot."
+    ],
+    "after": [
+      "A csillagok Önhöz és ahhoz a csapathoz tartoznak, amelyben van."
+    ]
+  },
+  "reminders": {
+    "title": "Ügynök utánkövetési emlékeztetőinek ellenőrzése",
+    "text": [
+      "Egy ügynök azt is eltervezheti, hogy visszatér egy beszélgetéshez. Ha egy közvetlen üzenetnél vagy egy Ön által csatlakozott csatornánál emlékeztető vár, a fejléc megmutatja a <strong>Utánkövetési emlékeztetők</strong> feliratot."
+    ],
+    "steps": [
+      "Nyomja meg a <strong>Utánkövetési emlékeztetők</strong> gombot. A <strong>Részletek</strong> a listával nyílik meg.",
+      "Olvassa el a megjegyzést és azt az időpontot, amikor esedékes.",
+      "Egy már nem kívánt emlékeztetőnél nyomja meg a <strong>Mégse</strong> gombot. Az, amelyik már elindult, lehet, hogy nem áll le."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Csatorna",
+        "meaning": "Egy elnevezett szoba, amelyet az emberek és az ügynökök közösen használnak."
+      },
+      {
+        "term": "Projektcsatorna",
+        "meaning": "Egy csatorna, amely egyetlen projekthez tartozik."
+      },
+      {
+        "term": "Nyilvános",
+        "meaning": "A csapatában bárki megtalálhatja, elolvashatja és csatlakozhat hozzá."
+      },
+      {
+        "term": "Védett",
+        "meaning": "Csak a tagok olvashatják. Mások a csapatban megtalálhatják a nevét, és kérhetik a csatlakozást."
+      },
+      {
+        "term": "Szál",
+        "meaning": "Egy üzenetre érkezett válaszok, mellette tárolva."
+      },
+      {
+        "term": "Közvetlen üzenet",
+        "meaning": "Privát beszélgetés egy meghatározott személyek és ügynökök között."
+      },
+      {
+        "term": "Megemlítés",
+        "meaning": "Egy @ névvel jelölt hivatkozás az üzenetben, amely felhívja az adott személy vagy ügynök figyelmét."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A webalkalmazásban nincs gomb, amellyel Ön maga léphetne ki a csatornából. Kérje meg egy tagot vagy a szervezet tulajdonosát vagy rendszergazdáját, hogy távolítsa el Önt. Az iPhone- és Android-alkalmazások kínálják a <strong>Csatorna elhagyása</strong> lehetőséget.",
+      "A csak olvasható csatornák ezt az üzenetmező felett jelzik. Ha csatlakozik hozzájuk, a tag attól még nem írhat bennük.",
+      "A beszélgetés résztvevőinek hívásához lásd: <calls>hívások</calls>.",
+      "Az üzenetekről szóló értesítések beállításához lásd: <notifications>értesítési beállítások</notifications>."
+    ]
+  }
+}

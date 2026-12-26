@@ -59,6 +59,96 @@
         "Az Adminisztráció és az Ön beállításai ugyanazokat az oldalakat tartalmazzák, mint a webalkalmazás; hogy mit lát, a szerepkörétől függ. Az ügynök válaszában vagy egy kártyán lévő, Nessie-oldalakra mutató hivatkozások az alkalmazásban nyílnak meg. A megosztott hivatkozások és nyilvános űrlapok böngészőben nyílnak meg.",
         "Probléma jelentéséhez rázd meg a telefont vagy a táblagépet. Megnyílik a visszajelzés a képernyő csatolt képével, amelyet küldés előtt eltávolíthatsz. Nem történik semmi, amíg jelszó vagy kulcs van a képernyőn."
       ]
+    },
+    "searchCovers": {
+      "title": "Mit fed le a keresés",
+      "text": [
+        "A teljes keresési oldal ezeket a csoportokat nézi át, és csak azt mutatja, amit megnyithat: Ügynökök, Alkalmazások, Táblák, Csatornák, Számítógépek, Csatlakoztatott fiókok, Beszélgetések, Ügyféladatok, Irányítópultok, Dokumentumok, Ügynökleveleink, Csatlakoztatott levelek, Memória, Üzenetek, Személyek, Projektek, Dokumentumterek, Kötegelt feladatok, Számítógépes munkamenetek, Jegyek és Triggerek.",
+        "A <strong>Teljes szöveg</strong> a beírt szavakat keresi. A <strong>Szemantikus</strong> megtartja ezeket a találatokat, és hozzáadja az üzenetek, jegyek, dokumentumok és emlékek közül a jelentés szerint illeszkedőket."
+      ],
+      "after": [
+        "A találatok fölötti sor megmondja, ha egy csoport csak részleges eredményt adott, túl sokáig tartott, nem érhető el, még nincs csatlakoztatva, vagy azért nem keres benne, mert a szakasz az Ön számára ki van kapcsolva."
+      ]
+    },
+    "alertKinds": {
+      "title": "Mi kerül az Riasztások közé",
+      "text": [
+        "Hogy ezek közül mit lát, az a szerepétől és attól függ, miben vesz részt."
+      ],
+      "terms": [
+        {
+          "term": "Beszélgetések",
+          "meaning": "Valaki megemlíti Önt, közleményt tesz közzé, vagy hív, és Ön nem vette fel. Lásd: <calls>Hívások</calls>."
+        },
+        {
+          "term": "Meghívók",
+          "meaning": "Meghívták egy csapatba. Nyomja meg a sorban az <strong>Elfogadás</strong> gombot."
+        },
+        {
+          "term": "Jóváhagyások",
+          "meaning": "Egy személynek vagy egy ügynöknek szüksége van a jóváhagyására."
+        },
+        {
+          "term": "Munka",
+          "meaning": "Munkát rendeltek Önhöz, esedékes egy feladatemlékeztető, vagy változik egy Ön által figyelt jegy."
+        },
+        {
+          "term": "Dokumentumok",
+          "meaning": "Tudásanyagot tettek közzé Önnek, dokumentumot osztottak meg Önnel, vagy egy szinkronizált fájlhoz az Ön döntése kell."
+        },
+        {
+          "term": "Automatizálások",
+          "meaning": "Egy ütemezett feladat leáll, egy munkafolyamat-futás meghiúsul, egy kötegelt feladatra figyelmet kell fordítani, egy táblaforrás leáll a szinkronizálásban, vagy egy jegyindító gépi hozzáférést igényel."
+        },
+        {
+          "term": "Számítógépek és kódolás",
+          "meaning": "Egy kódolási munkamenetnek szüksége van Önre, vagy befejeződött, vagy a dokumentumszinkronizálásra, vagy a számítógépén futó helyi modellre figyelmet kell fordítani."
+        },
+        {
+          "term": "Kapcsolatok",
+          "meaning": "Az Ön egyik e-mail- vagy naptárfiókja nem működik, vagy egy Ügyfelek-csatornára figyelmet kell fordítani."
+        },
+        {
+          "term": "Adminisztráció",
+          "meaning": "Költségkeretek, csapatszámlázás, automatikus csapat-hozzáférés, telefonszám-kérelmek, és az Ön által felügyelt személyekkel kapcsolatos aggályok, azoknak, akik felelősek értük."
+        }
+      ],
+      "after": [
+        "Egy beszélgetés némítása a push-értesítéseket állítja le, a riasztásokat nem. Ha azt szeretné beállítani, mi jut el az eszközeire, lásd: <kinds>miről kaphat értesítést</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Visszajelzés küldése",
+      "steps": [
+        "Nyissa meg a fiókmenüt, és válassza a <strong>Visszajelzés küldése</strong> lehetőséget. Megnyílik a <strong>Visszajelzés</strong> oldal.",
+        "Nyomja meg a <strong>Visszajelzés küldése</strong> gombot.",
+        "Töltse ki a <strong>Címet</strong> és a <strong>Részleteket</strong>. Írja le, mi történt, és mit várt.",
+        "Képernyőkép vagy más fájl csatolásához nyomja meg a <strong>Fájl csatolása</strong> gombot.",
+        "Nyomja meg a <strong>Visszajelzés küldése</strong> gombot."
+      ],
+      "text": [
+        "A visszajelzés GitHub-problémaként kerül rögzítésre, amely tartalmazza az Ön nevét és e-mail-címét. Alapértelmezés szerint a Nessie nyilvános tárolójába kerül, ezért ne írjon bele semmit, ami privát. A csatolt fájl maga nem másolódik oda, csak a neve."
+      ],
+      "after": [
+        "Az <strong>Az Ön visszajelzései</strong> listázza az elküldötteket. A <strong>Elküldve a GitHubra</strong> állapotnál van egy <strong>Probléma megtekintése</strong> hivatkozás. A <strong>Rögzítve</strong> azt jelenti, hogy a Nessie problémabejelentés nélkül mentette, a <strong>Küldés sikertelen</strong> pedig azt, hogy a bejelentés nem sikerült, bár a Nessie megőrizte a szövegét."
+      ]
+    },
+    "strip": {
+      "title": "Az alkalmazás fölötti üzenet",
+      "text": [
+        "A Nessie üzemeltetői rövid üzenetet jeleníthetnek meg az alkalmazás fölötti sávban. Ha van benne hivatkozás, kattintson a sávra a megnyitásához. A × gombbal azon az eszközön elrejtheti. Az üzenet új változata újra megjelenik."
+      ]
+    },
+    "accounts": {
+      "title": "Több fiók használata",
+      "steps": [
+        "Nyissa meg a fiókmenüt.",
+        "Nyomja meg a neve melletti <strong>+</strong> jelet (<strong>Másik fiók hozzáadása</strong>), és jelentkezzen be.",
+        "Fióka váltásához nyissa meg újra a menüt, és válassza a másikat."
+      ],
+      "after": [
+        "Egy eszköz legfeljebb hat fiókot tarthat. Ha ezek után szeretne másikat hozzáadni, jelentkezzen ki az egyikből. Ha egynél több fiókba van bejelentkezve, a kijelentkezés menüpontja megnevezi, melyik fiókból jelentkezik ki."
+      ]
     }
   }
 }

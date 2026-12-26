@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "Set up a signup form, join its list yourself, design an email, test it, send it and read the results. The example is Juniper Café sending news of its spring menu. Your first reader is you, so nothing reaches anyone else."
+    ],
+    "items": [
+      "A team mailbox to send from. An organization owner or admin adds one; see <mailbox>Add a team address</mailbox>.",
+      "Customer records set up for your team, which happens automatically. See <crm>Contacts and the CRM</crm> if a page says otherwise.",
+      "An email address of your own to sign up with."
+    ]
+  },
+  "sender": {
+    "title": "1. Set up the sender",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> and find <strong>Sending</strong>. Your team mailbox is listed under <strong>Addresses to send from</strong>.",
+      "Enter the café’s postal address under <strong>Mailing address</strong> and click outside the box. Nessie prints it in the footer of every email, and <strong>Saved.</strong> appears."
+    ]
+  },
+  "signup": {
+    "title": "2. Make a signup form and join it",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Signup forms</strong> and press <strong>New signup form</strong>. Enter <strong>Juniper news</strong> under <strong>Name</strong>, leave <strong>People join</strong> on its own new list, and press <strong>Create form</strong>.",
+      "On the <strong>Form</strong> tab, check that <strong>Confirmation email from</strong> shows your team mailbox, choosing it if it does not.",
+      "Open <strong>Add to your site</strong> and, under <strong>Link to the form</strong>, press <strong>Open</strong>. Enter your own email address on the page and send it, then press the button in the email that arrives. You are now on the list, and the form’s <strong>Signups</strong> tab shows you as <strong>In the list</strong> after a short wait."
+    ]
+  },
+  "design": {
+    "title": "3. Design the email",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> and press <strong>New campaign</strong>. Enter <strong>Spring menu</strong> under <strong>Name</strong> and choose your new list under <strong>Send to</strong>.",
+      "Under <strong>Start from</strong>, choose <strong>Designs</strong> and press <strong>Browse 51 designs</strong>. Pick <strong>Food and drink</strong>, open a design you like, press <strong>Use this design</strong> and then <strong>Create campaign</strong>.",
+      "On the campaign page, under <strong>Check before sending</strong>, find <strong>From</strong>: choose your mailbox under <strong>Address</strong> and enter <strong>Juniper Café</strong> under <strong>Name</strong>. Then set the <strong>Subject line</strong> to <strong>Our spring menu is here</strong>.",
+      "Press <strong>Edit the email</strong>. Select the design’s headline, type your own, such as <strong>Spring on the table</strong>, and press <strong>Done</strong>. The builder saves as you go."
+    ],
+    "after": [
+      "Replace any other sample words in the design before you send it to real readers."
+    ]
+  },
+  "send": {
+    "title": "4. Test, send and read the results",
+    "steps": [
+      "Press <strong>Send a test to my inbox</strong>. Nessie says which address it went to. Open the email and read it as a reader would.",
+      "Press <strong>Send…</strong>. Nessie works out who gets it, then press <strong>Send to 1 person</strong>. A sent email cannot be taken back.",
+      "Open the email that arrives at the address you signed up with and click a link in it. Then open the campaign again under <strong>Campaigns</strong> and read <strong>Overview</strong>, which shows opens, clicks, unsubscribes, and bounces."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The campaign is marked <strong>Sent</strong>, and <strong>Recipients</strong> lists your address and what you did. Opens and clicks can take a while to appear."
+    ],
+    "items": [
+      "<strong>No confirmation email.</strong> Look in your spam folder, and check the mailbox chosen under <strong>Confirmation email from</strong>. The <strong>Signups</strong> tab can send the confirmation again. See <signups>Collect signups on your website</signups>.",
+      "<strong>You cannot press Send.</strong> The page says <strong>Still needed</strong> and names what is missing: a list, a sender, a subject or the email."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<site>Put the signup form on your website</site>",
+      "<builder>Use more of the builder’s blocks</builder>",
+      "<contact>Take messages with a contact form</contact>",
+      "<workflow>Automate a routine with a workflow</workflow>"
+    ]
+  }
+}

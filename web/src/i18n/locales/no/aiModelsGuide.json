@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "Agenter skriver svarene sine med KI-modeller. Du velger aldri en av organisasjonens modeller med navn: du velger et nivå, og nivået bestemmer modellen og hvor hardt den tenker. Denne siden forklarer hva hvert nivå kjører på, hvor forespørsler behandles, hvem som kan velge hvert nivå, og hva mer du kan bruke."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "items": [
+      "<strong>Admin</strong> → <strong>KI-modeller</strong>. Alle kan åpne den. Eiere og administratorer i organisasjonen endrer innstillingene der, et teams egne eiere og administratorer endrer teamets del, og alle andre leser hva som gjelder og hvem de skal spørre.",
+      "Siden har to faner: <strong>Modeller</strong> for nivåer og steder, og <strong>Tale og lyd</strong> for diktering på enheten du bruker.",
+      "For å velge et nivå for én agent åpner du agenten og går til <strong>Modell</strong>. Se <agentModel>Velg modellen</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Modellnivåer",
+    "text": [
+      "Under <strong>Nivåer folk kan velge mellom</strong> er hver rad ett nivå. Den sier hva nivået er til, hvor mange svar eller lengre oppgaver et antall kreditter kjøper på det, og modellen det kjører på for teamet du jobber i."
+    ],
+    "terms": [
+      {
+        "term": "Lav",
+        "meaning": "Rask, rutinepreget arbeid til lavest kostnad."
+      },
+      {
+        "term": "Middels",
+        "meaning": "En god balanse mellom kostnad og kvalitet for det meste av arbeidet."
+      },
+      {
+        "term": "Høy",
+        "meaning": "Sterkere resonnering for vanskeligere spørsmål, til en høyere kostnad."
+      },
+      {
+        "term": "Ekstra høy",
+        "meaning": "Komplekst arbeid som krever nøye tenkning over mange trinn."
+      },
+      {
+        "term": "Maks",
+        "meaning": "De vanskeligste problemene. Tregere og dyrere."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Den mest kapable modellen på høyeste innsats. Den tregeste og dyreste."
+      }
+    ],
+    "after": [
+      "De som driver Nessie, velger modellen bak hvert nivå og hvor mye den tenker. Når de endrer den, bruker agentene den nye modellen fra neste kjøring.",
+      "En agent kan settes til å tenke mer eller mindre enn nivået tilsier. Se <thinking>Tenkning</thinking>.",
+      "Et nivå som viser <strong>Ikke tilbudt her.</strong> kan ikke velges: ingen modell er satt opp for det der teamets modeller kjører, eller en administrator har slått det av."
+    ]
+  },
+  "prices": {
+    "title": "Hva et nivå koster",
+    "text": [
+      "Arbeid med organisasjonens modeller betales med kreditter. Et høyere nivå koster mer for det samme arbeidet.",
+      "Sammenlign nivåene etter anslaget på hver rad: hvor mange svar eller lengre oppgaver et fast antall kreditter kjøper. Det regnes ut fra dagens modellpriser, så det er et veiledende anslag og ikke et tilbud. Et nivå uten publisert pris viser ikke noe anslag.",
+      "Siden lister ikke priser for hver modell. For å kjøpe kreditter, sjekke saldoen eller se hva som er belastet, åpner du <strong>Admin</strong> → <strong>Kreditter og betaling</strong>; se <billing>Kreditter og betaling</billing>."
+    ],
+    "after": [
+      "Kjøring i én region legger til i prisen, som neste avsnitt forklarer. En KI-plan du selv har, eller en modell på din egen maskin, bruker ikke organisasjonens kreditter."
+    ]
+  },
+  "residency": {
+    "title": "Hvor modellene kjører",
+    "text": [
+      "Eiere og administratorer i organisasjonen velger hvor forespørsler til KI-modeller behandles. Det endrer ikke hvor Nessie lagrer dokumentene eller samtalene dine."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>KI-modeller</strong>.",
+      "Under <strong>Hvor modellene kjører</strong> velger du <strong>Hvor som helst</strong>, <strong>Bare USA</strong> eller <strong>Bare Den europeiske union</strong>. Hvert kort viser prisen og modellene det kjører.",
+      "Les dialogen, som lister hva som endres, og bekreft deretter med knappen som nevner stedet."
+    ],
+    "items": [
+      "<strong>Hvor som helst</strong>: hver leverandør behandler en forespørsel i den regionen av sine regioner den velger, til <strong>Standardpris</strong>. Det gjelder til noen velger noe annet. Det inkluderer ikke Kina: Nessie tilbyr ingen modeller fra kinesiske leverandører.",
+      "<strong>Bare USA</strong> eller <strong>Bare Den europeiske union</strong>: hver forespørsel behandles der. Et team som kjører i én region, koster 10 % mer enn Hvor som helst. Modelleverandørene tar dette, og det går til dem, ikke til Nessie.",
+      "<strong>Ikke tilgjengelig</strong>: ingen modeller er satt opp for det stedet i din Nessie, så det kan ikke velges. Spør dem som driver den."
+    ],
+    "after": [
+      "Hver agent endres ved neste kjøring. Kjøringer som allerede pågår, fullføres der de startet. Et nivå kan kjøre på en annen modell på ett sted enn på et annet, fordi en modell bare tilbys der leverandøren kan behandle den."
+    ]
+  },
+  "require": {
+    "title": "Krev det for alle team",
+    "text": [
+      "Organisasjonens sted er bare en standard, med mindre du krever det."
+    ],
+    "steps": [
+      "Slå på <strong>Krev disse innstillingene for alle team</strong>. Dialogen sier hvor mange team som flyttes.",
+      "Bekreft. Hvert team kjører nå på organisasjonens sted med organisasjonens nivåinnstillinger, og ingen team kan endre dem."
+    ],
+    "after": [
+      "Når bryteren er av, kan et team kjøre et annet sted og gjøre nivåene strengere. For å velge for ett team bytter du til det teamet og velger under <strong>Hvor modellene kjører for</strong> og teamets navn <strong>Følg organisasjonen</strong> eller ett av de tre stedene. Eiere og administratorer i organisasjonen og teamets egne eiere og administratorer kan gjøre dette. Når du slår bryteren av igjen, får hvert team tilbake det det valgte før."
+    ]
+  },
+  "access": {
+    "title": "Hvem kan velge et nivå",
+    "text": [
+      "Hvert nivå er åpent for <strong>Alle</strong>, for <strong>Bare administratorer</strong> eller for <strong>Ingen</strong>. Dette bestemmer hvem som kan velge nivået for en agent, ikke hvem som kan snakke med agenten."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>KI-modeller</strong> og gå til <strong>Nivåer folk kan velge mellom</strong>.",
+      "Helt til høyre på et nivås rad velger du hvem som kan bruke det. Kolonnen <strong>Organisasjon</strong> dekker alle team. Kolonnen med teamets navn dekker bare det teamet.",
+      "Hvis agenter allerede bruker et nivå du satte til <strong>Ingen</strong>, les dialogen, som sier hvor mange og hvilke nivåer de vil kjøre på, og bekreft deretter."
+    ],
+    "after": [
+      "Et team kan gjøre et nivå strengere enn organisasjonen, aldri mildere. Minst ett nivå må være tilgjengelig. Administratorer her er organisasjonens eiere og administratorer og teamets egne eiere og administratorer.",
+      "En agent på et nivå som blir <strong>Bare administratorer</strong>, beholder det. En agent på et nivå som blir <strong>Ingen</strong>, kjører på nærmeste nivå under som fortsatt tilbys, eller det laveste over, og går tilbake til lagret nivå når det tilbys igjen."
+    ]
+  },
+  "ownComputers": {
+    "title": "KI på folks egne maskiner",
+    "text": [
+      "Folk kan kjøre agenter på en modell som er vert på deres egen maskin, eller på Codex eller Claude Code installert der. Eiere og administratorer i organisasjonen bestemmer om dette er tillatt, under <strong>Admin</strong> → <strong>KI-modeller</strong> under <strong>KI på folks egne maskiner</strong>.",
+      "Å tillate det velger ingen maskin eller modell for noen. Se <localModels>KI-modeller på dine egne maskiner</localModels> for hvordan du slår det på, låser det for alle team og kobler til en maskin."
+    ]
+  },
+  "personalPlan": {
+    "title": "Bruk din egen KI-plan",
+    "steps": [
+      "Åpne <strong>Dine innstillinger</strong> → <strong>Tilkoblede kontoer</strong> → <strong>KI-inferensleverandør</strong>.",
+      "Under <strong>Personlige modellabonnement</strong> trykker du på <strong>Koble</strong>-knappen for leverandøren din, limer nøkkelen inn i <strong>Abonnementsnøkkel</strong> og trykker <strong>Koble til abonnement</strong>.",
+      "Åpne agenten, gå til <strong>Modell</strong> og kjør den på din egen modell under <strong>Flere alternativer</strong>."
+    ],
+    "after": [
+      "Tilkoblingen din forblir privat. Andre kan bruke en agent du har tildelt dem, eller bytte modellen til den agenten, men de kan ikke administrere eller bruke tilkoblingen din på nytt. Hvis du kobler fra et abonnement, stopper agenter som er satt til å kjøre på det, til du kobler til igjen eller velger en annen modell.",
+      "En ChatGPT-plan kobles i stedet til gjennom Nessie Computer; se <chatgpt>Koble til en ChatGPT-plan</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Dikter med en modell på enheten din",
+    "text": [
+      "På fanen <strong>Tale og lyd</strong> gjør <strong>Lokal diktering på engelsk</strong> tale til tekst på din egen enhet, uten bruksavgift. Disse innstillingene gjelder den enheten og endrer ikke teamets modeller."
+    ],
+    "steps": [
+      "Åpne Nessies app på enheten, deretter <strong>Admin</strong> → <strong>KI-modeller</strong> → <strong>Tale og lyd</strong>.",
+      "Trykk <strong>Last ned gratis modell</strong>. Nedlastingen er 663 MB og krever minst 2 GB ledig plass.",
+      "Når siden sier at engelsk diktering er klar, trykker du på mikrofonen i en samtale, snakker og kontrollerer teksten før du sender."
+    ],
+    "after": [
+      "Lokal diktering krever en 64-biters enhet med minst 8 GB minne. En nettleser kan ikke laste ned modellen. Mer om skrivebordsappene og telefonappene finner du under <dictation>Lokal diktering på engelsk</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Nivå",
+        "meaning": "Det du velger for en agent i stedet for en modell. Det finnes opptil seks, fra Lav til Ultra."
+      },
+      {
+        "term": "Kjører på",
+        "meaning": "Modellen som svarer for et nivå i teamet ditt."
+      },
+      {
+        "term": "Følg organisasjonen",
+        "meaning": "Teamet bruker organisasjonens sted og endres når det gjør det."
+      },
+      {
+        "term": "Påkrevd av organisasjonen",
+        "meaning": "En eier eller administrator i organisasjonen har satt stedet for alle team."
+      },
+      {
+        "term": "En persons egen modell",
+        "meaning": "En modell på noens maskin, eller en KI-plan de betaler for selv. Organisasjonen velger den ikke og betaler ikke for den."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Hvor modellene kjører, gjelder modellene organisasjonen din betaler for. Det stopper ikke en modell på en persons egen maskin.",
+      "For å endre innstillingene til et annet team, bytt til det teamet først."
+    ]
+  }
+}

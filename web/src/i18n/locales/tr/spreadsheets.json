@@ -30,15 +30,44 @@
         "Spreadsheet’i sütun türleri olan bir liste olarak kullanmak için <strong>Bundan tablo oluştur</strong>’u seçin. Son kaydedilen sürümünün ayrı bir kopyasıyla çalışmak için <tables>onu Tablolar’a aktarın</tables>."
       ]
     },
+    "openFile": {
+      "title": "Belgeler içinde zaten bulunan bir dosyayı açın",
+      "text": [
+        ".xlsx, .csv veya .tsv, bir spreadsheet yerine Belgeler'de dosya olarak bulunabilir; örneğin bir sohbetten kaydedilmiş bir dosya gibi. Orada okuyabilir ve değiştirmek için bunu bir spreadsheet'e dönüştürebilirsiniz."
+      ],
+      "steps": [
+        "Dosyanın menüsünü açın veya dosyanın kendisini açın.",
+        "<strong>Spreadsheet olarak aç</strong> seçeneğini seçin. Nessie dosyayı okur ve aynı klasörde yeni bir spreadsheet açar."
+      ],
+      "after": [
+        "Özgün dosya olduğu yerde, değiştirilmeden kalır. Bu, bilgisayarınızdan bir dosya getirmekten farklıdır: o, hemen bir spreadsheet oluşturur. Bir klasör için dosya seçmek üzere klasörün boş bir yerine sağ tıklayın ve <strong>Bir .xlsx, .csv veya .tsv dosyasından</strong> seçeneğini seçin.",
+        "Klasörü düzenleyebilmeniz gerekir. Eski bir .xls dosyasında bu seçenek soluk görünür: dosyayı .xlsx olarak kaydedip o dosyayı yükleyin."
+      ]
+    },
     "edit": {
       "title": "Izgarada çalışın",
       "items": [
         "<strong>Formüller ve biçimlendirme.</strong> Formüller, sayı biçimleri, yazı tipleri, renkler, kenarlıklar, dondurulmuş satırlar ve sütunlar ile bir spreadsheet’teki birden fazla sayfa hepsi çalışır. <strong>Biçim</strong>, biçimlendirme araç çubuğunu gösterir ya da gizler.",
         "<strong>Sıralama.</strong> Bir aralık seçin ve <strong>Sırala…</strong>’ya basın. Bir ya da daha fazla sütuna göre sıralayın ve başlıkları üstte tutmak için <strong>Verilerin başlık satırı var</strong>’ı işaretleyin.",
-        "<strong>Filtre.</strong> <strong>Filtre</strong>, her sütuna bir filtre ekler. İşaretlediğiniz değerlere göre ya da <strong>Büyüktür</strong> ya da <strong>Metin içerir</strong> gibi bir koşula göre filtreleyin. ızgaranın üstündeki şerit, kullanımda olan filtreleri listeler; <strong>Tümünü temizle</strong> bunları kaldırır.",
+        "<strong>Filtre.</strong> <strong>Filtre</strong> her sütuna bir filtre ekler. İşaretlediğiniz değerlere göre veya <strong>Büyüktür</strong> ya da <strong>Metin içerir</strong> gibi bir koşula göre filtreleyin. Izgaranın üstündeki şerit kullanılan filtreleri listeler; <strong>Tümünü temizle</strong> bunları kaldırır. Değerler değiştikten sonra satırları filtrelerle yeniden denetlemek için <strong>Yeniden uygula</strong> seçeneğini seçin.",
         "<strong>Bul &amp; değiştir.</strong> Bu sayfada, tüm sayfalarda ya da bir aralıkta arayın; büyük/küçük harfi eşleştirme, tam hücreleri eşleştirme, formüllerin içinde arama ya da düzenli ifadeler kullanma seçenekleriyle.",
         "<strong>Tam ekran.</strong> Pencereyi ızgarayla doldurur.",
         "<strong>Telefonda ya da tablette.</strong> Uygulamalarda bir hücreyi seçmek için ona dokunun, düzenlemek için yeniden dokunun. Aralık seçmek için yuvarlak tutamaçları sürükleyin; satırın ya da sütunun tamamı için başlığına dokunun. Formül yazarken bir hücreye dokunmak o hücrenin adresini ekler. Bir sütunun genişliğini değiştirmek için sütunu seçin ve başlığındaki tutamacı sürükleyin."
+      ]
+    },
+    "formulas": {
+      "title": "Formüller ve birden çok sayfa kullanın",
+      "text": [
+        "Bir hücreye veya ızgaranın üstündeki formül çubuğuna = ile başlayan bir formül yazın. Formül, diğer sayfalardaki hücrelere başvurabilir."
+      ],
+      "items": [
+        "<strong>Tarayıcıda.</strong> Alttaki sekmeler sayfalardır. Yeni bir sayfa eklemek için artı düğmesini kullanın ve adını değiştirmek için bir sekmeye çift tıklayın.",
+        "Bir sekmeye sağ tıklayın veya okuna basın; sayfayı sola veya sağa taşıyabilir, yeniden adlandırabilir, rengini değiştirebilir, kopyalayabilir, gizleyebilir ya da silebilirsiniz. Görünen son sayfa gizlenemez veya silinemez.",
+        "Artı düğmesinin yanındaki sayfa listesi düğmesi her sayfayı listeler. Yeniden göstermek için orada gizli bir sayfa seçin.",
+        "<strong>Uygulamalarda.</strong> Izgaranın altındaki <strong>Sayfalar</strong> bölümünde <strong>Sayfa ekle</strong>, <strong>Yeniden adlandır…</strong>, <strong>Kopyala</strong>, <strong>Sekme rengi</strong>, <strong>Sola taşı</strong>, <strong>Sağa taşı</strong>, <strong>Gizle</strong>, <strong>Göster</strong> ve <strong>Sil</strong> bulunur."
+      ],
+      "after": [
+        "Uygulamalar formülleri kendileri hesaplamaz. Orada yazdığınız formül, Nessie sonucu geri gönderene kadar yazdığınız haliyle görünür; bu nedenle çevrim dışıyken öyle kalır."
       ]
     },
     "together": {

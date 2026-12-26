@@ -9,9 +9,9 @@
     "title": "Mistä ne löytyvät",
     "items": [
       "<strong>Projektit</strong> päänavigoinnissa listaa tiimisi projektit. Laajenna yksi päästäksesi sen <strong>Yleiskatsaukseen</strong>, <strong>Tauluihin</strong>, <strong>Dokumentteihin</strong>, <strong>Kojelautoihin</strong> ja <strong>Asetuksiin</strong>.",
-      "<strong>Selaa kaikkia projekteja</strong> luettelon alla näyttää nykyisen tiimisi projektit, mukaan lukien julkiset projektit, joihin et ole liittynyt.",
+      "<strong>Selaa kaikkia projekteja</strong> luettelon alla avaa sivun <strong>Kaikki projektit</strong>. Se näyttää nykyisen tiimisi julkiset projektit, myös ne, joihin et ole liittynyt, sekä projektit, joissa olet. Suojattuja projekteja, joihin et kuulu, ei listata, ellet ole organisaation omistaja tai ylläpitäjä.",
       "<strong>Uusi projekti</strong> luettelon alla ja <strong>Luo uusi</strong> → <strong>Projekti</strong> aloittavat uuden.",
-      "Käytä puhelimessa laajennettua projektia <strong>Projektit</strong> -kohdassa sen osion valitsemiseen."
+      "Puhelimella valitse projektin osio laajennetusta projektista kohdassa <strong>Projektit</strong>; katso <phone>Taulut ja projektit puhelimella</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Toisen tiimin kanssa jaetut projektit",
     "text": [
-      "Kun projektin taulu on jaettu toisen tiimin kanssa, tiimin pieni kuva näkyy projektin nimen vieressä luetteloissa ja projektin yläosassa. Saamassasi taulussa näkyy sen tiimin kuva, jolta taulu tuli."
+      "Kun projektin taulu jaetaan toiselle tiimille, sen tiimin pieni kuva näkyy projektin nimen vieressä listoissa ja projektin yläreunassa. Vastaanottamasi taulu näyttää sen tiimin kuvan, josta se tuli. Jakaminen on ihmisen tarkoituksellinen teko; katso <share>Jaa taulu toiselle tiimille</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Nimi, kuvaus ja kuva",
     "text": [
-      "Muuta <strong>Asetukset</strong> → <strong>Yleiset</strong> -kohdassa projektin <strong>nimi</strong>, <strong>Kuvaus</strong> tai <strong>Projektin kuva</strong>. Valitse emoji tai lähetä kuva. Muutokset tallentuvat sitä mukaa, kun teet niitä."
+      "Muuta projektin <strong>Nimi</strong>, <strong>Kuvaus</strong> tai <strong>Projektin kuva</strong> kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong>. Projektin rivin valikko kohdassa <strong>Projektit</strong> avaa saman sivun kohdalla <strong>Projektin asetukset</strong>. Muutokset tallentuvat, kun teet ne."
+    ],
+    "steps": [
+      "Avaa projektin <strong>Asetukset</strong> → <strong>Yleiset</strong>.",
+      "Jos haluat nimetä sen uudelleen, kirjoita uusi <strong>Nimi</strong>.",
+      "Jos haluat emojin kuvaksi, valitse <strong>Valitse emoji</strong> tai <strong>Vaihda emoji</strong>, jos sillä on jo emoji, ja valitse yksi.",
+      "Valokuvaa varten valitse <strong>Lataa kuva</strong> tai <strong>Vaihda kuva</strong>. Vedä kuva paikalleen, zoomaa liukusäätimellä ja valitse <strong>Käytä kuvaa</strong>."
+    ],
+    "after": [
+      "Projektilla on joko emoji tai valokuva, ei kumpaakin: toisen valitseminen korvaa toisen. Valokuvat voivat olla PNG- tai JPG-tiedostoja, ja neliön muotoiset kuvat toimivat parhaiten."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Tarkistus julkaistussa ympäristössä",
-    "text": "Valitse projektin asetuksista julkaistu HTTPS-sivusto ja halutessasi tiimin testitaulu. Tehtävä pysyy avoinna, kunnes tarkistukset onnistuvat."
+    "text": [
+      "Live-tarkistus pitää tiketin poissa kohdasta Valmis, kunnes tarkistus julkaistua sivustoa vastaan on mennyt läpi. Yhdistetty muutos on siis valmis vasta, kun se toimii siellä, missä ihmiset sitä käyttävät."
+    ],
+    "steps": [
+      "Avaa projektin <strong>Asetukset</strong> → <strong>Live-tarkistus</strong>.",
+      "Kohdassa <strong>Julkaistu sivusto</strong> kirjoita julkaistun API:n HTTPS-osoite. Sen on kerrottava, mitä versiota se ajaa.",
+      "Jos tarkistukset luovat tikettejä, valitse <strong>Testiprojekti (valinnainen)</strong> ja <strong>Testitaulu</strong>.",
+      "Täytä <strong>Forgejo-repositorio</strong> vain, jos haluat kirjata Forgejo-yhdistämiset käsin.",
+      "Valitse <strong>Tallenna</strong>."
+    ],
+    "after": [
+      "Jotta voit tallentaa nämä asetukset, sinun on oltava tiimin omistaja tai ylläpitäjä, joka voi myös muuttaa projektia. Kun ensimmäinen sivusto on tallennettu, projekti vaatii live-tarkistuksen. <strong>Tyhjennä kohde</strong> poistaa sivuston, ja tiketit, jotka vaativat tarkistuksen, odottavat, kunnes asetat uuden."
+    ]
   },
   "qualityReadiness": {
     "title": "Ohjelmiston seurattavuuden puutteet ja kehityssignaalit",
     "text": [
       "Ohjelmistoprojekteissa <strong>Yleiskatsaus</strong> näyttää neljä rauhallista toimintakorttia, kun jokin vaatii huomiota — <strong>Vaatii toimiasi</strong>, <strong>Reaaliaikainen kehityspulssi</strong>, <strong>Asiakas- ja tuotantopaine</strong> ja <strong>Agentin toistuvat virheet</strong> (yhden napsautuksen toiminnoilla <strong>Merkitse pidetyksi</strong> ja <strong>Poista käytöstä</strong>) — sekä puuttuvat seurantatarkistukset virheenseurannasta, kaatumisraporteista (kuten Sentry), palvelinvalvonnasta, tuoteanalytiikasta tai asiakaspalautteesta, live-tarkistuskohteesta ja <code>development.md</code>-tiedostosta. Jokainen rivi avaa suoraan asetukset.",
       "Valitse <strong>Ei tarvita</strong> kohteelle, joka ei koske projektia, tai piilota tarkistukset muissa kuin ohjelmistoprojekteissa. Palauta piilotettuja kohteita tai ota tarkistukset käyttöön uudessa projektissa kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong>. Katso koko käsikirja-, retro- ja MCP-opas sivulta <cto>CTO ja kehitys</cto>."
+    ]
+  },
+  "star": {
+    "title": "Merkitse projekti tähdellä",
+    "text": [
+      "Tähdet pitävät eniten käyttämäsi projektit <strong>Projektit</strong>-listan yläreunassa. Tähdet ovat sinun omiasi; ne eivät muuta sitä, mitä muut näkevät."
+    ],
+    "steps": [
+      "Valitse <strong>Projektit</strong>-kohdassa projektin rivin tähti. Puhelin- ja tablet-sovelluksissa avaa rivin valikko ja lisää projekti sieltä kohtaan <strong>Tähditty</strong>.",
+      "Projekti siirtyy kohtaan <strong>Tähditty</strong> muiden projektien yläpuolelle.",
+      "Poistaaksesi tähden avaa projektin rivin valikko kohdassa <strong>Tähditty</strong> ja valitse poistaminen kohdasta <strong>Tähditty</strong>."
+    ],
+    "after": [
+      "Arkistoidulla projektilla ei ole tähteä."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Kutsu vieras projektiin",
+    "text": [
+      "Vieras on joku tiimin ulkopuolelta, joka työskentelee vain valitsemissasi projekteissa. Tiimin omistajat ja ylläpitäjät voivat kutsua vieraan projektista; <guests>Kutsu vieras valittuihin projekteihin</guests> kertoo, mitä vieras näkee."
+    ],
+    "steps": [
+      "Avaa projektin <strong>Asetukset</strong> → <strong>Ihmiset</strong> ja valitse <strong>Kutsu vieras</strong>.",
+      "Kirjoita hänen sähköpostiosoitteensa, tarkista, että oikeat projektit ovat valittuina, ja valitse <strong>Lähetä kutsu</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Jaa tietokone projektille",
+    "text": [
+      "Nessie Computerilla yhdistetty tietokone voidaan jakaa projektille, jotta sen jäsenet voivat käyttää sitä projektin töihin. <computers>Nessie Computer</computers> kertoo, miten tietokone yhdistetään."
+    ],
+    "steps": [
+      "Avaa projektin <strong>Asetukset</strong> → <strong>Tietokoneet</strong> ja valitse <strong>Jaa kone</strong>.",
+      "Valitse yksi yhdistämistäsi tietokoneista. Se aukeaa välilehdelle <strong>Ihmiset</strong>. Tietokoneelle, jonka joku muu on jakanut sinulle ylläpitäjänä, valitse <strong>Kaikki tietokoneet</strong> ja avaa se sieltä.",
+      "Kohdassa <strong>Projektit</strong> valitse projekti kohdasta <strong>Valitse projekti</strong> ja sitten <strong>Lisää projekti</strong>."
+    ],
+    "after": [
+      "Tietokoneen jakaminen projektille antaa myös tiimin ylläpitäjille oikeuden hallita sitä. Lopettaaksesi valitse saman välilehden projektin vierestä <strong>Poista</strong>."
+    ]
+  },
+  "liveEvals": {
+    "title": "Lisää live-tarkistus tikettiin",
+    "steps": [
+      "Avaa tiketti ja etsi <strong>Tarkistuskohdat</strong>.",
+      "Kirjoita tarkistus kohtaan <strong>Uusi tarkistuskohta</strong>.",
+      "Valitse <strong>Tarkistuskohdan menetelmä</strong>.",
+      "Valitse <strong>Lisää tarkistuskohta</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Tarkistuslista",
+        "meaning": "Tavallinen tarkistuskohta, jonka ihminen tai agentti rastittaa. Se ei ole live-tarkistus."
+      },
+      {
+        "term": "HTTPS-vastaus",
+        "meaning": "Nessie pyytää julkaistulta sivustolta osoitetta <strong>Pyynnön polku</strong> ja etsii onnistuneesta vastauksesta tekstin <strong>Odotettu vastausteksti</strong>."
+      },
+      {
+        "term": "Luo ja arkistoi hiekkalaatikkotiketti",
+        "meaning": "Nessie luo testitaululle luonnostiketin julkaistun sivuston kautta, lukee sen ja arkistoi sen. Tämä toimii vain, kun julkaistu sivusto on sama Nessie, jossa työskentelet."
+      },
+      {
+        "term": "Havaittu kulku",
+        "meaning": "Joku muu kuin muutoksen kirjoittaja kokeilee sitä ja kirjaa, mitä tapahtui. Kohdassa <strong>Mahdollisesti estynyt vaihe</strong> voit kertoa, että se saattaa <strong>Tarvita ihmisen napsautuksen</strong>, <strong>Tarvita laitteen</strong> tai <strong>Tarvita ulkoisen tilin tai avaimen</strong>."
+      }
+    ],
+    "after": [
+      "Kuka tahansa, joka voi muuttaa projektia, voi lisätä live-tarkistuksen. Sen muuttaminen tai poistaminen kuuluu tiimin omistajille ja ylläpitäjille. Tiketti, joka on jo kohdassa Valmis, on avattava uudelleen ensin. Live-tarkistus vaatii tiketiltä vahvistuksen jo ennen kuin projektilla on julkaistu sivusto."
+    ]
+  },
+  "liveResults": {
+    "title": "Aja tarkistus ja lue tulos",
+    "text": [
+      "Tiketin <strong>Live-tarkistus</strong>-ruutu näyttää tilan, julkaistun sivuston, yhdistetyt ja julkaistut commitit sekä kunkin tarkistuksen tuloksen."
+    ],
+    "steps": [
+      "Odota, että julkaistu sivusto tarjoaa yhdistetyn muutoksen, ja valitse sitten <strong>Tarkista uudelleen</strong>. Kuka tahansa, joka voi muokata tikettiä, voi tehdä tämän.",
+      "Havaitun kulun kohdalla valitse tulos, kirjoita <strong>Havaittu tulos</strong> ja valitse <strong>Tallenna tulos</strong>. Tiimin omistajat ja ylläpitäjät sekä määrätty testiagentti voivat tallentaa sen.",
+      "Jos vaihe on estynyt, tee se itse, valitse <strong>Tarkista uudelleen</strong> ja kirjaa uusi tulos."
+    ],
+    "terms": [
+      {
+        "term": "Määritä vahvistus",
+        "meaning": "Projektilla ei ole vielä julkaistua sivustoa. Tiketti pysyy poissa kohdasta Valmis."
+      },
+      {
+        "term": "Odotetaan julkaisua",
+        "meaning": "Sivusto ei vielä tarjoa yhdistettyä muutosta."
+      },
+      {
+        "term": "Odottaa live-vahvistusta",
+        "meaning": "Julkaistu versio on vahvistettu. Live-tarkistuskohtien pitää vielä mennä läpi."
+      },
+      {
+        "term": "Live-tarkistus epäonnistui",
+        "meaning": "Tiketti on palautunut kohtaan Työn alla. Lue virhe ennen kuin valmistelet korjauksen."
+      },
+      {
+        "term": "Live-estetty",
+        "meaning": "Joku joutuu suorittamaan vaiheen. Tiketti pysyy poissa kohdasta Valmis."
+      },
+      {
+        "term": "Vahvistettu live",
+        "meaning": "Tarkistukset menivät läpi, ja tiketin voi siirtää kohtaan Valmis."
+      }
+    ],
+    "after": [
+      "Tiimin omistajat ja ylläpitäjät näkevät tiketillä myös <strong>Yhdistämisen tiedot ja testaaja</strong>. Siellä he valitsevat <strong>Kirjoittaja-agentin</strong> ja <strong>Riippumattoman testaaja-agentin</strong> ja sitten <strong>Määritä testaaja</strong>. Agentti, joka kirjoitti muutoksen, ei voi testata sitä.",
+      "Tiketille, jonka työtä ei toimitettu yhdistetyn repositorion kautta, ja projektille, jolla on asetettu Forgejo-repositorio, he voivat myös syöttää kentät <strong>Yhdistetty Forgejo-pull-pyyntö</strong> ja koko <strong>Yhdistetty commit</strong> ja valita <strong>Tallenna yhdistäminen</strong>. Tiketti näyttää, kuka sen kirjasi, ja sanoo <strong>Yhdistämistä ei ole vahvistettu isännän kanssa</strong>."
     ]
   }
 }

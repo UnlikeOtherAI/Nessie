@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se tibda kanal għal xogħol f’Juniper Studio, studio tad-disinn fittizju, iżżid żewġ kollegi fih, tagħmel konverżazzjoni qasira hemmhekk u ċċempelhom. Fl-aħħar, il-kanal ikollu l-messaġġ tiegħek b’tweġiba f’thread, tkun bagħtet messaġġ dirett, u tkun bdiet sejħa."
+    ],
+    "items": [
+      "Tim b’żewġ kollegi, hawnhekk Sam u Priya, li aċċettaw l-inviti tagħhom. Ara <firstTeam>Waqqaf it-tim tiegħek u għarraf lin-nies</firstTeam>.",
+      "Tim li s-sejħiet tiegħu jużaw Jitsi, li ma teħtieġ l-ebda kont. Sid jew amministratur tal-organizzazzjoni jagħżlu taħt <strong>Sejħiet</strong> fil-paġna tat-tim. Ara <callService>Agħżel is-servizz tas-sejħiet</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Oħloq il-kanal",
+    "steps": [
+      "Iftaħ <strong>Kanali</strong> fil-kolonna tax-xellug. Ħdejn <strong>Kanali kondiviżi</strong>, agħfas is-sinjal +, <strong>Oħloq kanal</strong>. It-tieqa <strong>Oħloq kanal</strong> tiftaħ.",
+      "F’<strong>Isem</strong>, ikteb <strong>client-website</strong>, ħalli <strong>Viżibilità</strong> fuq <strong>Pubbliċi</strong> u agħfas <strong>Oħloq kanal</strong>. Il-kanal jiftaħ u int l-ewwel membru tiegħu."
+    ]
+  },
+  "people": {
+    "title": "2. Żid lill-kollegi tiegħek",
+    "steps": [
+      "Fil-header tal-kanal, agħfas <strong>Membri (1)</strong>. <strong>Dettalji</strong> jiftħu fuq <strong>Persuni</strong>.",
+      "Agħfas <strong>Żid persuni</strong>, imbagħad agħfas <strong>Żid</strong> ħdejn Sam u ħdejn Priya."
+    ],
+    "after": [
+      "Agħlaq <strong>Dettalji</strong>. Il-header issa juri tliet membri, u l-kanal jidher fil-lista ta’ Sam u ta’ Priya taħt <strong>Kanali kondiviżi</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Ikteb messaġġ u wieġeb f’thread",
+    "steps": [
+      "Fil-kaxxa tal-messaġġi, ikteb <strong>@</strong> u agħżel Sam, imbagħad ikteb <strong>tista’ tibgħat ir-ritratti l-ġodda għall-paġna ewlenija?</strong> u agħfas Enter. Il-messaġġ tiegħek jidher fil-kanal, u l-imsemmija tiġbed l-attenzjoni ta’ Sam għalih.",
+      "Erġa’ mmarka l-messaġġ tiegħek u agħfas <strong>Wieġeb fil-ħajt</strong>. Il-panew <strong>Ħajt</strong> jiftaħ ħdejn il-kanal.",
+      "Ikteb <strong>Iridhom sal-Ġimgħa.</strong> fil-panew u agħfas Enter. Barra taħt l-ewwel messaġġ tiegħek tgħid li hemm tweġiba waħda."
+    ],
+    "after": [
+      "Thread iżomm is-segwitu mal-mistoqsija, sabiex il-kanal jibqa’ faċli biex jinqara."
+    ]
+  },
+  "direct": {
+    "title": "4. Ibgħat messaġġ dirett",
+    "steps": [
+      "Ħdejn <strong>Messaġġi diretti</strong>, agħfas is-sinjal +, <strong>Ibda chat ġdida</strong>. Il-paġna <strong>Messaġġ ġdid</strong> tiftaħ.",
+      "F’<strong>Lil</strong>, fittex lil Priya u agħżilha. Ikteb <strong>Tista’ tħares lejn il-kuluri qabel Sam jibgħat ir-ritratti?</strong> u agħfas Enter. Il-konverżazzjoni tidher taħt <strong>Messaġġi diretti</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Ibda sejħa",
+    "steps": [
+      "Erġa’ iftaħ <strong>client-website</strong> u agħfas <strong>Ibda sejħa</strong> fil-header. It-tieqa <strong>Sejħa bdiet</strong> tiftaħ, u Sam u Priya jiġu msejħa.",
+      "Agħfas <strong>Ingħaqad mas-sejħa</strong> biex tiftaħ il-laqgħa."
+    ],
+    "after": [
+      "Kull kollega jara tieqa <strong>Sejħa li tidħol</strong> fuq kull skrin ta’ Nessie li jkun miftuħ għandu, u jagħfas <strong>Aċċetta</strong> biex jingħaqad jew <strong>Ċaħad</strong>. It-tieqa <strong>Sejħa bdiet</strong> turi kull tweġiba taħt <strong>Tweġibiet</strong>."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "<strong>client-website</strong> telenka tliet membri u juri l-messaġġ tiegħek bil-thread tiegħu, u l-messaġġ tiegħek lil Priya jinsab taħt <strong>Messaġġi diretti</strong>."
+    ],
+    "items": [
+      "Sam jew Priya ma jidhrux meta żżid persuni: għadhom ma aċċettawx l-invit tagħhom. Ara <pending>Ara min hu fit-tim tiegħek</pending>.",
+      "<strong>Ibda sejħa</strong> tgħid <strong>Żid persuna oħra biex tibda sejħa</strong>: żid xi ħadd fil-kanal l-ewwel.",
+      "Is-sejħa ma tibdiex u titlob li tgħaqqad kont: it-tim tiegħek juża Google Meet jew Microsoft Teams. Agħżel Jitsi, jew <callAccount>għaqqad il-kont</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "X’jiġi wara",
+    "items": [
+      "<firstAgent>Oħloq l-ewwel aġent tiegħek u agħtih xogħol</firstAgent>.",
+      "<settings>Ibdel is-settings ta’ kanal</settings>, bħas-suġġett, min jista’ jarah u min hu fih.",
+      "<respond>Kif jirrispondu l-aġenti</respond> jispjega x’jiġri ladarba aġent ikun fil-kanal.",
+      "<calls>Sejħiet</calls> jkopri s-sejħiet mitlufa u s-servizzi l-oħra tas-sejħa."
+    ]
+  }
+}

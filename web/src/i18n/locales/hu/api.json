@@ -2,7 +2,7 @@
   "what": {
     "heading": "Mi az API",
     "oneApi": "A Nessie HTTP API JSON-t ad vissza. Az itt leírt útvonalakat és kérésformátumokat használd azokhoz az integrációkhoz, amelyek személyként jelentkeznek be.",
-    "versioning": "Az itt leírt HTTP-útvonalak a <code>/api</code> előtagot használják verziószegmens nélkül. A távoli MCP-ügyfelek a <code>POST /mcp</code> útvonalat és annak felderítési dokumentumait használják."
+    "versioning": "A legtöbb útvonal a <code>/api/v1/</code> alatt található, amelyet egy szakaszneve követ, például <code>tasks</code> vagy <code>knowledge</code>. A bejelentkezés, az állapotellenőrzések és a külső szolgáltatások fogadói a <code>/api</code> alatt vannak, verziószegmens nélkül. A távoli MCP-kliensek a <code>POST /mcp</code> címet és annak felfedezési dokumentumait használják."
   },
   "baseUrl": {
     "heading": "Alap URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Hitelesítés",
     "intro": "Minden kérés, a néhány szándékosan nyilvános útvonal kivételével, hozzáférési tokent hordoz a szokásos fejlécben:",
-    "token": "A bejelentkezés után az API rövid élettartamú munkamenet-jogkivonatot ad. Használd ezt bearer hitelesítő adatként, és szükség szerint újítsd meg a munkamenetet. A Nessie <strong>Hozzáférési kulcsok</strong> része titkokat tárol az eszközök és integrációk számára. HTTP API-hozzáféréshez használd az alábbi bejelentkezési folyamatot.",
+    "token": "Az API bejelentkezés után rövid élettartamú munkamenet-tokent ad. Ezt a tokent használja hitelesítő adatként, és szükség szerint frissítse a munkamenetét. Személyes API-kulcs nincs: a program, amely Ön nevében működik, Ön nevében jelentkezik be. A Nessie <strong>Hozzáférési kulcsok</strong> képernyője olyan hitelesítő adatokat tart, amelyeket az ügynökök és eszközök más szolgáltatások eléréséhez használnak. Ehhez az API-hoz nem hoz létre kulcsot. A webhookon keresztüli eseményküldés saját kulcsait használja, ezeket lásd: <hooks>Események küldése a Nessie-ba</hooks>.",
     "getting": {
       "heading": "Token kérése",
       "session": "A <code>POST /api/auth/session</code> munkamenetet hoz létre. Válaszában a hozzáférési token és a hívó azonosítója érkezik, a megújítási token pedig külön, csak HTTP-n elérhető sütiben van beállítva.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Nem munkamenet-tokenek hitelesítő adatai",
-      "body": "Két másik hordozó hitelesítő adat létezik, és egyik sem általános célú kulcs. Egy hangeszköz-hitelesítő adatot csak a hanghívási útvonalakon fogadunk el; egy ügynök-hozzáférési hitelesítő adatot csak az MCP-végponton. Bármely más helyen történő bemutatása <code>403</code> választ eredményez, amely megnevezi a hitelesítő adatot, és nem próbálkozunk vele gyengébb munkamenetként — az ügynök hitelesítő adatának kiadásáról lásd: <mcp>MCP és csatlakoztatott eszközök</mcp>."
+      "body": "A hangeszköz-hitelesítő adatok és az ügynök-hozzáférési hitelesítő adatok szintén bearer hitelesítő adatok, és egyik sem általános célú kulcs. A hangeszköz-hitelesítő adatot csak a hanghívás-útvonalakon fogadják el; az ügynök-hozzáférési hitelesítő adatot csak az MCP-végponton. Bármelyik máshol történő bemutatása <code>403</code> hibával utasítódik el, a hitelesítő adatot megnevezve, és nem próbálják gyengébb munkamenetként. Az ügynök hitelesítő adatának kiadásáról lásd: <mcp>MCP és csatlakoztatott eszközök</mcp>. A webhookoknak saját kulcsaik vannak, amelyek csak a <hooks>fogadócímeiken</hooks> működnek."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Család",
       "prefix": "Előtag",
-      "covers": "Mit fed le"
+      "covers": "Mit fed le",
+      "who": "Ki hívhatja"
     },
     "rows": {
       "agents": {
         "covers": "Az ügynök-definíciók, csatornakötéseik, beszélgetéseik, teendőik és állapotuk.",
-        "family": "Ügynökök"
+        "family": "Ügynökök",
+        "who": "Tagok, azoknak az ügynököknek, amelyeket láthatnak. A módosítás attól függ, milyen jogai vannak az ügynök felett."
       },
       "approvals": {
         "covers": "Azoknak a műveleteknek a sora, amelyeket egy ügynök nem tehet meg egyedül, és az egyetlen hívás, amely ezeket lezárja.",
-        "family": "Jóváhagyások"
+        "family": "Jóváhagyások",
+        "who": "Azok a tagok, akik dönthetnek a kérésről."
       },
       "audit": {
-        "covers": "A szervezet hash-láncolt naplóhalmaza ellenőrző végponttal. Tulajdonosok és adminisztrátorok.",
-        "family": "Audit"
+        "covers": "A szervezet hash-láncolt auditnaplója, ellenőrző végponttal.",
+        "family": "Audit",
+        "who": "Szervezettulajdonosok és rendszergazdák."
       },
       "auth": {
         "covers": "Bejelentkezés, megújítás, kijelentkezés, az aktuális identitás, és egy személy saját munkamenetei.",
-        "family": "Hitelesítés"
+        "family": "Hitelesítés",
+        "who": "A bejelentkezési útvonalak nyitottak. A többi az Ön saját bejelentkezésével működik."
       },
       "calls": {
         "covers": "Csatornán belüli hívás, valamint a hangasszisztens munkamenete, átirata és eszköztokenjei.",
-        "family": "Hívások és hang"
+        "family": "Hívások és hang",
+        "who": "Tagok, azoknak a csatornáknak, amelyekben benne vannak."
       },
       "channels": {
         "covers": "A beszélgetési modell: a csatornák szálakat tartalmaznak, a szálak üzeneteket, a válaszok egy gyökér alá ágazódnak.",
-        "family": "Csatornák és szálak"
+        "family": "Csatornák és szálak",
+        "who": "Tagok, azoknak a csatornáknak, amelyeket láthatnak."
       },
       "connectedTools": {
         "covers": "Azok az MCP-szerverek, amelyeket ez a példány hív. Lásd: <mcp>MCP és csatlakoztatott eszközök</mcp>.",
-        "family": "Csatlakoztatott eszközök"
+        "family": "Csatlakoztatott eszközök",
+        "who": "Tagok, azon belül, amit kezelhetnek."
       },
       "cost": {
-        "covers": "Token- és költségelszámolás, költségkeretek és futási idők; külön a kreditek és a feltöltések. Tulajdonosok és adminisztrátorok.",
-        "family": "Költség és használat"
+        "covers": "Token- és költségelszámolás, költségkeretek és futásidők; külön a csomagok, kreditek és feltöltések.",
+        "family": "Költség és használat",
+        "who": "A főkönyv: csak a platformüzemeltetők. Számlázás: bejelentkezett személyek, amennyire a számlázási szolgáltatás engedi."
       },
       "executors": {
         "covers": "A számítógépek, amelyeken az ügynökök dolgoznak, a környezeteik, és a csatorna, amelyen a Nessie Computer csatlakozik.",
-        "family": "Számítógépek"
+        "family": "Számítógépek",
+        "who": "Azok a személyek, akikkel egy számítógép meg van osztva. A Nessie Computer saját hitelesítő adattal csatlakozik."
       },
       "health": {
-        "covers": "Élő állapot és készenlét, mindkettő nyilvános. A <code>/api/health/ready</code> az adatbázist is ellenőrzi.",
-        "family": "Állapot"
+        "covers": "Élő állapot és készenlét. A <code>/api/health/ready</code> az adatbázist is ellenőrzi.",
+        "family": "Állapot",
+        "who": "Bárki."
       },
       "knowledge": {
         "covers": "Verziózott oldalak és fájlok terei, megjegyzésekkel, visszautalásokkal és kereséssel.",
-        "family": "Tudásbázis"
+        "family": "Tudásbázis",
+        "who": "Tagok, azoknak, akikkel meg van osztva."
       },
       "mail": {
         "covers": "Csatlakoztatott postafiókok, ügynök-postafiókok, és az ügynök által egy személynek jóváhagyásra megírt piszkozatok.",
-        "family": "Levelezés"
+        "family": "Levelezés",
+        "who": "A postafiók tulajdonosa és azok, akikkel megosztják."
       },
       "organisation": {
-        "covers": "Bérlő-, csapat- és tagságkezelés, a meghívókat is beleértve.",
-        "family": "Szervezet és csapatok"
+        "covers": "A szervezet, a csapat és a tagság kezelése, beleértve a meghívókat.",
+        "family": "Szervezet és csapatok",
+        "who": "A tagok olvashatnak belőle részeket. A tulajdonosok és rendszergazdák kezelik."
       },
       "projects": {
-        "covers": "Munkakövetés: táblák és oszlopok egy projekt alatt, rajtuk lévő feladatok, és ezek fölötti iterációk.",
-        "family": "Projektek és táblák"
+        "covers": "Munkakövetés: táblák és oszlopok projekt alatt, és az azokon lévő feladatok.",
+        "family": "Projektek és táblák",
+        "who": "Tagok, azoknak a projekteknek, amelyeket megnyithatnak."
       },
       "runs": {
         "covers": "Élő ügynökfutások: megszakítás, folytatás, újraindítás, összekötés számítógéppel.",
-        "family": "Futások"
+        "family": "Futások",
+        "who": "Azok a tagok, akik láthatják a futást. A megállításhoz vagy módosításhoz ahhoz jogosultság kell."
       },
       "search": {
         "covers": "Egyetlen keresés a kiválasztott csapatban: csak azt adja vissza, amit olvashat, és megmondja, mit keresett át.",
-        "family": "Keresés"
+        "family": "Keresés",
+        "who": "Tagok."
       },
       "secrets": {
         "covers": "Csak írható hitelesítőadat-tárolás explicit hozzáférésekkel, és rétegzett konfigurációs értékek.",
-        "family": "Titkok és beállítások"
+        "family": "Titkok és beállítások",
+        "who": "A tagok a saját bejegyzéseikhez. A megosztottakhoz az adott csapat vagy ügynök feletti jog kell."
       },
       "triggers": {
         "covers": "Ütemezések és webhookok, amelyek ügynöki munkát indítanak, a tüzelési előzményeikkel együtt.",
-        "family": "Triggerek"
+        "family": "Triggerek",
+        "who": "Tagok, azoknak a triggereknek, amelyeket láthatnak. A módosításhoz a trigger feletti jog kell."
       },
       "uploads": {
         "covers": "Először töltsön fel egy fájlt, majd kösse a visszaadott azonosítót egy üzenethez.",
-        "family": "Feltöltések"
+        "family": "Feltöltések",
+        "who": "Tagok."
+      },
+      "agentLibrary": {
+        "covers": "Az ügynökbolt, az ügynök-sablonok és azok a készségek, amelyeket az ügynökök használhatnak.",
+        "family": "Ügynökkönyvtár",
+        "who": "Tagok. Egyes módosításokhoz adminisztrátorok vagy platformüzemeltetők kellenek."
+      },
+      "workPlanning": {
+        "covers": "Csatlakoztatott külső táblák, célok, kötegelt feladatkészletek és megosztott táblák.",
+        "family": "Munkatervezés",
+        "who": "Tagok, azoknak a projekteknek, amelyeket megnyithatnak."
+      },
+      "workflows": {
+        "covers": "Munkafolyamat-definíciók, telepítések és futások.",
+        "family": "Munkafolyamatok",
+        "who": "Tagok. Egyes módosításokhoz munkafolyamat-adminisztrációs jog kell."
+      },
+      "events": {
+        "covers": "Egy nevesített esemény közzététele. Lásd: <hooks>Események küldése a Nessie-ba</hooks>.",
+        "family": "Események",
+        "who": "Szervezettulajdonosok és rendszergazdák."
+      },
+      "policy": {
+        "covers": "A szabályzat szabályai és ellenőrzései arról, mi engedélyezett.",
+        "family": "Hozzáférési szabályok",
+        "who": "Szabályok: platformüzemeltetők. Saját hozzáférésének ellenőrzése: tagok."
+      },
+      "receivers": {
+        "covers": "Azok a címek, amelyek más rendszerektől érkező kézbesítéseket fogadnak. Lásd: <hooks>Események küldése a Nessie-ba</hooks>.",
+        "family": "Bejövő webhookok",
+        "who": "Bárki, aki birtokolja a webhook kulcsát, aláírását vagy titkos címét."
+      },
+      "people": {
+        "covers": "Profilok, állapotok, felügyelet és gondoskodás.",
+        "family": "Személyek",
+        "who": "Tagok. Egyes részek csak a személyre, a felügyelőjére vagy egy átnézőre korlátozottak."
+      },
+      "clientWork": {
+        "covers": "Ügyfélbeszélgetések, kapcsolatok, ügyfelek, importok és az Outbox.",
+        "family": "Ügyfelek",
+        "who": "Clients-jogosultságú tagok, amennyire a hozzáférési szabályaik engedik."
+      },
+      "clientChannels": {
+        "covers": "Csatlakoztatott ügyfélcsatornák, weboldali csevegés, weboldali ügynökök és szolgáltató-beállítás.",
+        "family": "Ügyfélcsatornák",
+        "who": "A csatornára jogot birtokló tagok. Egyes beállításokhoz tulajdonos vagy rendszergazda kell."
+      },
+      "crm": {
+        "covers": "CRM-rekordok, profilok, javaslatok és HubSpot-szinkronizálás.",
+        "family": "CRM-szinkronizálás",
+        "who": "Tagok, akiknek hozzáférésük van a rekordokhoz."
+      },
+      "calendars": {
+        "covers": "Nessie-naptárak és csatlakoztatott Google-fiókok.",
+        "family": "Naptárak és Google",
+        "who": "Az a személy, aki a fiókot csatlakoztatta, és azok, akikkel egy naptár meg van osztva."
+      },
+      "phone": {
+        "covers": "Számok, szöveges üzenetek beállítása és hang.",
+        "family": "Telefon és szöveges üzenetek",
+        "who": "Tagok, akik a számra jogosultak. A vásárlás és a beállítás ezen túl is korlátozott."
+      },
+      "finance": {
+        "covers": "Pénzkezelés, számlázás, szállítói számlák, főkönyv, bérszámfejtés és adó.",
+        "family": "Pénzügy",
+        "who": "Akik Pénzügyi hozzáférést kaptak. Minden műveletet a jogosultságaik szerint ellenőriznek."
+      },
+      "tables": {
+        "covers": "Sémák, sorok, mentett nézetek és importok csapat-adatbázisokhoz, ahol engedélyezve van.",
+        "family": "Csapat adattáblák",
+        "who": "Tagok, azokhoz a táblákhoz, amelyeket olvashatnak vagy módosíthatnak."
+      },
+      "models": {
+        "covers": "Szolgáltatók, modellek, útvonalak, szintek, személyes modell-előfizetések és helyi modellek.",
+        "family": "MI-modellek",
+        "who": "Szolgáltatók, modellek és útvonalak: szervezettulajdonosok és rendszergazdák. Előfizetések: mindenki a sajátjához."
+      },
+      "apps": {
+        "covers": "Az alkalmazásbolt, az alkalmazáskapcsolatok, termékek és eszközök.",
+        "family": "Alkalmazások és eszközök",
+        "who": "Tagok a saját kapcsolataikhoz. A megosztott eszközökhöz és jóváhagyásokhoz tulajdonosok vagy rendszergazdák kellenek."
+      },
+      "dashboards": {
+        "covers": "Irányítópultok, widgetek és adatforrásaik.",
+        "family": "Irányítópultok",
+        "who": "Tagok, azokhoz az irányítópultokhoz, amelyeket megosztottak velük."
+      },
+      "devSessions": {
+        "covers": "Kódolási és böngészőmunkamenetek, amelyek egy számítógépen futnak.",
+        "family": "Kódolás és böngészők",
+        "who": "A számítógép tulajdonosa és azok, akikkel meg van osztva."
+      },
+      "platform": {
+        "covers": "Az egész telepítésre kiterjedő műveletek, közlemények és push-beállítás.",
+        "family": "Platform üzemeltetése",
+        "who": "Platformüzemeltetők."
+      },
+      "publicForms": {
+        "covers": "Weboldali ügynök-szkript, hírlevél-feliratkozás, kapcsolati űrlapok és weboldali csevegés.",
+        "family": "Nyilvános weboldal",
+        "who": "Weboldal-látogatók, az egyes útvonalak saját ellenőrzéseinek hatálya alatt."
       }
     },
-    "rights": "A jogosultságokat útvonalanként érvényesítjük, nem családonként. Általánosan: a naplózás, a költségkönyv, a szabályzati szabályok és az inferencia-vezérlősík a szervezet tulajdonosainak és adminisztrátorainak felülete, míg a beszélgetések, projektek, tudásbázis és jóváhagyások minden tag számára nyitottak, és arra szűkülnek, amit az adott tag ténylegesen láthat."
+    "rights": "A jogokat útvonalanként érvényesítik, nem családonként, ezért az utolsó oszlop összefoglaló. A kiválasztott csapat az adatok határa: a bejelentkezett kérés egy csapaton belül működik, és szervezettulajdonosnak lenni nem nyit meg más csapat tartalmait. A platformüzemeltető az a személy, aki a telepítést üzemelteti, ez nem azonos a szervezettulajdonossal."
   },
   "examples": {
     "heading": "Kidolgozott példák",
@@ -208,6 +328,32 @@
       "created": "Egy új üzenet <code>201</code> választ kap:",
       "replay": "Az ugyanazzal az idempotencia-kulccsal érkező újrajátszás a <code>200</code> választ adja az eredeti üzenettel és egy üres <code>pendingAgentInvites</code> tömbbel, mert az első kísérlet már elvégezte azt az értesítést és kézbesítést, amelyet a tömb leír.",
       "refusals": "Érdemes ezen az útvonalon két elutasítást kifejezetten kezelni. A chat hosszkorlátját meghaladó tartalom <code>413 MESSAGE_TOO_LARGE</code>, és a helyes válasz az, hogy a szöveget fájlként töltse fel. Az olyan tartalom, amely szerkezetileg hitelesítő adatnak látszik, <code>422 SECRET_INTERCEPTED</code> — a szerver az üzenet tárolása, kézbesítése vagy naplózása előtt elutasítja, a hitelesítő adat pedig a <code>/api/v1/workflows/secrets</code> helyre tartozik."
+    }
+  },
+  "webhooks": {
+    "heading": "Események küldése a Nessie-ba",
+    "intro": "Háromféleképpen közölhet egy másik rendszerrel a Nessie-val, hogy valami történt. A következő lépés szerint válasszon: üzenetet tesz egy csatornába, elindít egy ügynököt, vagy nevesített eseményt jelez, amelyre bármelyik illeszkedő trigger reagálhat.",
+    "channel": {
+      "heading": "Küldés egy csatornába",
+      "body": "A csatornai webhook egy titkos cím, amely az Ön által küldött tartalmat üzenetként teszi közzé egy csatornában. Nem ébreszt fel ügynököt. A cím maga a hitelesítő adat, ezért tartsa titokban. A csatorna részleteiben hozza létre, a lépésekért pedig olvassa el: <channelDocs>Csatornai webhookok</channelDocs>.",
+      "format": "<code>POST</code> kéréssel küldjön legfeljebb 64 KiB méretű JSON vagy egyszerű szöveges törzset. JSON-ban az üzenetet a <code>text</code>, <code>content</code>, <code>message</code> vagy <code>markdown</code> mezőből olvassa be, opcionális <code>title</code> mezővel; az üzenet legfeljebb 8000 karakter lehet.",
+      "responses": "A kézbesítés <code>200</code> választ ad a <code>duplicate</code>, <code>messageId</code> és <code>ok</code> mezőkkel. Ha ugyanazt az <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> vagy <code>X-GitHub-Delivery</code> értéket ismétli, a válasz <code>duplicate: true</code>, és nem tesz közzé semmit újat. Ismeretlen cím esetén <code>404</code>, archivált vagy törölt csatorna esetén <code>410</code>, üres üzenetnél <code>400</code>, más tartalomtípusnál <code>415</code>, és túl sok kérésnél <code>429</code> (webhookonként percenként 60, küldési címenként percenként 600)."
+    },
+    "trigger": {
+      "heading": "Ügynök indítása a triggerén keresztül",
+      "body": "Egy ügynökön lévő webhook-trigger elindítja az ügynököt, amikor kézbesítés érkezik. A <automations>Ügynök-automatizálás</automations> részben leírtak szerint állítsa be. Két fogadócím van, és egy trigger az egyiket használja.",
+      "key": "Aláírási titok nélküli trigger a közös címet és a saját kulcsát használja. Nyissa meg a triggert, és a <strong>Webhook-végpont</strong> alatt válassza a <strong>Titok létrehozása</strong> lehetőséget. A kulcs csak egyszer jelenik meg. Hitelesítő tokenként küldje, vagy az <code>X-Nessie-Trigger-Key</code> fejlécben:",
+      "signed": "Az aláírási titokkal rendelkező triggernek saját címe van, és sem ott, sem a közös címen nem fogad el kulcsot. Küldje el az <code>X-Nessie-Signature</code> fejlécet a törzs pontos bájtjainak hexadecimális HMAC-SHA256 értékével, az aláírási titokkal. A <code>sha256=</code> előtag megengedett. Aláírási titkot, 16–2048 karakterben, a <code>webhookSigningSecret</code> mezőben adhat meg, amikor a triggert API-n keresztül hozza létre. A Sentry- és a tárolótriggerek ehelyett a szolgáltatójuk saját aláírását ellenőrzik.",
+      "address": "Az itt látható címek, amelyek <code>/api/triggers</code>-szel kezdődnek, az API-kiszolgálón találhatók. Nem a <code>/api/v1</code> alatt vannak.",
+      "accepted": "A törzsnek JSON-nak kell lennie. A kézbesítés sorba kerül, és az ügynök indulása előtt <code>202</code> választ kap:",
+      "dedupe": "Hogy egy újrapróbálkozás ne fusson le kétszer, küldje ugyanazt az értéket az <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> vagy <code>X-Request-Id</code> fejlécben. Az ismétlés <code>existing: true</code> választ ad. Ezek egyike nélkül minden kérés lefut.",
+      "refusals": "Elutasítások: <code>401</code>, ha hiányzik a kulcs vagy hibás az aláírás; <code>403</code>, ha a kulcs egy triggerhez sem illeszkedik; <code>404</code>, ha aláírt címhez nincs ilyen trigger; <code>409</code>, ha a trigger nem érhető el, vagy az ügynök egyik csatornában sincs; <code>415</code>, ha a törzs nem JSON; és <code>429</code> a <code>Retry-After</code> fejléccel, ha túl sok a kérés.",
+      "untrusted": "Ha a triggert olyan személyektől vagy rendszerektől származó bemenetre állította, amelyekben nem bízik, az csak legfeljebb 16 KiB méretű JSON-törzset fogad el, és <code>429</code> választ ad, ha a bemeneti sora tele van."
+    },
+    "events": {
+      "heading": "Nevesített esemény közzététele",
+      "body": "A <code>POST /api/v1/workflows/events</code> egy eseményt jelez, amelyre a rendszeresemény-triggerek reagálnak. Munkamenet-tokent igényel, és csak szervezettulajdonos vagy rendszergazda hívhatja. Küldje el az <code>eventType</code> mezőt, és opcionálisan a <code>payload</code> és a <code>dedupeKey</code> mezőt.",
+      "responses": "A válasz <code>202</code>, és tartalmazza az <code>accepted</code>, <code>eventType</code>, <code>existing</code> és <code>source</code> mezőket. Ha ugyanazt a <code>dedupeKey</code> értéket ismétli ugyanarra az eseményre, a válasz <code>existing: true</code>. A Nessie által maga jelzett neveket <code>400 EVENT_NAME_RESERVED</code> hibával utasítja el."
     }
   }
 }

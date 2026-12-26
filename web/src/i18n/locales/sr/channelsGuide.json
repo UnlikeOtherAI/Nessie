@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Kanal je deljena prostorija za temu, deo posla ili grupu ljudi. Direktna poruka je privatni razgovor sa jednom osobom ili sa nekoliko njih. Agenti mogu da učestvuju u oba, pa odgovor na pitanje ostaje tamo gde ga vaš tim može videti.",
+      "Ova stranica pokriva timski razgovor. Rad sa agentom ima <agentChat>sopstveni vodič</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Gde ga pronaći",
+    "text": [
+      "Otvorite <strong>Kanali</strong>. Meni pored njega navodi vaše prostorije pod <strong>Projekti</strong>, <strong>Deljeni kanali</strong> i <strong>Direktne poruke</strong>. Prostorije koje obeležite su pod <strong>Sa zvezdicom</strong>, a <strong>Premna pošta</strong> sadrži <strong>Niti</strong> i <strong>Nepročitane poruke</strong>."
+    ],
+    "items": [
+      "Da pokrenete kanal, pritisnite <strong>Napravi</strong> i izaberite <strong>Kanal</strong>, ili pritisnite <strong>Napravi kanal</strong> pored <strong>Deljeni kanali</strong>.",
+      "Da pokrenete kanal unutar projekta, izaberite <strong>Dodaj kanal u projekat</strong> ispod tog projekta.",
+      "Da pišete nekome, pritisnite <strong>Napravi</strong> i izaberite <strong>Poruka</strong>, ili pritisnite <strong>Započni novi razgovor</strong> pored <strong>Direktne poruke</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "text": [
+      "Morate biti prijavljeni u timu u kome želite da razgovarate. Kanali pripadaju jednom timu, pa promena tima menja listu.",
+      "<guests>Gosti</guests> vide samo kanale projekata u koje su pozvani i svoje direktne poruke. Gost može napraviti kanal samo unutar jednog od svojih projekata."
+    ]
+  },
+  "createChannel": {
+    "title": "Napravite kanal",
+    "steps": [
+      "Pritisnite <strong>Napravi</strong> i izaberite <strong>Kanal</strong>. Otvara se prozor <strong>Napravi kanal</strong>.",
+      "Upišite <strong>Naziv</strong>. Koristite mala slova, brojeve i crtice. Razmaci postaju crtice.",
+      "Pod <strong>Vidljivost</strong>, izaberite <strong>Javno</strong> ili <strong>Zaštićeni</strong>.",
+      "Pritisnite <strong>Napravi kanal</strong>. Kanal se otvara i vi ste njegov prvi član."
+    ],
+    "items": [
+      "<strong>Javno.</strong> Svi u vašem timu mogu da pronađu kanal, pročitaju ga i pridruže mu se.",
+      "<strong>Zaštićeni.</strong> Ljudi van kanala mogu videti njegov naziv i zatražiti da se pridruže. Ne mogu čitati poruke, videti opis niti videti ko je u njemu."
+    ],
+    "after": [
+      "Naziv kanala može se koristiti samo jednom među deljenim kanalima i jednom unutar svakog projekta. Svaki tim počinje sa #general i #random."
+    ]
+  },
+  "join": {
+    "title": "Pridružite se kanalu ili zatražite pristup",
+    "text": [
+      "Svaki javni kanal u vašem timu prikazan je pod <strong>Deljeni kanali</strong> ili pod svojim projektom, bez obzira na to da li ste se pridružili. Možete ga prvo pročitati."
+    ],
+    "steps": [
+      "Otvorite javni kanal.",
+      "Pritisnite <strong>Pridruži se</strong> u zaglavlju. Sada možete pisati u kanalu."
+    ],
+    "after": [
+      "Zaštićeni kanal u kome niste prikazuje lokot. Otvorite ga i pritisnite <strong>Zatraži pristup</strong>. Svaki član tog kanala može pritisnuti <strong>Odobri pristup</strong>, a zahtev i odgovor se beleže u razgovoru. Član vas može i direktno dodati."
+    ]
+  },
+  "write": {
+    "title": "Pišite poruke i reagujte na njih",
+    "steps": [
+      "Otvorite kanal i pišite u polju za poruku.",
+      "Pritisnite Enter za slanje ili pritisnite <strong>Pošalji poruku</strong>. Shift i Enter zajedno počinju novi red."
+    ],
+    "items": [
+      "<strong>Pomenite nekoga.</strong> Ukucajte @ i izaberite osobu ili agenta. Strelicama gore i dole krećete se kroz listu, Enter ili Tab biraju, a Escape je zatvara. Pogledajte <mention>šta se dešava kada nisu u kanalu</mention>.",
+      "<strong>Pomenite kanal.</strong> Ukucajte # i izaberite kanal.",
+      "<strong>Dodajte fajlove.</strong> Pritisnite <strong>Priloži fajlove</strong>, prevucite fajlove na razgovor ili nalepite snimak ekrana.",
+      "<strong>Reagujte.</strong> Pritisnite <strong>Dodaj emoji reakciju</strong> na poruci. Pritisnite reakciju ispod poruke da dodate svoju ili je povučete."
+    ],
+    "after": [
+      "Ako agent koga pomenete nije u kanalu, on ne odgovara dok ga ne dodaju. Nessie nudi da ga doda i odgovori."
+    ]
+  },
+  "change": {
+    "title": "Izmenite ili obrišite poruku",
+    "text": [
+      "Postavite pokazivač na poruku da vidite njene radnje, ili otvorite njen meni na ekranu osetljivom na dodir. Takođe možete <strong>Kopiraj poruku</strong>, <strong>Kopiraj link do poruke</strong> i, ako ste član, <strong>Označi kao nepročitano</strong>."
+    ],
+    "steps": [
+      "Na svojoj poruci pritisnite <strong>Izmeni poruku</strong>.",
+      "Promenite tekst i pritisnite <strong>Sačuvaj</strong>. Poruka se označava kao izmenjena."
+    ],
+    "after": [
+      "Da uklonite svoju poruku, pritisnite <strong>Obriši poruku</strong> i potvrdite sa <strong>Obriši</strong>. Ovo se ne može poništiti, a razgovor pokazuje da je poruka obrisana.",
+      "Obaveštenja koja traže potvrdu, odgovori na karticama agenata i kartice istraživanja ne mogu se menjati. U kanalu samo za čitanje, samo osobe koje smeju objavljivati obaveštenja mogu ih menjati ili brisati."
+    ]
+  },
+  "threads": {
+    "title": "Odgovorite u niti",
+    "steps": [
+      "Pritisnite <strong>Odgovori u niti</strong> na poruci. Otvara se panel <strong>Nit</strong>.",
+      "Napišite odgovor. Da se prikaže i u kanalu, označite <strong>Takođe pošalji u</strong> i naziv kanala.",
+      "Pošaljite odgovor. Traka ispod prve poruke pokazuje koliko ima odgovora i kada je stigao poslednji."
+    ],
+    "items": [
+      "Pratite nit čim napišete njenu prvu poruku, odgovorite u njoj ili budete pomenuti u njoj.",
+      "Da vidite svoje niti zajedno, otvorite <strong>Premna pošta</strong>, pa <strong>Niti</strong>. Možete prikazati <strong>Samo nepročitane</strong>, pritisnuti <strong>Označi sve kao pročitano</strong> ili <strong>Označi kao pročitano</strong>, i pritisnuti <strong>Otvori nit</strong>.",
+      "Niti idu samo jedan nivo dubine. Ako se prva poruka obriše, odgovori ostaju, ali niko ne može dodati nove."
+    ]
+  },
+  "direct": {
+    "title": "Pošaljite direktnu poruku",
+    "steps": [
+      "Pritisnite <strong>Napravi</strong> i izaberite <strong>Poruka</strong>. Otvara se stranica <strong>Nova poruka</strong>.",
+      "U polju <strong>Za</strong>, pretražite osobe ili agente i izaberite ih.",
+      "Napišite poruku i pošaljite je. Razgovor se pojavljuje pod <strong>Direktne poruke</strong>."
+    ],
+    "items": [
+      "Izaberite jednu osobu za razgovor između dve osobe, nekoliko osoba za grupu, ili nikoga za belešku za sebe.",
+      "Osobe u direktnoj poruci ostaju iste. Da uključite još ljudi, pokrenite kanal.",
+      "Vlasnik ili administrator organizacije može pokrenuti razgovor u kome su agenti zajedno sa drugim ljudima. Svako može pisati jedan na jedan deljenom agentu koga može koristiti, ili svom asistentu.",
+      "<strong>Detalji</strong> direktne poruke imaju <strong>Opšte</strong>, <strong>Osobe</strong> i <strong>Obavijesti</strong>. Da joj date drugi naziv, pogledajte <agentChat>rad sa agentima</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Promenite podešavanja kanala",
+    "text": [
+      "Pritisnite <strong>Detalji</strong> u zaglavlju kanala. Svaki član kanala može promeniti njegova podešavanja, kao i vlasnik ili administrator organizacije. Svi ostali ih mogu čitati. Izmene se čuvaju čim ih napravite."
+    ],
+    "steps": [
+      "Otvorite <strong>Detalji</strong> i ostanite na <strong>Opšte</strong>.",
+      "Promenite <strong>Naziv</strong>, <strong>Temu</strong> ili <strong>Opis</strong>, ili izaberite ko može videti kanal pod <strong>Ko ga može videti</strong>."
+    ],
+    "items": [
+      "<strong>Osobe.</strong> Pretražite članove, pritisnite <strong>Dodaj osobe</strong> ili <strong>Ukloni iz kanala</strong>. Broj članova u zaglavlju otvara istu listu.",
+      "<strong>Agenti.</strong> Vlasnik ili administrator organizacije dodaje i uklanja agente. Članovi mogu koristiti <strong>Dodaj mog asistenta</strong>. Privatni agent ne može da se pridruži deljenom kanalu, a kanal samo za čitanje ne prima agente.",
+      "<strong>Obaveštenja.</strong> Članovi mogu pritisnuti <strong>Utišaj ovaj razgovor</strong>. Vaši uređaji tada ostaju tihi za nove poruke, a pominjanja vas i dalje dolaze do vaših upozorenja. Pogledajte <mute>utišavanje razgovora</mute>.",
+      "<strong>Webhook-ovi.</strong> Dozvolite drugom sistemu da objavljuje u kanalu. Pogledajte <webhooks>webhook-ove kanala</webhooks>."
+    ],
+    "after": [
+      "Pod <strong>Arhiviraj ili obriši</strong>, <strong>Arhiviraj</strong> skriva kanal sa liste, a <strong>Vrati iz arhive</strong> ga vraća. Drugi kanal može uzeti naziv dok je ovaj arhiviran, i tada se pod tim nazivom ne može vratiti. <strong>Obriši</strong> uklanja kanal za sve u njemu i ne može se poništiti."
+    ]
+  },
+  "announcements": {
+    "title": "Objavite obaveštenje koje ljudi moraju potvrditi",
+    "text": [
+      "Vlasnik ili administrator organizacije, ili vlasnik ili administrator tima kanala, podešava ovo pod <strong>Detalji</strong>, <strong>Opšte</strong>, <strong>Obaveštenja</strong>."
+    ],
+    "steps": [
+      "Postavite kanal na <strong>Javno</strong> i uklonite sve agente, okidače i tokove rada koji ga koriste.",
+      "Uključite <strong>Samo za čitanje za članove</strong>. Samo administratori organizacije i tima sada mogu objavljivati, nakon što se pridruže kanalu.",
+      "Napišite obaveštenje, označite <strong>Zahteva potvrdu</strong> i pošaljite ga."
+    ],
+    "items": [
+      "<strong>Obavezna obaveštenja administratora</strong> šalju upozorenje za svaku objavu administratora svakoj aktivnoj osobi u timu ili organizaciji kanala. Utišavanje kanala ih ne isključuje, a kanal mora ostati javan.",
+      "Čitaoci pritiskaju <strong>Potvrdi prijem</strong>. Odgovori su isključeni kod obaveštenja koje zahteva potvrdu.",
+      "Autor i drugi administratori obaveštenja pritiskaju <strong>Pregledaj potvrde</strong> da vide ko je potvrdio prijem, ko je video obaveštenje bez potvrde, a ko ga nije video.",
+      "Administrator koji ga je objavio može pritisnuti <strong>Podseti one koji nisu potvrdili</strong>."
+    ],
+    "after": [
+      "Lista ljudi kojima se traži potvrda fiksira se kada objavite obaveštenje, i u nju niste uključeni. Za deljeni kanal to je organizacija; za kanal projekta to je tim. Ne moraju se pridružiti kanalu."
+    ]
+  },
+  "respond": {
+    "title": "Kako agenti odgovaraju",
+    "text": [
+      "Bez sopstvenih podešavanja, kanal radi ovako. Agent koga pomenete imenom uvek odgovara. Poruka koja pominje samo osobe ne dobija odgovor agenta. Za ostale poruke Nessie procenjuje da li agent treba da odgovori, reaguje ili ostane po strani. Poruke koje pišu agenti nikada ne pokreću odgovor. U kanalu sa više ljudi agent odgovara u niti ispod vaše poruke.",
+      "Ovo možete promeniti za jedan kanal. Članovi kanala, kao i vlasnici i administratori organizacije mogu menjati ova podešavanja."
+    ],
+    "steps": [
+      "Otvorite kanal i pritisnite <strong>Detalji</strong>.",
+      "Izaberite <strong>Kako agenti odgovaraju</strong>.",
+      "Uključite <strong>Koristi Jev za ovaj kanal</strong>. Jev pomaže agentima da izaberu kada će odgovoriti, potvrditi poruku ili uraditi naknadni posao.",
+      "Napišite ono što je bitno u <strong>Uputstvo za kanal</strong>.",
+      "Podesite <strong>Minimalna pouzdanost (%)</strong>. Ispod toga Nessie ne preduzima automatske radnje, mada agent kome se obratite i dalje može odgovoriti."
+    ],
+    "items": [
+      "<strong>Potvrde prijema.</strong> Izaberite <strong>Reakciju</strong> i opišite <strong>Kada je koristiti</strong>. <strong>Dodaj reakciju</strong> dodaje još jednu, do 16.",
+      "<strong>Odluke i naknadni posao.</strong> Pritisnite <strong>Dodaj odluku</strong>, do 8. Dajte joj <strong>Naziv odluke</strong>, napišite <strong>Šta treba odlučiti?</strong> i navedite 2 do 16 ishoda, svaki sa pravilom <strong>Kada izabrati ovaj ishod</strong>.",
+      "Za svaki ishod, podesite <strong>Sledeća radnja</strong> na <strong>Nema daljeg posla</strong> ili zatražite od agenta, i opišite <strong>Posao za agenta</strong>. Bar jedan ishod svake odluke mora ne raditi ništa. Kanal treba da ima agenta pre nego što ga zatražite."
+    ],
+    "after": [
+      "Podešavanja se čuvaju čim ih menjate. Isključivanjem Jeva vaš izbor ostaje sačuvan za kasnije. Naknadni posao radi sa pristupom osobe koja je poslednja sačuvala podešavanja, odobrenja i dalje važe, a posao se zaustavlja ako ta osoba izgubi pristup. Vaš Lični asistent takođe može čitati i menjati ova podešavanja umesto vas."
+    ]
+  },
+  "automations": {
+    "title": "Pogledajte automatizacije u kanalu",
+    "steps": [
+      "Otvorite kanal i pritisnite <strong>Detalji</strong>.",
+      "Izaberite <strong>Automatizacije</strong>. Svaki tok rada instaliran u kanalu prikazan je sa statusom i poslednjim pokretanjem."
+    ],
+    "items": [
+      "<strong>Pokreni sada</strong> pokreće tok rada koji je <strong>Aktivno</strong>.",
+      "Vlasnici i administratori organizacije mogu pritisnuti <strong>Pauziraj</strong> ili <strong>Nastavi</strong>.",
+      "<strong>Otvoreno</strong> prikazuje tok rada. Pogledajte <workflows>tokove rada</workflows> da napravite jedan."
+    ]
+  },
+  "search": {
+    "title": "Pretražite kanal",
+    "steps": [
+      "Pritisnite <strong>Pretraži poruke</strong> u zaglavlju kanala.",
+      "Ukucajte u <strong>Pretraži poruke u ovom kanalu</strong>. Svaki rezultat prikazuje autora, vreme i deo poruke.",
+      "Pritisnite rezultat da odete na njega. Pritisnite Escape da zatvorite pretragu."
+    ]
+  },
+  "star": {
+    "title": "Držite kanal na dohvat ruke",
+    "steps": [
+      "Otvorite kanal i pritisnite <strong>Dodaj u omiljene</strong> u zaglavlju. Prelazi u <strong>Sa zvezdicom</strong> u meniju.",
+      "Da ga ponovo uklonite, pritisnite <strong>Ukloni iz omiljenih</strong>."
+    ],
+    "after": [
+      "Zvezdice pripadaju vama i timu u kome ste."
+    ]
+  },
+  "reminders": {
+    "title": "Proverite podsetnike za praćenje agenta",
+    "text": [
+      "Agent može planirati da se vrati na razgovor. Kada direktna poruka ili kanal kojem ste se pridružili ima podsetnik na čekanju, zaglavlje prikazuje <strong>Podsetnici za praćenje</strong>."
+    ],
+    "steps": [
+      "Pritisnite <strong>Podsetnici za praćenje</strong>. <strong>Detalji</strong> se otvara sa listom.",
+      "Pročitajte belešku i vreme kada dospeva.",
+      "Pritisnite <strong>Otkaži</strong> na podsetniku koji više ne želite. Podsetnik koji je već počeo možda neće moći da se zaustavi."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Kanal",
+        "meaning": "Imenovana prostorija koju dele ljudi i agenti."
+      },
+      {
+        "term": "Kanal projekta",
+        "meaning": "Kanal koji pripada jednom projektu."
+      },
+      {
+        "term": "Javno",
+        "meaning": "Svako u vašem timu može ga pronaći, pročitati i pridružiti mu se."
+      },
+      {
+        "term": "Zaštićeni",
+        "meaning": "Samo članovi ga mogu čitati. Ostali u timu mogu pronaći njegov naziv i zatražiti da se pridruže."
+      },
+      {
+        "term": "Nit",
+        "meaning": "Odgovori na jednu poruku, čuvaju se uz nju."
+      },
+      {
+        "term": "Direktna poruka",
+        "meaning": "Privatni razgovor između zadatog skupa osoba i agenata."
+      },
+      {
+        "term": "Pominjanje",
+        "meaning": "Ime sa @ u poruci koje privlači pažnju te osobe ili agenta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Veb aplikacija nema dugme kojim sami napuštate kanal. Zamolite člana, vlasnika ili administratora organizacije da vas ukloni. Aplikacije za iPhone i Android nude <strong>Napusti kanal</strong>.",
+      "Kanali samo za čitanje to kažu iznad polja za poruku. Pridruživanje takvom kanalu ne omogućava članu da u njemu objavljuje.",
+      "Da zvonite ljudima u razgovoru, pogledajte <calls>pozive</calls>.",
+      "Da izaberete kako ste obavešteni o porukama, pogledajte <notifications>podešavanja obaveštenja</notifications>."
+    ]
+  }
+}

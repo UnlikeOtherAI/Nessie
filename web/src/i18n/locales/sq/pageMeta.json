@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Dokumentacioni",
     "categories": {
+      "tutorials": {
+        "label": "Udhëzues",
+        "summary": "Udhëzime hap pas hapi për punët e para që një ekip i ri bën në Nessie."
+      },
+      "chat": {
+        "label": "Biseda e ekipit",
+        "summary": "Flisni në kanale dhe mesazhe të drejtpërdrejta, telefononi njëri-tjetrin, dhe ndiqni postën dhe bisedat e palexuara."
+      },
       "agents": {
         "label": "Agjentët",
         "summary": "Krijoni agjentë, flisni me ta dhe vendosini t’i punojnë sipas orareve dhe ngjarjeve."
@@ -18,13 +26,21 @@
         "label": "Klientët dhe shitjet",
         "summary": "Përgjigjuni klientëve në çdo kanal, mbani CRM-në dhe kontaktoni lista."
       },
+      "finance": {
+        "label": "Financa",
+        "summary": "Mbani librin e parave, dërgoni fatura, paguani furnitorët, bëni pagat dhe mbyllni muajin."
+      },
       "computers": {
         "label": "Kompjuterët",
         "summary": "Jepini agjentëve një kompjuter të vërtetë dhe ekzekutojini me modelet e IA që tashmë keni."
       },
+      "admin": {
+        "label": "Administrimi",
+        "summary": "Menaxhoni njerëzit, ekipet, sigurinë, modelet e IA-së dhe faturimin për organizatën tuaj."
+      },
       "connect": {
         "label": "Instalimi dhe lidhja",
-        "summary": "Instaloni Nessie, përdorni API-n e tij, dhe lidhni ChatGPT, Claude dhe mjetet MCP."
+        "summary": "Instaloni Nessie, njihuni me të, përdorni API-n e saj, dhe lidhni ChatGPT, Claude dhe veglat MCP."
       }
     },
     "menu": {
@@ -227,6 +243,11 @@
       "title": "Dev: bileta, seanca kodimi dhe makina",
       "summary": "Ndiqni biletat që po zhvillojnë agjentët, lexoni çfarë bëri çdo seancë kodimi dhe vendosni ku ekzekutohet puna dhe sa merr çdo makinë."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO dhe inxhinieria",
+      "title": "Aftësitë CTO, udhëzuesit, retrospektivat dhe kontrolli MCP",
+      "summary": "Aktivizoni aftësitë inxhinierike, shkruani udhëzuesit development.md të ekipit dhe projektit, shqyrtoni sinjalet e shëndetit në Përmbledhjen e projektit, mbani mend korrigjimet dhe kontrolloni gjithçka përmes Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Modelet tuaja AI",
       "title": "Përdorni agjentët me AI që keni tashmë",
@@ -292,10 +313,225 @@
       "title": "Email-i dhe të palexuarat në Kutinë hyrëse",
       "summary": "Lidhni kutitë, rregulloni dhe përgjigjuni email-eve dhe ktheni mesazhet në punë."
     },
-    "ctoEngineeringGuide": {
-      "navLabel": "CTO dhe inxhinieria",
-      "title": "Aftësitë CTO, udhëzuesit, retrospektivat dhe kontrolli MCP",
-      "summary": "Aktivizoni aftësitë inxhinierike, shkruani udhëzuesit development.md të ekipit dhe projektit, shqyrtoni sinjalet e shëndetit në Përmbledhjen e projektit, mbani mend korrigjimet dhe kontrolloni gjithçka përmes Nessie MCP."
+    "financeGuide": {
+      "navLabel": "Financa",
+      "title": "Mbani regjistrat e parave të ekipit tuaj",
+      "summary": "Hapni Financat, pranoni kushtet, zgjidhni kush mund t'i përdorë librat dhe përgatitni bizneset tuaja."
+    },
+    "financeCash": {
+      "navLabel": "Libri i parave",
+      "title": "Regjistroni paratë dhe mbani faturat e arkëtimit",
+      "summary": "Shtoni llogari, regjistroni transaksione, arkivoni faturat e arkëtimit, përdorni shabllone dhe orare, dhe korrigjoni gabimet."
+    },
+    "financeBank": {
+      "navLabel": "Banka dhe pajtimi",
+      "title": "Kontrolloni librat tuaj me bankën",
+      "summary": "Lidhni një bankë për të parë gjendjet, importoni deklaratat, përputhni rreshtat dhe mbyllni periudhën."
+    },
+    "financeSuppliers": {
+      "navLabel": "Furnitorët dhe faturat",
+      "title": "Ndiqni faturat e furnitorëve dhe çfarë u detyroheni",
+      "summary": "Shtoni furnitorë, regjistroni faturat, pagesat dhe kreditet, dhe shikoni çfarë është e pagueshme."
+    },
+    "financeInvoicing": {
+      "navLabel": "Faturat dhe pagesat",
+      "title": "Faturoni klientët dhe regjistroni çfarë paguajnë",
+      "summary": "Përgatitni të dhënat e lëshuesit, lëshoni fatura dhe nota kredie të numërtuara, regjistroni pagesat dhe shikoni sa i detyrohet secili klient."
+    },
+    "financeLedger": {
+      "navLabel": "Libri i madh dhe raportet",
+      "title": "Mbani librat, nxirrni raportet dhe mbyllni muajin",
+      "summary": "Përgatitni librin e madh, regjistroni të dhënat, lexoni raportet e parave dhe kontabilitetit, dhe i dërgoni kontabilistit tuaj të dhënat e muajit."
+    },
+    "financePayroll": {
+      "navLabel": "Pagat",
+      "title": "Përpunimi i pagave",
+      "summary": "Përgatitni punëdhënësit dhe rolet e pagave, bëni dhe miratoni pagesat, lëshoni fletëpagesat, dhe regjistroni kush është paguar."
+    },
+    "financeCompliance": {
+      "navLabel": "Pajtueshmëria dhe regjistrat",
+      "title": "Ndiqni afatet e dorëzimit dhe ndryshimet në regjistra",
+      "summary": "Mbani afatet e dorëzimit të çdo biznesi me kujtesa, ndiqni regjistrat kombëtarë dhe shikoni çfarë kërkon secili vend."
+    },
+    "financeAgents": {
+      "navLabel": "Agjentët dhe miratimet",
+      "title": "Përdorni agjentët dhe programet e lidhura me Financat",
+      "summary": "Miratoni atë që propozon një program, lidhni Xero, vini në punë agjentin CFO dhe përdorni Financat nga Claude ose ChatGPT."
+    },
+    "channelsGuide": {
+      "navLabel": "Kanalet dhe mesazhet",
+      "title": "Flisni me ekipin tuaj në kanale dhe mesazhe të drejtpërdrejta",
+      "summary": "Krijoni dhe bashkohuni me kanale, dërgoni mesazhe të drejtpërdrejta, përgjigjuni në fije dhe zgjidhni si u përgjigjen agjentët."
+    },
+    "callsGuide": {
+      "navLabel": "Telefonatat",
+      "title": "Nisni dhe merrni telefonata",
+      "summary": "Telefononi njerëzit në një bisedë, merrni ose refuzoni telefonatat, dhe zgjidhni Google Meet, Jitsi ose Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Rrjedhat e punës",
+      "title": "Ekzekutoni një seri hapash fiks me një rrjedhë pune",
+      "summary": "Vizatoni, provoni, instaloni dhe ekzekutoni rrjedha pune në Nessie, nisini automatikisht dhe rregulloni një ekzekutim që dështoi."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Punët në grup",
+      "title": "Punoni nëpër një listë me një punë në grup",
+      "summary": "I jepni një modeli një skedar ose një listë artikujsh, që t'i përpunojë një nga një dhe të mbajë çdo rezultat."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "Email dhe firmat",
+      "title": "Përgatitni adresat e email-it të kompanisë dhe firmat",
+      "summary": "Shtoni adresat e email-it të ekipit, zgjidhni kush i përdor dhe i vini email-it dalës një firmë kompanie."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Numrat e telefonit",
+      "title": "Menaxhoni numrat e telefonit, SMS-et dhe telefonatat",
+      "summary": "Shtoni një numër telefoni biznesi, zgjidhni kush i përgjigjet SMS-ve dhe telefonatave të tij, dhe shikoni sa kushtojnë telefonatat."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Formularët e kontaktit",
+      "title": "Merrni mesazhe me një formular kontakti",
+      "summary": "Ndërtoni një formular kontakti për faqen tuaj dhe lexoni mesazhet që njerëzit dërgojnë përmes tij."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Kërkim me DeepWater",
+      "title": "Hetoni një pyetje me DeepWater",
+      "summary": "Bini dakord çfarë të hetohet me DeepWater, ndiqni progresin e tij, pastaj lexoni raportin dhe kontrolloni burimet te Dokumentet."
+    },
+    "aiModelsGuide": {
+      "navLabel": "Modelet e IA-së dhe kostoja",
+      "title": "Zgjidhni modelet e IA-së dhe shikoni sa kushtojnë",
+      "summary": "Çfarë funksionon dhe sa kushton çdo nivel modeli, ku ekzekutohen modelet, kush mund të zgjedhë një nivel, dhe përdorimi i planit tuaj të IA-së ose i kompjuterit tuaj."
+    },
+    "connectionsGuide": {
+      "navLabel": "Lidhjet dhe veglat",
+      "title": "Menaxhoni lidhjet, aplikacionet dhe veglat e kompanisë",
+      "summary": "Për administratorët: shikoni çfarë ka lidhur kompania, kyçni ose kërkoni aplikacione, dhe zgjidhni cilat vegla mund të përdorin agjentët."
+    },
+    "personalAssistant": {
+      "navLabel": "Asistenti personal",
+      "title": "Punoni me Asistentin tuaj Personal",
+      "summary": "Kërkoni nga asistenti juaj të gjejë, shkruajë, planifikojë dhe ndjekë gjëra, me lejet tuaja."
+    },
+    "teamsGuide": {
+      "navLabel": "Ekipet dhe organizata",
+      "title": "Menaxhoni organizatën tuaj dhe ekipet e saj",
+      "summary": "Krijoni dhe riemërtoni ekipet, vendosni logon, zonën kohore dhe temën e organizatës tuaj, përdorni adresën tuaj të ekipit dhe fshini një ekip."
+    },
+    "securityGuide": {
+      "navLabel": "Siguria",
+      "title": "Mbajeni llogarinë dhe ekipin tuaj të sigurt",
+      "summary": "Menaxhoni seancat, çelësat e aksesit dhe programet e çiftuara, kontrolloni regjistrin e auditimit dhe kontrolloni ndarjen e dokumenteve me lidhje."
+    },
+    "deepTestGuide": {
+      "navLabel": "Rishikimet e sigurisë me DeepTest",
+      "title": "Bëni një rishikim sigurie të një depoje",
+      "summary": "Verifikoni identitetin tuaj, nënshkruani marrëveshjen, kërkoni që DeepTest të rishikojë një depo dhe lexoni çfarë gjen."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Aplikacioni desktop",
+      "title": "Përdorni Nessie Desktop në një Mac ose kompjuter Windows",
+      "summary": "Instaloni aplikacionin desktop të Nessie, shikoni çfarë shton mbi shfletuesin, dhe përditësoni, vendosni ose hiqni atë."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Lidhni Google Workspace",
+      "summary": "Lidhni llogarinë tuaj Google dhe zgjidhni çfarë mund të bëjnë agjentët në Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets dhe Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Përgjigjuni klientëve",
+      "title": "Përgjigjuni klientëve nga një kuti e vetme",
+      "summary": "Vendosni një flluskë bisede në faqen tuaj, lejoni një agjent të përgjigjet nga shënimet tuaja, pastaj merrni bisedën përsipër dhe përgjigjuni te kutia e Klientëve."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Dërgoni mesazh një listë kontaktesh",
+      "title": "Dërgoni një mesazh për një listë kontaktesh",
+      "summary": "Shtoni kontakte në një listë, shkruani një email, shqyrtoni kush do ta marrë, dërgojeni dhe kontrolloni çfarë u dërgua."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Dërgoni një buletin",
+      "title": "Dërgoni buletinin tuaj të parë",
+      "summary": "Përgatitni një dërguës dhe një formular regjistrimi, hartoni një email, provojeni, dërgojeni dhe lexoni rezultatet."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Krijoni agjentin tuaj të parë",
+      "title": "Krijoni agjentin tuaj të parë dhe jepini një punë",
+      "summary": "Krijoni një agjent, shtojeni në një kanal, kërkojeni një gjë dhe lexoni përgjigjen e tij."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Planifikoni një agjent",
+      "title": "Bëjini një agjenti të bëjë diçka sipas një orari",
+      "summary": "Bëjeni një agjent të postojë një përmbledhje çdo mëngjes të ditës së punës, provojeni një herë dhe gjeni ekzekutimet e tij."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Miratoni punën e një agjenti",
+      "title": "Bëjeni një agjent të pyesë përpara se të veprojë",
+      "summary": "Lejoni një agjent të shkruajë email që del vetëm kur ti e miraton, dhe gjeni vendimet e tua të kaluara."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Agjentët e faqes",
+      "title": "Shtoni një agjent faqeje në sajtin tuaj",
+      "summary": "Përgatitni një asistent bisede për faqen tuaj, instaloni skriptin e tij, kontrolloni kush mund ta përdorë dhe mësojeni procedura."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Dërgoni një faturë",
+      "title": "Dërgoni faturën tuaj të parë dhe regjistroni pagesën e saj",
+      "summary": "Përgatitni biznesin tuaj, lëshoni dhe dërgoni me email një faturë, dhe regjistroni paratë kur mbërrijnë."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Mbani një libër parash",
+      "title": "Mbani një libër parash dhe kontrolloni me bankën",
+      "summary": "Shtoni një llogari, regjistroni dy transaksione me faturë arkëtimi, pastaj importoni, përputhni dhe mbyllni një deklaratë bankare."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Përdorni Nessie nga Claude",
+      "title": "Përdorni Nessie nga Claude",
+      "summary": "Lidhni Claude me Nessie, zgjidhni çfarë mund të bëjë, pyeteni për punën e ekipit tuaj dhe bëjeni të krijojë një biletë."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Planifikoni punën në një tabelë",
+      "title": "Planifikoni punën në një tabelë dhe i jepni një biletë agjentit",
+      "summary": "Krijoni një projekt dhe një tabelë, shtoni tri bileta, zhvendosni një prej tyre dhe bëjeni një agjent të punojë një tjetër."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Ndani dokumentet tuaja",
+      "title": "Vendosini dokumentet tuaja aty ku ekipi dhe agjentët mund t'i përdorin",
+      "summary": "Krijoni një hapësirë të përbashkët, shtoni një faqe dhe një skedar, lejoni një koleg dhe një agjent të hyjnë, dhe bëni një pyetje."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatizoni me një rrjedhë pune",
+      "title": "Automatizoni një rutinë me një rrjedhë pune",
+      "summary": "Vizatoni një rrjedhë pune me dy hapa që lexon një faqe interneti dhe e bën një agjent ta përmbledhë, pastaj e provoni dhe e ekzekutoni."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Përgatitni ekipin tuaj",
+      "title": "Përgatitni ekipin tuaj dhe ftoni njerëz",
+      "summary": "Emërtoni ekipin tuaj, i jepni një foto, ftoni dy kolegë dhe vendosni profilin tuaj."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Hapni një kanal",
+      "title": "Hapni një kanal, flisni dhe telefononi",
+      "summary": "Krijoni një kanal, shtoni njerëz, përgjigjuni në një fije, dërgoni një mesazh të drejtpërdrejtë dhe nisni një telefonatë."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modelet dhe kostoja",
+      "title": "Zgjidhni nivelet e modeleve të IA-së dhe kontrolloni koston",
+      "summary": "Krahasoni nivelet e modeleve, kufizoni ato të shtrenjta, vendosni nivelin e një agjenti dhe shikoni çfarë është përdorur."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Lidhni një kompjuter",
+      "title": "Lidhni një Nessie Computer dhe lejoni një agjent ta përdorë",
+      "summary": "Instaloni Nessie Computer në një Mac ose kompjuter Windows, lejoni një agjent ta përdorë dhe shikoni skedarin që agjenti harton atje."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Kodoni një biletë me një agjent",
+      "title": "Bëjeni një agjent të shkruajë kod për një biletë",
+      "summary": "Shkruani një biletë, bëjeni një agjent të nisë një seancë kodimi në kompjuterin tuaj, ndiqeni dhe shqyrtoni kërkesën për ndryshime."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Ekzekutoni modelin tuaj të IA-së",
+      "title": "Ekzekutoni një agjent me një model në kompjuterin tuaj",
+      "summary": "Ekzekutoni një model të vogël me Ollama në kompjuterin tuaj, zgjidhni për një agjent, dhe kontrolloni që kompjuteri juaj shkroi përgjigjen."
     }
   }
 }

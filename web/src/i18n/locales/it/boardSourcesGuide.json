@@ -127,5 +127,29 @@
     "after": [
       "Questi spostamenti richiedono <strong>Lettura e scrittura</strong>. Quando qualcuno chiude un'issue in GitHub, essa appare in <strong>Chiuso</strong> indipendentemente dal modo in cui è stata chiusa o dal fatto che abbia ancora l'etichetta di progresso."
     ]
+  },
+  "providers": {
+    "title": "Cosa serve a ogni fornitore",
+    "text": [
+      "I pulsanti che vedi sotto <strong>Account</strong> dipendono da come è configurato il tuo Nessie. Jira e Trello compaiono solo quando l’accesso a loro è stato configurato."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Accedi, oppure incolla un token di accesso personale con gli ambiti elencati sotto <before>Prima di iniziare</before>. Sotto <strong>Cosa importare</strong>, scegli un repository o un progetto."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Accedi a Jira. Sotto <strong>Cosa importare</strong>, scegli un progetto; l’elenco mostra il sito e la chiave del progetto accanto a ogni nome."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Accedi a Trello. Sotto <strong>Cosa importare</strong>, scegli una delle tue bacheche aperte."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Incolla una <strong>Chiave API personale</strong>, oppure accedi dove è offerto. Crea la chiave in Linear sotto Impostazioni → Sicurezza e accesso. Assegnale Lettura per copiare un team su una bacheca, oppure Lettura e scrittura se spostare una scheda qui deve spostare anche il problema. Sotto <strong>Cosa importare</strong>, scegli un team."
+      }
+    ]
   }
 }

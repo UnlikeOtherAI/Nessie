@@ -59,6 +59,96 @@
         "Administravime ir Jūsų nustatymuose yra tie patys puslapiai kaip žiniatinklio programoje; ką matote, priklauso nuo jūsų vaidmens. Nuorodos į „Nessie“ puslapius agento atsakyme ar kortelėje atsiveria programėlėje. Bendrinamos nuorodos ir viešos formos atsiveria naršyklėje.",
         "Norėdami pranešti apie problemą, papurtykite telefoną arba planšetę. Atsidaro atsiliepimas su pridėtu ekrano vaizdu, kurį prieš siųsdami galite pašalinti. Kol ekrane rodomas slaptažodis arba raktas, nieko nevyksta."
       ]
+    },
+    "searchCovers": {
+      "title": "Ką apima paieška",
+      "text": [
+        "Visas paieškos puslapis peržiūri šias grupes ir rodo tik tai, ką galite atidaryti: Agentai, Programos, Lentos, Kanalai, Kompiuteriai, Prijungtos paskyros, Pokalbiai, Klientų įrašai, Skydeliai, Dokumentai, Agentų paštas, Prijungtas paštas, Atmintis, Žinutės, Žmonės, Projektai, Dokumentų erdvės, Paketinės užduotys, Kompiuterio sesijos, Užduotys ir Trigeriai.",
+        "<strong>Visas tekstas</strong> randa žodžius, kuriuos įrašėte. <strong>Semantinė</strong> palieka tuos atitikmenis ir prideda atitikmenis pagal prasmę tarp žinučių, užduočių, dokumentų ir atminties."
+      ],
+      "after": [
+        "Eilutė virš rezultatų praneša, kai grupė pateikė tik dalį rezultatų, užtruko per ilgai, nepasiekiama, dar neprijungta arba neieškoma, nes jos skyrius jums išjungtas."
+      ]
+    },
+    "alertKinds": {
+      "title": "Kas patenka į Pranešimus",
+      "text": [
+        "Kurie iš šių matote, priklauso nuo jūsų vaidmens ir to, kuo užsiimate."
+      ],
+      "terms": [
+        {
+          "term": "Pokalbiai",
+          "meaning": "Kas nors jus paminėjo, paskelbė pranešimą arba jums skambina ir jūs praleidžiate skambutį. Žr. <calls>Skambučiai</calls>."
+        },
+        {
+          "term": "Kvietimai",
+          "meaning": "Esate pakviestas į komandą. Paspauskite <strong>Priimti</strong> eilutėje."
+        },
+        {
+          "term": "Patvirtinimai",
+          "meaning": "Žmogui ar agentui reikia jūsų patvirtinimo."
+        },
+        {
+          "term": "Darbas",
+          "meaning": "Jums priskirtas darbas, artėja užduoties priminimas arba pasikeičia užduotis, kurią stebite."
+        },
+        {
+          "term": "Dokumentai",
+          "meaning": "Žinios paskelbtos jums, dokumentas jums bendrinamas arba sinchronizuojamam failui reikia jūsų sprendimo."
+        },
+        {
+          "term": "Automatizavimas",
+          "meaning": "Suplanuota užduotis sustoja, darbo eigos vykdymas nepavyksta, paketinei užduočiai reikia dėmesio, lentos šaltinis nustoja sinchronizuotis arba užduoties trigeriui reikia mašininės prieigos."
+        },
+        {
+          "term": "Kompiuteriai ir kodavimas",
+          "meaning": "Kodavimo sesijai reikia jūsų arba ji baigta, arba dokumentų sinchronizavimui ar vietiniam modeliui jūsų kompiuteryje reikia dėmesio."
+        },
+        {
+          "term": "Ryšiai",
+          "meaning": "Jūsų el. pašto ar kalendoriaus paskyra nustoja veikti arba Klientų kanalui reikia dėmesio."
+        },
+        {
+          "term": "Administravimas",
+          "meaning": "Biudžetai, komandos atsiskaitymas, automatinė komandos prieiga, telefono numerio paraiškos ir rūpesčiai dėl prižiūrimo asmens, skirti už juos atsakingiems žmonėms."
+        }
+      ],
+      "after": [
+        "Nutildžius pokalbį, nutrūksta jo pranešimai į telefoną, bet ne įspėjimai Pranešimuose. Norėdami pasirinkti, kas pasiekia jūsų įrenginius, žr. <kinds>apie ką galite gauti pranešimus</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Siųsti atsiliepimą",
+      "steps": [
+        "Atidarykite savo paskyros meniu ir pasirinkite <strong>Siųsti atsiliepimą</strong>. Atsidaro puslapis <strong>Atsiliepimai</strong>.",
+        "Paspauskite <strong>Siųsti atsiliepimą</strong>.",
+        "Užpildykite <strong>Pavadinimą</strong> ir <strong>Išsamią informaciją</strong>. Parašykite, kas įvyko ir ko tikėjotės.",
+        "Norėdami pridėti ekrano nuotrauką ar kitą failą, paspauskite <strong>Pridėti failą</strong>.",
+        "Paspauskite <strong>Siųsti atsiliepimą</strong>."
+      ],
+      "text": [
+        "Atsiliepimas įrašomas kaip GitHub problema su jūsų vardu ir el. pašto adresu. Pagal numatytuosius nustatymus jis siunčiamas į viešą Nessie saugyklą, todėl nerašykite jame nieko privataus. Pridėtas failas į ją nekopijuojamas, nukopijuojamas tik jo pavadinimas."
+      ],
+      "after": [
+        "<strong>Jūsų atsiliepimai</strong> rodo, ką išsiuntėte. <strong>Išsiųsta į GitHub</strong> turi nuorodą <strong>Peržiūrėti problemą</strong>. <strong>Įrašyta</strong> reiškia, kad Nessie jį išsaugojo, nesukūrusi problemos, o <strong>Siuntimas nepavyko</strong> reiškia, kad sukurti nepavyko, nors Nessie jūsų tekstą išsaugojo."
+      ]
+    },
+    "strip": {
+      "title": "Pranešimas virš programos",
+      "text": [
+        "Nessie valdantys žmonės gali rodyti trumpą pranešimą juostoje virš programos. Jei jame yra nuoroda, pasirinkite juostą, kad ją atidarytumėte. Paspauskite ×, kad šiame įrenginyje paslėptumėte. Nauja pranešimo versija pasirodo vėl."
+      ]
+    },
+    "accounts": {
+      "title": "Naudoti kelias paskyras",
+      "steps": [
+        "Atidarykite savo paskyros meniu.",
+        "Paspauskite <strong>+</strong> šalia savo vardo (<strong>Pridėti kitą paskyrą</strong>) ir prisijunkite.",
+        "Norėdami pakeisti paskyrą, vėl atidarykite meniu ir pasirinkite kitą."
+      ],
+      "after": [
+        "Viename įrenginyje laikomi iki šešių paskyrų. Norėdami pridėti kitą po to, atsijunkite iš vienos. Kai prisijungusios kelios paskyros, atsijungimo įraše nurodoma, kurią paskyrą atjungs."
+      ]
     }
   }
 }

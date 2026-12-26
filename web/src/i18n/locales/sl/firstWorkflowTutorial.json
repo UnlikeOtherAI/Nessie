@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Zgradili boste dvostopenjski delovni tok za kavarno: Nessie prebere javno spletno stran dobavitelja, nato agent objavi kratek povzetek v kanalu. Preizkusili ga boste, enkrat zagnali in prebrali zagon."
+    ],
+    "items": [
+      "Biti morate lastnik ali skrbnik organizacije, ker samo oni ustvarjajo in zaganjajo delovne tokove. Glejte <roles>Ravni dostopa</roles>.",
+      "Deljeni agent, ne zasebni, ki je dodan v kanal. Glejte <firstAgent>Ustvarite prvega agenta</firstAgent> in <sharing>Kdo ga lahko uporablja in kdo ga lahko spreminja</sharing>.",
+      "Kanal za povzetek. Glejte <firstChannel>Začnite kanal in se pogovarjajte s svojo ekipo</firstChannel>.",
+      "Naslov javne spletne strani, ki jo boste spremljali, na primer stran z novicami dobavitelja."
+    ]
+  },
+  "draw": {
+    "title": "1. Narišite delovni tok",
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Delovni tokovi</strong> in izberite <strong>Nov delovni tok</strong>. Oblikovalnik se odpre s praznim platnom.",
+      "V polje za ime na vrhu vpišite <strong>Novice o dobaviteljih</strong>.",
+      "Na levi strani platna izberite <strong>Orodja</strong>, nato <strong>Spletni prenos</strong>. Izberite nov korak in v <strong>Nastavitve koraka</strong> vpišite naslov svoje strani, ki se začne s https://, v <strong>URL</strong>.",
+      "Izberite <strong>+</strong> na izhodu koraka Spletni prenos, nato <strong>Agenti</strong> in svojega agenta. Korak agenta se pojavi za njim, že povezan.",
+      "Izberite korak agenta. Pod <strong>Kanal</strong> izberite svoj kanal. V <strong>Navodilo</strong> napišite <em>Povzemi to stran v treh kratkih vrsticah za ekipo kavarne:</em> nato na konec kopirajte žeton, ki je prikazan pod <strong>Uporabi izhod prejšnjega koraka</strong> za Spletni prenos.",
+      "Izberite <strong>Ustvari delovni tok</strong>. Gumb izgine, delovni tok pa se od zdaj naprej shranjuje sam."
+    ],
+    "after": [
+      "Žeton je tisto, kar agentu preda besedilo strani. Glejte <draw>Narišite delovni tok</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Preizkusite ga",
+    "text": [
+      "Preizkusni zagon je pravi zagon: vaš agent deluje in objavi v kanalu."
+    ],
+    "steps": [
+      "Izberite <strong>Preizkusni zagon</strong>. Nessie shrani delovni tok, ga namesti in začne zagon.",
+      "Ko se zagon konča, izberite vsak korak in poglejte pod <strong>Zadnji preizkusni zagon</strong>. Oba kažeta <strong>Dokončano</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Zaženite ga in preberite zagon",
+    "text": [
+      "Preizkusni zagon je delovni tok že namestil, zato ga ni treba namestiti ročno. Namestitev je kopija, ki se zažene."
+    ],
+    "steps": [
+      "Vrnite se na <strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Delovni tokovi</strong>, odprite <strong>Novice o dobaviteljih</strong> in nato njegovo namestitev. Izberite <strong>Zaženi zagon</strong>.",
+      "Pod <strong>Zagoni</strong> odprite najnovejši zagon. Vidite njegov <strong>Izhod zagona</strong> in, kaj je naredil vsak korak."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Zagon je <strong>Dokončano</strong>, tri vrstice agenta o strani pa se pojavijo v vašem kanalu. Če zagon ni uspel:"
+    ],
+    "items": [
+      "Če korak agenta pravi <strong>Cilj naloge agenta ni na voljo za ta zagon delovnega toka.</strong>, agent ni v tem kanalu. Dodajte ga iz <strong>Podrobnosti</strong> → <strong>Agenti</strong> kanala in nato znova zaženite.",
+      "Če je korak Spletni prenos spodletel, preverite, ali se naslov v <strong>URL</strong> odpre brez prijave. Napaka je na koraku; glejte <failed>Popravite neuspeli ali blokirani zagon</failed>."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<triggers>Zaženite ga samodejno</triggers>: dodajte urnik, da se zažene vsako jutro.",
+      "<install>Namestite in zaženite ga</install>: začasno ustavite ali onemogočite namestitev.",
+      "<batch>Serijska opravila</batch> za obdelavo seznama element za elementom.",
+      "<scheduled>Naj agent nekaj naredi po urniku</scheduled>."
+    ]
+  }
+}

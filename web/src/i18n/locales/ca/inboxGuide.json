@@ -8,17 +8,23 @@
   "where": {
     "title": "On és",
     "items": [
-      "Obre <strong>Canals</strong>. <strong>Safata d’entrada</strong> és la primera secció del menú, per sobre de <strong>Destacats</strong>, <strong>Projectes</strong>, <strong>Canals</strong> i <strong>Missatges directes</strong>.",
+      "Obre <strong>Canals</strong>. <strong>Safata d’entrada</strong> és la primera secció del menú, per sobre de <strong>Marcat</strong>, <strong>Projectes</strong>, <strong>Canals compartits</strong> i <strong>Missatges directes</strong>.",
       "Els <strong>Fils</strong> i els missatges sense llegir són ara dins la <strong>Safata d’entrada</strong>, no en files separades a dalt del menú. Els enllaços antics al correu, els fils i els no llegits s’obren allà.",
-      "A <strong>La teva configuració</strong> → <strong>Comptes connectats</strong>, o <strong>Administració</strong> → <strong>Adreces de correu</strong>, tria <strong>Obre el correu</strong>."
+      "A <strong>La teva configuració</strong> → <strong>Comptes connectats</strong>, o <strong>Administració</strong> → <strong>Adreces de correu</strong>, tria <strong>Obre el correu</strong>.",
+      "Quan una bústia està connectada, el mateix correu també és a <clients>Clients</clients> › <strong>Bústies</strong> › <strong>Totes</strong>."
     ]
   },
   "connect": {
     "title": "Connectar un compte de correu",
+    "text": [
+      "Pots començar des de <strong>La teva configuració</strong> → <strong>Comptes connectats</strong> → <strong>Correu electrònic</strong> → <strong>Connecta una bústia</strong>, o des de <strong>Clients</strong> › <strong>Bústies</strong> amb <strong>Connecta una bústia</strong>. Mentre no hi hagi cap bústia connectada, <strong>Connecta el correu</strong> també apareix sota <strong>Safata d’entrada</strong> a <strong>Canals</strong>."
+    ],
     "steps": [
-      "Al costat de <strong>Safata d’entrada</strong>, prem <strong>+</strong> i tria <strong>Connecta una bústia</strong>.",
-      "Tria Gmail, Microsoft 365 o una altra adreça. Gmail i Microsoft 365 et demanen iniciar sessió al proveïdor. Les altres adreces fan servir els seus servidors IMAP i SMTP i una contrasenya.",
-      "La bústia apareix sota <strong>Safata d’entrada</strong>. El seu menú <strong>⋯</strong> té <strong>Configuració de la bústia</strong> i <strong>Sincronitza ara</strong>."
+      "Si et pregunten <strong>On és el teu correu?</strong>, tria <strong>Gmail</strong>, <strong>iCloud Mail</strong> o <strong>Una altra adreça de correu</strong>. Si no, escriu la teva adreça de correu i prem <strong>Continua</strong>. Nessie busca la configuració.",
+      "Per a Google o Microsoft, inicia sessió de manera segura amb el proveïdor. Per a les altres adreces, escriu la teva contrasenya. Alguns proveïdors, com iCloud, necessiten una contrasenya específica per a aplicacions, que crees al teu compte amb aquest proveïdor.",
+      "Posa un nom a la connexió si vols, i després prem <strong>Connecta</strong>.",
+      "Si no es troba la configuració, escriu el <strong>Servidor de correu</strong>, o tria <strong>Introdueix tota la configuració</strong> i omple el teu <strong>Correu electrònic</strong>, <strong>Nom d’usuari</strong>, <strong>Contrasenya</strong> i el <strong>Servidor de correu</strong> d'entrada i de sortida, el <strong>Port</strong> i la <strong>Seguretat</strong>. Deixa els ports i la seguretat en <strong>Automàtica</strong> perquè es provin els estàndards. Només s'admeten connexions xifrades.",
+      "La bústia apareix sota <strong>Safata d’entrada</strong>. Per triar quins agents la poden fer servir, obre la pàgina del compte des de <strong>La teva configuració</strong> → <strong>Comptes connectats</strong> i ves a <strong>Agents amb accés</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Un agent només llegeix una bústia després que se li hagi donat accés.",
       "El que un agent llegeix d’una bústia <strong>Només tu</strong> no es mostra als companys.",
       "Llençar correu es pot desfer des de la <strong>Paperera</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Edita, prova o desconnecta una bústia",
+    "items": [
+      "Obre la pàgina del compte de la bústia des de <strong>La teva configuració</strong> → <strong>Comptes connectats</strong>. Aquests controls són per als servidors de correu que has introduït amb contrasenya.",
+      "<strong>Edita</strong> canvia el nom, la contrasenya o els servidors, i comprova el nou inici de sessió abans de desar. Deixa la contrasenya buida per mantenir-la.",
+      "<strong>Prova</strong> comprova la connexió i diu <strong>La connexió de la bústia funciona.</strong> o per què no.",
+      "<strong>Desconnecta</strong> elimina l'accés dels teus agents de cop. No es toca res a la bústia en si.",
+      "La persona que ha connectat una bústia personal la gestiona. Per a una bústia compartida, la gestiona un propietari o administrador."
+    ]
+  },
+  "problems": {
+    "title": "Quan una bústia necessita atenció",
+    "text": [
+      "Apareix una marca d'advertència amb el text <strong>Cal atenció</strong> a la bústia del menú. A <strong>Bústies</strong>, la bústia pot mostrar <strong>Sessió tancada</strong> amb <strong>Torna a connectar</strong>, o <strong>Comprova la configuració de la bústia</strong> quan l'accés al correu està desactivat o no es permet llegir."
+    ],
+    "items": [
+      "<strong>Torna a iniciar sessió per reprendre la sincronització.</strong>: torna a connectar la bústia.",
+      "<strong>La sincronització de la bústia està desactivada.</strong> o <strong>Aquesta bústia no permet llegir.</strong>: comprova la configuració de la bústia.",
+      "Un límit de peticions o un temps d'espera del proveïdor: espera una mica i actualitza.",
+      "Si diu que la vista de carpetes ha canviat, actualitza. Si el proveïdor no admet un filtre de cerca, elimina'l.",
+      "Una contrasenya rebutjada o una connexió segura refusada apareix mentre connectes o proves. Comprova la contrasenya, o fes servir una específica per a aplicacions.",
+      "Si la teva organització no permet que aquesta aplicació accedeixi al correu, pregunta a l'administrador de correu."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Esborranys de Gmail que necessiten Gmail",
+    "items": [
+      "Un esborrany de Gmail amb adjunts, o amb contingut que Nessie no pot editar amb seguretat, s'ha d'enviar des de Gmail. Fes servir <strong>Obre Gmail per enviar aquest esborrany</strong>.",
+      "Si una versió anterior pot ser ja un esborrany de Gmail, torna a provar el text original per recuperar-lo, o tria <strong>Crea un esborrany nou de Gmail</strong> abans d'enviar les teves edicions.",
+      "Si no es pot confirmar una actualització de l'esborrany o un enviament, mira els teus esborranys de Gmail o el correu enviat. Nessie no l'envia de nou. Després, comença un correu nou."
     ]
   }
 }

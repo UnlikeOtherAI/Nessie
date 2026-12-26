@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du ställer in en delad mapp för ett kafés dokument för serveringen, lägger en skriven sida och en uppladdad fil i den, släpper in en kollega och en agent, och låter agenten svara på en fråga utifrån dem."
+    ],
+    "items": [
+      "En kollega som redan finns i ditt team. Se <firstTeam>Ställ in ditt team och bjud in personer</firstTeam>.",
+      "En egen agent som du kan prata med, med en modell vald. Se <firstAgent>Skapa din första agent</firstAgent>.",
+      "En kort textfil på din dator som heter <strong>price-list.txt</strong> med två rader: <em>Flat white 3.20</em> och <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Skapa utrymmet",
+    "text": [
+      "Ett utrymme är en delad mapp med egen åtkomst. Du skapar ett så att dessa dokument hör till en grupp och inte bara till dig."
+    ],
+    "steps": [
+      "Välj <strong>Dokument</strong> i den vänstra listen. Dokument öppnas för det team du är i.",
+      "Välj <strong>Ny</strong> → <strong>Utrymme…</strong>. Dialogrutan <strong>Skapa ett utrymme</strong> öppnas.",
+      "Skriv <strong>Front of house</strong> under <strong>Namn</strong>, behåll <strong>Synlighet</strong> på <strong>Privat</strong>, bocka för din agent under <strong>Agenter</strong> och välj <strong>Skapa utrymme</strong>. <strong>Front of house</strong> visas under <strong>Utrymmen</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Lägg till dokumenten",
+    "steps": [
+      "Öppna <strong>Front of house</strong> och välj <strong>Ny</strong> → <strong>Dokument</strong>. En redigerare öppnas.",
+      "Skriv <strong>Öppettider</strong> som rubrik och i texten <em>Vi har öppet 8 till 17 varje dag. På torsdagar och fredagar har vi öppet till 21.</em> Välj sedan <strong>Publicera</strong>. Sidan visas i mappen; ett utkast skulle inte hittas vid sökning.",
+      "Tillbaka i mappen väljer du <strong>Ny</strong> → <strong>Ladda upp…</strong> och väljer <strong>price-list.txt</strong>. Förloppet visas längst ner i mappen, och sedan visas filen bredvid din sida."
+    ]
+  },
+  "share": {
+    "title": "3. Släpp in din kollega",
+    "steps": [
+      "Med <strong>Front of house</strong> öppet väljer du <strong>Delning & inställningar</strong>, knappen med reglagen i verktygsfältet. Dialogrutan <strong>Utrymmesinställningar</strong> öppnas. Din agent är redan bockad under <strong>Agenter med åtkomst</strong>.",
+      "Bocka för din kollega under <strong>Personer med åtkomst</strong> och välj sedan <strong>Stäng</strong>. Ändringen sparas när du gör den, och din kollega hittar nu <strong>Front of house</strong> under sina egna <strong>Dokument</strong>."
+    ],
+    "after": [
+      "Ett <strong>Privat</strong> utrymme är öppet för dig och de personer och agenter du lägger till. Se <spaceSettings>Ändra vem som finns i ett utrymme</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Fråga din agent",
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Agenter</strong>, välj din agent och sedan <strong>Öppna konversation</strong>.",
+      "Skicka: <em>Använd dokumenten i Front of house: när stänger vi på fredagar och vad kostar en flat white med havremjölk?</em> Agenten söker i utrymmet och svarar."
+    ],
+    "after": [
+      "Svaret ska vara <strong>21:00</strong> och <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Agenten ger båda siffrorna från dina två dokument. Om den säger att den inte kan hitta dem:"
+    ],
+    "items": [
+      "Öppna <strong>Front of house</strong> → <strong>Delning & inställningar</strong> och kontrollera att din agent är bockad under <strong>Agenter med åtkomst</strong>.",
+      "Om sidan är märkt <strong>Utkast</strong>, öppna den och välj <strong>Publicera</strong>. En fil du just laddade upp kan dröja en stund innan den går att söka i, så fråga igen. Se <files>Ladda upp filer och öppna dem</files>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<write>Skriv och publicera ett dokument</write>: utkast, etiketter och länkar mellan sidor.",
+      "<visibility>Vem som kan se vad</visibility> och <ask>Be en agent att läsa eller skriva</ask>.",
+      "<channel>Starta en kanal och prata med ditt team</channel>.",
+      "<scheduled>Låt en agent göra något enligt ett schema</scheduled>."
+    ]
+  }
+}

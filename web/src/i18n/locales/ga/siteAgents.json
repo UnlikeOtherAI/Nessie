@@ -16,6 +16,7 @@
   "start": {
     "title": "Ag tosú",
     "text": "In Nessie Admin, oscail Gníomhairí suímh don fhoireann roghnaithe, cláraigh bunús slán beacht an tsuímh agus cóipeáil a script suiteála. Cuir an script amháin sin leis an suíomh chun an comhrá a thaispeáint. Úsáideann Nessie an comhtháthú céanna ina tarraiceán Cabhrach, áit ar féidir le daoine aistriú idir cabhair leathanaigh agus Comhrá.",
-    "setUp": "Socraigh gníomhaire suímh"
+    "setUp": "Socraigh gníomhaire suímh",
+    "guide": "Léigh <guide>conas gníomhaire láithreáin a shocrú agus a reáchtáil</guide>."
   }
 }

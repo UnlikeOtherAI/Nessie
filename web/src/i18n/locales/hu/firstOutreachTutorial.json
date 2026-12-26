@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Egy e-mailt küld egy rövid ügyfélcímlistának, megnézi, ki kapja meg, mielőtt elmegy, és megtekinti, mi ment ki. A példában a Juniper Café három törzsvendégének ír, hogy hétfőn zárva lesz."
+    ],
+    "items": [
+      "Olyan e-mail-csatorna a kiválasztott csapatában, amely tud küldeni. Ennek létrehozásához <share>ossza meg e-mail-címét a csapatával</share> vagy <email>kapcsoljon hozzá egyet</email>.",
+      "Köteg létrehozásához és küldéséhez kezelnie kell azt a csatornát, vagy szervezettulajdonosnak vagy -adminisztrátornak kell lennie.",
+      "Ügyfélrekordok, amelyeket csapata számára beállítottak, ez automatikusan történik. Lásd: <crm>Kapcsolattartók és a CRM</crm>, ha egy oldal mást mond.",
+      "Három e-mail-cím, amelyet meg tud nyitni, így látja, hogy megérkezik az üzenet."
+    ]
+  },
+  "contacts": {
+    "title": "1. Adja a kapcsolatokat egy listához",
+    "steps": [
+      "Nyissa meg a <strong>Clients</strong> menüt, nyomja meg a <strong>+</strong> gombot a <strong>Kapcsolatok</strong> mellett, és válassza a <strong>Kapcsolatok hozzáadása</strong> lehetőséget. A <strong>Módja</strong> alatt válassza a <strong>Szöveg beillesztése</strong> lehetőséget.",
+      "A <strong>Személyeket tartalmazó szöveg</strong> mezőbe írjon három sort, mindegyikbe egy nevet és az egyik saját címét: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> és <strong>Tom Reed</strong>. Nyomja meg a <strong>Kapcsolatok keresése</strong> gombot. A Nessie megmutatja a felismert személyeket, mindegyik mellett pipával.",
+      "Az <strong>Hozzáadás listához</strong> alatt válassza az <strong>Új lista…</strong> lehetőséget, és a <strong>Lista neve</strong> mezőbe írja be: <strong>Kávézó törzsvendégei</strong>. Nyomja meg a <strong>3 hozzáadása a Kávézó törzsvendégei listához</strong> gombot, majd a <strong>Kész</strong> gombot."
+    ],
+    "after": [
+      "A lista megjelenik a <strong>Kapcsolatok</strong> alatt. Emberek hozzáadása senkinek nem küld üzenetet."
+    ]
+  },
+  "write": {
+    "title": "2. Írja meg az üzenetet",
+    "text": [
+      "A zárvatartás olyan dolog, amiről az embereknek tudniuk kell, ezért ez a köteg a <strong>Szolgáltatás</strong> célt használja. Ajánlatokhoz és hírekhez használja a <strong>Marketing</strong> célt; ez csak azoknak megy ki, akiknek a marketinghez való hozzájárulása meg van erősítve."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Clients</strong> › <strong>Megkeresés</strong> › <strong>Kötegek</strong> menüpontot, és nyomja meg az <strong>Új köteg</strong> gombot.",
+      "A <strong>Nevet</strong> mezőbe írja be: <strong>Hétfői zárva tartás</strong>, a <strong>Küldés innen</strong> alatt válassza ki az e-mail-csatornáját, a <strong>Címzett</strong> alatt válassza a <strong>Kávézó törzsvendégei</strong> listát, a <strong>Cél</strong> mezőt pedig állítsa <strong>Szolgáltatás</strong>-ra.",
+      "A <strong>Sablon</strong> mezőt hagyja a <strong>Saját üzenet írása</strong> értéken. A <strong>Tárgy</strong> mezőbe írja be: <strong>Hétfőn zárva</strong>, az üzenetbe pedig írja be: <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Nyomja meg a <strong>Köteg létrehozása</strong> gombot. Megnyílik a köteg oldala, amely a változtatásait munka közben menti."
+    ]
+  },
+  "send": {
+    "title": "3. Átnézés és küldés",
+    "steps": [
+      "Nyomja meg az <strong>Átnézés…</strong> gombot. A Nessie elolvassa a listát, majd megmutatja, kik kapják meg az üzenetet, kik nem, és miért, egy mintát valódi keresztnévvel, valamint a becsült költséget.",
+      "Olvassa el a mintát, majd nyomja meg a <strong>Küldés 3 személynek</strong> gombot. Az elküldött üzenetet nem lehet visszavonni."
+    ],
+    "after": [
+      "Az üzenetek percenként néhány darabban mennek ki, és elhagyhatja az oldalt."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működött",
+    "text": [
+      "A köteg oldala megszámolja, mi lett elküldve, a <strong>Címzettek</strong> listában pedig minden személy neve szerepel, és az, ami történt vele. Amikor mindhárom <strong>Elküldve</strong> állapotot mutat, nézze meg a három postafiókját. Az elküldve azt jelenti, hogy az üzenetet átadtuk az e-mail-szolgáltatónak; az e-mail nem erősíti meg a kézbesítést."
+    ],
+    "items": [
+      "<strong>A csatornája nincs felsorolva a Küldés innen alatt.</strong> Még nem tud küldeni, vagy nem tud rá válaszolni. A <channel>Kapcsolódjon egy e-mail-címhez</channel> leírja, hogyan kezd el küldeni egy csapat-cím.",
+      "<strong>Valaki azt írja: Nem elküldve.</strong> Az ok a neve mellett áll, például nincs szám vagy cím, vagy az illető az elmúlt 24 órában már kapott másik köteget. További tudnivalók: <follow>Köteg követése küldés közben</follow>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<templates>Sablonok szövegezésének megőrzése</templates>",
+      "<outbox>Az ügynök által előkészített üzenetek egyenkénti ellenőrzése</outbox>",
+      "<inbox>Válasz a válaszokra a Clients beérkező üzenetei között</inbox>",
+      "<newsletter>Első hírlevelének elküldése</newsletter>"
+    ]
+  }
+}

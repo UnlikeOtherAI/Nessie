@@ -16,6 +16,7 @@
   "start": {
     "title": "Kom i gang",
     "text": "I Nessie Admin åpner du Nettstedsagenter for det valgte teamet, registrerer nettstedets nøyaktige sikre opphav (origin) og kopierer installasjonsskriptet. Legg det ene skriptet inn på nettstedet for å vise chatten. Nessie bruker den samme integrasjonen i sitt Hjelp-panel, der folk kan bytte mellom sidehjelp og Chat.",
-    "setUp": "Sett opp en nettstedsagent"
+    "setUp": "Sett opp en nettstedsagent",
+    "guide": "Les <guide>hvordan du setter opp og kjører en nettstedsagent</guide>."
   }
 }

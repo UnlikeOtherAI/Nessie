@@ -13,7 +13,7 @@
   "chatgpt": {
     "scope": "Zaloguj się na swoje dotychczasowe konto Nessie, wybierz zespół i sprawdź uprawnienia przyznawane aplikacji ChatGPT. W tym zespole możesz ją poprosić o znalezienie projektu, aktualizację zgłoszenia, wyświetlenie listy dokumentów i odczytanie ich treści, utworzenie lub edycję szkicu dokumentu, edycję arkusza kalkulacyjnego, wyszukanie karty klienta, odczytanie wiadomości od klientów lub przygotowanie szkicu newslettera. Możesz też przygotować wiadomość ponawiającą kontakt w skrzynce nadawczej lub wyszukać kanał albo numer telefonu, z którego zespół już korzysta.",
     "dev": "Jeśli przyznasz aplikacji ChatGPT uprawnienie do odczytu w sekcji Dev, możesz sprawdzić stan sesji programistycznej lub zapytać „Który komputer pracuje nad którym zgłoszeniem?”. Aby rozpocząć lub zmienić sesję, otwórz Nessie.",
-    "limits": "Aplikacja ChatGPT nie może wysyłać wiadomości do potencjalnych klientów, kupować numerów telefonów, dokonywać płatności ani uruchamiać sesji programistycznych czy agentów. Aby podłączyć ją samodzielnie, dodaj nowy niestandardowy serwer w ChatGPT.",
+    "limits": "Poniższe kroki używają adresu aplikacji Nessie dla ChatGPT, który kończy się na <code>/mcp/chatgpt</code> i oferuje krótszy zestaw narzędzi: nie może wysyłać kampanii, kupować numerów telefonów, dokonywać płatności ani uruchamiać sesji kodowania czy agentów. Ogólny adres pod <address>Adres</address> jest innym adresem, przeznaczonym dla niestandardowych konektorów, z każdą sekcją narzędzi. Aby samodzielnie połączyć aplikację ChatGPT, dodaj w ChatGPT nowy serwer niestandardowy.",
     "steps": [
       "Otwórz <plugins>Wtyczki ChatGPT</plugins>, wybierz przycisk plus, a potem <strong>Dodaj niestandardowy serwer MCP</strong>.",
       "Nazwij go <strong>Nessie</strong>, a w polu <strong>Połączenie</strong> wpisz <code>{{endpoint}}</code>.",
@@ -44,7 +44,7 @@
     "heading": "O czym decydujesz, łącząc",
     "intro": "W przeglądarce wybierz zespół na podstawie nazwy organizacji oraz obrazu lub inicjałów zespołu. Na <strong>Connect a program</strong>, sprawdź konto, team i adres powrotu. Kontynuuj tylko jeśli właśnie rozpoczęłaś połączenie w tej aplikacji.",
     "items": [
-      "<strong>Co może robić.</strong> Początkowo zaznaczone są wszystkie żądane uprawnienia. Odznacz tę opcję, aby wybrać je pojedynczo, lub zaznacz wszystkie i usuń te, których nie chcesz przyznać. Publikacja dokumentu nigdy nie jest uprawnieniem: aplikacja może tylko zapytać, a ty zatwierdzasz każdą z nich.",
+      "<strong>Co może robić.</strong> Jeśli aplikacja nie prosi o uprawnienia do zatwierdzania, pole <strong>Wszystkie żądane uprawnienia</strong> jest zaznaczone. Odznacz je, aby wybierać uprawnienia pojedynczo, zaczynając od pustej listy. Jeśli aplikacja prosi także o uprawnienia do zatwierdzania, to pole nie jest pokazane: każde uprawnienie jest wymienione, uprawnienia do zatwierdzania są odznaczone, a pozostałe zaznaczone. <strong>Zaznacz wszystko</strong> i <strong>Wyczyść wszystko</strong> zmieniają każde uprawnienie oprócz tych do zatwierdzania. Publikacja dokumentu nigdy nie jest uprawnieniem: aplikacja może tylko poprosić, a Ty zatwierdzasz każdą prośbę.",
       "<strong>Which teams.</strong> Dla połączeń oferujących wybór, zacznij od swojego aktualnego team lub wybierz <strong>All my teams</strong>. To obejmuje teams, do których dołączysz później. Aplikacja działa w jednym teamie na raz i każda reguła teama ma zastosowanie."
     ],
     "lifetime": "Połączenie trwa, dopóki je cofniesz, albo dopóki aplikacja przez 90 dni go nie użyje. Każde użycie przez aplikację zaczyna 90 dni od nowa."
@@ -52,13 +52,22 @@
   "can": {
     "heading": "Co może zrobić",
     "items": [
-      "<strong>Zgłoszenia:</strong> znajdować projekty i tablice, tworzyć, edytować i przenosić zgłoszenia, komentować, dołączać pliki, łączyć dokumenty, które możesz czytać, oraz zarządzać etykietami, typami zgłoszeń i listami kontrolnymi.",
+      "<strong>Projekty i zgłoszenia:</strong> znajdowanie projektów i tablic, tworzenie, edytowanie i przenoszenie zgłoszeń, komentowanie, dołączanie plików, łączenie dokumentów, które możesz czytać, oraz zarządzanie etykietami, typami zgłoszeń i listami kontrolnymi.",
       "<strong>Dokumenty:</strong> czytać przestrzenie wiedzy, pisać i edytować dokumenty oraz spreadsheety oraz prosić cię o opublikowanie jednego z nich.",
-      "<strong>Clients:</strong> czytaj dozwolone rozmowy i kontakty klientów, zarządzaj rozmowami i listami oraz przygotowuj newslettery lub outreach. Odpowiedzi klientów i wysyłanie outreach wymagają <strong>Message customers</strong>. Wysyłanie newsletterów pozostaje z człowiekiem.",
-      "<strong>Agenci:</strong> czytaj agentów, których widzisz, i sposób ich konfiguracji. Dzięki <strong>Tworzenie i zmiana agentów</strong> możesz także tworzyć agentów i zmieniać tych, których wolno ci edytować."
+      "<strong>Tabele:</strong> odczyt i zmiana tabel zespołu oraz importowanie i eksportowanie plików CSV lub Excel, tam gdzie włączone są bazy danych zespołu.",
+      "<strong>Poczta:</strong> wyszukiwanie i czytanie wybranych skrzynek oraz porządkowanie, tworzenie szkiców lub wysyłanie tylko tam, gdzie też na to zezwolisz.",
+      "<strong>Kanały:</strong> czytanie i wyszukiwanie nieprzeczytanych wiadomości, wątków i wiadomości prywatnych, oznaczanie ich jako przeczytane oraz publikowanie wiadomości w Twoim imieniu.",
+      "<strong>Kalendarz:</strong> sprawdzanie, kiedy ludzie są wolni, w zakresie, w jakim to udostępniają, zmiana własnych godzin pracy i urlopów oraz planowanie spotkań i wydarzeń w kalendarzu Nessie.",
+      "<strong>Clients:</strong> czytanie i zarządzanie dozwolonymi rozmowami, kontaktami, listami i kanałami; przez <strong>Message customers</strong> wysyłanie odpowiedzi, kampanii i newsletterów, także przygotowanych szkiców w Outbox, choć e-mail z prywatnej skrzynki lub z dokumentem, który nie jest jeszcze udostępniony, wysyłasz samodzielnie.",
+      "<strong>Finanse:</strong> czytanie zapisów i raportów dozwolonych przez Twoje uprawnienia do finansów oraz przygotowywanie zapisów i szkiców faktur, przy czym import wyciągów i zatwierdzanie działań finansowych wykonuje osoba.",
+      "<strong>Zatwierdzenia:</strong> przeglądanie próśb czekających na Ciebie i, jeśli na to zezwolisz, zatwierdzanie ich lub odrzucanie w Twoim imieniu.",
+      "<strong>Agenci:</strong> czytanie agentów, które widzisz, i sposobu ich konfiguracji, a przy <strong>Tworzenie i zmiana agentów</strong> także tworzenie agentów i zmiana tych, które możesz edytować.",
+      "<strong>Sesje kodowania:</strong> czytanie rozmów o kodowaniu na podłączonych komputerach oraz, jeśli na to zezwolisz, uruchamianie i kontrolowanie pracy nad kodem.",
+      "<strong>Strona www:</strong> korzystanie ze stron zarejestrowanej witryny zespołu w przeglądarce hostowanej."
     ],
     "phoneVerification": "Aby zweryfikować numer telefonu, otwórz link z aplikacji i wpisz kod z SMS-a w Nessie.",
-    "start": "Rozpocznij rozmowę czymś w rodzaju „wypisz moje projekty w Nessie”."
+    "start": "Rozpocznij rozmowę czymś w rodzaju „wypisz moje projekty w Nessie”.",
+    "sections": "To, do czego aplikacja ma dostęp, zależy też od Twoich własnych uprawnień i od części Nessie, do których masz dostęp w zespole. <sections>Domeny narzędzi i sekcje</sections> wymienia każdą sekcję i uprawnienie, którego wymaga."
   },
   "tools": {
     "heading": "Jak aplikacja znajduje narzędzia",

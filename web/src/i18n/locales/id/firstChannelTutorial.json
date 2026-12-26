@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan memulai sebuah kanal untuk satu pekerjaan di Juniper Studio, sebuah studio desain fiktif, mengajak dua rekan kerja, mengadakan percakapan singkat di sana, dan menelepon mereka. Di akhir, kanal berisi pesan Anda dengan balasan di utas, Anda sudah mengirim pesan langsung, dan Anda sudah memulai panggilan."
+    ],
+    "items": [
+      "Tim dengan dua rekan kerja, di sini Sam dan Priya, yang sudah menerima undangan mereka. Lihat <firstTeam>Siapkan tim Anda dan undang orang</firstTeam>.",
+      "Tim yang panggilannya memakai Jitsi, yang tidak memerlukan akun. Pemilik atau admin organisasi memilihnya di bawah <strong>Panggilan</strong> pada halaman tim. Lihat <callService>Pilih layanan panggilan</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Buat kanal",
+    "steps": [
+      "Buka <strong>Kanal</strong> di bilah kiri. Di samping <strong>Kanal bersama</strong>, tekan tanda plus, <strong>Buat kanal</strong>. Jendela <strong>Buat kanal</strong> terbuka.",
+      "Di <strong>Nama</strong>, ketik <strong>client-website</strong>, biarkan <strong>Visibilitas</strong> pada <strong>Publik</strong>, dan tekan <strong>Buat kanal</strong>. Kanal terbuka dan Anda menjadi anggota pertamanya."
+    ]
+  },
+  "people": {
+    "title": "2. Tambahkan rekan kerja Anda",
+    "steps": [
+      "Di header kanal, tekan <strong>Anggota (1)</strong>. <strong>Detail</strong> terbuka di <strong>Orang</strong>.",
+      "Tekan <strong>Tambah orang</strong>, lalu tekan <strong>Tambah</strong> di samping Sam dan di samping Priya."
+    ],
+    "after": [
+      "Tutup <strong>Detail</strong>. Header sekarang menghitung tiga anggota, dan kanal muncul di daftar Sam dan Priya di bawah <strong>Kanal bersama</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Tulis pesan dan balas di utas",
+    "steps": [
+      "Di kotak pesan, ketik <strong>@</strong> dan pilih Sam, lalu ketik <strong>Bisakah Anda mengirim foto baru untuk halaman utama?</strong> dan tekan Enter. Pesan Anda muncul di kanal, dan sebutan itu menarik perhatian Sam padanya.",
+      "Arahkan ke pesan Anda dan tekan <strong>Balas di utas</strong>. Panel <strong>Utas</strong> terbuka di samping kanal.",
+      "Ketik <strong>Saya membutuhkannya paling lambat Jumat.</strong> di panel dan tekan Enter. Sebuah bilah di bawah pesan pertama Anda menyatakan ada satu balasan."
+    ],
+    "after": [
+      "Utas menyimpan tindak lanjut bersama pertanyaannya, sehingga kanal tetap mudah dibaca."
+    ]
+  },
+  "direct": {
+    "title": "4. Kirim pesan langsung",
+    "steps": [
+      "Di samping <strong>Pesan langsung</strong>, tekan tanda plus, <strong>Mulai obrolan baru</strong>. Halaman <strong>Pesan baru</strong> terbuka.",
+      "Di <strong>Kepada</strong>, cari Priya dan pilih. Ketik <strong>Bisakah Anda melihat warnanya sebelum Sam mengirim fotonya?</strong> dan tekan Enter. Percakapan muncul di bawah <strong>Pesan langsung</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Mulai panggilan",
+    "steps": [
+      "Buka <strong>client-website</strong> lagi dan tekan <strong>Mulai panggilan</strong> di header. Jendela <strong>Panggilan dimulai</strong> terbuka, dan Sam serta Priya ditelepon.",
+      "Tekan <strong>Gabung panggilan</strong> untuk membuka rapatnya."
+    ],
+    "after": [
+      "Setiap rekan kerja melihat jendela <strong>Panggilan masuk</strong> di layar Nessie mana pun yang sedang mereka buka, dan menekan <strong>Terima</strong> untuk bergabung atau <strong>Tolak</strong>. Jendela <strong>Panggilan dimulai</strong> menampilkan setiap jawaban di bawah <strong>Respons</strong>."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "<strong>client-website</strong> mencantumkan tiga anggota dan menampilkan pesan Anda dengan utasnya, dan pesan Anda kepada Priya ada di bawah <strong>Pesan langsung</strong>."
+    ],
+    "items": [
+      "Sam atau Priya tidak ditawarkan saat Anda menambahkan orang: mereka belum menerima undangannya. Lihat <pending>Lihat siapa yang ada di tim Anda</pending>.",
+      "<strong>Mulai panggilan</strong> menampilkan <strong>Tambahkan orang lain untuk memulai panggilan</strong>: tambahkan seseorang ke kanal terlebih dahulu.",
+      "Panggilan tidak dimulai dan meminta Anda menghubungkan akun: tim Anda memakai Google Meet atau Microsoft Teams. Pilih Jitsi, atau <callAccount>hubungkan akunnya</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<firstAgent>Buat agen pertama Anda dan berikan tugas</firstAgent>.",
+      "<settings>Ubah pengaturan kanal</settings>, seperti topiknya, siapa yang dapat melihatnya, dan siapa yang ada di dalamnya.",
+      "<respond>Cara agen menjawab</respond> menjelaskan apa yang terjadi setelah agen berada di kanal.",
+      "<calls>Panggilan</calls> mencakup panggilan tak terjawab dan layanan panggilan lainnya."
+    ]
+  }
+}

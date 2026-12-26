@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Buku besar umum menyimpan pembukuan tim Anda: bagan akun, jurnal yang diposting ke dalamnya, dan periode yang sudah Anda tutup. Laporan menunjukkan kas dan posisi akuntansi Anda, dan di akhir bulan Anda dapat mengunduh paket catatan untuk akuntan Anda.",
+      "Entri kas, faktur dan tagihan pemasok baru masuk ke laporan akuntansi setelah Anda memposting-nya ke buku besar."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Pengaturan buku besar</strong>, untuk menyiapkan buku dan akun.",
+      "<strong>Keuangan</strong> › <strong>Buku besar</strong>, dengan <strong>Bagan akun</strong>, <strong>Jurnal dan aktivitas</strong>, <strong>Tinjauan sumber</strong> dan <strong>Penutupan periode</strong>.",
+      "<strong>Keuangan</strong> › <strong>Laporan</strong>, dengan <strong>Laporan kas</strong> dan <strong>Laporan akuntansi</strong>. Ikhtisar Keuangan juga memiliki tombol <strong>Laporan</strong>.",
+      "<strong>Keuangan</strong> › <strong>Akhir bulan</strong>.",
+      "<strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Pelaporan</strong>, untuk mata uang pelaporan dan kurs."
+    ],
+    "after": [
+      "Aplikasi Nessie untuk iPhone, iPad, dan Android memiliki layar buku besar, laporan, dan akhir bulan sendiri."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Terima syarat Keuangan dan periksa akses Anda di <finance>Keuangan: mulai di sini</finance>. Apa yang dapat Anda lihat dan lakukan di buku besar bergantung pada akses Keuangan Anda di tim yang dipilih.",
+      "Catat uangnya terlebih dahulu: lihat <financeCash>buku kas</financeCash>, <financeInvoicing>penagihan</financeInvoicing> dan <financeSuppliers>pemasok dan tagihan</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Siapkan buku",
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Pengaturan buku besar</strong>.",
+      "Pilih <strong>Mata uang buku</strong> dan <strong>Tanggal pembukuan pertama</strong>, lalu pilih <strong>Siapkan buku</strong>. Anda tidak dapat mengubah keduanya setelah itu.",
+      "Tambahkan akun Anda, lalu posting saldo awal dengan tanggal pada tanggal pembukuan pertama."
+    ]
+  },
+  "accounts": {
+    "title": "Bangun bagan akun",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Buku besar</strong> › <strong>Bagan akun</strong> dan pilih <strong>Tambah akun</strong>.",
+      "Masukkan <strong>Kode akun</strong> dan <strong>Nama akun</strong>, dan pilih <strong>Jenis akun</strong>: <strong>Aset</strong>, <strong>Liabilitas</strong>, <strong>Ekuitas</strong>, <strong>Pendapatan</strong> atau <strong>Beban</strong>.",
+      "Pilih baris akun untuk melihat jurnal yang memakainya."
+    ]
+  },
+  "journals": {
+    "title": "Posting dan batalkan jurnal",
+    "steps": [
+      "Buka <strong>Buku besar</strong> › <strong>Jurnal dan aktivitas</strong> dan pilih <strong>Jurnal baru</strong>. Anda memerlukan sedikitnya dua akun.",
+      "Pilih <strong>Jenis jurnal</strong>: <strong>Saldo awal</strong>, <strong>Jurnal manual</strong>, <strong>Akrual</strong> atau <strong>Penyesuaian</strong>. Saldo awal harus bertanggal pada tanggal pembukuan pertama.",
+      "Masukkan <strong>Tanggal pembukuan</strong> dan deskripsi, lalu isi setiap baris dengan akun, debit atau kredit, dan jumlah. Gunakan <strong>Tambah baris</strong> untuk menambah. Total debit dan kredit harus sama.",
+      "Pilih <strong>Posting jurnal</strong>."
+    ],
+    "after": [
+      "Untuk mengoreksi jurnal yang sudah diposting, buka jurnal itu dan pilih <strong>Batalkan jurnal</strong>. Beri tanggal pada periode yang masih terbuka dan alasannya. Pembatalan memposting setiap baris di sisi yang berlawanan dan jurnal asli tetap tersimpan dalam riwayat."
+    ]
+  },
+  "sources": {
+    "title": "Posting catatan yang sudah disimpan ke buku besar",
+    "text": [
+      "Tinjauan sumber mencantumkan catatan Keuangan yang sudah Anda simpan: <strong>Transaksi kas</strong>, <strong>Faktur atau nota kredit yang diterbitkan</strong>, <strong>Pembayaran pelanggan</strong>, <strong>Pengembalian dana pelanggan</strong>, <strong>Tagihan pemasok</strong> dan <strong>Penyesuaian tagihan pemasok</strong>. Ubah <strong>Jenis catatan</strong> di filter untuk melihat setiap jenis."
+    ],
+    "steps": [
+      "Buka <strong>Buku besar</strong> › <strong>Tinjauan sumber</strong>.",
+      "Pada catatan yang bertanda <strong>Siap ditinjau</strong>, pilih <strong>Tinjau untuk posting</strong>.",
+      "Periksa deskripsinya, pilih akun dan sisi untuk setiap baris, dan pastikan debit dan kredit sama dengan jumlah catatan.",
+      "Pilih <strong>Posting jurnal</strong>."
+    ],
+    "after": [
+      "Catatan dalam mata uang lain menampilkan <strong>Perlu kurs yang tepat</strong> sampai Anda menyimpan kurs untuk tanggalnya di <strong>Pengaturan keuangan</strong> › <strong>Pelaporan</strong>.",
+      "Untuk transaksi kas, pembayaran pelanggan atau pengembalian dana, Nessie mungkin menawarkan catatan yang cocok. Jika dua catatan menggambarkan uang yang sama, pilih kecocokan di bawah <strong>Pembayaran atau pengembalian dana yang sama</strong> agar hanya diposting sekali. Untuk memposting catatan secara terpisah, pilih <strong>Posting catatan ini sendiri</strong> dan berikan alasannya.",
+      "Jika tanggal catatan berada di periode yang sudah ditutup, berikan tanggal pembukuan pada periode yang masih terbuka dan <strong>Alasan penyesuaian</strong>. Jurnal menyimpan tanggal dan alasan asli.",
+      "Perubahan buku besar yang diusulkan oleh agen atau program yang terhubung menunggu di bawah <strong>Persetujuan buku besar</strong>. Lihat <financeAgents>Xero, agen CFO, dan persetujuan keuangan</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Tutup periode akuntansi",
+    "text": [
+      "Penutupan mengunci tanggal yang Anda pilih dan setiap tanggal sebelumnya, secara permanen. Tinjau laporan dan catatan yang belum diposting terlebih dahulu."
+    ],
+    "steps": [
+      "Buka <strong>Buku besar</strong> › <strong>Penutupan periode</strong>.",
+      "Masukkan <strong>Tutup sampai (termasuk)</strong>. Nessie menampilkan berapa catatan sumber yang masih belum diposting sampai tanggal itu.",
+      "Pilih <strong>Tinjauan sumber</strong> untuk memeriksanya. Jika ada yang masih belum diposting dan Anda tetap menutup, centang <strong>Saya sudah meninjau catatan sumber yang belum diposting untuk penutupan ini.</strong>",
+      "Masukkan alasannya dan pilih <strong>Tutup periode</strong>."
+    ],
+    "after": [
+      "Posting catatan yang Anda temukan kemudian dengan tanggal pada periode yang masih terbuka, sebagai penyesuaian."
+    ]
+  },
+  "cashReports": {
+    "title": "Tinjau saldo kas dan arus kas",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Laporan</strong> › <strong>Laporan kas</strong>.",
+      "Di filter, atur <strong>Dari</strong> dan <strong>Sampai</strong>, pilih mata uang pelaporan jika Anda ingin total yang dikonversi, lalu pilih <strong>Terapkan periode</strong>.",
+      "Periksa saldo sampai tanggal akhir, termasuk akun yang diarsipkan.",
+      "Pilih mata uang di bawah <strong>Arus kas</strong> untuk memfilter <strong>Entri sumber</strong>, lalu buka sebuah entri untuk melihat catatannya."
+    ],
+    "after": [
+      "<strong>Arus kas</strong> menampilkan penerimaan, pembayaran, dan pergerakan bersih dalam setiap mata uang asli. Transfer muncul di entri sumber dan tidak masuk ke total arus kas. Koreksi dihitung pada tanggal koreksi.",
+      "Total yang dikonversi memakai kurs yang tersimpan untuk tanggal pembukuan setiap entri dan menyebutkan berapa entri yang dikeluarkan. Tombol <strong>Preferensi</strong> di samping pesan itu membuka <strong>Pengaturan keuangan</strong> › <strong>Pelaporan</strong>, tempat Anda dapat menambahkan kurs yang kurang."
+    ]
+  },
+  "statements": {
+    "title": "Baca laporan akuntansi",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Laporan</strong> › <strong>Laporan akuntansi</strong> dan atur periode di filter.",
+      "Pilih <strong>Neraca saldo</strong>, <strong>Laba rugi</strong> atau <strong>Neraca</strong>.",
+      "Buka baris akun untuk melihat posting-nya, lalu buka sebuah posting untuk melihat jurnalnya. Pilih <strong>Kembali ke laporan</strong> untuk kembali.",
+      "Pilih <strong>Simpan versi ini di tautan</strong> untuk mengunci tanggal dan posisi jurnal, sehingga posting berikutnya tidak mengubah angka di tautan itu.",
+      "Unduh versi di layar sebagai <strong>CSV</strong> atau <strong>JSON</strong>."
+    ],
+    "after": [
+      "Laporan hanya mencakup jurnal yang sudah diposting, sampai posisi jurnal yang ditampilkan. <strong>Tinjau catatan sumber</strong> membawa Anda ke catatan untuk tanggal yang sama."
+    ]
+  },
+  "monthEnd": {
+    "title": "Tutup bulan dan kirim catatan kepada akuntan Anda",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Akhir bulan</strong> dan pilih <strong>Bulan</strong>. Bulan lalu sudah dipilih sejak awal.",
+      "Selesaikan pemeriksaan: <strong>Kwitansi menunggu entri</strong>, <strong>Baris bank yang belum dicocokkan</strong> dan <strong>Sumber belum diposting sampai akhir bulan</strong>. Pilih sebuah baris untuk membuka yang masih tersisa.",
+      "Pilih <strong>Penutupan periode</strong> jika Anda ingin mengunci bulan itu di buku besar.",
+      "Untuk menyertakan bukti pelaporan atau bukti lain, lampirkan ke tiket di tim ini, pilih <strong>Tautkan bukti pelaporan dari tiket</strong>, lalu pilih berkasnya.",
+      "Jika pilihan negara muncul di bawah <strong>Paket untuk</strong>, pilih sebuah negara atau <strong>Tinjauan internal</strong>. Paket negara mencakup bulan di tahun 2026.",
+      "Jika Anda mungkin mengekspor penggajian, centang <strong>Sertakan penggajian yang sudah final</strong> agar masuk ke ZIP yang sama.",
+      "Pilih <strong>Unduh ZIP bulanan</strong>."
+    ],
+    "after": [
+      "Buka <code>manifest.json</code> di ZIP sebelum Anda membagikannya. Berkas ini mencantumkan apa yang disertakan dan kekurangan yang diketahui, seperti nilai yang hilang atau berkas asli. Paket besar datang sebagai berkas bernomor dengan indeks: simpan semuanya dalam satu folder dan buka berkas .001 dengan 7-Zip.",
+      "Paket ini berisi kertas kerja dari catatan tim ini. Akuntan Anda mengajukan setiap laporan wajib secara terpisah, dan Nessie tidak mengajukan apa pun. Staf penggajian yang berwenang juga dapat mengunduh kertas kerja penggajian sendiri: lihat <financePayroll>Penggajian</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Bekukan ekspor kas untuk akuntan Anda",
+    "steps": [
+      "Di <strong>Keuangan</strong> › <strong>Laporan</strong> › <strong>Laporan kas</strong>, terapkan periodenya.",
+      "Di bawah <strong>Ekspor akuntan</strong>, pilih <strong>Bekukan ekspor</strong>.",
+      "Pilih <strong>CSV</strong> atau <strong>JSON</strong> di samping waktu tersimpan. Untuk mengunduh data yang sama nanti, terapkan periode yang sama dan gunakan ekspor yang tersimpan."
+    ],
+    "after": [
+      "Ekspor beku menyimpan saldo awal dan akhir, entri kas, kurs, rincian mutasi bank, dan tautan ke aslinya. Piutang dan tagihan pemasok sampai tanggal akhir disertakan jika Anda dapat membacanya, dan berkas mencantumkan bagian apa pun yang ditinggalkan. Untuk mengunduh ekspor yang berisi piutang, Anda memerlukan akses ke piutang tersebut.",
+      "Tim yang sudah mencatat piutang dapat membekukan ekspor sebelum menambahkan rekening kas, jika Anda boleh melihat dan membuat catatan kas serta membaca piutang."
+    ]
+  },
+  "reporting": {
+    "title": "Atur preferensi pelaporan dan kurs valuta",
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Pelaporan</strong>.",
+      "Pilih <strong>Mata uang pelaporan</strong>, <strong>Zona waktu pelaporan</strong>, dan bulan serta hari ketika tahun keuangan Anda dimulai, lalu pilih <strong>Simpan preferensi pelaporan</strong>.",
+      "Untuk menyimpan kurs konversi, pilih <strong>Tambah kurs valuta</strong>. Masukkan kedua mata uang, tanggal kurs, kursnya dan sumbernya, lalu pilih <strong>Simpan kurs valuta</strong>.",
+      "Untuk mengganti kurs yang tersimpan, buka kurs itu dan pilih <strong>Koreksi kurs</strong>. Versi sebelumnya tetap tersimpan dalam riwayat.",
+      "Gunakan <strong>Pratinjau konversi</strong> untuk memeriksa pasangan mata uang, tanggal dan jumlah."
+    ],
+    "after": [
+      "Nessie hanya mengonversi jika kurs yang tersimpan cocok dengan arah dan tanggal yang tepat. Jumlah dan mata uang asli tetap seperti yang dicatat. Tahun keuangan tidak boleh dimulai pada 29 Februari."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Di dalam buku",
+        "meaning": "Catatan ini memiliki jurnal di buku besar."
+      },
+      {
+        "term": "Siap ditinjau",
+        "meaning": "Catatan sudah disimpan dan menunggu Anda untuk memposting-nya."
+      },
+      {
+        "term": "Perlu kurs yang tepat",
+        "meaning": "Tidak ada kurs valuta yang tersimpan cocok dengan mata uang dan tanggal catatan."
+      },
+      {
+        "term": "Sebelum tanggal pembukuan",
+        "meaning": "Catatan bertanggal sebelum tanggal pembukuan pertama Anda."
+      },
+      {
+        "term": "Dalam periode tertutup",
+        "meaning": "Tanggal catatan dikunci, sehingga diposting sebagai penyesuaian."
+      },
+      {
+        "term": "Diposting setelah laporan ini",
+        "meaning": "Jurnal diposting setelah versi laporan yang sedang Anda baca."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Buku menjadi milik tim yang dipilih. Tidak ada yang dibagikan dengan tim lain.",
+      "Laporan kas dibuat dari entri kas, dan laporan akuntansi dari jurnal yang sudah diposting, jadi angkanya bisa berbeda.",
+      "Laporan kas bukan laporan laba menurut undang-undang atau pajak yang terutang."
+    ]
+  }
+}

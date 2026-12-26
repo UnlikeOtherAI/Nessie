@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Ön eldönti, mibe kerül a MI a Juniper Studio nevű, kitalált tervezőstúdióban. A végére a két legdrágább modellszint csak adminisztrátoroknak lesz nyitva, egy ügynök az Ön által választott szinten fut, tudni fogja, mi korlátozza a költést, és azt is, hol nézheti meg, mit használtak el.",
+      "A Nessie-ban nincs olyan költségkeret, amely egy Ön által megadott összegnél leállítja a munkát. A jóváírásokat előre kell kifizetni, és ha elfogynak, a munka, amelyhez kellenek, szünetel."
+    ],
+    "items": [
+      "Ön a szervezet tulajdonosa, vagy annak rendszergazdája, és Ön kezeli a számlázását. Lásd: <whoBills>Ki láthatja a számlázást</whoBills>.",
+      "A szervezetnél be van állítva a számlázás. Lásd: <setUp>Számlázás beállítása</setUp>.",
+      "Egy ügynök, amelyen kipróbálhat egy szintet. Lásd: <firstAgent>Első ügynök létrehozása és feladat adása</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Hasonlítsa össze, mibe kerül az egyes szintek",
+    "steps": [
+      "A bal oldali sávban válassza az <strong>Admin</strong>, majd az <strong>MI-modellek</strong> lehetőséget. Keresse meg a <strong>Szintek, amelyek közül az emberek választhatnak</strong> részt, amely az <strong>Alacsony</strong>tól az <strong>Ultra</strong>ig tartó szinteket sorolja fel.",
+      "Olvassa el minden sorban azt a részt, amely megmutatja, hány válaszra vagy hosszabb feladatra elég egy adott számú jóváírás. Magasabb szinten kevesebb jut belőlük."
+    ],
+    "after": [
+      "A számok a jelenlegi modellárak alapján készült becslések, nem árajánlat. Az a szint, amelyen az <strong>Itt nem kínált.</strong> felirat áll, nem választható, ezért lent figyelmen kívül hagyhatja."
+    ]
+  },
+  "limit": {
+    "title": "2. Tartsa a drága szinteket adminisztrátorokra",
+    "steps": [
+      "A <strong>Max</strong> sor végén, a <strong>Szervezet</strong> alatt válassza a <strong>Csak adminisztrátorok</strong> lehetőséget.",
+      "Ugyanezt tegye az <strong>Ultra</strong> sornál. Minden módosítás azonnal mentődik, ahogy kiválasztja."
+    ],
+    "after": [
+      "Mostantól csak az adminisztrátorok választhatják ki a <strong>Max</strong> vagy az <strong>Ultra</strong> szintet egy ügynöknél. Aki eddig beszélhetett egy ügynökkel, az ezután is beszélhet."
+    ]
+  },
+  "agent": {
+    "title": "3. Válasszon szintet egy ügynöknek",
+    "steps": [
+      "Válassza az <strong>Admin</strong>, majd az <strong>Ügynökök</strong> lehetőséget, és nyissa meg az ügynökét. Az a <strong>Névjegy</strong> fülön nyílik meg.",
+      "A <strong>Modell</strong> alatt válassza a <strong>Közepes</strong> szintet, amely a legtöbb munkához megfelel. A választás mentődik, és az ügynök a következő futásától ezt használja."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Állítsa be, mi korlátozza a költést",
+    "steps": [
+      "Válassza az <strong>Admin</strong>, majd a <strong>Használat + számlázás</strong> lehetőséget. Megnyílik a <strong>Jóváírások és számlázás</strong>. Olvassa el a <strong>Jóváírás-egyenleg</strong> mezőt: ez az, amennyit a munka felhasználhat, mielőtt szünetel.",
+      "Olvassa el a <strong>Jóváírások vásárlása</strong> és az <strong>Automatikus feltöltés</strong> alatti sort, amely megmondja, be van-e kapcsolva az automatikus feltöltés. Hagyja kikapcsolva, hogy semmi ne adjon jóváírást az Ön tudta nélkül."
+    ],
+    "after": [
+      "Ha később bekapcsolja az automatikus feltöltést, minden választható lehetőség megmutatja, hogy egy hónapban legfeljebb mennyit ad hozzá."
+    ]
+  },
+  "usage": {
+    "title": "5. Keresse meg, mit használtak el",
+    "steps": [
+      "A <strong>Jóváírások és számlázás</strong> oldalon olvassa el az <strong>Eddigi számlázás</strong> mezőt, amely az aktuális időszak díjait mutatja.",
+      "Nyomja meg a <strong>Számlázási ciklusok megtekintése</strong> gombot, majd egy hónapnál a <strong>Ciklus megtekintése</strong> gombot. A <strong>Használati díjak</strong> listázza azokat, amelyek jóváírást fogyasztottak."
+    ],
+    "after": [
+      "Egy új szervezetnek még nincs ciklusa. Ilyenkor az oldal ezt írja ki: <strong>Még nincsenek elérhető számlázási ciklusok.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működik",
+    "text": [
+      "Az <strong>MI-modellek</strong> oldalon a <strong>Max</strong> és az <strong>Ultra</strong> sor <strong>Csak adminisztrátorok</strong> feliratot mutat, az ügynöke <strong>Modell</strong> mezője pedig <strong>Közepes</strong> értéket."
+    ],
+    "items": [
+      "Nem Ön változtathatja meg, ki választhat szintet: csak a szervezet tulajdonosai és rendszergazdái állíthatják be a <strong>Szervezet</strong> oszlopot. Lásd: <access>Ki választhat szintet</access>.",
+      "A <strong>Jóváírások vásárlása</strong> és az <strong>Automatikus feltöltés</strong> nem nyomható meg, vagy az oldal Önnek nem jelenik meg: kérdezze meg azt a személyt, aki a számlázást kezeli. Lásd: <whoBills>Ki láthatja a számlázást</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "A <budgets>Jóváírás-keretek</budgets> ismerteti, mit mutat egy régebbi keret, és miért nem állítja meg a munkát.",
+      "<topUp>Jóváírások vásárlása vagy automatikus feltöltés beállítása</topUp>.",
+      "A <levels>Modellszintek</levels> és a <thinking>Gondolkodás</thinking> megmagyarázza, mit változtat meg az egyes választások.",
+      "<ownModel>Ügynök futtatása a saját számítógépén lévő modellen</ownModel>, amely nem használja a szervezete jóváírásait."
+    ]
+  }
+}

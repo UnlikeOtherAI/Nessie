@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Co uděláte",
+    "text": [
+      "Připojíte Claude k Nessie, zvolíte, co smí dělat, zeptáte se ho, jaké projekty má váš tým, a necháte ho vytvořit jeden úkol. Také zjistíte, kde ho můžete odpojit."
+    ],
+    "items": [
+      "Účet Nessie v týmu, který má alespoň jeden projekt, jehož nástěnku smíte měnit. Pokud žádný nemáte, nejdřív udělejte <project>svůj první projekt</project>.",
+      "Účet Claude, který umožňuje přidat konektor. V plánu Team nebo Enterprise jej přidá pro všechny vlastník; viz <claude>připojení Claude</claude>.",
+      "Organizace, která povoluje připojené programy. Její správci to mohou <organisation>vypnout</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Přidání Nessie do Claude",
+    "steps": [
+      "V Claude na webu nebo v Claude Desktop otevřete Přizpůsobit › Konektory, zvolte Přidat a vyberte možnost vlastního webového konektoru. Claude zobrazí formulář pro nový konektor.",
+      "Pojmenujte jej Nessie, do pole URL zadejte adresu uvedenou pod těmito kroky a zvolte Pokračovat. Claude zobrazí nastavení, která našel.",
+      "Zvolte Přihlásit se nyní a u OAuth klienta Registrovat automaticky, poté dokončete přidání konektoru. Váš prohlížeč otevře Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Povolení připojení v Nessie",
+    "steps": [
+      "Pokud se Nessie zeptá, kde připojení zkontrolovat, zvolte <strong>Pokračovat v prohlížeči</strong> a pokud budete vyzváni, přihlaste se.",
+      "Pokud uvidíte <strong>Který tým chcete připojit?</strong>, zvolte tým, který má váš projekt. Otevře se okno <strong>Připojit program</strong>.",
+      "Zkontrolujte účet, tým a adresu, na kterou se vrátíte, a zda oprávnění obsahují <strong>Čtení nástěnek</strong> a <strong>Měnit nástěnky</strong>. Ostatní volby nechte tak, jak jsou.",
+      "Vyberte <strong>Povolit</strong>. Vrátíte se do Claude, který má nyní Nessie jako konektor."
+    ],
+    "after": [
+      "Povolte připojení jen tehdy, když jste ho právě sami spustili. Claude pak v tomto týmu může dělat to, co může váš vlastní účet, v rámci oprávnění na této obrazovce."
+    ]
+  },
+  "ask": {
+    "title": "3. Zeptejte se na práci vašeho týmu",
+    "steps": [
+      "V Claude začněte nový chat a odešlete „Vypiš mé projekty v Nessie“. Pokud se Claude před použitím nástroje zeptá, povolte to. Odpověď pojmenuje projekty, které v tom týmu vidíte."
+    ]
+  },
+  "change": {
+    "title": "4. Nechte Claude vytvořit úkol",
+    "steps": [
+      "V témže chatu odešlete „Vytvoř úkol s názvem Objednat mytí oken v projektu Rekonstrukce prodejny“ a použijte název jednoho ze svých projektů. Claude řekne, který úkol vytvořil.",
+      "V Nessie otevřete nástěnku toho projektu. Nový úkol tam je a váš tým ho vidí jako každý jiný."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Zjistěte, kde ho odpojit",
+    "steps": [
+      "V Nessie otevřete nabídku účtu, zvolte <strong>Vaše nastavení</strong> › <strong>Zabezpečení</strong> a vyberte <strong>Nessie MCP</strong>. Seznam má nadpis <strong>Programy přihlášené jako vy</strong>.",
+      "V seznamu najděte Claude. <strong>Odvolat</strong> na jeho řádku okamžitě ukončí jeho přístup bez dalšího dotazu, proto ho stiskněte jen tehdy, když ho chcete odpojit."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Úkol je na nástěnce projektu a Claude se zobrazí v části <strong>Programy přihlášené jako vy</strong> jako <strong>Aktivní</strong>.",
+      "Pokud Nessie hlásí <strong>Tato žádost o připojení vypršela nebo již byla zodpovězena.</strong>, obrazovka pro schválení čekala déle než deset minut nebo už byla použita. Začněte znovu z Claude. Pokud Claude hlásí chybějící oprávnění, odvolejte připojení, připojte se znovu a zaškrtněte toto oprávnění. Viz <trouble>když se něco pokazí</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "Viz <can>co dokáže připojená aplikace</can>.",
+      "Připojte místo toho, nebo kromě toho, <chatgpt>ChatGPT</chatgpt>.",
+      "<teams>Přidejte další tým</teams> k připojení."
+    ]
+  }
+}

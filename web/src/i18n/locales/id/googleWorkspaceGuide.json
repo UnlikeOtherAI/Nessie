@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Hubungkan akun Google Anda, dan agen yang Anda ajak bicara bisa bekerja dengan Gmail, Google Calendar, Meet, Kontak, Drive, Docs, Sheets, dan Slides atas nama Anda: mencari email dan menulis draf balasan, memeriksa kapan Anda luang, membaca berkas di Drive, atau menambahkan baris ke spreadsheet. Anda memilih setiap izin. Mengirim email, serta mengubah dokumen atau spreadsheet, menunggu persetujuan Anda."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Pengaturan Anda</strong> → <strong>Google</strong>: hubungkan akun, pilih apa yang boleh dilakukan agen, dan buka setiap akun.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> atau <strong>Google Slides</strong> → <strong>Hubungkan</strong>, lalu <strong>Kelola layanan Google</strong>. Halamannya sama.",
+      "Dalam percakapan: saat agen memerlukan akun atau izin yang belum Anda berikan, sebuah kartu berjudul <strong>Akun Google diperlukan</strong> atau <strong>Izin diperlukan</strong> membawa Anda ke sana dengan <strong>Hubungkan Google</strong> atau <strong>Kelola layanan Google</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Masuk dengan Google harus sudah disiapkan di Nessie Anda. Jika halaman menyatakan Google tidak tersedia, tanyakan kepada orang yang mengelolanya.",
+      "Gunakan akun Google Anda sendiri. Dalam organisasi Google Workspace, administrator Anda mungkin membatasi izin apa saja yang bisa Anda berikan.",
+      "Izin yang bertanda <strong>Not available yet</strong> belum diaktifkan di Nessie Anda. Orang yang mengelolanya harus mengaktifkannya dulu sebelum siapa pun bisa memberikannya. Drive, Docs, Sheets, dan Slides tidak diaktifkan secara default.",
+      "Asisten Pribadi Anda bisa memakai Google begitu Anda memberikan izin. Agen lain juga memerlukan alat Google-nya dinyalakan, di bawah <strong>Akses</strong> pada halamannya."
+    ]
+  },
+  "connect": {
+    "title": "Hubungkan akun Anda",
+    "steps": [
+      "Buka <strong>Pengaturan Anda</strong> → <strong>Google</strong>. Jika Anda sudah punya akun yang tercantum dan ingin menambah yang lain, pilih <strong>Hubungkan Google</strong>.",
+      "Setiap izin dimulai dalam keadaan menyala. Matikan izin yang tidak Anda inginkan.",
+      "Pilih <strong>Berikan izin yang dipilih</strong>, atau <strong>Berikan semua izin</strong> untuk semua izin yang tersedia.",
+      "Setujui di layar persetujuan Google. Anda kembali ke Nessie, dan akun Anda tercantum."
+    ],
+    "after": [
+      "Untuk mengubah akses nanti, buka akunnya. Di bawah <strong>Izin</strong>, pilih <strong>Berikan</strong> untuk meminta izin dari Google, atau <strong>Blokir</strong> untuk mematikan satu izin di Nessie tanpa memutus hubungan."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Pilih agen mana yang boleh memakai Gmail Anda",
+    "text": [
+      "Gmail punya daftar agennya sendiri, di atas izin Anda. Asisten Pribadi Anda diizinkan saat Anda menghubungkan."
+    ],
+    "steps": [
+      "Buka <strong>Pengaturan Anda</strong> → <strong>Google</strong>, lalu buka akun Anda.",
+      "Di bawah <strong>Agen dengan akses</strong>, nyalakan setiap agen yang boleh memakai kotak surat ini. Agen juga memerlukan alat Gmail-nya dinyalakan."
+    ],
+    "after": [
+      "Google Calendar, Google Meet, Kontak, Drive, Docs, Sheets, dan Slides tidak punya daftar: agen dengan alat Google-nya menyala bisa memakainya dalam percakapan Anda."
+    ]
+  },
+  "products": {
+    "title": "Apa yang bisa dilakukan agen di setiap produk",
+    "items": [
+      "<strong>Gmail</strong>: mencari email Anda, membaca pesan, utas, dan lampiran, menyimpan lampiran ke Nessie, menulis dan merevisi draf, mengirimnya setelah Anda setujui, serta memberi label, mengarsipkan, menandai sudah dibaca, atau memindahkan utas ke tempat sampah.",
+      "<strong>Google Calendar</strong>: membuat daftar kalender Anda, membaca acara, melihat kapan Anda sibuk, membuat, mengubah, dan membatalkan acara, serta menjawab undangan.",
+      "<strong>Google Meet</strong>: membuat tautan Meet, untuk panggilan atau untuk acara kalender. Lihat <calls>Panggilan</calls>.",
+      "<strong>Kontak</strong>: mencari nama yang Anda sebut, di kontak Anda dan direktori organisasi Anda, untuk mendapatkan alamat email.",
+      "<strong>Google Drive</strong>: mencari berkas Anda, melihat rinciannya, membaca teksnya, dan menyimpan salinan berkas ke Nessie. Tidak ada yang di Drive diubah, dipindahkan, dibagikan, atau dihapus.",
+      "<strong>Google Docs</strong>: membaca dokumen, membuat dokumen, dan menambahkan teks ke dalamnya.",
+      "<strong>Google Sheets</strong>: membaca sel dan tab, menambahkan baris, dan mengganti nilai dalam sebuah rentang.",
+      "<strong>Google Slides</strong>: membaca teks dan catatan pembicara sebuah presentasi."
+    ],
+    "after": [
+      "Dengan izin <strong>Baca email Anda</strong> diberikan, Anda juga bisa membaca Gmail sendiri di Nessie: pilih <strong>Buka email</strong> pada halaman akun."
+    ]
+  },
+  "approvals": {
+    "title": "Apa yang menunggu persetujuan Anda",
+    "items": [
+      "Mengirim email selalu menunggu Anda. Tidak ada pengaturan yang mematikan ini.",
+      "Membuat dokumen, menambahkan teks ke dokumen, menambahkan baris, dan mengganti sel masing-masing menunggu Anda. Kartu menampilkan teks atau sel yang tepat, dan persetujuan menulis persis itu.",
+      "Membuat acara kalender dengan tamu, mengubah daftar tamu sebuah acara, dan membatalkan acara menunggu Anda.",
+      "Acara tanpa tamu, perubahan pada acara yang tidak menyentuh daftar tamunya, dan jawaban Anda atas undangan tidak menunggu. Google tetap bisa memberi tahu tamu tentang perubahan itu.",
+      "Menyusun dan mengatur email, membuat tautan Meet, dan menyimpan berkas ke Nessie tidak menunggu."
+    ],
+    "after": [
+      "Untuk membiarkan agen membuat perubahan kalender untuk Anda tanpa bertanya, buka akun Anda dan gunakan <strong>Bantuan kalender</strong> → <strong>Biarkan agen menangani tindakan kalender…</strong>. Pilih <strong>Bertindak setiap kali saya minta, tanpa konfirmasi</strong>, atau <strong>Memutuskan dalam catatan yang saya tulis</strong> lalu jelaskan apa yang boleh diputuskannya. Ini mencakup permintaan yang Anda buat, bukan jadwal atau otomatisasi, dan tidak pernah mencakup pengiriman email."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Diberikan",
+        "meaning": "Google mengizinkannya, dan agen bisa memakainya."
+      },
+      {
+        "term": "Diblokir di sini",
+        "meaning": "Google mengizinkannya, tetapi Anda mematikannya di Nessie. Google tidak bisa mencabut satu izin saja, jadi putuskan akun untuk menghapusnya di Google."
+      },
+      {
+        "term": "Ditolak di Google",
+        "meaning": "Nessie memintanya dan Anda tidak mengizinkannya di layar Google. Pilih <strong>Tanya lagi</strong>."
+      },
+      {
+        "term": "Belum tersedia",
+        "meaning": "Orang yang mengelola Nessie Anda belum mengaktifkannya, jadi tidak bisa diberikan."
+      },
+      {
+        "term": "Perlu otorisasi ulang",
+        "meaning": "Google tidak lagi menerima masuk yang tersimpan. Masuk lagi."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Pulihkan akses atau ganti akun Google",
+    "items": [
+      "Jika akun Anda menyatakan <strong>Perlu otorisasi ulang</strong>, buka akun itu dan pilih <strong>Masuk ke Google lagi</strong> di bawah <strong>Status dan data</strong>.",
+      "Izin yang bertanda <strong>Diblokir di sini</strong> tetap diblokir setelah masuk Google lagi. Pilih <strong>Buka blokir</strong> agar agen bisa memakainya lagi.",
+      "Untuk menambahkan akun lain, buka <strong>Pengaturan Anda</strong> → <strong>Google</strong> dan pilih <strong>Hubungkan Google</strong>. Jika ada lebih dari satu, beri tahu agen alamat mana yang harus dipakai jika ia bertanya.",
+      "Untuk menghentikan Nessie memakai akun, buka akun itu dan pilih <strong>Putuskan</strong> di bawah <strong>Status dan data</strong>. <strong>Hapus data yang diimpor (Delete imported data)</strong> adalah tindakan terpisah yang menghapus data yang sudah diimpor."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Agen hanya melihat apa yang bisa dibuka akun Google Anda. Mereka memakainya saat Anda memintanya, atau sesuai jadwal yang Anda atur sendiri, dan apa yang mereka baca hanya ditampilkan kepada Anda.",
+      "Koneksi itu milik Anda di tim tempat Anda membuatnya. Di tim lain, hubungkan lagi.",
+      "Agen membaca berkas hingga 20 MB sebagai teks. Berkas yang lebih besar, atau gambar, hanya menampilkan rinciannya. Salinan yang disimpan ke Nessie bisa mencapai 25 MB, begitu juga lampiran email yang disimpan.",
+      "Satu perubahan pada spreadsheet dibatasi 500 baris, 2.000 sel, dan 20.000 karakter. Satu penambahan ke dokumen dibatasi 20.000 karakter.",
+      "Agen yang mengerjakan tiket tidak bisa memakai Drive, Docs, Sheets, atau Slides Anda."
+    ]
+  }
+}

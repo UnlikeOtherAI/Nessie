@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Tarkista kirjanpitosi pankkia vastaan",
+    "text": [
+      "Täsmäytys osoittaa, että kassakirjasi ja pankki täsmäävät. Tuot tiliotteen, kohdistat jokaisen rivin kirjattuun kirjaukseen ja suljet jakson. Voit myös yhdistää pankin nähdäksesi sen saldot ja viimeisimmät tapahtumat."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Talous</strong> › <strong>Pankkitäsmäytys</strong>, välilehdillä <strong>Kohdistamattomat rivit</strong>, <strong>Kohdistetut rivit</strong> ja <strong>Tiliotteet</strong>.",
+      "Valitse tilistä kohdassa <strong>Talous</strong> › <strong>Tilit</strong> <strong>Pankkitäsmäytys</strong>.",
+      "<strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Pankkiyhteydet</strong>, tai <strong>Pankkiyhteydet</strong>-painike kohdissa <strong>Tilit</strong> ja <strong>Pankkitäsmäytys</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Lisää tili <financeCash>kassakirjaan</financeCash>. Kohdistaminen, tuonti ja pankin yhdistäminen vaativat roolin <strong>Kirjanpitäjä</strong>; lukija voi vain katsoa. Jos tiimilläsi on useampi yritys, nämä sivut näyttävät oletusyrityksen."
+    ]
+  },
+  "connect": {
+    "title": "Yhdistä pankki nähdäksesi saldot",
+    "text": [
+      "Yhteys on vain luku -tilassa. Se ei lisää kirjauksia kassakirjaan eikä rivejä tiliotteeseen, joten täsmäytät yhä tuodulla tiedostolla."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Pankkiyhteydet</strong>.",
+      "Valitse <strong>Lisää ensimmäinen pankkiyhteys</strong> tai <strong>Lisää pankkiyhteys</strong>.",
+      "Käytä kenttää <strong>Hae maita tai pankkeja</strong> tai valitse maa tai <strong>Kaikki pankit</strong> ja valitse pankkisi.",
+      "Hyväksy vain luku -pääsy finAPI:ssa. Kun palaat, taulukossa näkyvät <strong>Pankki</strong>, <strong>Yhdistetyt tilit</strong> ja <strong>Tila</strong>.",
+      "Avaa yhteys nähdäksesi viimeisimmät tapahtumat, enintään 100 viimeisen 30 päivän ajalta. Päivitä ne valitsemalla <strong>Päivitä pankkitiedot</strong>."
+    ],
+    "after": [
+      "Tilat ovat <strong>Odottaa pankin suostumusta</strong>, <strong>Suostumuslinkki vanhentunut</strong>, <strong>Tarkistetaan pankin suostumusta</strong>, <strong>Yhdistetty</strong> ja <strong>Katkaistaan yhteyttä</strong>. Yhteyden aloittanut henkilö voi viimeistellä sen valitsemalla <strong>Jatka pankissa</strong> tai <strong>Tarkista yhteys</strong>.",
+      "<strong>Katkaise yhteys</strong> lopettaa pääsyn ja poistaa tallennetut saldot ja tapahtumat tiimistäsi. Se vaatii erillisen oikeuden, jota Kirjanpitäjä-rooli ei sisällä.",
+      "Jos pankkiyhteyksiä ei ole asetettu asennuksessasi, Talous kertoo, että palveluntarjoaja ei ole käytettävissä."
+    ]
+  },
+  "import": {
+    "title": "Tuo tiliote",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Pankkitäsmäytys</strong> ja valitse <strong>Tuo tiliote</strong>.",
+      "Valitse <strong>Tili</strong> ja kirjoita <strong>Tiliotteen loppupäivä</strong> ja <strong>Pankin loppusaldo</strong>.",
+      "Lisää <strong>Tiliotteen CSV-tiedosto</strong> tai valitse <strong>Liitä CSV sen sijaan</strong>. Tiedosto voi olla enintään 512 kt ja 1 000 riviä, tallennettuna UTF-8-muodossa.",
+      "Valitse <strong>Tarkista tuonti</strong>. Jokainen rivi on merkitty <strong>Uusi rivi</strong> tai <strong>Jo tallennettu</strong>, ja virheet luetellaan. Korjaa tiedosto ja tarkista se uudelleen tarvittaessa.",
+      "Valitse <strong>Tuo tiliote</strong>. Uudet rivit ilmestyvät kohtaan <strong>Kohdistamattomat rivit</strong>."
+    ],
+    "after": [
+      "Sarakkeet ovat <code>reference,date,description,amount</code>, päivämäärät muodossa <code>YYYY-MM-DD</code> ja summissa desimaalipiste. Rahan sisään tuleva on positiivinen ja ulos menevä negatiivinen.",
+      "Jaksoa ilman tapahtumia varten lähetä tiedosto, jossa on vain sarakeotsikot. Käytä loppupäivää avoimesta jaksosta, jolle tilillä ei vielä ole tiliotetta, ja edellisen tiliotteen loppusaldoa tai tilin alkusaldoa ensimmäiselle tiliotteelle.",
+      "Jos sama tiedosto on jo tallennettu, valitse <strong>Näytä tiliote</strong>."
+    ]
+  },
+  "match": {
+    "title": "Kohdista tiliotteen rivit",
+    "steps": [
+      "Avaa <strong>Kohdistamattomat rivit</strong> -kohdassa rivi. <strong>Sopivat tapahtumat</strong> ovat saman tilin kirjauksia, joilla on sama etumerkillinen summa.",
+      "Valitse kirjaus ja valitse avautuvassa ikkunassa <strong>Kohdista tapahtuma</strong>.",
+      "Jos yksi rivi kattaa useita kirjauksia, kuten siirron ja sen maksun, valitse <strong>Yhdistä tapahtumat</strong>. Valitse kaksi tai useampi kohdistamaton kirjaus, jotka summautuvat täsmälleen rivin summaksi.",
+      "Valitse <strong>Kohdista valitut tapahtumat</strong> ja vahvista. Rivi siirtyy kohtaan <strong>Kohdistetut rivit</strong>."
+    ],
+    "after": [
+      "Jos mikään ei sovi, valitse <strong>Avaa Tapahtumat</strong> ja kirjaa kirjaus ensin. Kohdistuksen peruuttamiseksi avaa rivi ja valitse <strong>Poista kohdistus</strong>. Suljetussa tiliotteessa se täytyy avata uudelleen ensin."
+    ]
+  },
+  "close": {
+    "title": "Sulje tiliote",
+    "steps": [
+      "Avaa <strong>Tiliotteet</strong>-välilehti ja valitse tiliote. Se näyttää <strong>Kirjanpidollisen saldon</strong>, <strong>Eron</strong> ja sen, mikä on yhä kohdistamatta.",
+      "Käsittele jäljelle jääneet kohdat painikkeella <strong>Tarkista kohdistamattomat rivit</strong>.",
+      "Kun jokainen rivi ja jokainen loppupäivään asti oleva tapahtuma on kohdistettu ja ero on nolla, valitse <strong>Sulje tiliote</strong>. Tila muuttuu tilasta <strong>Avoin</strong> tilaan <strong>Suljettu</strong>."
+    ],
+    "after": [
+      "Jos loppupäivä tai loppusaldo on väärin, valitse <strong>Korjaa tiliotteen tiedot</strong> ja anna <strong>Syy</strong>. <strong>Lataa alkuperäinen CSV</strong> antaa tuomasi tiedoston."
+    ]
+  },
+  "reopen": {
+    "title": "Avaa suljettu tiliote uudelleen",
+    "steps": [
+      "Avaa tilin viimeisin suljettu tiliote. Avaa ensin myöhemmät, jos niitä on.",
+      "Valitse <strong>Avaa tiliote uudelleen</strong>, anna <strong>Syy</strong> ja vahvista. Voit nyt muuttaa kohdistuksia ja kirjauksia sillä jaksolla.",
+      "Sulje tiliote uudelleen, kun se täsmää."
+    ],
+    "after": [
+      "<strong>Tiliotteen historia</strong> säilyttää, mikä muuttui."
+    ]
+  },
+  "history": {
+    "title": "Katso, kuka muutti kohdistuksen",
+    "steps": [
+      "Avaa tiliotteen rivi.",
+      "Avaa <strong>Kohdistushistoria</strong>. Se näyttää kunkin muutoksen kohdalla <strong>Ennen</strong> ja <strong>Jälkeen</strong>, käyttäjätunnuksen ja ajan.",
+      "Valitse <strong>Näytä tapahtuma</strong> avataksesi kirjauksen."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Tiliotteen rivi",
+        "meaning": "Yksi rivi pankin tiedostosta."
+      },
+      {
+        "term": "Kohdistettu",
+        "meaning": "Rivi on sidottu yhteen tai useampaan kassakirjan kirjaukseen."
+      },
+      {
+        "term": "Kirjanpidollinen saldo",
+        "meaning": "Saldo, jonka kassakirjasi näyttää tiliotteen loppupäivänä."
+      },
+      {
+        "term": "Ero",
+        "meaning": "Ero pankin loppusaldon ja kirjanpidollisen saldon välillä."
+      },
+      {
+        "term": "Suljettu",
+        "meaning": "Jakso on päättynyt. Sen kohdistukset ovat lukittuina, kunnes tiliote avataan uudelleen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Kun ohjelma tai agentti pyytää muuttamaan kohdistusta tai tiliotetta, henkilö hyväksyy sen: katso <financeAgents>Xero, agentit ja hyväksynnät</financeAgents>."
+    ]
+  }
+}

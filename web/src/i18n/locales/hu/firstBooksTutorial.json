@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Egy kis pénztárkönyvet vezet a Juniper Corner Caféhoz: egy bankszámla, £240.00 bevétel, £86.40 kiadás a bizonylatával, és egy bankkivonat, amely egyeztetve és lezárva van. A végén a könyvelt egyenleg és a banki egyenleg egyaránt £653.60.",
+      "Ezek valódi rekordok a csapata könyveiben. Gyakorláshoz használjon olyan csapatot, amelyet kipróbálásra tartanak fenn."
+    ],
+    "items": [
+      "Olyan csapat, amelyben van Pénzügyek. A Pénzügyek korlátozott számú csapattal van kipróbálás alatt.",
+      "A <strong>Könyvelő</strong> szerepkör. Lásd: <access>kik használhatják a könyveket</access>.",
+      "Egy bizonylatfájl a £86.40-es vásárláshoz: PDF, JPEG vagy PNG, legfeljebb 10 MiB. Gyakorláshoz bármilyen tiszta kép megfelel.",
+      "Ha a csapatnak már van pénztárkönyve, csak az új számlát használja, a többit hagyja érintetlenül."
+    ]
+  },
+  "record": {
+    "title": "1. Adjon hozzá egy számlát, és rögzítsen két tranzakciót",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Számlák</strong> menüpontot. Ha megjelennek a Pénzügyi feltételek, olvassa el őket, jelölje be a négy állítást, és válassza az <strong>Elfogadás és folytatás</strong> lehetőséget. Válassza a <strong>Számla hozzáadása</strong> lehetőséget, a <strong>Nevet</strong> mezőbe írja be: <strong>Folyószámla</strong>, a <strong>Pénznem</strong> mezőben válassza a <strong>GBP</strong> lehetőséget, a <strong>Dátum</strong> mezőben hagyja a mai napot, a <strong>Nyitó egyenleg</strong> mezőbe írja be: <strong>500.00</strong>, majd válassza a <strong>Számla hozzáadása</strong> lehetőséget. A számla az egyenlegével együtt megjelenik.",
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Tranzakciók</strong> menüpontot, és válassza a <strong>Tranzakció rögzítése</strong> lehetőséget. A <strong>Számla</strong> alatt válassza a <strong>Folyószámla</strong> lehetőséget, a <strong>Dátum</strong> mezőben hagyja a mai napot, a <strong>Leírás</strong> mezőbe írja be: <strong>Catering-rendelés</strong>, az <strong>Összeg</strong> mezőbe: <strong>240.00</strong>, majd válassza a <strong>Tranzakció rögzítése</strong> lehetőséget. A Nessie jelzi, hogy a csapat pénztárkönyvébe mentette.",
+      "Rögzítsen egy második tranzakciót ugyanígy: <strong>Kávébab</strong>, összeg: <strong>-86.40</strong>. A mínuszjel kimenő pénzzé teszi."
+    ],
+    "after": [
+      "A számlán most £653.60 van."
+    ]
+  },
+  "receipt": {
+    "title": "2. Csatolja a bizonylatot",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Bizonylatok</strong> menüpontot, és válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget. Az <strong>Eredeti fájl</strong> alatt válassza a <strong>Fájl kiválasztása</strong> lehetőséget, és válassza ki a bizonylatot. A <strong>Leírás</strong> mezőbe írja be: <strong>Kávébab</strong>, a <strong>Dátum</strong> mezőbe a mai napot, a <strong>GBP</strong> pénznemet és a <strong>86.40</strong> összeget, majd válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget. A bizonylat <strong>Rögzítésre vár</strong> állapotként kerül nyilvántartásba.",
+      "Nyissa meg a bizonylatot, válassza a <strong>Meglévő kiadás keresése</strong> lehetőséget, jelölje ki a <strong>Kávébab</strong> tételt, és válassza a <strong>Bizonylat összekapcsolása</strong> lehetőséget. A bizonylat átkerül a <strong>Rögzítve</strong> állapotba. Az egyenleg nem változik."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importálja a banki kivonatot",
+    "text": [
+      "Rendesen ezt a fájlt a bankjától tölti le. A bemutatóhoz használja az alábbi két sort, és cserélje ki a <code>YYYY-MM-DD</code> részt a mai dátumra."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Banki egyeztetés</strong> menüpontot, és válassza a <strong>Kivonat importálása</strong> lehetőséget. Válassza a <strong>Folyószámla</strong> lehetőséget, a <strong>Kivonat záró dátuma</strong> mezőbe írja be a mai napot, a <strong>Bankzáró egyenleg</strong> mezőbe pedig: <strong>653.60</strong>. Válassza a <strong>Helyette CSV beillesztése</strong> lehetőséget, illessze be a sorokat a <strong>CSV text</strong> mezőbe, és válassza az <strong>Importálás áttekintése</strong> lehetőséget. Mindkét sor <strong>Új tétel</strong> jelölést kap. Válassza a <strong>Kivonat importálása</strong> lehetőséget. Megnyílik a kivonat."
+    ]
+  },
+  "close": {
+    "title": "4. Párosítsa a tételeket, és zárja le a kivonatot",
+    "steps": [
+      "A kivonaton válassza a <strong>Párosítatlan tételek áttekintése</strong> lehetőséget. Nyissa meg a <strong>Catering-rendelés</strong> tételt, jelölje ki az <strong>Egyeztethető tranzakciók</strong> alatti tételt, és válassza a <strong>Tranzakció párosítása</strong> lehetőséget. A tétel most párosítva van.",
+      "Lépjen vissza, és ugyanezt tegye a <strong>Kávébab</strong> tétellel. A <strong>Párosítatlan tételek</strong> üres.",
+      "Nyissa meg a <strong>Kivonatok</strong> fület, és jelölje ki a kivonatot. Az <strong>Eltérés</strong> nulla. Válassza a <strong>Kivonat lezárása</strong> lehetőséget, és erősítse meg. A kivonat állapota a <strong>Nyitott</strong> értékről a <strong>Lezárt</strong> értékre változik."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy sikerült",
+    "text": [
+      "A kivonat azt mutatja: <strong>Lezárt</strong>, a <strong>Könyvelt egyenleg</strong> £653.60, az <strong>Eltérés</strong> pedig nulla."
+    ],
+    "items": [
+      "Ha az <strong>Importálás áttekintése</strong> hibás sort jelez, ellenőrizze, hogy minden dátum a mai nap, év-hó-nap formában, kötőjelekkel van-e megadva, és hogy az összegek tizedespontot használnak-e. Lásd: <statements>kivonat importálása</statements>.",
+      "Ha a <strong>Kivonat lezárása</strong> hiányzik, a záró dátumig még van párosítatlan tétel, vagy az eltérés nem nulla. Erre a dátumig minden, ebben a számlában rögzített tranzakciónak meg kell kapnia a kivonat tételét is. Lásd: <closing>kivonat lezárása</closing>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<categories>Kategorizálja és címkézze a tranzakciókat</categories>.",
+      "<receipts>Iktasson bizonylatot, és rögzítsen belőle kiadást</receipts>, ha a pénzt még nem rögzítették.",
+      "<schedules>Ütemezzen ismétlődő tételt</schedules>, vagy <reopen>nyisson meg újra egy kivonatot</reopen> a javításhoz.",
+      "<invoiceTutorial>Küldje el az első számláját, és rögzítse a fizetését</invoiceTutorial>."
+    ]
+  }
+}

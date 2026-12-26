@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Milleks palgaarvestus on",
+    "text": [
+      "Palgaarvestuses hoiad, kellele ja millistel tingimustel maksad, koostad iga palgajooksu, laseb selle üle kontrollida ja kinnitada ning väljastad palgalehed. Maksad oma pangast ja esitad deklaratsioonid ise või oma palgateenuse pakkuja kaudu; Nessie ei tee kumbagi."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "Ava oma meeskonnas <strong>Rahandus</strong>. Palgajooksude jaoks vali <strong>Palgaarvestus</strong>, inimeste ja lepingute jaoks <strong>Palgaarvestuse töötajad</strong> ning tundide ja puudumiste jaoks <strong>Tööaeg ja puudumised</strong>.",
+      "Oma palgalehed, andmed ja tunnid leiad menüüst <strong>Rahandus</strong> › <strong>Minu palk ja kulud</strong>.",
+      "Tööandjad, osakonnad, kinnitusreeglid ja palgaarvestuse rollid asuvad jaotises <strong>Rahandusseaded</strong>. Selle avad Rahanduse menüüst või jaotisest <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Nõustu Rahanduse tingimustega ja kontrolli, et Rahandus on sinu jaoks avatud: vaata <finance>Rahandus: alusta siit</finance>. Inimene, kes näeb menüüs Rahandust, ei pääse siiski palkadele ligi enne, kui tal on palgaarvestuse roll."
+    ]
+  },
+  "setup": {
+    "title": "Tööandjate ja osakondade seadistamine",
+    "text": [
+      "Vajad rolli <strong>Palgaarvestuse seadistus</strong>. Iga tööandja on üks ettevõte, mis maksab inimestele palka."
+    ],
+    "steps": [
+      "Ava <strong>Rahandusseaded</strong> › <strong>Tööandjate ja osakondade seadistamine</strong> ja vali <strong>Lisa tööandja</strong>.",
+      "Vali <strong>Riik</strong> (üks 27 ELi riigist või Ühendkuningriik) ja seejärel <strong>Jätka</strong>. Tööandja riiki ei saa hiljem muuta; lisa selle asemel uus tööandja.",
+      "Sisesta <strong>Juriidiline nimi</strong>, <strong>Palgaarvestuse registreering</strong> ja <strong>Palgateenuse pakkuja</strong> ning vali <strong>Jätka</strong>.",
+      "Määra <strong>Palgatsükkel</strong> (kuu või nädal), palgapäev, mis juhtub <strong>Kui palgapäev langeb nädalavahetusele</strong>, ja kuupäev väljal <strong>Kehtib alates</strong> ning vali <strong>Salvesta</strong>.",
+      "Osakondade lisamiseks ava tööandja uuesti: sisesta <strong>Nimi</strong> ja <strong>Kulukood</strong> ning vali <strong>Lisa osakond</strong>. Kui eemaldad osakonna, kus on inimesi, küsitakse, kuhu need viia."
+    ],
+    "after": [
+      "Jaotises <strong>Rahandusseaded</strong> › <strong>Palgaarvestus</strong> lülita sisse või välja <strong>Teine inimene peab kinnitama</strong>, määra <strong>Erinev võrreldes viimasega (%)</strong> ja salvesta <strong>Korduvad kirjed</strong> (teenistused, kinnipidamised või tööandja kulud, mille lisad palgajooksudele nime järgi). Iga palgajooks säilitab kinnitusreegli, millega ta alustas."
+    ]
+  },
+  "roles": {
+    "title": "Rollid",
+    "text": [
+      "Palgaarvestuse rollid on kassaraamatu rollidest eraldi. Rolli andmiseks ava <strong>Rahandusseaded</strong> › <strong>Juurdepääs</strong>, leia <strong>Palgaarvestuse rollid</strong>, vali <strong>Meeskonnaliige</strong>, märgi rollid ära ja vali <strong>Salvesta roll</strong>. Kinnitaja puhul vali ka osakonnad, mida ta katab, või <strong>Kõik osakonnad, sealhulgas töötajad ilma osakonnata</strong>. Rolli eemaldamiseks eemalda märge ja salvesta.",
+      "Meeskonna administraator, kellele on antud palgaarvestuse volitus, või platvormi administraator saab rolle määrata. Palgarolli andmine võib lubada inimesel näha, mida teised inimesed saavad."
+    ],
+    "terms": [
+      {
+        "term": "Palgaarvestuse haldur",
+        "meaning": "Koostab palgaarvestuse: inimesed, lepingud ja palgajooksud."
+      },
+      {
+        "term": "Palgaarvestuse kinnitaja",
+        "meaning": "Vaatab üle ja kinnitab palgajooksud temale määratud osakondade jaoks."
+      },
+      {
+        "term": "Palgaarvestuse seadistus",
+        "meaning": "Seadistab tööandjad, osakonnad, kinnitusreeglid ja korduvad kirjed."
+      },
+      {
+        "term": "Raamatupidaja (ainult lugemine)",
+        "meaning": "Loeb palgaarvestuse kandeid, kuid ei muuda neid."
+      }
+    ],
+    "after": [
+      "Ühel inimesel võib olla mitu rolli. Töödokumentide allalaadimiseks on vaja eraldi ekspordiluba."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Kui oled ainus administraator",
+    "text": [
+      "Kui oled meeskonna ainus omanik või administraator, saad endale palgaarvestuse rollid anda."
+    ],
+    "steps": [
+      "Ava <strong>Rahandusseaded</strong> › <strong>Juurdepääs</strong> ja vali jaotises <strong>Palgaarvestuse rollid</strong> meeskonnaliikmeks <strong>Mina ise</strong>.",
+      "Märgi <strong>Palgaarvestuse haldur</strong>, et koostada palgajooksud, ja <strong>Palgaarvestuse seadistus</strong>, et seadistada tööandjad. Oma jooksude kinnitamiseks märgi ka <strong>Palgaarvestuse kinnitaja</strong>.",
+      "Vali <strong>Salvesta roll</strong>.",
+      "Enne esimese palgajooksu alustamist ava <strong>Rahandusseaded</strong> › <strong>Palgaarvestus</strong> ja lülita välja <strong>Teine inimene peab kinnitama</strong>."
+    ],
+    "after": [
+      "Kui see seade on sisse lülitatud, ei saa jooksu koostanud inimene seda kinnitada. Seade ei muuda juba olemasolevaid jookse."
+    ]
+  },
+  "people": {
+    "title": "Lisa inimesed, keda maksad",
+    "steps": [
+      "Ava menüüs <strong>Rahandus</strong> <strong>Palgaarvestuse töötajad</strong> ja vali <strong>Lisa inimene</strong>.",
+      "Vali tööandja, sisesta <strong>Palganumber</strong> ja <strong>Nimi palgalehel</strong> ning kui soovid, kasuta <strong>Seo meeskonnaliige (valikuline)</strong>, et ta saaks sisse logida ja näha oma andmeid. Vali <strong>Lisa inimene</strong>.",
+      "Inimese lehel vali <strong>Muuda palka või lepingut</strong>. Sisesta kuupäev, millest tingimused kehtivad, ametinimetus, riik, valuuta, <strong>Palga sagedus</strong>, <strong>Põhipalk palgaperioodi kohta</strong> ja põhjus ning vali <strong>Salvesta lepingu tingimused</strong>."
+    ],
+    "after": [
+      "Palgalehe nime hiljem parandamiseks vali <strong>Muuda palgalehe nime</strong> ja märgi põhjus. Juba väljastatud palgalehed säilitavad nime, millega need väljastati.",
+      "Seotud meeskonnaliige näeb palgalehti, mis on lõpetatud, kui ta on seotud. <strong>Muuda meeskonnaliiget</strong> muudab seost ja selle eemaldamine lõpetab tema juurdepääsu."
+    ]
+  },
+  "payRuns": {
+    "title": "Palgaarvestus",
+    "steps": [
+      "Menüüs <strong>Palgaarvestus</strong> vali <strong>Alusta palgajooksu</strong> ja vali tööandja. Kontrolli soovitatud nädala- või kuupäevi, kohenda periood ja <strong>Palgapäev</strong> vajadusel ning vali valuuta. Ühendkuningriigi palgaarvestuse puhul kontrolli ka <strong>Palgakuupäev Ühendkuningriigi maksu jaoks</strong>, mida kasutatakse PAYE jaoks.",
+      "Ava iga inimene ja sisesta tema palk. Vali <strong>Sisesta summad käsitsi</strong> ja märgi, kust andmed pärinevad, kasuta <strong>Arvuta palk</strong>, kui Nessie saab arvutada, või too summad failist. Korduva kirje kasutamiseks vali <strong>Lisa regulaarne palgakomponent</strong> ja sisesta selle summa.",
+      "Ava <strong>Mis muutus</strong>, et võrrelda saadud palka eelmise lõpetatud jooksuga sama tööandja ja valuuta kohta, ning <strong>Kokkuvõtted</strong>, et näha osakondade vahesummasid. Näed ainult inimesi ja summasid, millele sul on ligipääs.",
+      "Enne kinnitamist lisa kõik õiguspärased inimesed või jäta nad välja põhjendusega: <strong>Selle perioodi eest palka ei ole võlgu</strong> või <strong>Makstakse hiljem</strong>, ning lisa märkus.",
+      "Vali <strong>Kinnita palgajooks</strong> ja kinnita, et oled summad üle vaadanud.",
+      "Vali <strong>Lõpeta ja väljasta palgalehed</strong>. See lukustab summad ja väljastab palgalehed."
+    ],
+    "after": [
+      "Palgaarvestuse lehe vahekaart <strong>Vajab tähelepanu</strong> loetleb jooksud, mis ootavad sinu kinnitust, kinnitatud jookse, mis on valmis lõpetamiseks, ja inimesi, kes vajavad andmeid.",
+      "Edasilükatud palga puhul ava algse perioodi järelkontroll menüüst <strong>Vajab tähelepanu</strong>. Kui palgalehel on juba kattuvad kuupäevad, vaata see üle ja vali seejärel <strong>Sisesta ülejäänud palk</strong> või <strong>Kinnita, et palgalehed katavad kogu palga</strong> ning salvesta põhjus."
+    ]
+  },
+  "time": {
+    "title": "Töötundide ja puudumiste märkimine",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Tööaeg ja puudumised</strong> ning vali <strong>Palgaperiood</strong> ja inimene.",
+      "Sisesta iga päeva tavatunnid, ületunnid või puudumine ja vali <strong>Salvesta päev</strong>. Tunnihinnad määra inimese lepingul jaotisega <strong>Tunnihinnad ja tööaeg</strong>.",
+      "Kontrolli kirjeid ja vali <strong>Kinnita tunnid palka arvestamiseks</strong>."
+    ],
+    "after": [
+      "Oma tööaja registreerimiseks ava <strong>Rahandus</strong> › <strong>Minu palk ja kulud</strong> › <strong>Tööaeg ja puudumised</strong> ja vali <strong>Kinnita minu tunnid</strong>, kui need on täielikud. Vahekaart ilmub siis, kui sinu jaoks on palgaperiood.",
+      "Palgaperioodi, mida palgajooks on kasutanud, ei saa muuta.",
+      "Tundide laadimiseks failist vali <strong>Too tunnid sisse</strong> ja järgi allpool toodud <import>importimise samme</import>. Vasta palganumber, kuupäev ja tunnid ning nimeta iga ületundide veerg kokkulepitud hinna järgi."
+    ]
+  },
+  "import": {
+    "title": "Impordi inimesed, tunnid või palgasummad",
+    "text": [
+      "Kleebi lahtrid või vali UTF-8 CSV-, TSV- või ühelehelise XLSX-fail koos veerupäistega. Fail võib sisaldada kuni 200 rida, 32 veergu ja 256 KiB. Salvesta valemid enne väärtustena."
+    ],
+    "steps": [
+      "Inimeste ja lepingute jaoks ava <strong>Palgaarvestuse töötajad</strong> ja vali <strong>Impordi inimesed</strong>. Oma palgateenuse pakkuja summade jaoks ava palgajooksu mustand ja vali <strong>Too summad sisse</strong>.",
+      "Vali fail või kleebi lahtrid, seejärel vali <strong>Seosta veerud</strong> ja määra, mida iga veerg sisaldab.",
+      "Vali <strong>Kontrolli</strong>, paranda või jäta vahele read, mida Nessie märgib, ja vali <strong>Impordi</strong>. Rea puhul, mis loob uue inimese, saad siduda praeguse meeskonna liikme."
+    ],
+    "after": [
+      "<strong>Varasemad impordid</strong> säilitavad algfailid. Inimeste impordi võid tühistada seni, kuni selle kirjeid ei kasutata. Jooksu ajalugu loetleb selle summade ja tundide impordid; vali <strong>Tühista see import</strong>, kui imporditud kirjed on muutmata ja jooks on endiselt mustand."
+    ]
+  },
+  "corrections": {
+    "title": "Paranda viga",
+    "text": [
+      "Vali vastavalt sellele, mis oli valesti: lepingu tingimused või lõpetatud jooksu summad."
+    ],
+    "steps": [
+      "Valede tingimuste korral ava inimene jaotises <strong>Palgaarvestuse töötajad</strong> ja vali <strong>Paranda viga</strong>. Vali versioon, sisesta õiged andmed ja märgi põhjus. Nessie loetleb lukustatud palgajooksud, mis kasutasid vanu tingimusi; lõpetatud jooksu puhul vali <strong>Koosta parandus</strong>.",
+      "Vale summade korral ava lõpetatud jooks, vali <strong>Paranda seda jooksu</strong>, märgi põhjus ja vali <strong>Koosta parandus</strong>.",
+      "Parandusmustandis sisesta ainult vahe; rea vähendamiseks kasuta negatiivset summat. Seejärel kinnita ja lõpeta see nagu iga teine jooks."
+    ],
+    "after": [
+      "Algsed palgalehed jäävad nii, nagu need väljastati. Kui tingimused muutusid, aga need ei olnud valed, vali <strong>Muutus kuupäevast</strong>, mitte <strong>Paranda viga</strong>."
+    ]
+  },
+  "payments": {
+    "title": "Registreeri, kes on makstud",
+    "text": [
+      "Maksa kõigepealt oma pangast. Nessie raha ei saada."
+    ],
+    "steps": [
+      "Ava lõpetatud jooks ja vahekaart <strong>Maksed</strong>. Kui soovid seda oma panka, vali <strong>Laadi maksete loend alla</strong>.",
+      "Vali <strong>Märgi makstuks</strong> ja eemalda märge neilt, kellele pole veel maksnud.",
+      "Sisesta kuupäev, kasutatud konto nimetus ja makse viide, kui sul see on, ning vali <strong>Salvesta maksekanne</strong>. Ära pane neile väljadele konto numbreid täielikult."
+    ],
+    "after": [
+      "Kande tühistamiseks vali <strong>Tühista „märgitud makstuks”</strong> ja märgi põhjus. Algne kanne jääb ajalukku jaotisse <strong>Maksete ajalugu</strong>. Makse kuupäev kasutab Rahanduse raamatu aruandluse ajavööndit, milleks on UTC, kuni see on seadistatud. Asutustele võlgnevat maksu ja kindlustust siin ei registreerita."
+    ]
+  },
+  "payslips": {
+    "title": "Palgalehtede vaatamine",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Minu palk ja kulud</strong> › <strong>Palgalehed</strong>.",
+      "Jaotises <strong>Kinnita, et oled sina</strong> vali <strong>Saada kood</strong> ja sisesta oma sisselogimisteenusest saadud kuuekohaline kood, lisaks autentimiskood, kui seda küsitakse.",
+      "Palgalehe vaatamiseks ava palgaperiood või vali <strong>Laadi palgaleht alla</strong>."
+    ],
+    "after": [
+      "Vahekaart ilmub pärast seda, kui sinu sisselogimisega seotud palgalehed on väljastatud. Palgaarvestuse töötajad avavad teiste inimeste palgalehed lõpetatud jooksult; oma palgalehed avavad nad siin."
+    ]
+  },
+  "myDetails": {
+    "title": "Kontrolli oma palgaandmeid",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Minu palk ja kulud</strong> › <strong>Minu andmed</strong> ja kinnita oma isik.",
+      "Muutusest teatamiseks vali <strong>Teata palgaarvestusele muutusest</strong>, vali <strong>Nimi palgalehel</strong>, <strong>Maks või kindlustus</strong> või <strong>Midagi muud</strong>, kirjelda, milline see peaks olema, lisa kuupäev, kui tead seda, ja vali <strong>Saada palgaarvestusele</strong>.",
+      "Jälgi tulemust jaotises <strong>Muudatuste taotlused</strong>. Ootel olevat taotlust saad <strong>Tagasi võtta</strong>."
+    ],
+    "after": [
+      "Taotlust näeb ainult sinu palgaarvestusmeeskond. Panga- või aadressimuudatuste puhul võta palgaarvestusega ühendust oma tavapärase turvalise kanali kaudu. Palgaarvestuse töötajad vaatavad taotlused üle jaotises <strong>Palgaarvestuse töötajad</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Mida Nessie igas riigis arvutab",
+    "text": [
+      "Palgateenuse pakkuja andmeid saad alati ise sisestada. Nessiel on arvutusreeglid kõigi 27 ELi riigi ja Ühendkuningriigi jaoks, kuid igaüks katab 2026. aasta kohta ühe kitsa, tavalise juhtumi (Ühendkuningriigis maksuaasta 2026–27). Riigi nimekirja kuulumine ei tähenda, et sinu töötaja sobib.",
+      "Arvutus eeldab täielikku kalendrikuud või Iirimaa ja Ühendkuningriigi puhul täielikku nädalat ning põhipalka, mis on selle makse kogu brutorahaline palk. Mitme riigi puhul peab palgapäev langema töötatud kuusse. Ühendkuningriigi reeglid võtavad arvesse nädala- või kuupalka inimestele, kes ei ole direktorid, ning jätavad välja pensionid, laenud ja ebaregulaarsed maksed. Saksamaa reeglid katavad Baierimaa, maksuklassi I ja ühe tervisekindlustusandja."
+    ],
+    "steps": [
+      "Inimese lehel ava <strong>Maksu- ja kindlustusandmed</strong>, vasta oma riigi küsimustele, kirjuta, kust teave pärineb, ja vali <strong>Salvesta andmed</strong>.",
+      "Mustandjooksus ava inimene ja vali jaotises <strong>Arvuta palk</strong> <strong>Eelvaade arvutusest</strong>.",
+      "Kontrolli summasid ja vali <strong>Kasuta neid summasid</strong>. Kui Nessie ei saa arvutada, ütleb ta põhjuse või loetleb puuduvad andmed; sisesta teenusepakkuja summad käsitsi."
+    ],
+    "after": [
+      "Kontrolli arvutatud summasid enne kinnitamist. Mõned reeglid kehtivad ainult osa 2026. aasta kohta. Parandusjooksus arvutamist ei pakuta. Nessie ei esita deklaratsioone ega maksa maksuametitele."
+    ]
+  },
+  "papers": {
+    "title": "Anna raamatupidajale töödokumendid",
+    "text": [
+      "Palgaarvestuse haldur või raamatupidaja, kellel on piiramatu palgaarvestuse ekspordiluba, saab lõpetatud jooksul kasutada nuppu <strong>Laadi raamatupidajale</strong> või <strong>Laadi jooksu ZIP alla</strong>. Kui allalaadimine sisaldab sinu enda palka, kinnitad enne oma isiku. Terve kuu jaoks kasuta kuu lõpu lehel nuppu <strong>Laadi palgaarvestuse töödokumendid alla</strong>; vaata <ledger>Pearaamat, aruanded ja kuu lõpp</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Mustand",
+        "meaning": "Jooksu koostatakse ja selle summad võivad muutuda."
+      },
+      {
+        "term": "Kinnitatud",
+        "meaning": "Kinnitaja on jooksu kinnitanud; see ootab lõpetamist."
+      },
+      {
+        "term": "Lõpetatud",
+        "meaning": "Palgalehed on väljastatud ja summad on lukustatud."
+      },
+      {
+        "term": "Vajab andmeid",
+        "meaning": "Inimesel puuduvad tingimused või summad."
+      },
+      {
+        "term": "Sisestatud käsitsi",
+        "meaning": "Inimene sisestas summad."
+      },
+      {
+        "term": "Nessie arvutatud",
+        "meaning": "Nessie arvutas summad riigireeglite järgi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Palgaarvestus kuulub valitud meeskonnale. Igal meeskonnal on oma tööandjad, inimesed ja jooksud.",
+      "Nessie ei liiguta raha, ei esita deklaratsioone ega esita midagi ametiasutusele.",
+      "Palgaarvestuse kannete säilitamine nii kaua, kui seadus nõuab, on sinu vastutus; küsi raamatupidajalt, kui kaua see on."
+    ]
+  }
+}

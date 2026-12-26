@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Bir kafenin ajanının, siz söylemeden gönderilmeyecek bir e-postayı bir müşteriye yazmasına izin vereceksiniz. Birini onaylayacak, birini reddedecek ve iki kararı da bulacaksınız. Nessie, bir ajanın kendi adresinden yazdığı her e-postadan önce sorar. Bu özelliği siz açarsınız; ayrıca seçilecek ayrı bir onay ayarı yoktur."
+    ],
+    "items": [
+      "Kendiniz oluşturduğunuz bir ajan olsun. Bu öğretici, <firstAgent>İlk ajanınızı oluşturun</firstAgent> bölümündeki Menu writer’ı kullanır.",
+      "Nessie’nizde e-posta kurulmuş olmalı. Kurulu değilse, ajanın <email>e-posta ayarları</email> şunu söyler: <strong>E-posta henüz burada kullanılamıyor.</strong>",
+      "Son adımdaki denetim günlüğünü okuyabilmek için kuruluş sahibi veya yöneticisi olmalısınız. Bkz. <roles>erişim düzeyleri</roles>.",
+      "Müşteriyi temsil etmesi için kendi e-posta adresiniz olsun."
+    ]
+  },
+  "allow": {
+    "title": "1. Ajanın e-posta yazmasına izin verin",
+    "steps": [
+      "<strong>Yönetici</strong>’yi, ardından <strong>Ajanlar</strong>’ı açın, <strong>Paylaşılan</strong>’ı seçin ve Menu writer’ı seçin. <strong>Gelişmiş</strong>’i, ardından <strong>Erişim</strong>’i seçin ve <strong>E-posta</strong>’ya gidin. Ajanın e-posta adresini görürsünüz.",
+      "<strong>Gelen e-postaları al</strong> seçeneğini açın. Artık takımınızdaki kişiler ajana yazabilir ve bir sonraki seçenek kullanılabilir olur.",
+      "<strong>Sizin için gönderilecek e-postaları yazabilsin</strong> seçeneğini açın. Altında şunu okursunuz: <strong>Her birine siz Gönder’e basarsınız.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Bir e-posta isteyin ve onaylayın",
+    "steps": [
+      "Ajanın sayfasının üstünde <strong>Sohbeti aç</strong>’a basın. Şunu gönderin ve [sizin adresiniz] yazan yere kendi adresinizi yazın: “[sizin adresiniz] adresine Catering siparişiniz konulu bir e-posta yaz. Cuma günü saat 12:00’de 20 öğle yemeğini teslim edeceğimizi yaz ve kafe adına imzala.”",
+      "<strong>Gönderilecek e-posta</strong> başlıklı kartı bekleyin. Kime gideceğini, konuyu ve iletiyi okuyun. Henüz hiçbir şey gönderilmedi.",
+      "<strong>E-postayı gönder</strong>’e basın. Kart kapanır, Menu writer çalışmasına devam eder ve e-posta adresinize gider."
+    ],
+    "after": [
+      "Yanıtlanmayan bir kart 30 dakika sonra geçerliliğini yitirir ve hiçbir şey gönderilmez."
+    ]
+  },
+  "decline": {
+    "title": "3. Birini reddedin",
+    "steps": [
+      "Aynı sohbette şunu gönderin: “Aynı adrese, bundan sonra teslimatın ücretsiz olduğunu bildiren bir e-posta yaz.” Yeni bir <strong>Gönderilecek e-posta</strong> kartı görünür.",
+      "<strong>İptal</strong>’e basın. Kart kapanır ve e-posta gönderilmez. Farklı bir ileti istiyorsanız, Menu writer’a neyi değiştirmesi gerektiğini söyleyin."
+    ]
+  },
+  "history": {
+    "title": "4. Kararlarınızı bulun",
+    "text": [
+      "Yanıtladıktan sonra kart sohbette kalmaz. Denetim günlüğü kaydı tutar."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong>’yi, ardından <strong>Güvenlik</strong>’i ve <strong>Denetim günlüğü</strong>’nü açın. Bunun için kuruluş sahibi veya yöneticisi olmanız gerekir.",
+      "<strong>Onay verildi</strong> ve <strong>Onay reddedildi</strong> girişlerini bulun. Listeyi <strong>Kalem</strong> ile daraltabilirsiniz. Kimin ne zaman karar verdiğini görmek için bir girişe basın."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını kontrol edin",
+    "text": [
+      "İlk e-posta gelen kutunuzda olduğunda, ikincisi hiç gelmediğinde ve denetim günlüğü her iki kararı gösterdiğinde işiniz bitmiş olur. Hiçbir kart görünmezse şunları kontrol edin."
+    ],
+    "items": [
+      "Ajan e-posta gönderemediğini söylüyor. <strong>Gelen e-postaları al</strong> ve <strong>Sizin için gönderilecek e-postaları yazabilsin</strong> seçeneklerinin ikisinin de açık olduğunu kontrol edin. Bkz. <email>e-posta adresi</email>.",
+      "Ajanı siz oluşturmadınız. Kart, ajanın sahibinin yanıtlaması içindir. Bkz. <ownership>bir ajanı kimin değiştirebileceği</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Sonra ne yapmalı",
+    "items": [
+      "<cards>Bir ajanın sorduklarını yanıtlayın</cards>, diğer kart türleri dahil.",
+      "<audit>Denetim günlüğünde arama yapın</audit>.",
+      "<customer>Müşterilerinize tek bir gelen kutusundan yanıt verin</customer>."
+    ]
+  }
+}

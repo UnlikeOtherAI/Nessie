@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Mac’inizde ya da Windows PC’nizde Ollama ile küçük bir model çalıştıracak, bunu tek bir özel ajan için seçecek ve yanıtı bilgisayarınızın yazdığını doğrulayacaksınız. Nessie yine isteği gönderir; bu yüzden ajanın bunun için okuması gereken bilgiler bilgisayarınıza gider."
+    ],
+    "items": [
+      "Nessie Computer ile ekibinize bağlı ve açık bir bilgisayar. Bkz. <firstComputer>Bir Nessie Computer bağlayın</firstComputer>.",
+      "Model için yeterli boş disk alanı ve bellek. Örnek olan <code>qwen3:8b</code> yaklaşık 5 GB’lık bir indirmedir.",
+      "Kendi özel ajanınız. Bu öğretici ona <strong>Kafe yardımcısı</strong> adını verir. Bir tane oluşturmak için bkz. <firstAgent>İlk ajanınızı oluşturun</firstAgent>.",
+      "Kuruluşunuzda insanların kendi bilgisayarlarında yapay zekâya izin verilmiş olması. Bir kuruluş sahibi ya da yöneticisi bunu bir kez açar: bkz. <allow>İnsanların kendi bilgisayarlarında yapay zekâya izin verin</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Modeli çalıştırın",
+    "steps": [
+      "Bağlı bilgisayarınızda, <ollama>Ollama indirme sayfasından</ollama> Ollama’yı kurun ve açın. Ollama bundan sonra arka planda çalışır.",
+      "Mac’te Terminal’i, Windows’ta PowerShell’i açın, <code>ollama pull qwen3:8b</code> yazın ve Enter’a basın. Model indirilir; işlem bittiğinde komut başarıyla tamamlandığını bildirir."
+    ]
+  },
+  "offer": {
+    "title": "2. Nessie Computer’ın bunu gördüğünü denetleyin",
+    "steps": [
+      "Nessie Computer’ı açın, üstte ekibinizi seçin ve <strong>AI</strong> sekmesini açın.",
+      "<strong>Model sunucuları</strong> altında <strong>Ollama</strong>’yı arayın. <strong>Çevrimiçi</strong>, bu bilgisayardaki adresi ve <code>qwen3:8b</code>’i gösterir. Bunu eklemeniz gerekmez: Nessie Computer, Ollama’yı her zamanki bağlantı noktasında bulur."
+    ],
+    "after": [
+      "Model yoksa <strong>Bağlantıları denetle</strong> düğmesine basın."
+    ]
+  },
+  "choose": {
+    "title": "3. Bunu tek bir ajan için seçin",
+    "steps": [
+      "Nessie’de <strong>Yönetici</strong> → <strong>Ajanlar</strong> → <strong>Benim</strong> yolunu izleyin ve <strong>Kafe yardımcısı</strong>’nı seçin. Ajanın sayfası <strong>Hakkında</strong> sekmesinde açılır.",
+      "<strong>Model</strong> altında model alanını açın ve <code>qwen3</code> yazın. Model, <strong>Bilgisayarlarınız</strong> altında görünür.",
+      "Onu seçin. Seçim hemen kaydedilir ve yalnızca bu ajan değişir."
+    ]
+  },
+  "talk": {
+    "title": "4. Ajanla konuşun",
+    "steps": [
+      "Ajanın sayfasında <strong>Sohbeti aç</strong> düğmesine basın. Üstte ajanın adının yanındaki yeşil nokta, üzerine geldiğinizde <strong>Yerel model çevrimiçi</strong> yazar.",
+      "“Bugünkü havuçlu kek için kısa bir kara tahta cümlesi yazın: dilimi £3.” yazıp gönderin. Ajan yanıtlar. Model yüklenirken ilk yanıt daha uzun sürebilir."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını doğrulayın",
+    "text": [
+      "Yanıtın hemen ardından, aynı terminal penceresinde <code>ollama ps</code> yazın. Bilgisayarınız modeli az önce çalıştırdığı için <code>qwen3:8b</code>’i yüklü olarak listeler. Bilgisayarınızdaki bir modele ayarlanmış bir ajan asla bulut modeline geri dönmez, bu yüzden yanıt oradan gelmiştir."
+    ],
+    "items": [
+      "Model <strong>Bilgisayarlarınız</strong> altında değil. Bilgisayarın Nessie Computer ile açık olduğunu ve Ollama’nın çalıştığını, ayrıca insanların kendi bilgisayarlarında yapay zekâya izin verildiğini denetleyin. Sonra <strong>AI</strong> sekmesinde <strong>Bağlantıları denetle</strong> düğmesine basın ve ajanın sayfasını yenileyin.",
+      "Hiç yanıt gelmez ve ajanın adının yanındaki nokta kırmızıya döner; üzerine geldiğinizde <strong>Yerel model çevrimdışı</strong> yazar. O bilgisayarda Ollama ve Nessie Computer’ı açın ve bkz. <words>Sözcüklerin anlamı</words>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<share>Modeli ekibinizin kullanmasına izin verin</share>.",
+      "<server>Farklı bir model sunucusu bağlayın</server>.",
+      "<models>Modelleri karşılaştırın ve maliyeti izleyin</models>."
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți porni un canal pentru o lucrare la Juniper Studio, un studio de design inventat, veți aduce în el doi colegi, veți purta o scurtă conversație acolo și îi veți suna. La final, canalul are mesajul dumneavoastră cu un răspuns într-un fir, ați trimis un mesaj direct și ați pornit un apel."
+    ],
+    "items": [
+      "O echipă cu doi colegi, aici Sam și Priya, care și-au acceptat invitațiile. Vedeți <firstTeam>Configurați echipa și invitați persoane</firstTeam>.",
+      "O echipă ale cărei apeluri folosesc Jitsi, care nu necesită cont. Un proprietar sau administrator al organizației îl alege sub <strong>Apeluri</strong> pe pagina echipei. Vedeți <callService>Alegeți serviciul de apeluri</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Creați canalul",
+    "steps": [
+      "Deschideți <strong>Canale</strong> în bara din stânga. Lângă <strong>Canale partajate</strong>, apăsați plusul, <strong>Creați canal</strong>. Se deschide fereastra <strong>Creați un canal</strong>.",
+      "La <strong>Nume</strong>, scrieți <strong>client-website</strong>, lăsați <strong>Vizibilitate</strong> pe <strong>Public</strong> și apăsați <strong>Creați canal</strong>. Canalul se deschide, iar dumneavoastră sunteți primul său membru."
+    ]
+  },
+  "people": {
+    "title": "2. Adăugați colegii",
+    "steps": [
+      "În antetul canalului, apăsați <strong>Membri (1)</strong>. <strong>Detalii</strong> se deschide pe <strong>Persoane</strong>.",
+      "Apăsați <strong>Adăugați persoane</strong>, apoi apăsați <strong>Adaugă</strong> lângă Sam și lângă Priya."
+    ],
+    "after": [
+      "Închideți <strong>Detalii</strong>. Antetul arată acum trei membri, iar canalul apare în lista lui Sam și a Priyei, sub <strong>Canale partajate</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Scrieți un mesaj și răspundeți într-un fir",
+    "steps": [
+      "În caseta de mesaj, scrieți <strong>@</strong> și alegeți Sam, apoi scrieți <strong>poți trimite fotografiile noi pentru pagina principală?</strong> și apăsați Enter. Mesajul dumneavoastră apare în canal, iar mențiunea îi atrage atenția lui Sam asupra lui.",
+      "Treceți cu cursorul peste mesajul dumneavoastră și apăsați <strong>Răspundeți în fir</strong>. Panoul <strong>Fir</strong> se deschide lângă canal.",
+      "Scrieți în panou <strong>Am nevoie de ele până vineri.</strong> și apăsați Enter. O bară sub primul mesaj arată că există un răspuns."
+    ],
+    "after": [
+      "Un fir păstrează urmărirea împreună cu întrebarea, astfel încât canalul rămâne lizibil."
+    ]
+  },
+  "direct": {
+    "title": "4. Trimiteți un mesaj direct",
+    "steps": [
+      "Lângă <strong>Mesaje directe</strong>, apăsați plusul, <strong>Începeți o conversație nouă</strong>. Se deschide pagina <strong>Mesaj nou</strong>.",
+      "La <strong>Către</strong>, căutați-o pe Priya și alegeți-o. Scrieți <strong>Ai putea să te uiți la culori înainte să trimită Sam fotografiile?</strong> și apăsați Enter. Conversația apare sub <strong>Mesaje directe</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Porniți un apel",
+    "steps": [
+      "Deschideți din nou <strong>client-website</strong> și apăsați <strong>Porniți un apel</strong> din antet. Se deschide fereastra <strong>Apel pornit</strong>, iar lui Sam și Priyei li se face apel.",
+      "Apăsați <strong>Alăturați-vă apelului</strong> ca să deschideți întâlnirea."
+    ],
+    "after": [
+      "Fiecare coleg vede o fereastră <strong>Apel primit</strong> pe orice ecran Nessie pe care îl are deschis și apasă <strong>Acceptați</strong> ca să se alăture sau <strong>Refuză</strong>. Fereastra <strong>Apel pornit</strong> arată fiecare răspuns sub <strong>Răspunsuri</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "<strong>client-website</strong> listează trei membri și arată mesajul dumneavoastră cu firul lui, iar mesajul către Priya este sub <strong>Mesaje directe</strong>."
+    ],
+    "items": [
+      "Sam sau Priya nu sunt oferiți când adăugați persoane: nu și-au acceptat încă invitația. Vedeți <pending>Vedeți cine este în echipa dumneavoastră</pending>.",
+      "<strong>Porniți un apel</strong> spune <strong>Adăugați încă o persoană ca să porniți un apel</strong>: adăugați mai întâi cineva în canal.",
+      "Apelul nu pornește și vă cere să conectați un cont: echipa dumneavoastră folosește Google Meet sau Microsoft Teams. Alegeți Jitsi sau <callAccount>conectați contul</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<firstAgent>Creați primul agent și dați-i o sarcină</firstAgent>.",
+      "<settings>Schimbați setările unui canal</settings>, cum ar fi subiectul, cine îl poate vedea și cine este în el.",
+      "<respond>Cum răspund agenții</respond> explică ce se întâmplă odată ce un agent este în canal.",
+      "<calls>Apelurile</calls> acoperă apelurile pierdute și celelalte servicii de apel."
+    ]
+  }
+}

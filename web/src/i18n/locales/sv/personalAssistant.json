@@ -1,0 +1,87 @@
+{
+  "intro": "Alla har en personlig assistent. Det är en agent som arbetar bara för dig, med dina behörigheter, så att du kan be den hitta, skriva, schemalägga eller följa upp saker utan att först ställa in en agent.",
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Din personliga assistent</strong> i den vänstra menyn öppnar din konversation med den.",
+      "Samtalsknappen i konversationen startar ett röstsamtal med den.",
+      "<strong>Admin</strong> → <strong>Agenter</strong> → <strong>Mina</strong> öppnar dess sida. Nessie sköter den, så dess inställningar kan inte ändras där. Du kan välja vilken modell den använder i dina egna konversationer."
+    ]
+  },
+  "holds": {
+    "title": "Vad den kan göra",
+    "items": [
+      "Den har alltid alla inbyggda verktyg, även verktyg som läggs till senare, så det finns inget att slå på. Den läser och skriver dokument, arbetar med ärenden och projekt, slår upp personer och skapar kanaler.",
+      "Den kan schemalägga arbete till senare, skapa en möteslänk och starta ett samtal.",
+      "Den arbetar med dina behörigheter. Den kan läsa det du kan läsa, och inget mer.",
+      "Den skapar eller tar inte bort agenter. Om du ber om en sådan hänvisar den dig till Agentdesignern, med en länk <strong>Fortsätt där</strong>.",
+      "För att använda en av dina datorer lägger du till den på datorns flik <strong>Agenter</strong>."
+    ],
+    "after": [
+      "Åtgärder som kräver en person, som att skicka ett e-postmeddelande, väntar fortfarande på att du godkänner dem på ett kort. Se <conversations>arbeta med en agent</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Din privata konversation",
+    "items": [
+      "Bara du kan läsa den. Där kan assistenten använda allt du kan läsa, och det den skriver är ditt tills du delar det.",
+      "Saker som återkommer, till exempel ett upprepat schema, får en egen konversation under <strong>Pågående</strong>.",
+      "Om du är personen som måste godkänna något men inte kan se den konversationen kommer kortet också hit.",
+      "För att ändra dess porträtt ber du den om det. Bara du ser dess porträtt."
+    ]
+  },
+  "later": {
+    "title": "Scheman, utlösare och bevakningar",
+    "items": [
+      "Be den göra något senare eller återkommande. Fråga vad du har schemalagt, eller be den ändra eller stoppa ett schema. Se <schedules>schemalägg från en konversation</schedules>.",
+      "Dess utlösare är alltid privata. Öppna en konversation med den som inte är dess huvudkonversation och välj <strong>Utlösare</strong> för att se vad som publiceras där.",
+      "Be den säga till när något kommer, till exempel ett e-postmeddelande eller ett Slack-svar du väntar på. Den bevakar, och säger bara till när ett matchande meddelande kommer. Se <watches>få veta när något kommer</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Lägg till din assistent i en kanal",
+    "steps": [
+      "Öppna en kanal du är med i och välj <strong>Detaljer</strong> → <strong>Agenter</strong>.",
+      "Tryck på <strong>Lägg till min assistent</strong>. Personer i kanalen kan nu ge den en uppgift.",
+      "För att ta bort den trycker du på <strong>Ta bort från kanal</strong> bredvid den."
+    ],
+    "after": [
+      "Andra kan be den om hjälp med den delade konversationen. Dina privata dokument förblir privata, och den kan göra mindre där än i din egen konversation med den. Om den behöver en ny auktorisering tar du bort den och lägger till den igen."
+    ]
+  },
+  "accounts": {
+    "title": "Anslutna konton och inloggningar",
+    "text": [
+      "Öppna din kontomeny → <strong>Dina inställningar</strong> → <strong>Anslutna konton</strong> för att ansluta din e-post, kalender, Slack och AI-planer. En e-postlåda du ansluter är tillgänglig för din assistent om du inte stänger av det under <strong>Agenter med åtkomst</strong>."
+    ],
+    "items": [
+      "<strong>Sparade webbläsarinloggningar.</strong> Webbplatser du loggar in på i din <strong>Personliga</strong> webbläsare förblir inloggade för din assistent och dina egna agenter i dina privata konversationer. Se <signIns>inloggningar och lösenord</signIns>.",
+      "<strong>Säker inmatning.</strong> När en sida behöver ett lösenord eller en kod publicerar den ett kort. Det du skriver går till sidan; assistenten ser det aldrig och det sparas inte i konversationen.",
+      "Fråga den vilka webbläsarkonton och AI-planer du har anslutit. Den kan berätta vilka som finns, men aldrig deras nycklar."
+    ]
+  },
+  "people": {
+    "title": "Hitta någon",
+    "text": [
+      "Be din assistent hitta någon i teamets aktuella medlemslista, till exempel vem ett namn tillhör innan du skriver till den. Den tittar bara på teamet du arbetar i."
+    ]
+  },
+  "supervised": {
+    "title": "Om du är en övervakad medlem",
+    "items": [
+      "Din egen assistent är alltid tillgänglig för dig, och teamets administratörer kan inte läsa dina konversationer med den.",
+      "Den följer de riktlinjer och arbetstider som dina administratörer ställer in.",
+      "Den kan inte använda e-post, samtal, sociala medier, Kunder, nyhetsbrev, en webbläsare eller anslutna appar, och kan inte skapa agenter. Den kan fortfarande läsa din egen kalender och teamets vecka."
+    ],
+    "after": [
+      "Se <supervision>övervakade medlemmar</supervision>. En teamadministratör kan också be sin egen assistent att lägga till en riktlinje för en medlem."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "En assistent tillhör dig i teamet du arbetar i. Ett annat team har sin egen konversation med den.",
+      "För att skapa en agent som andra använder, se <agents>agenter</agents>."
+    ]
+  }
+}

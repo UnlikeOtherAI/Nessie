@@ -16,6 +16,7 @@
   "start": {
     "title": "Aloittaminen",
     "text": "Avaa Nessie Adminissa valitun tiimin Sivuagentit, rekisteröi sivuston tarkka suojattu origin ja kopioi sen asennusskripti. Lisää tämä yksi skripti sivustolle, jolloin chat tulee näkyviin. Nessie käyttää samaa integraatiota Ohje-paneelissaan, jossa ihmiset voivat vaihtaa sivuohjeen ja Keskustelun välillä.",
-    "setUp": "Ota sivuagentti käyttöön"
+    "setUp": "Ota sivuagentti käyttöön",
+    "guide": "Lue <guide>ohje sivuston agentin asettamisesta ja käytöstä</guide>."
   }
 }

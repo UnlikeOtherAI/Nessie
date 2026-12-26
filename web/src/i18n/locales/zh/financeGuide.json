@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "保存团队的资金记录",
+    "text": [
+      "“财务”是团队保存账簿的地方：账户、收据、银行对账单、供应商账单、发票和工资。每个团队都有自己的记录，团队之间不共享任何内容。",
+      "“财务”记录的是资金。记录交易或付款不会在你的银行中转移任何资金。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "text": [
+      "选择你的团队，然后在主导航中打开<strong>财务</strong>。你只能看到你有权访问的菜单项。"
+    ],
+    "items": [
+      "<strong>财务</strong>（概览）和<strong>我的薪资和报销</strong>。",
+      "<strong>收支</strong>：<strong>收据</strong>、<strong>交易</strong>、<strong>账户</strong>、<strong>供应商与账单</strong>和<strong>银行对账</strong>。",
+      "<strong>销售</strong>：<strong>发票</strong>、<strong>贷项通知单</strong>、<strong>已收款项</strong>和<strong>客户</strong>。",
+      "<strong>人员与薪资</strong>和<strong>账簿</strong>：薪资、月末、合规、报表和总账。",
+      "<strong>财务设置</strong>：也位于<strong>管理后台</strong> › <strong>财务设置</strong>下。"
+    ]
+  },
+  "terms": {
+    "title": "接受财务条款",
+    "text": [
+      "每个人在使用“财务”之前都要接受一次条款，包括<strong>我的薪资和报销</strong>、<strong>财务设置</strong>，以及智能体代你使用的财务工具。"
+    ],
+    "steps": [
+      "打开<strong>财务</strong>。随后会打开<strong>财务与 CFO 智能体条款及法律免责声明</strong>窗口。",
+      "阅读条款并滚动到底部。其下方的四项声明即可勾选。",
+      "勾选全部四项声明。此时<strong>接受并继续</strong>可用。",
+      "选择<strong>接受并继续</strong>。财务随即打开。如果选择<strong>拒绝并离开</strong>，你会返回“渠道”。"
+    ],
+    "after": [
+      "这四项声明的内容是：Nessie 是软件和 AI 工具，不是获得授权的公司、税务顾问、审计师或会计事务所；你和你的企业需要核对数字，并负责申报和缴税；AI、计算和第三方数据可能出错，因此必须由有能力的人员进行审阅；并且你接受第 1 条中的责任限制。",
+      "英文和捷克文版本具有约束力。条款发布新版本时，系统会要求你再次接受。"
+    ]
+  },
+  "access": {
+    "title": "选择谁可以使用账簿",
+    "text": [
+      "仅仅是团队所有者或管理员，并不会自动获得“财务”记录的访问权限。现金账簿的访问权限和薪资的访问权限需要分别授予。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>访问权限</strong>。",
+      "在<strong>团队成员</strong>下选择一个人。",
+      "在<strong>现金账簿角色</strong>下，选择<strong>现金账簿读取者</strong>或<strong>记账员</strong>。选择<strong>未分配角色</strong>可移除该角色。",
+      "选择<strong>保存角色</strong>。"
+    ],
+    "after": [
+      "<strong>现金账簿读取者</strong>可以查看现金账簿。<strong>记账员</strong>还可以记录交易、编辑收据并核对银行记录。作废收据和断开银行连接需要单独的权限，记账员角色不包含这项权限；平台管理员可以在访问规则中添加该权限。",
+      "只有平台管理员允许转授这些权限的团队所有者或管理员，才能看到角色表单。你不能为自己分配现金账簿角色，访客也不会出现在列表中。",
+      "<strong>薪资角色</strong>位于同一屏幕上：<strong>薪资管理员</strong>、<strong>薪资审批人</strong>、<strong>薪资设置</strong>和<strong>会计师（只读）</strong>。团队中唯一的有效所有者或管理员，可以为管理员、审批人和设置角色选择<strong>你自己</strong>。参见<financePayroll>薪资</financePayroll>。",
+      "平台管理员在访问规则中管理发票、贷项通知单、草稿、开票方和结算的权限。记录付款并将其应用到发票上，需要结算方面的权限。"
+    ]
+  },
+  "overview": {
+    "title": "阅读财务概览",
+    "text": [
+      "<strong>财务</strong> › <strong>财务</strong>显示待处理的事项和你持有的内容。页面上有<strong>添加收据</strong>按钮；如果你有权创建发票，还会有<strong>新建发票</strong>按钮。"
+    ],
+    "items": [
+      "<strong>待办</strong>列出<strong>待录入的收据</strong>和<strong>未匹配的银行行</strong>，并各自显示数量。没有待处理事项时，页面会显示你的收据和银行行已是最新。",
+      "<strong>现金余额</strong>显示截至其上方所印日期的余额，并带有<strong>报表</strong>按钮。",
+      "如果你可以查看发票，概览还会汇总发票余额以及<strong>合同付款计划</strong>。参见<financeInvoicing>开票</financeInvoicing>。"
+    ],
+    "after": [
+      "新团队看到的是入门步骤：<strong>添加你付款所用的账户</strong>、<strong>记录第一张收据或导入银行对账单</strong>，以及<strong>准备向客户开票时设置开票</strong>。",
+      "即使无权访问账簿，你仍然可以提交收据，并在<strong>我的薪资和报销</strong>下查看自己的工资。“财务”目前仅向有限数量的团队开放试用；如果你的团队未获开放，概览中会注明。"
+    ]
+  },
+  "entities": {
+    "title": "设置你的企业主体",
+    "text": [
+      "企业主体可以是一家公司、个体经营者、合伙企业或个人账簿。团队为每家保存记录的业务，都需要添加一个企业主体。"
+    ],
+    "steps": [
+      "打开<strong>管理后台</strong> › <strong>财务设置</strong> › <strong>企业主体</strong>。",
+      "选择<strong>添加企业主体</strong>。表单随即打开。",
+      "输入<strong>主体名称</strong>、<strong>国家/地区</strong>（欧盟国家或英国）、<strong>主体类型</strong>和<strong>货币</strong>。货币会根据国家自动填入。",
+      "添加适用的注册和税务信息。如果这是主要业务，请勾选<strong>设为默认主体</strong>。",
+      "选择<strong>保存主体</strong>。该业务会出现在列表中。"
+    ],
+    "after": [
+      "在列表中，你可以打开<strong>开票设置</strong>，打开该业务的合规日历，或选择<strong>设为默认</strong>或<strong>归档</strong>。在此屏幕上无法编辑已保存的业务。你添加的第一家业务会接管在此之前保存的记录。",
+      "<strong>账户</strong>、<strong>交易</strong>、<strong>收据</strong>、供应商和银行对账显示的是默认业务的账簿。在概览中选择其他业务，只会更改开票设置、发票和合规视图，不会更改现金账簿。<strong>设为默认</strong>会改变整个团队看到的现金账簿。"
+    ]
+  },
+  "phone": {
+    "title": "在手机上使用“财务”",
+    "text": [
+      "在手机上，可以从标签栏或“客户”中打开“财务”。"
+    ],
+    "items": [
+      "点击列表标题旁边的<strong>筛选</strong>，即可搜索或缩小结果范围。图标上的数字表示已启用的筛选条件数量。",
+      "在 iPhone 或 Android 手机上添加收据时，<strong>拍摄收据照片</strong>会调用相机。",
+      "你的业务位于概览中的<strong>企业主体</strong>下。"
+    ]
+  },
+  "assistant": {
+    "title": "在财务页面获取帮助",
+    "text": [
+      "每个“财务”页面都有一个<strong>帮助</strong>面板，用于说明该页面的内容。你可以显示或隐藏它。在开启助手聊天的地方，它可以解释操作步骤，并帮你找到页面。它无法读取屏幕上显示的名称、金额或文件。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "现金账簿",
+        "meaning": "你团队的账户，以及记入和支出这些账户的资金。"
+      },
+      {
+        "term": "企业主体",
+        "meaning": "团队保存其账簿的一家业务。"
+      },
+      {
+        "term": "默认业务",
+        "meaning": "团队看到其现金账簿的那家业务。"
+      },
+      {
+        "term": "核对",
+        "meaning": "检查银行对账单与你的记录是否一致。"
+      },
+      {
+        "term": "已过账",
+        "meaning": "已记入账簿。已过账的记录应以相反的分录更正，而不是删除。"
+      }
+    ]
+  },
+  "guides": {
+    "title": "财务指南",
+    "items": [
+      "<financeCash>现金账簿</financeCash>：账户、交易和收据。",
+      "<financeBank>银行与对账</financeBank>：银行连接和对账单。",
+      "<financeSuppliers>供应商与账单</financeSuppliers>：你欠下的款项。",
+      "<financeInvoicing>开票</financeInvoicing>：发票、贷项通知单和已收款项。",
+      "<financeLedger>总账和报表</financeLedger>：日记账、报表和月末。",
+      "<financePayroll>薪资</financePayroll>：人员、薪资批次和工资单。",
+      "<financeCompliance>合规</financeCompliance>：截止日期和登记册。",
+      "<financeAgents>Xero、智能体和审批</financeAgents>：审阅智能体和已连接程序请求执行的操作。"
+    ]
+  }
+}

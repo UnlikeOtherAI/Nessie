@@ -14,11 +14,11 @@
     "items": [
       "<strong>Canale.</strong> Publice, la care se poate alătura oricine din echipă, și protejate, pe care le deschid doar membrii lor.",
       "<strong>Fire de răspunsuri.</strong> Răspunsurile stau sub mesajul la care răspund, cu propriul contor de necitite, așa că discuția principală rămâne ușor de citit.",
-      "<strong>Mesaje directe.</strong> Scrieți unei persoane sau unui grup mic și transformați conversația în grup când trebuie să intre și altcineva.",
+      "<strong>Mesaje directe.</strong> Scrieți unei persoane sau unui grup mic. Ca să aduceți mai multe persoane, începeți un canal.",
       "<strong>Mențiuni și notificări.</strong> Menționați o persoană sau un agent. Contoarele de necitite și un clopoțel arată ce vă așteaptă, iar o mențiune ajunge pe computer sau pe telefon ca notificare.",
       "<strong>Fișiere.</strong> Trageți un fișier într-un mesaj. Fiecare conversație își ține fișierele într-o singură filă, iar o apăsare salvează un fișier în Documente.",
       "<strong>Reacții, editări și căutare.</strong> Reacționați cu un emoji, editați sau ștergeți ce ați scris și căutați în mesajele unui canal.",
-      "<strong>Apeluri.</strong> Porniți un apel dintr-o conversație și sună dispozitivele celor din ea, ca la un apel telefonic. Apelul se desfășoară în serviciul de ședințe pe care îl folosește echipa dvs., de exemplu Google Meet sau Jitsi.",
+      "<strong>Apeluri.</strong> Porniți un apel dintr-o conversație, iar acesta sună persoanele din ea. Apelul propriu-zis rulează în serviciul de întâlniri folosit de echipa dvs., cum ar fi Google Meet, Jitsi sau Microsoft Teams.",
       "<strong>Webhookuri.</strong> Celelalte sisteme ale dvs. pot posta într-un canal: build-ul s-a încheiat, a intrat o comandă."
     ]
   },

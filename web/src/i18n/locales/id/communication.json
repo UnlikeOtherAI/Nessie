@@ -14,11 +14,11 @@
     "items": [
       "<strong>Saluran.</strong> Saluran publik yang bisa dimasuki siapa pun di tim, dan saluran terlindungi yang hanya bisa dibuka anggotanya.",
       "<strong>Utas.</strong> Balasan berada di bawah pesan yang dijawabnya, dengan hitungan belum dibaca sendiri, sehingga chat utama tetap terbaca.",
-      "<strong>Pesan langsung.</strong> Tulis kepada satu orang atau kelompok kecil, dan ubah percakapan menjadi grup saat orang lain perlu bergabung.",
+      "<strong>Pesan langsung.</strong> Tulis kepada satu orang atau kelompok kecil. Untuk mengajak lebih banyak orang, mulailah sebuah kanal.",
       "<strong>Sebutan dan notifikasi.</strong> Sebut seseorang atau agen. Hitungan belum dibaca dan lonceng menunjukkan apa yang menunggu, dan sebutan sampai ke komputer atau ponsel Anda sebagai notifikasi.",
       "<strong>Berkas.</strong> Jatuhkan berkas ke dalam pesan. Setiap percakapan menyimpan berkasnya di satu tab, dan satu tekanan menyimpan berkas ke Dokumen.",
       "<strong>Reaksi, pengeditan, dan pencarian.</strong> Beri reaksi dengan emoji, edit atau hapus apa yang Anda tulis, dan cari pesan di sebuah saluran.",
-      "<strong>Panggilan.</strong> Mulai panggilan dari sebuah percakapan dan perangkat orang-orang di dalamnya akan berdering. Panggilannya sendiri berjalan di layanan rapat yang dipakai tim Anda, seperti Google Meet atau Jitsi.",
+      "<strong>Panggilan.</strong> Mulai panggilan dari percakapan dan panggilan itu menghubungi orang-orangnya. Panggilannya sendiri berjalan di layanan rapat yang dipakai tim Anda, seperti Google Meet, Jitsi atau Microsoft Teams.",
       "<strong>Webhook.</strong> Sistem Anda yang lain dapat memposting ke saluran: build selesai, pesanan masuk."
     ]
   },

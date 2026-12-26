@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Jūs vedīsiet nelielu naudas grāmatu kafejnīcai Juniper Corner Café: viens bankas konts, £240.00 ienākumos, £86.40 izdevumos ar kvīti un bankas izraksts saskaņots un slēgts. Beigās grāmatas atlikums un bankas atlikums sakrīt ar £653.60.",
+      "Šie ir īsti ieraksti jūsu komandas grāmatās. Lai praktizētos, izmantojiet komandu, kas paredzēta izmēģinājumiem."
+    ],
+    "items": [
+      "Komanda, kurai ir Finanses. Finanses tiek izmēģinātas ar ierobežotu komandu skaitu.",
+      "Loma <strong>Grāmatvedis</strong>. Skatiet <access>kas var lietot grāmatas</access>.",
+      "Kvītis fails par £86.40 pirkumu: PDF, JPEG vai PNG, līdz 10 MiB. Praktizēšanai der jebkurš skaidrs attēls.",
+      "Ja komandai jau ir naudas grāmata, izmantojiet tikai jauno kontu un pārējos neaiztieciet."
+    ]
+  },
+  "record": {
+    "title": "1. Pievienojiet kontu un ierakstiet divus darījumus",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Konti</strong>. Ja parādās Finanšu noteikumi, izlasiet tos, atzīmējiet četrus apgalvojumus un izvēlieties <strong>Pieņemt un turpināt</strong>. Izvēlieties <strong>Pievienot kontu</strong>, laukā <strong>Nosaukums</strong> ievadiet <strong>Norēķinu konts</strong>, izvēlieties <strong>GBP</strong> kā <strong>Valūtu</strong>, atstājiet šodienas <strong>Datumu</strong>, ievadiet <strong>500.00</strong> kā <strong>Sākuma atlikumu</strong> un izvēlieties <strong>Pievienot kontu</strong>. Konts parādās ar savu atlikumu.",
+      "Atveriet <strong>Finanses</strong> › <strong>Darījumi</strong> un izvēlieties <strong>Reģistrēt darījumu</strong>. Sadaļā <strong>Konts</strong> izvēlieties <strong>Norēķinu konts</strong>, atstājiet šodienas <strong>Datumu</strong>, ievadiet <strong>Ēdināšanas pasūtījums</strong> kā <strong>Aprakstu</strong> un <strong>240.00</strong> kā <strong>Summu</strong>, pēc tam izvēlieties <strong>Reģistrēt darījumu</strong>. Nessie paziņo, ka tas saglabāts komandas naudas grāmatā.",
+      "Otru darījumu ierakstiet tāpat: <strong>Kafijas pupiņas</strong>, summa <strong>-86.40</strong>. Mīnusa zīme padara to par izejošu naudu."
+    ],
+    "after": [
+      "Kontā tagad ir £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Pievienojiet kvīti",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong> un izvēlieties <strong>Pievienot čeku</strong>. Sadaļā <strong>Oriģinālais fails</strong> izvēlieties <strong>Izvēlēties failu</strong> un atlasiet savu kvīti. Ievadiet <strong>Kafijas pupiņas</strong> kā <strong>Aprakstu</strong>, šodienas datumu kā <strong>Datumu</strong>, <strong>GBP</strong> un <strong>86.40</strong>, pēc tam izvēlieties <strong>Pievienot čeku</strong>. Kvīts tiek arhivēta kā <strong>Gaida ierakstīšanu</strong>.",
+      "Atveriet kvīti, izvēlieties <strong>Atrast esošu izdevumu</strong>, atlasiet ierakstu <strong>Kafijas pupiņas</strong> un izvēlieties <strong>Saistīt čeku</strong>. Kvīts pāriet uz <strong>Reģistrēts</strong>. Neviens atlikums nemainās."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importējiet bankas izrakstu",
+    "text": [
+      "Parasti šo failu lejupielādējat no savas bankas. Mācībai izmantojiet zemāk esošās divas rindas un aizstājiet <code>YYYY-MM-DD</code> ar šodienas datumu."
+    ],
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Bankas saskaņošana</strong> un izvēlieties <strong>Importēt izrakstu</strong>. Izvēlieties <strong>Norēķinu konts</strong>, laukā <strong>Izraksta beigu datums</strong> ievadiet šodienu un laukā <strong>Bankas noslēguma atlikums</strong> ievadiet <strong>653.60</strong>. Izvēlieties <strong>Ielīmēt CSV</strong>, ielīmējiet rindas laukā <strong>CSV teksts</strong> un izvēlieties <strong>Pārskatīt importu</strong>. Abas rindas ir atzīmētas kā <strong>Jauna rindiņa</strong>. Izvēlieties <strong>Importēt izrakstu</strong>. Izraksts atveras."
+    ]
+  },
+  "close": {
+    "title": "4. Saskaņojiet rindas un slēdziet izrakstu",
+    "steps": [
+      "Izrakstā izvēlieties <strong>Pārskatīt nesaistītās rindas</strong>. Atveriet rindu <strong>Ēdināšanas pasūtījums</strong>, atlasiet ierakstu sadaļā <strong>Atbilstošie darījumi</strong> un izvēlieties <strong>Saskaņot darījumu</strong>. Rinda tagad ir saskaņota.",
+      "Atgriezieties un tāpat rīkojieties ar <strong>Kafijas pupiņas</strong>. <strong>Nesaistītās rindas</strong> ir tukšas.",
+      "Atveriet cilni <strong>Izraksti</strong> un atlasiet izrakstu. <strong>Starpība</strong> ir nulle. Izvēlieties <strong>Slēgt izrakstu</strong> un apstipriniet. Izraksts mainās no <strong>Atvērts</strong> uz <strong>Slēgts</strong>."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai tas strādāja",
+    "text": [
+      "Izrakstā ir teikts <strong>Slēgts</strong>, tā <strong>Grāmatvedības atlikums</strong> ir £653.60 un <strong>Starpība</strong> ir nulle."
+    ],
+    "items": [
+      "Ja <strong>Pārskatīt importu</strong> ziņo par rindu, pārbaudiet, vai katrs datums ir šodienas, rakstīts kā gads, mēnesis, diena ar domuzīmēm, un vai summās ir decimālpunkts. Skatiet <statements>izraksta importēšanu</statements>.",
+      "Ja trūkst <strong>Slēgt izrakstu</strong>, kaut kas līdz beigu datumam joprojām nav saskaņots vai starpība nav nulle. Katram šajā kontā līdz tam datumam ierakstītajam darījumam vajadzīga arī sava izraksta rindiņa. Skatiet <closing>izraksta slēgšanu</closing>."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<categories>Kategorizēt un atzīmēt darījumus</categories>.",
+      "<receipts>Arhivēt kvīti un ierakstīt izdevumu no tās</receipts>, ja nauda vēl nav ierakstīta.",
+      "<schedules>Ieplānot atkārtotu ierakstu</schedules> vai <reopen>atkārtoti atvērt izrakstu</reopen>, lai to labotu.",
+      "<invoiceTutorial>Nosūtīt pirmo rēķinu un ierakstīt tā apmaksu</invoiceTutorial>."
+    ]
+  }
+}

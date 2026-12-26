@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Aloitat kanavan yhdelle työlle keksityssä suunnittelustudiossa Juniper Studio, otat siihen mukaan kaksi kollegaa, pidät siellä lyhyen keskustelun ja soitat heille. Lopuksi kanavassa on viestisi ja vastaus ketjussa, olet lähettänyt yksityisviestin ja olet aloittanut puhelun."
+    ],
+    "items": [
+      "Tiimi, jossa on kaksi kollegaa, tässä Sam ja Priya, jotka ovat hyväksyneet kutsunsa. Katso <firstTeam>Perusta tiimisi ja kutsu ihmisiä</firstTeam>.",
+      "Tiimi, jonka puhelut käyttävät Jitsiä, joka ei vaadi tiliä. Organisaation omistaja tai ylläpitäjä valitsee sen tiimin sivun kohdasta <strong>Puhelut</strong>. Katso <callService>Valitse puhelupalvelu</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Luo kanava",
+    "steps": [
+      "Avaa <strong>Kanavat</strong> vasemmasta reunasta. Valitse <strong>Jaetut kanavat</strong>-kohdan vierestä plus-merkki, <strong>Luo kanava</strong>. Ikkuna <strong>Luo kanava</strong> avautuu.",
+      "Kirjoita kohtaan <strong>Nimi</strong> <strong>client-website</strong>, jätä <strong>Näkyvyys</strong> kohtaan <strong>Julkinen</strong> ja valitse <strong>Luo kanava</strong>. Kanava avautuu, ja sinä olet sen ensimmäinen jäsen."
+    ]
+  },
+  "people": {
+    "title": "2. Lisää kollegasi",
+    "steps": [
+      "Valitse kanavan otsikossa <strong>Jäsenet (1)</strong>. <strong>Tiedot</strong> avautuu välilehdelle <strong>Ihmiset</strong>.",
+      "Valitse <strong>Lisää henkilöitä</strong> ja valitse sitten <strong>Lisää</strong> Samin ja Priyan kohdalla."
+    ],
+    "after": [
+      "Sulje <strong>Tiedot</strong>. Otsikossa lukee nyt kolme jäsentä, ja kanava näkyy Samin ja Priyan listassa kohdassa <strong>Jaetut kanavat</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Kirjoita viesti ja vastaa ketjussa",
+    "steps": [
+      "Kirjoita viestikenttään <strong>@</strong> ja valitse Sam, kirjoita sitten <strong>onko sinulla uudet kuvat etusivulle?</strong> ja paina Enter. Viestisi näkyy kanavassa, ja maininta kiinnittää Samin huomion siihen.",
+      "Osoita viestiäsi ja valitse <strong>Vastaa ketjuun</strong>. <strong>Ketju</strong>-paneeli avautuu kanavan viereen.",
+      "Kirjoita paneeliin <strong>Tarvitsen ne perjantaihin mennessä.</strong> ja paina Enter. Ensimmäisen viestisi alla oleva palkki kertoo, että vastaus on yksi."
+    ],
+    "after": [
+      "Ketju pitää jatkokeskustelun alkuperäisen kysymyksen yhteydessä, joten kanava pysyy luettavana."
+    ]
+  },
+  "direct": {
+    "title": "4. Lähetä yksityisviesti",
+    "steps": [
+      "Valitse <strong>Yksityisviestit</strong>-kohdan vierestä plus-merkki, <strong>Aloita uusi keskustelu</strong>. Sivu <strong>Uusi viesti</strong> avautuu.",
+      "Kirjoita kenttään <strong>Vastaanottaja</strong> Priya, hae hänet ja valitse hänet. Kirjoita <strong>Ehtisitkö katsoa värit ennen kuin Sam lähettää kuvat?</strong> ja paina Enter. Keskustelu näkyy kohdassa <strong>Yksityisviestit</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Aloita puhelu",
+    "steps": [
+      "Avaa <strong>client-website</strong> uudelleen ja valitse otsikosta <strong>Aloita puhelu</strong>. Ikkuna <strong>Puhelu alkoi</strong> avautuu, ja Samille ja Priyalle soitetaan.",
+      "Avaa kokous valitsemalla <strong>Liity puheluun</strong>."
+    ],
+    "after": [
+      "Jokainen kollega näkee ikkunan <strong>Saapuva puhelu</strong> missä tahansa avoimessa Nessie-näkymässä ja liittyy valitsemalla <strong>Hyväksy</strong> tai hylkää valitsemalla <strong>Hylkää</strong>. Ikkuna <strong>Puhelu alkoi</strong> näyttää jokaisen vastauksen kohdassa <strong>Vastaukset</strong>."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Kanavassa <strong>client-website</strong> on kolme jäsentä ja viestisi ketjuineen, ja viestisi Priyalle on kohdassa <strong>Yksityisviestit</strong>."
+    ],
+    "items": [
+      "Samia tai Priyaa ei tarjota, kun lisäät ihmisiä: he eivät ole vielä hyväksyneet kutsuaan. Katso <pending>Katso, kuka on tiimissäsi</pending>.",
+      "<strong>Aloita puhelu</strong> sanoo <strong>Lisää toinen henkilö aloittaaksesi puhelun</strong>: lisää ensin joku kanavaan.",
+      "Puhelu ei käynnisty ja pyytää yhdistämään tilin: tiimissäsi käytetään Google Meetiä tai Microsoft Teamsia. Valitse Jitsi tai <callAccount>yhdistä tili</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<firstAgent>Luo ensimmäinen agenttisi ja anna sille tehtävä</firstAgent>.",
+      "<settings>Muuta kanavan asetuksia</settings>, kuten sen aihetta, sitä, kuka sen näkee ja kuka siihen kuuluu.",
+      "<respond>Miten agentit vastaavat</respond> kertoo, mitä tapahtuu, kun agentti on kanavassa.",
+      "<calls>Puhelut</calls> kattaa vastaamattomat puhelut ja muut puhelupalvelut."
+    ]
+  }
+}

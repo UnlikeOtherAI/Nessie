@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM и каналы связи с клиентами"
         },
+        "teamFinance": {
+          "label": "Финансы команды"
+        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -96,9 +99,6 @@
         },
         "sharedDocuments": {
           "label": "Общие документы"
-        },
-        "teamFinance": {
-          "label": "Финансы команды"
         },
         "employees": {
           "label": "Цифровые сотрудники"
@@ -151,6 +151,7 @@
       "title": "Решения",
       "sales": "Отдел продаж",
       "crm": "CRM и каналы связи с клиентами",
+      "teamFinance": "Финансы команды",
       "softwareFactory": "Software Factory",
       "projectManagement": "Управление проектами",
       "localAi": "Собственные модели ИИ",
@@ -160,7 +161,6 @@
       "agents": "ИИ-агенты",
       "support": "Поддержка клиентов",
       "sharedDocuments": "Общие документы",
-      "teamFinance": "Финансы команды",
       "employees": "Цифровые сотрудники",
       "industries": "Отрасли"
     },

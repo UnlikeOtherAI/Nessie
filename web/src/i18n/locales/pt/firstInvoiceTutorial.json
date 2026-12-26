@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai configurar uma empresa de canalização, a Kettle Lane Plumbing, emitir uma fatura à Marigold Café de £120 pela substituição de uma torneira, enviar o PDF por email e registar o pagamento. No fim, tem uma fatura emitida com o dinheiro atribuído.",
+      "O exemplo é um empresário em nome individual do Reino Unido, sem registo para IVA, com um cliente no Reino Unido. Se a sua empresa estiver registada para IVA ou se o cliente estiver no estrangeiro, leia <countryRules>o que as regras do país abrangem</countryRules> antes de começar. O IVA normal do Reino Unido precisa de uma política de momento de tributação que as Finanças ainda não conseguem registar. As Finanças verificam o que introduz; não dão aconselhamento fiscal, por isso responda com o que é verdade para a sua empresa."
+    ],
+    "items": [
+      "Uma equipa que tenha Finanças, ainda sem entidade empresarial. As Finanças estão a ser testadas com um número limitado de equipas.",
+      "Autorização de um administrador da plataforma, dada em Regras de acesso, para gerir entidades empresariais, emitentes, rascunhos de faturas, faturas e pagamentos recebidos. Um proprietário ou administrador da equipa não tem estas permissões por defeito. Veja <access>quem pode usar a contabilidade</access>.",
+      "Um <businesses>registo de empresa</businesses> para a Marigold Café e um <contacts>registo de pessoa</contacts> para o seu contacto lá, com um endereço de email, em <strong>Clientes</strong>.",
+      "Uma <mailboxes>caixa de correio partilhada com a equipa</mailboxes> em <strong>Mail</strong>.",
+      "Um cliente que tenha aceitado receber faturas por email. As Finanças perguntam, e não emitirão esta fatura de outra forma.",
+      "Tempo para enviar a fatura no dia em que a datar. As Finanças contam esse dia em UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Configure a sua empresa",
+    "steps": [
+      "Abra <strong>Finanças</strong>. Leia os <terms>termos das Finanças</terms> até ao fim, marque as quatro declarações e escolha <strong>Aceitar e continuar</strong>. Se já as tiver aceitado antes, as Finanças abrem logo.",
+      "Abra <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Entidades empresariais</strong> e escolha <strong>Adicionar entidade empresarial</strong>. Introduza <strong>Kettle Lane Plumbing</strong> em <strong>Nome da entidade</strong>, escolha <strong>Reino Unido</strong> em <strong>País</strong> e <strong>Empresário em nome individual</strong> em <strong>Tipo de entidade</strong>, depois escolha <strong>Guardar entidade</strong>. A empresa aparece na lista.",
+      "Abra <strong>Admin</strong> › <strong>Definições de finanças</strong> › <strong>Emitente e numeração</strong> e escolha <strong>Preencher a partir da entidade empresarial</strong>. Em <strong>Dados da empresa</strong>, acrescente <strong>Linha de morada 1</strong>, <strong>Localidade</strong>, <strong>Código postal</strong> e <strong>Dados de contacto do emitente</strong>. Em <strong>Impostos e regras</strong>, verifique se <strong>Registo para IVA</strong> diz <strong>Sem registo para IVA</strong>, introduza a data desde a qual isso é verdade em <strong>Estado de IVA válido desde</strong> e escolha <strong>Sem data de fim</strong>. Em <strong>Aparência e logótipo</strong>, introduza a sua conta em <strong>Dados bancários e de pagamento</strong>, depois <strong>14</strong> em <strong>Dias de vencimento padrão</strong> e <strong>Pagamento devido em 14 dias</strong> em <strong>Condições de pagamento padrão</strong>. Escolha <strong>Guardar dados do emitente</strong>. O Nessie mostra <strong>Registado pelas Finanças.</strong>",
+      "No separador <strong>Numeração</strong>, escolha <strong>Fatura</strong> como <strong>Tipo de documento</strong>, introduza <strong>INV-</strong> em <strong>Prefixo do número</strong> e <strong>1</strong> em <strong>Primeiro número</strong>, depois escolha <strong>Criar série de numeração</strong>. A série aparece na lista."
+    ]
+  },
+  "draft": {
+    "title": "2. Prepare o rascunho da fatura",
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Faturas</strong> e escolha <strong>Nova fatura</strong>. No separador <strong>Partes</strong>, escolha <strong>Escolher quem fatura</strong>, selecione a Marigold Café e escolha <strong>Copiar o nome atual para este rascunho</strong>. Preencha a <strong>Linha de morada 1</strong>, a <strong>Localidade</strong>, o <strong>Código postal</strong> e o <strong>Código do país</strong> (<strong>GB</strong>). Depois escolha <strong>Escolher contacto de entrega</strong>, selecione o seu contacto e escolha o botão <strong>Usar</strong> que mostra o endereço de email dele.",
+      "No separador <strong>Documento</strong>, verifique se a moeda é <strong>GBP</strong>, se a data de emissão prevista é hoje, se a data de vencimento é 14 dias depois e se as condições de pagamento estão preenchidas. No separador <strong>Lines</strong>, escolha <strong>Adicionar linha</strong> e introduza <strong>Substituir a torneira da cozinha</strong>, quantidade <strong>1</strong>, preço unitário <strong>120.00</strong> e desconto <strong>0</strong>. Escolha <strong>Sem cálculo de imposto</strong>."
+    ],
+    "after": [
+      "Não há botão Guardar. O rascunho guarda-se sozinho assim que os campos obrigatórios estiverem válidos, e a mensagem acima passa a mostrar <strong>Guardado nas Finanças.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Emita e envie",
+    "text": [
+      "A emissão tem verificações próprias. O número é reservado primeiro, e a fatura considera-se emitida quando as Finanças tiverem um registo de que a enviou na data de emissão."
+    ],
+    "steps": [
+      "Escolha <strong>Rever fatura guardada</strong>. Escolha a sua <strong>Série de numeração</strong> e responda às perguntas, deixando em branco as opcionais: os dois países <strong>Reino Unido (GB)</strong>, tipo de destinatário <strong>Empresa</strong>, tipo de fornecimento <strong>Serviços</strong>, estado do fornecimento <strong>Concluído</strong>, tratamento do desconto <strong>Nenhum</strong>, pagamento antecipado <strong>Não</strong> e hoje como <strong>Data do fornecimento</strong>. Escolha <strong>Seguinte</strong>: tratamento de IVA <strong>Nacional, sem registo para IVA</strong>, estado do identificador fiscal <strong>Não atribuído</strong> (o café neste exemplo não tem nenhum), base para a data de vencimento <strong>Data acordada</strong>, acordo de documento eletrónico <strong>Sim</strong> e hoje como <strong>Data prevista de disponibilidade do cliente</strong>. Escolha <strong>Seguinte</strong>, introduza o <strong>Fim do período contabilístico</strong> do seu período atual e <strong>Não</strong> para uma retenção legal, depois escolha <strong>Verificar estes dados</strong>.",
+      "Escolha <strong>Preparar documento numerado</strong>, depois <strong>Abrir preparação numerada</strong>. Escolha <strong>Transferir PDF fixo</strong> e verifique-o. A página diz que o número está reservado e a emissão está pendente.",
+      "Escolha <strong>Enviar o PDF por email</strong>, selecione a caixa de correio da sua equipa, escolha <strong>Rever email</strong> e depois <strong>Enviar email</strong>. O Nessie diz que o servidor de email aceitou o email e que as Finanças guardaram o envio. Se em vez disso oferecer <strong>Registar envio</strong>, escolha essa opção.",
+      "Escolha <strong>Finalizar emissão</strong>, depois <strong>Confirmar emissão</strong>. Escolha <strong>Abrir documento emitido</strong>. A fatura passa a aparecer em <strong>Todas emitidas</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Registe o pagamento",
+    "text": [
+      "Faça isto quando os £120 chegarem ao seu banco. Registar o pagamento não move dinheiro nenhum."
+    ],
+    "steps": [
+      "Abra <strong>Finanças</strong> › <strong>Pagamentos recebidos</strong> e escolha <strong>Registar dinheiro recebido</strong>. Escolha a Marigold Café com <strong>Escolher devedor</strong>, introduza <strong>Marigold Café</strong> em <strong>Quem pagou efetivamente</strong>, depois <strong>120.00</strong>, <strong>GBP</strong> e a data em que o dinheiro chegou. Escolha <strong>Escolher prova</strong>, escreva a referência do seu extrato bancário, escolha <strong>Usar esta referência</strong>, depois <strong>Rever registo</strong> e <strong>Confirmar registo</strong>.",
+      "Escolha <strong>Abrir pagamento</strong>, depois <strong>Atribuir a uma fatura</strong>. Escolha a sua fatura, introduza <strong>120.00</strong> e a data, deixe a parte contestada vazia e escolha <strong>Rever registo</strong> e <strong>Confirmar registo</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verifique se funcionou",
+    "text": [
+      "O pagamento não mostra nada por atribuir em <strong>Disponível para atribuir ou reembolsar</strong>, e a sua fatura aparece em <strong>Finanças</strong> › <strong>Faturas</strong> › <strong>Todas emitidas</strong>."
+    ],
+    "items": [
+      "Se os dados forem recusados ou a emissão não estiver disponível, verifique se a data de emissão, a data do fornecimento e a data prevista de disponibilidade são hoje, se ambas as moradas estão completas e se as datas do estado de IVA estão preenchidas. Depois verifique as suas <access>permissões</access>. Mais em <issue>preparar e emitir</issue>.",
+      "Se <strong>Enviar o PDF por email</strong> estiver em falta ou bloqueado, transfira primeiro o PDF fixo, verifique se o rascunho tinha um contacto de entrega com endereço de email e se a equipa tem uma caixa de correio partilhada, e envie na data de emissão. Veja <email>enviar o PDF por email</email>."
+    ]
+  },
+  "next": {
+    "title": "Próximos passos",
+    "items": [
+      "<credits>Emitir nota de crédito ou anular uma fatura</credits> se algo nela estiver errado.",
+      "<overdue>Veja o que está por pagar e em atraso</overdue>.",
+      "<booksTutorial>Mantenha um livro de caixa e confirme-o com o banco</booksTutorial>."
+    ]
+  }
+}

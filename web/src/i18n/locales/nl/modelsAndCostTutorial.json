@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Wat je gaat doen",
+    "text": [
+      "Je gaat bepalen wat AI kost bij Juniper Studio, een verzonnen ontwerpstudio. Aan het eind staan de twee duurste modelniveaus alleen open voor beheerders, draait één agent op een niveau dat je hebt gekozen, weet je wat het gebruik beperkt, en weet je waar je kunt lezen wat er is gebruikt.",
+      "Nessie heeft geen budget dat het werk stopt bij een bedrag dat jij instelt. Credits worden vooraf betaald, en werk dat ze nodig heeft, pauzeert wanneer ze op zijn."
+    ],
+    "items": [
+      "Je bent eigenaar van de organisatie of een van de beheerders, en je beheert de facturatie. Zie <whoBills>Wie de facturatie kan zien</whoBills>.",
+      "De facturatie is ingesteld voor de organisatie. Zie <setUp>Facturatie instellen</setUp>.",
+      "Eén agent om een niveau op uit te proberen. Zie <firstAgent>Maak je eerste agent en geef hem een taak</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Vergelijk wat de niveaus kosten",
+    "steps": [
+      "Kies in de linkerbalk <strong>Admin</strong>, en daarna <strong>AI-modellen</strong>. Zoek <strong>Niveaus waaruit mensen kunnen kiezen</strong>. Daar staan de niveaus van <strong>Laag</strong> tot <strong>Ultra</strong>.",
+      "Lees per rij de regel die laat zien hoeveel antwoorden of langere taken een aantal credits koopt. Een hoger niveau koopt er minder."
+    ],
+    "after": [
+      "De bedragen zijn schattingen op basis van de huidige modelprijzen, geen offerte. Een niveau dat <strong>Hier niet aangeboden.</strong> toont, kan niet worden gekozen; je kunt het hieronder negeren."
+    ]
+  },
+  "limit": {
+    "title": "2. Houd de dure niveaus voor beheerders",
+    "steps": [
+      "Kies aan het eind van de rij <strong>Max</strong>, onder <strong>Organisatie</strong>, <strong>Alleen beheerders</strong>.",
+      "Doe hetzelfde op de rij <strong>Ultra</strong>. Elke wijziging wordt opgeslagen zodra je ze kiest."
+    ],
+    "after": [
+      "Alleen beheerders kunnen nu <strong>Max</strong> of <strong>Ultra</strong> kiezen voor een agent. Iedereen die al met een agent kon praten, kan dat nog steeds."
+    ]
+  },
+  "agent": {
+    "title": "3. Kies een niveau voor één agent",
+    "steps": [
+      "Kies <strong>Admin</strong>, dan <strong>Agents</strong>, en open je agent. Die opent op het tabblad <strong>Info</strong>.",
+      "Kies onder <strong>Model</strong> <strong>Gemiddeld</strong>, wat bij de meeste werk past. De keuze wordt opgeslagen, en de agent gebruikt die vanaf zijn volgende run."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Stel in wat de uitgaven beperkt",
+    "steps": [
+      "Kies <strong>Admin</strong>, dan <strong>Gebruik + Facturatie</strong>. <strong>Credits en facturering</strong> opent. Lees <strong>Creditsaldo</strong>: dit is wat het werk kan gebruiken voordat het pauzeert.",
+      "Lees de regel onder <strong>Credits kopen</strong> en <strong>Automatisch opwaarderen</strong>, die zegt of automatisch opwaarderen aan staat. Laat het uit, zodat niets zonder jou credits toevoegt."
+    ],
+    "after": [
+      "Als je automatisch opwaarderen later aanzet, vermeldt elke optie die je kunt kiezen het meeste dat er in een maand wordt bijgekocht."
+    ]
+  },
+  "usage": {
+    "title": "5. Zoek wat er is gebruikt",
+    "steps": [
+      "Lees op <strong>Credits en facturering</strong> <strong>Tot nu toe gefactureerd</strong> voor de kosten van deze periode.",
+      "Druk op <strong>Factureringsperioden bekijken</strong>, en dan op <strong>Cyclus bekijken</strong> bij een maand. <strong>Gebruikskosten</strong> toont wat credits heeft verbruikt."
+    ],
+    "after": [
+      "Een nieuwe organisatie heeft misschien nog geen cyclus. De pagina zegt dan <strong>Er zijn nog geen factureringsperioden beschikbaar.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Controleer of het gelukt is",
+    "text": [
+      "Op <strong>AI-modellen</strong> tonen de rijen <strong>Max</strong> en <strong>Ultra</strong> <strong>Alleen beheerders</strong>, en het <strong>Model</strong> van je agent toont <strong>Gemiddeld</strong>."
+    ],
+    "items": [
+      "Je kunt niet wijzigen wie een niveau mag kiezen: alleen eigenaren en beheerders van de organisatie kunnen de kolom <strong>Organisatie</strong> instellen. Zie <access>Wie een niveau kan kiezen</access>.",
+      "<strong>Credits kopen</strong> en <strong>Automatisch opwaarderen</strong> kun je niet indrukken, of de pagina wordt je niet getoond: vraag de persoon die de facturatie beheert. Zie <whoBills>Wie de facturatie kan zien</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Wat volgt",
+    "items": [
+      "<budgets>Creditbudgetten</budgets> legt uit wat een ouder budget laat zien en waarom het werk niet stopt.",
+      "<topUp>Credits kopen of automatisch opwaarderen instellen</topUp>.",
+      "<levels>Modelniveaus</levels> en <thinking>Redeneren</thinking> leggen uit wat elke keuze verandert.",
+      "<ownModel>Een agent laten draaien op een model op je eigen computer</ownModel>, wat geen credits van je organisatie gebruikt."
+    ]
+  }
+}

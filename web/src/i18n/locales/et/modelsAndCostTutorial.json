@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Mida sa teed",
+    "text": [
+      "Sa otsustad, mis maksab tehisintellekt Juniper Studios, väljamõeldud disainistuudios. Lõpuks on kaks kõige kallimat mudelitaset avatud ainult administraatoritele, üks agent töötab taseme peal, mille sa valisid, sa tead, mis piirab kulutusi, ja tead, kust lugeda, mida kasutati.",
+      "Nessie-l ei ole eelarvet, mis peatab töö sinu määratud summa juures. Krediidid makstakse ette ja töö, mis neid vajab, peatub, kui need otsa lähevad."
+    ],
+    "items": [
+      "Sa oled organisatsiooni omanik või selle administraator ning haldad selle arveldust. Vaata <whoBills>Kes võib arveldust näha</whoBills>.",
+      "Arveldus on organisatsioonile seadistatud. Vaata <setUp>Arveldamise seadistamine</setUp>.",
+      "Üks agent, millel taset proovida. Vaata <firstAgent>Loo oma esimene agent ja anna talle ülesanne</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Võrdle tasemete maksumust",
+    "steps": [
+      "Vasakul ribal vali <strong>Admin</strong>, siis <strong>Tehisintellekti mudelid</strong>. Leia <strong>Tasemed, mida inimesed valivad</strong>, mis loetleb tasemed <strong>Low</strong>-st <strong>Ultra</strong>-ni.",
+      "Loe iga rea juurest, mis näitab, mitu vastust või pikemat ülesannet annab teatud arv krediite. Kõrgem tase ostab neid vähem."
+    ],
+    "after": [
+      "Arvud on hinnangud praeguste mudelihindade põhjal, mitte pakkumine. Tase, mis näitab <strong>Siin ei ole pakutud.</strong>, ei ole valitav, ja selle võid allpool ignoreerida."
+    ]
+  },
+  "limit": {
+    "title": "2. Hoia kallid tasemed ainult administraatoritele",
+    "steps": [
+      "<strong>Max</strong> rea lõpus, veeru <strong>Organisation</strong> all vali <strong>Ainult administraatorid</strong>.",
+      "Tee sama reaga <strong>Ultra</strong>. Iga muudatus salvestub kohe, kui valid."
+    ],
+    "after": [
+      "Ainult administraatorid saavad nüüd agendi jaoks valida <strong>Max</strong> või <strong>Ultra</strong>. Kes enne agendiga rääkida sai, saab seda ka edaspidi."
+    ]
+  },
+  "agent": {
+    "title": "3. Vali ühele agendile tase",
+    "steps": [
+      "Vali <strong>Admin</strong>, siis <strong>Agendid</strong> ja vajuta oma agendile. See avaneb vahekaardil <strong>Teave</strong>.",
+      "Jaotises <strong>Mudel</strong> vali <strong>Keskmine</strong>, mis sobib enamikule tööle. Valik salvestub ja agent kasutab seda alates järgmisest käivitusest."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Määra, mis piirab kulutusi",
+    "steps": [
+      "Vali <strong>Admin</strong>, siis <strong>Kasutus + arveldus</strong>. Avaneb <strong>Credits and billing</strong>. Loe <strong>Credit balance</strong>: see on see, mida töö saab enne peatamist kasutada.",
+      "Loe rida <strong>Osta krediite</strong> ja <strong>Automatic top-up</strong> all, mis ütleb, kas automaatne täiendamine on sisse lülitatud. Jäta see välja lülitatuks, et miski ei lisaks krediite ilma sinuta."
+    ],
+    "after": [
+      "Kui automaatse täiendamise hiljem sisse lülitad, näitab iga valitav võimalus, kui palju see kuus maksimaalselt lisab."
+    ]
+  },
+  "usage": {
+    "title": "5. Leia, mida kasutati",
+    "steps": [
+      "Lehel <strong>Credits and billing</strong> loe selle perioodi kulud reast <strong>Seni arvestatud</strong>.",
+      "Vajuta <strong>View billing cycles</strong>, siis kuul <strong>Vaata tsüklit</strong>. <strong>Kasutustasud</strong> loetleb, mis krediite kulutas."
+    ],
+    "after": [
+      "Uuel organisatsioonil ei pruugi veel tsüklit olla. Leht ütleb siis <strong>Arveldustsükleid ei ole veel saadaval.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Kontrolli, et see töötas",
+    "text": [
+      "Lehel <strong>Tehisintellekti mudelid</strong> näitavad read <strong>Max</strong> ja <strong>Ultra</strong> väärtust <strong>Ainult administraatorid</strong> ja sinu agendi <strong>Mudel</strong> näitab <strong>Keskmine</strong>."
+    ],
+    "items": [
+      "Sa ei saa muuta, kes võib taset valida: ainult organisatsiooni omanikud ja administraatorid saavad seada veeru <strong>Organisation</strong>. Vaata <access>Kes võib taset valida</access>.",
+      "<strong>Osta krediite</strong> ja <strong>Automatic top-up</strong> ei saa vajutada, või leht ei ole sulle nähtav: küsi seda, kes haldab arveldust. Vaata <whoBills>Kes võib arveldust näha</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Mis edasi",
+    "items": [
+      "<budgets>Krediidieelarved</budgets> selgitab, mida vanem eelarve näitab ja miks see tööd ei peata.",
+      "<topUp>Osta krediite või seadista automaatne täiendamine</topUp>.",
+      "<levels>Mudelitasemed</levels> ja <thinking>Mõtlemine</thinking> selgitavad, mida iga valik muudab.",
+      "<ownModel>Käivita agent mudelil oma arvutis</ownModel>, mis ei kasuta sinu organisatsiooni krediite."
+    ]
+  }
+}

@@ -27,7 +27,7 @@
       "items": [
         "<strong>Jautājiet, un tas atradīs dokumentu.</strong> Aģents meklē dokumentos, ko drīkst lasīt, un atbild, balstoties uz tiem.",
         "<strong>Vērojiet, kā tas raksta.</strong> Kad aģents raksta pārskatu, jūs redzat, kā teksts parādās, kamēr tas raksta. Apturiet to jebkurā brīdī, un nekas netiek saglabāts.",
-        "<strong>Asistents blakus katram dokumentam.</strong> Nospiediet <strong>Asistents</strong> uz jebkura atvērta dokumenta un lūdziet izmaiņu; aģents rediģē lapu, ko skatāties.",
+        "<strong>Asistents blakus katram dokumentam.</strong> Jebkurā atvērtā dokumentā nospiediet <strong>Lapas asistents</strong> un lūdziet izmaiņu; aģents rediģē lapu, ko skatāties.",
         "<strong>Tiešraides spreadsheets.</strong> Aģents aizpilda vai sakārto spreadsheet, kamēr jūs redzat šūnu izmaiņas, un ikviens redz, kas tajā atrodas."
       ]
     },
@@ -61,7 +61,7 @@
         "Ievelciet tajā dažus failus: cenrādi, līgumu, pagājušā mēneša piezīmes.",
         "Sarunā lūdziet Personīgajam asistentam tos izlasīt un uzrakstīt vienas lapas kopsavilkumu tajā pašā mapē. Vērojiet, kā tas raksta.",
         "Atveriet kopsavilkumu, nospiediet <strong>Rediģēt</strong> un mainiet vienu rindiņu. Pēc tam atveriet <strong>Versiju vēsture</strong>, lai redzētu abas versijas.",
-        "Ar peles labo pogu noklikšķiniet uz kopsavilkuma, izvēlieties <strong>Kopīgošana…</strong> un kopīgojiet to ar kolēģi."
+        "Noklikšķiniet ar peles labo pogu uz kopsavilkuma, izvēlieties <strong>Kopīgot</strong> un kopīgojiet to ar kolēģi."
       ],
       "after": [
         "Katrs solis ir izskaidrots rokasgrāmatās: <documents>Dokumenti</documents>, <spreadsheets>Spreadsheets</spreadsheets> un <folderSync>Sinhronizēt dokumentus ar datoru</folderSync>."

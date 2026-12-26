@@ -1,8 +1,11 @@
 import { accountUrl } from '../home/content'
 import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
+import { linkTags } from '../i18n/link-tags'
+import { Rich } from '../i18n/rich'
 
 const setupUrl = new URL('/admin/site-agents', accountUrl).href
+const guideTags = linkTags({ guide: '/docs/site-agents' })
 
 /** Product explanation; setup and payment remain inside the selected Nessie team. */
 export const SiteAgentsPage = () => {
@@ -22,6 +25,7 @@ export const SiteAgentsPage = () => {
 
       <h2>{copy.start.title}</h2>
       <p>{copy.start.text}</p>
+      <p><Rich tags={guideTags} text={copy.start.guide} /></p>
       <p><Button href={setupUrl}>{copy.start.setUp}</Button></p>
     </>
   )

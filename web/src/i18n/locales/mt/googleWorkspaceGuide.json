@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "Ikkonnetti l-account tiegħek ta’ Google, u l-aġenti li titkellem magħhom jistgħu jaħdmu b’Gmail, Google Calendar, Meet, Contacts, Drive, Docs, Sheets u Slides bħalek: isibu email u jfasslu tweġiba, jiċċekkjaw meta int ħieles, jaqraw fajl f’Drive jew iżidu ringieli f’spreadsheet. Int tagħżel kull permess. It-tibgħit ta’ email, u t-tibdil ta’ dokument jew spreadsheet, jistennew l-approvazzjoni tiegħek."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>L-impostazzjonijiet tiegħek</strong> → <strong>Google</strong>: ikkonnetti account, agħżel x’jistgħu jagħmlu l-aġenti, u iftaħ kull account.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> jew <strong>Google Slides</strong> → <strong>Ikkonnetti</strong>, imbagħad <strong>Immaniġġa s-servizzi ta’ Google</strong>. Jiftaħ l-istess paġna.",
+      "F’konverżazzjoni: meta aġent jeħtieġ account jew permess li ma tkunx tajtu, karta bl-intestatura <strong>Ikun meħtieġ account ta’ Google</strong> jew <strong>Permess meħtieġ</strong> tieħdok hemm, b’<strong>Ikkonnetti Google</strong> jew <strong>Immaniġġa s-servizzi ta’ Google</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Is-sign-in ma’ Google irid ikun issettjat fuq in-Nessie tiegħek. Jekk il-paġna tgħid li Google mhux disponibbli, staqsi lil min imexxih.",
+      "Uża l-account tiegħek ta’ Google. F’organizzazzjoni ta’ Google Workspace, l-amministratur tiegħek jista’ jillimita liema permessi tista’ tagħti.",
+      "Permess immarkat <strong>Mhux disponibbli għadu</strong> ma ġiex attivat fuq in-Nessie tiegħek. Min imexxih irid jattivah qabel ma ħadd ikun jista’ jagħtih. Drive, Docs, Sheets u Slides ma humiex attivati b’mod default.",
+      "L-Assistent Personali tiegħek jista’ juża Google minnufih wara li tagħti permess. Kull aġent ieħor jeħtieġ ukoll li l-għodod ta’ Google tiegħu jkunu mixegħla, taħt <strong>Aċċess</strong> fuq il-paġna tiegħu."
+    ]
+  },
+  "connect": {
+    "title": "Qabbad il-kont tiegħek",
+    "steps": [
+      "Iftaħ <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Google</strong>. Jekk diġà għandek account elenkat u tixtieq ieħor, agħżel <strong>Ikkonnetti Google</strong>.",
+      "Kull permess jibda mixegħel. Itfi dawk li ma tridx.",
+      "Agħżel <strong>Agħti l-permessi magħżula</strong>, jew <strong>Agħti l-permessi kollha</strong> għall-permessi kollha li jkunu disponibbli.",
+      "Aċċetta fuq is-screen tal-kunsens ta’ Google. Terġa’ lura għal Nessie, u l-account tiegħek jidher elenkat."
+    ],
+    "after": [
+      "Biex tibdel l-aċċess aktar tard, iftaħ l-account. Taħt <strong>Permessi</strong>, agħżel <strong>Agħti</strong> biex titlob permess minn Google, jew <strong>Imblokka</strong> biex titfi permess f’Nessie mingħajr ma tiskonnettja."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Agħżel liema aġenti jistgħu jużaw il-Gmail tiegħek",
+    "text": [
+      "Gmail għandu lista tiegħu stess ta’ aġenti, minbarra l-permessi tiegħek. L-Assistent Personali tiegħek huwa permess meta tikkonnettja."
+    ],
+    "steps": [
+      "Iftaħ <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Google</strong>, imbagħad iftaħ l-account tiegħek.",
+      "Taħt <strong>Aġenti b’aċċess</strong>, ixgħel kull aġent li jista’ juża din il-mailbox. L-aġent irid ikollu wkoll l-għodod tal-Gmail tiegħu mixegħla."
+    ],
+    "after": [
+      "Calendar, Meet, Contacts, Drive, Docs, Sheets u Slides m’għandhomx lista: aġent b’għododu ta’ Google mixegħla jista’ juża dawn fil-konverżazzjonijiet tiegħek."
+    ]
+  },
+  "products": {
+    "title": "X’jistgħu jagħmlu l-aġenti f’kull prodott",
+    "items": [
+      "<strong>Gmail</strong>: ifittex l-email tiegħek, jaqra messaġġi, threads u attachments, iffranka attachment f’Nessie, jikteb u jirrevedi abbozzi, ibgħathom wara li tapprovahom, u jittikketta, jarkivja, jimmarka bħala moqri jew iħalli thread fiż-żibel.",
+      "<strong>Google Calendar</strong>: jelenka l-kalendarji tiegħek, jaqra avvenimenti, juri meta int okkupat, joħloq, ibiddel u jikkanċella avvenimenti, u jwieġeb għall-inviti.",
+      "<strong>Google Meet</strong>: jagħmel link ta’ Meet, għal sejħa jew għal avveniment tal-kalendarju. Ara <calls>Sejħiet</calls>.",
+      "<strong>Kuntatti</strong>: ifittex isem li ssemmi, fil-kuntatti tiegħek u fid-direttorju tal-organizzazzjoni tiegħek, biex isib l-indirizz tal-email.",
+      "<strong>Google Drive</strong>: ifittex il-fajls tiegħek, jara d-dettalji tagħhom, jaqra t-test tagħhom, u jiffranka kopja ta’ fajl f’Nessie. Xejn f’Drive ma jinbidel, jitħarrek, jiġi kondiviż jew jitħassar.",
+      "<strong>Google Docs</strong>: jaqra dokument, joħloq wieħed, u jżid test għalih.",
+      "<strong>Google Sheets</strong>: jaqra ċelloli u tabs, iżid ringieli, u jissostitwixxi l-valuri f’firxa.",
+      "<strong>Google Slides</strong>: jaqra t-test u n-noti tal-kelliem ta’ preżentazzjoni."
+    ],
+    "after": [
+      "Bil-permess <strong>Aqra l-email tiegħek</strong> mogħti, tista’ wkoll taqra l-Gmail tiegħek int innifsek f’Nessie: agħżel <strong>Iftaħ l-posta</strong> fuq il-paġna tal-account."
+    ]
+  },
+  "approvals": {
+    "title": "X’jistenna l-approvazzjoni tiegħek",
+    "items": [
+      "It-tibgħit ta’ email dejjem jistenna lilek. M’hemm l-ebda setting li jitfih.",
+      "Il-ħolqien ta’ dokument, iż-żieda ta’ test għalih, iż-żieda ta’ ringieli u s-sostituzzjoni taċ-ċelloli kull wieħed jistenna lilek. Il-karta turi t-test jew iċ-ċelloli eżatti, u l-approvazzjoni tikteb eżattament dak.",
+      "Il-ħolqien ta’ avveniment tal-kalendarju bl-ospiti, il-bidla tal-lista tal-ospiti ta’ avveniment u l-ikkanċellar ta’ avveniment jistennew lilek.",
+      "Avveniment mingħajr ospiti, bidla għal avveniment li ma jmissx il-lista tal-ospiti tiegħu, u t-tweġiba tiegħek għal stedina ma jistennewx. Google xorta jista’ jgħid lill-ospiti dwar il-bidla.",
+      "Il-kitba u l-organizzazzjoni tal-email, il-ħolqien ta’ link ta’ Meet u l-iffrankar ta’ fajl f’Nessie ma jistennewx."
+    ],
+    "after": [
+      "Biex tħalli aġent jagħmel bidliet fil-kalendarju għalik mingħajr ma jistaqsi, iftaħ l-account tiegħek u uża <strong>Assistenza tal-kalendarju</strong> → <strong>Ħalli aġent jieħu ħsieb azzjonijiet tal-kalendarju…</strong>. Agħżel <strong>Aġixxi kull meta nitlob, mingħajr konferma</strong>, jew <strong>Iddeċiedi fi ħdan nota li nikteb</strong> u iddeskrivi x’jista’ jiddeċiedi. Dan jkopri t-talbiet li int tagħmel, qatt mhux skedi jew awtomazzjonijiet, u qatt mhux it-tibgħit ta’ email."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Mogħti",
+        "meaning": "Google jippermetti dan, u l-aġenti jistgħu jużawh."
+      },
+      {
+        "term": "Imblokkat hawn",
+        "meaning": "Google jippermettih, imma int itfajtu f’Nessie. Google ma jistax jieħu lura permess wieħed, mela iskonnettja l-account biex titneħħa f’Google."
+      },
+      {
+        "term": "Miċħud f’Google",
+        "meaning": "Nessie talbu u int ma tajtux fuq is-screen ta’ Google. Agħżel <strong>Staqsi mill-ġdid</strong>."
+      },
+      {
+        "term": "Mhux disponibbli għadu",
+        "meaning": "Min imexxi n-Nessie tiegħek ma attivahx, mela ma jistax jingħata."
+      },
+      {
+        "term": "Jeħtieġ reawtorizzazzjoni",
+        "meaning": "Google m’għadux jaċċetta s-sign-in li nħażen. Idħol mill-ġdid."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Erġa’ tikseb l-aċċess jew ibdel l-account ta’ Google",
+    "items": [
+      "Jekk l-account tiegħek jgħid <strong>Jeħtieġ reawtorizzazzjoni</strong>, iftaħ il-paġna tiegħu u agħżel <strong>Idħol mill-ġdid ma’ Google</strong> taħt <strong>Status u dejta</strong>.",
+      "Permess immarkat <strong>Imblokkat hawn</strong> jibqa’ mblukkat wara sign-in ieħor ma’ Google. Agħżel <strong>Neħħi l-imblokk</strong> biex tħalli l-aġenti jużawh mill-ġdid.",
+      "Biex iżżid account ieħor, iftaħ <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Google</strong> u agħżel <strong>Ikkonnetti Google</strong>. B’aktar minn wieħed, għid lill-aġent liema indirizz għandu juża jekk jistaqsi.",
+      "Biex tieqaf tħalli lil Nessie juża account, iftaħ it-tiegħu u agħżel <strong>Skonnettja</strong> taħt <strong>Status u dejta</strong>. <strong>Ħassar id-dejta importata (Delete imported data)</strong> hija azzjoni separata li titneħħa dak li ġie importat."
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "L-aġenti jaraw biss dak li jista’ jiftaħ l-account tiegħek ta’ Google. Jużawh meta titolobhom, jew fuq skeda li tistabbilixxi int innifsek, u dak li jaqraw jidher lilek biss.",
+      "Il-konnessjoni hija tiegħek fit-tim li għamiltha fih. F’tim ieħor, ikkonnetti mill-ġdid.",
+      "Aġent jaqra fajls sa 20 MB bħala test. Fajl akbar, jew immaġni, jagħti biss id-dettalji tiegħu. Kopja mħażna f’Nessie tista’ tkun sa 25 MB, u hekk ukoll attachment ta’ email imħażen.",
+      "Bidla waħda f’spreadsheet hija limitata għal 500 ringiela, 2,000 ċellola u 20,000 karattru. Żieda waħda f’dokument hija limitata għal 20,000 karattru.",
+      "L-aġenti li jaħdmu fuq biljett ma jistgħux jużaw il-Drive, Docs, Sheets jew Slides tiegħek."
+    ]
+  }
+}

@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Opdrachtregelversie uit de broncode",
     "heading": "macOS",
-    "body": "Vereist Apple silicon en macOS 15 of nieuwer. Open de DMG, sleep Nessie Computer naar Apps en open de app. Sta de achtergrondhulp toe in Systeeminstellingen wanneer daarom wordt gevraagd."
+    "body": "Vereist Apple silicon en macOS 15 of later. Open de DMG, sleep Nessie Computer naar Programma's en open het daarna. Sta de achtergrondhulp toe in Systeeminstellingen wanneer daarom wordt gevraagd. De app ondersteunt geen Intel-Macs. Op een Intel-Mac met macOS 12 of later kun je de opdrachtregelversie zelf bouwen vanuit de broncode, via de link hieronder; werk dat een sandbox-virtuele machine nodig heeft, moet op een andere computer draaien."
   },
   "windows": {
     "heading": "Nessie Computer voor Windows",
@@ -27,7 +27,7 @@
       "Voer de code in en kies <strong>Doorgaan</strong>. Controleer de computernaam en het geselecteerde team en kies daarna <strong>Verbinden</strong>. De code werkt één keer en verloopt na tien minuten. Is hij verlopen, kies dan in Nessie Computer <strong>Nieuwe code ophalen</strong>.",
       "Laat Nessie Computer open en de machine wakker terwijl Nessie de verbinding test. Controleer de getoonde mappen en programma’s wanneer je <strong>Computer verbonden</strong> ziet."
     ],
-    "desktop": "Biedt het installatietabblad in Nessie Desktop op Windows of Linux <strong>Deze computer verbinden</strong>, kies dat dan om de machine die je gebruikt te verbinden."
+    "desktop": "Kies in Nessie Desktop op Windows, als het installatietabblad <strong>Deze computer verbinden</strong> aanbiedt, die optie om de computer waarop je werkt te verbinden."
   },
   "startupHeading": "Opstarten, status en updates",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Probleem",
         "meaning": "Open Nessie Computer op de getroffen machine en lees het bericht voor dat team. Mislukte een wijziging van lokale instellingen, gebruik dan waar gevraagd <strong>Opnieuw proberen</strong>."
+      },
+      {
+        "term": "Afronden",
+        "meaning": "Het rondt het werk af dat het heeft en neemt niets nieuws aan."
+      },
+      {
+        "term": "Niet afgerond",
+        "meaning": "Nessie Computer op die computer heeft sinds het toevoegen geen contact gehad. Houd de app daar open; deze pagina wordt vanzelf bijgewerkt."
       }
     ],
     "after": [
       "Voeg je een team toe dat al verbonden is, dan opent Nessie Computer de bestaande verbinding en behoudt hij de machtigingen. Annuleer je het koppelen terwijl je offline bent, dan kun je het dialoogvenster sluiten. Annuleren wordt voltooid zodra de verbinding terug is."
     ]
   },
-  "startup": "Gebruik op Mac en Windows <strong>Instellingen</strong> › <strong>Nessie Computer openen wanneer ik inlog</strong> als je wilt dat de app bij het inloggen start. <strong>Een team opnieuw starten als het stopt</strong> start een onderbroken verbinding opnieuw. Een team dat je pauzeert, blijft gepauzeerd totdat je het hervat."
+  "startup": "Gebruik op Mac en Windows <strong>Instellingen</strong> › <strong>Nessie Computer openen wanneer ik inlog</strong> als je wilt dat de app bij het inloggen start. <strong>Een team opnieuw starten als het stopt</strong> start een onderbroken verbinding opnieuw. Een team dat je pauzeert, blijft gepauzeerd totdat je het hervat.",
+  "share": {
+    "title": "Deel een computer terwijl je hem verbindt",
+    "text": [
+      "Kies na <strong>Computer verbonden</strong> <strong>Doorgaan</strong>. In de volgende stap wordt gevraagd of je de computer met je team wilt delen. Tot nu toe kun alleen jij hem gebruiken."
+    ],
+    "steps": [
+      "Om het hele team het te laten gebruiken, zet je <strong>Iedereen in</strong> aan, gevolgd door de naam van je team.",
+      "Of voeg onder <strong>Of noem personen</strong> de mensen toe die hem mogen gebruiken. Ieder van hen krijgt <strong>Kan gebruiken</strong>.",
+      "Kies <strong>Opslaan en agents kiezen</strong>. Nessie slaat het delen op en opent het tabblad <strong>Agents</strong> van de computer, waar je kiest welke agents hem mogen gebruiken.",
+      "Om hem voor jezelf te houden, kies je <strong>Alleen ik voor nu</strong>. De pagina van de computer opent."
+    ],
+    "after": [
+      "Je kunt dit later wijzigen op het tabblad <strong>Mensen</strong> van de computer. Als het delen niet kan worden opgeslagen, zegt de stap dat, en kun je het opnieuw proberen of later delen vanaf de pagina van de computer."
+    ]
+  }
 }

@@ -11,21 +11,54 @@
       "Če želite zamenjati računalnik, znova odprite izbirnik in izberite drugega. <strong>Počisti izbiro brskalnika</strong> odstrani izbiro za prihodnja sporočila. Uporabite <strong>Dejavnost v tem pogovoru</strong>, da preverite opravilo brskalnika, ali med delom pritisnite <strong>Ustavi</strong>."
     ]
   },
+  "manage": {
+    "title": "Upravljajte svoje povezane brskalnike",
+    "text": [
+      "Vsak Mac ali računalnik z Windows, na katerem ste prijavljeni v Nessie, in vsak brskalnik Kelpie, prijavljen z vašim računom, je tukaj naveden. Seznam lahko vidite samo vi."
+    ],
+    "steps": [
+      "Odprite <strong>Vaše nastavitve</strong> › <strong>Povezani računi</strong> › <strong>Brskalniki</strong>. V razdelku <strong>Izberite brskalnik</strong> lahko pritisnete tudi <strong>Upravljaj svoje brskalnike</strong>.",
+      "Pod <strong>Vaši brskalniki</strong> pritisnite <strong>Prekini povezavo</strong> ob brskalniku, ki ga ne želite več uporabljati za Nessie, in potrdite. Brskalnik ne sprejema več dela od Nessie, delo, ki že teče tam, pa se ustavi.",
+      "Če želite, da spet deluje, pritisnite <strong>Dovoli povezavo</strong>. Prikazan bo kot nepovezan, dokler se ta računalnik znova ne poveže.",
+      "Pod <strong>Vaša dejavnost brskalnikov</strong> preverite, kaj so vaši brskalniki počeli v ekipi, v kateri ste, in pritisnite <strong>Ustavi</strong> ob delu, ki še teče."
+    ],
+    "terms": [
+      {
+        "term": "Pripravljen",
+        "meaning": "Brskalnik je povezan in lahko sprejema delo."
+      },
+      {
+        "term": "Na voljo za odpiranje",
+        "meaning": "Računalnik je prijavljen in Nessie lahko po potrebi odpre okno njegovega brskalnika."
+      },
+      {
+        "term": "Zaustavljen, Odjavljen, Nepovezan",
+        "meaning": "Brskalnik trenutno ne more sprejeti dela. Nadaljujte ga, se prijavite ali odprite aplikacijo na tem računalniku."
+      },
+      {
+        "term": "Prekinjena povezava",
+        "meaning": "Povezavo ste prekinili. Če jo želite znova uporabljati, pritisnite <strong>Dovoli povezavo</strong>."
+      }
+    ],
+    "after": [
+      "Ustavitev dela ne razveljavi tistega, kar se je že zgodilo na spletni strani."
+    ]
+  },
   "where": {
     "title": "Kje ga najdete",
     "items": [
       "<strong>V pogovoru.</strong> Medtem ko agent uporablja svoj brskalnik, je živa slika tega v spodnjem desnem kotu pogovora, nad poljem za sporočilo.",
       "<strong>Stolpec Brskalnik.</strong> Pritisnite <strong>Brskalnik</strong> v vrstici na desni strani pogovora z agentom. Na telefonu je <strong>Brskalnik</strong> v glavi pogovora.",
       "<strong>Vaš lastni brskalnik.</strong> Odprite svoj pogovor s seboj in pritisnite <strong>Brskalnik</strong>. Tu se prijavite v račune, ki jih uporabljajo vaši agenti.",
-      "<strong>Kdo sme uporabljati brskalnik.</strong> Odprite agenta, nato <strong>Dostop</strong> in poiščite preklop <strong>Brskalnik</strong> pod <strong>Brskalnik v oblaku</strong>."
+      "<strong>Kdo sme uporabljati brskalnik.</strong> Odprite agenta, nato <strong>Napredno</strong> → <strong>Dostop</strong> in poiščite stikalo <strong>Brskalnik</strong> pod <strong>Brskalnik v oblaku</strong>."
     ]
   },
   "before": {
     "title": "Pred uporabo brskalnika v oblaku",
     "steps": [
-      "Superuporabnik celotne namestitve Nessie nastavi skupni račun Browserbase v razdelku <strong>Superuporabniki → Brskalniki v oblaku</strong>. Ključa API ne potrebujete. Predplačniško stanje preverite v razdelku <strong>Obračunavanje</strong>. Čas v brskalniku se obračuna za vsako začeto minuto po ceni, prikazani v nastavitvah brskalnika. Fiksno mesečno naročnino plača Nessie.",
+      "Skrbnik Nessie (superuser) nastavi skupni račun Browserbase pod <strong>Super uporabniki → Brskalniki v oblaku</strong>. Nessie zagotovi ta račun, zato ga ne povezujete sami in ne potrebujete API ključa. Preverite svoje vnaprej plačano stanje pod <strong>Krediti in obračunavanje</strong>. Čas v brskalniku se obračunava po začeti minuti po ceni, prikazani v nastavitvah brskalnika. Nessie plača fiksno mesečno naročnino.",
       "Če brskalnik sporoči, da obračunavanje zahteva pozornost, izberite <strong>Odpri obračunavanje</strong> ali se obrnite na skrbnika svoje organizacije.",
-      "Vklopite <strong>Brskalnik</strong> na zavihku <strong>Dostop</strong> agenta. Agent brez njega nikoli ne odpre brskalnika.",
+      "Vklopite <strong>Brskalnik</strong> pod agentovim <strong>Napredno</strong> → <strong>Dostop</strong>, da dovolite plačano brskanje v oblaku.",
       "Enkrat se prijavite v račune, ki naj jih agent uporablja, kot je opisano pod <signIn>Prijave in gesla</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Če je nadzor potekel, znova pritisnite <strong>Prevzemi nadzor</strong>. Če nadzor drži drugo vaše okno, pritisnite <strong>Prevzemi nadzor tukaj</strong>, da ga premaknete."
     ]
   },
+  "controls": {
+    "title": "Uporabite kontrole brskalnika",
+    "text": [
+      "Stolpec Brskalnik prikazuje zavihke, na katerih je brskalnik ostal, in kdaj so bili nazadnje videni. Pritisnite <strong>Odpri brskalnik</strong>, da jih spet prikažete. Če želite voditi stran, pritisnite <strong>Celoten zaslon</strong> in prevzemite nadzor. Vrstica tam ima:"
+    ],
+    "items": [
+      "<strong>Nazaj</strong>, <strong>Naprej</strong> in <strong>Ponovno naloži</strong>.",
+      "Seznam zavihkov, če je odprtih več.",
+      "Polje za naslov. Sprejema samo naslove <code>https</code>; za odhod pritisnite Enter.",
+      "<strong>Velikost okna</strong>: <strong>Prenosnik</strong>, <strong>Namizje</strong>, <strong>Širok</strong>, <strong>Tablica</strong> ali <strong>Telefon</strong>. Če brskalnik uporablja še kdo drug, se velikost lahko spremeni, ko ste v njem sami.",
+      "<strong>Domov</strong>, ki odpre domačo stran."
+    ],
+    "after": [
+      "Nov brskalnik se odpre na domači strani. Če želite nastaviti svojo, odprite <strong>Vaše nastavitve</strong> › <strong>Povezani računi</strong> › <strong>Brskalniki</strong> in izpolnite <strong>Domača stran</strong>. Lastniki in skrbniki organizacije nastavijo domače strani organizacije in ekipe pod <strong>Povezave podjetja</strong> in jih lahko zaklenejo. Če polje pustite prazno, se uporabi raven višje."
+    ]
+  },
   "handoff": {
     "title": "Prijavite se, ko vam agent preda brskalnik",
     "steps": [
@@ -85,12 +134,52 @@
       "Izberite gumb <strong>Predaj nazaj</strong> z imenom svojega agenta. S tem odgovorite na kartico, da lahko agent nadaljuje."
     ]
   },
+  "reset": {
+    "title": "Odjavite in ponastavite brskalnik",
+    "text": [
+      "Ponastavitev izbriše vse prijave v brskalniku in ga znova zažene brez shranjenih zavihkov. Ene same strani ne morete odstraniti posebej."
+    ],
+    "steps": [
+      "Za svoj osebni brskalnik ali ekipni brskalnik odprite pogovor s seboj, pritisnite <strong>Brskalnik</strong> in izberite <strong>Osebni</strong> ali <strong>Ekipni</strong>. Za brskalnik agenta lahko odprete tudi agenta, nato <strong>Napredno</strong> → <strong>Dostop</strong>.",
+      "Zaprite brskalnik, če je odprt.",
+      "Pritisnite <strong>Odjavi in ponastavi</strong> in potrdite."
+    ],
+    "items": [
+      "Samo vi lahko ponastavite svoj osebni brskalnik.",
+      "Ekipni brskalnik lahko ponastavi kdorkoli, ki se je prijavil na kakšno spletno mesto v njem, ali lastnik ali skrbnik organizacije. Ponastavitev vpliva na vse agente ekipe.",
+      "Ponastavitev vas ne odjavi iz samih storitev. To storite na varnostni strani posamezne storitve.",
+      "<strong>Vaše prijave v brskalnik</strong>, pod <strong>Povezani računi</strong> › <strong>Brskalniki</strong>, navaja storitve, v katere ste se prijavili, in brskalnik, ki hrani vsako od njih."
+    ]
+  },
   "signIn": {
     "title": "Prijave in gesla",
     "items": [
       "<strong>Prijavite se enkrat.</strong> Odprite svoj pogovor s seboj, pritisnite <strong>Brskalnik</strong>, izberite <strong>Ekipa</strong> in se prijavite v račun, kot ste vajeni. Nessie vas prosi, da potrdite, da je prijava deljena z vso ekipo. Od takrat naprej agenti z dostopom do brskalnika delajo v tem računu.",
       "<strong>Osebno ostane osebno.</strong> Izberite <strong>Osebno</strong> za svoje lastne račune. Uporabljajo se samo v vaših zasebnih pogovorih z lastnimi agenti.",
       "<strong>Gesla ostanejo pri ljudeh.</strong> Kadar stran zahteva geslo ali kodo, vas agent zanj prosi s kartico v pogovoru. Kar vtipkate, gre naravnost v polje na tej strani; agent tega ne vidi in se ne hrani v pogovoru."
+    ]
+  },
+  "which": {
+    "title": "Izberite osebni brskalnik, ekipni brskalnik ali zasebno okno",
+    "text": [
+      "V pogovoru s seboj pritisnite <strong>Brskalnik</strong> in izberite eno možnost, preden pritisnete <strong>Odpri brskalnik</strong>. <strong>Osebni</strong> je na začetku izbran."
+    ],
+    "terms": [
+      {
+        "term": "Osebni",
+        "meaning": "Vaš lastni brskalnik v tej ekipi. Spletna mesta, na katera se prijavite, ostanejo prijavljena za vašega osebnega pomočnika in vaše osebne agente v zasebnih pogovorih, za nikogar drugega."
+      },
+      {
+        "term": "Ekipni",
+        "meaning": "Ekipni brskalnik. Vsi agenti te ekipe lahko uporabljajo spletna mesta, na katera se prijavite. Preden prevzamete nadzor, Nessie vpraša <strong>Želite deliti svoje prijave s celo ekipo?</strong> Pritisnite <strong>Deli z ekipo</strong>, da nadaljujete."
+      },
+      {
+        "term": "Zasebno",
+        "meaning": "Okno za spletno mesto, ki mu ne zaupate. Ničesar se ne shrani: ne prijav ne zavihkov."
+      }
+    ],
+    "after": [
+      "Ko končate v brskalniku, ki ste ga odprli sami, pritisnite <strong>Opravljeno</strong>."
     ]
   },
   "words": {

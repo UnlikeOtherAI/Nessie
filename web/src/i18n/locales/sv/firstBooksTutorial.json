@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du kommer att föra en liten kassabok för Juniper Corner Café: ett bankkonto, £240.00 in, £86.40 ut med sitt kvitto och ett kontoutdrag som är matchat och stängt. Till sist stämmer bokfört saldo och bankens saldo överens på £653.60.",
+      "Det här är riktiga poster i ditt teams böcker. För att öva, använd ett team som är avsett för att prova saker."
+    ],
+    "items": [
+      "Ett team som har Ekonomi. Ekonomi testas med ett begränsat antal team.",
+      "Rollen <strong>Bokförare</strong>. Se <access>vem som kan använda böckerna</access>.",
+      "En kvittofil för köpet på £86.40: PDF, JPEG eller PNG, upp till 10 MiB. Vilken tydlig bild som helst duger för övning.",
+      "Om teamet redan har en kassabok använder du bara det nya kontot och lämnar de andra orörda."
+    ]
+  },
+  "record": {
+    "title": "1. Lägg till ett konto och registrera två transaktioner",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Konton</strong>. Om villkoren för Ekonomi visas läser du dem, markerar de fyra påståendena och väljer <strong>Acceptera och fortsätt</strong>. Välj <strong>Lägg till konto</strong>, ange <strong>Löpande konto</strong> som <strong>Namn</strong>, välj <strong>GBP</strong> som <strong>Valuta</strong>, behåll dagens <strong>Datum</strong>, ange <strong>500.00</strong> som <strong>Ingående saldo</strong> och välj <strong>Lägg till konto</strong>. Kontot visas med sitt saldo.",
+      "Öppna <strong>Ekonomi</strong> › <strong>Transaktioner</strong> och välj <strong>Registrera transaktion</strong>. Välj <strong>Löpande konto</strong> under <strong>Konto</strong>, behåll dagens <strong>Datum</strong>, ange <strong>Cateringorder</strong> som <strong>Beskrivning</strong> och <strong>240.00</strong> som <strong>Belopp</strong> och välj sedan <strong>Registrera transaktion</strong>. Nessie visar att den är sparad i teamets kassabok.",
+      "Registrera en andra transaktion på samma sätt: <strong>Kaffebönor</strong>, belopp <strong>-86.40</strong>. Minustecknet gör att det är pengar ut."
+    ],
+    "after": [
+      "Kontot innehåller nu £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Bifoga kvittot",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Kvitton</strong> och välj <strong>Lägg till kvitto</strong>. Välj <strong>Välj fil</strong> under <strong>Originalfil</strong> och välj ditt kvitto. Ange <strong>Kaffebönor</strong> som <strong>Beskrivning</strong>, dagens datum som <strong>Datum</strong>, <strong>GBP</strong> och <strong>86.40</strong>, och välj sedan <strong>Lägg till kvitto</strong>. Kvittot arkiveras som <strong>Väntar på registrering</strong>.",
+      "Öppna kvittot, välj <strong>Hitta en befintlig utgift</strong>, välj posten <strong>Kaffebönor</strong> och välj <strong>Koppla kvitto</strong>. Kvittot flyttas till <strong>Registrerad</strong>. Inget saldo ändras."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importera kontoutdraget",
+    "text": [
+      "Normalt laddar du ner den här filen från din bank. För genomgången använder du de två raderna nedan och ersätter <code>YYYY-MM-DD</code> med dagens datum."
+    ],
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Bankavstämning</strong> och välj <strong>Importera kontoutdrag</strong>. Välj <strong>Löpande konto</strong>, ange dagens datum som <strong>Kontoutdragets slutdatum</strong> och <strong>653.60</strong> som <strong>Bankens utgående saldo</strong>. Välj <strong>Klistra in CSV i stället</strong>, klistra in raderna i <strong>CSV-text</strong> och välj <strong>Granska import</strong>. Båda raderna är markerade som <strong>Ny rad</strong>. Välj <strong>Importera kontoutdrag</strong>. Kontoutdraget öppnas."
+    ]
+  },
+  "close": {
+    "title": "4. Matcha raderna och stäng kontoutdraget",
+    "steps": [
+      "På kontoutdraget väljer du <strong>Granska omatchade rader</strong>. Öppna raden <strong>Cateringorder</strong>, välj posten under <strong>Berättigade transaktioner</strong> och välj <strong>Matcha transaktion</strong>. Raden är nu matchad.",
+      "Gå tillbaka och gör samma sak för <strong>Kaffebönor</strong>. <strong>Omatchade rader</strong> är tom.",
+      "Öppna fliken <strong>Kontoutdrag</strong> och välj kontoutdraget. <strong>Differens</strong> är noll. Välj <strong>Stäng kontoutdrag</strong> och bekräfta. Kontoutdraget ändras från <strong>Öppna</strong> till <strong>Stängd</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Kontoutdraget säger <strong>Stängd</strong>, dess <strong>Bokfört saldo</strong> är £653.60 och <strong>Differens</strong> är noll."
+    ],
+    "items": [
+      "Om <strong>Granska import</strong> rapporterar en rad, kontrollera att varje datum är dagens, skrivet som år, månad, dag med bindestreck, och att beloppen använder decimalpunkt. Se <statements>importera ett kontoutdrag</statements>.",
+      "Om <strong>Stäng kontoutdrag</strong> saknas är något fram till slutdatumet fortfarande omatchat eller så är differensen inte noll. Varje transaktion som registrerats på kontot fram till det datumet behöver också sin rad på kontoutdraget. Se <closing>stänga ett kontoutdrag</closing>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<categories>Kategorisera och märk transaktioner</categories>.",
+      "<receipts>Arkivera ett kvitto och registrera utgiften utifrån det</receipts>, när pengarna inte har registrerats ännu.",
+      "<schedules>Schemalägg en återkommande post</schedules>, eller <reopen>öppna ett kontoutdrag igen</reopen> för att rätta det.",
+      "<invoiceTutorial>Skicka din första faktura och registrera dess betalning</invoiceTutorial>."
+    ]
+  }
+}

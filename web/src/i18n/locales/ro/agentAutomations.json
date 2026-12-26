@@ -6,12 +6,11 @@
       "<strong>Întrebați în conversație.</strong> Spuneți unui agent ce să facă și când — „în fiecare luni la 8:00, rezumă tichetele săptămânii trecute” — iar el salvează singur programul.",
       "Pagina unui agent → <strong>Declanșatoare</strong>: ce îl trezește pe acest agent. Un proprietar sau administrator al organizației vede declanșatoarele echipei ale acestui agent și propriile declanșatoare private; oricine altcineva vede declanșatoarele pe care le-a configurat în propriile conversații cu agentul. Programările unice care au rulat deja sunt listate sub <strong>Gata</strong>. <strong>Întreabă … pentru un program nou</strong> deschide conversația dvs. cu agentul, care poate configura singur un program. Un proprietar sau administrator al organizației are și <strong>Adaugă singur un declanșator</strong>, care deschide formularul pentru orice tip de declanșator.",
       "<strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Programe și declanșatoare</strong> — declanșatoarele la care aveți acces, cu filtre după agent, proiect, tip și stare.",
-      "Pe telefon sau tabletă, deschideți Fluxuri de lucru și atingeți Importați. Alegeți un fișier .workflow.json, verificați-i numele și atingeți din nou Importați. Fluxul de lucru se deschide ca schiță.",
-      "Pe telefon sau tabletă, deschideți un flux de lucru în editor. Trageți un pas pentru a-l muta. Pentru a lega doi pași, atingeți ieșirea primului și alegeți pasul următor din listă.",
+      "<workflows>Fluxurile de lucru</workflows> și <batchJobs>sarcinile în lot</batchJobs> au file proprii, lângă declanșatoare, în <strong>Automatizări</strong>.",
       "O conversație cu <strong>Asistentul personal</strong>, alta decât cea principală → <strong>Declanșatoare</strong>: declanșatoarele configurate de dvs. care publică acolo. Le vedeți doar dumneavoastră.",
       "Când sunteți doar tu și un agent, deschide orice conversație în afară de cea principală a agentului și alege <strong>Declanșatoare</strong> ca să vezi declanșatoarele care publică acolo. Tot restul care publică acolo apare sub <strong>Publică aici și</strong>.",
       "Într-un canal, deschideți <strong>Detalii</strong> → <strong>Automatizări</strong> pentru a vedea ce este configurat pentru canalul respectiv.",
-      "Setările coloanelor unui panou de proiect, ale unui dosar de documente și ale setărilor de e-mail ale unei cutii poștale oferă declanșatoarele care le aparțin: schimbarea unui tichet, schimbarea unui document și e-mailul primit."
+      "Un dosar de documente și setările de e-mail ale unei casete poștale oferă declanșatoarele care le aparțin: modificarea unui document și e-mailul primit. O tablă de proiect oferă <strong>Configurați cu Project Manager</strong> pentru <tickets>lucrul cu tichete</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Program</strong> — o singură dată, la o oră stabilită, sau după un program care se repetă, cum ar fi <strong>Zilele lucrătoare, 9:00</strong>, în fusul orar pe care îl alegeți.",
       "<strong>Interval</strong> — la fiecare câteva minute, de la o primă rulare aleasă de dumneavoastră, opțional până la ora <strong>Oprește după</strong>.",
       "<strong>Eveniment</strong> — atunci când se întâmplă ceva în Nessie, de exemplu când o sarcină își schimbă starea, când se termină un flux de lucru, când apare un comentariu nou pe pagina de Facebook sau pe contul de Instagram al echipei ori când destinatarii deschid un buletin informativ.",
-      "<strong>Webhook</strong> — atunci când un alt serviciu apelează Nessie cu cheia proprie a acestui declanșator. Alege date de intrare nesigure pentru a sorta fără a porni agentul. Datele suspecte rămân pentru verificare. Salvarea opțională a categoriei și a referinței în DeepCRM poate porni automatizările tale.",
+      "<strong>Webhook</strong>: când un alt serviciu apelează Nessie cu cheia proprie a acestui declanșator. Pentru date de la persoane sau servicii în care nu aveți încredere, vedeți <untrusted>Sortați intrările nesigure</untrusted>.",
       "<strong>Modificarea unui tichet</strong> — când o persoană atribuie un tichet agentului sau îl mută într-o coloană de început al lucrului. Fiecare tichet are propriul fir de lucru. Cardul <strong>Lucru început</strong> și noutățile lui ajung într-o conversație a proiectului: a proprietarului, la un agent privat, sau a persoanei care a pornit lucrul, la un agent partajat.",
       "<strong>Modificarea unui document</strong> — după ce o persoană salvează un document de proiect pe care agentul îl urmărește. Agentul analizează modificarea într-un fir de discuție.",
       "<strong>E-mail primit</strong> — atunci când sosește un e-mail într-o cutie poștală: <strong>Revizuiește e-mailul</strong>, <strong>Pregătește un răspuns</strong> sau <strong>Răspunde automat</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Primiți prin e-mail actualizările unui agent",
     "steps": [
-      "Pe pagina unui agent partajat, deschideți <strong>Acces</strong> și activați <strong>Trimite-mi prin e-mail ceea ce transmite</strong>. Comutatorul este disponibil pentru agenții cărora li se permite să trimită e-mailuri abonaților.",
+      "Pe pagina unui agent partajat, deschideți <strong>Avansat</strong> → <strong>Acces</strong> și activați <strong>Trimite-mi pe e-mail ce trimite</strong>. Comutatorul este disponibil pentru agenții care au voie să trimită e-mail abonaților.",
       "Când agentul trimite o actualizare abonaților, aceasta provine de la propria adresă de e-mail a agentului. Dacă actualizarea folosește materiale pe care nu toți abonații le pot citi, agentul cere o verificare în conversație înainte de trimitere.",
-      "Reveniți la <strong>Acces</strong> și dezactivați comutatorul pentru a opri actualizările. Fiecare coleg își gestionează propriul abonament."
+      "Reveniți la <strong>Avansat</strong> → <strong>Acces</strong> și dezactivați comutatorul ca să opriți actualizările. Fiecare coleg își gestionează propriul abonament."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Declanșatoarele asistentului dvs. personal vă aparțin doar dumneavoastră. Ele publică în conversația dvs. cu el, cu excepția cazului în care îi cereți să programeze o sarcină sau un mesaj pentru un canal din care faceți parte.",
       "Pagina unui declanșator leagă, la <strong>Țintă</strong>, conversația în care publică, cu excepția cazului în care aceasta este conversația principală a agentului sau una pe care nu o poți deschide. Dacă acea conversație apare sub <strong>În curs</strong>, folosește <strong>Mută actualizările într-o conversație nouă</strong> din meniul ei; ca să muți o singură rutină sau un memento unic, spune-i agentului. Vezi <conversations>lucrul cu un agent</conversations>.",
       "În afară de asistentul dvs. personal, agenților încorporați nu le puteți adăuga declanșatoare din formular. Puteți totuși să-i cereți unui agent încorporat, într-o conversație, să programeze lucrul: de exemplu, cereți-i lui Dashboard Designer să actualizeze un dashboard după un program. Pentru un webhook, un eveniment sau alt tip de declanșator, folosiți asistentul dvs. personal sau unul dintre propriii dvs. agenți.",
-      "Fluxurile de lucru și joburile în lot se află alături de declanșatoare, în <strong>Admin</strong> → <strong>Automatizări</strong>. Rulați fluxul de lucru în editor pentru a actualiza exemplele de rezultate ale pașilor pentru echipa selectată. Deschideți sarcina în lot în echipa în care ați creat-o. Catalogul fluxurilor de lucru numără instalările pe care le puteți vedea în echipa selectată.",
+      "Deschideți o sarcină în lot în echipa în care ați creat-o. Lista fluxurilor de lucru numără doar instalările pe care le vedeți în echipa selectată.",
       "Când fluxul de lucru ajunge la un pas blocat, așteaptă. Un administrator poate deschide execuția și poate debloca sau sări peste acel pas. Dacă execuția este anulată, pașii în așteptare nu mai pornesc.",
       "Dacă un eveniment pornește un flux de lucru cu un pas de agent care trebuie inițiat de o persoană, execuția eșuează. Deschideți execuția pentru a vedea motivul. Porniți manual o execuție nouă cu permisiunile proprii.",
       "Pentru conversații, aprobări și oprirea unei rulări, vedeți <conversations>lucrul cu un agent</conversations>."
     ]
   },
-  "repository": "Alege mai întâi un canal de proiect. Dacă expiră timpul de configurare, așteaptă 90 de secunde și cere-i directorului tehnic să refacă legătura înainte de reparare sau de schimbarea cheii secrete. În secțiunea Declanșatoare, alege GitHub sau Forgejo și pornește aplicațiile locale pe propriul Nessie Computer. După ce răspunde directorul tehnic, răspunde personal la mesajul inițial și indică depozitul, cererea de integrare și tichetul. Pentru Forgejo, salvează local un token de aplicație cu fj auth add-token. Folosește un Nessie Computer cu aplicația pentru depozite și drepturi de gestionare a webhookurilor. Deschide declanșatorul și reactivează-l după testul semnat. Testul nu pornește lucrul. Cere-i directorului tehnic să repare conexiunea sau să schimbe cheia secretă. După activare, Nessie verifică depozitul și trimite actualizările din revizuiri și verificări către sesiunea T3 Code inițială. Verificările periodice recuperează actualizările ratate. Consultă rezultatele în istoricul declanșatorului. Declanșatorul primește evenimente pentru toate cererile de integrare din depozit. Cererea selectată servește doar la verificare. După ștergerea declanșatorului, elimină separat din depozit webhookul indicat.",
   "sentry": {
     "title": "Transformați problemele Sentry în tichete de eroare",
     "steps": [
@@ -164,7 +162,7 @@
       "Alegeți <strong>Proiectul Nessie</strong>, <strong>Tablou</strong> și <strong>Tipul tichetului</strong> Bug. La <strong>Direcționează proiectele Sentry către epicuri</strong>, introduceți identificatorul fiecărui proiect Sentry și alegeți epicul lui.",
       "Lăsați <strong>Probleme noi și regresii</strong> pentru a limita traficul. <strong>Fiecare eveniment de eroare</strong> necesită Sentry Business sau Enterprise și un abonament webhook pentru erori.",
       "În Sentry, creați o integrare internă. Lipiți secretul ei de client în <strong>Secretul clientului Sentry</strong>, apoi apăsați <strong>Creați declanșatorul</strong>. Copiați <strong>URL-ul webhook</strong> rezultat în Sentry și abonați-vă la webhook-urile de probleme.",
-      "În <strong>Aplicații</strong> din Nessie, conectați un token de integrare Sentry doar pentru citire, partajat cu proiectul, și acordați agentului instrumentele de citire verificate. În fila <strong>Acces</strong> a agentului, activați <strong>Read Ticket</strong> și <strong>Update Ticket</strong>. Folosiți un canal al proiectului de destinație și spuneți agentului să păstreze descrierea existentă atunci când adaugă constatările."
+      "În <strong>Apps</strong> din Nessie, conectați un token Sentry numai pentru citire, partajat cu proiectul, și acordați agentului uneltele de citire verificate. Sub <strong>Avansat</strong> → <strong>Acces</strong> al agentului, activați <strong>Citește tichetul</strong> și <strong>Actualizează tichetul</strong>. Folosiți un canal al proiectului de destinație și spuneți agentului să păstreze descrierea existentă atunci când adaugă constatările."
     ],
     "limits": "Fiecare problemă Sentry primește un tichet și o analiză inițială. Evenimentele repetate actualizează înregistrarea sa fără o nouă rulare a modelului; regresiile permit o singură urmărire pe problemă pe zi UTC. Modificările umane aduse tichetului rămân în loc. Multe probleme distincte pot genera totuși multe analize, așa că folosiți, după caz, controalele de cheltuieli ale agentului și ale echipei.",
     "recovery": "Verificați istoricul livrărilor de pe declanșator dacă un tichet nu apare. Restabiliți accesul sau reparați destinația, iar livrarea salvată poate fi reîncercată. Testați din Sentry; Run now nu este disponibil. Pentru a roti secretul, lipiți înlocuitorul și apăsați Salvează client secret. Secretul salvat nu mai este afișat niciodată."
@@ -189,5 +187,162 @@
   "failurePause": {
     "title": "Pauză după eșecuri",
     "text": "Un declanșator programat este pus pe pauză după trei eșecuri consecutive. Consultă eroarea în Declanșatoare și reia după remediere."
+  },
+  "events": {
+    "title": "Alegeți evenimentul",
+    "text": [
+      "Un declanșator de eveniment trezește un agent când se întâmplă ceva. În formularul pentru agentul propriu sau partajat, alegeți evenimentul sub <strong>Ce se întâmplă</strong>. Asistentul dumneavoastră personal și <workflows>fluxurile de lucru</workflows> au formulare mai scurte."
+    ],
+    "terms": [
+      {
+        "term": "E-mail primit",
+        "meaning": "Sosește e-mail într-o casetă poștală. Evenimentul apare când există o casetă poștală pe care o puteți folosi."
+      },
+      {
+        "term": "Cineva comentează o postare",
+        "meaning": "Fiecare comentariu public nou la o pagină Facebook sau un cont Instagram, în firul postării respective. Conectați contul sub <strong>Clienți</strong> → <strong>Canale</strong>, alegeți-l la <strong>Canal</strong>, apoi alegeți <strong>Sugerează răspunsuri pentru aprobare</strong> sau <strong>Răspunde automat</strong>."
+      },
+      {
+        "term": "Destinatarii deschid, dau clic sau se dezabonează de la un buletin informativ",
+        "meaning": "Ce au făcut destinatarii de la ultima dată când agentul a fost anunțat, cu un fir pentru fiecare campanie. Buletinele informative urmărite se aleg la <strong>Clienți</strong> → <strong>Buletin informativ</strong>."
+      },
+      {
+        "term": "Problemă nouă pe GitHub",
+        "meaning": "Alegeți <strong>Proiect</strong> și <strong>Sursa GitHub</strong> și scrieți <strong>Instrucțiuni</strong>. Depozitul trebuie conectat sub <strong>Surse conectate</strong> din setările tablei, cu <strong>Citire și scriere</strong>, iar agentul trebuie să fie deja într-un canal public al proiectului. Problemele existente sunt sărite. Etichetele, comentariile și închiderea se trimit înapoi pe GitHub; prioritatea rămâne în Nessie."
+      },
+      {
+        "term": "Triaj tehnic pentru Suport",
+        "meaning": "Agentul evaluează problemele pe care Suportul le leagă de un tichet, în timp ce Suportul răspunde clientului. Alegeți <strong>Canal</strong>, <strong>Proiect</strong> și <strong>Tablă</strong>."
+      },
+      {
+        "term": "Alt eveniment (avansat)",
+        "meaning": "Scrieți <strong>Instrucțiuni</strong>, apoi deschideți <strong>Avansat</strong> și enumerați <strong>Numele evenimentelor</strong>, unul pe linie. <strong>Filtrul de evenimente JSON</strong> este opțional."
+      }
+    ],
+    "after": [
+      "Aceste evenimente sunt mereu la nivelul întregii echipe și nu au <strong>Rulează acum</strong>."
+    ]
+  },
+  "documentChange": {
+    "title": "Treziți un agent când se schimbă un document",
+    "steps": [
+      "În <documents>Documente</documents>, deschideți meniul unui dosar, document sau fișier și alegeți <strong>Spuneți unui agent când se schimbă…</strong>. Puteți și deschide pagina agentului → <strong>Declanșatoare</strong> → <strong>Adaugă singur un declanșator</strong> → <strong>Modificarea unui document</strong>.",
+      "Alegeți canalul public al proiectului și <strong>Spațiul</strong>. Restrângeți cu <strong>Dosar</strong>, <strong>Pagini</strong> (până la 50) sau <strong>Etichete</strong>.",
+      "Sub <strong>Trezește agentul la</strong>, alegeți <strong>Documente</strong>, <strong>Fișiere</strong> sau ambele.",
+      "Sub <strong>Trezește-l la</strong>, alegeți <strong>Fiecare salvare</strong> sau <strong>O publicare</strong>. Activați <strong>Trezește-l și la salvările altui agent</strong> dacă le vreți și pe acestea.",
+      "Setați <strong>Fereastra de liniște (secunde)</strong>. Are valoarea 180 dacă nu o schimbați și poate fi între 10 și 3600. Toate salvările din interiorul ferestrei trezesc agentul o singură dată.",
+      "Scrieți <strong>Instrucțiunile</strong> și creați declanșatorul."
+    ],
+    "items": [
+      "Intrarea din meniu apare într-un spațiu pe care îl poate citi oricine din canal, pentru persoanele care pot crea declanșatoare.",
+      "Foile de calcul nu îl trezesc niciodată, și nici salvările făcute de agent însuși.",
+      "Agentul examinează fiecare document într-un fir propriu. Documentul arată că a fost trimis spre examinare și, mai târziu, că a fost examinat.",
+      "Dacă agentul pierde accesul sau spațiul devine mai restrâns decât canalul, declanșatorul se oprește. Reparați accesul și alegeți <strong>Reia</strong>. Nu are <strong>Rulează acum</strong>."
+    ]
+  },
+  "ticketWork": {
+    "title": "Porniți lucrul dintr-un tichet",
+    "steps": [
+      "Pe tablă, alegeți <strong>Configurați</strong> → <strong>Setările tablei…</strong> → <strong>General</strong> → <strong>Configurați cu Project Manager</strong>. Ca să completați singur formularul, deschideți pagina agentului → <strong>Declanșatoare</strong> → <strong>Adaugă singur un declanșator</strong> → <strong>Modificarea unui tichet</strong>.",
+      "Alegeți <strong>Tabla</strong> și, dacă doriți, <strong>Tipurile de tichete</strong>.",
+      "Activați <strong>Porniți lucrul când un tichet este atribuit acestui agent</strong>, bifați coloanele de sub <strong>Porniți lucrul când un tichet intră în</strong> sau ambele.",
+      "Sub <strong>Lucrul se încheie când un tichet intră în</strong>, alegeți coloanele care încheie lucrul.",
+      "Scrieți <strong>Instrucțiunile fluxului de lucru</strong> și creați declanșatorul."
+    ],
+    "items": [
+      "Doar o persoană care poate edita tabla pornește lucrul prin mutarea unui tichet. O mutare făcută de un agent, de un token API sau de o tablă conectată nu o pornește.",
+      "<strong>Atribuie tichetul agentului când începe lucrul</strong> preia un tichet pe care nu-l are nimeni.",
+      "Ca să porniți lucrul doar manual, alegeți <strong>Doar când confirm Rulează acum</strong>. Apoi deschideți tichetul, alegeți <strong>Rulează acum</strong> lângă regulă și confirmați cu <strong>Pornește acest tichet</strong>.",
+      "Pentru un agent privat alegeți un <strong>Proiect de lucru</strong>, iar lucrul începe doar când o persoană atribuie agentul unui tichet.",
+      "O coloană folosită de o regulă afișează o insignă <strong>Fluxul de lucru al agentului</strong>. Vedeți <boards>configurarea unui flux de lucru cu Project Manager</boards>.",
+      "Agentul are nevoie de uneltele pentru tichete ca să lucreze la tichet, iar acestea sunt dezactivate până când li se acordă accesul. Deschideți <strong>Avansat</strong> → <strong>Acces</strong> și verificați că <strong>Citește tichetul</strong>, <strong>Comentează tichetul</strong> și <strong>Mută tichetul</strong> sunt activate."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Dați lucrului pe tichete un computer",
+    "text": [
+      "Lucrul pe tichete care cere cod sau un terminal rulează pe un <computers>Nessie Computer</computers>. Agentul trebuie adăugat la un computer privat."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> → <strong>Computere</strong> și deschideți computerul.",
+      "În fila sa <strong>Agenți</strong>, adăugați agentul."
+    ],
+    "after": [
+      "Scoaterea agentului oprește comenzile următoare și închide sesiunile lui de tichete de pe acel computer. Dacă computerul este offline, sesiunile se închid când acesta se reconectează. Nu există nicio limită de ore sau de cheltuieli care să oprească lucrul."
+    ]
+  },
+  "workflowStart": {
+    "title": "Porniți un flux de lucru dintr-un declanșator",
+    "steps": [
+      "Deschideți <workflows>fluxul de lucru</workflows>, apoi instalarea lui.",
+      "Sub <strong>Declanșatoare</strong>, alegeți <strong>Adăugați declanșator</strong>. Puteți crea și un declanșator nou în altă parte și puteți seta <strong>Tipul țintei</strong> la <strong>Flux de lucru</strong>.",
+      "Alegeți <strong>Program</strong>, <strong>Interval</strong>, <strong>Webhook</strong>, <strong>Eveniment</strong> sau <strong>Manual</strong> și completați-l."
+    ],
+    "after": [
+      "Un declanșator de flux de lucru este la nivelul întregii echipe. O rulare pornită automat nu poate executa un pas al agentului care cere o persoană: porniți acel flux de lucru singur."
+    ]
+  },
+  "untrusted": {
+    "title": "Sortați intrările nesigure",
+    "text": [
+      "Folosiți asta pentru un webhook care primește text de la străini, de exemplu de la un formular public. Jev verifică și sortează fiecare livrare fără să pornească agentul, fără să deschidă linkuri și fără să citească fișierele dumneavoastră."
+    ],
+    "steps": [
+      "Deschideți pagina agentului → <strong>Declanșatoare</strong> → <strong>Adaugă singur un declanșator</strong> și alegeți <strong>Webhook</strong>.",
+      "Sub <strong>Sursa webhookului</strong>, alegeți <strong>Date de intrare nesigure</strong>.",
+      "Introduceți de la 2 la 8 categorii, separate prin virgulă.",
+      "Ca să păstrați o evidență a intrărilor clare, bifați <strong>Creează o înregistrare DeepCRM pentru intrările clare</strong> și completați <strong>Slug-ul obiectului</strong>, <strong>Slug-ul câmpului de titlu</strong> și <strong>Slug-ul câmpului de categorie</strong>. Automatizările dumneavoastră CRM pot rula apoi.",
+      "Creați declanșatorul și dați adresa lui expeditorului. Citiți ce sosește în istoricul livrărilor declanșatorului."
+    ],
+    "terms": [
+      {
+        "term": "Sortată",
+        "meaning": "Intrarea era clară și are o categorie."
+      },
+      {
+        "term": "Posibilă manipulare și Necesită examinare",
+        "meaning": "Rămâne în istoricul livrărilor, ca să o puteți verifica."
+      },
+      {
+        "term": "Vezi intrarea originală · păstrată 7 zile",
+        "meaning": "Deschide ce a fost trimis. După aceea originalul nu mai este disponibil."
+      }
+    ],
+    "after": [
+      "Declanșatorul este mereu privat și nu pornește niciodată o rulare. Categoriile și câmpurile CRM sunt fixe odată ce declanșatorul este creat.",
+      "Acceptă JSON de până la 16 KiB și 30 de livrări noi pe minut. Livrările identice se numără o singură dată."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Trimiteți înapoi la o sesiune de cod recenziile GitHub sau Forgejo",
+    "text": [
+      "Acest declanșator trimite înapoi, la sesiunea T3 Code care lucrează la un pull request, actualizările de recenzie și CI."
+    ],
+    "steps": [
+      "Verificați că dețineți Nessie Computer, aveți acces la proiect și sunteți proprietar sau administrator al organizației. Agentul are nevoie de acordul Operator de proiect și de acces la computer și trebuie să fie în canal.",
+      "Pe acel computer, conectați-vă la GitHub sau Forgejo din linia de comandă, folosind un cont care poate gestiona webhook-urile depozitului. Pentru Forgejo, salvați un token de aplicație.",
+      "Deschideți pagina agentului → <strong>Declanșatoare</strong> → <strong>Adaugă singur un declanșator</strong>, alegeți <strong>Webhook</strong>, apoi <strong>GitHub / Forgejo</strong> sub <strong>Sursa webhookului</strong>.",
+      "Alegeți un canal de proiect și porniți <strong>Aplicații locale</strong> pe Nessie Computer.",
+      "Când CTO-ul răspunde, răspundeți singur mesajului de lansare, cu depozitul, pull request-ul și tichetul.",
+      "Așteptați ca testul semnat să fie verificat, apoi deschideți declanșatorul și alegeți <strong>Reia</strong>. Testul nu pornește nicio sarcină."
+    ],
+    "items": [
+      "Dacă configurarea expiră, așteptați 90 de secunde și cereți CTO-ului să se reconecteze, înainte de a repara expeditorul sau de a schimba secretul lui.",
+      "Declanșatorul primește evenimente pentru fiecare pull request din depozit. Cel pe care l-ați numit este folosit pentru a verifica legătura.",
+      "Nessie verifică, de asemenea, periodic depozitul, ca să recupereze actualizările pe care le-a ratat.",
+      "Istoricul livrărilor declanșatorului arată ce a sosit și dacă computerul a putut să-l verifice.",
+      "După ce ștergeți declanșatorul, eliminați singur din depozit webhook-ul pe care îl numește."
+    ]
+  },
+  "takeOver": {
+    "title": "Reautorizați sau preluați un declanșator",
+    "steps": [
+      "Deschideți un declanșator marcat <strong>Necesită reautorizare</strong> și citiți de ce s-a oprit.",
+      "Remediați cauza, apoi alegeți <strong>Reautorizează</strong>.",
+      "Dacă altcineva a autorizat un declanșator la nivelul întregii echipe, Nessie vă spune asta. Alegeți <strong>Preia și reautorizează</strong> ca să-l reporniți cu accesul agentului. Pentru un webhook Sentry, preluarea folosește accesul dumneavoastră la proiectul de destinație."
+    ],
+    "after": [
+      "Doar un proprietar sau administrator al organizației poate face asta, în echipa în care a fost configurat declanșatorul."
+    ]
   }
 }

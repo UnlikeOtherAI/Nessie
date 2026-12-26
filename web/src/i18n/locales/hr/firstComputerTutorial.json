@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Što ćete raditi",
+    "text": [
+      "Povezat ćete svoj Mac ili Windows računalo s timom u Nessieju, pustiti jednog agenta da ga koristi i zamoliti agenta da tamo napiše datoteku. Agent je piše u zasebnoj kopiji, pa vaše vlastite datoteke ostaju iste dok ih ne odobrite."
+    ],
+    "items": [
+      "Mac s Apple čipom (M1 ili noviji) s macOS-om 15 ili novijim, ili 64-bitno računalo sa sustavom Windows 10 ili 11. Vodič za instalaciju sadrži pojedinosti za <mac>Mac</mac> i <windows>Windows</windows>.",
+      "Nessie račun u timu za koji će računalo raditi, otvoren u web-pregledniku s odabranim timom. Za povezivanje vlastitog računala ne trebate posebnu ulogu.",
+      "Vlastiti privatni agent. Ovaj vodič ga naziva <strong>Pomoćnik kafića</strong>. Da ga napravite, pogledajte <agent>Stvorite prvog agenta</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Instalirajte i povežite Nessie Computer",
+    "steps": [
+      "Na računalu koje povezujete otvorite <strong>Administracija</strong> → <strong>Računala</strong> i odaberite <strong>Preuzmi za Mac</strong> ili <strong>Preuzmi za Windows</strong>. Instalacijska datoteka se preuzima.",
+      "Instalirajte je. Na Macu otvorite datoteku, povucite <strong>Nessie Computer</strong> u Aplikacije, otvorite ga i dopustite njegov pomoćni program u pozadini u Postavkama sustava ako macOS to traži. Na Windowsu pokrenite instalaciju, provjerite da je izdavatelj UnlikeOtherAI s.r.o., zatim otvorite <strong>Nessie Computer</strong> iz izbornika Start. Aplikacija prikazuje osmeroznamenkasti kod.",
+      "U aplikaciji Nessie Computer odaberite <strong>Otvori Nessie za dovršetak</strong>. Nessie se otvara u pregledniku s prozorom <strong>Dodaj računalo</strong> koji prikazuje računalo kojem kod pripada.",
+      "Provjerite naziv računala i tim, zatim odaberite <strong>Poveži</strong>. Nessie provjerava vezu, zatim prikazuje <strong>Računalo povezano</strong>, s mapom koju agenti smiju koristiti: mapom Nessie u vašoj početnoj mapi.",
+      "Odaberite <strong>Nastavi</strong>, ne dijelite ga ni s kim i odaberite <strong>Spremi i odaberi agente</strong>. Stranica računala otvara se na kartici <strong>Agenti</strong>."
+    ],
+    "after": [
+      "Kod radi samo jednom i vrijedi deset minuta. Ako je istekao, zatražite novi u aplikaciji Nessie Computer. Koraci za <connect>povezivanje</connect> obuhvaćaju ostale slučajeve."
+    ]
+  },
+  "allow": {
+    "title": "2. Dopustite jednom agentu da ga koristi",
+    "steps": [
+      "Uključite prekidač pored <strong>Pomoćnik kafića</strong>. Sprema se odmah, a agent sada smije koristiti ovo računalo u okvirima koje tamo dopušta Nessie Computer.",
+      "Otvorite <strong>Administracija</strong> → <strong>Agenti</strong> → <strong>Moji</strong>, odaberite <strong>Pomoćnik kafića</strong> i odaberite <strong>Otvori razgovor</strong>. Otvara se vaš privatni razgovor s agentom."
+    ]
+  },
+  "ask": {
+    "title": "3. Zamolite agenta da nešto napravi",
+    "text": [
+      "Rad na računalu započinjete iz razgovora. Za ovaj jedan zahtjev birate što agent smije tamo raditi."
+    ],
+    "steps": [
+      "Odaberite gumb <strong>Pokreni na računalu</strong> u polju za poruku. Otvara se prozor istog naziva, s <strong>Pomoćnik kafića</strong> pod <strong>Agent</strong>.",
+      "Pod <strong>Što smije raditi</strong> odaberite <strong>Napiši i pregledaj nacrt</strong>. Vaše računalo se pojavljuje pod <strong>Računalo</strong> kao <strong>Privatno računalo</strong>; odaberite ga ako već nije odabrano.",
+      "U polje <strong>Upute</strong> upišite: „Napiši datoteku specials.txt s današnjim posebnim ponudama: kolač od mrkve £3 i juha od rajčice £4.50. Zatim navedi što si promijenio.”",
+      "Odaberite <strong>Pokreni rad na računalu</strong>. Vaša uputa pojavljuje se u razgovoru, a agent radi i odgovara da je izradio <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Pogledajte što je napravio",
+    "steps": [
+      "Otvorite <strong>Administracija</strong> → <strong>Računala</strong>, odaberite svoje računalo i odaberite <strong>Aktivnost</strong>. Pod <strong>Čeka vaše odobrenje</strong> vidite <strong>Izmjene jedne datoteke</strong>.",
+      "Otvorite mapu Nessie u svojoj početnoj mapi. Ne sadrži <code>specials.txt</code>, jer je agent pisao u kopiju i vi je niste odobrili."
+    ],
+    "after": [
+      "Za sada ostavite izmjenu tamo gdje jest. Odobravanje od vas traži potvrdu tko ste; odjeljak <activity>aktivnost računala</activity> objašnjava pregledavanje izmjena."
+    ]
+  },
+  "check": {
+    "title": "Provjerite je li radilo",
+    "text": [
+      "Radilo je ako odgovor agenta navodi <code>specials.txt</code>, a kartica <strong>Aktivnost</strong> računala navodi <strong>Izmjene jedne datoteke</strong>."
+    ],
+    "items": [
+      "<strong>Nijedno računalo nije spremno</strong>, uz razlog, u prozoru <strong>Pokreni na računalu</strong>. Ako piše da ovdje nijedno računalo nije podijeljeno s ovim agentom, uključite prekidač agenta na kartici <strong>Agenti</strong> računala. Ako piše da su računala koja bi mogla koristiti izvan mreže, probudite računalo i otvorite Nessie Computer: pogledajte <offline>Vratite računalo na mrežu</offline>.",
+      "Agent je odgovorio, ali ništa ne čeka odobrenje. Ponovno pitajte s <strong>Napiši i pregledaj nacrt</strong> i u uputama zadržite „navedi što si promijenio”, kako bi agent pregledao svoju kopiju."
+    ]
+  },
+  "next": {
+    "title": "Što slijedi",
+    "items": [
+      "<whoCanUse>Odredite tko drugi smije koristiti računalo</whoCanUse>.",
+      "<operations>Pogledajte što još agent može raditi s računalom</operations>.",
+      "<codingTicket>Neka agent napiše kod za zadatak</codingTicket>.",
+      "<ownModel>Pokrenite agenta na modelu na vlastitom računalu</ownModel>."
+    ]
+  }
+}

@@ -69,7 +69,7 @@
       "Preencha o <strong>Nome</strong>, a <strong>Finalidade</strong> e a <strong>Escrito primeiro em</strong>, depois carregue em <strong>Criar modelo</strong>.",
       "Escreva o texto para cada canal. Uma mensagem de texto pode ter até 1.600 caracteres; um email tem assunto e mensagem.",
       "Carregue em <strong>Acrescentar uma língua</strong>, ou use <strong>Traduzir…</strong> na primeira língua, para acrescentar as restantes.",
-      "Para o WhatsApp, abra o menu do texto e escolha <strong>Enviar para aprovação</strong>. A Meta verifica cada texto do WhatsApp antes de poder abrir uma conversa."
+      "Um texto de WhatsApp tem <strong>Enviar para aprovação</strong> no seu menu. Não funciona com um número do WhatsApp ligado em <channels>Canais de clientes</channels>."
     ],
     "after": [
       "Um modelo pode também ser inserido numa resposta na Caixa de entrada com <strong>Inserir modelo</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Um lote chega a no máximo 500 pessoas, e ninguém recebe mais do que um lote em 24 horas.",
       "As mensagens de texto de marketing recebem uma linha para cancelar, e os emails de marketing uma ligação para cancelar a subscrição, acrescentadas por si.",
-      "Pode configurar lotes de WhatsApp e obter a aprovação dos seus modelos, mas os lotes de WhatsApp ainda não são entregues. Use texto ou email por enquanto.",
+      "Os lotes de WhatsApp ainda não são entregues, e um número do WhatsApp ligado em <channels>Canais de clientes</channels> não pode obter modelos aprovados. Por agora, use texto ou email.",
       "A Caixa de saída funciona para canais de texto e de email. O Assistente Pessoal não prepara mensagens da Caixa de saída; quem as prepara é um agente do canal."
     ]
   }

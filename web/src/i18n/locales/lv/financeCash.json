@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Reģistrējiet naudu un glabājiet čekus",
+    "text": [
+      "Kases grāmatā ir jūsu komandas konti, naudas ieņēmumi un izdevumi, kas tajos reģistrēti, un čeki aiz katra izdevuma. Tā dod atlikumu, ko varat salīdzināt ar banku."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "text": [
+      "Atveriet <strong>Finanses</strong>, pēc tam zem <strong>Ienākumi un izdevumi</strong>:"
+    ],
+    "items": [
+      "<strong>Konti</strong> kontiem un atlikumiem.",
+      "<strong>Darījumi</strong> ienākošai, izejošai naudai un pārskaitījumiem starp kontiem. Pogas <strong>Darījumu veidnes</strong> un <strong>Plānotie ieraksti</strong> atver šos sarakstus.",
+      "<strong>Čeki</strong> čekiem.",
+      "<strong>Mana alga un izdevumi</strong>, lai iesniegtu savu čeku."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Pieņemiet Finanses noteikumus un jums jābūt kases grāmatas lomai: skatiet <finance>Finanses</finance>. Lasītājs var skatīt; grāmatvedis var reģistrēt un labot.",
+      "Ja jūsu komandai ir vairāk nekā viens uzņēmums, kases grāmatā tiek rādīts noklusējuma uzņēmums."
+    ]
+  },
+  "accounts": {
+    "title": "Pievienojiet un pārvaldiet kontus",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Konti</strong> un izvēlieties <strong>Pievienot kontu</strong>.",
+      "Ievadiet <strong>Nosaukumu</strong>, <strong>Valūtu</strong>, <strong>Datumu</strong> un <strong>Sākuma atlikumu</strong>. Valūtu vēlāk nevar mainīt.",
+      "Izvēlieties <strong>Pievienot kontu</strong>. Konts parādās ar savu atlikumu.",
+      "Atveriet kontu, lai redzētu tā <strong>Statusu</strong>, <strong>Sākuma atlikumu</strong>, <strong>Atlikumu</strong> un darījumus. Lai redzētu atlikumu agrākā dienā, filtros iestatiet <strong>Līdz</strong> un piemērojiet to. Tas parādās kā <strong>Atlikums līdz izvēlētajam datumam</strong>.",
+      "Izvēlieties <strong>Pārvaldīt kontu</strong>, lai <strong>Pārdēvētu kontu</strong>, <strong>Arhivētu kontu</strong> vai <strong>Atkārtoti aktivizētu kontu</strong>. Pirms arhivēšanas izbeidziet konta gaidāmos grafikus."
+    ],
+    "after": [
+      "Arhivēts konts saglabā savu vēsturi un atlikumu. Atkārtoti aktivizējiet to, lai atkal reģistrētu uz tā."
+    ]
+  },
+  "record": {
+    "title": "Reģistrējiet naudu, kas ienāk, iziet vai pārvietojas starp kontiem",
+    "text": [
+      "Darījums reģistrē naudu, kas jau ir pārvietota."
+    ],
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Darījumi</strong> un izvēlieties <strong>Reģistrēt darījumu</strong>. Varat sākt arī no konta.",
+      "Izvēlieties <strong>Kontu</strong> un ievadiet <strong>Datumu</strong>, <strong>Aprakstu</strong> un <strong>Summu</strong>. Ienākošai naudai izmantojiet pozitīvu summu, bet izejošai naudai negatīvu summu.",
+      "Ja vēlaties, izvēlieties <strong>Piegādātāju</strong> vai <strong>Izdevumu čeku</strong>.",
+      "Izvēlieties <strong>Reģistrēt darījumu</strong>. Finanses apstiprina, ka tas ir saglabāts komandas kases grāmatā."
+    ],
+    "after": [
+      "Naudai, kas pārvietota starp jūsu pašu kontiem, izvēlieties <strong>Reģistrēt pārskaitījumu</strong>. Izvēlieties <strong>Kontu</strong> un <strong>Galamērķa kontu</strong>, pēc tam ievadiet <strong>Datumu</strong>, <strong>Aprakstu</strong> un <strong>Summu</strong>. Ja valūtas atšķiras, ievadiet arī <strong>Saņemto summu</strong>. Papildu <strong>Pārskaitījuma maksa</strong> tiek reģistrēta atsevišķi kā izdevums. Pārskaitījums reģistrē tikai kustību; veiciet to savā bankā."
+    ]
+  },
+  "reverse": {
+    "title": "Labojiet darījumu",
+    "steps": [
+      "Atveriet ierakstu no <strong>Darījumi</strong> vai no tā konta.",
+      "Izvēlieties <strong>Atcelt darījumu</strong> vai <strong>Atcelt pārskaitījumu</strong>.",
+      "Ievadiet <strong>Datumu</strong> un <strong>Atcelšanas iemeslu</strong> un apstipriniet. Finanses pievieno pretēju ierakstu un saglabā oriģinālu."
+    ],
+    "after": [
+      "Pārskaitījuma atcelšana atceļ abus kontus un jebkuru reģistrēto maksu.",
+      "Vispirms noņemiet bankas izraksta sasaisti, pārskaitījuma gadījumā pārbaudot abus kontus. Slēgtā periodā vispirms atveriet izrakstu no jauna. Ja ieraksts radies no čeka, atveriet čeku un tā vietā anulējiet to."
+    ]
+  },
+  "categories": {
+    "title": "Darījumu kategorizēšana un atzīmēšana",
+    "text": [
+      "Kategorijas nosaka, kam bija nauda. Tagi pievieno jūsu pašu apzīmējumus."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Kategorijas un tagi</strong>. Izvēlieties <strong>Pievienot kategoriju</strong> un ievadiet <strong>Nosaukumu</strong> un <strong>Tipu</strong> (<strong>Izdevumi</strong>, <strong>Ieņēmumi</strong> vai <strong>Pārskaitījuma maksa</strong>), vai izvēlieties <strong>Pievienot tagu</strong>.",
+      "Atveriet darījumu un sadaļā <strong>Kategorijas un tagi</strong> izvēlieties <strong>Rediģēt kategorijas un tagus</strong>.",
+      "Izvēlieties kategoriju un pievienojiet tagus. Lai summu sadalītu starp kategorijām, izvēlieties <strong>Pievienot sadalījumu</strong>. Daļām ir tā pati zīme, un to summa dod darījuma summu tā valūtā.",
+      "Izvēlieties <strong>Saglabāt klasifikāciju</strong>. <strong>Klasifikācijas vēsture</strong> rāda agrākās vērtības un to, kas tās mainīja, ja ir pieejams viņu vārds."
+    ],
+    "after": [
+      "Pārskaitījumus starp jūsu pašu kontiem var atzīmēt ar tagiem, bet nevar kategorizēt.",
+      "Iestatījumos varat <strong>Pārdēvēt</strong>, <strong>Arhivēt</strong> vai <strong>Atjaunot</strong> kategoriju vai tagu. Arhivētie paliek pagātnes darījumos, bet vairs nevar tikt piešķirti. Izvēlieties nosaukumu, lai redzētu atbilstošos darījumus."
+    ]
+  },
+  "templates": {
+    "title": "Izmantojiet darījumu atkārtoti ar veidni",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Darījumi</strong>, izvēlieties <strong>Darījumu veidnes</strong>, pēc tam <strong>Jauna veidne</strong>.",
+      "Izvēlieties <strong>Darījuma veidu</strong>: <strong>Ieņēmumi</strong>, <strong>Izdevumi</strong> vai <strong>Pārskaitījums</strong>. Ievadiet <strong>Nosaukumu</strong>, <strong>Kontu</strong> un noklusējumus, ko vēlaties izmantot atkārtoti. Pārskaitījumam ir arī <strong>Galamērķa konts</strong>.",
+      "Saglabājiet to. Veidne tiek parādīta sarakstā.",
+      "Atveriet to un izvēlieties <strong>Izmantot veidni</strong>. Atveras jauns ieraksts ar šīm vērtībām. Pārbaudiet datumu un summas, pēc tam reģistrējiet to."
+    ],
+    "after": [
+      "Atveriet veidni un izvēlieties <strong>Rediģēt veidni</strong>, lai to mainītu, vai <strong>Arhivēt veidni</strong>, lai to noņemtu no saraksta. Jau reģistrētie darījumi paliek."
+    ]
+  },
+  "schedules": {
+    "title": "Ieplānojiet atkārtotu ierakstu",
+    "text": [
+      "Grafiks atgādina, kad ieraksts ir jāveic. Nekas netiek reģistrēts, kamēr to neapstiprināt."
+    ],
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Darījumi</strong>, izvēlieties <strong>Plānotie ieraksti</strong>, pēc tam <strong>Jauns grafiks</strong>.",
+      "Izvēlieties <strong>Ieplānotā darījuma tipu</strong> (<strong>Ieraksts</strong> vai <strong>Pārskaitījums</strong>), <strong>Kontu</strong>, <strong>Aprakstu</strong> un <strong>Summu</strong>. Ierakstam negatīva summa nozīmē izejošu naudu.",
+      "Iestatiet pirmo <strong>Datumu</strong>, <strong>Biežumu</strong> (<strong>Dienas</strong>, <strong>Nedēļas</strong>, <strong>Mēneši</strong> vai <strong>Gadi</strong>) un <strong>Atkārtot katru</strong>.",
+      "Sadaļā <strong>Beidzas</strong> izvēlieties <strong>Bez beigu datuma</strong>, <strong>Beigu datumā</strong> vai <strong>Pēc noteikta atkārtojumu skaita</strong>.",
+      "Pārbaudiet <strong>Nākamos atkārtojumus</strong> un saglabājiet.",
+      "Kad ieraksts ir jāveic, atveriet grafiku un izvēlieties <strong>Reģistrēt ierakstu</strong>, pēc tam apstipriniet aprakstu un summu. Vai izvēlieties <strong>Izlaist ierakstu</strong>."
+    ],
+    "after": [
+      "Mēneša un gada grafikiem, ja dienas nav, <strong>Kad diena trūkst</strong> piedāvā <strong>Izmantot mēneša pēdējo dienu</strong> vai <strong>Izlaist šo mēnesi</strong>. <strong>Laika josla</strong> sākotnēji ir UTC; ievadiet savu, piemēram, Europe/London.",
+      "Varat izvēlēties <strong>Rediģēt grafiku</strong>, lai mainītu gaidāmos datumus, <strong>Apturēt grafiku</strong>, <strong>Atsākt grafiku</strong> vai <strong>Atcelt grafiku</strong>. Kad atsākat, izvēlieties <strong>Saglabāt palaistos datumus pārskatīšanai</strong> vai <strong>Izlaist agrākos datumus</strong>. <strong>Atkārtojumu vēsture</strong> rāda, kas notika ar katru datumu."
+    ]
+  },
+  "receipts": {
+    "title": "Saglabājiet čeku un reģistrējiet izdevumu",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong> un izvēlieties <strong>Pievienot čeku</strong>.",
+      "Pievienojiet <strong>Oriģinālo failu</strong> ar <strong>Izvēlēties failu</strong>: XML, PDF, JPEG vai PNG, līdz 10 MiB. Tālrunī varat izmantot <strong>Uzņemt čeka foto</strong>. Pārbaudiet, vai datums un kopsumma ir salasāmi.",
+      "Ja vēlaties, izvēlieties <strong>Nolasīt čeka datus</strong>, lai aizpildītu tirgotāju, datumu, valūtu, kopsummu un drukāto PVN. Tas izmanto jūsu komandas modeli, var radīt maksas un neder XML failiem. Pārbaudiet katru vērtību.",
+      "Ievadiet <strong>Aprakstu</strong>, <strong>Datumu</strong>, <strong>Valūtu</strong> un <strong>Summu</strong>, kas redzama čekā, kā arī jebkuru <strong>Saglabāto piegādātāju</strong> un citu informāciju, un saglabājiet. Ja fails jau ir saglabāts, izvēlieties <strong>Atvērt saglabāto čeku</strong>.",
+      "Atveriet saglabāto čeku un izvēlieties <strong>Reģistrēt izdevumu</strong>. Izvēlieties <strong>Kontu</strong> čeka valūtā un <strong>Maksājuma datumu</strong>. Izdevums tiek reģistrēts, un čeks pāriet uz <strong>Reģistrēts</strong>."
+    ],
+    "after": [
+      "Cilnes <strong>Gaida ierakstīšanu</strong>, <strong>Reģistrēts</strong>, <strong>Anulēts</strong> un <strong>Visi ieraksti</strong> filtrē sarakstu. Atlasiet oriģinālo failu, lai to skatītu vai lejupielādētu. <strong>Rediģēt čeku</strong> maina čeku, kas vēl nav reģistrēts.",
+      "Lai atsauktu čeku, noņemiet visas bankas sasaistes, atveriet to un izvēlieties <strong>Anulēt čeku</strong>. Ievadiet <strong>Iemeslu</strong> un <strong>Labojuma datumu</strong>, ja izdevums bija reģistrēts. Oriģināls paliek sadaļā <strong>Čeka vēsture</strong>. Anulēšanai nepieciešama sava atļauja.",
+      "Čeku, kas pievienots piegādātāja rēķinam, apstrādā no rēķina. Skatiet <financeSuppliers>Piegādātāji un rēķini</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Sadaliet čeku pa posteņiem",
+    "steps": [
+      "Atveriet čeku, kas vēl nav reģistrēts, un dodieties uz <strong>Preču rindas</strong>.",
+      "Izvēlieties <strong>Pievienot čeka rindu</strong> vai <strong>Rediģēt rindas</strong>.",
+      "Katrai rindai ievadiet daudzumu un vienības cenu, izvēlieties, vai <strong>Cena čekā</strong> ir <strong>Bez PVN</strong> vai <strong>Ar PVN</strong>, un iestatiet <strong>Nodokļu apstrādi</strong> un <strong>Nodokļa likmi (%)</strong>.",
+      "Saglabājiet. Rindām jāsummējas līdz čeka summai, pirms varat reģistrēt vai saistīt izdevumu."
+    ]
+  },
+  "suggest": {
+    "title": "Izvēlieties izdevumu kategoriju",
+    "steps": [
+      "Čekā dodieties uz <strong>Izdevumu kategorija</strong>.",
+      "Izvēlieties <strong>Ieteikt kategoriju</strong>, lai pajautātu jūsu komandas modelim, un pēc salīdzināšanas ar oriģinālu pieņemiet ieteikumu. Vai izvēlieties <strong>Izvēlēties kategoriju</strong> un pēc tam <strong>Saglabāt kategoriju</strong>."
+    ],
+    "after": [
+      "Kategorija tiek piemērota izdevumam, kad to reģistrējat vai saistāt. Vispirms pievienojiet kategorijas sadaļā <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Kategorijas un tagi</strong>. Ja failu nevar nolasīt vai modelis nav pieejams, izvēlieties kategoriju pats."
+    ]
+  },
+  "matching": {
+    "title": "Saistiet čeku ar jau reģistrētu izdevumu",
+    "steps": [
+      "Atveriet nereģistrētu čeku un izvēlieties <strong>Atrast esošu izdevumu</strong>. Vai atveriet izejošu izdevumu sadaļā <strong>Darījumi</strong> un izvēlieties <strong>Atrast čeku</strong>.",
+      "Atlasiet atbilstošo ierakstu un izvēlieties <strong>Saistīt čeku</strong>. Summai un valūtai jāsakrīt, un, ja abi nosauc piegādātāju, tam jābūt vienam un tam pašam."
+    ],
+    "after": [
+      "Čeka rindām jāsummējas, un kases periodam jābūt atvērtam. Saistīšana nemaina atlikumu vai bankas sasaisti, un oriģināls paliek čekā.",
+      "Lai to atsauktu, atveriet čeku, izvēlieties <strong>Atsaistīt čeku</strong> un norādiet <strong>Iemeslu</strong>. Slēgtam periodam vispirms atveriet izrakstu no jauna sadaļā <strong>Bankas saskaņošana</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Iesniedziet savu čeku",
+    "text": [
+      "Ikviens, kam ir piekļuve <strong>Mana alga un izdevumi</strong>, var nosūtīt čeku grāmatvedībai."
+    ],
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Mana alga un izdevumi</strong> un sadaļā <strong>Čeki</strong> izvēlieties <strong>Pievienot čeku</strong>.",
+      "Pievienojiet failu un aizpildiet datus. Sadaļā <strong>Kas samaksāja?</strong> izvēlieties <strong>Es samaksāju pats</strong> vai <strong>Uzņēmums (karte vai konts)</strong>.",
+      "Izvēlieties <strong>Nosūtīt grāmatvedim</strong>. Čeks rāda <strong>Nosūtīts grāmatvedim</strong>, pēc tam <strong>Pieņemts</strong> vai <strong>Atgriezts jums</strong>.",
+      "Ja tas tiek atgriezts, izlabojiet to un vēlreiz izvēlieties <strong>Nosūtīt grāmatvedim</strong>. <strong>Iepriekšējie iesniegumi</strong> rāda agrākos datus un iemeslu. Oriģinālais fails paliek pievienots."
+    ],
+    "after": [
+      "Ja Finanses nevar apstiprināt, ka jūsu čeks ir saglabāts, izvēlieties <strong>Pārbaudīt</strong> pirms atkārtotas nosūtīšanas.",
+      "Grāmatvedis atver <strong>Finanses</strong> › <strong>Čeki</strong> › <strong>Čeki pārbaudei</strong>, pēc tam izvēlas <strong>Pieņemt čeku</strong> vai <strong>Atgriezt labošanai</strong> un norāda <strong>Kas jālabo?</strong> Pieņemts čeks parādās sadaļā <strong>Čeki</strong>; <strong>Atvērt čeku</strong> to atver.",
+      "Par algas lapiņām skatiet <financePayroll>Algas aprēķins</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Pārbaudiet, vai neapstiprināta saglabāšana ir izdevusies",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Mēneša beigas</strong> un izvēlieties <strong>Meklēt Finanses darbību</strong>.",
+      "Ievadiet <strong>Darbības atslēgu</strong> vai izvēlieties vienu no sarakstā redzamajām neapstiprināto saglabāšanu atslēgām.",
+      "Izvēlieties <strong>Meklēt ierakstus</strong>. Finanses parāda, kad tas tika reģistrēts, ar <strong>Atvērt ierakstu</strong>, vai paziņo, ka darbība nav pieejama."
+    ],
+    "after": [
+      "Poga parādās tikai tad, ja jums ir jūsu komandas darbības atjaunošanas atļauja. Jums ir vajadzīga arī atļauja skatīt ierakstu."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Sasaistīts",
+        "meaning": "Ieraksts ir piesaistīts rindai bankas izrakstā."
+      },
+      {
+        "term": "Nesasaistīts",
+        "meaning": "Ieraksts vēl nav piesaistīts bankas izraksta rindai."
+      },
+      {
+        "term": "Gaida ierakstīšanu",
+        "meaning": "Čeks ir saglabāts, bet izdevums nav reģistrēts vai saistīts."
+      },
+      {
+        "term": "Anulēts",
+        "meaning": "Čeks tika atcelts. Tas paliek ierakstos."
+      },
+      {
+        "term": "Jāveic",
+        "meaning": "Plānots ieraksts, kas gaida, kad jūs to reģistrēsiet vai izlaidīsiet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Administrators var piešķirt atsevišķu piekļuvi čeku pievienošanai un labošanai, izdevumu reģistrēšanai un čeku anulēšanai.",
+      "Kad programma vai aģents lūdz mainīt kases grāmatu, to apstiprina persona: skatiet <financeAgents>Xero, aģenti un apstiprinājumi</financeAgents>.",
+      "Lai pārbaudītu grāmatas pret savu banku, skatiet <financeBank>Banka un saskaņošana</financeBank>."
+    ]
+  }
+}

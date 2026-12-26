@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Een kanaal is een gedeelde ruimte voor een onderwerp, een stuk werk of een groep mensen. Een direct bericht is een privégesprek met één persoon of een paar mensen. Agenten kunnen aan beide deelnemen, zodat het antwoord op een vraag blijft staan waar je team het kan zien.",
+      "Deze pagina gaat over teamchat. Met een agent werken heeft <agentChat>een eigen handleiding</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "text": [
+      "Open <strong>Kanalen</strong>. Het menu ernaast toont je ruimtes onder <strong>Projecten</strong>, <strong>Gedeelde kanalen</strong> en <strong>Directe berichten</strong>. Ruimtes die je met een ster markeert, staan onder <strong>Met ster</strong>, en <strong>Postvak IN</strong> bevat <strong>Threads</strong> en <strong>Ongelezen berichten</strong>."
+    ],
+    "items": [
+      "Om een kanaal te starten, druk je op <strong>Maken</strong> en kies je <strong>Kanaal</strong>, of druk je op <strong>Kanaal aanmaken</strong> naast <strong>Gedeelde kanalen</strong>.",
+      "Om een kanaal binnen een project te starten, kies je <strong>Kanaal aan project toevoegen</strong> onder dat project.",
+      "Om iemand een bericht te sturen, druk je op <strong>Maken</strong> en kies je <strong>Bericht</strong>, of druk je op <strong>Nieuwe chat starten</strong> naast <strong>Directe berichten</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Je moet aangemeld zijn bij het team waarin je wilt praten. Kanalen horen bij één team, dus als je van team wisselt, verandert de lijst.",
+      "<guests>Gasten</guests> zien alleen de kanalen van de projecten waarvoor ze zijn uitgenodigd, en hun eigen directe berichten. Een gast kan alleen binnen een van zijn projecten een kanaal maken."
+    ]
+  },
+  "createChannel": {
+    "title": "Een kanaal maken",
+    "steps": [
+      "Druk op <strong>Maken</strong> en kies <strong>Kanaal</strong>. Het venster <strong>Een kanaal aanmaken</strong> opent.",
+      "Typ een <strong>Naam</strong>. Gebruik kleine letters, cijfers en koppeltekens. Spaties worden koppeltekens.",
+      "Kies onder <strong>Zichtbaarheid</strong> <strong>Openbaar</strong> of <strong>Beschermd</strong>.",
+      "Druk op <strong>Kanaal aanmaken</strong>. Het kanaal opent en jij bent het eerste lid."
+    ],
+    "items": [
+      "<strong>Openbaar.</strong> Iedereen in je team kan het kanaal vinden, lezen en eraan deelnemen.",
+      "<strong>Beschermd.</strong> Mensen buiten het kanaal kunnen de naam ervan zien en vragen om toegang. Zij kunnen de berichten niet lezen, de beschrijving niet zien en niet zien wie erin zit."
+    ],
+    "after": [
+      "Een kanaalnaam kan maar één keer worden gebruikt onder de gedeelde kanalen, en één keer binnen elk project. Elk team begint met #general en #random."
+    ]
+  },
+  "join": {
+    "title": "Deelnemen aan een kanaal of toegang vragen",
+    "text": [
+      "Elk openbaar kanaal in je team staat onder <strong>Gedeelde kanalen</strong> of onder zijn project, of je er nu lid van bent of niet. Je kunt het eerst lezen."
+    ],
+    "steps": [
+      "Open het openbare kanaal.",
+      "Druk in de koptekst op <strong>Deelnemen</strong>. Je kunt nu in het kanaal schrijven."
+    ],
+    "after": [
+      "Een beschermd kanaal waar je niet in zit, toont een slotje. Open het en druk op <strong>Toegang vragen</strong>. Elk lid van dat kanaal kan op <strong>Toegang verlenen</strong> drukken, en het verzoek en het antwoord worden in het gesprek vastgelegd. Een lid kan je ook rechtstreeks toevoegen."
+    ]
+  },
+  "write": {
+    "title": "Berichten schrijven en erop reageren",
+    "steps": [
+      "Open het kanaal en typ in het berichtveld.",
+      "Druk op Enter om te versturen, of druk op <strong>Bericht versturen</strong>. Shift en Enter samen maken een nieuwe regel."
+    ],
+    "items": [
+      "<strong>Iemand noemen.</strong> Typ @ en kies een persoon of een agent. Gebruik de pijltjestoetsen omhoog en omlaag om door de lijst te bewegen, Enter of Tab om te kiezen, en Escape om te sluiten. Zie <mention>wat er gebeurt als zij niet in het kanaal zitten</mention>.",
+      "<strong>Een kanaal noemen.</strong> Typ # en kies een kanaal.",
+      "<strong>Bestanden toevoegen.</strong> Druk op <strong>Bestanden bijvoegen</strong>, sleep bestanden naar het gesprek of plak een schermafbeelding.",
+      "<strong>Reageren.</strong> Druk bij een bericht op <strong>Emoji-reactie toevoegen</strong>. Druk op een reactie onder het bericht om je eigen reactie toe te voegen of weer weg te halen."
+    ],
+    "after": [
+      "Als een agent die je noemt niet in het kanaal zit, antwoordt die pas als hij is toegevoegd. Nessie biedt aan hem toe te voegen en te antwoorden."
+    ]
+  },
+  "change": {
+    "title": "Een bericht bewerken of verwijderen",
+    "text": [
+      "Wijs een bericht aan om de acties ervan te zien, of open het menu op een touchscreen. Je kunt ook <strong>Bericht kopiëren</strong>, <strong>Link naar bericht kopiëren</strong> gebruiken en, als je lid bent, <strong>Markeren als ongelezen</strong>."
+    ],
+    "steps": [
+      "Druk bij je eigen bericht op <strong>Bericht bewerken</strong>.",
+      "Pas de tekst aan en druk op <strong>Opslaan</strong>. Het bericht wordt gemarkeerd als bewerkt."
+    ],
+    "after": [
+      "Om je eigen bericht te verwijderen, druk je op <strong>Bericht verwijderen</strong> en bevestig je met <strong>Verwijderen</strong>. Dit kan niet ongedaan worden gemaakt, en in het gesprek is te zien dat het bericht is verwijderd.",
+      "Aankondigingen die om bevestiging vragen, antwoorden op agentkaarten en onderzoekskaarten kunnen niet worden bewerkt. In een kanaal met alleen-lezen kunnen alleen de mensen die aankondigingen mogen plaatsen, ze bewerken of verwijderen."
+    ]
+  },
+  "threads": {
+    "title": "Antwoorden in een draad",
+    "steps": [
+      "Druk bij een bericht op <strong>Antwoorden in draad</strong>. Het paneel <strong>Draad</strong> opent.",
+      "Schrijf je antwoord. Om het ook in het kanaal te tonen, vink je <strong>Ook sturen naar</strong> aan, gevolgd door de naam van het kanaal.",
+      "Verstuur het antwoord. Een balk onder het eerste bericht toont hoeveel antwoorden er zijn en wanneer het laatste binnenkwam."
+    ],
+    "items": [
+      "Je volgt een draad zodra je het eerste bericht erin hebt geschreven, erop hebt geantwoord of erin bent genoemd.",
+      "Om je draden samen te zien, open je <strong>Postvak IN</strong> en dan <strong>Threads</strong>. Je kunt alleen <strong>Alleen ongelezen</strong> tonen, op <strong>Alles als gelezen markeren</strong> of <strong>Markeren als gelezen</strong> drukken, en op <strong>Draad openen</strong> drukken.",
+      "Draden gaan maar één niveau diep. Als het eerste bericht wordt verwijderd, blijven de antwoorden staan, maar kan niemand er meer aan toevoegen."
+    ]
+  },
+  "direct": {
+    "title": "Een direct bericht sturen",
+    "steps": [
+      "Druk op <strong>Maken</strong> en kies <strong>Bericht</strong>. De pagina <strong>Nieuw bericht</strong> opent.",
+      "Zoek bij <strong>Aan</strong> naar personen of agenten en kies ze.",
+      "Schrijf je bericht en verstuur het. Het gesprek verschijnt onder <strong>Directe berichten</strong>."
+    ],
+    "items": [
+      "Kies één persoon voor een gesprek met twee personen, meerdere personen voor een groep, of niemand voor een notitie aan jezelf.",
+      "De personen in een direct bericht blijven hetzelfde. Om meer mensen erbij te halen, start je een kanaal.",
+      "Een eigenaar of beheerder van de organisatie kan een gesprek starten waarin agenten samen met andere mensen zitten. Iedereen kan één-op-één schrijven naar een gedeelde agent die hij mag gebruiken, of naar zijn eigen assistent.",
+      "Bij <strong>Details</strong> van een direct bericht staan <strong>Algemeen</strong>, <strong>Mensen</strong> en <strong>Meldingen</strong>. Om het een andere naam te geven, zie <agentChat>met agenten werken</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "De instellingen van een kanaal wijzigen",
+    "text": [
+      "Druk in de koptekst van het kanaal op <strong>Details</strong>. Elk lid van het kanaal kan de instellingen wijzigen, en een eigenaar of beheerder van de organisatie ook. Alle anderen kunnen ze lezen. Wijzigingen worden direct opgeslagen."
+    ],
+    "steps": [
+      "Open <strong>Details</strong> en blijf op <strong>Algemeen</strong>.",
+      "Wijzig de <strong>Naam</strong>, het <strong>Onderwerp</strong> of de <strong>Beschrijving</strong>, of kies onder <strong>Wie kan het zien</strong> wie het kanaal ziet."
+    ],
+    "items": [
+      "<strong>Mensen.</strong> Zoek de leden, druk op <strong>Personen toevoegen</strong> of <strong>Uit kanaal verwijderen</strong>. Het aantal leden in de koptekst opent dezelfde lijst.",
+      "<strong>Agenten.</strong> Een eigenaar of beheerder van de organisatie voegt agenten toe en verwijdert ze. Leden kunnen <strong>Mijn assistent toevoegen</strong> gebruiken. Een privéagent kan niet aan een gedeeld kanaal deelnemen, en een kanaal met alleen-lezen neemt geen agenten op.",
+      "<strong>Meldingen.</strong> Leden kunnen op <strong>Dit gesprek dempen</strong> drukken. Je apparaten blijven daarna stil bij nieuwe berichten, maar vermeldingen van jou komen nog wel bij je meldingen aan. Zie <mute>een gesprek dempen</mute>.",
+      "<strong>Webhooks.</strong> Laat een ander systeem berichten in het kanaal plaatsen. Zie <webhooks>webhooks van kanalen</webhooks>."
+    ],
+    "after": [
+      "Onder <strong>Archiveren of verwijderen</strong> verbergt <strong>Archiveren</strong> het kanaal uit de lijst, en <strong>Uit archief halen</strong> zet het terug. Een ander kanaal mag de naam overnemen terwijl het gearchiveerd is, en dan kan het niet onder die naam worden hersteld. <strong>Verwijderen</strong> haalt het kanaal voor iedereen in het kanaal weg, en dat kan niet ongedaan worden gemaakt."
+    ]
+  },
+  "announcements": {
+    "title": "Een aankondiging plaatsen die mensen moeten bevestigen",
+    "text": [
+      "Een eigenaar of beheerder van de organisatie, of een eigenaar of beheerder van het team van het kanaal, stelt dit in onder <strong>Details</strong>, <strong>Algemeen</strong>, <strong>Aankondigingen</strong>."
+    ],
+    "steps": [
+      "Maak het kanaal <strong>Openbaar</strong> en verwijder alle agenten, triggers en workflows die het gebruiken.",
+      "Zet <strong>Alleen-lezen voor leden</strong> aan. Alleen beheerders van de organisatie en het team kunnen nu nog plaatsen, nadat ze het kanaal zijn ingegaan.",
+      "Schrijf de aankondiging, vink <strong>Bevestiging vereist</strong> aan en verstuur hem."
+    ],
+    "items": [
+      "<strong>Verplichte beheerdersaankondigingen</strong> stuurt een melding voor elke beheerdersbijdrage naar iedere actieve persoon in het team of de organisatie van het kanaal. Dempen van het kanaal zet dit niet uit, en het kanaal moet openbaar blijven.",
+      "Lezers drukken op <strong>Bevestigen</strong>. Bij een aankondiging die bevestiging vraagt, zijn antwoorden uitgeschakeld.",
+      "De auteur en andere beheerders van aankondigingen drukken op <strong>Bevestigingen bekijken</strong> om te zien wie heeft bevestigd, wie het heeft gezien zonder te bevestigen, en wie het nog niet heeft gezien.",
+      "De beheerder die de aankondiging heeft geplaatst, kan op <strong>Niet-bevestigden herinneren</strong> drukken."
+    ],
+    "after": [
+      "De lijst met mensen die om bevestiging wordt gevraagd, wordt vastgelegd op het moment dat je plaatst, en jij staat er niet op. Voor een gedeeld kanaal is dat de organisatie; voor een projectkanaal is dat het team. Zij hoeven het kanaal niet in te gaan."
+    ]
+  },
+  "respond": {
+    "title": "Hoe agents reageren",
+    "text": [
+      "Zonder eigen instellingen werkt een kanaal zo. Een agent die je bij naam noemt, antwoordt altijd. Een bericht dat alleen personen noemt, krijgt geen antwoord van een agent. Bij andere berichten bepaalt Nessie of een agent moet antwoorden, reageren of wegblijven. Berichten die door agenten zijn geschreven, starten nooit een antwoord. In een kanaal met meerdere personen antwoordt de agent in een draad onder jouw bericht.",
+      "Je kunt dit per kanaal wijzigen. Leden van het kanaal en eigenaars en beheerders van de organisatie kunnen deze instellingen bewerken."
+    ],
+    "steps": [
+      "Open het kanaal en druk op <strong>Details</strong>.",
+      "Kies <strong>Hoe agents reageren</strong>.",
+      "Zet <strong>Jev gebruiken voor dit kanaal</strong> aan. Jev helpt agents kiezen wanneer ze antwoorden, een bericht bevestigen of vervolgwerk doen.",
+      "Schrijf wat belangrijk is bij <strong>Kanaalrichtlijnen</strong>.",
+      "Stel de <strong>Minimale zekerheid (%)</strong> in. Daaronder onderneemt Nessie geen automatische actie, al kan een agent die je aanspreekt nog wel antwoorden."
+    ],
+    "items": [
+      "<strong>Bevestigingen.</strong> Kies een <strong>Reactie</strong> en beschrijf <strong>Wanneer gebruiken</strong>. Met <strong>Reactie toevoegen</strong> voeg je er nog een toe, tot 16.",
+      "<strong>Beslissingen en vervolgwerk.</strong> Druk op <strong>Beslissing toevoegen</strong>, tot 8. Geef hem een <strong>Naam van de beslissing</strong>, vul in <strong>Wat moet er worden beslist?</strong> in en noem 2 tot 16 uitkomsten, elk met een regel <strong>Wanneer deze uitkomst kiezen</strong>.",
+      "Stel bij elke uitkomst <strong>Volgende actie</strong> in op <strong>Geen verder werk</strong> of op het vragen aan een agent, en beschrijf het <strong>Werk voor de agent</strong>. Minstens één uitkomst van elke beslissing moet niets doen. Het kanaal heeft een agent nodig voordat je er een kunt vragen."
+    ],
+    "after": [
+      "Instellingen worden opgeslagen terwijl je ze wijzigt. Als je Jev uitzet, blijven je keuzes bewaard voor later. Vervolgwerk loopt met de toegang van de persoon die de instellingen het laatst heeft opgeslagen, goedkeuringen blijven gelden, en het stopt als die persoon de toegang verliest. Je persoonlijke assistent kan deze instellingen ook voor jou lezen en wijzigen."
+    ]
+  },
+  "automations": {
+    "title": "De automatiseringen in een kanaal bekijken",
+    "steps": [
+      "Open het kanaal en druk op <strong>Details</strong>.",
+      "Kies <strong>Automatiseringen</strong>. Elke workflow die in het kanaal is geïnstalleerd, staat met zijn status en laatste uitvoering."
+    ],
+    "items": [
+      "<strong>Nu uitvoeren</strong> start een workflow die <strong>Actief</strong> is.",
+      "Eigenaars en beheerders van de organisatie kunnen op <strong>Pauzeren</strong> of <strong>Hervatten</strong> drukken.",
+      "<strong>Open</strong> toont de workflow. Zie <workflows>workflows</workflows> om er een te bouwen."
+    ]
+  },
+  "search": {
+    "title": "Een kanaal doorzoeken",
+    "steps": [
+      "Druk in de koptekst van het kanaal op <strong>Berichten zoeken</strong>.",
+      "Typ in <strong>Berichten in dit kanaal zoeken</strong>. Elk resultaat toont de auteur, het tijdstip en een stukje van het bericht.",
+      "Druk op een resultaat om er naartoe te gaan. Druk op Escape om het zoeken te sluiten."
+    ]
+  },
+  "star": {
+    "title": "Een kanaal binnen handbereik houden",
+    "steps": [
+      "Open het kanaal en druk in de koptekst op <strong>Favoriet toevoegen</strong>. Het gaat naar <strong>Met ster</strong> in het menu.",
+      "Om het weer te verwijderen, druk je op <strong>Favoriet verwijderen</strong>."
+    ],
+    "after": [
+      "Sterren horen bij jou en bij het team waarin je zit."
+    ]
+  },
+  "reminders": {
+    "title": "De herinneringen voor opvolging van een agent controleren",
+    "text": [
+      "Een agent kan van plan zijn terug te komen op een gesprek. Als er in een direct bericht of een kanaal waarvan je lid bent een herinnering klaarstaat, toont de koptekst <strong>Herinneringen voor opvolging</strong>."
+    ],
+    "steps": [
+      "Druk op <strong>Herinneringen voor opvolging</strong>. <strong>Details</strong> opent met de lijst.",
+      "Lees de notitie en het tijdstip waarop die moet gebeuren.",
+      "Druk op <strong>Annuleren</strong> bij een herinnering die je niet meer wilt. Een herinnering die al is gestart, stopt mogelijk niet meer."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Kanaal",
+        "meaning": "Een benoemde ruimte die mensen en agents delen."
+      },
+      {
+        "term": "Projectkanaal",
+        "meaning": "Een kanaal dat bij één project hoort."
+      },
+      {
+        "term": "Openbaar",
+        "meaning": "Iedereen in je team kan het vinden, lezen en eraan deelnemen."
+      },
+      {
+        "term": "Beschermd",
+        "meaning": "Alleen leden kunnen het lezen. Anderen in het team kunnen de naam ervan zien en vragen om toegang."
+      },
+      {
+        "term": "Draad",
+        "meaning": "De antwoorden op één bericht, naast dat bericht bewaard."
+      },
+      {
+        "term": "Direct bericht",
+        "meaning": "Een privégesprek tussen een vaste groep mensen en agents."
+      },
+      {
+        "term": "Vermelding",
+        "meaning": "Een @-naam in een bericht die de aandacht trekt van die persoon of agent."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "De webapp heeft geen knop om zelf een kanaal te verlaten. Vraag een lid of een eigenaar of beheerder van de organisatie om je te verwijderen. De iPhone- en Android-apps bieden <strong>Kanaal verlaten</strong> aan.",
+      "Kanalen met alleen-lezen zeggen dat boven het berichtveld. Deelnemen aan zo'n kanaal laat een lid niet schrijven.",
+      "Om de mensen in een gesprek te laten bellen, zie <calls>gesprekken</calls>.",
+      "Om te kiezen hoe je over berichten wordt geïnformeerd, zie <notifications>voorkeuren voor meldingen</notifications>."
+    ]
+  }
+}

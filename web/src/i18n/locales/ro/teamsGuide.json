@@ -1,0 +1,207 @@
+{
+  "intro": "Organizația dvs. ține echipele, iar fiecare echipă își ține propria muncă. Proprietarii și administratorii organizației folosesc această pagină ca să creeze echipe, să le dea nume și adrese, să stabilească felul în care arată organizația și să arhiveze o echipă care nu mai este necesară.",
+  "how": {
+    "title": "Cum se potrivesc organizația, echipele și proiectele",
+    "text": [
+      "Organizația dvs. are una sau mai multe echipe. Fiecare echipă are propriile proiecte, conversații, agenți, documente și conexiuni. Un proiect trăiește într-o singură echipă.",
+      "Echipele sunt separate. Ce creează o echipă nu se arată în alta, nici măcar unui proprietar sau administrator al organizației. Ca să lucrați în altă echipă, comutați pe ea. Organizația împarte oamenii săi, proprietarii și administratorii, setările și facturarea."
+    ],
+    "items": [
+      "Un <strong>Proprietar</strong> sau un <strong>Admin</strong> al organizației gestionează organizația și echipele ei. Ambii au aceleași permisiuni de gestionare. Doar proprietarul poate preda proprietatea.",
+      "Un proprietar sau administrator al unei echipe gestionează oamenii acelei echipe: membrii, invitații și membrii supravegheați. Vedeți <people>Persoane și conectare</people>.",
+      "Un <strong>manager de facturare</strong> poate vedea soldul de credite comun al organizației și poate face plăți. Vedeți <billing>Facturare</billing>."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "Deschideți <strong>Admin</strong> → <strong>People</strong>, apoi <strong>Overview</strong>, <strong>Teams</strong> sau <strong>Organisation</strong> sub <strong>Persoane și organizație</strong>.",
+      "Ca să creați o echipă, deschideți numele sau imaginea echipei curente ca să deschideți <strong>Teams</strong>, apoi alegeți <strong>Adaugă o echipă sau o familie</strong>."
+    ],
+    "after": [
+      "<strong>Overview</strong> și <strong>Organisation</strong> sunt pentru proprietarii și administratorii organizației. Ceilalți pot vedea lista echipelor, dar nu o pot schimba."
+    ]
+  },
+  "overview": {
+    "title": "Verificați ce așteaptă o decizie",
+    "text": [
+      "<strong>Overview</strong> listează doar ce așteaptă o decizie. Apăsați un rând ca să deschideți pagina unde o decideți."
+    ],
+    "items": [
+      "Invitații pe care nimeni nu le-a acceptat, inclusiv cele care așteaptă aprobarea în furnizorul dvs. de conectare.",
+      "Programări care s-au oprit din rulat.",
+      "Tichete care așteaptă un calculator offline.",
+      "Conturi ale companiei sau ale echipei care au nevoie de atenție.",
+      "Reguli automate de acces la echipă care trebuie reautorizate.",
+      "DeepCRM nu mai ține la zi uneltele agenților unei echipe.",
+      "Agenți care folosesc încă un model care a fost oprit.",
+      "Credite epuizate sau o reîncărcare automată care are nevoie de atenție."
+    ],
+    "after": [
+      "Când nu așteaptă nimic, pagina spune <strong>Nimic nu necesită o decizie</strong>. Dacă nu poate verifica ceva, vă spune, ca o listă goală să nu fie luată drept totul în ordine."
+    ]
+  },
+  "create": {
+    "title": "Creați o echipă",
+    "text": [
+      "Proprietarii și administratorii organizației pot adăuga o echipă în organizația în care se află. Este nevoie de un Nessie care conectează persoanele cu UnlikeOtherAI."
+    ],
+    "steps": [
+      "Deschideți numele sau imaginea echipei curente, apoi alegeți <strong>Adaugă o echipă sau o familie</strong>.",
+      "Alegeți fila <strong>În</strong> numele organizației dvs.",
+      "Introduceți un <strong>Nume</strong>. Verificați <strong>Address</strong> sau scrieți-o pe a dvs.",
+      "Apăsați <strong>Creează echipa</strong>."
+    ],
+    "after": [
+      "Nessie deschide echipa nouă. Ca să creați în schimb o organizație separată, vedeți <install>Începeți cu Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Redenumiți o echipă și schimbați adresa ei",
+    "text": [
+      "Deschideți <strong>Teams</strong> în Admin și apăsați echipa. Fila <strong>General</strong> ține numele, adresa, imaginea și furnizorul de apeluri."
+    ],
+    "steps": [
+      "Comutați pe echipa pe care vreți s-o schimbați. Cu UnlikeOtherAI, o echipă poate fi redenumită doar din interiorul ei.",
+      "Scrieți noul <strong>Numele echipei</strong>, apoi apăsați Enter sau treceți la alt câmp. Numele se salvează.",
+      "Ca să schimbați adresa, scrieți o <strong>Adresă a echipei</strong> nouă. Citiți rândul care arată adresele vechi și noi, apoi apăsați <strong>Schimbă adresa</strong>."
+    ],
+    "items": [
+      "Adresa veche încetează să funcționeze imediat ce o schimbați.",
+      "O adresă are între 2 și 63 de caractere: litere, cifre și cratime. Începe și se termină cu o literă sau o cifră, nu are două cratime una după alta și nu este formată doar din cifre. Unele cuvinte sunt rezervate.",
+      "Numele aparține echipei dvs. UnlikeOtherAI, deci redenumirea de aici îl redenumește și în celelalte produse UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Setați imaginea echipei",
+    "steps": [
+      "Comutați pe echipă, deschideți-o din <strong>Teams</strong> din Admin și găsiți <strong>Avatarul echipei</strong> pe fila <strong>General</strong>.",
+      "Apăsați <strong>Încărcați imaginea</strong> și alegeți o imagine PNG, JPEG sau WebP de până la 1 MB. Imaginile pătrate arată cel mai bine.",
+      "Ca să reveniți la o imagine generată, apăsați <strong>Elimină</strong>."
+    ],
+    "after": [
+      "Doar proprietarii și administratorii organizației o pot schimba. UnlikeOtherAI păstrează imaginea, deci apare și pentru această echipă în celelalte produse UnlikeOtherAI. Este separată de sigla organizației."
+    ]
+  },
+  "calls": {
+    "title": "Alegeți unde se deschid apelurile unei echipe",
+    "text": [
+      "Sub <strong>Apeluri</strong>, pe fila <strong>General</strong> a echipei, alegeți <strong>Google Meet</strong>, <strong>Jitsi</strong> sau <strong>Microsoft Teams</strong>. Un furnizor care nu este configurat pentru Nessie-ul dvs. nu poate fi ales. Vedeți <calls>Apeluri</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Verificați ce suprascrie o echipă",
+    "text": [
+      "Fila <strong>Suprascrieri</strong> arată setările în vigoare pentru o echipă, de unde vine fiecare și dacă este blocată. Apăsați un rând ca să deschideți pagina unde se schimbă acea setare."
+    ],
+    "steps": [
+      "Comutați pe echipă. Fila unei alte echipe vă cere mai întâi să comutați pe ea.",
+      "Deschideți echipa din <strong>Teams</strong> și alegeți <strong>Suprascrieri</strong>."
+    ],
+    "items": [
+      "<strong>Modele</strong>: <strong>Unde rulează modelele</strong> și <strong>Calculatoare locale</strong>.",
+      "<strong>Agenți</strong>: <strong>Stilul portretului agentului</strong> și <strong>Fusul orar</strong>.",
+      "<strong>Conexiuni</strong>: <strong>Căsuțe de e-mail conectate</strong>, <strong>Acces la browser</strong> și <strong>Pagina de pornire</strong>.",
+      "<strong>Documente</strong>: <strong>Partajarea documentelor</strong>.",
+      "<strong>Secrete</strong>: <strong>Chei disponibile</strong>."
+    ],
+    "after": [
+      "Un rând estompat spune cine poate deschide acea setare."
+    ]
+  },
+  "profile": {
+    "title": "Setați numele, sigla și fusul orar ale organizației",
+    "steps": [
+      "Deschideți <strong>Organizație</strong> în Admin. Sunteți pe fila <strong>Profil</strong>.",
+      "Schimbați <strong>Numele organizației</strong>, apoi apăsați Enter sau treceți la alt câmp.",
+      "Sub <strong>Siglă</strong>, apăsați <strong>Încărcați sigla</strong> sau <strong>Înlocuiește sigla</strong>, poziționați imaginea și apăsați <strong>Salvează sigla</strong>. O imagine pătrată PNG sau JPG arată cel mai bine.",
+      "Sub <strong>Fus orar</strong>, alegeți un implicit pentru organizație și, dacă doriți, unul pentru echipa în care lucrați."
+    ],
+    "after": [
+      "Sigla apare în bara laterală și pe ecranul de conectare. Cu UnlikeOtherAI, redenumirea organizației de aici o redenumește peste tot unde este folosit acel cont.",
+      "Fusul orar implicit se aplică persoanelor care nu și-au ales al lor și lucrului agenților pe care nu l-a pornit nimeni, precum o programare. Nu schimbă fusul orar al nimănui."
+    ]
+  },
+  "theme": {
+    "title": "Dați organizației propriile culori",
+    "text": [
+      "O temă a organizației este oferită tuturor din organizație și este implicită pentru oricine nu și-a ales o temă. Persoanele pot alege în continuare orice altă temă din <yourSettings>Setările dvs.</yourSettings>."
+    ],
+    "steps": [
+      "Deschideți <strong>Organizație</strong> în Admin și alegeți fila <strong>Aspect</strong>.",
+      "Sub <strong>Aspect</strong>, alegeți <strong>Luminos</strong> sau <strong>Întunecat</strong>.",
+      "Alegeți culoarea <strong>Accent</strong>, apoi <strong>Fundalul</strong>. Dezactivați <strong>Derivă din accent</strong> dacă vreți să alegeți singur culoarea <strong>Bara laterală</strong>.",
+      "Citiți <strong>Verifică</strong> de lângă câmpuri."
+    ],
+    "after": [
+      "Aplicația vă arată culorile cât timp sunteți pe această pagină, iar tema dvs. revine când plecați. Ca să păstrați tema organizației, alegeți-o sub Aspect din <yourSettings>Setările dvs.</yourSettings>.",
+      "Modificările se salvează pe măsură ce le faceți. O combinație care nu trece o verificare blocantă, precum un accent care nu se remarcă pe fundal, nu se salvează până nu o corectați. <strong>Verifică</strong> avertizează și despre lucruri care sunt permise, dar greu de citit.",
+      "Ca să reveniți la temele standard, apăsați <strong>Elimină tema</strong>. Toți cei care nu și-au ales o temă revin la Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Folosește o adresă proprie pentru echipă",
+    "text": [
+      "Puteți indica un domeniu al dvs. către o echipă. Deschiderea lui duce oamenii la adresa obișnuită a echipei, care continuă să funcționeze."
+    ],
+    "steps": [
+      "Comutați pe echipă. Deschideți <strong>Admin</strong> → <strong>Enterprise</strong>, sau <strong>Organizație</strong> → <strong>Profil</strong> → <strong>Domeniu propriu pentru această echipă</strong>.",
+      "Introduceți domeniul fără protocol, port sau cale și apăsați <strong>Salvează domeniul</strong>.",
+      "La furnizorul dvs. de domeniu, adăugați înregistrările CNAME și TXT pe care le arată Nessie. Folosiți modul doar DNS. Pentru un domeniu rădăcină, folosiți un CNAME aplatizat sau ALIAS.",
+      "Apăsați <strong>Testează DNS</strong>. Când ambele înregistrări sunt corecte, pagina spune <strong>Ambele înregistrări DNS sunt corecte.</strong> și arată adresa conectată."
+    ],
+    "after": [
+      "Modificările DNS pot dura până ajung la fiecare rezolvator. Dacă un test eșuează, pagina spune ce înregistrare să corectați. Ca să încetați să folosiți domeniul, apăsați <strong>Deconectează domeniul</strong>.",
+      "Doar proprietarii și administratorii organizației, pe o Nessie cu conectare UnlikeOtherAI, văd această pagină. Dacă spune că domeniile proprii nu sunt configurate, Nessie-ul dvs. nu le oferă."
+    ]
+  },
+  "delete": {
+    "title": "Ștergeți o echipă",
+    "text": [
+      "Ștergerea unei echipe o arhivează și oprește facturarea ei. Toți pierd accesul, inclusiv calculatoarele conectate și programele conectate ca persoane. Arhivează și echipa în UnlikeOtherAI și în fiecare produs conectat la ea.",
+      "Nimic nu se șterge. Echipa este marcată pentru ștergere definitivă, iar această ștergere este suspendată."
+    ],
+    "steps": [
+      "Comutați pe echipa pe care vreți să o ștergeți.",
+      "Deschideți <strong>Admin</strong> → <strong>Avansat</strong> și alegeți <strong>Zonă periculoasă</strong>.",
+      "Apăsați <strong>Șterge echipa</strong>, apoi <strong>Da, continuă</strong>.",
+      "Citiți a doua întrebare și apăsați <strong>Da, șterge echipa</strong>. Ca să vă opriți la oricare întrebare, apăsați <strong>Păstrează echipa</strong>."
+    ],
+    "after": [
+      "Doar un proprietar sau administrator al organizației, conectat cu UnlikeOtherAI, poate face asta. Administratorii echipei pot deschide <strong>Zonă periculoasă</strong>, dar nu pot șterge echipa."
+    ]
+  },
+  "archived": {
+    "title": "După arhivarea unei echipe",
+    "text": [
+      "Nessie afișează <strong>Se arhivează</strong>, urmat de numele echipei, cât timp oprește facturarea. Asta poate dura câteva minute. Apoi confirmă că echipa este arhivată, că toți au fost deconectați și că facturarea s-a oprit. Apăsați <strong>Continuă spre conectare</strong>.",
+      "Dacă vedeți <strong>Arhivarea nu a fost confirmată</strong>, facturarea și accesul ar putea fi încă active. Verificați conexiunea și apăsați <strong>Încearcă din nou</strong>. <strong>Pleacă fără confirmare</strong> vă duce la conectare fără această confirmare.",
+      "Celelalte echipe și abonamentele la nivelul organizației nu sunt afectate. Plățile deja făcute, soldurile și documentele legale sunt păstrate."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Organizație",
+        "meaning": "Compania sau grupul dvs. Ține echipele, persoanele și facturarea."
+      },
+      {
+        "term": "Echipă",
+        "meaning": "Un spațiu separat pentru muncă, cu propriile proiecte, conversații și agenți."
+      },
+      {
+        "term": "Proiect",
+        "meaning": "O bucată de muncă dintr-o singură echipă."
+      },
+      {
+        "term": "La nivelul organizației",
+        "meaning": "O echipă în care este fiecare persoană din organizație, inclusiv cei care se alătură mai târziu."
+      },
+      {
+        "term": "Setat de organizație, Blocat de organizație",
+        "meaning": "La <strong>Suprascrieri</strong>: de unde vine o valoare și dacă echipa o poate schimba."
+      }
+    ]
+  }
+}

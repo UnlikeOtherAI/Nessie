@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Configurerai un’attività di idraulica, Kettle Lane Plumbing, emetterai una fattura da £120 a Marigold Café per la sostituzione di un rubinetto, invierai il PDF via email e registrerai il pagamento. Alla fine avrai una fattura emessa con il denaro allocato.",
+      "L’esempio riguarda un lavoratore autonomo britannico non registrato ai fini IVA e un cliente nel Regno Unito. Se la tua attività è registrata ai fini IVA o il cliente è all’estero, leggi <countryRules>cosa coprono le regole del paese</countryRules> prima di iniziare. L’aliquota IVA standard del Regno Unito richiede una politica del momento impositivo che Finanze non può ancora registrare. Finanze controlla quello che inserisci; non fornisce consulenza fiscale, quindi rispondi con ciò che è vero per la tua attività."
+    ],
+    "items": [
+      "Un team che ha Finanze, ma nessuna entità aziendale ancora. Finanze è in prova con un numero limitato di team.",
+      "Il permesso di un amministratore della piattaforma, concesso in Regole di accesso, per gestire entità aziendali, emittenti, bozze di fattura, fatture e pagamenti ricevuti. Il proprietario o l’amministratore del team non li hanno di default. Vedi <access>chi può usare i libri contabili</access>.",
+      "Una <businesses>scheda azienda</businesses> per Marigold Café e una <contacts>scheda persona</contacts> per il tuo referente, con un indirizzo email, in <strong>Clienti</strong>.",
+      "Una <mailboxes>casella condivisa con il team</mailboxes> in <strong>Mail</strong>.",
+      "Un cliente che ha accettato di ricevere le fatture via email. Finanze lo chiede e altrimenti non emette questa fattura.",
+      "Il momento di inviare la fattura è il giorno in cui le dai la data. Finanze conta quel giorno in UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Configura la tua attività",
+    "steps": [
+      "Apri <strong>Finanze</strong>. Leggi fino in fondo i <terms>termini di Finanze</terms>, spunta tutte e quattro le dichiarazioni e scegli <strong>Accetta e continua</strong>. Se li hai già accettati in passato, Finanze si apre subito.",
+      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Entità aziendali</strong> e scegli <strong>Aggiungi entità aziendale</strong>. Inserisci <strong>Kettle Lane Plumbing</strong> come <strong>Nome dell’entità</strong>, scegli <strong>Regno Unito</strong> in <strong>Paese</strong> e <strong>Ditta individuale</strong> in <strong>Tipo di entità</strong>, poi scegli <strong>Salva entità</strong>. L’attività compare nell’elenco.",
+      "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Emittente e numerazione</strong> e scegli <strong>Precompila dall’entità aziendale</strong>. In <strong>Dati aziendali</strong>, aggiungi <strong>Indirizzo, riga 1</strong>, <strong>Comune o città</strong>, <strong>CAP</strong> e <strong>Recapiti dell’emittente</strong>. In <strong>Imposte e regole</strong>, controlla che <strong>Registrazione IVA</strong> dica <strong>Non registrato ai fini IVA</strong>, inserisci la data da cui è vero in <strong>Stato IVA valido dal</strong> e scegli <strong>Senza data di fine</strong>. In <strong>Aspetto e logo</strong>, inserisci il tuo conto in <strong>Coordinate bancarie e pagamento</strong>, poi <strong>14</strong> in <strong>Giorni di scadenza predefiniti</strong> e <strong>Pagamento entro 14 giorni</strong> in <strong>Termini di pagamento predefiniti</strong>. Scegli <strong>Salva dati dell’emittente</strong>. Nessie mostra <strong>Registrato da Finanze.</strong>",
+      "Nella scheda <strong>Numerazione</strong>, scegli <strong>Fattura</strong> come <strong>Tipo di documento</strong>, inserisci <strong>INV-</strong> in <strong>Prefisso del numero</strong> e <strong>1</strong> in <strong>Primo numero</strong>, poi scegli <strong>Crea serie di numerazione</strong>. La serie compare nell’elenco."
+    ]
+  },
+  "draft": {
+    "title": "2. Prepara la bozza della fattura",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Fatture</strong> e scegli <strong>Nuova fattura</strong>. Nella scheda <strong>Parti</strong>, scegli <strong>Scegli a chi fatturare</strong>, seleziona Marigold Café e scegli <strong>Copia il nome attuale in questa bozza</strong>. Compila <strong>Indirizzo, riga 1</strong>, <strong>Comune o città</strong>, <strong>CAP</strong> e <strong>Codice paese</strong> (<strong>GB</strong>). Poi scegli <strong>Scegli il contatto di consegna</strong>, seleziona il tuo referente e scegli il pulsante <strong>Usa</strong> che mostra il suo indirizzo email.",
+      "Nella scheda <strong>Documento</strong>, controlla che la valuta sia <strong>GBP</strong>, che la data di emissione prevista sia oggi, che la scadenza sia tra 14 giorni e che i termini di pagamento siano compilati. Nella scheda <strong>Linee</strong>, scegli <strong>Aggiungi riga</strong> e inserisci <strong>Sostituzione rubinetto cucina</strong>, quantità <strong>1</strong>, prezzo unitario <strong>120.00</strong> e sconto <strong>0</strong>. Scegli <strong>Nessun calcolo dell’imposta</strong>."
+    ],
+    "after": [
+      "Non c’è un pulsante Salva. La bozza si salva da sola appena i campi obbligatori sono validi, e il messaggio sopra di essa dice <strong>Salvato in Finanze.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Emetti e invia la fattura",
+    "text": [
+      "L’emissione ha controlli propri. Il numero viene prima riservato, e la fattura è considerata emessa quando Finanze ha la registrazione che l’hai inviata nella sua data di emissione."
+    ],
+    "steps": [
+      "Scegli <strong>Verifica fattura salvata</strong>. Scegli la tua <strong>Serie di numerazione</strong> e rispondi alle domande, lasciando vuote quelle facoltative: entrambi i paesi <strong>Regno Unito (GB)</strong>, tipo di destinatario <strong>Azienda</strong>, tipo di fornitura <strong>Servizi</strong>, stato della fornitura <strong>Completato</strong>, trattamento dello sconto <strong>Nessuno</strong>, pagamento anticipato <strong>No</strong> e oggi come <strong>Data della fornitura</strong>. Scegli <strong>Successiva</strong>: trattamento IVA <strong>Nazionale, non registrato ai fini IVA</strong>, stato del codice identificativo fiscale <strong>Non assegnato</strong> (il caffè di questo esempio non ne ha), base per la data di scadenza <strong>Data concordata</strong>, accordo per il documento elettronico <strong>Sì</strong> e oggi come <strong>Data prevista di disponibilità al cliente</strong>. Scegli <strong>Successiva</strong>, inserisci la <strong>Fine del periodo contabile</strong> del periodo in corso e <strong>No</strong> per un blocco legale, poi scegli <strong>Verifica questi dati</strong>.",
+      "Scegli <strong>Prepara documento numerato</strong>, poi <strong>Apri preparazione numerata</strong>. Scegli <strong>Scarica PDF definitivo</strong> e controllalo. La pagina dice che il numero è riservato e l’emissione è in attesa.",
+      "Scegli <strong>Invia il PDF per email</strong>, seleziona la casella mail del team, scegli <strong>Esaminare l’e-mail</strong> e poi <strong>Invia email</strong>. Nessie comunica che il server di posta ha accettato l’email e Finanze ha salvato l’invio. Se invece propone <strong>Registra l’invio</strong>, scegli quello.",
+      "Scegli <strong>Completa emissione</strong>, poi <strong>Conferma emissione</strong>. Scegli <strong>Apri documento emesso</strong>. La fattura ora compare in <strong>Tutte le fatture emesse</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Registra il pagamento",
+    "text": [
+      "Fallo quando i £120 arrivano sul tuo conto. Registrarlo non sposta denaro."
+    ],
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Pagamenti ricevuti</strong> e scegli <strong>Registra denaro ricevuto</strong>. Scegli Marigold Café con <strong>Scegli debitore</strong>, inserisci <strong>Marigold Café</strong> in <strong>Chi ha effettivamente pagato</strong>, poi <strong>120.00</strong>, <strong>GBP</strong> e la data in cui il denaro è arrivato. Scegli <strong>Scegli prova</strong>, scrivi il riferimento del tuo estratto conto, scegli <strong>Usa questo riferimento</strong>, poi <strong>Verifica registrazione</strong> e <strong>Conferma registrazione</strong>.",
+      "Scegli <strong>Apri pagamento</strong>, poi <strong>Alloca a una fattura</strong>. Scegli la tua fattura, inserisci <strong>120.00</strong> e la data, lascia vuota la parte contestata, poi scegli <strong>Verifica registrazione</strong> e <strong>Conferma registrazione</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verifica che sia andato a buon fine",
+    "text": [
+      "Il pagamento non mostra nulla sotto <strong>Disponibile per allocazione o rimborso</strong>, e la tua fattura è elencata in <strong>Finanze</strong> › <strong>Fatture</strong> › <strong>Tutte le fatture emesse</strong>."
+    ],
+    "items": [
+      "Se i dati vengono respinti o l’emissione non è disponibile, controlla che la data di emissione, la data della fornitura e la data prevista di disponibilità siano oggi, che entrambi gli indirizzi siano completi e che le date dello stato IVA siano compilate. Poi controlla i tuoi <access>permessi</access>. Altro in <issue>preparazione ed emissione</issue>.",
+      "Se <strong>Invia il PDF per email</strong> manca o è bloccato, scarica prima il PDF definitivo, controlla che la bozza avesse un contatto di consegna con un indirizzo email e che il team abbia una casella condivisa, poi invia nel giorno di emissione. Vedi <email>invio del PDF via email</email>."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<credits>Emetti una nota di credito o annulla una fattura</credits> se qualcosa non era corretto.",
+      "<overdue>Vedi cosa è in scadenza e scaduto</overdue>.",
+      "<booksTutorial>Tieni un libro di cassa e confrontalo con la banca</booksTutorial>."
+    ]
+  }
+}

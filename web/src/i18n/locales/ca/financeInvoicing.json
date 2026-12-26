@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Finances guarda les teves factures i notes de crèdit, i registra el que han pagat els clients. Escrius un esborrany, reserves un número amb un PDF fix, l’envies, confirmes que està emesa i després apliques cada pagament a les factures que cobreix. El que deu cada client es deriva d’aquests registres.",
+      "Finances registra diners que ja s’han mogut. No factura a un client ni treu diners d’un compte bancari."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Finances</strong> › <strong>Factures</strong>, amb les vistes <strong>Totes les emeses</strong>, <strong>Esborranys</strong> i <strong>Llest per emetre</strong>.",
+      "<strong>Finances</strong> › <strong>Notes de crèdit</strong> i <strong>Finances</strong> › <strong>Pagaments rebuts</strong>.",
+      "<strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Emissor i numeració</strong>, per a les dades de la teva empresa i les sèries de numeració.",
+      "El registre d’un client a <strong>Clients</strong> › <strong>Finances</strong>, per al que deu aquell client."
+    ],
+    "after": [
+      "Les aplicacions de Nessie per a iPhone, iPad i Android tenen les seves pròpies pantalles per a factures, notes de crèdit i pagaments rebuts."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Accepta les condicions de Finances i comprova el teu accés. <finance>Finances: comença aquí</finance> explica les dues coses.",
+      "Afegeix cada empresa, autònom o altre negoci al qual factures com a <finance>entitat empresarial</finance>.",
+      "Configura els <crm>registres de clients</crm> de l’equip. Una factura es factura a un client a partir d’aquests registres."
+    ]
+  },
+  "issuer": {
+    "title": "Configura l’emissor, el logotip i les sèries de numeració",
+    "text": [
+      "Cada entitat empresarial guarda les seves dades empresarials, logotip, disseny, dades bancàries, sèries de numeració, esborranys i factures emeses. Per obrir la configuració d’una entitat, tria <strong>Configuració de factures</strong> a la visió general de Finances o sota <strong>Configuració de finances</strong> › <strong>Entitats empresarials</strong>."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Emissor i numeració</strong>. Si l’equip té més d’una empresa, tria la que estàs configurant sota <strong>Entitat empresarial</strong>.",
+      "Si encara no hi ha res desat, pots triar <strong>Omple des de l’entitat empresarial</strong> per començar des del registre de l’entitat.",
+      "A <strong>Dades de l’empresa</strong>, escriu el nom legal, la forma jurídica, l’adreça, els registres i les dades de contacte i de registre que han d’aparèixer als teus documents.",
+      "A <strong>Impostos i normes</strong>, comprova el país, tria la divisa i registra el registre d’IVA amb les dates en què és vàlid. Escriu només dates que puguis demostrar. Una data de fi desconeguda i una data de fi inexistent són respostes diferents.",
+      "A <strong>Aparença i logotip</strong>, puja un logotip PNG o JPEG de fins a 2 MiB, entre 16 i 4.096 píxels per costat. Tria’n la ubicació i la mida, la <strong>Plantilla de factura</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> o <strong>Executiu</strong>), la mida del paper, el color d’accent, l’idioma de la factura i les columnes que es mostren.",
+      "A <strong>Dades bancàries i de pagament</strong>, escriu el compte, les instruccions de pagament, els dies de venciment per defecte i les condicions de pagament per defecte.",
+      "Tria <strong>Descarrega un PDF de mostra</strong> per comprovar la disposició, i després <strong>Desa les dades de l’emissor</strong>.",
+      "A <strong>Numeració</strong>, tria el tipus de document, un prefix format per les lletres A a Z, els números 0 a 9, / o -, i el primer número no utilitzat. Tria <strong>Crea la sèrie de numeració</strong>. Les factures i les notes de crèdit necessiten sèries separades."
+    ],
+    "after": [
+      "Pots desar dades incompletes, però desar-les no et permet emetre cap document. Els canvis al logotip i a la disposició s’apliquen a les factures emeses a partir d’aquell moment. Els documents ja emesos es mantenen com eren. Els números no es fan servir mai dues vegades.",
+      "Editar aquestes dades i crear una sèrie requereixen permís. Demana a un administrador de l’equip sobre <strong>Configuració de finances</strong> › <strong>Accés</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Què cobreixen les normes de cada país",
+    "text": [
+      "El país d’emissió segueix l’entitat empresarial. Nessie té normes de facturació per als 27 països de la UE i el Regne Unit. Les dates d’emissió i de subministrament d’un document han de caure el 2026 o el 2027, o bé el 2026 si fas servir un dels dos conjunts de normes més antics del Regne Unit o de la República Txeca marcats com a 2026. Quan tries un país, una targeta a <strong>Impostos i normes</strong> mostra la seva divisa, els tipus d’IVA general i reduït, el format del número d’IVA, el registre d’empreses, durant quant de temps s’han de conservar els registres i la seva situació de facturació electrònica del 2026."
+    ],
+    "items": [
+      "Les normes cobreixen factures amb tipus general, reduït, zero i exempt, factures d’un negoci que no està registrat a efectes d’IVA, autoliquidació de l’IVA (reverse charge) entre empreses de la UE, exportacions fora de l’àmbit de l’IVA, i la conversió local de l’IVA en una factura en moneda estrangera.",
+      "Les opcions marcades amb <strong>(no compatible)</strong>, com la comptabilitat de caixa, el règim de tipus fix, els règims de marge, els grups d’IVA, l’autofacturació i Irlanda del Nord, no es poden usar per emetre un document.",
+      "Regne Unit: l’IVA de tipus general també necessita una política de punt impositiu datada amb evidències. Aquesta pàgina indica si n’hi ha una de registrada i no la pot afegir. Sense ella, no pots emetre una factura de tipus general al Regne Unit.",
+      "República Txeca: les persones responsables de la transacció i de l’assentament comptable registren cadascuna una declaració abans que es pugui emetre un document.",
+      "Quan un país exigeix factures electròniques estructurades, la targeta ho indica. Comprova-ho abans de confiar en un PDF en aquell país."
+    ]
+  },
+  "drafts": {
+    "title": "Escriu un esborrany de factura",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Factures</strong> i tria <strong>Nova factura</strong>. El mateix botó és a la visió general de Finances. Els valors per defecte de l’emissor poden omplir la divisa, la data d’emissió, la data de venciment i les condicions de pagament.",
+      "A <strong>Parts</strong>, tria <strong>Tria a qui facturar</strong>. Afegeix un pagador si una altra persona paga, i un contacte d’entrega si enviaràs el PDF per correu. El contacte d’entrega necessita una adreça de correu.",
+      "Per al nom del document, escriu-lo o tria <strong>Copia el nom actual en aquest esborrany</strong>.",
+      "A <strong>Document</strong>, comprova la divisa, les dates d’emissió i de venciment previstes, les condicions de pagament i les dades de l’emissor.",
+      "A <strong>Línies</strong>, tria <strong>Afegeix línia</strong>. Dona a cada línia una descripció, una quantitat, un preu unitari, un descompte (0 si no n’hi ha) i un càlcul d’impostos: <strong>Sense càlcul d’impostos</strong>, <strong>Impost afegit al net</strong> o <strong>Impost inclòs en el preu</strong>.",
+      "Per guardar un fitxer de suport amb l’esborrany, obre <strong>Evidència enllaçada</strong>, tria un fitxer existent que puguis llegir, previsualitza’l i tria <strong>Enllaça aquest fitxer</strong>."
+    ],
+    "after": [
+      "No hi ha botó de desar. Els canvis es desen quan tots els camps obligatoris són vàlids, i el missatge sobre l’esborrany indica si estan desats. Si un desament anterior té un resultat desconegut, tria <strong>Comprova l’estat de desament</strong>. Si algú altre ha desat una altra versió, tria <strong>Continua des de la versió desada</strong> i copia de nou els canvis que encara vulguis dels que es conserven a sota.",
+      "Un esborrany no crea cap factura ni cap import deutor. Per eliminar-ne un, tria <strong>Elimina l’esborrany</strong> des d’<strong>Accions</strong>. Un esborrany eliminat no es pot recuperar.",
+      "Els agents i els programes connectats poden preparar feina de Finances perquè la revisis. Vegeu <financeAgents>Xero, l’agent CFO i les aprovacions de finances</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Prepara una factura numerada i confirma l’emissió",
+    "steps": [
+      "Obre l’esborrany desat i tria <strong>Revisa la factura desada</strong>. Respon les preguntes sobre el destinatari, el subministrament, l’IVA i les dates, i escull la sèrie de numeració. Tria <strong>Comprova aquests fets</strong>.",
+      "Tria <strong>Prepara el document numerat</strong>. Això reserva el número i fixa els detalls que has revisat. La factura encara no està emesa.",
+      "Tria <strong>Obre la preparació numerada</strong>, o troba-la més tard a <strong>Llest per emetre</strong>. Tria <strong>Descarrega el PDF fix</strong>.",
+      "Envia el PDF o dona al client accés a ell a la data d’emissió impresa a sobre (UTC). Pots enviar-lo per correu des de Nessie, tal com es descriu més avall.",
+      "Si l’has enviat d’una altra manera, tria <strong>Enllaça l’evidència original</strong> i escull una declaració JSON adjunta a un tiquet d’aquest equip. Registra quan i com el destinatari va rebre el PDF exacte o hi va poder accedir. <strong>Descarrega la plantilla d’evidència buida</strong> et dona l’estructura per omplir. Després tria <strong>Registra aquesta evidència</strong>.",
+      "Per a un document de la República Txeca que requereix declaracions, cada persona responsable usa <strong>Descarrega la meva declaració</strong>, adjunta el seu fitxer JSON a un tiquet de l’equip i registra la seva pròpia acceptació.",
+      "Tria <strong>Finalitza l’emissió</strong>, després <strong>Confirma l’emissió</strong>. Fes servir <strong>Obre el document emès</strong> per comprovar el resultat."
+    ],
+    "after": [
+      "Finances només compta la factura com a emesa després que la confirmis. Confirmar no envia res. L’emissió necessita una transmissió registrada o accés del destinatari el dia d’emissió, així que planifica enviar el PDF aquell dia.",
+      "Una factura emesa apareix a <strong>Totes les emeses</strong>. Obre-la per veure els imports, les seves reclamacions i <strong>Descarrega el PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Envia el PDF per correu",
+    "text": [
+      "Necessites una bústia de <strong>Mail</strong> compartida amb l’equip, un contacte de lliurament amb una adreça de correu a l’esborrany, i avui ha de ser la data d’emissió del PDF (UTC)."
+    ],
+    "steps": [
+      "A la preparació numerada, descarrega el PDF fixat i tria <strong>Envia el PDF per correu</strong>.",
+      "Tria una bústia de l’equip i comprova el destinatari, l’assumpte, l’adjunt i el missatge.",
+      "Tria <strong>Revisa el correu</strong> i després <strong>Envia el correu</strong>.",
+      "Si el servidor de correu ha acceptat el correu però Finances encara no l’ha desat, tria <strong>Registra l’enviament</strong>. Després torna a la preparació i confirma l’emissió."
+    ],
+    "after": [
+      "Si el resultat no és clar, tria <strong>Comprova l’estat de l’enviament</strong> abans d’enviar una altra còpia. És possible que el servidor de correu ja l’hagi acceptat."
+    ]
+  },
+  "credits": {
+    "title": "Abona o anul·la una factura",
+    "text": [
+      "Una factura emesa es corregeix amb una nota de crèdit. Per anul·lar-ne una, abona-ne tot l’import pendent. La factura original i els pagaments es mantenen a l’historial."
+    ],
+    "steps": [
+      "Obre la factura emesa i tria <strong>Revisa la nota de crèdit</strong>.",
+      "Indica el motiu, selecciona les línies que redueixes i introdueix cada reducció. Tria <strong>Comprova aquests fets</strong>.",
+      "Tria <strong>Prepara el document numerat</strong> i després descarrega’l, envia’l i finalitza’l de la mateixa manera que una factura.",
+      "Obre la nota de crèdit emesa des de <strong>Finances</strong> › <strong>Notes de crèdit</strong>. Tria <strong>Assigna a una factura</strong> per fer servir el crèdit, o <strong>Registra un reemborsament observat</strong> per als diners que ja has retornat."
+    ],
+    "after": [
+      "Emetre una nota de crèdit, aplicar-la i retornar diners són passos separats. El crèdit que no has assignat no paga cap factura, i un registre de reemborsament no envia cap diner."
+    ]
+  },
+  "payments": {
+    "title": "Registra un pagament i aplica’l a les factures",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Pagaments rebuts</strong> i tria <strong>Registra diners rebuts</strong>.",
+      "Tria el deutor original, que és el client que deu els diners. Si ha pagat una altra persona, indica qui ha pagat realment.",
+      "Introdueix l’import, la moneda i la data de la transacció. Tria <strong>Tria la prova</strong>, escriu la referència de l’extracte bancari o del rebut en efectiu i tria <strong>Usa aquesta referència</strong>.",
+      "Tria <strong>Revisa el registre</strong> i després <strong>Confirma el registre</strong>.",
+      "Obre el pagament i tria <strong>Assigna a una factura</strong>. Tria la factura, introdueix tots els diners o part d’ells i la data, i després revisa i confirma. Si saps quina part d’aquesta assignació està en disputa, introdueix-la. Deixa el camp buit si no ho saps."
+    ],
+    "after": [
+      "No s’assigna res automàticament. Els diners que no has assignat continuen disponibles, i només els pots aplicar a factures del mateix deutor, emissor i moneda.",
+      "Per corregir una assignació, tria <strong>Revoca tota l’assignació</strong>, indica el motiu i torna a assignar. Per registrar diners que ja has retornat de la part no usada, tria <strong>Registra un reemborsament observat</strong>.",
+      "Si Nessie no pot confirmar el resultat d’un registre, tria <strong>Comprova el resultat original</strong> abans de tornar-ho a intentar, perquè res no es registri dues vegades."
+    ]
+  },
+  "disputes": {
+    "title": "Registra i resol una disputa",
+    "steps": [
+      "Obre la factura emesa des de <strong>Finances</strong> › <strong>Factures</strong> i tria <strong>Registra una disputa</strong>.",
+      "Introdueix els imports disputats per línia, la data efectiva, el motiu i on s’ha comunicat, com ara un correu o una trucada.",
+      "Quan s’hagi resolt, tria <strong>Resol la disputa</strong> i registra la data, el motiu i la font."
+    ]
+  },
+  "balance": {
+    "title": "Consulta el saldo d’un client",
+    "text": [
+      "Obre el client a <strong>Clients</strong> i tria <strong>Finances</strong>.",
+      "<strong>Saldo de la factura</strong> és l’import que encara es deu en les factures emeses. <strong>Posició neta</strong> resta els pagaments i crèdits registrats per al mateix deutor que encara no has aplicat. Una posició neta negativa vol dir que el client té saldo a favor. Cada moneda es mostra en una línia pròpia. Si no estan disponibles tots els registres necessaris, Nessie indica que la posició neta no és disponible.",
+      "Per exemple, una factura oberta de 120 £ i un pagament de 50 £ encara no aplicat donen un saldo de factura de 120 £ i una posició neta de 70 £."
+    ]
+  },
+  "schedule": {
+    "title": "Mira què és exigible i què està vençut",
+    "text": [
+      "<strong>Venciments contractuals</strong>, a la visió general de Finances i a la vista Finances d’un client, agrupa el que es deu segons les dates acordades a les factures. Usa les dates de venciment registrades, les assignacions i les disputes. Els imports es marquen com a <strong>Vençut</strong>, <strong>Disputat</strong> o <strong>Sense data de venciment</strong>.",
+      "Un import no disputat que passa la seva data de venciment compta com a vençut quan els registres només permeten una manera de repartir el saldo entre disputat i no disputat. Si són possibles diverses divisions, la divisió queda sense resoldre."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Esborrany",
+        "meaning": "Una factura que estàs redactant. No té número i no es deu res."
+      },
+      {
+        "term": "Pendent d’emissió",
+        "meaning": "El número està reservat i el PDF és fix, però l’emissió encara no s’ha registrat."
+      },
+      {
+        "term": "Emesa",
+        "meaning": "Finances ha registrat el document com a emès."
+      },
+      {
+        "term": "Pendent de cobrament",
+        "meaning": "El que queda d’una factura després dels pagaments i crèdits que se li han assignat."
+      },
+      {
+        "term": "Disponible per assignar o reemborsar",
+        "meaning": "La part d’un pagament o crèdit que encara no has aplicat o retornat."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Finances no crea enllaços de pagament ni envia recordatoris de pagament automàticament.",
+      "Els saldos cobreixen només el que es registra a Nessie. Els llibres que es porten en un altre lloc i els pagaments que ningú no ha registrat no s’hi inclouen.",
+      "Una pàgina de llistat és una pàgina de registres, així que no la llegeixis com un total.",
+      "Finances mostra només els registres de l’equip seleccionat que el teu accés permet. Els registres de cada entitat empresarial es mantenen separats."
+    ]
+  }
+}

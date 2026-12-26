@@ -59,6 +59,96 @@
         "Administracja i Twoje ustawienia mają te same strony co aplikacja internetowa; to, co widzisz, zależy od Twojej roli. Linki do stron Nessie w odpowiedzi agenta lub na karcie otwierają się w aplikacji. Udostępnione linki i publiczne formularze otwierają się w przeglądarce.",
         "Aby zgłosić problem, potrząśnij telefonem lub tabletem. Otworzy się feedback z dołączonym obrazem ekranu, który możesz usunąć przed wysłaniem. Nic się nie dzieje, gdy na ekranie jest hasło lub klucz."
       ]
+    },
+    "searchCovers": {
+      "title": "Co obejmuje wyszukiwanie",
+      "text": [
+        "Pełna strona wyszukiwania przeszukuje te grupy i pokazuje tylko to, co wolno ci otworzyć: Agenci, Aplikacje, Tablice, Kanały, Komputery, Połączone konta, Rozmowy, Rekordy klientów, Pulpity, Dokumenty, Poczta agentów, Połączona poczta, Pamięć, Wiadomości, Osoby, Projekty, Przestrzenie dokumentów, Zadania wsadowe, Sesje komputerów, Zgłoszenia i Wyzwalacze.",
+        "<strong>Pełny tekst</strong> znajduje słowa, które wpisałeś. <strong>Semantyczne</strong> zachowuje te dopasowania i dodaje dopasowania według znaczenia wśród wiadomości, zgłoszeń, dokumentów i wspomnień."
+      ],
+      "after": [
+        "Wiersz nad wynikami mówi, gdy grupa zwróciła tylko część wyników, trwała zbyt długo, nie udało się jej osiągnąć, nie jest jeszcze połączona albo nie jest przeszukiwana, bo jej sekcja jest dla ciebie wyłączona."
+      ]
+    },
+    "alertKinds": {
+      "title": "Co trafia do Alertów",
+      "text": [
+        "To, co widzisz, zależy od twojej roli i od tego, w czym uczestniczysz."
+      ],
+      "terms": [
+        {
+          "term": "Rozmowy",
+          "meaning": "Ktoś wspomina o tobie, publikuje ogłoszenie albo dzwoni do ciebie, a ty nie odbierasz. Zobacz <calls>Połączenia</calls>."
+        },
+        {
+          "term": "Zaproszenia",
+          "meaning": "Zostajesz zaproszony do zespołu. Naciśnij <strong>Przyjmij</strong> w wierszu."
+        },
+        {
+          "term": "Zatwierdzenia",
+          "meaning": "Osoba albo agent potrzebuje twojej zgody."
+        },
+        {
+          "term": "Praca",
+          "meaning": "Praca zostaje ci przypisana, zbliża się termin przypomnienia o zadaniu albo zmienia się zgłoszenie, które obserwujesz."
+        },
+        {
+          "term": "Dokumenty",
+          "meaning": "Wiedza zostaje opublikowana dla ciebie, dokument zostaje ci udostępniony albo zsynchronizowany plik wymaga twojej decyzji."
+        },
+        {
+          "term": "Automatyzacje",
+          "meaning": "Zaplanowane zadanie się zatrzymuje, uruchomienie przepływu pracy się nie udaje, zadanie wsadowe wymaga uwagi, źródło tablicy przestaje się synchronizować albo wyzwalacz zgłoszenia potrzebuje dostępu do maszyny."
+        },
+        {
+          "term": "Komputery i kodowanie",
+          "meaning": "Sesja kodowania potrzebuje ciebie albo się zakończyła, albo synchronizacja dokumentów albo model lokalny na twoim komputerze wymaga uwagi."
+        },
+        {
+          "term": "Połączenia",
+          "meaning": "Twoje konto e-mail lub kalendarza przestaje działać albo kanał Klientów wymaga uwagi."
+        },
+        {
+          "term": "Administracja",
+          "meaning": "Budżety, rozliczenia zespołu, automatyczny dostęp do zespołu, wnioski o numery telefonów i uwagi dotyczące osoby, którą nadzorujesz, dla osób za to odpowiedzialnych."
+        }
+      ],
+      "after": [
+        "Wyciszenie rozmowy zatrzymuje jej powiadomienia push, ale nie alerty. Aby wybrać, co dociera na twoje urządzenia, zobacz <kinds>o czym możesz dostawać powiadomienia</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Wyślij opinię",
+      "steps": [
+        "Otwórz menu konta i wybierz <strong>Wyślij feedback</strong>. Otworzy się strona <strong>Opinie</strong>.",
+        "Naciśnij <strong>Wyślij feedback</strong>.",
+        "Wypełnij <strong>Tytuł</strong> i <strong>Szczegóły</strong>. Napisz, co się stało i czego się spodziewałeś.",
+        "Aby dodać zrzut ekranu albo inny plik, naciśnij <strong>Załącz plik</strong>.",
+        "Naciśnij <strong>Wyślij feedback</strong>."
+      ],
+      "text": [
+        "Opinia trafia jako zgłoszenie na GitHubie, które zawiera twoje imię i adres e-mail. Domyślnie idzie do publicznego repozytorium Nessie, więc nie pisz w niej nic prywatnego. Sam załączony plik nie jest tam kopiowany, tylko jego nazwa."
+      ],
+      "after": [
+        "<strong>Twoje opinie</strong> wymienia to, co wysłałeś. <strong>Wysłano do GitHuba</strong> ma link <strong>Zobacz zgłoszenie</strong>. <strong>Zarejestrowane</strong> oznacza, że Nessie zapisało ją bez zakładania zgłoszenia, a <strong>Wysłanie nieudane</strong> oznacza, że zgłoszenia nie udało się założyć, choć Nessie zachowało twój tekst."
+      ]
+    },
+    "strip": {
+      "title": "Komunikat nad aplikacją",
+      "text": [
+        "Osoby prowadzące Nessie mogą pokazać krótki komunikat w pasku nad aplikacją. Jeśli ma link, wybierz pasek, aby go otworzyć. Naciśnij × , aby ukryć go na tym urządzeniu. Nowa wersja komunikatu pojawi się ponownie."
+      ]
+    },
+    "accounts": {
+      "title": "Używaj kilku kont",
+      "steps": [
+        "Otwórz menu konta.",
+        "Naciśnij <strong>+</strong> obok swojego imienia (<strong>Dodaj inne konto</strong>) i zaloguj się.",
+        "Aby zmienić konto, otwórz menu ponownie i wybierz inne."
+      ],
+      "after": [
+        "Jedno urządzenie obsługuje do sześciu kont. Aby dodać kolejne, najpierw wyloguj jedno z nich. Gdy zalogowanych jest więcej niż jedno, wpis wylogowania podaje nazwę konta, które zostanie wylogowane."
+      ]
     }
   }
 }

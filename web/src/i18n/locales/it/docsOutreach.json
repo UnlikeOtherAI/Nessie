@@ -69,7 +69,7 @@
       "Compila <strong>Nome</strong>, <strong>A cosa serve</strong> e <strong>Scritto per prima in</strong>, poi premi <strong>Crea modello</strong>.",
       "Scrivi la formulazione per ciascun canale. Un testo può arrivare a 1.600 caratteri; un’email ha un oggetto e un messaggio.",
       "Premi <strong>Aggiungi una lingua</strong>, oppure usa <strong>Traduci…</strong> sulla prima lingua, per aggiungere le altre.",
-      "Per WhatsApp, apri il menu della formulazione e scegli <strong>Invia per approvazione</strong>. Meta verifica ogni formulazione di WhatsApp prima che possa avviare una conversazione."
+      "Un testo WhatsApp ha <strong>Invia per approvazione</strong> nel suo menu. Non funziona con un numero WhatsApp collegato in <channels>Canali di Clienti</channels>."
     ],
     "after": [
       "Un modello può anche essere inserito in una risposta nella Inbox con <strong>Inserisci modello</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Un lotto raggiunge al massimo 500 persone, e nessuno riceve più di un lotto in 24 ore.",
       "I messaggi di testo di marketing ricevono una riga per la disiscrizione, e le email di marketing un link per disiscriversi, aggiunti per te.",
-      "Puoi impostare lotti WhatsApp e far approvare i loro modelli, ma i lotti WhatsApp non sono ancora consegnati. Per ora usa testo o email.",
+      "Gli invii WhatsApp in blocco non sono ancora consegnati, e un numero WhatsApp collegato in <channels>Canali di Clienti</channels> non può ottenere l’approvazione dei modelli. Per ora usa SMS o email.",
       "L’Outbox funziona per i canali di testo e email. L’Assistente personale non prepara messaggi per l’Outbox; lo fa un agente del canale."
     ]
   }

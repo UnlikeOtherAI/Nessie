@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Što ćete učiniti",
+    "text": [
+      "Postavit ćete obrazac za prijavu, sami se pridružiti njegovom popisu, osmisliti e-poruku, testirati je, poslati i pročitati rezultate. Primjer je Juniper Café koji šalje vijesti o svom proljetnom jelovniku. Vaš prvi čitatelj ste vi, pa ništa ne dospijeva nikome drugome."
+    ],
+    "items": [
+      "Poštanski sandučić tima s kojeg se šalje. Vlasnik ili administrator organizacije ga dodaje; pogledajte <mailbox>Dodajte adresu tima</mailbox>.",
+      "Zapisi kupaca postavljeni za vaš tim, što se događa automatski. Pogledajte <crm>Kontakti i CRM</crm> ako stranica kaže drugačije.",
+      "Vlastita adresa e-pošte s kojom se prijavljujete."
+    ]
+  },
+  "sender": {
+    "title": "1. Postavite pošiljatelja",
+    "steps": [
+      "Otvorite <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Postavke</strong> i pronađite <strong>Šalje se</strong>. Vaš poštanski sandučić tima navodi se pod <strong>Adrese s kojih se šalje</strong>.",
+      "Upišite poštansku adresu kafića pod <strong>Poštanska adresa</strong> i kliknite izvan okvira. Nessie je ispisuje u podnožju svake e-poruke, a pojavljuje se <strong>Spremljeno.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Napravite obrazac za prijavu i pridružite mu se",
+    "steps": [
+      "Otvorite <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Obrasci za prijavu</strong> i pritisnite <strong>Novi obrazac za prijavu</strong>. Upišite <strong>Juniper vijesti</strong> pod <strong>Naziv</strong>, ostavite <strong>Ljudi se pridružuju</strong> na vlastitom novom popisu i pritisnite <strong>Stvori obrazac</strong>.",
+      "Na kartici <strong>Obrazac</strong> provjerite da <strong>Potvrdna e-pošta od</strong> prikazuje poštanski sandučić vašeg tima; ako ne prikazuje, odaberite ga.",
+      "Otvorite <strong>Dodaj na svoju web-stranicu</strong> i pod <strong>Poveznica na obrazac</strong> pritisnite <strong>Otvoreno</strong>. Na stranici upišite svoju adresu e-pošte i pošaljite je, zatim pritisnite gumb u e-poruci koja stigne. Sada ste na popisu, a kartica <strong>Prijave</strong> obrasca vas nakon kratkog čekanja prikazuje kao <strong>Na popisu</strong>."
+    ]
+  },
+  "design": {
+    "title": "3. Osmislite e-poruku",
+    "steps": [
+      "Otvorite <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampanje</strong> i pritisnite <strong>Nova kampanja</strong>. Upišite <strong>Proljetni jelovnik</strong> pod <strong>Naziv</strong> i pod <strong>Pošalji na</strong> odaberite svoj novi popis.",
+      "Pod <strong>Počni od</strong> odaberite <strong>Dizajni</strong> i pritisnite <strong>Pregledaj 51 dizajn</strong>. Odaberite <strong>Hrana i piće</strong>, otvorite dizajn koji vam se sviđa, pritisnite <strong>Upotrijebi ovaj dizajn</strong> i zatim <strong>Stvori kampanju</strong>.",
+      "Na stranici kampanje, pod <strong>Provjerite prije slanja</strong>, pronađite <strong>Od</strong>: pod <strong>Address</strong> odaberite svoj poštanski sandučić i pod <strong>Naziv</strong> upišite <strong>Juniper Café</strong>. Zatim postavite <strong>Redak predmeta</strong> na <strong>Naš proljetni jelovnik je ovdje</strong>.",
+      "Pritisnite <strong>Uredi e-poruku</strong>. Označite naslov dizajna, upišite svoj, primjerice <strong>Proljeće na stolu</strong>, i pritisnite <strong>Gotovo</strong>. Graditelj sprema promjene dok radite."
+    ],
+    "after": [
+      "Zamijenite sve ostale probne riječi u dizajnu prije nego što ga pošaljete stvarnim čitateljima."
+    ]
+  },
+  "send": {
+    "title": "4. Testirajte, pošaljite i pročitajte rezultate",
+    "steps": [
+      "Pritisnite <strong>Pošalji probu u moj sandučić</strong>. Nessie kaže na koju je adresu otišla. Otvorite e-poruku i pročitajte je kao čitatelj.",
+      "Pritisnite <strong>Pošalji…</strong>. Nessie utvrđuje tko je dobiva, zatim pritisnite <strong>Pošalji 1 osobi</strong>. Poslanu e-poruku nije moguće povući.",
+      "Otvorite e-poruku koja stigne na adresu s kojom ste se prijavili i kliknite poveznicu u njoj. Zatim ponovno otvorite kampanju pod <strong>Kampanje</strong> i pročitajte <strong>Pregled</strong>, koji prikazuje otvaranja, klikove, odjave i neisporuke."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je uspjelo",
+    "text": [
+      "Kampanja je označena kao <strong>Poslano</strong>, a <strong>Primatelji</strong> navode vašu adresu i što ste napravili. Otvaranja i klikovi mogu trajati neko vrijeme prije nego što se pojave."
+    ],
+    "items": [
+      "<strong>Nema e-poruke za potvrdu.</strong> Provjerite mapu neželjene pošte i poštanski sandučić odabran pod <strong>Potvrdna e-pošta od</strong>. Kartica <strong>Prijave</strong> može ponovno poslati potvrdu. Pogledajte <signups>Prikupljajte prijave na svojoj web-stranici</signups>.",
+      "<strong>Ne možete pritisnuti Pošalji.</strong> Stranica kaže <strong>Još je potrebno</strong> i navodi što nedostaje: popis, pošiljatelj, predmet ili e-poruka."
+    ]
+  },
+  "next": {
+    "title": "Što dalje",
+    "items": [
+      "<site>Stavite obrazac za prijavu na svoju web-stranicu</site>",
+      "<builder>Koristite više blokova graditelja</builder>",
+      "<contact>Primajte poruke obrascem za kontakt</contact>",
+      "<workflow>Automatizirajte rutinu tijekom rada</workflow>"
+    ]
+  }
+}

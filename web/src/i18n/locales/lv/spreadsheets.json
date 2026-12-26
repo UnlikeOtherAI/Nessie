@@ -30,15 +30,44 @@
         "Lai izklājlapu izmantotu kā sarakstu ar tipizētām kolonnām, izvēlieties <strong>Make a table from this</strong>. <tables>Importējiet to Tables</tables>, lai strādātu ar atsevišķu tās pēdējās saglabātās versijas kopiju."
       ]
     },
+    "openFile": {
+      "title": "Atvērt failu, kas jau ir sadaļā Dokumenti",
+      "text": [
+        "Fails .xlsx, .csv vai .tsv var būt sadaļā Dokumenti kā fails, nevis izklaides tabula, piemēram, saglabāts no sarunas. Jūs to tur varat izlasīt un pārvērst par izklājlapu, lai to mainītu."
+      ],
+      "steps": [
+        "Atveriet faila izvēlni vai atveriet failu.",
+        "Izvēlieties <strong>Atvērt kā izklājlapu</strong>. Nessie nolasa failu un atver jaunu izklājlapu tajā pašā mapē."
+      ],
+      "after": [
+        "Oriģinālais fails paliek tur, kur bija, nemainīts. Tas atšķiras no faila ievietošanas no datora: tas uzreiz izveido izklājlapu. Lai izvēlētos failu vienai mapei, ar peles labo pogu noklikšķiniet uz tukšas mapes daļas un izvēlieties <strong>No .xlsx, .csv vai .tsv</strong>.",
+        "Jums jāspēj rediģēt mapi. Vecs fails .xls ar šo iespēju ir pelēks: saglabājiet to kā .xlsx un augšupielādējiet šo."
+      ]
+    },
     "edit": {
       "title": "Strādājiet režģī",
       "items": [
         "<strong>Formulas un formatējums.</strong> Formulas, skaitļu formāti, fonti, krāsas, robežas, saldētas rindas un kolonnas un vairākas lapas vienā spreadsheet darbojas. <strong>Formāts</strong> parāda vai slēpj formatēšanas rīkjoslu.",
         "<strong>Kārtošana.</strong> Atlasiet diapazonu un nospiediet <strong>Kārtot…</strong>. Kārtojiet pēc vienas vai vairākām kolonnām un atzīmējiet <strong>Datiem ir galvenes rinda</strong>, lai virsraksti paliktu augšā.",
-        "<strong>Filtrs.</strong> <strong>Filtrs</strong> pievieno filtru katrai kolonnai. Filtrējiet pēc vērtībām, ko atzīmējat, vai pēc nosacījuma, piemēram, <strong>Lielāks par</strong> vai <strong>Teksts satur</strong>. Josla virs režģa uzskaita lietotos filtrus; <strong>Notīrīt visus</strong> tos noņem.",
+        "<strong>Filtrs.</strong> <strong>Filtrs</strong> pievieno filtru katrai kolonnai. Filtrējiet pēc vērtībām, kuras atzīmējat, vai pēc nosacījuma, piemēram, <strong>Lielāks par</strong> vai <strong>Teksts satur</strong>. Josla virs režģa uzskaita izmantotos filtrus; <strong>Notīrīt visu</strong> tos noņem. Pēc vērtību maiņas <strong>Piemērot vēlreiz</strong> pārbauda rindas pret filtriem vēlreiz.",
         "<strong>Meklēt &amp; aizstāt.</strong> Meklējiet šajā lapā, visās lapās vai diapazonā, ar iespējām saskaņot reģistru, saskaņot veselas šūnas, meklēt formulās vai izmantot regulārās izteiksmes.",
         "<strong>Pilnekrāns.</strong> Aizpilda logu ar režģi.",
         "<strong>Tālrunī vai planšetdatorā.</strong> Lietotnēs pieskarieties šūnai, lai to atlasītu, un pieskarieties vēlreiz, lai to rediģētu. Velciet apaļos rokturus, lai atlasītu diapazonu, vai pieskarieties galvenei, lai atlasītu visu rindu vai kolonnu. Rakstot formulu, pieskāriens šūnai ievieto tās adresi. Lai mainītu kolonnas platumu, atlasiet kolonnu un velciet rokturi tās galvenē."
+      ]
+    },
+    "formulas": {
+      "title": "Izmantot formulas un vairākas lapas",
+      "text": [
+        "Ierakstiet formulu šūnā vai formulu joslā virs režģa, sākot ar =. Tā var atsaukties uz šūnām citās lapās."
+      ],
+      "items": [
+        "<strong>Pārlūkprogrammā.</strong> Cilnes apakšā ir lapas. Izmantojiet pogu plus, lai pievienotu lapu, un divreiz noklikšķiniet uz cilnes, lai to pārdēvētu.",
+        "Ar peles labo pogu noklikšķiniet uz cilnes vai nospiediet tās bultiņu, lai pārvietotu lapu pa kreisi vai pa labi, pārdēvētu, mainītu krāsu, dublētu, paslēptu vai dzēstu. Pēdējo redzamo lapu nevar paslēpt vai dzēst.",
+        "Blakus pogai plus esošā lapu saraksta poga uzskaita katru lapu. Izvēlieties tajā paslēptu lapu, lai to atkal parādītu.",
+        "<strong>Lietotnēs.</strong> <strong>Lapas</strong> zem režģa satur <strong>Pievienot lapu</strong>, <strong>Pārdēvēt…</strong>, <strong>Dublēt</strong>, <strong>Cilnes krāsa</strong>, <strong>Pārvietot pa kreisi</strong>, <strong>Pārvietot pa labi</strong>, <strong>Paslēpt</strong>, <strong>Rādīt</strong> un <strong>Dzēst</strong>."
+      ],
+      "after": [
+        "Lietotnes pašas neaprēķina formulas. Formula, ko tur ierakstāt, rādās tā, kā to ierakstījāt, līdz Nessie nosūta rezultātu, tāpēc, kamēr esat bezsaistē, tā paliek tāda."
       ]
     },
     "together": {

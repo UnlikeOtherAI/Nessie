@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "소스에서 명령줄 도구 빌드",
     "heading": "macOS",
-    "body": "Apple silicon 및 macOS 15 이상이 필요합니다. DMG를 열고 Nessie Computer를 응용 프로그램으로 드래그한 다음 실행하세요. 요청이 표시되면 시스템 설정에서 백그라운드 보조 서비스를 허용하세요."
+    "body": "Apple 실리콘과 macOS 15 이상이 필요합니다. DMG를 열고 Nessie Computer를 응용 프로그램으로 끌어다 놓은 다음 여세요. 요청하면 시스템 설정에서 백그라운드 도우미를 허용하세요. 이 앱은 Intel Mac을 지원하지 않습니다. macOS 12 이상이 설치된 Intel Mac에서는 아래 링크로 소스에서 명령줄 도구를 직접 빌드할 수 있습니다. 샌드박스 가상 머신이 필요한 작업은 다른 컴퓨터에서 실행해야 합니다."
   },
   "windows": {
     "heading": "Windows용 Nessie Computer",
@@ -27,7 +27,7 @@
       "코드를 입력하고 <strong>계속</strong>을 선택하세요. 컴퓨터 이름과 선택한 팀을 확인한 다음 <strong>연결</strong>을 선택하세요. 코드는 한 번 사용할 수 있고 10분 후 만료됩니다. 만료되면 Nessie Computer에서 <strong>새 코드 받기</strong>를 선택하세요.",
       "Nessie가 연결을 테스트하는 동안 Nessie Computer를 열어 두고 컴퓨터가 깨어 있도록 하세요. <strong>컴퓨터 연결됨</strong>이 표시되면 표시된 폴더와 프로그램을 검토하세요."
     ],
-    "desktop": "Windows 또는 Linux의 Nessie Desktop에서 설치 탭에 <strong>이 컴퓨터 연결</strong>이 표시되면 이를 선택해 사용 중인 컴퓨터를 연결하세요."
+    "desktop": "Windows의 Nessie Desktop에서 설치 탭에 <strong>이 컴퓨터 연결</strong>이 나오면 그것을 골라 지금 사용하는 컴퓨터를 연결하세요."
   },
   "startupHeading": "시작, 상태, 업데이트",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "문제",
         "meaning": "영향을 받은 머신에서 Nessie Computer를 열고 해당 팀의 메시지를 읽으세요. 로컬 설정 변경에 실패했다면 요청될 때 <strong>다시 시도</strong>를 사용하세요."
+      },
+      {
+        "term": "마무리 중",
+        "meaning": "진행 중인 작업을 마무리하고 있으며 새 작업은 받지 않습니다."
+      },
+      {
+        "term": "완료되지 않음",
+        "meaning": "추가된 뒤로 그 컴퓨터의 Nessie Computer가 연락해 온 적이 없습니다. 그 컴퓨터에서 앱을 열어 두세요. 이 페이지는 저절로 갱신됩니다."
       }
     ],
     "after": [
       "이미 연결된 팀을 추가하면 Nessie Computer가 기존 연결을 열고 권한을 유지합니다. 오프라인에서 페어링을 취소하면 대화 상자를 닫을 수 있습니다. 연결이 돌아오면 취소가 완료됩니다."
     ]
   },
-  "startup": "Mac과 Windows에서는 로그인할 때 시작하려면 <strong>설정</strong> › <strong>로그인 시 Nessie Computer 열기</strong>를 사용하세요. <strong>중지되면 팀 다시 시작</strong>은 중단된 연결을 다시 시작합니다. 일시중지한 팀은 재개할 때까지 일시중지된 상태로 유지됩니다."
+  "startup": "Mac과 Windows에서는 로그인할 때 시작하려면 <strong>설정</strong> › <strong>로그인 시 Nessie Computer 열기</strong>를 사용하세요. <strong>중지되면 팀 다시 시작</strong>은 중단된 연결을 다시 시작합니다. 일시중지한 팀은 재개할 때까지 일시중지된 상태로 유지됩니다.",
+  "share": {
+    "title": "컴퓨터를 연결하면서 공유하기",
+    "text": [
+      "<strong>컴퓨터 연결됨</strong>이 나오면 <strong>계속</strong>을 누르세요. 다음 단계에서 컴퓨터를 팀과 공유할지 묻습니다. 지금까지는 나만 사용할 수 있습니다."
+    ],
+    "steps": [
+      "팀 전체가 쓰게 하려면 <strong>다음 사람 모두</strong> 스위치를 켜고 팀 이름을 고르세요.",
+      "또는 <strong>또는 사람 지정</strong> 아래에서 이 컴퓨터를 써야 할 사람을 추가하세요. 각 사람은 <strong>사용 가능</strong> 권한을 받습니다.",
+      "<strong>저장하고 에이전트 선택</strong>을 누르세요. Nessie가 공유 설정을 저장하고 컴퓨터의 <strong>에이전트</strong> 탭을 엽니다. 거기서 이 컴퓨터를 쓸 수 있는 에이전트를 고르세요.",
+      "나만 사용하려면 <strong>지금은 나만</strong>을 고르세요. 컴퓨터 페이지가 열립니다."
+    ],
+    "after": [
+      "나중에 컴퓨터 페이지의 <strong>사람</strong> 탭에서 바꿀 수 있습니다. 공유를 저장할 수 없으면 단계에 그 사실이 표시되며, 다시 시도하거나 나중에 컴퓨터 페이지에서 공유할 수 있습니다."
+    ]
+  }
 }

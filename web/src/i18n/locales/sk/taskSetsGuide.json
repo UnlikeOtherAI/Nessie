@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Na čo slúžia dávkové úlohy",
+    "text": [
+      "Dávková úloha prechádza zoznam po jednej položke: napríklad vyhľadá informácie o každej firme v spreadsheete alebo zhrnie každý záznam v súbore. Jeden model robí tú istú prácu pre každú položku a Nessie uchováva každý výsledok.",
+      "Ponuka volá túto funkciu <strong>Dávkové úlohy</strong>. Na jej stránkach sa každá úloha volá task set. Ide o to isté."
+    ]
+  },
+  "where": {
+    "title": "Kde ich nájdete",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Dávkové úlohy</strong> → <strong>Nová dávková úloha</strong>.",
+      "V Dokumentoch otvorte súbor CSV, TSV, SQLite, JSON alebo JSON Lines a potom <strong>Ďalšie akcie so súborom</strong> → <strong>Spracovať dávkovou úlohou</strong>. Pri nahranom zošite Excel vyberte <strong>Spracovať riadky</strong>.",
+      "Dávkovú úlohu v zozname otvorte, ak chcete vidieť jej priebeh a jej položky.",
+      "Aplikácie pre telefón a tablet majú Dávkové úlohy tiež pod Automatizáciami."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "items": [
+      "Potrebujete model, ktorý prácu vykoná: jeden z modelov vašej organizácie, jeden z vášho vlastného plánu modelov alebo lokálny model na počítači pripojenom k Nessie. Pozrite si <models>Lokálne modely</models>.",
+      "Ak je vstupom súbor, najprv ho nahrajte do <documents>Dokumentov</documents>.",
+      "Dávková úloha je vaša. Patrí tímu, ktorý ste zvolili, a vidíte ju a spúšťate ju iba vy."
+    ]
+  },
+  "create": {
+    "title": "Vytvorte dávkovú úlohu",
+    "steps": [
+      "Vyberte <strong>Nová dávková úloha</strong>.",
+      "Zadajte <strong>Názov</strong> a <strong>Cieľ</strong>.",
+      "V časti <strong>Spoločné pokyny</strong> napíšte, čo robiť s každou položkou, ako má výsledok vyzerať a ako zaznamenať, že sa nič nenašlo.",
+      "Vyberte spracovateľa, vstup, výstup a, ak chcete, agenta, ktorý prácu potom prevezme.",
+      "Vyberte <strong>Vytvoriť dávkovú úlohu</strong>. Uloží sa ako <strong>Koncept</strong>; nič sa nespustí, kým ju nespustíte."
+    ],
+    "after": [
+      "Kým je dávková úloha nedokončená, otvorte na jej stránke <strong>Upraviť dávkovú úlohu</strong> a zmeňte ju. Zmeny sa ukladajú hneď, ako ich urobíte. Počas behu položky sa upravovať nedá a vstupný súbor je po vytvorení položiek pevne daný."
+    ]
+  },
+  "processor": {
+    "title": "Vyberte, kto spracuje každú položku",
+    "terms": [
+      {
+        "term": "Model spracovateľa",
+        "meaning": "Model, ktorý prechádza položky. Lokálny model nikdy neprejde na model v cloude."
+      },
+      {
+        "term": "Výskumné nástroje",
+        "meaning": "<strong>Bez webového výskumu</strong> alebo <strong>Vyhľadávanie nastavené pre spracovateľa</strong>. Lokálny model potrebuje na svojom počítači nastavené vyhľadávanie Ollama; bez neho sa úloha zastaví a povie to."
+      },
+      {
+        "term": "Paralelné požiadavky naprieč dávkovými úlohami",
+        "meaning": "Každá dávková úloha spracúva jednu položku naraz. Toto obmedzuje, koľko dávkových úloh používa rovnakého spracovateľa naraz. Predvolená hodnota je 1."
+      },
+      {
+        "term": "Najväčší počet pokusov na položku",
+        "meaning": "Koľkokrát sa zlyhaná položka skúsi, kým sa úloha zastaví. Predvolená hodnota je 3 a najviac je 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Vyberte vstup",
+    "text": [
+      "Vyberte súbor v časti <strong>Vstupný súbor</strong>, alebo to nechajte prázdne a položky pridajte sami. Úloha použije verziu, ktorú ste vybrali, aj keď sa súbor neskôr upraví."
+    ],
+    "terms": [
+      {
+        "term": "Formát súboru",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON alebo JSON Lines. Nessie to vyplní zo súboru; zmeňte to, ak uhádla zle."
+      },
+      {
+        "term": "Hárok, Tabuľka a cesta k záznamom",
+        "meaning": "Kde sú záznamy: <strong>Hárok</strong> v zošite, <strong>Tabuľka</strong> v SQLite (povinné) alebo <strong>Cesta k záznamom</strong> v JSON. Cestu k záznamom nechajte prázdnu, ak je súbor zoznam na najvyššej úrovni."
+      },
+      {
+        "term": "Riadok hlavičky, Prvý riadok a Posledný riadok",
+        "meaning": "Riadok s názvami polí, zvyčajne 1, a rozsah, ktorý sa spracuje. Prvý a posledný riadok nechajte prázdne, ak chcete spracovať všetko."
+      },
+      {
+        "term": "Kľúčové pole",
+        "meaning": "Nepovinné. Pole, ktoré identifikuje každý záznam, napríklad company_id."
+      },
+      {
+        "term": "Vstupné polia",
+        "meaning": "Ktoré polia dostane každá položka, po jednom na riadok v tvare <code>názov = zdrojové pole alebo číslo stĺpca</code>. Ak necháte prázdne, zahrnú sa všetky."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Pridajte položky sami",
+    "steps": [
+      "Vytvorte dávkovú úlohu bez vstupného súboru.",
+      "Na jej stránke vyberte <strong>Pridať položku</strong>, kým je ešte koncept.",
+      "Napíšte <strong>Pokyny k položke</strong>. Nastavte <strong>Typ vstupu</strong> na Text alebo JSON a vyplňte <strong>Vstupné údaje</strong>, ak ich položka potrebuje.",
+      "Ak položka nadväzuje na predchádzajúce, vyberte ich v časti <strong>Pridať predpoklad</strong>. Ich výsledky sa odovzdajú tejto položke.",
+      "Vyberte <strong>Pridať položku</strong>. Položky sa spúšťajú v zobrazenom poradí."
+    ]
+  },
+  "output": {
+    "title": "Vyberte, kam výsledky pôjdu",
+    "text": [
+      "Každý výsledok sa uchováva v dávkovej úlohe. <strong>Uložiť výsledky ako</strong> rozhoduje, či Nessie zapíše aj súbor."
+    ],
+    "terms": [
+      {
+        "term": "Výsledky v tejto dávkovej úlohe",
+        "meaning": "Žiadny súbor. Otvorte každú položku a prečítajte si jej výsledok."
+      },
+      {
+        "term": "Súbory v Dokumentoch",
+        "meaning": "Súbor <strong>Text</strong> alebo <strong>JSON Lines</strong> vo <strong>Výstupnom priečinku</strong>, ktorý vyberiete."
+      },
+      {
+        "term": "Nový spreadsheet Excel",
+        "meaning": "Nový zošit vo výstupnom priečinku. V časti <strong>Stĺpce výsledkov</strong> napíšte jeden stĺpec na riadok v tvare <code>názov stĺpca = pole výsledku</code>; model musí vrátiť tieto polia."
+      },
+      {
+        "term": "Zachovať pôvodné stĺpce",
+        "meaning": "Skopíruje každý riadok vstupu Excel do nového zošita a pridá stĺpec Stav výskumu a vaše stĺpce výsledkov. Vyžaduje hárok a riadok hlavičky. Ostatné hárky, formátovanie a vzorce sa nekopírujú a váš súbor sa nemení."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Odovzdajte výsledky agentovi",
+    "steps": [
+      "V časti <strong>Príjemca (nepovinné)</strong> vyberte <strong>Agent príjemcu</strong>.",
+      "Vyberte <strong>Konverzáciu príjemcu</strong>, v ktorej má pokračovať.",
+      "Napíšte <strong>Pokyny pre príjemcu</strong>. Keď úloha skončí, agent dostane výsledky spolu s nimi."
+    ],
+    "after": [
+      "Stránka úlohy zobrazuje doručenie ako <strong>Neodoslané</strong>, <strong>Čakajúce</strong>, <strong>Doručené</strong> alebo <strong>Blokované</strong>. Ak je blokované, skontrolujte konverzáciu a vyberte <strong>Opakovať doručenie</strong>. Dokončené položky sa znova nespúšťajú. Samotná účasť v konverzácii agentovi nedáva právo zdieľať tam údaje, ktoré ostatní nemusia vidieť."
+    ]
+  },
+  "run": {
+    "title": "Spustite, pozastavte a zrušte",
+    "steps": [
+      "Vyberte <strong>Spustiť spracovanie</strong>. Najprv sa súbor naimportuje a potom sa položky spúšťajú jedna po druhej.",
+      "Sledujte počet dokončených položiek. <strong>Otvoriť aktuálnu položku</strong> zobrazí položku, ktorá práve beží, a <strong>Obnoviť</strong> načíta najnovší stav.",
+      "Ak sa chcete na chvíľu zastaviť, vyberte <strong>Pozastaviť dávkovú úlohu</strong>. Aktuálna položka sa zastaví a potom úloha čaká. <strong>Obnoviť dávkovú úlohu</strong> pokračuje a zachová dokončené výsledky.",
+      "Ak chcete zastaviť natrvalo, vyberte <strong>Zrušiť dávkovú úlohu</strong>. Zrušenú úlohu nemožno obnoviť."
+    ],
+    "after": [
+      "Keď skončí, <strong>Otvoriť uložený výstup</strong> otvorí súbor a <strong>Otvoriť vstupný súbor</strong> a <strong>Otvoriť konverzáciu príjemcu</strong> vás zavedú k ostatným dvom koncom."
+    ]
+  },
+  "items": {
+    "title": "Opakujte alebo preskočte položku",
+    "steps": [
+      "Otvorte položku v tabuľke <strong>Položky</strong>. Zobrazí stav, dôvod, počet pokusov, vstup a výsledok, ak nejaký je.",
+      "Ak zlyhala alebo čaká na predpoklad, vyberte <strong>Opakovať položku</strong> alebo <strong>Preskočiť položku</strong>. Opakovať alebo preskočiť sa dá iba najbližšia nedokončená položka.",
+      "Po preskočení je úloha pozastavená. Vyberte <strong>Obnoviť dávkovú úlohu</strong>."
+    ],
+    "after": [
+      "Pokyny, vstup a predpoklady položky, ktorá nebola dokončená, môžete upraviť. Položka, ktorej predpoklad bol preskočený, zostane blokovaná, kým nezmeníte jej predpoklady."
+    ]
+  },
+  "attention": {
+    "title": "Keď úloha vyžaduje pozornosť",
+    "text": [
+      "Stránka úlohy zobrazuje dôvod. Opravte ho a potom obnovte úlohu alebo zopakujte položku."
+    ],
+    "terms": [
+      {
+        "term": "Spracovateľ",
+        "meaning": "Je offline, pozastavený alebo bez voľných miest; jeho pripojenie alebo oprávnenie sa zmenilo; alebo nedokázal položku dokončiť. Spustite alebo obnovte počítač, znova pripojte model alebo predplatné, alebo vyberte spracovateľa znova. Lokálny spracovateľ, ktorý je offline viac ako 30 minút, vyvolá upozornenie."
+      },
+      {
+        "term": "Zariadenie nevie potvrdiť, že generovanie sa zastavilo",
+        "meaning": "Uvoľnite obsadené miesto na tom počítači skôr, než sa tam spustí čokoľvek iné."
+      },
+      {
+        "term": "Táto položka sa nezmestí do kontextu vybraného modelu",
+        "meaning": "Vyberte menej polí alebo model s väčším kontextom. Nessie vstup neskracuje."
+      },
+      {
+        "term": "Model zopakoval tie isté kroky alebo požiadal o nástroj, ktorý nemôže použiť",
+        "meaning": "Skontrolujte pokyny a nastavenie výskumu, potom položku zopakujte alebo preskočte."
+      },
+      {
+        "term": "Výsledok poslednej požiadavky sa stratil",
+        "meaning": "Model mohol prácu už vykonať. Opakujte len vtedy, ak je bezpečné položku spustiť znova."
+      },
+      {
+        "term": "Táto položka dosiahla limit pokusov",
+        "meaning": "Prečítajte si položku a potom ju zopakujte alebo preskočte."
+      },
+      {
+        "term": "Vyhľadávanie Ollama",
+        "meaning": "Nastavte ho na počítači alebo nahraďte odmietnutý prihlasovací údaj. Ak je kvóta vyčerpaná, počkajte na jej obnovenie. Ak je odpoveď príliš veľká, položte užšiu otázku."
+      },
+      {
+        "term": "Výsledok nezodpovedá spreadsheetu",
+        "meaning": "Výsledok nie je platný JSON, chýba mapované pole alebo hodnota je príliš dlhá pre bunku Excel. Zmeňte pokyny alebo mapovanie, prípadne uložte ako JSON Lines, a potom zopakujte."
+      },
+      {
+        "term": "Vstup alebo výstup nie je dostupný alebo sa zmenil",
+        "meaning": "Obnovte svoj prístup alebo súbor. Ak sa samotný súbor zmenil, vytvorte novú úlohu z verzie, ktorú chcete. Ak výstupný priečinok neexistuje, vyberte iný."
+      },
+      {
+        "term": "Príjemcu sa nepodarilo kontaktovať",
+        "meaning": "Výsledky sú uložené. Skontrolujte konverzáciu agenta a jeho oprávnenie čítať ich, potom opakujte doručenie."
+      },
+      {
+        "term": "Váš prístup potrebuje znovu autorizovať",
+        "meaning": "Obnovte svoj prístup k organizácii a k vstupu, potom opakujte."
+      },
+      {
+        "term": "Požiadajte správcu, aby túto úlohu skontroloval",
+        "meaning": "Záznam alebo oprávnenie sa nedalo overiť. Musí sa na to pozrieť správca organizácie."
+      }
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Stav úlohy",
+        "meaning": "<strong>Koncept</strong>, <strong>Importuje sa</strong>, <strong>Pripravené</strong>, <strong>Spracováva sa</strong>, <strong>Čaká sa</strong> (na kapacitu alebo počítač), <strong>Pozastavené</strong>, <strong>Vyžaduje pozornosť</strong>, <strong>Dokončené</strong> alebo <strong>Zrušený</strong>."
+      },
+      {
+        "term": "Stav položky",
+        "meaning": "<strong>Čakajúce</strong>, <strong>Spracováva sa</strong>, <strong>Dokončené</strong>, <strong>Zlyhané</strong>, <strong>Preskočené</strong> alebo <strong>Čaká na predpoklad</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Dočasné čakanie na počítač alebo voľné miesto nespotrebúva pokusy.",
+      "Ciele výdavkov nikdy nezastavia ďalšiu položku ani nevymenia model. Spotreba sa stále zaznamenáva a poskytovateľ bez zostávajúceho kreditu nemôže odpovedať.",
+      "Pre pevnú sériu rôznych krokov použite <workflows>workflow</workflows>."
+    ]
+  }
+}

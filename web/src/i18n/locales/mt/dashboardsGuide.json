@@ -173,5 +173,30 @@
     "after": [
       "In-nies biss bil-permess biex iħassru d-dashboard jaraw din l-azzjoni. It-tħassir ineħħi b’mod permanenti d-dashboard, il-konverżazzjoni kondiviża tiegħu u l-aġġornamenti skedati tiegħu."
     ]
+  },
+  "dataSources": {
+    "title": "Minn fejn ejja d-dejta tad-dashboard",
+    "text": [
+      "Widget jaqra minn sors. Hemm tliet tipi ta' dejta li dashboard jista' juża."
+    ],
+    "items": [
+      "It-tickets tal-proġett innifsu. Staqsi lil Dashboard Designer; ma jeħtieġ l-ebda konnessjoni jew token.",
+      "Servizz konness, miqri permezz ta' HTTPS. Jista' jerġa' jitgħabba skont skeda.",
+      "Fajl li tqiegħed fil-konverżazzjoni. Huwa importazzjoni statika: juri l-fajl kif kien, u ma jerġax jitgħabba."
+    ],
+    "after": [
+      "Jekk iżżid widget int stess u ma jkun hemm xejn x'tagħżel, il-panew jgħid <strong>Għadhom ma hemm l-ebda sors konness</strong>. Staqsi lil Dashboard Designer biex joħloq sors, jew agħżel <strong>Iftaħ Apps u konnessjonijiet</strong> biex <connections>tgħaqqad app</connections> l-ewwel.",
+      "Meta dashboard jinfetaħ ma' konverżazzjoni, <strong>Noti tas-sorsi</strong> taħtu telenka kull sors li tista' tara u timmarkah bħala <strong>Sors HTTPS</strong> jew <strong>importazzjoni statika</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Ibdel l-isem ta' dashboard",
+    "steps": [
+      "Iftaħ id-dashboard u agħżel l-isem tiegħu fuq nett.",
+      "Ikteb l-isem il-ġdid u agħfas Enter. Escape iżomm l-isem il-qadim. Fl-apps tat-telefon u tat-tablet, agħżel <strong>Ibdel l-isem tad-dashboard</strong> fil-menu fuq il-lemin."
+    ],
+    "after": [
+      "Tibdil ta' isem huwa għall-persuna li ħolqot id-dashboard u għas-sidien u l-amministraturi tal-organizzazzjoni. Dashboards ta' proġett arkivjat ma jistgħux jiġu rinominati."
+    ]
   }
 }

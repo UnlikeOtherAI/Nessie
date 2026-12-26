@@ -1,0 +1,59 @@
+{
+  "goal": {
+    "title": "Qué vas a hacer",
+    "text": [
+      "Harás que un agente publique cada mañana laborable un resumen breve en el canal #cocina de una cafetería. Al final tendrás un horario que has probado una vez, y sabrás dónde aparecen listadas sus ejecuciones."
+    ],
+    "items": [
+      "Tener un agente que ya esté en un canal. Este tutorial usa Redactor de menús en #cocina, de <firstAgent>Crea tu primer agente</firstAgent>.",
+      "Ser propietario o administrador de la organización. Lo necesitas para ejecutar el horario a mano desde la página del agente. Consulta <roles>niveles de acceso</roles>."
+    ]
+  },
+  "ask": {
+    "title": "1. Pide el horario",
+    "steps": [
+      "Abre el canal #cocina y envía un mensaje normal, por ejemplo: «Nos queda poca albahaca. ¿Quién puede pedir más?». El resumen ya tiene algo que informar.",
+      "Escribe @, elige Redactor de menús de la lista y añade: «Cada día laborable a las 8:00, publica aquí un resumen breve de lo que se escribió en este canal desde el último día laborable, y enumera cualquier pregunta que nadie haya contestado. Llama al horario Resumen de cocina.» Pulsa <strong>Enviar mensaje</strong>.",
+      "Lee la respuesta. Redactor de menús indica que el horario está guardado y cuándo se ejecuta la próxima vez. Si pregunta algo, como tu zona horaria, contéstale."
+    ],
+    "after": [
+      "Como lo has pedido tú, el horario es privado para ti: se ejecuta con tu acceso, y solo tú lo ves y lo puedes cambiar."
+    ]
+  },
+  "review": {
+    "title": "2. Comprueba qué se ha guardado",
+    "steps": [
+      "Abre <strong>Admin</strong>, después <strong>Agentes</strong>, elige <strong>Compartidos</strong> y selecciona Redactor de menús. Se abre su página.",
+      "Elige <strong>Activadores</strong>. Aparece un activador llamado Resumen de cocina.",
+      "Pulsa su nombre. La página del activador muestra cuándo se ejecuta y su <strong>Próxima ejecución</strong>, que debería ser las 8:00 del siguiente día laborable."
+    ]
+  },
+  "test": {
+    "title": "3. Ejecútalo una vez",
+    "steps": [
+      "En la página del activador, pulsa <strong>Ejecutar ahora</strong>. Una línea bajo <strong>Entregas recientes</strong> muestra el intento, y <strong>Entregado</strong> significa que Redactor de menús ha empezado a trabajar.",
+      "Vuelve a #cocina y espera la publicación. Debería mencionar la pregunta sobre la albahaca como sin contestar."
+    ],
+    "after": [
+      "Cada ejecución posterior se añade a <strong>Entregas recientes</strong> en la misma página."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que funciona",
+    "text": [
+      "El horario funciona cuando <strong>Entregas recientes</strong> muestra tu ejecución de prueba y el resumen está en #cocina. Si no es así, revisa estos puntos."
+    ],
+    "items": [
+      "La entrega dice <strong>Fallido</strong> u <strong>Omitido</strong>. Lee el motivo que aparece junto a ella. Consulta <history>por qué un activador se ejecutó o no</history>.",
+      "No existe el activador Resumen de cocina. Redactor de menús no guardó el horario. Envía de nuevo la petición con el día, la hora y lo que debe publicar. Consulta <conversation>horario desde una conversación</conversation>."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<manage>Pausa, cambia o elimina el activador</manage>. Ponlo en pausa ahora si lo creaste solo para probar esto.",
+      "<types>Mira qué más puede despertar a un agente</types>.",
+      "<approvals>Haz que un agente pida permiso antes de actuar</approvals>."
+    ]
+  }
+}

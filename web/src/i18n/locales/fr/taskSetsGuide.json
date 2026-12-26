@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "À quoi servent les tâches par lots",
+    "text": [
+      "Une tâche par lots traite une liste un élément à la fois : rechercher chaque entreprise dans une spreadsheet, ou résumer chaque fiche d’un fichier. Un même modèle effectue le même travail pour chaque élément, et Nessie conserve chaque résultat.",
+      "Le menu appelle cette fonction <strong>Tâches par lots</strong>. Ses pages appellent chaque tâche un ensemble de tâches. C’est la même chose."
+    ]
+  },
+  "where": {
+    "title": "Où les trouver",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Tâches par lots</strong> → <strong>Nouvel ensemble de tâches</strong>.",
+      "Dans Documents, ouvrez un fichier CSV, TSV, SQLite, JSON ou JSON Lines, puis <strong>Plus d’actions sur le fichier</strong> → <strong>Traiter avec Batch Job</strong>. Sur un classeur Excel importé, choisissez <strong>Traiter les lignes</strong>.",
+      "Ouvrez un ensemble de tâches dans la liste pour voir sa progression et ses éléments.",
+      "Les applications pour téléphone et tablette ont aussi les Tâches par lots sous Automatisations."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Il vous faut un modèle pour faire le travail : un des modèles de votre organisation, un de votre propre forfait de modèles, ou un modèle local sur un ordinateur connecté à Nessie. Voir <models>Modèles locaux</models>.",
+      "Pour un fichier en entrée, importez-le d’abord dans <documents>Documents</documents>.",
+      "Un ensemble de tâches vous appartient. Il appartient à l’équipe que vous avez sélectionnée, et vous seul pouvez le voir et le lancer."
+    ]
+  },
+  "create": {
+    "title": "Créer un ensemble de tâches",
+    "steps": [
+      "Choisissez <strong>Nouvel ensemble de tâches</strong>.",
+      "Donnez-lui un <strong>Nom</strong> et un <strong>Objectif</strong>.",
+      "Sous <strong>Consignes partagées</strong>, indiquez ce qu’il faut faire pour chaque élément, à quoi doit ressembler le résultat et comment noter que rien n’a été trouvé.",
+      "Choisissez le processeur, l’entrée, la sortie et, si vous le souhaitez, un agent qui prendra le relais ensuite.",
+      "Choisissez <strong>Créer un ensemble de tâches</strong>. Il est enregistré comme <strong>Brouillon</strong> ; rien ne se lance tant que vous ne le démarrez pas."
+    ],
+    "after": [
+      "Tant qu’un ensemble de tâches n’est pas terminé, ouvrez <strong>Modifier l'ensemble de tâches</strong> sur sa page pour le changer. Les modifications sont enregistrées au fur et à mesure. Vous ne pouvez pas modifier pendant qu’un élément s’exécute, et le fichier d’entrée est figé dès que l’ensemble contient des éléments."
+    ]
+  },
+  "processor": {
+    "title": "Choisir qui traite chaque élément",
+    "terms": [
+      {
+        "term": "Modèle du processeur",
+        "meaning": "Le modèle qui traite les éléments. Un modèle local ne bascule jamais vers un modèle en nuage."
+      },
+      {
+        "term": "Outils de recherche",
+        "meaning": "<strong>Aucune recherche sur le Web</strong>, ou <strong>Recherche configurée du processeur</strong>. Un modèle local a besoin de la recherche Ollama configurée sur son ordinateur ; sans elle, la tâche s’arrête et l’indique."
+      },
+      {
+        "term": "Requêtes parallèles entre ensembles de tâches",
+        "meaning": "Chaque ensemble de tâches traite un élément à la fois. Cela limite le nombre d’ensembles qui utilisent le même processeur en même temps. La valeur par défaut est 1."
+      },
+      {
+        "term": "Tentatives maximales par élément",
+        "meaning": "Nombre de fois qu’un élément en échec est retenté avant que l’ensemble s’arrête. La valeur par défaut est 3 et le maximum est 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Choisir l’entrée",
+    "text": [
+      "Choisissez un fichier sous <strong>Fichier d'entrée</strong>, ou laissez ce champ vide et ajoutez les éléments vous-même. L’ensemble utilise la version que vous avez choisie, même si le fichier est modifié ensuite."
+    ],
+    "terms": [
+      {
+        "term": "Format du fichier",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON ou JSON Lines. Nessie le remplit à partir du fichier ; changez-le s’il s’est trompé."
+      },
+      {
+        "term": "Feuille, Tableau et Chemin d'enregistrement",
+        "meaning": "Où se trouvent les enregistrements : la <strong>Feuille</strong> dans un classeur, le <strong>Tableau</strong> dans SQLite (obligatoire), ou le <strong>Chemin d'enregistrement</strong> en JSON. Laissez le chemin d'enregistrement vide si le fichier est une liste au premier niveau."
+      },
+      {
+        "term": "Ligne d’en-tête, Première ligne et Dernière ligne",
+        "meaning": "La ligne qui contient les noms des champs, en général 1, et la plage à traiter. Laissez la première et la dernière ligne vides pour tout traiter."
+      },
+      {
+        "term": "Champ clé",
+        "meaning": "Facultatif. Un champ qui identifie chaque enregistrement, comme company_id."
+      },
+      {
+        "term": "Champs d’entrée",
+        "meaning": "Les champs que reçoit chaque élément, un par ligne, sous la forme <code>nom = champ source ou numéro de colonne</code>. Laissez vide pour tout inclure."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Ajouter les éléments vous-même",
+    "steps": [
+      "Créez l’ensemble de tâches sans fichier d’entrée.",
+      "Sur sa page, choisissez <strong>Ajouter un article</strong> tant qu’il est encore un brouillon.",
+      "Rédigez les <strong>Instructions pour l'article</strong>. Réglez <strong>Type d'entrée</strong> sur Texte ou JSON et remplissez <strong>Données d'entrée</strong> si l’élément en a besoin.",
+      "Si l’élément s’appuie sur des éléments précédents, choisissez-les sous <strong>Ajouter un prérequis</strong>. Leurs résultats sont transmis à cet élément.",
+      "Choisissez <strong>Ajouter un article</strong>. Les éléments s’exécutent dans l’ordre affiché."
+    ]
+  },
+  "output": {
+    "title": "Choisir où vont les résultats",
+    "text": [
+      "Chaque résultat est conservé dans l’ensemble de tâches. <strong>Enregistrer les résultats sous</strong> détermine si Nessie écrit aussi un fichier."
+    ],
+    "terms": [
+      {
+        "term": "Résultats dans cet ensemble de tâches",
+        "meaning": "Aucun fichier. Ouvrez chaque élément pour lire son résultat."
+      },
+      {
+        "term": "Fichiers dans Documents",
+        "meaning": "Un fichier <strong>Texte</strong> ou <strong>Lignes JSON</strong> dans le <strong>Dossier de destination</strong> que vous choisissez."
+      },
+      {
+        "term": "Une nouvelle feuille de calcul Excel",
+        "meaning": "Un nouveau classeur dans le dossier de destination. Sous <strong>Colonnes de résultats</strong>, écrivez une colonne par ligne sous la forme <code>nom de colonne = champ de résultat</code> ; le modèle doit renvoyer ces champs."
+      },
+      {
+        "term": "Conserver les colonnes d’origine",
+        "meaning": "Copie chaque ligne d’une entrée Excel dans le nouveau classeur et ajoute une colonne Statut de la recherche ainsi que vos colonnes de résultats. Il faut une feuille et une ligne d’en-tête. Les autres feuilles, la mise en forme et les formules ne sont pas copiées, et votre fichier n’est pas modifié."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Transmettre les résultats à un agent",
+    "steps": [
+      "Sous <strong>Récepteur (facultatif)</strong>, choisissez un <strong>Agent récepteur</strong>.",
+      "Choisissez la <strong>Conversation du récepteur</strong> où il doit poursuivre.",
+      "Rédigez les <strong>Instructions du récepteur</strong>. Quand l’ensemble se termine, l’agent reçoit les résultats avec celles-ci."
+    ],
+    "after": [
+      "La page de l’ensemble affiche la livraison comme <strong>Non envoyé</strong>, <strong>En attente</strong>, <strong>Livré</strong> ou <strong>Bloqué</strong>. S’il est bloqué, vérifiez la conversation et choisissez <strong>Réessayer la livraison</strong>. Les éléments terminés ne sont pas relancés. Le fait d’être dans une conversation ne permet pas, à lui seul, à un agent d’y partager des données que les autres pourraient ne pas voir."
+    ]
+  },
+  "run": {
+    "title": "Démarrer, suspendre et annuler",
+    "steps": [
+      "Choisissez <strong>Démarrer le traitement</strong>. Un fichier est d’abord importé, puis les éléments s’exécutent un par un.",
+      "Suivez le nombre d’éléments terminés. <strong>Ouvrir l'élément actuel</strong> affiche celui qui s’exécute, et <strong>Actualiser</strong> lit l’état le plus récent.",
+      "Pour arrêter un moment, choisissez <strong>Suspendre l'ensemble de tâches</strong>. L’élément en cours s’arrête, puis l’ensemble attend. <strong>Reprendre l'ensemble des tâches</strong> reprend le travail et conserve les résultats terminés.",
+      "Pour arrêter définitivement, choisissez <strong>Annuler l'ensemble de tâches</strong>. Un ensemble annulé ne peut pas être repris."
+    ],
+    "after": [
+      "Une fois terminé, <strong>Ouvrir la sortie enregistrée</strong> ouvre le fichier, et <strong>Ouvrir le fichier d'entrée</strong> et <strong>Conversation avec le récepteur ouvert</strong> vous mènent aux deux autres extrémités."
+    ]
+  },
+  "items": {
+    "title": "Réessayer ou passer un élément",
+    "steps": [
+      "Ouvrez l’élément dans le tableau <strong>Éléments</strong>. Il affiche le statut, la raison, le nombre de tentatives, l’entrée et le résultat éventuel.",
+      "S’il a échoué ou s’il attend un prérequis, choisissez <strong>Réessayer l'élément</strong> ou <strong>Passer l'élément</strong>. Seul l’élément non terminé suivant peut être réessayé ou passé.",
+      "Après un passage, l’ensemble est suspendu. Choisissez <strong>Reprendre l'ensemble des tâches</strong>."
+    ],
+    "after": [
+      "Vous pouvez modifier les instructions, l’entrée et les prérequis d’un élément non terminé. Un élément dont le prérequis a été passé reste bloqué tant que vous ne changez pas ses prérequis."
+    ]
+  },
+  "attention": {
+    "title": "Quand un ensemble demande de l’attention",
+    "text": [
+      "La page de l’ensemble indique la raison. Corrigez-la, puis reprenez l’ensemble ou réessayez l’élément."
+    ],
+    "terms": [
+      {
+        "term": "Le processeur",
+        "meaning": "Il est hors ligne, suspendu ou sans créneau libre ; sa connexion ou son autorisation a changé ; ou il n’a pas pu terminer l’élément. Démarrez ou reprenez l’ordinateur, reconnectez le modèle ou l’abonnement, ou sélectionnez à nouveau le processeur. Un processeur local hors ligne depuis plus de 30 minutes déclenche une alerte."
+      },
+      {
+        "term": "L’appareil ne peut pas confirmer que la génération s’est arrêtée",
+        "meaning": "Libérez d’abord le créneau occupé sur cet ordinateur avant que quoi que ce soit d’autre s’y exécute."
+      },
+      {
+        "term": "Cet élément ne tient pas dans le contexte du modèle choisi",
+        "meaning": "Sélectionnez moins de champs ou choisissez un modèle à contexte plus grand. Nessie ne tronque pas l’entrée."
+      },
+      {
+        "term": "Le modèle a répété les mêmes étapes, ou a demandé un outil qu’il ne peut pas utiliser",
+        "meaning": "Relisez les instructions et le réglage de recherche, puis réessayez ou passez l’élément."
+      },
+      {
+        "term": "Le résultat de la dernière requête a été perdu",
+        "meaning": "Le modèle a peut-être déjà fait le travail. Réessayez seulement si relancer l’élément est sans risque."
+      },
+      {
+        "term": "Cet élément a atteint sa limite de tentatives",
+        "meaning": "Relisez l’élément, puis réessayez-le ou passez-le."
+      },
+      {
+        "term": "Recherche Ollama",
+        "meaning": "Configurez-la sur l’ordinateur, ou remplacez un identifiant refusé. Si le quota est épuisé, attendez qu’il soit réinitialisé. Si une réponse est trop volumineuse, posez une question plus ciblée."
+      },
+      {
+        "term": "Le résultat ne correspond pas au spreadsheet",
+        "meaning": "Le résultat n’est pas du JSON valide, un champ associé manque ou une valeur est trop longue pour une cellule Excel. Modifiez les instructions ou l’association, ou enregistrez en Lignes JSON, puis réessayez."
+      },
+      {
+        "term": "L’entrée ou la sortie est indisponible ou a changé",
+        "meaning": "Rétablissez votre accès ou le fichier. Si le fichier lui-même a changé, créez un nouvel ensemble à partir de la version voulue. Si le dossier de destination n’existe plus, choisissez-en un autre."
+      },
+      {
+        "term": "Le récepteur n’a pas pu être joint",
+        "meaning": "Les résultats sont enregistrés. Vérifiez la conversation de l’agent et son autorisation de les lire, puis réessayez la livraison."
+      },
+      {
+        "term": "Votre accès doit être autorisé à nouveau",
+        "meaning": "Rétablissez votre accès à l’organisation et à l’entrée, puis réessayez."
+      },
+      {
+        "term": "Demandez à un administrateur de vérifier cet ensemble",
+        "meaning": "Une fiche ou une autorisation n’a pas pu être vérifiée. Un administrateur de l’organisation doit le consulter."
+      }
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Statut de l’ensemble",
+        "meaning": "<strong>Brouillon</strong>, <strong>Importation</strong>, <strong>Prête</strong>, <strong>En cours de traitement</strong>, <strong>En attente</strong> (de capacité ou d’un ordinateur), <strong>En pause</strong>, <strong>Attention requise</strong>, <strong>Terminé</strong> ou <strong>Annulé</strong>."
+      },
+      {
+        "term": "Statut de l’élément",
+        "meaning": "<strong>En attente</strong>, <strong>En cours de traitement</strong>, <strong>Terminé</strong>, <strong>Échoué</strong>, <strong>Ignoré</strong> ou <strong>En attente d’un prérequis</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Les attentes temporaires, pour un ordinateur ou un créneau libre, n’utilisent pas de tentatives.",
+      "Les objectifs de dépense n’arrêtent jamais l’élément suivant et ne changent pas le modèle. L’utilisation est toujours enregistrée, et un fournisseur sans crédit restant ne peut pas répondre.",
+      "Pour une série fixe d’étapes différentes, utilisez un <workflows>flux de travail</workflows>."
+    ]
+  }
+}

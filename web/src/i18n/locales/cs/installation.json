@@ -10,17 +10,22 @@
     "access": "UOA potřebuje přístup k podepsané konfiguraci a veřejným klíčům API přes HTTPS na veřejné adrese. Pokud má API jen soukromou adresu, otestuj služby jednotlivě a řekni mi, co brání přihlášení."
   },
   "needs": {
-    "heading": "Provozujte Nessie na vlastním počítači",
-    "intro": "Chcete-li připojit počítač ke stávajícímu týmu, <computers>nainstalujte Nessie Computer</computers>. Chcete-li provozovat celou platformu, postupujte podle kroků níže.",
-    "open": "Až budou služby připravené, otevřete na tomto počítači <app>Nessie</app>. Pomocí soukromého instalačního odkazu z API vytvořte první účet vlastníka. Tuto místní instalaci nevystavujte do veřejného internetu.",
+    "heading": "Nainstalujte Nessie na svůj počítač",
+    "intro": "Tím se celá platforma spustí na jednom počítači, pro použití na tomto počítači. Chcete-li místo toho připojit počítač k existujícímu týmu, <computers>nainstalujte Nessie Computer</computers>. Potřebujete:",
+    "open": "Na tomto počítači otevřete <app>Nessie</app>. Chcete-li vytvořit první účet, otevřete jednorázový odkaz pro nastavení, který je zapsán do soukromého logu. Tuto instalaci nenechávejte na veřejném internetu. Log je na adrese:",
     "production": "Nasazení na server",
     "items": [
       "<strong>PostgreSQL s rozšířením <code>pgvector</code>.</strong> Je nezbytné a nelze ho ničím nahradit — migrace spouštějí <code>CREATE EXTENSION vector</code> a vytvářejí sloupce <code>vector(1024)</code>. V produkci se používá <code>pgvector/pgvector:pg17</code>.",
-      "<strong>Node 22 a pnpm.</strong> Každý Dockerfile v <code>infrastructure/docker/</code> vychází z <code>node:22-slim</code> a repozitář připíná správce balíčků v kořenovém <code>package.json</code> (<code>pnpm@10.22.0</code>).",
+      "<strong>Node.js 22 nebo 24 a pnpm.</strong> Každý Dockerfile v <code>infrastructure/docker/</code> staví na <code>node:22-slim</code> a repozitář má správce balíčků připnutý v kořenovém <code>package.json</code> (<code>pnpm@10.22.0</code>).",
       "<strong>Endpoint modelu kompatibilní s OpenAI a jeho přístupový klíč.</strong> Přes něj komunikují agenti i služba pro embeddingy. Viz část „Konfigurace inference“ níže.",
       "<strong>Úložiště objektů kompatibilní se S3</strong> pro každé nasazení kromě místního vývojového. Nahrávání na místní disk je mimo režim <code>local</code> zakázáno a jeho odmítnutí způsobí chybu při startu, nikoli omezený provoz — viz část „Jeden počítač, nebo spravovaný cloud“."
     ],
-    "tooling": "Pro kontejnerové nasazení popsané níže potřebujete Docker a reverzní proxy. Pro cokoli dostupného z internetu také doménu a TLS."
+    "tooling": "Pro kontejnerové nasazení popsané níže potřebujete Docker a reverzní proxy. Pro cokoli dostupného z internetu také doménu a TLS.",
+    "ports": "Porty 5454 a 5455 musí být volné, nebo nastavte <code>NESSIE_API_PORT</code> a <code>NESSIE_ADMIN_PORT</code> na jiné dva volné porty a použijte adresu, kterou skript vypíše. Spouštějte jej jako běžný uživatel, ne jako root, a pokaždé jako stejný uživatel. Použijte čerstvou kopii repozitáře a terminál, který nemá žádné přihlašovací údaje z jiného nasazení. Nepotřebujete účet GitHub ani účet Remember.",
+    "run": "Naklonujte repozitář a spusťte instalační skript. Nainstaluje připnuté balíčky, sestaví Nessie, spustí PostgreSQL v Dockeru, připraví databázi a spustí aplikaci. Terminál nechte otevřený:",
+    "ready": "Počkejte na zprávu, že Nessie je připravena. Pak to zkontrolujte z druhého terminálu. Fungující instalace odpoví <code>\"ready\":true</code>. Kontroluje se Nessie a její databáze, ne žádný model nebo jiná služba, kterou připojíte:",
+    "owner": "Vytvořte účet vlastníka se svou vlastní e-mailovou adresou a heslem, které nepoužíváte nikde jinde. Odkaz ani log nikdy nesdílejte. Pokud odkaz vypršel, aplikaci zastavte a spusťte ji znovu, aby vznikl nový.",
+    "failed": "Pokud se skript zastaví dříve, než bude Nessie připravena, přečtěte si stejný log."
   },
   "components": {
     "heading": "Součásti a jejich vzájemné fungování",
@@ -89,7 +94,8 @@
   "inference": {
     "heading": "Konfigurace inference",
     "chat": "Chat je kompatibilní s OpenAI. Endpoint určuje <code>NESSIE_MODEL_BASE_URL</code>, nosný přístupový token <code>NESSIE_MODEL_API_KEY</code> a adaptér <code>NESSIE_MODEL_PROVIDER</code>. Nessie obsahuje adaptéry pro <code>openai</code>, <code>kimi</code> a <code>deepseek</code>; ostatní služby obslouží obecný konektor kompatibilní s OpenAI. <code>NESSIE_MODEL_NAME</code> nastavuje výchozí model nasazení, ale výběr modelu přímo u jednotlivého agenta má přednost.",
-    "embeddings": "<strong>Embeddingy se směrují samostatně</strong>, protože poskytovatel chatu je nemusí podporovat — například DeepSeek nemá endpoint pro embeddingy. Každé nenastavené pole <code>NESSIE_EMBEDDING_*</code> přebírá hodnotu poskytovatele chatu, takže pokud nasazení žádné z nich nenastaví, embeddingy se vytvářejí přes chatovací endpoint. Pokud chatovací služba embeddingy nepodporuje, nastavte <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> a také segment služby, pokud proxy směruje provoz podle služby. Chybná konfigurace nezpůsobí zřetelnou chybu: vyhledávání ve vzpomínkách a znalostní bázi přejde na lexikální vyhledávání a pokračuje, přičemž zaznamenává <code>kb_search: query embedding failed</code>."
+    "embeddings": "<strong>Embeddingy se směrují samostatně</strong>, protože poskytovatel chatu je nemusí podporovat — například DeepSeek nemá endpoint pro embeddingy. Každé nenastavené pole <code>NESSIE_EMBEDDING_*</code> přebírá hodnotu poskytovatele chatu, takže pokud nasazení žádné z nich nenastaví, embeddingy se vytvářejí přes chatovací endpoint. Pokud chatovací služba embeddingy nepodporuje, nastavte <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> a také segment služby, pokud proxy směruje provoz podle služby. Chybná konfigurace nezpůsobí zřetelnou chybu: vyhledávání ve vzpomínkách a znalostní bázi přejde na lexikální vyhledávání a pokračuje, přičemž zaznamenává <code>kb_search: query embedding failed</code>.",
+    "local": "Instalace na jednom počítači používá Ollama na témže počítači, pokud tyto hodnoty nenastavíte. Viz <local>Dejte agentům model</local>."
   },
   "signIn": {
     "mobileLaunch": "Pokud se potřebujete znovu přihlásit, aplikace otevře přihlašovací obrazovku. Výběrem týmu nahoře změníte tým v celé aplikaci. Když na jednom zařízení změníte motiv nebo režim soustředění, změna se projeví i na ostatních zařízeních, na kterých jste přihlášeni.",
@@ -150,6 +156,52 @@
     "title": "Najděte tým, do kterého vás pozvali",
     "text": [
       "Pokud tým po přihlášení nevidíte, ověřte, že jste použili pozvaný účet, a znovu otevřete původní pozvánku. Pokud se stále nemůžete dostat dovnitř, požádejte osobu, která vás pozvala, aby zkontrolovala adresu a váš přístup k týmu."
+    ]
+  },
+  "choose": {
+    "title": "Vyberte, jak Nessie spustit",
+    "terms": [
+      {
+        "term": "Nessie Cloud",
+        "meaning": "Provozujeme ji my a přihlašujete se z prohlížeče. Začněte s <cloud>Začínáme s Nessie Cloud</cloud>."
+      },
+      {
+        "term": "Jeden počítač, který vlastníte",
+        "meaning": "Celá platforma na počítači s Linuxem nebo macOS, pro použití na tomto počítači. Viz <local>Instalace Nessie na váš počítač</local>."
+      },
+      {
+        "term": "Server pro váš tým",
+        "meaning": "Provozujete ji na své vlastní infrastruktuře s jednotným přihlášením, vlastní doménou a objektovým úložištěm. Viz <server>Nasazení na server</server>."
+      },
+      {
+        "term": "Jen připojit počítač",
+        "meaning": "Váš tým už Nessie má a chcete, aby její agenti pracovali na vašem počítači. <computers>Nainstalujte Nessie Computer</computers>."
+      }
+    ],
+    "after": [
+      "Pokud Nessie provozujete sami, nastavují podmínky <licence>Nessie Source License</licence>: dostanete všechny funkce s libovolným počtem lidí a agentů, platíte za vlastní hosting a za připojené služby a některé organizace potřebují placenou licenci."
+    ]
+  },
+  "localModel": {
+    "title": "Dejte agentům model",
+    "text": [
+      "Nessie se spustí a účet vlastníka můžete vytvořit i bez modelu, ale agenti pro odpovědi model potřebují. Ve výchozím nastavení místní instalace používá <ollama>Ollama</ollama> na témže počítači, na této adrese:"
+    ],
+    "steps": [
+      "Nainstalujte a spusťte Ollama.",
+      "V jiném terminálu stáhněte chatovací model a model pro vektory. Instalační skript je nestahuje."
+    ],
+    "after": [
+      "Chcete-li použít jiného poskytovatele, nastavte před spuštěním Nessie <code>NESSIE_MODEL_PROVIDER</code>, <code>NESSIE_MODEL_BASE_URL</code>, <code>NESSIE_MODEL_NAME</code> a <code>NESSIE_MODEL_API_KEY</code>. Model pro vektory musí vracet 1 024 čísel. Viz <inference>Nastavení inference</inference>."
+    ]
+  },
+  "localCare": {
+    "title": "Zastavení, restart a záloha",
+    "text": [
+      "Nessie zastavíte stiskem Ctrl+C v prvním terminálu. Chcete-li ji znovu spustit, spusťte z kopie repozitáře tento příkaz:"
+    ],
+    "after": [
+      "Před aktualizací zálohujte dvě věci najednou: databázi, která je v samostatném svazku Dockeru, a celou složku <code>~/.nessie/self-host</code>, která obsahuje vaše nahrané soubory a klíče, jimiž se odemykají chráněná data. Zálohy uchovávejte v soukromí. Pokud svazek odstraníte nebo klíče ztratíte, data nemusí jít obnovit."
     ]
   }
 }

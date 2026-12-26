@@ -2,7 +2,7 @@
   "what": {
     "heading": "Mis on API",
     "oneApi": "Nessie HTTP API tagastab JSON-i. Kasuta siin kirjeldatud marsruute ja päringuvorminguid integratsioonides, mis logivad sisse inimesena.",
-    "versioning": "Siin kirjeldatud HTTP-marsruudid kasutavad <code>/api</code>-t ilma versioonisegmendita. Kaug-MCP kliendid kasutavad <code>POST /mcp</code>-i ja selle avastusdokumente."
+    "versioning": "Enamik marsruute asub <code>/api/v1/</code> all, millele järgneb jaotise nimi, näiteks <code>tasks</code> või <code>knowledge</code>. Sisselogimine, tervisekontrollid ja väliste teenuste vastuvõtjad asuvad <code>/api</code> all ilma versioonilõiguta. Kauged MCP kliendid kasutavad <code>POST /mcp</code> ja selle avastamisdokumente."
   },
   "baseUrl": {
     "heading": "Baas-URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Autentimine",
     "intro": "Iga päring, mis jääb väikese hulga tahtlikult avalike marsruutide välja, kannab standardses päises juurdepääsutokenit:",
-    "token": "API väljastab pärast sisselogimist lühikese kehtivusajaga seansimärgi. Kasuta seda kandetunnusena ja uuenda seanssi vajaduse korral. Nessie <strong>Access keys</strong> talletab tööriistade ja integratsioonide saladusi. HTTP API kasutamiseks järgi allolevat sisselogimisvoogu.",
+    "token": "API annab pärast sisselogimist lühiajalise seansitõendi. Kasuta seda tõendit kandja-volitusena ja uuenda seanssi vajadusel. Isiklikku API võtit ei ole: programm, mis tegutseb sinu nimel, logib sisse sinu nimel. Nessie lehel <strong>Access keys</strong> on volitused, mida agendid ja tööriistad kasutavad teiste teenustega ühendumiseks. See ei loo võtmeid sellele API-le. Sündmuste saatmine veebikonksu kaudu sisse kasutab oma võtmeid, mida kirjeldatakse jaotises <hooks>Sündmuste saatmine Nessiesse</hooks>.",
     "getting": {
       "heading": "Tokeni hankimine",
       "session": "<code>POST /api/auth/session</code> loob seansi. See vastab juurdepääsutokeni ja kutsuja identiteediga ning seab taastamistokeni eraldi HTTP-only küpsisena.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Muud volitused, mis ei ole seansi tokenid",
-      "body": "Eksisteerib kaks muud kandjavolitust ja kumbki ei ole üldotstarbeline võti. Häälseadme volitust aktsepteeritakse ainult häälkõnede marsruutidel; agendi juurdepääsuvolitust aktsepteeritakse ainult MCP lõpp-punktil. Kui esitad kumbagi mujal, keeldutakse sellest koodiga <code>403</code>, mis nimetab volituse, ega proovita uuesti nõrgema seansina — vaata, kuidas agendi volitus välja antakse, <mcp>MCP ja ühendatud tööriistad</mcp>."
+      "body": "Häälseadme volitused ja agendi juurdepääsu volitused on samuti kandja-volitused ja kumbki ei ole üldotstarbeline võti. Häälseadme volitust võetakse vastu ainult häälkõnede marsruutidel; agendi juurdepääsu volitust ainult MCP lõpp-punktis. Kumbagi mujal esitamine lükatakse tagasi veaga <code>403</code>, mis nimetab volituse, ega proovita uuesti nõrgema seansina. Vaata <mcp>MCP ja ühendatud tööriistad</mcp>, kuidas agendi volitus välja antakse. Veebikonksudel on oma võtmed, mis töötavad ainult <hooks>nende vastuvõtuaadressidel</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Perekond",
       "prefix": "Eesliide",
-      "covers": "Mida see katab"
+      "covers": "Mida see katab",
+      "who": "Kes seda kutsuda võib"
     },
     "rows": {
       "agents": {
         "covers": "Agentide määratlused, nende kanalisidumised, vestlused, tegevusnimekirjad ja olek.",
-        "family": "Agendid"
+        "family": "Agendid",
+        "who": "Liikmed, agentidele, keda näevad. Muudatused sõltuvad sinu õigustest agendi üle."
       },
       "approvals": {
         "covers": "Järjekord toimingutest, mida agent ei tohi üksi teha, ja üks kutse, mis need lahendab.",
-        "family": "Kinnitused"
+        "family": "Kinnitused",
+        "who": "Liikmed, kellel on õigus taotlust otsustada."
       },
       "audit": {
-        "covers": "Organisatsiooni räsiahelaga auditijälg, koos kontrollimise lõpp-punktiga. Omanikud ja administraatorid.",
-        "family": "Audit"
+        "covers": "Organisatsiooni räsiahelaga auditijälg koos kontrollipunktiga.",
+        "family": "Audit",
+        "who": "Organisatsiooni omanikud ja administraatorid."
       },
       "auth": {
         "covers": "Sisselogimine, uuendamine, väljalogimine, praegune identiteet ja inimese enda seansid.",
-        "family": "Autentimine"
+        "family": "Autentimine",
+        "who": "Sisselogimise marsruudid on avatud. Ülejäänud tegutsevad sinu enda sisselogimise alusel."
       },
       "calls": {
         "covers": "Kanalisisesed kõned ning häälassistendi seanss, transkriptsioon ja seadmetokenid.",
-        "family": "Kõned ja hääl"
+        "family": "Kõned ja hääl",
+        "who": "Liikmed, kanalites, kus nad on."
       },
       "channels": {
         "covers": "Vestlusmudel: kanalid hoiavad lõimi, lõimed hoiavad sõnumeid, vastused paigutuvad juure alla.",
-        "family": "Kanalid ja lõimed"
+        "family": "Kanalid ja lõimed",
+        "who": "Liikmed, kanalitele, mida näevad."
       },
       "connectedTools": {
         "covers": "MCP serverid, mida see instants kutsub välja. Vaata <mcp>MCP ja ühendatud tööriistad</mcp>.",
-        "family": "Ühendatud tööriistad"
+        "family": "Ühendatud tööriistad",
+        "who": "Liikmed, selle piires, mida saavad hallata."
       },
       "cost": {
-        "covers": "Tokenite ja kulude arvestus, eelarved ja käitusajad; eraldi krediidid ja täiendused. Omanikud ja administraatorid.",
-        "family": "Kulu ja kasutus"
+        "covers": "Tokenite ja kulude arvestus, eelarved ja jooksude ajad; eraldi plaanid, krediidid ja täiendused.",
+        "family": "Kulu ja kasutus",
+        "who": "Pearaamat: ainult platvormi operaatorid. Arveldus: sisselogitud inimesed, selle piires, mida arveldusteenus lubab."
       },
       "executors": {
         "covers": "Arvutid, millel agendid töötavad, nende keskkonnad ning kanal, mille kaudu Nessie Computer ühendub.",
-        "family": "Arvutid"
+        "family": "Arvutid",
+        "who": "Inimesed, kellega arvuti on jagatud. Nessie Computer ühendub oma volitusega."
       },
       "health": {
-        "covers": "Elusoleku ja valmisoleku kontroll, mõlemad avalikud. <code>/api/health/ready</code> kontrollib ka andmebaasi.",
-        "family": "Tervis"
+        "covers": "Elavus ja valmisolek. <code>/api/health/ready</code> kontrollib ka andmebaasi.",
+        "family": "Tervis",
+        "who": "Kõik."
       },
       "knowledge": {
         "covers": "Versioonitud lehtede ja failide ruumid koos kommentaaride, tagalinkide ja otsinguga.",
-        "family": "Teadmised"
+        "family": "Teadmised",
+        "who": "Liikmed, selle jaoks, mis on nendega jagatud."
       },
       "mail": {
         "covers": "Ühendatud postkastid, agentide postkastid ja mustandid, mille agent kirjutas inimese kinnitamiseks.",
-        "family": "Post"
+        "family": "Post",
+        "who": "Postkasti omanik ja inimesed, kellega see on jagatud."
       },
       "organisation": {
-        "covers": "Üürniku, meeskonna ja liikmelisuse haldus, kaasa arvatud kutsed.",
-        "family": "Organisatsioon ja meeskonnad"
+        "covers": "Organisatsiooni, meeskonna ja liikmelisuse haldus, sealhulgas kutsed.",
+        "family": "Organisatsioon ja meeskonnad",
+        "who": "Liikmed näevad osi sellest. Omanikud ja administraatorid haldavad seda."
       },
       "projects": {
-        "covers": "Töö jälgimine: projekti all olevad tahvlid ja veerud, nende ülesanded ja nende kohal olevad iteratsioonid.",
-        "family": "Projektid ja tahvlid"
+        "covers": "Töö jälgimine: projekti all olevad tahvlid ja veerud ning neil olevad ülesanded.",
+        "family": "Projektid ja tahvlid",
+        "who": "Liikmed, projektidele, mida saavad avada."
       },
       "runs": {
         "covers": "Elavad agentide käitused: tühistamine, jätkamine, taaskäivitamine, sidumine arvutiga.",
-        "family": "Käitused"
+        "family": "Käitused",
+        "who": "Liikmed, kes näevad jooksu. Peatamine või muutmine nõuab selle üle õigusi."
       },
       "search": {
         "covers": "Üks otsing valitud meeskonnas, mis tagastab ainult selle, mida teil on lubatud lugeda, ja ütleb, mida see läbi otsis.",
-        "family": "Otsing"
+        "family": "Otsing",
+        "who": "Liikmed."
       },
       "secrets": {
         "covers": "Ainult kirjutatav volitusandmete hoidla selgesõnaliste lubadega ja kihilised seadistusväärtused.",
-        "family": "Saladused ja seaded"
+        "family": "Saladused ja seaded",
+        "who": "Liikmed oma kirjete jaoks. Jagatud kirjed nõuavad õigusi selle meeskonna või agendi üle."
       },
       "triggers": {
         "covers": "Ajastused ja veebikonksud, mis käivitavad agentide töö, koos nende käivituste ajalooga.",
-        "family": "Päästikud"
+        "family": "Päästikud",
+        "who": "Liikmed, päästikutele, mida näevad. Muudatused nõuavad õigusi päästiku üle."
       },
       "uploads": {
         "covers": "Laadi esmalt fail üles, seejärel seo tagastatud ID sõnumiga.",
-        "family": "Üleslaadimised"
+        "family": "Üleslaadimised",
+        "who": "Liikmed."
+      },
+      "agentLibrary": {
+        "covers": "Agentide pood, agendi mallid ja oskused, mida agendid saavad kasutada.",
+        "family": "Agentide raamatukogu",
+        "who": "Liikmed. Mõned muudatused nõuavad administraatoreid või platvormi operaatoreid."
+      },
+      "workPlanning": {
+        "covers": "Ühendatud välised tahvlid, eesmärgid, partii ülesannete komplektid ja jagatud tahvlid.",
+        "family": "Töö planeerimine",
+        "who": "Liikmed, projektidele, mida saavad avada."
+      },
+      "workflows": {
+        "covers": "Töövoo määratlused, paigaldused ja jooksud.",
+        "family": "Töövood",
+        "who": "Liikmed. Mõned muudatused nõuavad töövoo haldusõigusi."
+      },
+      "events": {
+        "covers": "Nimega sündmuse avaldamine. Vaata <hooks>Sündmuste saatmine Nessiesse</hooks>.",
+        "family": "Sündmused",
+        "who": "Organisatsiooni omanikud ja administraatorid."
+      },
+      "policy": {
+        "covers": "Poliitika reeglid ja kontrollid selle kohta, mis on lubatud.",
+        "family": "Juurdepääsureeglid",
+        "who": "Reeglid: platvormi operaatorid. Enda juurdepääsu kontrollimine: liikmed."
+      },
+      "receivers": {
+        "covers": "Aadressid, mis võtavad vastu teistelt süsteemidelt tulevaid saadetisi. Vaata <hooks>Sündmuste saatmine Nessiesse</hooks>.",
+        "family": "Sissetulevad veebikonksud",
+        "who": "Igaüks, kellel on veebikonksu võti, allkiri või salajane aadress."
+      },
+      "people": {
+        "covers": "Profiilid, olekud, järelevalve ja kaitse.",
+        "family": "Inimesed",
+        "who": "Liikmed. Osad osad on piiratud isiku, tema juhendaja või ülevaatajaga."
+      },
+      "clientWork": {
+        "covers": "Klientide vestlused, kontaktid, kliendid, impordid ja väljuv kast.",
+        "family": "Kliendid",
+        "who": "Liikmed, kellel on Kliendid, selle jaoks, mida nende juurdepääsureeglid lubavad."
+      },
+      "clientChannels": {
+        "covers": "Ühendatud klientide kanalid, veebisaidi vestlus, saidi agendid ja pakkuja seadistus.",
+        "family": "Kliendikanalid",
+        "who": "Liikmed, kellel on õigused kanalile. Osa seadistusest nõuab omanikke või administraatoreid."
+      },
+      "crm": {
+        "covers": "CRM-i kirjed, profiilid, soovitused ja HubSpoti sünkroonimine.",
+        "family": "CRM-i sünkroonimine",
+        "who": "Liikmed, kellel on ligipääs kirjetele."
+      },
+      "calendars": {
+        "covers": "Nessie kalendrid ja ühendatud Google’i kontod.",
+        "family": "Kalendrid ja Google",
+        "who": "Inimene, kes konto ühendas, ja inimesed, kellega kalender on jagatud."
+      },
+      "phone": {
+        "covers": "Numbrid, tekstisõnumite seadistus ja hääl.",
+        "family": "Telefon ja sõnumid",
+        "who": "Liikmed, kellel on õigused numbri üle. Ostmine ja seadistamine on veel piiratud."
+      },
+      "finance": {
+        "covers": "Kassa, arved, tarnijaarved, pearaamat, palk ja maksud.",
+        "family": "Rahandus",
+        "who": "Inimesed, kellele on antud Finantsside ligipääs. Iga toiming kontrollitakse nende õiguste vastu."
+      },
+      "tables": {
+        "covers": "Skeemid, read, salvestatud vaated ja impordid meeskonna andmebaasides, kui need on sisse lülitatud.",
+        "family": "Meeskonna tabelid",
+        "who": "Liikmed, tabelitele, mida saavad lugeda või muuta."
+      },
+      "models": {
+        "covers": "Pakkujad, mudelid, marsruutimine, tasemed, isiklikud mudelitellimused ja kohalikud mudelid.",
+        "family": "Tehisintellekti mudelid",
+        "who": "Pakkujad, mudelid ja marsruutimine: organisatsiooni omanikud ja administraatorid. Tellimused: igaüks omal."
+      },
+      "apps": {
+        "covers": "Rakenduste pood, rakenduste ühendused, tooted ja tööriistad.",
+        "family": "Rakendused ja tööriistad",
+        "who": "Liikmed oma ühenduste jaoks. Jagatud tööriistad ja kinnitused nõuavad omanikke või administraatoreid."
+      },
+      "dashboards": {
+        "covers": "Armatuurlauad, vidinad ja nende andmeallikad.",
+        "family": "Töölauad",
+        "who": "Liikmed, armatuurlaudadele, mis on nendega jagatud."
+      },
+      "devSessions": {
+        "covers": "Kodeerimisseansid ja brauseriseansid, mis töötavad arvutis.",
+        "family": "Kodeerimine ja brauserid",
+        "who": "Arvuti omanik ja inimesed, kellega see on jagatud."
+      },
+      "platform": {
+        "covers": "Kogu juurutust puudutavad toimingud, teadaanded ja push-seadistus.",
+        "family": "Platvormi haldus",
+        "who": "Platvormi operaatorid."
+      },
+      "publicForms": {
+        "covers": "Saidi agendi skript, uudiskirjaga liitumine, kontaktvormid ja veebisaidi vestlus.",
+        "family": "Avalik veebisait",
+        "who": "Veebisaidi külastajad, iga marsruudi enda kontrollide piires."
       }
     },
-    "rights": "Õigusi jõustatakse marsruudi kaupa, mitte perekonna kaupa. Laiemalt: auditilogi, kulude raamatupidamine, poliitikareeglid ja järelduste juhtimispind on organisatsiooni omanike ja administraatorite pinnad, samas kui vestlused, projektid, teadmised ja kinnitused on avatud igale liikmele ning neid kitsendab see, mida see liige tegelikult näha saab."
+    "rights": "Õigusi kontrollitakse iga marsruudi kohta, mitte perekonna kohta, seega on viimane veerg kokkuvõte. Valitud meeskond on andmete piir: sisselogitud päring töötab ühe meeskonna piires ja organisatsiooni omanik olemine ei ava teise meeskonna sisu. Platvormi operaator on inimene, kes käitab juurutust, mis ei ole sama mis organisatsiooni omanik."
   },
   "examples": {
     "heading": "Töötavad näited",
@@ -208,6 +328,32 @@
       "created": "Uus sõnum on <code>201</code>:",
       "replay": "Sama idempotentsusvõtme kordus vastab <code>200</code> koos algse sõnumiga ja tühja <code>pendingAgentInvites</code>-iga, sest esimene katse tegi juba need teavitused ja edastuse, mida massiiv kirjeldab.",
       "refusals": "Selle marsruudi kaks keeldumist on väärt eraldi käsitlemist. Sisu, mis ületab vestluse pikkuspiiri, on <code>413 MESSAGE_TOO_LARGE</code> ja õige vastus on laadida tekst üles failina. Sisu, mis struktuurselt näeb välja nagu volitusandmed, on <code>422 SECRET_INTERCEPTED</code> — server keeldub enne, kui sõnum salvestatakse, edastatakse või logitakse, ja volitusandmed kuuluvad <code>/api/v1/workflows/secrets</code> alla."
+    }
+  },
+  "webhooks": {
+    "heading": "Sündmuste saatmine Nessiesse",
+    "intro": "On kolm viisi, kuidas teine süsteem saab Nessiele öelda, et midagi juhtus. Vali järgi, mis peaks järgmiseks juhtuma: pane sõnum kanalisse, käivita agent või tõsta nimega sündmus, millele mis tahes sobiv päästik saab reageerida.",
+    "channel": {
+      "heading": "Postita kanalisse",
+      "body": "Kanali veebikonks on salajane aadress, mis postitab sinu saadetud sisu ühte kanalisse sõnumina. See ei ärata ühtegi agenti. Aadress on volitus, seega hoia seda privaatsena. Loo see kanali üksikasjades ja sammude jaoks loe <channelDocs>kanali veebikonkse</channelDocs>.",
+      "format": "Saada <code>POST</code> JSON- või lihttekstisisuga kuni 64 KiB. JSON-is loetakse sõnum väljadest <code>text</code>, <code>content</code>, <code>message</code> või <code>markdown</code>, valikulise väljaga <code>title</code>; sõnum võib olla kuni 8 000 tähemärki.",
+      "responses": "Saadetis vastab <code>200</code> koos väljadega <code>duplicate</code>, <code>messageId</code> ja <code>ok</code>. <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> või <code>X-GitHub-Delivery</code> väärtuse kordamine vastab <code>duplicate: true</code> ja ei postita midagi uut. Tundmatu aadress on <code>404</code>, arhiveeritud või kustutatud kanal <code>410</code>, tühi sõnum <code>400</code>, muu sisutüüp <code>415</code> ja liiga palju päringuid <code>429</code> (60 minutis iga veebikonksu kohta, 600 minutis iga saatmisaadressi kohta)."
+    },
+    "trigger": {
+      "heading": "Käivita agent tema päästiku kaudu",
+      "body": "Agendi veebikonksu päästik käivitab selle agendi, kui saadetis saabub. Seadista see nii, nagu kirjeldatakse jaotises <automations>Agendi automaatika</automations>. Vastuvõtuaadresse on kaks ja päästik kasutab neist ühte.",
+      "key": "Päästik ilma allkirjastamissaladuseta kasutab jagatud aadressi ja oma võtit. Ava päästik ja jaotises <strong>Webhook endpoint</strong> vali <strong>Create a secret</strong>. Võti näidatakse ainult üks kord. Saada see kandja-tõendina või päises <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Päästikul allkirjastamissaladusega on oma aadress ja see ei võta võtit vastu ei sellel ega jagatud aadressil. Saada <code>X-Nessie-Signature</code> sisuga, mis on keha täpsete baitide HMAC-SHA256 kuueteistkümnendsüsteemis, kasutades allkirjastamissaladust. Eesliide <code>sha256=</code> on lubatud. Allkirjastamissaladuse, 16 kuni 2 048 tähemärki, saad anda väljaga <code>webhookSigningSecret</code>, kui loome päästiku API kaudu. Sentry ja hoidla päästikud kontrollivad selle asemel oma teenusepakkuja enda allkirja.",
+      "address": "Kasuta siin näidatud aadresse, mis algavad <code>/api/triggers</code>, oma API hostil. Need ei asu <code>/api/v1</code> all.",
+      "accepted": "Keha peab olema JSON. Saadetis pannakse järjekorda ja vastatakse <code>202</code>, enne kui agent käivitub:",
+      "dedupe": "Selleks et kordusproov ei käivituks kaks korda, saada sama väärtus väljas <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> või <code>X-Request-Id</code>. Kordus vastab <code>existing: true</code>. Ilma nendeta käivitub iga päring.",
+      "refusals": "Tagasilükkamised: <code>401</code> puuduva võtme või vale allkirja korral, <code>403</code> võtme korral, mis ei vasta ühelegi päästikule, <code>404</code> allkirjastatud aadressi korral, millel ei ole sellist päästikut, <code>409</code>, kui päästik ei ole saadaval või agent ei ole ühessegi kanalis, <code>415</code> keha korral, mis ei ole JSON, ja <code>429</code> koos väljaga <code>Retry-After</code>, kui päringuid on liiga palju.",
+      "untrusted": "Päästik, mis on seatud võtma sisendit inimestelt või süsteemidelt, keda ei usalda, võtab vastu ainult JSON-keha kuni 16 KiB ja vastab <code>429</code>, kui selle vastuvõtt on täis."
+    },
+    "events": {
+      "heading": "Avalda nimega sündmus",
+      "body": "<code>POST /api/v1/workflows/events</code> tõstab sündmuse, millele reageerivad süsteemi sündmuste päästikud. See nõuab seansitõendit ja seda saab kutsuda ainult organisatsiooni omanik või administraator. Saada <code>eventType</code> ja vajadusel <code>payload</code> ning <code>dedupeKey</code>.",
+      "responses": "Vastus on <code>202</code> koos väljadega <code>accepted</code>, <code>eventType</code>, <code>existing</code> ja <code>source</code>. Sama sündmuse <code>dedupeKey</code> kordamine vastab <code>existing: true</code>. Nessie enda tõstetud nimed lükatakse tagasi veaga <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Parancssor forráskódból",
     "heading": "macOS",
-    "body": "Apple silicon és macOS 15 vagy újabb szükséges. Nyissa meg a DMG-fájlt, húzza a Nessie Computert az Alkalmazások mappába, majd nyissa meg. Kérésre engedélyezze a háttérszolgáltatást a Rendszerbeállításokban."
+    "body": "Apple-szilíciumos gépet és macOS 15 vagy újabb verziót igényel. Nyissa meg a DMG-fájlt, húzza a Nessie Computer alkalmazást az Alkalmazások mappába, majd nyissa meg. Ha kéri, engedélyezze a háttérsegédprogramját a Rendszerbeállításokban. Az alkalmazás nem támogatja az Intel-alapú Mac-eket. Intel Mac-en, macOS 12 vagy újabb verzióval, a parancssori eszközt az alábbi hivatkozás szerint forráskódból is összeállíthatja; a homokozó virtuális gépet igénylő munkát viszont másik számítógépen kell végezni."
   },
   "windows": {
     "heading": "Nessie Computer Windowsra",
@@ -27,7 +27,7 @@
       "Írd be a kódot, és válaszd a <strong>Folytatás</strong> lehetőséget. Ellenőrizd a számítógép nevét és a kiválasztott csapatot, majd válaszd a <strong>Csatlakozás</strong> lehetőséget. A kód egyszer használható, és tíz perc után lejár. Ha lejár, a Nessie Computerben válaszd az <strong>Új kód kérése</strong> lehetőséget.",
       "Hagyd nyitva a Nessie Computert, és tartsd ébren a gépet, amíg a Nessie teszteli a kapcsolatot. Amikor megjelenik a <strong>Számítógép csatlakoztatva</strong> üzenet, nézd át a megjelenő mappákat és programokat."
     ],
-    "desktop": "Windows vagy Linux Nessie Desktopban, ha a telepítési lap a <strong>Számítógép csatlakoztatása</strong> lehetőséget kínálja, válaszd ezt a használt gép csatlakoztatásához."
+    "desktop": "A Nessie Desktopban, Windows alatt, ha a telepítési fül a <strong>Számítógép csatlakoztatása</strong> lehetőséget kínálja, válassza ki, hogy csatlakoztassa a használt gépet."
   },
   "startupHeading": "Indítás, állapot és frissítések",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Probléma",
         "meaning": "Nyisd meg a Nessie Computert az érintett gépen, és olvasd el az adott csapathoz tartozó üzenetet. Ha egy helyi beállítás módosítása sikertelen volt, a kérésnél használd az <strong>Újrapróbálás</strong> lehetőséget."
+      },
+      {
+        "term": "Befejezés",
+        "meaning": "Befejezi a munkáját, és nem vállal újat."
+      },
+      {
+        "term": "Nincs befejezve",
+        "meaning": "A rajta lévő Nessie Computer a hozzáadása óta nem jelentkezett. Hagyja nyitva az alkalmazást azon a gépen; ez az oldal magától frissül."
       }
     ],
     "after": [
       "Ha már csatlakoztatott csapatot adsz hozzá, a Nessie Computer megnyitja a meglévő kapcsolatát, és megtartja az engedélyeit. Ha offline állapotban megszakítod a párosítást, bezárhatod a párbeszédpanelt. A megszakítás a kapcsolat visszatérésekor fejeződik be."
     ]
   },
-  "startup": "Macen és Windowson a <strong>Beállítások</strong> › <strong>Nessie Computer megnyitása bejelentkezéskor</strong> lehetőséget használd, ha azt szeretnéd, hogy bejelentkezéskor induljon. A <strong>Csapat újraindítása leállás esetén</strong> újraindítja a megszakadt kapcsolatot. A szüneteltetett csapat szüneteltetve marad, amíg folytatod."
+  "startup": "Macen és Windowson a <strong>Beállítások</strong> › <strong>Nessie Computer megnyitása bejelentkezéskor</strong> lehetőséget használd, ha azt szeretnéd, hogy bejelentkezéskor induljon. A <strong>Csapat újraindítása leállás esetén</strong> újraindítja a megszakadt kapcsolatot. A szüneteltetett csapat szüneteltetve marad, amíg folytatod.",
+  "share": {
+    "title": "Számítógép megosztása a csatlakoztatás közben",
+    "text": [
+      "A <strong>Számítógép csatlakoztatva</strong> után válassza a <strong>Folytatás</strong> lehetőséget. A következő lépés megkérdezi, megossza-e a számítógépet a csapatával. Eddig csak Ön használhatja."
+    ],
+    "steps": [
+      "Ha az egész csapat használhatja, kapcsolja be a <strong>Mindenki számára</strong> kapcsolót, majd a csapata nevét.",
+      "Vagy az <strong>Vagy nevezzen meg személyeket</strong> alatt adja hozzá azokat, akik használhatják. Mindegyikük a <strong>Használhatja</strong> jogot kapja.",
+      "Válassza a <strong>Mentés és ügynökök kiválasztása</strong> lehetőséget. A Nessie elmenti a megosztást, és megnyitja a számítógép <strong>Ügynökök</strong> fülét, ahol kiválaszthatja, mely ügynökök használhatják.",
+      "Ha magának szeretné tartani, válassza a <strong>Csak én egyelőre</strong> lehetőséget. A számítógép oldala megnyílik."
+    ],
+    "after": [
+      "Ezt később is módosíthatja a számítógép <strong>Személyek</strong> fülén. Ha a megosztást nem lehet menteni, a lépés jelzi, és újra próbálhatja, vagy később is megoszthatja a számítógép oldaláról."
+    ]
+  }
 }

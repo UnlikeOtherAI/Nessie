@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Mihin se on tarkoitettu",
     "text": [
-      "Kanava on osoite, johon asiakkaasi kirjoittavat: chat-kupla verkkosivullasi, Facebook-sivusi tai Instagram-tilisi, sähköpostiosoite, matkapuhelinnumero tai WhatsApp Business -numero. Yhdistä se kerran itsellesi tai tiimillesi, ja sen viestit saapuvat Clients-postilaatikkoon, jossa sinä, tiimisi ja kanavalle lisäämäsi agentit vastaavat niihin."
+      "Kanava on osoite, johon asiakkaasi kirjoittavat: verkkosivujesi chat-kupla, Facebook-sivusi tai Instagram-tilisi, sähköpostiosoite, matkapuhelinnumero, WhatsApp Business -numero tai, palvelimella, joka on siihen määritetty, Apple Messages for Business. Yhdistä kanava kerran, ja sen viestit saapuvat Clientsin saapuneisiin, joissa sinä, tiimisi ja kanavalle asettamasi agentit vastaavat niihin."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Ylläpito</strong> › <strong>Clients</strong> › <strong>Kanavat</strong> listaa kaikki kanavat, ja <strong>Lisää kanava</strong> on yläreunassa.",
       "Clients-valikossa jokaisella kanavalla on oma rivinsä kohdassa <strong>Postilaatikko</strong> › <strong>Tilit</strong>, ja henkilökohtaiset kanavasi on merkitty <strong>Vain sinä</strong>. Myös <strong>Postilaatikko</strong>-kohdan vieressä oleva + avaa kohdan <strong>Lisää kanava</strong>.",
-      "Matkapuhelinnumerot ovat kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> ja jaetut sähköpostiosoitteet kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong>. Hallitse asetuksia avaamalla oma osoitteesi sähköpostiosoitteiden luettelosta. Vain organisaation omistajat ja ylläpitäjät voivat hallita tiimin sähköpostiosoitteita ja puhelinnumeroita."
+      "Matkapuhelinnumerot ovat kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> ja yhteiset sähköpostiosoitteet kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong>. Avaa oma osoitteesi Sähköpostiosoitteet-kohdasta hallitaksesi sen asetuksia. Vain organisaation omistajat ja ylläpitäjät voivat hallita tiimin sähköpostiosoitteita ja puhelinnumeroita. Katso <phoneNumbers>Puhelinnumerot</phoneNumbers> ja <emailAddresses>Sähköpostiosoitteet ja allekirjoitukset</emailAddresses>."
     ]
   },
   "before": {
     "title": "Ennen kuin aloitat",
     "items": [
-      "Kuka tahansa tiimistä voi lisätä verkkosivun chatin, sähköpostiosoitteen, matkapuhelinnumeron tai WhatsApp-numeron. Facebook ja Instagram edellyttävät organisaation omistajaa tai ylläpitäjää.",
+      "Kuka tahansa tiimistä voi lisätä verkkosivun chatin, sähköpostiosoitteen tai WhatsApp-numeron. Facebook, Instagram ja Apple Messages for Business vaativat organisaation omistajan tai ylläpitäjän.",
       "Facebookia ja Instagramia varten: Facebook-sivu, jota hallinnoit Viestit-tehtävällä, ja Instagramia varten sivuun linkitetty ammattitili.",
       "Sähköpostia varten: osoite, johon pääset kirjautumaan. Organisaation omistajat ja ylläpitäjät voivat lisätä myös tiimin postilaatikon, joka on yhdistetty kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong>.",
-      "Matkapuhelinnumeroa varten: numero, jonka organisaation omistaja tai ylläpitäjä on lisännyt kohtaan <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong>, sinulle tai tiimillesi.",
-      "WhatsAppia varten: WhatsApp Business -numero, jonka voit vahvistaa kirjautuessasi sisään Metan kautta."
+      "Matkapuhelinnumeroa varten organisaation omistaja tai ylläpitäjä lisää sen ensin kohtaan <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong>. Voit lisätä oman henkilökohtaisen numerosi. Tiimin numeron voi lisätä henkilö, joka hallinnoi tiimiä tai kyseisen numeron kanavaa.",
+      "WhatsAppia varten: WhatsApp Business -numero, jonka voit vahvistaa kirjautuessasi sisään Metan kautta.",
+      "Apple Messages for Business -palvelua varten tarvitaan Applen hyväksymä brändi, jonka Nessie-palvelimesi ylläpitäjä on määrittänyt tiimillesi."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Puhelinnumeron lisääminen",
     "text": [
-      "Organisaation omistaja tai ylläpitäjä lisää numeron kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> › <strong>Lisää numero</strong>. Valitse maa, josta haluat numeron, sekä numeroa hakeva yritys.",
-      "Hae maata nimellä. Kukin hakutulos näyttää lipun, tarjolla olevat numerotyypit sekä puhelujen tai tekstiviestien kuvakkeet selitteineen. Oletuksena näkyvät maat, joissa yrityksen nykyinen osoite kelpaa vähintään yhdelle numerotyypille. Ota luettelon yläpuolella käyttöön <strong>Näytä kaikki maat</strong>, jos haluat nähdä myös maat, jotka edellyttävät paikallista osoitetta tai joiden vaatimuksia ei ole vahvistettu.",
-      "Puhelut ja tekstiviestit on valittu valmiiksi, jos niitä molempia tukeva numero on saatavilla. Tarjonnan mukaan voit valita myös pelkät puhelut tai tekstiviestit. Valitse sitten saatavilla olevista tyypeistä matkapuhelinnumero, paikallinen numero, valtakunnallinen numero tai maksuton numero.",
-      "Tarkista, mitä yrityksen osoitetta ja asiakirjoja maa edellyttää kyseiseltä numerotyypiltä. Anna yrityksen toimipaikan osoite. Jos osoitteesta vaaditaan todiste, liitä se erillisenä tiedostona. Voit käyttää uudelleen saman yrityksen rekisteröintiasiakirjaa, jos kohdemaa hyväksyy sen.",
-      "Ennen hyväksyntää <strong>Numeroiden esikatselu</strong> näyttää enintään kolme esimerkkiä. Esikatselu ei varaa numeroita. Mahdollisen hyväksynnän jälkeen voit valita kaikista ostohetkellä saatavilla olevista ehdoillesi sopivista numeroista. Tarkista kuukausihinta ennen vahvistamista.",
-      "Puhelut ovat aluksi pois käytöstä. Jos haluat käyttää puheluita, valitse erikseen vastaaja ja hyväksy puheluiden laskutus. Jos numero vastaanottaa tekstiviestejä, valitse tiimi ja kohdassa <strong>Minne saapuvat tekstiviestit menevät?</strong> joko <strong>Clients-postilaatikko</strong> tai agentti."
+      "Organisaation omistaja tai ylläpitäjä lisää numerot kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> › <strong>Lisää numero</strong>. <phoneNumbers>Puhelinnumerot</phoneNumbers> selittää hakemuksen, henkilöllisyyden tarkistuksen, sen, kuka vastaa puheluihin, ja mitä puhelut maksavat. Jotta numeron tekstiviestejä voi lukea ja vastata Clientsissä, lisää se kanavana:"
     ],
     "steps": [
       "Paina kohdassa <strong>Lisää kanava</strong> <strong>SMS</strong>-kohdan <strong>Yhdistä</strong>-painiketta.",
@@ -183,7 +179,7 @@
     "after": [
       "Agentti saa ne aina, kun asiakkaan viesti saapuu tälle kanavalle, erillään siitä, mitä asiakas kirjoitti. Muualla ne eivät tavoita sitä.",
       "Ne voivat olla enintään 4 000 merkkiä. Tyhjennä kenttä poistaaksesi ne.",
-      "Agentin <strong>Käyttöoikeudet</strong>-kohdassa <strong>Clients-kanavat</strong> listaa jokaisen kanavan, jolla se on, ja onko sillä siellä ohjeita."
+      "Agentin <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> -kohdassa <strong>Clients-kanavat</strong> listaa kaikki kanavat, joilla agentti on, ja sen, onko siellä ohjeita."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Hyvä tietää",
     "items": [
-      "Tässä yhdistämäsi WhatsApp-numero on keskusteluja varten. Sitä ei tarjota Outreach-malleille kohdassa <strong>Lähetä hyväksyttäväksi</strong>.",
+      "Tässä yhdistämäsi WhatsApp-numero on keskusteluja varten. Sillä ei voi lähettää Tavoittelun sanamuotoja hyväksyttäviksi eikä lähettää WhatsApp-erälähetyksiä.",
       "WhatsApp-vastaukset ovat saatavilla 24 tunnin ajan asiakkaan viimeisestä viestistä. Tarkista Facebookissa ja Instagramissa <strong>Vastaukset</strong> kanavasivulta. Se näyttää, milloin tiimisi ihmiset voivat vastata jopa seitsemän päivän ajan.",
       "Verkkosivun chat-agentti lukee vain valitsemasi kansiot, vaikka se näkisi muuta muualla.",
       "Agentti lähettää enintään 8 automaattista vastausta tunnissa ja 30 päivässä yhteen keskusteluun.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Jos asennus keskeytettiin, avaa numero ja valitse <strong>Lopeta asennus</strong>. Jos olemassa olevalla kanavalla lukee <strong>Tarvitsee yhteyden uudelleen</strong>, valitse <strong>Yhdistä uudelleen</strong> ja valitse sama numero Metasta säilyttääksesi kanavan historian.",
       "<strong>Tekstiviestit.</strong> Avaa numero kohdassa <strong>Järjestelmänvalvoja</strong> › <strong>Puhelinnumerot</strong> ja tarkista sen <strong>Tiedot</strong>. Jos viestien määritys keskeytettiin, käytä <strong>Jatka määritystä</strong>, kun sitä tarjotaan. Jos palveluntarjoaja ei ole vahvistanut tulosta, käytä <strong>Tarkista tila</strong> ennen kuin yrität uudelleen. Jos tiimin teksti epäonnistuu ennakkoon maksetun saldon puutteen vuoksi, lisää saldo määrätylle tiimille ennen kuin yrität uudelleen.",
       "<strong>Verkkosivuston chat.</strong> Avaa chatin suunnittelusivu ja valitse <strong>Näytä verkkosivustollasi</strong> kohdassa <strong>Liitä se verkkosivustollesi</strong>. Jos se on päällä eivätkä vierailijat vieläkään näe keskustelua, tarkista <strong>Kopioi koodi</strong> avulla, että sivustolla on tämän keskustelun upotus. Avaa julkaistu sivu ja lähetä testiviesti. Tarkista, että se näkyy kyseisen chatin tilin <strong>Asiakkaat</strong> › <strong>Postilaatikossa</strong>."
+    ]
+  },
+  "apple": {
+    "title": "Yhdistä Apple Messages for Business",
+    "text": [
+      "Vastaa asiakkaille, jotka kirjoittavat brändillesi Applen Viestit-sovelluksessa. Kortti tulee näkyviin kohtaan <strong>Lisää kanava</strong> organisaation omistajille ja ylläpitäjille, ja vain silloin, kun Nessie-palvelimesi on määritetty brändillesi."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Clients</strong> › <strong>Kanavat</strong> ja paina <strong>Lisää kanava</strong>.",
+      "Kohdassa <strong>Apple Messages for Business</strong> paina <strong>Yhdistä</strong>."
+    ],
+    "after": [
+      "Asiakkaan on kirjoitettava ensin verkkosivultasi, sovelluksestasi tai Apple Mapsin kohteestasi. Vastaukset ovat tekstiä. Jos asiakas sulkee keskustelun, et voi vastata ennen kuin hän kirjoittaa uudelleen. Lähetä testiviesti oikealta Apple-laitteelta ennen kuin kerrot asiakkaille palvelusta."
+    ]
+  },
+  "manage": {
+    "title": "Järjestä uudelleen, nimeä uudelleen ja irrota kanavat",
+    "items": [
+      "<strong>Järjestä uudelleen.</strong> Clients-valikon kohdassa <strong>Saapuneet</strong> › <strong>Tilit</strong> vedä yhdistetty postilaatikko uuteen paikkaan. Näppäimistöllä paina välilyöntiä ottaaksesi sen, siirrä sitä nuolinäppäimillä ja paina välilyöntiä pudottaaksesi, tai paina Escape peruaksesi. Tämä näkyy, kun sinulla on useampi kuin yksi.",
+      "<strong>Nimeä uudelleen.</strong> Avaa sähköpostikanava ja paina <strong>Muokkaa</strong>. Nimi on se, minkä tiimisi näkee Clientsissä. Osoite ei muutu.",
+      "<strong>Irrota.</strong> Avaa kanava, paina <strong>Irrota kanava</strong> ja vahvista. Nessie lopettaa viestien vastaanottamisen ja lähettämisen sille. Saapuneissa jo olevat keskustelut säilyvät. Painike näkyy vain henkilöille, jotka saavat irrottaa kanavan.",
+      "Jos haluat lopettaa verkkosivun chatin näyttämisen, poista kohta <strong>Näytä verkkosivustollasi</strong> käytöstä sen suunnittelusivulla."
     ]
   }
 }

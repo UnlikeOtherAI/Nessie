@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Les écritures vont dans une copie, et seule une personne les promeut",
       "draft": "Un agent n’écrit jamais dans vos fichiers. <code>file.write</code> crée une arborescence bornée à écriture différée dans le répertoire d’état de Nessie Computer, rattachée à l’exécution ; les lectures et listes ultérieures de cette exécution voient le brouillon. Le travail dans l’invité, y compris les sessions de code, utilise le même espace de travail à écriture différée.",
-      "promote": "Appliquer un brouillon à l’espace de travail réel est une seule opération — <code>workspace.promote</code> — et c’est la seule écriture sur l’hôte du système. Elle n’a aucun schéma exposé aux modèles : aucun agent, aucun assistant et aucun chemin fourni par l’appelant ne peut transformer un brouillon en écriture sur l’hôte. Une personne ouvre plutôt <strong>Vos brouillons relus</strong>, appuie sur <strong>Relire la promotion</strong>, et confirme avec son mot de passe actuel. Le serveur revérifie alors l’empreinte de relecture accusée, l’empreinte du manifeste, l’exécution d’origine, l’utilisateur et l’agent, la révision d’autorisation, l’octroi d’opération et la politique locale active, avant de créer la commande. Sur la machine, Nessie Computer reconstruit lui-même le manifeste et refuse une empreinte modifiée — de sorte qu’une modification faite après la relecture ne puisse pas se glisser derrière l’approbation de celle-ci.",
+      "promote": "Appliquer un brouillon à l’espace de travail réel est une opération unique — <code>workspace.promote</code> — et c’est la seule écriture sur la machine hôte du système. Elle n’a aucun schéma destiné au modèle : aucun agent, aucun assistant et aucun chemin fourni par l’appelant ne peut transformer un brouillon en écriture sur l’hôte. Une personne ouvre <strong>Vos modifications vérifiées</strong>, appuie sur <strong>Vérifier et appliquer</strong> et confirme avec son mot de passe actuel. Le serveur vérifie alors l’empreinte de vérification reconnue, l’empreinte du manifeste, l’exécution d’origine, l’utilisateur et l’agent, la révision d’autorisation, l’autorisation de l’opération et la politique locale active avant de créer la commande. Sur la machine, Nessie Computer reconstruit lui-même le manifeste et refuse une empreinte modifiée : une modification faite après la vérification ne peut donc pas profiter de l’approbation donnée.",
       "apply": "L’application elle-même repose sur des descripteurs et est journalisée. L’assistant natif reçoit la racine de l’espace de travail et le brouillon sous forme de descripteurs de répertoires déjà ouverts, jamais sous forme de chemins ; il valide chaque composant par des opérations sans suivi de liens, refuse les liens symboliques, les liens physiques, les fichiers spéciaux et les franchissements de montage, et tient un journal tout-ou-rien récupérable : un plantage aboutit donc soit à terminer le manifeste validé, soit à restaurer l’original avant toute autre exécution."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Ce qu’un opérateur accorde, et comment il le retire",
       "exact": "L’autorisation d’utiliser un ordinateur n’est pas un simple interrupteur. Un agent ne peut invoquer une opération que lorsqu’il détient un octroi pour cet ordinateur <em>précis</em> et cette opération <em>précise</em>, <em>et</em> que la politique logique ordinaire de l’outil l’autorise, <em>et</em> que le périmètre de l’exécution correspond, <em>et</em> que la politique locale de la machine le permet. Accorder une opération sur un ordinateur n’autorise donc rien sur un autre, et rien ne va plus loin que ce que le propriétaire de la machine permet sur celle-ci.",
       "immediate": "L’accès des agents et le partage prennent effet immédiatement sur la page elle-même, sans suite d’approbation, sans invite de mot de passe ni étape d’authentification récente. Dans l’onglet <strong>Agents</strong> de l’ordinateur, un gestionnaire active ou désactive directement l’accès d’un agent à la machine ; dans <strong>Personnes</strong>, il accorde à une personne Peut utiliser ou Administrateur, ou étend l’usage à un projet ou à toute l’équipe courante, de la même manière. Dans votre propre conversation avec votre assistant — uniquement là, jamais dans un canal partagé, une planification ou l’exécution d’un autre agent —, l’assistant peut à la place préparer un changement d’accès d’agent ou d’affectation, ce qui publie une carte de confirmation dans cette conversation ; rien ne change tant que vous n’appuyez pas sur Autoriser l’accès sur celle-ci, et le texte d’une conversation ne vaut jamais confirmation.",
-      "password": "Deux changements exigent encore que vous ressaisissiez votre mot de passe actuel au moment de la confirmation : une affectation préparée par l’assistant qui donne la machine à une personne plutôt qu’à un agent ; et une politique permanente qui permet à des collègues de lancer des commandes dessus en tant que son propriétaire, la politique de travail sans surveillance sur les tickets. La déconnexion ou la suppression d’une machine n’en exigent délibérément aucun, car un interrupteur d’urgence ne doit jamais être plus difficile à atteindre que ce qu’il arrête. La promotion d’un brouillon relu en exige toujours un. Le journal d’audit enregistre séparément la personne qui agit et l’intervention de l’assistant.",
+      "password": "Deux changements exigent encore que vous ressaisissiez votre mot de passe actuel au moment de confirmer : une affectation préparée par un assistant qui donne la machine à une personne plutôt qu’à un agent ; et la mise en production d’un brouillon vérifié. Déconnecter ou retirer une machine ne demande volontairement ni l’un ni l’autre, car un interrupteur d’arrêt ne doit jamais être plus difficile à actionner que ce qu’il arrête. Le journal d’audit enregistre séparément la personne qui agit et la part de l’assistant.",
       "states": "Un ordinateur passe par un petit ensemble d’états explicites :",
       "lifecycle": "Ouvrez <strong>Éteindre ou supprimer</strong> sur la page de l’ordinateur. Utilisez <strong>Éteindre pour le moment</strong> pour arrêter les nouveaux travaux et <strong>Activer</strong> pour reprendre. <strong>Déconnecter</strong> met fin à l’appariement. <strong>Supprimer de Nessie</strong> supprime également l’ordinateur de la liste. Si vous l’avez suspendu sur l’ordinateur, reprenez-le là."
     }
@@ -258,6 +258,46 @@
       "Ouvrez une ligne pour <strong>Vue d’ensemble</strong>, le statut de connexion de l’ordinateur et ce qu’il peut faire. Utilisez <strong>Sessions</strong> dans l’en-tête pour trouver les sessions sur vos ordinateurs.",
       "Pour les ordinateurs d’un projet, ouvrez <strong>Paramètres</strong> › <strong>Ordinateurs</strong> de ce projet. Si une modification de dossier local nécessite votre approbation, utilisez <strong>Examiner les modifications</strong> au-dessus de la liste.",
       "<strong>En ligne</strong> signifie que la machine est connectée. Vérifiez <strong>Personnes</strong> et <strong>Agents</strong> sur la page de l’ordinateur pour l’accès. Si la machine est <strong>Hors ligne</strong> ou <strong>Éteinte</strong>, suivez <recovery>Ramener un ordinateur en ligne</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Vérifier et renommer un ordinateur",
+    "text": [
+      "Chaque ordinateur a sa propre page avec les onglets <strong>Vue d’ensemble</strong>, <strong>Agents</strong>, <strong>Personnes</strong>, <strong>Sessions</strong> et <strong>Activité</strong>, ainsi que <strong>Synchronisation</strong> lorsque vous voyez la synchronisation des documents. En haut de la page, vous voyez s’il est en ligne, son système d’exploitation, la dernière fois qu’il a été vu et comment vous pouvez l’utiliser."
+    ],
+    "steps": [
+      "Ouvrez l’ordinateur depuis <strong>Ordinateurs</strong>.",
+      "Pour le renommer, appuyez sur le nom en haut de la page, saisissez le nouveau nom et confirmez. Seuls les administrateurs de l’ordinateur peuvent le renommer.",
+      "Lisez <strong>En ce moment</strong> dans l’onglet <strong>Vue d’ensemble</strong> : l’état de l’ordinateur et le nombre de sessions en cours. <strong>Voir les sessions</strong> les ouvre.",
+      "Lisez <strong>Réglé dans Nessie</strong> pour voir le nom, <strong>Agents autorisés à l’utiliser</strong> et <strong>Qui peut l’utiliser</strong>. Les administrateurs peuvent les modifier avec <strong>Choisir les agents</strong> et <strong>Modifier</strong>.",
+      "Lisez la partie intitulée <strong>Réglé sur</strong>, suivie du nom de l’ordinateur, pour ce qui a été autorisé sur la machine elle-même : <strong>Dossiers que les agents peuvent lire</strong>, <strong>Programmes que les agents peuvent lancer (outils en ligne de commande)</strong>, <strong>Applications que les agents peuvent utiliser</strong> et <strong>IA qui tourne sur cet ordinateur</strong>. Vous les modifiez dans Nessie Computer sur cette machine, et non dans Nessie ; seuls les administrateurs de l’ordinateur voient ces listes."
+    ],
+    "after": [
+      "Dans Nessie Desktop, l’ordinateur que vous utilisez propose aussi <strong>Démarrer ou arrêter Nessie Computer sur cet appareil</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Voir ce qu’un ordinateur a fait",
+    "steps": [
+      "Ouvrez l’ordinateur et choisissez <strong>Activité</strong>.",
+      "Sous <strong>En attente de votre approbation</strong>, choisissez <strong>Examiner les modifications</strong> pour regarder les changements qu’un agent a faits sur une copie d’un de vos dossiers. Vos fichiers réels restent tels quels tant que vous ne les approuvez pas.",
+      "Sous <strong>Récemment</strong>, visible par les administrateurs de l’ordinateur, lisez ce qui a tourné : <strong>Navigateur dans votre Chrome</strong>, <strong>Session de programmation</strong> ou <strong>Travail sur des copies de dossiers</strong>, et s’il démarre, tourne, est terminé, a échoué, a perdu sa connexion ou doit être vérifié.",
+      "Choisissez <strong>Ouvrir la conversation</strong> pour voir où le travail a été demandé."
+    ]
+  },
+  "localApps": {
+    "title": "Utiliser des applications locales sur un ordinateur",
+    "text": [
+      "Les applications locales sont d’autres programmes de l’ordinateur qui proposent des outils aux agents, comme Kelpie, T3 Code et les serveurs d’outils déjà configurés pour Claude Code ou Codex, qui tournent sur la machine elle-même. Sur une équipe nouvellement connectée, chaque application locale installée reste active jusqu’à ce que quelqu’un la désactive. Une équipe connectée plus tôt ne garde que ce que son propriétaire a désigné. Un ordinateur en propose au maximum huit."
+    ],
+    "steps": [
+      "Dans Nessie Computer sur la machine, ouvrez <strong>Accès</strong> › <strong>Local apps</strong> et désactivez tout ce que les agents ne doivent pas utiliser.",
+      "Dans Nessie, les administrateurs voient dans la <strong>Vue d’ensemble</strong> de l’ordinateur quelles applications locales sont disponibles et lesquelles ne sont pas installées ou n’ont pas pu démarrer.",
+      "Dans une conversation, choisissez <strong>Exécuter sur un ordinateur</strong>. Choisissez un <strong>Agent</strong>, réglez <strong>Ce qu’il peut faire</strong> sur <strong>Applications locales sur cet ordinateur</strong>, choisissez un <strong>Ordinateur</strong>, rédigez une <strong>Instruction</strong> et choisissez <strong>Démarrer une exécution sur l’ordinateur</strong>.",
+      "Tant que l’agent dispose des applications locales, la zone de message affiche le nom de l’ordinateur et l’heure de fin. Choisissez <strong>Fin</strong> pour arrêter plus tôt."
+    ],
+    "after": [
+      "L’agent garde les applications locales pour vos messages suivants dans cette conversation. Cela prend fin lorsque vous choisissez <strong>Fin</strong>, après deux heures sans utilisation ou douze heures au total, ou lorsque l’ordinateur est éteint ou déconnecté, ou que votre accès est retiré. Seule la personne qui l’a lancé voit <strong>Fin</strong>. Les réglages propres au programme restent sur l’ordinateur, et Nessie ne reçoit que le nom de l’application."
     ]
   }
 }

@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Finance hoiab sinu arveid ja kreeditarveid ning salvestab, mida kliendid on maksnud. Kirjutad mustandi, broneerid numbri püsiva PDF-iga, saadad selle, kinnitad väljastamise ja seejärel rakendad iga makse arvetele, mida see katab. Igale kliendile jääv võlg tuleneb nendest kirjetest.",
+      "Finance kannab raha, mis on juba liikunud. See ei esita kliendile arvet ega võta raha pangakontolt."
+    ]
+  },
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "<strong>Finance</strong> › <strong>Arved</strong>, vaadetega <strong>Kõik väljastatud</strong>, <strong>Mustandid</strong> ja <strong>Valmis väljastamiseks</strong>.",
+      "<strong>Finance</strong> › <strong>Kreeditarved</strong> ja <strong>Finance</strong> › <strong>Laekunud maksed</strong>.",
+      "<strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Väljastaja ja numeratsioon</strong>, sinu ettevõtte andmete ja numbriseeriate jaoks.",
+      "Kliendi kirje jaotises <strong>Kliendid</strong> › <strong>Finance</strong>, kus näed, mida see klient võlgneb."
+    ],
+    "after": [
+      "Nessie rakendustel iPhone'ile, iPadile ja Androidile on arvete, kreeditarvete ja laekunud maksete jaoks oma ekraanid."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Nõustu Finance'i tingimustega ja kontrolli oma ligipääsu. <finance>Finance: alusta siit</finance> selgitab mõlemat.",
+      "Lisa iga ettevõte, füüsilisest isikust ettevõtja või muu äriüksus, kellele arveid esitad, kui <finance>äriüksus</finance>.",
+      "Seadista meeskonna <crm>kliendikirjed</crm>. Arve esitatakse kliendile nende kirjete põhjal."
+    ]
+  },
+  "issuer": {
+    "title": "Seadista väljastaja, logo ja numbriseeriad",
+    "text": [
+      "Igal äriüksusel on oma ettevõtte andmed, logo, paigutus, pangaandmed, numbriseeriad, mustandid ja väljastatud arved. Ühe üksuse seadistuse avamiseks vali Finance'i ülevaates või jaotises <strong>Rahandusseaded</strong> › <strong>Äriüksused</strong> <strong>Arvete seaded</strong>."
+    ],
+    "steps": [
+      "Ava <strong>Admin</strong> › <strong>Rahandusseaded</strong> › <strong>Väljastaja ja numeratsioon</strong>. Kui meeskonnal on mitu ettevõtet, vali jaotises <strong>Äriüksus</strong> see, mida seadistad.",
+      "Kui midagi pole veel salvestatud, võid valida <strong>Täida äriüksuse andmetega</strong>, et alustada üksuse kirjest.",
+      "Jaotises <strong>Ettevõtte andmed</strong> sisesta ametlik nimi, õiguslik vorm, aadress, registreeringud ning kontakt- ja registriandmed, mis peavad dokumentidel olema.",
+      "Jaotises <strong>Maks ja reeglid</strong> kontrolli riiki, vali valuuta ja salvesta käibemaksukohustuslasena registreerimine koos kehtivuse kuupäevadega. Sisesta ainult kuupäevi, mida suudad tõendada. Teadmatu lõppkuupäev ja puuduv lõppkuupäev on erinevad vastused.",
+      "Jaotises <strong>Välimus ja logo</strong> laadi üles PNG- või JPEG-logo kuni 2 MiB, mõõtmetega 16 kuni 4096 pikslit küljelt. Vali selle paigutus ja suurus, <strong>Arve mall</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> või <strong>Juhiraport</strong>), paberi suurus, rõhuvärv, arve keel ja kuvatavad veerud.",
+      "Jaotises <strong>Pank ja makseandmed</strong> sisesta konto, maksejuhised, vaikimisi tähtpäeva päevad ja vaikimisi makse tingimused.",
+      "Vali <strong>Laadi alla näidis-PDF</strong>, et kontrollida paigutust, seejärel <strong>Salvesta väljastaja andmed</strong>.",
+      "Jaotises <strong>Numeratsioon</strong> vali dokumendi tüüp, eesliide, mis koosneb tähtedest A kuni Z, numbritest 0 kuni 9, märgist / või -, ja esimene kasutamata number. Vali <strong>Loo numbriseeria</strong>. Arvetel ja kreeditarvetel peavad olema eraldi seeriad."
+    ],
+    "after": [
+      "Võid salvestada ka puudulikud andmed, aga see ei võimalda dokumenti väljastada. Logo ja paigutuse muudatused kehtivad hiljem väljastatud arvetele. Juba väljastatud dokumendid jäävad samaks. Numbreid ei kasutata kunagi kaks korda.",
+      "Nende andmete muutmiseks ja seeria loomiseks on vaja luba. Küsi meeskonna administraatorilt jaotise <strong>Rahandusseaded</strong> › <strong>Juurdepääs</strong> kohta."
+    ]
+  },
+  "countryRules": {
+    "title": "Mida riigireeglid katavad",
+    "text": [
+      "Väljastamisriik järgib äriüksust. Nessie'l on arvete reeglid 27 EL-i riigi ja Ühendkuningriigi jaoks. Dokumendi väljastamis- ja tarnekuupäev peavad jääma 2026 või 2027 aastasse, või 2026 aastasse, kui kasutad ühte kahest vanemast Ühendkuningriigi või Tšehhi reeglistikust, mis on märgitud 2026. Kui valid riigi, näitab kaart jaotises <strong>Maks ja reeglid</strong> selle valuutat, standardseid ja soodusmäärasid käibemaksule, käibemaksunumbri vormingut, äriregistrit, kui kaua kirjeid tuleb hoida, ning 2026. aasta elektroonilise arvelduse olukorda."
+    ],
+    "items": [
+      "Reeglid katavad standardmääraga, soodusmääraga, nullmääraga ja maksuvabad arved, arved käibemaksukohustuslasena mitte registreeritud ettevõttelt, pöördmaksustamise ELi ettevõtete vahel, ekspordi, mis jääb väljapoole käibemaksu, ja kohaliku käibemaksu ümberarvutuse võõrvaluutas arvel.",
+      "Valikud, mis on märgitud <strong>(unsupported)</strong>, nagu kassapõhine arvestus, ühtne määr, marginaalskeemid, käibemaksugrupid, enesearvestus ja Põhja-Iirimaa, ei saa dokumendi väljastamiseks kasutada.",
+      "Ühendkuningriik: standardmääraga käibemaks nõuab ka kuupäevastatud maksupunkti poliitikat koos tõenditega. See leht näitab, kas see on kirjes, ega saa seda lisada. Ilma selleta ei saa Ühendkuningriigi standardmääraga arvet väljastada.",
+      "Tšehhi Vabariik: tehingu eest vastutav isik ja raamatupidamiskande eest vastutav isik esitavad kumbki deklaratsiooni enne, kui dokumenti saab väljastada.",
+      "Kus riik nõuab struktureeritud elektroonilisi arveid, ütleb kaart seda. Kontrolli seda enne, kui sellel PDF-il toetud."
+    ]
+  },
+  "drafts": {
+    "title": "Kirjuta arve mustand",
+    "steps": [
+      "Ava <strong>Finance</strong> › <strong>Arved</strong> ja vali <strong>Uus arve</strong>. Sama nupp on Finance'i ülevaates. Väljastaja vaikeväärtused võivad täita valuuta, väljastamiskuupäeva, tähtpäeva ja makse tingimused.",
+      "Jaotises <strong>Osapooled</strong> vali <strong>Vali arve adressaat</strong>. Lisa maksja, kui keegi teine maksab, ja tarnekontakt, kui saadad PDF-i e-postiga. Tarnekontaktil peab olema e-posti aadress.",
+      "Dokumendil kuvatava nime jaoks sisesta see või vali <strong>Kopeeri praegune nimi sellesse mustandisse</strong>.",
+      "Jaotises <strong>Dokument</strong> kontrolli valuutat, kavandatud väljastamis- ja tähtpäevi, makse tingimusi ja väljastaja andmeid.",
+      "Jaotises <strong>Lines</strong> vali <strong>Lisa rida</strong>. Anna igale reale kirjeldus, kogus, ühikhind, allahindlus (0, kui seda pole) ja maksuarvutus: <strong>Maksu ei arvutata</strong>, <strong>Maks lisatakse netosummale</strong> või <strong>Maks sisaldub hinnas</strong>.",
+      "Et hoida mustandiga koos toetav fail, ava <strong>Seotud tõend</strong>, vali olemasolev fail, mida saad lugeda, eelvaata seda ja vali <strong>Seo see fail</strong>."
+    ],
+    "after": [
+      "Salvestusnuppu ei ole. Muudatused salvestuvad, kui kõik kohustuslikud väljad on korras, ja teade mustandi kohal ütleb, kas need on salvestatud. Kui varasema salvestamise tulemus on teadmata, vali <strong>Kontrolli salvestuse olekut</strong>. Kui keegi teine salvestas teise versiooni, vali <strong>Jätka salvestatud versioonist</strong> ja kopeeri allpool alles hoitud muudatustest need, mida veel tahad.",
+      "Mustand ei loo arvet ega võlga. Kustutamiseks vali <strong>Toimingud</strong> alt <strong>Kustuta mustand</strong>. Kustutatud mustandit ei saa taastada.",
+      "Agendid ja ühendatud programmid saavad valmistada Finance'i töid, mida sa kontrollid. Vaata <financeAgents>Xero, CFO agent ja Finance'i kinnitused</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Valmista ette numbristatud arve ja kinnita väljastamine",
+    "steps": [
+      "Ava salvestatud mustand ja vali <strong>Vaata salvestatud arve üle</strong>. Vasta küsimustele adressaadi, teenuse, maksude ja kuupäevade kohta ning vali numbriseeria. Vali <strong>Kontrolli neid andmeid</strong>.",
+      "Vali <strong>Valmista ette numbristatud dokument</strong>. See broneerib numbri ja fikseerib andmed, mille üle vaatasid. Arve pole veel väljastatud.",
+      "Vali <strong>Ava numbristatud ettevalmistus</strong> või leia see hiljem jaotisest <strong>Valmis väljastamiseks</strong>. Vali <strong>Laadi alla fikseeritud PDF</strong>.",
+      "Saada PDF või anna kliendile sellele ligipääs PDF-il trükitud väljastamiskuupäeval (UTC). Saad selle saata e-postiga Nessiest, nagu allpool kirjeldatud.",
+      "Kui saatsid selle muul viisil, vali <strong>Seo algne tõend</strong> ja vali JSON-avaldus, mis on seotud selle meeskonna piletiga. See kirjeldab, millal ja kuidas adressaadile saadeti täpne PDF või kuidas ta sellele ligi pääses. <strong>Laadi alla tühi tõendi mall</strong> annab vormi täitmiseks. Seejärel vali <strong>Salvesta see tõend</strong>.",
+      "Tšehhi dokumendi puhul, mis nõuab deklaratsioone, kasutab iga vastutav isik nuppu <strong>Laadi alla minu deklaratsioon</strong>, lisab oma JSON-faili meeskonna piletile ja salvestab oma nõusoleku.",
+      "Vali <strong>Viimista väljastamine</strong> ja seejärel <strong>Kinnita väljastamine</strong>. Tulemuse kontrollimiseks kasuta <strong>Ava väljastatud dokument</strong>."
+    ],
+    "after": [
+      "Finance loeb arve väljastatuks alles pärast sinu kinnitust. Kinnitamine ei saada midagi. Väljastamine nõuab salvestatud edastust või adressaadi ligipääsu väljastamiskuupäeval, seega planeeri PDF sel päeval saata.",
+      "Väljastatud arve ilmub jaotisse <strong>Kõik väljastatud</strong>. Ava see, et näha summasid, selle vaidlusi ja <strong>Laadi alla PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Saada arve PDF-ina e-kirjaga",
+    "text": [
+      "Vajad postkasti <strong>Mail</strong>-is, mis on jagatud meeskonnaga, kontakti, kellel on mustandil e-posti aadress, ja tänane kuupäev peab olema PDF-i väljastamise kuupäev (UTC)."
+    ],
+    "steps": [
+      "Nummerdatud ettevalmistuses laadi fikseeritud PDF alla ja vali <strong>Saada arve PDF-ina e-kirjaga</strong>.",
+      "Vali meeskonna postkast ning kontrolli saajat, teemat, manust ja kirja sisu.",
+      "Vali <strong>Vaata e-kiri üle</strong> ja seejärel <strong>Saada e-kiri</strong>.",
+      "Kui postiserver e-kirja vastu võttis, aga Rahandus seda veel ei salvestanud, vali <strong>Kanna saatmine</strong>. Seejärel mine tagasi ettevalmistusse ja kinnita väljastamine."
+    ],
+    "after": [
+      "Kui tulemus on ebaselge, vali <strong>Kontrolli saatmise olekut</strong> enne, kui saadad uue koopia. Postiserver on e-kirja võib-olla juba vastu võtnud."
+    ]
+  },
+  "credits": {
+    "title": "Kreediti või tühista arve",
+    "text": [
+      "Väljastatud arvet parandatakse kreeditarvega. Arve tühistamiseks kreeditee kogu selle järelejäänud summa. Algne arve ja kõik maksed jäävad ajalukku."
+    ],
+    "steps": [
+      "Ava väljastatud arve ja vali <strong>Vaata kreeditarve üle</strong>.",
+      "Märgi põhjus, vali read, mida vähendad, ja sisesta iga vähendus. Vali <strong>Kontrolli neid andmeid</strong>.",
+      "Vali <strong>Koosta nummerdatud dokument</strong> ja laadi kreeditarve alla, saada ja viimistle samamoodi nagu arve.",
+      "Ava väljastatud kreeditarve menüüst <strong>Rahandus</strong> › <strong>Kreeditarved</strong>. Kredidi kasutamiseks vali <strong>Määra arvele</strong>, tagasimakstud raha jaoks aga <strong>Salvesta registreeritud tagasimakse</strong>."
+    ],
+    "after": [
+      "Kreeditarve väljastamine, selle rakendamine ja raha tagastamine on eraldi sammud. Määramata kreedit ei tasu ühtegi arvet ning tagasimakse kirje ei saada raha."
+    ]
+  },
+  "payments": {
+    "title": "Registreeri makse ja rakenda see arvetele",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Laekunud maksed</strong> ja vali <strong>Registreeri laekunud raha</strong>.",
+      "Vali algne võlgnik, see klient, kes raha võlgneb. Kui maksis keegi teine, sisesta, kes tegelikult maksis.",
+      "Sisesta summa, valuuta ja tehingu kuupäev. Vali <strong>Vali tõend</strong>, kirjuta pangakonto väljavõttelt või kassakviitungilt viide ja vali <strong>Kasuta seda viidet</strong>.",
+      "Vali <strong>Vaata kanne üle</strong> ja seejärel <strong>Kinnita kanne</strong>.",
+      "Ava makse ja vali <strong>Määra arvele</strong>. Vali arve, sisesta kogu raha või selle osa ja kuupäev, seejärel vaata üle ja kinnita. Kui tead, kui suur osa sellest määramisest on vaidlustatud, sisesta see. Kui ei tea, jäta väli tühjaks."
+    ],
+    "after": [
+      "Midagi ei määrata automaatselt. Määramata raha jääb kasutada ning seda saab rakendada ainult sama võlgniku, väljastaja ja valuuta arvetele.",
+      "Määramise parandamiseks vali <strong>Tühista kogu määramine</strong>, märgi põhjus ja määra uuesti. Kasutamata summast juba tagasi saadetud raha registreerimiseks vali <strong>Salvesta registreeritud tagasimakse</strong>.",
+      "Kui Nessie ei suuda kinnitada kande tulemust, vali enne uuesti proovimist <strong>Kontrolli algset tulemust</strong>, et midagi ei registreeritaks kaks korda."
+    ]
+  },
+  "disputes": {
+    "title": "Registreeri ja lahenda vaidlus",
+    "steps": [
+      "Ava väljastatud arve menüüst <strong>Rahandus</strong> › <strong>Arved</strong> ja vali <strong>Registreeri vaidlus</strong>.",
+      "Sisesta vaidlustatud summad rea kaupa, jõustumise kuupäev, põhjus ning see, kust vaidlus teatati, näiteks e-kiri või kõne.",
+      "Kui vaidlus on lahendatud, vali <strong>Lahenda vaidlus</strong> ja salvesta kuupäev, põhjus ja allikas."
+    ]
+  },
+  "balance": {
+    "title": "Kontrolli kliendi saldot",
+    "text": [
+      "Ava klient menüüst <strong>Kliendid</strong> ja vali <strong>Rahandus</strong>.",
+      "<strong>Arve saldo</strong> on summa, mis on välja kirjutatud arvete eest veel tasumata. <strong>Netopositsioon</strong> arvestab maha samale võlgnikule registreeritud maksed ja kreeditid, mida pole veel rakendatud. Negatiivne netopositsioon tähendab, et klient on ettemaksu teinud. Iga valuuta on näidatud eraldi real. Kui vajalikke kandeid pole kõiki saadaval, ütleb Nessie, et netopositsioon pole saadaval.",
+      "Näiteks 120 naela suurune avatud arve ja 50 naela suurune makse, mida pole veel rakendatud, annavad arve saldoks 120 naela ja netopositsiooniks 70 naela."
+    ]
+  },
+  "schedule": {
+    "title": "Vaata, mis on tasumisel ja hilinenud",
+    "text": [
+      "<strong>Lepingulised maksetähtajad</strong> Rahanduse ülevaates ja kliendi Rahanduse vaates koondavad, mis on arvete alusel tasumisel, arvestades arvetel kokku lepitud kuupäevi. See kasutab registreeritud tähtaegu, määramisi ja vaidlusi. Summad on märgitud <strong>Hilinenud</strong>, <strong>Vaidlustatud</strong> või <strong>Tähtaeg puudub</strong>.",
+      "Vaidlustamata summa, mis on tähtaja ületanud, loetakse hilinenuks, kui kanded lubavad saldo jagada vaidlustatud ja vaidlustamata osaks ainult ühel viisil. Kui jaotusi on mitu, jääb jaotus lahendamata."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Mustand",
+        "meaning": "Arve, mida koostad. Sellel pole numbrit ja midagi ei ole võlgu."
+      },
+      {
+        "term": "Ootab väljastamist",
+        "meaning": "Number on broneeritud ja PDF on fikseeritud, kuid väljastamist pole veel registreeritud."
+      },
+      {
+        "term": "Väljastatud",
+        "meaning": "Rahandus on dokumendi väljastatuks registreerinud."
+      },
+      {
+        "term": "Tasumata",
+        "meaning": "See, mis arvest on alles pärast arvele määratud makseid ja kreeditteid."
+      },
+      {
+        "term": "Saadaval määramiseks või tagasimaksmiseks",
+        "meaning": "Makse või kreedi osa, mida pole veel rakendatud ega tagastatud."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Rahandus ei loo makselinke ega saada makseteate meeldetuletusi automaatselt.",
+      "Saldod katavad seda, mis on Nessies registreeritud. Mujal peetud raamatud ja maksed, mida keegi pole registreerinud, ei ole arvestatud.",
+      "Loendi lehekülg on üks kandelehekülg, seega ära seda loe kogusummana.",
+      "Rahandus näitab ainult valitud meeskonna kandeid, mida sinu ligipääs lubab. Iga ettevõtte kanded hoitakse eraldi."
+    ]
+  }
+}

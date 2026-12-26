@@ -69,7 +69,7 @@
       "Plotësoni <strong>Emrin</strong>, <strong>Për çfarë është</strong> dhe <strong>Shkruar për herë të parë në</strong>, pastaj shtypni <strong>Krijo shabllonin</strong>.",
       "Shkruani tekstin për çdo kanal. Një tekst mund të ketë deri në 1.600 karaktere; një email ka një subjekt dhe një mesazh.",
       "Shtypni <strong>Shto një gjuhë</strong>, ose përdorni <strong>Përkthe…</strong> te gjuha e parë, për të shtuar të tjerat.",
-      "Për WhatsApp, hapni menunë e tekstit dhe zgjidhni <strong>Dërgo për miratim</strong>. Meta kontrollon çdo tekst WhatsApp përpara se të mund të hapë një bisedë."
+      "Një tekst WhatsApp ka <strong>Dërgo për miratim</strong> në menynë e tij. Ai nuk funksionon me një numër WhatsApp të lidhur te <channels>Kanalet e klientëve</channels>."
     ],
     "after": [
       "Një shabllon mund të futet edhe në një përgjigje në Kutinë hyrëse me <strong>Fut shabllonin</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Një grup arrin deri në 500 persona, dhe askush nuk merr më shumë se një grup në 24 orë.",
       "Mesazhet tekst marketingu marrin një rresht daljeje, dhe emailet e marketingut një lidhje çregjistrimi, të shtuara për ju.",
-      "Mund të konfiguroni grupe WhatsApp dhe të merrni miratimin e shablloneve të tyre, por grupet WhatsApp nuk janë dorëzuar ende. Përdorni tekst ose email për tani.",
+      "Grupet e mesazheve WhatsApp nuk dërgohen ende, dhe një numër WhatsApp i lidhur te <channels>Kanalet e klientëve</channels> nuk mund të ketë shabllone të miratuara. Përdorni tekst ose email për momentin.",
       "Kutia e daljes funksionon për kanalet e tekstit dhe emailit. Asistenti personal nuk përgatit mesazhe për Kutinë e daljes; e bën një agjent i kanalit."
     ]
   }

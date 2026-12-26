@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú tengir Claude við Nessie, velur hvað það má gera, spyrð það hvaða verkefni teymið þitt hefur og lætur það búa til eina verkbeiðni. Þú finnur líka hvar hægt er að aftengja það."
+    ],
+    "items": [
+      "Nessie-reikningur í teymi sem hefur að minnsta kosti eitt verkefni með verkspjaldi sem þú mátt breyta. Ef þú átt ekkert slíkt skaltu gera <project>fyrsta verkefnið þitt</project> fyrst.",
+      "Claude-reikningur sem leyfir þér að bæta við tengli. Í Team- eða Enterprise-áskrift bætir eigandi honum við fyrir alla; sjá <claude>tengingu Claude</claude>.",
+      "Fyrirtæki sem leyfir tengd forrit. Stjórnendur þess geta <organisation>slökkt á þessu</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Bættu Nessie við Claude",
+    "steps": [
+      "Í Claude á vefnum eða í Claude Desktop skaltu opna Customize › Connectors, velja Add og velja valkostinn fyrir sérsniðinn vefmiðlatengil. Claude sýnir eyðublað fyrir nýja tengilinn.",
+      "Gefðu honum heitið Nessie, settu vistfangið sem sýnt er undir þessum skrefum sem URL og veldu Continue. Claude sýnir stillingarnar sem það fann.",
+      "Veldu Sign in now og Register automatically fyrir OAuth-viðskiptavininn, og ljúktu síðan við að bæta tenglinum við. Vafrinn þinn opnar Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Leyfðu tenginguna í Nessie",
+    "steps": [
+      "Ef Nessie spyr hvar eigi að yfirfara tenginguna skaltu velja <strong>Halda áfram í vafra</strong> og skrá þig inn ef beðið er um það.",
+      "Ef þú sérð <strong>Hvaða teymi vilt þú tengja?</strong> skaltu velja teymið sem hefur verkefnið þitt. Glugginn <strong>Tengja forrit</strong> opnast.",
+      "Athugaðu reikninginn, teymið og vistfangið sem þú snýrð aftur á, og að heimildirnar innihaldi <strong>Lesa verkspjöld</strong> og <strong>Breyta verkspjöldum</strong>. Láttu hina valkostina vera eins og þeir eru.",
+      "Veldu <strong>Leyfa</strong>. Þú ferð aftur í Claude, sem hefur nú Nessie sem tengil."
+    ],
+    "after": [
+      "Leyfðu tengingu aðeins þegar þú hefur sjálf/ur byrjað hana. Claude getur þá gert í þessu teymi það sem þinn eigin reikningur getur gert, innan heimildanna á þeim skjá."
+    ]
+  },
+  "ask": {
+    "title": "3. Spurðu um vinnu teymisins þíns",
+    "steps": [
+      "Byrjaðu nýtt spjall í Claude og sendu „Listaðu Nessie-verkefnin mín“. Ef Claude spyr áður en það notar verkfæri skaltu leyfa það. Svarið nefnir verkefnin sem þú sérð í því teymi."
+    ]
+  },
+  "change": {
+    "title": "4. Láttu Claude búa til verkbeiðni",
+    "steps": [
+      "Í sama spjalli skaltu senda „Búðu til verkbeiðni sem heitir Panta gluggaþvott í verkefninu Endurbætur á verslun“, og nota heiti á einu af þínum eigin verkefnum. Claude segir hvaða verkbeiðni það bjó til.",
+      "Í Nessie skaltu opna verkspjald þess verkefnis. Nýja verkbeiðnin er þar og teymið þitt sér hana eins og aðra."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Finndu hvar hægt er að aftengja það",
+    "steps": [
+      "Í Nessie skaltu opna aðgangsvalmyndina, velja <strong>Stillingarnar þínar</strong> › <strong>Öryggi</strong> og velja <strong>Nessie MCP</strong>. Listinn ber fyrirsögnina <strong>Forrit skráð inn sem þú</strong>.",
+      "Finndu Claude á listanum. <strong>Afturkalla</strong> í þeirri röð lýkur aðgangi þess strax, án þess að spyrja aftur, þannig að ýttu aðeins á það þegar þú vilt aftengja."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu hvort þetta tókst",
+    "text": [
+      "Verkbeiðnin er á verkspjaldi verkefnisins og Claude birtist undir <strong>Forrit skráð inn sem þú</strong> sem <strong>Virk</strong>.",
+      "Ef Nessie segir <strong>Þessi tengibeiðni er útrunnin eða hefur þegar verið svarað.</strong>, þá beið samþykkisskjárinn lengur en tíu mínútur eða var þegar notaður. Byrjaðu aftur frá Claude. Ef Claude segir að heimild vanti skaltu afturkalla tenginguna, tengja aftur og haka við þá heimild. Sjá <trouble>ef eitthvað fer úrskeiðis</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Næst",
+    "items": [
+      "Sjá <can>hvað tengt forrit getur gert</can>.",
+      "Tengdu <chatgpt>ChatGPT</chatgpt> í staðinn, eða líka.",
+      "<teams>Bættu öðru teymi við</teams> tenginguna."
+    ]
+  }
+}

@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Kam tas paredzēts",
     "text": [
-      "Kanāls ir adrese, uz kuru raksta jūsu klienti: tērzēšanas burbulis jūsu tīmekļa vietnē, jūsu Facebook lapa vai Instagram konts, e-pasta adrese, mobilais numurs vai WhatsApp Business numurs. Savienojiet to vienreiz, sev vai savai komandai, un tā ziņas nonāk Klientu iesūtnē, kur jūsu komanda un aģenti, ko pievienojat kanālam, tās atbild."
+      "Kanāls ir adrese, uz kuru raksta jūsu klienti: tērzēšanas burbulis jūsu vietnē, jūsu Facebook lapa vai Instagram konts, e-pasta adrese, mobilais numurs, WhatsApp Business numurs vai, serverī, kas tam sagatavots, Apple Messages for Business. Savienojiet to vienreiz, un tā ziņas nonāk Klientu iesūtnē, kur jūs, jūsu komanda un aģenti, kurus pievienojāt kanālam, uz tām atbild."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanāli</strong> uzskaita katru kanālu ar <strong>Pievienot kanālu</strong> augšā.",
       "Klientu izvēlnē katram kanālam ir sava rinda zem <strong>Iesūtne</strong> › <strong>Konti</strong>, un jūsu personīgie kanāli ir atzīmēti ar <strong>Tikai jums</strong>. + blakus <strong>Iesūtne</strong> atver arī <strong>Pievienot kanālu</strong>.",
-      "Mobilie numuri atrodas zem <strong>Admin</strong> › <strong>Tālruņa numuri</strong>, bet koplietotās e-pasta adreses — zem <strong>Admin</strong> › <strong>E-pasta adreses</strong>. Lai pārvaldītu iestatījumus, e-pasta adrešu sarakstā atveriet savu adresi. Komandas e-pasta adreses un tālruņa numurus var pārvaldīt tikai organizācijas īpašnieki un administratori."
+      "Mobilie numuri atrodas sadaļā <strong>Admin</strong> › <strong>Tālruņa numuri</strong>, bet koplietotās e-pasta adreses sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>. Lai pārvaldītu savas adreses iestatījumus, atveriet savu adresi sadaļā E-pasta adreses. Komandas e-pasta adreses un tālruņa numurus var pārvaldīt tikai organizācijas īpašnieki un administratori. Skatiet <phoneNumbers>Tālruņa numuri</phoneNumbers> un <emailAddresses>E-pasta adreses un paraksti</emailAddresses>."
     ]
   },
   "before": {
     "title": "Pirms sākat",
     "items": [
-      "Ikviens komandā var pievienot tērzēšanu tīmekļa vietnē, e-pasta adresi, mobilo numuru vai WhatsApp numuru. Facebook un Instagram nepieciešams organizācijas īpašnieks vai administrators.",
+      "Ikviens komandā var pievienot vietnes tērzēšanu, e-pasta adresi vai WhatsApp numuru. Facebook, Instagram un Apple Messages for Business vajadzīgs organizācijas īpašnieks vai administrators.",
       "Facebook un Instagram gadījumā: Facebook lapa, ko pārvaldāt ar uzdevumu Messaging, un Instagram gadījumā profesionāls konts, kas saistīts ar šo lapu.",
       "E-pastam: adrese, ko varat pierakstīt. Organizācijas īpašnieki un administratori var pievienot arī komandas pastkasti, kas savienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>.",
-      "Mobilajam numuram: numurs, ko organizācijas īpašnieks vai administrators pievienojis sadaļā <strong>Admin</strong> › <strong>Tālruņu numuri</strong>, jums vai jūsu komandai.",
-      "WhatsApp: WhatsApp Business numurs, ko varat apstiprināt, pierakstoties ar Meta."
+      "Mobilajam numuram vispirms organizācijas īpašnieks vai administrators to pievieno sadaļā <strong>Admin</strong> › <strong>Tālruņa numuri</strong>. Savu personīgo numuru varat pievienot pats. Komandas numuru var pievienot persona, kas pārvalda komandu vai šā numura kanālu.",
+      "WhatsApp: WhatsApp Business numurs, ko varat apstiprināt, pierakstoties ar Meta.",
+      "Apple Messages for Business gadījumā: zīmols, ko Apple ir apstiprinājis un kuru jūsu komandai ir iestatījis tas, kas vada jūsu Nessie serveri."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Tālruņa numura pievienošana",
     "text": [
-      "Organizācijas īpašnieks vai administrators pievieno numuru zem <strong>Admin</strong> › <strong>Tālruņa numuri</strong> › <strong>Pievienot numuru</strong>. Izvēlieties valsti, kurā vēlaties numuru, un uzņēmumu, kas tam piesakās.",
-      "Meklējiet valsti pēc nosaukuma. Katrā rezultātā redzams karogs, piedāvātie numuru veidi un ikonas ar uzrakstiem, kas norāda zvanu vai īsziņu iespējas. Sākumā sarakstā ir valstis, kurās pašreizējā uzņēmuma adrese der vismaz vienam numuru veidam. Virs saraksta ieslēdziet <strong>Rādīt visas valstis</strong>, lai redzētu arī valstis, kurās vajadzīga vietēja adrese vai kuru prasības vēl nav apstiprinātas.",
-      "Ja ir pieejami numuri gan zvaniem, gan īsziņām, šī iespēja ir atlasīta sākumā. Atkarībā no piedāvājuma varat izvēlēties arī tikai zvanus vai tikai īsziņas. Pēc tam izvēlieties kādu no piedāvātajiem numuru veidiem — mobilo, vietējo, valsts mēroga vai zvanītājam bezmaksas numuru.",
-      "Pārbaudiet, kādu uzņēmuma adresi un dokumentus valsts pieprasa šim numura veidam. Norādiet uzņēmuma faktisko adresi. Ja nepieciešams adresi apliecinošs dokuments, pievienojiet to atsevišķā failā. Tā paša uzņēmuma reģistrācijas dokumentu varat izmantot atkārtoti, ja izvēlētā valsts to pieņem.",
-      "Pirms apstiprināšanas sadaļā <strong>Numuru priekšskatījums</strong> redzami līdz trim piemēriem. Priekšskatījums nerezervē numurus. Pēc apstiprinājuma saņemšanas, ja tas nepieciešams, izvēlieties no visiem pirkuma brīdī pieejamajiem atbilstošajiem numuriem un pirms pirkuma apstiprināšanas pārbaudiet mēneša maksu.",
-      "Sākumā zvani ir izslēgti. Lai tos izmantotu, atsevišķi izvēlieties, kas atbildēs, un atļaujiet iekasēt maksu par zvaniem. Ja numurs saņem īsziņas, izvēlieties komandu un sadaļā <strong>Kur jāiet ienākošajām īsziņām?</strong> norādiet <strong>Klientu iesūtne</strong> vai aģentu."
+      "Organizācijas īpašnieks vai administrators pievieno numurus sadaļā <strong>Admin</strong> › <strong>Tālruņa numuri</strong> › <strong>Pievienot numuru</strong>. <phoneNumbers>Tālruņa numuri</phoneNumbers> izskaidro pieteikumu, identitātes pārbaudi, kas atbild uz zvaniem un cik maksā zvani. Lai lasītu un atbildētu uz numura īsziņām Klientos, pievienojiet to kā kanālu:"
     ],
     "steps": [
       "Sadaļā <strong>Pievienot kanālu</strong> nospiediet <strong>Savienot</strong> pie <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Aģents tos saņem katru reizi, kad šajā kanālā ienāk klienta ziņa, atsevišķi no tā, ko uzrakstīja klients. Citur tie līdz tam nenonāk.",
       "Tie var būt līdz 4000 rakstzīmēm. Notīriet lauku, lai tos noņemtu.",
-      "Aģenta cilne <strong>Piekļuve</strong>, sadaļā <strong>Klientu kanāli</strong>, uzskaita katru kanālu, kurā tas ir, un to, vai tam tur ir norādījumi."
+      "Aģenta <strong>Papildu</strong> → <strong>Piekļuve</strong> sadaļā <strong>Klientu kanāli</strong> uzskaita visus kanālus, kuros tas ir, un to, vai tam tur ir norādījumi."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Noderīgi zināt",
     "items": [
-      "Šeit savienotais WhatsApp numurs ir paredzēts sarunām. Tas netiek piedāvāts Outreach veidnēm sadaļā <strong>Iesniegt apstiprināšanai</strong>.",
+      "WhatsApp numurs, ko šeit savienojat, ir paredzēts sarunām. Ar to nevar iesniegt Outreach tekstus apstiprināšanai vai sūtīt WhatsApp partijas.",
       "WhatsApp atbildes ir pieejamas 24 stundas pēc klienta pēdējās ziņas. Facebook un Instagram kanāla lapā pārbaudiet <strong>Replies</strong>. Tur redzams, kad jūsu komandas cilvēki var atbildēt līdz septiņām dienām.",
       "Tīmekļa vietnes tērzēšanas aģents lasa tikai mapes, ko izvēlējāties, lai gan citur tas varētu redzēt vairāk.",
       "Aģents nosūta ne vairāk kā 8 automātiskas atbildes stundā un 30 dienā vienai sarunai.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Ja iestatīšana tika pārtraukta, atveriet numuru un atlasiet <strong>Finish setup</strong>. Ja esošā kanālā redzams <strong>Needs reconnecting</strong>, atlasiet <strong>Reconnect</strong> un Meta izvēlieties to pašu numuru, lai saglabātu kanāla vēsturi.",
       "<strong>SMS.</strong> Sadaļā <strong>Admin</strong> › <strong>Phone numbers</strong> atveriet numuru un pārbaudiet tā <strong>Details</strong>. Ja ziņojumapmaiņas iestatīšana tika pārtraukta, ja tiek piedāvāts, izmantojiet <strong>Continue setup</strong>. Ja nodrošinātājs nav apstiprinājis rezultātu, pirms atkārtota mēģinājuma izmantojiet <strong>Check status</strong>. Ja komandas īsziņa neizdodas priekšapmaksas kredīta trūkuma dēļ, pirms atkārtota mēģinājuma pievienojiet kredītu piešķirtajai komandai.",
       "<strong>Website chat.</strong> Atveriet tērzēšanas noformējuma lapu un sadaļā <strong>Put it on your website</strong> pārbaudiet <strong>Show on your website</strong>. Ja tas ir ieslēgts, bet apmeklētāji tērzēšanu joprojām neredz, izmantojiet <strong>Copy code</strong>, lai pārbaudītu, vai vietnē ir šīs tērzēšanas iegulšana. Atveriet publicēto lapu un nosūtiet testa ziņu. Pārbaudiet, vai tā parādās <strong>Clients</strong> › <strong>Inbox</strong> zem šīs tērzēšanas konta."
+    ]
+  },
+  "apple": {
+    "title": "Apple Messages for Business savienošana",
+    "text": [
+      "Atbildiet klientiem, kas raksta jūsu zīmolam Apple lietotnē Messages. Kartīte tai parādās sadaļā <strong>Pievienot kanālu</strong> organizācijas īpašniekiem un administratoriem, un tikai tad, ja jūsu Nessie serveris ir iestatīts jūsu zīmolam."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanāli</strong> un nospiediet <strong>Pievienot kanālu</strong>.",
+      "Kartītē <strong>Apple Messages for Business</strong> nospiediet <strong>Savienot</strong>."
+    ],
+    "after": [
+      "Klientam vispirms jāuzraksta jums — no jūsu vietnes, lietotnes vai ieraksta Apple Maps. Atbildes ir teksts. Ja klients aizver sarunu, jūs nevarat atbildēt, kamēr viņš neuzraksta vēlreiz. Pirms par to stāstāt klientiem, nosūtiet testa ziņu no reāla Apple ierīces."
+    ]
+  },
+  "manage": {
+    "title": "Kanālu secības maiņa, pārdēvēšana un atvienošana",
+    "items": [
+      "<strong>Mainīt secību.</strong> Klientu izvēlnē sadaļā <strong>Inbox</strong> › <strong>Accounts</strong> pavelciet savienoto pastkasti uz jaunu vietu. Ar tastatūru nospiediet Space, lai to paņemtu, pārvietojiet ar bultiņām un nospiediet Space, lai nolaistu, vai nospiediet Escape, lai atceltu. Tas parādās, ja jums ir vairāk nekā viens.",
+      "<strong>Pārdēvēt.</strong> Atveriet e-pasta kanālu un nospiediet <strong>Rediģēt</strong>. Nosaukums ir tas, ko jūsu komanda redz Klientos. Adrese nemainās.",
+      "<strong>Atvienot.</strong> Atveriet kanālu, nospiediet <strong>Atvienot kanālu</strong> un apstipriniet. Nessie pārtrauc šim kanālam ziņu saņemšanu un sūtīšanu. Sarunas, kas jau ir Iesūtnē, paliek. Poga tiek piedāvāta cilvēkiem, kuri drīkst atvienot kanālu.",
+      "Lai vairs nerādītu vietnes tērzēšanu, izslēdziet <strong>Rādīt jūsu vietnē</strong> tās dizaina lapā."
     ]
   }
 }

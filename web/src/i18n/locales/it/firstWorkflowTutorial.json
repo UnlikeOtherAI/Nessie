@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Costruirai un workflow in due passaggi per un caffè: Nessie legge una pagina web pubblica di un fornitore, poi un agente pubblica in un canale un breve riassunto. Lo proverai, lo eseguirai una volta e leggerai l’esecuzione."
+    ],
+    "items": [
+      "Devi essere proprietario o amministratore dell’organizzazione, perché solo loro creano ed eseguono i workflow. Vedi <roles>Livelli di accesso</roles>.",
+      "Un agente condiviso, non privato, aggiunto a un canale. Vedi <firstAgent>Crea il tuo primo agente</firstAgent> e <sharing>Chi può usarlo e chi può modificarlo</sharing>.",
+      "Un canale per il riassunto. Vedi <firstChannel>Apri un canale e parla con il tuo team</firstChannel>.",
+      "L’indirizzo di una pagina web pubblica da controllare, come la pagina delle notizie di un fornitore."
+    ]
+  },
+  "draw": {
+    "title": "1. Disegna il workflow",
+    "steps": [
+      "Apri <strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Flussi di lavoro</strong> e scegli <strong>Nuovo workflow</strong>. Si apre l’editor con una tela vuota.",
+      "Nel campo del nome in alto, scrivi <strong>Notizie fornitori</strong>.",
+      "Sul lato sinistro della tela scegli <strong>Strumenti</strong>, poi <strong>Web Fetch</strong>. Seleziona il nuovo passaggio e, in <strong>Impostazioni del passaggio</strong>, scrivi l’indirizzo della tua pagina, che inizia con https://, in <strong>URL</strong>.",
+      "Scegli il <strong>+</strong> sull’uscita del passaggio Web Fetch, poi <strong>Agenti</strong> e il tuo agente. Il passaggio dell’agente compare dopo, già collegato.",
+      "Seleziona il passaggio dell’agente. Scegli il tuo canale sotto <strong>Canale</strong>. In <strong>Istruzione</strong>, scrivi <em>Riassumi questa pagina in tre righe brevi per il team del caffè:</em> e poi copia in fondo il token mostrato sotto <strong>Usa l’output di un passaggio precedente</strong> per Web Fetch.",
+      "Scegli <strong>Crea workflow</strong>. Il pulsante scompare e da questo momento il workflow si salva da solo."
+    ],
+    "after": [
+      "Il token è ciò che passa il testo della pagina all’agente. Vedi <draw>Disegna un workflow</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Provalo",
+    "text": [
+      "Un’esecuzione di prova è un’esecuzione vera: il tuo agente lavora e pubblica nel canale."
+    ],
+    "steps": [
+      "Scegli <strong>Esegui test</strong>. Nessie salva il workflow, lo installa e avvia un’esecuzione.",
+      "Quando l’esecuzione finisce, seleziona ciascun passaggio e guarda sotto <strong>Ultima esecuzione di test</strong>. Entrambi mostrano <strong>Completato</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Eseguilo e leggi l’esecuzione",
+    "text": [
+      "L’esecuzione di prova ha già installato il workflow, quindi non c’è nulla da installare a mano. Un’installazione è la copia che viene eseguita."
+    ],
+    "steps": [
+      "Torna in <strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Flussi di lavoro</strong>, apri <strong>Notizie fornitori</strong> e poi la sua installazione. Scegli <strong>Avvia esecuzione</strong>.",
+      "Sotto <strong>Esecuzioni</strong>, apri l’esecuzione più recente. Vedi il suo <strong>Output esecuzione</strong> e cosa ha fatto ciascun passaggio."
+    ]
+  },
+  "check": {
+    "title": "Verifica che sia andato a buon fine",
+    "text": [
+      "L’esecuzione è <strong>Completato</strong>, e le tre righe dell’agente sulla pagina compaiono nel tuo canale. Se l’esecuzione non è riuscita:"
+    ],
+    "items": [
+      "Se il passaggio dell’agente dice <strong>L’obiettivo dell’attività dell’agente non è disponibile per questa esecuzione del workflow.</strong>, l’agente non è in quel canale. Aggiungilo da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale, poi esegui di nuovo.",
+      "Se il passaggio Web Fetch è fallito, controlla che l’indirizzo in <strong>URL</strong> si apra senza accesso. L’errore è sul passaggio; vedi <failed>Correggi un’esecuzione non riuscita o bloccata</failed>."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<triggers>Avvialo automaticamente</triggers>: aggiungi una pianificazione perché venga eseguito ogni mattina.",
+      "<install>Installa ed esegui</install>: metti in pausa o disattiva un’installazione.",
+      "<batch>Lavori in batch</batch> per lavorare su un elenco un elemento alla volta.",
+      "<scheduled>Fai svolgere a un agente un’attività secondo un calendario</scheduled>."
+    ]
+  }
+}

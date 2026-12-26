@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du skapar en agent som skriver krittavlebeskrivningarna för ett litet café, lägger den i en kanal och får dess första svar. När du är klar har du en delad agent som ditt team kan fråga igen i morgon."
+    ],
+    "items": [
+      "Var inloggad i ditt team. Se <signIn>logga in i ditt team</signIn>.",
+      "Vara organisationsägare eller administratör, eftersom bara de kan lägga till en agent i en kanal. Se <roles>åtkomstnivåer</roles>.",
+      "Ha krediter eller en egen modell för agenter att köra på. Att skapa agenten med Agentdesignern använder krediter. Se <billing>fakturering</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Skapa agenten",
+    "steps": [
+      "Välj <strong>Skapa</strong> och välj <strong>Agent</strong>. Den nya agentsidan öppnas på fliken <strong>Skapa</strong>, med Agentdesignerns chatt bredvid ett tomt <strong>Utkast</strong>.",
+      "Skriv följande i chatten och välj <strong>Skicka</strong>: “Döp den till Menyskrivaren. Den skriver krittavlebeskrivningar för maten på vårt café. Högst två vänliga meningar, och den hittar aldrig på ingredienser. Dela den med teamet.” Agentdesignern fyller i <strong>Utkast</strong>. Om den ställer en fråga, svara på den.",
+      "Läs <strong>Utkast</strong>. Där ska det stå namnet Menyskrivaren och <strong>Delat med teamet</strong>. Om det står <strong>Endast du</strong> ber du Agentdesignern dela agenten med teamet.",
+      "Välj <strong>Skapa agent</strong>. Din egen konversation med Menyskrivaren öppnas."
+    ]
+  },
+  "add": {
+    "title": "2. Lägg den i en kanal",
+    "steps": [
+      "Välj <strong>Skapa</strong> och välj <strong>Kanal</strong>. Skriv <code>kitchen</code> i <strong>Namn</strong>, lämna <strong>Synlighet</strong> på <strong>Offentlig</strong> och välj <strong>Skapa kanal</strong>. Den nya kanalen öppnas.",
+      "Välj <strong>Detaljer</strong> i kanalhuvudet och välj <strong>Agenter</strong>. Under <strong>Lägg till i den här kanalen</strong> väljer du <strong>Lägg till</strong> bredvid Menyskrivaren. Det kräver en organisationsägare eller administratör. Menyskrivaren visas nu bland agenterna i kanalen."
+    ]
+  },
+  "ask": {
+    "title": "3. Be den om något",
+    "steps": [
+      "Gå tillbaka till konversationen i #kitchen. Skriv @ i meddelanderutan, välj Menyskrivaren i listan och skriv: “Dagens soppa är rostad tomat med basilika. Skriv krittavelraden, tack.” Välj <strong>Skicka meddelande</strong>. Ditt meddelande visas med Menyskrivarens namn i.",
+      "Vänta på svaret. Det visas under ditt meddelande, antingen i kanalen eller som en tråd. Om det är en tråd öppnar du svaren under ditt meddelande. Du bör se en eller två meningar om soppan."
+    ],
+    "after": [
+      "För att ändra formuleringen svarar du under svaret och nämner Menyskrivaren igen, till exempel: “@Menyskrivaren kortare, tack.”"
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Du är klar när Menyskrivaren har svarat i #kitchen. Om inget kommer, kontrollera dessa två saker."
+    ],
+    "items": [
+      "Menyskrivaren finns inte i kanalen. Öppna <strong>Detaljer</strong>, sedan <strong>Agenter</strong>, och lägg till den. Om knappen <strong>Lägg till</strong> inte går att välja ber du en organisationsägare eller administratör. Se <settings>inställningarna för en kanal</settings>.",
+      "Namnet skrevs för hand och valdes inte från listan, så det är vanlig text. Skriv @ igen, välj Menyskrivaren och skicka meddelandet på nytt. Se <respond>hur agenter svarar</respond>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<scheduled>Låt en agent göra något enligt ett schema</scheduled>.",
+      "<instructions>Ändra vad den ska göra</instructions>.",
+      "<access>Välj vad den får använda</access>, till exempel webbsökning eller dina dokument.",
+      "<conversations>Arbeta med agenter i konversationer och kanaler</conversations>."
+    ]
+  }
+}

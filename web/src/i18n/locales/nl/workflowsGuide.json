@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Waarvoor workflows dienen",
+    "text": [
+      "Een workflow is een vaste reeks stappen die Nessie uitvoert in de volgorde die je tekent: een pagina ophalen, controleren of die is veranderd, een agent laten kijken, een bericht plaatsen. Gebruik er een als hetzelfde werk elke keer op dezelfde manier moet gebeuren.",
+      "Om één agent een taak te laten doen op een timer of na een gebeurtenis, is een <automations>trigger</automations> genoeg."
+    ]
+  },
+  "where": {
+    "title": "Waar je ze vindt",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Workflows</strong> toont de workflows. <strong>Nieuwe workflow</strong> opent de ontwerper.",
+      "Open een workflow in de lijst om de stappen en installaties te zien, en open daarna een installatie om de triggers en runs te zien.",
+      "<strong>Wat is mislukt?</strong> bovenaan de lijst toont mislukte runs van elke installatie die je kunt zien.",
+      "Voor softwarelevering is er een tweede ontwerper, onder <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong>, met <strong>Publiceren</strong> en ticketafhankelijkheden. Zie <factory>Software Factory</factory>. Deze pagina gaat over de workflows in Automatiseringen.",
+      "De apps voor telefoon en tablet hebben hetzelfde tabblad Workflows, met <strong>Nieuwe workflow</strong>, <strong>Importeren</strong> en de ontwerper."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Een eigenaar of beheerder van de organisatie maakt, wijzigt, installeert en verwijdert workflows en voegt er triggers aan toe. Andere leden kunnen mislukte runs openen waar ze toegang toe hebben.",
+      "Een agentstap heeft een agent en een kanaal nodig om in te werken. Zie <agents>Agents</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Een workflow tekenen",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Workflows</strong> en kies <strong>Nieuwe workflow</strong>.",
+      "Geef hem een naam in het veld bovenaan.",
+      "Voeg de eerste stap toe vanuit de tegels links van het canvas, of klik met de rechtermuisknop op het canvas. Op een touchscreen houd je ingedrukt. Een workflow begint meestal met een triggerstap.",
+      "Voeg de volgende stap toe met de <strong>+</strong> op de uitvoer van de vorige stap. De nieuwe stap wordt na die stap geplaatst en verbonden.",
+      "Selecteer een stap om <strong>Staplinstellingen</strong> te openen. Geef hem een <strong>Naam</strong> en vul de velden in voor zijn soort.",
+      "Kies <strong>Workflow aanmaken</strong>. Vanaf dan slaat de workflow zichzelf op terwijl je hem wijzigt."
+    ],
+    "items": [
+      "<strong>Verbindingen:</strong> sleep van de uitvoer van een stap naar de volgende stap. Elke stap moet deel zijn van één keten. Een stap heeft één verbinding naar buiten, behalve een classifier, die er één heeft voor elke uitkomst. Vertakkingen kunnen niet weer samenkomen en de keten kan niet in een lus lopen.",
+      "<strong>Rondbewegen:</strong> <strong>Selecteren (V)</strong> sleept stappen en <strong>Rondbewegen (H)</strong> sleept het canvas. <strong>Alle stappen tonen</strong> past de hele workflow in het scherm.",
+      "<strong>Een stap verwijderen:</strong> selecteer hem en kies <strong>Stap verwijderen</strong>, of druk op Delete. Nessie vraagt eerst, want er is geen ongedaan maken.",
+      "<strong>In de apps voor telefoon:</strong> sleep een stap om hem te verplaatsen. Om twee stappen te verbinden, tik je op de uitvoer van de eerste en kies je de volgende uit de lijst."
+    ],
+    "after": [
+      "Als iemand anders dezelfde workflow opslaat terwijl jij hem bewerkt, staat er in de kop <strong>Iemand anders heeft deze workflow opgeslagen — je canvas blijft bewaard</strong>. Kies <strong>Mijn behouden</strong> om die van jou op te slaan, of <strong>Hun laden</strong> om die van hen te laden.",
+      "Je kunt je Persoonlijke assistent ook vragen om een workflow op te stellen en die daarna hier te openen."
+    ]
+  },
+  "kinds": {
+    "title": "De soorten stappen",
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Markeert waar de workflow begint: gebeurtenis, interval, handmatig, gepland of webhook. Hij start zelf niets. Voeg het echte schema, de webhook of de gebeurtenis toe aan de <triggers>installatie</triggers>."
+      },
+      {
+        "term": "Agentstap",
+        "meaning": "Een agent voert een stuk werk uit. Kies de agent en het <strong>Kanaal</strong>, schrijf de <strong>Instructie</strong> en, als je wilt, een <strong>Onderwerp (optioneel)</strong>, een korte naam voor de taak. Het onderwerp start geen nieuwe draad: de agent antwoordt in het kanaal."
+      },
+      {
+        "term": "Webzoeken en Web ophalen",
+        "meaning": "Zoek op het web met een <strong>Zoekopdracht</strong>, of lees één pagina bij een <strong>URL</strong>. Er is geen agent bij betrokken."
+      },
+      {
+        "term": "Status ophalen, Status opslaan en Wijziging detecteren",
+        "meaning": "Bewaar een waarde tussen runs onder een <strong>Statussleutel</strong>. Status ophalen leest die, Status opslaan bewaart die, en Wijziging detecteren vergelijkt een <strong>Waarde om te vergelijken</strong> met wat de vorige keer is opgeslagen."
+      },
+      {
+        "term": "Bericht verzenden",
+        "meaning": "Plaatst een vast bericht zonder een agent te laten draaien. Het heeft nog geen eigen velden: voeg <code>body</code> en <code>channelId</code> toe onder <strong>Geavanceerde JSON</strong>. De id van het kanaal is het laatste deel van zijn adres."
+      },
+      {
+        "term": "Transformeren",
+        "meaning": "Herschikt de uitvoer van een eerdere stap met een JMESPath-expressie. Voer eerst een test uit, dan toont het paneel de uitvoer van elke eerdere stap, zodat je er velden uit kunt kiezen."
+      },
+      {
+        "term": "Classifier",
+        "meaning": "Stelt een model één vraag en stuurt de run langs een pad voor het antwoord. Zie <classify>Een vraag stellen en vertakken</classify>."
+      }
+    ],
+    "after": [
+      "Om een resultaat van de ene stap naar de volgende door te geven, gebruik je <strong>Uitvoer van eerdere stap gebruiken</strong> of plak je in een veld een token zoals <code>steps.STEP.output.result</code> tussen dubbele accolades. Nessie vult het in wanneer de run wordt uitgevoerd.",
+      "Geïmporteerde workflows kunnen ook een stap <strong>Omgeving starten</strong> bevatten."
+    ]
+  },
+  "classify": {
+    "title": "Een vraag stellen en vertakken",
+    "steps": [
+      "Voeg een stap <strong>Classifier</strong> toe en kies het antwoordtype: <strong>Eén optie kiezen</strong>, <strong>Ja of nee</strong> of <strong>Score</strong>.",
+      "Schrijf de <strong>Vraag</strong>. Laat <strong>Wat het leest (optioneel)</strong> leeg om het de invoer van de run en de uitvoer van elke eerdere stap te geven.",
+      "Bij <strong>Eén optie kiezen</strong> noem je twee tot 16 uitkomsten en zeg je wanneer je elk kiest. Stel <strong>Minimale zekerheid (%)</strong> in om twijfelachtige antwoorden naar <strong>Niet zeker</strong> te sturen. Bij 0 wordt altijd de beste gok genomen.",
+      "Bij <strong>Ja of nee</strong> stel je <strong>Ja vanaf (%)</strong> in en, als het helpt, beschrijf je wat als ja en wat als nee telt.",
+      "Bij <strong>Score</strong> beschrijf je de <strong>Schaal</strong> in twee tot tien niveaus, laagste eerst, en verdeel je daarna 0 tot 100 in maximaal acht <strong>Bereiken</strong>.",
+      "Kies bij elke uitkomst <strong>Op het eigen pad doorgaan</strong> of <strong>Hier stoppen</strong>. Minstens één moet doorgaan.",
+      "Voeg na elke uitkomst stappen toe met de eigen <strong>+</strong>."
+    ],
+    "after": [
+      "Alleen de stappen op het gekozen pad worden uitgevoerd. De andere krijgen de markering <strong>Overgeslagen</strong> en de run gaat verder."
+    ]
+  },
+  "test": {
+    "title": "Een workflow testen",
+    "steps": [
+      "Kies in de ontwerper <strong>Testrun</strong>. Nessie slaat de workflow op, installeert hem als dat nog niet is gebeurd en start een run.",
+      "Volg de stappen op het canvas. Selecteer een stap om zijn <strong>Laatste testrun</strong> te zien, met het resultaat, de fout en de uitvoer."
+    ],
+    "after": [
+      "Een testrun is een echte run. Er worden berichten verstuurd, agents werken en opgeslagen waarden veranderen. Richt hem op een testkanaal als dat belangrijk is."
+    ]
+  },
+  "install": {
+    "title": "Installeren en uitvoeren",
+    "text": [
+      "Een opgeslagen workflow doet op zichzelf niets. Een installatie is de kopie die kan draaien en waaraan triggers worden gekoppeld."
+    ],
+    "steps": [
+      "Open de workflow in de lijst. Die toont <strong>Concept</strong> tot er een installatie is.",
+      "Kies <strong>Install</strong>.",
+      "Kies bij de installatie <strong>Run starten</strong>.",
+      "Open een run onder <strong>Runs</strong> om de <strong>Run-invoer</strong>, de <strong>Run-uitvoer</strong> en wat elke stap heeft gedaan te zien."
+    ],
+    "after": [
+      "Een installatie kan <strong>Actief</strong>, <strong>Gepauzeerd</strong> of <strong>Uitgeschakeld</strong> zijn. Tenzij ze actief is, starten haar runs en triggers niet."
+    ]
+  },
+  "triggers": {
+    "title": "Automatisch laten starten",
+    "steps": [
+      "Open de installatie en kies onder <strong>Triggers</strong> de optie <strong>Trigger toevoegen</strong>.",
+      "Kies een schema-, interval-, webhook-, gebeurtenis- of handmatige trigger en vul die in.",
+      "Kies <strong>Trigger aanmaken</strong>. Hij verschijnt nu bij de installatie; open hem om de geschiedenis te zien."
+    ],
+    "after": [
+      "De instellingen voor elk soort staan in <automations>Triggers en automatiseringen</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Een mislukte of geblokkeerde run oplossen",
+    "steps": [
+      "Kies <strong>Wat is mislukt?</strong> in de lijst met workflows, of open de run vanuit zijn installatie.",
+      "Lees de fout bij de run en bij de stap die is mislukt. <strong>Invoer</strong> en <strong>Uitvoer</strong> tonen wat de stap ontving en teruggaf.",
+      "Los de oorzaak op en kies daarna <strong>Opnieuw proberen</strong>. Nessie start een nieuwe run en toont welke run het een nieuwe poging van is."
+    ],
+    "items": [
+      "<strong>Annuleren</strong> stopt een run die in behandeling is of loopt. Stappen die nog niet zijn gestart, starten niet.",
+      "<strong>Blokkeren</strong> houdt een stap vast die nog in behandeling is. De run wacht als hij die bereikt.",
+      "<strong>Deblokkeren</strong> laat een geblokkeerde stap draaien.",
+      "<strong>Overslaan</strong> slaat een stap over die in behandeling of geblokkeerd is."
+    ],
+    "after": [
+      "Deze bedieningselementen zijn voor eigenaren en beheerders van de organisatie. Een run die mislukt met <strong>Deze workflow draait als service. Een persoon moet de workflow starten om deze agentstap uit te voeren.</strong> is automatisch gestart: kies <strong>Run starten</strong> om hem met je eigen rechten uit te voeren."
+    ]
+  },
+  "transfer": {
+    "title": "Exporteren, importeren en verwijderen",
+    "steps": [
+      "Om een kopie te bewaren of een workflow te verplaatsen, open je hem en kies je <strong>Exporteren</strong>. Je krijgt een bestand <code>.workflow.json</code>.",
+      "Om er een binnen te halen, kies je <strong>Importeren</strong> naast het zoekveld in de lijst met workflows en kies je het bestand. Hij komt binnen als concept.",
+      "Om een concept te verwijderen, open je hem en kies je <strong>Verwijderen</strong>. Een workflow die is geïnstalleerd, kan niet worden verwijderd."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Concept",
+        "meaning": "Opgeslagen, nog zonder installatie."
+      },
+      {
+        "term": "Actief",
+        "meaning": "Geïnstalleerd en klaar om te draaien. De lijst kan ook tonen hoeveel van de installaties actief zijn."
+      },
+      {
+        "term": "Runstatus",
+        "meaning": "<strong>In behandeling</strong>, <strong>Bezig</strong>, <strong>Afgerond</strong>, <strong>Mislukt</strong> of <strong>Geannuleerd</strong>."
+      },
+      {
+        "term": "Stapstatus",
+        "meaning": "Hetzelfde, zonder Geannuleerd, plus <strong>Geblokkeerd</strong>, die wacht op iemand, en <strong>Overgeslagen</strong>, die niet is uitgevoerd."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Workflows horen bij het team dat je hebt gekozen.",
+      "Agentstappen in een run die een persoon heeft gestart, gebruiken de rechten van die persoon.",
+      "Voor werk op een lijst met veel records, één voor één, gebruik je <taskSets>batchtaken</taskSets>."
+    ]
+  }
+}

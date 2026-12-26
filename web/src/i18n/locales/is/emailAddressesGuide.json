@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Settu upp netföngin sem fyrirtækið þitt sendir úr, til dæmis söludeildar- eða þjónustunetfang, veldu hvaða umboðsmenn mega nota þau og gefðu útsendum tölvupósti fyrirtækjaundirskrift."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Stjórnun</strong> › <strong>Netföng</strong> sýnir þína eigin tengdu reikninga og, fyrir eigendur og stjórnendur stofnunarinnar, sameiginleg netföng valda teymisins. Ýttu á netfang til að opna síðu þess.",
+      "Flipinn <strong>Netfangsundirskriftir</strong> á sömu síðu geymir undirskriftirnar. Hann birtist fyrir eigendur og stjórnendur stofnunarinnar og fyrir fólk sem sér um undirskriftir teymisins.",
+      "Þínar eigin undirskriftarupplýsingar og val þitt eru undir <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong>.",
+      "Til að svara viðskiptavinum úr netfangi skaltu bæta því við Viðskiptavini. Sjá <channels>Samskiptaleiðir viðskiptavina</channels>. Til að lesa þinn eigin póst, sjá <inbox>Netfangapósthólf</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Tengdu þitt eigið netfang",
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Netföng</strong> og ýttu á <strong>Tengja persónulegt netfang</strong>.",
+      "Sláðu inn netfangið þitt og ýttu á <strong>Halda áfram</strong>. Nessie leitar að stillingum netþjónsins og spyr um það sem þarf til að skrá þig inn."
+    ],
+    "after": [
+      "Persónulegt netfang helst einkamál nema þú deilir því með teyminu þínu."
+    ]
+  },
+  "team": {
+    "title": "Bættu við netfangi teymis",
+    "text": [
+      "Þú þarft að vera eigandi eða stjórnandi stofnunarinnar, með teymið valið."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Netföng</strong> og ýttu á <strong>Bæta við netfangi</strong>.",
+      "Sláðu inn netfangið, ýttu á <strong>Halda áfram</strong> og skráðu þig inn eins og beðið er um.",
+      "Undir <strong>Hvaða umboðsmenn mega nota það?</strong> kveikirðu á þeim umboðsmönnum sem mega vinna í því, og ýtir svo á <strong>Halda áfram</strong>. Sérhver tölvupóstur sem umboðsmaður sendir úr því bíður eftir samþykki þínu.",
+      "Undir <strong>Svara viðskiptavinum úr því?</strong> ýtirðu á <strong>Bæta við Viðskiptavini</strong> til að setja það í sameiginlegt pósthólf teymisins, eða á <strong>Ekki núna</strong>."
+    ],
+    "after": [
+      "Þegar netfangið er tengt helst það þótt þú lokir glugganum. Þú getur svarað báðum spurningunum síðar, á síðu netfangsins og í Viðskiptavinum.",
+      "Svör úr pósthólfi Viðskiptavina eru fyrst óvirk. Kveiktu á þeim með <strong>Virkja sendingu</strong> á síðu rásarinnar."
+    ]
+  },
+  "share": {
+    "title": "Deildu netfangi með teyminu þínu",
+    "text": [
+      "Til að gera netfang sem þú tengdir sjálf sameign teymisins skaltu opna síðu þess og ýta á <strong>Deila með</strong> og nafni teymisins þíns. Deiling virkar í eina átt. <share>Deildu rás með teyminu þínu</share> útskýrir hvað teymið fær og hvað helst einkamál."
+    ]
+  },
+  "page": {
+    "title": "Stjórnaðu netfangi",
+    "text": [
+      "Síða netfangs sýnir stöðu þess og, eftir reikningi, þessa hluta:"
+    ],
+    "items": [
+      "<strong>Aðgerðir á innhólfi</strong>: hvaða umboðsmenn lesa nýjan póst, undir <strong>Lesendur innhólfs</strong>.",
+      "Undirskriftarstillingarnar fyrir þetta netfang.",
+      "Umboðsmennirnir sem hafa aðgang að því.",
+      "Hvar netfangið er notað.",
+      "Hnappar til að breyta eða aftengja pósthólf, fyrir það fólk sem má nota þau."
+    ]
+  },
+  "signature": {
+    "title": "Skrifaðu fyrirtækjaundirskriftina",
+    "text": [
+      "Stofnunin hefur eina sjálfgefna fyrirtækjaundirskrift. Eigendur og stjórnendur stofnunarinnar skrifa hana. Breyting nær til hvers netfangs sem notar hana, frá næsta tölvupósti sem er sendur."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Netföng</strong> › <strong>Netfangsundirskriftir</strong>.",
+      "Undir <strong>Byrjaðu á hönnun</strong> velurðu <strong>Einfalt</strong>, <strong>Lógó vinstra megin</strong>, <strong>Með borða</strong> eða <strong>Þétt</strong>. <strong>Breyta hönnun</strong> sýnir þá aftur.",
+      "Skrifaðu kveðjuna. Notaðu <strong>Setja inn reit</strong> fyrir upplýsingar sem eru mismunandi eftir fólki.",
+      "Bættu við lógói, borða, tenglum, áherslulit, skilju eða smáu letri. Mynd má vera allt að 500 KB.",
+      "Skoðaðu forskoðunina, kveiktu eða slökktu á <strong>Nota á öll netföng</strong> og ýttu á <strong>Vista undirskrift</strong>."
+    ],
+    "after": [
+      "Undir rofanum segir Nessie á hversu mörgum netföngum undirskriftin er."
+    ]
+  },
+  "fields": {
+    "title": "Ákveddu hvaða upplýsingar fólk fyllir inn",
+    "text": [
+      "Undir <strong>Reitir undirskriftar</strong> á sama flipa bætirðu við reit, til dæmis farsímanúmeri, með <strong>Bæta við reit</strong>. <strong>Staða</strong> og <strong>Sími</strong> eru þar til að byrja með. Nefndu reitinn eins og spurninguna sem fólk svarar.",
+      "Nessie fyllir inn <code>{EMAIL}</code> með netfanginu sem tölvupósturinn er sendur úr. Hver manneskja slær inn hina reitina undir <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong>. Lína þar sem allir reitirnir eru tómir er sleppt.",
+      "Eins og er er <code>{FULL_NAME}</code> tómt þegar einhver undirritar eigin tölvupóst í stofnun sem skráir sig inn með einni innskráningu, svo bættu við þínum eigin reit fyrir nafnið."
+    ],
+    "after": [
+      "Ef þú fjarlægir reit er líka eytt svörum allra við honum. Ekki er hægt að afturkalla það."
+    ]
+  },
+  "library": {
+    "title": "Geymdu fleiri en eina undirskrift",
+    "text": [
+      "Listinn <strong>Netfangsundirskriftir</strong> efst á flipanum geymir <strong>Sjálfgefin fyrirtækjaundirskrift</strong>, <strong>Undirskriftir stofnunar</strong> og <strong>Undirskriftir teymis</strong>. Veldu <strong>Bæta við undirskrift</strong> undir þeim hópi sem þú vilt, gefðu henni heiti og vistaðu. Ef þú eyðir einni fara þeir sem notuðu hana aftur yfir á sjálfgefnu fyrirtækjaundirskriftina."
+    ]
+  },
+  "mine": {
+    "title": "Veldu þína eigin undirskrift",
+    "steps": [
+      "Opnaðu <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong> og finndu undirskriftarkaflann.",
+      "Undir <strong>Undirskrift mín fyrir þetta teymi</strong> velurðu undirskrift. Hún birtist þegar til eru undirskriftir auk sjálfgefnu fyrirtækjaundirskriftarinnar.",
+      "Fylltu inn <strong>Upplýsingar þínar</strong> og ýttu á <strong>Vista upplýsingar</strong>."
+    ],
+    "after": [
+      "Þegar þú skrifar tölvupóst ákveður stýringin <strong>Fyrirtækjaundirskrift</strong> hvort sá tölvupóstur beri undirskriftina."
+    ]
+  },
+  "address": {
+    "title": "Stilltu undirskrift eins netfangs",
+    "text": [
+      "Á síðu netfangsins kveikirðu eða slekkur á <strong>Nota fyrirtækjaundirskriftina</strong>. <strong>Fylgja stillingu fyrirtækisins</strong> skilar þér aftur í val fyrirtækisins.",
+      "Undir <strong>Þegar umboðsmaður svarar sjálfur</strong> velurðu <strong>Skrifa undir sem manneskja</strong> og velur <strong>Hvers tengiliðaupplýsingar</strong>, eða <strong>Skrifa undir sem umboðsmaðurinn</strong> og skrifar <strong>Lína undir nafni umboðsmannsins</strong>."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Aðeins eigendur og stjórnendur stofnunarinnar geta bætt við netföngum teyma.",
+      "Netfang teymis tilheyrir teyminu sem var valið þegar það var bætt við. Það birtist ekki í öðrum teymum.",
+      "Síðari breyting á undirskrift breytir ekki tölvupósti sem þegar hefur verið sendur."
+    ]
+  }
+}

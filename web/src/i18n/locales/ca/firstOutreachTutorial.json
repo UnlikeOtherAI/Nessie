@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Enviaràs un correu a una llista curta de contactes, comprovaràs qui el rebrà abans que surti i veuràs què s'ha enviat. L'exemple és un cafè, Juniper Café, que informa tres clients habituals que dilluns estarà tancat."
+    ],
+    "items": [
+      "Un canal de correu del teu equip seleccionat que pugui enviar. Per crear-ne un, <share>comparteix una adreça de correu amb el teu equip</share> o <email>connecta'n una</email>.",
+      "Per crear i enviar un lot, cal que gestionis aquest canal, o ser propietari o administrador de l'organització.",
+      "Registres de clients configurats per al teu equip, cosa que passa automàticament. Vegeu <crm>Contactes i el CRM</crm> si una pàgina diu el contrari.",
+      "Tres adreces de correu que puguis obrir, per veure arribar el missatge."
+    ]
+  },
+  "contacts": {
+    "title": "1. Afegeix els contactes a una llista",
+    "steps": [
+      "Obre <strong>Clients</strong>, prem <strong>+</strong> al costat de <strong>Contactes</strong> i tria <strong>Afegeix contactes</strong>. A <strong>Com</strong>, tria <strong>Enganxa text</strong>.",
+      "A <strong>Text amb persones</strong>, escriu tres línies, cadascuna amb un nom i una de les teves adreces: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> i <strong>Tom Reed</strong>. Prem <strong>Troba contactes</strong>. Nessie mostra les persones que ha llegit, amb un tic al costat de cadascuna.",
+      "A <strong>Afegeix a la llista</strong>, tria <strong>Llista nova…</strong> i escriu <strong>Clients habituals del café</strong> a <strong>Nom de la llista</strong>. Prem <strong>Afegeix 3 a Clients habituals del café</strong>, i després <strong>Fet</strong>."
+    ],
+    "after": [
+      "La llista apareix sota <strong>Contactes</strong>. Afegir persones no envia cap missatge."
+    ]
+  },
+  "write": {
+    "title": "2. Escriu el missatge",
+    "text": [
+      "Un tancament és una cosa que la gent ha de saber, així que aquest lot fa servir la finalitat <strong>Servei</strong>. Fes servir <strong>Màrqueting</strong> per a ofertes i notícies; només arriba a les persones que han confirmat el consentiment de màrqueting."
+    ],
+    "steps": [
+      "Obre <strong>Clients</strong> › <strong>Contacte</strong> › <strong>Lots</strong> i prem <strong>Lot nou</strong>.",
+      "Escriu <strong>Tancament de dilluns</strong> a <strong>Nom</strong>, tria el teu canal de correu a <strong>Envia des de</strong>, tria <strong>Clients habituals del café</strong> a <strong>Per a</strong> i posa <strong>Finalitat</strong> en <strong>Servei</strong>.",
+      "Deixa <strong>Plantilla</strong> en <strong>Escriu el meu propi missatge</strong>. Escriu <strong>Tancat dilluns</strong> com a <strong>Assumpte</strong> i, al missatge, escriu <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Prem <strong>Crea l'esborrany</strong>. S'obre la pàgina del lot i desa els canvis a mesura que els fas."
+    ]
+  },
+  "send": {
+    "title": "3. Revisa'l i envia'l",
+    "steps": [
+      "Prem <strong>Revisa…</strong>. Nessie llegeix la llista i després mostra qui rep el missatge, qui no i per què, una mostra amb un nom de pila real i el cost estimat.",
+      "Llegeix la mostra i després prem <strong>Envia a 3 persones</strong>. Un missatge enviat no es pot retirar."
+    ],
+    "after": [
+      "Els missatges surten a uns quants per minut, i pots deixar la pàgina."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "La pàgina del lot compta el que s'ha enviat, i <strong>Destinataris</strong> enumera cada persona amb el que ha passat. Quan les tres diguin <strong>Enviats</strong>, mira les tres safates d'entrada. Enviat vol dir que el missatge s'ha lliurat al teu proveïdor de correu; el correu no confirma l'entrega."
+    ],
+    "items": [
+      "<strong>El teu canal no apareix a Envia des de.</strong> Encara no pot enviar, o no hi pots respondre. <channel>Connecta una adreça de correu</channel> explica com una adreça d'equip comença a enviar.",
+      "<strong>Algú diu No enviat.</strong> El motiu és al costat del seu nom, com que no hi ha número o adreça, o que ha rebut un altre lot en les últimes 24 hores. <follow>Segueix un lot mentre s'envia</follow> té més informació."
+    ]
+  },
+  "next": {
+    "title": "Què segueix",
+    "items": [
+      "<templates>Guarda el text a les plantilles</templates>",
+      "<outbox>Revisa els missatges que ha preparat un agent, d'un en un</outbox>",
+      "<inbox>Respon les respostes a la safata de Clients</inbox>",
+      "<newsletter>Envia el teu primer butlletí</newsletter>"
+    ]
+  }
+}

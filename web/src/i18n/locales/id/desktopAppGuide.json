@@ -1,0 +1,179 @@
+{
+  "title": "Gunakan Nessie Desktop di Mac atau PC Windows",
+  "summary": "Pasang aplikasi desktop Nessie, lihat apa yang ditambahkannya dibandingkan browser, lalu perbarui, sebarkan, atau hapus.",
+  "navLabel": "Aplikasi desktop",
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Nessie Desktop adalah Nessie di jendelanya sendiri di komputer Anda. Anda masuk ke tim yang sama dan melihat percakapan, agen, dokumen, dan papan yang sama seperti di browser.",
+      "Aplikasi ini menambahkan beberapa hal yang tidak bisa dilakukan tab browser, dan dapat membuat agen Anda bekerja di komputer tempat aplikasi ini dipasang."
+    ]
+  },
+  "adds": {
+    "title": "Apa yang ditambahkannya dibandingkan browser",
+    "items": [
+      "<nessie>Nessie Computer ikut terpasang</nessie>, jadi Anda tidak perlu mengunduh apa pun lagi untuk menghubungkan komputer ini.",
+      "<strong>Buka browser di perangkat ini</strong> di menu akun Anda membuka <browser>browser di komputer Anda yang dapat digunakan agen Anda</browser>.",
+      "<dictation>Nessie Dictation</dictation> mengubah ucapan bahasa Inggris menjadi teks di komputer Anda.",
+      "Dokumen <documents>terbuka di jendelanya sendiri</documents>.",
+      "Di Mac, aplikasi ini punya <menus>perintah di bilah menu</menus> sendiri dan <alerts>pemberitahuan</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Ambil aplikasinya dari <download>halaman unduhan</download>. Aplikasi ini dibuat untuk:"
+    ],
+    "items": [
+      "Mac dengan chip Apple silicon, yang menjalankan macOS 15 atau lebih baru.",
+      "PC Windows 64-bit."
+    ],
+    "after": [
+      "Tidak ada aplikasi desktop untuk Mac Intel atau Linux. Di sana Nessie berfungsi di browser."
+    ]
+  },
+  "mac": {
+    "title": "Pasang di Mac",
+    "steps": [
+      "Di <download>halaman unduhan</download>, unduh Nessie untuk Mac.",
+      "Buka berkas yang Anda unduh lalu seret Nessie ke folder Applications.",
+      "Buka Nessie dari Applications dan masuk. Proses masuk dibuka di browser web biasa Anda dan membawa Anda kembali ke aplikasi."
+    ],
+    "after": [
+      "Jika Anda menutup browser atau berubah pikiran, pilih <strong>Batalkan masuk</strong> di aplikasi lalu mulai lagi."
+    ]
+  },
+  "windows": {
+    "title": "Pasang di Windows",
+    "steps": [
+      "Di <download>halaman unduhan</download>, unduh Nessie untuk Windows.",
+      "Jalankan berkas yang Anda unduh. Aplikasi dipasang untuk akun Windows Anda sendiri dan tidak memerlukan administrator.",
+      "Buka Nessie dan masuk. Proses masuk dibuka di browser web biasa Anda dan membawa Anda kembali ke aplikasi."
+    ]
+  },
+  "menus": {
+    "title": "Perintah bilah menu di Mac",
+    "text": [
+      "Menu di bagian atas layar Anda memuat perintah berikut:"
+    ],
+    "items": [
+      "<strong>Alat</strong>, di dalam menu <strong>Nessie</strong>: <strong>Dictation</strong> dan <strong>Buka Browser</strong>.",
+      "<strong>Jendela</strong>: <strong>Buka Browser</strong>.",
+      "<strong>Mail</strong>: <strong>Email Baru</strong>, <strong>Balas</strong>, <strong>Balas Semua</strong>, <strong>Maju</strong>, <strong>Arsipkan</strong>, <strong>Tandai belum dibaca</strong>, dan <strong>Beri bendera</strong>, masing-masing dengan pintasan keyboard yang ditampilkan di sebelahnya. Perintah ini berfungsi saat jendela Nessie utama berada di depan."
+    ],
+    "after": [
+      "Nessie Desktop tidak punya ikon sendiri di dekat jam Windows atau di antara ikon di sisi kanan bilah menu Mac. Ikon dengan tanda plus di sana milik <setup>Nessie Computer</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Hubungkan komputer ini untuk agen Anda",
+    "text": [
+      "Agen tidak punya komputer sendiri. Nessie Desktop menyertakan apa yang dibutuhkan agar mereka dapat menggunakan komputer Anda. Anda memutuskan tim dan orang mana yang boleh menggunakannya. Langkahnya berbeda antara Mac dan Windows."
+    ]
+  },
+  "companionMac": {
+    "title": "Di Mac",
+    "steps": [
+      "Di Nessie Desktop, buka <strong>Komputer</strong> lalu pilih <strong>Tambah komputer</strong>.",
+      "Pilih <strong>Ya, sudah terpasang</strong>, lalu <strong>Menambahkan mesin ini? Buka Nessie Computer</strong>.",
+      "Di Nessie Computer, pilih <strong>Tambah tim lain</strong>. Layar akan menampilkan kode delapan digit.",
+      "Tekan <strong>Salin</strong>, tempel kode ke Nessie, lalu ikuti langkah untuk <strong>Hubungkan</strong>."
+    ],
+    "after": [
+      "Nessie Computer adalah tempat Anda memilih folder, program, dan situs web yang boleh digunakan agen. Lihat <setup>menghubungkan tim</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Di Windows",
+    "steps": [
+      "Di Nessie Desktop, buka <strong>Komputer</strong> lalu pilih <strong>Tambah komputer</strong>.",
+      "Pilih <strong>Hubungkan komputer ini</strong>.",
+      "Pilih folder yang boleh dibaca agen.",
+      "Ketika Nessie menampilkan <strong>Komputer terhubung</strong>, pilih <strong>Lanjutkan</strong> lalu tentukan siapa lagi yang boleh menggunakannya."
+    ],
+    "after": [
+      "Komputer yang terhubung dengan cara ini hanya berfungsi selama Nessie Desktop berjalan. Setelah Anda menutup dan membuka lagi aplikasi, buka komputer di <strong>Komputer</strong>, pilih <strong>Mulai atau hentikan Nessie Computer di perangkat ini</strong>, lalu <strong>Mulai komputer</strong>.",
+      "Untuk komputer yang harus tetap tersedia, atau untuk mengizinkan program dan folder lain, pasang <setup>Nessie Computer</setup> dan hubungkan itu sebagai gantinya."
+    ]
+  },
+  "browser": {
+    "title": "Buka browser yang dapat digunakan agen Anda",
+    "steps": [
+      "Pilih foto Anda untuk membuka menu akun.",
+      "Pilih <strong>Buka browser di perangkat ini</strong>."
+    ],
+    "after": [
+      "<browser>Browser</browser> menjelaskan cara memilih browser untuk agen dan apa yang dapat dilakukannya di sana."
+    ]
+  },
+  "dictation": {
+    "title": "Dikte di komputer ini",
+    "text": [
+      "Buka menu akun dan pilih <strong>Nessie Dictation</strong>. Di Mac, Anda juga dapat memilih <strong>Dictation</strong> dari <strong>Alat</strong> di menu <strong>Nessie</strong>. Pengaturan, pintasan, dan privasi ada di <dictation>dikte di komputer Anda</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Dokumen di jendelanya sendiri",
+    "text": [
+      "Saat Anda membuka dokumen dari penelusur dokumen, dokumen itu terbuka di jendela terpisah sehingga Anda dapat menyimpannya di samping percakapan atau papan. Folder tetap terbuka di jendela utama. Di browser web, dokumen terbuka di samping daftar."
+    ]
+  },
+  "alerts": {
+    "title": "Pemberitahuan di Mac",
+    "steps": [
+      "Di Nessie Desktop, buka <strong>Pengaturan Anda</strong>, lalu <strong>Pemberitahuan</strong>.",
+      "Aktifkan <strong>Push enabled</strong> dan izinkan permintaan dari macOS.",
+      "Jika tidak ada yang masuk, periksa bahwa Nessie diizinkan di <strong>Pengaturan Sistem</strong> → <strong>Pemberitahuan</strong> di Mac Anda."
+    ],
+    "after": [
+      "Angka pada ikon Nessie di Dock menghitung pesan yang belum dibaca, pekerjaan yang ditugaskan, dan pengetahuan yang dipublikasikan. Pemberitahuan dan angka itu berhenti diperbarui setelah Anda keluar dari aplikasi."
+    ]
+  },
+  "updates": {
+    "title": "Jaga agar tetap mutakhir",
+    "text": [
+      "Perubahan pada Nessie sendiri sampai ke aplikasi dengan cara yang sama seperti ke browser: saat aplikasi dimuat ulang.",
+      "Aplikasi ini juga punya versinya sendiri. Ketika menemukan versi yang lebih baru, aplikasi menanyakan <strong>Perbarui Nessie?</strong> Pilih <strong>Perbarui sekarang</strong>, <strong>Ingatkan besok</strong>, atau <strong>Lewati versi ini</strong>. Pembaruan memulai ulang aplikasi.",
+      "Anda juga dapat mengunduh versi terbaru dari <download>halaman unduhan</download> dan memasangnya menimpa versi yang ada. Aplikasi yang dipasang dari berkas MSI tidak memperbarui dirinya sendiri."
+    ]
+  },
+  "deploy": {
+    "title": "Pasang di seluruh perusahaan",
+    "text": [
+      "Untuk Windows, <download>halaman unduhan</download> menyediakan berkas MSI untuk alat distribusi perangkat lunak, sehingga administrator dapat memasang Nessie di banyak PC.",
+      "Alat distribusi Anda juga harus mengirim versi berikutnya, karena pemasangan MSI tidak memperbarui dirinya sendiri."
+    ]
+  },
+  "remove": {
+    "title": "Hapus",
+    "steps": [
+      "Jika Anda menghubungkan komputer ini, buka di <strong>Komputer</strong> dan pilih <strong>Hapus dari Nessie</strong> terlebih dahulu. Menghapus aplikasi saja tidak menghapus komputer dari Nessie.",
+      "Keluar dari Nessie.",
+      "Di Mac, seret Nessie dari Applications ke Tempat Sampah. Di Windows, hapus Nessie dari daftar aplikasi yang terpasang di Pengaturan Windows."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Aplikasi tempat Anda bekerja, dipasang di Mac atau PC Windows."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Bagian yang memungkinkan agen menggunakan komputer. Bagian ini ikut terpasang bersama Nessie Desktop dan juga merupakan aplikasi terpisah untuk komputer yang tidak memerlukan Nessie itu sendiri."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Jenis pemasang Windows yang dapat dipasang oleh alat distribusi perusahaan untuk Anda."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Data tim Anda bekerja dengan cara yang sama seperti di browser. Tim yang Anda pilih menentukan apa yang Anda lihat.",
+      "Unduhan untuk Mac dan Windows ditandatangani oleh UnlikeOtherAI s.r.o., dan aplikasi Mac diperiksa oleh Apple."
+    ]
+  }
+}

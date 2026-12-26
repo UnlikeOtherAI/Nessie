@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Do czego służą zgodność i rejestry",
+    "text": [
+      "<strong>Zgodność i rejestry</strong> zbiera terminy składania dokumentów twoich firm na jednej liście, przypomina zespołowi o nich, zanim nadejdą, i zapisuje zmiany w oficjalnych rejestrach firm. Nie przygotowuje ani nie wysyła żadnych deklaracji."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "W <strong>Finanse</strong> wybierz <strong>Zgodność i rejestry</strong> w menu Finanse.",
+      "Z listy firm w <strong>Ustawienia finansów</strong> › <strong>Podmioty gospodarcze</strong> oraz z wyboru firmy na przeglądzie Finansów możesz otworzyć ją dla jednej firmy."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Najpierw dodaj swoje firmy, z ich krajem, numerem rejestracyjnym i rejestracją VAT: zobacz <finance>Finanse: zacznij tutaj</finance>. Każdy z dostępem do księgi kasowej może czytać tę stronę. Dodawanie, generowanie lub zmiana czegokolwiek wymaga roli <strong>Księgowy</strong> albo równoważnego uprawnienia."
+    ]
+  },
+  "deadlines": {
+    "title": "Wygeneruj terminy dla firmy",
+    "steps": [
+      "Na zakładce <strong>Terminy</strong> wybierz jedną firmę w <strong>Filtruj według podmiotu</strong>.",
+      "Wybierz <strong>Rok podatkowy</strong> (2025, 2026 lub 2027).",
+      "Wybierz <strong>Generuj kalendarz 2026</strong>, z twoim rokiem zamiast 2026."
+    ],
+    "after": [
+      "Nessie tworzy terminy na podstawie kraju firmy, jej typu, rejestracji VAT i roku finansowego, i zaczyna obserwować jej główny rejestr krajowy. Sprawdź daty z księgowym: pochodzą z listy reguł Nessie, a twój przypadek może być inny, na przykład przy przedłużeniu.",
+      "Ponowne wygenerowanie tego samego roku zachowuje daty, które zmieniłeś."
+    ]
+  },
+  "add": {
+    "title": "Dodaj własny termin",
+    "steps": [
+      "Wybierz <strong>Dodaj przypomnienie / termin</strong>.",
+      "Wpisz <strong>Podmiot gospodarczy</strong>, <strong>Tytuł</strong>, <strong>Urząd</strong> i <strong>Termin płatności</strong>. Wybierz <strong>Kategorię</strong>, <strong>Format eksportu</strong> i <strong>Cykliczność</strong>, a jeśli chcesz, dodaj notatki.",
+      "W polu <strong>Przypomnij dni wcześniej (po przecinku)</strong> zostaw 30, 14, 7, 3, 1 albo wpisz do 12 liczb od 0 do 365.",
+      "Wybierz <strong>Zapisz termin</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Zmień datę albo oznacz zgłoszenie jako wykonane",
+    "steps": [
+      "Aby przesunąć datę lub zmienić jej przypomnienia, wybierz <strong>Dostosuj datę i przypomnienia</strong>, wpisz nowy <strong>Termin płatności</strong> i <strong>Powód zmiany</strong>, a potem wybierz <strong>Zapisz zmiany</strong>.",
+      "Gdy zgłoszenie zostanie złożone, wybierz <strong>Oznacz jako wysłane</strong>."
+    ],
+    "after": [
+      "Dostosowany termin pokazuje zarówno nową datę, jak i ustawową. <strong>Oznacz jako wysłane</strong> tylko zapisuje to w Nessie, zatrzymuje przypomnienia i na tej stronie nie da się tego cofnąć. Aby zachować samo zgłoszenie jako dowód, połącz je ze zgłoszeniem na stronie zamknięcia miesiąca: zobacz <ledger>Księga główna, raporty i zamknięcie miesiąca</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Przypomnienia",
+    "text": [
+      "W dni przypomnień Nessie wysyła alert członkom zespołu, którzy mogą korzystać z Finansów. Wybierz alert, aby otworzyć terminy tej firmy."
+    ]
+  },
+  "registers": {
+    "title": "Obserwuj krajowy rejestr",
+    "steps": [
+      "Otwórz <strong>Rejestry krajowe</strong> i wybierz <strong>Monitoruj rejestr</strong>.",
+      "Wybierz <strong>Podmiot gospodarczy</strong> i wpisz jego <strong>Zewnętrzny identyfikator firmy</strong>, czyli jego numer w tym rejestrze.",
+      "Wybierz <strong>Tryb monitorowania</strong>, a potem <strong>Zapisz monitorowanie</strong>."
+    ],
+    "after": [
+      "Nessie sam potrafi sprawdzać czeski rejestr ARES, brytyjski Companies House, francuski Annuaire des Entreprises i fiński PRH (<strong>Auto API</strong>), mniej więcej co sześć godzin; <strong>Sprawdź teraz</strong> sprawdza od razu. W innych krajach użyj <strong>Otwórz portal</strong>, wyszukaj firmę i wybierz <strong>Zapisz sprawdzenie rejestru</strong>, aby wpisać nazwę prawną, status, status VAT i następne terminy. Jeśli automatyczne sprawdzenie się nie uda, zapisz je ręcznie w ten sam sposób."
+    ]
+  },
+  "changes": {
+    "title": "Przejrzyj zmiany w rejestrze",
+    "text": [
+      "Gdy sprawdzenie różni się od poprzedniego, pojawia się w <strong>Ostatnie zmiany w rejestrze</strong> oznaczone jako <strong>Wymaga przeglądu</strong>, ze starymi i nowymi wartościami. Pierwsze sprawdzenie firmy wypisuje każdą znalezioną wartość.",
+      "Nessie stosuje zmianę od razu: aktualizuje nazwę prawną firmy, dane VAT oraz terminy sprawozdań finansowych lub oświadczeń potwierdzających. <strong>Potwierdź</strong> tylko zapisuje, że to widziałeś, więc sprawdź firmę i jej terminy i popraw wszystko, co jest błędne."
+    ]
+  },
+  "catalogue": {
+    "title": "Sprawdź, czego wymaga każdy kraj",
+    "text": [
+      "Karta <strong>Eksporty dla 28 krajów</strong> wymienia dla 27 krajów UE i Wielkiej Brytanii urząd podatkowy, zgłoszenia wraz z ich formatem, częstotliwością i regułą terminu oraz oficjalne rejestry z linkiem do każdego portalu. Wybierz kraj w <strong>Kraj</strong>, aby zobaczyć tylko jeden. Nazwy i reguły są po angielsku.",
+      "Lista służy jako informacja. Nie tworzy ani nie pobiera plików zgłoszeń. Robi to twój księgowy lub twój program do składania dokumentów."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Przeterminowane terminy",
+        "meaning": "Otwarte terminy, których data już minęła."
+      },
+      {
+        "term": "Należne w ciągu 30 dni",
+        "meaning": "Otwarte terminy w ciągu najbliższego miesiąca."
+      },
+      {
+        "term": "Niesprawdzone zmiany",
+        "meaning": "Zmiany w rejestrach, których nikt nie potwierdził."
+      },
+      {
+        "term": "Aktywne monitorowania",
+        "meaning": "Rejestry, które są obserwowane."
+      },
+      {
+        "term": "Złożone",
+        "meaning": "Ktoś oznaczył zgłoszenie jako wysłane."
+      },
+      {
+        "term": "Zsynchronizowane z rejestrem",
+        "meaning": "Data pochodzi ze sprawdzenia rejestru."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Terminy i rejestry należą do wybranego zespołu, a każdy do jednej firmy.",
+      "Nessie nie składa deklaracji, a przypomnienie nie gwarantuje, że lista terminów jest kompletna."
+    ]
+  }
+}

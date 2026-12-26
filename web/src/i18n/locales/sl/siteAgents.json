@@ -16,6 +16,7 @@
   "start": {
     "title": "Začetek",
     "text": "V Nessie Admin odprite Agenti za spletna mesta za izbrano ekipo, registrirajte točen varen izvor spletnega mesta in kopirajte njegovo namestitveno skripto. To eno skripto dodajte na spletno mesto, da se prikaže klepet. Nessie isto integracijo uporablja v svojem oknu Pomoč, kjer ljudje lahko preklapljajo med pomočjo za stran in klepetom.",
-    "setUp": "Nastavite agenta za spletno mesto"
+    "setUp": "Nastavite agenta za spletno mesto",
+    "guide": "Preberite <guide>kako nastavite in zaženete agenta spletnega mesta</guide>."
   }
 }

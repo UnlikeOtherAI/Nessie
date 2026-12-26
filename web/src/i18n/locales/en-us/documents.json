@@ -36,10 +36,25 @@
       "steps": [
         "Open <strong>Search</strong> in the top bar and type at least two characters.",
         "Choose <strong>Full text</strong> to look for the words you entered, or <strong>Semantic</strong> to include matches by meaning where available.",
-        "Open a document from the <strong>Knowledge</strong> results. Search uses the selected team and your access."
+        "Open a document from the <strong>Documents</strong> results. Search uses the selected team and your access."
       ],
       "after": [
-        "If an uploaded file is missing from the results, right-click its row and open <strong>Get Info</strong>. <strong>Searchable</strong> shows whether Nessie has indexed it or why it could not."
+        "If an uploaded file is missing from the results, open <getInfo>Get Info</getInfo> to see whether Nessie has indexed it or why it could not."
+      ]
+    },
+    "getInfo": {
+      "title": "See who can see a file and whether search finds it",
+      "steps": [
+        "Right-click a document, file, folder, or space and choose <strong>Get Info</strong>, or select it and press Ctrl+I (Cmd+I on a Mac).",
+        "Read the details. Press the path beside <strong>Where</strong> to go to that folder, or press <strong>Share</strong> to change who has access."
+      ],
+      "items": [
+        "<strong>Created</strong> and <strong>Modified</strong>, along with <strong>Kind</strong> and <strong>Size</strong>, describe the item. A folder also shows what it <strong>Contains</strong>.",
+        "<strong>On disk</strong> appears when the item takes more storage than its size, for example because earlier versions are kept.",
+        "<strong>Sharing</strong> says in plain words who can see it.",
+        "<strong>Search</strong> says <strong>Searchable</strong>, <strong>Indexing…</strong>, or <strong>Preparing search…</strong>. For a folder it counts what is searchable, still indexing and not indexed.",
+        "<strong>Indexing failed</strong> means Nessie could not read it. Press <strong>Retry</strong>, or choose <strong>Retry indexing</strong> from the item’s menu if you can edit it.",
+        "<strong>Not indexed</strong> gives the reason: the document is still a draft, the file is a kind that cannot be searched, it is over 128 MiB, no text was found in it, or a spreadsheet has no saved version yet."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Write and publish a document",
       "steps": [
         "Open the document and press <strong>Edit</strong>.",
-        "Write. Headings, lists, tables, links and images all work, and your changes save as you type.",
+        "Write. In a document that already exists, your changes save as you type.",
         "Press <strong>Publish</strong> when it is ready for others, or keep it as a draft. Press <strong>Done</strong> to stop editing."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Drafts.</strong> A document marked <strong>Draft</strong> is not published yet. Search finds it only once it is. Edits update the same draft until you publish it.",
         "<strong>Labels.</strong> Type labels under the text; a comma or space turns each into a tag you can find documents by.",
         "<strong>Links between documents.</strong> Type <strong>[[</strong> and the start of a title to link another document. If it does not exist yet, Nessie offers to create it. A document lists the documents that link to it under <strong>Linked from</strong>.",
-        "<strong>Attachments.</strong> <strong>Add attachment</strong> at the bottom of a document adds a file to it, without putting it in the folder.",
-        "<strong>Assistant.</strong> The <strong>Assistant</strong> button at the top right opens an agent beside the document. It reads the document you are on and can edit it for you, through the same Edit and save you use."
+        "<strong>Page assistant.</strong> The <strong>Page assistant</strong> button at the top right opens an agent beside the document. It reads the document you are on and can edit it for you, through the same Edit and save you use."
+      ]
+    },
+    "format": {
+      "title": "Format text",
+      "text": [
+        "The bar above the text has <strong>Bold</strong>, <strong>Italic</strong>, <strong>Heading 1</strong>, <strong>Heading 2</strong>, <strong>Bullet list</strong>, <strong>Numbered list</strong>, <strong>Quote</strong>, <strong>Inline code</strong>, <strong>Code block</strong>, <strong>Link</strong>, and <strong>Link document</strong>."
+      ],
+      "items": [
+        "To add a web link, select the words, press <strong>Link</strong>, type the address and press Enter. An empty address removes the link.",
+        "The bar has no button for tables or pictures. Tables and pictures already in a document are shown with it.",
+        "A new document is not saved until you press <strong>Publish</strong> or <strong>Save as draft</strong>. You can add a change comment to say what it is.",
+        "In a saved document, <strong>More document actions</strong> → <strong>Name this version…</strong> gives the current text a name."
+      ]
+    },
+    "attachments": {
+      "title": "Attach a file to a document",
+      "steps": [
+        "Open the document.",
+        "Press <strong>Add attachment</strong> and choose one file.",
+        "The file is listed under <strong>Attachments</strong>, below the text, with the number of files attached."
+      ],
+      "items": [
+        "Switch between <strong>List view</strong> and <strong>Grid view</strong>. Open a preview, download a file, or delete it from the list. Deleting asks first.",
+        "Once a document has an attachment, you can also drag another file onto the list.",
+        "An attachment belongs to the document. It does not appear in the folder. Adding and deleting needs permission to edit."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Previews.</strong> PDFs, images, video, audio and text files open in Documents. Other Office files, books and other long files open as a readable text preview you can search; download the file for its original layout.",
         "<strong>Word documents.</strong> Upload a .docx file to import its text and basic structure into an editable Nessie document. Formatting may differ. The original file stays available to download, even after you edit the document.",
         "<strong>Spreadsheet files.</strong> An uploaded .xlsx, .csv or .tsv file becomes a spreadsheet you can edit here. See <spreadsheets>Spreadsheets</spreadsheets>.",
-        "<strong>Text files.</strong> Markdown, HTML and plain text files can be edited in place with <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> or <strong>Edit text file</strong>.",
+        "<strong>Text files.</strong> Open a Markdown file and press <strong>Edit</strong> to change it. An HTML file opens with its code and the page, described under <websiteCode>the page’s code</websiteCode>.",
         "<strong>A new version of a file.</strong> If you edit a file in another app, choose <strong>Upload new version…</strong> from the file’s menu and select the revised file. Its link and version history stay with it.",
         "<strong>Archives.</strong> Upload a .zip to keep the files together for later download. Choose <strong>View archive contents</strong> to see what it contains. To extract the files into a new folder beside the original archive, choose <strong>Unarchive</strong>."
+      ]
+    },
+    "longFile": {
+      "title": "Search inside a long file",
+      "text": [
+        "Books, long files, and Office files that are not imported open as a <strong>Readable preview</strong>: the text of the file, split into parts."
+      ],
+      "steps": [
+        "Type in <strong>Search this file</strong> and press <strong>Search</strong>.",
+        "Press <strong>Read part</strong> beside a match to open that part, or type a number in <strong>Part</strong> and press <strong>Go</strong>."
+      ],
+      "after": [
+        "If Nessie could not finish preparing the preview, press <strong>Retry preparation</strong>. A file over 128 MiB has no preview: download it instead."
+      ]
+    },
+    "workbooks": {
+      "title": "Track research on an Excel file row by row",
+      "text": [
+        "Uploading an .xlsx file with <strong>Upload…</strong> makes it a spreadsheet. An Excel file that is still a file, such as one saved from a conversation, opens as a <strong>Workbook preview</strong>. Choose a <strong>Worksheet</strong>, or enter a number in <strong>Go to row</strong> and press <strong>Go</strong>. The original file stays unchanged."
+      ],
+      "steps": [
+        "Press <strong>Process rows</strong> to set up a batch job that works through the file. See <taskSets>batch jobs</taskSets>.",
+        "Press <strong>Link progress spreadsheet</strong> and choose the spreadsheet where your agents record their research. Its first worksheet needs <strong>Source row</strong> and <strong>Research status</strong> columns, and it needs a saved version. You need permission to edit the file.",
+        "Press <strong>Refresh progress</strong> to read the latest saved version. The preview shows the status beside each row."
+      ],
+      "items": [
+        "<strong>Source row</strong> is the row number in the original Excel file, counting the header as row 1.",
+        "<strong>Research status</strong> accepts Not started, Researching, Completed, Duplicate, Retry, Blocked, or Skipped.",
+        "<strong>Download annotated copy</strong> saves the worksheet’s values with the progress added. Formatting, formulas and other worksheets stay in the original download.",
+        "A CSV, TSV, SQLite, JSON, or JSONL file has <strong>Process with Batch Job</strong> under <strong>More file actions</strong>."
+      ]
+    },
+    "storage": {
+      "title": "What to do when storage is full",
+      "text": [
+        "The strip at the bottom of Documents shows how much storage your organization has used and, if a limit is set, the limit."
+      ],
+      "items": [
+        "When storage is nearly full, an upload warns <strong>This may exceed your storage</strong> and says how much is left.",
+        "A file that does not fit shows <strong>Not uploaded — storage is full</strong>, and files waiting behind it can show <strong>Skipped — storage is full</strong>. A copy shows <strong>Not copied — storage is full</strong>.",
+        "To make room, delete uploaded files you no longer need. Their versions are removed from storage with them. Archiving a document keeps what it stores.",
+        "An organization owner or admin can raise the limit in <strong>Admin</strong> → <strong>Operations usage</strong>, under <strong>Storage quotas</strong>. A blank limit means unlimited."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Wireframes",
       "text": [
         "A wireframe is a plain sketch of a website or an app: what is on each page and how the pages connect, before anybody chooses colors. Choose <strong>New</strong> → <strong>Wireframe</strong> and describe it, as you would a website. The pages appear one after another as they are drawn.",
-        "Follow links in the preview, or choose a page from the list beside it. <strong>Point & ask</strong>, <strong>Undo</strong> and <strong>Redo</strong> work as on a website. <strong>Cards</strong> and <strong>Lines</strong> change how the wireframe is drawn for everyone who opens it, and <strong>Fullscreen</strong> shows a page by itself.",
+        "Follow links in the preview, or choose a page from the list beside it. <strong>Point & ask</strong>, <strong>Undo</strong>, and <strong>Redo</strong> work as on a website. <strong>Cards</strong> and <strong>Lines</strong> change how the wireframe is drawn for everyone who opens it, and <strong>Fullscreen</strong> shows a page by itself. On a narrow screen, press <strong>Files</strong> to open the list of pages.",
         "The conversation is private to you. Saved changes appear for everyone who can open the wireframe."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Who can see what",
       "text": [
-        "Where a document lives decides who can see it. Open <strong>Get Info</strong>, or <strong>Sharing…</strong> in its menu, to see the answer for any document in plain words."
+        "Where a document lives decides who can see it. Open <strong>Get Info</strong>, or <strong>Share</strong> in its menu, to see the answer for any document in plain words."
       ],
       "items": [
         "<strong>My Documents</strong> — only you, plus anyone you share a document with.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Share a document from My Documents",
       "steps": [
-        "Right-click the document, file or folder and choose <strong>Sharing…</strong>.",
+        "Right-click the document, file, or folder and choose <strong>Share</strong>.",
         "Choose a person in <strong>Add a person…</strong>.",
         "Choose <strong>Can view</strong> to let them read and download it, or <strong>Can edit</strong> to let them change it too.",
         "Press <strong>Done</strong>. They see it straight away under <strong>Shared with me</strong>; nobody has to approve it."
@@ -216,6 +297,31 @@
       "after": [
         "Someone who can edit your document still cannot share, move, publish or delete it. Their changes are saved as versions under their name, and you publish them. Sharing a folder includes later additions. Manage sharing in the document’s team. Recipients see only the documents and folder names they have access to. Shared documents do not appear in the other person’s search.",
         "If you share a document directly with someone, a Goal acting for them can read its text while the share is active. They can open the Goal conversation and read the saved answer while the share is active and they have access to its other sources."
+      ]
+    },
+    "removeShared": {
+      "title": "Take something off Shared with me",
+      "steps": [
+        "Open <strong>Shared with me</strong> and right-click the item.",
+        "Choose <strong>Remove from Shared with me</strong>."
+      ],
+      "after": [
+        "This ends the share for you straight away, without asking again. To get the item back, ask the person who shared it to share it with you again."
+      ]
+    },
+    "projectRead": {
+      "title": "Let the project read a published version",
+      "text": [
+        "A published document in a project can be limited to people who may read what it was made from, such as a private conversation an agent used. Publishing alone does not open it to everyone in the project."
+      ],
+      "steps": [
+        "Open the published document.",
+        "Under the title, press <strong>Let … read this</strong>, which carries the project’s name.",
+        "Read the text shown, which is exactly what the project will see, and press <strong>Share</strong>."
+      ],
+      "after": [
+        "Everyone in the project can then read that published text, and email replies you have allowed can quote it. Drafts and the files it came from stay private. A new published version needs a new review.",
+        "Press <strong>Stop sharing</strong> in the same dialog to take it back. You need to be able to manage the document and to read everything it was made from."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Share a document or file with someone who does not have a Nessie account. You can share a team or project document you can open and edit, or a document you own in <strong>My Documents</strong>, if your team allows sharing by link. Sensitive documents and documents private to an agent cannot be shared this way."
       ],
       "steps": [
-        "In Documents or an agent’s files, right-click the file and choose Share.",
+        "In Documents or an agent’s files, right-click the file and choose <strong>Share</strong>.",
         "Choose a download limit (three by default), an expiry date, everyone with the link, or one email recipient. For a single recipient, Nessie checks a code sent to their inbox and the link expires one hour after the first download.",
-        "Create the link, then copy it or email it from the dialog. The recipient opens the page and selects Download. You can stop sharing from the same dialog."
+        "Create the link, then copy it or email it from the dialog. The recipient opens the page and selects <strong>Download</strong>. You can stop sharing from the same dialog."
       ],
       "after": [
         "A link can show later versions of the document. It stops opening if the document is archived, deleted or made sensitive. Moving the document to another team revokes the link.",
-        "An organization owner or admin can open <strong>Security</strong> → <strong>Document sharing</strong> in the selected team. Turning off link sharing there blocks existing links while the setting is off. To retire a specific URL permanently, choose <strong>Stop sharing</strong> for that link. Sharing the document again creates a new URL."
+        "An organization owner or admin can open <strong>Security</strong> → <strong>Document sharing</strong> in the selected team. Turning off link sharing there blocks existing links while the setting is off. To retire a specific URL permanently, choose <strong>Stop sharing</strong> for that link. Sharing the document again creates a new URL.",
+        "In <strong>Document sharing</strong>, <strong>Same for every team</strong> stops teams choosing differently from the organization. The list of documents shared by link in the selected team is there too, each with <strong>Stop sharing</strong>."
+      ],
+      "items": [
+        "A written document also has the switch <strong>Anyone with the link can view</strong>, which shows it to anyone who has the address, without signing in. For a web page the switch comes first, and the download options are under <strong>Send the file to download instead</strong>.",
+        "Spreadsheets, folders, and wireframes cannot be shared by link yet. The dialog says so, and it says when your organization has turned sharing by link off.",
+        "An item with a link is marked <strong>Shared by link</strong> in its folder and in <strong>Get Info</strong>.",
+        "If a link exists but can no longer open, the switch reads <strong>Keep this link</strong>. Turn it off to retire the address.",
+        "The recipient needs no account. For a link limited to one address they press <strong>Email me a code</strong>, enter the <strong>Download code</strong> from their inbox and press <strong>Download</strong>. A written document with pictures downloads as a ZIP file."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Rename</strong> (F2) changes its name in place.",
         "<strong>Move to…</strong> opens a folder picker. You can also drag items onto a folder. If the move would change who can see it, Nessie tells you who will see it afterwards and asks first.",
         "<strong>Delete</strong> asks once for a single document or a small folder. Deleting a folder with more inside, or several items at once, asks a second time, because it deletes everything inside for everyone. Deleting cannot be undone."
+      ]
+    },
+    "copyItems": {
+      "title": "Copy documents to another folder",
+      "text": [
+        "You can copy between top-level folders: My Documents, project folders, spaces, and agents’ documents. Within one of them you can move items but not copy them."
+      ],
+      "steps": [
+        "Right-click an item and choose <strong>Move to…</strong>, or select several first.",
+        "Open another top-level folder and choose where the items should go.",
+        "Read who will see them there, then press <strong>Copy here</strong>. <strong>Move here</strong> moves them instead."
+      ],
+      "items": [
+        "You can also drag items onto the other folder, which asks <strong>Move here</strong> or <strong>Copy here</strong>. Hold Alt (Option on a Mac) as you drop to copy at once. If you can only read the originals, dragging is the way to copy them.",
+        "A copy is a new document with the current text, its labels, and its attachments. It has no version history, comments, notes, or sharing. From a published document, the published text is copied.",
+        "Nessie refuses a transfer that would show restricted content to more people, and it says <strong>Not copied — storage is full</strong> when there is no room."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Archive a document",
+      "steps": [
+        "Open the document.",
+        "Press <strong>More document actions</strong> and choose <strong>Archive document</strong>.",
+        "Confirm with <strong>Archive document</strong>."
+      ],
+      "after": [
+        "The document leaves its folder and its version history is kept. Documents has no button that brings it back, so archive only what you are done with. The menu appears if you can manage the document."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "A ZIP holds up to 500 items and 60 MiB. It includes the contents of selected folders that you can read. Documents arrive as Markdown or HTML, spreadsheets as .xlsx, wireframes as .wf.zip and files in their original format. If the selection is too large, download it in smaller batches."
       ]
     },
+    "keyboard": {
+      "title": "Work from the keyboard",
+      "text": [
+        "In the <strong>Columns</strong> and <strong>List</strong> views, select an item and use these keys. Where it says Ctrl, use Cmd on a Mac."
+      ],
+      "items": [
+        "Up and Down move the selection, with Shift to select a range. Home and End jump to the first and last item.",
+        "Enter opens the item. Right opens a folder and Left goes back.",
+        "Type the start of a name to jump to it.",
+        "F2 renames, Delete deletes after asking, and Escape clears the selection.",
+        "Ctrl+A selects everything, Ctrl+I opens <strong>Get Info</strong>, and Ctrl+Shift+N makes a new folder. A browser may keep Ctrl+Shift+N for itself.",
+        "Shift+F10 or the Menu key opens the item’s menu."
+      ]
+    },
     "phone": {
       "title": "On your phone",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Use the + button for a new document. The menu creates folders, spreadsheets, tables and wireframes, imports a spreadsheet and uploads files.",
-        "Tap a line to write in it. The buttons above it format the words you select, or what you type next. You can publish documents and name versions. Words that haven’t saved stay on the phone. A document with content the app can’t edit opens as view only.",
+        "Tap a line to write in it. The buttons above it format the words you select, or what you type next, and the editor also offers <strong>Task list</strong>, <strong>Divider</strong>, <strong>Table</strong>, <strong>Underline</strong>, and <strong>Strikethrough</strong>. You can publish documents and name versions.",
         "Spreadsheets can be created, imported and edited in the apps. See <spreadsheets>Spreadsheets</spreadsheets>.",
         "Text files can be edited. Sound and video play on the file’s own page. PDFs and pictures open in the phone’s viewer. An HTML file has <strong>Preview</strong> and <strong>Code</strong>, and what you change in Code saves by itself. The app draws the page itself and never runs its scripts, so it may look different in a browser; press <strong>Download</strong> to save the file and open it there. SVG files are drawn too, and wireframes open with their pages and links working. Tap an SVG file to zoom in.",
         "<strong>Edit with agent</strong> on a wireframe or an HTML file opens a chat with an agent that can change it. The chat is private to you. Everyone who can open the file sees what is saved. Everything else is in the <strong>More</strong> menu under <strong>Details</strong>: versions, comments, sharing and, for a wireframe, <strong>Cards</strong> or <strong>Lines</strong>.",
         "To add a note, touch and hold to select words in a paragraph, then tap <strong>Add note</strong>. Tap a marked passage to read its note and reply. If the selection runs over a line break, the note takes the words before it. You can’t select words in a code block for a note.",
-        "<strong>Version history</strong> shows one text instead of two columns. Removed words have a minus sign and are struck through. Added words have a plus sign and are underlined."
+        "<strong>Version history</strong> shows one text instead of two columns. Removed words have a minus sign and are struck through. Added words have a plus sign and are underlined.",
+        "A document with content the app cannot keep opens to read. <strong>Edit anyway</strong> asks first, because saving removes what the editor cannot keep.",
+        "Words that have not saved stay on the phone. They appear as <strong>Unsaved words on this device</strong>, where <strong>Restore my words</strong> brings them back.",
+        "An item’s menu has <strong>Move or copy</strong>. <strong>Share</strong> includes public and download links, and a published project document offers <strong>Let the project read this</strong>.",
+        "An Excel file has the <strong>Workbook preview</strong>, <strong>Process rows</strong>, and the linked progress spreadsheet."
+      ]
+    },
+    "ownWindow": {
+      "title": "Open a document in its own window",
+      "text": [
+        "In the <desktop>Nessie desktop app</desktop>, opening a document or file gives it a window of its own, titled with its name. It has the same attachments, version history, comments, and editor, without the sidebar. In a browser, documents open beside your folders."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Saved versions and the creation stay as long as the document does. Renames, moves, archiving and publishing are kept for 31 days, and the list says from which date it can answer. A list that was cut says so; it never reads as complete."
       ]
     },
+    "research": {
+      "title": "Research with DeepWater",
+      "text": [
+        "DeepWater researches a question and writes a report that you can open in Documents. Start it with <strong>Research</strong> beside the message box in a conversation, or under <strong>Docs</strong>. See <deepwater>Research with DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Agents and documents",
       "text": [
@@ -343,6 +514,17 @@
       "title": "See who is in a document",
       "text": [
         "When others — people or agents — have the same document or spreadsheet open, their pictures appear at the top, and their place in the text is marked. Hover over a picture to see where they are."
+      ]
+    },
+    "connected": {
+      "title": "What ChatGPT or Claude can do with your documents",
+      "text": [
+        "A program you connect works as you, within the permissions you grant it. See <connect>Connect ChatGPT and Claude</connect>."
+      ],
+      "items": [
+        "ChatGPT and Claude can list and read documents, create and edit drafts, and change spreadsheets.",
+        "Claude and other programs connected to Nessie’s full connector can also search documents, ask to publish a draft for your approval, upload files, edit wireframes, and work with tables.",
+        "They can see how documents are shared by link and stop a link, if you may. They cannot create one."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Good to know",
       "items": [
         "Documents belong to one team. Nothing from another team appears here, for organization owners and admins either.",
-        "A deleted document cannot be restored. An archived one is gone from its folder, but its versions are kept.",
+        "A deleted document cannot be restored. An <archive>archived</archive> one keeps its versions, but Documents has no button that brings it back.",
         "Agents follow the same access as people. An agent that is not allowed into a space cannot read what is in it, whoever asks.",
         "Connected AI apps such as ChatGPT and Claude can read and edit your documents as you. See <connect>Connect ChatGPT and Claude</connect>."
-      ]
-    },
-    "research": {
-      "title": "Research with DeepWater",
-      "text": [
-        "Open <strong>Research</strong> beside the message box in a conversation or reply thread, or under <strong>Docs</strong>. If it is unavailable, follow the setup message; an organization owner or admin can enable it for the team."
-      ],
-      "steps": [
-        "Enter your question and background, then plan with DeepWater. Reply to the planner to refine the chapters. Check its proposals before starting.",
-        "Choose research depth, report detail and report language. Advanced settings cover search quality, source languages, recency and writing style. Depth controls research effort; report detail is not an exact word count. Changes are sent with your next reply or start.",
-        "Choose a full report or summary only, then start. The research card updates in the conversation. Open a saved summary while the full report continues. Open the result in Documents to inspect citations, or download the report and sources."
-      ],
-      "items": [
-        "Cancellation requests a stop; wait for confirmation. Stopped research cannot resume. Retry import saves an existing result again; it does not repeat the research. If access has changed, follow the message to start new research.",
-        "Your unstarted brief is private. Publishing on research.deepwater.live is off by default; enabling it makes the finished report public.",
-        "In Report detail, Dissertation selects exhaustive chapters with extended composition and evidence review. It may take longer, with no fixed length. Research depth stays separate. Summary only skips the final report, including Dissertation. Let DeepWater choose releases both report detail choices to the planner."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "The New menu: Folder, Document, Spreadsheet, Website, Wireframe and Upload.",
-      "caption": "New adds a folder, document, spreadsheet, website or wireframe, or uploads files."
+      "caption": "New adds a folder, document, spreadsheet, table, website, or wireframe, or uploads files."
     },
     "website": {
       "alt": "A café’s website open beside the chat with the Web Designer. The page’s heading is picked, and the message “Make this shorter and center it” is about to be sent.",
@@ -442,7 +608,7 @@
       "caption": "Share from My Documents: choose a person and whether they can view or edit."
     },
     "menu": {
-      "alt": "The menu for a document: Open, Edit, Get Info, Sharing, Version history, Rename, Move to, Copy link and Delete.",
+      "alt": "The menu for a document: Open, Edit, Get Info, Share, Version history, Rename, Move to, Copy link, and Delete.",
       "caption": "Right-click any document or folder for its menu."
     },
     "select": {

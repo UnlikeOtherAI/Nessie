@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Do czego służą płace",
+    "text": [
+      "Płace przechowują informacje o tym, komu płacisz i na jakich warunkach, przygotowują każde naliczenie płac, pozwalają je sprawdzić i zatwierdzić oraz wystawiają paski wypłaty. Pieniądze wypłacasz z własnego banku, a deklaracje składasz sam albo przez swojego dostawcę usług płacowych. Nessie nie robi żadnej z tych rzeczy."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "W zespole otwórz <strong>Finanse</strong>. Wybierz <strong>Płace</strong> dla naliczeń, <strong>Osoby na liście płac</strong> dla osób i umów oraz <strong>Czas pracy i nieobecności</strong> dla godzin i urlopów.",
+      "Twoje własne paski wypłaty, dane i godziny znajdziesz w <strong>Finanse</strong> › <strong>Moje wynagrodzenie i wydatki</strong>.",
+      "Pracodawcy, działy, zasady zatwierdzania i role płacowe są w <strong>Ustawienia finansów</strong>. Otworzysz je z menu Finanse albo w sekcji <strong>Administracja</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Zaakceptuj warunki korzystania z Finansów i sprawdź, czy masz do nich dostęp: zob. <finance>Finanse: zacznij tutaj</finance>. Osoba, która widzi Finanse w menu, nadal nie ma dostępu do wynagrodzeń, dopóki nie ma roli płacowej."
+    ]
+  },
+  "setup": {
+    "title": "Skonfiguruj pracodawców i działy",
+    "text": [
+      "Potrzebujesz roli <strong>Konfiguracja płac</strong>. Każdy pracodawca to jedna firma, która wypłaca pieniądze osobom."
+    ],
+    "steps": [
+      "Otwórz <strong>Ustawienia finansów</strong> › <strong>Pracodawcy i działy</strong> i wybierz <strong>Dodaj pracodawcę</strong>.",
+      "Wybierz <strong>Kraj</strong> (jeden z 27 krajów UE lub Wielka Brytania), a następnie <strong>Kontynuuj</strong>. Kraju pracodawcy nie można zmienić później. Zamiast tego dodaj kolejnego pracodawcę.",
+      "Wpisz <strong>Nazwę prawną</strong>, <strong>Rejestrację do płac</strong> i <strong>Dostawcę usług płacowych</strong>, a następnie wybierz <strong>Kontynuuj</strong>.",
+      "Ustaw <strong>Cykl wypłat</strong> (miesięczny lub tygodniowy), dzień wypłaty, to, co się dzieje, gdy <strong>Dzień wypłaty wypada w weekend</strong>, oraz datę w polu <strong>Obowiązuje od</strong>, a następnie wybierz <strong>Zapisz</strong>.",
+      "Otwórz pracodawcę ponownie, aby dodać działy: wpisz <strong>Nazwę</strong> i <strong>Kod kosztowy</strong> i wybierz <strong>Dodaj dział</strong>. Usunięcie działu, w którym są osoby, pyta, dokąd je przenieść."
+    ],
+    "after": [
+      "W <strong>Ustawienia finansów</strong> › <strong>Płace</strong> włącz lub wyłącz <strong>Wymagane zatwierdzenie przez drugą osobę</strong>, ustaw <strong>Różnica w stosunku do poprzedniego razu (%)</strong> i zapisz <strong>Stałe składniki</strong> (wynagrodzenia, potrącenia lub koszty pracodawcy, które dodajesz do naliczeń po nazwie). Każde naliczenie zachowuje zasadę zatwierdzania, z którą zostało rozpoczęte."
+    ]
+  },
+  "roles": {
+    "title": "Role",
+    "text": [
+      "Role płacowe są oddzielne od ról księgi kasowej. Aby nadać rolę, otwórz <strong>Ustawienia finansów</strong> › <strong>Dostęp</strong>, znajdź <strong>Role płacowe</strong>, wybierz <strong>Członek zespołu</strong>, zaznacz role i wybierz <strong>Zapisz rolę</strong>. Dla osoby zatwierdzającej wybierz także działy, które obejmuje, albo <strong>Wszystkie działy, łącznie z osobami bez działu</strong>. Aby usunąć rolę, odznacz ją i zapisz.",
+      "Administrator zespołu, któremu przekazano uprawnienia do płac, albo administrator platformy może przypisywać role. Nadanie roli płacowej może pozwolić tej osobie zobaczyć, ile zarabiają inne osoby."
+    ],
+    "terms": [
+      {
+        "term": "Manager ds. płac",
+        "meaning": "Przygotowuje płace: osoby, umowy i naliczenia."
+      },
+      {
+        "term": "Osoba zatwierdzająca dane",
+        "meaning": "Sprawdza i zatwierdza naliczenia dla przypisanych jej działów."
+      },
+      {
+        "term": "Konfiguracja płac",
+        "meaning": "Konfiguruje pracodawców, działy, zasady zatwierdzania i stałe składniki."
+      },
+      {
+        "term": "Księgowy (tylko odczyt)",
+        "meaning": "Czyta dane płacowe bez ich zmieniania."
+      }
+    ],
+    "after": [
+      "Jedna osoba może mieć kilka ról. Pobranie roboczych zestawień wymaga osobnego uprawnienia do eksportu."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Jeśli jesteś jedynym administratorem",
+    "text": [
+      "Jeśli jesteś jedynym właścicielem lub administratorem zespołu, możesz nadać sobie role płacowe."
+    ],
+    "steps": [
+      "Otwórz <strong>Ustawienia finansów</strong> › <strong>Dostęp</strong> i w sekcji <strong>Role płacowe</strong> wybierz jako członka zespołu <strong>siebie</strong>.",
+      "Zaznacz <strong>Manager ds. płac</strong>, aby przygotowywać naliczenia, i <strong>Konfiguracja płac</strong>, aby konfigurować pracodawców. Aby zatwierdzać własne naliczenia, zaznacz także <strong>Osoba zatwierdzająca dane</strong>.",
+      "Wybierz <strong>Zapisz rolę</strong>.",
+      "Zanim rozpoczniesz pierwsze naliczenie, otwórz <strong>Ustawienia finansów</strong> › <strong>Płace</strong> i wyłącz <strong>Wymagane zatwierdzenie przez drugą osobę</strong>."
+    ],
+    "after": [
+      "Przy włączonym ustawieniu osoba, która przygotowała naliczenie, nie może go zatwierdzić. Zmiana ustawienia nie zmienia naliczeń, które już istnieją."
+    ]
+  },
+  "people": {
+    "title": "Dodaj osoby, którym płacisz",
+    "steps": [
+      "W sekcji <strong>Finanse</strong> otwórz <strong>Osoby na liście płac</strong> i wybierz <strong>Dodaj osobę</strong>.",
+      "Wybierz pracodawcę, wpisz <strong>Numer na liście płac</strong> i <strong>Nazwę na pasku wypłaty</strong>. Jeśli chcesz, użyj <strong>Połącz członka zespołu (opcjonalnie)</strong>, aby ta osoba mogła się zalogować i zobaczyć własne dane. Wybierz <strong>Dodaj osobę</strong>.",
+      "Na stronie osoby wybierz <strong>Zmień wynagrodzenie lub umowę</strong>. Wpisz datę, od której warunki obowiązują, stanowisko, kraj, walutę, <strong>Częstotliwość wypłat</strong>, <strong>Podstawowe wynagrodzenie za okres płacowy</strong> i powód, a następnie wybierz <strong>Zapisz warunki umowy</strong>."
+    ],
+    "after": [
+      "Aby później poprawić nazwę na pasku wypłaty, wybierz <strong>Edytuj nazwę na pasku wypłaty</strong> i podaj powód. Paski wypłaty, które już wystawiono, zachowują nazwę, z którą je wystawiono.",
+      "Połączony członek zespołu widzi paski wypłaty zatwierdzone, dopóki jest połączony. <strong>Zmień członka zespołu</strong> zmienia powiązanie, a jego usunięcie kończy dostęp tej osoby."
+    ]
+  },
+  "payRuns": {
+    "title": "Rozliczanie wynagrodzeń",
+    "steps": [
+      "W <strong>Płace</strong> wybierz <strong>Rozpocznij naliczanie płac</strong> i wskaż pracodawcę. Sprawdź sugerowane daty tygodniowe lub miesięczne, w razie potrzeby popraw okres i <strong>Dzień wypłaty</strong>, a następnie wybierz walutę. W przypadku płac w Wielkiej Brytanii sprawdź też <strong>Data wypłaty do celów podatkowych w Wielkiej Brytanii</strong>, która służy do PAYE.",
+      "Otwórz każdą osobę i wpisz jej wynagrodzenie. Wybierz <strong>Wpisz kwoty ręcznie</strong> i zapisz, skąd pochodzą dane. Użyj <strong>Oblicz wynagrodzenie</strong> tam, gdzie Nessie może to policzyć, albo wczytaj kwoty z pliku. Aby użyć stałego składnika, wybierz <strong>Dodaj stały składnik wynagrodzenia</strong> i wpisz jego kwotę.",
+      "Otwórz <strong>Co się zmieniło</strong>, aby porównać wynagrodzenie z poprzednim zakończonym naliczeniem dla tego samego pracodawcy i waluty, oraz <strong>Sumy</strong>, aby zobaczyć sumy według działów. Widzisz tylko osoby i sumy, do których masz dostęp.",
+      "Przed zatwierdzeniem dodaj wszystkie uprawnione osoby albo je wyłącz, podając powód: <strong>Nie należy się wynagrodzenie za ten okres</strong> lub <strong>Zostanie wypłacone później</strong>, oraz krótką notatkę.",
+      "Wybierz <strong>Zatwierdź naliczenie</strong> i potwierdź, że sprawdziłeś kwoty.",
+      "Wybierz <strong>Zakończ i wystaw paski wypłaty</strong>. To zablokuje kwoty i wystawi paski wypłaty."
+    ],
+    "after": [
+      "Zakładka <strong>Wymaga uwagi</strong> na stronie Płace wymienia naliczenia czekające na twoje zatwierdzenie, zatwierdzone naliczenia gotowe do zakończenia oraz osoby, które wymagają uzupełnienia danych.",
+      "Aby obsłużyć odroczone wynagrodzenie, otwórz z <strong>Wymaga uwagi</strong> zadanie dotyczące pierwotnego okresu. Jeśli pasek wypłaty już obejmuje nakładające się daty, sprawdź go, a następnie wybierz <strong>Wprowadź pozostałe wynagrodzenie</strong> albo <strong>Potwierdź, że paski obejmują całe wynagrodzenie</strong> i zapisz powód."
+    ]
+  },
+  "time": {
+    "title": "Ewidencjonuj godziny i nieobecności",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Czas pracy i nieobecności</strong>, wybierz <strong>Okres rozliczeniowy</strong> i osobę.",
+      "Wpisz zwykłe godziny, dodatkowe godziny lub nieobecność dla każdego dnia i wybierz <strong>Zapisz dzień</strong>. Stawki godzinowe ustawisz w <strong>Stawki godzinowe i czas</strong> w umowie tej osoby.",
+      "Sprawdź wpisy i wybierz <strong>Zatwierdź godziny do wypłaty</strong>."
+    ],
+    "after": [
+      "Aby zarejestrować własny czas, otwórz <strong>Finanse</strong> › <strong>Moje wynagrodzenie i wydatki</strong> › <strong>Czas pracy i nieobecności</strong> i wybierz <strong>Potwierdź moje godziny</strong>, gdy są kompletne. Zakładka pojawia się, gdy istnieje dla ciebie okres rozliczeniowy.",
+      "Okres rozliczeniowy użyty w naliczeniu jest zablokowany.",
+      "Aby wczytać godziny z pliku, wybierz <strong>Wczytaj godziny</strong>, a następnie postępuj zgodnie z <import>krokami importu poniżej</import>. Dopasuj numer na liście płac, datę i godziny, a każdą kolumnę dodatkowych godzin nazwij zgodnie z uzgodnioną stawką."
+    ]
+  },
+  "import": {
+    "title": "Importuj osoby, godziny lub kwoty wynagrodzeń",
+    "text": [
+      "Wklej komórki albo wybierz plik CSV, TSV lub XLSX z jednym arkuszem, w kodowaniu UTF-8, z nagłówkami kolumn. Plik może mieć do 200 wierszy, 32 kolumn i 256 KiB. Najpierw zapisz formuły jako wartości."
+    ],
+    "steps": [
+      "Dla osób i umów otwórz <strong>Osoby na liście płac</strong> i wybierz <strong>Import osób</strong>. Dla kwot od dostawcy usług płacowych otwórz szkic naliczenia i wybierz <strong>Wczytaj kwoty</strong>.",
+      "Wybierz plik albo wklej komórki, następnie wybierz <strong>Dopasuj kolumny</strong> i ustaw, co zawiera każda kolumna.",
+      "Wybierz <strong>Sprawdź</strong>, popraw lub pomiń wiersze, które Nessie oznaczy, i wybierz <strong>Import</strong>. Przy wierszu, który tworzy nową osobę, możesz połączyć członka obecnego zespołu."
+    ],
+    "after": [
+      "<strong>Poprzednie importy</strong> zachowują oryginalne pliki. Import osób możesz cofnąć, dopóki żadne z jego danych nie są w użyciu. Historia naliczenia pokazuje jego importy kwot i godzin. Wybierz <strong>Cofnij ten import</strong>, dopóki zaimportowane wpisy są niezmienione, a naliczenie jest nadal szkicem."
+    ]
+  },
+  "corrections": {
+    "title": "Popraw pomyłkę",
+    "text": [
+      "Wybierz według tego, co było błędne: warunki umowy albo kwoty w zakończonym naliczeniu."
+    ],
+    "steps": [
+      "Przy błędnych warunkach otwórz osobę w <strong>Osoby na liście płac</strong> i wybierz <strong>Popraw błąd</strong>. Wybierz wersję, wpisz poprawne dane i podaj powód. Nessie wyświetli zablokowane naliczenia, które użyły starych warunków. Dla zakończonego naliczenia wybierz <strong>Przygotuj korektę</strong>.",
+      "Przy błędnych kwotach otwórz zakończone naliczenie, wybierz <strong>Popraw to naliczenie</strong>, podaj powód i wybierz <strong>Utwórz korektę</strong>.",
+      "W szkicu korekty wpisz tylko różnicę, z ujemną kwotą, aby zmniejszyć pozycję. Następnie zatwierdź i zakończ go jak każde inne naliczenie."
+    ],
+    "after": [
+      "Oryginalne paski wypłaty pozostają takie, jakie wystawiono. Wybierz <strong>Zmieniło się od daty</strong> zamiast <strong>Popraw błąd</strong>, gdy warunki się zmieniły, a nie były błędne."
+    ]
+  },
+  "payments": {
+    "title": "Zapisz, kto dostał wypłatę",
+    "text": [
+      "Najpierw wypłać pieniądze z własnego banku. Nessie nie wysyła pieniędzy."
+    ],
+    "steps": [
+      "Otwórz zakończone naliczenie i zakładkę <strong>Płatności</strong>. Wybierz <strong>Pobierz listę płatności</strong>, jeśli potrzebujesz jej do banku.",
+      "Wybierz <strong>Oznacz jako wypłacone</strong> i odznacz osoby, którym jeszcze nie wypłaciłeś.",
+      "Wpisz datę, nazwę konta, z którego zapłaciłeś, i numer referencyjny płatności, jeśli go masz. Następnie wybierz <strong>Zapisz wpis o płatności</strong>. Nie wpisuj w tych polach pełnych numerów kont."
+    ],
+    "after": [
+      "Aby cofnąć wpis, wybierz <strong>Cofnij „oznaczono jako wypłacone”</strong> i podaj powód. Oryginał pozostaje w <strong>Historii płatności</strong>. Data płatności używa strefy czasowej raportów księgi finansowej, którą jest UTC, dopóki nie zostanie ustawiona. Podatki i składki należne urzędom nie są tu zapisywane."
+    ]
+  },
+  "payslips": {
+    "title": "Znajdź swoje paski wynagrodzeń",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Moje wynagrodzenie i wydatki</strong> › <strong>Paski wypłaty</strong>.",
+      "W sekcji <strong>Potwierdź, że to ty</strong> wybierz <strong>Wyślij kod</strong> i wpisz sześciocyfrowy kod z usługi logowania oraz kod z aplikacji uwierzytelniającej, jeśli zostanie o niego poproszony.",
+      "Otwórz okres rozliczeniowy, aby zobaczyć pasek wypłaty, albo wybierz <strong>Pobierz pasek wypłaty</strong>."
+    ],
+    "after": [
+      "Zakładka pojawia się, gdy wystawiono paski wypłaty połączone z twoim logowaniem. Osoby z płac otwierają paski innych osób z zakończonego naliczenia; własne paski otwierasz tutaj."
+    ]
+  },
+  "myDetails": {
+    "title": "Sprawdź swoje dane płacowe",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Moje wynagrodzenie i wydatki</strong> › <strong>Moje dane</strong> i potwierdź swoją tożsamość.",
+      "Aby zgłosić zmianę, wybierz <strong>Zgłoś pracownikowi płac zmianę</strong>, a potem <strong>Nazwa na pasku wypłaty</strong>, <strong>Podatki lub składki</strong> albo <strong>Coś innego</strong>. Napisz, jak to ma wyglądać, dodaj datę, jeśli ją znasz, i wybierz <strong>Wyślij do płac</strong>.",
+      "Śledź wynik w sekcji <strong>Prośby o zmianę</strong>. Dopóki prośba czeka, możesz ją <strong>Wycofać</strong>."
+    ],
+    "after": [
+      "Prośbę widzi tylko zespół płac. Zmiany konta bankowego lub adresu zgłaszaj zespołowi płac przez zwykły bezpieczny kanał. Osoby z płac przeglądają prośby w sekcji <strong>Osoby na liście płac</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Co Nessie oblicza dla każdego kraju",
+    "text": [
+      "Zawsze możesz wpisać kwoty od swojego dostawcy usług płacowych. Nessie ma też reguły obliczeń dla wszystkich 27 krajów UE i Wielkiej Brytanii, ale każda obejmuje jeden wąski, powszechny przypadek na 2026 rok (w Wielkiej Brytanii rok podatkowy 2026–27). To, że kraj jest na liście, nie znaczy, że twój pracownik pasuje do reguły.",
+      "Obliczenie wymaga pełnego miesiąca kalendarzowego albo pełnego tygodnia w przypadku Irlandii i Wielkiej Brytanii oraz podstawy, którą jest całe wynagrodzenie brutto w gotówce za tę wypłatę. W kilku krajach dzień wypłaty musi też przypadać w miesiącu, za który płacisz. Reguły dla Wielkiej Brytanii przyjmują zwykłe wynagrodzenie tygodniowe lub miesięczne dla osób, które nie są dyrektorami, i pomijają emerytury, pożyczki oraz nieregularne wypłaty. Reguły dla Niemiec obejmują Bawarię, klasę podatkową I i jednego ubezpieczyciela zdrowotnego."
+    ],
+    "steps": [
+      "Na stronie osoby otwórz <strong>Dane podatkowe i ubezpieczeniowe</strong>, odpowiedz na pytania dotyczące jej kraju, zapisz, skąd pochodzą informacje, i wybierz <strong>Zapisz dane</strong>.",
+      "W szkicu naliczenia otwórz osobę i wybierz <strong>Podgląd obliczenia</strong> w sekcji <strong>Oblicz wynagrodzenie</strong>.",
+      "Sprawdź kwoty i wybierz <strong>Użyj tych kwot</strong>. Jeśli Nessie nie może obliczyć, podaje powód albo listę brakujących danych. Wtedy wpisz kwoty od dostawcy ręcznie."
+    ],
+    "after": [
+      "Sprawdź obliczone kwoty, zanim je zatwierdzisz. Niektóre reguły obowiązują tylko w części 2026 roku. Obliczenia nie są dostępne w naliczeniu korekty. Nessie nie wysyła deklaracji i nie płaci podatków urzędom."
+    ]
+  },
+  "papers": {
+    "title": "Przekaż księgowemu dokumenty robocze",
+    "text": [
+      "Manager ds. płac lub księgowy z nieograniczonym dostępem do eksportu płac może użyć <strong>Pobierz dla księgowego</strong> albo <strong>Pobierz ZIP naliczenia</strong> przy zakończonym naliczeniu. Jeśli pobieranie zawiera twoje własne wynagrodzenie, najpierw potwierdzasz tożsamość. Dla całego miesiąca użyj <strong>Pobierz dokumenty robocze płac</strong> na stronie zamknięcia miesiąca: zob. <ledger>Księga główna, raporty i zamknięcie miesiąca</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Szkic",
+        "meaning": "Naliczenie jest przygotowywane, a jego kwoty mogą się zmienić."
+      },
+      {
+        "term": "Zatwierdzone",
+        "meaning": "Osoba zatwierdzająca podpisała naliczenie; czeka na zakończenie."
+      },
+      {
+        "term": "Zakończona",
+        "meaning": "Paski wypłaty są wystawione, a kwoty zablokowane."
+      },
+      {
+        "term": "Brakuje danych",
+        "meaning": "Osobie brakuje warunków albo kwot."
+      },
+      {
+        "term": "Wpisane ręcznie",
+        "meaning": "Osoba wpisała kwoty."
+      },
+      {
+        "term": "Obliczone przez Nessie",
+        "meaning": "Nessie policzyło kwoty na podstawie reguł kraju."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Płace należą do wybranego zespołu. Każdy zespół ma własnych pracodawców, osoby i naliczenia.",
+      "Nessie nie przesuwa pieniędzy, nie wysyła deklaracji i niczego nie składa w urzędzie.",
+      "Przechowywanie dokumentacji płacowej tak długo, jak wymaga prawo, to twoja odpowiedzialność. Zapytaj księgowego, jak długo to jest."
+    ]
+  }
+}

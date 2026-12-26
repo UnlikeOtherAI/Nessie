@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai configurar uma pasta partilhada para os documentos da frente da casa de um café, pôr lá uma página escrita e um ficheiro carregado, deixar entrar um colega e um agente, e pedir ao agente que responda a uma pergunta com base neles."
+    ],
+    "items": [
+      "Um colega que já está na sua equipa. Veja <firstTeam>Configure a sua equipa e convide pessoas</firstTeam>.",
+      "Um agente seu com quem possa falar, com um modelo escolhido. Veja <firstAgent>Crie o seu primeiro agente</firstAgent>.",
+      "Um ficheiro de texto curto no seu computador chamado <strong>price-list.txt</strong> com duas linhas: <em>Flat white 3.20</em> e <em>Leite de aveia 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Crie o espaço",
+    "text": [
+      "Um espaço é uma pasta partilhada com acesso próprio. Crie um para que estes documentos pertençam a um grupo e não só a si."
+    ],
+    "steps": [
+      "Escolha <strong>Docs</strong> na barra da esquerda. Os Documentos abrem para a equipa em que está.",
+      "Escolha <strong>Novo</strong> → <strong>Espaço…</strong>. Abre-se a caixa de diálogo <strong>Criar um espaço</strong>.",
+      "Escreva <strong>Frente da casa</strong> em <strong>Nome</strong>, deixe a <strong>Visibilidade</strong> em <strong>Privado</strong>, marque o seu agente em <strong>Agentes</strong> e escolha <strong>Criar espaço</strong>. <strong>Frente da casa</strong> aparece em <strong>Espaços</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Acrescente os documentos",
+    "steps": [
+      "Abra <strong>Frente da casa</strong> e escolha <strong>Novo</strong> → <strong>Documento</strong>. Abre-se um editor.",
+      "Escreva <strong>Horário de abertura</strong> como título e, no texto, <em>Abrimos das 8 às 17 todos os dias. Às quintas e sextas-feiras ficamos abertos até às 21.</em> Depois escolha <strong>Publicar</strong>. A página fica listada na pasta; um rascunho não seria encontrado pela pesquisa.",
+      "De volta à pasta, escolha <strong>Novo</strong> → <strong>Carregar…</strong> e selecione <strong>price-list.txt</strong>. O progresso aparece em baixo da pasta e, depois, o ficheiro fica listado ao lado da sua página."
+    ]
+  },
+  "share": {
+    "title": "3. Deixe entrar o seu colega",
+    "steps": [
+      "Com a <strong>Frente da casa</strong> aberta, escolha <strong>Partilha & definições</strong>, o botão de controlos na barra de ferramentas. Abre-se a caixa de diálogo <strong>Definições do espaço</strong>. O seu agente já está marcado em <strong>Agentes com acesso</strong>.",
+      "Marque o seu colega em <strong>Pessoas com acesso</strong> e escolha <strong>Fechar</strong>. A alteração fica guardada assim que a faz, e o seu colega passa a encontrar a <strong>Frente da casa</strong> nos seus próprios <strong>Docs</strong>."
+    ],
+    "after": [
+      "Um espaço <strong>Privado</strong> fica aberto a si e às pessoas e agentes que acrescentar. Veja <spaceSettings>Alterar quem está num espaço</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Pergunte ao seu agente",
+    "steps": [
+      "Abra <strong>Admin</strong> → <strong>Agentes</strong>, escolha o seu agente e depois <strong>Abrir conversa</strong>.",
+      "Envie: <em>Com base nos documentos da Frente da casa, a que horas fechamos à sexta e quanto custa um flat white com leite de aveia?</em> O agente pesquisa no espaço e responde."
+    ],
+    "after": [
+      "A resposta deve ser <strong>21:00</strong> e <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verifique se funcionou",
+    "text": [
+      "O agente dá os dois valores a partir dos seus dois documentos. Se disser que não os consegue encontrar:"
+    ],
+    "items": [
+      "Abra <strong>Frente da casa</strong> → <strong>Partilha & definições</strong> e verifique se o seu agente está marcado em <strong>Agentes com acesso</strong>.",
+      "Se a página estiver marcada como <strong>Rascunho</strong>, abra-a e escolha <strong>Publicar</strong>. Um ficheiro que acabou de carregar pode demorar um momento até ser pesquisável, por isso pergunte de novo. Veja <files>Carregar ficheiros e abri-los</files>."
+    ]
+  },
+  "next": {
+    "title": "Próximos passos",
+    "items": [
+      "<write>Escreva e publique um documento</write>: rascunhos, etiquetas e ligações entre páginas.",
+      "<visibility>Quem pode ver o quê</visibility> e <ask>Peça a um agente para ler ou escrever</ask>.",
+      "<channel>Inicie um canal e converse com a sua equipa</channel>.",
+      "<scheduled>Faça com que um agente faça algo numa agenda</scheduled>."
+    ]
+  }
+}

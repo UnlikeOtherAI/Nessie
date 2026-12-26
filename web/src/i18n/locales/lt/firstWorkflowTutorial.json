@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Kavinei sukursite dviejų žingsnių darbo eigą: Nessie perskaito tiekėjo viešą tinklalapį, o agentas kanale paskelbia trumpą jo santrauką. Ją išbandysite, paleisite vieną kartą ir perskaitysite vykdymą."
+    ],
+    "items": [
+      "Turite būti organizacijos savininkas arba administratorius, nes tik jie kuria ir paleidžia darbo eigas. Žr. <roles>Prieigos lygiai</roles>.",
+      "Bendras agentas, o ne privatus, pridėtas prie kanalo. Žr. <firstAgent>Sukurkite savo pirmąjį agentą</firstAgent> ir <sharing>Kas gali naudotis ir kas gali keisti</sharing>.",
+      "Kanalas santraukai. Žr. <firstChannel>Pradėkite kanalą ir kalbėkitės su komanda</firstChannel>.",
+      "Viešo tinklalapio, kurį stebėsite, adresas, pavyzdžiui tiekėjo naujienų puslapis."
+    ]
+  },
+  "draw": {
+    "title": "1. Nubrėžkite darbo eigą",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Darbo eigos</strong> ir pasirinkite <strong>Nauja darbo eiga</strong>. Atsidaro projektavimo įrankis su tuščia drobe.",
+      "Viršuje esančiame pavadinimo lauke įveskite <strong>Tiekėjų naujienos</strong>.",
+      "Drobės kairėje pasirinkite <strong>Įrankiai</strong>, tada <strong>Web Fetch</strong>. Pažymėkite naują žingsnį ir skiltyje <strong>Žingsnio nustatymai</strong> lauke <strong>URL</strong> įveskite savo puslapio adresą, pradedant https://.",
+      "Paspauskite <strong>+</strong> ties Web Fetch žingsnio išvestimi, tada <strong>Agentai</strong> ir savo agentą. Agento žingsnis atsiranda po jo, jau prijungtas.",
+      "Pažymėkite agento žingsnį. Skiltyje <strong>Kanalą</strong> pasirinkite savo kanalą. Lauke <strong>Instrukcija</strong> parašykite <em>Apibendrinkite šį puslapį trimis trumpomis eilutėmis kavinės komandai:</em> ir po to nukopijuokite žymą, rodomą skiltyje <strong>Naudoti ankstesnio žingsnio rezultatą</strong>, Web Fetch, ir įklijuokite ją į pabaigą.",
+      "Pasirinkite <strong>Sukurti darbo eigą</strong>. Mygtukas dingsta, o darbo eiga nuo šiol išsisaugo pati."
+    ],
+    "after": [
+      "Žyma yra tai, kas perduoda puslapio tekstą agentui. Žr. <draw>Nubrėžkite darbo eigą</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Išbandykite ją",
+    "text": [
+      "Bandomasis vykdymas – tai tikras vykdymas: jūsų agentas dirba ir skelbia kanale."
+    ],
+    "steps": [
+      "Pasirinkite <strong>Bandomasis vykdymas</strong>. Nessie išsaugo darbo eigą, įdiegia ją ir pradeda vykdymą.",
+      "Kai vykdymas baigiasi, pažymėkite kiekvieną žingsnį ir pažiūrėkite skiltyje <strong>Paskutinis bandomasis vykdymas</strong>. Abu rodo <strong>Baigta</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Paleiskite ją ir perskaitykite vykdymą",
+    "text": [
+      "Bandomasis vykdymas jau įdiegė darbo eigą, todėl rankiniu būdu nieko diegti nereikia. Diegimas – tai kopija, kuri vykdoma."
+    ],
+    "steps": [
+      "Grįžkite į <strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Darbo eigos</strong>, atidarykite <strong>Tiekėjų naujienos</strong>, tada jos diegimą. Pasirinkite <strong>Pradėti vykdymą</strong>.",
+      "Skiltyje <strong>Vykdymai</strong> atidarykite naujausią vykdymą. Matote jo <strong>Vykdymo rezultatas</strong> ir tai, ką padarė kiekvienas žingsnis."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar viskas veikia",
+    "text": [
+      "Vykdymas <strong>Baigta</strong>, o agento trys eilutės apie puslapį pasirodo jūsų kanale. Jei vykdymas nepavyko:"
+    ],
+    "items": [
+      "Jei agento žingsnyje rašoma <strong>Agento užduoties paskirtis šiai darbo eigos vykdymui nepasiekiama.</strong>, agento tame kanale nėra. Pridėkite jį iš kanalo <strong>Išsami informacija</strong> → <strong>Agentai</strong>, tada paleiskite dar kartą.",
+      "Jei Web Fetch žingsnis nepavyko, patikrinkite, ar adresas lauke <strong>URL</strong> atsidaro be prisijungimo. Klaida rodoma žingsnyje; žr. <failed>Ištaisykite nepavykusį arba užblokuotą vykdymą</failed>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<triggers>Paleiskite ją automatiškai</triggers>: pridėkite tvarkaraštį, kad ji veiktų kiekvieną rytą.",
+      "<install>Įdiekite ir paleiskite ją</install>: sustabdykite arba išjunkite diegimą.",
+      "<batch>Paketinės užduotys</batch>, skirtos sąrašui apdoroti po vieną elementą.",
+      "<scheduled>Leiskite agentui atlikti veiksmą pagal tvarkaraštį</scheduled>."
+    ]
+  }
+}

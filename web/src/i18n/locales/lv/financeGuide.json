@@ -1,0 +1,143 @@
+{
+  "purpose": {
+    "title": "Glabājiet savas komandas naudas ierakstus",
+    "text": [
+      "Finanses ir vieta, kur komanda glabā savas grāmatas: kontus, čekus, bankas izrakstus, piegādātāju rēķinus, rēķinus un algas. Katrai komandai ir savi ieraksti, un starp komandām nekas netiek kopīgots.",
+      "Finanses reģistrē naudu. Darījuma vai maksājuma reģistrēšana nepārvieto nevienu naudas vienību jūsu bankā."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "text": [
+      "Izvēlieties savu komandu un galvenajā navigācijā atveriet <strong>Finanses</strong>. Jūs redzat tikai tās izvēlnes ierakstus, kam jums ir piekļuve."
+    ],
+    "items": [
+      "<strong>Finanses</strong> (pārskats) un <strong>Mana alga un izdevumi</strong>.",
+      "<strong>Ienākumi un izdevumi</strong>: <strong>Čeki</strong>, <strong>Darījumi</strong>, <strong>Konti</strong>, <strong>Piegādātāji un rēķini</strong> un <strong>Bankas saskaņošana</strong>.",
+      "<strong>Pārdošana</strong>: <strong>Rēķini</strong>, <strong>Kredītrēķini</strong>, <strong>Saņemtie maksājumi</strong> un <strong>Klienti</strong>.",
+      "<strong>Cilvēki un alga</strong> un <strong>Pieraksta</strong>: algas, mēneša beigas, atbilstība, pārskati un virsgrāmata.",
+      "<strong>Finanšu iestatījumi</strong>: arī zem <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong>."
+    ]
+  },
+  "terms": {
+    "title": "Pieņemiet Finanses noteikumus",
+    "text": [
+      "Katra persona pieņem noteikumus vienreiz, pirms izmanto Finanses, tostarp <strong>Mana alga un izdevumi</strong>, <strong>Finanšu iestatījumi</strong> un Finanses rīkus, ko aģents izmanto jūsu vietā."
+    ],
+    "steps": [
+      "Atveriet <strong>Finanses</strong>. Atveras logs <strong>Finanses un CFO aģenta noteikumi un juridiskā atruna</strong>.",
+      "Izlasiet noteikumus un ritiniet līdz apakšai. Zem tiem kļūst pieejami četri apgalvojumi.",
+      "Atzīmējiet visus četrus apgalvojumus. Kļūst pieejama poga <strong>Pieņemt un turpināt</strong>.",
+      "Izvēlieties <strong>Pieņemt un turpināt</strong>. Atveras Finanses. Ja izvēlaties <strong>Noraidīt un iziet</strong>, jūs atgriezīsieties pie Kanāli."
+    ],
+    "after": [
+      "Četros apgalvojumos teikts, ka Nessie ir programmatūra un MI rīks un nav autorizēts uzņēmums, nodokļu konsultants, revidents vai grāmatvedības firma; ka jūs un jūsu uzņēmums pārbaudāt skaitļus un esat atbildīgi par iesniegšanu un maksāšanu; ka MI, aprēķini un trešo pušu dati var būt kļūdaini, tāpēc tos jāpārskata kompetentai personai; un ka piekrītat atbildības ierobežojumam 1. klauzulā.",
+      "Oficiālie ir angļu un čehu teksti. Kad tiek publicēta jauna noteikumu versija, jums lūdz tos pieņemt vēlreiz."
+    ]
+  },
+  "access": {
+    "title": "Izvēlieties, kas var izmantot grāmatas",
+    "text": [
+      "Tas, ka esat komandas īpašnieks vai administrators, pats par sevi neatver piekļuvi Finanses ierakstiem. Piekļuve kases grāmatai un algu piekļuve tiek piešķirta atsevišķi."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Piekļuve</strong>.",
+      "Izvēlieties personu sadaļā <strong>Komandas dalībnieks</strong>.",
+      "Sadaļā <strong>Kases grāmatas loma</strong> izvēlieties <strong>Kases grāmatas lasītājs</strong> vai <strong>Grāmatvedis</strong>. Lai noņemtu lomu, izvēlieties <strong>Nav piešķirtas lomas</strong>.",
+      "Izvēlieties <strong>Saglabāt lomu</strong>."
+    ],
+    "after": [
+      "<strong>Kases grāmatas lasītājs</strong> var skatīt kases grāmatu. <strong>Grāmatvedis</strong> var arī reģistrēt darījumus, labot čekus un saskaņot bankas ierakstus. Čeka anulēšanai un bankas atvienošanai vajadzīga atsevišķa atļauja, ko loma Grāmatvedis neietver; to pievieno platformas administrators sadaļā Piekļuves noteikumi.",
+      "Lomas veidlapu redz tikai komandas īpašnieks vai administrators, kuram platformas administrators ir atļāvis nodot šīs atļaujas tālāk. Kases grāmatas lomu nevar piešķirt sev, un viesi netiek uzskaitīti.",
+      "<strong>Algu aprēķina lomas</strong> ir tajā pašā ekrānā: <strong>Algu aprēķina administrators</strong>, <strong>Algas aprēķina apstiprinātājs</strong>, <strong>Algu iestatīšana</strong> un <strong>Grāmatvedis (tikai lasīšanai)</strong>. Vienīgais aktīvais komandas īpašnieks vai administrators var izvēlēties <strong>Sevi</strong> administratora, apstiprinātāja un iestatīšanas lomām. Skatiet <financePayroll>Algas aprēķins</financePayroll>.",
+      "Platformas administrators pārvalda atļaujas rēķiniem, kredītrēķiniem, melnrakstiem, izdevējiem un norēķiniem sadaļā Piekļuves noteikumi. Maksājuma reģistrēšanai un tā piemērošanai rēķinam vajadzīgas atļaujas norēķiniem."
+    ]
+  },
+  "overview": {
+    "title": "Lasiet Finanses pārskatu",
+    "text": [
+      "<strong>Finanses</strong> › <strong>Finanses</strong> rāda, kas gaida un ko jūs turat. Ir pogas <strong>Pievienot čeku</strong> un, ja varat izveidot rēķinus, <strong>Jauns rēķins</strong>."
+    ],
+    "items": [
+      "<strong>Darāmais</strong> uzskaita <strong>Čeki, kas gaida ierakstīšanu</strong> un <strong>Nesaistītās bankas rindas</strong>, katru ar skaitu. Ja nekas negaida, tiek rādīts, ka čeki un bankas rindas ir aktuāli.",
+      "<strong>Naudas atlikumi</strong> rāda atlikumus līdz datumam, kas drukāts virs tiem, ar pogu <strong>Pārskati</strong>.",
+      "Ja redzat rēķinus, pārskatā ir arī rēķinu atlikumu kopsavilkums un <strong>Līgumā noteiktie maksājumu termiņi</strong>. Skatiet <financeInvoicing>Rēķinu izrakstīšana</financeInvoicing>."
+    ],
+    "after": [
+      "Jaunai komandai parādās pirmie soļi: <strong>Pievienojiet kontu, no kura maksājat</strong>, <strong>Reģistrējiet savu pirmo čeku vai importējiet bankas izrakstu</strong> un <strong>Iestatiet rēķinu izrakstīšanu, kad esat gatavs izrakstīt rēķinu klientam</strong>.",
+      "Bez piekļuves grāmatām jūs joprojām varat iesniegt čekus un redzēt savu algu sadaļā <strong>Mana alga un izdevumi</strong>. Finanses tiek izmēģinātas arī ar ierobežotu komandu skaitu, un, ja tās jūsu komandai nav atvērtas, pārskats to saka."
+    ]
+  },
+  "entities": {
+    "title": "Iestatiet savas uzņēmuma vienības",
+    "text": [
+      "Uzņēmuma vienība ir uzņēmums, pašnodarbinātais, partnerība vai personiskās grāmatas. Pievienojiet vienu katram uzņēmumam, kura ierakstus glabā jūsu komanda."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Uzņēmumu vienības</strong>.",
+      "Izvēlieties <strong>Pievienot uzņēmuma vienību</strong>. Atveras veidlapa.",
+      "Ievadiet <strong>Vienības nosaukumu</strong>, <strong>Valsti</strong> (ES valsts vai Lielbritānija), <strong>Vienības veidu</strong> un <strong>Valūtu</strong>. Valūta tiek aizpildīta no valsts.",
+      "Pievienojiet attiecīgos reģistrācijas un nodokļu datus. Atzīmējiet <strong>Iestatīt kā noklusējuma vienību</strong>, ja tas ir galvenais uzņēmums.",
+      "Izvēlieties <strong>Saglabāt vienību</strong>. Uzņēmums parādās sarakstā."
+    ],
+    "after": [
+      "Sarakstā varat atvērt <strong>Rēķinu iestatījumi</strong>, atvērt uzņēmuma atbilstības kalendāru, izvēlēties <strong>Iestatīt kā noklusējumu</strong> vai <strong>Arhivēt</strong>. Šajā ekrānā saglabātu uzņēmumu nevar rediģēt. Pirmais pievienotais uzņēmums pārņem ierakstus, kas glabāti pirms tam.",
+      "<strong>Konti</strong>, <strong>Darījumi</strong>, <strong>Čeki</strong>, piegādātāji un bankas saskaņošana rāda noklusējuma uzņēmuma grāmatas. Ja pārskatā izvēlaties citu uzņēmumu, mainās rēķinu iestatījumi, rēķinu un atbilstības skati, bet ne kases grāmata. <strong>Iestatīt kā noklusējumu</strong> maina to, kuru kases grāmatu redz visa komanda."
+    ]
+  },
+  "phone": {
+    "title": "Izmantojiet Finanses savā tālrunī",
+    "text": [
+      "Savā tālrunī atveriet Finanses no cilnju joslas vai no Clients."
+    ],
+    "items": [
+      "Atveriet <strong>Filtri</strong> blakus saraksta virsrakstam, lai meklētu vai sašaurinātu rezultātus. Skaitlis uz ikonas rāda, cik filtru ir aktīvi.",
+      "Pievienojot čeku iPhone vai Android tālrunī, <strong>Uzņemt čeka foto</strong> izmanto kameru.",
+      "Jūsu uzņēmumi atrodas sadaļā <strong>Uzņēmumu vienības</strong> pārskatā."
+    ]
+  },
+  "assistant": {
+    "title": "Saņemiet palīdzību Finanses lapā",
+    "text": [
+      "Katrā Finanses lapā ir panelis <strong>Palīdzība</strong>, kas paskaidro lapu. To var parādīt vai paslēpt. Kur palīga tērzēšana ir ieslēgta, tā var izskaidrot soļus un palīdzēt atrast lapu. Tā nevar lasīt nosaukumus, summas vai failus, kas redzami jūsu ekrānā."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Kases grāmata",
+        "meaning": "Jūsu komandas konti un nauda, kas tajos ierakstīta un izņemta."
+      },
+      {
+        "term": "Uzņēmuma vienība",
+        "meaning": "Viens uzņēmums, kura grāmatas glabā jūsu komanda."
+      },
+      {
+        "term": "Noklusējuma uzņēmums",
+        "meaning": "Uzņēmums, kura kases grāmatu redz komanda."
+      },
+      {
+        "term": "Saskaņot",
+        "meaning": "Pārbaudīt, vai bankas izraksts un jūsu ieraksti sakrīt."
+      },
+      {
+        "term": "Ierakstīts",
+        "meaning": "Reģistrēts grāmatās. Ierakstīts ieraksts tiek labots ar pretēju ierakstu, nevis dzēsts."
+      }
+    ]
+  },
+  "guides": {
+    "title": "Finanses rokasgrāmatas",
+    "items": [
+      "<financeCash>Kases grāmata</financeCash>: konti, darījumi un čeki.",
+      "<financeBank>Banka un saskaņošana</financeBank>: bankas savienojumi un izraksti.",
+      "<financeSuppliers>Piegādātāji un rēķini</financeSuppliers>: ko esat parādā.",
+      "<financeInvoicing>Rēķinu izrakstīšana</financeInvoicing>: rēķini, kredītrēķini un saņemtie maksājumi.",
+      "<financeLedger>Vispārējā virsgrāmata un pārskati</financeLedger>: žurnāli, izraksti un mēneša beigas.",
+      "<financePayroll>Algas aprēķins</financePayroll>: cilvēki, algu izmaksas un algas lapiņas.",
+      "<financeCompliance>Atbilstība</financeCompliance>: termiņi un reģistri.",
+      "<financeAgents>Xero, aģenti un apstiprinājumi</financeAgents>: aģentu un savienoto programmu lūgumu pārskatīšana."
+    ]
+  }
+}

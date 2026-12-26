@@ -12,7 +12,7 @@
       "Sõnumi menüüst saad kopeerida lingi, mis avab sõnumi õiges meeskonnas ja vestluses, või märkida sõnumi enda jaoks lugemata sõnumiks.",
       "Ava <strong>Postkast</strong> <strong>Kanalite</strong> ülaosas, et näha lugemata sõnumeid projektide, <strong>Otse-</strong> ja <strong>Jagatud</strong> kaupa. Puuduta sõnumit, et avada see vestluses. Arvesse lähevad ainult kanalid, mille liige oled. Iga kord kanaliga liitudes algab loendur nullist.",
       "Vaates <strong>Kanalid</strong> näitab iga ahendatud jaotis selles olevate lugemata üksuste koguarvu.",
-      "Avage telefonirakendustes <strong>Kanalid</strong> ja puudutage alumiste vahekaartide kohal hõljuvat <strong>+</strong>. Valige <strong>Sõnum</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> või <strong>Agent</strong>. Valik <strong>Ülesanne</strong> ilmub, kui teil on projekt, kus saate ülesandeid luua.",
+      "Telefonirakendustes ava <strong>Kanalid</strong> ja puuduta ujuvat nuppu <strong>+</strong> alumiste sakkide kohal. Vali <strong>Sõnum</strong> või <strong>Kanal</strong>. <strong>Projekt</strong>, <strong>Agent</strong> ja <strong>Pilet</strong> ilmuvad, kui sul on lubatud neid luua.",
       "Puudutage mobiilirakenduse alumisel navigeerimisribal valikut <strong>Rohkem</strong>. Plussnupp on menüü avamise ajal peidetud.",
       "<strong>Isiklik assistent</strong> vasakus menüüs on sinu enda assistendi vestlus. Palu assistendil otsida inimest meeskonna praeguste liikmete nimekirjast.",
       "Iga agent, kellega räägid, on menüüs oma nime all oma vestluste loendis. <strong>Uus vestlus</strong> alustab järgmist.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Jälgi töö, mis võtab mitu sammu",
     "items": [
-      "Tööks, mida agent peaks jätkama käivituste vahel, vali <strong>Seadista eesmärk</strong> sõnumikast. Kirjelda, mis loeb lõpetatuks, ja saata sõnum. Eesmärgi kaart näitab selle olekut ja pakub <strong>Paus</strong>, <strong>Jätka</strong> või <strong>Lõpeta</strong>, kui need on saadaval. Saata järelsaade samas vestluses, kui nõuded muutuvad.",
+      "Eesmärk on töö, mida tahad, et agent jätkaks mitme jooksu kaupa, kuni see on valmis.",
       "Kui agent postitab to-do-kaardi, loe selle lõpetatud sammude arvu ja laienda järelejäänud sammud, et näha, mis on alles. Kaart uueneb, kui agent töötab to-do-ga."
+    ],
+    "steps": [
+      "Vestluses agendiga kirjuta, mida tahad ja mis loeks valmisena.",
+      "Vajuta sõnumikastis saatmise asemel <strong>Sea eesmärk</strong>. See saadab sinu sõnumi eesmärgina.",
+      "Jälgi eesmärgi kaarti. See näitab olekut, takistust ja seda, mis peab olema tõsi, et eesmärk loeks valmisena.",
+      "Vajuta <strong>Peata</strong>, et see kinni hoida, <strong>Jätka</strong>, et jätkata, või <strong>Lõpeta</strong>, et see lõpetada. Kaart pakub ainult neid valikuid, mis kehtivad.",
+      "Eesmärgi muutmiseks küsi samas vestluses."
+    ],
+    "ticket": "Piletitöö puhul ava pilet ja vajuta agendi töö juures <strong>Käivita eesmärgina</strong>. Vajad luba selle pileti tahvli muutmiseks.",
+    "states": [
+      "<strong>Aktiivne</strong>: agent töötab selle nimel.",
+      "<strong>Ootel</strong>: ta ootab midagi, näiteks vastust või kinnitust.",
+      "<strong>Peatatud</strong>: keegi peatas selle. Vajuta <strong>Jätka</strong>.",
+      "<strong>Blokeeritud</strong>: see ei saa edasi minna. Kaart ütleb, miks.",
+      "<strong>Valmis</strong> või <strong>Tühistatud</strong>: see on lõppenud."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Enne toimingut, mis vajab inimest, peatub agent ja postitab kaardi vestlusse, kus ta töötab. Kaart ütleb, mida ta tahab teha ja miks.",
     "steps": [
       "Leia kaart. Kasuta <strong>Näita detailid</strong>, kui see on saadaval, et kontrollida, mida agent soovib teha. Kui see küsib ticket-kommentaari postitamist screenshots-iga, kontrolli kommentaari ja pildid enne heakskiitu.",
-      "Vajuta <strong>Kinnita</strong> või e-kirja puhul <strong>Saada</strong>, et lubada tal jätkata. Agent jätkab sealt, kus peatus.",
+      "Vajuta <strong>Kinnita</strong>, et lasta sellel edasi minna. E-kirja puhul on nupp <strong>Saada</strong> või <strong>Saada e-kiri</strong>, kui agent kirjutas selle oma aadressilt. Agent jätkab sealt, kus ta peatus.",
       "Vajuta <strong>Tühista</strong>, et tagasi lükata tehtava ettepanek. Kui soovid teistsugust muutust, selgita seda vestluses, et agent saaks uue ettepaneku valmistada."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Mõned kaardid pakuvad mitut vastust. Näiteks Agendi kujundaja ettepanekul on <strong>Nõustu</strong>, <strong>Muuda</strong> ja <strong>Keeldu</strong>.",
       "Kui sa pead kinnitama, kuid ei näe seda vestlust, tuleb kaart ka sinu isikliku assistendi vestlusse.",
       "E-kirja puhul sinu enda Gmailist saab <strong>Kinnita ja ära enam küsi</strong> või <strong>Ära enam küsi enne e-kirja saatmist</strong> (<strong>tänaseks</strong>, <strong>30 päevaks</strong> või <strong>kuni ma selle välja lülitan</strong>) salvestada reegli. Selle saad tagasi võtta jaotises <strong>Ühendatud kontod</strong>. See ei kehti kunagi ajastuse ega automaatika kohta.",
-      "Eraldi kinnituste loendit ei ole. Need on alati vestluses, kust nad pärinevad.",
+      "Nessies ei ole eraldi kinnituste loendit. Need asuvad vestluses, kust nad tulid. Kaart e-kirja kohta agendi enda aadressilt sulgub, kui sa sellele vastad, ja auditilogi säilitab otsuse. Sinu ühendatud programm saab loetleda ja otsustada sinu ootel olevad, kui oled seda lubanud; vaata <connect>Ühenda rakendus</connect>.",
       "Kinnitus- või loakaardile vastake kaardil endal olevate nuppudega. Kui kaart palub sul teenusepakkujasse sisse logida, tee seda kaardilt.",
       "Lehe või ülesannete loendi saad avaldamiskaardilt avada ka pärast otsuse tegemist."
     ],
@@ -276,7 +291,7 @@
     "title": "Kui midagi läheb valesti",
     "items": [
       "Kui käitus ebaõnnestub, ütleb agent vestluses sõnadega, miks: mudel on hõivatud, mandaat vajab uuendamist, vestlus on mudeli jaoks liiga pikk.",
-      "Agendi lehel on need loetletud jaotises <strong>Tegevus</strong> → <strong>Ebaõnnestunud käitused</strong>.",
+      "Agendi leht loetleb need jaotises <strong>Tegevus</strong> → <strong>Ebaõnnestunud ülesanded</strong>.",
       "Enamik tõrkeid ütleb, kes need parandada saab. Küsi uuesti, kui see on parandatud."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Häälkõned agendiga",
     "intro": "Alusta agendiga reaalajas häälvestlust otse vestluse päisest. Heli liigub otse sinu seadme ja Fish Audio, OpenAI või Google’i vahel, samal ajal kui tekstitranskriptsioon salvestub vestlusse.",
     "steps": [
-      "Ava vestlus agendiga, kellele soovid helistada, ja vajuta päises kõnenuppu. Lubage telefonirakendustes küsimise korral juurdepääs mikrofonile.",
-      "Teave → Mudel → Rohkem valikuid → Hääl — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Kasuta kõne ajal nuppu Tagasi vestlusesse, et näha kinnitusi, kaarte või vastuseid ilma kõnet katkestamata."
+      "Ava vestlus agendiga ja vajuta päises kõnenuppu. Telefonirakendustes luba mikrofoni ligipääs, kui seda küsitakse.",
+      "Räägi. Mida sina ja agent ütlete, ilmub vestlusse tekstina, kui räägid.",
+      "Vajuta <strong>Tagasi vestlusse</strong>, et näha kinnitusi, kaarte või vastuseid kõnet lõpetamata. Vajuta <strong>Lõpeta kõne</strong>, et ühendus katkestada."
     ],
     "notes": [
       "Töötlemata mikrofoni- ja kõlariheli liigub otse Fish Audio, OpenAI-le või Google’ile ning Nessie ei salvesta ega edasta seda helina kunagi.",
@@ -333,6 +348,13 @@
       "Kui ühendus katkeb enne viimase partii kinnitamist, jätab Nessie saadud teksti alles ning märgib kõnekirje ja faili osaliseks.",
       "Kõne kestab seni, kuni selle eest maksmiseks on krediiti. Kui see kõne ajal lõpeb, kuulete umbes minut enne lõppu kolme lühikest piiksu, agent jätab hüvasti ja kõne kirjes on märgitud, et krediit sai otsa.",
       "iPhone’i, iPadi ja Androidi rakendused helistavad sama häälega nagu veebis: Fish Audio, OpenAI või Google, olenevalt agendi seadistusest."
+    ],
+    "voice": "Hääle valimiseks ava agendi leht, <strong>Teave</strong> → <strong>Mudel</strong> → <strong>Rohkem valikuid</strong> → <strong>Hääl</strong>. Loend on jagatud rühmadesse <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> ja <strong>Google voice (gemini-4-live)</strong>; <strong>Juurutuse vaikimisi</strong> jätab valiku sinu Nessiele. Telefoninumbriga kõnedel on eraldi seade, <agentPhone>telefoni hääl</agentPhone>."
+  },
+  "respond": {
+    "title": "Kui agendid vastavad",
+    "text": [
+      "Iga kanal otsustab, millal tema agendid vastavad ilma mainimata, jaotises <strong>Üksikasjad</strong> → <strong>Kuidas agendid vastavad</strong>. Seadistamise kohta vaata <channels>Kanalid ja otsesõnumid</channels>."
     ]
   }
 }

@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Configuraràs un formulari de subscripció, t'hi subscriuràs tu mateix, dissenyaràs un correu, el provaràs, l'enviaràs i en llegiràs els resultats. L'exemple és Juniper Café enviant notícies de la seva carta de primavera. El teu primer lector ets tu, així que no arriba a ningú més."
+    ],
+    "items": [
+      "Una bústia d'equip per enviar-hi. Un propietari o administrador de l'organització n'afegeix una; vegeu <mailbox>Afegeix una adreça d'equip</mailbox>.",
+      "Registres de clients configurats per al teu equip, cosa que passa automàticament. Vegeu <crm>Contactes i el CRM</crm> si una pàgina diu el contrari.",
+      "Una adreça de correu teva per subscriure-t'hi."
+    ]
+  },
+  "sender": {
+    "title": "1. Configura el remitent",
+    "steps": [
+      "Obre <strong>Clients</strong> › <strong>Butlletí</strong> › <strong>Configuració</strong> i busca <strong>S'està enviant</strong>. La teva bústia d'equip apareix sota <strong>Adreces des d’on enviar</strong>.",
+      "Escriu l'adreça postal del cafè a <strong>Adreça postal</strong> i fes clic fora del quadre. Nessie la mostra al peu de cada correu, i apareix <strong>Desat.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Fes un formulari de subscripció i subscriu-t'hi",
+    "steps": [
+      "Obre <strong>Clients</strong> › <strong>Butlletí</strong> › <strong>Formularis de subscripció</strong> i prem <strong>Formulari de subscripció nou</strong>. Escriu <strong>Notícies de Juniper</strong> a <strong>Nom</strong>, deixa <strong>Les persones s'uneixen</strong> amb la seva pròpia llista nova i prem <strong>Crea el formulari</strong>.",
+      "A la pestanya <strong>Formulari</strong>, comprova que <strong>Correu de confirmació des de</strong> mostra la teva bústia d'equip, i tria-la si no ho fa.",
+      "Obre <strong>Afegeix-lo a la teva web</strong> i, a <strong>Enllaç al formulari</strong>, prem <strong>Obert</strong>. Escriu la teva adreça de correu a la pàgina i envia-la, i després prem el botó del correu que arribi. Ja ets a la llista, i la pestanya <strong>Subscripcions</strong> del formulari et mostra com a <strong>A la llista</strong> després d'una estona."
+    ]
+  },
+  "design": {
+    "title": "3. Dissenya el correu",
+    "steps": [
+      "Obre <strong>Clients</strong> › <strong>Butlletí</strong> › <strong>Campanyes</strong> i prem <strong>Campanya nova</strong>. Escriu <strong>Carta de primavera</strong> a <strong>Nom</strong> i tria la teva llista nova a <strong>Envia a</strong>.",
+      "A <strong>Comença a partir de</strong>, tria <strong>Dissenys</strong> i prem <strong>Explora 51 dissenys</strong>. Tria <strong>Menjar i begudes</strong>, obre un disseny que t'agradi, prem <strong>Usa aquest disseny</strong> i després <strong>Crea la campanya</strong>.",
+      "A la pàgina de la campanya, a <strong>Comprova abans d'enviar</strong>, troba <strong>De</strong>: tria la teva bústia a <strong>Adreça</strong> i escriu <strong>Juniper Café</strong> a <strong>Nom</strong>. Després posa el <strong>Assumpte</strong> a <strong>La nostra carta de primavera ja és aquí</strong>.",
+      "Prem <strong>Edita el correu</strong>. Selecciona el titular del disseny, escriu-ne un de propi, com <strong>La primavera a la taula</strong>, i prem <strong>Fet</strong>. L'editor desa a mesura que avances."
+    ],
+    "after": [
+      "Substitueix qualsevol altra paraula d'exemple del disseny abans d'enviar-lo a lectors reals."
+    ]
+  },
+  "send": {
+    "title": "4. Prova, envia i llegeix els resultats",
+    "steps": [
+      "Prem <strong>Envia una prova a la meva safata d'entrada</strong>. Nessie diu a quina adreça ha anat. Obre el correu i llegeix-lo com ho faria un lector.",
+      "Prem <strong>Envia…</strong>. Nessie calcula qui el rep, i després prem <strong>Envia a 1 persona</strong>. Un correu enviat no es pot retirar.",
+      "Obre el correu que arriba a l'adreça amb què t'has subscrit i fes clic en un enllaç. Després torna a obrir la campanya a <strong>Campanyes</strong> i llegeix <strong>Visió general</strong>, que mostra les obertures, els clics, les baixes i els rebots."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "La campanya està marcada com a <strong>Enviats</strong>, i <strong>Destinataris</strong> enumera la teva adreça i què has fet. Les obertures i els clics poden trigar una mica a aparèixer."
+    ],
+    "items": [
+      "<strong>Cap correu de confirmació.</strong> Mira a la carpeta de correu brossa i comprova la bústia triada a <strong>Correu de confirmació des de</strong>. La pestanya <strong>Subscripcions</strong> pot tornar a enviar la confirmació. Vegeu <signups>Recull subscripcions a la teva web</signups>.",
+      "<strong>No pots prémer Envia.</strong> La pàgina diu <strong>Encara cal</strong> i indica què falta: una llista, un remitent, un assumpte o el correu."
+    ]
+  },
+  "next": {
+    "title": "Què segueix",
+    "items": [
+      "<site>Posa el formulari de subscripció a la teva web</site>",
+      "<builder>Fes servir més blocs de l'editor</builder>",
+      "<contact>Rep missatges amb un formulari de contacte</contact>",
+      "<workflow>Automatitza una rutina amb un flux de treball</workflow>"
+    ]
+  }
+}

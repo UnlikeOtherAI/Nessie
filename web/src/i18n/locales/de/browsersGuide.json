@@ -11,21 +11,54 @@
       "Um den Computer zu wechseln, öffnen Sie die Auswahl erneut und wählen einen anderen aus. Mit <strong>Browserauswahl löschen</strong> entfernen Sie die Auswahl für zukünftige Nachrichten. Wählen Sie <strong>Aktivität in dieser Unterhaltung</strong>, um einen Browserauftrag zu prüfen, oder <strong>Stoppen</strong>, während er läuft."
     ]
   },
+  "manage": {
+    "title": "Verwalten Sie Ihre verbundenen Browser",
+    "text": [
+      "Jeder Mac oder Windows-PC, auf dem Sie bei Nessie angemeldet sind, und jeder Kelpie-Browser, der mit Ihrem Konto angemeldet ist, wird für Sie aufgelistet. Nur Sie können die Liste sehen."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Ihre Einstellungen</strong> › <strong>Verbundene Konten</strong> › <strong>Browser</strong>. Unter <strong>Browser auswählen</strong> können Sie auch <strong>Ihre Browser verwalten</strong> drücken.",
+      "Drücken Sie unter <strong>Deine Browser</strong> auf <strong>Trennen</strong> neben einem Browser, den Nessie nicht mehr verwenden soll, und bestätigen Sie. Er nimmt keine Aufträge von Nessie mehr an, und laufende Arbeit dort wird gestoppt.",
+      "Damit er wieder arbeiten kann, drücken Sie <strong>Verbindung erlauben</strong>. Er wird als offline angezeigt, bis dieser Computer sich wieder verbindet.",
+      "Prüfen Sie unter <strong>Ihre Browseraktivität</strong>, was Ihre Browser im Team getan haben, in dem Sie sich befinden, und drücken Sie neben laufender Arbeit auf <strong>Stoppen</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Bereit",
+        "meaning": "Der Browser ist verbunden und kann Aufträge annehmen."
+      },
+      {
+        "term": "Zum Öffnen verfügbar",
+        "meaning": "Der Computer ist angemeldet, und Nessie kann bei Bedarf sein Browserfenster öffnen."
+      },
+      {
+        "term": "Pausiert, Abgemeldet, Offline",
+        "meaning": "Der Browser kann jetzt keine Aufträge annehmen. Setzen Sie ihn fort, melden Sie sich an oder öffnen Sie die App auf diesem Computer."
+      },
+      {
+        "term": "Getrennt",
+        "meaning": "Sie haben ihn getrennt. Drücken Sie <strong>Verbindung erlauben</strong>, um ihn wieder zu verwenden."
+      }
+    ],
+    "after": [
+      "Das Stoppen der Arbeit macht nicht rückgängig, was auf einer Webseite bereits passiert ist."
+    ]
+  },
   "where": {
     "title": "Wo Sie ihn finden",
     "items": [
       "<strong>In der Unterhaltung.</strong> Während der Agent seinen Browser nutzt, erscheint ein Live-Bild davon in der unteren rechten Ecke der Unterhaltung, über dem Eingabefeld.",
       "<strong>Die Spalte Browser.</strong> Drücken Sie in der Leiste rechts neben einer Unterhaltung mit dem Agenten auf <strong>Browser</strong>. Auf einem Telefon steht <strong>Browser</strong> in der Kopfzeile der Unterhaltung.",
       "<strong>Ihr eigener Browser.</strong> Öffnen Sie Ihre Unterhaltung mit sich selbst und drücken Sie <strong>Browser</strong>. Hier melden Sie sich bei den Konten an, die Ihre Agenten verwenden.",
-      "<strong>Wer einen Browser nutzen darf.</strong> Öffnen Sie den Agenten, dann <strong>Zugriff</strong>, und finden Sie den Schalter <strong>Browser</strong> unter <strong>Cloud-Browser</strong>."
+      "<strong>Wer einen Browser nutzen darf.</strong> Öffnen Sie den Agenten, dann <strong>Erweitert</strong> → <strong>Zugriff</strong>, und suchen Sie den Schalter <strong>Browser</strong> unter <strong>Cloud-Browser</strong>."
     ]
   },
   "before": {
     "title": "Vor der Nutzung des Cloud-Browsers",
     "steps": [
-      "Ein Superuser der gesamten Nessie-Instanz richtet das gemeinsame Browserbase-Konto unter <strong>Superuser → Cloud-Browser</strong> ein. Sie benötigen keinen API-Schlüssel. Ihr Prepaid-Guthaben finden Sie unter <strong>Abrechnung</strong>. Browserzeit wird pro angefangener Minute zum Preis in den Browsereinstellungen berechnet. Nessie übernimmt die feste monatliche Grundgebühr.",
+      "Ein Superuser der Nessie-Instanz richtet das gemeinsame Browserbase-Konto unter <strong>Superuser → Cloud-Browser</strong> ein. Nessie stellt dieses Konto bereit, Sie müssen also keines verbinden und brauchen keinen API-Schlüssel. Prüfen Sie Ihr Prepaid-Guthaben unter <strong>Guthaben und Abrechnung</strong>. Browserzeit wird pro begonnener Minute zum Preis berechnet, der in den Browsereinstellungen angezeigt wird. Die feste monatliche Gebühr zahlt Nessie.",
       "Wenn der Browser meldet, dass die Abrechnung geklärt werden muss, wählen Sie <strong>Abrechnung öffnen</strong> oder wenden Sie sich an die Administration Ihrer Organisation.",
-      "Schalten Sie <strong>Browser</strong> auf dem Tab <strong>Zugriff</strong> des Agenten ein. Ein Agent ohne diesen Schalter öffnet nie einen Browser.",
+      "Schalten Sie <strong>Browser</strong> unter <strong>Erweitert</strong> → <strong>Zugriff</strong> des Agenten ein, um kostenpflichtiges Cloud-Browsing zu erlauben.",
       "Melden Sie sich einmal bei den Konten an, die der Agent verwenden soll, wie unter <signIn>Anmeldungen und Passwörter</signIn> beschrieben."
     ]
   },
@@ -77,6 +110,22 @@
       "Wenn die Steuerung abgelaufen ist, wählen Sie erneut <strong>Steuerung übernehmen</strong>. Wenn ein anderes Ihrer Fenster die Steuerung hat, wählen Sie <strong>Hier Steuerung übernehmen</strong>, um sie hierher zu verlegen."
     ]
   },
+  "controls": {
+    "title": "Die Steuerung des Browsers verwenden",
+    "text": [
+      "Die Spalte Browser zeigt die Tabs, die im Browser offen geblieben sind, und wann sie zuletzt gesehen wurden. Drücken Sie <strong>Browser öffnen</strong>, um sie zurückzuholen. Um die Seite zu steuern, drücken Sie <strong>Vollbild</strong> und übernehmen Sie die Kontrolle. Die Leiste dort hat:"
+    ],
+    "items": [
+      "<strong>Zurück</strong>, <strong>Vor</strong> und <strong>Neu laden</strong>.",
+      "Eine Liste der Tabs, wenn mehr als einer geöffnet ist.",
+      "Das Adressfeld. Es nimmt nur <code>https</code>-Adressen an; drücken Sie die Eingabetaste, um zu öffnen.",
+      "<strong>Fenstergröße</strong>: <strong>Laptop</strong>, <strong>Desktop</strong>, <strong>Breitbild</strong>, <strong>Tablet</strong> oder <strong>Smartphone</strong>. Wenn jemand anderes den Browser nutzt, kann sich die Größe ändern, sobald Sie der Einzige darin sind.",
+      "<strong>Startseite</strong>, die zur Startseite führt."
+    ],
+    "after": [
+      "Ein neuer Browser öffnet sich auf der Startseite. Um Ihre eigene festzulegen, öffnen Sie <strong>Ihre Einstellungen</strong> › <strong>Verbundene Konten</strong> › <strong>Browser</strong> und füllen Sie <strong>Startseite</strong> aus. Inhaber und Administratoren der Organisation legen die Startseiten der Organisation und des Teams unter <strong>Unternehmensverbindungen</strong> fest und können sie sperren. Lassen Sie das Feld leer, um die Ebene darüber zu verwenden."
+    ]
+  },
   "handoff": {
     "title": "Anmelden, wenn der Agent den Browser übergibt",
     "steps": [
@@ -85,12 +134,52 @@
       "Wählen Sie die Schaltfläche <strong>Zurückgeben an</strong> mit dem Namen Ihres Agents. Dadurch wird der Hinweis bestätigt und der Agent kann weitermachen."
     ]
   },
+  "reset": {
+    "title": "Abmelden und einen Browser zurücksetzen",
+    "text": [
+      "Ein Zurücksetzen löscht jede Anmeldung im Browser und startet ihn neu, ohne gespeicherte Tabs. Eine einzelne Seite können Sie nicht allein entfernen."
+    ],
+    "steps": [
+      "Für Ihren persönlichen Browser oder den Team-Browser öffnen Sie Ihre Unterhaltung mit sich selbst, drücken Sie <strong>Browser</strong> und wählen Sie <strong>Persönlich</strong> oder <strong>Team</strong>. Für den Browser eines Agenten können Sie auch den Agenten öffnen und dann <strong>Erweitert</strong> → <strong>Zugriff</strong> wählen.",
+      "Schließen Sie den Browser, falls er geöffnet ist.",
+      "Drücken Sie <strong>Abmelden und zurücksetzen</strong> und bestätigen Sie."
+    ],
+    "items": [
+      "Nur Sie können Ihren persönlichen Browser zurücksetzen.",
+      "Den Team-Browser kann jede Person zurücksetzen, die sich bei einer Seite darin angemeldet hat, sowie ein Inhaber oder Administrator der Organisation. Das Zurücksetzen betrifft jeden Agenten des Teams.",
+      "Ein Zurücksetzen meldet Sie nicht bei den Diensten selbst ab. Dafür verwenden Sie die Sicherheitsseite des jeweiligen Dienstes.",
+      "<strong>Browser-Anmeldungen</strong> unter <strong>Verbundene Konten</strong> › <strong>Browser</strong> listet die Dienste auf, bei denen Sie angemeldet sind, und welcher Browser jeden davon hält."
+    ]
+  },
   "signIn": {
     "title": "Anmeldungen und Passwörter",
     "items": [
       "<strong>Einmal anmelden.</strong> Öffnen Sie Ihre Unterhaltung mit sich selbst, drücken Sie <strong>Browser</strong>, wählen Sie <strong>Team</strong> und melden Sie sich wie gewohnt beim Konto an. Nessie bittet Sie zu bestätigen, dass die Anmeldung mit dem ganzen Team geteilt wird. Von da an arbeiten Agenten mit Browserzugriff in diesem Konto.",
       "<strong>Persönliches bleibt persönlich.</strong> Wählen Sie <strong>Persönlich</strong> für Ihre eigenen Konten. Sie werden nur in Ihren privaten Unterhaltungen mit Ihren eigenen Agenten verwendet.",
       "<strong>Passwörter bleiben bei den Menschen.</strong> Braucht eine Seite ein Passwort oder einen Code, fragt der Agent Sie danach mit einer Karte in der Unterhaltung. Was Sie eintippen, geht direkt in das Feld auf dieser Seite; der Agent sieht es nie, und es wird nicht in der Unterhaltung gespeichert."
+    ]
+  },
+  "which": {
+    "title": "Wählen Sie Ihren persönlichen Browser, den Team-Browser oder ein privates Fenster",
+    "text": [
+      "Drücken Sie in Ihrer Unterhaltung mit sich selbst <strong>Browser</strong> und wählen Sie einen aus, bevor Sie <strong>Browser öffnen</strong> drücken. <strong>Persönlich</strong> ist von Anfang an ausgewählt."
+    ],
+    "terms": [
+      {
+        "term": "Persönlich",
+        "meaning": "Ihr eigener Browser in diesem Team. Seiten, bei denen Sie angemeldet bleiben, bleiben es für Ihren persönlichen Assistenten und Ihre persönlichen Agenten in Ihren privaten Unterhaltungen, und für niemanden sonst."
+      },
+      {
+        "term": "Team",
+        "meaning": "Der Team-Browser. Jeder Agent dieses Teams kann die Seiten nutzen, bei denen Sie angemeldet sind. Bevor Sie die Kontrolle übernehmen, fragt Nessie <strong>Deine Anmeldungen mit dem ganzen Team teilen?</strong> Drücken Sie <strong>Mit dem Team teilen</strong>, um fortzufahren."
+      },
+      {
+        "term": "Privat",
+        "meaning": "Ein Fenster für eine Seite, der Sie nicht trauen. Nichts wird gespeichert: keine Anmeldungen und keine Tabs."
+      }
+    ],
+    "after": [
+      "Wenn Sie in einem selbst geöffneten Browser fertig sind, drücken Sie <strong>Erledigt</strong>."
     ]
   },
   "words": {

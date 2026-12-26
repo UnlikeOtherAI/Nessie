@@ -11,21 +11,54 @@
       "要切换电脑，重新打开选择器并选择另一台。<strong>Clear browser choice</strong> 会为未来消息移除选择。使用 <strong>Activity in this conversation</strong> 检查浏览器任务，或在其工作时按 <strong>Stop</strong>。"
     ]
   },
+  "manage": {
+    "title": "管理你已连接的浏览器",
+    "text": [
+      "你登录 Nessie 的每台 Mac 或 Windows 电脑，以及每个使用你的账户登录的 Kelpie 浏览器，都会列在这里。只有你能看到这份列表。"
+    ],
+    "steps": [
+      "打开<strong>你的设置</strong> › <strong>已连接的账户</strong> › <strong>浏览器</strong>。在<strong>选择浏览器</strong>中，你也可以点按<strong>管理你的浏览器</strong>。",
+      "在<strong>你的浏览器</strong>下，对于不再希望 Nessie 使用的浏览器，点按其旁边的<strong>断开连接</strong>并确认。它将不再接收 Nessie 的任务，该浏览器中正在进行的任务也会停止。",
+      "要让它重新工作，请点按<strong>允许连接</strong>。在该电脑重新连接之前，它会显示为离线。",
+      "在<strong>你的浏览器活动</strong>下，查看你的浏览器在你所在团队中做了什么，并点按仍在运行的任务旁边的<strong>停止</strong>。"
+    ],
+    "terms": [
+      {
+        "term": "就绪",
+        "meaning": "浏览器已连接，可以接收任务。"
+      },
+      {
+        "term": "可以打开",
+        "meaning": "电脑已登录，Nessie 需要时可以打开其浏览器窗口。"
+      },
+      {
+        "term": "已暂停、已退出登录、离线",
+        "meaning": "浏览器现在无法接收任务。请恢复它、登录，或在该电脑上打开应用。"
+      },
+      {
+        "term": "已断开",
+        "meaning": "你已断开它的连接。点按<strong>允许连接</strong>即可再次使用。"
+      }
+    ],
+    "after": [
+      "停止任务不会撤销网页上已经发生的操作。"
+    ]
+  },
   "where": {
     "title": "在哪里找到它",
     "items": [
       "<strong>在对话中。</strong>智能体使用其浏览器时，浏览器的实时画面会位于对话右下角、消息框上方。",
       "<strong>浏览器栏。</strong>在与智能体的对话右侧的导航栏中，按下<strong>浏览器</strong>。在手机上，<strong>浏览器</strong>位于对话的顶部栏中。",
       "<strong>你自己的浏览器。</strong>打开你与自己的对话，并按下<strong>浏览器</strong>。这里是你登录智能体所用账户的地方。",
-      "<strong>谁可以使用浏览器。</strong>打开智能体，然后进入<strong>权限</strong>，在<strong>云端浏览器</strong>下找到<strong>浏览器</strong>开关。"
+      "<strong>谁可以使用浏览器。</strong>打开智能体，然后依次点按<strong>高级</strong> → <strong>访问权限</strong>，并在<strong>云端浏览器</strong>下找到<strong>浏览器</strong>开关。"
     ]
   },
   "before": {
     "title": "使用云浏览器前",
     "steps": [
-      "Nessie 整个实例的超级用户在<strong>超级用户 → 云浏览器</strong>中设置共享 Browserbase 账户。你不需要 API 密钥。请在<strong>账单</strong>中查看预付余额。浏览器使用时间按浏览器设置中显示的价格计费，不足一分钟按一分钟计算。固定月费由 Nessie 承担。",
+      "Nessie 实例的超级用户在<strong>超级用户 → 云端浏览器</strong>下设置共享的 Browserbase 账户。该账户由 Nessie 提供，因此你无需连接自己的账户，也不需要 API 密钥。请在<strong>积分和账单</strong>中查看你的预付余额。浏览器时长按启动的每一分钟计费，价格显示在浏览器设置中。固定的月度订阅费由 Nessie 支付。",
       "如果浏览器提示需要检查账单，请选择<strong>打开账单</strong>，或联系您组织的管理员。",
-      "在智能体的<strong>权限</strong>选项卡中开启<strong>浏览器</strong>。没有该权限的智能体永远不会打开浏览器。",
+      "在智能体的<strong>高级</strong> → <strong>访问权限</strong>下打开<strong>浏览器</strong>开关，即可允许付费的云端浏览。",
       "按照<signIn>登录与密码</signIn>中的说明，先登录一次智能体应当使用的账户。"
     ]
   },
@@ -77,6 +110,22 @@
       "如果控制已过期，请再次按 <strong>Take control</strong>。如果你的另一个窗口持有控制，请按 <strong>Take control here</strong> 以移动它。"
     ]
   },
+  "controls": {
+    "title": "使用浏览器的控件",
+    "text": [
+      "“浏览器”列显示浏览器最后保留的标签页，以及最后一次看到它们的时间。按<strong>打开浏览器</strong>即可把它们带回来。要操作页面，请按<strong>全屏</strong>并接管控制。那里的工具栏包括："
+    ],
+    "items": [
+      "<strong>后退</strong>、<strong>前进</strong>和<strong>刷新</strong>。",
+      "打开多个标签页时的标签页列表。",
+      "地址栏。它只接受 <code>https</code> 地址；按 Enter 键前往。",
+      "<strong>窗口大小</strong>：<strong>笔记本</strong>、<strong>桌面</strong>、<strong>宽屏</strong>、<strong>平板</strong>或<strong>手机</strong>。如果其他人正在使用该浏览器，你成为唯一使用者后，大小可能会改变。",
+      "<strong>主页</strong>，点按后会前往主页。"
+    ],
+    "after": [
+      "新浏览器会在主页上打开。要设置你自己的主页，请打开<strong>你的设置</strong> › <strong>已连接的账户</strong> › <strong>浏览器</strong>，并填写<strong>主页</strong>。组织所有者和管理员在<strong>公司连接</strong>下设置组织和团队的主页，并可以将其锁定。将字段留空即可使用上一级的设置。"
+    ]
+  },
   "handoff": {
     "title": "当 agent 把浏览器交给你时，登录",
     "steps": [
@@ -85,12 +134,52 @@
       "选择 <strong>Hand back to</strong> 按钮，并填入你的 agent 的名字。这会回答卡片，让 agent 继续。"
     ]
   },
+  "reset": {
+    "title": "退出登录并重置浏览器",
+    "text": [
+      "重置会清除浏览器中的所有登录信息，并在没有保存标签页的情况下重新启动。你无法单独移除某一个网站。"
+    ],
+    "steps": [
+      "对于你的个人浏览器或团队浏览器，请打开你与自己的对话，点按<strong>浏览器</strong>，然后选择<strong>个人</strong>或<strong>团队</strong>。对于智能体的浏览器，你还可以打开智能体，然后依次点按<strong>高级</strong> → <strong>访问权限</strong>。",
+      "如果浏览器已打开，请将其关闭。",
+      "点按<strong>退出登录并重置</strong>，然后确认。"
+    ],
+    "items": [
+      "只有你本人可以重置你的个人浏览器。",
+      "团队浏览器可以由任何在其中登录过某个网站的人重置，也可以由组织所有者或管理员重置。重置会影响团队的每个智能体。",
+      "重置不会让你退出这些服务本身。要退出，请使用每项服务自己的安全页面。",
+      "<strong>你的浏览器登录信息</strong>位于<strong>已连接的账户</strong> › <strong>浏览器</strong>下，列出了你登录过的服务，以及每项服务由哪个浏览器保存。"
+    ]
+  },
   "signIn": {
     "title": "登录与密码",
     "items": [
       "<strong>只登录一次。</strong>打开你与自己的对话，按下<strong>浏览器</strong>，选择<strong>团队</strong>，然后像平常一样登录该账户。Nessie 会请你确认该登录与整个团队共享。此后，具有浏览器权限的智能体便会在该账户中工作。",
       "<strong>个人的始终保持个人。</strong>对于你自己的账户，请选择<strong>个人</strong>。这些账户只会在你与自己智能体的私人对话中使用。",
       "<strong>密码始终由人保管。</strong>当页面需要密码或验证码时，智能体会在对话中通过一张卡片向你索取。你输入的内容会直接进入该页面的输入框；智能体永远看不到它，它也不会保存在对话中。"
+    ]
+  },
+  "which": {
+    "title": "选择你的个人浏览器、团队浏览器或隐私窗口",
+    "text": [
+      "在你与自己的对话中，点按<strong>浏览器</strong>，并在点按<strong>打开浏览器</strong>之前选择一项。默认已选中<strong>个人</strong>。"
+    ],
+    "terms": [
+      {
+        "term": "个人",
+        "meaning": "你在本团队中的个人浏览器。你登录的网站会为你的个人助理和你的个人智能体保持登录状态，且只在你的私人对话中使用，其他人无法使用。"
+      },
+      {
+        "term": "团队",
+        "meaning": "团队浏览器。本团队的每个智能体都可以使用你登录的网站。在你接管控制之前，Nessie 会询问<strong>要与整个团队共享你的登录信息吗？</strong>点按<strong>与团队共享</strong>即可继续。"
+      },
+      {
+        "term": "隐私",
+        "meaning": "用于你不信任的网站的窗口。不会保存任何内容：没有登录信息，也没有标签页。"
+      }
+    ],
+    "after": [
+      "在你自己打开的浏览器中完成操作后，请点按<strong>完成</strong>。"
     ]
   },
   "words": {

@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will plan a café’s spring menu on a board: a project, a board, three tickets, and one of those tickets done by an agent."
+    ],
+    "items": [
+      "You need to be an organization owner or admin (see <roles>Access levels</roles>), because only they can give an agent the ticket tools and the rule that starts it.",
+      "You need a private agent that you own, with a model chosen. See <firstAgent>Create your first agent</firstAgent> and, for the difference between private and shared, <sharing>Who can use it and who can change it</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Make the project and its board",
+    "steps": [
+      "In <strong>Projects</strong>, choose <strong>New project</strong>. The <strong>Create a project</strong> dialog opens.",
+      "Type <strong>Spring menu</strong> in <strong>Name</strong> and choose <strong>Create project</strong>. The project opens with one board already on it, <strong>Main board</strong>.",
+      "In the <strong>Projects</strong> list, under <strong>Spring menu</strong>, choose <strong>New board</strong>, the plus button beside <strong>Boards</strong>. The <strong>New board</strong> dialog opens.",
+      "Type <strong>Menu launch</strong> in <strong>Name</strong>, keep <strong>Start with the default columns</strong> and choose <strong>Create board</strong>. The new board opens with the columns <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, and <strong>Done</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Add three tickets and move one",
+    "steps": [
+      "On <strong>Menu launch</strong>, choose <strong>New task</strong>, type <strong>Suggest three spring dishes</strong> in <strong>Title</strong> and choose <strong>Create task</strong>. The ticket appears in <strong>To do</strong>.",
+      "Add two more the same way, titled <strong>Price the new dishes</strong> and <strong>Print the menu cards</strong>. <strong>To do</strong> now holds three cards.",
+      "Drag the card <strong>Price the new dishes</strong> to <strong>In progress</strong>. It stays there, and its status is now the one of that column."
+    ],
+    "after": [
+      "See <columns>Columns</columns> for what a column stands for."
+    ]
+  },
+  "agent": {
+    "title": "3. Set the agent up to work tickets",
+    "text": [
+      "An agent does not start on a ticket until it has the tools to use it and a rule that says to start."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Mine</strong>, choose your agent, then <strong>Advanced</strong> → <strong>Access</strong>. Under <strong>Tools and apps</strong>, in <strong>Projects & tickets</strong>, switch on <strong>Read Ticket</strong>, <strong>Comment on Ticket</strong> and <strong>Move Ticket</strong>. Each switch saves as you press it.",
+      "Choose the <strong>Triggers</strong> tab, then <strong>Add a trigger yourself</strong>. In <strong>Trigger name</strong> type <strong>Spring menu tickets</strong>, and choose the trigger type <strong>Ticket change</strong>. The form shows the ticket settings.",
+      "Choose <strong>Spring menu</strong> under <strong>Work project</strong> and <strong>Menu launch</strong> under <strong>Board</strong>. In <strong>Workflow instructions</strong>, write: <em>Read the ticket. Add a comment with three spring dish ideas, one line each. Then move the ticket to Review.</em> Choose <strong>Create trigger</strong>. The trigger is listed on the <strong>Triggers</strong> tab."
+    ]
+  },
+  "handover": {
+    "title": "4. Hand the ticket to the agent",
+    "steps": [
+      "Go back to <strong>Projects</strong> → <strong>Spring menu</strong> → <strong>Menu launch</strong> and open <strong>Suggest three spring dishes</strong>. Under <strong>Assignee</strong>, choose your agent. The choice saves at once and starts the work.",
+      "In the same ticket, choose <strong>Open the work thread</strong>. You see the agent working, and it posts its progress there."
+    ],
+    "after": [
+      "A <strong>Started work</strong> card also appears in your conversation with the agent, under <strong>Ongoing</strong>. See <started>When an agent starts on your ticket</started>."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The ticket has a new comment with three dish ideas, and its card is in <strong>Review</strong>. If it is not:"
+    ],
+    "items": [
+      "The ticket says <strong>No trigger was configured for this assignment.</strong> The rule is missing, or it names another board. Check <strong>Work project</strong> and <strong>Board</strong> on the trigger, then choose the agent under <strong>Assignee</strong> again. See <trigger>Start work from a ticket</trigger>.",
+      "The agent ran but added no comment or did not move the card. Check the three tool switches in step 3; see <access>Choose what it may use</access>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<trigger>Start work from a ticket</trigger>: start work when a ticket enters a column, and choose what finishes it.",
+      "<projectCreate>Create a project</projectCreate>: visibility, members, and settings.",
+      "<knowledge>Put your documents where the team and agents can use them</knowledge>.",
+      "<coding>Have an agent write code for a ticket</coding>."
+    ]
+  }
+}

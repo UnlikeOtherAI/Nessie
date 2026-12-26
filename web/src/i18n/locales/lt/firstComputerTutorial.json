@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Prijungsite savo Mac ar Windows kompiuterį prie savo Nessie komandos, leisite vienam agentui jį naudoti ir paprašysite agento ten parašyti failą. Agentas rašo atskirai kopijai, todėl jūsų pačių failai lieka nepakeisti, kol jų nepatvirtinsite."
+    ],
+    "items": [
+      "Mac su Apple lustu (M1 ar naujesnis), kuriame veikia macOS 15 ar naujesnė versija, arba 64 bitų Windows 10 ar 11 kompiuteris. Diegimo vadove yra išsamiau apie <mac>Mac</mac> ir <windows>Windows</windows>.",
+      "Nessie paskyra komandoje, kuriai dirbs kompiuteris, atidaryta žiniatinklio naršyklėje su pasirinkta ta komanda. Savo kompiuteriui prijungti jokio ypatingo vaidmens nereikia.",
+      "Jūsų pačių privatus agentas. Šioje pamokoje jį vadiname <strong>Kavinės pagalbininkas</strong>. Jei norite jį sukurti, žr. <agent>Sukurkite pirmą agentą</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Įdiekite ir prijunkite Nessie Computer",
+    "steps": [
+      "Kompiuteryje, kurį jungiate, atidarykite <strong>Administravimas</strong> → <strong>Kompiuteriai</strong> ir paspauskite <strong>Atsisiųsti Mac versiją</strong> arba <strong>Atsisiųsti Windows versiją</strong>. Diegimo programa atsisiunčiama.",
+      "Įdiekite ją. Mac kompiuteryje atidarykite failą, nutempkite <strong>Nessie Computer</strong> į Applications, atidarykite ir, jei macOS klausia, sistemos nustatymuose leiskite jos fono pagalbinę programą. Windows kompiuteryje paleiskite diegimo programą, patikrinkite, ar leidėjas yra UnlikeOtherAI s.r.o., tada iš Start meniu atidarykite <strong>Nessie Computer</strong>. Programa rodo aštuonženklį kodą.",
+      "Programoje Nessie Computer paspauskite <strong>Atidaryti Nessie ir užbaigti</strong>. Nessie atsidaro naršyklėje su langu <strong>Pridėti kompiuterį</strong>, kuriame rodomas kompiuteris, kuriam priklauso kodas.",
+      "Patikrinkite kompiuterio pavadinimą ir komandą, tada paspauskite <strong>Prijungti</strong>. Nessie patikrina ryšį ir parodo <strong>Kompiuteris prijungtas</strong>, su aplanku, kurį agentai gali naudoti: aplanku Nessie jūsų pagrindiniame aplanke.",
+      "Paspauskite <strong>Tęsti</strong>, niekam jo nebendrinkite ir paspauskite <strong>Išsaugoti ir pasirinkti agentus</strong>. Kompiuterio puslapis atsidaro skirtuke <strong>Agentai</strong>."
+    ],
+    "after": [
+      "Kodas veikia vieną kartą ir galioja dešimt minučių. Jei jis nebegalioja, gaukite naują programoje Nessie Computer. <connect>Prijungimo žingsniai</connect> aprašo kitus atvejus."
+    ]
+  },
+  "allow": {
+    "title": "2. Leiskite vienam agentui jį naudoti",
+    "steps": [
+      "Šalia <strong>Kavinės pagalbininkas</strong> įjunkite jungiklį. Jis išsaugomas iš karto, o agentas dabar gali naudoti šį kompiuterį tiek, kiek leidžia Nessie Computer.",
+      "Atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Mano</strong>, pasirinkite <strong>Kavinės pagalbininkas</strong> ir paspauskite <strong>Atidaryti pokalbį</strong>. Atsidaro jūsų privatus pokalbis su agentu."
+    ]
+  },
+  "ask": {
+    "title": "3. Paprašykite agento ką nors padaryti",
+    "text": [
+      "Darbą kompiuteryje pradedate iš pokalbio. Šiam vienam prašymui pasirenkate, ką agentas ten gali daryti."
+    ],
+    "steps": [
+      "Žinučių lauke paspauskite mygtuką <strong>Paleisti kompiuteryje</strong>. Atsidaro langas tuo pačiu pavadinimu, skiltyje <strong>Agentas</strong> rodomas <strong>Kavinės pagalbininkas</strong>.",
+      "Skiltyje <strong>Ką ji gali daryti</strong> pasirinkite <strong>Parašyti ir peržiūrėti juodraščio kopiją</strong>. Jūsų kompiuteris skiltyje <strong>Kompiuteris</strong> rodomas kaip <strong>Privatus kompiuteris</strong>; jei jis dar nepažymėtas, pasirinkite jį.",
+      "Skiltyje <strong>Instrukcija</strong> įveskite: „Parašykite failą specials.txt su šiandienos pasiūlymais: morkų pyragas £3 ir pomidorų sriuba £4.50. Tada išvardykite, ką pakeitėte.“",
+      "Paspauskite <strong>Pradėti kompiuterio vykdymą</strong>. Jūsų instrukcija atsiranda pokalbyje, o agentas dirba ir atsako, kad sukūrė <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Pažiūrėkite, ką jis padarė",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Kompiuteriai</strong>, pasirinkite savo kompiuterį ir pasirinkite <strong>Veikla</strong>. Skiltyje <strong>Laukia jūsų patvirtinimo</strong> matote <strong>Pakeitimai viename faile</strong>.",
+      "Atidarykite Nessie aplanką jūsų pagrindiniame aplanke. Jame nėra <code>specials.txt</code>, nes agentas rašė kopijoje, o jūs jos dar nepatvirtinote."
+    ],
+    "after": [
+      "Pakeitimą kol kas palikite kaip yra. Jį patvirtinus reikės patvirtinti, kas esate; <activity>kompiuterio veiklos skyrius</activity> aprašo pakeitimų peržiūrą."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar pavyko",
+    "text": [
+      "Pavyko, jei agento atsakyme nurodytas <code>specials.txt</code>, o kompiuterio skirtuke <strong>Veikla</strong> rodoma <strong>Pakeitimai viename faile</strong>."
+    ],
+    "items": [
+      "<strong>Nėra paruošto kompiuterio</strong> ir priežastis lange <strong>Paleisti kompiuteryje</strong>. Jei rašoma, kad šiam agentui nėra bendrinamo kompiuterio, kompiuterio skirtuke <strong>Agentai</strong> įjunkite agento jungiklį. Jei rašoma, kad kompiuteriai, kuriuos jis galėtų naudoti, neprisijungę, pažadinkite kompiuterį ir atidarykite Nessie Computer: žr. <offline>Atgaukite kompiuterį į internetą</offline>.",
+      "Agentas atsakė, bet nieko nelaukia patvirtinimo. Paprašykite dar kartą pasirinkę <strong>Parašyti ir peržiūrėti juodraščio kopiją</strong> ir instrukcijoje palikite „išvardykite, ką pakeitėte“, kad agentas peržiūrėtų savo kopiją."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<whoCanUse>Nuspręskite, kas dar gali naudoti kompiuterį</whoCanUse>.",
+      "<operations>Sužinokite, ką dar agentas gali daryti su kompiuteriu</operations>.",
+      "<codingTicket>Leiskite agentui rašyti kodą užduočiai</codingTicket>.",
+      "<ownModel>Paleiskite agentą savo kompiuteryje veikiančiu modeliu</ownModel>."
+    ]
+  }
+}

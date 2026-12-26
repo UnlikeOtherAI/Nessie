@@ -9,9 +9,9 @@
     "title": "Kur tos atrast",
     "items": [
       "<strong>Projekti</strong> galvenajā navigācijā uzskaita projektus jūsu komandā. Izvērsiet vienu, lai nokļūtu līdz tā <strong>Pārskatam</strong>, <strong>Dēļiem</strong>, <strong>Dokumentiem</strong>, <strong>Informācijas paneļiem</strong> un <strong>Iestatījumiem</strong>.",
-      "<strong>Browse all projects</strong> zem saraksta rāda projektus pašreizējā komandā, tostarp publiskos projektus, kuriem neesat pievienojies.",
+      "<strong>Pārlūkot visus projektus</strong> zem saraksta atver lapu <strong>Visi projekti</strong>. Tajā redzami pašreizējās komandas publiskie projekti, arī tie, kuriem neesat pievienojies, un projekti, kuros esat. Aizsargātie projekti, kuros neesat, nav uzskaitīti, ja vien neesat organizācijas īpašnieks vai administrators.",
       "<strong>Jauns projekts</strong> zem saraksta un <strong>Izveidot jaunu</strong> → <strong>Projekts</strong> abi sāk jaunu.",
-      "Tālrunī izmantojiet izvērsto projektu sadaļā <strong>Projects</strong>, lai izvēlētos tā sadaļu."
+      "Tālrunī izmantojiet paplašināto projektu sadaļā <strong>Projekti</strong>, lai izvēlētos tā sadaļu; skatiet <phone>Tāfeles un projekti tālrunī</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projekti, kas kopīgoti ar citu komandu",
     "text": [
-      "Ja projekta dēlis ir kopīgots ar citu komandu, šīs komandas mazais attēls parādās blakus projekta nosaukumam sarakstos un projekta augšdaļā. Saņemts dēlis rāda tās komandas attēlu, no kuras tas nāk."
+      "Kad tāfele projektā ir kopīgota ar citu komandu, tās komandas mazais attēls parādās blakus projekta nosaukumam sarakstos un projekta augšā. Saņemtā tāfele rāda to komandas attēlu, no kuras tā nāca. Kopīgošana ir kaut kas, ko persona dara tīši; skatiet <share>Kopīgot tāfeli ar citu komandu</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Nosaukums, apraksts un attēls",
     "text": [
-      "Sadaļā <strong>Settings</strong> → <strong>General</strong> mainiet projekta <strong>Name</strong>, <strong>Description</strong> vai <strong>Project picture</strong>. Izvēlieties emocijzīmi vai augšupielādējiet attēlu. Izmaiņas tiek saglabātas uzreiz."
+      "Mainiet projekta <strong>Nosaukumu</strong>, <strong>Aprakstu</strong> vai <strong>Projekta attēlu</strong> sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>. Izvēlne projekta rindā sadaļā <strong>Projekti</strong> atver to pašu lapu ar <strong>Projekta iestatījumi</strong>. Izmaiņas saglabājas, kamēr tās veicat."
+    ],
+    "steps": [
+      "Atveriet projekta <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>.",
+      "Lai to pārdēvētu, ierakstiet jauno <strong>Nosaukumu</strong>.",
+      "Emocijzīmes attēlam izvēlieties <strong>Izvēlēties emocijzīmi</strong> vai <strong>Mainīt emocijzīmi</strong>, ja tā jau ir, un izvēlieties vienu.",
+      "Fotogrāfijai izvēlieties <strong>Augšupielādēt foto</strong> vai <strong>Aizstāt foto</strong>. Velciet attēlu, lai to novietotu, tuviniet ar slīdni un izvēlieties <strong>Izmantot foto</strong>."
+    ],
+    "after": [
+      "Projektam ir vai nu emocijzīme, vai fotogrāfija, ne abas: viena izvēle aizstāj otru. Fotogrāfijas var būt PNG vai JPG faili, un vislabāk darbojas kvadrātveida attēli."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Pārbaude izvietotajā vidē",
-    "text": "Projekta iestatījumos izvēlieties izvietoto HTTPS vietni un, ja vajadzīgs, komandas testa dēli. Uzdevums paliek atvērts, līdz pārbaudes ir sekmīgas."
+    "text": [
+      "Tiešā pārbaude tur uzdevumu ārpus statusa Done, kamēr pret izvietoto vietni nav izieta pārbaude, tāpēc apvienotās izmaiņas tiek uzskatītas par pabeigtām tikai tad, kad tās darbojas vietā, kur tās izmanto cilvēki."
+    ],
+    "steps": [
+      "Atveriet projekta <strong>Settings</strong> (Iestatījumi) → <strong>Live verification</strong> (Tiešraides pārbaude).",
+      "Sadaļā <strong>Izvietotā vietne</strong> ievadiet izvietotā API HTTPS adresi. Tai jāparāda, kuru revīziju tā darbina.",
+      "Ja pārbaudes izveidos uzdevumus, izvēlieties <strong>Testa projekts (pēc izvēles)</strong> un <strong>Testa tāfele</strong>.",
+      "Ievadiet <strong>Forgejo repozitorijs</strong> tikai tad, ja vēlaties manuāli reģistrēt Forgejo sapludināšanas.",
+      "Izvēlieties <strong>Save</strong> (Saglabāt)."
+    ],
+    "after": [
+      "Lai saglabātu šos iestatījumus, jums jābūt komandas īpašniekam vai administratoram, kas var arī mainīt projektu. Kad pirmā vietne ir saglabāta, projektam jāprasa tiešā pārbaude. <strong>Notīrīt mērķi</strong> noņem vietni, un uzdevumi, kam vajag pārbaudi, gaida, līdz iestatāt jaunu."
+    ]
   },
   "qualityReadiness": {
     "title": "Programmatūras izsekojamības trūkumi un inženierijas signāli",
     "text": [
       "Programmatūras projektos sadaļa <strong>Pārskats</strong> parāda četras mierīgas darbības kartītes, kad kaut kam nepieciešama uzmanība — <strong>Nepieciešama jūsu rīcība</strong>, <strong>Tiešais inženierijas pulss</strong>, <strong>Klientu un ražošanas spiediens</strong> un <strong>Atkārtotas aģenta kļūdas</strong> (ar viena klikšķa darbībām <strong>Atzīmēt kā ievērotu</strong> un <strong>Atcelt</strong>) — kā arī trūkstošās izsekojamības pārbaudes kļūdu izsekošanai, avāriju ziņojumiem (piem., Sentry), serveru uzraudzībai, produkta analītikai vai klientu atsauksmēm, tiešās pārbaudes mērķim un <code>development.md</code>. Katra rinda ved tieši uz iestatīšanu.",
       "Nevajadzīgam vienumam izvēlieties <strong>Nav nepieciešams</strong> vai paslēpiet pārbaudes projektiem, kas nav programmatūras projekti. Atjaunojiet vienumus vai ieslēdziet pārbaudes jaunam projektam sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>. Pilnu rokasgrāmatu, retrospektīvu un MCP ceļvedi skatiet sadaļā <cto>CTO un inženierija</cto>."
+    ]
+  },
+  "star": {
+    "title": "Atzīmējiet projektu ar zvaigznīti",
+    "text": [
+      "Zvaigznīte patur projektus, ko lietojat visvairāk, <strong>Projekti</strong> augšdaļā. Zvaigznītes ir jūsu pašu; tās nemaina to, ko redz citi."
+    ],
+    "steps": [
+      "Sadaļā <strong>Projekti</strong> izvēlieties zvaigznīti projekta rindā. Tālruņa un planšetes lietotnēs atveriet izvēlni rindā un pievienojiet to tur sadaļai <strong>Atzīmēts</strong>.",
+      "Projekts pārvietojas uz <strong>Atzīmēts</strong>, virs pārējiem projektiem.",
+      "Lai noņemtu zvaigzni, atveriet izvēlni projekta rindā sadaļā <strong>Atzīmēts</strong> un izvēlieties to noņemt no <strong>Atzīmēts</strong>."
+    ],
+    "after": [
+      "Arhivētam projektam zvaigznes nav."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Uzaicināt viesi uz projektu",
+    "text": [
+      "Viesis ir kāds no ārpuses komandas, kas strādā tikai jūsu izvēlētajos projektos. Komandas īpašnieki un administratori var uzaicināt viesi no projekta; <guests>Uzaicināt viesi izvēlētajos projektos</guests> skaidro, ko viesis var redzēt."
+    ],
+    "steps": [
+      "Atveriet projekta <strong>Iestatījumi</strong> → <strong>Cilvēki</strong> un izvēlieties <strong>Uzaicināt viesi</strong>.",
+      "Ievadiet viņa e-pasta adresi, pārbaudiet, vai atzīmēti pareizie projekti, un izvēlieties <strong>Sūtīt uzaicinājumu</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Kopīgojiet datoru ar projektu",
+    "text": [
+      "Datoru, kas pieslēgts ar Nessie Computer, var kopīgot ar projektu, lai tā dalībnieki to varētu izmantot šā projekta darbam. <computers>Nessie Computer</computers> skaidro, kā pieslēgt datoru."
+    ],
+    "steps": [
+      "Atveriet projekta <strong>Iestatījumi</strong> → <strong>Datori</strong> un izvēlieties <strong>Kopīgojiet datoru</strong>.",
+      "Izvēlieties vienu no datoriem, ko pieslēdzāt. Tas atveras cilnē <strong>Cilvēki</strong>. Datoram, ko kāds cits kā administrators kopīgojis ar jums, izvēlieties <strong>Visi datori</strong> un atveriet to no turienes.",
+      "Sadaļā <strong>Projekti</strong> izvēlieties projektu laukā <strong>Izvēlieties projektu</strong> un pēc tam <strong>Pievienot projektu</strong>."
+    ],
+    "after": [
+      "Datora kopīgošana ar projektu ļauj arī komandas administratoriem to pārvaldīt. Lai pārtrauktu, tajā pašā cilnē blakus projektam izvēlieties <strong>Noņemt</strong>."
+    ]
+  },
+  "liveEvals": {
+    "title": "Pievienojiet uzdevumam tiešo pārbaudi",
+    "steps": [
+      "Atveriet uzdevumu un atrodiet <strong>Pārbaudes</strong>.",
+      "Uzrakstiet pārbaudi laukā <strong>Jauna pārbaude</strong>.",
+      "Izvēlieties <strong>Pārbaudes metodi</strong>.",
+      "Izvēlieties <strong>Pievienot pārbaudi</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Kontrolsaraksts",
+        "meaning": "Parasta pārbaude, ko cilvēks vai aģents atzīmē. Tā nav tiešā pārbaude."
+      },
+      {
+        "term": "HTTPS atbilde",
+        "meaning": "Nessie pieprasa <strong>Pieprasījuma ceļu</strong> izvietotajā vietnē un meklē <strong>Gaidāmo atbildes tekstu</strong> veiksmīgā atbildē."
+      },
+      {
+        "term": "Izveidot un arhivēt testa uzdevumu",
+        "meaning": "Nessie caur izvietoto vietni testa tāfelē izveido melnrakstu uzdevumu, to nolasa un arhivē. Tas darbojas tikai tad, ja izvietotā vietne ir tas pats Nessie, ar kuru strādājat."
+      },
+      {
+        "term": "Novērotā plūsma",
+        "meaning": "Kāds cits, nevis izmaiņu autors, to izmēģina un ieraksta, kas notika. Sadaļā <strong>Iespējamais bloķētais solis</strong> var norādīt, ka tam var būt vajadzīgs <strong>Vajag cilvēku, kas noklikšķina</strong>, <strong>Vajag ierīci</strong> vai <strong>Vajag ārēju kontu vai atslēgu</strong>."
+      }
+    ],
+    "after": [
+      "Ikviens, kas var mainīt projektu, var pievienot tiešo pārbaudi. Mainīt vai noņemt vienu var tikai komandas īpašnieki un administratori. Uzdevums, kas jau ir Done, vispirms jāatver atkārtoti. Tiešā pārbaude padara uzdevumu par tādu, kam vajag verifikāciju, pat pirms projektam ir izvietota vietne."
+    ]
+  },
+  "liveResults": {
+    "title": "Palaidiet pārbaudi un izlasiet rezultātu",
+    "text": [
+      "Uzdevuma kastē <strong>Tiešā pārbaude</strong> redzams stāvoklis, izvietotā vietne, apvienotās un izvietotās revīzijas un katras pārbaudes rezultāts."
+    ],
+    "steps": [
+      "Pagaidiet, līdz izvietotā vietne rāda apvienoto izmaiņu, un tad izvēlieties <strong>Pārbaudīt vēlreiz</strong>. To var izdarīt ikviens, kas var labot uzdevumu.",
+      "Novērotai plūsmai izvēlieties iznākumu, uzrakstiet <strong>Novērotais rezultāts</strong> un izvēlieties <strong>Ierakstīt rezultātu</strong>. To var ierakstīt komandas īpašnieki un administratori un piešķirtais testētāja aģents.",
+      "Ja solis ir bloķēts, izpildiet to pats, izvēlieties <strong>Pārbaudīt vēlreiz</strong> un ierakstiet jauno iznākumu."
+    ],
+    "terms": [
+      {
+        "term": "Iestatīt pārbaudi",
+        "meaning": "Projektam vēl nav izvietotas vietnes. Uzdevums paliek ārpus Done."
+      },
+      {
+        "term": "Gaida izvietošanu",
+        "meaning": "Vietne vēl nerāda apvienoto izmaiņu."
+      },
+      {
+        "term": "Gaida tiešo pārbaudi",
+        "meaning": "Izvietotā revīzija ir apstiprināta. Tiešajām pārbaudēm vēl jānotiek veiksmīgi."
+      },
+      {
+        "term": "Tiešā pārbaude neizdevās",
+        "meaning": "Uzdevums atgriezts statusā In progress. Pirms labojuma sagatavošanas izlasiet kļūmi."
+      },
+      {
+        "term": "Bloķēts tiešajā pārbaudē",
+        "meaning": "Kādam jāpabeidz solis. Uzdevums paliek ārpus Done."
+      },
+      {
+        "term": "Pārbaudīts tiešajā vidē",
+        "meaning": "Pārbaudes izgāja, un uzdevumu var pārvietot uz Done."
+      }
+    ],
+    "after": [
+      "Komandas īpašnieki un administratori uzdevumā redz arī <strong>Sapludināšanas ieraksts un testētājs</strong>. Tur viņi izvēlas <strong>Rakstītāja aģents</strong> un <strong>Neatkarīgs testētāja aģents</strong> un tad <strong>Piešķirt testētāju</strong>. Aģents, kas uzrakstīja izmaiņas, nevar tās pārbaudīt.",
+      "Uzdevumam, kura darbs nav piegādāts caur pieslēgtu repozitoriju, un projektā, kam iestatīts Forgejo repozitorijs, viņi var arī ievadīt <strong>Sapludinātais Forgejo pieprasījums</strong> un pilnu <strong>Sapludinātā revīzija</strong> un izvēlēties <strong>Reģistrēt sapludināšanu</strong>. Uzdevumā redzams, kas to reģistrēja, un tur rakstīts <strong>Sapludināšana nav apstiprināta ar serveri</strong>."
     ]
   }
 }

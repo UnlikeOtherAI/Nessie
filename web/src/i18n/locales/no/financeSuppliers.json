@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Følg leverandørregninger og det du skylder",
+    "text": [
+      "Hold leverandørene dine og regningene deres på ett sted, se hva som forfaller, og registrer det som er betalt. Nessie registrerer betalinger; den sender ikke penger."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "text": [
+      "Åpne <strong>Økonomi</strong> › <strong>Leverandører og regninger</strong>. Siden har overskriften <strong>Leverandører</strong> og fanene <strong>Leverandører</strong> og <strong>Regninger</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "text": [
+      "Å legge til leverandører og registrere regninger krever rollen <strong>Regnskapsfører</strong>. For å registrere en betaling trenger du en konto i regningens valuta: se <financeCash>kontantboken</financeCash>. Hvis teamet ditt har mer enn én virksomhet, ser du standardvirksomheten."
+    ]
+  },
+  "suppliers": {
+    "title": "Legg til en leverandør",
+    "steps": [
+      "Under <strong>Leverandører</strong> velger du <strong>Legg til leverandør</strong>.",
+      "Skriv inn et <strong>Navn</strong> og, hvis du vil, en <strong>Referanse</strong>. Bruk en tydelig referanse for å skille leverandører med samme navn fra hverandre.",
+      "Velg <strong>Legg til leverandør</strong>. Hvis den allerede finnes, velger du <strong>Åpne eksisterende leverandør</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Registrer en regning",
+    "steps": [
+      "Åpne leverandøren.",
+      "Under <strong>Lagre regning</strong> skriver du inn en <strong>Referanse</strong> som er unik for den leverandøren, <strong>Regningsdato</strong>, <strong>Forfallsdato</strong>, <strong>Valuta</strong> og <strong>Beløp</strong>.",
+      "For å beholde originalen sammen med den velger du en <strong>Kildekvittering</strong>: en som ikke er registrert ennå, med samme beløp og valuta, og som nevner den leverandøren eller ingen.",
+      "Velg <strong>Lagre regning</strong>. Regningen vises med det utestående beløpet. Åpne kildekvitteringen for å laste ned originalen."
+    ]
+  },
+  "payments": {
+    "title": "Registrer en betaling eller en leverandørkreditt",
+    "steps": [
+      "Åpne regningen og velg <strong>Registrer betaling som allerede er gjort</strong>.",
+      "Under <strong>Betalingskilde</strong> velger du <strong>Registrer nytt debet</strong> og skriver inn en referanse, dato, konto og beløp. Dette legger til utgående penger i kontantboken. Eller velg <strong>Koble et registrert debet</strong>, og deretter <strong>Finn et debet</strong>, hvis betalingen allerede finnes der.",
+      "Lagre den. Det utestående beløpet går ned. Du kan betale i deler.",
+      "Hvis leverandøren ga deg kreditt, velger du <strong>Registrer leverandørkreditt</strong> og skriver inn en referanse, dato og et beløp opp til det som er utestående."
+    ],
+    "after": [
+      "For å rette en betaling du registrerte her, fjerner du eventuell banktreff fra kontopostene, og velger deretter <strong>Reverser betalingsregistrering</strong> under <strong>Regningsaktivitet</strong> og oppgir en <strong>Årsak til reversering</strong> og en dato i en åpen periode. Kontoen må ikke være arkivert. <strong>Reverser leverandørkreditt</strong> retter en kreditt.",
+      "<strong>Koble fra betalingskoblingen</strong> fjerner et koblet debet fra regningen. Regningssaldoen går tilbake, og kontopostene blir stående. <strong>Åpne kontopost</strong> tar deg dit."
+    ]
+  },
+  "void": {
+    "title": "Annuller en regning",
+    "steps": [
+      "Først reverserer eller kobler du fra hver betaling og reverserer hver kreditt på regningen.",
+      "Velg <strong>Ugyldiggjør regning</strong>, skriv inn <strong>Årsak til ugyldiggjøring</strong> og <strong>Dato</strong>, og bekreft."
+    ],
+    "after": [
+      "Regningen, kildekvitteringen og historikken blir stående i registeret."
+    ]
+  },
+  "unpaid": {
+    "title": "Se hva som forfaller",
+    "steps": [
+      "Åpne fanen <strong>Regninger</strong>. <strong>Ubetalte regninger</strong> listes i forfallsrekkefølge.",
+      "Filtrer etter <strong>Forfallsdato</strong> med <strong>Fra</strong> og <strong>Til</strong>. <strong>Utestående</strong> viser summen for hver valuta i den perioden.",
+      "Velg en regning for å åpne den."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Utestående",
+        "meaning": "Det som gjenstår å betale på en regning."
+      },
+      {
+        "term": "Leverandørkreditt",
+        "meaning": "Et beløp leverandøren trekker fra det du skylder."
+      },
+      {
+        "term": "Registrert debet",
+        "meaning": "Utgående penger som allerede er i kontantboken din."
+      },
+      {
+        "term": "Kildekvittering",
+        "meaning": "Det arkiverte originaldokumentet for regningen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Når et program eller en agent ber om å endre en leverandør eller regning, godkjenner en person endringen: se <financeAgents>Xero, agenter og godkjenninger</financeAgents>."
+    ]
+  }
+}

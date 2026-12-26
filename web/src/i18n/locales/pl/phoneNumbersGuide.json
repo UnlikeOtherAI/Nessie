@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Twoja firma może mieć własne numery telefonów w Nessie do SMS-ów, połączeń albo obu. SMS-y od klientów mogą trafiać do skrzynki Clients albo do agenta, a agent może odbierać połączenia."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Admin</strong> › <strong>Numery telefonów</strong> ma trzy karty: <strong>Numery</strong>, <strong>Aplikacje</strong> i <strong>Połączenia</strong>, a u góry przycisk <strong>Dodaj numer</strong>. Jest przeznaczona dla właścicieli i administratorów organizacji.",
+      "<strong>Admin</strong> › <strong>Zespoły</strong> › twój zespół › <strong>Numery telefonów</strong> pokazuje numery wybranego zespołu i to, kto odbiera każdy z nich.",
+      "Połączenia, w których bierzesz udział, znajdują się w sekcji <strong>Moje połączenia</strong> w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>.",
+      "Aby czytać i odpowiadać na SMS-y w Clients, dodaj numer jako kanał. Zobacz <channels>Kanały klientów</channels>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Osoba, która dodaje numer, musi być właścicielem lub administratorem organizacji.",
+      "Twój serwer Nessie potrzebuje połączenia z dostawcą SMS-ów. Jeśli go nie ma, ekran o tym informuje, a konfigurację może wykonać osoba zarządzająca serwerem.",
+      "Przygotuj pełną nazwę prawną, numer rejestracyjny i adres firmy, która będzie właścicielem numeru, oraz dokumenty, o które prosi dany kraj.",
+      "SMS-y i połączenia na numerze zespołu są opłacane z przedpłaconych kredytów zespołu. Zobacz <billing>Kredyty i rozliczenia</billing>."
+    ]
+  },
+  "add": {
+    "title": "Dodaj numer",
+    "steps": [
+      "Otwórz <strong>Admin</strong> › <strong>Numery telefonów</strong> i naciśnij <strong>Dodaj numer</strong>.",
+      "Wybierz kraj w polu <strong>Skąd ma pochodzić numer?</strong> Kraje, które wymagają lokalnego adresu albo których zasady nie zostały potwierdzone, pojawiają się po włączeniu opcji <strong>Pokaż wszystkie kraje</strong>. Jeśli firma składała już wniosek, możesz ją wybrać w polu <strong>Firma prawna</strong>.",
+      "Jeśli kraj daje wybór, wybierz połączenia, SMS-y albo oba, a potem <strong>Typ numeru</strong>: <strong>Komórkowy</strong>, <strong>Lokalny</strong>, <strong>Krajowy</strong> albo <strong>Bezpłatny</strong>. <strong>Podgląd numerów</strong> pokazuje do trzech przykładów. Nie są one zarezerwowane. Naciśnij <strong>Dalej</strong>.",
+      "Wypełnij dane firmy i prześlij dokumenty, o które prosi kraj. Każdy plik to PDF, JPEG lub PNG o rozmiarze do 5 MB. Twoje odpowiedzi są zapisywane na bieżąco.",
+      "Jeśli jest wymagane sprawdzenie tożsamości, wykonaj je. Zobacz sekcję o tożsamości poniżej.",
+      "Podaj <strong>E-mail kontaktowy do wniosku</strong> i naciśnij <strong>Wyślij wniosek</strong>. Dostawca wysyła aktualizacje stanu na ten adres.",
+      "Gdy wniosek zostanie zatwierdzony, wybierz swój numer albo numery. Nazwij każdy z nich, jeśli chcesz, wybierz adres firmy, jeśli numer go wymaga, i sprawdź cenę miesięczną.",
+      "Naciśnij przycisk, który pokazuje, ile numerów dodajesz i jaka jest cena miesięczna, a potem zapłać. Każdy numer to osobna opłata miesięczna."
+    ],
+    "after": [
+      "Jeśli ceny się nie pokazują, wybierz region rozliczeń swojej organizacji, gdy Nessie o to zapyta."
+    ]
+  },
+  "status": {
+    "title": "Śledź swój wniosek",
+    "text": [
+      "Otwórz <strong>Admin</strong> › <strong>Numery telefonów</strong> › <strong>Aplikacje</strong> i naciśnij wniosek. Możesz wyjść, gdy dostawca go rozpatruje. Naciśnij <strong>Sprawdź stan</strong>, aby zapytać ponownie. Aby zatrzymać wniosek, wybierz <strong>Anuluj wniosek</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Szkic",
+        "meaning": "Jeszcze nie wysłano. Możesz kontynuować od miejsca, w którym skończyłeś."
+      },
+      {
+        "term": "Wysłany albo W trakcie rozpatrywania",
+        "meaning": "Dostawca go rozpatruje."
+      },
+      {
+        "term": "Wstępnie zatwierdzony",
+        "meaning": "Rozpatrywanie nie jest zakończone. Poczekaj na stan Zatwierdzony, zanim wybierzesz numer."
+      },
+      {
+        "term": "Wymagana akcja",
+        "meaning": "Trzeba coś poprawić. Otwórz wniosek, zmień to, o co prosi, i wyślij go ponownie."
+      },
+      {
+        "term": "Zatwierdzone",
+        "meaning": "Możesz wybrać numer."
+      },
+      {
+        "term": "Wygasł",
+        "meaning": "Zatwierdzenie się skończyło. Zapytaj osobę zarządzającą twoim serwerem Nessie."
+      },
+      {
+        "term": "Anulowany",
+        "meaning": "Zamknięty. Możesz rozpocząć nowy wniosek dla tej samej firmy i tego samego kraju."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Sprawdź tożsamość przedstawiciela",
+    "text": [
+      "Niektóre wnioski wymagają, aby osoba reprezentująca firmę potwierdziła swoją tożsamość w sekcji <strong>Sprawdź tożsamość przedstawiciela</strong>. To sprawdzenie jest odrębne od zatwierdzenia wniosku."
+    ],
+    "steps": [
+      "Przygotuj oryginał wymaganego dokumentu tożsamości i użyj urządzenia z kamerą.",
+      "Naciśnij <strong>Rozpocznij sprawdzanie tożsamości</strong>.",
+      "Naciśnij <strong>Otwórz na tym urządzeniu</strong> albo zeskanuj kod innym urządzeniem.",
+      "Postępuj zgodnie z instrukcjami dostawcy i przeczytaj jego informację o zgodzie, zanim cokolwiek udostępnisz.",
+      "Wróć do Nessie i naciśnij <strong>Sprawdź stan</strong>. Zamknięcie strony dostawcy nie oznacza, że tożsamość została potwierdzona."
+    ],
+    "after": [
+      "Link wygasa. Jeśli tak się stanie, naciśnij <strong>Uzyskaj nowy link do potwierdzenia</strong>. Nie udostępniaj linku nikomu."
+    ]
+  },
+  "team": {
+    "title": "Przypisz numer do zespołu i skonfiguruj wiadomości",
+    "text": [
+      "Numer należy do jednego zespołu. Gdy otworzysz numer bez zespołu, mając wybrany zespół, Nessie przypisuje go do tego zespołu i sam konfiguruje wiadomości. Strona pokazuje <strong>Przygotowujemy twój numer</strong>, gdy to trwa, i konfiguracja toczy się dalej, nawet jeśli wyjdziesz.",
+      "Jeśli konfiguracja zatrzyma się z komunikatem, naciśnij <strong>Kontynuuj konfigurację</strong>. Dopóki konfiguracja się nie zakończy, numer pokazuje <strong>Potrzebna konfiguracja</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Wybierz, czyj to numer",
+    "text": [
+      "Przy wybranym zespole numeru otwórz numer i wybierz w polu <strong>Kto jest właścicielem tego numeru?</strong>: <strong>Numer zespołu</strong>, <strong>Mój numer osobisty</strong> albo <strong>Numer innego członka zespołu</strong>. Aby przenieść numer osobisty do kogoś innego, najpierw zamień go z powrotem na numer zespołu."
+    ]
+  },
+  "answering": {
+    "title": "Wybierz, kto odbiera SMS-y i połączenia",
+    "steps": [
+      "Przy wybranym zespole numeru otwórz numer.",
+      "W polu <strong>Dokąd mają trafiać przychodzące SMS-y?</strong> wybierz <strong>Skrzynkę Clients</strong> albo agenta. Numer osobisty oferuje asystenta tej osoby zamiast skrzynki Clients.",
+      "W polu <strong>Który agent ma odbierać połączenia?</strong> wybierz agenta albo <strong>Tylko SMS-y</strong> (na numerze tylko do połączeń: <strong>Połączenia wyłączone</strong>), aby nie odbierać połączeń."
+    ],
+    "after": [
+      "Numer mogą wysyłać SMS-y tylko członkowie zespołu, którzy potwierdzili swój własny numer telefonu.",
+      "Wybranie agenta do SMS-ów pozwala mu odpowiadać samodzielnie i upoważnia go do wydawania przedpłaconych kredytów zespołu na te odpowiedzi.",
+      "Połączenia są na początku wyłączone. Samo włączenie ich nic nie kosztuje. Połączenia i transmisja dźwięku na żywo są rozliczane za minutę, a użycie modelu jest rozliczane za tokeny."
+    ]
+  },
+  "countries": {
+    "title": "Do których krajów numer może wysyłać SMS-y",
+    "text": [
+      "Numer wysyła SMS-y w obrębie swojego kraju. Aby wysyłać SMS-y do innych krajów, napisz na <email/>. Wiadomości z zagranicznych numerów mogą nadal docierać, zależnie od operatorów, ale odebranie takiej wiadomości nie pozwala na odpowiedź."
+    ]
+  },
+  "calls": {
+    "title": "Zobacz i wykonuj połączenia",
+    "text": [
+      "Otwórz numer z <strong>Admin</strong> › <strong>Zespoły</strong> › twój zespół › <strong>Numery telefonów</strong>. Osoby zarządzające numerem widzą jego listę <strong>Połączenia</strong>: drugi numer, <strong>Status</strong>, <strong>Czas</strong>, <strong>Dzwoniący</strong>, <strong>Czas trwania</strong> i <strong>Kredyty telefoniczne</strong>."
+    ],
+    "items": [
+      "Po włączeniu połączeń wpisz <strong>Numer do połączenia</strong> i naciśnij <strong>Zadzwoń</strong>. Numer, do którego dzwonisz, musi być w tym samym kraju co twój.",
+      "Gdy połączenie dzwoni albo jest aktywne, możesz nacisnąć <strong>Zakończ połączenie</strong>. Aktywne połączenie można przekazać dalej przyciskiem <strong>Przekaż</strong>.",
+      "<strong>Historia połączeń</strong> pokazuje, co powiedział agent, osobom, które brały udział w połączeniu. Mowa dzwoniącego nie jest nagrywana i nie ma odtwarzania.",
+      "<strong>Moje połączenia</strong> w <strong>Twoje ustawienia</strong> › <strong>Profil</strong> pokazuje połączenia, w których brałeś udział."
+    ]
+  },
+  "usage": {
+    "title": "Sprawdź zużycie połączeń i kredyt",
+    "text": [
+      "W <strong>Admin</strong> › <strong>Numery telefonów</strong> › <strong>Połączenia</strong> wybierz <strong>Miesiąc</strong>, aby zobaczyć liczbę połączeń, czas połączenia, rozliczone minuty i kredyty telefoniczne każdej osoby. Tokeny modelu są liczone osobno."
+    ],
+    "items": [
+      "Nie ma limitu połączeń do ustawienia. Połączenie trwa tak długo, jak pokrywają je przedpłacone kredyty zespołu, maksymalnie cztery godziny.",
+      "Gdy kredyty się skończą, dzwoniący słyszy trzy krótkie sygnały na około minutę przed końcem, agent się żegna, a lista pokazuje <strong>Zakończono: skończyły się kredyty</strong>. Połączenie, które dojdzie do czterech godzin, pokazuje <strong>Zakończono: osiągnięto maksymalną długość połączenia</strong>.",
+      "W sekcji <strong>Przedpłacone SMS-y</strong> na numerze zespołu możesz odłożyć istniejące kredyty zespołu na przychodzące SMS-y: wpisz kwotę w polu <strong>Dodatkowe kredyty na przychodzące SMS-y</strong> i naciśnij <strong>Odłóż kredyty</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Wstrzymaj lub zwolnij numer",
+    "steps": [
+      "Otwórz numer z <strong>Admin</strong> › <strong>Numery telefonów</strong>.",
+      "W sekcji <strong>Wstrzymaj lub zwolnij</strong> naciśnij <strong>Wstrzymaj wysyłanie</strong> albo, na numerze tylko do połączeń, <strong>Wstrzymaj połączenia</strong>. Miesięczna opłata za wynajem nadal jest naliczana.",
+      "Aby zrezygnować z numeru, naciśnij <strong>Zwolnij numer</strong>. Przyszłe połączenia i wiadomości ustaną, a tego samego numeru możesz nie odzyskać."
+    ],
+    "after": [
+      "<strong>Edytuj numer</strong> w sekcji <strong>Szczegóły numeru</strong> zmienia jego nazwę i opis. Zmiany zapisują się automatycznie."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Numer jest naliczany co miesiąc. SMS-y i połączenia są naliczane dodatkowo.",
+      "Długa wiadomość może zostać podzielona na kilka płatnych części.",
+      "Zwolniony numer nie może odbierać ani wysyłać połączeń i SMS-ów.",
+      "Połączenia alarmowe i identyfikacja dzwoniącego to ustawienia dostawcy. Nie są zarządzane w Nessie."
+    ]
+  }
+}

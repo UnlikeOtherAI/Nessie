@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Finanses glabā jūsu rēķinus un kredītrēķinus un reģistrē, ko klienti ir samaksājuši. Jūs uzrakstāt melnrakstu, rezervējat numuru ar fiksētu PDF, nosūtāt to, apstiprināt, ka tas ir izrakstīts, un pēc tam piemērojat katru maksājumu rēķiniem, ko tas sedz. Ko katrs klients vēl parāda, izriet no šiem ierakstiem.",
+      "Finanses reģistrē naudu, kas jau ir pārvietota. Tā nevienam klientam neieskaita maksu un nenoņem naudu no bankas konta."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Finanses</strong> › <strong>Rēķini</strong>, ar skatiem <strong>Visi izrakstītie</strong>, <strong>Melnraksti</strong> un <strong>Gatavs izrakstīšanai</strong>.",
+      "<strong>Finanses</strong> › <strong>Kredītrēķini</strong> un <strong>Finanses</strong> › <strong>Saņemtie maksājumi</strong>.",
+      "<strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Izdevējs un numerācija</strong>, jūsu uzņēmuma dati un numuru sērijas.",
+      "Klienta ieraksts sadaļā <strong>Klienti</strong> › <strong>Finanses</strong>, kur redzams, ko šis klients parāda."
+    ],
+    "after": [
+      "Nessie lietotnēm iPhone, iPad un Android ir savi ekrāni rēķiniem, kredītrēķiniem un saņemtajiem maksājumiem."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Pieņemiet Finanses noteikumus un pārbaudiet savu piekļuvi. <finance>Finanses: sāciet šeit</finance> izskaidro abus.",
+      "Pievienojiet katru uzņēmumu, pašnodarbināto vai citu uzņēmumu, kuram izrakstāt rēķinus, kā <finance>uzņēmuma vienību</finance>.",
+      "Iestatiet komandas <crm>klientu ierakstus</crm>. Rēķins tiek izrakstīts klientam no šiem ierakstiem."
+    ]
+  },
+  "issuer": {
+    "title": "Iestatiet izdevēju, logotipu un numuru sērijas",
+    "text": [
+      "Katra uzņēmuma vienība glabā savus uzņēmuma datus, logotipu, izkārtojumu, bankas datus, numuru sērijas, melnrakstus un izrakstītos rēķinus. Lai atvērtu vienas vienības iestatījumus, izvēlieties <strong>Rēķinu iestatījumi</strong> Finanses pārskatā vai sadaļā <strong>Finanšu iestatījumi</strong> › <strong>Uzņēmumu vienības</strong>."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Izdevējs un numerācija</strong>. Ja komandai ir vairāk nekā viens uzņēmums, sadaļā <strong>Uzņēmuma vienība</strong> izvēlieties to, kuru iestatāt.",
+      "Ja nekas vēl nav saglabāts, varat izvēlēties <strong>Aizpildīt no uzņēmuma vienības</strong>, lai sāktu no vienības ieraksta.",
+      "Sadaļā <strong>Uzņēmuma dati</strong> ievadiet juridisko nosaukumu, juridisko formu, adresi, reģistrācijas un kontaktu un reģistra datus, kuriem jāparādās jūsu dokumentos.",
+      "Sadaļā <strong>Nodokļi un noteikumi</strong> pārbaudiet valsti, izvēlieties valūtu un ierakstiet PVN reģistrāciju ar datumiem, kuros tā ir spēkā. Ievadiet tikai datumus, ko varat parādīt. Nezināms beigu datums un nav beigu datuma ir dažādas atbildes.",
+      "Sadaļā <strong>Izskats un logotips</strong> augšupielādējiet PNG vai JPEG logotipu līdz 2 MiB, ar malu izmēru no 16 līdz 4,096 pikseļiem. Izvēlieties tā novietojumu un izmēru, <strong>Rēķina veidni</strong> (<strong>Klasiska</strong>, <strong>Moderna</strong>, <strong>Minimāla</strong> vai <strong>Izpildvadības</strong>), lapas izmēru, uzsvara krāsu, rēķina valodu un kolonnas, ko rādīt.",
+      "Sadaļā <strong>Bankas un maksājumu dati</strong> ievadiet kontu, maksājuma norādījumus, noklusējuma apmaksas dienas un noklusējuma maksājuma nosacījumus.",
+      "Izvēlieties <strong>Lejupielādēt paraugu PDF</strong>, lai pārbaudītu izkārtojumu, un pēc tam <strong>Saglabāt izdevēja datus</strong>.",
+      "Sadaļā <strong>Numerācija</strong> izvēlieties dokumenta tipu, priekšvārdu, kas sastāv no A līdz Z, 0 līdz 9, / vai -, un pirmo neizmantoto numuru. Izvēlieties <strong>Izveidot numerācijas sēriju</strong>. Rēķiniem un kredītrēķiniem vajadzīgas atsevišķas sērijas."
+    ],
+    "after": [
+      "Varat saglabāt nepilnīgus datus, bet to saglabāšana neļauj izrakstīt dokumentu. Logotipa un izkārtojuma izmaiņas attiecas uz vēlāk izrakstītiem rēķiniem. Jau izrakstītie dokumenti paliek kā bija. Numuri nekad netiek izmantoti divreiz.",
+      "Šo datu rediģēšanai un sērijas izveidei nepieciešama atļauja. Jautājiet komandas administratoram par <strong>Finanšu iestatījumi</strong> › <strong>Piekļuve</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Ko aptver valstu noteikumi",
+    "text": [
+      "Izrakstīšanas valsts seko uzņēmuma vienībai. Nessie ir rēķinu izrakstīšanas noteikumi 27 ES valstīm un Lielbritānijai. Dokumenta izrakstīšanas un piegādes datumiem jābūt 2026. vai 2027. gadā, vai 2026. gadā, ja izmantojat vienu no abiem vecākajiem Lielbritānijas vai Čehijas noteikumu kopumiem, kas atzīmēti kā 2026. Kad izvēlaties valsti, kartīte sadaļā <strong>Nodokļi un noteikumi</strong> rāda tās valūtu, standarta un samazināto PVN likmi, PVN numura formātu, uzņēmumu reģistru, cik ilgi ieraksti jāglabā un tās stāvokli 2026. gada elektroniskajā rēķinu izrakstīšanā."
+    ],
+    "items": [
+      "Noteikumi aptver standarta, samazinātās likmes, nulles likmes un atbrīvotos rēķinus, rēķinus uzņēmumam, kas nav PVN reģistrēts, apgrieztās maksāšanas starp ES uzņēmumiem, eksportu ārpus PVN darbības jomas un vietējo PVN pārrēķinu rēķinam svešvalūtā.",
+      "Opcijas, kas atzīmētas kā <strong>(nav atbalstīts)</strong>, piemēram, naudas uzskaite, vienotā likme, uzcenojuma shēmas, PVN grupas, pašrēķināšana un Ziemeļīrija, nevar tikt izmantotas dokumenta izrakstīšanai.",
+      "Lielbritānija: standarta likmes PVN prasa arī datētu nodokļa brīža politiku ar pierādījumiem. Šī lapa rāda, vai tāda ir ierakstīta, bet to pievienot nevar. Bez tās standarta likmes Lielbritānijas rēķinu nevar izrakstīt.",
+      "Čehija: personas, kas atbild par darījumu un grāmatvedības ierakstu, katra iesniedz deklarāciju, pirms dokumentu var izrakstīt.",
+      "Ja valstī ir prasīti strukturēti elektroniskie rēķini, kartīte to saka. Pārbaudiet to, pirms uz PDF tur paļaujaties."
+    ]
+  },
+  "drafts": {
+    "title": "Uzrakstiet rēķina melnrakstu",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Rēķini</strong> un izvēlieties <strong>Jauns rēķins</strong>. Tā pati poga ir Finanses pārskatā. Izdevēja noklusējumi var aizpildīt valūtu, izrakstīšanas datumu, apmaksas termiņu un maksājuma nosacījumus.",
+      "Sadaļā <strong>Puses</strong> izvēlieties <strong>Izvēlēties, kam izrakstīt</strong>. Pievienojiet maksātāju, ja maksā kāds cits, un piegādes kontaktpersonu, ja PDF sūtīsiet e-pastā. Piegādes kontaktpersonai nepieciešama e-pasta adrese.",
+      "Dokumentā redzamajam nosaukumam ievadiet to vai izvēlieties <strong>Kopēt pašreizējo nosaukumu uz šo melnrakstu</strong>.",
+      "Sadaļā <strong>Dokuments</strong> pārbaudiet valūtu, paredzētos izrakstīšanas un apmaksas datumus, maksājuma nosacījumus un izdevēja datus.",
+      "Sadaļā <strong>Rindas</strong> izvēlieties <strong>Pievienot rindu</strong>. Katrai rindai ievadiet aprakstu, daudzumu, vienības cenu, atlaidi (0, ja tādas nav) un nodokļu aprēķinu: <strong>Nav nodokļu aprēķina</strong>, <strong>Nodoklis pieskaitīts neto summai</strong> vai <strong>Nodoklis iekļauts cenā</strong>.",
+      "Lai melnrakstam paturētu pavadošo failu, atveriet <strong>Saistītie pierādījumi</strong>, izvēlieties esošu failu, kuru varat nolasīt, apskatiet to un izvēlieties <strong>Saistīt šo failu</strong>."
+    ],
+    "after": [
+      "Saglabāšanas pogas nav. Izmaiņas saglabājas, kad visi obligātie lauki ir derīgi, un ziņojums virs melnraksta saka, vai tās ir saglabātas. Ja iepriekšējās saglabāšanas rezultāts nav zināms, izvēlieties <strong>Pārbaudīt saglabāšanas statusu</strong>. Ja kāds cits saglabāja citu versiju, izvēlieties <strong>Turpināt no saglabātās versijas</strong> un pārkopējiet atpakaļ izmaiņas, kas jums vēl vajadzīgas, no zemāk saglabātajām.",
+      "Melnraksts neizveido rēķinu un nekādu parādu. Lai to noņemtu, izvēlieties <strong>Dzēst melnrakstu</strong> sadaļā <strong>Darbības</strong>. Dzēstu melnrakstu nevar atjaunot.",
+      "Aģenti un savienotās programmas var sagatavot Finanses darbu, ko jūs pārbaudāt. Skatiet <financeAgents>Xero, CFO aģents un finanšu apstiprinājumi</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Sagatavojiet numurētu rēķinu un apstipriniet izrakstīšanu",
+    "steps": [
+      "Atveriet saglabāto melnrakstu un izvēlieties <strong>Pārskatīt saglabāto rēķinu</strong>. Atbildiet uz jautājumiem par saņēmēju, piegādi, nodokļiem un datumiem un izvēlieties numuru sēriju. Izvēlieties <strong>Pārbaudīt šos faktus</strong>.",
+      "Izvēlieties <strong>Sagatavot numurētu dokumentu</strong>. Tas rezervē numuru un fiksē datus, ko pārskatījāt. Rēķins vēl nav izrakstīts.",
+      "Izvēlieties <strong>Atvērt numurētu sagatavošanu</strong> vai vēlāk atrodiet to sadaļā <strong>Gatavs izrakstīšanai</strong>. Izvēlieties <strong>Lejupielādēt fiksētu PDF</strong>.",
+      "Nosūtiet PDF vai dodiet klientam piekļuvi tam izrakstīšanas datumā, kas uz tā drukāts (UTC). Varat to nosūtīt e-pastā no Nessie, kā aprakstīts tālāk.",
+      "Ja nosūtījāt citādi, izvēlieties <strong>Saistīt oriģinālo pierādījumu</strong> un izvēlieties JSON paziņojumu, kas pievienots biļetei šajā komandā. Tas ieraksta, kad un kā saņēmējs saņēma precīzo PDF vai varēja tam piekļūt. <strong>Lejupielādēt tukšu pierādījuma veidni</strong> dod formu, ko aizpildīt. Pēc tam izvēlieties <strong>Ierakstīt šo pierādījumu</strong>.",
+      "Čehijas dokumentam, kam nepieciešamas deklarācijas, katra atbildīgā persona izmanto <strong>Lejupielādēt manu deklarāciju</strong>, pievieno savu JSON failu komandas biļetei un ieraksta savu pieņemšanu.",
+      "Izvēlieties <strong>Pabeigt izrakstīšanu</strong>, pēc tam <strong>Apstiprināt izrakstīšanu</strong>. Lai pārbaudītu rezultātu, izmantojiet <strong>Atvērt izrakstīto dokumentu</strong>."
+    ],
+    "after": [
+      "Finanses rēķinu uzskata par izrakstītu tikai pēc jūsu apstiprinājuma. Apstiprināšana neko nenosūta. Izrakstīšanai izrakstīšanas dienā nepieciešama ieraksta par nosūtīšanu vai saņēmēja piekļuve, tāpēc plānojiet PDF nosūtīt tajā dienā.",
+      "Izrakstītais rēķins parādās sadaļā <strong>Visi izrakstītie</strong>. Atveriet to, lai redzētu summas, strīdus un <strong>Lejupielādēt PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Nosūtīt PDF pa e-pastu",
+    "text": [
+      "Vajadzīga pasta kaste programmā <strong>Mail</strong>, kas ir kopīga ar komandu, kontaktpersona piegādei ar e-pasta adresi uzmetumā, un šodienai jābūt PDF izdošanas datumam (UTC)."
+    ],
+    "steps": [
+      "Sagatavošanas sarakstā lejupielādējiet fiksēto PDF, pēc tam izvēlieties <strong>Nosūtīt PDF pa e-pastu</strong>.",
+      "Izvēlieties komandas pasta kasti un pārbaudiet saņēmēju, tēmu, pielikumu un ziņojumu.",
+      "Izvēlieties <strong>Pārskatīt e-pastu</strong>, pēc tam <strong>Sūtīt e-pastu</strong>.",
+      "Ja pasta serveris e-pastu pieņēma, bet Finanses to vēl nav saglabājušas, izvēlieties <strong>Reģistrēt nosūtīšanu</strong>. Pēc tam atgriezieties sagatavošanā un apstipriniet izdošanu."
+    ],
+    "after": [
+      "Ja rezultāts nav skaidrs, pirms sūtāt otru kopiju, izvēlieties <strong>Pārbaudīt sūtīšanas statusu</strong>. Pasta serveris to varēja jau pieņemt."
+    ]
+  },
+  "credits": {
+    "title": "Kredītēt vai atcelt rēķinu",
+    "text": [
+      "Izdotu rēķinu labo ar kredītrēķinu. Lai to atceltu, kredītējiet visu atlikušo summu. Sākotnējais rēķins un visi maksājumi paliek vēsturē."
+    ],
+    "steps": [
+      "Atveriet izdoto rēķinu un izvēlieties <strong>Pārskatīt kredītrēķinu</strong>.",
+      "Norādiet iemeslu, izvēlieties rindas, ko samazināt, un ievadiet katru samazinājumu. Izvēlieties <strong>Pārbaudīt šos faktus</strong>.",
+      "Izvēlieties <strong>Sagatavot numurētu dokumentu</strong>, pēc tam lejupielādējiet, nosūtiet un noslēdziet to tāpat kā rēķinu.",
+      "Atveriet izdoto kredītrēķinu sadaļā <strong>Finanses</strong> › <strong>Kredītrēķini</strong>. Lai izmantotu kredītu, izvēlieties <strong>Piešķirt rēķinam</strong>, vai <strong>Reģistrēt konstatētu atmaksu</strong> jau atgrieztai naudai."
+    ],
+    "after": [
+      "Kredītrēķina izdošana, tā piemērošana un naudas atgriešana ir atsevišķi soļi. Kredīts, kas nav piešķirts, nenomaksā rēķinu, un atmaksas ieraksts nenosūta naudu."
+    ]
+  },
+  "payments": {
+    "title": "Reģistrēt maksājumu un piemērot to rēķiniem",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Saņemtie maksājumi</strong> un izvēlieties <strong>Reģistrēt saņemto naudu</strong>.",
+      "Izvēlieties sākotnējo parādnieku, tas ir klientu, kurš ir parādā naudu. Ja maksāja kāds cits, ievadiet, kas faktiski samaksāja.",
+      "Ievadiet summu, valūtu un darījuma datumu. Izvēlieties <strong>Izvēlēties pierādījumu</strong>, ierakstiet atsauci no bankas izraksta vai skaidras naudas kvītis un izvēlieties <strong>Izmantot šo atsauci</strong>.",
+      "Izvēlieties <strong>Pārskatīt ierakstu</strong>, pēc tam <strong>Apstiprināt ierakstu</strong>.",
+      "Atveriet maksājumu un izvēlieties <strong>Piešķirt rēķinam</strong>. Izvēlieties rēķinu, ievadiet visu vai daļu naudas un datumu, pēc tam pārskatiet un apstipriniet. Ja zināt, cik daudz no šī piešķīruma ir strīdīgs, ievadiet to. Ja nezināt, atstājiet lauku tukšu."
+    ],
+    "after": [
+      "Nekas netiek piešķirts automātiski. Nepiešķirta nauda paliek pieejama, un to var piemērot tikai tā paša parādnieka, izdevēja un valūtas rēķiniem.",
+      "Lai labotu piešķīrumu, izvēlieties <strong>Atcelt pilno piešķīrumu</strong>, norādiet iemeslu un piešķiriet vēlreiz. Lai reģistrētu naudu, ko jau esat atgriezis no nepiešķirtās summas, izvēlieties <strong>Reģistrēt konstatētu atmaksu</strong>.",
+      "Ja Nessie nevar apstiprināt ieraksta rezultātu, pirms mēģināt vēlreiz izvēlieties <strong>Pārbaudīt sākotnējo rezultātu</strong>, lai nekas netiktu reģistrēts divreiz."
+    ]
+  },
+  "disputes": {
+    "title": "Reģistrēt un atrisināt strīdu",
+    "steps": [
+      "Atveriet izdoto rēķinu sadaļā <strong>Finanses</strong> › <strong>Rēķini</strong> un izvēlieties <strong>Reģistrēt strīdu</strong>.",
+      "Ievadiet strīdīgās summas pa rindām, spēkā stāšanās datumu, iemeslu un to, kur par to ziņots, piemēram, e-pastā vai zvanā.",
+      "Kad strīds ir atrisināts, izvēlieties <strong>Atrisināt strīdu</strong> un ierakstiet datumu, iemeslu un avotu."
+    ]
+  },
+  "balance": {
+    "title": "Pārbaudiet klienta atlikumu",
+    "text": [
+      "Atveriet klientu sadaļā <strong>Klienti</strong> un izvēlieties <strong>Finanses</strong>.",
+      "<strong>Rēķinu atlikums</strong> ir summa, kas vēl jāmaksā par izdotajiem rēķiniem. <strong>Neto pozīcija</strong> atskaita maksājumus un kredītus, kas reģistrēti tam pašam parādniekam un kas vēl nav piemēroti. Negatīva neto pozīcija nozīmē, ka klientam ir pārmaksa. Katra valūta ir parādīta atsevišķā rindā. Ja nav pieejami visi vajadzīgie ieraksti, Nessie parāda, ka neto pozīcija nav pieejama.",
+      "Piemērs: atvērts rēķins 120 £ un 50 £ maksājums, kas vēl nav piemērots, dod rēķinu atlikumu 120 £ un neto pozīciju 70 £."
+    ]
+  },
+  "schedule": {
+    "title": "Skatīt, kas jāmaksā un kas kavēts",
+    "text": [
+      "<strong>Līgumā noteiktie maksājumu termiņi</strong> Finanšu pārskatā un klienta Finanšu skatā grupē to, kas jāmaksā, pēc datumiem, par kuriem vienojāties rēķinos. Tas izmanto reģistrētos apmaksas termiņus, piešķīrumus un strīdus. Summas tiek atzīmētas kā <strong>Kavēts</strong>, <strong>Strīdīgs</strong> vai <strong>Nav termiņa</strong>.",
+      "Nestrīdīga summa pēc termiņa tiek uzskatīta par kavētu, ja ieraksti pieļauj tikai vienu veidu, kā sadalīt atlikumu starp strīdīgo un nestrīdīgo daļu. Ja iespējami vairāki sadalījumi, sadalījums paliek neatrisināts."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Melnraksts",
+        "meaning": "Rēķins, ko rakstāt. Tam nav numura, un nekas nav jāmaksā."
+      },
+      {
+        "term": "Gaida izdošanu",
+        "meaning": "Numurs ir rezervēts un PDF ir fiksēts, bet izdošana vēl nav reģistrēta."
+      },
+      {
+        "term": "Izdots",
+        "meaning": "Finanses ir reģistrējušas dokumentu kā izdotu."
+      },
+      {
+        "term": "Neapmaksāts",
+        "meaning": "Tas, kas paliek pāri no rēķina pēc tam, kad piešķirti maksājumi un kredīti."
+      },
+      {
+        "term": "Pieejams piešķiršanai vai atmaksai",
+        "meaning": "Maksājuma vai kredīta daļa, ko vēl neesat piemērojis vai atgriezis."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Finanses automātiski neveido maksājumu saites un nesūta maksājumu atgādinājumus.",
+      "Atlikumi ietver to, kas reģistrēts programmā Nessie. Citur turētas grāmatas un maksājumi, ko neviens nav reģistrējis, nav iekļauti.",
+      "Saraksta lappuse ir viena ierakstu lappuse, tāpēc to nelasiet kā kopsummu.",
+      "Finanses rāda tikai izvēlētās komandas ierakstus, kurus atļauj jūsu piekļuve. Katra uzņēmuma vienības ieraksti tiek glabāti atsevišķi."
+    ]
+  }
+}

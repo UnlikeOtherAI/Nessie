@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du skal kjøre en liten modell på din egen Mac eller Windows-PC med Ollama, velge den for én privat agent, og sjekke at datamaskinen din skrev svaret. Nessie sender fortsatt forespørselen, så det agenten må lese for den, sendes til datamaskinen din."
+    ],
+    "items": [
+      "En datamaskin som er koblet til teamet ditt med Nessie Computer, og er slått på. Se <firstComputer>Koble til en Nessie Computer</firstComputer>.",
+      "Nok ledig diskplass og minne til modellen. Eksempelet, <code>qwen3:8b</code>, er en nedlasting på omtrent 5 GB.",
+      "En privat agent for deg selv. I denne veiledningen kalles den <strong>Café-hjelper</strong>. Hvis du vil lage en, se <firstAgent>Opprett din første agent</firstAgent>.",
+      "KI på folks egne datamaskiner er tillatt i organisasjonen din. En eier eller administrator i organisasjonen slår det på én gang: se <allow>Tillat KI på folks egne datamaskiner</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Få modellen til å kjøre",
+    "steps": [
+      "Installer Ollama på den tilkoblede datamaskinen fra <ollama>nedlastingssiden for Ollama</ollama>, og åpne det. Ollama kjører deretter i bakgrunnen.",
+      "Åpne Terminal på en Mac eller PowerShell på Windows, skriv <code>ollama pull qwen3:8b</code> og trykk Enter. Modellen lastes ned, og kommandoen melder at det er vellykket når den er ferdig."
+    ]
+  },
+  "offer": {
+    "title": "2. Sjekk at Nessie Computer ser den",
+    "steps": [
+      "Åpne Nessie Computer, velg teamet ditt øverst, og åpne fanen <strong>KI</strong>.",
+      "Under <strong>Modellservere</strong> ser du etter <strong>Ollama</strong>. Der står <strong>På nett</strong>, adressen på denne datamaskinen og <code>qwen3:8b</code>. Du trenger ikke legge den til: Nessie Computer finner Ollama på den vanlige porten."
+    ],
+    "after": [
+      "Hvis modellen mangler, trykk på <strong>Sjekk tilkoblinger</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Velg den for én agent",
+    "steps": [
+      "Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Mine</strong> i Nessie, og velg <strong>Café-hjelper</strong>. Agentens side åpnes på fanen <strong>Om</strong>.",
+      "Under <strong>Modell</strong> åpner du modellfeltet og skriver <code>qwen3</code>. Modellen vises under <strong>Dine maskiner</strong>.",
+      "Velg den. Valget lagres med én gang, og bare denne agenten endres."
+    ]
+  },
+  "talk": {
+    "title": "4. Snakk med agenten",
+    "steps": [
+      "Trykk på <strong>Åpne samtale</strong> på agentens side. En grønn prikk ved siden av agentens navn øverst sier <strong>Lokal modell på nett</strong> når du peker på den.",
+      "Skriv «Skriv en kort tavleoppføring for dagens gulrotkake, 3 pund per skive.» og send. Agenten svarer. Det første svaret kan ta lengre tid mens modellen lastes."
+    ]
+  },
+  "check": {
+    "title": "Sjekk at det virket",
+    "text": [
+      "Rett etter svaret skriver du <code>ollama ps</code> i samme terminalvindu. Der står <code>qwen3:8b</code> som lastet, fordi datamaskinen din nettopp har kjørt den. En agent som er satt til en modell på datamaskinen din, går aldri tilbake til en skymodell, så svaret kom derfra."
+    ],
+    "items": [
+      "Modellen står ikke under <strong>Dine maskiner</strong>. Sjekk at datamaskinen er slått på med Nessie Computer og at Ollama er åpent, og at KI på folks egne datamaskiner er tillatt. Trykk deretter på <strong>Sjekk tilkoblinger</strong> på fanen <strong>KI</strong>, og last inn agentens side på nytt.",
+      "Ingen svar kommer, og prikken ved siden av agentens navn blir rød, med <strong>Lokal modell frakoblet</strong> når du peker på den. Åpne Ollama og Nessie Computer på den datamaskinen, og se <words>Hva ordene betyr</words>."
+    ]
+  },
+  "next": {
+    "title": "Hva kommer etterpå",
+    "items": [
+      "<share>La teamet bruke modellen</share>.",
+      "<server>Koble til en annen modellserver</server>.",
+      "<models>Sammenlign modeller og hold øye med kostnaden</models>."
+    ]
+  }
+}

@@ -63,6 +63,22 @@
         "<strong>Athraigh duine eile an líne ar dtús.</strong> Taispeánann an chill an luach is déanaí agus teachtaireacht ag ainmniú cé a d'athraigh é. Cuireann <strong>Úsáid mo luach</strong> do luach ar ais."
       ]
     },
+    "column": {
+      "title": "Socraigh colún",
+      "steps": [
+        "Brúigh <strong>+</strong> ag deireadh an cheanntháscaire chun colún a chur leis. Chun ceann a athrú, oscail a roghchlár agus roghnaigh <strong>Cuir an colún in eagar</strong>. Cuireann <strong>Cuir colún isteach ar chlé</strong> agus <strong>Cuir colún isteach ar dheis</strong> colún in aice leis.",
+        "Scríobh an <strong>Ainm</strong> agus roghnaigh an <strong>Cineál</strong>.",
+        "Do Uimhir nó Slánuimhir is féidir leat <strong>Aonad</strong> a thabhairt, mar £ nó kg, agus do Uimhir is féidir leat an líon <strong>Deachúlacha</strong> a shocrú, ó 0 go 10. Do Rogha, liostaigh na <strong>Roghanna</strong> le <strong>Cuir rogha leis</strong>, agus úsáid na saigheada chun iad a ordú.",
+        "Faoi <strong>Cad a shealbhaíonn sé</strong>, abair cad a théann sa cholún.",
+        "Cas air <strong>Ní féidir é a fhágáil folamh</strong> nó <strong>Gan dúblaigh</strong> más gá duit iad.",
+        "Brúigh <strong>Cuir colún leis</strong> nó <strong>Save</strong>."
+      ],
+      "after": [
+        "Má tá sraitheanna atá ann cheana ina bhealach, deir Nessie cé mhéad, agus tairgeann sé <strong>Taispeáin na sraitheanna seo</strong>. Deir cnaipe athraithe cineáil a bhainfeadh luachanna den chineál sin ar an gcnaipe sula mbrúann tú é. Ní féidir rogha a bhaineann sraitheanna fós a bhaint go dtí go n-athraíonn tú na sraitheanna sin.",
+        "<strong>Do ghníomhairí</strong>, nuair a chuireann tú colún in eagar, taispeánann sé an eochair a nglaonn na gníomhairí air.",
+        "<strong>Folaigh</strong> i roghchlár an cholúin tógann sé as an ngraf é gan é a scriosadh; tabharfaidh an cnaipe <strong>Colúin</strong> ar ais é."
+      ]
+    },
     "filter": {
       "title": "Scag, sórtáil agus achoimrigh",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Colúin</strong> taispeánann agus folaíonn sé colúin.",
         "<strong>Achoimrigh</strong> grúpálann sé na línte de réir ceann go trí cholún agus taispeánann sé, do gach grúpa, an <strong>Líon línte</strong> agus, más mian leat, iomláin, meánta, an luach is ísle nó is airde, nó cé mhéad luach éagsúil atá i gcolún. Cliceáil grúpa chun a línte a fheiceáil.",
         "<strong>Cuardaigh an tábla seo</strong> aimsíonn sé línte ina bhfuil an téacs a chlóscríobhann tú i gcolún téacs ar bith.",
-        "Is féidir le líne faoin ngreille iomlán do gach colún a thaispeáint: <strong>Cuir iomlán leis</strong>, agus ansin roghnaigh Líonta, Folamh, Luachanna éagsúla, Iomlán, Meán, Is ísle nó Is airde. Comhaireamh sé na línte a thaispeánann an scagadh agus an cuardach."
+        "Is féidir le líne faoin ngreille iomlán do gach colún a thaispeáint: <strong>Cuir iomlán leis</strong>, agus ansin roghnaigh Líonta, Folamh, Luachanna éagsúla, Iomlán, Meán, Is ísle nó Is airde. Comhaireamh sé na línte a thaispeánann an scagadh agus an cuardach.",
+        "<strong>Dátaí i scagaire.</strong> Is féidir le colún dáta a bheith <strong>an tseachtain seo</strong>, <strong>an mhí seo</strong>, <strong>an mhí seo caite</strong> nó <strong>sna… laethanta seo caite</strong>.",
+        "<strong>Dátaí i achoimre.</strong> Nuair a ghrúpálann tú de réir colúin dháta, roghnaigh <strong>de réir lae</strong>, <strong>de réir seachtaine</strong>, <strong>de réir míosa</strong> nó <strong>de réir bliana</strong>. Tosaíonn sé de réir míosa."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Mura é an rud a bhí i gceist agat an abairt, brúigh <strong>Athraigh é</strong> agus coigeartaigh na coinníollacha trí chliceáil. Osclaíonn <strong>Tóg de láimh é</strong> an tógálaí céanna gan aon rud a iarraidh. Ní léann ceist ach an tábla, mar sin ní athraíonn sí líne riamh.",
         "Úsáideann Nessie samhail AI do fhoirne chun an cheist a athrú ina cheistiúchán. Seolann sí colúin an tábla seo agus do tháblaí eile chuig an tsamhail, gan na línte riamh."
+      ]
+    },
+    "askCode": {
+      "title": "Cuir ceist in eagar mar chód",
+      "text": [
+        "Scríobhann an eagarthóir cód na ceiste go hiomlán. Is féidir leis coinníollacha a léiriú nach féidir leis an tógálaí a tharraingt, mar shampla grúpa taobh istigh de ghrúpa."
+      ],
+      "steps": [
+        "In <strong>Cuir ceist</strong>, brúigh an cnaipe ⋯ ag barr an phainéil agus roghnaigh <strong>Cuir in eagar mar chód (casta)</strong>.",
+        "Athraigh an téacs faoi <strong>Mar chód</strong>. Ainmnítear colúin de réir na n-eochracha a úsáideann gníomhairí, a thaispeántar faoi <strong>Do ghníomhairí</strong> nuair a chuireann tú colún in eagar.",
+        "Brúigh <strong>Cuir i bhfeidhm</strong>. Mura bhfuil rud éigin ceart, deir abairtí faoin eagarthóir cad agus cá háit, agus ní athraíonn aon rud.",
+        "Brúigh <strong>Rith</strong>."
+      ],
+      "after": [
+        "Mura féidir leis an tógálaí do cheist a thaispeáint, osclaíonn sé leis. Mura féidir, fanann an cheist mar chód agus úsáideann <strong>Rith</strong> mar a scríobhadh é. <strong>Dún an cód</strong> dúnann an t-eagarthóir, agus <strong>Tóg de láimh é</strong> osclaíonn an tógálaí ina ionad."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Is féidir le duine ar bith a fhéadann tábla a fheiceáil a líne agus a colúin a athrú. Is é stair agus cúlghairm an líon sábhála.",
         "Chun a athrú cé atá in ann tábla a fheiceáil, oscail roghchlár <strong>Tuilleadh</strong> an tábla, roghnaigh <strong>Socruithe an tábla</strong> agus athraigh <strong>Cé atá in ann é a fheiceáil agus a athrú?</strong>. Ní thairgtear tábla tionscadail don fhoireann ar fad oscailte ach do dhuine atá in ann an tionscadal sin a athrú, agus ní féidir ach le duine é a dhéanamh, riamh ní ghníomhaire.",
         "Ní thaispeántar tábla nach féidir le duine a fheiceáil ina liosta. Ní fheiceann foirne táblaí a chéile riamh."
+      ]
+    },
+    "manage": {
+      "title": "Aimsigh, athainmnigh, nasc nó scrios tábla",
+      "steps": [
+        "In <strong>Docs</strong>, oscail <strong>Tablaí</strong> agus scríobh isteach <strong>Aimsigh tábla de réir ainm</strong>, agus oscail an tábla ansin.",
+        "Chun í a athainmniú, brúigh a hainm ag barr, scríobh an t-ainm nua agus brúigh Enter. Is féidir an t-ainm a athrú freisin i <strong>Tuilleadh</strong> → <strong>Socruithe an tábla</strong>.",
+        "Chun duine a sheoladh chuige, roghnaigh <strong>Tuilleadh</strong> → <strong>Cóipeáil an nasc</strong>. Teastaíonn rochtain ar an tábla uathu fós chun é a oscailt.",
+        "Chun í a scriosadh, roghnaigh <strong>Tuilleadh</strong> → <strong>Scrios an tábla</strong> agus deimhnigh."
+      ],
+      "after": [
+        "Is féidir tábla scriosta a athchur ar ais ar feadh 30 lá ó <strong>Scriosta le déanaí</strong>."
       ]
     },
     "agents": {

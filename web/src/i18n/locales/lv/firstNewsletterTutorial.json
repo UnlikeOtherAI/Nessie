@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Ko jūs darīsiet",
+    "text": [
+      "Iestatiet reģistrācijas veidlapu, pievienojieties tās sarakstam pats, izveidojiet e-pastu, pārbaudiet to, nosūtiet un izlasiet rezultātus. Piemērs ir kafejnīca Juniper Café, kas vēsta par savu pavasara ēdienkarti. Jūsu pirmais lasītājs esat jūs, tāpēc nekas nenonāks pie citiem."
+    ],
+    "items": [
+      "Komandas pasts, no kura sūtīt. To pievieno organizācijas īpašnieks vai administrators; skatiet <mailbox>Pievienojiet komandas adresi</mailbox>.",
+      "Klientu ieraksti jūsu komandai, kas notiek automātiski. Skatiet <crm>Kontaktpersonas un CRM</crm>, ja lapa rāda ko citu.",
+      "Jūsu pašu e-pasta adrese, ar ko reģistrēties."
+    ]
+  },
+  "sender": {
+    "title": "1. Iestatiet sūtītāju",
+    "steps": [
+      "Atveriet <strong>Klienti</strong> › <strong>Jaunumu vēstule</strong> › <strong>Iestatījumi</strong> un atrodiet <strong>Sūta</strong>. Jūsu komandas pasts ir uzskaitīts zem <strong>Adreses, no kurām sūtīt</strong>.",
+      "Ievadiet kafejnīcas pasta adresi zem <strong>Pasta adrese</strong> un noklikšķiniet ārpus lauka. Nessie to izdrukā katra e-pasta kājenē, un parādās <strong>Saglabāts.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Izveidojiet reģistrācijas veidlapu un pievienojieties tai",
+    "steps": [
+      "Atveriet <strong>Klienti</strong> › <strong>Jaunumu vēstule</strong> › <strong>Reģistrācijas veidlapas</strong> un nospiediet <strong>Jauna reģistrācijas veidlapa</strong>. Laukā <strong>Nosaukumu</strong> ierakstiet <strong>Juniper news</strong>, atstājiet <strong>Cilvēki pievienojas</strong> ar savu jauno sarakstu un nospiediet <strong>Izveidot veidlapu</strong>.",
+      "Cilnē <strong>Veidlapa</strong> pārbaudiet, vai <strong>Apstiprinājuma e-pasts no</strong> rāda jūsu komandas pastu; ja nerāda, izvēlieties to.",
+      "Atveriet <strong>Pievienot savai vietnei</strong> un zem <strong>Saite uz veidlapu</strong> nospiediet <strong>Open</strong>. Lapā ievadiet savu e-pasta adresi, nosūtiet to un nospiediet pogu ienākušajā e-pastā. Tagad jūs esat sarakstā, un pēc neilgas gaidīšanas veidlapas cilnē <strong>Reģistrācijas</strong> jūs redzat kā <strong>Sarakstā</strong>."
+    ]
+  },
+  "design": {
+    "title": "3. Izveidojiet e-pastu",
+    "steps": [
+      "Atveriet <strong>Klienti</strong> › <strong>Jaunumu vēstule</strong> › <strong>Kampaņas</strong> un nospiediet <strong>Jauna kampaņa</strong>. Laukā <strong>Nosaukumu</strong> ierakstiet <strong>Pavasara ēdienkarte</strong> un zem <strong>Sūtīt uz</strong> izvēlieties savu jauno sarakstu.",
+      "Zem <strong>Sākt no</strong> izvēlieties <strong>Dizaini</strong> un nospiediet <strong>Pārlūkot 51 dizainu</strong>. Izvēlieties <strong>Food and drink</strong>, atveriet dizainu, kas jums patīk, nospiediet <strong>Izmantot šo dizainu</strong> un tad <strong>Izveidot kampaņu</strong>.",
+      "Kampaņas lapā, zem <strong>Pārbaudiet pirms sūtīšanas</strong>, atrodiet <strong>No</strong>: zem <strong>Address</strong> izvēlieties savu pastu un zem <strong>Nosaukumu</strong> ierakstiet <strong>Juniper Café</strong>. Tad iestatiet <strong>Tēmas rindiņa</strong> uz <strong>Our spring menu is here</strong>.",
+      "Nospiediet <strong>Rediģēt e-pastu</strong>. Atlasiet dizaina virsrakstu, ierakstiet savu, piemēram, <strong>Pavasaris uz galda</strong>, un nospiediet <strong>Gatavs</strong>. Veidotājs saglabā, kamēr strādājat."
+    ],
+    "after": [
+      "Pirms sūtīšanas īstiem lasītājiem nomainiet visus pārējos parauga vārdus dizainā."
+    ]
+  },
+  "send": {
+    "title": "4. Pārbaudiet, nosūtiet un izlasiet rezultātus",
+    "steps": [
+      "Nospiediet <strong>Sūtīt testu uz manu iesūtni</strong>. Nessie paziņo, uz kuru adresi tas aizgāja. Atveriet e-pastu un izlasiet to tā, kā to lasītu saņēmējs.",
+      "Nospiediet <strong>Sūtīt…</strong>. Nessie aprēķina, kam tas tiks nosūtīts, un tad nospiediet <strong>Sūtīt 1 personai</strong>. Nosūtītu e-pastu nevar atsaukt.",
+      "Atveriet e-pastu, kas ienāk adresē, ar kuru reģistrējāties, un noklikšķiniet saiti tajā. Tad atkal atveriet kampaņu sadaļā <strong>Kampaņas</strong> un izlasiet <strong>Pārskats</strong>, kur redzams, cik reižu atvērts, cik reižu noklikšķināts, atteikumi no abonementa un neizdevušās piegādes."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai viss izdevās",
+    "text": [
+      "Kampaņai ir atzīme <strong>Nosūtīts</strong>, un <strong>Saņēmēji</strong> uzskaita jūsu adresi un to, ko jūs izdarījāt. Atvēršanām un klikšķiem var būt nepieciešams laiks, lai parādītos."
+    ],
+    "items": [
+      "<strong>Nav apstiprinājuma e-pasta.</strong> Paskatieties surogātpasta mapē un pārbaudiet pastu, kas izvēlēts zem <strong>Apstiprinājuma e-pasts no</strong>. Cilne <strong>Reģistrācijas</strong> var nosūtīt apstiprinājumu vēlreiz. Skatiet <signups>Vāciet reģistrācijas savā vietnē</signups>.",
+      "<strong>Nevar nospiest Sūtīt.</strong> Lapā rakstīts <strong>Vēl nepieciešams</strong> un nosaukts, kas trūkst: saraksts, sūtītājs, tēma vai e-pasts."
+    ]
+  },
+  "next": {
+    "title": "Kas tālāk",
+    "items": [
+      "<site>Ievietojiet reģistrācijas veidlapu savā vietnē</site>",
+      "<builder>Izmantojiet vairāk veidotāja bloku</builder>",
+      "<contact>Saņemiet ziņas ar kontaktformu</contact>",
+      "<workflow>Automatizējiet rutīnu ar darbplūsmu</workflow>"
+    ]
+  }
+}

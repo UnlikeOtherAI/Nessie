@@ -70,7 +70,8 @@ same `{{placeholders}}` and the same markup tags, with nothing empty.
 
 - **One namespace per page or homepage area**, registered in the `Catalogs`
   type. A page names the namespaces it reads in `pages/registry.ts`
-  (`namespaces`), the homepage in `App.tsx` (`homeNamespaces`), so the browser
+  (`namespaces`; a `/docs/` guide in `pages/docs-pages.ts`), the homepage in
+  `App.tsx` (`homeNamespaces`), so the browser
   loads them before it adopts the prerendered markup.
 - **Whole sentences and paragraphs**, never fragments glued around a link.
   Emphasis, code and links are tags inside the string —

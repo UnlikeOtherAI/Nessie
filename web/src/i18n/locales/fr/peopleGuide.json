@@ -48,7 +48,7 @@
       "title": "Où le trouver",
       "items": [
         "<strong>Admin</strong> dans la barre de gauche → <strong>Personnes</strong>.",
-        "<strong>Admin</strong> → <strong>Vue d’ensemble</strong> : lorsque des invitations attendent, leur ligne ouvre Personnes sur <strong>Invitations en attente</strong>."
+        "<strong>Admin</strong> → <strong>Personnes</strong> → <strong>Vue d’ensemble</strong> sous <strong>Personnes et organisation</strong> : quand des invitations attendent, leur ligne ouvre Personnes sur <strong>Invitations en attente</strong>."
       ],
       "after": [
         "La page affiche toujours l’équipe dans laquelle vous travaillez. Pour voir les personnes d’une autre équipe, changez d’équipe avec le sélecteur d’équipe, puis ouvrez de nouveau Personnes."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Owner</strong> et <strong>Admin</strong> sont des rôles de gestion. Les propriétaires et administrateurs d'organisation peuvent administrer l'organisation et, pour la facturation hébergée, gérer ses paiements. Un rôle de gestion d'équipe s'applique à cette équipe.",
         "<strong>Member</strong> est le rôle ordinaire pour quelqu'un travaillant dans l'équipe. <strong>Viewer</strong>, lorsqu'il est proposé, accorde un accès plus limité.",
+        "Les propriétaires et les administrateurs de l’organisation ont les mêmes droits de gestion. Seul le propriétaire peut <handOver>transférer la propriété</handOver>. Le propriétaire ne peut pas être retiré, désactivé ni recevoir un autre rôle de la manière ordinaire.",
+        "Un <strong>Invité</strong> est une personne extérieure à l’équipe qui ne travaille que dans certains projets choisis. Voir <guests>Inviter un invité</guests>.",
         "Les équipes <strong>Organisation-wide</strong> incluent toutes les personnes de l'organisation, y compris les futurs membres. Leurs propriétaires et administrateurs viennent de l'organisation, donc People n'a pas de liste de membres séparée pour cette équipe."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Utiliser votre propre adresse d’équipe",
+      "text": [
+        "Les propriétaires et les administrateurs de l’organisation peuvent rattacher un domaine qu’ils possèdent à une seule équipe, sur un Nessie qui connecte les personnes avec UnlikeOtherAI. Voir <ownAddress>Utiliser votre propre adresse d’équipe</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problèmes de connexion",
+      "text": [
+        "Quand Nessie vous déconnecte ou refuse de vous laisser entrer, le message indique pourquoi."
+      ],
+      "terms": [
+        {
+          "term": "Cet appareil a été déconnecté",
+          "meaning": "Quelqu’un a mis fin à cette session, peut-être vous depuis un autre appareil. Reconnectez-vous. Voir <sessions>Déconnecter un appareil</sessions>."
+        },
+        {
+          "term": "Impossible de confirmer votre accès à cette équipe",
+          "meaning": "Le service de connexion n’a pas pu confirmer votre accès. Reconnectez-vous."
+        },
+        {
+          "term": "Votre accès à cette organisation a été désactivé",
+          "meaning": "Demandez à l’un de ses propriétaires ou administrateurs de le réactiver, ou connectez-vous avec un autre compte."
+        },
+        {
+          "term": "Vous n’êtes plus membre de cette organisation",
+          "meaning": "Votre service de connexion ne vous liste plus comme membre. Demandez à un propriétaire ou à un administrateur de l’organisation."
+        },
+        {
+          "term": "La connexion a été annulée, ou la connexion a expiré",
+          "meaning": "Recommencez la connexion."
+        },
+        {
+          "term": "L’accès à cette équipe n’a pas été accordé",
+          "meaning": "Demandez à l’administrateur de l’équipe."
+        },
+        {
+          "term": "Nous ne pouvons pas vérifier l’accès à l’équipe pour le moment, ou le service de connexion n’a pas répondu",
+          "meaning": "Patientez un instant et réessayez."
+        },
+        {
+          "term": "Cette équipe exige une autre vérification de connexion",
+          "meaning": "Reconnectez-vous pour cette équipe."
+        },
+        {
+          "term": "Vous n’êtes plus connecté sur cet appareil",
+          "meaning": "Ajoutez de nouveau le compte avec <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Si le message indique que l’application ne peut pas terminer la connexion de votre organisation, ouvrez le lien de connexion de votre organisation dans un navigateur web."
+      ]
+    },
+    "approval": {
+      "title": "Invitations en attente d’approbation",
+      "text": [
+        "Certaines organisations exigent qu’un administrateur approuve une invitation. Elle affiche alors <strong>En attente de l’approbation d’un administrateur de l’organisation.</strong> et ne peut être ni renvoyée ni annulée depuis Nessie.",
+        "L’approbation se donne chez votre fournisseur de connexion, et non dans Nessie. La page <strong>Vue d’ensemble</strong> indique combien d’invitations attendent cette approbation."
+      ]
+    },
+    "handOver": {
+      "title": "Transférer la propriété",
+      "text": [
+        "Seul le propriétaire peut le faire, et seulement à une personne active."
+      ],
       "steps": [
-        "Dans Admin → Entreprise, enregistrez votre domaine, ajoutez les enregistrements DNS indiqués et testez le DNS. L’adresse d’origine de l’équipe reste accessible."
+        "Ouvrez <strong>Admin</strong> → <strong>Personnes</strong> → <strong>Tout le monde dans l’organisation</strong>.",
+        "Ouvrez la personne qui deviendra propriétaire et cliquez sur <strong>Transférer la propriété</strong>.",
+        "Lisez la question et cliquez de nouveau sur <strong>Transférer la propriété</strong>."
+      ],
+      "after": [
+        "La personne devient propriétaire de l’organisation. Vous devenez <strong>Admin</strong> et gardez les mêmes droits de gestion."
+      ]
+    },
+    "notConnected": {
+      "title": "Une équipe qui n’est pas connectée",
+      "text": [
+        "Si une équipe n’est plus liée à votre fournisseur de connexion, ses membres ne peuvent pas être listés et elle ne peut pas être ouverte. Se reconnecter n’y change rien.",
+        "Nessie n’a aucun bouton pour la reconnecter. Un administrateur doit recréer l’équipe chez votre fournisseur de connexion."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Gérer l’accès automatique",
+      "items": [
+        "Désactivez <strong>Ajouter des personnes automatiquement</strong> pour suspendre tous les domaines d’un coup. Confirmez avec <strong>Suspendre les ajouts</strong>.",
+        "Un domaine affiche <strong>En attente du DNS</strong>, <strong>Vérifié — pas encore activé</strong>, <strong>Activé</strong>, <strong>En pause</strong> ou <strong>Libéré</strong>. Les fournisseurs de messagerie personnels ne peuvent pas être utilisés, et chaque sous-domaine est vérifié séparément.",
+        "Si un enregistrement DNS ne fonctionne plus, cliquez sur <strong>Émettre un nouvel enregistrement</strong>.",
+        "Cliquez sur <strong>Ajouter les personnes déjà présentes</strong> pour ajouter les personnes correspondantes qui ont rejoint plus tôt. L’exécution indique combien ont été vérifiées, correspondent, ajoutées, avaient déjà accès ou ont échoué. <strong>Arrêter les ajouts</strong> la termine et <strong>Relancer</strong> la répète.",
+        "Si votre fournisseur de connexion n’accepte plus l’administrateur qui a configuré un domaine, cliquez sur <strong>Autoriser à nouveau</strong>, puis sur le nom de l’équipe.",
+        "<strong>Supprimer le domaine</strong> arrête la règle. Les personnes gardent leur accès, et vous pouvez ajouter le domaine de nouveau.",
+        "Un administrateur d’une équipe peut activer <strong>Ajouter les personnes de ce domaine à cette équipe</strong>."
       ]
     }
   }

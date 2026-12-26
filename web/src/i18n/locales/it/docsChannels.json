@@ -2,7 +2,7 @@
   "purpose": {
     "title": "A cosa serve",
     "text": [
-      "Un canale è un indirizzo a cui scrivono i tuoi clienti: una bolla di chat sul tuo sito, la tua pagina Facebook o il tuo account Instagram, un indirizzo email, un numero di cellulare o un numero WhatsApp Business. Lo colleghi una volta, per te o per il tuo team, e i suoi messaggi arrivano nella casella di Clienti, dove tu, il tuo team e gli agenti che hai messo sul canale rispondete."
+      "Un canale è un indirizzo a cui scrivono i tuoi clienti: un riquadro di chat sul tuo sito, la tua pagina Facebook o il tuo account Instagram, un indirizzo email, un numero di cellulare, un numero WhatsApp Business o, su un server predisposto per questo, Apple Messages for Business. Collegalo una volta, e i suoi messaggi arrivano nella posta in arrivo di Clienti, dove tu, il tuo team e gli agenti che hai messo sul canale rispondete."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clienti</strong> › <strong>Canali</strong> elenca ogni canale, con <strong>Aggiungi canale</strong> in cima.",
       "Nel menu Clienti, ogni canale ha la sua riga sotto <strong>Posta in arrivo</strong> › <strong>Account</strong>, e i tuoi canali personali sono contrassegnati con <strong>Solo tu</strong>. Il + accanto a <strong>Posta in arrivo</strong> apre anche <strong>Aggiungi canale</strong>.",
-      "I numeri di cellulare si trovano in <strong>Admin</strong> › <strong>Numeri di telefono</strong>, e gli indirizzi email condivisi in <strong>Admin</strong> › <strong>Indirizzi email</strong>. Apri il tuo indirizzo nell’elenco degli indirizzi email per gestirne le impostazioni. Solo i proprietari e gli amministratori dell’organizzazione possono gestire gli indirizzi email del team e i numeri di telefono."
+      "I numeri di cellulare si trovano in <strong>Admin</strong> › <strong>Numeri di telefono</strong>, e gli indirizzi email condivisi in <strong>Admin</strong> › <strong>Indirizzi email</strong>. Apri il tuo indirizzo sotto Indirizzi email per gestirne le impostazioni. Solo i proprietari e gli amministratori dell’organizzazione possono gestire gli indirizzi email e i numeri di telefono del team. Vedi <phoneNumbers>Numeri di telefono</phoneNumbers> e <emailAddresses>Indirizzi email e firme</emailAddresses>."
     ]
   },
   "before": {
     "title": "Prima di iniziare",
     "items": [
-      "Chiunque nel team può aggiungere una chat sul sito, un indirizzo email, un numero di cellulare o un numero WhatsApp. Facebook e Instagram richiedono un proprietario o un amministratore dell’organizzazione.",
+      "Chiunque nel team può aggiungere una chat del sito, un indirizzo email o un numero WhatsApp. Facebook, Instagram e Apple Messages for Business richiedono un proprietario o un amministratore dell’organizzazione.",
       "Per Facebook e Instagram: una pagina Facebook che gestisci con l’attività Messaggistica, e, per Instagram, un account professionale collegato a quella pagina.",
       "Per l’email: un indirizzo a cui puoi accedere. I proprietari e gli amministratori dell’organizzazione possono anche aggiungere una casella del team collegata in <strong>Admin</strong> › <strong>Indirizzi email</strong>.",
-      "Per un numero di cellulare: un numero che un proprietario o un amministratore dell’organizzazione ha aggiunto in <strong>Admin</strong> › <strong>Numeri di telefono</strong>, per te o per il tuo team.",
-      "Per WhatsApp: un numero WhatsApp Business che puoi verificare quando accedi con Meta."
+      "Per un numero di cellulare: un proprietario o un amministratore dell’organizzazione lo aggiunge prima in <strong>Admin</strong> › <strong>Numeri di telefono</strong>. Puoi aggiungere il tuo numero personale. Un numero del team può essere aggiunto da chi gestisce il team o il canale di quel numero.",
+      "Per WhatsApp: un numero WhatsApp Business che puoi verificare quando accedi con Meta.",
+      "Per Apple Messages for Business: un marchio approvato da Apple che chi gestisce il tuo server Nessie ha predisposto per il tuo team."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Aggiungere un numero di telefono",
     "text": [
-      "Un proprietario o amministratore dell’organizzazione aggiunge un numero in <strong>Admin</strong> › <strong>Numeri di telefono</strong> › <strong>Aggiungi numero</strong>. Scegli il paese in cui desideri il numero e l’impresa che ne fa richiesta.",
-      "Cerca il paese per nome. Ogni risultato mostra la bandiera, i tipi di numero offerti e le icone con le etichette per le chiamate o gli SMS. Inizialmente compaiono i paesi che accettano l’attuale indirizzo aziendale per almeno un tipo di numero. Attiva <strong>Mostra tutti i Paesi</strong> sopra l’elenco per includere anche quelli che richiedono un indirizzo locale o le cui regole sono ancora da confermare.",
-      "Se disponibile, è preselezionata l’opzione chiamate e SMS. A seconda dell’offerta puoi scegliere anche solo chiamate o solo SMS. Scegli quindi tra i tipi disponibili un numero mobile, locale, nazionale o verde.",
-      "Verifica quali documenti e quale indirizzo aziendale richiede il paese per quel tipo di numero. Indica l’indirizzo fisico dell’impresa. Se è richiesta una prova dell’indirizzo, allegala come file separato. Puoi riutilizzare un documento di registrazione della stessa impresa se il paese di destinazione lo accetta.",
-      "Prima dell’approvazione, <strong>Anteprima dei numeri</strong> mostra fino a tre esempi. L’anteprima non riserva alcun numero. Dopo l’eventuale approvazione, scegli tra tutti i numeri corrispondenti disponibili al momento dell’acquisto e verifica il prezzo mensile prima di confermare.",
-      "Le chiamate sono inizialmente disattivate. Per usarle, scegli separatamente chi risponde e autorizza gli addebiti per le chiamate. Se il numero riceve SMS, seleziona il team e, in <strong>Dove devono andare gli SMS in arrivo?</strong>, scegli <strong>Inbox di Clienti</strong> o un agente."
+      "Un proprietario o un amministratore dell’organizzazione aggiunge i numeri in <strong>Admin</strong> › <strong>Numeri di telefono</strong> › <strong>Aggiungi numero</strong>. <phoneNumbers>Numeri di telefono</phoneNumbers> spiega la domanda di attivazione, la verifica dell’identità, chi risponde alle chiamate e quanto costano. Per leggere e rispondere agli SMS di un numero in Clienti, aggiungilo come canale:"
     ],
     "steps": [
       "In <strong>Aggiungi canale</strong>, premi <strong>Collega</strong> su <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "L’agente le riceve ogni volta che arriva un messaggio di un cliente su questo canale, separate da ciò che ha scritto il cliente. Non gli arrivano altrove.",
       "Possono essere lunghe fino a 4.000 caratteri. Svuota la casella per toglierle.",
-      "La scheda <strong>Accesso</strong> dell’agente, in <strong>Canali di Clienti</strong>, elenca ogni canale su cui si trova e se lì ha istruzioni."
+      "In <strong>Avanzate</strong> → <strong>Accesso</strong> dell’agente, sotto <strong>Canali di Clienti</strong>, sono elencati tutti i canali su cui si trova e se ha istruzioni lì."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Da sapere",
     "items": [
-      "Un numero WhatsApp che colleghi qui serve per le conversazioni. Non viene proposto per i modelli di Outreach sotto <strong>Invia per approvazione</strong>.",
+      "Un numero WhatsApp che colleghi qui serve per le conversazioni. Non può inviare testi di Outreach per l’approvazione né inviare invii WhatsApp in blocco.",
       "Le risposte WhatsApp sono disponibili per 24 ore dopo l’ultimo messaggio del cliente. Su Facebook e Instagram, controlla <strong>Risposte</strong> nella pagina del canale. Mostra quando le persone del tuo team possono rispondere per un massimo di sette giorni.",
       "Un agente della chat del sito legge solo le cartelle che hai scelto, qualunque cosa possa vedere altrove.",
       "Un agente invia al massimo 8 risposte automatiche all’ora e 30 al giorno a una stessa conversazione.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Se la configurazione è stata interrotta, apri il numero e seleziona <strong>Completa la configurazione</strong>. Se un canale esistente indica <strong>Richiede riconnessione</strong>, seleziona <strong>Riconnetti</strong> e scegli lo stesso numero in Meta per mantenere la cronologia del canale.",
       "<strong>SMS.</strong> In <strong>Admin</strong> › <strong>Numeri di telefono</strong>, apri il numero e controlla i suoi <strong>Dettagli</strong>. Se la configurazione dei messaggi è stata interrotta, usa <strong>Continua la configurazione</strong> quando offerto. Se il provider non ha confermato il risultato, usa <strong>Controlla lo stato</strong> prima di riprovare. Se un messaggio di testo del team fallisce per mancanza di credito prepagato, aggiungi credito al team assegnato prima di riprovare.",
       "<strong>Chat del sito.</strong> Apri la pagina di progettazione della chat e controlla <strong>Mostra sul tuo sito</strong> sotto <strong>Metti sul tuo sito</strong>. Se è attivo e i visitatori non possono comunque vedere la chat, usa <strong>Copia il codice</strong> per verificare che il sito abbia l’embed per questa chat. Apri la pagina pubblicata e invia un messaggio di test. Controlla che appaia in <strong>Clienti</strong> › <strong>Inbox</strong> sotto l’account di quella chat."
+    ]
+  },
+  "apple": {
+    "title": "Collegare Apple Messages for Business",
+    "text": [
+      "Rispondi ai clienti che scrivono al tuo marchio nell’app Messaggi di Apple. Una scheda per questo compare in <strong>Aggiungi canale</strong> per i proprietari e gli amministratori dell’organizzazione, e solo quando il tuo server Nessie è stato predisposto per il tuo marchio."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Clienti</strong> › <strong>Canali</strong> e premi <strong>Aggiungi canale</strong>.",
+      "Su <strong>Apple Messages for Business</strong>, premi <strong>Collega</strong>."
+    ],
+    "after": [
+      "Il cliente deve scrivere per primo, dal tuo sito, dalla tua app o dalla tua scheda in Apple Mappe. Le risposte sono testo. Se il cliente chiude la conversazione, non puoi rispondere finché non scrive di nuovo. Invia una prova da un vero dispositivo Apple prima di parlarne ai clienti."
+    ]
+  },
+  "manage": {
+    "title": "Riordinare, rinominare e disconnettere i canali",
+    "items": [
+      "<strong>Riordina.</strong> In <strong>Posta in arrivo</strong> › <strong>Account</strong> nel menu Clienti, trascina una casella collegata in una nuova posizione. Con la tastiera, premi Spazio per prenderla, spostala con i tasti freccia e premi Spazio per rilasciarla, oppure premi Esc per annullare. Compare quando ne hai più di una.",
+      "<strong>Rinomina.</strong> Apri un canale email e premi <strong>Modifica</strong>. Il nome è ciò che il tuo team vede in Clienti. L’indirizzo non cambia.",
+      "<strong>Disconnetti.</strong> Apri il canale, premi <strong>Disconnetti canale</strong> e conferma. Nessie smette di ricevere e inviare messaggi per esso. Le conversazioni già nella Posta in arrivo restano. Il pulsante è offerto alle persone che possono disconnettere il canale.",
+      "Per smettere di mostrare una chat del sito, disattiva <strong>Mostra sul tuo sito</strong> nella sua pagina di design."
     ]
   }
 }

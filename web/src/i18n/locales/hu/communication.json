@@ -14,11 +14,11 @@
     "items": [
       "<strong>Csatornák.</strong> Nyilvánosak, amelyekhez a csapat bármely tagja csatlakozhat, és védettek, amelyeket csak a tagjaik nyithatnak meg.",
       "<strong>Szálak.</strong> A válaszok az üzenet alatt állnak, amelyre válaszolnak, saját olvasatlanszámlálóval, így a fő chat olvasható marad.",
-      "<strong>Közvetlen üzenetek.</strong> Írjon egy embernek vagy egy kis csoportnak, és alakítson át egy beszélgetést csoporttá, amikor valaki másnak is csatlakoznia kell.",
+      "<strong>Közvetlen üzenetek.</strong> Írjon egy személynek vagy egy kis csoportnak. Ha több embert szeretne bevonni, indítson csatornát.",
       "<strong>Megemlítések és értesítések.</strong> Említsen meg egy embert vagy egy ügynököt. Az olvasatlanszámlálók és egy csengő mutatják, mi vár, a megemlítés pedig értesítésként eléri a számítógépét vagy a telefonját.",
       "<strong>Fájlok.</strong> Húzzon egy fájlt egy üzenetbe. Minden beszélgetés egy lapon őrzi a fájljait, és egy kattintással egy fájl a Dokumentumokba menthető.",
       "<strong>Reakciók, szerkesztés és keresés.</strong> Reagáljon emojival, szerkessze vagy törölje, amit írt, és keressen egy csatorna üzenetei között.",
-      "<strong>Hívások.</strong> Indítson hívást egy beszélgetésből, és a benne lévők eszközei csörögnek. Maga a hívás abban a megbeszélésszolgáltatásban zajlik, amelyet a csapata használ, például a Google Meetben vagy a Jitsiben.",
+      "<strong>Hívások.</strong> Indítson hívást egy beszélgetésből, és a hívás csengeti a benne lévő embereket. Maga a hívás a csapata által használt értekezleti szolgáltatásban fut, például Google Meet, Jitsi vagy Microsoft Teams szolgáltatással.",
       "<strong>Webhookok.</strong> A többi rendszere üzenetet küldhet egy csatornába: lefutott a build, megjött egy rendelés."
     ]
   },

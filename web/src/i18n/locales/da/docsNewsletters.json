@@ -21,7 +21,7 @@
       "En teampostkasse at sende fra, forbundet under <strong>Admin</strong> › <strong>Mailadresser</strong>. Svar sendes tilbage til den.",
       "En kontaktliste i dit valgte team. Se <lists>Kontakter og CRM</lists>. Kontrollér, at du kan læse modtagerne og sende fra postkassen, før du planlægger en kampagne.",
       "Din postadresse under <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong> › <strong>Afsendelse</strong>. Den trykkes i sidefoden på hver mail.",
-      "Du kan også administrere afsenderadresser direkte fra nyhedsbrevets indstillinger.",
+      "Du kan også administrere afsenderadresser i <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong>, under <strong>Sender</strong>.",
       "Hvis der ikke er en tilgængelig afsender, kan du tilknytte en postkasse fra kladden eller tilmeldingsformularen."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Gå til <strong>Clients</strong> › <strong>Nyhedsbrev</strong> › <strong>Kampagner</strong>, og tryk på <strong>Ny kampagne</strong>.",
       "Giv den et <strong>Navn</strong> til dit team, vælg hvem der skal <strong>Sendes til</strong>, og under <strong>Start fra</strong> vælger du et design, et layout, en af dine skabeloner eller en tidligere kampagne. Tryk på <strong>Opret kampagne</strong>.",
-      "Kampagnesiden lister under <strong>Kontrollér før afsendelse</strong>, hvad der stadig mangler. Vælg <strong>Fra</strong>-adressen, og skriv <strong>Emne</strong> og <strong>Forhåndsvisningstekst</strong>.",
+      "Kampagnesiden viser, hvad der stadig mangler under <strong>Tjek før afsendelse</strong>. Vælg <strong>Fra</strong>-adressen, udfyld afsenderens <strong>Navn</strong> ved siden af, og skriv <strong>Emne</strong> og <strong>Forhåndsvisningstekst</strong>. <strong>Send…</strong> er utilgængelig, indtil navnet er udfyldt.",
       "Tryk på <strong>Skriv mailen</strong>. Editoren åbner.",
       "Tilføj blokke fra listen til venstre og angiv skrifttyper og farver under <strong>Mailstil</strong>. Den gemmer undervejs. Tryk på <strong>Udført</strong> for at gå tilbage.",
       "Tryk på <strong>Send en test til min indbakke</strong>, og læs den, som en modtager vil.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Modtag beskeder med en kontaktformular",
-    "steps": [
-      "Gå til <strong>Kontakter</strong> › <strong>Kontaktformularer</strong>, og tryk på <strong>Ny kontaktformular</strong>.",
-      "Vælg den liste, folk tilmelder sig, og <strong>Sprog</strong>, og tryk derefter på <strong>Opret formular</strong>.",
-      "På fanen <strong>Formular</strong> sætter du <strong>Felterne</strong> — mail, navn, telefon, besked, valg, afkrydsningsfelter — og under <strong>Fortæl denne postkasse</strong> vælger du, hvem der får en mail for hver besked.",
-      "Kopiér koden fra <strong>Føj til din side</strong>, eller del linket."
-    ],
-    "after": [
-      "Hver besked gemmes på fanen <strong>Beskeder</strong>, og personen matches med en post i dit CRM eller oprettes som en ny. Afkrydsningsfeltet for markedsføring kræves aldrig. Den, der sætter flueben i det, får en bekræftelsesmail, og kampagner når dem først, efter de har bekræftet."
+    "text": [
+      "En kontaktformular lægges på dit website eller fungerer som et link. Hver besked gemmes, afsenderen tilføjes til dit CRM og formularens liste, og en teammailboks kan få besked. Formularerne finder du under <strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktformularer</strong>. <contactForms>Kontaktformularer</contactForms> forklarer, hvordan man bygger en, lægger den på dit website og læser dens beskeder."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Alle i teamet kan skrive og sende til teamets lister fra en postkasse, de må sende fra.",
       "Dine egne billeder kommer fra én mappe i Dokumenter, som du vælger under <strong>Indstillinger</strong> › <strong>Billeder</strong>. Nessies stockbilleder kræver ingen mappe.",
       "Knapper, links, sidefoden og tekst på et farvet bånd eller kort får en farve, der kan læses mod det, der er bag den, medmindre du selv vælger en farve.",
-      "For at stoppe bots på dine formularer, tilføj Cloudflare Turnstile eller hCaptcha under <strong>Indstillinger</strong> › <strong>Spambeskyttelse</strong>."
+      "For at tilføje en botkontrol fra din egen udbyder til dine formularer, se <strong>Spambeskyttelse</strong> under <strong>Indstillinger</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Opsæt indstillinger for nyhedsbrev",
+    "text": [
+      "Åbn <strong>Clients</strong> › <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong>. Indstillingerne gælder for det valgte team. Advarsler om nye abonnenter er dit eget valg."
+    ],
+    "items": [
+      "<strong>Sender</strong>: under <strong>Afsenderadresser</strong> ser du de teammailbokse, du kan sende fra, eller forbinder en. Indtast din <strong>Postadresse</strong>. Den trykkes i sidefoden på hver e-mail, som loven kræver.",
+      "<strong>Billeder</strong>: tryk på <strong>Vælg en mappe</strong>, vælg en mappe i Dokumenter, og tryk på <strong>Brug denne mappe</strong>. Uploads fra builderen lægges der også.",
+      "<strong>Spambeskyttelse</strong>: formularer har allerede indbygget beskyttelse. For at tilføje Cloudflare Turnstile eller hCaptcha vælges en <strong>Udfordringsudbyder</strong>, indtastes <strong>Site key</strong> og <strong>Hemmelig nøgle</strong> fra din egen konto, og <strong>Gem beskyttelse</strong> trykkes. Den hemmelige nøgle vises aldrig igen. For Turnstile tilføjes hvert websted, formularen er på, til widgettens værtsnavne. Slå derefter <strong>Administreret udfordring</strong> til under <strong>Beskyttelse</strong> på hver tilmeldingsformular, der skal bede om den."
+    ],
+    "after": [
+      "Afmeldingslinket i en e-mail åbner en side, hvor modtageren vælger <strong>Denne mailingliste</strong> eller alle nyhedsbreve fra dit team, kan skrive hvorfor og trykker på <strong>Afmeld</strong>. Det træder i kraft med det samme. Siden tilbyder derefter <strong>Tilmeld igen</strong>, hvis det var en fejl."
     ]
   }
 }

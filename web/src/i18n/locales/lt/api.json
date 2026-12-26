@@ -2,7 +2,7 @@
   "what": {
     "heading": "Kas yra API",
     "oneApi": "Nessie HTTP API grąžina JSON. Integracijoms, kurios prisijungia kaip asmuo, naudokite čia aprašytus maršrutus ir užklausų formatus.",
-    "versioning": "Čia aprašyti HTTP maršrutai naudoja <code>/api</code> be versijos segmento. Nuotoliniai MCP klientai naudoja <code>POST /mcp</code> ir jo aptikimo dokumentus."
+    "versioning": "Dauguma maršrutų yra po <code>/api/v1/</code>, o po to einančio skyriaus pavadinimas, pavyzdžiui, <code>tasks</code> ar <code>knowledge</code>. Prisijungimas, sveikatos patikros ir išorinių paslaugų gavėjai yra po <code>/api</code> be versijos segmento. Nuotoliniai MCP klientai naudoja <code>POST /mcp</code> ir jo aptikimo dokumentus."
   },
   "baseUrl": {
     "heading": "Bazinis URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Autentifikavimas",
     "intro": "Kiekviena užklausa, išskyrus nedidelį rinkinį tyčia viešų maršrutų, perduoda prieigos žetoną standartiniame antraštės lauke:",
-    "token": "Po prisijungimo API išduoda trumpalaikį seanso žetoną. Naudokite jį kaip bearer kredencialą ir, kai reikia, atnaujinkite seansą. Nessie skiltyje <strong>Prieigos raktai</strong> saugo įrankių ir integracijų paslaptis. HTTP API prieigai naudokite toliau pateiktą prisijungimo eigą.",
+    "token": "API išduoda trumpalaikį sesijos raktą po prisijungimo. Naudokite jį kaip savo prieigos įgaliojimą ir atnaujinkite sesiją, kai reikia. Asmeninio API rakto nėra: programa, veikianti jūsų vardu, prisijungia kaip jūs. Nessie ekranas <strong>Prieigos raktai</strong> saugo įgaliojimus, kuriuos agentai ir įrankiai naudoja kitoms paslaugoms pasiekti. Jis nekuria raktų šiam API. Įvykių siuntimas per webhook naudoja savo raktus, aprašytus skyriuje <hooks>Įvykių siuntimas į Nessie</hooks>.",
     "getting": {
       "heading": "Kaip gauti žetoną",
       "session": "<code>POST /api/auth/session</code> sukuria sesiją. Ji atsako prieigos žetonu ir kreipiančiojo tapatybe bei nustato atnaujinimo žetoną atskiru slapuku, nepasiekiamu HTTP scenarijams.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Įgaliojimai, kurie nėra sesijos žetonai",
-      "body": "Egzistuoja dar du kiti nešiotojo įgaliojimai, ir nė vienas nėra bendrosios paskirties raktas. Balso įrenginio įgaliojimas priimamas tik balso skambučių maršrutuose; agento prieigos įgaliojimas priimamas tik MCP galiniame taške. Pateikus bet kurį iš jų kitur, atsakoma <code>403</code>, nurodant įgaliojimą, o ne bandoma kaip silpnesnė sesija — žr. <mcp>MCP ir prijungti įrankiai</mcp>, kaip išduodamas agento įgaliojimas."
+      "body": "Balso įrenginio įgaliojimai ir agento prieigos įgaliojimai taip pat yra prieigos įgaliojimai, ir nė vienas nėra bendrosios paskirties raktas. Balso įrenginio įgaliojimai priimami tik balso skambučių maršrutuose; agento prieigos įgaliojimai – tik MCP galiniame taške. Pateikus bet kurį iš jų kitur, gaunama <code>403</code> klaida, nurodanti įgaliojimą, ir užklausa nekartojama kaip silpnesnė sesija. Kaip išduodamas agento įgaliojimas, žr. <mcp>MCP ir prijungti įrankiai</mcp>. Webhook'ai turi savo raktus, kurie veikia tik <hooks>jų gavimo adresuose</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Šeima",
       "prefix": "Priešdėlis",
-      "covers": "Ką apima"
+      "covers": "Ką apima",
+      "who": "Kas gali kviesti"
     },
     "rows": {
       "agents": {
         "covers": "Agentų apibrėžimai, jų kanalų susiejimai, pokalbiai, darbai ir būsena.",
-        "family": "Agentai"
+        "family": "Agentai",
+        "who": "Nariai, matantys agentus. Pakeitimai priklauso nuo jūsų teisių į agentą."
       },
       "approvals": {
         "covers": "Veiksmų, kurių agentas negali atlikti vienašališkai, eilė ir vienas iškvietimas, kuris juos išsprendžia.",
-        "family": "Patvirtinimai"
+        "family": "Patvirtinimai",
+        "who": "Nariai, kurie gali priimti sprendimą dėl prašymo."
       },
       "audit": {
-        "covers": "Organizacijos maišos grandine susietas audito pėdsakas su patikros galiniu tašku. Savininkams ir administratoriams.",
-        "family": "Auditas"
+        "covers": "Organizacijos grandininis (hash) audito žurnalas su tikrinimo galiniu tašku.",
+        "family": "Auditas",
+        "who": "Organizacijos savininkai ir administratoriai."
       },
       "auth": {
         "covers": "Prisijungimas, atnaujinimas, atsijungimas, dabartinė tapatybė, paties asmens sesijos.",
-        "family": "Autentifikavimas"
+        "family": "Autentifikavimas",
+        "who": "Prisijungimo maršrutai atviri. Kiti veikia pagal jūsų pačių prisijungimą."
       },
       "calls": {
         "covers": "Skambinimas kanale ir balso asistento sesija, perrašas bei įrenginių žetonai.",
-        "family": "Skambučiai ir balsas"
+        "family": "Skambučiai ir balsas",
+        "who": "Nariai, kanaluose, kuriuose jie yra."
       },
       "channels": {
         "covers": "Pokalbių modelis: kanaluose yra gijos, gijose — žinutės, atsakymai įdedami po šaknine žinute.",
-        "family": "Kanalai ir gijos"
+        "family": "Kanalai ir gijos",
+        "who": "Nariai, pagal kanalus, kuriuos gali matyti."
       },
       "connectedTools": {
         "covers": "MCP serveriai, į kuriuos šis egzempliorius kreipiasi. Žr. <mcp>MCP ir prijungti įrankiai</mcp>.",
-        "family": "Prijungti įrankiai"
+        "family": "Prijungti įrankiai",
+        "who": "Nariai, kiek jie gali tvarkyti."
       },
       "cost": {
-        "covers": "Žetonų ir išlaidų apskaita, biudžetai ir vykdymų trukmės; atskirai — kreditai ir papildymai. Savininkams ir administratoriams.",
-        "family": "Išlaidos ir naudojimas"
+        "covers": "Žetonų ir išlaidų apskaita, biudžetai ir vykdymo trukmės; atskirai – planai, kreditai ir papildymai.",
+        "family": "Išlaidos ir naudojimas",
+        "who": "Apskaitos knyga: tik platformos operatoriai. Atsiskaitymas: prisijungę žmonės, kiek leidžia atsiskaitymo paslauga."
       },
       "executors": {
         "covers": "Kompiuteriai, kuriuose dirba agentai, jų aplinkos ir kanalas, per kurį jungiasi Nessie Computer.",
-        "family": "Kompiuteriai"
+        "family": "Kompiuteriai",
+        "who": "Žmonės, su kuriais bendrinamas kompiuteris. Nessie Computer jungiasi su savo įgaliojimu."
       },
       "health": {
-        "covers": "Gyvybingumas ir parengtis, abu vieši. <code>/api/health/ready</code> taip pat tikrina duomenų bazę.",
-        "family": "Sveikata"
+        "covers": "Gyvybingumas ir parengtis. <code>/api/health/ready</code> tikrina ir duomenų bazę.",
+        "family": "Sveikata",
+        "who": "Bet kas."
       },
       "knowledge": {
         "covers": "Versijuotų puslapių ir failų erdvės su komentarais, atgalinėmis nuorodomis ir paieška.",
-        "family": "Žinios"
+        "family": "Žinios",
+        "who": "Nariai, pagal tai, kas su jais bendrinama."
       },
       "mail": {
         "covers": "Prijungtos pašto dėžutės, agentų pašto dėžutės ir juodraščiai, kuriuos agentas parengė žmogui patvirtinti.",
-        "family": "Paštas"
+        "family": "Paštas",
+        "who": "Pašto dėžutės savininkas ir žmonės, su kuriais ji bendrinama."
       },
       "organisation": {
-        "covers": "Nuomininko, komandos ir narystės administravimas, įskaitant kvietimus.",
-        "family": "Organizacija ir komandos"
+        "covers": "Organizacijos, komandų ir narystės administravimas, įskaitant kvietimus.",
+        "family": "Organizacija ir komandos",
+        "who": "Nariai gali skaityti dalis. Savininkai ir administratoriai tvarko."
       },
       "projects": {
-        "covers": "Darbo sekimas: lentos ir stulpeliai projekte, juose esančios užduotys, iteracijos virš jų.",
-        "family": "Projektai ir lentos"
+        "covers": "Darbo sekimas: lentos ir stulpeliai projekte bei juose esančios užduotys.",
+        "family": "Projektai ir lentos",
+        "who": "Nariai, pagal projektus, kuriuos gali atidaryti."
       },
       "runs": {
         "covers": "Gyvi agentų vykdymai: atšaukti, tęsti, paleisti iš naujo, susieti su kompiuteriu.",
-        "family": "Vykdymai"
+        "family": "Vykdymai",
+        "who": "Nariai, kurie mato vykdymą. Jį sustabdyti ar keisti reikia teisių į jį."
       },
       "search": {
         "covers": "Viena paieška pasirinktoje komandoje: grąžina tik tai, ką galite skaityti, ir nurodo, kur ieškota.",
-        "family": "Paieška"
+        "family": "Paieška",
+        "who": "Nariai."
       },
       "secrets": {
         "covers": "Tik rašymo kredencialų saugykla su aiškiais leidimais ir sluoksniuotos konfigūracijos reikšmės.",
-        "family": "Paslaptys ir nustatymai"
+        "family": "Paslaptys ir nustatymai",
+        "who": "Nariai, pagal savo įrašus. Bendri įrašai reikalauja teisių į tą komandą ar agentą."
       },
       "triggers": {
         "covers": "Tvarkaraščiai ir webhook, paleidžiantys agentų darbą, su jų paleidimų istorija.",
-        "family": "Paleidikliai"
+        "family": "Paleidikliai",
+        "who": "Nariai, pagal paleidiklius, kuriuos mato. Pakeitimams reikia teisių į paleidiklį."
       },
       "uploads": {
         "covers": "Pirmiausia įkelkite failą, tada susiekite grąžintą identifikatorių su žinute.",
-        "family": "Įkėlimai"
+        "family": "Įkėlimai",
+        "who": "Nariai."
+      },
+      "agentLibrary": {
+        "covers": "Agentų parduotuvė, agentų šablonai ir įgūdžiai, kuriuos agentai gali naudoti.",
+        "family": "Agentų biblioteka",
+        "who": "Nariai. Kai kuriems pakeitimams reikia administratorių ar platformos operatorių."
+      },
+      "workPlanning": {
+        "covers": "Prijungtos išorinės lentos, tikslai, paketinių užduočių rinkiniai ir bendros lentos.",
+        "family": "Darbo planavimas",
+        "who": "Nariai, pagal projektus, kuriuos gali atidaryti."
+      },
+      "workflows": {
+        "covers": "Darbo eigų aprašai, įdiegimai ir vykdymai.",
+        "family": "Darbo eigos",
+        "who": "Nariai. Kai kuriems pakeitimams reikia darbo eigų administravimo teisių."
+      },
+      "events": {
+        "covers": "Pavadinto įvykio paskelbimas. Žr. <hooks>Įvykių siuntimas į Nessie</hooks>.",
+        "family": "Įvykiai",
+        "who": "Organizacijos savininkai ir administratoriai."
+      },
+      "policy": {
+        "covers": "Taisyklės ir patikros, kas leidžiama.",
+        "family": "Prieigos taisyklės",
+        "who": "Taisyklės: platformos operatoriai. Savo prieigos tikrinimas: nariai."
+      },
+      "receivers": {
+        "covers": "Adresai, kurie gauna pristatymus iš kitų sistemų. Žr. <hooks>Įvykių siuntimas į Nessie</hooks>.",
+        "family": "Gaunami webhook'ai",
+        "who": "Bet kas, turintis webhook'o raktą, parašą ar slaptą adresą."
+      },
+      "people": {
+        "covers": "Profiliai, būsenos, priežiūra ir apsauga.",
+        "family": "Asmenys",
+        "who": "Nariai. Kai kurios dalys ribojamos asmeniu, jo prižiūrėtoju ar peržiūrėtoju."
+      },
+      "clientWork": {
+        "covers": "Klientų pokalbiai, kontaktai, klientai, importai ir Outbox.",
+        "family": "Klientus",
+        "who": "Nariai su Klientų teisėmis, pagal tai, ką leidžia jų prieigos taisyklės."
+      },
+      "clientChannels": {
+        "covers": "Prijungti klientų kanalai, svetainės pokalbis, svetainių agentai ir paslaugos teikėjų nustatymai.",
+        "family": "Klientų kanalai",
+        "who": "Nariai, turintys teisių į kanalą. Kai kuriems nustatymams reikia savininkų ar administratorių."
+      },
+      "crm": {
+        "covers": "CRM įrašai, profiliai, pasiūlymai ir HubSpot sinchronizavimas.",
+        "family": "CRM sinchronizavimas",
+        "who": "Nariai, turintys prieigą prie įrašų."
+      },
+      "calendars": {
+        "covers": "Nessie kalendoriai ir prijungtos Google paskyros.",
+        "family": "Kalendoriai ir Google",
+        "who": "Asmuo, prijungęs paskyrą, ir žmonės, su kuriais bendrinamas kalendorius."
+      },
+      "phone": {
+        "covers": "Numeriai, teksto žinučių nustatymai ir balsas.",
+        "family": "Telefonas ir žinutės",
+        "who": "Nariai, turintys teisių į numerį. Pirkimas ir nustatymas ribojami dar labiau."
+      },
+      "finance": {
+        "covers": "Kasa, sąskaitų išrašymas, tiekėjų sąskaitos, apskaitos knyga, darbo užmokestis ir mokesčiai.",
+        "family": "Finansai",
+        "who": "Žmonės, kuriems suteikta Finansų prieiga. Kiekvienas veiksmas tikrinamas pagal jų leidimus."
+      },
+      "tables": {
+        "covers": "Schemos, eilutės, išsaugoti vaizdai ir importai komandų duomenų bazėms, kur tai įjungta.",
+        "family": "Komandų lentelės",
+        "who": "Nariai, pagal lenteles, kurias gali skaityti ar keisti."
+      },
+      "models": {
+        "covers": "Paslaugos teikėjai, modeliai, maršrutai, lygiai, asmeninės modelių prenumeratos ir vietiniai modeliai.",
+        "family": "AI modeliai",
+        "who": "Paslaugos teikėjai, modeliai ir maršrutai: organizacijos savininkai ir administratoriai. Prenumeratos: kiekvienas žmogus savo."
+      },
+      "apps": {
+        "covers": "Programų parduotuvė, programų prijungimai, produktai ir įrankiai.",
+        "family": "Programos ir įrankiai",
+        "who": "Nariai savo prijungimams. Bendriems įrankiams ir patvirtinimams reikia savininkų ar administratorių."
+      },
+      "dashboards": {
+        "covers": "Skydeliai, valdikliai ir jų duomenų šaltiniai.",
+        "family": "Skydeliai",
+        "who": "Nariai, pagal skydelius, bendrinamus su jais."
+      },
+      "devSessions": {
+        "covers": "Kodo ir naršyklės sesijos, veikiančios kompiuteryje.",
+        "family": "Kodas ir naršyklės",
+        "who": "Kompiuterio savininkas ir žmonės, su kuriais jis bendrinamas."
+      },
+      "platform": {
+        "covers": "Visos diegimo operacijos, pranešimai ir pranešimų nustatymas.",
+        "family": "Platformos valdymas",
+        "who": "Platformos operatoriai."
+      },
+      "publicForms": {
+        "covers": "Svetainės agento scenarijus, naujienlaiškio prenumerata, kontaktų formos ir svetainės pokalbis.",
+        "family": "Viešoji svetainė",
+        "who": "Svetainės lankytojai, pagal kiekvieno maršruto patikras."
       }
     },
-    "rights": "Teisės taikomos pagal maršrutą, o ne pagal šeimą. Bendrai: audito žurnalas, išlaidų knyga, politikos taisyklės ir išvados valdymo plokštuma yra organizacijos savininkų ir administratorių paviršiai, o pokalbiai, projektai, žinios ir patvirtinimai atviri bet kuriam nariui ir siaurinami pagal tai, ką tas narys iš tikrųjų mato."
+    "rights": "Teisės taikomos kiekvienam maršrutui, o ne šeimai, todėl paskutinis stulpelis yra santrauka. Pasirinkta komanda yra duomenų riba: prisijungusi užklausa veikia vienoje komandoje, o būti organizacijos savininku neatveria kitos komandos turinio. Platformos operatorius – tai asmuo, valdantis diegimą; tai nėra tas pats, kas organizacijos savininkas."
   },
   "examples": {
     "heading": "Pavyzdžiai",
@@ -208,6 +328,32 @@
       "created": "Nauja žinutė yra <code>201</code>:",
       "replay": "Pakartotinis tokio paties idempotencijos rakto kvietimas atsako <code>200</code> su pradine žinute ir tuščiu <code>pendingAgentInvites</code>, nes pirmasis bandymas jau atliko įspėjimą ir siuntimą, kuriuos aprašo masyvas.",
       "refusals": "Verta aiškiai tvarkyti du šio maršruto atmetimus. Turinys, viršijantis pokalbio ilgio ribą, yra <code>413 MESSAGE_TOO_LARGE</code>, ir tinkamas atsakas — įkelti tekstą kaip failą. Turinys, struktūriškai panašus į kredencialą, yra <code>422 SECRET_INTERCEPTED</code> — serveris atmeta prieš tai, kai žinutė išsaugoma, siunčiama ar įrašoma į žurnalą, o kredencialas priklauso <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Įvykių siuntimas į Nessie",
+    "intro": "Yra trys būdai, kaip kita sistema gali pasakyti Nessie, kad kas nors įvyko. Pasirinkite pagal tai, kas turi įvykti toliau: įrašyti žinutę kanale, paleisti agentą arba iškelti pavadintą įvykį, į kurį gali reaguoti bet kuris atitinkantis paleidiklis.",
+    "channel": {
+      "heading": "Skelbti kanale",
+      "body": "Kanalo webhook'as yra slaptas adresas, kuris paskelbia tai, ką siunčiate, kaip žinutę viename kanale. Agento jis nepažadina. Adresas yra prieigos įgaliojimas, todėl laikykite jį privačiai. Sukurkite jį kanalo informacijoje, o žingsnius rasite skyriuje <channelDocs>Kanalo webhook'ai</channelDocs>.",
+      "format": "Siųskite <code>POST</code> su JSON arba paprasto teksto turiniu iki 64 KiB. JSON atveju žinutė nuskaitoma iš <code>text</code>, <code>content</code>, <code>message</code> ar <code>markdown</code>, su neprivalomu <code>title</code>; žinutė gali būti iki 8 000 simbolių.",
+      "responses": "Pristatymas atsako <code>200</code> su <code>duplicate</code>, <code>messageId</code> ir <code>ok</code>. Pakartojus <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> ar <code>X-GitHub-Delivery</code> reikšmę, atsakoma <code>duplicate: true</code> ir nieko naujo neskelbiama. Nežinomas adresas – <code>404</code>, archyvuotas ar ištrintas kanalas – <code>410</code>, tuščia žinutė – <code>400</code>, kitas turinio tipas – <code>415</code>, o per daug užklausų – <code>429</code> (60 per minutę kiekvienam webhook'ui, 600 per minutę kiekvienam siuntimo adresui)."
+    },
+    "trigger": {
+      "heading": "Paleiskite agentą per jo paleidiklį",
+      "body": "Agento webhook'o paleidiklis paleidžia tą agentą, kai atkeliauja pristatymas. Nustatykite jį, kaip aprašyta skyriuje <automations>Agento automatizavimas</automations>. Yra du gavimo adresai, o paleidiklis naudoja vieną iš jų.",
+      "key": "Paleidiklis be pasirašymo paslapties naudoja bendrą adresą ir savo raktą. Atidarykite paleidiklį ir skiltyje <strong>Webhook galinis taškas</strong> pasirinkite <strong>Sukurti paslaptį</strong>. Raktas rodomas tik kartą. Siųskite jį kaip bearer žetoną arba antraštėje <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Paleidiklis su pasirašymo paslaptimi turi savo adresą ir nei ten, nei bendrame adrese nepriima rakto. Siųskite <code>X-Nessie-Signature</code> su šešioliktainiu HMAC-SHA256 iš tikslių kūno baitų, naudodami pasirašymo paslaptį. Leidžiamas priešdėlis <code>sha256=</code>. Pasirašymo paslaptį, nuo 16 iki 2 048 simbolių, galite nurodyti kaip <code>webhookSigningSecret</code>, kai paleidiklį kuriate per API. Sentry ir saugyklų paleidikliai vietoj to tikrina savo teikėjo parašą.",
+      "address": "Naudokite čia rodomus adresus, kurie prasideda <code>/api/triggers</code>, savo API serveryje. Jie nėra po <code>/api/v1</code>.",
+      "accepted": "Turinys turi būti JSON. Pristatymas įtraukiamas į eilę ir atsakoma <code>202</code>, prieš agentui pradedant veikti:",
+      "dedupe": "Kad pakartotinis bandymas nepaleistų dvigubai, siųskite tą pačią reikšmę <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> ar <code>X-Request-Id</code>. Pakartojimas atsako <code>existing: true</code>. Be vienos iš šių, kiekviena užklausa paleidžia agentą.",
+      "refusals": "Atmetimai: <code>401</code> – trūksta rakto arba blogas parašas, <code>403</code> – raktas neatitinka nė vieno paleidiklio, <code>404</code> – pasirašytame adrese nėra tokio paleidiklio, <code>409</code>, kai paleidiklis nepasiekiamas arba agentas nėra jokiame kanale, <code>415</code> – kūnas nėra JSON, o <code>429</code> su <code>Retry-After</code>, kai užklausų per daug.",
+      "untrusted": "Paleidiklis, nustatytas priimti įvestį iš žmonių ar sistemų, kurių nepatikite, priima tik JSON kūną iki 16 KiB ir atsako <code>429</code>, kai jo įvesties eilė pilna."
+    },
+    "events": {
+      "heading": "Paskelbti pavadintą įvykį",
+      "body": "<code>POST /api/v1/workflows/events</code> iškelia įvykį, į kurį reaguoja sistemos įvykių paleidikliai. Tam reikia sesijos žetono, o kviesti gali tik organizacijos savininkas ar administratorius. Siųskite <code>eventType</code> ir pasirinktinai <code>payload</code> bei <code>dedupeKey</code>.",
+      "responses": "Atsakymas yra <code>202</code> su <code>accepted</code>, <code>eventType</code>, <code>existing</code> ir <code>source</code>. Pakartojus tą patį <code>dedupeKey</code> tam pačiam įvykiui, atsakoma <code>existing: true</code>. Pavadinimai, kuriuos pats Nessie iškelia, atmetami su <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Pidät pientä kassakirjaa kahvilalle Juniper Corner Café: yksi pankkitili, £240.00 sisään, £86.40 ulos kuittinsa kanssa ja pankkitiliote täsmätty ja suljettu. Lopuksi kirjanpidollinen saldo ja pankin saldo ovat samat, £653.60.",
+      "Nämä ovat oikeita kirjauksia tiimisi kirjanpidossa. Harjoitellaksesi käytä tiimiä, joka on varattu kokeiluihin."
+    ],
+    "items": [
+      "Tiimi, jolla on Talous. Taloutta kokeillaan rajatulla määrällä tiimejä.",
+      "Rooli <strong>Kirjanpitäjä</strong>. Katso <access>kuka voi käyttää kirjanpitoa</access>.",
+      "Kuittitiedosto £86.40 ostosta: PDF, JPEG tai PNG, enintään 10 MiB. Harjoitteluun käy mikä tahansa selkeä kuva.",
+      "Jos tiimillä on jo kassakirja, käytä vain uutta tiliä ja jätä muut koskematta."
+    ]
+  },
+  "record": {
+    "title": "1. Lisää tili ja kirjaa kaksi tapahtumaa",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Tilit</strong>. Jos Talouden ehdot tulevat näkyviin, lue ne, valitse neljä vahvistusta ja valitse <strong>Hyväksy ja jatka</strong>. Valitse <strong>Lisää tili</strong>, kirjoita <strong>Nimi</strong>-kenttään <strong>Käyttötili</strong>, valitse <strong>Valuutta</strong>-kentästä <strong>GBP</strong>, jätä <strong>Päivämäärä</strong> tähän päivään, kirjoita <strong>Alkusaldo</strong>-kenttään <strong>500.00</strong> ja valitse <strong>Lisää tili</strong>. Tili näkyy saldonsa kanssa.",
+      "Avaa <strong>Talous</strong> › <strong>Tapahtumat</strong> ja valitse <strong>Kirjaa tapahtuma</strong>. Valitse kohdasta <strong>Tili</strong> <strong>Käyttötili</strong>, jätä <strong>Päivämäärä</strong> tähän päivään, kirjoita <strong>Kuvaus</strong>-kenttään <strong>Cateringtilaus</strong> ja <strong>Summa</strong>-kenttään <strong>240.00</strong> ja valitse sitten <strong>Kirjaa tapahtuma</strong>. Nessie kertoo, että se on tallennettu tiimin kassakirjaan.",
+      "Kirjaa toinen tapahtuma samalla tavalla: <strong>Kahvipavut</strong>, summa <strong>-86.40</strong>. Miinusmerkki tekee siitä rahan ulosmenon."
+    ],
+    "after": [
+      "Tilillä on nyt £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Liitä kuitti",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Kuitit</strong> ja valitse <strong>Lisää kuitti</strong>. Valitse kohdassa <strong>Alkuperäinen tiedosto</strong> <strong>Valitse tiedosto</strong> ja valitse kuittisi. Kirjoita <strong>Kuvaus</strong>-kenttään <strong>Kahvipavut</strong>, <strong>Päivämäärä</strong>-kenttään tämä päivä, <strong>GBP</strong> ja <strong>86.40</strong> ja valitse sitten <strong>Lisää kuitti</strong>. Kuitti tallentuu merkinnällä <strong>Odottaa kirjausta</strong>.",
+      "Avaa kuitti, valitse <strong>Etsi olemassa oleva meno</strong>, valitse <strong>Kahvipavut</strong>-merkintä ja valitse <strong>Liitä kuitti</strong>. Kuitti siirtyy tilaan <strong>Kirjattu</strong>. Yksikään saldo ei muutu."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Tuo pankkitiliote",
+    "text": [
+      "Tavallisesti lataat tämän tiedoston pankistasi. Harjoitusta varten käytä alla olevia kahta riviä ja korvaa <code>YYYY-MM-DD</code> tämän päivän päivämäärällä."
+    ],
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Pankkitäsmäytys</strong> ja valitse <strong>Tuo tiliote</strong>. Valitse <strong>Käyttötili</strong>, kirjoita <strong>Tiliotteen loppupäivä</strong>-kenttään tämä päivä ja <strong>Pankin loppusaldo</strong>-kenttään <strong>653.60</strong>. Valitse <strong>Liitä CSV sen sijaan</strong>, liitä rivit kenttään <strong>CSV-teksti</strong> ja valitse <strong>Tarkista tuonti</strong>. Molemmat rivit on merkitty <strong>Uusi rivi</strong>. Valitse <strong>Tuo tiliote</strong>. Tiliote avautuu."
+    ]
+  },
+  "close": {
+    "title": "4. Täsmää rivit ja sulje tiliote",
+    "steps": [
+      "Valitse tiliotteella <strong>Tarkista kohdistamattomat rivit</strong>. Avaa <strong>Cateringtilaus</strong>-rivi, valitse <strong>Sopivat tapahtumat</strong>-kohdan merkintä ja valitse <strong>Kohdista tapahtuma</strong>. Rivi on nyt kohdistettu.",
+      "Palaa takaisin ja tee sama <strong>Kahvipavut</strong>-rivillä. <strong>Kohdistamattomat rivit</strong> on tyhjä.",
+      "Avaa <strong>Tiliotteet</strong>-välilehti ja valitse tiliote. <strong>Ero</strong> on nolla. Valitse <strong>Sulje tiliote</strong> ja vahvista. Tila muuttuu merkinnästä <strong>Avoin</strong> merkintään <strong>Suljettu</strong>."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Tiliotteessa lukee <strong>Suljettu</strong>, sen <strong>Kirjanpidollinen saldo</strong> on £653.60 ja <strong>Ero</strong> on nolla."
+    ],
+    "items": [
+      "Jos <strong>Tarkista tuonti</strong> ilmoittaa rivin virheestä, tarkista, että jokainen päivämäärä on tämän päivän, kirjoitettu vuosi, kuukausi, päivä ja väliviivoin, ja että summissa on desimaalipilkku. Katso <statements>tiliotteen tuominen</statements>.",
+      "Jos <strong>Sulje tiliote</strong> puuttuu, loppupäivään asti jokin on yhä kohdistamatta tai ero ei ole nolla. Jokaisella tilille tallennetulla tapahtumalla samaan päivään asti tarvitsee olla myös vastaava tiliotteen rivi. Katso <closing>tiliotteen sulkeminen</closing>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<categories>Luokittele tapahtumat ja merkitse ne</categories>.",
+      "<receipts>Arkistoi kuitti ja kirjaa siitä meno</receipts>, kun rahaa ei ole vielä kirjattu.",
+      "<schedules>Ajasta toistuva kirjaus</schedules> tai <reopen>avaa tiliote uudelleen</reopen>, jos haluat korjata sen.",
+      "<invoiceTutorial>Lähetä ensimmäinen laskusi ja kirjaa sen maksu</invoiceTutorial>."
+    ]
+  }
+}

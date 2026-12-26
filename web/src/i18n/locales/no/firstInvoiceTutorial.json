@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du setter opp en rørleggerbedrift, Kettle Lane Plumbing, fakturerer Marigold Café £120 for utskifting av en kran, sender PDF-en på e-post og registrerer betalingen. Til slutt har du en utstedt faktura med pengene knyttet til seg.",
+      "Eksemplet er en britisk enkeltpersonforetak som ikke er registrert for mva., og en kunde i Storbritannia. Hvis virksomheten din er registrert for mva. eller kunden er i utlandet, les <countryRules>hva landsreglene dekker</countryRules> før du begynner. Britisk mva. med standardsats krever en skattetidspunktregel som Økonomi ennå ikke kan registrere. Økonomi kontrollerer det du legger inn, men gir ikke skatteråd, så svar med det som er riktig for din virksomhet."
+    ],
+    "items": [
+      "Et team som har Økonomi, uten juridisk enhet ennå. Økonomi prøves ut med et begrenset antall team.",
+      "Tillatelse fra en plattformadministrator, gitt i Tilgangsregler, til å administrere juridiske enheter, utstedere, fakturautkast, fakturaer og mottatte betalinger. En teameier eller administrator har ikke disse som standard. Se <access>hvem som kan bruke regnskapet</access>.",
+      "En <businesses>virksomhetspost</businesses> for Marigold Café og en <contacts>personpost</contacts> for kontaktpersonen din der, med en e-postadresse, i <strong>Clients</strong>.",
+      "En <mailboxes>postkasse delt med teamet</mailboxes> i <strong>Mail</strong>.",
+      "En kunde som har godtatt å motta fakturaer på e-post. Økonomi spør, og vil ellers ikke utstede denne fakturaen.",
+      "Send fakturaen den dagen du dater den. Økonomi regner den dagen i UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Sett opp virksomheten din",
+    "steps": [
+      "Åpne <strong>Økonomi</strong>. Les <terms>vilkårene for Økonomi</terms> helt til slutten, kryss av for alle fire påstandene og velg <strong>Godta og fortsett</strong>. Hvis du har godtatt dem før, åpnes Økonomi med en gang.",
+      "Åpne <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Juridiske enheter</strong> og velg <strong>Legg til juridisk enhet</strong>. Skriv <strong>Kettle Lane Plumbing</strong> som <strong>Navn på enhet</strong>, velg <strong>Storbritannia</strong> under <strong>Land</strong> og <strong>Enkeltpersonforetak</strong> under <strong>Enhetstype</strong>, og velg deretter <strong>Lagre enhet</strong>. Virksomheten vises i listen.",
+      "Åpne <strong>Admin</strong> › <strong>Økonomiinnstillinger</strong> › <strong>Utsteder og nummerering</strong> og velg <strong>Fyll ut fra juridisk enhet</strong>. Under <strong>Virksomhetsdetaljer</strong> legger du til <strong>Adresselinje 1</strong>, <strong>By</strong>, <strong>Postnummer</strong> og <strong>Kontaktopplysninger for utsteder</strong>. Under <strong>Skatt og regler</strong> kontrollerer du at <strong>Mva.-registrering</strong> sier <strong>Ikke registrert for mva.</strong>, skriver inn datoen det har vært slik fra i <strong>Mva.-status gyldig fra</strong> og velger <strong>Ingen sluttdato</strong>. Under <strong>Utseende og logo</strong> skriver du inn kontoen din under <strong>Bank- og betalingsopplysninger</strong>, deretter <strong>14</strong> i <strong>Standard forfallsdager</strong> og <strong>Betaling innen 14 dager</strong> i <strong>Standard betalingsvilkår</strong>. Velg <strong>Lagre utstederopplysninger</strong>. Nessie viser <strong>Registrert av Økonomi.</strong>",
+      "På fanen <strong>Nummerering</strong> velger du <strong>Faktura</strong> som <strong>Dokumenttype</strong>, skriver <strong>INV-</strong> i <strong>Nummerprefiks</strong> og <strong>1</strong> i <strong>Første nummer</strong>, og velger deretter <strong>Opprett nummerserie</strong>. Serien vises i listen."
+    ]
+  },
+  "draft": {
+    "title": "2. Lag et utkast til fakturaen",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Fakturaer</strong> og velg <strong>Ny faktura</strong>. På fanen <strong>Parter</strong> velger du <strong>Velg hvem som skal faktureres</strong>, velger Marigold Café og velger <strong>Kopier gjeldende navn til dette utkastet</strong>. Fyll ut <strong>Adresselinje 1</strong>, <strong>By</strong>, <strong>Postnummer</strong> og <strong>Landskode</strong> (<strong>GB</strong>). Velg deretter <strong>Velg mottakerkontakt</strong>, velg kontaktpersonen din og velg knappen <strong>Bruk</strong> som viser e-postadressen deres.",
+      "På fanen <strong>Dokument</strong> kontrollerer du at valutaen er <strong>GBP</strong>, at utstedelsesdatoen er i dag, at forfallsdatoen er 14 dager senere og at betalingsvilkårene er fylt ut. På fanen <strong>Lines</strong> velger du <strong>Legg til linje</strong> og skriver inn <strong>Replace kitchen tap</strong>, antall <strong>1</strong>, enhetspris <strong>120.00</strong> og rabatt <strong>0</strong>. Velg <strong>Ingen skatteberegning</strong>."
+    ],
+    "after": [
+      "Det finnes ingen lagreknapp. Utkastet lagres av seg selv når de påkrevde feltene er gyldige, og meldingen over det viser da <strong>Lagret i Økonomi.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Utsted og send",
+    "text": [
+      "Utstedelse har egne kontroller. Nummeret reserveres først, og fakturaen regnes som utstedt når Økonomi har en registrering av at du sendte den på utstedelsesdatoen."
+    ],
+    "steps": [
+      "Velg <strong>Gjennomgå lagret faktura</strong>. Velg din <strong>Nummerserie</strong> og svar på spørsmålene, og la de valgfrie stå tomme: begge land <strong>Storbritannia (GB)</strong>, mottakertype <strong>Virksomhet</strong>, type leveranse <strong>Tjenester</strong>, leveransestatus <strong>Fullført</strong>, behandling av rabatt <strong>Ingen</strong>, tidligere betaling <strong>Nei</strong> og i dag som <strong>Leveringsdato</strong>. Velg <strong>Neste</strong>: skattebehandling <strong>Innenlands, ikke registrert for mva.</strong>, status for skatteidentifikator <strong>Ikke tildelt</strong> (kaféen i dette eksemplet har ingen), grunnlag for forfallsdato <strong>Avtalt dato</strong>, avtale om elektronisk dokument <strong>Ja</strong> og i dag som <strong>Planlagt dato for kundens tilgjengelighet</strong>. Velg <strong>Neste</strong>, skriv inn <strong>Regnskapsperiodens slutt</strong> for din nåværende periode og <strong>Nei</strong> for en juridisk beslag, og velg deretter <strong>Sjekk disse opplysningene</strong>.",
+      "Velg <strong>Forbered nummerert dokument</strong>, deretter <strong>Åpne nummerert forberedelse</strong>. Velg <strong>Last ned fast PDF</strong> og kontroller den. Siden sier at nummeret er reservert og at utstedelsen venter.",
+      "Velg <strong>Send PDF på e-post</strong>, velg postkassen til teamet, velg <strong>Gjennomgå e-post</strong> og deretter <strong>Send e-post</strong>. Nessie sier at e-postserveren godtok e-posten og at Økonomi lagret sendingen. Hvis den i stedet tilbyr <strong>Registrer sending</strong>, velg den.",
+      "Velg <strong>Fullfør utstedelse</strong>, deretter <strong>Bekreft utstedelse</strong>. Velg <strong>Åpne utstedt dokument</strong>. Fakturaen vises nå under <strong>Alle utstedte</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Registrer betalingen",
+    "text": [
+      "Gjør dette når de 120 £ kommer inn på banken din. Registreringen flytter ingen penger."
+    ],
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Mottatte betalinger</strong> og velg <strong>Registrer mottatte penger</strong>. Velg Marigold Café med <strong>Velg debitor</strong>, skriv inn <strong>Marigold Café</strong> under <strong>Hvem som faktisk betalte</strong>, deretter <strong>120.00</strong>, <strong>GBP</strong> og datoen pengene kom inn. Velg <strong>Velg dokumentasjon</strong>, skriv referansen fra kontoutskriften din, velg <strong>Bruk denne referansen</strong>, deretter <strong>Gjennomgå registrering</strong> og <strong>Bekreft registrering</strong>.",
+      "Velg <strong>Åpne betaling</strong>, deretter <strong>Knytt til en faktura</strong>. Velg fakturaen din, skriv inn <strong>120.00</strong> og datoen, la den omstridte delen stå tom, og velg deretter <strong>Gjennomgå registrering</strong> og <strong>Bekreft registrering</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontroller at det virket",
+    "text": [
+      "Betalingen viser ingenting igjen under <strong>Tilgjengelig til knytting eller refusjon</strong>, og fakturaen din står under <strong>Økonomi</strong> › <strong>Fakturaer</strong> › <strong>Alle utstedte</strong>."
+    ],
+    "items": [
+      "Hvis opplysningene avvises eller utstedelse ikke er tilgjengelig, kontroller at utstedelsesdatoen, leveringsdatoen og den planlagte tilgjengelighetsdatoen er i dag, at begge adressene er fullstendige, og at datoene for mva.-status er fylt ut. Kontroller deretter <access>tillatelsene</access> dine. Mer under <issue>forberede og utstede</issue>.",
+      "Hvis <strong>Send PDF på e-post</strong> mangler eller er blokkert, last ned den faste PDF-en først, kontroller at utkastet hadde en mottakerkontakt med e-postadresse og at teamet har en delt postkasse, og send på utstedelsesdatoen. Se <email>sende PDF på e-post</email>."
+    ]
+  },
+  "next": {
+    "title": "Det neste",
+    "items": [
+      "<credits>Kreditter eller kanseller en faktura</credits> hvis noe på den var feil.",
+      "<overdue>Se hva som forfaller og hva som er forfalt</overdue>.",
+      "<booksTutorial>Før kontantbok og sjekk den mot banken</booksTutorial>."
+    ]
+  }
+}

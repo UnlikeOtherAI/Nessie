@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Rozhodnete, kolik bude AI stát ve Juniper Studiu, vymyšlené návrhářské firmě. Na konci budou dvě nejdražší úrovně modelů otevřené jen správcům, jeden agent poběží na úrovni, kterou jste zvolili, budete vědět, co utrácení omezuje, a budete vědět, kde zjistit, co se spotřebovalo.",
+      "Nessie nemá rozpočet, který by práci zastavil při částce, kterou nastavíte. Kredity se platí předem a práce, která je potřebuje, se pozastaví, až dojdou."
+    ],
+    "items": [
+      "Vlastníte organizaci nebo jste jedním z jejích správců a spravujete její fakturaci. Viz <whoBills>Kdo vidí fakturaci</whoBills>.",
+      "Fakturace je pro organizaci nastavená. Viz <setUp>Nastavení fakturace</setUp>.",
+      "Jeden agent, na kterém úroveň vyzkoušíte. Viz <firstAgent>Vytvořte prvního agenta a dejte mu úkol</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Porovnejte, co úrovně stojí",
+    "steps": [
+      "V levém panelu zvolte <strong>Správa</strong> a potom <strong>Modely AI</strong>. Najděte <strong>Úrovně, ze kterých lidé vybírají</strong>, kde jsou úrovně od <strong>Nízká</strong> po <strong>Ultra</strong>.",
+      "Přečtěte si na každém řádku větu, která ukazuje, kolik odpovědí nebo delších úkolů se za daný počet kreditů koupí. Vyšší úroveň jich koupí méně."
+    ],
+    "after": [
+      "Údaje jsou odhady podle aktuálních cen modelů, nejde o nabídku. Úroveň, u které stojí <strong>Zde se nenabízí.</strong>, nelze zvolit a níže ji můžete přehlédnout."
+    ]
+  },
+  "limit": {
+    "title": "2. Nechte drahé úrovně jen pro správce",
+    "steps": [
+      "Na konci řádku <strong>Maximální</strong>, pod <strong>Organizace</strong>, zvolte <strong>Jen správci</strong>.",
+      "Udělejte totéž na řádku <strong>Ultra</strong>. Každá změna se uloží hned, jak ji zvolíte."
+    ],
+    "after": [
+      "Teď může pro agenta zvolit <strong>Maximální</strong> nebo <strong>Ultra</strong> jen správce. Kdo mohl s agentem mluvit dřív, může mluvit dál."
+    ]
+  },
+  "agent": {
+    "title": "3. Zvolte úroveň pro jednoho agenta",
+    "steps": [
+      "Zvolte <strong>Správa</strong>, potom <strong>Agenti</strong> a klikněte na svého agenta. Otevře se na kartě <strong>O agentovi</strong>.",
+      "U položky <strong>Model</strong> zvolte <strong>Střední</strong>, která se hodí pro většinu práce. Volba se uloží a agent ji použije od svého dalšího běhu."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Nastavte, co omezuje utrácení",
+    "steps": [
+      "Zvolte <strong>Správa</strong>, potom <strong>Využití + fakturace</strong>. Otevře se <strong>Kredity a fakturace</strong>. Přečtěte si <strong>Zůstatek kreditů</strong>: to je částka, kterou práce může použít, než se pozastaví.",
+      "Přečtěte si řádek pod položkami <strong>Koupit kredity</strong> a <strong>Automatické dobíjení</strong>, který říká, zda je automatické dobíjení zapnuté. Nechte ho vypnuté, aby kredity nepřidávalo nic bez vašeho vědomí."
+    ],
+    "after": [
+      "Pokud automatické dobíjení později zapnete, každá možnost, kterou můžete zvolit, uvádí nejvyšší částku, kterou za měsíc přidá."
+    ]
+  },
+  "usage": {
+    "title": "5. Najděte, co se spotřebovalo",
+    "steps": [
+      "Na stránce <strong>Kredity a fakturace</strong> přečtěte <strong>Dosavadní útrata</strong>, tedy poplatky za toto období.",
+      "Klikněte na <strong>Zobrazit fakturační období</strong> a u měsíce na <strong>Zobrazit období</strong>. <strong>Poplatky za spotřebu</strong> vypíše, co spotřebovalo kredity."
+    ],
+    "after": [
+      "Nová organizace zatím nemusí mít žádné období. Stránka pak říká <strong>Zatím nejsou k dispozici žádná fakturační období.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Na stránce <strong>Modely AI</strong> řádky <strong>Maximální</strong> a <strong>Ultra</strong> ukazují <strong>Jen správci</strong> a u <strong>Modelu</strong> svého agenta vidíte <strong>Střední</strong>."
+    ],
+    "items": [
+      "Nemůžete změnit, kdo smí zvolit úroveň: sloupec <strong>Organizace</strong> nastavují jen vlastníci a správci organizace. Viz <access>Kdo může zvolit úroveň</access>.",
+      "Tlačítka <strong>Koupit kredity</strong> a <strong>Automatické dobíjení</strong> nejdou stisknout, nebo stránku nevidíte vůbec: zeptejte se člověka, který spravuje fakturaci. Viz <whoBills>Kdo vidí fakturaci</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<budgets>Rozpočty kreditů</budgets> vysvětluje, co ukazuje starší rozpočet a proč práci nezastavuje.",
+      "<topUp>Koupit kredity nebo nastavit automatické dobíjení</topUp>.",
+      "<levels>Úrovně modelů</levels> a <thinking>Přemýšlení</thinking> vysvětlují, co každá volba mění.",
+      "<ownModel>Spusťte agenta na modelu ve vašem vlastním počítači</ownModel>, což nespotřebuje kredity vaší organizace."
+    ]
+  }
+}

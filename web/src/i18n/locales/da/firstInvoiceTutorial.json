@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du opsætter en VVS-virksomhed, Kettle Lane Plumbing, fakturerer Marigold Café £120 for udskiftning af en vandhane, sender PDF'en i mail og registrerer betalingen. Til sidst har du en udstedt faktura med betalingen fordelt til den.",
+      "Eksemplet er en britisk enkeltmandsvirksomhed, der ikke er momsregistreret, og en kunde i Storbritannien. Hvis din virksomhed er momsregistreret, eller din kunde er i udlandet, skal du læse <countryRules>hvad landereglerne dækker</countryRules>, før du begynder. Britisk moms med standardsats kræver en politik for momstidspunkt, som Økonomi endnu ikke kan registrere. Økonomi kontrollerer det, du indtaster; det giver ikke momsrådgivning, så svar med det, der er rigtigt for din virksomhed."
+    ],
+    "items": [
+      "Et team med Økonomi og ingen virksomhedsenhed endnu. Økonomi afprøves med et begrænset antal teams.",
+      "Tilladelse fra en platformsadministrator, givet under Adgangsregler, til at administrere virksomhedsenheder, udstedere, fakturaudkast, fakturaer og modtagne betalinger. En teamejer eller -administrator har ikke disse som standard. Se <access>hvem der kan bruge regnskabet</access>.",
+      "En <businesses>virksomhedspost</businesses> for Marigold Café og en <contacts>personpost</contacts> for din kontakt der, med en mailadresse, i <strong>Clients</strong>.",
+      "En <mailboxes>postkasse delt med teamet</mailboxes> i <strong>Mail</strong>.",
+      "En kunde, der har accepteret at modtage fakturaer i mail. Økonomi spørger og udsteder ellers ikke denne faktura.",
+      "Tid til at sende fakturaen på den dag, du dater den. Økonomi tæller den dag i UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Opsæt din virksomhed",
+    "steps": [
+      "Åbn <strong>Økonomi</strong>. Læs <terms>vilkårene for Økonomi</terms> til bunds, sæt kryds ved alle fire erklæringer, og vælg <strong>Accepter og fortsæt</strong>. Hvis du har accepteret dem før, åbner Økonomi med det samme.",
+      "Åbn <strong>Admin</strong> › <strong>Finansindstillinger</strong> › <strong>Virksomhedsenheder</strong> og vælg <strong>Tilføj virksomhedsenhed</strong>. Indtast <strong>Kettle Lane Plumbing</strong> som <strong>Enhedens navn</strong>, vælg <strong>Storbritannien</strong> under <strong>Land</strong> og <strong>Enkeltmandsvirksomhed</strong> under <strong>Enhedstype</strong>, og vælg derefter <strong>Gem enhed</strong>. Virksomheden vises på listen.",
+      "Åbn <strong>Admin</strong> › <strong>Finansindstillinger</strong> › <strong>Udsteder og nummerering</strong> og vælg <strong>Udfyld fra virksomhedsenhed</strong>. Under <strong>Virksomhedsoplysninger</strong> tilføjer du <strong>Adresselinje 1</strong>, <strong>By</strong>, <strong>Postnummer</strong> og <strong>Udstederens kontaktoplysninger</strong>. Under <strong>Moms og regler</strong> kontrollerer du, at <strong>Momsregistrering</strong> siger <strong>Ikke momsregistreret</strong>, skriver den dato, det har været sandt fra, i <strong>Momsstatus gyldig fra</strong>, og vælger <strong>Ingen slutdato</strong>. Under <strong>Udseende og logo</strong> skriver du din konto under <strong>Bank- og betalingsoplysninger</strong>, derefter <strong>14</strong> i <strong>Standard forfaldsdage</strong> og <strong>Betaling forfalder inden for 14 dage</strong> i <strong>Standard betalingsbetingelser</strong>. Vælg <strong>Gem udstederoplysninger</strong>. Nessie viser <strong>Registreret af Økonomi.</strong>",
+      "På fanen <strong>Nummerering</strong> vælger du <strong>Faktura</strong> som <strong>Dokumenttype</strong>, skriver <strong>INV-</strong> i <strong>Nummerpræfiks</strong> og <strong>1</strong> i <strong>Første nummer</strong> og vælger derefter <strong>Opret nummerserie</strong>. Serien vises på listen."
+    ]
+  },
+  "draft": {
+    "title": "2. Udarbejd fakturaen",
+    "steps": [
+      "Åbn <strong>Økonomi</strong> › <strong>Fakturaer</strong> og vælg <strong>Ny faktura</strong>. På fanen <strong>Parter</strong> vælger du <strong>Vælg hvem der faktureres</strong>, vælger Marigold Café og vælger <strong>Kopiér det nuværende navn til dette udkast</strong>. Udfyld <strong>Adresselinje 1</strong>, <strong>By</strong>, <strong>Postnummer</strong> og <strong>Landekode</strong> (<strong>GB</strong>). Vælg derefter <strong>Vælg kontakt for levering</strong>, vælg din kontakt, og vælg knappen <strong>Brug</strong>, der viser deres mailadresse.",
+      "På fanen <strong>Dokument</strong> kontrollerer du, at valutaen er <strong>GBP</strong>, at den planlagte udstedelsesdato er i dag, at forfaldsdatoen er 14 dage senere, og at betalingsbetingelserne er udfyldt. På fanen <strong>Lines</strong> vælger du <strong>Tilføj linje</strong> og skriver <strong>Udskift køkkenhanen</strong>, antal <strong>1</strong>, enhedspris <strong>120.00</strong> og rabat <strong>0</strong>. Vælg <strong>Ingen momsberegning</strong>."
+    ],
+    "after": [
+      "Der er ingen Gem-knap. Udkastet gemmes af sig selv, når de påkrævede felter er gyldige, og beskeden over det siger så <strong>Gemt i Økonomi.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Udsted og send",
+    "text": [
+      "Udstedelse har egne kontroller. Nummeret reserveres først, og fakturaen tæller som udstedt, når Økonomi har en registrering af, at du sendte den på dens udstedelsesdato."
+    ],
+    "steps": [
+      "Vælg <strong>Gennemgå gemt faktura</strong>. Vælg din <strong>Nummerserie</strong>, og besvar spørgsmålene, og lad de valgfrie stå tomme: begge lande <strong>Storbritannien (GB)</strong>, modtagertype <strong>Virksomhed</strong>, type af levering <strong>Ydelser</strong>, leveringsstatus <strong>Afsluttet</strong>, rabatbehandling <strong>Ingen</strong>, tidligere betaling <strong>Nej</strong> og i dag som <strong>Leveringsdato</strong>. Vælg <strong>Næste</strong>: momsbehandling <strong>Indenlandsk, ikke momsregistreret</strong>, status for momsnummer <strong>Ikke tildelt</strong> (caféen i dette eksempel har ingen), grundlag for forfaldsdato <strong>Aftalt dato</strong>, aftale om elektronisk dokument <strong>Ja</strong> og i dag som <strong>Planlagt dato for kundens tilgængelighed</strong>. Vælg <strong>Næste</strong>, indtast <strong>Regnskabsperiodens slutdato</strong> for din nuværende periode og <strong>Nej</strong> for en juridisk tilbageholdelse, og vælg derefter <strong>Kontrollér disse oplysninger</strong>.",
+      "Vælg <strong>Forbered nummereret dokument</strong>, og derefter <strong>Åbn nummereret forberedelse</strong>. Vælg <strong>Download fast PDF</strong> og kontrollér den. Siden siger, at nummeret er reserveret, og at udstedelsen afventer.",
+      "Vælg <strong>Send PDF'en i mail</strong>, vælg din teampostkasse, vælg <strong>Gennemgå mail</strong> og derefter <strong>Send mail</strong>. Nessie siger, at mailserveren har accepteret mailen, og at Økonomi har gemt afsendelsen. Hvis den i stedet tilbyder <strong>Registrér afsendelse</strong>, så vælg den.",
+      "Vælg <strong>Afslut udstedelse</strong>, og derefter <strong>Bekræft udstedelse</strong>. Vælg <strong>Åbn udstedt dokument</strong>. Fakturaen vises nu under <strong>Alle udstedte</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Registrér betalingen",
+    "text": [
+      "Gør dette, når de £120 når din bank. Registreringen flytter ikke penge."
+    ],
+    "steps": [
+      "Åbn <strong>Økonomi</strong> › <strong>Modtagne betalinger</strong> og vælg <strong>Registrér modtagne penge</strong>. Vælg Marigold Café med <strong>Vælg debitor</strong>, indtast <strong>Marigold Café</strong> under <strong>Hvem betalte faktisk</strong>, derefter <strong>120.00</strong>, <strong>GBP</strong> og den dato, pengene kom ind. Vælg <strong>Vælg bilag</strong>, skriv referencen fra din kontoudskrift, vælg <strong>Brug denne reference</strong>, og derefter <strong>Gennemgå postering</strong> og <strong>Bekræft postering</strong>.",
+      "Vælg <strong>Åbn betaling</strong>, og derefter <strong>Fordel til en faktura</strong>. Vælg din faktura, indtast <strong>120.00</strong> og datoen, lad den omtvistede del stå tom, og vælg derefter <strong>Gennemgå postering</strong> og <strong>Bekræft postering</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Betalingen viser intet tilbage under <strong>Til rådighed for fordeling eller refusion</strong>, og din faktura står på listen under <strong>Økonomi</strong> › <strong>Fakturaer</strong> › <strong>Alle udstedte</strong>."
+    ],
+    "items": [
+      "Hvis oplysningerne afvises, eller udstedelse ikke er tilgængelig, skal du kontrollere, at udstedelsesdatoen, leveringsdatoen og den planlagte tilgængelighedsdato er i dag, at begge adresser er fuldstændige, og at datoerne for momsstatus er udfyldt. Kontrollér derefter dine <access>tilladelser</access>. Mere under <issue>forberedelse og udstedelse</issue>.",
+      "Hvis <strong>Send PDF'en i mail</strong> mangler eller er blokeret, skal du først downloade den faste PDF, kontrollere at udkastet havde en leveringskontakt med mailadresse, og at teamet har en delt postkasse, og sende på udstedelsesdatoen. Se <email>afsendelse af PDF'en i mail</email>."
+    ]
+  },
+  "next": {
+    "title": "Næste skridt",
+    "items": [
+      "<credits>Krediter eller annuller en faktura</credits>, hvis noget på den var forkert.",
+      "<overdue>Se, hvad der skal betales, og hvad der er forsinket</overdue>.",
+      "<booksTutorial>Før en kassebog, og afstem den med banken</booksTutorial>."
+    ]
+  }
+}

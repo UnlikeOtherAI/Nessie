@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "你将要做的事",
+    "text": [
+      "在你的网站上放置一个聊天气泡，让智能体根据你自己的笔记回答访客，然后由你接管对话并亲自回复。你将拥有一个可正常运行的频道，其消息会进入客户收件箱。示例中的咖啡馆名为 Juniper Café。"
+    ],
+    "items": [
+      "一个你可以编辑的网站，或一位可以将一行代码粘贴到其中的人。",
+      "文档中的一个空间，其<strong>可见性</strong>设为<strong>组织</strong>，并包含一个已发布的页面，列出你的营业时间。参见 <space>创建空间</space>和 <publish>撰写与发布</publish>。",
+      "团队中的任何成员都可以完成其余步骤。"
+    ]
+  },
+  "create": {
+    "title": "1. 创建聊天",
+    "steps": [
+      "打开<strong>客户</strong>，然后点击<strong>收件箱</strong>旁边的 <strong>+</strong>。随即打开<strong>添加频道</strong>对话框。",
+      "在<strong>网站聊天</strong>上点击<strong>添加网站聊天</strong>。一份简短的表单会替换频道列表。",
+      "将其命名为<strong>Juniper Café 网站</strong>，在<strong>这是哪个网站的聊天？</strong>下输入你网站的地址，然后点击<strong>创建</strong>。请完全按访客看到的样子输入地址，不要加 https://，因为 www.juniper.example 和 juniper.example 会被视为两个网站。聊天的设计页面会随即打开并显示预览。"
+    ]
+  },
+  "agent": {
+    "title": "2. 让智能体回复",
+    "text": [
+      "Nessie 内置了一个 Support 智能体。它只根据你提供的文件夹作答，并在答案不在其中时把聊天转交给你的团队。"
+    ],
+    "steps": [
+      "在<strong>由谁回复</strong>下，点击<strong>让 Support 自动回复</strong>。Support 会出现在<strong>智能体</strong>下，角色为<strong>自动回复</strong>。",
+      "在<strong>答复来自以下文件夹</strong>下，在<strong>添加文件夹</strong>中选择你的空间。其名称会显示在列表上方。"
+    ]
+  },
+  "install": {
+    "title": "3. 放到你的网站上",
+    "steps": [
+      "在<strong>放到你的网站上</strong>下，点击<strong>复制代码</strong>，将该行粘贴到网站的 body 结束标签之前，然后发布网站。负责运营网站的人可以替你完成这一步。",
+      "打开你的网站，点击聊天气泡，并发送<strong>你们周日营业吗？</strong>。Support 的回答会出现在聊天中，设计页面的状态会变为聊天已在你的网站上线。"
+    ]
+  },
+  "answer": {
+    "title": "4. 亲自回复",
+    "steps": [
+      "打开<strong>客户</strong> › <strong>收件箱</strong> › <strong>未指派</strong>，然后打开该对话。对话顶部的一行会提示自动回复已开启。",
+      "点击<strong>Take over</strong>。智能体将停止在此对话中回复。",
+      "在<strong>回复</strong>下输入<strong>是的，我们周日 9 点到 2 点营业。</strong>，然后点击<strong>发送</strong>。访客会在你网站上的聊天中看到你的消息。"
+    ],
+    "after": [
+      "要将对话交还给 Support，请点击<strong>恢复自动回复</strong>。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "访客的问题、智能体的回答以及你的回复，都在<strong>收件箱</strong>下的同一个对话中。如果缺少任何内容："
+    ],
+    "items": [
+      "<strong>网站上没有气泡。</strong><strong>妥善保管</strong>下的地址必须与网站完全一致。当页面被拒绝时，设计页面会指出它，并提供一个添加它的按钮。<website>在你的网站上放置聊天</website>中有更多信息。",
+      "<strong>Support 没有回复。</strong>设计页面的状态会说明何时没有选择文件夹，或没有智能体回复。请检查你空间中的页面是否已发布，以便 Nessie 能够搜索它。"
+    ]
+  },
+  "next": {
+    "title": "下一步",
+    "items": [
+      "<services>谁可以回复，以及智能体可以做什么</services>",
+      "<inbox>分配、解决和撰写对话</inbox>",
+      "<crm>保存写信人的记录</crm>",
+      "<outreach>向一组联系人发送一条消息</outreach>"
+    ]
+  }
+}

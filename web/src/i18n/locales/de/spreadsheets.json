@@ -30,15 +30,44 @@
         "Um die Tabelle als Liste mit festgelegten Spaltentypen zu verwenden, wählen Sie <strong>In Tabelle umwandeln</strong>. Mit <tables>In Tabellen importieren</tables> arbeiten Sie mit einer separaten Kopie der zuletzt gespeicherten Version."
       ]
     },
+    "openFile": {
+      "title": "Eine Datei öffnen, die schon in Dokumente liegt",
+      "text": [
+        "Eine .xlsx-, .csv- oder .tsv-Datei kann in Dokumente als Datei liegen statt als Spreadsheet, zum Beispiel wenn sie aus einer Unterhaltung gespeichert wurde. Dort können Sie sie lesen und, um sie zu ändern, in ein Spreadsheet umwandeln."
+      ],
+      "steps": [
+        "Öffnen Sie das Menü der Datei oder öffnen Sie die Datei.",
+        "Wählen Sie <strong>Als Spreadsheet öffnen</strong>. Nessie liest die Datei und öffnet im selben Ordner ein neues Spreadsheet."
+      ],
+      "after": [
+        "Die Originaldatei bleibt unverändert an ihrem Ort. Das unterscheidet sich vom Hochladen einer Datei von Ihrem Computer, denn dabei entsteht sofort ein Spreadsheet. Um für einen Ordner eine Datei auszuwählen, klicken Sie mit der rechten Maustaste auf einen freien Bereich des Ordners und wählen <strong>Aus einer .xlsx-, .csv- oder .tsv-Datei</strong>.",
+        "Sie müssen den Ordner bearbeiten dürfen. Bei einer alten .xls-Datei ist die Option ausgegraut: Speichern Sie sie als .xlsx und laden Sie diese Datei hoch."
+      ]
+    },
     "edit": {
       "title": "Im Raster arbeiten",
       "items": [
         "<strong>Formeln und Formatierung.</strong> Formeln, Zahlenformate, Schriften, Farben, Rahmen, fixierte Zeilen und Spalten sowie mehrere Blätter in einem Spreadsheet funktionieren alle. <strong>Format</strong> zeigt oder verbirgt die Format-Werkzeugleiste.",
         "<strong>Sortieren.</strong> Wählen Sie einen Bereich und drücken Sie <strong>Sortieren…</strong>. Sortieren Sie nach einer oder mehreren Spalten und setzen Sie den Haken bei <strong>Daten haben eine Kopfzeile</strong>, damit die Überschriften oben bleiben.",
-        "<strong>Filtern.</strong> <strong>Filter</strong> fügt jeder Spalte einen Filter hinzu. Filtern Sie nach den Werten, die Sie ankreuzen, oder nach einer Bedingung wie <strong>Größer als</strong> oder <strong>Text enthält</strong>. Die Leiste über dem Raster listet die verwendeten Filter auf; <strong>Alle löschen</strong> entfernt sie.",
+        "<strong>Filter.</strong> <strong>Filter</strong> fügt jeder Spalte einen Filter hinzu. Filtern Sie nach den Werten, die Sie anhaken, oder nach einer Bedingung wie <strong>Größer als</strong> oder <strong>Text enthält</strong>. Die Leiste über dem Raster zeigt die aktiven Filter; <strong>Alles löschen</strong> entfernt sie. Nachdem sich Werte geändert haben, prüft <strong>Erneut anwenden</strong> die Zeilen noch einmal anhand der Filter.",
         "<strong>Suchen &amp; ersetzen.</strong> Durchsuchen Sie dieses Blatt, alle Blätter oder einen Bereich, mit Optionen für Groß-/Kleinschreibung, ganze Zellen, die Suche in Formeln oder reguläre Ausdrücke.",
         "<strong>Vollbild.</strong> Füllt das Fenster mit dem Raster.",
         "<strong>Auf Telefon oder Tablet.</strong> In den Apps tippen Sie auf eine Zelle, um sie auszuwählen, und noch einmal, um sie zu bearbeiten. Ziehen Sie an den runden Griffen, um einen Bereich auszuwählen, oder tippen Sie auf eine Überschrift für eine ganze Zeile oder Spalte. Während Sie eine Formel schreiben, fügt ein Tipp auf eine Zelle deren Adresse ein. Um die Breite einer Spalte zu ändern, wählen Sie die Spalte aus und ziehen am Griff in ihrer Überschrift."
+      ]
+    },
+    "formulas": {
+      "title": "Formeln und mehrere Blätter verwenden",
+      "text": [
+        "Geben Sie eine Formel in eine Zelle oder in die Formelleiste über dem Raster ein, beginnend mit =. Sie kann sich auf Zellen auf anderen Blättern beziehen."
+      ],
+      "items": [
+        "<strong>Im Browser.</strong> Die Reiter unten sind die Blätter. Mit der Plus-Schaltfläche fügen Sie ein Blatt hinzu, und mit einem Doppelklick auf einen Reiter benennen Sie es um.",
+        "Klicken Sie mit der rechten Maustaste auf einen Reiter oder drücken Sie seinen Pfeil, um das Blatt nach links oder rechts zu verschieben, umzubenennen, seine Farbe zu ändern, es zu duplizieren, auszublenden oder zu löschen. Das letzte sichtbare Blatt kann nicht ausgeblendet oder gelöscht werden.",
+        "Die Schaltfläche für die Blattliste neben dem Plus zeigt jedes Blatt an. Wählen Sie dort ein ausgeblendetes Blatt, um es wieder sichtbar zu machen.",
+        "<strong>In den Apps.</strong> <strong>Blätter</strong> unter dem Raster enthält <strong>Blatt hinzufügen</strong>, <strong>Umbenennen…</strong>, <strong>Duplizieren</strong>, <strong>Reiterfarbe</strong>, <strong>Nach links</strong>, <strong>Nach rechts</strong>, <strong>Ausblenden</strong>, <strong>Anzeigen</strong> und <strong>Löschen</strong>."
+      ],
+      "after": [
+        "Die Apps berechnen Formeln nicht selbst. Eine Formel, die Sie dort eingeben, bleibt so angezeigt, wie Sie sie eingegeben haben, bis Nessie das Ergebnis zurückschickt. Solange Sie offline sind, bleibt sie so."
       ]
     },
     "together": {

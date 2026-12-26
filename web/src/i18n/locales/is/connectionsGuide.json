@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Stjórnendur ákveða hvaða tengingar fyrirtækið hefur sett upp fyrir umboðsmenn sína, hvaða öpp fólk má eða verður að tengja, og hvaða tengd verkfæri umboðsmenn geta notað. Þessi síða fjallar um þessi verk. Til að tengja þjónustu fyrir sjálfan þig, sjá <connectApp>Tengja þjónustu í Öppum</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "<strong>Stjórnun</strong> → <strong>Tengingar fyrirtækis</strong>: sameiginleg pósthólf, upphafssíða vafrans og læst öpp. Aðeins eigendur og stjórnendur fyrirtækisins.",
+      "<strong>Stjórnun</strong> → <strong>Öpp</strong>: læstu appi eða krefstu þess.",
+      "<strong>Stjórnun</strong> → <strong>Ítarlegt</strong> → <strong>Verkfæraskrá</strong>: samþykktu eða slökktu á verkfærum. Aðeins eigendur og stjórnendur fyrirtækisins."
+    ]
+  },
+  "company": {
+    "title": "Sjáðu hvað fyrirtækið hefur tengt",
+    "text": [
+      "Undir <strong>Reikningar</strong> sýnir <strong>Tengingar fyrirtækis</strong> reikninga teymisins sem þú vinnur í og þá sem tilheyra öllu fyrirtækinu. Hver röð segir hverjum hann tilheyrir."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Tengingar fyrirtækis</strong>.",
+      "Veldu reikning til að opna síðu hans.",
+      "Notaðu <strong>Umboðsmenn með aðgang</strong> til að velja hvaða umboðsmenn mega vinna með hann, <strong>Athuga aðgang</strong> til að prófa einn umboðsmann skref fyrir skref, og <strong>Notað í</strong> til að sjá hvað myndi hætta að virka ef reikningurinn væri fjarlægður."
+    ],
+    "after": [
+      "Til að sjá tengingar annars teymis skaltu skipta yfir í það teymi. Ef tenging hættir að virka skaltu sjá <repair>Gera við eða aftengja þjónustu</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Tengdu sameiginlegt pósthólf",
+    "text": [
+      "Sameiginlegt pósthólf er eitt eins og support@ eða hello@ sem teymið notar nú þegar. Umboðsmenn lesa það og svara úr því beint; ekkert er afritað yfir í Nessie."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Tengingar fyrirtækis</strong> og finndu <strong>Sameiginleg pósthólf fyrir</strong> teymið þitt.",
+      "Settu inn vistfang pósthólfsins og haltu áfram. Nessie flettir upp stillingum póstþjónsins. Skráðu þig inn hjá þjónustuveitunni, eða settu inn lykilorðið eða forritslykilorðið sem er beðið um.",
+      "Opnaðu nýja pósthólfið á listanum og kveiktu á þeim umboðsmönnum sem mega nota það."
+    ],
+    "after": [
+      "Umboðsmaður þarf líka að hafa pósthólfsverkfærin kveikt á eigin verkfæralista. Aðgangur að pósthólfi segir hvaða pósthólf hann má nota; rofi verkfærisins segir hvort hann má nota pósthólf yfirleitt.",
+      "Netfang fyrirtækisins sem Nessie útvegar er sett upp annars staðar; sjá <emailAddresses>Netföng fyrirtækisins</emailAddresses>. Fyrir Gmail- og Drive-reikninga, sjá <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Stilltu upphafssíðu skýjavafrans",
+    "text": [
+      "Nessie útvegar skýjavafrann; enginn reikningur er tengdur. Hlutinn <strong>Vafri</strong> undir <strong>Tengingar fyrirtækis</strong> segir hvort skýjavafrar eru tengdir og, ef verð er sett, hvað mínútan kostar."
+    ],
+    "steps": [
+      "Í hlutanum <strong>Vafri</strong> skaltu finna <strong>Upphafssíða fyrir allt fyrirtækið</strong> eða upphafssíðu teymisins þíns.",
+      "Settu inn opinbert vefvistfang. Vafri opnast þar áður en umboðsmaður fer eitthvað annað. Skildu reitinn eftir tómann til að fylgja efra stigi."
+    ],
+    "after": [
+      "Vafratími er greiddur með fyrirframgreiddri inneign; sjá <billing>Inneign og reikningar</billing>. Til að nota vafra með umboðsmanni, sjá <browsers>Vafrar</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Læstu appi",
+    "text": [
+      "Meðlimir geta ekki tengt læst app sjálfir. Reikningar sem þegar eru tengdir virka áfram þar til einhver fjarlægir þá."
+    ],
+    "steps": [
+      "Opnaðu <strong>Öpp</strong>, opnaðu appið og farðu í <strong>Stjórna</strong>.",
+      "Ýttu á <strong>Læsa fyrir fyrirtækið þitt</strong> og staðfestu."
+    ],
+    "after": [
+      "Öppin sem þú hefur læst eru skráð undir <strong>Læst öpp</strong> á <strong>Tengingar fyrirtækis</strong>, þar sem þú getur opnað þau. Þeir sem reka Nessie geta líka læst appi fyrir hvert fyrirtæki sem er á því, og aðeins þeir geta aflétt þeirri læsingu.",
+      "App sem segist vera lokað fyrir fyrirtækið þitt er ekki hægt að tengja yfirleitt."
+    ]
+  },
+  "required": {
+    "title": "Krefstu þess að app sé tengt",
+    "text": [
+      "Hver og einn er beðinn um að tengja skylduapp með eigin reikningi. Eigendur og stjórnendur teymis geta krafist þess að app sé tengt fyrir teymið sitt. Eigendur og stjórnendur fyrirtækisins geta einnig krafist þess fyrir allt fyrirtækið eða fyrir verkefni."
+    ],
+    "steps": [
+      "Opnaðu <strong>Öpp</strong> og opnaðu appið.",
+      "Ef appið er þegar með reikning skaltu opna <strong>Reikninga</strong>. Annars skaltu ýta á <strong>Tengja fyrir þig</strong> og láta <strong>Hver getur notað það</strong> vera á <strong>Bara þú</strong>.",
+      "Kveiktu á <strong>Skylda fyrir allt teymið</strong>, <strong>Skylda fyrir allt fyrirtækið</strong> eða <strong>Skylda fyrir verkefni</strong>. Fyrir verkefni skaltu velja það fyrst.",
+      "Ef þú vilt skaltu breyta <strong>Forgangi</strong>. Lægri tölur eru skráðar fyrst."
+    ],
+    "after": [
+      "Rofinn er vistaður strax, hvort sem þú heldur áfram og tengir appið sjálf/ur eða ekki. Öpp sem eru innbyggð í Nessie er ekki hægt að krefjast.",
+      "Manneskja sem hefur ekki tengt skylduapp sér <strong>Aðgerðir sem krafist er</strong> þegar hún skráir sig inn eða endurhleður, með <strong>Tengja</strong> við hvert app. Hún getur lokað því og sér það aftur. Krafa verkefnis nær til meðlima þess verkefnis. Gestir eru ekki beðnir."
+    ]
+  },
+  "registry": {
+    "title": "Skoðaðu verkfæraskrána",
+    "text": [
+      "Skráin sýnir hvert verkfæri sem umboðsmaður getur fengið: þau sem Nessie fylgir, þau sem koma frá tengdum öppum og þau frá paraðri lotu."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Ítarlegt</strong> → <strong>Verkfæraskrá</strong>.",
+      "Þrengdu listann með flipunum <strong>Allt</strong>, <strong>Innbyggt</strong>, <strong>Sérsniðið</strong>, <strong>Öpp</strong> og <strong>Lota</strong>, stöðusíunni eða <strong>Leita í verkfærum</strong>.",
+      "Veldu verkfæri til að lesa hvað það gerir og hvaða umboðsmenn mega nota það."
+    ]
+  },
+  "approve": {
+    "title": "Samþykktu eða slökktu á tengdu verkfæri",
+    "text": [
+      "Verkfæri úr appi sem er tengt fyrir teymi, verkefni eða fyrirtæki bíður yfirferðar áður en umboðsmaður getur kallað á það. Ef appið breytir síðar því sem verkfæri gerir bíður það aftur. Innbyggð verkfæri eru ekki yfirfarin hér."
+    ],
+    "steps": [
+      "Í skránni skaltu velja <strong>Bíður yfirferðar</strong> í stöðusíunni.",
+      "Opnaðu verkfæri, lestu hvað það gerir og ýttu á <strong>Samþykkja</strong> eða <strong>Slökkva</strong>.",
+      "Til að ákveða nokkur í einu skaltu haka við þau á listanum, ýta á <strong>Yfirfara valin verkfæri</strong> og síðan á <strong>Samþykkja valin</strong> eða <strong>Slökkva á völdum</strong>."
+    ],
+    "after": [
+      "Athugaðu hvað hvert verkfæri gerir áður en þú samþykkir það. Sum geta breytt eða eytt gögnum. Enginn umboðsmaður getur kallað á óvirkt verkfæri. Flipinn <strong>Stjórna</strong> í appi býður líka upp á yfirferð á nýrri getu þess."
+    ]
+  },
+  "agents": {
+    "title": "Veldu hvaða umboðsmenn fá verkfæri",
+    "text": [
+      "Að samþykkja verkfæri gefur það ekki alltaf umboðsmanni. Það sem þú gerir næst fer eftir því hvað síða verkfærisins segir undir <strong>Aðgangur umboðsmanns</strong>."
+    ],
+    "items": [
+      "Ef verkfærið er slökkt sjálfgefið skaltu kveikja á línu hvers umboðsmanns sem á að hafa það. Að slökkva á línu tekur aðeins þá heimild í burtu.",
+      "Annars skaltu velja verkfærið á síðu hvers umboðsmanns með hinum verkfærum hans. Sjá <agentAccess>Veita umboðsmanni aðgang</agentAccess>."
+    ],
+    "after": [
+      "Síða appsins sýnir hver getur notað það undir <strong>Umboðsmenn með aðgang</strong>. Persónulegi aðstoðarmaðurinn hefur alltaf öll innbyggð verkfæri sem hann má nota."
+    ]
+  },
+  "overrides": {
+    "title": "Sjáðu hvað teymi stillir fyrir sig",
+    "text": [
+      "Opnaðu <strong>Stjórnun</strong> → <strong>Teymi</strong>, opnaðu teymið og veldu <strong>Yfirskriftir</strong>. Þar sjást gildin sem gilda fyrir teymið, þar á meðal <strong>Tengd pósthólf</strong>, <strong>Aðgangur að vafra</strong> og <strong>Forsíða</strong>. Hver röð opnar síðuna þar sem stillingin er breytt. Flipinn er aðeins útfylltur fyrir það teymi sem þú vinnur í. Sjá <teams>Teymi og fyrirtækið þitt</teams>."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Bíður yfirferðar",
+        "meaning": "Verkfærið bíður eftir stjórnanda. Enginn umboðsmaður getur kallað á það enn."
+      },
+      {
+        "term": "Virk",
+        "meaning": "Verkfærið er samþykkt eða fylgir Nessie. Umboðsmaður sem hefur fengið það getur kallað á það."
+      },
+      {
+        "term": "Óvirkt",
+        "meaning": "Enginn umboðsmaður getur kallað á verkfærið."
+      },
+      {
+        "term": "Læst",
+        "meaning": "Meðlimir geta ekki tengt appið sjálfir. Núverandi reikningar virka áfram."
+      },
+      {
+        "term": "Skylda",
+        "meaning": "Hver manneskja sem krafan nær til er beðin um að tengja sinn eigin reikning."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Tengingar fyrirtækis eru það sem fyrirtækið hefur skráð sig inn á. Öpp er skráin yfir þjónustur sem hægt er að tengja.",
+      "Tengingar annars teymis sjást ekki fyrr en þú skiptir yfir í það.",
+      "Að krefjast þess að app sé tengt tengir það ekki fyrir neinn: hver og einn skráir sig inn með eigin reikningi."
+    ]
+  }
+}

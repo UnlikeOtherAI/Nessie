@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Deixaràs que l’agent d’una cafeteria escrigui un correu a un client que només surt quan tu ho diguis: n’aprovaràs un, en rebutjaràs un altre i trobaràs les dues decisions. Nessie et pregunta abans de cada correu que un agent escriu des de la seva pròpia adreça. Tu actives aquesta capacitat, i no hi ha cap configuració d’aprovació separada per triar."
+    ],
+    "items": [
+      "Tenir un agent que hagis creat. Aquest tutorial fa servir Menu writer de <firstAgent>Crea el teu primer agent</firstAgent>.",
+      "El correu ha d’estar configurat al teu Nessie. Si no ho està, la <email>configuració de correu</email> de l’agent diu <strong>El correu encara no està disponible aquí.</strong>",
+      "Ser propietari o administrador de l’organització per llegir el registre d’auditoria de l’últim pas. Consulta <roles>els nivells d’accés</roles>.",
+      "Tenir una adreça de correu pròpia per fer de client."
+    ]
+  },
+  "allow": {
+    "title": "1. Deixa que l’agent escrigui correus",
+    "steps": [
+      "Obre <strong>Admin</strong>, després <strong>Agents</strong>, tria <strong>Compartits</strong> i selecciona Menu writer. Tria <strong>Avançat</strong>, després <strong>Accés</strong>, i ves a <strong>Correu electrònic</strong>. Veus l’adreça de correu de l’agent.",
+      "Activa <strong>Rep correus</strong>. Ara les persones del teu equip poden escriure a l’agent, i el següent interruptor queda disponible.",
+      "Activa <strong>Pot escriure correus perquè els enviïs tu</strong>. Sota hi llegeixes <strong>Tu prems Envia a cadascun.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Demana un correu i aprova’l",
+    "steps": [
+      "A la part superior de la pàgina de l’agent, prem <strong>Obre la conversa</strong>. Envia això, posant la teva adreça on diu [your address]: «Envia un correu a [your address] amb l’assumpte La teva comanda de càtering. Digues que lliurarem 20 dinars el divendres a les 12:00, i signa’l com a la cafeteria.»",
+      "Espera la targeta amb el títol <strong>Correu per enviar</strong>. Llegeix a qui va, l’assumpte i el missatge. Encara no s’ha enviat res.",
+      "Prem <strong>Envia el correu</strong>. La targeta es tanca, Menu writer continua i el correu va a la teva adreça."
+    ],
+    "after": [
+      "Una targeta que ningú respon caduca al cap de 30 minuts, i no s’envia res."
+    ]
+  },
+  "decline": {
+    "title": "3. Rebutja’n una",
+    "steps": [
+      "A la mateixa conversa, envia: «Envia de nou un correu a la mateixa adreça per dir que a partir d’ara l’enviament és gratuït.» Apareix una nova targeta <strong>Correu per enviar</strong>.",
+      "Prem <strong>Cancel·la</strong>. La targeta es tanca i el correu no s’envia. Per obtenir un missatge diferent, digues a Menu writer què cal canviar."
+    ]
+  },
+  "history": {
+    "title": "4. Troba les teves decisions",
+    "text": [
+      "La targeta no es queda a la conversa després que hi responguis. El registre d’auditoria en guarda el registre."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong>, després <strong>Seguretat</strong>, després <strong>Registre d’auditoria</strong>. Això requereix ser propietari o administrador de l’organització.",
+      "Busca les entrades <strong>Aprovació aprovada</strong> i <strong>Aprovació rebutjada</strong>. Pots reduir la llista amb <strong>Concepte</strong>. Prem una entrada per veure qui va decidir i quan."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "Has acabat quan el primer correu és a la teva safata d’entrada, el segon no arriba mai i el registre d’auditoria mostra les dues decisions. Si no apareix cap targeta, revisa això."
+    ],
+    "items": [
+      "L’agent diu que no pot enviar correus. Comprova que <strong>Rep correus</strong> i <strong>Pot escriure correus perquè els enviïs tu</strong> estan activats. Consulta <email>la seva adreça de correu</email>.",
+      "No has creat tu l’agent. La targeta l’ha de respondre el propietari de l’agent. Consulta <ownership>qui pot canviar un agent</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Què ve després",
+    "items": [
+      "<cards>Respon al que demana un agent</cards>, incloses altres tipus de targeta.",
+      "<audit>Cerca al registre d’auditoria</audit>.",
+      "<customer>Respon els clients des d’una sola safata d’entrada</customer>."
+    ]
+  }
+}

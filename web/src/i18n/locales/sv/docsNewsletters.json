@@ -21,7 +21,7 @@
       "En teampostlåda att skicka från, ansluten under <strong>Admin</strong> › <strong>E-postadresser</strong>. Svar går tillbaka dit.",
       "En kontaktlista i det valda teamet. Se <lists>Kontakter och CRM</lists>. Kontrollera att du kan läsa mottagarna och skicka från brevlådan innan du schemalägger en kampanj.",
       "Din postadress under <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> › <strong>Utskick</strong>. Den skrivs ut i sidfoten på varje e-postmeddelande.",
-      "Du kan också hantera avsändaradresser direkt i inställningarna för nyhetsbrevet.",
+      "Du kan också hantera avsändaradresser under <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong>, under <strong>Skickas</strong>.",
       "Om ingen avsändare är tillgänglig kan du ansluta en brevlåda från utkastet eller registreringsformuläret."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Gå till <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Kampanjer</strong> och tryck på <strong>Ny kampanj</strong>.",
       "Ge den ett <strong>Namn</strong> för ditt team, välj vem du ska <strong>Skicka till</strong>, och under <strong>Börja från</strong> väljer du en design, en layout, en av dina mallar eller en tidigare kampanj. Tryck på <strong>Skapa kampanj</strong>.",
-      "Kampanjsidan listar vad som fortfarande behövs under <strong>Kontrollera före utskick</strong>. Välj <strong>Från</strong>-adressen och skriv <strong>Ämnesraden</strong> och <strong>Förhandsvisningstexten</strong>.",
+      "Kampanjsidan listar det som fortfarande behövs under <strong>Kontrollera före utskick</strong>. Välj adressen <strong>Från</strong>, fyll i avsändarens <strong>Namn</strong> bredvid den, och skriv <strong>Ämne</strong> och <strong>Förhandsvisningstext</strong>. <strong>Skicka…</strong> är otillgänglig tills namnet är ifyllt.",
       "Tryck på <strong>Skriv e-postmeddelandet</strong>. Redigeraren öppnas.",
       "Lägg till block från listan till vänster och ställ in typsnitt och färger under <strong>E-poststil</strong>. Den sparas allteftersom. Tryck på <strong>Klar</strong> för att gå tillbaka.",
       "Tryck på <strong>Skicka ett test till min inkorg</strong> och läs det så som en mottagare kommer att göra.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Ta emot meddelanden med ett kontaktformulär",
-    "steps": [
-      "Gå till <strong>Kontakter</strong> › <strong>Kontaktformulär</strong> och tryck på <strong>Nytt kontaktformulär</strong>.",
-      "Välj listan personer går med i och <strong>Språk</strong>, och tryck sedan på <strong>Skapa formulär</strong>.",
-      "På fliken <strong>Formulär</strong> ställer du in <strong>Fälten</strong> — e-post, namn, telefon, meddelande, val, kryssrutor — och under <strong>Berätta för den här postlådan</strong> väljer du vem som får ett mejl för varje meddelande.",
-      "Kopiera koden från <strong>Lägg till på din webbplats</strong>, eller dela länken."
-    ],
-    "after": [
-      "Varje meddelande sparas på fliken <strong>Meddelanden</strong>, och personen matchas mot en post i ditt CRM eller läggs till som en ny. Kryssrutan för marknadsföring krävs aldrig. Den som kryssar i den får ett bekräftelsemejl, och kampanjer når dem först efter att de bekräftat."
+    "text": [
+      "Ett kontaktformulär läggs på din webbplats eller fungerar som en länk. Varje meddelande sparas, dess avsändare läggs till i ditt CRM och formulärets lista, och en teambrevlåda kan underrättas. Hitta formulären under <strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktformulär</strong>. <contactForms>Kontaktformulär</contactForms> förklarar hur du bygger ett, lägger det på din webbplats och läser dess meddelanden."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Vem som helst i teamet kan skriva och skicka till teamets listor, från en postlåda de får skicka från.",
       "Dina bilder kommer från en mapp i Dokument, som du väljer under <strong>Inställningar</strong> › <strong>Bilder</strong>. Nessies lagerbilder behöver ingen mapp.",
       "Knappar, länkar, sidfoten och text på ett färgat band eller kort får en färg som syns mot det som finns bakom, om du inte väljer en färg själv.",
-      "För att stoppa robotar från dina formulär, lägg till Cloudflare Turnstile eller hCaptcha under <strong>Inställningar</strong> › <strong>Skydd mot skräppost</strong>."
+      "För att lägga till en bottkontroll från din egen leverantör i dina formulär, se <strong>Skydd mot skräppost</strong> under <strong>Inställningar</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Ställ in inställningarna för nyhetsbrev",
+    "text": [
+      "Öppna <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong>. Inställningarna gäller för det valda teamet. Aviseringar om nya prenumeranter väljer du själv."
+    ],
+    "items": [
+      "<strong>Skickas</strong>: under <strong>Adresser att skicka från</strong> ser du de teambrevlådor du kan skicka från, eller ansluter en. Ange din <strong>Postadress</strong>. Den skrivs ut i sidfoten på varje e-post, som lagen kräver.",
+      "<strong>Bilder</strong>: tryck på <strong>Välj en mapp</strong>, välj en mapp i Dokument och tryck på <strong>Använd den här mappen</strong>. Uppladdningar från redigeraren hamnar där också.",
+      "<strong>Skydd mot skräppost</strong>: formulären har redan inbyggt skydd. För att lägga till Cloudflare Turnstile eller hCaptcha, välj en <strong>Utmaningsleverantör</strong>, ange <strong>Webbplatsnyckel</strong> och <strong>Hemlig nyckel</strong> från ditt eget konto och tryck på <strong>Spara skydd</strong>. Den hemliga nyckeln visas aldrig igen. För Turnstile, lägg till varje webbplats där formuläret finns under widgetens värdnamn. Slå sedan på <strong>Hanterad utmaning</strong> under <strong>Skydd</strong> på varje anmälningsformulär som ska fråga efter den."
+    ],
+    "after": [
+      "Länken för att avsluta prenumerationen i ett e-postmeddelande öppnar en sida där läsaren väljer <strong>Den här utskicklistan</strong> eller alla nyhetsbrev från ditt team, kan ange varför, och trycker på <strong>Avsluta prenumeration</strong>. Det gäller direkt. Sidan erbjuder sedan <strong>Prenumerera igen</strong> ifall det var ett misstag."
     ]
   }
 }

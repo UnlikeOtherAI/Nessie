@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan menulis tiket untuk perubahan kecil pada situs web sebuah kafe, meminta agen memulai sesi pengodean untuknya di komputer Anda, dan meninjau pull request yang kembali. Anda memulai sesinya sendiri dari kanal proyek, sehingga Anda melihat setiap bagian sebelum membiarkan agen mengerjakan tiket tanpa pengawasan."
+    ],
+    "items": [
+      "Komputer milik Anda, terhubung ke tim, dengan repositori situs web kafe di dalamnya. Lihat <computer>Hubungkan Komputer Nessie dan biarkan agen memakainya</computer>.",
+      "<t3>T3 Code</t3> yang berjalan di komputer itu, masuk ke Claude Code atau Codex, dengan repositori ditambahkan sebagai proyek. Komputer juga harus dapat mengirim cabang (push) dan membuka pull request di GitHub atau Forgejo.",
+      "Proyek dengan papan, yang Anda anggotai dan dapat Anda sunting. Lihat <project>Rencanakan pekerjaan di papan</project>.",
+      "Agen yang dibagikan dengan tim, ditambahkan ke <channels>kanal</channels> proyek dan diizinkan di komputer Anda pada <computers>tab Agen</computers>. Tutorial ini menyebutnya <strong>CTO</strong>. Lihat <agent>Buat agen pertama Anda</agent>.",
+      "Webhook repositori yang terverifikasi di proyek. Nessie tidak akan memulai sesi T3 Code tanpanya. Menyiapkannya memerlukan pemilik atau admin organisasi dan pull request yang sudah ada dan tertaut ke tiket: ikuti <repository>Kirim ulasan GitHub atau Forgejo kembali ke sesi pengodean</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Tulis tiketnya",
+    "steps": [
+      "Buka papan proyek dan tekan <strong>Tugas baru</strong>. Jendela tiket baru terbuka.",
+      "Di <strong>Judul</strong>, ketik <strong>Tambahkan jam buka hari Minggu</strong>.",
+      "Di <strong>Deskripsi</strong>, ketik: “Tampilkan 10:00 sampai 16:00 untuk hari Minggu di halaman jam buka. Biarkan jam hari kerja seperti sekarang.”",
+      "Tekan <strong>Buat tugas</strong>. Tiket muncul di papan dengan nomor yang terdiri dari singkatan proyek Anda dan sebuah hitungan, seperti <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Mulai pekerjaan",
+    "steps": [
+      "Buka kanal proyek dan tekan tombol <strong>Jalankan di komputer</strong> di kotak pesan. Jendela dengan nama yang sama terbuka.",
+      "Di bawah <strong>Agen</strong>, pilih <strong>CTO</strong>. Di bawah <strong>Apa yang boleh dilakukannya</strong>, pilih <strong>Aplikasi lokal di komputer ini</strong>, dan di bawah <strong>Komputer</strong>, pilih <strong>Komputer pribadi</strong>.",
+      "Di <strong>Instruksi</strong>, ketik: “Baca tiket CAF-1. Mulai sesi T3 Code di repositori situs web kafe untuk membuat perubahan, jalankan tes, dan buka pull request yang menyebut CAF-1. Beri tahu saya alamat pull request-nya.” Gunakan nomor tiket Anda sendiri.",
+      "Tekan <strong>Mulai eksekusi komputer</strong>. Instruksi Anda muncul di kanal, dan agen menjawab setelah sesinya dimulai."
+    ]
+  },
+  "follow": {
+    "title": "3. Ikuti sesi pengodean",
+    "steps": [
+      "Buka <strong>Dev</strong> di bilah sisi dan tekan <strong>T3 Sessions</strong> di menunya. Sesi baru tercantum, dinamai menurut proyek dan pekerjaannya.",
+      "Buka sesinya. Anda melihat instruksi yang diterimanya, apa yang ditulis agen pengodean, dan setiap alat yang dijalankannya. Tunggu sampai ia melaporkan pull request-nya."
+    ],
+    "after": [
+      "Jika sesi meminta persetujuan atau rahasia, buka di T3 Code dan jawab di sana. Untuk memberi instruksi tambahan, ketik di kolom pesan dan tekan <strong>Kirim</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Tinjau pull request",
+    "steps": [
+      "Buka pull request di alamat yang diberikan agen atau sesi, di GitHub atau Forgejo. Baca berkas yang berubah dan hasil pemeriksaannya.",
+      "Jika ada yang perlu diubah, kirim pesan ke sesi yang menjelaskan apa, lalu tunggu sampai ia mengirim ulang. Setelah Anda puas, setujui dan gabungkan pull request.",
+      "Buka tiket di papan, tempel alamat pull request ke kotak komentar dan tekan <strong>Kirim</strong>. Lalu seret tiket ke <strong>Selesai</strong>."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Berhasil jika pull request yang digabungkan menampilkan jam hari Minggu dan menyebut tiket Anda, dan tiket berada di <strong>Selesai</strong>."
+    ],
+    "items": [
+      "Agen mengatakan untuk memverifikasi dan mengaktifkan webhook repositori. Webhook dari daftar di bagian atas hilang atau dijeda: ikuti <repository>langkah webhook</repository> dan pilih <strong>Lanjutkan</strong> pada pemicu.",
+      "Agen mengatakan T3 Code tidak berjalan atau tidak dapat menemukan salinan kerja. Buka T3 Code di komputer, pastikan repositorinya salah satu proyeknya, lalu tekan <strong>Jalankan di komputer</strong> lagi."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<devTickets>Ikuti pekerjaan tiket di Dev</devTickets>.",
+      "<unattended>Biarkan agen mengerjakan tiket saat Anda pergi</unattended>.",
+      "<factory>Siapkan alur kerja dengan tinjauan independen</factory>."
+    ]
+  }
+}

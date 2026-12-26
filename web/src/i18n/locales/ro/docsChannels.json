@@ -2,7 +2,7 @@
   "purpose": {
     "title": "La ce servește",
     "text": [
-      "Un canal este o adresă la care vă scriu clienții: un balon de chat pe site-ul dvs., pagina dvs. de Facebook sau contul de Instagram, o adresă de e-mail, un număr de telefon mobil sau un număr WhatsApp Business. Îl conectați o singură dată, pentru dvs. sau pentru echipă, iar mesajele lui ajung în căsuța de intrare Clienți, unde dvs., echipa dvs. și agenții pe care îi puneți pe canal le răspund."
+      "Un canal este o adresă la care scriu clienții dvs.: o bulă de chat pe site-ul dvs., pagina dvs. de Facebook sau contul de Instagram, o adresă de e-mail, un număr de telefon mobil, un număr WhatsApp Business sau, pe un server configurat pentru asta, Apple Messages for Business. Îl conectați o dată, iar mesajele lui ajung în Mesajele primite din Clienți, unde le răspundeți dvs., echipa dvs. și agenții pe care îi puneți pe canal."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clienți</strong> › <strong>Canale</strong> listează fiecare canal, cu <strong>Adăugați canal</strong> în partea de sus.",
       "În meniul Clienți, fiecare canal are propriul rând sub <strong>Căsuța de intrare</strong> › <strong>Conturi</strong>, iar canalele dvs. personale sunt marcate cu <strong>Doar dvs.</strong> Semnul + de lângă <strong>Căsuța de intrare</strong> deschide și <strong>Adăugați canal</strong>.",
-      "Numerele de telefon mobil se află sub <strong>Admin</strong> › <strong>Numere de telefon</strong>, iar adresele de e-mail comune sub <strong>Admin</strong> › <strong>Adrese de e-mail</strong>. Deschideți propria adresă din lista de adrese de e-mail pentru a-i gestiona setările. Doar proprietarii și administratorii organizației pot gestiona adresele de e-mail ale echipei și numerele de telefon."
+      "Numerele de telefon mobil sunt sub <strong>Admin</strong> › <strong>Numere de telefon</strong>, iar adresele de e-mail partajate sub <strong>Admin</strong> › <strong>Adrese de e-mail</strong>. Deschideți propria adresă din Adrese de e-mail ca să-i gestionați setările. Doar proprietarii și administratorii organizației pot gestiona adresele de e-mail și numerele de telefon ale echipei. Vedeți <phoneNumbers>Numere de telefon</phoneNumbers> și <emailAddresses>Adrese de e-mail și semnături</emailAddresses>."
     ]
   },
   "before": {
     "title": "Înainte de a începe",
     "items": [
-      "Oricine din echipă poate adăuga un chat de pe site, o adresă de e-mail, un număr de telefon mobil sau un număr WhatsApp. Facebook și Instagram necesită un proprietar sau administrator al organizației.",
+      "Oricine din echipă poate adăuga un chat pe site, o adresă de e-mail sau un număr WhatsApp. Facebook, Instagram și Apple Messages for Business necesită un proprietar sau administrator al organizației.",
       "Pentru Facebook și Instagram: o pagină de Facebook pe care o administrați cu sarcina Messaging și, pentru Instagram, un cont profesional legat de acea pagină.",
       "Pentru e-mail: o adresă la care vă puteți autentifica. Proprietarii și administratorii organizației pot adăuga și o cutie poștală comună a echipei, conectată sub <strong>Admin</strong> › <strong>Adrese de e-mail</strong>.",
-      "Pentru un număr de telefon mobil: un număr pe care un proprietar sau administrator al organizației l-a adăugat sub <strong>Admin</strong> › <strong>Numere de telefon</strong>, pentru dvs. sau pentru echipă.",
-      "Pentru WhatsApp: un număr WhatsApp Business pe care îl puteți verifica la autentificarea cu Meta."
+      "Pentru un număr de telefon mobil: un proprietar sau administrator al organizației îl adaugă mai întâi la <strong>Admin</strong> › <strong>Numere de telefon</strong>. Puteți adăuga propriul număr personal. Un număr al echipei poate fi adăugat de cineva care gestionează echipa sau canalul acelui număr.",
+      "Pentru WhatsApp: un număr WhatsApp Business pe care îl puteți verifica la autentificarea cu Meta.",
+      "Pentru Apple Messages for Business: o marcă aprobată de Apple, pe care cine administrează serverul dvs. Nessie a configurat-o pentru echipa dvs."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Adăugarea unui număr de telefon",
     "text": [
-      "Un proprietar sau administrator al organizației adaugă un număr sub <strong>Admin</strong> › <strong>Numere de telefon</strong> › <strong>Adăugați număr</strong>. Alegeți țara în care doriți numărul și societatea care depune cererea.",
-      "Căutați țara după nume. Fiecare rezultat afișează steagul, tipurile de numere oferite și pictograme cu etichete pentru apeluri sau SMS. Inițial apar țările care acceptă adresa actuală a firmei pentru cel puțin un tip de număr. Activați <strong>Afișați toate țările</strong> deasupra listei pentru a include țările care cer o adresă locală sau ale căror reguli încă nu au fost confirmate.",
-      "Dacă sunt disponibile numere pentru apeluri și SMS, această opțiune este preselectată. În funcție de ofertă, puteți alege și numai apeluri sau numai SMS. Apoi alegeți dintre tipurile disponibile un număr mobil, local, național sau gratuit pentru apelant.",
-      "Verificați ce adresă a societății și ce documente cere țara pentru acel tip de număr. Introduceți adresa fizică a firmei. Dacă vi se cere o dovadă a adresei, atașați-o ca fișier separat. Puteți refolosi un document de înregistrare al aceleiași firme dacă țara aleasă îl acceptă.",
-      "Înainte de aprobare, <strong>Previzualizarea numerelor</strong> arată cel mult trei exemple. Previzualizarea nu rezervă niciun număr. După aprobare, dacă este necesară, alegeți dintre toate numerele potrivite disponibile în momentul achiziției și verificați tariful lunar înainte de a confirma.",
-      "Apelurile sunt dezactivate la început. Pentru a le folosi, alegeți separat cine răspunde și autorizați taxarea apelurilor. Dacă numărul primește SMS-uri, selectați echipa și, la <strong>Unde trebuie să ajungă mesajele primite?</strong>, alegeți <strong>Căsuța de intrare Clienți</strong> sau un agent."
+      "Un proprietar sau administrator al organizației adaugă numere la <strong>Admin</strong> › <strong>Numere de telefon</strong> › <strong>Adaugă număr</strong>. <phoneNumbers>Numere de telefon</phoneNumbers> explică aplicația, verificarea identității, cine răspunde la apeluri și cât costă apelurile. Ca să citiți și să răspundeți la mesajele unui număr în Clienți, adăugați-l ca un canal:"
     ],
     "steps": [
       "În <strong>Adăugați canal</strong>, apăsați <strong>Conectați</strong> la <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Agentul le primește de fiecare dată când sosește un mesaj de la un client pe acest canal, separate de ce a scris clientul. Nu le primește nicăieri altundeva.",
       "Pot avea până la 4.000 de caractere. Goliți caseta ca să le eliminați.",
-      "Fila <strong>Acces</strong> a agentului, la <strong>Canale Clienți</strong>, listează fiecare canal pe care se află și dacă are acolo instrucțiuni."
+      "În <strong>Avansat</strong> → <strong>Acces</strong> al agentului, sub <strong>Canale Clienți</strong>, sunt listate toate canalele pe care se află și dacă are instrucțiuni acolo."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Bine de știut",
     "items": [
-      "Un număr WhatsApp conectat aici este pentru conversații. Nu este oferit pentru șabloanele Outreach de sub <strong>Trimiteți spre aprobare</strong>.",
+      "Un număr WhatsApp pe care îl conectați aici este pentru conversații. Nu poate trimite textele Outreach spre aprobare și nu poate trimite loturi de mesaje WhatsApp.",
       "Răspunsurile WhatsApp sunt disponibile timp de 24 de ore după ultimul mesaj al clientului. Pe Facebook și Instagram, verificați <strong>Replies</strong> pe pagina canalului. Afișează când oamenii din echipa dvs. pot răspunde timp de până la șapte zile.",
       "Un agent al chatului de pe site citește doar dosarele pe care le-ați ales, orice ar mai putea vedea în altă parte.",
       "Un agent trimite cel mult 8 răspunsuri automate pe oră și 30 pe zi către o singură conversație.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Dacă configurarea a fost întreruptă, deschideți numărul și selectați <strong>Finish setup</strong>. Dacă un canal existent spune că <strong>Necesită reconectare</strong>, selectați <strong>Reconnect</strong> și alegeți același număr în Meta pentru a păstra istoricul canalului.",
       "<strong>SMS.</strong> În <strong>Admin</strong> › <strong>Numere de telefon</strong>, deschideți numărul și verificați-i <strong>Detalii</strong>. Dacă configurarea mesajelor a fost întreruptă, utilizați <strong>Continuați configurarea</strong> atunci când vi se oferă. Dacă furnizorul nu a confirmat rezultatul, utilizați <strong>Check status</strong> înainte de a reîncerca. Dacă un text de echipă eșuează din lipsă de credit preplătit, adăugați credit echipei alocate înainte de a încerca din nou.",
       "<strong>Chat pe site.</strong> Deschideți pagina de design a chat-ului și bifați <strong>Show pe site-ul dvs. web</strong> sub <strong>Puneți-l pe site-ul dvs. web</strong>. Dacă este activat și vizitatorii încă nu pot vedea chatul, utilizați <strong>Copy code</strong> pentru a verifica dacă site-ul are încorporarea acestui chat. Deschideți pagina publicată și trimiteți un mesaj de testare. Verificați dacă apare în <strong>Clients</strong> › <strong>Inbox</strong> sub contul respectivului chat."
+    ]
+  },
+  "apple": {
+    "title": "Conectați Apple Messages for Business",
+    "text": [
+      "Răspundeți clienților care scriu brandului dvs. în aplicația Mesaje de la Apple. Un card pentru el apare la <strong>Adaugă canal</strong> pentru proprietarii și administratorii organizației, și doar când serverul dvs. Nessie a fost configurat pentru brandul dvs."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Clienți</strong> › <strong>Canale</strong> și apăsați <strong>Adaugă canal</strong>.",
+      "La <strong>Apple Messages for Business</strong>, apăsați <strong>Conectează</strong>."
+    ],
+    "after": [
+      "Clientul trebuie să scrie primul, de pe site-ul dvs., din aplicația dvs. sau din anunțul dvs. din Apple Maps. Răspunsurile sunt text. Dacă clientul închide conversația, nu puteți răspunde până nu scrie din nou. Trimiteți un test de pe un dispozitiv Apple real înainte să le spuneți clienților despre asta."
+    ]
+  },
+  "manage": {
+    "title": "Reordonați, redenumiți și deconectați canalele",
+    "items": [
+      "<strong>Reordonați.</strong> Sub <strong>Mesaje primite</strong> › <strong>Conturi</strong> din meniul Clienți, trageți o căsuță conectată într-un loc nou. Cu tastatura, apăsați Spațiu ca s-o ridicați, mutați-o cu tastele săgeți și apăsați Spațiu ca s-o lăsați jos, sau apăsați Escape ca să anulați. Apare când aveți mai multe.",
+      "<strong>Redenumiți.</strong> Deschideți un canal de e-mail și apăsați <strong>Editează</strong>. Numele este ce vede echipa dvs. în Clienți. Adresa nu se schimbă.",
+      "<strong>Deconectați.</strong> Deschideți canalul, apăsați <strong>Deconectează canalul</strong> și confirmați. Nessie încetează să primească și să trimită mesaje pentru el. Conversațiile deja din Mesajele primite rămân. Butonul este oferit persoanelor care pot deconecta canalul.",
+      "Ca să nu mai afișați un chat pe site, dezactivați <strong>Afișează pe site-ul dvs.</strong> pe pagina lui de design."
     ]
   }
 }

@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Hva batchjobber er til for",
+    "text": [
+      "En batchjobb går gjennom en liste én post om gangen: undersøk hvert selskap i en spreadsheet, eller oppsummer hver post i en fil. Én modell gjør samme jobb for hver post, og Nessie beholder alle resultatene.",
+      "Menyen kaller funksjonen <strong>Batchjobber</strong>. Sidene kaller hver enkelt et oppgavesett. Det er det samme."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du dem",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Batchjobber</strong> → <strong>Ny oppgavesett</strong>.",
+      "I Dokumenter åpner du en CSV-, TSV-, SQLite-, JSON- eller JSON Lines-fil, og velger deretter <strong>Flere filhandlinger</strong> → <strong>Behandle med batchjobb</strong>. For en opplastet Excel-arbeidsbok velger du <strong>Behandle rader</strong>.",
+      "Åpne et oppgavesett i listen for å se fremdriften og postene.",
+      "Telefon- og nettbrettappene har også Batchjobber under Automatisering."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Du trenger en modell som gjør arbeidet: en av organisasjonens modeller, en i din egen modellplan, eller en lokal modell på en datamaskin koblet til Nessie. Se <models>Lokale modeller</models>.",
+      "Hvis en fil skal være inndata, last den opp til <documents>Dokumenter</documents> først.",
+      "Et oppgavesett er ditt. Det hører til teamet du har valgt, og bare du kan se og kjøre det."
+    ]
+  },
+  "create": {
+    "title": "Opprett et oppgavesett",
+    "steps": [
+      "Velg <strong>Ny oppgavesett</strong>.",
+      "Gi det et <strong>Navn</strong> og et <strong>Mål</strong>.",
+      "Under <strong>Felles instruksjoner</strong> skriver du hva som skal gjøres med hver post, hvordan resultatet skal se ut, og hvordan det skal noteres at ingenting ble funnet.",
+      "Velg behandleren, inndataen, utdataen og, hvis du vil, en agent som overtar etterpå.",
+      "Velg <strong>Opprett oppgavesett</strong>. Det lagres som et <strong>Utkast</strong>; ingenting kjører før du starter det."
+    ],
+    "after": [
+      "Mens et oppgavesett er uferdig, åpner du <strong>Rediger oppgavesett</strong> på siden for å endre det. Endringer lagres etter hvert som du gjør dem. Du kan ikke redigere mens en post kjører, og inndatafilen er låst når settet har poster."
+    ]
+  },
+  "processor": {
+    "title": "Velg hvem som behandler hver post",
+    "terms": [
+      {
+        "term": "Behandlermodell",
+        "meaning": "Modellen som arbeider seg gjennom postene. En lokal modell faller aldri tilbake til en skymodell."
+      },
+      {
+        "term": "Researchverktøy",
+        "meaning": "<strong>Ingen nettsøk</strong>, eller <strong>Behandlerens konfigurerte søk</strong>. En lokal modell trenger Ollama-søk satt opp på datamaskinen sin; uten det stopper jobben, og den sier fra om det."
+      },
+      {
+        "term": "Parallelle forespørsler på tvers av oppgavesett",
+        "meaning": "Hvert oppgavesett kjører én post om gangen. Dette begrenser hvor mange oppgavesett som bruker samme behandler samtidig. Standard er 1."
+      },
+      {
+        "term": "Maksimalt antall forsøk per post",
+        "meaning": "Hvor ofte en post som feiler, prøves før settet stopper. Standard er 3, og maksimum er 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Velg inndata",
+    "text": [
+      "Velg en fil under <strong>Inndatafil</strong>, eller la det være og legg til poster selv. Settet bruker versjonen du valgte, selv om filen redigeres senere."
+    ],
+    "terms": [
+      {
+        "term": "Filformat",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON eller JSON Lines. Nessie fyller dette inn fra filen; endre det hvis det gjettet feil."
+      },
+      {
+        "term": "Regneark, Tabell og poststi",
+        "meaning": "Hvor postene ligger: <strong>Regneark</strong> i en arbeidsbok, <strong>Tabell</strong> i SQLite (påkrevd), eller <strong>Poststi</strong> i JSON. La poststi stå tom hvis filen er en liste på øverste nivå."
+      },
+      {
+        "term": "Overskriftsrad, Første rad og Siste rad",
+        "meaning": "Raden med feltnavnene, vanligvis 1, og området som skal behandles. La første og siste rad stå tomme for å behandle alt."
+      },
+      {
+        "term": "Nøkkelfelt",
+        "meaning": "Valgfritt. Et felt som identifiserer hver post, for eksempel company_id."
+      },
+      {
+        "term": "Inndatafelt",
+        "meaning": "Hvilke felt hver post får, ett per linje som <code>navn = kildefelt eller kolonnenummer</code>. La stå tomt for å ta med alle."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Legg til poster selv",
+    "steps": [
+      "Opprett oppgavesettet uten en inndatafil.",
+      "Velg <strong>Legg til post</strong> på siden mens det fortsatt er et utkast.",
+      "Skriv <strong>Instruksjoner for posten</strong>. Sett <strong>Inndatatype</strong> til Tekst eller JSON, og fyll inn <strong>Inndata</strong> hvis posten trenger det.",
+      "Hvis posten bygger på tidligere poster, velger du dem under <strong>Legg til en forutsetning</strong>. Resultatene deres sendes til denne posten.",
+      "Velg <strong>Legg til post</strong>. Postene kjøres i rekkefølgen som vises."
+    ]
+  },
+  "output": {
+    "title": "Velg hvor resultatene skal",
+    "text": [
+      "Hvert resultat lagres på oppgavesettet. <strong>Lagre resultater som</strong> avgjør om Nessie også skriver en fil."
+    ],
+    "terms": [
+      {
+        "term": "Resultater i dette oppgavesettet",
+        "meaning": "Ingen fil. Åpne hver post for å lese resultatet."
+      },
+      {
+        "term": "Filer i Dokumenter",
+        "meaning": "En <strong>Tekst</strong>- eller <strong>JSON Lines</strong>-fil i <strong>utdatamappen</strong> du velger."
+      },
+      {
+        "term": "Et nytt Excel-regneark",
+        "meaning": "En ny arbeidsbok i utdatamappen. Under <strong>Resultatkolonner</strong> skriver du én kolonne per linje som <code>kolonnenavn = resultatfelt</code>; modellen må returnere disse feltene."
+      },
+      {
+        "term": "Behold originale kolonner",
+        "meaning": "Kopierer hver rad i en Excel-inndata inn i den nye arbeidsboken og legger til en kolonne for Undersøkelsesstatus og resultatkolonnene dine. Det krever et regneark og en overskriftsrad. Andre ark, formatering og formler kopieres ikke, og filen din endres ikke."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Gi resultatene til en agent",
+    "steps": [
+      "Under <strong>Mottaker (valgfritt)</strong> velger du en <strong>Mottakeragent</strong>.",
+      "Velg <strong>Mottakersamtalen</strong> der den skal fortsette.",
+      "Skriv <strong>Mottakerinstruksjoner</strong>. Når settet er ferdig, får agenten resultatene sammen med dem."
+    ],
+    "after": [
+      "Siden for oppgavesettet viser leveransen som <strong>Ikke sendt</strong>, <strong>Venter</strong>, <strong>Levert</strong> eller <strong>Blokkert</strong>. Hvis den er blokkert, sjekker du samtalen og velger <strong>Prøv levering på nytt</strong>. De ferdige postene kjøres ikke på nytt. At agenten er i en samtale, gir ikke i seg selv agenten lov til å dele data der som de andre kanskje ikke ser."
+    ]
+  },
+  "run": {
+    "title": "Start, pause og avbryt",
+    "steps": [
+      "Velg <strong>Start behandling</strong>. En fil importeres først, og deretter kjøres postene én etter én.",
+      "Følg antallet ferdige poster. <strong>Åpne gjeldende post</strong> viser den som kjører nå, og <strong>Oppdater</strong> leser den nyeste tilstanden.",
+      "For å stoppe en stund, velg <strong>Pause oppgavesett</strong>. Gjeldende post stopper, og settet venter. <strong>Gjenoppta oppgavesett</strong> fortsetter og beholder ferdige resultater.",
+      "For å stoppe for godt, velg <strong>Avbryt oppgavesett</strong>. Et avbrutt sett kan ikke gjenopptas."
+    ],
+    "after": [
+      "Når det er ferdig, åpner <strong>Åpne lagret resultat</strong> filen, og <strong>Åpne inndatafil</strong> og <strong>Åpne mottakersamtalen</strong> tar deg til de to andre endene."
+    ]
+  },
+  "items": {
+    "title": "Prøv en post på nytt eller hopp over den",
+    "steps": [
+      "Åpne posten i tabellen <strong>Poster</strong>. Den viser status, årsak, antall forsøk, inndata og eventuelt resultat.",
+      "Hvis den feilet eller venter på en forutsetning, velger du <strong>Prøv posten på nytt</strong> eller <strong>Hopp over post</strong>. Bare den neste uferdige posten kan prøves på nytt eller hoppes over.",
+      "Etter en overhopping settes settet på pause. Velg <strong>Gjenoppta oppgavesett</strong>."
+    ],
+    "after": [
+      "Du kan redigere instruksjonene, inndataen og forutsetningene til en post som ikke er fullført. En post der en forutsetning ble hoppet over, forblir blokkert til du endrer forutsetningene."
+    ]
+  },
+  "attention": {
+    "title": "Når et sett trenger oppmerksomhet",
+    "text": [
+      "Siden for settet viser årsaken. Rett den, og gjenoppta settet eller prøv posten på nytt."
+    ],
+    "terms": [
+      {
+        "term": "Behandleren",
+        "meaning": "Den er frakoblet, pauset eller uten ledige plasser; tilkoblingen eller tillatelsen endret seg; eller den kunne ikke fullføre posten. Start eller gjenoppta datamaskinen, koble modellen eller abonnementet til igjen, eller velg behandleren på nytt. En lokal behandler som har vært frakoblet i over 30 minutter, utløser et varsel."
+      },
+      {
+        "term": "Enheten kan ikke bekrefte at generering stoppet",
+        "meaning": "Løs den opptatte plassen på den datamaskinen før noe annet kjører der."
+      },
+      {
+        "term": "Denne posten passer ikke i den valgte modellens kontekst",
+        "meaning": "Velg færre felt, eller velg en modell med større kontekst. Nessie kutter ikke inndataen av."
+      },
+      {
+        "term": "Modellen gjentok de samme stegene, eller ba om et verktøy den ikke kan bruke",
+        "meaning": "Gjennomgå instruksjonene og søkeinnstillingen, og prøv posten på nytt eller hopp over den."
+      },
+      {
+        "term": "Resultatet fra den siste forespørselen gikk tapt",
+        "meaning": "Modellen kan allerede ha gjort jobben. Prøv bare på nytt hvis det er trygt å kjøre posten igjen."
+      },
+      {
+        "term": "Denne posten nådde grensen for nye forsøk",
+        "meaning": "Les posten, og prøv den på nytt eller hopp over den."
+      },
+      {
+        "term": "Ollama-søk",
+        "meaning": "Sett det opp på datamaskinen, eller bytt ut en avvist legitimasjon. Hvis kvoten er brukt opp, vent til den tilbakestilles. Hvis et svar er for stort, still et smalere spørsmål."
+      },
+      {
+        "term": "Resultatet samsvarer ikke med regnearket",
+        "meaning": "Resultatet er ikke gyldig JSON, et tilordnet felt mangler, eller en verdi er for lang for en Excel-celle. Endre instruksjonene eller tilordningen, eller lagre som JSON Lines, og prøv på nytt."
+      },
+      {
+        "term": "Inndata eller utdata er utilgjengelig eller endret",
+        "meaning": "Gjenopprett tilgangen din eller filen. Hvis selve filen endret seg, lag et nytt sett fra versjonen du vil ha. Hvis utdatamappen er borte, velg en annen."
+      },
+      {
+        "term": "Mottakeren kunne ikke nås",
+        "meaning": "Resultatene er lagret. Sjekk agentens samtale og dens tillatelse til å lese dem, og prøv levering på nytt."
+      },
+      {
+        "term": "Tilgangen din må autoriseres på nytt",
+        "meaning": "Gjenopprett tilgangen din til organisasjonen og til inndataen, og prøv på nytt."
+      },
+      {
+        "term": "Be en administrator gjennomgå dette settet",
+        "meaning": "En post eller tillatelse kunne ikke verifiseres. En organisasjonsadministrator må se på det."
+      }
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Settstatus",
+        "meaning": "<strong>Utkast</strong>, <strong>Importeres</strong>, <strong>Klar</strong>, <strong>Behandles</strong>, <strong>Venter</strong> (på kapasitet eller en datamaskin), <strong>Pauset</strong>, <strong>Trenger oppmerksomhet</strong>, <strong>Fullført</strong> eller <strong>Avbrutt</strong>."
+      },
+      {
+        "term": "Poststatus",
+        "meaning": "<strong>Venter</strong>, <strong>Behandles</strong>, <strong>Fullført</strong>, <strong>Mislyktes</strong>, <strong>Hoppet over</strong> eller <strong>Venter på en forutsetning</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Midlertidige ventetider på en datamaskin eller en ledig plass bruker ikke opp forsøk.",
+      "Utgiftsmål stopper aldri neste post eller bytter modellen. Bruk registreres fortsatt, og en leverandør uten gjenværende kreditt kan ikke svare.",
+      "For en fast serie av ulike steg, bruk en <workflows>arbeidsflyt</workflows>."
+    ]
+  }
+}

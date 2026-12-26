@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "La tua attività può avere numeri di telefono propri in Nessie per SMS, chiamate o entrambi. Gli SMS dei clienti possono arrivare nella Casella Clienti o andare a un agente, e un agente può rispondere alle chiamate."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "items": [
+      "<strong>Admin</strong> › <strong>Numeri di telefono</strong> ha tre schede: <strong>Numeri</strong>, <strong>Richieste</strong> e <strong>Chiamate</strong>, con <strong>Aggiungi numero</strong> in alto. È riservato ai proprietari e agli amministratori dell’organizzazione.",
+      "<strong>Admin</strong> › <strong>Team</strong> › il tuo team › <strong>Numeri di telefono</strong> elenca i numeri del team selezionato e chi risponde a ciascuno.",
+      "Le chiamate a cui hai partecipato si trovano in <strong>Le mie chiamate</strong> in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>.",
+      "Per leggere e rispondere agli SMS in Clienti, aggiungi il numero come canale. Vedi <channels>Canali dei clienti</channels>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Chi aggiunge un numero deve essere un proprietario o un amministratore dell’organizzazione.",
+      "Il tuo server Nessie ha bisogno del collegamento al fornitore di SMS. Se non ne ha uno, la schermata lo dice, e chi gestisce il server può configurarlo.",
+      "Servono il nome legale, il numero di registrazione e l’indirizzo dell’azienda che sarà titolare del numero, e i documenti che il paese richiede.",
+      "SMS e chiamate su un numero del team si pagano con i crediti prepagati del team. Vedi <billing>Crediti e fatturazione</billing>."
+    ]
+  },
+  "add": {
+    "title": "Aggiungi un numero",
+    "steps": [
+      "Apri <strong>Admin</strong> › <strong>Numeri di telefono</strong> e premi <strong>Aggiungi numero</strong>.",
+      "Scegli il paese in <strong>Di quale paese deve essere il numero?</strong> I paesi che richiedono un indirizzo locale, o le cui regole non sono confermate, compaiono quando attivi <strong>Mostra tutti i Paesi</strong>. Se un’azienda ha già fatto una richiesta, puoi sceglierla in <strong>Azienda legale</strong>.",
+      "Se il paese offre una scelta, scegli chiamate, SMS o entrambi, poi il <strong>Tipo di numero</strong>: <strong>Cellulare</strong>, <strong>Locale</strong>, <strong>Nazionale</strong> o <strong>Gratuito</strong>. <strong>Anteprima dei numeri</strong> mostra fino a tre esempi. Non sono riservati. Premi <strong>Successiva</strong>.",
+      "Compila i dati dell’azienda e carica i documenti che il paese richiede. Ogni file è un PDF, JPEG o PNG sotto 5 MB. Le tue risposte vengono salvate man mano.",
+      "Se viene richiesta una verifica d’identità, completala. Vedi la sezione sull’identità più sotto.",
+      "Indica l’<strong>Email di contatto della richiesta</strong> e premi <strong>Invia domanda</strong>. Il fornitore invia gli aggiornamenti di stato a quell’indirizzo.",
+      "Quando la richiesta è approvata, scegli il tuo numero o i tuoi numeri. Dai a ciascuno un nome se vuoi, scegli un indirizzo dell’azienda se il numero ne ha bisogno, e controlla il prezzo mensile.",
+      "Premi il pulsante che mostra quanti numeri stai aggiungendo e il prezzo mensile, poi paga. Ogni numero è un pagamento mensile separato."
+    ],
+    "after": [
+      "Se i prezzi non compaiono, scegli la regione di fatturazione della tua organizzazione quando Nessie lo chiede."
+    ]
+  },
+  "status": {
+    "title": "Segui la tua richiesta",
+    "text": [
+      "Apri <strong>Admin</strong> › <strong>Numeri di telefono</strong> › <strong>Richieste</strong> e premi una richiesta. Puoi uscire mentre il fornitore la esamina. Premi <strong>Controlla stato</strong> per chiedere di nuovo. Per fermare una richiesta, scegli <strong>Annulla la richiesta</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Bozza",
+        "meaning": "Non ancora inviata. Puoi riprendere da dove hai lasciato."
+      },
+      {
+        "term": "Inviata o In revisione",
+        "meaning": "Il fornitore la sta esaminando."
+      },
+      {
+        "term": "Approvata in via provvisoria",
+        "meaning": "La revisione non è conclusa. Aspetta l’approvazione definitiva prima di scegliere un numero."
+      },
+      {
+        "term": "Azione richiesta",
+        "meaning": "Va corretto qualcosa. Apri la richiesta, modifica ciò che viene chiesto e inviala di nuovo."
+      },
+      {
+        "term": "Approvato",
+        "meaning": "Puoi scegliere un numero."
+      },
+      {
+        "term": "Scaduta",
+        "meaning": "L’approvazione è scaduta. Chiedi a chi gestisce il tuo server Nessie."
+      },
+      {
+        "term": "Annullata",
+        "meaning": "Chiusa. Puoi avviare una nuova richiesta per la stessa azienda e lo stesso paese."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Verifica l’identità del rappresentante",
+    "text": [
+      "Alcune richieste chiedono alla persona che rappresenta l’azienda di dimostrare chi è, sotto <strong>Verifica l’identità del rappresentante</strong>. Questo controllo è separato dall’approvazione della richiesta."
+    ],
+    "steps": [
+      "Tieni pronto il documento originale richiesto, e usa un dispositivo con fotocamera.",
+      "Premi <strong>Avvia verifica d’identità</strong>.",
+      "Premi <strong>Apri su questo dispositivo</strong>, oppure inquadra il codice con un altro dispositivo.",
+      "Segui le istruzioni del fornitore e leggi l’informativa sul consenso prima di condividere qualsiasi cosa.",
+      "Torna in Nessie e premi <strong>Controlla stato</strong>. Chiudere la pagina del fornitore non significa essere verificati."
+    ],
+    "after": [
+      "Il link scade. Se succede, premi <strong>Ottieni un nuovo link di verifica</strong>. Non condividere il link con nessuno."
+    ]
+  },
+  "team": {
+    "title": "Assegna il numero a un team e configura la messaggistica",
+    "text": [
+      "Un numero appartiene a un solo team. Quando apri un numero senza team mentre hai un team selezionato, Nessie lo assegna a quel team e poi configura da sola la messaggistica. La pagina mostra <strong>Preparazione del numero</strong> mentre questo accade, e prosegue anche se esci.",
+      "Se la configurazione si ferma con un messaggio, premi <strong>Continua configurazione</strong>. Finché la configurazione non è terminata, il numero mostra <strong>Configurazione necessaria</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Scegli a chi appartiene",
+    "text": [
+      "Con il team del numero selezionato, apri il numero e scegli sotto <strong>A chi appartiene questo numero?</strong>: <strong>Numero del team</strong>, <strong>Il mio numero personale</strong> o <strong>Numero di un altro membro del team</strong>. Per passare un numero personale a un’altra persona, prima rendilo di nuovo un numero del team."
+    ]
+  },
+  "answering": {
+    "title": "Scegli chi risponde a SMS e chiamate",
+    "steps": [
+      "Con il team del numero selezionato, apri il numero.",
+      "Sotto <strong>Dove devono arrivare gli SMS?</strong>, scegli <strong>Casella Clienti</strong> o un agente. Un numero personale offre l’Assistente personale di quella persona al posto della Casella Clienti.",
+      "Sotto <strong>Quale agente deve rispondere alle chiamate?</strong>, scegli un agente, oppure <strong>Solo messaggi di testo</strong> (<strong>Chiamate disattivate</strong> su un numero solo per chiamate) per non ricevere chiamate."
+    ],
+    "after": [
+      "Solo i colleghi che hanno verificato il proprio numero di telefono possono inviare un SMS al numero.",
+      "Scegliere un agente per gli SMS gli permette di rispondere da solo, e lo autorizza a spendere i crediti prepagati del team per quelle risposte.",
+      "Le chiamate partono disattivate. Attivarle non costa nulla di per sé. Le chiamate e l’audio in diretta si fatturano al minuto, e l’uso del modello si fattura in token."
+    ]
+  },
+  "countries": {
+    "title": "A quali paesi un numero può inviare SMS",
+    "text": [
+      "Un numero invia SMS all’interno del proprio paese. Per inviare SMS ad altri paesi, scrivi a <email/>. I messaggi da numeri esteri possono comunque arrivare, a seconda degli operatori, ma riceverne uno non ti permette di rispondere."
+    ]
+  },
+  "calls": {
+    "title": "Vedi ed effettua chiamate",
+    "text": [
+      "Apri il numero da <strong>Admin</strong> › <strong>Team</strong> › il tuo team › <strong>Numeri di telefono</strong>. Le persone che gestiscono il numero vedono il suo elenco <strong>Chiamate</strong>: l’altro numero, <strong>Stato</strong>, <strong>Ora</strong>, <strong>Chiamante</strong>, <strong>Durata</strong> e <strong>Crediti telefonici</strong>."
+    ],
+    "items": [
+      "Con le chiamate attive, inserisci un <strong>Numero da chiamare</strong> e premi <strong>Chiama</strong>. Il numero che chiami deve essere nello stesso paese del tuo.",
+      "Mentre una chiamata squilla o è connessa puoi premere <strong>Termina chiamata</strong>. Una chiamata connessa può essere passata con <strong>Trasferisci</strong>.",
+      "<strong>Cronologia chiamata</strong> mostra cosa ha detto l’agente, alle persone che hanno partecipato alla chiamata. La voce del chiamante non viene registrata e non c’è riproduzione.",
+      "<strong>Le mie chiamate</strong> in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong> elenca le chiamate a cui hai partecipato."
+    ]
+  },
+  "usage": {
+    "title": "Controlla l’uso delle chiamate e i crediti",
+    "text": [
+      "Sotto <strong>Admin</strong> › <strong>Numeri di telefono</strong> › <strong>Chiamate</strong>, scegli un <strong>Mese</strong> per vedere il numero di chiamate, il tempo di connessione, i minuti fatturati e i crediti telefonici per ciascuna persona. I token del modello si fatturano a parte."
+    ],
+    "items": [
+      "Non c’è alcun limite di chiamata da impostare. Una chiamata dura finché la coprono i crediti prepagati del team, fino a quattro ore.",
+      "Se i crediti finiscono, il chiamante sente tre brevi bip circa un minuto prima della fine, l’agente saluta e l’elenco mostra <strong>Terminata: crediti esauriti</strong>. Una chiamata che raggiunge le quattro ore mostra <strong>Terminata: raggiunta la durata massima della chiamata</strong>.",
+      "Sotto <strong>Messaggi prepagati</strong> su un numero del team, puoi riservare crediti del team già esistenti per gli SMS in entrata: inserisci un importo sotto <strong>Crediti aggiuntivi per i messaggi in entrata</strong> e premi <strong>Riserva crediti</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Metti in pausa o rilascia un numero",
+    "steps": [
+      "Apri il numero da <strong>Admin</strong> › <strong>Numeri di telefono</strong>.",
+      "Sotto <strong>Pausa o rilascio</strong>, premi <strong>Metti in pausa gli invii</strong> oppure, su un numero solo per chiamate, <strong>Sospendi le chiamate</strong>. Il canone mensile continua.",
+      "Per rinunciare al numero, premi <strong>Rilascia numero</strong>. Le chiamate e i messaggi futuri si fermano, e potrebbe non essere possibile riottenere lo stesso numero."
+    ],
+    "after": [
+      "<strong>Modifica numero</strong> sotto <strong>Dettagli del numero</strong> cambia il suo nome e la sua descrizione. Le modifiche si salvano da sole."
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Un numero viene addebitato ogni mese. SMS e chiamate si addebitano in aggiunta.",
+      "Un SMS lungo può essere diviso in più segmenti addebitati.",
+      "Un numero rilasciato non può ricevere chiamate né inviare o ricevere SMS.",
+      "Le chiamate di emergenza e l’identificativo del chiamante sono impostazioni del fornitore. Non si gestiscono in Nessie."
+    ]
+  }
+}

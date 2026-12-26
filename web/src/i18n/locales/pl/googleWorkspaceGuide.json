@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Połącz swoje konto Google, a agenci, z którymi rozmawiasz, mogą działać w Gmailu, Kalendarzu Google, Meet, Kontaktach, Dysku, Dokumentach, Arkuszach i Prezentacjach w twoim imieniu: znaleźć e-mail i przygotować szkic odpowiedzi, sprawdzić, kiedy jesteś wolny, przeczytać plik na Dysku albo dopisać wiersze do arkusza. Każde uprawnienie wybierasz sam. Wysłanie e-maila oraz zmiana dokumentu lub arkusza czekają na twoją zgodę."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Twoje ustawienia</strong> → <strong>Google</strong>: połącz konto, wybierz, co agenci mogą robić, i otwórz każde konto.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Kalendarz Google</strong>, <strong>Google Meet</strong>, <strong>Dysk Google</strong>, <strong>Dokumenty Google</strong>, <strong>Arkusze Google</strong> albo <strong>Prezentacje Google</strong> → <strong>Połącz</strong>, a potem <strong>Manage Google services</strong>. Otwiera się ta sama strona.",
+      "W rozmowie: gdy agent potrzebuje konta albo uprawnienia, którego nie nadałeś, karta z nagłówkiem <strong>Google account needed</strong> albo <strong>Permission needed</strong> zabierze cię tam, z przyciskiem <strong>Połącz Google</strong> lub <strong>Manage Google services</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Logowanie przez Google musi być skonfigurowane w twoim Nessie. Jeśli strona mówi, że Google jest niedostępne, zapytaj osobę, która to prowadzi.",
+      "Użyj swojego własnego konta Google. W organizacji Google Workspace administrator może ograniczyć, jakie uprawnienia możesz nadać.",
+      "Uprawnienie oznaczone <strong>Not available yet</strong> nie zostało jeszcze włączone w twoim Nessie. Osoba, która to prowadzi, musi je włączyć, zanim ktokolwiek je nada. Dysk, Dokumenty, Arkusze i Prezentacje nie są włączone domyślnie.",
+      "Twój Personal Assistant może korzystać z Google od razu po nadaniu uprawnienia. Każdy inny agent potrzebuje też włączonych narzędzi Google w sekcji <strong>Dostęp</strong> na swojej stronie."
+    ]
+  },
+  "connect": {
+    "title": "Połącz konto",
+    "steps": [
+      "Otwórz <strong>Twoje ustawienia</strong> → <strong>Google</strong>. Jeśli masz już konto na liście, a chcesz dodać kolejne, wybierz <strong>Połącz Google</strong>.",
+      "Każde uprawnienie zaczyna się włączone. Wyłącz te, których nie chcesz.",
+      "Wybierz <strong>Grant selected permissions</strong> albo <strong>Grant all permissions</strong>, aby nadać wszystkie dostępne.",
+      "Zaakceptuj na ekranie zgody Google. Wrócisz do Nessie, a twoje konto pojawi się na liście."
+    ],
+    "after": [
+      "By później zmienić dostęp, otwórz konto. W sekcji <strong>Uprawnienia</strong> wybierz <strong>Grant</strong>, aby poprosić Google o uprawnienie, albo <strong>Block</strong>, aby wyłączyć je w Nessie bez rozłączania konta."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Wybierz, którzy agenci mogą używać twojego Gmaila",
+    "text": [
+      "Gmail ma własną listę agentów, oprócz twoich uprawnień. Twój Personal Assistant ma dostęp od chwili połączenia."
+    ],
+    "steps": [
+      "Otwórz <strong>Twoje ustawienia</strong> → <strong>Google</strong>, a potem otwórz swoje konto.",
+      "W sekcji <strong>Agents with access</strong> włącz każdego agenta, który może korzystać z tej skrzynki. Agent potrzebuje też włączonych narzędzi Gmaila."
+    ],
+    "after": [
+      "Kalendarz, Meet, Kontakty, Dysk, Dokumenty, Arkusze i Prezentacje nie mają listy: agent z włączonymi narzędziami Google może z nich korzystać w twoich rozmowach."
+    ]
+  },
+  "products": {
+    "title": "Co agenci mogą robić w każdym produkcie",
+    "items": [
+      "<strong>Gmail</strong>: szukać w poczcie, czytać wiadomości, wątki i załączniki, zapisać załącznik w Nessie, pisać i poprawiać szkice, wysyłać je po twojej zgodzie, a także oznaczać, archiwizować, oznaczać jako przeczytane lub przenosić wątek do kosza.",
+      "<strong>Kalendarz Google</strong>: wyświetlać twoje kalendarze, czytać wydarzenia, sprawdzać, kiedy jesteś zajęty, tworzyć, zmieniać i odwoływać wydarzenia oraz odpowiadać na zaproszenia.",
+      "<strong>Google Meet</strong>: utworzyć link Meet, do rozmowy albo do wydarzenia w kalendarzu. Zobacz <calls>Połączenia</calls>.",
+      "<strong>Kontakty</strong>: wyszukać imię, o którym wspomnisz, w twoich kontaktach i w katalogu organizacji, aby znaleźć adres e-mail.",
+      "<strong>Dysk Google</strong>: szukać plików, widzieć ich szczegóły, czytać ich tekst i zapisać kopię pliku w Nessie. Nic na Dysku nie jest zmieniane, przenoszone, udostępniane ani usuwane.",
+      "<strong>Dokumenty Google</strong>: czytać dokument, tworzyć nowy i dopisywać do niego tekst.",
+      "<strong>Arkusze Google</strong>: czytać komórki i karty, dodawać wiersze i zastępować wartości w zakresie.",
+      "<strong>Prezentacje Google</strong>: czytać tekst i notatki prelegenta w prezentacji."
+    ],
+    "after": [
+      "Gdy nadasz uprawnienie <strong>Read your email</strong>, możesz też sam czytać swój Gmail w Nessie: wybierz <strong>Otwórz pocztę</strong> na stronie konta."
+    ]
+  },
+  "approvals": {
+    "title": "Co czeka na twoją zgodę",
+    "items": [
+      "Wysłanie e-maila zawsze czeka na ciebie. Żadne ustawienie tego nie wyłącza.",
+      "Utworzenie dokumentu, dopisanie do niego tekstu, dodanie wierszy i zastąpienie komórek czekają na ciebie. Karta pokazuje dokładny tekst albo komórki, a zatwierdzenie zapisuje dokładnie to.",
+      "Utworzenie wydarzenia z gośćmi, zmiana listy gości wydarzenia i odwołanie wydarzenia czekają na ciebie.",
+      "Wydarzenie bez gości, zmiana wydarzenia, która nie dotyczy listy gości, oraz twoja odpowiedź na zaproszenie nie czekają. Google może mimo to powiadomić gości o zmianie.",
+      "Pisanie szkiców i porządkowanie e-maili, tworzenie linku Meet oraz zapisywanie pliku w Nessie nie czekają."
+    ],
+    "after": [
+      "Aby pozwolić agentowi zmieniać kalendarz za ciebie bez pytania, otwórz swoje konto i użyj <strong>Calendar assistance</strong> → <strong>Niech agent obsługuje działania w kalendarzu…</strong>. Wybierz <strong>Działaj, gdy poproszę, bez potwierdzania</strong> albo <strong>Decyduj w ramach notatki, którą napiszę</strong> i opisz, co może rozstrzygać. Dotyczy to tylko próśb, które ty składasz, nigdy harmonogramów ani automatyzacji, i nigdy wysyłania e-maili."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Przyznany",
+        "meaning": "Google na to zezwala, a agenci mogą z tego korzystać."
+      },
+      {
+        "term": "Zablokowane tutaj",
+        "meaning": "Google na to zezwala, ale ty wyłączyłeś to w Nessie. Google nie może cofnąć pojedynczego uprawnienia, więc aby usunąć je u Google, rozłącz konto."
+      },
+      {
+        "term": "Odmówione w Google",
+        "meaning": "Nessie o to poprosił, a ty nie zezwoliłeś na ekranie Google. Wybierz <strong>Ask again</strong>."
+      },
+      {
+        "term": "Jeszcze niedostępne",
+        "meaning": "Osoba prowadząca twoje Nessie tego nie włączyła, więc nie można tego nadać."
+      },
+      {
+        "term": "Wymaga ponownej autoryzacji",
+        "meaning": "Google nie przyjmuje już zapisanego logowania. Zaloguj się ponownie."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Przywróć dostęp albo zmień konta Google",
+    "items": [
+      "Jeśli twoje konto pokazuje <strong>Wymaga ponownej autoryzacji</strong>, otwórz je i w sekcji <strong>Status i dane</strong> wybierz <strong>Sign in to Google again</strong>.",
+      "Uprawnienie oznaczone <strong>Zablokowane tutaj</strong> pozostaje zablokowane po kolejnym logowaniu do Google. Wybierz <strong>Odblokuj</strong>, aby znów pozwolić agentom z niego korzystać.",
+      "Aby dodać kolejne konto, otwórz <strong>Twoje ustawienia</strong> → <strong>Google</strong> i wybierz <strong>Połącz Google</strong>. Gdy masz więcej niż jedno, powiedz agentowi, którego adresu użyć, jeśli o to zapyta.",
+      "Aby Nessie przestał korzystać z konta, otwórz je i w sekcji <strong>Status i dane</strong> wybierz <strong>Rozłącz</strong>. <strong>Usuń zaimportowane dane (Delete imported data)</strong> to osobna czynność, która usuwa to, co zostało zaimportowane."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Agenci widzą tylko to, co może otworzyć twoje konto Google. Korzystają z niego, gdy o to poprosisz, albo według harmonogramu, który sam ustawisz, a to, co przeczytają, widzisz tylko ty.",
+      "Połączenie należy do ciebie w zespole, w którym je utworzyłeś. W innym zespole połącz się ponownie.",
+      "Agent czyta pliki do 20 MB jako tekst. Większy plik albo obraz daje tylko swoje szczegóły. Kopia zapisana w Nessie może mieć do 25 MB, tak samo zapisany załącznik e-mail.",
+      "Jedna zmiana w arkuszu jest ograniczona do 500 wierszy, 2000 komórek i 20 000 znaków. Jedno dopisanie do dokumentu jest ograniczone do 20 000 znaków.",
+      "Agenci pracujący nad zgłoszeniem nie mogą używać twojego Dysku, Dokumentów, Arkuszy ani Prezentacji."
+    ]
+  }
+}

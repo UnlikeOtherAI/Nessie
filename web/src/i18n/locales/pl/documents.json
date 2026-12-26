@@ -36,10 +36,25 @@
       "steps": [
         "Otwórz <strong>Search</strong> na górnym pasku i wpisz co najmniej dwa znaki.",
         "Wybierz <strong>Full text</strong>, aby szukać słów, które wpisałeś, lub <strong>Semantic</strong>, aby uwzględnić dopasowania według znaczenia, gdy są dostępne.",
-        "Otwórz dokument z wyników <strong>Knowledge</strong>. Wyszukiwanie używa wybranego zespołu i Twojego dostępu."
+        "Otwórz dokument z wyników <strong>Dokumenty</strong>. Wyszukiwanie używa wybranego zespołu i twojego dostępu."
       ],
       "after": [
-        "Jeśli przesłany plik nie pojawia się w wynikach, kliknij prawym przyciskiem jego wiersz i otwórz <strong>Get Info</strong>. <strong>Searchable</strong> pokazuje, czy Nessie zindeksował go czy dlaczego nie mógł."
+        "Jeśli wgrany plik nie pojawia się w wynikach, otwórz <getInfo>Get Info</getInfo>, aby zobaczyć, czy Nessie go zindeksował, albo dlaczego nie mógł."
+      ]
+    },
+    "getInfo": {
+      "title": "Zobacz, kto widzi plik i czy wyszukiwarka go znajduje",
+      "steps": [
+        "Kliknij prawym przyciskiem dokument, plik, folder albo przestrzeń i wybierz <strong>Get Info</strong>, albo zaznacz go i naciśnij Ctrl+I (Cmd+I na Macu).",
+        "Przeczytaj szczegóły. Naciśnij ścieżkę obok <strong>Gdzie</strong>, aby przejść do tego folderu, albo naciśnij <strong>Share</strong>, aby zmienić, kto ma dostęp."
+      ],
+      "items": [
+        "<strong>Rodzaj</strong>, <strong>Rozmiar</strong>, <strong>Utworzono</strong> i <strong>Zmodyfikowano</strong> opisują pozycję. Folder pokazuje też, co <strong>Zawiera</strong>.",
+        "<strong>Na dysku</strong> pojawia się, gdy pozycja zajmuje więcej miejsca niż jej rozmiar, na przykład dlatego, że zachowano wcześniejsze wersje.",
+        "<strong>Udostępnianie</strong> mówi prostym językiem, kto to widzi.",
+        "<strong>Szukaj</strong> pokazuje <strong>Searchable</strong>, <strong>Indeksowanie…</strong> albo <strong>Przygotowywanie wyszukiwania…</strong>. Dla folderu liczy, ile elementów jest przeszukiwalnych, ile jest jeszcze indeksowanych, a ile nie jest zindeksowanych.",
+        "<strong>Indeksowanie nie powiodło się</strong> oznacza, że Nessie nie mógł tego odczytać. Naciśnij <strong>Ponów</strong> albo wybierz <strong>Ponów indeksowanie</strong> z menu pozycji, jeśli możesz ją edytować.",
+        "<strong>Nie zindeksowano</strong> podaje powód: dokument jest jeszcze szkicem, plik jest rodzajem, którego nie da się przeszukać, ma ponad 128 MiB, nie znaleziono w nim tekstu albo spreadsheet nie ma jeszcze zapisanej wersji."
       ]
     },
     "places": {
@@ -89,7 +104,7 @@
       "title": "Napisz i opublikuj dokument",
       "steps": [
         "Otwórz dokument i naciśnij <strong>Edytuj</strong>.",
-        "Pisz. Nagłówki, listy, tabele, linki i obrazy działają, a zmiany zapisują się w trakcie pisania.",
+        "Pisz. W istniejącym dokumencie zmiany zapisują się w trakcie pisania.",
         "Naciśnij <strong>Opublikuj</strong>, gdy dokument jest gotowy dla innych, albo zachowaj go jako szkic. Naciśnij <strong>Gotowe</strong>, aby przestać edytować."
       ],
       "items": [
@@ -97,8 +112,32 @@
         "<strong>Szkice.</strong> Dokument oznaczony jako <strong>Szkic</strong> nie jest jeszcze opublikowany. Wyszukiwarka znajdzie go dopiero po publikacji. Zmiany zapisują się w tym samym szkicu aż do jego opublikowania.",
         "<strong>Etykiety.</strong> Wpisz etykiety pod tekstem; przecinek lub spacja zamienia każdą w znacznik, po którym znajdziesz dokumenty.",
         "<strong>Linki między dokumentami.</strong> Wpisz <strong>[[</strong> i początek tytułu, by podlinkować inny dokument. Jeśli jeszcze nie istnieje, Nessie proponuje jego utworzenie. Dokument wymienia dokumenty, które do niego linkują, w sekcji <strong>Linkowane z</strong>.",
-        "<strong>Załączniki.</strong> <strong>Dodaj załącznik</strong> na dole dokumentu dodaje do niego plik, bez umieszczania go w folderze.",
-        "<strong>Asystent.</strong> Przycisk <strong>Asystent</strong> w prawym górnym rogu otwiera agenta obok dokumentu. Czyta dokument, na którym jesteś, i może go za ciebie edytować, przez te same Edytuj i zapisz, których używasz ty."
+        "<strong>Asystent strony.</strong> Przycisk <strong>Asystent strony</strong> w prawym górnym rogu otwiera agenta obok dokumentu. Czyta dokument, na którym jesteś, i może go za ciebie edytować, tą samą drogą Edytuj i zapisz, której ty używasz."
+      ]
+    },
+    "format": {
+      "title": "Formatuj tekst",
+      "text": [
+        "Pasek nad tekstem ma <strong>Pogrubienie</strong>, <strong>Kursywa</strong>, <strong>Nagłówek 1</strong>, <strong>Nagłówek 2</strong>, <strong>Lista punktowana</strong>, <strong>Lista numerowana</strong>, <strong>Cytat</strong>, <strong>Kod w linii</strong>, <strong>Blok kodu</strong>, <strong>Link</strong> i <strong>Link do dokumentu</strong>."
+      ],
+      "items": [
+        "Aby dodać link do strony, zaznacz słowa, naciśnij <strong>Link</strong>, wpisz adres i naciśnij Enter. Pusty adres usuwa link.",
+        "Pasek nie ma przycisku dla tabel ani obrazów. Tabele i obrazy już obecne w dokumencie są na nim wyświetlane.",
+        "Nowy dokument nie zostaje zapisany, dopóki nie naciśniesz <strong>Opublikuj</strong> albo <strong>Zapisz jako szkic</strong>. Możesz dodać komentarz do zmiany, aby napisać, czego dotyczy.",
+        "W zapisanym dokumencie <strong>Więcej działań dokumentu</strong> → <strong>Nazwij tę wersję…</strong> nadaje obecnemu tekstowi nazwę."
+      ]
+    },
+    "attachments": {
+      "title": "Dołącz plik do dokumentu",
+      "steps": [
+        "Otwórz dokument.",
+        "Naciśnij <strong>Dodaj załącznik</strong> i wybierz jeden plik.",
+        "Plik jest wymieniony w sekcji <strong>Załączniki</strong>, pod tekstem, wraz z liczbą dołączonych plików."
+      ],
+      "items": [
+        "Przełączaj między <strong>Widok listy</strong> a <strong>Widok siatki</strong>. Otwórz podgląd, pobierz plik albo usuń go z listy. Usunięcie najpierw pyta.",
+        "Gdy dokument ma już załącznik, możesz też przeciągnąć na listę kolejny plik.",
+        "Załącznik należy do dokumentu. Nie pojawia się w folderze. Dodawanie i usuwanie wymaga uprawnienia do edycji."
       ]
     },
     "files": {
@@ -111,9 +150,51 @@
         "<strong>Podgląd.</strong> Pliki PDF, obrazy, wideo, dźwięk i pliki tekstowe otwierają się w Dokumentach. Inne pliki Office, książki i długie pliki otwierają się jako przeszukiwalny podgląd tekstu; pobierz plik, aby zobaczyć jego oryginalny układ.",
         "<strong>Dokumenty Word.</strong> Prześlij plik .docx, aby zaimportować jego tekst i podstawową strukturę do edytowalnego dokumentu Nessie. Formatowanie może się różnić. Oryginalny plik będzie dostępny do pobrania także po edycji dokumentu.",
         "<strong>Pliki spreadsheetów.</strong> Wgrany plik .xlsx, .csv lub .tsv staje się spreadsheetem, który możesz tutaj edytować. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
-        "<strong>Pliki tekstowe.</strong> Pliki Markdown, HTML i zwykły tekst można edytować na miejscu przez <strong>Edytuj Markdown</strong>, <strong>Edytuj HTML</strong> albo <strong>Edytuj plik tekstowy</strong>.",
+        "<strong>Pliki tekstowe.</strong> Otwórz plik Markdown i naciśnij <strong>Edytuj</strong>, aby go zmienić. Plik HTML otwiera się z kodem i stroną, opisanymi w <websiteCode>kodzie strony</websiteCode>.",
         "<strong>Nowa wersja pliku.</strong> Jeśli edytujesz plik w innej aplikacji, wybierz <strong>Upload new version…</strong> z menu pliku i wybierz poprawiony plik. Jego link i historia wersji pozostają z nim.",
         "<strong>Archiwa.</strong> Plik .zip lub inne archiwum pokazuje swoją zawartość po wybraniu <strong>View archive contents</strong>. <strong>Unarchive</strong> umieszcza jej zawartość w nowym folderze obok. Możesz zachować plik ZIP, aby pobrać go później. Po rozpakowaniu oryginalne archiwum pozostaje na swoim miejscu."
+      ]
+    },
+    "longFile": {
+      "title": "Szukaj w długim pliku",
+      "text": [
+        "Książki, długie pliki i pliki Office, które nie zostały zaimportowane, otwierają się jako <strong>Podgląd do czytania</strong>: tekst pliku podzielony na części."
+      ],
+      "steps": [
+        "Wpisz w <strong>Szukaj w tym pliku</strong> i naciśnij <strong>Szukaj</strong>.",
+        "Naciśnij <strong>Czytaj część</strong> obok trafienia, aby otworzyć tę część, albo wpisz numer w <strong>Część</strong> i naciśnij <strong>Przejdź</strong>."
+      ],
+      "after": [
+        "Jeśli Nessie nie zdążył przygotować podglądu, naciśnij <strong>Ponów przygotowanie</strong>. Plik większy niż 128 MiB nie ma podglądu: pobierz go zamiast tego."
+      ]
+    },
+    "workbooks": {
+      "title": "Śledź badania w pliku Excel wiersz po wierszu",
+      "text": [
+        "Wgranie pliku .xlsx przyciskiem <strong>Wgraj…</strong> zamienia go w spreadsheet. Plik Excel, który nadal jest zwykłym plikiem, na przykład zapisany z rozmowy, otwiera się jako <strong>Podgląd skoroszytu</strong>. Wybierz <strong>Arkusz</strong>, albo wpisz numer w <strong>Przejdź do wiersza</strong> i naciśnij <strong>Przejdź</strong>. Oryginalny plik pozostaje bez zmian."
+      ],
+      "steps": [
+        "Naciśnij <strong>Przetwórz wiersze</strong>, aby utworzyć zadanie wsadowe, które przechodzi przez plik. Zobacz <taskSets>zadania wsadowe</taskSets>.",
+        "Naciśnij <strong>Połącz arkusz postępu</strong> i wybierz spreadsheet, w którym agenci zapisują badania. Jego pierwszy arkusz potrzebuje kolumn <strong>Wiersz źródłowy</strong> i <strong>Status badania</strong> oraz zapisanej wersji. Potrzebujesz uprawnienia do edycji pliku.",
+        "Naciśnij <strong>Odśwież postęp</strong>, aby odczytać najnowszą zapisaną wersję. Podgląd pokazuje status przy każdym wierszu."
+      ],
+      "items": [
+        "<strong>Wiersz źródłowy</strong> to numer wiersza w oryginalnym pliku Excel, przy czym nagłówek liczy się jako wiersz 1.",
+        "<strong>Status badania</strong> przyjmuje wartości: Nierozpoczęte, W trakcie, Ukończone, Duplikat, Ponów, Zablokowane lub Pominięte.",
+        "<strong>Pobierz kopię z adnotacjami</strong> zapisuje wartości arkusza z dodanym postępem. Formatowanie, formuły i inne arkusze zostają w oryginalnym pliku do pobrania.",
+        "Plik CSV, TSV, SQLite, JSON lub JSONL ma w sekcji <strong>Więcej działań pliku</strong> pozycję <strong>Przetwórz zadaniem wsadowym</strong>."
+      ]
+    },
+    "storage": {
+      "title": "Co zrobić, gdy brakuje miejsca",
+      "text": [
+        "Pasek na dole Dokumentów pokazuje, ile miejsca zużyła twoja organizacja, a jeśli ustawiono limit, także limit."
+      ],
+      "items": [
+        "Gdy miejsca prawie brakuje, wgranie ostrzega <strong>To może przekroczyć twoje miejsce</strong> i mówi, ile zostało.",
+        "Plik, który się nie mieści, pokazuje <strong>Nie wgrano — brak miejsca</strong>, a pliki czekające za nim mogą pokazywać <strong>Pominięto — brak miejsca</strong>. Kopia pokazuje <strong>Nie skopiowano — brak miejsca</strong>.",
+        "Aby zrobić miejsce, usuń wgrane pliki, których już nie potrzebujesz. Ich wersje są usuwane z pamięci razem z nimi. Zarchiwizowanie dokumentu zachowuje to, co przechowuje.",
+        "Właściciel lub administrator organizacji może podnieść limit w <strong>Administracja</strong> → <strong>Użycie operacyjne</strong>, w sekcji <strong>Limity pamięci</strong>. Puste pole oznacza brak limitu."
       ]
     },
     "saveAttachment": {
@@ -162,7 +243,7 @@
       "title": "Makiety",
       "text": [
         "Makieta to prosty szkic strony internetowej lub aplikacji: co jest na każdej stronie i jak strony się łączą, zanim ktokolwiek wybierze kolory. Wybierz <strong>Nowy</strong> → <strong>Makieta</strong> i opisz ją tak samo jak stronę internetową. Strony pojawiają się jedna po drugiej, w miarę rysowania.",
-        "W podglądzie klikaj linki albo wybierz stronę z listy obok. <strong>Point & ask</strong>, <strong>Undo</strong> i <strong>Redo</strong> działają tak jak przy stronie internetowej. <strong>Cards</strong> i <strong>Lines</strong> zmieniają sposób rysowania makiety dla wszystkich, którzy ją otworzą, a <strong>Fullscreen</strong> pokazuje stronę osobno.",
+        "Przechodź po linkach w podglądzie albo wybierz stronę z listy obok. <strong>Point & ask</strong>, <strong>Cofnij</strong> i <strong>Redo</strong> działają jak na stronie internetowej. <strong>Cards</strong> i <strong>Lines</strong> zmieniają sposób rysowania makiety dla każdego, kto ją otwiera, a <strong>Fullscreen</strong> pokazuje stronę samą. Na wąskim ekranie naciśnij <strong>Pliki</strong>, aby otworzyć listę stron.",
         "Rozmowa jest prywatna dla ciebie. Zapisane zmiany są widoczne dla wszystkich, którzy mogą otworzyć makietę."
       ]
     },
@@ -196,7 +277,7 @@
     "sharing": {
       "title": "Kto co widzi",
       "text": [
-        "To, gdzie dokument się znajduje, decyduje, kto może go zobaczyć. Otwórz <strong>Pokaż informacje</strong> albo <strong>Udostępnianie…</strong> w jego menu, by zobaczyć odpowiedź dla dowolnego dokumentu zwykłymi słowami."
+        "To, gdzie leży dokument, decyduje, kto go widzi. Otwórz <strong>Get Info</strong> albo <strong>Share</strong> w jego menu, aby zobaczyć odpowiedź dla dowolnego dokumentu prostymi słowami."
       ],
       "items": [
         "<strong>Moje dokumenty</strong> — tylko ty oraz osoby, z którymi udostępnisz dokument.",
@@ -208,7 +289,7 @@
     "share": {
       "title": "Udostępnij dokument z Moich dokumentów",
       "steps": [
-        "Kliknij dokument, plik lub folder prawym przyciskiem i wybierz <strong>Udostępnianie…</strong>.",
+        "Kliknij prawym przyciskiem dokument, plik albo folder i wybierz <strong>Share</strong>.",
         "Wybierz osobę w <strong>Dodaj osobę…</strong>.",
         "Wybierz <strong>Może wyświetlać</strong>, aby pozwolić jej czytać i pobierać, albo <strong>Może edytować</strong>, aby mogła także zmieniać.",
         "Naciśnij <strong>Gotowe</strong>. Od razu zobaczy go w sekcji <strong>Udostępnione mi</strong>; nikt nie musi tego zatwierdzać."
@@ -216,6 +297,31 @@
       "after": [
         "Ktoś, kto może edytować twój dokument, nadal nie może go udostępniać, przenosić, publikować ani usuwać. Jego zmiany zapisują się jako wersje na jego nazwisko, a ty je publikujesz. Udostępnienie folderu obejmuje również elementy dodane później. Zarządzaj udostępnianiem w zespole, do którego należy dokument. Odbiorcy widzą tylko dokumenty i nazwy folderów, do których mają dostęp. Udostępnione dokumenty nie pojawiają się w wyszukiwarce drugiej osoby.",
         "Gdy udostępnisz dokument bezpośrednio danej osobie, cel realizowany w jej imieniu może czytać tekst dokumentu, dopóki udostępnienie jest aktywne. Odbiorca może przeczytać zapisaną odpowiedź w rozmowie dotyczącej celu, dopóki dokument jest mu udostępniany i ma dostęp do pozostałych źródeł."
+      ]
+    },
+    "removeShared": {
+      "title": "Usuń coś z sekcji Udostępnione mi",
+      "steps": [
+        "Otwórz <strong>Udostępnione mi</strong> i kliknij prawym przyciskiem pozycję.",
+        "Wybierz <strong>Usuń z Udostępnione mi</strong>."
+      ],
+      "after": [
+        "To od razu kończy udostępnienie dla ciebie, bez pytania ponownie. Aby odzyskać pozycję, poproś osobę, która ją udostępniła, o ponowne udostępnienie tobie."
+      ]
+    },
+    "projectRead": {
+      "title": "Pozwól projektowi czytać opublikowaną wersję",
+      "text": [
+        "Opublikowany dokument w projekcie można ograniczyć do osób, które mogą czytać to, z czego powstał, na przykład prywatną rozmowę, której użył agent. Sama publikacja nie otwiera go dla wszystkich w projekcie."
+      ],
+      "steps": [
+        "Otwórz opublikowany dokument.",
+        "Pod tytułem naciśnij <strong>Pozwól … czytać to</strong>, co zawiera nazwę projektu.",
+        "Przeczytaj pokazany tekst, czyli dokładnie to, co zobaczy projekt, i naciśnij <strong>Share</strong>."
+      ],
+      "after": [
+        "Wszyscy w projekcie mogą wtedy czytać ten opublikowany tekst, a odpowiedzi e-mail, na które pozwoliłeś, mogą go cytować. Szkice i pliki, z których powstał, pozostają prywatne. Nowa opublikowana wersja wymaga nowego przeglądu.",
+        "Aby to cofnąć, naciśnij <strong>Stop sharing</strong> w tym samym oknie. Musisz móc zarządzać dokumentem i czytać wszystko, z czego powstał."
       ]
     },
     "links": {
@@ -230,13 +336,21 @@
         "Udostępnij dokument lub plik komuś, kto nie ma konta Nessie. Możesz udostępnić dokument zespołu lub projektu, który możesz otwierać i edytować, albo dokument, którego jesteś właścicielem w <strong>Moje dokumenty</strong>, jeśli zespół zezwala na udostępnianie linkiem. Poufnych dokumentów i dokumentów prywatnych agenta w ten sposób udostępnić nie można."
       ],
       "steps": [
-        "W Dokumentach lub w plikach agenta kliknij plik prawym przyciskiem myszy i wybierz Udostępnij.",
+        "W Dokumentach albo w plikach agenta kliknij prawym przyciskiem plik i wybierz <strong>Share</strong>.",
         "Ogranicz liczbę pobrań (domyślnie trzy), ustaw termin ważności albo udostępnij plik każdemu, kto ma link, lub jednemu odbiorcy. Wybrany odbiorca musi podać kod z wiadomości e-mail. Link wygasa godzinę po pierwszym pobraniu.",
-        "Utwórz link i skopiuj go lub wyślij e-mailem. Odbiorca otwiera stronę i wybiera Pobierz. Udostępnianie możesz zakończyć w tym samym oknie."
+        "Utwórz link, a potem skopiuj go albo wyślij e-mailem z okna. Odbiorca otwiera stronę i wybiera <strong>Pobierz</strong>. Udostępnianie możesz zatrzymać w tym samym oknie."
       ],
       "after": [
         "Link może pokazywać późniejsze wersje dokumentu. Przestaje się otwierać, jeśli dokument zostanie zarchiwizowany, usunięty lub uczyniony wrażliwym. Przeniesienie dokumentu do innego zespołu unieważnia link.",
-        "Właściciel lub administrator organizacji może otworzyć <strong>Security</strong> → <strong>Document sharing</strong> w wybranym zespole. Wyłączenie udostępniania linków tam blokuje istniejące linki, gdy ustawienie jest wyłączone. Aby na stałe wycofać konkretny URL, wybierz <strong>Stop sharing</strong> dla tego linku. Udostępnienie dokumentu ponownie tworzy nowy URL."
+        "Właściciel lub administrator organizacji może otworzyć <strong>Security</strong> → <strong>Document sharing</strong> w wybranym zespole. Wyłączenie udostępniania linków tam blokuje istniejące linki, gdy ustawienie jest wyłączone. Aby na stałe wycofać konkretny URL, wybierz <strong>Stop sharing</strong> dla tego linku. Udostępnienie dokumentu ponownie tworzy nowy URL.",
+        "W <strong>Document sharing</strong> opcja <strong>Taki sam dla każdego zespołu</strong> nie pozwala zespołom wybierać inaczej niż organizacja. Jest tam też lista dokumentów udostępnionych linkiem w wybranym zespole, każdy z przyciskiem <strong>Stop sharing</strong>."
+      ],
+      "items": [
+        "Dokument pisany ma też przełącznik <strong>Każdy z linkiem może wyświetlić</strong>, który pokazuje go każdemu, kto zna adres, bez logowania. Dla strony internetowej przełącznik jest pierwszy, a opcje pobierania są w sekcji <strong>Wyślij plik do pobrania zamiast tego</strong>.",
+        "Spreadsheety, foldery i makiety nie mogą być jeszcze udostępniane linkiem. Okno to mówi, a także mówi, gdy twoja organizacja wyłączyła udostępnianie linkiem.",
+        "Pozycja z linkiem jest oznaczona <strong>Udostępniono linkiem</strong> w swoim folderze i w <strong>Get Info</strong>.",
+        "Jeśli link istnieje, ale nie może się już otworzyć, przełącznik pokazuje <strong>Zachowaj ten link</strong>. Wyłącz go, aby wycofać adres.",
+        "Odbiorca nie potrzebuje konta. Dla linku ograniczonego do jednego adresu naciska <strong>Wyślij mi kod e-mailem</strong>, wpisuje <strong>Kod pobierania</strong> ze swojej skrzynki i naciska <strong>Pobierz</strong>. Dokument pisany z obrazami pobiera się jako plik ZIP."
       ]
     },
     "organise": {
@@ -248,6 +362,33 @@
         "<strong>Zmień nazwę</strong> (F2) zmienia nazwę w miejscu.",
         "<strong>Przenieś do…</strong> otwiera wybór folderu. Możesz też przeciągać pozycje na folder. Jeśli przeniesienie zmieniłoby, kto to widzi, Nessie informuje, kto zobaczy to potem, i najpierw pyta.",
         "<strong>Usuń</strong> pyta raz w przypadku pojedynczego dokumentu lub małego folderu. Usunięcie folderu z większą zawartością albo kilku pozycji naraz pyta drugi raz, ponieważ kasuje wszystko w środku dla wszystkich. Usunięcia nie można cofnąć."
+      ]
+    },
+    "copyItems": {
+      "title": "Kopiuj dokumenty do innego folderu",
+      "text": [
+        "Możesz kopiować między folderami najwyższego poziomu: Moje dokumenty, foldery projektów, przestrzenie i dokumenty agentów. W obrębie jednego z nich możesz przenosić pozycje, ale nie kopiować."
+      ],
+      "steps": [
+        "Kliknij prawym przyciskiem pozycję i wybierz <strong>Przenieś do…</strong>, albo najpierw zaznacz kilka.",
+        "Otwórz inny folder najwyższego poziomu i wybierz, gdzie pozycje mają trafić.",
+        "Przeczytaj, kto je tam zobaczy, a potem naciśnij <strong>Kopiuj tutaj</strong>. <strong>Przenieś tutaj</strong> zamiast tego je przenosi."
+      ],
+      "items": [
+        "Możesz też przeciągnąć pozycje do drugiego folderu, co zapyta o <strong>Przenieś tutaj</strong> albo <strong>Kopiuj tutaj</strong>. Przytrzymaj Alt (Option na Macu) podczas upuszczania, aby od razu skopiować. Jeśli możesz tylko czytać oryginały, do ich skopiowania służy przeciąganie.",
+        "Kopia to nowy dokument z obecnym tekstem, jego etykietami i załącznikami. Nie ma historii wersji, komentarzy, notatek ani udostępnień. Z opublikowanego dokumentu kopiowany jest tekst opublikowany.",
+        "Nessie odrzuca przeniesienie, które pokazałoby treść z ograniczeniami większej liczbie osób, a gdy brakuje miejsca, pokazuje <strong>Nie skopiowano — brak miejsca</strong>."
+      ]
+    },
+    "archiveDocument": {
+      "title": "Zarchiwizuj dokument",
+      "steps": [
+        "Otwórz dokument.",
+        "Naciśnij <strong>Więcej działań dokumentu</strong> i wybierz <strong>Zarchiwizuj dokument</strong>.",
+        "Potwierdź przyciskiem <strong>Zarchiwizuj dokument</strong>."
+      ],
+      "after": [
+        "Dokument opuszcza swój folder, a jego historia wersji zostaje zachowana. Dokumenty nie mają przycisku, który go przywraca, więc archiwizuj tylko to, z czym skończyłeś. Menu pojawia się, jeśli możesz zarządzać dokumentem."
       ]
     },
     "bulk": {
@@ -262,6 +403,20 @@
         "ZIP zawiera do 500 elementów i 60 MiB. Obejmuje zawartość wybranych folderów, które możesz odczytać. Dokumenty są dostarczane jako Markdown lub HTML, arkusze kalkulacyjne jako .xlsx, wireframes jako .wf.zip i pliki w ich oryginalnym formacie. Jeśli wybór jest zbyt duży, pobierz go w mniejszych partiach."
       ]
     },
+    "keyboard": {
+      "title": "Pracuj z klawiatury",
+      "text": [
+        "W widokach <strong>Kolumny</strong> i <strong>Lista</strong> zaznacz pozycję i użyj tych klawiszy. Tam, gdzie jest Ctrl, na Macu użyj Cmd."
+      ],
+      "items": [
+        "Strzałki w górę i w dół przesuwają zaznaczenie, z Shift zaznaczasz zakres. Home i End przechodzą do pierwszej i ostatniej pozycji.",
+        "Enter otwiera pozycję. Strzałka w prawo otwiera folder, a w lewo wraca.",
+        "Wpisz początek nazwy, aby do niej przejść.",
+        "F2 zmienia nazwę, Delete usuwa po pytaniu, a Escape czyści zaznaczenie.",
+        "Ctrl+A zaznacza wszystko, Ctrl+I otwiera <strong>Get Info</strong>, a Ctrl+Shift+N tworzy nowy folder. Przeglądarka może zachować dla siebie Ctrl+Shift+N.",
+        "Shift+F10 albo klawisz Menu otwiera menu pozycji."
+      ]
+    },
     "phone": {
       "title": "Na telefonie",
       "text": [
@@ -269,12 +424,22 @@
       ],
       "items": [
         "Przycisk + tworzy nowy dokument. Menu tworzy foldery, arkusze, tabele i makiety szkieletowe, importuje arkusz i przesyła pliki.",
-        "Stuknij wiersz, aby w nim pisać. Przyciski nad nim formatują zaznaczone słowa albo to, co wpiszesz dalej. Możesz publikować dokumenty i nazywać wersje. Niezapisane słowa zostają w telefonie. Dokument z treścią, której aplikacja nie umie edytować, otwiera się tylko do odczytu.",
+        "Dotknij wiersza, aby w nim pisać. Przyciski nad nim formatują zaznaczone słowa albo to, co wpiszesz dalej, a edytor oferuje też <strong>Lista zadań</strong>, <strong>Separator</strong>, <strong>Tabela</strong>, <strong>Podkreślenie</strong> i <strong>Przekreślenie</strong>. Możesz publikować dokumenty i nazywać wersje.",
         "Arkusze można w aplikacjach tworzyć, importować i edytować. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
         "Pliki tekstowe można edytować. Dźwięk i wideo odtwarzają się na stronie samego pliku. Pliki PDF i obrazy otwierają się w przeglądarce plików telefonu. Plik HTML ma widoki <strong>Preview</strong> i <strong>Code</strong>, a zmiany wprowadzone w Code zapisują się same. Aplikacja sama rysuje stronę i nigdy nie uruchamia jej skryptów, więc w przeglądarce może wyglądać inaczej; aby ją tam otworzyć, naciśnij <strong>Download</strong> i zapisz plik. Pliki SVG też są rysowane, a makiety szkieletowe otwierają się z działającymi stronami i linkami. Stuknij plik SVG, aby go powiększyć.",
         "<strong>Edit with agent</strong> przy makiecie szkieletowej lub pliku HTML otwiera czat z agentem, który może je zmienić. Czat jest prywatny dla ciebie. Każdy, kto może otworzyć plik, widzi to, co zapisano. Cała reszta jest w menu <strong>More</strong> w pozycji <strong>Details</strong>: wersje, komentarze, udostępnianie, a dla makiety szkieletowej <strong>Cards</strong> lub <strong>Lines</strong>.",
         "Aby dodać notatkę, przytrzymaj palec, żeby zaznaczyć słowa w akapicie, a potem stuknij <strong>Dodaj notatkę</strong>. Stuknij oznaczony fragment, aby przeczytać jego notatkę i odpowiedzieć. Jeśli zaznaczenie wychodzi poza podział wiersza, notatka obejmuje słowa przed nim. W bloku kodu nie można zaznaczyć słów na potrzeby notatki.",
-        "<strong>Historia wersji</strong> pokazuje jeden tekst zamiast dwóch kolumn. Usunięte słowa mają znak minus i są przekreślone. Dodane słowa mają znak plus i są podkreślone."
+        "<strong>Historia wersji</strong> pokazuje jeden tekst zamiast dwóch kolumn. Usunięte słowa mają znak minus i są przekreślone. Dodane słowa mają znak plus i są podkreślone.",
+        "Dokument z treścią, której aplikacja nie może zachować, otwiera się do odczytu. <strong>Edytuj mimo to</strong> pyta najpierw, bo zapis usuwa to, czego edytor nie może zachować.",
+        "Słowa, które nie zostały zapisane, zostają na telefonie. Pojawiają się jako <strong>Niezapisane słowa na tym urządzeniu</strong>, gdzie <strong>Przywróć moje słowa</strong> je przywraca.",
+        "Menu pozycji ma <strong>Przenieś lub kopiuj</strong>. <strong>Share</strong> obejmuje linki publiczne i do pobrania, a opublikowany dokument projektu oferuje <strong>Pozwól projektowi czytać to</strong>.",
+        "Plik Excel ma <strong>Podgląd skoroszytu</strong>, <strong>Przetwórz wiersze</strong> i połączony spreadsheet postępu."
+      ]
+    },
+    "ownWindow": {
+      "title": "Otwórz dokument w osobnym oknie",
+      "text": [
+        "W aplikacji <desktop>Nessie desktop</desktop> otwarcie dokumentu lub pliku daje mu osobne okno, z nazwą jako tytułem. Ma te same załączniki, historię wersji, komentarze i edytor, bez paska bocznego. W przeglądarce dokumenty otwierają się obok twoich folderów."
       ]
     },
     "download": {
@@ -321,6 +486,12 @@
         "Zapisane wersje i utworzenie pozostają, dopóki istnieje dokument. Zmiany nazwy, przeniesienia, archiwizacja i publikacja są przechowywane przez 31 dni, a lista podaje, od jakiej daty może odpowiedzieć. Skrócona lista to mówi; nigdy nie wygląda na pełną."
       ]
     },
+    "research": {
+      "title": "Badania z DeepWater",
+      "text": [
+        "DeepWater bada pytanie i pisze raport, który możesz otworzyć w Dokumentach. Uruchom go przyciskiem <strong>Badania</strong> obok pola wiadomości w rozmowie albo w sekcji <strong>Dokumenty</strong>. Zobacz <deepwater>Badania z DeepWater</deepwater>."
+      ]
+    },
     "agents": {
       "title": "Agenci i dokumenty",
       "text": [
@@ -343,6 +514,17 @@
       "title": "Zobacz, kto jest w dokumencie",
       "text": [
         "Gdy inni — ludzie lub agenci — mają otwarty ten sam dokument albo spreadsheet, ich zdjęcia pojawiają się na górze, a ich miejsce w tekście jest zaznaczone. Najedź na zdjęcie, by zobaczyć, gdzie są."
+      ]
+    },
+    "connected": {
+      "title": "Co ChatGPT albo Claude mogą zrobić z twoimi dokumentami",
+      "text": [
+        "Program, który podłączysz, działa jak ty, w granicach uprawnień, które mu dasz. Zobacz <connect>Połącz ChatGPT i Claude</connect>."
+      ],
+      "items": [
+        "ChatGPT i Claude mogą wyświetlać listę i czytać dokumenty, tworzyć i edytować szkice oraz zmieniać spreadsheety.",
+        "Claude i inne programy podłączone do pełnego konektora Nessie mogą też szukać w dokumentach, prosić o publikację szkicu do twojego zatwierdzenia, wgrywać pliki, edytować makiety i pracować z tabelami.",
+        "Mogą zobaczyć, jak dokumenty są udostępniane linkiem, i zatrzymać link, jeśli im na to pozwolisz. Nie mogą go utworzyć."
       ]
     },
     "triggers": {
@@ -382,25 +564,9 @@
       "title": "Warto wiedzieć",
       "items": [
         "Dokumenty należą do jednego zespołu. Nic z innego zespołu tu się nie pojawia, także dla właścicieli i administratorów organizacji.",
-        "Usuniętego dokumentu nie można przywrócić. Zarchiwizowany znika z folderu, ale jego wersje są zachowane.",
+        "Usuniętego dokumentu nie da się przywrócić. <archive>Zarchiwizowany</archive> zachowuje swoje wersje, ale Dokumenty nie mają przycisku, który go przywraca.",
         "Agenci mają ten sam dostęp co ludzie. Agent niedopuszczony do przestrzeni nie może czytać jej zawartości, bez względu na to, kto prosi.",
         "Połączone aplikacje AI, takie jak ChatGPT i Claude, mogą czytać i edytować twoje dokumenty w twoim imieniu. Zobacz <connect>Połącz ChatGPT i Claude</connect>."
-      ]
-    },
-    "research": {
-      "title": "Badania z DeepWater",
-      "text": [
-        "Otwórz <strong>Badania</strong> obok pola wiadomości w rozmowie lub wątku odpowiedzi albo w <strong>Dokumentach</strong>. Jeśli funkcja jest niedostępna, postępuj zgodnie z instrukcjami konfiguracji; właściciel lub administrator organizacji może ją włączyć dla zespołu."
-      ],
-      "steps": [
-        "Wpisz pytanie i kontekst, a następnie zaplanuj badanie z DeepWater. Odpowiadaj planiście, aby doprecyzować rozdziały. Przed rozpoczęciem sprawdź jego propozycje.",
-        "Wybierz głębokość badania, szczegółowość rozdziałów i język raportu. Ustawienia zaawansowane obejmują jakość wyszukiwania, języki źródeł, aktualność i styl pisania. Głębokość określa nakład pracy; szczegółowość rozdziałów nie oznacza dokładnej liczby słów. Zmiany są wysyłane wraz z kolejną odpowiedzią lub uruchomieniem.",
-        "Wybierz pełny raport lub samo podsumowanie i rozpocznij badanie. Karta w rozmowie jest aktualizowana. Zapisane podsumowanie możesz otworzyć, gdy pełny raport jest jeszcze opracowywany. Otwórz wynik w Dokumentach, aby sprawdzić cytowania, lub pobierz raport i źródła."
-      ],
-      "items": [
-        "Anulowanie wysyła prośbę o zatrzymanie; poczekaj na potwierdzenie. Zatrzymanego badania nie można wznowić. Ponowny import zapisuje istniejący wynik jeszcze raz, bez powtarzania badania. Jeśli dostęp się zmienił, postępuj zgodnie z instrukcjami rozpoczęcia nowego badania.",
-        "Zlecenie przed uruchomieniem jest prywatne. Publikacja na research.deepwater.live jest domyślnie wyłączona; jej włączenie udostępnia gotowy raport publicznie.",
-        "W szczegółowości raportu Rozprawa wybiera wyczerpujące rozdziały z obszerniejszym opracowaniem i przeglądem dowodów. Może to potrwać dłużej, bez stałej długości. Głębokość badania pozostaje niezależna. Tylko podsumowanie pomija raport końcowy, także rozprawę. Pozwól wybrać DeepWater oddaje oba ustawienia szczegółowości planiście."
       ]
     }
   },
@@ -423,7 +589,7 @@
     },
     "newMenu": {
       "alt": "Menu Nowy: Folder, Dokument, Spreadsheet, Strona internetowa, Makieta i Wgraj.",
-      "caption": "Nowy dodaje folder, dokument, spreadsheet, stronę internetową lub makietę albo wgrywa pliki."
+      "caption": "Nowy dodaje folder, dokument, spreadsheet, tabelę, stronę internetową lub makietę albo wgrywa pliki."
     },
     "website": {
       "alt": "Strona kawiarni otwarta obok czatu z agentem Web Designer. Nagłówek strony jest wskazany, a wiadomość „Skróć to i wyśrodkuj” zaraz zostanie wysłana.",
@@ -442,7 +608,7 @@
       "caption": "Udostępnij z Moich dokumentów: wybierz osobę i to, czy może wyświetlać, czy edytować."
     },
     "menu": {
-      "alt": "Menu dokumentu: Otwórz, Edytuj, Pokaż informacje, Udostępnianie, Historia wersji, Zmień nazwę, Przenieś do, Kopiuj link i Usuń.",
+      "alt": "Menu dokumentu: Otwórz, Edytuj, Get Info, Share, Historia wersji, Zmień nazwę, Przenieś do, Kopiuj link i Usuń.",
       "caption": "Kliknij prawym przyciskiem dowolny dokument lub folder, by zobaczyć jego menu."
     },
     "select": {

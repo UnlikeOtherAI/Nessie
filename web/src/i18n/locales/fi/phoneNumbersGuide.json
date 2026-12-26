@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Yrityksellä voi olla omat puhelinnumerot Nessiessä tekstiviesteihin, puheluihin tai molempiin. Asiakkaiden tekstiviestit voivat tulla Asiakkaat-postilaatikkoon tai mennä agentille, ja agentti voi vastata puheluihin."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> -näkymässä on kolme välilehteä: <strong>Numerot</strong>, <strong>Sovellukset</strong> ja <strong>Puhelut</strong>, ja ylhäällä <strong>Lisää numero</strong>. Näkymä on organisaation omistajille ja ylläpitäjille.",
+      "<strong>Ylläpito</strong> › <strong>Teamsit</strong> › tiimisi › <strong>Puhelinnumerot</strong> listaa valitun tiimisi numerot ja sen, kuka kuhunkin vastaa.",
+      "Puhelut, joihin osallistuit, löytyvät kohdasta <strong>Omat puhelut</strong> kohdassa <strong>Asetuksesi</strong> › <strong>Profiili</strong>.",
+      "Jotta voit lukea ja vastata Asiakkaat-osion teksteihin, lisää numero kanavana. Katso <channels>Asiakaskanavat</channels>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Numeron lisääjän täytyy olla organisaation omistaja tai ylläpitäjä.",
+      "Nessie-palvelimesi tarvitsee yhteyden tekstiviestipalveluun. Jos sitä ei ole, näyttö kertoo sen, ja palvelimen ylläpitäjä voi määrittää sen.",
+      "Ota esiin yrityksen, joka omistaa numeron, virallinen nimi, rekisterinumero ja osoite sekä maan vaatimat asiakirjat.",
+      "Tiimin numeron tekstiviestit ja puhelut maksetaan tiimin ennakkoon ostetuilla hyvityksillä. Katso <billing>Hyvitykset ja laskutus</billing>."
+    ]
+  },
+  "add": {
+    "title": "Lisää numero",
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> ja paina <strong>Lisää numero</strong>.",
+      "Valitse maa kohdassa <strong>Mistä numeron pitäisi olla?</strong> Maat, jotka vaativat paikallisen osoitteen tai joiden säännöt eivät ole varmistettuja, näkyvät, kun kytket päälle <strong>Näytä kaikki maat</strong>. Jos yritys on jo hakenut aiemmin, voit valita sen kohdassa <strong>Laillinen yritys</strong>.",
+      "Jos maa tarjoaa valinnan, valitse puhelut, tekstiviestit tai molemmat ja sitten <strong>Numerotyyppi</strong>: <strong>Matkapuhelin</strong>, <strong>Paikallinen</strong>, <strong>Valtakunnallinen</strong> tai <strong>Maksuton</strong>. <strong>Numeroiden esikatselu</strong> näyttää enintään kolme esimerkkiä. Niitä ei varata. Paina <strong>Seuraava</strong>.",
+      "Täytä yrityksen tiedot ja lataa maan vaatimat asiakirjat. Jokainen tiedosto on PDF, JPEG tai PNG, enintään 5 Mt. Vastauksesi tallentuvat sitä mukaa, kun täytät niitä.",
+      "Jos henkilöllisyyden tarkistus pyydetään, suorita se. Katso alla oleva henkilöllisyyttä koskeva osio.",
+      "Anna <strong>Hakemuksen yhteyssähköposti</strong> ja paina <strong>Lähetä hakemus</strong>. Palveluntarjoaja lähettää tilannepäivitykset tähän osoitteeseen.",
+      "Kun hakemus on hyväksytty, valitse numerosi tai numerot. Nimeä jokainen halutessasi, valitse yrityksen osoite, jos numero sitä tarvitsee, ja tarkista kuukausihinta.",
+      "Paina painiketta, joka näyttää, kuinka monta numeroa lisäät ja mikä kuukausihinta on, ja maksa. Jokainen numero on erillinen kuukausimaksu."
+    ],
+    "after": [
+      "Jos hinnat eivät näy, valitse organisaatiosi laskutusalue, kun Nessie kysyy sitä."
+    ]
+  },
+  "status": {
+    "title": "Seuraa hakemustasi",
+    "text": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> › <strong>Sovellukset</strong> ja paina hakemusta. Voit poistua, kun palveluntarjoaja tarkistaa sitä. Paina <strong>Tarkista tila</strong>, jos haluat kysyä uudelleen. Hakemuksen peruuttamiseksi valitse <strong>Peruuta hakemus</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Luonnos",
+        "meaning": "Ei vielä lähetetty. Voit jatkaa siitä, mihin jäit."
+      },
+      {
+        "term": "Lähetetty tai Tarkistuksessa",
+        "meaning": "Palveluntarjoaja tarkistaa sitä."
+      },
+      {
+        "term": "Alustavasti hyväksytty",
+        "meaning": "Tarkistus ei ole valmis. Odota, että tila on Hyväksytty, ennen kuin valitset numeron."
+      },
+      {
+        "term": "Toimenpidettä tarvitaan",
+        "meaning": "Jokin on korjattava. Avaa hakemus, muuta pyydetty asia ja lähetä se uudelleen."
+      },
+      {
+        "term": "Hyväksytty",
+        "meaning": "Voit valita numeron."
+      },
+      {
+        "term": "Vanhentunut",
+        "meaning": "Hyväksyntä umpeutui. Kysy Nessie-palvelimesi ylläpitäjältä."
+      },
+      {
+        "term": "Peruutettu",
+        "meaning": "Suljettu. Voit aloittaa uuden hakemuksen samalle yritykselle ja maalle."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Vahvista edustajan henkilöllisyys",
+    "text": [
+      "Joissain hakemuksissa yrityksen edustajan pitää todistaa henkilöllisyytensä kohdassa <strong>Vahvista edustajan henkilöllisyys</strong>. Tämä tarkistus on erillinen hakemuksen hyväksynnästä."
+    ],
+    "steps": [
+      "Ota valmiiksi pyydetty alkuperäinen henkilöllisyystodistus ja käytä laitetta, jossa on kamera.",
+      "Paina <strong>Aloita henkilöllisyyden vahvistus</strong>.",
+      "Paina <strong>Avaa tällä laitteella</strong> tai skannaa koodi toisella laitteella.",
+      "Seuraa palveluntarjoajan ohjeita ja lue sen suostumusilmoitus ennen kuin jaat mitään.",
+      "Palaa Nessieen ja paina <strong>Tarkista tila</strong>. Palveluntarjoajan sivun sulkeminen ei tarkoita, että olet vahvistettu."
+    ],
+    "after": [
+      "Linkki vanhenee. Jos näin käy, paina <strong>Hae uusi vahvistuslinkki</strong>. Älä jaa linkkiä kenellekään."
+    ]
+  },
+  "team": {
+    "title": "Anna numero tiimille ja määritä viestintä",
+    "text": [
+      "Numero kuuluu yhdelle tiimille. Kun avaat numeron, jolla ei ole tiimiä, ja sinulla on tiimi valittuna, Nessie liittää sen siihen tiimiin ja määrittää viestinnän itse. Sivu näyttää <strong>Valmistelemme numeroasi</strong>, kun tämä on käynnissä, ja jatkuu, vaikka poistuisit.",
+      "Jos määritys pysähtyy viestiin, paina <strong>Jatka määritystä</strong>. Kunnes määritys on valmis, numerossa lukee <strong>Määritys tarvitaan</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Valitse, kenen numero se on",
+    "text": [
+      "Kun numeron tiimi on valittuna, avaa numero ja valitse kohdassa <strong>Kenen tämä numero on?</strong>: <strong>Tiimin numero</strong>, <strong>Oma henkilökohtainen numero</strong> tai <strong>Toisen tiimiläisen numero</strong>. Jos haluat siirtää henkilökohtaisen numeron jollekin toiselle, tee siitä ensin uudelleen tiimin numero."
+    ]
+  },
+  "answering": {
+    "title": "Valitse, kuka vastaa tekstiviesteihin ja puheluihin",
+    "steps": [
+      "Kun numeron tiimi on valittuna, avaa numero.",
+      "Kohdassa <strong>Minne saapuvat tekstiviestit menevät?</strong> valitse <strong>Asiakkaat-postilaatikko</strong> tai agentti. Henkilökohtainen numero tarjoaa tekstiviesteille sen henkilön Personal Assistantin Asiakkaat-postilaatikon sijaan.",
+      "Kohdassa <strong>Kuka agentti vastaa puheluihin?</strong> valitse agentti tai <strong>Vain tekstiviestit</strong> (vain puheluita sisältävässä numerossa <strong>Puhelut pois</strong>), jos et halua vastaanottaa puheluita."
+    ],
+    "after": [
+      "Numeroon voivat lähettää tekstiviestejä vain tiimiläiset, jotka ovat vahvistaneet oman puhelinnumeronsa.",
+      "Kun valitset tekstiviesteihin agentin, se voi vastata itse, ja se saa luvan käyttää tiimin ennakkoon ostettuja hyvityksiä näihin vastauksiin.",
+      "Puhelut ovat alussa pois päältä. Niiden kytkeminen päälle ei sinänsä maksa mitään. Puhelut ja live-ääni laskutetaan minuuteittain, ja mallin käyttö laskutetaan tokeneina."
+    ]
+  },
+  "countries": {
+    "title": "Mihin maihin numero voi lähettää tekstiviestejä",
+    "text": [
+      "Numero lähettää tekstiviestejä omassa maassaan. Jos haluat lähettää viestejä muihin maihin, lähetä sähköpostia osoitteeseen <email/>. Ulkomaisista numeroista voi silti tulla viestejä operaattoreista riippuen, mutta sellaisen vastaanottaminen ei anna lupaa vastata."
+    ]
+  },
+  "calls": {
+    "title": "Katso ja soita puheluita",
+    "text": [
+      "Avaa numero kohdasta <strong>Ylläpito</strong> › <strong>Teamsit</strong> › tiimisi › <strong>Puhelinnumerot</strong>. Numeron hallinnoijat näkevät sen <strong>Puhelut</strong>-listan: toisen numeron, <strong>Tila</strong>, <strong>Aika</strong>, <strong>Soittaja</strong>, <strong>Kesto</strong> ja <strong>Puhelinhyvitykset</strong>."
+    ],
+    "items": [
+      "Kun puhelut on kytketty päälle, kirjoita <strong>Soitettava numero</strong> ja paina <strong>Soita</strong>. Soitettavan numeron on oltava samassa maassa kuin omasi.",
+      "Kun puhelu soi tai on yhdistetty, voit painaa <strong>Lopeta puhelu</strong>. Yhdistetyn puhelun voi siirtää painikkeella <strong>Siirrä</strong>.",
+      "<strong>Puhelun historia</strong> näyttää, mitä agentti sanoi puheluun osallistuneille ihmisille. Soittajan puhetta ei tallenneta, eikä sitä voi toistaa.",
+      "<strong>Omat puhelut</strong> kohdassa <strong>Asetuksesi</strong> › <strong>Profiili</strong> listaa puhelut, joihin osallistuit."
+    ]
+  },
+  "usage": {
+    "title": "Tarkista puhelujen käyttö ja hyvitykset",
+    "text": [
+      "Kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> › <strong>Puhelut</strong> valitse <strong>Kuukausi</strong>, niin näet puheluiden määrän, yhdistetyn ajan, laskutetut minuutit ja puhelinhyvitykset kullekin henkilölle. Mallien tokenit laskutetaan erikseen."
+    ],
+    "items": [
+      "Puheluille ei tarvitse asettaa rajaa. Puhelu kestää niin kauan kuin tiimin ennakkoon ostetut hyvitykset riittävät, enintään neljä tuntia.",
+      "Jos hyvitykset loppuvat, soittaja kuulee kolme lyhyttä piippausta noin minuutti ennen loppua, agentti sanoo hyvästit ja listalla lukee <strong>Päättyi: hyvitykset loppuivat</strong>. Puhelu, joka saavuttaa neljän tunnin rajan, näyttää <strong>Päättyi: pisin sallittu puheluaika saavutettiin</strong>.",
+      "Tiimin numerossa kohdassa <strong>Ennakkoon ostetut tekstiviestit</strong> voit varata olemassa olevia tiimin hyvityksiä saapuville tekstiviesteille: kirjoita summa kohtaan <strong>Lisähyvitykset saapuville tekstiviesteille</strong> ja paina <strong>Varaa hyvitykset</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Keskeytä tai vapauta numero",
+    "steps": [
+      "Avaa numero kohdasta <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong>.",
+      "Kohdassa <strong>Keskeytä tai vapauta</strong> paina <strong>Keskeytä lähetys</strong> tai vain puheluita sisältävässä numerossa <strong>Keskeytä puhelut</strong>. Kuukausivuokra jatkuu.",
+      "Jos haluat luovuttaa numeron, paina <strong>Vapauta numero</strong>. Tulevat puhelut ja viestit loppuvat, etkä ehkä saa samaa numeroa takaisin."
+    ],
+    "after": [
+      "<strong>Muokkaa numeroa</strong> kohdassa <strong>Numeron tiedot</strong> muuttaa sen nimeä ja kuvausta. Muutokset tallentuvat itsestään."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Numerosta veloitetaan joka kuukausi. Tekstiviestit ja puhelut veloitetaan lisäksi.",
+      "Pitkä tekstiviesti voi jakautua useaan veloitettavaan osaan.",
+      "Vapautettu numero ei voi ottaa puheluita eikä lähettää tai vastaanottaa tekstiviestejä.",
+      "Hätäpuhelut ja soittajan tunniste ovat palveluntarjoajan asetuksia. Nessie ei hallinnoi niitä."
+    ]
+  }
+}

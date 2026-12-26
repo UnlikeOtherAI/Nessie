@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Käsurida lähtekoodist",
     "heading": "macOS",
-    "body": "Vajab Apple siliconi ja macOS 15 või uuemat. Avage DMG, lohistage Nessie Computer kausta Applications ja avage rakendus. Küsimise korral lubage taustal töötav abiteenus süsteemiseadetes."
+    "body": "Nõuab Apple silicon'i ja macOS 15 või uuemat. Ava DMG, lohista Nessie Computer kausta Applications ja ava see. Kui küsitakse, luba selle taustaabiline süsteemiseadetes. Rakendus ei toeta Inteli Maci. Intel Macil macOS 12 või uuemaga saad käsurea allpool oleva lingi kaudu lähtekoodist ise ehitada; liivakastis virtuaalmasinat vajav töö tuleb teha teises arvutis."
   },
   "windows": {
     "heading": "Nessie Computer Windowsile",
@@ -27,7 +27,7 @@
       "Sisesta kood ja vali <strong>Continue</strong>. Kontrolli arvuti nime ja valitud meeskonda ning vali <strong>Connect</strong>. Kood töötab ühe korra ja aegub kümne minuti pärast. Aegumise korral vali Nessie Computeris <strong>Get a new code</strong>.",
       "Hoia Nessie Computer avatuna ja masin ärkvel, kuni Nessie ühendust testib. Kui näed teadet <strong>Computer connected</strong>, vaata näidatud kaustad ja programmid üle."
     ],
-    "desktop": "Kui Windowsi või Linuxi Nessie Desktopi paigaldusvahekaart pakub valikut <strong>Connect this computer</strong>, vali see kasutatava masina ühendamiseks."
+    "desktop": "Windowsi Nessie Desktopis vali, kui installimise vahekaart pakub <strong>Connect this computer</strong>, et ühendada masin, mida kasutad."
   },
   "startupHeading": "Käivitamine, olek ja uuendused",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Probleem",
         "meaning": "Ava mõjutatud masinas Nessie Computer ja loe selle meeskonna teadet. Kui kohalike seadete muutmine ebaõnnestus, kasuta küsimise korral <strong>Try again</strong>."
+      },
+      {
+        "term": "Lõpetamine",
+        "meaning": "Ta lõpetab tööd, mis tal on, ega võta uusi ülesandeid."
+      },
+      {
+        "term": "Pole lõpetanud",
+        "meaning": "Sellel olev Nessie Computer ei ole pärast lisamist ühendust võtnud. Hoia rakendus seal lahti; see leht uueneb ise."
       }
     ],
     "after": [
       "Kui lisad juba ühendatud meeskonna, avab Nessie Computer selle olemasoleva ühenduse ja säilitab õigused. Kui tühistad ühendamise võrguühenduseta olekus, võid dialoogi sulgeda. Tühistamine lõpetatakse ühenduse taastumisel."
     ]
   },
-  "startup": "Macis ja Windowsis kasuta <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>, kui soovid, et see käivituks sisselogimisel. <strong>Restart a team if it stops</strong> taaskäivitab katkenud ühenduse. Peatatud meeskond jääb pausile, kuni jätkad seda."
+  "startup": "Macis ja Windowsis kasuta <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>, kui soovid, et see käivituks sisselogimisel. <strong>Restart a team if it stops</strong> taaskäivitab katkenud ühenduse. Peatatud meeskond jääb pausile, kuni jätkad seda.",
+  "share": {
+    "title": "Jaga arvutit ühendamise ajal",
+    "text": [
+      "Pärast <strong>Computer connected</strong> valimist vali <strong>Jätka</strong>. Järgmine samm küsib, kas jagada arvuti meeskonnaga. Seni saad seda kasutada ainult sina."
+    ],
+    "steps": [
+      "Et kogu meeskond saaks seda kasutada, lülita sisse <strong>Kõik</strong> ja meeskonna nimi.",
+      "Või nimeta jaotises <strong>Või nimeta inimesi</strong> need, kes seda kasutada peaksid. Igaüks neist saab õiguse <strong>Võib kasutada</strong>.",
+      "Vali <strong>Salvesta ja vali agendid</strong>. Nessie salvestab jagamise ja avab arvuti vahekaardi <strong>Agendid</strong>, kus valid, millised agendid seda tohivad kasutada.",
+      "Et hoida see ainult enda käes, vali <strong>Ainult mina praegu</strong>. Avaneb arvuti leht."
+    ],
+    "after": [
+      "Seda saad hiljem muuta arvuti vahekaardil <strong>Inimesed</strong>. Kui jagamist ei saa salvestada, samm ütleb seda ja saad proovida uuesti või jagada hiljem arvuti lehelt."
+    ]
+  }
 }

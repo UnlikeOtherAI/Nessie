@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Çfarë do të bëni",
+    "text": [
+      "Do të konfiguroni ekipin e një studioje dizajni të shpikur, Juniper Studio. Në fund ekipi juaj ka emrin dhe foton e vet, dy kolegë janë ftuar, njëri prej tyre është administrator, dhe profili juaj tregon foton tuaj dhe emrin me të cilin agjentët ju thërrasin."
+    ],
+    "items": [
+      "Një llogari Nessie Cloud që e zotëron organizatën, si ajo me të cilën sapo u regjistruat. Shihni <signUp>Fillimi me Nessie Cloud</signUp>.",
+      "Adresat email të dy kolegëve.",
+      "Një foto katrore për ekipin dhe një foto e juaja, si skedarë PNG ose JPEG. Foto e ekipit duhet të jetë 1 MB ose më e vogël."
+    ]
+  },
+  "name": {
+    "title": "1. Emërtoni ekipin",
+    "text": [
+      "Emri dhe fotoja juaj tregojnë kolegëve në cilin ekip janë bashkuar. Vetëm pronarët dhe administratorët e organizatës mund t’i ndryshojnë ato."
+    ],
+    "steps": [
+      "Te shiriti i majtë zgjidhni <strong>Admin</strong>, më pas <strong>Personat</strong>. Te <strong>Personat dhe organizata</strong>, zgjidhni <strong>Ekipet</strong> dhe shtypni ekipin tuaj. Hapet skeda <strong>Të përgjithshme</strong>.",
+      "Te <strong>Emri i ekipit</strong>, shkruani <strong>Juniper Studio</strong> dhe shtypni Enter. Faqja thotë <strong>U ruajt</strong>.",
+      "Nën <strong>Avatari i ekipit</strong>, shtypni <strong>Ngarko imazhin</strong> dhe zgjidhni foton e ekipit. Foto e re shfaqet pranë butonit."
+    ],
+    "after": [
+      "Ndërruesi i ekipit tani tregon Juniper Studio dhe foton e tij."
+    ]
+  },
+  "invite": {
+    "title": "2. Ftoni dy kolegë",
+    "text": [
+      "Vendosni çfarë mund të hapin anëtarët e rinj përpara se të ftoni dikë. Anëtarët mund të përdorin gjithmonë Dokumentet dhe Kanalet."
+    ],
+    "steps": [
+      "Zgjidhni <strong>Admin</strong>, më pas <strong>Personat</strong>. Te skeda <strong>Anëtarët</strong>, hapni <strong>Parazgjedhjet e seksioneve të ekipit</strong> dhe vendosni <strong>Dev</strong> në <strong>Refuzo</strong>, sepse askush në studio nuk shkruan softuer. Lini seksionet e tjera ashtu si janë.",
+      "Shtypni <strong>Fto persona</strong> dhe zgjidhni <strong>Fto me email</strong>. Shkruani <strong>sam@example.com</strong> te <strong>Email</strong>, duke përdorur adresën e vërtetë të kolegut tuaj, më pas shkruani <strong>Sam</strong> te <strong>Emri (opsional)</strong> dhe shtypni <strong>Dërgo ftesën</strong>. Një mesazh thotë <strong>U dërgua ftesa</strong>.",
+      "Ftoni kolegun tuaj të dytë në të njëjtën mënyrë, me adresën e tij dhe emrin <strong>Priya</strong>.",
+      "Hapni skedën <strong>Ftesat në pritje</strong>. Të dy ftesat janë të listuara derisa kolegët tuaj t’i pranojnë me email."
+    ]
+  },
+  "admin": {
+    "title": "3. Bëni një koleg administrator",
+    "text": [
+      "Personat që ftoni bashkohen si anëtarë. Sam do t’ju ndihmojë të drejtoni ekipin, kështu që Sam bëhet administrator. Bëjeni këtë pasi Sam ta ketë pranuar ftesën."
+    ],
+    "steps": [
+      "Te skeda <strong>Anëtarët</strong>, shtypni Sam.",
+      "Nën <strong>Roli</strong>, zgjidhni <strong>Admin</strong>. Ndryshimi ruhet sapo e zgjidhni."
+    ],
+    "after": [
+      "Rreshti i Sam-it te <strong>Anëtarët</strong> tani tregon <strong>Admin</strong>. Priya mbetet <strong>Anëtar</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Konfiguroni profilin tuaj",
+    "steps": [
+      "Hapni menynë e llogarisë suaj dhe zgjidhni <strong>Cilësimet tuaja</strong>, më pas <strong>Profili</strong> nëse nuk është hapur tashmë.",
+      "Nën foton tuaj, shtypni <strong>Zëvendëso foton</strong> (shkruan <strong>Ngarko foton</strong> nëse nuk ka asnjë), zgjidhni skedarin tuaj, vendoseni dhe shtypni <strong>Ruaj foton</strong>. Foto juaj e re shfaqet.",
+      "Nën <strong>Si dukeni</strong>, shkruani si duhet t’ju thërrasin agjentët te <strong>Emri ose forma e adresimit</strong>, për shembull <strong>Alex</strong>, dhe shtypni <strong>Ruaj</strong>. Faqja thotë <strong>U ruajt.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Kontrolloni që funksionoi",
+    "text": [
+      "Ndërruesi i ekipit tregon <strong>Juniper Studio</strong> me foton tuaj. <strong>Admin</strong> → <strong>Personat</strong> ju liston juve, dhe liston Sam dhe Priya sapo të kenë pranuar."
+    ],
+    "items": [
+      "Një ftesë nuk u dërgua sepse Nessie kërkon pagesë ose thotë se të gjitha vendet janë në përdorim: shihni <seats>Vendet dhe ftesat</seats>.",
+      "Një ftesë tregon <strong>Po pret një administrator të organizatës ta miratojë.</strong>: ofruesi juaj i hyrjes duhet ta miratojë fillimisht. Shihni <approval>Ftesat që presin miratim</approval>."
+    ]
+  },
+  "next": {
+    "title": "Çfarë më pas",
+    "items": [
+      "<firstChannel>Nisni një kanal, bisedoni, përgjigjuni në një fije dhe telefononi</firstChannel>.",
+      "<roles>Zgjidhni nivelin e duhur të qasjes</roles> shpjegon çdo rol dhe cilësim seksioni.",
+      "<teams>Ekipet dhe organizata juaj</teams> mbulon emrin e organizatës, logon, ngjyrat dhe më shumë ekipe.",
+      "<yourSettings>Cilësimet tuaja</yourSettings> mbulon njoftimet, pamjen dhe llogaritë e lidhura."
+    ]
+  }
+}

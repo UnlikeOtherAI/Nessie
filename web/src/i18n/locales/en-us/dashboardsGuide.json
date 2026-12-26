@@ -173,5 +173,30 @@
     "after": [
       "Only people with permission to delete the dashboard see this action. Deleting it permanently removes the dashboard, its shared conversation and its scheduled updates."
     ]
+  },
+  "dataSources": {
+    "title": "Where dashboard data comes from",
+    "text": [
+      "A widget reads from a source. There are three kinds of data a dashboard can use."
+    ],
+    "items": [
+      "The project’s own tickets. Ask Dashboard Designer; no connection or token is needed.",
+      "A connected service, read over HTTPS. It can be refreshed on a schedule.",
+      "A file you attach in the conversation. It is a static import: it shows the file as it was and does not refresh."
+    ],
+    "after": [
+      "If you add a widget yourself and there is nothing to choose from, the panel says <strong>No data sources connected yet</strong>. Ask Dashboard Designer to create a source, or choose <strong>Open Apps & connections</strong> to <connections>connect an app</connections> first.",
+      "When a dashboard is open beside a conversation, <strong>Source notes</strong> under it lists each source you may see and marks it <strong>HTTPS source</strong> or <strong>static import</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Rename a dashboard",
+    "steps": [
+      "Open the dashboard and choose its name at the top.",
+      "Type the new name and press Enter. Escape keeps the old name. In the phone and tablet apps, choose <strong>Rename dashboard</strong> in the menu at the top right."
+    ],
+    "after": [
+      "Renaming is for the person who created the dashboard and for organization owners and admins. An archived project’s dashboards cannot be renamed."
+    ]
   }
 }

@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A rendszergazdák döntik el, mit csatlakoztatott a cég az ügynökei számára, mely alkalmazásokhoz csatlakozhatnak vagy csatlakozniuk kell az emberek, és mely csatlakoztatott eszközöket használhatják az ügynökök. Ez az oldal ezeket a feladatokat ismerteti. Saját magának szolgáltatást csatlakoztatni lásd: <connectApp>Szolgáltatás csatlakoztatása az Alkalmazásokban</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Admin</strong> → <strong>Céges kapcsolatok</strong>: megosztott postafiókok, a böngésző kezdőoldala és a zárolt alkalmazások. Csak a szervezet tulajdonosai és rendszergazdái.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: alkalmazás zárolása vagy kötelezővé tétele.",
+      "<strong>Admin</strong> → <strong>Speciális</strong> → <strong>Eszközregiszter</strong>: eszközök jóváhagyása vagy letiltása. Csak a szervezet tulajdonosai és rendszergazdái."
+    ]
+  },
+  "company": {
+    "title": "Lássa, mit csatlakoztatott a cég",
+    "text": [
+      "Az <strong>Accounts</strong> alatt a <strong>Céges kapcsolatok</strong> felsorolja az Ön által használt csapat fiókjait és az egész szervezet fiókjait. Minden sor megmondja, kié a fiók."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Céges kapcsolatok</strong> menüpontot.",
+      "Válasszon ki egy fiókot az oldalának megnyitásához.",
+      "A <strong>Hozzáféréssel rendelkező ügynökök</strong> segítségével válassza ki, mely ügynökök dolgozhatnak vele, a <strong>Hozzáférés ellenőrzése</strong> segítségével egy ügynök lépéseit ellenőrizheti sorban, a <strong>Használva itt</strong> részben pedig láthatja, mi állna le, ha a fiókot eltávolítanák."
+    ],
+    "after": [
+      "Egy másik csapat kapcsolatainak megtekintéséhez váltson arra a csapatra. Ha egy kapcsolat leáll, lásd: <repair>Szolgáltatás javítása vagy leválasztása</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Megosztott postafiók csatlakoztatása",
+    "text": [
+      "A megosztott postafiók olyan, mint a support@ vagy a hello@ cím, amelyet a csapat már használ. Az ügynökök közvetlenül onnan olvassák és onnan válaszolnak; semmi sem másolódik át a Nessie-be."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Céges kapcsolatok</strong> menüpontot, és keresse meg a csapatának <strong>Megosztott postafiókjait</strong>.",
+      "Adja meg a postafiók címét, és folytassa. A Nessie megkeresi a levelezőszerver beállításait. Jelentkezzen be a szolgáltatóval, vagy adja meg a jelszót vagy az alkalmazásspecifikus jelszót, amelyet kér.",
+      "Nyissa meg az új postafiókot a listában, és kapcsolja be azokat az ügynököket, amelyek használhatják."
+    ],
+    "after": [
+      "Egy ügynöknek a saját eszközlistájában is be kell kapcsolni a postafiók-eszközöket. A postafiókhoz való hozzáférés azt mondja meg, melyik postafiókot használhatja, az eszközkapcsoló pedig azt, hogy használhat-e egyáltalán postafiókot.",
+      "A Nessie által biztosított céges e-mail-címet máshol állítják be; lásd: <emailAddresses>Céges e-mail-címek</emailAddresses>. A Gmail- és Drive-fiókokhoz lásd: <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Állítsa be a felhőböngésző kezdőoldalát",
+    "text": [
+      "A felhőböngészőt a Nessie biztosítja; nincs csatlakoztatandó fiók. A <strong>Céges kapcsolatok</strong> <strong>Böngésző</strong> része megmondja, hogy a felhőböngészők csatlakoztatva vannak-e, és ha van beállított ár, mennyibe kerül egy perc."
+    ],
+    "steps": [
+      "A <strong>Böngésző</strong> részben keresse meg a <strong>Kezdőlap az egész szervezet számára</strong> beállítást, vagy a csapata kezdőoldalát.",
+      "Adjon meg egy nyilvános webcímet. Egy böngésző ott nyílik meg, mielőtt egy ügynök bárhova másra menne. Hagyja üresen a mezőt, ha a felette lévő szintet szeretné követni."
+    ],
+    "after": [
+      "A böngészőidőt előre fizetett jóváírásokkal fizetik; lásd: <billing>Jóváírások és számlázás</billing>. Ügynökkel való böngészőhasználathoz lásd: <browsers>Böngészők</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Alkalmazás zárolása",
+    "text": [
+      "A tagok nem csatlakoztathatnak zárolt alkalmazást maguktól. A már csatlakoztatott fiókok működnek tovább, amíg valaki el nem távolítja őket."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Apps</strong> menüpontot, nyissa meg az alkalmazást, és lépjen a <strong>Kezelés</strong> részre.",
+      "Nyomja meg a <strong>Zárolás a szervezete számára</strong> gombot, és erősítse meg."
+    ],
+    "after": [
+      "Az Ön által zárolt alkalmazások a <strong>Céges kapcsolatok</strong> oldalon, a <strong>Zárolt alkalmazások</strong> alatt vannak felsorolva, ahol fel is oldhatja a zárolást. A Nessie-t üzemeltető személyek minden rajta lévő szervezet számára zárolhatnak egy alkalmazást, és csak ők oldhatják fel ezt a zárolást.",
+      "Egy olyan alkalmazás, amely azt jelzi, hogy a szervezete számára le van tiltva, egyáltalán nem csatlakoztatható."
+    ]
+  },
+  "required": {
+    "title": "Alkalmazás kötelezővé tétele",
+    "text": [
+      "Minden személyt megkérnek, hogy a saját fiókjával csatlakoztassa a kötelező alkalmazást. Egy csapat tulajdonosai és rendszergazdái kötelezővé tehetnek egy alkalmazást a csapatuk számára. A szervezet tulajdonosai és rendszergazdái az egész szervezetre vagy egy projektre is kötelezővé tehetik."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Apps</strong> menüpontot, és nyissa meg az alkalmazást.",
+      "Ha az alkalmazáshoz már van fiók, nyissa meg az <strong>Accounts</strong> részt. Ellenkező esetben nyomja meg a <strong>Csatlakoztatás az Ön nevében</strong> gombot, és a <strong>Ki használhatja</strong> mezőben hagyja a <strong>Csak Ön</strong> értéket.",
+      "Kapcsolja be a <strong>Kötelező az egész csapat számára</strong>, a <strong>Kötelező az egész szervezet számára</strong> vagy a <strong>Kötelező egy projekt számára</strong> beállítást. Projekt esetén előbb válassza ki a projektet.",
+      "Ha szeretné, módosítsa a <strong>Prioritás</strong> értékét. Az alacsonyabb számok kerülnek előre a listában."
+    ],
+    "after": [
+      "A kapcsoló azonnal mentődik, attól függetlenül, hogy Ön maga csatlakoztatja-e később az alkalmazást. A Nessie-be beépített alkalmazások nem tehetők kötelezővé.",
+      "Az a személy, aki még nem csatlakoztatta a kötelező alkalmazást, bejelentkezéskor vagy újratöltéskor a <strong>Szükséges műveletek</strong> alatt látja, minden alkalmazás mellett a <strong>Csatlakozás</strong> gombbal. Bezárhatja, de újra megjelenik. A projekthez kötött előírás a projekt tagjaihoz érkezik el. A vendégeket nem kérik meg."
+    ]
+  },
+  "registry": {
+    "title": "Az eszközregiszter áttekintése",
+    "text": [
+      "A regiszter minden eszközt felsorol, amelyet egy ügynöknek adni lehet: a Nessie által szállítottakat, a csatlakoztatott alkalmazásokból származókat és a párosított munkamenetből származókat."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Speciális</strong> → <strong>Eszközregiszter</strong> menüpontot.",
+      "Szűkítse a listát a <strong>Összes</strong>, <strong>Beépített</strong>, <strong>Egyéni</strong>, <strong>Apps</strong> és <strong>Munkamenet</strong> lapokkal, az állapotszűrővel vagy a <strong>Eszközök keresése</strong> mezővel.",
+      "Válasszon ki egy eszközt, hogy elolvassa, mit csinál, és mely ügynökök használhatják."
+    ]
+  },
+  "approve": {
+    "title": "Csatlakoztatott eszköz jóváhagyása vagy letiltása",
+    "text": [
+      "Egy csapathoz, projekthez vagy szervezethez csatlakoztatott alkalmazás eszköze jóváhagyásra vár, mielőtt bármelyik ügynök hívhatná. Ha az alkalmazás később megváltoztatja egy eszköz működését, az újra várakozik. A beépített eszközöket itt nem kell jóváhagyni."
+    ],
+    "steps": [
+      "A regiszterben az állapotszűrőben válassza a <strong>Jóváhagyásra vár</strong> lehetőséget.",
+      "Nyissa meg az eszközt, olvassa el, mit csinál, és nyomja meg a <strong>Jóváhagyás</strong> vagy a <strong>Letiltás</strong> gombot.",
+      "Ha egyszerre többet szeretne eldönteni, jelölje be őket a listában, nyomja meg a <strong>Kijelölt eszközök áttekintése</strong> gombot, majd a <strong>Kijelöltek jóváhagyása</strong> vagy a <strong>Kijelöltek letiltása</strong> gombot."
+    ],
+    "after": [
+      "Mielőtt jóváhagyja, ellenőrizze, mit csinál az egyes eszközök. Néhány módosíthat vagy törölhet adatot. Letiltott eszközt egyetlen ügynök sem hívhat. Egy alkalmazás <strong>Kezelés</strong> lapja is felajánlja, hogy áttekintse az új képességeit."
+    ]
+  },
+  "agents": {
+    "title": "Válassza ki, mely ügynökök kapjanak eszközt",
+    "text": [
+      "Egy eszköz jóváhagyása nem mindig adja oda egy ügynöknek. A következő lépés attól függ, mit ír az eszköz oldala az <strong>Ügynök-hozzáférés</strong> alatt."
+    ],
+    "items": [
+      "Ha az eszköz alapértelmezetten ki van kapcsolva, kapcsolja be annak az ügynöknek a sorát, amelynek meg kell kapnia. A sor kikapcsolása csak azt az engedélyt veszi el.",
+      "Egyébként az eszközt minden ügynök saját oldalán, a többi eszköze között válassza ki. Lásd: <agentAccess>Hozzáférés adása egy ügynöknek</agentAccess>."
+    ],
+    "after": [
+      "Egy alkalmazás oldala a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt mutatja, ki használhatja. A személyi asszisztens mindig megkapja az összes beépített eszközt, amelyre jogosult."
+    ]
+  },
+  "overrides": {
+    "title": "Lássa, mit állít be egy csapat saját magának",
+    "text": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Csapatok</strong> menüpontot, nyissa meg a csapatot, és válassza az <strong>Felülírások</strong> lehetőséget. Megmutatja a csapatra érvényes értékeket, köztük a <strong>Csatlakoztatott postafiókok</strong>, a <strong>Böngészőhozzáférés</strong> és a <strong>Kezdőlap</strong> értékeit. Minden sor megnyitja azt az oldalt, ahol a beállítás módosítható. A lap csak abban a csapatban van kitöltve, amelyben éppen dolgozik. Lásd: <teams>Csapatok és a szervezete</teams>."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Jóváhagyásra vár",
+        "meaning": "Az eszköz egy rendszergazdára vár. Egyetlen ügynök sem tudja még hívni."
+      },
+      {
+        "term": "Aktív",
+        "meaning": "Az eszköz jóváhagyott, vagy a Nessie-vel együtt érkezik. Az ügynök, amelynek megkapta, hívhatja."
+      },
+      {
+        "term": "Letiltva",
+        "meaning": "Egyetlen ügynök sem hívhatja az eszközt."
+      },
+      {
+        "term": "Zárolva",
+        "meaning": "A tagok maguk nem csatlakoztathatják az alkalmazást. A meglévő fiókok továbbra is működnek."
+      },
+      {
+        "term": "Kötelező",
+        "meaning": "A személyeknek, akikre az előírás vonatkozik, minden egyes személynek csatlakoztatnia kell a saját fiókját."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A céges kapcsolatok azok, amelyekbe a cég bejelentkezett. Az Apps a csatlakoztatható szolgáltatások katalógusa.",
+      "Egy másik csapat kapcsolatai addig nem látszanak, amíg oda nem vált.",
+      "Egy alkalmazás kötelezővé tétele senkinek sem csatlakoztatja azt: mindenki a saját fiókjával jelentkezik be."
+    ]
+  }
+}

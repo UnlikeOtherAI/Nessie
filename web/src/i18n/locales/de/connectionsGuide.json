@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Administratoren entscheiden, was das Unternehmen für seine Agenten verbindet, welche Apps Personen verbinden dürfen oder müssen und welche verbundenen Werkzeuge Agenten nutzen können. Diese Seite behandelt diese Aufgaben. Um für sich selbst einen Dienst zu verbinden, siehe <connectApp>Einen Dienst unter Apps verbinden</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "So finden Sie ihn",
+    "items": [
+      "<strong>Admin</strong> → <strong>Unternehmensverbindungen</strong>: gemeinsame Postfächer, die Startseite des Browsers und gesperrte Apps. Nur Inhaber und Administratoren der Organisation.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: eine App sperren oder vorschreiben.",
+      "<strong>Admin</strong> → <strong>Erweitert</strong> → <strong>Tool-Register</strong>: Werkzeuge genehmigen oder deaktivieren. Nur Inhaber und Administratoren der Organisation."
+    ]
+  },
+  "company": {
+    "title": "Sehen, was das Unternehmen verbunden hat",
+    "text": [
+      "Unter <strong>Konten</strong> listet <strong>Unternehmensverbindungen</strong> die Konten des Teams, in dem Sie arbeiten, und die der ganzen Organisation. Jede Zeile zeigt, wem das Konto gehört."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Unternehmensverbindungen</strong>.",
+      "Wählen Sie ein Konto, um seine Seite zu öffnen.",
+      "Nutzen Sie <strong>Agenten mit Zugriff</strong>, um festzulegen, welche Agenten damit arbeiten dürfen, <strong>Zugriff prüfen</strong>, um einen Agenten Schritt für Schritt zu testen, und <strong>Verwendet in</strong>, um zu sehen, was nicht mehr funktionieren würde, wenn das Konto entfernt würde."
+    ],
+    "after": [
+      "Um die Verbindungen eines anderen Teams zu sehen, wechseln Sie in dieses Team. Funktioniert eine Verbindung nicht mehr, siehe <repair>Einen Dienst reparieren oder trennen</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Ein gemeinsames Postfach verbinden",
+    "text": [
+      "Ein gemeinsames Postfach ist eines wie support@ oder hello@, das das Team ohnehin nutzt. Agenten lesen es und antworten direkt daraus; nichts wird in Nessie kopiert."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Unternehmensverbindungen</strong> und suchen Sie <strong>Gemeinsame Postfächer für</strong> Ihr Team.",
+      "Geben Sie die Adresse des Postfachs ein und fahren Sie fort. Nessie sucht die Einstellungen des Mailservers. Melden Sie sich beim Anbieter an oder geben Sie das Passwort bzw. das anwendungsspezifische Passwort ein, das Nessie verlangt.",
+      "Öffnen Sie das neue Postfach in der Liste und schalten Sie die Agenten ein, die es nutzen dürfen."
+    ],
+    "after": [
+      "Ein Agent braucht außerdem die Postfach-Werkzeuge in seiner eigenen Werkzeugliste eingeschaltet. Der Zugriff auf ein Postfach legt fest, welches Postfach er nutzen darf; der Werkzeugschalter legt fest, ob er überhaupt Postfächer nutzen darf.",
+      "Eine Firmen-E-Mail-Adresse, die Nessie bereitstellt, wird an anderer Stelle eingerichtet; siehe <emailAddresses>Firmen-E-Mail-Adressen</emailAddresses>. Für Gmail- und Drive-Konten siehe <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Die Startseite des Cloud-Browsers festlegen",
+    "text": [
+      "Nessie stellt den Cloud-Browser bereit; es gibt kein Konto, das Sie verbinden müssten. Der Bereich <strong>Browser</strong> unter <strong>Unternehmensverbindungen</strong> zeigt, ob Cloud-Browser verbunden sind und, falls ein Preis festgelegt ist, was eine Minute kostet."
+    ],
+    "steps": [
+      "Suchen Sie im Bereich <strong>Browser</strong> die <strong>Startseite für die ganze Organisation</strong> oder die Startseite für Ihr Team.",
+      "Geben Sie eine öffentliche Webadresse ein. Dort öffnet sich ein Browser, bevor ein Agent irgendwohin anders geht. Lassen Sie das Feld leer, um die Ebene darüber zu verwenden."
+    ],
+    "after": [
+      "Browserzeit wird mit Prepaid-Guthaben bezahlt; siehe <billing>Guthaben und Abrechnung</billing>. Zur Nutzung eines Browsers mit einem Agenten siehe <browsers>Browser</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Eine App sperren",
+    "text": [
+      "Mitglieder können eine gesperrte App nicht selbst verbinden. Bereits verbundene Konten funktionieren weiter, bis jemand sie entfernt."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Apps</strong>, öffnen Sie die App und gehen Sie zu <strong>Verwalten</strong>.",
+      "Drücken Sie <strong>Für deine Organisation sperren</strong> und bestätigen Sie."
+    ],
+    "after": [
+      "Die Apps, die Sie gesperrt haben, sind unter <strong>Gesperrte Apps</strong> in <strong>Unternehmensverbindungen</strong> aufgelistet; dort können Sie sie entsperren. Die Personen, die eine Nessie-Instanz betreiben, können eine App außerdem für jede Organisation darauf sperren, und nur sie können diese Sperre aufheben.",
+      "Eine App, die als für Ihre Organisation blockiert gekennzeichnet ist, lässt sich gar nicht verbinden."
+    ]
+  },
+  "required": {
+    "title": "Eine App vorschreiben",
+    "text": [
+      "Jede Person wird gebeten, eine vorgeschriebene App mit ihrem eigenen Konto zu verbinden. Inhaber und Administratoren eines Teams können eine App für ihr Team vorschreiben. Inhaber und Administratoren der Organisation können sie außerdem für die ganze Organisation oder für ein Projekt vorschreiben."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Apps</strong> und öffnen Sie die App.",
+      "Hat die App bereits ein Konto, öffnen Sie <strong>Konten</strong>. Andernfalls drücken Sie <strong>Für dich verbinden</strong> und lassen <strong>Wer kann sie nutzen?</strong> auf <strong>Nur du</strong> stehen.",
+      "Schalten Sie <strong>Für das gesamte Team verpflichtend</strong>, <strong>Für die gesamte Organisation verpflichtend</strong> oder <strong>Für ein Projekt verpflichtend</strong> ein. Bei einem Projekt wählen Sie es zuerst aus.",
+      "Wenn Sie möchten, ändern Sie die <strong>Priorität</strong>. Niedrigere Zahlen stehen weiter oben in der Liste."
+    ],
+    "after": [
+      "Der Schalter wird sofort gespeichert, egal ob Sie die App danach selbst verbinden oder nicht. In Nessie eingebaute Apps können nicht vorgeschrieben werden.",
+      "Wer eine vorgeschriebene App noch nicht verbunden hat, sieht beim Anmelden oder Neuladen <strong>Erforderliche Aktionen</strong>, mit <strong>Verbinden</strong> neben jeder App. Die Meldung lässt sich schließen und erscheint erneut. Eine Projektvorgabe erreicht die Mitglieder dieses Projekts. Gäste werden nicht gefragt."
+    ]
+  },
+  "registry": {
+    "title": "Das Tool-Register durchsehen",
+    "text": [
+      "Das Register listet jedes Werkzeug auf, das einem Agenten gegeben werden kann: die, die Nessie mitbringt, die aus verbundenen Apps und die aus einer gekoppelten Sitzung."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Erweitert</strong> → <strong>Tool-Register</strong>.",
+      "Engen Sie die Liste mit den Reitern <strong>Alle</strong>, <strong>Integriert</strong>, <strong>Eigene</strong>, <strong>Apps</strong> und <strong>Sitzung</strong>, dem Statusfilter oder <strong>Tools suchen</strong> ein.",
+      "Wählen Sie ein Werkzeug, um zu lesen, was es tut und welche Agenten es nutzen dürfen."
+    ]
+  },
+  "approve": {
+    "title": "Ein verbundenes Werkzeug genehmigen oder deaktivieren",
+    "text": [
+      "Ein Werkzeug aus einer App, die für ein Team, ein Projekt oder die Organisation verbunden wurde, wartet auf eine Prüfung, bevor ein Agent es aufrufen kann. Ändert die App später, was ein Werkzeug tut, wartet es erneut. Eingebaute Werkzeuge werden hier nicht geprüft."
+    ],
+    "steps": [
+      "Wählen Sie im Register im Statusfilter <strong>Ausstehende Prüfung</strong>.",
+      "Öffnen Sie ein Werkzeug, lesen Sie, was es tut, und drücken Sie <strong>Genehmigen</strong> oder <strong>Deaktivieren</strong>.",
+      "Um mehrere auf einmal zu entscheiden, setzen Sie die Haken in der Liste, drücken Sie <strong>Ausgewählte Tools prüfen</strong> und dann <strong>Ausgewählte freigeben</strong> oder <strong>Ausgewählte deaktivieren</strong>."
+    ],
+    "after": [
+      "Prüfen Sie, was jedes Werkzeug tut, bevor Sie es freigeben. Manche können Daten ändern oder löschen. Kein Agent kann ein deaktiviertes Werkzeug aufrufen. Der Reiter <strong>Verwalten</strong> einer App bietet außerdem an, ihre neuen Funktionen zu prüfen."
+    ]
+  },
+  "agents": {
+    "title": "Wählen Sie, welche Agenten ein Werkzeug erhalten",
+    "text": [
+      "Ein Werkzeug freizugeben heißt nicht immer, dass es ein Agent bekommt. Was Sie als Nächstes tun, hängt davon ab, was die Seite des Werkzeugs unter <strong>Agentenzugriff</strong> sagt."
+    ],
+    "items": [
+      "Ist das Werkzeug standardmäßig aus, schalten Sie die Zeile jedes Agenten ein, der es haben soll. Eine Zeile auszuschalten nimmt nur diese Berechtigung weg.",
+      "Andernfalls wählen Sie das Werkzeug auf der eigenen Seite jedes Agenten zusammen mit seinen übrigen Werkzeugen. Siehe <agentAccess>Einem Agenten Zugriff geben</agentAccess>."
+    ],
+    "after": [
+      "Die Seite einer App zeigt unter <strong>Agenten mit Zugriff</strong>, wer sie nutzen kann. Der persönliche Assistent hat immer jedes eingebaute Werkzeug, für das er infrage kommt."
+    ]
+  },
+  "overrides": {
+    "title": "Sehen, was ein Team für sich festlegt",
+    "text": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Teams</strong>, öffnen Sie das Team und wählen Sie <strong>Abweichungen</strong>. Sie zeigt die Werte, die für das Team gelten, darunter <strong>Verbundene Postfächer</strong>, <strong>Browserzugriff</strong> und <strong>Startseite</strong>. Jede Zeile öffnet die Seite, auf der die Einstellung geändert wird. Der Reiter ist nur für das Team ausgefüllt, in dem Sie arbeiten. Siehe <teams>Teams und Ihre Organisation</teams>."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Ausstehende Prüfung",
+        "meaning": "Das Werkzeug wartet auf einen Admin. Noch kann es kein Agent aufrufen."
+      },
+      {
+        "term": "Aktiv",
+        "meaning": "Das Werkzeug ist freigegeben oder wird mit Nessie ausgeliefert. Ein Agent, der es erhalten hat, kann es aufrufen."
+      },
+      {
+        "term": "Deaktiviert",
+        "meaning": "Kein Agent kann das Werkzeug aufrufen."
+      },
+      {
+        "term": "Gesperrt",
+        "meaning": "Mitglieder können die App nicht selbst verbinden. Bestehende Konten funktionieren weiter."
+      },
+      {
+        "term": "Verpflichtend",
+        "meaning": "Jede Person, für die die Vorgabe gilt, wird gebeten, ihr eigenes Konto zu verbinden."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Unternehmensverbindungen zeigen, bei wem sich das Unternehmen angemeldet hat. Apps ist der Katalog der Dienste, die sich verbinden lassen.",
+      "Die Verbindungen eines anderen Teams werden erst angezeigt, wenn Sie in dieses Team wechseln.",
+      "Eine App vorzuschreiben verbindet sie für niemanden: Jede Person meldet sich mit ihrem eigenen Konto an."
+    ]
+  }
+}

@@ -27,7 +27,7 @@
       "items": [
         "<strong>Kérdezzen, és megtalálja a dokumentumot.</strong> Egy ügynök keresi azokat a dokumentumokat, amelyeket olvashat, és azok alapján válaszol.",
         "<strong>Nézze, ahogy ír.</strong> Amikor egy ügynök jelentést ír, látja, ahogy a szöveg megérkezik. Bármikor leállíthatja, és semmi sem mentődik.",
-        "<strong>Asszisztens minden dokumentum mellett.</strong> Nyomja meg az <strong>Asszisztens</strong> gombot bármely megnyitott dokumentumon, és kérjen változtatást; az ügynök a lapot szerkeszti, amelyet Ön néz.",
+        "<strong>Asszisztens minden dokumentum mellett.</strong> Nyomja meg az <strong>Oldalasszisztens</strong> gombot bármely megnyitott dokumentumon, és kérjen módosítást; az ügynök a szerkesztett oldalon hajtja végre.",
         "<strong>Élő spreadsheetek.</strong> Egy ügynök kitölt vagy rendez egy spreadsheetet, miközben Ön nézi, ahogy a cellák változnak, és mindenki látja, ki van benne."
       ]
     },
@@ -61,7 +61,7 @@
         "Húzzon bele néhány fájlt: egy árlistát, egy szerződést, a múlt havi jegyzeteket.",
         "Egy beszélgetésben kérje meg a Személyi asszisztensét, hogy olvassa el őket, és írjon egy egyoldalas összefoglalót ugyanabba a mappába. Nézze, ahogy ír.",
         "Nyissa meg az összefoglalót, nyomja meg a <strong>Szerkesztés</strong> gombot, és változtasson meg egy sort. Majd nyissa meg a <strong>Verziótörténet</strong> részt, hogy mindkét verziót lássa.",
-        "Kattintson jobb gombbal az összefoglalóra, válassza a <strong>Megosztás…</strong> lehetőséget, és ossza meg egy munkatársával."
+        "Kattintson jobb gombbal az összefoglalóra, válassza a <strong>Megosztás</strong> lehetőséget, és ossza meg munkatársával."
       ],
       "after": [
         "Minden lépést elmagyaráznak az útmutatók: <documents>Dokumentumok</documents>, <spreadsheets>Spreadsheetek</spreadsheets> és <folderSync>Dokumentumok szinkronizálása a számítógépére</folderSync>."

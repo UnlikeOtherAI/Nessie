@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Els agents escriuen les seves respostes amb models d’IA. Mai no tries un dels models de la teva organització pel seu nom: tries un nivell, i el nivell decideix el model i com de intensament pensa. Aquesta pàgina explica en què s’executa cada nivell, on es processen les peticions, qui pot triar cada nivell i què més pots fer servir."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Admin</strong> → <strong>Models d’IA</strong>. Tothom la pot obrir. Els propietaris i administradors de l’organització canvien la configuració allà, els propietaris i administradors d’un equip canvien la part de l’equip, i tothom més llegeix el que s’aplica i a qui ha de demanar-ho.",
+      "La pàgina té dues pestanyes: <strong>Models</strong> per als nivells i els llocs, i <strong>Veu i àudio</strong> per al dictat al dispositiu que fas servir.",
+      "Per triar un nivell per a un agent, obre’l i ves a <strong>Model</strong>. Consulta <agentModel>Tria’n el model</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Nivells de model",
+    "text": [
+      "Sota <strong>Nivells que trien les persones</strong>, cada fila és un nivell. Diu per a què serveix el nivell, quantes respostes o tasques més llargues compra un nombre de crèdits, i el model que executa per a l’equip en què treballes."
+    ],
+    "terms": [
+      {
+        "term": "Baixa",
+        "meaning": "Feina ràpida i rutinària amb el cost més baix."
+      },
+      {
+        "term": "Mitjana",
+        "meaning": "Un bon equilibri entre cost i qualitat per a la majoria de feines."
+      },
+      {
+        "term": "Alta",
+        "meaning": "Raonament més potent per a preguntes més difícils, a un cost més alt."
+      },
+      {
+        "term": "Molt alt",
+        "meaning": "Feina complexa que necessita un pensament acurat en molts passos."
+      },
+      {
+        "term": "Màxim",
+        "meaning": "Els problemes més difícils. Més lent i més car."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "El model més capaç al seu esforç més alt. El més lent i el més car."
+      }
+    ],
+    "after": [
+      "Les persones que gestionen Nessie trien el model que hi ha darrere de cada nivell i quant pensa. Quan el canvien, els agents fan servir el nou model a partir de la seva propera execució.",
+      "Un agent es pot configurar perquè pensi més o menys que el seu nivell. Consulta <thinking>Pensament</thinking>.",
+      "Un nivell que mostra <strong>No ofert aquí.</strong> no es pot triar: no hi ha cap model configurat per a ell on s’executen els models del teu equip, o un administrador l’ha desactivat."
+    ]
+  },
+  "prices": {
+    "title": "Quant costa un nivell",
+    "text": [
+      "La feina amb els models de la teva organització es paga amb crèdits. Un nivell més alt costa més per a la mateixa feina.",
+      "Compara els nivells per l’estimació de cada fila: quantes respostes o tasques més llargues compra un nombre determinat de crèdits. Es calcula amb els preus actuals dels models, així que és una guia i no un pressupost. Un nivell sense preu publicat no mostra cap estimació.",
+      "La pàgina no enumera els preus de cada model. Per comprar crèdits, comprovar el saldo o veure què s’ha cobrat, obre <strong>Admin</strong> → <strong>Crèdits i facturació</strong>; consulta <billing>Crèdits i facturació</billing>."
+    ],
+    "after": [
+      "Executar en una regió afegeix al preu, com explica la següent secció. Un pla d’IA propi, o un model al teu propi ordinador, no fa servir els crèdits de la teva organització."
+    ]
+  },
+  "residency": {
+    "title": "On s’executen els models",
+    "text": [
+      "Els propietaris i administradors de l’organització trien on es processen les peticions als models d’IA. Això no canvia on Nessie guarda els teus documents o les teves converses."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Models d’IA</strong>.",
+      "Sota <strong>On s’executen els models</strong>, tria <strong>Qualsevol lloc</strong>, <strong>Només Estats Units</strong> o <strong>Només la Unió Europea</strong>. Cada targeta mostra el seu preu i els models que executa.",
+      "Llegeix el diàleg, que enumera què canvia, i després confirma amb el botó que indica el lloc."
+    ],
+    "items": [
+      "<strong>Qualsevol lloc</strong>: cada proveïdor processa una petició en la regió que triï, al <strong>Preu estàndard</strong>. S’aplica fins que algú triï una altra cosa. No inclou la Xina: Nessie no ofereix models de proveïdors xinesos.",
+      "<strong>Només Estats Units</strong> o <strong>Només la Unió Europea</strong>: cada petició es processa allà. Un equip que funciona en una sola regió costa un 10 % més que Qualsevol lloc. Els proveïdors de models cobren això i ho reben ells, no Nessie.",
+      "<strong>No disponible</strong>: no hi ha cap model configurat per a aquell lloc al teu Nessie, així que no es pot triar. Pregunta a les persones que el gestionen."
+    ],
+    "after": [
+      "Cada agent canvia en la seva propera execució. Les execucions en curs acaben on havien començat. Un nivell pot executar un model diferent en un lloc que en un altre, perquè un model només s’ofereix allà on el seu proveïdor el pot processar."
+    ]
+  },
+  "require": {
+    "title": "Exigeix-ho per a tots els equips",
+    "text": [
+      "El lloc de l’organització només és un valor per defecte, tret que l’exigeixis."
+    ],
+    "steps": [
+      "Activa <strong>Exigeix aquests ajustos a tots els equips</strong>. El diàleg indica quants equips es mouran.",
+      "Confirma. Ara cada equip s’executa al lloc de l’organització amb els ajustos de nivell de l’organització, i cap equip no els pot canviar."
+    ],
+    "after": [
+      "Amb l’interruptor desactivat, un equip pot executar-se en un altre lloc i pot fer els nivells més estrictes. Per triar per a un equip, canvia a aquell equip i, sota <strong>On s’executen els models per a</strong> i el nom de l’equip, tria <strong>Segueix l’organització</strong> o un dels tres llocs. Ho poden fer els propietaris i administradors de l’organització i els propietaris i administradors de l’equip. En tornar a desactivar l’interruptor, cada equip recupera el que havia triat abans."
+    ]
+  },
+  "access": {
+    "title": "Qui pot triar un nivell",
+    "text": [
+      "Cada nivell és obert a <strong>Tothom</strong>, a <strong>Només administradors</strong> o a <strong>Ningú</strong>. Això decideix qui pot triar el nivell per a un agent, no qui pot parlar amb l’agent."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Models d’IA</strong> i ves a <strong>Nivells que trien les persones</strong>.",
+      "Al final de la fila d’un nivell, tria qui el pot fer servir. La columna <strong>Organització</strong> cobreix tots els equips. La columna amb el nom del teu equip només cobreix aquell equip.",
+      "Si els agents ja fan servir un nivell que has posat a <strong>Ningú</strong>, llegeix el diàleg, que indica quants i en quin nivell s’executaran, i després confirma."
+    ],
+    "after": [
+      "Un equip pot fer un nivell més estricte que l’organització, mai més laxe. Almenys un nivell ha de quedar disponible. Els administradors aquí són els propietaris i administradors de l’organització i els propietaris i administradors de l’equip.",
+      "Un agent en un nivell que passa a <strong>Només administradors</strong> el manté. Un agent en un nivell que passa a <strong>Ningú</strong> s’executa en el nivell immediatament inferior que encara s’ofereixi, o en el més baix superior, i torna al seu nivell desat si es torna a oferir."
+    ]
+  },
+  "ownComputers": {
+    "title": "IA als ordinadors de les persones",
+    "text": [
+      "Les persones poden executar agents amb un model allotjat al seu propi ordinador, o amb Codex o Claude Code instal·lats allà. Els propietaris i administradors de l’organització decideixen si es permet, a <strong>Admin</strong> → <strong>Models d’IA</strong> sota <strong>IA als ordinadors de les persones</strong>.",
+      "Permetre-ho no tria cap ordinador ni cap model per a ningú. Consulta <localModels>Models d’IA als teus ordinadors</localModels> per saber com activar-ho, bloquejar-ho per a tots els equips i connectar un ordinador."
+    ]
+  },
+  "personalPlan": {
+    "title": "Fes servir el teu propi pla d’IA",
+    "steps": [
+      "Obre <strong>La teva configuració</strong> → <strong>Comptes connectats</strong> → <strong>Proveïdor d’inferència d’IA</strong>.",
+      "Sota <strong>Subscripcions de model personals</strong>, prem el botó <strong>Enllaça</strong> del teu proveïdor, enganxa la clau a <strong>Clau de la subscripció</strong> i prem <strong>Enllaça la subscripció</strong>.",
+      "Obre l’agent, ves a <strong>Model</strong> i, sota <strong>Més opcions</strong>, fes-lo executar amb el teu propi model."
+    ],
+    "after": [
+      "La teva connexió es manté privada. Altres persones poden fer servir un agent que els hagis assignat, o canviar el model d’aquell agent, però no poden gestionar ni reutilitzar la teva connexió. Si desconnectes una subscripció, els agents configurats per executar-s’hi s’aturen fins que la tornis a connectar o triïs un altre model.",
+      "Un pla de ChatGPT es connecta a través del Nessie Computer; consulta <chatgpt>Connecta un pla de ChatGPT</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Dicta amb un model del teu dispositiu",
+    "text": [
+      "A la pestanya <strong>Veu i àudio</strong>, el <strong>Dictat local en anglès</strong> converteix la parla en text al teu propi dispositiu, sense cost d’ús. Aquesta configuració pertany a aquell dispositiu i no canvia els models del teu equip."
+    ],
+    "steps": [
+      "Obre l’app de Nessie al dispositiu i després <strong>Admin</strong> → <strong>Models d’IA</strong> → <strong>Veu i àudio</strong>.",
+      "Prem <strong>Descarrega el model gratuït</strong>. La descàrrega fa 663 MB i necessita almenys 2 GB d’espai lliure.",
+      "Quan la pàgina digui que el dictat en anglès està a punt, prem el micròfon en una conversa, parla i revisa el text abans d’enviar-lo."
+    ],
+    "after": [
+      "El dictat local necessita un dispositiu de 64 bits amb almenys 8 GB de memòria. Un navegador no pot descarregar el model. Hi ha més informació sobre les aplicacions d’escriptori i del telèfon a <dictation>Dictat local en anglès</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Nivell",
+        "meaning": "Què tries per a un agent en lloc d’un model. N’hi ha fins a sis, de Baix a Ultra."
+      },
+      {
+        "term": "S’executa en",
+        "meaning": "El model que respon per a un nivell al teu equip."
+      },
+      {
+        "term": "Segueix l’organització",
+        "meaning": "L’equip fa servir el lloc de l’organització i canvia quan ho fa."
+      },
+      {
+        "term": "Exigit per l’organització",
+        "meaning": "Un propietari o administrador de l’organització ha definit el lloc per a tots els equips."
+      },
+      {
+        "term": "El model propi d’una persona",
+        "meaning": "Un model a l’ordinador d’algú, o un pla d’IA que paga. L’organització ni el tria ni el paga."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "On s’executen els models cobreix els models que paga la teva organització. No atura un model a l’ordinador d’una persona.",
+      "Per canviar els ajustos d’un altre equip, canvia primer a aquell equip."
+    ]
+  }
+}

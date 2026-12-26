@@ -15,24 +15,29 @@
         "Di iOS dan Android, pilih tim Anda sebelum membuka <strong>Admin</strong>. Jika opsi ini tidak terlihat, cari di <strong>Lainnya</strong>. Izin Anda di tim tersebut menentukan pengaturan yang dapat Anda ubah."
       ],
       "items": [
-        "<strong>Profil</strong> — cara Anda tampil.",
-        "<strong>Akun terhubung</strong> → <strong>Email</strong> — akun email dan kalender Anda, serta apa yang dilihat tim dari kalender Anda.",
-        "<strong>Tampilan</strong> — warna, navigasi, ukuran teks, dan pengaturan tampilan lainnya.",
-        "<strong>Pemberitahuan</strong> — pemberitahuan mana yang dikirim dan kapan.",
-        "<strong>Keamanan</strong> → <strong>Kunci akses</strong> — kunci dan login yang disimpan untuk integrasi."
+        "<strong>Profil</strong>: foto Anda, status, cara Anda tampil, nomor telepon, dan pilihan pemberitahuan Anda.",
+        "<strong>Pemberitahuan</strong>: pemberitahuan mana yang dikirim dan kapan.",
+        "<strong>Tampilan</strong>: tema, navigasi, ukuran teks, dan potret agen.",
+        "<strong>Status</strong>: apa yang sedang Anda kerjakan, yang ditampilkan di samping nama Anda, dan jadwalnya.",
+        "<strong>Google</strong>: akun Google Anda dan apa saja yang boleh diakses Nessie di dalamnya.",
+        "<strong>Akun terhubung</strong>: akun email, obrolan, alat proyek, browser, AI, dan aplikasi Anda.",
+        "<strong>Komputer Anda</strong>: komputer yang sudah Anda hubungkan. Lihat <computers>Nessie Computer</computers>.",
+        "<strong>Keamanan</strong>: kunci akses, sesi, dan program yang masuk sebagai Anda."
+      ],
+      "after": [
+        "Tamu sebuah tim tidak melihat <strong>Google</strong>, <strong>Akun terhubung</strong>, atau <strong>Komputer Anda</strong>."
       ]
     },
     "appearance": {
       "title": "Ubah tampilan Nessie",
       "items": [
-        "Buka <strong>Pengaturan Anda</strong> → <strong>Tampilan</strong> → <strong>Warna</strong> untuk memilih <strong>Tema</strong> akun Anda.",
-        "Tema <strong>Classic</strong> mengikuti pengaturan tampilan ponsel, dengan latar abu-abu gelap dalam mode gelap dan putih dalam mode terang.",
+        "Buka <strong>Pengaturan Anda</strong> → <strong>Tampilan</strong> → <strong>Warna</strong> untuk memilih <strong>Tema</strong> bagi akun Anda. Lihat <themes>Pilih tema</themes>.",
         "Di bawah <strong>Gaya</strong>, pilih <strong>Ukuran teks</strong> atau <strong>Gaya navigasi</strong>. <strong>Klasik</strong> mencantumkan percakapan agen di samping chat. <strong>Pohon</strong> mencantumkannya di bawah agen pada menu kiri dan membuka dokumen sebagai pohon.",
         "Jika didukung aplikasi, ubah <strong>Ikon aplikasi</strong> di bawah <strong>Gaya</strong>.",
         "Untuk mengganti bahasa Nessie, buka menu akun lalu pilih <strong>Bahasa</strong>."
       ],
       "after": [
-        "<strong>Potret agen</strong> menampilkan pengaturan potret tim. Pemilik dan admin organisasi dapat mengubahnya untuk tim."
+        "<strong>Potret agen</strong> mengatur cara agen tim Anda digambar. Lihat <portraits>potret agen</portraits>."
       ]
     },
     "navigation": {
@@ -53,7 +58,8 @@
         "Buka <strong>Pengaturan Anda</strong> → <strong>Pemberitahuan</strong>. Kontrol yang sama ada di <strong>Profil</strong>. Perubahan disimpan saat Anda membuatnya."
       ],
       "items": [
-        "Di bawah <strong>Push</strong>, gunakan <strong>Push diaktifkan</strong> untuk mengontrol pengiriman. Di bawah <strong>Beri tahu saya tentang</strong>, pilih jenis yang Anda inginkan, seperti <strong>Pesan kanal</strong> atau <strong>Penyebutan</strong>. Matikan <strong>Tampilkan teks pesan</strong> agar teks pesan tidak muncul dalam pemberitahuan push. Pada notifikasi pesan langsung, nama percakapan hanya muncul jika berbeda dari nama pengirim.",
+        "Di bawah <strong>Push</strong>, gunakan <strong>Push diaktifkan</strong> untuk mengatur pengiriman, dan pilih jenisnya di bawah <strong>Beri tahu saya tentang</strong>. Lihat <kinds>apa yang dikirim setiap jenis</kinds>.",
+        "Matikan <strong>Tampilkan teks pesan</strong> agar teks pesan tidak masuk ke pemberitahuan push. Pemberitahuan pesan langsung hanya menampilkan nama percakapan jika berbeda dengan nama pengirim.",
         "Saat teks pesan ditampilkan, notifikasi untuk balasan yang melebihi 20 kata dapat menampilkan ringkasan satu baris yang ditulis agen. Balasan yang lebih pendek menampilkan teks pesan.",
         "Aktifkan <strong>Jam tenang</strong> lalu pilih <strong>Mulai</strong>, <strong>Selesai</strong>, dan <strong>Zona waktu</strong> untuk menjadwalkan ketenangan pengiriman.",
         "Untuk menjeda di seluruh perangkat Nessie, gunakan <strong>Mode fokus</strong> → <strong>Jeda gangguan</strong>. Ini menjeda pemberitahuan push, lencana aplikasi, dan penekanan belum dibaca sampai Anda mematikannya.",
@@ -113,7 +119,7 @@
     "microsoft": {
       "title": "Hubungkan kalender Microsoft",
       "text": [
-        "Kalender Anda bisa dari Google atau Microsoft. Kalender Google dihubungkan di <strong>Kalender & Meet</strong>. Untuk Microsoft:"
+        "Kalender Anda bisa berupa Google atau Microsoft. Kalender Google dihubungkan di <googleGuide>Pengaturan Anda → Google</googleGuide>. Untuk Microsoft:"
       ],
       "steps": [
         "Di <strong>Email</strong>, tekan <strong>Hubungkan kotak surat</strong>, pilih <strong>Microsoft</strong>, lalu masuk. Akun terhubung untuk email.",
@@ -150,6 +156,9 @@
       "title": "Kunci akses",
       "text": [
         "<strong>Keamanan</strong> → <strong>Kunci akses</strong> menampilkan kunci dan login yang disimpan untuk integrasi: milik Anda, serta milik organisasi, tim tempat Anda bekerja, dan proyek-proyeknya. Nilainya tetap di brankas."
+      ],
+      "after": [
+        "Untuk menambah, mencabut, atau membatasi kunci, lihat <security>Keamanan dan masuk</security>."
       ]
     },
     "showKey": {
@@ -182,6 +191,280 @@
       "items": [
         "Warna Anda, panggilan dari agen, dan apa yang dilihat tim dari kalender Anda berlaku dalam satu organisasi. Di organisasi lain, Anda memilih lagi.",
         "Akun Google atau Microsoft milik tim tempat Anda menghubungkannya."
+      ]
+    },
+    "photo": {
+      "title": "Ubah foto profil Anda",
+      "steps": [
+        "Buka <strong>Pengaturan Anda</strong> → <strong>Profil</strong>.",
+        "Di bawah <strong>Foto profil</strong>, tekan <strong>Unggah foto</strong> atau <strong>Ganti foto</strong> dan pilih berkas PNG, JPG, atau WebP hingga 5 MB.",
+        "Seret gambar untuk memindahkannya dan gunakan penggeser untuk memperbesar. Tekan <strong>Simpan foto</strong>."
+      ],
+      "after": [
+        "Tekan <strong>Hapus</strong> untuk menghapus foto Anda.",
+        "Jika Anda masuk dengan UnlikeOtherAI, fotonya disimpan di sana, sehingga perubahan di sini berlaku di mana pun Anda memakai akun itu."
+      ]
+    },
+    "telephone": {
+      "title": "Tambahkan nomor telepon Anda",
+      "text": [
+        "<strong>Nomor telepon</strong> ada di <strong>Profil</strong> saat Anda masuk dengan UnlikeOtherAI. Tamu tidak memilikinya."
+      ],
+      "steps": [
+        "Ketik nomor Anda dengan kode negaranya, misalnya +44, lalu tekan <strong>Simpan nomor</strong>.",
+        "Jika tim Anda memiliki nomor SMS di negara yang sama, Nessie mengirimi Anda kode. Jika tidak ada yang masuk, tekan <strong>Verifikasi nomor saya</strong>.",
+        "Ketik <strong>Kode enam digit</strong> dan tekan <strong>Konfirmasi kode</strong>. Nomor itu lalu tampil sebagai <strong>Terverifikasi</strong>."
+      ],
+      "after": [
+        "<strong>Terlihat oleh rekan kerja</strong> menentukan apakah tim Anda melihat nomornya. Saat Anda mengubah nomor yang sudah terverifikasi, nomor lama tetap aktif sampai Anda memverifikasi nomor baru."
+      ]
+    },
+    "status": {
+      "title": "Atur status Anda",
+      "text": [
+        "Status menjelaskan apa yang sedang Anda kerjakan. Gambarnya tampil di samping nama Anda, dan status itu milik Anda di seluruh tim dalam satu organisasi."
+      ],
+      "steps": [
+        "Buka menu akun Anda dan pilih <strong>Atur status</strong>, atau <strong>Ubah status</strong> setelah Anda memilikinya. Anda juga dapat membuka <strong>Pengaturan Anda</strong> → <strong>Status</strong>.",
+        "Untuk status yang umum, tekan <strong>Sedang rapat</strong>, <strong>Sakit</strong>, atau <strong>Libur</strong> di samping <strong>Tambah cepat</strong>. Status itu dibuat dan langsung dinyalakan.",
+        "Untuk status Anda sendiri, tekan <strong>Status baru</strong>, pilih <strong>Ikon</strong>, ketik <strong>Label</strong>, lalu tekan <strong>Tambah status</strong>.",
+        "Di halaman status, pilih <strong>Hapus otomatis</strong>: <strong>Tidak pernah</strong>, atau waktu dari 15 menit sampai 24 jam. Status baru diatur untuk dihapus setelah 1 jam.",
+        "Nyalakan <strong>Aktif</strong> untuk menampilkannya."
+      ],
+      "after": [
+        "Hanya satu status yang bisa dinyalakan dalam satu waktu. Status Anda juga tercantum di menu akun: pilih salah satu untuk menampilkannya, atau gunakan <strong>Hapus status</strong> untuk menghapusnya."
+      ]
+    },
+    "statusSchedule": {
+      "title": "Nyalakan status menurut jadwal",
+      "steps": [
+        "Buka status itu dan tekan <strong>Tambah jadwal</strong>.",
+        "Pilih <strong>Jenis</strong>. Untuk <strong>Mingguan</strong>, pilih harinya, <strong>Jam mulai</strong>, <strong>Jam selesai</strong>, dan <strong>Zona waktu</strong>. Untuk <strong>Rentang tanggal</strong>, masukkan kapan <strong>Mulai</strong> dan <strong>Selesai</strong>.",
+        "Tekan <strong>Tambah jadwal</strong>."
+      ],
+      "after": [
+        "Status menyala sendiri pada waktu yang dijadwalkan. Mematikannya secara manual tidak menghentikan jadwal yang sedang berjalan."
+      ]
+    },
+    "availability": {
+      "title": "Tampilkan apakah Anda tersedia",
+      "text": [
+        "Menu akun Anda menampilkan ketersediaan Anda: <strong>Aktif</strong>, <strong>Tidak di tempat</strong>, atau <strong>Luring</strong>. Pilih salah satu dari tiga pengaturan di bawahnya."
+      ],
+      "terms": [
+        {
+          "term": "Otomatis",
+          "meaning": "Nessie yang memutuskan. Anda tampil sebagai tidak di tempat setelah lima menit tanpa aktivitas atau saat Nessie tersembunyi di latar belakang."
+        },
+        {
+          "term": "Aktif",
+          "meaning": "Anda tampil sebagai aktif selama Nessie terhubung, baik Anda sedang memakainya atau tidak."
+        },
+        {
+          "term": "Tidak di tempat",
+          "meaning": "Anda tampil sebagai tidak di tempat sampai Anda memilih yang lain."
+        }
+      ],
+      "after": [
+        "Saat Nessie ditutup atau kehilangan koneksinya, Anda tampil sebagai luring, apa pun yang Anda pilih."
+      ]
+    },
+    "themes": {
+      "title": "Pilih tema",
+      "text": [
+        "Di bawah <strong>Tampilan</strong> → <strong>Warna</strong>, pilih tema. <strong>Gunakan standar tim</strong> mengikuti apa pun yang diatur tim atau organisasi Anda; tema yang Anda pilih sendiri lebih diutamakan daripada standar itu."
+      ],
+      "terms": [
+        {
+          "term": "Nessie",
+          "meaning": "Navigasi biru tua di sekeliling permukaan kerja putih."
+        },
+        {
+          "term": "Sandstone",
+          "meaning": "Permukaan pasir hangat dengan kontrol terakota."
+        },
+        {
+          "term": "Classic",
+          "meaning": "Navigasi ungu tua di samping halaman hampir putih. Di ponsel, tema ini mengikuti tampilan ponsel: latar abu-abu arang dalam mode gelap dan latar putih dalam mode terang."
+        },
+        {
+          "term": "Midnight",
+          "meaning": "Permukaan abu-abu batu tulis netral dengan aksen biru yang jelas."
+        },
+        {
+          "term": "Daylight",
+          "meaning": "Permukaan terang, teks gelap, dan aksen biru."
+        },
+        {
+          "term": "Black & White",
+          "meaning": "Permukaan putih dengan kontrol hitam dan abu-abu."
+        },
+        {
+          "term": "Hutan, Samudra, Senja, Mawar, Grafit",
+          "meaning": "Tema gelap dalam warna hijau, toska, oranye, ungu tua, dan abu-abu."
+        },
+        {
+          "term": "High Contrast",
+          "meaning": "Pemisahan maksimum untuk teks, kontrol, dan permukaan."
+        },
+        {
+          "term": "Sistem",
+          "meaning": "Mengikuti pengaturan terang atau gelap pada perangkat Anda."
+        }
+      ],
+      "after": [
+        "Jika organisasi Anda memiliki warnanya sendiri, atau seseorang mengunggah tema, tema itu muncul di daftar yang sama. Warna organisasi diatur di <teams>Tim dan organisasi Anda</teams>."
+      ]
+    },
+    "customTheme": {
+      "title": "Unggah tema Anda sendiri",
+      "text": [
+        "Admin tim dapat menambahkan tema untuk tim mereka. Admin organisasi dapat menambahkannya untuk satu tim atau untuk seluruh organisasi."
+      ],
+      "steps": [
+        "Di <strong>Warna</strong>, tekan <strong>Unggah tema kustom</strong>.",
+        "Jika Anda memerlukan titik awal, tekan <strong>Unduh contoh</strong> dan sunting berkas di dalamnya.",
+        "Pilih <strong>Berkas ZIP</strong> Anda. Ukurannya paling besar 128 KiB. Nessie menampilkan nama dan warna tema, atau memberi tahu apa yang salah pada berkas itu.",
+        "Di bawah <strong>Tersedia untuk</strong>, pilih <strong>Tim ini</strong> atau <strong>Organisasi</strong>. Nyalakan <strong>Jadikan standar</strong> jika orang yang belum memilih tema perlu mendapatkannya.",
+        "Tekan <strong>Unggah</strong>."
+      ],
+      "after": [
+        "Untuk mengubah standar nanti, pilih di <strong>Tema standar</strong>. Jika Anda mengelola kedua tingkat, <strong>Standar untuk</strong> menentukan yang mana yang sedang Anda atur, dan standar tim lebih diutamakan daripada standar organisasi.",
+        "Untuk menghapus tema yang diunggah, tekan tombol hapus pada barisnya lalu konfirmasi. Siapa pun yang memakainya akan mendapat standar tim mereka."
+      ]
+    },
+    "portraits": {
+      "title": "Pilih tampilan potret agen",
+      "text": [
+        "Di bawah <strong>Tampilan</strong> → <strong>Potret agen</strong>, pemilik dan admin organisasi memilih <strong>Gaya potret</strong> untuk sebuah tim. Semua orang lain dapat melihat gaya mana yang sedang dipakai."
+      ],
+      "items": [
+        "Gayanya adalah <strong>Profesional Ramah</strong>, <strong>Profesional Fotorealistik</strong>, <strong>Pemandu Hutan</strong>, <strong>Pembantu Retro</strong>, <strong>Meja Ajaib</strong>, <strong>Nessie Kecil</strong>, dan <strong>Sepenuhnya Kustom</strong>.",
+        "Untuk <strong>Sepenuhnya Kustom</strong>, jelaskan gaya Anda dalam hingga 200 karakter.",
+        "Pemilik dan admin juga melihat gaya <strong>Untuk seluruh organisasi</strong>. Pilihan sebuah tim sendiri lebih diutamakan, kecuali <strong>Gaya sama untuk setiap tim</strong> dinyalakan.",
+        "Mengubah gaya menawarkan untuk menggambar ulang potret yang ada. Beralih ke potret siap pakai tidak dipungut biaya, setiap gambar baru dibebankan ke tim Anda, dan gambar yang diunggah tetap seperti semula."
+      ]
+    },
+    "notificationKinds": {
+      "title": "Hal apa saja yang dapat memberi tahu Anda",
+      "text": [
+        "Setiap jenis awalnya dinyalakan."
+      ],
+      "terms": [
+        {
+          "term": "Pesan saluran",
+          "meaning": "Postingan baru di saluran yang Anda ikuti."
+        },
+        {
+          "term": "Sebutan",
+          "meaning": "Pesan yang menyebut Anda dengan @."
+        },
+        {
+          "term": "Peringatan anggaran",
+          "meaning": "Anggaran yang mencapai tingkat peringatannya. Hanya pemilik dan admin organisasi yang melihat sakelar ini."
+        },
+        {
+          "term": "Kegagalan tugas terjadwal",
+          "meaning": "Tugas terjadwal yang berhenti berjalan dan perlu perhatian."
+        },
+        {
+          "term": "Pekerjaan yang ditugaskan",
+          "meaning": "Pekerjaan proyek yang ditugaskan kepada Anda oleh orang lain."
+        },
+        {
+          "term": "Pengetahuan yang diterbitkan",
+          "meaning": "Halaman pengetahuan yang baru diterbitkan di tempat Anda memiliki akses."
+        },
+        {
+          "term": "Klien yang perlu perhatian",
+          "meaning": "Saluran Klien perlu dihubungkan ulang, agen perlu bantuan dengan pelanggan, atau balasan otomatis dijeda."
+        },
+        {
+          "term": "Sesi pengodean",
+          "meaning": "Sesi pengodean di komputer Anda sendiri menunggu jawaban Anda, menyelesaikan gilirannya, gagal, atau ditutup."
+        }
+      ],
+      "after": [
+        "Nessie hanya melewati pemberitahuan ketika aplikasi sedang aktif dan sudah menampilkan percakapan atau halaman yang sama persis. Di tempat lain di Nessie Anda mendapat spanduk, dan perangkat yang terdaftar mendapat pemberitahuan sistem.",
+        "Percakapan yang dibisukan tidak mengirim push, bahkan saat Anda disebut. Peringatan tetap muncul di lonceng Anda. Pengumuman yang ditandai wajib oleh admin tetap sampai kepada Anda meskipun dari percakapan yang dibisukan; lihat <channels>Saluran dan pesan langsung</channels>."
+      ]
+    },
+    "supervisionChoices": {
+      "title": "Peringatan tentang orang yang Anda awasi",
+      "text": [
+        "Admin tim juga melihat <strong>Anggota dalam pengawasan</strong> di <strong>Pemberitahuan</strong>. Pilih peringatan <strong>Tertekan</strong>, <strong>Arahan Anda</strong>, dan <strong>Mengakali aturan</strong> mana yang memberi tahu Anda. Peringatan <strong>Keselamatan</strong> selalu dinyalakan.",
+        "Lihat <supervision>arti setiap peringatan</supervision>."
+      ]
+    },
+    "accounts": {
+      "title": "Akun terhubung Anda",
+      "text": [
+        "<strong>Akun terhubung</strong> mencantumkan login yang Anda miliki di layanan lain, dengan satu tab untuk setiap tujuan. Google memiliki halamannya sendiri, <strong>Google</strong>; lihat <googleGuide>Hubungkan Google Workspace</googleGuide>."
+      ],
+      "terms": [
+        {
+          "term": "Email",
+          "meaning": "Akun email dan kalender Anda selain Google, dan apa yang dilihat tim Anda dari kalender Anda."
+        },
+        {
+          "term": "Obrolan",
+          "meaning": "Koneksi Slack Anda."
+        },
+        {
+          "term": "Alat proyek",
+          "meaning": "Akun yang dipakai alat tiket dan kode proyek Anda untuk masuk."
+        },
+        {
+          "term": "Browser",
+          "meaning": "<browsers>browser cloud</browsers> yang dipakai agen Anda dan situs tempat Anda memasukkan mereka."
+        },
+        {
+          "term": "Penyedia inferensi AI",
+          "meaning": "Paket AI yang sudah Anda bayar, atau <localModels>model di komputer Anda sendiri</localModels>, untuk dijalankan agen yang Anda miliki."
+        },
+        {
+          "term": "Aplikasi",
+          "meaning": "Aplikasi yang Anda hubungkan untuk diri sendiri, yang boleh dipakai agen mana pun yang Anda ajak bicara untuk Anda."
+        }
+      ],
+      "after": [
+        "Buka sebuah akun untuk melihat <strong>Agen dengan akses</strong>, <strong>Periksa akses</strong>, dan <strong>Digunakan di</strong>, yang menampilkan apa yang berhenti berfungsi jika akun itu hilang. Untuk akun Slack, Microsoft, dan Google, Anda juga dapat <strong>Sinkronkan ulang</strong>, <strong>Putuskan</strong>, atau <strong>Hapus data yang diimpor (Delete imported data)</strong>. Apa yang sudah diimpor tetap ada sampai Anda menghapusnya."
+      ]
+    },
+    "accountStatus": {
+      "title": "Arti status sebuah akun",
+      "terms": [
+        {
+          "term": "Terhubung",
+          "meaning": "Berfungsi."
+        },
+        {
+          "term": "Perlu perhatian",
+          "meaning": "Ada yang berhenti, misalnya masuk yang sudah kedaluwarsa atau paket yang kuotanya habis. Kalimat di sampingnya menjelaskan apa yang harus dilakukan."
+        },
+        {
+          "term": "Belum selesai",
+          "meaning": "Anda mulai menghubungkan aplikasi dan belum menyelesaikan masuknya."
+        },
+        {
+          "term": "Dimatikan",
+          "meaning": "Diputus atau dimatikan. Tidak ada yang memakainya sampai dinyalakan atau dihubungkan kembali."
+        },
+        {
+          "term": "Galat",
+          "meaning": "Gagal. Ikuti kalimat di sampingnya, biasanya dengan menyinkronkan ulang atau menghubungkan ulang."
+        }
+      ]
+    },
+    "usage": {
+      "title": "Bantu tingkatkan Nessie",
+      "text": [
+        "Di bagian bawah <strong>Profil</strong>, tempat Nessie Anda mengumpulkan jumlah penggunaan produk, <strong>Bantu tingkatkan Nessie</strong> memiliki satu sakelar: <strong>Bagikan jumlah produk</strong>. Sakelar ini menyala secara default dan berlaku untuk browser atau aplikasi yang sedang Anda pakai."
+      ],
+      "items": [
+        "Dihitung: area yang dibuka, waktu aktif, pengiriman pesan yang berhasil atau gagal, pembuatan tugas dan dokumen, platform, dan perkiraan negara.",
+        "Tidak disertakan: nama, pengenal akun atau perangkat, isi pesan, judul dokumen, alamat halaman, atau lokasi yang tepat.",
+        "Mematikannya menghapus jumlah yang belum terkirim. Total harian yang sudah digabung tidak dapat dihapus untuk satu orang."
       ]
     }
   }

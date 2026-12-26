@@ -1,0 +1,181 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "Finance keeps your invoices and credit notes, and records what clients have paid. You write a draft, reserve a number with a fixed PDF, send it, confirm that it is issued, and then apply each payment to the invoices it covers. What each client still owes follows from those records.",
+      "Finance records money that has already moved. It does not charge a client or take money from a bank account."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Finance</strong> › <strong>Invoices</strong>, with the views <strong>All issued</strong>, <strong>Drafts</strong> and <strong>Ready to issue</strong>.",
+      "<strong>Finance</strong> › <strong>Credit notes</strong> and <strong>Finance</strong> › <strong>Payments received</strong>.",
+      "<strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Issuer and numbering</strong>, for your business details and number series.",
+      "A client’s record in <strong>Clients</strong> › <strong>Finance</strong>, for what that client owes."
+    ],
+    "after": [
+      "The Nessie apps for iPhone, iPad and Android have their own screens for invoices, credit notes and payments received."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Accept the Finance terms and check your access. <finance>Finance: start here</finance> explains both.",
+      "Add each company, sole trader or other business you invoice for as a <finance>business entity</finance>.",
+      "Set up the team’s <crm>customer records</crm>. An invoice is billed to a client from those records."
+    ]
+  },
+  "issuer": {
+    "title": "Set up the issuer, logo and number series",
+    "text": [
+      "Each business entity keeps its own business details, logo, layout, bank details, number series, drafts and issued invoices. To open one entity’s setup, choose <strong>Invoice settings</strong> on the Finance overview or under <strong>Finance settings</strong> › <strong>Business entities</strong>."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Issuer and numbering</strong>. If the team has more than one business, choose the one you are setting up under <strong>Business entity</strong>.",
+      "If nothing is saved yet, you can choose <strong>Prefill from business entity</strong> to start from the entity’s record.",
+      "In <strong>Business details</strong>, enter the legal name, legal form, address, registrations and the contact and register details that must appear on your documents.",
+      "In <strong>Tax and rules</strong>, check the country, choose the currency and record the VAT registration with the dates it is valid. Enter only dates you can show. An unknown end date and no end date are different answers.",
+      "In <strong>Appearance & logo</strong>, upload a PNG or JPEG logo of up to 2 MiB, between 16 and 4,096 pixels a side. Choose its placement and size, the <strong>Invoice template</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> or <strong>Executive</strong>), the paper size, accent colour, invoice language and the columns to show.",
+      "Under <strong>Bank and payment details</strong>, enter the account, payment instructions, default due days and default payment terms.",
+      "Choose <strong>Download sample PDF</strong> to check the layout, then <strong>Save issuer details</strong>.",
+      "In <strong>Numbering</strong>, choose the document type, a prefix made of A to Z, 0 to 9, / or -, and the first unused number. Choose <strong>Create numbering series</strong>. Invoices and credit notes need separate series."
+    ],
+    "after": [
+      "You can save incomplete details, but saving them does not let you issue a document. Changes to the logo and layout apply to invoices issued afterwards. Documents already issued stay as they were. Numbers are never used twice.",
+      "Editing these details and creating a series each need permission. Ask a team administrator about <strong>Finance settings</strong> › <strong>Access</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "What the country rules cover",
+    "text": [
+      "The issuing country follows the business entity. Nessie has invoicing rules for the 27 EU countries and the United Kingdom. A document’s issue and supply dates must fall in 2026 or 2027, or in 2026 if you use one of the two older UK or Czech rule sets marked 2026. When you choose a country, a card in <strong>Tax and rules</strong> shows its currency, standard and reduced VAT rates, VAT number format, company register, how long records must be kept and its 2026 electronic invoicing position."
+    ],
+    "items": [
+      "The rules cover standard, reduced, zero-rated and exempt invoices, invoices from a business that is not VAT registered, reverse charge between EU businesses, exports outside the scope of VAT, and the local VAT conversion on a foreign-currency invoice.",
+      "Options marked <strong>(unsupported)</strong>, such as cash accounting, the flat rate, margin schemes, VAT groups, self billing and Northern Ireland, cannot be used to issue a document.",
+      "United Kingdom: standard-rated VAT also needs a dated tax-point policy with evidence. This page shows whether one is recorded and cannot add it. Without it, you cannot issue a standard-rated UK invoice.",
+      "Czech Republic: the people responsible for the transaction and for the accounting entry each record a declaration before a document can be issued.",
+      "Where a country requires structured electronic invoices, the card says so. Check this before you rely on a PDF there."
+    ]
+  },
+  "drafts": {
+    "title": "Write an invoice draft",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Invoices</strong> and choose <strong>New invoice</strong>. The same button is on the Finance overview. Issuer defaults can fill in the currency, issue date, due date and payment terms.",
+      "In <strong>Parties</strong>, choose <strong>Choose who to bill</strong>. Add a payer if someone else pays, and a delivery contact if you will email the PDF. The delivery contact needs an email address.",
+      "For the name on the document, enter it or choose <strong>Copy current name to this draft</strong>.",
+      "In <strong>Document</strong>, check the currency, intended issue and due dates, payment terms and issuer details.",
+      "In <strong>Lines</strong>, choose <strong>Add line</strong>. Give each line a description, quantity, unit price, discount (0 if there is none) and tax calculation: <strong>No tax calculation</strong>, <strong>Tax added to net</strong> or <strong>Tax included in price</strong>.",
+      "To keep a supporting file with the draft, open <strong>Linked evidence</strong>, choose an existing file you can read, preview it and choose <strong>Link this file</strong>."
+    ],
+    "after": [
+      "There is no Save button. Changes save once all required fields are valid, and the message above the draft says whether they are saved. If an earlier save has an unknown outcome, choose <strong>Check save status</strong>. If someone else saved another version, choose <strong>Continue from saved version</strong> and copy back the changes you still want from those kept below.",
+      "A draft creates no invoice and no amount owed. To remove one, choose <strong>Delete draft</strong> from <strong>Actions</strong>. A deleted draft cannot be restored.",
+      "Agents and connected programs can prepare Finance work for you to check. See <financeAgents>Xero, the CFO agent and finance approvals</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Prepare a numbered invoice and confirm issuance",
+    "steps": [
+      "Open the saved draft and choose <strong>Review saved invoice</strong>. Answer the questions about the recipient, the supply, tax and the dates, and pick the number series. Choose <strong>Check these facts</strong>.",
+      "Choose <strong>Prepare numbered document</strong>. This reserves the number and fixes the details you reviewed. The invoice is not issued yet.",
+      "Choose <strong>Open numbered preparation</strong>, or find it later under <strong>Ready to issue</strong>. Choose <strong>Download fixed PDF</strong>.",
+      "Send the PDF or give the client access to it on the issue date printed on it (UTC). You can email it from Nessie, as described below.",
+      "If you sent it another way, choose <strong>Link original evidence</strong> and pick a JSON statement attached to a ticket in this team. It records when and how the recipient was sent the exact PDF or could access it. <strong>Download empty evidence template</strong> gives you the shape to fill in. Then choose <strong>Record this evidence</strong>.",
+      "For a Czech document that requires declarations, each responsible person uses <strong>Download my declaration</strong>, attaches their JSON file to a team ticket and records their own acceptance.",
+      "Choose <strong>Finalise issuance</strong>, then <strong>Confirm issuance</strong>. Use <strong>Open issued document</strong> to check the result."
+    ],
+    "after": [
+      "Finance counts the invoice as issued only after you confirm. Confirming sends nothing. Issuance needs a recorded transmission or recipient access on the issue date, so plan to send the PDF that day.",
+      "An issued invoice appears under <strong>All issued</strong>. Open it to see the amounts, its disputes and <strong>Download PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Email the PDF",
+    "text": [
+      "You need a mailbox in <strong>Mail</strong> that is shared with the team, a delivery contact with an email address on the draft, and today must be the issue date on the PDF (UTC)."
+    ],
+    "steps": [
+      "In the numbered preparation, download the fixed PDF, then choose <strong>Email the PDF</strong>.",
+      "Choose a team mailbox and check the recipient, subject, attachment and message.",
+      "Choose <strong>Review email</strong>, then <strong>Send email</strong>.",
+      "If the mail server accepted the email but Finance has not saved it yet, choose <strong>Record transmission</strong>. Then go back to the preparation and confirm issuance."
+    ],
+    "after": [
+      "If the outcome is unclear, choose <strong>Check send status</strong> before you send another copy. The mail server may already have accepted it."
+    ]
+  },
+  "credits": {
+    "title": "Credit or cancel an invoice",
+    "text": [
+      "An issued invoice is corrected with a credit note. To cancel one, credit its whole remaining amount. The original invoice and any payments stay in history."
+    ],
+    "steps": [
+      "Open the issued invoice and choose <strong>Review credit note</strong>.",
+      "Give the reason, select the lines you are reducing and enter each reduction. Choose <strong>Check these facts</strong>.",
+      "Choose <strong>Prepare numbered document</strong>, then download, send and finalise it in the same way as an invoice.",
+      "Open the issued credit note from <strong>Finance</strong> › <strong>Credit notes</strong>. Choose <strong>Allocate to an invoice</strong> to use the credit, or <strong>Record an observed refund</strong> for money you have already returned."
+    ],
+    "after": [
+      "Issuing a credit note, applying it and returning money are separate steps. Credit you have not allocated does not pay an invoice, and a refund record does not send any money."
+    ]
+  },
+  "payments": {
+    "title": "Record a payment and apply it to invoices",
+    "steps": [
+      "Open <strong>Finance</strong> › <strong>Payments received</strong> and choose <strong>Record received money</strong>.",
+      "Choose the original debtor, which is the client who owes the money. If someone else paid, enter who actually paid.",
+      "Enter the amount, currency and transaction date. Choose <strong>Choose evidence</strong>, type the reference from the bank statement or cash receipt and choose <strong>Use this reference</strong>.",
+      "Choose <strong>Review record</strong>, then <strong>Confirm record</strong>.",
+      "Open the payment and choose <strong>Allocate to an invoice</strong>. Choose the invoice, enter all or part of the money and the date, then review and confirm. If you know how much of this allocation is disputed, enter it. Leave the field empty when you do not know."
+    ],
+    "after": [
+      "Nothing is allocated automatically. Money you have not allocated stays available, and you can only apply it to invoices of the same debtor, issuer and currency.",
+      "To correct an allocation, choose <strong>Reverse full allocation</strong>, give the reason and allocate again. To record money you have already sent back from the unused amount, choose <strong>Record an observed refund</strong>.",
+      "If Nessie cannot confirm the outcome of a record, choose <strong>Check original outcome</strong> before trying again, so that nothing is recorded twice."
+    ]
+  },
+  "disputes": {
+    "title": "Record and resolve a dispute",
+    "steps": [
+      "Open the issued invoice from <strong>Finance</strong> › <strong>Invoices</strong> and choose <strong>Record dispute</strong>.",
+      "Enter the disputed amounts by line, the effective date, the reason and where it was reported, such as an email or call.",
+      "When it is settled, choose <strong>Resolve dispute</strong> and record the date, reason and source."
+    ]
+  },
+  "balance": {
+    "title": "Check a client’s balance",
+    "text": [
+      "Open the client in <strong>Clients</strong> and choose <strong>Finance</strong>.",
+      "<strong>Invoice balance</strong> is the amount still owed on issued invoices. <strong>Net position</strong> takes off the payments and credits recorded for the same debtor that you have not yet applied. A negative net position means the client is in credit. Each currency is shown on its own line. If the records needed are not all available, Nessie says that the net position is unavailable.",
+      "For example, an open £120 invoice and a £50 payment not yet applied give an invoice balance of £120 and a net position of £70."
+    ]
+  },
+  "schedule": {
+    "title": "See what is due and overdue",
+    "text": [
+      "<strong>Contractual schedule</strong>, on the Finance overview and on a client’s Finance view, groups what is owed by the dates agreed on your invoices. It uses the recorded due dates, allocations and disputes. Amounts are marked <strong>Overdue</strong>, <strong>Disputed</strong> or <strong>No due date</strong>.",
+      "An undisputed amount past its due date counts as overdue when the records allow only one way to split the balance between disputed and undisputed. If several splits are possible, the split stays unresolved."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Draft", "meaning": "An invoice you are writing. It has no number and nothing is owed." },
+      { "term": "Awaiting issuance", "meaning": "The number is reserved and the PDF is fixed, but issuance is not recorded yet." },
+      { "term": "Issued", "meaning": "Finance has recorded the document as issued." },
+      { "term": "Outstanding", "meaning": "What is left of an invoice after the payments and credits allocated to it." },
+      { "term": "Available to allocate or refund", "meaning": "The part of a payment or credit that you have not yet applied or returned." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Finance does not create payment links or send payment reminders automatically.",
+      "Balances cover what is recorded in Nessie. Books kept elsewhere and payments nobody has recorded are not included.",
+      "A list page is one page of records, so do not read it as a total.",
+      "Finance shows only the selected team’s records that your access allows. Each business entity’s records are kept apart."
+    ]
+  }
+}

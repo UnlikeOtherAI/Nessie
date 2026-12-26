@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "X’jistgħu jagħmlu l-aġenti u l-programmi konnessi bil-Finanzi",
+    "text": [
+      "L-aġenti f’Nessie jistgħu jippreparaw xogħol finanzjarju mill-posta tiegħek, mill-fajls tiegħek u mis-sistema tal-kontabilità. Programm li tqabbad, bħal Claude jew ChatGPT, jista’ jaqra r-records tal-Finanzi tiegħek u jippreparaw bidliet. Kull ħaġa li timpenja flus tistenna persuna, sakemm ma tkunx tat permess lil programm biex jiddeċiedi l-approvazzjonijiet għalik."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "It-talbiet għall-approvazzjoni jinsabu fuq il-paġna tal-Finanzi tar-record li kienu jbiddlu: ara <approvals>Irrevedi u approva talba</approvals>.",
+      "L-aġent <strong>CFO</strong> jinsab f’<strong>Amministrazzjoni</strong> › <strong>Aġenti</strong> › <strong>Integrat</strong>.",
+      "Xero jinsab f’<strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "text": [
+      "Aċċetta t-termini tal-Finanzi u iċċekkja l-aċċess tiegħek għall-Finanzi: ara <finance>Finanzi: ibda hawn</finance>. Aġent jew programm qatt ma jikseb aktar aċċess mill-persuna li jaġixxi għaliha."
+    ]
+  },
+  "approvals": {
+    "title": "Irrevedi u approva talba",
+    "text": [
+      "Meta programm konness jippreparaw dħul ta’ flus, approvazzjoni jew dokument maħruġ, xejn ma jinbidel sakemm persuna tapprovah. Il-programm normalment jagħtik link għat-talba."
+    ],
+    "items": [
+      "<strong>Approvazzjonijiet tal-ktieb tal-flus</strong>: fuq <cash>Kontijiet, Tranżazzjonijiet, it-tranżazzjoni, ir-riċevuta jew id-dħul ippjanat</cash>, u fuq <bank>il-konċiljazzjoni tal-bank</bank> għat-talbiet tal-estratt u tal-qabbil.",
+      "<strong>Approvazzjonijiet tal-ħlas</strong>: fuq il-<suppliers>fornitur jew il-fattura tal-ħlas</suppliers>.",
+      "<strong>Approvazzjonijiet tal-ktieb ġenerali</strong>: fuq il-<ledger>Ktieb ġenerali</ledger>.",
+      "Fatturi, noti ta’ kreditu, evidenza, l-bagħtu ta’ PDF, flus riċevuti, allokazzjonijiet, rifużjonijiet, tilwim, il-maħruġ u s-sensiela tal-numri: fuq il-<invoicing>paġna ta’ dak l-abbozz, id-dokument, il-ħlas jew is-settings tal-maħruġ</invoicing>.",
+      "Is-sjieda tal-kotba ta’ Xero: taħt <strong>Talbiet għas-sjieda</strong> f’<strong>Apps</strong> › <strong>Xero</strong> › <strong>Ħarsa ġenerali</strong>."
+    ],
+    "after": [
+      "Iftaħ it-talba u iċċekkja l-ammonti, il-kontijiet, id-dati, il-fornitur jew il-klijent u l-fajls li turi. Agħżel <strong>Approva</strong> biex titwettaq, jew <strong>Ċaħad</strong>. It-talba mbagħad taqra <strong>Approvat</strong> jew <strong>Miċħud</strong>; waħda li tneħħiet jew ħalliet għal żmien twil taqra <strong>Ikkanċellat</strong> jew <strong>Skada</strong>.",
+      "L-approvazzjoni teħtieġ l-istess permess tal-Finanzi bħall-azzjoni stess. L-approvazzjoni ta’ trasferiment taġġorna biss il-ktieb tal-flus u ma tibgħat l-ebda flus."
+    ]
+  },
+  "connectXero": {
+    "title": "Qabbad Xero",
+    "text": [
+      "Xero hu fakultattiv: il-Finanzi f’Nessie jaħdem mingħajru. Aqqtah meta trid li aġent jaħdem fil-kotba ta’ Xero tiegħek."
+    ],
+    "steps": [
+      "Iftaħ <strong>Apps</strong> › <strong>Xero</strong> u agħżel <strong>Qabbad</strong>.",
+      "Idħol f’Xero int stess u agħżel l-organizzazzjoni.",
+      "Iftaħ l-aġent li għandu juża Xero u, fuq it-tab <strong>Għodod</strong> tiegħu, awtorizza l-għodod ta’ Xero li jeħtieġ."
+    ],
+    "after": [
+      "L-għodod ta’ Xero jaqraw l-organizzazzjoni, il-pjan tal-kontijiet, ir-rati tat-taxxa, il-kuntatti u l-fatturi tal-fornituri. Jistgħu joħolqu kuntatti, joħolqu u jeditjaw abbozzi ta’ fatturi tal-fornituri, u jgħaqqdu fajl ta’ sa 10 MB ma’ fattura. Dawn l-għodod ma japprovawx u ma jħallsux fatturi. Fuq konnessjoni kondiviża kull persuna tidħol bil-kont Xero tagħha stess."
+    ]
+  },
+  "books": {
+    "title": "Għid liema tim jippossjedi l-kotba ta’ Xero",
+    "text": [
+      "Dikjarazzjoni tas-sjieda tirriżerva r-records tal-bejgħ ta’ organizzazzjoni ta’ Xero għal tim wieħed ta’ Nessie. Ma tagħtix lil ebda ħadd id-dritt li jaqra jew ibiddel dawk ir-records, u l-aġenti ma jeħtiġux din biex jużaw l-għodod ta’ Xero. Għandek bżonn il-permess tal-Finanzi books View u Admin għat-tim; jekk ma jkollokx, il-paġna toffrilek <strong>Regoli ta’ aċċess</strong>."
+    ],
+    "steps": [
+      "Iftaħ <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ħarsa ġenerali</strong> u, taħt <strong>Sjieda tal-kotba</strong>, agħżel il-<strong>Konnessjoni</strong>.",
+      "Agħżel <strong>Ara s-sjieda</strong> u iċċekkja t-tim, il-kotba ta’ Xero u l-konnessjoni.",
+      "Iċċekkja <strong>Nikkonferma li r-records kollha tal-bejgħ rilevanti f’dawn il-kotba ta’ Xero jappartjenu lil dan it-tim ta’ Nessie.</strong> Agħżel <strong>Issejvja d-dikjarazzjoni</strong>, imbagħad <strong>Ikkonferma s-sjieda</strong>."
+    ],
+    "after": [
+      "Tim ta’ Nessie wieħed biss fuq installazzjoni jista’ jżomm l-istess kotba ta’ Xero. <strong>Itlob id-dikjarazzjoni</strong> ttemmha; l-istorja tinżamm."
+    ]
+  },
+  "cfo": {
+    "title": "Tqiegħed l-aġent CFO għax-xogħol",
+    "text": [
+      "<strong>CFO</strong> huwa aġent integrat għall-kontabbiltà. Jerġa’ jibni u jżomm il-kotba ta’ kumpanija minn records veri, bħall-posta, l-istorja tal-ordnijiet tal-ħanut u s-sistema tal-kontabilità li tqabbad. Mhuwiex kontabbli jew konsulent tat-taxxa."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Aġenti</strong> › <strong>Integrat</strong>, agħżel <strong>CFO</strong> u <strong>Iftaħ konversazzjoni</strong>.",
+      "Għid liema kumpanija, perjodu, sistema tal-kontabilità u pajjiżi jkopri x-xogħol.",
+      "Wieġeb jekk trid abbozzi biss, li jippreparaw records għalik biex tirrivedihom, jew preparazzjoni sħiħa tar-records, li twettaq ukoll il-passi tal-kontabilità li taqbel magħhom.",
+      "Wieġeb il-mistoqsijiet tiegħu hekk kif jiġu. Jikteb id-deċiżjonijiet tiegħek f’rregolament biex ma jistaqsikx darbtejn, u jżomm reġistru ta’ kull xiri."
+    ],
+    "after": [
+      "CFO jfittex ir-regoli attwali għall-pajjiż tiegħek qabel jibda u jinnota s-sorsi tiegħu. Għandu aġent ieħor li jerġa’ jikkalkula l-figuri tiegħu qabel jużahom. Qabel kull ħlas juri lilek il-benefiċjarju, l-ammont, il-munita, il-kont u l-iskop, u jistenna t-tweġiba tiegħek; din hija istruzzjoni li jsegwi, mhux serratura fis-software, għalhekk iċċekkja x’aċċess għandu. Ma jidħolx bħalek, u ma jgħaddix dikjarazzjonijiet tat-taxxa: int jew il-kontabbli tiegħek tagħmlu dan.",
+      "Biex tagħtih regoli permanenti, ippubblika dokument imsejjaħ <strong>finance.md</strong> f’spazju tad-Dokumenti li t-tim tiegħek jista’ jara. <strong>finance.md</strong> f’proġett jieħu post dak tat-tim. Żommu qasir: jitgħabba biss il-bidu ta’ wieħed twil."
+    ]
+  },
+  "files": {
+    "title": "Staqsi lil aġent dwar il-figuri tal-Finanzi tiegħek",
+    "text": [
+      "L-aġenti f’Nessie, inkluż CFO, ma jistgħux jaqraw jew jibdlu r-records fuq il-paġni tal-Finanzi. Agħtihom fajl."
+    ],
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Rapporti</strong>, agħżel il-perjodu u <strong>Applika l-perjodu</strong>.",
+      "Taħt <strong>Esportazzjoni għall-kontabbli</strong>, agħżel <strong>Iffriża l-esportazzjoni</strong>, imbagħad niżżel il-<strong>CSV</strong>.",
+      "Eħmeż il-fajl f’konversazzjoni privata mal-aġent u staqsi l-mistoqsija tiegħek, per eżempju liema fatturi huma skaduti jew sommarju skont il-fornitur."
+    ],
+    "after": [
+      "L-esportazzjoni tkopri l-perjodu li għażilt u telenka kull taqsima li ħalliet barra, għalhekk għid liema perjodu tkun tfisser. Kull min jista’ jaqra l-konversazzjoni jista’ jiftaħ il-fajl."
+    ]
+  },
+  "programs": {
+    "title": "Uża l-Finanzi minn programm konness",
+    "text": [
+      "Qabbad Claude, ChatGPT jew programm ieħor kif jiddeskrivi <connect>Qabbad app ma’ Nessie</connect>. Jaħdem f’tim wieħed kull darba, bħalek."
+    ],
+    "terms": [
+      {
+        "term": "Aqra l-Finanzi",
+        "meaning": "Il-programm jista’ jaqra l-ktieb tal-flus, ir-riċevuti, id-dikjarazzjonijiet tal-bank, ir-rapporti, l-abbozzi tal-fatturi, il-fatturi, in-noti ta’ kreditu u l-ħlasijiet li jippermettulek il-permessi tiegħek. Dettalji tal-klijent jeħtieġu wkoll <strong>Aqra l-Clients</strong>."
+      },
+      {
+        "term": "Ippreżenta records tal-Finanzi",
+        "meaning": "Jista’ jsalva riċevuti, fornituri, kategoriji, dħul ippjanat, abbinamenti, settings tar-rapporti, esportazzjonijiet u abbozzi ta’ fatturi, u jippreparà talbiet biex tapprovahom."
+      },
+      {
+        "term": "Iddeċiedi l-approvazzjonijiet għalik",
+        "meaning": "Jista’ japprova jew jiċħad talbiet f’ismek, inklużi t-talbiet tal-Finanzi. Itfiha jekk trid li kull record tal-flus jiġi approvat minnek."
+      }
+    ],
+    "after": [
+      "Bl-Aqra l-Finanzi u l-Ippreżenta records tal-Finanzi biss, dawn jibqgħu f’idejn persuna: ir-reġistrazzjoni tal-flus, il-postjar jew it-tħassir ta’ riċevuta, l-iffirmar ta’ dikjarazzjoni, fatturi tal-fornituri u l-ħlasijiet tagħhom, dħul fil-ktieb ġenerali u l-għeluq tal-perjodu, u l-maħruġ u l-bgħit bl-email tal-fatturi. Il-programm jiftaħ talba għalihom.",
+      "Assistent tal-browser fuq paġna tal-Finanzi jista’ jara biss it-titlu tal-paġna u n-navigazzjoni tal-Finanzi, mhux ir-records tiegħek."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Pendenti",
+        "meaning": "Qed tistenna d-deċiżjoni ta’ persuna."
+      },
+      {
+        "term": "Approvat",
+        "meaning": "Persuna qablet u l-bidla saret."
+      },
+      {
+        "term": "Miċħud",
+        "meaning": "It-talba ġiet miċħuda; ebda ħaġa ma nbidlet."
+      },
+      {
+        "term": "Skada",
+        "meaning": "Ħadd ma ddeċieda fi żmien."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Records tal-Finanzi jappartjenu lit-tim magħżul, u ebda talba ma taqbeż għal tim ieħor.",
+      "Nessie ma tmexxix flus. Ir-reġistrazzjoni ta’ ħlas jew l-approvazzjoni ta’ trasferiment tibdel biss il-kotba.",
+      "Iċċekkja l-figuri li jipproduċi aġent qabel ma tistrieħ fuqhom jew tibgħathom ’il quddiem."
+    ]
+  }
+}

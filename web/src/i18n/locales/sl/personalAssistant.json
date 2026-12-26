@@ -1,0 +1,87 @@
+{
+  "intro": "Vsak ima Osebnega pomočnika. To je agent, ki dela samo za vas, z vašimi dovoljenji, zato ga lahko prosite, naj nekaj poišče, napiše, načrtuje ali spremlja, ne da bi prej nastavili agenta.",
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Osebni pomočnik</strong> v levem meniju odpre vaš pogovor z njim.",
+      "Gumb za klic v tem pogovoru začne glasovni klic z njim.",
+      "<strong>Admin</strong> → <strong>Agenti</strong> → <strong>Moji</strong> odpre njegovo stran. Nessie ga vzdržuje, zato njegove nastavitve tam ni mogoče spreminjati. Model, ki ga uporablja v vaših pogovorih, lahko izberete."
+    ]
+  },
+  "holds": {
+    "title": "Kaj lahko počne",
+    "items": [
+      "Ima vsa vgrajena orodja, tudi tista, dodana pozneje, zato ničesar ni treba vklapljati. Bere in piše dokumente, dela s tiketi in projekti, išče ljudi ter ustvarja kanale.",
+      "Lahko načrtuje delo za pozneje, ustvari povezavo do sestanka in začne klic.",
+      "Dela z vašimi dovoljenji. Lahko bere, kar lahko berete vi, nič več.",
+      "Ne oblikuje in ne briše agentov. Če ga za to prosite, vas preusmeri na Oblikovalca agentov, s povezavo <strong>Nadaljuj tam</strong>.",
+      "Če želite uporabiti enega od svojih računalnikov, ga dodajte na zavihku <strong>Agenti</strong> tega računalnika."
+    ],
+    "after": [
+      "Dejanja, ki potrebujejo osebo, na primer pošiljanje e-pošte, še vedno čakajo, da jih odobrite na kartici. Glejte <conversations>delo z agentom</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Vaš zasebni pogovor",
+    "items": [
+      "Samo vi ga lahko preberete. Tam pomočnik lahko uporabi vse, kar lahko preberete vi, in kar napiše, ostane vaše, dokler ga ne delite.",
+      "Stvari, ki se ponavljajo, na primer ponavljajoči se urnik, dobijo svoj pogovor pod <strong>V teku</strong>.",
+      "Če ste oseba, ki mora nekaj odobriti, pogovora pa ne vidite, se kartica prikaže tudi tukaj.",
+      "Da spremenite njegov portret, ga prosite. Njegov portret vidite samo vi."
+    ]
+  },
+  "later": {
+    "title": "Urniki, sprožilci in opazovanja",
+    "items": [
+      "Prosite ga, naj nekaj naredi pozneje ali ponavljajoče. Vprašajte, kaj ste načrtovali, ali ga prosite, naj urnik spremeni ali ustavi. Glejte <schedules>urnik iz pogovora</schedules>.",
+      "Njegovi sprožilci so vedno zasebni. Odprite pogovor z njim, ki ni glavni, in izberite <strong>Sprožilci</strong>, da vidite, kaj se tam objavi.",
+      "Prosite ga, naj vam sporoči, ko nekaj prispe, na primer e-pošta ali odgovor na Slack, na katerega čakate. Opazuje in se oglasi samo, ko prispe ustrezno sporočilo. Glejte <watches>sporočilo, ko nekaj prispe</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Dodajte svojega pomočnika v kanal",
+    "steps": [
+      "Odprite kanal, ki mu pripadate, in izberite <strong>Podrobnosti</strong> → <strong>Agenti</strong>.",
+      "Pritisnite <strong>Dodaj mojega pomočnika</strong>. Ljudje v kanalu mu lahko zdaj dodelijo nalogo.",
+      "Če ga želite odstraniti, pritisnite <strong>Odstrani iz kanala</strong> ob njem."
+    ],
+    "after": [
+      "Drugi ga lahko vprašajo o skupnem pogovoru. Vaši zasebni dokumenti ostanejo zasebni, tam pa lahko opravi manj kot v vašem lastnem pogovoru z njim. Če potrebuje novo pooblastilo, ga odstranite in znova dodajte."
+    ]
+  },
+  "accounts": {
+    "title": "Povezani računi in prijave",
+    "text": [
+      "Odprite meni računa → <strong>Vaše nastavitve</strong> → <strong>Povezani računi</strong>, da povežete svojo pošto, koledar, Slack in načrte umetne inteligence. Poštni predal, ki ga povežete, je na voljo vašemu pomočniku, razen če to izklopite pod <strong>Agenti z dostopom</strong>."
+    ],
+    "items": [
+      "<strong>Shranjene prijave v brskalniku.</strong> Spletna mesta, na katera se prijavite v svojem <strong>Osebnem</strong> brskalniku, ostanejo prijavljena za vašega pomočnika in vaše lastne agente v zasebnih pogovorih. Glejte <signIns>prijave in gesla</signIns>.",
+      "<strong>Varen vnos.</strong> Ko stran zahteva geslo ali kodo, objavi kartico. Kar vtipkate, gre na stran; pomočnik tega nikoli ne vidi in se ne hrani v pogovoru.",
+      "Vprašajte ga, katere račune brskalnika in načrte umetne inteligence imate povezane. Lahko vam pove, kateri obstajajo, nikoli pa njihovih ključev."
+    ]
+  },
+  "people": {
+    "title": "Poiščite nekoga",
+    "text": [
+      "Prosite svojega pomočnika, naj nekoga poišče na trenutnem seznamu članov vaše ekipe, na primer komu pripada ime, preden mu pišete. Gleda samo ekipo, v kateri delate."
+    ]
+  },
+  "supervised": {
+    "title": "Če ste nadzorovani član",
+    "items": [
+      "Vaš lastni pomočnik je vam vedno na voljo, skrbniki vaše ekipe pa ne morejo brati vaših pogovorov z njim.",
+      "Upošteva smernice in urnike, ki jih nastavijo vaši skrbniki.",
+      "Ne more uporabljati e-pošte, klicev, družbenih omrežij, strank, e-novic, brskalnika ali povezanih aplikacij ter ne more oblikovati agentov. Še vedno lahko bere vaš koledar in tedenski urnik ekipe."
+    ],
+    "after": [
+      "Glejte <supervision>nadzorovane člane</supervision>. Skrbnik ekipe lahko svojemu pomočniku naroči tudi, naj članu doda vrstico smernic."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Pomočnik pripada vam v ekipi, v kateri delate. Druga ekipa ima z njim svoj pogovor.",
+      "Če želite narediti agenta, ki ga uporabljajo drugi, glejte <agents>agenti</agents>."
+    ]
+  }
+}

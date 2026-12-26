@@ -3,7 +3,7 @@
     "title": "Min jista’ jara l-kontijiet",
     "text": [
       "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Krediti u kontijiet</strong>, jew segwi l-link tal-kontijiet f’twissija jew avviż ta’ aċċess.",
-      "Is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jaraw il-kont, il-krediti, l-abbonamenti u l-istorja tal-ħlasijiet għat-timijiet kollha fl-organizzazzjoni. Jekk tamministra tim biss, aqleb għal dak it-tim u iftaħ <strong>Krediti u kontijiet</strong> biex tara <strong>Użu tat-tim</strong> tiegħu. Il-maniġers tal-kontijiet tal-organizzazzjoni biss jistgħu jaraw il-bilanċ kondiviż jew jagħmlu ħlasijiet."
+      "Sidien u amministraturi tal-organizzazzjoni jistgħu jaraw il-fattura, il-krediti, l-abbonamenti u l-istorja tal-ħlasijiet għat-timijiet kollha tal-organizzazzjoni. Jekk tamministra tim biss, ibdel għal dak it-tim u iftaħ <strong>Krediti u kontijiet</strong> biex tara l-<strong>Użu tat-tim</strong> tiegħu. Sidien u amministraturi tal-organizzazzjoni huma l-maniġers tal-kontijiet tal-organizzazzjoni: huma biss jistgħu jaraw il-bilanċ kondiviż jew jagħmlu l-pagamenti."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Jekk qed tuża verżjoni ta’ Nessie mill-App Store, iftaħ it-tim tiegħek f’browser web biex tagħmel il-ħlasijiet."
     ]
   },
+  "trial": {
+    "title": "Uża l-prova b’xejn",
+    "text": [
+      "Organizzazzjoni ġdida tibda b’prova b’xejn għall-persuna li toħolqha. Il-prova tkopri s-seat tagħha biss: ix-xogħol imħallas bħall-AI u l-browsers tal-cloud xorta jeħtieġ krediti.",
+      "Tfakkira f’<strong>Twissijiet</strong> issemmi l-ġurnata li fiha tispiċċa l-prova u toffri <strong>Issettjar tal-kontijiet</strong>. Dawk biss li jimmaniġġjaw il-kontijiet jarawha. Jistgħu jagħlquha, u terġa’ tidher il-ġurnata ta’ wara."
+    ],
+    "items": [
+      "Li tistieden lil xi ħadd waqt il-prova ttemm il-perjodu b’xejn. Qabel ma l-istedina taħdem, jeħtieġ il-ħlas għal kull seat attwali u dak il-ġdid. Tiġi mistoqsi meta tibgħat l-istedina, mhux meta tiġi aċċettata.",
+      "Meta l-prova tispiċċa mingħajr ħlas, avviż jieħu post il-paġni tat-tim tiegħek. Maniġers tal-kontijiet jistgħu jissettjaw il-kontijiet minnu; kulħadd ieħor jiġi mgħarraf biex jistaqsi lil sid jew amministratur tal-organizzazzjoni. Ix-xogħol tat-tim jinżamm.",
+      "Il-ġranet b’xejn ma jiġux ikkobrati aktar tard."
+    ]
+  },
   "seats": {
     "title": "Postijiet u stediniet",
     "text": [
       "Ir-rekwiżiti tas-siġġijiet jiddependu mill-pjan tiegħek. Fuq pjan b’siġġijiet fissi, stedina tista’ teħtieġ siġġu disponibbli. Jekk Nessie tgħid li m’hemmx, ikkanċella stedina mhux użata jew ikkuntattja l-appoġġ għal aktar siġġijiet.",
-      "Jekk tibgħat jew terġa’ tibgħat teħtieġ ħlas, segwi l-pass li jmiss muri fl-istedina. Sid jew amministratur tal-organizzazzjoni jista’ jiftaħ <strong>Krediti u kontijiet</strong>, itemm il-ħlas, imbagħad jirritorna u jibgħat l-istedina mill-ġdid."
+      "Jekk tibgħat jew terġa’ tibgħat teħtieġ ħlas, segwi l-pass li jmiss muri fl-istedina. Sid jew amministratur tal-organizzazzjoni jista’ jiftaħ <strong>Krediti u kontijiet</strong>, itemm il-ħlas, imbagħad jirritorna u jibgħat l-istedina mill-ġdid.",
+      "Jekk tagħżel in-numru ta’ siti jiddependi fuq il-pjan. <strong>Siti biex tixtri</strong> jidher biss għal pjan b’siti fissi. Ċiklu tal-kontijiet isemmi s-siti bħala <strong>Siti fissi</strong> jew <strong>Siti awtomatiċi</strong> u juri kemm kienu applikati matul kull parti tax-xahar. <guests>Mistieden</guests> juża seat imħallas, bħal kull membru ieħor."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Meta jispiċċaw il-krediti, ix-xogħol li jeħtieġ krediti jieqaf. Uża <strong>Itlob krediti</strong> fejn offrut biex tinnotifika maniġer tal-kontijiet, jew ikkuntattja lill-amministratur tat-tim tiegħek. Ladarba l-krediti jkunu disponibbli, erġa’ pprova l-azzjoni int stess."
     ]
   },
+  "usage": {
+    "title": "Ara dak li tħallas u dak li ntuża",
+    "text": [
+      "<strong>Krediti u kontijiet</strong> juri ħaġa differenti lil dawk li jimmaniġġjaw il-kontijiet tal-organizzazzjoni u lil amministraturi ta’ tim."
+    ],
+    "items": [
+      "Sidien u amministraturi tal-organizzazzjoni jaraw <strong>Sa issa</strong> bil-linji tiegħu, u l-<strong>Bilanċ tal-krediti</strong> b’kull ammont riservat għal xogħol li għadu għaddej. Kull figura turi meta ttieħdet.",
+      "Biex tara xahar wieħed fid-dettall, agħfas <strong>Ara ċ-ċikli tal-kontijiet</strong> u mbagħad <strong>Ara ċiklu</strong>. Juri l-linji tal-abbonament, <strong>Ħlasijiet tal-użu</strong> bil-krediti li kull wieħed kkonsma, il-bilanċ tal-bidu u tat-tmiem, u kwalunkwe dokumenti, inkluż <strong>Ripartizzjoni tal-użu</strong> meta jkun disponibbli.",
+      "Sidien u amministraturi ta’ tim li ma jimmaniġġjawx il-kontijiet tal-organizzazzjoni jaraw paġna bl-intestatura <strong>Użu tat-tim</strong> għat-tim li jinsabu fih, b’<strong>Attività rreġistrata</strong>, <strong>Użu tal-krediti rreġistrat</strong> skont is-sors u <strong>Storja tal-krediti tat-tim miżmuma</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Baġits tal-krediti",
     "text": [
-      "Il-baġits tal-krediti qatt ma jwaqqfu xogħol imħallas; iwaqqfu biss meta jispiċċaw il-krediti. Mira ta’ krediti għal run wieħed, jew bħala default ta’ aġent, hija parir: l-aġent jipprova jibqa’ fiha u xorta jlesti x-xogħol.",
-      "Is-sidien, l-amministraturi u l-maniġers tal-kontijiet jaraw kull baġit u kemm intefaq taħt <strong>Amministrazzjoni</strong> → <strong>Użu operattiv</strong>. Jekk baġit eqdem jgħid li jwaqqaf ix-xogħol imħallas fil-limitu tiegħu, agħżel regola oħra fir-ringiela tiegħu jew agħfas <strong>Ħassar</strong>."
+      "Il-budgets tal-krediti qatt ma jwaqqfu x-xogħol imħallas; jwaqqfu biss meta jispiċċaw il-krediti. Aġent jista’ jkollu mira default ta’ krediti għal kull mexxija. Hija parir: l-aġent jippjana biex jibqa’ fil-limitu u xorta jlesti x-xogħol. Il-web app m’għandux qasam għal dan, għalhekk staqsi lill-Assistent Personali tiegħek biex jissettjaha, jew uża app konnessa li hija permessa tibdel l-aġenti.",
+      "Sidien, amministraturi u maniġers tal-kontijiet jaraw kull budget u dak li nfaqa minnu taħt <strong>Amministrazzjoni</strong> → <strong>Użu tal-operazzjonijiet</strong>, f’paġna bl-intestatura <strong>Użu u limiti</strong>. Jekk budget aktar qadim jgħid li jwaqqaf ix-xogħol imħallas meta jilħaq il-limitu tiegħu, manager tal-kontijiet jista’ jagħżel <strong>Iwiret</strong> jew <strong>Ebda limitu f’dan l-iskop</strong> fir-ringiela tiegħu, jew jagħfas <strong>Ħassar</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Illimita l-fajls maħżuna",
+    "text": [
+      "Il-fajls maħżuna għandhom il-limitu tal-ispazju tagħhom, separat mill-krediti. Sidien u amministraturi tal-organizzazzjoni jissettjawh."
+    ],
+    "steps": [
+      "Ibdel għat-tim li tixtieq, imbagħad iftaħ <strong>Amministrazzjoni</strong> → <strong>Użu tal-operazzjonijiet</strong> u sib <strong>Kwoti tal-ħażna</strong>.",
+      "Kull ringiela turi kemm hu maħżun: għall-organizzazzjoni, għat-tim magħżul u għal kull wieħed mill-proġetti ta’ dak it-tim.",
+      "Ikteb limitu f’GB ħdejn ringiela u ħalli l-kamp. Jiġi salvat waħdu. Ħalliħ vojt għal limitu bla limitu."
+    ],
+    "after": [
+      "Limitu wieħed japplika għal kull fajl ġdid: dak tat-tim jekk għandu wieħed, inkella dak tal-proġett, inkella dak tal-organizzazzjoni. Fajl li jgħaddi l-ħażna lil hinn minn dak il-limitu jiġi miċħud. Il-budgets tal-krediti ma jbiddlux il-limiti tal-ħażna."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Jekk tinbidel offerta, agħfas <strong>Irrevedi l-għażliet aġġornati</strong> u agħżel mill-ġdid. Jekk iż-żieda awtomatika tieqaf, iċċekkja l-metodu tal-ħlas u t-twissija tal-kontijiet għall-pass li jmiss."
     ]
   },
+  "addOns": {
+    "title": "Immaniġġja abbonamenti u add-ons",
+    "text": [
+      "Meta <strong>Abbonamenti u add-ons</strong> tidher f’<strong>Krediti u kontijiet</strong>, is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jirrevedu l-offerti disponibbli u l-abbonamenti kurrenti. Jekk tagħżel li tikkanċella add-on, iċċekkja <strong>Tispiċċa</strong>, imbagħad agħfas <strong>Ikkonferma l-kanċellazzjoni</strong>."
+    ]
+  },
   "history": {
     "title": "Irrevedi ċiklu tal-kontijiet jew niżżel fattura",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Jekk l-istorja għadha qed tiġi rikonċiljata, agħfas <strong>Aġġorna l-istorja</strong> biex terġa’ tiċċekkja. Jekk tara storja separata ta’ <strong>Kontijiet live</strong> u <strong>Sandbox · ħlasijiet tat-test</strong>, agħżel dik li għandek bżonn."
-    ]
-  },
-  "addOns": {
-    "title": "Immaniġġja abbonamenti u add-ons",
-    "text": [
-      "Meta <strong>Abbonamenti u add-ons</strong> tidher f’<strong>Krediti u kontijiet</strong>, is-sidien u l-amministraturi tal-organizzazzjoni jistgħu jirrevedu l-offerti disponibbli u l-abbonamenti kurrenti. Jekk tagħżel li tikkanċella add-on, iċċekkja <strong>Tispiċċa</strong>, imbagħad agħfas <strong>Ikkonferma l-kanċellazzjoni</strong>."
     ]
   },
   "recovery": {

@@ -3,7 +3,7 @@
     "title": "Who can see billing",
     "text": [
       "Open <strong>Admin</strong> → <strong>Credits and billing</strong>, or follow the billing link in an alert or access notice.",
-      "Organisation owners and admins can see the bill, credits, subscriptions and payment history for all teams in the organisation. If you only administer a team, switch to that team and open <strong>Credits and billing</strong> to see its <strong>Team usage</strong>. Only organisation billing managers can see the shared balance or make payments."
+      "Organisation owners and admins can see the bill, credits, subscriptions and payment history for all teams in the organisation. If you only administer a team, switch to that team and open <strong>Credits and billing</strong> to see its <strong>Team usage</strong>. Organisation owners and admins are the organisation’s billing managers: only they can see the shared balance or make payments."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "If you are using an App Store version of Nessie, open your team in a web browser to make payments."
     ]
   },
+  "trial": {
+    "title": "Use the free trial",
+    "text": [
+      "A new organisation starts with a free trial for the person who creates it. The trial covers their seat only: paid work such as AI and cloud browsers still needs credits.",
+      "A reminder in <strong>Alerts</strong> names the day the trial ends and offers <strong>Set up billing</strong>. Only people who manage billing see it. They can dismiss it, and it returns the next day."
+    ],
+    "items": [
+      "Inviting anyone during the trial ends the free period. Before the invitation works, payment is needed for every current seat and the new one. You are asked when you send the invitation, not when it is accepted.",
+      "When the trial ends without payment, a notice replaces your team’s pages. Billing managers can set up billing from it; everyone else is told to ask an organisation owner or admin. The team’s work is saved.",
+      "The free days are not charged later."
+    ]
+  },
   "seats": {
     "title": "Seats and invitations",
     "text": [
       "Seat requirements depend on your plan. On a fixed-seat plan, an invitation can need an available seat. If Nessie says there are none, cancel an unused invitation or contact support for more seats.",
-      "If sending or resending requires payment, follow the next step shown in the invitation. An organisation owner or admin can open <strong>Credits and billing</strong>, complete payment, then return and send the invitation again."
+      "If sending or resending requires payment, follow the next step shown in the invitation. An organisation owner or admin can open <strong>Credits and billing</strong>, complete payment, then return and send the invitation again.",
+      "Whether you choose the number of seats depends on the plan. <strong>Seats to purchase</strong> appears only for a plan with fixed seats. A billing cycle names the seats as <strong>Fixed seats</strong> or <strong>Automatic seats</strong> and shows how many applied over each part of the month. A <guests>guest</guests> uses a paid seat, like any member."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "When credits run out, work that needs credits pauses. Use <strong>Ask for credits</strong> where offered to notify a billing manager, or contact your team admin. Once credits are available, retry the action yourself."
     ]
   },
+  "usage": {
+    "title": "See what has been charged and used",
+    "text": [
+      "<strong>Credits and billing</strong> shows something different to people who manage the organisation’s billing and to a team’s own admins."
+    ],
+    "items": [
+      "Organisation owners and admins see <strong>Bill so far</strong> with its lines, and the <strong>Credit balance</strong> with any amount reserved for work still in progress. Each figure says when it was taken.",
+      "To see one month in detail, press <strong>View billing cycles</strong> and then <strong>View cycle</strong>. It shows subscription lines, <strong>Usage charges</strong> with the credits each one consumed, the opening and closing balance, and any documents, including a <strong>Usage breakdown</strong> when one is available.",
+      "A team’s owners and admins who do not manage the organisation’s billing see a page headed <strong>Team usage</strong> for the team they are in, with <strong>Recorded activity</strong>, <strong>Recorded credit usage</strong> by source and <strong>Retained team credit history</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Credit budgets",
     "text": [
-      "Credit budgets never stop paid work; only running out of credits does. A credit target set for one run, or as an agent’s default, is advice: the agent aims to stay within it and still finishes the work.",
-      "Owners, admins and billing managers see each budget and what it has spent under <strong>Admin</strong> → <strong>Operations usage</strong>. If an older budget says it stops paid work at its cap, choose another rule in its row or press <strong>Delete</strong>."
+      "Credit budgets never stop paid work; only running out of credits does. An agent can have a default credit target for each run. It is advice: the agent aims to stay within it and still finishes the work. The web app has no field for it, so ask your Personal Assistant to set it, or use a connected app that is allowed to change agents.",
+      "Owners, admins and billing managers see each budget and what it has spent under <strong>Admin</strong> → <strong>Operations usage</strong>, on a page headed <strong>Usage and limits</strong>. If an older budget says it stops paid work at its cap, a billing manager can choose <strong>Inherit</strong> or <strong>No cap at this scope</strong> in its row, or press <strong>Delete</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Limit stored files",
+    "text": [
+      "Stored files have their own space limit, separate from credits. Organisation owners and admins set it."
+    ],
+    "steps": [
+      "Switch to the team you want, then open <strong>Admin</strong> → <strong>Operations usage</strong> and find <strong>Storage quotas</strong>.",
+      "Each row shows how much is stored: for the organisation, the selected team and each of that team’s projects.",
+      "Type a limit in GB beside a row and leave the field. It saves by itself. Leave it blank for unlimited."
+    ],
+    "after": [
+      "One limit applies to each new file: the team’s if it has one, otherwise the project’s, otherwise the organisation’s. A file that would take storage past that limit is refused. Credit budgets do not change storage limits."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "If an offer changes, press <strong>Review updated options</strong> and choose again. If automatic top-up stops, check the payment method and the billing alert for the next step."
     ]
   },
+  "addOns": {
+    "title": "Manage subscriptions and add-ons",
+    "text": [
+      "When <strong>Subscriptions & add-ons</strong> appears in <strong>Credits and billing</strong>, organisation owners and admins can review the available offers and current subscriptions. If you choose to cancel an add-on, check <strong>Ends</strong>, then press <strong>Confirm cancellation</strong>."
+    ]
+  },
   "history": {
     "title": "Review a billing cycle or download an invoice",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "If history is still being reconciled, press <strong>Refresh history</strong> to check again. If you see separate <strong>Live billing</strong> and <strong>Sandbox · test payments</strong> history, choose the one you need."
-    ]
-  },
-  "addOns": {
-    "title": "Manage subscriptions and add-ons",
-    "text": [
-      "When <strong>Subscriptions & add-ons</strong> appears in <strong>Credits and billing</strong>, organisation owners and admins can review the available offers and current subscriptions. If you choose to cancel an add-on, check <strong>Ends</strong>, then press <strong>Confirm cancellation</strong>."
     ]
   },
   "recovery": {

@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Kirjoitat tiketin pieneen muutokseen kahvilan verkkosivuilla, annat agentin aloittaa siihen koodaussession tietokoneellasi ja tarkistat palautuvan vetopyynnön. Aloitat session itse projektin kanavasta, joten näet jokaisen vaiheen ennen kuin annat agentin käsitellä tikettejä ilman valvontaa."
+    ],
+    "items": [
+      "Oma tietokone, joka on yhdistetty tiimiin ja jolla on kahvilan verkkosivujen repositorio. Katso <computer>Yhdistä Nessie Computer ja anna agentin käyttää sitä</computer>.",
+      "<t3>T3 Code</t3> käynnissä tällä tietokoneella, kirjautuneena Claude Codeen tai Codexiin, ja repositorio lisättynä projektiksi. Tietokoneen on myös voitava työntää haara ja avata vetopyyntö GitHubissa tai Forgejossa.",
+      "Projekti, jolla on taulu, johon olet jäsenenä ja jota voit muokata. Katso <project>Suunnittele työ taululla</project>.",
+      "Tiimin kanssa jaettu agentti, lisättynä projektin <channels>kanavaan</channels> ja sallittuna tietokoneellesi sen <computers>Agentit-välilehdellä</computers>. Tässä opetusohjelmassa se on nimeltään <strong>CTO</strong>. Katso <agent>Luo ensimmäinen agenttisi</agent>.",
+      "Vahvistettu repositoriowebhook projektissa. Nessie ei aloita T3 Code -sessiota ilman sitä. Sen asettaminen vaatii organisaation omistajan tai ylläpitäjän ja olemassa olevan vetopyynnön, joka on linkitetty tikettiin. Seuraa ohjetta <repository>Lähetä GitHubin tai Forgejon arviot takaisin koodaussessioon</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Kirjoita tiketti",
+    "steps": [
+      "Avaa projektin taulu ja valitse <strong>Uusi tehtävä</strong>. Uuden tiketin ikkuna avautuu.",
+      "Kirjoita kohtaan <strong>Otsikko</strong> <strong>Lisää sunnuntain aukioloajat</strong>.",
+      "Kirjoita kohtaan <strong>Kuvaus</strong>: ”Näytä sunnuntain aukioloajat aukioloaikasivulla klo 10:00–16:00. Pidä arkipäivien aukioloajat ennallaan.”",
+      "Valitse <strong>Luo tehtävä</strong>. Tiketti näkyy taulussa numerolla, joka koostuu projektisi lyhenteestä ja laskurista, esimerkiksi <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Aloita työ",
+    "steps": [
+      "Avaa projektin kanava ja valitse viestikentän <strong>Suorita tietokoneella</strong>-painike. Samanniminen ikkuna avautuu.",
+      "Valitse kohdasta <strong>Agentti</strong> <strong>CTO</strong>. Valitse kohdasta <strong>Mitä se saa tehdä</strong> <strong>Paikalliset sovellukset tällä tietokoneella</strong> ja kohdasta <strong>Tietokone</strong> valitse <strong>Yksityinen tietokone</strong>.",
+      "Kirjoita kohtaan <strong>Ohje</strong>: ”Lue tiketti CAF-1. Aloita T3 Code -sessio kahvilan verkkosivujen repositoriossa, tee muutos, aja testit ja avaa vetopyyntö, joka mainitsee CAF-1:n. Kerro minulle vetopyynnön osoite.” Käytä omaa tiketin numeroasi.",
+      "Valitse <strong>Aloita tietokoneajo</strong>. Ohjeesi näkyy kanavassa, ja agentti vastaa, kun se on aloittanut session."
+    ]
+  },
+  "follow": {
+    "title": "3. Seuraa koodaussessiota",
+    "steps": [
+      "Avaa sivupalkista <strong>Dev</strong> ja valitse sen valikosta <strong>T3 Sessions</strong>. Uusi sessio on listalla, ja sen nimi perustuu projektiin ja työhön.",
+      "Avaa sessio. Näet saamasi ohjeet, sen, mitä koodausagentti kirjoitti, ja jokaisen ajamasi työkalun. Odota, kunnes se ilmoittaa vetopyynnön."
+    ],
+    "after": [
+      "Jos sessio pyytää hyväksyntää tai salaisuutta, avaa se T3 Codessa ja vastaa siellä. Antaaksesi lisäohjeita kirjoita viestikenttään ja valitse <strong>Lähetä</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Tarkista vetopyyntö",
+    "steps": [
+      "Avaa vetopyyntö osoitteesta, jonka agentti tai sessio antoi sinulle, GitHubissa tai Forgejossa. Lue muutetut tiedostot ja sen tarkistusten tulokset.",
+      "Jos jotain pitää muuttaa, lähetä sessiolle viesti, jossa kerrot mitä, ja odota, että se työntää muutoksen uudelleen. Kun olet tyytyväinen, hyväksy vetopyyntö ja yhdistä se.",
+      "Avaa tiketti taulusta, liitä vetopyynnön osoite kommenttikenttään ja valitse <strong>Julkaise</strong>. Vedä sitten tiketti kohtaan <strong>Valmis</strong>."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Se toimi, jos yhdistetty vetopyyntö näyttää sunnuntain aukioloajat ja mainitsee tiketin, ja tiketti on kohdassa <strong>Valmis</strong>."
+    ],
+    "items": [
+      "Agentti sanoo, että repositoriowebhook pitää vahvistaa ja ottaa käyttöön. Yläreunan listan webhook puuttuu tai on keskeytetty: seuraa ohjeita <repository>webhookin vaiheet</repository> ja valitse laukaisijalta <strong>Jatka</strong>.",
+      "Agentti sanoo, että T3 Code ei ole käynnissä tai ettei se löydä kopiota. Avaa T3 Code tietokoneella, varmista, että repositorio on yksi sen projekteista, ja valitse <strong>Suorita tietokoneella</strong> uudelleen."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<devTickets>Seuraa tiketin työtä kohdassa Dev</devTickets>.",
+      "<unattended>Anna agentin käsitellä tikettejä, kun olet poissa</unattended>.",
+      "<factory>Perusta työnkulku itsenäisellä tarkistuksella</factory>."
+    ]
+  }
+}

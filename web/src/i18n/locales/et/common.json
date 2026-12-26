@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM ja kliendikanalid"
         },
+        "teamFinance": {
+          "label": "Meeskonna rahandus"
+        },
         "softwareFactory": {
           "label": "Tarkvaratehas"
         },
@@ -96,9 +99,6 @@
         },
         "sharedDocuments": {
           "label": "Jagatud dokumendid"
-        },
-        "teamFinance": {
-          "label": "Meeskonna rahandus"
         },
         "employees": {
           "label": "Digitaalsed töötajad"
@@ -151,6 +151,7 @@
       "title": "Lahendused",
       "sales": "Müügiosakond",
       "crm": "CRM ja kliendikanalid",
+      "teamFinance": "Meeskonna rahandus",
       "softwareFactory": "Tarkvaratehas",
       "projectManagement": "Projektijuhtimine",
       "localAi": "Oma tehisintellekti mudelid",
@@ -160,7 +161,6 @@
       "agents": "AI-agendid",
       "support": "Klienditugi",
       "sharedDocuments": "Jagatud dokumendid",
-      "teamFinance": "Meeskonna rahandus",
       "employees": "Digitaalsed töötajad",
       "industries": "Tegevusalad"
     },

@@ -75,7 +75,7 @@
       "Opišite zadatak pod <strong>Što Codex treba učiniti?</strong> i pritisnite <strong>Pokreni</strong>.",
       "Dijaloški okvir prikazuje <strong>Pokretanje Codexa na …</strong>, zatim otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite potez i <strong>Zatvori</strong> da završite sesiju, kao i kod svake druge."
     ],
-    "assistant": "Odaberite model Osobnog pomoćnika u njegovim <strong>Postavke → Model</strong>. Ako se taj model pokreće na lokalnom hostu, provjerite je li host na mreži. Dijalog pokretanja koristi Codex na odabranom računalu. Ako pokretanje treba odobrenje ili Nessie ne može utvrditi je li Codex pokrenut, odaberite <strong>Otvori razgovor</strong> i provjerite odgovor pomoćnika prije ponovnog pokretanja.",
+    "assistant": "Odaberite model osobnog asistenta pod <strong>O agentu → Model</strong>. Ako taj model radi na lokalnom hostu, provjerite je li host na mreži. Ako sesija kodiranja treba odobrenje ili Nessie ne može utvrditi je li počela, odaberite <strong>Otvori razgovor</strong> i provjerite odgovor asistenta prije novog pokretanja.",
     "before": "Dopustite svom Osobnom pomoćniku na računalu u odjeljku <strong>Agenti</strong>. Ako <strong>Nova sesija</strong> nije dostupna, slijedite poruku na stranici računala. Vratite računalo izvan mreže na mrežu, nastavite pauzirano računalo u Nessie Computeru ili dodajte dopuštenu mapu ako nedostaje. Ako zahtjev za pokretanje nije stigao do Nessieja i dijalog nudi <strong>Pokušaj ponovno</strong>, upotrijebite ga za ponovni pokušaj istog zahtjeva. Ako računalo ne može otvoriti mapu, ispravite podmapu ili odaberite drugu mapu pa ponovno pokrenite sesiju."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Kartica People računala u Nessieju: prekidač za sve u timu, vlasnik i osoba s Can use te projekt.",
       "caption": "People određuje tko smije koristiti računalo; Agents određuje koji agenti."
     }
+  },
+  "unattended": {
+    "title": "Neka agenti rade na tiketima dok vas nema",
+    "text": [
+      "Uključivanje agenta za računalo dopuštenje je za rad na tiketima na njemu. Nema zasebnog dopuštenja za davanje i ništa drugo za obnavljanje."
+    ],
+    "steps": [
+      "Otvorite računalo u <strong>Administracija</strong> › <strong>Računala</strong> i odaberite <strong>Agenti</strong>.",
+      "Uključite agenta koji obrađuje vaše tikete.",
+      "Postavite tok rada za tikete na ploči projekta pomoću <strong>Postavi s Project Managerom</strong>.",
+      "Da agent prestane raditi na tom računalu, ponovno ga isključite. Na njemu više ne šalje naredbe i zatvara svoje sesije tiketa."
+    ],
+    "after": [
+      "Rad na tiketima izvodi se pod računom tog računala, s njegovim prijavama za Git i kodiranje. Pitanja iz inženjerstva i odobrenja i dalje dolaze vama, osim ako vlasnik računala nije dopustio agentu za tikete da odgovara na vlastita pitanja. Agenta zaustavljate tako da ga isključite: ništa ne završava rad na tiketima nakon određenog broja sati ili iznosa potrošnje.",
+      "Popis <strong>Stalni pristup</strong> na kartici <strong>Aktivnost</strong> računala sadrži samo ranije zapise. Ništa tamo ne treba postavljati."
+    ]
   }
 }

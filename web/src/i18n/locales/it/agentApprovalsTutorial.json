@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Cosa farai",
+    "text": [
+      "Farai scrivere a un agente di un caffè un'email per un cliente, che parte solo dopo la tua conferma: ne approverai una, ne rifiuterai un'altra e troverai entrambe le decisioni. Nessie chiede conferma prima di ogni email che un agente scrive dal proprio indirizzo. Attivi questa possibilità e non c'è nessun'altra impostazione di approvazione da scegliere."
+    ],
+    "items": [
+      "Avere un agente che hai creato. Questo tutorial usa Menu writer da <firstAgent>Crea il tuo primo agente</firstAgent>.",
+      "L’email deve essere configurata in Nessie. Se non lo è, le <email>impostazioni email</email> dell’agente dicono <strong>L’email non è ancora disponibile qui.</strong>",
+      "Essere proprietario o amministratore dell’organizzazione per leggere il registro di controllo nell’ultimo passo. Vedi <roles>livelli di accesso</roles>.",
+      "Avere un indirizzo email tuo da usare al posto del cliente."
+    ]
+  },
+  "allow": {
+    "title": "1. Consenti all’agente di scrivere email",
+    "steps": [
+      "Apri <strong>Admin</strong>, poi <strong>Agenti</strong>, scegli <strong>Condivisi</strong> e seleziona Menu writer. Scegli <strong>Avanzate</strong>, poi <strong>Accesso</strong>, e vai su <strong>E-mail</strong>. Vedi l’indirizzo email dell’agente.",
+      "Attiva <strong>Ricevi email</strong>. Ora le persone del tuo team possono scrivere all’agente e si rende disponibile l’interruttore successivo.",
+      "Attiva <strong>Può scrivere email che invii tu</strong>. Sotto leggi <strong>Premi Invia per ognuna.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Chiedi un’email e approvala",
+    "steps": [
+      "In alto nella pagina dell’agente, premi <strong>Apri conversazione</strong>. Invia questo messaggio, mettendo il tuo indirizzo al posto di [your address]: “Manda un’email a [your address] con oggetto Il tuo ordine di catering. Scrivi che consegneremo 20 pranzi venerdì alle 12:00 e firmala a nome del caffè.”",
+      "Aspetta la scheda intitolata <strong>Email da inviare</strong>. Leggi a chi va, l’oggetto e il messaggio. Non è ancora stato inviato nulla.",
+      "Premi <strong>Invia email</strong>. La scheda si chiude, Menu writer prosegue e l’email arriva al tuo indirizzo."
+    ],
+    "after": [
+      "Una scheda a cui nessuno risponde scade dopo 30 minuti e non viene inviato nulla."
+    ]
+  },
+  "decline": {
+    "title": "3. Rifiutane una",
+    "steps": [
+      "Nella stessa conversazione scrivi: “Manda di nuovo un’email allo stesso indirizzo per dire che da ora la consegna è gratuita.” Compare una nuova scheda <strong>Email da inviare</strong>.",
+      "Premi <strong>Annulla</strong>. La scheda si chiude e l’email non viene inviata. Per ottenere un messaggio diverso, dì a Menu writer cosa cambiare."
+    ]
+  },
+  "history": {
+    "title": "4. Trova le tue decisioni",
+    "text": [
+      "La scheda non resta nella conversazione dopo la tua risposta. Il registro di controllo conserva la traccia."
+    ],
+    "steps": [
+      "Apri <strong>Admin</strong>, poi <strong>Sicurezza</strong>, poi <strong>Registro di controllo</strong>. Serve un proprietario o un amministratore dell’organizzazione.",
+      "Trova le voci <strong>Approvazione concessa</strong> e <strong>Approvazione rifiutata</strong>. Puoi restringere l’elenco con <strong>Cosa</strong>. Premi una voce per vedere chi ha deciso e quando."
+    ]
+  },
+  "check": {
+    "title": "Verifica che funzioni",
+    "text": [
+      "Hai finito quando la prima email arriva nella tua casella, la seconda non arriva mai e il registro di controllo mostra entrambe le decisioni. Se non compare nessuna scheda, controlla questi punti."
+    ],
+    "items": [
+      "L’agente dice che non può inviare email. Controlla che <strong>Ricevi email</strong> e <strong>Può scrivere email che invii tu</strong> siano entrambi attivi. Vedi <email>il suo indirizzo email</email>.",
+      "Non hai creato tu l’agente. La scheda spetta al proprietario dell’agente. Vedi <ownership>chi può modificare un agente</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Cosa fare dopo",
+    "items": [
+      "<cards>Rispondi a ciò che un agente chiede</cards>, comprese le altre schede.",
+      "<audit>Cerca nel registro di controllo</audit>.",
+      "<customer>Rispondi ai clienti da un’unica casella</customer>."
+    ]
+  }
+}

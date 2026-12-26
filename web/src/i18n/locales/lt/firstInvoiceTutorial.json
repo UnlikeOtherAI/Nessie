@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Ką darysite",
+    "text": [
+      "Sukursite santechnikos įmonę „Kettle Lane Plumbing“, išrašysite kavinei „Marigold Café“ £120 sąskaitą už čiaupo keitimą, išsiųsite PDF el. paštu ir įrašysite mokėjimą. Pabaigoje turėsite išrašytą sąskaitą faktūrą, prie kurios priskirti pinigai.",
+      "Pavyzdys – Jungtinės Karalystės vienasavininkė įmonė, neregistruota PVM mokėtoja, ir klientas Jungtinėje Karalystėje. Jei jūsų įmonė registruota PVM mokėtoja arba klientas yra užsienyje, prieš pradėdami perskaitykite <countryRules>ką apima šalies taisyklės</countryRules>. Jungtinės Karalystės standartinis PVM reikalauja mokesčio momento taisyklės, kurios Finansai dar negali įrašyti. Finansai tikrina tai, ką įvedate; jie nepateikia mokesčių patarimų, todėl atsakykite taip, kaip yra teisinga jūsų įmonei."
+    ],
+    "items": [
+      "Komanda, turinti Finansus, ir dar neturinti įmonės subjekto. Finansai bandomi su ribotu komandų skaičiumi.",
+      "Platformos administratoriaus leidimas, suteiktas skiltyje Prieigos taisyklės, tvarkyti įmonių subjektus, išrašytojus, sąskaitų juodraščius, sąskaitas faktūras ir gautus mokėjimus. Komandos savininkas ar administratorius šių teisių pagal numatytuosius nustatymus neturi. Žr. <access>kas gali naudotis apskaita</access>.",
+      "<businesses>Įmonės įrašas</businesses> kavinei „Marigold Café“ ir <contacts>asmens įrašas</contacts> jūsų kontaktiniam asmeniui, su el. pašto adresu, skiltyje <strong>Klientai</strong>.",
+      "<mailboxes>Komandos bendrai naudojamas pašto dėžutė</mailboxes> skiltyje <strong>Mail</strong>.",
+      "Klientas, sutikęs gauti sąskaitas faktūras el. paštu. Finansai tai patikrina ir kitaip sąskaitos neišrašys.",
+      "Sąskaitą išsiųskite tą dieną, kurią ją datuojate. Finansai tą dieną skaičiuoja UTC laiku."
+    ]
+  },
+  "setUp": {
+    "title": "1. Nustatykite savo įmonę",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong>. Perskaitykite <terms>Finansų sąlygas</terms> iki galo, pažymėkite visus keturis teiginius ir pasirinkite <strong>Priimti ir tęsti</strong>. Jei jas jau esate priėmę, Finansai atsidaro iš karto.",
+      "Atidarykite <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Įmonių subjektai</strong> ir pasirinkite <strong>Pridėti įmonės subjektą</strong>. Įveskite <strong>Kettle Lane Plumbing</strong> kaip <strong>Subjekto pavadinimas</strong>, pasirinkite <strong>Jungtinė Karalystė</strong> lauke <strong>Šalis</strong> ir <strong>Vienasavininkė įmonė</strong> lauke <strong>Subjekto tipas</strong>, tada pasirinkite <strong>Išsaugoti subjektą</strong>. Įmonė atsiranda sąraše.",
+      "Atidarykite <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Išrašytojas ir numeravimas</strong> ir pasirinkite <strong>Užpildyti iš įmonės subjekto</strong>. Skiltyje <strong>Įmonės duomenys</strong> įveskite <strong>Adreso 1 eilutė</strong>, <strong>Miestas</strong>, <strong>Pašto kodas</strong> ir <strong>Išrašytojo kontaktiniai duomenys</strong>. Skiltyje <strong>Mokesčiai ir taisyklės</strong> patikrinkite, ar <strong>PVM registracija</strong> rodo <strong>Neregistruota PVM mokėtoja</strong>, įveskite datą, nuo kurios tai galioja, lauke <strong>PVM statusas galioja nuo</strong> ir pasirinkite <strong>Be pabaigos datos</strong>. Skiltyje <strong>Išvaizda ir logotipas</strong> įveskite savo sąskaitą skiltyje <strong>Banko ir mokėjimo duomenys</strong>, tada <strong>14</strong> lauke <strong>Numatytasis apmokėjimo terminas (dienos)</strong> ir <strong>Apmokėti per 14 dienų</strong> lauke <strong>Numatytosios mokėjimo sąlygos</strong>. Pasirinkite <strong>Išsaugoti išrašytojo duomenis</strong>. Nessie rodo <strong>Įrašė Finansai.</strong>",
+      "Skirtuke <strong>Numeravimas</strong> pasirinkite <strong>Sąskaita faktūra</strong> kaip <strong>Dokumento tipas</strong>, įveskite <strong>INV-</strong> lauke <strong>Numerio priešdėlis</strong> ir <strong>1</strong> lauke <strong>Pirmas numeris</strong>, tada pasirinkite <strong>Sukurti numeravimo seriją</strong>. Serija atsiranda sąraše."
+    ]
+  },
+  "draft": {
+    "title": "2. Parenkite sąskaitos juodraštį",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos</strong> ir pasirinkite <strong>Nauja sąskaita faktūra</strong>. Skirtuke <strong>Šalys</strong> pasirinkite <strong>Pasirinkti, kam išrašyti sąskaitą</strong>, išrinkite „Marigold Café“ ir pasirinkite <strong>Kopijuoti dabartinį pavadinimą į šį juodraštį</strong>. Užpildykite jo <strong>Adreso 1 eilutė</strong>, <strong>Miestas</strong>, <strong>Pašto kodas</strong> ir <strong>Šalies kodas</strong> (<strong>GB</strong>). Tada pasirinkite <strong>Pasirinkti pristatymo kontaktą</strong>, išrinkite savo kontaktinį asmenį ir paspauskite mygtuką <strong>Naudoti</strong>, kuriame rodomas jo el. pašto adresas.",
+      "Skirtuke <strong>Dokumentas</strong> patikrinkite, ar valiuta yra <strong>GBP</strong>, išrašymo data – šiandien, galutinis terminas – po 14 dienų, o mokėjimo sąlygos užpildytos. Skirtuke <strong>Eilutės</strong> pasirinkite <strong>Pridėti eilutę</strong> ir įveskite <strong>Replace kitchen tap</strong>, kiekis <strong>1</strong>, vieneto kaina <strong>120.00</strong> ir nuolaida <strong>0</strong>. Pasirinkite <strong>Be mokesčių skaičiavimo</strong>."
+    ],
+    "after": [
+      "Išsaugojimo mygtuko nėra. Juodraštis išsaugomas pats, kai privalomi laukai teisingi, o virš jo esantis pranešimas tada rodo <strong>Išsaugota Finansuose.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Išrašykite ir išsiųskite",
+    "text": [
+      "Išrašymas turi savo tikrinimus. Pirmiausia rezervuojamas numeris, o sąskaita laikoma išrašyta, kai Finansai turi įrašą, kad ją išsiuntėte jos išrašymo dieną."
+    ],
+    "steps": [
+      "Pasirinkite <strong>Peržiūrėti išsaugotą sąskaitą</strong>. Pasirinkite savo <strong>Numeravimo serija</strong> ir atsakykite į klausimus, neužpildydami neprivalomųjų: abi šalys – <strong>Jungtinė Karalystė (GB)</strong>, gavėjo tipas – <strong>Įmonė</strong>, tiekimo tipas – <strong>Paslaugos</strong>, tiekimo būsena – <strong>Baigta</strong>, nuolaidos apdorojimas – <strong>Nėra</strong>, ankstesnis apmokėjimas – <strong>Ne</strong>, o <strong>Tiekimo data</strong> – šiandien. Pasirinkite <strong>Kitas</strong>: mokesčių apdorojimas – <strong>Vidaus, neregistruota PVM mokėtoja</strong>, mokesčio mokėtojo identifikatoriaus statusas – <strong>Nepriskirtas</strong> (šio pavyzdžio kavinė jo neturi), galutinio termino pagrindas – <strong>Sutarta data</strong>, sutikimas dėl elektroninio dokumento – <strong>Taip</strong>, o <strong>Planuojama klientui prieinamumo data</strong> – šiandien. Pasirinkite <strong>Kitas</strong>, įveskite savo dabartinio laikotarpio <strong>Apskaitinio laikotarpio pabaigos data</strong> ir <strong>Ne</strong> teisinei sustabdymui, tada pasirinkite <strong>Patikrinti šiuos faktus</strong>.",
+      "Pasirinkite <strong>Paruošti numeruotą dokumentą</strong>, tada <strong>Atidaryti numeruotą paruošimą</strong>. Pasirinkite <strong>Atsisiųsti fiksuotą PDF</strong> ir jį patikrinkite. Puslapyje rašoma, kad numeris rezervuotas, o išrašymas laukia.",
+      "Pasirinkite <strong>Siųsti PDF el. paštu</strong>, išrinkite savo komandos pašto dėžutę, pasirinkite <strong>Peržiūrėti laišką</strong>, tada <strong>Siųsti el. laišką</strong>. Nessie praneša, kad pašto serveris priėmė laišką, o Finansai išsaugojo perdavimą. Jei vietoj to siūlomas <strong>Įrašyti perdavimą</strong>, pasirinkite jį.",
+      "Pasirinkite <strong>Baigti išrašymą</strong>, tada <strong>Patvirtinti išrašymą</strong>. Pasirinkite <strong>Atidaryti išrašytą dokumentą</strong>. Sąskaita dabar rodoma skiltyje <strong>Visos išrašytos</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Įrašykite mokėjimą",
+    "text": [
+      "Tai darykite tada, kai £120 pasiekia jūsų banko sąskaitą. Įrašymas pinigų nepajudina."
+    ],
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Gauti mokėjimai</strong> ir pasirinkite <strong>Įrašyti gautus pinigus</strong>. Pasirinkite „Marigold Café“ su <strong>Pasirinkti skolininką</strong>, įveskite <strong>Marigold Café</strong> lauke <strong>Kas iš tikrųjų sumokėjo</strong>, tada <strong>120.00</strong>, <strong>GBP</strong> ir datą, kada pinigai gauti. Pasirinkite <strong>Pasirinkti įrodymą</strong>, įveskite nuorodą iš banko išrašo, pasirinkite <strong>Naudoti šią nuorodą</strong>, tada <strong>Peržiūrėti įrašą</strong> ir <strong>Patvirtinti įrašą</strong>.",
+      "Pasirinkite <strong>Atidaryti mokėjimą</strong>, tada <strong>Priskirti sąskaitai faktūrai</strong>. Pasirinkite savo sąskaitą, įveskite <strong>120.00</strong> ir datą, ginčijamą dalį palikite tuščią, tada pasirinkite <strong>Peržiūrėti įrašą</strong> ir <strong>Patvirtinti įrašą</strong>."
+    ]
+  },
+  "check": {
+    "title": "Patikrinkite, ar viskas veikia",
+    "text": [
+      "Mokėjime skiltyje <strong>Galima priskirti arba grąžinti</strong> nieko nebelieka, o jūsų sąskaita rodoma <strong>Finansai</strong> › <strong>Sąskaitos</strong> › <strong>Visos išrašytos</strong>."
+    ],
+    "items": [
+      "Jei faktai atmesti arba išrašymas nepasiekiamas, patikrinkite, ar išrašymo data, tiekimo data ir planuojama prieinamumo data yra šiandien, ar abu adresai užpildyti ir ar PVM statuso datos įvestos. Tada patikrinkite savo <access>leidimus</access>. Daugiau – <issue>paruošimas ir išrašymas</issue>.",
+      "Jei <strong>Siųsti PDF el. paštu</strong> nerodoma arba užblokuota, pirmiausia atsisiųskite fiksuotą PDF, patikrinkite, ar juodraštyje buvo pristatymo kontaktas su el. pašto adresu ir ar komandai priskirta bendra pašto dėžutė, ir siųskite išrašymo dieną. Žr. <email>PDF siuntimas el. paštu</email>."
+    ]
+  },
+  "next": {
+    "title": "Kas toliau",
+    "items": [
+      "<credits>Sukurkite kreditinę sąskaitą arba atšaukite sąskaitą faktūrą</credits>, jei kas nors joje buvo neteisinga.",
+      "<overdue>Pažiūrėkite, kas turi būti sumokėta ir kas pradelsta</overdue>.",
+      "<booksTutorial>Vedkite kasos knygą ir ją tikrinkite pagal banko išrašą</booksTutorial>."
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Čo urobíte",
+    "text": [
+      "Na svoju webovú stránku umiestnite bublinu chatu, necháte agenta odpovedať návštevníkovi podľa vašich vlastných poznámok a potom rozhovor prevezmete a odpoviete sami. Budete mať jeden funkčný kanál, ktorého správy prichádzajú do doručenej pošty Clients. Príkladom je kaviareň Juniper Café."
+    ],
+    "items": [
+      "Webová stránka, ktorú môžete upraviť, alebo niekto, kto do nej vloží jeden riadok kódu.",
+      "Priestor v Dokumentoch s <strong>Viditeľnosť</strong> nastavenou na <strong>Organizácia</strong>, ktorý obsahuje zverejnenú stránku s vašou otváracou dobou. Pozrite si <space>Vytvorenie priestoru</space> a <publish>Písanie a zverejnenie</publish>.",
+      "Zvyšok týchto krokov môže urobiť ktorýkoľvek člen tímu."
+    ]
+  },
+  "create": {
+    "title": "1. Vytvorte chat",
+    "steps": [
+      "Otvorte <strong>Clients</strong> a vedľa <strong>Doručená pošta</strong> stlačte <strong>+</strong>. Otvorí sa dialóg <strong>Pridať kanál</strong>.",
+      "Pri <strong>Chat na webe</strong> stlačte <strong>Pridať chat na webe</strong>. Krátky formulár nahradí zoznam kanálov.",
+      "Pomenujte ho <strong>Juniper Café website</strong>, pod <strong>Pre ktorú webovú stránku je to?</strong> zadajte adresu svojej webovej stránky a stlačte <strong>Vytvoriť</strong>. Adresu napíšte presne tak, ako ju návštevníci vidia, bez https://, pretože www.juniper.example a juniper.example sa počítajú ako dve stránky. Otvorí sa stránka návrhu chatu s náhľadom."
+    ]
+  },
+  "agent": {
+    "title": "2. Nechajte agenta odpovedať",
+    "text": [
+      "Nessie má vstavaného agenta Support. Odpovedá iba z priečinkov, ktoré mu dáte, a keď odpoveď tam nie je, odovzdá chat vášmu tímu."
+    ],
+    "steps": [
+      "Pod <strong>Kto odpovedá</strong> stlačte <strong>Nechať Support odpovedať automaticky</strong>. Support sa zobrazí pod <strong>Agenti</strong> s úlohou <strong>Odpovedá automaticky</strong>.",
+      "Pod <strong>Odpovede z týchto priečinkov</strong> vyberte svoj priestor pod <strong>Pridať priečinok</strong>. Jeho názov sa zobrazí nad zoznamom."
+    ]
+  },
+  "install": {
+    "title": "3. Umiestnite ho na svoju webovú stránku",
+    "steps": [
+      "Pod <strong>Umiestnite ho na svoju webovú stránku</strong> stlačte <strong>Kopírovať kód</strong>, vložte riadok na svoju stránku tesne pred uzatváracou značkou body a potom stránku zverejnite. Môže to za vás urobiť ktokoľvek, kto stránku spravuje.",
+      "Otvorte svoju webovú stránku, kliknite na bublinu chatu a pošlite <strong>Máte otvorené v nedeľu?</strong>. Odpoveď od Support sa zobrazí v chate a stav na stránke návrhu sa zmení na to, že chat je na vašej stránke aktívny."
+    ]
+  },
+  "answer": {
+    "title": "4. Odpovedzte sami",
+    "steps": [
+      "Otvorte <strong>Clients</strong> › <strong>Doručená pošta</strong> › <strong>Nepriradené</strong> a otvorte konverzáciu. Riadok na vrchu konverzácie hovorí, že automatické odpovede sú zapnuté.",
+      "Stlačte <strong>Prevziať</strong>. Agent v tejto konverzácii prestane odpovedať.",
+      "Pod <strong>Odpoveď</strong> napíšte <strong>Áno, v nedeľu máme otvorené od deviatej do druhej.</strong> a stlačte <strong>Odoslať</strong>. Návštevník vidí vašu správu v chate na vašej webovej stránke."
+    ],
+    "after": [
+      "Ak chcete konverzáciu vrátiť Support, stlačte <strong>Obnoviť automatické odpovede</strong>."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Otázka návštevníka, odpoveď agenta a vaša odpoveď sú všetky v jednej konverzácii pod <strong>Doručená pošta</strong>. Ak niečo chýba:"
+    ],
+    "items": [
+      "<strong>Na vašej webovej stránke nie je bublina.</strong> Adresa pod <strong>Uschovajte si ju</strong> musí presne zodpovedať stránke. Keď je stránka odmietnutá, stránka návrhu ju pomenuje a ponúkne tlačidlo na jej pridanie. <website>Umiestnenie chatu na webovú stránku</website> obsahuje viac.",
+      "<strong>Support neodpovedá.</strong> Stav na stránke návrhu uvádza, kedy nie je vybraný žiadny priečinok alebo žiadny agent neodpovedá. Skontrolujte, či je stránka vo vašom priestore zverejnená, aby ju Nessie mohla vyhľadať."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<services>Kto môže odpovedať a čo smú agenti robiť</services>",
+      "<inbox>Priraďujte, riešte a píšte konverzácie</inbox>",
+      "<crm>Veďte záznamy o ľuďoch, ktorí píšu</crm>",
+      "<outreach>Pošlite jednu správu zoznamu kontaktov</outreach>"
+    ]
+  }
+}

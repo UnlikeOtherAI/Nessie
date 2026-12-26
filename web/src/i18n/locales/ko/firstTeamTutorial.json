@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "여러분이 할 일",
+    "text": [
+      "가상의 디자인 스튜디오 Juniper Studio의 팀을 설정합니다. 마지막에는 팀에 고유한 이름과 사진이 생기고, 동료 두 명이 초대되고, 그중 한 명이 관리자가 되며, 여러분의 프로필에는 여러분의 사진과 에이전트가 부를 이름이 나타납니다."
+    ],
+    "items": [
+      "조직을 소유한 Nessie Cloud 계정. 방금 가입한 계정이면 됩니다. <signUp>Nessie Cloud 시작하기</signUp>를 참고하세요.",
+      "동료 두 명의 이메일 주소.",
+      "팀용 정사각형 사진과 여러분의 사진. PNG 또는 JPEG 파일이어야 합니다. 팀 사진은 1MB 이하여야 합니다."
+    ]
+  },
+  "name": {
+    "title": "1. 팀 이름 정하기",
+    "text": [
+      "여러분의 이름과 사진은 동료들에게 자신이 어느 팀에 들어왔는지 알려 줍니다. 이를 바꿀 수 있는 사람은 조직 소유자와 관리자뿐입니다."
+    ],
+    "steps": [
+      "왼쪽 막대에서 <strong>관리</strong>를 고른 다음 <strong>사람</strong>을 고르세요. <strong>사람 및 조직</strong> 아래에서 <strong>팀</strong>을 고르고 여러분의 팀을 누르세요. <strong>일반</strong> 탭이 열립니다.",
+      "<strong>팀 이름</strong>에 <strong>Juniper Studio</strong>를 입력하고 엔터를 누르세요. 페이지에 <strong>저장됨</strong>이라고 표시됩니다.",
+      "<strong>팀 아바타</strong> 아래에서 <strong>이미지 업로드</strong>를 누르고 팀 사진을 고르세요. 버튼 옆에 새 사진이 나타납니다."
+    ],
+    "after": [
+      "이제 팀 전환기에 Juniper Studio와 그 사진이 표시됩니다."
+    ]
+  },
+  "invite": {
+    "title": "2. 동료 두 명 초대하기",
+    "text": [
+      "누구를 초대하기 전에 새 구성원이 열 수 있는 것을 정하세요. 구성원은 항상 Docs와 Channels를 쓸 수 있습니다."
+    ],
+    "steps": [
+      "<strong>관리</strong>, <strong>사람</strong>을 차례로 고르세요. <strong>구성원</strong> 탭에서 <strong>팀 섹션 기본값</strong>을 열고 <strong>Dev</strong>를 <strong>거부</strong>로 설정하세요. 스튜디오의 누구도 소프트웨어를 쓰지 않기 때문입니다. 다른 섹션은 그대로 두세요.",
+      "<strong>사람 초대</strong>를 누르고 <strong>이메일로 초대</strong>를 고르세요. <strong>이메일</strong>에 <strong>sam@example.com</strong>을 입력하되, 실제 동료의 주소를 쓰세요. 그다음 <strong>이름(선택 사항)</strong>에 <strong>Sam</strong>을 입력하고 <strong>초대 보내기</strong>를 누르세요. <strong>초대를 보냈습니다</strong>라는 메시지가 나타납니다.",
+      "두 번째 동료도 같은 방식으로, 그 사람의 주소와 이름 <strong>Priya</strong>로 초대하세요.",
+      "<strong>대기 중인 초대</strong> 탭을 여세요. 동료들이 이메일로 수락할 때까지 두 초대가 모두 나열됩니다."
+    ]
+  },
+  "admin": {
+    "title": "3. 동료 한 명을 관리자로 지정하기",
+    "text": [
+      "여러분이 초대한 사람은 구성원으로 들어옵니다. Sam은 팀 운영을 도울 것이므로 Sam을 관리자로 지정합니다. Sam이 초대를 수락한 뒤에 하세요."
+    ],
+    "steps": [
+      "<strong>구성원</strong> 탭에서 Sam을 누르세요.",
+      "<strong>역할</strong> 아래에서 <strong>관리자</strong>를 고르세요. 변경 내용은 고르는 순간 저장됩니다."
+    ],
+    "after": [
+      "<strong>구성원</strong>에 있는 Sam의 행에 이제 <strong>관리자</strong>가 표시됩니다. Priya는 <strong>구성원</strong>으로 남습니다."
+    ]
+  },
+  "profile": {
+    "title": "4. 프로필 설정하기",
+    "steps": [
+      "계정 메뉴를 열고 <strong>내 설정</strong>을 고르세요. 이미 열려 있지 않다면 <strong>프로필</strong>을 고르세요.",
+      "사진 아래에서 <strong>사진 교체</strong>를 누르세요(사진이 없으면 <strong>사진 업로드</strong>라고 표시됩니다). 파일을 고르고 위치를 맞춘 다음 <strong>사진 저장</strong>을 누르세요. 새 사진이 나타납니다.",
+      "<strong>표시 방식</strong> 아래의 <strong>이름 또는 호칭</strong>에 에이전트가 여러분을 뭐라고 불러야 하는지 입력하세요. 예를 들어 <strong>Alex</strong>라고 입력하고 <strong>저장</strong>을 누르세요. 페이지에 <strong>저장됨.</strong>이라고 표시됩니다."
+    ]
+  },
+  "check": {
+    "title": "제대로 됐는지 확인하기",
+    "text": [
+      "팀 전환기에 여러분의 사진과 함께 <strong>Juniper Studio</strong>가 표시됩니다. <strong>관리</strong> → <strong>사람</strong>에 여러분이 나열되고, Sam과 Priya는 수락하면 나열됩니다."
+    ],
+    "items": [
+      "Nessie가 결제를 요구하거나 모든 좌석이 사용 중이라고 해서 초대가 전송되지 않았다면 <seats>좌석과 초대</seats>를 참고하세요.",
+      "초대에 <strong>조직 관리자의 승인을 기다리는 중입니다.</strong>라고 표시된다면, 먼저 로그인 제공자가 승인해야 합니다. <approval>승인 대기 중인 초대</approval>를 참고하세요."
+    ]
+  },
+  "next": {
+    "title": "다음 단계",
+    "items": [
+      "<firstChannel>채널 시작하기, 대화하기, 스레드에 답하기, 통화하기</firstChannel>.",
+      "<roles>알맞은 액세스 수준 고르기</roles>에서 모든 역할과 섹션 설정을 설명합니다.",
+      "<teams>팀과 조직</teams>에서 조직의 이름, 로고, 색상과 추가 팀을 다룹니다.",
+      "<yourSettings>내 설정</yourSettings>에서 알림, 모양, 연결된 계정을 다룹니다."
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "À quoi sert la paie",
+    "text": [
+      "La paie garde la liste des personnes que vous payez et leurs conditions, prépare chaque cycle de paie, le fait vérifier et approuver, puis émet les bulletins de paie. Vous payez depuis votre banque et déposez vos déclarations vous-même ou par l’intermédiaire de votre prestataire de paie ; Nessie ne fait ni l’un ni l’autre."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "Dans votre équipe, ouvrez <strong>Finances</strong>. Choisissez <strong>Paie</strong> pour les cycles de paie, <strong>Personnel rémunéré</strong> pour les personnes et leurs contrats, et <strong>Temps de travail et absences</strong> pour les heures et les congés.",
+      "Vos propres bulletins, coordonnées et heures se trouvent dans <strong>Finances</strong> › <strong>Ma paie et mes frais</strong>.",
+      "Les employeurs, les services, les règles d’approbation et les rôles de paie se trouvent dans <strong>Paramètres financiers</strong>, que vous ouvrez depuis le menu Finances ou sous <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "text": [
+      "Acceptez les conditions Finances et vérifiez que Finances vous est ouvert : voir <finance>Finances : pour commencer</finance>. Une personne qui voit Finances dans le menu n’a pas accès aux salaires tant qu’elle ne détient pas un rôle de paie."
+    ]
+  },
+  "setup": {
+    "title": "Employeurs et services",
+    "text": [
+      "Il vous faut le rôle <strong>Paramétrage de la paie</strong>. Chaque employeur est une entreprise qui paie des personnes."
+    ],
+    "steps": [
+      "Ouvrez <strong>Paramètres financiers</strong> › <strong>Employeurs et services</strong> et choisissez <strong>Ajouter un employeur</strong>.",
+      "Choisissez le <strong>Pays</strong> (l’un des 27 pays de l’UE ou le Royaume-Uni), puis <strong>Continuer</strong>. Le pays d’un employeur ne peut plus être modifié ensuite ; ajoutez plutôt un autre employeur.",
+      "Saisissez le <strong>Nom légal</strong>, l’<strong>Immatriculation de l’employeur</strong> et le <strong>Prestataire de paie</strong>, puis choisissez <strong>Continuer</strong>.",
+      "Réglez la <strong>Fréquence de paie</strong> (mensuelle ou hebdomadaire), le jour de paie, ce qui se passe <strong>Si la paie tombe un week-end</strong> et la date dans <strong>Applicable à partir du</strong>, puis choisissez <strong>Enregistrer</strong>.",
+      "Ouvrez de nouveau l’employeur pour ajouter des services : saisissez un <strong>Nom</strong> et un <strong>Code analytique</strong>, puis choisissez <strong>Ajouter un service</strong>. Si vous supprimez un service qui compte des personnes, Nessie vous demande où les déplacer."
+    ],
+    "after": [
+      "Sous <strong>Paramètres financiers</strong> › <strong>Paie</strong>, activez ou désactivez <strong>Une deuxième personne doit approuver</strong>, réglez <strong>Écart avec la paie précédente (%)</strong> et enregistrez les <strong>Rubriques récurrentes</strong> (gains, retenues ou coûts employeur que vous ajoutez aux cycles de paie par leur nom). Chaque cycle de paie conserve la règle d’approbation avec laquelle il a commencé."
+    ]
+  },
+  "roles": {
+    "title": "Rôles",
+    "text": [
+      "Les rôles de paie sont distincts des rôles de la trésorerie. Pour en attribuer un, ouvrez <strong>Paramètres financiers</strong> › <strong>Accès</strong>, repérez <strong>Rôles de paie</strong>, choisissez un <strong>Membre de l’équipe</strong>, cochez les rôles et choisissez <strong>Enregistrer le rôle</strong>. Pour un approbateur, choisissez aussi les services qu’il couvre, ou <strong>Tous les services, y compris les personnes sans service</strong>. Pour retirer un rôle, décochez-le et enregistrez.",
+      "Un administrateur d’équipe à qui a été délégué le pouvoir sur la paie, ou un administrateur de la plateforme, peut attribuer les rôles. Donner un rôle de paie peut permettre à cette personne de voir ce que gagnent d’autres personnes."
+    ],
+    "terms": [
+      {
+        "term": "Gestionnaire de paie",
+        "meaning": "Prépare la paie : personnes, contrats et cycles de paie."
+      },
+      {
+        "term": "Approbateur de paie",
+        "meaning": "Examine et approuve les cycles de paie des services qui lui sont attribués."
+      },
+      {
+        "term": "Paramétrage de la paie",
+        "meaning": "Configure les employeurs, les services, les règles d’approbation et les rubriques récurrentes."
+      },
+      {
+        "term": "Comptable (lecture seule)",
+        "meaning": "Consulte les enregistrements de paie sans les modifier."
+      }
+    ],
+    "after": [
+      "Une même personne peut détenir plusieurs rôles. Télécharger les documents de travail nécessite sa propre autorisation d’export."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Si vous êtes le seul administrateur",
+    "text": [
+      "Si vous êtes le seul propriétaire ou administrateur de l’équipe, vous pouvez vous attribuer des rôles de paie."
+    ],
+    "steps": [
+      "Ouvrez <strong>Paramètres financiers</strong> › <strong>Accès</strong> et, sous <strong>Rôles de paie</strong>, choisissez <strong>Vous-même</strong> comme membre de l’équipe.",
+      "Cochez <strong>Gestionnaire de paie</strong> pour préparer les cycles de paie et <strong>Paramétrage de la paie</strong> pour configurer les employeurs. Pour approuver vos propres cycles, cochez aussi <strong>Approbateur de paie</strong>.",
+      "Choisissez <strong>Enregistrer le rôle</strong>.",
+      "Avant de commencer votre premier cycle de paie, ouvrez <strong>Paramètres financiers</strong> › <strong>Paie</strong> et désactivez <strong>Une deuxième personne doit approuver</strong>."
+    ],
+    "after": [
+      "Avec ce réglage activé, la personne qui a préparé un cycle ne peut pas l’approuver. Modifier ce réglage ne change pas les cycles déjà existants."
+    ]
+  },
+  "people": {
+    "title": "Ajouter les personnes que vous payez",
+    "steps": [
+      "Dans <strong>Finances</strong>, ouvrez <strong>Personnel rémunéré</strong> et choisissez <strong>Ajouter une personne</strong>.",
+      "Choisissez l’employeur, saisissez le <strong>Matricule</strong> et le <strong>Nom sur les bulletins de paie</strong>, et si vous le souhaitez utilisez <strong>Associer un membre de l’équipe (facultatif)</strong> pour qu’elle puisse se connecter et voir ses propres dossiers. Choisissez <strong>Ajouter une personne</strong>.",
+      "Sur la page de la personne, choisissez <strong>Modifier la rémunération ou le contrat</strong>. Saisissez la date d’effet des conditions, l’intitulé du poste, le pays, la devise, la <strong>Fréquence de paie</strong>, le <strong>Salaire de base par période</strong> et un motif, puis choisissez <strong>Enregistrer les conditions</strong>."
+    ],
+    "after": [
+      "Pour corriger plus tard le nom sur le bulletin, choisissez <strong>Modifier le nom sur les bulletins</strong> et indiquez un motif. Les bulletins déjà émis gardent le nom sous lequel ils ont été émis.",
+      "Un membre associé peut voir les bulletins finalisés pendant qu’il est associé. <strong>Changer de membre</strong> modifie l’association, et la supprimer met fin à son accès."
+    ]
+  },
+  "payRuns": {
+    "title": "Préparer la paie",
+    "steps": [
+      "Dans <strong>Paie</strong>, choisissez <strong>Commencer un cycle de paie</strong> et sélectionnez l’employeur. Vérifiez les dates hebdomadaires ou mensuelles proposées, ajustez la période et la <strong>Date de paie</strong> si besoin, puis choisissez la devise. Pour la paie britannique, vérifiez aussi la <strong>Date de paie pour la fiscalité britannique</strong>, utilisée pour le PAYE.",
+      "Ouvrez chaque personne et saisissez sa paie. Choisissez <strong>Saisir les montants à la main</strong> et indiquez d’où viennent les chiffres, utilisez <strong>Calculer la paie</strong> lorsque Nessie peut la calculer, ou importez les montants depuis un fichier. Pour utiliser une rubrique récurrente, choisissez <strong>Ajouter une rubrique de paie habituelle</strong> et saisissez son montant.",
+      "Ouvrez <strong>Ce qui a changé</strong> pour comparer la paie versée avec le dernier cycle terminé du même employeur et de la même devise, et <strong>Totaux</strong> pour les sous-totaux par service. Vous ne voyez que les personnes et les totaux auxquels vous avez accès.",
+      "Avant l’approbation, incluez toutes les personnes éligibles ou excluez-les avec un motif : <strong>Aucune rémunération due pour cette période</strong> ou <strong>Paiement prévu plus tard</strong>, avec une note.",
+      "Choisissez <strong>Approuver le cycle</strong> et confirmez que vous avez vérifié les montants.",
+      "Choisissez <strong>Terminer et émettre les bulletins</strong>. Cela verrouille les chiffres et émet les bulletins."
+    ],
+    "after": [
+      "L’onglet <strong>Attention requise</strong> de la page Paie liste les cycles qui attendent votre approbation, les cycles approuvés prêts à être terminés et les personnes dont il manque des informations.",
+      "Pour une paie différée, ouvrez le suivi de la période d’origine depuis <strong>Attention requise</strong>. Si un bulletin couvre déjà des dates qui se chevauchent, vérifiez-le, puis choisissez <strong>Saisir le salaire restant dû</strong> ou <strong>Confirmer que les bulletins couvrent tout le salaire</strong> et enregistrez le motif."
+    ]
+  },
+  "time": {
+    "title": "Enregistrer les heures et les absences",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Temps de travail et absences</strong> et sélectionnez la <strong>Période de paie</strong> ainsi qu’une personne.",
+      "Saisissez les heures normales, les heures supplémentaires ou une absence pour chaque jour, puis choisissez <strong>Enregistrer la journée</strong>. Réglez les taux horaires avec <strong>Taux horaires et temps de travail</strong> dans le contrat de la personne.",
+      "Vérifiez les saisies et choisissez <strong>Approuver les heures pour la paie</strong>."
+    ],
+    "after": [
+      "Pour saisir votre propre temps, ouvrez <strong>Finances</strong> › <strong>Ma paie et mes frais</strong> › <strong>Temps de travail et absences</strong> et choisissez <strong>Confirmer mes heures</strong> lorsqu’elles sont complètes. L’onglet apparaît lorsqu’une période de paie vous concerne.",
+      "Une période de paie utilisée par un cycle de paie est verrouillée.",
+      "Pour charger des heures depuis un fichier, choisissez <strong>Importer les heures</strong>, puis suivez <import>les étapes d’import ci-dessous</import>. Associez le matricule, la date et les heures, et nommez chaque colonne d’heures supplémentaires d’après le taux convenu."
+    ]
+  },
+  "import": {
+    "title": "Importer des personnes, des heures ou des montants de paie",
+    "text": [
+      "Collez des cellules ou choisissez un fichier CSV ou TSV en UTF-8, ou un XLSX à une seule feuille, avec des en-têtes de colonnes. Un fichier peut compter jusqu’à 200 lignes, 32 colonnes et 256 Kio. Enregistrez d’abord les formules sous forme de valeurs."
+    ],
+    "steps": [
+      "Pour les personnes et les contrats, ouvrez <strong>Personnel rémunéré</strong> et choisissez <strong>Importer du personnel</strong>. Pour des chiffres venant de votre prestataire de paie, ouvrez un cycle de paie en brouillon et choisissez <strong>Importer les montants</strong>.",
+      "Choisissez le fichier ou collez les cellules, puis choisissez <strong>Associer les colonnes</strong> et indiquez ce que contient chaque colonne.",
+      "Choisissez <strong>Vérifier</strong>, corrigez ou ignorez les lignes que Nessie signale, puis choisissez <strong>Importer</strong>. Pour une ligne qui crée une nouvelle personne, vous pouvez associer un membre de l’équipe actuelle."
+    ],
+    "after": [
+      "Les <strong>Importations précédentes</strong> conservent les fichiers d’origine. Vous pouvez annuler un import de personnes tant que rien n’utilise ses enregistrements. L’historique d’un cycle liste ses imports de montants et d’heures ; choisissez <strong>Annuler cet import</strong> tant que les saisies importées sont inchangées et que le cycle est encore un brouillon."
+    ]
+  },
+  "corrections": {
+    "title": "Corriger une erreur",
+    "text": [
+      "Choisissez selon ce qui était faux : les conditions du contrat, ou les chiffres d’un cycle terminé."
+    ],
+    "steps": [
+      "Pour des conditions erronées, ouvrez la personne sous <strong>Personnel rémunéré</strong> et choisissez <strong>Corriger une erreur</strong>. Sélectionnez la version, saisissez les bonnes informations et indiquez un motif. Nessie liste les cycles de paie verrouillés qui ont utilisé les anciennes conditions ; pour un cycle terminé, choisissez <strong>Préparer une correction</strong>.",
+      "Pour des chiffres erronés, ouvrez le cycle terminé, choisissez <strong>Corriger ce cycle</strong>, indiquez un motif et choisissez <strong>Créer la correction</strong>.",
+      "Dans le brouillon de correction, saisissez seulement la différence, avec un montant négatif pour réduire une ligne, puis approuvez-le et terminez-le comme n’importe quel cycle."
+    ],
+    "after": [
+      "Les bulletins d’origine restent tels qu’émis. Choisissez <strong>Cela a changé à partir d’une date</strong> au lieu de <strong>Corriger une erreur</strong> lorsque les conditions ont changé sans être fausses."
+    ]
+  },
+  "payments": {
+    "title": "Enregistrer qui a été payé",
+    "text": [
+      "Payez d’abord depuis votre banque. Nessie n’envoie pas d’argent."
+    ],
+    "steps": [
+      "Ouvrez le cycle terminé et l’onglet <strong>Paiements</strong>. Choisissez <strong>Télécharger la liste des paiements</strong> si vous en avez besoin pour votre banque.",
+      "Choisissez <strong>Marquer comme payé</strong> et décochez les personnes que vous n’avez pas encore payées.",
+      "Saisissez la date, un libellé pour le compte utilisé et une référence de paiement si vous en avez une, puis choisissez <strong>Enregistrer le paiement</strong>. Ne saisissez pas de numéros de compte complets dans ces champs."
+    ],
+    "after": [
+      "Pour annuler un enregistrement, choisissez <strong>Annuler le marquage du paiement</strong> et indiquez un motif. L’original reste dans <strong>Historique des paiements</strong>. La date de paiement utilise le fuseau horaire des rapports du livre Finances, qui est UTC tant qu’il n’est pas réglé. Les impôts et cotisations dus aux administrations ne sont pas enregistrés ici."
+    ]
+  },
+  "payslips": {
+    "title": "Retrouver vos bulletins de paie",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Ma paie et mes frais</strong> › <strong>Bulletins de paie</strong>.",
+      "Sous <strong>Confirmez votre identité</strong>, choisissez <strong>Envoyer un code</strong> et saisissez le code à six chiffres de votre service de connexion, ainsi que votre code d’authentification si on vous le demande.",
+      "Ouvrez une période de paie pour voir le bulletin, ou choisissez <strong>Télécharger le bulletin</strong>."
+    ],
+    "after": [
+      "L’onglet apparaît une fois que des bulletins liés à votre connexion ont été émis. Le personnel de la paie peut ouvrir les bulletins des autres personnes depuis un cycle terminé ; les siens, ils les ouvrent ici."
+    ]
+  },
+  "myDetails": {
+    "title": "Vérifier vos données de paie",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Ma paie et mes frais</strong> › <strong>Mes informations</strong> et confirmez votre identité.",
+      "Pour signaler un changement, choisissez <strong>Signaler un changement au service de paie</strong>, sélectionnez <strong>Nom sur les bulletins de paie</strong>, <strong>Impôts ou assurances</strong> ou <strong>Autre changement</strong>, indiquez ce qui doit être modifié et ajoutez une date si vous la connaissez, puis choisissez <strong>Envoyer au service de paie</strong>.",
+      "Suivez le résultat sous <strong>Demandes de modification</strong>. Vous pouvez <strong>Retirer</strong> une demande tant qu’elle est en attente."
+    ],
+    "after": [
+      "Seule votre équipe de paie peut lire la demande. Pour un changement de compte bancaire ou d’adresse, contactez la paie par votre canal sécurisé habituel. Le personnel de la paie examine les demandes sous <strong>Personnel rémunéré</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Ce que Nessie calcule pour chaque pays",
+    "text": [
+      "Vous pouvez toujours saisir les chiffres de votre prestataire de paie. Nessie dispose aussi de règles de calcul pour les 27 pays de l’UE et le Royaume-Uni, mais chacune couvre un cas précis et courant pour 2026 (l’exercice fiscal 2026-2027 au Royaume-Uni). Qu’un pays figure dans la liste ne signifie pas que votre salarié entre dans ce cas.",
+      "Un calcul nécessite un mois civil complet, ou une semaine complète pour l’Irlande et le Royaume-Uni, et un salaire de base correspondant à la totalité du salaire brut en espèces pour ce paiement. Plusieurs pays exigent aussi que le jour de paie tombe dans le mois travaillé. Les règles du Royaume-Uni prennent le salaire ordinaire hebdomadaire ou mensuel des personnes qui ne sont pas dirigeantes, et excluent les retraites, les prêts et les paiements irréguliers. Celles de l’Allemagne couvrent la Bavière, la classe d’impôt I et un assureur santé."
+    ],
+    "steps": [
+      "Sur la page de la personne, ouvrez <strong>Informations fiscales et sociales</strong>, répondez aux questions de son pays, indiquez d’où viennent les informations et choisissez <strong>Enregistrer les informations</strong>.",
+      "Dans un cycle en brouillon, ouvrez la personne et choisissez <strong>Aperçu du calcul</strong> sous <strong>Calculer la paie</strong>.",
+      "Vérifiez les chiffres et choisissez <strong>Utiliser ces montants</strong>. Si Nessie ne peut pas calculer, il indique pourquoi ou liste ce qui manque ; saisissez alors à la main les chiffres du prestataire."
+    ],
+    "after": [
+      "Vérifiez les chiffres calculés avant de les approuver. Certaines règles ne s’appliquent qu’à une partie de 2026. Le calcul n’est pas proposé dans un cycle de correction. Nessie n’envoie pas de déclarations et ne paie pas les administrations fiscales."
+    ]
+  },
+  "papers": {
+    "title": "Donner les documents de travail à votre comptable",
+    "text": [
+      "Un gestionnaire de paie ou un comptable disposant d’un accès illimité à l’export de la paie peut utiliser <strong>Télécharger pour le comptable</strong> ou <strong>Télécharger le ZIP de la période de paie</strong> sur un cycle terminé. Si le téléchargement inclut votre propre paie, vous confirmez d’abord votre identité. Pour un mois entier, utilisez <strong>Télécharger les documents de paie</strong> sur la page de clôture mensuelle : voir <ledger>Grand livre, rapports et clôture mensuelle</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Brouillon",
+        "meaning": "Le cycle est en préparation et ses chiffres peuvent changer."
+      },
+      {
+        "term": "Approuvé",
+        "meaning": "Un approbateur a signé le cycle ; il attend d’être terminé."
+      },
+      {
+        "term": "Terminée",
+        "meaning": "Les bulletins sont émis et les chiffres sont verrouillés."
+      },
+      {
+        "term": "Détails manquants",
+        "meaning": "Des conditions ou des montants manquent pour la personne."
+      },
+      {
+        "term": "Saisi à la main",
+        "meaning": "Une personne a saisi les chiffres."
+      },
+      {
+        "term": "Calculé par Nessie",
+        "meaning": "Nessie a calculé les chiffres à partir des règles du pays."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "La paie appartient à l’équipe sélectionnée. Chaque équipe a ses propres employeurs, personnes et cycles.",
+      "Nessie ne déplace pas d’argent, n’envoie pas de déclarations et ne dépose rien auprès d’une administration.",
+      "Conserver les dossiers de paie aussi longtemps que la loi l’exige relève de votre responsabilité ; demandez à votre comptable combien de temps."
+    ]
+  }
+}

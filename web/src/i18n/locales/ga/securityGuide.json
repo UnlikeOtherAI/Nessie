@@ -1,0 +1,202 @@
+{
+  "intro": "Úsáid an leathanach seo chun a fheiceáil conas a fhaigheann daoine agus cláir isteach i do Nessie, eochracha rúnda a choinneáil, seisiún nach aithníonn tú a dhúnadh agus cad a rinneadh i bhfoireann a sheiceáil.",
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "Oscail <strong>Admin</strong> → <strong>Slándáil</strong>.",
+      "Le haghaidh do chuid eochracha, cláracha agus seisiún féin, oscail roghchlár an chuntais → <strong>Do shocruithe</strong> → <strong>Slándáil</strong>."
+    ],
+    "after": [
+      "Feiceann gach duine <strong>Access keys</strong>, <strong>Nessie MCP</strong> agus <strong>Seisiúin ghníomhacha</strong>. Is do dhaoine a bhainistíonn an eagraíocht atá <strong>Aon-logáil isteach</strong>, <strong>Loga iniúchta</strong> agus <strong>Roinnt doiciméad</strong>."
+    ]
+  },
+  "signIn": {
+    "title": "Conas a oibríonn sínithe isteach",
+    "text": [
+      "Nuair a shíníonn do Nessie daoine isteach trí UnlikeOtherAI, bainistíonn an tseirbhís sin do phasfhocal agus do fhíorú dhá chéim, agus athraíonn tú iad ansin. Coinníonn suiteáil gan é a cuntais féin, agus coinníonn Nessie na pasfhocail.",
+      "B’fhéidir go n-iarrfaidh Nessie cód ó do fhíoraitheoir nuair a thaispeánann tú eochair shábháilte. Féach <showKey>Taispeáin nó cóipeáil eochair</showKey>. Mura féidir leat síniú isteach, féach <problems>Fadhbanna sínithe isteach</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Seiceáil aon-logáil isteach",
+    "text": [
+      "Is féidir le húinéirí agus riarthóirí a fheiceáil an síníonn d’eagraíocht daoine isteach trína soláthraí aitheantais féin. Socraítear agus athraítear an nasc in UnlikeOtherAI, ní i Nessie."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Slándáil</strong> → <strong>Aon-logáil isteach</strong>.",
+      "Léigh stádas gach nasc faoi <strong>Soláthraithe aitheantais</strong>, agus an riail faoi <strong>Sínithe isteach riachtanach</strong>.",
+      "Chun ceann acu a athrú, brúigh úinéir UnlikeOtherAI na heagraíochta <strong>Bainistigh in UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Is ceann de thrí riail é sínithe isteach riachtanach: is féidir le daoine modhanna ceadaithe eile a úsáid fós, nó caithfidh daoine a bhfuil seoladh ríomhphoist fíoraithe eagraíochta acu aon-logáil isteach a úsáid, nó caithfidh gach duine san eagraíocht é a úsáid. Níl aon-logáil isteach eagraíochta ag suiteáil nach n-úsáideann UnlikeOtherAI."
+    ]
+  },
+  "sessions": {
+    "title": "Logáil amach as gléas",
+    "steps": [
+      "Oscail <strong>Slándáil</strong> agus roghnaigh <strong>Seisiúin ghníomhacha</strong>. Liostaítear na gléasanna atá sínithe isteach i do chuntas agus cathain a bhí gach ceann gníomhach go deireanach.",
+      "Faigh gléas nach n-úsáideann tú nó nach aithníonn tú, agus brúigh <strong>Logáil amach</strong>.",
+      "Deimhnigh <strong>Logáil amach as an ngléas seo?</strong> Logálfar an gléas sin amach láithreach."
+    ],
+    "after": [
+      "Tá an gléas a úsáideann tú marcáilte <strong>An gléas seo</strong>. Chun logáil amach as an gceann seo, úsáid <strong>Logáil amach</strong> i roghchlár an chuntais."
+    ]
+  },
+  "password": {
+    "title": "Athraigh do phasfhocal",
+    "text": [
+      "Baineann sé seo le suiteálacha a choinníonn a gcuntais féin. Mura síníonn do chuntas isteach trí sholáthraí aitheantais, athraigh an pasfhocal leis an soláthraí sin."
+    ],
+    "steps": [
+      "Oscail <strong>Slándáil</strong> → <strong>Seisiúin ghníomhacha</strong> agus faigh <strong>Pasfhocal</strong>.",
+      "Cuir isteach do <strong>Pasfhocal reatha</strong>, ansin <strong>Pasfhocal nua</strong> de 8 gcarachtar ar a laghad, agus arís faoi <strong>Deimhnigh an pasfhocal nua</strong>.",
+      "Brúigh <strong>Athraigh pasfhocal</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Cuir eochair leis",
+    "text": [
+      "Is rún sábháilte é eochair rochtana, mar thoken do sheirbhís, ar féidir le gníomhairí a úsáid gan tú a ghreamú i gcomhrá."
+    ],
+    "steps": [
+      "Oscail <strong>Slándáil</strong> → <strong>Access keys</strong> agus brúigh <strong>Cuir eochair leis</strong>.",
+      "Cuir isteach <strong>Eochair rúnda</strong>, ainm an rúin: litreacha móra, uimhreacha agus íoslínte, ag tosú le litir. Ansin cuir isteach a <strong>Luach</strong>.",
+      "Má chabhraíonn sé, cuir leis <strong>Ainm úsáideora</strong>, <strong>Seoladh gréasáin</strong> agus <strong>Nóta</strong>.",
+      "Faoi <strong>Ar fáil do</strong>, roghnaigh <strong>Mise amháin</strong>, <strong>Tionscadal</strong>, <strong>An fhoireann seo</strong> nó <strong>An eagraíocht iomlán</strong>.",
+      "Brúigh <strong>Sábháil an rún</strong>."
+    ],
+    "after": [
+      "Ní féidir ach le húinéir nó riarthóir eagraíochta eochair a shábháil do thionscadal, do fhoireann nó don eagraíocht. Sábháiltear eochair duine ar bith eile mar a eochair féin.",
+      "Chun eochair a thaispeáint, a chóipeáil nó a chur in eagar, féach <showKey>Taispeáin nó cóipeáil eochair</showKey> agus <editKey>Cuir eochair in eagar</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Bí ar an eolas faoin eochair a úsáidtear",
+    "text": [
+      "Is féidir an eochair rúnda chéanna a shábháil ar níos mó ná leibhéal amháin. Is é an t-ordú eagraíocht, foireann, tionscadal, agus ansin do chuid féin. Buann an ceann is sainiúla.",
+      "Chun é sin a stopadh, casann úinéir nó riarthóir ar <strong>Coisc forscríobh</strong> nuair a shábhaíonn sé eochair roinnte. Buann an eochair leathnaithe ansin, agus ní féidir eochair nua leis an ainm céanna a chur faoina bun."
+    ],
+    "items": [
+      "<strong>Cá as a thagann sé</strong> taispeánann <strong>Éifeachtach</strong> don eochair in úsáid agus <strong>Faoi ghlas</strong> do cheann a choisceann forscríobh.",
+      "Ní hí an eochair atá dorcha an eochair in úsáid. Deir an colún cad a fhorscríobhann nó a ghlasálann í."
+    ]
+  },
+  "revoke": {
+    "title": "Cúlghair eochair",
+    "steps": [
+      "Faigh an eochair faoi <strong>Access keys</strong> agus brúigh <strong>Cúlghair</strong>.",
+      "Deimhnigh <strong>Cúlghairfidh tú an eochair seo?</strong> le <strong>Cúlghair an rún</strong>. Stopann an eochair ag obair ar gach áit ina n-úsáidtear í."
+    ],
+    "after": [
+      "Is féidir leat do chuid eochracha féin a chúlghairm. Is féidir le húinéirí agus riarthóirí eagraíochta roinnte a chúlghairm. Cas ar <strong>Taispeáin cúlghairthe</strong> chun eochracha cúlghairthe agus imithe in éag a fheiceáil."
+    ]
+  },
+  "programs": {
+    "title": "Bainistigh cláir sínithe isteach mar thú",
+    "text": [
+      "Is féidir le clár mar ChatGPT, Claude nó gníomhaire códála síniú isteach mar tú tríd an Nessie MCP. Oibríonn sé le do rochtain. Féach <connect>Nasc do ghníomhaire le Nessie</connect>."
+    ],
+    "steps": [
+      "Oscail <strong>Slándáil</strong> → <strong>Nessie MCP</strong>.",
+      "Léigh <strong>Cláir logáilte isteach mar tú féin</strong>: gach clár, an bhfuil sé <strong>Gníomhach</strong>, <strong>Imithe in éag</strong> nó <strong>Cúlghairthe</strong>, agus cathain a rachaidh sé in éag.",
+      "Brúigh clár chun a fheiceáil cad is féidir leis a dhéanamh, cé na foirne agus na bosca poist a bhaineann leis, agus cathain a úsáideadh é go deireanach.",
+      "Chun a rochtain a chur deireadh, brúigh <strong>Cúlghairm</strong>."
+    ],
+    "after": [
+      "Maireann rochtain go dtí an dáta atá thaispeánta, nó go dtí go gcúlghairtear é nó go dtéann 90 lá thart gan úsáid.",
+      "Chun gníomhaire líne ordaithe a phéireáil, brúigh <strong>Péireáil gníomhaire</strong>, cuir isteach an <strong>Cód péireála</strong> a thaispeánann an uirlis, léigh cad a bheidh sé in ann a dhéanamh agus brúigh <strong>Allow</strong>. Ceadaigh é ach amháin má tá an uirlis sin rite agat féin díreach anois."
+    ]
+  },
+  "codingSessions": {
+    "title": "Lig do chlár seisiúin chódaithe a thosú",
+    "text": [
+      "Tairgtear é seo do do chlár gníomhach féin a bhfuil an cead <strong>Rialú obair chódaithe</strong> aige."
+    ],
+    "steps": [
+      "Oscail an clár ó <strong>Cláir logáilte isteach mar tú féin</strong>.",
+      "Faoi <strong>Tosaigh seisiúin chódaithe</strong>, roghnaigh <strong>timpeallacht T3</strong> agus <strong>gníomhaire Nessie</strong>.",
+      "Brúigh <strong>Allow starts</strong>. Chun é a tharraingt siar ina dhiaidh sin, brúigh <strong>Cúlghairm</strong> sa chuid sin."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Rialú cláir pheireáilte don eagraíocht",
+    "text": [
+      "Feiceann riarthóirí eagraíochta <strong>Gníomhairí péireáilte na heagraíochta</strong> ar an gcluaisín <strong>Nessie MCP</strong> sa Admin. Deir gach iontráil <strong>Oibríonn mar</strong> cé atá ann, agus is féidir é a chúlghairm.",
+      "Má chuireann tú as <strong>Allow agent pairing</strong>, ní cheadófar cláir nua. Ní féidir le cláir atá péireáilte cheana gníomhú i bhfoirne na heagraíochta fad a bhíonn sé as."
+    ]
+  },
+  "audit": {
+    "title": "Cuardaigh an loga iniúchta",
+    "text": [
+      "Is féidir le húinéirí agus riarthóirí a fheiceáil cé a rinne cad. Taispeánann an loga an fhoireann ina bhfuil tú ag obair, chomh maith le hiontrálacha faoin eagraíocht ina hiomláine. Chun foireann eile a fheiceáil, athraigh chuici."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Slándáil</strong> → <strong>Loga iniúchta</strong>.",
+      "Cúngaigh leis <strong>Cé</strong>, <strong>Cad é</strong>, <strong>Cá</strong>, <strong>Ó</strong> agus <strong>Chuig</strong>, agus roghnaigh <strong>Uile</strong>, <strong>Éirigh leis</strong>, <strong>Diúltaithe</strong> nó <strong>Theip air</strong>.",
+      "Brúigh iontráil chun í a oscailt. Taispeánann <strong>Glan na scagairí</strong> gach rud arís."
+    ],
+    "after": [
+      "Liostaíonn <strong>Cé</strong> suas le 100 duine agus clár is gníomhaí."
+    ]
+  },
+  "entry": {
+    "title": "Léigh iontráil iniúchta",
+    "items": [
+      "<strong>What happened</strong>: cathain, cé, cad é, an toradh agus cén fáth, agus an taifead, an fhoireann, an tionscadal nó an comhrá a bhain leis.",
+      "<strong>Details</strong>: aon rud eile a taifeadadh leis an ngníomh.",
+      "<strong>An taifead</strong>: an cód gnímh, an gníomhaí, an iarratas, an seoladh IP, an brabhsálaí nó an aip agus uimhir na hiontrála.",
+      "<strong>Gaolmhar</strong>: iontrálacha eile ón duine céanna, nó don ghníomh céanna."
+    ]
+  },
+  "verify": {
+    "title": "Seiceáil agus easpórtáil an loga iniúchta",
+    "steps": [
+      "Brúigh <strong>Fíoraigh sláine</strong>. Seiceálann sé gach iontráil den eagraíocht i gcoinne an iontrála roimhe.",
+      "Léigh an toradh. Deir sé go bhfíoraíodh gach iontráil, cé mhéad iontráil níos sine a bhí ann roimh an bhfíorú agus nach féidir iad a sheiceáil, nó cá bhfuil an rian nach mbíonn ag teacht leis. Brúigh <strong>Oscail an iontráil sin</strong> chun í a fheiceáil.",
+      "Chun cóip a thógáil, socraigh do scagairí agus brúigh <strong>Easpórtáil</strong>. Faigheann tú comhad CSV de gach iontráil a mheaitseálann, nó de gach ceann mura bhfuil scagaire socraithe."
+    ],
+    "after": [
+      "Ciallaíonn rian nach mbíonn ag teacht leis go ndearnadh iontráil a athrú, a bhaint, a chur leis nó a bhogadh. Taifeadtar gach easpórtáil sa loga féin freisin."
+    ]
+  },
+  "sharing": {
+    "title": "Rialaigh comhroinnt doiciméad trí nasc",
+    "text": [
+      "Ligeann nasc do dhuine doiciméad a oscailt gan sínithe isteach. Tá sé ceadaithe mura gcuireann tú as é. Chun doiciméad a roinnt, féach <shareDocument>Roinn doiciméad trí nasc</shareDocument>."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Slándáil</strong> → <strong>Comhroinnt doiciméad</strong>.",
+      "Don eagraíocht, socraigh <strong>Allow sharing by link</strong>. Leanann foirne é mura roghnaíonn siad a mhalairt. Cas air <strong>Mar an gcéanna do gach foireann</strong> chun nach roghnóidh siad.",
+      "Don fhoireann ina bhfuil tú, socraigh <strong>Allow sharing by link in</strong> an fhoireann sin.",
+      "Seiceáil an liosta de na rudaí atá roinnte le nasc. Brúigh <strong>Stop an chomhroinnt</strong> chun nasc a chur deireadh do gach duine."
+    ],
+    "after": [
+      "Fad a bhíonn comhroinnt as, ní oscailtear naisc atá ann cheana."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Seisiún",
+        "meaning": "Gléas nó brabhsálaí amháin ina bhfuil tú logáilte isteach."
+      },
+      {
+        "term": "Eochair rochtana",
+        "meaning": "Rúnda sábháilte is féidir le Nessie agus a gníomhairí a úsáid."
+      },
+      {
+        "term": "Eochair rúnda",
+        "meaning": "Ainm eochrach rochtana, a úsáidtear chun a roghnú cé acu a bhuaigh."
+      },
+      {
+        "term": "Clár péireáilte",
+        "meaning": "Clár a cheadaigh tú chun oibriú i Nessie mar thú féin."
+      },
+      {
+        "term": "Diúltaithe",
+        "meaning": "Sa loga iniúchta: rinneadh iarracht ar rud agus níor ceadaíodh é."
+      }
+    ]
+  }
+}

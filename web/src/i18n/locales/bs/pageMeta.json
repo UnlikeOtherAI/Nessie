@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "Dokumentacija",
     "categories": {
+      "tutorials": {
+        "label": "Vodiči",
+        "summary": "Korak po korak vodiči za prve poslove koje novi tim radi u Nessieju."
+      },
+      "chat": {
+        "label": "Timski chat",
+        "summary": "Razgovarajte u kanalima i direktnim porukama, zovite jedni druge i pratite poštu i nepročitane razgovore."
+      },
       "agents": {
         "label": "Agenti",
         "summary": "Kreirajte agente, razgovarajte s njima i stavite ih na posao prema rasporedima i događajima."
@@ -18,13 +26,21 @@
         "label": "Klijenti i prodaja",
         "summary": "Odgovarajte klijentima na svim kanalima, vodite CRM i dopirite do lista."
       },
+      "finance": {
+        "label": "Finansije",
+        "summary": "Vodite gotovinsku knjigu, šaljite fakture, plaćajte dobavljače, vodite platni spisak i zatvarajte mjesec."
+      },
       "computers": {
         "label": "Računari",
         "summary": "Dajte agentima pravi računar i pokrećite ih na AI modelima koje već imate."
       },
+      "admin": {
+        "label": "Administracija",
+        "summary": "Upravljajte ljudima, timovima, sigurnošću, AI modelima i naplatom za svoju organizaciju."
+      },
       "connect": {
         "label": "Instalacija i povezivanje",
-        "summary": "Instalirajte Nessie, koristite njegov API i povežite ChatGPT, Claude i MCP alate."
+        "summary": "Instalirajte Nessie, upoznajte se s njim, koristite njegov API i povežite ChatGPT, Claude i MCP alate."
       }
     },
     "menu": {
@@ -296,6 +312,226 @@
       "navLabel": "Primljena pošta",
       "title": "E-pošta i nepročitano u Primljenoj pošti",
       "summary": "Povežite sandučad, razvrstajte i odgovorite na poštu, nadoknadite odgovore i pretvorite poruke u posao."
+    },
+    "financeGuide": {
+      "navLabel": "Finansije",
+      "title": "Vodite evidenciju novca vašeg tima",
+      "summary": "Otvorite Finansije, prihvatite uslove, izaberite ko može koristiti knjige i podesite svoje firme."
+    },
+    "financeCash": {
+      "navLabel": "Gotovinska knjiga",
+      "title": "Evidentirajte novac i čuvajte priznanice",
+      "summary": "Dodajte račune, evidentirajte transakcije, arhivirajte priznanice, koristite šablone i rasporede, i ispravljajte greške."
+    },
+    "financeBank": {
+      "navLabel": "Banka i usklađivanje",
+      "title": "Provjerite knjige u odnosu na banku",
+      "summary": "Povežite banku da vidite stanja, uvezete izvode, uparite stavke i zatvorite period."
+    },
+    "financeSuppliers": {
+      "navLabel": "Dobavljači i računi",
+      "title": "Pratite račune dobavljača i šta dugujete",
+      "summary": "Dodajte dobavljače, evidentirajte račune, uplate i kredite, i pogledajte šta dospijeva."
+    },
+    "financeInvoicing": {
+      "navLabel": "Fakture i uplate",
+      "title": "Fakturišite klijente i evidentirajte šta plaćaju",
+      "summary": "Podesite podatke o izdavaocu, izdajte numerisane fakture i kreditne note, evidentirajte uplate i pogledajte koliko svaki klijent duguje."
+    },
+    "financeLedger": {
+      "navLabel": "Glavna knjiga i izvještaji",
+      "title": "Vodite knjige, pravite izvještaje i zatvorite mjesec",
+      "summary": "Podesite glavnu knjigu, knjižite evidencije, čitajte gotovinske i računovodstvene izvještaje i pošaljite računovođi evidencije za mjesec."
+    },
+    "financePayroll": {
+      "navLabel": "Platni spisak",
+      "title": "Obračun plata",
+      "summary": "Podesite poslodavce i uloge u platnom spisku, pokrenite i odobrite isplatu, izdajte platne liste i evidentirajte ko je isplaćen."
+    },
+    "financeCompliance": {
+      "navLabel": "Usklađenost i registri",
+      "title": "Pratite rokove za prijave i promjene u registrima",
+      "summary": "Vodite rokove za prijave svake firme uz podsjetnike, pratite državne registre i provjerite šta svaka zemlja traži."
+    },
+    "financeAgents": {
+      "navLabel": "Agenti i odobrenja",
+      "title": "Koristite agente i povezane programe s Finansijama",
+      "summary": "Odobrite ono što program predloži, povežite Xero, dajte agentu CFO da radi i koristite Finansije iz Claudea ili ChatGPT-a."
+    },
+    "channelsGuide": {
+      "navLabel": "Kanali i poruke",
+      "title": "Razgovarajte s timom u kanalima i direktnim porukama",
+      "summary": "Napravite kanale i pridružite im se, šaljite direktne poruke, odgovarajte u nitima i izaberite kako agenti odgovaraju."
+    },
+    "callsGuide": {
+      "navLabel": "Pozivi",
+      "title": "Započnite i odgovarajte na pozive",
+      "summary": "Pozovite ljude u razgovoru, odgovorite ili odbijte poziv i izaberite Google Meet, Jitsi ili Microsoft Teams."
+    },
+    "workflowsGuide": {
+      "navLabel": "Tokovi rada",
+      "title": "Pokrenite fiksni niz koraka pomoću toka rada",
+      "summary": "Nacrtajte, testirajte, instalirajte i pokrenite tokove rada u Nessieju, pokrenite ih automatski i popravite pokretanje koje nije uspjelo."
+    },
+    "taskSetsGuide": {
+      "navLabel": "Serijski poslovi",
+      "title": "Obradite spisak pomoću serijskog posla",
+      "summary": "Dajte modelu datoteku ili spisak stavki, neka ih obrađuje jednu po jednu i sačuvajte svaki rezultat."
+    },
+    "emailAddressesGuide": {
+      "navLabel": "E-pošta i potpisi",
+      "title": "Podesite službene adrese e-pošte i potpise",
+      "summary": "Dodajte adrese e-pošte tima, izaberite ko ih koristi i dodajte odlaznoj e-pošti potpis kompanije."
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "Telefonski brojevi",
+      "title": "Upravljajte telefonskim brojevima, porukama i pozivima",
+      "summary": "Dodajte poslovni telefonski broj, izaberite ko odgovara na njegove poruke i pozive i provjerite koliko koštaju pozivi."
+    },
+    "contactFormsGuide": {
+      "navLabel": "Kontakt obrasci",
+      "title": "Primajte poruke kontakt formularom",
+      "summary": "Napravite kontakt obrazac za svoju web stranicu i čitajte poruke koje ljudi šalju preko njega."
+    },
+    "deepwaterGuide": {
+      "navLabel": "Istraživanje uz DeepWater",
+      "title": "Istražite pitanje uz DeepWater",
+      "summary": "Dogovorite šta će DeepWater istraživati, pratite njegov napredak, zatim pročitajte izvještaj i provjerite izvore u Dokumentima."
+    },
+    "aiModelsGuide": {
+      "navLabel": "AI modeli i trošak",
+      "title": "Izaberite AI modele i pogledajte koliko koštaju",
+      "summary": "Na čemu radi svaki nivo modela i koliko košta, gdje se modeli pokreću, ko smije birati nivo i korištenje vašeg sopstvenog AI plana ili računara."
+    },
+    "connectionsGuide": {
+      "navLabel": "Veze i alati",
+      "title": "Upravljajte vezama, aplikacijama i alatima kompanije",
+      "summary": "Za administratore: pogledajte šta je kompanija povezala, zaključajte ili zahtijevajte aplikacije i izaberite koje alate agenti smiju koristiti."
+    },
+    "personalAssistant": {
+      "navLabel": "Lični asistent",
+      "title": "Radite s vašim ličnim asistentom",
+      "summary": "Zamolite svog asistenta da pronađe, napiše, zakaže i prati stvari, uz vaše dozvole."
+    },
+    "teamsGuide": {
+      "navLabel": "Timovi i organizacija",
+      "title": "Upravljajte organizacijom i njenim timovima",
+      "summary": "Napravite timove i preimenujte ih, postavite logotip, vremensku zonu i temu organizacije, koristite adresu svog tima i obrišite tim."
+    },
+    "securityGuide": {
+      "navLabel": "Sigurnost",
+      "title": "Čuvajte svoj nalog i tim sigurnim",
+      "summary": "Upravljajte sesijama, pristupnim ključevima i uparenim programima, pregledajte revizijski zapis i kontrolišite dijeljenje dokumenata putem linka."
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest sigurnosne provjere",
+      "title": "Pokrenite sigurnosnu provjeru repozitorija",
+      "summary": "Potvrdite svoj identitet, potpišite sporazum, zamolite DeepTest da pregleda repozitorij i pročitajte šta pronađe."
+    },
+    "desktopAppGuide": {
+      "navLabel": "Desktop aplikacija",
+      "title": "Koristite Nessie Desktop na Macu ili Windows računaru",
+      "summary": "Instalirajte desktop aplikaciju Nessie, pogledajte šta dodaje u odnosu na pregledač i ažurirajte, postavite ili uklonite je."
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "Povežite Google Workspace",
+      "summary": "Povežite svoj Google nalog i izaberite šta agenti smiju raditi u Gmailu, Kalendaru, Meetu, Kontaktima, Disku, Docs, Sheets i Slides."
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "Odgovorite kupcima",
+      "title": "Odgovorite kupcima iz jednog sandučića",
+      "summary": "Postavite balon za chat na svoju web stranicu, neka agent odgovara iz vaših bilješki, zatim preuzmite razgovor i odgovorite u sandučiću Klijenti."
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "Pošaljite poruku listi kontakata",
+      "title": "Pošaljite jednu poruku listi kontakata",
+      "summary": "Dodajte kontakte na listu, napišite jednu e-poruku, pregledajte ko će je dobiti, pošaljite je i provjerite šta je poslano."
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "Pošaljite newsletter",
+      "title": "Pošaljite svoj prvi newsletter",
+      "summary": "Podesite pošiljaoca i obrazac za prijavu, dizajnirajte e-poruku, testirajte je, pošaljite i pročitajte rezultate."
+    },
+    "firstAgentTutorial": {
+      "navLabel": "Napravite prvog agenta",
+      "title": "Napravite prvog agenta i dajte mu posao",
+      "summary": "Napravite agenta, dodajte ga u kanal, zamolite ga za jednu stvar i pročitajte njegov odgovor."
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "Zakažite agenta",
+      "title": "Neka agent nešto radi po rasporedu",
+      "summary": "Neka agent objavljuje sažetak svakog radnog dana ujutro, testirajte ga jednom i pronađite njegova pokretanja."
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "Odobrite rad agenta",
+      "title": "Neka agent pita prije nego što djeluje",
+      "summary": "Neka agent piše e-poštu koja odlazi tek kad je vi odobrite, i pronađite svoje ranije odluke."
+    },
+    "siteAgentsGuide": {
+      "navLabel": "Agenti za web stranicu",
+      "title": "Dodajte agenta na svoju web stranicu",
+      "summary": "Podesite asistenta za chat za svoju stranicu, instalirajte njegovu skriptu, kontrolišite ko ga može koristiti i naučite ga postupke."
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "Pošaljite fakturu",
+      "title": "Pošaljite prvu fakturu i evidentirajte njenu uplatu",
+      "summary": "Podesite svoju firmu, izdajte i pošaljite jednu fakturu e-poštom, i evidentirajte novac kad stigne."
+    },
+    "firstBooksTutorial": {
+      "navLabel": "Vodite gotovinsku knjigu",
+      "title": "Vodite gotovinsku knjigu i provjerite je u odnosu na banku",
+      "summary": "Dodajte račun, evidentirajte dvije transakcije uz priznanicu, zatim uvezite, uparite i zatvorite izvod iz banke."
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "Koristite Nessie iz Claudea",
+      "title": "Koristite Nessie iz Claudea",
+      "summary": "Povežite Claude s Nessieju, izaberite šta smije raditi, pitajte ga o poslu svog tima i neka napravi zadatak."
+    },
+    "firstProjectTutorial": {
+      "navLabel": "Planirajte posao na tabli",
+      "title": "Planirajte posao na tabli i predajte zadatak agentu",
+      "summary": "Napravite projekat i tablu, dodajte tri zadatka, premjestite jedan i neka agent radi na drugom."
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "Podijelite svoje dokumente",
+      "title": "Stavite dokumente tamo gdje ih tim i agenti mogu koristiti",
+      "summary": "Napravite zajednički prostor, dodajte stranicu i datoteku, pustite kolegu i agenta unutra i postavite pitanje."
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "Automatizujte tokom rada",
+      "title": "Automatizujte rutinu tokom rada",
+      "summary": "Nacrtajte tok rada od dva koraka koji čita web stranicu i neka agent je sažme, zatim ga testirajte i pokrenite."
+    },
+    "firstTeamTutorial": {
+      "navLabel": "Podesite svoj tim",
+      "title": "Podesite svoj tim i pozovite ljude",
+      "summary": "Dajte timu ime, postavite mu sliku, pozovite dvoje kolega i podesite svoj profil."
+    },
+    "firstChannelTutorial": {
+      "navLabel": "Pokrenite kanal",
+      "title": "Pokrenite kanal, razgovarajte i zovite",
+      "summary": "Napravite kanal, dodajte ljude, odgovorite u niti, pošaljite direktnu poruku i započnite poziv."
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "Modeli i trošak",
+      "title": "Izaberite nivoe AI modela i kontrolišite trošak",
+      "summary": "Uporedite nivoe modela, ograničite skupe, postavite nivo agenta i pogledajte šta je potrošeno."
+    },
+    "firstComputerTutorial": {
+      "navLabel": "Povežite računar",
+      "title": "Povežite Nessie Computer i neka agent ga koristi",
+      "summary": "Instalirajte Nessie Computer na Macu ili Windows računaru, neka ga jedan agent koristi i pogledajte datoteku koju agent tamo napiše."
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "Napišite kod za zadatak uz agenta",
+      "title": "Neka agent napiše kod za zadatak",
+      "summary": "Napišite zadatak, neka agent pokrene sesiju kodiranja na vašem računaru, pratite je i pregledajte pull request."
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "Pokrenite svoj AI model",
+      "title": "Pokrenite agenta na modelu na sopstvenom računaru",
+      "summary": "Pokrenite mali model pomoću Ollame na svom računaru, izaberite ga za jednog agenta i provjerite da je vaš računar napisao odgovor."
     }
   }
 }

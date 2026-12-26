@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Opsæt en tilmeldingsformular, tilmeld dig selv til dens liste, design en mail, test den, send den og læs resultaterne. Eksemplet er Juniper Café, der sender nyt om sin forårsmenu. Din første læser er dig, så intet når andre."
+    ],
+    "items": [
+      "En teampostkasse at sende fra. En organisationsejer eller -administrator tilføjer en; se <mailbox>Tilføj en teamadresse</mailbox>.",
+      "Kundeposter, der er opsat til dit team, hvilket sker automatisk. Se <crm>Kontakter og CRM</crm>, hvis en side siger noget andet.",
+      "En mailadresse, som er din egen, at tilmelde dig med."
+    ]
+  },
+  "sender": {
+    "title": "1. Opsæt afsenderen",
+    "steps": [
+      "Åbn <strong>Clients</strong> › <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong> og find <strong>Sender</strong>. Dit teams postkasse vises under <strong>Afsenderadresser</strong>.",
+      "Indtast caféens postadresse under <strong>Postadresse</strong>, og klik uden for feltet. Nessie skriver den i sidefoden på hver mail, og <strong>Gemt.</strong> vises."
+    ]
+  },
+  "signup": {
+    "title": "2. Lav en tilmeldingsformular og tilmeld dig den",
+    "steps": [
+      "Åbn <strong>Clients</strong> › <strong>Nyhedsbrev</strong> › <strong>Tilmeldingsformularer</strong> og tryk på <strong>Ny tilmeldingsformular</strong>. Indtast <strong>Juniper-nyheder</strong> under <strong>Navn</strong>, lad <strong>Personer tilmelder sig</strong> have sin egen nye liste, og tryk på <strong>Opret formular</strong>.",
+      "På fanen <strong>Formular</strong> kontrollerer du, at <strong>Bekræftelsesmail fra</strong> viser dit teams postkasse, og vælger den, hvis den ikke gør.",
+      "Åbn <strong>Føj til din side</strong>, og tryk under <strong>Link til formularen</strong> på <strong>Åben</strong>. Indtast din egen mailadresse på siden og send den, og tryk derefter på knappen i den mail, der kommer. Du står nu på listen, og formularens fane <strong>Tilmeldinger</strong> viser dig som <strong>På listen</strong> efter et kort stykke tid."
+    ]
+  },
+  "design": {
+    "title": "3. Design mailen",
+    "steps": [
+      "Åbn <strong>Clients</strong> › <strong>Nyhedsbrev</strong> › <strong>Kampagner</strong> og tryk på <strong>Ny kampagne</strong>. Indtast <strong>Forårsmenuen</strong> under <strong>Navn</strong>, og vælg din nye liste under <strong>Send til</strong>.",
+      "Under <strong>Start fra</strong> vælger du <strong>Designs</strong> og trykker på <strong>Gennemse 51 designs</strong>. Vælg <strong>Mad og drikke</strong>, åbn et design, du kan lide, tryk på <strong>Brug dette design</strong> og derefter på <strong>Opret kampagne</strong>.",
+      "På kampagnesiden, under <strong>Kontrollér før afsendelse</strong>, finder du <strong>Fra</strong>: vælg din postkasse under <strong>Address</strong>, og indtast <strong>Juniper Café</strong> under <strong>Navn</strong>. Sæt derefter <strong>Emnelinje</strong> til <strong>Vores forårsmenu er her</strong>.",
+      "Tryk på <strong>Rediger mailen</strong>. Markér designets overskrift, skriv din egen, fx <strong>Forår på bordet</strong>, og tryk på <strong>Færdig</strong>. Designværktøjet gemmer undervejs."
+    ],
+    "after": [
+      "Erstat alle andre eksempeltekster i designet, før du sender det til rigtige læsere."
+    ]
+  },
+  "send": {
+    "title": "4. Test, send og læs resultaterne",
+    "steps": [
+      "Tryk på <strong>Send en test til min indbakke</strong>. Nessie siger, hvilken adresse den gik til. Åbn mailen, og læs den, som en læser ville.",
+      "Tryk på <strong>Send…</strong>. Nessie finder ud af, hvem der får den, og tryk derefter på <strong>Send til 1 person</strong>. En sendt mail kan ikke tages tilbage.",
+      "Åbn mailen, der kommer til den adresse, du tilmeldte dig med, og klik på et link i den. Åbn derefter kampagnen igen under <strong>Kampagner</strong> og læs <strong>Oversigt</strong>, som viser åbninger, klik, afmeldinger og returnerede mails."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Kampagnen er markeret <strong>Sendt</strong>, og <strong>Modtagere</strong> viser din adresse og det, du gjorde. Åbninger og klik kan tage et stykke tid om at dukke op."
+    ],
+    "items": [
+      "<strong>Ingen bekræftelsesmail.</strong> Kig i din spammappe, og kontrollér postkassen, der er valgt under <strong>Bekræftelsesmail fra</strong>. Fanen <strong>Tilmeldinger</strong> kan sende bekræftelsen igen. Se <signups>Indsaml tilmeldinger på din hjemmeside</signups>.",
+      "<strong>Du kan ikke trykke på Send.</strong> Siden siger <strong>Stadig nødvendigt</strong> og nævner, hvad der mangler: en liste, en afsender, et emne eller indholdet af mailen."
+    ]
+  },
+  "next": {
+    "title": "Næste skridt",
+    "items": [
+      "<site>Læg tilmeldingsformularen på din hjemmeside</site>",
+      "<builder>Brug flere af designværktøjets blokke</builder>",
+      "<contact>Modtag beskeder med en kontaktformular</contact>",
+      "<workflow>Automatisér en rutine med en arbejdsgang</workflow>"
+    ]
+  }
+}

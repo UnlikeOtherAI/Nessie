@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Založíte kanál pro jednu práci ve studiu Juniper Studio, vymyšleném designovém studiu, přidáte do něj dva kolegy, krátce si tam popovídáte a zavoláte jim. Na konci má kanál vaši zprávu s odpovědí ve vlákně, odeslali jste soukromou zprávu a zahájili jste hovor."
+    ],
+    "items": [
+      "Tým se dvěma kolegy, tady Samem a Priyou, kteří přijali pozvánky. Viz <firstTeam>Nastavte tým a pozvěte lidi</firstTeam>.",
+      "Tým, jehož hovory používají Jitsi, které nevyžaduje účet. Vlastník nebo správce organizace jej zvolí pod <strong>Hovory</strong> na stránce týmu. Viz <callService>Výběr služby pro hovory</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Vytvořte kanál",
+    "steps": [
+      "V levém panelu otevřete <strong>Kanály</strong>. Vedle <strong>Sdílené kanály</strong> stiskněte plus, <strong>Vytvořit kanál</strong>. Otevře se okno <strong>Vytvořit kanál</strong>.",
+      "Do pole <strong>Název</strong> napište <strong>client-website</strong>, nechte <strong>Viditelnost</strong> na <strong>Veřejné</strong> a stiskněte <strong>Vytvořit kanál</strong>. Kanál se otevře a vy jste jeho prvním členem."
+    ]
+  },
+  "people": {
+    "title": "2. Přidejte své kolegy",
+    "steps": [
+      "V hlavičce kanálu stiskněte <strong>Členové (1)</strong>. Otevře se <strong>Podrobnosti</strong> na kartě <strong>Lidé</strong>.",
+      "Stiskněte <strong>Přidat lidi</strong> a potom u Sama a u Priyi stiskněte <strong>Přidat</strong>."
+    ],
+    "after": [
+      "Zavřete <strong>Podrobnosti</strong>. Hlavička nyní počítá tři členy a kanál se objeví v seznamu Sama a Priyi pod <strong>Sdílené kanály</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Napište zprávu a odpovězte ve vlákně",
+    "steps": [
+      "Do pole zprávy napište <strong>@</strong> a zvolte Sama, potom napište <strong>můžeš poslat nové fotky pro domovskou stránku?</strong> a stiskněte Enter. Vaše zpráva se objeví v kanálu a zmínka upozorní Sama.",
+      "Najeďte na svou zprávu a stiskněte <strong>Odpovědět ve vlákně</strong>. Vedle kanálu se otevře panel <strong>Vlákno</strong>.",
+      "Do panelu napište <strong>Potřebuju je do pátku.</strong> a stiskněte Enter. Lišta pod vaší první zprávou ukazuje, že je jedna odpověď."
+    ],
+    "after": [
+      "Vlákno drží navazující dotaz pohromadě s otázkou, takže kanál zůstává přehledný."
+    ]
+  },
+  "direct": {
+    "title": "4. Pošlete soukromou zprávu",
+    "steps": [
+      "Vedle <strong>Soukromé zprávy</strong> stiskněte plus, <strong>Zahájit nový chat</strong>. Otevře se stránka <strong>Nová zpráva</strong>.",
+      "Do pole <strong>Komu</strong> vyhledejte Priyu a vyberte ji. Napište <strong>Mohla by ses podívat na barvy, než Sam pošle fotky?</strong> a stiskněte Enter. Konverzace se objeví pod <strong>Soukromé zprávy</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Zahajte hovor",
+    "steps": [
+      "Znovu otevřete <strong>client-website</strong> a v hlavičce stiskněte <strong>Zahájit hovor</strong>. Otevře se okno <strong>Hovor byl zahájen</strong> a Sam i Priya dostanou volání.",
+      "Stiskněte <strong>Připojit se k hovoru</strong> a otevřete schůzku."
+    ],
+    "after": [
+      "Každý kolega vidí okno <strong>Příchozí hovor</strong> na kterékoli obrazovce Nessie, která má otevřenou, a stiskne <strong>Přijmout</strong>, aby se připojil, nebo <strong>Odmítnout</strong>. Okno <strong>Hovor byl zahájen</strong> ukazuje každou odpověď pod <strong>Odpovědi</strong>."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "<strong>client-website</strong> uvádí tři členy a ukazuje vaši zprávu s jejím vláknem, a vaše zpráva Priye je pod <strong>Soukromé zprávy</strong>."
+    ],
+    "items": [
+      "Při přidávání lidí se nabídne Sam nebo Priya jen tehdy, když ještě nepřijali pozvánku. Viz <pending>Zjistěte, kdo je ve vašem týmu</pending>.",
+      "<strong>Zahájit hovor</strong> říká <strong>Přidejte dalšího člověka pro zahájení hovoru</strong>: nejprve do kanálu přidejte někoho dalšího.",
+      "Hovor nezačne a žádá, abyste připojili účet: váš tým používá Google Meet nebo Microsoft Teams. Zvolte Jitsi, nebo <callAccount>připojte účet</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<firstAgent>Vytvořte prvního agenta a dejte mu úkol</firstAgent>.",
+      "<settings>Změňte nastavení kanálu</settings>, například jeho téma, kdo ho vidí a kdo je v něm.",
+      "<respond>Jak agenti odpovídají</respond> vysvětluje, co se stane, jakmile je agent v kanálu.",
+      "<calls>Hovory</calls> popisují zmeškaná volání a ostatní služby pro hovory."
+    ]
+  }
+}

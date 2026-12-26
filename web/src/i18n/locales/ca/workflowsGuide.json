@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Per a què serveixen els fluxos de treball",
+    "text": [
+      "Un flux de treball és una sèrie fixa de passos que Nessie executa en l’ordre que els dibuixes: obtenir una pàgina, comprovar si ha canviat, demanar a un agent que la miri, publicar un missatge. Fes-ne servir un quan la mateixa feina s’ha de fer sempre igual.",
+      "Perquè un agent faci una feina amb un temporitzador o després d’un esdeveniment, n’hi ha prou amb un <automations>disparador</automations>."
+    ]
+  },
+  "where": {
+    "title": "On trobar-los",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Fluxos de treball</strong> enumera els fluxos de treball. <strong>Nou flux de treball</strong> obre el dissenyador.",
+      "Obre un flux de treball de la llista per veure’n els passos i les instal·lacions, i després obre una instal·lació per veure’n els disparadors i les execucions.",
+      "<strong>Què ha fallat?</strong> a la part superior de la llista mostra les execucions fallides de totes les instal·lacions que pots veure.",
+      "Per al lliurament de programari hi ha un segon dissenyador, a <strong>Dev</strong> → <strong>Feina</strong> → <strong>Fluxos de treball</strong>, amb <strong>Publica</strong> i les dependències de tiquets. Mira <factory>Software Factory</factory>. Aquesta pàgina tracta dels fluxos de treball d’Automatitzacions.",
+      "Les aplicacions de telèfon i tauleta tenen la mateixa pestanya de Fluxos de treball, amb <strong>Nou flux de treball</strong>, <strong>Importa</strong> i el dissenyador."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Un propietari o administrador de l’organització crea, canvia, instal·la i suprimeix fluxos de treball, i hi afegeix disparadors. Els altres membres poden obrir les execucions fallides a les quals tenen accés.",
+      "Un pas d’agent necessita un agent i un canal on treballar. Mira <agents>Agents</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Dibuixa un flux de treball",
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Fluxos de treball</strong> i tria <strong>Nou flux de treball</strong>.",
+      "Posa-li un nom al camp de dalt.",
+      "Afegeix el primer pas des de les targetes de l’esquerra del llenç, o fes clic dret al llenç. En una pantalla tàctil, mantén premut. Un flux de treball sol començar amb un pas de disparador.",
+      "Afegeix el següent pas amb el <strong>+</strong> de la sortida de l’anterior. El pas nou es col·loca després i es connecta.",
+      "Selecciona un pas per obrir la <strong>Configuració del pas</strong>. Posa-li un <strong>Nom</strong> i omple els camps del seu tipus.",
+      "Tria <strong>Crea el flux de treball</strong>. A partir d’aquí, el flux de treball es desa sol a mesura que el canvies."
+    ],
+    "items": [
+      "<strong>Connexions:</strong> arrossega des de la sortida d’un pas fins al següent. Cada pas ha de formar part d’una sola cadena. Un pas té una connexió de sortida, excepte un classificador, que en té una per a cada resultat. Les branques no es poden tornar a unir i la cadena no pot fer bucle.",
+      "<strong>Moure’t pel llenç:</strong> <strong>Selecciona (V)</strong> arrossega els passos i <strong>Mou pel llenç (H)</strong> arrossega el llenç. <strong>Mostra tots els passos</strong> encaixa tot el flux de treball a la pantalla.",
+      "<strong>Eliminar un pas:</strong> selecciona’l i tria <strong>Elimina el pas</strong>, o prem Suprimeix. Nessie pregunta primer, perquè no hi ha desfer.",
+      "<strong>A les aplicacions de telèfon:</strong> arrossega un pas per moure’l. Per connectar dos passos, toca la sortida del primer i tria el següent de la llista."
+    ],
+    "after": [
+      "Si algú altre desa el mateix flux de treball mentre l’edites, la capçalera diu <strong>Algú més ha desat aquest flux de treball; el teu llenç es conserva</strong>. Tria <strong>Mantén el meu</strong> per desar el teu, o <strong>Pren el seu</strong> per carregar el d’aquella persona.",
+      "També pots demanar al teu Assistent personal que n’esbossi un flux de treball i després obrir-lo aquí."
+    ]
+  },
+  "kinds": {
+    "title": "Els tipus de pas",
+    "terms": [
+      {
+        "term": "Disparador",
+        "meaning": "Marca on comença el flux de treball: esdeveniment, interval, manual, programat o webhook. Per si sol no inicia res. Afegeix la programació, el webhook o l’esdeveniment reals a la <triggers>instal·lació</triggers>."
+      },
+      {
+        "term": "Pas d’agent",
+        "meaning": "Un agent fa una part de la feina. Tria l’agent i el <strong>Canal</strong>, escriu la <strong>Instrucció</strong> i, si vols, un <strong>Assumpte (opcional)</strong>, un nom curt per a la feina. L’assumpte no inicia un fil nou: l’agent respon al canal."
+      },
+      {
+        "term": "Cerca web i Obtén web",
+        "meaning": "Cerca a la web amb una <strong>Consulta de cerca</strong>, o llegeix una pàgina en una <strong>URL</strong>. No hi intervé cap agent."
+      },
+      {
+        "term": "Llegeix l’estat, Desa l’estat i Detecta canvis",
+        "meaning": "Guarda un valor entre execucions sota una <strong>Clau d’estat</strong>. Llegeix l’estat amb «Llegeix l’estat», el desa amb «Desa l’estat», i «Detecta canvis» compara un <strong>Valor a comparar</strong> amb el que es va desar la darrera vegada."
+      },
+      {
+        "term": "Envia missatge",
+        "meaning": "Publica un missatge fix sense executar cap agent. De moment no té camps propis: afegeix <code>body</code> i <code>channelId</code> a <strong>JSON avançat</strong>. L’identificador del canal és la darrera part de la seva adreça."
+      },
+      {
+        "term": "Transforma",
+        "meaning": "Reformula la sortida d’un pas anterior amb una expressió JMESPath. Executa primer una prova i el panell mostra la sortida de cada pas anterior, perquè en puguis triar els camps."
+      },
+      {
+        "term": "Classificador",
+        "meaning": "Fa una pregunta a un model i envia l’execució per un camí segons la resposta. Mira <classify>Fes una pregunta i bifurca</classify>."
+      }
+    ],
+    "after": [
+      "Per passar un resultat d’un pas al següent, fes servir <strong>Usa la sortida d’un pas anterior</strong> o enganxa en un camp un testimoni com <code>steps.STEP.output.result</code> entre dobles claus. Nessie l’omple quan s’executa el flux.",
+      "Els fluxos de treball importats també poden contenir un pas <strong>Llança l’entorn</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Fes una pregunta i bifurca",
+    "steps": [
+      "Afegeix un pas <strong>Classificador</strong> i tria el tipus de resposta: <strong>Tria una opció</strong>, <strong>Sí o no</strong> o <strong>Puntuació</strong>.",
+      "Escriu la <strong>Pregunta</strong>. Deixa <strong>Què llegeix (opcional)</strong> buit per donar-li l’entrada de l’execució i la sortida de tots els passos anteriors.",
+      "Per a <strong>Tria una opció</strong>, indica de dos a 16 resultats i digues quan s’ha de triar cadascun. Defineix la <strong>Confiança mínima (%)</strong> per enviar les respostes dubtoses a <strong>No n’estic segur</strong>. Amb 0, sempre s’agafa la millor suposició.",
+      "Per a <strong>Sí o no</strong>, defineix <strong>Sí a partir de (%)</strong> i, si ajuda, descriu què compta com a sí i com a no.",
+      "Per a <strong>Puntuació</strong>, descriu l’<strong>Escala</strong> en de dos a deu nivells, de més baix a més alt, i després reparteix el 0 a 100 en fins a vuit <strong>Rangs</strong>.",
+      "Per a cada resultat, tria <strong>Continua pel seu propi camí</strong> o <strong>Atura aquí</strong>. Almenys un ha de continuar.",
+      "Afegeix passos després de cada resultat amb el seu propi <strong>+</strong>."
+    ],
+    "after": [
+      "Només s’executen els passos del camí triat. Els altres queden marcats com a <strong>Omès</strong> i l’execució continua."
+    ]
+  },
+  "test": {
+    "title": "Prova un flux de treball",
+    "steps": [
+      "Al dissenyador, tria <strong>Prova</strong>. Nessie desa el flux de treball, l’instal·la si encara no ho està i inicia una execució.",
+      "Mira els passos al llenç. Selecciona un pas per veure’n la <strong>Última prova</strong>, amb el resultat, l’error i la sortida."
+    ],
+    "after": [
+      "Una prova és una execució real. S’envien missatges, els agents treballen i els valors desats canvien. Apunta-la a un canal de prova si això importa."
+    ]
+  },
+  "install": {
+    "title": "Instal·la’l i executa’l",
+    "text": [
+      "Un flux de treball desat no fa res per si sol. Una instal·lació és la còpia que pot executar-se i a la qual s’uneixen els disparadors."
+    ],
+    "steps": [
+      "Obre el flux de treball a la llista. Mostra <strong>Esborrany</strong> fins que té una instal·lació.",
+      "Tria <strong>Instal·la</strong>.",
+      "A la instal·lació, tria <strong>Inicia l’execució</strong>.",
+      "Obre una execució a <strong>Execucions</strong> per veure l’<strong>Entrada de l’execució</strong>, la <strong>Sortida de l’execució</strong> i què ha fet cada pas."
+    ],
+    "after": [
+      "Una instal·lació pot estar <strong>Activa</strong>, <strong>En pausa</strong> o <strong>Desactivada</strong>. Si no està activa, les seves execucions i disparadors no s’inicien."
+    ]
+  },
+  "triggers": {
+    "title": "Inicia’l automàticament",
+    "steps": [
+      "Obre la instal·lació i, a <strong>Disparadors</strong>, tria <strong>Afegeix un disparador</strong>.",
+      "Tria un disparador de programació, interval, webhook, esdeveniment o manual i omple’l.",
+      "Tria <strong>Crea el disparador</strong>. Ara apareix a la instal·lació; obre’l per veure’n l’historial."
+    ],
+    "after": [
+      "La configuració de cada tipus és a <automations>Disparadors i automatitzacions</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Arregla una execució fallida o bloquejada",
+    "steps": [
+      "Tria <strong>Què ha fallat?</strong> a la llista de fluxos de treball, o obre l’execució des de la seva instal·lació.",
+      "Llegeix l’error de l’execució i del pas que ha fallat. <strong>Entrada</strong> i <strong>Sortida</strong> mostren el que el pas ha rebut i ha retornat.",
+      "Arregla la causa i després tria <strong>Torna-ho a provar</strong>. Nessie inicia una execució nova i indica de quina n’és un reintent."
+    ],
+    "items": [
+      "<strong>Cancel·la</strong> atura una execució pendent o en curs. Els passos que no han començat no s’inicien.",
+      "<strong>Bloqueja</strong> reté un pas que encara és pendent. L’execució espera quan hi arriba.",
+      "<strong>Desbloqueja</strong> permet que un pas bloquejat s’executi.",
+      "<strong>Omet</strong> salta un pas pendent o bloquejat."
+    ],
+    "after": [
+      "Aquests controls són per als propietaris i administradors de l’organització. Una execució que falla amb <strong>Aquest flux de treball s’executa com a servei. Una persona ha d’iniciar el flux de treball per executar aquest pas d’agent.</strong> s’ha iniciat automàticament: tria <strong>Inicia l’execució</strong> per executar-la amb els teus propis permisos."
+    ]
+  },
+  "transfer": {
+    "title": "Exporta, importa i suprimeix",
+    "steps": [
+      "Per guardar una còpia o moure un flux de treball, obre’l i tria <strong>Exporta</strong>. Obtens un fitxer <code>.workflow.json</code>.",
+      "Per portar-ne un, tria <strong>Importa</strong> al costat del camp de cerca de la llista de fluxos de treball i escull el fitxer. Arriba com a esborrany.",
+      "Per treure un esborrany, obre’l i tria <strong>Suprimeix</strong>. Un flux de treball que s’ha instal·lat no es pot suprimir."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Esborrany",
+        "meaning": "Desat, sense cap instal·lació encara."
+      },
+      {
+        "term": "Activa",
+        "meaning": "Instal·lat i a punt per executar-se. La llista també pot indicar quantes instal·lacions estan actives."
+      },
+      {
+        "term": "Estat de l’execució",
+        "meaning": "<strong>Pendent</strong>, <strong>En execució</strong>, <strong>Completada</strong>, <strong>Fallida</strong> o <strong>Cancel·lada</strong>."
+      },
+      {
+        "term": "Estat del pas",
+        "meaning": "El mateix, sense Cancel·lada, més <strong>Bloquejat</strong>, que espera algú, i <strong>Omès</strong>, que no s’ha executat."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Els fluxos de treball pertanyen a l’equip que tens seleccionat.",
+      "Els passos d’agent en una execució que ha iniciat una persona fan servir els permisos d’aquella persona.",
+      "Per a feina sobre una llista de molts registres, d’un en un, fes servir <taskSets>tasques per lots</taskSets>."
+    ]
+  }
+}

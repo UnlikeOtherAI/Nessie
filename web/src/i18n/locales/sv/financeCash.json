@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Registrera pengar och spara kvitton",
+    "text": [
+      "Kassaboken innehåller teamets konton, pengarna in och ut på dem och kvittona bakom varje utgift. Den ger dig ett saldo som du kan stämma av mot din bank."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "text": [
+      "Öppna <strong>Ekonomi</strong> och under <strong>Pengar in och ut</strong>:"
+    ],
+    "items": [
+      "<strong>Konton</strong> för konton och saldon.",
+      "<strong>Transaktioner</strong> för pengar in, ut och mellan konton. Knapparna <strong>Transaktionsmallar</strong> och <strong>Schemalagda poster</strong> öppnar dessa listor.",
+      "<strong>Kvitton</strong> för kvitton.",
+      "<strong>Min lön och utlägg</strong> för att lämna in ett eget kvitto."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "text": [
+      "Godkänn villkoren för Ekonomi och ha en roll för kassaboken. Se <finance>Ekonomi</finance>. En läsare kan titta; en bokförare kan registrera och redigera.",
+      "Har ditt team fler än ett företag visar kassaboken standardföretaget."
+    ]
+  },
+  "accounts": {
+    "title": "Lägg till och hantera konton",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Konton</strong> och välj <strong>Lägg till konto</strong>.",
+      "Skriv in <strong>Namn</strong>, <strong>Valuta</strong>, <strong>Datum</strong> och <strong>Ingående saldo</strong>. Valutan kan inte ändras senare.",
+      "Välj <strong>Lägg till konto</strong>. Kontot visas med sitt saldo.",
+      "Öppna ett konto för att se dess <strong>Status</strong>, <strong>Ingående saldo</strong>, <strong>Saldo</strong> och transaktioner. För att se saldot en tidigare dag sätter du <strong>T.o.m.</strong> i filtren och tillämpar det. Det visas som <strong>Saldo t.o.m. valt datum</strong>.",
+      "Välj <strong>Hantera konto</strong> för att <strong>Byt namn på konto</strong>, <strong>Arkivera konto</strong> eller <strong>Återaktivera konto</strong>. Avsluta kontots kommande scheman innan du arkiverar det."
+    ],
+    "after": [
+      "Ett arkiverat konto behåller sin historik och sitt saldo. Återaktivera det för att registrera på det igen."
+    ]
+  },
+  "record": {
+    "title": "Registrera pengar in, ut eller mellan konton",
+    "text": [
+      "En transaktion registrerar pengar som redan har flyttats."
+    ],
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Transaktioner</strong> och välj <strong>Registrera transaktion</strong>. Du kan också börja från ett konto.",
+      "Välj <strong>Konto</strong> och skriv in <strong>Datum</strong>, <strong>Beskrivning</strong> och <strong>Belopp</strong>. Använd ett positivt belopp för pengar in och ett negativt belopp för pengar ut.",
+      "Om du vill, välj en <strong>Leverantör</strong> eller ett <strong>Utgiftskvitto</strong>.",
+      "Välj <strong>Registrera transaktion</strong>. Ekonomi bekräftar att den sparas i teamets kassabok."
+    ],
+    "after": [
+      "För pengar som flyttas mellan dina egna konton väljer du <strong>Registrera överföring</strong>. Välj <strong>Konto</strong> och <strong>Målkonto</strong> och skriv sedan in <strong>Datum</strong>, <strong>Beskrivning</strong> och <strong>Belopp</strong>. Om valutorna skiljer sig fyller du också i <strong>Mottaget belopp</strong>. En valfri <strong>Överföringsavgift</strong> registreras separat som en utgift. Överföringen registrerar bara flytten; genomför den i din bank."
+    ]
+  },
+  "reverse": {
+    "title": "Rätta en transaktion",
+    "steps": [
+      "Öppna posten från <strong>Transaktioner</strong> eller från dess konto.",
+      "Välj <strong>Återför transaktion</strong> eller <strong>Återför överföring</strong>.",
+      "Skriv in <strong>Datum</strong> och <strong>Orsak till återföring</strong> och bekräfta. Ekonomi lägger till en motpost och behåller originalet."
+    ],
+    "after": [
+      "Att återföra en överföring nollar båda kontona och eventuell registrerad avgift.",
+      "Ta först bort en matchning mot kontoutdraget, och kontrollera båda kontona vid en överföring. I en stängd period måste du öppna kontoutdraget igen först. Om posten kommer från ett kvitto öppnar du i stället kvittot och makulerar det."
+    ]
+  },
+  "categories": {
+    "title": "Kategorisera och tagga transaktioner",
+    "text": [
+      "Kategorier anger vad pengarna var till för. Taggar lägger till egna etiketter."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Kategorier och taggar</strong>. Välj <strong>Lägg till kategori</strong> och skriv in ett <strong>Namn</strong> och en <strong>Typ</strong> (<strong>Utgift</strong>, <strong>Inkomst</strong> eller <strong>Överföringsavgift</strong>), eller välj <strong>Lägg till tagg</strong>.",
+      "Öppna en transaktion och välj <strong>Redigera kategorier och taggar</strong> under <strong>Kategorier och taggar</strong>.",
+      "Välj en kategori och lägg till eventuella taggar. För att dela upp beloppet mellan kategorier väljer du <strong>Lägg till en delning</strong>. Delarna har samma tecken och summerar till transaktionens belopp i dess valuta.",
+      "Välj <strong>Spara klassificering</strong>. <strong>Klassificeringshistorik</strong> visar tidigare värden och vem som ändrade dem, när namnet finns tillgängligt."
+    ],
+    "after": [
+      "Överföringar mellan dina egna konton kan taggas men inte kategoriseras.",
+      "I inställningarna kan du <strong>Byt namn</strong>, <strong>Arkivera</strong> eller <strong>Återställ</strong> en kategori eller tagg. Arkiverade finns kvar på tidigare transaktioner men kan inte tilldelas igen. Välj ett namn för att se de matchande transaktionerna."
+    ]
+  },
+  "templates": {
+    "title": "Använd om en transaktion med en mall",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Transaktioner</strong>, välj <strong>Transaktionsmallar</strong> och sedan <strong>Ny mall</strong>.",
+      "Välj <strong>Transaktionstyp</strong>: <strong>Inkomst</strong>, <strong>Utgift</strong> eller <strong>Överföring</strong>. Skriv in ett <strong>Namn</strong>, <strong>Konto</strong> och de standardvärden du vill återanvända. En överföring har också ett <strong>Målkonto</strong>.",
+      "Spara den. Mallen visas i listan.",
+      "Öppna den och välj <strong>Använd mall</strong>. En ny post öppnas med de värdena. Kontrollera datum och belopp och registrera sedan."
+    ],
+    "after": [
+      "Öppna en mall och välj <strong>Redigera mall</strong> för att ändra den, eller <strong>Arkivera mall</strong> för att ta bort den från listan. Redan registrerade transaktioner finns kvar."
+    ]
+  },
+  "schedules": {
+    "title": "Schemalägg en återkommande post",
+    "text": [
+      "Ett schema påminner dig när en post förfaller. Ingenting registreras förrän du bekräftar det."
+    ],
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Transaktioner</strong>, välj <strong>Schemalagda poster</strong> och sedan <strong>Nytt schema</strong>.",
+      "Välj <strong>Typ av schemalagd transaktion</strong> (<strong>Post</strong> eller <strong>Överföring</strong>), <strong>Konto</strong>, <strong>Beskrivning</strong> och <strong>Belopp</strong>. För en post är ett negativt belopp pengar ut.",
+      "Ställ in första <strong>Datum</strong>, <strong>Frekvens</strong> (<strong>Dagar</strong>, <strong>Veckor</strong>, <strong>Månader</strong> eller <strong>År</strong>) och <strong>Upprepa var</strong>.",
+      "Under <strong>Slutar</strong> väljer du <strong>Inget slutdatum</strong>, <strong>På ett slutdatum</strong> eller <strong>Efter ett antal tillfällen</strong>.",
+      "Kontrollera <strong>Nästa tillfällen</strong> och spara.",
+      "När en post förfaller öppnar du schemat och väljer <strong>Registrera post</strong>, och bekräftar sedan beskrivningen och beloppet. Eller välj <strong>Hoppa över post</strong>."
+    ],
+    "after": [
+      "För månatliga och årliga scheman erbjuder <strong>När dagen saknas</strong> <strong>Använd sista dagen i månaden</strong> eller <strong>Hoppa över den månaden</strong>. <strong>Tidszon</strong> börjar som UTC; skriv in din egen, till exempel Europe/London.",
+      "Du kan välja <strong>Redigera schema</strong> för att ändra kommande datum, <strong>Pausa schema</strong>, <strong>Återuppta schema</strong> eller <strong>Avbryt schema</strong>. När du återupptar väljer du <strong>Behåll missade datum för granskning</strong> eller <strong>Hoppa över tidigare datum</strong>. <strong>Tillfällenshistorik</strong> visar vad som hände med varje datum."
+    ]
+  },
+  "receipts": {
+    "title": "Arkivera ett kvitto och registrera utgiften",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Kvitton</strong> och välj <strong>Lägg till kvitto</strong>.",
+      "Bifoga <strong>Originalfil</strong> med <strong>Välj fil</strong>: XML, PDF, JPEG eller PNG, upp till 10 MiB. På en telefon kan du använda <strong>Ta ett kvittofoto</strong>. Kontrollera att datum och summa går att läsa.",
+      "Om du vill, välj <strong>Läs kvittouppgifter</strong> för att fylla i handlaren, datum, valuta, summa och tryckt moms. Det använder ditt teams modell, kan medföra kostnader och fungerar inte för XML. Kontrollera varje värde.",
+      "Skriv in <strong>Beskrivning</strong>, <strong>Datum</strong>, <strong>Valuta</strong> och <strong>Belopp</strong> som står på kvittot, samt eventuell <strong>Sparad leverantör</strong> och andra uppgifter, och spara. Om filen redan är arkiverad väljer du <strong>Öppna sparat kvitto</strong>.",
+      "Öppna det sparade kvittot och välj <strong>Registrera utgift</strong>. Välj ett <strong>Konto</strong> i kvittots valuta och <strong>Betaldatum</strong>. Utgiften registreras och kvittot flyttas till <strong>Registrerad</strong>."
+    ],
+    "after": [
+      "Flikarna <strong>Väntar på registrering</strong>, <strong>Registrerade</strong>, <strong>Makulerade</strong> och <strong>Alla poster</strong> filtrerar listan. Välj originalfilen för att visa eller ladda ned den. <strong>Redigera kvitto</strong> ändrar ett kvitto som ännu inte är registrerat.",
+      "För att ångra ett kvitto tar du bort eventuell bankmatchning, öppnar det och väljer <strong>Makulera kvitto</strong>. Skriv in en <strong>Orsak</strong> och ett <strong>Korrigeringsdatum</strong> om en utgift har registrerats. Originalet finns kvar i <strong>Kvittohistorik</strong>. Makulering kräver en egen behörighet.",
+      "Ett kvitto som är kopplat till en leverantörsfaktura hanteras från fakturan. Se <financeSuppliers>Leverantörer och fakturor</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Dela upp ett kvitto på rader",
+    "steps": [
+      "Öppna ett kvitto som ännu inte är registrerat och gå till <strong>Radposter</strong>.",
+      "Välj <strong>Lägg till kvittorad</strong> eller <strong>Redigera rader</strong>.",
+      "Skriv in antal och styckpris för varje rad, välj om <strong>Pris på kvitto</strong> är <strong>Exklusive moms</strong> eller <strong>Inklusive moms</strong>, och ange <strong>Momsbehandling</strong> och <strong>Momssats (%)</strong>.",
+      "Spara. Raderna måste summera till kvittots belopp innan du kan registrera eller koppla utgiften."
+    ]
+  },
+  "suggest": {
+    "title": "Välj utgiftskategori",
+    "steps": [
+      "Gå till <strong>Utgiftskategori</strong> på kvittot.",
+      "Välj <strong>Föreslå kategori</strong> för att fråga ditt teams modell, och godkänn förslaget efter att du kontrollerat det mot originalet. Eller välj <strong>Välj en kategori</strong> och sedan <strong>Spara kategori</strong>."
+    ],
+    "after": [
+      "Kategorin tillämpas på utgiften när du registrerar eller kopplar den. Lägg till kategorier först under <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Kategorier och taggar</strong>. Om filen inte går att läsa eller ingen modell är tillgänglig väljer du kategorin själv."
+    ]
+  },
+  "matching": {
+    "title": "Koppla ett kvitto till en utgift som redan är registrerad",
+    "steps": [
+      "Öppna ett oregistrerat kvitto och välj <strong>Hitta en befintlig utgift</strong>. Eller öppna en utgående utgift under <strong>Transaktioner</strong> och välj <strong>Hitta ett kvitto</strong>.",
+      "Välj den matchande posten och välj <strong>Koppla kvitto</strong>. Beloppet och valutan måste stämma, och om båda anger en leverantör måste det vara samma."
+    ],
+    "after": [
+      "Kvittoraderna måste summera, och kassaperioden måste vara öppen. Kopplingen ändrar inget saldo eller någon bankmatchning, och originalet finns kvar på kvittot.",
+      "För att ångra den öppnar du kvittot, väljer <strong>Ta bort koppling till kvitto</strong> och anger en <strong>Orsak</strong>. För en stängd period öppnar du först kontoutdraget igen under <strong>Bankavstämning</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Lämna in ett eget kvitto",
+    "text": [
+      "Alla med åtkomst till <strong>Min lön och utlägg</strong> kan skicka ett kvitto till bokföringen."
+    ],
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Min lön och utlägg</strong> och välj <strong>Lägg till kvitto</strong> under <strong>Kvitton</strong>.",
+      "Bifoga filen och fyll i uppgifterna. Under <strong>Vem betalade?</strong> väljer du <strong>Jag betalade själv</strong> eller <strong>Företaget (kort eller konto)</strong>.",
+      "Välj <strong>Skicka till bokföraren</strong>. Kvittot visar <strong>Skickat till bokföraren</strong> och sedan <strong>Accepterad</strong> eller <strong>Returnerad till dig</strong>.",
+      "Om det returneras rättar du det och väljer <strong>Skicka till bokföraren</strong> igen. <strong>Tidigare inskickade uppgifter</strong> visar de tidigare uppgifterna och orsaken. Originalfilen finns kvar bifogad."
+    ],
+    "after": [
+      "Om Ekonomi inte kan bekräfta att ditt kvitto sparades väljer du <strong>Kontrollera</strong> innan du skickar det igen.",
+      "En bokförare öppnar <strong>Ekonomi</strong> › <strong>Kvitton</strong> › <strong>Kvitton att kontrollera</strong>, väljer sedan <strong>Acceptera kvitto</strong> eller <strong>Returnera för rättelse</strong> och skriver <strong>Vad behöver rättas?</strong> Ett accepterat kvitto visas under <strong>Kvitton</strong>; <strong>Öppna kvitto</strong> öppnar det.",
+      "För lönespecifikationer, se <financePayroll>Lön</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Kontrollera om en osäker sparning gick igenom",
+    "steps": [
+      "Öppna <strong>Ekonomi</strong> › <strong>Månadsslut</strong> och välj <strong>Slå upp en Ekonomi-åtgärd</strong>.",
+      "Skriv in <strong>Åtgärdsnyckel</strong>, eller välj en av de listade nycklarna för osäkra sparningar.",
+      "Välj <strong>Sök poster</strong>. Ekonomi visar när den registrerades, med <strong>Öppna post</strong>, eller säger att åtgärden inte är tillgänglig."
+    ],
+    "after": [
+      "Knappen visas bara om du har ditt teams behörighet för återställning av åtgärder. Du behöver också behörighet att se posten."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Matchad",
+        "meaning": "Posten är kopplad till en rad på ett kontoutdrag."
+      },
+      {
+        "term": "Omatchad",
+        "meaning": "Posten är ännu inte kopplad till en rad på ett kontoutdrag."
+      },
+      {
+        "term": "Väntar på registrering",
+        "meaning": "Ett arkiverat kvitto där ingen utgift har registrerats eller kopplats."
+      },
+      {
+        "term": "Makulerad",
+        "meaning": "Ett kvitto som avbröts. Det finns kvar i registret."
+      },
+      {
+        "term": "Förfaller",
+        "meaning": "En schemalagd post som väntar på att du registrerar eller hoppar över den."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "En administratör kan ge separat åtkomst för att lägga till och ändra kvitton, registrera utgifter och makulera kvitton.",
+      "När ett program eller en agent begär en ändring av kassaboken godkänner en person den. Se <financeAgents>Xero, agenter och godkännanden</financeAgents>.",
+      "För att stämma av böckerna mot din bank, se <financeBank>Bank och avstämning</financeBank>."
+    ]
+  }
+}

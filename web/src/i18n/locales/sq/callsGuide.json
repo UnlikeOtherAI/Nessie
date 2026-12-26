@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Fillo një thirrje video nga një bisedë dhe Nessie i thërret njerëzit në të. Vetë thirrja zhvillohet në shërbimin e takimeve që përdor ekipi yt: Google Meet, Jitsi ose Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "text": [
+      "Hap një kanal ose një mesazh direkt dhe shtyp <strong>Fillo një thirrje</strong> në krye. Ndërsa thirrja është duke u zhvilluar, i njëjti buton shfaq <strong>Bashkohu me thirrjen</strong>. Mund t'i kërkosh edhe Asistentit tënd Personal të fillojë një thirrje."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Duhet të jesh anëtar i bisedës, dhe ajo duhet të ketë të paktën një person tjetër. Një shënim për vetveten nuk ka buton thirrjeje.",
+      "Në një bisedë me një agjent, butoni është <strong>Thirr asistentin tënd</strong>, që është thirrje me zë me agjentin. Shih <voice>thirrjet me zë</voice>.",
+      "Ekipi yt ka nevojë për një shërbim thirrjesh, dhe disa shërbime kërkojnë që llogaria jote të jetë e lidhur. Shih seksionet më poshtë."
+    ]
+  },
+  "start": {
+    "title": "Fillo një thirrje",
+    "steps": [
+      "Hap bisedën dhe shtyp <strong>Fillo një thirrje</strong>.",
+      "Dritarja <strong>Thirrja filloi</strong> tregon shërbimin në përdorim dhe <strong>Duke pritur përgjigjet</strong> ndërsa të tjerët po thirren.",
+      "Shtyp <strong>Bashkohu me thirrjen</strong> për të hapur takimin. <strong>Kopjo lidhjen</strong> kopjon adresën e tij."
+    ],
+    "items": [
+      "<strong>Përgjigjet</strong> tregon secilin person si <strong>Duke pritur përgjigjen</strong>, <strong>Pranuar</strong>, <strong>Refuzuar</strong>, <strong>Humbur</strong> ose <strong>Anulua</strong>.",
+      "<strong>Anulo thirrjen</strong> ndalon zilen para se dikush të jetë bashkuar. <strong>Mbyll thirrjen</strong> mbyll një thirrje që është në zhvillim.",
+      "Një kanal ka vetëm një thirrje në të njëjtën kohë. Nëse një tjetër po zhvillohet, <strong>Thirrja është tashmë në zhvillim</strong> ofron <strong>Bashkohu me thirrjen ekzistuese</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Prano ose refuzo një thirrje",
+    "text": [
+      "Të gjithë të tjerët në bisedë thirren. Një dritare <strong>Thirrje hyrëse</strong> shfaqet në çdo ekran të Nessie që kanë hapur, me zërin e zilës, dhe telefoni ose shfletuesi i tyre mund të shfaqë një njoftim."
+    ],
+    "steps": [
+      "Lexo kush e filloi thirrjen dhe në cilin kanal.",
+      "Shtyp <strong>Prano</strong> për të hapur takimin, ose <strong>Refuzo</strong> për të thënë që nuk do të bashkohesh."
+    ],
+    "after": [
+      "Zilja heshtet gjatë modalitetit Focus dhe orëve të qetësisë. Nëse thirrja është tashmë e hapur, dritarja e thotë këtë, dhe ti mund të bashkohesh edhe nga lidhja."
+    ]
+  },
+  "missed": {
+    "title": "Gjej një thirrje të humbur",
+    "text": [
+      "Një thirrje bie zile për 45 sekonda, përveç nëse instalimi yt është caktuar ndryshe. Nëse askush nuk e pranon në atë kohë, thirrja shënohet si e humbur: një mesazh <strong>Thirrje e humbur</strong> shfaqet në kanal dhe personat që nuk u përgjigjën marrin një njoftim. Lidhja mbetet e disponueshme ndërsa takimi është ende në zhvillim."
+    ]
+  },
+  "provider": {
+    "title": "Zgjidh shërbimin e thirrjeve",
+    "text": [
+      "Një pronar ose administrator i organizatës zgjedh shërbimin për çdo ekip. Një ekip i ri fillon me Google Meet, kështu që derisa dikush ta ndryshojë, personi që fillon një thirrje ka nevojë për një llogari Google të lidhur."
+    ],
+    "steps": [
+      "Hap <strong>Admin</strong>, pastaj <strong>Ekipet</strong>, dhe zgjidh ekipin.",
+      "Te <strong>Të përgjithshme</strong>, gjej <strong>Thirrjet</strong>.",
+      "Zgjidh shërbimin. Thirrjet e reja në atë ekip e përdorin atë."
+    ],
+    "after": [
+      "Jitsi nuk ka nevojë për llogari. Google Meet dhe Microsoft Teams ofrohen vetëm kur instalimi yt i Nessie është konfiguruar për to."
+    ]
+  },
+  "connect": {
+    "title": "Lidh Google ose Microsoft",
+    "text": [
+      "Kur ekipi yt përdor Google Meet ose Microsoft Teams, personi që fillon thirrjen ka nevojë për llogarinë e vet të lidhur, sepse takimi krijohet në atë llogari. Personat që janë ftuar vetëm kanë nevojë për lidhjen."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Nëse Nessie e kërkon, shtyp <strong>Lidh Google</strong> dhe lejo që të krijojë lidhje Google Meet. Shih <accounts>llogaritë e lidhura</accounts>.",
+      "<strong>Microsoft Teams.</strong> Shtyp <strong>Lidh Microsoft</strong>. Takimet e Teams kërkojnë llogari pune ose shkolle. Çdo takim rezervohet për një orë dhe mund t'i bashkohesh edhe pas kësaj.",
+      "Nëse ke lidhur më shumë se një llogari Microsoft, shkëput atë që nuk dëshiron të përdoret."
+    ]
+  },
+  "meetings": {
+    "title": "Lexo një kartelë takimi",
+    "text": [
+      "Një takim që një agjent publikon në bisedë shfaqet si kartelë e shënuar <strong>Në linjë</strong> ose <strong>Personalisht</strong>. Ajo numëron përgjigjet si <strong>Pranuar</strong>, <strong>Refuzuar</strong>, <strong>Ndoshta</strong> dhe <strong>Pa përgjigje</strong>. Për të caktuar vetë një takim, përdor <calendar>kalendarin e ekipit</calendar>."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Thirrje",
+        "meaning": "Një takim video i drejtpërdrejtë që fillon nga një bisedë."
+      },
+      {
+        "term": "Shërbimi i thirrjeve",
+        "meaning": "Google Meet, Jitsi ose Microsoft Teams, ku zhvillohet takimi."
+      },
+      {
+        "term": "Ziles",
+        "meaning": "Koha e shkurtër gjatë së cilës u kërkohet të tjerëve të pranojnë ose të refuzojnë."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Nessie krijon lidhjen dhe bën zilen. Takimi hapet në shërbimin e thirrjeve, kështu që Nessie nuk e bart dhe nuk e regjistron zërin ose imazhin e tij. Regjistrimi, nëse ka, është veçori e atij shërbimi.",
+      "Nessie mban shënim se kush u fto në një thirrje dhe si u përgjigj.",
+      "Për të biseduar me zë me një agjent, shih <voice>thirrjet me zë</voice>."
+    ]
+  }
+}

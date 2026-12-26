@@ -1,0 +1,207 @@
+{
+  "intro": "Twoja organizacja zawiera zespoły, a każdy zespół zawiera własną pracę. Właściciele i administratorzy organizacji używają tej strony, aby tworzyć zespoły, nadawać im nazwy i adresy, ustawiać wygląd organizacji oraz archiwizować zespół, który nie jest już potrzebny.",
+  "how": {
+    "title": "Jak organizacja, zespoły i projekty się łączą",
+    "text": [
+      "Twoja organizacja ma jeden lub więcej zespołów. Każdy zespół ma własne projekty, rozmowy, agentów, dokumenty i połączenia. Projekt należy do jednego zespołu.",
+      "Zespoły są oddzielone. To, co jeden zespół utworzy, nie jest widoczne w innym, nawet dla właściciela czy administratora organizacji. Aby pracować w innym zespole, przełącz się na niego. Organizacja wspólnie udostępnia swoje osoby, właścicieli i administratorów, ustawienia oraz rozliczenia."
+    ],
+    "items": [
+      "<strong>Właściciel</strong> lub <strong>Administrator</strong> organizacji zarządza organizacją i jej zespołami. Obie role mają te same uprawnienia do zarządzania. Tylko właściciel może przekazać własność.",
+      "Właściciel lub administrator jednego zespołu zarządza osobami w tym zespole: jego członkami, gośćmi i członkami nadzorowanymi. Zobacz <people>Osoby i logowanie</people>.",
+      "<strong>Menedżer rozliczeń</strong> widzi wspólne saldo kredytów organizacji i może dokonywać płatności. Zobacz <billing>Rozliczenia</billing>."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "Otwórz <strong>Administracja</strong> → <strong>Osoby</strong>, a potem <strong>Przegląd</strong>, <strong>Zespoły</strong> albo <strong>Organizacja</strong> w sekcji <strong>Osoby i organizacja</strong>.",
+      "Aby utworzyć zespół, otwórz nazwę lub zdjęcie bieżącego zespołu, żeby otworzyć <strong>Zespoły</strong>, a potem wybierz <strong>Dodaj zespół lub rodzinę</strong>."
+    ],
+    "after": [
+      "<strong>Przegląd</strong> i <strong>Organizacja</strong> są dla właścicieli i administratorów organizacji. Inne osoby widzą listę zespołów, ale nie mogą jej zmieniać."
+    ]
+  },
+  "overview": {
+    "title": "Sprawdź, co wymaga decyzji",
+    "text": [
+      "<strong>Przegląd</strong> pokazuje tylko to, co czeka na decyzję. Naciśnij wiersz, aby otworzyć stronę, na której to rozstrzygniesz."
+    ],
+    "items": [
+      "Zaproszenia, których nikt nie zaakceptował, w tym te czekające na zatwierdzenie u twojego dostawcy logowania.",
+      "Harmonogramy, które przestały działać.",
+      "Zgłoszenia czekające na komputer, który jest offline.",
+      "Konta firmowe lub zespołowe, które wymagają uwagi.",
+      "Reguły automatycznego dostępu do zespołu, które wymagają ponownej autoryzacji.",
+      "DeepCRM przestał aktualizować narzędzia agentów zespołu.",
+      "Agenci nadal używają modelu, który został wyłączony.",
+      "Kredyty się skończyły albo automatyczne doładowanie wymaga uwagi."
+    ],
+    "after": [
+      "Gdy nic nie czeka, strona pokazuje <strong>Nic nie wymaga decyzji</strong>. Jeśli nie może czegoś sprawdzić, mówi o tym, aby pusta lista nie została wzięta za brak problemów."
+    ]
+  },
+  "create": {
+    "title": "Utwórz zespół",
+    "text": [
+      "Właściciele i administratorzy organizacji mogą dodać zespół do organizacji, w której są. Wymaga to Nessie, które loguje osoby przez UnlikeOtherAI."
+    ],
+    "steps": [
+      "Otwórz nazwę lub zdjęcie bieżącego zespołu, a potem wybierz <strong>Dodaj zespół lub rodzinę</strong>.",
+      "Wybierz kartę <strong>W</strong> nazwie twojej organizacji.",
+      "Wpisz <strong>Nazwę</strong>. Sprawdź <strong>Adres</strong> albo wpisz własny.",
+      "Naciśnij <strong>Utwórz zespół</strong>."
+    ],
+    "after": [
+      "Nessie otwiera nowy zespół. Aby zamiast tego utworzyć osobną organizację, zobacz <install>Pierwsze kroki z Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Zmień nazwę zespołu i jego adres",
+    "text": [
+      "Otwórz <strong>Zespoły</strong> w Administracji i naciśnij zespół. Karta <strong>Ogólne</strong> zawiera jego nazwę, adres, zdjęcie i dostawcę połączeń."
+    ],
+    "steps": [
+      "Przełącz się na zespół, który chcesz zmienić. Przy UnlikeOtherAI zespół można przemianować tylko z jego wnętrza.",
+      "Wpisz nową <strong>Nazwę zespołu</strong>, a potem naciśnij Enter albo przejdź do innego pola. Nazwa zostaje zapisana.",
+      "Aby zmienić adres, wpisz nowy <strong>Adres zespołu</strong>. Przeczytaj wiersz pokazujący stary i nowy adres, a potem naciśnij <strong>Zmień adres</strong>."
+    ],
+    "items": [
+      "Stary adres przestaje działać od razu po zmianie.",
+      "Adres ma od 2 do 63 znaków: litery, cyfry i myślniki. Zaczyna się i kończy literą lub cyfrą, nie ma dwóch myślników pod rząd i nie składa się wyłącznie z cyfr. Niektóre słowa są zarezerwowane.",
+      "Nazwa należy do twojego zespołu UnlikeOtherAI, więc zmiana jej tutaj zmienia ją także w innych produktach UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Ustaw zdjęcie zespołu",
+    "steps": [
+      "Przełącz się na zespół, otwórz go z <strong>Zespoły</strong> w Administracji i znajdź <strong>Awatar zespołu</strong> na karcie <strong>Ogólne</strong>.",
+      "Naciśnij <strong>Prześlij obraz</strong> i wybierz obraz PNG, JPEG lub WebP o rozmiarze do 1 MB. Najlepiej sprawdzają się kwadratowe obrazy.",
+      "Aby wrócić do wygenerowanego zdjęcia, naciśnij <strong>Usuń</strong>."
+    ],
+    "after": [
+      "Zmienić je mogą tylko właściciele i administratorzy organizacji. Zdjęcie przechowuje UnlikeOtherAI, więc pojawia się także dla tego zespołu w innych produktach UnlikeOtherAI. Jest odrębne od logo organizacji."
+    ]
+  },
+  "calls": {
+    "title": "Wybierz, gdzie otwierają się połączenia zespołu",
+    "text": [
+      "W sekcji <strong>Połączenia</strong> na karcie <strong>Ogólne</strong> zespołu wybierz <strong>Google Meet</strong>, <strong>Jitsi</strong> albo <strong>Microsoft Teams</strong>. Dostawcy, który nie jest skonfigurowany dla twojego Nessie, nie można wybrać. Zobacz <calls>Połączenia</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Sprawdź, co nadpisuje zespół",
+    "text": [
+      "Karta <strong>Nadpisania</strong> pokazuje ustawienia obowiązujące w jednym zespole, skąd każde z nich pochodzi i czy jest zablokowane. Naciśnij wiersz, aby otworzyć stronę, na której zmienia się to ustawienie."
+    ],
+    "steps": [
+      "Przełącz się na zespół. Karta innego zespołu najpierw prosi o przełączenie się na niego.",
+      "Otwórz zespół z <strong>Zespoły</strong> i wybierz <strong>Nadpisania</strong>."
+    ],
+    "items": [
+      "<strong>Modele</strong>: <strong>Gdzie działają modele</strong> i <strong>Lokalne komputery</strong>.",
+      "<strong>Agenci</strong>: <strong>Styl portretu agenta</strong> i <strong>Strefa czasowa</strong>.",
+      "<strong>Połączenia</strong>: <strong>Połączone skrzynki</strong>, <strong>Dostęp do przeglądarki</strong> i <strong>Strona główna</strong>.",
+      "<strong>Dokumenty</strong>: <strong>Udostępnianie dokumentów</strong>.",
+      "<strong>Sekrety</strong>: <strong>Dostępne klucze</strong>."
+    ],
+    "after": [
+      "Wiersz wyszarzony mówi, kto może otworzyć to ustawienie."
+    ]
+  },
+  "profile": {
+    "title": "Ustaw nazwę, logo i strefę czasową organizacji",
+    "steps": [
+      "Otwórz <strong>Organizacja</strong> w Administracji. Jesteś na karcie <strong>Profil</strong>.",
+      "Zmień <strong>Nazwę organizacji</strong>, a potem naciśnij Enter albo przejdź do innego pola.",
+      "W sekcji <strong>Logo</strong> naciśnij <strong>Prześlij logo</strong> albo <strong>Zastąp logo</strong>, ustaw obraz i naciśnij <strong>Zapisz logo</strong>. Najlepiej sprawdza się kwadratowy PNG lub JPG.",
+      "W sekcji <strong>Strefa czasowa</strong> wybierz domyślną dla organizacji, a jeśli chcesz, także dla zespołu, w którym jesteś."
+    ],
+    "after": [
+      "Logo jest pokazywane w pasku bocznym i na ekranie logowania. Przy UnlikeOtherAI zmiana nazwy organizacji tutaj zmienia ją wszędzie, gdzie to konto jest używane.",
+      "Domyślna strefa czasowa dotyczy osób, które nie ustawiły własnej, oraz pracy agentów, której nikt nie uruchomił, na przykład harmonogramu. Nie zmienia strefy czasowej nikogo z osobna."
+    ]
+  },
+  "theme": {
+    "title": "Nadaj organizacji własne kolory",
+    "text": [
+      "Motyw organizacji jest oferowany wszystkim w organizacji i jest domyślny dla każdego, kto nie wybrał motywu. Osoby mogą nadal wybrać dowolny inny motyw w <yourSettings>Twoich ustawieniach</yourSettings>."
+    ],
+    "steps": [
+      "Otwórz <strong>Organizacja</strong> w Administracji i wybierz kartę <strong>Wygląd</strong>.",
+      "W sekcji <strong>Wygląd</strong> wybierz <strong>Jasny</strong> albo <strong>Ciemny</strong>.",
+      "Wybierz kolor <strong>Akcent</strong>, a potem <strong>Tło</strong>. Wyłącz <strong>Wyprowadź z akcentu</strong>, jeśli chcesz sam wybrać kolor <strong>Paska bocznego</strong>.",
+      "Przeczytaj <strong>Kontrole</strong> obok pól."
+    ],
+    "after": [
+      "Aplikacja pokazuje twoje kolory, gdy jesteś na tej stronie, a twój własny motyw wraca, gdy ją opuścisz. Aby zachować motyw organizacji, wybierz go w sekcji Wygląd w <yourSettings>Twoich ustawieniach</yourSettings>.",
+      "Zmiany zapisują się w miarę wprowadzania. Połączenie, które nie przechodzi blokującej kontroli, na przykład akcent, który nie wyróżnia się na tle, nie zostanie zapisane, dopóki go nie poprawisz. <strong>Kontrole</strong> ostrzegają też o rzeczach dozwolonych, ale trudnych do odczytania.",
+      "Aby wrócić do standardowych motywów, naciśnij <strong>Usuń motyw</strong>. Wszyscy, którzy nie wybrali motywu, wracają do Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Własny adres zespołu",
+    "text": [
+      "Możesz wskazać domenę, którą posiadasz, na jeden zespół. Jej otwarcie przenosi ludzi pod zwykły adres zespołu, który nadal działa."
+    ],
+    "steps": [
+      "Przełącz się na zespół. Otwórz <strong>Administracja</strong> → <strong>Enterprise</strong> albo <strong>Organizacja</strong> → <strong>Profil</strong> → <strong>Własna domena dla tego zespołu</strong>.",
+      "Wpisz domenę bez protokołu, portu i ścieżki, a potem naciśnij <strong>Zapisz domenę</strong>.",
+      "U dostawcy domeny dodaj rekordy CNAME i TXT, które pokazuje Nessie. Użyj trybu tylko DNS. Dla domeny głównej użyj spłaszczonego CNAME albo ALIAS.",
+      "Naciśnij <strong>Testuj DNS</strong>. Gdy oba rekordy są poprawne, strona pokazuje <strong>Oba rekordy DNS są poprawne.</strong> i wyświetla połączony adres."
+    ],
+    "after": [
+      "Zmiany DNS mogą potrzebować czasu, aby dotrzeć do wszystkich resolverów. Jeśli test się nie uda, strona mówi, który rekord poprawić. Aby przestać używać swojej domeny, naciśnij <strong>Odłącz domenę</strong>.",
+      "Tę stronę widzą tylko właściciele i administratorzy organizacji w Nessie z logowaniem przez UnlikeOtherAI. Jeśli strona mówi, że własne domeny nie są skonfigurowane, twoje Nessie ich nie oferuje."
+    ]
+  },
+  "delete": {
+    "title": "Usuń zespół",
+    "text": [
+      "Usunięcie zespołu archiwizuje go i zatrzymuje jego rozliczenia. Wszyscy tracą dostęp, w tym podłączone komputery i programy zalogowane jako osoby. Zespół zostaje też zarchiwizowany w UnlikeOtherAI i w każdym produkcie z nim połączonym.",
+      "Nic nie zostaje wymazane. Zespół zostaje oznaczony do trwałego usunięcia, a samo usunięcie jest wstrzymane."
+    ],
+    "steps": [
+      "Przełącz się na zespół, który chcesz usunąć.",
+      "Otwórz <strong>Administracja</strong> → <strong>Zaawansowane</strong> i wybierz <strong>Zagrożenie</strong>.",
+      "Naciśnij <strong>Usuń zespół</strong>, a potem <strong>Tak, kontynuuj</strong>.",
+      "Przeczytaj drugie pytanie i naciśnij <strong>Tak, usuń zespół</strong>. Aby zatrzymać się przy którymkolwiek z pytań, naciśnij <strong>Zachowaj zespół</strong>."
+    ],
+    "after": [
+      "Tylko właściciel lub administrator organizacji zalogowany przez UnlikeOtherAI może to zrobić. Administratorzy samego zespołu mogą otworzyć <strong>Zagrożenie</strong>, ale nie mogą usunąć zespołu."
+    ]
+  },
+  "archived": {
+    "title": "Po zarchiwizowaniu zespołu",
+    "text": [
+      "Nessie pokazuje <strong>Archiwizowanie</strong> i nazwę zespołu, dopóki zatrzymuje rozliczenia. Może to potrwać kilka minut. Potem potwierdza, że zespół jest zarchiwizowany, że wszyscy zostali wylogowani i że rozliczenia się zatrzymały. Naciśnij <strong>Przejdź do logowania</strong>.",
+      "Jeśli widzisz <strong>Archiwizacja niepotwierdzona</strong>, rozliczenia i dostęp mogą być nadal aktywne. Sprawdź połączenie i naciśnij <strong>Spróbuj ponownie</strong>. <strong>Wyjdź bez potwierdzenia</strong> przenosi do logowania bez tego potwierdzenia.",
+      "Inne zespoły i subskrypcje obejmujące całą organizację nie są objęte zmianą. Dokonane płatności, salda i dokumenty prawne są zachowane."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Organizacja",
+        "meaning": "Twoja firma albo grupa. Zawiera zespoły, osoby i rozliczenia."
+      },
+      {
+        "term": "Zespół",
+        "meaning": "Osobna przestrzeń do pracy, z własnymi projektami, rozmowami i agentami."
+      },
+      {
+        "term": "Projekt",
+        "meaning": "Fragment pracy w jednym zespole."
+      },
+      {
+        "term": "Dla całej organizacji",
+        "meaning": "Zespół, do którego należą wszyscy w organizacji, w tym osoby, które dołączą później."
+      },
+      {
+        "term": "Ustawione przez organizację, Zablokowane przez organizację",
+        "meaning": "Na <strong>Nadpisaniach</strong>: skąd pochodzi wartość i czy zespół może ją zmienić."
+      }
+    ]
+  }
+}

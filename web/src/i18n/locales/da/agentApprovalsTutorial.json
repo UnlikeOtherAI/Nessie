@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Hvad du skal gøre",
+    "text": [
+      "Du lader en cafés agent skrive en mail til en kunde, som først sendes, når du siger ja. Du godkender én, afviser en anden og finder begge beslutninger. Nessie spørger, før hver mail en agent skriver fra sin egen adresse. Du tænder for den funktion, og der er ingen særskilt godkendelsesindstilling at vælge."
+    ],
+    "items": [
+      "Have en agent, som du selv har oprettet. Denne vejledning bruger Menu writer fra <firstAgent>Opret din første agent</firstAgent>.",
+      "Mail skal være sat op i din Nessie. Hvis ikke, siger agentens <email>mailindstillinger</email>: <strong>Mail er ikke tilgængelig her endnu.</strong>",
+      "Vær organisationsejer eller administrator for at læse revisionsloggen i det sidste trin. Se <roles>adgangsniveauer</roles>.",
+      "Have en mailadresse, du selv har, til at stå i for kunden."
+    ]
+  },
+  "allow": {
+    "title": "1. Lad agenten skrive mail",
+    "steps": [
+      "Åbn <strong>Admin</strong>, og derefter <strong>Agenter</strong>. Vælg <strong>Delt</strong> og vælg Menu writer. Vælg <strong>Avanceret</strong>, derefter <strong>Adgang</strong>, og gå til <strong>Mail</strong>. Du ser agentens mailadresse.",
+      "Slå <strong>Modtag mail</strong> til. Personer i dit team kan nu skrive til agenten, og den næste kontakt bliver tilgængelig.",
+      "Slå <strong>Kan skrive mails, du kan sende</strong> til. Under den står <strong>Du trykker på Send for hver enkelt.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Bed om en mail og godkend den",
+    "steps": [
+      "Øverst på agentens side trykker du på <strong>Åbn samtale</strong>. Send dette og skriv din egen adresse, hvor der står [your address]: “Mail [your address] med emnet Din catering-bestilling. Skriv, at vi leverer 20 frokoster fredag kl. 12:00, og underskriv fra caféen.”",
+      "Vent på kortet med overskriften <strong>Mail, der skal sendes</strong>. Læs, hvem den går til, emnet og beskeden. Intet er sendt endnu.",
+      "Tryk på <strong>Send mail</strong>. Kortet lukkes, Menu writer fortsætter, og mailen sendes til din adresse."
+    ],
+    "after": [
+      "Et kort, som ingen svarer på, udløber efter 30 minutter, og der sendes intet."
+    ]
+  },
+  "decline": {
+    "title": "3. Afvis én",
+    "steps": [
+      "I samme samtale skal du skrive: “Send mailen til den samme adresse igen for at sige, at levering er gratis fra nu af.” Et nyt kort <strong>Mail, der skal sendes</strong> dukker op.",
+      "Tryk på <strong>Annuller</strong>. Kortet lukkes, og mailen sendes ikke. For at få en anden besked skal du fortælle Menu writer, hvad der skal ændres."
+    ]
+  },
+  "history": {
+    "title": "4. Find dine beslutninger",
+    "text": [
+      "Kortet bliver ikke i samtalen, når du har svaret. Revisionsloggen gemmer posten."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong>, derefter <strong>Sikkerhed</strong>, derefter <strong>Revisionslog</strong>. Det kræver en organisationsejer eller administrator.",
+      "Find posterne <strong>Godkendelse godkendt</strong> og <strong>Godkendelse afvist</strong>. Du kan snævre listen ind med <strong>Hvad</strong>. Tryk på en post for at se, hvem der besluttede, og hvornår."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Du er færdig, når den første mail er i din indbakke, den anden aldrig kommer, og revisionsloggen viser begge beslutninger. Hvis intet kort dukker op, skal du tjekke disse punkter."
+    ],
+    "items": [
+      "Agenten siger, at den ikke kan sende mail. Kontrollér, at <strong>Modtag mail</strong> og <strong>Kan skrive mails, du kan sende</strong> begge er slået til. Se <email>dens mailadresse</email>.",
+      "Du oprettede ikke agenten. Kortet er til agentens ejer at svare på. Se <ownership>hvem der kan ændre en agent</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Næste skridt",
+    "items": [
+      "<cards>Svar på det, en agent spørger om</cards>, også andre slags kort.",
+      "<audit>Søg i revisionsloggen</audit>.",
+      "<customer>Svar kunder fra én indbakke</customer>."
+    ]
+  }
+}

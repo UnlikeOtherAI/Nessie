@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Conectați contul dvs. Google, iar agenții cu care vorbiți pot lucra cu Gmail, Google Calendar, Meet, Contacte, Drive, Docs, Sheets și Slides în numele dvs.: găsesc un e-mail și scriu o ciornă de răspuns, verifică atunci când sunteți liber, citesc un fișier din Drive sau adaugă rânduri într-un spreadsheet. Alegeți fiecare permisiune. Trimiterea unui e-mail și modificarea unui document sau a unui spreadsheet așteaptă aprobarea dvs."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Setările dvs.</strong> → <strong>Google</strong>: conectați un cont, alegeți ce pot face agenții și deschideți fiecare cont.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> sau <strong>Google Slides</strong> → <strong>Conectați</strong>, apoi <strong>Gestionați serviciile Google</strong>. Se deschide aceeași pagină.",
+      "Într-o conversație: când un agent are nevoie de un cont sau de o permisiune pe care nu ați acordat-o, un card cu titlul <strong>Cont Google necesar</strong> sau <strong>Permisiune necesară</strong> vă duce acolo, cu <strong>Conectați Google</strong> sau <strong>Gestionați serviciile Google</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Autentificarea Google trebuie configurată pe Nessie-ul dvs. Dacă pagina spune că Google nu este disponibil, întrebați cine îl administrează.",
+      "Folosiți propriul cont Google. Într-o organizație Google Workspace, administratorul dvs. poate limita ce permisiuni puteți acorda.",
+      "O permisiune marcată <strong>Not available yet</strong> nu a fost activată încă pe Nessie-ul dvs. Cine îl administrează trebuie să o activeze înainte ca cineva să o poată acorda. Drive, Docs, Sheets și Slides nu sunt activate implicit.",
+      "Asistentul dvs. personal poate folosi Google imediat ce ați acordat o permisiune. Orice alt agent are nevoie și de instrumentele sale Google activate, la <strong>Acces</strong> pe pagina lui."
+    ]
+  },
+  "connect": {
+    "title": "Conectați contul",
+    "steps": [
+      "Deschideți <strong>Setările dvs.</strong> → <strong>Google</strong>. Dacă aveți deja un cont listat și vreți altul, alegeți <strong>Conectați Google</strong>.",
+      "Fiecare permisiune pornește activată. Dezactivați-le pe cele pe care nu le vreți.",
+      "Alegeți <strong>Acordați permisiunile selectate</strong> sau <strong>Acordați toate permisiunile</strong> pentru toate cele disponibile.",
+      "Acceptați pe ecranul de consimțământ Google. Reveniți în Nessie, iar contul dvs. este listat."
+    ],
+    "after": [
+      "Ca să schimbați accesul mai târziu, deschideți contul. La <strong>Permissions</strong>, alegeți <strong>Grant</strong> ca să cereți Google o permisiune, sau <strong>Block</strong> ca să dezactivați una în Nessie fără să deconectați contul."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Alegeți ce agenți pot folosi Gmail-ul dvs.",
+    "text": [
+      "Gmail are propria listă de agenți, pe lângă permisiunile dvs. Asistentul dvs. personal este permis când conectați."
+    ],
+    "steps": [
+      "Deschideți <strong>Setările dvs.</strong> → <strong>Google</strong>, apoi deschideți contul dvs.",
+      "La <strong>Agenți cu acces</strong>, activați fiecare agent care poate folosi această cutie poștală. Agentul are nevoie și de instrumentele sale Gmail pornite."
+    ],
+    "after": [
+      "Calendar, Meet, Contacte, Drive, Docs, Sheets și Slides nu au listă: un agent cu instrumentele sale Google pornite le poate folosi în conversațiile dvs."
+    ]
+  },
+  "products": {
+    "title": "Ce pot face agenții în fiecare produs",
+    "items": [
+      "<strong>Gmail</strong>: caută în e-mailurile dvs., citește mesaje, fire și atașamente, salvează un atașament în Nessie, scrie și revizuiește ciorne, le trimite după ce le aprobați și etichetează, arhivează, marchează ca citit sau mută un fir în coșul de gunoi.",
+      "<strong>Google Calendar</strong>: listează calendarele dvs., citește evenimente, vede când sunteți ocupat, creează, modifică și anulează evenimente și răspunde la invitații.",
+      "<strong>Google Meet</strong>: creează un link Meet, pentru un apel sau pentru un eveniment din calendar. Vezi <calls>Apeluri</calls>.",
+      "<strong>Contacte</strong>: caută un nume pe care îl menționați, în contactele dvs. și în directorul organizației, ca să obțină adresa de e-mail.",
+      "<strong>Google Drive</strong>: caută în fișierele dvs., vede detaliile lor, citește textul lor și salvează o copie a unui fișier în Nessie. Nimic din Drive nu este modificat, mutat, partajat sau șters.",
+      "<strong>Google Docs</strong>: citește un document, creează unul și adaugă text la el.",
+      "<strong>Google Sheets</strong>: citește celule și file, adaugă rânduri și înlocuiește valorile dintr-un interval.",
+      "<strong>Google Slides</strong>: citește textul și notițele vorbitorului dintr-o prezentare."
+    ],
+    "after": [
+      "Cu <strong>Citiți e-mailul dvs.</strong> acordat, puteți citi și singur Gmail-ul în Nessie: selectați <strong>Deschideți Mail</strong> pe pagina contului."
+    ]
+  },
+  "approvals": {
+    "title": "Ce așteaptă aprobarea dvs.",
+    "items": [
+      "Trimiterea unui e-mail așteaptă întotdeauna după dvs. Nicio setare nu o dezactivează.",
+      "Crearea unui document, adăugarea de text la unul, adăugarea de rânduri și înlocuirea celulelor așteaptă fiecare după dvs. Cardul arată textul sau celulele exacte, iar aprobarea scrie exact aceea.",
+      "Crearea unui eveniment de calendar cu invitați, modificarea listei de invitați a unui eveniment și anularea unui eveniment așteaptă după dvs.",
+      "Un eveniment fără invitați, o modificare a unui eveniment care nu atinge lista lui de invitați și răspunsul dvs. la o invitație nu așteaptă. Google poate totuși să le spună invitaților despre modificare.",
+      "Redactarea și organizarea e-mailurilor, crearea unui link Meet și salvarea unui fișier în Nessie nu așteaptă."
+    ],
+    "after": [
+      "Ca să lăsați un agent să facă modificări în calendar pentru dvs. fără să întrebe, deschideți contul dvs. și folosiți <strong>Asistență pentru calendar</strong> → <strong>Lăsați un agent să gestioneze acțiunile din calendar…</strong>. Alegeți <strong>Acționează ori de câte ori cer, fără confirmare</strong> sau <strong>Decide în limitele unei note pe care o scriu</strong> și descrieți ce poate decide. Aceasta acoperă cererile pe care le faceți, niciodată programările sau automatizările și niciodată trimiterea de e-mailuri."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Acordat",
+        "meaning": "Google permite, iar agenții o pot folosi."
+      },
+      {
+        "term": "Blocată aici",
+        "meaning": "Google permite, dar dvs. ați dezactivat-o în Nessie. Google nu poate retrage o singură permisiune, deci deconectați contul ca să o eliminați la Google."
+      },
+      {
+        "term": "Refuzată la Google",
+        "meaning": "Nessie a cerut-o, dar nu ați permis-o pe ecranul Google. Alegeți <strong>Întrebați din nou</strong>."
+      },
+      {
+        "term": "Indisponibil încă",
+        "meaning": "Cine administrează Nessie-ul dvs. nu a activat-o, deci nu poate fi acordată."
+      },
+      {
+        "term": "Necesită reautorizare",
+        "meaning": "Google nu mai acceptă autentificarea salvată. Autentificați-vă din nou."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Restabiliți accesul sau schimbați conturile Google",
+    "items": [
+      "Dacă contul dvs. spune <strong>Necesită reautorizare</strong>, deschideți-l și alegeți <strong>Autentificați-vă din nou la Google</strong> sub <strong>Stare și date</strong>.",
+      "O permisiune marcată <strong>Blocată aici</strong> rămâne blocată după o nouă autentificare Google. Alegeți <strong>Deblocați</strong> ca agenții să o poată folosi din nou.",
+      "Ca să adăugați un alt cont, deschideți <strong>Setările dvs.</strong> → <strong>Google</strong> și alegeți <strong>Conectați Google</strong>. Cu mai multe conturi, spuneți agentului ce adresă să folosească dacă o cere.",
+      "Ca să opriți Nessie din folosirea unui cont, deschideți-l și alegeți <strong>Disconnect</strong> sub <strong>Stare și date</strong>. <strong>Ștergeți datele importate (Delete imported data)</strong> este o acțiune separată care elimină ce a fost importat."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Agenții văd doar ce poate deschide contul dvs. Google. Îl folosesc când le cereți, sau după un program pe care îl configurați singur, iar ce citesc se arată doar dvs.",
+      "Conexiunea vă aparține în echipa în care ați creat-o. Într-o altă echipă, conectați-vă din nou.",
+      "Un agent citește fișiere de până la 20 MB ca text. Un fișier mai mare sau o imagine dă doar detaliile sale. O copie salvată în Nessie poate avea până la 25 MB, la fel și un atașament de e-mail salvat.",
+      "O modificare a unui spreadsheet este limitată la 500 de rânduri, 2,000 de celule și 20,000 de caractere. O adăugare la un document este limitată la 20,000 de caractere.",
+      "Agenții care lucrează la un tichet nu pot folosi Drive, Docs, Sheets sau Slides ale dvs."
+    ]
+  }
+}

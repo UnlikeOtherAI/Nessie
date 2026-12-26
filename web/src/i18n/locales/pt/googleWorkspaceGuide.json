@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Ligue a sua conta Google e os agentes com quem fala podem trabalhar com o Gmail, o Google Calendar, o Google Meet, os Contactos, o Google Drive, o Google Docs, o Google Sheets e o Google Slides em seu nome: encontrar um email e preparar uma resposta, ver quando está livre, ler um ficheiro no Drive ou acrescentar linhas a uma spreadsheet. Cada permissão é escolhida por si. Enviar um email, e alterar um documento ou uma spreadsheet, ficam à espera da sua aprovação."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>As suas definições</strong> → <strong>Google</strong>: ligue uma conta, escolha o que os agentes podem fazer e abra cada conta.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> ou <strong>Google Slides</strong> → <strong>Ligar</strong>, depois <strong>Gerir serviços Google</strong>. Abre a mesma página.",
+      "Numa conversa: quando um agente precisa de uma conta ou de uma permissão que não deu, um cartão com o título <strong>Conta Google necessária</strong> ou <strong>Permissão necessária</strong> leva-o até lá, com <strong>Ligar Google</strong> ou <strong>Gerir serviços Google</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "O início de sessão com o Google tem de estar configurado no seu Nessie. Se a página disser que o Google não está disponível, pergunte a quem o gere.",
+      "Use a sua própria conta Google. Numa organização do Google Workspace, o seu administrador pode limitar as permissões que pode conceder.",
+      "Uma permissão marcada como <strong>Not available yet</strong> ainda não foi ativada no seu Nessie. Quem o gere tem de a ativar antes de alguém a poder conceder. O Drive, o Docs, o Sheets e o Slides não vêm ativados por defeito.",
+      "O seu Assistente Pessoal pode usar o Google assim que tiver concedido uma permissão. Qualquer outro agente também precisa de ter as ferramentas Google ativadas, em <strong>Acesso</strong> na página dele."
+    ]
+  },
+  "connect": {
+    "title": "Ligar a sua conta",
+    "steps": [
+      "Abra <strong>As suas definições</strong> → <strong>Google</strong>. Se já tiver uma conta listada e quiser outra, escolha <strong>Ligar Google</strong>.",
+      "Cada permissão começa ativada. Desative as que não quer.",
+      "Escolha <strong>Conceder permissões selecionadas</strong>, ou <strong>Conceder todas as permissões</strong> para todas as que estiverem disponíveis.",
+      "Aceite no ecrã de consentimento do Google. Volta ao Nessie, e a sua conta fica listada."
+    ],
+    "after": [
+      "Para alterar o acesso mais tarde, abra a conta. Em <strong>Permissões</strong>, escolha <strong>Conceder</strong> para pedir uma permissão ao Google, ou <strong>Bloquear</strong> para a desativar no Nessie sem desligar a conta."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Escolha que agentes podem usar o seu Gmail",
+    "text": [
+      "O Gmail tem uma lista própria de agentes, além das suas permissões. O seu Assistente Pessoal fica autorizado quando liga a conta."
+    ],
+    "steps": [
+      "Abra <strong>As suas definições</strong> → <strong>Google</strong> e depois abra a sua conta.",
+      "Em <strong>Agentes com acesso</strong>, ative cada agente que pode usar esta caixa de correio. O agente também precisa de ter as ferramentas do Gmail ativadas."
+    ],
+    "after": [
+      "O Calendar, o Meet, os Contactos, o Drive, o Docs, o Sheets e o Slides não têm lista: um agente com as ferramentas Google ativadas pode usá-los nas suas conversas."
+    ]
+  },
+  "products": {
+    "title": "O que os agentes podem fazer em cada produto",
+    "items": [
+      "<strong>Gmail</strong>: pesquisar o seu email, ler mensagens, conversas e anexos, guardar um anexo no Nessie, escrever e rever rascunhos, enviá-los depois de aprovar, e etiquetar, arquivar, marcar como lido ou mover uma conversa para o lixo.",
+      "<strong>Google Calendar</strong>: listar os seus calendários, ler eventos, ver quando está ocupado, criar, alterar e cancelar eventos, e responder a convites.",
+      "<strong>Google Meet</strong>: criar uma ligação do Meet, para uma chamada ou para um evento do calendário. Veja <calls>Chamadas</calls>.",
+      "<strong>Contactos</strong>: procurar um nome que mencione, nos seus contactos e no diretório da sua organização, para obter o endereço de email.",
+      "<strong>Google Drive</strong>: pesquisar os seus ficheiros, ver os seus detalhes, ler o texto e guardar uma cópia de um ficheiro no Nessie. Nada no Drive é alterado, movido, partilhado ou eliminado.",
+      "<strong>Google Docs</strong>: ler um documento, criar um e acrescentar-lhe texto.",
+      "<strong>Google Sheets</strong>: ler células e separadores, acrescentar linhas e substituir os valores de um intervalo.",
+      "<strong>Google Slides</strong>: ler o texto e as notas do orador de uma apresentação."
+    ],
+    "after": [
+      "Com a permissão <strong>Ler o seu email</strong> concedida, também pode ler o seu Gmail diretamente no Nessie: escolha <strong>Abrir email</strong> na página da conta."
+    ]
+  },
+  "approvals": {
+    "title": "O que fica à espera da sua aprovação",
+    "items": [
+      "Enviar um email fica sempre à espera da sua aprovação. Nenhuma definição desliga isto.",
+      "Criar um documento, acrescentar texto a um, acrescentar linhas e substituir células ficam cada um à espera da sua aprovação. O cartão mostra o texto ou as células exatas, e aprovar escreve exatamente isso.",
+      "Criar um evento de calendário com convidados, alterar a lista de convidados de um evento e cancelar um evento ficam à espera da sua aprovação.",
+      "Um evento sem convidados, uma alteração a um evento que não toque na sua lista de convidados, e a sua resposta a um convite não ficam à espera. O Google pode, ainda assim, avisar os convidados da alteração.",
+      "Preparar e organizar emails, criar uma ligação do Meet e guardar um ficheiro no Nessie não ficam à espera."
+    ],
+    "after": [
+      "Para deixar um agente fazer alterações ao calendário por si, sem perguntar, abra a sua conta e use <strong>Ajuda com o calendário</strong> → <strong>Deixar um agente tratar de ações do calendário…</strong>. Escolha <strong>Agir sempre que eu pedir, sem confirmar</strong>, ou <strong>Decidir dentro de uma nota que escrevo</strong> e descreva o que pode decidir. Isto abrange os pedidos que faz, nunca agendas ou automatizações, e nunca o envio de emails."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Concedido",
+        "meaning": "O Google permite, e os agentes podem usá-lo."
+      },
+      {
+        "term": "Bloqueada aqui",
+        "meaning": "O Google permite, mas desativou-o no Nessie. O Google não consegue retirar uma única permissão, por isso desligue a conta para a remover no Google."
+      },
+      {
+        "term": "Recusada no Google",
+        "meaning": "O Nessie pediu-a e não a autorizou no ecrã do Google. Escolha <strong>Perguntar novamente</strong>."
+      },
+      {
+        "term": "Ainda não disponível",
+        "meaning": "Quem gere o seu Nessie ainda não a ativou, por isso não pode ser concedida."
+      },
+      {
+        "term": "Precisa de nova autorização",
+        "meaning": "O Google já não aceita o início de sessão guardado. Inicie sessão de novo."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Repor o acesso ou mudar de contas Google",
+    "items": [
+      "Se a sua conta disser <strong>Precisa de nova autorização</strong>, abra-a e escolha <strong>Iniciar sessão no Google novamente</strong> em <strong>Status e dados</strong>.",
+      "Uma permissão marcada como <strong>Bloqueada aqui</strong> continua bloqueada depois de um novo início de sessão no Google. Escolha <strong>Desbloquear</strong> para deixar os agentes usá-la outra vez.",
+      "Para acrescentar outra conta, abra <strong>As suas definições</strong> → <strong>Google</strong> e escolha <strong>Ligar Google</strong>. Com mais de uma, diga ao agente qual o endereço a usar, se ele perguntar.",
+      "Para impedir o Nessie de usar uma conta, abra-a e escolha <strong>Desconectar</strong> em <strong>Status e dados</strong>. <strong>Eliminar dados importados</strong> é uma ação separada que remove o que foi importado."
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Os agentes veem apenas o que a sua conta Google consegue abrir. Usam-na quando lhes pede, ou numa agenda que configure você próprio, e o que lerem só é mostrado a si.",
+      "A ligação pertence-lhe na equipa em que a criou. Noutra equipa, ligue de novo.",
+      "Um agente lê ficheiros até 20 MB como texto. Um ficheiro maior, ou uma imagem, mostra apenas os seus detalhes. Uma cópia guardada no Nessie pode ter até 25 MB, e o mesmo acontece com um anexo de email guardado.",
+      "Uma alteração a uma spreadsheet está limitada a 500 linhas, 2,000 células e 20,000 caracteres. Um acréscimo a um documento está limitado a 20,000 caracteres.",
+      "Os agentes que trabalham num ticket não podem usar o seu Drive, Docs, Sheets ou Slides."
+    ]
+  }
+}

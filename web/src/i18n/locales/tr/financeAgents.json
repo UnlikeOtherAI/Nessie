@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Ajanlar ve bağlı programlar Finance ile neler yapabilir",
+    "text": [
+      "Nessie’deki ajanlar, postanızdan, dosyalarınızdan ve muhasebe sisteminizden finans işlerini hazırlayabilir. Claude ya da ChatGPT gibi bağladığınız bir program, Finance kayıtlarınızı okuyabilir ve değişiklikleri hazırlayabilir. Para hareketi kaydeden her şey, bir programa onayları sizin yerinize karar verme izni vermediğiniz sürece, bir kişiyi bekler."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Onaylanacak istekler, değiştirecekleri kaydın Finance sayfasındadır. Bkz. <approvals>Bir isteği inceleyin ve onaylayın</approvals>.",
+      "<strong>CFO</strong> ajanı, <strong>Yönetici</strong> › <strong>Ajanlar</strong> › <strong>Yerleşik</strong> altındadır.",
+      "Xero, <strong>Apps</strong> › <strong>Xero</strong> altındadır."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Finance şartlarını kabul edin ve Finance erişiminizi kontrol edin. Bkz. <finance>Finance: buradan başlayın</finance>. Bir ajan ya da program, adına hareket ettiği kişiden daha fazla erişim asla almaz."
+    ]
+  },
+  "approvals": {
+    "title": "Bir isteği inceleyin ve onaylayın",
+    "text": [
+      "Bağlı bir program bir para girişi, bir onay ya da kesilmiş bir belge hazırladığında, bir kişi onaylamadıkça hiçbir şey değişmez. Program genellikle size isteğe giden bir bağlantı verir."
+    ],
+    "items": [
+      "<strong>Kasa defteri onayları</strong>: <cash>Hesaplar, İşlemler, işlem, makbuz ya da planlanmış kayıt</cash> sayfasında ve ekstre ve eşleştirme istekleri için <bank>banka mutabakatı</bank> sayfasında.",
+      "<strong>Ödeme onayları</strong>: <suppliers>tedarikçi ya da fatura</suppliers> sayfasında.",
+      "<strong>Defter onayları</strong>: <ledger>Genel defter</ledger> sayfasında.",
+      "Faturalar, kredi notları, belgeler, bir PDF’in e-posta ile gönderilmesi, alınan ödemeler, tahsisler, iadeler, itirazlar, düzenleyen ve numara serileri: <invoicing>o taslağın, belgenin, ödemenin ya da düzenleyici kurulumunun sayfasında</invoicing>.",
+      "Xero defter sahipliği: <strong>Apps</strong> › <strong>Xero</strong> › <strong>Genel bakış</strong> altındaki <strong>Sahiplik istekleri</strong> bölümünde."
+    ],
+    "after": [
+      "İsteği açın ve gösterdiği tutarları, hesapları, tarihleri, tedarikçiyi ya da müşteriyi ve dosyaları kontrol edin. Uygulamak için <strong>Onayla</strong>’yı, yoksa <strong>Reddet</strong>’i seçin. İstek daha sonra <strong>Onaylandı</strong> ya da <strong>Reddedildi</strong> olarak görünür. Geri çekilen ya da çok uzun bekleyen bir istek <strong>İptal edildi</strong> ya da <strong>Süresi doldu</strong> olarak görünür.",
+      "Onaylamak, işlemi kendiniz yapmak için gereken Finance iznini de gerektirir. Bir transferi onaylamak yalnızca kasa defterini günceller; hiçbir para göndermez."
+    ]
+  },
+  "connectXero": {
+    "title": "Xero’yu bağlayın",
+    "text": [
+      "Xero isteğe bağlıdır: Nessie’deki Finance onsuz da çalışır. Bir ajanın Xero defterinizde çalışmasını istediğinizde bağlayın."
+    ],
+    "steps": [
+      "<strong>Apps</strong> › <strong>Xero</strong>’yu açın ve <strong>Bağla</strong>’yı seçin.",
+      "Xero’ya kendiniz oturum açın ve kuruluşu seçin.",
+      "Xero’yu kullanması gereken ajanı açın ve <strong>Araçlar</strong> sekmesinde ihtiyacı olan Xero araçlarına izin verin."
+    ],
+    "after": [
+      "Xero araçları kuruluşu, hesap planını, vergi oranlarını, kişileri ve tedarikçi faturalarını okur. Kişi oluşturabilir, taslak tedarikçi faturaları oluşturup düzenleyebilir ve faturaya 10 MB’a kadar bir dosya ekleyebilir. Bu araçlar faturaları onaylamaz ya da ödemez. Ortak bir bağlantıda her kişi kendi Xero hesabıyla oturum açar."
+    ]
+  },
+  "books": {
+    "title": "Xero defterlerinin hangi ekibe ait olduğunu belirtin",
+    "text": [
+      "Sahiplik beyanı, bir Xero kuruluşunun satış kayıtlarını tek bir Nessie ekibine ayırır. Kimsenin bu kayıtları okumasına ya da değiştirmesine izin vermez ve ajanların Xero araçlarını kullanması için gerekmez. Ekip için Finance defterleri Görüntüleme ve Yönetici iznine ihtiyacınız vardır. Yoksa sayfa <strong>Erişim kuralları</strong> seçeneğini sunar."
+    ],
+    "steps": [
+      "<strong>Apps</strong> › <strong>Xero</strong> › <strong>Genel bakış</strong> sayfasını açın ve <strong>Defter sahipliği</strong> altında <strong>Bağlantı</strong>’yı seçin.",
+      "<strong>Sahipliği incele</strong>’yi seçin ve ekibi, Xero defterlerini ve bağlantıyı kontrol edin.",
+      "<strong>Bu Xero defterlerindeki ilgili tüm satış kayıtlarının bu Nessie ekibine ait olduğunu onaylıyorum.</strong> seçeneğini işaretleyin. <strong>Beyanı kaydet</strong>’i, sonra <strong>Sahipliği onayla</strong>’yı seçin."
+    ],
+    "after": [
+      "Bir Nessie kurulumunda aynı Xero defterlerini yalnızca bir Nessie ekibi tutabilir. <strong>Beyanı geri çek</strong> bunu sonlandırır; geçmiş korunur."
+    ]
+  },
+  "cfo": {
+    "title": "CFO ajanını çalıştırın",
+    "text": [
+      "<strong>CFO</strong>, muhasebe için yerleşik bir ajandır. Bir şirketin defterlerini; postadan, mağaza sipariş geçmişlerinden ve bağladığınız muhasebe sisteminden gelen gerçek kayıtlara dayanarak yeniden oluşturur ve tutar. Muhasebeci ya da vergi danışmanı değildir."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Ajanlar</strong> › <strong>Yerleşik</strong>’i açın, <strong>CFO</strong>’yu ve <strong>Sohbeti aç</strong>’ı seçin.",
+      "Çalışmanın hangi şirketi, dönemi, muhasebe sistemini ve ülkeleri kapsadığını belirtin.",
+      "Yalnızca taslak isteyip istemediğinizi yanıtlayın. Taslak, sizin incelemeniz için kayıtları hazırlar. Ya da tam kayıt hazırlığını seçin; bu, ayrıca kabul ettiğiniz muhasebe adımlarını da uygular.",
+      "Sorularını geldikçe yanıtlayın. Kararlarınızı bir kural kitabına yazar, böylece aynı şeyi iki kez sormaz ve her satın almanın kaydını tutar."
+    ],
+    "after": [
+      "CFO, başlamadan önce ülkeniz için geçerli kuralları arar ve kaynaklarını not eder. Hesaplarını kullanmadan önce ikinci bir ajanın yeniden hesaplamasını sağlar. Herhangi bir ödemeden önce alıcıyı, tutarı, para birimini, hesabı ve amacı gösterir ve yanıtınızı bekler. Bu, yazılımın kilidi değil, uyduğu bir talimattır; bu yüzden neye erişimi olduğunu kontrol edin. Sizin adınıza oturum açmaz ve vergi beyannamesi vermez: bunu siz ya da muhasebeciniz yapar.",
+      "Ona kalıcı kurallar vermek için ekibinizin görebildiği bir Belgeler alanında <strong>finance.md</strong> adlı bir belge yayımlayın. Bir projedeki <strong>finance.md</strong>, ekip belgesinin yerine geçer. Kısa tutun: uzun bir belgenin yalnızca başı yüklenir."
+    ]
+  },
+  "files": {
+    "title": "Bir ajana Finans rakamlarınız hakkında sorun",
+    "text": [
+      "Nessie’deki ajanlar, CFO dahil, Finans sayfalarındaki kayıtları okuyamaz ya da değiştiremez. Onlara bir dosya verin."
+    ],
+    "steps": [
+      "<strong>Finans</strong> › <strong>Raporlar</strong>’ı açın, dönemi seçin ve <strong>Dönemi uygula</strong>’ya basın.",
+      "<strong>Muhasebeci dışa aktarımı</strong> altında <strong>Dışa aktarımı dondur</strong>’u seçin, sonra <strong>CSV</strong> dosyasını indirin.",
+      "Dosyayı ajanla özel bir konuşmaya ekleyin ve sorunuzu sorun; örneğin hangi faturaların vadesinin geçtiğini ya da tedarikçiye göre bir özet isteyin."
+    ],
+    "after": [
+      "Dışa aktarım seçtiğiniz dönemi kapsar ve bıraktığı bölümleri listeler; bu yüzden hangi dönemi kastettiğinizi belirtin. Konuşmayı okuyabilen herkes dosyayı açabilir."
+    ]
+  },
+  "programs": {
+    "title": "Bağlı bir programdan Finans’ı kullanın",
+    "text": [
+      "Claude, ChatGPT ya da başka bir programı <connect>Bir uygulamayı Nessie’ye bağlayın</connect> bölümünde anlatıldığı gibi bağlayın. Program her seferinde bir ekipte, sizin gibi çalışır."
+    ],
+    "terms": [
+      {
+        "term": "Finans’ı okuma",
+        "meaning": "Program, izinleriniz kapsamındaki kasa defterini, makbuzları, banka ekstrelerini, raporları, fatura taslaklarını, faturaları, kredi notlarını ve ödemeleri okuyabilir. Müşteri bilgileri için ayrıca <strong>Clients’ı oku</strong> izni de gerekir."
+      },
+      {
+        "term": "Finans kayıtlarını hazırlama",
+        "meaning": "Makbuzları, tedarikçileri, kategorileri, planlanmış kayıtları, eşleştirmeleri, rapor ayarlarını, dışa aktarımları ve fatura taslaklarını kaydedebilir; sizin onaylamanız için istekler hazırlayabilir."
+      },
+      {
+        "term": "Onayları sizin yerinize karara bağlama",
+        "meaning": "Finans istekleri dahil, adınıza istekleri onaylayabilir ya da reddedebilir. Her para kaydının sizin tarafınızdan onaylanmasını istiyorsanız bunu kapalı tutun."
+      }
+    ],
+    "after": [
+      "Yalnızca Finans’ı okuma ve Finans kayıtlarını hazırlama izinleri verildiğinde şunlar bir kişide kalır: para kaydı, makbuzu kaydetme ya da iptal etme, ekstreyi onaylama, tedarikçi faturaları ve ödemeleri, defter kayıtları ve dönem kapanışı, ayrıca fatura düzenleme ve e-posta ile gönderme. Program bunlar için bir istek açar.",
+      "Bir Finans sayfasındaki tarayıcı yardımcısı yalnızca sayfanın başlığını ve Finans gezinmesini görebilir; kayıtlarınızı göremez."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Bekliyor",
+        "meaning": "Bir kişinin kararını bekliyor."
+      },
+      {
+        "term": "Onaylandı",
+        "meaning": "Bir kişi kabul etti ve değişiklik yapıldı."
+      },
+      {
+        "term": "Reddedildi",
+        "meaning": "İstek reddedildi; hiçbir şey değişmedi."
+      },
+      {
+        "term": "Süresi doldu",
+        "meaning": "Zamanında kimse karar vermedi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Finans kayıtları seçili ekibe aittir; hiçbir istek başka bir ekibe geçmez.",
+      "Nessie para hareket ettirmez. Bir ödemeyi kaydetmek ya da bir transferi onaylamak yalnızca defterleri değiştirir.",
+      "Bir ajanın ürettiği rakamlara güvenmeden ya da başkasına göndermeden önce kontrol edin."
+    ]
+  }
+}

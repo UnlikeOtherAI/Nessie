@@ -8,17 +8,23 @@
   "where": {
     "title": "Unde se găsește",
     "items": [
-      "Deschideți <strong>Canale</strong>. <strong>Mesaje primite</strong> este prima secțiune din meniu, deasupra <strong>Cu stea</strong>, <strong>Proiecte</strong>, <strong>Canale</strong> și <strong>Mesaje directe</strong>.",
+      "Deschideți <strong>Canale</strong>. <strong>Mesaje primite</strong> este prima secțiune din meniu, deasupra <strong>Starred</strong>, <strong>Proiecte</strong>, <strong>Canale partajate</strong> și <strong>Mesaje directe</strong>.",
       "<strong>Firele</strong> și mesajele necitite sunt acum în <strong>Mesaje primite</strong>, nu pe rânduri separate în partea de sus a meniului. Linkurile vechi către e-mail, fire și necitite se deschid acolo.",
-      "În <strong>Setările dvs.</strong> → <strong>Conturi conectate</strong> sau <strong>Administrare</strong> → <strong>Adrese de e-mail</strong>, alegeți <strong>Deschide e-mailul</strong>."
+      "În <strong>Setările dvs.</strong> → <strong>Conturi conectate</strong> sau <strong>Administrare</strong> → <strong>Adrese de e-mail</strong>, alegeți <strong>Deschide e-mailul</strong>.",
+      "Odată ce o căsuță de e-mail este conectată, același e-mail se află și la <clients>Clienți</clients> › <strong>Căsuțe de e-mail</strong> › <strong>Toate</strong>."
     ]
   },
   "connect": {
     "title": "Conectarea unui cont de e-mail",
+    "text": [
+      "Puteți începe de la <strong>Setările dvs.</strong> → <strong>Conturi conectate</strong> → <strong>E-mail</strong> → <strong>Conectați căsuța de e-mail</strong>, sau din <strong>Clienți</strong> › <strong>Căsuțe de e-mail</strong> cu <strong>Conectați o căsuță de e-mail</strong>. Cât timp nu este conectată nicio căsuță, <strong>Conectați e-mailul</strong> apare și sub <strong>Mesaje primite</strong> din <strong>Canale</strong>."
+    ],
     "steps": [
-      "Lângă <strong>Mesaje primite</strong>, apăsați <strong>+</strong> și alegeți <strong>Conectează căsuța</strong>.",
-      "Alegeți Gmail, Microsoft 365 sau altă adresă. Gmail și Microsoft 365 cer autentificarea la furnizor. Celelalte adrese folosesc serverele IMAP și SMTP și o parolă.",
-      "Căsuța apare sub <strong>Mesaje primite</strong>. Meniul ei <strong>⋯</strong> are <strong>Setările căsuței</strong> și <strong>Sincronizează acum</strong>."
+      "Dacă vi se cere <strong>Unde este e-mailul dvs.?</strong>, alegeți <strong>Gmail</strong>, <strong>iCloud Mail</strong> sau <strong>Altă adresă de e-mail</strong>. Altfel, introduceți adresa dvs. de e-mail și apăsați <strong>Continuă</strong>. Nessie caută setările.",
+      "Pentru Google sau Microsoft, autentificați-vă în siguranță la furnizor. Pentru alte adrese, introduceți parola. Unii furnizori, inclusiv iCloud, cer o parolă specifică aplicației, pe care o creați în contul dvs. de la acel furnizor.",
+      "Dați conexiunii un nume dacă doriți, apoi apăsați <strong>Conectați</strong>.",
+      "Dacă setările nu pot fi găsite, introduceți <strong>Server de e-mail</strong>, sau alegeți <strong>Introduceți toate setările</strong> și completați <strong>E-mail</strong>, <strong>Nume de utilizator</strong>, <strong>Parolă</strong> și <strong>Server de e-mail</strong> de intrare și de ieșire, <strong>Port</strong> și <strong>Securitate</strong>. Lăsați porturile și securitatea pe <strong>Automat</strong> ca să fie încercate cele standard. Sunt acceptate doar conexiunile criptate.",
+      "Căsuța apare sub <strong>Mesaje primite</strong>. Ca să alegeți ce agenți o pot folosi, deschideți pagina contului din <strong>Setările dvs.</strong> → <strong>Conturi conectate</strong> și mergeți la <strong>Agenți cu acces</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Un agent citește o căsuță doar după ce primește acces la ea.",
       "Ce citește un agent dintr-o căsuță <strong>Doar dvs.</strong> nu li se arată colegilor.",
       "Mutarea în coș poate fi anulată din <strong>Coș</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Editați, testați sau deconectați o căsuță de e-mail",
+    "items": [
+      "Deschideți pagina contului căsuței din <strong>Setările dvs.</strong> → <strong>Conturi conectate</strong>. Aceste comenzi sunt pentru serverele de e-mail pe care le-ați introdus cu o parolă.",
+      "<strong>Editează</strong> schimbă numele, parola sau serverele și verifică noua autentificare înainte de salvare. Lăsați parola goală ca s-o păstrați.",
+      "<strong>Test</strong> verifică conexiunea și spune <strong>Conexiunea la căsuța de e-mail funcționează.</strong> sau de ce nu.",
+      "<strong>Disconnect</strong> elimină imediat accesul agenților dvs. Nimic din căsuța în sine nu este atins.",
+      "Persoana care a conectat o căsuță personală o administrează. Pentru o căsuță partajată, o face un proprietar sau un administrator."
+    ]
+  },
+  "problems": {
+    "title": "Când o căsuță de e-mail are nevoie de atenție",
+    "text": [
+      "Un semn de avertizare cu textul <strong>Necesită atenție</strong> apare pe căsuța din meniu. În <strong>Căsuțe de e-mail</strong>, căsuța poate arăta <strong>Deconectat</strong> cu <strong>Reconectați</strong> sau <strong>Verificați setările căsuței</strong> când accesul la e-mail este dezactivat sau citirea nu este permisă."
+    ],
+    "items": [
+      "<strong>Autentificați-vă din nou ca să reluați sincronizarea.</strong>: reconectați căsuța de e-mail.",
+      "<strong>Sincronizarea căsuței este dezactivată.</strong> sau <strong>Această căsuță nu permite citirea.</strong>: verificați setările căsuței.",
+      "O limită de solicitări sau un timp de așteptare depășit la furnizor: așteptați puțin și reîmprospătați.",
+      "Dacă spune că vederea dosarului s-a schimbat, reîmprospătați. Dacă furnizorul nu acceptă un filtru de căutare, eliminați-l.",
+      "O parolă respinsă sau o conexiune securizată refuzată apare în timp ce vă conectați sau testați. Verificați parola sau folosiți una specifică aplicației.",
+      "Dacă organizația dvs. nu permite acestei aplicații accesul la e-mail, întrebați administratorul de e-mail."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Ciorne Gmail care au nevoie de Gmail",
+    "items": [
+      "O ciornă Gmail cu atașamente sau cu conținut pe care Nessie nu îl poate edita în siguranță trebuie trimisă din Gmail. Folosiți <strong>Deschideți Gmail ca să trimiteți această ciornă</strong>.",
+      "Dacă o versiune anterioară ar putea fi deja o ciornă Gmail, reîncercați textul original ca s-o recuperați, sau alegeți <strong>Creați o ciornă Gmail nouă</strong> înainte să trimiteți modificările.",
+      "Dacă actualizarea unei ciorne sau trimiterea nu poate fi confirmată, uitați-vă în ciornele sau în Trimise din Gmail. Nessie nu o trimite din nou. Apoi începeți un e-mail nou."
     ]
   }
 }

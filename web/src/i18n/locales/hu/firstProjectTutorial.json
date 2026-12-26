@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Mit fog csinálni",
+    "text": [
+      "Egy táblán megtervezi egy kávézó tavaszi menüjét: lesz egy projekt, egy tábla, három jegy, és ezek egyikét egy ügynök elvégzi."
+    ],
+    "items": [
+      "Szervezettulajdonosnak vagy -adminisztrátornak kell lennie (lásd: <roles>Hozzáférési szintek</roles>), mert csak ők adhatják meg az ügynöknek a jegyes eszközöket és a szabályt, amely elindítja.",
+      "Saját, privát ügynökre van szüksége, kiválasztott modellel. Lásd: <firstAgent>Első ügynök létrehozása</firstAgent>, a privát és a megosztott közötti különbséghez pedig: <sharing>Ki használhatja, és ki módosíthatja</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Hozza létre a projektet és a táblát",
+    "steps": [
+      "A <strong>Projektek</strong> alatt válassza az <strong>Új projekt</strong> lehetőséget. Megnyílik a <strong>Projekt létrehozása</strong> párbeszédablak.",
+      "A <strong>Név</strong> mezőbe írja be: <strong>Tavaszi menü</strong>, majd válassza a <strong>Projekt létrehozása</strong> gombot. A projekt megnyílik, rajta már egy tábla van: <strong>Fő tábla</strong>.",
+      "A <strong>Projektek</strong> listában, a <strong>Tavaszi menü</strong> alatt válassza az <strong>Új tábla</strong> lehetőséget, a <strong>Táblák</strong> melletti plusz gombot. Megnyílik az <strong>Új tábla</strong> párbeszédablak.",
+      "A <strong>Név</strong> mezőbe írja be: <strong>Menü indítása</strong>, hagyja meg a <strong>Alapértelmezett oszlopokkal indul</strong> beállítást, majd válassza a <strong>Tábla létrehozása</strong> gombot. Az új tábla megnyílik a <strong>Teendő</strong>, <strong>Folyamatban</strong>, <strong>Ellenőrzés</strong> és <strong>Kész</strong> oszlopokkal."
+    ]
+  },
+  "tickets": {
+    "title": "2. Adjon hozzá három jegyet, és mozgasson egyet",
+    "steps": [
+      "A <strong>Menü indítása</strong> táblán válassza az <strong>Új feladat</strong> lehetőséget, a <strong>Cím</strong> mezőbe írja be: <strong>Három tavaszi étel javaslata</strong>, majd válassza a <strong>Feladat létrehozása</strong> gombot. A jegy megjelenik a <strong>Teendő</strong> oszlopban.",
+      "Ugyanígy adjon hozzá még kettőt, ezek címe: <strong>Az új ételek árazása</strong> és <strong>A menükártyák nyomtatása</strong>. A <strong>Teendő</strong> oszlopban most három kártya van.",
+      "Húzza a <strong>Az új ételek árazása</strong> kártyát a <strong>Folyamatban</strong> oszlopba. Ott is marad, és az állapota most már az az oszlopé lesz."
+    ],
+    "after": [
+      "Az oszlopok jelentéséhez lásd: <columns>Oszlopok</columns>."
+    ]
+  },
+  "agent": {
+    "title": "3. Állítsa be az ügynököt a jegyek feldolgozására",
+    "text": [
+      "Egy ügynök nem kezd el dolgozni egy jegyen, amíg nincsenek meg hozzá az eszközei, és egy szabály, amely azt mondja, hogy induljon el."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Saját</strong> menüpontot, válassza ki az ügynökét, majd a <strong>Speciális</strong> → <strong>Hozzáférés</strong> részt. Az <strong>Eszközök és alkalmazások</strong> alatt, a <strong>Projektek és jegyek</strong> részben kapcsolja be ezeket: <strong>Jegy olvasása</strong>, <strong>Megjegyzés fűzése a jegyhez</strong> és <strong>Jegy áthelyezése</strong>. Minden kapcsoló a megnyomáskor mentődik.",
+      "Válassza a <strong>Triggerek</strong> fület, majd a <strong>Trigger hozzáadása saját kézzel</strong> lehetőséget. A <strong>Trigger neve</strong> mezőbe írja be: <strong>Tavaszi menü jegyei</strong>, és válassza a <strong>Jegyváltozás</strong> triggertípust. Az űrlap megmutatja a jegy beállításait.",
+      "A <strong>Munkaprojekt</strong> alatt válassza a <strong>Tavaszi menü</strong>-t, a <strong>Tábla</strong> alatt pedig a <strong>Menü indítása</strong>-t. A <strong>Munkafolyamat utasításai</strong> mezőbe írja: <em>Olvassa el a jegyet. Fűzzön hozzá megjegyzést három tavaszi ételötlettel, soronként egyet. Ezután mozgassa a jegyet Ellenőrzés állapotba.</em> Válassza a <strong>Trigger létrehozása</strong> gombot. A trigger megjelenik a <strong>Triggerek</strong> fülön."
+    ]
+  },
+  "handover": {
+    "title": "4. Adja át a jegyet az ügynöknek",
+    "steps": [
+      "Térjen vissza a <strong>Projektek</strong> → <strong>Tavaszi menü</strong> → <strong>Menü indítása</strong> menüponthoz, és nyissa meg a <strong>Három tavaszi étel javaslata</strong> jegyet. A <strong>Felelős</strong> alatt válassza ki az ügynökét. A választás azonnal mentődik, és elindítja a munkát.",
+      "Ugyanezen a jegyen válassza a <strong>Munkaszál megnyitása</strong> lehetőséget. Látja, ahogy az ügynök dolgozik, és ott teszi közzé az előrehaladását."
+    ],
+    "after": [
+      "A <strong>Munka elindult</strong> kártya az ügynökkel folytatott beszélgetésében is megjelenik, a <strong>Folyamatban</strong> alatt. Lásd: <started>Amikor egy ügynök elindul a jegyén</started>."
+    ]
+  },
+  "check": {
+    "title": "Ellenőrizze, hogy működött",
+    "text": [
+      "A jegyhez új megjegyzés került három ételötlettel, a kártyája pedig az <strong>Ellenőrzés</strong> oszlopban van. Ha nincs így:"
+    ],
+    "items": [
+      "A jegyen ez áll: <strong>Ehhez a hozzárendeléshez nem volt trigger beállítva.</strong> A szabály hiányzik, vagy másik táblát nevez meg. Ellenőrizze a triggeren a <strong>Munkaprojekt</strong> és a <strong>Tábla</strong> mezőt, majd válassza újra az ügynököt a <strong>Felelős</strong> alatt. Lásd: <trigger>Munka indítása jegyből</trigger>.",
+      "Az ügynök lefutott, de nem adott hozzá megjegyzést, vagy nem mozgatta a kártyát. Ellenőrizze a három eszközkapcsolót az 3. lépésben; lásd: <access>Válassza ki, mit használhat</access>."
+    ]
+  },
+  "next": {
+    "title": "Mi következik",
+    "items": [
+      "<trigger>Munka indítása jegyből</trigger>: munka indítása, amikor egy jegy egy oszlopba kerül, és annak megadása, mi zárja le.",
+      "<projectCreate>Projekt létrehozása</projectCreate>: láthatóság, tagok és beállítások.",
+      "<knowledge>Helyezze el a dokumentumait úgy, hogy a csapat és az ügynökök is használhassák őket</knowledge>.",
+      "<coding>Ügynök kódot írjon egy jegyhez</coding>."
+    ]
+  }
+}

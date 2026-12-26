@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Mitä agentit ja yhdistetyt ohjelmat voivat tehdä Talouden kanssa",
+    "text": [
+      "Nessiessä agentit voivat valmistella taloustyötä sähköpostistasi, tiedostoistasi ja kirjanpitojärjestelmästäsi. Yhdistetty ohjelma, kuten Claude tai ChatGPT, voi lukea Talouden tietueitasi ja valmistella muutoksia. Kaikki, mikä vahvistaa rahaliikenteen, odottaa henkilöä, ellet ole antanut ohjelmalle lupaa päättää hyväksynnöistä puolestasi."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "Hyväksyttävät pyynnöt ovat sen tietueen Talous-sivulla, jota ne muuttaisivat. Katso <approvals>Tarkista ja hyväksy pyyntö</approvals>.",
+      "Agentti <strong>CFO</strong> on kohdassa <strong>Ylläpito</strong> › <strong>Agentit</strong> › <strong>Sisäänrakennetut</strong>.",
+      "Xero on kohdassa <strong>Apps</strong> › <strong>Xero</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Hyväksy Talouden ehdot ja tarkista Talouden käyttöoikeutesi: katso <finance>Talous: aloita tästä</finance>. Agentti tai ohjelma ei koskaan saa enempää oikeuksia kuin henkilö, jonka puolesta se toimii."
+    ]
+  },
+  "approvals": {
+    "title": "Tarkista ja hyväksy pyyntö",
+    "text": [
+      "Kun yhdistetty ohjelma valmistelee rahaliikkeen, hyväksynnän tai asiakirjan, mikään ei muutu ennen kuin henkilö hyväksyy sen. Ohjelma antaa yleensä linkin pyyntöön."
+    ],
+    "items": [
+      "<strong>Kassakirjan hyväksynnät</strong>: kohdassa <cash>Tilit, Tapahtumat, tapahtuma, kuitti tai ajastettu kirjaus</cash> ja kohdassa <bank>pankkitäsmäytys</bank> tiliotteen ja vastaavuuspyyntöjen osalta.",
+      "<strong>Maksettavien hyväksynnät</strong>: <suppliers>toimittajan tai laskun</suppliers> kohdalla.",
+      "<strong>Pääkirjan hyväksynnät</strong>: kohdassa <ledger>Pääkirja</ledger>.",
+      "Laskut, hyvityslaskut, todisteet, PDF-tiedoston lähettäminen sähköpostitse, saadut maksut, kohdistukset, takaisinmaksut, riidat, laskuttaja ja numerosarjat: kohdassa <invoicing>kyseisen luonnoksen, asiakirjan, maksun tai laskuttajan asetuksen sivulla</invoicing>.",
+      "Xero-kirjanpidon omistajuus: kohdassa <strong>Omistajuuspyynnöt</strong> kohdassa <strong>Apps</strong> › <strong>Xero</strong> › <strong>Yleiskatsaus</strong>."
+    ],
+    "after": [
+      "Avaa pyyntö ja tarkista summat, tilit, päivämäärät, toimittaja tai asiakas sekä tiedostot, joita se näyttää. Valitse <strong>Hyväksy</strong>, jolloin pyyntö toteutetaan, tai <strong>Hylkää</strong>. Pyyntö näyttää sitten tilan <strong>Hyväksytty</strong> tai <strong>Hylätty</strong>. Peruutettu tai liian kauan odottanut pyyntö näyttää tilan <strong>Peruttu</strong> tai <strong>Vanhentunut</strong>.",
+      "Hyväksyminen vaatii saman Talous-oikeuden kuin toiminnon tekeminen itse. Siirron hyväksyminen päivittää vain kassakirjaa eikä lähetä rahaa."
+    ]
+  },
+  "connectXero": {
+    "title": "Yhdistä Xero",
+    "text": [
+      "Xero on valinnainen: Talous Nessiessä toimii ilman sitä. Yhdistä se, kun haluat agentin työskentelevän Xero-kirjanpidossasi."
+    ],
+    "steps": [
+      "Avaa <strong>Apps</strong> › <strong>Xero</strong> ja valitse <strong>Yhdistä</strong>.",
+      "Kirjaudu Xeroon itse ja valitse organisaatio.",
+      "Avaa agentti, jonka pitäisi käyttää Xeroa, ja salli sen <strong>Työkalut</strong>-välilehdeltä tarvitsemansa Xero-työkalut."
+    ],
+    "after": [
+      "Xero-työkalut lukevat organisaation, tilikartan, veroprosentit, kontaktit ja toimittajalaskut. Ne voivat luoda kontakteja, luoda ja muokata laskuluonnoksia toimittajalaskuille sekä liittää laskuun enintään 10 Mt:n tiedoston. Nämä työkalut eivät hyväksy tai maksa laskuja. Jaetussa yhteydessä jokainen henkilö kirjautuu omalla Xero-tilillään."
+    ]
+  },
+  "books": {
+    "title": "Kerro, mikä tiimi omistaa Xero-kirjat",
+    "text": [
+      "Omistajuusilmoitus varaa Xero-organisaation myyntitiedot yhdelle Nessie-tiimille. Se ei anna kenellekään oikeutta lukea tai muuttaa niitä, eikä agentit tarvitse sitä Xero-työkalujen käyttämiseen. Tarvitset tiimiin Talouden kirjat -oikeudet Näkyvyys ja Ylläpito. Jos niitä ei ole, sivu tarjoaa <strong>Käyttöoikeussäännöt</strong>."
+    ],
+    "steps": [
+      "Avaa <strong>Apps</strong> › <strong>Xero</strong> › <strong>Yleiskatsaus</strong> ja valitse kohdasta <strong>Kirjojen omistajuus</strong> <strong>Yhteys</strong>.",
+      "Valitse <strong>Tarkista omistajuus</strong> ja tarkista tiimi, Xero-kirjat ja yhteys.",
+      "Rastita <strong>Vahvistan, että kaikki tämän Xero-kirjan asiaankuuluvat myyntitiedot kuuluvat tälle Nessie-tiimille.</strong> Valitse <strong>Tallenna ilmoitus</strong> ja sitten <strong>Vahvista omistajuus</strong>."
+    ],
+    "after": [
+      "Vain yksi Nessie-tiimi asennuksessa voi omistaa samat Xero-kirjat. <strong>Peruuta ilmoitus</strong> lopettaa sen, ja historia säilyy."
+    ]
+  },
+  "cfo": {
+    "title": "Ota CFO-agentti käyttöön",
+    "text": [
+      "<strong>CFO</strong> on sisäänrakennettu kirjanpitoagentti. Se rakentaa yrityksen kirjanpidon todellisten tietueiden perusteella ja pitää sen ajan tasalla. Tietueita ovat esimerkiksi sähköposti, verkkokaupan tilaushistoriat ja kirjanpitojärjestelmä, jonka yhdistät. Se ei ole tilitoimisto eikä veroneuvoja."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Agentit</strong> › <strong>Sisäänrakennetut</strong>, valitse <strong>CFO</strong> ja <strong>Avaa keskustelu</strong>.",
+      "Kerro, mikä yritys, mikä jakso, mikä kirjanpitojärjestelmä ja mitkä maat työ koskee.",
+      "Kerro, haluatko vain luonnokset, jotka valmistelevat tietueet tarkistettaviksi, vai täyden tietueiden valmistelun, joka suorittaa myös sopimasi kirjanpitovaiheet.",
+      "Vastaa sen kysymyksiin, kun ne tulevat. Se kirjaa päätöksesi sääntökirjaan, jotta se ei kysy samaa kahdesti, ja pitää rekisteriä jokaisesta ostosta."
+    ],
+    "after": [
+      "CFO hakee ennen aloittamista maasi ajantasaiset säännöt ja merkitsee lähteensä. Toinen agentti laskee sen luvut uudelleen ennen kuin se käyttää niitä. Ennen mitään maksua se näyttää maksun saajan, summan, valuutan, tilin ja tarkoituksen ja odottaa vastaustasi. Tämä on ohje, jota se noudattaa, ei lukko ohjelmistossa, joten tarkista, mihin sillä on pääsy. Se ei kirjaudu sisään sinun nimissäsi, eikä se jätä veroilmoituksia: sen tekevät sinä tai kirjanpitäjäsi.",
+      "Antaaksesi sille pysyviä sääntöjä julkaise asiakirja nimeltä <strong>finance.md</strong> dokumenttitilassa, jonka tiimisi näkee. Projektin <strong>finance.md</strong> ohittaa tiimin version. Pidä se lyhyenä: ladataan vain pitkän asiakirjan alku."
+    ]
+  },
+  "files": {
+    "title": "Kysy agentilta Talouden luvuista",
+    "text": [
+      "Nessiessä agentit, CFO mukaan lukien, eivät voi lukea tai muuttaa Talouden sivujen tietueita. Anna niille tiedosto."
+    ],
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Raportit</strong>, valitse jakso ja <strong>Käytä jaksoa</strong>.",
+      "Kohdassa <strong>Kirjanpitäjän vienti</strong> valitse <strong>Lukitse vienti</strong> ja lataa sitten <strong>CSV</strong>.",
+      "Liitä tiedosto yksityiseen keskusteluun agentin kanssa ja esitä kysymyksesi, esimerkiksi mitkä laskut ovat erääntyneet tai yhteenveto toimittajittain."
+    ],
+    "after": [
+      "Vienti kattaa valitsemasi jakson ja luettelee osiot, jotka se jätti pois, joten kerro, mitä jaksoa tarkoitat. Jokainen, joka voi lukea keskustelun, voi avata tiedoston."
+    ]
+  },
+  "programs": {
+    "title": "Käytä Taloutta yhdistetystä ohjelmasta",
+    "text": [
+      "Yhdistä Claude, ChatGPT tai muu ohjelma kohdassa <connect>Yhdistä sovellus Nessieen</connect> kuvatulla tavalla. Se toimii kerrallaan yhdessä tiimissä, sinun nimissäsi."
+    ],
+    "terms": [
+      {
+        "term": "Lue Talous",
+        "meaning": "Ohjelma voi lukea kassakirjan, kuitit, pankkitiliotteet, raportit, laskuluonnokset, laskut, hyvityslaskut ja maksut, joihin käyttöoikeutesi antavat luvan. Asiakastiedot vaativat lisäksi <strong>Lue Asiakasviestit</strong> -oikeuden."
+      },
+      {
+        "term": "Valmistele Talouden tietueet",
+        "meaning": "Se voi tallentaa kuitit, toimittajat, luokat, ajastetut kirjaukset, kohdistukset, raporttiasetukset, viennit ja laskuluonnokset sekä valmistella pyyntöjä, jotka hyväksyt."
+      },
+      {
+        "term": "Päätä hyväksynnät puolestasi",
+        "meaning": "Se voi hyväksyä tai hylätä pyyntöjä nimissäsi, myös Talouden pyynnöt. Jätä tämä pois, jos haluat hyväksyä jokaisen rahatietueen itse."
+      }
+    ],
+    "after": [
+      "Pelkällä Lue Talous- ja Valmistele Talouden tietueet -oikeudella nämä jäävät henkilön tehtäviksi: rahaliikkeen kirjaaminen, kuitin kirjaaminen tai mitätöiminen, tiliotteen hyväksyminen, toimittajalaskut ja niiden maksut, pääkirjakirjaukset ja jakson sulkeminen sekä laskujen antaminen ja lähettäminen sähköpostitse. Ohjelma avaa niille pyynnön.",
+      "Talouden sivulla oleva selainavustaja näkee vain sivun otsikon ja Talouden navigoinnin, ei tietueitasi."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Odottaa",
+        "meaning": "Odottaa henkilön päätöstä."
+      },
+      {
+        "term": "Hyväksytty",
+        "meaning": "Henkilö hyväksyi ja muutos tehtiin."
+      },
+      {
+        "term": "Hylätty",
+        "meaning": "Pyyntö hylättiin; mitään ei muuttunut."
+      },
+      {
+        "term": "Vanhentunut",
+        "meaning": "Kukaan ei päättänyt ajoissa."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Talouden tietueet kuuluvat valittuun tiimiin, eikä mikään pyyntö siirry toiseen tiimiin.",
+      "Nessie ei siirrä rahaa. Maksun kirjaaminen tai siirron hyväksyminen muuttaa vain kirjanpitoa.",
+      "Tarkista agentin tuottamat luvut ennen kuin luotat niihin tai lähetät ne eteenpäin."
+    ]
+  }
+}

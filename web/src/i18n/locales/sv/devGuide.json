@@ -8,7 +8,7 @@
     "items": [
       "Öppna Arbete under Dev och välj Arbetsflöden. Börja med en mall eller en tom arbetsyta. Tryck på ett steg för att redigera det. Spara utkastet och publicera en version. Redigera ärendets plan under dess beroenden.",
       "Öppna <strong>Dev</strong> i huvudsidofältet, under <strong>Projekt</strong>. Den öppnas på <strong>Arbete</strong>.",
-      "Devs meny har tre sidor, <strong>Arbete</strong>, <strong>Maskiner</strong> och <strong>Misslyckad CI</strong>, och sedan <strong>Behöver dig</strong> och <strong>Pågående ärenden</strong> med en rad per ärende. Dina T3 Code-sessioner listas under <strong>T3 Sessions</strong> efter dem; tryck på den för att öppna eller stänga listan.",
+      "Devs meny har sex sidor: <strong>Arbete</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Misslyckad CI</strong>, <strong>DeepTest</strong> och <strong>Modellinställningar</strong>. Sedan kommer <strong>Behöver dig</strong> och <strong>Ärenden som pågår</strong> med en rad per ärende. Dina T3 Code-sessioner finns under <strong>T3 Sessions</strong> efter dem. Tryck på den för att öppna eller stänga listan.",
       "På en telefon öppnas Dev på sin meny. Välj <strong>Arbete</strong> eller ett ärende därifrån.",
       "En maskins egen sida öppnas från dess rad under <strong>Maskiner</strong>. Den har flikarna <strong>Övervakning</strong>, <strong>Datorsessioner</strong> och <strong>Tillgänglighet</strong>, och <strong>Pausa allt arbete</strong> längst upp. <strong>Övervakning</strong> visar i ett diagram hur processorn och grafiken har använts de senaste 60 sekunderna; i telefon- och surfplatteapparna kan du trycka på diagrammet för att läsa av ett visst ögonblick."
     ]
@@ -89,7 +89,7 @@
       "<strong>Dina datorer:</strong> ditt eget arbete går först. De tar teamets ärenden bara när du lånar ut dem.",
       "<strong>Delade med dig:</strong> andra personers datorer som du får använda."
     ],
-    "columns": "En grön ikon visar att datorn är online. Varje rad visar hur många <strong>Kodsessioner</strong> som körs av hur många maskinen tillåter (<strong>4 av 6 används</strong>) och under det <strong>Tar arbete</strong> eller varför inte; om <strong>Byggen</strong> får köras; och dess <strong>Belastning</strong>, CPU och minne. Belastningen läses av medan sidan är öppen; <strong>Ingen avläsning</strong> betyder att maskinen inte har rapporterat de senaste 30 sekunderna, ofta för att den är offline. Välj <strong>Belastning i realtid</strong> för liveavläsningar av alla maskiner.",
+    "columns": "En grön ikon betyder att datorn är online. Varje rad visar hur många <strong>kodningssessioner</strong> som körs av det antal maskinen tillåter (<strong>4 av 6 används</strong>) och under det <strong>Tar emot arbete</strong> eller varför inte. Den visar också om <strong>Byggen</strong> får köras, samt dess <strong>Belastning</strong>, processor och minne. Belastningen läses medan sidan är öppen. <strong>Ingen avläsning</strong> betyder att maskinen inte har rapporterat på de senaste 30 sekunderna, ofta för att den är offline. Välj <strong>Belastning i realtid</strong> för direkta värden för alla maskiner, eller <strong>Byggen</strong> för teamets byggen.",
     "t3": "Avsnittet <strong>T3 Code</strong> längst ned listar T3 Code-anslutningarna som Dev använder, om varje är <strong>Ansluten</strong> och datorn den <strong>Körs på</strong>.",
     "figure": {
       "alt": "Devs sida Maskiner: teammaskiner, dina datorer och datorer delade med dig, var och en med kodsessioner som används, byggen och belastning, och sedan T3 Code-anslutningarna.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev i mobilapparna",
-    "intro": "I mobilapparna öppnar du <strong>Mer</strong> och väljer <strong>Dev</strong>. Den öppnas på sin meny (<strong>Arbete</strong>, <strong>Maskiner</strong> och <strong>Misslyckad CI</strong>, sedan ärenden som behöver dig och ärenden som pågår), och du kan dra ned på valfri skärm för att läsa den igen.",
+    "intro": "I telefonappen, öppna <strong>Mer</strong> och välj <strong>Dev</strong>. Den öppnas på sin meny (<strong>Arbete</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Misslyckad CI</strong>, <strong>DeepTest</strong> och <strong>Modellinställningar</strong>, sedan ärenden som behöver dig och ärenden som pågår), och du kan dra nedåt på valfri skärm för att läsa den igen.",
     "items": [
       "<strong>Arbete</strong>: växla mellan <strong>Pågår</strong> och <strong>Klart</strong> och öppna ett ärende.",
       "Ett ärende: läs dess steg, dess kodsessioner och <strong>Vad som har hänt</strong>, och välj plattform eller maskin under <strong>Var det körs</strong>. När en session väntar på dig trycker du på <strong>Svara i T3 Code</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Öppna <strong>Dev → DeepTest</strong> för att läsa en exempelrapport och prova identitetskontrollen och avtalet med exempeldata.",
-    "access": "Öppna sedan <strong>Åtkomst</strong> för att se exempelavtalet och den simulerade statusen för din identitetskontroll. Personlistan visas när det finns ett säkerhetsprojekt på den här fliken."
+    "preview": "Öppna <strong>Dev → DeepTest</strong> för att låta koden i ett förråd granskas för säkerhetsbrister. Innan din första granskning verifierar du din identitet och din organisation signerar DeepTest-avtalet.",
+    "access": "<deepTest>Kör en säkerhetsgranskning av ett förråd</deepTest> förklarar varje steg, hur du läser resultaten och vem som kan se dem."
+  },
+  "dashboard": {
+    "title": "Följ en dators belastning och kontokvoter",
+    "steps": [
+      "Öppna <strong>Dev → Maskiner</strong> och välj <strong>Belastning i realtid</strong> för alla maskiner, eller öppna en maskin och välj <strong>Övervakning</strong>.",
+      "Välj en layout: <strong>Mätare</strong>, <strong>Staplar</strong> eller <strong>Historik</strong>. Ditt val sparas på enheten.",
+      "Läs <strong>CPU</strong>, <strong>GPU</strong>, <strong>Minne</strong>, <strong>Disk</strong> och <strong>VRAM</strong>, med historiken för de senaste 60 sekunderna. <strong>Processer som använder mest</strong> visar vad som belastar maskinen, med hela tabellen på maskinens egen sida.",
+      "Läs <strong>Kontokvoter</strong> för prenumerationsgränserna i de kodningsappar som är inloggade på dina datorer, inklusive Claude Code, Codex, Kimi, Grok-webbplatsen, Grok Build, Cursor, Antigravity och OpenCode Go. Den veckovisa kvoten visas först, med tiden då den återställs."
+    ],
+    "terms": [
+      {
+        "term": "Direkt",
+        "meaning": "Värden kommer in."
+      },
+      {
+        "term": "Ansluter …",
+        "meaning": "Nessie hämtar värdena."
+      },
+      {
+        "term": "Svarar inte",
+        "meaning": "Datorn svarar inte."
+      },
+      {
+        "term": "Väntar på systemvärden",
+        "meaning": "Datorn är ansluten men har inte skickat några värden ännu."
+      },
+      {
+        "term": "Senaste värde",
+        "meaning": "Siffrorna är gamla. De kommer från den senaste rapport som togs emot."
+      },
+      {
+        "term": "Kunde inte läsa in värden",
+        "meaning": "Nessie kunde inte hämta värdena."
+      }
+    ],
+    "after": [
+      "Bara den person som anslöt en dator kan se dess kontokvoter. Ett konto som är inloggat på flera datorer visas en gång och läggs inte ihop. Värden samlas in bara medan någon tittar på dem. För gränserna på Grok-webbplatsen, öppna appen SysMon på datorn och logga in på Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Läs vad ett bygge gör",
+    "text": [
+      "Varje bygge visar <strong>Förfluten tid</strong>, <strong>Reserverad</strong>, <strong>Steg</strong> och <strong>Senaste aktivitet</strong>, med ett av dessa ord. <strong>Fråga din assistent</strong> öppnar en konversation med din personliga assistent om bygget och låter det fortsätta köra."
+    ],
+    "terms": [
+      {
+        "term": "Väntar",
+        "meaning": "Bygget har inte startat."
+      },
+      {
+        "term": "Kan inte starta",
+        "meaning": "Varje hinder som rapporterats för bygget är permanent, så att vänta hjälper inte."
+      },
+      {
+        "term": "Körs",
+        "meaning": "Bygget arbetar."
+      },
+      {
+        "term": "Tyst",
+        "meaning": "Bygget körs och har inte skrivit ut något på ett tag."
+      },
+      {
+        "term": "Verkar fastnat",
+        "meaning": "Builderella rapporterar ingen utdata, och under minst en minut har processorn och minnet knappt ändrats."
+      },
+      {
+        "term": "Användning okänd",
+        "meaning": "Det finns inget värde för hur mycket bygget använder."
+      },
+      {
+        "term": "Över sin andel",
+        "meaning": "Bygget använder mer än det reserverade. Gränserna är rådgivande, så byggen kan göra detta."
+      },
+      {
+        "term": "Ingen rapport",
+        "meaning": "Maskinen som kör bygget slutade rapportera. Bygget kan fortfarande köras."
+      },
+      {
+        "term": "Stoppar",
+        "meaning": "Nessie väntar på att Builderella ska bekräfta att rensningen är klar och att det som bygget höll har släppts."
+      },
+      {
+        "term": "Stoppad",
+        "meaning": "Bygget stoppades."
+      },
+      {
+        "term": "Avslutad",
+        "meaning": "Bygget har avslutats."
+      },
+      {
+        "term": "Kontrollerar rensning",
+        "meaning": "Bygget har avslutats och dess rensning kontrolleras."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Stoppa ett bygge eller lämna ett delat",
+    "text": [
+      "Knapparna visas bara när du har kontroll över bygget."
+    ],
+    "steps": [
+      "Öppna bygget.",
+      "Välj <strong>Stoppa bygget</strong> för ett bygge som körs, <strong>Ta bort från kön</strong> för ett som väntar, eller <strong>Lämna delat bygge</strong> för ett som andra också väntar på.",
+      "Läs bekräftelsen. För ett bygge som har startat, bocka i <strong>Jag förstår att arbete kan pågå fortfarande.</strong>",
+      "Bekräfta, eller välj <strong>Fortsätt köra</strong> om du ändrar dig."
+    ],
+    "after": [
+      "Resurserna förblir reserverade tills rensningen har bekräftats. Om du lämnar ett delat bygge kan det fortsätta köra: andra kan fortfarande använda det, och Builderella stoppar det bara om du var den sista. Om Nessie säger att stoppet inte är bekräftat, kontrollera Builderella innan du försöker igen."
+    ]
+  },
+  "failingCi": {
+    "title": "Följ misslyckade kontroller i dina förråd",
+    "text": [
+      "<strong>Misslyckad CI</strong> listar pull requests med misslyckade kontroller i de förråd du väljer. Den läser dem via teamets GitHub-anslutning, inte via dina datorer."
+    ],
+    "steps": [
+      "Öppna <strong>Dev → Misslyckad CI</strong>. Om GitHub inte är anslutet, välj <strong>Hantera GitHub-anslutning</strong>.",
+      "Välj <strong>Välj förråd</strong>, hitta varje förråd med <strong>Sök GitHub-förråd</strong>, markera det och välj <strong>Klar</strong>. Bara markerade förråd kontrolleras.",
+      "Ställ in <strong>Pull requests per förråd</strong> (3 till att börja med, från 1 till 20).",
+      "Välj <strong>Sortera efter</strong>: <strong>Senast uppdaterad först</strong>, <strong>Äldst uppdaterad först</strong> eller <strong>Förrådets namn</strong>.",
+      "Välj <strong>Uppdatera</strong> för att läsa kontrollerna igen."
+    ],
+    "after": [
+      "Valet av förråd, gränsen och sorteringsordningen sparas på enheten du använder. Om vissa resultat inte kunde läsas, säger sidan att listan kan vara ofullständig och redovisar dem inte som godkända."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Godkänn att T3 körs på en dator och importera T3-historik",
+    "text": [
+      "Dessa steg gäller Windows-datorer, från datorns flik <strong>Sessioner</strong>. Begärandena kommer från Nessie Computer på den maskinen, så inget visas förrän den erbjuder en."
+    ],
+    "steps": [
+      "Öppna datorn, välj <strong>Sessioner</strong> och välj <strong>T3-körbehörighet</strong>.",
+      "Under <strong>Tillåt T3 att köra på den här datorn</strong>, välj <strong>Granska begäran</strong> för en tillgänglig begäran.",
+      "Bekräfta begäran i den skyddade dialogrutan för Nessie Computer på datorn, och uppdatera sedan sidan.",
+      "Ange inloggningskoden och välj <strong>Godkänn för det här teamet</strong>. Behörigheten gäller i upp till 24 timmar. <strong>Återkalla behörighet</strong> avslutar den och ångrar inte arbete som redan körts.",
+      "För att föra över tidigare T3-sessioner väljer datorns ägare <strong>Importera T3-historik</strong>, sedan <strong>Begär behörighet</strong> för en källa som datorn erbjuder, sedan <strong>Granska behörighet</strong> och godkänner med inloggningskoden. Därefter skickar du begäran <strong>Importera sparad T3-historik</strong> och bekräftar den i Nessie Computer."
+    ],
+    "after": [
+      "Om sidan säger att ingen aktuell begäran finns, öppna Nessie Computer på datorn och kontrollera att dess skyddade tjänst är ansluten. Om den säger att datorn inte har erbjudit en sparad T3-källa, finns det ingen historik att importera. Att återkalla en importbehörighet raderar inte historik som redan kopierats."
+    ]
   }
 }

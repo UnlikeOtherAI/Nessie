@@ -9,7 +9,7 @@
     "title": "Kur tos atrast",
     "items": [
       "Sadaļā <strong>Projekti</strong> izvērsiet projektu un izvēlieties <strong>Dēļi</strong>. Katrs dēlis ir uzskaitīts zemāk; projekta noklusējuma dēlis atveras pirmais.",
-      "Tālrunī atveriet projektu; dēļi ir josla dēļa augšdaļā.",
+      "Tālrunī atveriet projektu; dēļi ir josla dēļa augšdaļā. Skatiet <phone>Dēļi un projekti tālrunī</phone>.",
       "<strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> pievieno uzdevumu jebkuram projektam un dēlim no jebkuras vietas lietotnē.",
       "Meklējot uzdevumu pēc tā nosaukuma, tas atveras tā dēlī."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Dēļa iestatījumi",
     "text": [
-      "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong>. Tā cilnes ir <strong>Vispārīgi</strong>, <strong>Kolonnas</strong>, <strong>Novērotāji</strong>, <strong>Etiķetes</strong>, <strong>Veidi</strong> un <strong>Savienotie avoti</strong>. Cilnē <strong>Vispārīgi</strong> pārdēvējat dēli, mainat tā ikonu un izvēlaties <strong>Padarīt par noklusējumu</strong>, lai tas būtu dēlis, kurā projekts atveras.",
-      "Tāfeles iestatījumos atveriet kopīgošanu un izvēlieties komandu un atļauju. Var skatīt, skatīt un komentēt, veidot pieteikumus un rediģēt sev piešķirtos vai rediģēt visus rediģējamos pieteikumus. Ar savu pieteikumu atļauju jaunu pieteikumu piešķir tā autoram. Mainot vai noņemot piešķīrumu, persona joprojām var lasīt un komentēt. Mainiet vai noņemiet piekļuvi komandas rindā. Kopīgotā tāfele ir projektu sarakstā."
+      "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong>. Cilnes ir <strong>Vispārīgi</strong>, <strong>Kolonnas</strong>, <strong>Novērotāji</strong>, <strong>Etiķetes</strong>, <strong>Veidi</strong>, <strong>Savienotie avoti</strong> un <strong>Kopīgošana</strong>. Cilnē <strong>Vispārīgi</strong> varat pārdēvēt dēli, mainīt tā ikonu un izvēlēties <strong>Padarīt par noklusējumu</strong>, lai tas būtu dēlis, ar ko projekts atveras.",
+      "Viesis neredz cilni <strong>Kopīgošana</strong>. Skatiet <share>Kopīgojiet dēli ar citu komandu</share>, lai uzzinātu, ko dara šī cilne."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Pārbaudes nekad nepārvieto uzdevumu: varat pārvietot to uz Pabeigts, kamēr pārbaudes vēl nav atzīmētas. Izvēloties dokumenta saiti, dokuments atveras Dokumentos, kur failu var lejupielādēt; saite nevienam nepiešķir piekļuvi dokumentam, ko iepriekš nevarēja atvērt.",
-      "Darbplūsma ir stingrāka. Tā nevar pārvietot uzdevumu uz Pabeigts, kamēr kāda pārbaude nav atzīmēta, ja vien tas nav atļauts darbplūsmā ar norādītu iemeslu, ko ievieto uzdevumā. Pārbaudes, kas skar tiešraides vietni, notur uzdevumu ārpus Pabeigts visiem, līdz tās ir izturētas."
+      "Darbplūsma ir stingrāka. Tā nevar pārvietot uzdevumu uz Pabeigts, kamēr kāds Eval ir neatzīmēts, ja vien darbplūsmā tas nav atļauts ar pamatojumu, kas tiek ierakstīts uzdevumā. Eval, kas pārbauda tiešraides vietni, notur uzdevumu ārpus Pabeigts visiem, līdz tie izturēs pārbaudi. <live>Live verification</live> izskaidro, kā tos iestatīt."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Dēļa iestatījumu cilne Vispārīgi ar dēļa nosaukumu, ikonu, piezīmi, ka tas ir noklusējuma dēlis, sadaļu Projektu vadītājs ar pogu Iestatīt ar Projektu vadītāju un Dzēst dēli.",
       "caption": "Dēļa iestatījumi → Vispārīgi, kur ir Projektu vadītājs."
     }
+  },
+  "shareBoard": {
+    "title": "Kopīgojiet dēli ar citu komandu",
+    "text": [
+      "Komandas ir atdalītas: cita komanda neredz neko no jūsējā, ja kāds to nekopīgo. Jūs kopīgojat vienu dēli vienlaikus, apzināti, ar citu komandu, kurai piederat. Šī komanda saņem tikai šo dēli, nevis projektu vai tā citus dēļus."
+    ],
+    "steps": [
+      "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong> → <strong>Kopīgošana</strong>. Ja dēli varat redzēt, bet nevarat mainīt tā iestatījumus, izvēlieties <strong>Konfigurēt</strong> → <strong>Kopīgošana</strong>.",
+      "Izvēlieties <strong>Kopīgot ar pirmo komandu</strong> vai <strong>Kopīgot dēli</strong>, ja dēlis jau ir kopīgots.",
+      "Zem <strong>Komanda</strong> izvēlieties komandu. Sarakstā ir citas komandas, kurās esat, arī komandas citās organizācijās.",
+      "Zem <strong>Piekļuve</strong> izvēlieties, ko šī komanda drīkst darīt.",
+      "Izvēlieties <strong>Kopīgot dēli</strong>. Komanda parādās sadaļā <strong>Komandas ar piekļuvi</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Var skatīt",
+        "meaning": "Lasīt dēli, tā uzdevumus un to komentārus."
+      },
+      {
+        "term": "Var skatīt un komentēt",
+        "meaning": "Pievienot komentārus arī uzdevumiem."
+      },
+      {
+        "term": "Var veidot un rediģēt savus uzdevumus",
+        "meaning": "Veidot arī uzdevumus, kas tiek piešķirti tam, kas tos izveido, un rediģēt to uzdevumu nosaukumu, aprakstu, kolonnu un prioritāti, kas piešķirti viņiem. Citos uzdevumos, arī tajos, kas ir pārpiešķirti vai nepiešķirti, viņi var skatīt un komentēt."
+      },
+      {
+        "term": "Var rediģēt",
+        "meaning": "Arī veidot uzdevumus un rediģēt jebkura uzdevuma nosaukumu, aprakstu, kolonnu un prioritāti, ko var rediģēt no kopīgota dēļa."
+      }
+    ],
+    "after": [
+      "Lai mainītu vai izbeigtu piekļuvi, izvēlieties <strong>Rediģēt piekļuvi</strong> blakus komandai, izvēlieties citu līmeni vai <strong>Nav piekļuves</strong> un izvēlieties <strong>Save</strong>.",
+      "Kopīgošanu var mainīt tikai komanda, kurai dēlis pieder, un jums jābūt tās pilntiesīgam dalībniekam, nevis viesim. Ikviens, kas var atvērt projektu, var piešķirt <strong>Var skatīt</strong>. Pārējiem trim līmeņiem vajadzīga atļauja mainīt projekta dēļus."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Atveriet dēli, kas kopīgots ar jūsu komandu",
+    "steps": [
+      "Pārslēdzieties uz komandu, ar kuru dēlis kopīgots, tad izvēlieties <strong>Projekti</strong> → <strong>Browse all projects</strong>.",
+      "Zem <strong>Šai komandai koplietotie dēļi</strong> izvēlieties dēli. Sadaļa parādās tikai tad, kad kaut kas ir kopīgots.",
+      "Pārbaudiet uzrakstu blakus dēļa nosaukumam, kas ir jūsu piekļuves līmenis. Mazais attēls rāda komandu, no kuras dēlis nācis.",
+      "Izvēlieties uzdevumu, lai to izlasītu. Ar pareizu piekļuvi varat komentēt, rediģēt to vai izvēlēties <strong>New task</strong>."
+    ],
+    "after": [
+      "Kopīgots dēlis tiek rādīts kā saraksts, ieskaitot arhivētus uzdevumus. Uzdevums rāda nosaukumu, aprakstu, kolonnu, prioritāti un komentārus. Atbildīgie, etiķetes, veidi, pielikumi un saistītie dokumenti netiek rādīti.",
+      "Daži uzdevumi ir tikai lasāmi: arhivētie, kuriem arī nav komentāru, uzdevumi, kas saistīti ar GitHub, Jira, Linear vai Trello, un uzdevumi, kuriem bijis apstiprinājums vai darbplūsmas solis. Uzdevumu, kam vajadzīga <live>tiešraides pārbaude</live>, nevar pārvietot uz Pabeigts, kamēr pārbaude nav izturēta.",
+      "Pats projekts jūsu komandai paliek slēgts. Jūsu komandas viesi kopīgotos dēļus nesaņem."
+    ]
+  },
+  "clientTicket": {
+    "title": "Uzdevums no klientu sarunas",
+    "text": [
+      "Uzdevums, kas izveidots no sarunas ar klientu, rāda <strong>Izveidots no klientu sarunas</strong>. Blakus esošā poga <strong>Atvērt sarunu</strong> aizved uz to, ja drīkstat lasīt šo sarunu."
+    ],
+    "after": [
+      "Lai to izveidotu, skatiet <clients>Pārvērst sarunu uzdevumā</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Dēļi un projekti tālrunī",
+    "text": [
+      "iPhone un Android lietotnēm ir savi ekrāni projektiem un dēļiem."
+    ],
+    "items": [
+      "Izvēloties projektu sadaļā <strong>Projekti</strong>, tālrunī tiek atvērts tā dēlis, bet planšetdatorā — tā <strong>Pārskats</strong>. Cilnes augšdaļā pārvietojas starp projekta sadaļām, ieskaitot <strong>Pārskats</strong>, <strong>Dēļi</strong>, <strong>Dokumenti</strong>, <strong>Informācijas paneļi</strong> un <strong>Iestatījumi</strong>.",
+      "Kad projektam ir vairāk par vienu dēli, to nosaukumi atrodas virs uzdevumiem. Kartīšu un rindu skatos izvēlieties <strong>Visi</strong> vai kolonnas nosaukumu zem tiem, lai sarakstu sašaurinātu līdz šai kolonnai.",
+      "Plusa poga pievieno uzdevumu. Dēļa augšdaļā varat to filtrēt, atvērt <strong>Dēļa iestatījumi…</strong> un atvērt izvēlni, lai sinhronizētu pieslēgtos avotus, arhivētu pabeigtos uzdevumus, skatītu projekta dalībniekus vai izvēlētos <strong>New board…</strong>. Kuri ieraksti parādās, atkarīgs no dēļa un jūsu piekļuves.",
+      "Uzdevums atveras kā lapa. Pēc nosaukuma vai apraksta rediģēšanas izvēlieties <strong>Save</strong>.",
+      "Dēļa iestatījumiem ir tādas pašas cilnes kā tīmeklī. Projekta iestatījumos piedāvā <strong>Vispārīgi</strong>, <strong>Cilvēki</strong>, <strong>Dēļi</strong>, <strong>Lauki</strong>, <strong>Computers</strong> un <strong>Live verification</strong>.",
+      "Dēļi, kas kopīgoti ar jūsu komandu, ir uzskaitīti sadaļā <strong>Šai komandai koplietotie dēļi</strong> ekrānā <strong>Visi projekti</strong>."
+    ]
   }
 }

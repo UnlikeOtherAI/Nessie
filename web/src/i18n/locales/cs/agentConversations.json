@@ -12,7 +12,7 @@
       "V nabídce zprávy zkopírujte odkaz, který ji otevře ve správném týmu a konverzaci, nebo si ji označte jako nepřečtenou.",
       "Nahoře v nabídce <strong>Kanály</strong> otevřete <strong>Doručená pošta</strong> a uvidíte nepřečtené zprávy po projektech a v částech <strong>Soukromé</strong> a <strong>Sdílené</strong>. Klepnutím zprávu otevřete v konverzaci. Do počtu nepřečtených se počítají jen kanály, jejichž jste členem. Po každém připojení ke kanálu začíná počet od nuly.",
       "V nabídce <strong>Kanály</strong> zobrazuje každá sbalená sekce celkový počet nepřečtených položek, které obsahuje.",
-      "V aplikacích pro telefony otevřete <strong>Kanály</strong> a klepněte na plovoucí <strong>+</strong> nad dolními kartami. Vyberte <strong>Zpráva</strong>, <strong>Projekt</strong>, <strong>Kanál</strong> nebo <strong>Agent</strong>. Možnost <strong>Úkol</strong> se zobrazí, pokud máte projekt, ve kterém můžete vytvářet úkoly.",
+      "V telefonních aplikacích otevřete <strong>Kanály</strong> a klepněte na plovoucí <strong>+</strong> nad spodními kartami. Zvolte <strong>Napsat</strong> nebo <strong>Kanál</strong>. <strong>Projekt</strong>, <strong>Agent</strong> a <strong>Úkol</strong> se zobrazí, pokud je smíte vytvářet.",
       "V mobilní aplikaci klepněte na <strong>Více</strong> na spodní navigační liště. Tlačítko plus se skryje, dokud nabídku nezavřete.",
       "<strong>Osobní asistent</strong> v levém menu je konverzace s vaším vlastním asistentem. Požádejte asistenta, aby někoho vyhledal v aktuálním seznamu členů týmu.",
       "Každý agent, se kterým mluvíte, má své konverzace pod svým jménem v menu. <strong>Nová konverzace</strong> založí další.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Sledujte práci, která má několik kroků",
     "items": [
-      "U práce, v níž má agent pokračovat i při dalších spuštěních, zvolte v poli zprávy <strong>Nastavit cíl</strong>. Popište, podle čeho poznáte dokončení, a zprávu odešlete. Karta cíle zobrazuje jeho stav a podle potřeby nabízí <strong>Pozastavit</strong>, <strong>Pokračovat</strong> nebo <strong>Zastavit</strong>. Pokud se požadavky změní, pošlete doplňující zprávu ve stejné konverzaci.",
+      "Cíl je práce, kterou chcete, aby agent sledoval přes více běhů, dokud nebude hotová.",
       "Když agent zveřejní kartu úkolů, přečtěte si počet dokončených kroků a rozbalte zbývající, abyste viděli, co ještě zbývá. Karta se aktualizuje, jak agent úkol postupně zpracovává."
+    ],
+    "steps": [
+      "V konverzaci s agentem napište, co chcete, a co by se považovalo za hotové.",
+      "V poli zprávy stiskněte <strong>Nastavit cíl</strong> místo Odeslat. Vaše zpráva se tak odešle jako cíl.",
+      "Sledujte kartu cíle. Ukazuje stav, případnou překážku a to, co musí platit, aby se cíl považoval za splněný.",
+      "Stiskněte <strong>Pozastavit</strong> pro pozdržení, <strong>Pokračovat</strong> pro další postup, nebo <strong>Zastavit</strong> pro ukončení. Karta nabízí jen to, co se hodí.",
+      "Chcete-li cíl změnit, napište to ve stejné konverzaci."
+    ],
+    "ticket": "U práce na úkolu otevřete úkol a u práce agenta stiskněte <strong>Spustit jako cíl</strong>. Potřebujete oprávnění upravovat nástěnku úkolu.",
+    "states": [
+      "<strong>Aktivní</strong>: agent na něm pracuje.",
+      "<strong>Čekající</strong>: čeká na něco, například na odpověď nebo schválení.",
+      "<strong>Pozastaveno</strong>: někdo ho pozdržel. Stiskněte <strong>Pokračovat</strong>.",
+      "<strong>Blokováno</strong>: nemůže pokračovat. Karta říká proč.",
+      "<strong>Dokončeno</strong> nebo <strong>Zrušeno</strong>: skončil."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Před akcí, která vyžaduje člověka, se agent zastaví a v konverzaci, ve které pracuje, zveřejní kartu. Karta říká, co chce udělat a proč.",
     "steps": [
       "Přečtěte si kartu. Pokud je k dispozici, použijte <strong>Zobrazit podrobnosti</strong> a prohlédněte si, co chce agent provést. Když žádá o zveřejnění komentáře k tiketu se snímky obrazovky, před schválením zkontrolujte komentář i obrázky.",
-      "Stiskněte <strong>Schválit</strong>, nebo u e-mailu <strong>Odeslat</strong>, aby mohl pokračovat. Agent naváže tam, kde přestal.",
+      "Stiskněte <strong>Schválit</strong>, aby mohl pokračovat. U e-mailu je tlačítko <strong>Odeslat</strong>, nebo <strong>Odeslat e-mail</strong>, pokud ho agent napsal z vlastní adresy. Agent pokračuje tam, kde přestal.",
       "Navrhovanou akci odmítnete stisknutím <strong>Zrušit</strong>. Chcete-li jinou změnu, vysvětlete ji v konverzaci, aby agent mohl připravit nový návrh."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Některé karty nabízejí více odpovědí. Návrh od Agent Designeru má například <strong>Přijmout</strong>, <strong>Upravit</strong> a <strong>Odmítnout</strong>.",
       "Pokud jste ten, kdo musí schválit, ale danou konverzaci nevidíte, karta se zobrazí také ve vaší konverzaci s Osobním asistentem.",
       "U e-mailů z vašeho vlastního Gmailu uloží pravidlo volba <strong>Schválit a už se neptat</strong> nebo <strong>Před odesláním e-mailu se už neptat</strong> (<strong>pro dnešek</strong>, <strong>na 30 dní</strong> nebo <strong>do vypnutí</strong>). Pravidlo můžete zrušit v části <strong>Připojené účty</strong>. Nikdy se nepoužije na plán ani na automatizaci.",
-      "Samostatný seznam schválení neexistuje. Vždy jsou v konverzaci, ze které vzešla.",
+      "V Nessie není žádný samostatný seznam schválení. Jsou v konverzaci, ze které vznikly. Karta e-mailu z vlastní adresy agenta se po vaší odpovědi zavře a protokol auditu uchová rozhodnutí. Program, který jste připojili, může vypsat a vyřídit čekající položky, pokud jste to povolili; viz <connect>Připojení aplikace</connect>.",
       "Na kartu schválení nebo oprávnění odpovíte ovládacími prvky přímo na kartě. Pokud vás karta žádá o přihlášení k poskytovateli, udělejte to z karty.",
       "Stránku nebo seznam úkolů můžete z karty pro schválení publikace otevřít i po rozhodnutí."
     ],
@@ -276,7 +291,7 @@
     "title": "Když se něco pokazí",
     "items": [
       "Pokud běh selže, agent v konverzaci slovy řekne proč: model je zaneprázdněný, přihlašovací údaje je třeba aktualizovat, nebo konverzace je pro jeho model příliš dlouhá.",
-      "Na stránce agenta je najdete v části <strong>Aktivita</strong> → <strong>Běhy, které selhaly</strong>.",
+      "Stránka agenta je vypisuje pod <strong>Aktivita</strong> → <strong>Úkoly, které selhaly</strong>.",
       "U většiny selhání se dozvíte, kdo je může opravit. Až bude oprava hotová, zeptejte se znovu."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Hlasové hovory s agentem",
     "intro": "Spusťte živý hlasový hovor s agentem přímo z hlavičky konverzace. Zvuk proudí přímo mezi vaším zařízením a Fish Audio, OpenAI nebo Googlem, zatímco textový přepis se průběžně ukládá do konverzace.",
     "steps": [
-      "Otevřete konverzaci s agentem, kterému chcete zavolat, a stiskněte tlačítko hovoru v hlavičce. V aplikacích pro telefony po vyzvání povolte přístup k mikrofonu.",
-      "O agentovi → Model → Další možnosti → Hlas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Během hovoru použijte Zpět do chatu pro zobrazení schválení, karet nebo odpovědí v hlavní konverzaci bez ukončení hovoru."
+      "Otevřete konverzaci s agentem a v záhlaví stiskněte tlačítko hovoru. V telefonních aplikacích na výzvu povolte přístup k mikrofonu.",
+      "Mluvte. Co řeknete vy i agent, se během hovoru zobrazuje v konverzaci jako text.",
+      "Stiskněte <strong>Zpět do chatu</strong>, chcete-li vidět schválení, karty nebo odpovědi bez ukončení hovoru. Stiskněte <strong>Ukončit hovor</strong>, chcete-li zavěsit."
     ],
     "notes": [
       "Hrubý zvuk z mikrofonu a reproduktoru jde přímo k Fish Audio, OpenAI nebo Googlu a Nessie jej nikdy neukládá ani nepřenáší jako zvuk.",
@@ -333,6 +348,13 @@
       "Pokud spojení spadne před potvrzením poslední dávky, Nessie uloží přijatý text a označí záznam hovoru i stažený přepis jako částečný.",
       "Hovor trvá, dokud jsou kredity na jeho zaplacení. Když během hovoru dojdou, asi minutu před koncem uslyšíte tři krátká pípnutí, agent se rozloučí a záznam hovoru uvede, že došly kredity.",
       "Aplikace pro iPhone, iPad a Android volají stejným hlasem jako web: Fish Audio, OpenAI nebo Google, podle nastavení agenta."
+    ],
+    "voice": "Hlas vyberete na stránce agenta v <strong>O agentovi</strong> → <strong>Model</strong> → <strong>Další možnosti</strong> → <strong>Hlas</strong>. Seznam je rozdělen na <strong>Fish Audio (Live 3)</strong>, <strong>Hlas OpenAI (gpt-live-1.1)</strong> a <strong>Hlas Google (gemini-4-live)</strong>; <strong>Výchozí pro nasazení</strong> ponechá volbu na vaší instalaci Nessie. Hovory na telefonní číslo používají samostatné nastavení, <agentPhone>Hlas pro telefon</agentPhone>."
+  },
+  "respond": {
+    "title": "Kdy agenti odpovídají",
+    "text": [
+      "Každý kanál rozhoduje, kdy jeho agenti odpovídají bez zmínky, v části <strong>Podrobnosti</strong> → <strong>Odpovědi agentů</strong>. Jak to nastavit, najdete v <channels>Kanály a přímé zprávy</channels>."
     ]
   }
 }

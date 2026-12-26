@@ -127,5 +127,29 @@
     "after": [
       "Tyto přesuny vyžadují <strong>Čtení a zápis</strong>. Když někdo požadavek v GitHubu uzavře, zobrazí se v <strong>Uzavřené</strong> bez ohledu na způsob uzavření nebo na to, zda stále má štítek průběhu."
     ]
+  },
+  "providers": {
+    "title": "Co každý poskytovatel potřebuje",
+    "text": [
+      "Která tlačítka vidíte pod <strong>Účet</strong>, závisí na tom, jak je váš Nessie nastaven. Jira a Trello se zobrazí jen tehdy, když je pro ně nastaveno přihlášení."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Přihlaste se, nebo vložte osobní přístupový token s oprávněními uvedenými pod <before>Než začnete</before>. Pod <strong>Co importovat</strong> zvolte repozitář nebo projekt."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Přihlaste se do Jiry. Pod <strong>Co importovat</strong> zvolte projekt; seznam ukazuje vedle každého názvu web a klíč projektu."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Přihlaste se do Trella. Pod <strong>Co importovat</strong> zvolte jednu ze svých otevřených nástěnek."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Vložte <strong>Osobní klíč API</strong>, nebo se přihlaste tam, kde je to nabízeno. Klíč vytvořte v Linearu v Nastavení → Zabezpečení a přístup. Nastavte Čtení, chcete-li zkopírovat tým na nástěnku, nebo Čtení a zápis, má-li přesun karty sem přesunout i problém. Pod <strong>Co importovat</strong> zvolte tým."
+      }
+    ]
   }
 }

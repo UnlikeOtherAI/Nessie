@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Päätät, mitä tekoäly maksaa Juniper Studiossa, keksitystä suunnittelustudiosta. Lopuksi kaksi kalleinta mallitasoa on avoinna vain ylläpitäjille, yksi agentti toimii tasolla, jonka valitsit, tiedät, mikä rajoittaa kulutusta, ja tiedät, mistä näet, mitä on käytetty.",
+      "Nessiessä ei ole budjettia, joka pysäyttää työn sinun asettamaasi summaan. Hyvitykset maksetaan etukäteen, ja työ, joka tarvitsee niitä, pysähtyy, kun ne loppuvat."
+    ],
+    "items": [
+      "Omistat organisaation tai olet sen ylläpitäjä, ja hallinnoit sen laskutusta. Katso <whoBills>Kuka näkee laskutuksen</whoBills>.",
+      "Laskutus on asetettu organisaatiolle. Katso <setUp>Laskutuksen asettaminen</setUp>.",
+      "Yksi agentti, jolla kokeilla tasoa. Katso <firstAgent>Luo ensimmäinen agenttisi ja anna sille tehtävä</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Vertaa tasojen hintoja",
+    "steps": [
+      "Valitse vasemmasta reunasta <strong>Ylläpito</strong> ja sitten <strong>Tekoälymallit</strong>. Etsi <strong>Tasot, joista ihmiset voivat valita</strong>, joka listaa tasot tasosta <strong>Matala</strong> tasoon <strong>Ultra</strong>.",
+      "Lue kunkin rivin tieto, joka kertoo, montako vastausta tai pidempää tehtävää tietty määrä hyvityksiä ostaa. Korkeampi taso ostaa niitä vähemmän."
+    ],
+    "after": [
+      "Luvut ovat arvioita nykyisistä mallien hinnoista, eivät tarjous. Taso, joka näyttää <strong>Ei tarjolla täällä.</strong>, ei ole valittavissa, ja voit jättää sen huomiotta alla."
+    ]
+  },
+  "limit": {
+    "title": "2. Pidä kalliit tasot ylläpitäjille",
+    "steps": [
+      "Valitse <strong>Max</strong>-rivin lopussa, kohdassa <strong>Organisaatio</strong>, vaihtoehto <strong>Vain ylläpitäjät</strong>.",
+      "Tee sama <strong>Ultra</strong>-rivillä. Jokainen muutos tallentuu heti, kun valitset sen."
+    ],
+    "after": [
+      "Vain ylläpitäjät voivat nyt valita agentille tason <strong>Max</strong> tai <strong>Ultra</strong>. Kuka tahansa, joka pystyi keskustelemaan agentin kanssa aiemmin, voi edelleen."
+    ]
+  },
+  "agent": {
+    "title": "3. Valitse taso yhdelle agentille",
+    "steps": [
+      "Valitse <strong>Ylläpito</strong>, sitten <strong>Agentit</strong> ja avaa agenttisi. Se aukeaa välilehdelle <strong>Tietoja</strong>.",
+      "Valitse kohdasta <strong>Malli</strong> <strong>Keskitaso</strong>, joka sopii useimpiin töihin. Valinta tallentuu, ja agentti käyttää sitä seuraavasta ajostaan alkaen."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Aseta, mikä rajoittaa kulutusta",
+    "steps": [
+      "Valitse <strong>Ylläpito</strong>, sitten <strong>Käyttö + laskutus</strong>. <strong>Hyvitykset ja laskutus</strong> avautuu. Lue <strong>Luottosaldo</strong>: tämä on se, mitä työ voi käyttää ennen kuin se pysähtyy.",
+      "Lue rivi kohdan <strong>Osta hyvityksiä</strong> ja <strong>Automaattinen täydennys</strong> alla, joka kertoo, onko automaattinen täydennys päällä. Pidä se pois päältä, jotta mikään ei lisää hyvityksiä ilman sinua."
+    ],
+    "after": [
+      "Jos kytket automaattisen täydennyksen päälle myöhemmin, jokainen valittavissa oleva vaihtoehto kertoo, kuinka paljon se lisää enintään kuukaudessa."
+    ]
+  },
+  "usage": {
+    "title": "5. Etsi, mitä on käytetty",
+    "steps": [
+      "Lue kohdasta <strong>Hyvitykset ja laskutus</strong> <strong>Tähän mennessä laskutettu</strong>, niin näet tämän jakson maksut.",
+      "Paina <strong>Näytä laskutusjaksot</strong> ja sitten kuukauden kohdalla <strong>Näytä jakso</strong>. <strong>Käyttömaksut</strong> listaa, mikä kulutti hyvityksiä."
+    ],
+    "after": [
+      "Uudella organisaatiolla ei välttämättä ole vielä jaksoa. Sivu näyttää silloin: <strong>Laskutusjaksoja ei ole vielä saatavilla.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimi",
+    "text": [
+      "Kohdassa <strong>Tekoälymallit</strong> rivit <strong>Max</strong> ja <strong>Ultra</strong> näyttävät <strong>Vain ylläpitäjät</strong>, ja agentin <strong>Malli</strong> näyttää <strong>Keskitaso</strong>."
+    ],
+    "items": [
+      "Et voi muuttaa, kuka saa valita tason: vain organisaation omistajat ja ylläpitäjät voivat asettaa sarakkeen <strong>Organisaatio</strong>. Katso <access>Kuka voi valita tason</access>.",
+      "<strong>Osta hyvityksiä</strong> ja <strong>Automaattinen täydennys</strong> eivät ole painettavissa, tai sivua ei näytetä sinulle: kysy henkilöltä, joka hallinnoi laskutusta. Katso <whoBills>Kuka näkee laskutuksen</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<budgets>Hyvitysbudjetit</budgets> selittää, mitä vanhempi budjetti näyttää ja miksi se ei pysäytä työtä.",
+      "<topUp>Osta hyvityksiä tai aseta automaattinen täydennys</topUp>.",
+      "<levels>Mallitasot</levels> ja <thinking>Ajattelu</thinking> selittävät, mitä kukin valinta muuttaa.",
+      "<ownModel>Aja agentti mallilla omalla tietokoneellasi</ownModel>. Se ei käytä organisaatiosi hyvityksiä."
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Para qué sirve la nómina",
+    "text": [
+      "La nómina guarda a quién pagas y en qué condiciones, prepara cada proceso de pago, lo hace revisar y aprobar, y emite las nóminas. Pagas desde tu banco y presentas tus declaraciones tú mismo o a través de tu proveedor de nóminas; Nessie no hace ninguna de las dos cosas."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "En tu equipo, abre <strong>Finanzas</strong>. Elige <strong>Nóminas</strong> para los procesos de pago, <strong>Personal en nómina</strong> para las personas y los contratos, y <strong>Horas y ausencias</strong> para las horas y las bajas.",
+      "Tus propias nóminas, datos y horas están en <strong>Finanzas</strong> › <strong>Mi nómina y mis gastos</strong>.",
+      "Los empleadores, los departamentos, las reglas de aprobación y los roles de nómina están en <strong>Ajustes de finanzas</strong>, que puedes abrir desde el menú de Finanzas o en <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "text": [
+      "Acepta las condiciones de Finanzas y comprueba que puedes acceder a Finanzas: consulta <finance>Finanzas: empieza aquí</finance>. Una persona que ve Finanzas en el menú todavía no tiene acceso a los salarios hasta que tenga un rol de nóminas."
+    ]
+  },
+  "setup": {
+    "title": "Empleadores y departamentos",
+    "text": [
+      "Necesitas el rol <strong>Configuración de nóminas</strong>. Cada empleador es una empresa que paga a personas."
+    ],
+    "steps": [
+      "Abre <strong>Ajustes de finanzas</strong> › <strong>Empleadores y departamentos</strong> y elige <strong>Añadir empleador</strong>.",
+      "Elige el <strong>País</strong> (uno de los 27 países de la UE o el Reino Unido) y, después, <strong>Continuar</strong>. El país de un empleador no se puede cambiar más tarde; añade otro empleador en su lugar.",
+      "Introduce el <strong>Nombre legal</strong>, el <strong>Registro del empleador</strong> y el <strong>Proveedor de nóminas</strong>, y elige <strong>Continuar</strong>.",
+      "Define el <strong>Ciclo de pago</strong> (mensual o semanal), el día de pago, qué ocurre <strong>Si el pago cae en fin de semana</strong> y la fecha en <strong>Vigente desde</strong>, y después elige <strong>Guardar</strong>.",
+      "Vuelve a abrir el empleador para añadir departamentos: introduce un <strong>Nombre</strong> y un <strong>Código de coste</strong> y elige <strong>Añadir departamento</strong>. Si eliminas un departamento que tiene personas, Nessie te pregunta a dónde moverlas."
+    ],
+    "after": [
+      "En <strong>Ajustes de finanzas</strong> › <strong>Nómina</strong>, activa o desactiva <strong>Debe aprobar una segunda persona</strong>, define la <strong>Variación respecto al último pago (%)</strong> y guarda los <strong>Conceptos habituales</strong> (devengos, deducciones o costes del empleador que añades a los procesos de pago por nombre). Cada proceso de pago conserva la regla de aprobación con la que empezó."
+    ]
+  },
+  "roles": {
+    "title": "Roles",
+    "text": [
+      "Los roles de nómina son independientes de los roles del libro de caja. Para asignar uno, abre <strong>Ajustes de finanzas</strong> › <strong>Acceso</strong>, busca <strong>Roles de nóminas</strong>, elige un <strong>Miembro del equipo</strong>, marca los roles y elige <strong>Guardar rol</strong>. En el caso de un aprobador, elige también los departamentos que cubre, o <strong>Todos los departamentos, incluidas las personas sin departamento</strong>. Para quitar un rol, desmárcalo y guarda.",
+      "Un administrador del equipo al que se ha delegado la nómina, o un administrador de la plataforma, puede asignar roles. Dar un rol de nómina puede permitir que esa persona vea lo que cobran otras."
+    ],
+    "terms": [
+      {
+        "term": "Responsable de nóminas",
+        "meaning": "Prepara la nómina: personas, contratos y procesos de pago."
+      },
+      {
+        "term": "Aprobador de nóminas",
+        "meaning": "Revisa y aprueba los procesos de pago de los departamentos que tiene asignados."
+      },
+      {
+        "term": "Configuración de nóminas",
+        "meaning": "Configura los empleadores, los departamentos, las reglas de aprobación y los conceptos habituales."
+      },
+      {
+        "term": "Contable (solo lectura)",
+        "meaning": "Lee los registros de nómina sin cambiarlos."
+      }
+    ],
+    "after": [
+      "Una persona puede tener varios roles. Descargar los papeles de trabajo requiere su propio permiso de exportación."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Si eres el único administrador",
+    "text": [
+      "Si eres el único propietario o administrador del equipo, puedes asignarte roles de nómina."
+    ],
+    "steps": [
+      "Abre <strong>Ajustes de finanzas</strong> › <strong>Acceso</strong> y, en <strong>Roles de nóminas</strong>, elige <strong>Tú</strong> como miembro del equipo.",
+      "Marca <strong>Responsable de nóminas</strong> para preparar procesos de pago y <strong>Configuración de nóminas</strong> para configurar los empleadores. Para aprobar tus propios procesos, marca también <strong>Aprobador de nóminas</strong>.",
+      "Elige <strong>Guardar rol</strong>.",
+      "Antes de empezar tu primer proceso de pago, abre <strong>Ajustes de finanzas</strong> › <strong>Nómina</strong> y desactiva <strong>Debe aprobar una segunda persona</strong>."
+    ],
+    "after": [
+      "Con esa opción activada, la persona que preparó un proceso no puede aprobarlo. Cambiar la opción no modifica los procesos que ya existen."
+    ]
+  },
+  "people": {
+    "title": "Añade a las personas a las que pagas",
+    "steps": [
+      "En <strong>Finanzas</strong>, abre <strong>Personal en nómina</strong> y elige <strong>Añadir una persona</strong>.",
+      "Elige el empleador, introduce el <strong>Número de nómina</strong> y el <strong>Nombre en las nóminas</strong>, y si quieres usa <strong>Vincular miembro del equipo (opcional)</strong> para que pueda iniciar sesión y ver sus propios registros. Elige <strong>Añadir una persona</strong>.",
+      "En la página de la persona, elige <strong>Cambiar retribución o contrato</strong>. Introduce la fecha en que entran en vigor las condiciones, el puesto, el país, la moneda, la <strong>Frecuencia de pago</strong>, el <strong>Salario base por período</strong> y un motivo, y después elige <strong>Guardar condiciones</strong>."
+    ],
+    "after": [
+      "Para corregir más adelante el nombre de la nómina, elige <strong>Editar el nombre de la nómina</strong> e indica un motivo. Las nóminas ya emitidas conservan el nombre con el que se emitieron.",
+      "Un miembro vinculado puede ver las nóminas finalizadas mientras esté vinculado. <strong>Cambiar miembro del equipo</strong> cambia el vínculo, y quitarlo termina su acceso."
+    ]
+  },
+  "payRuns": {
+    "title": "Procesar la nómina",
+    "steps": [
+      "En <strong>Nóminas</strong>, elige <strong>Iniciar un proceso</strong> y selecciona el empleador. Revisa las fechas semanales o mensuales sugeridas, ajusta el periodo y el <strong>Día de pago</strong> si hace falta, y elige la moneda. En nóminas del Reino Unido, revisa también la <strong>Fecha de pago a efectos fiscales en el Reino Unido</strong>, que se usa para el PAYE.",
+      "Abre a cada persona y registra su pago. Elige <strong>Introducir importes a mano</strong> e indica de dónde salen las cifras, usa <strong>Calcular nómina</strong> cuando Nessie pueda calcularla, o importa importes desde un archivo. Para usar un concepto habitual, elige <strong>Añadir un concepto de pago habitual</strong> e introduce su importe.",
+      "Abre <strong>Qué ha cambiado</strong> para comparar lo cobrado con el último proceso terminado del mismo empleador y moneda, y <strong>Totales</strong> para ver los subtotales por departamento. Solo ves las personas y los totales a los que tienes acceso.",
+      "Antes de aprobar, incluye a todas las personas que tengan derecho o déjalas fuera con un motivo: <strong>No corresponde pago por este período</strong> o <strong>Se pagará más adelante</strong>, y una nota.",
+      "Elige <strong>Aprobar nómina</strong> y confirma que has revisado los importes.",
+      "Elige <strong>Finalizar y emitir recibos</strong>. Esto bloquea las cifras y emite las nóminas."
+    ],
+    "after": [
+      "La pestaña <strong>Requiere atención</strong> de la página de Nóminas enumera los procesos que esperan tu aprobación, los procesos aprobados listos para finalizar y las personas que necesitan datos.",
+      "Para un pago aplazado, abre el seguimiento del periodo original desde <strong>Requiere atención</strong>. Si una nómina ya cubre fechas que se solapan, revísala y después elige <strong>Introducir el salario pendiente</strong> o <strong>Confirmar que las nóminas cubren todo el salario</strong>, y registra el motivo."
+    ]
+  },
+  "time": {
+    "title": "Registre horas y ausencias",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Horas y ausencias</strong> y selecciona el <strong>Periodo de pago</strong> y una persona.",
+      "Introduce las horas normales, las horas extra o una ausencia para cada día y elige <strong>Guardar día</strong>. Define las tarifas por hora con <strong>Tarifas por hora y jornada</strong> en el contrato de la persona.",
+      "Revisa los registros y elige <strong>Aprobar horas para la nómina</strong>."
+    ],
+    "after": [
+      "Para registrar tu propio tiempo, abre <strong>Finanzas</strong> › <strong>Mi nómina y mis gastos</strong> › <strong>Horas y ausencias</strong> y elige <strong>Confirmar mis horas</strong> cuando estén completas. La pestaña aparece cuando hay un periodo de pago para ti.",
+      "Un periodo de pago que ya ha usado un proceso de nómina está bloqueado.",
+      "Para cargar horas desde un archivo, elige <strong>Importar horas</strong> y sigue <import>los pasos de importación de abajo</import>. Haz coincidir el número de nómina, la fecha y las horas, y pon a cada columna de horas extra el nombre de la tarifa acordada."
+    ]
+  },
+  "import": {
+    "title": "Importar personas, horas o importes de nómina",
+    "text": [
+      "Pega celdas o elige un archivo CSV, TSV o XLSX de una sola hoja, en UTF-8, con encabezados de columna. Un archivo puede tener hasta 200 filas, 32 columnas y 256 KiB. Guarda antes las fórmulas como valores."
+    ],
+    "steps": [
+      "Para personas y contratos, abre <strong>Personal en nómina</strong> y elige <strong>Importar personal</strong>. Para las cifras de tu proveedor de nóminas, abre un proceso de pago en borrador y elige <strong>Importar importes</strong>.",
+      "Elige el archivo o pega las celdas, después elige <strong>Asignar columnas</strong> y define qué contiene cada columna.",
+      "Elige <strong>Comprobar</strong>, corrige o salta las filas que marque Nessie, y elige <strong>Importar</strong>. En una fila que crea una persona nueva, puedes vincular a un miembro del equipo actual."
+    ],
+    "after": [
+      "<strong>Importaciones anteriores</strong> conserva los archivos originales. Puedes deshacer una importación de personas mientras nada use sus registros. El historial de un proceso enumera sus importaciones de importes y de horas; elige <strong>Deshacer esta importación</strong> mientras las entradas importadas no hayan cambiado y el proceso siga en borrador."
+    ]
+  },
+  "corrections": {
+    "title": "Corregir un error",
+    "text": [
+      "Elige según lo que estaba mal: las condiciones del contrato o las cifras de un proceso terminado."
+    ],
+    "steps": [
+      "Si las condiciones son incorrectas, abre a la persona en <strong>Personal en nómina</strong> y elige <strong>Corregir un error</strong>. Selecciona la versión, introduce los datos correctos e indica un motivo. Nessie enumera los procesos de pago bloqueados que usaron las condiciones anteriores; en un proceso terminado, elige <strong>Preparar corrección</strong>.",
+      "Para cifras incorrectas, abre la nómina terminada, elige <strong>Corregir esta nómina</strong>, indica un motivo y elige <strong>Crear corrección</strong>.",
+      "En el borrador de corrección, introduce solo la diferencia, con un importe negativo para reducir una línea, y después apruébalo y finalízalo como cualquier proceso."
+    ],
+    "after": [
+      "Las nóminas originales se mantienen tal como se emitieron. Elige <strong>Cambió a partir de una fecha</strong> en lugar de <strong>Corregir un error</strong> cuando las condiciones cambiaron y no estaban mal."
+    ]
+  },
+  "payments": {
+    "title": "Registrar quién ha cobrado",
+    "text": [
+      "Paga primero desde tu banco. Nessie no envía dinero."
+    ],
+    "steps": [
+      "Abre la nómina terminada y la pestaña <strong>Pagos</strong>. Elige <strong>Descargar lista de pagos</strong> si la necesitas para tu banco.",
+      "Elige <strong>Marcar como pagado</strong> y desmarca a quienes todavía no has pagado.",
+      "Introduce la fecha, una etiqueta para la cuenta que has usado y una referencia del pago si la tienes, y después elige <strong>Guardar registro de pago</strong>. No escribas números de cuenta completos en estos campos."
+    ],
+    "after": [
+      "Para deshacer un registro, elige <strong>Deshacer el marcado de pago</strong> e indica un motivo. El original se mantiene en el <strong>Historial de pagos</strong>. La fecha de pago usa la zona horaria de los informes del libro de Finanzas, que es UTC hasta que se configure. Los impuestos y seguros que se deben a las autoridades no se registran aquí."
+    ]
+  },
+  "payslips": {
+    "title": "Encuentre sus nóminas",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Mi nómina y mis gastos</strong> › <strong>Nóminas</strong>.",
+      "En <strong>Confirma tu identidad</strong>, elige <strong>Enviar un código</strong> e introduce el código de seis dígitos de tu servicio de inicio de sesión, más el código de tu autenticador si se te pide.",
+      "Abre un periodo de pago para ver la nómina, o elige <strong>Descargar nómina</strong>."
+    ],
+    "after": [
+      "La pestaña aparece cuando tienes nóminas emitidas vinculadas a tu inicio de sesión. El personal de nóminas puede abrir las nóminas de otras personas desde un proceso terminado; las suyas las abre aquí."
+    ]
+  },
+  "myDetails": {
+    "title": "Consulta tus datos de nómina",
+    "steps": [
+      "Abre <strong>Finanzas</strong> › <strong>Mi nómina y mis gastos</strong> › <strong>Mis datos</strong> y confirma tu identidad.",
+      "Para informar de un cambio, elige <strong>Informar de un cambio a nóminas</strong>, selecciona <strong>Nombre en las nóminas</strong>, <strong>Impuestos o seguros</strong> u <strong>Otro cambio</strong>, indica cómo debe quedar y añade una fecha si la conoces, y después elige <strong>Enviar a nóminas</strong>.",
+      "Sigue el resultado en <strong>Solicitudes de cambio</strong>. Puedes <strong>Retirar</strong> una solicitud mientras está en espera."
+    ],
+    "after": [
+      "Solo tu equipo de nóminas puede leer la solicitud. Para cambios de cuenta bancaria o de domicilio, contacta con nóminas por tu canal seguro habitual. El personal de nóminas revisa las solicitudes en <strong>Personal en nómina</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Qué calcula Nessie en cada país",
+    "text": [
+      "Siempre puedes introducir las cifras de tu proveedor de nóminas. Nessie también tiene reglas de cálculo para los 27 países de la UE y el Reino Unido, pero cada una cubre un caso concreto y habitual para 2026 (el ejercicio fiscal 2026–27 en el Reino Unido). Que un país aparezca en la lista no significa que tu empleado encaje en ella.",
+      "Un cálculo necesita un mes natural completo, o una semana completa en Irlanda y el Reino Unido, y un salario base que sea todo el pago bruto en efectivo de ese pago. Varios países también exigen que el día de pago caiga en el mes trabajado. Las reglas del Reino Unido toman el salario ordinario semanal o mensual de las personas que no son directivas, y dejan fuera las pensiones, los préstamos y los pagos irregulares. Las de Alemania cubren Baviera, la clase fiscal I y una aseguradora de salud."
+    ],
+    "steps": [
+      "En la página de la persona, abre <strong>Datos fiscales y de seguros</strong>, responde a las preguntas de su país, indica de dónde salió la información y elige <strong>Guardar datos</strong>.",
+      "En un proceso en borrador, abre la persona y elige <strong>Vista previa del cálculo</strong> en <strong>Calcular nómina</strong>.",
+      "Revisa las cifras y elige <strong>Usar estos importes</strong>. Si Nessie no puede calcular, indica el motivo o enumera lo que falta; introduce a mano las cifras del proveedor."
+    ],
+    "after": [
+      "Revisa las cifras calculadas antes de aprobarlas. Algunas reglas se aplican solo a una parte de 2026. El cálculo no está disponible en un proceso de corrección. Nessie no presenta declaraciones ni paga a las autoridades fiscales."
+    ]
+  },
+  "papers": {
+    "title": "Dar los papeles de trabajo a tu contable",
+    "text": [
+      "Un responsable de nóminas o un contable con permiso de exportación sin restricciones puede usar <strong>Descargar para contabilidad</strong> o <strong>Descargar el ZIP del periodo de nómina</strong> en un proceso terminado. Si la descarga incluye tu propia nómina, primero confirmas tu identidad. Para un mes completo, usa <strong>Descargar documentación de nóminas</strong> en la página de cierre mensual: consulta <ledger>Libro mayor, informes y cierre mensual</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Borrador",
+        "meaning": "El proceso se está preparando y sus cifras pueden cambiar."
+      },
+      {
+        "term": "Aprobado",
+        "meaning": "Un aprobador ha firmado el proceso; espera a que se finalice."
+      },
+      {
+        "term": "Terminada",
+        "meaning": "Las nóminas están emitidas y las cifras bloqueadas."
+      },
+      {
+        "term": "Faltan datos",
+        "meaning": "A la persona le faltan condiciones o importes."
+      },
+      {
+        "term": "Introducido a mano",
+        "meaning": "Una persona escribió las cifras."
+      },
+      {
+        "term": "Calculado por Nessie",
+        "meaning": "Nessie calculó las cifras a partir de las reglas del país."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "La nómina pertenece al equipo seleccionado. Cada equipo tiene sus propios empleadores, personas y procesos.",
+      "Nessie no mueve dinero, no envía declaraciones y no presenta nada ante ninguna autoridad.",
+      "Conservar los registros de nómina durante el tiempo que exige la ley es responsabilidad tuya; pregunta a tu contable cuánto es."
+    ]
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Finans, faturalarınızı ve kredi notlarınızı tutar ve müşterilerin ödediklerini kaydeder. Bir taslak yazarsınız, sabit bir PDF ile bir numara ayırtırsınız, gönderirsiniz, düzenlendiğini onaylarsınız ve sonra her ödemeyi kapsadığı faturalara uygularsınız. Her müşterinin hâlâ ne kadar borçlu olduğu bu kayıtlardan çıkar.",
+      "Finans, zaten hareket etmiş parayı kaydeder. Bir müşteriye ücret kesmez ve bir banka hesabından para almaz."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Finans</strong> › <strong>Faturalar</strong>; görünümler: <strong>Düzenlenenlerin tümü</strong>, <strong>Taslaklar</strong> ve <strong>Düzenlemeye hazır</strong>.",
+      "<strong>Finans</strong> › <strong>Kredi notları</strong> ve <strong>Finans</strong> › <strong>Alınan ödemeler</strong>.",
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Düzenleyen ve numaralandırma</strong>; işletme bilgileriniz ve numara serileriniz için.",
+      "Bir müşterinin borcu için <strong>Clients</strong> › <strong>Finans</strong> altındaki müşteri kaydı."
+    ],
+    "after": [
+      "iPhone, iPad ve Android için Nessie uygulamalarında faturalar, kredi notları ve alınan ödemeler için kendi ekranları vardır."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Finans şartlarını kabul edin ve erişiminizi kontrol edin. <finance>Finans: buradan başlayın</finance> ikisini de açıklar.",
+      "Fatura kestiğiniz her şirketi, şahıs işletmesini ya da diğer işletmeyi bir <finance>işletme birimi</finance> olarak ekleyin.",
+      "Ekibin <crm>müşteri kayıtlarını</crm> kurun. Bir fatura, bu kayıtlardan bir müşteriye kesilir."
+    ]
+  },
+  "issuer": {
+    "title": "Düzenleyeni, logoyu ve numara serilerini kurun",
+    "text": [
+      "Her işletme birimi kendi işletme bilgilerini, logosunu, düzenini, banka bilgilerini, numara serilerini, taslaklarını ve düzenlenmiş faturalarını tutar. Bir birimin kurulumunu açmak için Finans genel bakışında ya da <strong>Finans ayarları</strong> › <strong>İşletme birimleri</strong> altında <strong>Fatura ayarları</strong>’nı seçin."
+    ],
+    "steps": [
+      "<strong>Yönetici</strong> › <strong>Finans ayarları</strong> › <strong>Düzenleyen ve numaralandırma</strong>’yı açın. Ekibin birden fazla işletmesi varsa, kurmak istediğiniz işletmeyi <strong>İşletme birimi</strong> altından seçin.",
+      "Henüz hiçbir şey kaydedilmemişse, birimin kaydından başlamak için <strong>İşletme biriminden doldur</strong>’u seçebilirsiniz.",
+      "<strong>İşletme bilgileri</strong> altında yasal adı, yasal biçimi, adresi, kayıtları ve belgelerinizde görünmesi gereken iletişim ve kayıt bilgilerini girin.",
+      "<strong>Vergi ve kurallar</strong> altında ülkeyi kontrol edin, para birimini seçin ve KDV kaydını geçerli olduğu tarihlerle birlikte girin. Yalnızca gösterebileceğiniz tarihleri girin. Bilinmeyen bir bitiş tarihi ile hiç bitiş tarihi olmaması farklı yanıtlardır.",
+      "<strong>Görünüm ve logo</strong> altında en fazla 2 MiB, kenarları 16 ile 4.096 piksel arasında bir PNG ya da JPEG logo yükleyin. Yerini ve boyutunu, <strong>Fatura şablonu</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> ya da <strong>Executive</strong>), kâğıt boyutunu, vurgu rengini, fatura dilini ve gösterilecek sütunları seçin.",
+      "<strong>Banka ve ödeme bilgileri</strong> altında hesabı, ödeme talimatlarını, varsayılan vade günlerini ve varsayılan ödeme koşullarını girin.",
+      "Düzeni kontrol etmek için <strong>Örnek PDF indir</strong>’i, sonra <strong>Düzenleyen bilgilerini kaydet</strong>’i seçin.",
+      "<strong>Numaralandırma</strong> altında belge türünü, A’dan Z’ye, 0’dan 9’a, / ya da - karakterlerinden oluşan bir önek ve kullanılmamış ilk numarayı seçin. <strong>Numara serisi oluştur</strong>’u seçin. Faturalar ve kredi notları ayrı serilere ihtiyaç duyar."
+    ],
+    "after": [
+      "Eksik bilgileri kaydedebilirsiniz, ancak bunları kaydetmek bir belge düzenlemenize izin vermez. Logo ve düzendeki değişiklikler, sonradan düzenlenen faturalara uygulanır. Zaten düzenlenmiş belgeler olduğu gibi kalır. Numaralar asla iki kez kullanılmaz.",
+      "Bu bilgileri düzenlemek ve bir seri oluşturmak ayrı izin gerektirir. Bir ekip yöneticisine <strong>Finans ayarları</strong> › <strong>Erişim</strong> hakkında sorun."
+    ]
+  },
+  "countryRules": {
+    "title": "Ülke kurallarının kapsadıkları",
+    "text": [
+      "Düzenleyen ülke, işletme birimini izler. Nessie, 27 AB ülkesi ve Birleşik Krallık için fatura kuralları içerir. Bir belgenin düzenlenme ve tedarik tarihleri 2026 ya da 2027 içinde olmalıdır; 2026 olarak işaretlenmiş iki eski Birleşik Krallık ya da Çek kural setinden birini kullanıyorsanız 2026 içinde olmalıdır. Bir ülke seçtiğinizde, <strong>Vergi ve kurallar</strong> altındaki bir kart, o ülkenin para birimini, standart ve indirimli KDV oranlarını, KDV numarası biçimini, şirket sicilini, kayıtların ne kadar süreyle saklanması gerektiğini ve 2026 elektronik fatura durumunu gösterir."
+    ],
+    "items": [
+      "Kurallar; standart, indirimli, sıfır oranlı ve muaf faturaları, KDV kaydı olmayan bir işletmenin faturalarını, AB işletmeleri arasında ters ücretlendirmeyi, KDV kapsamı dışındaki ihracatı ve yabancı para birimli bir faturada yerel KDV çevrimini kapsar.",
+      "<strong>(desteklenmiyor)</strong> olarak işaretlenmiş seçenekler; örneğin nakit esasına göre muhasebe, sabit oran, marj düzenleri, KDV grupları, öz faturalandırma ve Kuzey İrlanda, bir belge düzenlemek için kullanılamaz.",
+      "Birleşik Krallık: standart oranlı KDV, ayrıca tarihli bir vergi noktası politikası ve kanıt gerektirir. Bu sayfa böyle bir politikanın kayıtlı olup olmadığını gösterir ve onu ekleyemez. Olmadan standart oranlı bir Birleşik Krallık faturası düzenleyemezsiniz.",
+      "Çek Cumhuriyeti: işlemden ve muhasebe kaydından sorumlu kişilerin her biri, bir belge düzenlenmeden önce kendi beyanını kaydeder.",
+      "Bir ülke yapılandırılmış elektronik fatura gerektiriyorsa kart bunu belirtir. Orada bir PDF’e güvenmeden önce bunu kontrol edin."
+    ]
+  },
+  "drafts": {
+    "title": "Bir fatura taslağı yazın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Faturalar</strong>’ı açın ve <strong>Yeni fatura</strong>’yı seçin. Aynı düğme Finans genel bakışında da vardır. Düzenleyen varsayılanları para birimini, düzenleme tarihini, vade tarihini ve ödeme koşullarını doldurabilir.",
+      "<strong>Taraflar</strong> altında <strong>Faturalanacak kişiyi seç</strong>’i seçin. Başka biri ödüyorsa bir ödeyen, PDF’i e-posta ile göndereceksiniz ise bir teslimat kişisi ekleyin. Teslimat kişisinin bir e-posta adresi olmalıdır.",
+      "Belgede görünecek ad için adı girin ya da <strong>Mevcut adı bu taslağa kopyala</strong>’yı seçin.",
+      "<strong>Belge</strong> altında para birimini, planlanan düzenleme ve vade tarihlerini, ödeme koşullarını ve düzenleyen bilgilerini kontrol edin.",
+      "<strong>Kalemler</strong> altında <strong>Satır ekle</strong>’yi seçin. Her satıra bir açıklama, miktar, birim fiyat, indirim (yoksa 0) ve vergi hesaplaması verin: <strong>Vergi hesaplaması yok</strong>, <strong>Vergi nete eklenir</strong> ya da <strong>Vergi fiyata dahildir</strong>.",
+      "Taslağa destekleyici bir dosya eklemek için <strong>Bağlı kanıt</strong>’ı açın, okuyabildiğiniz mevcut bir dosyayı seçin, önizleyin ve <strong>Bu dosyayı bağla</strong>’yı seçin."
+    ],
+    "after": [
+      "Kaydet düğmesi yoktur. Gerekli tüm alanlar geçerli olduğunda değişiklikler kaydedilir; taslağın üstündeki mesaj kaydedilip kaydedilmediğini söyler. Önceki bir kaydın sonucu bilinmiyorsa <strong>Kayıt durumunu denetle</strong>’yi seçin. Başka biri farklı bir sürüm kaydettiyse <strong>Kaydedilmiş sürümden devam et</strong>’i seçin ve hâlâ istediğiniz değişiklikleri aşağıda tutulanlardan geri kopyalayın.",
+      "Taslak bir fatura ya da borç oluşturmaz. Silmek için <strong>İşlemler</strong>’den <strong>Taslağı sil</strong>’i seçin. Silinen bir taslak geri getirilemez.",
+      "Ajanlar ve bağlı programlar, sizin kontrol etmeniz için Finans işleri hazırlayabilir. Bkz. <financeAgents>Xero, CFO ajanı ve finans onayları</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Numaralı bir fatura hazırlayın ve düzenlemeyi onaylayın",
+    "steps": [
+      "Kaydedilmiş taslağı açın ve <strong>Kaydedilmiş faturayı gözden geçir</strong>’i seçin. Alıcı, sunum, vergi ve tarihler hakkındaki soruları yanıtlayın ve numara serisini seçin. <strong>Bu bilgileri denetle</strong>’yi seçin.",
+      "<strong>Numaralı belgeyi hazırla</strong>’yı seçin. Bu, numarayı ayırır ve gözden geçirdiğiniz ayrıntıları sabitler. Fatura henüz düzenlenmiş değildir.",
+      "<strong>Numaralı hazırlığı aç</strong>’ı seçin ya da daha sonra <strong>Düzenlemeye hazır</strong> altında bulun. <strong>Sabit PDF indir</strong>’i seçin.",
+      "PDF’i gönderin ya da üzerinde yazan düzenleme tarihinde (UTC) müşteriye erişim verin. Aşağıda anlatıldığı gibi Nessie’den e-posta ile de gönderebilirsiniz.",
+      "Başka bir yolla gönderdiyseniz <strong>Özgün kanıtı bağla</strong>’yı seçin ve bu ekipte bir bilete eklenmiş bir JSON beyanını seçin. Beyan, alıcının tam PDF’i ne zaman ve nasıl aldığını ya da ona ne zaman erişebildiğini kaydeder. Doldurulacak biçimi <strong>Boş kanıt şablonunu indir</strong> ile alabilirsiniz. Sonra <strong>Bu kanıtı kaydet</strong>’i seçin.",
+      "Beyan gerektiren bir Çek belgesi için sorumlu her kişi <strong>Beyanımı indir</strong>’i kullanır, JSON dosyasını bir ekip biletine ekler ve kendi kabulünü kaydeder.",
+      "<strong>Düzenlemeyi tamamla</strong>’yı, sonra <strong>Düzenlemeyi onayla</strong>’yı seçin. Sonucu kontrol etmek için <strong>Düzenlenmiş belgeyi aç</strong>’ı kullanın."
+    ],
+    "after": [
+      "Finans faturayı yalnızca siz onayladıktan sonra düzenlenmiş sayar. Onaylamak hiçbir şey göndermez. Düzenleme, düzenleme tarihinde kayıtlı bir iletim ya da alıcı erişimi gerektirir; bu yüzden PDF’i o gün göndermeyi planlayın.",
+      "Düzenlenmiş bir fatura <strong>Düzenlenenlerin tümü</strong> altında görünür. Tutarları, itirazlarını ve <strong>PDF indir</strong>’i görmek için açın."
+    ]
+  },
+  "email": {
+    "title": "PDF'i e-postayla gönderin",
+    "text": [
+      "<strong>Mail</strong> içinde ekiple paylaşılan bir posta kutusuna ihtiyacınız var. Taslakta e-posta adresi olan bir teslimat kişisi bulunmalı ve PDF üzerindeki düzenleme tarihi bugün olmalıdır (UTC)."
+    ],
+    "steps": [
+      "Numaralı hazırlık bölümünde sabitlenmiş PDF'i indirin, ardından <strong>PDF'i e-postayla gönder</strong> seçeneğini seçin.",
+      "Bir ekip posta kutusu seçin ve alıcıyı, konuyu, ekteki dosyayı ve iletiyi kontrol edin.",
+      "<strong>E-postayı gözden geçir</strong> seçeneğini, ardından <strong>E-postayı gönder</strong> seçeneğini seçin.",
+      "Posta sunucusu e-postayı kabul etti ama Finans henüz kaydetmediyse <strong>Gönderimi kaydet</strong> seçeneğini seçin. Sonra hazırlığa dönün ve düzenlemeyi onaylayın."
+    ],
+    "after": [
+      "Sonuç belirsizse, başka bir kopya göndermeden önce <strong>Gönderim durumunu kontrol et</strong> seçeneğini seçin. Posta sunucusu e-postayı zaten kabul etmiş olabilir."
+    ]
+  },
+  "credits": {
+    "title": "Bir faturayı kredilendirin veya iptal edin",
+    "text": [
+      "Düzenlenmiş bir fatura kredi notuyla düzeltilir. Bir faturayı iptal etmek için kalan tutarının tamamını kredilendirin. Özgün fatura ve yapılan ödemeler geçmişte kalır."
+    ],
+    "steps": [
+      "Düzenlenmiş faturayı açın ve <strong>Kredi notunu gözden geçir</strong> seçeneğini seçin.",
+      "Nedeni yazın, azalttığınız satırları seçin ve her indirim tutarını girin. <strong>Bu bilgileri denetle</strong> seçeneğini seçin.",
+      "<strong>Numaralı belge hazırla</strong> seçeneğini seçin, ardından belgeyi bir fatura gibi indirin, gönderin ve sonlandırın.",
+      "<strong>Finans</strong> › <strong>Kredi notları</strong> bölümünden düzenlenmiş kredi notunu açın. Krediyi kullanmak için <strong>Bir faturaya tahsis et</strong> seçeneğini, zaten geri verdiğiniz para için ise <strong>Gözlemlenen iadeyi kaydet</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Kredi notu düzenlemek, krediyi uygulamak ve para iade etmek ayrı adımlardır. Tahsis edilmemiş kredi bir faturayı ödemez ve bir iade kaydı hiçbir parayı göndermez."
+    ]
+  },
+  "payments": {
+    "title": "Ödeme kaydedin ve faturalara uygulayın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Alınan ödemeler</strong> bölümünü açın ve <strong>Alınan parayı kaydet</strong> seçeneğini seçin.",
+      "Parayı borçlu olan asıl borçluyu, yani müşteriyi seçin. Ödemeyi başka biri yaptıysa, gerçekte kimin ödediğini girin.",
+      "Tutarı, para birimini ve işlem tarihini girin. <strong>Kanıt seç</strong> seçeneğini seçin, banka ekstresindeki ya da kasa makbuzundaki referansı yazın ve <strong>Bu referansı kullan</strong> seçeneğini seçin.",
+      "<strong>Kaydı gözden geçir</strong> seçeneğini, ardından <strong>Kaydı onayla</strong> seçeneğini seçin.",
+      "Ödemeyi açın ve <strong>Bir faturaya tahsis et</strong> seçeneğini seçin. Faturayı seçin, paranın tamamını ya da bir kısmını ve tarihi girin, ardından gözden geçirip onaylayın. Bu tahsisin ne kadarının itiraz konusu olduğunu biliyorsanız girin. Bilmiyorsanız alanı boş bırakın."
+    ],
+    "after": [
+      "Hiçbir tahsis otomatik yapılmaz. Tahsis edilmeyen para kullanılabilir kalır ve yalnızca aynı borçlu, düzenleyen ve para birimindeki faturalara uygulanabilir.",
+      "Bir tahsisi düzeltmek için <strong>Tüm tahsisi geri al</strong> seçeneğini seçin, nedenini yazın ve yeniden tahsis edin. Kullanılmayan tutardan zaten geri gönderdiğiniz parayı kaydetmek için <strong>Gözlemlenen iadeyi kaydet</strong> seçeneğini seçin.",
+      "Nessie bir kaydın sonucunu doğrulayamazsa, yeniden denemeden önce <strong>Özgün sonucu kontrol et</strong> seçeneğini seçin. Böylece hiçbir şey iki kez kaydedilmez."
+    ]
+  },
+  "disputes": {
+    "title": "İtirazı kaydedin ve çözün",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Faturalar</strong> bölümünden düzenlenmiş faturayı açın ve <strong>İtiraz kaydet</strong> seçeneğini seçin.",
+      "İtiraz edilen tutarları satır bazında, geçerlilik tarihini, nedenini ve e-posta ya da telefon görüşmesi gibi nerede bildirildiğini girin.",
+      "Konu kapandığında <strong>İtirazı çöz</strong> seçeneğini seçin ve tarihi, nedeni ve kaynağı kaydedin."
+    ]
+  },
+  "balance": {
+    "title": "Müşteri bakiyesini kontrol edin",
+    "text": [
+      "<strong>Clients</strong> bölümünde müşteriyi açın ve <strong>Finans</strong> seçeneğini seçin.",
+      "<strong>Fatura bakiyesi</strong>, düzenlenmiş faturalarda hâlâ ödenmesi gereken tutardır. <strong>Net durum</strong>, aynı borçlu için kaydedilmiş ve henüz uygulanmamış ödemeleri ve kredileri düşer. Negatif net durum, müşterinin alacaklı olduğu anlamına gelir. Her para birimi ayrı bir satırda gösterilir. Gerekli kayıtların tamamı mevcut değilse Nessie net durumun kullanılamadığını belirtir.",
+      "Örneğin, açık 120 £ tutarında bir fatura ve henüz uygulanmamış 50 £ tutarında bir ödeme, 120 £ fatura bakiyesi ve 70 £ net durum verir."
+    ]
+  },
+  "schedule": {
+    "title": "Neyin ödenmesi gerektiğini ve gecikenleri görün",
+    "text": [
+      "Finans genel görünümünde ve bir müşterinin Finans görünümünde yer alan <strong>Sözleşmeye bağlı vadeler</strong>, faturalarınızda kararlaştırılan tarihlere göre neyin borç olduğunu gruplar. Kaydedilmiş vade tarihlerini, tahsisleri ve itirazları kullanır. Tutarlar <strong>Gecikmiş</strong>, <strong>İtirazlı</strong> veya <strong>Vade tarihi yok</strong> olarak işaretlenir.",
+      "Vade tarihi geçmiş, itiraz edilmemiş bir tutar, kayıtlar bakiyenin itirazlı ve itirazsız kısımlara ayrılmasının tek bir yolunu gösteriyorsa gecikmiş sayılır. Birden fazla ayrım mümkünse ayrım çözülmemiş kalır."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Taslak",
+        "meaning": "Yazmakta olduğunuz bir fatura. Numarası yoktur ve bir borç doğmaz."
+      },
+      {
+        "term": "Düzenleme bekliyor",
+        "meaning": "Numara ayrılmıştır ve PDF sabitlenmiştir, ancak düzenleme henüz kaydedilmemiştir."
+      },
+      {
+        "term": "Düzenlendi",
+        "meaning": "Finans belgeyi düzenlendi olarak kaydetmiştir."
+      },
+      {
+        "term": "Ödenmemiş",
+        "meaning": "Faturaya tahsis edilen ödemeler ve krediler düşüldükten sonra faturada kalan tutar."
+      },
+      {
+        "term": "Tahsis edilebilir veya iade edilebilir",
+        "meaning": "Henüz uygulanmamış ya da geri verilmemiş olan ödeme veya kredinin kısmı."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Finans, ödeme bağlantıları oluşturmaz ve ödeme hatırlatmaları göndermez.",
+      "Bakiyeler yalnızca Nessie'de kaydedilenleri kapsar. Başka yerde tutulan defterler ve kimsenin kaydetmediği ödemeler dahil değildir.",
+      "Liste sayfası kayıtların bir sayfasıdır, bu nedenle onu toplam olarak okumayın.",
+      "Finans, yalnızca seçili ekibin ve erişiminizin izin verdiği kayıtları gösterir. Her iş biriminin kayıtları ayrı tutulur."
+    ]
+  }
+}

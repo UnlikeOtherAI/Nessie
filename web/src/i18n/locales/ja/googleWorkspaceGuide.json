@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "Googleアカウントを接続すると、話しかけているエージェントが、あなたとして Gmail、Google Calendar、Meet、連絡先、Drive、Docs、Sheets、Slides を使えるようになります。たとえば、メールを探して返信の下書きを作る、空いている時間を確認する、Driveのファイルを読む、スプレッドシートに行を追加する、といったことです。権限はご自身で1つずつ選べます。メールを送ることや、文書やスプレッドシートを変更することは、あなたの承認を待ちます。"
+    ]
+  },
+  "where": {
+    "title": "場所",
+    "items": [
+      "<strong>あなたの設定</strong> → <strong>Google</strong>：アカウントを接続し、エージェントにしてよいことを選び、各アカウントを開きます。",
+      "<strong>Apps</strong> → <strong>Gmail</strong>、<strong>Google Calendar</strong>、<strong>Google Meet</strong>、<strong>Google Drive</strong>、<strong>Google Docs</strong>、<strong>Google Sheets</strong>、<strong>Google Slides</strong> のいずれか → <strong>接続</strong>、次に<strong>Manage Google services</strong>。同じページが開きます。",
+      "会話の中で、エージェントに必要なアカウントや、あなたがまだ与えていない権限が必要になると、<strong>Googleアカウントが必要</strong>または<strong>権限が必要</strong>という見出しのカードが表示されます。そこから<strong>Googleを接続</strong>または<strong>Manage Google services</strong>を選んで、そのページへ進みます。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "Googleのサインインは、お使いのNessieで設定されている必要があります。ページにGoogleが利用できないと表示される場合は、運用している人に尋ねてください。",
+      "ご自身のGoogleアカウントを使ってください。Google Workspaceの組織では、管理者が、ご自身が与えられる権限を制限している場合があります。",
+      "<strong>Not available yet</strong>と表示された権限は、お使いのNessieでまだ有効になっていません。誰かが許可する前に、運用している人が有効にする必要があります。Drive、Docs、Sheets、Slidesは初期状態では有効になっていません。",
+      "パーソナルアシスタントは、権限を与えるとすぐにGoogleを使えます。ほかのエージェントも、そのページの<strong>アクセス</strong>で、Googleのツールをオンにする必要があります。"
+    ]
+  },
+  "connect": {
+    "title": "アカウントを接続する",
+    "steps": [
+      "<strong>あなたの設定</strong> → <strong>Google</strong>を開きます。すでにアカウントが表示されていて、別のアカウントを追加したい場合は、<strong>Googleを接続</strong>を選びます。",
+      "すべての権限は、最初はオンになっています。不要なものはオフにします。",
+      "<strong>Grant selected permissions</strong>を選びます。利用できるすべての権限を許可する場合は、<strong>Grant all permissions</strong>を選びます。",
+      "Googleの同意画面で承認します。Nessieに戻り、アカウントが表示されます。"
+    ],
+    "after": [
+      "後でアクセスを変更するには、アカウントを開きます。<strong>権限</strong>の下で、<strong>Grant</strong>を選ぶとGoogleに権限を求め、<strong>Block</strong>を選ぶと、接続を切らずにNessieでその権限をオフにできます。"
+    ]
+  },
+  "gmailAgents": {
+    "title": "どのエージェントがあなたのGmailを使えるかを選ぶ",
+    "text": [
+      "Gmailには、権限とは別に、独自のエージェントの一覧があります。パーソナルアシスタントは、接続したときに許可されます。"
+    ],
+    "steps": [
+      "<strong>あなたの設定</strong> → <strong>Google</strong>を開き、アカウントを開きます。",
+      "<strong>アクセスできるエージェント</strong>の下で、このメールボックスを使ってよいエージェントをそれぞれオンにします。エージェントにもGmailのツールをオンにする必要があります。"
+    ],
+    "after": [
+      "Calendar、Meet、連絡先、Drive、Docs、Sheets、Slidesには一覧がありません。Googleのツールがオンになっているエージェントは、あなたとの会話でそれらを使えます。"
+    ]
+  },
+  "products": {
+    "title": "製品ごとに、エージェントができること",
+    "items": [
+      "<strong>Gmail</strong>：メールを検索し、メッセージ、スレッド、添付ファイルを読みます。添付ファイルをNessieに保存し、下書きを書いて修正します。承認されたら送信し、ラベルを付け、アーカイブし、既読にし、スレッドをゴミ箱に移動します。",
+      "<strong>Google Calendar</strong>：カレンダーの一覧を見て、予定を読み、空いている時間を確認し、予定を作成、変更、取り消します。招待に返答します。",
+      "<strong>Google Meet</strong>：通話用またはカレンダーの予定用のMeetリンクを作ります。<calls>通話</calls>を参照してください。",
+      "<strong>連絡先</strong>：あなたが言及した名前を、ご自身の連絡先と組織のディレクトリから探して、メールアドレスを取得します。",
+      "<strong>Google Drive</strong>：ファイルを検索し、詳細を見て、本文を読み、ファイルのコピーをNessieに保存します。Driveの内容は、変更、移動、共有、削除されません。",
+      "<strong>Google Docs</strong>：文書を読み、新しく作り、文章を追加します。",
+      "<strong>Google Sheets</strong>：セルとタブを読み、行を追加し、範囲内の値を置き換えます。",
+      "<strong>Google Slides</strong>：プレゼンテーションの本文とスピーカーノートを読みます。"
+    ],
+    "after": [
+      "<strong>Read your email</strong>の権限を与えている場合は、Nessieの中でご自身のGmailを読むこともできます。アカウントのページで<strong>Open mail</strong>を選んでください。"
+    ]
+  },
+  "approvals": {
+    "title": "あなたの承認を待つもの",
+    "items": [
+      "メールを送ることは、必ずあなたの承認を待ちます。この設定をオフにする項目はありません。",
+      "書類の作成、書類への文章の追加、行の追加、セルの置き換えは、それぞれあなたの承認を待ちます。カードには正確な文章またはセルが表示され、承認するとその内容がそのまま書き込まれます。",
+      "参加者のいるカレンダーの予定を作成すること、予定の参加者リストを変更すること、予定を取り消すことは、あなたの承認を待ちます。",
+      "参加者のいない予定、参加者リストに触れない予定の変更、招待への返答は、承認を待ちません。ただし、Googleが参加者に変更を知らせる場合があります。",
+      "メールの下書きや整理、Meetリンクの作成、ファイルのNessieへの保存は、承認を待ちません。"
+    ],
+    "after": [
+      "エージェントに、確認せずにカレンダーの変更を行わせたい場合は、アカウントを開き、<strong>カレンダーの支援</strong> → <strong>エージェントにカレンダーの操作を任せる…</strong>を使います。<strong>頼まれたらいつでも、確認せずに実行</strong>、または<strong>書いたメモの範囲内で判断する</strong>を選び、判断してよいことを書きます。対象はご自身が頼んだ依頼だけで、スケジュールや自動化、メールの送信は含まれません。"
+    ]
+  },
+  "words": {
+    "title": "表示される状態の意味",
+    "terms": [
+      {
+        "term": "許可済み",
+        "meaning": "Googleが許可しており、エージェントが使えます。"
+      },
+      {
+        "term": "ここでブロック",
+        "meaning": "Googleは許可していますが、Nessieでオフにされています。Googleは権限を1つずつ取り消せないので、Googleからも削除するにはアカウントを切断します。"
+      },
+      {
+        "term": "Googleで拒否",
+        "meaning": "Nessieがその権限を求めましたが、Googleの画面で許可しませんでした。<strong>もう一度尋ねる</strong>を選んでください。"
+      },
+      {
+        "term": "まだ利用できません",
+        "meaning": "お使いのNessieを運用している人が有効にしていないため、許可できません。"
+      },
+      {
+        "term": "Needs reauthorization",
+        "meaning": "Googleが保存されたサインインを受け付けなくなりました。もう一度サインインしてください。"
+      }
+    ]
+  },
+  "recovery": {
+    "title": "アクセスを戻す、またはGoogleアカウントを変更する",
+    "items": [
+      "アカウントに<strong>Needs reauthorization</strong>と表示される場合は、アカウントを開き、<strong>ステータスとデータ</strong>の下で<strong>Googleに再度サインインする</strong>を選びます。",
+      "<strong>ここでブロック</strong>と表示された権限は、別のGoogleサインインの後もブロックされたままです。エージェントに再び使わせるには、<strong>ブロックを解除</strong>を選びます。",
+      "別のアカウントを追加するには、<strong>あなたの設定</strong> → <strong>Google</strong>を開き、<strong>Googleを接続</strong>を選びます。複数ある場合は、エージェントに尋ねられたら、どのアドレスを使うかを伝えてください。",
+      "Nessieにアカウントを使わせないようにするには、アカウントを開き、<strong>ステータスとデータ</strong>の下で<strong>切断</strong>を選びます。<strong>インポートしたデータを削除（Delete imported data）</strong>は別の操作で、取り込んだデータを削除します。"
+    ]
+  },
+  "good": {
+    "title": "知っておくと役立つこと",
+    "items": [
+      "エージェントが見られるのは、Googleアカウントで開けるものだけです。エージェントは、あなたが頼んだときや、あなた自身が設定したスケジュールに従って使います。読んだ内容が表示されるのはあなただけです。",
+      "接続はあなたのものであり、接続したチームの中でだけ有効です。別のチームでは、もう一度接続してください。",
+      "エージェントは、20 MBまでのファイルを本文のテキストとして読みます。それより大きいファイルや画像の場合は、詳細情報だけを扱います。Nessieに保存したコピーは25 MBまで、保存したメールの添付ファイルも25 MBまでです。",
+      "スプレッドシートへの1回の変更は、500行、2,000セル、20,000文字までに制限されます。文書への1回の追加は、20,000文字までに制限されます。",
+      "チケットを扱っているエージェントは、あなたのDrive、Docs、Sheets、Slidesを使えません。"
+    ]
+  }
+}

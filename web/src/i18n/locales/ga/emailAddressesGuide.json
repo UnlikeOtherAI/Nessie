@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Socraigh na seoltaí ríomhphoist a scríobhann do ghnó uathu, mar shampla seoladh díolacháin nó tacaíochta, roghnaigh cé na gníomhairí a fhéadfaidh iad a úsáid, agus tabhair sínithe cuideachta don ríomhphost amach."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong> liostálann do chuntais cheangailte féin agus, d’úinéirí agus riarthóirí na heagraíochta, seoltaí roinnte na foirne roghnaithe. Brúigh seoladh chun a leathanach a oscailt.",
+      "Liostálann cluaisín <strong>Sínithe ríomhphoist</strong> ar an leathanach céanna na sínithe. Taispeántar é d’úinéirí agus riarthóirí na heagraíochta agus do dhaoine a bhainistíonn sínithe na foirne.",
+      "Tá do shonraí sínithe féin agus do rogha faoi <strong>Do shocruithe</strong> › <strong>Próifíl</strong>.",
+      "Chun freagairt do chustaiméirí ó sheoladh, cuir le Custaimeirí é. Féach <channels>Cainéil custaiméirí</channels>. Chun do phost féin a léamh, féach <inbox>Bosca isteach ríomhphoist</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Ceangail do sheoladh féin",
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong> agus brúigh <strong>Ceangail ríomhphost pearsanta</strong>.",
+      "Cuir isteach do sheoladh ríomhphoist agus brúigh <strong>Lean ar aghaidh</strong>. Féachann Nessie ar shocruithe an fhreastalaí agus iarrann sé an méid a theastaíonn uaidh chun logáil isteach."
+    ],
+    "after": [
+      "Fanann seoladh pearsanta príobháideach mura roinneann tú é lena fhoireann."
+    ]
+  },
+  "team": {
+    "title": "Cuir seoladh foirne leis",
+    "text": [
+      "Ní mór duit a bheith ina úinéir nó ina riarthóir eagraíochta, agus an fhoireann roghnaithe."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong> agus brúigh <strong>Cuir seoladh leis</strong>.",
+      "Cuir isteach an seoladh, brúigh <strong>Lean ar aghaidh</strong> agus logáil isteach mar a iarrtar ort.",
+      "Faoi <strong>Cé na gníomhairí a fhéadfaidh é a úsáid?</strong>, cas air na gníomhairí a fhéadfaidh oibriú ann, agus brúigh <strong>Lean ar aghaidh</strong>. Teastaíonn d’fhaomhadh roimh gach ríomhphost a sheolann gníomhaire uaidh.",
+      "Faoi <strong>An bhfreagraíonn tú custaiméirí as?</strong>, brúigh <strong>Cuir le Custaimeirí</strong> chun é a chur i mbosca isteach roinnte na foirne, nó <strong>Ní anois</strong>."
+    ],
+    "after": [
+      "Nuair a bheidh an seoladh ceangailte, coinníonn an dialóg a dhúnadh é. Is féidir leat an dá cheist a fhreagairt ar ball, ar leathanach an tseoladh agus i Custaimeirí.",
+      "Tosaíonn seoladh ó bhosca isteach Custaimeirí as. Cas air le <strong>Gníomhachtaigh seoladh</strong> ar leathanach an chainéil."
+    ]
+  },
+  "share": {
+    "title": "Roinn seoladh le do fhoireann",
+    "text": [
+      "Chun seoladh a nasc tú féin a thabhairt do do fhoireann, oscail a leathanach agus brúigh <strong>Roinn le</strong> agus ainm d’fhoirne. Oibríonn an roinnt ach ar bhealach amháin. <share>Roinn cainéal le do fhoireann</share> míníonn cad a fhaigheann an fhoireann agus cad a fhanann príobháideach."
+    ]
+  },
+  "page": {
+    "title": "Bainistigh seoladh",
+    "text": [
+      "Taispeánann leathanach seoladh a stádas agus, ag brath ar an gcuntas, na codanna seo:"
+    ],
+    "items": [
+      "<strong>Gníomhartha ar ríomhphost isteach</strong>: cé na gníomhairí a léann ríomhphost nua, faoi <strong>Léitheoirí an bhosca isteach</strong>.",
+      "Na socruithe sínithe don seoladh seo.",
+      "Na gníomhairí a bhfuil rochtain acu air.",
+      "Cá n-úsáidtear an seoladh.",
+      "Rialuithe chun bosca poist a chur in eagar nó a dhícheangal, do na daoine a bhfuil cead acu iad a úsáid."
+    ]
+  },
+  "signature": {
+    "title": "Scríobh sínithe na cuideachta",
+    "text": [
+      "Tá sínithe réamhshocraithe amháin ag an eagraíocht. Scríobhann úinéirí agus riarthóirí na heagraíochta é. Sroicheann athrú gach seoladh a úsáideann é, ón gcéad ríomhphost eile a sheoltar."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong> › <strong>Sínithe ríomhphoist</strong>.",
+      "Faoi <strong>Tosaigh ó dhearadh</strong>, roghnaigh <strong>Simplí</strong>, <strong>Lógó ar chlé</strong>, <strong>Le meirge</strong> nó <strong>Dlúth</strong>. Tugann <strong>Athraigh an dearadh</strong> an rogha arís.",
+      "Scríobh an míreanna dúnta. Úsáid <strong>Cuir réimse isteach</strong> le haghaidh sonraí a bhfuil difear eatarthu ó dhuine go duine.",
+      "Cuir lógó, meirge, naisc, dath aiceanta, scoilt nó clóscríbhinn bheag leis. Is féidir le pictiúr a bheith suas le 500 KB.",
+      "Seiceáil an réamhamharc, cas <strong>Úsáid ar gach seoladh ríomhphoist</strong> ar nó as, agus brúigh <strong>Sábháil an sínithe</strong>."
+    ],
+    "after": [
+      "Faoin lasc, deir Nessie ar cé mhéad seoladh a bhfuil an sínithe air."
+    ]
+  },
+  "fields": {
+    "title": "Socraigh cad iad na sonraí a líonann daoine isteach",
+    "text": [
+      "Faoi <strong>Réimsí sínithe</strong> ar an gcluaisín céanna, cuir réimse mar uimhir ghutháin le <strong>Cuir réimse leis</strong>. Tá <strong>Post</strong> agus <strong>Guthán</strong> ann chun tosú. Ainmnigh an réimse mar an cheist a freagróidh daoine.",
+      "Líonann Nessie <code>{EMAIL}</code> leis an seoladh a seoltar an ríomhphost uaidh. Scríobhann gach duine na réimsí eile faoi <strong>Do shocruithe</strong> › <strong>Próifíl</strong>. Fágtar ar lár líne a bhfuil a réimsí go léir folamh.",
+      "Faoi láthair, fágtar <code>{FULL_NAME}</code> folamh nuair a shíníonn duine a ríomhphost féin in eagraíocht a logálann isteach trí logáil isteach aonair, mar sin cuir réimse de do chuid féin leis don ainm."
+    ],
+    "after": [
+      "Nuair a bhaintear réimse, scriostar freagraí gach duine air freisin. Ní féidir é seo a chur ar ais."
+    ]
+  },
+  "library": {
+    "title": "Coinnigh níos mó ná sínithe amháin",
+    "text": [
+      "Liostálann liosta <strong>Sínithe ríomhphoist</strong> ag barr an chluaisín <strong>Réamhshocrú na cuideachta</strong>, <strong>Sínithe na heagraíochta</strong> agus <strong>Sínithe na foirne</strong>. Roghnaigh <strong>Cuir sínithe leis</strong> faoin ngrúpa is mian leat, ainmnigh é agus sábháil é. Nuair a scriosann tú ceann, téann na daoine a d’úsáid é ar ais go réamhshocrú na cuideachta."
+    ]
+  },
+  "mine": {
+    "title": "Roghnaigh do shíniú féin",
+    "steps": [
+      "Oscail <strong>Do shocruithe</strong> › <strong>Próifíl</strong> agus faigh an chuid sínithe.",
+      "Faoi <strong>Mo shíniú don fhoireann seo</strong>, roghnaigh sínithe. Taispeántar é seo nuair a bhíonn sínithe eile ann chomh maith le réamhshocrú na cuideachta.",
+      "Líon isteach <strong>Do shonraí</strong> agus brúigh <strong>Sábháil sonraí</strong>."
+    ],
+    "after": [
+      "Nuair a scríobhann tú ríomhphost, cinneann an rialú <strong>Sínithe na cuideachta</strong> an gcuireann an ríomhphost sin an sínithe leis."
+    ]
+  },
+  "address": {
+    "title": "Socraigh sínithe seoladh amháin",
+    "text": [
+      "Ar leathanach an tseoladh, cas <strong>Úsáid sínithe na cuideachta</strong> ar nó as. Téann <strong>Lean socrú na cuideachta</strong> ar ais go rogha na cuideachta.",
+      "Faoi <strong>Nuair a fhreagraíonn gníomhaire ar a thoil féin</strong>, roghnaigh <strong>Sínigh mar dhuine</strong> agus roghnaigh <strong>Cé na sonraí teagmhála</strong>, nó <strong>Sínigh mar an gníomhaire</strong> agus scríobh an <strong>Líne faoi ainm an ghníomhaire</strong>."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Ní féidir ach le húinéirí agus riarthóirí na heagraíochta seoltaí foirne a chur leis.",
+      "Baineann seoladh foirne leis an bhfoireann a roghnaigh tú nuair a cuireadh leis é. Ní thaispeántar é i bhfoirne eile.",
+      "Ní athraíonn athrú ar shínithe ar ríomhphost atá seolta cheana."
+    ]
+  }
+}

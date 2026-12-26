@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Nastavili boste ekipo izmišljenega oblikovalskega studia Juniper Studio. Na koncu ima vaša ekipa svoje ime in sliko, dva sodelavca sta povabljena, eden od njiju je skrbnik, vaš profil pa prikazuje vašo fotografijo in ime, ki ga agenti uporabljajo za vas."
+    ],
+    "items": [
+      "Račun Nessie Cloud, ki je lastnik organizacije, na primer tisti, s katerim ste se pravkar prijavili. Glejte <signUp>Začnite z Nessie Cloud</signUp>.",
+      "E-poštna naslova dveh sodelavcev.",
+      "Kvadratna slika za ekipo in vaša fotografija, v datotekah PNG ali JPEG. Slika ekipe mora biti 1 MB ali manjša."
+    ]
+  },
+  "name": {
+    "title": "1. Poimenujte ekipo",
+    "text": [
+      "Vaše ime in slika povesta sodelavcem, v kateri ekipi so se pridružili. Spremenita ju lahko samo lastniki in skrbniki organizacije."
+    ],
+    "steps": [
+      "V levem stolpcu izberite <strong>Admin</strong>, nato <strong>Osebe</strong>. Pod <strong>Osebe in organizacija</strong> izberite <strong>Ekipe</strong> in pritisnite svojo ekipo. Odpre se zavihek <strong>Splošno</strong>.",
+      "V <strong>Ime ekipe</strong> vpišite <strong>Juniper Studio</strong> in pritisnite Enter. Stran pravi <strong>Shranjeno</strong>.",
+      "Pod <strong>Avatar ekipe</strong> pritisnite <strong>Naloži sliko</strong> in izberite sliko ekipe. Nova slika se prikaže ob gumbu."
+    ],
+    "after": [
+      "Preklopnik ekipe zdaj kaže Juniper Studio in njegovo sliko."
+    ]
+  },
+  "invite": {
+    "title": "2. Povabite dva sodelavca",
+    "text": [
+      "Pred povabilom nastavite, kaj lahko novi člani odprejo. Člani lahko vedno uporabljajo Dokumente in Kanale."
+    ],
+    "steps": [
+      "Izberite <strong>Admin</strong>, nato <strong>Osebe</strong>. Na zavihku <strong>Člani</strong> odprite <strong>Privzete nastavitve razdelkov ekipe</strong> in nastavite <strong>Dev</strong> na <strong>Zavrni</strong>, ker nihče v studiu ne piše programske opreme. Druge razdelke pustite, kakor so.",
+      "Pritisnite <strong>Povabi osebe</strong> in izberite <strong>Povabi po e-pošti</strong>. V <strong>E-pošta</strong> vpišite <strong>sam@example.com</strong>, pri čemer uporabite pravi naslov svojega sodelavca, nato v <strong>Ime (neobvezno)</strong> vpišite <strong>Sam</strong> in pritisnite <strong>Pošlji povabilo</strong>. Sporočilo pravi <strong>Povabilo poslano</strong>.",
+      "Drugega sodelavca povabite enako, z njegovim naslovom in imenom <strong>Priya</strong>.",
+      "Odprite zavihek <strong>Čakajoča povabila</strong>. Obe povabili sta navedeni, dokler ju sodelavca ne sprejmeta po e-pošti."
+    ]
+  },
+  "admin": {
+    "title": "3. Enega sodelavca naredite za skrbnika",
+    "text": [
+      "Ljudje, ki jih povabite, se pridružijo kot člani. Sam vam bo pomagal voditi ekipo, zato postane skrbnik. To storite, ko Sam sprejme povabilo."
+    ],
+    "steps": [
+      "Na zavihku <strong>Člani</strong> pritisnite Sam.",
+      "Pod <strong>Vloga</strong> izberite <strong>Admin</strong>. Sprememba se shrani takoj, ko jo izberete."
+    ],
+    "after": [
+      "Samova vrstica na <strong>Člani</strong> zdaj kaže <strong>Admin</strong>. Priya ostaja <strong>Član</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Nastavite svoj profil",
+    "steps": [
+      "Odprite meni svojega računa in izberite <strong>Vaše nastavitve</strong>, nato <strong>Profil</strong>, če ni že odprt.",
+      "Pod svojo fotografijo pritisnite <strong>Zamenjaj fotografijo</strong> (če je ni, piše <strong>Naloži fotografijo</strong>), izberite datoteko, jo postavite in pritisnite <strong>Shrani fotografijo</strong>. Vaša nova fotografija se prikaže.",
+      "Pod <strong>Kako ste prikazani</strong> v <strong>Ime ali oblika nagovora</strong> vpišite, kako naj vas agenti kličejo, na primer <strong>Alex</strong>, in pritisnite <strong>Shrani</strong>. Stran pravi <strong>Shranjeno.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Preklopnik ekipe kaže <strong>Juniper Studio</strong> z vašo sliko. <strong>Admin</strong> → <strong>Osebe</strong> vas navaja, Sama in Priyo pa, ko sprejmeta povabilo."
+    ],
+    "items": [
+      "Povabilo ni bilo poslano, ker Nessie zahteva plačilo ali pravi, da so vsa mesta zasedena: glejte <seats>Mesta in povabila</seats>.",
+      "Povabilo kaže <strong>Čaka na odobritev skrbnika organizacije.</strong>: najprej ga mora odobriti vaš ponudnik prijave. Glejte <approval>Povabila, ki čakajo na odobritev</approval>."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<firstChannel>Začnite kanal, se pogovarjajte, odgovorite v niti in pokličite</firstChannel>.",
+      "<roles>Izberite pravo raven dostopa</roles> pojasni vsako vlogo in nastavitev razdelka.",
+      "<teams>Ekipe in vaša organizacija</teams> zajema ime organizacije, logotip, barve in več ekip.",
+      "<yourSettings>Vaše nastavitve</yourSettings> zajemajo obvestila, videz in povezane račune."
+    ]
+  }
+}

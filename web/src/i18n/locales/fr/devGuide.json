@@ -8,7 +8,7 @@
     "items": [
       "Dans Dev, ouvrez Travail puis Flux de travail. Partez d’un modèle ou d’un canevas vierge. Touchez une étape pour la modifier. Enregistrez le brouillon puis publiez une version. Modifiez le plan du ticket dans ses dépendances.",
       "Ouvrez <strong>Dev</strong> dans la barre latérale principale, sous <strong>Projets</strong>. Il s’ouvre sur <strong>Travail</strong>.",
-      "Le menu de Dev a trois pages, <strong>Travail</strong>, <strong>Machines</strong> et <strong>Échecs CI</strong>, puis <strong>Vous attend</strong> et <strong>Tickets en cours</strong> avec une ligne par ticket. Vos sessions T3 Code figurent ensuite sous <strong>Sessions T3</strong> ; appuyez dessus pour ouvrir ou fermer la liste.",
+      "Le menu de Dev compte six pages, <strong>Travail</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Échecs CI</strong>, <strong>DeepTest</strong> et <strong>Préférences de modèles</strong>, puis <strong>Vous attend</strong> et <strong>Tickets en cours</strong>, avec une ligne par ticket. Vos sessions T3 Code se trouvent sous <strong>Sessions T3</strong>, après elles ; appuyez dessus pour ouvrir ou fermer la liste.",
       "Sur un téléphone, Dev s’ouvre sur son menu. Choisissez-y <strong>Travail</strong> ou un ticket.",
       "La page d’une machine s’ouvre depuis sa ligne dans <strong>Machines</strong>. Elle comporte les onglets <strong>Surveillance</strong>, <strong>Sessions des ordinateurs</strong> et <strong>Disponibilité</strong>, avec <strong>Mettre tout le travail en pause</strong> en haut. <strong>Surveillance</strong> affiche sous forme de graphique l’utilisation du processeur et de la carte graphique au cours des 60 dernières secondes ; dans les applications pour téléphone et tablette, touchez le graphique pour lire un instant précis."
     ]
@@ -89,7 +89,7 @@
       "<strong>Vos ordinateurs :</strong> votre propre travail passe avant. Ils ne prennent des tickets d’équipe que si vous les prêtez.",
       "<strong>Partagés avec vous :</strong> les ordinateurs d’autres personnes que vous pouvez utiliser."
     ],
-    "columns": "Une icône verte indique que l’ordinateur est en ligne. Chaque ligne indique combien de <strong>Sessions de programmation</strong> tournent sur le nombre autorisé par la machine (<strong>4 sur 6 utilisés</strong>) et, en dessous, <strong>Accepte du travail</strong> ou pourquoi non ; si des <strong>Builds</strong> peuvent s’exécuter ; et sa <strong>Charge</strong>, processeur et mémoire. La charge est relevée tant que la page est ouverte ; <strong>Aucune mesure</strong> signifie que la machine n’a rien transmis depuis 30 secondes, souvent parce qu’elle est hors ligne. Choisissez <strong>Charge en direct</strong> pour les mesures en direct de toutes les machines.",
+    "columns": "Une icône verte signifie que l’ordinateur est en ligne. Chaque ligne indique combien de <strong>Sessions de programmation</strong> tournent sur le nombre que la machine autorise (<strong>4 sur 6 utilisés</strong>) et, dessous, <strong>Accepte du travail</strong> ou la raison pour laquelle elle n’en accepte pas ; si les <strong>Builds</strong> peuvent tourner ; et sa <strong>Charge</strong>, son CPU et sa mémoire. La charge est relevée pendant que la page est ouverte ; <strong>Aucune mesure</strong> signifie que la machine n’a pas répondu depuis 30 secondes, souvent parce qu’elle est hors ligne. Choisissez <strong>Charge en direct</strong> pour les mesures en direct de chaque machine, ou <strong>Builds</strong> pour les builds de l’équipe.",
     "t3": "La section <strong>T3 Code</strong>, en bas, liste les connexions T3 Code que Dev utilise, si chacune est à l’état <strong>Connecté</strong>, et l’ordinateur sur lequel elle s’exécute (<strong>S’exécute sur</strong>).",
     "figure": {
       "alt": "La page Machines de Dev : machines d’équipe, vos ordinateurs et ordinateurs partagés avec vous, chacun avec ses sessions de programmation en cours, ses builds et sa charge, puis les connexions T3 Code.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev dans les applications mobiles",
-    "intro": "Dans les applications mobiles, ouvrez <strong>Plus</strong> et choisissez <strong>Dev</strong>. Il s’ouvre sur son menu (<strong>Travail</strong>, <strong>Machines</strong> et <strong>Échecs CI</strong>, puis les tickets qui vous attendent et les tickets en cours), et vous pouvez tirer vers le bas sur n’importe quel écran pour le relire.",
+    "intro": "Dans les applications de téléphone, ouvrez <strong>Plus</strong> et choisissez <strong>Dev</strong>. Elle s’ouvre sur son menu (<strong>Travail</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Échecs CI</strong>, <strong>DeepTest</strong> et <strong>Préférences de modèles</strong>, puis les tickets qui vous attendent et les tickets en cours), et vous pouvez tirer vers le bas sur n’importe quel écran pour la relire.",
     "items": [
       "<strong>Travail</strong> : passez de <strong>En cours</strong> à <strong>Terminés</strong> et ouvrez un ticket.",
       "Un ticket : lisez son étape, ses sessions de programmation et <strong>Ce qui s’est passé</strong>, et choisissez la plateforme ou la machine sous <strong>Où il s’exécute</strong>. Quand une session vous attend, appuyez sur <strong>Répondre dans T3 Code</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Ouvrez <strong>Dev → DeepTest</strong> pour lire un exemple de rapport et essayer la vérification d’identité et l’accord avec des données fictives.",
-    "access": "Ouvrez ensuite <strong>Accès</strong> pour voir l’accord d’exemple et l’état simulé de votre vérification. La liste des personnes apparaît lorsqu’un projet de sécurité figure dans cet onglet."
+    "preview": "Ouvrez <strong>Dev → DeepTest</strong> pour faire examiner le code d’un dépôt à la recherche de failles de sécurité. Avant votre premier examen, vous vérifiez votre identité et votre organisation signe l’accord DeepTest.",
+    "access": "<deepTest>Lancer une revue de sécurité d’un dépôt</deepTest> explique chaque étape, comment lire les résultats et qui peut les voir."
+  },
+  "dashboard": {
+    "title": "Suivre la charge d’un ordinateur et les quotas des comptes",
+    "steps": [
+      "Ouvrez <strong>Dev → Machines</strong> et choisissez <strong>Charge en direct</strong> pour toutes les machines, ou ouvrez une machine et choisissez <strong>Surveillance</strong>.",
+      "Choisissez une présentation : <strong>Jauges</strong>, <strong>Barres</strong> ou <strong>Historique</strong>. Votre choix est mémorisé sur l’appareil.",
+      "Lisez <strong>CPU</strong>, <strong>GPU</strong>, <strong>Mémoire</strong>, <strong>Disque</strong> et <strong>VRAM</strong>, avec l’historique des 60 dernières secondes. <strong>Processus les plus actifs</strong> montre ce qui utilise la machine ; le tableau complet se trouve sur la page propre de la machine.",
+      "Lisez <strong>Quotas des comptes</strong> pour les limites d’abonnement des applications de programmation connectées sur vos ordinateurs, dont Claude Code, Codex, Kimi, le site Grok, Grok Build, Cursor, Antigravity et OpenCode Go. Le quota hebdomadaire s’affiche en premier, avec la date de son renouvellement."
+    ],
+    "terms": [
+      {
+        "term": "En direct",
+        "meaning": "Les mesures arrivent."
+      },
+      {
+        "term": "Connexion…",
+        "meaning": "Nessie est en train de récupérer les mesures."
+      },
+      {
+        "term": "Ne répond pas",
+        "meaning": "L’ordinateur ne répond pas."
+      },
+      {
+        "term": "En attente des mesures système",
+        "meaning": "L’ordinateur est connecté mais n’a pas encore envoyé de mesures."
+      },
+      {
+        "term": "Dernière mesure",
+        "meaning": "Les chiffres sont anciens. Ils viennent du dernier rapport reçu."
+      },
+      {
+        "term": "Impossible de charger les mesures",
+        "meaning": "Nessie n’a pas pu récupérer les mesures."
+      }
+    ],
+    "after": [
+      "Seule la personne qui a connecté un ordinateur peut voir ses quotas de comptes. Un compte connecté sur plusieurs ordinateurs est affiché une seule fois et n’est pas additionné. Les mesures ne sont collectées que pendant que quelqu’un les regarde. Pour les limites du site Grok, ouvrez l’application SysMon sur cet ordinateur et connectez-vous à Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Comprendre ce que fait un build",
+    "text": [
+      "Chaque build affiche <strong>Durée</strong>, <strong>Réservé</strong>, <strong>Étapes</strong> et <strong>Dernière activité</strong>, avec l’un de ces mots. <strong>Demander à l’assistant</strong> ouvre une conversation avec votre assistant personnel au sujet du build et la laisse en cours."
+    ],
+    "terms": [
+      {
+        "term": "En attente",
+        "meaning": "Le build n’a pas encore démarré."
+      },
+      {
+        "term": "Impossible de démarrer",
+        "meaning": "Chaque obstacle signalé pour lui est permanent, donc attendre ne servira à rien."
+      },
+      {
+        "term": "En cours",
+        "meaning": "Le build travaille."
+      },
+      {
+        "term": "Silencieux",
+        "meaning": "Le build tourne et n’a rien affiché depuis un certain temps."
+      },
+      {
+        "term": "Semble bloqué",
+        "meaning": "Builderella ne signale aucune sortie, et depuis au moins une minute le processeur et la mémoire ont à peine changé."
+      },
+      {
+        "term": "Utilisation inconnue",
+        "meaning": "Aucune mesure ne montre ce que le build utilise."
+      },
+      {
+        "term": "Au-delà de sa part",
+        "meaning": "Le build utilise plus que ce qui lui était réservé. Les limites sont indicatives, donc les builds peuvent faire cela."
+      },
+      {
+        "term": "Aucun rapport",
+        "meaning": "La machine qui l’exécute a cessé de répondre. Le build peut encore tourner."
+      },
+      {
+        "term": "Arrêt en cours",
+        "meaning": "Nessie attend que Builderella confirme le nettoyage et la libération de ce que le build occupait."
+      },
+      {
+        "term": "Arrêté",
+        "meaning": "Le build a été arrêté."
+      },
+      {
+        "term": "Terminée",
+        "meaning": "Le build est terminé."
+      },
+      {
+        "term": "Vérification du nettoyage",
+        "meaning": "Le build est terminé et son nettoyage est en cours de vérification."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Arrêter un build ou quitter un build partagé",
+    "text": [
+      "Les boutons n’apparaissent que lorsque vous contrôlez le build."
+    ],
+    "steps": [
+      "Ouvrez le build.",
+      "Choisissez <strong>Arrêter la compilation</strong> pour un build en cours, <strong>Retirer de la file</strong> pour un build en attente, ou <strong>Quitter la compilation partagée</strong> pour un build que d’autres attendent aussi.",
+      "Lisez la confirmation. Pour un build déjà démarré, cochez <strong>Je comprends que le travail peut encore progresser.</strong>",
+      "Confirmez, ou choisissez <strong>Laisser tourner</strong> si vous changez d’avis."
+    ],
+    "after": [
+      "Les ressources restent réservées jusqu’à la confirmation du nettoyage. Quitter un build partagé peut le laisser tourner : d’autres personnes peuvent encore l’utiliser, et Builderella ne l’arrête que si vous étiez le dernier. Si Nessie indique que l’arrêt n’est pas confirmé, vérifiez Builderella avant de réessayer."
+    ]
+  },
+  "failingCi": {
+    "title": "Suivre les contrôles en échec sur vos dépôts",
+    "text": [
+      "<strong>Échecs CI</strong> liste les pull requests dont les contrôles échouent dans les dépôts que vous choisissez. La page les lit grâce à la connexion GitHub de l’équipe, et non grâce à vos ordinateurs."
+    ],
+    "steps": [
+      "Ouvrez <strong>Dev → Échecs CI</strong>. Si GitHub n’est pas connecté, choisissez <strong>Gérer la connexion GitHub</strong>.",
+      "Choisissez <strong>Choose repositories</strong>, trouvez chaque dépôt avec <strong>Rechercher des dépôts GitHub</strong>, sélectionnez-le et choisissez <strong>Terminé</strong>. Seuls les dépôts sélectionnés sont vérifiés.",
+      "Réglez <strong>Pull requests par dépôt</strong> (3 pour commencer, de 1 à 20).",
+      "Choisissez <strong>Trier par</strong> : <strong>Mises à jour récentes en premier</strong>, <strong>Mises à jour anciennes en premier</strong> ou <strong>Nom du dépôt</strong>.",
+      "Choisissez <strong>Actualiser</strong> pour relire les contrôles."
+    ],
+    "after": [
+      "Le choix des dépôts, la limite et l’ordre de tri sont enregistrés sur l’appareil que vous utilisez. Si certains résultats n’ont pas pu être lus, la page indique que la liste est peut-être incomplète et ne les signale pas comme réussis."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Autoriser T3 à tourner sur un ordinateur, et importer l’historique T3",
+    "text": [
+      "Ces étapes concernent les ordinateurs Windows, depuis l’onglet <strong>Sessions</strong> d’un ordinateur. Les demandes viennent de Nessie Computer sur cette machine : rien n’apparaît tant qu’elle n’en propose pas."
+    ],
+    "steps": [
+      "Ouvrez l’ordinateur, choisissez <strong>Sessions</strong> puis <strong>Autorisation d’exécution T3</strong>.",
+      "Sous <strong>Autoriser T3 sur cet ordinateur</strong>, choisissez <strong>Examiner la demande</strong> sur une demande disponible.",
+      "Confirmez la demande dans la boîte de dialogue protégée de Nessie Computer sur l’ordinateur, puis actualisez la page.",
+      "Saisissez le code de connexion et choisissez <strong>Approuver pour cette équipe</strong>. L’autorisation dure jusqu’à 24 heures. <strong>Révoquer l’autorisation</strong> y met fin, sans annuler le travail déjà exécuté.",
+      "Pour reprendre d’anciennes sessions T3, le propriétaire de l’ordinateur choisit <strong>Importer l’historique T3</strong>, puis <strong>Demander l’autorisation</strong> pour une source que l’ordinateur propose, puis <strong>Examiner l’autorisation</strong> et approuve avec le code de connexion. Ensuite, envoyez la demande <strong>Importer l’historique T3 conservé</strong> et confirmez-la dans Nessie Computer."
+    ],
+    "after": [
+      "Si la page indique qu’aucune demande actuelle n’est disponible, ouvrez Nessie Computer sur l’ordinateur et vérifiez que son service protégé est connecté. Si elle indique que l’ordinateur n’a proposé aucune source T3 conservée, il n’y a pas d’historique à importer. Révoquer une autorisation d’import n’efface pas l’historique déjà copié."
+    ]
   }
 }

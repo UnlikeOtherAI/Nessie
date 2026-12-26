@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Što ćete učiniti",
+    "text": [
+      "Isplanirat ćete proljetni jelovnik kafića na ploči: projekt, ploču, tri zadatka i jedan od tih zadataka koji će obaviti agent."
+    ],
+    "items": [
+      "Morate biti vlasnik ili administrator organizacije (pogledajte <roles>Razine pristupa</roles>), jer samo oni mogu agentu dati alate za zadatke i pravilo koje ga pokreće.",
+      "Potreban vam je privatni agent čiji ste vlasnik, s odabranim modelom. Pogledajte <firstAgent>Stvorite svog prvog agenta</firstAgent> i, za razliku između privatnog i zajedničkog, <sharing>Tko ga može koristiti i tko ga može mijenjati</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Napravite projekt i njegovu ploču",
+    "steps": [
+      "Pod <strong>Projekti</strong> odaberite <strong>Novi projekt</strong>. Otvara se dijaloški okvir <strong>Stvorite projekt</strong>.",
+      "Upišite <strong>Proljetni jelovnik</strong> pod <strong>Naziv</strong> i odaberite <strong>Stvori projekt</strong>. Projekt se otvara s jednom ločom na njemu, <strong>Glavna ploča</strong>.",
+      "Na popisu <strong>Projekti</strong>, pod <strong>Proljetni jelovnik</strong>, odaberite <strong>Nova ploča</strong>, gumb plus pored <strong>Ploče</strong>. Otvara se dijaloški okvir <strong>Nova ploča</strong>.",
+      "Upišite <strong>Lansiranje jelovnika</strong> pod <strong>Naziv</strong>, ostavite <strong>Počni sa zadanim stupcima</strong> i odaberite <strong>Stvori ploču</strong>. Nova ploča se otvara sa stupcima <strong>Za napraviti</strong>, <strong>U tijeku</strong>, <strong>Pregled</strong> i <strong>Gotovo</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Dodajte tri zadatka i premjestite jedan",
+    "steps": [
+      "Na <strong>Lansiranje jelovnika</strong> odaberite <strong>Novi zadatak</strong>, upišite <strong>Predloži tri proljetna jela</strong> u <strong>Naslov</strong> i odaberite <strong>Stvori zadatak</strong>. Zadatak se pojavljuje u <strong>Za napraviti</strong>.",
+      "Dodajte još dva na isti način, s naslovima <strong>Odredi cijene novih jela</strong> i <strong>Ispiši kartice jelovnika</strong>. <strong>Za napraviti</strong> sada sadrži tri kartice.",
+      "Povucite karticu <strong>Odredi cijene novih jela</strong> u <strong>U tijeku</strong>. Ostaje tamo, a njezin status je sada onaj tog stupca."
+    ],
+    "after": [
+      "Pogledajte <columns>Stupci</columns> za značenje svakog stupca."
+    ]
+  },
+  "agent": {
+    "title": "3. Postavite agenta da radi zadatke",
+    "text": [
+      "Agent ne počinje raditi na zadatku dok nema alate za njih i pravilo koje kaže da počne."
+    ],
+    "steps": [
+      "Otvorite <strong>Administracija</strong> → <strong>Agenti</strong> → <strong>Moji</strong>, odaberite svog agenta, zatim <strong>Napredno</strong> → <strong>Pristup</strong>. Pod <strong>Alati i aplikacije</strong>, u <strong>Projekti i zadaci</strong>, uključite <strong>Čitaj zadatak</strong>, <strong>Komentiraj zadatak</strong> i <strong>Premjesti zadatak</strong>. Svaka sklopka se sprema čim je pritisnete.",
+      "Odaberite karticu <strong>Okidači</strong>, zatim <strong>Dodajte okidač sami</strong>. U <strong>Naziv okidača</strong> upišite <strong>Proljetni jelovnik zadaci</strong> i odaberite vrstu okidača <strong>Promjena zadatka</strong>. Obrazac prikazuje postavke zadatka.",
+      "Odaberite <strong>Proljetni jelovnik</strong> pod <strong>Radni projekt</strong> i <strong>Lansiranje jelovnika</strong> pod <strong>Ploča</strong>. U <strong>Upute za tijek rada</strong> napišite: <em>Pročitaj zadatak. Dodaj komentar s tri ideje za proljetna jela, jedna po retku. Zatim premjesti zadatak u Pregled.</em> Odaberite <strong>Stvori okidač</strong>. Okidač se navodi na kartici <strong>Okidači</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Predajte zadatak agentu",
+    "steps": [
+      "Vratite se na <strong>Projekti</strong> → <strong>Proljetni jelovnik</strong> → <strong>Lansiranje jelovnika</strong> i otvorite <strong>Predloži tri proljetna jela</strong>. Pod <strong>Izvršitelj</strong> odaberite svog agenta. Izbor se odmah sprema i pokreće rad.",
+      "U istom zadatku odaberite <strong>Otvori nit rada</strong>. Vidite agenta kako radi, a on tamo objavljuje svoj napredak."
+    ],
+    "after": [
+      "Kartica <strong>Rad je započet</strong> pojavljuje se i u vašem razgovoru s agentom, pod <strong>U tijeku</strong>. Pogledajte <started>Kad agent počne raditi na vašem zadatku</started>."
+    ]
+  },
+  "check": {
+    "title": "Provjerite da je uspjelo",
+    "text": [
+      "Zadatak ima novi komentar s tri ideje za jela, a njegova kartica je u <strong>Pregled</strong>. Ako nije:"
+    ],
+    "items": [
+      "Zadatak kaže <strong>Za ovaj zadatak nije postavljen okidač.</strong> Pravilo nedostaje ili navodi drugu ploču. Provjerite <strong>Radni projekt</strong> i <strong>Ploču</strong> na okidaču, zatim ponovno odaberite agenta pod <strong>Izvršitelj</strong>. Pogledajte <trigger>Pokrenite rad iz zadatka</trigger>.",
+      "Agent je radio, ali nije dodao komentar niti premjestio karticu. Provjerite tri sklopke alata u koraku 3; pogledajte <access>Odaberite što smije koristiti</access>."
+    ]
+  },
+  "next": {
+    "title": "Što dalje",
+    "items": [
+      "<trigger>Pokrenite rad iz zadatka</trigger>: pokrenite rad kad zadatak uđe u stupac i odaberite što ga završava.",
+      "<projectCreate>Stvorite projekt</projectCreate>: vidljivost, članovi i postavke.",
+      "<knowledge>Stavite svoje dokumente tamo gdje ih tim i agenti mogu koristiti</knowledge>.",
+      "<coding>Neka agent napiše kod za zadatak</coding>."
+    ]
+  }
+}

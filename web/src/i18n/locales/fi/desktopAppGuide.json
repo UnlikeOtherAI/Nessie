@@ -1,0 +1,179 @@
+{
+  "title": "Käytä Nessie Desktopia Macilla tai Windows-tietokoneella",
+  "summary": "Asenna Nessie-työpöytäsovellus, katso, mitä se lisää selaimeen verrattuna, ja päivitä, ota käyttöön tai poista se.",
+  "navLabel": "Työpöytäsovellus",
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Nessie Desktop on Nessie omassa ikkunassaan tietokoneellasi. Kirjaudut samaan tiimiin ja näet samat keskustelut, agentit, dokumentit ja taulut kuin selaimessa.",
+      "Se lisää muutamia asioita, joita selainvälilehti ei osaa, ja sen avulla agentit voivat työskennellä sillä tietokoneella, johon se on asennettu."
+    ]
+  },
+  "adds": {
+    "title": "Mitä se lisää selaimeen verrattuna",
+    "items": [
+      "<nessie>Nessie Computer tulee mukana</nessie>, joten sinun ei tarvitse ladata mitään muuta yhdistääksesi tämän tietokoneen.",
+      "<strong>Avaa selain tällä laitteella</strong> tilivalikossa avaa <browser>tietokoneesi selaimen, jota agentit voivat käyttää</browser>.",
+      "<dictation>Nessie Dictation</dictation> muuttaa englanninkielisen puheen tekstiksi tietokoneellasi.",
+      "Dokumentit <documents>avautuvat omiin ikkunoihinsa</documents>.",
+      "Macilla sillä on omat <menus>valikkopalkin komennot</menus> ja <alerts>ilmoitukset</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Hae sovellus <download>lataussivulta</download>. Se on tehty:"
+    ],
+    "items": [
+      "Apple-piirisirulla varustetuille Maceille, joissa on macOS 15 tai uudempi.",
+      "64-bittisille Windows-tietokoneille."
+    ],
+    "after": [
+      "Intel-Maceille tai Linuxille ei ole työpöytäsovellusta. Nessie toimii niillä selaimessa."
+    ]
+  },
+  "mac": {
+    "title": "Asenna Mac-tietokoneelle",
+    "steps": [
+      "Lataa Nessie Macille <download>lataussivulta</download>.",
+      "Avaa lataamasi tiedosto ja vedä Nessie Sovellukset-kansioon.",
+      "Avaa Nessie kohdasta Sovellukset ja kirjaudu sisään. Kirjautuminen avautuu tavalliseen selaimeesi ja palaa sovellukseen."
+    ],
+    "after": [
+      "Jos suljit selaimen tai muutit mielesi, valitse sovelluksesta <strong>Peruuta kirjautuminen</strong> ja aloita uudelleen."
+    ]
+  },
+  "windows": {
+    "title": "Asenna Windowsiin",
+    "steps": [
+      "Lataa Nessie Windowsille <download>lataussivulta</download>.",
+      "Suorita lataamasi tiedosto. Se asentaa Nessien omalle Windows-tilillesi, eikä se tarvitse järjestelmänvalvojan oikeuksia.",
+      "Avaa Nessie ja kirjaudu sisään. Kirjautuminen avautuu tavalliseen selaimeesi ja palaa sovellukseen."
+    ]
+  },
+  "menus": {
+    "title": "Valikkopalkin komennot Macilla",
+    "text": [
+      "Näytön yläreunan valikoissa ovat nämä komennot:"
+    ],
+    "items": [
+      "<strong>Työkalut</strong>, <strong>Nessie</strong>-valikon sisällä: <strong>Dictation</strong> ja <strong>Avaa selain</strong>.",
+      "<strong>Ikkuna</strong>: <strong>Avaa selain</strong>.",
+      "<strong>Mail</strong>: <strong>Uusi sähköposti</strong>, <strong>Vastaa</strong>, <strong>Vastaa kaikille</strong>, <strong>Eteenpäin</strong>, <strong>Arkistoi</strong>, <strong>Merkitse lukemattomaksi</strong> ja <strong>Liputa</strong>, kukin pikanäppäin näkyvissään. Ne toimivat, kun Nessien pääikkuna on edessä."
+    ],
+    "after": [
+      "Nessie Desktopilla ei ole omaa kuvaketta Windowsin kellon lähellä eikä Macin valikkopalkin oikeassa reunassa olevien kuvakkeiden joukossa. Siellä oleva kuvake, jossa on plus-merkki, kuuluu <setup>Nessie Computeriin</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Yhdistä tämä tietokone agenteillesi",
+    "text": [
+      "Agenteilla ei ole omaa tietokonetta. Nessie Desktop sisältää tarvittavat osat, joilla ne voivat käyttää sinun tietokonettasi. Sinä päätät, mitkä tiimit ja henkilöt voivat käyttää sitä. Vaiheet eroavat Macilla ja Windowsissa."
+    ]
+  },
+  "companionMac": {
+    "title": "Macilla",
+    "steps": [
+      "Avaa Nessie Desktopissa <strong>Tietokoneet</strong> ja valitse <strong>Lisää tietokone</strong>.",
+      "Valitse <strong>Kyllä, se on asennettu</strong> ja sitten <strong>Lisätäänkö tämä kone? Avaa Nessie Computer</strong>.",
+      "Valitse Nessie Computerissa <strong>Lisää toinen tiimi</strong>. Se näyttää kahdeksannumeroisen koodin.",
+      "Paina <strong>Kopioi</strong>, liitä koodi Nessieen ja seuraa ohjeita, jotta voit <strong>Yhdistää</strong>."
+    ],
+    "after": [
+      "Nessie Computerissa valitset kansiot, ohjelmat ja verkkosivut, joita agentit saavat käyttää. Katso <setup>tiimin yhdistäminen</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Windowsissa",
+    "steps": [
+      "Avaa Nessie Desktopissa <strong>Tietokoneet</strong> ja valitse <strong>Lisää tietokone</strong>.",
+      "Valitse <strong>Yhdistä tämä tietokone</strong>.",
+      "Valitse kansio, jonka agentit saavat lukea.",
+      "Kun Nessie ilmoittaa <strong>Tietokone yhdistetty</strong>, valitse <strong>Jatka</strong> ja päätä, ketkä muut voivat käyttää sitä."
+    ],
+    "after": [
+      "Tällä tavalla yhdistetty tietokone toimii vain, kun Nessie Desktop on käynnissä. Kun suljet ja avaat sovelluksen uudelleen, avaa tietokone kohdasta <strong>Tietokoneet</strong>, valitse <strong>Käynnistä tai pysäytä Nessie Computer tällä laitteella</strong> ja sitten <strong>Käynnistä tietokone</strong>.",
+      "Jos haluat tietokoneen pysyvän käytettävissä tai sallia ohjelmat ja lisää kansioita, asenna <setup>Nessie Computer</setup> ja yhdistä se sen sijaan."
+    ]
+  },
+  "browser": {
+    "title": "Avaa selain, jota agentit voivat käyttää",
+    "steps": [
+      "Valitse kuvasi avataksesi tilivalikon.",
+      "Valitse <strong>Avaa selain tällä laitteella</strong>."
+    ],
+    "after": [
+      "<browser>Selaimet</browser> kertoo, miten agentille valitaan selain ja mitä sillä voi tehdä."
+    ]
+  },
+  "dictation": {
+    "title": "Sanele tällä tietokoneella",
+    "text": [
+      "Avaa tilivalikko ja valitse <strong>Nessie Dictation</strong>. Macilla voit valita myös <strong>Dictation</strong>-kohdan <strong>Työkalut</strong>-valikosta <strong>Nessie</strong>-valikossa. Asetukset, pikanäppäimet ja tietosuoja ovat kohdassa <dictation>sanelu tietokoneellasi</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Dokumentit omissa ikkunoissaan",
+    "text": [
+      "Kun avaat dokumentin dokumenttiselaimesta, se aukeaa erilliseen ikkunaan, jotta voit pitää sen keskustelun tai taulun vieressä. Kansiot avautuvat edelleen pääikkunaan. Selaimessa dokumentti avautuu sen sijaan luettelon viereen."
+    ]
+  },
+  "alerts": {
+    "title": "Ilmoitukset Macilla",
+    "steps": [
+      "Avaa Nessie Desktopissa <strong>Asetuksesi</strong> ja sitten <strong>Ilmoitukset</strong>.",
+      "Ota käyttöön <strong>Push käytössä</strong> ja salli pyyntö macOS:ssä.",
+      "Jos mitään ei tule, tarkista, että Nessie on sallittu Macin <strong>Järjestelmäasetukset</strong> → <strong>Ilmoitukset</strong> -kohdassa."
+    ],
+    "after": [
+      "Nessie-kuvakkeen numero Dockissa laskee lukemattomat viestit, sinulle osoitetut tehtävät ja julkaistun tiedon. Ilmoitukset ja numero eivät päivity enää, kun lopetat sovelluksen."
+    ]
+  },
+  "updates": {
+    "title": "Pidä se ajan tasalla",
+    "text": [
+      "Nessie-muutokset tulevat sovellukseen samalla tavalla kuin selaimeen: kun sovellus latautuu uudelleen.",
+      "Sovelluksella on myös omat versionsa. Kun se löytää uudemman, se kysyy <strong>Päivitetäänkö Nessie?</strong> Valitse <strong>Päivitä nyt</strong>, <strong>Muistuta huomenna</strong> tai <strong>Ohita tämä versio</strong>. Päivitys käynnistää sovelluksen uudelleen.",
+      "Voit myös ladata uusimman version <download>lataussivulta</download> ja asentaa sen vanhan päälle. MSI-tiedostolla asennettu sovellus ei päivity itsestään."
+    ]
+  },
+  "deploy": {
+    "title": "Asenna koko yritykseen",
+    "text": [
+      "Windowsille <download>lataussivulla</download> on MSI-tiedosto ohjelmistojen jakotyökaluja varten, jotta järjestelmänvalvoja voi asentaa Nessien monelle tietokoneelle.",
+      "Jakotyökalun on myös toimitettava myöhemmät versiot, koska MSI-asennus ei päivity itsestään."
+    ]
+  },
+  "remove": {
+    "title": "Poista se",
+    "steps": [
+      "Jos yhdistit tämän tietokoneen, avaa se kohdasta <strong>Tietokoneet</strong> ja valitse ensin <strong>Poista Nessiestä</strong>. Pelkkä sovelluksen poistaminen ei poista tietokonetta Nessiestä.",
+      "Lopeta Nessie.",
+      "Macilla vedä Nessie Sovelluksista roskakoriin. Windowsissa poista Nessie asennettujen sovellusten luettelosta Windowsin asetuksissa."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Sovellus, jossa työskentelet, asennettuna Maciin tai Windows-tietokoneeseen."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Osa, jonka avulla agentit voivat käyttää tietokonetta. Se tulee Nessie Desktopin mukana, ja se on myös erillinen sovellus tietokoneille, joissa ei tarvita Nessieä itseään."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Windowsin asennustiedostotyyppi, jonka yritysten jakotyökalut voivat asentaa puolestasi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Tiimisi tiedot toimivat samalla tavalla kuin selaimessa. Valitsemasi tiimi määrää, mitä näet.",
+      "Mac- ja Windows-lataukset allekirjoittaa UnlikeOtherAI s.r.o., ja Mac-sovelluksen tarkistaa Apple."
+    ]
+  }
+}

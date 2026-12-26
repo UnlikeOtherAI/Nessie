@@ -27,7 +27,7 @@
       "items": [
         "<strong>Chiedi, e lo trova.</strong> Un agente cerca tra i documenti che gli è permesso leggere e risponde in base a essi.",
         "<strong>Guardalo scrivere.</strong> Quando un agente scrive un rapporto, vedi il testo arrivare mentre lo scrive. Fermalo in qualsiasi momento e non viene salvato nulla.",
-        "<strong>Un assistente accanto a ogni documento.</strong> Premi <strong>Assistente</strong> su qualsiasi documento aperto e chiedi una modifica; l’agente modifica la pagina che stai guardando.",
+        "<strong>Un assistente accanto a ogni documento.</strong> Premi <strong>Assistente della pagina</strong> su qualsiasi documento aperto e chiedi una modifica; l’agente modifica la pagina che stai guardando.",
         "<strong>Spreadsheet in tempo reale.</strong> Un agente compila o sistema uno spreadsheet mentre guardi cambiare le celle, e tutti vedono chi c’è dentro."
       ]
     },
@@ -61,7 +61,7 @@
         "Trascinaci dentro alcuni file: un listino prezzi, un contratto, gli appunti del mese scorso.",
         "In una conversazione, chiedi al tuo Assistente personale di leggerli e di scrivere un riepilogo di una pagina nella stessa cartella. Guardalo scrivere.",
         "Apri il riepilogo, premi <strong>Modifica</strong> e cambia una riga. Poi apri <strong>Cronologia versioni</strong> per vedere entrambe le versioni.",
-        "Fai clic destro sul riepilogo, scegli <strong>Condivisione…</strong> e condividilo con un collega."
+        "Fai clic con il pulsante destro sul riepilogo, scegli <strong>Condividi</strong> e condividilo con un collega."
       ],
       "after": [
         "Ogni passaggio è spiegato nelle guide: <documents>Documenti</documents>, <spreadsheets>Spreadsheet</spreadsheets> e <folderSync>Sincronizzare i documenti sul tuo computer</folderSync>."

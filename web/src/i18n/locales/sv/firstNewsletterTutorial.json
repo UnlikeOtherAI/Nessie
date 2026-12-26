@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Ställ in ett anmälningsformulär, anmäl dig själv till dess lista, utforma ett e-postbrev, testa det, skicka det och läs resultaten. Exemplet är Juniper Café som skickar nyheter om sin vårmeny. Din första läsare är du, så inget når någon annan."
+    ],
+    "items": [
+      "En teampostlåda att skicka från. En organisationsägare eller administratör lägger till en; se <mailbox>Lägg till en teamadress</mailbox>.",
+      "Kundposter som är inställda för ditt team, vilket sker automatiskt. Se <crm>Kontakter och CRM</crm> om en sida säger något annat.",
+      "En egen e-postadress att anmäla dig med."
+    ]
+  },
+  "sender": {
+    "title": "1. Ställ in avsändaren",
+    "steps": [
+      "Öppna <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> och hitta <strong>Skickas</strong>. Din teampostlåda visas under <strong>Adresser att skicka från</strong>.",
+      "Skriv kaféets postadress under <strong>Postadress</strong> och klicka utanför rutan. Nessie skriver ut den i sidfoten på varje e-post, och <strong>Sparad.</strong> visas."
+    ]
+  },
+  "signup": {
+    "title": "2. Skapa ett anmälningsformulär och anmäl dig till det",
+    "steps": [
+      "Öppna <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Signup forms</strong> och tryck på <strong>New signup form</strong>. Skriv <strong>Juniper news</strong> under <strong>Namn</strong>, låt <strong>People join</strong> ligga kvar på sin egen nya lista och tryck på <strong>Create form</strong>.",
+      "På fliken <strong>Form</strong> kontrollerar du att <strong>Bekräftelsemejl från</strong> visar din teampostlåda. Välj den om den inte gör det.",
+      "Öppna <strong>Add to your site</strong> och tryck på <strong>Open</strong> under <strong>Link to the form</strong>. Skriv din egen e-postadress på sidan och skicka den, tryck sedan på knappen i e-postet som kommer. Du står nu på listan, och formulärets flik <strong>Signups</strong> visar dig som <strong>In the list</strong> efter en kort stund."
+    ]
+  },
+  "design": {
+    "title": "3. Utforma e-postet",
+    "steps": [
+      "Öppna <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Campaigns</strong> och tryck på <strong>New campaign</strong>. Skriv <strong>Vårmenyn</strong> under <strong>Namn</strong> och välj din nya lista under <strong>Send to</strong>.",
+      "Under <strong>Start from</strong> väljer du <strong>Designs</strong> och trycker på <strong>Browse 51 designs</strong>. Välj <strong>Food and drink</strong>, öppna en design du gillar, tryck på <strong>Use this design</strong> och sedan <strong>Create campaign</strong>.",
+      "På kampanjsidan, under <strong>Check before sending</strong>, hittar du <strong>Från</strong>: välj din postlåda under <strong>Address</strong> och skriv <strong>Juniper Café</strong> under <strong>Namn</strong>. Sätt sedan <strong>Subject line</strong> till <strong>Vårmenyen är här</strong>.",
+      "Tryck på <strong>Edit the email</strong>. Markera designens rubrik, skriv din egen, till exempel <strong>Vår på bordet</strong>, och tryck på <strong>Done</strong>. Byggaren sparar allt eftersom du arbetar."
+    ],
+    "after": [
+      "Ersätt alla andra exempelord i designen innan du skickar den till riktiga läsare."
+    ]
+  },
+  "send": {
+    "title": "4. Testa, skicka och läs resultaten",
+    "steps": [
+      "Tryck på <strong>Send a test to my inbox</strong>. Nessie säger vilken adress det gick till. Öppna e-postet och läs det så som en läsare skulle göra.",
+      "Tryck på <strong>Send…</strong>. Nessie räknar ut vem som får det, tryck sedan på <strong>Send to 1 person</strong>. Ett skickat e-postbrev går inte att ta tillbaka.",
+      "Öppna e-postet som kommer till adressen du anmälde dig med och klicka på en länk i det. Öppna sedan kampanjen igen under <strong>Campaigns</strong> och läs <strong>Översikt</strong>, som visar öppningar, klick, avregistreringar och studsar."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Kampanjen är märkt <strong>Skickade</strong>, och <strong>Mottagare</strong> visar din adress och vad du gjorde. Öppningar och klick kan dröja innan de visas."
+    ],
+    "items": [
+      "<strong>Inget bekräftelsemejl.</strong> Titta i skräppostmappen och kontrollera postlådan som valts under <strong>Bekräftelsemejl från</strong>. Fliken <strong>Signups</strong> kan skicka bekräftelsen igen. Se <signups>Samla in anmälningar på din webbplats</signups>.",
+      "<strong>Du kan inte trycka på Skicka.</strong> Sidan säger <strong>Still needed</strong> och anger vad som saknas: en lista, en avsändare, en ämnesrad eller e-postet."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<site>Lägg anmälningsformuläret på din webbplats</site>",
+      "<builder>Använd fler block i byggaren</builder>",
+      "<contact>Ta emot meddelanden med ett kontaktformulär</contact>",
+      "<workflow>Automatisera en rutin med ett arbetsflöde</workflow>"
+    ]
+  }
+}
