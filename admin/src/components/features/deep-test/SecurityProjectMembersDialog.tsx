@@ -9,7 +9,7 @@ import { Pill } from '../../primitives/Pill'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions } from '../../shared/FormActions'
 import { RecipientBar } from '../../shared/RecipientBar'
-import type { AccessPerson } from './deep-test-model'
+import type { AccessPerson } from '../../../lib/deep-test-model'
 
 type SecurityProjectMembersDialogProps = {
   members: readonly AccessPerson[]

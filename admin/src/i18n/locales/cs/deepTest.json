@@ -34,6 +34,7 @@
     "none": "Ještě nekontrolováno",
     "preparing": "Příprava",
     "running": "Kontroluje se",
+    "paused": "Pozastaveno",
     "finished": "Dokončeno",
     "stuck": "Čeká na vás",
     "stopped": "Zastaveno",
@@ -245,6 +246,7 @@
     "none": "Kontrola {{repository}} ještě neproběhla.",
     "preparing": "Stahuje se {{repository}} a zjišťuje se, co na větvi {{branch}} kontrolovat.",
     "running": "Kontroluje se větev {{branch}} na commitu {{commit}} od {{when}}.",
+    "paused": "Kontrola větve {{branch}} na commitu {{commit}} je pozastavená. Pokračovat bude, až ji znovu spustíte.",
     "finished": "Kontrola větve {{branch}} na commitu {{commit}} byla dokončena {{date}}.",
     "stillOpen_one": "Ještě otevřen: {{open}} z {{count}} nálezu.",
     "stillOpen_few": "Ještě otevřeno: {{open}} z {{count}} nálezů.",
@@ -256,17 +258,24 @@
     "failed": "Kontrola větve {{branch}} na commitu {{commit}} selhala {{date}}.",
     "start": "Spustit kontrolu",
     "again": "Zkontrolovat znovu",
-    "stuckBlocked": "Tato kontrola se zastavila dřív, než skončila, a sama nemůže pokračovat. Zvolte Zkontrolovat znovu a spusťte novou.",
-    "stuckPaused": "Tato kontrola byla v DeepTestu pozastavena. Zvolte Zkontrolovat znovu a spusťte novou.",
+    "stuckAccess": "DeepTest už nemůže číst {{repository}}: přístup byl odmítnut. Kontrola pokračuje sama, jakmile se přístup aktualizuje.",
+    "fixAccess": "Aktualizovat přístup v Nastavení",
     "tabs": {
       "label": "Bezpečnostní kontrola",
       "findings": "Nálezy",
       "checked": "Co bylo zkontrolováno",
-      "reviews": "Kontroly"
+      "reviews": "Kontroly",
+      "reports": "Zprávy"
     },
     "progress": "Hotové kontroly",
     "progressCount": "{{done}} z {{total}}",
-    "runningNote": "Nálezy se zobrazují níže, jakmile je DeepTest potvrdí. Stránku můžete opustit; kontrola běží dál."
+    "runningNote": "Nálezy se zobrazují níže, jakmile je DeepTest potvrdí. Stránku můžete opustit; kontrola běží dál.",
+    "launchTitle": "Spustit kontrolu pro {{project}}",
+    "launchAction_one": "Spustit 1 kontrolu",
+    "launchAction_few": "Spustit {{count}} kontroly současně",
+    "launchAction_many": "Spustit {{count}} kontroly současně",
+    "launchAction_other": "Spustit {{count}} kontrol současně",
+    "startFailed": "Kontrolu se nepodařilo spustit."
   },
   "findings": {
     "label": "Nálezy",
@@ -328,7 +337,8 @@
     "empty": {
       "title": "Zatím žádné kontroly",
       "text": "Každá kontrola tohoto repozitáře je uvedena zde."
-    }
+    },
+    "tracks": "Druhy kontroly"
   },
   "finding": {
     "lines": "Řádky {{from}}–{{to}}",
@@ -450,6 +460,91 @@
     "stops": {
       "title": "Tady náhled končí",
       "text": "Ukázkové projekty nemají nástěnku, členy ani nastavení. Skutečný bezpečnostní projekt je má jako každý jiný projekt."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Druhy kontroly",
+    "pickerHelp": "Vyberte libovolnou kombinaci. Vybrané kontroly běží současně a každá hlásí svůj postup zvlášť.",
+    "atLeastOne": "Vyberte alespoň jeden druh kontroly.",
+    "findingsCount_one": "1 nález",
+    "findingsCount_few": "{{count}} nálezy",
+    "findingsCount_many": "{{count}} nálezů",
+    "findingsCount_other": "{{count}} nálezů",
+    "scopeMode": "Rozsah kontroly",
+    "scopeFull": "Úplná kontrola (všechny zahrnuté soubory)",
+    "scopePartial": "Částečná kontrola (od commitu / větve)",
+    "changedSince": "Výchozí commit nebo větev",
+    "partialBadge": "Částečná · od {{ref}}",
+    "security": {
+      "label": "Bezpečnostní kontrola",
+      "description": "Hledá v kódu slabiny a chybějící ochrany"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Útočí na běžící systém v mezích schválených pravidel",
+      "configTitle": "Nastavení Decepticon (volitelné)",
+      "configHelp": "Ponechte prázdné, pokud se má použít nastavení, se kterým byl DeepTest zprovozněn.",
+      "target": "Cílová URL nebo host",
+      "workspace": "Cesta k pracovnímu prostoru",
+      "instruction": "Instrukce",
+      "instructionPlaceholder": "Zaměřit se na autentizaci a autorizaci API",
+      "approveRoe": "Kontrolní součet schválených pravidel (SHA-256)"
+    },
+    "architecture": {
+      "label": "Architektura",
+      "description": "Sleduje, jak do sebe části systému zapadají a co na čem závisí"
+    },
+    "control": {
+      "pause": "Pozastavit",
+      "resume": "Pokračovat",
+      "retry": "Opakovat",
+      "cancel": "Zrušit"
+    },
+    "reason": {
+      "noRules": "Decepticon potřebuje cíl a pravidla schválená v DeepTestu. Až budou, zkuste to znovu.",
+      "unfinished_one": "DeepTest nedokončil 1 kontrolu. Opakováním ji spustíte znovu.",
+      "unfinished_few": "DeepTest nedokončil {{count}} kontroly. Opakováním je spustíte znovu.",
+      "unfinished_many": "DeepTest nedokončil {{count}} kontroly. Opakováním je spustíte znovu.",
+      "unfinished_other": "DeepTest nedokončil {{count}} kontrol. Opakováním je spustíte znovu."
+    }
+  },
+  "live": {
+    "connected": "Živě",
+    "reconnecting": "Připojování",
+    "announcementsTitle_one": "1 nový nález oznámen živě",
+    "announcementsTitle_few": "{{count}} nové nálezy oznámeny živě",
+    "announcementsTitle_many": "{{count}} nových nálezů oznámeno živě",
+    "announcementsTitle_other": "{{count}} nových nálezů oznámeno živě",
+    "clear": "Vymazat",
+    "findingToastTitle": "Nový nález DeepTest"
+  },
+  "reports": {
+    "label": "Zprávy",
+    "track": "Kontrola",
+    "allTracks": "Všechny kontroly",
+    "format": "Formát",
+    "status": "Stav",
+    "size": "Velikost",
+    "created": "Vytvořeno",
+    "actions": "Akce",
+    "generate": "Vygenerovat zprávu",
+    "view": "Zobrazit",
+    "download": "Stáhnout",
+    "close": "Zavřít",
+    "loading": "Načítání zprávy…",
+    "pdfInlineNote": "Zprávy PDF nelze zobrazit přímo zde. Pro otevření souboru použijte Stáhnout.",
+    "generateFailed": "Požadavek na zprávu se nezdařil.",
+    "previewFailed": "Zprávu se nepodařilo načíst.",
+    "downloadFailed": "Zprávu se nepodařilo stáhnout.",
+    "state": {
+      "requested": "Ve frontě",
+      "rendering": "Generuje se",
+      "ready": "Připraveno",
+      "failed": "Selhalo"
+    },
+    "empty": {
+      "title": "Zatím žádné zprávy",
+      "text": "Zprávy HTML a JSON se vytvoří automaticky po dokončení každé kontroly, nebo si můžete zprávu vygenerovat výše."
     }
   }
 }

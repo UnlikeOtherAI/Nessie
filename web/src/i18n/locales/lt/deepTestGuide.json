@@ -59,6 +59,34 @@
       "DeepTest pradžios puslapyje yra skirtukas <strong>Projektai</strong>, kuriame išvardytas kiekvienas saugumo projektas su naujausia peržiūra, kiek saugyklos patikrinta ir atviros išvados."
     ]
   },
+  "tracks": {
+    "title": "Pasirinkite, kas peržiūrima",
+    "text": [
+      "Peržiūra vienu metu vykdo iki trijų krypčių. Jas pasirenkate kurdami projektą arba pradėdami peržiūrą."
+    ],
+    "steps": [
+      "Pasirinkite <strong>Pradėti peržiūrą</strong> arba <strong>Peržiūrėti dar kartą</strong>, pažymėkite kryptis dalyje <strong>Peržiūros kryptys</strong> ir pradėkite peržiūrą.",
+      "Jei norite tikrinti tik pakeitimus, pasirinkite <strong>Dalinė peržiūra</strong> ir įveskite įrašą (commit) arba šaką, su kuria lyginti.",
+      "Kiekviena kryptis turi savo kortelę su eiga ir išvadomis. <strong>Pristabdyti</strong>, <strong>Tęsti</strong>, <strong>Bandyti dar kartą</strong> ir <strong>Atšaukti</strong> galioja tik jai."
+    ],
+    "terms": [
+      {
+        "term": "Saugumo peržiūra",
+        "meaning": "Skaito kodą ieškodama silpnų vietų ir trūkstamų patikrų."
+      },
+      {
+        "term": "Architektūra",
+        "meaning": "Skaito, kaip dera sistemos dalys ir kas nuo ko priklauso."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Atakuoja veikiančią sistemą, kad pamatytų, kas neatlaiko. Tai veikia tik ten, kur DeepTest tam parengtas, ir tik prieš taikinius, kuriuos apima patvirtintos taisyklės. Kitaip kryptis nepavyksta ir nurodo priežastį."
+      }
+    ],
+    "after": [
+      "Kol puslapyje rodoma <strong>Tiesiogiai</strong>, eiga ir naujos išvados pasirodo iš karto. Kryptys, tiesioginė eiga ir ataskaitos kol kas yra tik žiniatinklio programoje."
+    ]
+  },
   "findings": {
     "title": "Skaitykite išvadas",
     "steps": [
@@ -122,6 +150,17 @@
       "Prieš laikydami švarų rezultatą įrodymu, perskaitykite <strong>Ko ši peržiūra negali pasakyti</strong>."
     ]
   },
+  "reports": {
+    "title": "Gaukite ataskaitą",
+    "steps": [
+      "Atidarykite projektą ir pasirinkite <strong>Ataskaitos</strong>. DeepTest sukuria HTML ir JSON ataskaitą kaskart, kai kryptis baigiama.",
+      "Norėdami sukurti kitą, pasirinkite kryptį ir formatą (HTML, JSON, Markdown arba PDF), tada <strong>Sukurti ataskaitą</strong>.",
+      "Kai rodoma <strong>Paruošta</strong>, pasirinkite <strong>Peržiūrėti</strong>, kad perskaitytumėte, arba <strong>Atsisiųsti</strong>, kad išsaugotumėte. PDF galima tik atsisiųsti."
+    ],
+    "after": [
+      "Ataskaitoje yra tos pačios silpnos vietos kaip ir išvadose, todėl dalykitės ja taip pat atsargiai."
+    ]
+  },
   "people": {
     "title": "Pasirinkite, kas gali atidaryti projektą",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Vyksta peržiūra."
       },
       {
+        "term": "Pristabdyta",
+        "meaning": "Kažkas pristabdė peržiūrą. <strong>Tęsti</strong> ją atnaujina."
+      },
+      {
         "term": "Baigta",
         "meaning": "Naujausia peržiūra baigta."
       },
       {
         "term": "Reikia jūsų",
-        "meaning": "Peržiūra sustojo nebaigusi arba kažkas ją sustabdė DeepTest. Ji pati nesitęsia. Norėdami paleisti naują, pasirinkite Peržiūrėti dar kartą."
+        "meaning": "Kai kurių patikrų nepavyko baigti. <strong>Bandyti dar kartą</strong> jas pakartoja."
       },
       {
         "term": "Sustabdyta",

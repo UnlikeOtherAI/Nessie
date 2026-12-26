@@ -59,6 +59,34 @@
       "DeepTest sākumlapai ir cilne <strong>Projekti</strong>, kas uzskaita katru drošības projektu ar tā jaunāko pārskatu, cik lielā daļā repozitorija tika veiktas pārbaudes un atvērtajiem atradumiem."
     ]
   },
+  "tracks": {
+    "title": "Izvēlieties, ko pārskatīt",
+    "text": [
+      "Pārskats vienlaikus izpilda līdz trim virzieniem. Izvēlieties tos, veidojot projektu vai sākot pārskatu."
+    ],
+    "steps": [
+      "Izvēlieties <strong>Sākt pārskatu</strong> vai <strong>Pārskatīt vēlreiz</strong>, atzīmējiet virzienus sadaļā <strong>Pārskata virzieni</strong> un sāciet pārskatu.",
+      "Lai pārbaudītu tikai izmaiņas, izvēlieties <strong>Daļējs pārskats</strong> un ievadiet commit vai zaru, ar ko salīdzināt.",
+      "Katram virzienam ir sava kartīte ar gaitu un atradumiem. <strong>Pauzēt</strong>, <strong>Turpināt</strong>, <strong>Mēģināt vēlreiz</strong> un <strong>Atcelt</strong> attiecas tikai uz to virzienu."
+    ],
+    "terms": [
+      {
+        "term": "Drošības pārskats",
+        "meaning": "Lasa kodu, meklējot vājās vietas un trūkstošas pārbaudes."
+      },
+      {
+        "term": "Arhitektūra",
+        "meaning": "Lasa, kā sistēmas daļas sader kopā un kas no kā ir atkarīgs."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Uzbrūk strādājošai sistēmai, lai redzētu, kas neiztur. Tas darbojas tikai tur, kur DeepTest tam ir iestatīts, un tikai pret mērķiem, uz kuriem attiecas apstiprinātie noteikumi. Citādi virziens neizdodas un pasaka, kāpēc."
+      }
+    ],
+    "after": [
+      "Kamēr lapā redzams <strong>Tiešraidē</strong>, gaita un jauni atradumi parādās uzreiz. Virzieni, tiešraides gaita un atskaites pagaidām ir tikai tīmekļa lietotnē."
+    ]
+  },
   "findings": {
     "title": "Lasīt atradumus",
     "steps": [
@@ -122,6 +150,17 @@
       "Izlasiet <strong>Ko šis pārskats nevar pateikt</strong>, pirms uzskatāt tīru rezultātu par pierādījumu."
     ]
   },
+  "reports": {
+    "title": "Iegūstiet atskaiti",
+    "steps": [
+      "Atveriet projektu un izvēlieties <strong>Atskaites</strong>. DeepTest izveido HTML un JSON atskaiti ikreiz, kad virziens ir pabeigts.",
+      "Lai izveidotu vēl vienu, izvēlieties virzienu un formātu (HTML, JSON, Markdown vai PDF), pēc tam <strong>Izveidot atskaiti</strong>.",
+      "Kad redzams <strong>Gatavs</strong>, izvēlieties <strong>Skatīt</strong>, lai to izlasītu, vai <strong>Lejupielādēt</strong>, lai to saglabātu. PDF var tikai lejupielādēt."
+    ],
+    "after": [
+      "Atskaitē ir tās pašas vājās vietas, kas atradumos, tāpēc kopīgojiet to tikpat uzmanīgi."
+    ]
+  },
   "people": {
     "title": "Izvēlieties, kas var atvērt projektu",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Pārskats darbojas."
       },
       {
+        "term": "Pauzēts",
+        "meaning": "Kāds ir pauzējis pārskatu. <strong>Turpināt</strong> to atsāk."
+      },
+      {
         "term": "Pabeigta",
         "meaning": "Jaunākais pārskats ir pabeigts."
       },
       {
         "term": "Nepieciešams jūs",
-        "meaning": "Pārskats apstājās, pirms tas bija pabeigts, vai kāds to apturēja DeepTest. Tas neturpinās pats. Izvēlieties Pārskatīt vēlreiz, lai palaistu jaunu."
+        "meaning": "Dažas pārbaudes neizdevās pabeigt. <strong>Mēģināt vēlreiz</strong> tās atkārto."
       },
       {
         "term": "Apturēts",

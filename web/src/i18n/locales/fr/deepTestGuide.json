@@ -59,6 +59,34 @@
       "La page d’accueil de DeepTest comporte un onglet <strong>Projets</strong> qui liste chaque projet de sécurité avec son dernier examen, la part du dépôt vérifiée et les constats ouverts."
     ]
   },
+  "tracks": {
+    "title": "Choisir ce qui est examiné",
+    "text": [
+      "Un examen peut suivre jusqu’à trois pistes en parallèle. Choisissez-les en créant un projet ou en lançant un examen."
+    ],
+    "steps": [
+      "Choisissez <strong>Lancer un examen</strong> ou <strong>Revérifier</strong>, cochez les pistes sous <strong>Pistes d’analyse</strong> et lancez l’examen.",
+      "Pour n’examiner que ce qui a changé, choisissez <strong>Analyse partielle</strong> et saisissez le commit ou la branche de comparaison.",
+      "Chaque piste a sa propre carte avec sa progression et ses constats. <strong>Pause</strong>, <strong>Reprendre</strong>, <strong>Réessayer</strong> et <strong>Annuler</strong> n’agissent que sur elle."
+    ],
+    "terms": [
+      {
+        "term": "Revue de sécurité",
+        "meaning": "Lit le code à la recherche de faiblesses et de contrôles manquants."
+      },
+      {
+        "term": "Architecture",
+        "meaning": "Lit comment les parties du système s’assemblent et ce qui dépend de quoi."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Attaque un système en marche pour voir ce qui cède. Cette piste ne fonctionne que là où DeepTest a été configuré pour elle, et seulement contre les cibles prévues par ses règles approuvées. Sinon, elle échoue et dit pourquoi."
+      }
+    ],
+    "after": [
+      "Tant que la page indique <strong>En direct</strong>, la progression et les nouveaux constats s’affichent aussitôt. Pour l’instant, les pistes, le suivi en direct et les rapports n’existent que dans l’application web."
+    ]
+  },
   "findings": {
     "title": "Lire les constats",
     "steps": [
@@ -122,6 +150,17 @@
       "Lisez <strong>Ce que cet examen ne peut pas vous dire</strong> avant de considérer un résultat sans constat comme une preuve."
     ]
   },
+  "reports": {
+    "title": "Obtenir un rapport",
+    "steps": [
+      "Ouvrez le projet et choisissez <strong>Rapports</strong>. DeepTest crée un rapport HTML et un rapport JSON à la fin de chaque piste.",
+      "Pour en créer un autre, choisissez une piste et un format (HTML, JSON, Markdown ou PDF), puis <strong>Générer un rapport</strong>.",
+      "Quand il indique <strong>Prêt</strong>, choisissez <strong>Afficher</strong> pour le lire ou <strong>Télécharger</strong> pour l’enregistrer. Un PDF peut seulement être téléchargé."
+    ],
+    "after": [
+      "Un rapport énumère les mêmes points faibles que les constats : partagez-le avec autant de prudence."
+    ]
+  },
   "people": {
     "title": "Choisir qui peut ouvrir un projet",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Un examen est en cours."
       },
       {
+        "term": "En pause",
+        "meaning": "Quelqu’un a mis l’examen en pause. <strong>Reprendre</strong> le relance."
+      },
+      {
         "term": "Terminée",
         "meaning": "Le dernier examen est terminé."
       },
       {
         "term": "Attend votre réponse",
-        "meaning": "L’examen s’est arrêté avant la fin, ou quelqu’un l’a suspendu dans DeepTest. Il ne reprend pas tout seul. Choisissez Relancer l’examen pour en lancer un nouveau."
+        "meaning": "Certains contrôles n’ont pas pu aboutir. <strong>Réessayer</strong> les relance."
       },
       {
         "term": "Arrêté",

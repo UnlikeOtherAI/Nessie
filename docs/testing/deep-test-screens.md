@@ -14,7 +14,7 @@ report is made up, and it says so.
 | `/dev/deeptest/agreement` | The organisation's agreement, to read and to sign |
 | `/dev/deeptest/example` | An example report, open to anybody who can open Dev |
 | `/dev/deeptest/example/findings/:findingId` | One finding of the example report |
-| `/projects/security/:projectId` | A security project: its findings, what was checked, its reviews. The gate, for a member whose identity is not verified |
+| `/projects/security/:projectId` | A security project: its review's tracks, findings, reports, what was checked, its reviews. The gate, for a member whose identity is not verified |
 | `/projects/security/:projectId/findings/:findingId` | One finding |
 
 Doorways: the **DeepTest** row in Dev's menu (`buildDevMenuModel`), and one row
@@ -41,7 +41,7 @@ decided.
 Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
 `SecurityProjectPage.tsx`. Components live in
 `admin/src/components/features/deep-test/` and take their data as props
-(`deep-test-model.ts` names the shapes).
+(`admin/src/lib/deep-test-model.ts` names the shapes).
 
 ## Where the data comes from
 
@@ -49,11 +49,12 @@ Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
   show. The routes are in `api/src/routes/integrations/deeptest.ts`; the
   services beside them are `deeptest-access.ts` (identity, agreement, who is in
   a project), `deeptest-projects.ts` (projects and reviews),
-  `deeptest-findings.ts` (findings, tickets, members) and `deeptest-mapper.ts`,
-  which turns DeepTest's records into the shapes of
-  `packages/schemas/src/deeptest.ts`.
-- `example/` holds the made-up organisation. The example report and the picture
-  suite below use it.
+  `deeptest-launch.ts` (starting a review), `deeptest-findings.ts` (findings,
+  tickets, members) and `deeptest-mapper.ts`, which turns DeepTest's records
+  into the shapes of `packages/schemas/src/deeptest.ts`.
+- `example/` holds the made-up organisation: its people, three security
+  projects and a finished review's seven findings. `/dev/deeptest/example`
+  draws them, and so does the picture suite below.
 - `preview/` is left from the time before the API. No page reads it; only
   `admin/test/dev-deep-test-preview-people.test.ts` does.
 
@@ -65,17 +66,48 @@ Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
   is not used, because its credential never leaves the connector. There is no
   route that replaces a project's token; a new token needs a new project.
 - **First review.** Creating a project starts it, and the answer's
-  `reviewStarted` says whether it did. DeepTest2 starts a new investigation
-  itself after preparing the source and refuses a start before that, so the
-  server judges by the investigation's status, not by the start request. The
-  project is kept either way. `investigationId` is null when no review was
-  created (**Start a review** tries again) and set when one is waiting for a
-  person (**Review again**).
-- **Fix targets.** Critical 48 hours, High 7 days, Medium 30 days, Low the next
-  quarter (90 days). DeepTest sends no due date: `fixDueAt` in the mapper counts
-  it from when the finding was made, and `finding.target.*` names the same
-  targets. Change both together.
+  `reviewStarted` says whether it did. The server judges by the status DeepTest
+  gives the new review (`reviewWillRun` in the mapper), not by the request
+  having been accepted. The project is kept either way. `investigationId` is
+  null when no review was created (**Start a review** tries again) and set when
+  one exists but waits for a person (**Review again**).
 - **Tickets.** A finding has no ticket until somebody chooses **Ticket** on it.
+
+## Tracks, live progress and reports
+
+A review is one DeepTest job with a track for each thing it looks at: Security
+review, Architecture and Decepticon. DeepTest runs one investigation per track.
+
+- **States.** Nessie's words for DeepTest's states are in
+  `api/src/services/deeptest-mapper.ts`. A paused review or track has the state
+  `stopped` and `paused: true`, so the phone apps, which have no pausing, still
+  read it correctly. `stuck` ("Needs you") means that DeepTest could not finish
+  some of its checks; the track's card says why and offers Retry.
+- **Live progress.** The page opens
+  `/api/v1/integrations/deeptest/projects/:projectId/ws`
+  (`api/src/routes/integrations/deeptest-ws.ts`), which relays DeepTest's own
+  stream after the same identity, agreement and membership checks as every
+  other read, and repeats them every 30 seconds. A page that opens gets only
+  the findings and reports that arrive from then on; one that lost its
+  connection asks for what it missed (`after`). DeepTest's raw event data is
+  not relayed.
+- **Reports.** DeepTest makes an HTML and a JSON report when a track finishes.
+  Others (Markdown, PDF) are made on request. An HTML report is shown in a
+  sandboxed frame.
+- **A finding.** The date to fix it by counts from when it was found: 2 days
+  for Critical, 7 for High, 30 for Medium and 90 for Low
+  (`finding.target.*` names the same targets; change both together). The
+  second opinion is the DeepTest reviewer's own ruling. A finding that reviewer
+  turned down is left out of the list and the counts, and its page returns to
+  the project. DeepTest sends no scores, steps or checks for a finding, so the
+  page leaves those parts out; the example report still shows them.
+- **Reviews started elsewhere.** A review of the same repository that was
+  started in DeepTest itself is taken into the project once it is five minutes
+  old, unless another security project already has it.
+
+These are in the web app only. The phone apps' DeepTest pages keep working and
+show the project, its findings, what was checked and its reviews. This was the
+developer's decision (26 December 2026); the phone work is still to do.
 
 ## Who owns what
 
@@ -88,7 +120,9 @@ Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
 
 ## Not built yet
 
-MCP and WebMCP tools for DeepTest, and replacing a project's access token. The
+Tracks, live progress and reports in the phone apps; DeepTest's MCP and WebMCP
+tools; replacing a repository's access token (a new project is needed); the
+GitHub and GitLab connections. The
 [DeepTest guide](https://nessie.works/docs/deeptest) covers the screens.
 
 ## Verification

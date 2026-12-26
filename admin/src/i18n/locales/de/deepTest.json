@@ -34,6 +34,7 @@
     "none": "Noch nicht geprüft",
     "preparing": "Wird vorbereitet",
     "running": "Wird geprüft",
+    "paused": "Pausiert",
     "finished": "Abgeschlossen",
     "stuck": "Braucht Sie",
     "stopped": "Gestoppt",
@@ -241,6 +242,7 @@
     "none": "Für {{repository}} ist noch keine Prüfung gelaufen.",
     "preparing": "{{repository}} wird geholt, und auf {{branch}} wird festgelegt, was geprüft wird.",
     "running": "{{branch}} bei {{commit}} wird seit {{when}} geprüft.",
+    "paused": "Die Prüfung von {{branch}} bei {{commit}} ist pausiert. Setzen Sie sie fort, damit sie weiterläuft.",
     "finished": "Prüfung von {{branch}} bei {{commit}} am {{date}} abgeschlossen.",
     "stillOpen_one": "{{open}} von {{count}} Befund ist noch offen.",
     "stillOpen_other": "{{open}} von {{count}} Befunden sind noch offen.",
@@ -250,17 +252,22 @@
     "failed": "Die Prüfung von {{branch}} bei {{commit}} ist am {{date}} fehlgeschlagen.",
     "start": "Prüfung starten",
     "again": "Erneut prüfen",
-    "stuckBlocked": "Diese Prüfung wurde beendet, bevor sie fertig war, und kann nicht von allein weiterlaufen. Wählen Sie Erneut prüfen, um eine neue zu starten.",
-    "stuckPaused": "Diese Prüfung wurde in DeepTest pausiert. Wählen Sie Erneut prüfen, um eine neue zu starten.",
+    "stuckAccess": "DeepTest kann {{repository}} nicht mehr lesen: Der Zugriff wurde verweigert. Die Prüfung läuft von selbst weiter, sobald der Zugriff aktualisiert ist.",
+    "fixAccess": "Zugriff in den Einstellungen aktualisieren",
     "tabs": {
       "label": "Sicherheitsprüfung",
       "findings": "Befunde",
       "checked": "Was geprüft wurde",
-      "reviews": "Prüfungen"
+      "reviews": "Prüfungen",
+      "reports": "Berichte"
     },
     "progress": "Erledigte Prüfungen",
     "progressCount": "{{done}} von {{total}}",
-    "runningNote": "Befunde erscheinen unten, sobald DeepTest sie bestätigt. Sie können diese Seite verlassen; die Prüfung läuft weiter."
+    "runningNote": "Befunde erscheinen unten, sobald DeepTest sie bestätigt. Sie können diese Seite verlassen; die Prüfung läuft weiter.",
+    "launchTitle": "Prüfung für {{project}} starten",
+    "launchAction_one": "1 Spur starten",
+    "launchAction_other": "{{count}} Spuren parallel starten",
+    "startFailed": "Die Prüfung konnte nicht gestartet werden."
   },
   "findings": {
     "label": "Befunde",
@@ -322,7 +329,8 @@
     "empty": {
       "title": "Noch keine Prüfungen",
       "text": "Jede Prüfung dieses Repositorys steht hier."
-    }
+    },
+    "tracks": "Spuren"
   },
   "finding": {
     "lines": "Zeilen {{from}}–{{to}}",
@@ -444,6 +452,85 @@
     "stops": {
       "title": "Hier endet die Vorschau",
       "text": "Die Beispielprojekte haben kein Board, keine Mitglieder und keine Einstellungen. Ein echtes Sicherheitsprojekt hat sie wie jedes andere Projekt."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Prüfspuren",
+    "pickerHelp": "Wählen Sie eine beliebige Kombination. Ausgewählte Spuren laufen parallel mit separaten Live-Updates.",
+    "atLeastOne": "Wählen Sie mindestens eine Prüfspur aus.",
+    "findingsCount_one": "1 Befund",
+    "findingsCount_other": "{{count}} Befunde",
+    "scopeMode": "Prüfumfang",
+    "scopeFull": "Vollständige Prüfung (alle enthaltenen Dateien)",
+    "scopePartial": "Teilprüfung (seit Commit / Branch)",
+    "changedSince": "Basis-Commit oder Branch",
+    "partialBadge": "Teilweise · seit {{ref}}",
+    "security": {
+      "label": "Sicherheitsprüfung",
+      "description": "Sucht im Code nach Schwachstellen und fehlenden Schutzmaßnahmen"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Greift ein laufendes System im Rahmen genehmigter Regeln an",
+      "configTitle": "Decepticon-Einsatz (optional)",
+      "configHelp": "Leer lassen, um die Einstellungen zu verwenden, mit denen DeepTest eingerichtet wurde.",
+      "target": "Ziel-URL oder Host",
+      "workspace": "Arbeitsbereichspfad",
+      "instruction": "Anweisung",
+      "instructionPlaceholder": "Fokus auf Authentifizierung und API-Autorisierung",
+      "approveRoe": "Prüfsumme der genehmigten Einsatzregeln (SHA-256)"
+    },
+    "architecture": {
+      "label": "Architektur",
+      "description": "Prüft, wie die Teile des Systems zusammenpassen und was wovon abhängt"
+    },
+    "control": {
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "retry": "Wiederholen",
+      "cancel": "Abbrechen"
+    },
+    "reason": {
+      "noRules": "Decepticon braucht ein Ziel und Einsatzregeln, die in DeepTest genehmigt sind. Versuchen Sie es danach erneut.",
+      "unfinished_one": "DeepTest konnte 1 Prüfung nicht abschließen. Mit Wiederholen läuft sie noch einmal.",
+      "unfinished_other": "DeepTest konnte {{count}} Prüfungen nicht abschließen. Mit Wiederholen laufen sie noch einmal."
+    }
+  },
+  "live": {
+    "connected": "Live",
+    "reconnecting": "Verbindet neu",
+    "announcementsTitle_one": "1 neuer Befund live gemeldet",
+    "announcementsTitle_other": "{{count}} neue Befunde live gemeldet",
+    "clear": "Leeren",
+    "findingToastTitle": "Neuer DeepTest-Befund"
+  },
+  "reports": {
+    "label": "Berichte",
+    "track": "Spur",
+    "allTracks": "Alle Spuren",
+    "format": "Format",
+    "status": "Status",
+    "size": "Größe",
+    "created": "Erstellt",
+    "actions": "Aktionen",
+    "generate": "Bericht erstellen",
+    "view": "Ansehen",
+    "download": "Herunterladen",
+    "close": "Schließen",
+    "loading": "Bericht wird geladen…",
+    "pdfInlineNote": "PDF-Berichte können hier nicht direkt angezeigt werden. Nutzen Sie Herunterladen.",
+    "generateFailed": "Bericht konnte nicht angefordert werden.",
+    "previewFailed": "Bericht konnte nicht geladen werden.",
+    "downloadFailed": "Bericht konnte nicht heruntergeladen werden.",
+    "state": {
+      "requested": "In Warteschlange",
+      "rendering": "Wird erstellt",
+      "ready": "Bereit",
+      "failed": "Fehlgeschlagen"
+    },
+    "empty": {
+      "title": "Noch keine Berichte",
+      "text": "HTML- und JSON-Berichte werden nach Abschluss jeder Spur automatisch erstellt, oder Sie erstellen oben einen."
     }
   }
 }

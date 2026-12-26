@@ -59,6 +59,34 @@
       "The home page of DeepTest has a <strong>Projects</strong> tab that lists each security project with its latest review, how much of the repository was checked and the open findings."
     ]
   },
+  "tracks": {
+    "title": "Choose what a review looks at",
+    "text": [
+      "A review runs up to three tracks side by side. Choose any of them when you create a project or start a review."
+    ],
+    "steps": [
+      "Choose <strong>Start a review</strong> or <strong>Review again</strong>, tick the tracks under <strong>Review tracks</strong> and start the review.",
+      "To check only what changed, choose <strong>Partial review</strong> and enter the commit or branch to compare with.",
+      "Each track has its own card with its progress and findings. <strong>Pause</strong>, <strong>Resume</strong>, <strong>Retry</strong> and <strong>Cancel</strong> act on that track alone."
+    ],
+    "terms": [
+      {
+        "term": "Security review",
+        "meaning": "Reads the code for weaknesses and missing checks."
+      },
+      {
+        "term": "Architecture",
+        "meaning": "Reads how the parts of the system fit together and what depends on what."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Attacks a running system to see what gives way. It runs only where DeepTest was set up for it, and only against targets its approved rules cover. Otherwise the track fails and says why."
+      }
+    ],
+    "after": [
+      "While the page says <strong>Live</strong>, progress and new findings appear as they happen. Tracks, live progress and reports are in the web app only for now."
+    ]
+  },
   "findings": {
     "title": "Read the findings",
     "steps": [
@@ -122,6 +150,17 @@
       "Read <strong>What this review cannot tell you</strong> before you treat a clean result as proof."
     ]
   },
+  "reports": {
+    "title": "Get a report",
+    "steps": [
+      "Open the project and choose <strong>Reports</strong>. DeepTest makes an HTML and a JSON report whenever a track finishes.",
+      "To make another, choose a track and a format (HTML, JSON, Markdown or PDF), then <strong>Generate report</strong>.",
+      "When it says <strong>Ready</strong>, choose <strong>View</strong> to read it or <strong>Download</strong> to save it. A PDF can only be downloaded."
+    ],
+    "after": [
+      "A report lists the same weak points as the findings, so share it just as carefully."
+    ]
+  },
   "people": {
     "title": "Choose who can open a project",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "A review is running."
       },
       {
+        "term": "Paused",
+        "meaning": "Somebody paused the review. <strong>Resume</strong> carries on."
+      },
+      {
         "term": "Finished",
         "meaning": "The latest review has finished."
       },
       {
         "term": "Needs you",
-        "meaning": "The review stopped before it finished, or somebody paused it in DeepTest. It does not carry on by itself. Choose Review again to run a new one."
+        "meaning": "Some checks could not be finished. <strong>Retry</strong> tries them again."
       },
       {
         "term": "Stopped",

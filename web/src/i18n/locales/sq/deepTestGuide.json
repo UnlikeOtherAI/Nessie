@@ -59,6 +59,34 @@
       "Faqja kryesore e DeepTest ka një skedë <strong>Projektet</strong> që liston çdo projekt sigurie me shqyrtimin e fundit, sa pjesë e depos u kontrollua dhe gjetjet e hapura."
     ]
   },
+  "tracks": {
+    "title": "Zgjidh çfarë shqyrtohet",
+    "text": [
+      "Një shqyrtim ekzekuton deri në tri drejtime njëherësh. I zgjidh kur krijon një projekt ose nis një shqyrtim."
+    ],
+    "steps": [
+      "Zgjidh <strong>Nis një shqyrtim</strong> ose <strong>Shqyrto sërish</strong>, shëno drejtimet te <strong>Drejtimet e shqyrtimit</strong> dhe nise shqyrtimin.",
+      "Për të kontrolluar vetëm ndryshimet, zgjidh <strong>Shqyrtim i pjesshëm</strong> dhe shkruaj commit-in ose degën me të cilën krahasohet.",
+      "Çdo drejtim ka kartën e vet me ecurinë dhe gjetjet. <strong>Pauzë</strong>, <strong>Vazhdo</strong>, <strong>Provo sërish</strong> dhe <strong>Anulo</strong> veprojnë vetëm mbi atë drejtim."
+    ],
+    "terms": [
+      {
+        "term": "Shqyrtim sigurie",
+        "meaning": "Lexon kodin për dobësi dhe kontrolle që mungojnë."
+      },
+      {
+        "term": "Arkitektura",
+        "meaning": "Lexon si përshtaten pjesët e sistemit dhe çfarë varet nga çfarë."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Sulmon një sistem në punë për të parë çfarë lëshon. Punon vetëm aty ku DeepTest është konfiguruar për këtë dhe vetëm kundër objektivave që mbulojnë rregullat e miratuara. Përndryshe drejtimi dështon dhe tregon pse."
+      }
+    ],
+    "after": [
+      "Sa kohë faqja tregon <strong>Drejtpërdrejt</strong>, ecuria dhe gjetjet e reja shfaqen menjëherë. Drejtimet, ecuria e drejtpërdrejtë dhe raportet për tani janë vetëm në aplikacionin web."
+    ]
+  },
   "findings": {
     "title": "Lexo gjetjet",
     "steps": [
@@ -122,6 +150,17 @@
       "Lexo <strong>Çfarë nuk mund të të tregojë ky shqyrtim</strong> përpara se ta trajtosh një rezultat të pastër si provë."
     ]
   },
+  "reports": {
+    "title": "Merr një raport",
+    "steps": [
+      "Hape projektin dhe zgjidh <strong>Raportet</strong>. DeepTest krijon një raport HTML dhe një JSON sa herë që përfundon një drejtim.",
+      "Për të krijuar një tjetër, zgjidh një drejtim dhe një format (HTML, JSON, Markdown ose PDF), pastaj <strong>Krijo raport</strong>.",
+      "Kur shkruan <strong>Gati</strong>, zgjidh <strong>Shiko</strong> për ta lexuar ose <strong>Shkarko</strong> për ta ruajtur. Një PDF vetëm mund të shkarkohet."
+    ],
+    "after": [
+      "Një raport rendit të njëjtat pika të dobëta si gjetjet, prandaj ndaje me të njëjtin kujdes."
+    ]
+  },
   "people": {
     "title": "Zgjidh kush mund ta hapë një projekt",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Po zhvillohet një shqyrtim."
       },
       {
+        "term": "Në pauzë",
+        "meaning": "Dikush e ka ndaluar përkohësisht shqyrtimin. <strong>Vazhdo</strong> e rinis."
+      },
+      {
         "term": "E përfunduar",
         "meaning": "Shqyrtimi i fundit ka përfunduar."
       },
       {
         "term": "Ka nevojë për ju",
-        "meaning": "Rishikimi u ndal përpara se të mbaronte, ose dikush e pauzoi në DeepTest. Nuk vazhdon vetë. Zgjidhni Rishiko përsëri për të nisur një të ri."
+        "meaning": "Disa kontrolle nuk u përfunduan dot. <strong>Provo sërish</strong> i përsërit."
       },
       {
         "term": "Ndaluar",

@@ -76,9 +76,10 @@ struct SecurityReview: View {
       }
     }
     .nessiePageMargin()
-    if state == "stuck" {
+    // "Needs you" has many causes; only a refused repository has words of its own, as on the web.
+    if review["stuck"].text == "access" {
       NessieNotice(
-        deepText(review["stuck"].text == "paused" ? "review.stuckPaused" : "review.stuckBlocked"), tone: .warning
+        deepText("review.stuckAccess", ["repository": project["repository"]["label"].text]), tone: .warning
       )
       .nessiePageMargin()
     }

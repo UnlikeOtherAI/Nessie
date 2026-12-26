@@ -59,6 +59,34 @@
       "Domača stran DeepTest ima zavihek <strong>Projekti</strong>, ki navaja vsak varnostni projekt z zadnjim pregledom, deležem pregledanega skladišča in odprtimi ugotovitvami."
     ]
   },
+  "tracks": {
+    "title": "Izberite, kaj se pregleda",
+    "text": [
+      "Pregled hkrati izvaja do tri smeri. Izberete jih, ko ustvarite projekt ali začnete pregled."
+    ],
+    "steps": [
+      "Izberite <strong>Začni pregled</strong> ali <strong>Pregledaj znova</strong>, označite smeri pod <strong>Smeri pregleda</strong> in začnite pregled.",
+      "Če želite preveriti samo spremembe, izberite <strong>Delni pregled</strong> in vnesite commit ali vejo za primerjavo.",
+      "Vsaka smer ima svojo kartico z napredkom in ugotovitvami. <strong>Začasno ustavi</strong>, <strong>Nadaljuj</strong>, <strong>Poskusi znova</strong> in <strong>Prekliči</strong> veljajo samo za to smer."
+    ],
+    "terms": [
+      {
+        "term": "Varnostni pregled",
+        "meaning": "Bere kodo in išče šibke točke ter manjkajoča preverjanja."
+      },
+      {
+        "term": "Arhitektura",
+        "meaning": "Bere, kako se deli sistema ujemajo in kaj je od česa odvisno."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Napade delujoč sistem, da vidi, kaj popusti. Deluje samo tam, kjer je DeepTest za to nastavljen, in samo proti ciljem, ki jih zajemajo odobrena pravila. Sicer smer ne uspe in pove, zakaj."
+      }
+    ],
+    "after": [
+      "Dokler stran kaže <strong>V živo</strong>, se napredek in nove ugotovitve prikažejo takoj. Smeri, napredek v živo in poročila so za zdaj samo v spletni aplikaciji."
+    ]
+  },
   "findings": {
     "title": "Preberite ugotovitve",
     "steps": [
@@ -122,6 +150,17 @@
       "Preberite <strong>Česa ta pregled ne more povedati</strong>, preden čisti rezultat obravnavate kot dokaz."
     ]
   },
+  "reports": {
+    "title": "Pridobite poročilo",
+    "steps": [
+      "Odprite projekt in izberite <strong>Poročila</strong>. DeepTest izdela poročilo HTML in JSON vsakič, ko se smer konča.",
+      "Za novo poročilo izberite smer in obliko (HTML, JSON, Markdown ali PDF), nato <strong>Ustvari poročilo</strong>.",
+      "Ko piše <strong>Pripravljeno</strong>, izberite <strong>Ogled</strong>, da ga preberete, ali <strong>Prenesi</strong>, da ga shranite. PDF je mogoče samo prenesti."
+    ],
+    "after": [
+      "Poročilo navaja iste šibke točke kot ugotovitve, zato ga delite enako previdno."
+    ]
+  },
   "people": {
     "title": "Izberite, kdo lahko odpre projekt",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Pregled teče."
       },
       {
+        "term": "Začasno ustavljeno",
+        "meaning": "Nekdo je pregled začasno ustavil. <strong>Nadaljuj</strong> ga nadaljuje."
+      },
+      {
         "term": "Končano",
         "meaning": "Zadnji pregled je končan."
       },
       {
         "term": "Potrebuje vas",
-        "meaning": "Pregled se je ustavil, preden je končal, ali ga je nekdo v DeepTestu zaustavil. Sam se ne nadaljuje. Za nov zagon izberite Pregled znova."
+        "meaning": "Nekaterih preverjanj ni bilo mogoče dokončati. <strong>Poskusi znova</strong> jih ponovi."
       },
       {
         "term": "Ustavljeno",

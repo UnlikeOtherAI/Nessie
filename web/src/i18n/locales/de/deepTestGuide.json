@@ -59,6 +59,34 @@
       "Die Startseite von DeepTest hat einen Reiter <strong>Projekte</strong>, der jedes Sicherheitsprojekt mit seiner letzten Prüfung, dem geprüften Anteil des Repositories und den offenen Befunden auflistet."
     ]
   },
+  "tracks": {
+    "title": "Auswählen, was geprüft wird",
+    "text": [
+      "Eine Prüfung führt bis zu drei Spuren nebeneinander aus. Sie wählen sie beim Anlegen eines Projekts oder beim Start einer Prüfung."
+    ],
+    "steps": [
+      "Wählen Sie <strong>Prüfung starten</strong> oder <strong>Erneut prüfen</strong>, haken Sie unter <strong>Prüfspuren</strong> die Spuren an und starten Sie die Prüfung.",
+      "Um nur Änderungen zu prüfen, wählen Sie <strong>Teilprüfung</strong> und geben den Commit oder Branch zum Vergleich ein.",
+      "Jede Spur hat eine eigene Karte mit Fortschritt und Befunden. <strong>Pausieren</strong>, <strong>Fortsetzen</strong>, <strong>Wiederholen</strong> und <strong>Abbrechen</strong> gelten nur für diese Spur."
+    ],
+    "terms": [
+      {
+        "term": "Sicherheitsprüfung",
+        "meaning": "Liest den Code auf Schwachstellen und fehlende Schutzmaßnahmen."
+      },
+      {
+        "term": "Architektur",
+        "meaning": "Liest, wie die Teile des Systems zusammenpassen und was wovon abhängt."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Greift ein laufendes System an, um zu sehen, was nachgibt. Läuft nur, wo DeepTest dafür eingerichtet wurde, und nur gegen Ziele, die die genehmigten Regeln abdecken. Sonst schlägt die Spur fehl und nennt den Grund."
+      }
+    ],
+    "after": [
+      "Solange die Seite <strong>Live</strong> zeigt, erscheinen Fortschritt und neue Befunde sofort. Spuren, Live-Fortschritt und Berichte gibt es vorerst nur in der Web-App."
+    ]
+  },
   "findings": {
     "title": "Die Befunde lesen",
     "steps": [
@@ -122,6 +150,17 @@
       "Lesen Sie <strong>Was diese Prüfung nicht sagen kann</strong>, bevor Sie ein sauberes Ergebnis als Beweis werten."
     ]
   },
+  "reports": {
+    "title": "Einen Bericht erstellen",
+    "steps": [
+      "Öffnen Sie das Projekt und wählen Sie <strong>Berichte</strong>. DeepTest erstellt einen HTML- und einen JSON-Bericht, sobald eine Spur fertig ist.",
+      "Für einen weiteren wählen Sie eine Spur und ein Format (HTML, JSON, Markdown oder PDF) und dann <strong>Bericht erstellen</strong>.",
+      "Sobald dort <strong>Bereit</strong> steht, wählen Sie <strong>Ansehen</strong> zum Lesen oder <strong>Herunterladen</strong> zum Speichern. Ein PDF lässt sich nur herunterladen."
+    ],
+    "after": [
+      "Ein Bericht nennt dieselben Schwachstellen wie die Befunde. Geben Sie ihn ebenso vorsichtig weiter."
+    ]
+  },
   "people": {
     "title": "Festlegen, wer ein Projekt öffnen kann",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Eine Prüfung läuft."
       },
       {
+        "term": "Pausiert",
+        "meaning": "Jemand hat die Prüfung pausiert. <strong>Fortsetzen</strong> führt sie weiter."
+      },
+      {
         "term": "Beendet",
         "meaning": "Die letzte Prüfung ist abgeschlossen."
       },
       {
         "term": "Wartet auf Sie",
-        "meaning": "Die Prüfung wurde beendet, bevor sie fertig war, oder jemand hat sie in DeepTest angehalten. Sie läuft nicht von selbst weiter. Wählen Sie Erneut prüfen, um eine neue zu starten."
+        "meaning": "Einige Prüfungen konnten nicht abgeschlossen werden. <strong>Wiederholen</strong> versucht sie erneut."
       },
       {
         "term": "Angehalten",

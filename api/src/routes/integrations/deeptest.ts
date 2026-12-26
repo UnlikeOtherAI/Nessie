@@ -3,12 +3,17 @@ import {
   DeepTestAccessResponseSchema,
   DeepTestAddMemberBodySchema,
   DeepTestAskToSignBodySchema,
+  DeepTestControlReviewBodySchema,
   DeepTestCreateProjectBodySchema,
   DeepTestFindingDetailSchema,
   DeepTestProjectDetailResponseSchema,
   DeepTestProjectsResponseSchema,
+  DeepTestReportSchema,
+  DeepTestRequestReportBodySchema,
   DeepTestSignAgreementBodySchema,
   DeepTestStartKycBodySchema,
+  DeepTestStartReviewBodySchema,
+  DeepTestTrackKindSchema,
   isUoaGuestRole,
   NativeCommsReturnSchema,
 } from '@nessie/schemas'
@@ -41,11 +46,18 @@ import {
   startSecurityReview,
 } from '../../services/deeptest-projects.js'
 import {
+  controlSecurityProjectReview,
+  listSecurityProjectReports,
+  readSecurityProjectReport,
+  requestSecurityProjectReport,
+} from '../../services/deeptest-reports.js'
+import {
   addSecurityProjectMember,
   ensureSecurityFindingTicket,
   getSecurityFindingDetail,
   removeSecurityProjectMember,
 } from '../../services/deeptest-findings.js'
+import { registerDeepTestWsRoute } from './deeptest-ws.js'
 import type { RouteDeps } from '../types.js'
 
 const handleDeepTestError = (reply: FastifyReply, error: unknown): FastifyReply => {
@@ -288,18 +300,132 @@ export const registerDeepTestRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const { projectId } = routeParams(request.params, 'projectId')
+    const body = parseInput(DeepTestStartReviewBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
     try {
       const started = await startSecurityReview(
         serviceDeps(deps),
         actorContext,
         request.id,
         projectId,
+        body,
       )
       return reply.code(201).send(createApiResponse(started))
     } catch (error) {
       return handleDeepTestError(reply, error)
     }
   })
+
+  app.post('/api/v1/integrations/deeptest/projects/:projectId/reviews/control', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+    const { projectId } = routeParams(request.params, 'projectId')
+    const body = parseInput(DeepTestControlReviewBodySchema, request.body, reply)
+    if (!body) return reply
+    try {
+      const review = await controlSecurityProjectReview(
+        serviceDeps(deps),
+        actorContext,
+        request.id,
+        projectId,
+        body,
+      )
+      return createApiResponse({ review })
+    } catch (error) {
+      return handleDeepTestError(reply, error)
+    }
+  })
+
+  app.get('/api/v1/integrations/deeptest/projects/:projectId/reports', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+    const { projectId } = routeParams(request.params, 'projectId')
+    const rawTrack = (request.query as Record<string, unknown> | undefined)?.track
+    const track = rawTrack ? DeepTestTrackKindSchema.safeParse(rawTrack) : null
+    if (track && !track.success) {
+      return sendApiError(reply, 400, 'INVALID_TRACK', 'Invalid review track filter.')
+    }
+    try {
+      const reports = await listSecurityProjectReports(
+        serviceDeps(deps),
+        actorContext,
+        request.id,
+        projectId,
+        track?.success ? track.data : undefined,
+      )
+      return createApiResponse({ reports: reports.map((r) => DeepTestReportSchema.parse(r)) })
+    } catch (error) {
+      return handleDeepTestError(reply, error)
+    }
+  })
+
+  app.post('/api/v1/integrations/deeptest/projects/:projectId/reports', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+    const { projectId } = routeParams(request.params, 'projectId')
+    const body = parseInput(DeepTestRequestReportBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
+    try {
+      const reports = await requestSecurityProjectReport(
+        serviceDeps(deps),
+        actorContext,
+        request.id,
+        projectId,
+        body,
+      )
+      return reply.code(202).send(createApiResponse({ reports: reports.map((r) => DeepTestReportSchema.parse(r)) }))
+    } catch (error) {
+      return handleDeepTestError(reply, error)
+    }
+  })
+
+  app.get('/api/v1/integrations/deeptest/projects/:projectId/reports/:reportId/content', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+    const { projectId, reportId } = routeParams(request.params, 'projectId', 'reportId')
+    try {
+      const result = await readSecurityProjectReport(
+        serviceDeps(deps),
+        actorContext,
+        request.id,
+        projectId,
+        reportId,
+        'content',
+      )
+      reply.header('X-Content-Type-Options', 'nosniff')
+      if (result.contentType.includes('text/html')) {
+        reply.header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox")
+      }
+      return reply.type(result.contentType).send(result.body)
+    } catch (error) {
+      return handleDeepTestError(reply, error)
+    }
+  })
+
+  app.get('/api/v1/integrations/deeptest/projects/:projectId/reports/:reportId/download', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+    const { projectId, reportId } = routeParams(request.params, 'projectId', 'reportId')
+    try {
+      const result = await readSecurityProjectReport(
+        serviceDeps(deps),
+        actorContext,
+        request.id,
+        projectId,
+        reportId,
+        'download',
+      )
+      reply.header('X-Content-Type-Options', 'nosniff')
+      if (result.contentDisposition) {
+        reply.header('Content-Disposition', result.contentDisposition)
+      }
+      return reply.type(result.contentType).send(result.body)
+    } catch (error) {
+      return handleDeepTestError(reply, error)
+    }
+  })
+
+  registerDeepTestWsRoute(app, deps)
 
   app.get('/api/v1/integrations/deeptest/projects/:projectId/findings/:findingId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

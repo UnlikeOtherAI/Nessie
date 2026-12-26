@@ -61,6 +61,10 @@ export type AgreementDocument = {
 export const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const
 export type Severity = (typeof SEVERITIES)[number]
 
+/** Parallel review tracks a job can run (any 1, 2, or all 3). */
+export const REVIEW_TRACKS = ['security', 'decepticon', 'architecture'] as const
+export type ReviewPartKind = (typeof REVIEW_TRACKS)[number]
+
 /**
  * How sure DeepTest is, scored apart from severity: shown working, strong
  * evidence without a demonstration, or a pattern it could not check.
@@ -79,10 +83,13 @@ export type FindingTicket = { key: string; progress: TicketProgress }
 export type FindingSummary = {
   confidence: Confidence
   id: string
+  jobId?: string | null
   severity: Severity
   /** The finding's ticket on the project's board; null until somebody creates one. */
   ticket: FindingTicket | null
   title: string
+  /** Which review track found this issue. */
+  track?: ReviewPartKind
   /** The first place it was found, as `path:line`. */
   where: string
 }
@@ -127,29 +134,131 @@ export type FindingDetail = FindingSummary & {
 /** A review's state, from the engine's investigation status. */
 export type ReviewState = 'failed' | 'finished' | 'preparing' | 'running' | 'stopped' | 'stuck'
 
-/** Why a review waits for somebody: the engine could not finish it, or it was paused in DeepTest. */
-export type StuckReason = 'blocked' | 'paused'
+/** Why a review cannot continue without somebody: DeepTest can no longer read the repository. */
+export type StuckReason = 'access'
 
-export type ReviewPartKind = 'architecture' | 'security'
+/** One parallel track within a review, with its own independent progress and state. */
+export type ReviewPart = {
+  completion?: number
+  decepticonStage?: string | null
+  done: number
+  findings?: number
+  investigationId?: string
+  kind: ReviewPartKind
+  /** Somebody paused this track; resuming carries on where it stopped. */
+  paused?: boolean
+  state?: ReviewState
+  statusReason?: string | null
+  total: number
+}
 
-/** One kind of check within a review, with how far it has got. */
-export type ReviewPart = { done: number; kind: ReviewPartKind; total: number }
+/** What a track's card says about why it stands still. */
+export type TrackReason =
+  | { count: number; kind: 'unfinished' }
+  | { kind: 'noRules' }
+  | { kind: 'said'; text: string }
+
+/**
+ * Why a track needs somebody, failed or has not started. The two reasons people meet most have words
+ * of their own, because the engine's are written for whoever runs DeepTest; any other is shown as it is.
+ */
+export const trackReason = (part: ReviewPart, state: ReviewState): TrackReason | null => {
+  if (state === 'failed' && part.decepticonStage === 'misconfigured') return { kind: 'noRules' }
+  if (state === 'stuck' && part.total > part.done) return { count: part.total - part.done, kind: 'unfinished' }
+  // The engine writes a reason for every state; only these need one.
+  const needed = state === 'failed' || state === 'preparing' || state === 'stuck'
+  return needed && part.statusReason ? { kind: 'said', text: part.statusReason } : null
+}
 
 export type Review = {
   branch: string
+  changedSince?: string | null
   commit: string
   finishedAt: string | null
   findings: number
   id: string
+  jobId?: string | null
   parts: readonly ReviewPart[]
+  /** Somebody paused it; its state is then `stopped`. */
+  paused?: boolean
+  scopeKind?: 'full' | 'partial'
   startedAt: string
   state: ReviewState
   stuck?: StuckReason
+  tracks?: readonly ReviewPartKind[]
+}
+
+export type DeepTestReport = {
+  completedAt: string | null
+  contentType: string | null
+  createdAt: string
+  digest: string | null
+  error: string | null
+  format: string
+  id: string
+  investigationId: string
+  jobId?: string | null
+  sizeBytes: number | null
+  status: 'failed' | 'ready' | 'rendering' | 'requested'
+  track?: ReviewPartKind | null
+}
+
+export type FindingAnnouncement = {
+  at: string
+  eventSeq: number
+  eventType: 'finding.proposed' | 'finding.rejected' | 'finding.updated' | 'finding.validated'
+  findingId: string
+  investigationId: string
+  jobId: string | null
+  severity: Severity
+  status: string
+  title: string
+  track: ReviewPartKind | null
+  where: string
+}
+
+/**
+ * How long a page waits before it opens the live stream again. A dropped stream comes back in seconds;
+ * one DeepTest keeps refusing is asked for less and less, down to once a minute, while the page
+ * goes on reading the project at its usual pace.
+ */
+export const liveRetryDelayMs = (refusedInARow: number): number => Math.min(60_000, 2_500 * 2 ** refusedInARow)
+
+/**
+ * One line per finding, newest first. DeepTest announces a finding when it is found, checked and
+ * changed. Only the first is news: the others bring its line up to date, and a rejection removes it.
+ */
+export const withAnnouncement = (
+  current: readonly FindingAnnouncement[],
+  finding: FindingAnnouncement,
+): FindingAnnouncement[] => {
+  if (finding.eventType === 'finding.rejected') {
+    return current.filter((item) => item.findingId !== finding.findingId)
+  }
+  if (current.some((item) => item.findingId === finding.findingId)) {
+    return current.map((item) => (item.findingId === finding.findingId ? finding : item))
+  }
+  return finding.eventType === 'finding.proposed' ? [finding, ...current].slice(0, 50) : [...current]
+}
+
+export type ReviewLaunchConfig = {
+  decepticon?: {
+    approveRoe?: string
+    instruction?: string
+    target?: string
+    workspace?: string
+  }
+  scope?: {
+    changedSince?: string
+  }
+  tracks: ReviewPartKind[]
 }
 
 export type RepositoryHost = 'git' | 'github' | 'gitlab'
 
 export type SecurityProject = {
+  defaultTracks?: readonly ReviewPartKind[]
+  decepticonTarget?: string | null
   id: string
   name: string
   /** Findings whose fix no review has verified yet, by severity. */
@@ -191,8 +300,18 @@ export type AccessPerson = {
 /** Share of a review's checks that are done, 0 to 1. */
 export const reviewProgress = (review: Review): number => {
   const total = review.parts.reduce((sum, part) => sum + part.total, 0)
-  if (total === 0) return 0
+  if (total === 0) {
+    if (!review.parts.length) return 0
+    const avg = review.parts.reduce((sum, part) => sum + (part.completion ?? 0), 0) / review.parts.length
+    return Math.max(0, Math.min(1, avg))
+  }
   return review.parts.reduce((sum, part) => sum + part.done, 0) / total
+}
+
+export const partProgress = (part: ReviewPart): number => {
+  if (typeof part.completion === 'number') return Math.max(0, Math.min(1, part.completion))
+  if (part.total <= 0) return part.state === 'finished' ? 1 : 0
+  return Math.max(0, Math.min(1, part.done / part.total))
 }
 
 export const openFindingCount = (project: SecurityProject): number =>

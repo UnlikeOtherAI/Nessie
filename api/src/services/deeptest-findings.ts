@@ -7,8 +7,13 @@ import {
   resolveVerifiedSelectedTeamUsers,
   type DeepTestServiceDeps,
 } from './deeptest-access.js'
-import { mapFindingDetail, mapSeverity } from './deeptest-mapper.js'
-import { requireAuthorizedSecurityProject, ticketMapFor } from './deeptest-projects.js'
+import { isStandingFinding, mapFindingDetail, mapSeverity } from './deeptest-mapper.js'
+import {
+  collectOwnedInvestigationIds,
+  requireAuthorizedSecurityProject,
+  resolveTrackForInvestigationId,
+  ticketMapFor,
+} from './deeptest-projects.js'
 
 export const getSecurityFindingDetail = async (
   deps: DeepTestServiceDeps,
@@ -20,16 +25,22 @@ export const getSecurityFindingDetail = async (
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
   const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
   const finding = await requireDeepTestClient(deps).getFinding(ctx.deepTestCall, findingId)
-  const owned = new Set(project.securityProjectReviews.map((r) => r.investigationId))
-  if (!owned.has(finding.investigation_id)) {
+  const owned = collectOwnedInvestigationIds(project.securityProjectReviews)
+  if (!owned.has(finding.investigation_id) || !isStandingFinding(finding)) {
     throw new DeepTestServiceError(404, 'FINDING_NOT_FOUND', 'Finding not found in this project.')
   }
   const tickets = ticketMapFor(project.securityFindingTickets)
+  const track =
+    finding.track
+    ?? resolveTrackForInvestigationId(project.securityProjectReviews, finding.investigation_id)
   return {
-    finding: mapFindingDetail(finding, tickets.get(finding.id) ?? null),
+    finding: mapFindingDetail(finding, tickets.get(finding.id) ?? null, track),
     projectName: project.name,
     commit:
-      project.securityProjectReviews.find((r) => r.investigationId === finding.investigation_id)?.commit ?? 'HEAD',
+      project.securityProjectReviews.find((r) => {
+        const ids = collectOwnedInvestigationIds([r])
+        return ids.has(finding.investigation_id)
+      })?.commit ?? 'HEAD',
   }
 }
 
@@ -51,8 +62,8 @@ export const ensureSecurityFindingTicket = async (
     }
   }
   const finding = await requireDeepTestClient(deps).getFinding(ctx.deepTestCall, findingId)
-  const owned = new Set(project.securityProjectReviews.map((r) => r.investigationId))
-  if (!owned.has(finding.investigation_id)) {
+  const owned = collectOwnedInvestigationIds(project.securityProjectReviews)
+  if (!owned.has(finding.investigation_id) || !isStandingFinding(finding)) {
     throw new DeepTestServiceError(404, 'FINDING_NOT_FOUND', 'Finding not found in this project.')
   }
   const defaultBoard = await deps.prisma.board.findFirst({

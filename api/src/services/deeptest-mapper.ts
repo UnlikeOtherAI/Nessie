@@ -2,7 +2,11 @@ import type {
   DeepTestCoverageSummary,
   DeepTestFindingRow,
   DeepTestInvestigation,
+  DeepTestJob,
+  DeepTestJobTrack,
+  DeepTestReportRow,
   DeepTestRequirementRow,
+  DeepTestReviewTrack,
   UoaOrgContractAgreement,
   UoaOrgContractDocument,
   UoaSelfKycStatus,
@@ -14,9 +18,12 @@ import type {
   DeepTestCodeExcerptSchema,
   DeepTestConfidenceSchema,
   DeepTestCoverageSchema,
+  DeepTestFindingAnnouncementSchema,
   DeepTestFindingDetailSchema,
   DeepTestFindingSummarySchema,
   DeepTestIdentityCheckSchema,
+  DeepTestReportSchema,
+  DeepTestReviewPartSchema,
   DeepTestReviewSchema,
   DeepTestReviewStateSchema,
   DeepTestSeveritySchema,
@@ -30,9 +37,12 @@ type Severity = z.infer<typeof DeepTestSeveritySchema>
 type Confidence = z.infer<typeof DeepTestConfidenceSchema>
 type ReviewState = z.infer<typeof DeepTestReviewStateSchema>
 type Review = z.infer<typeof DeepTestReviewSchema>
+type ReviewPart = z.infer<typeof DeepTestReviewPartSchema>
 type FindingSummary = z.infer<typeof DeepTestFindingSummarySchema>
 type FindingDetail = z.infer<typeof DeepTestFindingDetailSchema>
+type FindingAnnouncement = z.infer<typeof DeepTestFindingAnnouncementSchema>
 type Coverage = z.infer<typeof DeepTestCoverageSchema>
+type Report = z.infer<typeof DeepTestReportSchema>
 type TicketProgress = z.infer<typeof DeepTestTicketProgressSchema>
 type CodeExcerpt = z.infer<typeof DeepTestCodeExcerptSchema>
 
@@ -90,27 +100,36 @@ export const mapSeverity = (raw: string | null | undefined): Severity => {
 }
 
 export const mapConfidence = (finding: Pick<DeepTestFindingRow, 'status' | 'classification'>): Confidence => {
-  const status = (finding.status ?? '').toLowerCase()
-  if (status === 'validated' || status === 'confirmed') return 'confirmed'
-  if (status === 'potential' || status === 'candidate' || status === 'likely') return 'likely'
-  return 'unchecked'
+  const classification = (finding.classification ?? 'supported').toLowerCase()
+  if (classification === 'unresolved' || classification === 'insufficient_evidence') return 'unchecked'
+  // Until it is validated, the second reviewer may still turn it down.
+  return classification === 'supported' && (finding.status ?? '').toLowerCase() === 'validated' ? 'confirmed' : 'likely'
 }
+
+const SETTLED_AWAY = new Set(['rejected', 'superseded', 'withdrawn'])
+
+/** Whether DeepTest still holds the finding: one its second reviewer turned down is no finding. */
+export const isStandingFinding = (finding: Pick<DeepTestFindingRow, 'status'>): boolean =>
+  !SETTLED_AWAY.has((finding.status ?? '').toLowerCase())
 
 export const mapReviewState = (raw: string | null | undefined): ReviewState => {
   const lower = (raw ?? '').toLowerCase()
   if (lower === 'completed' || lower === 'complete' || lower === 'finished') return 'finished'
   if (lower === 'running' || lower === 'active' || lower === 'in_progress') return 'running'
-  if (lower === 'preparing' || lower === 'queued') return 'preparing'
-  // A draft was never started and nothing will start it, so the page has to offer Review again.
-  if (lower === 'paused' || lower === 'blocked' || lower === 'stuck' || lower === 'draft' || lower === 'created') {
-    return 'stuck'
-  }
-  if (lower === 'cancelled' || lower === 'canceled' || lower === 'stopped') return 'stopped'
+  if (lower === 'preparing' || lower === 'queued' || lower === 'created') return 'preparing'
+  if (lower === 'blocked' || lower === 'stuck') return 'stuck'
+  if (lower === 'paused' || lower === 'cancelled' || lower === 'canceled' || lower === 'stopped') return 'stopped'
   if (lower === 'failed' || lower === 'error') return 'failed'
   return 'preparing'
 }
 
-/** Whether an investigation in this status runs, or has run, without anybody doing anything more. */
+/** A review or track's state, marked `paused` when somebody can resume it. */
+const reviewStanding = (raw: string | null | undefined): { paused?: true; state: ReviewState } => ({
+  state: mapReviewState(raw),
+  ...((raw ?? '').toLowerCase() === 'paused' ? { paused: true as const } : {}),
+})
+
+/** Whether a review in this status runs, or has run, without anybody doing anything more. */
 export const reviewWillRun = (status: string | null | undefined): boolean => {
   const state = mapReviewState(status)
   return state === 'preparing' || state === 'running' || state === 'finished'
@@ -123,6 +142,70 @@ export const mapTaskStatusToTicketProgress = (status: string | null | undefined)
   return 'todo'
 }
 
+export const mapJobTrackToPart = (track: DeepTestJobTrack): ReviewPart => {
+  const decepticonStage =
+    track.track === 'decepticon'
+      ? (typeof track.decepticon?.detail?.stage === 'string'
+          ? track.decepticon.detail.stage
+          : track.decepticon?.status ?? null)
+      : null
+  const total =
+    track.obligations.total > 0
+      ? track.obligations.total
+      : track.track === 'decepticon'
+        ? 100
+        : 0
+  const done =
+    track.obligations.total > 0
+      ? track.obligations.done
+      : track.track === 'decepticon'
+        ? Math.round(Math.max(0, Math.min(1, track.completion)) * 100)
+        : 0
+  return {
+    kind: track.track,
+    investigationId: track.investigation_id,
+    ...reviewStanding(track.status),
+    done,
+    total: Math.max(total, done),
+    completion: Math.max(0, Math.min(1, track.completion)),
+    findings: track.findings.total,
+    statusReason: track.status_reason ?? null,
+    decepticonStage,
+  }
+}
+
+export const mapJobToReview = (
+  job: DeepTestJob,
+  fallback: {
+    id: string
+    branch: string
+    commit: string | null
+    startedAt: string
+    finishedAt: string | null
+    state: string
+  },
+): Review => {
+  const parts = job.tracks.map(mapJobTrackToPart)
+  const scopeKind =
+    job.partial?.kind === 'partial' || job.scope?.changed_since || job.scope?.changed_paths?.length
+      ? ('partial' as const)
+      : ('full' as const)
+  return {
+    id: job.id || fallback.id,
+    jobId: job.id,
+    tracks: job.selected_tracks,
+    scopeKind,
+    changedSince: job.partial?.changed_since ?? job.scope?.changed_since ?? null,
+    branch: job.source.ref || fallback.branch,
+    commit: job.source.revision?.slice(0, 12) || fallback.commit || 'HEAD',
+    startedAt: job.started_at || job.created_at || fallback.startedAt,
+    finishedAt: job.finished_at ?? fallback.finishedAt,
+    findings: job.findings_total,
+    ...reviewStanding(job.status || fallback.state),
+    parts,
+  }
+}
+
 export const mapInvestigationToReview = (
   inv: DeepTestInvestigation,
   fallback: {
@@ -132,14 +215,12 @@ export const mapInvestigationToReview = (
     startedAt: string
     finishedAt: string | null
     state: string
+    jobId?: string | null
+    tracks?: DeepTestReviewTrack[]
   },
   findingCount: number,
 ): Review => {
-  const status = inv.status || fallback.state
-  const state = mapReviewState(status)
-  // DeepTest sends no reason code, so the status is the one fact about why a review waits:
-  // somebody paused it, or the engine could not finish it.
-  const stuck = state === 'stuck' ? (status.toLowerCase() === 'paused' ? 'paused' as const : 'blocked' as const) : null
+  const standing = reviewStanding(inv.status || fallback.state)
   const ob = inv.coverage?.obligations ?? inv.progress?.obligations
   const obByStatus = ob?.by_status ?? {}
   const terminalFromStatus =
@@ -156,18 +237,67 @@ export const mapInvestigationToReview = (
     + (wi?.by_status?.cancelled ?? 0)
   const total = ob?.total ?? wi?.total ?? 0
   const done = ob?.terminal ?? (terminalFromStatus > 0 ? terminalFromStatus : wiDone)
+  const tracks: DeepTestReviewTrack[] = fallback.tracks?.length ? fallback.tracks : ['security']
   return {
-    id: inv.id || fallback.id,
+    id: fallback.jobId || inv.id || fallback.id,
+    jobId: fallback.jobId ?? null,
+    tracks,
     branch: inv.source?.ref || inv.source?.metadata?.ref || fallback.branch,
     commit: inv.source?.revision?.slice(0, 12) || fallback.commit || 'HEAD',
     startedAt: inv.started_at || inv.created_at || fallback.startedAt,
     finishedAt: inv.finished_at ?? inv.completed_at ?? fallback.finishedAt,
     findings: Math.max(findingCount, inv.progress?.findings?.total ?? 0),
-    state,
-    ...(stuck ? { stuck } : {}),
-    parts: [{ kind: 'security', done, total: Math.max(total, done) }],
+    ...standing,
+    parts: tracks.map((kind) => ({
+      kind,
+      investigationId: inv.id || fallback.id,
+      ...standing,
+      done: kind === tracks[0] ? done : 0,
+      total: kind === tracks[0] ? Math.max(total, done) : 0,
+    })),
   }
 }
+
+export const mapReport = (row: DeepTestReportRow): Report => ({
+  id: row.id,
+  investigationId: row.investigation_id,
+  jobId: row.job_id ?? null,
+  track: row.track ?? null,
+  format: row.format,
+  status: row.status,
+  contentType: row.content_type ?? null,
+  sizeBytes: row.size_bytes ?? null,
+  digest: row.digest ?? null,
+  error: row.error ?? null,
+  createdAt: row.created_at,
+  completedAt: row.completed_at ?? null,
+})
+
+export const mapFindingAnnouncement = (raw: {
+  event_seq: number
+  event_type: 'finding.proposed' | 'finding.validated' | 'finding.rejected' | 'finding.updated'
+  at: string
+  job_id: string | null
+  track: DeepTestReviewTrack | null
+  investigation_id: string
+  finding_id: string
+  title: string
+  severity: string | null
+  status: string
+  subjects?: Array<{ kind: string; key: string }>
+}): FindingAnnouncement => ({
+  eventSeq: raw.event_seq,
+  eventType: raw.event_type,
+  at: raw.at,
+  jobId: raw.job_id ?? null,
+  track: raw.track ?? null,
+  investigationId: raw.investigation_id,
+  findingId: raw.finding_id,
+  title: raw.title,
+  severity: mapSeverity(raw.severity),
+  status: raw.status,
+  where: raw.subjects?.[0]?.key || 'repository',
+})
 
 const firstLocation = (finding: DeepTestFindingRow): string => {
   const ev = finding.evidence?.[0]
@@ -182,12 +312,15 @@ const firstLocation = (finding: DeepTestFindingRow): string => {
 export const mapFindingSummary = (
   finding: DeepTestFindingRow,
   ticket: { id: string; key: string; progress: TicketProgress } | null,
+  trackOverride?: DeepTestReviewTrack,
 ): FindingSummary => ({
   id: finding.id,
   title: finding.title,
   severity: mapSeverity(finding.severity),
   confidence: mapConfidence(finding),
   where: firstLocation(finding),
+  ...(trackOverride || finding.track ? { track: (trackOverride ?? finding.track) as DeepTestReviewTrack } : {}),
+  ...(finding.job_id !== undefined ? { jobId: finding.job_id } : {}),
   ticket,
 })
 
@@ -209,22 +342,29 @@ const mapEvidenceExcerpts = (finding: DeepTestFindingRow): CodeExcerpt[] =>
       }
     })
 
-const splitParagraphs = (value: string | null | undefined, fallback: string): string[] => {
-  const text = (value ?? '').trim()
-  if (!text) return [fallback]
-  return text.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean)
+const splitParagraphs = (value: string | null | undefined): string[] =>
+  (value ?? '').split(/\n{2,}/).map((part) => part.trim()).filter(Boolean)
+
+/** The published target for each severity, counted from when the finding was made. */
+const FIX_WITHIN_DAYS: Record<Severity, number> = { critical: 2, high: 7, medium: 30, low: 90 }
+
+const secondOpinionOf = (finding: DeepTestFindingRow, severity: Severity): FindingDetail['secondOpinion'] => {
+  const text = finding.review?.rationale?.trim() ?? ''
+  if (finding.review?.verdict === 'uphold') return { state: 'agreed', text }
+  if (finding.review?.verdict === 'downgrade') {
+    const revisions = finding.revisions ?? []
+    const reviewed = revisions.map((revision) => revision.reason).lastIndexOf('review:downgrade')
+    const before = revisions[reviewed - 1]?.snapshot?.severity
+    // A reviewer can also lower only how certain it is, which the confidence already says.
+    if (before && mapSeverity(before) !== severity) return { state: 'lowered', from: mapSeverity(before), text }
+  }
+  return { state: 'none' }
 }
-
-/** Nessie's fix targets, the ones `finding.target.*` names on the screen. "The next quarter" is counted as 90 days. */
-const FIX_TARGET_DAYS: Record<Severity, number> = { critical: 2, high: 7, medium: 30, low: 90 }
-
-/** The day a finding should be fixed by, counted from when it was found. */
-export const fixDueAt = (foundAt: string, severity: Severity): string =>
-  new Date(Date.parse(foundAt) + FIX_TARGET_DAYS[severity] * 24 * 60 * 60 * 1000).toISOString()
 
 export const mapFindingDetail = (
   finding: DeepTestFindingRow,
   ticket: { id: string; key: string; progress: TicketProgress } | null,
+  trackOverride?: DeepTestReviewTrack,
 ): FindingDetail => {
   const severity = mapSeverity(finding.severity)
   const scoreMap: Record<Severity, { exploitability: number; exposure: number; impact: number }> = {
@@ -234,36 +374,20 @@ export const mapFindingDetail = (
     low: { exploitability: 2, exposure: 2, impact: 2 },
   }
   const foundAt = finding.created_at || new Date().toISOString()
-  const reviewVerdict = (finding.review?.verdict ?? finding.review?.decision ?? '').toLowerCase()
-  const reviewNotes = finding.review?.rationale || finding.review?.notes || ''
-  let secondOpinion: FindingDetail['secondOpinion'] = { state: 'none' }
-  if (reviewVerdict === 'agreed' || reviewVerdict === 'confirmed' || reviewVerdict === 'validated') {
-    secondOpinion = {
-      state: 'agreed',
-      text: reviewNotes || 'Independent second reviewer confirmed the finding and verified its evidence.',
-    }
-  } else if (reviewVerdict === 'lowered' || reviewVerdict === 'downgraded') {
-    secondOpinion = {
-      state: 'lowered',
-      from: mapSeverity(finding.review?.original_severity),
-      text: reviewNotes || 'Independent second reviewer adjusted the severity after checking exploitability.',
-    }
-  }
-
   return {
-    ...mapFindingSummary(finding, ticket),
+    ...mapFindingSummary(finding, ticket, trackOverride),
     statement: finding.statement?.trim() || finding.title,
     rule: finding.requirement_key || finding.category || 'security',
     foundAt,
-    fixBy: fixDueAt(foundAt, severity),
+    fixBy: new Date(Date.parse(foundAt) + FIX_WITHIN_DAYS[severity] * 86_400_000).toISOString(),
     scoring: scoreMap[severity],
-    found: splitParagraphs(finding.statement, finding.title),
-    impact: splitParagraphs(finding.impact, 'Confirmed weakness in the reviewed repository revision.'),
+    found: splitParagraphs(finding.statement || finding.title),
+    impact: splitParagraphs(finding.impact),
     path: [],
-    fix: splitParagraphs(finding.recommendation, 'Remediate the identified weakness and rerun DeepTest to verify.'),
+    fix: splitParagraphs(finding.recommendation),
     evidence: mapEvidenceExcerpts(finding),
     checklist: [],
-    secondOpinion,
+    secondOpinion: secondOpinionOf(finding, severity),
   }
 }
 

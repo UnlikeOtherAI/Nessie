@@ -21149,108 +21149,55 @@
         }
       }
     },
-    "deepTest.review.stuckBlocked": {
+    "deepTest.review.stuckAccess": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This review stopped before it finished and cannot carry on by itself. Choose Review again to run a new one."
+            "value": "DeepTest can no longer read {{repository}}: its access was refused. The review carries on by itself once the access is updated."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This review stopped before it finished and cannot carry on by itself. Choose Review again to run a new one."
+            "value": "DeepTest can no longer read {{repository}}: its access was refused. The review carries on by itself once the access is updated."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This review stopped before it finished and cannot carry on by itself. Choose Review again to run a new one."
+            "value": "DeepTest can no longer read {{repository}}: its access was refused. The review carries on by itself once the access is updated."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tato kontrola se zastavila dříve, než skončila, a sama nemůže pokračovat. Zvolte Spustit kontrolu znovu a spusťte novou."
+            "value": "DeepTest už nemůže číst {{repository}}: přístup byl odmítnut. Kontrola pokračuje sama, jakmile se přístup aktualizuje."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Prüfung wurde beendet, bevor sie fertig war, und kann nicht von selbst weiterlaufen. Wählen Sie Erneut prüfen, um eine neue zu starten."
+            "value": "DeepTest kann {{repository}} nicht mehr lesen: Der Zugriff wurde verweigert. Die Prüfung läuft von selbst weiter, sobald der Zugriff aktualisiert ist."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta revisión se detuvo antes de terminar y no puede continuar por sí sola. Elige Revisar de nuevo para ejecutar una nueva."
+            "value": "DeepTest ya no puede leer {{repository}}: se rechazó su acceso. La revisión continúa sola en cuanto se actualice el acceso."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet examen s’est arrêté avant la fin et ne peut pas reprendre seul. Choisissez Relancer l’examen pour en lancer un nouveau."
+            "value": "DeepTest ne peut plus lire {{repository}} : son accès a été refusé. L’examen reprend tout seul une fois l’accès mis à jour."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa revisione si è fermata prima di finire e non può proseguire da sola. Scegli Rivedi di nuovo per avviarne una nuova."
-          }
-        }
-      }
-    },
-    "deepTest.review.stuckPaused": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This review was paused in DeepTest. Choose Review again to run a new one."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This review was paused in DeepTest. Choose Review again to run a new one."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This review was paused in DeepTest. Choose Review again to run a new one."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tato kontrola byla v DeepTestu pozastavena. Zvolte Spustit kontrolu znovu a spusťte novou."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Prüfung wurde in DeepTest pausiert. Wählen Sie Erneut prüfen, um eine neue zu starten."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta revisión se pausó en DeepTest. Elige Revisar de nuevo para ejecutar una nueva."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cet examen a été mis en pause dans DeepTest. Choisissez Relancer l’examen pour en lancer un nouveau."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Questa revisione è stata messa in pausa in DeepTest. Scegli Rivedi di nuovo per avviarne una nuova."
+            "value": "DeepTest non riesce più a leggere {{repository}}: l’accesso è stato rifiutato. La revisione prosegue da sola non appena l’accesso viene aggiornato."
           }
         }
       }

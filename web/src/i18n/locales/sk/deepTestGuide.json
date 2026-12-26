@@ -59,6 +59,34 @@
       "Domovská stránka DeepTest má kartu <strong>Projekty</strong>, ktorá uvádza každý bezpečnostný projekt s jeho poslednou kontrolou, koľko repozitára bolo skontrolované a otvorené nálezy."
     ]
   },
+  "tracks": {
+    "title": "Vyberte, čo sa má kontrolovať",
+    "text": [
+      "Kontrola môže mať až tri druhy, ktoré bežia súčasne. Vyberiete ich pri vytváraní projektu alebo pri spustení kontroly."
+    ],
+    "steps": [
+      "Vyberte <strong>Spustiť kontrolu</strong> alebo <strong>Skontrolovať znova</strong>, začiarknite položky pod <strong>Druhy kontroly</strong> a kontrolu spustite.",
+      "Ak chcete skontrolovať len zmeny, vyberte <strong>Čiastočná kontrola</strong> a zadajte commit alebo vetvu na porovnanie.",
+      "Každý druh kontroly má vlastnú kartu s priebehom a nálezmi. <strong>Pozastaviť</strong>, <strong>Pokračovať</strong>, <strong>Skúsiť znova</strong> a <strong>Zrušiť</strong> platia len preň."
+    ],
+    "terms": [
+      {
+        "term": "Bezpečnostná kontrola",
+        "meaning": "Hľadá v kóde slabiny a chýbajúce ochrany."
+      },
+      {
+        "term": "Architektúra",
+        "meaning": "Sleduje, ako do seba časti systému zapadajú a čo od čoho závisí."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Útočí na bežiaci systém a zisťuje, čo povolí. Beží len tam, kde je preň DeepTest nastavený, a len proti cieľom, ktoré pokrývajú schválené pravidlá. Inak táto časť zlyhá a napíše prečo."
+      }
+    ],
+    "after": [
+      "Kým stránka ukazuje <strong>Naživo</strong>, priebeh a nové nálezy sa objavujú okamžite. Druhy kontroly, živý priebeh a správy sú zatiaľ len vo webovej aplikácii."
+    ]
+  },
   "findings": {
     "title": "Čítanie nálezov",
     "steps": [
@@ -122,6 +150,17 @@
       "Prečítajte si <strong>Čo vám táto kontrola nepovie</strong>, skôr než čistý výsledok budete brať ako dôkaz."
     ]
   },
+  "reports": {
+    "title": "Získajte správu",
+    "steps": [
+      "Otvorte projekt a vyberte <strong>Správy</strong>. Po dokončení každého druhu kontroly DeepTest vytvorí správu v HTML a JSON.",
+      "Ďalšiu správu vytvoríte tak, že vyberiete druh kontroly a formát (HTML, JSON, Markdown alebo PDF) a potom <strong>Vytvoriť správu</strong>.",
+      "Keď je pri nej <strong>Pripravené</strong>, vyberte <strong>Zobraziť</strong>, alebo ju uložte cez <strong>Stiahnuť</strong>. PDF sa dá len stiahnuť."
+    ],
+    "after": [
+      "Správa obsahuje rovnaké slabé miesta ako nálezy, preto ju zdieľajte rovnako opatrne."
+    ]
+  },
   "people": {
     "title": "Výber, kto môže projekt otvoriť",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Kontrola práve beží."
       },
       {
+        "term": "Pozastavené",
+        "meaning": "Niekto kontrolu pozastavil. <strong>Pokračovať</strong> ju znova spustí."
+      },
+      {
         "term": "Ukončená",
         "meaning": "Posledná kontrola sa skončila."
       },
       {
         "term": "Potrebuje vás",
-        "meaning": "Kontrola sa zastavila skôr, než skončila, alebo ju niekto v DeepTest pozastavil. Sama od seba nepokračuje. Ak chcete spustiť novú, vyberte Spustiť kontrolu znova."
+        "meaning": "Niektoré kontroly sa nepodarilo dokončiť. <strong>Skúsiť znova</strong> ich zopakuje."
       },
       {
         "term": "Zastavené",

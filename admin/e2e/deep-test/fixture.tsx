@@ -11,7 +11,7 @@ import { DeepTestWelcome } from '../../src/components/features/deep-test/DeepTes
 import {
   hasDeepTestAccess, type Agreement, type DeepTestAccess, type IdentityCheck, type IdentityRefusal, type Review,
   type SecurityProject,
-} from '../../src/components/features/deep-test/deep-test-model'
+} from '../../src/lib/deep-test-model'
 import { FindingPage } from '../../src/components/features/deep-test/FindingPage'
 import {
   NEW_PROJECT_STEPS, NewSecurityProjectDialog,
@@ -52,7 +52,7 @@ import { DevMenu, ProjectsMenu, securityPath } from './menus'
  *   identity=none|checking|refused|verified      the reader's identity check; none when absent
  *   reason=unreadable|mismatch|expired|cancelled why Stripe refused
  *   agreement=unsigned|asked|signed              the organisation's agreement; unsigned when absent
- *   review=none|running|stuck|paused|clean       the opened project's latest review, instead of its own
+ *   review=none|running|paused|stuck|clean       the opened project's latest review, instead of its own
  *   projects=none                                no security project exists yet
  *   new=1&step=repository|permission|people|ready&host=github|gitlab|git&start=failed
  *   ask=1                                        the "ask someone to sign" dialog
@@ -82,18 +82,19 @@ const agreementFrom = (): Agreement => {
 
 /** The opened project with the review state a picture asks for. */
 const withReview = (project: SecurityProject): SecurityProject => {
-  const state = one('review', ['own', 'none', 'running', 'stuck', 'paused', 'clean'] as const, 'own')
+  const state = one('review', ['own', 'none', 'running', 'paused', 'stuck', 'clean'] as const, 'own')
   const none = { critical: 0, high: 0, low: 0, medium: 0 }
   if (state === 'none') return { ...project, open: none, review: null }
   // What the two findings of a review in progress (`checkoutFindings`) leave open.
   const soFar = { ...none, high: 1, medium: 1 }
   if (state === 'running') return { ...project, open: soFar, review: { ...runningReview, branch: project.repository.branch } }
   if (state === 'clean' && project.review) return { ...project, open: none, review: { ...project.review, findings: 0 } }
-  if (state === 'stuck' || state === 'paused') {
-    const stuck: Review = {
-      ...runningReview, finishedAt: '2026-12-18T08:55:00.000Z', state: 'stuck',
-      stuck: state === 'paused' ? 'paused' : 'blocked',
-    }
+  if (state === 'paused') {
+    const parts = runningReview.parts.map((part) => ({ ...part, paused: true, state: 'stopped' as const }))
+    return { ...project, open: soFar, review: { ...runningReview, jobId: 'job-checkout', parts, paused: true, state: 'stopped' } }
+  }
+  if (state === 'stuck') {
+    const stuck: Review = { ...runningReview, finishedAt: '2026-12-18T08:55:00.000Z', state: 'stuck', stuck: 'access' }
     return { ...project, open: soFar, review: stuck }
   }
   return project
@@ -101,7 +102,7 @@ const withReview = (project: SecurityProject): SecurityProject => {
 const reviewOverride = params.get('review')
 const findingsOf = (projectId: string) => {
   if (reviewOverride === 'none' || reviewOverride === 'clean') return []
-  if (reviewOverride === 'running' || reviewOverride === 'stuck' || reviewOverride === 'paused') return checkoutFindings
+  if (reviewOverride === 'running' || reviewOverride === 'paused' || reviewOverride === 'stuck') return checkoutFindings
   return projectId === 'payments' ? paymentsFindings : projectId === 'checkout' ? checkoutFindings : []
 }
 
@@ -154,6 +155,8 @@ const ProjectRoute = ({ finding = false, identity, projects, setProjects }: {
     <SecurityReviewPage
       coverage={project.review && project.review.state !== 'stuck' && found.id === 'payments' ? paymentsCoverage : null}
       findings={findings} {...helpOpen} memberCount={found.id === 'payments' ? 4 : 3}
+      onControlReview={() => undefined}
+      onFixAccess={() => navigate(`/projects/${found.id}/settings`)}
       onOpenFinding={(id) => navigate(`${securityPath(found.id)}/findings/${id}`)}
       onOpenMembers={() => navigate(`/projects/${found.id}/settings?section=people`)}
       onStartReview={() => setProjects((all) => all.map((item) => item.id === found.id
@@ -174,7 +177,7 @@ const ExampleRoute = ({ finding = false }: { finding?: boolean }) => {
       onBack={() => navigate(`${DEEP_TEST_PATH}/example`)} onOpenTicket={() => undefined} projectName={project.name} />
   }
   return <SecurityReviewPage backLabel="DeepTest" coverage={paymentsCoverage} example findings={paymentsFindings}
-    {...helpOpen} memberCount={4} onBack={() => navigate(DEEP_TEST_PATH)}
+    {...helpOpen} memberCount={4} onBack={() => navigate(DEEP_TEST_PATH)} onFixAccess={() => undefined}
     onOpenFinding={(id) => navigate(`${DEEP_TEST_PATH}/example/findings/${id}`)} onOpenMembers={() => undefined}
     onStartReview={() => undefined} project={project} reviews={paymentsReviews} />
 }

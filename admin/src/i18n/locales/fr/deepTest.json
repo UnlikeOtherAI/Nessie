@@ -34,6 +34,7 @@
     "none": "Pas encore examiné",
     "preparing": "Préparation",
     "running": "Examen en cours",
+    "paused": "En pause",
     "finished": "Terminé",
     "stuck": "En attente de vous",
     "stopped": "Arrêté",
@@ -243,6 +244,7 @@
     "none": "Aucun examen de {{repository}} n’a encore été lancé.",
     "preparing": "Récupération de {{repository}} et détermination de ce qu’il faut vérifier sur {{branch}}.",
     "running": "Examen de {{branch}} au commit {{commit}} depuis {{when}}.",
+    "paused": "L’examen de {{branch}} au commit {{commit}} est en pause. Reprenez-le pour qu’il continue.",
     "finished": "Examen de {{branch}} au commit {{commit}} terminé le {{date}}.",
     "stillOpen_one": "{{open}} constat sur {{count}} est encore ouvert.",
     "stillOpen_many": "{{open}} constats sur {{count}} sont encore ouverts.",
@@ -253,17 +255,22 @@
     "failed": "L’examen de {{branch}} au commit {{commit}} a échoué le {{date}}.",
     "start": "Lancer un examen",
     "again": "Relancer l’examen",
-    "stuckBlocked": "Cet examen s’est arrêté avant la fin et ne peut pas continuer seul. Choisissez Relancer l’examen pour en lancer un nouveau.",
-    "stuckPaused": "Cet examen a été mis en pause dans DeepTest. Choisissez Relancer l’examen pour en lancer un nouveau.",
+    "stuckAccess": "DeepTest ne peut plus lire {{repository}} : son accès a été refusé. L’examen reprend tout seul une fois l’accès mis à jour.",
+    "fixAccess": "Mettre à jour l’accès dans Paramètres",
     "tabs": {
       "label": "Examen de sécurité",
       "findings": "Constats",
       "checked": "Ce qui a été vérifié",
-      "reviews": "Examens"
+      "reviews": "Examens",
+      "reports": "Rapports"
     },
     "progress": "Vérifications effectuées",
     "progressCount": "{{done}} sur {{total}}",
-    "runningNote": "Les constats apparaissent ci-dessous au fur et à mesure que DeepTest les confirme. Vous pouvez quitter cette page ; l’examen continue."
+    "runningNote": "Les constats apparaissent ci-dessous au fur et à mesure que DeepTest les confirme. Vous pouvez quitter cette page ; l’examen continue.",
+    "launchTitle": "Démarrer une analyse pour {{project}}",
+    "launchAction_one": "Démarrer 1 piste",
+    "launchAction_other": "Démarrer {{count}} pistes en parallèle",
+    "startFailed": "Impossible de démarrer l’analyse."
   },
   "findings": {
     "label": "Constats",
@@ -325,7 +332,8 @@
     "empty": {
       "title": "Pas encore d’examen",
       "text": "Chaque examen de ce dépôt est listé ici."
-    }
+    },
+    "tracks": "Pistes"
   },
   "finding": {
     "lines": "Lignes {{from}}–{{to}}",
@@ -447,6 +455,85 @@
     "stops": {
       "title": "L’aperçu s’arrête ici",
       "text": "Les projets d’exemple n’ont ni tableau, ni membres, ni paramètres. Un vrai projet de sécurité en a, comme tout autre projet."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Pistes d’analyse",
+    "pickerHelp": "Choisissez n’importe quelle combinaison. Les pistes sélectionnées s’exécutent en parallèle avec des mises à jour en direct indépendantes.",
+    "atLeastOne": "Sélectionnez au moins une piste d’analyse.",
+    "findingsCount_one": "1 constat",
+    "findingsCount_other": "{{count}} constats",
+    "scopeMode": "Périmètre de l’analyse",
+    "scopeFull": "Analyse complète (tous les fichiers inclus)",
+    "scopePartial": "Analyse partielle (depuis un commit / une branche)",
+    "changedSince": "Commit ou branche de base",
+    "partialBadge": "Partielle · depuis {{ref}}",
+    "security": {
+      "label": "Revue de sécurité",
+      "description": "Cherche dans le code les faiblesses et les contrôles manquants"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Attaque un système en marche dans le cadre de règles approuvées",
+      "configTitle": "Engagement Decepticon (facultatif)",
+      "configHelp": "Laissez vide pour utiliser les réglages avec lesquels DeepTest a été installé.",
+      "target": "URL ou hôte cible",
+      "workspace": "Chemin de l’espace de travail",
+      "instruction": "Instruction",
+      "instructionPlaceholder": "Se concentrer sur l’authentification et l’autorisation API",
+      "approveRoe": "Somme de contrôle des règles approuvées (SHA-256)"
+    },
+    "architecture": {
+      "label": "Architecture",
+      "description": "Examine comment les parties du système s’assemblent et ce qui dépend de quoi"
+    },
+    "control": {
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "retry": "Réessayer",
+      "cancel": "Annuler"
+    },
+    "reason": {
+      "noRules": "Decepticon a besoin d’une cible et de règles approuvées dans DeepTest. Réessayez une fois que c’est fait.",
+      "unfinished_one": "DeepTest n’a pas pu terminer 1 vérification. Réessayez pour la relancer.",
+      "unfinished_other": "DeepTest n’a pas pu terminer {{count}} vérifications. Réessayez pour les relancer."
+    }
+  },
+  "live": {
+    "connected": "En direct",
+    "reconnecting": "Reconnexion",
+    "announcementsTitle_one": "1 nouveau constat annoncé en direct",
+    "announcementsTitle_other": "{{count}} nouveaux constats annoncés en direct",
+    "clear": "Effacer",
+    "findingToastTitle": "Nouveau constat DeepTest"
+  },
+  "reports": {
+    "label": "Rapports",
+    "track": "Piste",
+    "allTracks": "Toutes les pistes",
+    "format": "Format",
+    "status": "Statut",
+    "size": "Taille",
+    "created": "Créé",
+    "actions": "Actions",
+    "generate": "Générer un rapport",
+    "view": "Afficher",
+    "download": "Télécharger",
+    "close": "Fermer",
+    "loading": "Chargement du rapport…",
+    "pdfInlineNote": "Les rapports PDF ne peuvent pas être affichés ici. Utilisez Télécharger pour ouvrir le fichier.",
+    "generateFailed": "Impossible de demander le rapport.",
+    "previewFailed": "Impossible de charger le rapport.",
+    "downloadFailed": "Impossible de télécharger le rapport.",
+    "state": {
+      "requested": "En file",
+      "rendering": "Génération",
+      "ready": "Prêt",
+      "failed": "Échec"
+    },
+    "empty": {
+      "title": "Aucun rapport pour l’instant",
+      "text": "Les rapports HTML et JSON sont créés automatiquement à la fin de chaque piste, ou générez-en un ci-dessus."
     }
   }
 }

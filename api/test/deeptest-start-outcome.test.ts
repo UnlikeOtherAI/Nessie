@@ -25,11 +25,11 @@ const signedWorld = () => {
   return world
 }
 
-test('a project whose review was created but never started says so, and offers Review again', async () => {
+test('a project whose first review exists but cannot run by itself says so, and offers Review again', async () => {
   const { deps, deepTestClient } = signedWorld()
-  deepTestClient.createInvestigation = async () => ({ id: 'inv-1', status: 'draft' })
+  deepTestClient.createInvestigation = async () => ({ id: 'inv-1', status: 'blocked' })
   deepTestClient.startInvestigation = refuses
-  deepTestClient.getInvestigation = async () => ({ id: 'inv-1', status: 'draft' })
+  deepTestClient.getInvestigation = async () => ({ id: 'inv-1', status: 'blocked' })
   deepTestClient.listInvestigations = async () => []
 
   const created = await createSecurityProject(deps, alice, 'req-1', PROJECT)
@@ -41,8 +41,8 @@ test('a project whose review was created but never started says so, and offers R
 
 test('a start refused while DeepTest is still preparing is a review that starts by itself', async () => {
   const { deps, deepTestClient } = signedWorld()
+  deepTestClient.createInvestigation = async () => ({ id: 'inv-1', status: 'preparing' })
   deepTestClient.startInvestigation = refuses
-  deepTestClient.getInvestigation = async () => ({ id: 'inv-1', status: 'preparing' })
 
   const created = await createSecurityProject(deps, alice, 'req-1', PROJECT)
   assert.deepEqual([created.investigationId, created.reviewStarted], ['inv-1', true])
@@ -59,11 +59,11 @@ test('a project whose review could not be created has no review and did not star
 })
 
 test('a review counts as started only when it runs without anybody doing anything more', () => {
-  for (const status of ['preparing', 'queued', 'running', 'completed']) {
+  for (const status of ['created', 'preparing', 'queued', 'running', 'completed']) {
     assert.equal(reviewWillRun(status), true, status)
   }
-  for (const status of ['draft', 'created', 'paused', 'blocked', 'failed', 'cancelled']) {
+  for (const status of ['paused', 'blocked', 'failed', 'cancelled']) {
     assert.equal(reviewWillRun(status), false, status)
   }
-  assert.equal(mapReviewState('draft'), 'stuck')
+  assert.equal(mapReviewState('blocked'), 'stuck')
 })

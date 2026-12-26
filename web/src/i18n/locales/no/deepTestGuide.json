@@ -59,6 +59,34 @@
       "Startsiden til DeepTest har en fane <strong>Prosjekter</strong> som lister hvert sikkerhetsprosjekt med siste gjennomgang, hvor stor del av repositoriet som ble sjekket, og de åpne funnene."
     ]
   },
+  "tracks": {
+    "title": "Velg hva som gjennomgås",
+    "text": [
+      "En gjennomgang kjører opptil tre spor side om side. Du velger dem når du oppretter et prosjekt eller starter en gjennomgang."
+    ],
+    "steps": [
+      "Velg <strong>Start en gjennomgang</strong> eller <strong>Gjennomgå igjen</strong>, kryss av sporene under <strong>Gjennomgangsspor</strong> og start gjennomgangen.",
+      "Vil du bare kontrollere endringer, velger du <strong>Delvis gjennomgang</strong> og skriver inn commiten eller grenen det skal sammenlignes med.",
+      "Hvert spor har sitt eget kort med framdrift og funn. <strong>Pause</strong>, <strong>Fortsett</strong>, <strong>Prøv igjen</strong> og <strong>Avbryt</strong> gjelder bare det sporet."
+    ],
+    "terms": [
+      {
+        "term": "Sikkerhetsgjennomgang",
+        "meaning": "Leser koden etter svakheter og manglende kontroller."
+      },
+      {
+        "term": "Arkitektur",
+        "meaning": "Leser hvordan delene i systemet passer sammen, og hva som avhenger av hva."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Angriper et kjørende system for å se hva som gir etter. Det kjører bare der DeepTest er satt opp for det, og bare mot mål de godkjente reglene dekker. Ellers mislykkes sporet og sier hvorfor."
+      }
+    ],
+    "after": [
+      "Så lenge siden viser <strong>Direkte</strong>, vises framdrift og nye funn med en gang. Spor, direkte framdrift og rapporter finnes foreløpig bare i nettappen."
+    ]
+  },
   "findings": {
     "title": "Les funnene",
     "steps": [
@@ -122,6 +150,17 @@
       "Les <strong>Hva denne gjennomgangen ikke kan fortelle deg</strong> før du tar et rent resultat som bevis."
     ]
   },
+  "reports": {
+    "title": "Få en rapport",
+    "steps": [
+      "Åpne prosjektet og velg <strong>Rapporter</strong>. DeepTest lager en HTML- og en JSON-rapport hver gang et spor er ferdig.",
+      "Vil du lage en til, velger du et spor og et format (HTML, JSON, Markdown eller PDF) og deretter <strong>Lag rapport</strong>.",
+      "Når det står <strong>Klar</strong>, velger du <strong>Vis</strong> for å lese den eller <strong>Last ned</strong> for å lagre den. En PDF kan bare lastes ned."
+    ],
+    "after": [
+      "En rapport inneholder de samme svake punktene som funnene, så del den like forsiktig."
+    ]
+  },
   "people": {
     "title": "Velg hvem som kan åpne et prosjekt",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "En gjennomgang kjører."
       },
       {
+        "term": "På pause",
+        "meaning": "Noen har satt gjennomgangen på pause. <strong>Fortsett</strong> tar den opp igjen."
+      },
+      {
         "term": "Avsluttet",
         "meaning": "Den siste gjennomgangen er ferdig."
       },
       {
         "term": "Venter på deg",
-        "meaning": "Gjennomgangen stoppet før den var ferdig, eller noen satte den på pause i DeepTest. Den fortsetter ikke av seg selv. Velg Gjennomgå på nytt for å kjøre en ny."
+        "meaning": "Noen kontroller kunne ikke fullføres. <strong>Prøv igjen</strong> gjentar dem."
       },
       {
         "term": "Stoppet",

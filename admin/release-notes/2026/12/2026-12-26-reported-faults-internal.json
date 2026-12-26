@@ -10,7 +10,7 @@
     "The CFO agent’s instructions and the Finance skills name only tools a run can hold. The platform skill seed is regenerated.",
     "Agent tool descriptions say channels and projects belong to the team.",
     "The server refuses a new WhatsApp outreach batch with OUTREACH_CHANNEL_UNSUPPORTED. Stored batches are untouched.",
-    "A DeepTest review reported as paused or blocked is shown as that, not as a repository access problem.",
+    "In the phone apps, a DeepTest review that needs somebody shows the repository access notice only when DeepTest reports refused access.",
     "The Companies House key is read under the one name production sets.",
     "Removed code nothing reached: billing panels no page mounts, dictation strings, the per-trigger machine access leftovers, the copy spreadsheets refusal and the workflow designer’s screen-size check.",
     "The live site-agent check no longer waits for a retired billing route. The self-host check names the Node version it accepts.",

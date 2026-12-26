@@ -59,6 +59,34 @@
       "Početna stranica DeepTest-a ima karticu <strong>Projekti</strong> koja navodi svaki bezbednosni projekat sa njegovim poslednjim pregledom, koliko je repozitorijuma provereno i otvorenim nalazima."
     ]
   },
+  "tracks": {
+    "title": "Izaberite šta se pregleda",
+    "text": [
+      "Pregled istovremeno izvodi do tri pravca. Birate ih kada pravite projekat ili pokrećete pregled."
+    ],
+    "steps": [
+      "Izaberite <strong>Pokreni pregled</strong> ili <strong>Pregledaj ponovo</strong>, označite pravce pod <strong>Pravci pregleda</strong> i pokrenite pregled.",
+      "Da proverite samo izmene, izaberite <strong>Delimičan pregled</strong> i unesite commit ili granu za poređenje.",
+      "Svaki pravac ima svoju karticu sa napretkom i nalazima. <strong>Pauziraj</strong>, <strong>Nastavi</strong>, <strong>Pokušaj ponovo</strong> i <strong>Otkaži</strong> važe samo za taj pravac."
+    ],
+    "terms": [
+      {
+        "term": "Bezbednosni pregled",
+        "meaning": "Čita kod u potrazi za slabostima i proverama koje nedostaju."
+      },
+      {
+        "term": "Arhitektura",
+        "meaning": "Čita kako se delovi sistema uklapaju i šta od čega zavisi."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Napada sistem koji radi da vidi šta popušta. Radi samo tamo gde je DeepTest za to podešen i samo protiv ciljeva koje pokrivaju odobrena pravila. U suprotnom pravac ne uspe i kaže zašto."
+      }
+    ],
+    "after": [
+      "Dok stranica prikazuje <strong>Uživo</strong>, napredak i novi nalazi pojavljuju se odmah. Pravci, napredak uživo i izveštaji za sada su samo u veb aplikaciji."
+    ]
+  },
   "findings": {
     "title": "Čitajte nalaze",
     "steps": [
@@ -122,6 +150,17 @@
       "Pročitajte <strong>Šta ovaj pregled ne može da vam kaže</strong> pre nego što čist rezultat shvatite kao dokaz."
     ]
   },
+  "reports": {
+    "title": "Napravite izveštaj",
+    "steps": [
+      "Otvorite projekat i izaberite <strong>Izveštaji</strong>. DeepTest napravi HTML i JSON izveštaj svaki put kada pravac završi.",
+      "Za još jedan izaberite pravac i format (HTML, JSON, Markdown ili PDF), a zatim <strong>Napravi izveštaj</strong>.",
+      "Kada piše <strong>Spremno</strong>, izaberite <strong>Prikaži</strong> da ga pročitate ili <strong>Preuzmi</strong> da ga sačuvate. PDF može samo da se preuzme."
+    ],
+    "after": [
+      "Izveštaj navodi iste slabe tačke kao i nalazi, zato ga delite jednako oprezno."
+    ]
+  },
   "people": {
     "title": "Izaberite ko može da otvori projekat",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Pregled je u toku."
       },
       {
+        "term": "Pauzirano",
+        "meaning": "Neko je pauzirao pregled. <strong>Nastavi</strong> ga nastavlja."
+      },
+      {
         "term": "Završeno",
         "meaning": "Najnoviji pregled je završen."
       },
       {
         "term": "Čeka vas",
-        "meaning": "Pregled je stao pre nego što je završen ili ga je neko pauzirao u DeepTest-u. Sam se ne nastavlja. Izaberite Pregledaj ponovo da pokrenete novi."
+        "meaning": "Neke provere nisu mogle da se završe. <strong>Pokušaj ponovo</strong> ih ponavlja."
       },
       {
         "term": "Zaustavljeno",

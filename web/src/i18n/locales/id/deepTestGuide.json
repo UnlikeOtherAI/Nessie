@@ -59,6 +59,34 @@
       "Halaman beranda DeepTest memiliki tab <strong>Proyek</strong> yang mencantumkan setiap proyek keamanan beserta tinjauan terbarunya, berapa banyak repositori yang diperiksa, dan temuan yang masih terbuka."
     ]
   },
+  "tracks": {
+    "title": "Pilih apa yang ditinjau",
+    "text": [
+      "Satu tinjauan menjalankan hingga tiga jalur secara bersamaan. Pilih jalurnya saat membuat proyek atau memulai tinjauan."
+    ],
+    "steps": [
+      "Pilih <strong>Mulai tinjauan</strong> atau <strong>Tinjau lagi</strong>, centang jalurnya di bawah <strong>Jalur tinjauan</strong>, lalu mulai tinjauan.",
+      "Untuk memeriksa perubahan saja, pilih <strong>Tinjauan sebagian</strong> dan masukkan commit atau cabang pembandingnya.",
+      "Setiap jalur punya kartunya sendiri dengan kemajuan dan temuannya. <strong>Jeda</strong>, <strong>Lanjutkan</strong>, <strong>Coba lagi</strong>, dan <strong>Batalkan</strong> hanya berlaku untuk jalur itu."
+    ],
+    "terms": [
+      {
+        "term": "Tinjauan keamanan",
+        "meaning": "Membaca kode untuk mencari kelemahan dan pemeriksaan yang tidak ada."
+      },
+      {
+        "term": "Arsitektur",
+        "meaning": "Membaca bagaimana bagian-bagian sistem saling terhubung dan apa yang bergantung pada apa."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Menyerang sistem yang sedang berjalan untuk melihat apa yang jebol. Jalur ini hanya berjalan di tempat DeepTest disiapkan untuknya, dan hanya terhadap target yang tercakup dalam aturan yang disetujui. Jika tidak, jalur ini gagal dan menyebutkan alasannya."
+      }
+    ],
+    "after": [
+      "Selama halaman menampilkan <strong>Langsung</strong>, kemajuan dan temuan baru muncul seketika. Untuk saat ini, jalur, kemajuan langsung, dan laporan hanya ada di aplikasi web."
+    ]
+  },
   "findings": {
     "title": "Membaca temuan",
     "steps": [
@@ -122,6 +150,17 @@
       "Baca <strong>Apa yang tidak bisa disampaikan tinjauan ini</strong> sebelum Anda menganggap hasil yang bersih sebagai bukti."
     ]
   },
+  "reports": {
+    "title": "Dapatkan laporan",
+    "steps": [
+      "Buka proyek dan pilih <strong>Laporan</strong>. DeepTest membuat laporan HTML dan JSON setiap kali sebuah jalur selesai.",
+      "Untuk membuat laporan lain, pilih jalur dan format (HTML, JSON, Markdown, atau PDF), lalu <strong>Buat laporan</strong>.",
+      "Ketika tertulis <strong>Siap</strong>, pilih <strong>Lihat</strong> untuk membacanya atau <strong>Unduh</strong> untuk menyimpannya. PDF hanya bisa diunduh."
+    ],
+    "after": [
+      "Laporan memuat titik lemah yang sama dengan temuan, jadi bagikan dengan kehati-hatian yang sama."
+    ]
+  },
   "people": {
     "title": "Memilih siapa yang dapat membuka proyek",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Sebuah tinjauan sedang berjalan."
       },
       {
+        "term": "Dijeda",
+        "meaning": "Seseorang menjeda tinjauan. <strong>Lanjutkan</strong> meneruskannya."
+      },
+      {
         "term": "Selesai",
         "meaning": "Tinjauan terbaru sudah selesai."
       },
       {
         "term": "Membutuhkan Anda",
-        "meaning": "Tinjauan berhenti sebelum selesai, atau seseorang menjedanya di DeepTest. Tinjauan tidak berlanjut sendiri. Pilih Tinjau lagi untuk menjalankan yang baru."
+        "meaning": "Beberapa pemeriksaan tidak dapat diselesaikan. <strong>Coba lagi</strong> mengulanginya."
       },
       {
         "term": "Dihentikan",

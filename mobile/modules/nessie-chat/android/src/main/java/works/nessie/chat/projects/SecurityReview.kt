@@ -81,11 +81,11 @@ private fun ReviewStatus(session: PageSession, project: JSONObject, findings: Li
             }
         }
     }
-    if (state == "stuck") {
+    // "Needs you" has many causes; only a refused repository has words of its own, as on the web.
+    if (review?.text("stuck") == "access") {
         NessiePageMargin {
-            val paused = review?.text("stuck") == "paused"
             NessieNotice(
-                session.deep(if (paused) "review.stuckPaused" else "review.stuckBlocked"),
+                session.deep("review.stuckAccess", "repository" to project.obj("repository").text("label")),
                 tone = NessieTone.Warning,
             )
         }

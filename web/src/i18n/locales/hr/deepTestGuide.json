@@ -59,6 +59,34 @@
       "Početna stranica DeepTesta ima karticu <strong>Projekti</strong> koja navodi svaki sigurnosni projekt s njegovim zadnjim pregledom, koliko je repozitorija provjereno i otvorenim nalazima."
     ]
   },
+  "tracks": {
+    "title": "Odaberite što se pregledava",
+    "text": [
+      "Pregled istodobno izvodi do tri smjera. Birate ih kad izrađujete projekt ili pokrećete pregled."
+    ],
+    "steps": [
+      "Odaberite <strong>Pokreni pregled</strong> ili <strong>Pregledaj ponovno</strong>, označite smjerove pod <strong>Smjerovi pregleda</strong> i pokrenite pregled.",
+      "Da provjerite samo promjene, odaberite <strong>Djelomični pregled</strong> i unesite commit ili granu za usporedbu.",
+      "Svaki smjer ima svoju karticu s napretkom i nalazima. <strong>Pauziraj</strong>, <strong>Nastavi</strong>, <strong>Pokušaj ponovno</strong> i <strong>Odustani</strong> vrijede samo za taj smjer."
+    ],
+    "terms": [
+      {
+        "term": "Sigurnosni pregled",
+        "meaning": "Čita kod u potrazi za slabostima i provjerama koje nedostaju."
+      },
+      {
+        "term": "Arhitektura",
+        "meaning": "Čita kako se dijelovi sustava uklapaju i što o čemu ovisi."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Napada sustav u radu da vidi što popušta. Radi samo ondje gdje je DeepTest za to postavljen i samo protiv ciljeva koje pokrivaju odobrena pravila. Inače smjer ne uspije i kaže zašto."
+      }
+    ],
+    "after": [
+      "Dok stranica prikazuje <strong>Uživo</strong>, napredak i novi nalazi pojavljuju se odmah. Smjerovi, napredak uživo i izvješća zasad su samo u web-aplikaciji."
+    ]
+  },
   "findings": {
     "title": "Čitajte nalaze",
     "steps": [
@@ -122,6 +150,17 @@
       "Pročitajte <strong>Što vam ovaj pregled ne može reći</strong> prije nego čisti rezultat smatrate dokazom."
     ]
   },
+  "reports": {
+    "title": "Izradite izvješće",
+    "steps": [
+      "Otvorite projekt i odaberite <strong>Izvješća</strong>. DeepTest izradi HTML i JSON izvješće svaki put kad smjer završi.",
+      "Za još jedno odaberite smjer i oblik (HTML, JSON, Markdown ili PDF), a zatim <strong>Izradi izvješće</strong>.",
+      "Kad piše <strong>Spremno</strong>, odaberite <strong>Prikaži</strong> da ga pročitate ili <strong>Preuzmi</strong> da ga spremite. PDF se može samo preuzeti."
+    ],
+    "after": [
+      "Izvješće navodi iste slabe točke kao i nalazi, zato ga dijelite jednako oprezno."
+    ]
+  },
   "people": {
     "title": "Odaberite tko može otvoriti projekt",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Pregled je u tijeku."
       },
       {
+        "term": "Pauzirano",
+        "meaning": "Netko je pauzirao pregled. <strong>Nastavi</strong> ga nastavlja."
+      },
+      {
         "term": "Završeno",
         "meaning": "Zadnji pregled je završen."
       },
       {
         "term": "Čeka vas",
-        "meaning": "Pregled je stao prije nego što je završio ili ga je netko zaustavio u DeepTestu. Sam se ne nastavlja. Odaberite Pokreni pregled ponovno da pokrenete novi."
+        "meaning": "Neke provjere nisu se mogle dovršiti. <strong>Pokušaj ponovno</strong> ih ponavlja."
       },
       {
         "term": "Zaustavljeno",

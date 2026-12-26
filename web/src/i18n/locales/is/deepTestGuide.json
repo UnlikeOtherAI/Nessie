@@ -59,6 +59,34 @@
       "Heimasíða DeepTest er með flipann <strong>Verkefni</strong> sem listar hvert öryggisverkefni með nýjustu yfirferð þess, hversu stór hluti geymslunnar var athugaður og opnar niðurstöður."
     ]
   },
+  "tracks": {
+    "title": "Veldu hvað er yfirfarið",
+    "text": [
+      "Yfirferð keyrir allt að þrjár leiðir samhliða. Þú velur þær þegar þú býrð til verkefni eða byrjar yfirferð."
+    ],
+    "steps": [
+      "Veldu <strong>Ræsa yfirferð</strong> eða <strong>Yfirfara aftur</strong>, hakaðu við leiðirnar undir <strong>Yfirferðarleiðir</strong> og byrjaðu yfirferðina.",
+      "Til að skoða aðeins breytingar skaltu velja <strong>Yfirferð að hluta</strong> og slá inn commit eða grein til að bera saman við.",
+      "Hver leið hefur sitt eigið spjald með framvindu og niðurstöðum. <strong>Gera hlé</strong>, <strong>Halda áfram</strong>, <strong>Reyna aftur</strong> og <strong>Hætta við</strong> eiga aðeins við þá leið."
+    ],
+    "terms": [
+      {
+        "term": "Öryggisyfirferð",
+        "meaning": "Les kóðann í leit að veikleikum og vörnum sem vantar."
+      },
+      {
+        "term": "Högun",
+        "meaning": "Les hvernig hlutar kerfisins falla saman og hvað er háð hverju."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Ræðst á kerfi í gangi til að sjá hvað gefur sig. Þetta keyrir aðeins þar sem DeepTest hefur verið sett upp til þess og aðeins gegn skotmörkum sem samþykktar reglur ná yfir. Annars mistekst leiðin og segir hvers vegna."
+      }
+    ],
+    "after": [
+      "Á meðan síðan sýnir <strong>Í beinni</strong> birtast framvinda og nýjar niðurstöður jafnóðum. Leiðir, framvinda í beinni og skýrslur eru enn sem komið er aðeins í vefforritinu."
+    ]
+  },
   "findings": {
     "title": "Lestu niðurstöðurnar",
     "steps": [
@@ -122,6 +150,17 @@
       "Lestu <strong>Hvað þessi yfirferð getur ekki sagt þér</strong> áður en þú telur hreina niðurstöðu vera sönnun."
     ]
   },
+  "reports": {
+    "title": "Fá skýrslu",
+    "steps": [
+      "Opnaðu verkefnið og veldu <strong>Skýrslur</strong>. DeepTest býr til HTML- og JSON-skýrslu í hvert sinn sem leið lýkur.",
+      "Til að búa til aðra skaltu velja leið og snið (HTML, JSON, Markdown eða PDF) og svo <strong>Búa til skýrslu</strong>.",
+      "Þegar þar stendur <strong>Tilbúið</strong> skaltu velja <strong>Skoða</strong> til að lesa hana eða <strong>Sækja</strong> til að vista hana. PDF er aðeins hægt að sækja."
+    ],
+    "after": [
+      "Skýrsla telur upp sömu veikleika og niðurstöðurnar, svo deildu henni af sömu varkárni."
+    ]
+  },
   "people": {
     "title": "Veldu hver getur opnað verkefni",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Yfirferð er í gangi."
       },
       {
+        "term": "Í hléi",
+        "meaning": "Einhver gerði hlé á yfirferðinni. <strong>Halda áfram</strong> tekur hana upp aftur."
+      },
+      {
         "term": "Lokið",
         "meaning": "Nýjasta yfirferðin er lokið."
       },
       {
         "term": "Þarfnast þín",
-        "meaning": "Yfirferðin stöðvaðist áður en hún kláraðist, eða einhver gerði hlé á henni í DeepTest. Hún heldur ekki áfram af sjálfu sér. Veldu Endurtaka yfirferð til að keyra nýja."
+        "meaning": "Ekki tókst að ljúka sumum athugunum. <strong>Reyna aftur</strong> endurtekur þær."
       },
       {
         "term": "Stöðvað",

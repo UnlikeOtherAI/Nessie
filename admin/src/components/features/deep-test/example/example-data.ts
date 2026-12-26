@@ -1,6 +1,6 @@
 import type {
   AccessPerson, Coverage, FindingDetail, Review, SecurityProject, WaitingProject,
-} from '../deep-test-model'
+} from '../../../../lib/deep-test-model'
 import type { UserRecord } from '../../../../lib/api-client'
 
 /**

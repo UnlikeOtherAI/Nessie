@@ -46,10 +46,10 @@ const SCREENS = [
     text: 'Fetching git.northwind.example/mobile/gateway' },
   { name: 'project-not-reviewed', path: '/projects/gateway/security', query: `${ACCESS}&review=none`, testId: 'deep-test-review',
     text: 'No review yet' },
+  { name: 'project-paused', path: '/projects/checkout/security', query: `${ACCESS}&review=paused`, testId: 'deep-test-track-card-security',
+    text: 'is paused. Resume it to carry on.' },
   { name: 'project-stuck', path: '/projects/checkout/security', query: `${ACCESS}&review=stuck`, testId: 'deep-test-review-stuck',
-    text: 'This review stopped before it finished' },
-  { name: 'project-paused', path: '/projects/checkout/security', query: `${ACCESS}&review=paused`, testId: 'deep-test-review-stuck',
-    text: 'This review was paused in DeepTest' },
+    text: 'DeepTest can no longer read northwind/checkout-api' },
   { name: 'project-clean', path: PAYMENTS, query: `${ACCESS}&review=clean`, testId: 'deep-test-review', text: 'Nothing found' },
   { name: 'finding', path: `${PAYMENTS}/findings/order-lookup`, query: ACCESS, testId: 'deep-test-finding' },
   { name: 'finding-lowered', path: `${PAYMENTS}/findings/webhook-secret`, query: ACCESS, testId: 'deep-test-finding',
@@ -71,8 +71,13 @@ try {
   // A dev server that has just started compiles the whole page on its first request, which on a busy
   // machine takes minutes. That one request gets the time; every later one is held to the usual limit.
   const warm = await browser.newPage()
+  const warmErrors = []
+  warm.on('pageerror', (error) => warmErrors.push(error.stack ?? String(error)))
+  warm.on('console', (message) => { if (message.type() === 'error') warmErrors.push(message.text()) })
   await warm.goto(address({}), { timeout: 900_000 })
-  await warm.getByTestId('deep-test-verify').first().waitFor({ timeout: 300_000 })
+  await warm.getByTestId('deep-test-verify').first().waitFor({ timeout: 300_000 }).catch((cause) => {
+    throw new Error(`The welcome page never drew: ${warmErrors.join('\n') || 'it reported no error'}`, { cause })
+  })
   await warm.close()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })

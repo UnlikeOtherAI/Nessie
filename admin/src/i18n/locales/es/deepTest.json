@@ -34,6 +34,7 @@
     "none": "Sin revisar todavía",
     "preparing": "Preparando",
     "running": "Revisando",
+    "paused": "En pausa",
     "finished": "Terminada",
     "stuck": "Necesita tu atención",
     "stopped": "Detenida",
@@ -243,6 +244,7 @@
     "none": "Todavía no se ha ejecutado ninguna revisión de {{repository}}.",
     "preparing": "Descargando {{repository}} y decidiendo qué comprobar en {{branch}}.",
     "running": "Revisando {{branch}} en {{commit}} desde {{when}}.",
+    "paused": "La revisión de {{branch}} en {{commit}} está en pausa. Reanúdala para que continúe.",
     "finished": "Revisión de {{branch}} en {{commit}} terminada el {{date}}.",
     "stillOpen_one": "{{open}} de {{count}} hallazgo sigue abierto.",
     "stillOpen_many": "{{open}} de {{count}} hallazgos siguen abiertos.",
@@ -253,17 +255,22 @@
     "failed": "La revisión de {{branch}} en {{commit}} falló el {{date}}.",
     "start": "Iniciar una revisión",
     "again": "Revisar de nuevo",
-    "stuckBlocked": "Esta revisión se detuvo antes de terminar y no puede continuar por sí sola. Elige Revisar de nuevo para ejecutar una nueva.",
-    "stuckPaused": "Esta revisión se pausó en DeepTest. Elige Revisar de nuevo para ejecutar una nueva.",
+    "stuckAccess": "DeepTest ya no puede leer {{repository}}: se rechazó su acceso. La revisión continúa sola en cuanto se actualice el acceso.",
+    "fixAccess": "Actualizar el acceso en Configuración",
     "tabs": {
       "label": "Revisión de seguridad",
       "findings": "Hallazgos",
       "checked": "Qué se revisó",
-      "reviews": "Revisiones"
+      "reviews": "Revisiones",
+      "reports": "Informes"
     },
     "progress": "Comprobaciones realizadas",
     "progressCount": "{{done}} de {{total}}",
-    "runningNote": "Los hallazgos aparecen abajo a medida que DeepTest los confirma. Puedes salir de esta página; la revisión sigue en marcha."
+    "runningNote": "Los hallazgos aparecen abajo a medida que DeepTest los confirma. Puedes salir de esta página; la revisión sigue en marcha.",
+    "launchTitle": "Iniciar una revisión para {{project}}",
+    "launchAction_one": "Iniciar 1 pista",
+    "launchAction_other": "Iniciar {{count}} pistas en paralelo",
+    "startFailed": "No se pudo iniciar la revisión."
   },
   "findings": {
     "label": "Hallazgos",
@@ -325,7 +332,8 @@
     "empty": {
       "title": "Todavía no hay revisiones",
       "text": "Aquí aparece cada revisión de este repositorio."
-    }
+    },
+    "tracks": "Pistas"
   },
   "finding": {
     "lines": "Líneas {{from}}–{{to}}",
@@ -447,6 +455,85 @@
     "stops": {
       "title": "La vista previa termina aquí",
       "text": "Los proyectos de ejemplo no tienen tablero, miembros ni configuración. Un proyecto de seguridad real los tiene, como cualquier otro proyecto."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Pistas de revisión",
+    "pickerHelp": "Elija cualquier combinación. Las pistas seleccionadas se ejecutan en paralelo con actualizaciones independientes en vivo.",
+    "atLeastOne": "Seleccione al menos una pista de revisión.",
+    "findingsCount_one": "1 hallazgo",
+    "findingsCount_other": "{{count}} hallazgos",
+    "scopeMode": "Alcance de revisión",
+    "scopeFull": "Revisión completa (todos los archivos incluidos)",
+    "scopePartial": "Revisión parcial (desde commit / rama)",
+    "changedSince": "Commit o rama base",
+    "partialBadge": "Parcial · desde {{ref}}",
+    "security": {
+      "label": "Revisión de seguridad",
+      "description": "Busca debilidades y comprobaciones que faltan en el código"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Ataca un sistema en marcha dentro de reglas aprobadas",
+      "configTitle": "Configuración de Decepticon (opcional)",
+      "configHelp": "Déjalo en blanco para usar los ajustes con los que se configuró DeepTest.",
+      "target": "URL o host objetivo",
+      "workspace": "Ruta del espacio de trabajo",
+      "instruction": "Instrucción",
+      "instructionPlaceholder": "Enfocarse en autenticación y autorización de API",
+      "approveRoe": "Suma de comprobación de las reglas aprobadas (SHA-256)"
+    },
+    "architecture": {
+      "label": "Arquitectura",
+      "description": "Mira cómo encajan las partes del sistema y qué depende de qué"
+    },
+    "control": {
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "retry": "Reintentar",
+      "cancel": "Cancelar"
+    },
+    "reason": {
+      "noRules": "Decepticon necesita un objetivo y unas reglas aprobados en DeepTest. Vuelve a intentarlo cuando los tenga.",
+      "unfinished_one": "DeepTest no pudo terminar 1 comprobación. Reintenta para repetirla.",
+      "unfinished_other": "DeepTest no pudo terminar {{count}} comprobaciones. Reintenta para repetirlas."
+    }
+  },
+  "live": {
+    "connected": "En vivo",
+    "reconnecting": "Reconectando",
+    "announcementsTitle_one": "1 nuevo hallazgo anunciado en vivo",
+    "announcementsTitle_other": "{{count}} nuevos hallazgos anunciados en vivo",
+    "clear": "Limpiar",
+    "findingToastTitle": "Nuevo hallazgo de DeepTest"
+  },
+  "reports": {
+    "label": "Informes",
+    "track": "Pista",
+    "allTracks": "Todas las pistas",
+    "format": "Formato",
+    "status": "Estado",
+    "size": "Tamaño",
+    "created": "Creado",
+    "actions": "Acciones",
+    "generate": "Generar informe",
+    "view": "Ver",
+    "download": "Descargar",
+    "close": "Cerrar",
+    "loading": "Cargando informe…",
+    "pdfInlineNote": "Los informes PDF no se muestran en línea aquí. Use Descargar para abrir el archivo.",
+    "generateFailed": "No se pudo solicitar el informe.",
+    "previewFailed": "No se pudo cargar el informe.",
+    "downloadFailed": "No se pudo descargar el informe.",
+    "state": {
+      "requested": "En cola",
+      "rendering": "Generando",
+      "ready": "Listo",
+      "failed": "Fallido"
+    },
+    "empty": {
+      "title": "Aún no hay informes",
+      "text": "Los informes HTML y JSON se crean automáticamente al finalizar cada pista, o puedes generar uno arriba."
     }
   }
 }

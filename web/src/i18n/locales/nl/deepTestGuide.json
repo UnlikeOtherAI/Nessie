@@ -59,6 +59,34 @@
       "De startpagina van DeepTest heeft een tabblad <strong>Projecten</strong> dat elk beveiligingsproject toont met de laatste beoordeling, hoeveel van de repository is gecontroleerd en de openstaande bevindingen."
     ]
   },
+  "tracks": {
+    "title": "Kiezen wat er wordt beoordeeld",
+    "text": [
+      "Een beoordeling voert tot drie sporen naast elkaar uit. Je kiest ze als je een project maakt of een beoordeling start."
+    ],
+    "steps": [
+      "Kies <strong>Een beoordeling starten</strong> of <strong>Opnieuw beoordelen</strong>, vink de sporen aan onder <strong>Beoordelingssporen</strong> en start de beoordeling.",
+      "Wil je alleen wijzigingen laten controleren, kies dan <strong>Gedeeltelijke beoordeling</strong> en vul de commit of branch in om mee te vergelijken.",
+      "Elk spoor heeft een eigen kaart met voortgang en bevindingen. <strong>Pauzeren</strong>, <strong>Hervatten</strong>, <strong>Opnieuw proberen</strong> en <strong>Annuleren</strong> gelden alleen voor dat spoor."
+    ],
+    "terms": [
+      {
+        "term": "Beveiligingsbeoordeling",
+        "meaning": "Leest de code op zwakke plekken en ontbrekende controles."
+      },
+      {
+        "term": "Architectuur",
+        "meaning": "Leest hoe de delen van het systeem in elkaar passen en wat waarvan afhangt."
+      },
+      {
+        "term": "Decepticon",
+        "meaning": "Valt een draaiend systeem aan om te zien wat bezwijkt. Dit werkt alleen waar DeepTest ervoor is ingericht en alleen tegen doelen die onder de goedgekeurde regels vallen. Anders mislukt het spoor en staat erbij waarom."
+      }
+    ],
+    "after": [
+      "Zolang de pagina <strong>Live</strong> toont, verschijnen voortgang en nieuwe bevindingen meteen. Sporen, live voortgang en rapporten zijn voorlopig alleen in de webapp beschikbaar."
+    ]
+  },
   "findings": {
     "title": "De bevindingen lezen",
     "steps": [
@@ -122,6 +150,17 @@
       "Lees <strong>Wat dit onderzoek je niet kan vertellen</strong> voordat je een schoon resultaat als bewijs gebruikt."
     ]
   },
+  "reports": {
+    "title": "Een rapport maken",
+    "steps": [
+      "Open het project en kies <strong>Rapporten</strong>. DeepTest maakt een HTML- en een JSON-rapport zodra een spoor klaar is.",
+      "Voor nog een rapport kies je een spoor en een indeling (HTML, JSON, Markdown of PDF) en daarna <strong>Rapport maken</strong>.",
+      "Staat er <strong>Klaar</strong>, kies dan <strong>Bekijken</strong> om het te lezen of <strong>Downloaden</strong> om het op te slaan. Een PDF kun je alleen downloaden."
+    ],
+    "after": [
+      "Een rapport noemt dezelfde zwakke plekken als de bevindingen. Deel het dus even voorzichtig."
+    ]
+  },
   "people": {
     "title": "Kiezen wie een project kan openen",
     "steps": [
@@ -150,12 +189,16 @@
         "meaning": "Een beoordeling loopt."
       },
       {
+        "term": "Gepauzeerd",
+        "meaning": "Iemand heeft de beoordeling gepauzeerd. Met <strong>Hervatten</strong> gaat ze verder."
+      },
+      {
         "term": "Afgerond",
         "meaning": "De laatste beoordeling is afgerond."
       },
       {
         "term": "Heeft jou nodig",
-        "meaning": "De review is gestopt voordat hij klaar was, of iemand heeft hem in DeepTest gepauzeerd. Hij gaat niet vanzelf verder. Kies Opnieuw reviewen om een nieuwe te starten."
+        "meaning": "Sommige controles konden niet worden afgerond. <strong>Opnieuw proberen</strong> herhaalt ze."
       },
       {
         "term": "Gestopt",
