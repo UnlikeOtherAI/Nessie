@@ -25501,19 +25501,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tell us what’s working or what’s not. Your feedback is filed as a GitHub issue."
+            "value": "Tell us what’s working or what’s not. Your title and details are filed as a public GitHub issue, without your name or email address. Don’t include anything private. An attached file stays in Nessie."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tell us what’s working or what’s not. Your feedback is filed as a GitHub issue."
+            "value": "Tell us what’s working or what’s not. Your title and details are filed as a public GitHub issue, without your name or email address. Don’t include anything private. An attached file stays in Nessie."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tell us what’s working or what’s not. Your feedback is filed as a GitHub issue."
+            "value": "Tell us what’s working or what’s not. Your title and details are filed as a public GitHub issue, without your name or email address. Don’t include anything private. An attached file stays in Nessie."
           }
         },
         "cs": {

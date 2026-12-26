@@ -3,7 +3,7 @@
   "title": "Feedback",
   "compose": {
     "heading": "Send feedback",
-    "description": "Tell us what’s working or what’s not. Your feedback is filed as a GitHub issue.",
+    "description": "Tell us what’s working or what’s not. Your title and details are filed as a public GitHub issue, without your name or email address. Don’t include anything private. An attached file stays in Nessie.",
     "title": "Title",
     "titlePlaceholder": "Short summary",
     "details": "Details",
