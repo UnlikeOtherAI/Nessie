@@ -40,6 +40,8 @@ if (!modelEnv.NESSIE_MODEL_BASE_URL || !modelEnv.NESSIE_MODEL_NAME) {
   throw new Error('Set NESSIE_MODEL_BASE_URL and NESSIE_MODEL_NAME to the model under evaluation')
 }
 isolateEnvironment()
+// Two people sign in for each case, all from this address.
+process.env.NESSIE_RATE_LIMIT_LOGIN_IP_MAX ??= '200'
 const prisma = new PrismaClient()
 
 /** What was asked, what the agent called and answered, and what is on the phone afterwards. */
