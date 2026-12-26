@@ -408,8 +408,8 @@ run = "node mobile/test/ios-logic.mjs"
 # ---------------------------------------------------------------------------
 
 [recipes.mobile-ios-app]
-description = "Builds the whole iOS app for the simulator, pods and JavaScript included"
-artifacts = [".artifacts/ios-app/Nessie.app.zip"]
+description = "Builds the whole iOS app for the simulator, pods and JavaScript included; NESSIE_APP_VARIANT=family builds Nessie Family"
+artifacts = [".artifacts/ios-app/*.app.zip"]
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]
 cpu = 2
