@@ -17,6 +17,7 @@ import android.os.SystemClock
 import android.util.Base64
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import kotlinx.coroutines.launch
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -47,6 +48,7 @@ class NessieDictationModule : Module() {
             DictationCore.request(DictationCore.database(context.filesDir), action, value, session)
         }
         // Android recognition uses the process-wide engine the keyboard shares.
+        AsyncFunction("engineVerify") { DictationEngine.verify(requireNotNull(appContext.reactContext).filesDir) }
         AsyncFunction("engineLoad") { DictationEngine.load(requireNotNull(appContext.reactContext).filesDir) }
         AsyncFunction("engineTranscribe") { audioBase64: String ->
             val bytes = Base64.decode(audioBase64, Base64.NO_WRAP)
@@ -58,6 +60,7 @@ class NessieDictationModule : Module() {
             DictationEngine.transcribe(requireNotNull(appContext.reactContext).filesDir, pcm)
         }
         AsyncFunction("engineRelease") { DictationEngine.release() }
+        AsyncFunction("engineEvict") { DictationEngine.evict() }
         AsyncFunction("copy") { text: String ->
             val context = requireNotNull(appContext.reactContext)
             (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
@@ -72,8 +75,14 @@ class NessieDictationModule : Module() {
                 .also { session.tail = ShortArray(0) }
         }
         AsyncFunction("cancelRecording") { cancel() }
-        OnActivityEntersBackground { cancel() }
-        OnDestroy { cancel() }
+        OnActivityEntersBackground {
+            cancel()
+            if (DictationEngine.loaded) appContext.backgroundCoroutineScope.launch { DictationEngine.evict() }
+        }
+        OnDestroy {
+            cancel()
+            if (DictationEngine.loaded) appContext.backgroundCoroutineScope.launch { DictationEngine.evict() }
+        }
     }
     private fun start() {
         val context = requireNotNull(appContext.reactContext)

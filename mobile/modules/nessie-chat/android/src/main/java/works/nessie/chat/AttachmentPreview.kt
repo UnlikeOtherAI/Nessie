@@ -191,9 +191,10 @@ private fun renderPdfPage(file: File, number: Int): RenderedAttachment {
         pdf.openPage(number - 1).use { page ->
             val largest = maxOf(page.width, page.height)
             require(largest > 0)
-            val width = (page.width.toLong() * pdfEdge / largest).toInt().coerceAtLeast(1)
-            val height = (page.height.toLong() * pdfEdge / largest).toInt().coerceAtLeast(1)
-            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val maxEdge = if (Runtime.getRuntime().maxMemory() <= 256L * 1024 * 1024) 1536 else pdfEdge
+            val width = (page.width.toLong() * maxEdge / largest).toInt().coerceAtLeast(1)
+            val height = (page.height.toLong() * maxEdge / largest).toInt().coerceAtLeast(1)
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)
             bitmap.eraseColor(Color.WHITE)
             page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
             return RenderedAttachment(bitmap, pdf.pageCount)

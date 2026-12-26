@@ -225,6 +225,19 @@ class NativeReadCacheTest {
             cache.retireScope(scope, "g1")
             assertNull(cache.syncAt(scope, "/api/v1/messaging/threads/t1/messages"))
 
+            // trimMemory() drops RAM entries while preserving disk persistence for subsequent reads
+            val trimRoot = tempRoot()
+            try {
+                val trimmed = NativeReadCache().apply { configureDiskRoot(trimRoot) }
+                trimmed.store(scope, "g1", "/api/v1/tasks", json = "{\"data\":[]}")
+                trimmed.flushDiskForTesting()
+                trimmed.trimMemory()
+                assertNull(trimmed.freshRecord(scope, "g1", "/api/v1/tasks"))
+                assertEquals("{\"data\":[]}", trimmed.record(scope, "/api/v1/tasks")?.json)
+            } finally {
+                trimRoot.deleteRecursively()
+            }
+
             // Cache epoch rejects stale in-flight store after clearAllDisk
             val staleEpoch = cache.currentEpoch()
             cache.clearAllDisk()

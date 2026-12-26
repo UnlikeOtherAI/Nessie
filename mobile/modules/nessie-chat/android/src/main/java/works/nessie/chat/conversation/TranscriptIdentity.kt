@@ -11,11 +11,33 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import works.nessie.ui.*
 
+internal object TranscriptPicturesRegistry {
+    private val instances = java.util.Collections.newSetFromMap(java.util.WeakHashMap<TranscriptPictures, Boolean>())
+
+    @Synchronized
+    fun track(instance: TranscriptPictures) {
+        instances.add(instance)
+    }
+
+    @Synchronized
+    fun trimAll() {
+        instances.forEach { it.trimMemory() }
+    }
+}
+
 /** Coalesce portrait reads in one transcript. Never share authenticated bytes across grants. */
 internal class TranscriptPictures(private val session: PageSession) {
     private val reads = mutableMapOf<String, Mutex>()
-    private val pictures = object : android.util.LruCache<String, String>(4 * 1024 * 1024) {
+    private val pictures = object : android.util.LruCache<String, String>(1024 * 1024) {
         override fun sizeOf(key: String, value: String) = value.length.coerceAtLeast(1)
+    }
+
+    init {
+        TranscriptPicturesRegistry.track(this)
+    }
+
+    fun trimMemory() {
+        pictures.evictAll()
     }
 
     suspend fun load(path: String): String {

@@ -1,7 +1,10 @@
 package works.nessie.chat
 
 import android.content.Context
+import android.content.res.AssetManager
 import android.net.Uri
+import android.util.JsonReader
+import android.util.LruCache
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.trySendBlocking
@@ -97,16 +100,49 @@ internal fun parseTime(raw: String): Date? = if (raw.isEmpty()) null else runCat
 
 internal fun wireTime(date: Date): String = wireTimeFormat.get()!!.format(date)
 
-internal class PageCopy private constructor(val locale: Locale, private val data: JSONObject, val launch: Boolean) {
+internal class PageCopy private constructor(
+    val locale: Locale,
+    private val core: Map<String, String>,
+    val launch: Boolean,
+    private val assets: AssetManager?,
+    private val tag: String,
+) {
+    private val tableLock = Any()
+    private val tables = object : LruCache<String, Map<String, String>>(MAX_CACHED_TABLES) {}
+
+    private fun tableData(table: String): Map<String, String> {
+        if (launch || assets == null) return emptyMap()
+        synchronized(tableLock) { tables.get(table) }?.let { return it }
+        val loaded = runCatching {
+            assets.open("pages/$tag/$table.json").use(::readStringMap)
+        }.getOrDefault(emptyMap())
+        synchronized(tableLock) { tables.put(table, loaded) }
+        return loaded
+    }
+
+    internal fun evictTables() {
+        synchronized(tableLock) { tables.evictAll() }
+    }
+
     fun text(table: String, key: String, vararg values: Pair<String, Any?>): String {
-        val label = data.text(if (table == "NativeChat") key else "$table:$key").ifEmpty { key }
+        val raw = if (table == "NativeChat") {
+            core[key]
+        } else {
+            tableData(table)[key] ?: core["$table:$key"]
+        }
+        val label = raw?.takeIf { it.isNotEmpty() } ?: key
         if (values.isEmpty()) return label
         val bindings = values.toMap()
         return substitution.replace(label) { bindings[it.groupValues[1]]?.toString() ?: it.value }
     }
 
     operator fun invoke(key: String, vararg values: Any): String {
-        val text = data.text(key).ifEmpty { key }
+        val resolved = core[key] ?: run {
+            val split = key.indexOf(':')
+            if (split > 0 && key[0].isUpperCase()) tableData(key.substring(0, split))[key.substring(split + 1)]
+            else null
+        }
+        val text = resolved?.takeIf { it.isNotEmpty() } ?: key
         if (values.isEmpty()) return text
         var index = 0
         return token.replace(text) { match ->
@@ -127,6 +163,7 @@ internal class PageCopy private constructor(val locale: Locale, private val data
         parseTime(raw)?.let { DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(it) }.orEmpty()
 
     companion object {
+        private const val MAX_CACHED_TABLES = 6
         private val substitution = Regex("""\{\{\s*([\w.-]+)\s*(?:,\s*number\s*)?\}\}""")
         private val token = Regex("""%%|%(?:(\d+)\$)?(?:lld|@)""")
         @Volatile private var last: PageCopy? = null
@@ -134,6 +171,20 @@ internal class PageCopy private constructor(val locale: Locale, private val data
         /** The languages the apps speak, in the order of the web's list. */
         val languages = listOf("en-GB", "en-US", "cs", "de", "fr", "it", "es")
         private fun languageTag(language: String?) = language?.takeIf { it in languages } ?: "en-GB"
+
+        private fun readStringMap(stream: java.io.InputStream): Map<String, String> {
+            val map = HashMap<String, String>()
+            JsonReader(stream.bufferedReader(Charsets.UTF_8)).use { reader ->
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name = reader.nextName()
+                    if (reader.peek() == android.util.JsonToken.STRING) map[name] = reader.nextString()
+                    else reader.skipValue()
+                }
+                reader.endObject()
+            }
+            return map
+        }
 
         // The first composition of a newly mounted owner can reuse already parsed
         // copy immediately. This lookup must never open the assets on the UI thread.
@@ -143,10 +194,19 @@ internal class PageCopy private constructor(val locale: Locale, private val data
         fun read(context: Context, language: String?, launch: Boolean): PageCopy {
             cached(language, launch)?.let { return it }
             val tag = languageTag(language)
-            val file = if (launch) "launch-$tag" else tag
-            val data = context.assets.open("pages/$file.json").bufferedReader().use { JSONObject(it.readText()) }
-            return PageCopy(Locale.forLanguageTag(tag), data, launch).also {
+            val assets = context.applicationContext.assets
+            val assetPath = if (launch) "pages/launch-$tag.json" else "pages/$tag/core.json"
+            val data = assets.open(assetPath).use(::readStringMap)
+            return PageCopy(Locale.forLanguageTag(tag), data, launch, assets, tag).also {
                 if (launch) lastLaunch = it else last = it
+            }
+        }
+
+        fun trimMemory(evictCore: Boolean = false) {
+            last?.evictTables()
+            if (evictCore) {
+                last = null
+                lastLaunch = null
             }
         }
     }

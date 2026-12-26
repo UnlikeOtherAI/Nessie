@@ -13,7 +13,8 @@ const fixture = variant ? 'http://127.0.0.1:6533' : 'http://127.0.0.1:6517'
 
 const win = process.platform === 'win32'
 // The emulator's own architecture: x86_64, or arm64-v8a on an Apple computer.
-const abi = process.argv.find(arg => arg.startsWith('--abi='))?.slice('--abi='.length) ?? 'x86_64'
+const abi = process.env.NESSIE_ANDROID_EMULATOR_ABI ||
+  process.argv.find(arg => arg.startsWith('--abi='))?.slice('--abi='.length) || 'x86_64'
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT ||
   join(homedir(), win ? 'AppData/Local/Android/Sdk' : process.platform === 'darwin' ? 'Library/Android/sdk' : 'Android/Sdk')
 Object.assign(process.env, { CI: 'true', ANDROID_HOME: sdk, NODE_ENV: 'development' })
@@ -54,8 +55,6 @@ android.buildTypes {
         signingConfig project.android.signingConfigs.debug
         matchingFallbacks = ['release']
         debuggable false
-        minifyEnabled false
-        shrinkResources false
     }
 }
 `)

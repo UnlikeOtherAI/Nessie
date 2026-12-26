@@ -27,9 +27,11 @@ const native = requireNativeModule<{
   cancelRecording(): Promise<void>
   copy(text: string): Promise<void>
   /** Android only: the process-wide engine shared with the keyboard. One call takes at most 55 s. */
+  engineVerify?(): Promise<void>
   engineLoad(): Promise<void>
   engineTranscribe(audioBase64: string): Promise<string>
   engineRelease(): Promise<void>
+  engineEvict?(): Promise<void>
   keyboardSessionStart(): Promise<void>
   keyboardSessionStop(): Promise<void>
   keyboardSessionStatus(): Promise<string>

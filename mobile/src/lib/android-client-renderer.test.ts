@@ -1,14 +1,25 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { installClientRenderer, type ClientRendererModule } from './android-client-renderer.android'
+import { fileURLToPath } from 'node:url'
+import {
+  installClientRenderer, releaseClientRenderer, type ClientRendererModule,
+} from './android-client-renderer.android'
+
+const rendererSource = readFileSync(
+  fileURLToPath(new URL('../../modules/nessie-chat/ios/ClientsRenderer.generated.js', import.meta.url)),
+  'utf8',
+)
 
 test('the native newsletter editor uses the bundled catalogue and rejects unknown operations', () => {
   let handle!: Parameters<ClientRendererModule['addListener']>[1]
   let response = ''
   let removed = false
+  let sourceReads = 0
   const stop = installClientRenderer({
     clientBlockId: randomUUID,
+    clientRendererSource: () => { sourceReads += 1; return rendererSource },
     addListener(_event, fn) { handle = fn; return { remove: () => { removed = true } } },
     clientRenderReply(id, reply) { assert.equal(id, 'one'); response = reply },
   })
@@ -16,13 +27,18 @@ test('the native newsletter editor uses the bundled catalogue and rejects unknow
     handle({ action, args: JSON.stringify(args), id: 'one' })
     return JSON.parse(response).value
   }
+  assert.equal(sourceReads, 0)
   const words = Object.fromEntries(['heading', 'text', 'answer', 'button', 'caption', 'label', 'month', 'name',
     'question', 'role', 'itemCaption', 'itemHeading'].map(key => [key, key]))
   const catalogue = request('catalogue', words)
+  assert.equal(sourceReads, 1)
   assert.ok(Object.keys(catalogue.settings).length > 15)
   for (const type of Object.keys(catalogue.settings)) assert.equal(catalogue.fresh[type].type, type)
   const document = request('layoutDocument', catalogue.layouts[0], words)
+  assert.equal(sourceReads, 1)
+  releaseClientRenderer()
   assert.equal(request('designerChange', { document, subject: '', previewText: '' }, { op: 'invalid' }).ok, false)
+  assert.equal(sourceReads, 2)
   const page = request('emailCanvas', document, { hasLogo: false, language: 'en-GB', postalAddress: '', teamName: 'Acme' })
   assert.equal(page.blocks.length, document.content.length)
   assert.equal(request('constructor'), undefined)

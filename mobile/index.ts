@@ -1,10 +1,13 @@
 import './src/lib/segmenter'
 import './src/instrument'
-import * as Sentry from '@sentry/react-native'
 import { registerRootComponent } from 'expo'
+import { isSentryEnabled } from './src/lib/start-error-reporting'
 
 import App from './App'
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App)
 // and sets up the Expo environment for both native and web entry points.
-registerRootComponent(Sentry.wrap(App))
+const root = isSentryEnabled
+  ? (require('@sentry/react-native') as typeof import('@sentry/react-native')).wrap(App)
+  : App
+registerRootComponent(root)

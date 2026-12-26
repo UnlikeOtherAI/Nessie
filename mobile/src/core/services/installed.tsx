@@ -9,12 +9,8 @@ import { randomBytes } from '../../lib/random-bytes'
 import type { CoreService } from '../contract'
 import type { AppCore } from '../navigation/app-core'
 import { Entrance } from '../sign-in/entrance'
-import { EntryOverlay } from '../sign-in/screens/EntryOverlay'
-import { SignedOutScreen } from '../sign-in/screens/SignedOutScreen'
-import { TeamPickerScreen } from '../sign-in/screens/TeamPickerScreen'
 import { AccessWatch } from './access'
 import { ActivityFeed } from './activity'
-import { AnnouncementNotice } from './AnnouncementNotice'
 import { Announcements } from './announcements'
 import { Assistant } from './assistant'
 import { AttentionWatch } from './attention'
@@ -126,14 +122,27 @@ export const installShell = ({ app, apiOrigin, callbackUrl, showAssistant, repor
   const sessions = app === 'nessie' ? new SessionWatch(feed, report) : null
 
   function SignedOut(props: SignedOutProps) {
+    const { SignedOutScreen } = require('../sign-in/screens/SignedOutScreen') as
+      typeof import('../sign-in/screens/SignedOutScreen')
     return (
       <SignedOutScreen {...props} {...shared} onLanguage={locale => { language.stage(locale) }}
         onGuides={app === 'nessie' ? () => { openGuides().catch(report) } : undefined} />
     )
   }
-  function TeamPicker(props: TeamPickerProps) { return <TeamPickerScreen {...props} {...shared} /> }
-  function Entry(props: EntryProps) { return <EntryOverlay {...props} {...shared} /> }
+  function TeamPicker(props: TeamPickerProps) {
+    // iOS keeps TeamPickerSheet mounted while closed so the native sheet dismisses on snapshot clear.
+    if (Platform.OS === 'android' && !props.open) return null
+    const { TeamPickerScreen } = require('../sign-in/screens/TeamPickerScreen') as
+      typeof import('../sign-in/screens/TeamPickerScreen')
+    return <TeamPickerScreen {...props} {...shared} />
+  }
+  function Entry(props: EntryProps) {
+    const { EntryOverlay } = require('../sign-in/screens/EntryOverlay') as
+      typeof import('../sign-in/screens/EntryOverlay')
+    return <EntryOverlay {...props} {...shared} />
+  }
   function Announcement(props: AnnouncementProps) {
+    const { AnnouncementNotice } = require('./AnnouncementNotice') as typeof import('./AnnouncementNotice')
     return <AnnouncementNotice {...props} announcements={announcements} />
   }
 

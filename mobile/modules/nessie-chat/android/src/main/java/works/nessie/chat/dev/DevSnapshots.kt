@@ -38,7 +38,7 @@ internal object DevSnapshots {
     private const val DAY = 86_400_000L
     private const val LIMIT = 32 * 1024 * 1024
     private const val KEPT = "t3"
-    private const val MAX_MEMORY_ENTRIES = 160
+    private const val MAX_MEMORY_ENTRIES = 16
     private const val FRESH_WINDOW_MS = 3_000L
     private const val FEATURES_FRESH_WINDOW_MS = 60_000L
     private const val PRUNE_INTERVAL = 16
@@ -115,6 +115,8 @@ internal object DevSnapshots {
             true
         }
     }
+
+    fun trimMemory() = synchronized(memoryLock) { memory.clear(); savedDigests.clear(); etags.clear() }
 
     fun retire(retired: String) {
         synchronized(memoryLock) {

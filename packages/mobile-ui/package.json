@@ -7,6 +7,7 @@
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./shell": "./src/shell.ts",
     "./gallery": "./src/gallery/index.ts",
     "./tokens.json": "./tokens/tokens.json",
     "./icons.json": "./tokens/icons.json",

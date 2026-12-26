@@ -90,6 +90,8 @@ internal object ShakeReport : SensorEventListener {
     }
 
     fun forget(generation: String) { if (held?.generation == generation) held = null }
+
+    fun forgetAll() { held = null }
 }
 
 /**

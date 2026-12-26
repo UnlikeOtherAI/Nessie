@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { View } from 'react-native'
-import { NessieLink, NessieNotice, radius, space, useNessiePalette } from '@nessie/mobile-ui'
+import { NessieLink, NessieNotice, radius, space, useNessiePalette } from '@nessie/mobile-ui/shell'
 import { navigationCopy } from '../navigation/copy'
 import type { Announcements } from './announcements'
 import type { AnnouncementProps } from './index'

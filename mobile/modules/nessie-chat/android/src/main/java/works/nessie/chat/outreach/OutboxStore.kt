@@ -29,7 +29,7 @@ internal class OutboxQueueState {
  */
 internal object OutboxStore {
     private val states = LinkedHashMap<String, OutboxQueueState>()
-    private const val MAX_ENTRIES = 12
+    private const val MAX_ENTRIES = 4
     private var sentTo: Pair<String, String>? = null
 
     /** Whom the last message went to, for the next one to say once. */
@@ -88,6 +88,11 @@ internal object OutboxStore {
         val bucket = states[key(route, queuePath)] ?: return
         if (bucket.rows.none { it.id == id }) return
         bucket.rows = bucket.rows.filterNot { it.id == id }
+    }
+
+    @Synchronized
+    fun trimMemory() {
+        states.clear()
     }
 
     @Synchronized

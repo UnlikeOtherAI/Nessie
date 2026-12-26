@@ -3,7 +3,7 @@ import { requireOptionalNativeModule } from 'expo-modules-core'
 import { Linking, Platform } from 'react-native'
 import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
 import { ADMIN_URL, APP_DISPLAY_NAME, APP_VARIANT, AUTH_CALLBACK_URL } from '../../app-variant'
-import { rememberAndroidLaunch, retireAndroidScope } from '../../components/AndroidPages'
+import { isAndroidLowRamDevice, rememberAndroidLaunch, retireAndroidScope } from '../../components/AndroidPages'
 import {
   clearCachedNativeHome, readStartupNativeTheme, saveStartupNativeTabs, saveStartupNativeTheme,
 } from '../../components/NativeChannelsHome'
@@ -24,6 +24,7 @@ import { ShellChrome } from './chrome'
 import { forgetEarlierBuilds } from './earlier-builds'
 import type { MailboxOrders } from './menu-controller'
 import { MENU_SOURCES } from './menu-sources'
+import { KEPT_TABS } from './scene'
 import { StackPublisher } from './stack-publisher'
 import { FoldStorage, NavigationStorage } from './storage'
 
@@ -100,7 +101,7 @@ const create = (layout: CoreLayout, locale: NativeLocale): RunningCore => {
   const app = APP_VARIANT.id === 'family' ? 'family' : 'nessie'
   const screens = screenModule()
   const chrome = createChrome()
-  const android = Platform.OS === 'android' ? new AndroidScreens() : null
+  const android = Platform.OS === 'android' ? new AndroidScreens(isAndroidLowRamDevice() ? 2 : KEPT_TABS) : null
   const stack = android ? null : new StackPublisher(sendNativeStack, stackChrome(chrome, locale))
   const presenter = android ?? stack
   if (!presenter) throw new Error('This platform has no presenter for the app core.')

@@ -16,10 +16,16 @@ import okhttp3.Request
 // Public images never use a page grant, the app cookie jar or a redirect.
 // Mail must explicitly opt into network fetches for each message.
 private val downloads = Semaphore(3)
-private val publicImages by lazy {
+private val publicImagesDelegate = lazy {
     OkHttpClient.Builder().cookieJar(CookieJar.NO_COOKIES)
+        .connectionPool(okhttp3.ConnectionPool(2, 30, TimeUnit.SECONDS))
         .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
         .callTimeout(12, TimeUnit.SECONDS).build()
+}
+private val publicImages by publicImagesDelegate
+
+internal fun evictReadingImageConnections() {
+    if (publicImagesDelegate.isInitialized()) publicImages.connectionPool.evictAll()
 }
 
 private fun imageBytes(url: String): ByteArray? {

@@ -31,7 +31,7 @@ let initialization: Promise<void> | null = null
 let keyboardSessionActive = false
 const engine = new DictationEngineLifetime(
   () => createDictationEngine(directory.uri.replace(/^file:\/\//u, '')),
-  Platform.OS === 'ios' ? 90_000 : null,
+  Platform.OS === 'ios' ? 90_000 : 60_000,
 )
 const transcribe = (audio: string) => engine.use((decoder) => decoder.transcribe(audio))
 export const releaseDictationEngine = () => engine.release()
@@ -56,8 +56,11 @@ let segments = 0
 
 const prepareReady = async () => {
   manifest.write(JSON.stringify({ ...model, runtime: 'sherpa-onnx', format: 'onnx' }))
-  // Android verifies through the shared keyboard engine. iOS verifies files without loading ONNX.
-  if (Platform.OS === 'android') await engine.use(async () => undefined)
+  // Android verifies pinned files natively without loading ONNX into memory.
+  if (Platform.OS === 'android') {
+    if (dictationMicrophone.engineVerify) await dictationMicrophone.engineVerify()
+    else await engine.use(async () => undefined)
+  }
   installed.write('1')
   if (requested.exists) requested.delete()
   await dictationCore('ready', 'true')
@@ -129,7 +132,7 @@ function startDownload() {
 }
 // Returning to the app continues a download the person started that stopped meanwhile.
 AppState.addEventListener('change', (state) => {
-  if (Platform.OS === 'ios' && state === 'background' && !keyboardSessionActive) void engine.release()
+  if (state === 'background' && !keyboardSessionActive) void engine.release()
   if (state !== 'active' || !eligible || status.phase !== 'error' || installed.exists || !requested.exists) return
   retries = 0
   startDownload()
@@ -210,7 +213,7 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     if (status.phase !== 'ready' || typeof request.enabled !== 'boolean') throw new Error('not_ready')
     await dictationCore('enable', String(request.enabled))
     status = { ...status, enabled: request.enabled }
-    if (!request.enabled && Platform.OS === 'ios') await engine.release()
+    if (!request.enabled) await engine.release()
   } else if (request.action === 'beginTranscription') {
     if (recognition.busy || !status.enabled || status.phase !== 'ready') throw new Error('not_ready')
     if (!Number.isInteger(request.sampleCount)) throw new Error('audio')

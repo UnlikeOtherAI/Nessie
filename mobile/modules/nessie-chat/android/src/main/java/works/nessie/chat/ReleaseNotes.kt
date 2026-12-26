@@ -14,9 +14,13 @@ import works.nessie.ui.*
 private fun PageSession.releaseText(key: String) = copy.text("ReleaseNotes", key)
 private fun Context.releasePreferences() = PersonStore.preferences(this, PersonPreferences.ReleaseNotes)
 
+internal fun clearInstalledReleaseCache() { InstalledRelease.clear() }
+
 private data class InstalledRelease(val version: String, val build: String, val notes: List<JSONObject>) {
     companion object {
         @Volatile private var cached: InstalledRelease? = null
+
+        fun clear() { cached = null }
 
         @Suppress("DEPRECATION")
         suspend fun read(context: Context) = cached ?: withContext(Dispatchers.IO) {

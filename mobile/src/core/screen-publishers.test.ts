@@ -242,3 +242,39 @@ test('a screen that cannot draw its address says so under its own Back', () => {
   const palette = present().screens.at(-1)?.palette
   assert.ok(palette?.missingTitle && palette.missingMessage)
 })
+
+test('Android drops hidden layers and sidebar when backgrounded or trimmed, and restores on foreground', () => {
+  const { navigation, screens, present } = android(ANDROID_WIDE)
+  navigation.open(room(1))
+  navigation.select('comms')
+  navigation.select('projects')
+  const before = present()
+  assert.ok(before.list !== null)
+  assert.ok(before.screens.length >= 2)
+
+  screens.setForeground(false)
+  const bg = present()
+  assert.equal(bg.list, null)
+  assert.equal(bg.screens.length, 1)
+  assert.equal(bg.screens[0]?.shown, true)
+
+  screens.setForeground(true)
+  const restored = present()
+  assert.ok(restored.list !== null)
+  assert.ok(restored.screens.length >= 2)
+
+  screens.trimMemory()
+  const trimmed = present()
+  assert.equal(trimmed.screens.length, 1)
+  assert.equal(trimmed.screens[0]?.shown, true)
+})
+
+test('Android low-RAM tab cap bounds kept recent tabs in foreground', () => {
+  const app = open(ANDROID_PHONE)
+  const screens = new AndroidScreens(2)
+  for (const tab of ['comms', 'projects', 'dev', 'admin']) {
+    app.navigation.select(tab)
+    screens.present(app.scene())
+  }
+  assert.equal(screens.getView().screens.length, 2)
+})

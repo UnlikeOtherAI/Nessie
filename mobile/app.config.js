@@ -15,6 +15,7 @@ module.exports = ({ config }) => {
       './plugins/with-dictation-keyboard',
       './plugins/with-dictation-history',
       './plugins/with-computer-keyboard',
+      './plugins/with-android-memory-optimization',
       ...(process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
         ? [['@sentry/react-native/expo', {
           organization: process.env.SENTRY_ORG,

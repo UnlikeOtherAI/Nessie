@@ -292,6 +292,15 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         }
     }
 
+    /** Drops in-memory copies while preserving disk persistence and epoch. */
+    fun trimMemory() {
+        synchronized(lock) {
+            entries.clear()
+            knownDiskMisses.clear()
+            memoryBytes = 0L
+        }
+    }
+
     fun clearAllDisk() {
         clear()
         diskExecutor.submit {
@@ -445,8 +454,8 @@ internal class NativeReadCache(private var diskRoot: File? = null) {
         val shared = NativeReadCache()
 
         private const val DISK_VERSION = 1
-        private const val MAX_MEMORY_ENTRIES = 300
-        private const val MAX_MEMORY_BYTES = 32L * 1024L * 1024L
+        private const val MAX_MEMORY_ENTRIES = 48
+        private const val MAX_MEMORY_BYTES = 3L * 1024L * 1024L
         private const val MAX_DISK_ENTRIES_PER_SCOPE = 500
         private const val MAX_DISK_BYTES_PER_SCOPE = 64L * 1024L * 1024L
         private const val MAX_ENTRY_BYTES = 2 * 1024 * 1024
