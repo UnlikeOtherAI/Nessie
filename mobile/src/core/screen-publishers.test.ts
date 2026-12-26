@@ -246,7 +246,9 @@ test('a screen that cannot draw its address says so under its own Back', () => {
 test('Android drops hidden layers and sidebar when backgrounded or trimmed, and restores on foreground', () => {
   const { navigation, screens, present } = android(ANDROID_WIDE)
   navigation.open(room(1))
+  present()
   navigation.select('comms')
+  present()
   navigation.select('projects')
   const before = present()
   assert.ok(before.list !== null)
@@ -261,7 +263,10 @@ test('Android drops hidden layers and sidebar when backgrounded or trimmed, and 
   screens.setForeground(true)
   const restored = present()
   assert.ok(restored.list !== null)
-  assert.ok(restored.screens.length >= 2)
+  assert.equal(restored.screens.length, 1)
+
+  navigation.select('comms')
+  assert.ok(present().screens.length >= 2)
 
   screens.trimMemory()
   const trimmed = present()

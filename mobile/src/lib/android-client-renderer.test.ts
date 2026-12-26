@@ -2,15 +2,17 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
+import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   installClientRenderer, releaseClientRenderer, type ClientRendererModule,
 } from './android-client-renderer.android'
 
-const rendererSource = readFileSync(
-  fileURLToPath(new URL('../../modules/nessie-chat/ios/ClientsRenderer.generated.js', import.meta.url)),
-  'utf8',
+const rendererPath = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../../modules/nessie-chat/ios/ClientsRenderer.generated.js',
 )
+const rendererSource = readFileSync(rendererPath, 'utf8')
 
 test('the native newsletter editor uses the bundled catalogue and rejects unknown operations', () => {
   let handle!: Parameters<ClientRendererModule['addListener']>[1]
