@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFi
 import { createRequire } from 'node:module'
 import { isAbsolute, join, relative } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { privateGitPackageRecipes } from './private-git-package-recipes.mjs'
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const require = createRequire(import.meta.url)
@@ -18,13 +19,14 @@ function command(executable, args, trim = true) {
 // The sole producer-only dependency missing from Nessie's frozen installation.
 // It contains declarations, not executable preparation or runtime code.
 export async function preparePrivateGitBuildTools(root) {
-  const commit = 'f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2'
+  // The agent recipe's own pin and public HTTPS address, so this fetch needs no GitHub key either.
+  const { commit, repository: origin } = privateGitPackageRecipes.find(({ name }) => name === '@deep/agent')
   const repository = join(root, '.artifacts/private-package-preparation/deep.git')
   const git = (...args) => command('git', ['--no-replace-objects', `--git-dir=${repository}`, ...args])
   const found = spawnSync('git', ['--no-replace-objects', `--git-dir=${repository}`,
     'cat-file', '-e', `${commit}^{commit}`],
     { windowsHide: true, stdio: 'ignore' })
-  if (found.status !== 0) git('fetch', '--no-tags', 'git@github.com:UnlikeOtherAI/deep.agent.git', commit)
+  if (found.status !== 0) git('fetch', '--no-tags', origin, commit)
   const lockBytes = command('git', ['--no-replace-objects', `--git-dir=${repository}`,
     'show', `${commit}:pnpm-lock.yaml`], false)
   const lock = require('yaml').parse(lockBytes)

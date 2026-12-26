@@ -107,23 +107,23 @@ export const DetailsGeneral = ({
         : null}
 
       {room ? (
-        <div className="grid gap-5 border-t border-[color:var(--sep)] pt-5">
+        // Keyed by the room, once for the whole block: another room is a fresh
+        // form and a fresh Leave channel, never this one's unsaved edits or its
+        // refusal. Two children here must not carry the same key.
+        <div className="grid gap-5 border-t border-[color:var(--sep)] pt-5" key={channel.id}>
           {!canManage ? (
             <p className="text-sm text-[color:var(--tx3)]">
               {t('overhaul.channelChangePermission')}
             </p>
           ) : null}
-          {/* Keyed by the room: another room is a fresh form, never this one's
-              unsaved edits. */}
           <DetailsRoomForm
             canConfigureAnnouncements={channel.viewerCanConfigureAnnouncements === true}
             canManage={canManage}
             channel={channel}
-            key={channel.id}
           />
           <DetailsRoomLifecycle canManage={canManage} channel={channel} />
           {canLeaveChannel(channel)
-            ? <DetailsLeaveChannel channel={channel} currentUserId={currentUserId} key={channel.id} />
+            ? <DetailsLeaveChannel channel={channel} currentUserId={currentUserId} />
             : null}
         </div>
       ) : null}

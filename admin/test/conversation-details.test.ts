@@ -48,6 +48,12 @@ test('a room offers Leave channel to somebody in it, whether or not they may man
   ), false)
 })
 
+test('General keys a room’s settings once, so the form is never drawn twice', () => {
+  // The form and Leave channel once shared a key as siblings, and React drew the form twice.
+  const general = source('components/features/channels/details/DetailsGeneral.tsx')
+  assert.equal(general.match(/key=\{channel\.id\}/g)?.length, 1)
+})
+
 test('every Details section has a readable label in all supported locales', () => {
   for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) {
     const catalog = JSON.parse(readFileSync(
