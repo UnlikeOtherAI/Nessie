@@ -78,7 +78,9 @@ family team, whose app has its own pages. A run that holds them has them loaded
 from the start, with the report offer and `memory_save`
 (`holdStartupTools`, `startup-tools.ts`). They go beside what the run already
 holds and never displace it: on a small model, what does not fit the schema room
-waits in the catalogue. One prompt line (`NESSIE_HELP_INSTRUCTION`) names them
+waits in the catalogue. A run on a ticket starts the same way with the ticket,
+document and coding-session tools that nearly every such run uses
+(`TICKET_WORK_STARTUP_TOOL_IDS`). One prompt line (`NESSIE_HELP_INSTRUCTION`) names them
 without depending on them, so the shared prompt stays the same for every run.
 
 ## Opening a page
