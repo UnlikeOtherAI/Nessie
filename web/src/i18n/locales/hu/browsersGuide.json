@@ -11,21 +11,54 @@
       "Számítógép váltásához nyisd meg újra a választót, és válassz másikat. A <strong>Böngészőválasztás törlése</strong> eltávolítja a jövőbeli üzenetek választását. A <strong>Tevékenység ebben a beszélgetésben</strong> lehetőséggel ellenőrizheted a böngészőfeladatot, vagy munka közben megnyomhatod a <strong>Leállítás</strong> gombot."
     ]
   },
+  "manage": {
+    "title": "Csatlakoztatott böngészők kezelése",
+    "text": [
+      "Minden Mac vagy Windows számítógép, amelyen be van jelentkezve a Nessie-be, és minden Kelpie böngésző, amely az Ön fiókjával van bejelentkezve, itt látható. A listát csak Ön láthatja."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>Böngészők</strong> menüpontot. A <strong>Válasszon böngészőt</strong> résznél a <strong>Böngészők kezelése</strong> gombra is kattinthat.",
+      "A <strong>Az Ön böngészői</strong> alatt nyomja meg a <strong>Leválasztás</strong> gombot annál a böngészőnél, amelyet már nem szeretne a Nessie számára használni, majd erősítse meg. A böngésző nem fogad többé munkát a Nessie-től, a már ott futó munkák pedig leállnak.",
+      "Ha újra szeretné engedélyezni a munkát, nyomja meg a <strong>Kapcsolat engedélyezése</strong> gombot. Addig offline állapotban jelenik meg, amíg az adott számítógép újra nem csatlakozik.",
+      "Az <strong>Az Ön böngészőinek tevékenysége</strong> alatt ellenőrizheti, mit csináltak a böngészői abban a csapatban, amelyben van, és a még futó munka mellett nyomja meg a <strong>Leállítás</strong> gombot."
+    ],
+    "terms": [
+      {
+        "term": "Kész",
+        "meaning": "A böngésző csatlakozik, és el tud fogadni munkát."
+      },
+      {
+        "term": "Megnyitható",
+        "meaning": "A számítógépbe be van jelentkezve, és a Nessie szükség esetén meg tudja nyitni a böngészőablakát."
+      },
+      {
+        "term": "Szüneteltetve, Kijelentkezve, Offline",
+        "meaning": "A böngésző most nem tud munkát fogadni. Folytassa, jelentkezzen be, vagy nyissa meg az alkalmazást azon a számítógépen."
+      },
+      {
+        "term": "Leválasztva",
+        "meaning": "Ön leválasztotta. Az újbóli használatához nyomja meg a <strong>Kapcsolat engedélyezése</strong> gombot."
+      }
+    ],
+    "after": [
+      "A munka leállítása nem vonja vissza azt, ami már megtörtént egy weboldalon."
+    ]
+  },
   "where": {
     "title": "Hol találja",
     "items": [
       "<strong>A beszélgetésben.</strong> Amíg az ügynök a böngészőjét használja, annak élő képe a beszélgetés jobb alsó sarkában, az üzenetmező felett látható.",
       "<strong>A Böngésző oszlop.</strong> Nyomja meg a <strong>Böngésző</strong> gombot az ügynökkel folytatott beszélgetés jobb oldali sávjában. Telefonon a <strong>Böngésző</strong> a beszélgetés fejlécében van.",
       "<strong>Az Ön saját böngészője.</strong> Nyissa meg a saját magával folytatott beszélgetését, és nyomja meg a <strong>Böngésző</strong> gombot. Itt jelentkezhet be azokba a fiókokba, amelyeket az ügynökei használnak.",
-      "<strong>Ki használhat böngészőt.</strong> Nyissa meg az ügynököt, majd a <strong>Hozzáférés</strong> lapot, és keresse meg a <strong>Böngésző</strong> kapcsolót a <strong>Felhőböngésző</strong> alatt."
+      "<strong>Ki használhatja a böngészőt.</strong> Nyissa meg az ügynököt, majd a <strong>Speciális</strong> → <strong>Hozzáférés</strong> menüpontot, és keresse meg a <strong>Böngésző</strong> kapcsolót a <strong>Felhőböngésző</strong> részben."
     ]
   },
   "before": {
     "title": "A felhőböngésző használata előtt",
     "steps": [
-      "A teljes Nessie-példány szuperfelhasználója a <strong>Szuperfelhasználók → Felhőböngészők</strong> alatt állítja be a közös Browserbase-fiókot. Nincs szüksége API-kulcsra. Előre fizetett egyenlegét a <strong>Számlázás</strong> alatt találja. A böngészőidőt minden megkezdett perc után, a böngésző beállításaiban látható áron számlázzuk. A fix havi előfizetést a Nessie fizeti.",
+      "A Nessie egyik szuperfelhasználója állítja be a közös Browserbase-fiókot a <strong>Szuperfelhasználók → Felhőböngészők</strong> menüpontban. A Nessie biztosítja ezt a fiókot, így Önnek nem kell csatlakoztatnia egyet, és nincs szüksége API-kulcsra. Az előfizetett egyenlegét a <strong>Jóváírások és számlázás</strong> részben ellenőrizheti. A böngészési idő percenként, megkezdett percek után számlázódik, a böngészőbeállításokban látható áron. A rögzített havi előfizetést a Nessie fizeti.",
       "Ha a böngésző jelzi, hogy a számlázás rendezést igényel, válassza a <strong>Számlázás megnyitása</strong> lehetőséget, vagy forduljon szervezete rendszergazdájához.",
-      "Kapcsolja be a <strong>Böngésző</strong> kapcsolót az ügynök <strong>Hozzáférés</strong> lapján. Ha ez nincs bekapcsolva, az ügynök soha nem nyit böngészőt.",
+      "Kapcsolja be a <strong>Böngésző</strong> kapcsolót az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> menüpontjában, hogy engedélyezze a fizetős felhőböngészést.",
       "Jelentkezzen be egyszer azokba a fiókokba, amelyeket az ügynöknek használnia kell, ahogy a <signIn>Bejelentkezések és jelszavak</signIn> részben leírjuk."
     ]
   },
@@ -77,6 +110,22 @@
       "Ha a vezérlés lejárt, nyomd meg újra az <strong>Átvétel</strong> gombot. Ha egy másik ablakod tartja a vezérlést, a <strong>Vezérlés átvétele itt</strong> gombbal helyezd át."
     ]
   },
+  "controls": {
+    "title": "A böngésző vezérlőelemei",
+    "text": [
+      "A Böngésző oszlopban a böngésző utolsó füleit és azok utolsó megtekintésének idejét látja. Az <strong>Böngésző megnyitása</strong> gombbal visszahozhatja őket. Az oldal irányításához nyomja meg a <strong>Teljes képernyő</strong> gombot, és vegye át az irányítást. Az ott lévő sávban megtalálhatók:"
+    ],
+    "items": [
+      "<strong>Vissza</strong>, <strong>Előre</strong> és <strong>Újratöltés</strong>.",
+      "A füleket listázó lista, ha több fül is nyitva van.",
+      "A címmező. Csak <code>https</code> címeket fogad el; az továbblépéshez nyomja meg az Enter billentyűt.",
+      "<strong>Ablakméret</strong>: <strong>Laptop</strong>, <strong>Asztali</strong>, <strong>Széles</strong>, <strong>Tablet</strong> vagy <strong>Telefon</strong>. Ha valaki más is használja a böngészőt, az ablakméret megváltozhat, amint Ön lesz az egyetlen használó.",
+      "<strong>Kezdőlap</strong>, amely a kezdőoldalra visz."
+    ],
+    "after": [
+      "Egy új böngésző a kezdőoldalon nyílik meg. Saját kezdőoldal beállításához nyissa meg az <strong>Az Ön beállításai</strong> › <strong>Csatlakoztatott fiókok</strong> › <strong>Böngészők</strong> menüpontot, és töltse ki a <strong>Kezdőlap</strong> mezőt. A szervezet tulajdonosai és rendszergazdái a <strong>Céges kapcsolatok</strong> alatt állítják be a szervezet és a csapat kezdőoldalát, és zárolhatják azokat. Hagyja üresen a mezőt, ha a magasabb szint beállítását szeretné használni."
+    ]
+  },
   "handoff": {
     "title": "Jelentkezz be, amikor az ügynök átadja neked a böngészőt",
     "steps": [
@@ -85,12 +134,52 @@
       "Válaszd az ügynököd nevét tartalmazó <strong>Visszaadás ennek</strong> gombot. Ez megválaszolja a kártyát, így az ügynök folytathatja a munkát."
     ]
   },
+  "reset": {
+    "title": "Kijelentkezés és böngésző visszaállítása",
+    "text": [
+      "A visszaállítás törli a böngészőben lévő összes bejelentkezést, és mentett fülek nélkül indítja újra. Egyetlen webhelyet nem lehet külön eltávolítani."
+    ],
+    "steps": [
+      "A személyes vagy a csapatböngészőhöz nyissa meg a saját magával folytatott beszélgetését, nyomja meg a <strong>Böngésző</strong> gombot, és válassza a <strong>Személyes</strong> vagy a <strong>Csapat</strong> lehetőséget. Egy ügynök böngészőjéhez az ügynököt is megnyithatja, majd a <strong>Speciális</strong> → <strong>Hozzáférés</strong> menüpontot.",
+      "Zárja be a böngészőt, ha nyitva van.",
+      "Nyomja meg a <strong>Kijelentkezés és visszaállítás</strong> gombot, és erősítse meg."
+    ],
+    "items": [
+      "Csak Ön állíthatja vissza a személyes böngészőjét.",
+      "A csapatböngészőt bárki visszaállíthatja, aki bejelentkezett valamelyik webhelyre benne, vagy a szervezet tulajdonosa vagy rendszergazdája. A visszaállítás a csapat minden ügynökére hatással van.",
+      "A visszaállítás nem jelentkezteti ki Önt magukból a szolgáltatásokból. Ehhez használja az egyes szolgáltatások saját biztonsági oldalát.",
+      "Az <strong>Az Ön böngészőbeli bejelentkezései</strong> a <strong>Csatlakoztatott fiókok</strong> › <strong>Böngészők</strong> alatt listázza azokat a szolgáltatásokat, amelyekbe bejelentkezett, és azt, hogy melyik böngésző tartja az egyes bejelentkezéseket."
+    ]
+  },
   "signIn": {
     "title": "Bejelentkezések és jelszavak",
     "items": [
       "<strong>Jelentkezzen be egyszer.</strong> Nyissa meg a saját magával folytatott beszélgetését, nyomja meg a <strong>Böngésző</strong> gombot, válassza a <strong>Csapat</strong> lehetőséget, és jelentkezzen be a fiókba a megszokott módon. A Nessie kéri, hogy erősítse meg: a bejelentkezés az egész csapattal megosztott. Ettől kezdve a böngészőhozzáféréssel rendelkező ügynökök abban a fiókban dolgoznak.",
       "<strong>A személyes marad személyes.</strong> Saját fiókjaihoz válassza a <strong>Személyes</strong> lehetőséget. Ezeket csak az Ön saját ügynökeivel folytatott privát beszélgetéseiben használják.",
       "<strong>A jelszavak az emberekné maradnak.</strong> Ha egy oldal jelszót vagy kódot kér, az ügynök egy kártyán a beszélgetésben kéri Öntől. Amit beír, az közvetlenül az oldal mezőjébe kerül; az ügynök nem látja, és nem tárolódik a beszélgetésben."
+    ]
+  },
+  "which": {
+    "title": "Válassza ki a személyes böngészőt, a csapatböngészőt vagy a privát ablakot",
+    "text": [
+      "A saját magával folytatott beszélgetésében nyomja meg a <strong>Böngésző</strong> gombot, és válasszon egyet, mielőtt megnyomja az <strong>Böngésző megnyitása</strong> gombot. Kezdetben a <strong>Személyes</strong> van kiválasztva."
+    ],
+    "terms": [
+      {
+        "term": "Személyes",
+        "meaning": "Az Ön saját böngészője ebben a csapatban. A bejelentkezett webhelyek bejelentkezve maradnak a személyes asszisztense és a személyes ügynökei számára a magánbeszélgetéseiben, és senki másnak."
+      },
+      {
+        "term": "Csapat",
+        "meaning": "A csapatböngésző. A csapat minden ügynöke használhatja azokat a webhelyeket, amelyekbe Ön bejelentkezett. Mielőtt átveszi az irányítást, a Nessie megkérdezi: <strong>Megossza a bejelentkezéseit a teljes csapattal?</strong> A folytatáshoz nyomja meg a <strong>Megosztás a csapattal</strong> gombot."
+      },
+      {
+        "term": "Privát",
+        "meaning": "Ablak egy olyan webhelyhez, amelyben nem bízik. Semmi sem mentődik: sem bejelentkezés, sem fül."
+      }
+    ],
+    "after": [
+      "Ha egy Ön által megnyitott böngészőben végzett, nyomja meg a <strong>Kész</strong> gombot."
     ]
   },
   "words": {

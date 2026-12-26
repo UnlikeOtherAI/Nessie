@@ -2,7 +2,7 @@
   "what": {
     "heading": "Co je API",
     "oneApi": "HTTP API Nessie vrací JSON. Pro integrace, které se přihlašují jako osoba, použijte zde popsané trasy a formáty požadavků.",
-    "versioning": "Zde popsané HTTP trasy používají <code>/api</code> bez části s verzí. Vzdálení klienti MCP používají <code>POST /mcp</code> a jeho dokumenty pro zjišťování."
+    "versioning": "Většina cest je pod <code>/api/v1/</code> následovaná názvem části, například <code>tasks</code> nebo <code>knowledge</code>. Přihlášení, kontroly stavu a příjemci od externích služeb jsou pod <code>/api</code> bez segmentu verze. Vzdálení klienti MCP používají <code>POST /mcp</code> a jeho dokumenty pro zjištění možností."
   },
   "baseUrl": {
     "heading": "Základní URL",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "Ověřování",
     "intro": "Každý požadavek mimo malou sadu záměrně veřejných tras nese přístupový token ve standardní hlavičce:",
-    "token": "API po přihlášení vydá krátkodobý token relace. Použijte ho jako nosný údaj a relaci podle potřeby obnovujte. <strong>Přístupové klíče</strong> v Nessie uchovávají tajemství pro nástroje a integrace. Pro přístup k HTTP API použijte níže uvedený postup přihlášení.",
+    "token": "API po přihlášení vydá krátkodobý relační token. Tento token používejte jako svůj přístupový údaj a relaci podle potřeby obnovujte. Osobní API klíč neexistuje: program, který jedná za vás, se přihlašuje jako vy. Obrazovka <strong>Přístupové klíče</strong> v Nessie uchovává přístupové údaje, které agenti a nástroje používají k přístupu k jiným službám. Pro toto API žádné klíče nevytváří. Odesílání událostí přes webhook používá vlastní klíče, popsané v <hooks>Odesílání událostí do Nessie</hooks>.",
     "getting": {
       "heading": "Získání tokenu",
       "session": "<code>POST /api/auth/session</code> vytvoří relaci. Odpoví přístupovým tokenem a identitou volajícího a obnovovací token nastaví jako samostatnou cookie typu HTTP-only.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Přihlašovací údaje, které nejsou relačními tokeny",
-      "body": "Existují dva další bearer přihlašovací údaje a žádný z nich není obecný klíč. Přihlašovací údaj hlasového zařízení je přijímán jen na trasách hlasových hovorů; přístupový přihlašovací údaj agenta je přijímán jen na koncovém bodu MCP. Předložení kteréhokoli jinde je odmítnuto chybou <code>403</code>, která přihlašovací údaj pojmenuje, a nezkouší se jako slabší relace — jak se přístupový údaj agenta vydává, popisuje <mcp>MCP a připojené nástroje</mcp>."
+      "body": "Přístupové údaje hlasového zařízení a přístupové údaje agenta jsou také přístupové údaje typu bearer a ani jeden není obecný klíč. Přístupový údaj hlasového zařízení se přijme jen na trasách hovorů; přístupový údaj agenta jen na koncovém bodu MCP. Předložení kteréhokoli jinde se odmítne s <code>403</code> s názvem údaje a nezkouší se jako slabší relace. Jak se přístupový údaj agenta vydává, viz <mcp>MCP a připojené nástroje</mcp>. Webhooky mají vlastní klíče, které fungují jen na <hooks>jejich přijímacích adresách</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Skupina",
       "prefix": "Předpona",
-      "covers": "Co pokrývá"
+      "covers": "Co pokrývá",
+      "who": "Kdo ho smí volat"
     },
     "rows": {
       "agents": {
         "covers": "Definice agentů, jejich vazby na kanály, konverzace, úkoly a stav.",
-        "family": "Agenti"
+        "family": "Agenti",
+        "who": "Členové, u agentů, které vidí. Změny závisí na vašich právech k agentovi."
       },
       "approvals": {
         "covers": "Fronta akcí, které agent nesmí provést sám, a jediné volání, které je vyřeší.",
-        "family": "Schválení"
+        "family": "Schválení",
+        "who": "Členové, kteří smí o žádosti rozhodnout."
       },
       "audit": {
-        "covers": "Auditní stopa organizace s řetězem hash a koncovým bodem pro ověření. Vlastníci a správci.",
-        "family": "Audit"
+        "covers": "Auditní stopa organizace s hashovaným řetězcem a koncovým bodem pro ověření.",
+        "family": "Audit",
+        "who": "Vlastníci a správci organizace."
       },
       "auth": {
         "covers": "Přihlášení, obnovení, odhlášení, aktuální identita a vlastní relace osoby.",
-        "family": "Ověřování"
+        "family": "Ověřování",
+        "who": "Trasy přihlášení jsou otevřené. Ostatní jednají s vaším vlastním přihlášením."
       },
       "calls": {
         "covers": "Volání v kanálu a relace hlasového asistenta, přepisy a tokeny zařízení.",
-        "family": "Hovory a hlas"
+        "family": "Hovory a hlas",
+        "who": "Členové, u kanálů, do kterých patří."
       },
       "channels": {
         "covers": "Model konverzace: kanály obsahují vlákna, vlákna obsahují zprávy, odpovědi se vnořují pod kořen.",
-        "family": "Kanály a vlákna"
+        "family": "Kanály a vlákna",
+        "who": "Členové, u kanálů, které vidí."
       },
       "connectedTools": {
         "covers": "Servery MCP, které tato instance volá. Viz <mcp>MCP a připojené nástroje</mcp>.",
-        "family": "Připojené nástroje"
+        "family": "Připojené nástroje",
+        "who": "Členové, v rámci toho, co mohou spravovat."
       },
       "cost": {
-        "covers": "Účtování tokenů a nákladů, rozpočty a časy běhů; odděleně kredity a dobíjení. Vlastníci a správci.",
-        "family": "Náklady a využití"
+        "covers": "Účtování tokenů a nákladů, rozpočty a časy běhů; odděleně plány, kredity a dobíjení.",
+        "family": "Náklady a využití",
+        "who": "Účetní kniha: jen provozovatelé platformy. Fakturace: přihlášení lidé, v rámci toho, co jim dovolí fakturační služba."
       },
       "executors": {
         "covers": "Počítače, na kterých agenti pracují, jejich prostředí a kanál, přes který se připojuje Nessie Computer.",
-        "family": "Počítače"
+        "family": "Počítače",
+        "who": "Lidé, se kterými je počítač sdílen. Nessie Computer se připojuje vlastním přístupovým údajem."
       },
       "health": {
-        "covers": "Živost a připravenost, obojí veřejné. <code>/api/health/ready</code> navíc kontroluje databázi.",
-        "family": "Stav"
+        "covers": "Živost a připravenost. <code>/api/health/ready</code> také kontroluje databázi.",
+        "family": "Stav",
+        "who": "Kdokoli."
       },
       "knowledge": {
         "covers": "Prostory verzovaných stránek a souborů s komentáři, zpětnými odkazy a vyhledáváním.",
-        "family": "Znalosti"
+        "family": "Znalosti",
+        "who": "Členové, u toho, co je s nimi sdíleno."
       },
       "mail": {
         "covers": "Připojené schránky, schránky agentů a koncepty, které agent připravil pro schválení osobou.",
-        "family": "Pošta"
+        "family": "Pošta",
+        "who": "Vlastník schránky a lidé, se kterými je sdílena."
       },
       "organisation": {
-        "covers": "Správa tenantů, týmů a členství, včetně pozvánek.",
-        "family": "Organizace a týmy"
+        "covers": "Správa organizace, týmů a členství, včetně pozvánek.",
+        "family": "Organizace a týmy",
+        "who": "Členové mohou číst některé části. Správu spravují vlastníci a správci."
       },
       "projects": {
-        "covers": "Sledování práce: nástěnky a sloupce pod projektem, úkoly na nich a iterace nad nimi.",
-        "family": "Projekty a nástěnky"
+        "covers": "Sledování práce: nástěnky a sloupce v projektu a úkoly na nich.",
+        "family": "Projekty a nástěnky",
+        "who": "Členové, u projektů, které mohou otevřít."
       },
       "runs": {
         "covers": "Živé běhy agentů: zrušit, pokračovat, restartovat, přiřadit k počítači.",
-        "family": "Běhy"
+        "family": "Běhy",
+        "who": "Členové, kteří běh vidí. Zastavit nebo změnit ho smí jen ten, kdo k němu má práva."
       },
       "search": {
         "covers": "Jedno hledání ve vybraném týmu, které vrací jen to, co smíte číst, a uvádí, co prohledalo.",
-        "family": "Hledání"
+        "family": "Hledání",
+        "who": "Členové."
       },
       "secrets": {
         "covers": "Úložiště přihlašovacích údajů pouze pro zápis s explicitními oprávněními a vrstvené konfigurační hodnoty.",
-        "family": "Tajné údaje a nastavení"
+        "family": "Tajné údaje a nastavení",
+        "who": "Členové pro své vlastní položky. Sdílené položky vyžadují práva k danému týmu nebo agentovi."
       },
       "triggers": {
         "covers": "Plány a webhooky, které spouštějí práci agentů, s historií spuštění.",
-        "family": "Spouštěče"
+        "family": "Spouštěče",
+        "who": "Členové, u spouštěčů, které vidí. Změny vyžadují práva ke spouštěči."
       },
       "uploads": {
         "covers": "Nejdřív nahrajte soubor, pak vrácené id připojte ke zprávě.",
-        "family": "Nahrávání"
+        "family": "Nahrávání",
+        "who": "Členové."
+      },
+      "agentLibrary": {
+        "covers": "Obchod s agenty, šablony agentů a dovednosti, které agenti mohou používat.",
+        "family": "Knihovna agentů",
+        "who": "Členové. Některé změny vyžadují správce nebo provozovatele platformy."
+      },
+      "workPlanning": {
+        "covers": "Připojené externí nástěnky, cíle, dávkové sady úkolů a sdílené nástěnky.",
+        "family": "Plánování práce",
+        "who": "Členové, u projektů, které mohou otevřít."
+      },
+      "workflows": {
+        "covers": "Definice workflow, instalace a běhy.",
+        "family": "Pracovní postupy",
+        "who": "Členové. Některé změny vyžadují práva ke správě workflow."
+      },
+      "events": {
+        "covers": "Publikování pojmenované události. Viz <hooks>Odesílání událostí do Nessie</hooks>.",
+        "family": "Události",
+        "who": "Vlastníci a správci organizace."
+      },
+      "policy": {
+        "covers": "Pravidla zásad a kontroly toho, co je povoleno.",
+        "family": "Pravidla přístupu",
+        "who": "Pravidla: provozovatelé platformy. Kontrola vlastního přístupu: členové."
+      },
+      "receivers": {
+        "covers": "Adresy, které přijímají doručení z jiných systémů. Viz <hooks>Odesílání událostí do Nessie</hooks>.",
+        "family": "Příchozí webhooky",
+        "who": "Kdokoli, kdo drží klíč, podpis nebo tajnou adresu webhooku."
+      },
+      "people": {
+        "covers": "Profily, stavy, dohled a ochrana.",
+        "family": "Osoby",
+        "who": "Členové. Některé části jsou omezeny na danou osobu, jejího nadřízeného nebo kontrolora."
+      },
+      "clientWork": {
+        "covers": "Zákaznické konverzace, kontakty, zákazníci, importy a Odeslaná pošta.",
+        "family": "Klienti",
+        "who": "Členové s přístupem ke Klientům, v rámci toho, co jim dovolují jejich přístupová pravidla."
+      },
+      "clientChannels": {
+        "covers": "Připojené zákaznické kanály, webový chat, agenti na webu a nastavení poskytovatelů.",
+        "family": "Zákaznické kanály",
+        "who": "Členové s právy ke kanálu. Některé nastavení vyžaduje vlastníky nebo správce."
+      },
+      "crm": {
+        "covers": "Záznamy CRM, profily, návrhy a synchronizace s HubSpot.",
+        "family": "Synchronizace CRM",
+        "who": "Členové s přístupem k záznamům."
+      },
+      "calendars": {
+        "covers": "Kalendáře Nessie a připojené účty Google.",
+        "family": "Kalendáře a Google",
+        "who": "Osoba, která účet připojila, a lidé, se kterými je kalendář sdílen."
+      },
+      "phone": {
+        "covers": "Čísla, nastavení textových zpráv a hlas.",
+        "family": "Telefon a SMS",
+        "who": "Členové s právy k číslu. Nákup a nastavení jsou omezeny ještě dál."
+      },
+      "finance": {
+        "covers": "Pokladna, fakturace, dodavatelské faktury, hlavní kniha, mzdy a daně.",
+        "family": "Finance",
+        "who": "Lidé s přístupem k Financím. Každá akce se kontroluje podle jejich oprávnění."
+      },
+      "tables": {
+        "covers": "Schémata, řádky, uložené pohledy a importy pro týmové databáze, pokud jsou zapnuté.",
+        "family": "Týmové tabulky",
+        "who": "Členové, u tabulek, které mohou číst nebo měnit."
+      },
+      "models": {
+        "covers": "Poskytovatelé, modely, směrování, úrovně, osobní předplatná modelů a místní modely.",
+        "family": "Modely AI",
+        "who": "Poskytovatelé, modely a směrování: vlastníci a správci organizace. Předplatná: každý člověk za sebe."
+      },
+      "apps": {
+        "covers": "Obchod s aplikacemi, připojení aplikací, produkty a nástroje.",
+        "family": "Aplikace a nástroje",
+        "who": "Členové za svá vlastní připojení. Sdílené nástroje a schválení vyžadují vlastníky nebo správce."
+      },
+      "dashboards": {
+        "covers": "Přehledy, widgety a jejich zdroje dat.",
+        "family": "Nástěnky s přehledem",
+        "who": "Členové, u přehledů, které jsou s nimi sdíleny."
+      },
+      "devSessions": {
+        "covers": "Relace programování a relace prohlížeče, které běží na počítači.",
+        "family": "Programování a prohlížeče",
+        "who": "Vlastník počítače a lidé, se kterými je sdílen."
+      },
+      "platform": {
+        "covers": "Operace v celém nasazení, oznámení a nastavení push.",
+        "family": "Provoz platformy",
+        "who": "Provozovatelé platformy."
+      },
+      "publicForms": {
+        "covers": "Skript agenta na webu, přihlášení k newsletteru, kontaktní formuláře a webový chat.",
+        "family": "Veřejný web",
+        "who": "Návštěvníci webu, v rámci vlastních kontrol každé trasy."
       }
     },
-    "rights": "Oprávnění se vynucují pro každou trasu, ne pro každou skupinu. Obecně platí: auditní záznam, účetní kniha nákladů, pravidla zásad a řídicí rovina inference jsou plochy pro vlastníky a správce organizace, zatímco konverzace, projekty, znalosti a schválení jsou otevřené každému členovi a zúžené podle toho, co daný člen opravdu vidí."
+    "rights": "Práva se vynucují u každé trasy, ne u celé rodiny, takže poslední sloupec je souhrn. Vybraný tým je hranice dat: přihlášený požadavek funguje uvnitř jednoho týmu a být vlastníkem organizace neotevírá obsah jiného týmu. Provozovatel platformy je člověk, který provozuje nasazení, a to není totéž co vlastník organizace."
   },
   "examples": {
     "heading": "Příklady krok za krokem",
@@ -208,6 +328,32 @@
       "created": "Nová zpráva je <code>201</code>:",
       "replay": "Přehrání stejného klíče idempotence odpoví <code>200</code> s původní zprávou a prázdným polem <code>pendingAgentInvites</code>, protože první pokus už provedl upozornění a odeslání, která pole popisuje.",
       "refusals": "Stojí za to explicitně ošetřit dvě odmítnutí na této trase. Obsah delší než limit délky chatu vrací <code>413 MESSAGE_TOO_LARGE</code> a správnou reakcí je nahrát text jako soubor. Obsah, který strukturálně vypadá jako přihlašovací údaj, vrací <code>422 SECRET_INTERCEPTED</code> — server odmítne ještě před uložením, odesláním nebo zalogováním zprávy a přihlašovací údaj patří do <code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Odesílání událostí do Nessie",
+    "intro": "Jiný systém může Nessie oznámit, že se něco stalo, třemi způsoby. Vyberte podle toho, co má následovat: vložit zprávu do kanálu, spustit agenta, nebo vyvolat pojmenovanou událost, na kterou může reagovat každý odpovídající spouštěč.",
+    "channel": {
+      "heading": "Odeslání do kanálu",
+      "body": "Webhook kanálu je tajná adresa, která jako zprávu do jednoho kanálu vloží to, co pošlete. Žádného agenta neprobudí. Adresa je přístupový údaj, proto ji uchovávejte v tajnosti. Vytvoříte ji v podrobnostech kanálu a postup najdete v <channelDocs>Webhooky kanálu</channelDocs>.",
+      "format": "Odešlete <code>POST</code> s tělem JSON nebo prostým textem až do 64 KiB. V JSONu se zpráva čte z pole <code>text</code>, <code>content</code>, <code>message</code> nebo <code>markdown</code>, s volitelným polem <code>title</code>; zpráva může mít až 8 000 znaků.",
+      "responses": "Doručení odpoví <code>200</code> s hodnotami <code>duplicate</code>, <code>messageId</code> a <code>ok</code>. Opakování hodnoty <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> nebo <code>X-GitHub-Delivery</code> odpoví s <code>duplicate: true</code> a nic nového nezveřejní. Neznámá adresa vrátí <code>404</code>, archivovaný nebo smazaný kanál <code>410</code>, prázdná zpráva <code>400</code>, jiný typ obsahu <code>415</code> a příliš mnoho požadavků <code>429</code> (60 za minutu pro každý webhook, 600 za minutu pro každou odesílací adresu)."
+    },
+    "trigger": {
+      "heading": "Spuštění agenta přes jeho spouštěč",
+      "body": "Webhook spouštěče u agenta spustí tohoto agenta, když dorazí doručení. Nastavte ho podle popisu v <automations>Automatizace agentů</automations>. Existují dvě přijímací adresy a spouštěč používá jednu z nich.",
+      "key": "Spouštěč bez tajného podpisového klíče používá sdílenou adresu a vlastní klíč. Otevřete spouštěč a pod <strong>Endpoint webhooku</strong> zvolte <strong>Vytvořit tajemství</strong>. Klíč se zobrazí jen jednou. Pošlete jej jako bearer token nebo v <code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Spouštěč s podpisovým tajemstvím má vlastní adresu a na ní ani na sdílené adrese nepřijímá klíč. Pošlete <code>X-Nessie-Signature</code> s hexadecimálním HMAC-SHA256 přesných bajtů těla zprávy, podepsaným podpisovým tajemstvím. Předpona <code>sha256=</code> je povolena. Podpisové tajemství o délce 16 až 2 048 znaků můžete při vytváření spouštěče přes API zadat jako <code>webhookSigningSecret</code>. Spouštěče Sentry a repozitářů místo toho ověřují podpis svého poskytovatele.",
+      "address": "Používejte adresy zde uvedené, které začínají <code>/api/triggers</code>, na svém hostiteli API. Nejsou pod <code>/api/v1</code>.",
+      "accepted": "Tělo musí být JSON. Doručení se zařadí do fronty a odpoví <code>202</code> dříve, než agent začne:",
+      "dedupe": "Aby se opakované odeslání nespustilo dvakrát, pošlete stejnou hodnotu v <code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> nebo <code>X-Request-Id</code>. Opakování odpoví <code>existing: true</code>. Bez některé z nich se spustí každý požadavek.",
+      "refusals": "Odmítnutí: <code>401</code> při chybějícím klíči nebo chybném podpisu, <code>403</code> u klíče, který neodpovídá žádnému spouštěči, <code>404</code> u podepsané adresy bez takového spouštěče, <code>409</code>, když spouštěč není dostupný nebo agent není v žádném kanálu, <code>415</code> u těla, které není JSON, a <code>429</code> s <code>Retry-After</code>, když je příliš mnoho požadavků.",
+      "untrusted": "Spouštěč nastavený na příjem vstupu od lidí nebo systémů, kterým nedůvěřujete, přijímá jen tělo JSON do 16 KiB a při plném příjmu odpoví <code>429</code>."
+    },
+    "events": {
+      "heading": "Zveřejnění pojmenované události",
+      "body": "<code>POST /api/v1/workflows/events</code> vyvolá událost, na kterou reagují spouštěče systémových událostí. Vyžaduje relační token a volat ji smí jen vlastník nebo správce organizace. Pošlete <code>eventType</code> a volitelně <code>payload</code> a <code>dedupeKey</code>.",
+      "responses": "Odpověď je <code>202</code> s hodnotami <code>accepted</code>, <code>eventType</code>, <code>existing</code> a <code>source</code>. Opakování <code>dedupeKey</code> pro stejnou událost odpoví <code>existing: true</code>. Názvy, které Nessie vyvolává sám, se odmítnou s <code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

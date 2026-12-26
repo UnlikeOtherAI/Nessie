@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie schreiben ein Ticket für eine kleine Änderung an der Website eines Cafés, lassen einen Agenten dafür eine Coding-Sitzung auf Ihrem Computer starten und prüfen die Pull Request, die zurückkommt. Die Sitzung starten Sie selbst aus dem Kanal des Projekts. So sehen Sie jeden Schritt, bevor Sie einen Agenten Tickets ohne Aufsicht bearbeiten lassen."
+    ],
+    "items": [
+      "Ein eigener Computer, verbunden mit dem Team, mit dem Repository der Café-Website darauf. Siehe <computer>Einen Nessie Computer verbinden und einen Agenten nutzen lassen</computer>.",
+      "<t3>T3 Code</t3>, auf diesem Computer ausgeführt, bei Claude Code oder Codex angemeldet, mit dem Repository als Projekt hinzugefügt. Der Computer muss außerdem einen Branch hochladen und auf GitHub oder Forgejo eine Pull Request öffnen können.",
+      "Ein Projekt mit einem Board, dessen Mitglied Sie sind und das Sie bearbeiten können. Siehe <project>Arbeit auf einem Board planen</project>.",
+      "Ein mit dem Team geteilter Agent, der dem <channels>Kanal</channels> des Projekts hinzugefügt ist und auf dem Reiter <computers>Agenten</computers> Ihres Computers arbeiten darf. Diese Anleitung nennt ihn <strong>CTO</strong>. Siehe <agent>Ihren ersten Agenten anlegen</agent>.",
+      "Ein geprüfter Repository-Webhook im Projekt. Nessie startet ohne ihn keine T3-Code-Sitzung. Das Einrichten braucht einen Inhaber oder Administrator der Organisation und eine vorhandene Pull Request, die mit einem Ticket verknüpft ist. Folgen Sie dazu <repository>GitHub- oder Forgejo-Prüfungen an eine Coding-Sitzung zurückschicken</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Das Ticket schreiben",
+    "steps": [
+      "Öffnen Sie das Board des Projekts und wählen Sie <strong>Neue Aufgabe</strong>. Das Fenster für das neue Ticket öffnet sich.",
+      "Tragen Sie unter <strong>Titel</strong> <strong>Sonntagsöffnungszeiten hinzufügen</strong> ein.",
+      "Tippen Sie unter <strong>Beschreibung</strong>: „Zeige auf der Seite mit den Öffnungszeiten für Sonntag 10:00 bis 16:00 an. Lass die Öffnungszeiten an Wochentagen unverändert.“",
+      "Wählen Sie <strong>Aufgabe erstellen</strong>. Das Ticket erscheint auf dem Board mit einer Nummer aus dem Kürzel Ihres Projekts und einer Zählung, etwa <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Die Arbeit starten",
+    "steps": [
+      "Öffnen Sie den Kanal des Projekts und wählen Sie im Nachrichtenfeld die Schaltfläche <strong>Auf einem Computer ausführen</strong>. Ein Fenster mit demselben Namen öffnet sich.",
+      "Wählen Sie unter <strong>Agent</strong> den Agenten <strong>CTO</strong>. Wählen Sie unter <strong>Was er darf</strong> die Option <strong>Lokale Apps auf diesem Computer</strong> und unter <strong>Computer</strong> den <strong>Privater Computer</strong>.",
+      "Tippen Sie unter <strong>Anweisung</strong>: „Lies Ticket CAF-1. Starte eine T3-Code-Sitzung im Repository der Café-Website, um die Änderung zu machen, führe die Tests aus und öffne eine Pull Request, die CAF-1 nennt. Sag mir die Adresse der Pull Request.“ Verwenden Sie Ihre eigene Ticketnummer.",
+      "Wählen Sie <strong>Computer-Lauf starten</strong>. Ihre Anweisung erscheint im Kanal, und der Agent antwortet, sobald er die Sitzung gestartet hat."
+    ]
+  },
+  "follow": {
+    "title": "3. Die Coding-Sitzung verfolgen",
+    "steps": [
+      "Öffnen Sie <strong>Dev</strong> in der Seitenleiste und wählen Sie in seinem Menü <strong>T3-Sitzungen</strong>. Die neue Sitzung steht in der Liste, benannt nach dem Projekt und der Arbeit.",
+      "Öffnen Sie die Sitzung. Sie sehen die Anweisungen, die sie erhalten hat, was der Coding-Agent geschrieben hat und jedes Werkzeug, das er ausgeführt hat. Warten Sie, bis sie die Pull Request meldet."
+    ],
+    "after": [
+      "Verlangt die Sitzung eine Freigabe oder ein Geheimnis, öffnen Sie sie in T3 Code und antworten dort. Um ihr weitere Anweisungen zu geben, tippen Sie ins Nachrichtenfeld und wählen <strong>Senden</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Die Pull Request prüfen",
+    "steps": [
+      "Öffnen Sie die Pull Request unter der Adresse, die Ihnen der Agent oder die Sitzung genannt hat, auf GitHub oder Forgejo. Lesen Sie die geänderten Dateien und die Ergebnisse seiner Prüfungen.",
+      "Muss etwas geändert werden, senden Sie der Sitzung eine Nachricht mit den Einzelheiten und warten Sie, bis sie erneut hochlädt. Sind Sie zufrieden, genehmigen und führen Sie die Pull Request zusammen.",
+      "Öffnen Sie das Ticket auf dem Board, fügen Sie die Adresse der Pull Request in das Kommentarfeld ein und wählen Sie <strong>Senden</strong>. Ziehen Sie dann das Ticket nach <strong>Erledigt</strong>."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es funktioniert hat",
+    "text": [
+      "Es hat funktioniert, wenn die zusammengeführte Pull Request die Sonntagszeiten zeigt und Ihr Ticket nennt und das Ticket unter <strong>Erledigt</strong> steht."
+    ],
+    "items": [
+      "Der Agent sagt, Sie sollen einen Repository-Webhook prüfen und aktivieren. Der Webhook aus der Liste oben fehlt oder ist pausiert: Folgen Sie <repository>den Schritten für den Webhook</repository> und wählen Sie beim Auslöser <strong>Fortsetzen</strong>.",
+      "Der Agent sagt, T3 Code läuft nicht oder findet keine Arbeitskopie. Öffnen Sie T3 Code auf dem Computer, prüfen Sie, dass das Repository eines seiner Projekte ist, und wählen Sie erneut <strong>Auf einem Computer ausführen</strong>."
+    ]
+  },
+  "next": {
+    "title": "Was als Nächstes kommt",
+    "items": [
+      "<devTickets>Ticketarbeit in Dev verfolgen</devTickets>.",
+      "<unattended>Einen Agenten Tickets bearbeiten lassen, während Sie abwesend sind</unattended>.",
+      "<factory>Einen Workflow mit unabhängiger Prüfung einrichten</factory>."
+    ]
+  }
+}

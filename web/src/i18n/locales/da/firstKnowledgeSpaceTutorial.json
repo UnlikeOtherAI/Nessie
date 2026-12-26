@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du opsætter en delt mappe til et cafés dokumenter for servicen, lægger en skrevet side og en uploadet fil i den, lukker én kollega og én agent ind og lader agenten besvare et spørgsmål ud fra dem."
+    ],
+    "items": [
+      "En kollega, der allerede er i dit team. Se <firstTeam>Opsæt dit team og inviter personer</firstTeam>.",
+      "En agent, du selv har, som du kan tale med, med en valgt model. Se <firstAgent>Opret din første agent</firstAgent>.",
+      "En kort tekstfil på din computer kaldet <strong>price-list.txt</strong> med to linjer: <em>Flat white 3.20</em> og <em>Havremælk 0.40 ekstra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Opret området",
+    "text": [
+      "Et område er en delt mappe med sin egen adgang. Du opretter et, så dokumenterne hører til en gruppe og ikke kun til dig."
+    ],
+    "steps": [
+      "Vælg <strong>Docs</strong> i den venstre kolonne. Dokumenter åbner for det team, du er i.",
+      "Vælg <strong>Ny</strong> → <strong>Område…</strong>. Dialogen <strong>Opret et område</strong> åbner.",
+      "Skriv <strong>Servicen</strong> i <strong>Navn</strong>, behold <strong>Synlighed</strong> på <strong>Privat</strong>, sæt kryds ved din agent under <strong>Agenter</strong>, og vælg <strong>Opret område</strong>. <strong>Servicen</strong> vises under <strong>Områder</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Tilføj dokumenterne",
+    "steps": [
+      "Åbn <strong>Servicen</strong> og vælg <strong>Ny</strong> → <strong>Dokument</strong>. En editor åbner.",
+      "Skriv <strong>Åbningstider</strong> som titel, og i teksten: <em>Vi har åbent 8 til 17 hver dag. Torsdag og fredag har vi åbent til 21.</em> Vælg derefter <strong>Publicér</strong>. Siden vises i mappen; en kladde ville ikke blive fundet af søgningen.",
+      "Tilbage i mappen vælger du <strong>Ny</strong> → <strong>Upload…</strong> og vælger <strong>price-list.txt</strong>. Forløbet vises nederst i mappen, og derefter vises filen ved siden af din side."
+    ]
+  },
+  "share": {
+    "title": "3. Lad din kollega ind",
+    "steps": [
+      "Med <strong>Servicen</strong> åben vælger du <strong>Deling & indstillinger</strong>, skydeknappen i værktøjslinjen. Dialogen <strong>Områdeindstillinger</strong> åbner. Din agent er allerede sat kryds ved under <strong>Agenter med adgang</strong>.",
+      "Sæt kryds ved din kollega under <strong>Personer med adgang</strong>, og vælg derefter <strong>Luk</strong>. Ændringen gemmes, når du laver den, og din kollega finder nu <strong>Servicen</strong> i sine egne <strong>Docs</strong>."
+    ],
+    "after": [
+      "Et <strong>Privat</strong> område er åbent for dig og de personer og agenter, du tilføjer. Se <spaceSettings>Skift hvem der er i et område</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Spørg din agent",
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Agenter</strong>, vælg din agent og derefter <strong>Åbn samtale</strong>.",
+      "Send: <em>Brug dokumenterne i Servicen: hvornår lukker vi om fredagen, og hvad koster en flat white med havremælk?</em> Agenten søger i området og svarer."
+    ],
+    "after": [
+      "Svaret skal være <strong>21:00</strong> og <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Agenten giver begge tal fra dine to dokumenter. Hvis den siger, at den ikke kan finde dem:"
+    ],
+    "items": [
+      "Åbn <strong>Servicen</strong> → <strong>Deling & indstillinger</strong>, og kontrollér, at din agent er sat kryds ved under <strong>Agenter med adgang</strong>.",
+      "Hvis siden er markeret <strong>Kladde</strong>, skal du åbne den og vælge <strong>Publicér</strong>. En fil, du lige har uploadet, kan tage et øjeblik, før den kan søges i, så spørg igen. Se <files>Upload filer og åbn dem</files>."
+    ]
+  },
+  "next": {
+    "title": "Næste skridt",
+    "items": [
+      "<write>Skriv og publicér et dokument</write>: kladder, mærkater og links mellem sider.",
+      "<visibility>Hvem der kan se hvad</visibility> og <ask>Bed en agent om at læse eller skrive</ask>.",
+      "<channel>Start en kanal og tal med dit team</channel>.",
+      "<scheduled>Lad en agent gøre noget efter en plan</scheduled>."
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Hvad compliance og registre bruges til",
+    "text": [
+      "<strong>Compliance og registre</strong> samler frister for indberetning for dine virksomheder på én liste, minder teamet, før de forfalder, og registrerer ændringer i officielle erhvervsregistre. Det udarbejder eller sender ingen indberetninger."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "Under <strong>Økonomi</strong> vælger du <strong>Compliance og registre</strong> i Finance-menuen.",
+      "Fra listen over virksomheder under <strong>Finansindstillinger</strong> › <strong>Virksomhedsenheder</strong>, og fra virksomhedsvælgeren på Finance-oversigten, kan du åbne den for én virksomhed."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "text": [
+      "Tilføj dine virksomheder først med deres land, registreringsnummer og momsregistrering: se <finance>Økonomi: start her</finance>. Alle med adgang til kassebogen kan læse denne side. Tilføjelse, generering eller ændring af noget kræver rollen <strong>Bogholder</strong> eller en tilsvarende tilladelse."
+    ]
+  },
+  "deadlines": {
+    "title": "Generér fristerne for en virksomhed",
+    "steps": [
+      "Vælg på fanen <strong>Frister</strong> én virksomhed under <strong>Filtrér efter enhed</strong>.",
+      "Vælg <strong>Skatteår</strong> (2025, 2026 eller 2027).",
+      "Vælg <strong>Generér kalender for 2026</strong>, med dit år i stedet for 2026."
+    ],
+    "after": [
+      "Nessie opretter fristerne ud fra virksomhedens land, type, momsregistrering og regnskabsår og begynder at følge dens nationale hovedregister. Kontrollér datoerne med din revisor: De kommer fra Nessies liste over regler, og din egen sag kan afvige, fx ved en udsættelse.",
+      "Hvis du genererer det samme år igen, beholdes de datoer, du har justeret."
+    ]
+  },
+  "add": {
+    "title": "Tilføj din egen frist",
+    "steps": [
+      "Vælg <strong>Tilføj påmindelse / frist</strong>.",
+      "Indtast <strong>Virksomhedsenhed</strong>, <strong>Titel</strong>, <strong>Myndighed</strong> og <strong>Forfaldsdato</strong>. Vælg <strong>Kategori</strong>, <strong>Eksportformat</strong> og <strong>Frekvens</strong>, og tilføj noter, hvis du vil.",
+      "Under <strong>Påmindelse dage før (adskilt med komma)</strong> lader du 30, 14, 7, 3, 1 stå, eller du indtaster op til 12 tal fra 0 til 365.",
+      "Vælg <strong>Gem frist</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Ændr en dato, eller markér en indberetning som udført",
+    "steps": [
+      "Hvis du vil flytte en dato eller ændre dens påmindelser, vælger du <strong>Justér dato og påmindelser</strong>, indtaster den nye <strong>Forfaldsdato</strong> og en <strong>Begrundelse for justering</strong>, og vælger derefter <strong>Gem ændringer</strong>.",
+      "Når indberetningen er foretaget, vælger du <strong>Markér indsendt</strong>."
+    ],
+    "after": [
+      "En justeret frist viser både sin nye dato og den lovbestemte. <strong>Markér indsendt</strong> registrerer kun det i Nessie, stopper dens påmindelser og kan ikke fortrydes på denne side. Vil du beholde selve indberetningen som dokumentation, skal du knytte den fra en opgave på månedsafslutningssiden: se <ledger>Hovedbog, rapporter og månedsafslutning</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Påmindelser",
+    "text": [
+      "På påmindelsesdagene sender Nessie en advarsel til teammedlemmer, der kan bruge Finance. Vælg advarslen for at åbne fristerne for den pågældende virksomhed."
+    ]
+  },
+  "registers": {
+    "title": "Følg et nationalt register",
+    "steps": [
+      "Åbn <strong>Nationale registre</strong>, og vælg <strong>Overvåg register</strong>.",
+      "Vælg <strong>Virksomhedsenhed</strong>, og indtast dens <strong>Eksternt virksomheds-ID</strong>, altså dens nummer i det pågældende register.",
+      "Vælg en <strong>Overvågningstilstand</strong>, og vælg derefter <strong>Gem overvågning</strong>."
+    ],
+    "after": [
+      "Nessie kan selv kontrollere det tjekkiske ARES-register, UK Companies House, Frankrigs Annuaire des Entreprises og Finlands PRH (<strong>Auto-API</strong>), cirka hver sjette time; <strong>Kontrollér nu</strong> kontrollerer med det samme. For andre lande bruger du <strong>Åbn portal</strong>, slår virksomheden op og vælger <strong>Registrér registerkontrol</strong> for at indtaste det juridiske navn, status, momsstatus og de næste forfaldsdatoer. Hvis en automatisk kontrol fejler, registrerer du en manuelt på samme måde."
+    ]
+  },
+  "changes": {
+    "title": "Gennemgå ændringer i registrene",
+    "text": [
+      "Når en kontrol afviger fra den forrige, vises den under <strong>Seneste ændringer i registre</strong> markeret <strong>Kræver gennemgang</strong>, med de gamle og nye værdier. Den første kontrol af en virksomhed viser alle værdier, der blev fundet.",
+      "Nessie anvender ændringen med det samme: Den opdaterer virksomhedens juridiske navn og momsoplysninger samt forfaldsdatoerne for årsregnskab eller årsrapport. <strong>Bekræft</strong> registrerer kun, at du har set den, så kontrollér virksomheden og dens frister, og ret det, der er forkert."
+    ]
+  },
+  "catalogue": {
+    "title": "Slå op, hvad hvert land kræver",
+    "text": [
+      "Fanen <strong>28-landeeksporter</strong> viser for de 27 EU-lande og Storbritannien skattemyndigheden, indberetningerne med deres format, frekvens og forfaldsregel samt de officielle registre med et link til hver portal. Vælg et land under <strong>Land</strong> for kun at se ét. Navnene og reglerne er på engelsk.",
+      "Listen er en opslagsreference. Den opretter eller henter ikke indberetningsfilerne. Det gør din revisor eller dit indberetningsprogram."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Overskredne frister",
+        "meaning": "Åbne frister, hvis dato er passeret."
+      },
+      {
+        "term": "Forfalder inden for 30 dage",
+        "meaning": "Åbne frister, der kommer i den næste måned."
+      },
+      {
+        "term": "Ugennemgåede ændringer",
+        "meaning": "Registerændringer, som ingen har bekræftet."
+      },
+      {
+        "term": "Aktive overvågninger",
+        "meaning": "Registre, der følges."
+      },
+      {
+        "term": "Indsendt",
+        "meaning": "Nogen har markeret indberetningen som foretaget."
+      },
+      {
+        "term": "Synkroniseret fra register",
+        "meaning": "Datoen kom fra en registerkontrol."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Frister og registre hører til det valgte team, og hver gang til én virksomhed.",
+      "Nessie indberetter ikke, og en påmindelse garanterer ikke, at listen over frister er komplet."
+    ]
+  }
+}

@@ -127,5 +127,29 @@
     "after": [
       "Aceste mișcări necesită <strong>Read & write</strong>. Când cineva închide o problemă în GitHub, aceasta apare în <strong>Closed</strong>, indiferent de modul în care a fost închisă sau dacă are încă eticheta de progres."
     ]
+  },
+  "providers": {
+    "title": "Ce cere fiecare furnizor",
+    "text": [
+      "Ce butoane vedeți sub <strong>Cont</strong> depinde de cum a fost configurat Nessie-ul dumneavoastră. Jira și Trello apar doar când autentificarea pentru ele a fost configurată."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Autentificați-vă sau lipiți un token de acces personal cu permisiunile listate la <before>Înainte să începeți</before>. Sub <strong>Ce să aducă</strong>, alegeți un depozit sau un proiect."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Autentificați-vă în Jira. Sub <strong>Ce să aducă</strong>, alegeți un proiect; lista arată site-ul și cheia proiectului lângă fiecare nume."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Autentificați-vă în Trello. Sub <strong>Ce să aducă</strong>, alegeți unul dintre tablourile dumneavoastră deschise."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Lipiți o <strong>Cheie API personală</strong> sau autentificați-vă acolo unde este oferit. Creați cheia în Linear, la Setări → Securitate și acces. Dați-i drept Citire ca să copiați o echipă pe un tablou, sau Citire și Scriere dacă mutarea unui card aici trebuie să mute și problema. Sub <strong>Ce să aducă</strong>, alegeți o echipă."
+      }
+    ]
   }
 }

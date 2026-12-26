@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Vad batchjobb är till för",
+    "text": [
+      "Ett batchjobb går igenom en lista ett objekt i taget: undersöker varje företag i en spreadsheet, eller sammanfattar varje post i en fil. En och samma modell gör samma jobb för varje objekt, och Nessie behåller alla resultat.",
+      "Menyn kallar funktionen <strong>Batchjobb</strong>. Dess sidor kallar varje jobb för en uppgiftsuppsättning. Det är samma sak."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du dem",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Batchjobb</strong> → <strong>Ny uppgiftsuppsättning</strong>.",
+      "I Dokument, öppna en CSV-, TSV-, SQLite-, JSON- eller JSON Lines-fil, och välj sedan <strong>Fler filåtgärder</strong> → <strong>Bearbeta med batchjobb</strong>. På en uppladdad Excel-arbetsbok, välj <strong>Bearbeta rader</strong>.",
+      "Öppna en uppgiftsuppsättning i listan för att se dess framsteg och dess objekt.",
+      "Telefon- och surfplattans appar har också Batchjobb under Automatiseringar."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Du behöver en modell som gör arbetet: en av din organisations modeller, en i din egen modellplan, eller en lokal modell på en dator som är ansluten till Nessie. Se <models>Lokala modeller</models>.",
+      "För en fil som indata, ladda upp den till <documents>Dokument</documents> först.",
+      "En uppgiftsuppsättning är din. Den hör till teamet du har valt, och endast du kan se och köra den."
+    ]
+  },
+  "create": {
+    "title": "Skapa en uppgiftsuppsättning",
+    "steps": [
+      "Välj <strong>Ny uppgiftsuppsättning</strong>.",
+      "Ge den ett <strong>Namn</strong> och ett <strong>Mål</strong>.",
+      "Under <strong>Gemensamma instruktioner</strong>, skriv vad som ska göras med varje objekt, hur resultatet ska se ut och hur man noterar att inget hittades.",
+      "Välj bearbetaren, indata, utdata och, om du vill, en agent som tar över efteråt.",
+      "Välj <strong>Skapa uppgiftsuppsättning</strong>. Den sparas som ett <strong>Utkast</strong>; inget körs förrän du startar den."
+    ],
+    "after": [
+      "Medan en uppgiftsuppsättning är ofullständig, öppna <strong>Redigera uppgiftsuppsättning</strong> på dess sida för att ändra den. Ändringar sparas när du gör dem. Du kan inte redigera medan ett objekt körs, och indatafilen är fast när uppsättningen har objekt."
+    ]
+  },
+  "processor": {
+    "title": "Välj vem som bearbetar varje objekt",
+    "terms": [
+      {
+        "term": "Bearbetningsmodell",
+        "meaning": "Modellen som arbetar igenom objekten. En lokal modell faller aldrig tillbaka till en molnmodell."
+      },
+      {
+        "term": "Researchverktyg",
+        "meaning": "<strong>Ingen webbsökning</strong>, eller <strong>Bearbetarens inställda sökning</strong>. En lokal modell behöver Ollama-sökning inställd på sin dator; utan den stoppar jobbet och säger det."
+      },
+      {
+        "term": "Parallella förfrågningar över uppgiftsuppsättningar",
+        "meaning": "Varje uppgiftsuppsättning kör ett objekt i taget. Detta begränsar hur många uppgiftsuppsättningar som använder samma bearbetare samtidigt. Standardvärdet är 1."
+      },
+      {
+        "term": "Högst antal försök per objekt",
+        "meaning": "Hur ofta ett misslyckat objekt försöks innan uppsättningen stannar. Standardvärdet är 3 och högsta värdet är 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Välj indata",
+    "text": [
+      "Välj en fil under <strong>Indatafil</strong>, eller utelämna den och lägg till objekt själv. Uppsättningen använder den version du valde, även om filen redigeras senare."
+    ],
+    "terms": [
+      {
+        "term": "Filformat",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON eller JSON Lines. Nessie fyller i detta från filen; ändra det om den gissade fel."
+      },
+      {
+        "term": "Kalkylblad, Tabell och Postsökväg",
+        "meaning": "Var posterna finns: <strong>Kalkylbladet</strong> i en arbetsbok, <strong>Tabellen</strong> i SQLite (krävs), eller <strong>Postsökvägen</strong> i JSON. Lämna postsökvägen tom om filen är en lista på översta nivån."
+      },
+      {
+        "term": "Rubrikrad, Första rad och Sista rad",
+        "meaning": "Raden med fältnamnen, oftast 1, och intervallet som ska bearbetas. Lämna första och sista rad tomma för att bearbeta allt."
+      },
+      {
+        "term": "Nyckelfält",
+        "meaning": "Valfritt. Ett fält som identifierar varje post, till exempel company_id."
+      },
+      {
+        "term": "Indatafält",
+        "meaning": "Vilka fält varje objekt får, ett per rad som <code>namn = källfält eller kolumnnummer</code>. Lämna tomt för att ta med alla."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Lägg till objekt själv",
+    "steps": [
+      "Skapa uppgiftsuppsättningen utan en indatafil.",
+      "Välj <strong>Lägg till post</strong> på dess sida medan den fortfarande är ett utkast.",
+      "Skriv <strong>Instruktioner för posten</strong>. Ställ in <strong>Indatatyp</strong> till Text eller JSON och fyll i <strong>Indata</strong> om objektet behöver det.",
+      "Om objektet bygger på tidigare, välj dem under <strong>Lägg till ett förkrav</strong>. Deras resultat skickas till det här objektet.",
+      "Välj <strong>Lägg till post</strong>. Objekten körs i den ordning som visas."
+    ]
+  },
+  "output": {
+    "title": "Välj vart resultaten går",
+    "text": [
+      "Varje resultat behålls i uppgiftsuppsättningen. <strong>Spara resultat som</strong> avgör om Nessie också skriver en fil."
+    ],
+    "terms": [
+      {
+        "term": "Resultat i den här uppgiftsuppsättningen",
+        "meaning": "Ingen fil. Öppna varje objekt för att läsa dess resultat."
+      },
+      {
+        "term": "Filer i Dokument",
+        "meaning": "En <strong>Text</strong>- eller <strong>JSON Lines</strong>-fil i den <strong>Utdatamapp</strong> du väljer."
+      },
+      {
+        "term": "En ny Excel-spreadsheet",
+        "meaning": "En ny arbetsbok i utdatamappen. Under <strong>Resultatkolumner</strong>, skriv en kolumn per rad som <code>kolumnnamn = resultatfält</code>; modellen måste returnera dessa fält."
+      },
+      {
+        "term": "Behåll ursprungliga kolumner",
+        "meaning": "Kopierar varje rad i en Excel-indata till den nya arbetsboken och lägger till en kolumn för Forskningsstatus samt dina resultatkolumner. Det kräver ett kalkylblad och en rubrikrad. Andra blad, formatering och formler kopieras inte, och din fil ändras inte."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Lämna över resultaten till en agent",
+    "steps": [
+      "Under <strong>Mottagare (valfritt)</strong>, välj en <strong>Mottagaragent</strong>.",
+      "Välj <strong>Mottagarens konversation</strong> där den ska fortsätta.",
+      "Skriv <strong>Mottagarinstruktioner</strong>. När uppsättningen är klar får agenten resultaten tillsammans med dem."
+    ],
+    "after": [
+      "Uppsättningens sida visar leveransen som <strong>Inte skickad</strong>, <strong>Väntande</strong>, <strong>Levererad</strong> eller <strong>Blockerad</strong>. Om den är blockerad, kontrollera konversationen och välj <strong>Försök leverera igen</strong>. De färdiga objekten körs inte igen. Att vara i en konversation gör i sig inte att en agent kan dela data där som de andra kanske inte ser."
+    ]
+  },
+  "run": {
+    "title": "Starta, pausa och avbryt",
+    "steps": [
+      "Välj <strong>Starta bearbetning</strong>. En fil importeras först, och sedan körs objekten ett i taget.",
+      "Följ antalet slutförda objekt. <strong>Öppna aktuell post</strong> visar den som körs nu, och <strong>Uppdatera</strong> läser det senaste läget.",
+      "För att stanna en stund, välj <strong>Pausa uppgiftsuppsättning</strong>. Det aktuella objektet stoppas, och sedan väntar uppsättningen. <strong>Återuppta uppgiftsuppsättning</strong> fortsätter och behåller slutförda resultat.",
+      "För att stanna för gott, välj <strong>Avbryt uppgiftsuppsättning</strong>. En avbruten uppsättning kan inte återupptas."
+    ],
+    "after": [
+      "När den är klar öppnar <strong>Öppna sparat resultat</strong> filen, och <strong>Öppna indatafil</strong> och <strong>Öppna mottagarens konversation</strong> tar dig till de två andra ändarna."
+    ]
+  },
+  "items": {
+    "title": "Försök igen eller hoppa över ett objekt",
+    "steps": [
+      "Öppna objektet i tabellen <strong>Objekt</strong>. Den visar status, orsak, antal försök, indata och eventuellt resultat.",
+      "Om det misslyckades eller väntar på ett förkrav, välj <strong>Försök igen med post</strong> eller <strong>Hoppa över post</strong>. Endast nästa ofärdiga objekt kan försökas igen eller hoppas över.",
+      "Efter en överhoppning pausas uppsättningen. Välj <strong>Återuppta uppgiftsuppsättning</strong>."
+    ],
+    "after": [
+      "Du kan redigera instruktionerna, indata och förkraven för ett objekt som inte har slutförts. Ett objekt vars förkrav hoppades över förblir blockerat tills du ändrar dess förkrav."
+    ]
+  },
+  "attention": {
+    "title": "När en uppsättning behöver uppmärksamhet",
+    "text": [
+      "Uppsättningens sida visar orsaken. Åtgärda den, och återuppta sedan uppsättningen eller försök igen med objektet."
+    ],
+    "terms": [
+      {
+        "term": "Bearbetaren",
+        "meaning": "Den är offline, pausad eller utan lediga platser; dess anslutning eller behörighet har ändrats; eller den kunde inte slutföra objektet. Starta eller återuppta datorn, anslut modellen eller prenumerationen igen, eller välj bearbetaren på nytt. En lokal bearbetare som har varit offline i över 30 minuter ger en avisering."
+      },
+      {
+        "term": "Enheten kan inte bekräfta att genereringen stoppades",
+        "meaning": "Lös den upptagna platsen på den datorn innan något annat körs där."
+      },
+      {
+        "term": "Det här objektet ryms inte i den valda modellens kontext",
+        "meaning": "Välj färre fält, eller välj en modell med större kontext. Nessie kortar inte ner indata."
+      },
+      {
+        "term": "Modellen upprepade samma steg, eller bad om ett verktyg den inte kan använda",
+        "meaning": "Granska instruktionerna och inställningen för research, och försök sedan igen eller hoppa över objektet."
+      },
+      {
+        "term": "Resultatet från den senaste förfrågan försvann",
+        "meaning": "Modellen kan redan ha gjort jobbet. Försök igen endast om det är säkert att köra objektet igen."
+      },
+      {
+        "term": "Det här objektet nådde sin gräns för omförsök",
+        "meaning": "Läs objektet, och försök sedan igen eller hoppa över det."
+      },
+      {
+        "term": "Ollama-sökning",
+        "meaning": "Ställ in den på datorn, eller ersätt ett avvisat användarnamn eller en avvisad nyckel. Om kvoten är slut, vänta tills den återställs. Om ett svar är för stort, ställ en snävare fråga."
+      },
+      {
+        "term": "Resultatet stämmer inte med kalkylbladet",
+        "meaning": "Resultatet är inte giltig JSON, ett mappat fält saknas eller ett värde är för långt för en Excel-cell. Ändra instruktionerna eller mappningen, eller spara som JSON Lines, och försök sedan igen."
+      },
+      {
+        "term": "Indata eller utdata är otillgänglig eller har ändrats",
+        "meaning": "Återställ din åtkomst eller filen. Om filen i sig har ändrats, skapa en ny uppsättning från den version du vill ha. Om utdatamappen är borta, välj en annan."
+      },
+      {
+        "term": "Mottagaren kunde inte nås",
+        "meaning": "Resultaten är sparade. Kontrollera agentens konversation och dess behörighet att läsa dem, och försök sedan leverera igen."
+      },
+      {
+        "term": "Din åtkomst behöver godkännas på nytt",
+        "meaning": "Återställ din åtkomst till organisationen och till indata, och försök sedan igen."
+      },
+      {
+        "term": "Be en administratör granska den här uppsättningen",
+        "meaning": "En post eller behörighet kunde inte verifieras. En organisationsadministratör behöver titta på den."
+      }
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Uppsättningens status",
+        "meaning": "<strong>Utkast</strong>, <strong>Importeras</strong>, <strong>Klar</strong>, <strong>Bearbetas</strong>, <strong>Väntar</strong> (på kapacitet eller en dator), <strong>Pausad</strong>, <strong>Kräver uppmärksamhet</strong>, <strong>Slutförd</strong> eller <strong>Avbruten</strong>."
+      },
+      {
+        "term": "Postens status",
+        "meaning": "<strong>Väntande</strong>, <strong>Bearbetas</strong>, <strong>Slutförd</strong>, <strong>Misslyckad</strong>, <strong>Hoppad över</strong> eller <strong>Väntar på ett förkrav</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Tillfälliga väntetider på en dator eller en ledig plats förbrukar inte försök.",
+      "Mål för utgifter stoppar aldrig nästa objekt och byter inte modell. Användningen registreras fortfarande, och en leverantör utan kvar kredit kan inte svara.",
+      "För en fast serie av olika steg, använd ett <workflows>arbetsflöde</workflows>."
+    ]
+  }
+}

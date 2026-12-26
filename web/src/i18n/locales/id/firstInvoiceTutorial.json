@@ -1,0 +1,76 @@
+{
+  "goal": {
+    "title": "Yang akan Anda lakukan",
+    "text": [
+      "Anda akan menyiapkan usaha pipa ledeng, Kettle Lane Plumbing, menagih Marigold Café £120 untuk penggantian keran, mengirim PDF lewat email, dan mencatat pembayarannya. Di akhir, Anda punya faktur yang sudah diterbitkan dengan uangnya sudah dialokasikan.",
+      "Contoh ini adalah pedagang perseorangan di Britania Raya yang tidak terdaftar PPN, dengan klien di Britania Raya. Jika usaha Anda terdaftar PPN atau klien Anda di luar negeri, baca <countryRules>apa saja yang dicakup aturan negara</countryRules> sebelum Anda mulai. PPN standar Britania Raya memerlukan kebijakan titik pajak yang belum dapat dicatat oleh Keuangan. Keuangan memeriksa apa yang Anda masukkan; Keuangan tidak memberi nasihat pajak, jadi jawablah sesuai yang benar untuk usaha Anda."
+    ],
+    "items": [
+      "Tim yang memiliki Keuangan, tetapi belum punya entitas bisnis. Keuangan sedang diuji coba dengan sejumlah tim terbatas.",
+      "Izin dari administrator platform, diberikan di Aturan akses, untuk mengelola entitas bisnis, penerbit, draf faktur, faktur, dan pembayaran yang diterima. Pemilik atau administrator tim tidak memilikinya secara default. Lihat <access>siapa yang dapat menggunakan pembukuan</access>.",
+      "Sebuah <businesses>catatan bisnis</businesses> untuk Marigold Café dan sebuah <contacts>catatan orang</contacts> untuk kontak Anda di sana, dengan alamat email, di <strong>Klien</strong>.",
+      "Sebuah <mailboxes>kotak surat yang dibagikan dengan tim</mailboxes> di <strong>Mail</strong>.",
+      "Seorang klien yang telah setuju menerima faktur lewat email. Keuangan menanyakannya, dan tidak akan menerbitkan faktur ini jika tidak.",
+      "Waktu untuk mengirim faktur pada hari Anda menaruh tanggalnya. Keuangan menghitung hari itu dalam UTC."
+    ]
+  },
+  "setUp": {
+    "title": "1. Siapkan bisnis Anda",
+    "steps": [
+      "Buka <strong>Keuangan</strong>. Baca <terms>Ketentuan Keuangan</terms> sampai bawah, centang keempat pernyataan, lalu pilih <strong>Terima & lanjutkan</strong>. Jika Anda pernah menerimanya sebelumnya, Keuangan langsung terbuka.",
+      "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Entitas bisnis</strong> lalu pilih <strong>Tambah entitas bisnis</strong>. Masukkan <strong>Kettle Lane Plumbing</strong> sebagai <strong>Nama entitas</strong>, pilih <strong>Britania Raya</strong> di <strong>Negara</strong> dan <strong>Pedagang perseorangan</strong> di <strong>Jenis entitas</strong>, lalu pilih <strong>Simpan entitas</strong>. Bisnis itu muncul di daftar.",
+      "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Penerbit dan penomoran</strong> lalu pilih <strong>Isi dari entitas bisnis</strong>. Di bawah <strong>Detail bisnis</strong>, tambahkan <strong>Alamat baris 1</strong>, <strong>Kota</strong>, <strong>Kode pos</strong>, dan <strong>Detail kontak penerbit</strong>. Di bawah <strong>Pajak dan aturan</strong>, periksa bahwa <strong>Pendaftaran PPN</strong> bertuliskan <strong>Tidak terdaftar PPN</strong>, masukkan tanggal sejak kapan itu berlaku di <strong>Status PPN berlaku dari</strong>, dan pilih <strong>Tanpa tanggal akhir</strong>. Di bawah <strong>Tampilan & logo</strong>, masukkan rekening Anda di bawah <strong>Detail bank dan pembayaran</strong>, lalu <strong>14</strong> di <strong>Hari jatuh tempo default</strong> dan <strong>Jatuh tempo dalam 14 hari</strong> di <strong>Syarat pembayaran default</strong>. Pilih <strong>Simpan detail penerbit</strong>. Nessie menampilkan <strong>Dicatat oleh Keuangan.</strong>",
+      "Di tab <strong>Penomoran</strong>, pilih <strong>Faktur</strong> sebagai <strong>Jenis dokumen</strong>, masukkan <strong>INV-</strong> di <strong>Awalan nomor</strong> dan <strong>1</strong> di <strong>Nomor pertama</strong>, lalu pilih <strong>Buat rangkaian nomor</strong>. Rangkaian itu muncul di daftar."
+    ]
+  },
+  "draft": {
+    "title": "2. Susun draf faktur",
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Faktur</strong> lalu pilih <strong>Faktur baru</strong>. Di tab <strong>Pihak</strong>, pilih <strong>Pilih penerima tagihan</strong>, pilih Marigold Café dan pilih <strong>Salin nama saat ini ke draf ini</strong>. Isi <strong>Alamat baris 1</strong>, <strong>Kota</strong>, <strong>Kode pos</strong>, dan <strong>Kode negara</strong> (<strong>GB</strong>). Lalu pilih <strong>Pilih kontak pengiriman</strong>, pilih kontak Anda, dan pilih tombol <strong>Gunakan</strong> yang menampilkan alamat emailnya.",
+      "Di tab <strong>Dokumen</strong>, periksa bahwa mata uangnya <strong>GBP</strong>, tanggal terbit adalah hari ini, tanggal jatuh tempo 14 hari kemudian, dan syarat pembayaran sudah terisi. Di tab <strong>Lines</strong>, pilih <strong>Tambah baris</strong> dan masukkan <strong>Ganti keran dapur</strong>, jumlah <strong>1</strong>, harga satuan <strong>120.00</strong>, dan diskon <strong>0</strong>. Pilih <strong>Tanpa perhitungan pajak</strong>."
+    ],
+    "after": [
+      "Tidak ada tombol Simpan. Draf tersimpan sendiri begitu kolom yang wajib sudah valid, dan pesan di atasnya lalu menampilkan <strong>Tersimpan ke Keuangan.</strong>"
+    ]
+  },
+  "issue": {
+    "title": "3. Terbitkan dan kirim",
+    "text": [
+      "Penerbitan memiliki pemeriksaannya sendiri. Nomornya dicadangkan dulu, dan faktur dianggap diterbitkan begitu Keuangan punya catatan bahwa Anda mengirimkannya pada tanggal terbitnya."
+    ],
+    "steps": [
+      "Pilih <strong>Tinjau faktur tersimpan</strong>. Pilih <strong>Rangkaian nomor</strong> Anda dan jawab pertanyaannya, biarkan yang opsional kosong: kedua negara <strong>Britania Raya (GB)</strong>, jenis penerima <strong>Bisnis</strong>, jenis penyediaan <strong>Jasa</strong>, status penyediaan <strong>Selesai</strong>, perlakuan diskon <strong>Tidak ada</strong>, pembayaran lebih awal <strong>Tidak</strong>, dan hari ini sebagai <strong>Tanggal penyediaan</strong>. Pilih <strong>Berikutnya</strong>: perlakuan pajak <strong>Domestik, tidak terdaftar PPN</strong>, status identifikasi pajak <strong>Tidak dialokasikan</strong> (kafe dalam contoh ini tidak punya), dasar tanggal jatuh tempo <strong>Tanggal yang disepakati</strong>, persetujuan dokumen elektronik <strong>Ya</strong>, dan hari ini sebagai <strong>Tanggal rencana ketersediaan klien</strong>. Pilih <strong>Berikutnya</strong>, masukkan <strong>Akhir periode akuntansi</strong> untuk periode Anda saat ini dan <strong>Tidak</strong> untuk penahanan hukum, lalu pilih <strong>Periksa fakta ini</strong>.",
+      "Pilih <strong>Siapkan dokumen bernomor</strong>, lalu <strong>Buka persiapan bernomor</strong>. Pilih <strong>Unduh PDF tetap</strong> dan periksa. Halaman itu menyatakan nomornya sudah dicadangkan dan penerbitan masih menunggu.",
+      "Pilih <strong>Kirim PDF lewat email</strong>, pilih kotak surat tim Anda, pilih <strong>Tinjau email</strong> lalu <strong>Kirim email</strong>. Nessie menyatakan server surat menerima email dan Keuangan menyimpan pengirimannya. Jika malah menawarkan <strong>Catat pengiriman</strong>, pilih itu.",
+      "Pilih <strong>Selesaikan penerbitan</strong>, lalu <strong>Konfirmasi penerbitan</strong>. Pilih <strong>Buka dokumen yang diterbitkan</strong>. Faktur sekarang muncul di bawah <strong>Semua yang diterbitkan</strong>."
+    ]
+  },
+  "payment": {
+    "title": "4. Catat pembayarannya",
+    "text": [
+      "Lakukan ini saat £120 masuk ke bank Anda. Mencatatnya tidak memindahkan uang apa pun."
+    ],
+    "steps": [
+      "Buka <strong>Keuangan</strong> › <strong>Pembayaran diterima</strong> lalu pilih <strong>Catat uang diterima</strong>. Pilih Marigold Café dengan <strong>Pilih debitur</strong>, masukkan <strong>Marigold Café</strong> di <strong>Siapa yang benar-benar membayar</strong>, lalu <strong>120.00</strong>, <strong>GBP</strong>, dan tanggal uang itu masuk. Pilih <strong>Pilih bukti</strong>, ketik referensi dari mutasi rekening bank Anda, pilih <strong>Gunakan referensi ini</strong>, lalu <strong>Tinjau catatan</strong> dan <strong>Konfirmasi catatan</strong>.",
+      "Pilih <strong>Buka pembayaran</strong>, lalu <strong>Alokasikan ke faktur</strong>. Pilih faktur Anda, masukkan <strong>120.00</strong> dan tanggalnya, biarkan bagian yang disengketakan kosong, lalu pilih <strong>Tinjau catatan</strong> dan <strong>Konfirmasi catatan</strong>."
+    ]
+  },
+  "check": {
+    "title": "Periksa apakah berhasil",
+    "text": [
+      "Pembayaran tidak menyisakan apa pun di bawah <strong>Tersedia untuk dialokasikan atau dikembalikan</strong>, dan faktur Anda tercantum di <strong>Keuangan</strong> › <strong>Faktur</strong> › <strong>Semua yang diterbitkan</strong>."
+    ],
+    "items": [
+      "Jika fakta ditolak atau penerbitan tidak tersedia, periksa bahwa tanggal terbit, tanggal penyediaan, dan tanggal rencana ketersediaan adalah hari ini, bahwa kedua alamat lengkap, dan bahwa tanggal status PPN sudah terisi. Lalu periksa <access>izin</access> Anda. Selengkapnya di <issue>menyiapkan dan menerbitkan</issue>.",
+      "Jika <strong>Kirim PDF lewat email</strong> tidak ada atau diblokir, unduh PDF tetap dulu, periksa bahwa draf memiliki kontak pengiriman dengan alamat email dan bahwa tim punya kotak surat bersama, lalu kirim pada tanggal terbit. Lihat <email>mengirim PDF lewat email</email>."
+    ]
+  },
+  "next": {
+    "title": "Langkah berikutnya",
+    "items": [
+      "<credits>Buat kredit atau batalkan faktur</credits> jika ada yang salah di dalamnya.",
+      "<overdue>Lihat apa yang jatuh tempo dan terlambat</overdue>.",
+      "<booksTutorial>Simpan buku kas dan periksa terhadap bank</booksTutorial>."
+    ]
+  }
+}

@@ -11,11 +11,15 @@
   background: var(--docs-tint);
 }
 
+.n-docs-category-tutorials { --docs-tint: #ffe6dc; }
+.n-docs-category-chat { --docs-tint: #f2f6cf; }
 .n-docs-category-agents { --docs-tint: #eee8ff; }
 .n-docs-category-projects { --docs-tint: #fff3d7; }
 .n-docs-category-documents { --docs-tint: #f5ede7; }
 .n-docs-category-clients { --docs-tint: #fde5f2; }
+.n-docs-category-finance { --docs-tint: #e3f1dc; }
 .n-docs-category-computers { --docs-tint: #e4effe; }
+.n-docs-category-admin { --docs-tint: #e8ebf2; }
 .n-docs-category-connect { --docs-tint: #dcfbf3; }
 
 .n-prose .n-docs-category-art {

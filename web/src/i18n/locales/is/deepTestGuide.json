@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Til hvers DeepTest er",
+    "text": [
+      "DeepTest yfirfer kóðann í geymslu með tilliti til öryggisveikleika og sýnir kóðann á bak við hvern þeirra. Þú tengir geymslu, gervigreindarlíkön DeepTest lesa hana, og annar, óháður gervigreindaryfirferðarmaður véfengir alvarlegu niðurstöðurnar áður en þú sérð þær. DeepTest breytir aldrei kóðanum þínum."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Veldu <strong>Dev</strong>, og síðan <strong>DeepTest</strong>.",
+      "Öryggisverkefni eru líka skráð í valmyndinni <strong>Verkefni</strong>, merkt með viðvörunarþríhyrningi. Lás í staðinn þýðir að auðkenni þitt hefur ekki verið staðfest enn.",
+      "Á iPhone og Android er DeepTest undir <strong>Meira</strong>, síðan <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Listi yfir veikleika í hugbúnaðinum þínum er hættulegur í röngum höndum. DeepTest athugar því hver notar hann, og fyrirtækið þitt samþykkir á hverju hann megi nota. Þú þarft að vera skráð/ur inn með UnlikeOtherAI Authenticator, og DeepTest þarf að vera sett upp á Nessie-þjóninum þínum.",
+      "Þangað til þú hefur aðgang býður síðan upp á <strong>Opna dæmisskýrsluna</strong>: fullgerða yfirferð á uppdiktaðri greiðsluþjónustu með sjö niðurstöðum, svo þú sjáir hvernig yfirferð lítur út."
+    ],
+    "steps": [
+      "Veldu <strong>Staðfesta með Stripe</strong> og sendu Stripe mynd af vegabréfi, ökuskírteini eða skilríkjum og sjálfsmynd. Þetta gerir þú einu sinni. Síðan segir að Stripe sé að athuga skjölin þín og uppfærist sjálf þegar athuguninni er lokið.",
+      "Ef athugunin mistekst segir síðan hvers vegna (ekki tókst að lesa myndina, sjálfsmyndin passaði ekki, skjalið er útrunnið, eða athuguninni var lokað áður en henni lauk). Veldu <strong>Reyna aftur með Stripe</strong>.",
+      "Veldu <strong>Lesa og undirrita</strong> til að opna samkomulagið. Einn einstaklingur með umboð til þess skrifar undir fyrir allt fyrirtækið, einu sinni. Þar kemur fram að fyrirtækið noti DeepTest aðeins á hugbúnað sem það á eða hefur skriflegt leyfi til að prófa.",
+      "Skrifaðu <strong>Hlutverk þitt hjá</strong> fyrirtækinu þínu, hakaðu í báða reitina og ýttu á hnappinn <strong>Undirrita fyrir</strong>, sem endar á nafni fyrirtækisins þíns.",
+      "Ef einhver annar á að skrifa undir skaltu velja <strong>Biðja einhvern annan um að undirrita</strong>, velja manneskjuna og velja <strong>Senda beiðni</strong>. Nessie sendir henni skilaboð með tengli. Hún staðfestir auðkenni sitt, les og skrifar síðan undir."
+    ],
+    "after": [
+      "<strong>Lesa samkomulagið</strong> opnar það hvenær sem er. Þegar auðkenni þitt er staðfest og samkomulagið undirritað geturðu byrjað öryggisverkefni."
+    ]
+  },
+  "create": {
+    "title": "Búðu til öryggisverkefni",
+    "text": [
+      "Hvert öryggisverkefni yfirfer eina geymslu. Að búa til verkefni hefur fjögur skref: geymslu, heimild, fólk og tilbúið."
+    ],
+    "steps": [
+      "Veldu <strong>Nýtt verkefni</strong>. Glugginn fyrir nýtt verkefni opnast á <strong>Hvar er kóðinn?</strong>",
+      "Hafðu <strong>Annar Git-þjónn</strong> valinn. Hann virkar með hvaða geymslu sem þú nærð til með vistfangi og lykli, þar á meðal geymslum á GitHub og GitLab. Valkostirnir fyrir GitHub og GitLab segja að enginn reikningur sé tengdur.",
+      "Settu inn <strong>Vistfang geymslu</strong> (vistfangið sem þú myndir klóna úr), <strong>Lykil fyrir lestraraðgang</strong> sem getur lesið þá einu geymslu, og <strong>Grein</strong>. Veldu <strong>Halda áfram</strong>.",
+      "Hakaðu við staðhæfinguna um að fyrirtækið þitt eigi geymsluna, eða hafi skriflegt leyfi eiganda hennar til að prófa hana. Staðfest nafn þitt og dagsetningin eru skráð með henni. Veldu <strong>Halda áfram</strong>.",
+      "Gefðu verkefninu <strong>Heiti verkefnis</strong>, bættu við <strong>Fólki sem getur opnað það</strong> og veldu <strong>Búa til verkefni</strong>.",
+      "Veldu <strong>Opna verkefnið</strong>."
+    ],
+    "after": [
+      "Þegar verkefni er búið til er líka reynt að ræsa fyrstu yfirferðina. Ef verkefnið segir enn <strong>Ekki yfirfarið enn</strong>, veldu <strong>Ræsa yfirferð</strong>."
+    ]
+  },
+  "review": {
+    "title": "Fylgstu með yfirferð",
+    "steps": [
+      "Opnaðu verkefnið. Staðan efst segir hvar yfirferðin er.",
+      "Á meðan yfirferð keyrir skaltu fylgjast með <strong>Athugunum lokið</strong> til að sjá hversu langt hún er komin. Niðurstöður birtast fyrir neðan þegar DeepTest staðfestir þær.",
+      "Þú mátt yfirgefa síðuna ef þú vilt. Yfirferðin heldur áfram, og yfirferð á stórri geymslu getur tekið klukkustundir.",
+      "Þegar yfirferð er lokið skaltu velja <strong>Yfirfara aftur</strong> til að keyra aðra. Veldu <strong>Umsagnir</strong> til að sjá hverja yfirferð geymslunnar, hvenær hún hófst, niðurstöðu hennar og hversu margar niðurstöður hún hafði."
+    ],
+    "after": [
+      "Heimasíða DeepTest er með flipann <strong>Verkefni</strong> sem listar hvert öryggisverkefni með nýjustu yfirferð þess, hversu stór hluti geymslunnar var athugaður og opnar niðurstöður."
+    ]
+  },
+  "findings": {
+    "title": "Lestu niðurstöðurnar",
+    "steps": [
+      "Opnaðu verkefnið og veldu <strong>Niðurstöður</strong>. Hver röð hefur alvarleikastig, niðurstöðuna, hversu viss DeepTest er og verkbeiðni hennar.",
+      "Veldu niðurstöðu. Síðan byrjar á því hvað er rangt, síðan <strong>Hvar</strong>, <strong>Fundið</strong> og <strong>Regla brotin</strong>.",
+      "Lestu <strong>Það sem DeepTest fann</strong> og <strong>Sönnunargögn</strong>, kóðann sem niðurstaðan byggir á. Þar kemur fram hvort kóðinn samsvarar yfirfarinni skuldbindingu eða var ekki hægt að bera hann saman við hana.",
+      "Lestu <strong>Hvers vegna það skiptir máli</strong> og <strong>Hvernig á að laga það</strong>.",
+      "Athugaðu <strong>Annað álit</strong>. Niðurstöður með lægra alvarleikastig en Hátt eru ekki sendar til annars yfirferðarmanns."
+    ],
+    "terms": [
+      {
+        "term": "Mikilvægt",
+        "meaning": "Hver sem er getur notað það núna til að komast í gögn eða peninga."
+      },
+      {
+        "term": "Hátt",
+        "meaning": "Alvarlegur veikleiki sem krefst ákveðins aðgangs eða kunnáttu til að nota."
+      },
+      {
+        "term": "Miðlungs",
+        "meaning": "Takmarkaður skaði, eða erfitt að komast að."
+      },
+      {
+        "term": "Lágt",
+        "meaning": "Veikir vörn án þess að opna leið inn."
+      },
+      {
+        "term": "Staðfest",
+        "meaning": "Kóðinn sannar það. Fyrir mikilvægar og háar niðurstöður var annar yfirferðarmaður líka sammála."
+      },
+      {
+        "term": "Líklegt",
+        "meaning": "Kóðinn bendir á það, en eitt skref var ekki hægt að sanna út frá kóðanum einum."
+      },
+      {
+        "term": "Þarfnast yfirferðar þinnar",
+        "meaning": "DeepTest gat ekki ákveðið. Einhver sem þekkir kerfið ætti að líta á það."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Breyttu niðurstöðu í verkbeiðni",
+    "text": [
+      "Niðurstaða verður ekki að verkbeiðni fyrr en einhver biður um það."
+    ],
+    "steps": [
+      "Opnaðu niðurstöðuna.",
+      "Veldu <strong>Verkmiði</strong> í hausnum. Nessie býr til verkbeiðni á verkspjaldi öryggisverkefnisins og opnar spjaldið við þá verkbeiðni.",
+      "Síðar skaltu velja <strong>Opna verkbeiðni</strong> á sömu niðurstöðu til að fara aftur í hana."
+    ],
+    "after": [
+      "Verkbeiðnadálkurinn sýnir <strong>Á að gera</strong>, <strong>Í vinnslu</strong> eða <strong>Löguð, ekki yfirfarið aftur</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Sjáðu hvað var athugað",
+    "steps": [
+      "Opnaðu verkefnið og veldu <strong>Hvað var athugað</strong>.",
+      "Lestu <strong>Skrár</strong>. <strong>Athugaðar</strong> skrár eru frumkóðaskrár sem allar reglur voru notaðar á, <strong>Lesnar til samhengis</strong> nær yfir stillingar, skjölun og prófanir, og <strong>Skilið eftir</strong> nær yfir háð, sjálfvirkt búinn kóða, myndir og aðrar skrár sem engin yfirferð er á.",
+      "Lestu <strong>Reglur</strong>. Fyrir hverja reglu sýnir hún staðina sem voru athugaðir, staðist, fallið og óákveðnir.",
+      "Lestu <strong>Hvað þessi yfirferð getur ekki sagt þér</strong> áður en þú telur hreina niðurstöðu vera sönnun."
+    ]
+  },
+  "people": {
+    "title": "Veldu hver getur opnað verkefni",
+    "steps": [
+      "Opnaðu verkefnið og ýttu á hnappinn <strong>Meðlimir</strong>, sem sýnir hversu margir þeir eru.",
+      "Til að bæta einhverjum við skaltu finna viðkomandi undir <strong>Fólk sem getur opnað það</strong> og velja <strong>Bæta við verkefni</strong>.",
+      "Til að fjarlægja einhvern skaltu velja <strong>Fjarlægja úr verkefni</strong> við nafn hans. Verkefni verður að hafa að minnsta kosti einn einstakling."
+    ],
+    "after": [
+      "Allir sem er bætt við staðfesta auðkenni sitt áður en verkefnið opnast fyrir þeim. Einhver sem er bætt við verkefni en er ekki staðfestur sér aðeins síðu sem biður hann um að staðfesta auðkenni sitt.",
+      "Flipinn <strong>Aðgangur</strong> á heimasíðu DeepTest sýnir undirritaða samkomulagið, þitt eigið auðkenni og hverja manneskju í öryggisverkefni, með því hvort þær eru staðfestar."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Ekki yfirfarið enn",
+        "meaning": "Engin yfirferð á geymslu þessa verkefnis hefur keyrt."
+      },
+      {
+        "term": "Undirbýr",
+        "meaning": "DeepTest sækir geymsluna og finnur út hvað á að athuga."
+      },
+      {
+        "term": "Í yfirferð",
+        "meaning": "Yfirferð er í gangi."
+      },
+      {
+        "term": "Lokið",
+        "meaning": "Nýjasta yfirferðin er lokið."
+      },
+      {
+        "term": "Þarfnast þín",
+        "meaning": "Yfirferðin stöðvaðist og þarf eitthvað frá þér, til dæmis nýjan aðgang að geymslunni."
+      },
+      {
+        "term": "Stöðvað",
+        "meaning": "Yfirferðin var stöðvuð."
+      },
+      {
+        "term": "Mistókst",
+        "meaning": "Yfirferðin lauk ekki."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "DeepTest les aðeins geymsluna. Það ýtir aldrei kóða inn, opnar beiðnir um samruna eða breytir stillingum. Kóðinn sem það les er sendur til gervigreindarveitnanna sem nefndar eru í samkomulaginu, og það sendir ekkert á þjónana þína nema fyrirtækið þitt undirriti sérstaka heimild til prófunar.",
+      "Nessie geymir aðgangslykilinn dulkóðaðan og notar hann aðeins til að sækja kóðann fyrir yfirferðir.",
+      "Aðeins meðlimir öryggisverkefnis sjá niðurstöður þess, og hver og einn verður að vera staðfestur. Stjórnendur teymis og fyrirtækis utan verkefnisins geta það ekki. Niðurstöður birtast aldrei í leit, í <strong>Rásir</strong> eða í öðrum verkefnum.",
+      "Stripe geymir myndirnar úr auðkenningarathuguninni. Nessie fær aðeins niðurstöðuna: staðfest nafn þitt og dagsetninguna.",
+      "Öryggisverkefni tilheyra völdu teymi. Staðfest auðkenni þitt og undirritað samkomulag gilda fyrir allt fyrirtækið."
+    ]
+  }
+}

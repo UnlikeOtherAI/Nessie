@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Skrbniki odločajo, kaj ima podjetje povezanega za svoje agente, katere aplikacije smejo ali morajo ljudje povezati in katera povezana orodja lahko agenti uporabljajo. Ta stran obravnava ta opravila. Za povezavo storitve zase glejte <connectApp>Povežite storitev v Aplikacijah</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Admin</strong> → <strong>Povezave podjetja</strong>: deljeni poštni predali, domača stran brskalnika in zaklenjene aplikacije. Samo lastniki in skrbniki organizacije.",
+      "<strong>Admin</strong> → <strong>Apps</strong>: zaklenite aplikacijo ali jo zahtevajte.",
+      "<strong>Admin</strong> → <strong>Napredno</strong> → <strong>Register orodij</strong>: odobrite ali onemogočite orodja. Samo lastniki in skrbniki organizacije."
+    ]
+  },
+  "company": {
+    "title": "Oglejte si, kaj ima podjetje povezano",
+    "text": [
+      "Pod <strong>Računi</strong> <strong>Povezave podjetja</strong> navajajo račune ekipe, v kateri delate, in račune celotne organizacije. Vsaka vrstica pove, čigav je."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Povezave podjetja</strong>.",
+      "Izberite račun, da odprete njegovo stran.",
+      "Z <strong>Agenti z dostopom</strong> izberite, kateri agenti smejo delati z njim, z <strong>Preveri dostop</strong> preizkusite enega agenta korak za korakom, z <strong>Uporabljeno v</strong> pa vidite, kaj bi prenehalo delovati, če bi račun odstranili."
+    ],
+    "after": [
+      "Če želite videti povezave druge ekipe, preklopite nanjo. Če povezava preneha delovati, glejte <repair>Popravite ali prekinite storitev</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Povežite deljeni poštni predal",
+    "text": [
+      "Deljeni poštni predal je tak, kot je support@ ali hello@, ki ga ekipa že uporablja. Agenti ga berejo in nanj odgovarjajo neposredno; v Nessie se nič ne kopira."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Povezave podjetja</strong> in poiščite <strong>Deljeni poštni predali za</strong> vašo ekipo.",
+      "Vnesite naslov poštnega predala in nadaljujte. Nessie poišče nastavitve poštnega strežnika. Prijavite se pri ponudniku ali vnesite geslo oziroma geslo za posamezno aplikacijo, ki ga zahteva.",
+      "Odprite novi poštni predal na seznamu in vklopite agente, ki ga smejo uporabljati."
+    ],
+    "after": [
+      "Agent potrebuje tudi vklopljena orodja za pošto na svojem seznamu orodij. Dostop do poštnega predala pove, kateri poštni predal sme uporabljati; stikalo orodja pa pove, ali sme sploh uporabljati poštne predale.",
+      "Naslov podjetniške e-pošte, ki ga zagotovi Nessie, je nastavljen drugje; glejte <emailAddresses>Naslovi podjetniške e-pošte</emailAddresses>. Za račune Gmail in Drive glejte <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Nastavite domačo stran brskalnika v oblaku",
+    "text": [
+      "Brskalnik v oblaku zagotovi Nessie; računa za povezavo ni. Razdelek <strong>Brskalnik</strong> v <strong>Povezave podjetja</strong> pove, ali so brskalniki v oblaku povezani in, če je nastavljena cena, koliko stane minuta."
+    ],
+    "steps": [
+      "V razdelku <strong>Brskalnik</strong> poiščite <strong>Domača stran za celotno organizacijo</strong> ali domačo stran za vašo ekipo.",
+      "Vnesite javni spletni naslov. Brskalnik se tam odpre, preden agent pojde kamorkoli drugam. Če polje pustite prazno, se uporabi raven višje."
+    ],
+    "after": [
+      "Čas brskalnika se plača z vnaprej plačanimi krediti; glejte <billing>Krediti in obračunavanje</billing>. Za uporabo brskalnika z agentom glejte <browsers>Brskalniki</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Zaklenite aplikacijo",
+    "text": [
+      "Člani ne morejo sami povezati zaklenjene aplikacije. Računi, ki so že povezani, delujejo naprej, dokler jih kdo ne odstrani."
+    ],
+    "steps": [
+      "Odprite <strong>Apps</strong>, odprite aplikacijo in pojdite na <strong>Upravljaj</strong>.",
+      "Pritisnite <strong>Zakleni za svojo organizacijo</strong> in potrdite."
+    ],
+    "after": [
+      "Aplikacije, ki ste jih zaklenili, so navedene pod <strong>Zaklenjene aplikacije</strong> v <strong>Povezave podjetja</strong>, kjer jih lahko odklenete. Ljudje, ki upravljajo Nessie, lahko zaklenejo aplikacijo za vsako organizacijo, ki jo uporablja, in samo oni lahko to zaklepanje odpravijo.",
+      "Aplikacije, ki pravi, da je za vašo organizacijo blokirana, ni mogoče sploh povezati."
+    ]
+  },
+  "required": {
+    "title": "Zahtevajte aplikacijo",
+    "text": [
+      "Vsak človek je pozvan, naj zahtevano aplikacijo poveže s svojim računom. Lastniki in skrbniki ekipe lahko aplikacijo zahtevajo za svojo ekipo. Lastniki in skrbniki organizacije jo lahko zahtevajo tudi za vso organizacijo ali za projekt."
+    ],
+    "steps": [
+      "Odprite <strong>Apps</strong> in odprite aplikacijo.",
+      "Če aplikacija že ima račun, odprite <strong>Računi</strong>. Sicer pritisnite <strong>Connect for you</strong> in pustite <strong>Kdo jo lahko uporablja</strong> na <strong>Samo vi</strong>.",
+      "Vklopite <strong>Obvezno za celo ekipo</strong>, <strong>Obvezno za celotno organizacijo</strong> ali <strong>Obvezno za projekt</strong>. Pri projektu ga najprej izberite.",
+      "Če želite, spremenite <strong>Prioriteta</strong>. Nižje številke so navedene prej."
+    ],
+    "after": [
+      "Stikalo se shrani takoj, ne glede na to, ali aplikacijo nato povežete sami. Aplikacij, vgrajenih v Nessie, ni mogoče zahtevati.",
+      "Oseba, ki ni povezala zahtevane aplikacije, ob prijavi ali ponovnem nalaganju vidi <strong>Zahtevana dejanja</strong> z <strong>Poveži</strong> ob vsaki aplikaciji. Lahko jo zapre, in jo bo spet videla. Zahteva za projekt doseže člane tega projekta. Gostje niso vprašani."
+    ]
+  },
+  "registry": {
+    "title": "Preglejte register orodij",
+    "text": [
+      "Register navaja vsako orodje, ki ga lahko dobi agent: tista, ki jih dostavi Nessie, tista iz povezanih aplikacij in tista iz seje v paru."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Napredno</strong> → <strong>Register orodij</strong>.",
+      "Zožite seznam z zavihki <strong>Vse</strong>, <strong>Vgrajeno</strong>, <strong>Po meri</strong>, <strong>Apps</strong> in <strong>Seja</strong>, s filtrom stanja ali z <strong>Iskanje orodij</strong>.",
+      "Izberite orodje, da preberete, kaj počne in kateri agenti ga smejo uporabljati."
+    ]
+  },
+  "approve": {
+    "title": "Odobrite ali onemogočite povezano orodje",
+    "text": [
+      "Orodje iz aplikacije, povezane za ekipo, projekt ali organizacijo, počaka na pregled, preden ga lahko kateri koli agent pokliče. Če aplikacija pozneje spremeni, kaj orodje počne, spet počaka. Vgrajena orodja tukaj niso pregledana."
+    ],
+    "steps": [
+      "V registru v filtru stanja izberite <strong>Čaka na pregled</strong>.",
+      "Odprite orodje, preberite, kaj počne, in pritisnite <strong>Odobri</strong> ali <strong>Onemogoči</strong>.",
+      "Če jih želite odločiti hkrati, jih v seznamu obkljukajte, pritisnite <strong>Pregledaj izbrana orodja</strong>, nato <strong>Odobri izbrana</strong> ali <strong>Onemogoči izbrana</strong>."
+    ],
+    "after": [
+      "Preden orodje odobrite, preverite, kaj počne. Nekatera lahko spremenijo ali izbrišejo podatke. Noben agent ne more poklicati onemogočenega orodja. Zavihek <strong>Upravljaj</strong> aplikacije ponuja tudi pregled njenih novih zmogljivosti."
+    ]
+  },
+  "agents": {
+    "title": "Izberite, kateri agenti dobijo orodje",
+    "text": [
+      "Odobritev orodja ga ne da vedno agentu. Kaj storite naprej, je odvisno od tega, kaj stran orodja navaja pod <strong>Dostop agentov</strong>."
+    ],
+    "items": [
+      "Če je orodje privzeto izklopljeno, vklopite vrstico vsakega agenta, ki naj ga ima. Če vrstico izklopite, odvzamete samo to pravico.",
+      "Sicer izberite orodje na strani vsakega agenta med njegovimi drugimi orodji. Glejte <agentAccess>Dajte agentu dostop</agentAccess>."
+    ],
+    "after": [
+      "Stran aplikacije pokaže, kdo jo lahko uporablja, pod <strong>Agenti z dostopom</strong>. Osebni pomočnik ima vedno vsa vgrajena orodja, za katera je upravičen."
+    ]
+  },
+  "overrides": {
+    "title": "Oglejte si, kaj ekipa nastavi zase",
+    "text": [
+      "Odprite <strong>Admin</strong> → <strong>Ekipe</strong>, odprite ekipo in izberite <strong>Preglasitve</strong>. Prikaže vrednosti, ki veljajo za ekipo, vključno z <strong>Povezani predali</strong>, <strong>Dostop do brskalnika</strong> in <strong>Domača stran</strong>. Vsaka vrstica odpre stran, kjer se nastavitev spremeni. Zavihek je izpolnjen samo za ekipo, v kateri delate. Glejte <teams>Ekipe in vaša organizacija</teams>."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Čaka na pregled",
+        "meaning": "Orodje čaka na skrbnika. Noben agent ga še ne more poklicati."
+      },
+      {
+        "term": "Aktivno",
+        "meaning": "Orodje je odobreno ali pride z Nessie. Agent, ki ga dobi, ga lahko pokliče."
+      },
+      {
+        "term": "Onemogočeno",
+        "meaning": "Noben agent ne more poklicati tega orodja."
+      },
+      {
+        "term": "Zaklenjeno",
+        "meaning": "Člani same aplikacije ne morejo povezati. Obstoječi računi delujejo naprej."
+      },
+      {
+        "term": "Obvezno",
+        "meaning": "Vsaka oseba, ki jo zahteva doseže, je pozvana, naj poveže svoj račun."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Povezave podjetja so tisto, v kar je podjetje prijavljeno. Apps je katalog storitev, ki jih je mogoče povezati.",
+      "Povezave druge ekipe niso prikazane, dokler ne preklopite nanjo.",
+      "Zahtevanje aplikacije je ne poveže za nikogar: vsaka oseba se prijavi s svojim računom."
+    ]
+  }
+}

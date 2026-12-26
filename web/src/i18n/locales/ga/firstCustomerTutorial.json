@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Cuirfidh tú burbal comhrá ar do shuíomh gréasáin, ligfidh tú do ghníomhaire freagra a thabhairt do chuairteoir ó do nótaí féin, agus ansin glacfaidh tú an comhrá agus freagróidh tú féin é. Beidh cainéal oibre amháin agat a dtagann a theachtaireachtaí isteach i mBosca isteach Clients. Is caifé darb ainm Juniper Café an sampla."
+    ],
+    "items": [
+      "Suíomh gréasáin ar féidir leat é a chur in eagar, nó duine a fhéadfaidh líne cóid amháin a ghreamú ann.",
+      "Spás i Doiciméid a bhfuil <strong>Infheictheacht</strong> socraithe aige go <strong>Eagraíocht</strong>, agus leathanach foilsithe ann le d’uaireanta oscailte. Féach <space>Cruthaigh spás</space> agus <publish>Scríobh agus foilsigh</publish>.",
+      "Is féidir le haon bhall den fhoireann an chuid eile de na céimeanna seo a dhéanamh."
+    ]
+  },
+  "create": {
+    "title": "1. Cruthaigh an comhrá",
+    "steps": [
+      "Oscail <strong>Clients</strong> agus brúigh <strong>+</strong> in aice le <strong>Bosca isteach</strong>. Osclaíonn an dialóg <strong>Cuir cainéal leis</strong>.",
+      "Ar <strong>Comhrá an láithreáin</strong>, brúigh <strong>Cuir comhrá an láithreáin leis</strong>. Cuireann foirm ghearr ina ionad liosta na gcainéal.",
+      "Ainmnigh é <strong>Juniper Café website</strong>, cuir seoladh do shuímh gréasáin faoi <strong>Cén suíomh atá dó?</strong> agus brúigh <strong>Cruthaigh</strong>. Clóscríobh an seoladh mar a fheiceann cuairteoirí é, gan https://, mar go gcomhaireann www.juniper.example agus juniper.example mar dhá shuíomh. Osclaíonn leathanach dearaidh an chomhrá le réamhamharc."
+    ]
+  },
+  "agent": {
+    "title": "2. Lig do ghníomhaire freagra a thabhairt",
+    "text": [
+      "Tá gníomhaire Tacaíochta tógtha isteach ag Nessie. Freagraíonn sé ó na fillteáin amháin a thugann tú dó, agus tugann sé an comhrá do do fhoireann nuair nach bhfuil an freagra ann."
+    ],
+    "steps": [
+      "Faoi <strong>Cé a fhreagraíonn</strong>, brúigh <strong>Lig do Tacaíocht freagra a thabhairt go huathoibríoch</strong>. Tagann Tacaíocht le feiceáil faoi <strong>Gníomhairí</strong> leis an ról <strong>Freagraíonn go huathoibríoch</strong>.",
+      "Faoi <strong>Freagraí ó na fillteáin seo</strong>, roghnaigh do spás faoi <strong>Cuir fillteán leis</strong>. Tagann a ainm os cionn an liosta."
+    ]
+  },
+  "install": {
+    "title": "3. Cuir ar do shuíomh gréasáin é",
+    "steps": [
+      "Faoi <strong>Cuir ar do shuíomh gréasáin é</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh an líne isteach i do shuíomh díreach roimh chlib deiridh an chorp, ansin foilsigh an suíomh. Is féidir le duine ar bith a riarann an suíomh é seo a dhéanamh duit.",
+      "Oscail do shuíomh gréasáin, cliceáil ar an mburbal comhrá agus seol <strong>An bhfuil oscailte agat Dé Domhnaigh?</strong>. Tagann an freagra ó Tacaíocht sa chomhrá, agus athraíonn stádas leathanach an dearaidh go dtaispeánann sé go bhfuil an comhrá beo ar do shuíomh."
+    ]
+  },
+  "answer": {
+    "title": "4. Freagair é féin",
+    "steps": [
+      "Oscail <strong>Clients</strong> › <strong>Bosca isteach</strong> › <strong>Neamhshannta</strong> agus oscail an comhrá. Tá líne ag barr an chomhrá a deir go bhfuil freagraí uathoibríocha ar siúl.",
+      "Brúigh <strong>Take over</strong>. Stopann an gníomhaire ag freagairt sa chomhrá seo.",
+      "Faoi <strong>Freagair</strong>, clóscríobh <strong>Sea, táimid oscailte Dé Domhnaigh ó naoi go dtí a dó.</strong> agus brúigh <strong>Seol</strong>. Feiceann an cuairteoir do theachtaireacht sa chomhrá ar do shuíomh gréasáin."
+    ],
+    "after": [
+      "Chun an comhrá a thabhairt ar ais do Thacaíocht, brúigh <strong>Atosaigh freagraí uathoibríocha</strong>."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil gur oibrigh sé",
+    "text": [
+      "Tá ceist an chuairteora, freagra an ghníomhaire agus do fhreagra go léir i gcomhrá amháin faoi <strong>Bosca isteach</strong>. Mura bhfuil rud éigin ann:"
+    ],
+    "items": [
+      "<strong>Gan burbal ar do shuíomh gréasáin.</strong> Ní mór don seoladh faoi <strong>Coinnigh sábháilte é</strong> a bheith díreach mar atá sé ar an suíomh. Nuair a dhiúltaítear do leathanach, ainmníonn leathanach an dearaidh é agus tairgeann sé cnaipe chun é a chur leis. Tá tuilleadh ag <website>Cuir comhrá ar do shuíomh gréasáin</website>.",
+      "<strong>Gan freagra ó Thacaíocht.</strong> Deir stádas leathanach an dearaidh nuair nach roghnaítear fillteán nó nuair nach bhfreagraíonn gníomhaire ar bith. Seiceáil go bhfuil an leathanach i do spás foilsithe, ionas go bhféadfaidh Nessie cuardach a dhéanamh ann."
+    ]
+  },
+  "next": {
+    "title": "Cad é an chéad chéim eile",
+    "items": [
+      "<services>Cé a fhéadfaidh freagairt agus cad is féidir le gníomhairí a dhéanamh</services>",
+      "<inbox>Sannadh, réiteach agus scríobh comhrá</inbox>",
+      "<crm>Taifead a choinneáil ar na daoine a scríobhann</crm>",
+      "<outreach>Teachtaireacht amháin a sheoladh chuig liosta teagmhálacha</outreach>"
+    ]
+  }
+}

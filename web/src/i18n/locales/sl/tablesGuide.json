@@ -63,6 +63,22 @@
         "<strong>Nekdo drug je prej spremenil vrstico.</strong> Celica prikaže najnovejšo vrednost, sporočilo pa pove, kdo jo je spremenil. <strong>Uporabi mojo</strong> vrne vašo vrednost."
       ]
     },
+    "column": {
+      "title": "Nastavite stolpec",
+      "steps": [
+        "Pritisnite <strong>+</strong> na koncu glave, da dodate stolpec. Če ga želite spremeniti, odprite njegov meni in izberite <strong>Uredi stolpec</strong>. <strong>Vstavi stolpec levo</strong> in <strong>Vstavi stolpec desno</strong> dodata stolpec ob njem.",
+        "Vpišite <strong>Ime</strong> in izberite <strong>Vrsta</strong>.",
+        "Pri vrsti Število ali Celo število lahko navedete <strong>Enoto</strong>, kot sta £ ali kg, pri vrsti Število pa <strong>Decimalna mesta</strong>, od 0 do 10. Pri vrsti Izbira naštejte <strong>Izbire</strong> z <strong>Dodaj izbiro</strong> in s puščicami uredite vrstni red.",
+        "Pod <strong>Kaj hrani</strong> povejte, kaj gre v stolpec.",
+        "Vklopite <strong>Ne sme biti prazno</strong> ali <strong>Brez podvojenih</strong>, če ju potrebujete.",
+        "Pritisnite <strong>Dodaj stolpec</strong> ali <strong>Shrani</strong>."
+      ],
+      "after": [
+        "Če vam obstoječe vrstice to preprečujejo, Nessie pove, koliko jih je, in ponudi <strong>Prikaži te vrstice</strong>. Sprememba vrste, ki bi izpraznila vrednosti, to pove na gumbu, preden ga pritisnete. Izbire, ki jih vrstice še uporabljajo, ni mogoče odstraniti, dokler teh vrstic ne spremenite.",
+        "<strong>Za agente</strong> pri urejanju stolpca prikaže ključ, s katerim ga agenti kličejo.",
+        "<strong>Skrij</strong> v meniju stolpca ga umakne iz mreže, ne da bi ga izbrisal; gumb <strong>Stolpci</strong> ga vrne."
+      ]
+    },
     "filter": {
       "title": "Filtriranje, razvrščanje in povzetki",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Stolpci</strong> prikažejo in skrijejo stolpce.",
         "<strong>Povzemi</strong> združi vrstice po enem do treh stolpcih in za vsako skupino prikaže <strong>Število vrstic</strong> ter, če želite, vsote, povprečja, najnižjo ali najvišjo vrednost ali koliko različnih vrednosti ima stolpec. Kliknite skupino, da vidite njene vrstice.",
         "<strong>Išči v tej tabeli</strong> najde vrstice, v katerih katerikoli besedilni stolpec vsebuje, kar vpišete.",
-        "Vrstica pod mrežo lahko prikaže vsoto za vsak stolpec: <strong>Dodaj vsoto</strong>, nato izberite Izpolnjeno, Prazno, Različne vrednosti, Skupaj, Povprečje, Najnižja ali Najvišja. Šteje vrstice, ki jih prikazujeta filter in iskanje."
+        "Vrstica pod mrežo lahko prikaže vsoto za vsak stolpec: <strong>Dodaj vsoto</strong>, nato izberite Izpolnjeno, Prazno, Različne vrednosti, Skupaj, Povprečje, Najnižja ali Najvišja. Šteje vrstice, ki jih prikazujeta filter in iskanje.",
+        "<strong>Datumi v filtru.</strong> Stolpec z datumom je lahko tudi <strong>ta teden</strong>, <strong>ta mesec</strong>, <strong>prejšnji mesec</strong> ali <strong>v zadnjih… dneh</strong>.",
+        "<strong>Datumi v povzetku.</strong> Ko združujete po stolpcu z datumom, izberite <strong>po dnevu</strong>, <strong>po tednu</strong>, <strong>po mesecu</strong> ali <strong>po letu</strong>. Začne se po mesecu."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Če stavek ni to, kar ste mislili, pritisnite <strong>Spremeni</strong> in pogoje prilagodite s klikom. <strong>Sestavi ročno</strong> odpre isti graditelj brez kakršnegakoli vprašanja. Vprašanje le bere tabelo, zato vrstice nikoli ne spremeni.",
         "Nessie uporablja model AI vaše ekipe, da vprašanje prevede v poizvedbo. Modelu pošlje stolpce te tabele in vaših drugih tabel, nikoli vrstic."
+      ]
+    },
+    "askCode": {
+      "title": "Uredite vprašanje kot kodo",
+      "text": [
+        "Urejevalnik kode zapiše vprašanje v celoti. Lahko izrazi pogoje, ki jih graditelj ne more narisati, na primer skupino znotraj skupine."
+      ],
+      "steps": [
+        "V <strong>Zastavi vprašanje</strong> pritisnite gumb ⋯ na vrhu plošče in izberite <strong>Uredi kot kodo (napredno)</strong>.",
+        "Spremenite besedilo pod <strong>Kot koda</strong>. Stolpci so poimenovani s ključi, ki jih uporabljajo agenti, prikazani pod <strong>Za agente</strong>, ko urejate stolpec.",
+        "Pritisnite <strong>Uporabi</strong>. Če nekaj ni prav, stavki pod urejevalnikom povedo, kaj in kje, ničesar pa se ne spremeni.",
+        "Pritisnite <strong>Zaženi</strong>."
+      ],
+      "after": [
+        "Če lahko graditelj prikaže vaše vprašanje, se odpre z njim. Če ne, vprašanje ostane kot koda in <strong>Zaženi</strong> ga uporabi, kakor je napisano. <strong>Zapri kodo</strong> zapre urejevalnik, <strong>Sestavi ročno</strong> pa odpre graditelja."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Kdor lahko vidi tabelo, lahko spreminja tudi njene vrstice in stolpce. Zgodovina in razveljavitev sta varnostna mreža.",
         "Če želite spremeniti, kdo lahko vidi tabelo, odprite njen meni <strong>Več</strong>, izberite <strong>Nastavitve tabele</strong> in spremenite <strong>Kdo jo lahko vidi in spreminja</strong>. Odprtje tabele projekta vsej ekipi se ponudi samo osebi, ki lahko spreminja ta projekt, in to lahko naredi samo človek, nikoli agent.",
         "Tabela, ki je nekdo ne more videti, se v njegovem seznamu ne prikaže. Ekipe nikoli ne vidijo tabel drugih ekip."
+      ]
+    },
+    "manage": {
+      "title": "Poiščite, preimenujte, povežite ali izbrišite tabelo",
+      "steps": [
+        "V <strong>Dokumenti</strong> odprite <strong>Tabele</strong> in vpišite v <strong>Poišči tabelo po imenu</strong>, nato odprite tabelo.",
+        "Če jo želite preimenovati, pritisnite njeno ime na vrhu, vpišite novo in pritisnite Enter. Ime je mogoče spremeniti tudi v <strong>Več</strong> → <strong>Nastavitve tabele</strong>.",
+        "Če želite nekoga poslati do nje, izberite <strong>Več</strong> → <strong>Kopiraj povezavo</strong>. Še vedno potrebuje dostop do tabele, da jo odpre.",
+        "Če jo želite izbrisati, izberite <strong>Več</strong> → <strong>Izbriši tabelo</strong> in potrdite."
+      ],
+      "after": [
+        "Izbrisano tabelo je mogoče 30 dni obnoviti iz <strong>Nedavno izbrisano</strong>."
       ]
     },
     "agents": {

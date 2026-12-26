@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Cad atá i gceist le comhlíonadh agus clárlanna",
+    "text": [
+      "Coinníonn <strong>Comhlíonadh & clárlanna</strong> spriocdhátaí comhdaithe do do ghnóthaí in aon liosta amháin, cuireann sé an fhoireann in iúl sula dtagann siad i gcrích, agus taifeadann sé athruithe ar chlárlanna oifigiúla gnó. Ní ullmhaíonn sé ná ní sheolann sé aon fhilleadh."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "Faoi <strong>Airgeadas</strong>, roghnaigh <strong>Comhlíonadh & clárlanna</strong> sa roghchlár Airgeadais.",
+      "Ón liosta gnóthaí faoi <strong>Socruithe airgeadais</strong> › <strong>Aonáin ghnó</strong>, agus ón roghnóir gnó ar fhorbhreathnú Airgeadais, is féidir leat é a oscailt do ghnó amháin."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "text": [
+      "Cuir do ghnóthaí leis ar dtús, lena dtír, a uimhir chláraithe agus a gclárú CBL: féach <finance>Airgeadas: tosaigh anseo</finance>. Is féidir le gach duine a bhfuil rochtain leabhair airgid aige an leathanach seo a léamh. Teastaíonn ról <strong>Cuntasóir</strong> nó cead comhionann le haghaidh cur leis, ginearálú nó athrú ar rud ar bith."
+    ]
+  },
+  "deadlines": {
+    "title": "Gin spriocdhátaí do ghnó",
+    "steps": [
+      "Ar an gcluaisín <strong>Spriocdhátaí</strong>, roghnaigh gnó amháin i <strong>Scagaigh de réir aonáin</strong>.",
+      "Roghnaigh <strong>Bliain chánach</strong> (2025, 2026 nó 2027).",
+      "Roghnaigh <strong>Gin féilire 2026</strong>, agus do bhliain in ionad 2026."
+    ],
+    "after": [
+      "Cruthaíonn Nessie na spriocdhátaí ó thír, cineál, clárú CBL agus bliain airgeadais an ghnó, agus tosaíonn sé ag faire ar a phríomhchlár náisiúnta. Seiceáil na dátaí leis do chuntasóir: is ó liosta rialacha Nessie a thagann siad, agus d’fhéadfadh do chás féin a bheith difriúil, mar shampla le síneadh.",
+      "Má ghintear an bhliain chéanna arís, coinnítear na dátaí a choigeartaigh tú."
+    ]
+  },
+  "add": {
+    "title": "Cuir do spriocdháta féin leis",
+    "steps": [
+      "Roghnaigh <strong>Cuir meabhrúchán / spriocdháta leis</strong>.",
+      "Cuir isteach <strong>Aonán gnó</strong>, <strong>Teideal</strong>, <strong>Údarás</strong> agus <strong>Dáta dlite</strong>. Roghnaigh <strong>Catagóir</strong>, <strong>Formáid onnmhairithe</strong> agus <strong>Rithim</strong>, agus cuir nótaí leis mura bhfuil tú sásta.",
+      "Faoi <strong>Laethanta meabhrúcháin roimhe (scartha le camóga)</strong>, coinnigh 30, 14, 7, 3, 1 nó cuir isteach suas le 12 uimhir ó 0 go 365.",
+      "Roghnaigh <strong>Sábháil spriocdháta</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Athraigh dáta nó marcáil comhad curtha isteach",
+    "steps": [
+      "Chun dáta a bhogadh nó a mheabhrúcháin a athrú, roghnaigh <strong>Coigeartaigh dáta & meabhrúcháin</strong>, cuir isteach an <strong>Dáta dlite</strong> nua agus <strong>Cúis an choigeartaithe</strong>, ansin roghnaigh <strong>Sábháil athruithe</strong>.",
+      "Nuair a bheidh an comhad déanta, roghnaigh <strong>Marcáil curtha isteach</strong>."
+    ],
+    "after": [
+      "Taispeánann spriocdháta coigeartaithe a dháta nua agus an dáta reachtúil. Ní thaifeadann <strong>Marcáil curtha isteach</strong> ach in Nessie é, cuireann sé a mheabhrúcháin ar sos agus ní féidir é a chealú ar an leathanach seo. Chun an comhad féin a choinneáil mar fhianaise, nasc é ó thiceád ar leathanach dheireadh na míosa: féach <ledger>Leabhar ginearálta, tuairiscí agus deireadh míosa</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Meabhrúcháin",
+    "text": [
+      "Ar laethanta na meabhrúchán, seolann Nessie fógra chuig baill foirne a fhéadfaidh Airgeadas a úsáid. Roghnaigh an fógra chun spriocdhátaí an ghnó sin a oscailt."
+    ]
+  },
+  "registers": {
+    "title": "Faigh súil ar chlár náisiúnta",
+    "steps": [
+      "Oscail <strong>Clárlanna náisiúnta</strong> agus roghnaigh <strong>Monatóir clár</strong>.",
+      "Roghnaigh an <strong>Aonán gnó</strong> agus cuir isteach a <strong>ID chuideachta sheachtrach</strong>, a uimhir ar an gclár sin.",
+      "Roghnaigh <strong>Mód monatóireachta</strong> agus ansin <strong>Sábháil monatóir</strong>."
+    ],
+    "after": [
+      "Is féidir le Nessie clár ARES na Seice, Companies House an Ríocht Aontaithe, Annuaire des Entreprises na Fraince agus PRH na Fionlainne a sheiceáil é féin (<strong>Auto API</strong>), thart ar gach sé uair an chloig; seiceálann <strong>Seiceáil anois</strong> láithreach. Do thíortha eile, bain úsáid as <strong>Oscail tairseach</strong>, cuardaigh an gnó agus roghnaigh <strong>Taifead seiceáil clárlainne</strong> chun an t-ainm dlí, an stádas, stádas CBL agus na chéad dhátaí dlite eile a iontráil. Mura n-éiríonn le seiceáil uathoibríoch, taifead ceann de láimh ar an mbealach céanna."
+    ]
+  },
+  "changes": {
+    "title": "Athbhreithnigh athruithe ar chlárlann",
+    "text": [
+      "Nuair a bhíonn seiceáil difriúil ón gceann roimhe, tagann sé i láthair faoi <strong>Athruithe clárlainne le déanaí</strong> marcáilte <strong>Teastaíonn athbhreithniú</strong>, leis na luachanna sean agus nua. Liostálann an chéad seiceáil de ghnó gach luach a fuarthas.",
+      "Cuireann Nessie an t-athrú i bhfeidhm láithreach: nuashonraíonn sé ainm dlí an ghnó agus sonraí CBL agus dátaí dlite na gcuntas nó na ráitis dheimhnithe. Níl <strong>Admhaigh</strong> ann ach taifeadadh go bhfaca tú é, mar sin seiceáil an gnó agus a spriocdhátaí, agus ceartaigh rud ar bith atá mícheart."
+    ]
+  },
+  "catalogue": {
+    "title": "Féach cad a iarrann gach tír",
+    "text": [
+      "Liostálann an cluaisín <strong>Onnmhairiú 28 tír</strong> do na 27 tír de chuid an AE agus don Ríocht Aontaithe, an údarás cánach, na comhaid le formáid, minicíocht agus riail dáta dlite, agus na clárlanna oifigiúla le nasc chuig gach tairseach. Roghnaigh tír i <strong>Tír</strong> chun ceann amháin a fheiceáil. Tá na hainmneacha agus na rialacha i mBéarla.",
+      "Is tagairt é an liosta. Ní chruthaíonn sé ná ní íoslódálann sé comhaid comhdaithe. Déanann do chuntasóir nó do bhogearraí comhdaithe é sin."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Spriocdhátaí thar am",
+        "meaning": "Spriocdhátaí oscailte a bhfuil a ndáta imithe thart."
+      },
+      {
+        "term": "Dlite laistigh de 30 lá",
+        "meaning": "Spriocdhátaí oscailte atá ag teacht sa mhí seo chugainn."
+      },
+      {
+        "term": "Athruithe gan athbhreithniú",
+        "meaning": "Athruithe clárlainne nach bhfuil aitheanta ag aon duine."
+      },
+      {
+        "term": "Monatóirí gníomhacha",
+        "meaning": "Clárlanna atá á bhfaire."
+      },
+      {
+        "term": "Curtha isteach",
+        "meaning": "Tá marcáil déanta ag duine gur comhdaíodh an comhad."
+      },
+      {
+        "term": "Sioncronaithe ón gclárlann",
+        "meaning": "Tháinig an dáta ó sheiceáil clárlainne."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Baineann spriocdhátaí agus clárlanna leis an bhfoireann roghnaithe, agus le gnó amháin ag gach ceann.",
+      "Ní comhdaíonn Nessie fillteáin, agus ní ráthaíonn meabhrúchán go bhfuil liosta na spriocdhátaí iomlán."
+    ]
+  }
+}

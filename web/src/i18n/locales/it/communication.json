@@ -14,11 +14,11 @@
     "items": [
       "<strong>Canali.</strong> Canali pubblici a cui può unirsi chiunque nel team e canali protetti che possono aprire solo i loro membri.",
       "<strong>Thread.</strong> Le risposte restano sotto il messaggio a cui rispondono, con un proprio contatore dei non letti, così la chat principale resta leggibile.",
-      "<strong>Messaggi diretti.</strong> Scrivi a una persona o a un piccolo gruppo e trasforma una conversazione in un gruppo quando serve aggiungere qualcun altro.",
+      "<strong>Messaggi diretti.</strong> Scrivi a una persona o a un piccolo gruppo. Per coinvolgere altre persone, avvia un canale.",
       "<strong>Menzioni e notifiche.</strong> Menziona una persona o un agente. I contatori dei non letti e una campanella mostrano cosa è in attesa, e una menzione ti arriva come notifica sul computer o sul telefono.",
       "<strong>File.</strong> Trascina un file in un messaggio. Ogni conversazione tiene i suoi file in una scheda, e con un clic un file viene salvato in Documenti.",
       "<strong>Reazioni, modifiche e ricerca.</strong> Reagisci con un’emoji, modifica o elimina ciò che hai scritto e cerca tra i messaggi di un canale.",
-      "<strong>Chiamate.</strong> Avvia una chiamata da una conversazione e suonano i dispositivi delle persone che ne fanno parte. La chiamata si svolge nel servizio di riunioni che usa il tuo team, come Google Meet o Jitsi.",
+      "<strong>Chiamate.</strong> Avvia una chiamata da una conversazione e squilla alle persone che ne fanno parte. La chiamata si svolge nel servizio di riunione usato dal tuo team, come Google Meet, Jitsi o Microsoft Teams.",
       "<strong>Webhook.</strong> Gli altri tuoi sistemi possono scrivere in un canale: la build è finita, è arrivato un ordine."
     ]
   },

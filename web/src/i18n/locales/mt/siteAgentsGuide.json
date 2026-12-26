@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Għal xiex huma l-aġenti tas-sit",
+    "text": [
+      "Aġent tas-sit huwa assistent tal-chat li tżid ma’ websajt jew prodott web. Jgħin lill-persuna bil-paġna li qed tara: jista’ jispjegaha, jimla l-oqsma u juża l-kontrolli tiegħu waqt li jkunu qed iħarsu.",
+      "Kull sit għandu l-aġent u s-setup tiegħu, u żżid linja waħda ta’ script mas-sit."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibhom",
+    "text": [
+      "Aqleb għat-tim li se jkun sid l-aġent tas-sit, iftaħ <strong>Amministrazzjoni</strong> u agħżel <strong>Aġenti tas-sit</strong>. Hija wkoll tab ħdejn l-aġenti tiegħek. Il-lista turi kull <strong>Isem il-prodott</strong>, <strong>Indirizz tas-sit</strong> u <strong>Status</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Trid tkun sid jew amministratur tal-organizzazzjoni. Kull aġent tas-sit jappartjeni lit-tim li għażilt.",
+      "Trid sit imqadded permezz ta’ HTTPS li l-paġni tiegħu, u l-politika tal-kontenut tiegħu (content security policy), tista’ tbiddel.",
+      "In-nies li jużaw il-chat jeħtieġu kont Nessie u tim, sakemm il-prodott tiegħek ma jiggarantixxix għall-viżitaturi tiegħu stess. Dan jinżamm hawn taħt."
+    ]
+  },
+  "add": {
+    "title": "Żid aġent tas-sit",
+    "steps": [
+      "Fi <strong>Aġenti tas-sit</strong>, agħżel <strong>Żid aġent tas-sit</strong>.",
+      "Daħħal l-<strong>Isem il-prodott</strong>, bejn 2 u 80 karattru. Il-chat tal-viżitaturi jsejħilu bl-isem.",
+      "Daħħal l-<strong>Indirizz tas-sit</strong>: l-origin eżatt tas-sit tiegħek, kif deskritt taħt Liema indirizzi jaħdmu.",
+      "Ixgħel <strong>Disponibbli f’Nessie</strong> jekk it-tim tiegħek għandu wkoll jitkellem ma’ dan l-aġent f’Nessie u jagħtih għodod jew skedi. <strong>Iftaħ l-aġent</strong> imbagħad iwassalek għas-settings tiegħu.",
+      "Żid <strong>Noti tas-setup</strong> jekk trid iżżomm noti dwar is-sit għall-amministraturi. Il-chat fuq is-sit tiegħek ma taqrahomx.",
+      "Ikklikkja <strong>Issejvja s-setup</strong>. Biex tbiddlu aktar tard, iftaħ l-aġent, editja <strong>Setup tal-prodott</strong> u ikklikkja <strong>Issejvja l-bidliet</strong>."
+    ],
+    "after": [
+      "Is-salvataġġ ma jibdiex trial jew abbonament."
+    ]
+  },
+  "install": {
+    "title": "Poġġi l-script fuq is-sit tiegħek",
+    "steps": [
+      "Iftaħ l-aġent tas-sit u sib <strong>Installa fuq is-sit tiegħek</strong>.",
+      "Ikopja l-<strong>Script tal-installazzjoni</strong>. Jidher bħal-linja hawn taħt, bl-ID tal-installazzjoni tiegħek minflok il-placeholder.",
+      "Żidha mal-paġni fejn in-nies għandhom ikunu jistgħu jitolbu għajnuna, imbagħad itgħabbi waħda minn dawk il-paġni."
+    ],
+    "after": [
+      "Bil-mod awtomatiku l-script juri buttuna tiegħu li tiftaħ il-chat. Biex tqiegħed il-chat ġewwa element tiegħek minflok, żid <code>data-mount</code> bl-id ta’ dak l-element u <code>data-launcher=\"false\"</code>. L-iscript jista’ jitgħabba f’kemm-il paġna; tagħbija ġdida tal-paġna sħiħa tibda chat ġdid."
+    ]
+  },
+  "address": {
+    "title": "Liema indirizzi jaħdmu",
+    "items": [
+      "Uża l-origin eżatt: <code>https://</code>, l-isem tal-host u, biss jekk mhux dak tas-soltu, il-port.",
+      "Iħalli barra l-passaġġi, il-query strings u l-wildcards. Slash fl-aħħar huwa aċċettat.",
+      "Kull subdomain huwa indirizz separat. Script irreġistrat għal wieħed ma jaħdimx fuq ieħor.",
+      "L-indirizz irid juża HTTPS."
+    ]
+  },
+  "policy": {
+    "title": "Ħalli dan fil-politika tal-kontenut tiegħek",
+    "text": [
+      "Jekk is-sit tiegħek jibgħat politika tal-kontenut (content security policy), trid tippermetti l-iscript, il-konnessjoni tiegħu mal-API u l-frame tal-chat. Fuq Nessie Cloud dan ifisser dawn id-dħul:"
+    ],
+    "after": [
+      "Il-buttuna tal-chat tuża wkoll inline styles, u għalhekk politika li tipprojbihom trid tippermettilhom biex tidher tajjeb. Meta tospita Nessie waħdek, uża l-indirizzi tal-API u tal-web app tiegħek."
+    ]
+  },
+  "signIn": {
+    "title": "Kif viżitatur jidħol",
+    "steps": [
+      "Il-viżitatur jiftaħ il-chat u jara <strong>Idħol biex tuża l-chat.</strong> Jagħżel <strong>Idħol</strong>.",
+      "Fit-tieqa <strong>Qabbad il-chat ta’ Nessie</strong> jidħol bl-UnlikeOtherAI, jagħżel <strong>Tat-tim</strong> u jagħżel <strong>Kompli</strong>.",
+      "Jerġa’ lura għas-sit u jista’ jistaqsi l-mistoqsija tiegħu."
+    ],
+    "after": [
+      "Is-sit tiegħek qatt ma jirċievi d-dettalji tad-dħul jew il-profil tagħhom. Sit li d-dħul tiegħu stess jaħdem ma’ dak ta’ Nessie jista’ jgħaddi t-tim li l-persuna diġà għażlet, sabiex jaqbeż dawn il-passi. L-iżviluppaturi tiegħek iridu jibnu dik il-konnessjoni."
+    ]
+  },
+  "visitors": {
+    "title": "Ħalli l-viżitaturi tal-prodott tiegħek jidħlu",
+    "text": [
+      "Viżitaturi mingħajr kont Nessie jistgħu jiksbu għajnuna fil-paġna meta l-prodott tiegħek diġà jkun ivverifikahom. Dan jieħu xogħol mill-iżviluppaturi tiegħek: is-server tal-prodott irid jiffirma token qosra b’ċavetta privata li taqbel maċ-ċavetta pubblika li tirreġistra hawn."
+    ],
+    "steps": [
+      "Idħol f’Nessie bl-UnlikeOtherAI bħala amministratur u iftaħ l-aġent tas-sit.",
+      "Taħt <strong>Viżitaturi tal-prodott awtentikati</strong>, daħħal ir-<strong>Referenza opaka tat-tenant tal-prodott</strong>: bejn 16 u 128 ittra, numru, trattin jew underscores li jirrappreżentaw il-klijent fil-prodott tiegħek.",
+      "Ipejst iċ-<strong>Ċavetta pubblika tal-iffirmar (JWK)</strong>, ċavetta RSA pubblika.",
+      "Ikklikkja <strong>Awtorizza viżitaturi tal-prodott</strong>."
+    ],
+    "after": [
+      "Il-krediti tal-AI tat-tim tiegħek iħallsu għal dawn il-viżitaturi. Jirċievu għajnuna fuq il-paġna, u l-konversazzjonijiet tagħhom jiġu salvati minn Nessie. Ġedded l-awtorizzazzjoni meta Nessie tgħid li teħtieġ tiġi mġedda. <strong>Ikkanċella l-viżitaturi tal-prodott</strong> jieqaf dan."
+    ]
+  },
+  "abilities": {
+    "title": "X’jista’ jagħmel l-aġent fuq paġna",
+    "items": [
+      "Jaqra dak li jidher fuq il-paġna attwali u jsegwi l-links viżibbli fl-istess sit.",
+      "Jimla l-oqsma u juża l-buttuni u kontrolli oħra, pass pass.",
+      "Juża azzjonijiet li l-iżviluppaturi tiegħek irreġistraw għall-paġna.",
+      "Juri lill-persuna stampa tal-veduta attwali. L-assistent innifsu ma jarax l-istampa."
+    ],
+    "after": [
+      "Jaħdem bl-aċċess stess tal-viżitatur għas-sit tiegħek. Iħalli barra l-oqsma moħbija, privati, tal-password u tal-kard tal-ħlas. Ma jistax jaqra paġni li l-persuna mhijiex fuqhom jew jgħajjat is-server tiegħek direttament. Li jsir xi ħaġa fuq il-paġna ma jfissirx li l-prodott tiegħek salvaha, għalhekk itlob lin-nies jiċċekkjaw bidliet importanti."
+    ]
+  },
+  "teaching": {
+    "title": "Għallimha proċedura",
+    "text": [
+      "Is-sid jew l-amministratur tal-organizzazzjoni tat-tim li jippossjedi l-aġent tas-sit jista’ jgħallmu kif iwettaq xogħol fuq is-sit. Il-chats tan-nies l-oħra mbagħad jużaw dak li ġie salvat."
+    ],
+    "steps": [
+      "Iftaħ il-chat fuq is-sit tiegħek, id-dħul bit-tim sid. Tara <strong>It-tagħlim huwa mixgħul. Il-proċeduri jiġu ċċekkjati għal informazzjoni privata qabel ma jiġu salvati.</strong>",
+      "Spjega x-xogħol, u staqsi lill-assistent biex jiftakar kif jagħmlu.",
+      "Aqra l-passi li jipproponi, imbagħad agħżel <strong>Issejvja l-proċedura</strong>."
+    ],
+    "after": [
+      "Nessie tiċċekkja l-kliem għal informazzjoni privata l-ewwel. Jekk ma tistax tagħmilu sigur, tgħid <strong>Din il-proċedura ma setgħetx tiġi salvata. Neħħi d-dettalji privati u erġa’ pprova.</strong> Proċedura salvata tiddeskrivi kontrolli u passi, mhux klijenti jew rekords. Meta l-azzjonijiet tal-paġna jinbidlu, għallimha mill-ġdid."
+    ]
+  },
+  "pays": {
+    "title": "Min iħallas għall-użu tal-AI",
+    "items": [
+      "Għal utent ta’ Nessie li daħal, it-tim li għażel iħallas, taħt ir-regoli tiegħu stess tal-mudell u tal-krediti.",
+      "Għall-viżitaturi stess tal-prodott tiegħek, it-tim li awtorizzahom iħallas.",
+      "Iċċekkjar ta’ proċedura qabel ma tiġi salvata juża wkoll talbiet AI bi ħlas, anke meta tiġi miċħuda.",
+      "Jekk il-krediti jispiċċaw, il-chat juri messaġġ dwar il-billing. Xi ħadd li jmexxi l-billing jista’ jżid krediti, u membri oħra jistgħu jitolbu."
+    ],
+    "after": [
+      "Sessjoni tista’ tagħmel 60 talba u ċċekkjar ta’ proċeduri f’għaxar minuti fuq aġent tas-sit wieħed. Talba waħda tista’ tieħu sa 24 pass."
+    ]
+  },
+  "remove": {
+    "title": "Ħassar aġent tas-sit",
+    "steps": [
+      "Iftaħ l-aġent tas-sit u agħżel <strong>Ħassar is-setup</strong>.",
+      "Ikkonferma b’<strong>Ħassar is-setup</strong>."
+    ],
+    "after": [
+      "Dan inaqqas l-aġent tas-sit u s-setup tiegħu, u l-iscript tal-installazzjoni jieqaf jikkonnettja. Neħħi wkoll l-iscript mis-sit tiegħek."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Aġent tas-sit",
+        "meaning": "Aġent wieħed u s-setup tiegħu għal sit wieħed."
+      },
+      {
+        "term": "Script tal-installazzjoni",
+        "meaning": "Il-linja tal-kodiċi li tpoġġi l-chat fuq is-sit tiegħek. L-ID fiha jidentifika s-setup u ma jagħti l-ebda aċċess waħdu."
+      },
+      {
+        "term": "Origin",
+        "meaning": "Il-bidu ta’ indirizz web: il-protokoll, l-isem tal-host u l-port, mingħajr ebda path."
+      },
+      {
+        "term": "Proċedura",
+        "meaning": "Passi salvati u ġenerali biex jiġi magħmul xogħol fuq is-sit tiegħek."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Għal nies li daħlu f’Nessie, il-chat idum għal sessjoni tal-browser, u Nessie ma żżommx traskrizzjoni.",
+      "Il-chat fuq is-sit tiegħek ma juża d-dokumenti, il-memorji, l-għodod jew it-tagħlimiet privati tal-aġent, anke meta l-aġent ikun disponibbli f’Nessie.",
+      "Aġent tas-sit separat għal kull prodott iżomm is-setup u l-aċċess tagħhom separati."
+    ]
+  }
+}

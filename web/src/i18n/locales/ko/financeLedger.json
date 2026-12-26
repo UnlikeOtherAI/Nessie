@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "용도",
+    "text": [
+      "총계정원장은 팀의 장부를 보관합니다. 계정 과목표, 그에 기록된 전표, 마감한 기간을 포함합니다. 보고서는 현금과 회계 상태를 보여 주며, 월말에 회계사에게 줄 기록 묶음을 내려받을 수 있습니다.",
+      "현금 항목, 청구서, 공급자 청구서는 장부에 게시한 후에야 회계 보고서에 반영됩니다."
+    ]
+  },
+  "where": {
+    "title": "찾는 곳",
+    "items": [
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>원장 설정</strong>에서 장부와 계정을 설정합니다.",
+      "<strong>재무</strong> › <strong>총계정원장</strong>에서 <strong>계정 과목표</strong>, <strong>전표 및 활동</strong>, <strong>원천 검토</strong>, <strong>기간 마감</strong>을 이용합니다.",
+      "<strong>재무</strong> › <strong>보고서</strong>에서 <strong>현금 보고서</strong>와 <strong>회계 보고서</strong>를 봅니다. 재무 개요에도 <strong>보고서</strong> 버튼이 있습니다.",
+      "<strong>재무</strong> › <strong>월말</strong>.",
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>보고</strong>에서 보고 통화와 환율을 설정합니다."
+    ],
+    "after": [
+      "iPhone, iPad, Android용 Nessie 앱에는 각자의 원장, 명세서, 월말 화면이 있습니다."
+    ]
+  },
+  "before": {
+    "title": "시작하기 전에",
+    "items": [
+      "<finance>재무: 시작하기</finance>에서 재무 약관에 동의하고 내 액세스를 확인하세요. 원장에서 무엇을 보고 할 수 있는지는 선택한 팀의 재무 액세스에 따라 다릅니다.",
+      "먼저 돈을 기록하세요. <financeCash>현금장</financeCash>, <financeInvoicing>청구서 발행</financeInvoicing>, <financeSuppliers>공급자 및 청구서</financeSuppliers>를 참고하세요."
+    ]
+  },
+  "setup": {
+    "title": "장부 설정",
+    "steps": [
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>원장 설정</strong>을 여세요.",
+      "<strong>장부 통화</strong>와 <strong>첫 회계 날짜</strong>를 고른 다음 <strong>장부 설정</strong>을 선택하세요. 이후에는 둘 다 바꿀 수 없습니다.",
+      "계정을 추가한 다음 첫 회계 날짜로 날짜를 맞춘 기초 잔액을 게시하세요."
+    ]
+  },
+  "accounts": {
+    "title": "계정 과목표 만들기",
+    "steps": [
+      "<strong>재무</strong> › <strong>총계정원장</strong> › <strong>계정 과목표</strong>를 열고 <strong>계정 추가</strong>를 선택하세요.",
+      "<strong>계정 코드</strong>와 <strong>계정 이름</strong>을 입력하고 <strong>계정 유형</strong>을 고르세요: <strong>자산</strong>, <strong>부채</strong>, <strong>자본</strong>, <strong>수익</strong> 또는 <strong>비용</strong>.",
+      "계정의 행을 선택하면 그 계정을 사용하는 전표가 보입니다."
+    ]
+  },
+  "journals": {
+    "title": "전표 게시와 취소",
+    "steps": [
+      "<strong>총계정원장</strong> › <strong>전표 및 활동</strong>을 열고 <strong>새 전표</strong>를 선택하세요. 계정이 최소 두 개 필요합니다.",
+      "<strong>전표 유형</strong>을 고르세요: <strong>기초 잔액</strong>, <strong>수동 전표</strong>, <strong>발생주의 전표</strong> 또는 <strong>조정</strong>. 기초 잔액은 첫 회계 날짜로 날짜를 맞춰야 합니다.",
+      "<strong>회계 날짜</strong>와 설명을 입력하고, 각 줄에 계정, 차변 또는 대변, 금액을 입력하세요. 더 추가하려면 <strong>줄 추가</strong>를 사용하세요. 차변 합계와 대변 합계가 같아야 합니다.",
+      "<strong>전표 게시</strong>를 선택하세요."
+    ],
+    "after": [
+      "이미 게시된 전표를 바로잡으려면 전표를 열고 <strong>전표 취소</strong>를 선택하세요. 열린 기간의 날짜와 사유를 입력하세요. 취소 전표는 모든 줄을 반대쪽에 게시하며, 원래 전표는 기록에 남습니다."
+    ]
+  },
+  "sources": {
+    "title": "저장된 기록을 장부에 게시",
+    "text": [
+      "원천 검토에는 저장한 재무 기록이 나열됩니다: <strong>현금 거래</strong>, <strong>발행된 청구서 또는 크레딧 노트</strong>, <strong>고객 지급</strong>, <strong>고객 환불</strong>, <strong>공급자 청구서</strong>, <strong>공급자 청구서 조정</strong>. 각 종류를 보려면 필터의 <strong>기록 유형</strong>을 바꾸세요."
+    ],
+    "steps": [
+      "<strong>총계정원장</strong> › <strong>원천 검토</strong>를 여세요.",
+      "<strong>검토 준비됨</strong>으로 표시된 기록에서 <strong>게시 검토</strong>를 선택하세요.",
+      "설명을 확인하고, 각 줄마다 계정과 차변 또는 대변을 고른 다음, 차변과 대변 합계가 기록 금액과 같도록 맞추세요.",
+      "<strong>전표 게시</strong>를 선택하세요."
+    ],
+    "after": [
+      "다른 통화의 기록은 <strong>재무 설정</strong> › <strong>보고</strong>에서 해당 날짜의 환율을 저장하기 전까지 <strong>정확한 환율 필요</strong>로 표시됩니다.",
+      "현금 거래, 고객 지급 또는 환불의 경우 Nessie가 일치하는 기록을 제안할 수 있습니다. 두 기록이 같은 돈을 나타내면 한 번만 게시되도록 <strong>같은 지급 또는 환불</strong> 아래에서 일치하는 기록을 고르세요. 기록을 따로 게시하려면 <strong>이 기록만 따로 게시</strong>를 선택하고 사유를 입력하세요.",
+      "기록 날짜가 마감된 기간에 있으면 열린 기간의 회계 날짜와 <strong>조정 사유</strong>를 입력하세요. 전표에는 원래 날짜와 사유가 그대로 남습니다.",
+      "에이전트나 연결된 프로그램이 제안한 장부 변경은 <strong>원장 승인</strong> 아래에서 기다립니다. <financeAgents>Xero, CFO 에이전트, 재무 승인</financeAgents>을 참고하세요."
+    ]
+  },
+  "close": {
+    "title": "회계 기간 마감",
+    "text": [
+      "마감하면 선택한 날짜와 그 이전의 모든 날짜가 영구적으로 잠깁니다. 먼저 보고서와 게시되지 않은 기록을 검토하세요."
+    ],
+    "steps": [
+      "<strong>총계정원장</strong> › <strong>기간 마감</strong>을 여세요.",
+      "<strong>마감 기준일(포함)</strong>을 입력하세요. Nessie는 그 날짜까지 아직 게시되지 않은 원천 기록이 몇 건인지 보여 줍니다.",
+      "확인하려면 <strong>원천 검토</strong>를 선택하세요. 일부가 여전히 게시되지 않았는데 그래도 마감한다면 <strong>이번 마감의 게시되지 않은 원천 기록을 검토했습니다.</strong>에 체크하세요.",
+      "사유를 입력하고 <strong>기간 마감</strong>을 선택하세요."
+    ],
+    "after": [
+      "나중에 발견한 기록은 열린 기간의 날짜로 조정 전표로 게시하세요."
+    ]
+  },
+  "cashReports": {
+    "title": "현금 잔액과 현금 흐름 검토",
+    "steps": [
+      "<strong>재무</strong> › <strong>보고서</strong> › <strong>현금 보고서</strong>를 여세요.",
+      "필터에서 <strong>보낸 사람</strong>과 <strong>종료일</strong>을 설정하세요. 환산 합계를 원하면 보고 통화를 고르고 <strong>기간 적용</strong>을 선택하세요.",
+      "보관된 계정을 포함하여 종료일까지의 잔액을 확인하세요.",
+      "<strong>현금 흐름</strong> 아래에서 통화를 고르면 <strong>원천 항목</strong>이 걸러집니다. 항목을 열면 그 기록을 볼 수 있습니다."
+    ],
+    "after": [
+      "<strong>현금 흐름</strong>은 각 원래 통화의 받은 금액, 지급액, 순 이동을 보여 줍니다. 계좌 이체는 원천 항목에 나타나지만 현금 흐름 합계에는 포함되지 않습니다. 정정은 정정한 날짜에 반영됩니다.",
+      "환산 합계는 각 항목의 기장 날짜에 저장된 환율을 사용하며, 제외된 항목 수를 알려 줍니다. 그 메시지 옆의 <strong>설정</strong> 버튼을 누르면 <strong>재무 설정</strong> › <strong>보고</strong>가 열리고, 거기서 빠진 환율을 추가할 수 있습니다."
+    ]
+  },
+  "statements": {
+    "title": "회계 보고서 읽기",
+    "steps": [
+      "<strong>재무</strong> › <strong>보고서</strong> › <strong>회계 보고서</strong>를 열고 필터에서 기간을 설정하세요.",
+      "<strong>시산표</strong>, <strong>손익계산서</strong> 또는 <strong>대차대조표</strong>를 고르세요.",
+      "계정 행을 열면 그 전기를 볼 수 있고, 전기를 열면 전표를 볼 수 있습니다. <strong>보고서로 돌아가기</strong>를 선택하여 돌아오세요.",
+      "<strong>이 버전을 링크에 유지</strong>를 선택하면 날짜와 전표 위치가 고정되어, 이후의 전기가 그 링크의 금액을 바꾸지 않습니다.",
+      "화면의 버전을 <strong>CSV</strong> 또는 <strong>JSON</strong>으로 내려받으세요."
+    ],
+    "after": [
+      "보고서에는 표시된 전표 위치까지 게시된 전표만 포함됩니다. <strong>원천 기록 검토</strong>를 선택하면 같은 날짜의 기록으로 이동합니다."
+    ]
+  },
+  "monthEnd": {
+    "title": "월을 마감하고 회계사에게 기록 보내기",
+    "steps": [
+      "<strong>재무</strong> › <strong>월말</strong>을 열고 <strong>월</strong>을 고르세요. 처음에는 지난달이 선택되어 있습니다.",
+      "점검 항목을 해결하세요: <strong>입력 대기 영수증</strong>, <strong>대사되지 않은 은행 줄</strong>, <strong>월말까지 게시되지 않은 원천</strong>. 행을 선택하면 남은 항목이 열립니다.",
+      "장부에서 월을 잠그려면 <strong>기간 마감</strong>을 선택하세요.",
+      "신고 접수 확인서나 다른 증빙을 포함하려면 이 팀의 티켓에 첨부하고, <strong>티켓에서 신고 증빙 연결</strong>을 선택한 다음 파일을 고르세요.",
+      "<strong>패키지 대상</strong> 아래에 국가 선택지가 나타나면 국가 또는 <strong>내부 검토</strong>를 고르세요. 국가별 패키지는 2026년의 월을 다룹니다.",
+      "급여를 내보낼 수 있다면 <strong>확정된 급여 포함</strong>에 체크하여 같은 ZIP에 넣으세요.",
+      "<strong>월간 ZIP 내려받기</strong>를 선택하세요."
+    ],
+    "after": [
+      "공유하기 전에 ZIP의 <code>manifest.json</code>을 여세요. 포함된 항목과 값 누락이나 원본 파일 누락 같은 알려진 빈틈이 나열되어 있습니다. 큰 패키지는 색인이 있는 번호 매겨진 파일로 나뉘어 옵니다. 모두 한 폴더에 두고 .001 파일을 7-Zip으로 여세요.",
+      "패키지에는 이 팀 기록에서 만든 작업 문서가 들어 있습니다. 필요한 신고는 회계사가 따로 제출하며, Nessie는 아무것도 제출하지 않습니다. 권한이 있는 급여 담당자는 급여 작업 문서를 직접 내려받을 수도 있습니다: <financePayroll>급여</financePayroll>를 참고하세요."
+    ]
+  },
+  "export": {
+    "title": "회계사를 위해 현금 내보내기 고정",
+    "steps": [
+      "<strong>재무</strong> › <strong>보고서</strong> › <strong>현금 보고서</strong>에서 기간을 적용하세요.",
+      "<strong>회계사 내보내기</strong> 아래에서 <strong>내보내기 고정</strong>을 선택하세요.",
+      "저장된 시각 옆의 <strong>CSV</strong> 또는 <strong>JSON</strong>을 고르세요. 같은 데이터를 나중에 내려받으려면 같은 기간을 적용하고 저장된 내보내기를 사용하세요."
+    ],
+    "after": [
+      "고정된 내보내기에는 기초 및 기말 잔액, 현금 항목, 환율, 은행 명세서 세부 내용, 원본 링크가 남습니다. 종료일까지의 미수금과 공급자 청구서는 볼 수 있을 때 포함되며, 파일에는 빠진 섹션이 나열됩니다. 미수금이 포함된 내보내기를 내려받으려면 미수금에 대한 액세스 권한이 필요합니다.",
+      "미수금을 기록한 팀은 현금 계정을 추가하기 전에 내보내기를 고정할 수 있습니다. 현금 기록을 보고 만들 수 있고 미수금을 읽을 수 있는 경우에 해당합니다."
+    ]
+  },
+  "reporting": {
+    "title": "보고 환경설정 및 환율 설정하기",
+    "steps": [
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>보고</strong>를 여세요.",
+      "<strong>보고 통화</strong>, <strong>보고 시간대</strong>, 회계연도가 시작되는 월과 일을 고른 다음 <strong>보고 설정 저장</strong>을 선택하세요.",
+      "환율을 저장하려면 <strong>환율 추가</strong>를 선택하세요. 두 통화, 환율 날짜, 환율, 출처를 입력한 다음 <strong>환율 저장</strong>을 선택하세요.",
+      "저장된 환율을 바꾸려면 그 환율을 열고 <strong>환율 정정</strong>을 선택하세요. 이전 버전은 기록에 남습니다.",
+      "<strong>변환 미리보기</strong>를 사용하여 통화쌍, 날짜, 금액을 확인하세요."
+    ],
+    "after": [
+      "Nessie는 저장된 환율이 방향과 정확한 날짜에 맞을 때만 환산합니다. 원래 금액과 통화는 기록된 대로 남습니다. 회계연도는 2월 29일에 시작할 수 없습니다."
+    ]
+  },
+  "words": {
+    "title": "용어 뜻",
+    "terms": [
+      {
+        "term": "장부에 기록됨",
+        "meaning": "이 기록에 장부의 전표가 있습니다."
+      },
+      {
+        "term": "검토 준비됨",
+        "meaning": "기록이 저장되었고 게시하기를 기다리고 있습니다."
+      },
+      {
+        "term": "정확한 환율 필요",
+        "meaning": "저장된 환율 중 이 기록의 통화와 날짜에 맞는 것이 없습니다."
+      },
+      {
+        "term": "회계 시작일 이전",
+        "meaning": "기록 날짜가 첫 회계 날짜보다 이전입니다."
+      },
+      {
+        "term": "마감된 기간",
+        "meaning": "기록 날짜가 잠겨 있어 조정 전표로 게시됩니다."
+      },
+      {
+        "term": "이 보고서 이후 게시됨",
+        "meaning": "읽고 있는 보고서 버전 이후에 전표가 게시되었습니다."
+      }
+    ]
+  },
+  "good": {
+    "title": "알아 두면 좋은 내용",
+    "items": [
+      "장부는 선택한 팀에 속합니다. 다른 팀과 공유되는 것은 없습니다.",
+      "현금 보고서는 현금 항목으로, 회계 보고서는 게시된 전표로 만들어지므로 두 수치가 다를 수 있습니다.",
+      "현금 보고서는 법정 이익이나 납부할 세금을 나타내는 명세서가 아닙니다."
+    ]
+  }
+}

@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Les escriptures van a una còpia, i només una persona les promou",
       "draft": "Un agent mai no escriu als teus fitxers. <code>file.write</code> crea un arbre acotat de còpia en escriptura sota el directori d'estat propi de Nessie Computer, lligat a l'execució, i les lectures i llistats posteriors d'aquella execució veuen l'esborrany. El treball al convidat, incloses les sessions de programació, fa servir el mateix espai temporal de còpia en escriptura.",
-      "promote": "Aplicar un esborrany a l'espai de treball real és una sola operació —<code>workspace.promote</code>— i és l'única escriptura a l'amfitrió del sistema. No té cap esquema visible pels models: cap agent, cap assistent i cap ruta proporcionada per qui sigui no pot convertir un esborrany en una escriptura a l'amfitrió. En lloc d'això, una persona obre <strong>Els teus esborranys revisats</strong>, prem <strong>Revisa la promoció</strong>, i confirma amb la seva contrasenya actual. Després, el servidor torna a comprovar el resum de revisió reconegut, el resum del manifest, l'execució d'origen, l'usuari i l'agent, la revisió d'autorització, la concessió d'operació i la política local activa abans de crear la comanda. A la màquina, Nessie Computer reconstrueix ell mateix el manifest i rebutja un resum que hagi canviat; així, una edició feta després de la revisió no pot viatjar amb l'aprovació de la revisió.",
+      "promote": "Aplicar un esborrany a l’espai de treball real és una sola operació, <code>workspace.promote</code>, i és l’única escriptura al sistema que fa el sistema. No té cap esquema visible per als models: cap agent, cap assistent ni cap camí indicat per qui fa la crida pot convertir un esborrany en una escriptura al sistema. En lloc d’això, una persona obre <strong>Els teus esborranys revisats</strong>, prem <strong>Revisa i aplica</strong> i confirma amb la seva contrasenya actual. Després el servidor torna a comprovar el resum de revisió reconegut, el resum del manifest, l’execució d’origen, l’usuari i l’agent, la revisió d’autorització, el permís d’operació i la política local activa abans de crear l’ordre. A l’ordinador, Nessie Computer reconstrueix el manifest per si mateix i rebutja un resum que hagi canviat, de manera que una edició feta després de la revisió no pot colar-se amb l’aprovació de la revisió.",
       "apply": "L'aplicació en si es basa en descriptors i es registra en un diari. L'assistent natiu rep l'arrel de l'espai de treball i l'esborrany com a descriptors de directori ja oberts, mai com a rutes; valida cada component amb operacions que no segueixen enllaços, rebutja enllaços simbòlics, enllaços durs, fitxers especials i creuaments de muntatge, i manté un diari de tot-o-recuperació de manera que una fallada o bé acaba el manifest validat o bé restaura l'original abans que res més s'executi."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Què concedeix un operador, i com la recupera",
       "exact": "El permís per fer servir un ordinador no és un sol interruptor. Un agent només pot invocar una operació quan té una concessió per a aquest ordinador <em>exacte</em> i per a aquesta operació <em>exacta</em>, <em>i</em> la política lògica ordinària de l'eina ho permet, <em>i</em> l'abast de l'execució coincideix, <em>i</em> la política local de la màquina ho permet. Per tant, concedir una operació a un ordinador no autoritza res en un altre, i res no arriba més lluny del que permet el propietari de la màquina.",
       "immediate": "L'accés dels agents i la compartició tenen efecte de seguida a la mateixa pàgina, sense cap continuació d'aprovació, cap sol·licitud de contrasenya ni cap pas d'autenticació nova. A la pestanya <strong>Agents</strong> de l'ordinador, un gestor activa o desactiva directament l'accés d'un agent a la màquina; a <strong>Persones</strong> dona a una persona Pot utilitzar o Administrador, o amplia l'ús a un projecte o a tothom de l'equip actual, de la mateixa manera. A la teva conversa amb el teu propi assistent —només allà, mai en un canal compartit, en un treball programat o en l'execució d'un altre agent— l'assistent pot preparar un canvi d'accés o d'assignació d'un agent, que publica una targeta de confirmació en aquella conversa; res no canvia fins que prems Permet l'accés sobre ella, i el text del xat mai no és una confirmació.",
-      "password": "Dos canvis encara requereixen que tornis a introduir la teva contrasenya actual en el moment de la confirmació: una assignació preparada per l'assistent que dona a una persona, en lloc d'a un agent, la màquina; i una política permanent que permet als companys iniciar comandes en ella com a propietari, la política de treball de tiquets desatesa. Desconnectar o eliminar una màquina deliberadament no demana cap de les dues coses, ja que un interruptor d'aturada no ha de ser mai més difícil d'arribar que el que atura. La promoció d'un esborrany revisat sempre les demana. El registre d'auditoria registra per separat la persona que actua i la participació de l'assistent.",
+      "password": "Hi ha dos canvis que encara exigeixen tornar a escriure la teva contrasenya actual en el moment de confirmar: una assignació preparada per un assistent que dona l’ordinador a una persona, en lloc d’un agent, i la promoció d’un esborrany revisat. Desconnectar o eliminar un ordinador deliberadament no en demana cap, perquè un interruptor d’aturada mai no ha de ser més difícil d’activar que allò que atura. El registre d’auditoria indica per separat la persona que actua i la intervenció de l’assistent.",
       "states": "Un ordinador passa per un petit conjunt explícit d'estats:",
       "lifecycle": "Obre <strong>Apaga o elimina</strong> a la pàgina de l’ordinador. Fes servir <strong>Apaga de moment</strong> per aturar la feina nova i <strong>Encén</strong> per reprendre-la. <strong>Desconnecta</strong> acaba l’aparellament. <strong>Elimina de Nessie</strong> també treu l’ordinador de la llista. Si l’has pausat a l’ordinador, reprèn-lo allà."
     }
@@ -258,6 +258,46 @@
       "Obre una fila per veure <strong>Informació general</strong>, l’estat de connexió de l’ordinador i què pot fer. Fes servir <strong>Sessions</strong> a la capçalera per trobar sessions en tots els teus ordinadors.",
       "Per als ordinadors d’un projecte, obre <strong>Configuració</strong> › <strong>Ordinadors</strong> del projecte. Si un canvi de carpeta local necessita la teva aprovació, fes servir <strong>Revisa els canvis</strong> damunt de la llista.",
       "<strong>En línia</strong> vol dir que la màquina està connectada. Comprova <strong>Persones</strong> i <strong>Agents</strong> a la pàgina de l’ordinador per consultar l’accés. Si la màquina està <strong>Fora de línia</strong> o <strong>Apagada</strong>, segueix <recovery>Torna a posar un ordinador en línia</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Revisa i reanomena un ordinador",
+    "text": [
+      "Cada ordinador té la seva pròpia pàgina, amb les pestanyes <strong>Visió general</strong>, <strong>Agents</strong>, <strong>Persones</strong>, <strong>Sessions</strong> i <strong>Activitat</strong>, i <strong>Sincronització</strong> quan pots veure la sincronització de documents. A la part superior de la pàgina es veu si és en línia, el seu sistema operatiu, quan es va veure per última vegada i com el pots fer servir."
+    ],
+    "steps": [
+      "Obre l’ordinador des de <strong>Ordinadors</strong>.",
+      "Per reanomenar-lo, prem el nom a la part superior de la pàgina, escriu el nou nom i confirma. Només els administradors de l’ordinador el poden reanomenar.",
+      "Llegeix <strong>Ara mateix</strong> a la pestanya <strong>Visió general</strong>: l’estat de l’ordinador i quantes sessions s’estan executant. <strong>Veure sessions</strong> les obre.",
+      "Llegeix <strong>Definit a Nessie</strong> per veure el nom, <strong>Agents que el poden usar</strong> i <strong>Qui el pot usar</strong>. Els administradors ho poden canviar amb <strong>Tria agents</strong> i <strong>Canvia</strong>.",
+      "Llegeix l’apartat encapçalat per <strong>Definit a</strong> seguit del nom de l’ordinador per saber què s’ha permès a la mateixa màquina: <strong>Carpetes que els agents poden llegir</strong>, <strong>Programes que els agents poden executar (eines de línia d’ordres)</strong>, <strong>Aplicacions que els agents poden usar</strong> i <strong>IA que s’executa en aquest ordinador</strong>. Ho canvies a Nessie Computer en aquella màquina, no a Nessie, i només els administradors de l’ordinador veuen les llistes."
+    ],
+    "after": [
+      "A Nessie Desktop, l’ordinador que fas servir també ofereix <strong>Inicia o atura Nessie Computer en aquest dispositiu</strong>."
+    ]
+  },
+  "activity": {
+    "title": "Mira què ha fet un ordinador",
+    "steps": [
+      "Obre l’ordinador i tria <strong>Activitat</strong>.",
+      "Sota <strong>Esperant la teva aprovació</strong>, tria <strong>Revisa els canvis</strong> per mirar els canvis que un agent ha fet en una còpia d’una de les teves carpetes. Els teus fitxers reals no canvien fins que els aprovis.",
+      "Sota <strong>Recentment</strong>, que veuen els administradors de l’ordinador, llegeix què s’ha executat: <strong>Navegador al teu Chrome</strong>, <strong>Sessió de codi</strong> o <strong>Treball en còpies de carpetes</strong>, i si s’està iniciant, executant, ha acabat, ha fallat, ha perdut la connexió o necessita una revisió.",
+      "Tria <strong>Obre la conversa</strong> per veure on s’ha demanat la feina."
+    ]
+  },
+  "localApps": {
+    "title": "Fes servir aplicacions locals en un ordinador",
+    "text": [
+      "Les aplicacions locals són altres programes de l’ordinador que ofereixen eines als agents, com Kelpie, T3 Code i els servidors d’eines que ja s’han configurat per a Claude Code o Codex i que s’executen a la mateixa màquina. En un equip connectat fa poc, totes les aplicacions locals instal·lades estan activades fins que algú les desactivi. Un equip connectat abans només manté el que n’ha indicat el propietari. Un ordinador en ofereix com a màxim vuit."
+    ],
+    "steps": [
+      "A Nessie Computer de la màquina, obre <strong>Accés</strong> › <strong>Aplicacions locals</strong> i desactiva tot el que els agents no han d’usar.",
+      "A Nessie, els administradors veuen a la <strong>Visió general</strong> de l’ordinador quines aplicacions locals hi són disponibles i quines no estan instal·lades o no han pogut arrencar.",
+      "En una conversa, tria <strong>Executa en un ordinador</strong>. Tria un <strong>Agent</strong>, posa <strong>Què pot fer</strong> a <strong>Aplicacions locals en aquest ordinador</strong>, tria un <strong>Ordinador</strong>, escriu una <strong>Instrucció</strong> i tria <strong>Inicia una execució a l’ordinador</strong>.",
+      "Mentre l’agent tingui les aplicacions locals, el quadre de missatges mostra el nom de l’ordinador i l’hora en què acaben. Tria <strong>Finalitza</strong> per aturar-ho abans."
+    ],
+    "after": [
+      "L’agent conserva les aplicacions locals per als teus missatges posteriors en aquella conversa. Això s’acaba quan tries <strong>Finalitza</strong>, després de dues hores sense ús o dotze hores en total, o quan s’apaga o es desconnecta l’ordinador o es retira el teu accés. Només la persona que l’ha iniciat veu <strong>Finalitza</strong>. La configuració del programa es queda a l’ordinador, i Nessie només rep el nom de l’aplicació."
     ]
   }
 }

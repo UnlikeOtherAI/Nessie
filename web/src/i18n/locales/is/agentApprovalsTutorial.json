@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú lætur umboðsmann kaffihúss skrifa tölvupóst til viðskiptavinar. Hann fer ekki út fyrr en þú segir já. Þú samþykkir einn, hafnar öðrum og finnur báðar ákvarðanirnar. Nessie spyr áður en umboðsmaður skrifar tölvupóst úr eigin netfangi. Þú kveikir á þeim möguleika og það er engin sérstök samþykktarstilling til að velja."
+    ],
+    "items": [
+      "Hafa umboðsmann sem þú bjóst til. Þessi kennsla notar Matseðlahöfundur úr <firstAgent>Búðu til fyrsta umboðsmanninn þinn</firstAgent>.",
+      "Tölvupóstur þarf að vera settur upp í Nessie. Ef ekki, segja <email>stillingar tölvupósts</email> umboðsmannsins <strong>Tölvupóstur er ekki í boði hér ennþá.</strong>",
+      "Vera eigandi eða stjórnandi stofnunarinnar til að lesa endurskoðunarskrána í síðasta skrefinu. Sjá <roles>aðgangsstig</roles>.",
+      "Hafa eigið netfang til að standa í stað viðskiptavinarins."
+    ]
+  },
+  "allow": {
+    "title": "1. Leyfðu umboðsmanninum að skrifa tölvupóst",
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong>, síðan <strong>Umboðsmenn</strong>, veldu <strong>Sameiginlegt</strong> og veldu Matseðlahöfundur. Veldu <strong>Ítarlegt</strong>, síðan <strong>Aðgangur</strong>, og farðu í <strong>Tölvupóstur</strong>. Þú sérð netfang umboðsmannsins.",
+      "Kveiktu á <strong>Taka á móti tölvupósti</strong>. Fólk í teyminu þínu getur nú skrifað til umboðsmannsins og næsti rofi verður tiltækur.",
+      "Kveiktu á <strong>Má skrifa tölvupósta sem þú sendir</strong>. Undir honum stendur <strong>Þú ýtir á Senda á hvern þeirra.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Biddu um tölvupóst og samþykktu hann",
+    "steps": [
+      "Efst á síðu umboðsmannsins, ýttu á <strong>Opna samtal</strong>. Sendu þetta og settu þitt eigið netfang þar sem stendur [netfangið þitt]: „Sendu tölvupóst á [netfangið þitt] með efnislínunni Veislupöntunin þín. Segðu að við afhendum 20 hádegisverði á föstudag kl. 12:00 og undirritaðu frá kaffihúsinu.“",
+      "Bíddu eftir spjaldinu með fyrirsögninni <strong>Tölvupóstur til sendingar</strong>. Lestu hver fær hann, efnislínuna og skilaboðin. Ekkert hefur verið sent ennþá.",
+      "Ýttu á <strong>Senda tölvupóst</strong>. Spjaldið lokast, Matseðlahöfundur heldur áfram og tölvupósturinn fer á netfangið þitt."
+    ],
+    "after": [
+      "Spjald sem enginn svarar rennur út eftir 30 mínútur og ekkert er sent."
+    ]
+  },
+  "decline": {
+    "title": "3. Hafnaðu einum",
+    "steps": [
+      "Í sama samtali, sendu: „Sendu sama netfang aftur til að segja að afhending sé ókeypis héðan í frá.“ Nýtt spjald <strong>Tölvupóstur til sendingar</strong> birtist.",
+      "Ýttu á <strong>Hætta við</strong>. Spjaldið lokast og tölvupósturinn er ekki sendur. Til að fá önnur skilaboð skaltu segja Matseðlahöfundur hvað á að breyta."
+    ]
+  },
+  "history": {
+    "title": "4. Finndu ákvarðanirnar þínar",
+    "text": [
+      "Spjaldið er ekki í samtalinu eftir að þú svarar því. Endurskoðunarskráin geymir skráninguna."
+    ],
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong>, síðan <strong>Öryggi</strong>, síðan <strong>Endurskoðunarskrá</strong>. Þetta krefst eiganda eða stjórnanda stofnunarinnar.",
+      "Finndu færslurnar <strong>Approval approved</strong> og <strong>Approval rejected</strong>. Þú getur þrengt listann með <strong>Hvað</strong>. Ýttu á færslu til að sjá hver ákvað og hvenær."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu að þetta virkaði",
+    "text": [
+      "Þessu er lokið þegar fyrsti tölvupósturinn er kominn í pósthólfið þitt, sá annar kemur aldrei og endurskoðunarskráin sýnir báðar ákvarðanirnar. Ef ekkert spjald birtist skaltu athuga þetta."
+    ],
+    "items": [
+      "Umboðsmaðurinn segir að hann geti ekki sent tölvupóst. Athugaðu að <strong>Taka á móti tölvupósti</strong> og <strong>Má skrifa tölvupósta sem þú sendir</strong> séu bæði á. Sjá <email>netfang umboðsmannsins</email>.",
+      "Þú bjóst ekki til umboðsmanninn. Spjaldið er fyrir eiganda umboðsmannsins að svara. Sjá <ownership>hver getur breytt umboðsmanni</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Hvað gerist næst",
+    "items": [
+      "<cards>Svaraðu því sem umboðsmaður biður um</cards>, þar á meðal öðrum gerðum spjalda.",
+      "<audit>Leitaðu í endurskoðunarskránni</audit>.",
+      "<customer>Svaraðu viðskiptavinum úr einu pósthólfi</customer>."
+    ]
+  }
+}

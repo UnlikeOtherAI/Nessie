@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Połączysz Claude z Nessie, wybierzesz, co może robić, zapytasz go, jakie projekty ma Twój zespół, i poprosisz o utworzenie jednego zgłoszenia. Znajdziesz też miejsce, w którym można go odłączyć."
+    ],
+    "items": [
+      "Konto Nessie w zespole, który ma co najmniej jeden projekt, którego tablicę możesz zmieniać. Jeśli nie masz żadnego, najpierw zrób <project>swój pierwszy projekt</project>.",
+      "Konto Claude, które pozwala dodać konektor. W planie Team lub Enterprise dodaje go dla wszystkich właściciel; zobacz <claude>łączenie Claude</claude>.",
+      "Organizacja, która zezwala na połączone programy. Jej administratorzy mogą <organisation>to wyłączyć</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Dodaj Nessie do Claude",
+    "steps": [
+      "W Claude w przeglądarce lub w Claude Desktop otwórz Dostosuj › Konektory, wybierz Dodaj i opcję niestandardowego konektora webowego. Claude pokaże formularz nowego konektora.",
+      "Nazwij go Nessie, wpisz adres pokazany pod tymi krokami jako URL i wybierz Dalej. Claude pokaże znalezione ustawienia.",
+      "Dla klienta OAuth wybierz Zaloguj się teraz oraz Zarejestruj automatycznie, a następnie dokończ dodawanie konektora. Twoja przeglądarka otworzy Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Zezwól na połączenie w Nessie",
+    "steps": [
+      "Jeśli Nessie pyta, gdzie sprawdzić połączenie, wybierz <strong>Kontynuuj w przeglądarce</strong> i zaloguj się, jeśli zostaniesz o to poproszony.",
+      "Jeśli widzisz <strong>Z którym zespołem chcesz się połączyć?</strong>, wybierz zespół, w którym jest Twój projekt. Otworzy się okno <strong>Connect a program</strong>.",
+      "Sprawdź konto, zespół i adres, pod który wrócisz, oraz czy uprawnienia obejmują <strong>Read boards</strong> i <strong>Change boards</strong>. Pozostałe wybory zostaw bez zmian.",
+      "Wybierz <strong>Allow</strong>. Wrócisz do Claude, który ma już Nessie jako konektor."
+    ],
+    "after": [
+      "Zezwalaj na połączenie tylko wtedy, gdy sam je właśnie rozpocząłeś. Claude może wtedy w tym zespole robić to, co może Twoje konto, w granicach uprawnień na tym ekranie."
+    ]
+  },
+  "ask": {
+    "title": "3. Zapytaj o pracę swojego zespołu",
+    "steps": [
+      "Rozpocznij nową rozmowę w Claude i wyślij „Wypisz moje projekty w Nessie”. Jeśli Claude zapyta przed użyciem narzędzia, zezwól mu. Odpowiedź wymieni projekty, które widzisz w tym zespole."
+    ]
+  },
+  "change": {
+    "title": "4. Poproś Claude o utworzenie zgłoszenia",
+    "steps": [
+      "W tej samej rozmowie wyślij „Utwórz zgłoszenie o nazwie Zamów myjącego okna w projekcie Remont sklepu”, używając nazwy jednego z Twoich projektów. Claude napisze, które zgłoszenie utworzył.",
+      "W Nessie otwórz tablicę tego projektu. Nowe zgłoszenie tam jest, a zespół widzi je tak jak każde inne."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Znajdź, gdzie go odłączyć",
+    "steps": [
+      "W Nessie otwórz menu konta, wybierz <strong>Twoje ustawienia</strong> › <strong>Bezpieczeństwo</strong> i wybierz <strong>Nessie MCP</strong>. Lista ma nagłówek <strong>Programy zalogowane na Twoje konto</strong>.",
+      "Znajdź Claude na liście. <strong>Revoke</strong> w jego wierszu natychmiast kończy dostęp, bez ponownego pytania, więc naciskaj go tylko wtedy, gdy chcesz się odłączyć."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy działa",
+    "text": [
+      "Zgłoszenie jest na tablicy projektu, a Claude pojawia się w <strong>Programy zalogowane na Twoje konto</strong> ze statusem <strong>Aktywna</strong>.",
+      "Jeśli Nessie pokazuje <strong>Ta prośba o połączenie wygasła albo już na nią odpowiedziano.</strong>, ekran zatwierdzenia czekał dłużej niż dziesięć minut albo został już użyty. Zacznij ponownie od Claude. Jeśli Claude mówi, że brakuje uprawnienia, cofnij połączenie, połącz się ponownie i zaznacz to uprawnienie. Zobacz <trouble>co zrobić, gdy coś poszło źle</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "Zobacz <can>co może połączona aplikacja</can>.",
+      "Połącz zamiast tego albo oprócz tego <chatgpt>ChatGPT</chatgpt>.",
+      "<teams>Dodaj kolejny zespół</teams> do połączenia."
+    ]
+  }
+}

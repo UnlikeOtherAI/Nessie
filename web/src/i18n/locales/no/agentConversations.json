@@ -12,7 +12,7 @@
       "Kopier lenken fra meldingsmenyen for å åpne meldingen i riktig team og samtale, eller merk den som ulest for deg selv.",
       "Åpne <strong>Innboks</strong> øverst i <strong>Kanaler</strong> for å se uleste etter prosjekt, <strong>Direkte</strong> og <strong>Delte</strong>. Trykk på en melding for å åpne den i samtalen. Bare kanaler du er medlem av teller. Hver gang du blir med i en kanal, starter tallet på null.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldede seksjon det totale antallet uleste elementer i seksjonen.",
-      "I mobilappene åpner du <strong>Kanaler</strong> og trykker på det flytende <strong>+</strong> over de nederste fanene. Velg <strong>Melding</strong>, <strong>Prosjekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Oppgave</strong> vises hvis du har et prosjekt der du kan opprette oppgaver.",
+      "I mobilappene åpner du <strong>Kanaler</strong> og trykker på den flytende <strong>+</strong> over fanene nederst. Velg <strong>Melding</strong> eller <strong>Kanal</strong>. <strong>Prosjekt</strong>, <strong>Agent</strong> og <strong>Sak</strong> vises hvis du har lov til å opprette dem.",
       "Trykk på <strong>Mer</strong> i det nederste navigasjonsfeltet i mobilappen. Plussknappen er skjult mens menyen er åpen.",
       "<strong>Personlig assistent</strong> i den venstre menyen er samtalen med din egen assistent. Be assistenten finne en person i teamets oppdaterte medlemsliste.",
       "Hver agent du snakker med, har sine samtaler under navnet sitt i menyen. <strong>Ny samtale</strong> starter en ny.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Følg arbeid som tar flere trinn",
     "items": [
-      "For arbeid agenten skal fortsette med på tvers av kjøringer, velger du <strong>Sett mål</strong> i meldingsboksen. Beskriv hva som skal regnes som ferdig, og send meldingen. Målkortet viser tilstanden og tilbyr <strong>Pause</strong>, <strong>Fortsett</strong> eller <strong>Stopp</strong> når det er tilgjengelig. Send en oppfølging i samme samtale hvis kravene endres.",
+      "Et mål er arbeid du vil at agenten skal fortsette med over flere kjøringer, til det er ferdig.",
       "Når agenten legger ut et gjøremålskort, leser du antallet fullførte trinn og utvider de gjenværende trinnene for å se hva som står igjen. Kortet oppdateres mens agenten arbeider seg gjennom gjøremålet."
+    ],
+    "steps": [
+      "I en samtale med en agent skriver du hva du vil ha, og hva som regnes som ferdig.",
+      "Trykk <strong>Sett mål</strong> i meldingsfeltet i stedet for Send. Dette sender meldingen din som et mål.",
+      "Følg målkortet. Det viser tilstanden, eventuell blokkering og hva som må være sant for at målet regnes som ferdig.",
+      "Trykk <strong>Pause</strong> for å holde det, <strong>Fortsett</strong> for å gå videre, eller <strong>Stopp</strong> for å avslutte. Kortet viser bare det som gjelder.",
+      "For å endre målet spør du i samme samtale."
+    ],
+    "ticket": "For arbeid på en sak åpner du saken og trykker på <strong>Kjør som mål</strong> ved agentens arbeid. Du må ha tillatelse til å redigere tavlen til saken.",
+    "states": [
+      "<strong>Aktiv</strong>: agenten jobber mot målet.",
+      "<strong>Venter</strong>: den venter på noe, for eksempel et svar eller en godkjenning.",
+      "<strong>Pauset</strong>: noen holdt det. Trykk på <strong>Fortsett</strong>.",
+      "<strong>Blokkert</strong>: den kan ikke gå videre. Kortet sier hvorfor.",
+      "<strong>Fullført</strong> eller <strong>Avbrutt</strong>: det er avsluttet."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Før en handling som krever en person, stopper agenten og legger et kort i samtalen den jobber i. Kortet sier hva den vil gjøre og hvorfor.",
     "steps": [
       "Les kortet. Bruk <strong>Vis detaljene</strong> når det tilbys, for å se hva agenten vil gjøre. Hvis den ber om å legge ut en sakskommentar med skjermbilder, kontrollerer du kommentaren og bildene før du godkjenner.",
-      "Trykk på <strong>Godkjenn</strong>, eller <strong>Send</strong> for en e-post, for å la den gå videre. Agenten fortsetter der den stoppet.",
+      "Trykk <strong>Godkjenn</strong> for å la det gå videre. For en e-post er knappen <strong>Send</strong>, eller <strong>Send e-post</strong> når agenten skrev den fra sin egen adresse. Agenten fortsetter der den stoppet.",
       "Trykk på <strong>Avbryt</strong> for å avslå den foreslåtte handlingen. Hvis du ønsker en annen endring, forklarer du det i samtalen slik at agenten kan forberede et nytt forslag."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Noen kort tilbyr mer enn ett svar. Agent Designers forslag har for eksempel <strong>Godta</strong>, <strong>Rediger</strong> og <strong>Avslå</strong>.",
       "Hvis du er personen som må godkjenne, men ikke kan se samtalen, kommer kortet også til samtalen med din Personlige assistent.",
       "For e-post fra din egen Gmail lagrer <strong>Godkjenn, og ikke spør igjen</strong> eller <strong>Slutt å spørre før e-post sendes</strong> (<strong>for i dag</strong>, <strong>for 30 dager</strong> eller <strong>til jeg slår det av</strong>) en regel. Du kan trekke den tilbake under <strong>Tilkoblede kontoer</strong>. Den gjelder aldri en tidsplan eller en automatisering.",
-      "Det finnes ingen egen liste over godkjenninger. De ligger alltid i samtalen de kom fra.",
+      "I Nessie finnes det ingen egen liste over godkjenninger. De ligger i samtalen de kom fra. Kortet for en e-post fra agentens egen adresse lukkes når du har svart, og revisjonsloggen beholder avgjørelsen. Et program du har koblet til, kan liste og avgjøre dem som venter på deg, hvis du har tillatt det; se <connect>Koble til en app</connect>.",
       "Svar på et godkjennings- eller tillatelseskort med knappene på selve kortet. Hvis et kort ber deg logge inn hos en leverandør, gjør du det fra kortet.",
       "Du kan åpne siden eller oppgavelisten fra publiseringskortet også etter at du har bestemt deg."
     ],
@@ -276,7 +291,7 @@
     "title": "Når noe går galt",
     "items": [
       "Hvis en kjøring mislykkes, sier agenten hvorfor i samtalen, med ord: en modell som er opptatt, en innlogging som må oppdateres, en samtale som er for lang for modellen.",
-      "Agentens side lister dem under <strong>Aktivitet</strong> → <strong>Kjøringer som mislyktes</strong>.",
+      "Agentens side lister dem under <strong>Aktivitet</strong> → <strong>Oppgaver som mislyktes</strong>.",
       "De fleste feil sier hvem som kan rette dem. Spør igjen når det er rettet."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Taleanrop med en agent",
     "intro": "Start en direktesendt talesamtale med en agent fra overskriften i samtalen. Lyden går direkte mellom enheten din og Fish Audio, OpenAI eller Google, mens teksttranskripsjonen strømmes inn i chatten.",
     "steps": [
-      "Åpne en samtale med agenten du vil ringe, og trykk på ringeknappen i overskriften. I mobilappene gir du tilgang til mikrofonen når du blir spurt.",
-      "Om → Modell → Flere alternativer → Stemme — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Bruk Tilbake til chat under samtalen for å se godkjenninger, kort eller svar uten å avslutte lyden."
+      "Åpne samtalen med agenten og trykk på samtaleknappen i toppfeltet. I mobilappene godkjenner du tilgang til mikrofonen når du blir spurt.",
+      "Snakk. Det du og agenten sier, vises i samtalen som tekst mens dere snakker.",
+      "Trykk <strong>Tilbake til chat</strong> for å se godkjenninger, kort eller svar uten å avslutte samtalen. Trykk <strong>Avslutt samtale</strong> for å legge på."
     ],
     "notes": [
       "Ubehandlet lyd fra mikrofon og høyttaler sendes direkte til Fish Audio, OpenAI eller Google og blir aldri lagret eller videresendt som lyd av Nessie.",
@@ -333,6 +348,13 @@
       "Hvis forbindelsen faller ut før siste pulje blir bekreftet, tar Nessie vare på mottatt tekst og merker loggen og filen som delvis.",
       "En samtale varer så lenge det finnes kreditter til å betale for den. Hvis de går tom under samtalen, hører du tre korte pip omtrent ett minutt før slutten, agenten sier ha det, og samtaleposten viser at kredittene gikk tom.",
       "Appene for iPhone, iPad og Android ringer med samme stemme som på nettet: Fish Audio, OpenAI eller Google, avhengig av hva agenten er satt til."
+    ],
+    "voice": "For å velge stemme åpner du agentens side, <strong>Om</strong> → <strong>Modell</strong> → <strong>Flere alternativer</strong> → <strong>Stemme</strong>. Listen er gruppert som <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI-stemme (gpt-live-1.1)</strong> og <strong>Google-stemme (gemini-4-live)</strong>; <strong>Standard for installasjonen</strong> overlater valget til din Nessie. Samtaler til et telefonnummer bruker en egen innstilling, <agentPhone>Telefonstemme</agentPhone>."
+  },
+  "respond": {
+    "title": "Når agenter svarer",
+    "text": [
+      "Hver kanal bestemmer når agentene svarer uten å bli nevnt, under <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong>. Se <channels>Kanaler og direktemeldinger</channels> for hvordan du setter det opp."
     ]
   }
 }

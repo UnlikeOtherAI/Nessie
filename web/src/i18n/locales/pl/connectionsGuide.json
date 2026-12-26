@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Administratorzy decydują, co firma połączyła dla swoich agentów, które aplikacje ludzie mogą lub muszą połączyć i których połączonych narzędzi mogą używać agenci. Ta strona opisuje te zadania. Aby połączyć usługę na własne potrzeby, zobacz <connectApp>Łączenie usługi w Aplikacjach</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Administracja</strong> → <strong>Połączenia firmy</strong>: wspólne skrzynki pocztowe, strona startowa przeglądarki i zablokowane aplikacje. Tylko właściciele i administratorzy organizacji.",
+      "<strong>Administracja</strong> → <strong>Apps</strong>: zablokuj aplikację albo ją wymagaj.",
+      "<strong>Administracja</strong> → <strong>Zaawansowane</strong> → <strong>Rejestr narzędzi</strong>: zatwierdzaj lub wyłączaj narzędzia. Tylko właściciele i administratorzy organizacji."
+    ]
+  },
+  "company": {
+    "title": "Zobacz, co firma połączyła",
+    "text": [
+      "Pod <strong>Konta</strong> lista <strong>Połączenia firmy</strong> pokazuje konta zespołu, w którym pracujesz, oraz konta całej organizacji. Każdy wiersz mówi, czyje jest konto."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Połączenia firmy</strong>.",
+      "Wybierz konto, aby otworzyć jego stronę.",
+      "Użyj <strong>Agents with access</strong>, aby wybrać agentów, którzy mogą z niego korzystać, <strong>Sprawdź dostęp</strong>, aby krok po kroku przetestować jednego agenta, oraz <strong>Używane w</strong>, aby zobaczyć, co przestałoby działać po usunięciu konta."
+    ],
+    "after": [
+      "Aby zobaczyć połączenia innego zespołu, przełącz się na ten zespół. Jeśli połączenie przestaje działać, zobacz <repair>Naprawa lub odłączenie usługi</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Połącz wspólną skrzynkę pocztową",
+    "text": [
+      "Wspólna skrzynka to taka jak support@ albo hello@, z której zespół już korzysta. Agenci czytają ją i odpowiadają z niej bezpośrednio; nic nie jest kopiowane do Nessie."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Połączenia firmy</strong> i znajdź <strong>Wspólne skrzynki dla</strong> swojego zespołu.",
+      "Wpisz adres skrzynki i przejdź dalej. Nessie sprawdza ustawienia serwera poczty. Zaloguj się u dostawcy albo wpisz hasło lub hasło aplikacji, o które poprosi.",
+      "Otwórz nową skrzynkę na liście i włącz agentów, którzy mogą jej używać."
+    ],
+    "after": [
+      "Agent potrzebuje też włączonych narzędzi do poczty na swojej liście narzędzi. Dostęp do skrzynki określa, z której skrzynki może korzystać; przełącznik narzędzia określa, czy w ogóle może używać skrzynek.",
+      "Firmowy adres e-mail dostarczany przez Nessie ustawia się w innym miejscu; zobacz <emailAddresses>Firmowe adresy e-mail</emailAddresses>. Dla kont Gmail i Dysk zobacz <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Ustaw stronę startową przeglądarki w chmurze",
+    "text": [
+      "Przeglądarkę w chmurze dostarcza Nessie; nie ma konta do podłączenia. Sekcja <strong>Przeglądarka</strong> w <strong>Połączenia firmy</strong> mówi, czy przeglądarki w chmurze są połączone, a jeśli ustalono cenę, ile kosztuje minuta."
+    ],
+    "steps": [
+      "W sekcji <strong>Przeglądarka</strong> znajdź <strong>Strona startowa dla całej organizacji</strong> albo stronę startową swojego zespołu.",
+      "Wpisz publiczny adres internetowy. Przeglądarka otworzy się pod nim, zanim agent przejdzie gdziekolwiek indziej. Zostaw pole puste, aby korzystać z ustawienia wyższego poziomu."
+    ],
+    "after": [
+      "Czas przeglądarki opłacany jest z wcześniej kupionych kredytów; zobacz <billing>Kredyty i rozliczenia</billing>. Aby używać przeglądarki z agentem, zobacz <browsers>Przeglądarki</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Zablokuj aplikację",
+    "text": [
+      "Członkowie nie mogą sami połączyć zablokowanej aplikacji. Konta, które są już połączone, nadal działają, dopóki ktoś ich nie usunie."
+    ],
+    "steps": [
+      "Otwórz <strong>Apps</strong>, otwórz aplikację i przejdź do <strong>Zarządzaj</strong>.",
+      "Naciśnij <strong>Zablokuj dla organizacji</strong> i potwierdź."
+    ],
+    "after": [
+      "Aplikacje, które zablokowałeś, są wymienione pod <strong>Zablokowane aplikacje</strong> w <strong>Połączenia firmy</strong>, gdzie możesz je odblokować. Osoby prowadzące Nessie mogą też zablokować aplikację dla każdej organizacji, która z niej korzysta, i tylko one mogą zdjąć tę blokadę.",
+      "Aplikacja, która jest zablokowana dla Twojej organizacji, nie może być w ogóle połączona."
+    ]
+  },
+  "required": {
+    "title": "Wymagaj aplikacji",
+    "text": [
+      "Każda osoba jest proszona o połączenie wymaganej aplikacji ze swoim kontem. Właściciele i administratorzy zespołu mogą wymagać aplikacji dla swojego zespołu. Właściciele i administratorzy organizacji mogą też wymagać jej dla całej organizacji albo dla projektu."
+    ],
+    "steps": [
+      "Otwórz <strong>Apps</strong> i otwórz aplikację.",
+      "Jeśli aplikacja ma już konto, otwórz <strong>Konta</strong>. W przeciwnym razie naciśnij <strong>Connect for you</strong> i zostaw <strong>Kto może go używać</strong> na <strong>Tylko ty</strong>.",
+      "Włącz <strong>Obowiązkowe dla całego zespołu</strong>, <strong>Obowiązkowe dla całej organizacji</strong> albo <strong>Obowiązkowe dla projektu</strong>. W przypadku projektu najpierw go wybierz.",
+      "Jeśli chcesz, zmień <strong>Priorytet</strong>. Niższe numery są wymieniane wyżej."
+    ],
+    "after": [
+      "Przełącznik zapisuje się od razu, niezależnie od tego, czy sam połączysz aplikację. Aplikacji wbudowanych w Nessie nie można wymagać.",
+      "Osoba, która nie połączyła wymaganej aplikacji, widzi <strong>Wymagane działania</strong> po zalogowaniu się lub przeładowaniu strony, a przy każdej aplikacji przycisk <strong>Połącz</strong>. Może to zamknąć, ale zobaczy to ponownie. Wymaganie w projekcie dociera do członków tego projektu. Goście nie są o nie proszeni."
+    ]
+  },
+  "registry": {
+    "title": "Przejrzyj rejestr narzędzi",
+    "text": [
+      "Rejestr wymienia każde narzędzie, jakie można dać agentowi: te dostarczane przez Nessie, te pochodzące z połączonych aplikacji i te z połączonej sesji."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Zaawansowane</strong> → <strong>Rejestr narzędzi</strong>.",
+      "Zawęź listę kartami <strong>Wszystkie</strong>, <strong>Wbudowane</strong>, <strong>Własne</strong>, <strong>Apps</strong> i <strong>Sesja</strong>, filtrem statusu albo polem <strong>Szukaj narzędzi</strong>.",
+      "Wybierz narzędzie, aby przeczytać, co robi i którzy agenci mogą go używać."
+    ]
+  },
+  "approve": {
+    "title": "Zatwierdź lub wyłącz połączone narzędzie",
+    "text": [
+      "Narzędzie z aplikacji połączonej dla zespołu, projektu lub organizacji czeka na przegląd, zanim jakikolwiek agent może je wywołać. Jeśli aplikacja później zmieni działanie narzędzia, ponownie czeka. Narzędzia wbudowane nie są tutaj przeglądane."
+    ],
+    "steps": [
+      "W rejestrze wybierz w filtrze statusu <strong>Oczekuje na przegląd</strong>.",
+      "Otwórz narzędzie, przeczytaj, co robi, i naciśnij <strong>Zatwierdź</strong> albo <strong>Wyłącz</strong>.",
+      "Aby zatwierdzić kilka naraz, zaznacz je na liście, naciśnij <strong>Przejrzyj zaznaczone narzędzia</strong>, a potem <strong>Zatwierdź zaznaczone</strong> albo <strong>Wyłącz zaznaczone</strong>."
+    ],
+    "after": [
+      "Zanim zatwierdzisz narzędzie, sprawdź, co robi. Niektóre mogą zmieniać lub usuwać dane. Żaden agent nie może wywołać wyłączonego narzędzia. Karta <strong>Manage</strong> aplikacji oferuje też przegląd jej nowych możliwości."
+    ]
+  },
+  "agents": {
+    "title": "Wybierz, którzy agenci dostają narzędzie",
+    "text": [
+      "Zatwierdzenie narzędzia nie zawsze daje je agentowi. Dalsze kroki zależą od tego, co strona narzędzia mówi pod <strong>Agent access</strong>."
+    ],
+    "items": [
+      "Jeśli narzędzie jest domyślnie wyłączone, włącz wiersz każdego agenta, który ma je mieć. Wyłączenie wiersza odbiera tylko to uprawnienie.",
+      "W przeciwnym razie wybierz narzędzie na stronie każdego agenta, wśród pozostałych jego narzędzi. Zobacz <agentAccess>Dawanie agentowi dostępu</agentAccess>."
+    ],
+    "after": [
+      "Strona aplikacji pokazuje, kto może z niej korzystać, pod <strong>Agents with access</strong>. Osobisty asystent zawsze ma wszystkie wbudowane narzędzia, do których się kwalifikuje."
+    ]
+  },
+  "overrides": {
+    "title": "Zobacz, co zespół ustawia dla siebie",
+    "text": [
+      "Otwórz <strong>Administracja</strong> → <strong>Zespoły</strong>, otwórz zespół i wybierz <strong>Nadpisania</strong>. Pokazuje wartości obowiązujące w zespole, w tym <strong>Połączone skrzynki</strong>, <strong>Dostęp do przeglądarki</strong> i <strong>Strona główna</strong>. Każdy wiersz otwiera stronę, na której zmienia się to ustawienie. Karta jest wypełniona tylko dla zespołu, w którym pracujesz. Zobacz <teams>Zespoły i Twoja organizacja</teams>."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Oczekuje na przegląd",
+        "meaning": "Narzędzie czeka na administratora. Żaden agent nie może go jeszcze wywołać."
+      },
+      {
+        "term": "Aktywna",
+        "meaning": "Narzędzie jest zatwierdzone albo dostarczane z Nessie. Agent, któremu je dano, może je wywołać."
+      },
+      {
+        "term": "Wyłączone",
+        "meaning": "Żaden agent nie może wywołać narzędzia."
+      },
+      {
+        "term": "Zablokowana",
+        "meaning": "Członkowie nie mogą sami połączyć aplikacji. Istniejące konta nadal działają."
+      },
+      {
+        "term": "Obowiązkowa",
+        "meaning": "Każda osoba, której dotyczy wymaganie, jest proszona o połączenie własnego konta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Połączenia firmy to to, do czego firma się zalogowała. Apps to katalog usług, które można połączyć.",
+      "Połączenia innego zespołu nie są pokazywane, dopóki się na niego nie przełączysz.",
+      "Wymaganie aplikacji nie łączy jej dla nikogo: każda osoba loguje się własnym kontem."
+    ]
+  }
+}

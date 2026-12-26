@@ -173,5 +173,30 @@
     "after": [
       "Yalnızca kişiler ile permission içiçinde sil dashboard gör this action. Deleting it permanently removes dashboard, its paylaşılan konuşma ve its scheduled updates."
     ]
+  },
+  "dataSources": {
+    "title": "Pano verisi nereden gelir",
+    "text": [
+      "Bir widget bir kaynaktan okur. Bir panonun kullanabileceği üç tür veri vardır."
+    ],
+    "items": [
+      "Projenin kendi biletleri. Dashboard Designer’a sorun; bağlantı ya da belirteç gerekmez.",
+      "HTTPS üzerinden okunan bağlı bir hizmet. Bir zamanlamaya göre yenilenebilir.",
+      "Sohbette eklediğiniz bir dosya. Bu sabit bir içe aktarmadır: dosyayı olduğu gibi gösterir ve yenilenmez."
+    ],
+    "after": [
+      "Bir widget’ı kendiniz eklerken seçilecek bir şey yoksa panel <strong>Henüz bağlı veri kaynağı yok</strong> yazar. Bir kaynak oluşturması için Dashboard Designer’dan isteyin ya da önce <connections>bir uygulama bağlamak</connections> için <strong>Apps ve bağlantıları aç</strong> seçeneğini seçin.",
+      "Bir pano bir sohbetin yanında açıkken, altındaki <strong>Kaynak notları</strong> görebileceğiniz her kaynağı listeler ve bunu <strong>HTTPS kaynağı</strong> ya da <strong>statik içe aktarma</strong> olarak işaretler."
+    ]
+  },
+  "rename": {
+    "title": "Bir panoyu yeniden adlandırın",
+    "steps": [
+      "Panoyu açın ve üstteki adına basın.",
+      "Yeni adı yazın ve Enter tuşuna basın. Escape tuşu eski adı korur. Telefon ve tablet uygulamalarında sağ üstteki menüden <strong>Panoyu yeniden adlandır</strong> seçeneğini seçin."
+    ],
+    "after": [
+      "Yeniden adlandırma, panoyu oluşturan kişi ile kuruluş sahipleri ve yöneticileri içindir. Arşivlenmiş bir projenin panoları yeniden adlandırılamaz."
+    ]
   }
 }

@@ -30,15 +30,44 @@
         "Jos haluat käyttää laskentataulukkoa luettelona, ​​jossa on kirjoitettuja sarakkeita, valitse <strong>Tee taulukko tästä</strong>. <tables>Tuo se taulukoihin</tables>, jotta voit käyttää sen viimeksi tallennetun version erillistä kopiota."
       ]
     },
+    "openFile": {
+      "title": "Avaa Dokumenteissa jo oleva tiedosto",
+      "text": [
+        "Tiedosto .xlsx, .csv tai .tsv voi olla Dokumenteissa tiedostona eikä spreadsheetinä, esimerkiksi keskustelusta tallennettuna. Voit lukea sen siellä ja muuttaa sen spreadsheetiksi, jotta voit muokata sitä."
+      ],
+      "steps": [
+        "Avaa tiedoston valikko tai avaa tiedosto.",
+        "Valitse <strong>Avaa spreadsheetinä</strong>. Nessie lukee tiedoston ja avaa uuden spreadsheetin samaan kansioon."
+      ],
+      "after": [
+        "Alkuperäinen tiedosto pysyy paikallaan muuttumattomana. Tämä eroaa tiedoston tuomisesta tietokoneeltasi, joka luo spreadsheetin heti. Valitaksesi tiedoston yhteen kansioon napsauta kansion tyhjää kohtaa hiiren oikealla painikkeella ja valitse <strong>Tiedostosta .xlsx, .csv tai .tsv</strong>.",
+        "Sinulla on oltava oikeus muokata kansiota. Vanhan .xls-tiedoston valinta on harmaana: tallenna se .xlsx-muodossa ja lataa se."
+      ]
+    },
     "edit": {
       "title": "Työskentele ruudukossa",
       "items": [
         "<strong>Kaavat ja muotoilu.</strong> Kaavat, lukumuodot, fontit, värit, reunat, lukitut rivit ja sarakkeet sekä useat taulukkovälilehdet samassa spreadsheetissä toimivat kaikki. <strong>Muotoilu</strong> näyttää tai piilottaa muotoilupalkin.",
         "<strong>Lajittelu.</strong> Valitse alue ja paina <strong>Lajittele…</strong>. Lajittele yhden tai useamman sarakkeen mukaan ja rastita <strong>Tiedoissa on otsikkorivi</strong> pitääksesi otsikot ylhäällä.",
-        "<strong>Suodatus.</strong> <strong>Suodata</strong> lisää suodattimen jokaiseen sarakkeeseen. Suodata valitsemiesi arvojen tai ehdon mukaan, kuten <strong>Suurempi kuin</strong> tai <strong>Teksti sisältää</strong>. Ruudukon yläpuolinen palkki listaa käytössä olevat suodattimet; <strong>Tyhjennä kaikki</strong> poistaa ne.",
+        "<strong>Suodata.</strong> <strong>Suodata</strong> lisää suodattimen jokaiseen sarakkeeseen. Suodata valitsemiesi arvojen mukaan tai ehdolla, kuten <strong>Suurempi kuin</strong> tai <strong>Teksti sisältää</strong>. Ruudukon yläpuolinen palkki luettelee käytössä olevat suodattimet; <strong>Tyhjennä kaikki</strong> poistaa ne. Kun arvot muuttuvat, <strong>Käytä uudelleen</strong> tarkistaa rivit suodattimia vasten uudelleen.",
         "<strong>Etsi ja korvaa.</strong> Hae tästä taulukosta, kaikista taulukoista tai alueelta, valinnoilla kirjainkoolla, kokonaisilla soluilla, kaavojen sisältä tai säännöllisillä lausekkeilla.",
         "<strong>Koko näyttö.</strong> Täyttää ikkunan ruudukolla.",
         "<strong>Puhelimella tai tabletilla.</strong> Sovelluksissa valitset solun napauttamalla ja muokkaat sitä napauttamalla uudelleen. Valitse alue vetämällä pyöreistä kahvoista tai koko rivi tai sarake napauttamalla otsikkoa. Kun kirjoitat kaavaa, solun napauttaminen lisää sen osoitteen. Muuta sarakkeen leveyttä valitsemalla sarake ja vetämällä sen otsikossa olevasta kahvasta."
+      ]
+    },
+    "formulas": {
+      "title": "Käytä kaavoja ja useita taulukoita",
+      "text": [
+        "Kirjoita kaava soluun tai ruudukon yläpuolella olevaan kaavariviin alkaen merkillä =. Se voi viitata soluihin muilla taulukoilla."
+      ],
+      "items": [
+        "<strong>Selaimessa.</strong> Alareunan välilehdet ovat taulukoita. Lisää taulukko plus-painikkeella ja nimeä välilehti uudelleen kaksoisnapsauttamalla sitä.",
+        "Napsauta välilehteä hiiren oikealla painikkeella tai paina sen nuolta siirtääksesi taulukkoa vasemmalle tai oikealle, nimetäksesi sen uudelleen, vaihtaaksesi sen väriä, monistaaksesi, piilottaaksesi tai poistaaksesi sen. Viimeistä näkyvää taulukkoa ei voi piilottaa tai poistaa.",
+        "Plus-painikkeen vieressä oleva taulukkoluettelo näyttää kaikki taulukot. Valitse siellä piilotettu taulukko, jotta se näkyy taas.",
+        "<strong>Sovelluksissa.</strong> Ruudukon alla oleva <strong>Taulukot</strong> sisältää: <strong>Lisää taulukko</strong>, <strong>Nimeä uudelleen…</strong>, <strong>Monista</strong>, <strong>Välilehden väri</strong>, <strong>Siirrä vasemmalle</strong>, <strong>Siirrä oikealle</strong>, <strong>Piilota</strong>, <strong>Näytä</strong> ja <strong>Poista</strong>."
+      ],
+      "after": [
+        "Sovellukset eivät laske kaavoja itse. Siellä kirjoittamasi kaava näkyy sellaisena kuin kirjoitit, kunnes Nessie lähettää tuloksen takaisin, joten offline-tilassa se pysyy sellaisena."
       ]
     },
     "together": {

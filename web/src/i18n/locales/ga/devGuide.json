@@ -8,7 +8,7 @@
     "items": [
       "In Dev, oscail Obair agus roghnaigh Sreafaí oibre. Tosaigh le teimpléad nó le canbhás bán. Tapáil céim lena cur in eagar. Sábháil an dréacht agus foilsigh leagan. Cuir plean an ticéid in eagar faoi spleáchais an ticéid.",
       "Oscail <strong>Dev</strong> sa phríomh-chliathán, faoi <strong>Projects</strong> (Tionscadail). Osclaíonn sé ar <strong>Work</strong> (Obair).",
-      "Tá trí leathanach i roghchlár Dev, <strong>Work</strong>, <strong>Machines</strong> (Meaisíní) agus <strong>Failing CI</strong> (CI ag teip), ansin <strong>Needs you</strong> (Ag fanacht leat) agus <strong>Tickets in progress</strong> (Ticéid ar siúl) le sraith amháin do gach ticéad. Ina dhiaidh sin, tá do sheisiúin T3 Code faoi <strong>T3 Sessions</strong>; brúigh air chun an liosta a oscailt nó a dhúnadh.",
+      "Tá sé ag roghchlár Dev sé leathanach, <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> agus <strong>Model preferences</strong>, agus ansin <strong>Needs you</strong> agus <strong>Tickets in progress</strong> le sraith amháin do gach ticéad. Tá do sheisiúin T3 Code faoi <strong>T3 Sessions</strong> ina ndiaidh; brúigh é chun an liosta a oscailt nó a dhúnadh.",
       "Ar ghuthán, osclaíonn Dev ar a roghchlár. Roghnaigh <strong>Work</strong> nó ticéad as.",
       "Osclaítear leathanach meaisín óna shraith ar <strong>Machines</strong>. Tá na cluaisíní <strong>Monitor</strong> (Monatóireacht), <strong>Computer sessions</strong> (Seisiúin ríomhaire) agus <strong>Availability</strong> (Infhaighteacht) air, agus <strong>Pause all work</strong> (Cuir an obair ar fad ar sos) ag a bharr. Taispeánann <strong>Monitor</strong> úsáid an phróiseálaí agus na grafaice le 60 soicind anuas i gcairt; sna haipeanna fóin agus táibléid, teagmhaigh leis an gcairt chun nóiméad ar leith a léamh."
     ]
@@ -89,7 +89,7 @@
       "<strong>Do ríomhairí:</strong> tagann do chuid oibre féin ar dtús. Ní ghlacann siad ticéid foirne ach nuair a thugann tú ar iasacht iad.",
       "<strong>Roinnte leat:</strong> ríomhairí daoine eile a bhféadfaidh tú a úsáid."
     ],
-    "columns": "Ciallaíonn deilbhín glas go bhfuil an ríomhaire ar líne. Taispeánann gach sraith cé mhéad <strong>Coding sessions</strong> atá ag rith as an méid a cheadaíonn an meaisín (<strong>4 of 6 in use</strong> (4 as 6 in úsáid)) agus, faoi sin, <strong>Taking work</strong> (Ag glacadh oibre) nó cén fáth nach bhfuil; an bhféadfaidh <strong>Builds</strong> (Tógálacha) rith; agus a <strong>Load</strong> (Ualach), LAP agus cuimhne. Léitear an t-ualach fad atá an leathanach oscailte; ciallaíonn <strong>No reading</strong> (Gan léamh) nár thuairiscigh an meaisín le 30 soicind anuas, go minic toisc é a bheith as líne. Roghnaigh <strong>Live load</strong> (Ualach beo) le haghaidh léamha beo gach meaisín.",
+    "columns": "Ciallaíonn deilbhín glas go bhfuil an ríomhaire ar líne. Taispeánann gach sraith cé mhéad <strong>Coding sessions</strong> atá ag rith as an líon a ligeann an ríomhaire (<strong>4 of 6 in use</strong>) agus, faoi sin, <strong>Taking work</strong> nó cén fáth nach bhfuil; an féidir <strong>Builds</strong> a rith; agus a <strong>Load</strong>, a CPU agus a chuimhne. Léitear Load agus an leathanach ar oscailte; ciallaíonn <strong>No reading</strong> nár tuairiscigh an ríomhaire le 30 soicind anuas, go minic mar go bhfuil sé as líne. Roghnaigh <strong>Live load</strong> le haghaidh léamhanna beo gach ríomhaire, nó <strong>Builds</strong> le haghaidh bhuildeanna na foirne.",
     "t3": "Liostaíonn an rannán <strong>T3 Code</strong> ag an mbun na ceangail T3 Code a úsáideann Dev, an bhfuil gach ceann <strong>Connected</strong> (Ceangailte), agus an ríomhaire a <strong>Runs on</strong> (Ritheann ar) sé.",
     "figure": {
       "alt": "Leathanach Machines i Dev: meaisíní foirne, do ríomhairí agus ríomhairí roinnte leat, gach ceann le seisiúin códaithe in úsáid, tógálacha agus ualach, ansin na ceangail T3 Code.",
@@ -156,7 +156,7 @@
   },
   "apps": {
     "title": "Dev sna haipeanna fóin",
-    "intro": "Sna haipeanna fóin, oscail <strong>More</strong> agus roghnaigh <strong>Dev</strong>. Osclaíonn sé ar a roghchlár (<strong>Work</strong>, <strong>Machines</strong> agus <strong>Failing CI</strong>, ansin ticéid a bhfuil tú de dhíth orthu agus ticéid ar siúl), agus is féidir leat tarraingt anuas ar aon scáileán chun é a léamh arís.",
+    "intro": "Sna haipeanna guthán, oscail <strong>More</strong> agus roghnaigh <strong>Dev</strong>. Osclaíonn sé ar a roghchlár (<strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> agus <strong>Model preferences</strong>, agus ansin na ticéid a theastaíonn uait iad agus na ticéid atá ar siúl), agus is féidir leat tarraingt síos ar aon scáileán chun é a léamh arís.",
     "items": [
       "<strong>Work</strong>: athraigh idir <strong>In progress</strong> agus <strong>Done</strong> agus oscail ticéad.",
       "Ticéad: léigh a chéim, a sheisiúin códaithe agus <strong>What happened</strong>, agus roghnaigh an t-ardán nó an meaisín faoi <strong>Where it runs</strong>. Nuair a bhíonn seisiún ag fanacht leat, brúigh <strong>Answer in T3 Code</strong>.",
@@ -279,7 +279,148 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Oscail <strong>Dev → DeepTest</strong> chun tuarascáil shamplach a léamh agus triail a bhaint as an tseiceáil aitheantais agus an comhaontú le sonraí samplacha.",
-    "access": "Ansin oscail <strong>Rochtain</strong> chun an comhaontú samplach agus stádas ionsamhlaithe do sheiceála aitheantais a fheiceáil. Taispeántar liosta na ndaoine nuair atá tionscadal slándála sa chluaisín seo."
+    "preview": "Oscail <strong>Dev → DeepTest</strong> chun an cód i stór a athbhreithniú le haghaidh laigí slándála. Sula ndéanann tú an chéad athbhreithniú, fíoraíonn tú do aitheantas agus sínítear comhaontú DeepTest ag d’eagraíocht.",
+    "access": "<deepTest>Rith athbhreithniú slándála ar stór</deepTest> míníonn gach céim, conas na torthaí a léamh agus cé a fheiceann iad."
+  },
+  "dashboard": {
+    "title": "Féach ar ualach ríomhaire agus ar chuótaí cuntais",
+    "steps": [
+      "Oscail <strong>Dev → Machines</strong> agus roghnaigh <strong>Live load</strong> do gach ríomhaire, nó oscail ríomhaire amháin agus roghnaigh <strong>Monitor</strong>.",
+      "Roghnaigh leagan amach: <strong>Gauges</strong>, <strong>Bars</strong> nó <strong>History</strong>. Cuimhnítear ar do roghasa ar an ngléas.",
+      "Léigh <strong>CPU</strong>, <strong>GPU</strong>, <strong>Cuimhne</strong>, <strong>Disk</strong> agus <strong>VRAM</strong>, leis an stair 60 soicind dheireanacha. Liostálann <strong>Top processes</strong> an rud atá ag úsáid an ríomhaire, agus tá an tábla iomlán ar leathanach an ríomhaire féin.",
+      "Léigh <strong>Account quotas</strong> le haghaidh theorainneacha síntiúis na n-aipeanna códaithe a bhfuil logáilte isteach orthu ar do ríomhairí, lena n-áirítear Claude Code, Codex, Kimi, suíomh Grok, Grok Build, Cursor, Antigravity agus OpenCode Go. Taispeántar an liúntas seachtaine ar dtús, agus an t-am a athshocraíonn sé."
+    ],
+    "terms": [
+      {
+        "term": "Live",
+        "meaning": "Tá léamhanna ag teacht isteach."
+      },
+      {
+        "term": "Ag nascadh…",
+        "meaning": "Tá Nessie ag oscailt na léamhanna."
+      },
+      {
+        "term": "Gan freagra",
+        "meaning": "Níl an ríomhaire ag freagairt."
+      },
+      {
+        "term": "Ag fanacht le léamhanna córais",
+        "meaning": "Tá an ríomhaire nasctha ach níl léamhanna curtha aige fós."
+      },
+      {
+        "term": "An léamh is déanaí",
+        "meaning": "Tá na huimhreacha sean. Is iad na cinn ón tuarascáil dheireanach a fuarthas."
+      },
+      {
+        "term": "Níorbh fhéidir léamhanna a lódáil",
+        "meaning": "Níorbh fhéidir le Nessie na léamhanna a fháil."
+      }
+    ],
+    "after": [
+      "Ní fheiceann ach an duine a nasc ríomhaire a chuótaí cuntais. Taispeántar cuntas a bhfuil logáilte isteach air ar roinnt ríomhairí uair amháin agus ní chuirtear le chéile iad. Bailítear léamhanna ach amháin fad is atá duine ag féachaint orthu. Le haghaidh teorainneacha suíomh Grok, oscail an aip SysMon ar an ríomhaire sin agus logáil isteach i Grok."
+    ]
+  },
+  "buildStates": {
+    "title": "Léigh cad atá tógáil ag déanamh",
+    "text": [
+      "Taispeánann gach tógáil <strong>Elapsed</strong>, <strong>Reserved</strong>, <strong>Steps</strong> agus <strong>Last activity</strong>, le ceann de na focail seo. Osclaíonn <strong>Ask your assistant</strong> comhrá le do Chúntóir Pearsanta faoin tógáil agus fágann sé ag rith í."
+    ],
+    "terms": [
+      {
+        "term": "Ag fanacht",
+        "meaning": "Níor thosaigh an tógáil."
+      },
+      {
+        "term": "Ní féidir tosú",
+        "meaning": "Is buan gach bac a tuairiscíodh dó, mar sin ní chabhróidh fanacht."
+      },
+      {
+        "term": "Ag rith",
+        "meaning": "Tá an tógáil ag obair."
+      },
+      {
+        "term": "Ciúin",
+        "meaning": "Tá an tógáil ag rith agus níor phriont sí aon rud le tamall."
+      },
+      {
+        "term": "Cosúil le stopadh",
+        "meaning": "Ní thuairiscíonn Builderella aon aschur, agus le nóiméad ar a laghad níor athraigh an próiseálaí agus an chuimhne ach beagán."
+      },
+      {
+        "term": "Úsáid anaithnid",
+        "meaning": "Níl léamh ar fáil de mhéid an úsáide atá ag an tógáil."
+      },
+      {
+        "term": "Thar a sciar",
+        "meaning": "Tá an tógáil ag úsáid níos mó ná mar a chuir sí in áirithe. Is treoirlínte iad teorainneacha, agus mar sin is féidir le tógálacha é seo a dhéanamh."
+      },
+      {
+        "term": "Gan tuarascáil",
+        "meaning": "Stop an ríomhaire a rith í ag tuairisciú. Is féidir go bhfuil an tógáil fós ag rith."
+      },
+      {
+        "term": "Ag stopadh",
+        "meaning": "Tá Nessie ag fanacht le Builderella glanadh a dhearbhú agus na hacmhainní a bhí ag an tógáil a scaoileadh."
+      },
+      {
+        "term": "Stoptha",
+        "meaning": "Stopadh an tógáil."
+      },
+      {
+        "term": "Críochnaithe",
+        "meaning": "Tá an tógáil críochnaithe."
+      },
+      {
+        "term": "Glanadh á sheiceáil",
+        "meaning": "Tá an tógáil críochnaithe agus tá a glanadh á sheiceáil."
+      }
+    ]
+  },
+  "stopBuild": {
+    "title": "Stop tógáil nó fág tógáil roinnte",
+    "text": [
+      "Ní thaispeántar na cnaipí ach nuair a bhíonn smacht agat ar an tógáil."
+    ],
+    "steps": [
+      "Oscail an tógáil.",
+      "Roghnaigh <strong>Stop build</strong> le haghaidh tógála atá ag rith, <strong>Remove from queue</strong> le haghaidh ceann atá ag fanacht, nó <strong>Leave shared build</strong> le haghaidh ceann a bhfuil daoine eile ag fanacht air freisin.",
+      "Léigh an deimhniú. Le haghaidh tógála a thosaigh, cuir tic le <strong>Tuigim go bhféadfadh obair a bheith fós ar siúl.</strong>",
+      "Deimhnigh, nó roghnaigh <strong>Keep running</strong> má athraíonn tú d’intinn."
+    ],
+    "after": [
+      "Fanann acmhainní in áirithe go dtí go ndearbhaítear an glanadh. Féadfaidh fágáil tógála roinnte ligean dó rith ar aghaidh: is féidir le daoine eile úsáid a bhaint as fós, agus ní stopann Builderella é ach amháin má bhí tusa an duine deireanach. Mura ndeir Nessie nach bhfuil an stop deimhnithe, seiceáil Builderella sula dtriailfidh tú arís."
+    ]
+  },
+  "failingCi": {
+    "title": "Lean seiceálacha a theip ar do stórtha",
+    "text": [
+      "Liostálann <strong>Failing CI</strong> na hiarratais chomhcheangailte a bhfuil seiceálacha briste orthu sna stórtha a roghnaíonn tú. Léann sé iad trí nasc GitHub na foirne, ní trí do ríomhairí."
+    ],
+    "steps": [
+      "Oscail <strong>Dev → Failing CI</strong>. Mura bhfuil GitHub nasctha, roghnaigh <strong>Manage GitHub connection</strong>.",
+      "Roghnaigh <strong>Choose repositories</strong>, aimsigh gach ceann acu le <strong>Search GitHub repositories</strong>, roghnaigh é agus roghnaigh <strong>Done</strong>. Ní seiceáiltear ach na stórtha roghnaithe.",
+      "Socraigh <strong>Pull requests per repository</strong> (3 chun tosú, ó 1 go 20).",
+      "Roghnaigh <strong>Sort by</strong>: <strong>Recently updated first</strong>, <strong>Oldest updates first</strong> nó <strong>Repository name</strong>.",
+      "Roghnaigh <strong>Athnuaigh</strong> chun na seiceálacha a léamh arís."
+    ],
+    "after": [
+      "Sábhálfar rogha na stórtha, an teorainn agus an t-ord sórtála ar an ngléas a úsáideann tú. Mura bhféadfaí roinnt torthaí a léamh, deir an leathanach go bhféadfadh an liosta a bheith neamhiomlán agus ní thuairiscíonn sé mar rathúil iad."
+    ]
+  },
+  "t3Permissions": {
+    "title": "Ceadaigh do T3 rith ar ríomhaire, agus stair T3 a allmhairiú",
+    "text": [
+      "Tá na céimeanna seo do ríomhairí Windows, ó chluaisín <strong>Sessions</strong> an ríomhaire. Tagann na hiarratais ó Nessie Computer ar an meaisín sin, agus mar sin ní liostáiltear aon rud go dtairgeann sé ceann."
+    ],
+    "steps": [
+      "Oscail an ríomhaire, roghnaigh <strong>Sessions</strong> agus roghnaigh <strong>T3 execution permission</strong>.",
+      "Faoi <strong>Lig do T3 rith ar an ríomhaire seo</strong>, roghnaigh <strong>Review request</strong> ar iarratas atá ar fáil.",
+      "Deimhnigh an t-iarratas sa dialóg chosanta Nessie Computer ar an ríomhaire, agus athnuaigh an leathanach ansin.",
+      "Cuir isteach an cód logála isteach agus roghnaigh <strong>Approve for this team</strong>. Maireann an cead suas le 24 uair an chloig. Cuireann <strong>Revoke permission</strong> deireadh leis, ach ní chuireann sé an obair a rith cheana ar ais.",
+      "Chun seisiúin T3 a bhí ann roimhe a thabhairt chugat, roghnaíonn úinéir an ríomhaire <strong>Import T3 history</strong>, ansin <strong>Request permission</strong> le haghaidh foinse a thairgeann an ríomhaire, ansin <strong>Review permission</strong> agus ceadaíonn sé leis an cód logála isteach. Ina dhiaidh sin, seol an iarratas <strong>Import retained T3 history</strong> agus deimhnigh é i Nessie Computer."
+    ],
+    "after": [
+      "Mura ndeir an leathanach nach bhfuil iarratas reatha ar fáil, oscail Nessie Computer ar an ríomhaire agus seiceáil go bhfuil a sheirbhís chosanta nasctha. Mura ndeir sé nár thairg an ríomhaire foinse stair T3 choinnithe, níl aon stair le hallmhairiú. Ní scrios cead allmhairithe a chúlghairm stair a cóipeáladh cheana."
+    ]
   }
 }

@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Sledování přijatých faktur a toho, co dlužíte",
+    "text": [
+      "Držte své dodavatele a jejich faktury na jednom místě, vidíte, co je splatné, a zaznamenávejte, co bylo zaplaceno. Nessie platby eviduje; peníze neposílá."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "text": [
+      "Otevřete <strong>Finance</strong> › <strong>Dodavatelé a přijaté faktury</strong>. Stránka má nadpis <strong>Dodavatelé</strong> a karty <strong>Dodavatelé</strong> a <strong>Faktury</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "text": [
+      "Přidávání dodavatelů a zaznamenávání faktur vyžaduje roli <strong>Účetní</strong>. Chcete-li zaznamenat platbu, potřebujete účet v měně faktury: viz <financeCash>pokladní kniha</financeCash>. Pokud má váš tým více podniků, vidíte výchozí podnik."
+    ]
+  },
+  "suppliers": {
+    "title": "Přidání dodavatele",
+    "steps": [
+      "Na kartě <strong>Dodavatelé</strong> zvolte <strong>Přidat dodavatele</strong>.",
+      "Zadejte <strong>Název</strong> a případně <strong>Reference</strong>. Výraznou referenci použijte, když se dodavatelé jmenují stejně a potřebujete je rozlišit.",
+      "Zvolte <strong>Přidat dodavatele</strong>. Pokud už existuje, zvolte <strong>Otevřít stávajícího dodavatele</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Zaznamenání faktury",
+    "steps": [
+      "Otevřete dodavatele.",
+      "Pod <strong>Uložit fakturu</strong> zadejte <strong>Reference</strong>, která je u daného dodavatele jedinečná, <strong>Datum vystavení</strong>, <strong>Datum splatnosti</strong>, <strong>Měna</strong> a <strong>Částka</strong>.",
+      "Chcete-li k faktuře přiložit originál, vyberte <strong>Zdrojový doklad</strong>: doklad, který ještě zaznamenaný není, se stejnou částkou a měnou a s tímto dodavatelem nebo bez něj.",
+      "Zvolte <strong>Uložit fakturu</strong>. Faktura se objeví se svou zbývající částkou. Otevřením zdrojového dokladu stáhnete originál."
+    ]
+  },
+  "payments": {
+    "title": "Zaznamenání platby nebo dobropisu dodavatele",
+    "steps": [
+      "Otevřete fakturu a zvolte <strong>Zaznamenat provedenou platbu</strong>.",
+      "Pod <strong>Zdroj platby</strong> zvolte <strong>Zaznamenat nový odpis</strong> a zadejte referenci, datum, účet a částku. Tím se odchozí peníze přidají do pokladní knihy. Nebo zvolte <strong>Připojit zaznamenaný odpis</strong> a potom <strong>Najít odpis</strong>, pokud platba už tam je.",
+      "Uložte ji. Zbývající částka se sníží. Můžete platit po částech.",
+      "Pokud vám dodavatel poskytl slevu nebo kredit, zvolte <strong>Zaznamenat dobropis dodavatele</strong> a zadejte referenci, datum a částku až do výše zbývající částky."
+    ],
+    "after": [
+      "Chcete-li opravit platbu zaznamenanou zde, nejprve odeberte shodu s bankou z jejího peněžního pohybu, potom v <strong>Historie faktury</strong> zvolte <strong>Stornovat záznam o platbě</strong> a uveďte <strong>Důvod storna</strong> a datum v otevřeném období. Účet nesmí být archivovaný. <strong>Stornovat dodavatelský dobropis</strong> opraví dobropis.",
+      "<strong>Odpojit platbu</strong> odebere připojený odpis z faktury. Zbývající částka se vrátí a peněžní pohyb zůstane. <strong>Otevřít peněžní pohyb</strong> vás tam přenese."
+    ]
+  },
+  "void": {
+    "title": "Zrušení faktury",
+    "steps": [
+      "Nejprve stornujte nebo odpojte každou platbu a stornujte každý dobropis u faktury.",
+      "Zvolte <strong>Stornovat přijatou fakturu</strong>, zadejte <strong>Důvod storna</strong> a <strong>Datum</strong> a potvrďte."
+    ],
+    "after": [
+      "Faktura, její zdrojový doklad a historie zůstávají v evidenci."
+    ]
+  },
+  "unpaid": {
+    "title": "Zjištění, co je splatné",
+    "steps": [
+      "Otevřete kartu <strong>Faktury</strong>. <strong>Neuhrazené faktury</strong> jsou seřazeny podle data splatnosti.",
+      "Filtrujte podle <strong>Datum splatnosti</strong> pomocí <strong>Od</strong> a <strong>Do</strong>. <strong>Zbývá uhradit</strong> ukáže součet za každou měnu v daném období.",
+      "Vyberte fakturu a otevřete ji."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Zbývá uhradit",
+        "meaning": "Co z faktury ještě zbývá zaplatit."
+      },
+      {
+        "term": "Dobropis dodavatele",
+        "meaning": "Částka, kterou dodavatel odečítá z toho, co dlužíte."
+      },
+      {
+        "term": "Zaznamenaný odpis",
+        "meaning": "Peníze odchozí, které už jsou v pokladní knize."
+      },
+      {
+        "term": "Zdrojový doklad",
+        "meaning": "Uložený originál dokladu k faktuře."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Když program nebo agent žádá o změnu dodavatele nebo faktury, schválí ji člověk: viz <financeAgents>Xero, agenti a schválení</financeAgents>."
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Cad a dhéanfaidh tú",
+    "text": [
+      "Nascfaidh tú Claude le Nessie, roghnóidh tú cad is féidir leis a dhéanamh, fiafróidh tú de cé na tionscadail atá ag d’fhoireann, agus iarrfaidh tú air ticéad amháin a chruthú. Gheobhaidh tú freisin cá ndícheanglaítear é."
+    ],
+    "items": [
+      "Cuntas Nessie i bhfoireann a bhfuil tionscadal amháin ar a laghad aici a bhfuil cead agat a bhord a athrú. Mura bhfuil aon cheann agat, déan <project>do chéad tionscadal</project> ar dtús.",
+      "Cuntas Claude a ligeann duit connector a chur leis. Ar phlean Team nó Enterprise cuireann Úinéir leis do gach duine; féach <claude>Claude a nascadh</claude>.",
+      "Eagraíocht a cheadaíonn cláir nasctha. Is féidir lena riarthóirí <organisation>an rud seo a mhúchadh</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Cuir Nessie le Claude",
+    "steps": [
+      "I Claude ar an ngréasán nó in Claude Desktop, oscail Saincheap › Connectors, roghnaigh Cuir leis agus roghnaigh an rogha connector gréasáin saincheaptha. Taispeánann Claude foirm don connector nua.",
+      "Tabhair Nessie mar ainm air, cuir isteach an seoladh atá thíos na gcéimeanna seo mar URL, agus roghnaigh Lean ar aghaidh. Taispeánann Claude na socruithe a fuair sé.",
+      "Roghnaigh Sínigh isteach anois agus Clárú go huathoibríoch don chliant OAuth, agus críochnaigh an connector a chur leis. Osclaíonn do bhrabhsálaí Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Ceadaigh an nasc in Nessie",
+    "steps": [
+      "Má fheiceann tú Nessie ag iarraidh cá háit le hathbhreithniú a dhéanamh ar an nasc, roghnaigh <strong>Lean ar aghaidh sa bhrabhsálaí</strong>, agus sínigh isteach más iarrtar.",
+      "Má fheiceann tú <strong>Cén fhoireann ar mian leat nascadh léi?</strong>, roghnaigh an fhoireann a bhfuil do thionscadal inti. Osclaítear an fhuinneog <strong>Nasc clár</strong>.",
+      "Seiceáil an cuntas, an fhoireann agus an seoladh a fhillfidh tú air, agus go bhfuil <strong>Léigh boird</strong> agus <strong>Athraigh boird</strong> sna ceadanna. Fág na roghanna eile mar atá.",
+      "Roghnaigh <strong>Ceadaigh</strong>. Téann tú ar ais go Claude, a bhfuil Nessie mar connector aige anois."
+    ],
+    "after": [
+      "Ceadaigh nasc ach amháin nuair a thosaigh tú féin é díreach. Ansin is féidir le Claude sa fhoireann seo an rud is féidir le do chuntas féin a dhéanamh, laistigh de na ceadanna ar an scáileán sin."
+    ]
+  },
+  "ask": {
+    "title": "3. Fiafraigh faoi obair do fhoirne",
+    "steps": [
+      "Tosaigh comhrá nua i Claude agus seol “List my Nessie projects”. Má fhiafraíonn Claude cead sula n-úsáideann sé uirlis, ceadaigh é. Luann an freagra na tionscadail a fheiceann tú sa fhoireann sin."
+    ]
+  },
+  "change": {
+    "title": "4. Iarr ar Claude ticéad a chruthú",
+    "steps": [
+      "Sa chomhrá céanna, seol “Create a ticket called Book the window cleaner in the Shop refit project”, agus úsáid ainm ceann de do thionscadail féin. Deir Claude cén ticéad a chruthaigh sé.",
+      "In Nessie, oscail bord an tionscadail sin. Tá an ticéad nua ann, agus feiceann do fhoireann é mar aon ticéad eile."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Faigh cá ndícheanglaítear é",
+    "steps": [
+      "In Nessie, oscail roghchlár an chuntais, roghnaigh <strong>Do shocruithe</strong> › <strong>Slándáil</strong> agus roghnaigh <strong>Nessie MCP</strong>. Tá an liosta faoi cheannteideal <strong>Cláir sínithe isteach mar tú féin</strong>.",
+      "Faigh Claude sa liosta. Má bhrúnn tú <strong>Cúlghair</strong> ar a líne, cuireann sé deireadh lena rochtain láithreach, gan iarraidh arís, mar sin brúigh é ach amháin nuair is mian leat dícheangal."
+    ]
+  },
+  "check": {
+    "title": "Seiceáil go n-oibreoidh sé",
+    "text": [
+      "Tá an ticéad ar bhord an tionscadail, agus feictear Claude faoi <strong>Cláir sínithe isteach mar tú féin</strong> mar <strong>Gníomhach</strong>.",
+      "Má deir Nessie <strong>Tá an iarratas nasctha seo imithe in éag nó freagraíodh cheana é.</strong>, bhí an scáileán formheasa ag fanacht níos mó ná deich nóiméad nó úsáideadh cheana é. Tosaigh arís ó Claude. Má deir Claude go bhfuil cead ar iarraidh, cúlghair an nasc, nasc arís agus marcáil an cead sin. Féach <trouble>mura n-oibríonn rud éigin</trouble>."
+    ]
+  },
+  "next": {
+    "title": "Cad é seo a leanas",
+    "items": [
+      "Féach <can>cad is féidir le haip nasctha a dhéanamh</can>.",
+      "Nasc <chatgpt>ChatGPT</chatgpt> ina ionad, nó chomh maith leis.",
+      "<teams>Cuir foireann eile leis</teams> don nasc."
+    ]
+  }
+}

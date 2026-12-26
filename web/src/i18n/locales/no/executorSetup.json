@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Kommandolinjen fra kildekoden",
     "heading": "macOS",
-    "body": "Krever Apple silicon og macOS 15 eller nyere. Åpne DMG-filen, dra Nessie Computer til Programmer og åpne appen. Tillat bakgrunnshjelperen i Systeminnstillinger når du blir bedt om det."
+    "body": "Krever Apple-brikke og macOS 15 eller nyere. Åpne DMG-filen, dra Nessie Computer til Programmer, og åpne den. Tillat bakgrunnshjelperen i Systeminnstillinger når du blir bedt om det. Appen støtter ikke Intel-Mac-er. På en Intel-Mac med macOS 12 eller nyere kan du bygge kommandolinjeverktøyet fra kildekoden med lenken nedenfor; arbeid som krever en sandkasse-virtuell maskin må kjøres på en annen datamaskin."
   },
   "windows": {
     "heading": "Nessie Computer for Windows",
@@ -27,7 +27,7 @@
       "Skriv inn koden og velg <strong>Fortsett</strong>. Kontroller datamaskinnavnet og det valgte teamet, og velg deretter <strong>Koble til</strong>. Koden fungerer én gang og utløper etter ti minutter. Hvis den utløper, velger du <strong>Hent en ny kode</strong> i Nessie Computer.",
       "La Nessie Computer være åpen og maskinen være våken mens Nessie tester tilkoblingen. Når du ser <strong>Datamaskin tilkoblet</strong>, går du gjennom mappene og programmene som vises."
     ],
-    "desktop": "I Nessie Desktop på Windows eller Linux velger du <strong>Koble til denne datamaskinen</strong> hvis installasjonsfanen tilbyr det, for å koble til maskinen du bruker."
+    "desktop": "I Nessie Desktop på Windows, hvis installasjonsfanen tilbyr <strong>Koble til denne datamaskinen</strong>, velger du det for å koble til maskinen du bruker."
   },
   "startupHeading": "Oppstart, status og oppdateringer",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problem",
         "meaning": "Åpne Nessie Computer på den berørte maskinen og les meldingen for teamet. Hvis en lokal innstillingsendring mislyktes, bruker du <strong>Prøv igjen</strong> når du blir spurt."
+      },
+      {
+        "term": "Avslutter",
+        "meaning": "Den avslutter arbeidet den har, og tar ikke imot noe nytt."
+      },
+      {
+        "term": "Ikke ferdig",
+        "meaning": "Nessie Computer på den har ikke tatt kontakt siden den ble lagt til. Hold appen åpen der; denne siden oppdateres av seg selv."
       }
     ],
     "after": [
       "Hvis du legger til et team som allerede er koblet til, åpner Nessie Computer den eksisterende tilkoblingen og beholder tillatelsene. Hvis du avbryter sammenkoblingen mens du er frakoblet, kan du lukke dialogen. Avbrytelsen fullføres når tilkoblingen kommer tilbake."
     ]
   },
-  "startup": "På Mac og Windows bruker du <strong>Innstillinger</strong> › <strong>Åpne Nessie Computer når jeg logger inn</strong> hvis du vil at den skal starte ved innlogging. <strong>Start et team på nytt hvis det stopper</strong> starter en avbrutt tilkobling på nytt. Et team du setter på pause, forblir satt på pause til du fortsetter det."
+  "startup": "På Mac og Windows bruker du <strong>Innstillinger</strong> › <strong>Åpne Nessie Computer når jeg logger inn</strong> hvis du vil at den skal starte ved innlogging. <strong>Start et team på nytt hvis det stopper</strong> starter en avbrutt tilkobling på nytt. Et team du setter på pause, forblir satt på pause til du fortsetter det.",
+  "share": {
+    "title": "Del en datamaskin mens du kobler den til",
+    "text": [
+      "Etter <strong>Datamaskin tilkoblet</strong> velger du <strong>Fortsett</strong>. Neste steg spør om du vil dele datamaskinen med teamet ditt. Så langt er det bare du som kan bruke den."
+    ],
+    "steps": [
+      "For at hele teamet skal kunne bruke den, slår du på <strong>Alle i</strong> etterfulgt av teamets navn.",
+      "Eller legg til personene som skal bruke den, under <strong>Eller nevn personer</strong>. Hver av dem får <strong>Kan bruke</strong>.",
+      "Velg <strong>Lagre og velg agenter</strong>. Nessie lagrer delingen og åpner datamaskinens fane <strong>Agenter</strong>, der du velger hvilke agenter som kan bruke den.",
+      "For å beholde den for deg selv, velger du <strong>Bare meg foreløpig</strong>. Datamaskinens side åpnes."
+    ],
+    "after": [
+      "Du kan endre dette senere på datamaskinens fane <strong>Personer</strong>. Hvis delingen ikke kan lagres, sier steget fra det, og du kan prøve igjen eller dele den senere fra datamaskinens side."
+    ]
+  }
 }

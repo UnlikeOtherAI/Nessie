@@ -3,7 +3,7 @@
     "title": "Kto môže vidieť fakturáciu",
     "text": [
       "Otvorte <strong>Správa</strong> → <strong>Kredity a fakturácia</strong> alebo postupujte podľa odkazu na fakturáciu v upozornení či oznámení o prístupe.",
-      "Vlastníci a správcovia organizácie môžu vidieť účet, kredity, predplatné a históriu platieb všetkých tímov v organizácii. Ak spravujete iba tím, prepnite na tento tím a otvorte <strong>Kredity a fakturácia</strong>, kde uvidíte jeho <strong>Využitie tímu</strong>. Zdieľaný zostatok a platby môžu vidieť iba správcovia fakturácie organizácie."
+      "Vlastníci a správcovia organizácie môžu vidieť účet, kredity, predplatné a históriu platieb pre všetky tímy v organizácii. Ak spravujete iba tím, prepnite na ten tím a otvorte <strong>Kredity a fakturácia</strong>, aby ste videli jeho <strong>Využitie tímu</strong>. Vlastníci a správcovia organizácie sú správcami fakturácie organizácie: iba oni môžu vidieť spoločný zostatok alebo platiť."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Ak používate verziu Nessie z Obchodu s aplikáciami, platby uskutočnite otvorením svojho tímu vo webovom prehliadači."
     ]
   },
+  "trial": {
+    "title": "Použite bezplatnú skúšobnú verziu",
+    "text": [
+      "Nová organizácia začína bezplatnou skúšobnou verziou pre osobu, ktorá ju vytvorila. Skúšobná verzia pokrýva iba jej miesto: platená práca, napríklad AI a cloudové prehliadače, stále potrebuje kredity.",
+      "Pripomienka v <strong>Upozorneniach</strong> uvedie deň, keď skúšobná verzia skončí, a ponúka <strong>Nastavenie fakturácie</strong>. Vidia ju iba ľudia, ktorí spravujú fakturáciu. Môžu ju zavrieť a na ďalší deň sa znova objaví."
+    ],
+    "items": [
+      "Pozvanie ktorejkoľvek osoby počas skúšobnej verzie ukončí bezplatné obdobie. Kým pozvánka bude fungovať, treba zaplatiť za každé súčasné miesto a nové miesto. Pýta sa vás pri odoslaní pozvánky, nie pri jej prijatí.",
+      "Keď skúšobná verzia skončí bez platby, namiesto stránok vášho tímu sa zobrazí oznámenie. Správcovia fakturácie z neho môžu nastaviť fakturáciu; ostatným sa odporučí opýtať sa vlastníka alebo správcu organizácie. Práca tímu sa uloží.",
+      "Bezplatné dni sa neskôr nepoplatia."
+    ]
+  },
   "seats": {
     "title": "Miesta a pozvánky",
     "text": [
       "Požiadavky na miesta závisia od vášho plánu. Pri pláne s pevným počtom miest môže pozvánka vyžadovať dostupné miesto. Ak Nessie oznámi, že žiadne nie sú, zrušte nepoužitú pozvánku alebo kontaktujte podporu a požiadajte o ďalšie miesta.",
-      "Ak odoslanie alebo opätovné odoslanie vyžaduje platbu, postupujte podľa ďalšieho kroku zobrazeného v pozvánke. Vlastník alebo správca organizácie môže otvoriť <strong>Kredity a fakturácia</strong>, dokončiť platbu, vrátiť sa a pozvánku znova odoslať."
+      "Ak odoslanie alebo opätovné odoslanie vyžaduje platbu, postupujte podľa ďalšieho kroku zobrazeného v pozvánke. Vlastník alebo správca organizácie môže otvoriť <strong>Kredity a fakturácia</strong>, dokončiť platbu, vrátiť sa a pozvánku znova odoslať.",
+      "To, či zvolíte počet miest, závisí od plánu. <strong>Miesta na nákup</strong> sa zobrazia iba pri pláne s pevným počtom miest. Fakturačné obdobie uvádza miesta ako <strong>Pevné miesta</strong> alebo <strong>Automatické miesta</strong> a ukazuje, koľko sa uplatnilo v každej časti mesiaca. <guests>Hosť</guests> používa platené miesto ako každý člen."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Keď sa kredity minú, práca, ktorá ich potrebuje, sa pozastaví. Ak sa ponúka možnosť <strong>Požiadať o kredity</strong>, použite ju na upozornenie správcu fakturácie alebo kontaktujte správcu tímu. Keď budú kredity dostupné, akciu zopakujte sami."
     ]
   },
+  "usage": {
+    "title": "Pozrite si, čo bolo účtované a použité",
+    "text": [
+      "<strong>Kredity a fakturácia</strong> zobrazuje iné veci ľuďom, ktorí spravujú fakturáciu organizácie, a správcom tímu."
+    ],
+    "items": [
+      "Vlastníci a správcovia organizácie vidia <strong>Doteraz účtované</strong> s jeho položkami a <strong>Zostatok kreditov</strong> s akoukoľvek sumou vyhradenou pre prácu, ktorá stále beží. Každé číslo uvádza, kedy bolo zaznamenané.",
+      "Ak chcete vidieť jeden mesiac podrobne, stlačte <strong>Zobraziť fakturačné obdobia</strong> a potom <strong>Zobraziť cyklus</strong>. Zobrazia sa riadky predplatného, <strong>Poplatky za použitie</strong> s kreditmi, ktoré každý spotreboval, počiatočný a konečný zostatok a všetky dokumenty, vrátane <strong>Rozpisu použitia</strong>, keď je k dispozícii.",
+      "Vlastníci a správcovia tímu, ktorí nespravujú fakturáciu organizácie, vidia stránku s nadpisom <strong>Využitie tímu</strong> pre tím, v ktorom sú, s <strong>Zaznamenaná aktivita</strong>, <strong>Zaznamenané využitie kreditov</strong> podľa zdroja a <strong>Uchovaná história kreditov tímu</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Kreditové rozpočty",
     "text": [
-      "Kreditové rozpočty nikdy nezastavia platenú prácu; zastaví ju len vyčerpanie kreditov. Cieľ kreditov nastavený pre jeden beh alebo ako predvolený pre agenta je odporúčanie: agent sa ho snaží dodržať a prácu aj tak dokončí.",
-      "Vlastníci, administrátori a správcovia fakturácie vidia každý rozpočet a jeho čerpanie v časti <strong>Správa</strong> → <strong>Prevádzkové využitie</strong>. Ak starší rozpočet uvádza, že pri svojom limite zastavuje platenú prácu, vyberte v jeho riadku iné pravidlo alebo stlačte <strong>Odstrániť</strong>."
+      "Rozpočty kreditov nikdy nezastavia platenú prácu; zastaví ju iba minutie kreditov. Agent môže mať pre každý beh predvolený cieľ kreditov. Je to odporúčanie: agent sa snaží zostať v ňom a aj tak prácu dokončí. Webová aplikácia pre to nemá pole, takže to nastavte tak, že požiadate svojho Osobného asistenta, alebo použite pripojenú aplikáciu, ktorá smie agentov meniť.",
+      "Vlastníci, správcovia a správcovia fakturácie vidia každý rozpočet a to, čo minul, v <strong>Admin</strong> → <strong>Využitie prevádzky</strong>, na stránke s nadpisom <strong>Využitie a limity</strong>. Ak starší rozpočet uvádza, že zastaví platenú prácu pri svojom strope, správca fakturácie môže vo svojom riadku vybrať <strong>Dediť</strong> alebo <strong>Bez limitu na tejto úrovni</strong>, prípadne stlačiť <strong>Odstrániť</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Obmedzte uložené súbory",
+    "text": [
+      "Uložené súbory majú vlastný limit miesta, oddelený od kreditov. Nastavujú ho vlastníci a správcovia organizácie."
+    ],
+    "steps": [
+      "Prepnite na tím, ktorý chcete, potom otvorte <strong>Admin</strong> → <strong>Využitie prevádzky</strong> a nájdite <strong>Kvóty úložiska</strong>.",
+      "Každý riadok ukazuje, koľko je uložené: pre organizáciu, pre vybraný tím a pre každý projekt tohto tímu.",
+      "Vedľa riadka napíšte limit v GB a opustite pole. Uloží sa samo. Nechajte ho prázdne pre neobmedzený limit."
+    ],
+    "after": [
+      "Pre každý nový súbor platí jeden limit: tímový, ak ho tím má, inak projektový, inak limit organizácie. Súbor, ktorý by prekročil tento limit miesta, sa odmietne. Rozpočty kreditov limity úložiska nemenia."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Ak sa ponuka zmení, stlačte <strong>Skontrolovať aktualizované možnosti</strong> a vyberte znova. Ak sa automatické dobíjanie zastaví, skontrolujte platobnú metódu a fakturačné upozornenie, kde nájdete ďalší krok."
     ]
   },
+  "addOns": {
+    "title": "Spravujte predplatné a doplnky",
+    "text": [
+      "Keď sa v časti <strong>Kredity a fakturácia</strong> zobrazí <strong>Predplatné a doplnky</strong>, vlastníci a správcovia organizácie môžu skontrolovať dostupné ponuky a aktuálne predplatné. Ak sa rozhodnete doplnok zrušiť, skontrolujte <strong>Končí</strong> a potom stlačte <strong>Potvrdiť zrušenie</strong>."
+    ]
+  },
   "history": {
     "title": "Skontrolujte fakturačné obdobie alebo stiahnite faktúru",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Ak sa história stále zosúlaďuje, stlačte <strong>Obnoviť históriu</strong> a skontrolujte ju znova. Ak vidíte samostatnú históriu <strong>Živá fakturácia</strong> a <strong>Sandbox · testovacie platby</strong>, vyberte tú, ktorú potrebujete."
-    ]
-  },
-  "addOns": {
-    "title": "Spravujte predplatné a doplnky",
-    "text": [
-      "Keď sa v časti <strong>Kredity a fakturácia</strong> zobrazí <strong>Predplatné a doplnky</strong>, vlastníci a správcovia organizácie môžu skontrolovať dostupné ponuky a aktuálne predplatné. Ak sa rozhodnete doplnok zrušiť, skontrolujte <strong>Končí</strong> a potom stlačte <strong>Potvrdiť zrušenie</strong>."
     ]
   },
   "recovery": {

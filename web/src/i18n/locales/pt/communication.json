@@ -14,11 +14,11 @@
     "items": [
       "<strong>Canais.</strong> Públicos, em que qualquer pessoa da equipa pode entrar, e protegidos, que só os seus membros abrem.",
       "<strong>Fios de respostas.</strong> As respostas ficam por baixo da mensagem a que respondem, com a sua própria contagem de não lidas, para o chat principal continuar legível.",
-      "<strong>Mensagens diretas.</strong> Escreva a uma pessoa ou a um grupo pequeno e transforme a conversa num grupo quando mais alguém precisar de entrar.",
+      "<strong>Mensagens diretas.</strong> Escreva a uma pessoa ou a um pequeno grupo. Para juntar mais pessoas, inicie um canal.",
       "<strong>Menções e notificações.</strong> Mencione uma pessoa ou um agente. As contagens de não lidas e um sino mostram o que espera por si, e uma menção chega ao computador ou ao telemóvel como notificação.",
       "<strong>Ficheiros.</strong> Largue um ficheiro numa mensagem. Cada conversa guarda os seus ficheiros num único separador, e um clique guarda um ficheiro em Documentos.",
       "<strong>Reações, edições e pesquisa.</strong> Reaja com um emoji, edite ou apague o que escreveu e pesquise as mensagens de um canal.",
-      "<strong>Chamadas.</strong> Inicie uma chamada a partir de uma conversa e os dispositivos das pessoas que estão nela tocam, como numa chamada telefónica. A chamada decorre no serviço de reuniões que a sua equipa usa, como o Google Meet ou o Jitsi.",
+      "<strong>Chamadas.</strong> Inicie uma chamada a partir de uma conversa e esta toca às pessoas que nela estão. A chamada decorre no serviço de reuniões que a sua equipa usa, como o Google Meet, o Jitsi ou o Microsoft Teams.",
       "<strong>Webhooks.</strong> Os seus outros sistemas podem publicar num canal: a compilação terminou, entrou uma encomenda."
     ]
   },

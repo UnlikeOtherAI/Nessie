@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanäle.</strong> Öffentliche, denen jede Person im Team beitreten kann, und geschützte, die nur ihre Mitglieder öffnen können.",
       "<strong>Threads.</strong> Antworten stehen unter der Nachricht, auf die sie sich beziehen, mit eigenem Zähler für Ungelesenes, damit der Hauptchat lesbar bleibt.",
-      "<strong>Direktnachrichten.</strong> Schreiben Sie einer Person oder einer kleinen Gruppe, und machen Sie aus einer Unterhaltung eine Gruppe, wenn jemand dazukommen soll.",
+      "<strong>Direktnachrichten.</strong> Schreiben Sie einer Person oder einer kleinen Gruppe. Um weitere Personen hinzuzuholen, legen Sie einen Kanal an.",
       "<strong>Erwähnungen und Benachrichtigungen.</strong> Erwähnen Sie eine Person oder einen Agenten. Zähler für Ungelesenes und eine Glocke zeigen, was wartet, und eine Erwähnung erreicht Ihren Computer oder Ihr Handy als Benachrichtigung.",
       "<strong>Dateien.</strong> Ziehen Sie eine Datei in eine Nachricht. Jede Unterhaltung sammelt ihre Dateien in einem Tab, und ein Klick speichert eine Datei in Dokumente.",
       "<strong>Reaktionen, Bearbeiten und Suche.</strong> Reagieren Sie mit einem Emoji, bearbeiten oder löschen Sie, was Sie geschrieben haben, und durchsuchen Sie die Nachrichten eines Kanals.",
-      "<strong>Anrufe.</strong> Starten Sie einen Anruf aus einer Unterhaltung, und bei den Beteiligten klingeln die Geräte wie bei einem Telefonanruf. Der Anruf selbst läuft in dem Meeting-Dienst, den Ihr Team nutzt, etwa Google Meet oder Jitsi.",
+      "<strong>Anrufe.</strong> Starten Sie einen Anruf aus einer Unterhaltung, und er klingelt bei den Personen darin. Der Anruf selbst läuft im Meeting-Dienst, den Ihr Team verwendet, etwa Google Meet, Jitsi oder Microsoft Teams.",
       "<strong>Webhooks.</strong> Ihre anderen Systeme können in einen Kanal posten: Build abgeschlossen, eine Bestellung ist eingegangen."
     ]
   },

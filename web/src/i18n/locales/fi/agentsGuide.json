@@ -3,7 +3,6 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Siirtolinkki avaa keskustelun, johon pyyntö saapui.",
       "Valitse tiimisi ja avaa sitten <strong>Ylläpito</strong> → <strong>Agentit</strong>. Käytä näkymää <strong>Omat</strong> yksityisille agenteillesi, <strong>Jaetut</strong> tiimin näkemillesi agenteille ja <strong>Sisäänrakennetut</strong> Nessieen sisältyville agenteille.",
       "<strong>Uusi agentti</strong> luettelon yläreunassa tai <strong>Luo</strong>-valikko → <strong>Agentti</strong> aloittaa uuden.",
       "Avaa agentin sivu valitsemalla agentti luettelosta. Jos siellä on <strong>Avaa keskustelu</strong>, käytä sitä puhuaksesi agentille. Siirry samasta näkymästä kohtaan <strong>Agenttikauppa</strong> löytääksesi agentteja, joita voit lisätä tiimiisi.",
@@ -13,7 +12,7 @@
   "kinds": {
     "title": "Agenttien kolme tyyppiä",
     "items": [
-      "<strong>Oma Personal Assistant.</strong> Jokaisella on oma. Sen keskustelu on vain sinun, ja siellä se toimii sinun oikeuksillasi: sinun dokumenttisi, tilisi ja projektisi.",
+      "<strong>Oma Personal Assistant.</strong> Jokaisella on oma. Sen keskustelu on vain sinun, ja siinä se toimii omilla oikeuksillasi: dokumenttisi, tilisi ja projektisi. Katso <assistant>oma Personal Assistant</assistant>.",
       "<strong>Sisäänrakennetut agentit.</strong> Merkitty <strong>Nessien tarjoamaksi</strong> ja samanlaisia jokaisessa tiimissä. Jokaisella on sinun kanssasi yksityinen keskustelu, jossa se toimii oikeuksillasi, ja se muuttuu vain, kun Nessie päivitetään.",
       "<strong>Omat agentit.</strong> Tiimisi luomat agentit. Yksityinen agentti näkyy kohdassa <strong>Omat</strong>, jaettu kohdassa <strong>Jaetut</strong>."
     ],
@@ -57,7 +56,7 @@
     "note": "Sisäänrakennetut työkalut ovat päällä, ellet kytke niitä pois; yhdistetyt sovellukset ja suojatut työkalut ovat pois päältä."
   },
   "hire": {
-    "advertising": "Palkkaa mainosagentti agenttikaupasta ja avaa keskustelu. Kysy, mitä asiakkaita tiimisi voi käsitellä UnlikeOtherAI-kirjautumisellasi. Valitse asiakas ennen kuin kysyt kampanjasta. Tarkista tili, summa ja päivämäärät ennen muutoksen hyväksymistä. Jos tulos jää epäselväksi, pyydä agenttia tarkistamaan kampanja ennen uutta yritystä. Tarkista mainoksen sisältö ja käytettävä kohdennus ennen julkaisua. Tarkista Amazonissa myös tuote ja tarjous. Amazonin ja Microsoftin kampanjajaksolle varattu summa on paikallinen varaus. Päiväkulut voivat ylittää keskiarvon, eikä palveluntarjoaja ole vahvistanut kokonaiskuluille ylärajaa. Voit lähettää kuvan tai videon avaamalla asiakkaan aineistot hyväksytystä pyynnöstä. Pyydä tiimisi hälytykset ja tarkastuslokiin kirjatut päätökset. Hyväksyntäpyynnössä on linkki palveluntarjoajan virallisiin budjettisääntöihin. Jos kampanja muuttuu tarkistuksen aikana, pyydä agenttia näyttämään nykyinen versio ja tekemään uusi ehdotus. Pyydä agenttia etsimään luonnokselle maa tai kieli, muuttamaan kampanjan tietoja tai kansikuvaa tai päivittämään tietyn kielen ja alustan teksti.",
+    "advertising": "<strong>Advertising Agent</strong> hallinnoi niiden asiakkaiden kampanjoita, jotka sinulla on AdGoes.livessä. Se lukee tietosi UnlikeOtherAI-kirjautumisellasi, joten sinun ei tarvitse antaa sille tunnusta tai toimittajan salasanaa. Se pyytää hyväksyntääsi ennen jokaista muutosta.",
     "title": "Palkkaa agentti, jonka Nessie tarjoaa",
     "intro": "Nessie tarjoaa agentteja, jotka on tehty yhtä tehtävää varten. Ensimmäinen on <strong>Myyntijohtaja</strong>: se löytää yritykselle töitä ja auttaa voittamaan ne Nessien myyntimenetelmän mukaan. Kun palkkaat sen, se tulee tiimiisi jaettuna agenttina, jonka omistat. Muokkaat sen ohjeita, mallia ja työkaluja kuten minkä tahansa itse tekemäsi agentin.",
     "steps": [
@@ -93,7 +92,31 @@
         "Jokaisella niistä on oma kytkimensä kohdassa <strong>Aloittaminen</strong> sille, joka saa antaa tai ottaa sen pois."
       ],
       "note": "Myyntijohtaja ei pyydä mitään näistä."
-    }
+    },
+    "advertisingSteps": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Agent Store</strong>. Valitse kortista <strong>Advertising Agent</strong> <strong>Palkkaa</strong> ja avaa sitten sen keskustelu.",
+      "Kysy, mihin asiakkaisiin tiimisi pääsee. Valitse yksi ennen kuin kysyt kampanjasta.",
+      "Aloita kysymyksellä tai luonnoksella, esimerkiksi kyseisen asiakkaan kampanjoista ja niiden tuloksista.",
+      "Kun se ehdottaa muutosta, lue kortti. Tarkista asiakas ja tarkka muutos. Jos muutos voi kuluttaa rahaa, tarkista mainostili, päivittäinen budjetti, valuutta ja aikavyöhyke.",
+      "Valitse <strong>Hyväksy</strong>, jos sallit juuri tämän yhden muutoksen, tai <strong>Peruuta</strong>, jos kieltäydyt. Jokainen muutos tarvitsee oman hyväksyntänsä.",
+      "Jos tulos on epäselvä tai aikakatkaistaan, pyydä agenttia tarkistamaan kampanja ennen kuin yrität uudelleen."
+    ],
+    "advertisingTermsIntro": "Mitä hyväksyntäkortti näyttää:",
+    "advertisingTerms": [
+      "<strong>Asiakas</strong> ja <strong>Mainostili</strong>: kenen kampanja se on ja mikä tili maksaa.",
+      "<strong>Päivittäinen budjetti</strong> ja <strong>Elinkaaren enimmäismäärä</strong>: päiväkohtainen summa ja, jos palveluntarjoajalla on sellainen, enimmäismäärä, jonka se voi kuluttaa.",
+      "<strong>Aikavyöhyke</strong>, <strong>Alku</strong>, <strong>Loppu</strong> tai <strong>Julkaisupäivät (mukaan lukien)</strong>: milloin se toimii, mainostilin aikataulun aikavyöhykkeellä. <strong>Loppu (ei mukana)</strong> tarkoittaa, että julkaisu loppuu juuri silloin.",
+      "<strong>Paikallinen varaus</strong>: summa, jonka Nessie pitää varattuna koko aikataululle, kun palveluntarjoaja asettaa keskimääräisen päivittäisen budjetin, kuten Amazon ja Microsoft tekevät. Se ei ole elinkaarirajoitus, ja päivittäinen kulutus voi ylittää keskiarvon.",
+      "<strong>Tarkistettava mainos</strong> ja <strong>Voimassa oleva kohdistus</strong>: tallennettu mainos ja yleisö, jotka tarkistetaan ennen kuin pysäytetty mainos julkaistaan. Amazonissa tarkista myös tuotetiedot ja tarjous.",
+      "<strong>Palveluntarjoajan budjettiehdot</strong>: palveluntarjoajan omat säännöt linkkeineen sen virallisiin budjettikäytäntöihin."
+    ],
+    "advertisingNotes": [
+      "Kuvan tai videon lataamiseen käytä hyväksytyssä pyynnössä painiketta <strong>Avaa asiakkaan tiedostot</strong>. Mainostilin yhdistämiseen käytä kortin painiketta <strong>Jatka palveluntarjoajalle</strong>.",
+      "Voit pyytää tiimisi hälytykset ja tarkastetut päätökset valitsematta asiakasta. Hälytyksen kuittaat hyväksymällä sen kortissa.",
+      "Jos kampanja muuttuu tarkistuksen aikana, pyydä agenttia näyttämään nykyinen versio ja ehdottamaan muutosta uudelleen.",
+      "Se voi löytää luonnosmaat ja -kielet, muokata kampanjan tietoja tai kansikuvaa ja päivittää tallennetun tekstin yhdelle kielelle ja alustalle.",
+      "Kytkeäksesi yksittäisiä toimintoja päälle tai pois avaa palkatun agentin <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> → <strong>Työkalut ja sovellukset</strong> ja käytä osiota <strong>AdGoes.live</strong>."
+    ]
   },
   "store": {
     "title": "Etsi ja jaa kopioita Agenttikaupassa",
@@ -131,7 +154,7 @@
       "<strong>Tehtävät</strong> — uudelleenkäytettävät tarkistuslistat, joita se käy läpi, kun tehtävät ovat päällä.",
       "<strong>Aliagentit</strong> — agentit, joille se voi siirtää työtä.",
       "<strong>Triggerit</strong> — kaikki, mikä herättää sen: aikataulut, tapahtumat, webhookit ja käsin käynnistykset. Katso <automations>triggerit ja automaatiot</automations>.",
-      "<strong>Tarkemmat</strong> — ne, joita avaat harvoin: <strong>Dokumentit</strong>, <strong>Muistot</strong>, <strong>Käyttöoikeudet</strong> (mitä se saa käyttää ja kuka saa käyttää sitä) ja <strong>Toiminta</strong> (keskustelut ja epäonnistuneet ajot), sitten tehtävien kytkin ja poistaminen."
+      "<strong>Tarkemmat</strong>: asiat, joita avaat harvoin: <strong>Dokumentit</strong>, <strong>Muistot</strong>, <strong>Käyttöoikeudet</strong> (mitä se saa käyttää ja kuka saa käyttää sitä) ja <strong>Toiminta</strong> (<strong>Keskustelut</strong>, <strong>Epäonnistuneet tehtävät</strong> ja <strong>Käynnistämänsä apurit</strong>), sitten tehtävien kytkin ja agentin poistaminen."
     ],
     "header": "Sivun yläosassa oleva <strong>Avoin keskustelu</strong> on käytettävissä agenteille, joille voit keskustella suoraan. Jos voit tarkastella jaettua agenttia, mutta et voi muokata sitä, tee oma kopio valitsemalla <strong>Luo oma kopio</strong>. Jokaisen välilehden nimen alla näet, mitä agentti tekee ja kuka sitä hallinnoi. <strong>Pysäytä</strong> tulee näkyviin, kun se toimii.",
     "figureAlt": "Agentin sivu Tietoja-välilehdellä, ja välilehtirivi Tietoja-välilehdestä Tarkemmat-välilehteen",
@@ -167,7 +190,7 @@
     "items": [
       "<strong>Ohjeet</strong>, välilehdellä <strong>Tietoja</strong>, ovat paikka, josta jokainen ajo alkaa. Kerro, mihin agentti on tarkoitettu, miten sen pitää työskennellä ja milloin sen pitää kysyä. Ne tallennetaan agentin <code>AGENTS.md</code>-dokumenttina. Keskustelussa opitut mieltymykset tallentuvat muistiin. Voit muuttaa agentin pysyviä ohjeita täällä.",
       "Ohjeet saavat olla niin pitkät kuin työ vaatii: agentti lukee ne aina kokonaan. Kun ne ovat pitkät, <strong>Tietoja</strong> kertoo siitä, koska lyhyemmät ohjeet jättävät enemmän tilaa itse työlle.",
-      "<strong>Lisää asetuksia</strong> ohjeiden alla sisältää kohdan <strong>Ääni ja tapa</strong>: miten agentti puhuu ihmisille (valitse tyyli, kuten <strong>Lyhyt ja suora</strong>, ja muokkaa sitten sanamuotoa) ja puhuu puhelussa. Sen työskentelytapa tallennetaan tiedostoon <code>personality.md</code>.",
+      "Ohjeiden alla oleva <strong>Lisää asetuksia</strong> sisältää kohdan <strong>Ääni ja tapa</strong>: kohdassa <strong>Miten agentti puhuu sinulle</strong> valitse tyyli, kuten <strong>Lyhyt ja suora</strong>, ja muokkaa sitten sanamuotoa. Sen työtapa tallennetaan tiedostoon <code>personality.md</code>. Puheluissa käytettävä ääni asetetaan kohdassa <strong>Malli</strong>.",
       "<strong>Tarkemmat</strong> → <strong>Dokumentit</strong> on agentin oma dokumenttitila. Laita sinne taustamateriaalia, ja se lukee sen työskennellessään. Dokumentti voidaan jakaa agenttia kapeammin.",
       "Jos <strong>Tietoja</strong> näyttää <strong>Palauta vaaditut ohjeet</strong>, joku arkistoi agentin tarvitseman tiedoston. Agenttia hallinnoiva henkilö voi valita <strong>Palauta vaadittu tiedosto</strong> ja palauttaa sen tallennetuineen historiansa kanssa.",
       "Jos <strong>Tietoja</strong>-välilehdellä näkyy uudempi luonnos, tarkista se valitsemalla <strong>Avaa luonnos</strong>. Valitse <strong>Käytä luonnosta v…</strong> tai <strong>Säilytä nykyinen versio</strong> ja vahvista valinta. Molemmat versiot säilyvät historiassa. Version valitseminen edellyttää, että voit muokata agenttia ja lukea tiedoston kaikkia versioita.",
@@ -215,7 +238,7 @@
   },
   "phone": {
     "title": "Sen ääni puhelimessa",
-    "text": "<strong>Tietoja</strong> → <strong>Malli</strong> → <strong>Lisää asetuksia</strong> → <strong>Puheääni</strong> valitsee mallin ja äänen, jolla agentti puhuu puhelussa. Tiimin puhelinnumerot itse asetetaan Clientsissa; katso <crm>puhelinnumerot ja asiakaskanavat</crm>. Vieraan soittaessa agentti tervehtii soittajaa käyttämättä yksityisiä ohjeitaan."
+    "text": "<strong>Tietoja</strong> → <strong>Malli</strong> → <strong>Lisää asetuksia</strong> → <strong>Puhelimen ääni</strong> valitsee mallin ja äänen, jolla agentti puhuu puhelussa. Se on erillinen kohdasta <strong>Ääni</strong>, joka on myös kohdassa <strong>Lisää asetuksia</strong> ja on ääni puheluille, jotka soitat sovelluksesta. Tiimin puhelinnumerot määritetään Clientsissä; katso <crm>puhelinnumerot ja asiakaskanavat</crm>. Vierailijoiden puheluissa agentti tervehtii soittajaa käyttämättä omia yksityisiä ohjeitaan."
   },
   "model": {
     "title": "Valitse sen malli",
@@ -223,11 +246,11 @@
       "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
       "Kohdassa <strong>Kuinka kykenevän sen pitää olla?</strong> valitse taso väliltä <strong>Matala</strong> – <strong>Ultra</strong>. Kullakin tasolla näkyy, mitä mallia se käyttää ja suunnilleen kuinka monta vastausta tai pidempää tehtävää tietyllä määrällä krediittejä saa; korkeampi taso maksaa enemmän samasta työstä. Taso, jota et saa valita, on harmaana ja kertoo syyn; katso <levelAccess>Kuka voi valita tason</levelAccess>.",
       "Kohdassa <strong>Ajattelu</strong> pidä <strong>Vakio</strong>, tai valitse <strong>Nopea</strong> nopeampiin vastauksiin tai <strong>Perusteellinen</strong> huolellisempiin; katso <thinking>Ajattelu</thinking>.",
-      "Avaa <strong>Lisää asetuksia</strong> ajaaksesi agentin jollakin omalla mallillasi, asettaaksesi omalla mallillasi <strong>Ponnistelun</strong> (kuinka paljon malli ajattelee) ja <strong>Työskentelykontekstin</strong>, joka voi antaa agentin päättää, mitä se muistaa pitkissä tehtävissä."
+      "Avaa <strong>Lisää asetuksia</strong>, jos haluat asettaa <strong>Työskentelykonteksti</strong> ja puhelun <strong>Ääni</strong>. Omassa mallissa se näyttää myös <strong>Ajattelu</strong>-kohdan, joka määrittää, kuinka paljon malli pohtii."
     ],
     "notes": [
       "Valitset tason, et koskaan mallia nimeltä. Nessieä ylläpitävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se ajattelee. Kun he muuttavat sitä, agenttisi käyttää uutta mallia seuraavasta ajostaan alkaen.",
-      "Claude voi ajatella myös silloin, kun päättelypanos on asetettu pienimmilleen.",
+      "Omassa mallissasi <strong>Pois</strong> kytkee ajattelun pois vain siinä, missä malli sen sallii. Jotkin mallit ajattelevat silti vähän, alimmalla asetuksellaan.",
       "Tasojen takana oleva malli riippuu myös siitä, missä tiimisi mallit saavat toimia; katso <residency>Missä mallit toimivat</residency>. Jos tiimisi toimii vain yhdellä alueella, tason alla oleva rivi kertoo sen, esimerkiksi ”Käsitelty Euroopan unionissa.”",
       "Agentin ajamiseksi tekoälytilauksella, jonka jo maksat, yhdistä se kohdassa <strong>Yhdistetyt tilit</strong>. Agentti voi myös käyttää mallia omalla tietokoneellasi; katso <localModels>tekoälymallit omilla tietokoneilla</localModels>.",
       "Jos mallia ei ole asetettu paikalle, jossa tiimin mallit saavat toimia, mallikenttä kertoo sen ja nimeää paikan. Valitse yksi omista malleistasi tai pyydä omistajaa tai ylläpitäjää valitsemaan toinen paikka.",
@@ -246,7 +269,7 @@
         "Nessieä ylläpitävät ihmiset päättävät, mitä Vakio ja Perusteellinen tarkoittavat kullakin tasolla. Valintasi säilyttää merkityksensä, kun siirrät agentin toiselle tasolle.",
         "Jos taso lakkaa tarjoamasta agentin valintaa, agentti käyttää Vakiota, ja sen mallikenttä kertoo sen.",
         "Nopea tai Perusteellinen näkyy tason vieressä agentin <strong>Tietoja</strong>-välilehdellä ja kanavan agenttipaneelissa, esimerkiksi <strong>Korkea · Perusteellinen ajattelu</strong>. Vakio ei lisää mitään.",
-        "Omalla mallillasi ei ole Ajattelun säädintä: <strong>Lisää asetuksia</strong> pitää <strong>Ponnistelun</strong> palveluntarjoajan omalla asteikolla."
+        "Omassa mallissa tason <strong>Ajattelu</strong>-valinnat korvataan: <strong>Lisää asetuksia</strong> näyttää <strong>Ajattelu</strong>-kohdan palveluntarjoajan omalla asteikolla, <strong>Pois</strong>-asetuksesta <strong>Ultra</strong>-asetukseen."
       ]
     },
     "residency": {
@@ -321,6 +344,22 @@
         "Vain tietokoneen omistaja voi valita sen omille agenteilleen.",
         "Ohjelma ei koskaan aja työkaluja itse. Se ehdottaa niitä, ja Nessie ajaa ne agentin omilla oikeuksilla, kuten minkä tahansa muun mallin kanssa.",
         "Sinulta ei kysytä kontekstin ikkunaa: ohjelma hallitsee sen itse."
+      ]
+    },
+    "workingContext": {
+      "title": "Työskentelykonteksti",
+      "text": [
+        "Kohdassa <strong>Malli</strong> → <strong>Lisää asetuksia</strong> <strong>Työskentelykonteksti</strong> määrittää, miten agentti käsittelee asioita, jotka sen on pidettävä mielessä tehtävän aikana. Se ei rajoita, kuinka paljon tehtävä saa kuluttaa."
+      ],
+      "terms": [
+        {
+          "term": "Tavallinen",
+          "meaning": "Tavallinen tapa. Jokainen agentti alkaa tästä."
+        },
+        {
+          "term": "Agentin hallinnoima",
+          "meaning": "Agentti päättää, mitä se pitää muistissa, lyhentää tai hakee uudelleen työnsä aikana. Tämä voi auttaa pitkissä tehtävissä. Kustannus ja laatu riippuvat mallista."
+        }
       ]
     }
   },
@@ -397,7 +436,7 @@
       "<strong>Yksityinen</strong> / <strong>Jaettu</strong> — kuka voi nähdä ja käyttää agenttia.",
       "<strong>Omistat sinä</strong> / <strong>Tiimin omistama</strong> — kuka voi muuttaa sitä.",
       "<strong>Apuri</strong> — tilapäinen agentti, jonka toinen agentti käynnisti osaa työstään varten.",
-      "<strong>Vaatii huomiota</strong> — Tietoja-välilehdellä: jokin estää agenttia toimimasta kuten pitäisi, kuten malli, joka ei ole enää tarjolla, tai triggeri, joka pysähtyi. Linkki vie korjaukseen."
+      "<strong>Vaatii huomiota</strong>: kohdassa Tietoja jokin estää agenttia toimimasta kunnolla, esimerkiksi malli, jota ei enää tarjota, tai trigger, joka pysähtyi. Se linkittää korjaukseen; katso <attention>Korjaa Vaatii huomiota -kohdan ilmoittamat asiat</attention>."
     ]
   },
   "good": {
@@ -408,6 +447,177 @@
       "Jokainen agentin kirjoittama sähköposti odottaa, että joku painaa <strong>Lähetä</strong>.",
       "Agenttien kanssa puhumisesta, niiden työn ohjaamisesta ja niiden kysymyksiin vastaamisesta lisää kohdassa <conversations>agentin kanssa työskentely</conversations>.",
       "Yhdistetty sovellus, kuten ChatGPT tai Claude, voi muokata agenttia puolestasi, kun sallit <strong>Luo ja muokkaa agentteja</strong>; katso <connectAgents>Muokkaa agenttia yhdistetystä sovelluksesta</connectAgents>."
+    ]
+  },
+  "clientsChannels": {
+    "title": "Seuraa sen Clients-kanavia",
+    "text": [
+      "Agentin sivun <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> kohdassa <strong>Clients-kanavat</strong> luetellaan jokainen asiakaskanava, jolla se työskentelee. Valitse kanava, niin avautuu sen sivu, jossa sen rooli ja ohjeet muutetaan."
+    ],
+    "items": [
+      "<strong>Tämä kanava on irrotettu.</strong> Valitse <strong>Avaa kanava</strong> ja yhdistä se uudelleen.",
+      "<strong>Tämä kanava voi tällä hetkellä vain lukea viestejä.</strong> Agentti ei voi lähettää sinne vastauksia, ennen kuin tämä korjataan kanavan sivulla.",
+      "<strong>Tämän agentin käyttöoikeus tällä kanavalla on uusittava.</strong> Valitse <strong>Avaa kanava</strong> ja uusi sen rooli.",
+      "Verkkosivuston chat-rivillä näkyvät myös kansiot, joista se vastaa, tämänpäiväiset automaattiset vastaukset ja se, ovatko ne keskeytetty.",
+      "Jos haluat lisätä agentin toiselle kanavalle, valitse <strong>Lisää toiselle kanavalle</strong>."
+    ]
+  },
+  "memberChats": {
+    "title": "Anna koko tiimin keskustella jaetun agentin kanssa kahden kesken",
+    "text": [
+      "Jäsen tapaa jaetun agentin yleensä kanavassa. Organisaation omistaja tai ylläpitäjä voi antaa myös jokaiselle tiimin jäsenelle yksityisen keskustelun agentin kanssa."
+    ],
+    "steps": [
+      "Avaa agentin välilehti <strong>Tarkemmat</strong>, valitse <strong>Käyttöoikeudet</strong> ja etsi kohta <strong>Kuka voi käyttää sitä</strong>.",
+      "Kytke päälle <strong>Tiimin jäsenet voivat keskustella sen kanssa kahden kesken</strong>."
+    ],
+    "after": [
+      "Jokainen henkilö saa oman keskustelun, ja agentti työskentelee siinä sen kanssa, mitä tuo henkilö näkee. Kukaan muu tiimissä ei näe sitä keskustelua.",
+      "Kytkin koskee tiimin luomaa jaettua agenttia. Sitä ei tarjota sisäänrakennetuille agenteille eikä aliagenteille. Agentin laittaminen keskusteluun useiden ihmisten kanssa vaatii edelleen organisaation omistajan tai ylläpitäjän.",
+      "Kun kytkin on pois päältä, vain agentin omistaja sekä organisaation omistajat ja ylläpitäjät voivat aloittaa tällaisen keskustelun. Valvottu jäsen voi silti käyttää vain niitä agentteja, jotka ylläpitäjät ovat sallineet."
+    ]
+  },
+  "needsAttention": {
+    "title": "Korjaa Vaatii huomiota -kohdan ilmoittamat asiat",
+    "text": [
+      "Välilehti <strong>Tietoja</strong> näyttää listan <strong>Vaatii huomiota</strong>, kun jokin estää agenttia toimimasta kunnolla. Jokaisella rivillä on linkki paikkaan, jossa korjaat asian."
+    ],
+    "terms": [
+      {
+        "term": "Sen malli ei ole enää käytettävissä, joten se ei voi aloittaa uutta työtä.",
+        "meaning": "Valitse <strong>Valitse toinen malli</strong> ja valitse taso tai malli kohdasta <strong>Malli</strong>."
+      },
+      {
+        "term": "Sen sähköpostiosoite on keskeytetty",
+        "meaning": "Syy näkyy perässä, jos sellainen on. Valitse <strong>Avaa sen sähköpostiasetukset</strong>."
+      },
+      {
+        "term": "Trigger on lakannut toimimasta.",
+        "meaning": "Organisaation omistajat ja ylläpitäjät näkevät tämän, ja jos niitä on useita, mukana on määrä. Valitse <strong>Avaa Triggerit</strong>, korjaa syy ja katso <automations>triggerit ja automaatiot</automations>."
+      },
+      {
+        "term": "Tehtävä, jonka se käynnisti itse, epäonnistui.",
+        "meaning": "Valitse <strong>Katso, mikä meni pieleen</strong>. Se avaa <strong>Toiminta</strong>-näkymän, joka kertoo syyn."
+      }
+    ],
+    "after": [
+      "Jos agentti ei ole missään kanavassa, jonka näet, se näkyy kohdassa <strong>Missä se työskentelee</strong>. Lisää se kanavasta."
+    ]
+  },
+  "memoryService": {
+    "title": "Yhdistä muistipalvelu ja tarkista se",
+    "text": [
+      "Opitut muistot tallentaa erillinen muistipalvelu, jonka Nessiesi ylläpitäjä yhdistää. Sovelluksessa ei tarvitse määrittää mitään, eikä <strong>Muistot</strong>-sivu kerro, onko palvelu yhdistetty."
+    ],
+    "steps": [
+      "Avaa <strong>Apps</strong>, valitse <strong>Verified by Nessie</strong> ja valitse <strong>Muisti</strong>.",
+      "Kohdassa <strong>Yhteys</strong> valitse <strong>Tarkista yhteys</strong>. Nessie yrittää yhden lukemisen ja yhden tallennuksen sinun nimissäsi, eikä kirjoita yhtään muistoa.",
+      "Lue tulos kohdista <strong>Muistojen lukeminen</strong> ja <strong>Muistojen tallentaminen</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Toimii",
+        "meaning": "Tämä osa on yhdistetty."
+      },
+      {
+        "term": "Ei käytössä tässä Nessiessä",
+        "meaning": "Palvelun ylläpitäjät eivät ole yhdistäneet muistipalvelua."
+      },
+      {
+        "term": "Tarvitsee UnlikeOtherAI-kirjautumisesi tässä tiimissä",
+        "meaning": "Kirjaudu tässä tiimissä UnlikeOtherAI-tunnuksella ja tarkista yhteys uudelleen."
+      },
+      {
+        "term": "Ei yhdistetty tähän Nessieen: muistipalvelu on pois päältä tai sillä on eri salaisuus",
+        "meaning": "Kysy Nessiesi ylläpitäjiltä."
+      },
+      {
+        "term": "Muistipalvelu hylkäsi pyynnön",
+        "meaning": "Kysy Nessiesi ylläpitäjiltä."
+      },
+      {
+        "term": "Muistipalvelu ei vastannut; yritä pian uudelleen",
+        "meaning": "Odota hetki ja tarkista yhteys uudelleen."
+      }
+    ]
+  },
+  "agentMail": {
+    "title": "Lue agentin sähköpostia",
+    "text": [
+      "Avaa agentin <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> → <strong>Sähköposti</strong> ja valitse <strong>Avaa saapuneet</strong>. Voit lukea sähköpostit täältä, mutta et kirjoittaa niitä. Osoite on yläreunassa."
+    ],
+    "items": [
+      "<strong>Saapuneet</strong>, <strong>Lähetetty</strong>, <strong>Karanteeni</strong> ja <strong>Roskaposti</strong> näyttävät eri viestejä.",
+      "Kohdissa <strong>Saapuneet</strong> ja <strong>Lähetetty</strong> käytä <strong>Hae sähköpostia</strong> -kenttää ja valitse <strong>Haku</strong>. Valitse tulos, niin avautuu sen keskustelu kyseisen viestin kohdalta.",
+      "Jos hallinnoit agenttia, jokaisessa vastaanotetussa viestissä on painikkeita: saapuneissa <strong>Merkitse roskapostiksi</strong> tai <strong>Estä lähettäjä</strong>, karanteenissa <strong>Vapauta saapuneisiin</strong>, <strong>Merkitse roskapostiksi</strong> tai <strong>Estä lähettäjä</strong>, ja roskapostissa <strong>Palauta saapuneisiin</strong> tai <strong>Estä lähettäjä</strong>. Viestin palauttaminen sallii myös sen lähettäjän.",
+      "Viestit kohdissa <strong>Roskaposti</strong> ja <strong>Karanteeni</strong> poistetaan seitsemän päivää saapumisen jälkeen. Pidätetyn viestin kohdalla näkyy päivämäärä.",
+      "Jos sivulla lukee, ettet voi lukea agentin sähköpostia, valitse <strong>Avaa käyttöoikeudet</strong>."
+    ]
+  },
+  "agentMailReasons": {
+    "title": "Miksi viesti pidätettiin",
+    "items": [
+      "<strong>Sähköpostipalvelu löysi tästä viestistä haittaohjelman.</strong>",
+      "<strong>Lähettäjän verkkotunnus ei vahvistanut, että se lähetti tämän.</strong>",
+      "<strong>Sähköpostipalvelu merkitsi tämän roskapostiksi.</strong>",
+      "<strong>Joku merkitsi tämän roskapostiksi.</strong>",
+      "<strong>Lähettäjä ei ole tässä tiimissä eikä sallittujen listalla.</strong>",
+      "<strong>Lähettäjän osoitetta ei voitu vahvistaa.</strong>",
+      "<strong>Lähettäjä on estetty.</strong>",
+      "<strong>Viimeisen tunnin aikana saapui liian monta viestiä.</strong>",
+      "<strong>Jev löysi tekstiä, joka yrittää antaa ohjeita agentille tai ottaa sen haltuunsa.</strong>",
+      "<strong>Liian pitkä, jotta Jev ehtisi tarkistaa sen. Vapauta se vain, jos luotat siihen.</strong>"
+    ]
+  },
+  "todos": {
+    "title": "Käy agentin tehtävät läpi",
+    "text": [
+      "Tehtävä on tarkistuslista, jonka agentti käy läpi askel kerrallaan. Malli on tarkistuslista, jonka säilytät ja käynnistät uudelleen ja uudelleen.",
+      "Avaa agentin välilehti <strong>Tehtävät</strong>. Jos tehtävät ovat pois käytöstä, välilehdellä näkyy kytkin <strong>Ota tehtävät käyttöön tälle agentille</strong>. Se on myös välilehdellä <strong>Tarkemmat</strong>. Vain organisaation omistaja tai ylläpitäjä voi kytkeä sen päälle tai pois."
+    ],
+    "steps": [
+      "Valitse <strong>Uusi tehtävä</strong>. Kytke päälle <strong>Tallenna mallina</strong>, jos haluat luoda mallin.",
+      "Jos <strong>Näkyvyys</strong>-valinta on tarjolla, valitse <strong>Vain sinä</strong> tai <strong>Jaettu tiimin kanssa</strong>.",
+      "Anna sille otsikko, tai mallille nimi ja kuvaus.",
+      "Kohdassa <strong>Järjestetyt vaiheet</strong> anna jokaiselle vaiheelle <strong>Otsikko</strong> ja <strong>Ohjeet</strong>. Lisää vaiheita valitsemalla <strong>Lisää vaihe</strong>, ja muuta järjestystä nuolilla.",
+      "Valitse <strong>Luo tehtävä</strong> tai <strong>Luo malli</strong>. Se ilmestyy listaan tilansa ja edistymisensä kanssa."
+    ],
+    "after": [
+      "Jokainen, joka näkee agentin, voi lukea jaetun tehtävän vaiheet, joten pidä salasanat ja avaimet poissa niistä."
+    ]
+  },
+  "todoRun": {
+    "title": "Suorita tehtävä ja seuraa sitä",
+    "steps": [
+      "Valitse tehtävä listasta avataksesi sen.",
+      "Valitse <strong>Suoritettava kanava</strong> ja paina <strong>Suorita nyt</strong>. Agentin on oltava siinä kanavassa; yksityinen tehtävä suoritetaan vain sinun omassa keskustelussasi sen kanssa.",
+      "Seuraa vaiheita. Jokainen on tilassa <strong>Odottaa</strong>, <strong>Työn alla</strong>, <strong>Valmis</strong>, <strong>Epäonnistui</strong> tai <strong>Ohitettu</strong>. Voit asettaa vaiheen tilan itse, jos loit tehtävän, omistat agentin tai olet organisaation omistaja tai ylläpitäjä.",
+      "Valitse <strong>Avaa ketju</strong> lukeaksesi keskustelun tai <strong>Peruuta tehtävä</strong> pysäyttääksesi sen."
+    ],
+    "after": [
+      "Tehtävä on <strong>Avoin</strong>, <strong>Työn alla</strong>, <strong>Valmis</strong> tai <strong>Peruttu</strong>. Avoimessa tehtävässä <strong>Tee malliksi</strong> tallentaa sen vaiheet seuraavaa kertaa varten."
+    ]
+  },
+  "todoTemplates": {
+    "title": "Käytä mallia ja toista sitä",
+    "items": [
+      "<strong>Luo tehtävä mallista</strong> aloittaa uuden tehtävän <strong>Aktiivisesta</strong> mallista. Malli voi olla myös <strong>Luonnos</strong> tai <strong>Arkistoitu</strong>.",
+      "<strong>Muokkaa</strong> muuttaa mallia. Se tallentuu kirjoittaessasi. <strong>Arkistoi</strong> poistaa mallin käytöstä.",
+      "<strong>Toista aikataulun mukaan</strong> suorittaa mallin joka tietyn tuntimäärän välein. Valitse <strong>Kanava</strong> ja <strong>Joka (tuntia)</strong> ja valitse sitten <strong>Luo aikataulu</strong>. Organisaation omistajat ja ylläpitäjät voivat tehdä tämän.",
+      "Vain organisaation omistajat ja ylläpitäjät voivat hallita jaettuja malleja. Omia yksityisiä malleja voit muuttaa itse.",
+      "Agentti voi ehdottaa jaettua mallia. Siinä lukee <strong>agentin ehdottama</strong> ja <strong>odottaa hyväksyntää</strong>, kunnes ylläpitäjä vastaa keskustelun kortille. Agentin ehdottama malli omaan yksityiseen työhösi on heti käytettävissä."
+    ]
+  },
+  "phoneApps": {
+    "title": "Agentit puhelinsovelluksissa",
+    "text": [
+      "iPhone-, iPad- ja Android-sovelluksissa on omat näkymät agenteille. Avaa <strong>Ylläpito</strong> alapalkista tai kohdasta <strong>Lisää</strong> ja valitse sitten <strong>Agentit</strong>."
+    ],
+    "items": [
+      "Käytä valintoja <strong>Minun</strong>, <strong>Jaetut</strong> ja <strong>Sisäänrakennetut</strong>, ja lisää uusi valitsemalla <strong>Uusi agentti</strong>. <strong>Agent Store</strong> on <strong>Agentit</strong>-välilehden vieressä.",
+      "Agentin sivulla on samat välilehdet kuin verkossa. <strong>Dokumentit</strong>, <strong>Muistot</strong>, <strong>Käyttöoikeudet</strong> ja <strong>Toiminta</strong> ovat rivejä kohdan <strong>Tarkemmat</strong> alla.",
+      "Apua agentin muuttamiseen saa nimen alla olevalta riviltä <strong>Design Assistant</strong>, ei otsikkopalkin painikkeesta.",
+      "Myös <strong>Julkaise Agent Storeen</strong>, sähköpostin saapuneet ja <strong>Avaa keskustelu</strong> ovat siellä."
     ]
   }
 }

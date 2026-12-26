@@ -1,0 +1,136 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Formularz kontaktowy pozwala ludziom pisać do Twojego zespołu ze strony internetowej, aplikacji lub linku. Każda wiadomość jest zapisywana w Nessie, nadawca zostaje dodany do Twojego CRM i do własnej listy formularza, a o wiadomości można powiadomić skrzynkę zespołu."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Formularze kontaktowe</strong> pokazuje formularze zespołu, a na górze <strong>Nowy formularz kontaktowy</strong>.",
+      "Każdy formularz ma trzy karty: <strong>Formularz</strong>, <strong>Dodaj do swojej strony</strong> i <strong>Wiadomości</strong>.",
+      "Formularz działający na stronie internetowej jest też wymieniony w <strong>Kanały</strong>, gdy włączone jest <strong>Pokaż w Kanałach</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Każdy w zespole może tworzyć i zmieniać formularze zespołu.",
+      "Aby dostawać powiadomienia o wiadomościach e-mailem oraz wysyłać potwierdzenie zgody marketingowej, połącz skrzynkę zespołu. Zobacz <email>Firmowe adresy e-mail</email>.",
+      "Aby nadawcy byli dodawani do Twojego CRM, zespół potrzebuje swojego CRM. Bez niego wiadomość i tak jest zapisywana. Zobacz <crm>Kontakty i CRM</crm>."
+    ]
+  },
+  "build": {
+    "title": "Zbuduj formularz",
+    "steps": [
+      "Naciśnij <strong>Nowy formularz kontaktowy</strong>.",
+      "Wpisz <strong>Nazwę</strong> dla swojego zespołu, wybierz <strong>Osoby dołączają</strong> (własną nową listę albo listę innego formularza kontaktowego) oraz <strong>Język</strong>, a potem naciśnij <strong>Utwórz formularz</strong>.",
+      "Na karcie <strong>Formularz</strong> napisz, co formularz mówi: tytuł, linijkę pod tytułem, przycisk i słowa pokazywane po wysłaniu. Puste ustawienie używa słów pokazanych szarym kolorem.",
+      "Ustaw <strong>Pola</strong>. Wybierz <strong>Dodaj pole…</strong>, nadaj każdemu polu <strong>Etykietę</strong> i <strong>Rodzaj</strong>, zaznacz <strong>Wymagane</strong>, jeśli trzeba na nie odpowiedzieć, i przesuwaj pola w górę lub w dół.",
+      "W sekcji <strong>Powiadom tę skrzynkę</strong> wybierz, kto dostaje e-mail o każdej wiadomości, albo zostaw <strong>Nikt nie dostaje e-maila</strong>.",
+      "W sekcji <strong>Przejdź na</strong> wybierz stronę podziękowania Nessie albo stronę na swojej witrynie. Dotyczy to sytuacji, gdy Twoja strona wysyła formularz bezpośrednio.",
+      "Sprawdź <strong>Preview</strong>."
+    ]
+  },
+  "fields": {
+    "title": "Wybierz pola",
+    "text": [
+      "To rodzaje pól:"
+    ],
+    "items": [
+      "<strong>E-mail</strong>, adres e-mail nadawcy.",
+      "<strong>Tekst</strong> i <strong>Wiadomość</strong>, jedna linia albo dłuższa notatka.",
+      "<strong>Telefon</strong>.",
+      "<strong>Lista rozwijana</strong> i <strong>Przyciski wyboru</strong>, jeden wybór spośród Twoich opcji. Wpisz jedną opcję w każdym wierszu.",
+      "<strong>Pole wyboru</strong> i <strong>Kilka pól wyboru</strong>.",
+      "<strong>Pole zgody marketingowej</strong>, które prosi o zgodę na wysyłanie materiałów marketingowych."
+    ],
+    "after": [
+      "<strong>Zapisz w</strong> nazywa pole CRM, do którego trafia odpowiedź. Pole może też być <strong>Zachowane tylko przy wiadomości</strong>."
+    ]
+  },
+  "consent": {
+    "title": "Proś o zgodę na marketing",
+    "text": [
+      "Pole zgody marketingowej nigdy nie jest wymagane. Napisanie do Ciebie nie oznacza zgody na marketing, więc formularz zapisuje na listach wymagających zgody tylko tych, którzy ją wyrazili.",
+      "Osoba, która zaznaczy pole, dostaje e-mail z potwierdzeniem. Kampanie do listy docierają do niej dopiero po naciśnięciu linku. Jeśli nie naciśnie go w ciągu 30 dni, wiadomość pokazuje <strong>Nigdy nie potwierdzono</strong>."
+    ]
+  },
+  "install": {
+    "title": "Dodaj formularz do swojej strony",
+    "steps": [
+      "Otwórz formularz i wybierz <strong>Dodaj do swojej strony</strong>.",
+      "W sekcji <strong>Kod osadzenia</strong> naciśnij <strong>Kopiuj kod</strong> i wklej go na swojej stronie w miejsce, w którym ma się pojawić formularz.",
+      "Możesz też udostępnić <strong>Link do formularza</strong>, który otwiera formularz na osobnej stronie. Nadaje się do aplikacji, wiadomości lub kodu QR.",
+      "Jeśli pracę wykonuje programista lub asystent kodowania, naciśnij <strong>Skopiuj opis zadania</strong>."
+    ]
+  },
+  "visitor": {
+    "title": "Co widzi odwiedzający",
+    "text": [
+      "Odwiedzający wypełnia Twoje pola i naciska Twój przycisk. Formularz pokazuje wtedy Twoje słowa po wysłaniu w miejsce pól. Zwykły formularz wysłany z Twojej strony przenosi na stronę podziękowania Nessie albo na wybraną przez Ciebie stronę.",
+      "Jeśli pole wymagane jest puste albo adres e-mail jest nieprawidłowy, formularz o tym informuje. Jeśli z jednego adresu przychodzi zbyt wiele wiadomości, prosi, by spróbować później.",
+      "Aby zatrzymać boty, każdy formularz ma ukryte pole-pułapkę, sprawdzenie wykonywane przez przeglądarkę oraz limity, jak często jedno miejsce może wysyłać."
+    ]
+  },
+  "messages": {
+    "title": "Czytaj wiadomości",
+    "steps": [
+      "Otwórz formularz i wybierz <strong>Wiadomości</strong>.",
+      "Wyszukaj albo użyj <strong>Pokaż</strong>, aby wyświetlić <strong>Wszystkie</strong>, <strong>Nieprzeczytane</strong> lub <strong>Zapytano o marketing</strong>.",
+      "Naciśnij wiadomość. Z niej możesz <strong>Odpowiedz e-mailem</strong>,<strong>Otwórz rekord</strong> w CRM albo <strong>Usuń wiadomość</strong>."
+    ],
+    "after": [
+      "Usunięcie wiadomości kasuje ją dla wszystkich. Rekord w CRM i jego miejsce na liście pozostają.",
+      "E-mail na skrzynkę zespołu wymienia każdą odpowiedź, a odpowiedź na ten e-mail trafia do tej osoby."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Przyjmowanie wiadomości",
+        "meaning": "Formularz działa."
+      },
+      {
+        "term": "Brak przyjmowania wiadomości",
+        "meaning": "Lista formularza została usunięta. Wybierz inną listę na karcie <strong>Formularz</strong>."
+      },
+      {
+        "term": "Wysłano potwierdzenie",
+        "meaning": "Osoba zaznaczyła pole marketingu i jeszcze nie potwierdziła."
+      },
+      {
+        "term": "Zgoda marketingowa potwierdzona",
+        "meaning": "Osoba potwierdziła e-mailem."
+      },
+      {
+        "term": "Nigdy nie potwierdzono",
+        "meaning": "Potwierdzenie nie zostało naciśnięte na czas."
+      },
+      {
+        "term": "Adres jednorazowy",
+        "meaning": "Adres pochodzi z tymczasowej usługi poczty e-mail."
+      },
+      {
+        "term": "Wysłane zbyt szybko",
+        "meaning": "Formularz został wypełniony szybciej, niż robi to zwykle człowiek."
+      },
+      {
+        "term": "Wysłane wielokrotnie",
+        "meaning": "Ten sam adres pisał już wcześniej do formularzy kontaktowych zespołu w ciągu ostatniego dnia."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Zespół może mieć do 50 formularzy kontaktowych.",
+      "Odpowiedź w jednej linii może mieć do 500 znaków, a wiadomość do 5000.",
+      "Wiadomości są usuwane po roku. Rekordy w CRM pozostają.",
+      "Usunięcie formularza zatrzymuje go na Twojej stronie i pod jego linkiem oraz kasuje jego wiadomości. Osoby już zapisane na jego listę tam zostają.",
+      "Aby zbierać zapisy do newslettera, użyj formularza zapisu. Zobacz <newsletters>Newslettery</newsletters>."
+    ]
+  }
+}

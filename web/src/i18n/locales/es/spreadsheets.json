@@ -30,15 +30,44 @@
         "Para usar la hoja de cálculo como una lista con columnas tipadas, elige <strong>Crear una tabla a partir de esto</strong>. <tables>Impórtala en Tablas</tables> para trabajar con una copia independiente de su última versión guardada."
       ]
     },
+    "openFile": {
+      "title": "Abre un archivo que ya está en Documentos",
+      "text": [
+        "Un .xlsx, .csv o .tsv puede estar en Documentos como archivo y no como spreadsheet, por ejemplo uno guardado desde una conversación. Puedes leerlo allí y convertirlo en spreadsheet para modificarlo."
+      ],
+      "steps": [
+        "Abre el menú del archivo, o ábrelo.",
+        "Elige <strong>Abrir como spreadsheet</strong>. Nessie lee el archivo y abre un nuevo spreadsheet en la misma carpeta."
+      ],
+      "after": [
+        "El archivo original se queda donde estaba, sin cambios. Esto es distinto de traer un archivo desde tu ordenador: eso crea un spreadsheet al momento. Para elegir un archivo para una carpeta, haz clic derecho en una zona vacía de la carpeta y elige <strong>Desde un archivo .xlsx, .csv o .tsv</strong>.",
+        "Necesitas poder editar la carpeta. Un archivo .xls antiguo tiene la opción desactivada: guárdalo como .xlsx y sube ese."
+      ]
+    },
     "edit": {
       "title": "Trabaja en la cuadrícula",
       "items": [
         "<strong>Fórmulas y formato.</strong> Funcionan las fórmulas, los formatos numéricos, las fuentes, los colores, los bordes, las filas y columnas fijas, y varias hojas en un mismo spreadsheet. <strong>Formato</strong> muestra u oculta la barra de formato.",
         "<strong>Ordenar.</strong> Selecciona un rango y pulsa <strong>Ordenar…</strong>. Ordena por una o varias columnas, y marca <strong>Los datos tienen fila de encabezado</strong> para mantener los títulos arriba.",
-        "<strong>Filtrar.</strong> <strong>Filtrar</strong> añade un filtro a cada columna. Filtra por los valores que marques, o por una condición como <strong>Mayor que</strong> o <strong>El texto contiene</strong>. La franja sobre la cuadrícula enumera los filtros en uso; <strong>Quitar todos</strong> los elimina.",
+        "<strong>Filtrar.</strong> <strong>Filtrar</strong> añade un filtro a cada columna. Filtra por los valores que marques, o por una condición como <strong>Mayor que</strong> o <strong>El texto contiene</strong>. La franja sobre la cuadrícula enumera los filtros en uso; <strong>Borrar todo</strong> los quita. Cuando cambien los valores, <strong>Volver a aplicar</strong> vuelve a comprobar las filas con los filtros.",
         "<strong>Buscar y reemplazar.</strong> Busca en esta hoja, en todas las hojas o en un rango, con opciones para distinguir mayúsculas, coincidir con celdas completas, buscar dentro de las fórmulas o usar expresiones regulares.",
         "<strong>Pantalla completa.</strong> Llena la ventana con la cuadrícula.",
         "<strong>En un teléfono o una tableta.</strong> En las apps, toca una celda para seleccionarla y vuelve a tocarla para editarla. Arrastra los tiradores redondos para seleccionar un rango, o toca un encabezado para seleccionar toda la fila o la columna. Mientras escribes una fórmula, al tocar una celda se inserta su dirección. Para cambiar el ancho de una columna, selecciónala y arrastra el tirador de su encabezado."
+      ]
+    },
+    "formulas": {
+      "title": "Usa fórmulas y varias hojas",
+      "text": [
+        "Escribe una fórmula en una celda o en la barra de fórmulas sobre la cuadrícula, empezando por =. Puede hacer referencia a celdas de otras hojas."
+      ],
+      "items": [
+        "<strong>En el navegador.</strong> Las pestañas de abajo son las hojas. Usa el botón de más para añadir una, y haz doble clic en una pestaña para cambiarle el nombre.",
+        "Haz clic derecho en una pestaña, o pulsa su flecha, para mover la hoja a la izquierda o a la derecha, cambiarle el nombre, cambiar su color, duplicarla, ocultarla o eliminarla. La última hoja visible no se puede ocultar ni eliminar.",
+        "El botón de lista de hojas, junto al de más, enumera todas las hojas. Elige allí una hoja oculta para volver a mostrarla.",
+        "<strong>En las aplicaciones.</strong> <strong>Hojas</strong> bajo la cuadrícula contiene <strong>Añadir hoja</strong>, <strong>Cambiar nombre…</strong>, <strong>Duplicar</strong>, <strong>Color de pestaña</strong>, <strong>Mover a la izquierda</strong>, <strong>Mover a la derecha</strong>, <strong>Ocultar</strong>, <strong>Mostrar</strong> y <strong>Eliminar</strong>."
+      ],
+      "after": [
+        "Las aplicaciones no calculan las fórmulas por sí mismas. Una fórmula que escribes allí se muestra tal como la escribiste hasta que Nessie envía el resultado, así que mientras estés sin conexión seguirá así."
       ]
     },
     "together": {

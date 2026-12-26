@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Duràs un petit llibre de caixa per a Juniper Corner Café: un compte bancari, £240.00 d’entrada, £86.40 de sortida amb el seu justificant, i un extracte bancari conciliat i tancat. Al final, el saldo del llibre i el del banc coincidiran a £653.60.",
+      "Són registres reals als llibres del teu equip. Per practicar, usa un equip destinat a provar coses."
+    ],
+    "items": [
+      "Un equip que tingui Finances. Finances s’està provant amb un nombre limitat d’equips.",
+      "El rol <strong>Comptable</strong>. Consulta <access>qui pot usar els llibres</access>.",
+      "Un fitxer de justificant per a la compra de £86.40: PDF, JPEG o PNG, de fins a 10 MiB. Qualsevol imatge clara serveix per practicar.",
+      "Si l’equip ja té un llibre de caixa, usa només el compte nou i deixa els altres tal com estan."
+    ]
+  },
+  "record": {
+    "title": "1. Afegeix un compte i registra dues transaccions",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Comptes</strong>. Si apareixen les condicions de Finances, llegeix-les, marca les quatre declaracions i tria <strong>Accepta i continua</strong>. Tria <strong>Afegeix un compte</strong>, introdueix <strong>Compte corrent</strong> com a <strong>Nom</strong>, tria <strong>GBP</strong> com a <strong>Divisa</strong>, mantén la <strong>Data</strong> d’avui, introdueix <strong>500.00</strong> com a <strong>Saldo inicial</strong> i tria <strong>Afegeix un compte</strong>. El compte apareix amb el seu saldo.",
+      "Obre <strong>Finances</strong> › <strong>Transaccions</strong> i tria <strong>Registra la transacció</strong>. Tria <strong>Compte corrent</strong> sota <strong>Compte</strong>, mantén la <strong>Data</strong> d’avui, introdueix <strong>Comanda de càtering</strong> com a <strong>Descripció</strong> i <strong>240.00</strong> com a <strong>Import</strong>, i després tria <strong>Registra la transacció</strong>. Nessie indica que s’ha desat al llibre de caixa de l’equip.",
+      "Registra una segona transacció de la mateixa manera: <strong>Grans de cafè</strong>, amb l’import <strong>-86.40</strong>. El signe menys la converteix en una sortida de diners."
+    ],
+    "after": [
+      "El compte ara té £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Adjunta el justificant",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Justificants</strong> i tria <strong>Afegeix un justificant</strong>. Tria <strong>Tria un fitxer</strong> sota <strong>Fitxer original</strong> i selecciona el teu justificant. Introdueix <strong>Grans de cafè</strong> com a <strong>Descripció</strong>, avui com a <strong>Data</strong>, <strong>GBP</strong> i <strong>86.40</strong>, i després tria <strong>Afegeix un justificant</strong>. El justificant s’arxiva com a <strong>Pendent d’entrada</strong>.",
+      "Obre el justificant, tria <strong>Busca una despesa existent</strong>, selecciona l’apunt <strong>Grans de cafè</strong> i tria <strong>Vincular justificant</strong>. El justificant passa a <strong>Registrat</strong>. Cap saldo no canvia."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Importa l’extracte bancari",
+    "text": [
+      "Normalment descarregaries aquest fitxer del teu banc. Per al tutorial, usa les dues files següents i substitueix <code>YYYY-MM-DD</code> per la data d’avui."
+    ],
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Conciliació bancària</strong> i tria <strong>Importa l’extracte</strong>. Tria <strong>Compte corrent</strong>, introdueix avui com a <strong>Data de fi de l’extracte</strong> i <strong>653.60</strong> com a <strong>Saldo de cloenda del banc</strong>. Tria <strong>Enganxa un CSV</strong>, enganxa les files a <strong>Text CSV</strong> i tria <strong>Revisa la importació</strong>. Les dues files estan marcades com a <strong>Línia nova</strong>. Tria <strong>Importa l’extracte</strong>. S’obre l’extracte."
+    ]
+  },
+  "close": {
+    "title": "4. Concilia les línies i tanca l’extracte",
+    "steps": [
+      "A l’extracte, tria <strong>Revisa les línies sense conciliar</strong>. Obre la línia <strong>Comanda de càtering</strong>, selecciona l’apunt sota <strong>Transaccions elegibles</strong> i tria <strong>Concilia la transacció</strong>. La línia ja està conciliada.",
+      "Torna enrere i fes el mateix per a <strong>Grans de cafè</strong>. <strong>Línies sense conciliar</strong> és buit.",
+      "Obre la pestanya <strong>Extractes</strong> i selecciona l’extracte. La <strong>Diferència</strong> és zero. Tria <strong>Tanca l’extracte</strong> i confirma. L’extracte passa de <strong>Obert</strong> a <strong>Tancat</strong>."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "L’extracte diu <strong>Tancat</strong>, el seu <strong>Saldo comptable</strong> és £653.60 i la <strong>Diferència</strong> és zero."
+    ],
+    "items": [
+      "Si <strong>Revisa la importació</strong> informa d’una fila, comprova que cada data és la d’avui, escrita com a any, mes i dia amb guions, i que els imports usen un punt decimal. Consulta <statements>importar un extracte</statements>.",
+      "Si falta <strong>Tanca l’extracte</strong>, encara hi ha alguna cosa fins a la data final sense conciliar, o la diferència no és zero. Cada transacció registrada en aquest compte fins a aquella data també necessita la seva línia d’extracte. Consulta <closing>tancar un extracte</closing>."
+    ]
+  },
+  "next": {
+    "title": "Què ve després",
+    "items": [
+      "<categories>Categoritza i etiqueta les transaccions</categories>.",
+      "<receipts>Arxiva un justificant i registra la despesa a partir d’ell</receipts>, quan els diners encara no s’han introduït.",
+      "<schedules>Programa un apunt que es repeteix</schedules>, o <reopen>reobre un extracte</reopen> per corregir-lo.",
+      "<invoiceTutorial>Envia la teva primera factura i registra’n el pagament</invoiceTutorial>."
+    ]
+  }
+}

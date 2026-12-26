@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Puneți un balon de chat pe site-ul dumneavoastră, lăsați un agent să răspundă unui vizitator din notițele dumneavoastră, apoi preluați conversația și răspundeți personal. Veți avea un canal funcțional ale cărui mesaje ajung în Mesajele primite din Clienți. Exemplul este o cafenea numită Juniper Café."
+    ],
+    "items": [
+      "Un site web pe care îl puteți edita sau cineva care poate lipi o linie de cod în el.",
+      "Un spațiu din Documente cu <strong>Vizibilitate</strong> setată pe <strong>Organizație</strong>, care conține o pagină publicată cu orarul dumneavoastră. Vedeți <space>Creați un spațiu</space> și <publish>Scrieți și publicați</publish>.",
+      "Orice membru al echipei poate face restul pașilor."
+    ]
+  },
+  "create": {
+    "title": "1. Creați chatul",
+    "steps": [
+      "Deschideți <strong>Clienți</strong> și apăsați <strong>+</strong> lângă <strong>Mesaje primite</strong>. Se deschide dialogul <strong>Adăugați un canal</strong>.",
+      "La <strong>Chat pe site</strong>, apăsați <strong>Adăugați chat pe site</strong>. Un formular scurt ține locul listei de canale.",
+      "Numiți-l <strong>Site-ul Juniper Café</strong>, introduceți adresa site-ului dumneavoastră sub <strong>Pentru ce site este?</strong> și apăsați <strong>Creați</strong>. Scrieți adresa exact cum o văd vizitatorii, fără https://, pentru că www.juniper.example și juniper.example contează ca două site-uri. Pagina de design a chatului se deschide cu o previzualizare."
+    ]
+  },
+  "agent": {
+    "title": "2. Lăsați un agent să răspundă",
+    "text": [
+      "Nessie are un agent de suport integrat. Răspunde doar din dosarele pe care i le dați și predă chatul echipei dumneavoastră când răspunsul nu se află acolo."
+    ],
+    "steps": [
+      "Sub <strong>Cine răspunde</strong>, apăsați <strong>Lăsați Suportul să răspundă automat</strong>. Suportul apare sub <strong>Agenți</strong> cu rolul <strong>Răspunde automat</strong>.",
+      "Sub <strong>Răspunsuri din aceste dosare</strong>, alegeți spațiul dumneavoastră sub <strong>Adăugați dosar</strong>. Numele lui apare deasupra listei."
+    ]
+  },
+  "install": {
+    "title": "3. Puneți-l pe site-ul dvs.",
+    "steps": [
+      "Sub <strong>Puneți-l pe site-ul dvs.</strong>, apăsați <strong>Copiați codul</strong> și lipiți linia în site chiar înainte de eticheta de închidere a corpului paginii, apoi publicați site-ul. Cine administrează site-ul poate face asta pentru dumneavoastră.",
+      "Deschideți site-ul, faceți clic pe balonul de chat și trimiteți <strong>Sunteți deschiși duminica?</strong>. Răspunsul Suportului apare în chat, iar starea paginii de design se schimbă și arată că chatul este activ pe site-ul dumneavoastră."
+    ]
+  },
+  "answer": {
+    "title": "4. Răspundeți personal",
+    "steps": [
+      "Deschideți <strong>Clienți</strong> › <strong>Mesaje primite</strong> › <strong>Neatribuit</strong> și deschideți conversația. O linie din partea de sus a conversației spune că răspunsurile automate sunt pornite.",
+      "Apăsați <strong>Preia</strong>. Agentul nu mai răspunde în această conversație.",
+      "Sub <strong>Răspunde</strong>, scrieți <strong>Da, suntem deschiși duminica de la nouă la două.</strong> și apăsați <strong>Trimite</strong>. Vizitatorul vede mesajul dumneavoastră în chatul de pe site-ul dumneavoastră."
+    ],
+    "after": [
+      "Ca să predați conversația înapoi Suportului, apăsați <strong>Reluați răspunsurile automate</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "Întrebarea vizitatorului, răspunsul agentului și răspunsul dumneavoastră se află toate într-o singură conversație sub <strong>Mesaje primite</strong>. Dacă lipsește ceva:"
+    ],
+    "items": [
+      "<strong>Niciun balon pe site-ul dumneavoastră.</strong> Adresa de sub <strong>Păstrați-o în siguranță</strong> trebuie să corespundă exact site-ului. Când o pagină este refuzată, pagina de design o numește și oferă un buton ca să o adăugați. <website>Puneți un chat pe site-ul dumneavoastră</website> are mai multe.",
+      "<strong>Niciun răspuns de la Suport.</strong> Starea paginii de design arată când nu este aleasă niciun dosar sau niciun agent nu răspunde. Verificați că pagina din spațiul dumneavoastră este publicată, ca Nessie să o poată căuta."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<services>Cine poate răspunde și ce au voie să facă agenții</services>",
+      "<inbox>Atribuiți, rezolvați și scrieți conversații</inbox>",
+      "<crm>Țineți evidența persoanelor care scriu</crm>",
+      "<outreach>Trimiteți un mesaj către o listă de contacte</outreach>"
+    ]
+  }
+}

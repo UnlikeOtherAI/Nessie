@@ -1,0 +1,110 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Inicie uma chamada de vídeo a partir de uma conversa e o Nessie toca às pessoas que nela estão. A chamada decorre no serviço de reuniões que a sua equipa usa: Google Meet, Jitsi ou Microsoft Teams."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "text": [
+      "Abra um canal ou uma mensagem direta e carregue em <strong>Iniciar uma chamada</strong> no cabeçalho. Enquanto uma chamada está a decorrer, o mesmo botão diz <strong>Juntar-se à chamada</strong>. Também pode pedir ao seu Assistente Pessoal que inicie uma chamada."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Tem de ser membro da conversa, e esta precisa de pelo menos mais uma pessoa. Uma nota para si próprio não tem botão de chamada.",
+      "Numa conversa com um agente, o botão é <strong>Ligar ao seu assistente</strong>, que é uma chamada de voz com o agente. Veja <voice>chamadas de voz</voice>.",
+      "A sua equipa precisa de um serviço de chamadas, e alguns serviços precisam de a sua conta ligada. Veja as secções abaixo."
+    ]
+  },
+  "start": {
+    "title": "Iniciar uma chamada",
+    "steps": [
+      "Abra a conversa e carregue em <strong>Iniciar uma chamada</strong>.",
+      "A janela <strong>Chamada iniciada</strong> mostra o serviço em uso e <strong>A aguardar respostas</strong> enquanto as outras pessoas são chamadas.",
+      "Carregue em <strong>Juntar-se à chamada</strong> para abrir a reunião. <strong>Copiar ligação</strong> copia o seu endereço."
+    ],
+    "items": [
+      "<strong>Respostas</strong> mostra cada pessoa como <strong>A aguardar resposta</strong>, <strong>Aceite</strong>, <strong>Recusado</strong>, <strong>Perdida</strong> ou <strong>Cancelled</strong>.",
+      "<strong>Cancelar chamada</strong> para o toque antes de alguém se ter juntado. <strong>Terminar chamada</strong> termina uma chamada que está em curso.",
+      "Um canal tem uma chamada de cada vez. Se já houver uma a decorrer, <strong>Chamada já em curso</strong> oferece <strong>Juntar-se à chamada existente</strong>."
+    ]
+  },
+  "answer": {
+    "title": "Atender ou recusar uma chamada",
+    "text": [
+      "Todas as outras pessoas na conversa são chamadas. Uma janela <strong>Chamada recebida</strong> aparece em qualquer ecrã do Nessie que tenham aberto, com toque, e o telemóvel ou o navegador pode mostrar um alerta."
+    ],
+    "steps": [
+      "Leia quem iniciou a chamada e em que canal.",
+      "Carregue em <strong>Aceitar</strong> para abrir a reunião, ou em <strong>Recusar</strong> para dizer que não se vai juntar."
+    ],
+    "after": [
+      "O toque fica em silêncio durante o modo Foco e as horas de silêncio. Se a chamada já estiver aberta, a janela indica-o e pode juntar-se pela ligação."
+    ]
+  },
+  "missed": {
+    "title": "Encontrar uma chamada perdida",
+    "text": [
+      "Uma chamada toca durante 45 segundos, salvo se a sua instalação estiver configurada de outra forma. Se ninguém atender nesse tempo, a chamada fica marcada como perdida: aparece uma mensagem <strong>Chamada perdida</strong> no canal e as pessoas que não responderam recebem um alerta. A ligação continua disponível enquanto a reunião estiver a decorrer."
+    ]
+  },
+  "provider": {
+    "title": "Escolha o serviço de chamadas",
+    "text": [
+      "Um proprietário ou administrador da organização escolhe o serviço de cada equipa. Uma equipa nova começa com o Google Meet; por isso, até alguém o alterar, quem inicia uma chamada precisa de uma conta Google ligada."
+    ],
+    "steps": [
+      "Abra <strong>Admin</strong>, depois <strong>Equipes</strong>, e escolha a equipa.",
+      "Em <strong>Geral</strong>, encontre <strong>Chamadas</strong>.",
+      "Escolha o serviço. As novas chamadas dessa equipa usam-no."
+    ],
+    "after": [
+      "O Jitsi não precisa de conta. O Google Meet e o Microsoft Teams só são oferecidos quando a sua instalação do Nessie estiver configurada para eles."
+    ]
+  },
+  "connect": {
+    "title": "Ligar o Google ou a Microsoft",
+    "text": [
+      "Quando a sua equipa usa o Google Meet ou o Microsoft Teams, a pessoa que inicia a chamada precisa de ter a sua própria conta ligada, porque a reunião é criada nessa conta. Quem é convidado só precisa da ligação."
+    ],
+    "items": [
+      "<strong>Google Meet.</strong> Se o Nessie pedir, carregue em <strong>Ligar Google</strong> e permita que crie ligações do Google Meet. Veja <accounts>contas ligadas</accounts>.",
+      "<strong>Microsoft Teams.</strong> Carregue em <strong>Ligar Microsoft</strong>. As reuniões do Teams precisam de uma conta de trabalho ou de escola. Cada reunião fica reservada por uma hora e pode ser acedida depois disso.",
+      "Se ligou mais do que uma conta Microsoft, desligue a que não quer usar."
+    ]
+  },
+  "meetings": {
+    "title": "Ler um cartão de reunião",
+    "text": [
+      "Uma reunião que um agente publica numa conversa aparece como um cartão marcado <strong>Online</strong> ou <strong>Presencial</strong>. Conta as respostas como <strong>Aceite</strong>, <strong>Recusado</strong>, <strong>Talvez</strong> e <strong>Sem resposta</strong>. Para marcar uma reunião, use o <calendar>calendário da equipa</calendar>."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Chamada",
+        "meaning": "Uma reunião de vídeo em direto iniciada a partir de uma conversa."
+      },
+      {
+        "term": "Serviço de chamadas",
+        "meaning": "Google Meet, Jitsi ou Microsoft Teams, onde a reunião decorre."
+      },
+      {
+        "term": "Toque",
+        "meaning": "O curto período em que as outras pessoas são convidadas a aceitar ou recusar."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "O Nessie cria a ligação e faz o toque. A reunião abre-se no serviço de chamadas, por isso o Nessie não transporta nem grava o seu som ou imagem. A gravação, se existir, é uma funcionalidade desse serviço.",
+      "O Nessie regista quem foi convidado para uma chamada e como respondeu.",
+      "Para falar com um agente por voz, veja <voice>chamadas de voz</voice>."
+    ]
+  }
+}

@@ -48,7 +48,7 @@
       "title": "Cá bhfaighear é",
       "items": [
         "<strong>Admin</strong> sa cholún clé → <strong>Daoine</strong>.",
-        "<strong>Admin</strong> → <strong>Forbhreathnú</strong>: nuair a bhíonn cuirí ar feitheamh, osclaíonn a líne Daoine ag <strong>Cuirí ar feitheamh</strong>."
+        "<strong>Admin</strong> → <strong>Daoine</strong> → <strong>Forbhreathnú</strong> faoi <strong>Daoine agus eagraíocht</strong>: nuair a bhíonn cuirí ag fanacht, osclaíonn a líne Daoine ar <strong>Cuirí ar feitheamh</strong>."
       ],
       "after": [
         "Taispeánann an leathanach an fhoireann ina bhfuil tú ag obair i gcónaí. Chun daoine foirne eile a fheiceáil, athraigh go dtí an fhoireann sin leis an athraitheoir foirne agus oscail Daoine arís."
@@ -134,6 +134,8 @@
       "items": [
         "Is róil bhainistíochta iad <strong>Owner</strong> agus <strong>Admin</strong>. Is féidir le húinéirí agus riarthóirí na heagraíochta an eagraíocht a riar agus, le haghaidh billeála óstaí, a híocaíochtaí a bhainistiú. Baineann ról bainistíochta foirne leis an bhfoireann sin.",
         "Is é <strong>Member</strong> an gnáthról do dhuine atá ag obair san fhoireann. Tugann <strong>Viewer</strong>, nuair a thairgtear é, rochtain níos teoranta.",
+        "Tá na cearta bainistíochta céanna ag úinéirí agus riarthóirí eagraíochta. Ní féidir ach leis an úinéir <handOver>aistriú úinéireachta</handOver> a dhéanamh. Ní féidir an t-úinéir a bhaint, a dhíghníomhachtú nó ról eile a thabhairt dó ar an mbealach gnáthach.",
+        "Is duine ó lasmuigh den fhoireann é <strong>Guest</strong> a oibríonn i dtionscadail roghnaithe amháin. Féach <guests>Cuir cuireadh chuig aoi</guests>.",
         "Áiríonn foirne <strong>Organisation-wide</strong> gach duine san eagraíocht, baill amach anseo san áireamh. Tagann a n-úinéirí agus a riarthóirí ón eagraíocht, mar sin níl liosta ballraíochta ar leith ag People don fhoireann sin."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Úsáid do sheoladh foirne féin",
+      "text": [
+        "Is féidir le húinéirí agus riarthóirí eagraíochta fearann atá acu a chur ag foireann amháin, ar Nessie a shíníonn daoine isteach léi le UnlikeOtherAI. Féach <ownAddress>Úsáid seoladh do fhoirne féin</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Fadhbanna sínithe isteach",
+      "text": [
+        "Nuair a shíníonn Nessie amach thú nó nach ligeann sí isteach thú, deir an teachtaireacht cén fáth."
+      ],
+      "terms": [
+        {
+          "term": "Síníodh an gléas seo amach",
+          "meaning": "Chuir duine deireadh leis an seisiún seo, b’fhéidir tusa ó ghléas eile. Sínigh isteach arís. Féach <sessions>Sínigh gléas amach</sessions>."
+        },
+        {
+          "term": "Níorbh fhéidir do rochtain ar an bhfoireann seo a dheimhniú",
+          "meaning": "Ní raibh an tseirbhís sínithe isteach in ann do rochtain a dheimhniú. Sínigh isteach arís."
+        },
+        {
+          "term": "Tá do rochtain ar an eagraíocht seo múchta",
+          "meaning": "Iarr ar cheann dá húinéirí nó dá riarthóirí é a chasadh air arís, nó sínigh isteach le cuntas eile."
+        },
+        {
+          "term": "Nach ball den eagraíocht seo thú a thuilleadh",
+          "meaning": "Níl tú liostaithe mar bhall ag do sheirbhís sínithe isteach a thuilleadh. Iarr ar úinéir nó riarthóir na heagraíochta."
+        },
+        {
+          "term": "Cealaíodh an sínithe isteach, nó d’imigh an sínithe isteach in éag",
+          "meaning": "Tosaigh ag sínithe isteach arís."
+        },
+        {
+          "term": "Níor tugadh rochtain ar an bhfoireann seo",
+          "meaning": "Iarr ar riarthóir na foirne."
+        },
+        {
+          "term": "Ní féidir linn rochtain na foirne a sheiceáil faoi láthair, nó níor fhreagair an tseirbhís sínithe isteach",
+          "meaning": "Fan nóiméad agus bain triail eile as."
+        },
+        {
+          "term": "Teastaíonn fíorú sínithe isteach eile don fhoireann seo",
+          "meaning": "Sínigh isteach arís don fhoireann sin."
+        },
+        {
+          "term": "Nach bhfuil tú sínithe isteach ar an ngléas seo a thuilleadh",
+          "meaning": "Cuir an cuntas leis arís le <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Má deir an teachtaireacht nach féidir leis an aip sínithe isteach eagraíocht do chuideachta a chríochnú, oscail nasc sínithe isteach do chuideachta i mbrabhsálaí gréasáin."
+      ]
+    },
+    "approval": {
+      "title": "Cuirí ag fanacht le formheas",
+      "text": [
+        "Teastaíonn riarthóir chun cuireadh a cheadú i roinnt eagraíochtaí. Taispeántar <strong>Ag fanacht le riarthóir na heagraíochta é a cheadú.</strong> ansin, agus ní féidir é a athsheoladh ná a chealú ó Nessie.",
+        "Tugtar formheas i do sholáthraí sínithe isteach, ní i Nessie. Taispeánann an leathanach <strong>Forbhreathnú</strong> cé mhéad cuireadh atá ag fanacht leis."
+      ]
+    },
+    "handOver": {
+      "title": "Aistrigh úinéireacht",
+      "text": [
+        "Ní féidir ach leis an úinéir é seo a dhéanamh, agus ach le duine gníomhach."
+      ],
       "steps": [
-        "Faoi Admin → Enterprise, sábháil an fearann, cuir na taifid DNS a thaispeántar leis agus tástáil DNS. Oibríonn bunseoladh na foirne fós."
+        "Oscail <strong>Admin</strong> → <strong>Daoine</strong> → <strong>Gach duine san eagraíocht</strong>.",
+        "Oscail an duine a bheidh ina úinéir agus brúigh <strong>Aistrigh úinéireacht</strong>.",
+        "Léigh an cheist agus brúigh <strong>Aistrigh úinéireacht</strong> arís."
+      ],
+      "after": [
+        "Éiríonn an duine ina úinéir ar an eagraíocht. Éiríonn tusa ina <strong>Admin</strong> agus coinníonn tú an rochtain bhainistíochta céanna."
+      ]
+    },
+    "notConnected": {
+      "title": "Foireann nach bhfuil nasctha",
+      "text": [
+        "Mura bhfuil foireann nasctha a thuilleadh le do sholáthraí sínithe isteach, ní féidir a baill a liostú ná an fhoireann a oscailt. Ní chabhraíonn sínithe isteach arís.",
+        "Níl cnaipe ann i Nessie chun í a athnasc. Caithfidh riarthóir an fhoireann a athchruthú i do sholáthraí sínithe isteach."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Bainistigh rochtain uathoibríoch",
+      "items": [
+        "Cas <strong>Add people automatically</strong> as chun gach fearann a chur ar sos ag an am céanna. Deimhnigh le <strong>Pause adding people</strong>.",
+        "Taispeánann fearann <strong>Waiting for DNS</strong>, <strong>Verified — not on yet</strong>, <strong>On</strong>, <strong>Paused</strong> nó <strong>Released</strong>. Ní féidir soláthraithe ríomhphoist phearsanta a úsáid, agus fíoraítear gach fo-fhearann ar leith.",
+        "Mura n-oibríonn taifead DNS a thuilleadh, brúigh <strong>Issue a new record</strong>.",
+        "Brúigh <strong>Cuir daoine atá anseo cheana leis</strong> chun daoine a bhfuil an fearann ceart acu a cur leis a bhí ann cheana. Taispeánann an rith cé mhéad a seiceáladh, a meaitseáladh, a cuireadh leis, a bhí rochtain acu cheana nó a theip. Cuireann <strong>Stop adding</strong> deireadh leis, agus déanann <strong>Run again</strong> arís é.",
+        "Mura nglacann do sholáthraí sínithe isteach leis an riarthóir a shocraigh fearann a thuilleadh, brúigh <strong>Re-authorize</strong> agus ansin ainm na foirne.",
+        "Cuireann <strong>Remove domain</strong> deireadh leis an riail. Coinníonn daoine a rochtain, agus is féidir leat an fearann a chur leis arís.",
+        "Is féidir le riarthóir foirne amháin <strong>Cuir daoine ón bhfearann seo leis an bhfoireann seo</strong> a chasadh air."
       ]
     }
   }

@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Pustili boste, da agent kavarne napiše e-pošto stranki, ki odide šele, ko to potrdite. Eno odobrite, drugo zavrnete in preverite obe odločitvi. Nessie vpraša, preden agent pošlje vsako e-pošto s svojega naslova. To možnost vklopite, druge nastavitve za odobritev ni treba izbrati."
+    ],
+    "items": [
+      "Imeti agenta, ki ste ga ustvarili. Ta vadnica uporablja Menu writer iz <firstAgent>Ustvarite prvega agenta</firstAgent>.",
+      "E-pošta mora biti nastavljena v vašem Nessieju. Če ni, agentove <email>nastavitve e-pošte</email> pišejo <strong>E-pošta še ni na voljo tukaj.</strong>",
+      "Biti lastnik ali skrbnik organizacije, da lahko preberete revizijsko sled v zadnjem koraku. Glejte <roles>ravni dostopa</roles>.",
+      "Imeti lasten e-naslov, ki bo nadomestil stranko."
+    ]
+  },
+  "allow": {
+    "title": "1. Dovolite agentu pisanje e-pošte",
+    "steps": [
+      "Odprite <strong>Admin</strong>, nato <strong>Agenti</strong>, izberite <strong>Skupni</strong> in izberite Menu writer. Izberite <strong>Napredno</strong>, nato <strong>Dostop</strong> in pojdite na <strong>E-pošta</strong>. Vidite e-naslov agenta.",
+      "Vklopite <strong>Prejemaj e-pošto</strong>. Ljudje v vaši ekipi lahko zdaj pišejo agentu, naslednje stikalo pa postane na voljo.",
+      "Vklopite <strong>Lahko piše e-pošto za pošiljanje</strong>. Pod njim preberete <strong>Pri vsaki pritisnete Pošlji.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Zahtevajte e-pošto in jo odobrite",
+    "steps": [
+      "Na vrhu strani agenta pritisnite <strong>Odpri pogovor</strong>. Pošljite to, pri čemer na mesto, kjer piše [your address], vpišite svoj naslov: „Pošlji e-pošto na [your address] z zadevo Vaše naročilo za catering. Povej, da bomo v petek ob 12:00 dostavili 20 kosil, in podpiši kot kavarna.“",
+      "Počakajte na kartico z naslovom <strong>E-pošta za pošiljanje</strong>. Preberite, komu gre, zadevo in sporočilo. Še nič ni poslano.",
+      "Pritisnite <strong>Pošlji e-pošto</strong>. Kartica se zapre, Menu writer nadaljuje in e-pošta gre na vaš naslov."
+    ],
+    "after": [
+      "Kartica, na katero nihče ne odgovori, poteče po 30 minutah, in nič ni poslano."
+    ]
+  },
+  "decline": {
+    "title": "3. Eno zavrnite",
+    "steps": [
+      "V istem pogovoru pošljite: „Pošlji e-pošto na isti naslov in sporoči, da je dostava od zdaj naprej brezplačna.“ Pojavi se nova kartica <strong>E-pošta za pošiljanje</strong>.",
+      "Pritisnite <strong>Prekliči</strong>. Kartica se zapre in e-pošta ni poslana. Če želite drugo sporočilo, povejte Menu writer, kaj naj spremeni."
+    ]
+  },
+  "history": {
+    "title": "4. Poiščite svoje odločitve",
+    "text": [
+      "Kartica v pogovoru po vašem odgovoru ne ostane. Revizijska sled hrani zapis."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong>, nato <strong>Varnost</strong>, nato <strong>Revizijska sled</strong>. To zahteva lastnika ali skrbnika organizacije.",
+      "Poiščite vnosa <strong>Odobritev potrjena</strong> in <strong>Odobritev zavrnjena</strong>. Seznam lahko zožite z <strong>Kaj</strong>. Pritisnite vnos, da vidite, kdo je odločil in kdaj."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Končali ste, ko je prva e-pošta v vašem predalu, druga nikoli ne pride in revizijska sled kaže obe odločitvi. Če se nobena kartica ne prikaže, preverite to."
+    ],
+    "items": [
+      "Agent pravi, da ne more poslati e-pošte. Preverite, ali sta <strong>Prejemaj e-pošto</strong> in <strong>Lahko piše e-pošto za pošiljanje</strong> vklopljena. Glejte <email>njegov e-naslov</email>.",
+      "Agenta niste ustvarili vi. Kartico mora odgovoriti lastnik agenta. Glejte <ownership>kdo lahko spreminja agenta</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Kaj sledi",
+    "items": [
+      "<cards>Odgovorite na to, kar agent sprašuje</cards>, tudi na druge vrste kartic.",
+      "<audit>Poiščite v revizijski sledi</audit>.",
+      "<customer>Odgovarjajte strankam iz enega predala</customer>."
+    ]
+  }
+}

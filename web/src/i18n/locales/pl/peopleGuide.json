@@ -48,7 +48,7 @@
       "title": "Gdzie to znaleźć",
       "items": [
         "<strong>Administracja</strong> w lewym panelu → <strong>Osoby</strong>.",
-        "<strong>Administracja</strong> → <strong>Przegląd</strong>: gdy czekają zaproszenia, ich wiersz otwiera Osoby na karcie <strong>Oczekujące zaproszenia</strong>."
+        "<strong>Admin</strong> → <strong>Osoby</strong> → <strong>Przegląd</strong> w sekcji <strong>Osoby i organizacja</strong>: gdy czekają zaproszenia, ich wiersz otwiera Osoby na karcie <strong>Oczekujące zaproszenia</strong>."
       ],
       "after": [
         "Strona zawsze pokazuje zespół, w którym pracujesz. Aby zobaczyć osoby z innego zespołu, przełącz się na niego przełącznikiem zespołów i otwórz Osoby ponownie."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Właściciel</strong> i <strong>Administrator</strong> to role zarządcze. Właściciele i administratorzy organizacji mogą administrować organizacją i, dla hosted billing, zarządzać jej płatnościami. Rola zarządcza zespołu dotyczy tego zespołu.",
         "<strong>Członek</strong> jest zwykłą rolą dla osoby pracującej w zespole. <strong>Widz</strong>, gdy jest dostępny, daje bardziej ograniczony dostęp.",
+        "Właściciele i administratorzy organizacji mają te same uprawnienia do zarządzania. Tylko właściciel może <handOver>przekazać własność</handOver>. Właściciela nie da się w zwykły sposób usunąć, dezaktywować ani przypisać mu innej roli.",
+        "<strong>Gość</strong> to osoba spoza zespołu, która pracuje tylko w wybranych projektach. Zobacz <guests>Zaproś gościa</guests>.",
         "<strong>Obejmujące całą organizację</strong> zespoły obejmują wszystkich w organizacji, włącznie z przyszłymi członkami. Ich właściciele i administratorzy pochodzą z organizacji, więc People nie ma osobnej listy członków dla tego zespołu."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Własny adres zespołu",
+      "text": [
+        "Właściciele i administratorzy organizacji mogą przypisać domenę, której są właścicielami, do jednego zespołu, w Nessie, który loguje osoby przez UnlikeOtherAI. Zobacz <ownAddress>Użyj własnego adresu zespołu</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemy z logowaniem",
+      "text": [
+        "Gdy Nessie wyloguje cię albo nie wpuści, komunikat podaje powód."
+      ],
+      "terms": [
+        {
+          "term": "To urządzenie zostało wylogowane",
+          "meaning": "Ktoś zakończył tę sesję, być może ty z innego urządzenia. Zaloguj się ponownie. Zobacz <sessions>Wyloguj urządzenie</sessions>."
+        },
+        {
+          "term": "Nie udało się potwierdzić twojego dostępu do tego zespołu",
+          "meaning": "Usługa logowania nie mogła potwierdzić twojego dostępu. Zaloguj się ponownie."
+        },
+        {
+          "term": "Twój dostęp do tej organizacji został wyłączony",
+          "meaning": "Poproś jednego z jej właścicieli lub administratorów, by go ponownie włączył, albo zaloguj się innym kontem."
+        },
+        {
+          "term": "Nie jesteś już członkiem tej organizacji",
+          "meaning": "Twoja usługa logowania nie wymienia cię już jako członka. Zapytaj właściciela lub administratora organizacji."
+        },
+        {
+          "term": "Logowanie zostało anulowane albo Logowanie wygasło",
+          "meaning": "Zacznij logowanie od nowa."
+        },
+        {
+          "term": "Dostęp do tego zespołu nie został przyznany",
+          "meaning": "Zapytaj administratora zespołu."
+        },
+        {
+          "term": "Nie możemy teraz sprawdzić dostępu do zespołu albo usługa logowania nie odpowiedziała",
+          "meaning": "Poczekaj chwilę i spróbuj ponownie."
+        },
+        {
+          "term": "Ten zespół wymaga kolejnego potwierdzenia logowania",
+          "meaning": "Zaloguj się ponownie do tego zespołu."
+        },
+        {
+          "term": "Nie jesteś już zalogowany na tym urządzeniu",
+          "meaning": "Dodaj konto ponownie, używając przycisku <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Jeśli komunikat mówi, że aplikacja nie może dokończyć logowania do organizacji, otwórz link do logowania swojej organizacji w przeglądarce internetowej."
+      ]
+    },
+    "approval": {
+      "title": "Zaproszenia czekające na zatwierdzenie",
+      "text": [
+        "Niektóre organizacje wymagają, by administrator zatwierdził zaproszenie. Wtedy pojawia się komunikat <strong>Czeka na zatwierdzenie przez administratora organizacji.</strong> i zaproszenia nie da się wysłać ponownie ani anulować z poziomu Nessie.",
+        "Zatwierdzenie daje się u dostawcy logowania, a nie w Nessie. Strona <strong>Przegląd</strong> pokazuje, ile zaproszeń na nie czeka."
+      ]
+    },
+    "handOver": {
+      "title": "Przekaż własność",
+      "text": [
+        "Tylko właściciel może to zrobić, i tylko aktywnej osobie."
+      ],
       "steps": [
-        "W sekcji Admin → Enterprise zapisz domenę, dodaj wskazane rekordy DNS i sprawdź DNS. Dotychczasowy adres zespołu nadal działa."
+        "Otwórz <strong>Admin</strong> → <strong>Osoby</strong> → <strong>Wszyscy w organizacji</strong>.",
+        "Otwórz osobę, która ma zostać właścicielem, i naciśnij <strong>Przekaż własność</strong>.",
+        "Przeczytaj pytanie i naciśnij ponownie <strong>Przekaż własność</strong>."
+      ],
+      "after": [
+        "Ta osoba zostaje właścicielem organizacji. Ty stajesz się <strong>Administratorem</strong> i zachowujesz te same uprawnienia do zarządzania."
+      ]
+    },
+    "notConnected": {
+      "title": "Zespół, który nie jest połączony",
+      "text": [
+        "Jeśli zespół nie jest już powiązany z twoim dostawcą logowania, nie można wyświetlić jego członków i nie da się go otworzyć. Ponowne logowanie nie pomaga.",
+        "W Nessie nie ma przycisku, który go ponownie połączy. Administrator musi odtworzyć zespół u twojego dostawcy logowania."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Zarządzaj automatycznym dostępem",
+      "items": [
+        "Wyłącz <strong>Dodawaj osoby automatycznie</strong>, aby od razu wstrzymać wszystkie domeny. Potwierdź przyciskiem <strong>Wstrzymaj dodawanie osób</strong>.",
+        "Domena pokazuje stan <strong>Czeka na DNS</strong>, <strong>Zweryfikowana — jeszcze nie włączona</strong>, <strong>Włączona</strong>, <strong>Wstrzymana</strong> albo <strong>Zwolniona</strong>. Nie można użyć prywatnych dostawców poczty, a każda subdomena jest weryfikowana osobno.",
+        "Jeśli rekord DNS przestał działać, naciśnij <strong>Wystaw nowy rekord</strong>.",
+        "Naciśnij <strong>Dodaj osoby, które już tu są</strong>, aby dodać pasujące osoby, które dołączyły wcześniej. Uruchomienie pokazuje, ile osób sprawdzono, dopasowano, dodano, ile już miało dostęp i ile się nie udało. <strong>Zatrzymaj dodawanie</strong> kończy je, a <strong>Uruchom ponownie</strong> powtarza.",
+        "Jeśli twój dostawca logowania nie akceptuje już administratora, który skonfigurował domenę, naciśnij <strong>Autoryzuj ponownie</strong>, a potem nazwę zespołu.",
+        "<strong>Usuń domenę</strong> zatrzymuje regułę. Osoby zachowują dostęp, a domenę możesz dodać ponownie.",
+        "Administrator jednego zespołu może włączyć <strong>Dodawaj osoby z tej domeny do tego zespołu</strong>."
       ]
     }
   }

@@ -2,7 +2,7 @@
   "what": {
     "heading": "X’inhu l-API",
     "oneApi": "L-API HTTP ta’ Nessie tirritorna JSON. Uża r-rotot u l-formati tat-talbiet deskritti hawn għal integrazzjonijiet li jidħlu bħala persuna.",
-    "versioning": "Ir-rotot HTTP deskritti hawn jużaw <code>/api</code> mingħajr segment tal-verżjoni. Klijenti MCP remoti jużaw <code>POST /mcp</code> u d-dokumenti ta’ skoperta tiegħu."
+    "versioning": "Ħafna mill-passaġġi jinsabu taħt <code>/api/v1/</code> segwit minn isem taqsima bħal <code>tasks</code> jew <code>knowledge</code>. Id-dħul, il-kontrolli tas-saħħa u r-riċevituri għal servizzi ta’ barra jinsabu taħt <code>/api</code> mingħajr segment tal-verżjoni. Klijenti MCP remoti jużaw <code>POST /mcp</code> u d-dokumenti ta’ skoperta tiegħu."
   },
   "baseUrl": {
     "heading": "URL bażi",
@@ -12,7 +12,7 @@
   "auth": {
     "heading": "L-awtentikazzjoni",
     "intro": "Kull talba barra minn sett żgħir ta’ routes pubbliċi intenzjonalment iġorr token ta’ aċċess fl-header standard:",
-    "token": "L-API toħroġ token ta’ sessjoni ta’ ħajja qasira wara d-dħul. Uża dak it-token bħala kredenzjali bearer tiegħek u ġedded is-sessjoni kif meħtieġ. <strong>Ċwievet tal-aċċess</strong> f’Nessie jaħżnu sigrieti għall-għodod u l-integrazzjonijiet. Għall-aċċess għall-API HTTP, uża l-fluss tad-dħul hawn taħt.",
+    "token": "L-API toħroġ token ta’ sessjoni qasir wara d-dħul. Uża dak it-token bħala l-kreditu tiegħek u ġedded is-sessjoni tiegħek meta jkun meħtieġ. M’hemm ebda ċavetta personali tal-API: programm li jaġixxi bħalek jidħol bħalek. L-iskrin <strong>Ċwievet tal-aċċess</strong> f’Nessie iżomm il-kredenzjali li l-aġenti u l-għodod jużaw biex jilħqu servizzi oħra. Ma joħloqx ċwievet għal din l-API. L-għoti ta’ avvenimenti permezz ta’ webhook juża ċ-ċwievet tiegħu stess, deskritti taħt <hooks>Tibgħat avvenimenti f’Nessie</hooks>.",
     "getting": {
       "heading": "Kif tikseb token",
       "session": "<code>POST /api/auth/session</code> joħloq sessjoni. Iwieġeb bit-token ta’ aċċess u l-identità tal-utent, u jissettja t-token tat-tiġdid bħala cookie separat ta’ HTTP-only.",
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Kredenzjali li mhumiex token tas-sessjoni",
-      "body": "Hemm żewġ kredenzjali oħra tal-bearer, u l-ebda waħda minnhom mhija ċavetta ta’ skop ġenerali. Kredenzjali tal-apparat tal-leħen tiġi aċċettata biss fuq routes tas-sejħiet tal-leħen; kredenzjali ta’ aċċess għall-aġent tiġi aċċettata biss fuq l-endpoint tal-MCP. Jekk tiġi preżentata f’post ieħor, tiġi miċħuda b’<code>403</code> li jsemmi l-kredenzjali, u mhux ippruvata mill-ġdid bħala sessjoni aktar dgħajfa — ara <mcp>MCP and connected tools</mcp> għal kif tinħareġ il-kredenzjali tal-aġent."
+      "body": "Il-kredenzjali tal-apparat tal-vuċi u l-kredenzjali tal-aċċess tal-aġent huma wkoll kredenzjali tal-bearer, u ebda waħda minnhom mhi ċavetta ta’ skop ġenerali. Kredenzjali tal-apparat tal-vuċi tiġi aċċettata biss fuq il-passaġġi tas-sejħiet vokali; kredenzjali tal-aċċess tal-aġent tiġi aċċettata biss fuq l-endpoint tal-MCP. Jekk tintuża kwalunkwe waħda f’post ieħor tiġi miċħuda b’<code>403</code> li jsemmi l-kredenzjali, u ma tiġix ippruvata mill-ġdid bħala sessjoni aktar dgħajfa. Ara <mcp>MCP u għodod konnessi</mcp> għal kif tinħareg il-kredenzjali tal-aġent. Il-webhooks għandhom ċavetti tagħhom stess, li jaħdmu biss <hooks>fuq l-indirizzi li jirċievu</hooks>."
     }
   },
   "firstRequest": {
@@ -108,87 +108,207 @@
     "columns": {
       "family": "Familja",
       "prefix": "Prefiss",
-      "covers": "X’jkopri"
+      "covers": "X’jkopri",
+      "who": "Min jista’ jsejjaħha"
     },
     "rows": {
       "agents": {
         "covers": "Definizzjonijiet tal-aġenti, il-bindings tal-kanali tagħhom, il-konversazzjonijiet, it-to-dos u l-istatus.",
-        "family": "Aġenti"
+        "family": "Aġenti",
+        "who": "Membri, għall-aġenti li jistgħu jaraw. Il-bidliet jiddependu fuq id-drittijiet tiegħek fuq l-aġent."
       },
       "approvals": {
         "covers": "Il-kju tal-azzjonijiet li aġent ma jistax jieħu waħdu, u s-sejħa waħda li tiddeċiedi dwarhom.",
-        "family": "Approvazzjonijiet"
+        "family": "Approvazzjonijiet",
+        "who": "Membri li jistgħu jiddeċiedu t-talba."
       },
       "audit": {
-        "covers": "L-audit trail tal-organizzazzjoni b’katina ta’ hash, b’endpoint tal-verifika. Sidien u amministraturi.",
-        "family": "Awditjar"
+        "covers": "Ir-reġistru tal-awditu tal-organizzazzjoni b’katina ta’ hash, b’endpoint għall-verifika.",
+        "family": "Awditjar",
+        "who": "Sidien u amministraturi tal-organizzazzjoni."
       },
       "auth": {
         "covers": "Id-dħul, it-tiġdid, il-ħruġ, l-identità attwali, is-sessjonijiet tal-persuna.",
-        "family": "Awtentikazzjoni"
+        "family": "Awtentikazzjoni",
+        "who": "Il-passaġġi tad-dħul huma miftuħa. Il-bqija jaġixxu fuq id-dħul tiegħek stess."
       },
       "calls": {
         "covers": "Is-sejħa fil-kanal, u s-sessjoni, it-transcript u t-tokens tal-apparat tal-assistent tal-leħen.",
-        "family": "Sejħiet u leħen"
+        "family": "Sejħiet u leħen",
+        "who": "Membri, għall-kanali li jinsabu fihom."
       },
       "channels": {
         "covers": "Il-mudell tal-konversazzjoni: kanali fihom threads, threads fihom messaġġi, u r-replies jinżammu taħt root.",
-        "family": "Kanali u threads"
+        "family": "Kanali u threads",
+        "who": "Membri, għall-kanali li jistgħu jaraw."
       },
       "connectedTools": {
         "covers": "Is-servers tal-MCP li din l-istanza tisejjaħ. Ara <mcp>MCP and connected tools</mcp>.",
-        "family": "Għodod konnessi"
+        "family": "Għodod konnessi",
+        "who": "Membri, fi ħdan dak li jistgħu jimmaniġġjaw."
       },
       "cost": {
-        "covers": "Kontabilità tat-tokens u tal-ispiża, budgets u ż-żmenijiet tat-tmexxijiet; separatament, kredits u top-ups. Sidien u amministraturi.",
-        "family": "Spiża u użu"
+        "covers": "Kontabilità tat-token u tal-ispiża, il-budgets u l-ħinijiet tal-mexxijiet; separatament, pjanijiet, krediti u żidiet.",
+        "family": "Spiża u użu",
+        "who": "Il-ledger: operaturi tal-pjattaforma biss. Billing: persuni konnessi, fi ħdan dak li s-servizz tal-billing jippermettilhom."
       },
       "executors": {
         "covers": "Il-kompjuters li fuqhom jaħdmu l-aġenti, l-ambjenti tagħhom, u l-kanal li Nessie Computer jikkonnettja permezz tiegħu.",
-        "family": "Kompjuters"
+        "family": "Kompjuters",
+        "who": "Persuni li kompjuter huwa maqsum magħhom. Nessie Computer jikkonnetti bil-kredenzjali tiegħu stess."
       },
       "health": {
-        "covers": "Liveness u readiness, it-tnejn pubbliċi. <code>/api/health/ready</code> jiċċekkja wkoll id-database.",
-        "family": "Saħħa"
+        "covers": "Ħajja u tħejjija. <code>/api/health/ready</code> jiċċekkja wkoll id-database.",
+        "family": "Saħħa",
+        "who": "Kulħadd."
       },
       "knowledge": {
         "covers": "Spazji ta’ paġni u fajls bil-verżjonijiet, b’kummenti, backlinks u tfittxija.",
-        "family": "Għarfien"
+        "family": "Għarfien",
+        "who": "Membri, għal dak li huwa maqsum magħhom."
       },
       "mail": {
         "covers": "Kaxxi tal-posta konnessi, kaxxi tal-posta tal-aġenti, u abbozzi li aġent kiteb għal persuna biex tapprovahom.",
-        "family": "Posta"
+        "family": "Posta",
+        "who": "Is-sid tal-kaxxa tal-posta u n-nies li magħhom hija maqsuma."
       },
       "organisation": {
-        "covers": "Amministrazzjoni tat-tenant, tat-timijiet u tal-membership, inklużi l-istediniet.",
-        "family": "Organizzazzjoni u timijiet"
+        "covers": "Amministrazzjoni tal-organizzazzjoni, tat-tim u tal-membri, inklużi l-inviti.",
+        "family": "Organizzazzjoni u timijiet",
+        "who": "Membri jistgħu jaqraw partijiet minnha. Sidien u amministraturi jimmaniġġjawha."
       },
       "projects": {
-        "covers": "Tracking tax-xogħol: bordijiet u kolonni taħt proġett, biljetti fuqhom, iterazzjonijiet fuq dawk.",
-        "family": "Proġetti u bordijiet"
+        "covers": "Segwiment tax-xogħol: boards u kolonni taħt proġett, u t-taskijiet fuqhom.",
+        "family": "Proġetti u bordijiet",
+        "who": "Membri, għall-proġetti li jistgħu jiftħu."
       },
       "runs": {
         "covers": "Tmexxijiet ħajjin tal-aġent: ikkanċella, kompli, erġa’ ibda, torbot ma’ kompjuter.",
-        "family": "Tmexxijiet"
+        "family": "Tmexxijiet",
+        "who": "Membri li jistgħu jaraw il-mexxija. Biex titwaqqaf jew tinbidel waħda, jeħtieġ id-drittijiet fuqha."
       },
       "search": {
         "covers": "Tfittxija waħda fit-tim magħżul, li tagħti biss dak li tista' taqra u tgħid x'fittxet.",
-        "family": "Tfittxija"
+        "family": "Tfittxija",
+        "who": "Membri."
       },
       "secrets": {
         "covers": "Ħażna tal-kredenzjali li tinkiteb biss, b’grants espliċiti, u valuri ta’ konfigurazzjoni stratifikati.",
-        "family": "Sigrieti u settings"
+        "family": "Sigrieti u settings",
+        "who": "Membri għall-entrati tagħhom stess. Dawk maqsuma jeħtieġu d-drittijiet fuq dak it-tim jew l-aġent."
       },
       "triggers": {
         "covers": "Skedi u webhooks li jibdew xogħol ta’ aġent, bl-istorja tat-tqanqil tagħhom.",
-        "family": "Triggers"
+        "family": "Triggers",
+        "who": "Membri, għat-triggers li jistgħu jaraw. Il-bidliet jeħtieġu d-drittijiet fuq it-trigger."
       },
       "uploads": {
         "covers": "Tella’ fajl l-ewwel, imbagħad għaqqad l-id mogħti lura ma’ messaġġ.",
-        "family": "Tlugħ ta’ fajls"
+        "family": "Tlugħ ta’ fajls",
+        "who": "Membri."
+      },
+      "agentLibrary": {
+        "covers": "L-Agent Store, it-tempjati tal-aġenti u l-ħiliet li l-aġenti jistgħu jużaw.",
+        "family": "Librerija tal-aġenti",
+        "who": "Membri. Xi bidliet jeħtieġu amministraturi jew operaturi tal-pjattaforma."
+      },
+      "workPlanning": {
+        "covers": "Boards ta’ barra konnessi, għanijiet, settijiet ta’ kompiti bil-gruppi u boards maqsuma.",
+        "family": "Ippjanar tax-xogħol",
+        "who": "Membri, għall-proġetti li jistgħu jiftħu."
+      },
+      "workflows": {
+        "covers": "Definizzjonijiet tal-workflows, installazzjonijiet u mexxijiet.",
+        "family": "Workflows",
+        "who": "Membri. Xi bidliet jeħtieġu d-dritt ta’ amministrazzjoni tal-workflows."
+      },
+      "events": {
+        "covers": "Ippubblikar ta’ avveniment imsemmi. Ara <hooks>Tibgħat avvenimenti f’Nessie</hooks>.",
+        "family": "Avvenimenti",
+        "who": "Sidien u amministraturi tal-organizzazzjoni."
+      },
+      "policy": {
+        "covers": "Regoli u kontrolli ta’ dak li hu permess.",
+        "family": "Regoli tal-aċċess",
+        "who": "Regoli: operaturi tal-pjattaforma. Kontroll tal-aċċess tiegħek stess: membri."
+      },
+      "receivers": {
+        "covers": "Indirizzi li jirċievu konsenji minn sistemi oħra. Ara <hooks>Tibgħat avvenimenti f’Nessie</hooks>.",
+        "family": "Webhooks li jidħlu",
+        "who": "Kulmin iżomm iċ-ċavetta tal-webhook, il-firma jew l-indirizz sigriet tiegħu."
+      },
+      "people": {
+        "covers": "Profili, stati, superviżjoni u salvagwardja.",
+        "family": "Persuni",
+        "who": "Membri. Xi partijiet huma limitati għall-persuna, għas-superviżur tagħha jew għal reviżur."
+      },
+      "clientWork": {
+        "covers": "Konversazzjonijiet tal-klijenti, kuntatti, klijenti, importazzjonijiet u l-Outbox.",
+        "family": "Klijenti",
+        "who": "Membri b’Clients, għal dak li jippermettu r-regoli tal-aċċess tagħhom."
+      },
+      "clientChannels": {
+        "covers": "Kanali tal-klijenti konnessi, chat tal-websajt, aġenti tas-sit u setup tal-fornitur.",
+        "family": "Kanali tal-klijenti",
+        "who": "Membri b’drittijiet fuq il-kanal. Xi setup jeħtieġ sidien jew amministraturi."
+      },
+      "crm": {
+        "covers": "Rekords tas-CRM, profili, suġġerimenti u sinkronizzazzjoni ma’ HubSpot.",
+        "family": "Sinkronizzazzjoni tas-CRM",
+        "who": "Membri b’aċċess għar-rekords."
+      },
+      "calendars": {
+        "covers": "Kalendarji ta’ Nessie u kontijiet ta’ Google konnessi.",
+        "family": "Kalendarji u Google",
+        "who": "Il-persuna li konnettiet il-kont, u n-nies ma’ min jiġi kondiviż kalendarju."
+      },
+      "phone": {
+        "covers": "Numri, setup tal-messaġġi tat-test u l-vuċi.",
+        "family": "Telefon u testi",
+        "who": "Membri b’drittijiet fuq in-numru. Ix-xiri u s-setup huma limitati aktar."
+      },
+      "finance": {
+        "covers": "Flus kontanti, fatturar, fatturi tal-fornituri, ledger, pagi u taxxa.",
+        "family": "Finanzi",
+        "who": "Persuni li ngħataw aċċess għall-Finance. Kull azzjoni tiġi kkontrollata skont il-permessi tagħhom."
+      },
+      "tables": {
+        "covers": "Skemi, ringieli, viewi msalvati u importazzjonijiet għad-databases tat-tim, fejn huma attivati.",
+        "family": "Tabelli tat-tim",
+        "who": "Membri, għat-tabelli li jistgħu jaqraw jew ibiddlu."
+      },
+      "models": {
+        "covers": "Fornituri, mudelli, routing, livelli, abbonamenti personali għall-mudelli u mudelli lokali.",
+        "family": "Mudelli tal-IA",
+        "who": "Fornituri, mudelli u routing: sidien u amministraturi tal-organizzazzjoni. Abbonamenti: kull persuna għal dak tagħha."
+      },
+      "apps": {
+        "covers": "Il-store tal-apps, konnessjonijiet tal-apps, prodotti u għodod.",
+        "family": "Apps u għodod",
+        "who": "Membri għall-konnessjonijiet tagħhom stess. Għodod kondiviżi u approvazzjonijiet jeħtieġu sidien jew amministraturi."
+      },
+      "dashboards": {
+        "covers": "Dashboards, widgets u s-sorsi tad-dejta tagħhom.",
+        "family": "Dashboards",
+        "who": "Membri, għad-dashboards maqsuma magħhom."
+      },
+      "devSessions": {
+        "covers": "Sessjonijiet ta’ kodifikazzjoni u sessjonijiet tal-browser li jaħdmu fuq kompjuter.",
+        "family": "Kodifikazzjoni u browsers",
+        "who": "Is-sid tal-kompjuter u n-nies li magħhom huwa maqsum."
+      },
+      "platform": {
+        "covers": "Operazzjonijiet fuq id-deployment kollu, avvinzi u setup tal-push.",
+        "family": "Tħaddim tal-pjattaforma",
+        "who": "Operaturi tal-pjattaforma."
+      },
+      "publicForms": {
+        "covers": "Skript tal-aġent tas-sit, reġistrazzjoni għan-newsletter, formoli ta’ kuntatt u chat tal-websajt.",
+        "family": "Websajt pubblika",
+        "who": "Viżitaturi tal-websajt, fi ħdan il-kontrolli ta’ kull passaġġ."
       }
     },
-    "rights": "Id-drittijiet jiġu infurzati skont kull route, mhux skont kull familja. B’mod wiesa’: il-log tal-audit, il-ledger tal-ispiża, ir-regoli tal-politika u l-kontroll tal-inferenza huma superfiċji għal sidien u amministraturi tal-organizzazzjoni, filwaqt li l-konversazzjonijiet, il-proġetti, l-għarfien u l-approvazzjonijiet huma miftuħa għal kull membru u mdaqqsa skont dak li dak il-membru verament jista’ jara."
+    "rights": "Id-drittijiet jiġu infurzati skont kull passaġġ, mhux skont kull familja, għalhekk l-aħħar kolonna hija sommarju. It-tim magħżul huwa l-fruntiera tad-dejta: talba b’dħul taħdem fi ħdan tim wieħed, u li tkun sid tal-organizzazzjoni ma tiftaħx kontenut ta’ tim ieħor. Operatur tal-pjattaforma huwa persuna li tmexxi d-deployment, u dan mhux l-istess bħal sid tal-organizzazzjoni."
   },
   "examples": {
     "heading": "Eżempji mħaddmin",
@@ -208,6 +328,32 @@
       "created": "Messaġġ ġdid huwa <code>201</code>:",
       "replay": "Replay tal-istess idempotency key iwieġeb b’<code>200</code> bil-messaġġ oriġinali u b’<code>pendingAgentInvites</code> vojt, għax l-ewwel tentattiv diġà għamel l-allert u d-dispatch li l-array tiddeskrivi.",
       "refusals": "Żewġ rifjuti f’din ir-route jiswew li jiġu ttrattati b’mod espliċitu. Kontenut ogħla mil-limitu tat-tul tal-chat huwa <code>413 MESSAGE_TOO_LARGE</code>, u r-rispons it-tajjeb huwa li tittella’ t-test bħala fajl. Kontenut li strutturalment jidher bħal kredenzjali huwa <code>422 SECRET_INTERCEPTED</code> — is-server jirrifjuta qabel ma l-messaġġ jinħażen, jiġi ddispatchjat jew jinkiteb fil-log, u l-kredenzjali għandha tmur f’<code>/api/v1/workflows/secrets</code>."
+    }
+  },
+  "webhooks": {
+    "heading": "Tibgħat avvenimenti f’Nessie",
+    "intro": "Hemm tliet modi biex sistema oħra tgħid lil Nessie li xi ħaġa ġrat. Agħżel skont x’għandu jiġri wara: poġġi messaġġ f’kanal, ibda aġent, jew qajjem avveniment imsemmi li kull trigger li jaqbel jista’ jirreaġixxi għalih.",
+    "channel": {
+      "heading": "Poġġi f’kanal",
+      "body": "Webhook ta’ kanal huwa indirizz sigriet li jpoġġi dak li tibgħat bħala messaġġ f’kanal wieħed. Ma jqajjem ebda aġent. L-indirizz huwa l-kredenzjali, għalhekk żommu privat. Oħloqu fid-dettalji tal-kanal u aqra <channelDocs>Webhooks tal-kanali</channelDocs> għall-passi.",
+      "format": "Ibgħat <code>POST</code> b’kontenut JSON jew test sempliċi sa 64 KiB. Fil-JSON, il-messaġġ jinqara minn <code>text</code>, <code>content</code>, <code>message</code> jew <code>markdown</code>, b’<code>title</code> fakultattiv; messaġġ jista’ jkun sa 8,000 karattru.",
+      "responses": "Konsenja twieġeb <code>200</code> b’<code>duplicate</code>, <code>messageId</code> u <code>ok</code>. Ir-repetizzjoni ta’ valur ta’ <code>Idempotency-Key</code>, <code>X-Nessie-Delivery-Id</code> jew <code>X-GitHub-Delivery</code> twieġeb b’<code>duplicate: true</code> u ma tpoġġi xejn ġdid. Indirizz mhux magħruf huwa <code>404</code>, kanal arkivjat jew imħassar <code>410</code>, messaġġ vojt <code>400</code>, tip ieħor ta’ kontenut <code>415</code>, u ħafna talbiet <code>429</code> (60 fil-minuta għal kull webhook, 600 fil-minuta għal kull indirizz tal-ibgħat)."
+    },
+    "trigger": {
+      "heading": "Ibda aġent permezz tat-trigger tiegħu",
+      "body": "Webhook trigger fuq aġent jibda dak l-aġent meta tasal konsenja. Issettjah kif deskritt f’<automations>Awtomazzjonijiet tal-aġenti</automations>. Hemm żewġ indirizzi li jirċievu, u trigger juża wieħed minnhom.",
+      "key": "Trigger mingħajr sigriet tal-iffirmar juża l-indirizz komuni u ċ-ċavetta tiegħu stess. Iftaħ it-trigger u, taħt <strong>Endpoint tal-webhook</strong>, agħżel <strong>Oħloq sigriet</strong>. Iċ-ċavetta turi darba biss. Ibgħatha bħala token tal-bearer, jew f’<code>X-Nessie-Trigger-Key</code>:",
+      "signed": "Trigger b’sigriet tal-iffirmar għandu indirizz tiegħu stess u ma jaċċettax ċavetta hemm jew fuq l-indirizz komuni. Ibgħat <code>X-Nessie-Signature</code> bl-HMAC-SHA256 eżadeċimali tal-bytes eżatti tal-kontenut, bl-użu tas-sigriet tal-iffirmar. Il-prefiss <code>sha256=</code> huwa permess. Tista’ tagħti sigriet tal-iffirmar, minn 16 sa 2,048 karattru, bħala <code>webhookSigningSecret</code> meta toħloq it-trigger permezz tal-API. Trigger ta’ Sentry u ta’ repożitorju jivverifikaw minflok il-firma tal-fornitur tagħhom stess.",
+      "address": "Uża l-indirizzi murija hawn, li jibdew b’<code>/api/triggers</code>, fuq il-host tal-API tiegħek. Ma jinsabux taħt <code>/api/v1</code>.",
+      "accepted": "Il-kontenut irid ikun JSON. Konsenja titpoġġa fil-kju u twieġeb <code>202</code> qabel ma jibda l-aġent:",
+      "dedupe": "Biex tevita li repetizzjoni tiskatta darbtejn, ibgħat l-istess valur f’<code>X-Nessie-Delivery-Id</code>, <code>X-GitHub-Delivery</code> jew <code>X-Request-Id</code>. Repetizzjoni twieġeb <code>existing: true</code>. Mingħajr wieħed minn dawn, kull talba tiskatta.",
+      "refusals": "Rifjuti: <code>401</code> għal ċavetta nieqsa jew firma ħażina, <code>403</code> għal ċavetta li ma taqbel ma’ ebda trigger, <code>404</code> għal indirizz iffirmat bla trigger bħal dak, <code>409</code> meta t-trigger ma jkunx disponibbli jew l-aġent ma jkunx f’ebda kanal, <code>415</code> għal kontenut li mhux JSON, u <code>429</code> bil-<code>Retry-After</code> meta jkun hemm ħafna talbiet.",
+      "untrusted": "Trigger issettjat biex jieħu input minn persuni jew sistemi li ma tafdahomx jaċċetta biss kontenut JSON sa 16 KiB, u jwieġeb <code>429</code> meta l-intake tiegħu jkun mimli."
+    },
+    "events": {
+      "heading": "Ippubblika avveniment imsemmi",
+      "body": "<code>POST /api/v1/workflows/events</code> iqajjem avveniment li t-triggers ta’ avvenimenti tas-sistema jirreaġixxu għalih. Jieħu token tas-sessjoni, u sid jew amministratur tal-organizzazzjoni biss jista’ jsejjaħlu. Ibgħat <code>eventType</code>, u opzjonalment <code>payload</code> u <code>dedupeKey</code>.",
+      "responses": "It-tweġiba hija <code>202</code> b’<code>accepted</code>, <code>eventType</code>, <code>existing</code> u <code>source</code>. Ir-repetizzjoni ta’ <code>dedupeKey</code> għall-istess avveniment twieġeb <code>existing: true</code>. Ismijiet li Nessie tqajjem hija nfisha jiġu miċħuda b’<code>400 EVENT_NAME_RESERVED</code>."
     }
   }
 }

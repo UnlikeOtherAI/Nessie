@@ -69,7 +69,7 @@
       "Wypełnij <strong>Nazwę</strong>, <strong>Do czego służy</strong> i <strong>Najpierw napisany w</strong>, a potem naciśnij <strong>Utwórz szablon</strong>.",
       "Napisz treść dla każdego kanału. SMS może mieć do 1600 znaków; e-mail ma temat i wiadomość.",
       "Naciśnij <strong>Dodaj język</strong> albo użyj <strong>Przetłumacz…</strong> przy pierwszym języku, by dodać pozostałe.",
-      "W przypadku WhatsApp otwórz menu treści i wybierz <strong>Wyślij do zatwierdzenia</strong>. Meta sprawdza każdą treść WhatsApp, zanim będzie można nią otworzyć rozmowę."
+      "Treść WhatsApp ma w menu <strong>Wyślij do zatwierdzenia</strong>. Nie działa przy numerze WhatsApp podłączonym w <channels>Kanałach klientów</channels>."
     ],
     "after": [
       "Szablon można też wstawić do odpowiedzi w Skrzynce przez <strong>Wstaw szablon</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Partia dociera najwyżej do 500 osób, a nikt nie dostaje więcej niż jednej partii w ciągu 24 godzin.",
       "Wiadomości tekstowe marketingowe otrzymują linię rezygnacji, a e-maile marketingowe link do wypisania się, dodawane za ciebie.",
-      "Możesz konfigurować partie WhatsApp i uzyskiwać zatwierdzenie ich szablonów, ale partie WhatsApp nie są jeszcze dostarczane. Na razie używaj SMS-ów lub e-maili.",
+      "Wsadów WhatsApp jeszcze nie da się wysyłać, a numer WhatsApp podłączony w <channels>Kanałach klientów</channels> nie może uzyskać zatwierdzonych szablonów. Na razie użyj wiadomości tekstowej albo e-maila.",
       "Skrzynka wychodząca działa dla kanałów SMS i e-mail. Osobisty asystent nie przygotowuje wiadomości do skrzynki wychodzącej; robi to agent na kanale."
     ]
   }

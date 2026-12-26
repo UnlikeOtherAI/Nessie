@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Schreibvorgänge gehen in eine Kopie, und nur eine Person veröffentlicht sie",
       "draft": "Ein Agent schreibt nie in Ihre Dateien. <code>file.write</code> erstellt einen begrenzten Copy-on-write-Baum im eigenen Zustandsverzeichnis von Nessie Computer, dem Lauf zugeordnet, und spätere Lesevorgänge und Auflistungen für diesen Lauf sehen den Entwurf. Gastarbeit, einschließlich Coding-Sitzungen, nutzt denselben Copy-on-write-Scratch.",
-      "promote": "Einen Entwurf auf den echten Arbeitsbereich anzuwenden ist eine einzige Operation – <code>workspace.promote</code> – und die einzige Schreiboperation auf den Host im System. Sie hat gar kein Schema für Modelle: Kein Agent, kein Assistent und kein vom Aufrufer angegebener Pfad kann einen Entwurf in einen Schreibvorgang auf dem Host verwandeln. Stattdessen öffnet eine Person <strong>Ihre geprüften Entwürfe</strong>, drückt <strong>Veröffentlichung prüfen</strong> und bestätigt mit ihrem aktuellen Passwort. Der Server prüft dann den bestätigten Prüf-Digest, den Manifest-Digest, den ursprünglichen Lauf, Benutzer und Agenten, die Autorisierungsrevision, die Operationsfreigabe und die aktive lokale Richtlinie, bevor er den Befehl erstellt. Auf der Maschine baut Nessie Computer das Manifest selbst neu und lehnt einen Digest ab, der sich geändert hat – so kann eine Änderung, die nach der Prüfung vorgenommen wurde, nicht mit der Freigabe der Prüfung mitreisen.",
+      "promote": "Einen Entwurf in den echten Arbeitsbereich zu übernehmen ist ein einziger Vorgang, <code>workspace.promote</code>, und er ist der einzige Schreibvorgang auf dem Rechner im ganzen System. Dafür gibt es gar kein Schema, das dem Modell gezeigt wird: Kein Agent, kein Assistent und kein vom Aufrufer angegebener Pfad kann einen Entwurf in einen Schreibvorgang auf dem Rechner verwandeln. Stattdessen öffnet eine Person <strong>Deine geprüften Entwürfe</strong>, tippt auf <strong>Prüfen und anwenden</strong> und bestätigt mit ihrem aktuellen Passwort. Der Server prüft dann den bestätigten Prüf-Digest, den Manifest-Digest, den ursprünglichen Lauf, Benutzer und Agent, die Autorisierungsversion, die Operationsfreigabe und die aktive lokale Richtlinie, bevor er den Befehl anlegt. Auf dem Computer baut Nessie Computer das Manifest selbst neu auf und lehnt einen Digest ab, der sich geändert hat. So kann eine Änderung nach der Prüfung nicht mit der Freigabe der Prüfung durchrutschen.",
       "apply": "Die Anwendung selbst ist deskriptorbasiert und protokolliert. Das native Hilfsprogramm erhält das Arbeitsbereichs-Wurzelverzeichnis und den Entwurf als bereits geöffnete Verzeichnis-Deskriptoren, nie als Pfade; es prüft jede Komponente mit Operationen ohne Link-Verfolgung, lehnt symbolische Links, harte Links, Spezialdateien und Mount-Übergänge ab und führt ein Alles-oder-Wiederherstellen-Journal, sodass ein Absturz entweder das geprüfte Manifest vollendet oder das Original wiederherstellt, bevor etwas anderes läuft."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Was ein Betreiber erteilt und wie er es zurücknimmt",
       "exact": "Die Berechtigung, einen Computer zu nutzen, ist kein einzelner Schalter. Ein Agent kann eine Operation nur aufrufen, wenn er eine Freigabe für <em>genau diesen</em> Computer und <em>genau diese</em> Operation besitzt, <em>und</em> die gewöhnliche logische Werkzeugrichtlinie es erlaubt, <em>und</em> der Geltungsbereich des Laufs passt, <em>und</em> die eigene lokale Richtlinie der Maschine sie zulässt. Einem Computer eine Operation zu erteilen, berechtigt daher nichts auf einem anderen, und nichts reicht weiter, als der Eigentümer der Maschine darauf erlaubt.",
       "immediate": "Der Zugriff von Agenten und das Teilen wirken beide sofort auf der Seite selbst, ohne Genehmigungsfortsetzung, Passwortabfrage oder einen Schritt zur erneuten Anmeldung. Auf dem Tab <strong>Agenten</strong> des Computers schaltet ein Verwalter den Zugriff eines Agenten auf die Maschine direkt ein oder aus; auf <strong>Personen</strong> gibt er einer Person Darf nutzen oder Administrator oder erweitert die Nutzung auf ein Projekt oder auf alle im aktuellen Team, auf dieselbe Weise. In Ihrer eigenen Unterhaltung mit dem Assistenten – nur dort, nie in einem gemeinsamen Kanal, einer geplanten Aufgabe oder dem Lauf eines anderen Agenten – kann der Assistent stattdessen eine Änderung des Agentenzugriffs oder der Zuweisung vorbereiten, die eine Bestätigungskarte in dieser Unterhaltung veröffentlicht; nichts ändert sich, bis Sie dort auf Zugriff erlauben drücken, und Chat-Text gilt nie als Bestätigung.",
-      "password": "Zwei Änderungen verlangen noch, dass Sie in dem Moment der Bestätigung Ihr aktuelles Passwort erneut eingeben: eine vom Assistenten vorbereitete Zuweisung, die eine Person statt eines Agenten an die Maschine bindet, und eine dauerhafte Richtlinie, die Kollegen erlaubt, Befehle darauf in Vertretung des Eigentümers zu starten, die Richtlinie für unbeaufsichtigte Ticketarbeit. Das Trennen oder Entfernen einer Maschine verlangt beides bewusst nicht, denn ein Not-Aus darf nie schwerer zu erreichen sein als das, was er stoppt. Die Veröffentlichung einer geprüften Änderung verlangt es immer. Das Audit-Protokoll erfasst die handelnde Person und die Beteiligung des Assistenten getrennt.",
+      "password": "Zwei Änderungen verlangen weiterhin, dass Sie im Moment der Bestätigung Ihr aktuelles Passwort erneut eingeben: eine vom Assistenten vorbereitete Zuweisung, die einer Person statt einem Agent den Rechner gibt, und die Übernahme eines geprüften Entwurfs. Das Trennen oder Entfernen eines Rechners verlangt bewusst keines von beidem, denn ein Notausschalter darf nie schwerer zu erreichen sein als das, was er stoppt. Das Protokoll hält die handelnde Person und die Beteiligung des Assistenten getrennt fest.",
       "states": "Ein Computer durchläuft eine kleine, ausdrückliche Menge von Zuständen:",
       "lifecycle": "Öffnen Sie auf der Computerseite <strong>Ausschalten oder entfernen</strong>. Mit <strong>Vorübergehend ausschalten</strong> verhindern Sie neue Arbeit, mit <strong>Einschalten</strong> setzen Sie sie fort. <strong>Verbindung trennen</strong> beendet die Kopplung. <strong>Aus Nessie entfernen</strong> löscht den Computer auch aus der Liste. Wenn Sie ihn auf dem Rechner pausiert haben, setzen Sie ihn dort fort."
     }
@@ -258,6 +258,46 @@
       "Öffnen Sie einen Eintrag, um die <strong>Übersicht</strong>, den Verbindungsstatus des Computers und seine Funktionen zu sehen. Wählen Sie in der Kopfzeile <strong>Sitzungen</strong>, um Sitzungen auf allen Ihren Computern zu finden.",
       "Öffnen Sie für die Computer eines Projekts dessen <strong>Einstellungen</strong> › <strong>Computer</strong>. Wenn eine lokale Ordneränderung Ihre Genehmigung benötigt, wählen Sie oberhalb der Liste <strong>Änderungen prüfen</strong>.",
       "<strong>Online</strong> bedeutet, dass der Rechner verbunden ist. Prüfen Sie auf der Computerseite unter <strong>Personen</strong> und <strong>Agents</strong> den Zugriff. Ist der Rechner <strong>Offline</strong> oder <strong>Ausgeschaltet</strong>, folgen Sie der Anleitung <recovery>Computer wieder online bringen</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Einen Computer prüfen und umbenennen",
+    "text": [
+      "Jeder Computer hat eine eigene Seite mit den Tabs <strong>Übersicht</strong>, <strong>Agenten</strong>, <strong>Personen</strong>, <strong>Sitzungen</strong> und <strong>Aktivität</strong> sowie <strong>Synchronisation</strong>, wenn Sie die Dokumentensynchronisation sehen dürfen. Oben auf der Seite steht, ob der Computer online ist, welches Betriebssystem er hat, wann er zuletzt gesehen wurde und wie Sie ihn nutzen können."
+    ],
+    "steps": [
+      "Öffnen Sie den Computer unter <strong>Computer</strong>.",
+      "Um ihn umzubenennen, tippen Sie oben auf der Seite auf den Namen, geben den neuen Namen ein und bestätigen. Nur die Administratoren des Computers können ihn umbenennen.",
+      "Lesen Sie auf dem Tab <strong>Übersicht</strong> den Bereich <strong>Gerade jetzt</strong>: den Status des Computers und wie viele Sitzungen laufen. <strong>Sitzungen ansehen</strong> öffnet sie.",
+      "Lesen Sie <strong>In Nessie festgelegt</strong>, um den Namen, <strong>Agenten, die ihn nutzen dürfen</strong> und <strong>Wer darf es nutzen?</strong> zu sehen. Administratoren können sie mit <strong>Agenten auswählen</strong> und <strong>Ändern</strong> anpassen.",
+      "Lesen Sie den Abschnitt unter der Überschrift <strong>Festgelegt auf</strong> und dem Namen des Computers. Dort steht, was auf dem Gerät selbst erlaubt ist: <strong>Ordner, die Agenten lesen dürfen</strong>, <strong>Programme, die Agenten ausführen dürfen (Befehlszeilenwerkzeuge)</strong>, <strong>Apps, die Agenten nutzen dürfen</strong> und <strong>KI, die auf diesem Computer läuft</strong>. Sie ändern diese in Nessie Computer auf diesem Gerät, nicht in Nessie, und nur die Administratoren des Computers sehen die Listen."
+    ],
+    "after": [
+      "In Nessie Desktop bietet der Computer, den Sie gerade benutzen, außerdem <strong>Nessie Computer auf diesem Gerät starten oder stoppen</strong> an."
+    ]
+  },
+  "activity": {
+    "title": "Sehen, was ein Computer getan hat",
+    "steps": [
+      "Öffnen Sie den Computer und wählen Sie <strong>Aktivität</strong>.",
+      "Wählen Sie unter <strong>Wartet auf Ihre Freigabe</strong> <strong>Änderungen prüfen</strong>, um Änderungen anzusehen, die ein Agent an einer Kopie eines Ihrer Ordner vorgenommen hat. Ihre echten Dateien bleiben unverändert, bis Sie sie freigeben.",
+      "Lesen Sie unter <strong>Kürzlich</strong>, was gelaufen ist. Diesen Bereich sehen die Administratoren des Computers. Dort stehen <strong>Browser in Ihrem Chrome</strong>, <strong>Programmiersitzung</strong> oder <strong>Arbeit in Ordnerkopien</strong> sowie, ob der Lauf startet, läuft, fertig ist, fehlgeschlagen ist, die Verbindung verloren hat oder einen Blick braucht.",
+      "Wählen Sie <strong>Unterhaltung öffnen</strong>, um zu sehen, wo die Arbeit angefragt wurde."
+    ]
+  },
+  "localApps": {
+    "title": "Lokale Apps auf einem Computer nutzen",
+    "text": [
+      "Lokale Apps sind andere Programme auf dem Computer, die Agenten Werkzeuge anbieten, etwa Kelpie, T3 Code und Werkzeugserver, die schon für Claude Code oder Codex eingerichtet sind und auf dem Gerät selbst laufen. Bei einem neu verbundenen Team ist jede installierte lokale App eingeschaltet, bis jemand sie ausschaltet. Ein früher verbundenes Team behält nur, was sein Inhaber genannt hat. Ein Computer bietet höchstens acht an."
+    ],
+    "steps": [
+      "Öffnen Sie in Nessie Computer auf dem Gerät <strong>Zugriff</strong> › <strong>Lokale Apps</strong> und schalten Sie alles aus, was Agenten nicht nutzen sollen.",
+      "In Nessie sehen Administratoren auf der <strong>Übersicht</strong> des Computers, welche lokalen Apps verfügbar sind und welche nicht installiert sind oder nicht gestartet werden konnten.",
+      "Wählen Sie in einer Unterhaltung <strong>Auf einem Computer ausführen</strong>. Wählen Sie einen <strong>Agent</strong>, stellen Sie <strong>Was er darf</strong> auf <strong>Lokale Apps auf diesem Computer</strong>, wählen Sie einen <strong>Computer</strong>, schreiben Sie eine <strong>Anweisung</strong> und wählen Sie <strong>Computer-Lauf starten</strong>.",
+      "Solange der Agent die lokalen Apps hat, zeigt das Nachrichtenfeld den Namen des Computers und die Zeit, zu der sie enden. Wählen Sie <strong>Ende</strong>, um früher zu stoppen."
+    ],
+    "after": [
+      "Der Agent behält die lokalen Apps für Ihre späteren Nachrichten in dieser Unterhaltung. Das endet, wenn Sie <strong>Ende</strong> wählen, nach zwei Stunden ohne Nutzung oder insgesamt zwölf Stunden, oder wenn der Computer ausgeschaltet oder getrennt wird oder Ihr Zugriff entzogen wird. Nur die Person, die es gestartet hat, sieht <strong>Ende</strong>. Die eigenen Einstellungen des Programms bleiben auf dem Computer, und Nessie erhält nur den Namen der App."
     ]
   }
 }

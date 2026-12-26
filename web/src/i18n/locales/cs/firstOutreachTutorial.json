@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Co budete dělat",
+    "text": [
+      "Pošlete jeden e-mail krátkému seznamu kontaktů, před odesláním zkontrolujete, kdo ho dostane, a uvidíte, co bylo odesláno. Příklad je kavárna Juniper Café, která třem pravidelným hostům oznamuje, že v pondělí je zavřeno."
+    ],
+    "items": [
+      "E-mailový kanál ve vybraném týmu, který umí odesílat. Vytvoříte ho tak, že <share>sdílíte e-mailovou adresu s týmem</share> nebo <email>připojíte jednu</email>.",
+      "Pro vytvoření a odeslání rozesílky musíte mít správu tohoto kanálu, nebo být vlastníkem nebo správcem organizace.",
+      "Záznamy klientů nastavené pro váš tým, což se děje automaticky. Pokud stránka tvrdí opak, viz <crm>Kontakty a CRM</crm>.",
+      "Tři e-mailové adresy, které můžete otevřít, abyste viděli, jak zpráva dorazí."
+    ]
+  },
+  "contacts": {
+    "title": "1. Přidejte kontakty do seznamu",
+    "steps": [
+      "Otevřete <strong>Klienti</strong>, stiskněte <strong>+</strong> vedle <strong>Kontakty</strong> a zvolte <strong>Přidat kontakty</strong>. U <strong>Jak</strong> zvolte <strong>Vložit text</strong>.",
+      "Do pole <strong>Text, ve kterém jsou lidé</strong> napište tři řádky, každý se jménem a jednou z vašich adres: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> a <strong>Tom Reed</strong>. Stiskněte <strong>Najít kontakty</strong>. Nessie ukáže lidi, které načetla, u každého se zaškrtnutím.",
+      "U <strong>Přidat do seznamu</strong> zvolte <strong>Nový seznam…</strong> a do pole <strong>Název seznamu</strong> zadejte <strong>Pravidelní hosté kavárny</strong>. Stiskněte <strong>Přidat 3 do seznamu Pravidelní hosté kavárny</strong> a pak <strong>Hotovo</strong>."
+    ],
+    "after": [
+      "Seznam se objeví pod <strong>Kontakty</strong>. Přidání lidí nikomu nic nepošle."
+    ]
+  },
+  "write": {
+    "title": "2. Napište zprávu",
+    "text": [
+      "Zavření je něco, co lidé potřebují vědět, proto tato rozesílka používá účel <strong>Služba</strong>. Pro nabídky a novinky použijte <strong>Marketing</strong>; ten dosáhne jen na lidi, jejichž souhlas s marketingem je potvrzen."
+    ],
+    "steps": [
+      "Otevřete <strong>Klienti</strong> › <strong>Oslovení</strong> › <strong>Rozesílky</strong> a stiskněte <strong>Nová rozesílka</strong>.",
+      "Do pole <strong>Název</strong> zadejte <strong>Pondělní zavření</strong>, u <strong>Odeslat z</strong> zvolte svůj e-mailový kanál, u <strong>Komu</strong> zvolte <strong>Pravidelní hosté kavárny</strong> a u <strong>Účel</strong> nastavte <strong>Služba</strong>.",
+      "U <strong>Šablona</strong> ponechte <strong>Napsat vlastní zprávu</strong>. Jako <strong>Předmět</strong> zadejte <strong>Zavřeno v pondělí</strong> a do zprávy napište <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Stiskněte <strong>Vytvořit koncept</strong>. Otevře se stránka rozesílky a vaše změny se ukládají průběžně."
+    ]
+  },
+  "send": {
+    "title": "3. Zkontrolujte a odešlete",
+    "steps": [
+      "Stiskněte <strong>Zkontrolovat…</strong>. Nessie načte seznam a ukáže, kdo zprávu dostane, kdo ne a proč, ukázku se skutečným křestním jménem a odhadovanou cenu.",
+      "Přečtěte si ukázku a stiskněte <strong>Odeslat 3 lidem</strong>. Odeslanou zprávu nelze vzít zpět."
+    ],
+    "after": [
+      "Zprávy odcházejí několik za minutu a stránku můžete opustit."
+    ]
+  },
+  "check": {
+    "title": "Ověřte, že to funguje",
+    "text": [
+      "Stránka rozesílky počítá, co bylo odesláno, a <strong>Příjemci</strong> uvádějí každého člověka a co se s ním stalo. Až všichni tři budou mít <strong>Odeslané</strong>, podívejte se do svých tří schránek. Odeslané znamená, že zpráva byla předána vašemu poskytovateli e-mailu; e-mail nepotvrzuje doručení."
+    ],
+    "items": [
+      "<strong>Váš kanál není uveden u Odeslat z.</strong> Zatím nemůže odesílat, nebo na něm nemůžete odpovídat. <channel>Připojte e-mailovou adresu</channel> vysvětluje, jak týmová adresa začne odesílat.",
+      "<strong>Někdo má stav Neodesláno.</strong> Důvod je vedle jeho jména, například chybějící číslo nebo adresa, nebo to, že dostal jinou rozesílku během posledních 24 hodin. Více v <follow>Sledování rozesílky během odesílání</follow>."
+    ]
+  },
+  "next": {
+    "title": "Co dál",
+    "items": [
+      "<templates>Uchovávejte znění ve šablonách</templates>",
+      "<outbox>Zkontrolujte zprávy, které agent připravil, jednu po druhé</outbox>",
+      "<inbox>Odpovězte na odpovědi ve schránce Klientů</inbox>",
+      "<newsletter>Odešlete svůj první newsletter</newsletter>"
+    ]
+  }
+}

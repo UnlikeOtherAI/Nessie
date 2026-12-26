@@ -48,7 +48,7 @@
       "title": "On trobar-ho",
       "items": [
         "<strong>Admin</strong> a la barra de l’esquerra → <strong>Persones</strong>.",
-        "<strong>Admin</strong> → <strong>Resum</strong>: quan hi ha invitacions pendents, la seva fila obre Persones a <strong>Invitacions pendents</strong>."
+        "<strong>Admin</strong> → <strong>Persones</strong> → <strong>Visió general</strong> dins de <strong>Persones i organització</strong>: quan hi ha invitacions pendents, la seva fila obre Persones a <strong>Invitacions pendents</strong>."
       ],
       "after": [
         "La pàgina sempre mostra l’equip en què treballes. Per veure les persones d’un altre equip, canvia a aquest equip amb el selector d’equips i torna a obrir Persones."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Propietari</strong> i <strong>Administrador</strong> són rols de gestió. Els propietaris i administradors de l’organització poden administrar l’organització i, per a la facturació allotjada, gestionar-ne els pagaments. Un rol de gestió d’equip s’aplica a aquell equip.",
         "<strong>Membre</strong> és el rol habitual d’algú que treballa a l’equip. <strong>Observador</strong>, quan s’ofereix, dona un accés més limitat.",
+        "Els propietaris i els administradors de l’organització tenen els mateixos permisos de gestió. Només el propietari pot <handOver>cedir la propietat</handOver>. El propietari no es pot eliminar, desactivar ni donar un altre rol de la manera habitual.",
+        "Un <strong>Convidat</strong> és algú de fora de l’equip que només treballa en els projectes escollits. Vegeu <guests>Convida un convidat</guests>.",
         "Els equips <strong>De tota l’organització</strong> inclouen tothom de l’organització, inclosos els membres futurs. Els seus propietaris i administradors provenen de l’organització, de manera que Persones no té una llista de membres separada per a aquest equip."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Utilitza una adreça pròpia per a l’equip",
+      "text": [
+        "Els propietaris i administradors de l’organització poden apuntar un domini que és seu a un sol equip, en un Nessie que fa iniciar la sessió a les persones amb UnlikeOtherAI. Vegeu <ownAddress>Usa la teva pròpia adreça d’equip</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Problemes d’inici de sessió",
+      "text": [
+        "Quan Nessie et tanca la sessió o no et deixa entrar, el missatge diu per què."
+      ],
+      "terms": [
+        {
+          "term": "Aquest dispositiu ha tancat la sessió",
+          "meaning": "Algú ha acabat aquesta sessió, potser tu mateix des d’un altre dispositiu. Torna a iniciar la sessió. Vegeu <sessions>Tanca la sessió d’un dispositiu</sessions>."
+        },
+        {
+          "term": "No hem pogut confirmar el teu accés a aquest equip",
+          "meaning": "El servei d’inici de sessió no ha pogut confirmar el teu accés. Torna a iniciar la sessió."
+        },
+        {
+          "term": "L’accés a aquesta organització s’ha desactivat",
+          "meaning": "Demana a un dels seus propietaris o administradors que el torni a activar, o inicia la sessió amb un altre compte."
+        },
+        {
+          "term": "Ja no ets membre d’aquesta organització",
+          "meaning": "El teu servei d’inici de sessió ja no et consta com a membre. Demana-ho a un propietari o administrador de l’organització."
+        },
+        {
+          "term": "L’inici de sessió s’ha cancel·lat, o l’inici de sessió ha caducat",
+          "meaning": "Torna a començar l’inici de sessió."
+        },
+        {
+          "term": "No s’ha concedit l’accés a aquest equip",
+          "meaning": "Demana-ho a l’administrador de l’equip."
+        },
+        {
+          "term": "Ara mateix no podem comprovar l’accés a l’equip, o el servei d’inici de sessió no ha respost",
+          "meaning": "Espera un moment i torna-ho a provar."
+        },
+        {
+          "term": "Aquest equip requereix una altra verificació d’inici de sessió",
+          "meaning": "Torna a iniciar la sessió per a aquest equip."
+        },
+        {
+          "term": "Ja no has iniciat la sessió en aquest dispositiu",
+          "meaning": "Torna a afegir el compte amb <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Si el missatge diu que l’app no pot completar l’inici de sessió de la teva organització, obre l’enllaç d’inici de sessió de l’organització en un navegador web."
+      ]
+    },
+    "approval": {
+      "title": "Invitacions que esperen aprovació",
+      "text": [
+        "Algunes organitzacions requereixen que un administrador aprovi una invitació. Aleshores apareix <strong>Esperant que un administrador de l’organització l’aprovi.</strong> i no es pot tornar a enviar ni cancel·lar des de Nessie.",
+        "L’aprovació es dona al teu proveïdor d’inici de sessió, no a Nessie. La pàgina <strong>Visió general</strong> mostra quantes invitacions l’esperen."
+      ]
+    },
+    "handOver": {
+      "title": "Cedeix la propietat",
+      "text": [
+        "Només el propietari ho pot fer, i només a una persona activa."
+      ],
       "steps": [
-        "A Admin → Enterprise, desa el domini, afegeix els registres DNS indicats i comprova el DNS. L’adreça original de l’equip continua funcionant."
+        "Obre <strong>Admin</strong> → <strong>Persones</strong> → <strong>Tothom a l’organització</strong>.",
+        "Obre la persona que serà la propietària i prem <strong>Cedeix la propietat</strong>.",
+        "Llegeix la pregunta i torna a prémer <strong>Cedeix la propietat</strong>."
+      ],
+      "after": [
+        "La persona esdevé propietària de l’organització. Tu passes a ser <strong>Administrador</strong> i mantens el mateix accés de gestió."
+      ]
+    },
+    "notConnected": {
+      "title": "Un equip que no està connectat",
+      "text": [
+        "Si un equip ja no està enllaçat al teu proveïdor d’inici de sessió, els seus membres no es poden llistar i no es pot obrir. Tornar a iniciar la sessió no ajuda.",
+        "Nessie no té cap botó per tornar-lo a connectar. Un administrador ha de tornar a crear l’equip al teu proveïdor d’inici de sessió."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Gestiona l’accés automàtic",
+      "items": [
+        "Desactiva <strong>Afegeix persones automàticament</strong> per posar en pausa tots els dominis alhora. Confirma-ho amb <strong>Atura l’afegiment de persones</strong>.",
+        "Un domini mostra <strong>Esperant DNS</strong>, <strong>Verificat — encara no activat</strong>, <strong>Activat</strong>, <strong>En pausa</strong> o <strong>Alliberat</strong>. No es poden usar proveïdors de correu personal, i cada subdomini es verifica per separat.",
+        "Si un registre DNS ja no funciona, prem <strong>Emet un registre nou</strong>.",
+        "Prem <strong>Afegeix les persones que ja hi són</strong> per afegir les persones que hi coincideixin i que es van unir abans. L’execució mostra quantes s’han revisat, coincidit, afegit, quantes ja tenien accés o han fallat. <strong>Atura l’afegiment</strong> la finalitza i <strong>Torna a executar</strong> la repeteix.",
+        "Si el teu proveïdor d’inici de sessió ja no accepta l’administrador que va configurar un domini, prem <strong>Torna a autoritzar</strong> i després el nom de l’equip.",
+        "<strong>Elimina el domini</strong> atura la regla. Les persones mantenen el seu accés, i pots tornar a afegir el domini.",
+        "Un administrador d’un equip pot activar <strong>Afegeix persones d’aquest domini a aquest equip</strong>."
       ]
     }
   }

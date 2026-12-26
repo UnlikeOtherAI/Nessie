@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Configure um formulário de inscrição, inscreva-se você próprio na lista, desenhe um email, teste-o, envie-o e leia os resultados. O exemplo é a Juniper Café a enviar notícias do seu menu da primavera. O primeiro leitor é você, por isso nada chega a mais ninguém."
+    ],
+    "items": [
+      "Uma caixa de correio da equipa para enviar. Um proprietário ou administrador da organização acrescenta uma; veja <mailbox>Acrescentar um endereço da equipa</mailbox>.",
+      "Registos de clientes configurados para a sua equipa, o que acontece automaticamente. Veja <crm>Contactos e o CRM</crm> se uma página disser o contrário.",
+      "Um endereço de email seu com que se inscrever."
+    ]
+  },
+  "sender": {
+    "title": "1. Configure o remetente",
+    "steps": [
+      "Abra <strong>Clientes</strong> › <strong>Newsletter</strong> › <strong>Definições</strong> e encontre <strong>A enviar</strong>. A caixa de correio da sua equipa está listada em <strong>Endereços de envio</strong>.",
+      "Introduza a morada postal do café em <strong>Morada postal</strong> e clique fora da caixa. O Nessie imprime-a no rodapé de cada email, e aparece <strong>Guardado.</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. Crie um formulário de inscrição e inscreva-se",
+    "steps": [
+      "Abra <strong>Clientes</strong> › <strong>Newsletter</strong> › <strong>Formulários de inscrição</strong> e escolha <strong>Novo formulário de inscrição</strong>. Escreva <strong>Novidades da Juniper</strong> em <strong>Nome</strong>, deixe <strong>Pessoas inscrevem-se</strong> na sua própria lista nova e escolha <strong>Criar formulário</strong>.",
+      "No separador <strong>Formulário</strong>, verifique se o <strong>Email de confirmação de</strong> mostra a caixa de correio da sua equipa, escolhendo-a se não mostrar.",
+      "Abra <strong>Acrescentar ao seu site</strong> e, em <strong>Ligação para o formulário</strong>, escolha <strong>Aberto</strong>. Introduza o seu próprio endereço de email na página e envie-o, depois escolha o botão do email que chegar. Agora está na lista, e o separador <strong>Inscrições</strong> do formulário mostra-o como <strong>Na lista</strong> depois de uma breve espera."
+    ]
+  },
+  "design": {
+    "title": "3. Desenhe o email",
+    "steps": [
+      "Abra <strong>Clientes</strong> › <strong>Newsletter</strong> › <strong>Campanhas</strong> e escolha <strong>Nova campanha</strong>. Escreva <strong>Menu da primavera</strong> em <strong>Nome</strong> e escolha a sua lista nova em <strong>Enviar para</strong>.",
+      "Em <strong>Começar a partir de</strong>, escolha <strong>Desenhos</strong> e escolha <strong>Explorar 51 desenhos</strong>. Escolha <strong>Comida e bebida</strong>, abra um desenho de que goste, escolha <strong>Usar este desenho</strong> e depois <strong>Criar campanha</strong>.",
+      "Na página da campanha, em <strong>Verificar antes de enviar</strong>, encontre <strong>De</strong>: escolha a sua caixa de correio em <strong>Address</strong> e escreva <strong>Juniper Café</strong> em <strong>Nome</strong>. Depois defina a <strong>Linha de assunto</strong> como <strong>O nosso menu da primavera já chegou</strong>.",
+      "Escolha <strong>Editar o email</strong>. Selecione o título do desenho, escreva o seu, como <strong>Primavera à mesa</strong>, e escolha <strong>Concluído</strong>. O construtor guarda à medida que trabalha."
+    ],
+    "after": [
+      "Substitua quaisquer outras palavras de exemplo do desenho antes de o enviar a leitores reais."
+    ]
+  },
+  "send": {
+    "title": "4. Teste, envie e leia os resultados",
+    "steps": [
+      "Escolha <strong>Enviar um teste para a minha caixa de entrada</strong>. O Nessie diz para que endereço foi. Abra o email e leia-o como um leitor o leria.",
+      "Escolha <strong>Enviar…</strong>. O Nessie calcula quem o recebe, depois escolha <strong>Enviar para 1 pessoa</strong>. Um email enviado não pode ser retirado.",
+      "Abra o email que chega ao endereço com que se inscreveu e clique numa ligação. Depois abra a campanha outra vez em <strong>Campanhas</strong> e leia a <strong>Visão geral</strong>, que mostra aberturas, cliques, cancelamentos de subscrição e devoluções."
+    ]
+  },
+  "check": {
+    "title": "Verifique se funcionou",
+    "text": [
+      "A campanha está marcada como <strong>Enviadas</strong>, e <strong>Destinatários</strong> lista o seu endereço e o que fez. As aberturas e os cliques podem demorar a aparecer."
+    ],
+    "items": [
+      "<strong>Sem email de confirmação.</strong> Veja na pasta de spam e verifique a caixa de correio escolhida em <strong>Email de confirmação de</strong>. O separador <strong>Inscrições</strong> pode enviar a confirmação outra vez. Veja <signups>Recolher inscrições no seu site</signups>.",
+      "<strong>Não consegue escolher Enviar.</strong> A página diz <strong>Ainda em falta</strong> e indica o que falta: uma lista, um remetente, um assunto ou o email."
+    ]
+  },
+  "next": {
+    "title": "Próximos passos",
+    "items": [
+      "<site>Coloque o formulário de inscrição no seu site</site>",
+      "<builder>Use mais blocos do construtor</builder>",
+      "<contact>Receba mensagens com um formulário de contacto</contact>",
+      "<workflow>Automatize uma rotina com um fluxo de trabalho</workflow>"
+    ]
+  }
+}

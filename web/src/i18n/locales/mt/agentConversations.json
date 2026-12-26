@@ -12,7 +12,7 @@
       "Mill-menu tal-messaġġ, ikkopja l-link biex tiftaħ il-messaġġ fit-tim u fil-konverżazzjoni t-tajba, jew immarkah bħala mhux moqri għalik.",
       "Iftaħ il-<strong>Kaxxa tad-dħul</strong> fil-quċċata ta’ <strong>Kanali</strong> biex tara l-mhux moqrija skont il-proġett, <strong>Diretti</strong> u <strong>Kondiviżi</strong>. Taptap messaġġ biex tiftħu fil-konversazzjoni. Jgħoddu biss il-kanali li tagħmel parti minnhom. Kull darba li tissieħeb f’kanal, l-għadd jibda minn żero.",
       "F’<strong>Kanali</strong>, kull taqsima magħluqa turi l-għadd totali ta’ elementi mhux moqrija fiha.",
-      "Fl-apps tal-mowbajl, iftaħ <strong>Kanali</strong> u agħfas il-<strong>+</strong> f’wiċċ it-tabs t’isfel. Agħżel <strong>Messaġġ</strong>, <strong>Proġett</strong>, <strong>Kanal</strong> jew <strong>Aġent</strong>. L-għażla <strong>Biljett</strong> tidher jekk għandek proġett li fih tista’ toħloq biljetti.",
+      "Fl-apps tat-telefon, iftaħ <strong>Kanali</strong> u agħfas il-buttuna mħaffa <strong>+</strong> fuq it-tabs ta’ isfel. Agħżel <strong>Messaġġ</strong> jew <strong>Kanal</strong>. <strong>Proġett</strong>, <strong>Aġent</strong> u <strong>Biljett</strong> jidhru jekk tkun tista’ toħloqhom.",
       "Fl-app tal-mowbajl, tektek <strong>Aktar</strong> fil-bar tan-navigazzjoni ta’ isfel. Il-buttuna tal-plus tibqa’ moħbija waqt li l-menu jkun miftuħ.",
       "<strong>Assistent Personali</strong> fil-menu tax-xellug hija l-konversazzjoni ta’ l-assistent tiegħek stess. Itlob lill-assistent ifittex lil xi ħadd fil-lista attwali tal-membri tat-tim.",
       "Kull aġent li titkellem miegħu għandu l-konversazzjonijiet tiegħu taħt ismu fil-menu. <strong>Konversazzjoni ġdida</strong> tibda waħda oħra.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Segwi xogħol li jieħu diversi passi",
     "items": [
-      "Għal xogħol li l-aġent għandu jibqa’ jsegwi bejn il-ħidmiet, agħżel <strong>Issettja għan</strong> fil-kaxxa tal-messaġġ. Iddeskrivi x’jgħodd bħala lest u ibgħat il-messaġġ. Il-karta tal-għan turi l-istat tiegħu u toffri <strong>Pawża</strong>, <strong>Kompli</strong> jew <strong>Waqqaf</strong> meta jkunu disponibbli. Ibgħat segwitu fl-istess konverżazzjoni jekk jinbidlu r-rekwiżiti.",
+      "Għan huwa xogħol li trid li l-aġent ikompli jsegwi matul diversi mexxiet sakemm jispiċċa.",
       "Meta l-aġent jippubblika karta ta’ lista ta’ xogħol, aqra l-għadd tal-passi kompluti u espandi l-passi li fadal biex tara x’għad fadal. Il-karta taġġorna hekk kif l-aġent jgħaddi mill-lista."
+    ],
+    "steps": [
+      "F’konversazzjoni ma’ aġent, ikteb x’tixtieq u x’jgħodd bħala lest.",
+      "Agħfas <strong>Issettja għan</strong> fil-kaxxa tal-messaġġ minflok Ibgħat. Dan jibgħat il-messaġġ tiegħek bħala għan.",
+      "Ara l-karta tal-għan. Turi l-istat, kwalunkwe ostaklu u dak li jrid ikun veru biex l-għan jitqies lest.",
+      "Agħfas <strong>Ipawża</strong> biex iżżommu, <strong>Kompli</strong> biex ikompli, jew <strong>Waqqaf</strong> biex tittemmu. Il-karta toffri biss dak li japplika.",
+      "Biex tibdel l-għan, staqsi fl-istess konversazzjoni."
+    ],
+    "ticket": "Għal xogħol fuq biljett, iftaħ il-biljett u agħfas <strong>Ħaddem bħala għan</strong> fuq ix-xogħol tal-aġent. Trid permess biex tibdel il-bord tal-biljett.",
+    "states": [
+      "<strong>Attiva</strong>: l-aġent qed jaħdem għalih.",
+      "<strong>Qed jistenna</strong>: qed jistenna xi ħaġa, bħal tweġiba jew approvazzjoni.",
+      "<strong>Ipawżat</strong>: xi ħadd żammha. Agħfas <strong>Kompli</strong>.",
+      "<strong>Imblukkat</strong>: ma jistax ikompli. Il-karta tgħid għaliex.",
+      "<strong>Lest</strong> jew <strong>Ikkanċellat</strong>: spiċċa."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Qabel azzjoni li teħtieġ persuna, l-aġent jieqaf u jippubblika kartuna fil-konversazzjoni li fiha jkun qed jaħdem. Il-kartuna tgħid x’jixtieq jagħmel u għaliex.",
     "steps": [
       "Aqra l-karta. Uża <strong>Uri d-dettalji</strong> fejn ikun offrut biex tispezzjona x’jixtieq jagħmel l-aġent. Jekk ikun qed jitlob jippubblika kumment fuq biljett bi screenshots, iċċekkja l-kumment u l-immaġnijiet qabel tapprova.",
-      "Agħfas <strong>Approva</strong>, jew <strong>Ibgħat</strong> għal email, biex tħallih imur ’il quddiem. L-aġent ikompli minn fejn waqaf.",
+      "Agħfas <strong>Approva</strong> biex tħallih imur ’il quddiem. Għal email il-buttuna hija <strong>Ibgħat</strong>, jew <strong>Ibgħat email</strong> meta l-aġent ikun ikkiteb mill-indirizz tiegħu stess. L-aġent ikompli minn fejn waqaf.",
       "Agħfas <strong>Ikkanċella</strong> biex tirrifjuta l-azzjoni proposta. Jekk trid bidla differenti, spjegaha fil-konverżazzjoni biex l-aġent ikun jista’ jħejji proposta ġdida."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Xi kartuni joffru aktar minn tweġiba waħda. Pereżempju, il-proposta tal-Disinjatur tal-Aġenti għandha <strong>Aċċetta</strong>, <strong>Editja</strong> u <strong>Ċaħad</strong>.",
       "Jekk int il-persuna li trid tapprova iżda ma tistax tara dik il-konversazzjoni, il-kartuna tasal ukoll fil-konversazzjoni tal-Assistent Personali tiegħek.",
       "Għal email mill-Gmail tiegħek, <strong>Approva, u tistaqsiniex aktar</strong> jew <strong>Tistaqsix qabel tibgħat email</strong> (<strong>għall-lum</strong>, <strong>għal 30 jum</strong> jew <strong>sakemm nitfih</strong>) jisejvja regola. Tista’ tneħħiha f’<strong>Kontijiet konnessi</strong>. Qatt ma tapplika għal skeda jew awtomazzjoni.",
-      "M’hemm l-ebda lista separata ta’ approvazzjonijiet. Dejjem jinsabu fil-konversazzjoni li minnha ġew.",
+      "F’Nessie m’hemmx lista separata ta’ approvazzjonijiet. Jinsabu fil-konversazzjoni minn fejn ġew. Il-karta għal email mill-indirizz tal-aġent tingħalaq meta twieġeb, u r-reġistru tal-awditu jżomm id-deċiżjoni. Programm konness minnek jista’ jelenka u jiddeċiedi dawk li qed jistennew lilek, jekk tajt il-permess; ara <connect>Ikkonnetti app</connect>.",
       "Wieġeb kard ta’ approvazzjoni jew permess bil-kontrolli fuq il-kard stess. Jekk kard titolbok tidħol ma’ fornitur, agħmel dan mill-kard.",
       "Tista’ tiftaħ il-paġna jew il-lista tal-kompiti mill-karta tal-pubblikazzjoni anki wara li tkun iddeċidejt."
     ],
@@ -276,7 +291,7 @@
     "title": "Meta xi ħaġa tmur ħażin",
     "items": [
       "Jekk tmexxija tfalli, l-aġent jgħid għaliex fil-konversazzjoni, bil-kliem: mudell mimli, kredenzjali li teħtieġ aġġornament, jew konversazzjoni twil wisq għall-mudell tagħha.",
-      "Il-paġna tal-aġent telenka dawn taħt <strong>Attività</strong> → <strong>Tmexxijiet li falliet</strong>.",
+      "Il-paġna tal-aġent telenkahom taħt <strong>Attività</strong> → <strong>Kompiti li fallew</strong>.",
       "Ħafna falliment jgħidu min jista’ jsewwihom. Erġa’ staqsi ladarba jkun issewwa."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Sejħiet bil-vuċi ma’ aġent",
     "intro": "Ibda konverżazzjoni bil-vuċi diretta ma’ aġent mill-intestatura tal-konverżazzjoni. L-awdjo jgħaddi direttament bejn it-tagħmir tiegħek u Fish Audio, OpenAI jew Google, waqt li t-traskrizzjoni tat-test tidħol fil-konverżazzjoni.",
     "steps": [
-      "Iftaħ konverżazzjoni mal-aġent li trid iċċempillu u agħfas il-buttuna tas-sejħa fl-intestatura. Fl-apps tal-mowbajl, ippermetti l-aċċess għall-mikrofonu meta tiġi mitlub.",
-      "Dwar → Mudell → Aktar għażliet → Vuċi — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Uża Lura lejn iċ-chat waqt is-sejħa biex tara approvazzjonijiet, kards jew tweġibiet mingħajr ma twaqqaf l-awdjo."
+      "Iftaħ il-konversazzjoni tiegħek mal-aġent u agħfas il-buttuna tas-sejħa fl-intestatura. Fl-apps tat-telefon, ħalli l-aċċess għall-mikrofonu meta jitlob.",
+      "Tkellem. Dak li tgħid int u dak li jgħid l-aġent jidher fil-konversazzjoni bħala test waqt li titkellem.",
+      "Agħfas <strong>Erġa’ lura għall-chat</strong> biex tara approvazzjonijiet, karti jew tweġibiet mingħajr ma ttemm is-sejħa. Agħfas <strong>Ttemm is-sejħa</strong> biex tieqaf."
     ],
     "notes": [
       "L-awdjo mhux ipproċessat tal-mikrofonu u l-ispiker imur direttament lil Fish Audio, OpenAI jew Google u qatt ma jinħażen jew jiġi mgħoddi bħala awdjo minn Nessie.",
@@ -333,6 +348,13 @@
       "Jekk il-konnessjoni taqa’ qabel ma jiġi kkonfermat l-aħħar lott, Nessie jżomm it-test li wasal u jimmarka r-rekord u l-fajl bħala parzjali.",
       "Sejħa ddum sakemm ikun hemm krediti biex titħallas. Jekk jispiċċaw waqt is-sejħa, madwar minuta qabel it-tmiem tisma’ tliet beeps qosra, l-aġent isellem u r-rekord tas-sejħa jgħid li l-krediti spiċċaw.",
       "L-apps għal iPhone, iPad u Android iċemplu bl-istess vuċi bħall-web: Fish Audio, OpenAI jew Google, skont kif inhu ssettjat l-aġent."
+    ],
+    "voice": "Biex tagħżel il-vuċi, iftaħ il-paġna tal-aġent, <strong>Dwar</strong> → <strong>Mudell</strong> → <strong>Aktar għażliet</strong> → <strong>Vuċi</strong>. Il-lista hija mqassma bħala <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> u <strong>Google voice (gemini-4-live)</strong>; <strong>Default tad-deployment</strong> iħalli l-għażla f’idejn in-Nessie tiegħek. Sejħiet fuq numru tat-telefon jużaw issettjar separat, <agentPhone>Vuċi tat-telefon</agentPhone>."
+  },
+  "respond": {
+    "title": "Meta l-aġenti jweġbu",
+    "text": [
+      "Kull kanal jiddeċiedi meta l-aġenti tiegħu jwieġbu mingħajr ma jissemmew, taħt <strong>Dettalji</strong> → <strong>Kif jirrispondu l-aġenti</strong>. Ara <channels>Kanali u messaġġi diretti</channels> biex tara kif tissettjah."
     ]
   }
 }

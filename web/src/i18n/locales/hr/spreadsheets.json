@@ -30,15 +30,44 @@
         "Da biste proračunsku tablicu koristili kao popis s tipiziranim stupcima, odaberite <strong>Izradi tablicu iz ovoga</strong>. <tables>Uvezite je u Tablice</tables> da biste radili s odvojenom kopijom posljednje spremljene verzije."
       ]
     },
+    "openFile": {
+      "title": "Otvorite datoteku koja je već u Dokumentima",
+      "text": [
+        "Datoteka .xlsx, .csv ili .tsv može biti u Dokumentima kao datoteka, a ne kao spreadsheet, na primjer ona spremljena iz razgovora. Tamo je možete čitati, a da biste je mijenjali, pretvorite je u spreadsheet."
+      ],
+      "steps": [
+        "Otvorite izbornik datoteke ili otvorite samu datoteku.",
+        "Odaberite <strong>Otvori kao spreadsheet</strong>. Nessie čita datoteku i otvara novi spreadsheet u istoj mapi."
+      ],
+      "after": [
+        "Izvorna datoteka ostaje na mjestu, nepromijenjena. Ovo se razlikuje od uvoza datoteke s vašeg računala: to odmah stvara spreadsheet. Da biste odabrali datoteku za jednu mapu, desnom tipkom miša kliknite prazan dio mape i odaberite <strong>Iz .xlsx, .csv ili .tsv</strong>.",
+        "Morate moći uređivati mapu. Stara datoteka .xls ima opciju zasivljenu: spremite je kao .xlsx i učitajte tu."
+      ]
+    },
     "edit": {
       "title": "Radite u mreži",
       "items": [
         "<strong>Formule i oblikovanje.</strong> Formule, formati brojeva, fontovi, boje, obrubi, zamrznuti reci i stupci te nekoliko listova u jednom spreadsheetu sve radi. <strong>Oblikovanje</strong> prikazuje ili skriva alatnu traku za oblikovanje.",
         "<strong>Sortiraj.</strong> Odaberite raspon i pritisnite <strong>Sortiraj…</strong>. Sortirajte po jednom ili više stupaca i označite <strong>Podaci imaju redak zaglavlja</strong> da zaglavlja ostanu na vrhu.",
-        "<strong>Filtar.</strong> <strong>Filtar</strong> dodaje filtar svakom stupcu. Filtrirajte po vrijednostima koje označite ili po uvjetu poput <strong>Veće od</strong> ili <strong>Tekst sadrži</strong>. Traka iznad mreže navodi filtre koji se koriste; <strong>Obriši sve</strong> ih uklanja.",
+        "<strong>Filtar.</strong> <strong>Filtar</strong> dodaje filtar svakom stupcu. Filtrirajte po vrijednostima koje označite ili po uvjetu kao što je <strong>Veće od</strong> ili <strong>Tekst sadrži</strong>. Traka iznad tablice navodi filtre u upotrebi; <strong>Obriši sve</strong> ih uklanja. Nakon promjene vrijednosti, <strong>Primijeni ponovno</strong> ponovno provjerava retke u odnosu na filtre.",
         "<strong>Pronađi i zamijeni.</strong> Pretražite ovaj list, sve listove ili raspon, uz mogućnosti podudaranja velikih i malih slova, cijelih ćelija, pretraživanja unutar formula ili korištenja regularnih izraza.",
         "<strong>Cijeli zaslon.</strong> Ispunjava prozor mrežom.",
         "<strong>Na telefonu ili tabletu.</strong> U aplikacijama dodirnite ćeliju da je odaberete, a zatim je ponovno dodirnite da je uredite. Povucite okrugle ručke da odaberete raspon ili dodirnite zaglavlje za cijeli redak ili stupac. Dok pišete formulu, dodir na ćeliju umeće njezinu adresu. Da promijenite širinu stupca, odaberite ga i povucite ručku na njegovu zaglavlju."
+      ]
+    },
+    "formulas": {
+      "title": "Koristite formule i više listova",
+      "text": [
+        "Upišite formulu u ćeliju ili u traku formule iznad tablice, počevši znakom =. Može se odnositi na ćelije na drugim listovima."
+      ],
+      "items": [
+        "<strong>U pregledniku.</strong> Kartice pri dnu su listovi. Gumbom s plusom dodajte novi, a dvostrukim klikom na karticu preimenujte je.",
+        "Desnom tipkom miša kliknite karticu ili pritisnite njezinu strelicu da biste list pomaknuli lijevo ili desno, preimenovali ga, promijenili mu boju, duplicirali ga, sakrili ga ili obrisali. Posljednji vidljivi list ne može se sakriti ni obrisati.",
+        "Gumb s popisom listova pokraj plusa navodi svaki list. Odaberite skriveni list tamo da biste ga ponovno prikazali.",
+        "<strong>U aplikacijama.</strong> <strong>Listovi</strong> ispod tablice sadrži <strong>Dodaj list</strong>, <strong>Preimenuj…</strong>, <strong>Dupliciraj</strong>, <strong>Boja kartice</strong>, <strong>Pomakni lijevo</strong>, <strong>Pomakni desno</strong>, <strong>Sakrij</strong>, <strong>Prikaži</strong> i <strong>Obriši</strong>."
+      ],
+      "after": [
+        "Aplikacije same ne izračunavaju formule. Formula koju tamo upišete prikazuje se onako kako ste je upisali dok Nessie ne vrati rezultat, pa tako ostaje dok ste offline."
       ]
     },
     "together": {

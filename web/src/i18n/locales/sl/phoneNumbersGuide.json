@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Vaše podjetje lahko v Nessie ima lastne telefonske številke za besedilna sporočila, klice ali oboje. Sporočila strank lahko pridejo v nabiralnik Clients ali gredo agentu, agent pa lahko odgovarja na klice."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Admin</strong> › <strong>Telefonske številke</strong> ima tri zavihke: <strong>Številke</strong>, <strong>Aplikacije</strong> in <strong>Klici</strong>, na vrhu pa <strong>Dodaj številko</strong>. Namenjeno je lastnikom in skrbnikom organizacije.",
+      "<strong>Admin</strong> › <strong>Ekipe</strong> › vaša ekipa › <strong>Telefonske številke</strong> našteje številke izbrane ekipe in to, kdo odgovarja na vsako od njih.",
+      "Klici, v katerih ste sodelovali, so pod <strong>Moji klici</strong> v <strong>Vaše nastavitve</strong> › <strong>Profil</strong>.",
+      "Če želite brati in odgovarjati na besedilna sporočila v Clients, dodajte številko kot kanal. Glejte <channels>Kanali strank</channels>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Oseba, ki doda številko, mora biti lastnik ali skrbnik organizacije.",
+      "Vaš strežnik Nessie potrebuje povezavo s ponudnikom SMS. Če je nima, zaslon to pove, upravljavec strežnika pa jo lahko nastavi.",
+      "Pripravite pravno ime, registrsko številko in naslov podjetja, ki bo lastnik številke, ter dokumente, ki jih zahteva država.",
+      "Besedilna sporočila in klici na ekipno številko se plačujejo iz predplačanih kreditov ekipe. Glejte <billing>Krediti in obračunavanje</billing>."
+    ]
+  },
+  "add": {
+    "title": "Dodajte številko",
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Telefonske številke</strong> in pritisnite <strong>Dodaj številko</strong>.",
+      "Pod <strong>Od kod naj bo številka?</strong> izberite državo. Države, ki zahtevajo lokalni naslov ali katerih pravila niso potrjena, se prikažejo, ko vklopite <strong>Prikaži vse države</strong>. Če je podjetje že vložilo vlogo, ga lahko izberete pod <strong>Pravni subjekt</strong>.",
+      "Če država ponuja izbiro, izberite klice, besedilna sporočila ali oboje, nato pa <strong>Vrsto številke</strong>: <strong>Mobilna</strong>, <strong>Lokalna</strong>, <strong>Nacionalna</strong> ali <strong>Brezplačna</strong>. <strong>Predogled številk</strong> pokaže do tri primere. Niso rezervirane. Pritisnite <strong>Naprej</strong>.",
+      "Vnesite podatke o podjetju in naložite dokumente, ki jih zahteva država. Vsaka datoteka je PDF, JPEG ali PNG, manjša od 5 MB. Vaši odgovori se shranjujejo sproti.",
+      "Če je zahtevano preverjanje identitete, ga dokončajte. Glejte razdelek o identiteti spodaj.",
+      "Vnesite <strong>Kontaktni e-poštni naslov za vlogo</strong> in pritisnite <strong>Oddaj vlogo</strong>. Ponudnik pošilja posodobitve stanja na ta naslov.",
+      "Ko je vloga odobrena, izberite svojo številko ali številke. Vsako po želji poimenujte, izberite poslovni naslov, če ga številka potrebuje, in preverite mesečno ceno.",
+      "Pritisnite gumb, ki prikazuje, koliko številk dodajate in mesečno ceno, nato plačajte. Vsaka številka je ločeno mesečno plačilo."
+    ],
+    "after": [
+      "Če se cene ne prikažejo, izberite regijo obračunavanja vaše organizacije, ko Nessie to vpraša."
+    ]
+  },
+  "status": {
+    "title": "Spremljajte svojo vlogo",
+    "text": [
+      "Odprite <strong>Admin</strong> › <strong>Telefonske številke</strong> › <strong>Aplikacije</strong> in pritisnite vlogo. Med pregledom ponudnika lahko zapustite stran. Pritisnite <strong>Preveri stanje</strong>, da ponovno vprašate. Če želite vlogo ustaviti, izberite <strong>Prekliči vlogo</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Osnutek",
+        "meaning": "Še ni oddana. Nadaljujete lahko tam, kjer ste končali."
+      },
+      {
+        "term": "Oddano ali V pregledu",
+        "meaning": "Ponudnik jo pregleduje."
+      },
+      {
+        "term": "Predhodno odobreno",
+        "meaning": "Pregled ni končan. Počakajte na stanje Odobreno, preden izberete številko."
+      },
+      {
+        "term": "Potrebno dejanje",
+        "meaning": "Nekaj je treba popraviti. Odprite vlogo, spremenite, kar se zahteva, in jo znova oddajte."
+      },
+      {
+        "term": "Odobreno",
+        "meaning": "Številko lahko izberete."
+      },
+      {
+        "term": "Poteklo",
+        "meaning": "Odobritev je potekla. Vprašajte upravljavca vašega strežnika Nessie."
+      },
+      {
+        "term": "Preklicano",
+        "meaning": "Zaprto. Za isto podjetje in državo lahko začnete novo vlogo."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Preverite identiteto predstavnika",
+    "text": [
+      "Nekatere vloge zahtevajo, da oseba, ki zastopa podjetje, dokaže, kdo je, pod <strong>Preverite identiteto predstavnika</strong>. To preverjanje je ločeno od odobritve vloge."
+    ],
+    "steps": [
+      "Pripravite zahtevani izvirni dokument in uporabite napravo s kamero.",
+      "Pritisnite <strong>Začni preverjanje identitete</strong>.",
+      "Pritisnite <strong>Odpri na tej napravi</strong> ali skenirajte kodo z drugo napravo.",
+      "Sledite navodilom ponudnika in pred deljenjem česarkoli preberite obvestilo o soglasju.",
+      "Vrnite se v Nessie in pritisnite <strong>Preveri stanje</strong>. Zaprtje strani ponudnika ne pomeni, da ste preverjeni."
+    ],
+    "after": [
+      "Povezava poteče. Če se to zgodi, pritisnite <strong>Pridobi novo povezavo za preverjanje</strong>. Povezave ne delite z nikomer."
+    ]
+  },
+  "team": {
+    "title": "Dodelite številko ekipi in nastavite sporočanje",
+    "text": [
+      "Številka pripada eni ekipi. Ko odprete številko, ki nima ekipe, medtem ko je izbrana vaša ekipa, jo Nessie dodeli tej ekipi in nato sam nastavi sporočanje. Stran med tem prikazuje <strong>Pripravljamo vašo številko</strong> in nadaljuje, če zapustite stran.",
+      "Če se nastavitev ustavi s sporočilom, pritisnite <strong>Nadaljuj nastavitev</strong>. Dokler nastavitev ni končana, številka kaže <strong>Potrebna nastavitev</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Izberite, čigava je številka",
+    "text": [
+      "Z izbrano ekipo številke odprite številko in pod <strong>Komu pripada ta številka?</strong> izberite: <strong>Ekipna številka</strong>, <strong>Moja osebna številka</strong> ali <strong>Številka drugega člana ekipe</strong>. Če osebno številko želite premakniti na drugo osebo, jo najprej znova spremenite v ekipno številko."
+    ]
+  },
+  "answering": {
+    "title": "Izberite, kdo odgovarja na sporočila in klice",
+    "steps": [
+      "Z izbrano ekipo številke odprite številko.",
+      "Pod <strong>Kam naj gredo dohodna sporočila?</strong> izberite <strong>Nabiralnik Clients</strong> ali agenta. Osebna številka namesto nabiralnika Clients ponudi osebnega pomočnika te osebe.",
+      "Pod <strong>Kateri agent naj odgovarja na klice?</strong> izberite agenta ali <strong>Samo besedilna sporočila</strong> (pri številki samo za klice pa <strong>Klici izklopljeni</strong>), da ne sprejema klicev."
+    ],
+    "after": [
+      "Številko lahko sporočila pošiljajo samo sodelavci, ki so preverili svojo telefonsko številko.",
+      "Če za besedilna sporočila izberete agenta, lahko nanje sam odgovarja, in ga s tem pooblastite, da za te odgovore porablja predplačane kredite ekipe.",
+      "Klici so na začetku izklopljeni. Vklop sam po sebi ne stane ničesar. Klici in zvok v živo se zaračunavajo na minuto, uporaba modela pa po žetonih."
+    ]
+  },
+  "countries": {
+    "title": "Katere države lahko številka pošilja sporočila",
+    "text": [
+      "Številka pošilja besedilna sporočila znotraj svoje države. Za pošiljanje v druge države pišite na <email/>. Sporočila s tujih številk lahko še vedno prihajajo, odvisno od operaterjev, vendar prejem takega sporočila ne omogoča odgovora."
+    ]
+  },
+  "calls": {
+    "title": "Oglejte si in opravite klice",
+    "text": [
+      "Številko odprite iz <strong>Admin</strong> › <strong>Ekipe</strong> › vaša ekipa › <strong>Telefonske številke</strong>. Ljudje, ki upravljajo številko, vidijo njen seznam <strong>Klici</strong>: drugo številko, <strong>Stanje</strong>, <strong>Čas</strong>, <strong>Klicatelj</strong>, <strong>Trajanje</strong> in <strong>Telefonski krediti</strong>."
+    ],
+    "items": [
+      "Ko so klici vklopljeni, vnesite <strong>Številka za klic</strong> in pritisnite <strong>Pokliči</strong>. Številka, ki jo kličete, mora biti v isti državi kot vaša.",
+      "Medtem ko klic zvoni ali je povezan, lahko pritisnete <strong>Končaj klic</strong>. Povezani klic lahko preusmerite z <strong>Preusmeri</strong>.",
+      "<strong>Zgodovina klicev</strong> pokaže, kaj je agent rekel, ljudem, ki so sodelovali v klicu. Govor klicatelja se ne snema in predvajanja ni.",
+      "<strong>Moji klici</strong> v <strong>Vaše nastavitve</strong> › <strong>Profil</strong> našteje klice, v katerih ste sodelovali."
+    ]
+  },
+  "usage": {
+    "title": "Preverite porabo klicev in kredite",
+    "text": [
+      "Pod <strong>Admin</strong> › <strong>Telefonske številke</strong> › <strong>Klici</strong> izberite <strong>Mesec</strong>, da vidite število klicev, povezani čas, obračunane minute in telefonske kredite za vsako osebo. Žetoni modela se obračunajo ločeno."
+    ],
+    "items": [
+      "Ni omejitve klicev, ki bi jo bilo treba nastaviti. Klic traja, dokler ga pokrivajo predplačani krediti ekipe, največ štiri ure.",
+      "Če kredite zmanjka, klicatelj približno minuto pred koncem sliši tri kratke piske, agent se poslovi in seznam pokaže <strong>Končano: zmanjkalo je kreditov</strong>. Klic, ki doseže štiri ure, pokaže <strong>Končano: dosežena najdaljša dolžina klica</strong>.",
+      "Pod <strong>Predplačana sporočila</strong> na ekipni številki lahko odmerite obstoječe kredite ekipe za dohodna sporočila: vnesite znesek pod <strong>Dodatni krediti za dohodna sporočila</strong> in pritisnite <strong>Rezerviraj kredite</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Začasno ustavite ali sprostite številko",
+    "steps": [
+      "Številko odprite iz <strong>Admin</strong> › <strong>Telefonske številke</strong>.",
+      "Pod <strong>Začasno ustavi ali sprosti</strong> pritisnite <strong>Ustavi pošiljanje</strong> ali pri številki samo za klice <strong>Ustavi klice</strong>. Mesečna najemnina se nadaljuje.",
+      "Če želite številko opustiti, pritisnite <strong>Sprosti številko</strong>. Prihodnji klici in sporočila se ustavijo, morda pa ne boste mogli dobiti iste številke nazaj."
+    ],
+    "after": [
+      "<strong>Uredi številko</strong> pod <strong>Podrobnosti številke</strong> spremeni njeno ime in opis. Spremembe se shranijo same od sebe."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Številka se zaračunava vsak mesec. Besedilna sporočila in klici se zaračunajo poleg tega.",
+      "Dolgo besedilo se lahko razdeli na več zaračunanih delov.",
+      "Sproščena številka ne more sprejemati klicev ali pošiljati in prejemati besedilnih sporočil.",
+      "Klic v sili in prikaz klicatelja sta nastavitvi ponudnika. V Nessie se ne upravljata."
+    ]
+  }
+}

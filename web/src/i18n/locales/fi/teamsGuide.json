@@ -1,0 +1,207 @@
+{
+  "intro": "Organisaatiosi pitää tiimit, ja jokainen tiimi pitää omat työnsä. Organisaation omistajat ja ylläpitäjät käyttävät tätä sivua tiimien luomiseen, niille nimien ja osoitteiden antamiseen, organisaation ulkoasun asettamiseen sekä tiimin arkistoimiseen, kun sitä ei enää tarvita.",
+  "how": {
+    "title": "Miten organisaatio, tiimit ja projektit liittyvät toisiinsa",
+    "text": [
+      "Organisaatiollasi on yksi tai useampi tiimi. Jokaisella tiimillä on omat projektit, keskustelut, agentit, asiakirjat ja yhteydet. Projekti kuuluu yhteen tiimiin.",
+      "Tiimit ovat erillisiä. Yhden tiimin luomaa ei näytetä toisessa, ei edes organisaation omistajalle tai ylläpitäjälle. Jos haluat työskennellä toisessa tiimissä, vaihda siihen. Organisaatio jakaa ihmiset, omistajat ja ylläpitäjät, asetukset ja laskutuksen."
+    ],
+    "items": [
+      "Organisaation <strong>Omistaja</strong> tai <strong>Ylläpitäjä</strong> hallinnoi organisaatiota ja sen tiimejä. Molemmilla on samat hallintaoikeudet. Vain omistaja voi luovuttaa omistajuuden.",
+      "Yhden tiimin omistaja tai ylläpitäjä hallinnoi tiimin ihmisiä: jäseniä, vieraita ja valvottuja jäseniä. Katso <people>Ihmiset ja kirjautuminen</people>.",
+      "<strong>Laskutuksen hallinnoija</strong> näkee organisaation yhteisen luottosaldon ja voi tehdä maksuja. Katso <billing>Laskutus</billing>."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "Avaa <strong>Ylläpito</strong> → <strong>Ihmiset</strong> ja valitse sitten <strong>Yleiskatsaus</strong>, <strong>Teamsit</strong> tai <strong>Organisaatio</strong> kohdasta <strong>Ihmiset ja organisaatio</strong>.",
+      "Luodaksesi tiimin avaa nykyisen tiimin nimi tai kuva, jolloin <strong>Teamsit</strong> aukeaa, ja valitse <strong>Lisää tiimi tai perhe</strong>."
+    ],
+    "after": [
+      "<strong>Yleiskatsaus</strong> ja <strong>Organisaatio</strong> ovat organisaation omistajille ja ylläpitäjille. Muut näkevät tiimien luettelon, mutta eivät voi muuttaa sitä."
+    ]
+  },
+  "overview": {
+    "title": "Tarkista, mikä vaatii päätöksen",
+    "text": [
+      "<strong>Yleiskatsaus</strong> luettelee vain sen, mikä odottaa päätöstä. Paina riviä avataksesi sivun, jolla päätös tehdään."
+    ],
+    "items": [
+      "Kutsut, joita kukaan ei ole hyväksynyt, mukaan lukien kirjautumispalvelussasi hyväksyntää odottavat.",
+      "Aikataulut, jotka ovat lakanneet toimimasta.",
+      "Tiketit, jotka odottavat offline-tilassa olevaa tietokonetta.",
+      "Yritys- tai tiimitilit, jotka tarvitsevat huomiota.",
+      "Automaattiset tiimin pääsysäännöt, jotka pitää valtuuttaa uudelleen.",
+      "DeepCRM ei enää pidä tiimin agenttien työkaluja ajan tasalla.",
+      "Agentit, jotka käyttävät yhä mallia, joka on kytketty pois päältä.",
+      "Luotot, jotka ovat loppuneet, tai automaattinen täydennys, joka tarvitsee huomiota."
+    ],
+    "after": [
+      "Kun mikään ei odota, sivu kertoo <strong>Mikään ei vaadi päätöstä</strong>. Jos se ei voi tarkistaa jotakin, se kertoo siitä, joten tyhjää luetteloa ei sekoiteta tilanteeseen, jossa kaikki on kunnossa."
+    ]
+  },
+  "create": {
+    "title": "Luo tiimi",
+    "text": [
+      "Organisaation omistajat ja ylläpitäjät voivat lisätä tiimin organisaatioon, jossa he ovat. Tämä vaatii Nessien, joka kirjaa ihmiset sisään UnlikeOtherAI:lla."
+    ],
+    "steps": [
+      "Avaa nykyisen tiimin nimi tai kuva ja valitse <strong>Lisää tiimi tai perhe</strong>.",
+      "Valitse välilehti <strong>Organisaatiosi</strong> nimi.",
+      "Kirjoita <strong>Nimi</strong>. Tarkista <strong>Address</strong> tai kirjoita oma.",
+      "Paina <strong>Luo tiimi</strong>."
+    ],
+    "after": [
+      "Nessie avaa uuden tiimin. Jos haluat sen sijaan luoda erillisen organisaation, katso <install>Aloita Nessie Cloudin kanssa</install>."
+    ]
+  },
+  "address": {
+    "title": "Nimeä tiimi uudelleen ja vaihda sen osoite",
+    "text": [
+      "Avaa Ylläpidosta <strong>Teamsit</strong> ja paina tiimiä. <strong>Yleiset</strong>-välilehdellä on sen nimi, osoite, kuva ja puhelupalveluntarjoaja."
+    ],
+    "steps": [
+      "Vaihda tiimiin, jota haluat muuttaa. UnlikeOtherAI:lla tiimin voi nimetä uudelleen vain tiimin sisältä.",
+      "Kirjoita uusi <strong>Tiimin nimi</strong> ja paina Enter tai siirry toiseen kenttään. Nimi tallentuu.",
+      "Osoitteen vaihtamiseksi kirjoita uusi <strong>Tiimin osoite</strong>. Lue rivi, joka näyttää vanhan ja uuden osoitteen, ja paina <strong>Vaihda osoite</strong>."
+    ],
+    "items": [
+      "Vanha osoite lakkaa toimimasta heti, kun vaihdat sen.",
+      "Osoite on 2–63 merkkiä: kirjaimia, numeroita ja väliviivoja. Se alkaa ja loppuu kirjaimella tai numerolla, siinä ei ole kahta peräkkäistä väliviivaa, eikä se ole pelkkiä numeroita. Jotkin sanat on varattu.",
+      "Nimi kuuluu UnlikeOtherAI-tiimiisi, joten sen nimeäminen uudelleen täällä nimeää sen uudelleen myös muissa UnlikeOtherAI-tuotteissa."
+    ]
+  },
+  "picture": {
+    "title": "Aseta tiimin kuva",
+    "steps": [
+      "Vaihda tiimiin, avaa se Ylläpidon kohdasta <strong>Teamsit</strong> ja etsi <strong>Tiimin kuva</strong> <strong>Yleiset</strong>-välilehdeltä.",
+      "Paina <strong>Lataa kuva</strong> ja valitse PNG-, JPEG- tai WebP-kuva, joka on enintään 1 MB. Neliön muotoiset kuvat toimivat parhaiten.",
+      "Palataksesi luotuun kuvaan paina <strong>Poista</strong>."
+    ],
+    "after": [
+      "Vain organisaation omistajat ja ylläpitäjät voivat muuttaa sitä. UnlikeOtherAI ylläpitää kuvaa, joten se näkyy tälle tiimille myös muissa UnlikeOtherAI-tuotteissa. Se on erillään organisaation logosta."
+    ]
+  },
+  "calls": {
+    "title": "Valitse, mistä tiimin puhelut avautuvat",
+    "text": [
+      "Tiimin <strong>Yleiset</strong>-välilehden kohdassa <strong>Puhelut</strong> valitse <strong>Google Meet</strong>, <strong>Jitsi</strong> tai <strong>Microsoft Teams</strong>. Palveluntarjoajaa, jota ei ole asetettu sinun Nessiellesi, ei voi valita. Katso <calls>Puhelut</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Tarkista, mitä tiimi ohittaa",
+    "text": [
+      "<strong>Ohitukset</strong>-välilehti näyttää yhdelle tiimille voimassa olevat asetukset, mistä kukin tulee ja onko se lukittu. Paina riviä avataksesi sivun, jolla kyseistä asetusta muutetaan."
+    ],
+    "steps": [
+      "Vaihda tiimiin. Toisen tiimin välilehti pyytää ensin vaihtamaan siihen.",
+      "Avaa tiimi kohdasta <strong>Teamsit</strong> ja valitse <strong>Ohitukset</strong>."
+    ],
+    "items": [
+      "<strong>Mallit</strong>: <strong>Missä mallit toimivat</strong> ja <strong>Paikalliset tietokoneet</strong>.",
+      "<strong>Agentit</strong>: <strong>Agentin muotokuvatyyli</strong> ja <strong>Aikavyöhyke</strong>.",
+      "<strong>Yhteydet</strong>: <strong>Yhdistetyt postilaatikot</strong>, <strong>Selainkäyttö</strong> ja <strong>Etusivu</strong>.",
+      "<strong>Dokumentit</strong>: <strong>Asiakirjojen jakaminen</strong>.",
+      "<strong>Salaisuudet</strong>: <strong>Käytettävissä olevat avaimet</strong>."
+    ],
+    "after": [
+      "Harmaana näkyvä rivi kertoo, kuka voi avata kyseisen asetuksen."
+    ]
+  },
+  "profile": {
+    "title": "Aseta organisaation nimi, logo ja aikavyöhyke",
+    "steps": [
+      "Avaa Ylläpidosta <strong>Organisaatio</strong>. Olet <strong>Profiili</strong>-välilehdellä.",
+      "Muuta <strong>Organisaation nimi</strong> ja paina Enter tai siirry toiseen kenttään.",
+      "Kohdassa <strong>Logo</strong> paina <strong>Lataa logo</strong> tai <strong>Vaihda logo</strong>, aseta kuva paikalleen ja paina <strong>Tallenna logo</strong>. Neliön muotoinen PNG tai JPG toimii parhaiten.",
+      "Kohdassa <strong>Aikavyöhyke</strong> valitse organisaation oletus ja halutessasi oma aikavyöhyke tiimille, jossa olet."
+    ],
+    "after": [
+      "Logo näkyy sivupalkissa ja kirjautumisnäytössä. UnlikeOtherAI:lla organisaation nimeäminen uudelleen täällä nimeää sen uudelleen kaikkialla, missä tätä tiliä käytetään.",
+      "Oletusaikavyöhyke koskee ihmisiä, jotka eivät ole asettaneet omaa, sekä agentin työtä, jota kukaan ei ole aloittanut, kuten aikataulua. Se ei muuta kenenkään omaa aikavyöhykettä."
+    ]
+  },
+  "theme": {
+    "title": "Anna organisaatiollesi omat värit",
+    "text": [
+      "Organisaation teema tarjotaan kaikille organisaatiossa, ja se on oletus jokaiselle, joka ei ole valinnut teemaa. Ihmiset voivat silti valita minkä tahansa muun teeman kohdassa <yourSettings>Omat asetukset</yourSettings>."
+    ],
+    "steps": [
+      "Avaa Ylläpidosta <strong>Organisaatio</strong> ja valitse <strong>Ulkoasu</strong>-välilehti.",
+      "Kohdassa <strong>Ulkoasu</strong> valitse <strong>Vaalea</strong> tai <strong>Tumma</strong>.",
+      "Valitse <strong>Korostus</strong>-väri ja sitten <strong>Tausta</strong>. Kytke <strong>Johda korostusväristä</strong> pois päältä, jos haluat valita <strong>Sivupalkki</strong>-värin itse.",
+      "Lue kenttien vieressä oleva kohta <strong>Tarkistaa</strong>."
+    ],
+    "after": [
+      "Sovellus näyttää värisi, kun olet tällä sivulla, ja oma teemasi palaa, kun poistut. Jotta organisaation teema pysyy, valitse se kohdassa Ulkoasu sivulla <yourSettings>Omat asetukset</yourSettings>.",
+      "Muutokset tallentuvat heti, kun teet ne. Yhdistelmää, joka ei läpäise estävää tarkistusta, kuten korostusta, joka ei erotu taustasta, ei tallenneta ennen kuin korjaat sen. <strong>Tarkistaa</strong> varoittaa myös asioista, jotka ovat sallittuja mutta vaikeasti luettavia.",
+      "Palataksesi vakioteemoihin paina <strong>Poista teema</strong>. Kaikki, jotka eivät ole valinneet teemaa, palaavat Sandstoneen."
+    ]
+  },
+  "ownAddress": {
+    "title": "Käytä tiimin omaa osoitetta",
+    "text": [
+      "Voit osoittaa oman verkkotunnuksesi yhteen tiimiin. Sen avaaminen vie ihmiset tiimin tavalliseen osoitteeseen, joka toimii edelleen."
+    ],
+    "steps": [
+      "Vaihda tiimiin. Avaa <strong>Ylläpito</strong> → <strong>Enterprise</strong> tai <strong>Organisaatio</strong> → <strong>Profiili</strong> → <strong>Tiimin oma verkkotunnus</strong>.",
+      "Kirjoita verkkotunnus ilman protokollaa, porttia tai polkua ja paina <strong>Tallenna verkkotunnus</strong>.",
+      "Lisää verkkotunnuksen palveluntarjoajalla CNAME- ja TXT-tietueet, jotka Nessie näyttää. Käytä DNS-only-tilaa. Juuritunnukselle käytä flattened CNAME- tai ALIAS-tietuetta.",
+      "Paina <strong>Testaa DNS</strong>. Kun molemmat tietueet ovat oikein, sivu kertoo <strong>Molemmat DNS-tietueet ovat oikein.</strong> ja näyttää yhdistetyn osoitteen."
+    ],
+    "after": [
+      "DNS-muutosten leviäminen jokaiseen resolveriin voi kestää. Jos testi epäonnistuu, sivu kertoo, mikä tietue pitää korjata. Lopettaaksesi verkkotunnuksen käytön paina <strong>Irrota verkkotunnus</strong>.",
+      "Vain organisaation omistajat ja ylläpitäjät, jotka ovat kirjautuneet Nessieen UnlikeOtherAI:lla, näkevät tämän sivun. Jos sivulla lukee, että omat verkkotunnukset eivät ole määritetty, Nessie ei tarjoa niitä."
+    ]
+  },
+  "delete": {
+    "title": "Poista tiimi",
+    "text": [
+      "Tiimin poistaminen arkistoi sen ja lopettaa sen laskutuksen. Kaikki menettävät pääsynsä, mukaan lukien yhdistetyt tietokoneet ja ohjelmat, jotka on kirjattu sisään ihmisten nimissä. Se arkistoi tiimin myös UnlikeOtherAI:ssa ja jokaisessa siihen yhdistetyssä tuotteessa.",
+      "Mitään ei pyyhitä. Tiimi merkitään pysyvää poistoa varten, ja tuo poisto on pidossa."
+    ],
+    "steps": [
+      "Vaihda tiimiin, jonka haluat poistaa.",
+      "Avaa <strong>Ylläpito</strong> → <strong>Tarkemmat</strong> ja valitse <strong>Vaara</strong>.",
+      "Paina <strong>Poista tiimi</strong> ja sitten <strong>Kyllä, jatka</strong>.",
+      "Lue toinen kysymys ja paina <strong>Kyllä, poista tiimi</strong>. Pysähtyäksesi kummassa tahansa kysymyksessä paina <strong>Säilytä tiimi</strong>."
+    ],
+    "after": [
+      "Vain UnlikeOtherAI:lla kirjautunut organisaation omistaja tai ylläpitäjä voi tehdä tämän. Tiimin omat ylläpitäjät voivat avata kohdan <strong>Vaara</strong>, mutta eivät voi poistaa tiimiä."
+    ]
+  },
+  "archived": {
+    "title": "Kun tiimi on arkistoitu",
+    "text": [
+      "Nessie näyttää <strong>Arkistoidaan</strong> ja tiimin nimen, kun laskutus pysähtyy. Tämä voi kestää muutaman minuutin. Sen jälkeen se vahvistaa, että tiimi on arkistoitu, kaikki on kirjattu ulos ja laskutus on pysähtynyt. Paina <strong>Jatka kirjautumiseen</strong>.",
+      "Jos näet <strong>Arkistointia ei vahvistettu</strong>, laskutus ja pääsy voivat olla yhä päällä. Tarkista yhteytesi ja paina <strong>Yritä uudelleen</strong>. <strong>Poistu vahvistamatta</strong> vie sinut kirjautumiseen ilman tätä vahvistusta.",
+      "Muut tiimit ja koko organisaation tilaukset eivät muutu. Jo tehdyt maksut, saldot ja oikeudelliset tallenteet säilytetään."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Organisaatio",
+        "meaning": "Yrityksesi tai ryhmäsi. Se pitää tiimit, ihmiset ja laskutuksen."
+      },
+      {
+        "term": "Tiimi",
+        "meaning": "Erillinen työtila, jolla on omat projektit, keskustelut ja agentit."
+      },
+      {
+        "term": "Projekti",
+        "meaning": "Yksi työn kokonaisuus yhden tiimin sisällä."
+      },
+      {
+        "term": "Koko organisaatio",
+        "meaning": "Tiimi, johon kaikki organisaatiossa kuuluvat, myös myöhemmin liittyvät ihmiset."
+      },
+      {
+        "term": "Organisaatio asetti, Organisaatio lukitsi",
+        "meaning": "Kohdassa <strong>Ohitukset</strong>: mistä arvo tulee ja voiko tiimi muuttaa sitä."
+      }
+    ]
+  }
+}

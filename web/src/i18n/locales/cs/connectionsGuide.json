@@ -1,0 +1,165 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "Správci rozhodují, co firma pro své agenty připojila, které aplikace lidé smějí nebo musí připojit a které připojené nástroje mohou agenti používat. Tato stránka popisuje tyto úkoly. Chcete-li připojit službu pro sebe, viz <connectApp>Připojení služby v Aplikacích</connectApp>."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Správa</strong> → <strong>Firemní připojení</strong>: sdílené schránky, domovská stránka prohlížeče a zamčené aplikace. Pouze vlastníci a správci organizace.",
+      "<strong>Správa</strong> → <strong>Aplikace</strong>: zamknout nebo vyžadovat aplikaci.",
+      "<strong>Správa</strong> → <strong>Pokročilé</strong> → <strong>Registr nástrojů</strong>: schvalovat nebo zakazovat nástroje. Pouze vlastníci a správci organizace."
+    ]
+  },
+  "company": {
+    "title": "Podívejte se, co firma připojila",
+    "text": [
+      "V části <strong>Účty</strong> vypisuje <strong>Firemní připojení</strong> účty týmu, ve kterém pracujete, a účty celé organizace. U každého řádku je vidět, komu patří."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> → <strong>Firemní připojení</strong>.",
+      "Vyberte účet a otevřete jeho stránku.",
+      "Pomocí <strong>Agenti s přístupem</strong> zvolíte, kteří agenti s ním mohou pracovat, <strong>Ověřit přístup</strong> otestuje jednoho agenta krok po kroku a <strong>Použití</strong> ukáže, co by přestalo fungovat, kdyby byl účet odstraněn."
+    ],
+    "after": [
+      "Chcete-li vidět připojení jiného týmu, přepněte se do něj. Pokud připojení přestane fungovat, viz <repair>Oprava nebo odpojení služby</repair>."
+    ]
+  },
+  "mailbox": {
+    "title": "Připojte sdílenou schránku",
+    "text": [
+      "Sdílená schránka je taková, jako je support@ nebo hello@, které tým již používá. Agenti ji čtou a odpovídají z ní přímo; nic se nekopíruje do Nessie."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> → <strong>Firemní připojení</strong> a najděte <strong>Sdílené schránky pro</strong> váš tým.",
+      "Zadejte adresu schránky a pokračujte. Nessie vyhledá nastavení poštovního serveru. Přihlaste se u poskytovatele, nebo zadejte heslo či heslo pro aplikace, které si vyžádá.",
+      "Otevřete novou schránku v seznamu a zapněte agenty, kteří ji smějí používat."
+    ],
+    "after": [
+      "Agent také potřebuje zapnuté nástroje pro schránky ve svém vlastním seznamu nástrojů. Přístup ke schránce říká, kterou schránku smí použít; přepínač nástroje říká, zda vůbec smí používat schránky.",
+      "Firemní e-mailová adresa, kterou poskytuje Nessie, se nastavuje jinde; viz <emailAddresses>Firemní e-mailové adresy</emailAddresses>. Pro účty Gmail a Disk viz <google>Google Workspace</google>."
+    ]
+  },
+  "browser": {
+    "title": "Nastavení domovské stránky cloudového prohlížeče",
+    "text": [
+      "Cloudový prohlížeč poskytuje Nessie; není třeba připojovat žádný účet. Sekce <strong>Prohlížeč</strong> v <strong>Firemní připojení</strong> říká, zda jsou cloudové prohlížeče připojeny, a tam, kde je nastavena cena, kolik stojí minuta."
+    ],
+    "steps": [
+      "V sekci <strong>Prohlížeč</strong> najděte <strong>Domovská stránka pro celou organizaci</strong> nebo domovskou stránku vašeho týmu.",
+      "Zadejte veřejnou webovou adresu. Prohlížeč se na ní otevře dřív, než agent půjde jinam. Pole nechte prázdné, pokud chcete použít nastavení z vyšší úrovně."
+    ],
+    "after": [
+      "Čas prohlížeče se platí předplacenými kredity; viz <billing>Kredity a fakturace</billing>. Pro použití prohlížeče s agentem viz <browsers>Prohlížeče</browsers>."
+    ]
+  },
+  "locked": {
+    "title": "Zamknutí aplikace",
+    "text": [
+      "Členové nemohou zamčenou aplikaci připojit sami. Účty, které jsou už připojené, fungují dál, dokud je někdo neodstraní."
+    ],
+    "steps": [
+      "Otevřete <strong>Aplikace</strong>, otevřete aplikaci a přejděte na <strong>Spravovat</strong>.",
+      "Stiskněte <strong>Zamknout pro vaši organizaci</strong> a potvrďte."
+    ],
+    "after": [
+      "Aplikace, které jste zamkli, jsou uvedeny v části <strong>Zamčené aplikace</strong> v <strong>Firemní připojení</strong>, kde je můžete odemknout. Lidé, kteří provozují Nessie, mohou také zamknout aplikaci pro každou organizaci, která ji používá, a zrušit tento zámek může pouze oni.",
+      "Aplikace, která je pro vaši organizaci blokována, nelze připojit vůbec."
+    ]
+  },
+  "required": {
+    "title": "Vyžadování aplikace",
+    "text": [
+      "Každý člověk je požádán, aby připojil povinnou aplikaci vlastním účtem. Vlastníci a správci týmu mohou aplikaci vyžadovat pro svůj tým. Vlastníci a správci organizace ji mohou vyžadovat i pro celou organizaci nebo pro projekt."
+    ],
+    "steps": [
+      "Otevřete <strong>Aplikace</strong> a otevřete aplikaci.",
+      "Pokud aplikace už účet má, otevřete <strong>Účty</strong>. Jinak stiskněte <strong>Připojit pro vás</strong> a nechte <strong>Kdo ho může používat</strong> na <strong>Jen vy</strong>.",
+      "Zapněte <strong>Povinné pro celý tým</strong>, <strong>Povinné pro celou organizaci</strong> nebo <strong>Povinné pro projekt</strong>. U projektu jej nejdřív vyberte.",
+      "Pokud chcete, změňte <strong>Prioritu</strong>. Nižší čísla jsou uvedena jako první."
+    ],
+    "after": [
+      "Přepínač se uloží hned, ať už aplikaci sami připojíte, nebo ne. Aplikace vestavěné do Nessie vyžadovat nelze.",
+      "Člověk, který povinnou aplikaci nepřipojil, uvidí při přihlášení nebo načtení stránky <strong>Povinné úkoly</strong> s tlačítkem <strong>Připojit</strong> u každé aplikace. Může to zavřít a uvidí to znovu. Požadavek projektu se dostane k členům toho projektu. Hosté se nevyzývají."
+    ]
+  },
+  "registry": {
+    "title": "Procházení registru nástrojů",
+    "text": [
+      "Registr vypisuje každý nástroj, který lze agentovi přiřadit: ty, které dodává Nessie, ty z připojených aplikací a ty z párované relace."
+    ],
+    "steps": [
+      "Otevřete <strong>Správa</strong> → <strong>Pokročilé</strong> → <strong>Registr nástrojů</strong>.",
+      "Seznam zúžíte pomocí záložek <strong>Vše</strong>, <strong>Vestavěné</strong>, <strong>Vlastní</strong>, <strong>Aplikace</strong> a <strong>Relace</strong>, filtrem stavu nebo polem <strong>Hledat nástroje</strong>.",
+      "Vyberte nástroj a přečtěte si, co dělá a které agenty ho mohou používat."
+    ]
+  },
+  "approve": {
+    "title": "Schválení nebo zakázání připojeného nástroje",
+    "text": [
+      "Nástroj z aplikace připojené pro tým, projekt nebo organizaci čeká na kontrolu, než jej může kterýkoli agent zavolat. Pokud aplikace později změní, co nástroj dělá, čeká znovu. Vestavěné nástroje se zde nekontrolují."
+    ],
+    "steps": [
+      "V registru zvolte ve filtru stavu <strong>Čeká na kontrolu</strong>.",
+      "Otevřete nástroj, přečtěte si, co dělá, a stiskněte <strong>Schválit</strong> nebo <strong>Zakázat</strong>.",
+      "Chcete-li rozhodnout o více nástrojích najednou, zaškrtněte je v seznamu, stiskněte <strong>Zkontrolovat vybrané nástroje</strong> a poté <strong>Schválit vybrané</strong>, nebo <strong>Zakázat vybrané</strong>."
+    ],
+    "after": [
+      "Před schválením zkontrolujte, co každý nástroj dělá. Některé mohou měnit nebo mazat data. Žádný agent nemůže zavolat zakázaný nástroj. Záložka <strong>Spravovat</strong> aplikace také nabízí kontrolu jejích nových schopností."
+    ]
+  },
+  "agents": {
+    "title": "Vyberte, kteří agenti dostanou nástroj",
+    "text": [
+      "Schválení nástroje ho nemusí vždy dát agentovi. Co uděláte dál, závisí na tom, co stránka nástroje uvádí pod <strong>Přístup agentů</strong>."
+    ],
+    "items": [
+      "Pokud je nástroj ve výchozím nastavení vypnutý, zapněte řádek každého agenta, který by ho měl mít. Vypnutí řádku odebere jen toto oprávnění.",
+      "Jinak zvolte nástroj na stránce každého agenta spolu s jeho ostatními nástroji. Viz <agentAccess>Udělení přístupu agentovi</agentAccess>."
+    ],
+    "after": [
+      "Stránka aplikace ukazuje, kdo ji může používat, pod <strong>Agenti s přístupem</strong>. Osobní asistent má vždy všechny vestavěné nástroje, na které má nárok."
+    ]
+  },
+  "overrides": {
+    "title": "Zjištění, co si tým nastavuje sám",
+    "text": [
+      "Otevřete <strong>Správa</strong> → <strong>Týmy</strong>, otevřete tým a zvolte <strong>Přepsání</strong>. Ukáže hodnoty platné pro tým, včetně <strong>Připojené schránky</strong>, <strong>Přístup k prohlížeči</strong> a <strong>Domovská stránka</strong>. Každý řádek otevře stránku, kde se nastavení mění. Záložka je vyplněna jen pro tým, ve kterém pracujete. Viz <teams>Týmy a vaše organizace</teams>."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Čeká na kontrolu",
+        "meaning": "Nástroj čeká na správce. Žádný agent ho zatím nemůže zavolat."
+      },
+      {
+        "term": "Aktivní",
+        "meaning": "Nástroj je schválen nebo se dodává s Nessie. Agent, který ho dostal, ho může zavolat."
+      },
+      {
+        "term": "Zakázané",
+        "meaning": "Žádný agent nemůže nástroj zavolat."
+      },
+      {
+        "term": "Zamčené",
+        "meaning": "Členové nemohou aplikaci připojit sami. Stávající účty fungují dál."
+      },
+      {
+        "term": "Povinné",
+        "meaning": "Každý člověk, na kterého se požadavek vztahuje, je požádán, aby připojil svůj vlastní účet."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Firemní připojení jsou to, do čeho se firma přihlásila. Aplikace je katalog služeb, které lze připojit.",
+      "Připojení jiného týmu se nezobrazí, dokud se do něj nepřepnete.",
+      "Vyžadování aplikace ji nepřipojí pro nikoho: každý se přihlásí svým vlastním účtem."
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Mitä teet",
+    "text": [
+      "Lähetät yhden sähköpostin lyhyelle yhteystietolistalle, tarkistat ennen lähettämistä, ketkä sen saavat, ja näet, mitä lähetettiin. Esimerkissä Juniper Café kertoo kolmelle vakioasiakkaalleen, että se on suljettu maanantaisin."
+    ],
+    "items": [
+      "Sähköpostikanava valitussa tiimissäsi, joka voi lähettää. Voit luoda sellaisen <share>jakamalla sähköpostiosoitteen tiimillesi</share> tai <email>yhdistämällä sen</email>.",
+      "Erän luominen ja lähettäminen vaatii, että hallitset kyseistä kanavaa tai olet organisaation omistaja tai ylläpitäjä.",
+      "Asiakastietueet tiimillesi, mikä tapahtuu automaattisesti. Katso <crm>Yhteystiedot ja CRM</crm>, jos sivu sanoo muuta.",
+      "Kolme sähköpostiosoitetta, joihin pääset itse, jotta näet viestin saapuvan."
+    ]
+  },
+  "contacts": {
+    "title": "1. Lisää yhteystiedot listaan",
+    "steps": [
+      "Avaa <strong>Clients</strong>, paina <strong>+</strong> <strong>Kontaktit</strong>-kohdan vieressä ja valitse <strong>Lisää kontakteja</strong>. Valitse kohdasta <strong>Miten</strong> <strong>Liitä teksti</strong>.",
+      "Kirjoita kenttään <strong>Teksti, jossa on ihmisiä</strong> kolme riviä, joista jokaisessa on nimi ja yksi osoitteistasi: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> ja <strong>Tom Reed</strong>. Paina <strong>Etsi yhteystiedot</strong>. Nessie näyttää lukemansa ihmiset, ja jokaisen vieressä on rasti.",
+      "Valitse kohdasta <strong>Lisää listaan</strong> <strong>Uusi lista…</strong> ja kirjoita kohtaan <strong>Listan nimi</strong> <strong>Kahvilan vakioasiakkaat</strong>. Paina <strong>Lisää 3 listaan Kahvilan vakioasiakkaat</strong> ja sitten <strong>Valmis</strong>."
+    ],
+    "after": [
+      "Lista näkyy kohdassa <strong>Kontaktit</strong>. Ihmisten lisääminen ei lähetä viestiä kenellekään."
+    ]
+  },
+  "write": {
+    "title": "2. Kirjoita viesti",
+    "text": [
+      "Sulkemisesta ihmisten täytyy tietää, joten tämä erä käyttää tarkoitusta <strong>Palvelu</strong>. Käytä <strong>Markkinointi</strong>a tarjouksiin ja uutisiin; se tavoittaa vain ne, joiden markkinointisuostumus on vahvistettu."
+    ],
+    "steps": [
+      "Avaa <strong>Clients</strong> › <strong>Tavoittelu</strong> › <strong>Erät</strong> ja paina <strong>Uusi erä</strong>.",
+      "Kirjoita kohtaan <strong>Nimi</strong> <strong>Maanantain sulkeminen</strong>, valitse kohdasta <strong>Lähettäjä</strong> sähköpostikanavasi, valitse kohdasta <strong>Vastaanottaja</strong> <strong>Kahvilan vakioasiakkaat</strong> ja aseta <strong>Tarkoitus</strong> arvoon <strong>Palvelu</strong>.",
+      "Jätä <strong>Pohja</strong> arvoon <strong>Kirjoita oma viesti</strong>. Kirjoita <strong>Aihe</strong>-kenttään <strong>Suljettu maanantaisin</strong> ja kirjoita viestiin <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Paina <strong>Luo luonnos</strong>. Erän sivu avautuu ja tallentaa muutoksesi samalla kun teet niitä."
+    ]
+  },
+  "send": {
+    "title": "3. Tarkista ja lähetä",
+    "steps": [
+      "Paina <strong>Tarkista…</strong>. Nessie lukee listan ja näyttää, kuka viestin saa, kuka ei ja miksi, esimerkkiviestin, jossa on oikea etunimi, sekä arvioidun hinnan.",
+      "Lue esimerkkiviesti ja paina sitten <strong>Lähetä 3 henkilölle</strong>. Lähetettyä viestiä ei voi perua."
+    ],
+    "after": [
+      "Viestit lähtevät muutama minuutissa, ja voit poistua sivulta."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se onnistui",
+    "text": [
+      "Erän sivu laskee, kuinka monta viestiä lähetettiin, ja <strong>Vastaanottajat</strong> listaa jokaisen henkilön ja sen, mitä hänelle tapahtui. Kun kaikki kolme näyttävät <strong>Lähetetty</strong>, katso kolmesta postilaatikostasi. Lähetetty tarkoittaa, että viesti luovutettiin sähköpostipalvelullesi; sähköposti ei vahvista toimitusta."
+    ],
+    "items": [
+      "<strong>Kanavasi ei näy kohdassa Lähettäjä.</strong> Se ei voi vielä lähettää, tai et voi vastata sen kautta. <channel>Yhdistä sähköpostiosoite</channel> kertoo, miten tiimin osoite alkaa lähettää.",
+      "<strong>Joku sanoo Ei lähetetty.</strong> Syy näkyy hänen nimensä vieressä, kuten puuttuva numero tai osoite, tai se, että hän sai toisen erän viimeisen 24 tunnin aikana. <follow>Seuraa erää sen lähettämisen aikana</follow> kertoo lisää."
+    ]
+  },
+  "next": {
+    "title": "Mitä seuraavaksi",
+    "items": [
+      "<templates>Säilytä sanamuodot pohjissa</templates>",
+      "<outbox>Tarkista agentin valmistelemat viestit yksi kerrallaan</outbox>",
+      "<inbox>Vastaa vastauksiin Clients-postilaatikossa</inbox>",
+      "<newsletter>Lähetä ensimmäinen uutiskirjesi</newsletter>"
+    ]
+  }
+}

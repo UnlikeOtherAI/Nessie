@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Dak li se tagħmel",
+    "text": [
+      "Se tippjana l-menu tar-rebbiegħa tal-kafè fuq bord: proġett, bord, tliet biljetti, u wieħed minn dawk il-biljetti jsir minn aġent."
+    ],
+    "items": [
+      "Trid tkun sid jew amministratur tal-organizzazzjoni (ara <roles>Livelli ta’ aċċess</roles>), għax huma biss jistgħu jagħtu lill-aġent l-għodod tal-biljetti u r-regola li tibdieh.",
+      "Trid aġent privat li inti sid tiegħu, b’mudell magħżul. Ara <firstAgent>Oħloq l-ewwel aġent tiegħek</firstAgent> u, għad-differenza bejn privat u kondiviż, <sharing>Min jista’ juża u min jista’ jbiddel</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Oħloq il-proġett u l-bord tiegħu",
+    "steps": [
+      "Fil-<strong>Proġetti</strong>, agħżel <strong>Proġett ġdid</strong>. Jinfetaħ id-dialogu <strong>Oħloq proġett</strong>.",
+      "Ikteb <strong>Menu tar-rebbiegħa</strong> f’<strong>Isem</strong> u agħżel <strong>Oħloq proġett</strong>. Il-proġett jinfetaħ b’bord wieħed diġà fih, <strong>Bord ewlieni</strong>.",
+      "Fil-lista <strong>Proġetti</strong>, taħt <strong>Menu tar-rebbiegħa</strong>, agħżel <strong>Bord ġdid</strong>, il-buttuna + bil-qrib ta’ <strong>Bordijiet</strong>. Jinfetaħ id-dialogu <strong>Bord ġdid</strong>.",
+      "Ikteb <strong>Tnedija tal-menu</strong> f’<strong>Isem</strong>, ħalli <strong>Ibda bil-kolonni default</strong> u agħżel <strong>Oħloq bord</strong>. Il-bord il-ġdid jinfetaħ bil-kolonni <strong>X’għandu jsir</strong>, <strong>Għaddej</strong>, <strong>Reviżjoni</strong> u <strong>Lest</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Żid tliet biljetti u mexxi wieħed",
+    "steps": [
+      "Fuq <strong>Tnedija tal-menu</strong>, agħżel <strong>Kompitu ġdid</strong>, ikteb <strong>Issuġġerixxi tlett platti tar-rebbiegħa</strong> f’<strong>Titlu</strong> u agħżel <strong>Oħloq kompitu</strong>. Il-biljett jidher f’<strong>X’għandu jsir</strong>.",
+      "Żid tnejn oħra bl-istess mod, intitolati <strong>Ipprezza l-platti l-ġodda</strong> u <strong>Stampa l-kartolini tal-menu</strong>. <strong>X’għandu jsir</strong> issa fih tliet kartolini.",
+      "Iġbed il-kartolina <strong>Ipprezza l-platti l-ġodda</strong> lejn <strong>Għaddej</strong>. Tibqa’ hemm, u l-istatus tagħha issa huwa dak tal-kolonna."
+    ],
+    "after": [
+      "Ara <columns>Kolonni</columns> għal dak li tirrappreżenta kull kolonna."
+    ]
+  },
+  "agent": {
+    "title": "3. Issettja l-aġent biex jaħdem fuq biljetti",
+    "text": [
+      "Aġent ma jibdiex fuq biljett qabel ikollu l-għodod biex juża dan u regola li tgħidlu jibda."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Aġenti</strong> → <strong>Tiegħi</strong>, agħżel l-aġent tiegħek, imbagħad <strong>Avvanzat</strong> → <strong>Aċċess</strong>. Taħt <strong>Għodod u apps</strong>, fil-<strong>Proġetti u biljetti</strong>, ixgħel <strong>Aqra l-biljett</strong>, <strong>Ikkummenta fuq il-biljett</strong> u <strong>Ċaqlaq il-biljett</strong>. Kull interruttur jiġi salvat hekk kif tagħfsu.",
+      "Agħżel it-tab <strong>Triggers</strong>, imbagħad <strong>Żid trigger int stess</strong>. Fi <strong>Isem tat-trigger</strong> ikteb <strong>Tickets tal-menu tar-rebbiegħa</strong>, u agħżel it-tip ta’ trigger <strong>Bidla fil-biljett</strong>. Il-formola turi s-settings tal-biljett.",
+      "Agħżel <strong>Menu tar-rebbiegħa</strong> taħt <strong>Proġett tax-xogħol</strong> u <strong>Tnedija tal-menu</strong> taħt <strong>Bord</strong>. Fi <strong>Istruzzjonijiet tal-workflow</strong>, ikteb: <em>Aqra l-biljett. Żid kumment b’tliet ideat għal platti tar-rebbiegħa, linja waħda għal kull wieħed. Imbagħad ċaqlaq il-biljett għal Reviżjoni.</em> Agħżel <strong>Oħloq trigger</strong>. It-trigger jidher fit-tab <strong>Triggers</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Agħti l-biljett lill-aġent",
+    "steps": [
+      "Mur lura għal <strong>Proġetti</strong> → <strong>Menu tar-rebbiegħa</strong> → <strong>Tnedija tal-menu</strong> u iftaħ <strong>Issuġġerixxi tlett platti tar-rebbiegħa</strong>. Taħt <strong>Assenjat</strong>, agħżel l-aġent tiegħek. L-għażla tiġi salvata minnufih u tibda x-xogħol.",
+      "Fl-istess biljett, agħżel <strong>Iftaħ it-thread tax-xogħol</strong>. Tara l-aġent jaħdem, u jpoġġi l-progress tiegħu hemm."
+    ],
+    "after": [
+      "Kartolina <strong>Ix-xogħol beda</strong> tidher ukoll fil-konverżazzjoni tiegħek mal-aġent, taħt <strong>Għaddej</strong>. Ara <started>Meta aġent jibda fuq il-biljett tiegħek</started>."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li ħadmet",
+    "text": [
+      "Il-biljett għandu kumment ġdid b’tliet ideat għal platti, u l-kartolina tiegħu tinsab f’<strong>Reviżjoni</strong>. Jekk le:"
+    ],
+    "items": [
+      "Il-biljett juri <strong>Ma nġibdet l-ebda trigger għal dan l-assenjament.</strong> Ir-regola nieqsa, jew issemmi bord ieħor. Iċċekkja <strong>Proġett tax-xogħol</strong> u <strong>Bord</strong> fuq it-trigger, imbagħad agħżel mill-ġdid l-aġent taħt <strong>Assenjat</strong>. Ara <trigger>Ibda x-xogħol minn biljett</trigger>.",
+      "L-aġent ħadem imma ma żiedx kumment jew ma ċaqlaqx il-kartolina. Iċċekkja t-tliet interruttori tal-għodod fil-pass 3; ara <access>Agħżel x’jista’ juża</access>."
+    ]
+  },
+  "next": {
+    "title": "X’jmiss",
+    "items": [
+      "<trigger>Ibda x-xogħol minn biljett</trigger>: ibda x-xogħol meta biljett jidħol f’kolonna, u agħżel x’jtemmu.",
+      "<projectCreate>Oħloq proġett</projectCreate>: viżibilità, membri u settings.",
+      "<knowledge>Poġġi d-dokumenti tiegħek fejn it-tim u l-aġenti jistgħu jużawhom</knowledge>.",
+      "<coding>Ħalli aġent jikteb kodiċi għal biljett</coding>."
+    ]
+  }
+}

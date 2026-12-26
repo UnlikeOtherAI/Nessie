@@ -9,9 +9,9 @@
     "title": "On trobar-los",
     "items": [
       "<strong>Projectes</strong> a la navegació principal enumera els projectes del teu equip. Desplega'n un per arribar a la seva <strong>Visió general</strong>, <strong>Taulers</strong>, <strong>Docs</strong>, <strong>Quadres de comandament</strong> i <strong>Configuració</strong>.",
-      "<strong>Explora tots els projectes</strong>, sota la llista, mostra els projectes de l’equip actual, inclosos els projectes públics als quals no t’has unit.",
+      "<strong>Explora tots els projectes</strong>, sota la llista, obre la pàgina <strong>Tots els projectes</strong>. Mostra els projectes públics del teu equip actual, inclosos els que no t’has unit, i els projectes en què ets. Els projectes protegits en què no ets no es mostren, tret que siguis propietari o administrador de l’organització.",
       "<strong>Projecte nou</strong>, sota la llista, i <strong>Crea nou</strong> → <strong>Projecte</strong> en comencen un de nou.",
-      "Al telèfon, fes servir el projecte ampliat a <strong>Projectes</strong> per triar-ne la secció."
+      "En un telèfon, usa el projecte expandit a <strong>Projectes</strong> per triar-ne la secció; vegeu <phone>Taulers i projectes en un telèfon</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projectes compartits amb un altre equip",
     "text": [
-      "Quan un tauler d’un projecte es comparteix amb un altre equip, la petita imatge d’aquell equip apareix al costat del nom del projecte a les llistes i a la part superior del projecte. Un tauler rebut mostra la imatge de l’equip d’on prové."
+      "Quan un tauler d’un projecte es comparteix amb un altre equip, la petita imatge d’aquest equip apareix al costat del nom del projecte a les llistes i a la part superior del projecte. Un tauler que has rebut mostra la imatge de l’equip del qual ve. Compartir és una cosa que fa una persona a propòsit; vegeu <share>Comparteix un tauler amb un altre equip</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Nom, descripció i imatge",
     "text": [
-      "A <strong>Configuració</strong> → <strong>General</strong>, canvia el <strong>Nom</strong>, la <strong>Descripció</strong> o la <strong>Imatge del projecte</strong>. Tria un emoji o puja una imatge. Els canvis es desen quan els fas."
+      "Canvia el <strong>Nom</strong>, la <strong>Descripció</strong> o la <strong>Imatge del projecte</strong> a <strong>Configuració</strong> → <strong>General</strong>. El menú de la fila del projecte a <strong>Projectes</strong> obre la mateixa pàgina amb <strong>Configuració del projecte</strong>. Els canvis es desen a mesura que els fas."
+    ],
+    "steps": [
+      "Obre la <strong>Configuració</strong> → <strong>General</strong> del projecte.",
+      "Per canviar-li el nom, escriu el nou <strong>Nom</strong>.",
+      "Per una imatge amb emoji, tria <strong>Tria un emoji</strong>, o <strong>Canvia l’emoji</strong> si ja n’hi ha un, i escull-ne un.",
+      "Per una foto, tria <strong>Puja la foto</strong>, o <strong>Substitueix la foto</strong>. Arrossega la imatge per posicionar-la, fes zoom amb el control lliscant i tria <strong>Usa la foto</strong>."
+    ],
+    "after": [
+      "Un projecte té un emoji o una foto, no les dues coses: triar-ne una substitueix l’altra. Les fotos poden ser fitxers PNG o JPG, i les imatges quadrades funcionen millor."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Verificació al lloc desplegat",
-    "text": "A la configuració del projecte, trieu el lloc HTTPS desplegat i, si cal, un tauler de proves de l’equip. El tiquet continua obert fins que passen les verificacions."
+    "text": [
+      "La verificació en viu manté un tiquet fora de Fet fins que una comprovació contra el lloc desplegat hagi passat, de manera que un canvi fusionat només compta com a acabat quan funciona on l’usa la gent."
+    ],
+    "steps": [
+      "Obre <strong>Settings</strong> al projecte → <strong>Verificació en viu</strong>.",
+      "A <strong>Lloc desplegat</strong>, escriu l’adreça HTTPS de l’API desplegada. Ha d’informar de quina revisió està executant.",
+      "Si les comprovacions crearan tiquets, tria un <strong>Projecte de prova (opcional)</strong> i un <strong>Tauler de prova</strong>.",
+      "Omple el <strong>Repositori de Forgejo</strong> només si vols registrar a mà les fusions de Forgejo.",
+      "Tria <strong>Desa</strong>."
+    ],
+    "after": [
+      "Per desar aquesta configuració has de ser propietari o administrador de l’equip que també pot canviar el projecte. Un cop desat el primer lloc, el projecte requereix verificació en viu. <strong>Esborra l’objectiu</strong> elimina el lloc, i els tiquets que requereixen una comprovació esperen fins que en tornis a definir un."
+    ]
   },
   "qualityReadiness": {
     "title": "Mancances de traçabilitat del programari i senyals d'enginyeria",
     "text": [
       "En projectes de programari, <strong>Resum</strong> mostra quatre targetes operatives tranquil·les quan alguna cosa requereix atenció — <strong>Necessita la teva acció</strong>, <strong>Pols d'enginyeria en directe</strong>, <strong>Pressió de clients i producció</strong> i <strong>Errors repetits d'agents</strong> (amb accions en un clic <strong>Marcar com a mantinguda</strong> i <strong>Retirar</strong>) — més les comprovacions de traçabilitat que falten per a seguiment d'errors, informes de fallades (com Sentry), supervisió de servidors, analítica de producte o comentaris de clients, objectiu de verificació en directe i <code>development.md</code>. Cada fila porta directament a la configuració.",
       "Trieu <strong>No cal</strong> en qualsevol element que no s'apliqui, o amagueu les comprovacions per a projectes que no són de programari. Restaureu elements descartats o activeu comprovacions per a un projecte nou a <strong>Configuració</strong> → <strong>General</strong>. Consulteu <cto>CTO i enginyeria</cto> per a la guia completa de manuals, retrospectives i MCP."
+    ]
+  },
+  "star": {
+    "title": "Marca un projecte com a favorit",
+    "text": [
+      "Marcar com a favorit manté els projectes que més fas servir a dalt de <strong>Projectes</strong>. Les marques són teves; no canvien el que veu ningú més."
+    ],
+    "steps": [
+      "A <strong>Projectes</strong>, tria l’estrella de la fila del projecte. A les apps de telèfon i tauleta, obre el menú de la fila i afegeix-lo a <strong>Marcat</strong> des d’allà.",
+      "El projecte passa a <strong>Marcat</strong>, per sobre dels altres projectes.",
+      "Per treure la marca, obre el menú de la fila del projecte a <strong>Marcat</strong> i tria treure’l de <strong>Marcat</strong>."
+    ],
+    "after": [
+      "Un projecte arxivat no té marca."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Convida un convidat a un projecte",
+    "text": [
+      "Un convidat és algú de fora de l’equip que només treballa en els projectes que tries. Els propietaris i administradors de l’equip poden convidar-ne un des del projecte; <guests>Convida un convidat a projectes escollits</guests> explica què pot veure un convidat."
+    ],
+    "steps": [
+      "Obre la <strong>Configuració</strong> → <strong>Persones</strong> del projecte i tria <strong>Convida un convidat</strong>.",
+      "Escriu la seva adreça de correu, comprova que estan marcats els projectes correctes i tria <strong>Envia la invitació</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Comparteix un ordinador amb un projecte",
+    "text": [
+      "Un ordinador connectat amb Nessie Computer es pot compartir amb un projecte, perquè els seus membres el puguin usar per a la feina d’aquest projecte. <computers>Nessie Computer</computers> explica com connectar-ne un."
+    ],
+    "steps": [
+      "Obre la <strong>Configuració</strong> → <strong>Ordinadors</strong> del projecte i tria <strong>Comparteix un ordinador</strong>.",
+      "Tria un dels ordinadors que has connectat. S’obre a la seva pestanya <strong>Persones</strong>. Per a un ordinador que algú altre t’ha compartit com a administrador, tria <strong>Tots els ordinadors</strong> i obre’l des d’allà.",
+      "A <strong>Projectes</strong>, tria el projecte a <strong>Tria un projecte</strong> i després <strong>Afegeix un projecte</strong>."
+    ],
+    "after": [
+      "Compartir un ordinador amb un projecte també permet als administradors de l’equip gestionar-lo. Per aturar-ho, tria <strong>Elimina</strong> al costat del projecte a la mateixa pestanya."
+    ]
+  },
+  "liveEvals": {
+    "title": "Afegeix una comprovació en viu a un tiquet",
+    "steps": [
+      "Obre el tiquet i troba <strong>Comprovacions</strong>.",
+      "Escriu la comprovació a <strong>Nova comprovació</strong>.",
+      "Tria un <strong>Mètode de comprovació</strong>.",
+      "Tria <strong>Afegeix una comprovació</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Llista de verificació",
+        "meaning": "Una comprovació normal que una persona o un agent marca. No és una comprovació en viu."
+      },
+      {
+        "term": "Resposta HTTPS",
+        "meaning": "Nessie demana el <strong>Camí de la petició</strong> al lloc desplegat i busca el <strong>Text de resposta esperat</strong> en una resposta correcta."
+      },
+      {
+        "term": "Crea i arxiva un tiquet de prova",
+        "meaning": "Nessie crea un tiquet provisional al tauler de prova a través del lloc desplegat, el llegeix i l’arxiva. Això només funciona quan el lloc desplegat és el mateix Nessie en què treballes."
+      },
+      {
+        "term": "Flux observat",
+        "meaning": "Algú que no és l’autor del canvi el prova i registra què ha passat. A <strong>Possible pas bloquejat</strong> pots indicar que potser <strong>Necessita que una persona faci clic</strong>, <strong>Necessita un dispositiu</strong> o <strong>Necessita un compte o una clau externa</strong>."
+      }
+    ],
+    "after": [
+      "Qualsevol que pugui canviar el projecte pot afegir una comprovació en viu. Canviar-la o eliminar-la és cosa dels propietaris i administradors de l’equip. Un tiquet que ja és a Fet s’ha de reobrir primer. Una comprovació en viu fa que el tiquet requereixi verificació fins i tot abans que el projecte tingui un lloc desplegat."
+    ]
+  },
+  "liveResults": {
+    "title": "Executa la comprovació i llegeix el resultat",
+    "text": [
+      "El quadre <strong>Verificació en viu</strong> del tiquet mostra l’estat, el lloc desplegat, els commits fusionats i desplegats, i el resultat de cada comprovació."
+    ],
+    "steps": [
+      "Espera que el lloc desplegat serveixi el canvi fusionat, i després tria <strong>Comprova de nou</strong>. Qualsevol que pugui editar el tiquet ho pot fer.",
+      "Per a un flux observat, tria el resultat, escriu el <strong>Resultat observat</strong> i tria <strong>Registra el resultat</strong>. Els propietaris i administradors de l’equip, i l’agent provador assignat, el poden registrar.",
+      "Si un pas està bloquejat, fes-lo tu mateix, tria <strong>Comprova de nou</strong> i registra el nou resultat."
+    ],
+    "terms": [
+      {
+        "term": "Configura la verificació",
+        "meaning": "El projecte encara no té un lloc desplegat. El tiquet es queda fora de Fet."
+      },
+      {
+        "term": "Esperant el desplegament",
+        "meaning": "El lloc encara no serveix el canvi fusionat."
+      },
+      {
+        "term": "Pendent de verificació en viu",
+        "meaning": "La revisió desplegada està confirmada. Les comprovacions en viu encara han de passar."
+      },
+      {
+        "term": "La comprovació en viu ha fallat",
+        "meaning": "El tiquet torna a En curs. Llegeix el fallo abans de preparar una correcció."
+      },
+      {
+        "term": "Bloquejada en viu",
+        "meaning": "Algú ha de completar un pas. El tiquet es queda fora de Fet."
+      },
+      {
+        "term": "Verificada en viu",
+        "meaning": "Les comprovacions han passat i el tiquet pot passar a Fet."
+      }
+    ],
+    "after": [
+      "Els propietaris i administradors de l’equip també veuen <strong>Registre de fusió i provador</strong> al tiquet. Allà trien l’<strong>Agent autor</strong> i un <strong>Agent provador independent</strong>, i després <strong>Assigna el provador</strong>. Un agent que ha escrit el canvi no el pot provar.",
+      "Per a un tiquet el treball del qual no s’ha entregat a través d’un repositori connectat, i en un projecte amb un repositori de Forgejo definit, també poden escriure la <strong>Pull request fusionada de Forgejo</strong> i el <strong>Commit fusionat</strong> complet, i després triar <strong>Registra la fusió</strong>. El tiquet mostra qui l’ha registrat i diu <strong>Fusió no confirmada amb el servidor</strong>."
     ]
   }
 }

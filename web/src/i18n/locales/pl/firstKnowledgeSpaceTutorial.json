@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Założysz wspólny folder na dokumenty obsługi kawiarni, dodasz do niego stronę tekstową i wgrany plik, wpuścisz jednego współpracownika i jednego agenta, a agent odpowie na pytanie na podstawie tych dokumentów."
+    ],
+    "items": [
+      "Współpracownik, który jest już w twoim zespole. Zob. <firstTeam>Skonfiguruj swój zespół i zaproś ludzi</firstTeam>.",
+      "Własny agent, z którym możesz rozmawiać, z wybranym modelem. Zob. <firstAgent>Utwórz swojego pierwszego agenta</firstAgent>.",
+      "Krótki plik tekstowy na twoim komputerze o nazwie <strong>price-list.txt</strong> z dwiema linijkami: <em>Flat white 3.20</em> i <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Utwórz przestrzeń",
+    "text": [
+      "Przestrzeń to wspólny folder z własnym dostępem. Tworzysz ją, aby te dokumenty należały do grupy, a nie tylko do ciebie."
+    ],
+    "steps": [
+      "Wybierz <strong>Dokumenty</strong> na lewym pasku. Otworzą się Dokumenty zespołu, w którym jesteś.",
+      "Wybierz <strong>Nowy</strong> → <strong>Przestrzeń…</strong>. Otworzy się okno <strong>Utwórz przestrzeń</strong>.",
+      "Wpisz <strong>Sala obsługi</strong> w polu <strong>Nazwę</strong>, zostaw <strong>Widoczność</strong> na <strong>Prywatny</strong>, zaznacz swojego agenta w sekcji <strong>Agenci</strong> i wybierz <strong>Utwórz przestrzeń</strong>. <strong>Sala obsługi</strong> pojawi się pod <strong>Przestrzenie</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Dodaj dokumenty",
+    "steps": [
+      "Otwórz <strong>Sala obsługi</strong> i wybierz <strong>Nowy</strong> → <strong>Dokument</strong>. Otworzy się edytor.",
+      "Wpisz <strong>Godziny otwarcia</strong> jako tytuł, a w treści <em>Otwieramy od 8 do 17 codziennie. W czwartki i piątki jesteśmy otwarci do 21.</em> Następnie wybierz <strong>Opublikuj</strong>. Strona pojawi się na liście w folderze; szkic nie zostałby znaleziony przez wyszukiwarkę.",
+      "Wróć do folderu, wybierz <strong>Nowy</strong> → <strong>Wgraj…</strong> i wskaż <strong>price-list.txt</strong>. Postęp pokaże się na dole folderu, a potem plik pojawi się na liście obok twojej strony."
+    ]
+  },
+  "share": {
+    "title": "3. Wpuść współpracownika",
+    "steps": [
+      "Mając otwartą <strong>Sala obsługi</strong>, wybierz <strong>Udostępnianie i ustawienia</strong>, przycisk z suwakami na pasku narzędzi. Otworzy się okno <strong>Ustawienia przestrzeni</strong>. Twój agent jest już zaznaczony w sekcji <strong>Agenci z dostępem</strong>.",
+      "Zaznacz swojego współpracownika w sekcji <strong>Osoby z dostępem</strong>, a potem wybierz <strong>Zamknij</strong>. Zmiana zapisuje się od razu, a współpracownik znajdzie teraz <strong>Sala obsługi</strong> w swoich <strong>Dokumentach</strong>."
+    ],
+    "after": [
+      "Przestrzeń <strong>Prywatna</strong> jest otwarta dla ciebie oraz dla osób i agentów, których dodasz. Zob. <spaceSettings>Zmień, kto jest w przestrzeni</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Zapytaj swojego agenta",
+    "steps": [
+      "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong>, wybierz swojego agenta, a potem <strong>Otwórz rozmowę</strong>.",
+      "Wyślij: <em>Korzystając z dokumentów Sali obsługi, o której zamykamy w piątek i ile kosztuje flat white z mlekiem owsianym?</em> Agent przeszukuje przestrzeń i odpowiada."
+    ],
+    "after": [
+      "Odpowiedź powinna brzmieć <strong>21:00</strong> i <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "Agent podaje obie liczby z twoich dwóch dokumentów. Jeśli mówi, że ich nie może znaleźć:"
+    ],
+    "items": [
+      "Otwórz <strong>Sala obsługi</strong> → <strong>Udostępnianie i ustawienia</strong> i sprawdź, czy twój agent jest zaznaczony w sekcji <strong>Agenci z dostępem</strong>.",
+      "Jeśli strona jest oznaczona jako <strong>Szkic</strong>, otwórz ją i wybierz <strong>Opublikuj</strong>. Plik, który dopiero co wgrałeś, może potrzebować chwili, zanim da się go przeszukać, więc zapytaj ponownie. Zob. <files>Wgrywanie plików i ich otwieranie</files>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<write>Napisz i opublikuj dokument</write>: szkice, etykiety i odnośniki między stronami.",
+      "<visibility>Kto może zobaczyć co</visibility> i <ask>Poproś agenta o odczyt lub zapis</ask>.",
+      "<channel>Załóż kanał i rozmawiaj z zespołem</channel>.",
+      "<scheduled>Ustaw agenta, by wykonywał zadanie według harmonogramu</scheduled>."
+    ]
+  }
+}

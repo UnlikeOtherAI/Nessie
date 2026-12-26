@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Për çfarë është",
+    "text": [
+      "Vendosni adresat e emailit nga të cilat shkruan biznesi juaj, si një adresë shitjesh ose mbështetjeje, zgjidhni cilët agjentë mund t’i përdorin dhe i jepni emailit dalës një nënshkrim të kompanisë."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Admin</strong> › <strong>Adresat e emailit</strong> liston llogaritë tuaja të lidhura dhe, për pronarët dhe administratorët e organizatës, adresat e përbashkëta të ekipit të zgjedhur. Shtypni një adresë për të hapur faqen e saj.",
+      "Skeda <strong>Nënshkrimet e emailit</strong> në të njëjtën faqe mban nënshkrimet. Ajo shfaqet për pronarët dhe administratorët e organizatës dhe për personat që menaxhojnë nënshkrimet e ekipit.",
+      "Detajet dhe zgjedhja juaj e nënshkrimit gjenden te <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>.",
+      "Për t’u përgjigjur klientëve nga një adresë, shtoni atë te Klientët. Shihni <channels>Kanalet me klientët</channels>. Për të lexuar postën tuaj, shihni <inbox>Kutinë hyrëse të emailit</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Lidhni adresën tuaj personale",
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Adresat e emailit</strong> dhe shtypni <strong>Lidh emailin personal</strong>.",
+      "Shkruani adresën tuaj të emailit dhe shtypni <strong>Vazhdo</strong>. Nessie kërkon cilësimet e serverit dhe ju pyet për atë që i duhet për t’u identifikuar."
+    ],
+    "after": [
+      "Një adresë personale mbetet private, përveç nëse e ndani me ekipin tuaj."
+    ]
+  },
+  "team": {
+    "title": "Shtoni një adresë të ekipit",
+    "text": [
+      "Duhet të jeni pronar ose administrator i organizatës, me ekipin të zgjedhur."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Adresat e emailit</strong> dhe shtypni <strong>Shto adresë</strong>.",
+      "Shkruani adresën, shtypni <strong>Vazhdo</strong> dhe identifikohuni kur ju kërkohet.",
+      "Te <strong>Cilët agjentë mund ta përdorin?</strong>, aktivizoni agjentët që mund të punojnë me të, pastaj shtypni <strong>Vazhdo</strong>. Çdo email që dërgon një agjent nga kjo adresë pret miratimin tuaj.",
+      "Te <strong>T’u përgjigjeni klientëve nga kjo adresë?</strong>, shtypni <strong>Shto te Klientët</strong> për ta vendosur në kutinë e përbashkët të ekipit, ose <strong>Jo tani</strong>."
+    ],
+    "after": [
+      "Pasi adresa të jetë lidhur, mbyllja e dialogut e mban atë. Mund t’u përgjigjeni dy pyetjeve më vonë, në faqen e adresës dhe te Klientët.",
+      "Përgjigjia nga kutia e Klientëve fillon e çaktivizuar. Aktivizojeni me <strong>Aktivizo dërgimin</strong> në faqen e kanalit."
+    ]
+  },
+  "share": {
+    "title": "Ndajeni një adresë me ekipin tuaj",
+    "text": [
+      "Për ta bërë të ekipit një adresë që e keni lidhur vetë, hapni faqen e saj dhe shtypni <strong>Ndaj me</strong> dhe emrin e ekipit tuaj. Ndarja funksionon vetëm në një drejtim. <share>Ndani një kanal me ekipin tuaj</share> shpjegon çfarë merr ekipi dhe çfarë mbetet privat."
+    ]
+  },
+  "page": {
+    "title": "Menaxhoni një adresë",
+    "text": [
+      "Faqja e një adrese tregon statusin e saj dhe, në varësi të llogarisë, këto pjesë:"
+    ],
+    "items": [
+      "<strong>Veprimet për postën hyrëse</strong>: cilët agjentë lexojnë postën e re, te <strong>Lexuesit e postës hyrëse</strong>.",
+      "Cilësimet e nënshkrimit për këtë adresë.",
+      "Agjentët me qasje te ajo.",
+      "Ku përdoret adresa.",
+      "Kontrollet për të redaktuar ose shkëputur një kuti postare, për personat e lejuar t’i përdorin ato."
+    ]
+  },
+  "signature": {
+    "title": "Shkruani nënshkrimin e kompanisë",
+    "text": [
+      "Ka një nënshkrim të parazgjedhur të kompanisë për organizatën. E shkruajnë pronarët dhe administratorët e organizatës. Një ndryshim arrin te çdo adresë që e përdor, që nga emaili i ardhshëm i dërguar."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Adresat e emailit</strong> › <strong>Nënshkrimet e emailit</strong>.",
+      "Te <strong>Nisni nga një dizajn</strong>, zgjidhni <strong>E thjeshtë</strong>, <strong>Logoja majtas</strong>, <strong>Me baner</strong> ose <strong>Kompakt</strong>. <strong>Ndrysho dizajnin</strong> i shfaq sërish ato.",
+      "Shkruani mbylljen. Përdorni <strong>Shto fushë</strong> për të dhënat që ndryshojnë nga një person te tjetri.",
+      "Shtoni një logo, një baner, lidhje, një ngjyrë theksi, një vijë ndarëse ose tekst të vogël. Një imazh mund të jetë deri në 500 KB.",
+      "Kontrolloni pamjen paraprake, ndizni ose fikni <strong>Përdore në çdo adresë emaili</strong>, dhe shtypni <strong>Ruaj nënshkrimin</strong>."
+    ],
+    "after": [
+      "Nën çelësin, Nessie thotë në sa adresa është nënshkrimi."
+    ]
+  },
+  "fields": {
+    "title": "Vendosni cilat të dhëna plotësojnë njerëzit",
+    "text": [
+      "Te <strong>Fushat e nënshkrimit</strong>, në të njëjtën skedë, shtoni një fushë, për shembull një numër celulari, me <strong>Shto fushë</strong>. <strong>Pozita</strong> dhe <strong>Telefoni</strong> janë aty që në fillim. Emërtojeni fushën me pyetjen që do t’u bëhet personave.",
+      "Nessie e plotëson <code>{EMAIL}</code> me adresën nga e cila dërgohet emaili. Çdo person plotëson fushat e tjera te <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>. Një rresht, fushat e të cilit janë bosh, lihet jashtë.",
+      "Aktualisht, <code>{FULL_NAME}</code> mbetet bosh kur një person e nënshkruan vetë emailin e tij në një organizatë që identifikohet me hyrje të vetme (single sign-on), prandaj shtoni një fushë tuajën për emrin."
+    ],
+    "after": [
+      "Heqja e një fushe fshin edhe përgjigjet e të gjithëve për të. Kjo nuk mund të kthehet mbrapsht."
+    ]
+  },
+  "library": {
+    "title": "Mbajeni më shumë se një nënshkrim",
+    "text": [
+      "Lista <strong>Nënshkrimet e emailit</strong> në krye të skedës mban <strong>Nënshkrimin e parazgjedhur të kompanisë</strong>, <strong>Nënshkrimet e organizatës</strong> dhe <strong>Nënshkrimet e ekipit</strong>. Zgjidhni <strong>Shto një nënshkrim</strong> nën grupin që dëshironi, emërtojeni dhe ruajeni. Fshirja e tij i kthen personat që e përdornin te nënshkrimi i parazgjedhur i kompanisë."
+    ]
+  },
+  "mine": {
+    "title": "Zgjidhni nënshkrimin tuaj",
+    "steps": [
+      "Hapni <strong>Cilësimet tuaja</strong> › <strong>Profili</strong> dhe gjeni seksionin e nënshkrimit.",
+      "Te <strong>Nënshkrimi im për këtë ekip</strong>, zgjidhni një nënshkrim. Ky shfaqet kur ka nënshkrime përveç nënshkrimit të parazgjedhur të kompanisë.",
+      "Plotësoni <strong>Detajet tuaja</strong> dhe shtypni <strong>Ruaj detajet</strong>."
+    ],
+    "after": [
+      "Kur shkruani një email, kontrolli <strong>Nënshkrimi i kompanisë</strong> vendos nëse ai email e mban nënshkrimin."
+    ]
+  },
+  "address": {
+    "title": "Vendosni nënshkrimin e një adrese",
+    "text": [
+      "Në faqen e adresës, ndizni ose fikni <strong>Përdor nënshkrimin e kompanisë</strong>. <strong>Ndiq cilësimin e kompanisë</strong> kthehet te zgjedhja e kompanisë.",
+      "Te <strong>Kur një agjent përgjigjet vetë</strong>, zgjidhni <strong>Nënshkruaj si person</strong> dhe zgjidhni <strong>Të dhënat e kontaktit të kujt</strong>, ose <strong>Nënshkruaj si agjenti</strong> dhe shkruani <strong>Rreshtin nën emrin e agjentit</strong>."
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Vetëm pronarët dhe administratorët e organizatës mund të shtojnë adresa të ekipit.",
+      "Një adresë e ekipit i takon ekipit që keni zgjedhur kur e keni shtuar. Ajo nuk shfaqet në ekipe të tjera.",
+      "Një ndryshim i mëvonshëm i nënshkrimit nuk e ndryshon postën e dërguar më parë."
+    ]
+  }
+}

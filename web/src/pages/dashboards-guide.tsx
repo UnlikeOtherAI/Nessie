@@ -9,6 +9,7 @@ import { GuideFigure, GuideSection } from './guide-section'
 
 const media = '/media/dashboards'
 const tags = linkTags({
+  connections: '/docs/connections',
   projects: '/docs/projects',
   share: '/docs/dashboards#share-one-in-a-conversation',
 })
@@ -25,6 +26,7 @@ export const DashboardsGuidePage = () => {
         <GuideFigure copy={figures.phone} phone picture={{ height: 1688, src: `${media}/dashboard-phone.webp`, width: 780 }} />
       </GuideSection>
       <GuideSection copy={copy.before} id="before-you-start" tags={tags} />
+      <GuideSection copy={copy.dataSources} id="where-dashboard-data-comes-from" tags={tags} />
       <GuideSection copy={copy.build} id="build-one-with-dashboard-designer" tags={tags} />
       <GuideSection copy={copy.widgets} id="what-a-dashboard-can-show" tags={tags} />
       <GuideSection copy={copy.arrange} id="arrange-it-yourself" tags={tags} />
@@ -33,6 +35,7 @@ export const DashboardsGuidePage = () => {
       <GuideSection copy={copy.upToDate} id="keep-it-up-to-date" tags={tags} />
       <GuideSection copy={copy.token} id="connect-a-service-that-needs-a-token" tags={tags} />
       <GuideSection copy={copy.share} id="share-one-in-a-conversation" tags={tags} />
+      <GuideSection copy={copy.rename} id="rename-a-dashboard" tags={tags} />
       <GuideSection copy={copy.deleteDashboard} id="delete-a-dashboard" tags={tags} />
       <GuideSection copy={copy.words} id="what-the-words-mean" tags={tags} />
       <GuideSection copy={copy.good} id="good-to-know" tags={tags} />

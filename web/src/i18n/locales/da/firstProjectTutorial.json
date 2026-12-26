@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du planlægger et cafés forårsmenu på en tavle: et projekt, en tavle, tre tickets og ét af ticketsene udført af en agent."
+    ],
+    "items": [
+      "Du skal være organisationsejer eller -administrator (se <roles>Adgangsniveauer</roles>), fordi kun de kan give en agent ticket-værktøjerne og reglen, der starter den.",
+      "Du skal have en privat agent, som du ejer, med en valgt model. Se <firstAgent>Opret din første agent</firstAgent> og, for forskellen mellem privat og delt, <sharing>Hvem der kan bruge den og hvem der kan ændre den</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Lav projektet og dets tavle",
+    "steps": [
+      "Under <strong>Projekter</strong> vælger du <strong>Nyt projekt</strong>. Dialogen <strong>Opret et projekt</strong> åbner.",
+      "Skriv <strong>Forårsmenuen</strong> i <strong>Navn</strong> og vælg <strong>Opret projekt</strong>. Projektet åbner med én tavle allerede på, <strong>Hovedtavlen</strong>.",
+      "På listen <strong>Projekter</strong> under <strong>Forårsmenuen</strong> vælger du <strong>Ny tavle</strong>, plusknappen ved siden af <strong>Tavler</strong>. Dialogen <strong>Ny tavle</strong> åbner.",
+      "Skriv <strong>Menu-lancering</strong> i <strong>Navn</strong>, behold <strong>Start med standardkolonnerne</strong>, og vælg <strong>Opret tavle</strong>. Den nye tavle åbner med kolonnerne <strong>At gøre</strong>, <strong>I gang</strong>, <strong>Gennemgang</strong> og <strong>Færdig</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Tilføj tre tickets og flyt ét",
+    "steps": [
+      "På <strong>Menu-lancering</strong> vælger du <strong>Ny opgave</strong>, skriver <strong>Foreslå tre forårsretter</strong> i <strong>Titel</strong> og vælger <strong>Opret opgave</strong>. Ticketen vises under <strong>At gøre</strong>.",
+      "Tilføj to mere på samme måde med titlerne <strong>Prissæt de nye retter</strong> og <strong>Print menukortene</strong>. <strong>At gøre</strong> har nu tre kort.",
+      "Træk kortet <strong>Prissæt de nye retter</strong> til <strong>I gang</strong>. Det bliver der, og dets status er nu den for den kolonne."
+    ],
+    "after": [
+      "Se <columns>Kolonner</columns> for, hvad en kolonne står for."
+    ]
+  },
+  "agent": {
+    "title": "3. Opsæt agenten til at arbejde på tickets",
+    "text": [
+      "En agent starter ikke på en ticket, før den har værktøjerne til at bruge den og en regel, der siger, at den skal starte."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Mine</strong>, vælg din agent, og derefter <strong>Avanceret</strong> → <strong>Adgang</strong>. Under <strong>Værktøjer og apps</strong>, i <strong>Projekter og tickets</strong>, slår du <strong>Læs ticket</strong>, <strong>Kommentér på ticket</strong> og <strong>Flyt ticket</strong> til. Hver kontakt gemmes, når du slår den til.",
+      "Vælg fanen <strong>Triggere</strong>, og derefter <strong>Tilføj selv en trigger</strong>. I <strong>Triggernavn</strong> skriver du <strong>Forårsmenu-tickets</strong>, og vælger triggertypen <strong>Ticketændring</strong>. Formularen viser ticket-indstillingerne.",
+      "Vælg <strong>Forårsmenuen</strong> under <strong>Arbejdsprojekt</strong> og <strong>Menu-lancering</strong> under <strong>Tavle</strong>. Under <strong>Arbejdsgangsinstruktioner</strong> skriver du: <em>Læs ticketen. Tilføj en kommentar med tre forårsretsidéer, én linje hver. Flyt derefter ticketen til Gennemgang.</em> Vælg <strong>Opret trigger</strong>. Triggeren vises på fanen <strong>Triggere</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Giv ticketen til agenten",
+    "steps": [
+      "Gå tilbage til <strong>Projekter</strong> → <strong>Forårsmenuen</strong> → <strong>Menu-lancering</strong>, og åbn <strong>Foreslå tre forårsretter</strong>. Under <strong>Ansvarlig</strong> vælger du din agent. Valget gemmes med det samme og starter arbejdet.",
+      "På samme ticket vælger du <strong>Åbn arbejdstråden</strong>. Du ser agenten arbejde, og den skriver sine fremskridt der."
+    ],
+    "after": [
+      "Et kort <strong>Arbejde startet</strong> vises også i din samtale med agenten, under <strong>Igangværende</strong>. Se <started>Når en agent starter på din ticket</started>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "Ticketen har en ny kommentar med tre retteidéer, og dens kort står i <strong>Gennemgang</strong>. Hvis ikke:"
+    ],
+    "items": [
+      "Ticketen siger <strong>Der er ikke konfigureret nogen trigger til denne tildeling.</strong> Reglen mangler, eller den nævner en anden tavle. Kontrollér <strong>Arbejdsprojekt</strong> og <strong>Tavle</strong> på triggeren, og vælg derefter agenten under <strong>Ansvarlig</strong> igen. Se <trigger>Start arbejde fra en ticket</trigger>.",
+      "Agenten kørte, men tilføjede ingen kommentar, eller den flyttede ikke kortet. Kontrollér de tre værktøjskontakter i trin 3; se <access>Vælg hvad den må bruge</access>."
+    ]
+  },
+  "next": {
+    "title": "Næste skridt",
+    "items": [
+      "<trigger>Start arbejde fra en ticket</trigger>: start arbejde, når en ticket kommer ind i en kolonne, og vælg, hvad der afslutter den.",
+      "<projectCreate>Opret et projekt</projectCreate>: synlighed, medlemmer og indstillinger.",
+      "<knowledge>Læg dine dokumenter, hvor teamet og agenterne kan bruge dem</knowledge>.",
+      "<coding>Lad en agent skrive kode til en ticket</coding>."
+    ]
+  }
+}

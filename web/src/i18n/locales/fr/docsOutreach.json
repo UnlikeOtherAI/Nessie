@@ -69,7 +69,7 @@
       "Renseignez le <strong>Nom</strong>, <strong>À quoi il sert</strong> et <strong>Rédigé en premier en</strong>, puis appuyez sur <strong>Créer le modèle</strong>.",
       "Rédigez la formulation pour chaque canal. Un SMS peut compter jusqu’à 1 600 caractères ; un e-mail comporte un objet et un message.",
       "Appuyez sur <strong>Ajouter une langue</strong>, ou utilisez <strong>Traduire…</strong> sur la première langue, pour ajouter les autres.",
-      "Pour WhatsApp, ouvrez le menu de la formulation et choisissez <strong>Soumettre pour approbation</strong>. Meta vérifie chaque formulation WhatsApp avant qu’elle puisse ouvrir une conversation."
+      "Un texte WhatsApp a <strong>Soumettre pour validation</strong> dans son menu. Cela ne fonctionne pas avec un numéro WhatsApp connecté sous <channels>Canaux clients</channels>."
     ],
     "after": [
       "Un modèle peut aussi être inséré dans une réponse de la boîte de réception avec <strong>Insérer un modèle</strong>."
@@ -159,7 +159,7 @@
     "items": [
       "Un lot atteint au plus 500 personnes, et personne ne reçoit plus d’un lot en 24 heures.",
       "Les SMS de prospection reçoivent une mention de désinscription, et les e-mails de prospection un lien de désabonnement, ajoutés pour vous.",
-      "Vous pouvez configurer des lots WhatsApp et faire approuver leurs modèles, mais les lots WhatsApp ne sont pas encore livrés. Utilisez le SMS ou l’e-mail pour le moment.",
+      "Les envois groupés WhatsApp ne sont pas encore livrés, et un numéro WhatsApp connecté sous <channels>Canaux clients</channels> ne peut pas faire valider de modèles. Utilisez le SMS ou l’e-mail pour l’instant.",
       "La Boîte d’envoi fonctionne pour les canaux de SMS et d’e-mail. L’Assistant personnel ne prépare pas de messages pour la Boîte d’envoi ; c’est un agent du canal qui le fait."
     ]
   }

@@ -1,0 +1,179 @@
+{
+  "title": "Nessie Desktopi kasutamine Macis või Windowsi arvutis",
+  "summary": "Paigalda Nessie töölauarakendus, vaata, mida see brauserile lisab, ning uuenda, paigalda kogu ettevõttes või eemalda see.",
+  "navLabel": "Töölauarakendus",
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Nessie Desktop on Nessie omaette aknas sinu arvutis. Logid sisse samasse meeskonda ja näed samu vestlusi, agente, dokumente ja tahvleid nagu brauseris.",
+      "See lisab asju, mida brauseri vaheleht ei oska, ja võimaldab sinu agentidel töötada arvutis, kuhu see on paigaldatud."
+    ]
+  },
+  "adds": {
+    "title": "Mida see brauserile lisab",
+    "items": [
+      "<nessie>Nessie Computer tuleb kaasa</nessie>, nii et selle arvuti ühendamiseks pole midagi muud vaja alla laadida.",
+      "<strong>Ava brauser sellel seadmel</strong> sinu konto menüüs avab <browser>brauseri sinu arvutis, mida sinu agendid saavad kasutada</browser>.",
+      "<dictation>Nessie Dictation</dictation> muudab inglise keelse kõne sinu arvutis tekstiks.",
+      "Dokumendid <documents>avanevad omaette akendes</documents>.",
+      "Macil on sellel oma <menus>menüüriba käsud</menus> ja <alerts>teavitused</alerts>."
+    ]
+  },
+  "where": {
+    "title": "Enne alustamist",
+    "text": [
+      "Rakenduse saad <download>allalaadimise lehelt</download>. See on tehtud:"
+    ],
+    "items": [
+      "Apple’i kiipidega Macidele, millel on macOS 15 või uuem.",
+      "64-bitistele Windowsi arvutitele."
+    ],
+    "after": [
+      "Intel-Macidele ega Linuxile töölauarakendust ei ole. Seal töötab Nessie brauseris."
+    ]
+  },
+  "mac": {
+    "title": "Paigaldamine Macile",
+    "steps": [
+      "Laadi <download>allalaadimise lehelt</download> alla Nessie Macile.",
+      "Ava allalaaditud fail ja lohista Nessie kausta Applications.",
+      "Ava Nessie kaustast Applications ja logi sisse. Sisselogimine avaneb sinu tavalises veebibrauseris ja viib sind tagasi rakendusse."
+    ],
+    "after": [
+      "Kui sulgesid brauseri või muutsid meelt, vali rakenduses <strong>Tühista sisselogimine</strong> ja alusta uuesti."
+    ]
+  },
+  "windows": {
+    "title": "Paigaldamine Windowsile",
+    "steps": [
+      "Laadi <download>allalaadimise lehelt</download> alla Nessie Windowsile.",
+      "Käivita allalaaditud fail. See paigaldab Nessie sinu isiklikule Windowsi kontole ja administraatori õigusi ei vaja.",
+      "Ava Nessie ja logi sisse. Sisselogimine avaneb sinu tavalises veebibrauseris ja viib sind tagasi rakendusse."
+    ]
+  },
+  "menus": {
+    "title": "Menüüriba käsud Macil",
+    "text": [
+      "Ekraani ülaosa menüüdes on need käsud:"
+    ],
+    "items": [
+      "<strong>Tööriistad</strong> menüü <strong>Nessie</strong> sees: <strong>Diktaat</strong> ja <strong>Ava brauser</strong>.",
+      "<strong>Aken</strong>: <strong>Ava brauser</strong>.",
+      "<strong>Mail</strong>: <strong>Uus e-kiri</strong>, <strong>Vasta</strong>, <strong>Vasta kõigile</strong>, <strong>Edasta</strong>, <strong>Arhiveeri</strong>, <strong>Märgi lugemata</strong> ja <strong>Lipp</strong>, igaühe kõrval on näha klaviatuurikiirtee. Need töötavad, kui Nessie põhiaken on ees."
+    ],
+    "after": [
+      "Nessie Desktopil ei ole Windowsi kella lähedal ega Maci menüüriba paremal pool oma ikooni. Seal oleva plussmärgiga ikoon kuulub <setup>Nessie Computerile</setup>."
+    ]
+  },
+  "companion": {
+    "title": "Ühenda see arvuti oma agentide jaoks",
+    "text": [
+      "Agentidel ei ole oma arvutit. Nessie Desktop sisaldab kõike, mis on vajalik, et nad saaksid kasutada sinu arvutit. Sina otsustad, millised meeskonnad ja inimesed seda kasutada saavad. Sammud erinevad Macil ja Windowsil."
+    ]
+  },
+  "companionMac": {
+    "title": "Macil",
+    "steps": [
+      "Ava Nessie Desktopis <strong>Arvutid</strong> ja vali <strong>Lisa arvuti</strong>.",
+      "Vali <strong>Jah, see on paigaldatud</strong> ja seejärel <strong>Kas lisan selle masina? Ava Nessie Computer</strong>.",
+      "Nessie Computeris vali <strong>Lisa veel üks meeskond</strong>. Ilmub kaheksanumbriline kood.",
+      "Vajuta <strong>Kopeeri</strong>, kleebi kood Nessiesse ja järgi samme, et <strong>Ühenda</strong>."
+    ],
+    "after": [
+      "Nessie Computeris valid kaustad, programmid ja veebisaidid, mida agendid tohivad kasutada. Vaata <setup>meeskonna ühendamist</setup>."
+    ]
+  },
+  "companionWindows": {
+    "title": "Windowsil",
+    "steps": [
+      "Ava Nessie Desktopis <strong>Arvutid</strong> ja vali <strong>Lisa arvuti</strong>.",
+      "Vali <strong>Ühenda see arvuti</strong>.",
+      "Vali kaust, mida agendid tohivad lugeda.",
+      "Kui Nessie ütleb <strong>Arvuti ühendatud</strong>, vali <strong>Jätka</strong> ja otsusta, kes veel seda kasutada saab."
+    ],
+    "after": [
+      "Nii ühendatud arvuti töötab ainult siis, kui Nessie Desktop on käimas. Pärast rakenduse sulgemist ja uuesti avamist ava arvuti jaotises <strong>Arvutid</strong>, vali <strong>Käivita või peata Nessie Computer sellel seadmel</strong> ja seejärel <strong>Käivita arvuti</strong>.",
+      "Arvuti, mis peab jääma kättesaadavaks, või kui tahad lubada rohkem programme või kaustu, paigalda <setup>Nessie Computer</setup> ja ühenda see."
+    ]
+  },
+  "browser": {
+    "title": "Ava brauser, mida agendid saavad kasutada",
+    "steps": [
+      "Vali oma pilt, et avada konto menüü.",
+      "Vali <strong>Ava brauser sellel seadmel</strong>."
+    ],
+    "after": [
+      "<browser>Brauserid</browser> selgitab, kuidas agendile brauserit valida ja mida ta seal teha saab."
+    ]
+  },
+  "dictation": {
+    "title": "Diktaat sellel arvutil",
+    "text": [
+      "Ava konto menüü ja vali <strong>Nessie Dictation</strong>. Macil saad valida ka <strong>Diktaat</strong> menüüst <strong>Tööriistad</strong> menüüs <strong>Nessie</strong>. Seadistus, kiirklahvid ja privaatsus on lehel <dictation>diktaat sinu arvutis</dictation>."
+    ]
+  },
+  "documents": {
+    "title": "Dokumendid omaette akendes",
+    "text": [
+      "Kui avad dokumendi dokumendisirvijast, avaneb see eraldi aknas, nii et saad selle hoida vestluse või tahvli kõrval. Kaustad avanevad endiselt põhiaknas. Veebibrauseris avaneb dokument hoopis loendi kõrval."
+    ]
+  },
+  "alerts": {
+    "title": "Teavitused Macil",
+    "steps": [
+      "Ava Nessie Desktopis <strong>Sinu seaded</strong> ja seejärel <strong>Teavitused</strong>.",
+      "Lülita sisse <strong>Push-teavitused lubatud</strong> ja luba macOS-i päring.",
+      "Kui midagi ei tule, kontrolli, et Nessie on lubatud Macis jaotises <strong>Süsteemiseaded</strong> → <strong>Teavitused</strong>."
+    ],
+    "after": [
+      "Nessie ikoonil Dockis olev number loeb lugemata sõnumeid, sulle määratud tööd ja avaldatud teadmisi. Teavitused ja number ei uuenda end enam, kui rakendusest välja lähed."
+    ]
+  },
+  "updates": {
+    "title": "Hoia see ajakohasena",
+    "text": [
+      "Nessie enda muudatused jõuavad rakendusse samamoodi nagu brauserisse: siis, kui rakendus laaditakse uuesti.",
+      "Rakendusel on ka oma versioonid. Kui leiab uuema, küsib see <strong>Update Nessie?</strong> Vali <strong>Uuenda kohe</strong>, <strong>Tuleta homme meelde</strong> või <strong>Jäta see versioon vahele</strong>. Uuendamine taaskäivitab rakenduse.",
+      "Viimase versiooni saad alla laadida ka <download>allalaadimise lehelt</download> ja paigaldada selle olemasoleva peale. MSI-failist paigaldatud rakendus ei uuenda end ise."
+    ]
+  },
+  "deploy": {
+    "title": "Paigaldamine kogu ettevõttes",
+    "text": [
+      "Windowsi jaoks pakub <download>allalaadimise leht</download> MSI-faili tarkvara juurutamise tööriistadele, nii et administraator saab Nessie paigaldada paljudesse arvutitesse.",
+      "Sinu juurutustööriist peab tooma ka hilisemad versioonid, sest MSI-paigaldus ei uuenda end ise."
+    ]
+  },
+  "remove": {
+    "title": "Eemaldamine",
+    "steps": [
+      "Kui oled selle arvuti ühendanud, ava see jaotises <strong>Arvutid</strong> ja vali esmalt <strong>Remove from Nessie</strong>. Ainuüksi rakenduse eemaldamine ei eemalda arvutit Nessiest.",
+      "Sulge Nessie.",
+      "Macil lohista Nessie kaustast Applications prügikasti. Windowsis eemalda Nessie Windowsi seadete paigaldatud rakenduste loendist."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Nessie Desktop",
+        "meaning": "Rakendus, millega töötad, paigaldatud Macile või Windowsi arvutisse."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Osa, mis laseb agentidel arvutit kasutada. See tuleb kaasa Nessie Desktopiga ja on ka eraldi rakendus arvutitele, kus Nessie ise pole vajalik."
+      },
+      {
+        "term": "MSI",
+        "meaning": "Windowsi paigaldusfaili tüüp, mille tarkvara juurutamise tööriistad saavad sinu eest paigaldada."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Sinu meeskonna andmed töötavad samamoodi nagu brauseris. Valitud meeskond otsustab, mida näed.",
+      "Macide ja Windowsi allalaadimised on allkirjastanud UnlikeOtherAI s.r.o. ja Macis kontrollib rakendust Apple."
+    ]
+  }
+}

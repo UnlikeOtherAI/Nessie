@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez faire fonctionner un petit modèle sur votre propre Mac ou PC Windows avec Ollama, le choisir pour un agent privé, et vérifier que votre ordinateur a écrit la réponse. Nessie envoie quand même la demande, donc ce que l’agent doit lire pour cela transite vers votre ordinateur."
+    ],
+    "items": [
+      "Un ordinateur déjà connecté à votre équipe avec Nessie Computer, allumé. Voir <firstComputer>Connecter un Nessie Computer</firstComputer>.",
+      "Assez d’espace disque libre et de mémoire pour le modèle. L’exemple, <code>qwen3:8b</code>, représente un téléchargement d’environ 5 Go.",
+      "Un agent privé à vous. Ce tutoriel l’appelle <strong>Café helper</strong>. Pour en créer un, voir <firstAgent>Créer votre premier agent</firstAgent>.",
+      "L’IA sur les ordinateurs des personnes autorisée dans votre organisation. Un propriétaire ou un administrateur de l’organisation l’active une seule fois : voir <allow>Autoriser l’IA sur les ordinateurs des personnes</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Faire tourner le modèle",
+    "steps": [
+      "Sur votre ordinateur connecté, installez Ollama depuis la <ollama>page de téléchargement d’Ollama</ollama> et ouvrez-la. Ollama tourne ensuite en arrière-plan.",
+      "Ouvrez Terminal sur Mac ou PowerShell sous Windows, tapez <code>ollama pull qwen3:8b</code> et appuyez sur Entrée. Le modèle se télécharge, et la commande indique la réussite à la fin."
+    ]
+  },
+  "offer": {
+    "title": "2. Vérifier que Nessie Computer le voit",
+    "steps": [
+      "Ouvrez Nessie Computer, choisissez votre équipe en haut et ouvrez l’onglet <strong>IA</strong>.",
+      "Sous <strong>Serveurs de modèles</strong>, cherchez <strong>Ollama</strong>. Il affiche <strong>En ligne</strong>, l’adresse sur cet ordinateur et <code>qwen3:8b</code>. Vous n’avez pas besoin de l’ajouter : Nessie Computer trouve Ollama sur son port habituel."
+    ],
+    "after": [
+      "Si le modèle manque, cliquez sur <strong>Vérifier les connexions</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Le choisir pour un agent",
+    "steps": [
+      "Dans Nessie, ouvrez <strong>Admin</strong> → <strong>Agents</strong> → <strong>Mes</strong> et sélectionnez <strong>Café helper</strong>. La page de l’agent s’ouvre sur son onglet <strong>À propos</strong>.",
+      "Sous <strong>Modèle</strong>, ouvrez le champ du modèle et tapez <code>qwen3</code>. Le modèle apparaît sous <strong>Vos ordinateurs</strong>.",
+      "Sélectionnez-le. Le choix est enregistré immédiatement, et seul cet agent change."
+    ]
+  },
+  "talk": {
+    "title": "4. Parler à l’agent",
+    "steps": [
+      "Cliquez sur <strong>Ouvrir la conversation</strong> sur la page de l’agent. Un point vert à côté du nom de l’agent, en haut, indique <strong>Modèle local en ligne</strong> quand vous le survolez.",
+      "Tapez « Écris une courte phrase pour l’ardoise : gâteau à la carotte du jour, 3 £ la part. » et envoyez. L’agent répond. La première réponse peut prendre plus de temps pendant que le modèle se charge."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "Juste après la réponse, tapez <code>ollama ps</code> dans la même fenêtre de terminal. Il liste <code>qwen3:8b</code> comme chargé, parce que votre ordinateur vient de l’exécuter. Un agent réglé sur un modèle de votre ordinateur ne revient jamais à un modèle en nuage : la réponse vient donc de là."
+    ],
+    "items": [
+      "Le modèle n’apparaît pas sous <strong>Vos ordinateurs</strong>. Vérifiez que l’ordinateur est allumé avec Nessie Computer et qu’Ollama est ouvert, et que l’IA sur les ordinateurs des personnes est autorisée. Cliquez ensuite sur <strong>Vérifier les connexions</strong> dans l’onglet <strong>IA</strong>, puis rechargez la page de l’agent.",
+      "Aucune réponse n’arrive et le point à côté du nom de l’agent devient rouge, avec <strong>Modèle local hors ligne</strong> quand vous le survolez. Ouvrez Ollama et Nessie Computer sur cet ordinateur, et voir <words>Ce que signifient les mots</words>."
+    ]
+  },
+  "next": {
+    "title": "Et ensuite",
+    "items": [
+      "<share>Laisser votre équipe utiliser le modèle</share>.",
+      "<server>Connecter un autre serveur de modèles</server>.",
+      "<models>Comparer les modèles et surveiller le coût</models>."
+    ]
+  }
+}

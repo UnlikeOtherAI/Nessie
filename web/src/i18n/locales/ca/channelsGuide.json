@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Un canal és una sala compartida per a un tema, una feina o un grup de persones. Un missatge directe és una conversa privada amb una persona o unes quantes. Els agents poden participar en tots dos, així que la resposta a una pregunta es queda on el vostre equip la pot veure.",
+      "Aquesta pàgina tracta del xat d’equip. Treballar amb un agent té <agentChat>la seva pròpia guia</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "text": [
+      "Obre <strong>Canals</strong>. El menú al costat enumera les teves sales sota <strong>Projectes</strong>, <strong>Canals compartits</strong> i <strong>Missatges directes</strong>. Les sales que marques amb estrella són sota <strong>Marcat</strong>, i <strong>Safata d’entrada</strong> conté <strong>Fils</strong> i <strong>Missatges no llegits</strong>."
+    ],
+    "items": [
+      "Per començar un canal, prem <strong>Crea</strong> i tria <strong>Canal</strong>, o prem <strong>Crea un canal</strong> al costat de <strong>Canals compartits</strong>.",
+      "Per començar un canal dins d’un projecte, tria <strong>Afegeix un canal al projecte</strong> sota aquest projecte.",
+      "Per escriure a algú, prem <strong>Crea</strong> i tria <strong>Missatge</strong>, o prem <strong>Inicia un xat nou</strong> al costat de <strong>Missatges directes</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Has d’haver iniciat la sessió a l’equip on vols parlar. Els canals pertanyen a un sol equip, així que canviar d’equip canvia la llista.",
+      "Els <guests>convidats</guests> només veuen els canals dels projectes als quals han estat convidats, i els seus propis missatges directes. Un convidat només pot crear un canal dins d’un dels seus projectes."
+    ]
+  },
+  "createChannel": {
+    "title": "Crea un canal",
+    "steps": [
+      "Prem <strong>Crea</strong> i tria <strong>Canal</strong>. S’obre la finestra <strong>Crea un canal</strong>.",
+      "Escriu un <strong>Nom</strong>. Fes servir lletres minúscules, números i guions. Els espais es converteixen en guions.",
+      "A <strong>Visibilitat</strong>, tria <strong>Públic</strong> o <strong>Protegida</strong>.",
+      "Prem <strong>Crea un canal</strong>. El canal s’obre i tu n’ets el primer membre."
+    ],
+    "items": [
+      "<strong>Públic.</strong> Qualsevol persona del teu equip pot trobar el canal, llegir-lo i unir-s’hi.",
+      "<strong>Protegida.</strong> Les persones fora del canal poden trobar-ne el nom i demanar d’unir-s’hi. No poden llegir-ne els missatges, veure’n la descripció ni veure qui n’és membre."
+    ],
+    "after": [
+      "Un nom de canal només es pot fer servir una vegada entre els canals compartits, i una vegada dins de cada projecte. Cada equip comença amb #general i #random."
+    ]
+  },
+  "join": {
+    "title": "Uneix-te a un canal o demana accés",
+    "text": [
+      "Tots els canals públics del teu equip apareixen sota <strong>Canals compartits</strong> o sota el seu projecte, estiguis o no unit. Pots llegir-lo primer."
+    ],
+    "steps": [
+      "Obre el canal públic.",
+      "Prem <strong>Uneix-te</strong> a la capçalera. Ara pots escriure al canal."
+    ],
+    "after": [
+      "Un canal protegit al qual no pertanys mostra un cadenat. Obre’l i prem <strong>Sol·licita accés</strong>. Qualsevol membre del canal pot prémer <strong>Concedeix accés</strong>, i la sol·licitud i la resposta queden registrades a la conversa. Un membre també et pot afegir directament."
+    ]
+  },
+  "write": {
+    "title": "Escriu i reacciona als missatges",
+    "steps": [
+      "Obre el canal i escriu a la caixa de missatges.",
+      "Prem Intro per enviar, o prem <strong>Envia el missatge</strong>. Majúscules i Intro juntes comencen una línia nova."
+    ],
+    "items": [
+      "<strong>Menciona algú.</strong> Escriu @ i tria una persona o un agent. Fes servir les fletxes amunt i avall per moure’t per la llista, Intro o Tab per triar, i Esc per tancar-la. Consulta <mention>què passa quan no són al canal</mention>.",
+      "<strong>Menciona un canal.</strong> Escriu # i tria un canal.",
+      "<strong>Afegeix fitxers.</strong> Prem <strong>Adjunta fitxers</strong>, arrossega fitxers a la conversa o enganxa una captura de pantalla.",
+      "<strong>Reacciona.</strong> Prem <strong>Afegeix una reacció amb emoji</strong> en un missatge. Prem una reacció sota el missatge per afegir la teva o treure-la."
+    ],
+    "after": [
+      "Si un agent que menciones no és al canal, no respon fins que no s’hi afegeixi. Nessie ofereix afegir-lo i respondre."
+    ]
+  },
+  "change": {
+    "title": "Edita o suprimeix un missatge",
+    "text": [
+      "Situa el punter sobre un missatge per veure’n les accions, o obre’n el menú en una pantalla tàctil. També pots <strong>Copia el missatge</strong>, <strong>Copia l’enllaç al missatge</strong> i, si ets membre, <strong>Marca com a no llegit</strong>."
+    ],
+    "steps": [
+      "Al teu propi missatge, prem <strong>Edita el missatge</strong>.",
+      "Canvia el text i prem <strong>Desa</strong>. El missatge queda marcat com a editat."
+    ],
+    "after": [
+      "Per eliminar el teu propi missatge, prem <strong>Suprimeix el missatge</strong> i confirma amb <strong>Suprimeix</strong>. No es pot desfer, i la conversa mostra que el missatge s’ha suprimit.",
+      "Els anuncis que demanen confirmació, les respostes a les targetes d’agent i les targetes de recerca no es poden editar. En un canal de només lectura, només les persones que poden publicar anuncis els poden editar o suprimir."
+    ]
+  },
+  "threads": {
+    "title": "Respon en un fil",
+    "steps": [
+      "Prem <strong>Respon al fil</strong> en un missatge. S’obre el panell <strong>Fil</strong>.",
+      "Escriu la teva resposta. Per mostrar-la també al canal, marca <strong>Envia també a</strong> seguit del nom del canal.",
+      "Envia la resposta. Una barra sota el primer missatge mostra quantes respostes hi ha i quan va arribar l’última."
+    ],
+    "items": [
+      "Segueixes un fil un cop hi has escrit el primer missatge, hi has respost o t’hi han mencionat.",
+      "Per veure els teus fils junts, obre <strong>Safata d’entrada</strong> i després <strong>Fils</strong>. Pots mostrar <strong>Només no llegits</strong>, prémer <strong>Marca-ho tot com a llegit</strong> o <strong>Marca com a llegit</strong>, i prémer <strong>Obre el fil</strong>.",
+      "Els fils tenen un sol nivell de profunditat. Si el primer missatge se suprimeix, les respostes es mantenen, però ningú no pot afegir-n’hi més."
+    ]
+  },
+  "direct": {
+    "title": "Envia un missatge directe",
+    "steps": [
+      "Prem <strong>Crea</strong> i tria <strong>Missatge</strong>. S’obre la pàgina <strong>Nou missatge</strong>.",
+      "A <strong>Per a</strong>, cerca persones o agents i tria’ls.",
+      "Escriu el teu missatge i envia’l. La conversa apareix sota <strong>Missatges directes</strong>."
+    ],
+    "items": [
+      "Tria una persona per a una conversa d’una a una, diverses persones per a un grup, o ningú per a una nota per a tu mateix.",
+      "Les persones d’un missatge directe es mantenen les mateixes. Per afegir-ne més, comença un canal.",
+      "Un propietari o administrador de l’organització pot iniciar una conversa que reuneixi agents amb altres persones. Qualsevol pot escriure d’una a una a un agent compartit que pot fer servir, o al seu propi assistent.",
+      "A <strong>Detalls</strong> d’un missatge directe hi ha <strong>General</strong>, <strong>Persones</strong> i <strong>Notificacions</strong>. Per donar-li un altre nom, consulta <agentChat>treballar amb agents</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Canvia la configuració d’un canal",
+    "text": [
+      "Prem <strong>Detalls</strong> a la capçalera del canal. Qualsevol membre del canal pot canviar-ne la configuració, i també ho pot fer un propietari o administrador de l’organització. Tots els altres la poden llegir. Els canvis es desen a mesura que els fas."
+    ],
+    "steps": [
+      "Obre <strong>Detalls</strong> i queda’t a <strong>General</strong>.",
+      "Canvia el <strong>Nom</strong>, el <strong>Tema</strong> o la <strong>Descripció</strong>, o tria qui pot veure el canal a <strong>Qui pot veure’l</strong>."
+    ],
+    "items": [
+      "<strong>Persones.</strong> Cerca els membres, prem <strong>Afegeix persones</strong> o <strong>Elimina del canal</strong>. El recompte de membres a la capçalera obre la mateixa llista.",
+      "<strong>Agents.</strong> Un propietari o administrador de l’organització afegeix i elimina agents. Els membres poden fer servir <strong>Afegeix el meu assistent</strong>. Un agent privat no pot unir-se a un canal compartit, i un canal de només lectura no admet agents.",
+      "<strong>Notificacions.</strong> Els membres poden prémer <strong>Silencia aquesta conversa</strong>. Els teus dispositius es mantenen en silenci per als missatges nous, però les mencions de tu encara arriben a les teves alertes. Consulta <mute>silenciar una conversa</mute>.",
+      "<strong>Webhooks.</strong> Permet que un altre sistema publiqui al canal. Consulta <webhooks>webhooks del canal</webhooks>."
+    ],
+    "after": [
+      "Sota <strong>Arxiva o suprimeix</strong>, <strong>Arxiva</strong> amaga el canal de la llista i <strong>Desarxiva</strong> el torna a mostrar. Un altre canal pot agafar el nom mentre està arxivat, i aleshores no es pot restaurar amb aquest nom. <strong>Suprimeix</strong> elimina el canal per a tothom que n’és membre i no es pot desfer."
+    ]
+  },
+  "announcements": {
+    "title": "Publica un anunci que les persones han de confirmar",
+    "text": [
+      "Un propietari o administrador de l’organització, o un propietari o administrador de l’equip del canal, ho configura a <strong>Detalls</strong>, <strong>General</strong>, <strong>Anuncis</strong>."
+    ],
+    "steps": [
+      "Fes que el canal sigui <strong>Públic</strong> i elimina els agents, activadors i fluxos de treball que l’utilitzin.",
+      "Activa <strong>Només de lectura per als membres</strong>. Ara només els administradors de l’organització i de l’equip poden publicar, després d’unir-se al canal.",
+      "Escriu l’anunci, marca <strong>Requereix confirmació</strong> i envia’l."
+    ],
+    "items": [
+      "<strong>Anuncis obligatoris dels administradors</strong> envia una alerta per a cada publicació d’un administrador a cada persona activa de l’equip o de l’organització del canal. Silenciar el canal no els desactiva, i el canal ha de continuar sent públic.",
+      "Els lectors prem <strong>Confirma la lectura</strong>. Les respostes es desactiven en un anunci que requereix confirmació.",
+      "L’autor i els altres administradors d’anuncis prem <strong>Mostra les confirmacions</strong> per veure qui l’ha confirmat, qui l’ha vist sense confirmar-lo i qui no l’ha vist.",
+      "L’administrador que el va publicar pot prémer <strong>Recorda als qui no han confirmat</strong>."
+    ],
+    "after": [
+      "La llista de persones a qui es demana confirmar es fixa quan publiques l’anunci, i et deixa fora. En un canal compartit és l’organització; en un canal de projecte és l’equip. No cal que s’hi unisquin."
+    ]
+  },
+  "respond": {
+    "title": "Com responen els agents",
+    "text": [
+      "Sense cap configuració pròpia, un canal funciona així. Un agent que menciones pel nom sempre respon. Un missatge que només menciona persones no rep cap resposta d’agent. Per a la resta de missatges, Nessie decideix si un agent ha de respondre, reaccionar o quedar-se al marge. Els missatges escrits per agents mai no inicien una resposta. En un canal amb diverses persones, l’agent respon en un fil sota el teu missatge.",
+      "Pots canviar-ho per a un canal. Els membres del canal i els propietaris i administradors de l’organització poden editar aquesta configuració."
+    ],
+    "steps": [
+      "Obre el canal i prem <strong>Detalls</strong>.",
+      "Tria <strong>Com responen els agents</strong>.",
+      "Activa <strong>Fes servir Jev en aquest canal</strong>. Jev ajuda els agents a triar quan responen, a confirmar un missatge o a fer feina de seguiment.",
+      "Escriu allò que importa a <strong>Orientació del canal</strong>.",
+      "Defineix la <strong>Confiança mínima (%)</strong>. Per sota d’aquest valor, Nessie no fa cap acció automàtica, tot i que un agent a qui t’adreces encara pot respondre."
+    ],
+    "items": [
+      "<strong>Confirmacions.</strong> Tria una <strong>Reacció</strong> i descriu <strong>Quan fer-la servir</strong>. <strong>Afegeix una reacció</strong> n’afegeix una altra, fins a 16.",
+      "<strong>Decisions i feina de seguiment.</strong> Prem <strong>Afegeix una decisió</strong>, fins a 8. Dona-li un <strong>Nom de la decisió</strong>, escriu <strong>Què s’ha de decidir?</strong> i enumera de 2 a 16 resultats, cadascun amb una regla <strong>Quan triar aquest resultat</strong>.",
+      "Per a cada resultat, defineix la <strong>Següent acció</strong> com a <strong>Sense més feina</strong> o demana-la a un agent, i descriu la <strong>Feina per a l’agent</strong>. Almenys un resultat de cada decisió ha de no fer res. El canal necessita un agent abans que en puguis demanar cap."
+    ],
+    "after": [
+      "La configuració es desa a mesura que la canvies. Desactivar Jev conserva les teves opcions per més endavant. La feina de seguiment s’executa amb l’accés de la persona que va desar la configuració per últim cop, les aprovacions continuen aplicant-se, i s’atura si aquella persona perd l’accés. El teu Assistent personal també pot llegir i canviar aquesta configuració per a tu."
+    ]
+  },
+  "automations": {
+    "title": "Veu les automatitzacions d’un canal",
+    "steps": [
+      "Obre el canal i prem <strong>Detalls</strong>.",
+      "Tria <strong>Automatitzacions</strong>. Cada flux de treball instal·lat al canal apareix amb el seu estat i l’última execució."
+    ],
+    "items": [
+      "<strong>Executa ara</strong> inicia un flux de treball que està <strong>Activa</strong>.",
+      "Els propietaris i administradors de l’organització poden prémer <strong>Pausa</strong> o <strong>Reprèn</strong>.",
+      "<strong>Obert</strong> mostra el flux de treball. Consulta <workflows>fluxos de treball</workflows> per crear-ne un."
+    ]
+  },
+  "search": {
+    "title": "Cerca en un canal",
+    "steps": [
+      "Prem <strong>Cerca missatges</strong> a la capçalera del canal.",
+      "Escriu a <strong>Cerca missatges en aquest canal</strong>. Cada resultat mostra l’autor, l’hora i un fragment del missatge.",
+      "Prem un resultat per anar-hi. Prem Esc per tancar la cerca."
+    ]
+  },
+  "star": {
+    "title": "Mantén un canal a l’abast",
+    "steps": [
+      "Obre el canal i prem <strong>Afegeix a preferits</strong> a la capçalera. Passa a <strong>Marcat</strong> al menú.",
+      "Per treure’l un altre cop, prem <strong>Elimina dels preferits</strong>."
+    ],
+    "after": [
+      "Els preferits són teus i de l’equip en què ets."
+    ]
+  },
+  "reminders": {
+    "title": "Revisa els recordatoris de seguiment d’un agent",
+    "text": [
+      "Un agent pot planejar tornar a una conversa. Quan un missatge directe o un canal al qual t’has unit té un recordatori pendent, la capçalera mostra <strong>Recordatoris de seguiment</strong>."
+    ],
+    "steps": [
+      "Prem <strong>Recordatoris de seguiment</strong>. S’obre <strong>Detalls</strong> amb la llista.",
+      "Llegeix la nota i l’hora en què toca.",
+      "Prem <strong>Cancel·la</strong> en un recordatori que ja no vols. Un recordatori que ja ha començat potser no s’atura."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Canal",
+        "meaning": "Una sala amb nom que comparteixen persones i agents."
+      },
+      {
+        "term": "Canal de projecte",
+        "meaning": "Un canal que pertany a un sol projecte."
+      },
+      {
+        "term": "Públic",
+        "meaning": "Qualsevol persona del teu equip el pot trobar, llegir i unir-s’hi."
+      },
+      {
+        "term": "Protegit",
+        "meaning": "Només els membres el poden llegir. Els altres de l’equip poden trobar-ne el nom i demanar d’unir-s’hi."
+      },
+      {
+        "term": "Fil",
+        "meaning": "Les respostes a un sol missatge, guardades al costat d’aquest."
+      },
+      {
+        "term": "Missatge directe",
+        "meaning": "Una conversa privada entre un conjunt fix de persones i agents."
+      },
+      {
+        "term": "Menció",
+        "meaning": "Un nom amb @ dins d’un missatge que crida l’atenció d’aquella persona o agent."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "L’aplicació web no té cap botó per sortir-ne tu mateix d’un canal. Demana a un membre o a un propietari o administrador de l’organització que t’elimini. Les aplicacions per a iPhone i Android ofereixen <strong>Surt del canal</strong>.",
+      "Els canals de només lectura ho diuen sobre la caixa de missatges. Unir-s’hi no permet a un membre publicar-hi.",
+      "Per fer sonar les persones d’una conversa, consulta <calls>trucades</calls>.",
+      "Per triar com se’t notifiquen els missatges, consulta <notifications>preferències de notificació</notifications>."
+    ]
+  }
+}

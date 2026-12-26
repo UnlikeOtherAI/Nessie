@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "你将完成的事",
+    "text": [
+      "你将为一家虚构的设计工作室 Juniper Studio 设置团队。完成后，你的团队会有自己的名称和图片，两位同事已被邀请，其中一位是管理员，你的个人资料会显示你的照片以及智能体称呼你的名字。"
+    ],
+    "items": [
+      "一个拥有该组织的 Nessie Cloud 账户，例如你刚刚注册的那个。参见<signUp>开始使用 Nessie Cloud</signUp>。",
+      "两位同事的电子邮件地址。",
+      "一张用于团队的方形图片和一张你自己的照片，格式为 PNG 或 JPEG 文件。团队图片必须为 1 MB 或更小。"
+    ]
+  },
+  "name": {
+    "title": "1. 为团队命名",
+    "text": [
+      "你的名称和图片会告诉同事他们加入了哪个团队。只有组织所有者和管理员可以更改它们。"
+    ],
+    "steps": [
+      "在左侧导航栏中选择<strong>管理后台</strong>，然后选择<strong>人员</strong>。在<strong>人员与组织</strong>下，选择<strong>Teams</strong>，然后点击你的团队。随即打开<strong>常规</strong>选项卡。",
+      "在<strong>团队名称</strong>中输入<strong>Juniper Studio</strong>，然后按回车。页面会显示<strong>已保存</strong>。",
+      "在<strong>团队头像</strong>下，点击<strong>上传图片</strong>，然后选择你的团队图片。新图片会出现在按钮旁边。"
+    ],
+    "after": [
+      "团队切换器现在会显示 Juniper Studio 及其图片。"
+    ]
+  },
+  "invite": {
+    "title": "2. 邀请两位同事",
+    "text": [
+      "在邀请任何人之前，先设置新成员可以打开的内容。成员始终可以使用文档和频道。"
+    ],
+    "steps": [
+      "选择<strong>管理后台</strong>，然后选择<strong>人员</strong>。在<strong>成员</strong>选项卡上，打开<strong>团队板块默认设置</strong>，并将<strong>Dev</strong>设为<strong>拒绝</strong>，因为工作室里没有人编写软件。其他板块保持不变。",
+      "按<strong>邀请成员</strong>，然后选择<strong>通过邮箱邀请</strong>。在<strong>电子邮件</strong>中输入<strong>sam@example.com</strong>，此处请使用同事的真实地址；然后在<strong>姓名（可选）</strong>中输入<strong>Sam</strong>，并按<strong>发送邀请</strong>。页面会显示<strong>邀请已发送</strong>。",
+      "用同样的方式邀请第二位同事，填写其地址，姓名为<strong>Priya</strong>。",
+      "打开<strong>待处理的邀请</strong>选项卡。在两位同事通过电子邮件接受邀请之前，两份邀请都会列在这里。"
+    ]
+  },
+  "admin": {
+    "title": "3. 将一位同事设为管理员",
+    "text": [
+      "你邀请的人会以成员身份加入。Sam 会帮你管理团队，因此 Sam 将成为管理员。请在 Sam 接受邀请后再进行此操作。"
+    ],
+    "steps": [
+      "在<strong>成员</strong>选项卡上，点击 Sam。",
+      "在<strong>角色</strong>下，选择<strong>管理员</strong>。更改会在你选择时保存。"
+    ],
+    "after": [
+      "<strong>成员</strong>中 Sam 的那一行现在会显示<strong>管理员</strong>。Priya 仍为<strong>成员</strong>。"
+    ]
+  },
+  "profile": {
+    "title": "4. 设置你的个人资料",
+    "steps": [
+      "打开你的账户菜单，选择<strong>你的设置</strong>，然后如果<strong>个人资料</strong>尚未打开，请选择它。",
+      "在你的照片下方，点击<strong>更换照片</strong>（如果还没有照片，按钮会显示为<strong>上传照片</strong>），选择你的文件，调整其位置，然后按<strong>保存照片</strong>。你的新照片会显示出来。",
+      "在<strong>你的显示方式</strong>下，于<strong>姓名或称呼</strong>中输入智能体应该如何称呼你，例如<strong>Alex</strong>，然后按<strong>保存</strong>。页面会显示<strong>已保存。</strong>"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "团队切换器会显示 <strong>Juniper Studio</strong> 及你的图片。<strong>管理后台</strong> → <strong>人员</strong>会列出你，并且在 Sam 和 Priya 接受邀请后也会列出他们。"
+    ],
+    "items": [
+      "如果 Nessie 要求付款，或提示所有席位都已被占用，邀请就不会发出：参见<seats>席位与邀请</seats>。",
+      "如果邀请显示<strong>等待组织管理员批准。</strong>，则说明你的登录提供方必须先批准它。参见<approval>等待批准的邀请</approval>。"
+    ]
+  },
+  "next": {
+    "title": "接下来",
+    "items": [
+      "<firstChannel>创建频道、交谈、在话题中回复并通话</firstChannel>。",
+      "<roles>选择合适的访问级别</roles>说明了每个角色和板块设置。",
+      "<teams>团队与你的组织</teams>介绍组织名称、徽标、颜色以及更多团队。",
+      "<yourSettings>你的设置</yourSettings>介绍通知、外观和已连接的账户。"
+    ]
+  }
+}

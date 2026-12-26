@@ -63,6 +63,22 @@
         "<strong>Iemand anders heeft de rij eerder gewijzigd.</strong> De cel toont de nieuwste waarde en een melding zegt wie hem heeft gewijzigd. <strong>Mijn waarde gebruiken</strong> zet jouw waarde terug."
       ]
     },
+    "column": {
+      "title": "Een kolom instellen",
+      "steps": [
+        "Tik op <strong>+</strong> aan het eind van de koptekst om een kolom toe te voegen. Om er een te wijzigen, open je het menu en kies je <strong>Kolom bewerken</strong>. <strong>Een kolom links invoegen</strong> en <strong>Een kolom rechts invoegen</strong> voegen er een naast toe.",
+        "Typ de <strong>Naam</strong> en kies het <strong>Type</strong>.",
+        "Bij een getal of geheel getal kun je een <strong>Eenheid</strong> opgeven, zoals £ of kg, en bij een getal de <strong>Decimalen</strong>, van 0 tot 10. Bij een keuze zet je de <strong>Keuzes</strong> in een lijst met <strong>Een keuze toevoegen</strong>, en gebruik je de pijlen om ze te ordenen.",
+        "Zeg onder <strong>Wat er in staat</strong> wat er in de kolom moet komen.",
+        "Zet <strong>Mag niet leeg zijn</strong> of <strong>Geen dubbele waarden</strong> aan als je die nodig hebt.",
+        "Tik op <strong>Kolom toevoegen</strong> of <strong>Save</strong>."
+      ],
+      "after": [
+        "Als bestaande rijen in de weg staan, zegt Nessie hoeveel het er zijn en biedt het <strong>Deze rijen tonen</strong> aan. Een typewijziging die waarden zou leegmaken, staat al op de knop vermeld voordat je erop tikt. Een keuze die rijen nog gebruiken, kan pas worden verwijderd als je die rijen wijzigt.",
+        "<strong>Voor agents</strong> toont, wanneer je een kolom bewerkt, de sleutel waarmee agents haar aanroepen.",
+        "<strong>Verbergen</strong> in het menu van de kolom haalt haar uit het raster zonder haar te verwijderen; met de knop <strong>Kolommen</strong> komt ze terug."
+      ]
+    },
     "filter": {
       "title": "Filteren, sorteren en samenvatten",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Kolommen</strong> toont en verbergt kolommen.",
         "<strong>Samenvatten</strong> groepeert de rijen op één tot drie kolommen en toont per groep het <strong>Aantal rijen</strong> en, als je wilt, totalen, gemiddelden, de laagste of hoogste waarde, of hoeveel verschillende waarden een kolom heeft. Klik op een groep om de rijen te zien.",
         "<strong>Deze tabel doorzoeken</strong> vindt rijen waarin een tekstkolom bevat wat je typt.",
-        "De regel onder het raster kan een totaal per kolom tonen: <strong>Totaal toevoegen</strong>, en kies dan Ingevuld, Leeg, Verschillende waarden, Totaal, Gemiddelde, Laagste of Hoogste. Hij telt de rijen die het filter en de zoekopdracht tonen."
+        "De regel onder het raster kan een totaal per kolom tonen: <strong>Totaal toevoegen</strong>, en kies dan Ingevuld, Leeg, Verschillende waarden, Totaal, Gemiddelde, Laagste of Hoogste. Hij telt de rijen die het filter en de zoekopdracht tonen.",
+        "<strong>Datums in een filter.</strong> Een datumkolom kan ook <strong>deze week</strong>, <strong>deze maand</strong>, <strong>vorige maand</strong> of <strong>in de laatste… dagen</strong> zijn.",
+        "<strong>Datums in een overzicht.</strong> Wanneer je groepeert op een datumkolom, kies je <strong>per dag</strong>, <strong>per week</strong>, <strong>per maand</strong> of <strong>per jaar</strong>. Het begint met per maand."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Als de zin niet is wat je bedoelde, druk je op <strong>Wijzigen</strong> en pas je de voorwaarden aan door erop te klikken. <strong>Zelf bouwen</strong> opent dezelfde bouwer zonder iets te vragen. Een vraag leest alleen de tabel, dus hij wijzigt nooit een rij.",
         "Nessie gebruikt het AI-model van je team om de vraag in een zoekopdracht om te zetten. Het model krijgt de kolommen van deze tabel en van je andere tabellen, nooit de rijen."
+      ]
+    },
+    "askCode": {
+      "title": "Een vraag als code bewerken",
+      "text": [
+        "De codeeditor schrijft de vraag volledig uit. Hij kan voorwaarden uitdrukken die de bouwer niet kan tekenen, zoals een groep binnen een groep."
+      ],
+      "steps": [
+        "Tik in <strong>Een vraag stellen</strong> op de knop ⋯ boven aan het paneel en kies <strong>Bewerken als code (geavanceerd)</strong>.",
+        "Wijzig de tekst onder <strong>Als code</strong>. Kolommen worden genoemd met de sleutels die agents gebruiken, die je onder <strong>Voor agents</strong> ziet wanneer je een kolom bewerkt.",
+        "Tik op <strong>Toepassen</strong>. Als er iets niet klopt, zeggen de zinnen onder de editor wat en waar, en er verandert niets.",
+        "Tik op <strong>Uitvoeren</strong>."
+      ],
+      "after": [
+        "Als de bouwer je vraag kan tonen, opent die met je vraag. Zo niet, dan blijft de vraag als code staan en gebruikt <strong>Uitvoeren</strong> die zoals ze is geschreven. <strong>De code sluiten</strong> sluit de editor, en <strong>Met de hand bouwen</strong> opent de bouwer."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Wie een tabel kan zien, kan de rijen en kolommen wijzigen. Geschiedenis en ongedaan maken zijn het vangnet.",
         "Om te wijzigen wie een tabel kan zien, open je het menu <strong>Meer</strong>, kies je <strong>Tabelinstellingen</strong> en wijzig je <strong>Wie kan het zien en wijzigen</strong>. Een projecttabel voor het hele team openzetten wordt alleen aangeboden aan iemand die dat project kan wijzigen, en alleen aan een persoon, nooit aan een agent.",
         "Een tabel die iemand niet kan zien, verschijnt niet in zijn lijst. Teams zien nooit de tabellen van andere teams."
+      ]
+    },
+    "manage": {
+      "title": "Een tabel zoeken, hernoemen, koppelen of verwijderen",
+      "steps": [
+        "Open in <strong>Docs</strong> de optie <strong>Tabellen</strong>, typ bij <strong>Een tabel op naam zoeken</strong> en open de tabel.",
+        "Om die te hernoemen, tik je op de naam bovenaan, typ je de nieuwe en druk je op Enter. De naam kan ook worden gewijzigd via <strong>Meer</strong> → <strong>Tabelinstellingen</strong>.",
+        "Om iemand ernaartoe te sturen, kies je <strong>Meer</strong> → <strong>Link kopiëren</strong>. Die persoon heeft nog steeds toegang tot de tabel nodig om hem te openen.",
+        "Om hem te verwijderen, kies je <strong>Meer</strong> → <strong>Tabel verwijderen</strong> en bevestig je."
+      ],
+      "after": [
+        "Een verwijderde tabel kan 30 dagen lang worden hersteld via <strong>Recent verwijderd</strong>."
       ]
     },
     "agents": {

@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Komentorivi lähdekoodista",
     "heading": "macOS",
-    "body": "Vaatii Apple siliconin ja macOS 15:n tai uudemman. Avaa DMG, vedä Nessie Computer Ohjelmat-kansioon ja avaa se. Salli taustalla toimiva apupalvelu Järjestelmäasetuksissa pyydettäessä."
+    "body": "Vaatii Apple-piirisarjan (Apple silicon) ja macOS 15:n tai uudemman. Avaa DMG, vedä Nessie Computer Ohjelmat-kansioon ja avaa se. Salli sen taustapalvelu Järjestelmäasetuksissa, kun sitä pyydetään. Sovellus ei tue Intel-Maceja. Intel-Macissa, jossa on macOS 12 tai uudempi, voit koota komentorivityökalun lähdekoodista alla olevan linkin kautta. Työ, joka tarvitsee hiekkalaatikkona toimivan virtuaalikoneen, täytyy tehdä toisella tietokoneella."
   },
   "windows": {
     "heading": "Nessie Computer Windowsille",
@@ -27,7 +27,7 @@
       "Anna koodi ja valitse <strong>Jatka</strong>. Tarkista tietokoneen nimi ja valittu tiimi ja valitse sitten <strong>Yhdistä</strong>. Koodi toimii kerran ja vanhenee kymmenen minuutin kuluttua. Jos se vanhenee, valitse Nessie Computerissa <strong>Hanki uusi koodi</strong>.",
       "Pidä Nessie-tietokone auki ja kone hereillä, kun Nessie testaa yhteyttä. Kun näet tekstin <strong>Tietokone yhdistetty</strong>, tarkista näytettävät kansiot ja ohjelmat."
     ],
-    "desktop": "Jos Nessie Desktopissa Windows- tai Linux-käyttöjärjestelmässä asennusvälilehti tarjoaa <strong>Yhdistä tämä tietokone</strong>, valitse se yhdistääksesi käyttämäsi koneen."
+    "desktop": "Nessie Desktopissa Windowsilla, jos asennusvälilehti tarjoaa <strong>Yhdistä tämä tietokone</strong> -vaihtoehdon, valitse se yhdistääksesi koneen, jota käytät."
   },
   "startupHeading": "Käynnistys, tila ja päivitykset",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Ongelma",
         "meaning": "Avaa Nessie Computer kyseisellä koneella ja lue kyseisen tiimin viesti. Jos paikallisten asetusten muuttaminen epäonnistui, valitse <strong>Yritä uudelleen</strong> pyydettäessä."
+      },
+      {
+        "term": "Viimeistellään",
+        "meaning": "Se viimeistelee työn, joka sillä on, eikä ota vastaan mitään uutta."
+      },
+      {
+        "term": "Ei valmis",
+        "meaning": "Nessie Computer siinä ei ole ollut yhteydessä lisäämisen jälkeen. Pidä sovellus auki siellä; tämä sivu päivittyy itsestään."
       }
     ],
     "after": [
       "Jos lisäät tiimin, joka on jo yhteydessä, Nessie Computer avaa olemassa olevan yhteyden ja säilyttää sen käyttöoikeudet. Jos peruutat pariliitoksen offline-tilassa, voit sulkea valintaikkunan. Peruutus päättyy, kun yhteys palaa."
     ]
   },
-  "startup": "Käytä Macissa ja Windowsissa <strong>Asetukset</strong> › <strong>Avaa Nessie Computer, kun kirjaudun sisään</strong>, jos haluat sen käynnistyvän sisäänkirjautumisen yhteydessä. <strong>Käynnistä tiimi uudelleen, jos se pysähtyy</strong> käynnistää katkenneen yhteyden uudelleen. Keskeyttämäsi tiimi pysyy keskeytettynä, kunnes jatkat sitä."
+  "startup": "Käytä Macissa ja Windowsissa <strong>Asetukset</strong> › <strong>Avaa Nessie Computer, kun kirjaudun sisään</strong>, jos haluat sen käynnistyvän sisäänkirjautumisen yhteydessä. <strong>Käynnistä tiimi uudelleen, jos se pysähtyy</strong> käynnistää katkenneen yhteyden uudelleen. Keskeyttämäsi tiimi pysyy keskeytettynä, kunnes jatkat sitä.",
+  "share": {
+    "title": "Jaa tietokone, kun yhdistät sen",
+    "text": [
+      "Kun olet valinnut <strong>Tietokone yhdistetty</strong>, valitse <strong>Jatka</strong>. Seuraava vaihe kysyy, jaetaanko tietokone tiimin kanssa. Tähän asti vain sinä voit käyttää sitä."
+    ],
+    "steps": [
+      "Jos haluat koko tiimin käyttävän sitä, kytke päälle <strong>Kaikki tiimissä</strong> ja tiimisi nimi.",
+      "Tai lisää kohdassa <strong>Tai nimeä henkilöitä</strong> ne ihmiset, jotka saavat käyttää sitä. Jokainen heistä saa oikeuden <strong>Voi käyttää</strong>.",
+      "Valitse <strong>Tallenna ja valitse agentit</strong>. Nessie tallentaa jakamisen ja avaa tietokoneen <strong>Agentit</strong>-välilehden, jossa valitset, mitkä agentit saavat käyttää sitä.",
+      "Jos haluat pitää sen itselläsi, valitse <strong>Vain minä toistaiseksi</strong>. Tietokoneen sivu avautuu."
+    ],
+    "after": [
+      "Voit muuttaa tätä myöhemmin tietokoneen <strong>Ihmiset</strong>-välilehdeltä. Jos jakamista ei voi tallentaa, vaihe kertoo sen, ja voit yrittää uudelleen tai jakaa tietokoneen myöhemmin sen sivulta."
+    ]
+  }
 }

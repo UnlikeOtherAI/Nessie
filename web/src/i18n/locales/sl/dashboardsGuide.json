@@ -173,5 +173,30 @@
     "after": [
       "To dejanje vidijo samo osebe z dovoljenjem za brisanje nadzorne plošče. Z brisanjem trajno odstranite nadzorno ploščo, njen skupni pogovor in načrtovane posodobitve."
     ]
+  },
+  "dataSources": {
+    "title": "Od kod prihajajo podatki nadzorne plošče",
+    "text": [
+      "Pripomoček bere iz vira. Nadzorna plošča lahko uporablja tri vrste podatkov."
+    ],
+    "items": [
+      "Lastne naloge projekta. Vprašajte Dashboard Designer; povezava ali žeton nista potrebna.",
+      "Povezana storitev, ki jo berete prek HTTPS. Lahko se osveži po urniku.",
+      "Datoteka, ki jo pripnete v pogovoru. Gre za statični uvoz: prikaže datoteko takšno, kot je bila, in se ne osvežuje."
+    ],
+    "after": [
+      "Če pripomoček dodate sami in ni ničesar za izbiro, plošča pove <strong>Viri podatkov še niso povezani</strong>. Vprašajte Dashboard Designer, naj ustvari vir, ali izberite <strong>Odpri Apps in povezave</strong>, da najprej <connections>povežete aplikacijo</connections>.",
+      "Ko je nadzorna plošča odprta ob pogovoru, <strong>Opombe o virih</strong> pod njo navedejo vsak vir, ki ga smete videti, in ga označijo kot <strong>Vir HTTPS</strong> ali <strong>statični uvoz</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Preimenujte nadzorno ploščo",
+    "steps": [
+      "Odprite nadzorno ploščo in izberite njeno ime na vrhu.",
+      "Vpišite novo ime in pritisnite Enter. Escape ohrani staro ime. V aplikacijah za telefon in tablico izberite <strong>Preimenuj nadzorno ploščo</strong> v meniju zgoraj desno."
+    ],
+    "after": [
+      "Preimenovanje lahko izvede oseba, ki je nadzorno ploščo ustvarila, ter lastniki in skrbniki organizacije. Nadzornih plošč arhiviranega projekta ni mogoče preimenovati."
+    ]
   }
 }

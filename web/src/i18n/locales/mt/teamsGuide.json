@@ -1,0 +1,207 @@
+{
+  "intro": "L-organizzazzjoni tiegħek iżżomm it-timijiet tiegħek, u kull tim iżomm ix-xogħol tiegħu stess. Is-sidien u l-amministraturi tal-organizzazzjoni jużaw din il-paġna biex joħolqu timijiet, jagħtuhom ismijiet u indirizzi, jiddeċiedu kif tidher l-organizzazzjoni, u jarkivjaw tim li m’għadux meħtieġ.",
+  "how": {
+    "title": "Kif l-organizzazzjoni, it-timijiet u l-proġetti jaqblu flimkien",
+    "text": [
+      "L-organizzazzjoni tiegħek għandha wieħed jew aktar timijiet. Kull tim għandu l-proġetti, il-konverżazzjonijiet, l-aġenti, id-dokumenti u l-konnessjonijiet tiegħu stess. Proġett jgħix f’tim wieħed.",
+      "It-timijiet huma separati. Dak li tiħoloq tim wieħed ma jidhirx f’tim ieħor, anke lis-sid jew lill-amministratur tal-organizzazzjoni. Biex taħdem f’tim ieħor, aqleb għalih. L-organizzazzjoni taqsam in-nies tagħha, is-sidien u l-amministraturi tagħha, is-settings tagħha u l-billing tagħha."
+    ],
+    "items": [
+      "<strong>Sid</strong> jew <strong>Amministratur</strong> tal-organizzazzjoni jmexxi l-organizzazzjoni u t-timijiet tagħha. It-tnejn għandhom l-istess permessi ta’ tmexxija. Is-sid biss jista’ jgħaddi s-sjieda.",
+      "Sid jew amministratur ta’ tim wieħed jmexxi n-nies ta’ dak it-tim: il-membri, l-ospiti u l-membri issorveljati. Ara <people>Persuni u dħul</people>.",
+      "<strong>Maniġer tal-billing</strong> jista’ jara l-bilanċ tal-krediti kondiviżi tal-organizzazzjoni u jagħmel il-ħlasijiet. Ara <billing>Billing</billing>."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Persuni</strong>, imbagħad <strong>Ħarsa ġenerali</strong>, <strong>Timijiet</strong> jew <strong>Organizzazzjoni</strong> taħt <strong>Persuni u organizzazzjoni</strong>.",
+      "Biex toħloq tim, iftaħ l-isem jew l-istampa tat-tim attwali biex tiftaħ <strong>Timijiet</strong>, imbagħad agħżel <strong>Żid tim jew familja</strong>."
+    ],
+    "after": [
+      "<strong>Ħarsa ġenerali</strong> u <strong>Organizzazzjoni</strong> huma għas-sidien u l-amministraturi tal-organizzazzjoni. Nies oħra jistgħu jaraw il-lista tat-timijiet imma ma jistgħux jibdluha."
+    ]
+  },
+  "overview": {
+    "title": "Iċċekkja x’jeħtieġ deċiżjoni",
+    "text": [
+      "<strong>Ħarsa ġenerali</strong> telenka biss dak li qed jistenna deċiżjoni. Ikklikkja ringiela biex tiftaħ il-paġna fejn tiddeċidih."
+    ],
+    "items": [
+      "Inviti li ħadd ma aċċetta, inklużi dawk li qed jistennew approvazzjoni fil-fornitur tad-dħul tiegħek.",
+      "Skedi li waqfu jaħdmu.",
+      "Tickets li qed jistennew kompjuter offline.",
+      "Kontijiet tal-kumpanija jew tat-tim li jeħtieġu attenzjoni.",
+      "Regoli awtomatiċi ta’ aċċess għat-tim li jeħtieġu reawtorizzazzjoni.",
+      "DeepCRM m’għadux iżomm l-għodod tal-aġent ta’ tim aġġornati.",
+      "Aġenti li għadhom jużaw mudell li tfa’ barra.",
+      "Krediti li spiċċaw, jew top-up awtomatiku li jeħtieġ attenzjoni."
+    ],
+    "after": [
+      "Meta ma jkun hemm xejn li qed jistenna, il-paġna tgħid <strong>Xejn ma jeħtieġ deċiżjoni</strong>. Jekk ma tkunx tista’ tiċċekkja xi ħaġa, tgħidlek, sabiex lista vojta ma tinftehemx bħala kollox tajjeb."
+    ]
+  },
+  "create": {
+    "title": "Oħloq tim",
+    "text": [
+      "Sidien u amministraturi tal-organizzazzjoni jistgħu jżidu tim mal-organizzazzjoni li jinsabu fiha. Dan jeħtieġ Nessie li jidħol lin-nies bl-UnlikeOtherAI."
+    ],
+    "steps": [
+      "Iftaħ l-isem jew l-istampa tat-tim attwali, imbagħad agħżel <strong>Żid tim jew familja</strong>.",
+      "Agħżel it-tab <strong>Fl-organizzazzjoni tiegħek</strong>.",
+      "Daħħal <strong>Isem</strong>. Iċċekkja l-<strong>Address</strong>, jew ikteb tiegħek.",
+      "Ipprema <strong>Oħloq it-tim</strong>."
+    ],
+    "after": [
+      "Nessie tiftaħ it-tim il-ġdid. Biex toħloq organizzazzjoni separata minflok, ara <install>Ibda ma’ Nessie Cloud</install>."
+    ]
+  },
+  "address": {
+    "title": "Erġa’ semmi tim u ibdel l-indirizz tiegħu",
+    "text": [
+      "Iftaħ <strong>Timijiet</strong> f’Amministrazzjoni u ipprema t-tim. It-tab <strong>Ġenerali</strong> fih l-isem, l-indirizz, l-istampa u l-fornitur tal-kjamati tiegħu."
+    ],
+    "steps": [
+      "Aqleb għat-tim li trid tibdel. Bl-UnlikeOtherAI, tim jista’ jiġi msemmi mill-ġdid biss minn ġewwa.",
+      "Ikteb l-<strong>Isem it-tim</strong> il-ġdid, imbagħad ipprema Enter jew immur għal qasam ieħor. L-isem jiġi salvat.",
+      "Biex tibdel l-indirizz, ikteb <strong>Address tat-tim</strong> ġdid. Aqra l-linja li turi l-indirizzi l-qodma u l-ġodda, imbagħad ipprema <strong>Ibdel l-address</strong>."
+    ],
+    "items": [
+      "L-indirizz il-qadim jieqaf jaħdem minnufih hekk kif tbiddlu.",
+      "Indirizz għandu bejn 2 u 63 karattru: ittri, numri u trattini. Jibda u jispiċċa b’ittra jew numru, ma għandux żewġ trattini wara xulxin, u mhux numri biss. Xi kliem huwa riżervat.",
+      "L-isem jappartjeni lit-tim tiegħek fl-UnlikeOtherAI, għalhekk meta tibdlu hawn tibdlu wkoll f’prodotti oħra tal-UnlikeOtherAI."
+    ]
+  },
+  "picture": {
+    "title": "Issettja stampa għat-tim",
+    "steps": [
+      "Aqleb għat-tim, iftaħ mit-<strong>Timijiet</strong> f’Amministrazzjoni u sib <strong>Avatar tat-tim</strong> fit-tab <strong>Ġenerali</strong>.",
+      "Ipprema <strong>Tella’ stampa</strong> u agħżel stampa PNG, JPEG jew WebP ta’ sa 1 MB. L-istampi kwadri jaħdmu l-aħjar.",
+      "Biex terġa’ lura għal stampa iġġenerata, ipprema <strong>Neħħi</strong>."
+    ],
+    "after": [
+      "Is-sidien u l-amministraturi tal-organizzazzjoni biss jistgħu jbiddluha. L-UnlikeOtherAI iżomm l-istampa, għalhekk tidher ukoll għal dan it-tim f’prodotti oħra tal-UnlikeOtherAI. Hija separata mil-logo tal-organizzazzjoni."
+    ]
+  },
+  "calls": {
+    "title": "Agħżel fejn jiftħu l-kjamati ta’ tim",
+    "text": [
+      "Taħt <strong>Kjamati</strong> fit-tab <strong>Ġenerali</strong> tat-tim, agħżel <strong>Google Meet</strong>, <strong>Jitsi</strong> jew <strong>Microsoft Teams</strong>. Fornitur li ma jkunx issettjat għal Nessie tiegħek ma jistax jintgħażel. Ara <calls>Kjamati</calls>."
+    ]
+  },
+  "overrides": {
+    "title": "Iċċekkja x’jeċċedi tim",
+    "text": [
+      "It-tab <strong>Eċċezzjonijiet</strong> juri s-settings fis-seħħ għal tim wieħed, minn fejn ġej kull wieħed u jekk huwiex mikxuf. Ikklikkja ringiela biex tiftaħ il-paġna fejn dak is-setting jinbidel."
+    ],
+    "steps": [
+      "Aqleb għat-tim. It-tab ta’ tim ieħor jitlobok taqleb għalih l-ewwel.",
+      "Iftaħ it-tim mit-<strong>Timijiet</strong> u agħżel <strong>Eċċezzjonijiet</strong>."
+    ],
+    "items": [
+      "<strong>Mudelli</strong>: <strong>Fejn jaħdmu l-mudelli</strong> u <strong>Kompjuters lokali</strong>.",
+      "<strong>Aġenti</strong>: <strong>Stil tal-ritratt tal-aġent</strong> u <strong>Żona tal-ħin</strong>.",
+      "<strong>Konnessjonijiet</strong>: <strong>Kaxex tal-posta konnessi</strong>, <strong>Aċċess għall-browser</strong> u <strong>Paġna ewlenija</strong>.",
+      "<strong>Dokumenti</strong>: <strong>Qsim tad-dokumenti</strong>.",
+      "<strong>Sigrieti</strong>: <strong>Ċwievet disponibbli</strong>."
+    ],
+    "after": [
+      "Ringiela griża tgħid min jista’ jiftaħ dak is-setting."
+    ]
+  },
+  "profile": {
+    "title": "Issettja l-isem, il-logo u ż-żona tal-ħin tal-organizzazzjoni",
+    "steps": [
+      "Iftaħ <strong>Organizzazzjoni</strong> f’Amministrazzjoni. Int fuq it-tab <strong>Profil</strong>.",
+      "Ibdel l-<strong>Isem l-organizzazzjoni</strong>, imbagħad ipprema Enter jew immur għal qasam ieħor.",
+      "Taħt <strong>Logo</strong>, ipprema <strong>Tella’ logo</strong> jew <strong>Ibdel logo</strong>, poġġi l-istampa u ipprema <strong>Issejvja logo</strong>. Kwadru PNG jew JPG jaħdem l-aħjar.",
+      "Taħt <strong>Żona tal-ħin</strong>, agħżel default għall-organizzazzjoni, u jekk tridx, waħda għat-tim li qed taħdem fih."
+    ],
+    "after": [
+      "Il-logo jidher fil-sidebar u fuq is-screen tad-dħul. Bl-UnlikeOtherAI, meta tibdel l-isem tal-organizzazzjoni hawn, jinbidel kullimkien fejn jintuża dak il-kont.",
+      "Iż-żona tal-ħin default tapplika għan-nies li ma għażlux waħda tagħhom u għax-xogħol ta’ aġent li ħadd ma beda, bħal skeda. Ma tbiddel iż-żona tal-ħin ta’ ebda persuna."
+    ]
+  },
+  "theme": {
+    "title": "Agħti lill-organizzazzjoni tiegħek kuluri tagħha",
+    "text": [
+      "Tema tal-organizzazzjoni tingħata lil kulħadd fl-organizzazzjoni, u hija d-default għal dawk li ma għażlux tema. In-nies xorta jistgħu jagħżlu kwalunkwe tema oħra f’<yourSettings>Is-settings tiegħek</yourSettings>."
+    ],
+    "steps": [
+      "Iftaħ <strong>Organizzazzjoni</strong> f’Amministrazzjoni u agħżel it-tab <strong>Dehra</strong>.",
+      "Taħt <strong>Dehra</strong>, agħżel <strong>Ċar</strong> jew <strong>Skur</strong>.",
+      "Agħżel il-kulur <strong>Aċċent</strong>, imbagħad l-<strong>Sfond</strong>. Itfi <strong>Ikkalkula mill-aċċent</strong> jekk trid tagħżel il-kulur tal-<strong>Sidebar</strong> int stess.",
+      "Aqra <strong>Jiċċekkja</strong> ħdejn il-oqsma."
+    ],
+    "after": [
+      "L-app juri l-kuluri tiegħek waqt li tkun f’din il-paġna, u t-tema tiegħek stess terġa’ tidher meta titlaq. Biex iżżomm it-tema tal-organizzazzjoni, agħżlha taħt Dehra f’<yourSettings>Is-settings tiegħek</yourSettings>.",
+      "Il-bidliet jinħażnu hekk kif tagħmilhom. Kombinazzjoni li tfalli kontroll li jimblokka, bħal aċċent li ma jidhirx fuq l-isfond, ma tiġix salvata sakemm tiffissaha. <strong>Jiċċekkja</strong> jwissi wkoll dwar affarijiet li huma permessi imma diffiċli biex jinqraw.",
+      "Biex terġa’ lura għat-temi standard, ipprema <strong>Neħħi t-tema</strong>. Kull min ma għażilx tema jmur lura għal Sandstone."
+    ]
+  },
+  "ownAddress": {
+    "title": "Uża indirizz għat-tim tiegħek",
+    "text": [
+      "Tista’ tindika dominju li għandek lejn tim wieħed. Meta tiftħu, in-nies jieħdu għall-indirizz normali tat-tim, li jibqa’ jaħdem."
+    ],
+    "steps": [
+      "Aqleb għat-tim. Iftaħ <strong>Amministrazzjoni</strong> → <strong>Enterprise</strong>, jew <strong>Organizzazzjoni</strong> → <strong>Profil</strong> → <strong>Dominju personali għal dan it-tim</strong>.",
+      "Daħħal id-dominju mingħajr protokoll, port jew path, u ipprema <strong>Issejvja d-dominju</strong>.",
+      "Fil-fornitur tad-dominju tiegħek, żid ir-rekords CNAME u TXT li Nessie turi. Uża l-mod DNS biss. Għal dominju ewlieni, uża CNAME ffrankat jew ALIAS.",
+      "Ipprema <strong>Ittestja DNS</strong>. Meta t-tnejn ir-rekords ikunu sewwa, il-paġna tgħid <strong>Iż-żewġ rekords tad-DNS huma sewwa.</strong> u turi l-indirizz konness."
+    ],
+    "after": [
+      "Il-bidliet fid-DNS jistgħu jieħdu ħin biex jaslu għal kull resolver. Jekk test ifalli, il-paġna tgħid liema rekord għandek tiffissa. Biex tieqaf tuża d-dominju tiegħek, ipprema <strong>Iddiskonnetti d-dominju</strong>.",
+      "Biss sidien u amministraturi tal-organizzazzjoni fuq Nessie b’dħul tal-UnlikeOtherAI jaraw din il-paġna. Jekk tgħid li d-dominji personali ma ġewx issettjati, Nessie tiegħek ma toffrihomx."
+    ]
+  },
+  "delete": {
+    "title": "Ħassar tim",
+    "text": [
+      "Li tħassar tim tarkivjah u twaqqaf il-billing tiegħu. Kulħadd jitlef l-aċċess, inklużi l-kompjuters konnessi u l-programmi ffirmati bħala n-nies. Jarkivja wkoll it-tim fl-UnlikeOtherAI u kull prodott konness miegħu.",
+      "Xejn ma jitneħħa. It-tim jiġi mmarkat għal tneħħija permanenti, u din it-tneħħija tkun imżommija."
+    ],
+    "steps": [
+      "Aqleb għat-tim li trid tħassar.",
+      "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Avvanzat</strong> u agħżel <strong>Perikolu</strong>.",
+      "Ipprema <strong>Ħassar it-tim</strong>, imbagħad <strong>Iva, kompli</strong>.",
+      "Aqra t-tieni mistoqsija u ipprema <strong>Iva, ħassar it-tim</strong>. Biex tieqaf f’xi mistoqsija, ipprema <strong>Żomm it-tim</strong>."
+    ],
+    "after": [
+      "Dan jista’ jagħmlu biss sid jew amministratur tal-organizzazzjoni li jidħol bl-UnlikeOtherAI. L-amministraturi tat-tim stess jistgħu jiftħu <strong>Perikolu</strong> imma ma jistgħux iħassru t-tim."
+    ]
+  },
+  "archived": {
+    "title": "Wara li tim jiġi arkivjat",
+    "text": [
+      "Nessie turi <strong>Qed jiġi arkivjat</strong> segwit mill-isem tat-tim waqt li jwaqqaf il-billing. Dan jista’ jieħu ftit minuti. Imbagħad tikkonferma li t-tim huwa arkivjat, li kulħadd ħareġ, u li l-billing waqaf. Ipprema <strong>Kompli biex tidħol</strong>.",
+      "Jekk tara <strong>L-arkivjar ma ġiex ikkonfermat</strong>, il-billing u l-aċċess jistgħu għadhom attivi. Iċċekkja l-konnessjoni tiegħek u ipprema <strong>Erġa’ pprova</strong>. <strong>Ħalli mingħajr konferma</strong> iwassalek għad-dħul mingħajr dik il-konferma.",
+      "Timijiet oħra u abbonamenti għall-organizzazzjoni kollha ma jiġux affettwati. Il-ħlasijiet li saru diġà, il-bilanċi u r-rekords legali jinżammu."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Organizzazzjoni",
+        "meaning": "Il-kumpanija tiegħek jew il-grupp tiegħek. Iżomm it-timijiet, in-nies u l-billing."
+      },
+      {
+        "term": "Tim",
+        "meaning": "Spazju separat għax-xogħol, bil-proġetti, il-konverżazzjonijiet u l-aġenti tiegħu stess."
+      },
+      {
+        "term": "Proġett",
+        "meaning": "Biċċa xogħol ġewwa tim wieħed."
+      },
+      {
+        "term": "Fl-organizzazzjoni kollha",
+        "meaning": "Tim li fih ikun kulħadd fl-organizzazzjoni, inklużi n-nies li jingħaqdu aktar tard."
+      },
+      {
+        "term": "Issettjat mill-organizzazzjoni, Imblukkat mill-organizzazzjoni",
+        "meaning": "Fuq <strong>Eċċezzjonijiet</strong>: minn fejn ġej valur, u jekk it-tim jistax ibiddlu."
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "你将要做的事",
+    "text": [
+      "你将为一家咖啡馆的网站写一张小改动的工单，让智能体在你的电脑上为它启动一个编码会话，然后审阅返回的拉取请求。会话由你从项目频道亲自启动，这样在让智能体无人值守地处理工单之前，你能看到每个步骤。"
+    ],
+    "items": [
+      "一台你自己的电脑，已连接到团队，并且上面有咖啡馆网站的代码仓库。参见 <computer>连接 Nessie Computer 并让智能体使用它</computer>。",
+      "该电脑上运行着 <t3>T3 Code</t3>，已登录 Claude Code 或 Codex，并且已将该代码仓库添加为一个项目。该电脑还需要能够推送分支，并在 GitHub 或 Forgejo 上打开拉取请求。",
+      "一个带看板的项目，你是其成员并可以编辑。参见 <project>在看板上规划工作</project>。",
+      "一个与团队共享的智能体，已添加到项目的 <channels>频道</channels>中，并在其 <computers>智能体标签页</computers>中获准使用你的电脑。本教程将其称为 <strong>CTO</strong>。参见<agent>创建你的第一个智能体</agent>。",
+      "项目中已验证的代码仓库 Webhook。没有它，Nessie 不会启动 T3 Code 会话。设置它需要组织所有者或管理员，并且需要一个已链接到工单的现有拉取请求：请按照 <repository>将 GitHub 或 Forgejo 的审阅反馈发送回编码会话</repository> 操作。"
+    ]
+  },
+  "write": {
+    "title": "1. 撰写工单",
+    "steps": [
+      "打开项目的看板，然后点击<strong>新建任务</strong>。随即打开新工单窗口。",
+      "在<strong>标题</strong>中输入<strong>添加周日营业时间</strong>。",
+      "在<strong>描述</strong>中输入：“在营业时间页面上显示周日 10:00 至 16:00。工作日营业时间保持不变。”",
+      "点击<strong>创建任务</strong>。工单会出现在看板上，其编号由你项目的缩写和一个计数组成，例如 <strong>CAF-1</strong>。"
+    ]
+  },
+  "start": {
+    "title": "2. 开始工作",
+    "steps": [
+      "打开项目的频道，然后点击消息框中的<strong>在电脑上运行</strong>按钮。随即打开同名窗口。",
+      "在<strong>智能体</strong>下选择<strong>CTO</strong>。在<strong>可执行的操作</strong>下选择<strong>本机的本地应用</strong>，并在<strong>电脑</strong>下选择<strong>私人电脑</strong>。",
+      "在<strong>指令</strong>中输入：“阅读工单 CAF-1。在咖啡馆网站的代码仓库中启动一个 T3 Code 会话以进行修改，运行测试，并打开一个标题中包含 CAF-1 的拉取请求。请告诉我拉取请求的地址。”请使用你自己的工单编号。",
+      "点击<strong>启动电脑运行</strong>。你的指令会出现在频道中，智能体会在会话启动后回复。"
+    ]
+  },
+  "follow": {
+    "title": "3. 跟进编码会话",
+    "steps": [
+      "在侧边栏中打开 <strong>Dev</strong>，然后在其菜单中点击 <strong>T3 Sessions</strong>。新会话会列在其中，并以项目名称和工作内容命名。",
+      "打开该会话。你可以看到它收到的指令、编码智能体写入的内容以及它运行的每项工具。等待它报告拉取请求。"
+    ],
+    "after": [
+      "如果会话请求批准或密钥，请在 T3 Code 中打开它并在那里回答。要向它提供更多指令，请在消息框中输入并点击<strong>发送</strong>。"
+    ]
+  },
+  "review": {
+    "title": "4. 审阅拉取请求",
+    "steps": [
+      "在 GitHub 或 Forgejo 上，打开智能体或会话提供给你的地址处的拉取请求。阅读已更改的文件以及其检查结果。",
+      "如果需要修改，请向会话发送一条消息说明要改什么，然后等待它再次推送。满意后，批准并合并该拉取请求。",
+      "打开看板上的工单，将拉取请求的地址粘贴到评论框中，然后点击<strong>发布</strong>。接着将工单拖到<strong>完成</strong>。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "如果合并后的拉取请求显示周日的营业时间并写明你的工单，并且工单位于<strong>完成</strong>中，则说明成功了。"
+    ],
+    "items": [
+      "智能体提示需要验证并启用代码仓库 Webhook。顶部列表中的 Webhook 缺失或已暂停：请按照 <repository>Webhook 步骤</repository>操作，并在触发器上选择<strong>恢复</strong>。",
+      "智能体提示 T3 Code 未运行或找不到检出的代码。请在电脑上打开 T3 Code，确认该代码仓库是其中一个项目，然后再次点击<strong>在电脑上运行</strong>。"
+    ]
+  },
+  "next": {
+    "title": "下一步",
+    "items": [
+      "<devTickets>在 Dev 中跟进工单工作</devTickets>。",
+      "<unattended>让智能体在你离开时处理工单</unattended>。",
+      "<factory>设置包含独立审阅的工作流</factory>。"
+    ]
+  }
+}

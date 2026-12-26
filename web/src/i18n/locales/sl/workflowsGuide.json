@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Čemu služijo delovni tokovi",
+    "text": [
+      "Delovni tok je določeno zaporedje korakov, ki jih Nessie izvede v vrstnem redu, kakor ga narišete: naloži stran, preveri, ali se je spremenila, prosi agenta, naj jo pogleda, objavi sporočilo. Uporabite ga, kadar se mora isto delo vedno opraviti na isti način.",
+      "Če naj en agent opravi nalogo po časovniku ali po dogodku, zadostuje <automations>sprožilec</automations>."
+    ]
+  },
+  "where": {
+    "title": "Kje jih najdete",
+    "items": [
+      "<strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Delovni tokovi</strong> prikaže delovne tokove. <strong>Nov delovni tok</strong> odpre oblikovalnik.",
+      "Odprite delovni tok na seznamu, da vidite njegove korake in namestitve, nato odprite namestitev, da vidite njene sprožilce in izvedbe.",
+      "<strong>Kaj je odpovedalo?</strong> na vrhu seznama prikaže neuspele izvedbe iz vsake namestitve, ki jo lahko vidite.",
+      "Za programsko dostavo je drugi oblikovalnik pod <strong>Dev</strong> → <strong>Delo</strong> → <strong>Delovni tokovi</strong>, z <strong>Objavi</strong> in odvisnostmi vstopnic. Glejte <factory>Programska tovarna</factory>. Ta stran zajema delovne tokove v Avtomatizacijah.",
+      "Aplikaciji za telefon in tablico imata enak zavihek Delovni tokovi, z <strong>Nov delovni tok</strong>, <strong>Uvozi</strong> in oblikovalnikom."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Lastnik ali skrbnik organizacije ustvarja, spreminja, namešča in briše delovne tokove ter jim dodaja sprožilce. Drugi člani lahko odprejo neuspele izvedbe, do katerih imajo dostop.",
+      "Korak z agentom potrebuje agenta in kanal, v katerem lahko dela. Glejte <agents>Agenti</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Narišite delovni tok",
+    "steps": [
+      "Odprite <strong>Admin</strong> → <strong>Avtomatizacije</strong> → <strong>Delovni tokovi</strong> in izberite <strong>Nov delovni tok</strong>.",
+      "Dajte mu ime v polju na vrhu.",
+      "Prvi korak dodajte s ploščic na levi strani platna ali z desno tipko kliknite platno. Na zaslonu na dotik pritisnite in držite. Delovni tok se običajno začne s korakom sprožilca.",
+      "Naslednji korak dodajte s <strong>+</strong> na izhodu prejšnjega koraka. Novi korak se postavi za njim in se nanj poveže.",
+      "Izberite korak, da odprete <strong>Nastavitve koraka</strong>. Dajte mu <strong>Ime</strong> in izpolnite polja za njegovo vrsto.",
+      "Izberite <strong>Ustvari delovni tok</strong>. Od takrat naprej se delovni tok shranjuje sam, ko ga spreminjate."
+    ],
+    "items": [
+      "<strong>Povezave:</strong> povlecite z izhoda koraka na naslednji korak. Vsak korak mora biti del ene verige. Korak ima eno povezavo navzven, razen razvrščevalnika, ki ima eno za vsak izid. Veje se ne morejo spet združiti in veriga se ne more zaključiti v zanko.",
+      "<strong>Premikanje:</strong> <strong>Izberi (V)</strong> povleče korake, <strong>Premikaj (H)</strong> pa povleče platno. <strong>Pokaži vse korake</strong> prilagodi celoten delovni tok na zaslon.",
+      "<strong>Odstranjevanje koraka:</strong> izberite ga in izberite <strong>Odstrani korak</strong> ali pritisnite Delete. Nessie vpraša najprej, ker razveljavitve ni.",
+      "<strong>V aplikacijah za telefon:</strong> povlecite korak, da ga premaknete. Za povezavo dveh korakov se dotaknite izhoda prvega in izberite naslednjega s seznama."
+    ],
+    "after": [
+      "Če nekdo drug shrani isti delovni tok, medtem ko urejate, glava pove <strong>Nekdo drug je shranil ta delovni tok — vaše platno je ohranjeno</strong>. Izberite <strong>Ohrani moje</strong>, da shranite svojega, ali <strong>Vzemi njegovega</strong>, da naložite njihovega.",
+      "Lahko tudi prosite svojega osebnega pomočnika, naj pripravi osnutek delovnega toka, nato ga odprete tukaj."
+    ]
+  },
+  "kinds": {
+    "title": "Vrste korakov",
+    "terms": [
+      {
+        "term": "Sprožilec",
+        "meaning": "Označuje, kje se delovni tok začne: dogodek, interval, ročno, načrtovano ali webhook. Sam po sebi ničesar ne zažene. Dodajte pravi urnik, webhook ali dogodek v <triggers>namestitev</triggers>."
+      },
+      {
+        "term": "Korak agenta",
+        "meaning": "Agent opravi del dela. Izberite agenta in <strong>Kanal</strong>, napišite <strong>Navodilo</strong> in, če želite, <strong>Zadevo (neobvezno)</strong>, kratko ime opravila. Zadeva ne začne nove niti: agent odgovori v kanalu."
+      },
+      {
+        "term": "Spletno iskanje in Spletni prenos",
+        "meaning": "Iščite po spletu z <strong>Iskalnim nizom</strong> ali preberite eno stran na <strong>URL</strong>. Agent pri tem ni vključen."
+      },
+      {
+        "term": "Branje stanja, Shranjevanje stanja in Zaznaj spremembo",
+        "meaning": "Hrani vrednost med zagoni pod <strong>Ključem stanja</strong>. Branje stanja jo prebere, shranjevanje stanja jo shrani, Zaznaj spremembo pa primerja <strong>Vrednost za primerjavo</strong> s tisto, shranjeno ob zadnjem zagonu."
+      },
+      {
+        "term": "Pošiljanje sporočila",
+        "meaning": "Objavi določeno sporočilo brez zagona agenta. Nima lastnih polj: pod <strong>Napredni JSON</strong> dodajte <code>body</code> in <code>channelId</code>. Id kanala je zadnji del njegovega naslova."
+      },
+      {
+        "term": "Preoblikovanje",
+        "meaning": "Preoblikuje izhod prejšnjega koraka z izrazom JMESPath. Najprej zaženite preizkus, plošča pa pokaže izhod vsakega prejšnjega koraka, da lahko izberete polja iz njega."
+      },
+      {
+        "term": "Razvrščevalnik",
+        "meaning": "Modelu postavi eno vprašanje in pošlje zagon po poti glede na odgovor. Glejte <classify>Zastavite vprašanje in se razvejite</classify>."
+      }
+    ],
+    "after": [
+      "Za prenos rezultata iz enega koraka v naslednjega uporabite <strong>Uporabi izhod prejšnjega koraka</strong> ali v polje prilepite oznako, na primer <code>steps.STEP.output.result</code>, v dvojnih zavitih oklepajih. Nessie jo izpolni, ko se zagon izvede.",
+      "Uvoženi delovni tokovi lahko vsebujejo tudi korak <strong>Zaženi okolje</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Zastavite vprašanje in se razvejite",
+    "steps": [
+      "Dodajte korak <strong>Razvrščevalnik</strong> in izberite vrsto odgovora: <strong>Izberi eno možnost</strong>, <strong>Da ali ne</strong> ali <strong>Ocena</strong>.",
+      "Napišite <strong>Vprašanje</strong>. Polje <strong>Kaj bere (neobvezno)</strong> pustite prazno, da dobi vhod zagona in izhod vseh prejšnjih korakov.",
+      "Pri <strong>Izberi eno možnost</strong> poimenujte od dva do 16 izidov in povejte, kdaj izbrati vsakega. Nastavite <strong>Najmanjša zanesljivost (%)</strong>, da dvomljive odgovore pošljete na <strong>Ni prepričano</strong>. Pri 0 se vedno vzame najboljši predlog.",
+      "Pri <strong>Da ali ne</strong> nastavite <strong>Da od (%)</strong> in, če pomaga, opišite, kaj šteje za da in kaj za ne.",
+      "Pri <strong>Ocena</strong> opišite <strong>Lestvico</strong> v dveh do desetih stopnjah, najnižja najprej, nato razdelite 0 do 100 na največ osem <strong>Razponov</strong>.",
+      "Za vsak izid izberite <strong>Nadaljuj po svoji poti</strong> ali <strong>Ustavi tukaj</strong>. Vsaj eden mora nadaljevati.",
+      "Dodajte korake za vsakim izidom z lastnim <strong>+</strong>."
+    ],
+    "after": [
+      "Zaženejo se samo koraki na izbrani poti. Drugi so označeni z <strong>Preskočeno</strong>, zagon pa se nadaljuje."
+    ]
+  },
+  "test": {
+    "title": "Preizkusite delovni tok",
+    "steps": [
+      "V oblikovalniku izberite <strong>Preizkusni zagon</strong>. Nessie shrani delovni tok, ga namesti, če še ni nameščen, in začne zagon.",
+      "Spremljajte korake na platnu. Izberite korak, da vidite njegov <strong>Zadnji preizkusni zagon</strong>, z rezultatom, napako in izhodom."
+    ],
+    "after": [
+      "Preizkusni zagon je pravi zagon. Pošiljajo se sporočila, agenti delajo in shranjene vrednosti se spremenijo. Če je to pomembno, ga usmerite na preizkusni kanal."
+    ]
+  },
+  "install": {
+    "title": "Namestite in zaženite ga",
+    "text": [
+      "Shranjen delovni tok sam od sebe ne naredi ničesar. Namestitev je kopija, ki lahko teče in ji so pripeti sprožilci."
+    ],
+    "steps": [
+      "Odprite delovni tok na seznamu. Prikaže <strong>Osnutek</strong>, dokler nima namestitve.",
+      "Izberite <strong>Namesti</strong>.",
+      "Pri namestitvi izberite <strong>Zaženi zagon</strong>.",
+      "Odprite zagon pod <strong>Zagoni</strong>, da vidite <strong>Vhod zagona</strong>, <strong>Izhod zagona</strong> in, kaj je naredil vsak korak."
+    ],
+    "after": [
+      "Namestitev je lahko <strong>Aktivno</strong>, <strong>Začasno ustavljeno</strong> ali <strong>Onemogočeno</strong>. Dokler ni aktivna, se njeni zagoni in sprožilci ne začnejo."
+    ]
+  },
+  "triggers": {
+    "title": "Zaženite ga samodejno",
+    "steps": [
+      "Odprite namestitev in pod <strong>Sprožilci</strong> izberite <strong>Dodaj sprožilec</strong>.",
+      "Izberite urnik, interval, webhook, dogodek ali ročni sprožilec in ga izpolnite.",
+      "Izberite <strong>Ustvari sprožilec</strong>. Zdaj se prikaže na namestitvi; odprite ga, da vidite njegovo zgodovino."
+    ],
+    "after": [
+      "Nastavitve za vsako vrsto so v <automations>Sprožilcih in avtomatizacijah</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Popravite neuspeli ali blokirani zagon",
+    "steps": [
+      "Na seznamu delovnih tokov izberite <strong>Kaj je odpovedalo?</strong> ali odprite zagon iz njegove namestitve.",
+      "Preberite napako na zagonu in na neuspelem koraku. <strong>Vhod</strong> in <strong>Izhod</strong> prikazujeta, kaj je korak prejel in vrnil.",
+      "Odpravite vzrok, nato izberite <strong>Poskusi znova</strong>. Nessie začne nov zagon in pokaže, za kateri zagon je ponovitev."
+    ],
+    "items": [
+      "<strong>Prekliči</strong> ustavi zagon, ki čaka ali teče. Koraki, ki se še niso začeli, se ne začnejo.",
+      "<strong>Blokiraj</strong> zadrži korak, ki še čaka. Zagon počaka, ko pride do njega.",
+      "<strong>Odblokiraj</strong> omogoči, da se blokirani korak izvede.",
+      "<strong>Preskoči</strong> preskoči korak, ki čaka ali je blokiran."
+    ],
+    "after": [
+      "Ti kontrolniki so za lastnike in skrbnike organizacije. Zagon, ki neuspe z <strong>Ta delovni tok teče kot storitev. Osebo mora zagnati, da izvede ta korak agenta.</strong>, je bil zagnan samodejno: izberite <strong>Zaženi zagon</strong>, da ga zaženete z lastnimi dovoljenji."
+    ]
+  },
+  "transfer": {
+    "title": "Izvozi, uvozi in izbriši",
+    "steps": [
+      "Če želite obdržati kopijo ali premakniti delovni tok, ga odprite in izberite <strong>Izvozi</strong>. Dobite datoteko <code>.workflow.json</code>.",
+      "Če želite uvoziti delovni tok, izberite <strong>Uvozi</strong> ob iskalnem polju na seznamu delovnih tokov in izberite datoteko. Pride kot osnutek.",
+      "Če želite odstraniti osnutek, ga odprite in izberite <strong>Izbriši</strong>. Delovnega toka, ki je bil nameščen, ni mogoče izbrisati."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Osnutek",
+        "meaning": "Shranjen, še brez namestitve."
+      },
+      {
+        "term": "Aktivno",
+        "meaning": "Nameščeno in pripravljeno za zagon. Seznam lahko pove tudi, koliko namestitev je aktivnih."
+      },
+      {
+        "term": "Stanje zagona",
+        "meaning": "<strong>Čaka</strong>, <strong>Teče</strong>, <strong>Končano</strong>, <strong>Neuspešno</strong> ali <strong>Preklicana</strong>."
+      },
+      {
+        "term": "Stanje koraka",
+        "meaning": "Enako, brez Preklicane, ter <strong>Blokirano</strong>, ki čaka na nekoga, in <strong>Preskočeno</strong>, ki se ni izvedel."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Delovni tokovi pripadajo ekipi, ki ste jo izbrali.",
+      "Koraki agenta v zagonu, ki ga je začela oseba, uporabljajo dovoljenja te osebe.",
+      "Za delo na seznamu številnih zapisov, enega za drugim, uporabite <taskSets>paketna opravila</taskSets>."
+    ]
+  }
+}

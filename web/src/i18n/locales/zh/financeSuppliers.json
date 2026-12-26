@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "跟踪供应商账单和你的应付款",
+    "text": [
+      "将供应商及其账单集中保存，查看到期款项，并记录已支付的金额。Nessie 只记录付款，不会发送款项。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "text": [
+      "打开<strong>财务</strong> › <strong>供应商与账单</strong>。页面标题为<strong>供应商</strong>，并有<strong>供应商</strong>和<strong>账单</strong>两个标签。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "text": [
+      "添加供应商和记录账单需要<strong>记账员</strong>角色。要记录付款，你需要一个与账单货币相同的账户：参见<financeCash>现金簿</financeCash>。如果你的团队有多个业务实体，你只会看到默认业务实体。"
+    ]
+  },
+  "suppliers": {
+    "title": "添加供应商",
+    "steps": [
+      "在<strong>供应商</strong>页面上，选择<strong>添加供应商</strong>。",
+      "输入<strong>名称</strong>，如果你愿意，也可以输入<strong>参考编号</strong>。对于同名的供应商，请使用不同的参考编号加以区分。",
+      "选择<strong>添加供应商</strong>。如果该供应商已存在，请选择<strong>打开已有供应商</strong>。"
+    ]
+  },
+  "bills": {
+    "title": "记录账单",
+    "steps": [
+      "打开该供应商。",
+      "在<strong>保存账单</strong>下，输入该供应商下唯一的<strong>参考编号</strong>、<strong>账单日期</strong>、<strong>到期日</strong>、<strong>货币</strong>和<strong>金额</strong>。",
+      "要将原件与账单一起保存，请选择一个<strong>来源收据</strong>：该收据尚未被记录，金额和货币相同，并且注明的是该供应商或不注明供应商。",
+      "选择<strong>保存账单</strong>。账单会以其未付金额显示。打开来源收据即可下载原件。"
+    ]
+  },
+  "payments": {
+    "title": "记录付款或供应商贷项",
+    "steps": [
+      "打开账单，然后选择<strong>记录已完成的付款</strong>。",
+      "在<strong>付款来源</strong>下，选择<strong>记录新的借方</strong>，并输入参考编号、日期、账户和金额。这会将一笔支出添加到你的现金簿中。如果付款已经存在，请选择<strong>关联已记录的借方</strong>，然后选择<strong>查找借方</strong>。",
+      "保存。未付金额会相应减少。你可以分批付款。",
+      "如果供应商给予了你贷项，请选择<strong>记录供应商贷项</strong>，并输入参考编号、日期以及不超过未付金额的金额。"
+    ],
+    "after": [
+      "要更正你在此记录的付款，请先从其现金分录中移除任何银行匹配，然后在<strong>账单活动</strong>中选择<strong>冲销付款记录</strong>，并填写<strong>冲销原因</strong>以及开放期间内的日期。账户不能已归档。<strong>冲销供应商贷项</strong>用于更正贷项。",
+      "<strong>解除付款关联</strong>会将已关联的借方从账单中移除。账单余额会恢复，现金分录保留。<strong>打开现金分录</strong>会带你到该分录。"
+    ]
+  },
+  "void": {
+    "title": "作废账单",
+    "steps": [
+      "首先冲销或解除账单上的每一笔付款，并冲销该账单上的每一笔贷项。",
+      "选择<strong>作废账单</strong>，输入<strong>作废原因</strong>和<strong>日期</strong>，然后确认。"
+    ],
+    "after": [
+      "账单、其来源收据及其历史记录会继续保留在记录中。"
+    ]
+  },
+  "unpaid": {
+    "title": "查看到期款项",
+    "steps": [
+      "打开<strong>账单</strong>标签。<strong>未付账单</strong>按到期日顺序列出。",
+      "通过<strong>到期日</strong>进行筛选，设置<strong>发件人</strong>和<strong>截至</strong>。<strong>未付金额</strong>会显示该期间内每种货币的合计。",
+      "选择某张账单以打开它。"
+    ]
+  },
+  "words": {
+    "title": "各词语的含义",
+    "terms": [
+      {
+        "term": "未付金额",
+        "meaning": "账单上仍需支付的剩余金额。"
+      },
+      {
+        "term": "供应商贷项",
+        "meaning": "供应商从你所欠金额中扣减的一笔款项。"
+      },
+      {
+        "term": "已记录的借方",
+        "meaning": "已经在你的现金簿中的支出款项。"
+      },
+      {
+        "term": "来源收据",
+        "meaning": "该账单已归档的原始文件。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解的事项",
+    "items": [
+      "当程序或智能体请求更改供应商或账单时，需要由人员批准：参见 <financeAgents>Xero、智能体与审批</financeAgents>。"
+    ]
+  }
+}

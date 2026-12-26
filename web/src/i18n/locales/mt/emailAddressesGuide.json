@@ -1,0 +1,121 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "Waqqaf l-indirizzi tal-email li minnhom in-negozju tiegħek jikteb, bħal indirizz għall-bejgħ jew għall-appoġġ, agħżel liema aġenti jistgħu jużawhom, u agħti l-email ta’ barra firma tal-kumpanija."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong> ittella’ l-kontijiet konnessi tiegħek stess u, għas-sidien u l-amministraturi tal-organizzazzjoni, l-indirizzi kondiviżi tat-tim magħżul. Ikklikkja indirizz biex tiftaħ il-paġna tiegħu.",
+      "It-tab <strong>Firem tal-email</strong> f’din l-istess paġna jżomm il-firem. Dan jidher għas-sidien u l-amministraturi tal-organizzazzjoni u għall-persuni li jimmaniġġjaw il-firem tat-tim.",
+      "Id-dettalji tal-firma tiegħek stess u l-għażla tiegħek jinsabu taħt <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Profil</strong>.",
+      "Biex twieġeb lill-klijenti minn indirizz, żidu mal-Clients. Ara <channels>Kanali tal-klijenti</channels>. Biex taqra l-posta tiegħek stess, ara <inbox>Inbox tal-email</inbox>."
+    ]
+  },
+  "personal": {
+    "title": "Qabbad l-indirizz tiegħek stess",
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong> u ikklikkja <strong>Qabbad email personali</strong>.",
+      "Daħħal l-indirizz tal-email tiegħek u ikklikkja <strong>Kompli</strong>. Nessie tfittex is-settings tas-server u titlob dak li jeħtieġ biex tidħol."
+    ],
+    "after": [
+      "Indirizz personali jibqa’ privat sakemm ma taqsamx mat-tim tiegħek."
+    ]
+  },
+  "team": {
+    "title": "Żid indirizz tat-tim",
+    "text": [
+      "Trid tkun sid jew amministratur tal-organizzazzjoni, bit-tim magħżul."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong> u ikklikkja <strong>Żid indirizz</strong>.",
+      "Daħħal l-indirizz, ikklikkja <strong>Kompli</strong> u idħol kif tintalab.",
+      "Taħt <strong>Liema aġenti jistgħu jużaw?</strong>, ixgħel dawk l-aġenti li jistgħu jaħdmu minnu, imbagħad ikklikkja <strong>Kompli</strong>. Kull email li aġent jibgħat minnu jistenna l-approvazzjoni tiegħek.",
+      "Taħt <strong>Twieġeb lill-klijenti minnu?</strong>, ikklikkja <strong>Żid mal-Clients</strong> biex tpoġġih fl-inbox kondiviża tat-tim, jew <strong>Mhux issa</strong>."
+    ],
+    "after": [
+      "Ladarba l-indirizz ikun konness, il-għeluq tad-dialogu jżommu. Tista’ twieġeb iż-żewġ mistoqsijiet aktar tard, fuq il-paġna tal-indirizz u fil-Clients.",
+      "It-tweġib mill-inbox tal-Clients jibda mitfi. Ixgħelu bl-<strong>Attiva t-tibgħit</strong> fuq il-paġna tal-kanal."
+    ]
+  },
+  "share": {
+    "title": "Aqsam indirizz mat-tim tiegħek",
+    "text": [
+      "Biex indirizz li qabbadt int isir tat-tim, iftaħ il-paġna tiegħu u ikklikkja <strong>Aqsam ma’</strong> u isem it-tim tiegħek. Il-qsim jaħdem f’direzzjoni waħda. <share>Aqsam kanal mat-tim tiegħek</share> jispjega x’jiksb it-tim u x’jibqa’ privat."
+    ]
+  },
+  "page": {
+    "title": "Immaniġġja indirizz",
+    "text": [
+      "Il-paġna ta’ indirizz turi l-istatus tiegħu u, skont il-kont, dawn il-partijiet:"
+    ],
+    "items": [
+      "<strong>Azzjonijiet tal-posta li tidħol</strong>: liema aġenti jaqraw il-posta l-ġdida, taħt <strong>Qarrejja tal-inbox</strong>.",
+      "Is-settings tal-firma għal dan l-indirizz.",
+      "L-aġenti b’aċċess għalih.",
+      "Fejn jintuża l-indirizz.",
+      "Kontrolli biex timmodifika jew tiskonnettja mailbox, għall-persuni awtorizzati jużawhom."
+    ]
+  },
+  "signature": {
+    "title": "Ikteb il-firma tal-kumpanija",
+    "text": [
+      "Hemm firma default waħda tal-kumpanija għall-organizzazzjoni. Is-sidien u l-amministraturi tal-organizzazzjoni jiktbuha. Bidla tasal f’kull indirizz li jużaha, mill-email li jmiss li jintbagħat."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong> › <strong>Firem tal-email</strong>.",
+      "Taħt <strong>Ibda minn disinn</strong>, agħżel <strong>Sempliċi</strong>, <strong>Logo fuq ix-xellug</strong>, <strong>B’banner</strong> jew <strong>Kompatta</strong>. <strong>Ibdel id-disinn</strong> jerġa’ joffrihom.",
+      "Ikteb it-tmiem. Uża <strong>Żid kamp</strong> għal dettalji li jvarjaw minn persuna għal oħra.",
+      "Żid logo, banner, links, kulur aċċent, linja tqassim jew stampa żgħira. Ritratt jista’ jkun sa 500 KB.",
+      "Iċċekkja l-preview, ixgħel jew itfi <strong>Uża f’kull indirizz tal-email</strong>, u ikklikkja <strong>Issejvja l-firma</strong>."
+    ],
+    "after": [
+      "Taħt l-iswiċċ, Nessie tgħid fuq kemm indirizzi tintuża l-firma."
+    ]
+  },
+  "fields": {
+    "title": "Iddeċiedi liema dettalji jimlew in-nies",
+    "text": [
+      "Taħt <strong>Kampi tal-firma</strong> fl-istess tab, żid kamp bħal numru tal-mobile b’<strong>Żid kamp</strong>. <strong>Pożizzjoni</strong> u <strong>Telefon</strong> hemm biex tibda. Semmi l-kamp bl-mistoqsija li n-nies iwieġbu.",
+      "Nessie timla <code>{EMAIL}</code> bl-indirizz li minnu tintbagħat l-email. Kull persuna tiktieb il-kampi l-oħra taħt <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Profil</strong>. Linja li l-kampi kollha tagħha vojta titħalla barra.",
+      "Bħalissa, <code>{FULL_NAME}</code> jibqa’ vojt meta persuna tiffirma l-email tagħha stess f’organizzazzjoni li tidħol bis-single sign-on, għalhekk żid kamp tiegħek għall-isem."
+    ],
+    "after": [
+      "It-tneħħija ta’ kamp tneħħi wkoll it-tweġibiet ta’ kulħadd għalih. Din l-azzjoni ma tistax tiġi rivokata."
+    ]
+  },
+  "library": {
+    "title": "Żomm aktar minn firma waħda",
+    "text": [
+      "Il-lista <strong>Firem tal-email</strong> fil-quċċata tat-tab fiha l-<strong>Default tal-kumpanija</strong>, il-<strong>Firem tal-organizzazzjoni</strong> u l-<strong>Firem tat-tim</strong>. Agħżel <strong>Żid firma</strong> taħt il-grupp li trid, aqta’ l-isem tagħha u issejvjaha. Jekk titneħħa waħda, in-nies li kienu jużawha jerġgħu jsiru jużaw id-default tal-kumpanija."
+    ]
+  },
+  "mine": {
+    "title": "Agħżel il-firma tiegħek",
+    "steps": [
+      "Iftaħ <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Profil</strong> u sib it-taqsima tal-firma.",
+      "Taħt <strong>Il-firma tiegħi għal dan it-tim</strong>, agħżel firma. Din tidher meta jkun hemm firem minbarra d-default tal-kumpanija.",
+      "Mela <strong>Id-dettalji tiegħek</strong> u ikklikkja <strong>Issejvja d-dettalji</strong>."
+    ],
+    "after": [
+      "Meta tikteb email, il-kontroll <strong>Firma tal-kumpanija</strong> jiddeċiedi jekk dik l-email waħda tgħabbix il-firma."
+    ]
+  },
+  "address": {
+    "title": "Issettja l-firma ta’ indirizz wieħed",
+    "text": [
+      "Fuq il-paġna tal-indirizz, ixgħel jew itfi <strong>Uża l-firma tal-kumpanija</strong>. <strong>Segwi s-setting tal-kumpanija</strong> jerġa’ jmur għall-għażla tal-kumpanija.",
+      "Taħt <strong>Meta aġent iwieġeb waħdu</strong>, agħżel <strong>Iffirma bħala persuna</strong> u agħżel <strong>Dettalji ta’ min</strong>, jew <strong>Iffirma bħala l-aġent</strong> u ikteb il-<strong>Linja taħt isem l-aġent</strong>."
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Sidien u amministraturi tal-organizzazzjoni biss jistgħu jżidu indirizzi tat-tim.",
+      "Indirizz tat-tim jappartjeni lit-tim li kien magħżul meta żidtu. Ma jidhirx f’timijiet oħra.",
+      "Bidla sussegwenti għal firma ma tbiddilx posta diġà mibgħuta."
+    ]
+  }
+}

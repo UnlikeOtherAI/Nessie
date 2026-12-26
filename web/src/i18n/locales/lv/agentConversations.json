@@ -12,7 +12,7 @@
       "Ziņojuma izvēlnē kopējiet saiti, lai atvērtu ziņojumu attiecīgās komandas sarunā, vai atzīmējiet to sev kā nelasītu.",
       "Atveriet <strong>Iesūtni</strong> sadaļas <strong>Kanāli</strong> augšā, lai redzētu nelasīto pa projektiem, <strong>Tiešajiem</strong> un <strong>Koplietotajiem</strong>. Pieskarieties ziņai, lai atvērtu to sarunā. Skaitās tikai kanāli, kuros esat. Katru reizi pievienojoties kanālam, skaitītājs sākas no nulles.",
       "Sadaļā <strong>Kanāli</strong> pie katras sakļautās kategorijas ir redzams kopējais nelasīto vienumu skaits tajā.",
-      "Tālruņa lietotnēs atveriet <strong>Kanāli</strong> un pieskarieties peldošajam <strong>+</strong> virs apakšējām cilnēm. Izvēlieties <strong>Ziņojums</strong>, <strong>Projekts</strong>, <strong>Kanāls</strong> vai <strong>Aģents</strong>. Opcija <strong>Uzdevums</strong> parādās, ja jums ir projekts, kurā varat veidot uzdevumus.",
+      "Tālruņa lietotnēs atveriet <strong>Kanāli</strong> un pieskarieties peldošajai <strong>+</strong> virs apakšējām cilnēm. Izvēlieties <strong>Ziņojums</strong> vai <strong>Kanālu</strong>. <strong>Projekts</strong>, <strong>Aģents</strong> un <strong>Uzdevums</strong> parādās, ja drīkstat tos izveidot.",
       "Mobilās lietotnes apakšējā navigācijas joslā pieskarieties <strong>Vairāk</strong>. Kamēr izvēlne ir atvērta, plusa poga ir paslēpta.",
       "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna. Palūdziet asistentam atrast cilvēku pašreizējā komandas dalībnieku sarakstā.",
       "Katram aģentam, ar kuru runājat, sarunas atrodas zem tā nosaukuma izvēlnē. <strong>Jauna saruna</strong> sāk citu.",
@@ -168,8 +168,23 @@
   "progress": {
     "title": "Sekojiet darbam, kas sastāv no vairākiem soļiem",
     "items": [
-      "Darbam, ko aģentam jāturpina vairākās izpildēs, ziņas laukā izvēlieties <strong>Set goal</strong>. Aprakstiet, kas skaitītos pabeigts, un nosūtiet ziņu. Mērķa kartīte rāda tā stāvokli un, ja pieejams, piedāvā <strong>Pause</strong>, <strong>Resume</strong> vai <strong>Stop</strong>. Ja prasības mainās, nosūtiet papildu ziņu tajā pašā sarunā.",
+      "Mērķis ir darbs, ko vēlaties, lai aģents turpina vairākos palaidienos, līdz tas ir pabeigts.",
       "Kad aģents publicē veicamo darbu kartīti, izlasiet pabeigto soļu skaitu un izvērsiet atlikušos soļus, lai redzētu, kas vēl jādara. Kartīte tiek atjaunināta, aģentam virzoties cauri uzdevumam."
+    ],
+    "steps": [
+      "Sarunā ar aģentu uzrakstiet, ko vēlaties, un kas būtu uzskatāms par pabeigtu.",
+      "Ziņojumu lodziņā, Sūtīt vietā, nospiediet <strong>Iestatīt mērķi</strong>. Tas nosūta jūsu ziņojumu kā mērķi.",
+      "Skatiet mērķa kartīti. Tā rāda stāvokli, šķērsli un to, kam jābūt patiesam, lai mērķis tiktu uzskatīts par pabeigtu.",
+      "Nospiediet <strong>Pauze</strong>, lai to apturētu, <strong>Resume</strong>, lai turpinātu, vai <strong>Stop</strong>, lai to beigtu. Kartīte piedāvā tikai to, kas attiecas.",
+      "Lai mainītu mērķi, jautājiet tajā pašā sarunā."
+    ],
+    "ticket": "Uzdevuma darbam atveriet uzdevumu un nospiediet <strong>Palaist kā mērķi</strong> aģenta darbam. Jums jābūt atļaujai rediģēt uzdevuma dēli.",
+    "states": [
+      "<strong>Aktīvs</strong>: aģents strādā, lai to sasniegtu.",
+      "<strong>Gaida</strong>: tas gaida kaut ko, piemēram, atbildi vai apstiprinājumu.",
+      "<strong>Pauzēts</strong>: kāds to aizturēja. Nospiediet <strong>Resume</strong>.",
+      "<strong>Blocked (Bloķēts)</strong>: tas nevar turpināt. Kartīte saka, kāpēc.",
+      "<strong>Pabeigts</strong> vai <strong>Cancelled</strong>: tas ir beidzies."
     ]
   },
   "steer": {
@@ -200,7 +215,7 @@
     "intro": "Pirms darbības, kurai nepieciešama persona, aģents apstājas un sarunā, kurā strādā, ievieto kartīti. Kartītē ir teikts, ko tas vēlas darīt un kāpēc.",
     "steps": [
       "Izlasiet kartīti. Ja pieejams, izmantojiet <strong>Show the details</strong>, lai pārbaudītu, ko aģents vēlas darīt. Ja tas lūdz publicēt biļetes komentāru ar ekrānuzņēmumiem, pirms apstiprināšanas pārbaudiet komentāru un attēlus.",
-      "Nospiediet <strong>Apstiprināt</strong> vai e-pastam <strong>Sūtīt</strong>, lai ļautu tam turpināt. Aģents turpina tur, kur apstājās.",
+      "Nospiediet <strong>Apstiprināt</strong>, lai ļautu tam turpināt. E-pasta gadījumā pogas nosaukums ir <strong>Sūtīt</strong>, vai <strong>Sūtīt e-pastu</strong>, ja aģents to uzrakstīja no savas adreses. Aģents turpina no vietas, kur apstājās.",
       "Nospiediet <strong>Cancel</strong>, lai noraidītu ierosināto darbību. Ja vēlaties citu izmaiņu, izskaidrojiet to sarunā, lai aģents varētu sagatavot jaunu priekšlikumu."
     ],
     "notes": [
@@ -208,7 +223,7 @@
       "Dažas kartītes piedāvā vairāk nekā vienu atbildi. Piemēram, Aģentu dizainera priekšlikumam ir <strong>Pieņemt</strong>, <strong>Rediģēt</strong> un <strong>Noraidīt</strong>.",
       "Ja jums jāapstiprina, bet jūs nevarat redzēt šo sarunu, kartīte nonāk arī jūsu Personīgā asistenta sarunā.",
       "E-pastam no jūsu pašu Gmail <strong>Apstiprināt un vairs nejautāt</strong> vai <strong>Pārstāt jautāt pirms e-pasta sūtīšanas</strong> (<strong>šodienai</strong>, <strong>30 dienām</strong> vai <strong>līdz izslēgšu</strong>) saglabā noteikumu. To var atsaukt sadaļā <strong>Savienotie konti</strong>. Tas nekad neattiecas uz grafiku vai automatizāciju.",
-      "Atsevišķa apstiprinājumu saraksta nav. Tie vienmēr atrodas sarunā, no kuras tie radušies.",
+      "Nessie nav atsevišķa apstiprinājumu saraksta. Tie atrodas sarunā, no kuras tie nākuši. Kartīte par e-pastu no aģenta adreses aizveras, tiklīdz atbildat, un audita žurnālā paliek lēmums. Savienota programma var uzskaitīt un izlemt tos, kas gaida jūs, ja to atļāvāt; skatiet <connect>Savienojiet lietotni</connect>.",
       "Uz apstiprinājuma vai atļaujas kartīti atbildiet ar vadīklām uz pašas kartītes. Ja kartīte prasa pieteikties pie pakalpojumu sniedzēja, dariet to no kartītes.",
       "Lapu vai uzdevumu sarakstu var atvērt no publicēšanas kartītes arī pēc lēmuma pieņemšanas."
     ],
@@ -276,7 +291,7 @@
     "title": "Kad kaut kas noiet greizi",
     "items": [
       "Ja izpilde neizdodas, aģents sarunā pasaka iemeslu vārdos: modelis ir aizņemts, akreditācijas dati jāatjaunina, saruna ir pārāk gara savam modelim.",
-      "Aģenta lapā tās uzskaitītas sadaļā <strong>Aktivitāte</strong> → <strong>Neizdevušās izpildes</strong>.",
+      "Aģenta lapā tos uzskaita sadaļā <strong>Darbība</strong> → <strong>Neizdevušies uzdevumi</strong>.",
       "Lielākajā daļā kļūdu ir teikts, kas tās var novērst. Pēc labošanas pajautājiet vēlreiz."
     ]
   },
@@ -323,9 +338,9 @@
     "title": "Balss zvani ar aģentu",
     "intro": "Sāciet tiešraides balss sarunu ar aģentu no sarunas galvenes. Skaņa tiek pārraidīta tieši starp jūsu ierīci un Fish Audio, OpenAI vai Google, bet teksta transkripcija tiek saglabāta sarunā.",
     "steps": [
-      "Atveriet sarunu ar vēlamo aģentu un galvenē nospiediet zvana pogu. Tālruņa lietotnēs atļaujiet piekļuvi mikrofonam, kad tas tiek prasīts.",
-      "Par aģentu → Modelis → Papildu opcijas → Balss — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
-      "Zvana laikā izmantojiet Atpakaļ uz čatu, lai pārskatītu apstiprinājumus, kartītes un atbildes, nepārtraucot skaņu."
+      "Atveriet savu sarunu ar aģentu un galvenē nospiediet zvana pogu. Tālruņa lietotnēs, ja tiek prasīts, atļaujiet piekļuvi mikrofonam.",
+      "Runājiet. Tas, ko jūs un aģents sakāt, sarunā parādās kā teksts, kamēr runājat.",
+      "Nospiediet <strong>Atpakaļ uz tērzēšanu</strong>, lai redzētu apstiprinājumus, kartītes vai atbildes, neizbeidzot zvanu. Nospiediet <strong>Beigt zvanu</strong>, lai noliktu klausuli."
     ],
     "notes": [
       "Neapstrādāts mikrofona un skaļruņa audio tiek sūtīts tieši Fish Audio, OpenAI vai Google, un Nessie to nekad neglabā un nepārsūta kā audio.",
@@ -333,6 +348,13 @@
       "Ja savienojums pārtrūkst pirms pēdējās partijas apstiprināšanas, Nessie saglabā saņemto tekstu un atzīmē ierakstu un failu kā daļēju.",
       "Zvans ilgst tik ilgi, kamēr ir kredīti tā apmaksai. Ja tie zvana laikā beidzas, apmēram minūti pirms beigām jūs dzirdēsiet trīs īsus pīkstienus, aģents atvadīsies, un zvana ierakstā būs norādīts, ka kredīti ir beigušies.",
       "iPhone, iPad un Android lietotnes zvana ar to pašu balsi kā tīmeklī: Fish Audio, OpenAI vai Google atkarībā no aģenta iestatījuma."
+    ],
+    "voice": "Lai izvēlētos balsi, atveriet aģenta lapu, <strong>Par</strong> → <strong>Modelis</strong> → <strong>Papildu opcijas</strong> → <strong>Balss</strong>. Saraksts ir grupēts kā <strong>Fish Audio (Live 3)</strong>, <strong>OpenAI voice (gpt-live-1.1)</strong> un <strong>Google voice (gemini-4-live)</strong>; <strong>Deployment default</strong> atstāj izvēli jūsu Nessie. Zvani uz tālruņa numuru izmanto atsevišķu iestatījumu, <agentPhone>Telefona balss</agentPhone>."
+  },
+  "respond": {
+    "title": "Kad aģenti atbild",
+    "text": [
+      "Katrs kanāls nosaka, kad tā aģenti atbild bez pieminēšanas, sadaļā <strong>Details</strong> → <strong>Kā aģenti reaģē</strong>. Skatiet <channels>Kanāli un tiešie ziņojumi</channels>, lai uzzinātu, kā to iestatīt."
     ]
   }
 }

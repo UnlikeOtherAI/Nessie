@@ -3,7 +3,7 @@
     "title": "Kto może widzieć rozliczenia",
     "text": [
       "Otwórz <strong>Admin</strong> → <strong>Kredyty i rozliczenia</strong>, lub postępuj zgodnie z linkiem rozliczeń w alertcie lub powiadomieniu o dostępie.",
-      "Właściciele organizacji i administratorzy mogą widzieć rachunek, kredyty, subskrypcje i historię płatności dla wszystkich zespołów w organizacji. Jeśli tylko administrujesz zespołem, przełącz się do tego zespołu i otwórz <strong>Kredyty i rozliczenia</strong>, aby zobaczyć jego <strong>Użycie zespołu</strong>. Tylko menedżerowie rozliczeń organizacji mogą widzieć wspólne saldo lub dokonywać płatności."
+      "Właściciele i administratorzy organizacji widzą rachunek, kredyty, subskrypcje i historię płatności dla wszystkich zespołów w organizacji. Jeśli administrujesz tylko jednym zespołem, przełącz się na ten zespół i otwórz <strong>Kredyty i rozliczenia</strong>, aby zobaczyć jego <strong>Użycie zespołu</strong>. Właściciele i administratorzy organizacji są zarządcami rozliczeń organizacji: tylko oni widzą wspólne saldo albo dokonują płatności."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Jeśli używasz wersji Nessie z App Store, otwórz swój zespół w przeglądarce internetowej, aby dokonywać płatności."
     ]
   },
+  "trial": {
+    "title": "Korzystaj z darmowego okresu próbnego",
+    "text": [
+      "Nowa organizacja zaczyna od darmowego okresu próbnego dla osoby, która ją zakłada. Okres obejmuje tylko jej miejsce; płatna praca, na przykład AI i przeglądarki w chmurze, nadal wymaga kredytów.",
+      "Przypomnienie w <strong>Alerty</strong> podaje dzień, w którym kończy się okres próbny, i proponuje <strong>Konfiguracja rozliczeń</strong>. Widzą je tylko osoby zarządzające rozliczeniami. Mogą je zamknąć, a wróci następnego dnia."
+    ],
+    "items": [
+      "Zaproszenie kogokolwiek w czasie okresu próbnego kończy darmowy okres. Zanim zaproszenie zadziała, potrzebna jest płatność za każde obecne miejsce i za nowe. Pytanie pada w chwili wysyłania zaproszenia, a nie przy jego przyjęciu.",
+      "Gdy okres próbny kończy się bez płatności, zamiast stron twojego zespołu pojawia się komunikat. Zarządcy rozliczeń mogą z niego skonfigurować rozliczenia; wszyscy inni dostają informację, by zapytać właściciela albo administratora organizacji. Praca zespołu zostaje zapisana.",
+      "Darmowe dni nie są później naliczane."
+    ]
+  },
   "seats": {
     "title": "Miejsca i zaproszenia",
     "text": [
       "Wymagania dotyczące miejsc zależą od Twojego planu. Na planie z stałą liczbą miejsc, zaproszenie może wymagać dostępnego miejsca. Jeśli Nessie mówi, że nie ma ich, anuluj nieużywane zaproszenie lub skontaktuj się z pomocą techniczną, aby uzyskać więcej miejsc.",
-      "Jeśli wysyłanie lub ponowne wysyłanie wymaga płatności, postępuj zgodnie z następnym krokiem pokazanym w zaproszeniu. Właściciel organizacji lub administrator może otworzyć <strong>Kredyty i rozliczenia</strong>, zakończyć płatność, a następnie powrócić i wysłać zaproszenie ponownie."
+      "Jeśli wysyłanie lub ponowne wysyłanie wymaga płatności, postępuj zgodnie z następnym krokiem pokazanym w zaproszeniu. Właściciel organizacji lub administrator może otworzyć <strong>Kredyty i rozliczenia</strong>, zakończyć płatność, a następnie powrócić i wysłać zaproszenie ponownie.",
+      "To, czy wybierasz liczbę miejsc, zależy od planu. <strong>Miejsca do zakupu</strong> pojawia się tylko przy planie ze stałą liczbą miejsc. Cykl rozliczeniowy nazywa miejsca <strong>Fixed seats</strong> albo <strong>Automatic seats</strong> i pokazuje, ile obowiązywało w każdej części miesiąca. <guests>Gość</guests> zajmuje płatne miejsce, tak jak każdy członek."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Gdy kredyty się wyczerpują, prace wymagające kredytów zatrzymują się. Użyj <strong>Poproś o kredyty</strong> tam, gdzie jest dostępne, aby powiadomić menedżera rozliczeń, lub skontaktuj się z administratorem zespołu. Gdy kredyty są dostępne, ponownie spróbuj akcji samodzielnie."
     ]
   },
+  "usage": {
+    "title": "Zobacz, co zostało naliczone i zużyte",
+    "text": [
+      "<strong>Kredyty i rozliczenia</strong> pokazuje co innego osobom zarządzającym rozliczeniami organizacji, a co innego administratorom zespołu."
+    ],
+    "items": [
+      "Właściciele i administratorzy organizacji widzą <strong>Dotychczasowe naliczenie</strong> z jego pozycjami oraz <strong>Saldo kredytów</strong> z kwotą zarezerwowaną na pracę wciąż trwającą. Każda liczba pokazuje, kiedy została ustalona.",
+      "Aby zobaczyć jeden miesiąc szczegółowo, naciśnij <strong>Zobacz cykle rozliczeń</strong>, a potem <strong>Zobacz cykl</strong>. Pokazuje pozycje subskrypcji, <strong>Opłaty za zużycie</strong> z kredytami zużytymi przez każdą z nich, saldo na początku i na końcu oraz dokumenty, w tym <strong>Usage breakdown</strong>, gdy jest dostępny.",
+      "Właściciele i administratorzy zespołu, którzy nie zarządzają rozliczeniami organizacji, widzą stronę zatytułowaną <strong>Użycie zespołu</strong> dla zespołu, w którym są, z <strong>Recorded activity</strong>, <strong>Recorded credit usage</strong> według źródła i <strong>Retained team credit history</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Budżety kredytów",
     "text": [
-      "Budżety kredytów nigdy nie zatrzymują płatnej pracy; zatrzymuje ją tylko wyczerpanie kredytów. Cel kredytów ustawiony dla jednego uruchomienia lub jako domyślny dla agenta jest zaleceniem: agent stara się go nie przekraczać i mimo to kończy pracę.",
-      "Właściciele, administratorzy i osoby zarządzające rozliczeniami widzą każdy budżet i jego wydatki w <strong>Admin</strong> → <strong>Użycie operacyjne</strong>. Jeśli starszy budżet podaje, że zatrzymuje płatną pracę po osiągnięciu limitu, wybierz inną regułę w jego wierszu lub naciśnij <strong>Usuń</strong>."
+      "Budżety kredytów nigdy nie zatrzymują płatnej pracy; zatrzymuje ją tylko wyczerpanie kredytów. Agent może mieć domyślny cel kredytowy dla każdego uruchomienia. To wskazówka: agent stara się mieścić w nim i mimo to kończy pracę. Aplikacja webowa nie ma na to pola, więc poproś swojego Osobistego asystenta, by je ustawił, albo użyj połączonej aplikacji, która może zmieniać agentów.",
+      "Właściciele, administratorzy i zarządcy rozliczeń widzą każdy budżet i to, ile wydał, w <strong>Administracja</strong> → <strong>Użycie operacyjne</strong>, na stronie zatytułowanej <strong>Usage and limits</strong>. Jeśli starszy budżet mówi, że przy swoim limicie zatrzymuje płatną pracę, zarządca rozliczeń może w jego wierszu wybrać <strong>Inherit</strong> albo <strong>No cap at this scope</strong>, albo nacisnąć <strong>Usuń</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Ogranicz przechowywane pliki",
+    "text": [
+      "Przechowywane pliki mają własny limit miejsca, oddzielony od kredytów. Ustawiają go właściciele i administratorzy organizacji."
+    ],
+    "steps": [
+      "Przełącz się na zespół, który chcesz, a potem otwórz <strong>Administracja</strong> → <strong>Użycie operacyjne</strong> i znajdź <strong>Limity pamięci</strong>.",
+      "Każdy wiersz pokazuje, ile jest przechowywane: dla organizacji, dla wybranego zespołu i dla każdego projektu tego zespołu.",
+      "Wpisz limit w GB obok wiersza i opuść pole. Zapisuje się samo. Zostaw puste, by nie mieć limitu."
+    ],
+    "after": [
+      "Obowiązuje jeden limit dla każdego nowego pliku: zespołu, jeśli ma własny, w przeciwnym razie projektu, a potem organizacji. Plik, który przekroczyłby ten limit, zostaje odrzucony. Budżety kredytów nie zmieniają limitów pamięci."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Jeśli oferta się zmieni, naciśnij <strong>Przejrzyj zaktualizowane opcje</strong> i wybierz ponownie. Jeśli automatyczne uzupełnienie zatrzyma się, sprawdź metodę płatności i alert rozliczeń pod kątem następnego kroku."
     ]
   },
+  "addOns": {
+    "title": "Zarządzaj subskrypcjami i dodatkami",
+    "text": [
+      "Gdy <strong>Subscriptions & add-ons</strong> pojawia się w <strong>Kredyty i rozliczenia</strong>, właściciele organizacji i administratorzy mogą przejrzeć dostępne oferty i aktualne subskrypcje. Jeśli wybierzesz anulowanie dodatku, sprawdź <strong>Koniec</strong>, a następnie naciśnij <strong>Potwierdź anulowanie</strong>."
+    ]
+  },
   "history": {
     "title": "Przejrzyj cykl rozliczeń lub pobierz fakturę",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Jeśli historia nadal jest rekonsylowana, naciśnij <strong>Odśwież historię</strong>, aby sprawdzić ponownie. Jeśli widzisz oddzielną <strong>Live billing</strong> i <strong>Sandbox · test payments</strong> historię, wybierz tę, której potrzebujesz."
-    ]
-  },
-  "addOns": {
-    "title": "Zarządzaj subskrypcjami i dodatkami",
-    "text": [
-      "Gdy <strong>Subscriptions & add-ons</strong> pojawia się w <strong>Kredyty i rozliczenia</strong>, właściciele organizacji i administratorzy mogą przejrzeć dostępne oferty i aktualne subskrypcje. Jeśli wybierzesz anulowanie dodatku, sprawdź <strong>Koniec</strong>, a następnie naciśnij <strong>Potwierdź anulowanie</strong>."
     ]
   },
   "recovery": {

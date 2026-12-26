@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Construiràs un flux de treball de dos passos per a un cafè: Nessie llegeix una pàgina web pública d'un proveïdor, i després un agent publica en un canal un resum breu. El provaràs, l'executaràs una vegada i llegiràs l'execució."
+    ],
+    "items": [
+      "Cal ser propietari o administrador de l'organització, perquè només ells creen i executen fluxos de treball. Vegeu <roles>Nivells d'accés</roles>.",
+      "Un agent compartit, no privat, que s'hagi afegit a un canal. Vegeu <firstAgent>Crea el teu primer agent</firstAgent> i <sharing>Qui el pot fer servir i qui el pot canviar</sharing>.",
+      "Un canal per al resum. Vegeu <firstChannel>Obre un canal i parla amb el teu equip</firstChannel>.",
+      "L'adreça d'una pàgina web pública per vigilar, com la pàgina de notícies d'un proveïdor."
+    ]
+  },
+  "draw": {
+    "title": "1. Dibuixa el flux de treball",
+    "steps": [
+      "Obre <strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Workflows</strong> i tria <strong>Nou flux de treball</strong>. El dissenyador s'obre amb un llenç buit.",
+      "Al camp del nom de dalt, escriu <strong>Notícies del proveïdor</strong>.",
+      "A l'esquerra del llenç, tria <strong>Eines</strong> i després <strong>Web Fetch</strong>. Selecciona el pas nou, i a <strong>Configuració del pas</strong> escriu l'adreça de la teva pàgina, començant per https://, a <strong>URL</strong>.",
+      "Tria el <strong>+</strong> de la sortida del pas Web Fetch, i després <strong>Agents</strong> i el teu agent. El pas de l'agent apareix després, ja connectat.",
+      "Selecciona el pas de l'agent. Tria el teu canal a <strong>Canal</strong>. A <strong>Instrucció</strong>, escriu <em>Resumeix aquesta pàgina en tres línies curtes per a l'equip del cafè:</em> i després copia al final el token que apareix a <strong>Usa la sortida d’un pas anterior</strong> per al pas Web Fetch.",
+      "Tria <strong>Crea el flux de treball</strong>. El botó desapareix i, a partir d'aquí, el flux de treball es desa sol."
+    ],
+    "after": [
+      "El token és el que passa el text de la pàgina a l'agent. Vegeu <draw>Dibuixa un flux de treball</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Prova'l",
+    "text": [
+      "Una prova és una execució real: el teu agent treballa i publica al canal."
+    ],
+    "steps": [
+      "Tria <strong>Prova</strong>. Nessie desa el flux de treball, l'instal·la i inicia una execució.",
+      "Quan acabi l'execució, selecciona cada pas i mira a <strong>Última prova</strong>. Tots dos mostren <strong>Completat</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Executa'l i llegeix l'execució",
+    "text": [
+      "La prova ja ha instal·lat el flux de treball, així que no cal instal·lar res a mà. Una instal·lació és la còpia que s'executa."
+    ],
+    "steps": [
+      "Torna a <strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Workflows</strong>, obre <strong>Notícies del proveïdor</strong> i després la seva instal·lació. Tria <strong>Inicia l’execució</strong>.",
+      "A <strong>Execucions</strong>, obre l'execució més recent. Veus la seva <strong>Sortida de l’execució</strong> i què ha fet cada pas."
+    ]
+  },
+  "check": {
+    "title": "Comprova que ha funcionat",
+    "text": [
+      "L'execució és <strong>Completada</strong>, i les tres línies de l'agent sobre la pàgina apareixen al teu canal. Si l'execució ha fallat:"
+    ],
+    "items": [
+      "Si el pas de l'agent diu <strong>La destinació de tasca de l’agent no està disponible per a aquesta execució del flux de treball.</strong>, l'agent no és en aquest canal. Afegeix-lo des de <strong>Detalls</strong> → <strong>Agents</strong> del canal, i després torna a executar.",
+      "Si el pas Web Fetch ha fallat, comprova que l'adreça a <strong>URL</strong> s'obre sense iniciar sessió. L'error és al pas; vegeu <failed>Corregeix una execució fallida o bloquejada</failed>."
+    ]
+  },
+  "next": {
+    "title": "Què segueix",
+    "items": [
+      "<triggers>Inicia'l automàticament</triggers>: afegeix un horari perquè s'executi cada matí.",
+      "<install>Instal·la'l i executa'l</install>: pausa o desactiva una instal·lació.",
+      "<batch>Treballs per lots</batch> per recórrer una llista un element cada vegada.",
+      "<scheduled>Fes que un agent faci alguna cosa segons un horari</scheduled>."
+    ]
+  }
+}

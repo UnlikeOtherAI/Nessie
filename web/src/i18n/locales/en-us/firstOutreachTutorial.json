@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "Send one email to a short list of contacts, check who will get it before it goes, and see what was sent. The example is a café called Juniper Café telling three regulars that it is closed on Monday."
+    ],
+    "items": [
+      "An email channel in your selected team that is able to send. To make one, <share>share an email address with your team</share> or <email>connect one</email>.",
+      "To create and send a batch, you need to manage that channel, or be an organization owner or admin.",
+      "Customer records set up for your team, which happens automatically. See <crm>Contacts and the CRM</crm> if a page says otherwise.",
+      "Three email addresses that you can open, so that you can see the message arrive."
+    ]
+  },
+  "contacts": {
+    "title": "1. Add the contacts to a list",
+    "steps": [
+      "Open <strong>Clients</strong>, press <strong>+</strong> beside <strong>Contacts</strong> and choose <strong>Add contacts</strong>. Under <strong>How</strong>, choose <strong>Paste text</strong>.",
+      "In <strong>Text with people in it</strong>, type three lines, each with a name and one of your addresses: <strong>Sam Hill</strong>, <strong>Priya Nair</strong>, and <strong>Tom Reed</strong>. Press <strong>Find contacts</strong>. Nessie shows the people it read, with a check beside each.",
+      "Under <strong>Add to list</strong>, choose <strong>New list…</strong> and enter <strong>Café regulars</strong> under <strong>List name</strong>. Press <strong>Add 3 to Café regulars</strong>, then <strong>Done</strong>."
+    ],
+    "after": [
+      "The list appears under <strong>Contacts</strong>. Adding people messages nobody."
+    ]
+  },
+  "write": {
+    "title": "2. Write the message",
+    "text": [
+      "A closure is something people need to know, so this batch uses the <strong>Service</strong> purpose. Use <strong>Marketing</strong> for offers and news; it reaches only people whose consent to marketing is confirmed."
+    ],
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> and press <strong>New batch</strong>.",
+      "Enter <strong>Monday closure</strong> under <strong>Name</strong>, choose your email channel under <strong>Send from</strong>, choose <strong>Café regulars</strong> under <strong>To</strong> and set <strong>Purpose</strong> to <strong>Service</strong>.",
+      "Leave <strong>Template</strong> on <strong>Write my own message</strong>. Enter <strong>Closed on Monday</strong> as the <strong>Subject</strong> and, in the message, type <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Press <strong>Create draft</strong>. The batch page opens and saves your changes as you make them."
+    ]
+  },
+  "send": {
+    "title": "3. Review and send it",
+    "steps": [
+      "Press <strong>Review…</strong>. Nessie reads the list, then shows who gets the message, who does not and why, a sample with a real first name in it, and the estimated cost.",
+      "Read the sample, then press <strong>Send to 3 people</strong>. A sent message cannot be taken back."
+    ],
+    "after": [
+      "Messages go out a few a minute, and you can leave the page."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The batch page counts what was sent, and <strong>Recipients</strong> lists each person with what happened. When all three say <strong>Sent</strong>, look in your three inboxes. Sent means the message was handed to your email provider; email does not confirm delivery."
+    ],
+    "items": [
+      "<strong>Your channel is not listed under Send from.</strong> It cannot send yet, or you cannot answer on it. <channel>Connect an email address</channel> explains how a team address starts sending.",
+      "<strong>Someone says Not sent.</strong> The reason is beside their name, such as no number or address, or that they got another batch in the last 24 hours. <follow>Follow a batch while it sends</follow> has more."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<templates>Keep wording in templates</templates>",
+      "<outbox>Check messages an agent prepared, one at a time</outbox>",
+      "<inbox>Answer the replies in the Clients inbox</inbox>",
+      "<newsletter>Send your first newsletter</newsletter>"
+    ]
+  }
+}

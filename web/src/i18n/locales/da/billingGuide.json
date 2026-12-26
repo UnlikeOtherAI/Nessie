@@ -3,7 +3,7 @@
     "title": "Hvem kan se fakturering",
     "text": [
       "Åbn <strong>Admin</strong> → <strong>Kreditter og fakturering</strong>, eller følg faktureringslinket i en underretning eller adgangsmeddelelse.",
-      "Organisationsejere og administratorer kan se regningen, kreditter, abonnementer og betalingshistorik for alle teams i organisationen. Hvis du kun administrerer et team, skal du skifte til det team og åbne <strong>Kreditter og fakturering</strong> for at se dets <strong>Teamforbrug</strong>. Kun organisationens faktureringsansvarlige kan se den fælles saldo eller foretage betalinger."
+      "Organisationsejere og administratorer kan se regningen, kreditterne, abonnementerne og betalingshistorikken for alle teams i organisationen. Hvis du kun administrerer et team, skal du skifte til det team og åbne <strong>Kreditter og fakturering</strong> for at se dets <strong>Teamets forbrug</strong>. Organisationsejere og administratorer er organisationens faktureringsansvarlige: kun de kan se den fælles saldo eller foretage betalinger."
     ]
   },
   "setup": {
@@ -17,11 +17,24 @@
       "Hvis du bruger en App Store-version af Nessie, skal du åbne dit team i en webbrowser for at foretage betalinger."
     ]
   },
+  "trial": {
+    "title": "Brug den gratis prøveperiode",
+    "text": [
+      "En ny organisation starter med en gratis prøveperiode for den person, der opretter den. Prøveperioden dækker kun deres plads: betalt arbejde, for eksempel AI og cloud-browsere, kræver stadig kreditter.",
+      "En påmindelse under <strong>Underretninger</strong> nævner den dag, prøveperioden slutter, og tilbyder <strong>Opsæt fakturering</strong>. Kun personer, der administrerer fakturering, ser den. De kan skjule den, og den vender tilbage dagen efter."
+    ],
+    "items": [
+      "At invitere nogen i prøveperioden afslutter den gratis periode. Før invitationen virker, kræves betaling for hver nuværende plads og den nye. Du bliver spurgt, når du sender invitationen, ikke når den accepteres.",
+      "Når prøveperioden slutter uden betaling, erstatter en besked jeres teams sider. Faktureringsansvarlige kan opsætte fakturering derfra; alle andre bliver bedt om at spørge en organisationsejer eller administrator. Teamets arbejde gemmes.",
+      "De gratis dage opkræves ikke senere."
+    ]
+  },
   "seats": {
     "title": "Pladser og invitationer",
     "text": [
       "Kravene til pladser afhænger af din plan. På en plan med et fast antal pladser kan en invitation kræve en ledig plads. Hvis Nessie siger, at der ikke er nogen, skal du annullere en ubrugt invitation eller kontakte support for at få flere pladser.",
-      "Hvis afsendelse eller genafsendelse kræver betaling, skal du følge det næste trin, der vises i invitationen. En organisationsejer eller administrator kan åbne <strong>Kreditter og fakturering</strong>, gennemføre betalingen og derefter vende tilbage og sende invitationen igen."
+      "Hvis afsendelse eller genafsendelse kræver betaling, skal du følge det næste trin, der vises i invitationen. En organisationsejer eller administrator kan åbne <strong>Kreditter og fakturering</strong>, gennemføre betalingen og derefter vende tilbage og sende invitationen igen.",
+      "Om du vælger antal pladser, afhænger af planen. <strong>Pladser at købe</strong> vises kun for en plan med faste pladser. En faktureringscyklus angiver pladserne som <strong>Faste pladser</strong> eller <strong>Automatiske pladser</strong> og viser, hvor mange der gjaldt i hver del af måneden. En <guests>gæst</guests> bruger en betalt plads, ligesom ethvert medlem."
     ]
   },
   "credits": {
@@ -31,11 +44,36 @@
       "Når kreditterne slipper op, sættes arbejde, der kræver kreditter, på pause. Brug <strong>Bed om kreditter</strong>, når det tilbydes, for at underrette en faktureringsansvarlig, eller kontakt din teamadministrator. Når kreditterne er tilgængelige, skal du selv prøve handlingen igen."
     ]
   },
+  "usage": {
+    "title": "Se, hvad der er opkrævet og brugt",
+    "text": [
+      "<strong>Kreditter og fakturering</strong> viser noget forskelligt for personer, der administrerer organisationens fakturering, og for et teams egne administratorer."
+    ],
+    "items": [
+      "Organisationsejere og administratorer ser <strong>Hidtil regning</strong> med dens linjer og <strong>Kreditsaldo</strong> med et eventuelt beløb reserveret til arbejde, der stadig kører. Hvert tal viser, hvornår det blev taget.",
+      "For at se én måned i detaljer trykker du på <strong>Vis faktureringscyklusser</strong> og derefter på <strong>Vis cyklus</strong>. Den viser abonnementslinjer, <strong>Forbrugsgebyrer</strong> med de kreditter hver enkelt brugte, start- og slutsaldoen og eventuelle dokumenter, herunder en <strong>Forbrugsoversigt</strong>, når en er tilgængelig.",
+      "Et teams ejere og administratorer, der ikke administrerer organisationens fakturering, ser en side med overskriften <strong>Teamets forbrug</strong> for det team, de er i, med <strong>Registreret aktivitet</strong>, <strong>Registreret kreditforbrug</strong> fordelt på kilde og <strong>Gemt kredithistorik for teamet</strong>."
+    ]
+  },
   "creditBudgets": {
     "title": "Kreditbudgetter",
     "text": [
-      "Kreditbudgetter stopper aldrig betalt arbejde; det gør kun, at kreditterne slipper op. Et kreditmål for én kørsel eller som en agents standard er vejledende: agenten forsøger at holde sig inden for det og gør stadig arbejdet færdigt.",
-      "Ejere, administratorer og faktureringsansvarlige ser hvert budget og forbruget under <strong>Admin</strong> → <strong>Driftsforbrug</strong>. Hvis et ældre budget siger, at det stopper betalt arbejde ved sin grænse, så vælg en anden regel i dets række eller tryk på <strong>Slet</strong>."
+      "Kreditbudgetter stopper aldrig betalt arbejde; kun at løbe tør for kreditter gør. En agent kan have et standardmål for kreditter for hver kørsel. Det er en vejledning: agenten sigter efter at holde sig inden for det og færdiggør stadig arbejdet. Webappen har ingen felt til det, så bed din Personlige assistent om at sætte det, eller brug en forbundet app, der må ændre agenter.",
+      "Ejere, administratorer og faktureringsansvarlige ser hvert budget og, hvad det har brugt, under <strong>Admin</strong> → <strong>Driftsforbrug</strong>, på en side med overskriften <strong>Forbrug og grænser</strong>. Hvis et ældre budget siger, at det stopper betalt arbejde ved sit loft, kan en faktureringsansvarlig vælge <strong>Arv</strong> eller <strong>Ingen loft på dette niveau</strong> i sin række eller trykke på <strong>Slet</strong>."
+    ]
+  },
+  "storage": {
+    "title": "Begræns gemte filer",
+    "text": [
+      "Gemte filer har deres egen pladsgrænse, adskilt fra kreditter. Organisationsejere og administratorer sætter den."
+    ],
+    "steps": [
+      "Skift til det team, du vil have, og åbn derefter <strong>Admin</strong> → <strong>Driftsforbrug</strong>, og find <strong>Lagerkvoter</strong>.",
+      "Hver række viser, hvor meget der er gemt: for organisationen, det valgte team og hvert af teamets projekter.",
+      "Skriv en grænse i GB ved siden af en række, og forlad feltet. Den gemmes af sig selv. Lad feltet stå tomt for ubegrænset."
+    ],
+    "after": [
+      "Én grænse gælder for hver ny fil: teamets, hvis det har en, ellers projektets, ellers organisationens. En fil, der ville få lageret over grænsen, afvises. Kreditbudgetter ændrer ikke lagergrænser."
     ]
   },
   "topUp": {
@@ -49,6 +87,12 @@
       "Hvis et tilbud ændres, skal du trykke på <strong>Gennemgå opdaterede muligheder</strong> og vælge igen. Hvis automatisk optankning stopper, skal du kontrollere betalingsmetoden og faktureringsunderretningen for næste trin."
     ]
   },
+  "addOns": {
+    "title": "Administrer abonnementer og tilføjelser",
+    "text": [
+      "Når <strong>Abonnementer og tilføjelser</strong> vises i <strong>Kreditter og fakturering</strong>, kan organisationsejere og administratorer gennemgå de tilgængelige tilbud og aktuelle abonnementer. Hvis du vælger at annullere en tilføjelse, skal du kontrollere <strong>Slutter</strong> og derefter trykke på <strong>Bekræft annullering</strong>."
+    ]
+  },
   "history": {
     "title": "Gennemgå en faktureringscyklus, eller download en faktura",
     "steps": [
@@ -58,12 +102,6 @@
     ],
     "after": [
       "Hvis historikken stadig afstemmes, skal du trykke på <strong>Opdatér historik</strong> for at kontrollere igen. Hvis du ser separat historik for <strong>Live-fakturering</strong> og <strong>Sandbox · testbetalinger</strong>, skal du vælge den, du har brug for."
-    ]
-  },
-  "addOns": {
-    "title": "Administrer abonnementer og tilføjelser",
-    "text": [
-      "Når <strong>Abonnementer og tilføjelser</strong> vises i <strong>Kreditter og fakturering</strong>, kan organisationsejere og administratorer gennemgå de tilgængelige tilbud og aktuelle abonnementer. Hvis du vælger at annullere en tilføjelse, skal du kontrollere <strong>Slutter</strong> og derefter trykke på <strong>Bekræft annullering</strong>."
     ]
   },
   "recovery": {

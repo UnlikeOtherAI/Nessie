@@ -21,7 +21,7 @@
       "Göndermek için, <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altında bağlanmış bir ekip posta kutusu. Yanıtlar oraya döner.",
       "A contact list içinde sizin selected ekip. gör <lists>Contacts ve CRM</lists>. Kontrol edin that siz ebilir read recipients ve send şuradan mailbox before siz schedule bir campaign.",
       "<strong>Bülten</strong> › <strong>Ayarlar</strong> › <strong>Gönderim</strong> altında posta adresiniz. Her e-postanın altbilgisinde yazar.",
-      "Gönderen adreslerini doğrudan bülten ayarlarından da yönetebilirsiniz.",
+      "Gönderen adreslerini ayrıca <strong>Bülten</strong> › <strong>Ayarlar</strong> altında, <strong>Gönderiliyor</strong> bölümünden de yönetebilirsiniz.",
       "Kullanılabilir gönderen yoksa taslaktan veya kayıt formundan bir posta kutusu bağlayın."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "<strong>Clients</strong> › <strong>Bülten</strong> › <strong>Kampanyalar</strong>’a gidin ve <strong>Yeni kampanya</strong>’ya basın.",
       "Ekibiniz için bir <strong>Ad</strong> verin, <strong>Gönderilecek</strong> kişileri seçin ve <strong>Başlangıç noktası</strong> altında bir tasarım, bir düzen, şablonlarınızdan biri ya da geçmiş bir kampanya seçin. <strong>Kampanya oluştur</strong>’a basın.",
-      "Kampanya sayfası, <strong>Göndermeden önce denetle</strong> altında hâlâ neyin gerektiğini listeler. <strong>Gönderen</strong> adresini seçin ve <strong>Konu</strong> ile <strong>Ön izleme metni</strong>’ni yazın.",
+      "Kampanya sayfası, <strong>Göndermeden önce kontrol et</strong> altında hâlâ gerekenleri listeler. <strong>Kimden</strong> adresini seçin, yanındaki gönderen <strong>Ad</strong>ını doldurun ve <strong>Konu</strong> ile <strong>Önizleme metni</strong> alanlarını yazın. <strong>Gönder…</strong> ad doldurulana kadar kullanılamaz kalır.",
       "<strong>E-postayı yaz</strong>’a basın. Düzenleyici açılır.",
       "Soldaki listeden blokları ekleyin ve yazı tiplerini ve renkleri <strong>E-posta stili</strong> altında ayarlayın. Çalıştıkça kaydeder. Geri dönmek için <strong>Bitti</strong>’ye basın.",
       "<strong>Gelen kutuma test gönder</strong>’e basın ve e-postayı bir alıcının göreceği gibi okuyun.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Bir iletişim formuyla mesaj alın",
-    "steps": [
-      "<strong>Kişiler</strong> › <strong>İletişim formları</strong>’na gidin ve <strong>Yeni iletişim formu</strong>’na basın.",
-      "İnsanların katıldığı listeyi ve <strong>Dil</strong>’i seçin, ardından <strong>Form oluştur</strong>’a basın.",
-      "<strong>Form</strong> sekmesinde <strong>Alanlar</strong>’ı — e-posta, ad, telefon, mesaj, seçenekler, onay kutuları — ayarlayın ve <strong>Bu posta kutusuna bildir</strong> altında her mesaj için kimin e-posta alacağını seçin.",
-      "<strong>Sitenize ekleyin</strong>’den kodu kopyalayın ya da bağlantıyı paylaşın."
-    ],
-    "after": [
-      "Her mesaj <strong>Mesajlar</strong> sekmesinde tutulur ve kişi CRM’inizdeki bir kayda eşleştirilir ya da yeni bir kayıt olarak eklenir. Pazarlama onay kutusu asla zorunlu değildir. Onu işaretleyen kişi bir onay e-postası alır ve kampanyalar ona yalnızca onayladıktan sonra ulaşır."
+    "text": [
+      "İletişim formu web sitenizde yer alır ya da bir bağlantı olarak çalışır. Her ileti saklanır, gönderenin adresi CRM'inize ve formun listesine eklenir ve bir takım posta kutusu bilgilendirilebilir. Formları <strong>Clients</strong> › <strong>Kişiler</strong> › <strong>İletişim formları</strong> altında bulun. <contactForms>İletişim formları</contactForms>, birinin nasıl oluşturulacağını, sitenize nasıl ekleneceğini ve mesajlarının nasıl okunacağını açıklar."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Ekipteki herkes, gönderebileceği bir posta kutusundan, ekibin listelerine yazabilir ve gönderebilir.",
       "Resimleriniz, <strong>Ayarlar</strong> › <strong>Resimler</strong> altında seçtiğiniz Belgeler içindeki tek bir klasörden gelir. Nessie’nin stok resimleri klasör gerektirmez.",
       "Düğmeler, bağlantılar, altbilgi ve renkli bir bant ya da kart üzerindeki metin, siz kendiniz bir renk seçmediğiniz sürece, arkasındaki renge karşı okunabilir bir renk alır.",
-      "Formlarınıza botların girmesini önlemek için <strong>Ayarlar</strong> › <strong>Spam koruması</strong> altında Cloudflare Turnstile ya da hCaptcha ekleyin."
+      "Kendi sağlayıcınızdan bir bot denetimini formlarınıza eklemek için <strong>Ayarlar</strong> altındaki <strong>Spam koruması</strong> bölümüne bakın."
+    ]
+  },
+  "settings": {
+    "title": "Bülten ayarlarını yapın",
+    "text": [
+      "<strong>Clients</strong> › <strong>Bülten</strong> › <strong>Ayarlar</strong> bölümünü açın. Ayarlar seçili takım için geçerlidir. Yeni abone uyarıları sizin seçiminizdir."
+    ],
+    "items": [
+      "<strong>Gönderiliyor</strong>: <strong>Gönderen adresler</strong> altında, gönderebileceğiniz takım posta kutularını görün ya da birini bağlayın. <strong>Posta adresi</strong>nizi girin. Yasaların gerektirdiği gibi her e-postanın altbilgisinde yazılır.",
+      "<strong>Resimler</strong>: <strong>Klasör seç</strong> düğmesine basın, Belgeler içinde bir klasör seçin ve <strong>Bu klasörü kullan</strong> düğmesine basın. Oluşturucudan yapılan yüklemeler de oraya gider.",
+      "<strong>Spam koruması</strong>: formlar zaten yerleşik korumaya sahiptir. Cloudflare Turnstile ya da hCaptcha eklemek için bir <strong>Doğrulama sağlayıcısı</strong> seçin, kendi hesabınızdan <strong>Site anahtarı</strong> ve <strong>Gizli anahtar</strong> değerlerini girin ve <strong>Korumayı kaydet</strong> düğmesine basın. Gizli anahtar bir daha asla gösterilmez. Turnstile için, formun yer aldığı her siteyi widget'ın ana makine adlarına ekleyin. Ardından, bunu isteyen her kayıt formunda <strong>Koruma</strong> altından <strong>Yönetilen doğrulama</strong> seçeneğini açın."
+    ],
+    "after": [
+      "E-postadaki abonelikten çıkma bağlantısı, okuyucunun <strong>Bu posta listesi</strong> ya da takımınızdan gelen her bülteni seçebildiği, nedenini yazabildiği ve <strong>Aboneliği iptal et</strong> düğmesine basabildiği bir sayfa açar. Hemen etkili olur. Sayfa, bir hataysa diye <strong>Yeniden abone ol</strong> seçeneğini sunar."
     ]
   }
 }

@@ -1,0 +1,123 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Nasc do chuntas Google, agus is féidir leis na gníomhairí a labhraíonn tú leo oibriú le Gmail, Google Calendar, Meet, Teagmhálaithe, Drive, Docs, Sheets agus Slides thar do cheann: ríomhphost a aimsiú agus freagra a dhréachtú, a fheiceáil cathain a bhfuil tú saor, comhad a léamh i Drive nó sraitheanna a chur le spreadsheet. Roghnaíonn tú gach cead. Fanann seoladh ríomhphoist, agus athrú ar dhoiciméad nó ar spreadsheet, ar do cheadú."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Do shocruithe</strong> → <strong>Google</strong>: nasc cuntas, roghnaigh cad is féidir le gníomhairí a dhéanamh, agus oscail gach cuntas.",
+      "<strong>Apps</strong> → <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Google Meet</strong>, <strong>Google Drive</strong>, <strong>Google Docs</strong>, <strong>Google Sheets</strong> nó <strong>Google Slides</strong> → <strong>Nasc</strong>, ansin <strong>Bainistigh seirbhísí Google</strong>. Osclaíonn sé an leathanach céanna.",
+      "I gcomhrá: nuair a theastaíonn cuntas nó cead nach dtug tú ó ghníomhaire, treoraíonn cárta dar teideal <strong>Cuntas Google ag teastáil</strong> nó <strong>Cead ag teastáil</strong> thú chuig an leathanach sin le <strong>Nasc Google</strong> nó <strong>Bainistigh seirbhísí Google</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Ní mór sínithe isteach Google a shocrú ar do Nessie. Mura ndeir an leathanach nach bhfuil Google ar fáil, iarr ar an duine a reáchtálann é.",
+      "Úsáid do chuntas Google féin. I neagraíocht Google Workspace, b’fhéidir go gcuireann do riarthóir teorainn ar na ceadanna is féidir leat a thabhairt.",
+      "Ní féidir cead a bhfuil <strong>Not available yet</strong> marcáilte air a thabhairt go fóill, mar níor cumasaíodh é ar do Nessie. Ní mór don duine a reáchtálann é é a chumasú sula dtabharfaidh aon duine é. Níl Drive, Docs, Sheets agus Slides cumasaithe de réir réamhshocraithe.",
+      "Is féidir le do Chúntóir Pearsanta Google a úsáid cibé uair a thugann tú cead. Teastaíonn ó gach gníomhaire eile go gcasfar a uirlisí Google air freisin, faoi <strong>Rochtain</strong> ar a leathanach."
+    ]
+  },
+  "connect": {
+    "title": "Ceangail do chuntas",
+    "steps": [
+      "Oscail <strong>Do shocruithe</strong> → <strong>Google</strong>. Má tá cuntas liostaithe agat cheana agus gur mian leat ceann eile, roghnaigh <strong>Nasc Google</strong>.",
+      "Tosaíonn gach cead casta ar. Cas as na cinn nach dteastaíonn uait.",
+      "Roghnaigh <strong>Tabhair na ceadanna roghnaithe</strong>, nó <strong>Tabhair gach cead</strong> do na ceadanna go léir atá ar fáil.",
+      "Glac leis ar scáileán toilithe Google. Filleann tú ar Nessie, agus tá do chuntas liostaithe."
+    ],
+    "after": [
+      "Chun rochtain a athrú ar ball, oscail an cuntas. Faoi <strong>Permissions</strong>, roghnaigh <strong>Grant</strong> chun cead a iarraidh ó Google, nó <strong>Block</strong> chun ceann a chasadh as in Nessie gan dínascadh."
+    ]
+  },
+  "gmailAgents": {
+    "title": "Roghnaigh cé na gníomhairí a fhéadfaidh do Gmail a úsáid",
+    "text": [
+      "Tá liosta gníomhairí ag Gmail féin, ar bharr do cheadanna. Ceadaítear do do Chúntóir Pearsanta nuair a naisc tú."
+    ],
+    "steps": [
+      "Oscail <strong>Do shocruithe</strong> → <strong>Google</strong>, ansin oscail do chuntas.",
+      "Faoi <strong>Agents with access</strong>, cas ar gach gníomhaire ar féidir leis an mbosca poist seo a úsáid. Teastaíonn ón ngníomhaire a uirlisí Gmail a bheith ar siúl freisin."
+    ],
+    "after": [
+      "Níl liosta ag Calendar, Meet, Teagmhálaithe, Drive, Docs, Sheets agus Slides: is féidir le gníomhaire a bhfuil a uirlisí Google ar siúl iad a úsáid i do chomhráite."
+    ]
+  },
+  "products": {
+    "title": "Cad is féidir le gníomhairí a dhéanamh i ngach táirge",
+    "items": [
+      "<strong>Gmail</strong>: cuardaigh do ríomhphost, léigh teachtaireachtaí, snáitheanna agus ceangaltáin, sábháil ceangaltán isteach i Nessie, scríobh agus athraigh dréachtanna, seol iad nuair a dheonaíonn tú, agus lipéadaigh, cartlannaigh, marcáil mar léite nó bog snáithe go dtí an bosca bruscair.",
+      "<strong>Google Calendar</strong>: liostaigh do fhéilirí, léigh imeachtaí, féach nuair a bhíonn tú gnóthach, cruthaigh, athraigh agus cealaigh imeachtaí, agus freagair cuiridh.",
+      "<strong>Google Meet</strong>: déan nasc Meet, do ghlao nó d’imeacht féilire. Féach <calls>Glaonna</calls>.",
+      "<strong>Teagmhálaithe</strong>: cuardaigh ainm a luann tú, i do theagmhálaithe agus i eolaire d’eagraíochta, chun an seoladh ríomhphoist a fháil.",
+      "<strong>Google Drive</strong>: cuardaigh do chomhaid, féach ar a sonraí, léigh a dtéacs, agus sábháil cóip de chomhad isteach i Nessie. Ní athraítear, ní bogtar, ní roinntear ná ní scriostar rud ar bith i Drive.",
+      "<strong>Google Docs</strong>: léigh doiciméad, cruthaigh ceann, agus cuir téacs leis.",
+      "<strong>Google Sheets</strong>: léigh cealla agus cluaisíní, cuir sraitheanna leis, agus cuir na luachanna in ionad a chéile in raon.",
+      "<strong>Google Slides</strong>: léigh téacs agus nótaí cainteora cur i láthair."
+    ],
+    "after": [
+      "Nuair a bheidh <strong>Léigh do ríomhphost</strong> tugtha agat, is féidir leat do Gmail féin a léamh i Nessie freisin: roghnaigh <strong>Oscail ríomhphost</strong> ar leathanach an chuntais."
+    ]
+  },
+  "approvals": {
+    "title": "Cad a fhanann ar do cheadú",
+    "items": [
+      "Fanann seoladh ríomhphoist i gcónaí ort. Níl aon socrú ann a chasann é seo as.",
+      "Fanann cruthú doiciméid, téacs a chur le ceann, sraitheanna a chur leis agus cealla a athsholáthar ort, gach ceann acu. Taispeánann an cárta an téacs nó na cealla beachta, agus scríobhann a cheadú díreach an méid sin.",
+      "Fanann imeacht féilire a chruthú le haíonna, athrú ar liosta aíonna imeachta agus imeacht a chealú ort.",
+      "Ní fhanann imeacht gan aíonna, athrú ar imeacht nach mbaineann lena liosta aíonna, agus do fhreagra ar chuireadh. D’fhéadfadh Google an t-athrú a chur in iúl do na haíonna fós.",
+      "Ní fhanann ríomhphost a dhréachtú agus a eagrú, nasc Meet a chruthú, agus comhad a shábháil isteach i Nessie."
+    ],
+    "after": [
+      "Chun ligean do ghníomhaire athruithe féilire a dhéanamh duit gan iarraidh, oscail do chuntas agus úsáid <strong>Cúnamh féilire</strong> → <strong>Lig do ghníomhaire gníomhartha féilire a láimhseáil…</strong>. Roghnaigh <strong>Gníomhaigh aon uair a iarraim, gan deimhniú</strong>, nó <strong>Cinn laistigh de nóta a scríobhaim</strong> agus déan cur síos ar cad is féidir leis a chinneadh. Clúdaíonn sé seo iarratais a dhéanann tú, ní sceidil ná uathoibriúcháin riamh, agus ní sheolann sé ríomhphost riamh."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Deonaithe",
+        "meaning": "Ceadaíonn Google é, agus is féidir le gníomhairí é a úsáid."
+      },
+      {
+        "term": "Blocáilte anseo",
+        "meaning": "Ceadaíonn Google é, ach chas tú as in Nessie é. Ní féidir le Google cead aonair a aisghairm, mar sin dínasc an cuntas chun é a bhaint ag Google."
+      },
+      {
+        "term": "Diúltaithe ag Google",
+        "meaning": "D’iarr Nessie é agus níor cheadaigh tú é ar scáileán Google. Roghnaigh <strong>Iarr arís</strong>."
+      },
+      {
+        "term": "Níl ar fáil fós",
+        "meaning": "Níor chumasaigh an duine a reáchtálann do Nessie é, mar sin ní féidir é a thabhairt."
+      },
+      {
+        "term": "Teastaíonn athúdarú arís",
+        "meaning": "Ní ghlacann Google leis an sínithe isteach sábháilte a thuilleadh. Sínigh isteach arís."
+      }
+    ]
+  },
+  "recovery": {
+    "title": "Athchóirigh rochtain nó athraigh cuntais Google",
+    "items": [
+      "Má deir do chuntas <strong>Teastaíonn athúdarú arís</strong>, oscail é agus roghnaigh <strong>Sínigh isteach i Google arís</strong> faoi <strong>Status and data</strong>.",
+      "Fanann cead a bhfuil <strong>Blocáilte anseo</strong> marcáilte air blocáilte tar éis sínithe isteach Google eile. Roghnaigh <strong>Díbhlocáil</strong> chun ligean do ghníomhairí é a úsáid arís.",
+      "Chun cuntas eile a chur leis, oscail <strong>Do shocruithe</strong> → <strong>Google</strong> agus roghnaigh <strong>Nasc Google</strong>. Má tá níos mó ná ceann amháin agat, abair leis an ngníomhaire cén seoladh is cóir a úsáid, mura bhfiafraíonn sé.",
+      "Chun deireadh a chur le Nessie cuntas a úsáid, oscail é agus roghnaigh <strong>Disconnect</strong> faoi <strong>Status and data</strong>. Is gníomh ar leith é <strong>Scrios sonraí allmhairithe (Delete imported data)</strong> a bhaineann an méid a allmhairíodh."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Ní fheiceann gníomhairí ach an méid a fhéadfaidh do chuntas Google a oscailt. Úsáideann siad é nuair a iarrann tú orthu, nó ar sceideal a shocraíonn tú féin, agus ní thaispeántar an méid a léann siad ach duitse.",
+      "Baineann an nasc leat sa fhoireann ina ndearnadh é. I bhfoireann eile, nasc arís.",
+      "Léann gníomhaire comhaid suas le 20 MB mar théacs. Tugann comhad níos mó, nó íomhá, a mhionsonraí amháin. Is féidir le cóip a shábháiltear isteach i Nessie a bheith suas le 25 MB, agus is féidir leis sin do cheangaltán ríomhphoist sábháilte freisin.",
+      "Tá athrú amháin ar spreadsheet teoranta do 500 sraith, 2,000 cill agus 20,000 carachtar. Tá cur leis an doiciméad amháin teoranta do 20,000 carachtar.",
+      "Ní féidir le gníomhairí a bhfuil ticéid á oibriú acu do Drive, Docs, Sheets nó Slides a úsáid."
+    ]
+  }
+}

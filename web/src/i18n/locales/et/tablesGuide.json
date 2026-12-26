@@ -63,6 +63,22 @@
         "<strong>Keegi teine muutis rida enne sind.</strong> Lahter näitab viimast väärtust ja teade ütleb, kes selle muutis. <strong>Kasuta minu</strong> paneb sinu väärtuse tagasi."
       ]
     },
+    "column": {
+      "title": "Seadista veerg",
+      "steps": [
+        "Vajuta päise lõpus <strong>+</strong>, et lisada veerg. Et seda muuta, ava selle menüü ja vali <strong>Muuda veergu</strong>. <strong>Lisa veerg vasakule</strong> ja <strong>Lisa veerg paremale</strong> lisavad selle kõrvale ühe.",
+        "Kirjuta <strong>Nimi</strong> ja vali <strong>Tüüp</strong>.",
+        "Arvu või täisarvu puhul saad anda <strong>Ühiku</strong>, näiteks £ või kg, ning arvu puhul <strong>Komakohad</strong> vahemikus 0 kuni 10. Valiku puhul loetle <strong>Valikud</strong> nupuga <strong>Lisa valik</strong> ja järjesta need nooltega.",
+        "Jaotises <strong>Mida see sisaldab</strong> ütle, mis veergu läheb.",
+        "Lülita sisse <strong>Ei tohi olla tühi</strong> või <strong>Dubleerimised keelatud</strong>, kui vajad neid.",
+        "Vajuta <strong>Lisa veerg</strong> või <strong>Salvesta</strong>."
+      ],
+      "after": [
+        "Kui olemasolevad read takistavad, ütleb Nessie, mitu neid on, ja pakub nuppu <strong>Näita neid ridu</strong>. Tüübimuutus, mis tühjendaks väärtused, ütleb seda nupul enne vajutamist. Valikut, mida read veel kasutavad, ei saa eemaldada enne, kui need read muudad.",
+        "<strong>Agentidele</strong> näitab veergu muutes võtit, mille järgi agendid seda kutsuvad.",
+        "<strong>Peida</strong> veeru menüüs eemaldab selle ruudustikust kustutamata; nupp <strong>Veerud</strong> toob selle tagasi."
+      ]
+    },
     "filter": {
       "title": "Filtreeri, sorteeri ja koonda",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Veerud</strong> näitab ja peidab veerge.",
         "<strong>Koonda</strong> rühmitab read ühe kuni kolme veeru järgi ning näitab iga rühma kohta <strong>Ridade arvu</strong> ja soovi korral summasid, keskmisi, madalaimat või kõrgeimat väärtust või seda, mitu erinevat väärtust veerus on. Klõpsa rühmal, et näha selle ridu.",
         "<strong>Otsi seda andmetabelit</strong> leiab read, kus mis tahes tekstiveerg sisaldab sinu kirjutatut.",
-        "Ruudustiku all olev rida võib näidata iga veeru kogusummat: <strong>Lisa kokku</strong>, seejärel vali Täidetud, Tühi, Erinevad väärtused, Kogusumma, Keskmine, Madalaim või Kõrgeim. See loeb ridu, mida filter ja otsing näitavad."
+        "Ruudustiku all olev rida võib näidata iga veeru kogusummat: <strong>Lisa kokku</strong>, seejärel vali Täidetud, Tühi, Erinevad väärtused, Kogusumma, Keskmine, Madalaim või Kõrgeim. See loeb ridu, mida filter ja otsing näitavad.",
+        "<strong>Kuupäevad filtris.</strong> Kuupäevaveerg võib olla ka <strong>sel nädalal</strong>, <strong>sel kuul</strong>, <strong>eelmisel kuul</strong> või <strong>viimased… päeva</strong>.",
+        "<strong>Kuupäevad kokkuvõttes.</strong> Kui grupeerid kuupäevaveeru järgi, vali <strong>päeva kaupa</strong>, <strong>nädala kaupa</strong>, <strong>kuu kaupa</strong> või <strong>aasta kaupa</strong>. Alguses on valitud kuu järgi."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Kui lause ei ole see, mida mõtlesid, vajuta <strong>Muuda seda</strong> ja kohanda tingimusi klõpsamisega. <strong>Koosta käsitsi</strong> avab sama koostaja ilma midagi küsimata. Küsimus ainult loeb andmetabelit, nii et see ei muuda kunagi ühtegi rida.",
         "Nessie kasutab küsimuse päringuks teisendamiseks sinu meeskonna AI-mudelit. Mudelile saadetakse selle andmetabeli ja su teiste andmetabelite veerud, mitte kunagi read."
+      ]
+    },
+    "askCode": {
+      "title": "Muuda küsimust koodina",
+      "text": [
+        "Koodiredaktor kirjutab küsimuse täielikult välja. See suudab väljendada tingimusi, mida koostaja ei joonista, näiteks rühma rühmas."
+      ],
+      "steps": [
+        "Jaotises <strong>Küsi küsimus</strong> vajuta paneeli ülaosas nuppu ⋯ ja vali <strong>Muuda koodina (täpsem)</strong>.",
+        "Muuda teksti jaotises <strong>Koodina</strong>. Veerud on nimetatud agentide kasutatavate võtmetega, mis on näha jaotises <strong>Agentidele</strong>, kui veergu muudad.",
+        "Vajuta <strong>Rakenda</strong>. Kui midagi on valesti, ütlevad redaktori all olevad laused, mis ja kus, ega miski ei muutu.",
+        "Vajuta <strong>Käivita</strong>."
+      ],
+      "after": [
+        "Kui koostaja suudab sinu küsimust näidata, avaneb see sellega. Kui ei suuda, jääb küsimus koodiks ja <strong>Käivita</strong> kasutab seda nii, nagu on kirjutatud. <strong>Sulge kood</strong> sulgeb redaktori ja <strong>Ehita käsitsi</strong> avab selle asemel koostaja."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Igaüks, kes näeb andmetabelit, saab muuta selle ridu ja veerge. Ajalugu ja tagasivõtmine on turvavõrk.",
         "Et muuta, kes andmetabelit näeb, ava selle menüü <strong>Veel</strong>, vali <strong>Andmetabeli seaded</strong> ja muuda <strong>Kes näeb ja muudab seda</strong>. Projekti andmetabeli avamine kogu meeskonnale pakutakse ainult sellele, kes saab seda projekti muuta, ja seda saab teha ainult inimene, mitte kunagi agent.",
         "Andmetabel, mida keegi ei saa näha, ei ilmu tema loendisse. Meeskonnad ei näe kunagi teiste meeskondade andmetabeleid."
+      ]
+    },
+    "manage": {
+      "title": "Leia, nimeta ümber, lingi või kustuta andmetabel",
+      "steps": [
+        "Jaotises <strong>Dokumendid</strong> ava <strong>Andmetabelid</strong> ja kirjuta väljale <strong>Otsi andmetabelit nime järgi</strong>, seejärel ava tabel.",
+        "Et seda ümber nimetada, vajuta selle nimele üleval, kirjuta uus nimi ja vajuta Enter. Nime saab muuta ka menüüs <strong>Veel</strong> → <strong>Tabeli seaded</strong>.",
+        "Et kellegi sinna suunata, vali <strong>Veel</strong> → <strong>Kopeeri link</strong>. Avamiseks vajab ta siiski juurdepääsu tabelile.",
+        "Et see kustutada, vali <strong>Veel</strong> → <strong>Kustuta andmetabel</strong> ja kinnita."
+      ],
+      "after": [
+        "Kustutatud andmetabeli saab 30 päeva jooksul taastada jaotisest <strong>Hiljuti kustutatud</strong>."
       ]
     },
     "agents": {

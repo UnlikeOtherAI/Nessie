@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez rédiger un ticket pour une petite modification du site web d’un café, demander à un agent de lancer pour ce ticket une session de code sur votre ordinateur, puis examiner la demande de tirage (pull request) qui en revient. Vous lancez vous-même la session depuis le canal du projet, afin de voir chaque étape avant de laisser un agent traiter des tickets sans surveillance."
+    ],
+    "items": [
+      "Un ordinateur à vous, connecté à l’équipe, avec le dépôt du site web du café dessus. Voir <computer>Connecter un Nessie Computer et permettre à un agent de l’utiliser</computer>.",
+      "<t3>T3 Code</t3> installé sur cet ordinateur, connecté à Claude Code ou Codex, avec le dépôt ajouté comme projet. L’ordinateur doit aussi pouvoir publier une branche et ouvrir une demande de tirage sur GitHub ou Forgejo.",
+      "Un projet avec un tableau, dont vous êtes membre et que vous pouvez modifier. Voir <project>Planifier le travail sur un tableau</project>.",
+      "Un agent partagé avec l’équipe, ajouté au <channels>canal</channels> du projet et autorisé sur votre ordinateur dans son <computers>onglet Agents</computers>. Ce tutoriel l’appelle <strong>CTO</strong>. Voir <agent>Créer votre premier agent</agent>.",
+      "Un webhook de dépôt vérifié dans le projet. Nessie ne lance pas de session T3 Code sans lui. Le configurer nécessite un propriétaire ou un administrateur de l’organisation et une demande de tirage existante liée à un ticket : suivez <repository>Renvoyer les revues GitHub ou Forgejo vers une session de code</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Rédiger le ticket",
+    "steps": [
+      "Ouvrez le tableau du projet et appuyez sur <strong>Nouvelle tâche</strong>. La fenêtre du nouveau ticket s’ouvre.",
+      "Dans <strong>Titre</strong>, saisissez <strong>Ajouter les horaires du dimanche</strong>.",
+      "Dans <strong>Description</strong>, saisissez : « Afficher de 10 h à 16 h pour le dimanche sur la page des horaires d’ouverture. Garder les horaires en semaine tels quels. »",
+      "Appuyez sur <strong>Créer la tâche</strong>. Le ticket apparaît sur le tableau avec un numéro formé de l’abréviation de votre projet et d’un compteur, par exemple <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Lancer le travail",
+    "steps": [
+      "Ouvrez le canal du projet et appuyez sur le bouton <strong>Exécuter sur un ordinateur</strong> dans la zone de message. Une fenêtre du même nom s’ouvre.",
+      "Sous <strong>Agent</strong>, choisissez <strong>CTO</strong>. Sous <strong>Ce qu’il peut faire</strong>, choisissez <strong>Applications locales sur cet ordinateur</strong>, et sous <strong>Ordinateur</strong>, sélectionnez <strong>Ordinateur privé</strong>.",
+      "Dans <strong>Instruction</strong>, saisissez : « Lis le ticket CAF-1. Lance une session T3 Code dans le dépôt du site web du café pour faire la modification, lance les tests et ouvre une demande de tirage qui mentionne CAF-1. Dis-moi l’adresse de la demande de tirage. » Utilisez votre propre numéro de ticket.",
+      "Appuyez sur <strong>Démarrer une exécution sur l’ordinateur</strong>. Votre instruction apparaît dans le canal, et l’agent répond une fois la session lancée."
+    ]
+  },
+  "follow": {
+    "title": "3. Suivre la session de code",
+    "steps": [
+      "Ouvrez <strong>Dev</strong> dans le menu latéral et appuyez sur <strong>Sessions T3</strong> dans son menu. La nouvelle session figure dans la liste, nommée d’après le projet et le travail.",
+      "Ouvrez la session. Vous voyez les instructions reçues, ce que l’agent de code a écrit et chaque outil qu’il a utilisé. Attendez qu’elle signale la demande de tirage."
+    ],
+    "after": [
+      "Si la session demande une approbation ou un secret, ouvrez-la dans T3 Code et répondez-y là-bas. Pour lui donner d’autres instructions, saisissez-les dans le champ de message et appuyez sur <strong>Envoyer</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Examiner la demande de tirage",
+    "steps": [
+      "Ouvrez la demande de tirage à l’adresse que vous ont donnée l’agent ou la session, sur GitHub ou Forgejo. Lisez les fichiers modifiés et les résultats de ses vérifications.",
+      "Si quelque chose doit changer, envoyez à la session un message qui l’indique, puis attendez qu’elle publie de nouveau. Lorsque vous êtes satisfait, approuvez et fusionnez la demande de tirage.",
+      "Ouvrez le ticket sur le tableau, collez l’adresse de la demande de tirage dans la zone de commentaire et appuyez sur <strong>Publier</strong>. Faites ensuite glisser le ticket vers <strong>Terminé</strong>."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "Cela a fonctionné si la demande de tirage fusionnée affiche les horaires du dimanche et mentionne votre ticket, et si le ticket est dans <strong>Terminé</strong>."
+    ],
+    "items": [
+      "L’agent indique qu’il faut vérifier et activer un webhook du dépôt. Le webhook de la liste en haut est absent ou suspendu : suivez <repository>les étapes du webhook</repository> et choisissez <strong>Reprendre</strong> sur le déclencheur.",
+      "L’agent indique que T3 Code ne tourne pas ou ne trouve pas de copie du dépôt. Ouvrez T3 Code sur l’ordinateur, vérifiez que le dépôt fait partie de ses projets, puis appuyez de nouveau sur <strong>Exécuter sur un ordinateur</strong>."
+    ]
+  },
+  "next": {
+    "title": "La suite",
+    "items": [
+      "<devTickets>Suivre le travail sur les tickets dans Dev</devTickets>.",
+      "<unattended>Laisser un agent traiter des tickets pendant votre absence</unattended>.",
+      "<factory>Mettre en place un workflow avec une revue indépendante</factory>."
+    ]
+  }
+}

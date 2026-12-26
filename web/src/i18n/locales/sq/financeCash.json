@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Regjistroni paratë dhe mbani dëftesat",
+    "text": [
+      "Libri i arkës mban llogaritë e ekipit tuaj, paratë e regjistruara që hyjnë dhe dalin prej tyre, dhe dëftesat pas çdo shpenzimi. Ai ju jep një bilanc që mund ta kontrolloni me bankën tuaj."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "text": [
+      "Hapni <strong>Financat</strong>, pastaj te <strong>Hyrjet dhe daljet e parasë</strong>:"
+    ],
+    "items": [
+      "<strong>Llogaritë</strong> për llogaritë dhe bilancet.",
+      "<strong>Transaksionet</strong> për paratë që hyjnë, dalin dhe kalojnë mes llogarive. Butonat e saj <strong>Shabllonet e transaksioneve</strong> dhe <strong>Regjistrimet e planifikuara</strong> hapin ato lista.",
+      "<strong>Dëftesat</strong> për dëftesat.",
+      "<strong>Pagat dhe shpenzimet e mia</strong> për të dorëzuar një dëftesë tuajën."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Pranoni kushtet e <finance>Financave</finance> dhe keni një rol të librit të arkës. Një lexues mund vetëm të shohë; një kontabilist mund të regjistrojë dhe të redaktojë.",
+      "Nëse ekipi juaj ka më shumë se një biznes, libri i arkës shfaq biznesin e parazgjedhur."
+    ]
+  },
+  "accounts": {
+    "title": "Shtoni dhe menaxhoni llogari",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Llogaritë</strong> dhe zgjidhni <strong>Shto llogari</strong>.",
+      "Shkruani <strong>Emër</strong>, <strong>Monedhën</strong>, <strong>Datën</strong> dhe <strong>Bilancin fillestar</strong>. Monedha nuk mund të ndryshohet më vonë.",
+      "Zgjidhni <strong>Shto llogari</strong>. Llogaria shfaqet me bilancin e saj.",
+      "Hapni një llogari për të parë <strong>Statusin</strong>, <strong>Bilancin fillestar</strong>, <strong>Bilancin</strong> dhe transaksionet. Për të parë bilancin e një dite më herët, vendosni <strong>Deri më</strong> te filtrat dhe aplikojeni. Shfaqet si <strong>Bilanci deri në datën e zgjedhur</strong>.",
+      "Zgjidhni <strong>Menaxho llogarinë</strong> për të <strong>Riemërtuar llogarinë</strong>, <strong>Arkivuar llogarinë</strong> ose <strong>Riaktivizuar llogarinë</strong>. Mbyllni planifikimet e ardhshme të llogarisë para se ta arkivoni."
+    ],
+    "after": [
+      "Një llogari e arkivuar mban historinë dhe bilancin e saj. Riaktivizojeni për të regjistruar sërish mbi të."
+    ]
+  },
+  "record": {
+    "title": "Regjistroni paratë që hyjnë, dalin ose kalojnë mes llogarive",
+    "text": [
+      "Një transaksion regjistron para që tashmë janë lëvizur."
+    ],
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Transaksionet</strong> dhe zgjidhni <strong>Regjistro transaksionin</strong>. Mund të nisni edhe nga një llogari.",
+      "Zgjidhni <strong>Llogarinë</strong> dhe shkruani <strong>Datën</strong>, <strong>Përshkrimin</strong> dhe <strong>Shumën</strong>. Përdorni një shumë pozitive për paratë që hyjnë dhe një shumë negative për paratë që dalin.",
+      "Nëse dëshironi, zgjidhni një <strong>Furnitor</strong> ose një <strong>Dëftesë shpenzimi</strong>.",
+      "Zgjidhni <strong>Regjistro transaksionin</strong>. Financat konfirmon që ai është ruajtur te libri i arkës së ekipit."
+    ],
+    "after": [
+      "Për para të lëvizura mes llogarive tuaja, zgjidhni <strong>Regjistro transferimin</strong>. Zgjidhni <strong>Llogarinë</strong> dhe <strong>Llogarinë e destinacionit</strong>, pastaj shkruani <strong>Datën</strong>, <strong>Përshkrimin</strong> dhe <strong>Shumën</strong>. Nëse monedhat ndryshojnë, shkruani edhe <strong>Shumën e marrë</strong>. Një <strong>Tarifë transferimi</strong> opsionale regjistrohet veçmas si shpenzim. Transferimi regjistron vetëm lëvizjen; kryeni vetë transferimin në bankën tuaj."
+    ]
+  },
+  "reverse": {
+    "title": "Korrigjoni një transaksion",
+    "steps": [
+      "Hapni hyrjen nga <strong>Transaksionet</strong> ose nga llogaria e saj.",
+      "Zgjidhni <strong>Anulo transaksionin</strong> ose <strong>Anulo transferimin</strong>.",
+      "Shkruani <strong>Datën</strong> dhe <strong>Arsyeja e anulimit</strong>, pastaj konfirmoni. Financat shton një hyrje të kundërt dhe e ruan origjinalin."
+    ],
+    "after": [
+      "Anulimi i një transferimi kompenson të dyja llogaritë dhe çdo tarifë të regjistruar.",
+      "Hiqni fillimisht lidhjen me një rresht pasqyre bankare, duke kontrolluar të dyja llogaritë për një transferim. Në një periudhë të mbyllur, rihapeni fillimisht pasqyrën. Nëse hyrja erdhi nga një dëftesë, hapeni dëftesën dhe anuloneni atë."
+    ]
+  },
+  "categories": {
+    "title": "Kategorizoni dhe etiketoni transaksionet",
+    "text": [
+      "Kategoritë tregojnë për çfarë ishin paratë. Etiketat shtojnë etiketat tuaja."
+    ],
+    "steps": [
+      "Hapni <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Kategoritë dhe etiketat</strong>. Zgjidhni <strong>Shto kategori</strong> dhe shkruani një <strong>Emër</strong> dhe një <strong>Lloj</strong> (<strong>Shpenzim</strong>, <strong>Të ardhura</strong> ose <strong>Tarifë transferimi</strong>), ose zgjidhni <strong>Shto etiketë</strong>.",
+      "Hapni një transaksion dhe, te <strong>Kategoritë dhe etiketat</strong>, zgjidhni <strong>Redakto kategoritë dhe etiketat</strong>.",
+      "Zgjidhni një kategori dhe shtoni etiketat që dëshironi. Për të ndarë shumën mes kategorish, zgjidhni <strong>Shto një ndarje</strong>. Pjesët kanë të njëjtën shenjë dhe mblidhen në shumën e transaksionit në monedhën e tij.",
+      "Zgjidhni <strong>Ruaj klasifikimin</strong>. <strong>Historia e klasifikimit</strong> shfaq vlerat e mëparshme dhe kush i ka ndryshuar, kur emri i tij është i disponueshëm."
+    ],
+    "after": [
+      "Transferimet mes llogarive tuaja mund të etiketohen, por nuk mund të kategorizohen.",
+      "Në cilësimet mund të <strong>Riemërtoni</strong>, <strong>Arkivoni</strong> ose <strong>Rikthe</strong> një kategori ose etiketë. Ato të arkivuara mbeten te transaksionet e kaluara, por nuk mund të caktohen sërish. Zgjidhni një emër për të parë transaksionet përkatëse."
+    ]
+  },
+  "templates": {
+    "title": "Ripërdorni një transaksion me shabllon",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Transaksionet</strong>, zgjidhni <strong>Shabllonet e transaksioneve</strong>, pastaj <strong>Shabllon i ri</strong>.",
+      "Zgjidhni <strong>Llojin e transaksionit</strong>: <strong>Të ardhura</strong>, <strong>Shpenzim</strong> ose <strong>Transferim</strong>. Shkruani një <strong>Emër</strong>, <strong>Llogarinë</strong> dhe vlerat parazgjedhje që doni të ripërdorni. Një transferim ka gjithashtu një <strong>Llogari destinacioni</strong>.",
+      "Ruajeni. Shablloni shfaqet në listë.",
+      "Hapeni dhe zgjidhni <strong>Përdor shabllonin</strong>. Hapet një hyrje e re me ato vlera. Kontrolloni datën dhe shumat, pastaj regjistrojeni."
+    ],
+    "after": [
+      "Hapni një shabllon dhe zgjidhni <strong>Redakto shabllonin</strong> për ta ndryshuar, ose <strong>Arkivo shabllonin</strong> për ta hequr nga lista. Transaksionet e regjistruara tashmë mbeten."
+    ]
+  },
+  "schedules": {
+    "title": "Planifikoni një hyrje që përsëritet",
+    "text": [
+      "Një planifikim ju kujton kur duhet të bëhet një hyrje. Asgjë nuk regjistrohet derisa ta konfirmoni."
+    ],
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Transaksionet</strong>, zgjidhni <strong>Regjistrimet e planifikuara</strong>, pastaj <strong>Planifikim i ri</strong>.",
+      "Zgjidhni <strong>Llojin e transaksionit të planifikuar</strong> (<strong>Hyrje</strong> ose <strong>Transferim</strong>), <strong>Llogarinë</strong>, <strong>Përshkrimin</strong> dhe <strong>Shumën</strong>. Për një hyrje, një shumë negative është para që dalin.",
+      "Vendosni <strong>Datën</strong> e parë, <strong>Frekuencën</strong> (<strong>Ditë</strong>, <strong>Javë</strong>, <strong>Muaj</strong> ose <strong>Vite</strong>) dhe <strong>Përsërit çdo</strong>.",
+      "Te <strong>Mbaron</strong>, zgjidhni <strong>Pa datë mbarimi</strong>, <strong>Në një datë mbarimi</strong> ose <strong>Pas një numri përsëritjesh</strong>.",
+      "Kontrolloni <strong>Përsëritjet e ardhshme</strong> dhe ruajeni.",
+      "Kur duhet bërë një hyrje, hapni planifikimin dhe zgjidhni <strong>Regjistro hyrjen</strong>, pastaj konfirmoni përshkrimin dhe shumën. Ose zgjidhni <strong>Kalo hyrjen</strong>."
+    ],
+    "after": [
+      "Për planifikimet mujore dhe vjetore, <strong>Kur mungon dita</strong> ofron <strong>Përdor ditën e fundit të muajit</strong> ose <strong>Kalo atë muaj</strong>. <strong>Zona kohore</strong> fillon si UTC; shkruani tuajën, si Europe/London.",
+      "Mund të zgjidhni <strong>Redakto planifikimin</strong> për të ndryshuar datat e ardhshme, <strong>Pauzo planifikimin</strong>, <strong>Rifillo planifikimin</strong> ose <strong>Anulo planifikimin</strong>. Kur rifilloni, zgjidhni <strong>Ruaj datat e humbura për shqyrtim</strong> ose <strong>Kalo datat më të hershme</strong>. <strong>Historia e përsëritjeve</strong> shfaq çfarë ndodhi me çdo datë."
+    ]
+  },
+  "receipts": {
+    "title": "Arkivoni një dëftesë dhe regjistroni shpenzimin",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong> dhe zgjidhni <strong>Shto dëftesë</strong>.",
+      "Bashkëngjitni <strong>Skedarin origjinal</strong> me <strong>Zgjidh skedarin</strong>: XML, PDF, JPEG ose PNG, deri në 10 MiB. Në telefon mund të përdorni <strong>Bëj foto të dëftesës</strong>. Kontrolloni që data dhe totali të lexohen qartë.",
+      "Nëse dëshironi, zgjidhni <strong>Lexo detajet e dëftesës</strong> për të plotësuar tregtarin, datën, monedhën, totalin dhe TVSH-në e shtypur. Ai përdor modelin e ekipit tuaj, mund të ngarkojë tarifa dhe nuk funksionon për XML. Kontrolloni çdo vlerë.",
+      "Shkruani <strong>Përshkrimin</strong>, <strong>Datën</strong>, <strong>Monedhën</strong> dhe <strong>Shumën</strong> që shfaqet në dëftesë, plus çdo <strong>Furnitor të ruajtur</strong> dhe detaje të tjera, pastaj ruajeni. Nëse skedari është arkivuar tashmë, zgjidhni <strong>Hap dëftesën e ruajtur</strong>.",
+      "Hapni dëftesën e ruajtur dhe zgjidhni <strong>Regjistro shpenzimin</strong>. Zgjidhni një <strong>Llogari</strong> në monedhën e dëftesës dhe <strong>Datën e pagesës</strong>. Shpenzimi regjistrohet dhe dëftesa kalon te <strong>Regjistruar</strong>."
+    ],
+    "after": [
+      "Skedat <strong>Në pritje të regjistrimit</strong>, <strong>Regjistruar</strong>, <strong>Anuluar</strong> dhe <strong>Të gjitha hyrjet</strong> filtrojnë listën. Zgjidhni skedarin origjinal për ta shikuar ose shkarkuar. <strong>Redakto dëftesën</strong> ndryshon një dëftesë që ende nuk është regjistruar.",
+      "Për të zhbërë një dëftesë, hiqni çdo lidhje bankare, hapeni dhe zgjidhni <strong>Anulo dëftesën</strong>. Jepni një <strong>Arsyeja</strong>, dhe një <strong>Data e korrigjimit</strong> nëse është regjistruar një shpenzim. Origjinali mbetet te <strong>Historia e dëftesës</strong>. Anulimi kërkon lejen e vet.",
+      "Një dëftesë e bashkangjitur një fature furnitori trajtohet nga fatura. Shihni <financeSuppliers>Furnitorët dhe faturat</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Detajoni një dëftesë",
+    "steps": [
+      "Hapni një dëftesë që ende nuk është regjistruar dhe shkoni te <strong>Artikujt e rreshtit</strong>.",
+      "Zgjidhni <strong>Shto rresht dëftese</strong> ose <strong>Redakto rreshtat</strong>.",
+      "Për çdo rresht, shkruani sasinë dhe çmimin për njësi, zgjidhni nëse <strong>Çmimi në dëftesë</strong> është <strong>Para TVSH-së</strong> ose <strong>Me TVSH-në</strong>, dhe vendosni <strong>Trajtimin tatimor</strong> dhe <strong>Normën tatimore (%)</strong>.",
+      "Ruajeni. Rreshtat duhet të mblidhen në shumën e dëftesës përpara se të mund ta regjistroni ose lidhni shpenzimin."
+    ]
+  },
+  "suggest": {
+    "title": "Zgjidhni kategorinë e shpenzimit",
+    "steps": [
+      "Te dëftesa, shkoni te <strong>Kategoria e shpenzimit</strong>.",
+      "Zgjidhni <strong>Sugjero kategorinë</strong> për ta pyetur modelin e ekipit, pastaj pranoni sugjerimin pasi ta keni kontrolluar me origjinalin. Ose zgjidhni <strong>Zgjidh një kategori</strong> dhe pastaj <strong>Ruaj kategorinë</strong>."
+    ],
+    "after": [
+      "Kategoria aplikohet te shpenzimi kur e regjistroni ose lidhni. Shtoni kategoritë më parë te <strong>Admin</strong> › <strong>Cilësimet e financave</strong> › <strong>Kategoritë dhe etiketat</strong>. Nëse skedari nuk mund të lexohet ose nuk ka model të disponueshëm, zgjidhni kategorinë vetë."
+    ]
+  },
+  "matching": {
+    "title": "Lidhni një dëftesë me një shpenzim që keni regjistruar tashmë",
+    "steps": [
+      "Hapni një dëftesë të paregjistruar dhe zgjidhni <strong>Gjej një shpenzim ekzistues</strong>. Ose hapni një shpenzim dalës te <strong>Transaksionet</strong> dhe zgjidhni <strong>Gjej një dëftesë</strong>.",
+      "Zgjidhni regjistrimin përkatës dhe zgjidhni <strong>Lidh dëftesën</strong>. Shuma dhe monedha duhet të përputhen, dhe nëse të dyja emërtojnë një furnitor, duhet të jetë i njëjti."
+    ],
+    "after": [
+      "Rreshtat e dëftesës duhet të mblidhen, dhe periudha e arkës duhet të jetë e hapur. Lidhja nuk ndryshon asnjë bilanc ose lidhje bankare, dhe origjinali mbetet te dëftesa.",
+      "Për ta zhbërë, hapeni dëftesën, zgjidhni <strong>Hiq lidhjen e dëftesës</strong> dhe jepni një <strong>Arsyeja</strong>. Për një periudhë të mbyllur, rihapeni fillimisht pasqyrën te <strong>Rakordimi bankar</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Dorëzoni një dëftesë tuajën",
+    "text": [
+      "Kushdo me qasje te <strong>Pagat dhe shpenzimet e mia</strong> mund t’i dërgojë një dëftesë kontabilitetit."
+    ],
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Pagat dhe shpenzimet e mia</strong> dhe, te <strong>Dëftesat</strong>, zgjidhni <strong>Shto dëftesë</strong>.",
+      "Bashkëngjitni skedarin dhe plotësoni detajet. Te <strong>Kush paguajti?</strong> zgjidhni <strong>Paguajta vetë</strong> ose <strong>Kompania (kartë ose llogari)</strong>.",
+      "Zgjidhni <strong>Dërgo te kontabilisti</strong>. Dëftesa shfaq <strong>Dërguar te kontabilisti</strong>, pastaj <strong>Pranuar</strong> ose <strong>Kthyer te ju</strong>.",
+      "Nëse kthehet, korrigjojeni dhe zgjidhni sërish <strong>Dërgo te kontabilisti</strong>. <strong>Dorëzimet e mëparshme</strong> shfaq detajet e mëparshme dhe arsyen. Skedari origjinal mbetet i bashkangjitur."
+    ],
+    "after": [
+      "Nëse Financat nuk mund të konfirmojë që dëftesa juaj u ruajt, zgjidhni <strong>Kontrollo</strong> përpara se ta dërgoni sërish.",
+      "Një kontabilist hap <strong>Financat</strong> › <strong>Dëftesat</strong> › <strong>Dëftesat për t’u kontrolluar</strong>, pastaj zgjedh <strong>Prano dëftesën</strong> ose <strong>Kthe për korrigjim</strong> dhe shkruan <strong>Çfarë duhet korrigjuar?</strong>. Një dëftesë e pranuar shfaqet te <strong>Dëftesat</strong>; <strong>Hap dëftesën</strong> e hap.",
+      "Për pagat, shihni <financePayroll>Pagat</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Kontrolloni nëse një ruajtje e pakonfirmuar shkoi",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Mbyllja e muajit</strong> dhe zgjidhni <strong>Kërko një veprim të Financave</strong>.",
+      "Shkruani <strong>Çelësin e veprimit</strong>, ose zgjidhni një nga çelësat e listuar të ruajtjeve të pakonfirmuara.",
+      "Zgjidhni <strong>Kërko regjistrat</strong>. Financat shfaq kur u regjistrua, me <strong>Hap regjistrin</strong>, ose thotë se veprimi nuk është i disponueshëm."
+    ],
+    "after": [
+      "Butoni shfaqet vetëm nëse keni lejen e rikuperimit të veprimeve të ekipit tuaj. Ju duhet edhe leje për të parë regjistrin."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "I lidhur",
+        "meaning": "Hyrja është e lidhur me një rresht të një pasqyre bankare."
+      },
+      {
+        "term": "I pa lidhur",
+        "meaning": "Hyrja nuk është ende e lidhur me një rresht pasqyre bankare."
+      },
+      {
+        "term": "Në pritje të regjistrimit",
+        "meaning": "Një dëftesë e arkivuar që nuk ka shpenzim të regjistruar ose të lidhur."
+      },
+      {
+        "term": "E anuluar",
+        "meaning": "Një dëftesë që u anulua. Mbetet në regjistër."
+      },
+      {
+        "term": "Për t’u bërë",
+        "meaning": "Një hyrje e planifikuar që pret t’a regjistroni ose ta kaloni."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Një administrator mund të japë qasje të veçantë për të shtuar dhe redaktuar dëftesa, për të regjistruar shpenzime dhe për të anuluar dëftesa.",
+      "Kur një program ose agjent kërkon të ndryshojë librin e arkës, një person e miraton: shihni <financeAgents>Xero, agjentët dhe miratimet</financeAgents>.",
+      "Për të kontrolluar librat me bankën tuaj, shihni <financeBank>Banka dhe rakordimi</financeBank>."
+    ]
+  }
+}

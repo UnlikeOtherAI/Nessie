@@ -127,5 +127,29 @@
     "after": [
       "Teastaíonn <strong>Read & write</strong> ó na gluaiseachtaí seo. Nuair a dhúnann duine saincheist in GitHub, feictear í in <strong>Closed</strong> is cuma cén chaoi ar dúnadh í nó an bhfuil an lipéad dul chun cinn fós uirthi."
     ]
+  },
+  "providers": {
+    "title": "Cad a theastaíonn ó gach soláthraí",
+    "text": [
+      "Ag brath ar conas a socraíodh do Nessie, feiceann tú cnaipí áirithe faoi <strong>Account</strong>. Ní thaispeántar Jira agus Trello ach nuair a bhíonn logáil isteach socraithe dóibh."
+    ],
+    "terms": [
+      {
+        "term": "GitHub",
+        "meaning": "Logáil isteach, nó greamaigh comhartha pearsanta rochtana le na scóipeanna atá liostaithe faoi <before>Before you start</before>. Faoi <strong>Cad le tabhairt isteach</strong>, roghnaigh stór nó tionscadal."
+      },
+      {
+        "term": "Jira",
+        "meaning": "Logáil isteach i Jira. Faoi <strong>Cad le tabhairt isteach</strong>, roghnaigh tionscadal; taispeánann an liosta an suíomh agus eochair an tionscadail in aice le gach ainm."
+      },
+      {
+        "term": "Trello",
+        "meaning": "Logáil isteach i Trello. Faoi <strong>Cad le tabhairt isteach</strong>, roghnaigh ceann de do chláir oscailte."
+      },
+      {
+        "term": "Linear",
+        "meaning": "Greamaigh <strong>Eochair API phearsanta</strong>, nó logáil isteach nuair a thairgtear é sin. Cruthaigh an eochair in Linear faoi Settings → Security & access. Tabhair Léigh di chun foireann a chóipeáil ar chlár, nó Léigh agus Scríobh má chóir go mbogfaidh cárta anseo an eagrán. Faoi <strong>Cad le tabhairt isteach</strong>, roghnaigh foireann."
+      }
+    ]
   }
 }

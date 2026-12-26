@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Kaj boste naredili",
+    "text": [
+      "Napisali boste nalogo za majhno spremembo spletne strani kavarne, agentu naročili, naj za to na vašem računalniku zažene sejo T3 Code, in pregledali zahtevo za vlečenje, ki se vrne. Sejo zaženete sami iz kanala projekta, zato vidite vsak del, preden agentu dovolite, da dela naloge brez nadzora."
+    ],
+    "items": [
+      "Lasten računalnik, povezan z ekipo, na katerem je repozitorij spletne strani kavarne. Glejte <computer>Povežite Nessie Computer in dovolite agentu, da ga uporablja</computer>.",
+      "<t3>T3 Code</t3> teče na tem računalniku, prijavljen v Claude Code ali Codex, z repozitorijem, dodanim kot projekt. Računalnik mora tudi znati poslati vejo in odpreti zahtevo za vlečenje na GitHub ali Forgejo.",
+      "Projekt s tablo, katere član ste in jo lahko urejate. Glejte <project>Načrtujte delo na tabli</project>.",
+      "Agent, deljen z ekipo, dodan v <channels>kanal</channels> projekta in dovoljen na vašem računalniku na zavihku <computers>Agenti</computers>. Ta vadnica ga imenuje <strong>CTO</strong>. Glejte <agent>Ustvarite svojega prvega agenta</agent>.",
+      "Preverjen webhook repozitorija v projektu. Nessie brez njega ne bo začel seje T3 Code. Nastavitev zahteva lastnika ali skrbnika organizacije in obstoječo zahtevo za vlečenje, povezano z nalogo: sledite <repository>Pošljite preglede GitHub ali Forgejo nazaj v sejo programiranja</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Napišite nalogo",
+    "steps": [
+      "Odprite tablo projekta in pritisnite <strong>Nova naloga</strong>. Odpre se okno za novo nalogo.",
+      "V polje <strong>Naslov</strong> vtipkajte <strong>Dodajte nedeljski delovni čas</strong>.",
+      "V polje <strong>Opis</strong> vtipkajte: „Na strani z delovnim časom prikažite za nedeljo od 10:00 do 16:00. Delovni čas med tednom pustite, kot je.“",
+      "Pritisnite <strong>Ustvari nalogo</strong>. Naloga se prikaže na tabli s številko, sestavljeno iz okrajšave vašega projekta in števca, na primer <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Začnite delo",
+    "steps": [
+      "Odprite kanal projekta in v polju za sporočilo pritisnite gumb <strong>Zaženi na računalniku</strong>. Odpre se okno z istim imenom.",
+      "Pod <strong>Agent</strong> izberite <strong>CTO</strong>. Pod <strong>Kaj sme početi</strong> izberite <strong>Lokalne aplikacije na tem računalniku</strong>, pod <strong>Računalnik</strong> pa izberite <strong>Zasebni računalnik</strong>.",
+      "V polje <strong>Navodilo</strong> vtipkajte: „Preberi nalogo CAF-1. V repozitoriju spletne strani kavarne zaženi sejo T3 Code, ki naredi spremembo, zažene teste in odpre zahtevo za vlečenje, ki navaja CAF-1. Povej mi naslov zahteve za vlečenje.“ Uporabite svojo številko naloge.",
+      "Pritisnite <strong>Zaženi zagon računalnika</strong>. Vaše navodilo se prikaže v kanalu, agent pa odgovori, ko zažene sejo."
+    ]
+  },
+  "follow": {
+    "title": "3. Spremljajte sejo programiranja",
+    "steps": [
+      "V stranski vrstici odprite <strong>Dev</strong> in v njegovem meniju pritisnite <strong>T3 Sessions</strong>. Nova seja je navedena, poimenovana po projektu in delu.",
+      "Odprite sejo. Vidite navodila, ki jih je prejela, kaj je zapisal programski agent in vsako orodje, ki ga je zagnal. Počakajte, da sporoči zahtevo za vlečenje."
+    ],
+    "after": [
+      "Če seja zahteva odobritev ali skrivnost, jo odprite v T3 Code in odgovorite tam. Če ji želite dati dodatna navodila, vtipkajte v polje za sporočilo in pritisnite <strong>Pošlji</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Pregledajte zahtevo za vlečenje",
+    "steps": [
+      "Odprite zahtevo za vlečenje na naslovu, ki vam ga je dal agent ali seja, na GitHub ali Forgejo. Preberite spremenjene datoteke in rezultate njegovih preverjanj.",
+      "Če je treba kaj spremeniti, sporočite seji, kaj, nato počakajte, da znova potisne spremembe. Ko ste zadovoljni, odobrite in združite zahtevo za vlečenje.",
+      "Odprite nalogo na tabli, prilepite naslov zahteve za vlečenje v polje za komentar in pritisnite <strong>Objavi</strong>. Nato povlecite nalogo v <strong>Opravljeno</strong>."
+    ]
+  },
+  "check": {
+    "title": "Preverite, ali je delovalo",
+    "text": [
+      "Delovalo je, če združena zahteva za vlečenje kaže nedeljski delovni čas in navaja vašo nalogo ter je naloga v <strong>Opravljeno</strong>."
+    ],
+    "items": [
+      "Agent pravi, naj preverite in omogočite webhook repozitorija. Webhook s seznama na vrhu manjka ali je ustavljen: sledite <repository>koraku za webhook</repository> in na sprožilcu izberite <strong>Nadaljuj</strong>.",
+      "Agent pravi, da T3 Code ne teče ali da ne najde kopije repozitorija. Na računalniku odprite T3 Code, preverite, da je repozitorij eden od njegovih projektov, in znova pritisnite <strong>Zaženi na računalniku</strong>."
+    ]
+  },
+  "next": {
+    "title": "Kaj naprej",
+    "items": [
+      "<devTickets>Spremljajte delo na nalogah v Dev</devTickets>.",
+      "<unattended>Naj agent dela naloge, ko ste odsotni</unattended>.",
+      "<factory>Nastavite delovni tok z neodvisnim pregledom</factory>."
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "여러분이 할 일",
+    "text": [
+      "Juniper Corner Café의 작은 현금장을 관리합니다. 은행 계좌 하나, 입금 £240.00, 영수증이 있는 출금 £86.40, 그리고 은행 명세서를 대사하고 마감합니다. 끝나면 장부 잔액과 은행 잔액이 £653.60으로 일치합니다.",
+      "이것은 팀 장부에 실제로 기록되는 자료입니다. 연습하려면 시험용으로 쓰는 팀을 사용하세요."
+    ],
+    "items": [
+      "재무 기능이 있는 팀. 재무는 제한된 수의 팀에서 시험 중입니다.",
+      "<strong>기장 담당자</strong> 역할. <access>장부를 쓸 수 있는 사람</access>을 참고하세요.",
+      "£86.40 구매의 영수증 파일. PDF, JPEG 또는 PNG이며 10 MiB까지 가능합니다. 연습이라면 선명한 이미지면 충분합니다.",
+      "팀에 이미 현금장이 있다면 새 계좌만 사용하고 나머지는 그대로 두세요."
+    ]
+  },
+  "record": {
+    "title": "1. 계좌를 추가하고 거래 두 건 기록하기",
+    "steps": [
+      "<strong>재무</strong> › <strong>계좌</strong>를 여세요. 재무 약관이 나타나면 읽고, 네 개의 진술에 체크한 다음 <strong>동의하고 계속</strong>을 누르세요. <strong>계정 추가</strong>를 누르고, <strong>이름</strong>에 <strong>당좌 계좌</strong>를 입력하고, <strong>통화</strong>로 <strong>GBP</strong>를 고르고, 오늘 <strong>날짜</strong>를 그대로 두고, <strong>기초 잔액</strong>에 <strong>500.00</strong>을 입력한 다음 <strong>계정 추가</strong>를 누르세요. 계좌가 잔액과 함께 나타납니다.",
+      "<strong>재무</strong> › <strong>거래</strong>를 열고 <strong>거래 기록</strong>을 누르세요. <strong>계좌</strong> 아래에서 <strong>당좌 계좌</strong>를 고르고, 오늘 <strong>날짜</strong>를 그대로 두고, <strong>설명</strong>에 <strong>케이터링 주문</strong>, <strong>금액</strong>에 <strong>240.00</strong>을 입력한 다음 <strong>거래 기록</strong>을 누르세요. Nessie가 팀 현금장에 저장되었다고 알려 줍니다.",
+      "같은 방법으로 두 번째 거래를 기록하세요: <strong>커피 원두</strong>, 금액 <strong>-86.40</strong>. 마이너스 기호는 나간 돈이라는 뜻입니다."
+    ],
+    "after": [
+      "이제 계좌에는 £653.60이 있습니다."
+    ]
+  },
+  "receipt": {
+    "title": "2. 영수증 첨부하기",
+    "steps": [
+      "<strong>재무</strong> › <strong>영수증</strong>을 열고 <strong>영수증 추가</strong>를 누르세요. <strong>원본 파일</strong> 아래에서 <strong>파일 선택</strong>을 누르고 영수증을 고르세요. <strong>설명</strong>에 <strong>커피 원두</strong>, <strong>날짜</strong>에 오늘, 통화에 <strong>GBP</strong>, 금액에 <strong>86.40</strong>을 입력한 다음 <strong>영수증 추가</strong>를 누르세요. 영수증은 <strong>입력 대기</strong>로 보관됩니다.",
+      "영수증을 열고 <strong>기존 비용 찾기</strong>를 누른 다음 <strong>커피 원두</strong> 항목을 고르고 <strong>영수증 연결</strong>을 누르세요. 영수증은 <strong>기록됨</strong>으로 옮겨집니다. 잔액은 바뀌지 않습니다."
+    ]
+  },
+  "importStatement": {
+    "title": "3. 은행 명세서 가져오기",
+    "text": [
+      "보통은 은행에서 이 파일을 내려받습니다. 튜토리얼에서는 아래 두 행을 사용하고, <code>YYYY-MM-DD</code>를 오늘 날짜로 바꾸세요."
+    ],
+    "steps": [
+      "<strong>재무</strong> › <strong>은행 대사</strong>를 열고 <strong>명세서 가져오기</strong>를 누르세요. <strong>당좌 계좌</strong>를 고르고, <strong>명세서 종료일</strong>에 오늘을, <strong>은행 마감 잔액</strong>에 <strong>653.60</strong>을 입력하세요. <strong>대신 CSV 붙여넣기</strong>를 누르고, 두 행을 <strong>CSV 텍스트</strong>에 붙여 넣은 다음 <strong>가져오기 검토</strong>를 누르세요. 두 행 모두 <strong>새 줄</strong>로 표시됩니다. <strong>명세서 가져오기</strong>를 누르세요. 명세서가 열립니다."
+    ]
+  },
+  "close": {
+    "title": "4. 줄 대사하고 명세서 마감하기",
+    "steps": [
+      "명세서에서 <strong>대사되지 않은 줄 검토</strong>를 누르세요. <strong>케이터링 주문</strong> 줄을 열고, <strong>대상 거래</strong> 아래에서 항목을 고른 다음 <strong>거래 대사</strong>를 누르세요. 이제 줄이 대사되었습니다.",
+      "돌아가서 <strong>커피 원두</strong>도 같은 방법으로 하세요. <strong>대사되지 않은 줄</strong>이 비어 있어야 합니다.",
+      "<strong>명세서</strong> 탭을 열고 명세서를 고르세요. <strong>차액</strong>이 0이어야 합니다. <strong>명세서 마감</strong>을 누르고 확인하세요. 명세서 상태가 <strong>열림</strong>에서 <strong>닫힘</strong>으로 바뀝니다."
+    ]
+  },
+  "check": {
+    "title": "제대로 되었는지 확인",
+    "text": [
+      "명세서에 <strong>닫힘</strong>이 표시되고, <strong>장부 잔액</strong>은 £653.60, <strong>차액</strong>은 0이어야 합니다."
+    ],
+    "items": [
+      "<strong>가져오기 검토</strong>에서 행을 보고하면, 각 날짜가 오늘인지, 연-월-일 순서에 하이픈으로 적혔는지, 금액에 소수점을 썼는지 확인하세요. <statements>명세서 가져오기</statements>를 참고하세요.",
+      "<strong>명세서 마감</strong>이 보이지 않으면 종료일까지 대사되지 않은 항목이 남아 있거나 차액이 0이 아닌 것입니다. 그 날짜까지 이 계좌에 기록된 모든 거래에는 명세서 줄도 있어야 합니다. <closing>명세서 마감</closing>을 참고하세요."
+    ]
+  },
+  "next": {
+    "title": "다음 단계",
+    "items": [
+      "거래에 <categories>분류와 태그 붙이기</categories>.",
+      "돈이 아직 입력되지 않았을 때 <receipts>영수증을 보관하고 그 영수증으로 비용을 기록하기</receipts>.",
+      "<schedules>반복 항목을 예약하거나</schedules>, 고치려면 <reopen>명세서를 다시 열기</reopen>.",
+      "<invoiceTutorial>첫 청구서를 보내고 그 지급을 기록하기</invoiceTutorial>."
+    ]
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Agen menulis jawabannya dengan model AI. Anda tidak pernah memilih salah satu model organisasi Anda dengan namanya: Anda memilih tingkat, dan tingkat itu menentukan modelnya serta seberapa keras ia berpikir. Halaman ini menjelaskan apa yang dijalankan setiap tingkat, di mana permintaan diproses, siapa yang boleh memilih setiap tingkat, dan apa lagi yang dapat Anda gunakan."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Admin</strong> → <strong>Model AI</strong>. Semua orang dapat membukanya. Pemilik dan admin organisasi mengubah pengaturan di sana, pemilik dan admin sebuah tim mengubah bagian tim itu, dan semua orang lain membaca apa yang berlaku serta siapa yang harus ditanya.",
+      "Halaman ini memiliki dua tab: <strong>Model</strong> untuk tingkat dan tempat, dan <strong>Suara dan audio</strong> untuk dikte pada perangkat yang sedang Anda gunakan.",
+      "Untuk memilih tingkat bagi satu agen, buka agen itu dan pergi ke <strong>Model</strong>. Lihat <agentModel>Pilih modelnya</agentModel>."
+    ]
+  },
+  "levels": {
+    "title": "Tingkat model",
+    "text": [
+      "Di bawah <strong>Tingkat yang dipilih orang</strong>, setiap baris adalah satu tingkat. Baris itu menjelaskan untuk apa tingkat itu, berapa banyak balasan atau tugas yang lebih panjang yang dapat dibeli sejumlah kredit di tingkat itu, dan model yang dijalankannya untuk tim tempat Anda bekerja."
+    ],
+    "terms": [
+      {
+        "term": "Rendah",
+        "meaning": "Pekerjaan cepat dan rutin dengan biaya terendah."
+      },
+      {
+        "term": "Sedang",
+        "meaning": "Keseimbangan biaya dan kualitas yang baik untuk sebagian besar pekerjaan."
+      },
+      {
+        "term": "Tinggi",
+        "meaning": "Penalaran yang lebih kuat untuk pertanyaan yang lebih sulit, dengan biaya yang lebih tinggi."
+      },
+      {
+        "term": "Sangat tinggi",
+        "meaning": "Pekerjaan kompleks yang memerlukan pemikiran cermat di banyak langkah."
+      },
+      {
+        "term": "Maks",
+        "meaning": "Masalah paling sulit. Lebih lambat dan lebih mahal."
+      },
+      {
+        "term": "Ultra",
+        "meaning": "Model yang paling mampu pada usaha tertingginya. Paling lambat dan paling mahal."
+      }
+    ],
+    "after": [
+      "Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa banyak ia berpikir. Ketika mereka mengubahnya, agen memakai model baru mulai dari proses berikutnya.",
+      "Satu agen dapat diatur untuk berpikir lebih banyak atau lebih sedikit daripada tingkatnya. Lihat <thinking>Berpikir</thinking>.",
+      "Tingkat yang menampilkan <strong>Tidak tersedia di sini.</strong> tidak dapat dipilih: tidak ada model yang disiapkan untuknya di tempat model tim Anda berjalan, atau admin telah mematikannya."
+    ]
+  },
+  "prices": {
+    "title": "Biaya setiap tingkat",
+    "text": [
+      "Pekerjaan dengan model organisasi Anda dibayar dengan kredit. Tingkat yang lebih tinggi lebih mahal untuk pekerjaan yang sama.",
+      "Bandingkan tingkat dengan perkiraan di setiap baris: berapa banyak balasan atau tugas yang lebih panjang yang dapat dibeli sejumlah kredit tertentu. Perkiraan ini dihitung dari harga model saat ini, jadi merupakan panduan dan bukan penawaran. Tingkat tanpa harga yang dipublikasikan tidak menampilkan perkiraan.",
+      "Halaman ini tidak mencantumkan harga untuk setiap model. Untuk membeli kredit, memeriksa saldo, atau melihat apa yang ditagihkan, buka <strong>Admin</strong> → <strong>Kredit dan penagihan</strong>; lihat <billing>Kredit dan penagihan</billing>."
+    ],
+    "after": [
+      "Berjalan di satu wilayah menambah harga, seperti dijelaskan bagian berikutnya. Paket AI milik Anda sendiri, atau model di komputer Anda sendiri, tidak memakai kredit organisasi Anda."
+    ]
+  },
+  "residency": {
+    "title": "Tempat model berjalan",
+    "text": [
+      "Pemilik dan admin organisasi memilih di mana permintaan ke model AI diproses. Ini tidak mengubah tempat Nessie menyimpan dokumen atau percakapan Anda."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Model AI</strong>.",
+      "Di bawah <strong>Tempat model berjalan</strong>, pilih <strong>Di mana saja</strong>, <strong>Hanya Amerika Serikat</strong>, atau <strong>Hanya Uni Eropa</strong>. Setiap kartu menampilkan harganya dan model yang dijalankannya.",
+      "Baca dialog, yang mencantumkan apa yang berubah, lalu konfirmasi dengan tombol yang menyebut tempatnya."
+    ],
+    "items": [
+      "<strong>Di mana saja</strong>: setiap penyedia memproses permintaan di wilayah mana pun yang dipilihnya, dengan <strong>Harga standar</strong>. Ini berlaku sampai seseorang memilih lain. Ini tidak mencakup Tiongkok: Nessie tidak menawarkan model dari penyedia Tiongkok.",
+      "<strong>Hanya Amerika Serikat</strong> atau <strong>Hanya Uni Eropa</strong>: setiap permintaan diproses di sana. Tim yang berjalan di satu wilayah membayar 10% lebih mahal daripada Di mana saja. Penyedia model yang mengenakan biaya ini dan biayanya masuk ke mereka, bukan ke Nessie.",
+      "<strong>Tidak tersedia</strong>: tidak ada model yang disiapkan untuk tempat itu di Nessie Anda, jadi tempat itu tidak dapat dipilih. Tanyakan kepada orang yang menjalankannya."
+    ],
+    "after": [
+      "Setiap agen berubah pada proses berikutnya. Proses yang sudah berjalan selesai di tempat ia dimulai. Suatu tingkat dapat berjalan di model yang berbeda di satu tempat daripada di tempat lain, karena sebuah model hanya ditawarkan di tempat penyedianya dapat memprosesnya."
+    ]
+  },
+  "require": {
+    "title": "Wajibkan untuk setiap tim",
+    "text": [
+      "Tempat organisasi hanya menjadi bawaan kecuali Anda mewajibkannya."
+    ],
+    "steps": [
+      "Nyalakan <strong>Wajibkan pengaturan ini untuk setiap tim</strong>. Dialog menyebutkan berapa banyak tim yang akan berpindah.",
+      "Konfirmasi. Setiap tim sekarang berjalan di tempat organisasi dengan pengaturan tingkat organisasi, dan tidak ada tim yang dapat mengubahnya."
+    ],
+    "after": [
+      "Dengan sakelar mati, sebuah tim dapat berjalan di tempat lain dan dapat membuat tingkat lebih ketat. Untuk memilih bagi satu tim, pindah ke tim itu dan, di bawah <strong>Tempat model berjalan untuk</strong> dan nama tim, pilih <strong>Ikuti organisasi</strong> atau salah satu dari tiga tempat. Pemilik dan admin organisasi serta pemilik dan admin tim itu sendiri dapat melakukan ini. Mematikan sakelar lagi mengembalikan pilihan yang sudah dibuat setiap tim sebelumnya."
+    ]
+  },
+  "access": {
+    "title": "Siapa yang bisa memilih tingkat",
+    "text": [
+      "Setiap tingkat terbuka untuk <strong>Semua orang</strong>, <strong>Hanya admin</strong>, atau <strong>Tidak ada</strong>. Ini menentukan siapa yang dapat memilih tingkat untuk sebuah agen, bukan siapa yang dapat berbicara dengan agen itu."
+    ],
+    "steps": [
+      "Buka <strong>Admin</strong> → <strong>Model AI</strong> dan buka <strong>Tingkat yang dipilih orang</strong>.",
+      "Di ujung baris sebuah tingkat, pilih siapa yang dapat memakainya. Kolom <strong>Organisasi</strong> mencakup setiap tim. Kolom dengan nama tim Anda hanya mencakup tim itu.",
+      "Jika agen sudah memakai tingkat yang Anda atur ke <strong>Tidak ada</strong>, baca dialog yang menyebutkan berapa banyak agen dan tingkat mana yang akan mereka jalankan, lalu konfirmasi."
+    ],
+    "after": [
+      "Sebuah tim hanya dapat membuat tingkat lebih ketat daripada organisasi, tidak pernah lebih longgar. Sedikitnya satu tingkat harus tetap tersedia. Admin di sini adalah pemilik dan admin organisasi serta pemilik dan admin tim itu sendiri.",
+      "Agen pada tingkat yang berubah menjadi <strong>Hanya admin</strong> tetap memakainya. Agen pada tingkat yang berubah menjadi <strong>Tidak ada</strong> berjalan di tingkat terdekat di bawahnya yang masih ditawarkan, atau yang terendah di atasnya, dan kembali ke tingkat yang tersimpan jika tingkat itu ditawarkan lagi."
+    ]
+  },
+  "ownComputers": {
+    "title": "AI di komputer milik orang",
+    "text": [
+      "Orang dapat menjalankan agen pada model yang dihosting di komputer mereka sendiri, atau pada Codex atau Claude Code yang terpasang di sana. Pemilik dan admin organisasi memutuskan apakah ini diizinkan, di <strong>Admin</strong> → <strong>Model AI</strong> di bawah <strong>AI di komputer milik orang</strong>.",
+      "Mengizinkannya tidak memilih komputer atau model untuk siapa pun. Lihat <localModels>Model AI di komputer Anda sendiri</localModels> untuk cara menyalakannya, mengunci untuk setiap tim, dan menyambungkan komputer."
+    ]
+  },
+  "personalPlan": {
+    "title": "Gunakan paket AI Anda sendiri",
+    "steps": [
+      "Buka <strong>Pengaturan Anda</strong> → <strong>Akun terhubung</strong> → <strong>Penyedia inferensi AI</strong>.",
+      "Di bawah <strong>Langganan model pribadi</strong>, tekan tombol <strong>Tautkan</strong> untuk penyedia Anda, tempel kuncinya di <strong>Kunci langganan</strong>, lalu tekan <strong>Tautkan langganan</strong>.",
+      "Buka agen, pergi ke <strong>Model</strong>, dan di bawah <strong>Opsi lainnya</strong>, jalankan agen itu pada model Anda sendiri."
+    ],
+    "after": [
+      "Sambungan Anda tetap pribadi. Orang lain mungkin memakai agen yang Anda tugaskan kepada mereka, atau mengganti model agen itu, tetapi mereka tidak dapat mengelola atau memakai ulang sambungan Anda. Jika Anda memutuskan sambungan langganan, agen yang diatur untuk berjalan di sana berhenti sampai Anda menyambungkannya lagi atau memilih model lain.",
+      "Paket ChatGPT tersambung melalui Nessie Computer; lihat <chatgpt>Hubungkan paket ChatGPT</chatgpt>."
+    ]
+  },
+  "audio": {
+    "title": "Dikte dengan model di perangkat Anda",
+    "text": [
+      "Di tab <strong>Suara dan audio</strong>, <strong>Dikte bahasa Inggris lokal</strong> mengubah ucapan menjadi teks di perangkat Anda sendiri, tanpa biaya pemakaian. Pengaturan ini milik perangkat itu dan tidak mengubah model tim Anda."
+    ],
+    "steps": [
+      "Buka aplikasi Nessie di perangkat, lalu <strong>Admin</strong> → <strong>Model AI</strong> → <strong>Suara dan audio</strong>.",
+      "Tekan <strong>Unduh model gratis</strong>. Unduhannya 663 MB dan memerlukan ruang kosong minimal 2 GB.",
+      "Ketika halaman mengatakan dikte bahasa Inggris siap, tekan mikrofon dalam percakapan, bicara, dan periksa teksnya sebelum mengirim."
+    ],
+    "after": [
+      "Dikte lokal memerlukan perangkat 64-bit dengan memori minimal 8 GB. Peramban tidak dapat mengunduh model ini. Penjelasan lebih lanjut tentang aplikasi desktop dan ponsel ada di <dictation>Dikte bahasa Inggris lokal</dictation>."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Tingkat",
+        "meaning": "Yang Anda pilih untuk sebuah agen, bukan model. Ada hingga enam, dari Rendah sampai Ultra."
+      },
+      {
+        "term": "Berjalan di",
+        "meaning": "Model yang menjawab untuk sebuah tingkat di tim Anda."
+      },
+      {
+        "term": "Ikuti organisasi",
+        "meaning": "Tim memakai tempat organisasi dan berubah ketika tempat itu berubah."
+      },
+      {
+        "term": "Diwajibkan oleh organisasi",
+        "meaning": "Pemilik atau admin organisasi telah mengatur tempat untuk setiap tim."
+      },
+      {
+        "term": "Model milik seseorang",
+        "meaning": "Model di komputer seseorang, atau paket AI yang mereka bayar. Organisasi tidak memilihnya dan tidak membayarnya."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Tempat model berjalan mencakup model yang dibayar organisasi Anda. Pengaturan ini tidak menghentikan model di komputer milik seseorang.",
+      "Untuk mengubah pengaturan tim lain, pindah ke tim itu terlebih dahulu."
+    ]
+  }
+}

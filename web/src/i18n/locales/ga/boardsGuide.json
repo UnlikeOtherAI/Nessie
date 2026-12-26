@@ -9,7 +9,7 @@
     "title": "Cá bhfaighear iad",
     "items": [
       "Faoi <strong>Tionscadail</strong>, leathnaigh tionscadal agus roghnaigh <strong>Cláir</strong>. Liostáiltear gach clár faoina; osclaítear clár réamhshocraithe an tionscadail ar dtús.",
-      "Ar fhón, oscail an tionscadal; is stiall ag barr an chláir na cláir.",
+      "Ar ghuthán, oscail an tionscadal; is stiall ag barr an chláir na cláir. Féach <phone>Cláir agus tionscadail ar ghuthán</phone>.",
       "Cuireann <strong>Cruthaigh nua</strong> → <strong>Ticéad</strong> ticéad le haon tionscadal agus clár ó áit ar bith san aip.",
       "Nuair a chuardaíonn tú ticéad faoina theideal, osclaítear é ar a chlár."
     ]
@@ -38,8 +38,8 @@
   "boardSettings": {
     "title": "Socruithe an chláir",
     "text": [
-      "Oscail clár agus roghnaigh <strong>Cumraigh</strong> → <strong>Socruithe clár…</strong>. Is iad a chluaisíní <strong>Ginearálta</strong>, <strong>Colúin</strong>, <strong>Faireoirí</strong>, <strong>Lipéid</strong>, <strong>Cineálacha</strong> agus <strong>Foinsí nasctha</strong>. Ar <strong>Ginearálta</strong> athainmníonn tú an clár, athraíonn tú a dheilbhín, agus roghnaíonn tú <strong>Déan réamhshocrú</strong> chun é a dhéanamh ar an gclár a osclaíonn an tionscadal.",
-      "Oscail Comhroinnt i socruithe an bhoird agus roghnaigh foireann agus cead. Is féidir breathnú, breathnú agus trácht a dhéanamh, ticéid a chruthú agus na cinn atá sannta don duine féin a chur in eagar, nó gach ticéad ineagarthóireachta a chur in eagar. Le cead do thicéid féin, sanntar ticéad nua dá chruthaitheoir. Má athraítear nó má bhaintear an sannadh, is féidir leis an duine léamh agus trácht a dhéanamh fós. Athraigh nó bain an cead ar líne na foirne. Tá an bord comhroinnte in eolaire na dtionscadal."
+      "Oscail clár agus roghnaigh <strong>Cumraigh</strong> → <strong>Socruithe clár…</strong>. Is iad a chluaisíní <strong>General</strong>, <strong>Colúin</strong>, <strong>Faireoirí</strong>, <strong>Lipéid</strong>, <strong>Cineálacha</strong>, <strong>Foinsí nasctha</strong> agus <strong>Roinnt</strong>. Ar <strong>General</strong> athainmníonn tú an clár, athraíonn tú a chomhartha, agus roghnaíonn tú <strong>Déan an réamhshocrú</strong> chun é a dhéanamh ar an gclár a osclaíonn an tionscadal.",
+      "Ní fheiceann aoi an cluaisín <strong>Roinnt</strong>. Féach <share>Roinn clár le foireann eile</share> le haghaidh an rud a dhéanann an cluaisín sin."
     ]
   },
   "columns": {
@@ -156,7 +156,7 @@
     ],
     "after": [
       "Ní bhogann seiceálacha ticéad riamh: is féidir leat an ticéad a bhogadh go Déanta fiú nuair a bhíonn seiceálacha fós gan tic. Nuair a roghnaíonn tú nasc doiciméid, osclaítear an doiciméad sna Doiciméid, áit a bhfuil comhad iníoslódáilte; ní thugann nasc rochtain do dhuine ar bith ar dhoiciméad nach bhféadfadh sé a oscailt cheana.",
-      "Tá sreabhadh oibre níos déine. Ní féidir leis ticéad a bhogadh go Déanta fad atá seiceáil gan tic, mura ndearna duine é a cheadú sa sreabhadh oibre le cúis, a phostáiltear ar an ticéad. Coinníonn seiceálacha ar an suíomh beo an ticéad as Déanta do gach duine go dtí go n-éiríonn leo."
+      "Tá sreabhadh oibre níos déine. Ní féidir leis ticéad a bhogadh go Déanta fad is nach bhfuil Eval marcáilte, mura gceadaíodh é sin sa sreabhadh oibre le cúis, a phostáiltear ar an ticéad. Coinníonn Evals a sheiceálann an suíomh beo an ticéad as Déanta do gach duine go dtí go rith siad. <live>Live verification</live> a mhíníonn conas iad a shocrú."
     ]
   },
   "finish": {
@@ -312,5 +312,77 @@
       "alt": "Cluaisín Ginearálta de shocruithe an chláir le hainm an chláir, deilbhín, nóta gur an clár réamhshocraithe é seo, an rannóg Bainisteoir Tionscadail le cnaipe Socraigh leis an mBainisteoir Tionscadail, agus Scrios clár.",
       "caption": "Socruithe clár → Ginearálta, áit a bhfuil an Bainisteoir Tionscadail."
     }
+  },
+  "shareBoard": {
+    "title": "Roinn clár le foireann eile",
+    "text": [
+      "Tá foirne scartha óna chéile: ní fheiceann foireann eile rud ar bith de do chuidse mura roinneann duine é. Roinneann tú clár amháin ag an am, d'aon ghnó, le foireann eile a bhfuil tú i do bhall di. Faigheann an fhoireann sin an clár seo amháin, ní an tionscadal ná a chláir eile."
+    ],
+    "steps": [
+      "Oscail an clár agus roghnaigh <strong>Cumraigh</strong> → <strong>Socruithe clár…</strong> → <strong>Roinnt</strong>. Mura féidir leat an clár a fheiceáil ach nach féidir leat a shocruithe a athrú, roghnaigh <strong>Cumraigh</strong> → <strong>Roinnt</strong>.",
+      "Roghnaigh <strong>Roinn lena chéad fhoireann</strong>, nó <strong>Roinn clár</strong> má tá an clár roinnte cheana.",
+      "Faoi <strong>Foireann</strong>, roghnaigh foireann. Tá na foirne eile a bhfuil tú i do bhall díobh sa liosta, lena n-áirítear foirne in eagraíochtaí eile.",
+      "Faoi <strong>Rochtain</strong>, roghnaigh cad is féidir leis an bhfoireann sin a dhéanamh.",
+      "Roghnaigh <strong>Roinn clár</strong>. Tagann an fhoireann chun cinn faoi <strong>Foirne a bhfuil rochtain acu</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Is féidir leo breathnú",
+        "meaning": "An clár a léamh, a ticéid agus a dtráchtanna."
+      },
+      {
+        "term": "Is féidir leo breathnú agus tráchtáil",
+        "meaning": "Freisin tráchtanna a chur le ticéid."
+      },
+      {
+        "term": "Is féidir leo a dtiketí féin a chruthú agus a chur in eagar",
+        "meaning": "Freisin ticéid a chruthú, a shanntar do chibé duine a chruthaíonn iad, agus teideal, cur síos, colún agus tosaíocht na dticéad a shanntar dóibh a chur in eagar. Ar thicéid eile, lena n-áirítear ceann a athshannadh nó a dí-shannadh, is féidir leo breathnú agus tráchtáil."
+      },
+      {
+        "term": "Is féidir leo a chur in eagar",
+        "meaning": "Freisin ticéid a chruthú agus teideal, cur síos, colún agus tosaíocht aon ticéid is féidir a chur in eagar ó chlár roinnte a chur in eagar."
+      }
+    ],
+    "after": [
+      "Chun rochtain a athrú nó a chur deireadh léi, roghnaigh <strong>Cuir rochtain in eagar</strong> in aice leis an bhfoireann, roghnaigh leibhéal eile nó <strong>Gan rochtain</strong>, agus roghnaigh <strong>Save</strong>.",
+      "Ní féidir ach leis an bhfoireann a bhfuil an clár aici roinnt a athrú, agus ní mór duit a bheith ina ball iomlán di, ní aoi. Is féidir le duine ar bith ar féidir leis an tionscadal a oscailt <strong>Is féidir leo breathnú</strong> a thabhairt. Teastaíonn cead chun clár an tionscadail a athrú do na trí leibhéal eile."
+    ]
+  },
+  "sharedBoard": {
+    "title": "Oscail clár a roinneadh le do fhoireann",
+    "steps": [
+      "Athraigh go dtí an fhoireann a roinneadh an clár léi, ansin roghnaigh <strong>Tionscadail</strong> → <strong>Browse all projects</strong>.",
+      "Faoi <strong>Clár roinnte leis an bhfoireann seo</strong>, roghnaigh an clár. Ní thaispeántar an rannán ach nuair a bhíonn rud éigin roinnte.",
+      "Seiceáil an lipéad in aice le hainm an chláir, arb é do leibhéal rochtana é. Taispeánann an pictiúr beag an fhoireann a tháinig an clár uaithi.",
+      "Roghnaigh ticéad chun é a léamh. Leis an rochtain cheart is féidir leat tráchtáil, é a chur in eagar, nó <strong>New task</strong> a roghnú."
+    ],
+    "after": [
+      "Taispeántar clár roinnte mar liosta, lena n-áirítear ticéid cartlainne. Taispeánann ticéad a theideal, cur síos, colún, tosaíocht agus tráchtanna. Níl sannaithe, lipéid, cineálacha, ceangaltáin agus doiciméid nasctha le feiceáil.",
+      "Ní féidir ticéid áirithe a léamh ach: iad siúd i gcartlann, nach nglacann tráchtanna chomh maith, ticéid nasctha le GitHub, Jira, Linear nó Trello, agus ticéid a raibh ceadú nó céim sreafa oibre acu. Ní féidir ticéad a theastaíonn <live>live verification</live> uaidh a bhogadh go Déanta go dtí go rithfidh an seiceáil.",
+      "Fanann an tionscadal féin dúnta do do fhoireann. Ní fhaigheann aoi do fhoirne clár roinnte."
+    ]
+  },
+  "clientTicket": {
+    "title": "Ticéad ó chomhrá Clients",
+    "text": [
+      "Deir ticéad a rinneadh as comhrá le custaiméir <strong>Cruthaithe ó chomhrá Clients</strong>. Tugann <strong>Oscail comhrá</strong> in aice leis ann, má tá cead agat an comhrá sin a léamh."
+    ],
+    "after": [
+      "Chun ceann a dhéanamh, féach <clients>Iompaigh comhrá ina ticéad</clients>."
+    ]
+  },
+  "phone": {
+    "title": "Cláir agus tionscadail ar ghuthán",
+    "text": [
+      "Tá a scáileáin féin do thionscadail agus do chláir ag aipeanna iPhone agus Android."
+    ],
+    "items": [
+      "Nuair a roghnaíonn tú tionscadal faoi <strong>Tionscadail</strong>, osclaítear a chlár ar ghuthán, agus a <strong>Forbhreathnú</strong> ar tablet. Bogann na cluaisíní ag barr an scáileáin idir rannáin an tionscadail, lena n-áirítear <strong>Forbhreathnú</strong>, <strong>Cláir</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> agus <strong>Socruithe</strong>.",
+      "Nuair a bhíonn níos mó ná clár amháin ag tionscadal, suíonn a n-ainmneacha os cionn na dticéad. I radharcanna cárta agus líne, roghnaigh <strong>Gach</strong> nó ainm colúin faoina n-ainmneacha chun an liosta a chúngú go dtí an colún sin.",
+      "Cuireann an cnaipe móide ticéad leis. Ag barr an chláir is féidir leat é a scagadh, <strong>Socruithe clár…</strong> a oscailt, agus roghchlár a oscailt chun foinsí nasctha a shioncronú, ticéid chríochnaithe a chur i gcartlann, baill an tionscadail agus <strong>New board…</strong>. Braitheann na hiontrálacha a thaispeántar ar an gclár agus ar do rochtain.",
+      "Oscailtear ticéad mar bhileog. Tar éis a theideal nó a chur síos a athrú, roghnaigh <strong>Save</strong>.",
+      "Tá na cluaisíní céanna ag socruithe clár agus atá ar an ngréasán. Tairgeann socruithe an tionscadail <strong>General</strong>, <strong>Daoine</strong>, <strong>Cláir</strong>, <strong>Réimsí</strong>, <strong>Computers</strong> agus <strong>Live verification</strong>.",
+      "Liostaítear cláir roinnte le do fhoireann faoi <strong>Clár roinnte leis an bhfoireann seo</strong> ar an scáileán <strong>Gach tionscadal</strong>."
+    ]
   }
 }

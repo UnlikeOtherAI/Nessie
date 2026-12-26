@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Ne yapacaksınız",
+    "text": [
+      "Uydurma bir tasarım stüdyosu olan Juniper Studio’da yapay zekânın neye mal olacağına karar vereceksiniz. Sonunda en pahalı iki model düzeyi yalnızca yöneticilere açık olacak, bir ajan sizin seçtiğiniz bir düzeyde çalışacak, harcamayı neyin sınırladığını bileceksiniz ve kullanılanı nerede okuyacağınızı bileceksiniz.",
+      "Nessie’de sizin belirlediğiniz bir tutarda duran bir bütçe yoktur. Krediler önceden ödenir; ihtiyaç duyan işler krediler tükendiğinde duraklar."
+    ],
+    "items": [
+      "Kuruluşun sahibisiniz ya da yöneticilerinden birisiniz ve faturalamasını siz yönetiyorsunuz. Bkz. <whoBills>Faturalamayı kimler görebilir</whoBills>.",
+      "Kuruluş için faturalama kurulmuş. Bkz. <setUp>Faturalamayı kurun</setUp>.",
+      "Bir düzeyi denemek için tek bir ajan. Bkz. <firstAgent>İlk ajanınızı oluşturun ve ona bir iş verin</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Düzeylerin ne kadara mal olduğunu karşılaştırın",
+    "steps": [
+      "Sol şeritte <strong>Yönetici</strong>’yi, ardından <strong>Yapay zekâ modelleri</strong>’ni seçin. <strong>İnsanların seçtiği düzeyler</strong> satırını bulun; bu satır <strong>Düşük</strong>’ten <strong>Ultra</strong>’ya kadar düzeyleri listeler.",
+      "Her satırdaki, belirli sayıda kredinin kaç yanıt ya da daha uzun işe yettiğini gösteren satırı okuyun. Daha yüksek bir düzey bunlardan daha az satın alır."
+    ],
+    "after": [
+      "Rakamlar, güncel model fiyatlarından yapılmış tahminlerdir, teklif değildir. <strong>Burada sunulmuyor.</strong> yazan bir düzey seçilemez; aşağıda bunu yok sayabilirsiniz."
+    ]
+  },
+  "limit": {
+    "title": "2. Pahalı düzeyleri yalnızca yöneticilere açık tutun",
+    "steps": [
+      "<strong>Max</strong> satırının sonunda, <strong>Kuruluş</strong> altında <strong>Yalnızca yöneticiler</strong> seçeneğini seçin.",
+      "<strong>Ultra</strong> satırında da aynısını yapın. Her değişiklik, seçtiğiniz anda kaydedilir."
+    ],
+    "after": [
+      "Artık yalnızca yöneticiler bir ajan için <strong>Max</strong> ya da <strong>Ultra</strong> seçebilir. Bir ajanla daha önce konuşabilen herkes hâlâ konuşabilir."
+    ]
+  },
+  "agent": {
+    "title": "3. Tek bir ajan için bir düzey seçin",
+    "steps": [
+      "<strong>Yönetici</strong>, ardından <strong>Ajanlar</strong>’ı seçin ve ajanınızı açın. Ajan <strong>Hakkında</strong> sekmesinde açılır.",
+      "<strong>Model</strong> altında, çoğu iş için uygun olan <strong>Orta</strong>’yı seçin. Seçim kaydedilir ve ajan bir sonraki çalışmasından itibaren onu kullanır."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Harcamayı neyin sınırlayacağını belirleyin",
+    "steps": [
+      "<strong>Yönetici</strong>, ardından <strong>Usage + Billing</strong>’i seçin. <strong>Credits ve billing</strong> açılır. <strong>Credit balance</strong> satırını okuyun: bu, duraklamadan önce işlerin kullanabileceği tutardır.",
+      "<strong>Buy credits</strong> ve <strong>Automatic top-up</strong> altındaki satırı okuyun; bu satır otomatik yüklemenin açık olup olmadığını söyler. Kapalı bırakın; böylece siz istemeden kredi eklenmez."
+    ],
+    "after": [
+      "Daha sonra otomatik yüklemeyi açarsanız, seçebileceğiniz her seçenek bir ayda en fazla ne kadar ekleyeceğini belirtir."
+    ]
+  },
+  "usage": {
+    "title": "5. Ne kullanıldığını bulun",
+    "steps": [
+      "<strong>Credits ve billing</strong> sayfasında, bu dönemin ücretleri için <strong>Şimdiye kadarki fatura</strong> satırını okuyun.",
+      "<strong>View billing cycles</strong> düğmesine basın, ardından bir ayda <strong>Dönemi görüntüle</strong> seçeneğini seçin. <strong>Kullanım ücretleri</strong>, kredileri tüketenleri listeler."
+    ],
+    "after": [
+      "Yeni bir kuruluşun henüz faturalama dönemi olmayabilir. Sayfa bu durumda <strong>Henüz faturalama dönemi yok.</strong> yazar."
+    ]
+  },
+  "check": {
+    "title": "Çalıştığını doğrulayın",
+    "text": [
+      "<strong>Yapay zekâ modelleri</strong> sayfasında <strong>Max</strong> ve <strong>Ultra</strong> satırları <strong>Yalnızca yöneticiler</strong> gösterir, ajanınızın <strong>Model</strong> alanı ise <strong>Orta</strong> gösterir."
+    ],
+    "items": [
+      "Bir düzeyi kimin seçebileceğini siz değiştiremezsiniz: yalnızca kuruluş sahipleri ve yöneticileri <strong>Kuruluş</strong> sütununu ayarlayabilir. Bkz. <access>Bir düzeyi kimler seçebilir</access>.",
+      "<strong>Buy credits</strong> ve <strong>Automatic top-up</strong> seçeneklerine basamıyorsanız ya da sayfayı görmüyorsanız, faturalamayı yöneten kişiye sorun. Bkz. <whoBills>Faturalamayı kimler görebilir</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Sırada ne var",
+    "items": [
+      "<budgets>Kredi bütçeleri</budgets>, eski bir bütçenin neyi gösterdiğini ve neden işleri durdurmadığını açıklar.",
+      "<topUp>Kredi satın alın ya da otomatik yüklemeyi kurun</topUp>.",
+      "<levels>Model düzeyleri</levels> ve <thinking>Thinking</thinking>, her seçimin neyi değiştirdiğini açıklar.",
+      "<ownModel>Kendi bilgisayarınızdaki bir modelde bir ajan çalıştırın</ownModel>; bu, kuruluşunuzun kredilerini kullanmaz."
+    ]
+  }
+}

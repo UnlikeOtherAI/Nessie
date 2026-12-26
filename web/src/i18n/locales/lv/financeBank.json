@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Salīdziniet savas grāmatas ar banku",
+    "text": [
+      "Saskaņošana parāda, ka jūsu kases grāmata un banka sakrīt. Importējat izrakstu, piesaistāt katru rindu reģistrētam ierakstam un slēdzat periodu. Varat arī pievienot banku, lai redzētu tās atlikumus un pēdējos darījumus."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Finanses</strong> › <strong>Bankas saskaņošana</strong>, ar cilnēm <strong>Nesaistītās rindas</strong>, <strong>Sasaistītās rindas</strong> un <strong>Izraksti</strong>.",
+      "No konta zem <strong>Finanses</strong> › <strong>Konti</strong> izvēlieties <strong>Bankas saskaņošana</strong>.",
+      "<strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Bankas savienojumi</strong>, vai poga <strong>Bankas savienojumi</strong> sadaļās <strong>Konti</strong> un <strong>Bankas saskaņošana</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Pievienojiet kontu <financeCash>kases grāmatā</financeCash>. Sasaistei, importēšanai un bankas savienošanai nepieciešama loma <strong>Grāmatvedis</strong>; lasītājs var tikai skatīt. Ja jūsu komandai ir vairāk nekā viens uzņēmums, šajās lapās tiek rādīts noklusējuma uzņēmums."
+    ]
+  },
+  "connect": {
+    "title": "Savienojiet banku, lai redzētu tās atlikumus",
+    "text": [
+      "Savienojums ir tikai lasāms. Tas nepievieno ierakstus jūsu kases grāmatai un rindas izrakstam, tāpēc joprojām saskaņojat ar importētu failu."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Bankas savienojumi</strong>.",
+      "Izvēlieties <strong>Pievienojiet savu pirmo bankas savienojumu</strong> vai <strong>Pievienot bankas savienojumu</strong>.",
+      "Izmantojiet <strong>Meklēt valstis vai bankas</strong> vai izvēlieties valsti vai <strong>Visas bankas</strong> un atlasiet savu banku.",
+      "Apstipriniet tikai lasāmu piekļuvi finAPI. Kad atgriežaties, tabulā redzama <strong>Banka</strong>, <strong>Savienotie konti</strong> un <strong>Statuss</strong>.",
+      "Atveriet savienojumu, lai redzētu pēdējos darījumus, līdz 100 no pēdējām 30 dienām. Izvēlieties <strong>Atjaunot bankas datus</strong>, lai tos atjauninātu."
+    ],
+    "after": [
+      "Statusi ir <strong>Gaida bankas piekrišanu</strong>, <strong>Piekrišanas saite beigusies</strong>, <strong>Pārbauda bankas piekrišanu</strong>, <strong>Connected</strong> un <strong>Atvienojas</strong>. Persona, kas sāka savienojumu, var izmantot <strong>Turpināt bankā</strong> vai <strong>Pārbaudīt savienojumu</strong>, lai to pabeigtu.",
+      "<strong>Disconnect</strong> aptur piekļuvi un noņem saglabātos atlikumus un darījumus no jūsu komandas. Tam nepieciešama atsevišķa atļauja, ko loma Grāmatvedis neietver.",
+      "Ja bankas savienojumi jūsu instalācijā nav iestatīti, Finanses paziņo, ka pakalpojumu sniedzējs nav pieejams."
+    ]
+  },
+  "import": {
+    "title": "Importējiet izrakstu",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Bankas saskaņošana</strong> un izvēlieties <strong>Importēt izrakstu</strong>.",
+      "Izvēlieties <strong>Kontu</strong> un ievadiet <strong>Izraksta beigu datumu</strong> un <strong>Bankas noslēguma atlikumu</strong>.",
+      "Pievienojiet <strong>Izraksta CSV failu</strong> vai izvēlieties <strong>Ielīmēt CSV</strong>. Fails var būt līdz 512 KB un 1,000 rindām, saglabāts UTF-8 kodējumā.",
+      "Izvēlieties <strong>Pārskatīt importu</strong>. Katra rinda ir atzīmēta kā <strong>Jauna rindiņa</strong> vai <strong>Jau saglabāts</strong>, un kļūdas ir uzskaitītas. Ja vajadzīgs, izlabojiet failu un pārskatiet to vēlreiz.",
+      "Izvēlieties <strong>Importēt izrakstu</strong>. Jaunās rindas parādās zem <strong>Nesaistītās rindas</strong>."
+    ],
+    "after": [
+      "Kolonnas ir <code>reference,date,description,amount</code>, datumi ir <code>YYYY-MM-DD</code>, un summās decimālzīme ir punkts. Ienākošā nauda ir pozitīva, izejošā nauda ir negatīva.",
+      "Periodam bez darbības augšupielādējiet failu tikai ar kolonnu virsrakstiem. Izmantojiet beigu datumu atvērtajā periodā, kuram šim kontam vēl nav izraksta, un iepriekšējā izraksta noslēguma atlikumu, vai konta sākuma atlikumu pirmajam izrakstam.",
+      "Ja tas pats fails jau ir saglabāts, izvēlieties <strong>Skatīt izrakstu</strong>."
+    ]
+  },
+  "match": {
+    "title": "Sasaistiet izraksta rindas",
+    "steps": [
+      "Zem <strong>Nesaistītās rindas</strong> atveriet rindu. <strong>Atbilstošie darījumi</strong> ir ieraksti tajā pašā kontā ar tādu pašu summu ar zīmi.",
+      "Atlasiet ierakstu un atvērtajā logā izvēlieties <strong>Sasaistīt darījumu</strong>.",
+      "Ja viena rinda aptver vairākus ierakstus, piemēram, pārskaitījumu un tā maksu, izvēlieties <strong>Apvienot darījumus</strong>. Atlasiet divus vai vairākus nesaistītus ierakstus, kuru summa precīzi atbilst rindai.",
+      "Izvēlieties <strong>Sasaistīt atlasītos darījumus</strong> un apstipriniet. Rinda pāriet uz <strong>Sasaistītās rindas</strong>."
+    ],
+    "after": [
+      "Ja nekas neder, izvēlieties <strong>Atvērt darījumus</strong> un vispirms ierakstiet ierakstu. Lai atsauktu sasaisti, atveriet rindu un izvēlieties <strong>Noņemt sasaisti</strong>. Slēgtā izrakstā vispirms jāatver tas no jauna."
+    ]
+  },
+  "close": {
+    "title": "Slēdziet izrakstu",
+    "steps": [
+      "Atveriet cilni <strong>Izraksti</strong> un atlasiet izrakstu. Tajā redzams <strong>Grāmatvedības atlikums</strong>, <strong>Starpība</strong> un tas, kas vēl nav sasaistīts.",
+      "Izmantojiet <strong>Pārskatīt nesaistītās rindas</strong>, lai risinātu atlikušo.",
+      "Kad katra rinda un katrs darījums līdz beigu datumam ir sasaistīts un starpība ir nulle, izvēlieties <strong>Slēgt izrakstu</strong>. Statuss mainās no <strong>Open</strong> uz <strong>Closed</strong>."
+    ],
+    "after": [
+      "Ja beigu datums vai noslēguma atlikums ir nepareizs, izvēlieties <strong>Labot izraksta datus</strong> un norādiet <strong>Iemeslu</strong>. <strong>Lejupielādēt sākotnējo CSV</strong> dod importēto failu."
+    ]
+  },
+  "reopen": {
+    "title": "Atveriet no jauna slēgtu izrakstu",
+    "steps": [
+      "Atveriet konta jaunāko slēgto izrakstu. Vispirms atveriet no jauna visus vēlākos.",
+      "Izvēlieties <strong>Atvērt izrakstu no jauna</strong>, ievadiet <strong>Iemeslu</strong> un apstipriniet. Tagad varat mainīt sasaistes un ierakstus tajā periodā.",
+      "Kad viss sakrīt, atkal slēdziet izrakstu."
+    ],
+    "after": [
+      "<strong>Izraksta vēsture</strong> saglabā to, kas mainījās."
+    ]
+  },
+  "history": {
+    "title": "Skatiet, kas mainīja sasaisti",
+    "steps": [
+      "Atveriet izraksta rindu.",
+      "Atveriet <strong>Sasaistes vēsture</strong>. Tajā katrai izmaiņai redzams <strong>Pirms</strong> un <strong>Pēc</strong>, lietotāja ID un laiks.",
+      "Izvēlieties <strong>Skatīt darījumu</strong>, lai atvērtu ierakstu."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Izraksta rinda",
+        "meaning": "Viena rinda no bankas faila."
+      },
+      {
+        "term": "Sasaistīts",
+        "meaning": "Rinda ir piesaistīta vienam vai vairākiem kases grāmatas ierakstiem."
+      },
+      {
+        "term": "Grāmatvedības atlikums",
+        "meaning": "Atlikums, ko jūsu kases grāmata rāda izraksta beigu datumā."
+      },
+      {
+        "term": "Starpība",
+        "meaning": "Starpība starp bankas noslēguma atlikumu un grāmatvedības atlikumu."
+      },
+      {
+        "term": "Closed",
+        "meaning": "Periods ir pabeigts. Tā sasaistes ir bloķētas, līdz izrakstu atver no jauna."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Kad programma vai aģents lūdz mainīt sasaisti vai izrakstu, to apstiprina persona: skatiet <financeAgents>Xero, aģenti un apstiprinājumi</financeAgents>."
+    ]
+  }
+}

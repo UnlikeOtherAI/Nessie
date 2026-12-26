@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Čo budete robiť",
+    "text": [
+      "Vytvoríte pracovný postup s dvoma krokmi pre kaviareň: Nessie prečíta verejnú webovú stránku dodávateľa a potom agent uverejní v kanáli krátke zhrnutie. Otestujete ho, spustíte raz a prečítate si beh."
+    ],
+    "items": [
+      "Musíte byť vlastník alebo správca organizácie, lebo len oni vytvárajú a spúšťajú pracovné postupy. Pozri <roles>Úrovne prístupu</roles>.",
+      "Zdieľaný agent, nie súkromný, ktorý bol pridaný do kanála. Pozri <firstAgent>Vytvorte svojho prvého agenta</firstAgent> a <sharing>Kto ho môže používať a kto ho môže meniť</sharing>.",
+      "Kanál pre zhrnutie. Pozri <firstChannel>Začnite kanál a rozprávajte sa s tímom</firstChannel>.",
+      "Adresa verejnej webovej stránky na sledovanie, napríklad stránka noviniek dodávateľa."
+    ]
+  },
+  "draw": {
+    "title": "1. Nakreslite pracovný postup",
+    "steps": [
+      "Otvorte <strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Pracovné postupy</strong> a vyberte <strong>Nový pracovný postup</strong>. Otvorí sa návrhár s prázdnou plochou.",
+      "Do poľa názvu hore napíšte <strong>Novinky dodávateľa</strong>.",
+      "Na ľavej strane plochy vyberte <strong>Nástroje</strong> a potom <strong>Webové načítanie</strong>. Vyberte nový krok a v <strong>Nastavenia kroku</strong> zadajte do poľa <strong>URL</strong> adresu vašej stránky, začínajúcu na https://.",
+      "Stlačte <strong>+</strong> na výstupe kroku Webové načítanie, potom <strong>Agenti</strong> a svojho agenta. Krok agenta sa objaví za ním, už pripojený.",
+      "Vyberte krok agenta. Pod <strong>Kanál</strong> vyberte svoj kanál. Do poľa <strong>Pokyn</strong> napíšte <em>Zhrňte túto stránku do troch krátkych riadkov pre tím kaviarne:</em> a potom na koniec skopírujte token, ktorý je zobrazený pod <strong>Použiť výstup predchádzajúceho kroku</strong> pre Webové načítanie.",
+      "Vyberte <strong>Vytvoriť pracovný postup</strong>. Tlačidlo zmizne a pracovný postup sa odteraz ukladá sám."
+    ],
+    "after": [
+      "Token odovzdá text stránky agentovi. Pozri <draw>Nakreslenie pracovného postupu</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Otestujte ho",
+    "text": [
+      "Testovací beh je skutočný beh: váš agent pracuje a uverejňuje v kanáli."
+    ],
+    "steps": [
+      "Vyberte <strong>Testovací beh</strong>. Nessie uloží pracovný postup, nainštaluje ho a spustí beh.",
+      "Keď beh skončí, vyberte každý krok a pozrite sa pod <strong>Posledný testovací beh</strong>. Obe zobrazujú <strong>Dokončené</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Spustite ho a prečítajte si beh",
+    "text": [
+      "Testovací beh pracovný postup už nainštaloval, takže nič neinštalujete ručne. Inštalácia je kópia, ktorá beží."
+    ],
+    "steps": [
+      "Vráťte sa do <strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Pracovné postupy</strong>, otvorte <strong>Novinky dodávateľa</strong> a potom jeho inštaláciu. Vyberte <strong>Spustiť beh</strong>.",
+      "Pod <strong>Behy</strong> otvorte najnovší beh. Uvidíte jeho <strong>Výstup behu</strong> a to, čo každý krok urobil."
+    ]
+  },
+  "check": {
+    "title": "Skontrolujte, či to funguje",
+    "text": [
+      "Beh je <strong>Dokončené</strong> a tri riadky agenta o stránke sa objavia vo vašom kanáli. Ak beh zlyhal:"
+    ],
+    "items": [
+      "Ak krok agenta hovorí <strong>Cieľ úlohy agenta nie je pre tento beh pracovného postupu dostupný.</strong>, agent nie je v tom kanáli. Pridajte ho z <strong>Podrobnosti</strong> → <strong>Agenti</strong> v kanáli a potom spustite beh znova.",
+      "Ak krok Webové načítanie zlyhal, skontrolujte, že adresa v <strong>URL</strong> sa otvorí bez prihlásenia. Chyba je na kroku; pozri <failed>Oprava zlyhaného alebo zablokovaného behu</failed>."
+    ]
+  },
+  "next": {
+    "title": "Čo ďalej",
+    "items": [
+      "<triggers>Spustite ho automaticky</triggers>: pridajte plán, aby sa spúšťal každé ráno.",
+      "<install>Nainštalujte a spúšťajte ho</install>: pozastavte alebo vypnite inštaláciu.",
+      "<batch>Dávkové úlohy</batch> na postupné spracovanie zoznamu po jednej položke.",
+      "<scheduled>Nechajte agenta robiť niečo podľa plánu</scheduled>."
+    ]
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Do czego służy DeepTest",
+    "text": [
+      "DeepTest przegląda kod w repozytorium pod kątem słabości bezpieczeństwa i pokazuje kod, na którym opiera się każda z nich. Łączysz repozytorium, modele AI DeepTest czytają je, a drugi, niezależny recenzent AI sprawdza poważne ustalenia, zanim je zobaczysz. DeepTest nigdy nie zmienia Twojego kodu."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "Wybierz <strong>Dev</strong>, a potem <strong>DeepTest</strong>.",
+      "Projekty bezpieczeństwa są też wymienione w menu <strong>Projekty</strong>, oznaczone trójkątem ostrzegawczym. Kłódka oznacza zamiast tego, że Twoja tożsamość nie została jeszcze zweryfikowana.",
+      "Na iPhonie i Androidzie DeepTest znajduje się w <strong>Więcej</strong>, a potem w <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Lista słabych punktów oprogramowania jest niebezpieczna w niewłaściwych rękach. DeepTest dlatego sprawdza, kto z niego korzysta, a Twoja organizacja zgadza się, na czym wolno go używać. Musisz być zalogowany przez UnlikeOtherAI Authenticator, a DeepTest musi być skonfigurowany na Twoim serwerze Nessie.",
+      "Dopóki nie masz dostępu, strona pokazuje <strong>Otwórz przykładowy raport</strong>: gotowy przegląd zmyślonej usługi płatności z siedmioma ustaleniami, abyś zobaczył, jak wygląda przegląd."
+    ],
+    "steps": [
+      "Wybierz <strong>Zweryfikuj w Stripe</strong> i przekaż Stripe zdjęcie paszportu, prawa jazdy lub dowodu osobistego oraz selfie. Robisz to raz. Strona informuje, że Stripe sprawdza Twoje dokumenty, i sama się aktualizuje, gdy sprawdzenie się zakończy.",
+      "Jeśli sprawdzenie się nie uda, strona podaje powód (zdjęcia nie dało się odczytać, selfie nie pasowało, dokument wygasł albo sprawdzenie zostało zamknięte przed zakończeniem). Wybierz <strong>Spróbuj ponownie w Stripe</strong>.",
+      "Wybierz <strong>Przeczytaj i podpisz</strong>, aby otworzyć umowę. Jedna osoba z odpowiednim upoważnieniem podpisuje ją raz w imieniu całej organizacji. Umowa mówi, że organizacja będzie używać DeepTest tylko na oprogramowaniu, którego jest właścicielem, albo które ma pisemną zgodę na testowanie.",
+      "Wpisz <strong>Twoja rola w</strong> swojej organizacji, zaznacz oba pola i naciśnij przycisk <strong>Podpisz w imieniu</strong>, który kończy się nazwą Twojej organizacji.",
+      "Jeśli podpisać ma ktoś inny, wybierz <strong>Poproś kogoś innego o podpis</strong>, wybierz tę osobę i wybierz <strong>Wyślij prośbę</strong>. Nessie wysyła jej wiadomość z linkiem. Ta osoba weryfikuje swoją tożsamość, a potem czyta i podpisuje umowę."
+    ],
+    "after": [
+      "<strong>Przeczytaj umowę</strong> otwiera ją w dowolnym momencie. Gdy Twoja tożsamość jest zweryfikowana, a umowa podpisana, możesz rozpocząć projekt bezpieczeństwa."
+    ]
+  },
+  "create": {
+    "title": "Utwórz projekt bezpieczeństwa",
+    "text": [
+      "Każdy projekt bezpieczeństwa przegląda jedno repozytorium. Utworzenie projektu ma cztery kroki: repozytorium, zgodę, osoby i gotowość."
+    ],
+    "steps": [
+      "Wybierz <strong>Nowy projekt</strong>. Nowe okno projektu otworzy się na <strong>Gdzie jest kod?</strong>",
+      "Zostaw zaznaczony <strong>Inny serwer Git</strong>. Działa z każdym repozytorium, do którego masz dostęp przez adres i token, w tym z repozytoriami na GitHub i GitLab. Wybory GitHub i GitLab mówią, że żadne konto nie jest połączone.",
+      "Wpisz <strong>Adres repozytorium</strong> (adres, z którego zrobiłbyś klon), <strong>Token dostępu tylko do odczytu</strong>, który może czytać to jedno repozytorium, oraz <strong>Gałąź</strong>. Wybierz <strong>Kontynuuj</strong>.",
+      "Zaznacz oświadczenie, że Twoja organizacja jest właścicielem repozytorium albo ma pisemną zgodę jego właściciela na jego testowanie. Razem z nim zapisywane są Twoje zweryfikowane imię i nazwisko oraz data. Wybierz <strong>Kontynuuj</strong>.",
+      "Nadaj projektowi <strong>Nazwę projektu</strong>, dodaj <strong>Osoby, które mogą to otworzyć</strong> i wybierz <strong>Utwórz projekt</strong>.",
+      "Wybierz <strong>Otwórz projekt</strong>."
+    ],
+    "after": [
+      "Utworzenie projektu próbuje też od razu rozpocząć pierwszy przegląd. Jeśli projekt nadal pokazuje <strong>Jeszcze nie przejrzano</strong>, wybierz <strong>Rozpocznij przegląd</strong>."
+    ]
+  },
+  "review": {
+    "title": "Śledź przegląd",
+    "steps": [
+      "Otwórz projekt. Status u góry pokazuje, na jakim etapie jest przegląd.",
+      "Gdy przegląd trwa, patrz na <strong>Sprawdzenia wykonane</strong>, aby zobaczyć, jak daleko jest. Ustalenia pojawiają się poniżej, gdy DeepTest je potwierdza.",
+      "Możesz opuścić stronę. Przegląd działa dalej, a przegląd dużego repozytorium może trwać godzinami.",
+      "Gdy przegląd się zakończy, wybierz <strong>Przejrzyj ponownie</strong>, aby uruchomić kolejny. Wybierz <strong>Opinie</strong>, aby zobaczyć każdy przegląd repozytorium, kiedy się zaczął, jego wynik i liczbę ustaleń."
+    ],
+    "after": [
+      "Strona główna DeepTest ma kartę <strong>Projekty</strong>, która wymienia każdy projekt bezpieczeństwa z jego ostatnim przeglądem, tym, jaka część repozytorium została sprawdzona, i otwartymi ustaleniami."
+    ]
+  },
+  "findings": {
+    "title": "Czytaj ustalenia",
+    "steps": [
+      "Otwórz projekt i wybierz <strong>Ustalenia</strong>. Każdy wiersz ma wagę, ustalenie, stopień pewności DeepTest i jego zgłoszenie.",
+      "Wybierz ustalenie. Strona zaczyna od tego, co jest nie tak, a potem pokazuje <strong>Gdzie</strong>, <strong>Wykryto</strong> i <strong>Naruszona reguła</strong>.",
+      "Przeczytaj <strong>Co wykrył DeepTest</strong> i <strong>Dowody</strong>, czyli kod, na którym opiera się ustalenie. Strona mówi, czy kod zgadza się z przeglądanym commitem, czy nie dało się go z nim porównać.",
+      "Przeczytaj <strong>Dlaczego to ważne</strong> i <strong>Jak to naprawić</strong>.",
+      "Sprawdź <strong>Druga opinia</strong>. Ustalenia poniżej poziomu Wysoki nie są wysyłane do drugiego recenzenta."
+    ],
+    "terms": [
+      {
+        "term": "Krytyczny",
+        "meaning": "Każdy może go teraz użyć, by dotrzeć do danych albo pieniędzy."
+      },
+      {
+        "term": "Wysoki",
+        "meaning": "Poważna słabość, której wykorzystanie wymaga pewnego dostępu lub umiejętności."
+      },
+      {
+        "term": "Średni",
+        "meaning": "Ograniczone szkody albo trudny dostęp."
+      },
+      {
+        "term": "Niski",
+        "meaning": "Osłabia zabezpieczenie, nie otwierając drogi do wejścia."
+      },
+      {
+        "term": "Potwierdzone",
+        "meaning": "Kod to dowodzi. Dla ustaleń Krytycznych i Wysokich zgodził się także drugi recenzent."
+      },
+      {
+        "term": "Prawdopodobne",
+        "meaning": "Kod na to wskazuje, ale jednego kroku nie dało się udowodnić samym kodem."
+      },
+      {
+        "term": "Wymaga Twojej oceny",
+        "meaning": "DeepTest nie mógł rozstrzygnąć. Powinna na to spojrzeć osoba, która zna system."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Zamień ustalenie w zgłoszenie",
+    "text": [
+      "Ustalenie nie staje się zgłoszeniem, dopóki ktoś o nie nie poprosi."
+    ],
+    "steps": [
+      "Otwórz ustalenie.",
+      "Wybierz <strong>Zgłoszenie</strong> w nagłówku. Nessie tworzy zgłoszenie na tablicy projektu bezpieczeństwa i otwiera tablicę na tym zgłoszeniu.",
+      "Później wybierz <strong>Open ticket</strong> przy tym samym ustaleniu, aby do niego wrócić."
+    ],
+    "after": [
+      "Kolumna zgłoszenia pokazuje <strong>Do zrobienia</strong>, <strong>W toku</strong> albo <strong>Naprawione, nieponownie sprawdzone</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Zobacz, co zostało sprawdzone",
+    "steps": [
+      "Otwórz projekt i wybierz <strong>Co zostało sprawdzone</strong>.",
+      "Przeczytaj <strong>Pliki</strong>. <strong>Sprawdzone</strong> to pliki źródłowe, do których zastosowano każdą regułę, <strong>Czytane w kontekście</strong> obejmuje konfigurację, dokumentację i testy, a <strong>Pominięte</strong> obejmuje zależności, kod wygenerowany, obrazy i inne pliki, w których nie ma nic do przeglądania.",
+      "Przeczytaj <strong>Reguły</strong>. Dla każdej reguły pokazuje miejsca sprawdzone, zaliczone, niezaliczone i nierozstrzygnięte.",
+      "Przeczytaj <strong>Czego ten przegląd nie może stwierdzić</strong>, zanim potraktujesz czysty wynik jako dowód."
+    ]
+  },
+  "people": {
+    "title": "Wybierz, kto może otworzyć projekt",
+    "steps": [
+      "Otwórz projekt i naciśnij przycisk <strong>Członkowie</strong>, który pokazuje, ilu ich jest.",
+      "Aby kogoś dodać, znajdź go pod <strong>Osoby, które mogą to otworzyć</strong> i wybierz <strong>Dodaj do projektu</strong>.",
+      "Aby kogoś usunąć, wybierz <strong>Usuń z projektu</strong> obok jego imienia. Projekt musi mieć co najmniej jedną osobę."
+    ],
+    "after": [
+      "Każda dodana osoba weryfikuje swoją tożsamość, zanim projekt się dla niej otworzy. Osoba dodana do projektu, która nie została zweryfikowana, widzi tylko stronę z prośbą o weryfikację tożsamości.",
+      "Karta <strong>Dostęp</strong> na stronie głównej DeepTest pokazuje podpisaną umowę, Twoją tożsamość i każdą osobę w projekcie bezpieczeństwa, wraz z tym, czy jest zweryfikowana."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Jeszcze nie przejrzano",
+        "meaning": "Dla repozytorium tego projektu nie uruchomiono żadnego przeglądu."
+      },
+      {
+        "term": "Przygotowanie",
+        "meaning": "DeepTest pobiera repozytorium i ustala, co sprawdzić."
+      },
+      {
+        "term": "Przeglądanie",
+        "meaning": "Przegląd jest w toku."
+      },
+      {
+        "term": "Zakończona",
+        "meaning": "Ostatni przegląd się zakończył."
+      },
+      {
+        "term": "Wymaga ciebie",
+        "meaning": "Przegląd się zatrzymał i potrzebuje czegoś od Ciebie, na przykład nowego dostępu do repozytorium."
+      },
+      {
+        "term": "Zatrzymano",
+        "meaning": "Przegląd został zatrzymany."
+      },
+      {
+        "term": "Nie powiodło się",
+        "meaning": "Przegląd nie został ukończony."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "DeepTest tylko czyta repozytorium. Nigdy niczego nie wysyła, nie otwiera pull requestów ani nie zmienia ustawień. Czytany kod jest wysyłany do dostawców AI wymienionych w umowie, a na Twoje serwery nie trafia nic, chyba że organizacja podpisze osobną zgodę na testowanie.",
+      "Nessie przechowuje token dostępu w formie zaszyfrowanej i używa go tylko do pobierania kodu na potrzeby przeglądów.",
+      "Ustalenia projektu bezpieczeństwa widzą tylko jego członkowie, a każdy z nich musi być zweryfikowany. Administratorzy zespołu i organizacji spoza projektu nie widzą ich. Ustalenia nigdy nie pojawiają się w wyszukiwaniu, w <strong>Kanały</strong> ani w innych projektach.",
+      "Stripe przechowuje zdjęcia z weryfikacji tożsamości. Nessie dostaje tylko wynik: Twoje zweryfikowane imię i nazwisko oraz datę.",
+      "Projekty bezpieczeństwa należą do wybranego zespołu. Twoja zweryfikowana tożsamość i podpisana umowa obowiązują w całej organizacji."
+    ]
+  }
+}

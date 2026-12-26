@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Para que servem as tarefas em lote",
+    "text": [
+      "Uma tarefa em lote percorre uma lista, um item de cada vez: pesquisa cada empresa numa spreadsheet ou resume cada registo de um ficheiro. Um só modelo faz o mesmo trabalho para cada item, e o Nessie guarda todos os resultados.",
+      "No menu, a funcionalidade chama-se <strong>Tarefas em lote</strong>. As suas páginas chamam a cada uma conjunto de tarefas. É a mesma coisa."
+    ]
+  },
+  "where": {
+    "title": "Onde os encontrar",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Tarefas em lote</strong> → <strong>Novo conjunto de tarefas</strong>.",
+      "Em Documentos, abra um ficheiro CSV, TSV, SQLite, JSON ou JSON Lines e, depois, <strong>Mais ações do ficheiro</strong> → <strong>Processar com tarefa em lote</strong>. Num livro Excel carregado, escolha <strong>Processar linhas</strong>.",
+      "Abra um conjunto de tarefas na lista para ver o seu progresso e os seus itens.",
+      "As aplicações para telemóvel e tablet também têm as Tarefas em lote em Automatizações."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Precisa de um modelo para fazer o trabalho: um dos modelos da sua organização, um do seu próprio plano de modelos, ou um modelo local num computador ligado ao Nessie. Veja <models>Modelos locais</models>.",
+      "Para usar um ficheiro como entrada, carregue-o primeiro para <documents>Documentos</documents>.",
+      "Um conjunto de tarefas é seu. Pertence à equipa que selecionou, e só você o pode ver e executar."
+    ]
+  },
+  "create": {
+    "title": "Criar um conjunto de tarefas",
+    "steps": [
+      "Escolha <strong>Novo conjunto de tarefas</strong>.",
+      "Dê-lhe um <strong>Nome</strong> e um <strong>Objetivo</strong>.",
+      "Em <strong>Instruções partilhadas</strong>, diga o que fazer com cada item, como deve ser o resultado e como registar que nada foi encontrado.",
+      "Escolha o processador, a entrada, a saída e, se quiser, um agente que assuma depois.",
+      "Escolha <strong>Criar conjunto de tarefas</strong>. Fica guardado como <strong>Rascunho</strong>; nada é executado até o iniciar."
+    ],
+    "after": [
+      "Enquanto um conjunto de tarefas não estiver concluído, abra <strong>Editar conjunto de tarefas</strong> na sua página para o alterar. As alterações são guardadas à medida que as faz. Não pode editar enquanto um item estiver a ser executado, e o ficheiro de entrada fica fixo quando o conjunto tiver itens."
+    ]
+  },
+  "processor": {
+    "title": "Escolher quem processa cada item",
+    "terms": [
+      {
+        "term": "Modelo processador",
+        "meaning": "O modelo que percorre os itens. Um modelo local nunca passa para um modelo na nuvem."
+      },
+      {
+        "term": "Ferramentas de pesquisa",
+        "meaning": "<strong>Sem pesquisa na web</strong>, ou <strong>Pesquisa configurada do processador</strong>. Um modelo local precisa de a pesquisa Ollama configurada no seu computador; sem ela, a tarefa para e indica-o."
+      },
+      {
+        "term": "Pedidos em paralelo entre conjuntos de tarefas",
+        "meaning": "Cada conjunto de tarefas executa um item de cada vez. Isto limita quantos conjuntos usam o mesmo processador ao mesmo tempo. O valor predefinido é 1."
+      },
+      {
+        "term": "Número máximo de tentativas por item",
+        "meaning": "Quantas vezes um item que falha é tentado antes de o conjunto parar. O valor predefinido é 3 e o máximo é 10."
+      }
+    ]
+  },
+  "input": {
+    "title": "Escolher a entrada",
+    "text": [
+      "Escolha um ficheiro em <strong>Ficheiro de entrada</strong>, ou deixe-o de fora e acrescente os itens você mesmo. O conjunto usa a versão que escolheu, mesmo que o ficheiro seja editado mais tarde."
+    ],
+    "terms": [
+      {
+        "term": "Formato do ficheiro",
+        "meaning": "CSV, TSV, XLSX, SQLite, JSON ou JSON Lines. O Nessie preenche isto a partir do ficheiro; altere se tiver adivinhado mal."
+      },
+      {
+        "term": "Folha de cálculo, Tabela e Caminho dos registos",
+        "meaning": "Onde estão os registos: a <strong>Folha de cálculo</strong> num livro, a <strong>Tabela</strong> no SQLite (obrigatória), ou o <strong>Caminho dos registos</strong> no JSON. Deixe o caminho dos registos vazio se o ficheiro for uma lista no nível superior."
+      },
+      {
+        "term": "Linha de cabeçalho, Primeira linha e Última linha",
+        "meaning": "A linha com os nomes dos campos, normalmente 1, e o intervalo a processar. Deixe a primeira e a última linha vazias para processar tudo."
+      },
+      {
+        "term": "Campo-chave",
+        "meaning": "Opcional. Um campo que identifica cada registo, como company_id."
+      },
+      {
+        "term": "Campos de entrada",
+        "meaning": "Que campos recebe cada item, um por linha, como <code>nome = campo de origem ou número da coluna</code>. Deixe vazio para incluir todos."
+      }
+    ]
+  },
+  "manual": {
+    "title": "Acrescentar os itens você mesmo",
+    "steps": [
+      "Crie o conjunto de tarefas sem ficheiro de entrada.",
+      "Na sua página, escolha <strong>Adicionar item</strong> enquanto ainda for um rascunho.",
+      "Escreva as <strong>Instruções do item</strong>. Defina o <strong>Tipo de entrada</strong> como Texto ou JSON e preencha os <strong>Dados de entrada</strong> se o item precisar deles.",
+      "Se o item se basear em itens anteriores, escolha-os em <strong>Adicionar um pré-requisito</strong>. Os seus resultados são passados para este item.",
+      "Escolha <strong>Adicionar item</strong>. Os itens são executados pela ordem apresentada."
+    ]
+  },
+  "output": {
+    "title": "Escolher para onde vão os resultados",
+    "text": [
+      "Cada resultado fica guardado no conjunto de tarefas. <strong>Guardar resultados como</strong> decide se o Nessie também escreve um ficheiro."
+    ],
+    "terms": [
+      {
+        "term": "Resultados neste conjunto de tarefas",
+        "meaning": "Sem ficheiro. Abra cada item para ler o seu resultado."
+      },
+      {
+        "term": "Ficheiros em Documentos",
+        "meaning": "Um ficheiro <strong>Texto</strong> ou <strong>JSON Lines</strong> na <strong>Pasta de saída</strong> que escolher."
+      },
+      {
+        "term": "Uma nova spreadsheet Excel",
+        "meaning": "Um novo livro na pasta de saída. Em <strong>Colunas de resultados</strong>, escreva uma coluna por linha, como <code>nome da coluna = campo do resultado</code>; o modelo tem de devolver esses campos."
+      },
+      {
+        "term": "Manter as colunas originais",
+        "meaning": "Copia cada linha de uma entrada Excel para o novo livro e acrescenta uma coluna Estado da pesquisa e as suas colunas de resultados. Precisa de uma folha de cálculo e de uma linha de cabeçalho. As outras folhas, a formatação e as fórmulas não são copiadas, e o seu ficheiro não é alterado."
+      }
+    ]
+  },
+  "receiver": {
+    "title": "Entregar os resultados a um agente",
+    "steps": [
+      "Em <strong>Destinatário (opcional)</strong>, escolha um <strong>Agente destinatário</strong>.",
+      "Escolha a <strong>Conversa do destinatário</strong> onde deve continuar.",
+      "Escreva as <strong>Instruções ao destinatário</strong>. Quando o conjunto terminar, o agente recebe os resultados com elas."
+    ],
+    "after": [
+      "A página do conjunto mostra a entrega como <strong>Não enviado</strong>, <strong>Pendente</strong>, <strong>Entregue</strong> ou <strong>Bloqueado</strong>. Se estiver bloqueada, verifique a conversa e escolha <strong>Tentar enviar de novo</strong>. Os itens já concluídos não são executados outra vez. Estar numa conversa não permite, por si só, que um agente partilhe lá dados que os outros possam não ver."
+    ]
+  },
+  "run": {
+    "title": "Iniciar, pausar e cancelar",
+    "steps": [
+      "Escolha <strong>Iniciar processamento</strong>. Primeiro o ficheiro é importado e depois os itens são executados um a um.",
+      "Acompanhe a contagem dos itens concluídos. <strong>Abrir item atual</strong> mostra o que está a ser executado agora, e <strong>Atualizar</strong> lê o estado mais recente.",
+      "Para parar durante algum tempo, escolha <strong>Pausar conjunto de tarefas</strong>. O item atual para e depois o conjunto espera. <strong>Retomar conjunto de tarefas</strong> continua e mantém os resultados concluídos.",
+      "Para parar de vez, escolha <strong>Cancelar conjunto de tarefas</strong>. Um conjunto cancelado não pode ser retomado."
+    ],
+    "after": [
+      "Quando terminar, <strong>Abrir o resultado guardado</strong> abre o ficheiro, e <strong>Abrir o ficheiro de entrada</strong> e <strong>Abrir a conversa do destinatário</strong> levam-no às outras duas pontas."
+    ]
+  },
+  "items": {
+    "title": "Tentar de novo ou saltar um item",
+    "steps": [
+      "Abra o item na tabela <strong>Itens</strong>. Mostra o estado, o motivo, o número de tentativas, a entrada e qualquer resultado.",
+      "Se falhou ou está à espera de um pré-requisito, escolha <strong>Tentar item de novo</strong> ou <strong>Saltar item</strong>. Só o próximo item por concluir pode ser tentado de novo ou saltado.",
+      "Depois de saltar um item, o conjunto fica em pausa. Escolha <strong>Retomar conjunto de tarefas</strong>."
+    ],
+    "after": [
+      "Pode editar as instruções, a entrada e os pré-requisitos de um item que não tenha concluído. Um item cujo pré-requisito foi saltado fica bloqueado até alterar os seus pré-requisitos."
+    ]
+  },
+  "attention": {
+    "title": "Quando um conjunto precisa de atenção",
+    "text": [
+      "A página do conjunto mostra o motivo. Corrija-o e depois retome o conjunto ou tente o item de novo."
+    ],
+    "terms": [
+      {
+        "term": "O processador",
+        "meaning": "Está offline, em pausa ou sem vagas; a sua ligação ou permissão mudou; ou não conseguiu terminar o item. Ligue ou retome o computador, volte a ligar o modelo ou a subscrição, ou volte a selecionar o processador. Um processador local que esteve offline há mais de 30 minutos gera um alerta."
+      },
+      {
+        "term": "O dispositivo não consegue confirmar que a geração parou",
+        "meaning": "Resolva a vaga ocupada nesse computador antes de qualquer outra coisa correr lá."
+      },
+      {
+        "term": "Este item não cabe no contexto do modelo escolhido",
+        "meaning": "Escolha menos campos ou um modelo com um contexto maior. O Nessie não corta a entrada."
+      },
+      {
+        "term": "O modelo repetiu os mesmos passos, ou pediu uma ferramenta que não pode usar",
+        "meaning": "Reveja as instruções e a definição de pesquisa, e depois tente o item de novo ou salte-o."
+      },
+      {
+        "term": "O resultado do último pedido perdeu-se",
+        "meaning": "O modelo pode já ter feito o trabalho. Tente de novo só se executar o item outra vez for seguro."
+      },
+      {
+        "term": "Este item atingiu o limite de tentativas",
+        "meaning": "Leia o item e depois tente-o de novo ou salte-o."
+      },
+      {
+        "term": "Pesquisa Ollama",
+        "meaning": "Configure-a no computador, ou substitua uma credencial recusada. Se a quota estiver esgotada, espere que seja reposta. Se uma resposta for demasiado grande, faça uma pergunta mais restrita."
+      },
+      {
+        "term": "O resultado não corresponde à spreadsheet",
+        "meaning": "O resultado não é JSON válido, falta um campo mapeado ou um valor é demasiado longo para uma célula Excel. Altere as instruções ou o mapeamento, ou guarde como JSON Lines, e depois tente de novo."
+      },
+      {
+        "term": "A entrada ou a saída está indisponível ou foi alterada",
+        "meaning": "Restaure o seu acesso ou o ficheiro. Se o próprio ficheiro mudou, crie um novo conjunto a partir da versão que quer. Se a pasta de saída desapareceu, escolha outra."
+      },
+      {
+        "term": "Não foi possível contactar o destinatário",
+        "meaning": "Os resultados estão guardados. Verifique a conversa do agente e a sua permissão para os ler, e depois tente enviar de novo."
+      },
+      {
+        "term": "O seu acesso precisa de nova autorização",
+        "meaning": "Restaure o seu acesso à organização e à entrada, e depois tente de novo."
+      },
+      {
+        "term": "Peça a um administrador que reveja este conjunto",
+        "meaning": "Não foi possível verificar um registo ou uma permissão. Um administrador da organização tem de o analisar."
+      }
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Estado do conjunto",
+        "meaning": "<strong>Rascunho</strong>, <strong>A importar</strong>, <strong>Pronta</strong>, <strong>A processar</strong>, <strong>A aguardar</strong> (por capacidade ou por um computador), <strong>Em pausa</strong>, <strong>Requer atenção</strong>, <strong>Concluído</strong> ou <strong>Cancelado</strong>."
+      },
+      {
+        "term": "Estado do item",
+        "meaning": "<strong>Pendente</strong>, <strong>A processar</strong>, <strong>Concluído</strong>, <strong>Falhou</strong>, <strong>Ignorada</strong> ou <strong>A aguardar um pré-requisito</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "As esperas temporárias por um computador ou por uma vaga livre não gastam tentativas.",
+      "Os limites de gasto nunca param o item seguinte nem trocam o modelo. A utilização continua a ser registada, e um fornecedor sem créditos não consegue responder.",
+      "Para uma série fixa de passos diferentes, use um <workflows>fluxo de trabalho</workflows>."
+    ]
+  }
+}

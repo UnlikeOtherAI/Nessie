@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du setter opp et påmeldingsskjema, melder deg selv på listen, lager en e-post, tester den, sender den og leser resultatene. Eksemplet er Juniper Café som sender nyheter om vårmenyen. Din første leser er du, så ingenting når noen andre."
+    ],
+    "items": [
+      "En postkasse for teamet å sende fra. En eier eller administrator i organisasjonen legger den til; se <mailbox>Legg til en adresse for teamet</mailbox>.",
+      "Kundeposter satt opp for teamet ditt, noe som skjer av seg selv. Se <crm>Kontakter og CRM</crm> hvis en side sier noe annet.",
+      "En egen e-postadresse å melde deg på med."
+    ]
+  },
+  "sender": {
+    "title": "1. Sett opp avsenderen",
+    "steps": [
+      "Åpne <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Innstillinger</strong> og finn <strong>Sendes</strong>. Postkassen til teamet ditt står under <strong>Adresser å sende fra</strong>.",
+      "Skriv inn kaféens postadresse under <strong>Postadresse</strong> og klikk utenfor boksen. Nessie skriver den i bunnteksten på hver e-post, og <strong>Lagret.</strong> vises."
+    ]
+  },
+  "signup": {
+    "title": "2. Lag et påmeldingsskjema og meld deg på",
+    "steps": [
+      "Åpne <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Påmeldingsskjemaer</strong> og trykk <strong>Nytt påmeldingsskjema</strong>. Skriv <strong>Juniper news</strong> under <strong>Navn</strong>, la <strong>Folk melder seg på</strong> stå på sin egen nye liste, og trykk <strong>Opprett skjema</strong>.",
+      "På fanen <strong>Skjema</strong> kontrollerer du at <strong>Bekreftelses-e-post fra</strong> viser postkassen til teamet ditt. Velg den hvis den ikke gjør det.",
+      "Åpne <strong>Legg til på nettstedet ditt</strong> og trykk <strong>Åpen</strong> under <strong>Lenke til skjemaet</strong>. Skriv inn din egen e-postadresse på siden og send den, og trykk deretter på knappen i e-posten som kommer. Du står nå på listen, og fanen <strong>Påmeldinger</strong> for skjemaet viser deg som <strong>På listen</strong> etter en kort stund."
+    ]
+  },
+  "design": {
+    "title": "3. Lag e-posten",
+    "steps": [
+      "Åpne <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Kampanjer</strong> og trykk <strong>Ny kampanje</strong>. Skriv <strong>Vårmeny</strong> under <strong>Navn</strong> og velg den nye listen din under <strong>Send til</strong>.",
+      "Under <strong>Start fra</strong> velger du <strong>Design</strong> og trykker <strong>Bla gjennom 51 design</strong>. Velg <strong>Mat og drikke</strong>, åpne et design du liker, trykk <strong>Bruk dette designet</strong> og deretter <strong>Opprett kampanje</strong>.",
+      "På kampanjesiden, under <strong>Kontroller før sending</strong>, finner du <strong>Fra</strong>: velg postkassen din under <strong>Address</strong> og skriv <strong>Juniper Café</strong> under <strong>Navn</strong>. Sett deretter <strong>Emne</strong> til <strong>Vårmenyen er her</strong>.",
+      "Trykk <strong>Rediger e-posten</strong>. Marker designets overskrift, skriv din egen, for eksempel <strong>Vår på bordet</strong>, og trykk <strong>Ferdig</strong>. Redigeringsverktøyet lagrer underveis."
+    ],
+    "after": [
+      "Bytt ut alle andre eksempelord i designet før du sender det til ekte lesere."
+    ]
+  },
+  "send": {
+    "title": "4. Test, send og les resultatene",
+    "steps": [
+      "Trykk <strong>Send en test til innboksen min</strong>. Nessie sier hvilken adresse den gikk til. Åpne e-posten og les den slik en leser ville gjort.",
+      "Trykk <strong>Send…</strong>. Nessie finner ut hvem som får den, og trykk deretter <strong>Send til 1 person</strong>. En sendt e-post kan ikke tas tilbake.",
+      "Åpne e-posten som kommer til adressen du meldte deg på med, og klikk på en lenke i den. Åpne deretter kampanjen igjen under <strong>Kampanjer</strong> og les <strong>Oversikt</strong>, som viser åpninger, klikk, avmeldinger og returnerte e-poster."
+    ]
+  },
+  "check": {
+    "title": "Kontroller at det virket",
+    "text": [
+      "Kampanjen er merket <strong>Sendt</strong>, og <strong>Mottakere</strong> viser adressen din og hva du gjorde. Åpninger og klikk kan ta en stund før de vises."
+    ],
+    "items": [
+      "<strong>Ingen bekreftelses-e-post.</strong> Se i spam-mappen din, og kontroller postkassen som er valgt under <strong>Bekreftelses-e-post fra</strong>. Fanen <strong>Påmeldinger</strong> kan sende bekreftelsen på nytt. Se <signups>Samle inn påmeldinger på nettstedet ditt</signups>.",
+      "<strong>Du kan ikke trykke Send.</strong> Siden sier <strong>Mangler fortsatt</strong> og nevner hva som mangler: en liste, en avsender, et emne eller e-posten."
+    ]
+  },
+  "next": {
+    "title": "Det neste",
+    "items": [
+      "<site>Legg påmeldingsskjemaet på nettstedet ditt</site>",
+      "<builder>Bruk flere av redigeringsverktøyets blokker</builder>",
+      "<contact>Ta imot meldinger med et kontaktskjema</contact>",
+      "<workflow>Automatiser en rutine med en arbeidsflyt</workflow>"
+    ]
+  }
+}

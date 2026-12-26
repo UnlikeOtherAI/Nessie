@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "你将完成的事",
+    "text": [
+      "设置注册表单，自己加入其名单，设计一封电子邮件，测试、发送并查看结果。示例中，Juniper Café 要发送其春季菜单的消息。你的第一位读者是你自己，因此不会有任何内容发给其他人。"
+    ],
+    "items": [
+      "用于发送的团队邮箱。组织所有者或管理员可以添加；参见<mailbox>添加团队地址</mailbox>。",
+      "为你的团队设置好的客户记录，这一步会自动完成。如果页面另有说明，请参见<crm>联系人与 CRM</crm>。",
+      "你自己用来注册的电子邮件地址。"
+    ]
+  },
+  "sender": {
+    "title": "1. 设置发件人",
+    "steps": [
+      "打开<strong>客户</strong> › <strong>新闻简报</strong> › <strong>设置</strong>，找到<strong>发送中</strong>。你的团队邮箱列在<strong>发件地址</strong>下。",
+      "在<strong>邮寄地址</strong>下输入咖啡馆的邮寄地址，然后点击输入框外部。Nessie 会将其打印在每封电子邮件的页脚中，并显示<strong>已保存。</strong>"
+    ]
+  },
+  "signup": {
+    "title": "2. 制作注册表单并加入",
+    "steps": [
+      "打开<strong>客户</strong> › <strong>新闻简报</strong> › <strong>注册表单</strong>，按<strong>新建注册表单</strong>。在<strong>名称</strong>下输入<strong>Juniper news</strong>，保持<strong>人员加入</strong>为其自己的新名单，然后按<strong>创建表单</strong>。",
+      "在<strong>表单</strong>选项卡中，确认<strong>确认邮件发件人</strong>显示为你的团队邮箱；如果不是，请选择它。",
+      "打开<strong>添加到你的网站</strong>，在<strong>链接到表单</strong>下按<strong>打开</strong>。在页面上输入你自己的电子邮件地址并提交，然后按到达的邮件中的按钮。你现在已在名单中，稍候片刻后，表单的<strong>注册</strong>选项卡会将你显示为<strong>已在名单中</strong>。"
+    ]
+  },
+  "design": {
+    "title": "3. 设计邮件",
+    "steps": [
+      "打开<strong>客户</strong> › <strong>新闻简报</strong> › <strong>营销活动</strong>，按<strong>新建营销活动</strong>。在<strong>名称</strong>下输入<strong>春季菜单</strong>，并在<strong>发送给</strong>下选择你的新名单。",
+      "在<strong>从以下开始</strong>下选择<strong>设计</strong>，然后按<strong>浏览 51 种设计</strong>。选择<strong>食品与饮品</strong>，打开你喜欢的设计，按<strong>使用此设计</strong>，然后按<strong>创建营销活动</strong>。",
+      "在营销活动页面的<strong>发送前检查</strong>下，找到<strong>发件人</strong>：在<strong>Address</strong>下选择你的邮箱，并在<strong>名称</strong>下输入<strong>Juniper Café</strong>。然后将<strong>主题行</strong>设为<strong>我们的春季菜单来了</strong>。",
+      "按<strong>编辑邮件</strong>。选中设计的标题，输入你自己的标题，例如<strong>餐桌上的春天</strong>，然后按<strong>完成</strong>。编辑器会随你操作自动保存。"
+    ],
+    "after": [
+      "在发送给真实读者之前，请替换设计中其他的示例文字。"
+    ]
+  },
+  "send": {
+    "title": "4. 测试、发送并查看结果",
+    "steps": [
+      "按<strong>将测试邮件发送到我的收件箱</strong>。Nessie 会说明邮件发往哪个地址。打开该邮件，像读者一样阅读。",
+      "按<strong>发送…</strong>。Nessie 会确定收件人，然后按<strong>发送给 1 人</strong>。已发送的邮件无法撤回。",
+      "打开发到你注册时所用地址的邮件，点击其中的一个链接。然后在<strong>营销活动</strong>下再次打开该营销活动，查看<strong>概览</strong>，其中会显示打开次数、点击次数、退订次数和退信次数。"
+    ]
+  },
+  "check": {
+    "title": "检查是否成功",
+    "text": [
+      "营销活动会标记为<strong>已发送</strong>，<strong>收件人</strong>会列出你的地址以及你所做的操作。打开和点击数据可能需要一段时间才会显示。"
+    ],
+    "items": [
+      "<strong>没有确认邮件。</strong>请查看你的垃圾邮件文件夹，并检查<strong>确认邮件发件人</strong>下所选的邮箱。<strong>注册</strong>选项卡可以重新发送确认邮件。参见<signups>在你的网站上收集注册</signups>。",
+      "<strong>你无法按下发送。</strong>页面会显示<strong>仍需完成</strong>，并指出缺少的内容：名单、发件人、主题或邮件内容。"
+    ]
+  },
+  "next": {
+    "title": "接下来",
+    "items": [
+      "<site>将注册表单放到你的网站上</site>",
+      "<builder>使用编辑器中更多的模块</builder>",
+      "<contact>通过联系表单接收留言</contact>",
+      "<workflow>用工作流将日常工作自动化</workflow>"
+    ]
+  }
+}

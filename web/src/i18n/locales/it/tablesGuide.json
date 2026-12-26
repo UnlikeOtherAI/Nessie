@@ -63,6 +63,22 @@
         "<strong>Qualcun altro ha cambiato prima la riga.</strong> La cella mostra il valore più recente e un messaggio dice chi l’ha cambiato. <strong>Usa la mia</strong> rimette il tuo valore."
       ]
     },
+    "column": {
+      "title": "Imposta una colonna",
+      "steps": [
+        "Premi <strong>+</strong> alla fine dell’intestazione per aggiungere una colonna. Per modificarne una, apri il suo menu e scegli <strong>Modifica colonna</strong>. <strong>Inserisci una colonna a sinistra</strong> e <strong>Inserisci una colonna a destra</strong> ne aggiungono una accanto.",
+        "Scrivi il <strong>Nome</strong> e scegli il <strong>Tipo</strong>.",
+        "Per un Numero o un Numero intero puoi indicare una <strong>Unità</strong>, come £ o kg, e per un Numero le <strong>Cifre decimali</strong>, da 0 a 10. Per una Scelta, elenca le <strong>Opzioni</strong> con <strong>Aggiungi una scelta</strong>, e usa le frecce per ordinarle.",
+        "In <strong>Cosa contiene</strong>, indica cosa va nella colonna.",
+        "Attiva <strong>Non può essere vuoto</strong> o <strong>Nessun duplicato</strong> se ti servono.",
+        "Premi <strong>Aggiungi colonna</strong> oppure <strong>Salva</strong>."
+      ],
+      "after": [
+        "Se le righe esistenti ostacolano la modifica, Nessie dice quante sono e propone <strong>Mostra queste righe</strong>. Un cambio di tipo che svuoterebbe dei valori lo dice sul pulsante prima che tu lo prema. Una scelta ancora usata dalle righe non può essere rimossa finché non cambi quelle righe.",
+        "<strong>Per gli agenti</strong>, quando modifichi una colonna, mostra la chiave con cui gli agenti la richiamano.",
+        "<strong>Nascondi</strong> nel menu della colonna la toglie dalla griglia senza eliminarla; il pulsante <strong>Colonne</strong> la fa ricomparire."
+      ]
+    },
     "filter": {
       "title": "Filtra, ordina e riepiloga",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Colonne</strong> mostra e nasconde le colonne.",
         "<strong>Riepiloga</strong> raggruppa le righe per una a tre colonne e mostra, per ogni gruppo, il <strong>Numero di righe</strong> e, se vuoi, totali, medie, il valore più basso o più alto, o quanti valori diversi ha una colonna. Clicca su un gruppo per vederne le righe.",
         "<strong>Cerca in questa tabella</strong> trova le righe in cui una colonna di testo contiene ciò che scrivi.",
-        "La riga sotto la griglia può mostrare un totale per ogni colonna: <strong>Aggiungi un totale</strong>, poi scegli Compilate, Vuoto, Valori diversi, Totale, Media, Minimo o Massimo. Conta le righe che mostrano il filtro e la ricerca."
+        "La riga sotto la griglia può mostrare un totale per ogni colonna: <strong>Aggiungi un totale</strong>, poi scegli Compilate, Vuoto, Valori diversi, Totale, Media, Minimo o Massimo. Conta le righe che mostrano il filtro e la ricerca.",
+        "<strong>Date in un filtro.</strong> Una colonna di date può anche essere <strong>questa settimana</strong>, <strong>questo mese</strong>, <strong>il mese scorso</strong> o <strong>negli ultimi… giorni</strong>.",
+        "<strong>Date in un riepilogo.</strong> Quando raggruppi per una colonna di date, scegli <strong>per giorno</strong>, <strong>per settimana</strong>, <strong>per mese</strong> o <strong>per anno</strong>. Parte da mese."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Se la frase non è quella che intendevi, premi <strong>Modifica</strong> e regola le condizioni cliccando. <strong>Componi a mano</strong> apre lo stesso costruttore senza chiedere nulla. Una domanda legge soltanto la tabella, quindi non cambia mai una riga.",
         "Nessie usa il modello di IA del tuo team per trasformare la domanda in una query. Al modello invia le colonne di questa tabella e delle tue altre tabelle, mai le righe."
+      ]
+    },
+    "askCode": {
+      "title": "Modifica una domanda come codice",
+      "text": [
+        "L’editor del codice scrive la domanda per intero. Può esprimere condizioni che il costruttore non sa disegnare, come un gruppo dentro un altro gruppo."
+      ],
+      "steps": [
+        "In <strong>Fai una domanda</strong>, premi il pulsante ⋯ in alto nel pannello e scegli <strong>Modifica come codice (avanzato)</strong>.",
+        "Cambia il testo sotto <strong>Come codice</strong>. Le colonne hanno il nome delle chiavi che usano gli agenti, mostrate sotto <strong>Per gli agenti</strong> quando modifichi una colonna.",
+        "Premi <strong>Applica</strong>. Se qualcosa non va, le frasi sotto l’editor dicono cosa e dove, e non cambia nulla.",
+        "Premi <strong>Esegui</strong>."
+      ],
+      "after": [
+        "Se il costruttore può mostrare la tua domanda, si apre con quella. Se no, la domanda resta come codice e <strong>Esegui</strong> la usa così come è scritta. <strong>Chiudi il codice</strong> chiude l’editor, e <strong>Componi a mano</strong> apre invece il costruttore."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Chiunque possa vedere una tabella può anche modificarne righe e colonne. Cronologia e annulla sono la rete di sicurezza.",
         "Per cambiare chi può vedere una tabella, apri il suo menu <strong>Altro</strong>, scegli <strong>Impostazioni della tabella</strong> e cambia <strong>Chi può vederla e modificarla</strong>. Aprire a tutto il team la tabella di un progetto viene proposto solo a chi può modificare quel progetto, e solo una persona può farlo, mai un agente.",
         "Una tabella che qualcuno non può vedere non compare nel suo elenco. I team non vedono mai le tabelle degli altri team."
+      ]
+    },
+    "manage": {
+      "title": "Trova, rinomina, collega o elimina una tabella",
+      "steps": [
+        "In <strong>Docs</strong>, apri <strong>Tabelle</strong> e scrivi in <strong>Trova una tabella per nome</strong>, poi apri la tabella.",
+        "Per rinominarla, premi il suo nome in alto, scrivi quello nuovo e premi Invio. Il nome si può cambiare anche in <strong>Altro</strong> → <strong>Impostazioni della tabella</strong>.",
+        "Per mandare qualcuno alla tabella, scegli <strong>Altro</strong> → <strong>Copia link</strong>. Per aprirla deve comunque avere accesso alla tabella.",
+        "Per eliminarla, scegli <strong>Altro</strong> → <strong>Elimina tabella</strong> e conferma."
+      ],
+      "after": [
+        "Una tabella eliminata può essere ripristinata entro 30 giorni da <strong>Eliminate di recente</strong>."
       ]
     },
     "agents": {

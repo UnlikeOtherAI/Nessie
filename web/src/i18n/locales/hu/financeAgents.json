@@ -1,0 +1,150 @@
+{
+  "purpose": {
+    "title": "Mit tehetnek az ügynökök és a csatlakoztatott programok a Financeszal",
+    "text": [
+      "A Nessie ügynökei elő tudják készíteni a pénzügyi munkát a levelezéséből, fájljaiból és könyvelőrendszeréből. Egy csatlakoztatott program, például a Claude vagy a ChatGPT, olvashatja a Finance-nyilvántartásait, és elő tud készíteni módosításokat. Minden olyan művelet, amely pénzmozgást rögzít, egy személyre vár, hacsak nem adott egy programnak jogot arra, hogy helyette hagyja jóvá a jóváhagyásokat."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "A jóváhagyásra váró kérések annak a nyilvántartásnak a Finance oldalán vannak, amelyet módosítanának: lásd <approvals>Kérés átnézése és jóváhagyása</approvals>.",
+      "A <strong>Pénzügyi igazgató (CFO)</strong> ügynök az <strong>Admin</strong> › <strong>Ügynökök</strong> › <strong>Beépített</strong> alatt található.",
+      "A Xero az <strong>Apps</strong> › <strong>Xero</strong> alatt található."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdené",
+    "text": [
+      "Fogadja el a Finance feltételeit, és ellenőrizze a Finance-hozzáférését: lásd <finance>Finance: kezdje itt</finance>. Egy ügynök vagy program soha nem kap több hozzáférést, mint az a személy, akinek nevében eljár."
+    ]
+  },
+  "approvals": {
+    "title": "Kérés átnézése és jóváhagyása",
+    "text": [
+      "Ha egy csatlakoztatott program pénzügyi tételt, jóváhagyást vagy kiadott dokumentumot készít elő, semmi nem változik, amíg egy személy jóvá nem hagyja. A program általában hivatkozást ad a kéréshez."
+    ],
+    "items": [
+      "<strong>Pénztárkönyvi jóváhagyások</strong>: a <cash>Számlák, Tranzakciók, a tranzakció, a bizonylat vagy az ütemezett tétel</cash> oldalán, és a <bank>banki egyeztetés</bank> oldalán a kivonatra és egyeztetésre vonatkozó kéréseknél.",
+      "<strong>Szállítói kötelezettségek jóváhagyásai</strong>: a <suppliers>szállító vagy számla</suppliers> oldalán.",
+      "<strong>Főkönyvi jóváhagyások</strong>: a <ledger>Főkönyvön</ledger>.",
+      "Számlák, jóváírások, bizonylatok, PDF e-mailben való küldése, beérkezett kifizetések, hozzárendelések, visszatérítések, vitás ügyek, a kibocsátó és a számsorozatok: a <invoicing>piszkozat, dokumentum, kifizetés vagy kibocsátói beállítás oldalán</invoicing>.",
+      "Xero könyvelési tulajdonjog: az <strong>Apps</strong> › <strong>Xero</strong> › <strong>Áttekintés</strong> alatt, a <strong>Tulajdonjog-kérések</strong> részben."
+    ],
+    "after": [
+      "Nyissa meg a kérést, és ellenőrizze az összegeket, a számlákat, a dátumokat, a szállítót vagy ügyfelet és a megjelenített fájlokat. A végrehajtáshoz válassza a <strong>Jóváhagyás</strong> lehetőséget, vagy az <strong>Elutasítás</strong>t. A kérés ezután <strong>Jóváhagyva</strong> vagy <strong>Elutasítva</strong> állapotot kap; a visszavont vagy túl sokáig várakozó kérés <strong>Visszavonva</strong> vagy <strong>Lejárt</strong> állapotú lesz.",
+      "A jóváhagyáshoz ugyanaz a Finance-jogosultság kell, mint a művelet saját elvégzéséhez. Az átutalás jóváhagyása csak a pénztárkönyvet frissíti, pénzt nem küld."
+    ]
+  },
+  "connectXero": {
+    "title": "Xero csatlakoztatása",
+    "text": [
+      "A Xero nem kötelező: a Nessie Financeje nélküle is működik. Akkor csatlakoztassa, ha azt szeretné, hogy egy ügynök a Xero könyveiben dolgozzon."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Apps</strong> › <strong>Xero</strong> részt, és válassza a <strong>Csatlakozás</strong> lehetőséget.",
+      "Jelentkezzen be a Xeróba saját maga, és válassza ki a szervezetet.",
+      "Nyissa meg azt az ügynököt, amelynek használnia kell a Xerót, és a <strong>Eszközök</strong> fülén engedélyezze a szükséges Xero-eszközöket."
+    ],
+    "after": [
+      "A Xero-eszközök olvassák a szervezetet, a számlatervet, az adókulcsokat, a partnereket és a szállítói számlákat. Létrehozhatnak partnereket, létrehozhatnak és szerkeszthetnek szállítói számla-piszkozatokat, és legfeljebb 10 MB-os fájlt csatolhatnak egy számlához. Ezek az eszközök nem hagynak jóvá és nem fizetnek ki számlát. Megosztott kapcsolatnál mindenki a saját Xero-fiókjával jelentkezik be."
+    ]
+  },
+  "books": {
+    "title": "Mondja meg, melyik csapat birtokolja a Xero könyveit",
+    "text": [
+      "A tulajdonjog-nyilatkozat egy Xero-szervezet értékesítési nyilvántartásait egy Nessie-csapatnak tartja fenn. Nem ad jogot senkinek ezek olvasására vagy módosítására, és az ügynököknek sincs rá szükségük a Xero-eszközök használatához. A csapatra vonatkozó Finance-könyvek megtekintési és adminisztrátori jogosultsága kell; ha nincs meg, az oldal a <strong>Hozzáférési szabályok</strong> lehetőséget ajánlja."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Apps</strong> › <strong>Xero</strong> › <strong>Áttekintés</strong> részt, és a <strong>A könyvelés tulajdonosa</strong> alatt válassza a <strong>Kapcsolat</strong>ot.",
+      "Válassza a <strong>Tulajdonjog átnézése</strong> lehetőséget, és ellenőrizze a csapatot, a Xero-könyveket és a kapcsolatot.",
+      "Jelölje be ezt: <strong>Megerősítem, hogy ezeknek a Xero-könyveknek minden releváns értékesítési nyilvántartása ehhez a Nessie-csapathoz tartozik.</strong> Válassza a <strong>Nyilatkozat mentése</strong> lehetőséget, majd a <strong>Tulajdonjog megerősítése</strong> gombot."
+    ],
+    "after": [
+      "Egy telepítésen belül csak egy Nessie-csapat tarthatja ugyanazokat a Xero-könyveket. A <strong>Nyilatkozat visszavonása</strong> megszünteti; az előzmények megmaradnak."
+    ]
+  },
+  "cfo": {
+    "title": "A pénzügyi igazgató (CFO) ügynök munkába állítása",
+    "text": [
+      "A <strong>Pénzügyi igazgató (CFO)</strong> beépített könyvelési ügynök. A cég könyveit valós nyilvántartásokból építi fel és vezeti, például levelekből, webshop-rendelési előzményekből és a csatlakoztatott könyvelőrendszerből. Nem könyvelő és nem adótanácsadó."
+    ],
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> › <strong>Ügynökök</strong> › <strong>Beépített</strong> részt, válassza a <strong>Pénzügyi igazgató (CFO)</strong> lehetőséget, majd a <strong>Beszélgetés megnyitása</strong> gombot.",
+      "Mondja meg, melyik céghez, időszakhoz, könyvelőrendszerhez és országokhoz tartozik a munka.",
+      "Döntse el, hogy csak piszkozatokat kér-e, amelyeket az Ön átnézésére készít elő, vagy a teljes nyilvántartás-előkészítést, amely a megállapodott könyvelési lépéseket is elvégzi.",
+      "Válaszoljon a kérdéseire, amint felteszi őket. A döntéseit szabálykönyvbe írja, hogy ne kérdezzen rá kétszer, és minden vásárlásról nyilvántartást vezet."
+    ],
+    "after": [
+      "A CFO a munka megkezdése előtt megnézi az Ön országának aktuális szabályait, és feljegyzi a forrásait. Számításait egy második ügynökkel újraszámoltatja, mielőtt felhasználja őket. Minden kifizetés előtt megmutatja a kedvezményezettet, az összeget, a pénznemet, a fiókot és a célt, és megvárja a válaszát; ez egy utasítás, amelyet követ, nem zár a szoftverben, ezért ellenőrizze, mihez fér hozzá. Nem jelentkezik be Ön nevében, és nem nyújt be adóbevallást: ezt Ön vagy a könyvelője teszi meg.",
+      "Állandó szabályok megadásához tegyen közzé egy <strong>finance.md</strong> nevű dokumentumot olyan Dokumentumok-térben, amelyet a csapata lát. A projekten belüli <strong>finance.md</strong> felülírja a csapatszintűt. Tartsa rövidre: a hosszú dokumentumnak csak az eleje töltődik be."
+    ]
+  },
+  "files": {
+    "title": "Kérdezze meg az ügynököt a pénzügyi adatairól",
+    "text": [
+      "A Nessie ügynökei, a CFO is beleértve, nem olvashatják és nem módosíthatják a Pénzügyek oldalainak nyilvántartásait. Adjon nekik egy fájlt."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Jelentések</strong> részt, válassza ki az időszakot, majd nyomja meg az <strong>Időszak alkalmazása</strong> gombot.",
+      "Az <strong>Könyvelői export</strong> alatt válassza a <strong>Export lefagyasztása</strong> lehetőséget, majd töltse le a <strong>CSV</strong> fájlt.",
+      "Csatolja a fájlt az ügynökkel folytatott privát beszélgetésben, és tegye fel a kérdését, például hogy mely számlák késnek, vagy kérjen összesítést szállítónként."
+    ],
+    "after": [
+      "Az export a kiválasztott időszakot fedi le, és felsorolja azokat a részeket, amelyeket kihagyott, ezért mondja meg, melyik időszakot érti. Bárki, aki olvashatja a beszélgetést, megnyithatja a fájlt."
+    ]
+  },
+  "programs": {
+    "title": "Pénzügyek használata csatlakoztatott programból",
+    "text": [
+      "Csatlakoztassa a Claude-ot, a ChatGPT-t vagy más programot, ahogyan azt a <connect>Alkalmazás csatlakoztatása a Nessie-hez</connect> leírja. Egyszerre egy csapatban működik, az Ön nevében."
+    ],
+    "terms": [
+      {
+        "term": "Pénzügyek olvasása",
+        "meaning": "A program olvashatja a pénztárkönyvet, a bizonylatokat, a banki kivonatokat, a jelentéseket, a számla-piszkozatokat, a számlákat, a jóváírásokat és a kifizetéseket, amelyeket az Ön jogosultságai engedélyeznek. Az ügyféladatokhoz a <strong>Clients olvasása</strong> is kell."
+      },
+      {
+        "term": "Pénzügyi nyilvántartások előkészítése",
+        "meaning": "Menthet bizonylatokat, szállítókat, kategóriákat, ütemezett tételeket, párosításokat, jelentésbeállításokat, exportokat és számla-piszkozatokat, és elő tud készíteni kéréseket, amelyeket Ön jóváhagy."
+      },
+      {
+        "term": "Jóváhagyásokról dönt Ön helyett",
+        "meaning": "Az Ön nevében hagyhat jóvá vagy utasíthat el kéréseket, a Finance-kérések is beleértve. Hagyja kikapcsolva, ha azt szeretné, hogy minden pénzügyi nyilvántartást Ön hagyjon jóvá."
+      }
+    ],
+    "after": [
+      "Ha csak a Pénzügyek olvasása és a Pénzügyi nyilvántartások előkészítése van bekapcsolva, ezek továbbra is egy személynél maradnak: pénzmozgás rögzítése, bizonylat rögzítése vagy érvénytelenítése, kivonat jóváhagyása, szállítói számlák és kifizetéseik, főkönyvi tételek és az időszak lezárása, valamint számlák kiadása és e-mailben küldése. A program ezekhez kérést nyit.",
+      "A Pénzügyek oldalán lévő böngészőasszisztens csak az oldal címét és a Pénzügyek navigációját látja, a nyilvántartásait nem."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Függőben",
+        "meaning": "Egy személy döntésére vár."
+      },
+      {
+        "term": "Jóváhagyva",
+        "meaning": "Egy személy egyetértett, és a módosítás megtörtént."
+      },
+      {
+        "term": "Elutasítva",
+        "meaning": "A kérést elutasították; semmi nem változott."
+      },
+      {
+        "term": "Lejárt",
+        "meaning": "Időben senki nem döntött."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A Pénzügyek nyilvántartásai a kiválasztott csapathoz tartoznak, és egyetlen kérés sem jut át másik csapathoz.",
+      "A Nessie nem mozgat pénzt. Egy fizetés rögzítése vagy egy átutalás jóváhagyása csak a könyveket módosítja.",
+      "Mielőtt támaszkodik egy ügynök által készített számokra, vagy továbbküldi őket, ellenőrizze azokat."
+    ]
+  }
+}

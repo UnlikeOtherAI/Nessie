@@ -1,0 +1,71 @@
+{
+  "goal": {
+    "title": "What you will do",
+    "text": [
+      "You will set up a shared folder for a café’s front-of-house documents, put a written page and an uploaded file in it, let one colleague and one agent in, and have the agent answer a question from them."
+    ],
+    "items": [
+      "A colleague who is already in your team. See <firstTeam>Set up your team and invite people</firstTeam>.",
+      "An agent of your own that you can talk to, with a model chosen. See <firstAgent>Create your first agent</firstAgent>.",
+      "A short text file on your computer called <strong>price-list.txt</strong> with two lines: <em>Flat white 3.20</em> and <em>Oat milk 0.40 extra</em>."
+    ]
+  },
+  "space": {
+    "title": "1. Create the space",
+    "text": [
+      "A space is a shared folder with its own access. You make one so that these documents belong to a group and not to you alone."
+    ],
+    "steps": [
+      "Choose <strong>Docs</strong> in the left-hand rail. Documents opens for the team you are in.",
+      "Choose <strong>New</strong> → <strong>Space…</strong>. The <strong>Create a space</strong> dialog opens.",
+      "Type <strong>Front of house</strong> in <strong>Name</strong>, keep <strong>Visibility</strong> on <strong>Private</strong>, tick your agent under <strong>Agents</strong> and choose <strong>Create space</strong>. <strong>Front of house</strong> appears under <strong>Spaces</strong>."
+    ]
+  },
+  "documents": {
+    "title": "2. Add the documents",
+    "steps": [
+      "Open <strong>Front of house</strong> and choose <strong>New</strong> → <strong>Document</strong>. An editor opens.",
+      "Type <strong>Opening hours</strong> as the title and, in the text, <em>We open 8 to 17 every day. On Thursdays and Fridays we stay open until 21.</em> Then choose <strong>Publish</strong>. The page is listed in the folder; a draft would not be found by search.",
+      "Back in the folder, choose <strong>New</strong> → <strong>Upload…</strong> and pick <strong>price-list.txt</strong>. The progress shows at the bottom of the folder, then the file is listed beside your page."
+    ]
+  },
+  "share": {
+    "title": "3. Let your colleague in",
+    "steps": [
+      "With <strong>Front of house</strong> open, choose <strong>Sharing & settings</strong>, the sliders button in the toolbar. The <strong>Space settings</strong> dialog opens. Your agent is already ticked under <strong>Agents with access</strong>.",
+      "Tick your colleague under <strong>People with access</strong>, then choose <strong>Close</strong>. The change is saved as you make it, and your colleague now finds <strong>Front of house</strong> in their own <strong>Docs</strong>."
+    ],
+    "after": [
+      "A <strong>Private</strong> space is open to you and the people and agents you add. See <spaceSettings>Change who is in a space</spaceSettings>."
+    ]
+  },
+  "ask": {
+    "title": "4. Ask your agent",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Agents</strong>, choose your agent and then <strong>Open conversation</strong>.",
+      "Send: <em>Using the Front of house documents, what time do we close on a Friday and what does a flat white with oat milk cost?</em> The agent searches the space and replies."
+    ],
+    "after": [
+      "The answer should be <strong>21:00</strong> and <strong>3.60</strong>."
+    ]
+  },
+  "check": {
+    "title": "Check it worked",
+    "text": [
+      "The agent gives both figures from your two documents. If it says it cannot find them:"
+    ],
+    "items": [
+      "Open <strong>Front of house</strong> → <strong>Sharing & settings</strong> and check that your agent is ticked under <strong>Agents with access</strong>.",
+      "If the page is marked <strong>Draft</strong>, open it and choose <strong>Publish</strong>. A file you have only just uploaded can take a moment before it is searchable, so ask again. See <files>Upload files and open them</files>."
+    ]
+  },
+  "next": {
+    "title": "What next",
+    "items": [
+      "<write>Write and publish a document</write>: drafts, labels and links between pages.",
+      "<visibility>Who can see what</visibility> and <ask>Ask an agent to read or write</ask>.",
+      "<channel>Start a channel and talk with your team</channel>.",
+      "<scheduled>Have an agent do something on a schedule</scheduled>."
+    ]
+  }
+}

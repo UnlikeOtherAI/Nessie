@@ -1,0 +1,87 @@
+{
+  "intro": "Alle har en Personlige assistent. Den er en agent, der kun arbejder for dig, med dine tilladelser, så du kan bede den om at finde, skrive, planlægge eller følge op på ting uden først at opsætte en agent.",
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "<strong>Personlige assistent</strong> i den venstre menu åbner din samtale med den.",
+      "Opkaldsknappen i den samtale starter et stemmeopkald med den.",
+      "<strong>Admin</strong> → <strong>Agenter</strong> → <strong>Mine</strong> åbner dens side. Nessie vedligeholder den, så dens opsætning kan ikke ændres der. Du kan vælge den model, den bruger i dine egne samtaler."
+    ]
+  },
+  "holds": {
+    "title": "Hvad den kan",
+    "items": [
+      "Den har altid alle indbyggede værktøjer, også værktøjer, der tilføjes senere, så der er intet at slå til. Den læser og skriver dokumenter, arbejder med opgaver og projekter, slår personer op og opretter kanaler.",
+      "Den kan planlægge arbejde til senere, oprette et mødelink og starte et opkald.",
+      "Den arbejder med dine tilladelser. Den kan læse det, du kan læse, og intet mere.",
+      "Den designer eller sletter ikke agenter. Beder du om en, sender den dig videre til Agentdesigneren med et link <strong>Fortsæt der</strong>.",
+      "For at bruge en af dine computere, tilføj den på den computers fane <strong>Agenter</strong>."
+    ],
+    "after": [
+      "Handlinger, der kræver en person, såsom at sende en e-mail, venter stadig på, at du godkender dem på et kort. Se <conversations>at arbejde med en agent</conversations>."
+    ]
+  },
+  "private": {
+    "title": "Din private samtale",
+    "items": [
+      "Kun du kan læse den. Her kan assistenten bruge alt, du kan læse, og det, den skriver, forbliver dit, indtil du deler det.",
+      "Ting, der bliver ved, såsom en gentagen plan, får deres egen samtale under <strong>Igangværende</strong>.",
+      "Hvis du er den person, der skal godkende noget, men ikke kan se den samtale, kommer kortet også hertil.",
+      "For at ændre dens portræt, bed den om det. Kun du ser dens portræt."
+    ]
+  },
+  "later": {
+    "title": "Planer, triggere og overvågning",
+    "items": [
+      "Bed den om at gøre noget senere eller gentagne gange. Spørg, hvad du har planlagt, eller bed den om at ændre eller stoppe en plan. Se <schedules>planlæg fra en samtale</schedules>.",
+      "Dens triggere er altid private. Åbn en samtale med den, der ikke er dens hovedsamtale, og vælg <strong>Triggere</strong> for at se, hvad der bliver postet dér.",
+      "Bed den fortælle dig, når noget kommer, såsom et svar på en e-mail eller et Slack-svar, du venter på. Den holder øje og siger kun til, når en passende besked kommer. Se <watches>bliv underrettet, når noget kommer</watches>."
+    ]
+  },
+  "channel": {
+    "title": "Tilføj din assistent til en kanal",
+    "steps": [
+      "Åbn en kanal, du er medlem af, og vælg <strong>Detaljer</strong> → <strong>Agenter</strong>.",
+      "Tryk på <strong>Tilføj min assistent</strong>. Personer i kanalen kan nu give den en opgave.",
+      "For at fjerne den, tryk på <strong>Fjern fra kanal</strong> ved siden af."
+    ],
+    "after": [
+      "Andre kan bede den om hjælp til den fælles samtale. Dine private dokumenter forbliver private, og den kan gøre mindre der end i din egen samtale med den. Hvis den har brug for en ny godkendelse, fjern den og tilføj den igen."
+    ]
+  },
+  "accounts": {
+    "title": "Forbundne konti og logins",
+    "text": [
+      "Åbn din kontomenu → <strong>Dine indstillinger</strong> → <strong>Forbundne konti</strong> for at forbinde din post, kalender, Slack og AI-abonnementer. En postkasse, du forbinder, er tilgængelig for din assistent, medmindre du slår det fra under <strong>Agenter med adgang</strong>."
+    ],
+    "items": [
+      "<strong>Gemte browserlogins.</strong> Websteder, du logger ind på i din <strong>Personlig</strong> browser, forbliver logget ind for din assistent og dine egne agenter i dine private samtaler. Se <signIns>logins og adgangskoder</signIns>.",
+      "<strong>Sikker indtastning.</strong> Når en side kræver en adgangskode eller kode, sender den et kort. Det, du skriver, går ind på siden; assistenten ser det aldrig, og det gemmes ikke i samtalen.",
+      "Spørg den, hvilke browserkonti og AI-abonnementer du har forbundet. Den kan fortælle dig, hvilke der findes, aldrig deres nøgler."
+    ]
+  },
+  "people": {
+    "title": "Find en person",
+    "text": [
+      "Bed din assistent om at finde en person på dit teams aktuelle medlemsliste, fx hvem et navn hører til, før du skriver til dem. Den kigger kun i det team, du arbejder i."
+    ]
+  },
+  "supervised": {
+    "title": "Hvis du er et overvåget medlem",
+    "items": [
+      "Din egen assistent er altid tilgængelig for dig, og dit teams administratorer kan ikke læse dine samtaler med den.",
+      "Den følger den vejledning og de tider, dine administratorer har sat.",
+      "Den kan ikke bruge e-mail, opkald, sociale medier, Kunder, nyhedsbreve, en browser eller forbundne apps, og kan ikke designe agenter. Den kan stadig læse din egen kalender og teamets uge."
+    ],
+    "after": [
+      "Se <supervision>overvågede medlemmer</supervision>. En teamadministrator kan også bede deres egen assistent om at tilføje en linje vejledning for et medlem."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "En assistent hører til dig i det team, du arbejder i. Et andet team har sin egen samtale med den.",
+      "For at lave en agent, som andre bruger, se <agents>agenter</agents>."
+    ]
+  }
+}

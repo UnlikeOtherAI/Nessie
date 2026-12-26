@@ -75,7 +75,7 @@
       "Déan cur síos ar an tasc faoi <strong>Cad ba chóir do Codex a dhéanamh?</strong> agus brúigh <strong>Tosaigh</strong>.",
       "Taispeánann an dialóg <strong>Codex á thosú ar …</strong>, agus ansin osclaíonn sé an seisiún. Seol leanúint ar aghaidh, brúigh <strong>Idirbhriseadh</strong> chun casadh amháin a stopadh, agus <strong>Dún</strong> chun é a chríochnú, mar a dhéanfá le haon seisiún."
     ],
-    "assistant": "Roghnaigh samhail an Chúntóra Phearsanta faoina <strong>Settings → Model</strong>. Má ritheann an tsamhail sin ar óstach áitiúil, seiceáil go bhfuil an t-óstach ar líne. Úsáideann an dialóg tosaigh Codex ar an ríomhaire roghnaithe. Má theastaíonn cead ón tús nó mura féidir le Nessie a rá ar thosaigh Codex, roghnaigh <strong>Open the conversation</strong> agus seiceáil freagra an chúntóra sula dtosaíonn tú arís.",
+    "assistant": "Roghnaigh samhail an Chúntóra Pearsanta faoi <strong>Faoi → Samhail</strong>. Mura rith an tsamhail sin ar óstach áitiúil, seiceáil go bhfuil an t-óstach ar líne. Mura dteastaíonn ceadú ón seisiún códaithe nó mura féidir le Nessie a rá an ndeachaigh sé i gcrích, roghnaigh <strong>Oscail an comhrá</strong> agus seiceáil freagra an chúntóra sula dtosaíonn tú arís.",
     "before": "Ceadaigh do Chúntóir Pearsanta ar an ríomhaire faoi <strong>Agents</strong>. Mura bhfuil <strong>New session</strong> ar fáil, lean an teachtaireacht ar leathanach an ríomhaire. Cuir ríomhaire as líne ar ais ar líne, atosaigh ríomhaire ar sos in Nessie Computer, nó cuir fillteán ceadaithe leis má tá sé ar iarraidh. Má theip ar an iarratas tosaithe Nessie a bhaint amach agus má thairgeann an dialóg <strong>Try again</strong>, úsáid é chun an t-iarratas céanna a athiarracht. Mura féidir leis an ríomhaire an fillteán a oscailt, ceartaigh an fofhillteán nó roghnaigh fillteán eile agus cuir tús leis an seisiún arís."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Cluaisín Daoine ar ríomhaire in Nessie: lasc do gach duine sa fhoireann, an t-úinéir, duine le cead “Is féidir leo úsáid”, agus tionscadal.",
       "caption": "Cinneann Daoine cé a fhéadfaidh an ríomhaire a úsáid; cinneann Gníomhairí cé na gníomhairí."
     }
+  },
+  "unattended": {
+    "title": "Lig do ghníomhairí ticeadáin a oibriú nuair a bheidh tú as láthair",
+    "text": [
+      "Is é gníomhaire a chasadh air do ríomhaire an cead ticeadáin a oibriú ann. Níl cead ar leith le tabhairt ná rud ar bith eile le athnuachan."
+    ],
+    "steps": [
+      "Oscail an ríomhaire i <strong>Admin</strong> › <strong>Computers</strong> agus roghnaigh <strong>Gníomhairí</strong>.",
+      "Cas air an gníomhaire a oibríonn do thiceadáin.",
+      "Socraigh sreabhadh na dticeadán ar chlár an tionscadail le <strong>Set up with Project Manager</strong>.",
+      "Chun an gníomhaire a stopadh ag obair ar an ríomhaire sin, cas as é arís. Ní sheolann sé tuilleadh orduithe ann agus dúnann sé a sheisiúin ticeadáin ar an ríomhaire."
+    ],
+    "after": [
+      "Ritheann obair ticeadáin faoi chuntas an ríomhaire, le logáil isteach Git agus códaithe an chuntais sin. Fanann ceisteanna innealtóireachta agus ceadanna chugatsa fós mura bhfuil cead tugtha ag úinéir an ríomhaire don ghníomhaire ticeadáin a cheisteanna féin a fhreagairt. Is é an gníomhaire a chasadh as an mbealach chun é a stopadh: ní chuireann aon rud deireadh le hobair ticeadáin tar éis roinnt uaireanta nó méid caiteachais.",
+      "Níl ann ach taifid roimhe seo sa liosta <strong>Standing access</strong> ar chluaisín <strong>Gníomhaíocht</strong> ríomhaire. Ní gá aon rud a shocrú ann."
+    ]
   }
 }

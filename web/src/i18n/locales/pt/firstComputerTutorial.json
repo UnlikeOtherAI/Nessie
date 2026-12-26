@@ -1,0 +1,74 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai ligar o seu próprio Mac ou PC com Windows à sua equipa do Nessie, deixar um agente usá-lo e pedir ao agente que escreva lá um ficheiro. O agente escreve-o numa cópia separada, por isso os seus próprios ficheiros mantêm-se como estão até os aprovar."
+    ],
+    "items": [
+      "Um Mac com chip da Apple (M1 ou mais recente) com macOS 15 ou posterior, ou um PC de 64 bits com Windows 10 ou 11. O guia de instalação tem os detalhes para <mac>Mac</mac> e <windows>Windows</windows>.",
+      "Uma conta do Nessie na equipa para a qual o computador vai trabalhar, aberta no seu navegador com essa equipa selecionada. Não precisa de nenhuma função especial para ligar o seu próprio computador.",
+      "Um agente privado seu. Este tutorial chama-lhe <strong>Ajudante do café</strong>. Para criar um, veja <agent>Criar o seu primeiro agente</agent>."
+    ]
+  },
+  "connect": {
+    "title": "1. Instalar e ligar o Nessie Computer",
+    "steps": [
+      "No computador que está a ligar, abra <strong>Admin</strong> → <strong>Computadores</strong> e carregue em <strong>Transferir para Mac</strong> ou <strong>Transferir para Windows</strong>. O instalador é transferido.",
+      "Instale-o. Num Mac, abra o ficheiro, arraste o <strong>Nessie Computer</strong> para Aplicações, abra-o e permita o seu auxiliar em segundo plano nas Definições do Sistema, se o macOS o pedir. No Windows, execute o instalador, verifique se o editor é UnlikeOtherAI s.r.o. e, depois, abra o <strong>Nessie Computer</strong> a partir do Iniciar. A aplicação mostra um código de oito dígitos.",
+      "No Nessie Computer, carregue em <strong>Abrir o Nessie para concluir</strong>. O Nessie abre-se no seu navegador com a janela <strong>Adicionar um computador</strong>, que mostra o computador a que o código pertence.",
+      "Verifique o nome do computador e a equipa e, depois, carregue em <strong>Ligar</strong>. O Nessie testa a ligação e mostra <strong>Computador conectado</strong>, com a pasta que os agentes podem usar: uma pasta chamada Nessie na sua pasta pessoal.",
+      "Carregue em <strong>Continuar</strong>, não partilhe com ninguém e carregue em <strong>Guardar e escolher agentes</strong>. A página do computador abre-se no separador <strong>Agentes</strong>."
+    ],
+    "after": [
+      "O código funciona uma única vez e dura dez minutos. Se tiver expirado, obtenha um novo no Nessie Computer. Os <connect>passos de ligação</connect> cobrem os outros casos."
+    ]
+  },
+  "allow": {
+    "title": "2. Deixar um agente usá-lo",
+    "steps": [
+      "Ative o interruptor ao lado de <strong>Ajudante do café</strong>. Guarda-se de imediato, e o agente pode agora usar este computador dentro do que o Nessie Computer permite aí.",
+      "Abra <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Minhas</strong>, selecione <strong>Ajudante do café</strong> e carregue em <strong>Abrir conversa</strong>. Abre-se a sua conversa privada com o agente."
+    ]
+  },
+  "ask": {
+    "title": "3. Pedir ao agente que faça algo",
+    "text": [
+      "Inicia o trabalho num computador a partir da conversa. Escolhe o que o agente pode fazer aí para este pedido."
+    ],
+    "steps": [
+      "Carregue no botão <strong>Executar num computador</strong> na caixa de mensagem. Abre-se uma janela com o mesmo nome, com <strong>Ajudante do café</strong> em <strong>Agente</strong>.",
+      "Em <strong>O que pode fazer</strong>, escolha <strong>Escrever e rever uma cópia de rascunho</strong>. O seu computador aparece em <strong>Computador</strong> como <strong>Computador privado</strong>; selecione-o se ainda não estiver selecionado.",
+      "Em <strong>Instrução</strong>, escreva: “Escreva um ficheiro chamado specials.txt com as ofertas de hoje: bolo de cenoura 3 £ e sopa de tomate 4,50 £. Depois, liste o que alterou.”",
+      "Carregue em <strong>Iniciar execução no computador</strong>. A sua instrução aparece na conversa, e o agente trabalha e responde que criou <code>specials.txt</code>."
+    ]
+  },
+  "see": {
+    "title": "4. Ver o que fez",
+    "steps": [
+      "Abra <strong>Admin</strong> → <strong>Computadores</strong>, selecione o seu computador e escolha <strong>Atividade</strong>. Em <strong>À espera da sua aprovação</strong>, vê <strong>Alterações a um ficheiro</strong>.",
+      "Abra a pasta Nessie na sua pasta pessoal. Não contém <code>specials.txt</code>, porque o agente escreveu numa cópia e você ainda não a aprovou."
+    ],
+    "after": [
+      "Deixe a alteração como está, por agora. Aprová-la pede que confirme quem é; a <activity>secção de atividade do computador</activity> explica como rever alterações."
+    ]
+  },
+  "check": {
+    "title": "Verificar se funcionou",
+    "text": [
+      "Funcionou se a resposta do agente indicar <code>specials.txt</code> e o separador <strong>Atividade</strong> do computador listar <strong>Alterações a um ficheiro</strong>."
+    ],
+    "items": [
+      "<strong>Nenhum computador pronto</strong>, seguido de um motivo, na janela <strong>Executar num computador</strong>. Se disser que nenhum computador está partilhado com este agente aqui, ative o interruptor do agente no separador <strong>Agentes</strong> do computador. Se disser que os computadores que podia usar estão offline, acorde o computador e abra o Nessie Computer: veja <offline>Pôr um computador novamente online</offline>.",
+      "O agente respondeu, mas nada está à espera de aprovação. Pergunte de novo com <strong>Escrever e rever uma cópia de rascunho</strong> e mantenha “liste o que alterou” na instrução, para que o agente reveja a sua cópia."
+    ]
+  },
+  "next": {
+    "title": "O que vem a seguir",
+    "items": [
+      "<whoCanUse>Decidir quem mais pode usar o computador</whoCanUse>.",
+      "<operations>Ver o que mais um agente pode fazer com um computador</operations>.",
+      "<codingTicket>Fazer com que um agente escreva código para um pedido</codingTicket>.",
+      "<ownModel>Executar um agente num modelo no seu próprio computador</ownModel>."
+    ]
+  }
+}

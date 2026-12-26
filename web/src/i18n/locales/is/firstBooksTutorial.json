@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Það sem þú gerir",
+    "text": [
+      "Þú heldur litla sjóðsbók fyrir Juniper Corner Café: einn bankareikning, £240.00 inn, £86.40 út með kvittun sinni, og bankayfirlit sem er afstemmt og lokað. Í lokin eru bókfærð staða og staða banka sammála um £653.60.",
+      "Þetta eru raunverulegar færslur í bókum teymisins þíns. Til að æfa þig skaltu nota teymi sem er ætlað til að prófa hluti."
+    ],
+    "items": [
+      "Teymi sem er með Fjármál. Fjármál eru í prófun hjá takmörkuðum fjölda teyma.",
+      "Hlutverkið <strong>Bókari</strong>. Sjá <access>hverjir mega nota bækurnar</access>.",
+      "Kvittunarskrá fyrir £86.40 kaupin: PDF, JPEG eða PNG, allt að 10 MiB. Hvaða skýr mynd sem er dugar til æfinga.",
+      "Ef teymið er þegar með sjóðsbók skaltu nota nýja reikninginn eingöngu og láta hinar vera óbreyttar."
+    ]
+  },
+  "record": {
+    "title": "1. Bættu við reikningi og skráðu tvær færslur",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Reikningar</strong>. Ef skilmálar Fjármála birtast skaltu lesa þá, haka við yfirlýsingarnar fjórar og velja <strong>Samþykkja og halda áfram</strong>. Veldu <strong>Bæta við reikningi</strong>, sláðu inn <strong>Veltureikningur</strong> sem <strong>Heiti</strong>, veldu <strong>GBP</strong> sem <strong>Gjaldmiðill</strong>, láttu dagsetningu dagsins í dag standa í <strong>Dagsetning</strong>, sláðu inn <strong>500.00</strong> sem <strong>Upphafsstaða</strong> og veldu <strong>Bæta við reikningi</strong>. Reikningurinn birtist með stöðu sinni.",
+      "Opnaðu <strong>Fjármál</strong> › <strong>Færslur</strong> og veldu <strong>Skrá færslu</strong>. Veldu <strong>Veltureikningur</strong> undir <strong>Reikningur</strong>, láttu <strong>Dagsetning</strong> vera daginn í dag, sláðu inn <strong>Veisluþjónustupöntun</strong> sem <strong>Lýsing</strong> og <strong>240.00</strong> sem <strong>Fjárhæð</strong>, og veldu síðan <strong>Skrá færslu</strong>. Nessie segir að hún sé vistuð í sjóðsbók teymisins.",
+      "Skráðu aðra færslu á sama hátt: <strong>Kaffibaunir</strong>, fjárhæð <strong>-86.40</strong>. Mínusmerkið gerir hana að útgreiðslu."
+    ],
+    "after": [
+      "Reikningurinn heldur nú £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Festu kvittunina",
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Kvittanir</strong> og veldu <strong>Bæta við kvittun</strong>. Veldu <strong>Velja skrá</strong> undir <strong>Upprunaleg skrá</strong> og veldu kvittunina þína. Sláðu inn <strong>Kaffibaunir</strong> sem <strong>Lýsing</strong>, daginn í dag sem <strong>Dagsetning</strong>, <strong>GBP</strong> og <strong>86.40</strong>, og veldu síðan <strong>Bæta við kvittun</strong>. Kvittunin er skráð sem <strong>Bíður skráningar</strong>.",
+      "Opnaðu kvittunina, veldu <strong>Finna núverandi útgjöld</strong>, veldu færsluna <strong>Kaffibaunir</strong> og veldu <strong>Tengja kvittun</strong>. Kvittunin færist yfir í <strong>Skráð</strong>. Engin staða breytist."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Fluttu inn bankayfirlitið",
+    "text": [
+      "Venjulega sækirðu þessa skrá í bankann þinn. Fyrir kennsluna skaltu nota línurnar tvær hér að neðan og skipta <code>YYYY-MM-DD</code> út fyrir dagsetningu dagsins í dag."
+    ],
+    "steps": [
+      "Opnaðu <strong>Fjármál</strong> › <strong>Bankaafstemming</strong> og veldu <strong>Flytja inn yfirlit</strong>. Veldu <strong>Veltureikningur</strong>, sláðu inn daginn í dag sem <strong>Lokadagsetning yfirlits</strong> og <strong>653.60</strong> sem <strong>Lokastaða banka</strong>. Veldu <strong>Líma CSV í staðinn</strong>, límdu línurnar í <strong>CSV-texta</strong> og veldu <strong>Yfirfara innflutning</strong>. Báðar línurnar eru merktar <strong>Ný lína</strong>. Veldu <strong>Flytja inn yfirlit</strong>. Yfirlitið opnast."
+    ]
+  },
+  "close": {
+    "title": "4. Paraðu línurnar og lokaðu yfirlitinu",
+    "steps": [
+      "Á yfirlitinu skaltu velja <strong>Yfirfara ópöruðar línur</strong>. Opnaðu línuna <strong>Veisluþjónustupöntun</strong>, veldu færsluna undir <strong>Gjaldgengar færslur</strong> og veldu <strong>Para færslu</strong>. Línan er nú pöruð.",
+      "Farðu til baka og gerðu sama fyrir <strong>Kaffibaunir</strong>. <strong>Ópöruð línur</strong> er tóm.",
+      "Opnaðu flipann <strong>Yfirlit</strong> og veldu yfirlitið. <strong>Mismunur</strong> er núll. Veldu <strong>Loka yfirliti</strong> og staðfestu. Yfirlitið breytist úr <strong>Open</strong> í <strong>Closed</strong>."
+    ]
+  },
+  "check": {
+    "title": "Athugaðu að það virkaði",
+    "text": [
+      "Yfirlitið segir <strong>Closed</strong>, <strong>Bókfærð staða</strong> þess er £653.60 og <strong>Mismunur</strong> er núll."
+    ],
+    "items": [
+      "Ef <strong>Yfirfara innflutning</strong> bendir á línu skaltu athuga að hver dagsetning sé dagsins í dag, skrifuð sem ár, mánuður, dagur með bandstrikum, og að upphæðirnar noti aukastaf með punkti. Sjá <statements>innflutning yfirlits</statements>.",
+      "Ef <strong>Loka yfirliti</strong> vantar er eitthvað fram að lokadagsetningu enn ópöruð eða mismunurinn er ekki núll. Sérhver færsla sem skráð er á þennan reikning fram að þeirri dagsetningu þarf líka sína línu á yfirlitinu. Sjá <closing>lokun yfirlits</closing>."
+    ]
+  },
+  "next": {
+    "title": "Hvað næst",
+    "items": [
+      "<categories>Flokkaðu og merktu færslur</categories>.",
+      "<receipts>Skráðu kvittun og skráðu útgjöldin út frá henni</receipts>, þegar peningarnir hafa ekki verið skráðir enn.",
+      "<schedules>Settu endurtekna færslu á áætlun</schedules>, eða <reopen>opnaðu yfirlit aftur</reopen> til að leiðrétta það.",
+      "<invoiceTutorial>Sendu fyrsta reikninginn þinn og skráðu greiðsluna hans</invoiceTutorial>."
+    ]
+  }
+}

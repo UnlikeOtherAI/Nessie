@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Do czego to służy",
     "text": [
-      "Kanał to adres, na który piszą twoi klienci: dymek czatu na twojej stronie, twoja strona na Facebooku lub konto na Instagramie, adres e-mail, numer komórkowy albo numer WhatsApp Business. Połącz go raz, dla siebie lub dla zespołu, a jego wiadomości trafią do skrzynki Clients, gdzie ty, twój zespół i agenci, których tam przydzielisz, na nie odpowiadają."
+      "Kanał to adres, na który piszą twoi klienci: dymek czatu na twojej stronie, twoja strona na Facebooku lub konto na Instagramie, adres e-mail, numer komórkowy, numer WhatsApp Business albo, na serwerze do tego przygotowanym, Apple Messages for Business. Połącz go raz, a jego wiadomości trafią do skrzynki w Clients, gdzie ty, twój zespół i agenci przypisani do kanału na nie odpowiadacie."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Administracja</strong> › <strong>Clients</strong> › <strong>Kanały</strong> wymienia każdy kanał; <strong>Dodaj kanał</strong> jest na górze.",
       "W menu Clients każdy kanał ma własny wiersz w <strong>Skrzynka</strong> › <strong>Konta</strong>, a twoje osobiste kanały są oznaczone jako <strong>Tylko ty</strong>. Znak + obok <strong>Skrzynka</strong> otwiera też <strong>Dodaj kanał</strong>.",
-      "Numery komórkowe znajdują się w <strong>Administracja</strong> › <strong>Numery telefonów</strong>, a wspólne adresy e-mail w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>. Otwórz swój adres na liście adresów e-mail, aby zarządzać jego ustawieniami. Tylko właściciele i administratorzy organizacji mogą zarządzać adresami e-mail zespołu i numerami telefonów."
+      "Numery telefonów znajdziesz w <strong>Administracja</strong> › <strong>Numery telefonów</strong>, a wspólne adresy e-mail w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>. Aby zarządzać ustawieniami swojego adresu, otwórz go w sekcji Adresy e-mail. Tylko właściciele i administratorzy organizacji mogą zarządzać adresami e-mail i numerami telefonów zespołu. Zobacz <phoneNumbers>Numery telefonów</phoneNumbers> i <emailAddresses>Adresy e-mail i podpisy</emailAddresses>."
     ]
   },
   "before": {
     "title": "Zanim zaczniesz",
     "items": [
-      "Każdy w zespole może dodać czat na stronie, adres e-mail, numer komórkowy lub numer WhatsApp. Facebook i Instagram wymagają właściciela lub administratora organizacji.",
+      "Każdy w zespole może dodać czat na stronie, adres e-mail lub numer WhatsApp. Facebook, Instagram i Apple Messages for Business wymagają właściciela lub administratora organizacji.",
       "Dla Facebooka i Instagrama: strona na Facebooku, którą zarządzasz zadaniem Wiadomości, a dla Instagrama profesjonalne konto powiązane z tą stroną.",
       "Dla e-maila: adres, do którego możesz się zalogować. Właściciele i administratorzy organizacji mogą też dodać wspólną skrzynkę zespołu, podłączoną w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>.",
-      "Dla numeru komórkowego: numer, który właściciel lub administrator organizacji dodał w <strong>Administracja</strong> › <strong>Numery telefonów</strong>, dla ciebie lub dla zespołu.",
-      "Dla WhatsApp: numer WhatsApp Business, który możesz potwierdzić przy logowaniu przez Meta."
+      "Dla numeru komórkowego: właściciel lub administrator organizacji najpierw dodaje go w <strong>Administracja</strong> › <strong>Numery telefonów</strong>. Możesz dodać swój prywatny numer. Numer zespołu może dodać osoba zarządzająca zespołem lub kanałem tego numeru.",
+      "Dla WhatsApp: numer WhatsApp Business, który możesz potwierdzić przy logowaniu przez Meta.",
+      "Dla Apple Messages for Business: marka zatwierdzona przez Apple, którą dla twojego zespołu skonfigurował ten, kto prowadzi serwer Nessie."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Dodawanie numeru telefonu",
     "text": [
-      "Właściciel lub administrator organizacji dodaje numer w <strong>Administracja</strong> › <strong>Numery telefonów</strong> › <strong>Dodaj numer</strong>. Wybierz kraj, w którym chcesz uzyskać numer, oraz firmę składającą wniosek.",
-      "Wyszukaj kraj po nazwie. Przy każdym wyniku zobaczysz flagę, oferowane typy numerów i podpisane ikony połączeń lub SMS-ów. Domyślnie lista obejmuje kraje, w których obecny adres firmy jest akceptowany dla co najmniej jednego typu numeru. Włącz <strong>Pokaż wszystkie kraje</strong> nad listą, aby uwzględnić też kraje wymagające lokalnego adresu lub takie, których zasady nie zostały jeszcze potwierdzone.",
-      "Jeśli dostępne są numery do połączeń i SMS-ów, ta opcja jest domyślnie zaznaczona. Zależnie od oferty możesz też wybrać same połączenia lub same SMS-y. Następnie wybierz jeden z dostępnych typów numerów — komórkowy, lokalny, krajowy lub bezpłatny dla dzwoniącego.",
-      "Sprawdź, jakiego adresu firmy i jakich dokumentów wymaga dany kraj dla tego typu numeru. Podaj adres, pod którym firma prowadzi działalność. Jeśli wymagany jest dowód adresu, dołącz go jako osobny plik. Możesz ponownie wykorzystać dokument rejestracyjny tej samej firmy, jeśli wybrany kraj go akceptuje.",
-      "Przed zatwierdzeniem wniosku w sekcji <strong>Podgląd numerów</strong> zobaczysz maksymalnie trzy przykłady. Podgląd nie rezerwuje numerów. Po uzyskaniu wymaganej zgody wybierz spośród wszystkich pasujących numerów dostępnych w chwili zakupu i sprawdź miesięczną opłatę przed potwierdzeniem.",
-      "Początkowo połączenia są wyłączone. Aby z nich korzystać, osobno wybierz, kto odbiera, i zezwól na naliczanie opłat za połączenia. Jeśli numer odbiera SMS-y, wybierz zespół, a w sekcji <strong>Dokąd mają trafiać przychodzące SMS-y?</strong> wskaż <strong>Skrzynkę Clients</strong> lub agenta."
+      "Właściciel lub administrator organizacji dodaje numery w <strong>Administracja</strong> › <strong>Numery telefonów</strong> › <strong>Dodaj numer</strong>. <phoneNumbers>Numery telefonów</phoneNumbers> wyjaśnia wniosek, weryfikację tożsamości, to, kto odbiera połączenia, i ile kosztują rozmowy. Aby czytać i odpowiadać na SMS-y z numeru w Clients, dodaj go jako kanał:"
     ],
     "steps": [
       "W <strong>Dodaj kanał</strong> naciśnij <strong>Połącz</strong> przy <strong>SMS</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Agent dostaje je za każdym razem, gdy na ten kanał przychodzi wiadomość klienta, oddzielnie od tego, co napisał klient. Nigdzie indziej ich nie dostaje.",
       "Mogą mieć do 4000 znaków. Opróżnij pole, aby je usunąć.",
-      "<strong>Dostęp</strong> agenta, w sekcji <strong>Kanały w Clients</strong>, wymienia wszystkie kanały, na których jest, i to, czy ma tam instrukcje."
+      "Zakładka <strong>Zaawansowane</strong> → <strong>Dostęp</strong> agenta, w sekcji <strong>Kanały w Clients</strong>, wymienia każdy kanał, do którego jest przypisany, i to, czy ma tam instrukcje."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Warto wiedzieć",
     "items": [
-      "Numer WhatsApp połączony tutaj służy do rozmów. Nie jest oferowany dla szablonów Outreach w sekcji <strong>Wyślij do zatwierdzenia</strong>.",
+      "Numer WhatsApp podłączony tutaj służy do rozmów. Nie może wysyłać treści Outreach do zatwierdzenia ani wysyłać wsadów WhatsApp.",
       "Odpowiedzi w WhatsApp są dostępne przez 24 godziny od ostatniej wiadomości klienta. Na Facebooku i Instagramie sprawdź sekcję <strong>Odpowiedzi</strong> na stronie kanału. Pokazuje ona, kiedy osoby z Twojego zespołu mogą odpowiadać przez maksymalnie siedem dni.",
       "Agent czatu na stronie czyta tylko wybrane przez ciebie foldery, cokolwiek innego mógłby widzieć gdzie indziej.",
       "Agent wysyła najwyżej 8 automatycznych odpowiedzi na godzinę i 30 dziennie do jednej rozmowy.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Jeśli konfiguracja została przerwana, otwórz numer i wybierz <strong>Dokończ konfigurację</strong>. Jeśli istniejący kanał pokazuje komunikat <strong>Wymaga ponownego połączenia</strong>, wybierz <strong>Połącz ponownie</strong> i wybierz ten sam numer w Meta, aby zachować historię kanału.",
       "<strong>SMS.</strong> W sekcji <strong>Admin</strong> › <strong>Numery telefonów</strong> otwórz numer i sprawdź jego <strong>Szczegóły</strong>. Jeśli konfiguracja wiadomości została przerwana, użyj dostępnej opcji <strong>Kontynuuj konfigurację</strong>. Jeśli dostawca nie potwierdził wyniku, przed ponowieniem użyj opcji <strong>Sprawdź stan</strong>. Jeśli wiadomość zespołu nie została wysłana z powodu braku środków przedpłaconych, dodaj środki do przypisanego zespołu i spróbuj ponownie.",
       "<strong>Czat na stronie.</strong> Otwórz stronę projektu czatu i w sekcji <strong>Umieść go na swojej stronie</strong> sprawdź opcję <strong>Pokaż na swojej stronie</strong>. Jeśli jest włączona, a odwiedzający nadal nie widzą czatu, użyj opcji <strong>Kopiuj kod</strong>, aby sprawdzić, czy strona zawiera kod osadzający tego czatu. Otwórz opublikowaną stronę i wyślij wiadomość testową. Sprawdź, czy pojawia się w sekcji <strong>Klienci</strong> › <strong>Skrzynka odbiorcza</strong> na koncie tego czatu."
+    ]
+  },
+  "apple": {
+    "title": "Połącz Apple Messages for Business",
+    "text": [
+      "Odpowiadaj klientom, którzy piszą do twojej marki w aplikacji Wiadomości Apple. Karta dla tego kanału pojawia się w <strong>Dodaj kanał</strong> dla właścicieli i administratorów organizacji, i tylko wtedy, gdy twój serwer Nessie został skonfigurowany dla twojej marki."
+    ],
+    "steps": [
+      "Otwórz <strong>Administracja</strong> › <strong>Clients</strong> › <strong>Kanały</strong> i naciśnij <strong>Dodaj kanał</strong>.",
+      "Przy <strong>Apple Messages for Business</strong> naciśnij <strong>Połącz</strong>."
+    ],
+    "after": [
+      "Klient musi napisać pierwszy, z twojej strony internetowej, z twojej aplikacji lub z twojego wpisu w Mapach Apple. Odpowiedzi są tekstowe. Jeśli klient zamknie rozmowę, nie możesz odpowiedzieć, dopóki znów nie napisze. Wyślij testową wiadomość z prawdziwego urządzenia Apple, zanim powiesz o tym klientom."
+    ]
+  },
+  "manage": {
+    "title": "Zmieniaj kolejność, nazwy i rozłączaj kanały",
+    "items": [
+      "<strong>Kolejność.</strong> W menu Clients, w <strong>Skrzynka</strong> › <strong>Konta</strong>, przeciągnij skrzynkę pocztową na nowe miejsce. Klawiaturą naciśnij Spację, aby ją podnieść, przesuń strzałkami i naciśnij Spację, aby ją upuścić, albo naciśnij Escape, aby anulować. Pojawia się, gdy masz ich więcej niż jedną.",
+      "<strong>Zmień nazwę.</strong> Otwórz kanał e-mail i naciśnij <strong>Edytuj</strong>. Nazwa to to, co widzi twój zespół w Clients. Adres się nie zmienia.",
+      "<strong>Rozłącz.</strong> Otwórz kanał, naciśnij <strong>Rozłącz kanał</strong> i potwierdź. Nessie przestaje odbierać i wysyłać wiadomości dla tego kanału. Rozmowy już w skrzynce zostają. Przycisk pokazuje się osobom, które mogą rozłączyć kanał.",
+      "Aby przestać pokazywać czat na stronie, wyłącz <strong>Umieść na swojej stronie</strong> na jego stronie projektu."
     ]
   }
 }

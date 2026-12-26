@@ -59,6 +59,96 @@
         "Administration og Dine indstillinger har de samme sider som webappen; hvad du ser, afhænger af din rolle. Links til Nessie-sider i en agents svar eller på et kort åbnes i appen. Delte links og offentlige formularer åbnes i en browser.",
         "Ryst telefonen eller tabletten for at melde et problem. Feedback åbner med et billede af skærmen vedhæftet, som du kan fjerne, før du sender. Der sker ikke noget, mens en adgangskode eller nøgle er på skærmen."
       ]
+    },
+    "searchCovers": {
+      "title": "Hvad søgningen dækker",
+      "text": [
+        "Den fulde søgeside gennemser disse grupper og viser kun det, du har lov til at åbne: Agenter, Apps, Tavler, Kanaler, Computere, Forbundne konti, Samtaler, Kundeposter, Dashboards, Dokumenter, Agentpost, Forbundet post, Hukommelse, Beskeder, Personer, Projekter, Dokumentområder, Batchjobs, Computersessioner, Tickets og Triggere.",
+        "<strong>Fuld tekst</strong> finder de ord, du skrev. <strong>Semantisk</strong> beholder disse match og tilføjer match efter betydning blandt beskeder, tickets, dokumenter og hukommelser."
+      ],
+      "after": [
+        "En linje over resultaterne fortæller dig, når en gruppe kun gav en del af sine resultater, tog for lang tid, ikke kunne nås, ikke er forbundet endnu, eller ikke søges, fordi dens afsnit er slået fra for dig."
+      ]
+    },
+    "alertKinds": {
+      "title": "Hvad der havner under Advarsler",
+      "text": [
+        "Hvad du ser af disse, afhænger af din rolle og af det, du deltager i."
+      ],
+      "terms": [
+        {
+          "term": "Samtaler",
+          "meaning": "Nogen nævner dig, opslår en meddelelse, eller ringer til dig, og du går glip af det. Se <calls>Opkald</calls>."
+        },
+        {
+          "term": "Invitationer",
+          "meaning": "Du inviteres til et team. Tryk på <strong>Accepter</strong> på rækken."
+        },
+        {
+          "term": "Godkendelser",
+          "meaning": "En person eller en agent har brug for din godkendelse."
+        },
+        {
+          "term": "Arbejde",
+          "meaning": "Arbejde tildeles dig, en påmindelse om en opgave forfalder, eller et ticket, du følger, ændrer sig."
+        },
+        {
+          "term": "Dokumenter",
+          "meaning": "Viden offentliggøres til dig, et dokument deles med dig, eller en synkroniseret fil kræver din beslutning."
+        },
+        {
+          "term": "Automatiseringer",
+          "meaning": "En planlagt opgave holder op, en arbejdsgangskørsel fejler, et batchjob kræver opmærksomhed, en tavlekilde holder op med at synkronisere, eller en tickettrigger kræver adgang til maskinen."
+        },
+        {
+          "term": "Computere og kodning",
+          "meaning": "En kodningssession har brug for dig eller er færdig, eller dokumentsynkronisering eller en lokal model på din computer kræver opmærksomhed."
+        },
+        {
+          "term": "Forbindelser",
+          "meaning": "En e-mail- eller kalenderkonto, der tilhører dig, holder op med at virke, eller en Clients-kanal kræver opmærksomhed."
+        },
+        {
+          "term": "Administration",
+          "meaning": "Budgetter, teamfakturering, automatisk teamadgang, ansøgninger om telefonnumre og bekymringer om en person, du fører tilsyn med, for de personer, der er ansvarlige for dem."
+        }
+      ],
+      "after": [
+        "At slå en samtale fra stopper dens push-notifikationer, ikke dens advarsler. For at vælge, hvad der når dine enheder, se <kinds>hvad du kan få besked om</kinds>."
+      ]
+    },
+    "feedback": {
+      "title": "Send feedback",
+      "steps": [
+        "Åbn din kontomenu, og vælg <strong>Send feedback</strong>. Siden <strong>Feedback</strong> åbnes.",
+        "Tryk på <strong>Send feedback</strong>.",
+        "Udfyld <strong>Titel</strong> og <strong>Detaljer</strong>. Skriv, hvad der skete, og hvad du forventede.",
+        "For at tilføje et skærmbillede eller en anden fil, tryk på <strong>Vedhæft fil</strong>.",
+        "Tryk på <strong>Send feedback</strong>."
+      ],
+      "text": [
+        "Feedback oprettes som et GitHub-issue, der bærer dit navn og din e-mailadresse. Som standard går det til Nessies offentlige repository, så skriv ikke noget privat i det. Den vedhæftede fil selv kopieres ikke derhen, kun dens navn."
+      ],
+      "after": [
+        "<strong>Din feedback</strong> lister det, du har sendt. <strong>Sendt til GitHub</strong> har et link <strong>Se issue</strong>. <strong>Registreret</strong> betyder, at Nessie gemte det uden at oprette et issue, og <strong>Afsendelse mislykkedes</strong> betyder, at oprettelsen mislykkedes, selvom Nessie gemte din tekst."
+      ]
+    },
+    "strip": {
+      "title": "Beskeden over appen",
+      "text": [
+        "De personer, der driver Nessie, kan vise en kort besked i en stribe over appen. Hvis den har et link, vælg stribe for at åbne det. Tryk på × for at lukke den på den enhed. En ny version af beskeden vises igen."
+      ]
+    },
+    "accounts": {
+      "title": "Brug flere konti",
+      "steps": [
+        "Åbn din kontomenu.",
+        "Tryk på <strong>+</strong> ved siden af dit navn (<strong>Tilføj en anden konto</strong>), og log ind.",
+        "For at skifte konto, åbn menuen igen og vælg den anden."
+      ],
+      "after": [
+        "En enhed kan rumme op til seks konti. For at tilføje en mere derefter, log ud af én. Når mere end én er logget ind, nævner log ud-punktet den konto, det logger ud af."
+      ]
     }
   }
 }

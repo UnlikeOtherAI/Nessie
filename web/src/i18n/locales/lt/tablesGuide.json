@@ -63,6 +63,22 @@
         "<strong>Kitas asmuo pirmiau pakeitė eilutę.</strong> Langelyje rodoma naujausia reikšmė, o pranešime nurodoma, kas ją pakeitė. <strong>Naudoti mano</strong> grąžina jūsų reikšmę."
       ]
     },
+    "column": {
+      "title": "Nustatyti stulpelį",
+      "steps": [
+        "Antraštės gale paspauskite <strong>+</strong>, kad pridėtumėte stulpelį. Norėdami jį pakeisti, atidarykite jo meniu ir pasirinkite <strong>Redaguoti stulpelį</strong>. <strong>Įterpti stulpelį kairėje</strong> ir <strong>Įterpti stulpelį dešinėje</strong> prideda stulpelį šalia jo.",
+        "Įveskite <strong>Pavadinimą</strong> ir pasirinkite <strong>Tipą</strong>.",
+        "Skaičiui ar sveikajam skaičiui galite nurodyti <strong>Vienetą</strong>, pavyzdžiui £ ar kg, o skaičiui — <strong>Dešimtainius skaitmenis</strong> nuo 0 iki 10. Pasirinkimui išvardykite <strong>Pasirinkimus</strong> su <strong>Pridėti pasirinkimą</strong> ir rodyklėmis surikiuokite juos.",
+        "Skiltyje <strong>Ką jis laiko</strong> nurodykite, kas turi būti stulpelyje.",
+        "Įjunkite <strong>Negali būti tuščias</strong> arba <strong>Be dublikatų</strong>, jei jų reikia.",
+        "Paspauskite <strong>Pridėti stulpelį</strong> arba <strong>Išsaugoti</strong>."
+      ],
+      "after": [
+        "Jei kliudo esamos eilutės, Nessie pasako, kiek jų, ir siūlo <strong>Rodyti šias eilutes</strong>. Tipo keitimas, kuris ištuštintų reikšmes, apie tai praneša ant mygtuko dar prieš jį paspaudžiant. Pasirinkimo, kurį dar naudoja eilutės, pašalinti negalima, kol nepakeisite tų eilučių.",
+        "<strong>Agentams</strong> rodo raktą, kuriuo agentai kreipiasi į stulpelį, kai redaguojate stulpelį.",
+        "<strong>Slėpti</strong> stulpelio meniu pašalina jį iš tinklelio, bet neištrina; mygtukas <strong>Stulpeliai</strong> jį vėl parodo."
+      ]
+    },
     "filter": {
       "title": "Filtruokite, rikiuokite ir apibendrinkite",
       "text": [
@@ -74,7 +90,9 @@
         "<strong>Stulpeliai</strong> rodo ir slepia stulpelius.",
         "<strong>Apibendrinti</strong> sugrupuoja eilutes pagal vieną–tris stulpelius ir kiekvienai grupei rodo <strong>Eilučių skaičių</strong> ir, jei norite, sumas, vidurkius, mažiausią ar didžiausią reikšmę arba kiek skirtingų reikšmių turi stulpelis. Spustelėkite grupę, kad pamatytumėte jos eilutes.",
         "<strong>Ieškoti šioje lentelėje</strong> randa eilutes, kuriose bet kuris tekstinis stulpelis turi jūsų įvestą tekstą.",
-        "Eilutė po tinkleliu gali rodyti kiekvieno stulpelio sumą: <strong>Pridėti sumą</strong>, tada pasirinkite Užpildyta, Tuščia, Skirtingos reikšmės, Suma, Vidurkis, Mažiausia ar Didžiausia. Ji skaičiuoja eilutes, kurias rodo filtras ir paieška."
+        "Eilutė po tinkleliu gali rodyti kiekvieno stulpelio sumą: <strong>Pridėti sumą</strong>, tada pasirinkite Užpildyta, Tuščia, Skirtingos reikšmės, Suma, Vidurkis, Mažiausia ar Didžiausia. Ji skaičiuoja eilutes, kurias rodo filtras ir paieška.",
+        "<strong>Datos filtre.</strong> Datos stulpelis taip pat gali būti <strong>ši savaitė</strong>, <strong>šis mėnuo</strong>, <strong>praėjęs mėnuo</strong> ar <strong>per paskutines… dienas</strong>.",
+        "<strong>Datos santraukoje.</strong> Kai grupuojate pagal datos stulpelį, pasirinkite <strong>pagal dieną</strong>, <strong>pagal savaitę</strong>, <strong>pagal mėnesį</strong> arba <strong>pagal metus</strong>. Pradžioje rodoma pagal mėnesį."
       ]
     },
     "ask": {
@@ -88,6 +106,21 @@
       "after": [
         "Jei sakinys nėra tai, ką norėjote, paspauskite <strong>Keisti</strong> ir pakoreguokite sąlygas spustelėdami. <strong>Sudaryti rankiniu būdu</strong> atveria tą patį kūrėją be klausimo. Klausimas tik skaito lentelę, todėl niekada nekeičia eilutės.",
         "Nessie naudoja jūsų komandos DI modelį, kad klausimą paverstų užklausa. Modeliui siunčiami šios ir kitų jūsų lentelių stulpeliai, bet niekada eilutės."
+      ]
+    },
+    "askCode": {
+      "title": "Redaguoti klausimą kaip kodą",
+      "text": [
+        "Kodo redaktorius užrašo klausimą visą. Jis gali išreikšti sąlygas, kurių konstruktorius nepiešia, pavyzdžiui grupę grupės viduje."
+      ],
+      "steps": [
+        "Skiltyje <strong>Užduoti klausimą</strong> paspauskite ⋯ mygtuką viršuje ir pasirinkite <strong>Redaguoti kaip kodą (išplėstinis)</strong>.",
+        "Pakeiskite tekstą skiltyje <strong>Kaip kodas</strong>. Stulpeliai įvardijami raktais, kuriuos naudoja agentai; jie rodomi skiltyje <strong>Agentams</strong>, kai redaguojate stulpelį.",
+        "Paspauskite <strong>Taikyti</strong>. Jei kažkas neteisinga, sakiniai po redaktoriumi nurodo, kas ir kur, o nieko nekeičiama.",
+        "Paspauskite <strong>Vykdyti</strong>."
+      ],
+      "after": [
+        "Jei konstruktorius gali parodyti jūsų klausimą, jis atsidaro su juo. Jei ne, klausimas lieka kaip kodas, o <strong>Vykdyti</strong> naudoja jį kaip parašytą. <strong>Uždaryti kodą</strong> uždaro redaktorių, o <strong>Sukurti rankiniu būdu</strong> atidaro konstruktorių."
       ]
     },
     "views": {
@@ -111,6 +144,18 @@
         "Kas gali matyti lentelę, gali keisti jos eilutes ir stulpelius. Istorija ir grįžimas atgal – tai saugos tinklas.",
         "Norėdami pakeisti, kas gali matyti lentelę, atidarykite jos meniu <strong>Daugiau</strong>, pasirinkite <strong>Lentelės nustatymai</strong> ir pakeiskite <strong>Kas gali matyti ir keisti</strong>. Projekto lentelę visai komandai atverti siūloma tik tam, kas gali keisti tą projektą, ir tik asmeniui, niekada agentui.",
         "Lentelė, kurios kas nors negali matyti, jo sąraše nerodoma. Komandos niekada nemato kitų komandų lentelių."
+      ]
+    },
+    "manage": {
+      "title": "Rasti, pervadinti, susieti ar ištrinti lentelę",
+      "steps": [
+        "Skiltyje <strong>Docs</strong> atidarykite <strong>Lentelės</strong>, įveskite į <strong>Rasti lentelę pagal pavadinimą</strong> ir atidarykite lentelę.",
+        "Norėdami ją pervadinti, paspauskite jos pavadinimą viršuje, įveskite naują ir paspauskite Enter. Pavadinimą taip pat galima pakeisti skiltyje <strong>Daugiau</strong> → <strong>Lentelės nustatymai</strong>.",
+        "Norėdami nusiųsti kam nors nuorodą į ją, pasirinkite <strong>Daugiau</strong> → <strong>Kopijuoti nuorodą</strong>. Vis tiek reikia prieigos prie lentelės, kad ją atidarytų.",
+        "Norėdami ją ištrinti, pasirinkite <strong>Daugiau</strong> → <strong>Ištrinti lentelę</strong> ir patvirtinkite."
+      ],
+      "after": [
+        "Ištrintą lentelę galima atkurti per 30 dienų skiltyje <strong>Neseniai ištrinti</strong>."
       ]
     },
     "agents": {

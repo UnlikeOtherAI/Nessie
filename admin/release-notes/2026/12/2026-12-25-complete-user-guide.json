@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "A guide for every part of Nessie, and 18 tutorials",
+  "changes": [
+    "The docs at nessie.works/docs now have a guide for every part of the app. 26 guides are new, among them team channels, calls, agents, projects, workflows, task sets, spreadsheets, tables, DeepWater, contact forms, phone numbers, email addresses, teams and organisation, people, security, AI models, connections, billing, the desktop app, Google Workspace and your own settings.",
+    "A new Tutorials section has 18 step-by-step pages for a first team, channel, agent, scheduled agent, approvals, project, document space, workflow, customer conversation, outreach, newsletter, invoice, cash book, Nessie Computer, coding ticket, own AI model, connected AI app, and model levels and cost.",
+    "Finance has its own section with nine guides: cash book, bank, suppliers, invoicing, ledger and reports, payroll, compliance and Finance agents. Old links to the Finance sections of the Clients guide open the new pages.",
+    "The docs home and the Docs menu have ten sections: Tutorials, Team chat, Agents, Projects, Documents, Clients, Finance, Computers, Administration, and Install and connect.",
+    "The agents’ help tool points at the new guides. Every page is published in all 41 languages."
+  ]
+}

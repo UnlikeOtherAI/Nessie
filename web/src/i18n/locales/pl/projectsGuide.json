@@ -9,9 +9,9 @@
     "title": "Gdzie je znaleźć",
     "items": [
       "<strong>Projekty</strong> w głównej nawigacji wymienia projekty twojego zespołu. Rozwiń jeden, by dotrzeć do jego <strong>Przeglądu</strong>, <strong>Tablic</strong>, <strong>Dokumentów</strong>, <strong>Pulpitów</strong> i <strong>Ustawień</strong>.",
-      "<strong>Przeglądaj wszystkie projekty</strong>, pod listą, pokazuje projekty w Twoim aktualnym zespole, w tym publiczne projekty, do których nie dołączyłeś.",
+      "<strong>Przeglądaj wszystkie projekty</strong>, pod listą, otwiera stronę <strong>Wszystkie projekty</strong>. Pokazuje publiczne projekty twojego bieżącego zespołu, także te, do których jeszcze nie dołączyłeś, oraz projekty, w których jesteś. Chronionych projektów, w których nie jesteś, nie widać, chyba że jesteś właścicielem lub administratorem organizacji.",
       "<strong>Nowy projekt</strong>, pod listą, oraz <strong>Utwórz nowe</strong> → <strong>Projekt</strong> rozpoczynają nowy.",
-      "Na telefonie użyj rozwiniętego projektu w <strong>Projects</strong>, aby wybrać jego sekcję."
+      "Na telefonie użyj rozwiniętego projektu w <strong>Projekty</strong>, aby wybrać jego sekcję; zobacz <phone>Tablice i projekty na telefonie</phone>."
     ]
   },
   "before": {
@@ -104,7 +104,7 @@
   "sharedTeams": {
     "title": "Projekty udostępnione innemu zespołowi",
     "text": [
-      "Gdy tablica w projekcie jest udostępniona innemu zespołowi, mały obrazek tego zespołu pojawia się obok nazwy projektu na listach i u góry projektu. Otrzymana tablica pokazuje obrazek zespołu, od którego pochodzi."
+      "Gdy tablica w projekcie zostaje udostępniona innemu zespołowi, mały obrazek tego zespołu pojawia się obok nazwy projektu na listach i na górze projektu. Otrzymana tablica pokazuje obrazek zespołu, z którego pochodzi. Udostępnianie to działanie wykonywane świadomie przez osobę; zobacz <share>Udostępnij tablicę innemu zespołowi</share>."
     ]
   },
   "agents": {
@@ -125,7 +125,16 @@
   "general": {
     "title": "Nazwa, opis i zdjęcie",
     "text": [
-      "Pod <strong>Ustawienia</strong> → <strong>Ogólne</strong>, zmień <strong>Nazwę</strong>, <strong>Opis</strong> lub <strong>Zdjęcie projektu</strong> projektu. Wybierz emoji lub prześlij zdjęcie. Zmiany zapiszą się w momencie ich wprowadzenia."
+      "Zmień <strong>Nazwę</strong>, <strong>Opis</strong> albo <strong>Zdjęcie projektu</strong> w sekcji <strong>Ustawienia</strong> → <strong>Ogólne</strong>. Menu w wierszu projektu w <strong>Projekty</strong> otwiera tę samą stronę, z pozycją <strong>Ustawienia projektu</strong>. Zmiany zapisują się od razu."
+    ],
+    "steps": [
+      "Otwórz <strong>Ustawienia</strong> → <strong>Ogólne</strong> projektu.",
+      "Aby zmienić nazwę, wpisz nową <strong>Nazwę</strong>.",
+      "Aby użyć emoji, wybierz <strong>Wybierz emoji</strong>, albo <strong>Zmień emoji</strong>, jeśli już jakieś ma, i wybierz jedno.",
+      "Aby użyć zdjęcia, wybierz <strong>Prześlij zdjęcie</strong> albo <strong>Zamień zdjęcie</strong>. Przeciągnij obraz, aby go ustawić, przybliż suwakiem i wybierz <strong>Użyj zdjęcia</strong>."
+    ],
+    "after": [
+      "Projekt ma emoji albo zdjęcie, nie oba: wybór jednego zastępuje drugie. Zdjęcia mogą być plikami PNG lub JPG, a najlepiej sprawdzają się kwadratowe obrazy."
     ]
   },
   "shortcut": {
@@ -207,13 +216,134 @@
   },
   "liveVerification": {
     "title": "Weryfikacja wdrożonej wersji",
-    "text": "W ustawieniach projektu wybierz wdrożoną witrynę HTTPS i opcjonalną tablicę testową zespołu. Zgłoszenie pozostaje otwarte do pomyślnego zakończenia kontroli."
+    "text": [
+      "Weryfikacja na żywo nie pozwala zgłoszeniu trafić do stanu Gotowe, dopóki sprawdzenie wdrożonej strony nie zakończy się sukcesem. Scalona zmiana uznawana jest więc za skończoną dopiero wtedy, gdy działa tam, gdzie korzystają z niej ludzie."
+    ],
+    "steps": [
+      "Otwórz <strong>Ustawienia</strong> projektu → <strong>Weryfikacja na żywo</strong>.",
+      "W sekcji <strong>Wdrożona strona</strong> wpisz adres HTTPS wdrożonego API. Musi on podawać, którą wersję uruchamia.",
+      "Jeśli sprawdzenia mają tworzyć zgłoszenia, wybierz <strong>Projekt testowy (opcjonalnie)</strong> i <strong>Tablicę testową</strong>.",
+      "Uzupełnij <strong>Repozytorium Forgejo</strong> tylko wtedy, gdy chcesz ręcznie zapisywać scalenia w Forgejo.",
+      "Wybierz <strong>Zapisz</strong>."
+    ],
+    "after": [
+      "Aby zapisać te ustawienia, musisz być właścicielem lub administratorem zespołu, który może też zmieniać projekt. Gdy zapiszesz pierwszą stronę, projekt wymaga weryfikacji na żywo. <strong>Wyczyść cel</strong> usuwa stronę, a zgłoszenia, które wymagają sprawdzenia, czekają, aż ustawisz ją ponownie."
+    ]
   },
   "qualityReadiness": {
     "title": "Braki w śledzeniu jakości oprogramowania i sygnały inżynierskie",
     "text": [
       "W projektach programistycznych <strong>Przegląd</strong> pokazuje cztery spokojne karty operacyjne, gdy coś wymaga uwagi — <strong>Wymaga twojej akcji</strong>, <strong>Puls inżynierii na żywo</strong>, <strong>Presja klientów i produkcji</strong> oraz <strong>Powtarzające się błędy agentów</strong> (z akcjami jednym kliknięciem <strong>Oznacz jako przestrzegane</strong> i <strong>Wycofaj</strong>) — a także brakujące kontrole zgłaszania błędów, raportów awarii (np. Sentry), monitoringu serwerów, analityki produktu lub opinii klientów, celu weryfikacji na żywo oraz <code>development.md</code>. Każdy wiersz prowadzi bezpośrednio do ekranu konfiguracji.",
       "Wybierz <strong>Niepotrzebne</strong> przy pozycji, która nie dotyczy projektu, albo ukryj kontrole dla projektów nieprogramistycznych. Ukryte pozycje przywrócisz lub włączysz kontrole dla nowego projektu w <strong>Ustawienia</strong> → <strong>Ogólne</strong>. Pełny przewodnik po podręcznikach, retrospekcjach i MCP znajdziesz w <cto>CTO i inżynieria</cto>."
+    ]
+  },
+  "star": {
+    "title": "Oznacz projekt gwiazdką",
+    "text": [
+      "Oznaczenie gwiazdką trzyma najczęściej używane projekty na górze <strong>Projekty</strong>. Gwiazdki są twoje; nie zmieniają tego, co widzą inni."
+    ],
+    "steps": [
+      "W <strong>Projekty</strong> wybierz gwiazdkę w wierszu projektu. W aplikacjach na telefon i tablet otwórz menu w wierszu i dodaj go tam do <strong>Oznaczone gwiazdką</strong>.",
+      "Projekt przechodzi do <strong>Oznaczone gwiazdką</strong>, nad inne projekty.",
+      "Aby usunąć gwiazdkę, otwórz menu w wierszu projektu w <strong>Oznaczone gwiazdką</strong> i wybierz usunięcie go z <strong>Oznaczone gwiazdką</strong>."
+    ],
+    "after": [
+      "Zarchiwizowany projekt nie ma gwiazdki."
+    ]
+  },
+  "inviteGuest": {
+    "title": "Zaproś gościa do projektu",
+    "text": [
+      "Gość to osoba spoza zespołu, która pracuje tylko w wybranych przez ciebie projektach. Właściciele i administratorzy zespołu mogą zaprosić gościa z poziomu projektu; <guests>Zaproś gościa do wybranych projektów</guests> opisuje, co gość może zobaczyć."
+    ],
+    "steps": [
+      "Otwórz <strong>Ustawienia</strong> → <strong>Osoby</strong> w projekcie i wybierz <strong>Zaproś gościa</strong>.",
+      "Wpisz jego adres e-mail, sprawdź, czy zaznaczone są właściwe projekty, i wybierz <strong>Wyślij zaproszenie</strong>."
+    ]
+  },
+  "computers": {
+    "title": "Udostępnij komputer projektowi",
+    "text": [
+      "Komputer połączony z Nessie Computer można udostępnić projektowi, tak aby jego członkowie mogli z niego korzystać przy pracy nad tym projektem. <computers>Nessie Computer</computers> wyjaśnia, jak połączyć komputer."
+    ],
+    "steps": [
+      "Otwórz <strong>Ustawienia</strong> → <strong>Komputery</strong> w projekcie i wybierz <strong>Udostępnij komputer</strong>.",
+      "Wybierz jeden z połączonych komputerów. Otwiera się na karcie <strong>Osoby</strong>. Komputer, który ktoś inny udostępnił ci jako administratorowi, otwórz przez <strong>Wszystkie computers</strong>.",
+      "W sekcji <strong>Projekty</strong> wybierz projekt w polu <strong>Wybierz projekt</strong>, a potem <strong>Dodaj projekt</strong>."
+    ],
+    "after": [
+      "Udostępnienie komputera projektowi pozwala też administratorom zespołu nim zarządzać. Aby przestać, wybierz <strong>Usuń</strong> obok projektu na tej samej karcie."
+    ]
+  },
+  "liveEvals": {
+    "title": "Dodaj sprawdzenie na żywo do zgłoszenia",
+    "steps": [
+      "Otwórz zgłoszenie i znajdź <strong>Sprawdzenia</strong>.",
+      "Wpisz sprawdzenie w polu <strong>Nowe sprawdzenie</strong>.",
+      "Wybierz <strong>Metodę sprawdzenia</strong>.",
+      "Wybierz <strong>Dodaj sprawdzenie</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Lista kontrolna",
+        "meaning": "Zwykłe Sprawdzenie, które osoba albo agent zaznacza. To nie jest sprawdzenie na żywo."
+      },
+      {
+        "term": "Odpowiedź HTTPS",
+        "meaning": "Nessie wysyła żądanie pod <strong>Ścieżkę żądania</strong> na wdrożonej stronie i szuka <strong>Oczekiwanego tekstu odpowiedzi</strong> w udanej odpowiedzi."
+      },
+      {
+        "term": "Utwórz i zarchiwizuj zgłoszenie testowe",
+        "meaning": "Nessie tworzy zgłoszenie robocze na tablicy testowej przez wdrożoną stronę, odczytuje je i archiwizuje. Działa to tylko wtedy, gdy wdrożona strona to ten sam Nessie, w którym pracujesz."
+      },
+      {
+        "term": "Obserwowany przebieg",
+        "meaning": "Ktoś inny niż autor zmiany ją wypróbowuje i zapisuje, co się wydarzyło. W polu <strong>Możliwy zablokowany krok</strong> możesz zaznaczyć, że może on wymagać: <strong>Potrzebna osoba do kliknięcia</strong>, <strong>Potrzebne urządzenie</strong> albo <strong>Potrzebne zewnętrzne konto lub klucz</strong>."
+      }
+    ],
+    "after": [
+      "Każdy, kto może zmieniać projekt, może dodać sprawdzenie na żywo. Zmieniać lub usuwać je mogą właściciele i administratorzy zespołu. Zgłoszenie, które już jest w stanie Gotowe, trzeba najpierw otworzyć ponownie. Sprawdzenie na żywo sprawia, że zgłoszenie wymaga weryfikacji, nawet zanim projekt ma wdrożoną stronę."
+    ]
+  },
+  "liveResults": {
+    "title": "Uruchom sprawdzenie i przeczytaj wynik",
+    "text": [
+      "Pole <strong>Weryfikacja na żywo</strong> w zgłoszeniu pokazuje stan, wdrożoną stronę, scalone i wdrożone commity oraz wynik każdego sprawdzenia."
+    ],
+    "steps": [
+      "Poczekaj, aż wdrożona strona poda scaloną zmianę, a potem wybierz <strong>Sprawdź ponownie</strong>. Może to zrobić każdy, kto może edytować zgłoszenie.",
+      "W przypadku obserwowanego przebiegu wybierz wynik, wpisz <strong>Zaobserwowany wynik</strong> i wybierz <strong>Zapisz wynik</strong>. Mogą to zrobić właściciele i administratorzy zespołu oraz przypisany agent testujący.",
+      "Jeśli krok jest zablokowany, wykonaj go samodzielnie, wybierz <strong>Sprawdź ponownie</strong> i zapisz nowy wynik."
+    ],
+    "terms": [
+      {
+        "term": "Skonfiguruj weryfikację",
+        "meaning": "Projekt nie ma jeszcze wdrożonej strony. Zgłoszenie pozostaje poza stanem Gotowe."
+      },
+      {
+        "term": "Czeka na wdrożenie",
+        "meaning": "Strona nie podaje jeszcze scalonej zmiany."
+      },
+      {
+        "term": "Czeka na weryfikację na żywo",
+        "meaning": "Wdrożona wersja została potwierdzona. Sprawdzenia na żywo nadal muszą zostać zaliczone."
+      },
+      {
+        "term": "Sprawdzenie na żywo nie powiodło się",
+        "meaning": "Zgłoszenie wraca do stanu W toku. Przeczytaj błąd, zanim przygotujesz poprawkę."
+      },
+      {
+        "term": "Zablokowane na żywo",
+        "meaning": "Ktoś musi wykonać krok. Zgłoszenie pozostaje poza stanem Gotowe."
+      },
+      {
+        "term": "Zweryfikowane na żywo",
+        "meaning": "Sprawdzenia zostały zaliczone i zgłoszenie może przejść do stanu Gotowe."
+      }
+    ],
+    "after": [
+      "Właściciele i administratorzy zespołu widzą też <strong>Scalenie i tester</strong> w zgłoszeniu. Tam wybierają <strong>Agenta autora</strong> i <strong>Niezależnego agenta testującego</strong>, a potem wybierają <strong>Przypisz testera</strong>. Agent, który napisał zmianę, nie może jej testować.",
+      "W przypadku zgłoszenia, którego praca nie została dostarczona przez połączone repozytorium, oraz w projekcie z ustawionym repozytorium Forgejo mogą też wpisać <strong>Scalony pull request w Forgejo</strong> i pełny <strong>Scalony commit</strong>, a potem wybrać <strong>Zapisz scalenie</strong>. Zgłoszenie pokazuje, kto to zapisał, i informuje: <strong>Scalenie niepotwierdzone przez hosta</strong>."
     ]
   }
 }

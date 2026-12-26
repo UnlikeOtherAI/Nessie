@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Az írások egy másolatba mennek, és csak egy személy alkalmazza őket",
       "draft": "Egy ügynök soha nem ír az Ön fájljaiba. A <code>file.write</code> a Nessie Computer saját állapotkönyvtára alatt, a futáshoz kötött, korlátos másolási-íráskor (copy-on-write) fát hoz létre, és a futás későbbi olvasásai és listázásai a piszkozatot látják. A vendégben végzett munka, beleértve a kódolási munkameneteket, ugyanazt a másolási-íráskor ideiglenes területet használja.",
-      "promote": "A piszkozat alkalmazása a valódi munkaterületre egyetlen művelet — a <code>workspace.promote</code> —, és ez az egyetlen gazdagépi írás a rendszerben. Nincs hozzá modell felé néző sémája: sem ügynök, sem asszisztens, sem hívó által megadott útvonal nem alakíthat piszkozatot gazdagépi írássá. Ehelyett egy személy megnyitja a <strong>Felülvizsgált piszkozataim</strong> részt, megnyomja az <strong>Alkalmazás átnézése</strong> gombot, és a jelenlegi jelszavával megerősíti. A szerver ezután újraellenőrzi a nyugtázott átnézési digestet, a manifeszt-digestet, az eredeti futást, a felhasználót és az ügynököt, a jogosultsági revíziót, a műveleti engedélyt és az aktív helyi szabályzatot, mielőtt létrehozza a parancsot. A gépen a Nessie Computer maga építi újra a manifesztet, és elutasít minden megváltozott digestet — így az átnézés után tett szerkesztés nem utazhat be az átnézés jóváhagyásával.",
+      "promote": "A piszkozat éles munkaterületre alkalmazása egyetlen művelet, a <code>workspace.promote</code>, és ez az egyetlen gépi írás a rendszerben. Nincs hozzá modell felé mutató séma: sem ügynök, sem asszisztens, sem a hívó által megadott útvonal nem tud piszkozatból gépi írást csinálni. Ehelyett egy személy megnyitja az <strong>Átnézett piszkozatai</strong> részt, megnyomja a <strong>Átnézés és alkalmazás</strong> gombot, és a jelenlegi jelszavával megerősíti. A szerver ezután újraellenőrzi a jóváhagyott átnézési digestet, a manifest digestjét, a kiinduló futást, a felhasználót és az ügynököt, a jogosultsági revíziót, a művelethez tartozó engedélyt és a helyi aktív szabályzatot, mielőtt létrehozza a parancsot. A gépen a Nessie Computer maga építi újra a manifestet, és visszautasítja a megváltozott digestet, így az átnézés után tett módosítás nem juthat be az átnézés jóváhagyásával.",
       "apply": "Maga az alkalmazás leíró-alapú és naplózott. A natív segéd a munkaterület gyökerét és a piszkozatot már megnyitott könyvtárleírókként kapja, soha nem útvonalként; minden komponenst követés nélküli műveletekkel ellenőriz, elutasítja a szimbolikus és kemény linkeket, speciális fájlokat és a csatolási határok átlépését, és egy minden-vagy-visszaállítás naplót vezet, így egy összeomlás vagy a validált manifesztet fejezi be, vagy az eredetit állítja vissza, mielőtt bármi más futna."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Mit ad egy üzemeltető, és hogyan vonja vissza",
       "exact": "Egy számítógép használatának engedélye nem egyetlen kapcsoló. Egy ügynök csak akkor hívhat egy műveletet, ha van jogosultsága az <em>pontosan</em> ahhoz a számítógéphez és az <em>pontosan</em> ahhoz a művelethez, <em>és</em> a szokásos logikai eszközszabályzat engedi, <em>és</em> a futás hatóköre egyezik, <em>és</em> a gép saját helyi szabályzata engedi. Egy számítógépen adott műveleti jogosultság ezért semmit nem enged egy másikon, és semmi sem terjed tovább annál, amit a gép tulajdonosa engedélyez rajta.",
       "immediate": "Az ügynök-hozzáférés és a megosztás egyaránt azonnal érvénybe lép magán az oldalon, jóváhagyási folytatás, jelszókérés vagy új hitelesítési lépés nélkül. A számítógép <strong>Ügynökök</strong> lapján a kezelő közvetlenül be- vagy kikapcsolja egy ügynök hozzáférését a géphez; a <strong>Személyek</strong> lapon ugyanígy Használhatja vagy Adminisztrátor jogot ad egy személynek, vagy kiterjeszti a használatot egy projektre vagy a jelenlegi csapat mindenkire. A saját asszisztens-beszélgetésében — csak ott, soha nem egy megosztott csatornában, ütemezett feladatban vagy egy másik ügynök futásában — az asszisztens ehelyett egy ügynök-hozzáférési vagy kiosztási változást készíthet elő, amely megerősítő kártyát tesz közzé abban a beszélgetésben; semmi sem változik, amíg Ön a kártyán nem nyomja meg az Hozzáférés engedélyezése gombot, és a csevegési szöveg soha nem számít megerősítésnek.",
-      "password": "Két változtatáshoz még most is be kell írnia a jelenlegi jelszavát a megerősítés pillanatában: egy asszisztens által előkészített kiosztáshoz, amely egy személynek — nem egy ügynöknek — adja a gépet; és egy állandó szabályzathoz, amely lehetővé teszi, hogy a kollégák a tulajdonosként parancsokat indítsanak rajta: a felügyelet nélküli jegymunka-szabályzathoz. A csatlakozás bontása vagy a gép eltávolítása szándékosan egyiket sem kéri, mert egy vészleállító soha nem lehet nehezebben elérhető annál, amit megállít. Egy átnézett piszkozat alkalmazása mindig kéri. A naplóban külön rögzítődik az eljáró személy és az asszisztens részvétele.",
+      "password": "Két változtatásnál a megerősítés pillanatában még mindig újra be kell írnia a jelenlegi jelszavát: ha az asszisztens által előkészített hozzárendelés egy ügynök helyett egy személynek adja a gépet, és ha egy átnézett piszkozatot éles alkalmazásra léptetnek elő. A gép leválasztása vagy eltávolítása szándékosan nem kér jelszót, mert a vészkapcsolót sosem szabad nehezebben elérni, mint amit leállít. A naplóban külön szerepel, melyik személy járt el, és mi volt az asszisztens szerepe.",
       "states": "Egy számítógép egy kicsi, explicit állapotkészletben mozog:",
       "lifecycle": "Nyisd meg a számítógép oldalán a <strong>Kikapcsolás vagy eltávolítás</strong> menüt. Az új munka leállításához válaszd az <strong>Ideiglenes kikapcsolás</strong> lehetőséget, a folytatáshoz pedig a <strong>Bekapcsolás</strong> lehetőséget. A <strong>Leválasztás</strong> megszünteti a párosítást. A <strong>Eltávolítás a Nessie-ből</strong> a számítógépet is törli a listából. Ha a gépen szüneteltetted, ott folytasd."
     }
@@ -258,6 +258,46 @@
       "A <strong>Áttekintés</strong> megnyitásához nyiss meg egy sort; itt láthatod a számítógép kapcsolatállapotát és képességeit. A számítógépeid munkameneteinek megkereséséhez használd a fejlécben a <strong>Munkamenetek</strong> lehetőséget.",
       "Egy projekt számítógépeihez nyisd meg a projekt <strong>Beállítások</strong> › <strong>Számítógépek</strong> menüt. Ha egy helyi mappamódosítás jóváhagyásodra vár, a lista fölött használd a <strong>Módosítások áttekintése</strong> lehetőséget.",
       "Az <strong>Online</strong> azt jelenti, hogy a gép csatlakoztatva van. A hozzáférés ellenőrzéséhez nézd meg a számítógép oldalán a <strong>Személyek</strong> és <strong>Ügynökök</strong> lapot. Ha a gép <strong>Offline</strong> vagy <strong>Kikapcsolva</strong>, kövesd a <recovery>Számítógép visszahozása online állapotba</recovery> útmutatót."
+    ]
+  },
+  "overview": {
+    "title": "Számítógép ellenőrzése és átnevezése",
+    "text": [
+      "Minden számítógépnek saját oldala van, az <strong>Áttekintés</strong>, <strong>Ügynökök</strong>, <strong>Személyek</strong>, <strong>Munkamenetek</strong> és <strong>Tevékenység</strong> fülekkel, valamint a <strong>Szinkronizálás</strong> fül, ha láthatja a dokumentumszinkronizálást. Az oldal tetején látszik, hogy a gép online van-e, milyen operációs rendszere van, mikor látták utoljára, és hogyan használhatja."
+    ],
+    "steps": [
+      "Nyissa meg a számítógépet a <strong>Számítógépek</strong> menüpontból.",
+      "Az átnevezéshez nyomja meg a nevet az oldal tetején, írja be az új nevet, és erősítse meg. Csak a számítógép adminisztrátorai nevezhetik át.",
+      "Olvassa el az <strong>Áttekintés</strong> fülön a <strong>Most</strong> részt: a számítógép állapotát és a futó munkamenetek számát. A <strong>Munkamenetek megtekintése</strong> megnyitja őket.",
+      "Olvassa el a <strong>Beállítva a Nessie-ben</strong> részt: a nevet, az <strong>Ügynökök, amelyek használhatják</strong> és a <strong>Ki használhatja</strong> mezőket. Az adminisztrátorok az <strong>Ügynökök kiválasztása</strong> és a <strong>Módosítás</strong> gombokkal módosíthatják őket.",
+      "Olvassa el a <strong>Beállítva rajta</strong> utáni, a számítógép nevét követő részt, amely azt mutatja, mi van engedélyezve magon a gépen: <strong>Mappák, amelyeket az ügynökök olvashatnak</strong>, <strong>Programok, amelyeket az ügynökök futtathatnak (parancssori eszközök)</strong>, <strong>Alkalmazások, amelyeket az ügynökök használhatnak</strong> és <strong>Ezen a számítógépen futó MI</strong>. Ezeket a gépen futó Nessie Computerben módosítja, nem a Nessie-ben, és a listákat csak a számítógép adminisztrátorai látják."
+    ],
+    "after": [
+      "A Nessie Desktopban az a számítógép, amelyet éppen használ, a <strong>Nessie Computer indítása vagy leállítása ezen az eszközön</strong> lehetőséget is kínálja."
+    ]
+  },
+  "activity": {
+    "title": "Lásd, mit csinált egy számítógép",
+    "steps": [
+      "Nyissa meg a számítógépet, és válassza a <strong>Tevékenység</strong> lehetőséget.",
+      "A <strong>Jóváhagyásodra vár</strong> alatt válassza az <strong>Módosítások átnézése</strong> lehetőséget, hogy megnézze, mit módosított az ügynök az egyik mappája másolatában. A valódi fájljai addig nem változnak, amíg jóvá nem hagyja őket.",
+      "A <strong>Nemrég</strong> alatt, amelyet a számítógép adminisztrátorai látnak, olvassa el, mi futott: a <strong>Böngésző a Chrome-ban</strong>, a <strong>Kódolási munkamenet</strong> vagy a <strong>Munka mappamásolatokban</strong>, és hogy indul-e, fut-e, befejeződött-e, hibás lett-e, elvesztette-e a kapcsolatot, vagy nézni kell rá.",
+      "Válassza a <strong>Beszélgetés megnyitása</strong> lehetőséget, hogy lássa, hol kérték a munkát."
+    ]
+  },
+  "localApps": {
+    "title": "Helyi alkalmazások használata egy számítógépen",
+    "text": [
+      "A helyi alkalmazások a számítógép más programjai, amelyek eszközöket kínálnak az ügynökök számára, például a Kelpie, a T3 Code, valamint a Claude Code vagy a Codex számára már beállított eszközszerverek, amelyek magán a gépen futnak. Egy újonnan csatlakoztatott csapatnál minden telepített helyi alkalmazás be van kapcsolva, amíg valaki ki nem kapcsolja. A korábban csatlakoztatott csapat csak azt tartja meg, amit a tulajdonosa megnevezett. Egy számítógép legfeljebb nyolcat kínál."
+    ],
+    "steps": [
+      "A gépen futó Nessie Computerben nyissa meg a <strong>Hozzáférés</strong> › <strong>Helyi alkalmazások</strong> részt, és kapcsolja ki azt, amit az ügynököknek nem szabad használniuk.",
+      "A Nessie-ben az adminisztrátorok a számítógép <strong>Áttekintés</strong> oldalán látják, mely helyi alkalmazások érhetők el, és melyek nincsenek telepítve, vagy nem indultak el.",
+      "Egy beszélgetésben válassza a <strong>Futtatás számítógépen</strong> lehetőséget. Válasszon egy <strong>Ügynök</strong>t, állítsa a <strong>Mit tehet</strong> mezőt a <strong>Helyi alkalmazások ezen a számítógépen</strong> értékre, válasszon egy <strong>Számítógép</strong>et, írjon egy <strong>Utasítás</strong>t, majd válassza a <strong>Számítógépes futtatás indítása</strong> lehetőséget.",
+      "Amíg az ügynöknek vannak helyi alkalmazásai, az üzenetmező megmutatja a számítógép nevét és azt az időpontot, amikor ezek véget érnek. A korábbi leállításhoz válassza a <strong>Vége</strong> lehetőséget."
+    ],
+    "after": [
+      "Az ügynök a helyi alkalmazásokat a beszélgetés későbbi üzeneteihez is megtartja. Ez akkor ér véget, ha a <strong>Vége</strong> gombot választja, két óra használat nélkül, összesen tizenkét óra után, vagy ha a számítógépet kikapcsolják vagy lecsatlakoztatják, illetve ha a hozzáférése megszűnik. A <strong>Vége</strong> gombot csak az indító személy látja. A programok saját beállításai a számítógépen maradnak, a Nessie pedig csak az alkalmazás nevét kapja meg."
     ]
   }
 }

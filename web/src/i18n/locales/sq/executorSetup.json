@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "Rreshti i komandave nga kodi burimor",
     "heading": "macOS",
-    "body": "Kërkon Apple silicon dhe macOS 15 ose më të ri. Hapni DMG, tërhiqni Nessie Computer te Applications dhe hapeni. Kur t’ju kërkohet, lejoni shërbimin ndihmës në sfond te cilësimet e sistemit."
+    "body": "Kërkon çip Apple silicon dhe macOS 15 ose më të ri. Hapni DMG-në, tërhiqeni Nessie Computer te Applications, pastaj hapeni. Aplikacioni nuk mbështet Mac-et Intel. Në një Mac Intel me macOS 12 ose më të ri, mund ta ndërtoni komandën e linjës nga burimi duke përdorur lidhjen më poshtë; puna që kërkon një makinë virtuale me sandbox duhet të bëhet në një kompjuter tjetër."
   },
   "windows": {
     "heading": "Nessie Computer për Windows",
@@ -27,7 +27,7 @@
       "Vendosni kodin dhe zgjidhni <strong>Vazhdo</strong>. Kontrolloni emrin e kompjuterit dhe ekipin e zgjedhur, pastaj zgjidhni <strong>Lidhu</strong>. Kodi funksionon një herë dhe skadon pas dhjetë minutash. Nëse skadon, zgjidhni <strong>Merr kod të ri</strong> në Nessie Computer.",
       "Mbajeni Nessie Computer të hapur dhe makinën zgjuar ndërsa Nessie teston lidhjen. Kur shihni <strong>Kompjuteri u lidh</strong>, rishikoni dosjet dhe programet e shfaqura."
     ],
-    "desktop": "Në Nessie Desktop në Windows ose Linux, nëse skeda e instalimit ofron <strong>Lidh këtë kompjuter</strong>, zgjidheni për të lidhur makinën që po përdorni."
+    "desktop": "Në Nessie Desktop në Windows, nëse skeda e instalimit ofron <strong>Lidh këtë kompjuter</strong>, zgjidhni atë për të lidhur makinën që po përdorni."
   },
   "startupHeading": "Nisja, statusi dhe përditësimet",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Problem",
         "meaning": "Hapni Nessie Computer në makinën e prekur dhe lexoni mesazhin për atë ekip. Nëse një ndryshim i cilësimeve lokale dështoi, përdorni <strong>Provo përsëri</strong> kur kërkohet."
+      },
+      {
+        "term": "Duke përfunduar",
+        "meaning": "Po i përfundon punët që ka dhe nuk merr asnjë të re."
+      },
+      {
+        "term": "Jo i përfunduar",
+        "meaning": "Nessie Computer në të nuk ka lidhur që kur u shtua. Lëreni aplikacionin hapur atje; kjo faqe përditësohet vetvetiu."
       }
     ],
     "after": [
       "Nëse shtoni një ekip që është tashmë i lidhur, Nessie Computer hap lidhjen ekzistuese dhe ruan lejet e saj. Nëse anuloni çiftimin ndërsa jeni jashtë linje, mund ta mbyllni dialogun. Anulimi përfundon kur lidhja rikthehet."
     ]
   },
-  "startup": "Në Mac dhe Windows, përdorni <strong>Cilësimet</strong> › <strong>Hap Nessie Computer kur identifikohem</strong> nëse dëshironi të nisë gjatë hyrjes. <strong>Rinis një ekip nëse ndalon</strong> rinis një lidhje të ndërprerë. Një ekip që pezulloni mbetet i pezulluar derisa ta rifilloni."
+  "startup": "Në Mac dhe Windows, përdorni <strong>Cilësimet</strong> › <strong>Hap Nessie Computer kur identifikohem</strong> nëse dëshironi të nisë gjatë hyrjes. <strong>Rinis një ekip nëse ndalon</strong> rinis një lidhje të ndërprerë. Një ekip që pezulloni mbetet i pezulluar derisa ta rifilloni.",
+  "share": {
+    "title": "Ndani një kompjuter gjatë lidhjes",
+    "text": [
+      "Pasi të shfaqet <strong>Kompjuteri u lidh</strong>, zgjidhni <strong>Vazhdo</strong>. Hapi tjetër pyet nëse do ta ndani kompjuterin me ekipin tuaj. Deri tani, vetëm ju mund ta përdorni."
+    ],
+    "steps": [
+      "Për ta lejuar të gjithë ekipin ta përdorë, ndizni <strong>Të gjithë në</strong> dhe pas kësaj emrin e ekipit tuaj.",
+      "Ose, te <strong>Ose emëroni persona</strong>, shtoni personat që duhet ta përdorin. Secili prej tyre merr <strong>Mund ta përdorë</strong>.",
+      "Zgjidhni <strong>Ruaj dhe zgjidh agjentët</strong>. Nessie ruan ndarjen dhe hap skedën <strong>Agjentët</strong> të kompjuterit, ku zgjidhni cilët agjentë mund ta përdorin.",
+      "Për ta mbajtur vetëm për vete, zgjidhni <strong>Vetëm unë për tani</strong>. Hapet faqja e kompjuterit."
+    ],
+    "after": [
+      "Mund ta ndryshoni këtë më vonë te skeda <strong>Personat</strong> e kompjuterit. Nëse ndarja nuk mund të ruhet, hapi e thotë këtë dhe mund të provoni përsëri ose ta ndani më vonë nga faqja e kompjuterit."
+    ]
+  }
 }

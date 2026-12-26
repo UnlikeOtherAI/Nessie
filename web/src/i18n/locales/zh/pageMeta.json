@@ -2,6 +2,14 @@
   "docs": {
     "sidebar": "文档",
     "categories": {
+      "tutorials": {
+        "label": "教程",
+        "summary": "新团队在 Nessie 中做的第一批工作,逐步演示。"
+      },
+      "chat": {
+        "label": "团队聊天",
+        "summary": "在频道和私信中交流,互相通话,并跟进邮件和未读对话。"
+      },
       "agents": {
         "label": "智能体",
         "summary": "创建智能体，与它们交谈，并让它们按计划和事件开展工作。"
@@ -18,13 +26,21 @@
         "label": "客户与销售",
         "summary": "在每个渠道回复客户，维护 CRM，并向列表发起联系。"
       },
+      "finance": {
+        "label": "财务",
+        "summary": "记好现金账,开发票,向供应商付款,发工资,并结算当月账目。"
+      },
       "computers": {
         "label": "计算机",
         "summary": "为智能体提供真实的计算机，并在您已有的 AI 模型上运行它们。"
       },
+      "admin": {
+        "label": "管理",
+        "summary": "为你的组织管理人员、团队、安全、AI 模型和账单。"
+      },
       "connect": {
         "label": "安装与连接",
-        "summary": "安装 Nessie，使用其 API，并连接 ChatGPT、Claude 和 MCP 工具。"
+        "summary": "安装 Nessie,熟悉它的使用方式,使用其 API,并连接 ChatGPT、Claude 和 MCP 工具。"
       }
     },
     "menu": {
@@ -51,6 +67,11 @@
       "navLabel": "CRM 和客户渠道",
       "title": "与智能体共享的 CRM 和所有客户渠道",
       "summary": "人员和智能体共用一个 CRM，涵盖网站聊天、短信、Facebook、Instagram、共享邮箱、新闻通讯和社交媒体。"
+    },
+    "teamFinance": {
+      "navLabel": "团队财务",
+      "title": "使用 Nessie 财务管理团队账目",
+      "summary": "查看客户仍欠多少款项，找到某笔支出背后的收据，并将账目与银行对账单核对。"
     },
     "employees": {
       "navLabel": "数字员工",
@@ -222,6 +243,11 @@
       "title": "Dev：工单、编程会话和机器",
       "summary": "跟进智能体正在开发的工单，阅读每个编程会话做了什么，并决定工作在哪里运行、每台机器承担多少。"
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO 与工程",
+      "title": "CTO 技能、手册、复盘与 MCP 控制",
+      "summary": "启用工程技能，编写团队和项目 development.md 手册，查看项目概览健康信号，记住纠正规则并通过 Nessie MCP 控制一切。"
+    },
     "localAi": {
       "navLabel": "您自己的 AI 模型",
       "title": "让智能体使用您已有的 AI 运行",
@@ -282,20 +308,230 @@
       "title": "依据你所掌握的知识来回答的客户支持",
       "summary": "所有客户渠道汇入同一个收件箱。智能体依据你选定的文档，用客户的语言作答，拿不准时交给真人处理。"
     },
-    "teamFinance": {
-      "navLabel": "团队财务",
-      "title": "使用 Nessie 财务管理团队账目",
-      "summary": "查看客户仍欠多少款项，找到某笔支出背后的收据，并将账目与银行对账单核对。"
-    },
     "inboxGuide": {
       "navLabel": "收件箱",
       "title": "在收件箱中处理邮件和未读对话",
       "summary": "连接邮箱，整理并回复邮件，跟进回复，把消息变成工作。"
     },
-    "ctoEngineeringGuide": {
-      "navLabel": "CTO 与工程",
-      "title": "CTO 技能、手册、复盘与 MCP 控制",
-      "summary": "启用工程技能，编写团队和项目 development.md 手册，查看项目概览健康信号，记住纠正规则并通过 Nessie MCP 控制一切。"
+    "financeGuide": {
+      "navLabel": "财务",
+      "title": "记录团队的资金",
+      "summary": "打开财务,接受条款,选择谁可以使用账簿,并设置你的业务。"
+    },
+    "financeCash": {
+      "navLabel": "现金账",
+      "title": "记录资金并保存收据",
+      "summary": "添加账户,记录交易,归档收据,使用模板和排程,并更正错误。"
+    },
+    "financeBank": {
+      "navLabel": "银行与对账",
+      "title": "将账簿与银行核对",
+      "summary": "连接银行以查看余额,导入对账单,核对明细行并结束该期间。"
+    },
+    "financeSuppliers": {
+      "navLabel": "供应商与账单",
+      "title": "跟踪供应商账单和你的欠款",
+      "summary": "添加供应商,记录账单、付款和贷项,并查看哪些已到期。"
+    },
+    "financeInvoicing": {
+      "navLabel": "发票与付款",
+      "title": "向客户开票并记录其付款",
+      "summary": "设置开票方信息,开具带编号的发票和贷项通知单,记录付款,并查看每位客户的欠款。"
+    },
+    "financeLedger": {
+      "navLabel": "总账与报表",
+      "title": "做好账簿、运行报表并结算当月账目",
+      "summary": "设置总账,过账记录,查看现金和会计报表,并把当月记录发给你的会计师。"
+    },
+    "financePayroll": {
+      "navLabel": "工资",
+      "title": "处理工资",
+      "summary": "设置雇主和工资角色,运行并批准工资,开具工资单,并记录谁已获得支付。"
+    },
+    "financeCompliance": {
+      "navLabel": "合规与登记",
+      "title": "跟踪申报截止日期和登记变更",
+      "summary": "用提醒记录每家业务的申报截止日期,关注国家登记册,并查询各国的要求。"
+    },
+    "financeAgents": {
+      "navLabel": "代理与批准",
+      "title": "在财务中使用代理和已连接的程序",
+      "summary": "批准程序提出的内容,连接 Xero,让 CFO 代理开展工作,并在 Claude 或 ChatGPT 中使用财务。"
+    },
+    "channelsGuide": {
+      "navLabel": "频道与消息",
+      "title": "在频道和私信中与团队交流",
+      "summary": "创建并加入频道,发送私信,在话题中回复,并选择代理的回应方式。"
+    },
+    "callsGuide": {
+      "navLabel": "通话",
+      "title": "发起和接听通话",
+      "summary": "呼叫对话中的人,接听或拒绝通话,并选择 Google Meet、Jitsi 或 Microsoft Teams。"
+    },
+    "workflowsGuide": {
+      "navLabel": "工作流",
+      "title": "用工作流运行一系列固定步骤",
+      "summary": "在 Nessie 中绘制、测试、安装和运行工作流,让它自动启动,并修复运行失败的任务。"
+    },
+    "taskSetsGuide": {
+      "navLabel": "批量任务",
+      "title": "用批量任务处理一份清单",
+      "summary": "给模型一个文件或一份项目清单,让它逐个处理,并保留每一个结果。"
+    },
+    "emailAddressesGuide": {
+      "navLabel": "电子邮件与签名",
+      "title": "设置公司电子邮件地址和签名",
+      "summary": "添加团队电子邮件地址,选择谁使用它们,并为外发邮件设置公司签名。"
+    },
+    "phoneNumbersGuide": {
+      "navLabel": "电话号码",
+      "title": "管理电话号码、短信和通话",
+      "summary": "添加企业电话号码,选择由谁接听其短信和来电,并查看通话费用。"
+    },
+    "contactFormsGuide": {
+      "navLabel": "联系表单",
+      "title": "用联系表单接收消息",
+      "summary": "为你的网站制作联系表单,并阅读人们通过它发送的消息。"
+    },
+    "deepwaterGuide": {
+      "navLabel": "使用 DeepWater 开展研究",
+      "title": "用 DeepWater 研究一个问题",
+      "summary": "与 DeepWater 商定要研究的内容,跟踪其进展,然后在文档中阅读报告并核对其来源。"
+    },
+    "aiModelsGuide": {
+      "navLabel": "AI 模型与费用",
+      "title": "选择 AI 模型并查看其费用",
+      "summary": "每个模型级别运行什么、费用多少,模型在哪里运行,谁可以选择级别,以及如何使用你自己的 AI 套餐或电脑。"
+    },
+    "connectionsGuide": {
+      "navLabel": "连接与工具",
+      "title": "管理公司连接、应用和工具",
+      "summary": "面向管理员:查看公司已连接的内容,锁定或要求应用,并选择代理可以使用哪些工具。"
+    },
+    "personalAssistant": {
+      "navLabel": "个人助理",
+      "title": "与你的个人助理一起工作",
+      "summary": "在你的权限范围内,让自己的助理查找、撰写、安排和跟进事项。"
+    },
+    "teamsGuide": {
+      "navLabel": "团队与组织",
+      "title": "管理你的组织及其团队",
+      "summary": "创建和重命名团队,设置组织的标志、时区和主题,使用你自己的团队地址,以及删除团队。"
+    },
+    "securityGuide": {
+      "navLabel": "安全",
+      "title": "保护你的账户和团队",
+      "summary": "管理会话、访问密钥和配对程序,查看审计日志,并通过链接控制文档共享。"
+    },
+    "deepTestGuide": {
+      "navLabel": "DeepTest 安全审查",
+      "title": "对代码仓库进行安全审查",
+      "summary": "验证你的身份,签署协议,让 DeepTest 审查代码仓库,并阅读它发现的问题。"
+    },
+    "desktopAppGuide": {
+      "navLabel": "桌面应用",
+      "title": "在 Mac 或 Windows 电脑上使用 Nessie Desktop",
+      "summary": "安装 Nessie 桌面应用,了解它相比浏览器增加了什么,并更新、部署或删除它。"
+    },
+    "googleWorkspaceGuide": {
+      "navLabel": "Google Workspace",
+      "title": "连接 Google Workspace",
+      "summary": "连接你的 Google 账户,并选择代理可以在 Gmail、Calendar、Meet、Contacts、Drive、Docs、Sheets 和 Slides 中做什么。"
+    },
+    "firstCustomerTutorial": {
+      "navLabel": "回复客户",
+      "title": "在一个收件箱中回复客户",
+      "summary": "在你的网站上放置聊天气泡,让代理根据你自己的笔记回答,然后接管对话,并在客户收件箱中回复。"
+    },
+    "firstOutreachTutorial": {
+      "navLabel": "给联系人列表发消息",
+      "title": "向一份联系人列表发送一条消息",
+      "summary": "把联系人添加到列表中,撰写一封邮件,核对谁会收到,发送它,并检查已发送的内容。"
+    },
+    "firstNewsletterTutorial": {
+      "navLabel": "发送电子报",
+      "title": "发送你的第一份电子报",
+      "summary": "设置发件人和订阅表单,设计一封邮件,测试、发送并查看结果。"
+    },
+    "firstAgentTutorial": {
+      "navLabel": "创建你的第一个代理",
+      "title": "创建你的第一个代理并为它分配工作",
+      "summary": "创建代理,把它添加到频道中,向它提出一个请求,并阅读它的回答。"
+    },
+    "scheduledAgentTutorial": {
+      "navLabel": "为代理排程",
+      "title": "让代理按计划完成一件事",
+      "summary": "让代理在每个工作日早上发布摘要,测试一次,并找到它的运行记录。"
+    },
+    "agentApprovalsTutorial": {
+      "navLabel": "批准代理的工作",
+      "title": "让代理在行动前先询问",
+      "summary": "让代理撰写的邮件只有在你批准后才会发出,并查找你过去的决定。"
+    },
+    "siteAgentsGuide": {
+      "navLabel": "网站代理",
+      "title": "为你的网站添加网站代理",
+      "summary": "为你的网站设置聊天助手,安装其脚本,控制谁可以使用它,并教它各种操作流程。"
+    },
+    "firstInvoiceTutorial": {
+      "navLabel": "发送发票",
+      "title": "发送你的第一张发票并记录其付款",
+      "summary": "设置你的业务,开具并通过电子邮件发送一张发票,款项到账后记录下来。"
+    },
+    "firstBooksTutorial": {
+      "navLabel": "记录现金账",
+      "title": "记录现金账并与银行核对",
+      "summary": "添加一个账户,用一张收据记录两笔交易,然后导入、核对并结束一份银行对账单。"
+    },
+    "connectAiAppTutorial": {
+      "navLabel": "在 Claude 中使用 Nessie",
+      "title": "在 Claude 中使用 Nessie",
+      "summary": "将 Claude 连接到 Nessie,选择它可以做什么,向它询问团队的工作情况,并让它创建一张工单。"
+    },
+    "firstProjectTutorial": {
+      "navLabel": "在看板上规划工作",
+      "title": "在看板上规划工作,并把工单交给代理",
+      "summary": "创建一个项目和一块看板,添加三张工单,移动其中一张,并让代理处理另一张。"
+    },
+    "firstKnowledgeSpaceTutorial": {
+      "navLabel": "共享你的文档",
+      "title": "把你的文档放在团队和代理都能使用的地方",
+      "summary": "创建一个共享空间,添加一个页面和一个文件,让同事和代理加入,然后提出一个问题。"
+    },
+    "firstWorkflowTutorial": {
+      "navLabel": "用工作流实现自动化",
+      "title": "用工作流将日常事务自动化",
+      "summary": "绘制一个两步工作流:读取网页,由代理进行摘要,然后测试并运行它。"
+    },
+    "firstTeamTutorial": {
+      "navLabel": "设置你的团队",
+      "title": "设置你的团队并邀请成员",
+      "summary": "为团队命名,为它设置图片,邀请两位同事,并设置你自己的个人资料。"
+    },
+    "firstChannelTutorial": {
+      "navLabel": "创建频道",
+      "title": "创建频道,交流并通话",
+      "summary": "创建一个频道,添加成员,在话题中回复,发送一条私信,并发起一次通话。"
+    },
+    "modelsAndCostTutorial": {
+      "navLabel": "模型与费用",
+      "title": "选择 AI 模型级别并控制费用",
+      "summary": "比较模型级别,限制昂贵的级别,为代理设置级别,并查看已用量。"
+    },
+    "firstComputerTutorial": {
+      "navLabel": "连接电脑",
+      "title": "连接 Nessie Computer 并让代理使用它",
+      "summary": "在 Mac 或 Windows 电脑上安装 Nessie Computer,让一个代理使用它,并查看代理在那里起草的文件。"
+    },
+    "firstCodingTicketTutorial": {
+      "navLabel": "让代理为工单编写代码",
+      "title": "让代理为一张工单编写代码",
+      "summary": "编写一张工单,让代理在你的电脑上启动编程会话,跟进进展,并审查拉取请求。"
+    },
+    "ownAiModelTutorial": {
+      "navLabel": "运行你自己的 AI 模型",
+      "title": "在你自己电脑上的模型中运行代理",
+      "summary": "在你自己的电脑上用 Ollama 运行一个小模型,为一个代理选择它,并确认答案是由你的电脑生成的。"
     }
   }
 }

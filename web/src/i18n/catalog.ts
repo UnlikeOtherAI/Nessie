@@ -13,22 +13,64 @@
 
 import { use } from 'react'
 
+import type agentApprovalsTutorial from './locales/en-gb/agentApprovalsTutorial.json'
 import type agentAutomations from './locales/en-gb/agentAutomations.json'
 import type agentConversations from './locales/en-gb/agentConversations.json'
 import type agents from './locales/en-gb/agents.json'
 import type agentsGuide from './locales/en-gb/agentsGuide.json'
+import type aiModelsGuide from './locales/en-gb/aiModelsGuide.json'
 import type api from './locales/en-gb/api.json'
 import type billingGuide from './locales/en-gb/billingGuide.json'
 import type boardSourcesGuide from './locales/en-gb/boardSourcesGuide.json'
 import type boardsGuide from './locales/en-gb/boardsGuide.json'
 import type browsers from './locales/en-gb/browsers.json'
 import type browsersGuide from './locales/en-gb/browsersGuide.json'
+import type callsGuide from './locales/en-gb/callsGuide.json'
+import type channelsGuide from './locales/en-gb/channelsGuide.json'
 import type communication from './locales/en-gb/communication.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
+import type connectAiAppTutorial from './locales/en-gb/connectAiAppTutorial.json'
+import type connectionsGuide from './locales/en-gb/connectionsGuide.json'
 import type contact from './locales/en-gb/contact.json'
+import type contactFormsGuide from './locales/en-gb/contactFormsGuide.json'
 import type crm from './locales/en-gb/crm.json'
 import type ctoEngineeringGuide from './locales/en-gb/ctoEngineeringGuide.json'
+import type deepTestGuide from './locales/en-gb/deepTestGuide.json'
+import type deepwaterGuide from './locales/en-gb/deepwaterGuide.json'
+import type desktopAppGuide from './locales/en-gb/desktopAppGuide.json'
+import type emailAddressesGuide from './locales/en-gb/emailAddressesGuide.json'
+import type financeAgents from './locales/en-gb/financeAgents.json'
+import type financeBank from './locales/en-gb/financeBank.json'
+import type financeCash from './locales/en-gb/financeCash.json'
+import type financeCompliance from './locales/en-gb/financeCompliance.json'
+import type financeGuide from './locales/en-gb/financeGuide.json'
+import type financeInvoicing from './locales/en-gb/financeInvoicing.json'
+import type financeLedger from './locales/en-gb/financeLedger.json'
+import type financePayroll from './locales/en-gb/financePayroll.json'
+import type financeSuppliers from './locales/en-gb/financeSuppliers.json'
+import type firstAgentTutorial from './locales/en-gb/firstAgentTutorial.json'
+import type firstBooksTutorial from './locales/en-gb/firstBooksTutorial.json'
+import type firstChannelTutorial from './locales/en-gb/firstChannelTutorial.json'
+import type firstCodingTicketTutorial from './locales/en-gb/firstCodingTicketTutorial.json'
+import type firstComputerTutorial from './locales/en-gb/firstComputerTutorial.json'
+import type firstCustomerTutorial from './locales/en-gb/firstCustomerTutorial.json'
+import type firstInvoiceTutorial from './locales/en-gb/firstInvoiceTutorial.json'
+import type firstKnowledgeSpaceTutorial from './locales/en-gb/firstKnowledgeSpaceTutorial.json'
+import type firstNewsletterTutorial from './locales/en-gb/firstNewsletterTutorial.json'
+import type firstOutreachTutorial from './locales/en-gb/firstOutreachTutorial.json'
+import type firstProjectTutorial from './locales/en-gb/firstProjectTutorial.json'
+import type firstTeamTutorial from './locales/en-gb/firstTeamTutorial.json'
+import type firstWorkflowTutorial from './locales/en-gb/firstWorkflowTutorial.json'
+import type googleWorkspaceGuide from './locales/en-gb/googleWorkspaceGuide.json'
+import type modelsAndCostTutorial from './locales/en-gb/modelsAndCostTutorial.json'
+import type ownAiModelTutorial from './locales/en-gb/ownAiModelTutorial.json'
+import type personalAssistant from './locales/en-gb/personalAssistant.json'
+import type phoneNumbersGuide from './locales/en-gb/phoneNumbersGuide.json'
+import type scheduledAgentTutorial from './locales/en-gb/scheduledAgentTutorial.json'
+import type securityGuide from './locales/en-gb/securityGuide.json'
+import type siteAgentsGuide from './locales/en-gb/siteAgentsGuide.json'
+import type taskSetsGuide from './locales/en-gb/taskSetsGuide.json'
 import type teamFinance from './locales/en-gb/teamFinance.json'
 import type dashboardsGuide from './locales/en-gb/dashboardsGuide.json'
 import type demos from './locales/en-gb/demos.json'
@@ -77,30 +119,74 @@ import type softwareFactoryGuide from './locales/en-gb/softwareFactoryGuide.json
 import type spreadsheets from './locales/en-gb/spreadsheets.json'
 import type support from './locales/en-gb/support.json'
 import type tablesGuide from './locales/en-gb/tablesGuide.json'
+import type teamsGuide from './locales/en-gb/teamsGuide.json'
 import type terms from './locales/en-gb/terms.json'
 import type pageMeta from './locales/en-gb/pageMeta.json'
+import type workflowsGuide from './locales/en-gb/workflowsGuide.json'
 import type yourSettings from './locales/en-gb/yourSettings.json'
 import type usingNessie from './locales/en-gb/usingNessie.json'
 import { useCopyLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
 export type Catalogs = {
+  agentApprovalsTutorial: typeof agentApprovalsTutorial
   agentAutomations: typeof agentAutomations
   agentConversations: typeof agentConversations
   agents: typeof agents
   agentsGuide: typeof agentsGuide
+  aiModelsGuide: typeof aiModelsGuide
   api: typeof api
   billingGuide: typeof billingGuide
   boardSourcesGuide: typeof boardSourcesGuide
   boardsGuide: typeof boardsGuide
   browsers: typeof browsers
   browsersGuide: typeof browsersGuide
+  callsGuide: typeof callsGuide
+  channelsGuide: typeof channelsGuide
   communication: typeof communication
   common: typeof common
   connect: typeof connect
+  connectAiAppTutorial: typeof connectAiAppTutorial
+  connectionsGuide: typeof connectionsGuide
   contact: typeof contact
+  contactFormsGuide: typeof contactFormsGuide
   crm: typeof crm
   ctoEngineeringGuide: typeof ctoEngineeringGuide
+  deepTestGuide: typeof deepTestGuide
+  deepwaterGuide: typeof deepwaterGuide
+  desktopAppGuide: typeof desktopAppGuide
+  emailAddressesGuide: typeof emailAddressesGuide
+  financeAgents: typeof financeAgents
+  financeBank: typeof financeBank
+  financeCash: typeof financeCash
+  financeCompliance: typeof financeCompliance
+  financeGuide: typeof financeGuide
+  financeInvoicing: typeof financeInvoicing
+  financeLedger: typeof financeLedger
+  financePayroll: typeof financePayroll
+  financeSuppliers: typeof financeSuppliers
+  firstAgentTutorial: typeof firstAgentTutorial
+  firstBooksTutorial: typeof firstBooksTutorial
+  firstChannelTutorial: typeof firstChannelTutorial
+  firstCodingTicketTutorial: typeof firstCodingTicketTutorial
+  firstComputerTutorial: typeof firstComputerTutorial
+  firstCustomerTutorial: typeof firstCustomerTutorial
+  firstInvoiceTutorial: typeof firstInvoiceTutorial
+  firstKnowledgeSpaceTutorial: typeof firstKnowledgeSpaceTutorial
+  firstNewsletterTutorial: typeof firstNewsletterTutorial
+  firstOutreachTutorial: typeof firstOutreachTutorial
+  firstProjectTutorial: typeof firstProjectTutorial
+  firstTeamTutorial: typeof firstTeamTutorial
+  firstWorkflowTutorial: typeof firstWorkflowTutorial
+  googleWorkspaceGuide: typeof googleWorkspaceGuide
+  modelsAndCostTutorial: typeof modelsAndCostTutorial
+  ownAiModelTutorial: typeof ownAiModelTutorial
+  personalAssistant: typeof personalAssistant
+  phoneNumbersGuide: typeof phoneNumbersGuide
+  scheduledAgentTutorial: typeof scheduledAgentTutorial
+  securityGuide: typeof securityGuide
+  siteAgentsGuide: typeof siteAgentsGuide
+  taskSetsGuide: typeof taskSetsGuide
   teamFinance: typeof teamFinance
   dashboardsGuide: typeof dashboardsGuide
   demos: typeof demos
@@ -150,7 +236,9 @@ export type Catalogs = {
   spreadsheets: typeof spreadsheets
   support: typeof support
   tablesGuide: typeof tablesGuide
+  teamsGuide: typeof teamsGuide
   terms: typeof terms
+  workflowsGuide: typeof workflowsGuide
   yourSettings: typeof yourSettings
   usingNessie: typeof usingNessie
 }

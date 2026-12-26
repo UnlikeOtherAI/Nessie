@@ -5,7 +5,7 @@
   "macos": {
     "intelCli": "An líne ordaithe ón gcód foinseach",
     "heading": "macOS",
-    "body": "Teastaíonn Apple silicon agus macOS 15 nó níos nuaí. Oscail an DMG, tarraing Nessie Computer chuig Applications agus oscail é. Ceadaigh an tseirbhís chúnta sa chúlra i Socruithe an Chórais nuair a iarrtar ort."
+    "body": "Teastaíonn silicon Apple agus macOS 15 nó níos déanaí. Oscail an DMG, tarraing Nessie Computer go dtí Feidhmchláir, ansin oscail é. Ceadaigh a chúntóir cúlra sna Socruithe Córais nuair a iarrtar. Ní thacaíonn an aip le Mac Intel. Ar Mac Intel le macOS 12 nó níos déanaí, is féidir leat an líne ordaithe a thógáil ón mbunchód leis an nasc thíos; caithfidh obair a theastaíonn meaisín fíorúil gaiscíoch a rith ar ríomhaire eile."
   },
   "windows": {
     "heading": "Nessie Computer do Windows",
@@ -27,7 +27,7 @@
       "Cuir an cód isteach agus roghnaigh <strong>Continue</strong>. Seiceáil ainm an ríomhaire agus an fhoireann roghnaithe, ansin roghnaigh <strong>Connect</strong>. Oibríonn an cód uair amháin agus téann sé in éag tar éis deich nóiméad. Má théann sé in éag, roghnaigh <strong>Get a new code</strong> in Nessie Computer.",
       "Coinnigh Nessie Computer oscailte agus an meaisín múscailte fad a thástálann Nessie an ceangal. Nuair a fheiceann tú <strong>Computer connected</strong>, déan athbhreithniú ar na fillteáin agus na cláir a thaispeántar."
     ],
-    "desktop": "In Nessie Desktop ar Windows nó Linux, má thairgeann an cluaisín suiteála <strong>Connect this computer</strong>, roghnaigh é chun an meaisín atá á úsáid agat a cheangal."
+    "desktop": "I Nessie Desktop ar Windows, mura dtairgeann cluaisín na suiteála <strong>Connect this computer</strong>, roghnaigh é chun an meaisín a úsáideann tú a nascadh."
   },
   "startupHeading": "Tosú, stádas agus nuashonruithe",
   "reconnect": {
@@ -51,11 +51,34 @@
       {
         "term": "Fadhb",
         "meaning": "Oscail Nessie Computer ar an meaisín lena mbaineann agus léigh an teachtaireacht don fhoireann sin. Má theip ar athrú socruithe áitiúla, úsáid <strong>Try again</strong> nuair a iarrtar ort."
+      },
+      {
+        "term": "Ag críochnú",
+        "meaning": "Tá an obair atá aige á críochnú aige agus ní ghlacann sé obair nua."
+      },
+      {
+        "term": "Gan críochnú",
+        "meaning": "Níor chuir Nessie Computer ar an ríomhaire seo teagmháil riamh ó cuireadh leis é. Coinnigh an aip oscailte ansin; nuashonraíonn an leathanach seo é féin."
       }
     ],
     "after": [
       "Má chuireann tú foireann atá ceangailte cheana leis, osclaíonn Nessie Computer an ceangal atá ann agus coinníonn sé a cheadanna. Má chealaíonn tú péireáil agus tú as líne, is féidir leat an dialóg a dhúnadh. Críochnaíonn cealú nuair a fhilleann an ceangal."
     ]
   },
-  "startup": "Ar Mac agus Windows, úsáid <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong> más mian leat go dtosódh sé agus tú ag síniú isteach. Atosaíonn <strong>Restart a team if it stops</strong> ceangal a cuireadh isteach air. Fanann foireann a chuireann tú ar sos ar sos go dtí go n-atosóidh tú í."
+  "startup": "Ar Mac agus Windows, úsáid <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong> más mian leat go dtosódh sé agus tú ag síniú isteach. Atosaíonn <strong>Restart a team if it stops</strong> ceangal a cuireadh isteach air. Fanann foireann a chuireann tú ar sos ar sos go dtí go n-atosóidh tú í.",
+  "share": {
+    "title": "Roinn ríomhaire agus tú ag nascadh é",
+    "text": [
+      "Tar éis <strong>Computer connected</strong>, roghnaigh <strong>Lean ar aghaidh</strong>. Fiafraíonn an chéad chéim eile an roinnfidh tú an ríomhaire le do fhoireann. Ní féidir ach leatsa é a úsáid go fóill."
+    ],
+    "steps": [
+      "Chun ligean don fhoireann ar fad é a úsáid, cas air <strong>Gach duine i</strong> agus ansin ainm d’fhoirne.",
+      "Nó, faoi <strong>Nó ainmnigh daoine</strong>, cuir leis na daoine ba cheart é a úsáid. Faigheann gach duine acu <strong>Is féidir leo úsáid</strong>.",
+      "Roghnaigh <strong>Sábháil agus roghnaigh gníomhairí</strong>. Sábhálann Nessie an roinnt agus osclaíonn sé cluaisín <strong>Gníomhairí</strong> an ríomhaire, áit a roghnaíonn tú cé na gníomhairí a fhéadfaidh é a úsáid.",
+      "Chun é a choinneáil duit féin, roghnaigh <strong>Mise amháin go fóill</strong>. Osclaíonn leathanach an ríomhaire."
+    ],
+    "after": [
+      "Is féidir leat é seo a athrú ar ball ar chluaisín <strong>Daoine</strong> an ríomhaire. Mura féidir an roinnt a shábháil, deir an chéim sin é, agus is féidir leat triail eile a bhaint as nó é a roinnt ó shin ó leathanach an ríomhaire."
+    ]
+  }
 }

@@ -1,0 +1,72 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du planerar ett kafés vårmeny på en tavla: ett projekt, en tavla, tre ärenden och ett av ärendena utfört av en agent."
+    ],
+    "items": [
+      "Du behöver vara organisationsägare eller administratör (se <roles>Behörighetsnivåer</roles>), eftersom bara de kan ge en agent verktygen för ärenden och regeln som startar den.",
+      "Du behöver en privat agent som du äger, med en modell vald. Se <firstAgent>Skapa din första agent</firstAgent> och, för skillnaden mellan privat och delad, <sharing>Vem som kan använda den och vem som kan ändra den</sharing>."
+    ]
+  },
+  "project": {
+    "title": "1. Skapa projektet och dess tavla",
+    "steps": [
+      "Under <strong>Projekt</strong> väljer du <strong>Nytt projekt</strong>. Dialogrutan <strong>Skapa ett projekt</strong> öppnas.",
+      "Skriv <strong>Vårmenyn</strong> under <strong>Namn</strong> och välj <strong>Skapa projekt</strong>. Projektet öppnas med en tavla redan på plats, <strong>Huvudtavla</strong>.",
+      "I listan <strong>Projekt</strong>, under <strong>Vårmenyn</strong>, väljer du <strong>Ny tavla</strong>, plusknappen bredvid <strong>Tavlor</strong>. Dialogrutan <strong>Ny tavla</strong> öppnas.",
+      "Skriv <strong>Menylansering</strong> under <strong>Namn</strong>, behåll <strong>Börja med standardkolumnerna</strong> och välj <strong>Skapa tavla</strong>. Den nya tavlan öppnas med kolumnerna <strong>Att göra</strong>, <strong>Pågår</strong>, <strong>Granskning</strong> och <strong>Klar</strong>."
+    ]
+  },
+  "tickets": {
+    "title": "2. Lägg till tre ärenden och flytta ett",
+    "steps": [
+      "På <strong>Menylansering</strong> väljer du <strong>Ny uppgift</strong>, skriver <strong>Föreslå tre vårrätter</strong> under <strong>Titel</strong> och väljer <strong>Skapa uppgift</strong>. Ärendet visas i <strong>Att göra</strong>.",
+      "Lägg till två till på samma sätt, med titlarna <strong>Prissätt de nya rätterna</strong> och <strong>Skriv ut menykorten</strong>. <strong>Att göra</strong> innehåller nu tre kort.",
+      "Dra kortet <strong>Prissätt de nya rätterna</strong> till <strong>Pågår</strong>. Det stannar där, och dess status är nu den för den kolumnen."
+    ],
+    "after": [
+      "Se <columns>Kolumner</columns> för vad en kolumn står för."
+    ]
+  },
+  "agent": {
+    "title": "3. Ställ in agenten så att den arbetar med ärenden",
+    "text": [
+      "En agent startar inte på ett ärende förrän den har verktygen för att använda det och en regel som säger att den ska starta."
+    ],
+    "steps": [
+      "Öppna <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Mina</strong>, välj din agent och sedan <strong>Avancerat</strong> → <strong>Åtkomst</strong>. Under <strong>Verktyg och appar</strong>, i <strong>Projekt och ärenden</strong>, slår du på <strong>Läs ärende</strong>, <strong>Kommentera ärende</strong> och <strong>Flytta ärende</strong>. Varje reglage sparas när du trycker på det.",
+      "Välj fliken <strong>Utlösare</strong> och sedan <strong>Lägg till en utlösare själv</strong>. Skriv <strong>Spring menu tickets</strong> som <strong>Utlösarens namn</strong> och välj utlösartypen <strong>Ärendeändring</strong>. Formuläret visar inställningarna för ärendet.",
+      "Välj <strong>Vårmenyn</strong> under <strong>Arbetsprojekt</strong> och <strong>Menylansering</strong> under <strong>Tavla</strong>. Skriv i <strong>Arbetsflödesinstruktioner</strong>: <em>Läs ärendet. Lägg till en kommentar med tre idéer till vårrätter, en rad vardera. Flytta sedan ärendet till Granskning.</em> Välj <strong>Skapa utlösare</strong>. Utlösaren visas på fliken <strong>Utlösare</strong>."
+    ]
+  },
+  "handover": {
+    "title": "4. Lämna över ärendet till agenten",
+    "steps": [
+      "Gå tillbaka till <strong>Projekt</strong> → <strong>Vårmenyn</strong> → <strong>Menylansering</strong> och öppna <strong>Föreslå tre vårrätter</strong>. Under <strong>Tilldelad</strong> väljer du din agent. Valet sparas direkt och startar arbetet.",
+      "I samma ärende väljer du <strong>Öppna arbetstråden</strong>. Du ser agenten arbeta, och den lägger ut sina framsteg där."
+    ],
+    "after": [
+      "Ett kort <strong>Arbete påbörjat</strong> visas också i din konversation med agenten, under <strong>Pågående</strong>. Se <started>När en agent startar på ditt ärende</started>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Ärendet har en ny kommentar med tre rättsförslag, och dess kort ligger i <strong>Granskning</strong>. Om det inte gör det:"
+    ],
+    "items": [
+      "Ärendet säger <strong>Ingen utlösare har konfigurerats för den här tilldelningen.</strong> Regeln saknas, eller så nämner den en annan tavla. Kontrollera <strong>Arbetsprojekt</strong> och <strong>Tavla</strong> på utlösaren och välj sedan agenten under <strong>Tilldelad</strong> igen. Se <trigger>Starta arbete från ett ärende</trigger>.",
+      "Agenten kördes men lade inte till någon kommentar eller flyttade inte kortet. Kontrollera de tre verktygsreglagen i steg 3; se <access>Välj vad den får använda</access>."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<trigger>Starta arbete från ett ärende</trigger>: starta arbetet när ett ärende går in i en kolumn, och välj vad som avslutar det.",
+      "<projectCreate>Skapa ett projekt</projectCreate>: synlighet, medlemmar och inställningar.",
+      "<knowledge>Lägg dina dokument där teamet och agenterna kan använda dem</knowledge>.",
+      "<coding>Låt en agent skriva kod för ett ärende</coding>."
+    ]
+  }
+}

@@ -160,7 +160,7 @@
     "writes": {
       "heading": "Téann scríobh chuig cóip, agus ní ardaíonn ach duine iad",
       "draft": "Ní scríobhann gníomhaire chuig do chomhaid riamh. Cruthaíonn <code>file.write</code> crann teoranta cóip-ar-scríobh faoi eolaire stáit féin Nessie Computer, eochraithe leis an rith, agus léann liostaí agus léamha níos déanaí don rith sin an dréacht. Úsáideann obair aoi, lena n-áirítear seisiúin chódaithe, an spás scríbhneoireachta céanna cóip-ar-scríobh.",
-      "promote": "Is oibríocht amháin é dréacht a chur i bhfeidhm ar an spás oibre fíor — <code>workspace.promote</code> — agus is é an t-aon scríobh óstach sa chóras é. Níl scéimre ar bith ann don mhúnla: ní féidir le gníomhaire, cúntóir ná cosán a sholáthraíonn an glaoiteoir dréacht a iompú ina scríobh óstach. In ionad sin, osclaíonn duine <strong>Do dhréachtaí athbhreithnithe</strong>, brúann sé <strong>Athbhreithnigh an chur i bhfeidhm</strong>, agus deimhníonn sé lena phasfhocal reatha. Ansin seiceálann an freastalaí arís an díleá athbhreithnithe admhaithe, díleá an mhanifeasta, an rith bunaidh, an t-úsáideoir agus an gníomhaire, an athbhreithniú údaraithe, an deontas oibríochta agus an beartas áitiúil gníomhach sula gcruthaíonn sé an t-ordú. Ar an meaisín, atógann Nessie Computer an manifeasta é féin agus diúltaíonn sé díleá a athraigh — ionas nach dtiocfaidh athrú a rinneadh tar éis an athbhreithnithe isteach ar cheadú an athbhreithnithe.",
+      "promote": "Is oibríocht amháin é dréacht a chur i bhfeidhm ar an spás oibre iarbhír — <code>workspace.promote</code> — agus is é an t-aon scríobh ar an ríomhaire féin sa chóras. Níl sceama ar bith aige a bhaineann le samhail: ní féidir le gníomhaire, le cúntóir ná le cosán a sholáthraíonn an glaoiteoir dréacht a iompú ina scríobh ar an ríomhaire. Ina ionad sin, osclaíonn duine <strong>Do dhréacht athbhreithnithe</strong>, brúnn sé <strong>Athbhreithnigh agus cuir i bhfeidhm</strong> agus deimhníonn sé lena phasfhocal reatha. Ansin seiceálann an freastalaí arís an digest athbhreithnithe admhaithe, digest an léirlíne, an rith bunaidh, an t-úsáideoir agus an gníomhaire, athbhreithniú an údaraithe, an deontas oibríochta agus an beartas áitiúil gníomhach sula gcruthaíonn sé an t-ordú. Ar an ríomhaire, atógann Nessie Computer an léirlíne é féin agus diúltaíonn sé do dhigest a athraigh, mar sin ní fhéadfaidh eagarthóireacht a rinneadh tar éis an athbhreithnithe teacht isteach faoi cheadú an athbhreithnithe.",
       "apply": "Tá an cur i bhfeidhm féin bunaithe ar thuairisceoirí agus dialann. Glacann an cúnamh dúchasach an fhréamh spás oibre agus an dréacht mar thuairisceoirí eolaire atá oscailte cheana, gan iad a fháil mar chosáin riamh; bailíonn sé gach comhpháirt le hoibríochtaí gan leanúint, diúltaíonn sé do nascanna siombalacha, nascanna crua, comhaid speisialta agus trasnuithe mount, agus coinníonn sé dialann uile-nó-aisghabháil ionas go gcríochnaíonn cliseadh an manifeasta bailithe nó go gcuirtear an bunú ar ais sula ritheann rud ar bith eile."
     },
     "guest": {
@@ -179,7 +179,7 @@
       "heading": "Cad a dheonaíonn oibritheoir, agus conas a thógann siad ar ais é",
       "exact": "Ní lasc amháin é cead úsáid ríomhaire. Is féidir le gníomhaire oibríocht a iarraidh ach amháin nuair a bhíonn deontas aige don ríomhaire <em>beacht</em> agus don oibríocht <em>bheacht</em>, <em>agus</em> ceadaíonn beartas loighciúil coitianta na huirlise é, <em>agus</em> meaitseálann scóip an rith, <em>agus</em> ceadaíonn beartas áitiúil an mheaisín é. Ní údaraíonn deonú oibríochta do ríomhaire amháin aon rud ar cheann eile, agus ní shroicheann rud ar bith níos faide ná mar a cheadaíonn úinéir an mheaisín air.",
       "immediate": "Tagann rochtain gníomhaire agus roinnt i bhfeidhm láithreach ar an leathanach féin, gan leanúint ceadaithe, gan spreagadh pasfhocail nó céim fíordheimhnithe nua. Ar chluaisín <strong>Gníomhairí</strong> an ríomhaire, casann bainisteoir rochtain gníomhaire chuig an meaisín ar nó as go díreach; ar <strong>Daoine</strong> tugann siad Is féidir leo úsáid nó Riarthóir do dhuine, nó leathnaíonn siad úsáid go tionscadal nó go gach duine san fhoireann reatha, ar an mbealach céanna. I do chomhrá cúntóra pearsanta féin — ann amháin, ní riamh i gcainéal comhroinnte, i bpost sceidealta nó i rith gníomhaire eile — is féidir leis an gcúntóir athrú rochtana gníomhaire nó sannta a ullmhú ina ionad, rud a phostálann cárta deimhnithe sa chomhrá sin; ní athraíonn rud ar bith go dtí go brúann tú Ceadaigh rochtain air, agus ní deimhniú é téacs comhrá riamh.",
-      "password": "Teastaíonn athiontráil do phasfhocail reatha ó dhá athrú fós ag an nóiméad na deimhnithe: sannadh a ullmhaíonn cúntóir a thugann an meaisín do dhuine, seachas do ghníomhaire; agus beartas seasta a ligeann do chomhghleacaithe orduithe a thosú air mar a úinéir, an beartas oibre ticéad gan mhaoirsiú. Ní iarrtar aon cheann de sin ar dhíchnascadh nó ar bhaint meaisín d’aon ghnó, mar ní chóir go mbeadh lasc marfach níos deacra a bhaint amach ná an rud a stopann sé. Tarraingíonn athbhreithniú an ardaithe cuid de i gcónaí. Taifeadann an rian iniúchta an duine gníomhach agus ranníocaíocht an chúntóra ar leithligh.",
+      "password": "Teastaíonn uait fós do phasfhocal reatha a iontráil arís ag an nóiméad deimhnithe i ndá athrú: sanntú a ullmhaíonn cúntóir a thugann an meaisín do dhuine, seachas do ghníomhaire, agus ardú céime dréacht athbhreithnithe. Ní iarrann díchur nó bhaint meaisín ceachtar acu d’aon ghnó, mar ní chóir go mbeadh cnaipe stad níos deacra a bhaint amach ná an rud a stopann sé. Taifeadann an rian iniúchta an duine gníomhach agus páirt an chúntóra ar leith.",
       "states": "Bogann ríomhaire trí thacar beag, follasach de stáit:",
       "lifecycle": "Oscail <strong>Turn off or remove</strong> ar leathanach an ríomhaire. Úsáid <strong>Turn off for now</strong> chun obair nua a stopadh agus <strong>Turn on</strong> chun atosú. Cuireann <strong>Disconnect</strong> deireadh leis an bpéireáil. Baineann <strong>Remove from Nessie</strong> an ríomhaire den liosta freisin. Má chuir tú ar sos é ar an ríomhaire, atosaigh ansin é."
     }
@@ -258,6 +258,46 @@
       "Oscail sraith le haghaidh <strong>Overview</strong>, stádas ceangail an ríomhaire agus cad is féidir leis a dhéanamh. Úsáid <strong>Sessions</strong> sa cheanntásc chun seisiúin trasna do ríomhairí a aimsiú.",
       "Maidir le ríomhairí tionscadail, oscail <strong>Settings</strong> › <strong>Computers</strong> an tionscadail sin. Má theastaíonn do chead ó athrú fillteáin áitiúil, úsáid <strong>Review edits</strong> os cionn an liosta.",
       "Ciallaíonn <strong>Online</strong> go bhfuil an meaisín ceangailte. Seiceáil <strong>People</strong> agus <strong>Agents</strong> ar leathanach an ríomhaire le haghaidh rochtana. Má tá an meaisín <strong>Offline</strong> nó <strong>Turned off</strong>, lean <recovery>Athchuir ríomhaire ar líne</recovery>."
+    ]
+  },
+  "overview": {
+    "title": "Seiceáil agus athainmnigh ríomhaire",
+    "text": [
+      "Tá leathanach dá chuid féin ag gach ríomhaire, leis na cluaisíní <strong>Forbhreathnú</strong>, <strong>Gníomhairí</strong>, <strong>Daoine</strong>, <strong>Sessions</strong> agus <strong>Gníomhaíocht</strong>, agus <strong>Sync</strong> nuair a fheiceann tú sioncronú doiciméad. Taispeánann barr an leathanaigh an bhfuil sé ar líne, a chóras oibriúcháin, cathain a chonacthas ar dtús é agus conas is féidir leat é a úsáid."
+    ],
+    "steps": [
+      "Oscail an ríomhaire ó <strong>Computers</strong>.",
+      "Chun é a athainmniú, brúigh an t-ainm ag barr an leathanaigh, clóscríobh an t-ainm nua agus deimhnigh. Ní féidir ach le riarthóirí an ríomhaire é a athainmniú.",
+      "Léigh <strong>Right now</strong> ar chluaisín an <strong>Forbhreathnú</strong>: stádas an ríomhaire agus cé mhéad seisiún atá ag rith. Osclaíonn <strong>See sessions</strong> iad.",
+      "Léigh <strong>Set in Nessie</strong> chun an t-ainm, <strong>Gníomhairí ar féidir leo é a úsáid</strong> agus <strong>Cé is féidir leo é a úsáid</strong> a fheiceáil. Is féidir le riarthóirí iad a athrú le <strong>Choose agents</strong> agus <strong>Change</strong>.",
+      "Léigh an chuid faoin teideal <strong>Set on</strong> agus ainm an ríomhaire chun an méid a ceadaíodh ar an meaisín féin a fheiceáil: <strong>Fillteáin a bhfuil cead ag gníomhairí iad a léamh</strong>, <strong>Cláir a bhfuil cead ag gníomhairí iad a rith (uirlisí líne ordaithe)</strong>, <strong>Aipeanna a bhfuil cead ag gníomhairí iad a úsáid</strong> agus <strong>AI a rithfidh ar an ríomhaire seo</strong>. Athraíonn tú iad seo in Nessie Computer ar an meaisín sin, ní in Nessie, agus ní fheiceann ach riarthóirí an ríomhaire na liostaí."
+    ],
+    "after": [
+      "In Nessie Desktop, tairgeann an ríomhaire a bhfuil tú ag úsáid <strong>Tosaigh nó stop Nessie Computer ar an ngléas seo</strong> freisin."
+    ]
+  },
+  "activity": {
+    "title": "Féach cad a rinne ríomhaire",
+    "steps": [
+      "Oscail an ríomhaire agus roghnaigh <strong>Gníomhaíocht</strong>.",
+      "Faoi <strong>Ag fanacht le do cheadú</strong>, roghnaigh <strong>Athbhreithnigh eagarthóireachtaí</strong> chun athruithe a rinne gníomhaire ar chóip de cheann de do fhillteáin a fheiceáil. Fanann do chomhaid iarbhír mar atá siad go dtí go gceadaíonn tú iad.",
+      "Faoi <strong>Le déanaí</strong>, a fheiceann riarthóirí an ríomhaire, léigh cad a rith: <strong>Brabhsálaí i do Chrome</strong>, <strong>Seisiún códaithe</strong> nó <strong>Obair i gcóipeanna fillteán</strong>, agus an bhfuil sé ag tosú, ag rith, críochnaithe, ag teip, cailleadh a nasc nó an gá breathnú air.",
+      "Roghnaigh <strong>Oscail an comhrá</strong> chun a fheiceáil cá iarradh an obair."
+    ]
+  },
+  "localApps": {
+    "title": "Úsáid aipeanna áitiúla ar ríomhaire",
+    "text": [
+      "Is clár eile iad aipeanna áitiúla ar an ríomhaire a thairgeann uirlisí do ghníomhairí, mar Kelpie, T3 Code agus freastalaithe uirlisí a bhfuil socrú déanta acu cheana do Claude Code nó Codex, a rithfidh ar an meaisín féin. Ar fhoireann nuanascaithe, bíonn gach aip áitiúil a suiteáilte uirthi air go dtí go gcasann duine éigin as í. Coinníonn foireann a nasctar níos luaithe an méid a ainmnigh a húinéir amháin. Tairgeann ríomhaire ocht n-aip ar a mhéad."
+    ],
+    "steps": [
+      "In Nessie Computer ar an meaisín, oscail <strong>Rochtain</strong> › <strong>Local apps</strong> agus cas as aon rud nach bhfuil gníomhairí ag teastáil uathu a úsáid.",
+      "In Nessie, feiceann riarthóirí ar <strong>Forbhreathnú</strong> an ríomhaire cé na haipeanna áitiúla atá ar fáil agus cé nach bhfuil suiteáilte nó a theip orthu tosú.",
+      "I gcomhrá, roghnaigh <strong>Rith ar ríomhaire</strong>. Roghnaigh <strong>Gníomhaire</strong>, socraigh <strong>Cad is féidir leis a dhéanamh</strong> go <strong>Aipeanna áitiúla ar an ríomhaire seo</strong>, roghnaigh <strong>Ríomhaire</strong>, scríobh <strong>Treoir</strong> agus roghnaigh <strong>Tosaigh rith ríomhaire</strong>.",
+      "Agus an gníomhaire ag na haipeanna áitiúla, taispeánann bosca na teachtaireachta ainm an ríomhaire agus an t-am a chríochnaíonn siad. Roghnaigh <strong>Críochnaigh</strong> chun stop a chur níos luaithe."
+    ],
+    "after": [
+      "Coinníonn an gníomhaire na haipeanna áitiúla do do theachtaireachtaí níos déanaí sa chomhrá sin. Stopann sé sin nuair a roghnaíonn tú <strong>Críochnaigh</strong>, tar éis dhá uair an chloig gan úsáid nó dhá uair dhéag san iomlán, nó nuair a casadh as an ríomhaire nó a bhaintear do rochtain. Ní fheiceann ach an duine a thosaigh é <strong>Críochnaigh</strong>. Fanann socruithe an chláir ar an ríomhaire, agus ní fhaigheann Nessie ach ainm na haipe."
     ]
   }
 }

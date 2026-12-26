@@ -1,0 +1,202 @@
+{
+  "intro": "Brug denne side til at se, hvordan personer og programmer kommer ind i din Nessie, opbevare hemmelige nøgler, afslutte en session, du ikke genkender, og kontrollere, hvad der er gjort i et team.",
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "Åbn <strong>Admin</strong> → <strong>Sikkerhed</strong>.",
+      "Til dine egne nøgler, programmer og sessioner, åbn kontomenuen → <strong>Dine indstillinger</strong> → <strong>Sikkerhed</strong>."
+    ],
+    "after": [
+      "Alle ser <strong>Adgangsnøgler</strong>, <strong>Nessie MCP</strong> og <strong>Aktive sessioner</strong>. <strong>Single sign-on</strong>, <strong>Revisionslog</strong> og <strong>Dokumentdeling</strong> er for personer, der administrerer organisationen."
+    ]
+  },
+  "signIn": {
+    "title": "Sådan virker login",
+    "text": [
+      "Når din Nessie lader personer logge ind via UnlikeOtherAI, styrer den tjeneste din adgangskode og tofaktorbekræftelse, og det er der, du ændrer dem. En installation uden den beholder sine egne konti, med adgangskoder, som Nessie opbevarer.",
+      "Nessie kan bede om en kode fra din autentificeringsapp, når du viser en gemt nøgle. Se <showKey>Vis eller kopiér en nøgle</showKey>. Hvis du ikke kan logge ind, se <problems>Problemer med login</problems>."
+    ]
+  },
+  "sso": {
+    "title": "Kontrollér single sign-on",
+    "text": [
+      "Ejere og administratorer kan se, om din organisation lader personer logge ind via sin egen identitetsudbyder. Forbindelsen opsættes og ændres i UnlikeOtherAI, ikke i Nessie."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Sikkerhed</strong> → <strong>Single sign-on</strong>.",
+      "Læs tilstanden for hver forbindelse under <strong>Identitetsudbydere</strong>, og reglen under <strong>Påkrævet login</strong>.",
+      "For at ændre en af dem trykker organisationens UnlikeOtherAI-ejer på <strong>Administrér i UnlikeOtherAI</strong>."
+    ],
+    "after": [
+      "Påkrævet login er en af tre regler: personer kan stadig bruge andre tilladte metoder, personer med et verificeret organisations-e-maildomæne skal bruge single sign-on, eller alle i organisationen skal. En installation, der ikke bruger UnlikeOtherAI, har ingen organisations-single sign-on."
+    ]
+  },
+  "sessions": {
+    "title": "Log en enhed ud",
+    "steps": [
+      "Åbn <strong>Sikkerhed</strong>, og vælg <strong>Aktive sessioner</strong>. Den viser de enheder, der er logget ind på din konto, og hvornår hver var aktiv sidst.",
+      "Find en enhed, du ikke bruger eller genkender, og tryk på <strong>Log ud</strong>.",
+      "Bekræft <strong>Log denne enhed ud?</strong> Den enhed logges ud med det samme."
+    ],
+    "after": [
+      "Den enhed, du bruger, er markeret <strong>Denne enhed</strong>. For at logge ud af den, brug <strong>Log ud</strong> i kontomenuen."
+    ]
+  },
+  "password": {
+    "title": "Skift din adgangskode",
+    "text": [
+      "Dette gælder for installationer, der beholder egne konti. Hvis din logger dig ind via en identitetsudbyder, skift adgangskoden hos den udbyder."
+    ],
+    "steps": [
+      "Åbn <strong>Sikkerhed</strong> → <strong>Aktive sessioner</strong>, og find <strong>Adgangskode</strong>.",
+      "Indtast din <strong>Nuværende adgangskode</strong>, derefter en <strong>Ny adgangskode</strong> på mindst 8 tegn, og igen under <strong>Bekræft ny adgangskode</strong>.",
+      "Tryk på <strong>Skift adgangskode</strong>."
+    ]
+  },
+  "keys": {
+    "title": "Tilføj en nøgle",
+    "text": [
+      "En adgangsnøgle er en gemt hemmelighed, fx et token til en tjeneste, som agenter kan bruge uden, at du indsætter den i en samtale."
+    ],
+    "steps": [
+      "Åbn <strong>Sikkerhed</strong> → <strong>Adgangsnøgler</strong>, og tryk på <strong>Tilføj en nøgle</strong>.",
+      "Indtast en <strong>Hemmelig nøgle</strong>, hemmelighedens navn: store bogstaver, tal og understregninger, og begyndende med et bogstav. Indtast derefter dens <strong>Værdi</strong>.",
+      "Hvis det hjælper, tilføj et <strong>Brugernavn</strong>, en <strong>Webadresse</strong> og en <strong>Note</strong>.",
+      "Under <strong>Tilgængelig for</strong> vælg <strong>Kun mig</strong>, <strong>Et projekt</strong>, <strong>Dette team</strong> eller <strong>Hele organisationen</strong>.",
+      "Tryk på <strong>Gem hemmelighed</strong>."
+    ],
+    "after": [
+      "Kun en organisationsejer eller administrator kan gemme en nøgle til et projekt, et team eller organisationen. Andres nøgler gemmes som deres egne.",
+      "For at vise, kopiere eller redigere en nøgle, se <showKey>Vis eller kopiér en nøgle</showKey> og <editKey>Redigér en nøgle</editKey>."
+    ]
+  },
+  "precedence": {
+    "title": "Find ud af, hvilken nøgle der bruges",
+    "text": [
+      "Den samme hemmelige nøgle kan gemmes på mere end ét niveau. Rækkefølgen er organisation, team, projekt og derefter din egen. Den mest specifikke vinder.",
+      "For at stoppe det slår en ejer eller administrator <strong>Forhindr overskrivning</strong> til, når en delt nøgle gemmes. Den bredere nøgle vinder så, og en ny nøgle med samme navn kan ikke tilføjes under den."
+    ],
+    "items": [
+      "<strong>Hvor den kommer fra</strong> viser <strong>Effektiv</strong> for nøglen i brug og <strong>Låst</strong> for en, der forhindrer overskrivning.",
+      "En nedtonet nøgle er ikke den, der bruges. Kolonnen siger, hvad der overskriver eller låser den."
+    ]
+  },
+  "revoke": {
+    "title": "Tilbagekald en nøgle",
+    "steps": [
+      "Find nøglen under <strong>Adgangsnøgler</strong>, og tryk på <strong>Tilbagekald</strong>.",
+      "Bekræft <strong>Tilbagekald denne nøgle?</strong> med <strong>Tilbagekald hemmelighed</strong>. Nøglen holder op med at virke alle steder, hvor den blev brugt."
+    ],
+    "after": [
+      "Du kan tilbagekalde dine egne nøgler. Organisationsejere og administratorer kan tilbagekalde delte. Slå <strong>Vis tilbagekaldte</strong> til for at se tilbagekaldte og udløbne nøgler."
+    ]
+  },
+  "programs": {
+    "title": "Administrér programmer, der er logget ind som dig",
+    "text": [
+      "Et program som ChatGPT, Claude eller en kodeagent kan logge ind som dig via Nessie MCP. Det arbejder med din adgang. Se <connect>Forbind din agent til Nessie</connect>."
+    ],
+    "steps": [
+      "Åbn <strong>Sikkerhed</strong> → <strong>Nessie MCP</strong>.",
+      "Læs <strong>Programmer logget ind som dig</strong>: hvert program, om det er <strong>Aktiv</strong>, <strong>Udløbet</strong> eller <strong>Tilbagekaldt</strong>, og hvornår det udløber.",
+      "Tryk på et program for at se, hvad det kan gøre, hvilke teams og postkasser det kan nå, og hvornår det sidst blev brugt.",
+      "For at afslutte dets adgang, tryk på <strong>Tilbagekald</strong>."
+    ],
+    "after": [
+      "Adgangen gælder til den viste dato, eller indtil den tilbagekaldes, eller til den har været ubrugt i 90 dage.",
+      "For at parre en kommandolinjeagent, tryk på <strong>Par en agent</strong>, indtast <strong>Parringskoden</strong>, som værktøjet viser, læs hvad den vil kunne gøre, og tryk på <strong>Tillad</strong>. Tillad det kun, hvis du lige har kørt værktøjet selv."
+    ]
+  },
+  "codingSessions": {
+    "title": "Lad et program starte kodningssessioner",
+    "text": [
+      "Dette tilbydes for dit eget aktive program, som har tilladelsen <strong>Styr kodningsarbejde</strong>."
+    ],
+    "steps": [
+      "Åbn programmet fra <strong>Programmer logget ind som dig</strong>.",
+      "Under <strong>Start kodningssessioner</strong> vælger du et <strong>T3-miljø</strong> og en <strong>Nessie-agent</strong>.",
+      "Tryk på <strong>Tillad starter</strong>. For at trække det tilbage senere, tryk på <strong>Tilbagekald</strong> i det afsnit."
+    ]
+  },
+  "organisationPrograms": {
+    "title": "Styr parrede programmer for organisationen",
+    "text": [
+      "Organisationsadministratorer ser <strong>Organisationens parrede agenter</strong> på fanen <strong>Nessie MCP</strong> i Admin. Hver post viser, hvem den <strong>Arbejder som</strong>, og den kan tilbagekaldes.",
+      "Hvis du slår <strong>Tillad agentparring</strong> fra, stopper nye programmer med at blive godkendt. Programmer, der allerede er parret, kan heller ikke handle i organisationens teams, mens den er slået fra."
+    ]
+  },
+  "audit": {
+    "title": "Søg i revisionsloggen",
+    "text": [
+      "Ejere og administratorer kan se, hvem der gjorde hvad. Loggen viser det team, du arbejder i, sammen med poster om organisationen som helhed. For at se et andet team skal du skifte til det."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Sikkerhed</strong> → <strong>Revisionslog</strong>.",
+      "Snæver den ind med <strong>Hvem</strong>, <strong>Hvad</strong>, <strong>Hvor</strong>, <strong>Fra</strong> og <strong>Til</strong>, og vælg <strong>Alle</strong>, <strong>Lykkedes</strong>, <strong>Afvist</strong> eller <strong>Mislykkedes</strong>.",
+      "Tryk på en post for at åbne den. <strong>Ryd filtre</strong> viser alt igen."
+    ],
+    "after": [
+      "<strong>Hvem</strong> lister op til de 100 mest aktive personer og programmer."
+    ]
+  },
+  "entry": {
+    "title": "Læs en revisionspost",
+    "items": [
+      "<strong>Hvad der skete</strong>: hvornår, hvem, hvad, resultatet og hvorfor, samt posten, teamet, projektet eller samtalen, det drejer sig om.",
+      "<strong>Detaljer</strong>: alt andet, der er registreret sammen med handlingen.",
+      "<strong>Posten</strong>: handlingskoden, aktøren, anmodningen, IP-adressen, browseren eller appen og postnummeret.",
+      "<strong>Relateret</strong>: andre poster fra den samme person eller for den samme handling."
+    ]
+  },
+  "verify": {
+    "title": "Kontrollér og eksportér revisionsloggen",
+    "steps": [
+      "Tryk på <strong>Verificér integritet</strong>. Den kontrollerer hver post i organisationen mod den foregående.",
+      "Læs resultatet. Der står, at alle poster er verificeret, hvor mange ældre poster der er fra før verificeringen og ikke kan kontrolleres, eller hvor sporet ikke stemmer. Tryk på <strong>Åbn den post</strong> for at se den.",
+      "For at tage en kopi, angiv dine filtre og tryk på <strong>Eksportér</strong>. Du får en CSV-fil med alle matchende poster, eller alle, hvis der ikke er sat et filter."
+    ],
+    "after": [
+      "Et spor, der ikke stemmer, betyder, at en post er ændret, fjernet, tilføjet eller flyttet. Hver eksport registreres selv i loggen."
+    ]
+  },
+  "sharing": {
+    "title": "Styr deling af dokumenter med link",
+    "text": [
+      "Et link lader nogen åbne et dokument uden at logge ind. Det er tilladt, medmindre du slår det fra. For at dele et dokument, se <shareDocument>Del et dokument med et link</shareDocument>."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> → <strong>Sikkerhed</strong> → <strong>Dokumentdeling</strong>.",
+      "For organisationen, slå <strong>Tillad deling med link</strong> til. Teams følger den, medmindre de vælger andet. Slå <strong>Samme for alle teams</strong> til for at forhindre dem i at vælge.",
+      "For det team, du er i, sæt <strong>Tillad deling med link i</strong> det team.",
+      "Gennemgå listen over det, der deles med link. Tryk på <strong>Stop deling</strong> for at afslutte et link for alle."
+    ],
+    "after": [
+      "Mens deling er slået fra, åbner eksisterende links ikke."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Session",
+        "meaning": "En enhed eller browser, der er logget ind."
+      },
+      {
+        "term": "Adgangsnøgle",
+        "meaning": "En gemt hemmelighed, som Nessie og dets agenter kan bruge."
+      },
+      {
+        "term": "Nøglenavn",
+        "meaning": "Navnet på en adgangsnøgle, bruges til at afgøre, hvilken der vinder."
+      },
+      {
+        "term": "Parret program",
+        "meaning": "Et program, du har tilladt at arbejde i Nessie som dig."
+      },
+      {
+        "term": "Afvist",
+        "meaning": "I revisionsloggen: noget blev forsøgt, og det var ikke tilladt."
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie führen ein kleines Zahlungsbuch für das Café Juniper Corner: ein Bankkonto, £240.00 Eingang, £86.40 Ausgang mit Beleg und ein Kontoauszug, der zugeordnet und abgeschlossen ist. Am Ende stimmen Buchsaldo und Banksaldo mit £653.60 überein.",
+      "Dies sind echte Datensätze in den Büchern Ihres Teams. Zum Üben nehmen Sie ein Team, das zum Ausprobieren gedacht ist."
+    ],
+    "items": [
+      "Ein Team, das Finanzen hat. Finanzen wird derzeit mit einer begrenzten Zahl von Teams erprobt.",
+      "Die Rolle <strong>Buchhaltung</strong>. Siehe <access>wer die Bücher verwenden darf</access>.",
+      "Eine Belegdatei für den Einkauf über £86.40: PDF, JPEG oder PNG, bis 10 MiB. Zum Üben reicht jedes deutliche Bild.",
+      "Hat das Team bereits ein Zahlungsbuch, verwenden Sie nur das neue Konto und lassen die anderen unverändert."
+    ]
+  },
+  "record": {
+    "title": "1. Ein Konto anlegen und zwei Buchungen erfassen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Konten</strong>. Erscheinen die Finanzbedingungen, lesen Sie sie, setzen die Häkchen bei den vier Erklärungen und wählen <strong>Akzeptieren & fortfahren</strong>. Wählen Sie <strong>Konto hinzufügen</strong>, tragen <strong>Girokonto</strong> als <strong>Namen</strong> ein, wählen <strong>GBP</strong> als <strong>Währung</strong>, lassen das heutige <strong>Datum</strong> stehen, tragen <strong>500.00</strong> als <strong>Anfangssaldo</strong> ein und wählen <strong>Konto hinzufügen</strong>. Das Konto erscheint mit seinem Saldo.",
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Transaktionen</strong> und wählen Sie <strong>Transaktion buchen</strong>. Wählen Sie unter <strong>Konto</strong> das <strong>Girokonto</strong>, lassen das heutige <strong>Datum</strong> stehen, tragen <strong>Catering-Auftrag</strong> als <strong>Beschreibung</strong> und <strong>240.00</strong> als <strong>Betrag</strong> ein und wählen dann <strong>Transaktion buchen</strong>. Nessie meldet, dass sie im Zahlungsbuch des Teams gespeichert ist.",
+      "Erfassen Sie eine zweite Transaktion auf dieselbe Weise: <strong>Kaffeebohnen</strong>, Betrag <strong>-86.40</strong>. Das Minuszeichen macht sie zum Geldabfluss."
+    ],
+    "after": [
+      "Das Konto enthält nun £653.60."
+    ]
+  },
+  "receipt": {
+    "title": "2. Den Beleg anhängen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong> und wählen Sie <strong>Beleg hinzufügen</strong>. Wählen Sie unter <strong>Originaldatei</strong> die Option <strong>Datei auswählen</strong> und suchen Sie Ihren Beleg aus. Tragen Sie <strong>Kaffeebohnen</strong> als <strong>Beschreibung</strong>, heute als <strong>Datum</strong>, <strong>GBP</strong> und <strong>86.40</strong> ein und wählen dann <strong>Beleg hinzufügen</strong>. Der Beleg wird als <strong>Buchung ausstehend</strong> abgelegt.",
+      "Öffnen Sie den Beleg, wählen Sie <strong>Vorhandene Ausgabe suchen</strong>, markieren den Eintrag <strong>Kaffeebohnen</strong> und wählen <strong>Beleg verknüpfen</strong>. Der Beleg wechselt zu <strong>Erfasst</strong>. Kein Saldo ändert sich."
+    ]
+  },
+  "importStatement": {
+    "title": "3. Den Kontoauszug importieren",
+    "text": [
+      "Normalerweise laden Sie diese Datei bei Ihrer Bank herunter. Für das Lernprogramm verwenden Sie die beiden Zeilen unten und ersetzen <code>YYYY-MM-DD</code> durch das heutige Datum."
+    ],
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> und wählen Sie <strong>Kontoauszug importieren</strong>. Wählen Sie <strong>Girokonto</strong>, tragen Sie heute als <strong>Stichtag des Auszugs</strong> und <strong>653.60</strong> als <strong>Endsaldo laut Bank</strong> ein. Wählen Sie <strong>Stattdessen CSV-Text einfügen</strong>, fügen die Zeilen in den <strong>CSV-Text</strong> ein und wählen <strong>Import prüfen</strong>. Beide Zeilen sind mit <strong>Neue Zeile</strong> markiert. Wählen Sie <strong>Kontoauszug importieren</strong>. Der Auszug öffnet sich."
+    ]
+  },
+  "close": {
+    "title": "4. Die Zeilen zuordnen und den Auszug abschließen",
+    "steps": [
+      "Wählen Sie im Auszug <strong>Nicht zugeordnete Zeilen prüfen</strong>. Öffnen Sie die Zeile <strong>Catering-Auftrag</strong>, wählen Sie unter <strong>Passende Buchungen</strong> den Eintrag und dann <strong>Buchung zuordnen</strong>. Die Zeile ist nun zugeordnet.",
+      "Gehen Sie zurück und tun Sie dasselbe für <strong>Kaffeebohnen</strong>. Die <strong>Nicht zugeordneten Zeilen</strong> sind leer.",
+      "Öffnen Sie den Reiter <strong>Kontoauszüge</strong> und wählen Sie den Auszug. Die <strong>Differenz</strong> ist null. Wählen Sie <strong>Kontoauszug abschließen</strong> und bestätigen Sie. Der Auszug wechselt von <strong>Offen</strong> zu <strong>Geschlossen</strong>."
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es funktioniert hat",
+    "text": [
+      "Der Auszug zeigt <strong>Geschlossen</strong>, sein <strong>Buchsaldo</strong> ist £653.60 und die <strong>Differenz</strong> ist null."
+    ],
+    "items": [
+      "Meldet <strong>Import prüfen</strong> eine Zeile, prüfen Sie, dass jedes Datum das heutige ist, als Jahr, Monat, Tag mit Bindestrichen geschrieben, und dass die Beträge einen Dezimalpunkt verwenden. Siehe <statements>einen Kontoauszug importieren</statements>.",
+      "Fehlt <strong>Kontoauszug abschließen</strong>, ist bis zum Stichtag noch etwas nicht zugeordnet oder die Differenz ist nicht null. Jede Transaktion, die auf diesem Konto bis zu diesem Datum erfasst ist, braucht auch ihre Zeile im Auszug. Siehe <closing>einen Kontoauszug abschließen</closing>."
+    ]
+  },
+  "next": {
+    "title": "Was als Nächstes kommt",
+    "items": [
+      "<categories>Transaktionen kategorisieren und markieren</categories>.",
+      "<receipts>Einen Beleg ablegen und daraus die Ausgabe erfassen</receipts>, wenn das Geld noch nicht erfasst wurde.",
+      "<schedules>Eine wiederkehrende Buchung planen</schedules> oder <reopen>einen Kontoauszug wieder öffnen</reopen>, um ihn zu korrigieren.",
+      "<invoiceTutorial>Ihre erste Rechnung senden und ihre Zahlung erfassen</invoiceTutorial>."
+    ]
+  }
+}

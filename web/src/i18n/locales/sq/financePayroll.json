@@ -1,0 +1,243 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben pagat",
+    "text": [
+      "Pagat mbajnë listën e personave që paguani dhe kushtet e tyre, përgatisin çdo ciklë pagash, e bëjnë të kontrollohet dhe miratohet, dhe lëshojnë fletëpagesat. Ju paguani nga banka juaj dhe i dorëzoni deklaratat vetë ose përmes ofruesit tuaj të pagave; Nessie nuk bën asnjërën prej tyre."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "Te ekipi juaj, hapni <strong>Financat</strong>. Zgjidhni <strong>Pagat</strong> për ciklet e pagave, <strong>Persona në pagat</strong> për personat dhe kontratat, dhe <strong>Koha dhe mungesat</strong> për orët dhe pushimet.",
+      "Fletëpagesat, të dhënat dhe orët tuaja janë te <strong>Financat</strong> › <strong>Pagat dhe shpenzimet e mia</strong>.",
+      "Punëdhënësit, departamentet, rregullat e miratimit dhe rolet e pagave janë te <strong>Cilësimet e financave</strong>, që hapen nga menyja e Financave ose nën <strong>Admin</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "text": [
+      "Pranoni kushtet e Financave dhe kontrolloni që Financat të jenë të hapura për ju: shihni <finance>Financat: fillimi</finance>. Një person që i sheh Financat në menu ende nuk ka qasje te pagat derisa të mbajë një rol pagash."
+    ]
+  },
+  "setup": {
+    "title": "Konfiguroni punëdhënësit dhe departamentet",
+    "text": [
+      "Ju duhet roli <strong>Konfigurimi i pagave</strong>. Çdo punëdhënës është një biznes që paguan njerëz."
+    ],
+    "steps": [
+      "Hapni <strong>Cilësimet e financave</strong> › <strong>Konfiguroni punëdhënësit dhe departamentet</strong> dhe zgjidhni <strong>Shto një punëdhënës</strong>.",
+      "Zgjidhni <strong>Shtetin</strong> (një nga 27 vendet e BE-së ose Mbretëria e Bashkuar), pastaj <strong>Vazhdo</strong>. Shteti i një punëdhënësi nuk mund të ndryshohet më vonë; shtoni një punëdhënës tjetër.",
+      "Shkruani <strong>Emrin ligjor</strong>, <strong>Regjistrimin për pagat</strong> dhe <strong>Ofruesin e pagave</strong>, pastaj zgjidhni <strong>Vazhdo</strong>.",
+      "Vendosni <strong>Ciklin e pagesës</strong> (mujor ose javor), ditën e pagesës, çfarë ndodh <strong>Kur dita e pagesës bie në fundjavë</strong> dhe datën te <strong>Vlen nga</strong>, pastaj zgjidhni <strong>Ruaj</strong>.",
+      "Hapeni përsëri punëdhënësin për të shtuar departamente: shkruani një <strong>Emër</strong> dhe një <strong>Kodin e kostos</strong>, dhe zgjidhni <strong>Shto departament</strong>. Heqja e një departamenti që ka persona pyet ku t’i zhvendosni ata."
+    ],
+    "after": [
+      "Te <strong>Cilësimet e financave</strong> › <strong>Pagat</strong>, ndizni ose fikni <strong>Duhet të miratojë një person i dytë</strong>, vendosni <strong>Ndryshe nga hera e kaluar (%)</strong> dhe ruani <strong>Artikujt e rregullt</strong> (fitime, zbritje ose kosto punëdhënësi që shtoni te ciklet e pagave me emër). Çdo ciklë pagash e mban rregullin e miratimit me të cilin ka filluar."
+    ]
+  },
+  "roles": {
+    "title": "Rolet",
+    "text": [
+      "Rolet e pagave janë të ndara nga rolet e librit të arkës. Për të dhënë një rol, hapni <strong>Cilësimet e financave</strong> › <strong>Qasja</strong>, gjeni <strong>Rolet e pagave</strong>, zgjidhni një <strong>Anëtar të ekipit</strong>, vendosni shenjën te rolet dhe zgjidhni <strong>Ruaj rolin</strong>. Për një miratues, zgjidhni edhe departamentet që mbulon, ose <strong>Të gjitha departamentet, përfshirë personat pa departament</strong>. Për të hequr një rol, hiqni shenjën dhe ruajeni.",
+      "Një administrator i ekipit që ka marrë delegimin e pagave, ose një administrator i platformës, mund t’i caktojë rolet. Dhënia e një roli pagash mund t’i lejojë atij personi të shohë sa paguhen njerëzit e tjerë."
+    ],
+    "terms": [
+      {
+        "term": "Përgjegjës i pagave",
+        "meaning": "Përgatit pagat: personat, kontratat dhe ciklet e pagave."
+      },
+      {
+        "term": "Autorizues i pagave",
+        "meaning": "Shqyrton dhe miraton ciklet e pagave për departamentet e caktuara atij."
+      },
+      {
+        "term": "Konfigurimi i pagave",
+        "meaning": "Konfiguron punëdhënësit, departamentet, rregullat e miratimit dhe artikujt e rregullt."
+      },
+      {
+        "term": "Kontabilist (vetëm lexim)",
+        "meaning": "Lexon regjistrimet e pagave pa i ndryshuar."
+      }
+    ],
+    "after": [
+      "Një person mund të mbajë disa role. Shkarkimi i dokumenteve të punës kërkon lejen e vet për eksport."
+    ]
+  },
+  "singleAdmin": {
+    "title": "Nëse jeni i vetmi administrator",
+    "text": [
+      "Nëse jeni i vetmi pronar ose administrator i ekipit, mund t’i jepni vetes role pagash."
+    ],
+    "steps": [
+      "Hapni <strong>Cilësimet e financave</strong> › <strong>Qasja</strong> dhe, nën <strong>Rolet e pagave</strong>, zgjidhni <strong>Ju vetë</strong> si anëtar të ekipit.",
+      "Vendosni shenjën te <strong>Përgjegjës i pagave</strong> për të përgatitur ciklet e pagave dhe te <strong>Konfigurimi i pagave</strong> për të konfiguruar punëdhënësit. Për të miratuar ciklet tuaja, vendosni shenjën edhe te <strong>Autorizues i pagave</strong>.",
+      "Zgjidhni <strong>Ruaj rolin</strong>.",
+      "Para se të nisni ciklin e parë të pagave, hapni <strong>Cilësimet e financave</strong> › <strong>Pagat</strong> dhe fikni <strong>Duhet të miratojë një person i dytë</strong>."
+    ],
+    "after": [
+      "Me këtë cilësim të ndezur, personi që ka përgatitur një ciklë nuk mund ta miratojë. Ndryshimi i cilësimit nuk ndryshon ciklet që ekzistojnë tashmë."
+    ]
+  },
+  "people": {
+    "title": "Shtoni personat që paguani",
+    "steps": [
+      "Te <strong>Financat</strong>, hapni <strong>Persona në pagat</strong> dhe zgjidhni <strong>Shto një person</strong>.",
+      "Zgjidhni punëdhënësin, shkruani <strong>Numrin e pagesës</strong> dhe <strong>Emrin në fletëpagesa</strong>, dhe nëse dëshironi përdorni <strong>Lidh një anëtar të ekipit (opsional)</strong>, që të mund të hyjë dhe të shohë regjistrimet e veta. Zgjidhni <strong>Shto një person</strong>.",
+      "Te faqja e personit, zgjidhni <strong>Ndrysho pagën ose kontratën</strong>. Shkruani datën kur hyjnë në fuqi kushtet, titullin e punës, shtetin, monedhën, <strong>Frekuencën e pagesës</strong>, <strong>Pagën bazë për periudhën e pagesës</strong> dhe një arsye, pastaj zgjidhni <strong>Ruaj kushtet e kontratës</strong>."
+    ],
+    "after": [
+      "Për të korrigjuar më vonë emrin në fletëpagesë, zgjidhni <strong>Redakto emrin në fletëpagesë</strong> dhe jepni një arsye. Fletëpagesat e lëshuara tashmë mbajnë emrin me të cilin u lëshuan.",
+      "Një anëtar i lidhur mund të shohë fletëpagesat e finalizuara për sa kohë është i lidhur. <strong>Ndrysho anëtarin e ekipit</strong> ndryshon lidhjen, dhe heqja e saj i jep fund qasjes së tij."
+    ]
+  },
+  "payRuns": {
+    "title": "Përpunimi i pagave",
+    "steps": [
+      "Te <strong>Pagat</strong>, zgjidhni <strong>Nis një ciklë pagash</strong> dhe zgjidhni punëdhënësin. Kontrolloni datat e sugjeruara javore ose mujore, rregulloni periudhën dhe <strong>Ditën e pagesës</strong> nëse duhet, dhe zgjidhni monedhën. Për pagat në Mbretërinë e Bashkuar, kontrolloni edhe <strong>Datën e pagesës për taksën britanike</strong>, që përdoret për PAYE.",
+      "Hapni çdo person dhe regjistroni pagën e tij. Zgjidhni <strong>Fut shumat me dorë</strong> dhe thoni nga erdhën shifrat, përdorni <strong>Llogarit pagën</strong> aty ku Nessie mund ta llogarisë, ose sillni shuma nga një skedar. Për të përdorur një artikull të rregullt, zgjidhni <strong>Shto një artikull pagese të rregullt</strong> dhe shkruani shumën e tij.",
+      "Hapni <strong>Çfarë ndryshoi</strong> për të krahasuar pagat e marra me ciklin e mëparshëm të përfunduar për të njëjtin punëdhënës dhe monedhë, dhe <strong>Totalet</strong> për nëntotalet e departamenteve. Shihni vetëm personat dhe totalet ku keni qasje.",
+      "Përpara miratimit, përfshini çdo person që ka të drejtë ose lëreni jashtë me një arsye: <strong>Nuk i detyrohet paga për këtë periudhë</strong> ose <strong>Do të paguhet më vonë</strong>, plus një shënim.",
+      "Zgjidhni <strong>Mirato ciklin e pagave</strong> dhe konfirmoni që keni kontrolluar shumat.",
+      "Zgjidhni <strong>Përfundo dhe lësho fletëpagesat</strong>. Kjo kyç shifrat dhe lëshon fletëpagesat."
+    ],
+    "after": [
+      "Skeda <strong>Kërkon vëmendje</strong> te faqja e Pagave liston ciklet që presin miratimin tuaj, ciklet e miratuara gati për t’u përfunduar dhe personat që kanë nevojë për të dhëna.",
+      "Për pagën e shtyrë, hapni ndjekjen për periudhën origjinale nga <strong>Kërkon vëmendje</strong>. Nëse një fletëpagesë mbulon tashmë datat që kryqëzohen, shqyrtojeni dhe pastaj zgjidhni <strong>Fut pagën e mbetur</strong> ose <strong>Konfirmo që fletëpagesat mbulojnë gjithë pagën</strong>, dhe regjistroni arsyen."
+    ]
+  },
+  "time": {
+    "title": "Regjistroni orët dhe mungesat",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Koha dhe mungesat</strong> dhe zgjidhni <strong>Periudhën e pagesës</strong> dhe një person.",
+      "Shkruani orët normale, orët shtesë ose një mungesë për çdo ditë dhe zgjidhni <strong>Ruaj ditën</strong>. Vendosni tarifat orare me <strong>Tarifat orare dhe koha</strong> te kontrata e personit.",
+      "Kontrolloni regjistrimet dhe zgjidhni <strong>Mirato orët për pagesë</strong>."
+    ],
+    "after": [
+      "Për të regjistruar kohën tuaj, hapni <strong>Financat</strong> › <strong>Pagat dhe shpenzimet e mia</strong> › <strong>Koha dhe mungesat</strong> dhe zgjidhni <strong>Konfirmo orët e mia</strong> kur të jenë të plota. Skeda shfaqet kur ka një periudhë pagese për ju.",
+      "Një periudhë pagese që e ka përdorur një ciklë pagash është e kyçur.",
+      "Për të ngarkuar orë nga një skedar, zgjidhni <strong>Sill orët</strong>, pastaj ndiqni <import>hapat e importit më poshtë</import>. Lidhni numrin e pagesës, datën dhe orët, dhe emërtoni çdo kolonë të orëve shtesë sipas tarifës së rënë dakord."
+    ]
+  },
+  "import": {
+    "title": "Importo persona, orë ose shuma pagash",
+    "text": [
+      "Ngjitni qelizat ose zgjidhni një skedar CSV, TSV ose XLSX me një fletë të vetme, me kodim UTF-8 dhe me tituj kolonash. Një skedar mund të ketë deri në 200 rreshta, 32 kolona dhe 256 KiB. Ruani formulat si vlera më parë."
+    ],
+    "steps": [
+      "Për personat dhe kontratat, hapni <strong>Persona në pagat</strong> dhe zgjidhni <strong>Importo personat</strong>. Për shifrat nga ofruesi juaj i pagave, hapni një ciklë pagash draft dhe zgjidhni <strong>Sill shumat</strong>.",
+      "Zgjidhni skedarin ose ngjitni qelizat, pastaj zgjidhni <strong>Lidh kolonat</strong> dhe caktoni çfarë mban secila kolonë.",
+      "Zgjidhni <strong>Kontrollo</strong>, korrigjoni ose kaloni rreshtat që Nessie i shënon, dhe zgjidhni <strong>Importo</strong>. Për një rresht që krijon një person të ri, mund të lidhni një anëtar të ekipit aktual."
+    ],
+    "after": [
+      "<strong>Importet e mëparshme</strong> mban skedarët origjinalë. Mund ta anuloni një import personash deri sa asgjë të mos përdorë regjistrimet e tij. Historia e një cikli liston importet e shumave dhe të orëve; zgjidhni <strong>Anulo këtë importim</strong> ndërsa regjistrimet e importuara janë të pandryshuara dhe cikli është ende draft."
+    ]
+  },
+  "corrections": {
+    "title": "Korrigjo një gabim",
+    "text": [
+      "Zgjidhni sipas asaj që ishte gabim: kushtet e kontratës, ose shifrat e një cikli të përfunduar."
+    ],
+    "steps": [
+      "Për kushte të gabuara, hapni personin nën <strong>Persona në pagat</strong> dhe zgjidhni <strong>Korrigjo një gabim</strong>. Zgjidhni versionin, shkruani të dhënat e sakta dhe jepni një arsye. Nessie liston ciklet e kyçura të pagave që përdorën kushtet e vjetra; për një ciklë të përfunduar, zgjidhni <strong>Përgatit korrigjimin</strong>.",
+      "Për shifra të gabuara, hapni ciklin e përfunduar, zgjidhni <strong>Korrigjo këtë ciklë</strong>, jepni një arsye dhe zgjidhni <strong>Krijo korrigjimin</strong>.",
+      "Te drafti i korrigjimit, shkruani vetëm ndryshimin, me një shumë negative për të ulur një rresht, pastaj miratojeni dhe përfundojeni si çdo ciklë tjetër."
+    ],
+    "after": [
+      "Fletëpagesat origjinale mbeten ashtu si janë lëshuar. Zgjidhni <strong>Ndryshoi nga një datë</strong> në vend të <strong>Korrigjo një gabim</strong> kur kushtet kanë ndryshuar dhe nuk ishin gabim."
+    ]
+  },
+  "payments": {
+    "title": "Regjistro kush është paguar",
+    "text": [
+      "Paguani nga banka juaj së pari. Nessie nuk dërgon para."
+    ],
+    "steps": [
+      "Hapni ciklin e përfunduar dhe skedën <strong>Pagesat</strong>. Zgjidhni <strong>Shkarko listën e pagesave</strong> nëse e dëshironi për bankën tuaj.",
+      "Zgjidhni <strong>Shëno si të paguar</strong> dhe hiqni shenjën te kushdo që ende nuk e keni paguar.",
+      "Shkruani datën, një etiketë për llogarinë që përdorët dhe një referencë pagese nëse e keni, pastaj zgjidhni <strong>Ruaj regjistrimin e pagesës</strong>. Mos vendosni numra të plotë llogarish në këto fusha."
+    ],
+    "after": [
+      "Për të anuluar një regjistrim, zgjidhni <strong>Anulo “shënuar si e paguar”</strong> dhe jepni një arsye. Origjinali mbetet te <strong>Historiku i pagesave</strong>. Data e pagesës përdor zonën kohore të raportimit të librit të Financave, që është UTC derisa të vendoset. Taksat dhe sigurimet e detyruara ndaj autoriteteve nuk regjistrohen këtu."
+    ]
+  },
+  "payslips": {
+    "title": "Gjeni fletët e pagës tuaja",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Pagat dhe shpenzimet e mia</strong> › <strong>Fletëpagesat</strong>.",
+      "Nën <strong>Konfirmo që jeni ju</strong>, zgjidhni <strong>Dërgo një kod</strong> dhe shkruani kodin me gjashtë shifra nga shërbimi juaj i hyrjes, plus kodin e autentikuesit nëse kërkohet.",
+      "Hapni një periudhë pagese për të parë fletëpagesën, ose zgjidhni <strong>Shkarko fletëpagesën</strong>."
+    ],
+    "after": [
+      "Skeda shfaqet pasi të keni lëshuar fletëpagesa të lidhura me hyrjen tuaj. Stafi i pagave hap fletëpagesat e personave të tjerë nga një ciklë e përfunduar; fletëpagesat tuaja i hapni këtu."
+    ]
+  },
+  "myDetails": {
+    "title": "Kontrolloni të dhënat e pagës suaj",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Pagat dhe shpenzimet e mia</strong> › <strong>Të dhënat e mia</strong> dhe konfirmoni identitetin tuaj.",
+      "Për të njoftuar një ndryshim, zgjidhni <strong>Njoftoni pagat se diçka ndryshoi</strong>, zgjidhni <strong>Emrin në fletëpagesa</strong>, <strong>Taksa ose sigurimi</strong> ose <strong>Diçka tjetër</strong>, thoni çfarë duhet të jetë dhe shtoni një datë nëse e dini, pastaj zgjidhni <strong>Dërgo te pagat</strong>.",
+      "Ndiqni rezultatin nën <strong>Kërkesat e ndryshimit</strong>. Mund të <strong>Tërhiqni</strong> një kërkesë ndërsa është në pritje."
+    ],
+    "after": [
+      "Vetëm ekipi juaj i pagave mund ta lexojë kërkesën. Për ndryshime të llogarisë bankare ose të adresës, kontaktoni pagat përmes kanalit tuaj të zakonshëm të sigurt. Stafi i pagave i shqyrton kërkesat nën <strong>Persona në pagat</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Çfarë llogarit Nessie për çdo vend",
+    "text": [
+      "Ju mund të shkruani gjithmonë shifrat e ofruesit tuaj të pagave. Nessie ka gjithashtu rregulla llogaritjeje për të 27 vendet e BE-së dhe për Mbretërinë e Bashkuar, por secila mbulon një rast të ngushtë e të zakonshëm për 2026 (vitin fiskal 2026–27 në Mbretërinë e Bashkuar). Fakti që një vend është në listë nuk do të thotë se punonjësi juaj përshtatet.",
+      "Një llogaritje kërkon një muaj kalendarik të plotë, ose një javë të plotë për Irlandën dhe Mbretërinë e Bashkuar, dhe pagën bazë që është e gjithë paga bruto në para për atë pagesë. Disa vende kërkojnë edhe që dita e pagesës të bjerë në muajin e punuar. Rregullat e Mbretërisë së Bashkuar marrin pagën e rregullt javore ose mujore për personat që nuk janë drejtorë, dhe nuk përfshijnë pensionet, huatë dhe pagesat e parregullta. Ato të Gjermanisë mbulojnë Bavarinë, klasën tatimore I dhe një sigurues shëndetësor."
+    ],
+    "steps": [
+      "Te faqja e personit, hapni <strong>Të dhënat për taksat dhe sigurimin</strong>, përgjigjuni pyetjeve për vendin e tij, thoni nga erdhi informacioni dhe zgjidhni <strong>Ruaj detajet</strong>.",
+      "Në një ciklë draft, hapni personin dhe zgjidhni <strong>Shiko paraprakisht llogaritjen</strong> nën <strong>Llogarit pagën</strong>.",
+      "Kontrolloni shifrat dhe zgjidhni <strong>Përdor këto shuma</strong>. Nëse Nessie nuk mund të llogarisë, thotë arsyen ose liston çfarë mungon; shkruani shifrat e ofruesit me dorë."
+    ],
+    "after": [
+      "Kontrolloni shifrat e llogaritura përpara se t’i miratoni. Disa rregulla zbatohen vetëm për një pjesë të vitit 2026. Llogaritja nuk ofrohet në një ciklë korrigjimi. Nessie nuk dërgon deklarata dhe nuk paguan autoritetet tatimore."
+    ]
+  },
+  "papers": {
+    "title": "Jepini kontabilistit tuaj dokumentet e punës",
+    "text": [
+      "Një përgjegjës pagash ose kontabilist me qasje të pakufizuar për eksportin e pagave mund të përdorë <strong>Shkarko për kontabilistin</strong> ose <strong>Shkarko ZIP-in e ciklit</strong> në një ciklë të përfunduar. Nëse shkarkimi përfshin pagën tuaj, konfirmoni identitetin tuaj më parë. Për një muaj të tërë, përdorni <strong>Shkarko dokumentet e punës së pagave</strong> në faqen e fundit të muajit: shihni <ledger>Libri i përgjithshëm, raportet dhe fundi i muajit</ledger>."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Draft",
+        "meaning": "Cikli po përgatitet dhe shifrat e tij mund të ndryshojnë."
+      },
+      {
+        "term": "Miratuar",
+        "meaning": "Një miratues e ka nënshkruar ciklin; pret të përfundohet."
+      },
+      {
+        "term": "E përfunduar",
+        "meaning": "Fletëpagesat janë lëshuar dhe shifrat janë të kyçura."
+      },
+      {
+        "term": "Kërkon të dhëna",
+        "meaning": "Personit i mungojnë kushte ose shuma."
+      },
+      {
+        "term": "Futur me dorë",
+        "meaning": "Një person ka shkruar shifrat."
+      },
+      {
+        "term": "Llogaritur nga Nessie",
+        "meaning": "Nessie i ka llogaritur shifrat nga rregullat e vendeve."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Pagat i takojnë ekipit të zgjedhur. Çdo ekip ka punëdhënësit, personat dhe ciklet e veta.",
+      "Nessie nuk zhvendos para, nuk dërgon deklarata dhe nuk dorëzon asgjë te një autoritet.",
+      "Mbajtja e regjistrimeve të pagave për aq kohë sa e kërkon ligji është përgjegjësia juaj; pyetni kontabilistin tuaj sa është ajo kohë."
+    ]
+  }
+}

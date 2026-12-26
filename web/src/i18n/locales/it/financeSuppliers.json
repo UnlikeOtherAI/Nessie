@@ -1,0 +1,95 @@
+{
+  "purpose": {
+    "title": "Tieni traccia delle fatture fornitori e di ciò che devi",
+    "text": [
+      "Tieni i tuoi fornitori e le loro fatture in un unico posto, vedi cosa è in scadenza e registra ciò che è stato pagato. Nessie registra i pagamenti; non invia denaro."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarlo",
+    "text": [
+      "Apri <strong>Finanze</strong> › <strong>Fornitori e fatture passive</strong>. La pagina ha come titolo <strong>Fornitori</strong> e le schede <strong>Fornitori</strong> e <strong>Fatture</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "text": [
+      "Aggiungere fornitori e registrare fatture richiede il ruolo <strong>Contabile</strong>. Per registrare un pagamento ti serve un conto nella valuta della fattura: vedi il <financeCash>libro di cassa</financeCash>. Se il tuo team ha più aziende, vedi quella predefinita."
+    ]
+  },
+  "suppliers": {
+    "title": "Aggiungi un fornitore",
+    "steps": [
+      "In <strong>Fornitori</strong>, scegli <strong>Aggiungi fornitore</strong>.",
+      "Inserisci un <strong>Nome</strong> e, se vuoi, un <strong>Riferimento</strong>. Usa un riferimento distinto per distinguere fornitori con lo stesso nome.",
+      "Scegli <strong>Aggiungi fornitore</strong>. Se esiste già, scegli <strong>Apri fornitore esistente</strong>."
+    ]
+  },
+  "bills": {
+    "title": "Registra una fattura",
+    "steps": [
+      "Apri il fornitore.",
+      "Sotto <strong>Salva fattura</strong>, inserisci un <strong>Riferimento</strong> unico per quel fornitore, la <strong>Data di emissione</strong>, la <strong>Data di scadenza</strong>, la <strong>Valuta</strong> e l’<strong>Importo</strong>.",
+      "Per conservare con essa l’originale, scegli un <strong>Giustificativo originale</strong>: uno non ancora registrato, con lo stesso importo e la stessa valuta, e che riporti quel fornitore o nessuno.",
+      "Scegli <strong>Salva fattura</strong>. La fattura compare con il suo importo residuo. Apri il giustificativo originale per scaricarlo."
+    ]
+  },
+  "payments": {
+    "title": "Registra un pagamento o una nota di credito del fornitore",
+    "steps": [
+      "Apri la fattura e scegli <strong>Registra un pagamento già effettuato</strong>.",
+      "Sotto <strong>Origine del pagamento</strong>, scegli <strong>Registra un nuovo addebito</strong> e inserisci un riferimento, la data, il conto e l’importo. Questo aggiunge il denaro uscito al tuo libro di cassa. Oppure, se il pagamento è già presente, scegli <strong>Collega un addebito registrato</strong>, poi <strong>Cerca un addebito</strong>.",
+      "Salva. L’importo residuo diminuisce. Puoi pagare a rate.",
+      "Se il fornitore ti ha concesso un credito, scegli <strong>Registra una nota di credito del fornitore</strong> e inserisci un riferimento, la data e un importo fino a quanto residuo."
+    ],
+    "after": [
+      "Per correggere un pagamento registrato qui, rimuovi dal suo movimento di cassa l’eventuale abbinamento bancario, poi scegli <strong>Storna la registrazione del pagamento</strong> in <strong>Storico della fattura</strong> e indica un <strong>Motivo dello storno</strong> e una data in un periodo aperto. Il conto non deve essere archiviato. <strong>Storna nota di credito del fornitore</strong> corregge un credito.",
+      "<strong>Scollega il pagamento</strong> rimuove un addebito collegato dalla fattura. Il saldo della fattura torna disponibile e il movimento di cassa resta. <strong>Apri il movimento di cassa</strong> ti porta a quest’ultimo."
+    ]
+  },
+  "void": {
+    "title": "Annulla una fattura",
+    "steps": [
+      "Prima storna o scollega ogni pagamento e storna ogni credito sulla fattura.",
+      "Scegli <strong>Annulla fattura del fornitore</strong>, inserisci il <strong>Motivo dell’annullamento</strong> e la <strong>Data</strong>, e conferma."
+    ],
+    "after": [
+      "La fattura, il suo giustificativo originale e la sua cronologia restano registrati."
+    ]
+  },
+  "unpaid": {
+    "title": "Vedi cosa è in scadenza",
+    "steps": [
+      "Apri la scheda <strong>Fatture</strong>. Le <strong>Fatture da pagare</strong> sono elencate in ordine di scadenza.",
+      "Filtra per <strong>Data di scadenza</strong> con <strong>Da</strong> e <strong>Al</strong>. <strong>Da pagare</strong> mostra il totale per ogni valuta in quel periodo.",
+      "Seleziona una fattura per aprirla."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Da pagare",
+        "meaning": "Ciò che resta da pagare su una fattura."
+      },
+      {
+        "term": "Nota di credito del fornitore",
+        "meaning": "Un importo che il fornitore sottrae da ciò che devi."
+      },
+      {
+        "term": "Addebito registrato",
+        "meaning": "Denaro uscito che è già nel tuo libro di cassa."
+      },
+      {
+        "term": "Giustificativo originale",
+        "meaning": "Il documento originale archiviato della fattura."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Quando un programma o un agente chiede di modificare un fornitore o una fattura, una persona lo approva: vedi <financeAgents>Xero, agenti e approvazioni</financeAgents>."
+    ]
+  }
+}

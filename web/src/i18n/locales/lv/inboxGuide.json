@@ -8,17 +8,23 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "Atveriet <strong>Kanāli</strong>. <strong>Iesūtne</strong> ir pirmā izvēlnes sadaļa virs <strong>Ar zvaigznīti</strong>, <strong>Projekti</strong>, <strong>Kanāli</strong> un <strong>Tiešās ziņas</strong>.",
+      "Atveriet <strong>Kanāli</strong>. <strong>Iesūtne</strong> ir pirmā izvēlnes sadaļa, virs <strong>Atzīmēts</strong>, <strong>Projekti</strong>, <strong>Koplietotie kanāli</strong> un <strong>Tiešās ziņas</strong>.",
       "<strong>Pavedieni</strong> un nelasītās ziņas tagad ir <strong>Iesūtnē</strong>, nevis atsevišķās rindās izvēlnes augšā. Vecās saites uz pastu, pavedieniem un nelasīto atveras tur.",
-      "Sadaļā <strong>Jūsu iestatījumi</strong> → <strong>Savienotie konti</strong> vai <strong>Administrēšana</strong> → <strong>E-pasta adreses</strong> izvēlieties <strong>Atvērt pastu</strong>."
+      "Sadaļā <strong>Jūsu iestatījumi</strong> → <strong>Savienotie konti</strong> vai <strong>Administrēšana</strong> → <strong>E-pasta adreses</strong> izvēlieties <strong>Atvērt pastu</strong>.",
+      "Kad pastkaste ir savienota, tas pats pasts atrodams arī sadaļā <clients>Klienti</clients> › <strong>Pastkastes</strong> › <strong>Visi</strong>."
     ]
   },
   "connect": {
     "title": "E-pasta konta savienošana",
+    "text": [
+      "Varat sākt no <strong>Jūsu iestatījumi</strong> → <strong>Savienotie konti</strong> → <strong>E-pasts</strong> → <strong>Savienot pastkasti</strong> vai no <strong>Klienti</strong> › <strong>Pastkastes</strong> ar <strong>Savienot pastkasti</strong>. Kamēr nav savienota neviena pastkaste, <strong>Savienot e-pastu</strong> parādās arī sadaļā <strong>Iesūtne</strong> <strong>Kanāli</strong>."
+    ],
     "steps": [
-      "Blakus <strong>Iesūtnei</strong> nospiediet <strong>+</strong> un izvēlieties <strong>Savienot pastkasti</strong>.",
-      "Izvēlieties Gmail, Microsoft 365 vai citu adresi. Gmail un Microsoft 365 prasa pierakstīties pie pakalpojuma sniedzēja. Citas adreses izmanto savus IMAP un SMTP serverus un paroli.",
-      "Pastkaste parādās zem <strong>Iesūtnes</strong>. Tās izvēlnē <strong>⋯</strong> ir <strong>Pastkastes iestatījumi</strong> un <strong>Sinhronizēt tagad</strong>."
+      "Ja jūs tiek jautāts <strong>Kur ir jūsu e-pasts?</strong>, izvēlieties <strong>Gmail</strong>, <strong>iCloud Mail</strong> vai <strong>Cita e-pasta adrese</strong>. Citādi ievadiet savu e-pasta adresi un nospiediet <strong>Turpināt</strong>. Nessie meklē iestatījumus.",
+      "Google vai Microsoft gadījumā droši pierakstieties pie pakalpojumu sniedzēja. Citām adresēm ievadiet savu paroli. Daži pakalpojumu sniedzēji, tostarp iCloud, prasa lietotnei specifisku paroli, ko izveidojat sava konta iestatījumos pie šī pakalpojumu sniedzēja.",
+      "Ja vēlaties, piešķiriet savienojumam nosaukumu, tad nospiediet <strong>Savienot</strong>.",
+      "Ja iestatījumus nevar atrast, ievadiet <strong>Pasta serveris</strong> vai izvēlieties <strong>Ievadīt visus iestatījumus</strong> un aizpildiet savu <strong>E-pasts</strong>, <strong>Lietotājvārds</strong>, <strong>Parole</strong> un ienākošā un izejošā <strong>Pasta serveris</strong>, <strong>Ports</strong> un <strong>Drošība</strong>. Atstājiet portus un drošību uz <strong>Automātiski</strong>, lai izmēģinātu standarta vērtības. Tiek atbalstīti tikai šifrēti savienojumi.",
+      "Pastkaste parādās zem <strong>Iesūtne</strong>. Lai izvēlētos, kuri aģenti to var izmantot, atveriet tās konta lapu no <strong>Jūsu iestatījumi</strong> → <strong>Savienotie konti</strong> un dodieties uz <strong>Agents with access</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Aģents lasa pastkasti tikai pēc tam, kad tam dota piekļuve.",
       "To, ko aģents izlasa <strong>Tikai jūs</strong> pastkastē, kolēģiem nerāda.",
       "Izmešanu var atsaukt no <strong>Atkritnes</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Rediģējiet, pārbaudiet vai atvienojiet pastkasti",
+    "items": [
+      "Atveriet pastkastes konta lapu no <strong>Jūsu iestatījumi</strong> → <strong>Savienotie konti</strong>. Šie vadīklas ir paredzētas pasta serveriem, ko ievadījāt ar paroli.",
+      "<strong>Rediģēt</strong> maina nosaukumu, paroli vai serverus un pārbauda jauno pierakstīšanos pirms saglabāšanas. Atstājiet paroli tukšu, lai to saglabātu.",
+      "<strong>Pārbaudīt</strong> pārbauda savienojumu un saka <strong>Pastkastes savienojums darbojas.</strong> vai to, kāpēc tas nedarbojas.",
+      "<strong>Disconnect</strong> uzreiz noņem jūsu aģentu piekļuvi. Pati pastkaste netiek skarta.",
+      "Personīgo pastkasti pārvalda persona, kas to savienoja. Kopīgo pastkasti pārvalda īpašnieks vai administrators."
+    ]
+  },
+  "problems": {
+    "title": "Kad pastkastei nepieciešama uzmanība",
+    "text": [
+      "Izvēlnē pastkastei parādās brīdinājuma zīme ar tekstu <strong>Nepieciešama uzmanība</strong>. Sadaļā <strong>Pastkastes</strong> pastkaste var rādīt <strong>Atteicies</strong> ar <strong>Savienot atkārtoti</strong> vai <strong>Pārbaudīt pastkastes iestatījumus</strong>, ja pasta piekļuve ir izslēgta vai lasīšana nav atļauta."
+    ],
+    "items": [
+      "<strong>Pierakstieties vēlreiz, lai atsāktu sinhronizāciju.</strong>: savienojiet pastkasti atkārtoti.",
+      "<strong>Pastkastes sinhronizācija ir izslēgta.</strong> vai <strong>Šī pastkaste neļauj lasīt.</strong>: pārbaudiet pastkastes iestatījumus.",
+      "Pakalpojumu sniedzējs ierobežo pieprasījumu skaitu vai iestājas noildze: uzgaidiet brīdi un atsvaidziniet.",
+      "Ja rakstīts, ka mapes skats ir mainījies, atsvaidziniet. Ja pakalpojumu sniedzējs neatbalsta meklēšanas filtru, noņemiet to.",
+      "Noraidīta parole vai nepieņemts drošs savienojums parādās, kamēr savienojat vai pārbaudāt. Pārbaudiet paroli vai izmantojiet lietotnei specifisku.",
+      "Ja jūsu organizācija neļauj šai lietotnei piekļūt e-pastam, jautājiet savam e-pasta administratoram."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail melnraksti, kam vajag Gmail",
+    "items": [
+      "Gmail melnrakstu ar pielikumiem vai ar saturu, ko Nessie nevar droši rediģēt, sūtīt jāveic no Gmail. Izmantojiet <strong>Atvērt Gmail, lai nosūtītu šo melnrakstu</strong>.",
+      "Ja iepriekšējā versija jau varētu būt Gmail melnraksts, atkārtoti mēģiniet oriģinālo tekstu, lai to atgūtu, vai izvēlieties <strong>Izveidot jaunu Gmail melnrakstu</strong>, pirms sūtāt savus labojumus.",
+      "Ja melnraksta atjaunināšanu vai sūtīšanu nevar apstiprināt, pārbaudiet savus Gmail melnrakstus vai nosūtīto pastu. Nessie to nesūta atkārtoti. Tad sāciet jaunu e-pastu."
     ]
   }
 }

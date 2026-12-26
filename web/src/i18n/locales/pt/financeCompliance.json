@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Para que servem a conformidade e os registos",
+    "text": [
+      "<strong>Conformidade e registos</strong> mantém os prazos de entrega dos seus negócios numa só lista, lembra a equipa antes de vencerem e regista as alterações nos registos oficiais das empresas. Não prepara nem envia nenhuma declaração."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "Em <strong>Finanças</strong>, escolha <strong>Conformidade e registos</strong> no menu das Finanças.",
+      "A partir da lista de negócios em <strong>Definições de finanças</strong> › <strong>Entidades empresariais</strong>, e a partir do seletor de negócios na visão geral das Finanças, pode abri-la para um só negócio."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "text": [
+      "Adicione primeiro os seus negócios, com o país, o número de registo e o registo de IVA: veja <finance>Finanças: comece aqui</finance>. Quem tem acesso ao livro de caixa pode ler esta página. Adicionar, gerar ou alterar algo exige a função <strong>Contabilista</strong> ou uma permissão equivalente."
+    ]
+  },
+  "deadlines": {
+    "title": "Gere os prazos de um negócio",
+    "steps": [
+      "No separador <strong>Prazos</strong>, escolha um negócio em <strong>Filtrar por entidade</strong>.",
+      "Escolha o <strong>Ano fiscal</strong> (2025, 2026 ou 2027).",
+      "Escolha <strong>Gerar calendário de 2026</strong>, com o seu ano no lugar de 2026."
+    ],
+    "after": [
+      "O Nessie cria os prazos a partir do país, do tipo, do registo de IVA e do ano financeiro do negócio, e começa a acompanhar o seu principal registo nacional. Verifique as datas com o seu contabilista: vêm da lista de regras do Nessie e o seu caso pode ser diferente, por exemplo com uma prorrogação.",
+      "Gerar outra vez o mesmo ano mantém as datas que ajustou."
+    ]
+  },
+  "add": {
+    "title": "Adicione um prazo seu",
+    "steps": [
+      "Escolha <strong>Adicionar lembrete / prazo</strong>.",
+      "Escreva a <strong>Entidade empresarial</strong>, o <strong>Título</strong>, a <strong>Autoridade</strong> e a <strong>Data de vencimento</strong>. Escolha a <strong>Categoria</strong>, o <strong>Formato de exportação</strong> e a <strong>Periodicidade</strong>, e acrescente notas se quiser.",
+      "Em <strong>Dias de lembrete antes (separados por vírgulas)</strong>, mantenha 30, 14, 7, 3, 1 ou escreva até 12 números de 0 a 365.",
+      "Escolha <strong>Guardar prazo</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Altere uma data ou marque uma entrega como feita",
+    "steps": [
+      "Para mudar uma data ou os seus lembretes, escolha <strong>Ajustar data e lembretes</strong>, escreva a nova <strong>Data de vencimento</strong> e um <strong>Motivo do ajuste</strong>, depois escolha <strong>Guardar alterações</strong>.",
+      "Quando a entrega tiver sido feita, escolha <strong>Marcar como enviado</strong>."
+    ],
+    "after": [
+      "Um prazo ajustado mostra a nova data e também a legal. <strong>Marcar como enviado</strong> regista-o apenas no Nessie, para os lembretes e não pode ser desfeito nesta página. Para guardar a própria entrega como prova, associe-a a partir de um bilhete na página de fecho do mês: veja <ledger>Razão geral, relatórios e fecho do mês</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Lembretes",
+    "text": [
+      "Nos dias de lembrete, o Nessie envia um alerta aos membros da equipa que podem usar as Finanças. Escolha o alerta para abrir os prazos desse negócio."
+    ]
+  },
+  "registers": {
+    "title": "Acompanhe um registo nacional",
+    "steps": [
+      "Abra <strong>Registos nacionais</strong> e escolha <strong>Monitorizar registo</strong>.",
+      "Escolha a <strong>Entidade empresarial</strong> e escreva o seu <strong>ID externo da empresa</strong>, o número dessa empresa nesse registo.",
+      "Escolha um <strong>Modo de monitorização</strong> e depois <strong>Guardar monitorização</strong>."
+    ],
+    "after": [
+      "O Nessie consegue verificar sozinho o registo checo ARES, o UK Companies House, o Annuaire des Entreprises francês e o PRH finlandês (<strong>API automática</strong>), cerca de a cada seis horas; <strong>Verificar agora</strong> verifica de imediato. Para outros países, use <strong>Abrir portal</strong>, procure o negócio e escolha <strong>Registar verificação do registo</strong> para introduzir o nome legal, o estado, o estado do IVA e as próximas datas de vencimento. Se uma verificação automática falhar, registe uma à mão do mesmo modo."
+    ]
+  },
+  "changes": {
+    "title": "Reveja as alterações do registo",
+    "text": [
+      "Quando uma verificação difere da anterior, aparece em <strong>Alterações recentes do registo</strong> marcada como <strong>Precisa de revisão</strong>, com os valores antigo e novo. A primeira verificação de um negócio lista todos os valores encontrados.",
+      "O Nessie aplica a alteração de imediato: atualiza o nome legal da entidade, os dados do IVA e as datas de vencimento das contas anuais ou da declaração de confirmação. <strong>Confirmar leitura</strong> apenas regista que viu a alteração, por isso verifique o negócio e os seus prazos, e corrija o que estiver errado."
+    ]
+  },
+  "catalogue": {
+    "title": "Veja o que cada país pede",
+    "text": [
+      "O separador <strong>Exportações de 28 países</strong> lista, para os 27 países da UE e para o Reino Unido, a autoridade fiscal, as declarações com o respetivo formato, a periodicidade e a regra da data de vencimento, e os registos oficiais com uma ligação para cada portal. Escolha um país em <strong>País</strong> para ver apenas um. Os nomes e as regras estão em inglês.",
+      "A lista é uma referência. Não cria nem transfere os ficheiros das declarações. Isso faz o seu contabilista ou o seu software de declarações."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Prazos em atraso",
+        "meaning": "Prazos abertos cuja data já passou."
+      },
+      {
+        "term": "Vence em 30 dias",
+        "meaning": "Prazos abertos que se aproximam no próximo mês."
+      },
+      {
+        "term": "Alterações por rever",
+        "meaning": "Alterações de registo que ninguém confirmou."
+      },
+      {
+        "term": "Monitorizações ativas",
+        "meaning": "Registos que estão a ser acompanhados."
+      },
+      {
+        "term": "Submetido",
+        "meaning": "Alguém marcou a declaração como entregue."
+      },
+      {
+        "term": "Sincronizado a partir do registo",
+        "meaning": "A data veio de uma verificação do registo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Os prazos e os registos pertencem à equipa selecionada e a uma entidade empresarial cada.",
+      "O Nessie não entrega declarações, e um lembrete não garante que a lista de prazos esteja completa."
+    ]
+  }
+}

@@ -11,21 +11,54 @@
       "Om du vill byta dator öppnar du väljaren igen och väljer en annan. <strong>Rensa webbläsarval</strong> tar bort valet för framtida meddelanden. Använd <strong>Aktivitet i den här konversationen</strong> för att kontrollera ett webbläsarjobb eller tryck på <strong>Stoppa</strong> medan det arbetar."
     ]
   },
+  "manage": {
+    "title": "Hantera dina anslutna webbläsare",
+    "text": [
+      "Varje Mac eller Windows-dator där du är inloggad i Nessie, och varje Kelpie-webbläsare som är inloggad med ditt konto, visas för dig i listan. Bara du kan se listan."
+    ],
+    "steps": [
+      "Öppna <strong>Dina inställningar</strong> › <strong>Anslutna konton</strong> › <strong>Webbläsare</strong>. Under <strong>Välj en webbläsare</strong> kan du också trycka på <strong>Hantera dina webbläsare</strong>.",
+      "Under <strong>Dina webbläsare</strong>, tryck på <strong>Koppla från</strong> bredvid en webbläsare som du inte längre vill att Nessie ska använda, och bekräfta. Den tar då inte emot något arbete från Nessie, och arbete som redan pågår där stoppas.",
+      "För att låta den arbeta igen, tryck på <strong>Tillåt anslutning</strong>. Den visas som offline tills datorn ansluter igen.",
+      "Under <strong>Din webbläsaraktivitet</strong> kan du se vad dina webbläsare har gjort i teamet du är i, och trycka på <strong>Stoppa</strong> bredvid arbete som fortfarande pågår."
+    ],
+    "terms": [
+      {
+        "term": "Redo",
+        "meaning": "Webbläsaren är ansluten och kan ta emot arbete."
+      },
+      {
+        "term": "Tillgänglig att öppna",
+        "meaning": "Datorn är inloggad och Nessie kan öppna dess webbläsarfönster vid behov."
+      },
+      {
+        "term": "Pausad, Utloggad, Offline",
+        "meaning": "Webbläsaren kan inte ta emot arbete nu. Återuppta den, logga in eller öppna appen på den datorn."
+      },
+      {
+        "term": "Frånkopplad",
+        "meaning": "Du kopplade från den. Tryck på <strong>Tillåt anslutning</strong> för att använda den igen."
+      }
+    ],
+    "after": [
+      "Att stoppa arbetet ångrar inte det som redan har hänt på en webbsida."
+    ]
+  },
   "where": {
     "title": "Så hittar du det",
     "items": [
       "<strong>I konversationen.</strong> Medan agenten använder sin webbläsare finns en levande bild av den i det nedre högra hörnet av konversationen, ovanför meddelanderutan.",
       "<strong>Kolumnen Browser.</strong> Tryck på <strong>Browser</strong> i listen till höger i en konversation med agenten. I en telefon finns <strong>Browser</strong> i konversationens rubrik.",
       "<strong>Din egen webbläsare.</strong> Öppna din konversation med dig själv och tryck på <strong>Browser</strong>. Det är här du loggar in på de konton som dina agenter använder.",
-      "<strong>Vem som får använda en webbläsare.</strong> Öppna agenten, sedan <strong>Åtkomst</strong>, och hitta omkopplaren <strong>Browser</strong> under <strong>Molnwebbläsare</strong>."
+      "<strong>Vem som får använda en webbläsare.</strong> Öppna agenten, sedan <strong>Avancerat</strong> → <strong>Åtkomst</strong>, och hitta reglaget <strong>Browser</strong> under <strong>Molnwebbläsare</strong>."
     ]
   },
   "before": {
     "title": "Innan du använder molnwebbläsaren",
     "steps": [
-      "En superanvändare för hela Nessie-instansen ställer in det gemensamma Browserbase-kontot under <strong>Superanvändare → Molnwebbläsare</strong>. Du behöver ingen API-nyckel. Se ditt förbetalda saldo under <strong>Fakturering</strong>. Webbläsartid debiteras per påbörjad minut till priset som visas i webbläsarinställningarna. Nessie betalar den fasta månadsavgiften.",
+      "En superanvändare i Nessie-installationen ställer in det delade Browserbase-kontot under <strong>Superanvändare → Molnwebbläsare</strong>. Nessie tillhandahåller det kontot, så du behöver inte ansluta något och du behöver ingen API-nyckel. Kontrollera ditt förbetalda saldo under <strong>Poäng och fakturering</strong>. Webbläsartid faktureras per påbörjad minut till priset som visas i webbläsarinställningarna. Nessie betalar den fasta månadsavgiften.",
       "Om webbläsaren meddelar att faktureringen behöver ses över väljer du <strong>Öppna fakturering</strong> eller kontaktar organisationens administratör.",
-      "Slå på <strong>Browser</strong> på agentens flik <strong>Åtkomst</strong>. En agent utan det öppnar aldrig en webbläsare.",
+      "Slå på <strong>Browser</strong> under agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong> för att tillåta betald surfning i molnet.",
       "Logga in en gång på de konton agenten ska använda, så som beskrivs under <signIn>Inloggningar och lösenord</signIn>."
     ]
   },
@@ -77,6 +110,22 @@
       "Om kontrollen har löpt ut trycker du på <strong>Ta kontroll</strong> igen. Om ett annat fönster som tillhör dig har kontrollen trycker du på <strong>Ta kontroll här</strong> för att flytta den."
     ]
   },
+  "controls": {
+    "title": "Använd webbläsarens kontroller",
+    "text": [
+      "Kolumnen Browser visar flikarna som webbläsaren lämnades med och när de senast sågs. Tryck på <strong>Öppna webbläsare</strong> för att få tillbaka dem. För att styra sidan, tryck på <strong>Helskärm</strong> och ta kontroll. Fältet där har:"
+    ],
+    "items": [
+      "<strong>Tillbaka</strong>, <strong>Framåt</strong> och <strong>Ladda om</strong>.",
+      "En lista över flikar, när fler än en är öppen.",
+      "Adressfältet. Det tar bara <code>https</code>-adresser; tryck på Enter för att gå dit.",
+      "<strong>Fönsterstorlek</strong>: <strong>Laptop</strong>, <strong>Dator</strong>, <strong>Bred</strong>, <strong>Surfplatta</strong> eller <strong>Telefon</strong>. Om någon annan använder webbläsaren kan storleken ändras när du är ensam i den.",
+      "<strong>Startsida</strong>, som går till startsidan."
+    ],
+    "after": [
+      "En ny webbläsare öppnas på startsidan. För att ställa in din egen, öppna <strong>Dina inställningar</strong> › <strong>Anslutna konton</strong> › <strong>Webbläsare</strong> och fyll i <strong>Startsida</strong>. Organisationens ägare och administratörer ställer in organisationens och teamets startsidor under <strong>Företagsanslutningar</strong>, och kan låsa dem. Lämna fältet tomt för att använda nivån ovanför."
+    ]
+  },
   "handoff": {
     "title": "Logga in när agenten lämnar över webbläsaren",
     "steps": [
@@ -85,12 +134,52 @@
       "Välj knappen <strong>Lämna tillbaka till</strong> med agentens namn. Det besvarar kortet så att agenten kan fortsätta."
     ]
   },
+  "reset": {
+    "title": "Logga ut och återställ en webbläsare",
+    "text": [
+      "En återställning rensar alla inloggningar i webbläsaren och startar den om utan sparade flikar. Du kan inte ta bort en enskild sajt."
+    ],
+    "steps": [
+      "För din personliga webbläsare eller teamets webbläsare, öppna din konversation med dig själv, tryck på <strong>Browser</strong> och välj <strong>Personlig</strong> eller <strong>Team</strong>. För en agents webbläsare kan du också öppna agenten och sedan <strong>Avancerat</strong> → <strong>Åtkomst</strong>.",
+      "Stäng webbläsaren om den är öppen.",
+      "Tryck på <strong>Logga ut och återställ</strong> och bekräfta."
+    ],
+    "items": [
+      "Bara du kan återställa din personliga webbläsare.",
+      "Teamets webbläsare kan återställas av alla som har loggat in på en sajt i den, eller av en organisationsägare eller administratör. Återställningen påverkar varje agent i teamet.",
+      "En återställning loggar inte ut dig från själva tjänsterna. För det, använd varje tjänsts egen säkerhetssida.",
+      "<strong>Dina webbläsarinloggningar</strong>, under <strong>Anslutna konton</strong> › <strong>Webbläsare</strong>, listar de tjänster du har loggat in på och vilken webbläsare som håller i var och en."
+    ]
+  },
   "signIn": {
     "title": "Inloggningar och lösenord",
     "items": [
       "<strong>Logga in en gång.</strong> Öppna din konversation med dig själv, tryck på <strong>Browser</strong>, välj <strong>Team</strong> och logga in på kontot som du brukar. Nessie ber dig bekräfta att inloggningen delas med hela teamet. Därefter arbetar agenter med webbläsaråtkomst i det kontot.",
       "<strong>Personligt förblir personligt.</strong> Välj <strong>Personlig</strong> för dina egna konton. De används bara i dina privata konversationer med dina egna agenter.",
       "<strong>Lösenord stannar hos personer.</strong> När en sida behöver ett lösenord eller en kod frågar agenten efter det med ett kort i konversationen. Det du skriver går direkt in i fältet på sidan; agenten ser det aldrig, och det sparas inte i konversationen."
+    ]
+  },
+  "which": {
+    "title": "Välj din personliga webbläsare, teamets webbläsare eller ett privat fönster",
+    "text": [
+      "I din konversation med dig själv, tryck på <strong>Browser</strong> och välj en innan du trycker på <strong>Öppna webbläsare</strong>. <strong>Personlig</strong> är vald från början."
+    ],
+    "terms": [
+      {
+        "term": "Personlig",
+        "meaning": "Din egen webbläsare i det här teamet. Sajter du loggar in på förblir inloggade för din personliga assistent och dina personliga agenter i dina privata konversationer, och för ingen annan."
+      },
+      {
+        "term": "Team",
+        "meaning": "Teamets webbläsare. Varje agent i teamet kan använda de sajter du loggar in på. Innan du tar kontroll frågar Nessie <strong>Dela dina inloggningar med hela teamet?</strong> Tryck på <strong>Dela med teamet</strong> för att fortsätta."
+      },
+      {
+        "term": "Privat",
+        "meaning": "Ett fönster för en sajt du inte litar på. Ingenting sparas: inga inloggningar och inga flikar."
+      }
+    ],
+    "after": [
+      "När du är klar i en webbläsare som du öppnade själv, tryck på <strong>Klar</strong>."
     ]
   },
   "words": {

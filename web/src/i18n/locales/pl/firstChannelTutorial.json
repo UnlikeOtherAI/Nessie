@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Co zrobisz",
+    "text": [
+      "Założysz kanał dla jednego zadania w Juniper Studio, zmyślonym studiu projektowym, dołączysz do niego dwoje współpracowników, przeprowadzisz tam krótką rozmowę i do nich zadzwonisz. Na koniec kanał zawiera twoją wiadomość z odpowiedzią w wątku, wysłałeś wiadomość bezpośrednią i rozpocząłeś połączenie."
+    ],
+    "items": [
+      "Zespół z dwiema osobami współpracującymi, tutaj Sam i Priya, które przyjęły zaproszenia. Zob. <firstTeam>Skonfiguruj swój zespół i zaproś ludzi</firstTeam>.",
+      "Zespół, którego połączenia używają Jitsi, co nie wymaga konta. Właściciel albo administrator organizacji wybiera je w sekcji <strong>Połączenia</strong> na stronie zespołu. Zob. <callService>Wybierz usługę połączeń</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Utwórz kanał",
+    "steps": [
+      "Otwórz <strong>Kanały</strong> na lewym pasku. Obok <strong>Kanały udostępnione</strong> naciśnij plus, <strong>Utwórz kanał</strong>. Otworzy się okno <strong>Utwórz kanał</strong>.",
+      "Jako <strong>Nazwę</strong> wpisz <strong>client-website</strong>, zostaw <strong>Widoczność</strong> na <strong>Publiczny</strong> i naciśnij <strong>Utwórz kanał</strong>. Kanał się otworzy, a ty jesteś jego pierwszym członkiem."
+    ]
+  },
+  "people": {
+    "title": "2. Dodaj współpracowników",
+    "steps": [
+      "W nagłówku kanału naciśnij <strong>Członkowie (1)</strong>. Otworzą się <strong>Szczegóły</strong> na karcie <strong>Osoby</strong>.",
+      "Naciśnij <strong>Dodaj osoby</strong>, a potem naciśnij <strong>Dodaj</strong> przy Samie i przy Priyi."
+    ],
+    "after": [
+      "Zamknij <strong>Szczegóły</strong>. Nagłówek pokazuje teraz trzech członków, a kanał pojawia się na liście Sama i Priyi pod <strong>Kanały udostępnione</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Napisz wiadomość i odpowiedz w wątku",
+    "steps": [
+      "W polu wiadomości wpisz <strong>@</strong> i wybierz Sama, a następnie wpisz <strong>czy możesz wysłać nowe zdjęcia na stronę główną?</strong> i naciśnij Enter. Twoja wiadomość pojawi się w kanale, a wzmianka zwróci na nią uwagę Sama.",
+      "Wskaż swoją wiadomość i naciśnij <strong>Odpowiedz w wątku</strong>. Panel <strong>Wątek</strong> otworzy się obok kanału.",
+      "W panelu wpisz <strong>Potrzebuję ich do piątku.</strong> i naciśnij Enter. Pasek pod pierwszą wiadomością mówi, że jest jedna odpowiedź."
+    ],
+    "after": [
+      "Wątek trzyma dalszą część z pytaniem, dzięki czemu kanał pozostaje czytelny."
+    ]
+  },
+  "direct": {
+    "title": "4. Wyślij wiadomość bezpośrednią",
+    "steps": [
+      "Obok <strong>Bezpośrednie</strong> naciśnij plus, <strong>Rozpocznij nowy czat</strong>. Otworzy się strona <strong>Nowa wiadomość</strong>.",
+      "W polu <strong>Do</strong> wyszukaj Priyę i wybierz ją. Wpisz <strong>Czy możesz zerknąć na kolory, zanim Sam wyśle zdjęcia?</strong> i naciśnij Enter. Rozmowa pojawi się pod <strong>Bezpośrednie</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Rozpocznij połączenie",
+    "steps": [
+      "Otwórz ponownie <strong>client-website</strong> i naciśnij w nagłówku <strong>Rozpocznij połączenie</strong>. Otworzy się okno <strong>Połączenie rozpoczęte</strong>, a Sam i Priya zostaną zadzwonieni.",
+      "Naciśnij <strong>Dołącz do połączenia</strong>, aby otworzyć spotkanie."
+    ],
+    "after": [
+      "Każdy współpracownik widzi okno <strong>Połączenie przychodzące</strong> na dowolnym ekranie Nessie, który ma otwarty, i naciska <strong>Przyjmij</strong>, aby dołączyć, albo <strong>Odrzuć</strong>. Okno <strong>Połączenie rozpoczęte</strong> pokazuje odpowiedź każdego pod <strong>Odpowiedzi</strong>."
+    ]
+  },
+  "check": {
+    "title": "Sprawdź, czy się udało",
+    "text": [
+      "<strong>client-website</strong> wymienia trzech członków i pokazuje twoją wiadomość z wątkiem, a twoja wiadomość do Priyi jest pod <strong>Bezpośrednie</strong>."
+    ],
+    "items": [
+      "Przy dodawaniu osób nie pojawia się Sam ani Priya, bo jeszcze nie przyjęli zaproszenia. Zob. <pending>Zobacz, kto jest w twoim zespole</pending>.",
+      "<strong>Rozpocznij połączenie</strong> mówi <strong>Dodaj kolejną osobę, aby rozpocząć połączenie</strong>: najpierw dodaj kogoś do kanału.",
+      "Połączenie się nie rozpoczyna i prosi o podłączenie konta: twój zespół używa Google Meet albo Microsoft Teams. Wybierz Jitsi albo <callAccount>podłącz konto</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Co dalej",
+    "items": [
+      "<firstAgent>Utwórz swojego pierwszego agenta i daj mu zadanie</firstAgent>.",
+      "<settings>Zmień ustawienia kanału</settings>, takie jak temat, kto go widzi i kto w nim jest.",
+      "<respond>Jak agenci odpowiadają</respond> wyjaśnia, co się dzieje, gdy agent jest w kanale.",
+      "<calls>Połączenia</calls> obejmuje nieodebrane połączenia i inne usługi połączeń."
+    ]
+  }
+}

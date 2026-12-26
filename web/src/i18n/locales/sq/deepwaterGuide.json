@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater heton një pyetje në internetin publik dhe shkruan një raport me burimet e tij. Përdore kur një pyetje kërkon më shumë lexim se një përgjigje e shpejtë në një bisedë. Pranon çfarë duhet të hetojë përpara se të nisë kërkimi, dhe raporti ruhet te Dokumentet.",
+  "sections": {
+    "find": {
+      "title": "Ku e gjeni",
+      "items": [
+        "Në një bisedë ose në një fije përgjigjesh, shtyp butonin <strong>Kërkim me DeepWater</strong> pranë kutisë së mesazhit. Çdo gjë që ke shkruar bëhet pyetja, dhe rezultati kthehet në atë bisedë.",
+        "Hap <strong>Dokumentet</strong> dhe zgjidh <strong>Kërkim</strong> për të parë çdo kërkim që mund ta shohësh, më i riu i pari. <strong>Kërkim i ri</strong> aty e dërgon rezultatin te biseda jote me <assistant>Asistentin Personal</assistant>. Hyrja <strong>Kërkim</strong> shfaqet ndërsa DeepWater është i ndezur për ekipin tënd.",
+        "Në aplikacionet për telefon, hap menynë e gjërave që mund t'i shtosh një mesazhi dhe zgjidh <strong>Kërkim me DeepWater</strong>, ose hap <strong>Dokumentet</strong> dhe zgjidh <strong>Kërkim</strong>."
+      ],
+      "after": [
+        "Mysafirët e një ekipi nuk e kanë butonin Kërkim."
+      ]
+    },
+    "before": {
+      "title": "Para se të filloni",
+      "text": [
+        "DeepWater është i fikur derisa një pronar ose administrator i ekipit ta ndezë për ekipin. Nëse është i fikur ose ka nevojë për përditësim, butoni Kërkim hapet prapë dhe e thotë këtë."
+      ],
+      "steps": [
+        "Hap <strong>Apps</strong> dhe zgjidh <strong>Kërkimi DeepWater</strong>.",
+        "Shtyp <strong>Ndiz DeepWater</strong>. Nëse ekipi ka një version më të vjetër, shtyp <strong>Përditëso DeepWater</strong>."
+      ],
+      "after": [
+        "Nëse faqja thotë se DeepWater nuk është konfiguruar në këtë server Nessie, personi që administron serverin duhet ta përfundojë këtë më parë. Nëse Nessie thotë se identifikimi yt nuk është i lidhur, shtyp <strong>Hyni sërish</strong> dhe përdor llogarinë e organizatës tënde.",
+        "<strong>Fik DeepWater</strong> ndalon kë do që në ekip të nisë kërkime dhe heq veglat e kërkimit të agjentëve. Raportet e përfunduara mbeten te Dokumentet. Ndërsa një kërkim është ende i hapur, DeepWater nuk mund të fiket ose përditësohet: lëri të përfundojë ose anuloje."
+      ]
+    },
+    "brief": {
+      "title": "Bëj marrëveshje për përmbledhjen",
+      "steps": [
+        "Shtyp butonin Kërkim, ose <strong>Kërkim i ri</strong>.",
+        "Te <strong>Çfarë dëshiron të kërkosh?</strong>, shkruaj pyetjen. Te <strong>Sfondi</strong>, mund të shtosh për kë është raporti, çfarë di tashmë dhe çfarë të lihet jashtë.",
+        "Shtyp <strong>Planifiko me DeepWater</strong>. Planifikuesi i kërkimit përgjigjet me pyetje dhe një plan të parë.",
+        "Përgjigju te kutia e përgjigjes dhe shtyp <strong>Dërgo</strong>, ose shtyp Ctrl+Enter (⌘+Enter në Mac). <strong>Sugjero një qasje tjetër</strong> i kërkon planifikuesit një plan tjetër.",
+        "Kontrollo shtyllat dhe cilësimet, pastaj nis kërkimin."
+      ],
+      "after": [
+        "Asgjë nuk kërkohet derisa ta nisësh. Një përmbledhje që nuk e ke nisur është private për ty. Një pyetje ka nga 3 deri në 20.000 karaktere dhe sfondi deri në 50.000. Nëse teksti yt duket se përmban një fjalëkalim ose çelës, Nessie të kërkon ta heqësh."
+      ]
+    },
+    "pillars": {
+      "title": "Ndrysho shtyllat",
+      "text": [
+        "Shtyllat janë pjesët e pyetjes që mbulon kërkimi. Çdo shtyllë bëhet një kapitull i raportit."
+      ],
+      "items": [
+        "Kliko një shtyllë për ta shkruar sërish.",
+        "Përdor shigjetat për ta lëvizur një shtyllë lart ose poshtë, dhe kryqin për ta hequr.",
+        "Shtyp <strong>Shto shtyllë</strong> për të shkruar një të tuajën. Një përmbledhje mban deri në 60 shtylla, secila nën 500 karaktere.",
+        "Ndryshimet e tua dërgohen me përgjigjen e radhës, ose kur nis kërkimin. Deri atëherë shënohen <strong>Nuk është dërguar ende</strong>, dhe <strong>Zhbëj</strong> i kthen mbrapsht."
+      ],
+      "after": [
+        "<strong>Krahasoni planet e kërkimit</strong> vendos <strong>Planin e punës</strong> pranë një <strong>Studimi me një seksion</strong> dhe një <strong>Interval tjetër kohor</strong>. Zgjidh një për ta ndryshuar."
+      ]
+    },
+    "settings": {
+      "title": "Zgjidh thellësinë, gjatësinë dhe gjuhën",
+      "text": [
+        "Planifikuesi sugjeron secilin cilësim. Një cilësim që ndryshon shënohet <strong>Zgjedhja juaj</strong>; <strong>Lëre DeepWater të zgjedhë</strong> ia kthen atij. Planifikuesi mund ta ndryshojë prapë zgjedhjen tënde dhe shpjegon pse."
+      ],
+      "terms": [
+        {
+          "term": "Sa e thellë",
+          "meaning": "Sa kërkim bëhet: <strong>Të çelur</strong> (një orientim i shpejtë), <strong>Standard</strong> (mbulim i balancuar për shumicën e pyetjeve), <strong>E thellë</strong> (lexim më i gjerë dhe kontroll më i madh) ose <strong>E rëndë</strong> (kërkimi më i gjerë)."
+        },
+        {
+          "term": "Detaji i raportit",
+          "meaning": "Sa thotë secili kapitull: <strong>E shkurtër</strong>, <strong>Standard</strong>, <strong>E detajuar</strong>, <strong>E plotë</strong> ose <strong>Disertacion</strong>. Disertacioni shton përbërje më të gjatë dhe një shqyrtim të provave, kështu që mund të zgjasë më shumë. Nuk ka gjatësi fikse."
+        },
+        {
+          "term": "Gjuha e raportit",
+          "meaning": "Gjuha në të cilën shkruhet raporti."
+        },
+        {
+          "term": "Gjuhët e burimeve",
+          "meaning": "Nën <strong>Cilësimet e avancuara</strong>. Burimet në anglisht kërkohen gjithmonë; shto gjuhë të tjera për t'i kërkuar gjithashtu. Kjo nuk e ndryshon gjuhën e raportit."
+        },
+        {
+          "term": "Kërkimi i burimeve",
+          "meaning": "Nën <strong>Cilësimet e avancuara</strong>. <strong>Standard</strong>, ose <strong>Premium</strong>, që lexon më shumë rezultate për çdo kërkim."
+        },
+        {
+          "term": "Burimet nga",
+          "meaning": "Nën <strong>Cilësimet e avancuara</strong>. Sa të reja duhet të jenë burimet: <strong>Çdo kohë</strong>, ose ditën, javën, muajin ose vitin e fundit."
+        },
+        {
+          "term": "Stili i shkrimit",
+          "meaning": "Nën <strong>Cilësimet e avancuara</strong>. <strong>Standard</strong>, <strong>Shkencor</strong>, <strong>Letrar</strong>, <strong>Lajm javor</strong>, <strong>Tekst i thjeshtë</strong>, <strong>Tregimtar</strong>, <strong>Shpjegues</strong> ose <strong>Ekzekutiv</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Nis kërkimin",
+      "steps": [
+        "Te <strong>Formati i raportit</strong>, zgjidh <strong>Raport i plotë</strong> ose <strong>Vetëm përmbledhja</strong>. Vetëm përmbledhja nuk e shkruan raportin përfundimtar.",
+        "Lëre <strong>Publiko në research.deepwater.live</strong> të fikur, përveç nëse kushdo me lidhjen duhet të mund ta lexojë raportin e përfunduar.",
+        "Shtyp <strong>Nis raportin e plotë</strong> ose <strong>Nis përmbledhjen</strong>."
+      ],
+      "after": [
+        "Nisja mbetet e padisponueshme ndërsa planifikuesi po përgjigjet ose kur përmbledhja nuk ka asnjë shtyllë; rreshti nën buton thotë pse. Nessie nuk shfaq çmim për kërkimin. Nëse organizata jote nuk ka kredit të mjaftueshëm, një mesazh e thotë këtë."
+      ]
+    },
+    "follow": {
+      "title": "Ndiq përparimin",
+      "text": [
+        "Një kartelë kërkimi shfaqet në bisedë dhe përditësohet ndërsa puna vazhdon, kështu që mund ta lësh faqen. Ajo tregon fazat, burimet e gjetura deri tani dhe sa kohë ka që kërkimi po zhvillohet. Shtyp <strong>Shiko përmbledhjen</strong> për të parë çfarë u pranua.",
+        "Kur një përmbledhje është gati përpara raportit të plotë, shtyp <strong>Hap përmbledhjen</strong> ndërsa pjesa tjetër vazhdon. Kur kërkimi përfundon, Nessie përgjigjet nën kartelë dhe të njofton."
+      ]
+    },
+    "read": {
+      "title": "Lexo raportin dhe kontrollo burimet e tij",
+      "steps": [
+        "Shtyp <strong>Hap raportin e plotë në Dokumentet</strong>. Për një kërkim vetëm me përmbledhje, hap përmbledhjen.",
+        "Në kompjuter, kalo mbi një paragraf për të parë burimet e tij pranë raportit, dhe kliko për t'i mbajtur aty. Në telefon ose në një dritare të ngushtë, prek një paragraf ose një numër reference.",
+        "Hap adresën e një burimi për të kontrolluar çfarë thotë. <strong>Kërkon</strong>, me një numërim, mbi raport i liston të gjitha."
+      ],
+      "after": [
+        "Një raport i nisur në kanalin e një projekti ruhet te <documents>Dokumentet</documents> e atij projekti. Një i nisur në një mesazh direkt, me Asistentin tënd Personal ose nga <strong>Dokumentet</strong> → <strong>Kërkim</strong>, ruhet te <strong>Dokumentet e mia</strong>."
+      ]
+    },
+    "download": {
+      "title": "Shkarko ose kopjo raportin",
+      "text": [
+        "Kartela e kërkimit, rreshti i saj nën <strong>Kërkim</strong> dhe përgjigja që njofton rezultatin ofrojnë të njëjtat butona."
+      ],
+      "items": [
+        "<strong>Shkarko raportin (.md)</strong>, ose <strong>Shkarko përmbledhjen (.md)</strong>, ruan tekstin siç e shkroi DeepWater.",
+        "<strong>Shkarko burimet (.csv)</strong> ruan listën e burimeve si skedar fletëllogaritjeje.",
+        "<strong>Kopjo markdown</strong> kopjon raportin. Nëse shfletuesi nuk e lejon, teksti shfaqet i zgjedhur që ta kopjosh vetë.",
+        "<strong>Hap në research.deepwater.live</strong> shfaqet nëse e ke publikuar raportin."
+      ]
+    },
+    "retry": {
+      "title": "Kur një rezultat nuk ruhet ose një kërkim nuk përfundon",
+      "items": [
+        "Nëse raporti është gati por nuk mund të ruhej te Dokumentet, kartela thotë pse. Shtyp <strong>Provo sërish importimin</strong>. Ai ruan rezultatin ekzistues dhe nuk e përsërit kërkimin. Vetëm personi që kërkoi kërkimin mund ta bëjë këtë.",
+        "Nëse leja për kërkimin nuk vlen më, shtypni <strong>Kërkim i ri</strong> dhe merrni vesh një përmbledhje të re.",
+        "Nëse një kërkim thotë <strong>Nuk përfundoi</strong>, shtypni <strong>Nise përsëri</strong> për të hapur një përmbledhje të re me të njëjtën pyetje."
+      ]
+    },
+    "cancel": {
+      "title": "Anuloni një kërkim",
+      "steps": [
+        "Hapni kërkimin me <strong>Shiko përmbledhjen</strong> ose <strong>Vazhdo përmbledhjen</strong>.",
+        "Shtypni <strong>Hidh përmbledhjen</strong> para se të nisë, ose <strong>Anulo kërkimin</strong> kur po zhvillohet.",
+        "Konfirmoni me <strong>Hidh</strong> ose <strong>Ndalo kërkimin</strong>."
+      ],
+      "after": [
+        "Ndalimi zgjat pak, dhe kartela shkruan <strong>Anulua</strong> kur të ketë ndodhur. Një kërkim i ndaluar nuk mund të vazhdohet. Një pronar ose administrator i ekipit mund të anulojë edhe një kërkim të hapur nga faqja e DeepWater te <strong>Apps</strong>, kur bllokon një ndryshim atje."
+      ]
+    },
+    "words": {
+      "title": "Çfarë do të thonë fjalët",
+      "terms": [
+        {
+          "term": "Merret vesh për përmbledhjen",
+          "meaning": "Ju, ose një agjent, dhe planifikuesi jeni ende duke vendosur çfarë do të kërkohet."
+        },
+        {
+          "term": "Nisja dhe kërkimi",
+          "meaning": "Kërkimi është nisur dhe po zhvillohet. Ndërsa zhvillohet, etiketa mund të tregojë fazën e tanishme, si <strong>Duke kërkuar</strong>."
+        },
+        {
+          "term": "Përgatitja, Kërkimi, Analiza, Përmbledhja, Raporti përfundimtar",
+          "meaning": "Fazat e një kërkimi në punë. Secila është në pritje, në punë, e përfunduar, e dështuar, e ndaluar ose e kapërcyer."
+        },
+        {
+          "term": "E përfunduar",
+          "meaning": "Rezultati është gati."
+        },
+        {
+          "term": "Nuk përfundoi",
+          "meaning": "Kërkimi mbaroi pa u përfunduar."
+        },
+        {
+          "term": "Anulua",
+          "meaning": "Dikush e ndaloi."
+        }
+      ]
+    },
+    "good": {
+      "title": "Dobi për të ditur",
+      "items": [
+        "Një agjent që ka marrë DeepWater mund të merret vesh për një përmbledhje dhe të nisë kërkimin për ju. Kërkimi i tij mbetet privat për personat që mund ta shohin bisedën dhe nuk mund të botohet. Ju mund ta lexoni përmbledhjen e tij dhe ta anuloni.",
+        "Pasi një kërkim është nisur, të tjerët në bisedë mund ta ndjekin vetëm nëse lejohen të shohin atë nga u ndërtua. Dikush që nuk lejohet e sheh që është fshehur.",
+        "Çdo ekip ka kërkimet e veta. Kur ndërroni ekipin, shihen ato të ekipit tjetër.",
+        "Raporti shkruhet nga ajo që gjeti DeepWater. Kontrolloni burimet para se të veproni sipas tij."
+      ]
+    }
+  }
+}

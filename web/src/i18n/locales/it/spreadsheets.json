@@ -30,15 +30,44 @@
         "Per usare il foglio di calcolo come elenco con colonne tipizzate, scegli <strong>Crea una tabella da questo</strong>. <tables>Importalo in Tables</tables> per lavorare con una copia separata della sua versione salvata più recente."
       ]
     },
+    "openFile": {
+      "title": "Apri un file già presente in Documents",
+      "text": [
+        "Un .xlsx, .csv o .tsv può trovarsi in Documents come file e non come spreadsheet, per esempio uno salvato da una conversazione. Lì puoi leggerlo, e trasformarlo in uno spreadsheet per modificarlo."
+      ],
+      "steps": [
+        "Apri il menu del file, oppure apri il file.",
+        "Scegli <strong>Apri come spreadsheet</strong>. Nessie legge il file e apre un nuovo spreadsheet nella stessa cartella."
+      ],
+      "after": [
+        "Il file originale resta dov’è, invariato. È diverso dall’importare un file dal computer: quello crea subito uno spreadsheet. Per scegliere un file per una cartella, fai clic con il pulsante destro su una parte vuota della cartella e scegli <strong>Da un file .xlsx, .csv o .tsv</strong>.",
+        "Devi poter modificare la cartella. Un vecchio file .xls ha l’opzione disattivata: salvalo come .xlsx e caricalo."
+      ]
+    },
     "edit": {
       "title": "Lavorare nella griglia",
       "items": [
         "<strong>Formule e formattazione.</strong> Formule, formati dei numeri, caratteri, colori, bordi, righe e colonne bloccate, e più fogli in un unico spreadsheet funzionano tutti. <strong>Formato</strong> mostra o nasconde la barra della formattazione.",
         "<strong>Ordina.</strong> Seleziona un intervallo e premi <strong>Ordina…</strong>. Ordina per una o più colonne, e seleziona <strong>I dati hanno una riga di intestazione</strong> per mantenere i titoli in cima.",
-        "<strong>Filtra.</strong> <strong>Filtra</strong> aggiunge un filtro a ogni colonna. Filtra per i valori che selezioni, oppure per una condizione come <strong>Maggiore di</strong> o <strong>Il testo contiene</strong>. La barra sopra la griglia elenca i filtri in uso; <strong>Rimuovi tutti</strong> li toglie.",
+        "<strong>Filtra.</strong> <strong>Filtra</strong> aggiunge un filtro a ogni colonna. Filtra in base ai valori che spunti, o in base a una condizione come <strong>Maggiore di</strong> o <strong>Il testo contiene</strong>. La striscia sopra la griglia elenca i filtri in uso; <strong>Rimuovi tutti</strong> li elimina. Dopo aver cambiato dei valori, <strong>Riapplica</strong> controlla di nuovo le righe rispetto ai filtri.",
         "<strong>Trova e sostituisci.</strong> Cerca in questo foglio, in tutti i fogli o in un intervallo, con opzioni per distinguere maiuscole e minuscole, corrispondere a celle intere, cercare dentro le formule o usare le espressioni regolari.",
         "<strong>Schermo intero.</strong> Riempie la finestra con la griglia.",
         "<strong>Su telefono o tablet.</strong> Nelle app, tocca una cella per selezionarla e toccala di nuovo per modificarla. Trascina le maniglie rotonde per selezionare un intervallo, oppure tocca un’intestazione per selezionare tutta la riga o la colonna. Mentre scrivi una formula, toccando una cella ne inserisci l’indirizzo. Per cambiare la larghezza di una colonna, selezionala e trascina la maniglia sulla sua intestazione."
+      ]
+    },
+    "formulas": {
+      "title": "Usa formule e più fogli",
+      "text": [
+        "Scrivi una formula in una cella o nella barra delle formule sopra la griglia, iniziando con =. Può fare riferimento a celle di altri fogli."
+      ],
+      "items": [
+        "<strong>In un browser.</strong> Le schede in basso sono i fogli. Usa il pulsante più per aggiungerne uno, e fai doppio clic su una scheda per rinominarla.",
+        "Fai clic con il pulsante destro su una scheda, oppure premi la sua freccia, per spostare il foglio a sinistra o a destra, rinominarlo, cambiarne il colore, duplicarlo, nasconderlo o eliminarlo. L’ultimo foglio visibile non può essere nascosto né eliminato.",
+        "Il pulsante dell’elenco dei fogli accanto al più mostra tutti i fogli. Scegli lì un foglio nascosto per mostrarlo di nuovo.",
+        "<strong>Nelle app.</strong> <strong>Fogli</strong>, sotto la griglia, contiene <strong>Aggiungi foglio</strong>, <strong>Rinomina…</strong>, <strong>Duplica</strong>, <strong>Colore scheda</strong>, <strong>Sposta a sinistra</strong>, <strong>Sposta a destra</strong>, <strong>Nascondi</strong>, <strong>Mostra</strong> ed <strong>Elimina</strong>."
+      ],
+      "after": [
+        "Le app non calcolano da sole le formule. Una formula che scrivi lì resta visibile come l’hai scritta, finché Nessie non rimanda il risultato; quindi, mentre sei offline, rimane così."
       ]
     },
     "together": {

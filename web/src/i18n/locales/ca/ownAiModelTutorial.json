@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Què faràs",
+    "text": [
+      "Executareu un model petit al vostre Mac o PC amb Windows amb Ollama, el triareu per a un agent privat i comprovareu que el vostre ordinador ha escrit la resposta. Nessie continua enviant la sol·licitud, així que el que l’agent necessita llegir per a ella viatja fins al vostre ordinador."
+    ],
+    "items": [
+      "Un ordinador ja connectat al vostre equip amb Nessie Computer, encès. Vegeu <firstComputer>Connecta un Nessie Computer</firstComputer>.",
+      "Prou espai lliure al disc i memòria per al model. L’exemple, <code>qwen3:8b</code>, és una descàrrega d’uns 5 GB.",
+      "Un agent privat propi. Aquest tutorial l’anomena <strong>Ajudant del café</strong>. Per crear-lo, vegeu <firstAgent>Crea el vostre primer agent</firstAgent>.",
+      "IA en ordinadors de les persones permesa a la vostra organització. Un propietari o administrador de l’organització l’activa una vegada: vegeu <allow>Permet la IA als ordinadors de les persones</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Feu que el model s’executi",
+    "steps": [
+      "Al vostre ordinador connectat, instal·leu Ollama des de la <ollama>pàgina de descàrrega d’Ollama</ollama> i obriu-la. Ollama després s’executa en segon pla.",
+      "Obriu Terminal en un Mac o PowerShell en Windows, escriviu <code>ollama pull qwen3:8b</code> i premeu Intro. El model es descarrega, i l’ordre informa de l’èxit quan ha acabat."
+    ]
+  },
+  "offer": {
+    "title": "2. Comproveu que Nessie Computer el veu",
+    "steps": [
+      "Obriu Nessie Computer, trieu el vostre equip a la part superior i obriu la pestanya <strong>IA</strong>.",
+      "Sota <strong>Servidors de models</strong>, busqueu <strong>Ollama</strong>. Mostra <strong>En línia</strong>, l’adreça en aquest ordinador i <code>qwen3:8b</code>. No cal afegir-lo: Nessie Computer troba Ollama al seu port habitual."
+    ],
+    "after": [
+      "Si el model no hi és, premeu <strong>Comprova les connexions</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Trieu-lo per a un agent",
+    "steps": [
+      "A Nessie, obriu <strong>Admin</strong> → <strong>Agents</strong> → <strong>Les meves</strong> i seleccioneu <strong>Ajudant del café</strong>. La pàgina de l’agent s’obre a la pestanya <strong>Quant a</strong>.",
+      "Sota <strong>Model</strong>, obriu el camp del model i escriviu <code>qwen3</code>. El model apareix sota <strong>Els teus ordinadors</strong>.",
+      "Seleccioneu-lo. L’elecció es desa al moment, i només canvia aquest agent."
+    ]
+  },
+  "talk": {
+    "title": "4. Parleu amb l’agent",
+    "steps": [
+      "Premeu <strong>Obre la conversa</strong> a la pàgina de l’agent. Un punt verd al costat del nom de l’agent a la part superior diu <strong>Model local en línia</strong> quan hi apunteu.",
+      "Escriviu “Escriu una línia curta per a la pissarra d’avui, el pastís de pastanaga, £3 la porció.” i envieu-la. L’agent respon. La primera resposta pot trigar més mentre el model es carrega."
+    ]
+  },
+  "check": {
+    "title": "Comproveu que ha funcionat",
+    "text": [
+      "Tot seguit de la resposta, escriviu <code>ollama ps</code> a la mateixa finestra del terminal. Enumera <code>qwen3:8b</code> com a carregat, perquè el vostre ordinador l’acaba d’executar. Un agent configurat amb un model al vostre ordinador mai no recorre a un model al núvol, així que la resposta va venir d’allà."
+    ],
+    "items": [
+      "El model no és sota <strong>Els teus ordinadors</strong>. Comproveu que l’ordinador està encès amb Nessie Computer i Ollama oberts, i que la IA als ordinadors de les persones està permesa. Després premeu <strong>Comprova les connexions</strong> a la pestanya <strong>IA</strong> i torneu a carregar la pàgina de l’agent.",
+      "No arriba cap resposta i el punt al costat del nom de l’agent es torna vermell, amb <strong>Model local fora de línia</strong> quan hi apunteu. Obriu Ollama i Nessie Computer en aquest ordinador, i vegeu <words>Què signifiquen les paraules</words>."
+    ]
+  },
+  "next": {
+    "title": "Què segueix",
+    "items": [
+      "<share>Deixeu que el vostre equip usi el model</share>.",
+      "<server>Connecteu un servidor de models diferent</server>.",
+      "<models>Compareu models i vigileu el cost</models>."
+    ]
+  }
+}

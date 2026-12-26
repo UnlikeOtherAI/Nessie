@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Registrul contabil general ține cărțile echipei: planul de conturi, jurnalele înregistrate în el și perioadele pe care le-ați închis. Rapoartele arată numerarul și poziția contabilă, iar la sfârșitul lunii puteți descărca un pachet de documente pentru contabilul dumneavoastră.",
+      "Înregistrările de numerar, facturile și facturile furnizorilor ajung în situațiile contabile abia după ce le înregistrați în registrul contabil."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Configurarea registrului</strong>, pentru a configura cărțile și conturile.",
+      "<strong>Finanțe</strong> › <strong>Registru contabil general</strong>, cu <strong>Planul de conturi</strong>, <strong>Jurnale și activitate</strong>, <strong>Verificarea sursei</strong> și <strong>Închiderea perioadei</strong>.",
+      "<strong>Finanțe</strong> › <strong>Rapoarte</strong>, cu <strong>Rapoarte de numerar</strong> și <strong>Rapoarte contabile</strong>. Prezentarea generală a Finanțelor are și un buton <strong>Rapoarte</strong>.",
+      "<strong>Finanțe</strong> › <strong>Sfârșitul lunii</strong>.",
+      "<strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Raportare</strong>, pentru moneda de raportare și cursurile de schimb."
+    ],
+    "after": [
+      "Aplicațiile Nessie pentru iPhone, iPad și Android au propriile ecrane pentru registru, extras și sfârșitul lunii."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Acceptați condițiile Finanțelor și verificați accesul pe <finance>Finanțe: începeți aici</finance>. Ce puteți vedea și face în registru depinde de accesul dumneavoastră la Finanțe în echipa selectată.",
+      "Înregistrați mai întâi banii: vedeți <financeCash>registrul de casă</financeCash>, <financeInvoicing>facturarea</financeInvoicing> și <financeSuppliers>furnizorii și facturile</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Configurați cărțile",
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Configurarea registrului</strong>.",
+      "Alegeți <strong>Moneda cărților</strong> și <strong>Prima dată contabilă</strong>, apoi alegeți <strong>Configurați cărțile</strong>. Nu le mai puteți schimba după aceea.",
+      "Adăugați conturile, apoi înregistrați soldurile de deschidere datate la prima dată contabilă."
+    ]
+  },
+  "accounts": {
+    "title": "Construiți planul de conturi",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Registru contabil general</strong> › <strong>Planul de conturi</strong> și alegeți <strong>Adăugați cont</strong>.",
+      "Introduceți <strong>Codul contului</strong> și <strong>Numele contului</strong>, apoi alegeți <strong>Tipul contului</strong>: <strong>Activ</strong>, <strong>Pasiv</strong>, <strong>Capital propriu</strong>, <strong>Venit</strong> sau <strong>Cheltuială</strong>.",
+      "Alegeți rândul unui cont ca să vedeți jurnalele care îl folosesc."
+    ]
+  },
+  "journals": {
+    "title": "Înregistrați și anulați jurnale",
+    "steps": [
+      "Deschideți <strong>Registru contabil general</strong> › <strong>Jurnale și activitate</strong> și alegeți <strong>Jurnal nou</strong>. Aveți nevoie de cel puțin două conturi.",
+      "Alegeți <strong>Tipul jurnalului</strong>: <strong>Solduri de deschidere</strong>, <strong>Jurnal manual</strong>, <strong>Acumulare</strong> sau <strong>Ajustare</strong>. Soldurile de deschidere trebuie datate la prima dată contabilă.",
+      "Introduceți <strong>Data contabilă</strong> și o descriere, apoi completați fiecare linie cu un cont, debit sau credit și o sumă. Folosiți <strong>Adăugați linie</strong> pentru mai multe. Totalurile de debit și de credit trebuie să fie egale.",
+      "Alegeți <strong>Înregistrați jurnalul</strong>."
+    ],
+    "after": [
+      "Pentru a corecta un jurnal înregistrat, deschideți-l și alegeți <strong>Anulați jurnalul</strong>. Dați o dată dintr-o perioadă deschisă și motivul. Anularea înregistrează fiecare linie pe partea opusă, iar originalul rămâne în istoric."
+    ]
+  },
+  "sources": {
+    "title": "Înregistrați în registru documentele salvate",
+    "text": [
+      "Verificarea sursei listează înregistrările Finanțe pe care le-ați salvat: <strong>Tranzacție de numerar</strong>, <strong>Factură sau notă de credit emisă</strong>, <strong>Plată de la client</strong>, <strong>Rambursare către client</strong>, <strong>Factură de la furnizor</strong> și <strong>Ajustare a facturii furnizorului</strong>. Schimbați <strong>Tipul înregistrării</strong> din filtre ca să vedeți fiecare tip."
+    ],
+    "steps": [
+      "Deschideți <strong>Registru contabil general</strong> › <strong>Verificarea sursei</strong>.",
+      "La o înregistrare marcată <strong>De verificat</strong>, alegeți <strong>Verificați pentru înregistrare</strong>.",
+      "Verificați descrierea, alegeți un cont și o parte pentru fiecare linie și faceți ca debitele și creditele să corespundă sumei înregistrării.",
+      "Alegeți <strong>Înregistrați jurnalul</strong>."
+    ],
+    "after": [
+      "O înregistrare într-o altă monedă arată <strong>Are nevoie de un curs exact</strong> până când salvați un curs pentru data ei în <strong>Setările financiare</strong> › <strong>Raportare</strong>.",
+      "Pentru o tranzacție de numerar, o plată sau o rambursare de la client, Nessie poate propune înregistrări care se potrivesc. Dacă două descriu aceeași sumă de bani, alegeți potrivirea sub <strong>Aceeași plată sau rambursare</strong>, ca să fie înregistrată o singură dată. Pentru a înregistra separat înregistrarea, alegeți <strong>Înregistrați doar această înregistrare</strong> și scrieți un motiv.",
+      "Dacă data înregistrării este într-o perioadă închisă, dați o dată contabilă dintr-o perioadă deschisă și <strong>Motivul ajustării</strong>. Jurnalul păstrează data și motivul originale.",
+      "Modificările registrului propuse de un agent sau de un program conectat așteaptă sub <strong>Aprobări din registru</strong>. Vedeți <financeAgents>Xero, agentul CFO și aprobările financiare</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Închideți o perioadă contabilă",
+    "text": [
+      "Închiderea blochează definitiv data pe care o alegeți și toate datele anterioare. Verificați mai întâi rapoartele și înregistrările neînregistrate."
+    ],
+    "steps": [
+      "Deschideți <strong>Registru contabil general</strong> › <strong>Închiderea perioadei</strong>.",
+      "Introduceți <strong>Închideți până la (inclusiv)</strong>. Nessie arată câte înregistrări sursă rămân neînregistrate până la această dată.",
+      "Alegeți <strong>Verificarea sursei</strong> ca să le verificați. Dacă unele rămân neînregistrate și închideți oricum, bifați <strong>Am verificat înregistrările sursă neînregistrate pentru această închidere.</strong>",
+      "Introduceți motivul și alegeți <strong>Închideți perioada</strong>."
+    ],
+    "after": [
+      "Înregistrați mai târziu o înregistrare găsită cu o dată dintr-o perioadă deschisă, ca ajustare."
+    ]
+  },
+  "cashReports": {
+    "title": "Verificați soldurile de numerar și fluxul de numerar",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Rapoarte</strong> › <strong>Rapoarte de numerar</strong>.",
+      "În filtre, setați <strong>De la</strong> și <strong>Până la</strong>, alegeți o monedă de raportare dacă doriți totaluri convertite și alegeți <strong>Aplicați perioada</strong>.",
+      "Verificați soldurile până la data de sfârșit, inclusiv conturile arhivate.",
+      "Alegeți o monedă sub <strong>Fluxul de numerar</strong> ca să filtrați <strong>Înregistrările sursă</strong>, apoi deschideți o înregistrare ca să vedeți documentul."
+    ],
+    "after": [
+      "<strong>Fluxul de numerar</strong> arată încasările, plățile și mișcarea netă în fiecare monedă originală. Transferurile apar în înregistrările sursă și rămân în afara totalurilor fluxului de numerar. Corecturile se numără în data corecturii.",
+      "Totalurile convertite folosesc cursul salvat pentru data de înregistrare a fiecărei înregistrări și arată câte înregistrări au fost lăsate afară. Butonul <strong>Preferințe</strong> de lângă acest mesaj deschide <strong>Setările financiare</strong> › <strong>Raportare</strong>, unde puteți adăuga cursurile lipsă."
+    ]
+  },
+  "statements": {
+    "title": "Citiți rapoartele contabile",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Rapoarte</strong> › <strong>Rapoarte contabile</strong> și setați perioada în filtre.",
+      "Alegeți <strong>Balanța de verificare</strong>, <strong>Contul de profit și pierdere</strong> sau <strong>Bilanțul</strong>.",
+      "Deschideți rândul unui cont ca să vedeți înregistrările sale, apoi deschideți o înregistrare ca să vedeți jurnalul. Alegeți <strong>Înapoi la rapoarte</strong> ca să reveniți.",
+      "Alegeți <strong>Păstrați această versiune în link</strong> ca să fixați datele și poziția jurnalului, astfel încât înregistrările ulterioare să nu schimbe cifrele de la acel link.",
+      "Descărcați versiunea de pe ecran ca <strong>CSV</strong> sau <strong>JSON</strong>."
+    ],
+    "after": [
+      "Rapoartele includ doar jurnalele înregistrate, până la poziția jurnalului arătată. <strong>Verificați înregistrările sursă</strong> vă duce la înregistrările pentru aceleași date."
+    ]
+  },
+  "monthEnd": {
+    "title": "Închideți luna și trimiteți contabilului documentele",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Sfârșitul lunii</strong> și alegeți <strong>Luna</strong>. Luna trecută este selectată la început.",
+      "Rezolvați verificările: <strong>Chitanțe în așteptarea înregistrării</strong>, <strong>Linii bancare nepotrivite</strong> și <strong>Înregistrări sursă neînregistrate până la sfârșitul lunii</strong>. Alegeți un rând ca să deschideți ce a rămas.",
+      "Alegeți <strong>Închiderea perioadei</strong> dacă vreți să blocați luna în registru.",
+      "Pentru a include o confirmare de depunere sau altă dovadă, atașați-o unui tichet din această echipă, alegeți <strong>Legați dovada depunerii dintr-un tichet</strong> și alegeți fișierul.",
+      "Dacă apare o alegere de țară sub <strong>Pachet pentru</strong>, alegeți o țară sau <strong>Verificare internă</strong>. Pachetele pe țări acoperă lunile din 2026.",
+      "Dacă puteți exporta salarizarea, bifați <strong>Include salarizarea finalizată</strong>, ca să fie pusă în același ZIP.",
+      "Alegeți <strong>Descărcați ZIP-ul lunar</strong>."
+    ],
+    "after": [
+      "Deschideți <code>manifest.json</code> din ZIP înainte de a-l trimite. Acesta listează ce a fost inclus și lacunele cunoscute, cum ar fi valorile lipsă sau fișierele originale. Un pachet mare sosește ca fișiere numerotate, cu un index: păstrați-le într-un singur dosar și deschideți fișierul .001 cu 7-Zip.",
+      "Pachetul conține documentele de lucru din înregistrările acestei echipe. Contabilul dumneavoastră depune separat declarațiile necesare, iar Nessie nu depune nimic. Personalul autorizat pentru salarizare poate descărca și singur documentele de lucru pentru salarizare: vedeți <financePayroll>Salarizarea</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Înghețați un export de numerar pentru contabil",
+    "steps": [
+      "În <strong>Finanțe</strong> › <strong>Rapoarte</strong> › <strong>Rapoarte de numerar</strong>, aplicați perioada.",
+      "Sub <strong>Exportul pentru contabil</strong>, alegeți <strong>Înghețați exportul</strong>.",
+      "Alegeți <strong>CSV</strong> sau <strong>JSON</strong> lângă ora salvată. Ca să descărcați mai târziu aceleași date, aplicați aceeași perioadă și folosiți exportul salvat."
+    ],
+    "after": [
+      "Un export înghețat păstrează soldurile de deschidere și de închidere, înregistrările de numerar, cursurile, detaliile extrasului bancar și legăturile către documentele originale. Creanțele și facturile furnizorilor până la data de sfârșit sunt incluse, când le puteți citi, iar fișierul listează orice secțiune lăsată afară. Ca să descărcați un export care conține creanțe, aveți nevoie de acces la ele.",
+      "O echipă care a înregistrat creanțe poate îngheța un export înainte de a adăuga un cont de numerar, dacă puteți vedea și crea înregistrări de numerar și puteți citi creanțele."
+    ]
+  },
+  "reporting": {
+    "title": "Setați preferințele de raportare și cursurile de schimb",
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Setările financiare</strong> › <strong>Raportare</strong>.",
+      "Alegeți <strong>Moneda de raportare</strong>, <strong>Fusul orar de raportare</strong> și luna și ziua în care începe anul financiar, apoi alegeți <strong>Salvați preferințele de raportare</strong>.",
+      "Ca să salvați un curs de conversie, alegeți <strong>Adăugați curs de schimb</strong>. Introduceți cele două monede, data cursului, cursul și sursa lui, apoi alegeți <strong>Salvați cursul de schimb</strong>.",
+      "Ca să înlocuiți un curs salvat, deschideți-l și alegeți <strong>Corectați cursul</strong>. Versiunile anterioare rămân în istoric.",
+      "Folosiți <strong>Previzualizați conversia</strong> ca să verificați o pereche de monede, data și suma."
+    ],
+    "after": [
+      "Nessie convertește doar când un curs salvat corespunde direcției și datei exacte. Suma și moneda originale rămân așa cum au fost înregistrate. Un an financiar nu poate începe la 29 februarie."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "În registru",
+        "meaning": "Înregistrarea are un jurnal în registrul contabil."
+      },
+      {
+        "term": "De verificat",
+        "meaning": "Înregistrarea este salvată și așteaptă să fie înregistrată de dumneavoastră."
+      },
+      {
+        "term": "Are nevoie de un curs exact",
+        "meaning": "Niciun curs de schimb salvat nu corespunde monedei și datei înregistrării."
+      },
+      {
+        "term": "Înainte de data de deschidere",
+        "meaning": "Înregistrarea este datată înainte de prima dată contabilă."
+      },
+      {
+        "term": "Într-o perioadă închisă",
+        "meaning": "Data înregistrării este blocată, deci se înregistrează ca ajustare."
+      },
+      {
+        "term": "Înregistrată după acest raport",
+        "meaning": "Jurnalul a fost înregistrat după versiunea raportului pe care o citiți."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Registrele aparțin echipei selectate. Nimic nu este partajat cu altă echipă.",
+      "Rapoartele de numerar se fac din înregistrările de numerar, iar rapoartele contabile din jurnalele înregistrate, deci cifrele lor pot diferi.",
+      "Rapoartele de numerar nu sunt un raport al profitului legal sau al impozitului datorat."
+    ]
+  }
+}

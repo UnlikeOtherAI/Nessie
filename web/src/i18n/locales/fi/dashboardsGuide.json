@@ -173,5 +173,30 @@
     "after": [
       "Vain ihmiset, joilla on lupa poistaa hallintapaneeli, näkevät tämän toiminnon. Sen poistaminen poistaa pysyvästi kojelaudan, sen jaetun keskustelun ja sen ajoitetut päivitykset."
     ]
+  },
+  "dataSources": {
+    "title": "Mistä kojelaudan data tulee",
+    "text": [
+      "Widget lukee lähteestä. Kojelauta voi käyttää kolmenlaista dataa."
+    ],
+    "items": [
+      "Projektin omat tiketit. Pyydä Dashboard Designeriä; yhteyttä tai tunnusta ei tarvita.",
+      "Yhdistetty palvelu, jota luetaan HTTPS:n kautta. Sen voi päivittää aikataulun mukaan.",
+      "Keskustelussa liittämäsi tiedosto. Se on staattinen tuonti: se näyttää tiedoston sellaisena kuin se oli, eikä se päivity."
+    ],
+    "after": [
+      "Jos lisäät widgetin itse eikä valittavaa ole, paneeli sanoo <strong>Datalähteitä ei ole vielä yhdistetty</strong>. Pyydä Dashboard Designeriä luomaan lähde tai valitse ensin <strong>Avaa Apps ja yhteydet</strong> <connections>yhdistääksesi sovelluksen</connections>.",
+      "Kun kojelauta on auki keskustelun vieressä, sen alla oleva <strong>Lähdemuistiinpanot</strong> listaa jokaisen lähteen, jonka saat nähdä, ja merkitsee sen <strong>HTTPS-lähde</strong> tai <strong>staattinen tuonti</strong>."
+    ]
+  },
+  "rename": {
+    "title": "Nimeä kojelauta uudelleen",
+    "steps": [
+      "Avaa kojelauta ja valitse sen nimi ylhäältä.",
+      "Kirjoita uusi nimi ja paina Enter. Escape säilyttää vanhan nimen. Puhelimen ja tabletin sovelluksissa valitse oikeasta yläkulmasta valikosta <strong>Nimeä kojelauta uudelleen</strong>."
+    ],
+    "after": [
+      "Uudelleen nimeäminen on sallittu kojelaudan luoneelle henkilölle sekä organisaation omistajille ja ylläpitäjille. Arkistoidun projektin kojelautoja ei voi nimetä uudelleen."
+    ]
   }
 }

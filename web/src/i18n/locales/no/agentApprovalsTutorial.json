@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Det du skal gjøre",
+    "text": [
+      "Du lar en kafés agent skrive en e-post til en kunde. Den sendes først når du sier det. Du godkjenner én, avviser en annen og finner begge avgjørelsene. Nessie spør før hver e-post en agent skriver fra sin egen adresse. Du slår på den evnen, og det finnes ingen egen godkjenningsinnstilling å velge."
+    ],
+    "items": [
+      "Ha en agent som du har laget. Denne veiledningen bruker Menu writer fra <firstAgent>Lag din første agent</firstAgent>.",
+      "E-post må være satt opp i Nessie. Hvis ikke, står det i agentens <email>e-postinnstillinger</email>: <strong>E-post er ikke tilgjengelig her ennå.</strong>",
+      "Du må være eier eller administrator i organisasjonen for å lese revisjonsloggen i siste trinn. Se <roles>tilgangsnivåer</roles>.",
+      "Ha en egen e-postadresse som kan stå inn for kunden."
+    ]
+  },
+  "allow": {
+    "title": "1. La agenten skrive e-post",
+    "steps": [
+      "Åpne <strong>Admin</strong>, deretter <strong>Agenter</strong>, velg <strong>Delt</strong> og velg Menu writer. Velg <strong>Avansert</strong>, deretter <strong>Tilgang</strong>, og gå til <strong>E-post</strong>. Du ser agentens e-postadresse.",
+      "Slå på <strong>Motta e-post</strong>. Personer i teamet ditt kan nå skrive til agenten, og neste bryter blir tilgjengelig.",
+      "Slå på <strong>Kan skrive e-poster for deg å sende</strong>. Under den leser du <strong>Du trykker på Send for hver én.</strong>"
+    ]
+  },
+  "approve": {
+    "title": "2. Be om en e-post og godkjenn den",
+    "steps": [
+      "Øverst på agentens side trykker du <strong>Åpne samtale</strong>. Send dette, og skriv din egen adresse der det står [din adresse]: «E-post [din adresse] med emnet Cateringbestilling. Si at vi leverer 20 lunsjer fredag kl. 12:00, og signer den fra kafeen.»",
+      "Vent på kortet med overskriften <strong>E-post som skal sendes</strong>. Les hvem den går til, emnet og meldingen. Ingenting er sendt ennå.",
+      "Trykk <strong>Send e-post</strong>. Kortet lukkes, Menu writer fortsetter, og e-posten går til din adresse."
+    ],
+    "after": [
+      "Et kort ingen svarer på, utløper etter 30 minutter, og ingenting sendes."
+    ]
+  },
+  "decline": {
+    "title": "3. Avvis én",
+    "steps": [
+      "I samme samtale skriver du: «Send e-posten til samme adresse igjen for å si at levering er gratis fra nå av.» Et nytt kort <strong>E-post som skal sendes</strong> vises.",
+      "Trykk <strong>Avbryt</strong>. Kortet lukkes, og e-posten sendes ikke. For å få en annen melding, fortell Menu writer hva som skal endres."
+    ]
+  },
+  "history": {
+    "title": "4. Finn avgjørelsene dine",
+    "text": [
+      "Kortet blir ikke værende i samtalen når du har svart på det. Revisjonsloggen beholder oversikten."
+    ],
+    "steps": [
+      "Åpne <strong>Admin</strong>, deretter <strong>Sikkerhet</strong>, deretter <strong>Revisjonslogg</strong>. Dette krever en eier eller administrator i organisasjonen.",
+      "Finn oppføringene <strong>Godkjenning godkjent</strong> og <strong>Godkjenning avvist</strong>. Du kan snevre inn listen med <strong>Hva</strong>. Trykk på en oppføring for å se hvem som bestemte og når."
+    ]
+  },
+  "check": {
+    "title": "Kontroller at det virket",
+    "text": [
+      "Du er ferdig når den første e-posten er i innboksen din, den andre aldri kommer, og revisjonsloggen viser begge avgjørelsene. Hvis ingen kort vises, kontroller dette."
+    ],
+    "items": [
+      "Agenten sier at den ikke kan sende e-post. Kontroller at både <strong>Motta e-post</strong> og <strong>Kan skrive e-poster for deg å sende</strong> er på. Se <email>e-postadressen sin</email>.",
+      "Du laget ikke agenten. Kortet er for agentens eier å svare på. Se <ownership>hvem som kan endre en agent</ownership>."
+    ]
+  },
+  "next": {
+    "title": "Neste steg",
+    "items": [
+      "<cards>Svar på det en agent spør om</cards>, inkludert andre typer kort.",
+      "<audit>Søk i revisjonsloggen</audit>.",
+      "<customer>Svar kunder fra én innboks</customer>."
+    ]
+  }
+}

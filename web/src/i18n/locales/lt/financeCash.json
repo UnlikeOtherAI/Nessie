@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Įrašykite pinigus ir saugokite kvitus",
+    "text": [
+      "Kasos knygoje laikomos jūsų komandos sąskaitos, į jas įrašyti ir iš jų išrašyti pinigai bei kiekvienos išlaidos kvitai. Ji suteikia likutį, kurį galite patikrinti su savo banku."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "text": [
+      "Atidarykite <strong>Finansai</strong>, tada skyriuje <strong>Pinigai įeina ir išeina</strong>:"
+    ],
+    "items": [
+      "<strong>Sąskaitos</strong> — sąskaitoms ir likučiams.",
+      "<strong>Operacijos</strong> — pinigams, įeinantiems, išeinantiems ir pervedamiems tarp sąskaitų. Jos mygtukai <strong>Operacijų šablonai</strong> ir <strong>Suplanuoti įrašai</strong> atidaro tuos sąrašus.",
+      "<strong>Kvitai</strong> — kvitams.",
+      "<strong>Mano darbo užmokestis ir išlaidos</strong> — kad pateiktumėte savo kvitą."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Priimkite Finansų sąlygas ir turėkite kasos knygos vaidmenį: žr. <finance>Finansai</finance>. Skaitytojas gali tik žiūrėti; buhalteris gali įrašyti ir redaguoti.",
+      "Jei jūsų komandai priklauso daugiau nei vienas verslas, kasos knygoje rodomas numatytasis verslas."
+    ]
+  },
+  "accounts": {
+    "title": "Pridėkite ir tvarkykite sąskaitas",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos</strong> ir pasirinkite <strong>Pridėti sąskaitą</strong>.",
+      "Įveskite <strong>Pavadinimą</strong>, <strong>Valiuta</strong>, <strong>Data</strong> ir <strong>Pradinis likutis</strong>. Valiutos vėliau pakeisti negalima.",
+      "Pasirinkite <strong>Pridėti sąskaitą</strong>. Sąskaita atsiranda su savo likučiu.",
+      "Atidarykite sąskaitą, kad pamatytumėte jos <strong>Būsena</strong>, <strong>Pradinis likutis</strong>, <strong>Likutis</strong> ir operacijas. Norėdami pamatyti likutį ankstesnę dieną, filtruose nustatykite <strong>Iki</strong> ir jį pritaikykite. Jis rodomas kaip <strong>Likutis iki pasirinktos datos</strong>.",
+      "Pasirinkite <strong>Tvarkyti sąskaitą</strong>, kad galėtumėte <strong>Pervadinti sąskaitą</strong>, <strong>Archyvuoti sąskaitą</strong> arba <strong>Vėl aktyvuoti sąskaitą</strong>. Prieš archyvuodami sąskaitą, baikite jos artimiausius grafikus."
+    ],
+    "after": [
+      "Archyvuota sąskaita išlaiko savo istoriją ir likutį. Vėl ją aktyvuokite, kad galėtumėte į ją vėl įrašyti."
+    ]
+  },
+  "record": {
+    "title": "Įrašykite pinigus, išeinančius, įeinančius ar pervedamus tarp sąskaitų",
+    "text": [
+      "Operacija įrašo pinigus, kurie jau pajudėjo."
+    ],
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Operacijos</strong> ir pasirinkite <strong>Įrašyti operaciją</strong>. Galite pradėti ir nuo sąskaitos.",
+      "Pasirinkite <strong>Sąskaita</strong> ir įveskite <strong>Data</strong>, <strong>Aprašymas</strong> ir <strong>Suma</strong>. Įeinantiems pinigams naudokite teigiamą sumą, išeinantiems — neigiamą.",
+      "Jei norite, pasirinkite <strong>Tiekėjas</strong> arba <strong>Išlaidų kvitas</strong>.",
+      "Pasirinkite <strong>Įrašyti operaciją</strong>. Finansai patvirtina, kad ji išsaugota komandos kasos knygoje."
+    ],
+    "after": [
+      "Pinigams, pervestiems tarp jūsų pačių sąskaitų, pasirinkite <strong>Įrašyti pavedimą</strong>. Pasirinkite <strong>Sąskaita</strong> ir <strong>Gavėjo sąskaita</strong>, tada įveskite <strong>Data</strong>, <strong>Aprašymas</strong> ir <strong>Suma</strong>. Jei valiutos skiriasi, įveskite ir <strong>Gauta suma</strong>. Neprivalomas <strong>Pavedimo mokestis</strong> įrašomas atskirai kaip išlaidos. Pavedimas įrašo tik judėjimą; atlikite jį savo banke."
+    ]
+  },
+  "reverse": {
+    "title": "Ištaisykite operaciją",
+    "steps": [
+      "Atidarykite įrašą iš <strong>Operacijos</strong> arba iš jo sąskaitos.",
+      "Pasirinkite <strong>Anuliuoti operaciją</strong> arba <strong>Anuliuoti pavedimą</strong>.",
+      "Įveskite <strong>Data</strong> ir <strong>Storno priežastis</strong> ir patvirtinkite. Finansai prideda priešingą įrašą ir palieka originalą."
+    ],
+    "after": [
+      "Pavedimo anuliavimas panaikina abiejų sąskaitų ir visų įrašytų mokesčių poveikį.",
+      "Pirma pašalinkite banko išrašo susiejimą, pavedimui patikrindami abi sąskaitas. Uždarame laikotarpyje pirma iš naujo atidarykite išrašą. Jei įrašas atėjo iš kvito, atidarykite kvitą ir jį anuliuokite."
+    ]
+  },
+  "categories": {
+    "title": "Priskirkite operacijoms kategorijas ir žymas",
+    "text": [
+      "Kategorijos nurodo, kam buvo skirti pinigai. Žymos prideda jūsų pačių etiketes."
+    ],
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Kategorijos ir žymos</strong>. Pasirinkite <strong>Pridėti kategoriją</strong> ir įveskite <strong>Pavadinimą</strong> bei <strong>Tipas</strong> (<strong>Išlaidos</strong>, <strong>Pajamos</strong> arba <strong>Pavedimo mokestis</strong>), arba pasirinkite <strong>Pridėti žymą</strong>.",
+      "Atidarykite operaciją ir skyriuje <strong>Kategorijos ir žymos</strong> pasirinkite <strong>Redaguoti kategorijas ir žymas</strong>.",
+      "Pasirinkite kategoriją ir pridėkite žymas. Norėdami sumą padalyti tarp kategorijų, pasirinkite <strong>Pridėti padalijimą</strong>. Dalys turi tą patį ženklą ir jų suma lygi operacijos sumai jos valiuta.",
+      "Pasirinkite <strong>Išsaugoti klasifikaciją</strong>. <strong>Klasifikacijos istorija</strong> rodo ankstesnes reikšmes ir, kai žinomas vardas, kas jas pakeitė."
+    ],
+    "after": [
+      "Pavedimams tarp jūsų pačių sąskaitų galima priskirti žymas, bet ne kategorijas.",
+      "Nustatymuose galite <strong>Pervadinti</strong>, <strong>Archyvuoti</strong> arba <strong>Atkurti</strong> kategoriją ar žymą. Archyvuotos lieka senose operacijose, bet nebegali būti vėl priskirtos. Pasirinkite pavadinimą, kad pamatytumėte atitinkamas operacijas."
+    ]
+  },
+  "templates": {
+    "title": "Pakartokite operaciją naudodami šabloną",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Operacijos</strong>, pasirinkite <strong>Operacijų šablonai</strong>, tada <strong>Naujas šablonas</strong>.",
+      "Pasirinkite <strong>Operacijos tipas</strong>: <strong>Pajamos</strong>, <strong>Išlaidos</strong> arba <strong>Pavedimas</strong>. Įveskite <strong>Pavadinimą</strong>, <strong>Sąskaita</strong> ir numatytąsias reikšmes, kurias norite pakartoti. Pavedimas turi ir <strong>Gavėjo sąskaita</strong>.",
+      "Išsaugokite. Šablonas atsiranda sąraše.",
+      "Atidarykite jį ir pasirinkite <strong>Naudoti šabloną</strong>. Atsidaro naujas įrašas su tomis reikšmėmis. Patikrinkite datą ir sumas, tada įrašykite."
+    ],
+    "after": [
+      "Atidarykite šabloną ir pasirinkite <strong>Redaguoti šabloną</strong>, kad jį pakeistumėte, arba <strong>Archyvuoti šabloną</strong>, kad jį pašalintumėte iš sąrašo. Jau įrašytos operacijos lieka."
+    ]
+  },
+  "schedules": {
+    "title": "Suplanuokite pasikartojantį įrašą",
+    "text": [
+      "Grafikas primena, kada įrašas turi būti įvykdytas. Nieko neįrašoma, kol nepatvirtinate."
+    ],
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Operacijos</strong>, pasirinkite <strong>Suplanuoti įrašai</strong>, tada <strong>Naujas grafikas</strong>.",
+      "Pasirinkite <strong>Suplanuoto įrašo tipas</strong> (<strong>Įrašas</strong> arba <strong>Pavedimas</strong>), <strong>Sąskaita</strong>, <strong>Aprašymas</strong> ir <strong>Suma</strong>. Įrašui neigiama suma reiškia išeinančius pinigus.",
+      "Nustatykite pirmą <strong>Data</strong>, <strong>Dažnumas</strong> (<strong>Dienos</strong>, <strong>Savaitės</strong>, <strong>Mėnesiai</strong> arba <strong>Metai</strong>) ir <strong>Kartoti kas</strong>.",
+      "Skyriuje <strong>Pabaiga</strong> pasirinkite <strong>Be pabaigos datos</strong>, <strong>Iki pabaigos datos</strong> arba <strong>Po tam tikro kartojimų skaičiaus</strong>.",
+      "Patikrinkite <strong>Artimiausi pasikartojimai</strong> ir išsaugokite.",
+      "Kai įrašas turi būti įvykdytas, atidarykite grafiką ir pasirinkite <strong>Įregistruoti įrašą</strong>, tada patvirtinkite aprašymą ir sumą. Arba pasirinkite <strong>Praleisti įrašą</strong>."
+    ],
+    "after": [
+      "Mėnesio ir metų grafikams, <strong>Kai dienos nėra</strong>, siūloma <strong>Naudoti mėnesio paskutinę dieną</strong> arba <strong>Praleisti tą mėnesį</strong>. <strong>Laiko juosta</strong> pradžioje yra UTC; įveskite savo, pavyzdžiui Europe/London.",
+      "Galite pasirinkti <strong>Redaguoti grafiką</strong>, kad pakeistumėte artimiausias datas, <strong>Pristabdyti grafiką</strong>, <strong>Tęsti grafiką</strong> arba <strong>Atšaukti grafiką</strong>. Kai tęsiate, pasirinkite <strong>Palikti praleistas datas peržiūrai</strong> arba <strong>Praleisti ankstesnes datas</strong>. <strong>Pasikartojimų istorija</strong> rodo, kas nutiko kiekvienai datai."
+    ]
+  },
+  "receipts": {
+    "title": "Įdėkite kvitą ir įrašykite išlaidas",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong> ir pasirinkite <strong>Pridėti kvitą</strong>.",
+      "Prikabinkite <strong>Originalus failas</strong> su <strong>Pasirinkti failą</strong>: XML, PDF, JPEG arba PNG, iki 10 MiB. Telefone galite naudoti <strong>Nufotografuoti kvitą</strong>. Patikrinkite, ar data ir suma įskaitomos.",
+      "Jei norite, pasirinkite <strong>Nuskaityti kvito duomenis</strong>, kad užpildytumėte prekybininką, datą, valiutą, sumą ir atspausdintą PVM. Naudojamas jūsų komandos modelis, gali būti taikomi mokesčiai, o XML failams tai neveikia. Patikrinkite kiekvieną reikšmę.",
+      "Įveskite kvite nurodytą <strong>Aprašymas</strong>, <strong>Data</strong>, <strong>Valiuta</strong> ir <strong>Suma</strong>, taip pat bet kokį <strong>Išsaugotas tiekėjas</strong> ir kitus duomenis, ir išsaugokite. Jei failas jau įdėtas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>.",
+      "Atidarykite išsaugotą kvitą ir pasirinkite <strong>Įregistruoti išlaidas</strong>. Pasirinkite <strong>Sąskaita</strong> kvito valiuta ir <strong>Mokėjimo data</strong>. Išlaidos įrašomos, o kvitas pereina į <strong>Įrašyta</strong>."
+    ],
+    "after": [
+      "Skirtukai <strong>Laukia įrašymo</strong>, <strong>Įrašyta</strong>, <strong>Anuliuota</strong> ir <strong>Visi įrašai</strong> filtruoja sąrašą. Pasirinkite originalų failą, kad jį peržiūrėtumėte ar atsisiųstumėte. <strong>Redaguoti kvitą</strong> keičia kvitą, kuris dar neįrašytas.",
+      "Norėdami atšaukti kvitą, pašalinkite bet kokį banko susiejimą, atidarykite jį ir pasirinkite <strong>Anuliuoti kvitą</strong>. Įveskite <strong>Priežastis</strong> ir <strong>Ištaisymo data</strong>, jei išlaidos buvo įrašytos. Originalas lieka <strong>Kvitų istorijoje</strong>. Anuliavimui reikia atskiro leidimo.",
+      "Kvitu, prikabintu prie tiekėjo sąskaitos, tvarkoma iš sąskaitos. Žr. <financeSuppliers>Tiekėjai ir sąskaitos</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Išskaidykite kvitą į eilutes",
+    "steps": [
+      "Atidarykite kvitą, kuris dar neįrašytas, ir eikite į <strong>Eilutės</strong>.",
+      "Pasirinkite <strong>Pridėti kvito eilutę</strong> arba <strong>Redaguoti eilutes</strong>.",
+      "Kiekvienai eilutei įveskite kiekį ir vieneto kainą, pasirinkite, ar <strong>Kaina kvite</strong> yra <strong>Be PVM</strong> ar <strong>Su PVM</strong>, ir nustatykite <strong>PVM taikymas</strong> bei <strong>PVM tarifas (%)</strong>.",
+      "Išsaugokite. Eilutės turi sudaryti kvito sumą, kol galėsite įrašyti ar susieti išlaidas."
+    ]
+  },
+  "suggest": {
+    "title": "Pasirinkite išlaidų kategoriją",
+    "steps": [
+      "Kvite eikite į <strong>Išlaidų kategorija</strong>.",
+      "Pasirinkite <strong>Siūlyti kategoriją</strong>, kad paklaustumėte jūsų komandos modelio, tada patvirtinkite pasiūlymą jį patikrinę pagal originalą. Arba pasirinkite <strong>Pasirinkti kategoriją</strong>, o po to <strong>Išsaugoti kategoriją</strong>."
+    ],
+    "after": [
+      "Kategorija taikoma išlaidoms, kai jas įrašote ar susiejate. Pirmiausia pridėkite kategorijas <strong>Administravimas</strong> › <strong>Finansų nustatymai</strong> › <strong>Kategorijos ir žymos</strong>. Jei failo nepavyksta perskaityti arba modelis nepasiekiamas, kategoriją pasirinkite patys."
+    ]
+  },
+  "matching": {
+    "title": "Susiekite kvitą su jau įrašyta išlaidų operacija",
+    "steps": [
+      "Atidarykite kvitą, kuris neįrašytas, ir pasirinkite <strong>Rasti esamas išlaidas</strong>. Arba atidarykite išeinančią išlaidų operaciją skyriuje <strong>Operacijos</strong> ir pasirinkite <strong>Rasti kvitą</strong>.",
+      "Pasirinkite atitinkantį įrašą ir pasirinkite <strong>Susieti kvitą</strong>. Suma ir valiuta turi sutapti; jei abiejuose nurodytas tiekėjas, turi būti tas pats."
+    ],
+    "after": [
+      "Kvito eilutės turi susidėti, o kasos laikotarpis turi būti atviras. Susiejimas nekeičia jokio likučio ar banko susiejimo, o originalas lieka kvite.",
+      "Norėdami tai atšaukti, atidarykite kvitą, pasirinkite <strong>Atsieti kvitą</strong> ir nurodykite <strong>Priežastis</strong>. Uždarytam laikotarpiui pirma iš naujo atidarykite išrašą skyriuje <strong>Banko išrašo suderinimas</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Pateikite savo kvitą",
+    "text": [
+      "Kiekvienas, turintis prieigą prie <strong>Mano darbo užmokestis ir išlaidos</strong>, gali siųsti kvitą buhalterijai."
+    ],
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Mano darbo užmokestis ir išlaidos</strong> ir skirtuke <strong>Kvitai</strong> pasirinkite <strong>Pridėti kvitą</strong>.",
+      "Prikabinkite failą ir užpildykite duomenis. Skyriuje <strong>Kas mokėjo?</strong> pasirinkite <strong>Sumokėjau pats</strong> arba <strong>Įmonė (kortele ar sąskaita)</strong>.",
+      "Pasirinkite <strong>Siųsti buhalteriui</strong>. Kvitas rodo <strong>Išsiųsta buhalteriui</strong>, tada <strong>Priimta</strong> arba <strong>Grąžinta jums</strong>.",
+      "Jei jis grąžintas, ištaisykite jį ir vėl pasirinkite <strong>Siųsti buhalteriui</strong>. <strong>Ankstesni pateikimai</strong> rodo ankstesnius duomenis ir priežastį. Originalus failas lieka prikabintas."
+    ],
+    "after": [
+      "Jei Finansai negali patvirtinti, kad jūsų kvitas išsaugotas, prieš siųsdami jį dar kartą pasirinkite <strong>Tikrinti</strong>.",
+      "Buhalteris atidaro <strong>Finansai</strong> › <strong>Kvitai</strong> › <strong>Kvitai tikrinimui</strong>, tada pasirenka <strong>Priimti kvitą</strong> arba <strong>Grąžinti taisyti</strong> ir nurodo <strong>Kas reikia ištaisyti?</strong> Priimtas kvitas atsiranda skyriuje <strong>Kvitai</strong>; <strong>Atidaryti kvitą</strong> jį atidaro.",
+      "Darbo užmokesčio lapeliams žr. <financePayroll>Darbo užmokestis</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Patikrinkite, ar nepatvirtintas įrašymas pavyko",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Mėnesio pabaiga</strong> ir pasirinkite <strong>Ieškoti Finansų operacijos</strong>.",
+      "Įveskite <strong>Operacijos raktas</strong> arba pasirinkite vieną iš nepatvirtintų įrašymų raktų sąraše.",
+      "Pasirinkite <strong>Ieškoti įrašų</strong>. Finansai parodo, kada jis įrašytas, su <strong>Atidaryti įrašą</strong>, arba praneša, kad operacija nepasiekiama."
+    ],
+    "after": [
+      "Mygtukas rodomas tik tuo atveju, jei turite savo komandos operacijų atkūrimo leidimą. Taip pat reikia leidimo peržiūrėti įrašą."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Susieta",
+        "meaning": "Įrašas susietas su eilute banko išraše."
+      },
+      {
+        "term": "Nesusieta",
+        "meaning": "Įrašas dar nesusietas su banko išrašo eilute."
+      },
+      {
+        "term": "Laukia įrašymo",
+        "meaning": "Kvitas įdėtas, bet nėra įrašytų ar susietų išlaidų."
+      },
+      {
+        "term": "Anuliuota",
+        "meaning": "Kvitas atšauktas. Jis lieka įraše."
+      },
+      {
+        "term": "Laukiama",
+        "meaning": "Suplanuotas įrašas, laukiantis, kol jį įregistruosite arba praleisite."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Administratorius gali suteikti atskirą prieigą kvitams pridėti ir redaguoti, išlaidoms įrašyti ir kvitams anuliuoti.",
+      "Kai programa ar agentas prašo pakeisti kasos knygą, ją patvirtina asmuo: žr. <financeAgents>Xero, agentai ir patvirtinimai</financeAgents>.",
+      "Norėdami patikrinti knygas su banku, žr. <financeBank>Bankas ir suderinimas</financeBank>."
+    ]
+  }
+}

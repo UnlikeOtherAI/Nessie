@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "Preverite svoje knjige z banko",
+    "text": [
+      "Uskladitev pokaže, da se vaša blagajniška knjiga in banka ujemata. Uvozite izpisek, vsako postavko povežete z vknjiženim zapisom in zaključite obdobje. Banko lahko tudi povežete, da si ogledate njene stanja in nedavne transakcije."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Finance</strong> › <strong>Uskladitev z banko</strong>, z zavihki <strong>Nepovezane postavke</strong>, <strong>Ujemajoče postavke</strong> in <strong>Izpiski</strong>.",
+      "Pri računu pod <strong>Finance</strong> › <strong>Računi</strong> izberite <strong>Uskladitev z banko</strong>.",
+      "<strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Bančne povezave</strong> ali gumb <strong>Bančne povezave</strong> na straneh <strong>Računi</strong> in <strong>Uskladitev z banko</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "text": [
+      "Račun dodajte v <financeCash>blagajniški knjigi</financeCash>. Za ujemanje, uvoz in povezavo banke potrebujete vlogo <strong>Knjigovodja</strong>; bralec lahko samo gleda. Če ima vaša ekipa več podjetij, te strani prikažejo privzeto podjetje."
+    ]
+  },
+  "connect": {
+    "title": "Povežite banko za ogled stanj",
+    "text": [
+      "Povezava je samo za branje. Ne dodaja vknjižb v vašo blagajniško knjigo ali postavk v izpisek, zato še vedno uskladite z uvoženo datoteko."
+    ],
+    "steps": [
+      "Odprite <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Bančne povezave</strong>.",
+      "Izberite <strong>Dodajte svojo prvo bančno povezavo</strong> ali <strong>Dodaj bančno povezavo</strong>.",
+      "Uporabite <strong>Iskanje držav ali bank</strong> ali izberite državo ali <strong>Vse banke</strong> in izberite svojo banko.",
+      "V finAPI odobrite dostop samo za branje. Ko se vrnete, tabela prikaže <strong>Banko</strong>, <strong>Povezane račune</strong> in <strong>Stanje</strong>.",
+      "Odprite povezavo in si oglejte nedavne transakcije, do 100 iz zadnjih 30 dni. Izberite <strong>Osveži podatke banke</strong>, da jih posodobite."
+    ],
+    "after": [
+      "Stanja so <strong>Čaka na soglasje banke</strong>, <strong>Povezava za soglasje je potekla</strong>, <strong>Preverjanje soglasja banke</strong>, <strong>Povezano</strong> in <strong>Prekinitev povezave</strong>. Oseba, ki je povezavo začela, lahko za dokončanje uporabi <strong>Nadaljuj pri banki</strong> ali <strong>Preveri povezavo</strong>.",
+      "<strong>Prekini povezavo</strong> ustavi dostop in iz vaše ekipe odstrani shranjena stanja in transakcije. Za to potrebujete ločeno dovoljenje, ki ga vloga Knjigovodja ne vključuje.",
+      "Kjer bančne povezave na vaši namestitvi niso nastavljene, Finance sporoči, da ponudnik ni na voljo."
+    ]
+  },
+  "import": {
+    "title": "Uvozite izpisek",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> in izberite <strong>Uvozi izpisek</strong>.",
+      "Izberite <strong>Račun</strong> in vnesite <strong>Končni datum izpiska</strong> ter <strong>Končno stanje na banki</strong>.",
+      "Dodajte <strong>CSV datoteko izpiska</strong> ali izberite <strong>Namesto tega prilepi CSV</strong>. Datoteka sme biti široka do 512 KB in do 1.000 vrstic, shranjena kot UTF-8.",
+      "Izberite <strong>Preglej uvoz</strong>. Vsaka vrstica je označena z <strong>Nova postavka</strong> ali <strong>Že shranjeno</strong>, napake so navedene. Po potrebi popravite datoteko in jo znova preglejte.",
+      "Izberite <strong>Uvozi izpisek</strong>. Nove postavke se prikažejo pod <strong>Nepovezane postavke</strong>."
+    ],
+    "after": [
+      "Stolpci so <code>reference,date,description,amount</code>, datumi so v obliki <code>YYYY-MM-DD</code>, decimalna ločila v zneskih pa so pike. Prejeti denar je pozitiven, izplačani negativen.",
+      "Za obdobje brez aktivnosti naložite datoteko samo z naslovi stolpcev. Uporabite končni datum v odprtem obdobju, za katero za ta račun še ni izpiska, in zaključno stanje prejšnjega izpiska ali začetno stanje računa za prvi izpisek.",
+      "Če je ista datoteka že shranjena, izberite <strong>Poglej izpisek</strong>."
+    ]
+  },
+  "match": {
+    "title": "Ujemanje postavk izpiska",
+    "steps": [
+      "Pod <strong>Nepovezane postavke</strong> odprite postavko. <strong>Ustrezne transakcije</strong> so zapisi na istem računu z enakim predznačenim zneskom.",
+      "Izberite zapis in v oknu, ki se odpre, izberite <strong>Poveži transakcijo</strong>.",
+      "Če ena postavka zajema več zapisov, na primer prenos in njegovo provizijo, izberite <strong>Združi transakcije</strong>. Izberite dva ali več nepovezanih zapisov, ki se natančno seštejejo v postavko.",
+      "Izberite <strong>Poveži izbrane transakcije</strong> in potrdite. Postavka se premakne v <strong>Ujemajoče postavke</strong>."
+    ],
+    "after": [
+      "Če nič ne ustreza, izberite <strong>Odpri transakcije</strong> in najprej vnesite zapis. Za razveljavitev ujemanja odprite postavko in izberite <strong>Odstrani ujemanje</strong>. Pri zaprtem izpisku ga morate najprej znova odpreti."
+    ]
+  },
+  "close": {
+    "title": "Zaprite izpisek",
+    "steps": [
+      "Odprite zavihek <strong>Izpiski</strong> in izberite izpisek. Prikaže <strong>Knjižno stanje</strong>, <strong>Razliko</strong> in kaj je še nepovezano.",
+      "Z <strong>Preglej nepovezane postavke</strong> uredite, kar je ostalo.",
+      "Ko so vse postavke in vse transakcije do končnega datuma povezane in je razlika nič, izberite <strong>Zapri izpisek</strong>. Stanje se spremeni iz <strong>Odprto</strong> v <strong>Zaprto</strong>."
+    ],
+    "after": [
+      "Če je končni datum ali zaključno stanje napačno, izberite <strong>Popravi podatke izpiska</strong> in navedite <strong>Razlog</strong>. <strong>Prenesi izvirni CSV</strong> vam da datoteko, ki ste jo uvozili."
+    ]
+  },
+  "reopen": {
+    "title": "Znova odprite zaprt izpisek",
+    "steps": [
+      "Odprite zadnji zaprt izpisek za račun. Najprej znova odprite morebitne poznejše.",
+      "Izberite <strong>Ponovno odpri izpisek</strong>, vnesite <strong>Razlog</strong> in potrdite. Zdaj lahko spremenite ujemanja in zapise v tem obdobju.",
+      "Ko se ujema, znova zaprite izpisek."
+    ],
+    "after": [
+      "<strong>Zgodovina izpiskov</strong> ohrani, kaj se je spremenilo."
+    ]
+  },
+  "history": {
+    "title": "Poglejte, kdo je spremenil ujemanje",
+    "steps": [
+      "Odprite postavko izpiska.",
+      "Odprite <strong>Zgodovina ujemanj</strong>. Za vsako spremembo prikaže <strong>Pred</strong> in <strong>Po</strong>, ID uporabnika in čas.",
+      "Izberite <strong>Poglej transakcijo</strong>, da odprete zapis."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Postavka izpiska",
+        "meaning": "Ena vrstica iz datoteke banke."
+      },
+      {
+        "term": "Ujeto",
+        "meaning": "Postavka je povezana z enim ali več vnosi v blagajniški knjigi."
+      },
+      {
+        "term": "Knjižno stanje",
+        "meaning": "Stanje, ki ga vaša blagajniška knjiga kaže na končni datum izpiska."
+      },
+      {
+        "term": "Razlika",
+        "meaning": "Razlika med zaključnim stanjem banke in knjižnim stanjem."
+      },
+      {
+        "term": "Zaprto",
+        "meaning": "Obdobje je končano. Njegova ujemanja so zaklenjena, dokler izpisek ni znova odprt."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Kadar program ali agent zahteva spremembo ujemanja ali izpiska, jo odobri oseba: glejte <financeAgents>Xero, agenti in odobritve</financeAgents>."
+    ]
+  }
+}

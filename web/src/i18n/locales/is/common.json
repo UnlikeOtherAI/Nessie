@@ -70,6 +70,9 @@
         "crm": {
           "label": "CRM og samskiptarásir viðskiptavina"
         },
+        "teamFinance": {
+          "label": "Fjármál teymisins"
+        },
         "softwareFactory": {
           "label": "Hugbúnaðarverksmiðja"
         },
@@ -103,9 +106,6 @@
         "industries": {
           "label": "Atvinnugreinar",
           "summary": "Flóttaherbergi, veitingastaðir, arkitektar, byggingaverktakar, brugghús og fleira."
-        },
-        "teamFinance": {
-          "label": "Fjármál teymisins"
         }
       }
     },
@@ -151,6 +151,7 @@
       "title": "Lausnir",
       "sales": "Söludeild",
       "crm": "CRM og samskiptarásir viðskiptavina",
+      "teamFinance": "Fjármál teymisins",
       "softwareFactory": "Hugbúnaðarverksmiðja",
       "projectManagement": "Verkefnastjórnun",
       "localAi": "Eigin gervigreindarlíkön",
@@ -161,8 +162,7 @@
       "support": "Þjónusta við viðskiptavini",
       "sharedDocuments": "Sameiginleg skjöl",
       "employees": "Stafrænt starfsfólk",
-      "industries": "Atvinnugreinar",
-      "teamFinance": "Fjármál teymisins"
+      "industries": "Atvinnugreinar"
     },
     "documentation": {
       "title": "Skjöl"

@@ -1,0 +1,192 @@
+{
+  "intro": "DeepWater investiga una pregunta a la web pública i escriu un informe amb les seves fonts. Fes-lo servir quan una pregunta necessita més lectura que una resposta ràpida en una conversa. Acordes què ha d’investigar abans que comenci la recerca, i l’informe es desa a Documents.",
+  "sections": {
+    "find": {
+      "title": "On trobar-ho",
+      "items": [
+        "En una conversa o en un fil de respostes, prem el botó <strong>Recerca amb DeepWater</strong> al costat de la caixa de missatges. Tot el que hagis escrit es converteix en la pregunta, i el resultat torna a aquella conversa.",
+        "Obre <strong>Documents</strong> i tria <strong>Recerca</strong> per veure totes les recerques que pots veure, de la més nova a la més antiga. <strong>Nova recerca</strong> allà envia el seu resultat a la teva conversa amb el teu <assistant>Assistent personal</assistant>. L’entrada <strong>Recerca</strong> apareix mentre DeepWater està activat per al teu equip.",
+        "A les aplicacions de telèfon, obre el menú de coses que pots afegir a un missatge i tria <strong>Recerca amb DeepWater</strong>, o obre <strong>Documents</strong> i tria <strong>Recerca</strong>."
+      ],
+      "after": [
+        "Els convidats d’un equip no tenen el botó de Recerca."
+      ]
+    },
+    "before": {
+      "title": "Abans de començar",
+      "text": [
+        "DeepWater està desactivat fins que un propietari o administrador de l’equip l’activa per a l’equip. Si està desactivat o necessita una actualització, el botó de Recerca s’obre igualment i ho diu."
+      ],
+      "steps": [
+        "Obre <strong>Apps</strong> i tria <strong>Recerca de DeepWater</strong>.",
+        "Prem <strong>Activa DeepWater</strong>. Si l’equip ja té una versió anterior, prem <strong>Actualitza DeepWater</strong>."
+      ],
+      "after": [
+        "Si la pàgina diu que DeepWater no està configurat en aquest servidor de Nessie, la persona que gestiona el servidor ho ha d’acabar primer. Si Nessie diu que el teu inici de sessió no està enllaçat, prem <strong>Torna a iniciar la sessió</strong> i fes servir el compte de la teva organització.",
+        "<strong>Desactiva DeepWater</strong> impedeix que ningú de l’equip comenci recerques i elimina les eines de recerca dels agents. Els informes acabats es mantenen a Documents. Mentre una recerca estigui oberta, DeepWater no es pot desactivar ni actualitzar: deixa que acabi o cancel·la-la."
+      ]
+    },
+    "brief": {
+      "title": "Acorda el resum",
+      "steps": [
+        "Prem el botó de Recerca, o <strong>Nova recerca</strong>.",
+        "A <strong>Què vols investigar?</strong>, escriu la teva pregunta. A <strong>Context</strong>, pots afegir per a qui és l’informe, què ja saps i què cal deixar fora.",
+        "Prem <strong>Planifica amb DeepWater</strong>. El planificador de recerca respon amb preguntes i un primer pla.",
+        "Respon a la caixa de resposta i prem <strong>Envia</strong>, o prem Ctrl+Intro (⌘+Intro al Mac). <strong>Suggereix un altre enfocament</strong> demana al planificador un altre pla.",
+        "Revisa els pilars i la configuració, i després inicia la recerca."
+      ],
+      "after": [
+        "No es recerca res fins que no la inicies. Un resum que no has iniciat és privat per a tu. Una pregunta té entre 3 i 20.000 caràcters, i el context fins a 50.000. Si el teu text sembla que conté una contrasenya o una clau, Nessie et demana que la treguis."
+      ]
+    },
+    "pillars": {
+      "title": "Edita els pilars",
+      "text": [
+        "Els pilars són les parts de la pregunta que cobreix la recerca. Cadascun es converteix en un capítol de l’informe."
+      ],
+      "items": [
+        "Fes clic en un pilar per reescriure’l.",
+        "Fes servir les fletxes per moure un pilar amunt o avall, i la creu per eliminar-lo.",
+        "Prem <strong>Afegeix un pilar</strong> per escriure’n un de propi. Un resum admet fins a 60 pilars de menys de 500 caràcters cadascun.",
+        "Els teus canvis s’envien amb la teva següent resposta, o quan inicies. Fins llavors es marquen com a <strong>Encara no enviat</strong>, i <strong>Desfés</strong> els desfà."
+      ],
+      "after": [
+        "<strong>Compara els plans de recerca</strong> posa el <strong>Pla de treball</strong> al costat d’un <strong>Estudi d’una sola secció</strong> i d’un <strong>Interval de dates alternatiu</strong>. Tria’n un per editar-lo."
+      ]
+    },
+    "settings": {
+      "title": "Tria la profunditat, la longitud i la llengua",
+      "text": [
+        "El planificador suggereix cada configuració. Una configuració que canvies es marca com a <strong>Tria tu</strong>; <strong>Deixa que DeepWater triï</strong> la torna a assignar. El planificador encara pot canviar la teva tria i n’explica el motiu."
+      ],
+      "terms": [
+        {
+          "term": "Com de exhaustiu",
+          "meaning": "Quanta recerca es fa: <strong>Clar</strong> (una orientació ràpida), <strong>Estàndard</strong> (cobertura equilibrada per a la majoria de preguntes), <strong>Profund</strong> (lectura més àmplia i més comprovacions) o <strong>Intens</strong> (la recerca més àmplia)."
+        },
+        {
+          "term": "Detall de l’informe",
+          "meaning": "Quant diu cada capítol: <strong>Breu</strong>, <strong>Estàndard</strong>, <strong>Detallat</strong>, <strong>Exhaustiu</strong> o <strong>Dissertació</strong>. La dissertació afegeix una composició més llarga i una revisió de les evidències, així que pot trigar més. No té una longitud fixa."
+        },
+        {
+          "term": "Llengua de l’informe",
+          "meaning": "La llengua en què s’escriu l’informe."
+        },
+        {
+          "term": "Llengües de les fonts",
+          "meaning": "A <strong>Configuració avançada</strong>. Les fonts en anglès sempre es cerquen; afegeix altres llengües per cercar-hi també. Això no canvia la llengua de l’informe."
+        },
+        {
+          "term": "Cerca de fonts",
+          "meaning": "A <strong>Configuració avançada</strong>. <strong>Estàndard</strong>, o <strong>Premium</strong>, que llegeix més resultats a cada cerca."
+        },
+        {
+          "term": "Fonts de",
+          "meaning": "A <strong>Configuració avançada</strong>. Com de recents han de ser les fonts: <strong>Qualsevol moment</strong>, o l’últim dia, setmana, mes o any."
+        },
+        {
+          "term": "Estil d’escriptura",
+          "meaning": "A <strong>Configuració avançada</strong>. <strong>Estàndard</strong>, <strong>Científic</strong>, <strong>Literari</strong>, <strong>Setmanari informatiu</strong>, <strong>Sense format</strong>, <strong>Narratiu</strong>, <strong>Explicatiu</strong> o <strong>Executiu</strong>."
+        }
+      ]
+    },
+    "start": {
+      "title": "Inicia la recerca",
+      "steps": [
+        "A <strong>Format de l’informe</strong>, tria <strong>Informe complet</strong> o <strong>Només el resum</strong>. Només el resum no escriu l’informe final.",
+        "Deixa <strong>Publica a research.deepwater.live</strong> desactivat, tret que qualsevol persona amb l’enllaç hagi de poder llegir l’informe acabat.",
+        "Prem <strong>Inicia l’informe complet</strong> o <strong>Inicia el resum</strong>."
+      ],
+      "after": [
+        "Iniciar continua no disponible mentre el planificador està responent o el resum no té cap pilar; la línia sota el botó indica el motiu. Nessie no mostra cap preu per a la recerca. Si la teva organització no té prou crèdit, un missatge ho diu."
+      ]
+    },
+    "follow": {
+      "title": "Segueix el progrés",
+      "text": [
+        "Una targeta de recerca apareix a la conversa i s’actualitza a mesura que avança la feina, així que pots sortir de la pàgina. Mostra les etapes, les fonts trobades fins ara i quant temps fa que la recerca està en marxa. Prem <strong>Mostra el resum</strong> per veure què s’ha acordat.",
+        "Quan un resum està llest abans que l’informe complet, prem <strong>Obre el resum</strong> mentre la resta continua. Quan la recerca acaba, Nessie respon sota la targeta i t’avisa."
+      ]
+    },
+    "read": {
+      "title": "Llegeix l’informe i revisa’n les fonts",
+      "steps": [
+        "Prem <strong>Obre l’informe complet a Documents</strong>. Per a una recerca de només resum, obre el resum.",
+        "A l’ordinador, situa el punter sobre un paràgraf per veure’n les fonts al costat de l’informe, i fes clic per mantenir-les allà. Al telèfon o en una finestra estreta, toca un paràgraf o un número de referència.",
+        "Obre l’adreça d’una font per comprovar què diu. <strong>Cerca</strong>, amb un recompte, sobre l’informe les enumera totes."
+      ],
+      "after": [
+        "Un informe iniciat al canal d’un projecte es desa als <documents>Documents</documents> d’aquest projecte. Un iniciat en un missatge directe, amb el teu Assistent personal o des de <strong>Documents</strong> → <strong>Recerca</strong> es desa a <strong>Els meus documents</strong>."
+      ]
+    },
+    "download": {
+      "title": "Descarrega o copia l’informe",
+      "text": [
+        "La targeta de recerca, la seva fila sota <strong>Recerca</strong> i la resposta que anuncia el resultat ofereixen els mateixos botons."
+      ],
+      "items": [
+        "<strong>Descarrega l’informe (.md)</strong>, o <strong>Descarrega el resum (.md)</strong>, desa el text tal com l’ha escrit DeepWater.",
+        "<strong>Descarrega les fonts (.csv)</strong> desa la llista de fonts com a fitxer de full de càlcul.",
+        "<strong>Copia el markdown</strong> copia l’informe. Si el navegador no ho permet, el text es mostra seleccionat perquè el copiïs.",
+        "<strong>Obre a research.deepwater.live</strong> apareix si has publicat l’informe."
+      ]
+    },
+    "retry": {
+      "title": "Quan un resultat no es desa o una recerca no acaba",
+      "items": [
+        "Si l’informe està acabat però no s’ha pogut desar a Documents, la targeta diu per què. Prem <strong>Torna a importar</strong>. Desa el resultat existent i no repeteix la recerca. Només la persona que va demanar la recerca ho pot fer.",
+        "Si el permís per a la recerca ja no és vàlid, prem <strong>Nova recerca</strong> i acorda un resum nou.",
+        "Si una recerca diu <strong>No s’ha acabat</strong>, prem <strong>Torna a començar</strong> per obrir un resum nou amb la mateixa pregunta."
+      ]
+    },
+    "cancel": {
+      "title": "Cancel·la una recerca",
+      "steps": [
+        "Obre la recerca amb <strong>Mostra el resum</strong> o <strong>Continua el resum</strong>.",
+        "Prem <strong>Descarta el resum</strong> abans que comenci, o <strong>Cancel·la la recerca</strong> quan ja sigui en marxa.",
+        "Confirma amb <strong>Descarta</strong> o <strong>Atura la recerca</strong>."
+      ],
+      "after": [
+        "Aturar triga un moment, i la targeta diu <strong>Cancelled</strong> quan ja s’ha fet. Una recerca aturada no es pot reprendre. Un propietari o administrador de l’equip també pot cancel·lar una recerca oberta des de la pàgina de DeepWater, a <strong>Apps</strong>, quan bloqueja un canvi allà."
+      ]
+    },
+    "words": {
+      "title": "Què volen dir les paraules",
+      "terms": [
+        {
+          "term": "Acordar el resum",
+          "meaning": "Tu, o un agent, i el planificador encara esteu decidint què cal investigar."
+        },
+        {
+          "term": "Iniciant i Investigant",
+          "meaning": "La recerca s’ha iniciat i s’executa. Mentre corre, l’etiqueta pot indicar l’etapa actual, com <strong>Cercant</strong>."
+        },
+        {
+          "term": "Configuració, Cerca, Investigació, Compila el resum, Compila l’informe final",
+          "meaning": "Les etapes d’una recerca en curs. Cadascuna és pendent, en curs, completada, fallida, aturada o omesa."
+        },
+        {
+          "term": "Acabada",
+          "meaning": "El resultat és a punt."
+        },
+        {
+          "term": "No s’ha acabat",
+          "meaning": "La recerca ha acabat sense completar-se."
+        },
+        {
+          "term": "Cancelled",
+          "meaning": "Algú l’ha aturat."
+        }
+      ]
+    },
+    "good": {
+      "title": "Per saber-ho",
+      "items": [
+        "Un agent al qual s’ha donat DeepWater pot acordar un resum i iniciar una recerca per a tu. La seva recerca és privada per a les persones que poden veure la conversa i no es pot publicar. Pots llegir el seu resum i cancel·lar-la.",
+        "Quan una recerca ha començat, les altres persones de la conversa només la poden seguir si tenen permís per veure el que s’ha usat per fer-la. Qui no en té permís veu que la informació està amagada.",
+        "Cada equip té les seves pròpies recerques. En canviar d’equip es mostren les d’aquell equip.",
+        "Un informe es redacta a partir del que ha trobat DeepWater. Revisa les fonts abans d’actuar-hi."
+      ]
+    }
+  }
+}

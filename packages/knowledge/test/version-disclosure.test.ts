@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Prisma } from '@prisma/client'
-import { type DisclosureViewer } from '@nessie/runtime'
+import { hashJsonValue, type DisclosureViewer } from '@nessie/runtime'
 import {
   KnowledgeConflictError,
   canReadKnowledgePageVersion,
+  knowledgeVersionBodyHolds,
   mergeVersionDisclosure,
   persistVersionDisclosure,
   type KnowledgePageVersionRecord,
@@ -144,4 +145,19 @@ test('persistVersionDisclosure validates same-tenant channel and original author
     versionId,
   })
   assert.deepEqual(writes.map((write) => write.table), ['basis', 'source'])
+})
+
+test('a later edit of the same draft keeps an earlier read; unexplained text does not', () => {
+  const read = { hash: hashJsonValue('<p>first</p>'), draftRevision: 1 }
+  const row = (body: string, draftRevision: number | null) => ({ body, draftRevision, sourceContentHash: null })
+  assert.equal(knowledgeVersionBodyHolds(row('<p>first</p>', 1), read), true)
+  assert.equal(knowledgeVersionBodyHolds(row('<p>second</p>', 2), read), true)
+  assert.equal(knowledgeVersionBodyHolds(row('<p>second</p>', 1), read), false)
+  assert.equal(knowledgeVersionBodyHolds(row('<p>second</p>', 0), read), false)
+  assert.equal(knowledgeVersionBodyHolds(row('<p>second</p>', null), read), false)
+  assert.equal(knowledgeVersionBodyHolds(row('<p>second</p>', 2), { hash: read.hash }), false,
+    'a read that recorded no revision stays exact')
+  assert.equal(knowledgeVersionBodyHolds(
+    { body: '<p>derived</p>', draftRevision: 0, sourceContentHash: 'f'.repeat(64) },
+    { hash: 'f'.repeat(64), draftRevision: 0 }), true, 'a file is compared by its source bytes')
 })

@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërbejnë rrjedhat e punës",
+    "text": [
+      "Një rrjedhë pune është një seri fikse hapash që Nessie i ekzekuton në renditjen që i vizatoni: merr një faqe, kontrollon nëse ka ndryshuar, i kërkon një agjenti ta shqyrtojë, boton një mesazh. Përdoreni kur e njëjta punë duhet të bëhet në të njëjtën mënyrë çdo herë.",
+      "Për të pasur një agjent që bën një punë me kohëmatës ose pas një ngjarjeje, mjafton një <automations>shkaktar</automations>."
+    ]
+  },
+  "where": {
+    "title": "Ku t’i gjeni",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Rrjedhat e punës</strong> liston rrjedhat e punës. <strong>Rrjedhë e re pune</strong> hap projektuesin.",
+      "Hapni një rrjedhë pune në listë për të parë hapat dhe instalimet e saj, pastaj hapni një instalim për të parë shkaktarët dhe ekzekutimet e tij.",
+      "<strong>Çfarë dështoi?</strong> në krye të listës shfaq ekzekutimet e dështuara nga çdo instalim që shihni.",
+      "Për dorëzimin e softuerit ekziston një projektues i dytë, nën <strong>Dev</strong> → <strong>Puna</strong> → <strong>Rrjedhat e punës</strong>, me <strong>Publiko</strong> dhe varësitë e biletave. Shihni <factory>Fabrika e softuerit</factory>. Kjo faqe mbulon rrjedhat e punës te Automatizimet.",
+      "Aplikacionet për telefon dhe tablet kanë të njëjtën skedë Rrjedhat e punës, me <strong>Rrjedhë e re pune</strong>, <strong>Importo</strong> dhe projektuesin."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Një pronar ose administrator i organizatës krijon, ndryshon, instalon dhe fshin rrjedha pune dhe shton shkaktarë te to. Anëtarët e tjerë mund të hapin ekzekutimet e dështuara ku kanë qasje.",
+      "Një hap agjenti ka nevojë për një agjent dhe një kanal ku të punojë. Shihni <agents>Agjentët</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Vizatoni një rrjedhë pune",
+    "steps": [
+      "Hapni <strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Rrjedhat e punës</strong> dhe zgjidhni <strong>Rrjedhë e re pune</strong>.",
+      "Jepini një emër në fushën e sipërme.",
+      "Shtoni hapin e parë nga pllakat në të majtë të fletës, ose klikoni me të djathtën mbi fletë. Në ekran me prekje, shtypni dhe mbani. Një rrjedhë pune zakonisht nis me një hap shkaktar.",
+      "Shtoni hapin tjetër me <strong>+</strong> te dalja e hapit të mëparshëm. Hapi i ri vendoset pas tij dhe lidhet.",
+      "Zgjidhni një hap për të hapur <strong>Cilësimet e hapit</strong>. Jepini një <strong>Emër</strong> dhe plotësoni fushat për llojin e tij.",
+      "Zgjidhni <strong>Krijo rrjedhën e punës</strong>. Nga ky moment rrjedha e punës ruhet vetë ndërsa e ndryshoni."
+    ],
+    "items": [
+      "<strong>Lidhjet:</strong> tërhiqni nga dalja e një hapi te hapi tjetër. Çdo hap duhet të jetë pjesë e një zinxhiri. Një hap ka një lidhje dalëse, me përjashtim të një klasifikuesi, që ka një për çdo rezultat. Degët nuk mund të bashkohen sërish dhe zinxhiri nuk mund të bëjë unazë.",
+      "<strong>Lëvizja:</strong> <strong>Zgjidh (V)</strong> tërheq hapat dhe <strong>Lëviz rreth (H)</strong> tërheq fletën. <strong>Shfaq çdo hap</strong> e përshtat gjithë rrjedhën e punës në ekran.",
+      "<strong>Heqja e një hapi:</strong> zgjidhni atë dhe zgjidhni <strong>Hiq hapin</strong>, ose shtypni Delete. Nessie pyet më parë, sepse nuk ka anulim.",
+      "<strong>Në aplikacionet për telefon:</strong> tërhiqni një hap për ta lëvizur. Për të lidhur dy hapa, prekni daljen e të parit dhe zgjidhni tjetrin nga lista."
+    ],
+    "after": [
+      "Nëse dikush tjetër e ruan të njëjtën rrjedhë pune ndërsa po redaktoni, titulli thotë <strong>Dikush tjetër e ruajti këtë rrjedhë pune — fleta juaj ruhet</strong>. Zgjidhni <strong>Mbaj timin</strong> për të ruajtur tuajën, ose <strong>Merr të tyren</strong> për të ngarkuar atë të tyren.",
+      "Mund t’i kërkoni gjithashtu Asistentit tuaj personal të hartojë një rrjedhë pune dhe pastaj ta hapni këtu."
+    ]
+  },
+  "kinds": {
+    "title": "Llojet e hapave",
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Shënon ku fillon rrjedha e punës: ngjarje, interval, manual, e planifikuar ose webhook. Vetë nuk nis asgjë. Shtoni planifikimin, webhook-un ose ngjarjen e vërtetë te <triggers>instalimi</triggers>."
+      },
+      {
+        "term": "Hapi i agjentit",
+        "meaning": "Një agjent kryen një pjesë pune. Zgjidhni agjentin dhe <strong>Kanalin</strong>, shkruani <strong>Udhëzimin</strong> dhe, nëse dëshironi, një <strong>Temë (opsionale)</strong>, një emër i shkurtër për punën. Tema nuk nis një fije të re: agjenti përgjigjet në kanal."
+      },
+      {
+        "term": "Kërkimi në web dhe marrja e faqes",
+        "meaning": "Kërkoni në web me një <strong>Kërkim</strong>, ose lexoni një faqe të vetme te një <strong>URL</strong>. Asnjë agjent nuk është i përfshirë."
+      },
+      {
+        "term": "Lexo gjendjen, Ruaj gjendjen dhe Zbulo ndryshimin",
+        "meaning": "Mban një vlerë mes ekzekutimeve nën një <strong>Çelës gjendjeje</strong>. Lexo gjendjen e lexon, Ruaj gjendjen e ruan, dhe Zbulo ndryshimin krahason një <strong>Vlerë për krahasim</strong> me atë që u ruajt herën e fundit."
+      },
+      {
+        "term": "Dërgo mesazh",
+        "meaning": "Poston një mesazh fiks pa ekzekutuar një agjent. Ende nuk ka fusha të veta: shtoni <code>body</code> dhe <code>channelId</code> nën <strong>JSON i avancuar</strong>. Id-ja e kanalit është pjesa e fundit e adresës së tij."
+      },
+      {
+        "term": "Transformo",
+        "meaning": "Ripërcakton daljen e një hapi më të hershëm me një shprehje JMESPath. Së pari ekzekutoni një provë dhe paneli tregon çdo dalje të mëparshme, kështu që mund të zgjidhni fusha prej saj."
+      },
+      {
+        "term": "Klasifikuesi",
+        "meaning": "I bën një modeli një pyetje dhe e dërgon ekzekutimin në një rrugë sipas përgjigjes. Shihni <classify>Bëj një pyetje dhe degëzo</classify>."
+      }
+    ],
+    "after": [
+      "Për të kaluar një rezultat nga një hap te tjetri, përdorni <strong>Përdor daljen e hapit të mëparshëm</strong> ose ngjisni një shenjë si <code>steps.STEP.output.result</code> me dy kllapa kaçurrelë te një fushë. Nessie e plotëson kur ekzekutohet rrjedha.",
+      "Rrjedhat e punës të importuara mund të përmbajnë gjithashtu një hap <strong>Nis mjedisin</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Bëj një pyetje dhe degëzo",
+    "steps": [
+      "Shtoni një hap <strong>Klasifikuesi</strong> dhe zgjidhni llojin e përgjigjes: <strong>Zgjidh një opsion</strong>, <strong>Po ose jo</strong> ose <strong>Pikët</strong>.",
+      "Shkruani <strong>Pyetjen</strong>. Lëreni <strong>Çfarë lexon (opsionale)</strong> bosh për t’i dhënë hyrjen e ekzekutimit dhe daljen e çdo hapi të mëparshëm.",
+      "Për <strong>Zgjidh një opsion</strong>, emërtoni nga dy deri në 16 rezultate dhe thoni kur duhet zgjedhur secili. Vendosni <strong>Besueshmërinë minimale (%)</strong> për t’i dërguar përgjigjet e dyshimta te <strong>Nuk jam i sigurt</strong>. Në 0, merret gjithmonë supozimi më i mirë.",
+      "Për <strong>Po ose jo</strong>, vendosni <strong>Po nga (%)</strong> dhe, nëse ndihmon, përshkruani çfarë konsiderohet po dhe çfarë jo.",
+      "Për <strong>Pikët</strong>, përshkruani <strong>Shkallën</strong> në dy deri në dhjetë nivele, nga më i ulëti i pari, pastaj ndajeni intervalin 0 deri 100 në deri në tetë <strong>Intervale</strong>.",
+      "Për çdo rezultat, zgjidhni <strong>Vazhdo në rrugën e vet</strong> ose <strong>Ndalo këtu</strong>. Të paktën një duhet të vazhdojë.",
+      "Shtoni hapa pas çdo rezultati me <strong>+</strong> të vet."
+    ],
+    "after": [
+      "Ekzekutohen vetëm hapat e rrugës së zgjedhur. Të tjerët shënohen <strong>Anashkaluar</strong> dhe ekzekutimi vazhdon."
+    ]
+  },
+  "test": {
+    "title": "Testo një rrjedhë pune",
+    "steps": [
+      "Te projektuesi, zgjidhni <strong>Provë ekzekutimi</strong>. Nessie e ruan rrjedhën e punës, e instalon nëse s’është instaluar ende dhe nis një ekzekutim.",
+      "Shikoni hapat në fletë. Zgjidhni një hap për të parë <strong>Ekzekutimin e fundit të testit</strong>, me rezultatin, gabimin dhe daljen."
+    ],
+    "after": [
+      "Një provë ekzekutimi është një ekzekutim i vërtetë. Mesazhet dërgohen, agjentët punojnë dhe vlerat e ruajtura ndryshojnë. Drejtojeni te një kanal provë nëse kjo ka rëndësi."
+    ]
+  },
+  "install": {
+    "title": "Instaloje dhe ekzekuto",
+    "text": [
+      "Një rrjedhë pune e ruajtur nuk bën asgjë vetë. Një instalim është kopja që mund të ekzekutohet dhe ku lidhen aktivizuesit."
+    ],
+    "steps": [
+      "Hapni rrjedhën e punës në listë. Shfaq <strong>Draft</strong> derisa të ketë një instalim.",
+      "Zgjidhni <strong>Instalo</strong>.",
+      "Te instalimi, zgjidhni <strong>Fillo ekzekutimin</strong>.",
+      "Hapni një ekzekutim te <strong>Ekzekutimet</strong> për të parë <strong>Hyrjen e ekzekutimit</strong>, <strong>Daljen e ekzekutimit</strong> dhe çfarë bëri çdo hap."
+    ],
+    "after": [
+      "Një instalim mund të jetë <strong>Aktiv</strong>, <strong>Në pauzë</strong> ose <strong>Çaktivizuar</strong>. Përveç nëse është aktiv, ekzekutimet dhe aktivizuesit e tij nuk nisen."
+    ]
+  },
+  "triggers": {
+    "title": "Niseni automatikisht",
+    "steps": [
+      "Hapni instalimin dhe, te <strong>Aktivizuesit</strong>, zgjidhni <strong>Shto aktivizues</strong>.",
+      "Zgjidhni një aktivizues planifikimi, intervali, webhook, ngjarjeje ose manual dhe plotësojeni.",
+      "Zgjidhni <strong>Krijo aktivizuesin</strong>. Tani shfaqet te instalimi; hapeni për të parë historikun e tij."
+    ],
+    "after": [
+      "Cilësimet për çdo lloj janë te <automations>Aktivizuesit dhe automatizimet</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Rregulloni një ekzekutim të dështuar ose të bllokuar",
+    "steps": [
+      "Zgjidhni <strong>Çfarë dështoi?</strong> te lista e rrjedhave të punës, ose hapni ekzekutimin nga instalimi i tij.",
+      "Lexoni gabimin te ekzekutimi dhe te hapi që dështoi. <strong>Hyrja</strong> dhe <strong>Dalja</strong> tregojnë çfarë mori dhe ktheu hapi.",
+      "Rregulloni shkakun, pastaj zgjidhni <strong>Provo përsëri</strong>. Nessie nis një ekzekutim të ri dhe tregon cilit ekzekutim i është provë përsëri."
+    ],
+    "items": [
+      "<strong>Anulo</strong> ndal një ekzekutim në pritje ose në punë. Hapat që nuk kanë nisur nuk nisen.",
+      "<strong>Blloko</strong> mban një hap që është ende në pritje. Ekzekutimi pret kur arrin tek ai.",
+      "<strong>Zhblloko</strong> e lejon një hap të bllokuar të ekzekutohet.",
+      "<strong>Kalo</strong> anashkalon një hap në pritje ose të bllokuar."
+    ],
+    "after": [
+      "Këto kontrolle janë për pronarët dhe administratorët e organizatës. Një ekzekutim që dështon me <strong>Kjo rrjedhë pune ekzekutohet si shërbim. Një person duhet ta nisë rrjedhën e punës për të ekzekutuar këtë hap agjenti.</strong> u nis automatikisht: zgjidhni <strong>Fillo ekzekutimin</strong> për ta ekzekutuar me lejet tuaja."
+    ]
+  },
+  "transfer": {
+    "title": "Eksporto, importo dhe fshi",
+    "steps": [
+      "Për të mbajtur një kopje ose për të zhvendosur një rrjedhë pune, hapeni dhe zgjidhni <strong>Eksporto</strong>. Merrni një skedar <code>.workflow.json</code>.",
+      "Për të sjellë një të tillë, zgjidhni <strong>Importo</strong> pranë fushës së kërkimit në listën e rrjedhave të punës dhe zgjidhni skedarin. Arrin si draft.",
+      "Për të hequr një draft, hapeni dhe zgjidhni <strong>Fshi</strong>. Një rrjedhë pune që është instaluar nuk mund të fshihet."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Draft",
+        "meaning": "E ruajtur, pa ndonjë instalim ende."
+      },
+      {
+        "term": "Aktiv",
+        "meaning": "E instaluar dhe gati për t’u ekzekutuar. Lista mund të tregojë edhe sa nga instalimet janë aktive."
+      },
+      {
+        "term": "Statusi i ekzekutimit",
+        "meaning": "<strong>Në pritje</strong>, <strong>Duke punuar</strong>, <strong>Përfunduar</strong>, <strong>Dështoi</strong> ose <strong>Anulua</strong>."
+      },
+      {
+        "term": "Statusi i hapit",
+        "meaning": "Njëjtë, pa Anulua, plus <strong>E bllokuar</strong>, që pret dikë, dhe <strong>Anashkaluar</strong>, që nuk u ekzekutua."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Rrjedhat e punës i takojnë ekipit që keni zgjedhur.",
+      "Hapat e agjentit në një ekzekutim që e nisi një person përdorin lejet e atij personi.",
+      "Për punë mbi një listë me shumë regjistrime, një nga një, përdorni <taskSets>punët në grup</taskSets>."
+    ]
+  }
+}

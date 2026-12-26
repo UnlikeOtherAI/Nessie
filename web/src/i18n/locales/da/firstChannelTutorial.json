@@ -1,0 +1,77 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du starter en kanal for et stykke arbejde hos Juniper Studio, et opdigtet designstudie, inviterer to kolleger med ind i den, fører en kort samtale der og ringer til dem. Til sidst har kanalen din besked med et svar i en tråd, du har sendt en direkte besked, og du har startet et opkald."
+    ],
+    "items": [
+      "Et team med to kolleger, her Sam og Priya, som har accepteret deres invitationer. Se <firstTeam>Opsæt dit team, og inviter personer</firstTeam>.",
+      "Et team, hvis opkald bruger Jitsi, som ikke kræver en konto. En organisationsejer eller administrator vælger den under <strong>Opkald</strong> på teamets side. Se <callService>Vælg opkaldstjenesten</callService>."
+    ]
+  },
+  "create": {
+    "title": "1. Opret kanalen",
+    "steps": [
+      "Åbn <strong>Kanaler</strong> i den venstre kolonne. Ved siden af <strong>Delte kanaler</strong> trykkes på plustegnet, <strong>Opret kanal</strong>. Vinduet <strong>Opret en kanal</strong> åbnes.",
+      "Skriv <strong>client-website</strong> i <strong>Navn</strong>, lad <strong>Synlighed</strong> stå på <strong>Offentlig</strong>, og tryk på <strong>Opret kanal</strong>. Kanalen åbnes, og du er dens første medlem."
+    ]
+  },
+  "people": {
+    "title": "2. Tilføj dine kolleger",
+    "steps": [
+      "Tryk på <strong>Medlemmer (1)</strong> i kanalens header. <strong>Detaljer</strong> åbnes på <strong>Personer</strong>.",
+      "Tryk på <strong>Tilføj personer</strong>, og tryk derefter på <strong>Tilføj</strong> ved siden af Sam og ved siden af Priya."
+    ],
+    "after": [
+      "Luk <strong>Detaljer</strong>. Headeren viser nu tre medlemmer, og kanalen vises i Sams og Priyas liste under <strong>Delte kanaler</strong>."
+    ]
+  },
+  "talk": {
+    "title": "3. Skriv en besked, og svar i en tråd",
+    "steps": [
+      "Skriv <strong>@</strong> i beskedfeltet, og vælg Sam, skriv derefter <strong>kan du sende de nye billeder til forsiden?</strong> og tryk på Enter. Din besked vises i kanalen, og omtalen henleder Sams opmærksomhed på den.",
+      "Peg på din besked, og tryk på <strong>Svar i tråden</strong>. Panelet <strong>Tråd</strong> åbnes ved siden af kanalen.",
+      "Skriv <strong>Jeg har brug for dem inden fredag.</strong> i panelet, og tryk på Enter. En linje under din første besked siger, at der er ét svar."
+    ],
+    "after": [
+      "En tråd holder opfølgningen sammen med spørgsmålet, så kanalen forbliver overskuelig."
+    ]
+  },
+  "direct": {
+    "title": "4. Send en direkte besked",
+    "steps": [
+      "Ved siden af <strong>Direkte beskeder</strong> trykkes på plustegnet, <strong>Start ny chat</strong>. Siden <strong>Ny besked</strong> åbnes.",
+      "Søg efter Priya i <strong>Til</strong>, og vælg hende. Skriv <strong>Kunne du se på farverne, før Sam sender billederne?</strong> og tryk på Enter. Samtalen vises under <strong>Direkte beskeder</strong>."
+    ]
+  },
+  "call": {
+    "title": "5. Start et opkald",
+    "steps": [
+      "Åbn <strong>client-website</strong> igen, og tryk på <strong>Start et opkald</strong> i headeren. Vinduet <strong>Opkald startet</strong> åbnes, og Sam og Priya bliver ringet op.",
+      "Tryk på <strong>Deltag i opkald</strong> for at åbne mødet."
+    ],
+    "after": [
+      "Hver kollega ser et vindue <strong>Indgående opkald</strong> på enhver Nessie-skærm, de har åben, og trykker på <strong>Accepter</strong> for at deltage eller på <strong>Afvis</strong>. Vinduet <strong>Opkald startet</strong> viser hvert svar under <strong>Svar</strong>."
+    ]
+  },
+  "check": {
+    "title": "Kontrollér, at det virkede",
+    "text": [
+      "<strong>client-website</strong> viser tre medlemmer og din besked med dens tråd, og din besked til Priya ligger under <strong>Direkte beskeder</strong>."
+    ],
+    "items": [
+      "Sam eller Priya bliver ikke foreslået, når du tilføjer personer. De har ikke accepteret deres invitation endnu. Se <pending>Se, hvem der er i dit team</pending>.",
+      "<strong>Start et opkald</strong> siger <strong>Tilføj en anden person for at starte et opkald</strong>. Tilføj først nogen til kanalen.",
+      "Opkaldet starter ikke, og det beder dig om at forbinde en konto. Dit team bruger Google Meet eller Microsoft Teams. Vælg Jitsi, eller <callAccount>forbind kontoen</callAccount>."
+    ]
+  },
+  "next": {
+    "title": "Det næste",
+    "items": [
+      "<firstAgent>Opret din første agent, og giv den en opgave</firstAgent>.",
+      "<settings>Ændr en kanals indstillinger</settings>, fx dens emne, hvem der kan se den, og hvem der er i den.",
+      "<respond>Hvordan agenter svarer</respond> forklarer, hvad der sker, når en agent er i kanalen.",
+      "<calls>Opkald</calls> dækker ubesvarede opkald og de andre opkaldstjenester."
+    ]
+  }
+}

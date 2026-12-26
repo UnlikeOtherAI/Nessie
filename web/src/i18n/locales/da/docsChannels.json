@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Hvad det er til",
     "text": [
-      "En kanal er en adresse, dine kunder skriver til: en chatboble på din hjemmeside, din Facebook-side eller Instagram-konto, en mailadresse, et mobilnummer eller et WhatsApp Business-nummer. Forbind den én gang, til dig selv eller til dit team, så kommer dens beskeder ind i Clients-indbakken, hvor du, dit team og de agenter, du sætter på kanalen, svarer på dem."
+      "En kanal er en adresse, dine kunder skriver til: en chatboble på dit website, din Facebook-side eller Instagram-konto, en e-mailadresse, et mobilnummer, et WhatsApp Business-nummer eller, på en server der er opsat til det, Apple Messages for Business. Forbind den én gang, så kommer dens beskeder ind i indbakken i Clients, hvor du, dit team og de agenter, du sætter på kanalen, svarer på dem."
     ]
   },
   "where": {
@@ -10,17 +10,18 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> lister hver kanal, med <strong>Tilføj kanal</strong> øverst.",
       "I Clients-menuen har hver kanal sin egen række under <strong>Indbakke</strong> › <strong>Konti</strong>, og dine personlige kanaler er markeret med <strong>Kun dig</strong>. + ved siden af <strong>Indbakke</strong> åbner også <strong>Tilføj kanal</strong>.",
-      "Mobilnumre findes under <strong>Admin</strong> › <strong>Telefonnumre</strong>, og delte mailadresser under <strong>Admin</strong> › <strong>Mailadresser</strong>. Åbn din egen adresse på listen over mailadresser for at administrere dens indstillinger. Kun organisationens ejere og administratorer kan administrere teamets mailadresser og telefonnumre."
+      "Mobilnumre findes under <strong>Admin</strong> › <strong>Telefonnumre</strong>, og delte e-mailadresser under <strong>Admin</strong> › <strong>Mailadresser</strong>. Åbn din egen adresse under Mailadresser for at administrere dens indstillinger. Kun virksomhedsejere og administratorer kan administrere teamets mailadresser og telefonnumre. Se <phoneNumbers>Telefonnumre</phoneNumbers> og <emailAddresses>Mailadresser og signaturer</emailAddresses>."
     ]
   },
   "before": {
     "title": "Før du begynder",
     "items": [
-      "Alle i teamet kan tilføje en chat på hjemmesiden, en mailadresse, et mobilnummer eller et WhatsApp-nummer. Facebook og Instagram kræver en ejer eller administrator af organisationen.",
+      "Alle i teamet kan tilføje en chat på websitet, en e-mailadresse eller et WhatsApp-nummer. Facebook, Instagram og Apple Messages for Business kræver en virksomhedsejer eller administrator.",
       "For Facebook og Instagram: en Facebook-side, du administrerer med opgaven Beskeder, og for Instagram en professionel konto knyttet til den side.",
       "Til mail: en adresse, du kan logge ind på. Ejere og administratorer af organisationen kan også tilføje en teampostkasse, der forbindes under <strong>Admin</strong> › <strong>Mailadresser</strong>.",
-      "Til et mobilnummer: et nummer, som en ejer eller administrator af organisationen har tilføjet under <strong>Admin</strong> › <strong>Telefonnumre</strong>, til dig eller til dit team.",
-      "Til WhatsApp: et WhatsApp Business-nummer, som du kan bekræfte, når du logger ind med Meta."
+      "For et mobilnummer: en virksomhedsejer eller administrator tilføjer det først under <strong>Admin</strong> › <strong>Telefonnumre</strong>. Du kan tilføje dit eget personlige nummer. Et teamnummer kan tilføjes af en, der administrerer teamet eller nummerets kanal.",
+      "Til WhatsApp: et WhatsApp Business-nummer, som du kan bekræfte, når du logger ind med Meta.",
+      "For Apple Messages for Business: et brand godkendt af Apple, som den, der driver jeres Nessie-server, har opsat for dit team."
     ]
   },
   "audience": {
@@ -95,12 +96,7 @@
   "sms": {
     "title": "Tilføj et telefonnummer",
     "text": [
-      "En organisationsejer eller administrator tilføjer et nummer under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Tilføj nummer</strong>. Vælg det land, du vil have et nummer i, og den virksomhed, der søger om det.",
-      "Søg efter landet ved navn. Hvert resultat viser landets flag, de udbudte nummertyper og ikoner med tekst for opkald eller sms. Som udgangspunkt vises lande, der accepterer virksomhedens nuværende adresse for mindst én nummertype. Slå <strong>Vis alle lande</strong> til over listen for også at se lande, der kræver en lokal adresse, eller hvor reglerne endnu ikke er bekræftet.",
-      "Opkald og sms er valgt på forhånd, når det er muligt. Afhængigt af udbuddet kan du også vælge kun opkald eller kun sms. Vælg derefter blandt de tilgængelige mobilnumre, lokale numre, nationale numre og frikaldsnumre.",
-      "Tjek, hvilken virksomhedsadresse og hvilke dokumenter landet kræver for den valgte nummertype. Angiv virksomhedens fysiske adresse. Hvis der kræves dokumentation for adressen, skal du vedhæfte den som en separat fil. Du kan genbruge et registreringsdokument for samme virksomhed, hvis det valgte land accepterer det.",
-      "Før godkendelsen viser <strong>Forhåndsvisning af numre</strong> op til tre eksempler. Visningen reserverer ingen numre. Efter en eventuel godkendelse kan du ved købet vælge blandt alle ledige numre, der passer til dit valg. Tjek månedsprisen, før du bekræfter.",
-      "Opkald er slået fra til at begynde med. For at bruge opkald skal du særskilt vælge, hvem der svarer, og godkende betaling for opkald. Hvis nummeret modtager sms, skal du vælge teamet og under <strong>Hvor skal indgående sms'er gå hen?</strong> vælge <strong>Clients-indbakke</strong> eller en agent."
+      "En virksomhedsejer eller administrator tilføjer numre under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Tilføj nummer</strong>. <phoneNumbers>Telefonnumre</phoneNumbers> forklarer ansøgningen, identitetstjekket, hvem der besvarer opkald, og hvad opkald koster. For at læse og besvare et nummers sms'er i Clients tilføjer du det som en kanal:"
     ],
     "steps": [
       "Tryk på <strong>Forbind</strong> ved <strong>SMS</strong> under <strong>Tilføj kanal</strong>.",
@@ -183,7 +179,7 @@
     "after": [
       "Agenten får dem, hver gang en kundes besked kommer ind på denne kanal, holdt adskilt fra det, kunden skrev. De når den ikke andre steder.",
       "De kan være op til 4.000 tegn. Ryd feltet for at fjerne dem.",
-      "Under agentens <strong>Adgang</strong> lister <strong>Clients-kanaler</strong> hver kanal, den er på, og om den har instruktioner dér."
+      "Agentens <strong>Avanceret</strong> → <strong>Adgang</strong> under <strong>Clients-kanaler</strong> viser hver kanal, agenten er på, og om den har instruktioner dér."
     ]
   },
   "services": {
@@ -236,7 +232,7 @@
   "good": {
     "title": "Godt at vide",
     "items": [
-      "Et WhatsApp-nummer, du forbinder her, er til samtaler. Det tilbydes ikke til Outreach-skabeloner under <strong>Send til godkendelse</strong>.",
+      "Et WhatsApp-nummer, du forbinder her, er til samtaler. Det kan ikke indsende Outreach-tekst til godkendelse eller sende WhatsApp-udsendelser.",
       "WhatsApp-svar er tilgængelige i 24 timer efter kundens seneste besked. På Facebook og Instagram skal du kontrollere <strong>Svar</strong> på kanalsiden. Her kan du se, hvornår personer på dit team kan svare i op til syv dage.",
       "En agent på chatten på hjemmesiden læser kun de mapper, du valgte, uanset hvad den ellers må se andre steder.",
       "En agent sender højst 8 automatiske svar i timen og 30 om dagen til én samtale.",
@@ -256,6 +252,28 @@
       "<strong>WhatsApp.</strong> Hvis opsætningen blev afbrudt, skal du åbne nummeret og vælge <strong>Færdiggør opsætning</strong>. Hvis en eksisterende kanal siger <strong>Skal forbindes igen</strong>, skal du vælge <strong>Forbind igen</strong> og vælge det samme nummer i Meta for at bevare kanalens historik.",
       "<strong>SMS.</strong> Under <strong>Admin</strong> › <strong>Telefonnumre</strong> skal du åbne nummeret og kontrollere dets <strong>Detaljer</strong>. Hvis beskedopsætningen blev afbrudt, skal du bruge <strong>Fortsæt opsætning</strong>, når det tilbydes. Hvis udbyderen ikke har bekræftet resultatet, skal du bruge <strong>Kontrollér status</strong>, før du prøver igen. Hvis en teamtekstbesked mislykkes på grund af manglende forudbetalt kredit, skal du tilføje kredit til det tildelte team, før du prøver igen.",
       "<strong>Websitechat.</strong> Åbn chatten designside, og kontrollér <strong>Vis på dit website</strong> under <strong>Læg den på dit website</strong>. Hvis den er slået til, og besøgende stadig ikke kan se chatten, skal du bruge <strong>Kopiér kode</strong> for at kontrollere, at webstedet har indlejringen til denne chat. Åbn den publicerede side, og send en testbesked. Kontrollér, at den vises under chatkontoen i <strong>Kunder</strong> › <strong>Indbakke</strong>."
+    ]
+  },
+  "apple": {
+    "title": "Forbind Apple Messages for Business",
+    "text": [
+      "Svar kunder, der skriver til dit brand i Apples Beskeder-app. Et kort til det vises under <strong>Tilføj kanal</strong> for virksomhedsejere og administratorer, og kun når din Nessie-server er opsat til dit brand."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong>, og tryk på <strong>Tilføj kanal</strong>.",
+      "Under <strong>Apple Messages for Business</strong> trykkes på <strong>Forbind</strong>."
+    ],
+    "after": [
+      "Kunden skal skrive først, fra dit website, din app eller din opslag i Apple Kort. Svar er tekst. Hvis kunden lukker samtalen, kan du ikke svare, før de skriver igen. Send en testbesked fra en rigtig Apple-enhed, før du fortæller kunderne om det."
+    ]
+  },
+  "manage": {
+    "title": "Sortér om, omdøb og afbryd kanaler",
+    "items": [
+      "<strong>Sortér om.</strong> Under <strong>Indbakke</strong> › <strong>Konti</strong> i Clients-menuen trækkes en forbundet postkasse til et nyt sted. Med tastaturet trykkes Mellemrum for at samle den op, flyt den med piletasterne og tryk Mellemrum for at slippe den, eller tryk Escape for at annullere. Dette vises, når du har mere end én.",
+      "<strong>Omdøb.</strong> Åbn en e-mailkanal, og tryk på <strong>Rediger</strong>. Navnet er det, dit team ser i Clients. Adressen ændres ikke.",
+      "<strong>Afbryd.</strong> Åbn kanalen, tryk på <strong>Afbryd kanal</strong>, og bekræft. Nessie stopper med at modtage og sende beskeder for den. Samtaler, der allerede er i indbakken, bliver. Knappen tilbydes til personer, der må afbryde kanalen.",
+      "For at holde op med at vise en chat på websitet slås <strong>Vis på dit website</strong> fra på dens designside."
     ]
   }
 }

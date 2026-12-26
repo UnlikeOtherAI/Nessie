@@ -1,0 +1,67 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez construire un flux de travail en deux étapes pour un café : Nessie lit une page web publique d’un fournisseur, puis un agent publie un bref résumé dans un canal. Vous le testez, le lancez une fois et lisez l’exécution."
+    ],
+    "items": [
+      "Vous devez être propriétaire ou administrateur de l’organisation, car eux seuls créent et lancent les flux de travail. Voir <roles>Niveaux d’accès</roles>.",
+      "Un agent partagé, et non privé, qui a été ajouté à un canal. Voir <firstAgent>Créer votre premier agent</firstAgent> et <sharing>Qui peut l’utiliser et qui peut le modifier</sharing>.",
+      "Un canal pour le résumé. Voir <firstChannel>Démarrer un canal et discuter avec votre équipe</firstChannel>.",
+      "L’adresse d’une page web publique à surveiller, comme la page d’actualités d’un fournisseur."
+    ]
+  },
+  "draw": {
+    "title": "1. Dessiner le flux de travail",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Flux de travail</strong> et choisissez <strong>Nouveau workflow</strong>. Le concepteur s’ouvre avec un canevas vide.",
+      "Dans le champ du nom en haut, tapez <strong>Actualités fournisseurs</strong>.",
+      "À gauche du canevas, choisissez <strong>Outils</strong>, puis <strong>Récupération web</strong>. Sélectionnez la nouvelle étape et, dans <strong>Réglages de l’étape</strong>, tapez l’adresse de votre page, en commençant par https://, dans <strong>URL</strong>.",
+      "Choisissez le <strong>+</strong> en sortie de l’étape Récupération web, puis <strong>Agents</strong> et votre agent. L’étape de l’agent apparaît après, déjà reliée.",
+      "Sélectionnez l’étape de l’agent. Choisissez votre canal sous <strong>Canal</strong>. Dans <strong>Instruction</strong>, écrivez <em>Résume cette page en trois courtes lignes pour l’équipe du café :</em>, puis copiez à la fin le jeton affiché sous <strong>Utiliser la sortie d’une étape précédente</strong> pour Récupération web.",
+      "Choisissez <strong>Créer le workflow</strong>. Le bouton disparaît et le flux de travail s’enregistre tout seul à partir de maintenant."
+    ],
+    "after": [
+      "Le jeton transmet à l’agent le texte de la page. Voir <draw>Dessiner un flux de travail</draw>."
+    ]
+  },
+  "test": {
+    "title": "2. Le tester",
+    "text": [
+      "Un test est une exécution réelle : votre agent travaille et publie dans le canal."
+    ],
+    "steps": [
+      "Choisissez <strong>Test</strong>. Nessie enregistre le flux de travail, l’installe et lance une exécution.",
+      "Quand l’exécution se termine, sélectionnez chaque étape et regardez sous <strong>Dernier test</strong>. Les deux affichent <strong>Terminé</strong>."
+    ]
+  },
+  "run": {
+    "title": "3. Le lancer et lire l’exécution",
+    "text": [
+      "Le test a déjà installé le flux de travail, donc il n’y a rien à installer à la main. Une installation est la copie qui s’exécute."
+    ],
+    "steps": [
+      "Revenez à <strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Flux de travail</strong>, ouvrez <strong>Actualités fournisseurs</strong>, puis son installation. Choisissez <strong>Lancer</strong>.",
+      "Sous <strong>Exécutions</strong>, ouvrez la plus récente. Vous voyez sa <strong>Sortie de l’exécution</strong> et ce que chaque étape a fait."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "L’exécution est <strong>Terminé</strong>, et les trois lignes de l’agent sur la page apparaissent dans votre canal. Si l’exécution a échoué :"
+    ],
+    "items": [
+      "Si l’étape de l’agent indique <strong>La cible de tâche de l’agent est indisponible pour cette exécution du flux de travail.</strong>, l’agent n’est pas dans ce canal. Ajoutez-le depuis <strong>Détails</strong> → <strong>Agents</strong> du canal, puis relancez.",
+      "Si l’étape Récupération web a échoué, vérifiez que l’adresse dans <strong>URL</strong> s’ouvre sans connexion. L’erreur figure sur l’étape ; voir <failed>Corriger une exécution échouée ou bloquée</failed>."
+    ]
+  },
+  "next": {
+    "title": "Et ensuite",
+    "items": [
+      "<triggers>Le démarrer automatiquement</triggers> : ajoutez un calendrier pour qu’il tourne chaque matin.",
+      "<install>Installer et lancer</install> : suspendre ou désactiver une installation.",
+      "<batch>Travaux par lots</batch> pour traiter une liste un élément à la fois.",
+      "<scheduled>Faire exécuter quelque chose à un agent selon un calendrier</scheduled>."
+    ]
+  }
+}

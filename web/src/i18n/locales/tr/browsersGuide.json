@@ -11,21 +11,54 @@
       "To switch computers, reopen picker ve choose another. <strong>Clear browser choice</strong> removes selection for future mesajlar. Kullanın <strong>Activity içinde this konuşma</strong> içiçinde check bir browser job veya press <strong>durdur</strong> while it olur çalışıyor."
     ]
   },
+  "manage": {
+    "title": "Bağlı tarayıcılarınızı yönetin",
+    "text": [
+      "Nessie’ye giriş yaptığınız her Mac veya Windows bilgisayarı ve hesabınızla giriş yapılmış her Kelpie tarayıcısı sizin için listelenir. Listeyi yalnızca siz görebilirsiniz."
+    ],
+    "steps": [
+      "<strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Tarayıcılar</strong> bölümünü açın. <strong>Bir tarayıcı seçin</strong> alanındaki <strong>Tarayıcılarınızı yönetin</strong> düğmesine de basabilirsiniz.",
+      "<strong>Tarayıcılarınız</strong> altında, Nessie’nin artık kullanmasını istemediğiniz tarayıcının yanındaki <strong>Bağlantıyı kes</strong> düğmesine basın ve onaylayın. Tarayıcı Nessie’den iş almayı bırakır ve orada çalışan işler durdurulur.",
+      "Yeniden çalışmasına izin vermek için <strong>Bağlantıya izin ver</strong> düğmesine basın. Bilgisayar yeniden bağlanana kadar çevrimdışı görünür.",
+      "<strong>Tarayıcı etkinliğiniz</strong> altında, tarayıcılarınızın bulunduğunuz ekipte ne yaptığını kontrol edin ve hâlâ çalışan işin yanındaki <strong>Durdur</strong> düğmesine basın."
+    ],
+    "terms": [
+      {
+        "term": "Hazır",
+        "meaning": "Tarayıcı bağlı ve iş alabilir."
+      },
+      {
+        "term": "Açılabilir",
+        "meaning": "Bilgisayarda oturum açıktır ve gerektiğinde Nessie tarayıcı penceresini açabilir."
+      },
+      {
+        "term": "Duraklatıldı, Oturum kapatıldı, Çevrimdışı",
+        "meaning": "Tarayıcı şu anda iş alamaz. Devam ettirin, oturum açın veya o bilgisayarda uygulamayı açın."
+      },
+      {
+        "term": "Türkçe: Disconnected",
+        "meaning": "Bağlantısını siz kestiniz. Yeniden kullanmak için <strong>Bağlantıya izin ver</strong> düğmesine basın."
+      }
+    ],
+    "after": [
+      "İşi durdurmak, bir web sayfasında zaten olmuş olanları geri almaz."
+    ]
+  },
   "where": {
     "title": "Nerede bulunur",
     "items": [
       "<strong>Sohbette.</strong> Ajan tarayıcısını kullanırken, canlı görüntüsü sohbetin sağ alt köşesinde, mesaj kutusunun üstünde durur.",
       "<strong>Tarayıcı sütunu.</strong> Ajanla olan bir sohbetin sağındaki şeritte <strong>Tarayıcı</strong>’ya basın. Telefonda <strong>Tarayıcı</strong>, sohbetin üst başlığındadır.",
       "<strong>Kendi tarayıcınız.</strong> Kendinizle olan sohbetinizi açın ve <strong>Tarayıcı</strong>’ya basın. Ajanlarınızın kullandığı hesaplara oturum açtığınız yer burasıdır.",
-      "<strong>Tarayıcı kullanabilecekler.</strong> Ajanı açın, ardından <strong>Erişim</strong>’i seçin ve <strong>Bulut tarayıcısı</strong> altındaki <strong>Tarayıcı</strong> anahtarını bulun."
+      "<strong>Tarayıcıyı kimin kullanabileceği.</strong> Ajanı açın, sonra <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümüne gidin ve <strong>Bulut tarayıcısı</strong> altındaki <strong>Tarayıcı</strong> anahtarını bulun."
     ]
   },
   "before": {
     "title": "Bulut tarayıcısını kullanmadan önce",
     "steps": [
-      "Nessie kurulumunun tamamına yetkili bir süper kullanıcı, <strong>Süper kullanıcılar → Bulut tarayıcıları</strong> bölümünde ortak Browserbase hesabını ayarlar. API anahtarına ihtiyacınız yoktur. Ön ödemeli bakiyenizi <strong>Faturalandırma</strong> bölümünde kontrol edin. Tarayıcı süresi, tarayıcı ayarlarında gösterilen fiyat üzerinden başlanan her dakika için ücretlendirilir. Sabit aylık aboneliği Nessie öder.",
+      "Bir Nessie süper kullanıcısı, paylaşılan Browserbase hesabını <strong>Süper kullanıcılar → Bulut tarayıcıları</strong> altında ayarlar. Hesabı Nessie sağlar, bu yüzden bir hesap bağlamazsınız ve API anahtarına ihtiyacınız olmaz. Ön ödemeli bakiyenizi <strong>Credits ve billing</strong> altında kontrol edin. Tarayıcı süresi, tarayıcı ayarlarında gösterilen fiyattan, başlatılan her dakika için ücretlendirilir. Sabit aylık aboneliği Nessie öder.",
       "Tarayıcı faturalandırmanın kontrol edilmesi gerektiğini söylüyorsa <strong>Faturalandırmayı aç</strong> seçeneğini seçin veya kuruluş yöneticinize başvurun.",
-      "Ajanın <strong>Erişim</strong> sekmesinde <strong>Tarayıcı</strong>’yı açın. Bu anahtarı olmayan bir ajan asla tarayıcı açmaz.",
+      "Ücretli bulut tarayıcılığına izin vermek için ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünde <strong>Tarayıcı</strong> anahtarını açın.",
       "Ajanın kullanması gereken hesaplara <signIn>Oturumlar ve parolalar</signIn> bölümünde anlatıldığı gibi bir kez oturum açın."
     ]
   },
@@ -77,6 +110,22 @@
       "Eğer control expired, press <strong>Take control</strong> again. Eğer another window of yours holds control, press <strong>Take control here</strong> içiçinde move it."
     ]
   },
+  "controls": {
+    "title": "Tarayıcının denetimlerini kullanın",
+    "text": [
+      "Tarayıcı sütunu, tarayıcıda açık bırakılan sekmeleri ve en son ne zaman görüldüklerini gösterir. Bunları geri getirmek için <strong>Tarayıcıyı aç</strong> düğmesine basın. Sayfayı yönetmek için <strong>Tam ekran</strong> düğmesine basıp denetimi ele alın. Oradaki çubukta şunlar bulunur:"
+    ],
+    "items": [
+      "<strong>Geri</strong>, <strong>İleri</strong> ve <strong>Yenile</strong>.",
+      "Birden fazla sekme açıksa sekmelerin listesi.",
+      "Adres alanı. Yalnızca <code>https</code> adreslerini kabul eder; gitmek için Enter tuşuna basın.",
+      "<strong>Pencere boyutu</strong>: <strong>Laptop</strong>, <strong>Masaüstü</strong>, <strong>Geniş</strong>, <strong>Tablet</strong> veya <strong>Telefon</strong>. Tarayıcıyı başka biri kullanıyorsa, yalnız siz kaldığınızda boyut değişebilir.",
+      "<strong>Ana sayfa</strong>, ana sayfaya gider."
+    ],
+    "after": [
+      "Yeni bir tarayıcı ana sayfada açılır. Kendi ana sayfanızı belirlemek için <strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Tarayıcılar</strong> bölümünü açın ve <strong>Ana sayfa</strong> alanını doldurun. Kuruluş sahipleri ve yöneticileri, kuruluşun ve ekibin ana sayfalarını <strong>Şirket bağlantıları</strong> altında ayarlar ve kilitleyebilir. Üst düzeyi kullanmak için alanı boş bırakın."
+    ]
+  },
   "handoff": {
     "title": "Sign içinde when ajan hands siz browser",
     "steps": [
@@ -85,12 +134,52 @@
       "Seçiçinde <strong>Hand back içiçinde</strong> button ile sizin ajan’s ad. Bu answers card so ajan ebilir carry üzerinde."
     ]
   },
+  "reset": {
+    "title": "Oturumu kapatın ve bir tarayıcıyı sıfırlayın",
+    "text": [
+      "Sıfırlama, tarayıcıdaki her oturum açmayı temizler ve tarayıcıyı kayıtlı sekmeler olmadan yeniden başlatır. Yalnızca tek bir siteyi kaldıramazsınız."
+    ],
+    "steps": [
+      "Kişisel tarayıcınız veya ekip tarayıcınız için kendinizle olan sohbetinizi açın, <strong>Tarayıcı</strong> düğmesine basın ve <strong>Kişisel</strong> ya da <strong>Ekip</strong> seçeneğini seçin. Bir ajanın tarayıcısı için ayrıca ajanı açıp <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünü de kullanabilirsiniz.",
+      "Açıksa tarayıcıyı kapatın.",
+      "<strong>Oturumu kapat ve sıfırla</strong> düğmesine basın ve onaylayın."
+    ],
+    "items": [
+      "Kişisel tarayıcınızı yalnızca siz sıfırlayabilirsiniz.",
+      "Ekip tarayıcısını, içinde bir siteye oturum açmış herkes veya bir kuruluş sahibi ya da yöneticisi sıfırlayabilir. Sıfırlama ekibin her ajanını etkiler.",
+      "Sıfırlama sizi hizmetlerin kendisinden çıkarmaz. Bunun için her hizmetin kendi güvenlik sayfasını kullanın.",
+      "<strong>Tarayıcı oturumlarınız</strong>, <strong>Bağlı hesaplar</strong> › <strong>Tarayıcılar</strong> altında, oturum açtığınız hizmetleri ve her birini hangi tarayıcının tuttuğunu listeler."
+    ]
+  },
   "signIn": {
     "title": "Oturumlar ve parolalar",
     "items": [
       "<strong>Bir kez oturum açın.</strong> Kendinizle olan sohbetinizi açın, <strong>Tarayıcı</strong>’ya basın, <strong>Ekip</strong>’i seçin ve hesaba her zamanki gibi oturum açın. Nessie, oturumun tüm ekiple paylaşıldığını onaylamanızı ister. Bundan sonra tarayıcı erişimi olan ajanlar o hesapta çalışır.",
       "<strong>Kişisel olan kişisel kalır.</strong> Kendi hesaplarınız için <strong>Kişisel</strong>’i seçin. Bunlar yalnızca kendi ajanlarınızla olan özel sohbetlerinizde kullanılır.",
       "<strong>Parolalar insanlarda kalır.</strong> Bir sayfa parola ya da kod istediğinde, ajan bunu sohbetteki bir kartla sizden ister. Yazdığınız şey doğrudan o sayfadaki alana gider; ajan onu hiç görmez ve sohbette saklanmaz."
+    ]
+  },
+  "which": {
+    "title": "Kişisel tarayıcınızı, ekip tarayıcısını veya özel pencereyi seçin",
+    "text": [
+      "Kendinizle olan sohbetinizde, <strong>Tarayıcıyı aç</strong> düğmesine basmadan önce <strong>Tarayıcı</strong> düğmesine basın ve birini seçin. Başlangıçta <strong>Kişisel</strong> seçilidir."
+    ],
+    "terms": [
+      {
+        "term": "Kişisel",
+        "meaning": "Bu ekipteki kendi tarayıcınız. Oturum açtığınız siteler, Kişisel Asistanınız ve kişisel ajanlarınız için özel sohbetlerinizde oturum açık kalır; başka kimse için değil."
+      },
+      {
+        "term": "Ekip",
+        "meaning": "Ekip tarayıcısı. Bu ekibin her ajanı, sizin oturum açtığınız siteleri kullanabilir. Denetimi almadan önce Nessie, <strong>Oturum açmalarınızı tüm ekiple paylaşayım mı?</strong> diye sorar. Devam etmek için <strong>Ekiple paylaş</strong> düğmesine basın."
+      },
+      {
+        "term": "Özel",
+        "meaning": "Güvenmediğiniz bir site için pencere. Hiçbir şey kaydedilmez: oturum açma ve sekme yoktur."
+      }
+    ],
+    "after": [
+      "Kendiniz açtığınız bir tarayıcıda işinizi bitirdiğinizde <strong>Tamamlandı</strong> düğmesine basın."
     ]
   },
   "words": {

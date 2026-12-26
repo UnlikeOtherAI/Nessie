@@ -1,0 +1,257 @@
+{
+  "purpose": {
+    "title": "Hva det er til for",
+    "text": [
+      "En kanal er et felles rom for et tema, et stykke arbeid eller en gruppe mennesker. En direktemelding er en privat samtale med én person eller noen få. Agenter kan delta i begge, så svaret på et spørsmål blir liggende der teamet ditt kan se det.",
+      "Denne siden handler om teamchat. For å jobbe med en agent finnes det <agentChat>en egen veiledning</agentChat>."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du den",
+    "text": [
+      "Åpne <strong>Kanaler</strong>. Menyen ved siden av viser rommene dine under <strong>Prosjekter</strong>, <strong>Delte kanaler</strong> og <strong>Direktemeldinger</strong>. Rom du har stjernemerket, ligger under <strong>Stjernemerket</strong>, og <strong>Innboks</strong> inneholder <strong>Tråder</strong> og <strong>Uleste meldinger</strong>."
+    ],
+    "items": [
+      "For å starte en kanal trykker du på <strong>Opprett</strong> og velger <strong>Kanal</strong>, eller trykker på <strong>Opprett kanal</strong> ved siden av <strong>Delte kanaler</strong>.",
+      "For å starte en kanal inne i et prosjekt velger du <strong>Legg til kanal i prosjektet</strong> under det prosjektet.",
+      "For å skrive til noen trykker du på <strong>Opprett</strong> og velger <strong>Melding</strong>, eller trykker på <strong>Start ny samtale</strong> ved siden av <strong>Direktemeldinger</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "text": [
+      "Du må være logget inn i teamet du vil snakke i. Kanaler hører til ett team, så når du bytter team, endrer listen seg.",
+      "<guests>Gjester</guests> ser bare kanalene til prosjektene de er invitert til, og sine egne direktemeldinger. En gjest kan bare opprette en kanal inne i ett av sine prosjekter."
+    ]
+  },
+  "createChannel": {
+    "title": "Opprett en kanal",
+    "steps": [
+      "Trykk på <strong>Opprett</strong> og velg <strong>Kanal</strong>. Vinduet <strong>Opprett en kanal</strong> åpnes.",
+      "Skriv et <strong>Navn</strong>. Bruk små bokstaver, tall og bindestreker. Mellomrom blir til bindestreker.",
+      "Under <strong>Synlighet</strong> velger du <strong>Offentlig</strong> eller <strong>Beskyttet</strong>.",
+      "Trykk på <strong>Opprett kanal</strong>. Kanalen åpnes, og du er dens første medlem."
+    ],
+    "items": [
+      "<strong>Offentlig.</strong> Alle i teamet ditt kan finne kanalen, lese den og bli med i den.",
+      "<strong>Beskyttet.</strong> Personer utenfor kanalen kan se navnet og be om å bli med. De kan ikke lese meldingene, se beskrivelsen eller se hvem som er med."
+    ],
+    "after": [
+      "Et kanalnavn kan bare brukes én gang blant de delte kanalene, og én gang i hvert prosjekt. Hvert team starter med #general og #random."
+    ]
+  },
+  "join": {
+    "title": "Bli med i en kanal eller be om tilgang",
+    "text": [
+      "Hver offentlige kanal i teamet ditt står oppført under <strong>Delte kanaler</strong> eller under sitt prosjekt, enten du er med i den eller ikke. Du kan lese den først."
+    ],
+    "steps": [
+      "Åpne den offentlige kanalen.",
+      "Trykk på <strong>Bli med</strong> i toppen. Nå kan du skrive i kanalen."
+    ],
+    "after": [
+      "En beskyttet kanal du ikke er med i, viser et lås-symbol. Åpne den og trykk på <strong>Be om tilgang</strong>. Et medlem av kanalen kan trykke på <strong>Gi tilgang</strong>, og forespørselen og svaret blir lagret i samtalen. Et medlem kan også legge deg til direkte."
+    ]
+  },
+  "write": {
+    "title": "Skriv og reager på meldinger",
+    "steps": [
+      "Åpne kanalen og skriv i meldingsfeltet.",
+      "Trykk på Enter for å sende, eller trykk på <strong>Send melding</strong>. Shift og Enter sammen starter en ny linje."
+    ],
+    "items": [
+      "<strong>Nevn noen.</strong> Skriv @ og velg en person eller en agent. Bruk piltastene opp og ned for å gå gjennom listen, Enter eller Tab for å velge, og Esc for å lukke den. Se <mention>hva som skjer når de ikke er i kanalen</mention>.",
+      "<strong>Nevn en kanal.</strong> Skriv # og velg en kanal.",
+      "<strong>Legg ved filer.</strong> Trykk på <strong>Legg ved filer</strong>, dra filer inn i samtalen, eller lim inn et skjermbilde.",
+      "<strong>Reager.</strong> Trykk på <strong>Legg til emoji-reaksjon</strong> på en melding. Trykk på en reaksjon under meldingen for å legge til din egen eller ta den tilbake."
+    ],
+    "after": [
+      "Hvis en agent du nevner ikke er i kanalen, svarer den ikke før den blir lagt til. Nessie tilbyr å legge den til og svare."
+    ]
+  },
+  "change": {
+    "title": "Rediger eller slett en melding",
+    "text": [
+      "Pek på en melding for å se handlingene, eller åpne menyen på en berøringsskjerm. Du kan også <strong>Kopier melding</strong>, <strong>Kopier lenke til melding</strong> og, hvis du er medlem, <strong>Merk som ulest</strong>."
+    ],
+    "steps": [
+      "På din egen melding trykker du på <strong>Rediger melding</strong>.",
+      "Endre teksten og trykk på <strong>Lagre</strong>. Meldingen merkes som redigert."
+    ],
+    "after": [
+      "For å fjerne din egen melding trykker du på <strong>Slett melding</strong> og bekrefter med <strong>Slett</strong>. Dette kan ikke angres, og samtalen viser at meldingen ble slettet.",
+      "Kunngjøringer som krever bekreftelse, svar på agentkort og forskningskort kan ikke redigeres. I en kanal som bare kan leses, kan bare personene som har lov til å legge ut kunngjøringer, redigere eller slette dem."
+    ]
+  },
+  "threads": {
+    "title": "Svar i en tråd",
+    "steps": [
+      "Trykk på <strong>Svar i tråd</strong> på en melding. Panelet <strong>Tråd</strong> åpnes.",
+      "Skriv svaret ditt. For å vise det i kanalen også, huk av for <strong>Send også til</strong> etterfulgt av kanalnavnet.",
+      "Send svaret. En linje under den første meldingen viser hvor mange svar det er, og når det siste kom."
+    ],
+    "items": [
+      "Du følger en tråd når du har skrevet den første meldingen i den, svart i den, eller blitt nevnt i den.",
+      "For å se trådene dine samlet åpner du <strong>Innboks</strong> og deretter <strong>Tråder</strong>. Du kan vise <strong>Bare uleste</strong>, trykke på <strong>Merk alt som lest</strong> eller <strong>Merk som lest</strong>, og trykke på <strong>Åpne tråden</strong>.",
+      "Tråder går bare ett nivå dypt. Hvis den første meldingen slettes, blir svarene liggende, men ingen kan legge til flere."
+    ]
+  },
+  "direct": {
+    "title": "Send en direktemelding",
+    "steps": [
+      "Trykk på <strong>Opprett</strong> og velg <strong>Melding</strong>. Siden <strong>Ny melding</strong> åpnes.",
+      "Søk etter personer eller agenter under <strong>Til</strong> og velg dem.",
+      "Skriv meldingen og send den. Samtalen vises under <strong>Direktemeldinger</strong>."
+    ],
+    "items": [
+      "Velg én person for en samtale mellom to, flere personer for en gruppe, eller ingen for en notis til deg selv.",
+      "Personene i en direktemelding forblir de samme. For å få flere med, start en kanal.",
+      "En eier eller administrator i organisasjonen kan starte en samtale som samler agenter og andre personer. Alle kan skrive til én og én til en delt agent de kan bruke, eller til sin egen assistent.",
+      "Under <strong>Detaljer</strong> for en direktemelding finner du <strong>Generelt</strong>, <strong>Personer</strong> og <strong>Varsler</strong>. For å gi den et annet navn, se <agentChat>arbeid med agenter</agentChat>."
+    ]
+  },
+  "settings": {
+    "title": "Endre innstillingene for en kanal",
+    "text": [
+      "Trykk på <strong>Detaljer</strong> i kanalens topp. Alle medlemmer av kanalen kan endre innstillingene, og det samme kan en eier eller administrator i organisasjonen. Alle andre kan lese dem. Endringer lagres etter hvert som du gjør dem."
+    ],
+    "steps": [
+      "Åpne <strong>Detaljer</strong> og bli på <strong>Generelt</strong>.",
+      "Endre <strong>Navn</strong>, <strong>Emne</strong> eller <strong>Beskrivelse</strong>, eller velg hvem som kan se kanalen under <strong>Hvem kan se den</strong>."
+    ],
+    "items": [
+      "<strong>Personer.</strong> Søk blant medlemmene, og trykk på <strong>Legg til personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet medlemmer i toppen åpner den samme listen.",
+      "<strong>Agenter.</strong> En eier eller administrator i organisasjonen legger til og fjerner agenter. Medlemmer kan bruke <strong>Legg til assistenten min</strong>. En privat agent kan ikke bli med i en delt kanal, og en kanal som bare kan leses, tar ikke imot agenter.",
+      "<strong>Varsler.</strong> Medlemmer kan trykke på <strong>Demp denne samtalen</strong>. Enhetene dine blir da stille for nye meldinger, men omtaler av deg når likevel frem til varslene dine. Se <mute>demp en samtale</mute>.",
+      "<strong>Webhooks.</strong> La et annet system legge inn meldinger i kanalen. Se <webhooks>webhooks for kanaler</webhooks>."
+    ],
+    "after": [
+      "Under <strong>Arkiver eller slett</strong> skjuler <strong>Arkiver</strong> kanalen fra listen, og <strong>Gjenopprett fra arkiv</strong> henter den tilbake. En annen kanal kan ta navnet mens den er arkivert, og da kan den ikke gjenopprettes under det navnet. <strong>Slett</strong> fjerner kanalen for alle i den, og det kan ikke angres."
+    ]
+  },
+  "announcements": {
+    "title": "Legg ut en kunngjøring som folk må bekrefte",
+    "text": [
+      "En eier eller administrator i organisasjonen, eller en eier eller administrator i kanalens team, setter dette opp under <strong>Detaljer</strong>, <strong>Generelt</strong>, <strong>Kunngjøringer</strong>."
+    ],
+    "steps": [
+      "Gjør kanalen <strong>Offentlig</strong> og fjern alle agenter, utløsere og arbeidsflyter som bruker den.",
+      "Slå på <strong>Skrivebeskyttet for medlemmer</strong>. Bare administratorer i organisasjonen og teamet kan nå legge ut, etter å ha blitt med i kanalen.",
+      "Skriv kunngjøringen, huk av for <strong>Krever bekreftelse</strong> og send den."
+    ],
+    "items": [
+      "<strong>Obligatoriske administratorkunngjøringer</strong> sender et varsel for hver administratorpost til hver aktiv person i kanalens team eller organisasjon. Å dempe kanalen slår ikke av disse, og kanalen må forbli offentlig.",
+      "Leserne trykker på <strong>Bekreft lesing</strong>. Svar er slått av på en kunngjøring som krever bekreftelse.",
+      "Forfatteren og andre administratorer for kunngjøringer trykker på <strong>Se bekreftelser</strong> for å se hvem som har bekreftet, hvem som har sett den uten å bekrefte, og hvem som ikke har sett den.",
+      "Administratoren som la den ut, kan trykke på <strong>Minn om ubekreftede</strong>."
+    ],
+    "after": [
+      "Listen over personer som skal bekrefte, låses når du legger ut kunngjøringen, og du er ikke med på den. For en delt kanal er det organisasjonen; for en prosjektkanal er det teamet. De må ikke være med i kanalen."
+    ]
+  },
+  "respond": {
+    "title": "Hvordan agenter svarer",
+    "text": [
+      "Uten egne innstillinger fungerer en kanal slik. En agent du nevner med navn, svarer alltid. En melding som bare nevner personer, får ikke noe svar fra en agent. For andre meldinger vurderer Nessie om en agent bør svare, reagere eller holde seg unna. Meldinger skrevet av agenter starter aldri et svar. I en kanal med flere personer svarer agenten i en tråd under meldingen din.",
+      "Du kan endre dette for én kanal. Medlemmer av kanalen og eiere og administratorer i organisasjonen kan redigere disse innstillingene."
+    ],
+    "steps": [
+      "Åpne kanalen og trykk på <strong>Detaljer</strong>.",
+      "Velg <strong>Hvordan agenter svarer</strong>.",
+      "Slå på <strong>Bruk Jev for denne kanalen</strong>. Jev hjelper agentene med å velge når de skal svare, bekrefte en melding eller gjøre oppfølgingsarbeid.",
+      "Skriv det som er viktig under <strong>Retningslinjer for kanalen</strong>.",
+      "Sett <strong>Minimum sikkerhet (%)</strong>. Under den tar Nessie ingen automatiske handlinger, selv om en agent du adresserer fortsatt kan svare."
+    ],
+    "items": [
+      "<strong>Bekreftelser.</strong> Velg en <strong>Reaksjon</strong> og beskriv <strong>Når den skal brukes</strong>. <strong>Legg til reaksjon</strong> legger til en til, opptil 16.",
+      "<strong>Beslutninger og oppfølgingsarbeid.</strong> Trykk på <strong>Legg til beslutning</strong>, opptil 8. Gi den et <strong>Navn på beslutningen</strong>, skriv <strong>Hva skal besluttes?</strong> og list opp 2 til 16 utfall, hver med en regel for <strong>Når dette utfallet skal velges</strong>.",
+      "For hvert utfall setter du <strong>Neste handling</strong> til <strong>Ingen videre arbeid</strong> eller til å be en agent, og beskriver <strong>Arbeid for agenten</strong>. Minst ett utfall i hver beslutning må ikke gjøre noe. Kanalen trenger en agent før du kan be om noe."
+    ],
+    "after": [
+      "Innstillingene lagres etter hvert som du endrer dem. Når du slår av Jev, beholdes valgene dine til senere. Oppfølgingsarbeid kjøres med tilgangen til personen som sist lagret innstillingene, godkjenninger gjelder fortsatt, og det stopper hvis den personen mister tilgangen. Din personlige assistent kan også lese og endre disse innstillingene for deg."
+    ]
+  },
+  "automations": {
+    "title": "Se automatiseringene i en kanal",
+    "steps": [
+      "Åpne kanalen og trykk på <strong>Detaljer</strong>.",
+      "Velg <strong>Automatisering</strong>. Hver arbeidsflyt installert i kanalen vises med status og siste kjøring."
+    ],
+    "items": [
+      "<strong>Kjør nå</strong> starter en arbeidsflyt som er <strong>Aktiv</strong>.",
+      "Eiere og administratorer i organisasjonen kan trykke på <strong>Pause</strong> eller <strong>Fortsett</strong>.",
+      "<strong>Åpen</strong> viser arbeidsflyten. Se <workflows>arbeidsflyter</workflows> for å lage en."
+    ]
+  },
+  "search": {
+    "title": "Søk i en kanal",
+    "steps": [
+      "Trykk på <strong>Søk i meldinger</strong> i kanalens topp.",
+      "Skriv i <strong>Søk i meldinger i denne kanalen</strong>. Hvert resultat viser avsenderen, tidspunktet og et utdrag av meldingen.",
+      "Trykk på et resultat for å hoppe til det. Trykk på Esc for å lukke søket."
+    ]
+  },
+  "star": {
+    "title": "Hold en kanal innen rekkevidde",
+    "steps": [
+      "Åpne kanalen og trykk på <strong>Legg til favoritt</strong> i toppen. Den flytter seg til <strong>Stjernemerket</strong> i menyen.",
+      "For å ta den ut igjen, trykk på <strong>Fjern favoritt</strong>."
+    ],
+    "after": [
+      "Stjerner tilhører deg og teamet du er i."
+    ]
+  },
+  "reminders": {
+    "title": "Sjekk en agents oppfølgingspåminnelser",
+    "text": [
+      "En agent kan planlegge å komme tilbake til en samtale. Når en direktemelding eller en kanal du er med i har en påminnelse som venter, viser toppen <strong>Oppfølgingspåminnelser</strong>."
+    ],
+    "steps": [
+      "Trykk på <strong>Oppfølgingspåminnelser</strong>. <strong>Detaljer</strong> åpnes med listen.",
+      "Les notatet og tidspunktet det skal skje.",
+      "Trykk på <strong>Avbryt</strong> ved en påminnelse du ikke lenger vil ha. En påminnelse som allerede har startet, stopper kanskje ikke."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "Kanal",
+        "meaning": "Et navngitt rom som personer og agenter deler."
+      },
+      {
+        "term": "Prosjektkanal",
+        "meaning": "En kanal som hører til ett prosjekt."
+      },
+      {
+        "term": "Offentlig",
+        "meaning": "Alle i teamet ditt kan finne, lese og bli med i den."
+      },
+      {
+        "term": "Beskyttet",
+        "meaning": "Bare medlemmer kan lese den. Andre i teamet kan se navnet og be om å bli med."
+      },
+      {
+        "term": "Tråd",
+        "meaning": "Svarene på én melding, lagret ved siden av den."
+      },
+      {
+        "term": "Direktemelding",
+        "meaning": "En privat samtale mellom et fast sett med personer og agenter."
+      },
+      {
+        "term": "Omtale",
+        "meaning": "Et @-navn i en melding som retter oppmerksomheten mot den personen eller agenten."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Webappen har ingen knapp for å forlate en kanal selv. Be et medlem eller en eier eller administrator i organisasjonen om å fjerne deg. iPhone- og Android-appene tilbyr <strong>Forlat kanal</strong>.",
+      "Kanaler som bare kan leses, sier det over meldingsfeltet. Å bli med i en slik kanal gjør ikke at et medlem kan skrive i den.",
+      "For å ringe personene i en samtale, se <calls>samtaler</calls>.",
+      "For å velge hvordan du får beskjed om meldinger, se <notifications>varselinnstillinger</notifications>."
+    ]
+  }
+}

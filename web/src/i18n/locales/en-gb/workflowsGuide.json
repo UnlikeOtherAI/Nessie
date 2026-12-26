@@ -1,0 +1,177 @@
+{
+  "purpose": {
+    "title": "What workflows are for",
+    "text": [
+      "A workflow is a fixed series of steps that Nessie runs in the order you draw them: fetch a page, check whether it changed, ask an agent to look at it, post a message. Use one when the same work has to happen the same way every time.",
+      "To have one agent do a job on a timer or after an event, a <automations>trigger</automations> is enough."
+    ]
+  },
+  "where": {
+    "title": "Where to find them",
+    "items": [
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Workflows</strong> lists the workflows. <strong>New workflow</strong> opens the designer.",
+      "Open a workflow in the list to see its steps and installations, then open an installation to see its triggers and runs.",
+      "<strong>What failed?</strong> at the top of the list shows failed runs from every installation you can see.",
+      "For software delivery there is a second designer, under <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong>, with <strong>Publish</strong> and ticket dependencies. See <factory>Software Factory</factory>. This page covers the workflows in Automations.",
+      "The phone and tablet apps have the same Workflows tab, with <strong>New workflow</strong>, <strong>Import</strong> and the designer."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "An organisation owner or admin creates, changes, installs and deletes workflows and adds triggers to them. Other members can open failed runs they have access to.",
+      "An agent step needs an agent and a channel for it to work in. See <agents>Agents</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Draw a workflow",
+    "steps": [
+      "Open <strong>Admin</strong> → <strong>Automations</strong> → <strong>Workflows</strong> and choose <strong>New workflow</strong>.",
+      "Give it a name in the field at the top.",
+      "Add the first step from the tiles on the left of the canvas, or right-click the canvas. On a touch screen, press and hold. A workflow usually starts with a trigger step.",
+      "Add the next step with the <strong>+</strong> on the previous step’s output. The new step is placed after it and connected.",
+      "Select a step to open <strong>Step settings</strong>. Give it a <strong>Name</strong> and fill in the fields for its kind.",
+      "Choose <strong>Create workflow</strong>. From then on the workflow saves itself as you change it."
+    ],
+    "items": [
+      "<strong>Connections:</strong> drag from a step’s output to the next step. Every step must be part of one chain. A step has one connection out, except a classifier, which has one for each outcome. Branches cannot join again and the chain cannot loop.",
+      "<strong>Moving around:</strong> <strong>Select (V)</strong> drags steps and <strong>Move around (H)</strong> drags the canvas. <strong>Show every step</strong> fits the whole workflow on screen.",
+      "<strong>Removing a step:</strong> select it and choose <strong>Remove step</strong>, or press Delete. Nessie asks first, because there is no undo.",
+      "<strong>In the phone apps:</strong> drag a step to move it. To connect two steps, tap the output of the first and choose the next one from the list."
+    ],
+    "after": [
+      "If somebody else saves the same workflow while you are editing, the header says <strong>Somebody else saved this workflow — your canvas is kept</strong>. Choose <strong>Keep mine</strong> to save yours, or <strong>Take theirs</strong> to load theirs.",
+      "You can also ask your Personal Assistant to draft a workflow and then open it here."
+    ]
+  },
+  "kinds": {
+    "title": "The kinds of step",
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Marks where the workflow starts: event, interval, manual, scheduled or webhook. It does not start anything by itself. Add the real schedule, webhook or event to the <triggers>installation</triggers>."
+      },
+      {
+        "term": "Agent step",
+        "meaning": "An agent does a piece of work. Choose the agent and the <strong>Channel</strong>, write the <strong>Instruction</strong> and, if you like, a <strong>Subject (optional)</strong>, a short name for the job. The subject does not start a new thread: the agent replies in the channel."
+      },
+      {
+        "term": "Web Search and Web Fetch",
+        "meaning": "Search the web with a <strong>Search query</strong>, or read one page at a <strong>URL</strong>. No agent is involved."
+      },
+      {
+        "term": "State Get, State Put and Change Detect",
+        "meaning": "Keep a value between runs under a <strong>State key</strong>. State Get reads it, State Put stores it, and Change Detect compares a <strong>Value to compare</strong> with what was saved last time."
+      },
+      {
+        "term": "Message Send",
+        "meaning": "Posts a fixed message without running an agent. It has no fields of its own yet: add <code>body</code> and <code>channelId</code> under <strong>Advanced JSON</strong>. The channel’s id is the last part of its address."
+      },
+      {
+        "term": "Transform",
+        "meaning": "Reshapes the output of an earlier step with a JMESPath expression. Run a test first and the panel shows each earlier output, so you can pick fields from it."
+      },
+      {
+        "term": "Classifier",
+        "meaning": "Asks a model one question and sends the run down a path for the answer. See <classify>Ask a question and branch</classify>."
+      }
+    ],
+    "after": [
+      "To pass a result from one step to the next, use <strong>Use earlier step output</strong> or paste a token such as <code>steps.STEP.output.result</code> in double curly brackets into a field. Nessie fills it in when the run executes.",
+      "Imported workflows can also contain a <strong>Launch environment</strong> step."
+    ]
+  },
+  "classify": {
+    "title": "Ask a question and branch",
+    "steps": [
+      "Add a <strong>Classifier</strong> step and pick the answer type: <strong>Pick one option</strong>, <strong>Yes or no</strong> or <strong>Score</strong>.",
+      "Write the <strong>Question</strong>. Leave <strong>What it reads (optional)</strong> empty to give it the run’s input and every earlier step’s output.",
+      "For <strong>Pick one option</strong>, name two to 16 outcomes and say when to choose each. Set <strong>Minimum confidence (%)</strong> to send doubtful answers to <strong>Not sure</strong>. At 0 the best guess is always taken.",
+      "For <strong>Yes or no</strong>, set <strong>Yes from (%)</strong> and, if it helps, describe what counts as yes and as no.",
+      "For <strong>Score</strong>, describe the <strong>Scale</strong> in two to ten levels, lowest first, then split 0 to 100 into up to eight <strong>Ranges</strong>.",
+      "For each outcome, choose <strong>Continue on its own path</strong> or <strong>Stop here</strong>. At least one must continue.",
+      "Add steps after each outcome with its own <strong>+</strong>."
+    ],
+    "after": [
+      "Only the steps on the chosen path run. The others are marked <strong>Skipped</strong> and the run carries on."
+    ]
+  },
+  "test": {
+    "title": "Test a workflow",
+    "steps": [
+      "In the designer, choose <strong>Test run</strong>. Nessie saves the workflow, installs it if it is not installed yet and starts a run.",
+      "Watch the steps on the canvas. Select a step to see its <strong>Last test run</strong>, with the result, the error and the output."
+    ],
+    "after": [
+      "A test run is a real run. Messages are sent, agents work and saved values change. Point it at a test channel if that matters."
+    ]
+  },
+  "install": {
+    "title": "Install and run it",
+    "text": [
+      "A saved workflow does nothing on its own. An installation is the copy that can run and that triggers are attached to."
+    ],
+    "steps": [
+      "Open the workflow in the list. It shows <strong>Draft</strong> until it has an installation.",
+      "Choose <strong>Install</strong>.",
+      "On the installation, choose <strong>Start run</strong>.",
+      "Open a run under <strong>Runs</strong> to see the <strong>Run input</strong>, the <strong>Run output</strong> and what each step did."
+    ],
+    "after": [
+      "An installation can be <strong>Active</strong>, <strong>Paused</strong> or <strong>Disabled</strong>. Unless it is active, its runs and triggers do not start."
+    ]
+  },
+  "triggers": {
+    "title": "Start it automatically",
+    "steps": [
+      "Open the installation and, under <strong>Triggers</strong>, choose <strong>Add trigger</strong>.",
+      "Choose a schedule, interval, webhook, event or manual trigger and fill it in.",
+      "Choose <strong>Create trigger</strong>. It now appears on the installation; open it to see its history."
+    ],
+    "after": [
+      "The settings for each kind are in <automations>Triggers and automations</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Fix a failed or blocked run",
+    "steps": [
+      "Choose <strong>What failed?</strong> in the workflow list, or open the run from its installation.",
+      "Read the error on the run and on the step that failed. <strong>Input</strong> and <strong>Output</strong> show what the step received and returned.",
+      "Fix the cause, then choose <strong>Retry</strong>. Nessie starts a new run and shows which run it is a retry of."
+    ],
+    "items": [
+      "<strong>Cancel</strong> stops a pending or running run. Steps that have not started do not start.",
+      "<strong>Block</strong> holds a step that is still pending. The run waits when it reaches it.",
+      "<strong>Unblock</strong> lets a blocked step run.",
+      "<strong>Skip</strong> passes over a pending or blocked step."
+    ],
+    "after": [
+      "These controls are for organisation owners and admins. A run that fails with <strong>This workflow runs as a service. A person must start the workflow to run this agent step.</strong> was started automatically: choose <strong>Start run</strong> to run it with your own permissions."
+    ]
+  },
+  "transfer": {
+    "title": "Export, import and delete",
+    "steps": [
+      "To keep a copy or move a workflow, open it and choose <strong>Export</strong>. You get a <code>.workflow.json</code> file.",
+      "To bring one in, choose <strong>Import</strong> beside the search field in the workflow list and pick the file. It arrives as a draft.",
+      "To remove a draft, open it and choose <strong>Delete</strong>. A workflow that has been installed cannot be deleted."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      { "term": "Draft", "meaning": "Saved, with no installation yet." },
+      { "term": "Active", "meaning": "Installed and ready to run. The list can also say how many of the installations are active." },
+      { "term": "Run status", "meaning": "<strong>Pending</strong>, <strong>Running</strong>, <strong>Completed</strong>, <strong>Failed</strong> or <strong>Cancelled</strong>." },
+      { "term": "Step status", "meaning": "The same, without Cancelled, plus <strong>Blocked</strong>, which waits for somebody, and <strong>Skipped</strong>, which did not run." }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Workflows belong to the team you have selected.",
+      "Agent steps in a run that a person started use that person’s permissions.",
+      "For work on a list of many records, one at a time, use <taskSets>batch jobs</taskSets>."
+    ]
+  }
+}

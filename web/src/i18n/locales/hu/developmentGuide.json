@@ -75,7 +75,7 @@
       "Írja le a feladatot a <strong>Mit tegyen a Codex?</strong> alatt, és nyomja meg az <strong>Indítás</strong> gombot.",
       "A párbeszédablak a <strong>Codex indítása ezen: …</strong> üzenetet mutatja, majd megnyitja a munkamenetet. Küldhet további üzeneteket, a <strong>Megszakítás</strong> gombbal leállíthat egy kört, a <strong>Bezárás</strong> gombbal pedig véget vethet a munkamenetnek, ahogy bármely másiknál."
     ],
-    "assistant": "Válaszd ki a Személyi asszisztensed modelljét a <strong>Beállítások → Modell</strong> alatt. Ha a modell helyi gépen fut, ellenőrizd, hogy a gép online van. Az indítási párbeszédpanel a kiválasztott számítógépen használja a Codexet. Ha az indításhoz jóváhagyás kell, vagy a Nessie nem tudja megállapítani, elindult-e a Codex, válaszd a <strong>Beszélgetés megnyitása</strong> lehetőséget, és újraindítás előtt ellenőrizd az asszisztens válaszát.",
+    "assistant": "Válassza ki a Személyi asszisztens modelljét a <strong>About → Model</strong> alatt. Ha a modell helyi gépen fut, ellenőrizze, hogy a gép online van-e. Ha a kódolási munkamenethez jóváhagyás kell, vagy a Nessie nem tudja megállapítani, elindult-e, válassza az <strong>Open the conversation</strong> lehetőséget, és nézze meg az asszisztens válaszát, mielőtt újra indítana.",
     "before": "Engedélyezd a Személyi asszisztensedet a számítógépen az <strong>Ügynökök</strong> alatt. Ha az <strong>Új munkamenet</strong> nem érhető el, kövesd a számítógép oldalán megjelenő üzenetet. Hozz vissza online állapotba egy offline számítógépet, folytass egy szüneteltetett számítógépet a Nessie Computerben, vagy adj hozzá hiányzó engedélyezett mappát. Ha az indítási kérés nem érte el a Nessie-t, és a párbeszédpanel a <strong>Újrapróbálás</strong> lehetőséget kínálja, használd ugyanannak a kérésnek az újrapróbálására. Ha a számítógép nem tudja megnyitni a mappát, javítsd az almappát, vagy válassz másik mappát, majd indítsd újra a munkamenetet."
   },
   "answer": {
@@ -235,5 +235,21 @@
       "alt": "Egy számítógép Személyek lapja a Nessie-ben: kapcsoló a csapat minden tagjának, a tulajdonos és egy Használhatja jogú személy, valamint egy projekt.",
       "caption": "A Személyek dönti el, ki használhatja a számítógépet; az Ügynökök, hogy mely ügynökök."
     }
+  },
+  "unattended": {
+    "title": "Ügynökök jegyeket dolgozzanak fel, amíg Ön távol van",
+    "text": [
+      "Ha egy ügynököt bekapcsol egy számítógépen, azzal engedélyezi, hogy ott jegyeket dolgozzon fel. Külön engedélyt nem kell adni, és semmit sem kell megújítani."
+    ],
+    "steps": [
+      "Nyissa meg a számítógépet az <strong>Admin</strong> › <strong>Számítógépek</strong> részben, és válassza az <strong>Ügynökök</strong> lehetőséget.",
+      "Kapcsolja be azt az ügynököt, amely a jegyeit feldolgozza.",
+      "A projekt táblájánál állítsa be a jegyek munkafolyamatát a <strong>Set up with Project Manager</strong> lehetőséggel.",
+      "Ha azt szeretné, hogy az ügynök ne dolgozzon azon a számítógépen, kapcsolja ki újra. Többé nem küld oda parancsokat, és lezárja a jegyeihez tartozó munkameneteket a gépen."
+    ],
+    "after": [
+      "A jegyek munkáját a számítógép fiókja végzi, annak Git- és kódolási bejelentkezéseivel. A mérnöki kérdések és jóváhagyások továbbra is Önhöz érkeznek, kivéve, ha a számítógép tulajdonosa engedélyezte a jegyügynöknek, hogy saját kérdéseire maga válaszoljon. Az ügynök kikapcsolásával állíthatja le: a jegyek munkáját nem zárja le semmi bizonyos számú óra vagy költés után.",
+      "A számítógép <strong>Activity</strong> lapján lévő <strong>Standing access</strong> lista csak a korábbi bejegyzéseket tartalmazza. Itt nem kell semmit beállítania."
+    ]
   }
 }

@@ -16,6 +16,7 @@
   "start": {
     "title": "Početak rada",
     "text": "U Nessie Adminu otvorite Agente za stranice za odabrani tim, registrujte tačan siguran origin stranice i kopirajte njenu instalacijsku skriptu. Dodajte tu jednu skriptu u stranicu da se prikaže chat. Nessie istu integraciju koristi u svojoj ladici Pomoć, u kojoj ljudi mogu prelaziti između pomoći na stranici i chata.",
-    "setUp": "Postavite agenta za stranicu"
+    "setUp": "Postavite agenta za stranicu",
+    "guide": "Pročitajte <guide>kako da postavite i pokrenete agenta sajta</guide>."
   }
 }

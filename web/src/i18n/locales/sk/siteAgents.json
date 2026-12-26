@@ -16,6 +16,7 @@
   "start": {
     "title": "Ako začať",
     "text": "V Nessie Admin otvorte Agentov pre web pre vybraný tím, zaregistrujte presný zabezpečený origin webu a skopírujte jeho inštalačný skript. Pridajte tento jeden skript do webu a zobrazí sa chat. Nessie používa tú istú integráciu vo svojom paneli Pomocník, kde sa dá prepínať medzi pomocou k stránke a Chatom.",
-    "setUp": "Nastaviť agenta pre web"
+    "setUp": "Nastaviť agenta pre web",
+    "guide": "Prečítajte si <guide>ako nastaviť a spustiť agenta stránky</guide>."
   }
 }

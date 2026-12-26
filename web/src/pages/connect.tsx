@@ -22,6 +22,10 @@ const external = (href: string) => (children: ReactNode) => <a href={href}>{chil
 
 const mcpLink = (children: ReactNode) => <LocalLink to="/docs/mcp">{children}</LocalLink>
 
+const canTags = {
+  sections: (children: ReactNode) => <LocalLink to="/docs/mcp#tool-sections">{children}</LocalLink>,
+}
+
 export const ConnectPage = () => {
   const copy = useCopy('connect')
   const endpoint = { endpoint: MCP_ENDPOINT }
@@ -30,7 +34,12 @@ export const ConnectPage = () => {
       <h2 id="chatgpt">ChatGPT</h2>
       <p>{copy.chatgpt.scope}</p>
       <p>{copy.chatgpt.dev}</p>
-      <p>{copy.chatgpt.limits}</p>
+      <p>
+        <Rich
+          tags={{ address: (children) => <a href="#server-address">{children}</a> }}
+          text={copy.chatgpt.limits}
+        />
+      </p>
       <ol>
         {copy.chatgpt.steps.map((step) => (
           <li key={step}>
@@ -94,6 +103,7 @@ codex mcp login nessie`}</code></pre>
           <li key={item}><Rich text={item} /></li>
         ))}
       </ul>
+      <p><Rich tags={canTags} text={copy.can.sections} /></p>
       <p>{copy.can.phoneVerification}</p>
       <p>{copy.can.start}</p>
 

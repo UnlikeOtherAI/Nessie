@@ -11,21 +11,54 @@
       "Vaihda tietokonetta avaamalla valitsin uudelleen ja valitsemalla toinen. <strong>Tyhjennä selainvalinta</strong> poistaa valinnan tulevia viestejä varten. Tarkista selaintyö valitsemalla <strong>Tämän keskustelun toiminnot</strong> tai paina <strong>Lopeta</strong> sen ollessa käynnissä."
     ]
   },
+  "manage": {
+    "title": "Hallitse yhdistettyjä selaimiasi",
+    "text": [
+      "Jokainen Mac- tai Windows-tietokone, johon olet kirjautunut Nessieen, ja jokainen tililläsi kirjautunut Kelpie-selain on listattu sinulle. Vain sinä näet luettelon."
+    ],
+    "steps": [
+      "Avaa <strong>Asetuksesi</strong> › <strong>Yhdistetyt tilit</strong> › <strong>Selaimet</strong>. Kohdasta <strong>Valitse selain</strong> voit myös painaa <strong>Hallitse selaimiasi</strong>.",
+      "Kohdassa <strong>Omat selaimesi</strong> paina selaimen kohdalla <strong>Katkaise yhteys</strong>, jos et enää halua Nessien käyttävän sitä, ja vahvista. Selain lakkaa ottamasta vastaan töitä Nessieltä, ja siellä jo käynnissä oleva työ pysäytetään.",
+      "Jotta se voi taas toimia, paina <strong>Salli yhteys</strong>. Se näkyy offline-tilassa, kunnes tietokone yhdistyy uudelleen.",
+      "Kohdassa <strong>Selaintesi toiminta</strong> voit tarkistaa, mitä selaimesi ovat tehneet tiimissä, jossa olet, ja painaa käynnissä olevan työn kohdalla <strong>Pysäytä</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Valmis",
+        "meaning": "Selain on yhdistetty ja voi ottaa vastaan töitä."
+      },
+      {
+        "term": "Avattavissa",
+        "meaning": "Tietokone on kirjautunut sisään, ja Nessie voi avata sen selainikkunan tarvittaessa."
+      },
+      {
+        "term": "Keskeytetty, Kirjautunut ulos, Offline",
+        "meaning": "Selain ei voi ottaa töitä nyt. Jatka sitä, kirjaudu sisään tai avaa sovellus kyseisellä tietokoneella."
+      },
+      {
+        "term": "Yhteys katkaistu",
+        "meaning": "Katkaisit yhteyden. Käytä sitä uudelleen painamalla <strong>Salli yhteys</strong>."
+      }
+    ],
+    "after": [
+      "Työn pysäyttäminen ei peru sitä, mitä verkkosivulla jo tapahtui."
+    ]
+  },
   "where": {
     "title": "Mistä sen löytää",
     "items": [
       "<strong>Keskustelussa.</strong> Kun agentti käyttää selainta, sen elävä kuva on keskustelun oikeassa alakulmassa, viestikentän yläpuolella.",
       "<strong>Selain-sarake.</strong> Paina <strong>Selain</strong> agentin keskustelun oikean reunan palkista. Puhelimella <strong>Selain</strong> on keskustelun otsikossa.",
       "<strong>Oma selaimesi.</strong> Avaa keskustelu itsesi kanssa ja paina <strong>Selain</strong>. Tässä kirjaudut sisään tileille, joita agenttisi käyttävät.",
-      "<strong>Kuka saa käyttää selainta.</strong> Avaa agentti, sitten <strong>Käyttöoikeudet</strong>, ja etsi <strong>Selain</strong>-kytkin kohdasta <strong>Pilviselain</strong>."
+      "<strong>Kuka saa käyttää selainta.</strong> Avaa agentti ja sitten <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong>, ja etsi kohdasta <strong>Pilviselain</strong> <strong>Selain</strong>-kytkin."
     ]
   },
   "before": {
     "title": "Ennen pilviselaimen käyttöä",
     "steps": [
-      "Koko Nessie-instanssin pääkäyttäjä määrittää yhteisen Browserbase-tilin kohdassa <strong>Pääkäyttäjät → Pilviselaimet</strong>. Et tarvitse API-avainta. Tarkista ennakkoon maksettu saldosi kohdasta <strong>Laskutus</strong>. Selainajasta veloitetaan jokaiselta alkavalta minuutilta selaimen asetuksissa näkyvä hinta. Nessie maksaa kiinteän kuukausimaksun.",
+      "Nessien superkäyttäjä määrittää jaetun Browserbase-tilin kohdassa <strong>Superkäyttäjät → Pilviselaimet</strong>. Nessie tarjoaa tilin, joten sinun ei tarvitse yhdistää omaa eikä tarvitse API-avainta. Tarkista ennakkomaksettu saldosi kohdasta <strong>Hyvitykset ja laskutus</strong>. Selainaika laskutetaan alkavalta minuutilta selainasetuksissa näkyvällä hinnalla. Nessie maksaa kiinteän kuukausimaksun.",
       "Jos selain ilmoittaa, että laskutus vaatii huomiota, valitse <strong>Avaa laskutus</strong> tai ota yhteyttä organisaatiosi ylläpitäjään.",
-      "Kytke <strong>Selain</strong> päälle agentin <strong>Käyttöoikeudet</strong>-välilehdellä. Agentti ilman sitä ei avaa koskaan selainta.",
+      "Kytke <strong>Selain</strong> päälle agentin kohdasta <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong>, jotta maksullinen pilviselaus on sallittu.",
       "Kirjaudu kerran sisään tileille, joita agentin pitää käyttää, kuten kohdassa <signIn>Kirjautumiset ja salasanat</signIn> kerrotaan."
     ]
   },
@@ -77,6 +110,22 @@
       "Jos hallinta on vanhentunut, paina <strong>Ota hallintaasi</strong> uudelleen. Jos toinen ikkunasi hallitsee sitä, siirrä se painamalla <strong>Ota hallintaasi tästä</strong>."
     ]
   },
+  "controls": {
+    "title": "Selaimen ohjaimet",
+    "text": [
+      "Selain-sarakkeessa näkyvät välilehdet, jotka selaimeen jäivät, ja milloin ne näettiin viimeksi. Tuo ne takaisin painamalla <strong>Avaa selain</strong>. Voit ohjata sivua painamalla <strong>Koko näyttö</strong> ja ottamalla hallinnan. Palkissa on:"
+    ],
+    "items": [
+      "<strong>Takaisin</strong>, <strong>Eteenpäin</strong> ja <strong>Lataa uudelleen</strong>.",
+      "Välilehtiluettelo, kun auki on useampi kuin yksi.",
+      "Osoitekenttä. Se hyväksyy vain <code>https</code>-osoitteet. Siirry painamalla Enter.",
+      "<strong>Ikkunan koko</strong>: <strong>Kannettava</strong>, <strong>Työpöytä</strong>, <strong>Leveä</strong>, <strong>Tabletti</strong> tai <strong>Puhelin</strong>. Jos joku muu käyttää selainta, koko voi muuttua, kun olet selaimessa ainoa.",
+      "<strong>Koti</strong>, joka vie aloitussivulle."
+    ],
+    "after": [
+      "Uusi selain avautuu aloitussivulle. Voit asettaa oman avaamalla <strong>Asetuksesi</strong> › <strong>Yhdistetyt tilit</strong> › <strong>Selaimet</strong> ja täyttämällä kentän <strong>Aloitussivu</strong>. Organisaation omistajat ja ylläpitäjät asettavat organisaation ja tiimin aloitussivut kohdassa <strong>Yhtiöyhteydet</strong> ja voivat lukita ne. Jätä kenttä tyhjäksi, jos haluat käyttää ylemmän tason asetusta."
+    ]
+  },
   "handoff": {
     "title": "Kirjaudu sisään, kun agentti luovuttaa sinulle selaimen",
     "steps": [
@@ -85,12 +134,52 @@
       "Valitse <strong>Palauta</strong> -painike, jossa näkyy edustajasi nimi. Tämä vastaa korttiin, jotta agentti voi jatkaa."
     ]
   },
+  "reset": {
+    "title": "Kirjaudu ulos ja nollaa selain",
+    "text": [
+      "Nollaus poistaa kaikki kirjautumiset selaimesta ja käynnistää sen uudelleen ilman tallennettuja välilehtiä. Yhtä sivustoa ei voi poistaa yksinään."
+    ],
+    "steps": [
+      "Henkilökohtaisen selaimesi tai tiimin selaimen osalta avaa keskustelu itsesi kanssa, paina <strong>Selain</strong> ja valitse <strong>Henkilökohtainen</strong> tai <strong>Tiimi</strong>. Agentin selaimen osalta voit myös avata agentin ja sitten <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong>.",
+      "Sulje selain, jos se on auki.",
+      "Paina <strong>Kirjaudu ulos ja nollaa</strong> ja vahvista."
+    ],
+    "items": [
+      "Vain sinä voit nollata henkilökohtaisen selaimesi.",
+      "Tiimin selaimen voi nollata kuka tahansa, joka on kirjautunut siinä olevalle sivustolle, tai organisaation omistaja tai ylläpitäjä. Nollaus koskee tiimin jokaista agenttia.",
+      "Nollaus ei kirjaa sinua ulos itse palveluista. Siihen käytä kunkin palvelun omaa tietoturvasivua.",
+      "<strong>Selainkirjautumisesi</strong> kohdassa <strong>Yhdistetyt tilit</strong> › <strong>Selaimet</strong> listaa palvelut, joihin olet kirjautunut, ja sen selaimen, jossa kukin on."
+    ]
+  },
   "signIn": {
     "title": "Kirjautumiset ja salasanat",
     "items": [
       "<strong>Kirjaudu kerran.</strong> Avaa keskustelu itsesi kanssa, paina <strong>Selain</strong>, valitse <strong>Tiimi</strong> ja kirjaudu tilille tavalliseen tapaasi. Nessie pyytää vahvistamaan, että kirjautuminen jaetaan koko tiimin kanssa. Siitä lähtien agentit, joilla on selainoikeus, työskentelevät tuolla tilillä.",
       "<strong>Henkilökohtainen pysyy henkilökohtaisena.</strong> Valitse <strong>Henkilökohtainen</strong> omille tileillesi. Niitä käytetään vain omissa yksityisissä keskusteluissasi omien agenttiesi kanssa.",
       "<strong>Salasanat pysyvät ihmisillä.</strong> Kun sivu tarvitsee salasanan tai koodin, agentti pyytää sitä keskustelun kortilla. Kirjoittamasi menee suoraan sen sivun kenttään; agentti ei näe sitä, eikä sitä tallenneta keskusteluun."
+    ]
+  },
+  "which": {
+    "title": "Valitse henkilökohtainen selain, tiimin selain tai yksityinen ikkuna",
+    "text": [
+      "Keskustelussasi itsesi kanssa paina <strong>Selain</strong> ja valitse yksi ennen kuin painat <strong>Avaa selain</strong>. <strong>Henkilökohtainen</strong> on valittuna alussa."
+    ],
+    "terms": [
+      {
+        "term": "Henkilökohtainen",
+        "meaning": "Oma selaimesi tässä tiimissä. Sivustoihin, joihin kirjaudut, pysyt kirjautuneena henkilökohtaiselle avustajallesi ja henkilökohtaisille agenteillesi yksityisissä keskusteluissasi, eikä kukaan muu."
+      },
+      {
+        "term": "Tiimi",
+        "meaning": "Tiimin selain. Jokainen tämän tiimin agentti voi käyttää sivustoja, joihin kirjaudut. Ennen kuin otat hallinnan, Nessie kysyy <strong>Jaetaanko kirjautumisesi koko tiimin kanssa?</strong> Jatka painamalla <strong>Jaa tiimin kanssa</strong>."
+      },
+      {
+        "term": "Yksityinen",
+        "meaning": "Ikkuna sivustolle, johon et luota. Mitään ei tallenneta: ei kirjautumisia eikä välilehtiä."
+      }
+    ],
+    "after": [
+      "Kun olet valmis selaimessa, jonka avasit itse, paina <strong>Valmis</strong>."
     ]
   },
   "words": {

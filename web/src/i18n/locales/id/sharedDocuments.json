@@ -27,7 +27,7 @@
       "items": [
         "<strong>Tanyakan, dan ia menemukan dokumennya.</strong> Agen mencari dokumen yang diizinkan untuk dibacanya dan menjawab berdasarkan dokumen itu.",
         "<strong>Saksikan ia menulis.</strong> Ketika agen menulis laporan, Anda melihat teksnya muncul saat ditulis. Hentikan kapan saja dan tidak ada yang disimpan.",
-        "<strong>Asisten di samping setiap dokumen.</strong> Tekan <strong>Asisten</strong> pada dokumen mana pun yang terbuka dan minta perubahan; agen menyunting halaman yang sedang Anda lihat.",
+        "<strong>Asisten di samping setiap dokumen.</strong> Tekan <strong>Asisten halaman</strong> pada dokumen yang terbuka dan minta perubahan; agen menyunting halaman yang sedang Anda lihat.",
         "<strong>Spreadsheet langsung.</strong> Agen mengisi atau merapikan spreadsheet sementara Anda melihat sel-selnya berubah, dan semua orang melihat siapa yang sedang ada di dalamnya."
       ]
     },
@@ -61,7 +61,7 @@
         "Seret beberapa berkas ke dalamnya: daftar harga, sebuah kontrak, catatan bulan lalu.",
         "Dalam percakapan, minta Asisten Pribadi Anda untuk membacanya dan menulis ringkasan satu halaman ke folder yang sama. Saksikan ia menulis.",
         "Buka ringkasannya, tekan <strong>Sunting</strong>, dan ubah satu baris. Lalu buka <strong>Riwayat versi</strong> untuk melihat kedua versi.",
-        "Klik kanan ringkasan, pilih <strong>Berbagi…</strong>, dan bagikan kepada rekan kerja."
+        "Klik kanan ringkasan, pilih <strong>Bagikan</strong>, lalu bagikan kepada rekan kerja."
       ],
       "after": [
         "Setiap langkah dijelaskan dalam panduan: <documents>Dokumen</documents>, <spreadsheets>Spreadsheet</spreadsheets>, dan <folderSync>Sinkronkan dokumen ke komputer Anda</folderSync>."

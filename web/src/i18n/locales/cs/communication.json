@@ -14,11 +14,11 @@
     "items": [
       "<strong>Kanály.</strong> Veřejné, ke kterým se může připojit kdokoli z týmu, a chráněné, které otevřou jen jejich členové.",
       "<strong>Vlákna.</strong> Odpovědi jsou pod zprávou, na kterou reagují, s vlastním počtem nepřečtených, takže hlavní chat zůstane čitelný.",
-      "<strong>Přímé zprávy.</strong> Pište jedné osobě nebo malé skupině a z konverzace udělejte skupinu, když se má připojit někdo další.",
+      "<strong>Přímé zprávy.</strong> Napište jedné osobě nebo malé skupině. Chcete-li přizvat další lidi, založte kanál.",
       "<strong>Zmínky a upozornění.</strong> Zmiňte člověka nebo agenta. Počty nepřečtených a zvonek ukazují, co čeká, a zmínka vám dorazí do počítače nebo telefonu jako upozornění.",
       "<strong>Soubory.</strong> Vložte soubor do zprávy. Každá konverzace má své soubory na jedné kartě a jedním stisknutím soubor uložíte do Dokumentů.",
       "<strong>Reakce, úpravy a hledání.</strong> Reagujte emoji, upravte nebo smažte, co jste napsali, a hledejte ve zprávách kanálu.",
-      "<strong>Hovory.</strong> Zahajte hovor z konverzace a lidem v ní zazvoní. Sám hovor běží ve službě pro schůzky, kterou váš tým používá, například Google Meet nebo Jitsi.",
+      "<strong>Hovory.</strong> Zahajte hovor z konverzace a zazvoní lidem v ní. Samotný hovor běží ve službě pro schůzky, kterou váš tým používá, například Google Meet, Jitsi nebo Microsoft Teams.",
       "<strong>Webhooky.</strong> Vaše další systémy mohou psát do kanálu: build je hotový, přišla objednávka."
     ]
   },

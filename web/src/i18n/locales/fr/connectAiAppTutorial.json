@@ -1,0 +1,68 @@
+{
+  "goal": {
+    "title": "Ce que vous allez faire",
+    "text": [
+      "Vous allez connecter Claude à Nessie, choisir ce qu’il peut faire, lui demander quels projets possède votre équipe, et lui faire créer un ticket. Vous trouverez aussi où le déconnecter."
+    ],
+    "items": [
+      "Un compte Nessie dans une équipe qui a au moins un projet dont vous pouvez modifier le tableau. Si vous n’en avez aucun, créez d’abord <project>votre premier projet</project>.",
+      "Un compte Claude qui permet d’ajouter un connecteur. Avec une offre Team ou Enterprise, un propriétaire l’ajoute pour tout le monde ; voir <claude>connecter Claude</claude>.",
+      "Une organisation qui autorise les programmes connectés. Ses administrateurs peuvent <organisation>désactiver cela</organisation>."
+    ]
+  },
+  "add": {
+    "title": "1. Ajouter Nessie à Claude",
+    "steps": [
+      "Dans Claude sur le web ou dans Claude Desktop, ouvrez Personnaliser › Connecteurs, sélectionnez Ajouter et choisissez l’option de connecteur web personnalisé. Claude affiche un formulaire pour le nouveau connecteur.",
+      "Nommez-le Nessie, saisissez l’adresse indiquée sous ces étapes comme URL, puis sélectionnez Continuer. Claude affiche les réglages qu’il a trouvés.",
+      "Choisissez Se connecter maintenant et Enregistrer automatiquement pour le client OAuth, puis terminez l’ajout du connecteur. Votre navigateur ouvre Nessie."
+    ]
+  },
+  "allow": {
+    "title": "2. Autoriser la connexion dans Nessie",
+    "steps": [
+      "Si Nessie vous demande où examiner la connexion, choisissez <strong>Continuer dans le navigateur</strong>, et connectez-vous si on vous le demande.",
+      "Si vous voyez <strong>Quelle équipe souhaitez-vous connecter ?</strong>, choisissez l’équipe qui possède votre projet. La fenêtre <strong>Connecter un programme</strong> s’ouvre.",
+      "Vérifiez le compte, l’équipe et l’adresse vers laquelle vous reviendrez, et vérifiez que les autorisations incluent <strong>Lire les tableaux</strong> et <strong>Modifier les tableaux</strong>. Laissez les autres choix tels quels.",
+      "Sélectionnez <strong>Autoriser</strong>. Vous revenez à Claude, qui a maintenant Nessie comme connecteur."
+    ],
+    "after": [
+      "N’autorisez une connexion que si vous venez de la lancer vous-même. Claude peut alors faire dans cette équipe ce que votre propre compte peut faire, dans les limites des autorisations affichées sur cet écran."
+    ]
+  },
+  "ask": {
+    "title": "3. Poser des questions sur le travail de votre équipe",
+    "steps": [
+      "Ouvrez une nouvelle conversation dans Claude et envoyez « Liste de mes projets Nessie ». Si Claude demande l’autorisation avant d’utiliser un outil, autorisez-le. La réponse nomme les projets que vous voyez dans cette équipe."
+    ]
+  },
+  "change": {
+    "title": "4. Faire créer un ticket par Claude",
+    "steps": [
+      "Dans la même conversation, envoyez « Crée un ticket intitulé Commander le nettoyage des vitres dans le projet Rénovation du magasin », en utilisant le nom de l’un de vos propres projets. Claude indique le ticket qu’il a créé.",
+      "Dans Nessie, ouvrez le tableau de ce projet. Le nouveau ticket s’y trouve, et votre équipe le voit comme les autres."
+    ]
+  },
+  "disconnect": {
+    "title": "5. Trouver où le déconnecter",
+    "steps": [
+      "Dans Nessie, ouvrez le menu du compte, choisissez <strong>Vos paramètres</strong> › <strong>Sécurité</strong> et sélectionnez <strong>Nessie MCP</strong>. La liste est intitulée <strong>Programmes connectés en votre nom</strong>.",
+      "Trouvez Claude dans la liste. <strong>Révoquer</strong> sur sa ligne met fin à son accès immédiatement, sans nouvelle demande : n’appuyez dessus que si vous voulez vraiment le déconnecter."
+    ]
+  },
+  "check": {
+    "title": "Vérifier que cela a fonctionné",
+    "text": [
+      "Le ticket se trouve sur le tableau du projet, et Claude apparaît sous <strong>Programmes connectés en votre nom</strong> avec l’état <strong>Active</strong>.",
+      "Si Nessie affiche <strong>Cette demande de connexion a expiré ou a déjà reçu une réponse.</strong>, l’écran d’approbation a attendu plus de dix minutes ou a déjà été utilisé. Recommencez depuis Claude. Si Claude indique qu’une autorisation manque, révoquez la connexion, reconnectez-vous et cochez cette autorisation. Voir <trouble>en cas de problème</trouble>."
+    ]
+  },
+  "next": {
+    "title": "La suite",
+    "items": [
+      "Voir <can>ce qu’une application connectée peut faire</can>.",
+      "Connecter <chatgpt>ChatGPT</chatgpt> à la place, ou en plus.",
+      "<teams>Ajouter une autre équipe</teams> à la connexion."
+    ]
+  }
+}

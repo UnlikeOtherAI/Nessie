@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Qué vas a hacer",
+    "text": [
+      "Ejecutarás un modelo pequeño en tu propio Mac o PC con Windows con Ollama, lo elegirás para un agente privado y comprobarás que tu ordenador escribió la respuesta. Nessie sigue enviando la petición, así que lo que el agente necesita leer para responder viaja hasta tu ordenador."
+    ],
+    "items": [
+      "Un ordenador ya conectado a tu equipo con Nessie Computer, encendido. Consulta <firstComputer>Conectar un Nessie Computer</firstComputer>.",
+      "Espacio libre en disco y memoria suficientes para el modelo. El ejemplo, <code>qwen3:8b</code>, es una descarga de unos 5 GB.",
+      "Un agente privado propio. Este tutorial lo llama <strong>Ayudante del café</strong>. Para crear uno, consulta <firstAgent>Crea tu primer agente</firstAgent>.",
+      "La IA en los ordenadores de las personas está permitida en tu organización. Un propietario o administrador de la organización la activa una vez: consulta <allow>Permitir la IA en los ordenadores de las personas</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Pon el modelo en marcha",
+    "steps": [
+      "En tu ordenador conectado, instala Ollama desde la <ollama>página de descarga de Ollama</ollama> y ábrelo. Ollama se ejecuta entonces en segundo plano.",
+      "Abre Terminal en un Mac o PowerShell en Windows, escribe <code>ollama pull qwen3:8b</code> y pulsa Intro. El modelo se descarga, y el comando indica que ha terminado cuando acaba."
+    ]
+  },
+  "offer": {
+    "title": "2. Comprueba que Nessie Computer lo ve",
+    "steps": [
+      "Abre Nessie Computer, elige tu equipo arriba y abre la pestaña <strong>IA</strong>.",
+      "En <strong>Servidores de modelos</strong>, busca <strong>Ollama</strong>. Muestra <strong>En línea</strong>, la dirección en este ordenador y <code>qwen3:8b</code>. No necesitas añadirlo: Nessie Computer encuentra Ollama en su puerto habitual."
+    ],
+    "after": [
+      "Si falta el modelo, pulsa <strong>Comprobar conexiones</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Elígelo para un agente",
+    "steps": [
+      "En Nessie, abre <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Mías</strong> y selecciona <strong>Ayudante del café</strong>. La página del agente se abre en su pestaña <strong>Acerca de</strong>.",
+      "En <strong>Modelo</strong>, abre el campo del modelo y escribe <code>qwen3</code>. El modelo aparece en <strong>Tus ordenadores</strong>.",
+      "Selecciónalo. La elección se guarda al momento, y solo cambia este agente."
+    ]
+  },
+  "talk": {
+    "title": "4. Habla con el agente",
+    "steps": [
+      "Pulsa <strong>Abrir conversación</strong> en la página del agente. Un punto verde junto al nombre del agente, arriba, dice <strong>Modelo local en línea</strong> cuando pasas el cursor sobre él.",
+      "Escribe «Escribe una frase corta para la pizarra sobre la tarta de zanahoria de hoy, a 3 £ la porción.» y envíalo. El agente responde. La primera respuesta puede tardar más mientras se carga el modelo."
+    ]
+  },
+  "check": {
+    "title": "Comprueba que funciona",
+    "text": [
+      "Justo después de la respuesta, escribe <code>ollama ps</code> en la misma ventana de terminal. Aparece <code>qwen3:8b</code> como cargado, porque tu ordenador acaba de ejecutarlo. Un agente configurado con un modelo de tu ordenador nunca vuelve a un modelo en la nube, así que la respuesta vino de allí."
+    ],
+    "items": [
+      "El modelo no aparece en <strong>Tus ordenadores</strong>. Comprueba que el ordenador está encendido con Nessie Computer y Ollama abiertos, y que la IA en los ordenadores de las personas está permitida. Después pulsa <strong>Comprobar conexiones</strong> en la pestaña <strong>IA</strong> y recarga la página del agente.",
+      "No llega ninguna respuesta y el punto junto al nombre del agente se pone rojo, con <strong>Modelo local sin conexión</strong> cuando pasas el cursor sobre él. Abre Ollama y Nessie Computer en ese ordenador, y consulta <words>Qué significan las palabras</words>."
+    ]
+  },
+  "next": {
+    "title": "Qué sigue",
+    "items": [
+      "<share>Deja que tu equipo use el modelo</share>.",
+      "<server>Conecta otro servidor de modelos</server>.",
+      "<models>Compara modelos y vigila el coste</models>."
+    ]
+  }
+}

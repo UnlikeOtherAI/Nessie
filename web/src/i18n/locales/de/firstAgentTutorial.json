@@ -1,0 +1,58 @@
+{
+  "goal": {
+    "title": "Was Sie tun werden",
+    "text": [
+      "Sie legen einen Agenten an, der die Tafeltexte für ein kleines Café schreibt, setzen ihn in einen Kanal und erhalten seine erste Antwort. Am Ende haben Sie einen gemeinsamen Agenten, den Ihr Team morgen wieder fragen kann."
+    ],
+    "items": [
+      "Sie sind bei Ihrem Team angemeldet. Siehe <signIn>bei Ihrem Team anmelden</signIn>.",
+      "Sie sind Inhaber oder Administrator der Organisation, denn nur sie können einen Agenten einem Kanal hinzufügen. Siehe <roles>Zugriffsstufen</roles>.",
+      "Sie haben Guthaben oder ein eigenes Modell, auf dem Agenten laufen können. Den Agenten mit dem Agenten-Designer anzulegen, verbraucht Guthaben. Siehe <billing>Abrechnung</billing>."
+    ]
+  },
+  "create": {
+    "title": "1. Den Agenten anlegen",
+    "steps": [
+      "Wählen Sie <strong>Erstellen</strong> und dann <strong>Agent</strong>. Die neue Agentenseite öffnet sich auf dem Reiter <strong>Erstellen</strong>, mit dem Chat des Agenten-Designers neben einem leeren <strong>Entwurf</strong>.",
+      "Tippen Sie im Chat Folgendes und wählen Sie <strong>Senden</strong>: „Nenne ihn Speisekarten-Texter. Er schreibt Tafeltexte für die Speisen unseres Cafés. Höchstens zwei freundliche Sätze, und er erfindet nie Zutaten. Teile ihn mit dem Team.“ Der Agenten-Designer füllt den <strong>Entwurf</strong> aus. Stellt er Ihnen eine Frage, beantworten Sie sie.",
+      "Lesen Sie den <strong>Entwurf</strong>. Dort sollte der Name Speisekarten-Texter stehen und <strong>Mit dem Team geteilt</strong>. Steht dort <strong>Nur Sie</strong>, bitten Sie den Agenten-Designer, den Agenten mit dem Team zu teilen.",
+      "Wählen Sie <strong>Agent erstellen</strong>. Ihre eigene Unterhaltung mit Speisekarten-Texter öffnet sich."
+    ]
+  },
+  "add": {
+    "title": "2. Den Agenten in einen Kanal setzen",
+    "steps": [
+      "Wählen Sie <strong>Erstellen</strong> und dann <strong>Kanal</strong>. Tippen Sie unter <strong>Namen</strong> <code>kitchen</code> ein, lassen Sie <strong>Sichtbarkeit</strong> auf <strong>Öffentlich</strong> und wählen Sie <strong>Kanal erstellen</strong>. Der neue Kanal öffnet sich.",
+      "Wählen Sie im Kopf des Kanals <strong>Details</strong> und dann <strong>Agenten</strong>. Wählen Sie unter <strong>Zu diesem Kanal hinzufügen</strong> neben Speisekarten-Texter <strong>Hinzufügen</strong>. Dafür braucht es einen Inhaber oder Administrator der Organisation. Speisekarten-Texter erscheint nun unter den Agenten im Kanal."
+    ]
+  },
+  "ask": {
+    "title": "3. Ihn um etwas bitten",
+    "steps": [
+      "Gehen Sie zurück zur Unterhaltung #kitchen. Tippen Sie im Nachrichtenfeld @, wählen Sie Speisekarten-Texter aus der Liste und schreiben Sie: „Die Suppe von heute ist geröstete Tomate mit Basilikum. Bitte schreiben Sie die Tafelzeile.“ Wählen Sie <strong>Nachricht senden</strong>. Ihre Nachricht erscheint mit dem Namen von Speisekarten-Texter darin.",
+      "Warten Sie auf die Antwort. Sie erscheint unter Ihrer Nachricht, entweder im Kanal oder als Thread. Ist es ein Thread, öffnen Sie die Antworten unter Ihrer Nachricht. Sie sollten ein oder zwei Sätze über die Suppe sehen."
+    ],
+    "after": [
+      "Um den Wortlaut zu ändern, antworten Sie unter der Antwort und erwähnen Speisekarten-Texter erneut, zum Beispiel: „@Speisekarten-Texter bitte kürzer.“"
+    ]
+  },
+  "check": {
+    "title": "Prüfen, ob es funktioniert hat",
+    "text": [
+      "Sie sind fertig, wenn Speisekarten-Texter in #kitchen geantwortet hat. Kommt nichts an, prüfen Sie diese zwei Dinge."
+    ],
+    "items": [
+      "Speisekarten-Texter ist nicht im Kanal. Öffnen Sie <strong>Details</strong>, dann <strong>Agenten</strong>, und fügen Sie ihn hinzu. Lässt sich die Schaltfläche <strong>Hinzufügen</strong> nicht wählen, bitten Sie einen Inhaber oder Administrator der Organisation. Siehe <settings>die Einstellungen eines Kanals</settings>.",
+      "Der Name wurde von Hand getippt und nicht aus der Liste gewählt, deshalb ist er nur gewöhnlicher Text. Tippen Sie erneut @, wählen Sie Speisekarten-Texter und senden Sie die Nachricht noch einmal. Siehe <respond>wie Agenten antworten</respond>."
+    ]
+  },
+  "next": {
+    "title": "Was als Nächstes kommt",
+    "items": [
+      "<scheduled>Einen Agenten etwas nach Zeitplan tun lassen</scheduled>.",
+      "<instructions>Ändern, was er tun soll</instructions>.",
+      "<access>Festlegen, was er verwenden darf</access>, etwa die Websuche oder Ihre Dokumente.",
+      "<conversations>In Unterhaltungen und Kanälen mit Agenten arbeiten</conversations>."
+    ]
+  }
+}

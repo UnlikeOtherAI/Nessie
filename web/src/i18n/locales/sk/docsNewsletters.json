@@ -21,7 +21,7 @@
       "Poštová schránka tímu, z ktorej sa odosiela, pripojená pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>. Odpovede sa vracajú do nej.",
       "Zoznam kontaktov vo vybranom tíme. Pozrite si <lists>Kontakty a CRM</lists>. Pred naplánovaním kampane skontrolujte, či môžete čítať príjemcov a odosielať zo schránky.",
       "Vašu poštovú adresu pod <strong>Newsletter</strong> › <strong>Nastavenia</strong> › <strong>Odosielanie</strong>. Vytlačí sa v pätičke každého e-mailu.",
-      "Adresy odosielateľov môžete spravovať aj priamo v nastaveniach newslettera.",
+      "Adresy odosielateľa môžete spravovať aj v <strong>Newsletter</strong> › <strong>Nastavenia</strong>, pod <strong>Odosiela sa</strong>.",
       "Ak nie je k dispozícii žiadny odosielateľ, pripojte schránku priamo z konceptu alebo prihlasovacieho formulára."
     ]
   },
@@ -74,7 +74,7 @@
     "steps": [
       "Prejdite na <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampane</strong> a stlačte <strong>Nová kampaň</strong>.",
       "Dajte jej <strong>Názov</strong> pre váš tím, vyberte, komu sa má <strong>Odoslať</strong>, a pod <strong>Začať z</strong> zvoľte dizajn, rozloženie, jednu zo svojich šablón alebo predchádzajúcu kampaň. Stlačte <strong>Vytvoriť kampaň</strong>.",
-      "Stránka kampane vypisuje, čo ešte chýba, pod <strong>Skontrolovať pred odoslaním</strong>. Vyberte adresu <strong>Od</strong> a napíšte <strong>Predmet</strong> a <strong>Text ukážky</strong>.",
+      "Stránka kampane vypisuje, čo ešte chýba, pod <strong>Skontrolovať pred odoslaním</strong>. Zvoľte adresu <strong>Od</strong>, vedľa nej vyplňte <strong>Názov</strong> odosielateľa a napíšte <strong>Predmet</strong> a <strong>Text ukážky</strong>. <strong>Odoslať…</strong> zostane nedostupné, kým nie je názov vyplnený.",
       "Stlačte <strong>Napísať e-mail</strong>. Otvorí sa editor.",
       "Pridajte bloky zo zoznamu vľavo a nastavte písma a farby pod <strong>Štýl e-mailu</strong>. Ukladá sa priebežne. Stlačením <strong>Hotovo</strong> sa vrátite späť.",
       "Stlačte <strong>Poslať test do mojej schránky</strong> a prečítajte si ho tak, ako ho uvidí príjemca.",
@@ -198,14 +198,8 @@
   },
   "contact": {
     "title": "Prijímajte správy kontaktným formulárom",
-    "steps": [
-      "Prejdite na <strong>Kontakty</strong> › <strong>Kontaktné formuláre</strong> a stlačte <strong>Nový kontaktný formulár</strong>.",
-      "Vyberte zoznam, do ktorého sa ľudia pridávajú, a <strong>Jazyk</strong>, potom stlačte <strong>Vytvoriť formulár</strong>.",
-      "Na karte <strong>Formulár</strong> nastavte <strong>Polia</strong> — e-mail, meno, telefón, správa, voľby, zaškrtávacie políčka — a pod <strong>Povedz tejto schránke</strong> vyberte, kto dostane e-mail ku každej správe.",
-      "Skopírujte kód z <strong>Pridať na vašu stránku</strong>, alebo zdieľajte odkaz."
-    ],
-    "after": [
-      "Každá správa sa uchováva na karte <strong>Správy</strong> a osoba sa spáruje so záznamom vo vašom CRM, alebo sa pridá ako nový záznam. Zaškrtávacie políčko pre marketing nie je nikdy povinné. Kto ho zaškrtne, dostane potvrdzovací e-mail a kampane mu prídu až po potvrdení."
+    "text": [
+      "Kontaktný formulár sa dá umiestniť na vašu webovú stránku alebo funguje ako odkaz. Každá správa sa uchová, jej odosielateľ sa pridá do vášho CRM a do zoznamu formulára a tím môže byť upozornený na schránku. Formuláre nájdete v <strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Kontaktné formuláre</strong>. V <contactForms>kontaktných formulároch</contactForms> je vysvetlené, ako ho vytvoriť, pridať na web a čítať jeho správy."
     ]
   },
   "words": {
@@ -245,7 +239,21 @@
       "Ktokoľvek v tíme môže písať a odosielať zoznamom tímu z poštovej schránky, z ktorej smie odosielať.",
       "Vaše vlastné obrázky pochádzajú z jedného priečinka v Dokumentoch, ktorý vyberiete pod <strong>Nastavenia</strong> › <strong>Obrázky</strong>. Stockové obrázky Nessie priečinok nepotrebujú.",
       "Tlačidlá, odkazy, pätička a text na farebnom páse alebo karte získajú farbu, ktorá sa dá prečítať na pozadí za nimi, pokiaľ farbu nevyberiete sami.",
-      "Aby ste zastavili roboty vo svojich formulároch, pridajte Cloudflare Turnstile alebo hCaptcha pod <strong>Nastavenia</strong> › <strong>Ochrana proti spamu</strong>."
+      "Ak chcete do formulárov pridať overenie botom od svojho poskytovateľa, pozrite si <strong>Ochrana proti spamu</strong> v časti <strong>Nastavenia</strong>."
+    ]
+  },
+  "settings": {
+    "title": "Nastavenie newsletterov",
+    "text": [
+      "Otvorte <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Nastavenia</strong>. Nastavenia platia pre vybraný tím. Upozornenia na nových odberateľov si nastavujete sami."
+    ],
+    "items": [
+      "<strong>Odosielanie</strong>: v časti <strong>Adresy na odosielanie</strong> uvidíte tímové schránky, z ktorých môžete odosielať, alebo jednu pripojte. Zadajte svoju <strong>Poštovú adresu</strong>. Podľa zákona sa vytlačí v pätičke každého e-mailu.",
+      "<strong>Obrázky</strong>: stlačte <strong>Vybrať priečinok</strong>, vyberte priečinok v Dokumentoch a stlačte <strong>Použiť tento priečinok</strong>. Nahrávky z tvorcu sa tam ukladajú tiež.",
+      "<strong>Ochrana proti spamu</strong>: formuláre už majú vstavanú ochranu. Ak chcete pridať Cloudflare Turnstile alebo hCaptcha, zvoľte <strong>Poskytovateľ overenia</strong>, zadajte <strong>Kľúč stránky</strong> a <strong>Tajný kľúč</strong> z vlastného účtu a stlačte <strong>Uložiť ochranu</strong>. Tajný kľúč sa už nikdy nezobrazí. Pri Turnstile pridajte do názvov hostiteľov widgetu každú stránku, na ktorej je formulár. Potom na každom prihlasovacom formulári, ktorý ho má vyžadovať, zapnite <strong>Spravovaná výzva</strong> v časti <strong>Ochrana</strong>."
+    ],
+    "after": [
+      "Odkaz na odhlásenie v e-maile otvorí stránku, kde čitateľ zvolí <strong>Tento zoznam</strong> alebo všetky newslettre od vášho tímu, môže uviesť dôvod a stlačí <strong>Odhlásiť sa</strong>. Platí to okamžite. Stránka potom ponúka <strong>Znova sa prihlásiť</strong>, pre prípad, že to bola chyba."
     ]
   }
 }

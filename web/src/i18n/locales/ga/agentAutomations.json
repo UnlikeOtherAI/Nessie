@@ -6,12 +6,11 @@
       "<strong>Iarr sa chomhrá.</strong> Inis do ghníomhaire cad atá le déanamh agus cathain — “gach Luan ag 8:00, achoimre a dhéanamh ar ticéid na seachtaine seo caite” — agus sábhálfaidh sé an sceideal leis féin.",
       "Leathanach gníomhaire → <strong>Spreagthaí</strong>: cad a dhúisíonn an gníomhaire seo. Feiceann úinéir eagraíochta nó riarthóir spreagthaí foirne an ghníomhaire agus a spreagthaí príobháideacha féin; feiceann aon duine eile na spreagthaí a shocraigh siad ina gcomhráite féin leis. Tá sceidil aon-uaire a bhfuil a n-am imithe cheana liostaithe faoi <strong>Críochnaithe</strong>. <strong>Iarr … le haghaidh sceidil nua</strong> osclaíonn do chomhrá leis an ngníomhaire, ar féidir leis sceideal a shocrú leis féin. Faigheann úinéir eagraíochta nó riarthóir <strong>Cuir spreagadh leat féin</strong> freisin, a osclaíonn an fhoirm le haghaidh aon chineál spreagtha.",
       "<strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Sceidil agus spreagthaí</strong> — na spreagthaí a bhfuil rochtain agat orthu, le scagairí de réir gníomhaire, tionscadail, cineáil agus stádais.",
-      "Ar ghuthán nó ar tháibléad, oscail Sreafaí oibre agus tapáil Iompórtáil. Roghnaigh comhad .workflow.json, seiceáil a ainm agus tapáil Iompórtáil arís. Osclaítear an sreabhadh oibre mar dhréacht.",
-      "Ar ghuthán nó ar tháibléad, oscail sreabhadh oibre san eagarthóir. Tarraing céim chun í a bhogadh. Chun dhá chéim a nascadh, tapáil aschur na chéad chéime agus roghnaigh an chéad chéim eile ón liosta.",
+      "Tá a gcluaisíní féin ag <workflows>Sreabhadh oibre</workflows> agus <batchJobs>poist baisc</batchJobs> in aice leis na spreagthaí faoi <strong>Uathoibriúcháin</strong>.",
       "Comhrá le do <strong>Chúntóir Pearsanta</strong> seachas a phríomhchomhrá → <strong>Spreagthaí</strong>: na spreagthaí a shocraigh tú a phostálann ann. Ní fheiceann ach tusa iad.",
       "Nuair nach bhfuil ann ach tú féin agus gníomhaire, oscail aon chomhrá seachas an príomhchomhrá agus roghnaigh <strong>Spreagthaí</strong> chun na spreagthaí a phostálann ann a fheiceáil. Tá gach rud eile a phostálann ann liostaithe faoi <strong>Postálann siad anseo freisin</strong>.",
       "I gcainéal, oscail <strong>Details</strong> → <strong>Automations</strong> chun a fheiceáil cad atá socraithe don chainéal.",
-      "Socruithe colúin de chlár tionscadail, fillteán doiciméad agus socruithe ríomhphoist bosca poist tairiscint na spreagthaí a bhaineann leo: athrú ticéid, athrú doiciméid agus ríomhphost faighte."
+      "Tairgeann fillteán doiciméad agus socruithe ríomhphoist bosca poist na spreagthaí a bhaineann leo: athrú doiciméid agus ríomhphost faighte. Tairgeann clár tionscadail <strong>Socraigh leis an mBainisteoir Tionscadail</strong> le haghaidh <tickets>obair ticéad</tickets>."
     ]
   },
   "before": {
@@ -27,7 +26,7 @@
       "<strong>Sceideal</strong> — uair amháin ag am socraithe, nó ar sceideal athfhillteach mar <strong>Laethanta oibre 9:00</strong>, sa chrios ama a roghnaíonn tú.",
       "<strong>Eatramh</strong> — gach roinnt nóiméad, ó chéad rith a roghnaíonn tú, agus roghnach go dtí am <strong>Stop tar éis</strong>.",
       "<strong>Imeacht</strong> — nuair a tharlaíonn rud éigin in Nessie, mar stádas tasc a athrú, sreabhadh oibre a chríochnú, tuairim nua ar Leathanach Facebook nó chuntas Instagram na foirne, nó nuair a osclaíonn faighteoirí nuachlitir.",
-      "<strong>Webhook</strong> — nuair a ghlaonn seirbhís eile ar Nessie leis an eochair féin den spreagadh seo. Roghnaigh ionchur neamhiontaofa chun sonraí a shórtáil gan an gníomhaire a thosú. Fanann ionchur amhrasach le hathbhreithniú. Is féidir an chatagóir agus an tagairt a shábháil in DeepCRM, rud a d’fhéadfadh d’uathoibrithe a thosú.",
+      "<strong>Webhook</strong>: nuair a ghlaonn seirbhís eile ar Nessie leis an eochair féin den spreagadh seo. Maidir le sonraí ó dhaoine nó seirbhísí nach bhfuil muinín agat astu, féach <untrusted>Déan ionchur neamhdhaingean a shórtáil</untrusted>.",
       "<strong>Athrú ticéid</strong> — nuair a shannann duine ticéad don ghníomhaire nó nuair a bhogann sé isteach i gcolún tosaigh oibre é. Faigheann gach ticéad a snáithe oibre féin. Téann a chárta <strong>Obair thosaithe</strong> agus a nuacht isteach i gcomhrá do gach tionscadal: comhrá an úinéara, le gníomhaire príobháideach, nó comhrá an duine a thosaigh an obair, le gníomhaire comhroinnte.",
       "<strong>Athrú doiciméid</strong> — tar éis do dhuine doiciméad tionscadail a shábháil a bhfuil an gníomhaire ag faire air. Athbhreithníonn sé an t-athrú i snáithe.",
       "<strong>Ríomhphost faighte</strong> — nuair a thagann post isteach i mbosca poist: <strong>Athbhreithnigh ríomhphost</strong>, <strong>Ullmhaigh freagra</strong> nó <strong>Freagair go huathoibríoch</strong>.",
@@ -126,9 +125,9 @@
   "subscriptions": {
     "title": "Faigh nuashonruithe gníomhaire trí ríomhphost",
     "steps": [
-      "Ar leathanach gníomhaire comhroinnte, oscail <strong>Access</strong> agus cuir <strong>Email me what it sends</strong> ar siúl. Tá an lasc ar fáil do ghníomhairí a bhfuil cead acu ríomhphost a sheoladh chuig síntiúsóirí.",
+      "Ar leathanach gníomhaire comhroinnte, oscail <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> agus cas <strong>Seol chugam an rud a sheolann sé</strong> ar. Tá an lasc ar fáil do ghníomhaithe a bhfuil cead acu ríomhphoist a sheoladh chuig rannpháirtithe.",
       "Nuair a sheolann an gníomhaire nuashonrú chuig síntiúsóirí, tagann sé ó sheoladh ríomhphoist an ghníomhaire féin. Má úsáideann an nuashonrú ábhar nach féidir le gach síntiúsóir a léamh, iarrann an gníomhaire athbhreithniú sa chomhrá sula seolann sé é.",
-      "Fill ar <strong>Access</strong> agus múch an lasc chun do nuashonruithe a stopadh. Bainistíonn gach comhghleacaí a shíntiús féin."
+      "Téigh ar ais go <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> agus cas an lasc as chun do nuashonruithe a stopadh. Bainistíonn gach comhoibritheoir a rannpháirtíocht féin."
     ]
   },
   "words": {
@@ -149,13 +148,12 @@
       "Is leatsa amháin na spreagthaí ar do Chúntóir Pearsanta. Postálann siad i do chomhrá féin leis, mura n-iarrann tú air obair nó teachtaireacht a sceidealú do chainéal a bhfuil tú i do bhall de.",
       "Nascann leathanach spreagtha, faoi <strong>Ceann scríbe</strong>, leis an gcomhrá a bpostálann sé ann, mura é príomhchomhrá an ghníomhaire é nó comhrá nach féidir leat a oscailt. Má tá an comhrá sin liostaithe faoi <strong>Ar siúl</strong>, úsáid <strong>Bog nuashonruithe chuig comhrá nua</strong> ina roghchlár; chun gnáthamh amháin, nó meabhrúchán aon uaire, a bhogadh, abair é leis an ngníomhaire. Féach <conversations>obair le gníomhaire</conversations>.",
       "Seachas do Chúntóir Pearsanta, ní ghlacann gníomhairí tógtha le spreagthaí ón bhfoirm. Is féidir leat fós iarraidh ar ghníomhaire tógtha i gcomhrá obair a sceidealú: mar shampla, iarr ar Dhearthóir Dashboard dashboard a nuashonrú ar sceideal. Le haghaidh webhook, imeachta nó cineál eile spreagtha, úsáid do Chúntóir Pearsanta nó ceann de do ghníomhairí féin.",
-      "Tá sreabhaí oibre agus jabanna grúpa in <strong>Admin</strong> → <strong>Uathoibriúcháin</strong>, taobh le spreagthaí. Rith an sreabhadh oibre san eagarthóir chun aschuir shamplacha na gcéimeanna a nuashonrú don fhoireann roghnaithe. Oscail an baiscphost san fhoireann inar chruthaigh tú é. Áirítear sa chatalóg sreafaí oibre na suiteálacha is féidir leat a fheiceáil san fhoireann roghnaithe.",
+      "Oscail poist bhaisc sa fhoireann inar chruthaigh tú é. Ní chuireann liosta an tsreafa oibre san áireamh ach na suiteálacha is féidir leat a fheiceáil sa fhoireann roghnaithe.",
       "Má shroicheann sreabhadh oibre céim atá blocáilte, fanann sé. Is féidir le riarthóir an rith a oscailt agus an chéim sin a dhíbhlocáil nó a scipeáil. Má chuirtear an rith ar ceal, ní thosóidh na céimeanna atá ar feitheamh.",
       "Má thosaíonn teagmhas sreabhadh oibre ina gcaithfidh duine céim ghníomhaire a thosú, teipeann ar an rith. Oscail an rith chun an chúis a fheiceáil. Tosaigh rith nua de láimh le do cheadanna féin.",
       "Maidir le comhráite, ceadanna agus rith a stopadh, féach <conversations>obair le gníomhaire</conversations>."
     ]
   },
-  "repository": "Roghnaigh cainéal tionscadail ar dtús. Má théann an socrú thar an teorainn ama, fan 90 soicind agus iarr ar an CTO athcheangal sula ndéantar deisiú nó sula n-athraítear an eochair rúnda. Faoi Thruicir, roghnaigh GitHub nó Forgejo agus cuir tús le haipeanna áitiúla ar do Nessie Computer. Nuair a fhreagraíonn an CTO, freagair an chéad teachtaireacht tú féin agus luaigh an stór, an t-iarratas tarraingthe agus an ticéad. I gcás Forgejo, sábháil comhartha feidhmchláir go háitiúil le fj auth add-token. Úsáid Nessie Computer leis an aip stórtha agus ceadanna chun crúcaí gréasáin a bhainistiú. Oscail an truicear agus atosaigh é tar éis na tástála sínithe. Ní chuireann an tástáil tús le hobair. Iarr ar an CTO an nasc a dheisiú nó an eochair rúnda a athrú. Nuair a chumasaítear é, seiceálann Nessie an stór agus seolann sé nuashonruithe ó athbhreithnithe agus seiceálacha chuig an mbunseisiún T3 Code. Aimsíonn seiceálacha rialta nuashonruithe a cailleadh. Féach ar na torthaí i stair an truicir. Faigheann an truicear imeachtaí ó gach iarratas tarraingthe sa stór. Is le haghaidh fíoraithe amháin an t-iarratas roghnaithe. Tar éis duit an truicear a scriosadh, bain an cuach gréasáin sonraithe den stór ar leithligh.",
   "sentry": {
     "title": "Athraigh saincheisteanna Sentry ina dticéid fabhtanna",
     "steps": [
@@ -164,7 +162,7 @@
       "Roghnaigh an <strong>tionscadal Nessie</strong>, an <strong>Clár</strong> agus an <strong>Cineál ticéid</strong> Fabhta. Faoi <strong>Treoraigh tionscadail Sentry chuig eipicí</strong>, cuir isteach slug gach tionscadail Sentry agus roghnaigh a eipic.",
       "Coinnigh <strong>Saincheisteanna nua agus athfhillteacha</strong> chun trácht a theorannú. Teastaíonn Sentry Business nó Enterprise agus síntiús webhook earráide le haghaidh <strong>Gach imeacht earráide</strong>.",
       "I Sentry, cruthaigh comhtháthú inmheánach. Greamaigh a rún cliant i <strong>Rún cliant Sentry</strong>, ansin brúigh <strong>Cruthaigh spreagadh</strong>. Cóipeáil an <strong>URL webhook</strong> a thugtar duit isteach i Sentry agus liostáil le webhooks saincheiste.",
-      "In <strong>Apps</strong> Nessie, ceangail comharthaí léite amháin Sentry a roinn an tionscadal agus deonaigh do ghníomhaire a uirlisí léite athbhreithnithe. I gcluaisín <strong>Rochtain</strong> an ghníomhaire, cumasaigh <strong>Léigh ticéad</strong> agus <strong>Nuashonraigh ticéad</strong>. Úsáid cainéal de thionscadal an chinn scríbe agus abair leis an ngníomhaire cur síos atá ann cheana a chaomhnú agus torthaí á gcur leis."
+      "In <strong>Apps</strong> Nessie, ceangail comhartha Sentry léimh-amháin roinnte ag an tionscadal agus tabhair do ghníomhaire na huirlisí léimh atá athbhreithnithe aige. Faoi <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> an ghníomhaire, cumasaigh <strong>Léigh Ticéad</strong> agus <strong>Nuashonraigh Ticéad</strong>. Úsáid cainéal de thionscadal an chinn scríbe agus inis don ghníomhaire an tuairisc atá ann cheana a choinneáil agus é ag cur torthaí leis."
     ],
     "limits": "Faigheann gach saincheist Sentry ticéad amháin agus anailís tosaigh amháin. Nuashonraíonn imeachtaí athfhillteacha a bhfáltas gan rith múnla eile; ligeann athfhilleadh amháin in aghaidh na saincheiste in aghaidh an lae UTC. Fanann athruithe daonna ar an ticéad mar atá siad. Féadfaidh go leor saincheisteanna difriúla go leor anailísí a spreagadh, mar sin úsáid rialuithe caiteachais do ghníomhaire agus d’fhoirne nuair is gá.",
     "recovery": "Seiceáil stair seachadta an spreagtha mura dtagann an ticéad chun cinn. Athchóirigh rochtain nó deisigh a cheann scríbe agus is féidir an seachadadh sábhálta a athrialú. Tástáil ó Sentry; níl Rith anois ar fáil. Chun an rún a rothlú, greamaigh an t-athsholáthar agus brúigh Sábháil rún cliant. Ní thaispeántar an rún sábháilte arís go deo."
@@ -189,5 +187,163 @@
   "failurePause": {
     "title": "Sos tar éis teipeanna",
     "text": "Cuirtear truicear sceidealaithe ar sos tar éis trí theip as a chéile. Féach ar an earráid in Truicear agus atosaigh tar éis í a dheisiú."
+  },
+  "events": {
+    "title": "Roghnaigh an imeacht",
+    "text": [
+      "Dúisíonn spreagadh imeachta gníomhaire nuair a tharlaíonn rud éigin. Sa fhoirm do ghníomhaire féin nó do ghníomhaire comhroinnte, roghnaigh é faoi <strong>Cad a tharlaíonn</strong>. Tá foirmeacha níos giorra ag do Chúntóir Pearsanta agus ag <workflows>sreabhadh oibre</workflows>."
+    ],
+    "terms": [
+      {
+        "term": "Ríomhphost faighte",
+        "meaning": "Tagann post isteach i mbosca poist. Liostaítear é nuair a bhíonn bosca poist ar fáil duit."
+      },
+      {
+        "term": "Tugann duine tuairim ar phost",
+        "meaning": "Gach tuairim phoiblí nua ar Leathanach Facebook amháin nó ar chuntas Instagram amháin, sa snáithe féin den phost sin. Ceangail an cuntas faoi <strong>Clients</strong> → <strong>Cainéil</strong>, roghnaigh é faoi <strong>Cainéal</strong>, agus ansin roghnaigh <strong>Mol freagraí le haghaidh ceadaithe</strong> nó <strong>Freagair go huathoibríoch</strong>."
+      },
+      {
+        "term": "Oscail, cliceáil nó dírigh glacadóirí nuachlitir",
+        "meaning": "Cad a rinne na glacadóirí ó insíodh don ghníomhaire an uair dheireanach, le snáithe do gach feachtas. Roghnaítear na nuachlitreacha a leanann sé faoi <strong>Clients</strong> → <strong>Nuachlitir</strong>."
+      },
+      {
+        "term": "Saincheist nua GitHub",
+        "meaning": "Roghnaigh an <strong>Tionscadal</strong> agus an <strong>Foinse GitHub</strong> agus scríobh na <strong>Treoracha</strong>. Caithfear an stór a nascadh faoi <strong>Foinsí nasctha</strong> i socruithe an chláir le <strong>Léigh & scríobh</strong>, agus caithfidh an gníomhaire a bheith sa chainéal poiblí de thionscadal sin cheana féin. Déantar neamhaird ar shaincheisteanna atá ann cheana. Scríobhtar lipéid, tuairimí agus dúnadh ar ais chuig GitHub; fanann tosaíocht i Nessie."
+      },
+      {
+        "term": "Measúnú teicniúil do Tacaíocht",
+        "meaning": "Déanann an gníomhaire measúnú ar shaincheisteanna a nascann Tacaíocht le ticéad, agus freagraíonn Tacaíocht an custaiméir. Roghnaigh an <strong>Cainéal</strong>, an <strong>Tionscadal</strong> agus an <strong>Clár</strong>."
+      },
+      {
+        "term": "Imeacht eile (ardchéimnithe)",
+        "meaning": "Scríobh na <strong>Treoracha</strong>, ansin oscail <strong>Ardchéimnithe</strong> agus liostaigh na <strong>Ainmneacha imeachta</strong>, ceann in aghaidh an líne. Tá an <strong>Scagaire imeachta JSON</strong> roghnach."
+      }
+    ],
+    "after": [
+      "Bíonn na himeachtaí seo i gcónaí ar fud na foirne agus ní bhíonn <strong>Rith anois</strong> acu."
+    ]
+  },
+  "documentChange": {
+    "title": "Dúisigh gníomhaire nuair a athraíonn doiciméad",
+    "steps": [
+      "In <documents>Doiciméid</documents>, oscail roghchlár fillteáin, doiciméid nó comhaid agus roghnaigh <strong>Inis do ghníomhaire nuair a athraíonn seo…</strong>. Is féidir leat freisin leathanach an ghníomhaire → <strong>Spreagthaí</strong> → <strong>Cuir spreagadh leat féin</strong> → <strong>Athrú doiciméid</strong> a oscailt.",
+      "Roghnaigh cainéal poiblí an tionscadail agus an <strong>Spásbharra</strong>. Cúngaigh é le <strong>Fillteán</strong>, <strong>Leathanaigh</strong> (suas le 50) nó <strong>Lipéid</strong>.",
+      "Faoi <strong>Dúisigh an gníomhaire ar</strong>, roghnaigh <strong>Doiciméid</strong>, <strong>Comhaid</strong> nó an dá cheann.",
+      "Faoi <strong>Dúisigh é ar</strong>, roghnaigh <strong>Gach sábháil</strong> nó <strong>Foilsiú</strong>. Cas <strong>Dúisigh freisin ar shábháil gníomhaire eile</strong> ar má tá tú ag iarraidh iad sin freisin.",
+      "Socraigh an <strong>Fuinneog ciúin (soicindí)</strong>. Is é 180 é mura n-athraíonn tú é, idir 10 agus 3600. Dúisíonn gach sábháil laistigh di an gníomhaire uair amháin.",
+      "Scríobh na <strong>Treoracha</strong> agus cruthaigh an spreagadh."
+    ],
+    "items": [
+      "Tagann an iontráil roghchláir le feiceáil i spás ar féidir le gach duine sa chainéal é a léamh, do dhaoine a bhfuil cead acu spreagthaí a chruthú.",
+      "Ní dhúisíonn scarbhileoga an gníomhaire riamh, ná a shábhálacha féin.",
+      "Athbhreithníonn an gníomhaire gach doiciméad i snáithe dá chuid féin. Léiríonn an doiciméad gur seoladh é chun athbhreithnithe agus, níos déanaí, gur athbhreithníodh é.",
+      "Má chailleann an gníomhaire rochtain, nó má thagann an spás níos cúngaí ná an cainéal, stopann an spreagadh. Socraigh an rochtain agus roghnaigh <strong>Resume</strong>. Níl <strong>Rith anois</strong> ann."
+    ]
+  },
+  "ticketWork": {
+    "title": "Tosaigh obair ó thicéad",
+    "steps": [
+      "Ar an gclár, roghnaigh <strong>Cumraigh</strong> → <strong>Socruithe clár…</strong> → <strong>Ginearálta</strong> → <strong>Socraigh leis an mBainisteoir Tionscadail</strong>. Chun an fhoirm a líonadh tú féin, oscail leathanach an ghníomhaire → <strong>Spreagthaí</strong> → <strong>Cuir spreagadh leat féin</strong> → <strong>Athrú ticéid</strong>.",
+      "Roghnaigh an <strong>Clár</strong> agus, más mian leat, na <strong>Cineálacha ticéad</strong>.",
+      "Cas <strong>Tosaigh nuair a shanntar ticéad don ghníomhaire seo</strong> ar, tic colúin faoi <strong>Tosaigh obair nuair a thagann ticéad isteach</strong>, nó an dá cheann.",
+      "Faoi <strong>Críochnaíonn an obair nuair a thagann ticéad isteach</strong>, roghnaigh na colúin a chríochnaíonn an obair.",
+      "Scríobh na <strong>Treoracha an tsreabhadh oibre</strong> agus cruthaigh an spreagadh."
+    ],
+    "items": [
+      "Ní thosaíonn obair ach duine ar féidir leis an gclár a chur in eagar trí ticéad a bhogadh. Ní thosaíonn obair de bharr bogtha ag gníomhaire, ag comhartha API nó ag clár nasctha.",
+      "<strong>Sanntar an ticéad don ghníomhaire nuair a thosaíonn an obair</strong> éilíonn ticéad nach bhfuil aon duine ag obair air.",
+      "Chun tosú de láimh amháin, roghnaigh <strong>Amháin nuair a dhearbhaím Rith anois</strong>. Ansin oscail an ticéad, roghnaigh <strong>Rith anois</strong> in aice leis an riail agus dearbhaigh le <strong>Tosaigh an ticéad seo</strong>.",
+      "Do ghníomhaire príobháideach roghnaíonn tú <strong>Tionscadal oibre</strong>, agus ní thosaíonn an obair ach nuair a shannann duine an gníomhaire do ticéad.",
+      "Taispeánann colún a úsáideann riail ornáid <strong>Sreabhadh oibre gníomhaire</strong>. Féach <boards>sreabhadh oibre a shocrú leis an mBainisteoir Tionscadail</boards>.",
+      "Tá uirlisí ticéad de dhíth ar an ngníomhaire chun oibriú ar an ticéad, agus tá siad as go dtí go dtugtar cead dóibh. Oscail a <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> agus seiceáil go bhfuil <strong>Read Ticket</strong>, <strong>Déan trácht ar ticéad</strong> agus <strong>Bog ticéad</strong> casta ar siúl.",
+      "Is féidir leis an ngníomhaire doiciméid a shábháil sa tionscadal freisin, agus tic a chur le seiceálacha agus le céimeanna liosta seiceála an ticéid. Is féidir leat doiciméad a shábháil sé a aimsiú láithreach de réir na bhfocal atá ann. Aimsíonn cuardach de réir brí é tar éis do dhuine é a shábháil an chéad uair eile."
+    ]
+  },
+  "ticketMachine": {
+    "title": "Tabhair ríomhaire don obair ticéad",
+    "text": [
+      "Ritheann obair ticéad a theastaíonn cód nó terminal uaidh ar <computers>Nessie Computer</computers>. Ní mór an gníomhaire a chur le ríomhaire príobháideach."
+    ],
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Computers</strong> agus oscail an ríomhaire.",
+      "Ar a chluaisín <strong>Gníomhairí</strong>, cuir an gníomhaire leis."
+    ],
+    "after": [
+      "Nuair a bhaintear an gníomhaire, stopann na horduithe eile agus dúnaitear a seisiúin ticéad ar an ríomhaire sin. Mura bhfuil an ríomhaire ar líne, dúnfar iad nuair a athnascann sé. Níl teorainn ar uaireanta ná ar chaiteachas a stopfadh an obair."
+    ]
+  },
+  "workflowStart": {
+    "title": "Tosaigh sreabhadh oibre ó spreagthóir",
+    "steps": [
+      "Oscail an <workflows>sreabhadh oibre</workflows> agus ansin a shuiteáil.",
+      "Faoi <strong>Spreagthaí</strong>, roghnaigh <strong>Cuir spreagadh leis</strong>. Is féidir leat spreagthóir nua a chruthú in áit eile freisin agus <strong>Cineál sprice</strong> a shocrú go <strong>Sreabhadh oibre</strong>.",
+      "Roghnaigh <strong>Sceideal</strong>, <strong>Eatramh</strong>, <strong>Webhook</strong>, <strong>Imeacht</strong> nó <strong>Lámhleabhar</strong> agus líon isteach é."
+    ],
+    "after": [
+      "Tá spreagthóir sreabhadh oibre ar fud na foirne. Ní féidir le rith a thosaíonn go huathoibríoch céim gníomhaire a rith a theastaíonn duine uaidh: tosaigh an sreabhadh oibre sin thú féin."
+    ]
+  },
+  "untrusted": {
+    "title": "Sórtáil ionchur neamhiontaofa",
+    "text": [
+      "Úsáid seo le haghaidh webhook a fhaigheann téacs ó strainséirí, mar fhoirm phoiblí. Seiceálann Jev agus sórtálann sé gach seachadadh gan an gníomhaire a thosú, gan naisc a oscailt ná do chomhaid a léamh."
+    ],
+    "steps": [
+      "Oscail leathanach an ghníomhaire → <strong>Spreagthaí</strong> → <strong>Cuir spreagadh leat féin</strong> agus roghnaigh <strong>Webhook</strong>.",
+      "Faoi <strong>Webhook source</strong>, roghnaigh <strong>Ionchur neamhiontaofa</strong>.",
+      "Cuir isteach 2 go 8 gcatagóir, scartha le camáin.",
+      "Chun taifead d'ionchur soiléir a choinneáil, tic <strong>Cruthaigh taifead DeepCRM don ionchur soiléir</strong> agus líon isteach <strong>Object slug</strong>, <strong>Title field slug</strong> agus <strong>Category field slug</strong>. Ansin is féidir le d'uathoibriúcháin CRM rith.",
+      "Cruthaigh an spreagadh agus tabhair a sheoladh don seoltóir. Léigh cad a thagann i stair seachadtaí an spreagtha."
+    ],
+    "terms": [
+      {
+        "term": "Sórtáilte",
+        "meaning": "Bhí an t-ionchur soiléir agus tá catagóir aige."
+      },
+      {
+        "term": "Ionramháil fhéideartha agus Teastaíonn athbhreithniú",
+        "meaning": "Fanann sé i stair na seachadtaí le go bhféachfaidh tú air."
+      },
+      {
+        "term": "Féach ar an ionchur bunaidh · coinnítear 7 lá é",
+        "meaning": "Oscailtear an rud a seoladh. Ina dhiaidh sin ní bheidh an bunaidh ar fáil a thuilleadh."
+      }
+    ],
+    "after": [
+      "Bíonn an spreagthóir príobháideach i gcónaí agus ní thosaíonn sé rith riamh. Tá na catagóirí agus réimsí an CRM socraithe nuair a chruthaítear é.",
+      "Glacann sé le JSON suas le 16 KiB agus 30 seachadadh nua sa nóiméad. Áirítear seachadtaí comhionanna uair amháin."
+    ]
+  },
+  "repositoryGuide": {
+    "title": "Seol athbhreithnithe GitHub nó Forgejo ar ais chuig seisiún códaithe",
+    "text": [
+      "Seolann an spreagthóir seo nuashonruithe athbhreithnithe agus CI ar iarratas tarraingthe ar ais chuig an seisiún T3 Code atá ag obair air."
+    ],
+    "steps": [
+      "Seiceáil go bhfuil an Nessie Computer agat, go bhfuil rochtain agat ar an tionscadal agus go bhfuil tú ina úinéir nó ina riarthóir eagraíochta. Tá ar an ngníomhaire an dleacht Project operator agus rochtain ar an ríomhaire, agus caithfidh sé a bheith sa chainéal.",
+      "Ar an ríomhaire sin, logáil isteach i GitHub nó Forgejo ón líne ordaithe, ag baint úsáide as cuntas ar féidir leis webhooks an stóir a bhainistiú. Le haghaidh Forgejo, stóráil comhartha feidhmchláir.",
+      "Oscail leathanach an ghníomhaire → <strong>Spreagthaí</strong> → <strong>Cuir spreagadh leat féin</strong>, roghnaigh <strong>Webhook</strong>, ansin <strong>GitHub / Forgejo</strong> faoi <strong>Webhook source</strong>.",
+      "Roghnaigh cainéal tionscadail agus tosaigh <strong>Local apps</strong> ar do Nessie Computer.",
+      "Nuair a fhreagraíonn an CTO, freagair an teachtaireacht lainseála thú féin leis an stór, an t-iarratas tarraingthe agus an ticéad.",
+      "Fan go ndearbhófar an tástáil shínithe, ansin oscail an spreagthóir agus roghnaigh <strong>Resume</strong>. Ní thosaíonn an tástáil aon obair."
+    ],
+    "items": [
+      "Má théann an socrú in am, fan 90 soicind agus iarr ar an CTO athnascadh sula ndeisíonn tú an seoltóir nó athraíonn tú a rúnda.",
+      "Faigheann an spreagthóir imeachtaí do gach iarratas tarraingthe sa stór. Úsáidtear an ceann a ainmnigh tú chun an nasc a fhíorú.",
+      "Seiceálann Nessie an stór go rialta freisin, chun nuashonruithe a chaill sé a aisghabháil.",
+      "Taispeánann stair seachadtaí an spreagtha cad a tháinig agus an bhféadfadh an ríomhaire é a fhíorú.",
+      "Tar éis duit an spreagthóir a scriosadh, bain an webhook a ainmnítear sé as an stór thú féin."
+    ]
+  },
+  "takeOver": {
+    "title": "Athúdaraigh nó glac seilbh ar spreagthóir",
+    "steps": [
+      "Oscail spreagthóir marcáilte <strong>Needs reauthorisation</strong> agus léigh cén fáth ar stop sé.",
+      "Socraigh an chúis, ansin roghnaigh <strong>Athúdaraigh</strong>.",
+      "Má dhaor duine eile spreagthóir ar fud na foirne, deir Nessie sin. Roghnaigh <strong>Take over and reauthorise</strong> chun é a atosú le rochtain an ghníomhaire. Le haghaidh webhook Sentry, úsáideann an ghlacadh seilbh do rochtain ar an tionscadal ceann scríbe."
+    ],
+    "after": [
+      "Ní féidir ach le húinéir nó riarthóir eagraíochta é seo a dhéanamh, sa fhoireann inar socraíodh an spreagthóir."
+    ]
   }
 }

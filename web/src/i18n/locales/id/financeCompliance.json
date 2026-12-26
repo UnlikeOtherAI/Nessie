@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Untuk apa kepatuhan dan register",
+    "text": [
+      "<strong>Kepatuhan & register</strong> menyimpan tenggat pelaporan usaha Anda dalam satu daftar, mengingatkan tim sebelum tenggatnya tiba, dan mencatat perubahan di register usaha resmi. Fitur ini tidak menyiapkan atau mengirim laporan apa pun."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Di <strong>Keuangan</strong>, pilih <strong>Kepatuhan & register</strong> di menu Keuangan.",
+      "Dari daftar usaha di <strong>Pengaturan keuangan</strong> › <strong>Entitas bisnis</strong>, dan dari pemilih usaha di ikhtisar Keuangan, Anda dapat membukanya untuk satu usaha."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Tambahkan usaha Anda terlebih dahulu, dengan negara, nomor registrasi, dan registrasi PPN: lihat <finance>Keuangan: mulai di sini</finance>. Siapa pun yang memiliki akses buku kas dapat membaca halaman ini. Menambah, membuat, atau mengubah apa pun memerlukan peran <strong>Bookkeeper</strong> atau izin yang setara."
+    ]
+  },
+  "deadlines": {
+    "title": "Buat tenggat untuk sebuah usaha",
+    "steps": [
+      "Di tab <strong>Tenggat</strong>, pilih satu usaha di <strong>Saring menurut entitas</strong>.",
+      "Pilih <strong>Tahun pajak</strong> (2025, 2026, atau 2027).",
+      "Pilih <strong>Buat kalender 2026</strong>, dengan mengganti 2026 sesuai tahun Anda."
+    ],
+    "after": [
+      "Nessie membuat tenggat dari negara, jenis, registrasi PPN, dan tahun keuangan usaha, lalu mulai memantau register nasional utamanya. Periksa tanggalnya bersama akuntan Anda: tanggal ini berasal dari daftar aturan Nessie dan kasus Anda bisa berbeda, misalnya karena perpanjangan.",
+      "Membuat tahun yang sama lagi tetap menyimpan tanggal yang sudah Anda sesuaikan."
+    ]
+  },
+  "add": {
+    "title": "Tambahkan tenggat Anda sendiri",
+    "steps": [
+      "Pilih <strong>Tambah pengingat / tenggat</strong>.",
+      "Isi <strong>Entitas bisnis</strong>, <strong>Judul</strong>, <strong>Otoritas</strong>, dan <strong>Tanggal jatuh tempo</strong>. Pilih <strong>Kategori</strong>, <strong>Format ekspor</strong>, dan <strong>Siklus</strong>, lalu tambahkan catatan jika perlu.",
+      "Di <strong>Hari pengingat sebelumnya (dipisah koma)</strong>, biarkan 30, 14, 7, 3, 1, atau masukkan hingga 12 angka dari 0 sampai 365.",
+      "Pilih <strong>Simpan tenggat</strong>."
+    ]
+  },
+  "adjust": {
+    "title": "Ubah tanggal atau tandai pelaporan selesai",
+    "steps": [
+      "Untuk memindahkan tanggal atau mengubah pengingatnya, pilih <strong>Sesuaikan tanggal & pengingat</strong>, masukkan <strong>Tanggal jatuh tempo</strong> yang baru dan <strong>Alasan penyesuaian</strong>, lalu pilih <strong>Simpan perubahan</strong>.",
+      "Ketika pelaporan sudah dikirim, pilih <strong>Tandai sudah dikirim</strong>."
+    ],
+    "after": [
+      "Tenggat yang disesuaikan menampilkan tanggal baru dan tanggal menurut undang-undang. <strong>Tandai sudah dikirim</strong> hanya mencatatnya di Nessie, menghentikan pengingatnya, dan tidak dapat dibatalkan di halaman ini. Untuk menyimpan pelaporan itu sendiri sebagai bukti, tautkan dari tiket di halaman akhir bulan: lihat <ledger>Buku besar umum, laporan, dan akhir bulan</ledger>."
+    ]
+  },
+  "reminders": {
+    "title": "Pengingat",
+    "text": [
+      "Pada hari pengingat, Nessie mengirim peringatan kepada anggota tim yang dapat memakai Keuangan. Pilih peringatan untuk membuka tenggat usaha tersebut."
+    ]
+  },
+  "registers": {
+    "title": "Pantau register nasional",
+    "steps": [
+      "Buka <strong>Register nasional</strong> lalu pilih <strong>Pantau register</strong>.",
+      "Pilih <strong>Entitas bisnis</strong> dan masukkan <strong>ID perusahaan eksternal</strong>, yaitu nomornya di register tersebut.",
+      "Pilih <strong>Mode pemantauan</strong> lalu <strong>Simpan pemantauan</strong>."
+    ],
+    "after": [
+      "Nessie dapat memeriksa sendiri register ARES Ceko, Companies House Inggris, Annuaire des Entreprises Prancis, dan PRH Finlandia (<strong>Auto API</strong>), kira-kira setiap enam jam; <strong>Periksa sekarang</strong> memeriksanya segera. Untuk negara lain, gunakan <strong>Buka portal</strong>, cari usahanya, lalu pilih <strong>Catat pemeriksaan register</strong> untuk memasukkan nama resmi, status, status PPN, dan tanggal jatuh tempo berikutnya. Jika pemeriksaan otomatis gagal, catat satu secara manual dengan cara yang sama."
+    ]
+  },
+  "changes": {
+    "title": "Tinjau perubahan register",
+    "text": [
+      "Jika sebuah pemeriksaan berbeda dari pemeriksaan sebelumnya, perubahannya muncul di bawah <strong>Perubahan register terbaru</strong> dengan tanda <strong>Perlu ditinjau</strong>, lengkap dengan nilai lama dan baru. Pemeriksaan pertama sebuah usaha mencantumkan setiap nilai yang ditemukan.",
+      "Nessie langsung menerapkan perubahan: memperbarui nama resmi usaha dan detail PPN, serta tanggal jatuh tempo laporan keuangan atau pernyataan konfirmasi. <strong>Konfirmasi</strong> hanya mencatat bahwa Anda sudah melihatnya, jadi periksa usaha dan tenggatnya, lalu perbaiki yang salah."
+    ]
+  },
+  "catalogue": {
+    "title": "Lihat apa yang diminta setiap negara",
+    "text": [
+      "Tab <strong>Ekspor 28 negara</strong> mencantumkan, untuk 27 negara Uni Eropa dan Inggris Raya, otoritas pajak, pelaporan beserta format, frekuensi, dan aturan tanggal jatuh temponya, serta register resmi dengan tautan ke setiap portal. Pilih negara di <strong>Negara</strong> untuk melihat hanya satu negara. Nama dan aturannya dalam bahasa Inggris.",
+      "Daftar ini adalah referensi. Daftar ini tidak membuat atau mengunduh berkas pelaporan. Akuntan atau perangkat lunak pelaporan Anda yang melakukannya."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Tenggat terlewat",
+        "meaning": "Tenggat yang masih terbuka dan tanggalnya sudah lewat."
+      },
+      {
+        "term": "Jatuh tempo dalam 30 hari",
+        "meaning": "Tenggat yang masih terbuka dan akan tiba dalam sebulan ke depan."
+      },
+      {
+        "term": "Perubahan belum ditinjau",
+        "meaning": "Perubahan register yang belum dikonfirmasi siapa pun."
+      },
+      {
+        "term": "Pemantauan aktif",
+        "meaning": "Register yang sedang dipantau."
+      },
+      {
+        "term": "Diajukan",
+        "meaning": "Seseorang sudah menandai pelaporan sebagai terkirim."
+      },
+      {
+        "term": "Disinkronkan dari register",
+        "meaning": "Tanggal berasal dari pemeriksaan register."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Tenggat dan register milik tim yang dipilih, dengan satu usaha untuk masing-masing.",
+      "Nessie tidak mengirim laporan, dan pengingat bukan jaminan bahwa daftar tenggat sudah lengkap."
+    ]
+  }
+}

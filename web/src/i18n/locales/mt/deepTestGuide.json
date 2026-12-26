@@ -1,0 +1,180 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu DeepTest",
+    "text": [
+      "DeepTest jirrevedi l-kodiċi f'repository għal dgħufijiet ta' sigurtà u juri l-kodiċi wara kull wieħed. Tgħaqqad repository, il-mudelli tal-AI ta' DeepTest jaqrawh, u reviewer tal-AI indipendenti ieħor jisfida s-sejbiet serji qabel ma tarahom. DeepTest qatt ma jbiddel il-kodiċi tiegħek."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "Agħżel <strong>Dev</strong>, imbagħad <strong>DeepTest</strong>.",
+      "Proġetti tas-sigurtà huma elenkati wkoll fil-menu <strong>Proġetti</strong>, immarkati b'trijangolu ta' twissija. Lukkett minflok ifisser li l-identità tiegħek għadha ma ġietx ivverifikata.",
+      "Fuq iPhone u Android, DeepTest jinsab taħt <strong>Aktar</strong>, imbagħad <strong>Dev</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "text": [
+      "Lista tad-dgħufijiet tas-software tiegħek hija perikoluża f'idejn ħażin. Għalhekk DeepTest jiċċekkja min jużah, u l-organizzazzjoni tiegħek taqbel fuq x'jista' jintuża fuqu. Trid tkun sinjat b'UnlikeOtherAI Authenticator, u DeepTest irid ikun issettjat fuq is-server Nessie tiegħek.",
+      "Sakemm ma jkollokx aċċess, il-paġna toffri <strong>Iftaħ ir-rapport tal-eżempju</strong>: reviżjoni lesta ta' servizz finanzjarju mbiegħed b'sebgħa sejbiet, biex tara kif tidher reviżjoni."
+    ],
+    "steps": [
+      "Agħżel <strong>Ivverifika ma' Stripe</strong> u agħti lil Stripe ritratt tal-passaport, tal-liċenzja tas-sewqan jew tal-karta tal-identità tiegħek, u selfie. Tagħmel dan darba biss. Il-paġna tgħid li Stripe qed jiċċekkja d-dokumenti tiegħek u taġġorna waħdha meta jispiċċa l-iċċekkjar.",
+      "Jekk l-iċċekkjar jfalli, il-paġna tgħid għaliex (ir-ritratt ma setgħax jinqara, is-selfie ma taqbilx, id-dokument skada, jew l-iċċekkjar ingħalaq qabel ma spiċċa). Agħżel <strong>Erġa' ipprova ma' Stripe</strong>.",
+      "Agħżel <strong>Aqra u iffirma</strong> biex tiftaħ il-ftehim. Persuna waħda bis-setgħa li tagħmel dan tiffirma għall-organizzazzjoni kollha, darba. Jgħid li l-organizzazzjoni se tuża DeepTest biss fuq software li tistħoqqlha jew li għandha permess bil-miktub biex tittestjah.",
+      "Ikteb <strong>Ir-rwol tiegħek f'</strong> l-organizzazzjoni tiegħek, immarka ż-żewġ kaxxi u agħfas il-buttuna <strong>Iffirma għal</strong>, li tispiċċa bl-isem tal-organizzazzjoni tiegħek.",
+      "Jekk xi ħadd ieħor għandu jiffirma, agħżel <strong>Itlob lil xi ħadd ieħor jiffirma</strong>, agħżel il-persuna u agħżel <strong>Ibgħat it-talba</strong>. Nessie jibgħatilhom messaġġ b'link. Huma jivverifikaw l-identità tagħhom, imbagħad jaqraw u jiffirmaw."
+    ],
+    "after": [
+      "<strong>Aqra l-ftehim</strong> jiftaħ dak il-ftehim fi kwalunkwe ħin. Meta l-identità tiegħek tkun ivverifikata u l-ftehim iffirmat, tista' tibda proġett tas-sigurtà."
+    ]
+  },
+  "create": {
+    "title": "Oħloq proġett tas-sigurtà",
+    "text": [
+      "Kull proġett tas-sigurtà jirrevedi repository wieħed. Il-ħolqien ta' proġett għandu erba' passi: repository, permess, nies u lest."
+    ],
+    "steps": [
+      "Agħżel <strong>Proġett ġdid</strong>. It-tieqa tal-proġett il-ġdid tinfetaħ fuq <strong>Fejn hemm il-kodiċi?</strong>",
+      "Żomm <strong>Server Git ieħor</strong> magħżul. Jaħdem ma' kull repository li tista' tilħaq b'indirizz u token, inklużi repositories fuq GitHub u GitLab. L-għażliet ta' GitHub u GitLab jgħidu li l-ebda kont mhu konness.",
+      "Daħħal l-<strong>Indirizz tar-repository</strong> (l-indirizz li minnu tagħmel clone), <strong>Token tal-aċċess li jinqara biss</strong> li jista' jaqra dik ir-repository waħda, u l-<strong>Branch</strong>. Agħżel <strong>Kompli</strong>.",
+      "Immarka l-istqarrija li l-organizzazzjoni tiegħek hija sid tar-repository, jew għandha l-permess bil-miktub tas-sid biex tittestjah. L-isem il-verifikat tiegħek u d-data jinżammu magħha. Agħżel <strong>Kompli</strong>.",
+      "Agħti lill-proġett <strong>Isem tal-proġett</strong>, żid lill-<strong>Persuni li jistgħu jiftħuh</strong> u agħżel <strong>Oħloq proġett</strong>.",
+      "Agħżel <strong>Iftaħ il-proġett</strong>."
+    ],
+    "after": [
+      "Il-ħolqien tal-proġett jipprova wkoll jibda l-ewwel reviżjoni tiegħu. Jekk il-proġett għadu jgħid <strong>Għadha mhix irrevedita</strong>, agħżel <strong>Ibda reviżjoni</strong>."
+    ]
+  },
+  "review": {
+    "title": "Segwi reviżjoni",
+    "steps": [
+      "Iftaħ il-proġett. L-istatus fuq nett juri fejn qiegħda r-reviżjoni.",
+      "Waqt li reviżjoni taħdem, ara <strong>Kontrolli magħmula</strong> biex tara sa fejn wasslet. Is-sejbiet jidhru hawn taħt hekk kif DeepTest jikkonfermahom.",
+      "Itlaq mill-paġna jekk trid. Ir-reviżjoni tibqa' taħdem, u reviżjoni ta' repository kbira tista' tieħu sigħat.",
+      "Meta reviżjoni tispiċċa, agħżel <strong>Irrevedi mill-ġdid</strong> biex tmexxi waħda oħra. Agħżel <strong>Reviżjonijiet</strong> biex tara kull reviżjoni tar-repository, meta bdiet, ir-riżultat tagħha u kemm kellha sejbiet."
+    ],
+    "after": [
+      "Il-paġna ewlenija ta' DeepTest għandha tab <strong>Proġetti</strong> li jelenka kull proġett tas-sigurtà bl-aħħar reviżjoni tiegħu, kemm ġie kkontrollat tar-repository u s-sejbiet miftuħa."
+    ]
+  },
+  "findings": {
+    "title": "Aqra s-sejbiet",
+    "steps": [
+      "Iftaħ il-proġett u agħżel <strong>Sejbiet</strong>. Kull ringiela għandha severità, is-sejba, kemm DeepTest huwa ċert u t-biljett tagħha.",
+      "Agħżel sejba. Il-paġna tibda b'dak li hu ħażin, imbagħad <strong>Fejn</strong>, <strong>Instab</strong> u <strong>Regola miksura</strong>.",
+      "Aqra <strong>Dak li sab DeepTest</strong> u <strong>Evidenza</strong>, il-kodiċi li fuqu tibbaża s-sejba. Jgħid jekk il-kodiċi jaqbel mal-commit rivedut jew ma setax jitqabbel miegħu.",
+      "Aqra <strong>Għalfejn hu importanti</strong> u <strong>Kif tirranġaha</strong>.",
+      "Iċċekkja <strong>It-tieni opinjoni</strong>. Sejbiet taħt Għoli ma jintbagħtux lil reviewer ieħor."
+    ],
+    "terms": [
+      {
+        "term": "Kritiku",
+        "meaning": "Kulħadd jista' jużah issa biex jilħaq dejta jew flus."
+      },
+      {
+        "term": "Għoli",
+        "meaning": "Dgħfa serja li tieħu xi aċċess jew ħila biex tintuża."
+      },
+      {
+        "term": "Medju",
+        "meaning": "Ħsara limitata, jew diffiċli biex tilħaq."
+      },
+      {
+        "term": "Baxx",
+        "meaning": "Iddgħajjef protezzjoni mingħajr ma jiftaħ triq ta' dħul."
+      },
+      {
+        "term": "Ikkonfermat",
+        "meaning": "Il-kodiċi juri li hu hekk. Għal sejbiet Kritiċi u Għoljin, reviewer ieħor qabel ukoll."
+      },
+      {
+        "term": "Probabbli",
+        "meaning": "Il-kodiċi jindika dan, iżda pass wieħed ma setax jiġi ppruvat mill-kodiċi waħdu."
+      },
+      {
+        "term": "Jeħtieġ ir-reviżjoni tiegħek",
+        "meaning": "DeepTest ma setax jiddeċiedi. Xi ħadd li jaf is-sistema għandu jħares."
+      }
+    ]
+  },
+  "tickets": {
+    "title": "Ibdel sejba f'biljett",
+    "text": [
+      "Sejba ma ssirx biljett sakemm xi ħadd ma jitlobx wieħed."
+    ],
+    "steps": [
+      "Iftaħ is-sejba.",
+      "Agħżel <strong>Biljett</strong> fil-header. Nessie joħloq biljett fuq il-board tal-proġett tas-sigurtà u jiftaħ il-board f'dak il-biljett.",
+      "Aktar tard, agħżel <strong>Iftaħ it-biljett</strong> fuq l-istess sejba biex terġa' tmur għaliha."
+    ],
+    "after": [
+      "Il-kolonna tal-biljetti turi <strong>Biex issir</strong>, <strong>Għaddej</strong> jew <strong>Irranġat, għadu ma ġiex iċċekkjat</strong>."
+    ]
+  },
+  "coverage": {
+    "title": "Ara x'ġie kkontrollat",
+    "steps": [
+      "Iftaħ il-proġett u agħżel <strong>X'ġie kkontrollat</strong>.",
+      "Aqra <strong>Fajls</strong>. <strong>Ikkontrollati</strong> huma fajls tas-sors li kull regola ġiet applikata fuqhom, <strong>Maqrija għall-kuntest</strong> jkopri konfigurazzjoni, dokumentazzjoni u testijiet, u <strong>Mhux inkluż</strong> jkopri dipendenzi, kodiċi iġġenerat, stampi u fajls oħra li m'għandhomx xi jiġi rivedut.",
+      "Aqra <strong>Regoli</strong>. Għal kull regola juri l-postijiet ikkontrollati, dawk li għaddew, dawk li falliew u dawk li għadhom ma ddeċidewx.",
+      "Aqra <strong>Dak li din ir-reviżjoni ma tistax tgħidlek</strong> qabel ma tqis riżultat nadif bħala prova."
+    ]
+  },
+  "people": {
+    "title": "Agħżel min jista' jiftaħ proġett",
+    "steps": [
+      "Iftaħ il-proġett u agħfas il-buttuna <strong>Membri</strong>, li turi kemm huma.",
+      "Biex iżżid xi ħadd, sibu taħt <strong>Persuni li jistgħu jiftħuh</strong> u agħżel <strong>Żid mal-proġett</strong>.",
+      "Biex tneħħi xi ħadd, agħżel <strong>Neħħi mill-proġett</strong> ħdejn ismu. Proġett irid jibqa' jkollu mill-inqas persuna waħda."
+    ],
+    "after": [
+      "Kull min jiġi miżjud jivverifika l-identità tiegħu qabel ma l-proġett jinfetaħ għalih. Min jiġi miżjud f'proġett u ma ġiex ivverifikat jara biss paġna li titlobu jivverifika l-identità tiegħu.",
+      "It-tab <strong>Aċċess</strong> fil-paġna ewlenija ta' DeepTest juri l-ftehim iffirmat, l-identità tiegħek stess u kull persuna f'proġett tas-sigurtà, bil-fatt jekk ġietx ivverifikata."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Għadha mhix irrevedita",
+        "meaning": "L-ebda reviżjoni tar-repository ta' dan il-proġett ma tmexxiet."
+      },
+      {
+        "term": "Qed tiġi ppreparata",
+        "meaning": "DeepTest qed iġib ir-repository u qed jaħdem fuq x'għandu jiġi kkontrollat."
+      },
+      {
+        "term": "Qed tiġi riveduta",
+        "meaning": "Reviżjoni qed taħdem."
+      },
+      {
+        "term": "Lest",
+        "meaning": "L-aħħar reviżjoni spiċċat."
+      },
+      {
+        "term": "Qed jistennik",
+        "meaning": "Ir-reviżjoni waqfet u teħtieġ xi ħaġa minnek, pereżempju aċċess ġdid għar-repository."
+      },
+      {
+        "term": "Waqfet",
+        "meaning": "Ir-reviżjoni twaqqfet."
+      },
+      {
+        "term": "Falliet",
+        "meaning": "Ir-reviżjoni ma spiċċatx."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "DeepTest jaqra biss ir-repository. Qatt ma jibgħat, ma jiftaħx pull requests u ma jbiddilx settings. Il-kodiċi li jaqra jintbagħat lill-providers tal-AI imsemmija fil-ftehim, u ma jibgħat xejn lis-servers tiegħek sakemm l-organizzazzjoni tiegħek ma tiffirmax awtorizzazzjoni separata għall-ittestjar.",
+      "Nessie jaħżen it-token tal-aċċess imkódjat u juża biss biex jiġbed il-kodiċi għar-reviżjonijiet.",
+      "Membri ta' proġett tas-sigurtà biss jaraw is-sejbiet tiegħu, u kull wieħed irid ikun ivverifikat. Amministraturi tat-tim u tal-organizzazzjoni barra mill-proġett ma jistgħux. Is-sejbiet qatt ma jidhru fit-tfittxija, f'<strong>Kanali</strong> jew f'proġetti oħra.",
+      "Stripe iżomm ir-ritratti mill-iċċekkjar tal-identità. Nessie jiġi infurmat biss bir-riżultat: l-isem il-verifikat tiegħek u d-data.",
+      "Proġetti tas-sigurtà jappartjenu lit-tim magħżul. L-identità verifikata tiegħek u l-ftehim iffirmat japplikaw għall-organizzazzjoni kollha."
+    ]
+  }
+}

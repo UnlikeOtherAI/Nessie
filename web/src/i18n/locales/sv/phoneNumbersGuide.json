@@ -1,0 +1,169 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Ditt företag kan ha egna telefonnummer i Nessie för sms, samtal eller båda. Sms från kunder kan komma till Kundinkorgen eller gå till en agent, och en agent kan svara i samtal."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Admin</strong> › <strong>Telefonnummer</strong> har tre flikar: <strong>Nummer</strong>, <strong>Program</strong> och <strong>Samtal</strong>, med <strong>Lägg till nummer</strong> överst. Det är till för organisationsägare och administratörer.",
+      "<strong>Admin</strong> › <strong>Team</strong> › ditt team › <strong>Telefonnummer</strong> listar numren för ditt valda team och vem som svarar på vart och ett.",
+      "Samtal du deltog i finns under <strong>Mina samtal</strong> i <strong>Dina inställningar</strong> › <strong>Profil</strong>.",
+      "För att läsa och svara på sms i Kunder lägger du till numret som en kanal. Se <channels>Kundkanaler</channels>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Personen som lägger till ett nummer måste vara organisationsägare eller administratör.",
+      "Din Nessie-server behöver sin anslutning till sms-leverantören. Om den saknar en visar skärmen det, och den som kör servern kan ställa in den.",
+      "Ha det juridiska namnet, registreringsnumret och adressen för företaget som ska äga numret, samt de dokument landet kräver.",
+      "Sms och samtal på ett teamnummer betalas med teamets förbetalda poäng. Se <billing>Poäng och fakturering</billing>."
+    ]
+  },
+  "add": {
+    "title": "Lägg till ett nummer",
+    "steps": [
+      "Öppna <strong>Admin</strong> › <strong>Telefonnummer</strong> och tryck på <strong>Lägg till nummer</strong>.",
+      "Välj landet under <strong>Var ska numret vara från?</strong> Länder som kräver en lokal adress, eller vars regler inte är bekräftade, visas när du slår på <strong>Visa alla länder</strong>. Om ett företag har ansökt tidigare kan du välja det under <strong>Juridiskt företag</strong>.",
+      "Om landet erbjuder ett val väljer du samtal, sms eller båda, och sedan <strong>Nummertyp</strong>: <strong>Mobil</strong>, <strong>Lokalt</strong>, <strong>Nationellt</strong> eller <strong>Avgiftsfritt</strong>. <strong>Förhandsvisning av nummer</strong> visar upp till tre exempel. De är inte reserverade. Tryck på <strong>Nästa</strong>.",
+      "Fyll i företagsuppgifterna och ladda upp de dokument landet kräver. Varje fil är en PDF, JPEG eller PNG under 5 MB. Dina svar sparas medan du fyller i dem.",
+      "Om en identitetskontroll krävs, slutför den. Se avsnittet om identitet nedan.",
+      "Ange en <strong>E-postadress för ansökan</strong> och tryck på <strong>Skicka ansökan</strong>. Leverantören skickar statusuppdateringar till den adressen.",
+      "När ansökan har godkänts väljer du ditt nummer eller dina nummer. Ge varje nummer ett namn om du vill, välj en företagsadress om numret kräver en, och kontrollera månadspriset.",
+      "Tryck på knappen som visar hur många nummer du lägger till och månadspriset, och betala sedan. Varje nummer är en separat månadsbetalning."
+    ],
+    "after": [
+      "Om priserna inte visas väljer du din organisations faktureringsregion när Nessie frågar."
+    ]
+  },
+  "status": {
+    "title": "Följ din ansökan",
+    "text": [
+      "Öppna <strong>Admin</strong> › <strong>Telefonnummer</strong> › <strong>Program</strong> och tryck på en ansökan. Du kan lämna sidan medan leverantören granskar den. Tryck på <strong>Kontrollera status</strong> för att fråga igen. Om du vill stoppa en ansökan väljer du <strong>Avbryt ansökan</strong>."
+    ],
+    "terms": [
+      {
+        "term": "Utkast",
+        "meaning": "Inte skickad än. Du kan fortsätta där du slutade."
+      },
+      {
+        "term": "Skickad eller Under granskning",
+        "meaning": "Leverantören granskar den."
+      },
+      {
+        "term": "Villkorligt godkänd",
+        "meaning": "Granskningen är inte klar. Vänta på Godkänd innan du väljer ett nummer."
+      },
+      {
+        "term": "Åtgärd krävs",
+        "meaning": "Något måste rättas. Öppna ansökan, ändra det som efterfrågas och skicka in den igen."
+      },
+      {
+        "term": "Godkänt",
+        "meaning": "Du kan välja ett nummer."
+      },
+      {
+        "term": "Utgången",
+        "meaning": "Godkännandet har löpt ut. Fråga den som kör din Nessie-server."
+      },
+      {
+        "term": "Avbruten",
+        "meaning": "Avslutad. Du kan starta en ny ansökan för samma företag och land."
+      }
+    ]
+  },
+  "identity": {
+    "title": "Verifiera representantens identitet",
+    "text": [
+      "Vissa ansökningar ber personen som representerar företaget att bevisa vem hen är, under <strong>Verifiera representantens identitet</strong>. Den kontrollen är skild från godkännandet av ansökan."
+    ],
+    "steps": [
+      "Ha det begärda originalidbeviset redo, och använd en enhet med kamera.",
+      "Tryck på <strong>Starta identitetsverifiering</strong>.",
+      "Tryck på <strong>Öppna på den här enheten</strong>, eller skanna koden med en annan enhet.",
+      "Följ leverantörens instruktioner och läs dess samtyckesmeddelande innan du delar något.",
+      "Gå tillbaka till Nessie och tryck på <strong>Kontrollera status</strong>. Att stänga leverantörens sida betyder inte att du är verifierad."
+    ],
+    "after": [
+      "Länken går ut. Om den gör det trycker du på <strong>Hämta en ny verifieringslänk</strong>. Dela inte länken med någon."
+    ]
+  },
+  "team": {
+    "title": "Ge numret till ett team och ställ in meddelanden",
+    "text": [
+      "Ett nummer tillhör ett team. När du öppnar ett nummer som saknar team medan du har ett team valt tilldelar Nessie det till det teamet och ställer sedan in meddelanden av sig själv. Sidan visar <strong>Gör ditt nummer klart</strong> medan detta pågår, och det fortsätter om du lämnar sidan.",
+      "Om installationen stannar med ett meddelande trycker du på <strong>Fortsätt installationen</strong>. Tills installationen är klar visar numret <strong>Installation krävs</strong>."
+    ]
+  },
+  "owner": {
+    "title": "Välj vems nummer det är",
+    "text": [
+      "Med numrets team valt öppnar du numret och väljer under <strong>Vem äger det här numret?</strong>: <strong>Teamnummer</strong>, <strong>Mitt personliga nummer</strong> eller <strong>En annan teammedlems nummer</strong>. För att flytta ett personligt nummer till någon annan gör du först om det till ett teamnummer."
+    ]
+  },
+  "answering": {
+    "title": "Välj vem som svarar på sms och samtal",
+    "steps": [
+      "Med numrets team valt öppnar du numret.",
+      "Under <strong>Vart ska inkommande sms gå?</strong> väljer du <strong>Kundinkorg</strong> eller en agent. Ett personligt nummer erbjuder den personens Din personliga assistent i stället för Kundinkorgen.",
+      "Under <strong>Vilken agent ska svara i samtal?</strong> väljer du en agent, eller <strong>Endast sms</strong> (<strong>Samtal av</strong> på ett nummer för enbart samtal) för att inte ta några samtal."
+    ],
+    "after": [
+      "Bara teammedlemmar som har verifierat sitt eget telefonnummer kan skicka sms till numret.",
+      "Om du väljer en agent för sms kan den svara av sig själv, och den får rätt att använda teamets förbetalda poäng för de svaren.",
+      "Samtal startar avstängda. Att slå på dem kostar inget i sig. Samtal och direkt ljud faktureras per minut, och modellens användning faktureras per token."
+    ]
+  },
+  "countries": {
+    "title": "Vilka länder ett nummer kan skicka sms till",
+    "text": [
+      "Ett nummer skickar sms inom sitt eget land. För att skicka sms till andra länder mejlar du <email/>. Meddelanden från utländska nummer kan fortfarande komma fram, beroende på operatörerna, men att ta emot ett sådant ger inte rätt att svara."
+    ]
+  },
+  "calls": {
+    "title": "Se och ringa samtal",
+    "text": [
+      "Öppna numret från <strong>Admin</strong> › <strong>Team</strong> › ditt team › <strong>Telefonnummer</strong>. Personer som sköter numret ser dess lista <strong>Samtal</strong>: det andra numret, <strong>Status</strong>, <strong>Tid</strong>, <strong>Uppringare</strong>, <strong>Varaktighet</strong> och <strong>Telefonpoäng</strong>."
+    ],
+    "items": [
+      "När samtal är påslagna anger du ett <strong>Nummer att ringa</strong> och trycker på <strong>Ring</strong>. Numret du ringer måste finnas i samma land som ditt.",
+      "Medan ett samtal ringer eller är anslutet kan du trycka på <strong>Avsluta samtal</strong>. Ett anslutet samtal kan vidarekopplas med <strong>Överför</strong>.",
+      "<strong>Samtalshistorik</strong> visar vad agenten sa, för personer som deltog i samtalet. Uppringarens tal spelas inte in och det finns ingen uppspelning.",
+      "<strong>Mina samtal</strong> i <strong>Dina inställningar</strong> › <strong>Profil</strong> listar de samtal du deltog i."
+    ]
+  },
+  "usage": {
+    "title": "Kontrollera samtalsanvändning och poäng",
+    "text": [
+      "Under <strong>Admin</strong> › <strong>Telefonnummer</strong> › <strong>Samtal</strong> väljer du en <strong>Månad</strong> för att se antalet samtal, den anslutna tiden, de fakturerade minuterna och telefonpoängen för varje person. Modellens tokens faktureras separat."
+    ],
+    "items": [
+      "Det finns ingen samtalsgräns att ställa in. Ett samtal varar så länge teamets förbetalda poäng räcker, upp till fyra timmar.",
+      "Om poängen tar slut hör uppringaren tre korta pip ungefär en minut före slutet, agenten säger hej då och listan visar <strong>Avslutat: poängen tog slut</strong>. Ett samtal som når de fyra timmarna visar <strong>Avslutat: längsta samtalslängd nådd</strong>.",
+      "Under <strong>Förbetalda sms</strong> på ett teamnummer kan du avsätta befintliga teampoäng för inkommande sms: ange ett belopp under <strong>Extra poäng för inkommande sms</strong> och tryck på <strong>Avsätt poäng</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Pausa eller släpp ett nummer",
+    "steps": [
+      "Öppna numret från <strong>Admin</strong> › <strong>Telefonnummer</strong>.",
+      "Under <strong>Pausa eller släpp</strong> trycker du på <strong>Pausa utskick</strong> eller, på ett nummer för enbart samtal, <strong>Pausa samtal</strong>. Den månatliga hyran fortsätter.",
+      "För att ge upp numret trycker du på <strong>Släpp nummer</strong>. Framtida samtal och meddelanden upphör, och du kanske inte kan få tillbaka samma nummer."
+    ],
+    "after": [
+      "<strong>Redigera nummer</strong> under <strong>Nummerdetaljer</strong> ändrar dess namn och beskrivning. Ändringar sparas av sig själva."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Ett nummer debiteras varje månad. Sms och samtal debiteras utöver det.",
+      "Ett långt sms kan delas upp i flera debiterade segment.",
+      "Ett släppt nummer kan inte ta emot samtal eller skicka eller ta emot sms.",
+      "Nödsamtal och nummerpresentation är inställningar hos leverantören. De hanteras inte i Nessie."
+    ]
+  }
+}

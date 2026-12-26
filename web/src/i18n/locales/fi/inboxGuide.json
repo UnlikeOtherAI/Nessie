@@ -8,17 +8,23 @@
   "where": {
     "title": "Mistä löydät sen",
     "items": [
-      "Avaa <strong>Kanavat</strong>. <strong>Saapuneet</strong> on valikon ensimmäinen osio, kohtien <strong>Tähdelliset</strong>, <strong>Projektit</strong>, <strong>Kanavat</strong> ja <strong>Yksityisviestit</strong> yläpuolella.",
+      "Avaa <strong>Kanavat</strong>. <strong>Saapuneet</strong> on valikon ensimmäinen osio, ylimpänä kohdissa <strong>Tähditty</strong>, <strong>Projektit</strong>, <strong>Jaetut kanavat</strong> ja <strong>Yksityisviestit</strong>.",
       "<strong>Ketjut</strong> ja lukemattomat viestit ovat nyt <strong>Saapuneet</strong>-osiossa, eivät omilla riveillään valikon yläosassa. Vanhat linkit postiin, ketjuihin ja lukemattomiin avautuvat sinne.",
-      "Valitse <strong>Avaa posti</strong> kohdassa <strong>Omat asetukset</strong> → <strong>Yhdistetyt tilit</strong> tai <strong>Hallinta</strong> → <strong>Sähköpostiosoitteet</strong>."
+      "Valitse <strong>Avaa posti</strong> kohdassa <strong>Omat asetukset</strong> → <strong>Yhdistetyt tilit</strong> tai <strong>Hallinta</strong> → <strong>Sähköpostiosoitteet</strong>.",
+      "Kun postilaatikko on yhdistetty, sama posti on myös kohdassa <clients>Clients</clients> › <strong>Postilaatikot</strong> › <strong>Kaikki</strong>."
     ]
   },
   "connect": {
     "title": "Sähköpostitilin yhdistäminen",
+    "text": [
+      "Voit aloittaa valitsemalla <strong>Asetuksesi</strong> → <strong>Yhdistetyt tilit</strong> → <strong>Sähköposti</strong> → <strong>Yhdistä postilaatikko</strong>, tai kohdasta <strong>Clients</strong> › <strong>Postilaatikot</strong> painikkeella <strong>Yhdistä postilaatikko</strong>. Kun mitään postilaatikkoa ei ole yhdistetty, <strong>Yhdistä sähköposti</strong> näkyy myös kohdassa <strong>Saapuneet</strong> osiossa <strong>Kanavat</strong>."
+    ],
     "steps": [
-      "Paina <strong>+</strong> kohdan <strong>Saapuneet</strong> vieressä ja valitse <strong>Yhdistä postilaatikko</strong>.",
-      "Valitse Gmail, Microsoft 365 tai muu osoite. Gmailissa ja Microsoft 365:ssä kirjaudut palveluntarjoajalle. Muut osoitteet käyttävät IMAP- ja SMTP-palvelimiaan ja salasanaa.",
-      "Postilaatikko näkyy kohdan <strong>Saapuneet</strong> alla. Sen <strong>⋯</strong>-valikossa ovat <strong>Postilaatikon asetukset</strong> ja <strong>Synkronoi nyt</strong>."
+      "Jos sinulta kysytään <strong>Missä sähköpostisi on?</strong>, valitse <strong>Gmail</strong>, <strong>iCloud Mail</strong> tai <strong>Muu sähköpostiosoite</strong>. Muussa tapauksessa kirjoita sähköpostiosoitteesi ja paina <strong>Jatka</strong>. Nessie etsii asetukset.",
+      "Googlen tai Microsoftin kanssa kirjaudut turvallisesti palveluntarjoajan kautta. Muille osoitteille kirjoitat salasanan. Jotkin palveluntarjoajat, myös iCloud, vaativat sovelluskohtaisen salasanan, jonka luot palveluntarjoajan tilillesi.",
+      "Anna yhteydelle nimi, jos haluat, ja paina sitten <strong>Yhdistä</strong>.",
+      "Jos asetuksia ei löydy, kirjoita <strong>Postipalvelin</strong>, tai valitse <strong>Syötä kaikki asetukset</strong> ja täytä <strong>Sähköposti</strong>, <strong>Käyttäjätunnus</strong>, <strong>Salasana</strong> sekä saapuvan ja lähtevän postin <strong>Postipalvelin</strong>, <strong>Portti</strong> ja <strong>Suojaus</strong>. Jätä portit ja suojaus kohtaan <strong>Automaattinen</strong>, jolloin kokeillaan yleisiä oletuksia. Vain salatut yhteydet ovat tuettuja.",
+      "Postilaatikko näkyy kohdassa <strong>Saapuneet</strong>. Valitaksesi, mitkä agentit saavat käyttää sitä, avaa sen tilin sivu kohdasta <strong>Asetuksesi</strong> → <strong>Yhdistetyt tilit</strong> ja siirry kohtaan <strong>Agentit, joilla on käyttöoikeus</strong>."
     ]
   },
   "privacy": {
@@ -151,6 +157,38 @@
       "Agentti lukee postilaatikkoa vasta, kun sille on annettu siihen pääsy.",
       "Mitä agentti lukee <strong>Vain sinä</strong> -postilaatikosta, sitä ei näytetä työkavereille.",
       "Poistamisen voi perua <strong>Roskakorista</strong>."
+    ]
+  },
+  "manage": {
+    "title": "Muokkaa, testaa tai irrota postilaatikko",
+    "items": [
+      "Avaa postilaatikon tilin sivu kohdasta <strong>Asetuksesi</strong> → <strong>Yhdistetyt tilit</strong>. Nämä säätimet koskevat postipalvelimia, jotka olet syöttänyt salasanalla.",
+      "<strong>Muokkaa</strong> muuttaa nimeä, salasanaa tai palvelimia ja tarkistaa uuden kirjautumisen ennen tallennusta. Jätä salasana tyhjäksi, jos haluat säilyttää sen.",
+      "<strong>Testaa</strong> tarkistaa yhteyden ja kertoo <strong>The mailbox connection works.</strong>, tai miksi se ei toimi.",
+      "<strong>Katkaise yhteys</strong> poistaa agenttiesi käyttöoikeuden heti. Postilaatikon sisältöön ei kosketa.",
+      "Henkilökohtaista postilaatikkoa hallitsee henkilö, joka yhdisti sen. Jaetun postilaatikon hallitsee omistaja tai ylläpitäjä."
+    ]
+  },
+  "problems": {
+    "title": "Kun postilaatikko tarvitsee huomiota",
+    "text": [
+      "Valikossa postilaatikon kohdalla näkyy varoitusmerkki, jossa lukee <strong>Vaatii huomiota</strong>. Kohdassa <strong>Postilaatikot</strong> postilaatikko voi näyttää <strong>Kirjautunut ulos</strong> ja painikkeen <strong>Yhdistä uudelleen</strong>, tai <strong>Tarkista postilaatikon asetukset</strong>, kun postin käyttö on kytketty pois tai lukeminen ei ole sallittua."
+    ],
+    "items": [
+      "<strong>Kirjaudu uudelleen jatkaaksesi synkronointia.</strong>: yhdistä postilaatikko uudelleen.",
+      "<strong>Postilaatikon synkronointi on kytketty pois.</strong> tai <strong>Tämä postilaatikko ei salli lukemista.</strong>: tarkista postilaatikon asetukset.",
+      "Palveluntarjoaja rajoittaa pyyntöjä tai aikakatkaisu tapahtuu: odota hetki ja päivitä sivu.",
+      "Jos siinä lukee, että kansionäkymä on muuttunut, päivitä sivu. Jos palveluntarjoaja ei tue hakusuodatinta, poista se.",
+      "Hylätty salasana tai evätty suojattu yhteys ilmestyy yhdistämisen tai testauksen aikana. Tarkista salasana tai käytä sovelluskohtaista salasanaa.",
+      "Jos organisaatiosi ei salli tämän sovelluksen käyttää sähköpostia, kysy sähköpostin ylläpitäjältä."
+    ]
+  },
+  "gmailDrafts": {
+    "title": "Gmail-luonnokset, jotka tarvitsevat Gmailin",
+    "items": [
+      "Gmail-luonnos, jossa on liitteitä tai sisältöä, jota Nessie ei voi turvallisesti muokata, on lähetettävä Gmailista. Käytä <strong>Avaa Gmail lähettääksesi tämän luonnoksen</strong>.",
+      "Jos aiempi versio saattaa jo olla Gmail-luonnos, yritä alkuperäistä tekstiä uudelleen palauttaaksesi sen, tai valitse <strong>Luo uusi Gmail-luonnos</strong> ennen muokkauksiesi lähettämistä.",
+      "Jos luonnoksen päivitystä tai lähettämistä ei voida vahvistaa, katso Gmailin luonnoksista tai Lähetetyistä. Nessie ei lähetä sitä uudelleen. Aloita sen jälkeen uusi sähköposti."
     ]
   }
 }

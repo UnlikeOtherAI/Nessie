@@ -1,0 +1,128 @@
+{
+  "purpose": {
+    "title": "장부를 은행과 대조하기",
+    "text": [
+      "은행 대사는 현금출납장과 은행 잔액이 일치하는지 보여 줍니다. 명세서를 가져오고, 각 줄을 기록된 항목과 맞춘 다음 기간을 마감합니다. 은행을 연결해 잔액과 최근 거래를 볼 수도 있습니다."
+    ]
+  },
+  "where": {
+    "title": "찾는 곳",
+    "items": [
+      "<strong>재무</strong> › <strong>은행 대사</strong>에 <strong>대사되지 않은 줄</strong>, <strong>대사된 줄</strong>, <strong>명세서</strong> 탭이 있습니다.",
+      "<strong>재무</strong> › <strong>계정</strong> 아래의 계정에서 <strong>은행 대사</strong>를 고르세요.",
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>은행 연결</strong>, 또는 <strong>계정</strong>과 <strong>은행 대사</strong>에 있는 <strong>은행 연결</strong> 버튼입니다."
+    ]
+  },
+  "before": {
+    "title": "시작하기 전에",
+    "text": [
+      "<financeCash>현금출납장</financeCash>에 계정을 추가하세요. 대사, 가져오기, 은행 연결에는 <strong>기장 담당자</strong> 역할이 필요합니다. 읽기 권한만 있는 사람은 보기만 할 수 있습니다. 팀에 사업체가 둘 이상이면 이 페이지들은 기본 사업체를 보여 줍니다."
+    ]
+  },
+  "connect": {
+    "title": "은행을 연결해 잔액 보기",
+    "text": [
+      "연결은 읽기 전용입니다. 현금출납장에 항목을 추가하거나 명세서에 줄을 추가하지 않으므로, 여전히 가져온 파일로 대사해야 합니다."
+    ],
+    "steps": [
+      "<strong>관리</strong> › <strong>재무 설정</strong> › <strong>은행 연결</strong>을 여세요.",
+      "<strong>첫 은행 연결 추가</strong> 또는 <strong>은행 연결 추가</strong>를 고르세요.",
+      "<strong>국가 또는 은행 검색</strong>을 사용하거나 국가 또는 <strong>모든 은행</strong>을 고르고, 여러분의 은행을 선택하세요.",
+      "finAPI에서 읽기 전용 접근을 승인하세요. 돌아오면 표에 <strong>은행</strong>, <strong>연결된 계정</strong>, <strong>상태</strong>가 나타납니다.",
+      "연결을 열면 최근 30일 동안의 최근 거래를 최대 100건까지 볼 수 있습니다. 갱신하려면 <strong>은행 데이터 새로 고침</strong>을 고르세요."
+    ],
+    "after": [
+      "상태는 <strong>은행 동의 대기 중</strong>, <strong>동의 링크 만료됨</strong>, <strong>은행 동의 확인 중</strong>, <strong>연결됨</strong>, <strong>연결 해제 중</strong>입니다. 연결을 시작한 사람은 <strong>은행에서 계속</strong> 또는 <strong>연결 확인</strong>을 눌러 연결을 마칠 수 있습니다.",
+      "<strong>연결 해제</strong>는 접근을 멈추고, 저장된 잔액과 거래를 팀에서 지웁니다. 이 작업에는 기장 담당자 역할에 포함되지 않은 별도의 권한이 필요합니다.",
+      "여러분의 설치 환경에 은행 연결이 설정되어 있지 않으면, 재무는 제공자를 사용할 수 없다고 표시합니다."
+    ]
+  },
+  "import": {
+    "title": "명세서 가져오기",
+    "steps": [
+      "<strong>재무</strong> › <strong>은행 대사</strong>를 열고 <strong>명세서 가져오기</strong>를 고르세요.",
+      "<strong>계정</strong>을 고르고, <strong>명세서 종료일</strong>과 <strong>은행 마감 잔액</strong>을 입력하세요.",
+      "<strong>명세서 CSV 파일</strong>을 추가하거나 <strong>대신 CSV 붙여 넣기</strong>를 고르세요. 파일은 최대 512KB와 1,000행까지 가능하며, UTF-8로 저장해야 합니다.",
+      "<strong>가져오기 검토</strong>를 고르세요. 각 행에는 <strong>새 줄</strong> 또는 <strong>이미 저장됨</strong>이 표시되고, 오류는 목록으로 나타납니다. 필요하면 파일을 고친 다음 다시 검토하세요.",
+      "<strong>명세서 가져오기</strong>를 고르세요. 새 줄은 <strong>대사되지 않은 줄</strong> 아래에 나타납니다."
+    ],
+    "after": [
+      "열은 <code>reference,date,description,amount</code>이며, 날짜는 <code>YYYY-MM-DD</code>, 금액은 소수점을 쓴 형식입니다. 들어온 돈은 양수, 나간 돈은 음수입니다.",
+      "거래가 없는 기간이라면 열 제목만 있는 파일을 올리세요. 종료일은 아직 그 계정의 명세서가 없는 열린 기간의 날짜로 쓰고, 마감 잔액에는 이전 명세서의 마감 잔액을, 첫 명세서라면 계정의 기초 잔액을 넣으세요.",
+      "같은 파일이 이미 저장되어 있다면 <strong>명세서 보기</strong>를 고르세요."
+    ]
+  },
+  "match": {
+    "title": "명세서 줄 대사하기",
+    "steps": [
+      "<strong>대사되지 않은 줄</strong> 아래에서 줄을 여세요. <strong>대상 거래</strong>는 같은 계정에 있고 부호가 있는 금액이 같은 항목입니다.",
+      "항목을 고르고, 열리는 창에서 <strong>거래 대사</strong>를 고르세요.",
+      "한 줄이 여러 항목을 포함하면, 예를 들어 이체와 그 수수료라면 <strong>거래 묶기</strong>를 고르세요. 줄 금액과 정확히 맞는 대사되지 않은 항목을 둘 이상 고르세요.",
+      "<strong>선택한 거래 대사</strong>를 고르고 확인하세요. 줄은 <strong>대사된 줄</strong>로 옮겨집니다."
+    ],
+    "after": [
+      "맞는 것이 없으면 <strong>거래 열기</strong>를 고르고 먼저 항목을 기록하세요. 대사를 되돌리려면 줄을 열고 <strong>대사 제거</strong>를 고르세요. 마감된 명세서에서는 먼저 다시 열어야 합니다."
+    ]
+  },
+  "close": {
+    "title": "명세서 마감하기",
+    "steps": [
+      "<strong>명세서</strong> 탭을 열고 명세서를 고르세요. <strong>장부 잔액</strong>, <strong>차액</strong>, 아직 대사되지 않은 항목이 표시됩니다.",
+      "남은 항목은 <strong>대사되지 않은 줄 검토</strong>로 처리하세요.",
+      "종료일까지 모든 줄과 모든 거래가 대사되고 차액이 0이면 <strong>명세서 마감</strong>을 고르세요. 상태가 <strong>열림</strong>에서 <strong>닫힘</strong>으로 바뀝니다."
+    ],
+    "after": [
+      "종료일이나 마감 잔액이 틀렸다면 <strong>명세서 정보 수정</strong>을 고르고 <strong>사유</strong>를 적으세요. <strong>원본 CSV 내려받기</strong>를 고르면 가져온 파일을 받을 수 있습니다."
+    ]
+  },
+  "reopen": {
+    "title": "마감된 명세서 다시 열기",
+    "steps": [
+      "계정의 가장 최근 마감 명세서를 여세요. 그 뒤의 명세서가 있으면 먼저 다시 여세요.",
+      "<strong>명세서 다시 열기</strong>를 고르고 <strong>사유</strong>를 입력한 다음 확인하세요. 이제 그 기간의 대사와 항목을 바꿀 수 있습니다.",
+      "장부가 맞으면 명세서를 다시 마감하세요."
+    ],
+    "after": [
+      "<strong>명세서 기록</strong>에 무엇이 바뀌었는지 남습니다."
+    ]
+  },
+  "history": {
+    "title": "누가 대사를 바꿨는지 보기",
+    "steps": [
+      "명세서 줄을 여세요.",
+      "<strong>대사 기록</strong>을 여세요. 각 변경마다 <strong>변경 전</strong>과 <strong>변경 후</strong>, 사용자 ID, 시각을 보여 줍니다.",
+      "<strong>거래 보기</strong>를 고르면 항목이 열립니다."
+    ]
+  },
+  "words": {
+    "title": "용어 뜻",
+    "terms": [
+      {
+        "term": "명세서 줄",
+        "meaning": "은행 파일의 한 행입니다."
+      },
+      {
+        "term": "대사됨",
+        "meaning": "이 줄은 하나 이상의 현금출납장 항목과 연결되어 있습니다."
+      },
+      {
+        "term": "장부 잔액",
+        "meaning": "명세서 종료일에 현금출납장이 보여 주는 잔액입니다."
+      },
+      {
+        "term": "차액",
+        "meaning": "은행 마감 잔액과 장부 잔액 사이의 차이입니다."
+      },
+      {
+        "term": "닫힘",
+        "meaning": "기간이 끝났습니다. 명세서를 다시 열기 전까지 대사는 잠겨 있습니다."
+      }
+    ]
+  },
+  "good": {
+    "title": "알아 두면 좋은 내용",
+    "items": [
+      "프로그램이나 에이전트가 대사 또는 명세서를 바꾸려고 하면 사람이 승인합니다. <financeAgents>Xero, 에이전트, 승인</financeAgents>을 참고하세요."
+    ]
+  }
+}

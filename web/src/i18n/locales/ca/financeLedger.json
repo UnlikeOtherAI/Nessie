@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "El llibre major conté els llibres de l’equip: el pla comptable, els assentaments registrats en ell i els períodes que has tancat. Els informes mostren la teva caixa i la teva posició comptable, i a final de mes pots descarregar un paquet de registres per al teu comptable.",
+      "Els apunts de caixa, les factures i les factures de proveïdors només arriben als estats comptables després de contabilitzar-los al llibre major."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Configuració del llibre major</strong>, per configurar els llibres i els comptes.",
+      "<strong>Finances</strong> › <strong>Llibre major</strong>, amb <strong>Pla comptable</strong>, <strong>Assentaments i activitat</strong>, <strong>Revisió de fonts</strong> i <strong>Tancament del període</strong>.",
+      "<strong>Finances</strong> › <strong>Informes</strong>, amb <strong>Informes de caixa</strong> i <strong>Estats comptables</strong>. La visió general de Finances també té un botó <strong>Informes</strong>.",
+      "<strong>Finances</strong> › <strong>Tancament de mes</strong>.",
+      "<strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Informes</strong>, per a la moneda d’informes i els tipus de canvi."
+    ],
+    "after": [
+      "Les aplicacions de Nessie per a iPhone, iPad i Android tenen les seves pròpies pantalles de llibre major, d’estats i de tancament de mes."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Accepta les condicions de Finances i comprova el teu accés a <finance>Finances: comença aquí</finance>. El que pots veure i fer al llibre major depèn del teu accés a Finances a l’equip seleccionat.",
+      "Registra primer els diners: consulta el <financeCash>llibre de caixa</financeCash>, la <financeInvoicing>facturació</financeInvoicing> i els <financeSuppliers>proveïdors i factures</financeSuppliers>."
+    ]
+  },
+  "setup": {
+    "title": "Configura els llibres",
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Configuració del llibre major</strong>.",
+      "Tria la <strong>Moneda del llibre</strong> i la <strong>Primera data comptable</strong>, i després tria <strong>Configura els llibres</strong>. No les pots canviar després.",
+      "Afegeix els teus comptes i després contabilitza els saldos d’obertura amb data de la primera data comptable."
+    ]
+  },
+  "accounts": {
+    "title": "Construeix el pla comptable",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Llibre major</strong> › <strong>Pla comptable</strong> i tria <strong>Afegeix compte</strong>.",
+      "Introdueix el <strong>Codi del compte</strong> i el <strong>Nom del compte</strong>, i tria el <strong>Tipus de compte</strong>: <strong>Actiu</strong>, <strong>Passiu</strong>, <strong>Patrimoni</strong>, <strong>Ingrés</strong> o <strong>Despesa</strong>.",
+      "Tria la fila d’un compte per veure els assentaments que l’usen."
+    ]
+  },
+  "journals": {
+    "title": "Contabilitza i anul·la assentaments",
+    "steps": [
+      "Obre <strong>Llibre major</strong> › <strong>Assentaments i activitat</strong> i tria <strong>Nou assentament</strong>. Necessites com a mínim dos comptes.",
+      "Tria el <strong>Tipus d’assentament</strong>: <strong>Saldos d’obertura</strong>, <strong>Assentament manual</strong>, <strong>Meritació</strong> o <strong>Ajust</strong>. Els saldos d’obertura han de tenir la data de la primera data comptable.",
+      "Introdueix la <strong>Data comptable</strong> i una descripció, i després omple cada línia amb un compte, un dèbit o un crèdit i un import. Usa <strong>Afegeix línia</strong> per afegir-ne més. Els totals de dèbit i crèdit han de coincidir.",
+      "Tria <strong>Contabilitza l’assentament</strong>."
+    ],
+    "after": [
+      "Per corregir un assentament contabilitzat, obre’l i tria <strong>Revoca l’assentament</strong>. Indica una data d’un període obert i el motiu. La revocació contabilitza cada línia en el costat contrari i l’original es manté a l’historial."
+    ]
+  },
+  "sources": {
+    "title": "Contabilitza al llibre major els registres desats",
+    "text": [
+      "La revisió de fonts enumera els registres de Finances que has desat: <strong>Transacció de caixa</strong>, <strong>Factura o nota de crèdit emesa</strong>, <strong>Pagament de client</strong>, <strong>Reemborsament a client</strong>, <strong>Factura de proveïdor</strong> i <strong>Ajust de factura de proveïdor</strong>. Canvia el <strong>Tipus de registre</strong> als filtres per veure cada tipus."
+    ],
+    "steps": [
+      "Obre <strong>Llibre major</strong> › <strong>Revisió de fonts</strong>.",
+      "En un registre marcat com a <strong>Pendent de revisió</strong>, tria <strong>Revisa per contabilitzar</strong>.",
+      "Comprova la descripció, tria un compte i un costat per a cada línia, i fes que els dèbits i els crèdits coincideixin amb l’import del registre.",
+      "Tria <strong>Contabilitza l’assentament</strong>."
+    ],
+    "after": [
+      "Un registre en una altra moneda mostra <strong>Necessita un tipus exacte</strong> fins que desis un tipus de canvi per a la seva data a <strong>Configuració de finances</strong> › <strong>Informes</strong>.",
+      "Per a una transacció de caixa, un pagament de client o un reemborsament, Nessie pot oferir registres coincidents. Si dos registres descriuen els mateixos diners, tria la coincidència a <strong>Mateix pagament o reemborsament</strong> perquè es contabilitzi una sola vegada. Per contabilitzar el registre per separat, tria <strong>Contabilitza aquest registre sol</strong> i indica un motiu.",
+      "Si la data del registre és en un període tancat, indica una data comptable d’un període obert i el <strong>Motiu de l’ajust</strong>. L’assentament conserva la data i el motiu originals.",
+      "Els canvis al llibre major que proposi un agent o un programa connectat esperen sota <strong>Aprovacions del llibre major</strong>. Consulta <financeAgents>Xero, l’agent CFO i les aprovacions de finances</financeAgents>."
+    ]
+  },
+  "close": {
+    "title": "Tanca un període comptable",
+    "text": [
+      "Tancar bloqueja la data que triïs i totes les dates anteriors, de manera permanent. Revisa abans els informes i els registres sense contabilitzar."
+    ],
+    "steps": [
+      "Obre <strong>Llibre major</strong> › <strong>Tancament del període</strong>.",
+      "Introdueix <strong>Tanca fins a (inclosa)</strong>. Nessie mostra quants registres d’origen encara no estan contabilitzats fins a aquesta data.",
+      "Tria <strong>Revisió de fonts</strong> per revisar-los. Si n’hi ha que encara no estan contabilitzats i tanques igualment, marca <strong>He revisat els registres d’origen sense contabilitzar per a aquest tancament.</strong>",
+      "Introdueix el motiu i tria <strong>Tanca el període</strong>."
+    ],
+    "after": [
+      "Si més endavant trobes un registre, contabilitza’l amb una data d’un període obert, com a ajust."
+    ]
+  },
+  "cashReports": {
+    "title": "Revisa els saldos de caixa i el flux de caixa",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Informes</strong> › <strong>Informes de caixa</strong>.",
+      "Als filtres, indica <strong>De</strong> i <strong>Fins a</strong>, tria una moneda d’informes si vols totals convertits i tria <strong>Aplica el període</strong>.",
+      "Comprova els saldos fins a la data final, incloent-hi els comptes arxivats.",
+      "Tria una moneda a <strong>Flux de caixa</strong> per filtrar els <strong>Assentaments d’origen</strong>, i després obre un assentament per veure’n el registre."
+    ],
+    "after": [
+      "El <strong>Flux de caixa</strong> mostra els ingressos, els pagaments i el moviment net en cada moneda original. Les transferències apareixen als assentaments d’origen i no entren als totals del flux de caixa. Les correccions compten a la data de la correcció.",
+      "Els totals convertits usen el tipus de canvi desat per a la data de comptabilització de cada assentament i indiquen quants assentaments s’han deixat fora. El botó <strong>Preferències</strong> al costat d’aquest missatge obre <strong>Configuració de finances</strong> › <strong>Informes</strong>, on pots afegir els tipus que falten."
+    ]
+  },
+  "statements": {
+    "title": "Llegeix els estats comptables",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Informes</strong> › <strong>Estats comptables</strong> i indica el període als filtres.",
+      "Tria <strong>Balanç de comprovació</strong>, <strong>Pèrdues i guanys</strong> o <strong>Balanç de situació</strong>.",
+      "Obre una fila de compte per veure’n les contabilitzacions, i després obre una contabilització per veure el seu assentament. Tria <strong>Torna als estats</strong> per tornar-hi.",
+      "Tria <strong>Mantén aquesta versió a l’enllaç</strong> per fixar les dates i la posició de l’assentament, perquè les contabilitzacions posteriors no canviïn les xifres d’aquell enllaç.",
+      "Descarrega la versió en pantalla en format <strong>CSV</strong> o <strong>JSON</strong>."
+    ],
+    "after": [
+      "Els estats només inclouen assentaments contabilitzats, fins a la posició d’assentament que es mostra. <strong>Revisa els registres d’origen</strong> et porta als registres de les mateixes dates."
+    ]
+  },
+  "monthEnd": {
+    "title": "Tanca el mes i envia els registres al teu comptable",
+    "steps": [
+      "Obre <strong>Finances</strong> › <strong>Tancament de mes</strong> i tria el <strong>Mes</strong>. Inicialment està seleccionat l’últim mes.",
+      "Revisa les comprovacions: <strong>Justificants pendents d’entrada</strong>, <strong>Línies bancàries sense conciliar</strong> i <strong>Fonts sense contabilitzar fins al final del mes</strong>. Tria una fila per obrir el que queda pendent.",
+      "Tria <strong>Tancament del període</strong> si vols bloquejar el mes al llibre major.",
+      "Per incloure un justificant de presentació o una altra prova, adjunta’l a un tiquet d’aquest equip, tria <strong>Enllaça la prova de presentació des d’un tiquet</strong> i selecciona el fitxer.",
+      "Si apareix una opció de país a <strong>Paquet per a</strong>, tria un país o <strong>Revisió interna</strong>. Els paquets per país cobreixen mesos del 2026.",
+      "Si pots exportar la nòmina, marca <strong>Inclou la nòmina finalitzada</strong> perquè quedi al mateix ZIP.",
+      "Tria <strong>Descarrega el ZIP mensual</strong>."
+    ],
+    "after": [
+      "Obre <code>manifest.json</code> dins del ZIP abans de compartir-lo. Enumera què s’hi ha inclòs i els buits coneguts, com ara valors que falten o fitxers originals. Un paquet gran arriba en fitxers numerats amb un índex: guarda’ls en una mateixa carpeta i obre el fitxer .001 amb 7-Zip.",
+      "El paquet conté papers de treball dels registres d’aquest equip. El teu comptable presenta per separat les declaracions que calguin, i Nessie no presenta res. El personal de nòmina autoritzat també pot descarregar pel seu compte els papers de treball de nòmina: consulta <financePayroll>Nòmina</financePayroll>."
+    ]
+  },
+  "export": {
+    "title": "Congela una exportació de caixa per al teu comptable",
+    "steps": [
+      "A <strong>Finances</strong> › <strong>Informes</strong> › <strong>Informes de caixa</strong>, aplica el període.",
+      "Sota <strong>Exportació per al comptable</strong>, tria <strong>Congela l’exportació</strong>.",
+      "Tria <strong>CSV</strong> o <strong>JSON</strong> al costat de l’hora desada. Per descarregar més tard les mateixes dades, aplica el mateix període i usa l’exportació desada."
+    ],
+    "after": [
+      "Una exportació congelada manté els saldos d’obertura i de tancament, els assentaments de caixa, els tipus de canvi, els detalls de l’extracte bancari i els enllaços als originals. Els cobraments i les factures de proveïdors fins a la data final s’hi inclouen quan els pots llegir, i el fitxer enumera qualsevol secció que n’hagi quedat fora. Per descarregar una exportació que conté cobraments, necessites accés a ells.",
+      "Un equip que ha registrat cobraments pot congelar una exportació abans d’afegir un compte de caixa, si pots veure i crear registres de caixa i llegir els cobraments."
+    ]
+  },
+  "reporting": {
+    "title": "Definir preferències d’informes i tipus de canvi",
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Informes</strong>.",
+      "Tria la <strong>Moneda d’informes</strong>, la <strong>Zona horària dels informes</strong> i el mes i el dia en què comença el teu any financer, i després tria <strong>Desa les preferències d’informes</strong>.",
+      "Per desar un tipus de canvi, tria <strong>Afegeix un tipus de canvi</strong>. Introdueix les dues monedes, la data del tipus, el tipus i la seva font, i després tria <strong>Desa el tipus de canvi</strong>.",
+      "Per substituir un tipus desat, obre’l i tria <strong>Corregeix el tipus</strong>. Les versions anteriors es mantenen a l’historial.",
+      "Usa <strong>Previsualitza la conversió</strong> per comprovar un parell de monedes, una data i un import."
+    ],
+    "after": [
+      "Nessie només converteix quan un tipus desat coincideix amb la direcció i la data exacta. L’import i la moneda originals es mantenen tal com es van registrar. Un any financer no pot començar el 29 de febrer."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Als llibres",
+        "meaning": "El registre té un assentament al llibre major."
+      },
+      {
+        "term": "Pendent de revisió",
+        "meaning": "El registre està desat i espera que el contabilitzis."
+      },
+      {
+        "term": "Necessita un tipus exacte",
+        "meaning": "Cap tipus de canvi desat coincideix amb la moneda i la data del registre."
+      },
+      {
+        "term": "Abans de la data d’obertura",
+        "meaning": "El registre té una data anterior a la teva primera data comptable."
+      },
+      {
+        "term": "En un període tancat",
+        "meaning": "La data del registre està bloquejada, així que es contabilitza com a ajust."
+      },
+      {
+        "term": "Contabilitzat després d’aquest informe",
+        "meaning": "L’assentament es va contabilitzar després de la versió de l’informe que estàs llegint."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Els llibres pertanyen a l’equip seleccionat. Res no es comparteix amb un altre equip.",
+      "Els informes de caixa es construeixen a partir dels assentaments de caixa, i els estats comptables a partir dels assentaments contabilitzats, de manera que les seves xifres poden diferir.",
+      "Els informes de caixa no són un estat del benefici legal ni de l’impost que es deu."
+    ]
+  }
+}

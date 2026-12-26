@@ -1,0 +1,66 @@
+{
+  "goal": {
+    "title": "Det här gör du",
+    "text": [
+      "Du skickar ett e-postmeddelande till en kort lista med kontakter, kontrollerar vem som får det innan det går iväg, och ser vad som skickades. Exemplet är kaféet Juniper Café som meddelar tre stamgäster att de har stängt på måndag."
+    ],
+    "items": [
+      "En e-postkanal i ditt valda team som kan skicka. För att skapa en, <share>dela en e-postadress med ditt team</share> eller <email>anslut en</email>.",
+      "För att skapa och skicka en batch behöver du hantera den kanalen, eller vara organisationsägare eller administratör.",
+      "Kundposter som är inställda för ditt team, vilket sker automatiskt. Se <crm>Kontakter och CRM</crm> om en sida säger något annat.",
+      "Tre e-postadresser som du kan öppna, så att du kan se meddelandet komma fram."
+    ]
+  },
+  "contacts": {
+    "title": "1. Lägg till kontakterna i en lista",
+    "steps": [
+      "Öppna <strong>Clients</strong>, tryck på <strong>+</strong> bredvid <strong>Kontakter</strong> och välj <strong>Lägg till kontakter</strong>. Under <strong>Hur</strong> väljer du <strong>Klistra in text</strong>.",
+      "I <strong>Text med personer i</strong> skriver du tre rader, var och en med ett namn och en av dina adresser: <strong>Sam Hill</strong>, <strong>Priya Nair</strong> och <strong>Tom Reed</strong>. Tryck på <strong>Hitta kontakter</strong>. Nessie visar personerna den läste, med en bock bredvid var och en.",
+      "Under <strong>Lägg till i lista</strong> väljer du <strong>Ny lista…</strong> och skriver <strong>Café-stamgästerna</strong> under <strong>Listnamn</strong>. Tryck på <strong>Lägg till 3 i Café-stamgästerna</strong> och sedan på <strong>Klar</strong>."
+    ],
+    "after": [
+      "Listan visas under <strong>Kontakter</strong>. Att lägga till personer skickar inget meddelande till dem."
+    ]
+  },
+  "write": {
+    "title": "2. Skriv meddelandet",
+    "text": [
+      "En stängning är något folk behöver veta, så den här batchen använder syftet <strong>Service</strong>. Använd <strong>Marknadsföring</strong> för erbjudanden och nyheter; det når bara personer vars samtycke till marknadsföring är bekräftat."
+    ],
+    "steps": [
+      "Öppna <strong>Clients</strong> › <strong>Utskick</strong> › <strong>Batcher</strong> och tryck på <strong>Ny batch</strong>.",
+      "Skriv <strong>Måndagsstängning</strong> under <strong>Namn</strong>, välj din e-postkanal under <strong>Skicka från</strong>, välj <strong>Café-stamgästerna</strong> under <strong>Till</strong> och sätt <strong>Syfte</strong> till <strong>Service</strong>.",
+      "Låt <strong>Mall</strong> stå på <strong>Skriv mitt eget meddelande</strong>. Skriv <strong>Stängt på måndag</strong> som <strong>Ämne</strong> och skriv i meddelandet <code>Hi {{first_name}}, Juniper Café is closed on Monday for repairs. We open again on Tuesday.</code>",
+      "Tryck på <strong>Skapa utkast</strong>. Batchsidan öppnas och sparar dina ändringar allteftersom du gör dem."
+    ]
+  },
+  "send": {
+    "title": "3. Granska och skicka",
+    "steps": [
+      "Tryck på <strong>Granska…</strong>. Nessie läser listan och visar sedan vem som får meddelandet, vem som inte gör det och varför, ett exempel med ett riktigt förnamn i, och den beräknade kostnaden.",
+      "Läs exemplet och tryck sedan på <strong>Skicka till 3 personer</strong>. Ett skickat meddelande går inte att ta tillbaka."
+    ],
+    "after": [
+      "Meddelandena går ut några per minut, och du kan lämna sidan."
+    ]
+  },
+  "check": {
+    "title": "Kontrollera att det fungerade",
+    "text": [
+      "Batchsidan räknar vad som skickats, och <strong>Mottagare</strong> visar varje person med vad som hände. När alla tre säger <strong>Skickade</strong>, titta i dina tre inkorgar. Skickat betyder att meddelandet lämnades till din e-postleverantör; e-post bekräftar inte att det levererats."
+    ],
+    "items": [
+      "<strong>Din kanal finns inte under Skicka från.</strong> Den kan inte skicka än, eller så kan du inte svara på den. <channel>Anslut en e-postadress</channel> förklarar hur en teamadress börjar skicka.",
+      "<strong>Någon står Inte skickat.</strong> Skälet står bredvid deras namn, till exempel att det saknas ett nummer eller en adress, eller att de fick en annan batch under de senaste 24 timmarna. <follow>Följ en batch medan den skickas</follow> har mer."
+    ]
+  },
+  "next": {
+    "title": "Vad händer sedan",
+    "items": [
+      "<templates>Behåll formuleringar i mallar</templates>",
+      "<outbox>Kontrollera meddelanden som en agent förberett, ett i taget</outbox>",
+      "<inbox>Svara på svaren i Clients-inkorgen</inbox>",
+      "<newsletter>Skicka ditt första nyhetsbrev</newsletter>"
+    ]
+  }
+}

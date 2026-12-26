@@ -1,0 +1,80 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți decide cât costă AI-ul la Juniper Studio, un studio de design inventat. La final, cele mai scumpe două niveluri de model sunt deschise doar administratorilor, un agent rulează pe un nivel ales de dumneavoastră, știți ce limitează cheltuielile și unde să citiți ce s-a folosit.",
+      "Nessie nu are un buget care să oprească lucrul la o sumă stabilită de dumneavoastră. Creditele se plătesc în avans, iar lucrul care are nevoie de ele se oprește când se termină."
+    ],
+    "items": [
+      "Sunteți proprietarul organizației sau unul dintre administratorii ei și vă ocupați de facturarea ei. Vedeți <whoBills>Cine poate vedea facturarea</whoBills>.",
+      "Facturarea este configurată pentru organizație. Vedeți <setUp>Configurați facturarea</setUp>.",
+      "Un agent pe care să încercați un nivel. Vedeți <firstAgent>Creați primul agent și dați-i o sarcină</firstAgent>."
+    ]
+  },
+  "prices": {
+    "title": "1. Comparați ce costă nivelurile",
+    "steps": [
+      "În bara din stânga alegeți <strong>Admin</strong>, apoi <strong>Modele AI</strong>. Găsiți <strong>Levels people choose from</strong>, care listează nivelurile de la <strong>Low</strong> la <strong>Ultra</strong>.",
+      "Citiți rândul de la fiecare nivel care arată câte răspunsuri sau sarcini mai lungi cumpără un număr de credite. Un nivel mai înalt cumpără mai puține."
+    ],
+    "after": [
+      "Cifrele sunt estimări după prețurile actuale ale modelelor, nu o ofertă. Un nivel care arată <strong>Nu este oferit aici.</strong> nu poate fi ales, și îl puteți ignora mai jos."
+    ]
+  },
+  "limit": {
+    "title": "2. Lăsați nivelurile scumpe doar pentru administratori",
+    "steps": [
+      "La capătul rândului <strong>Max</strong>, sub <strong>Organizație</strong>, alegeți <strong>Doar administratorii</strong>.",
+      "Faceți același lucru pe rândul <strong>Ultra</strong>. Fiecare modificare se salvează în momentul în care o alegeți."
+    ],
+    "after": [
+      "Acum doar administratorii pot alege <strong>Max</strong> sau <strong>Ultra</strong> pentru un agent. Cei care puteau vorbi cu un agent înainte pot și acum."
+    ]
+  },
+  "agent": {
+    "title": "3. Alegeți un nivel pentru un agent",
+    "steps": [
+      "Alegeți <strong>Admin</strong>, apoi <strong>Agenți</strong>, și apăsați pe agentul dumneavoastră. Se deschide la fila <strong>Despre</strong>.",
+      "La <strong>Model</strong>, alegeți <strong>Medie</strong>, care se potrivește majorității lucrărilor. Alegerea se salvează, iar agentul o folosește de la următoarea rulare."
+    ]
+  },
+  "ceiling": {
+    "title": "4. Stabiliți ce limitează cheltuielile",
+    "steps": [
+      "Alegeți <strong>Admin</strong>, apoi <strong>Usage + Billing</strong>. Se deschide <strong>Credite și facturare</strong>. Citiți <strong>Soldul creditului</strong>: aceasta este suma pe care o pot folosi lucrările înainte să se oprească.",
+      "Citiți rândul de sub <strong>Buy credits</strong> și <strong>Automatic top-up</strong>, care spune dacă încărcarea automată este pornită. Lăsați-o oprită, ca nimic să nu adauge credite fără dumneavoastră."
+    ],
+    "after": [
+      "Dacă pornți mai târziu încărcarea automată, fiecare opțiune pe care o puteți alege arată suma maximă pe care o adaugă într-o lună."
+    ]
+  },
+  "usage": {
+    "title": "5. Aflați ce s-a folosit",
+    "steps": [
+      "La <strong>Credite și facturare</strong>, citiți <strong>Costuri până acum</strong> pentru costurile acestei perioade.",
+      "Apăsați <strong>View billing cycles</strong>, apoi <strong>Vizualizați ciclul</strong> la o lună. <strong>Costuri de utilizare</strong> listează ce a consumat credite."
+    ],
+    "after": [
+      "O organizație nouă poate să nu aibă încă niciun ciclu. Pagina scrie atunci <strong>Nu există încă cicluri de facturare.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "La <strong>Modele AI</strong>, rândurile <strong>Max</strong> și <strong>Ultra</strong> arată <strong>Doar administratorii</strong>, iar <strong>Model</strong> al agentului dumneavoastră arată <strong>Medie</strong>."
+    ],
+    "items": [
+      "Nu puteți schimba cine poate alege un nivel: doar proprietarii și administratorii organizației pot seta coloana <strong>Organizație</strong>. Vedeți <access>Cine poate alege un nivel</access>.",
+      "<strong>Buy credits</strong> și <strong>Automatic top-up</strong> nu pot fi apăsate, sau pagina nu vi se arată: întrebați persoana care se ocupă de facturare. Vedeți <whoBills>Cine poate vedea facturarea</whoBills>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<budgets>Bugetele de credite</budgets> explică ce arată un buget mai vechi și de ce nu oprește lucrul.",
+      "<topUp>Cumpărați credite sau configurați încărcarea automată</topUp>.",
+      "<levels>Nivelurile de model</levels> și <thinking>Gândirea</thinking> explică ce schimbă fiecare alegere.",
+      "<ownModel>Rulați un agent pe un model de pe propriul calculator</ownModel>, care nu folosește creditele organizației dumneavoastră."
+    ]
+  }
+}

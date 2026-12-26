@@ -1,0 +1,64 @@
+{
+  "goal": {
+    "title": "Det skal du gøre",
+    "text": [
+      "Du skal køre en lille model på din egen Mac eller Windows-pc med Ollama, vælge den til én privat agent og kontrollere, at din computer skrev svaret. Nessie sender stadig anmodningen, så det, agenten skal læse for at svare, sendes til din computer."
+    ],
+    "items": [
+      "En computer, der allerede er forbundet til dit team med Nessie Computer, og er tændt. Se <firstComputer>Forbind en Nessie Computer</firstComputer>.",
+      "Nok ledig diskplads og hukommelse til modellen. Eksemplet, <code>qwen3:8b</code>, er en download på cirka 5 GB.",
+      "En privat agent, du selv har. Denne vejledning kalder den <strong>Café-hjælper</strong>. For at oprette en, se <firstAgent>Opret din første agent</firstAgent>.",
+      "AI på folks egne computere er tilladt i din organisation. En organisationsejer eller administrator slår det til én gang: se <allow>Tillad AI på folks egne computere</allow>."
+    ]
+  },
+  "install": {
+    "title": "1. Få modellen til at køre",
+    "steps": [
+      "Installer Ollama på din forbundne computer fra <ollama>Ollamas downloadside</ollama>, og åbn den. Ollama kører derefter i baggrunden.",
+      "Åbn Terminal på en Mac eller PowerShell på Windows, skriv <code>ollama pull qwen3:8b</code> og tryk på Enter. Modellen downloades, og kommandoen melder succes, når den er færdig."
+    ]
+  },
+  "offer": {
+    "title": "2. Kontrollér, at Nessie Computer ser den",
+    "steps": [
+      "Åbn Nessie Computer, vælg dit team øverst, og åbn fanen <strong>AI</strong>.",
+      "Under <strong>Modelservere</strong> skal du lede efter <strong>Ollama</strong>. Den viser <strong>Online</strong>, adressen på denne computer og <code>qwen3:8b</code>. Du behøver ikke tilføje den: Nessie Computer finder Ollama på dens sædvanlige port."
+    ],
+    "after": [
+      "Hvis modellen mangler, tryk på <strong>Tjek forbindelser</strong>."
+    ]
+  },
+  "choose": {
+    "title": "3. Vælg den til én agent",
+    "steps": [
+      "Åbn i Nessie <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Mine</strong> og vælg <strong>Café-hjælper</strong>. Agentens side åbner på fanen <strong>Om</strong>.",
+      "Under <strong>Model</strong> åbner du modelfeltet og skriver <code>qwen3</code>. Modellen vises under <strong>Dine computere</strong>.",
+      "Vælg den. Valget gemmes med det samme, og kun denne agent ændres."
+    ]
+  },
+  "talk": {
+    "title": "4. Tal med agenten",
+    "steps": [
+      "Tryk på <strong>Åbn samtale</strong> på agentens side. En grøn prik ved siden af agentens navn øverst siger <strong>Lokal model online</strong>, når du peger på den.",
+      "Skriv »Skriv en kort tavlelinje for dagens gulerodskage, £3 pr. skive.« og send den. Agenten svarer. Det første svar kan tage længere tid, mens modellen indlæses."
+    ]
+  },
+  "check": {
+    "title": "Tjek, at det virkede",
+    "text": [
+      "Lige efter svaret skriver du <code>ollama ps</code> i samme terminalvindue. Den lister <code>qwen3:8b</code> som indlæst, fordi din computer lige har kørt den. En agent, der er sat til en model på din computer, falder aldrig tilbage til en cloud-model, så svaret kom derfra."
+    ],
+    "items": [
+      "Modellen står ikke under <strong>Dine computere</strong>. Kontrollér, at computeren er tændt med Nessie Computer og Ollama åben, og at AI på folks egne computere er tilladt. Tryk derefter på <strong>Tjek forbindelser</strong> på fanen <strong>AI</strong> og genindlæs agentens side.",
+      "Intet svar kommer, og prikken ved siden af agentens navn bliver rød, med <strong>Lokal model offline</strong>, når du peger på den. Åbn Ollama og Nessie Computer på den computer, og se <words>Hvad ordene betyder</words>."
+    ]
+  },
+  "next": {
+    "title": "Hvad er det næste",
+    "items": [
+      "<share>Lad dit team bruge modellen</share>.",
+      "<server>Forbind en anden modelserver</server>.",
+      "<models>Sammenlign modeller og hold øje med omkostningerne</models>."
+    ]
+  }
+}

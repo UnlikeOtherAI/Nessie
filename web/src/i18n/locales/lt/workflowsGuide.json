@@ -1,0 +1,189 @@
+{
+  "purpose": {
+    "title": "Kam skirtos darbo eigos",
+    "text": [
+      "Darbo eiga — tai fiksuota žingsnių seka, kurią Nessie vykdo tokia tvarka, kokia ją nubraižėte: atsisiųsti puslapį, patikrinti, ar jis pasikeitė, paprašyti agento jį pažiūrėti, paskelbti žinutę. Naudokite ją, kai tas pats darbas turi vykti kiekvieną kartą vienodai.",
+      "Jei norite, kad vienas agentas atliktų darbą pagal laikmatį ar po įvykio, pakanka <automations>trigerio</automations>."
+    ]
+  },
+  "where": {
+    "title": "Kur juos rasti",
+    "items": [
+      "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Darbo eigos</strong> rodo darbo eigas. <strong>Nauja darbo eiga</strong> atidaro projektavimo įrankį.",
+      "Sąraše atidarykite darbo eigą, kad pamatytumėte jos žingsnius ir diegimus, tada atidarykite diegimą, kad pamatytumėte jo trigerius ir vykdymus.",
+      "<strong>Kas nepavyko?</strong> sąrašo viršuje rodo nepavykusius vykdymus iš kiekvieno jums matomo diegimo.",
+      "Programinei įrangai pristatyti yra antras projektavimo įrankis, skiltyje <strong>Dev</strong> → <strong>Darbas</strong> → <strong>Darbo eigos</strong>, su <strong>Paskelbti</strong> ir užduočių priklausomybėmis. Žr. <factory>Programinės įrangos gamykla</factory>. Šis puslapis aprašo darbo eigas skiltyje Automatizavimas.",
+      "Telefono ir planšetės programose yra tas pats Darbo eigų skirtukas su <strong>Nauja darbo eiga</strong>, <strong>Importuoti</strong> ir projektavimo įrankiu."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Organizacijos savininkas ar administratorius kuria, keičia, diegia ir ištrina darbo eigas bei prideda joms trigerius. Kiti nariai gali atverti nepavykusius vykdymus, prie kurių turi prieigą.",
+      "Agento žingsniui reikia agento ir kanalo, kuriame jis dirbtų. Žr. <agents>Agentai</agents>."
+    ]
+  },
+  "draw": {
+    "title": "Nubraižyti darbo eigą",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Darbo eigos</strong> ir pasirinkite <strong>Nauja darbo eiga</strong>.",
+      "Suteikite jai pavadinimą viršutiniame lauke.",
+      "Pridėkite pirmą žingsnį iš plytelių kairėje drobės pusėje arba dešiniuoju pelės klavišu spustelėkite drobę. Jutiklinio ekrano atveju palaikykite pirštą. Darbo eiga paprastai prasideda trigerio žingsniu.",
+      "Kitą žingsnį pridėkite mygtuku <strong>+</strong> prie ankstesnio žingsnio išvesties. Naujas žingsnis įdedamas po jo ir sujungiamas.",
+      "Pasirinkite žingsnį, kad atvertumėte <strong>Žingsnio nustatymai</strong>. Suteikite jam <strong>Pavadinimą</strong> ir užpildykite jo tipo laukus.",
+      "Pasirinkite <strong>Sukurti darbo eigą</strong>. Nuo tada darbo eiga išsisaugo pati, kai ją keičiate."
+    ],
+    "items": [
+      "<strong>Ryšiai:</strong> vilkite nuo žingsnio išvesties iki kito žingsnio. Kiekvienas žingsnis turi būti vienos grandinės dalis. Žingsnis turi vieną išeinantį ryšį, išskyrus klasifikatorių, kuris turi po vieną kiekvienam rezultatui. Šakos negali vėl susijungti, o grandinė negali ciklinti.",
+      "<strong>Judėjimas:</strong> <strong>Pasirinkti (V)</strong> vilkia žingsnius, o <strong>Judėti aplink (H)</strong> vilkia drobę. <strong>Rodyti visus žingsnius</strong> išdėsto visą darbo eigą ekrane.",
+      "<strong>Žingsnio šalinimas:</strong> pasirinkite jį ir pasirinkite <strong>Pašalinti žingsnį</strong> arba paspauskite Delete. Nessie pirma klausia, nes atšaukti nebegalima.",
+      "<strong>Telefono programose:</strong> vilkite žingsnį, kad jį perkeltumėte. Norėdami sujungti du žingsnius, palieskite pirmojo išvestį ir sąraše pasirinkite kitą."
+    ],
+    "after": [
+      "Jei kažkas kitas išsaugo tą pačią darbo eigą, kol redaguojate, antraštėje rodoma <strong>Kažkas kitas išsaugojo šią darbo eigą — jūsų drobė išlaikyta</strong>. Pasirinkite <strong>Palikti mano</strong>, kad išsaugotumėte savo, arba <strong>Imti jų</strong>, kad įkeltumėte jų.",
+      "Taip pat galite paprašyti savo Asmeninio asistento parengti darbo eigos juodraštį, tada ją atidaryti čia."
+    ]
+  },
+  "kinds": {
+    "title": "Žingsnių tipai",
+    "terms": [
+      {
+        "term": "Paleidiklis",
+        "meaning": "Žymi, kur darbo eiga prasideda: įvykis, intervalas, rankinis, suplanuotas ar webhook. Pati nieko nepradeda. Į <triggers>diegimą</triggers> pridėkite tikrą tvarkaraštį, webhook ar įvykį."
+      },
+      {
+        "term": "Agento žingsnis",
+        "meaning": "Agentas atlieka darbo dalį. Pasirinkite agentą ir <strong>Kanalą</strong>, parašykite <strong>Instrukciją</strong> ir, jei norite, <strong>Temą (neprivaloma)</strong>, trumpą darbo pavadinimą. Tema nepradeda naujos temos: agentas atsako kanale."
+      },
+      {
+        "term": "Web Search ir Web Fetch",
+        "meaning": "Ieškoti internete pagal <strong>Paieškos užklausą</strong> arba perskaityti vieną puslapį pagal <strong>URL</strong>. Agentas čia nedalyvauja."
+      },
+      {
+        "term": "State Get, State Put ir Change Detect",
+        "meaning": "Išsaugo reikšmę tarp vykdymų pagal <strong>Būsenos raktą</strong>. State Get ją nuskaito, State Put įrašo, o Change Detect palygina <strong>Lyginamą reikšmę</strong> su tuo, kas buvo išsaugota paskutinį kartą."
+      },
+      {
+        "term": "Message Send",
+        "meaning": "Paskelbia fiksuotą žinutę be agento. Jos laukų dar nėra: po <strong>Išplėstinis JSON</strong> pridėkite <code>body</code> ir <code>channelId</code>. Kanalo id yra paskutinė jo adreso dalis."
+      },
+      {
+        "term": "Transformacija",
+        "meaning": "Pertvarko ankstesnio žingsnio rezultatą naudodamas JMESPath išraišką. Pirma paleiskite bandymą, ir skydelis parodys kiekvieną ankstesnį rezultatą, kad iš jo galėtumėte pasirinkti laukus."
+      },
+      {
+        "term": "Klasifikatorius",
+        "meaning": "Modeliui užduoda vieną klausimą ir pagal atsakymą nukreipia vykdymą keliu. Žr. <classify>Užduoti klausimą ir šakoti</classify>."
+      }
+    ],
+    "after": [
+      "Norėdami perduoti rezultatą iš vieno žingsnio į kitą, naudokite <strong>Naudoti ankstesnio žingsnio rezultatą</strong> arba į lauką įklijuokite žetoną, pavyzdžiui <code>steps.STEP.output.result</code>, dvigubuose riestiniuose skliaustuose. Nessie jį įrašo, kai vykdymas paleidžiamas.",
+      "Importuotose darbo eigose taip pat gali būti žingsnis <strong>Paleisti aplinką</strong>."
+    ]
+  },
+  "classify": {
+    "title": "Užduoti klausimą ir šakoti",
+    "steps": [
+      "Pridėkite žingsnį <strong>Klasifikatorius</strong> ir pasirinkite atsakymo tipą: <strong>Pasirinkti vieną variantą</strong>, <strong>Taip arba ne</strong> ar <strong>Balas</strong>.",
+      "Parašykite <strong>Klausimą</strong>. Palikite <strong>Ką skaito (neprivaloma)</strong> tuščią, kad jam būtų perduota vykdymo įvestis ir kiekvieno ankstesnio žingsnio rezultatas.",
+      "Pasirinkiniui <strong>Pasirinkti vieną variantą</strong> nurodykite nuo dviejų iki 16 rezultatų ir aprašykite, kada rinktis kiekvieną. Nustatykite <strong>Mažiausią patikimumą (%)</strong>, kad abejotini atsakymai eitų į <strong>Neaišku</strong>. Kai nustatyta 0, visada imamas geriausias spėjimas.",
+      "Pasirinkiniui <strong>Taip arba ne</strong> nustatykite <strong>Taip nuo (%)</strong> ir, jei padeda, aprašykite, kas laikoma taip ir ne.",
+      "Pasirinkiniui <strong>Balas</strong> aprašykite <strong>Skalę</strong> nuo dviejų iki dešimties lygių, mažiausias pirmas, tada padalinkite intervalą nuo 0 iki 100 į ne daugiau kaip aštuonis <strong>Intervalus</strong>.",
+      "Kiekvienam rezultatui pasirinkite <strong>Tęsti savo keliu</strong> arba <strong>Sustoti čia</strong>. Bent vienas turi tęstis.",
+      "Po kiekvieno rezultato pridėkite žingsnius su jo paties <strong>+</strong>."
+    ],
+    "after": [
+      "Vykdomi tik pasirinkto kelio žingsniai. Kiti pažymimi <strong>Praleista</strong>, o vykdymas tęsiasi."
+    ]
+  },
+  "test": {
+    "title": "Išbandyti darbo eigą",
+    "steps": [
+      "Projektavimo įrankyje pasirinkite <strong>Bandomasis vykdymas</strong>. Nessie išsaugo darbo eigą, įdiegia ją, jei dar neįdiegta, ir pradeda vykdymą.",
+      "Stebėkite žingsnius drobėje. Pasirinkite žingsnį, kad pamatytumėte jo <strong>Paskutinį bandomąjį vykdymą</strong>, su rezultatu, klaida ir rezultatu."
+    ],
+    "after": [
+      "Bandomasis vykdymas yra tikras vykdymas. Žinutės siunčiamos, agentai dirba ir išsaugotos reikšmės keičiasi. Jei tai svarbu, nukreipkite jį į bandymų kanalą."
+    ]
+  },
+  "install": {
+    "title": "Įdiegti ir paleisti",
+    "text": [
+      "Išsaugota darbo eiga pati nieko nedaro. Diegimas yra kopija, kuri gali vykti ir prie kurios prijungiami paleidikliai."
+    ],
+    "steps": [
+      "Sąraše atidarykite darbo eigą. Ji rodo <strong>Juodraštis</strong>, kol turi diegimą.",
+      "Pasirinkite <strong>Įdiegti</strong>.",
+      "Diegime pasirinkite <strong>Pradėti vykdymą</strong>.",
+      "Atidarykite vykdymą skiltyje <strong>Vykdymai</strong>, kad pamatytumėte <strong>Vykdymo įvestį</strong>, <strong>Vykdymo rezultatą</strong> ir ką kiekvienas žingsnis padarė."
+    ],
+    "after": [
+      "Diegimas gali būti <strong>Aktyvi</strong>, <strong>Pristabdyta</strong> arba <strong>Išjungta</strong>. Kol jis nėra aktyvus, jo vykdymai ir paleidikliai nepradedami."
+    ]
+  },
+  "triggers": {
+    "title": "Paleisti automatiškai",
+    "steps": [
+      "Atidarykite diegimą ir skiltyje <strong>Paleidikliai</strong> pasirinkite <strong>Pridėti paleidiklį</strong>.",
+      "Pasirinkite tvarkaraštį, intervalą, webhook, įvykį ar rankinį paleidiklį ir jį užpildykite.",
+      "Pasirinkite <strong>Sukurti paleidiklį</strong>. Jis dabar rodomas diegime; atidarykite jį, kad pamatytumėte jo istoriją."
+    ],
+    "after": [
+      "Kiekvieno tipo nustatymai yra skiltyje <automations>Paleidikliai ir automatizavimas</automations>."
+    ]
+  },
+  "failed": {
+    "title": "Ištaisyti nepavykusį ar užblokuotą vykdymą",
+    "steps": [
+      "Darbo eigų sąraše pasirinkite <strong>Kas nepavyko?</strong> arba atidarykite vykdymą iš jo diegimo.",
+      "Perskaitykite klaidą vykdyme ir žingsnyje, kuris nepavyko. <strong>Įvestis</strong> ir <strong>Rezultatas</strong> rodo, ką žingsnis gavo ir grąžino.",
+      "Ištaisykite priežastį, tada pasirinkite <strong>Bandyti dar kartą</strong>. Nessie pradeda naują vykdymą ir parodo, kurio vykdymo bandymas tai yra."
+    ],
+    "items": [
+      "<strong>Atšaukti</strong> sustabdo laukiantį ar vykstantį vykdymą. Žingsniai, kurie dar nepradėti, nepradedami.",
+      "<strong>Blokuoti</strong> sulaiko žingsnį, kuris dar laukia. Vykdymas tada laukia, kai į jį patenka.",
+      "<strong>Atblokuoti</strong> leidžia užblokuotam žingsniui vykti.",
+      "<strong>Praleisti</strong> peršoka laukiantį ar užblokuotą žingsnį."
+    ],
+    "after": [
+      "Šie valdikliai skirti organizacijos savininkams ir administratoriams. Vykdymas, kuris nepavyksta su <strong>Ši darbo eiga vykdoma kaip paslauga. Kad šis agento žingsnis vyktų, darbo eigą turi paleisti žmogus.</strong>, buvo paleistas automatiškai: pasirinkite <strong>Pradėti vykdymą</strong>, kad jis vyktų pagal jūsų pačių leidimus."
+    ]
+  },
+  "transfer": {
+    "title": "Eksportuoti, importuoti ir ištrinti",
+    "steps": [
+      "Norėdami išsaugoti kopiją ar perkelti darbo eigą, atidarykite ją ir pasirinkite <strong>Eksportuoti</strong>. Gausite failą <code>.workflow.json</code>.",
+      "Norėdami įkelti darbo eigą, darbo eigų sąraše šalia paieškos lauko pasirinkite <strong>Importuoti</strong> ir nurodykite failą. Ji atkeliauja kaip juodraštis.",
+      "Norėdami pašalinti juodraštį, atidarykite jį ir pasirinkite <strong>Ištrinti</strong>. Įdiegtos darbo eigos ištrinti negalima."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Juodraštis",
+        "meaning": "Išsaugota, dar be diegimo."
+      },
+      {
+        "term": "Aktyvi",
+        "meaning": "Įdiegta ir paruošta paleisti. Sąraše gali būti nurodyta, kiek diegimų aktyvūs."
+      },
+      {
+        "term": "Vykdymo būsena",
+        "meaning": "<strong>Laukiama</strong>, <strong>Vykdoma</strong>, <strong>Baigta</strong>, <strong>Nepavyko</strong> arba <strong>Atšaukta</strong>."
+      },
+      {
+        "term": "Žingsnio būsena",
+        "meaning": "Tos pačios, be Atšaukta, ir dar <strong>Užblokuota</strong>, kuri laukia ko nors, bei <strong>Praleista</strong>, kuri nevyko."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Darbo eigos priklauso komandai, kurią pasirinkote.",
+      "Agento žingsniai vykdyme, kurį paleido žmogus, naudoja to žmogaus leidimus.",
+      "Darbui su daugybe įrašų sąrašu, po vieną, naudokite <taskSets>paketines užduotis</taskSets>."
+    ]
+  }
+}

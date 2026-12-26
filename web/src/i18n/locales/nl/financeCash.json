@@ -1,0 +1,219 @@
+{
+  "purpose": {
+    "title": "Geld vastleggen en bonnen bewaren",
+    "text": [
+      "Het kasboek bevat de accounts van je team, het geld dat erop in en uit is geboekt, en de bonnen achter elke uitgave. Het geeft je een saldo dat je kunt controleren tegen je bank."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "text": [
+      "Open <strong>Financiën</strong>, en onder <strong>Geld in en uit</strong>:"
+    ],
+    "items": [
+      "<strong>Accounts</strong> voor accounts en saldi.",
+      "<strong>Transacties</strong> voor geld in, uit en tussen accounts. De knoppen <strong>Transactiesjablonen</strong> en <strong>Geplande boekingen</strong> openen die lijsten.",
+      "<strong>Bonnen</strong> voor bonnen.",
+      "<strong>Mijn salaris en onkosten</strong> om een eigen bon in te dienen."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "text": [
+      "Ga akkoord met de Finance-voorwaarden en zorg voor een rol in het kasboek: zie <finance>Finance</finance>. Een lezer kan kijken; een boekhouder kan vastleggen en bewerken.",
+      "Heeft je team meer dan één bedrijf, dan toont het kasboek het standaardbedrijf."
+    ]
+  },
+  "accounts": {
+    "title": "Accounts toevoegen en beheren",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Accounts</strong> en kies <strong>Account toevoegen</strong>.",
+      "Vul de <strong>Naam</strong>, <strong>Valuta</strong>, <strong>Datum</strong> en het <strong>Beginsaldo</strong> in. De valuta kan later niet meer worden gewijzigd.",
+      "Kies <strong>Account toevoegen</strong>. Het account verschijnt met zijn saldo.",
+      "Open een account om de <strong>Status</strong>, het <strong>Beginsaldo</strong>, het <strong>Saldo</strong> en de transacties te zien. Om het saldo op een eerdere dag te zien, zet je <strong>Tot en met</strong> in de filters en pas je dat toe. Het wordt getoond als <strong>Saldo tot de gekozen datum</strong>.",
+      "Kies <strong>Account beheren</strong> om het account te <strong>Hernoemen</strong>, te <strong>Archiveren</strong> of <strong>Opnieuw activeren</strong>. Beëindig de komende schema's van het account voordat je het archiveert."
+    ],
+    "after": [
+      "Een gearchiveerd account bewaart zijn geschiedenis en saldo. Activeer het opnieuw om er weer op te boeken."
+    ]
+  },
+  "record": {
+    "title": "Geld in, uit of tussen accounts vastleggen",
+    "text": [
+      "Een transactie legt geld vast dat al is verplaatst."
+    ],
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Transacties</strong> en kies <strong>Transactie vastleggen</strong>. Je kunt ook vanuit een account beginnen.",
+      "Kies het <strong>Account</strong> en vul de <strong>Datum</strong>, <strong>Beschrijving</strong> en het <strong>Bedrag</strong> in. Gebruik een positief bedrag voor geld in en een negatief bedrag voor geld uit.",
+      "Als je wilt, kies je een <strong>Leverancier</strong> of een <strong>Uitgavenbon</strong>.",
+      "Kies <strong>Transactie vastleggen</strong>. Finance bevestigt dat ze is opgeslagen in het kasboek van het team."
+    ],
+    "after": [
+      "Voor geld dat tussen je eigen accounts is verplaatst, kies je <strong>Overboeking vastleggen</strong>. Kies <strong>Account</strong> en <strong>Doelrekening</strong>, en vul daarna de <strong>Datum</strong>, <strong>Beschrijving</strong> en het <strong>Bedrag</strong> in. Als de valuta's verschillen, vul je ook het <strong>Ontvangen bedrag</strong> in. Optionele <strong>Kosten overboeking</strong> worden apart als uitgave vastgelegd. De overboeking legt alleen de verplaatsing vast; voer haar uit bij je bank."
+    ]
+  },
+  "reverse": {
+    "title": "Een transactie corrigeren",
+    "steps": [
+      "Open de boeking vanuit <strong>Transacties</strong> of vanuit het account.",
+      "Kies <strong>Transactie terugboeken</strong> of <strong>Overboeking terugboeken</strong>.",
+      "Vul de <strong>Datum</strong> en de <strong>Reden voor correctie</strong> in en bevestig. Finance voegt een tegenboeking toe en bewaart het origineel."
+    ],
+    "after": [
+      "Een overboeking terugboeken heft beide accounts op, en ook de vastgelegde kosten.",
+      "Verwijder eerst een koppeling met een bankafschrift; controleer bij een overboeking beide accounts. In een gesloten periode open je eerst het afschrift opnieuw. Komt de boeking van een bon, open dan de bon en maak die ongeldig."
+    ]
+  },
+  "categories": {
+    "title": "Transacties categoriseren en labelen",
+    "text": [
+      "Categorieën zeggen waarvoor geld was bedoeld. Labels voegen je eigen markeringen toe."
+    ],
+    "steps": [
+      "Open <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Categorieën en labels</strong>. Kies <strong>Categorie toevoegen</strong> en vul een <strong>Naam</strong> en een <strong>Type</strong> in (<strong>Uitgave</strong>, <strong>Inkomsten</strong> of <strong>Kosten overboeking</strong>), of kies <strong>Label toevoegen</strong>.",
+      "Open een transactie en kies onder <strong>Categorieën en labels</strong> <strong>Categorieën en labels bewerken</strong>.",
+      "Kies een categorie en voeg eventuele labels toe. Om het bedrag over categorieën te verdelen, kies je <strong>Een splitsing toevoegen</strong>. De delen hebben hetzelfde teken en tellen op tot het transactiebedrag in zijn valuta.",
+      "Kies <strong>Indeling opslaan</strong>. <strong>Geschiedenis van de indeling</strong> toont eerdere waarden en, wanneer de naam bekend is, wie ze heeft gewijzigd."
+    ],
+    "after": [
+      "Overboekingen tussen je eigen accounts kunnen een label krijgen, maar geen categorie.",
+      "In de instellingen kun je een categorie of label <strong>Hernoemen</strong>, <strong>Archiveren</strong> of <strong>Herstellen</strong>. Gearchiveerde blijven bij eerdere transacties staan, maar kunnen niet meer worden toegekend. Selecteer een naam om de bijbehorende transacties te zien."
+    ]
+  },
+  "templates": {
+    "title": "Een transactie hergebruiken met een sjabloon",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Transacties</strong>, kies <strong>Transactiesjablonen</strong> en daarna <strong>Nieuw sjabloon</strong>.",
+      "Kies het <strong>Transactietype</strong>: <strong>Inkomsten</strong>, <strong>Uitgave</strong> of <strong>Overboeking</strong>. Vul een <strong>Naam</strong>, het <strong>Account</strong> en de standaardwaarden in die je wilt hergebruiken. Een overboeking heeft ook een <strong>Doelrekening</strong>.",
+      "Sla het op. Het sjabloon verschijnt in de lijst.",
+      "Open het en kies <strong>Sjabloon gebruiken</strong>. Er opent een nieuwe boeking met die waarden. Controleer de datum en bedragen en leg daarna vast."
+    ],
+    "after": [
+      "Open een sjabloon en kies <strong>Sjabloon bewerken</strong> om het te wijzigen, of <strong>Sjabloon archiveren</strong> om het van de lijst te halen. Al vastgelegde transacties blijven staan."
+    ]
+  },
+  "schedules": {
+    "title": "Een terugkerende boeking plannen",
+    "text": [
+      "Een schema herinnert je wanneer een boeking verschuldigd is. Er wordt niets vastgelegd tot je het bevestigt."
+    ],
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Transacties</strong>, kies <strong>Geplande boekingen</strong> en daarna <strong>Nieuw schema</strong>.",
+      "Kies het <strong>Type geplande transactie</strong> (<strong>Boeking</strong> of <strong>Overboeking</strong>), het <strong>Account</strong>, de <strong>Beschrijving</strong> en het <strong>Bedrag</strong>. Bij een boeking betekent een negatief bedrag geld uit.",
+      "Stel de eerste <strong>Datum</strong>, de <strong>Frequentie</strong> (<strong>Dagen</strong>, <strong>Weken</strong>, <strong>Maanden</strong> of <strong>Jaren</strong>) en <strong>Herhalen elke</strong> in.",
+      "Kies onder <strong>Eindigt</strong> <strong>Geen einddatum</strong>, <strong>Op een einddatum</strong> of <strong>Na een aantal keren</strong>.",
+      "Controleer <strong>Volgende voorkomens</strong> en sla op.",
+      "Wanneer een boeking verschuldigd is, open je het schema en kies je <strong>Boeking vastleggen</strong>, waarna je de beschrijving en het bedrag bevestigt. Of kies <strong>Boeking overslaan</strong>."
+    ],
+    "after": [
+      "Bij maandelijkse en jaarlijkse schema's biedt <strong>Wanneer de dag ontbreekt</strong> <strong>De laatste dag van de maand gebruiken</strong> of <strong>Die maand overslaan</strong>. De <strong>Tijdzone</strong> begint op UTC; vul je eigen tijdzone in, zoals Europe/Amsterdam.",
+      "Je kunt <strong>Schema bewerken</strong> kiezen om komende datums te wijzigen, <strong>Schema pauzeren</strong>, <strong>Schema hervatten</strong> of <strong>Schema annuleren</strong>. Bij hervatten kies je <strong>Gemiste datums bewaren voor controle</strong> of <strong>Eerdere datums overslaan</strong>. <strong>Geschiedenis van voorkomens</strong> toont wat er met elke datum is gebeurd."
+    ]
+  },
+  "receipts": {
+    "title": "Een bon archiveren en de uitgave vastleggen",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Bonnen</strong> en kies <strong>Bon toevoegen</strong>.",
+      "Voeg het <strong>Origineel bestand</strong> toe met <strong>Bestand kiezen</strong>: XML, PDF, JPEG of PNG, tot 10 MiB. Op een telefoon kun je <strong>Een fotobon maken</strong> gebruiken. Controleer of de datum en het totaal leesbaar zijn.",
+      "Als je wilt, kies je <strong>Bongegevens lezen</strong> om de handelaar, datum, valuta, totaal en het afgedrukte btw-bedrag in te vullen. Dit gebruikt het model van je team, kan kosten met zich meebrengen en werkt niet voor XML. Controleer elke waarde.",
+      "Vul de <strong>Beschrijving</strong>, <strong>Datum</strong>, <strong>Valuta</strong> en het <strong>Bedrag</strong> van de bon in, plus eventuele <strong>Opgeslagen leverancier</strong> en andere gegevens, en sla op. Is het bestand al gearchiveerd, kies dan <strong>Bewaarde bon openen</strong>.",
+      "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Kies een <strong>Account</strong> in de valuta van de bon en de <strong>Betaaldatum</strong>. De uitgave wordt vastgelegd en de bon gaat naar <strong>Vastgelegd</strong>."
+    ],
+    "after": [
+      "De tabbladen <strong>Wacht op invoer</strong>, <strong>Vastgelegd</strong>, <strong>Ongeldig gemaakt</strong> en <strong>Alle invoer</strong> filteren de lijst. Selecteer het origineel bestand om het te bekijken of te downloaden. <strong>Bon bewerken</strong> wijzigt een bon die nog niet is vastgelegd.",
+      "Om een bon ongedaan te maken, verwijder je eerst een eventuele bankkoppeling, open je hem en kies je <strong>Bon ongeldig maken</strong>. Vul een <strong>Reden</strong> in, en een <strong>Correctiedatum</strong> als er een uitgave is vastgelegd. Het origineel blijft staan in de <strong>Bongeschiedenis</strong>. Ongeldig maken vraagt om een eigen bevoegdheid.",
+      "Een bon die aan een leveranciersfactuur is gekoppeld, wordt vanaf de factuur behandeld. Zie <financeSuppliers>Leveranciers en facturen</financeSuppliers>."
+    ]
+  },
+  "lines": {
+    "title": "Een bon uitsplitsen",
+    "steps": [
+      "Open een bon die nog niet is vastgelegd en ga naar <strong>Regels</strong>.",
+      "Kies <strong>Bonregel toevoegen</strong> of <strong>Regels bewerken</strong>.",
+      "Vul per regel het aantal en de stukprijs in, kies of de <strong>Prijs op de bon</strong> <strong>Exclusief btw</strong> of <strong>Inclusief btw</strong> is, en stel de <strong>Btw-behandeling</strong> en het <strong>Btw-tarief (%)</strong> in.",
+      "Sla op. De regels moeten optellen tot het bedrag van de bon voordat je de uitgave kunt vastleggen of koppelen."
+    ]
+  },
+  "suggest": {
+    "title": "Kies de uitgavencategorie",
+    "steps": [
+      "Ga op de bon naar <strong>Uitgavencategorie</strong>.",
+      "Kies <strong>Categorie voorstellen</strong> om het model van je team te vragen, en neem het voorstel over nadat je het met het origineel hebt gecontroleerd. Of kies <strong>Een categorie kiezen</strong> en daarna <strong>Categorie opslaan</strong>."
+    ],
+    "after": [
+      "De categorie wordt op de uitgave toegepast wanneer je ze vastlegt of koppelt. Voeg categorieën eerst toe onder <strong>Admin</strong> › <strong>Financiën-instellingen</strong> › <strong>Categorieën en labels</strong>. Als het bestand niet kan worden gelezen of er geen model beschikbaar is, kies je de categorie zelf."
+    ]
+  },
+  "matching": {
+    "title": "Een bon koppelen aan een uitgave die je al hebt vastgelegd",
+    "steps": [
+      "Open een bon die niet is vastgelegd en kies <strong>Een bestaande uitgave zoeken</strong>. Of open een uitgaande uitgave in <strong>Transacties</strong> en kies <strong>Een bon zoeken</strong>.",
+      "Selecteer de passende registratie en kies <strong>Bon koppelen</strong>. Het bedrag en de valuta moeten overeenkomen, en als beide een leverancier noemen, moet het dezelfde zijn."
+    ],
+    "after": [
+      "De bonregels moeten optellen, en de kasperiode moet open zijn. Koppelen wijzigt geen saldo of bankkoppeling, en het origineel blijft op de bon staan.",
+      "Om het ongedaan te maken, open je de bon, kies je <strong>Koppeling van bon verwijderen</strong> en geef je een <strong>Reden</strong>. Voor een gesloten periode open je eerst het afschrift opnieuw onder <strong>Bankafstemming</strong>."
+    ]
+  },
+  "employee": {
+    "title": "Dien een eigen bon in",
+    "text": [
+      "Iedereen met toegang tot <strong>Mijn salaris en onkosten</strong> kan een bon naar de boekhouding sturen."
+    ],
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Mijn salaris en onkosten</strong> en kies op <strong>Bonnen</strong> <strong>Bon toevoegen</strong>.",
+      "Voeg het bestand toe en vul de gegevens in. Kies onder <strong>Wie heeft betaald?</strong> <strong>Ik heb zelf betaald</strong> of <strong>Het bedrijf (pas of rekening)</strong>.",
+      "Kies <strong>Naar boekhouding sturen</strong>. De bon toont <strong>Naar boekhouding gestuurd</strong>, en daarna <strong>Geaccepteerd</strong> of <strong>Teruggestuurd naar jou</strong>.",
+      "Als hij wordt teruggestuurd, corrigeer je hem en kies je opnieuw <strong>Naar boekhouding sturen</strong>. <strong>Eerdere inzendingen</strong> toont de eerdere gegevens en de reden. Het origineel bestand blijft gekoppeld."
+    ],
+    "after": [
+      "Als Finance niet kan bevestigen dat je bon is opgeslagen, kies je <strong>Controleren</strong> voordat je hem opnieuw verstuurt.",
+      "Een boekhouder opent <strong>Financiën</strong> › <strong>Bonnen</strong> › <strong>Bonnen om te controleren</strong> en kiest daarna <strong>Bon accepteren</strong> of <strong>Terugsturen voor correctie</strong> en vult in <strong>Wat moet worden gecorrigeerd?</strong> in. Een geaccepteerde bon verschijnt in <strong>Bonnen</strong>; met <strong>Bon openen</strong> open je hem.",
+      "Voor loonstroken, zie <financePayroll>Loonadministratie</financePayroll>."
+    ]
+  },
+  "lookup": {
+    "title": "Controleer of een niet-bevestigde opslag is gelukt",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Maandafsluiting</strong> en kies <strong>Een Finance-handeling opzoeken</strong>.",
+      "Vul de <strong>Handelingssleutel</strong> in, of kies een van de getoonde sleutels van niet-bevestigde opslagen.",
+      "Kies <strong>Records zoeken</strong>. Finance toont wanneer het is vastgelegd, met <strong>Record openen</strong>, of meldt dat de handeling niet beschikbaar is."
+    ],
+    "after": [
+      "De knop verschijnt alleen als je de herstelbevoegdheid voor handelingen van je team hebt. Je hebt ook de bevoegdheid nodig om het record te bekijken."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Gekoppeld",
+        "meaning": "De boeking is gekoppeld aan een regel op een bankafschrift."
+      },
+      {
+        "term": "Niet gekoppeld",
+        "meaning": "De boeking is nog niet gekoppeld aan een regel van een bankafschrift."
+      },
+      {
+        "term": "Wacht op invoer",
+        "meaning": "Een bon die is gearchiveerd maar waaraan geen uitgave is vastgelegd of gekoppeld."
+      },
+      {
+        "term": "Ongeldig gemaakt",
+        "meaning": "Een bon die is geannuleerd. Hij blijft in het archief staan."
+      },
+      {
+        "term": "Verschuldigd",
+        "meaning": "Een geplande boeking die wacht tot jij hem vastlegt of overslaat."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een beheerder kan afzonderlijke toegang geven om bonnen toe te voegen en te bewerken, uitgaven vast te leggen en bonnen ongeldig te maken.",
+      "Wanneer een programma of agent het kasboek wil wijzigen, keurt een persoon dat goed: zie <financeAgents>Xero, agents en goedkeuringen</financeAgents>.",
+      "Om de boeken tegen je bank te controleren, zie <financeBank>Bank en afstemming</financeBank>."
+    ]
+  }
+}

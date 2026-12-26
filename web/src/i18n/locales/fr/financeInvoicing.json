@@ -1,0 +1,196 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Finances conserve vos factures et avoirs, et enregistre ce que les clients ont payé. Vous rédigez un brouillon, réservez un numéro avec un PDF figé, l’envoyez, confirmez qu’elle est émise, puis affectez chaque paiement aux factures qu’il couvre. Ce que chaque client doit encore découle de ces données.",
+      "Finances enregistre de l’argent qui a déjà été déplacé. Il ne facture pas de client et ne prélève pas d’argent sur un compte bancaire."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Finances</strong> › <strong>Factures</strong>, avec les vues <strong>Toutes les factures émises</strong>, <strong>Brouillons</strong> et <strong>Prêtes à émettre</strong>.",
+      "<strong>Finances</strong> › <strong>Avoirs</strong> et <strong>Finances</strong> › <strong>Paiements reçus</strong>.",
+      "<strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Émetteur et numérotation</strong>, pour les données de votre entreprise et les séries de numéros.",
+      "La fiche d’un client dans <strong>Clients</strong> › <strong>Finances</strong>, pour ce que ce client doit."
+    ],
+    "after": [
+      "Les applications Nessie pour iPhone, iPad et Android ont leurs propres écrans pour les factures, les avoirs et les paiements reçus."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Acceptez les conditions de Finances et vérifiez votre accès. <finance>Finances : pour commencer</finance> explique les deux.",
+      "Ajoutez chaque société, entrepreneur individuel ou autre entreprise pour laquelle vous facturez comme <finance>entité commerciale</finance>.",
+      "Configurez les <crm>fiches clients</crm> de l’équipe. Une facture est établie à un client à partir de ces fiches."
+    ]
+  },
+  "issuer": {
+    "title": "Configurer l’émetteur, le logo et les séries de numéros",
+    "text": [
+      "Chaque entité commerciale conserve ses propres données d’entreprise, son logo, sa mise en page, ses coordonnées bancaires, ses séries de numéros, ses brouillons et ses factures émises. Pour ouvrir la configuration d’une entité, choisissez <strong>Paramètres de facturation</strong> dans la vue d’ensemble de Finances, ou sous <strong>Paramètres financiers</strong> › <strong>Entités</strong>."
+    ],
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Paramètres financiers</strong> › <strong>Émetteur et numérotation</strong>. Si l’équipe a plus d’une entreprise, choisissez celle que vous configurez sous <strong>Entité juridique</strong>.",
+      "Si rien n’est encore enregistré, vous pouvez choisir <strong>Préremplir depuis l’entité</strong> pour partir de la fiche de l’entité.",
+      "Dans <strong>Coordonnées de l’entreprise</strong>, saisissez la raison sociale, la forme juridique, l’adresse, les immatriculations, ainsi que les coordonnées et les données de registre qui doivent figurer sur vos documents.",
+      "Dans <strong>Fiscalité et règles</strong>, vérifiez le pays, choisissez la devise et saisissez l’immatriculation à la TVA avec les dates de validité. Ne saisissez que des dates que vous pouvez justifier. Une date de fin inconnue et l’absence de date de fin sont deux réponses différentes.",
+      "Dans <strong>Apparence et logo</strong>, téléversez un logo PNG ou JPEG de 2 Mio maximum, entre 16 et 4 096 pixels de côté. Choisissez son emplacement et sa taille, le <strong>Modèle de facture</strong> (<strong>Classique</strong>, <strong>Moderne</strong>, <strong>Minimal</strong> ou <strong>Direction</strong>), le format de papier, la couleur d’accent, la langue de la facture et les colonnes à afficher.",
+      "Sous <strong>Coordonnées bancaires et paiement</strong>, saisissez le compte, les instructions de paiement, le nombre de jours d’échéance par défaut et les conditions de paiement par défaut.",
+      "Choisissez <strong>Télécharger un PDF d’exemple</strong> pour vérifier la mise en page, puis <strong>Enregistrer les données de l’émetteur</strong>.",
+      "Dans <strong>Numérotation</strong>, choisissez le type de document, un préfixe composé de lettres A à Z, de chiffres 0 à 9, de / ou de -, et le premier numéro non utilisé. Choisissez <strong>Créer une série</strong>. Les factures et les avoirs exigent des séries distinctes."
+    ],
+    "after": [
+      "Vous pouvez enregistrer des données incomplètes, mais cela ne vous permet pas d’émettre un document. Les modifications du logo et de la mise en page s’appliquent aux factures émises ensuite. Les documents déjà émis restent tels quels. Un numéro n’est jamais utilisé deux fois.",
+      "Modifier ces données et créer une série exigent chacun une autorisation. Demandez à un administrateur de l’équipe au sujet de <strong>Paramètres financiers</strong> › <strong>Accès</strong>."
+    ]
+  },
+  "countryRules": {
+    "title": "Ce que couvrent les règles des pays",
+    "text": [
+      "Le pays d’émission suit l’entité commerciale. Nessie dispose de règles de facturation pour les 27 pays de l’UE et le Royaume-Uni. Les dates d’émission et de livraison d’un document doivent tomber en 2026 ou 2027, ou en 2026 si vous utilisez l’un des deux anciens jeux de règles britanniques ou tchèques marqués 2026. Lorsque vous choisissez un pays, une carte sous <strong>Fiscalité et règles</strong> affiche sa devise, ses taux de TVA normal et réduit, le format du numéro de TVA, le registre des sociétés, la durée de conservation des documents et sa situation pour la facturation électronique 2026."
+    ],
+    "items": [
+      "Les règles couvrent les factures à taux normal, réduit, à taux zéro et exonérées, les factures d’une entreprise non immatriculée à la TVA, l’autoliquidation entre entreprises de l’UE, les exportations hors du champ de la TVA, et la conversion locale de la TVA sur une facture en devise étrangère.",
+      "Les options marquées <strong>(non prise en charge)</strong>, comme la comptabilité de trésorerie, le régime forfaitaire, les régimes de marge, les groupes de TVA, l’autofacturation et l’Irlande du Nord, ne peuvent pas servir à émettre un document.",
+      "Royaume-Uni : la TVA à taux normal exige aussi une politique datée de point de taxe, avec des justificatifs. Cette page indique si une politique est enregistrée et ne peut pas en ajouter une. Sans elle, vous ne pouvez pas émettre une facture britannique à taux normal.",
+      "République tchèque : les personnes responsables de l’opération et de l’écriture comptable déposent chacune une déclaration avant qu’un document puisse être émis.",
+      "Lorsqu’un pays exige des factures électroniques structurées, la carte l’indique. Vérifiez-le avant de vous fier à un PDF dans ce pays."
+    ]
+  },
+  "drafts": {
+    "title": "Rédiger un brouillon de facture",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Factures</strong> et choisissez <strong>Nouvelle facture</strong>. Le même bouton se trouve dans la vue d’ensemble de Finances. Les valeurs par défaut de l’émetteur peuvent remplir la devise, la date d’émission, la date d’échéance et les conditions de paiement.",
+      "Sous <strong>Parties</strong>, choisissez <strong>Choisir qui facturer</strong>. Ajoutez un payeur si quelqu’un d’autre paie, et un contact de livraison si vous enverrez le PDF par e-mail. Le contact de livraison doit avoir une adresse e-mail.",
+      "Pour le nom figurant sur le document, saisissez-le ou choisissez <strong>Copier le nom actuel dans ce brouillon</strong>.",
+      "Dans <strong>Document</strong>, vérifiez la devise, les dates d’émission et d’échéance prévues, les conditions de paiement et les données de l’émetteur.",
+      "Dans <strong>Lignes</strong>, choisissez <strong>Ajouter une ligne</strong>. Donnez à chaque ligne une description, une quantité, un prix unitaire, une remise (0 s’il n’y en a pas) et un calcul de taxe : <strong>Sans calcul de taxe</strong>, <strong>Taxe ajoutée au montant net</strong> ou <strong>Taxe incluse dans le prix</strong>.",
+      "Pour conserver un fichier justificatif avec le brouillon, ouvrez <strong>Justificatifs liés</strong>, choisissez un fichier existant que vous pouvez lire, prévisualisez-le et choisissez <strong>Lier ce fichier</strong>."
+    ],
+    "after": [
+      "Il n’y a pas de bouton Enregistrer. Les modifications s’enregistrent dès que tous les champs obligatoires sont valides, et le message au-dessus du brouillon indique si elles sont enregistrées. Si un enregistrement précédent a un résultat inconnu, choisissez <strong>Vérifier l’enregistrement</strong>. Si quelqu’un d’autre a enregistré une autre version, choisissez <strong>Repartir de la version enregistrée</strong> et recopiez les modifications qui vous intéressent encore, depuis celles conservées ci-dessous.",
+      "Un brouillon ne crée aucune facture et aucun montant dû. Pour le supprimer, choisissez <strong>Supprimer le brouillon</strong> dans <strong>Actions</strong>. Un brouillon supprimé ne peut pas être restauré.",
+      "Les agents et les programmes connectés peuvent préparer du travail Finances pour que vous le vérifiiez. Voir <financeAgents>Xero, l’agent CFO et les approbations Finances</financeAgents>."
+    ]
+  },
+  "issue": {
+    "title": "Préparer une facture numérotée et confirmer l’émission",
+    "steps": [
+      "Ouvrez le brouillon enregistré et choisissez <strong>Vérifier la facture enregistrée</strong>. Répondez aux questions sur le destinataire, la fourniture, la taxe et les dates, puis choisissez la série de numéros. Choisissez <strong>Vérifier ces données</strong>.",
+      "Choisissez <strong>Préparer le document numéroté</strong>. Cela réserve le numéro et fige les détails que vous avez vérifiés. La facture n’est pas encore émise.",
+      "Choisissez <strong>Ouvrir la préparation numérotée</strong>, ou retrouvez-la plus tard sous <strong>Prêtes à émettre</strong>. Choisissez <strong>Télécharger le PDF figé</strong>.",
+      "Envoyez le PDF ou donnez au client accès à celui-ci à la date d’émission imprimée dessus (UTC). Vous pouvez l’envoyer par e-mail depuis Nessie, comme décrit ci-dessous.",
+      "Si vous l’avez envoyée autrement, choisissez <strong>Lier une preuve d’origine</strong> et sélectionnez une déclaration JSON jointe à un ticket de cette équipe. Elle enregistre quand et comment le destinataire a reçu le PDF exact ou a pu y accéder. <strong>Télécharger le modèle de preuve vierge</strong> vous donne la forme à remplir. Puis choisissez <strong>Enregistrer cette preuve</strong>.",
+      "Pour un document tchèque qui exige des déclarations, chaque personne responsable utilise <strong>Télécharger ma déclaration</strong>, joint son fichier JSON à un ticket de l’équipe et enregistre sa propre acceptation.",
+      "Choisissez <strong>Finaliser l’émission</strong>, puis <strong>Confirmer l’émission</strong>. Utilisez <strong>Ouvrir le document émis</strong> pour vérifier le résultat."
+    ],
+    "after": [
+      "Finances ne considère la facture comme émise qu’après votre confirmation. Confirmer n’envoie rien. L’émission exige une transmission enregistrée ou un accès du destinataire à la date d’émission ; prévoyez donc d’envoyer le PDF ce jour-là.",
+      "Une facture émise apparaît sous <strong>Toutes les factures émises</strong>. Ouvrez-la pour voir les montants, ses litiges et <strong>Télécharger le PDF</strong>."
+    ]
+  },
+  "email": {
+    "title": "Envoyer le PDF par e-mail",
+    "text": [
+      "Il vous faut une boîte <strong>Mail</strong> partagée avec l’équipe, un contact de livraison avec une adresse e-mail sur le brouillon, et la date du jour doit être la date d’émission figurant sur le PDF (UTC)."
+    ],
+    "steps": [
+      "Dans la préparation numérotée, téléchargez le PDF figé, puis choisissez <strong>Envoyer le PDF par e-mail</strong>.",
+      "Choisissez une boîte Mail de l’équipe et vérifiez le destinataire, l’objet, la pièce jointe et le message.",
+      "Choisissez <strong>Examiner l’e-mail</strong>, puis <strong>Envoyer l’e-mail</strong>.",
+      "Si le serveur de messagerie a accepté l’e-mail mais que Finances ne l’a pas encore enregistré, choisissez <strong>Enregistrer la transmission</strong>. Revenez ensuite à la préparation et confirmez l’émission."
+    ],
+    "after": [
+      "Si le résultat n’est pas clair, choisissez <strong>Vérifier l’état de l’envoi</strong> avant d’envoyer une autre copie. Le serveur de messagerie a peut-être déjà accepté l’e-mail."
+    ]
+  },
+  "credits": {
+    "title": "Créer un avoir ou annuler une facture",
+    "text": [
+      "Une facture émise se corrige par un avoir. Pour en annuler une, créditez en entier son montant restant. La facture d’origine et les paiements éventuels restent dans l’historique."
+    ],
+    "steps": [
+      "Ouvrez la facture émise et choisissez <strong>Vérifier l’avoir</strong>.",
+      "Indiquez le motif, sélectionnez les lignes à réduire et saisissez chaque réduction. Choisissez <strong>Vérifier ces données</strong>.",
+      "Choisissez <strong>Préparer le document numéroté</strong>, puis téléchargez, envoyez et finalisez-le comme une facture.",
+      "Ouvrez l’avoir émis depuis <strong>Finances</strong> › <strong>Avoirs</strong>. Choisissez <strong>Affecter à une facture</strong> pour utiliser l’avoir, ou <strong>Enregistrer un remboursement observé</strong> pour un montant déjà restitué."
+    ],
+    "after": [
+      "Émettre un avoir, l’affecter et rembourser sont trois étapes distinctes. Un avoir non affecté ne règle aucune facture, et un remboursement enregistré n’envoie aucun argent."
+    ]
+  },
+  "payments": {
+    "title": "Enregistrer un paiement et l’affecter à des factures",
+    "steps": [
+      "Ouvrez <strong>Finances</strong> › <strong>Paiements reçus</strong> et choisissez <strong>Enregistrer de l’argent reçu</strong>.",
+      "Choisissez le débiteur d’origine, c’est-à-dire le client qui doit la somme. Si quelqu’un d’autre a payé, indiquez la personne qui a réellement payé.",
+      "Saisissez le montant, la devise et la date de l’opération. Choisissez <strong>Choisir une preuve</strong>, saisissez la référence du relevé bancaire ou du reçu de caisse, puis choisissez <strong>Utiliser cette référence</strong>.",
+      "Choisissez <strong>Vérifier l’enregistrement</strong>, puis <strong>Confirmer l’enregistrement</strong>.",
+      "Ouvrez le paiement et choisissez <strong>Affecter à une facture</strong>. Choisissez la facture, saisissez tout ou partie de la somme et la date, puis vérifiez et confirmez. Si vous savez quelle part de cette affectation est contestée, saisissez-la. Laissez le champ vide si vous ne le savez pas."
+    ],
+    "after": [
+      "Rien n’est affecté automatiquement. L’argent non affecté reste disponible, et vous ne pouvez l’appliquer qu’aux factures du même débiteur, du même émetteur et dans la même devise.",
+      "Pour corriger une affectation, choisissez <strong>Annuler l’affectation entière</strong>, indiquez le motif et affectez de nouveau. Pour enregistrer un montant déjà renvoyé à partir de la somme non utilisée, choisissez <strong>Enregistrer un remboursement observé</strong>.",
+      "Si Nessie ne peut pas confirmer le résultat d’un enregistrement, choisissez <strong>Vérifier le résultat d’origine</strong> avant de recommencer, pour ne rien enregistrer deux fois."
+    ]
+  },
+  "disputes": {
+    "title": "Enregistrer et résoudre un litige",
+    "steps": [
+      "Ouvrez la facture émise depuis <strong>Finances</strong> › <strong>Factures</strong> et choisissez <strong>Enregistrer un litige</strong>.",
+      "Saisissez les montants contestés par ligne, la date d’effet, le motif et l’endroit où le litige a été signalé, par exemple un e-mail ou un appel.",
+      "Une fois le litige réglé, choisissez <strong>Résoudre le litige</strong> et enregistrez la date, le motif et la source."
+    ]
+  },
+  "balance": {
+    "title": "Vérifier le solde d’un client",
+    "text": [
+      "Ouvrez le client dans <strong>Clients</strong> et choisissez <strong>Finances</strong>.",
+      "<strong>Solde des factures</strong> est le montant encore dû sur les factures émises. <strong>Solde net</strong> déduit les paiements et avoirs enregistrés pour le même débiteur et non encore affectés. Un solde net négatif signifie que le client est créditeur. Chaque devise s’affiche sur sa propre ligne. Si les enregistrements nécessaires ne sont pas tous disponibles, Nessie indique que le solde net est indisponible.",
+      "Par exemple, une facture ouverte de 120 £ et un paiement de 50 £ non encore affecté donnent un solde des factures de 120 £ et un solde net de 70 £."
+    ]
+  },
+  "schedule": {
+    "title": "Voir ce qui est dû et ce qui est en retard",
+    "text": [
+      "<strong>Échéancier contractuel</strong>, sur la vue d’ensemble des Finances et sur la vue Finances d’un client, regroupe ce qui est dû selon les dates convenues sur vos factures. Il utilise les dates d’échéance enregistrées, les affectations et les litiges. Les montants sont marqués <strong>En retard</strong>, <strong>Contesté</strong> ou <strong>Sans date d’échéance</strong>.",
+      "Un montant non contesté dépassé de sa date d’échéance compte comme en retard lorsque les enregistrements ne permettent qu’une seule répartition du solde entre contesté et non contesté. Si plusieurs répartitions sont possibles, la répartition reste non résolue."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Brouillon",
+        "meaning": "Une facture que vous rédigez. Elle n’a pas de numéro et rien n’est dû."
+      },
+      {
+        "term": "En attente d’émission",
+        "meaning": "Le numéro est réservé et le PDF est figé, mais l’émission n’est pas encore enregistrée."
+      },
+      {
+        "term": "Émise",
+        "meaning": "Finances a enregistré le document comme émis."
+      },
+      {
+        "term": "Restant dû",
+        "meaning": "Ce qui reste d’une facture après les paiements et avoirs qui lui sont affectés."
+      },
+      {
+        "term": "Disponible à affecter ou à rembourser",
+        "meaning": "La part d’un paiement ou d’un avoir que vous n’avez pas encore appliquée ou restituée."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Finances ne crée pas de liens de paiement et n’envoie pas de rappels de paiement automatiquement.",
+      "Les soldes couvrent ce qui est enregistré dans Nessie. Les livres tenus ailleurs et les paiements que personne n’a enregistrés ne sont pas inclus.",
+      "Une page de liste ne montre qu’une page d’enregistrements : ne la lisez pas comme un total.",
+      "Finances n’affiche que les enregistrements de l’équipe sélectionnée auxquels votre accès vous donne droit. Les enregistrements de chaque entité juridique sont séparés."
+    ]
+  }
+}

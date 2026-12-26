@@ -1,0 +1,79 @@
+{
+  "goal": {
+    "title": "O que vai fazer",
+    "text": [
+      "Vai configurar a equipa de um estúdio de design inventado, o Juniper Studio. No fim, a sua equipa tem nome e imagem próprios, dois colegas foram convidados, um deles é administrador, e o seu perfil mostra a sua foto e o nome que os agentes usam para o tratar."
+    ],
+    "items": [
+      "Uma conta do Nessie Cloud que seja proprietária da organização, como a que acabou de criar. Veja <signUp>Comece com o Nessie Cloud</signUp>.",
+      "Os endereços de email de dois colegas.",
+      "Uma imagem quadrada para a equipa e uma foto sua, em ficheiros PNG ou JPEG. A imagem da equipa tem de ter 1 MB ou menos."
+    ]
+  },
+  "name": {
+    "title": "1. Dê nome à equipa",
+    "text": [
+      "O seu nome e a sua imagem dizem aos colegas a que equipa se juntaram. Só os proprietários e administradores da organização os podem alterar."
+    ],
+    "steps": [
+      "Na barra da esquerda, escolha <strong>Admin</strong>, depois <strong>Pessoas</strong>. Em <strong>Pessoas e organização</strong>, escolha <strong>Equipes</strong> e escolha a sua equipa. Abre-se o separador <strong>Geral</strong>.",
+      "Em <strong>Nome da equipa</strong>, escreva <strong>Juniper Studio</strong> e prima Enter. A página diz <strong>Guardado</strong>.",
+      "Em <strong>Avatar da equipa</strong>, escolha <strong>Carregar imagem</strong> e selecione a imagem da sua equipa. A nova imagem aparece ao lado do botão."
+    ],
+    "after": [
+      "O seletor de equipas mostra agora o Juniper Studio e a sua imagem."
+    ]
+  },
+  "invite": {
+    "title": "2. Convide dois colegas",
+    "text": [
+      "Defina o que os novos membros podem abrir antes de convidar alguém. Os membros podem sempre usar os Docs e os Canais."
+    ],
+    "steps": [
+      "Escolha <strong>Admin</strong>, depois <strong>Pessoas</strong>. No separador <strong>Membros</strong>, abra <strong>Predefinições das secções da equipa</strong> e defina <strong>Dev</strong> como <strong>Negar</strong>, porque ninguém no estúdio escreve software. Deixe as outras secções como estão.",
+      "Escolha <strong>Convidar pessoas</strong> e escolha <strong>Convidar por email</strong>. Introduza <strong>sam@example.com</strong> em <strong>Email</strong>, usando o endereço real do seu colega, depois escreva <strong>Sam</strong> em <strong>Nome (opcional)</strong> e escolha <strong>Enviar convite</strong>. Uma mensagem diz <strong>Convite enviado</strong>.",
+      "Convide o segundo colega da mesma forma, com o endereço dele e o nome <strong>Priya</strong>.",
+      "Abra o separador <strong>Convites pendentes</strong>. Os dois convites aparecem listados até os colegas os aceitarem por email."
+    ]
+  },
+  "admin": {
+    "title": "3. Torne um colega administrador",
+    "text": [
+      "As pessoas que convida entram como membros. A Sam vai ajudá-lo a gerir a equipa, por isso passa a ser administradora. Faça isto quando a Sam tiver aceitado o convite."
+    ],
+    "steps": [
+      "No separador <strong>Membros</strong>, escolha a Sam.",
+      "Em <strong>Função</strong>, escolha <strong>Admin</strong>. A alteração fica guardada assim que a escolhe."
+    ],
+    "after": [
+      "A linha da Sam em <strong>Membros</strong> mostra agora <strong>Admin</strong>. A Priya continua como <strong>Membro</strong>."
+    ]
+  },
+  "profile": {
+    "title": "4. Defina o seu perfil",
+    "steps": [
+      "Abra o menu da sua conta e escolha <strong>As suas definições</strong>, depois <strong>Perfil</strong>, se ainda não estiver aberto.",
+      "Por baixo da sua foto, escolha <strong>Substituir foto</strong> (diz <strong>Carregar foto</strong> se não tiver nenhuma), escolha o ficheiro, posicione-o e escolha <strong>Guardar foto</strong>. A sua nova foto aparece.",
+      "Em <strong>Como aparece</strong>, escreva como os agentes o devem tratar em <strong>Nome ou forma de tratamento</strong>, por exemplo <strong>Alex</strong>, e escolha <strong>Guardar</strong>. A página diz <strong>Guardado.</strong>"
+    ]
+  },
+  "check": {
+    "title": "Verifique se funcionou",
+    "text": [
+      "O seletor de equipas mostra <strong>Juniper Studio</strong> com a sua imagem. <strong>Admin</strong> → <strong>Pessoas</strong> lista-o a si, e lista a Sam e a Priya assim que tiverem aceitado."
+    ],
+    "items": [
+      "Um convite não foi enviado porque o Nessie pede pagamento ou diz que todos os lugares estão em uso: veja <seats>Lugares e convites</seats>.",
+      "Um convite mostra <strong>A aguardar aprovação de um administrador da organização.</strong>: o seu fornecedor de início de sessão tem de o aprovar primeiro. Veja <approval>Convites a aguardar aprovação</approval>."
+    ]
+  },
+  "next": {
+    "title": "Próximos passos",
+    "items": [
+      "<firstChannel>Crie um canal, converse, responda num fio e faça chamadas</firstChannel>.",
+      "<roles>Escolha o nível de acesso certo</roles> explica todas as funções e definições das secções.",
+      "<teams>Equipes e a sua organização</teams> trata do nome, do logótipo, das cores da organização e de mais equipas.",
+      "<yourSettings>As suas definições</yourSettings> trata das notificações, da aparência e das contas ligadas."
+    ]
+  }
+}

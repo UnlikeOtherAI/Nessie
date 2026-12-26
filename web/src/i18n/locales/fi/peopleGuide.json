@@ -48,7 +48,7 @@
       "title": "Mistä löydät sen",
       "items": [
         "<strong>Admin</strong> vasemmassa valikossa → <strong>Ihmiset</strong>.",
-        "<strong>Admin</strong> → <strong>Yleiskatsaus</strong>: kun kutsuja odottaa, sen rivi avaa Ihmiset-sivun kohdassa <strong>Odottavat kutsut</strong>."
+        "<strong>Ylläpito</strong> → <strong>Ihmiset</strong> → <strong>Yleiskatsaus</strong> kohdassa <strong>Ihmiset ja organisaatio</strong>: kun kutsut odottavat, niiden rivi avaa Ihmiset-näkymän välilehdellä <strong>Odottavat kutsut</strong>."
       ],
       "after": [
         "Sivu näyttää aina tiimin, jossa työskentelet. Nähdäksesi toisen tiimin ihmiset vaihda siihen tiimin vaihtajalla ja avaa Ihmiset uudelleen."
@@ -134,6 +134,8 @@
       "items": [
         "<strong>Omistaja</strong> ja <strong>Järjestelmänvalvoja</strong> ovat hallinnoijan rooleja. Organisaation omistajat ja järjestelmänvalvojat voivat hallinnoida organisaatiota ja isännöidyn laskutuksen yhteydessä hallinnoida sen maksuja. Ryhmän johtajarooli koskee tätä tiimiä.",
         "<strong>Jäsen</strong> on tiimissä työskentelevän tavallinen rooli. <strong>Katseluohjelma</strong> antaa rajoitetumman käyttöoikeuden, jos sitä tarjotaan.",
+        "Organisaation omistajilla ja ylläpitäjillä on samat hallintaoikeudet. Vain omistaja voi <handOver>siirtää omistajuuden</handOver>. Omistajaa ei voi tavallisin keinoin poistaa, poistaa käytöstä tai antaa toista roolia.",
+        "<strong>Vieras</strong> on joku tiimin ulkopuolelta, joka työskentelee vain valituissa projekteissa. Katso <guests>Kutsu vieras</guests>.",
         "<strong>Organisaation laajuisiin</strong> tiimeihin kuuluvat kaikki organisaation jäsenet, myös tulevat jäsenet. Niiden omistajat ja ylläpitäjät tulevat organisaatiosta, joten Peoplella ei ole erillistä jäsenluetteloa kyseiselle tiimille."
       ],
       "after": [
@@ -334,8 +336,95 @@
     },
     "enterprise": {
       "title": "Käytä tiimin omaa osoitetta",
+      "text": [
+        "Organisaation omistajat ja ylläpitäjät voivat osoittaa omistamansa verkkotunnuksen yhdelle tiimille Nessiessä, joka kirjaa ihmiset sisään UnlikeOtherAI:n kautta. Katso <ownAddress>Käytä omaa tiimiosoitettasi</ownAddress>."
+      ]
+    },
+    "signInProblems": {
+      "title": "Kirjautumisongelmat",
+      "text": [
+        "Kun Nessie kirjaa sinut ulos tai ei päästä sisään, viesti kertoo syyn."
+      ],
+      "terms": [
+        {
+          "term": "Tämä laite kirjattiin ulos",
+          "meaning": "Joku lopetti tämän istunnon, ehkä sinä toisesta laitteesta. Kirjaudu uudelleen. Katso <sessions>Kirjaa laite ulos</sessions>."
+        },
+        {
+          "term": "Pääsyäsi tähän tiimiin ei voitu vahvistaa",
+          "meaning": "Kirjautumispalvelu ei voinut vahvistaa pääsyäsi. Kirjaudu uudelleen."
+        },
+        {
+          "term": "Pääsysi tähän organisaatioon on poistettu käytöstä",
+          "meaning": "Pyydä jotakin sen omistajista tai ylläpitäjistä kytkemään se takaisin päälle tai kirjaudu sisään toisella tilillä."
+        },
+        {
+          "term": "Et ole enää tämän organisaation jäsen",
+          "meaning": "Kirjautumispalvelu ei enää listaa sinua jäsenenä. Pyydä organisaation omistajaa tai ylläpitäjää."
+        },
+        {
+          "term": "Kirjautuminen peruttiin tai kirjautuminen vanheni",
+          "meaning": "Aloita kirjautuminen uudelleen."
+        },
+        {
+          "term": "Pääsyä tähän tiimiin ei ole myönnetty",
+          "meaning": "Pyydä tiimin ylläpitäjää."
+        },
+        {
+          "term": "Emme voi tarkistaa tiimin pääsyä juuri nyt, tai kirjautumispalvelu ei vastannut",
+          "meaning": "Odota hetki ja yritä uudelleen."
+        },
+        {
+          "term": "Tämä tiimi vaatii toisen kirjautumisvahvistuksen",
+          "meaning": "Kirjaudu uudelleen sille tiimille."
+        },
+        {
+          "term": "Ei enää kirjautuneena tällä laitteella",
+          "meaning": "Lisää tili uudelleen painamalla <strong>+</strong>."
+        }
+      ],
+      "after": [
+        "Jos viesti sanoo, ettei sovellus voi suorittaa organisaatiosi kirjautumista, avaa organisaatiosi kirjautumislinkki verkkoselaimessa."
+      ]
+    },
+    "approval": {
+      "title": "Kutsut, jotka odottavat hyväksyntää",
+      "text": [
+        "Jotkin organisaatiot vaativat ylläpitäjää hyväksymään kutsun. Se näyttää silloin <strong>Odottaa organisaation ylläpitäjän hyväksyntää.</strong> eikä sitä voi lähettää uudelleen tai peruuttaa Nessiestä.",
+        "Hyväksyntä annetaan kirjautumispalvelussasi, ei Nessiessä. Sivu <strong>Yleiskatsaus</strong> näyttää, kuinka monta kutsua odottaa hyväksyntää."
+      ]
+    },
+    "handOver": {
+      "title": "Siirrä omistajuus",
+      "text": [
+        "Vain omistaja voi tehdä tämän, ja vain aktiiviselle henkilölle."
+      ],
       "steps": [
-        "Tallenna verkkotunnus kohdassa Admin → Enterprise, lisää näytetyt DNS-tietueet ja testaa DNS. Tiimin alkuperäinen osoite toimii edelleen."
+        "Avaa <strong>Ylläpito</strong> → <strong>Ihmiset</strong> → <strong>Kaikki organisaatiossa</strong>.",
+        "Avaa henkilö, josta tulee omistaja, ja paina <strong>Siirrä omistajuus</strong>.",
+        "Lue kysymys ja paina <strong>Siirrä omistajuus</strong> uudelleen."
+      ],
+      "after": [
+        "Henkilöstä tulee organisaation omistaja. Sinusta tulee <strong>Ylläpitäjä</strong>, ja sinulla on sama hallintapääsy kuin ennen."
+      ]
+    },
+    "notConnected": {
+      "title": "Tiimi, joka ei ole yhdistetty",
+      "text": [
+        "Jos tiimi ei ole enää yhteydessä kirjautumispalveluusi, sen jäseniä ei voi listata eikä tiimiä voi avata. Uudelleen kirjautuminen ei auta.",
+        "Nessiessä ei ole painiketta yhdistää tiimiä uudelleen. Ylläpitäjän täytyy luoda tiimi uudelleen kirjautumispalvelussasi."
+      ]
+    },
+    "manageAutomaticAccess": {
+      "title": "Hallinnoi automaattista pääsyä",
+      "items": [
+        "Kytke <strong>Lisää ihmisiä automaattisesti</strong> pois päältä, jolloin kaikki verkkotunnukset keskeytyvät kerralla. Vahvista painamalla <strong>Keskeytä ihmisten lisääminen</strong>.",
+        "Verkkotunnuksen kohdalla näkyy <strong>Odottaa DNS:ää</strong>, <strong>Vahvistettu — ei vielä päällä</strong>, <strong>Päällä</strong>, <strong>Keskeytetty</strong> tai <strong>Vapautettu</strong>. Henkilökohtaisia sähköpostipalveluja ei voi käyttää, ja jokainen alidomain vahvistetaan erikseen.",
+        "Jos DNS-tietue ei enää toimi, paina <strong>Luo uusi tietue</strong>.",
+        "Paina <strong>Lisää jo paikalla olevat ihmiset</strong> lisätäksesi aiemmin liittyneet vastaavat ihmiset. Ajo näyttää, kuinka monta tarkistettiin, täsmäsi, lisättiin, oli jo käytössä tai epäonnistui. <strong>Lopeta lisääminen</strong> lopettaa ajon ja <strong>Aja uudelleen</strong> toistaa sen.",
+        "Jos kirjautumispalvelusi ei enää hyväksy verkkotunnuksen määrittänyttä ylläpitäjää, paina <strong>Valtuuta uudelleen</strong> ja sen jälkeen tiimin nimeä.",
+        "<strong>Poista verkkotunnus</strong> lopettaa säännön. Ihmiset säilyttävät pääsynsä, ja voit lisätä verkkotunnuksen uudelleen.",
+        "Yhden tiimin ylläpitäjä voi kytkeä päälle <strong>Lisää tämän verkkotunnuksen ihmiset tähän tiimiin</strong>."
       ]
     }
   }

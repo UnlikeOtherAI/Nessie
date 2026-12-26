@@ -1,0 +1,69 @@
+{
+  "goal": {
+    "title": "Ce veți face",
+    "text": [
+      "Veți scrie un tichet pentru o mică schimbare pe site-ul unei cafenele, veți pune un agent să pornească pentru el o sesiune de programare pe computerul dumneavoastră și veți verifica pull request-ul care revine. Porniți sesiunea chiar dumneavoastră, din canalul proiectului, ca să vedeți fiecare parte înainte de a lăsa un agent să lucreze tichete fără supraveghere."
+    ],
+    "items": [
+      "Un computer al dumneavoastră, conectat la echipă, cu depozitul site-ului cafenelei pe el. Vedeți <computer>Conectați un Nessie Computer și lăsați un agent să-l folosească</computer>.",
+      "<t3>T3 Code</t3> rulează pe acel computer, conectat la Claude Code sau Codex, cu depozitul adăugat ca proiect. Computerul trebuie să poată trimite o ramură (branch) și să deschidă un pull request pe GitHub sau Forgejo.",
+      "Un proiect cu un tablou, din care faceți parte și pe care îl puteți edita. Vedeți <project>Planificați lucrul pe un tablou</project>.",
+      "Un agent partajat cu echipa, adăugat la <channels>canalul</channels> proiectului și lăsat să folosească computerul dumneavoastră din fila sa <computers>Agenți</computers>. Acest tutorial îl numește <strong>CTO</strong>. Vedeți <agent>Creați primul agent</agent>.",
+      "Un webhook de depozit verificat în proiect. Nessie nu pornește o sesiune T3 Code fără el. Configurarea cere un proprietar sau administrator al organizației și un pull request existent legat de un tichet: urmați <repository>Trimiterea recenziilor de pe GitHub sau Forgejo înapoi la o sesiune de programare</repository>."
+    ]
+  },
+  "write": {
+    "title": "1. Scrieți tichetul",
+    "steps": [
+      "Deschideți tabloul proiectului și apăsați <strong>Sarcină nouă</strong>. Se deschide fereastra noului tichet.",
+      "La <strong>Titlu</strong>, scrieți <strong>Adăugați orarul de duminică</strong>.",
+      "La <strong>Descriere</strong>, scrieți: „Afișați programul de la 10:00 la 16:00 pentru duminică pe pagina cu orarul de deschidere. Lăsați orele din timpul săptămânii așa cum sunt.”",
+      "Apăsați <strong>Creați sarcina</strong>. Tichetul apare pe tablou cu un număr format din abrevierea proiectului și un contor, cum ar fi <strong>CAF-1</strong>."
+    ]
+  },
+  "start": {
+    "title": "2. Porniți lucrul",
+    "steps": [
+      "Deschideți canalul proiectului și apăsați butonul <strong>Rulați pe un computer</strong> din caseta de mesaj. Se deschide o fereastră cu același nume.",
+      "Sub <strong>Agent</strong>, alegeți <strong>CTO</strong>. Sub <strong>Ce poate face</strong>, alegeți <strong>Aplicații locale pe acest computer</strong> și, sub <strong>Computer</strong>, selectați <strong>Computer privat</strong>.",
+      "La <strong>Instrucțiune</strong>, scrieți: „Citește tichetul CAF-1. Pornește o sesiune T3 Code în depozitul site-ului cafenelei ca să faci schimbarea, rulează testele și deschide un pull request care menționează CAF-1. Spune-mi adresa pull request-ului.” Folosiți propriul număr de tichet.",
+      "Apăsați <strong>Porniți rularea pe computer</strong>. Instrucțiunea dumneavoastră apare în canal, iar agentul răspunde după ce a pornit sesiunea."
+    ]
+  },
+  "follow": {
+    "title": "3. Urmăriți sesiunea de programare",
+    "steps": [
+      "Deschideți <strong>Dev</strong> din bara laterală și apăsați <strong>T3 Sessions</strong> în meniul ei. Noua sesiune apare în listă, cu numele proiectului și al lucrării.",
+      "Deschideți sesiunea. Vedeți instrucțiunile primite, ce a scris agentul de programare și fiecare unealtă pe care a rulat-o. Așteptați până când raportează pull request-ul."
+    ],
+    "after": [
+      "Dacă sesiunea cere o aprobare sau un secret, deschideți-o în T3 Code și răspundeți acolo. Ca să-i dați instrucțiuni suplimentare, scrieți în câmpul de mesaj și apăsați <strong>Trimite</strong>."
+    ]
+  },
+  "review": {
+    "title": "4. Verificați pull request-ul",
+    "steps": [
+      "Deschideți pull request-ul la adresa pe care vi l-a dat agentul sau sesiunea, pe GitHub sau Forgejo. Citiți fișierele modificate și rezultatele verificărilor lui.",
+      "Dacă ceva trebuie schimbat, trimiteți sesiunii un mesaj care spune ce, apoi așteptați să împingă din nou. Când sunteți mulțumit, aprobați și îmbinați pull request-ul.",
+      "Deschideți tichetul de pe tablou, lipiți adresa pull request-ului în caseta de comentarii și apăsați <strong>Publicați</strong>. Apoi trageți tichetul în <strong>Gata</strong>."
+    ]
+  },
+  "check": {
+    "title": "Verificați că a funcționat",
+    "text": [
+      "A funcționat dacă pull request-ul îmbinat arată orarul de duminică și menționează tichetul dumneavoastră, iar tichetul este în <strong>Gata</strong>."
+    ],
+    "items": [
+      "Agentul spune să verificați și să activați un webhook de depozit. Webhook-ul din lista de sus lipsește sau este în pauză: urmați <repository>pașii pentru webhook</repository> și alegeți <strong>Reluați</strong> la declanșator.",
+      "Agentul spune că T3 Code nu rulează sau nu găsește o copie locală. Deschideți T3 Code pe computer, asigurați-vă că depozitul este unul dintre proiectele sale și apăsați din nou <strong>Rulați pe un computer</strong>."
+    ]
+  },
+  "next": {
+    "title": "Ce urmează",
+    "items": [
+      "<devTickets>Urmăriți lucrul la tichete în Dev</devTickets>.",
+      "<unattended>Lăsați un agent să lucreze tichete cât timp sunteți plecat</unattended>.",
+      "<factory>Configurați un flux de lucru cu verificare independentă</factory>."
+    ]
+  }
+}
