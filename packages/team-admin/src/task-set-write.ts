@@ -110,7 +110,7 @@ export const updateTaskSetForActor = async (
     await lockTaskSet(tx, id)
     const set = await tx.taskSet.findUniqueOrThrow({ where: { id } })
     if (!['draft', 'paused', 'blocked'].includes(set.status) || set.currentItemId) {
-      throw new TaskSetError('TASK_SET_BUSY', 'Wait for the active item to stop before editing the set.')
+      throw new TaskSetError('TASK_SET_BUSY', 'Wait for the active item to stop before editing the batch job.')
     }
     if (patch.source !== undefined && (set.totalItems > 0 || set.inputClosedAt)) {
       throw new TaskSetError('TASK_SET_SOURCE_FROZEN', 'The input revision is frozen; create another batch job.')
