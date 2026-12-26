@@ -99,11 +99,11 @@
   "test": {
     "title": "Test a workflow",
     "steps": [
-      "In the designer, choose <strong>Test run</strong>. Nessie saves the workflow, installs it if it is not installed yet and starts a run.",
+      "In the designer, choose <strong>Test run</strong>. Nessie saves the workflow, installs it if it is not installed yet and runs what you just saved.",
       "Watch the steps on the canvas. Select a step to see its <strong>Last test run</strong>, with the result, the error and the output."
     ],
     "after": [
-      "A test run is a real run. Messages are sent, agents work and saved values change. Point it at a test channel if that matters."
+      "A test run is a real run. Messages are sent, agents work and saved values change. Point it at a test channel if that matters. A test run does not change what an installation runs: its triggers and <strong>Start run</strong> keep the version it was installed with."
     ]
   },
   "install": {

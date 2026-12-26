@@ -272,6 +272,11 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
     if (!body) {
       return reply
     }
+    // Starting what is installed is member-level; running a saved graph nobody
+    // has installed is not.
+    if (body.useSavedGraph && !requireWorkflowAdmin(actorContext, reply)) {
+      return reply
+    }
 
     const { installationId } = routeParams(request.params, 'installationId')
     let workflowRun

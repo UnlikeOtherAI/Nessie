@@ -12,6 +12,7 @@ Canvas standard: `/admin/automations/workflows/designer` (`admin/src/pages/Workf
 - Private-conversation request opens pinned revision (even after newer publish); Close run returns to editable draft. Child workflow needs manual entry+published revision in same team; approvals route via parent run.
 - Security Audit starter: read-only question on projected ticket fields; hosted classifier lacks ticket/repo/session tools (use T3 role for repo review).
 - Signed alerts, repo events, UTC schedules share ticket-event bindings. Installation grant names responsible person (missing/revoked cannot authorize). Repeated errors share issue key unless regression check adds different release SHA. Schedule ticks coalesce after downtime.
+- V1 **Test run** (web+native) starts `…/workflow-installations/:id/run` with `useSavedGraph` (workflow admins only): the run takes the graph just saved; the installation keeps its pinned graph for triggers and ordinary starts. A retry repeats the retried run's graph snapshot.
 - V2: explicit Save+Publish. V1: no Save; autosaves after change (never mid-drag), status in header; new = local draft until **Create workflow**; stale save→Keep mine / Take theirs.
 
 ## Installed mobile apps
