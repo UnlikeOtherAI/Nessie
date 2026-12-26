@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import {
   NessieButton, NessieButtonRow, NessieErrorState, NessieListRow, NessiePageHeader, NessiePageMargin,
   NessieSection, space,
-} from '@nessie/mobile-ui'
+} from '@nessie/mobile-ui/shell'
 import { fill } from '../../navigation/copy'
 import { readMeAgain } from '../../session/me'
 import { SessionEndedError } from '../../session/request'

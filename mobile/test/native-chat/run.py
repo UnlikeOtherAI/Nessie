@@ -12,7 +12,7 @@ def main():
     library = tests.parents[1] / "packages/mobile-ui/ios/Sources/NessieUI"
     suites = {
         "installed-release": ["ChatWire", "InstalledRelease"],
-        "chat-read-cache": ["ChatWire", "NativeDeltaCodec", "ChatReadCache"],
+        "chat-read-cache": ["ChatWire", "NativeDeltaCodec", "ChatReadCache", "ChatReadCache+Disk"],
         "channels-home": [
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatIdentityArt",
             "ChannelsHome", "ChannelsHomeData", "ChannelsHomeTree", "ChannelsHomeCache", "ConversationRules",

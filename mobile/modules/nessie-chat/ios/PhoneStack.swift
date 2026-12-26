@@ -102,13 +102,61 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     memoryWarningObserver = NotificationCenter.default.addObserver(
       forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
     ) { [weak self] _ in
-      Task { @MainActor in
-        guard let core = self?.core else { return }
-        core.trim(keeping: Set(core.entries.map(\.key)))
-      }
+      Task { @MainActor in self?.trimForMemory(background: false) }
     }
     applyPalette(force: true)
     idle()
+  }
+
+  /// Releases off-screen view controllers, hidden iPad columns, and inactive menus under memory pressure
+  /// or when backgrounded, keeping the visible top screen untouched for the App Switcher snapshot.
+  func trimForMemory(background: Bool) {
+    let keepKeys: Set<String>
+    if background {
+      keepKeys = core.entries.last.map { Set([$0.key]) } ?? []
+    } else {
+      keepKeys = Set(core.entries.suffix(2).map(\.key))
+    }
+    core.trim(keeping: keepKeys)
+    // Drop cached menu models that are not currently visible on screen.
+    let activeMenuOwners = Set(screens.compactMap { ($0 as? MenuScreenController)?.menuOwner })
+    core.menus = core.menus.filter { activeMenuOwners.contains($0.key) }
+    // Replace buried navigation stack controllers with lightweight stubs so their SwiftUI graphs free immediately.
+    if background, screens.count > 1, core.placed.count == screens.count, let top = screens.last {
+      let entryByKey = Dictionary(uniqueKeysWithValues: core.entries.map { ($0.key, $0) })
+      let stubbed: [CoreStack.Placed] = core.placed.map { placed in
+        if placed.screen === top || placed.screen is DeferredStackScreenController { return placed }
+        if placed.screen !== core.home { CoreStack.dispose(placed.screen) }
+        let address = entryByKey[placed.key]?.address ?? ""
+        let stub = core.keep(
+          DeferredStackScreenController(
+            key: placed.key, address: address, title: placed.screen.navigationItem.title, palette: palette
+          ),
+          for: placed.key
+        )
+        return (placed.key, stub)
+      }
+      core.placed = stubbed
+      screens = stubbed.map(\.screen)
+      if navigation.transitionCoordinator == nil {
+        navigation.setViewControllers(screens, animated: false)
+      }
+    }
+    if let home = core.home {
+      if !screens.contains(where: { $0 === home }) && pad?.homeController !== home {
+        home.dispose()
+        core.home = nil
+      } else if background {
+        home.store.pauseForBackground()
+      }
+    }
+    pad?.trimForMemory(background: background)
+  }
+
+  func resumeFromBackground() {
+    syncPadHome()
+    core.home?.store.resumeFromBackground()
+    pad?.homeController?.store.resumeFromBackground()
   }
 
   private func receiveWaitingMessages() {
@@ -197,6 +245,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     case let empty as ChannelsEmptyFloorController: empty.updateSurface(surface, rail: rail)
     case let placeholder as PadInboxPlaceholderController: placeholder.updateSurface(surface, rail: rail)
     case let missing as CoreMissingScreenController: missing.updateSurface(surface, rail: rail)
+    case let deferred as DeferredStackScreenController: deferred.updateSurface(surface)
     default: break
     }
   }

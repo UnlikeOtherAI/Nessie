@@ -10,7 +10,6 @@ import type { CoreService } from '../contract'
 import type { AppCore } from '../navigation/app-core'
 import { Entrance } from '../sign-in/entrance'
 import { EntryOverlay } from '../sign-in/screens/EntryOverlay'
-import { SignedOutScreen } from '../sign-in/screens/SignedOutScreen'
 import { TeamPickerScreen } from '../sign-in/screens/TeamPickerScreen'
 import { AccessWatch } from './access'
 import { ActivityFeed } from './activity'
@@ -126,6 +125,8 @@ export const installShell = ({ app, apiOrigin, callbackUrl, showAssistant, repor
   const sessions = app === 'nessie' ? new SessionWatch(feed, report) : null
 
   function SignedOut(props: SignedOutProps) {
+    const { SignedOutScreen } = require('../sign-in/screens/SignedOutScreen') as
+      typeof import('../sign-in/screens/SignedOutScreen')
     return (
       <SignedOutScreen {...props} {...shared} onLanguage={locale => { language.stage(locale) }}
         onGuides={app === 'nessie' ? () => { openGuides().catch(report) } : undefined} />

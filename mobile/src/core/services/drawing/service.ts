@@ -71,7 +71,16 @@ export class DrawingService {
       default: return null
     }
   }
+  /** Releases cached wireframe players and HTML page DOMs when backgrounded or low on memory. */
+  clear(): void {
+    this.players.clear()
+    this.pages.clear()
+  }
 }
+
+let activeDrawingService: DrawingService | null = null
+
+export const clearDrawingCache = (): void => { activeDrawingService?.clear() }
 
 type Bridge = Pick<ChatModule, 'drawingConnected' | 'drawingReply'> & {
   addListener(event: 'onDrawing', listener: (message: { id: string; request: string }) => void): { remove(): void }
@@ -81,6 +90,7 @@ type Bridge = Pick<ChatModule, 'drawingConnected' | 'drawingReply'> & {
 export const installDrawings = (bridge: Bridge | null, service = new DrawingService()): (() => void) | undefined => {
   // A build older than this file has no such functions.
   if (!bridge?.drawingReply) return undefined
+  activeDrawingService = service
   const subscription = bridge.addListener('onDrawing', ({ id, request }) => {
     const answer = async (): Promise<string> => {
       try {
@@ -94,6 +104,8 @@ export const installDrawings = (bridge: Bridge | null, service = new DrawingServ
   })
   bridge.drawingConnected?.(true)
   return () => {
+    if (activeDrawingService === service) activeDrawingService = null
+    service.clear()
     subscription.remove()
     bridge.drawingConnected?.(false)
   }

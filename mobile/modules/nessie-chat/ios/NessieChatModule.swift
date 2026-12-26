@@ -110,6 +110,7 @@ public final class NessieChatModule: Module {
         MoreSheetPresenter.send = { [weak module] event in
           module?.sendEvent("onMore", event)
         }
+        NessieMemoryCoordinator.shared.start()
       }
     }
     Function("updateMorePalette") { (palette: [String: String]) in
@@ -237,6 +238,8 @@ final class NativeChatSheetController<Content: View>: UIHostingController<Conten
 @MainActor
 private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
   private static var active: ChatCreationPresenter?
+  /// Tracks a dismissed owner until retired so theme/token renewals do not reopen it without retaining the presenter.
+  private static var consumedOwner: String?
 
   private let api: ChatAPI
   private let kind: ChatNewItem
@@ -254,7 +257,7 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
 
   static func present(api: ChatAPI, kind: ChatNewItem, values: [String: String],
     from presenter: UIViewController?, action: @escaping ChatAction) {
-    guard api.isActive else { return }
+    guard api.isActive, consumedOwner != api.owner else { return }
     if let active {
       if active.api.owner == api.owner { updateChatPalette(active.palette, values) }
       return
@@ -282,6 +285,9 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
 
   /// Native account, team or document retirement revokes the grant before calling this.
   static func dismissIfRetired() {
+    if let owner = consumedOwner, ChatSessions.shared.sessions[owner]?.isActive != true {
+      consumedOwner = nil
+    }
     guard let active, !active.api.isActive else { return }
     if active.host == nil { Self.active = nil }
     else { active.dismiss(animated: false) }
@@ -302,9 +308,11 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
   private func complete(destination: String? = nil, confirmed: Bool = false) {
     guard Self.active === self, host != nil else { return }
     host = nil
-    // Keep the owner consumed until the core retires it. A theme or
-    // credential renewal racing the terminal event must not reopen the sheet.
-    guard api.isActive else { Self.active = nil; return }
+    Self.active = nil
+    api.authorizationFailed = nil
+    // Keep only the owner ID consumed until the core retires it; release the presenter and API immediately.
+    guard api.isActive else { return }
+    Self.consumedOwner = api.owner
     if let destination {
       NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
       action("navigate", destination)

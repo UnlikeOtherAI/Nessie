@@ -343,6 +343,33 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     arrange()
   }
 
+  /// Evicts off-screen column controllers and pauses home SSE/timers when backgrounded or under memory pressure.
+  func trimForMemory(background: Bool) {
+    let visibleList = Set(list.viewControllers.map(ObjectIdentifier.init))
+    if let currentScreen = screen, !visibleList.contains(ObjectIdentifier(currentScreen)) {
+      currentScreen.dispose()
+      screen = nil
+    }
+    if let currentList = listPage, !visibleList.contains(ObjectIdentifier(currentList)) {
+      listPage = nil
+    }
+    if let currentHome = homeController {
+      if !visibleList.contains(ObjectIdentifier(currentHome)) {
+        currentHome.dispose()
+        homeController = nil
+      } else if background {
+        currentHome.store.pauseForBackground()
+      }
+    }
+    if !secondaryContainer.showsSupplementary, let extra = supplementaryController {
+      extra.dispose()
+      supplementaryController = nil
+      if !supplementary.viewControllers.isEmpty {
+        supplementary.setViewControllers([], animated: false)
+      }
+    }
+  }
+
   // MARK: - The list column
 
   private func choose(_ key: String) {

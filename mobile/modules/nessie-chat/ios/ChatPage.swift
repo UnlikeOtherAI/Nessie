@@ -144,12 +144,14 @@ struct NativeChatPage: View {
   @State private var announcement = false
   @State private var composeTarget: ChatPath.MailComposeRouteTarget?
   @StateObject private var conversation: ConversationController
+  private let ownsConversation: Bool
   init(
     api: ChatAPI, path: String, action: @escaping ChatAction, bar: ChatPageBar? = nil,
     homeOwned: Bool = false, controller: ConversationController? = nil
   ) {
     self.api = api
     self.homeOwned = homeOwned
+    self.ownsConversation = controller == nil
     _conversation = StateObject(wrappedValue: controller ?? ConversationController(api: api))
     self.path = path
     self.action = action
@@ -391,6 +393,7 @@ struct NativeChatPage: View {
           .onDisappear {
             if api.nativeBrowserClientID != nil { action("browser-thread", "") }
             if bar == nil { conversation.visible = false }
+            if ownsConversation { conversation.dispose() }
           }
           .onChange(of: scenePhase) { _, phase in conversation.active = phase == .active }
           .task(id: [api.owner, path, channel?.id ?? "", thread, roomAgent?.id ?? ""]) {
@@ -455,10 +458,7 @@ struct NativeChatPage: View {
       if let next { presentedResearchID = next }
     }
     .sheet(
-      isPresented: Binding(
-        get: { presentedResearchID != nil },
-        set: { if !$0 { presentedResearchID = nil } }
-      ),
+      isPresented: Binding(get: { presentedResearchID != nil }, set: { if !$0 { presentedResearchID = nil } }),
       onDismiss: {
         NativeChatStatusInk.refresh?()
         if let next = pendingSheetNavigation {
@@ -472,12 +472,8 @@ struct NativeChatPage: View {
     ) {
       if let runID = presentedResearchID {
         ChatResearchBriefView(
-          api: api,
-          runID: runID,
-          navigate: { target in
-            pendingSheetNavigation = target
-            presentedResearchID = nil
-          },
+          api: api, runID: runID,
+          navigate: { pendingSheetNavigation = $0; presentedResearchID = nil },
           close: { presentedResearchID = nil }
         )
         .environment(\.colorScheme, palette.contentScheme)

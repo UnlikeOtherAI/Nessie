@@ -32,12 +32,43 @@ final class ChatTranscriptStore: ObservableObject {
   private var cardTextRetryAfter: [ChatCardTextRequest: Date] = [:]
   private var cardTextOrder: [ChatCardTextRequest] = []
 
+  private static let maxRowsInMemory = 160
+  private static let backgroundRetainedRows = 40
+  private var memoryObservers: [NSObjectProtocol] = []
+
   init(
     api: ChatAPI, thread: String, root: String?, remember: Bool, seed: ChatTranscriptPage?, fresh: Bool = false
   ) {
     self.api = api; self.fresh = fresh; self.thread = thread; self.root = root; self.remember = remember
     rows = seed?.messages ?? []; parent = seed?.parent; cursor = seed?.cursor; deltaSyncAt = seed?.syncAt
     phase = seed == nil ? .loading : .ready
+    memoryObservers = [
+      NotificationCenter.default.addObserver(
+        forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+      ) { [weak self] _ in Task { @MainActor in self?.trimForMemory() } },
+      NotificationCenter.default.addObserver(
+        forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+      ) { [weak self] _ in Task { @MainActor in self?.trimForMemory() } },
+    ]
+  }
+
+  deinit {
+    for observer in memoryObservers { NotificationCenter.default.removeObserver(observer) }
+  }
+
+  /// Drops older off-screen scrollback rows on backgrounding or memory warning, updating the cursor so
+  /// scrolling up reloads them seamlessly.
+  func trimForMemory(keeping count: Int = backgroundRetainedRows) {
+    for task in cardTextRequests.values { task.cancel() }
+    cardTextRequests.removeAll(keepingCapacity: false)
+    cardTextRetryAfter.removeAll(keepingCapacity: false)
+    cardTextOrder.removeAll(keepingCapacity: false)
+    guard rows.count > count else { return }
+    let trimmed = Array(rows.suffix(count))
+    if let oldest = trimmed.first {
+      cursor = "\(oldest["createdAt"].text)|\(oldest.id)"
+    }
+    rows = trimmed
   }
 
   /// A retained page gets a new grant after Back. Preserve rows and scroll, but never apply

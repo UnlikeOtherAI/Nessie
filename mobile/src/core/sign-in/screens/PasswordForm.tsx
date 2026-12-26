@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import {
   NessieButton, NessieFormField, NessiePageMargin, NessieSectionHeader, NessieTextField, space,
-} from '@nessie/mobile-ui'
+} from '@nessie/mobile-ui/shell'
 import type { PasswordSignIn } from '../../contract'
 import type { SignInCopy } from '../copy'
 import { passwordProblems } from '../password'

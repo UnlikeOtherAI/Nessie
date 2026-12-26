@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { AppState, BackHandler, Linking, Platform } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { chatModule } from '../../components/NativeScreens'
+import { installClientRenderer } from '../../lib/android-client-renderer'
 import { startDevInspector } from '../../lib/dev-inspector'
 import { reportMobileFault } from '../../lib/error-reporting'
 import { installNativeChatDictation } from '../../lib/native-chat-dictation-install'
@@ -82,8 +83,6 @@ export const useNativeModules = (): void => {
   useEffect(() => subscribeToCallPushCancellation(), [])
   useEffect(() => {
     if (Platform.OS !== 'android') return undefined
-    const { installClientRenderer } = require('../../lib/android-client-renderer.android') as
-      typeof import('../../lib/android-client-renderer.android')
     return installClientRenderer(requireOptionalNativeModule('NessieAndroidChat'))
   }, [])
   // The message box dictates through the app's own on-device dictation, never a second engine.

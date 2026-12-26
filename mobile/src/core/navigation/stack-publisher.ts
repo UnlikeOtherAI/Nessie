@@ -8,9 +8,10 @@ import type { Admittance } from './grants'
 import { menuTitle } from './menu-controller'
 import { menuSlotOf, type MenuSlot } from './menu-slots'
 import type { NavEntry } from './presenter'
-import { topOf, type NavState } from './reducer'
+import { stackOf, topOf, type NavState } from './reducer'
 import {
-  HOME_SCREEN, LIST_SCREEN, RecentTabs, visitsOf, type CoreScene, type SceneNeeds, type ScenePresenter,
+  HOME_SCREEN, IOS_KEPT_TABS, LIST_SCREEN, RecentTabs, visitsOf, type CoreScene, type SceneNeeds,
+  type ScenePresenter,
 } from './scene'
 
 /** What the iPad's sections column shows beyond the tabs themselves. */
@@ -60,10 +61,11 @@ const kindOf = (entry: NavEntry, besideList: boolean): StackKind => {
  * thing to get right: a session, then what names its owner, then the history.
  */
 export class StackPublisher implements ScenePresenter {
-  private readonly recent = new RecentTabs()
+  private readonly recent = new RecentTabs(IOS_KEPT_TABS)
   private readonly sent = new Map<string, string>()
   private generation = ''
   private answered = 0
+  private backgrounded = false
   private scene: CoreScene | null = null
 
   constructor(private readonly send: Send, private chrome: StackChrome) {}
@@ -71,8 +73,31 @@ export class StackPublisher implements ScenePresenter {
   /** The last Channels list of this device, up before anybody is signed in. */
   showCachedHome(endpoint: string): void { this.send({ t: 'cachedHome', endpoint }) }
 
+  setForeground(foreground: boolean): void {
+    this.backgrounded = !foreground
+  }
+
+  trimMemory(background: boolean): void {
+    this.backgrounded = background
+    if (this.scene) this.recent.trimTo(this.scene.state.selected)
+    this.sent.clear()
+  }
+
+  /**
+   * Entries that keep live native sessions and SwiftUI view graphs.
+   * Foreground keeps the top 2 screens of the active tab (for smooth edge-swipe Back)
+   * plus the top screen of at most 1 recent inactive tab; background keeps only the active top screen.
+   */
+  private hydrated(state: NavState): readonly NavEntry[] {
+    if (this.backgrounded) {
+      this.recent.trimTo(state.selected)
+      return stackOf(state, state.selected).slice(-1)
+    }
+    return this.recent.use(state).flatMap(tab => stackOf(state, tab).slice(tab === state.selected ? -2 : -1))
+  }
+
   needs(state: NavState): SceneNeeds {
-    const visits = visitsOf(state, this.recent.use(state))
+    const visits = this.hydrated(state)
     const { besideList } = state.layout
     const kind = (entry: NavEntry) => kindOf(entry, besideIn(state.layout, entry.tab))
     const screens: Admittance[] = visits.filter(entry => kind(entry) === 'page')
@@ -81,11 +106,11 @@ export class StackPublisher implements ScenePresenter {
     if (channels && (besideList || visits.some(entry => kindOf(entry, false) === 'home'))) {
       screens.push({ key: HOME_SCREEN, path: '/channels-home' })
     }
-    const list = besideList ? padListOf(state) : null
+    const list = besideList && !this.backgrounded ? padListOf(state) : null
     if (list?.path) screens.push({ key: LIST_SCREEN, path: list.path })
     if (state.sheet) screens.push({ key: state.sheet.key, path: state.sheet.address })
     const menus = visits.flatMap(entry => kind(entry) === 'menu' ? [menuSlotOf(pathnameOf(entry.address))] : [])
-    const column = clientsColumnOf(state)
+    const column = this.backgrounded ? null : clientsColumnOf(state)
     return { screens, menus: [...new Set([...menus, list?.slot, column])].flatMap(slot => slot ? [slot] : []) }
   }
 
@@ -124,18 +149,21 @@ export class StackPublisher implements ScenePresenter {
 
   private history(scene: CoreScene): NativeStackMessage {
     const { state } = scene
-    const live = visitsOf(state, this.recent.use(state))
+    const live = this.hydrated(state)
+    const liveKeys = new Set(live.map(({ key }) => key))
     return {
       t: 'stack', answered: this.answered, generation: state.generation, tab: state.selected,
-      entries: visitsOf(state, [state.selected]).map((entry, index) => this.entry(entry, index, scene)),
+      entries: visitsOf(state, [state.selected]).map((entry, index) =>
+        this.entry(entry, index, scene, liveKeys.has(entry.key))),
       live: live.map(({ key }) => key), ...(clientsColumnOf(state) ? { clientsSplit: true } : {}),
     }
   }
 
-  private entry(entry: NavEntry, index: number, scene: CoreScene): NativeStackEntry {
+  private entry(entry: NavEntry, index: number, scene: CoreScene, hydrated: boolean): NativeStackEntry {
     const { key, address } = entry
     const { copy, state } = scene
     const kind = kindOf(entry, besideIn(state.layout, entry.tab))
+    if (!hydrated) return { kind: 'deferred', key, address }
     if (kind === 'home' || kind === 'floor') return { kind, key, address }
     if (kind === 'menu') {
       const slot = menuSlotOf(pathnameOf(address))

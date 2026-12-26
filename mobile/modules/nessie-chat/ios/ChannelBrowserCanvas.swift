@@ -53,7 +53,10 @@ import UIKit
       socket = nil
       connected = false
       tabs = []
-      if Task.isCancelled { return }
+      if Task.isCancelled {
+        picture = nil
+        return
+      }
       // Anything but a clean close may have lost a gesture: the person resumes on a fresh connection.
       if code != 1000 { inputStopped = true }
       await preview(api: api, base: base)
@@ -78,7 +81,7 @@ import UIKit
     guard let comma = dataURL.firstIndex(of: ","),
       let data = Data(base64Encoded: String(dataURL[dataURL.index(after: comma)...]))
     else { return nil }
-    return UIImage(data: data)
+    return ChatAvatarImages.downsample(data, maxPixelSize: 1_280)
   }
 
   private func apply(_ message: URLSessionWebSocketTask.Message) {

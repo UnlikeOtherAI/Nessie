@@ -7,8 +7,8 @@ import UIKit
 enum ChatAvatarImages {
   private static let cache: NSCache<NSString, UIImage> = {
     let cache = NSCache<NSString, UIImage>()
-    cache.countLimit = 96
-    cache.totalCostLimit = 8 * 1024 * 1024
+    cache.countLimit = 64
+    cache.totalCostLimit = 4 * 1024 * 1024
     return cache
   }()
   private static let session: URLSession = {
@@ -19,11 +19,18 @@ enum ChatAvatarImages {
     config.timeoutIntervalForRequest = 15
     return URLSession(configuration: config)
   }()
-  private static let memoryObserver: NSObjectProtocol = NotificationCenter.default.addObserver(
-    forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
-  ) { _ in
-    Task { @MainActor in clearCache() }
-  }
+  private static let memoryObserver: [NSObjectProtocol] = [
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+    ) { _ in
+      Task { @MainActor in clearCache() }
+    },
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+    ) { _ in
+      Task { @MainActor in clearCache() }
+    },
+  ]
 
   static func clearCache() {
     cache.removeAllObjects()

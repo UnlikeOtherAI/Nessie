@@ -1,3 +1,4 @@
+import CryptoKit
 import NessieUI
 import UIKit
 
@@ -10,27 +11,38 @@ enum DrawingPictures {
     return found
   }
 
-  /// A picture wider or higher than this is read smaller: no phone shows more of it.
-  private static let most: CGFloat = 2_048
+  /// A picture wider or higher than this is downsampled directly via ImageIO so full-res bitmaps never decode in RAM.
+  private static let maxPixels = 1_280
 
   static func decoded(_ bytes: Data) -> UIImage? {
-    guard let image = UIImage(data: bytes), image.size.width > 0, image.size.height > 0 else { return nil }
-    let factor = most / max(image.size.width, image.size.height)
-    guard factor < 1 else { return image }
-    return image.preparingThumbnail(
-      of: CGSize(width: image.size.width * factor, height: image.size.height * factor)) ?? image
+    ChatAvatarImages.downsample(bytes, maxPixelSize: maxPixels)
   }
 
-  private static let cache = NSCache<NSString, UIImage>()
+  private static let cache: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
+    cache.countLimit = 24
+    cache.totalCostLimit = 8 * 1024 * 1024
+    return cache
+  }()
+
+  static func clearCache() {
+    cache.removeAllObjects()
+  }
+
+  private static func key(for address: String) -> NSString {
+    let digest = SHA256.hash(data: Data(address.utf8))
+    return digest.map { String(format: "%02x", $0) }.joined() as NSString
+  }
 
   private static func decoded(_ address: String) -> UIImage? {
-    if let known = cache.object(forKey: address as NSString) { return known }
+    let cacheKey = key(for: address)
+    if let known = cache.object(forKey: cacheKey) { return known }
     guard let comma = address.firstIndex(of: ","),
       let bytes = Data(
         base64Encoded: String(address[address.index(after: comma)...]), options: .ignoreUnknownCharacters
       ),
       let image = decoded(bytes) else { return nil }
-    cache.setObject(image, forKey: address as NSString)
+    cache.setObject(image, forKey: cacheKey, cost: ChatAvatarImages.pixelCost(image))
     return image
   }
 }

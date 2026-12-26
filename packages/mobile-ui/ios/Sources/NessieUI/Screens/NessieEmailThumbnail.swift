@@ -33,6 +33,11 @@ public struct NessieEmailThumbnail: View {
     EmailThumbnails.kept(name(key, size: size, displayScale: displayScale)) != nil
   }
 
+  /// Releases all cached email thumbnail bitmaps (e.g., on memory warning or backgrounding).
+  @MainActor public static func clearCache() {
+    EmailThumbnails.clear()
+  }
+
   private static func name(_ key: String, size: CGSize, displayScale: CGFloat) -> String {
     key + "|\(Int(size.width))x\(Int(size.height))@\(Int(displayScale))"
   }
@@ -67,11 +72,25 @@ public struct NessieEmailThumbnail: View {
 private enum EmailThumbnails {
   private static let memory: NSCache<NSString, UIImage> = {
     let memory = NSCache<NSString, UIImage>()
-    memory.totalCostLimit = 48 * 1024 * 1024
+    memory.countLimit = 48
+    memory.totalCostLimit = 8 * 1024 * 1024
     return memory
   }()
+  private static let observers: [NSObjectProtocol] = [
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+    ) { _ in Task { @MainActor in clear() } },
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+    ) { _ in Task { @MainActor in clear() } },
+  ]
 
-  static func kept(_ name: String) -> UIImage? { memory.object(forKey: name as NSString) }
+  static func clear() { memory.removeAllObjects() }
+
+  static func kept(_ name: String) -> UIImage? {
+    _ = observers
+    return memory.object(forKey: name as NSString)
+  }
 
   static func draw(
     _ page: NessieEmailPage, name: String, size: CGSize, displayScale: CGFloat, pictures: [String: UIImage]

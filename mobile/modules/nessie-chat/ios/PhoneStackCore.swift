@@ -61,7 +61,15 @@ final class CoreStack {
     tab = ""
   }
 
-  static func dispose(_ screen: UIViewController) { (screen as? ChatScreenController)?.dispose() }
+  static func dispose(_ screen: UIViewController) {
+    switch screen {
+    case let chat as ChatScreenController: chat.dispose()
+    case let inbox as InboxScreenController: inbox.dispose()
+    case let home as HomeScreenController: home.dispose()
+    case let menu as MenuScreenController: menu.dispose()
+    default: break
+    }
+  }
 }
 
 /// What the app core says is open, drawn. The core sends the whole history of the selected tab; this
@@ -136,6 +144,13 @@ extension PhoneStackHost {
     case "floor":
       return core.shelf[entry.key] as? ChannelsEmptyFloorController ?? core.keep(
         ChannelsEmptyFloorController(palette: palette), for: entry.key)
+    case "deferred":
+      if let stub = core.shelf[entry.key] as? DeferredStackScreenController { return stub }
+      let priorTitle = core.shelf[entry.key]?.navigationItem.title
+      if let prior = core.shelf.removeValue(forKey: entry.key) { CoreStack.dispose(prior) }
+      return core.keep(
+        DeferredStackScreenController(key: entry.key, address: entry.address, title: priorTitle, palette: palette),
+        for: entry.key)
     case "page":
       if let api = coreSession(entry) { return corePage(entry, api: api) }
     default: break

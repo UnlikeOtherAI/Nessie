@@ -1,7 +1,8 @@
-import { foldT3ThreadGroupName, type T3ThreadGroup } from '@nessie/schemas/dev-machines'
+import type { T3ThreadGroup } from '@nessie/schemas/dev-machines'
 import { compareActive, type T3DisplaySession, type T3PartitionedSessions } from './recent-t3-sessions'
 
-export const foldGroupName = foldT3ThreadGroupName
+/** Matches `foldT3ThreadGroupName` in `@nessie/executor-protocol/t3-local-sessions` without loading protocol schemas. */
+export const foldGroupName = (name: string): string => name.trim().normalize('NFC').toLowerCase()
 type Group = Omit<T3ThreadGroup, 'id'> & { id?: string }
 type Member = { group?: Group | null; updatedAt: string }
 const getKey = (group: Group) => group.id ? 'id:' + group.id : 'name:' + foldGroupName(group.name)

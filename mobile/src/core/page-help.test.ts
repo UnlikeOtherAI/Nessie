@@ -3,27 +3,32 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { FINANCE_HELP_NAMESPACES } from '../../../admin/src/facades/finance-help/content'
-import { PAGE_HELP } from '../../../admin/src/facades/page-help/content'
+import { buildHelpCatalog, collectHelpKeys } from '../../scripts/help-words'
 import { meOf } from './core-fixtures'
+import { clearHelpWordsCache, helpWords } from './services/help-words'
 import { PageHelps } from './services/page-help'
 
 const locales = fileURLToPath(new URL('../../../admin/src/i18n/locales', import.meta.url).href)
+const generated = fileURLToPath(new URL('./services/help-words', import.meta.url).href)
 const words = (locale: string) => (namespace: string): unknown =>
   JSON.parse(readFileSync(join(locales, locale, `${namespace}.json`), 'utf8'))
 
-test('the app carries every namespace that help is written in, in each language', () => {
-  const source = readFileSync(fileURLToPath(new URL('./services/help-words.ts', import.meta.url).href), 'utf8')
-  const patterns = [...source.matchAll(/^\s+\/(\^.+)\/\),$/gm)].map(([, pattern]) => new RegExp(pattern ?? ''))
-  assert.equal(patterns.length, source.match(/require\.context\(/g)?.length)
-  const carried = (locale: string, name: string) =>
-    patterns.filter(pattern => pattern.test(`./${locale}/${name}.json`)).length
-  for (const locale of readdirSync(locales)) {
-    for (const name of [...Object.values(PAGE_HELP).map(topic => topic.words), ...FINANCE_HELP_NAMESPACES]) {
-      assert.equal(carried(locale, name), 1, `${locale}/${name}`)
-    }
-    assert.equal(carried(locale, 'shell'), 0)
+test('the app carries every minimal help catalog in sync with Admin locales, without extra namespaces', () => {
+  const keys = collectHelpKeys()
+  assert.equal(keys.has('shell'), false)
+  for (const locale of readdirSync(locales).sort()) {
+    const actual = JSON.parse(readFileSync(join(generated, `${locale}.generated.json`), 'utf8')) as unknown
+    assert.deepEqual(actual, buildHelpCatalog(locale, keys), `${locale}.generated.json is out of sync`)
   }
+  // Runtime helpWords reads the same generated catalog and can clear its in-memory cache.
+  const runtimeHelps = new PageHelps(helpWords, error => { throw error })
+  const fullHelps = new PageHelps(words, error => { throw error })
+  assert.deepEqual(runtimeHelps.of('a', '/calendar', 'en-GB', meOf()), fullHelps.of('a', '/calendar', 'en-GB', meOf()))
+  assert.deepEqual(runtimeHelps.of('a', '/finance/overview', 'cs', meOf()),
+    fullHelps.of('a', '/finance/overview', 'cs', meOf()))
+  clearHelpWordsCache()
+  runtimeHelps.trim()
+  assert.deepEqual(runtimeHelps.of('a', '/calendar', 'en-GB', meOf()), fullHelps.of('a', '/calendar', 'en-GB', meOf()))
 })
 
 test('help that cannot be read is reported once and shows nothing', () => {

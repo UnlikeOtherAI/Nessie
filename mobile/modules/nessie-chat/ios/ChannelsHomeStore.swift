@@ -142,7 +142,7 @@ final class ChannelsHomeStore: ObservableObject {
       while !Task.isCancelled {
         guard let self, self.api?.isActive == true else { return }
         await self.readReadiness()
-        try? await Task.sleep(for: .seconds(30))
+        do { try await Task.sleep(for: .seconds(30)) } catch { return }
       }
     }
     peoplePresence = Task { [weak self] in
@@ -291,23 +291,33 @@ final class ChannelsHomeStore: ObservableObject {
     compose()
   }
 
+  func pauseForBackground() {
+    events?.cancel(); events = nil
+    readiness?.cancel(); readiness = nil
+    peoplePresence?.cancel(); peoplePresence = nil
+    availabilityExpiry?.cancel(); availabilityExpiry = nil
+    mailSummaryTask?.cancel(); mailSummaryTask = nil
+    pending?.cancel(); pending = nil
+    for page in pages.values { page.retire() }
+    pages.removeAll(keepingCapacity: false)
+  }
+
+  func resumeFromBackground() {
+    guard let api, api.isActive else { return }
+    listen()
+    watchReadiness()
+  }
+
   func stop() {
     if let mailMutationObserver {
       NotificationCenter.default.removeObserver(mailMutationObserver)
       self.mailMutationObserver = nil
     }
     credentialObserver?.cancel(); credentialObserver = nil
-    events?.cancel(); events = nil
-    readiness?.cancel(); readiness = nil
-    peoplePresence?.cancel(); peoplePresence = nil
-    availabilityExpiry?.cancel(); availabilityExpiry = nil
-    mailSummaryTask?.cancel(); mailSummaryTask = nil
+    pauseForBackground()
     availabilityRequest = UUID()
     candidateIDs = []
-    pending?.cancel()
     pendingDestination = nil
-    for page in pages.values { page.retire() }
-    pages = [:]
     // Nothing from the last sign-in or team stays on screen.
     data = nil; tree.branches = [:]; cachedBar = nil; menu = nil; problem = nil; column.snapshot = nil
     lastEventID = ""

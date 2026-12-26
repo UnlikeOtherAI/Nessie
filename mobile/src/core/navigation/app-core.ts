@@ -195,12 +195,25 @@ export class AppCore {
   }
 
   setForeground(foreground: boolean): void {
+    this.config.presenter.setForeground?.(foreground)
     if (foreground) {
       this.store.retryNow()
       this.learnFacts()
-    } else this.config.storage.flush()
+      this.present()
+    } else {
+      this.config.storage.flush()
+      this.trimMemory(true)
+    }
     this.menus.setForeground(foreground)
     for (const listener of [...this.foreground]) listener(foreground)
+  }
+
+  /** Releases off-screen screen grants, menu payloads, and caches when backgrounded or under memory pressure. */
+  trimMemory(background = false): void {
+    this.config.presenter.trimMemory?.(background)
+    this.menus.trimMemory(background)
+    this.present()
+    this.releaseClosedNow()
   }
 
   /** A tab, chosen in the bar, the rail, the iPad's sections column or More. */
@@ -435,10 +448,16 @@ export class AppCore {
   private releaseClosed(): void {
     this.cancelRelease ??= (this.config.release ?? releaseLater)(() => {
       this.cancelRelease = undefined
-      const { state } = this.navigation.getView()
-      if (this.store.session()?.generation !== state.generation) return
-      this.grants.release([...this.config.presenter.needs(state).screens, ...this.hold.needs(state)])
+      this.releaseClosedNow()
     })
+  }
+
+  private releaseClosedNow(): void {
+    this.cancelRelease?.()
+    this.cancelRelease = undefined
+    const { state } = this.navigation.getView()
+    if (this.store.session()?.generation !== state.generation) return
+    this.grants.release([...this.config.presenter.needs(state).screens, ...this.hold.needs(state)])
   }
 
   /** A call named by the address that just opened rings once. */

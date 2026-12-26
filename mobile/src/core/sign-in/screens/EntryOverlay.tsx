@@ -2,18 +2,13 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { BackHandler, View } from 'react-native'
 import {
   NessieButton, NessieErrorState, NessiePageHeader, NessiePageMargin, NessieSpinner, space,
-} from '@nessie/mobile-ui'
+} from '@nessie/mobile-ui/shell'
 import { fill } from '../../navigation/copy'
 import type { EntryProps } from '../../services'
 import { problemText, signInCopy } from '../copy'
 import type { Entrance } from '../entrance'
 import type { SignInProblem } from '../problems'
-import { CodeScreen } from './CodeScreen'
-import { CreateScreen } from './CreateScreen'
 import { EntryFrame } from './EntryFrame'
-import { FirstRunScreen } from './FirstRunScreen'
-import { HomelessScreen } from './HomelessScreen'
-import { ProviderButtons } from './ProviderButtons'
 
 export type EntryScreenProps = Omit<EntryProps, 'onCover'> & {
   entrance: Entrance
@@ -48,10 +43,22 @@ export function EntryOverlay({ onCover, ...props }: EntryProps & EntryScreenProp
   switch (shown?.kind) {
     case undefined: return null
     case 'add-account': return <AddAccountScreen {...props} />
-    case 'create': return <CreateScreen {...props} />
-    case 'homeless': return <HomelessScreen {...props} />
-    case 'bootstrap': return <FirstRunScreen {...props} token={shown.token} />
-    case 'code': return <CodeScreen {...props} />
+    case 'create': {
+      const { CreateScreen } = require('./CreateScreen') as typeof import('./CreateScreen')
+      return <CreateScreen {...props} />
+    }
+    case 'homeless': {
+      const { HomelessScreen } = require('./HomelessScreen') as typeof import('./HomelessScreen')
+      return <HomelessScreen {...props} />
+    }
+    case 'bootstrap': {
+      const { FirstRunScreen } = require('./FirstRunScreen') as typeof import('./FirstRunScreen')
+      return <FirstRunScreen {...props} token={shown.token} />
+    }
+    case 'code': {
+      const { CodeScreen } = require('./CodeScreen') as typeof import('./CodeScreen')
+      return <CodeScreen {...props} />
+    }
     case 'opening': return <OpeningScreen {...props} view={shown} />
     case 'browser': return <BrowserEntryScreen key={shown.ssoIntent} {...props} />
   }
@@ -60,6 +67,7 @@ export function EntryOverlay({ onCover, ...props }: EntryProps & EntryScreenProp
 function AddAccountScreen({ core, entrance, locale, presentation }: EntryScreenProps) {
   const copy = signInCopy(locale)
   const email = core.store.session()?.me.user.email ?? ''
+  const { ProviderButtons } = require('./ProviderButtons') as typeof import('./ProviderButtons')
   return (
     <EntryFrame presentation={presentation} locale={locale} title={copy.signIn.addTitle}
       onClose={() => entrance.close()}>

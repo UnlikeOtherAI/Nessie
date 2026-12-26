@@ -6,6 +6,7 @@ import { isPageHelpTopic } from '../../../../admin/src/facades/page-help/content
 import type { PageHelpTopic } from '../../../../admin/src/lib/page-help-topics'
 import { catalogText } from '../../../../admin/src/facades/page-help/words'
 import type { NativeLocale } from '../../i18n/native'
+import { clearHelpWordsCache } from './help-words'
 import type { Report } from './pulse'
 
 export type { PageHelp }
@@ -48,8 +49,14 @@ export class PageHelps {
     return help
   }
 
+  trim(): void {
+    this.written.clear()
+    clearHelpWordsCache()
+  }
+
   forget(): void {
     this.topics.clear()
     this.written.clear()
+    clearHelpWordsCache()
   }
 }

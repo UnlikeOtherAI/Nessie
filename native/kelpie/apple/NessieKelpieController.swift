@@ -5,9 +5,14 @@ import KelpieBrowser
 /// A host owns the container; every control inside it belongs to Kelpie.
 @MainActor
 protocol NessieKelpiePresentation: AnyObject {
+    var isVisible: Bool { get }
     func show(_ browser: KelpieBrowserSession) async throws
     func hide()
     func close()
+}
+
+extension NessieKelpiePresentation {
+    var isVisible: Bool { false }
 }
 
 @MainActor
@@ -100,6 +105,19 @@ final class NessieKelpieController {
 
     /// Returning to Nessie retains tabs while pausing browser automation.
     func hide() { presentation.hide() }
+
+    /// Releases a hidden embedded browser runtime under backgrounding or memory pressure after saving tabs.
+    func suspendForMemoryPressure(background: Bool) {
+        guard let browser, !presentation.isVisible else { return }
+        #if os(iOS)
+        browser.setScenePhase(.background)
+        #elseif os(macOS)
+        browser.setForeground(false)
+        #endif
+        presentation.close()
+        browser.close()
+        self.browser = nil
+    }
 
     func retire() {
         generation = UUID()

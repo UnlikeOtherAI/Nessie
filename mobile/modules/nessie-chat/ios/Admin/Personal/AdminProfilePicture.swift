@@ -18,7 +18,7 @@ func adminPersonalPortrait(_ session: AdminSession) async -> UIImage? {
   defer { try? FileManager.default.removeItem(at: file) }
   do {
     try await session.api.download(path, to: file)
-    return UIImage(data: try Data(contentsOf: file))
+    return ChatAvatarImages.downsample(url: file, maxPixelSize: 1_024)
   } catch {
     return nil
   }

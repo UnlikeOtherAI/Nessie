@@ -142,7 +142,9 @@ final class HomeScreenController: UIHostingController<AnyView> {
   /// Nothing from this sign-in or team stays on screen once the home leaves the stack.
   func dispose() {
     starting?.cancel()
+    starting = nil
     store.stop()
+    rootView = AnyView(EmptyView())
   }
 }
 
@@ -222,6 +224,13 @@ final class MenuScreenController: UIHostingController<AnyView> {
     super.viewDidAppear(animated)
     NativeChatStatusInk.refresh?()
   }
+
+  func dispose() {
+    state.snapshot = nil
+    bar = nil
+    drawnBar = nil
+    rootView = AnyView(EmptyView())
+  }
 }
 
 private struct StackMenuSurface: View {
@@ -245,7 +254,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
   /// The core's name for this visit; nil until the core answers the tap on the Channels home that opened it.
   var ledgerKey: String?
   let bar: ChatPageBar
-  private let conversation: ConversationController
+  private var conversation: ConversationController?
   private var appeared = false
   private var uncovered = false
   private let palette: ChatPalette
@@ -278,9 +287,9 @@ final class ChatScreenController: UIHostingController<AnyView> {
       state.title = titleHint
     }
     bar = ChatPageBar(state)
-    conversation = ConversationController(api: api)
     let clientsRoute = ClientsRoute(path: path)
     super.init(rootView: AnyView(EmptyView()))
+    if drawsConversation { conversation = ConversationController(api: api) }
     navigationItem.backButtonDisplayMode = .minimal
     render()
     if api.isAdminPage { return }
@@ -314,7 +323,16 @@ final class ChatScreenController: UIHostingController<AnyView> {
     guard next !== api || pathChanged else { return }
     api = next
     path = next.path
-    conversation.bind(next, path: path)
+    if drawsConversation {
+      if let conversation {
+        conversation.bind(next, path: path)
+      } else {
+        conversation = ConversationController(api: next)
+      }
+    } else if let conversation {
+      conversation.dispose()
+      self.conversation = nil
+    }
     render()
   }
 
@@ -323,7 +341,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
     guard homeOwned, nextPath != path else { return }
     api.updatePath(nextPath)
     path = nextPath
-    conversation.bind(api, path: path)
+    conversation?.bind(api, path: path)
     render()
   }
 
@@ -374,8 +392,10 @@ final class ChatScreenController: UIHostingController<AnyView> {
       api.authorizationFailed = { send("renew", "") }
       return
     }
+    let controller = conversation ?? ConversationController(api: api)
+    conversation = controller
     let page = NativeChatPage(
-      api: api, path: path, action: send, bar: bar, homeOwned: homeOwned, controller: conversation)
+      api: api, path: path, action: send, bar: bar, homeOwned: homeOwned, controller: controller)
       .environment(\.openMessagePresenter, { send("present-message", $0) })
       .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
     show(page)
@@ -442,26 +462,31 @@ final class ChatScreenController: UIHostingController<AnyView> {
 
   func setUncovered(_ value: Bool) {
     uncovered = value
-    conversation.visible = !api.isAdminPage && appeared && uncovered
+    conversation?.visible = !api.isAdminPage && appeared && uncovered
   }
 
   func dispose() {
-    conversation.dispose()
+    conversation?.dispose()
+    conversation = nil
+    api.authorizationFailed = nil
     bar.perform = { _ in }
     observation?.cancel()
+    observation = nil
     doorways?.cancel()
+    doorways = nil
+    rootView = AnyView(EmptyView())
   }
 
   override func viewWillDisappear(_ animated: Bool) {
     appeared = false
-    conversation.visible = false
+    conversation?.visible = false
     super.viewWillDisappear(animated)
   }
 
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     appeared = true
-    conversation.visible = !api.isAdminPage && uncovered
+    conversation?.visible = !api.isAdminPage && uncovered
     NativeChatStatusInk.refresh?()
   }
 }

@@ -9,6 +9,7 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
     weak var mainWindow: UIWindow?
     weak var externalScene: UIWindowScene?
     private var visible = false
+    var isVisible: Bool { visible }
     private var generation = UUID()
     private var browser: KelpieBrowserPresentation?
     private var container: UIViewController?
@@ -69,7 +70,7 @@ final class NessieKelpieIOSPresentation: NSObject, NessieKelpiePresentation, UIA
     func hide() {
         generation = UUID()
         visible = false
-        browser?.session.setScenePhase(.inactive)
+        browser?.session.setScenePhase(.background)
         browser?.detach()
         hideLocal()
     }

@@ -287,6 +287,19 @@ test('addresses sort by company and then by person', () => {
     ['bob@Acme.com', 'zoe@acme.com', 'Ann@zeta.com'])
 })
 
+test('trimMemory drops off-screen lists and clears raw payloads when backgrounded', async () => {
+  const { menus } = setUp(() => Promise.resolve(['one']))
+  menus.show(SCENE, ['/comms'])
+  await settled()
+  menus.show(SCENE, ['/dev'])
+  await settled()
+  assert.ok(menus.drawn('/comms'))
+  assert.ok(menus.drawn('/dev'))
+  menus.trimMemory(true)
+  assert.equal(menus.drawn('/comms'), null)
+  assert.ok(menus.drawn('/dev'))
+})
+
 test('an answer is its data, a count is its total, and a refusal keeps its status and no text', async () => {
   const counted = (): Promise<Response> =>
     Promise.resolve(new Response(JSON.stringify({ data: [], meta: { total: 3 } }), { status: 200 }))

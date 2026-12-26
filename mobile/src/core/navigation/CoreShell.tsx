@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useState, useSyncExternalStore } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
-import { NessieToastHost, type NessieToast } from '@nessie/mobile-ui'
+import { NessieToastHost, type NessieToast } from '@nessie/mobile-ui/shell'
 import type { NativeChatAction } from '../../../modules/nessie-chat'
 import { APP_VARIANT } from '../../app-variant'
 import { AndroidPage, returningToAndroid } from '../../components/AndroidPages'
@@ -68,11 +68,12 @@ const withClientsColumn = (layout: CoreLayout, display: NativeShellDisplay): Cor
 export function CoreShell() {
   const { locale, copy: nativeCopy, ready: localeReady } = useNativeLocale()
   useDirectAndroidUpdate(nativeCopy, localeReady)
-  useNativeMemoryWarning()
   useNativeModules()
   const display = useNativeShellDisplay()
   const layout = withClientsColumn(layoutOf(display), display)
   const [{ core, android, stack }] = useState(() => runningCore(layout, locale))
+  const trimMemory = useCallback(() => { core.trimMemory(false) }, [core])
+  useNativeMemoryWarning(trimMemory)
   const { state, sections } = useSyncExternalStore(core.navigation.subscribe, core.navigation.getView)
   const session = useSyncExternalStore(core.store.subscribe, core.store.getState)
   const presentation = useSyncExternalStore(core.chrome.subscribe, core.chrome.getState)

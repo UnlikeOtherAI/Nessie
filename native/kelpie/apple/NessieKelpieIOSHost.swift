@@ -10,7 +10,22 @@ public final class NessieKelpieIOSHost {
     private let presentation = NessieKelpieIOSPresentation()
     private var controller: NessieKelpieController?
     private var nonce: UUID?
-    private init() { presentation.onClose = { [weak self] in self?.controller?.hide() } }
+    private var observers: [NSObjectProtocol] = []
+    private init() {
+        presentation.onClose = { [weak self] in self?.controller?.hide() }
+        observers = [
+            NotificationCenter.default.addObserver(
+                forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in self?.controller?.suspendForMemoryPressure(background: true) }
+            },
+            NotificationCenter.default.addObserver(
+                forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in self?.controller?.suspendForMemoryPressure(background: false) }
+            },
+        ]
+    }
 
     public func connectMain(_ window: UIWindow) { presentation.mainWindow = window }
 

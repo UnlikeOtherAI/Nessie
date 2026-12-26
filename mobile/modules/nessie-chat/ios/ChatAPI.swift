@@ -189,11 +189,23 @@ final class ChatAPI: ObservableObject {
     }
   }
 
+  /// Releases transient prepared payloads when backgrounded or under memory pressure.
+  func trimMemory() {
+    preparedDirectory = nil
+    preparedTranscript = nil
+    cachedHome = nil
+  }
+
   func retire() {
     preparation?.cancel()
+    preparation = nil
+    preparedDirectory = nil
+    preparedTranscript = nil
+    accounts = []
     for page in children.allObjects { page.retire() }
     children.removeAllObjects()
     cachedHome = nil
+    authorizationFailed = nil
     activeFlag.deactivate()
     credentialLock.withLock { token = "" }
     let tag = instanceID

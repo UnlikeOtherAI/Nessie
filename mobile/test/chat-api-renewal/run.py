@@ -37,7 +37,7 @@ EXPECTED = [
     ("GET", NATIVE + "/read", "Bearer native-ended", None, None),
 ]
 SOURCES = [
-    "ChatAPI", "ChatAPI+ReadCache", "ChatAPI+Streams", "ChatReadCache", "NativeDeltaCodec",
+    "ChatAPI", "ChatAPI+ReadCache", "ChatAPI+Streams", "ChatReadCache", "ChatReadCache+Disk", "NativeDeltaCodec",
     "ChatWire", "Catalogue.generated", "ChatDrafts", "ChatDraftStore", "PersonStore", "ChatSecretScan",
     "ChatUploadProgress", "Clients/ClientsRoute", "ChatPath", "AgentDisplayName",
 ]

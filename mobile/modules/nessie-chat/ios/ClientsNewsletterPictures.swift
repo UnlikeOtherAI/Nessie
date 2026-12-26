@@ -24,13 +24,33 @@ final class NewsletterPictures {
   private var files: Task<[ChatValue], Never>?
   private let memory: NSCache<NSString, UIImage> = {
     let memory = NSCache<NSString, UIImage>()
-    memory.totalCostLimit = 64 * 1024 * 1024
+    memory.countLimit = 24
+    memory.totalCostLimit = 8 * 1024 * 1024
     return memory
   }()
+  private var memoryObservers: [NSObjectProtocol] = []
   /// The team has no logo: every email drawn for it has its name instead.
   private(set) var hasNoLogo = false
 
-  init(_ store: NewsletterStore) { self.store = store }
+  init(_ store: NewsletterStore) {
+    self.store = store
+    memoryObservers = [
+      NotificationCenter.default.addObserver(
+        forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+      ) { [weak self] _ in Task { @MainActor in self?.clearCache() } },
+      NotificationCenter.default.addObserver(
+        forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+      ) { [weak self] _ in Task { @MainActor in self?.clearCache() } },
+    ]
+  }
+
+  deinit {
+    for observer in memoryObservers { NotificationCenter.default.removeObserver(observer) }
+  }
+
+  func clearCache() {
+    memory.removeAllObjects()
+  }
 
   /// Hands over each picture as it arrives; nil is one that cannot be had now.
   func read(
@@ -185,19 +205,20 @@ final class NewsletterPictures {
           let bytes = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, (1...limit).contains(bytes) else {
       return nil
     }
-    let data = try Data(contentsOf: file)
-    guard !isMark || data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) else { return nil }
-    return await decoded(data, size)
+    if isMark {
+      guard let handle = try? FileHandle(forReadingFrom: file),
+            let magic = try? handle.read(upToCount: 8),
+            magic.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) else { return nil }
+    }
+    return await decoded(url: file, size)
+  }
+
+  private nonisolated static func decoded(url: URL, _ size: Size) async -> UIImage? {
+    ChatAvatarImages.downsample(url: url, maxPixelSize: size.rawValue)
   }
 
   private nonisolated static func decoded(_ data: Data, _ size: Size) async -> UIImage? {
-    let options: [CFString: Any] = [
-      kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: size.rawValue,
-      kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceShouldCacheImmediately: true
-    ]
-    guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-          let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
-    return UIImage(cgImage: image)
+    ChatAvatarImages.downsample(data, maxPixelSize: size.rawValue)
   }
 
   /// For what anybody may read: it carries no cookie and no credential, and keeps nothing.

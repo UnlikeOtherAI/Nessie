@@ -36,6 +36,10 @@ export type ScenePresenter = {
   present(scene: CoreScene): void
   /** The platform counted this request and waits for a history that names it. */
   answer?(request: number): void
+  /** App foreground/background transition for platform-specific memory residency. */
+  setForeground?(foreground: boolean): void
+  /** Drops off-screen retained tabs/entries under memory pressure or when entering background. */
+  trimMemory?(background: boolean): void
   /** Nobody is signed in. `clearCached` also forgets the list kept for the next cold start. */
   leave(clearCached: boolean): void
 }
@@ -47,10 +51,15 @@ export const LIST_SCREEN = 'screen-list'
 /** Tabs whose screens stay built, so a person returns to a tab as they left it. */
 export const KEPT_TABS = 4
 
+/** On iOS, keep only the active tab and the last visited tab hydrated to cap native VC memory. */
+export const IOS_KEPT_TABS = 2
+
 /** The tabs a person used last, the open one first. A new session starts with an empty list. */
 export class RecentTabs {
   private generation = ''
   private keys: readonly string[] = []
+
+  constructor(private readonly limit = KEPT_TABS) {}
 
   use(state: NavState): readonly string[] {
     if (state.generation !== this.generation) {
@@ -58,8 +67,13 @@ export class RecentTabs {
       this.keys = []
     }
     this.keys = [state.selected, ...this.keys.filter(key => key !== state.selected)]
-      .filter(key => state.tabs.some(tab => tab.key === key)).slice(0, KEPT_TABS)
+      .filter(key => state.tabs.some(tab => tab.key === key)).slice(0, this.limit)
     return this.keys
+  }
+
+  /** Keeps only the active tab so inactive tabs can be evicted immediately. */
+  trimTo(selected: string): void {
+    this.keys = selected ? [selected] : []
   }
 }
 

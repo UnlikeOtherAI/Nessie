@@ -44,12 +44,16 @@ type PictureProps = {
 
 function Picture({ core, project, colors, onPicture }: PictureProps) {
   const attachment = project.avatarAttachmentId ?? null
+  const emoji = project.avatarEmoji ?? null
+  const renderKey = `${attachment ?? ''}|${emoji ?? ''}|${colors.ink}|${colors.muted}|${colors.surface}`
   // undefined while the bytes are on their way; null when the project has none or they cannot be read.
   const [bytes, setBytes] = useState<string | null | undefined>(attachment ? undefined : null)
   const [painted, setPainted] = useState(false)
+  const [completedKey, setCompletedKey] = useState<string | null>(null)
   const svg = useRef<Svg>(null)
 
   useEffect(() => {
+    if (completedKey === renderKey) return undefined
     let cancelled = false
     setPainted(false)
     setBytes(attachment ? undefined : null)
@@ -67,21 +71,24 @@ function Picture({ core, project, colors, onPicture }: PictureProps) {
         if (!cancelled) setBytes(null)
       })
     return () => { cancelled = true }
-  }, [core, attachment])
+  }, [core, attachment, completedKey, renderKey])
 
-  const emoji = project.avatarEmoji ?? null
   useEffect(() => {
-    if (bytes === undefined) return undefined
+    if (completedKey === renderKey || bytes === undefined) return undefined
     // Android decodes a picture only once something draws it, so the first drawing asks for it and is
     // thrown away; `onLoad` then draws again.
     const complete = bytes === null || painted
     const frame = requestAnimationFrame(() => svg.current?.toDataURL(base64 => {
-      if (complete) onPicture(project.id, `data:image/png;base64,${base64.replace(/\s/g, '')}`)
+      if (!complete) return
+      onPicture(project.id, `data:image/png;base64,${base64.replace(/\s/g, '')}`)
+      // Drop the full-resolution data URL and unmount the offscreen SVG once the 24x24 PNG is emitted.
+      setBytes(null)
+      setCompletedKey(renderKey)
     }, OUTPUT))
     return () => cancelAnimationFrame(frame)
-  }, [bytes, painted, emoji, colors.ink, colors.muted, colors.surface, project.id, onPicture])
+  }, [bytes, painted, completedKey, renderKey, project.id, onPicture])
 
-  if (bytes === undefined) return null
+  if (completedKey === renderKey || bytes === undefined) return null
   return (
     <Svg ref={svg} width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
       <Defs><ClipPath id="tile"><Rect width={SIZE} height={SIZE} rx={7} /></ClipPath></Defs>
