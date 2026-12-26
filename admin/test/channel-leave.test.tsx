@@ -48,6 +48,9 @@ const { createRoot } = await import('react-dom/client')
 const { DetailsLeaveChannel } = await import(
   '../src/components/features/channels/details/DetailsLeaveChannel'
 )
+const { DetailsGeneral } = await import(
+  '../src/components/features/channels/details/DetailsGeneral'
+)
 restoreImportGlobals()
 
 const channel = { id: 'channel-1', label: 'launch', type: 'standard' } as unknown as ChannelRecord
@@ -59,7 +62,9 @@ const click = (element: Element | null | undefined) => {
   element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }))
 }
 
-const mount = async (t: test.TestContext, api: ApiClient) => {
+const leaveChannelAlone = () => h(DetailsLeaveChannel, { channel, currentUserId: 'user-1' })
+
+const mount = async (t: test.TestContext, api: ApiClient, first = leaveChannelAlone()) => {
   const restoreDom = installDom()
   activateTeamContent({
     apiOrigin: 'http://localhost',
@@ -87,19 +92,20 @@ const mount = async (t: test.TestContext, api: ApiClient) => {
     return null
   }
 
-  await act(async () => {
+  const render = (node: ReturnType<typeof h>) => act(async () => {
     root.render(
       h(QueryClientProvider, { client: queryClient },
         h(ApiClientProvider, { client: api },
           h(MemoryRouter, { initialEntries: ['/channels/channel-1/info'] },
             h(LocationProbe),
-            h(DetailsLeaveChannel, { channel, currentUserId: 'user-1' }),
+            node,
           ),
         ),
       ),
     )
   })
-  return { container, seen }
+  await render(first)
+  return { container, render, seen }
 }
 
 const leaveButton = (container: Element) =>
@@ -139,4 +145,32 @@ test('a refused leave says so and stays on the conversation', async (t) => {
 
   assert.ok(container.querySelector('[role="alert"]'), 'the refusal is shown')
   assert.equal(seen.path, '/channels/channel-1/info')
+})
+
+const general = (id: string, label: string) => h(DetailsGeneral, {
+  agentCount: 0,
+  agentTools: [],
+  channel: {
+    id, label, scope: 'standalone', type: 'standard', viewerCanManage: true, viewerIsMember: true,
+    visibility: 'public',
+  } as unknown as ChannelRecord,
+  currentUserId: 'user-1',
+  onOpenFiles: () => undefined,
+  onOpenTool: () => undefined,
+  peopleCount: 2,
+  threadId: null,
+})
+
+test('General draws one room form and one Leave channel, also after moving to another room', async (t) => {
+  const { container, render } = await mount(t, {} as ApiClient, general('channel-1', 'launch'))
+  const drawn = () => ({
+    leave: [...container.querySelectorAll('button')].filter((button) => button.textContent === 'Leave channel').length,
+    names: [...container.querySelectorAll('input')].map((input) => input.value)
+      .filter((value) => value === 'launch' || value === 'operations'),
+  })
+  assert.deepEqual(drawn(), { leave: 1, names: ['launch'] })
+
+  // Two siblings sharing a key once left the last room's form on screen beside the new one.
+  await render(general('channel-2', 'operations'))
+  assert.deepEqual(drawn(), { leave: 1, names: ['operations'] })
 })
