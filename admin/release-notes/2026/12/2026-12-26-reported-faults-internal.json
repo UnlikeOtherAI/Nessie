@@ -35,6 +35,8 @@
     "Leaving a channel and admitting a member write their audit record inside the change’s own transaction.",
     "New program tool nessie_channels_leave. Dashboard reads return viewerCanEdit. A designer test run sends useSavedGraph, which only workflow admins may use; every other run keeps the installed graph.",
     "A register check accepts manual as its only recorder.",
-    "A payroll command that names a pay run and no business is written to the book of that pay run’s business."
+    "A payroll command that names a pay run and no business is written to the book of that pay run’s business.",
+    "The supervised-member check reads the card’s Clients-question flag as a flag. It compared it with null, so it refused every card.",
+    "The API, worker and four package builds read @nessie/error-reporting/node, /browser and @nessie/schemas/finance-invoicing-jurisdictions from built declarations, not from source."
   ]
 }

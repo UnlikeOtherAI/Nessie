@@ -29,6 +29,7 @@
     "People who can only view a dashboard are no longer offered Edit or Rename.",
     "Removed controls that led nowhere: the organisation-wide team switch, the HubSpot import source and Replace photo when no photo was uploaded.",
     "The guides at nessie.works/docs are corrected to match, in every language.",
-    "The questions asked before a channel is archived or deleted follow your language."
+    "The questions asked before a channel is archived or deleted follow your language.",
+    "A supervised member can answer an agent’s question again. Since the security update of 26 December every card they pressed was refused."
   ]
 }
