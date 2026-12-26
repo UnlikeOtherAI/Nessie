@@ -25,6 +25,21 @@ export const phone = async ({ check, kit, prisma, session, world }) => {
       await page.locator(wanted).first().waitFor()
       await kit.fits(page, `the ${name} on a phone`)
       await kit.shot(page, `390-mine-${name}`)
+      if (name !== 'week') continue
+      // Seven days keep room for a title: they scroll sideways beside their hours, from the day that was chosen.
+      await kit.pressable(page, '.cal-days-top', 'the headings of a week on a phone')
+      const week = await page.locator('.cal-days').evaluate((days) => {
+        const box = (item) => item.getBoundingClientRect()
+        const hours = box(days.querySelector('.cal-hours'))
+        const heads = [...days.querySelectorAll('.cal-day-head')].map(box)
+        return {
+          hours: hours.left - box(days).left,
+          firstShown: heads.findIndex((head) => head.left >= hours.right - 2),
+          narrowest: Math.min(...heads.map((head) => head.width)),
+        }
+      })
+      assert.ok(week.narrowest >= 87 && Math.abs(week.hours) <= 2, `room for a title, and the hours stay: ${JSON.stringify(week)}`)
+      assert.equal(week.firstShown, 2, 'it opens on Wednesday, the day that was pressed')
     }
     check('390 px: her day, week, month and list fit a phone, with a strip of days to press')
 

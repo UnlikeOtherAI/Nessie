@@ -164,11 +164,15 @@
 .cal-days {
   position: relative;
   max-height: max(420px, calc(100dvh - 250px));
-  overflow-y: auto;
+  overflow: auto;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--panel);
 }
+/* A week is wider than a phone: its days keep room for a title and scroll sideways beside their hours. */
+.cal[data-layout='single'] .cal-days { --cal-day-min: 88px; }
+.cal-days > * { min-width: calc(52px + var(--cal-days) * var(--cal-day-min, 0px)); }
 .cal-days-top {
   position: sticky;
   top: 0;
@@ -176,12 +180,22 @@
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
-.cal-days-row { display: grid; grid-template-columns: 52px repeat(var(--cal-days), minmax(0, 1fr)); }
+.cal-days-row { display: grid; grid-template-columns: 52px repeat(var(--cal-days), minmax(var(--cal-day-min, 0px), 1fr)); }
 .cal-days-whole { border-top: 1px solid var(--line); }
-.cal-gutter { padding: 4px 6px 0 0; font-size: 11px; color: var(--tx2); text-align: right; }
-.cal-hours { position: relative; padding: 0; }
+.cal-gutter {
+  position: sticky;
+  left: 0;
+  z-index: var(--layer-stack);
+  padding: 4px 6px 0 0;
+  background: var(--panel);
+  font-size: 11px;
+  color: var(--tx2);
+  text-align: right;
+}
+.cal-hours { padding: 0; }
 .cal-hour { position: absolute; right: 6px; transform: translateY(-50%); font-variant-numeric: tabular-nums; }
 .cal-day-head {
+  container: cal-day / inline-size;
   display: grid;
   justify-items: center;
   gap: 1px;
@@ -193,6 +207,11 @@
   font: inherit;
 }
 .cal-day-open { display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 6px; border: 0; border-radius: 6px; background: none; font: inherit; color: var(--tx); }
+/* The name of a day goes above its number where they do not fit beside each other. */
+@container cal-day (max-width: 96px) {
+  .cal-day-open { flex-direction: column; align-items: center; gap: 0; line-height: 1.2; }
+}
+.cal[data-layout='single'] button.cal-day-open { justify-content: center; min-width: 44px; min-height: 44px; }
 button.cal-day-open, button.cal-day-head { cursor: pointer; }
 :is(button.cal-day-open, button.cal-day-head):hover { background: var(--accent-soft); }
 .cal-day-name { font-size: 12px; color: var(--tx2); }
@@ -646,7 +665,7 @@ a.cal-check:hover { background: var(--warning-soft); }
   .cal-board { max-height: none; }
 }
 @media (pointer: coarse) {
-  .cal-weekday, .cal-pick { min-height: 44px; }
+  .cal-weekday, .cal-pick, .cal-whole .cal-line { min-height: 44px; }
   .cal-planbar-checks, .cal-plan-all { min-height: 44px; }
   .cal button.cal-who-name { min-height: 44px; }
   .cal-todo-open { display: grid; place-items: center; min-width: 44px; min-height: 44px; }

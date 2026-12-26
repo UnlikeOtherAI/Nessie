@@ -144,7 +144,7 @@ export const MyCalendar = ({ onNew }: { onNew: (start: EventStart) => void }) =>
           <div className="cal-mine">
             <div className="cal-main">
               {view === 'day' || view === 'week' ? (
-                <DayColumns {...shared} days={days} hours={hours} now={now} onCreate={startAt}
+                <DayColumns {...shared} chosen={plan.day} days={days} hours={hours} now={now} onCreate={startAt}
                   onDay={view === 'week' ? (day) => plan.show({ view: 'day', day }) : undefined} />
               ) : view === 'month' ? (
                 <>

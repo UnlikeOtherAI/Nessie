@@ -12,6 +12,8 @@ import type { CalendarWords } from './useCalendarWords'
 import { HOUR_PX, type PlanDrag, type PlanDragged, type PlanDropzone } from './usePlanDrag'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
+/** The width of the hours beside the days (calendar.css, `.cal-days-row`). */
+const HOURS_PX = 52
 const px = (minutes: number): number => (minutes / 60) * HOUR_PX
 /** What a block's border and padding take, and what a line of it does (calendar.css, `.cal-block`). */
 const BLOCK_EDGE_PX = 8
@@ -122,9 +124,11 @@ const HourColumn = ({ day, timed, hours, now, todayKey, words, warnings, drag, o
  * A day or a week with its hours down the side: what covers a day along the
  * top, the rest at its time, and the working hours still free in each day's
  * heading. Pressing an empty hour starts something there; dragging an entry
- * moves it, and dragging its lower edge makes it longer.
+ * moves it, and dragging its lower edge makes it longer. A week wider than its
+ * page scrolls sideways and opens on `chosen`.
  */
-export const DayColumns = ({ days, onDay, ...shared }: Shared & {
+export const DayColumns = ({ chosen, days, onDay, ...shared }: Shared & {
+  chosen: Date
   days: readonly Date[]
   /** A day's heading opens that day alone; absent when it already is. */
   onDay?: ((day: Date) => void) | undefined
@@ -133,19 +137,21 @@ export const DayColumns = ({ days, onDay, ...shared }: Shared & {
   const { entries, hours, now, todayKey, words } = shared
   const byDay = useMemo(() => days.map((day) => ({ day, ...entriesOn(entries, day) })), [days, entries])
   const scroller = useRef<HTMLDivElement | null>(null)
-  const range = `${dayKey(days[0]!)}:${days.length}`
+  const chosenAt = Math.max(0, days.findIndex((day) => dayKey(day) === dayKey(chosen)))
+  const range = `${dayKey(days[0]!)}:${days.length}:${chosenAt}`
   const starts = useMemo(() => {
     const [first] = hours ? days.flatMap((day) => workingIntervals(hours, day, addDays(day, 1)).slice(0, 1)) : []
     return first ? first.start.getHours() * 60 : null
   }, [days, hours])
   const first = firstMinuteOf(byDay.flatMap((day) => day.timed), starts)
-  // Opens on the working day, once for each range: what a person scrolled to stays where they left it.
+  // Opens on the working day and the chosen one, once for each: what a person scrolled to stays where they left it.
   const opened = useRef<string | null>(null)
   useEffect(() => {
     if (opened.current === range || !scroller.current) return
     opened.current = range
     scroller.current.scrollTop = px(first)
-  }, [first, range])
+    scroller.current.scrollLeft = (chosenAt * (scroller.current.scrollWidth - HOURS_PX)) / days.length
+  }, [chosenAt, days.length, first, range])
 
   return (
     <div className="cal-days" ref={scroller} style={{ '--cal-days': days.length } as CSSProperties}>
