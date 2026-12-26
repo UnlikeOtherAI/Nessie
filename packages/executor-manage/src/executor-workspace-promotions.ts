@@ -442,6 +442,7 @@ export const rejectExecutorWorkspacePromotion = async (
         confirmationTokenHash: true,
         executorId: true,
         id: true,
+        revisions: true,
         status: true,
         subject: true,
       },
@@ -454,6 +455,8 @@ export const rejectExecutorWorkspacePromotion = async (
         hashExecutorContinuationValue(input.confirmationToken),
         continuation.confirmationTokenHash,
       )
+      // Another team's draft is missing here, as it is when it is read or confirmed.
+      || !await isPromotionRunInSelectedTeam(tx, actorContext, actorUserId, continuation.revisions)
     ) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.PROMOTION_NOT_FOUND, 'Workspace promotion not found.')
     }

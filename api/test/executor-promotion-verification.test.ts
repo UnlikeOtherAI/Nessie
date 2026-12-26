@@ -69,11 +69,12 @@ const world = (t: TestContext, options: { passwordHash?: string; signedInWithUoa
     subjectDigest: 'exact-draft',
     verificationChallengeId: randomUUID(),
   }
-  const prisma = {
+  const prisma: PrismaClient = {
     executor: { findUnique: async () => ({ label: 'Studio Mac' }) },
     executorContinuation: {
       findFirst: async ({ where }: { where: { id: string; subject: string } }) =>
         where.id === promotionId && where.subject === 'invocation' ? continuation : null,
+      findUnique: async ({ where }: { where: { id: string } }) => (where.id === promotionId ? continuation : null),
     },
     productAccountLink: {
       findUnique: async () => ({
@@ -92,6 +93,7 @@ const world = (t: TestContext, options: { passwordHash?: string; signedInWithUoa
         }) ? { id: continuation.revisions.runId } : null),
     },
     user: { findUnique: async () => ({ passwordHash: options.passwordHash ?? null }) },
+    $transaction: async (work: (tx: PrismaClient) => Promise<unknown>) => work(prisma),
   } as unknown as PrismaClient
   const calls: Call[] = []
   const issued = new Map<string, string>()
@@ -238,12 +240,13 @@ test('a promotion cannot be verified as an access change, or with another token'
   assert.equal(calls.length, 0, 'nothing is sent for a change this person did not prepare')
 })
 
-test('a caller in another team finds no draft to read, verify or confirm', async (t) => {
+test('a caller in another team finds no draft to read, verify, confirm or reject', async (t) => {
   const { app, calls, path } = world(t, { teamId: randomUUID() })
   for (const request of [
     { method: 'GET' as const, url: path },
     { method: 'POST' as const, payload: { confirmationToken: TOKEN }, url: `${path}/verification` },
     { method: 'POST' as const, payload: { confirmationToken: TOKEN, currentPassword: 'x' }, url: `${path}/confirm` },
+    { method: 'POST' as const, payload: { confirmationToken: TOKEN }, url: `${path}/reject` },
   ]) {
     const response = await app.inject(request)
     assert.equal(response.statusCode, 404, `${request.method} ${request.url}: ${response.body}`)
