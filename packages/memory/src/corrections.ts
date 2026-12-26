@@ -2,6 +2,7 @@ import type { ThoughtAudienceType } from '@nessie/schemas'
 import type { Pool } from 'pg'
 import {
   asCorrectionRecord,
+  CORRECTION_RULE_MAX_CHARS,
   CORRECTIONS_BLOCK_HEADER,
   DEFAULT_SESSION_CORRECTIONS_LIMIT,
   DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
@@ -28,7 +29,8 @@ import { THOUGHT_TEAM_JOINS_SQL, thoughtInTeamSql } from './scopes.js'
 import { withTransaction } from './transaction.js'
 
 export {
-  CORRECTIONS_BLOCK_HEADER, DEFAULT_SESSION_CORRECTIONS_LIMIT, DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+  CORRECTION_RULE_MAX_CHARS, CORRECTIONS_BLOCK_HEADER,
+  DEFAULT_SESSION_CORRECTIONS_LIMIT, DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
   formatCorrectionMemoryBlockText, formatCorrectionsBlock, formatCorrectionsBlockWithDelivered,
   type CorrectionRecord, type CorrectionScope, type CorrectionStatus, type ListActiveCorrectionsInput,
   type LogCorrectionRecallsInput, type RecordCorrectionInput, type RecordCorrectionVerificationInput,

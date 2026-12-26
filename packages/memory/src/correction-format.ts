@@ -1,8 +1,14 @@
 import type { ThoughtAudienceType } from '@nessie/schemas'
 import type { PrivateConversationSource } from './disclosure-sources.js'
 
-export const DEFAULT_SESSION_CORRECTIONS_LIMIT = 5
-export const DEFAULT_SESSION_CORRECTIONS_MAX_CHARS = 1_200
+/**
+ * What a run or a coding session's brief is told at its start. A rule a person
+ * set on a ticket is kept only while there is room for it, so these three hold
+ * together: ten rules of the longest size fit in the block.
+ */
+export const DEFAULT_SESSION_CORRECTIONS_LIMIT = 10
+export const DEFAULT_SESSION_CORRECTIONS_MAX_CHARS = 3_600
+export const CORRECTION_RULE_MAX_CHARS = 320
 
 export type CorrectionStatus = 'active' | 'verified' | 'regressed' | 'retired'
 export type CorrectionScope = 'project' | 'team'
@@ -169,7 +175,7 @@ const formatCorrectionTag = (item: CorrectionRecord): string =>
  */
 export const formatCorrectionMemoryBlockText = (
   item: CorrectionRecord,
-  maxChars = 320,
+  maxChars = 500,
 ): string => {
   const tag = formatCorrectionTag(item)
   const suffix = ` [memory ${item.id}]`

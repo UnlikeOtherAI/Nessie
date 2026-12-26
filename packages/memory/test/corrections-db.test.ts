@@ -4,7 +4,12 @@ import test from 'node:test'
 import { Pool } from 'pg'
 
 import {
+  CORRECTION_RULE_MAX_CHARS,
+  DEFAULT_SESSION_CORRECTIONS_LIMIT,
+  DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+  formatCorrectionMemoryBlockText,
   formatCorrectionsBlock,
+  formatCorrectionsBlockWithDelivered,
   listActiveCorrections,
   logCorrectionRecallsInjected,
   recordCorrection,
@@ -17,7 +22,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 test('formatCorrectionsBlock returns null for empty input, frames as team-authored data, and enforces compact budget', () => {
   assert.equal(formatCorrectionsBlock([]), null)
 
-  const longItems = Array.from({ length: 8 }, (_, idx) => ({
+  const longItems = Array.from({ length: 12 }, (_, idx) => ({
     accessCount: idx,
     checkedCount: idx,
     cleanStreak: 0,
@@ -39,10 +44,16 @@ test('formatCorrectionsBlock returns null for empty input, frames as team-author
 
   const block = formatCorrectionsBlock(longItems)
   assert.ok(block)
-  assert.ok(block.length <= 1200, `Expected <= 1200 chars, got ${block.length}`)
+  assert.ok(block.length <= DEFAULT_SESSION_CORRECTIONS_MAX_CHARS, `Too long: ${block.length}`)
   assert.match(block, /never override security, grants, or approvals/i)
   assert.doesNotMatch(block, /verified from team memory/i)
   assert.match(block, /\[RECURRED 2x\]/)
+
+  // A project keeps no more rules than are told in full: as many of the longest as it may hold all fit.
+  const full = longItems.slice(0, DEFAULT_SESSION_CORRECTIONS_LIMIT)
+    .map((item) => ({ ...item, rule: 'a'.repeat(CORRECTION_RULE_MAX_CHARS) }))
+  assert.equal(formatCorrectionsBlockWithDelivered(full).delivered.length, DEFAULT_SESSION_CORRECTIONS_LIMIT)
+  for (const item of full) assert.ok(formatCorrectionMemoryBlockText(item).includes(item.rule))
 })
 
 runDatabaseTest('corrections enforce two-team isolation, disclosure lineage, eligibility on verify, and retirement', async () => {

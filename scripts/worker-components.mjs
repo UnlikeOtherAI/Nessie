@@ -141,6 +141,7 @@ const EXACT_DB_TEST_OWNER = {
   'ticket-work-coding-tools': 'db-sessions',
   'ticket-work-dequeue-guards': 'db-sessions',
   'ticket-work-host-output': 'db-sessions',
+  'ticket-work-rules': 'db-sessions',
   'ticket-work-local-coding-discovery': 'db-sessions',
   'ticket-work-local-original': 'db-sessions',
   'tool-argument-scope': 'db-sessions',
