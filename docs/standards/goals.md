@@ -99,6 +99,9 @@ commercial admission snapshot. No goal code settles customer credit locally.
 `test:e2e:goals` exercises the shared controls headlessly at desktop/phone widths
 and records screenshots. Its fixture proves rendering and typed requests;
 database lifecycle checks separately prove persisted revisions and revocation.
+The recovery and revision journeys unmount and reopen the cards in the same
+session. Reopening must preserve the current revision and state without
+replaying activation or a control. Resuming one goal leaves the other paused.
 
 The owner freezes its validated Run admission payload at explicit activation,
 including the existing actor and credit-budget intent. Continuation reads that
