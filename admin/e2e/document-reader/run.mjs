@@ -146,6 +146,7 @@ try {
       assert.deepEqual(consoleErrors, [])
       assert.deepEqual(fixture.unhandled, [])
       const reads = fixture.documentFixture.readerReads
+      if (width >= 1024) assert.ok(reads.deepTestProjects > 0, 'the project sidebar loaded DeepTest projects')
       assert.ok(reads.mandatory > 0, 'the signed-in shell checked required apps')
       assert.ok(reads.timeZone > 0, 'the reader loaded the user’s chosen zone for the selected team')
       assert.ok(reads.ticketDocuments.has(plainId), 'the Markdown document checked its own linked tickets')
