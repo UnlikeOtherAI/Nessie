@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Flag new merge conflicts on waiting tickets",
+  "changes": [
+    "When a pull request develops a conflict while its coding session is waiting for an answer, Nessie alerts the ticket agent and keeps the question open."
+  ]
+}

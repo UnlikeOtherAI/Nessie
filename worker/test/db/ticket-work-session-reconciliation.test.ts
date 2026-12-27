@@ -8,6 +8,18 @@ import { feedbackRoutingFixture } from './repository-feedback-routing-fixture.js
 
 const dbOnly = { skip: !process.env.DATABASE_URL }
 
+test('a newly conflicting branch wakes a waiting ticket without sending or answering for a person', dbOnly, async t => {
+  const { db, host, writer, work, sweep, notices } = await feedbackRoutingFixture(t, 'github')
+  await db.agentTicketWork.update({ where: { id: work.id },
+    data: { pullRequestUrl: writerPullRequestUrl(writer), awaitingAnswerAt: new Date() } })
+  host.state.pull.mergeable = false
+  await sweep()
+  const reminder = await db.agentReminder.findFirstOrThrow({ where: { workId: work.id, status: 'pending' } })
+  assert.match(reminder.note, /conflicts/)
+  assert.ok((await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).awaitingAnswerAt)
+  assert.equal(notices.length, 0)
+})
+
 test('external merge wakes the ticket once even when the writer is offline and a question is open', dbOnly, async t => {
   const { db, host, writer, work, transport, sweep, notices, deps, link } = await feedbackRoutingFixture(t, 'github')
   await db.agentTicketWork.update({ where: { id: work.id },

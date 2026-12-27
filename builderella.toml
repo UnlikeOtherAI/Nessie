@@ -1681,11 +1681,14 @@ run = "node worker/scripts/run-worker-component.mjs db-workflows"
 
 [recipes.worker-test-db-sessions]
 description = "Run @nessie/worker DB executors, coding sessions, local inference, browser & Kelpie tests"
+timeout = "90m"
+requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
+  "scripts/agent-permissions/suite-database.mjs",
   "package.json",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
@@ -1726,6 +1729,7 @@ inputs = [
 ]
 
 [recipes.worker-test-db-sessions.env]
+NESSIE_DISPOSABLE_WORKER_DB = "1"
 NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
 NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
 
