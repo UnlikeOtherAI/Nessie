@@ -2,6 +2,7 @@ import {
   DEFAULT_SALES_STAGES,
   OUTBOX_UNSENT_VIEWS,
   SalesRulesUpdateSchema,
+  SignatureCatalogSchema,
   OutboxItemRevisionSchema,
   OutboxItemScheduleSchema,
   OutboxItemSendBackSchema,
@@ -67,8 +68,8 @@ const json = (data: unknown, status = 200): Response => new Response(JSON.string
 
 /**
  * What the email composer reads to draw the company signature under a waiting
- * email: the team's email account and its mailbox, the template, the mailbox's
- * switch and the reviewer's own details (docs/standards/email-signatures.md).
+ * email: the team's email account and its mailbox, the template, the reviewer's
+ * choice and details, and the mailbox switch (docs/standards/email-signatures.md).
  */
 const signatureRead = (path: string): unknown => {
   if (path === ROOT + '/email-senders') return { senders: [
@@ -92,6 +93,12 @@ const signatureRead = (path: string): unknown => {
     return { canManage: false, fields: [{ id: 'position', key: 'POSITION', label: 'Position', position: 0 }],
       coverage: { addresses: 1, signing: 1 },
       template: { design: null, applyToAll: false, bodyMarkdown: '**{FULL_NAME}**\n{POSITION} · Rush Brewery\n{EMAIL}', updatedAt: null } }
+  }
+  if (path === '/api/v1/comms/email-signature/catalog') {
+    return SignatureCatalogSchema.parse({
+      canManageOrganization: false, canManageTeam: false, canChoose: true,
+      signatureId: null, templates: [], images: [],
+    })
   }
   if (path === `/api/v1/identity/accounts/mailbox:${MAILBOX_ID}/signature`) {
     return { agentIdentity: 'agent', agentSubtitle: null, contactUserId: null, enabled: true }
