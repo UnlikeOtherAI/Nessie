@@ -26,9 +26,13 @@ that owner already has (`packages/team-admin/src/nessie-calendars.ts`):
 | The team | Every member of the team | Any member of the team, or only its planners when it names them |
 | A project | People who can open the project | People who can change it (`canModifyProject`, the rule its boards use) |
 
-- **`canChange` says whether the reader may add to it.** Opening a project and
-  changing it are the same question, a person's is their own, and a team
-  calendar is every member's until **Only planners change it** is on
+- **New calendar** offers active projects the reader can change. A failed
+  project read can be retried with the name intact. A selected project that
+  drops out of the list blocks creation until it returns or the reader
+  explicitly chooses another project or the whole team. The server checks
+  `canModifyProject` again on creation.
+- **`canChange` says whether the reader may add to it.** A person's calendar
+  is their own, and a team calendar is every member's until **Only planners change it** is on
   (`PATCH … { planners: { only, userIds } }`). Whoever turns that on is one of
   the planners, and organisation owners and admins may always change it. Every
   write asks again, live (`changeableCalendar`).

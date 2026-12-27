@@ -218,7 +218,7 @@
         "一个事件只占用它所指定人员的时间。公司假日请勾选<strong>团队所有人</strong>；仅作提醒的日期则不指定任何人。不会向任何人发送任何内容。"
       ],
       "steps": [
-        "在<strong>日历</strong>中点按<strong>设置</strong>，再点按<strong>日历</strong>。在<strong>新建日历</strong>下输入名称，选择<strong>整个团队</strong>或某个项目，然后点按<strong>创建日历</strong>。",
+        "在<strong>日历</strong>中点按<strong>设置</strong>，再点按<strong>日历</strong>。在<strong>新建日历</strong>下输入名称，选择<strong>整个团队</strong>或某个项目，然后点按<strong>创建日历</strong>。如果项目加载失败，请重试。如果所选项目已不可用，请选择其他项目或整个团队。",
         "在<strong>团队</strong>中，日历会以一行的形式显示在各成员上方。点按其名称旁的加号即可添加事件。它也会列在菜单的<strong>日历</strong>下：在那里点按它，即可单独查看该日历。",
         "为事件填写标题和时间，添加占用时间的人员，然后点按<strong>发布</strong>。若是休假等外出情况，请勾选<strong>这些人外出</strong>，使其显示为外出状态。点按<strong>重复</strong>可设置每周或每月重复的事件。",
         "点按某个事件即可<strong>更改</strong>或<strong>移除</strong>。在<strong>设置</strong>下，<strong>重命名</strong>可为日历设置新名称，<strong>移除</strong>会连同其中的事件一并删除该日历，<strong>谁可以更改</strong>可将团队日历限制为少数人可编辑。"
