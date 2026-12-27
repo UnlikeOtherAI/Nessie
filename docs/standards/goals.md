@@ -149,6 +149,12 @@ Goal Stop uses the same canonical delegation cancellation scope for both convers
 
 The existing conversation card and ticket goal controls show the latest admitted objective after amendment; the original assignment remains frozen in the durable revision history.
 
+In the web ticket dialog, activation errors belong to the current attempt.
+After activation, Retry reloads the existing goal and never posts a second
+activation. The conversation amendment hint appears only on a conversation
+goal. The headless goals fixture covers a refused activation followed by a
+failed read (`?scenario=recovery`) and a board reader (`?viewer=reader`).
+
 Assignment lookup validates both the exact byte hash and the effective specification against the specification inside those admitted bytes. A separately altered criterion/objective cannot become an admitted requirement.
 
 Pause preserves all recorded usage and unknown liability. Resume needs only the owner's own state under the owner lock; recorded usage never blocks it. A goal whose accounting root is gone shows that reason and cannot resume.

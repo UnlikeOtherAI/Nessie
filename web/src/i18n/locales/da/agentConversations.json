@@ -178,7 +178,7 @@
       "Tryk på <strong>Pause</strong> for at holde det, <strong>Genoptag</strong> for at fortsætte eller <strong>Stop</strong> for at afslutte det. Kortet viser kun det, der gælder.",
       "For at ændre målet skal du spørge i samme samtale."
     ],
-    "ticket": "For arbejde på en ticket åbner du ticketen og trykker på <strong>Kør som mål</strong> ved agentens arbejde. Du skal have tilladelse til at redigere ticketens tavle.",
+    "ticket": "For arbejde på en ticket åbner du ticketen og trykker på <strong>Kør som mål</strong> ved agentens arbejde. Du skal have tilladelse til at redigere ticketens tavle. Hvis målet ikke indlæses, kan du prøve at indlæse det igen uden at starte det forfra.",
     "states": [
       "<strong>Aktiv</strong>: agenten arbejder hen imod det.",
       "<strong>Venter</strong>: den venter på noget, for eksempel et svar eller en godkendelse.",

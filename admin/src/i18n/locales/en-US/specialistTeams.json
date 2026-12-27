@@ -133,6 +133,7 @@
     "jobOnlyHint": "Open a job from its original conversation to inspect this task team."
   },
   "goal": {
+    "loadFailed": "Could not load this goal.",
     "pause": "Pause",
     "resume": "Resume",
     "stop": "Stop",

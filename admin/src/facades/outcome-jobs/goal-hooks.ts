@@ -3,6 +3,13 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { taskKeys } from '../tasks/keys'
 import { outcomeJobKeys } from './keys'
 
+export const useActivateTicketGoal = (id: string) =>
+  useApiMutation<GoalView>({
+    waitForInvalidation: true,
+    invalidate: [taskKeys.all, outcomeJobKeys.all],
+    mutationFn: (api) => api.post<GoalView>(`/api/v1/tasks/goals/ticket_work/${id}/activate`),
+  })
+
 export const useGoalControl = () =>
   useApiMutation<GoalView, { owner: GoalOwner; revision: number; action: 'pause' | 'resume' | 'stop' }>({
     waitForInvalidation: true,

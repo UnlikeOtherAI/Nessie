@@ -178,7 +178,7 @@
       "Valitse <strong>Keskeytä</strong> pitääksesi sen tauolla, <strong>Jatka</strong> jatkaaksesi tai <strong>Pysäytä</strong> lopettaaksesi sen. Kortti tarjoaa vain sovellettavat valinnat.",
       "Jos haluat muuttaa tavoitetta, kysy samassa keskustelussa."
     ],
-    "ticket": "Tikettityötä varten avaa tiketti ja valitse agentin työstä <strong>Suorita tavoitteena</strong>. Tarvitset oikeuden muokata tiketin taulua.",
+    "ticket": "Tikettityötä varten avaa tiketti ja valitse agentin työstä <strong>Suorita tavoitteena</strong>. Tarvitset oikeuden muokata tiketin taulua. Jos tavoite ei lataudu, yritä ladata se uudelleen. Tavoite ei käynnisty uudestaan.",
     "states": [
       "<strong>Aktiivinen</strong>: agentti työskentelee sen eteen.",
       "<strong>Odottaa</strong>: se odottaa jotakin, kuten vastausta tai hyväksyntää.",

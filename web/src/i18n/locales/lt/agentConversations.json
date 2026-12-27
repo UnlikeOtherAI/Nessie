@@ -178,7 +178,7 @@
       "Paspauskite <strong>Pristabdyti</strong>, kad jį sulaikytumėte, <strong>Tęsti</strong>, kad tęstumėte, arba <strong>Stabdyti</strong>, kad jį baigtumėte. Kortelėje rodoma tik tai, kas tinka.",
       "Norėdami pakeisti tikslą, paklauskite tame pačiame pokalbyje."
     ],
-    "ticket": "Darbui su užduotimi atidarykite užduotį ir prie agento darbo paspauskite <strong>Vykdyti kaip tikslą</strong>. Reikia leidimo redaguoti užduoties lentą.",
+    "ticket": "Darbui su užduotimi atidarykite užduotį ir prie agento darbo paspauskite <strong>Vykdyti kaip tikslą</strong>. Reikia leidimo redaguoti užduoties lentą. Jei tikslo nepavyksta įkelti, bandykite jį įkelti dar kartą. Taip jo nepaleisite iš naujo.",
     "states": [
       "<strong>Aktyvi</strong>: agentas dirba jo link.",
       "<strong>Laukia</strong>: jis laukia ko nors, pavyzdžiui, atsakymo ar patvirtinimo.",

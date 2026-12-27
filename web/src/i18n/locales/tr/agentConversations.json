@@ -178,7 +178,7 @@
       "Tutmak için <strong>Duraklat</strong>, devam etmek için <strong>Resume</strong>, bitirmek için <strong>Durdur</strong>’a basın. Kart yalnızca geçerli olanları sunar.",
       "Hedefi değiştirmek için aynı sohbette sorun."
     ],
-    "ticket": "Bir görev üzerinde çalışmak için görevi açın ve ajanın işinde <strong>Hedef olarak çalıştır</strong>’a basın. Görevin panosunu düzenleme iznine sahip olmanız gerekir.",
+    "ticket": "Bir görev üzerinde çalışmak için görevi açın ve ajanın işinde <strong>Hedef olarak çalıştır</strong>’a basın. Görevin panosunu düzenleme iznine sahip olmanız gerekir. Hedef yüklenmezse yeniden yüklemeyi deneyin. Bu işlem hedefi yeniden başlatmaz.",
     "states": [
       "<strong>Aktif</strong>: ajan buna doğru çalışıyor.",
       "<strong>Bekleniyor</strong>: bir yanıt veya onay gibi bir şeyi bekliyor.",

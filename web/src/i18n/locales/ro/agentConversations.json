@@ -178,7 +178,7 @@
       "Apăsați <strong>Pune pe pauză</strong> ca să-l țineți pe loc, <strong>Reia</strong> ca să continuați sau <strong>Oprește</strong> ca să-l încheiați. Cardul oferă doar ce se aplică.",
       "Ca să schimbați obiectivul, cereți în aceeași conversație."
     ],
-    "ticket": "Pentru lucrul la un tichet, deschideți tichetul și apăsați <strong>Rulează ca obiectiv</strong> la lucrul agentului. Trebuie să aveți permisiunea de a edita tabla tichetului.",
+    "ticket": "Pentru lucrul la un tichet, deschideți tichetul și apăsați <strong>Rulează ca obiectiv</strong> la lucrul agentului. Trebuie să aveți permisiunea de a edita tabla tichetului. Dacă obiectivul nu se încarcă, încercați să îl încărcați din nou. Acest lucru nu îl repornește.",
     "states": [
       "<strong>Activă</strong>: agentul lucrează către el.",
       "<strong>În așteptare</strong>: așteaptă ceva, de exemplu un răspuns sau o aprobare.",

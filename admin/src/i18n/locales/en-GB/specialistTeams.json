@@ -133,6 +133,7 @@
     }
   },
   "goal": {
+    "loadFailed": "Could not load this goal.",
     "pause": "Pause",
     "resume": "Resume",
     "stop": "Stop",

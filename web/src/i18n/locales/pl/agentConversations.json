@@ -178,7 +178,7 @@
       "Naciśnij <strong>Wstrzymaj</strong>, aby go zatrzymać, <strong>Wznów</strong>, aby iść dalej, albo <strong>Zatrzymaj</strong>, aby go zakończyć. Karta pokazuje tylko to, co się stosuje.",
       "Aby zmienić cel, zapytaj w tej samej rozmowie."
     ],
-    "ticket": "Przy pracy nad zgłoszeniem otwórz zgłoszenie i naciśnij <strong>Uruchom jako cel</strong> przy pracy agenta. Potrzebujesz uprawnienia do edycji tablicy zgłoszenia.",
+    "ticket": "Przy pracy nad zgłoszeniem otwórz zgłoszenie i naciśnij <strong>Uruchom jako cel</strong> przy pracy agenta. Potrzebujesz uprawnienia do edycji tablicy zgłoszenia. Jeśli cel się nie wczyta, spróbuj wczytać go ponownie. Nie uruchomi to celu od nowa.",
     "states": [
       "<strong>Aktywna</strong>: agent do niego dąży.",
       "<strong>Oczekuje</strong>: czeka na coś, na przykład odpowiedź lub zatwierdzenie.",

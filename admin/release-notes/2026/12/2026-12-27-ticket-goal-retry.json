@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading a ticket goal",
+  "changes": [
+    "If a ticket goal fails to load on the web, Retry reloads it without starting the work again.",
+    "Retrying Run as goal clears the earlier error. The ticket no longer asks you to change the goal in a conversation you aren’t viewing."
+  ]
+}

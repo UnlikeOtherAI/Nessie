@@ -178,7 +178,7 @@
       "Stlačte <strong>Pozastaviť</strong>, ak ho chcete podržať, <strong>Obnoviť</strong>, ak chcete pokračovať, alebo <strong>Zastaviť</strong>, ak ho chcete ukončiť. Karta ponúka len to, čo sa hodí.",
       "Ak chcete cieľ zmeniť, opýtajte sa v tej istej konverzácii."
     ],
-    "ticket": "Pri práci na tikete otvorte tiket a stlačte <strong>Spustiť ako cieľ</strong> pri práci agenta. Potrebujete právo upravovať nástenku tiketu.",
+    "ticket": "Pri práci na tikete otvorte tiket a stlačte <strong>Spustiť ako cieľ</strong> pri práci agenta. Potrebujete právo upravovať nástenku tiketu. Ak sa cieľ nenačíta, skúste ho načítať znova. Tým ho znova nespustíte.",
     "states": [
       "<strong>Aktívne</strong>: agent naň pracuje.",
       "<strong>Čaká sa</strong>: čaká na niečo, napríklad na odpoveď alebo schválenie.",

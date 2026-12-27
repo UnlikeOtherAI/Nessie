@@ -133,6 +133,7 @@
     "jobOnlyHint": "Ouvrez un travail depuis sa conversation d’origine pour consulter cette équipe."
   },
   "goal": {
+    "loadFailed": "Impossible de charger cet objectif.",
     "pause": "Suspendre",
     "resume": "Reprendre",
     "stop": "Arrêter",

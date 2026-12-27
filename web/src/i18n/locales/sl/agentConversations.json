@@ -178,7 +178,7 @@
       "Pritisnite <strong>Začasno ustavi</strong>, da ga zadržite, <strong>Nadaljuj</strong>, da nadaljujete, ali <strong>Ustavi</strong>, da ga končate. Kartica ponudi samo, kar velja.",
       "Če želite cilj spremeniti, vprašajte v istem pogovoru."
     ],
-    "ticket": "Za delo na nalogi odprite nalogo in pri agentovem delu pritisnite <strong>Zaženi kot cilj</strong>. Potrebujete dovoljenje za urejanje table naloge.",
+    "ticket": "Za delo na nalogi odprite nalogo in pri agentovem delu pritisnite <strong>Zaženi kot cilj</strong>. Potrebujete dovoljenje za urejanje table naloge. Če se cilj ne naloži, ga poskusite znova naložiti. S tem ga ne zaženete znova.",
     "states": [
       "<strong>Aktivno</strong>: agent dela na tem.",
       "<strong>Čaka</strong>: čaka na nekaj, na primer na odgovor ali odobritev.",

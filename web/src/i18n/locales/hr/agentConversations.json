@@ -178,7 +178,7 @@
       "Pritisnite <strong>Pauziraj</strong> da ga zadržite, <strong>Nastavi</strong> da nastavi ili <strong>Zaustavi</strong> da ga završite. Kartica nudi samo ono što vrijedi.",
       "Da promijenite cilj, pitajte u istom razgovoru."
     ],
-    "ticket": "Za rad na zadatku otvorite zadatak i pritisnite <strong>Pokreni kao cilj</strong> na agentovu radu. Potrebno vam je dopuštenje za uređivanje ploče zadatka.",
+    "ticket": "Za rad na zadatku otvorite zadatak i pritisnite <strong>Pokreni kao cilj</strong> na agentovu radu. Potrebno vam je dopuštenje za uređivanje ploče zadatka. Ako se cilj ne učita, pokušajte ga ponovno učitati. Time ga nećete ponovno pokrenuti.",
     "states": [
       "<strong>Aktivno</strong>: agent radi na tome.",
       "<strong>Čeka se</strong>: čeka nešto, primjerice odgovor ili odobrenje.",
