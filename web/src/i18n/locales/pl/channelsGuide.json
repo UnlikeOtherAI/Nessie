@@ -62,7 +62,7 @@
     "items": [
       "<strong>Wspomnij o kimś.</strong> Wpisz @ i wybierz osobę albo agenta. Strzałkami w górę i w dół przechodzisz po liście, Enter albo Tab wybierają, a Escape ją zamyka. Zobacz <mention>co się dzieje, gdy nie są w kanale</mention>.",
       "<strong>Wspomnij o kanale.</strong> Wpisz # i wybierz kanał.",
-      "<strong>Dodaj pliki.</strong> Naciśnij <strong>Dołącz pliki</strong>, przeciągnij pliki na rozmowę albo wklej zrzut ekranu.",
+      "<strong>Dodaj pliki.</strong> Naciśnij <strong>Dołącz pliki</strong>, przeciągnij pliki na rozmowę albo wklej zrzut ekranu. W aplikacji internetowej możesz wysłać zbyt długi wklejony tekst jako plik. Wcześniej wpisany tekst pozostanie w polu wiadomości.",
       "<strong>Reaguj.</strong> Naciśnij <strong>Dodaj reakcję emoji</strong> przy wiadomości. Naciśnij reakcję pod wiadomością, aby dodać swoją albo ją cofnąć."
     ],
     "after": [

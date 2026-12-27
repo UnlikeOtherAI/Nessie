@@ -62,7 +62,7 @@
     "items": [
       "<strong>Luaigh duine.</strong> Clóscríobh @ agus roghnaigh duine nó gníomhaire. Úsáid na saigheada suas agus síos chun bogadh tríd an liosta, Enter nó Tab chun roghnú, agus Escape chun é a dhúnadh. Féach <mention>cad a tharlaíonn nuair nach bhfuil siad sa chainéal</mention>.",
       "<strong>Luaigh cainéal.</strong> Clóscríobh # agus roghnaigh cainéal.",
-      "<strong>Cuir comhaid leis.</strong> Brúigh <strong>Ceangail comhaid</strong>, tarraing comhaid ar an gcomhrá nó greamaigh scáileán-íomhá.",
+      "<strong>Cuir comhaid leis.</strong> Brúigh <strong>Ceangail comhaid</strong>, tarraing comhaid ar an gcomhrá nó greamaigh scáileán-íomhá. Ar an ngréasán, is féidir leat téacs fada a ghreamaíonn tú a sheoladh mar chomhad. Fanann an méid a bhí scríofa agat cheana i mbosca na teachtaireachta.",
       "<strong>Freagair le emoji.</strong> Brúigh <strong>Cuir emoji freagra leis</strong> ar theachtaireacht. Brúigh freagra faoin teachtaireacht chun do cheann a chur leis nó a bhaint siar."
     ],
     "after": [

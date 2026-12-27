@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your message when sending a long paste as a file",
+  "changes": [
+    "On the web, Send as file now leaves the text you had already typed in the message box, even if you reload and retry sending the file."
+  ]
+}

@@ -1,4 +1,4 @@
-import { useCallback, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react'
+import { useCallback, useState, type MutableRefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentMention } from '../../shared/MentionInput'
 import { useUploadAttachment } from '../../../facades/messages/hooks'
@@ -25,7 +25,7 @@ interface UseComposerOversizeSendParams {
   isSendPending: boolean
   newClientMessageId: () => string
   sendInFlightRef: MutableRefObject<boolean>
-  setOversizePaste: Dispatch<SetStateAction<string | null>>
+  setOversizePaste: (text: string | null) => void
   setSendError: (error: string | null) => void
 }
 

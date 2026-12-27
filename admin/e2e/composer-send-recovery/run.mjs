@@ -191,6 +191,39 @@ try {
   assert.equal(existingState.acceptedCount, 1)
   await page.screenshot({ path: join(screenshots, 'existing-chat-recovered-phone.png'), fullPage: true })
 
+  // The oversized paste never entered the editor. Only the file is being posted.
+  const retrySend = page.getByRole('button', { name: 'Retry sending this message' })
+  await retrySend.waitFor({ state: 'hidden' })
+  await page.route('**/api/v1/knowledge/uploads', (route) => route.fulfill({ status: 201, json: { data: {
+    id: '80000000-0000-4000-8000-000000000002',
+    organizationId: '10000000-0000-4000-8000-000000000001', hasThumbnail: false,
+    filename: 'pasted-text.txt', kind: 'file', mime: 'text/plain',
+    sizeBytes: '12000', createdAt: '2026-10-05T08:00:00.000Z',
+  } } }), { times: 1 })
+  const unsent = 'Finish writing this after sending the file'
+  await existingEditor.fill(unsent)
+  await existingEditor.evaluate((editor) => {
+    const clipboardData = new DataTransfer()
+    clipboardData.setData('text/plain', 'paste '.repeat(2000))
+    editor.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }))
+  })
+  await page.getByRole('button', { name: 'Send as file', exact: true }).click()
+  await retrySend.waitFor()
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await retrySend.click()
+  await retrySend.waitFor({ state: 'hidden' })
+  await existingEditor.waitFor()
+  assert.equal((await existingEditor.innerText()).trim(), unsent)
+  const afterFile = await fixtureState()
+  assert.equal(afterFile.acceptedCount, 2)
+  const filePost = afterFile.messageRequests[2].body
+  assert.equal(filePost.content, 'Shared file: pasted-text.txt')
+  assert.deepEqual(filePost.attachmentIds, ['80000000-0000-4000-8000-000000000002'])
+  assert.deepEqual(afterFile.messageRequests[3].body, filePost)
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await existingEditor.filter({ hasText: unsent }).waitFor()
+  assert.equal(await retrySend.count(), 0, 'the unsent text survives without a pending file')
+
   // New conversation: selected recipient and text survive leaving and
   // reopening the route. A later accepted-but-unanswered request remains
   // bound to that recipient set, channel and message key after navigation.

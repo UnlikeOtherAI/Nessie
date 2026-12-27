@@ -62,7 +62,7 @@
     "items": [
       "<strong>Përmend dikë.</strong> Shkruaj @ dhe zgjidh një person ose një agjent. Përdor shigjetat lart dhe poshtë për të lëvizur në listë, Enter ose Tab për të zgjedhur, dhe Escape për ta mbyllur. Shih <mention>çfarë ndodh kur ata nuk janë në kanal</mention>.",
       "<strong>Përmend një kanal.</strong> Shkruaj # dhe zgjidh një kanal.",
-      "<strong>Shto skedarë.</strong> Shtyp <strong>Bashkëngjit skedarët</strong>, tërhiqi skedarët mbi bisedë ose ngjit një pamje ekrani.",
+      "<strong>Shto skedarë.</strong> Shtyp <strong>Bashkëngjit skedarët</strong>, tërhiqi skedarët mbi bisedë ose ngjit një pamje ekrani. Në ueb mund ta dërgosh si skedar një tekst të gjatë që ngjit. Ajo që ke shkruar më parë mbetet në fushën e mesazhit.",
       "<strong>Reago.</strong> Shtyp <strong>Shto reagim emoji</strong> mbi një mesazh. Shtyp një reagim nën mesazh për ta shtuar tënden ose për ta hequr."
     ],
     "after": [

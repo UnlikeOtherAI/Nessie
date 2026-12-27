@@ -62,7 +62,7 @@
     "items": [
       "<strong>Maini kedagi.</strong> Kirjuta @ ja vali inimene või agent. Loendis liikumiseks kasuta nooli üles ja alla, valimiseks Enter või Tab ning sulgemiseks Escape. Vaata <mention>mis juhtub, kui nad pole kanalis</mention>.",
       "<strong>Maini kanalit.</strong> Kirjuta # ja vali kanal.",
-      "<strong>Lisa faile.</strong> Vajuta <strong>Lisa failid</strong>, lohista failid vestlusesse või kleebi ekraanipilt.",
+      "<strong>Lisa faile.</strong> Vajuta <strong>Lisa failid</strong>, lohista failid vestlusesse või kleebi ekraanipilt. Veebis saad pika kleebitud teksti saata failina. Varem kirjutatu jääb sõnumiväljale.",
       "<strong>Reageeri.</strong> Vajuta sõnumil <strong>Lisa emotikoni reaktsioon</strong>. Sõnumi all oleval reaktsioonil vajuta, et lisada oma või see tagasi võtta."
     ],
     "after": [
