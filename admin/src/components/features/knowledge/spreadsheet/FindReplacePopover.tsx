@@ -7,6 +7,7 @@ import { Input, Select } from '../../../shared/FormControls'
 import { Notice } from '../../../primitives/Notice'
 import { Popover } from '../../../overlays/Popover'
 import { findInModel, MAX_MATCHES, type FindMatch, type FindOptions } from './spreadsheet-find'
+import { useFindRows } from './useFindRows'
 import type { SpreadsheetReplaceResult } from '../../../../facades/knowledge/spreadsheet-hooks'
 
 /**
@@ -82,23 +83,24 @@ export const FindReplacePopover = ({
 
   const selection = scope === 'range' ? range?.selection : undefined
   const searchSheet = scope === 'range' && range ? range.sheet : sheet
-  const ready = query === debounced && (scope !== 'range' || Boolean(selection))
+  const hasScope = scope !== 'range' || Boolean(selection)
+  const rows = useFindRows(open && query && hasScope ? model : null, revision, sheets,
+    scope === 'workbook' ? null : searchSheet, selection)
+  const ready = query === debounced && hasScope && (!query || Boolean(rows))
   const options = useMemo<FindOptions>(
     () => ({ inFormulas, matchCase, query: debounced, regex, scope, selection, wholeCell }),
     [debounced, inFormulas, matchCase, regex, scope, selection, wholeCell],
   )
 
-  const matches = useMemo(
-    () => (model && open && ready ? findInModel(model, sheets, searchSheet, options) : []),
-    // `revision` is not read in the body: it is the applied-batch counter, and
-    // re-running the scan when it changes is the whole point.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [model, open, options, ready, revision, searchSheet, sheets],
-  )
+  // Look one cell beyond the navigation limit to distinguish 200 from 200+.
+  const matches = useMemo(() => model && rows && ready
+    ? findInModel(model, sheets, searchSheet, options, rows, MAX_MATCHES + 1) : [],
+  [model, options, ready, rows, searchSheet, sheets])
 
   useEffect(() => { setCursor(0) }, [debounced, scope, matchCase, wholeCell, regex, inFormulas])
 
-  const list = matches ?? []
+  const truncated = (matches?.length ?? 0) > MAX_MATCHES
+  const list = matches?.slice(0, MAX_MATCHES) ?? []
   const index = Math.min(cursor, Math.max(list.length - 1, 0))
   const current = list[index]
   useEffect(() => {
@@ -171,7 +173,7 @@ export const FindReplacePopover = ({
               ? '—'
               : list.length === 0
                 ? '0'
-                : t('matchPosition', { position: index + 1, total: `${list.length}${list.length >= MAX_MATCHES ? '+' : ''}` })}
+                : t('matchPosition', { position: index + 1, total: `${list.length}${truncated ? '+' : ''}` })}
           </span>
           <button
             aria-label={t('previousMatch')}
@@ -194,7 +196,7 @@ export const FindReplacePopover = ({
         </div>
 
         {matches === undefined ? (
-          <Notice size="sm" tone="warning">{t('invalidRegex')}</Notice>
+          <Notice role="alert" size="sm" tone="warning">{t('invalidRegex')}</Notice>
         ) : null}
 
         {canWrite ? (
