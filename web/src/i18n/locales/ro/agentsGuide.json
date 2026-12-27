@@ -199,7 +199,7 @@
   },
   "skills": {
     "title": "Dați-i competențe",
-    "intro": "O competență este un set de instrucțiuni publicat pentru un anumit fel de muncă, cum este metoda de vânzări a Nessie. Fila <strong>Competențe</strong> a agentului listează competențele pe care le poate folosi, fiecare cu două comutatoare.",
+    "intro": "O competență este un set de instrucțiuni publicat pentru un anumit fel de muncă, cum este metoda de vânzări a Nessie. Fila <strong>Competențe</strong> a agentului listează competențele pe care le poate folosi, fiecare cu două comutatoare. Șterge căutarea și filtrul de categorie pentru a vedea toate competențele disponibile.",
     "items": [
       "<strong>… o poate folosi</strong>, cu numele agentului — agentul știe că există competența și o deschide când o sarcină are nevoie de ea.",
       "<strong>O citește la începutul fiecărei sarcini</strong> — agentul primește pagina principală a competenței la începutul fiecărei sarcini. O competență poate avea și alte pagini. Agentul le primește numele și citește o pagină doar când sarcina are nevoie de ea."

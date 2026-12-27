@@ -53,6 +53,7 @@
   "archive": "Archivieren",
   "archiveWarning": "Das Element und alle darin enthaltenen Dokumente werden aus der Fähigkeit entfernt. Veröffentlichte Anleitungen, die sie enthalten, werden zurückgezogen. Agenten können den Zugriff verlieren, bis Sie erneut veröffentlichen.",
   "archived": "Element archiviert. Veröffentlichen Sie die verbleibenden Anleitungen, wenn sie bereit sind.",
+  "noneAvailable": "Noch sind keine Skills verfügbar.",
   "noMatches": "Keine Skills entsprechen dieser Suche.",
   "status": "Status",
   "search": "Skills suchen",

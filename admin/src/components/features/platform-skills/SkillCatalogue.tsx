@@ -17,7 +17,7 @@ export const SkillCatalogue = <T extends { id: string; name: string; description
     onKeyDown={event => event.stopPropagation()}>{renderControl.render(row)}</div> : null
   return <DataTable expandable={false} label={t('title')} layout="fixed" loading={loading}
     onRowClick={onOpen} rowKey={row => row.id} rows={rows} emptyRow={<div className="grid justify-items-start gap-3 py-6">
-      <p>{t('noMatches')}</p>{onClear ? <button className="admin-button admin-button-secondary"
+      <p>{t(onClear ? 'noMatches' : 'noneAvailable')}</p>{onClear ? <button className="admin-button admin-button-secondary"
         onClick={onClear} type="button">{t('clearSearch')}</button> : null}</div>}
     columns={[
       { key: 'name', header: t('name'), render: row => <div className="grid gap-1">

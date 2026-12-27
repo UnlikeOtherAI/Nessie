@@ -199,7 +199,7 @@
   },
   "skills": {
     "title": "Beri keterampilan",
-    "intro": "Keterampilan adalah kumpulan instruksi yang diterbitkan untuk satu jenis pekerjaan, seperti metode penjualan Nessie. Tab <strong>Keterampilan</strong> agen mencantumkan keterampilan yang boleh dipakainya, masing-masing dengan dua sakelar.",
+    "intro": "Keterampilan adalah kumpulan instruksi yang diterbitkan untuk satu jenis pekerjaan, seperti metode penjualan Nessie. Tab <strong>Keterampilan</strong> agen mencantumkan keterampilan yang boleh dipakainya, masing-masing dengan dua sakelar. Hapus pencarian dan filter kategori untuk melihat semua keterampilan yang tersedia.",
     "items": [
       "<strong>… dapat menggunakan ini</strong>, dengan nama agen — agen tahu keterampilan itu ada dan membukanya saat tugas membutuhkannya.",
       "<strong>Baca di awal setiap tugas</strong> — agen mendapat halaman utama keterampilan itu di awal setiap tugas. Sebuah keterampilan dapat memiliki halaman lain. Agen diberi tahu namanya dan hanya membaca halaman saat tugas membutuhkannya."

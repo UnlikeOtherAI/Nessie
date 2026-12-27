@@ -199,7 +199,7 @@
   },
   "skills": {
     "title": "Dajte mu vještine",
-    "intro": "Vještina je objavljen skup uputa za jednu vrstu posla, na primjer Nessieova prodajna metoda. Kartica agenta <strong>Vještine</strong> navodi vještine koje smije koristiti, svaku s dva prekidača.",
+    "intro": "Vještina je objavljen skup uputa za jednu vrstu posla, na primjer Nessieova prodajna metoda. Kartica agenta <strong>Vještine</strong> navodi vještine koje smije koristiti, svaku s dva prekidača. Obrišite pretragu i odabir kategorije da biste vidjeli sve dostupne vještine.",
     "items": [
       "<strong>… može ovo koristiti</strong>, s imenom agenta — agent zna da vještina postoji i otvara je kad je zadatak treba.",
       "<strong>Pročitaj je na početku svakog zadatka</strong> — agent na početku svakog zadatka dobija glavnu stranicu vještine. Vještina može imati još stranica. Agentu su poznati njihovi nazivi i čita stranicu samo kad je zadatak treba."

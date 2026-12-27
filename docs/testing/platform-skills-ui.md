@@ -96,7 +96,8 @@ transport uses the real Agent page, tab framework, shared catalogue and reader.
 It covers the two switches per skill saved as they are pressed (off as an
 exclusion while every skill is offered, back on as no choice, reading at the
 start of every task), the default shown on and marked “Added by Nessie”, its
-exclusion and restoration, reload, retained search after Back, empty search,
+exclusion and restoration, reload, retained search after Back, an empty catalogue
+before filtering and after clearing either a search or a category,
 a refused press drawn back after someone else's save, built-in read-only
 switches, and the human source/licence disclosure. It runs en-GB, en-US, Czech, German, French, Italian
 and Spanish at desktop 1280 and phone 390 pixels. The Skills surface keeps

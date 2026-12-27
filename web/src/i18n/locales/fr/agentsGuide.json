@@ -199,7 +199,7 @@
   },
   "skills": {
     "title": "Donnez-lui des compétences",
-    "intro": "Une compétence est un ensemble d’instructions publié pour un type de travail, comme la méthode de vente de Nessie. L’onglet <strong>Compétences</strong> de l’agent liste les compétences qu’il peut utiliser, chacune avec deux interrupteurs.",
+    "intro": "Une compétence est un ensemble d’instructions publié pour un type de travail, comme la méthode de vente de Nessie. L’onglet <strong>Compétences</strong> de l’agent liste les compétences qu’il peut utiliser, chacune avec deux interrupteurs. Effacez la recherche et le filtre de catégorie pour voir toutes les compétences disponibles.",
     "items": [
       "<strong>… peut l’utiliser</strong>, avec le nom de l’agent — l’agent sait que la compétence existe et l’ouvre quand une tâche en a besoin.",
       "<strong>La lire au début de chaque tâche</strong> — l’agent reçoit la page principale de la compétence au début de chaque tâche. Une compétence peut avoir d’autres pages. L’agent en reçoit les noms et ne lit une page que si la tâche en a besoin."

@@ -32,7 +32,7 @@ export function useAgentSkillPage(agentId: string) {
   const skills = useAgentSkillPolicy(agentId)
   const search = params.get('skillQuery') ?? '', categoryId = params.get('skillCategory') ?? ''
   const skillId = params.get('skill') ?? undefined, path = params.get('skillPath') ?? 'SKILL.md'
-  const catalogue = useAgentSkillCatalogue(agentId, search || undefined, categoryId || undefined)
+  const catalogue = useAgentSkillCatalogue(agentId, search.trim() || undefined, categoryId || undefined)
   const categories = useAgentSkillCategories(agentId), document = useAgentSkillDocument(agentId, skillId, path)
   const go = (patch: Record<string, string | null>, replace = true) => setParams(current => {
     const next = new URLSearchParams(current)
@@ -113,7 +113,8 @@ export const AgentSkillsTab = ({ agentId, agentName }: { agentId: string; agentN
           <FormError>{skills.failure ? t(skills.failure === 'conflict' ? 'agentConflict' : 'saveError') : ''}</FormError>
           <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')} query={catalogue.query}>{() =>
             <SkillCatalogue rows={catalogue.items} onOpen={skill => go({ skill: skill.id, skillPath: null }, false)}
-              onClear={search || categoryId ? () => go({ skillQuery: null, skillCategory: null }) : undefined}
+              onClear={search.trim() || categoryId ? () => go({ skillQuery: null, skillCategory: null,
+                skillscursor: null, skillstrail: null, skillspage: null }) : undefined}
               renderControl={{ header: t('canUse', { name: agentName }), render: switches, width: '21rem' }} />}
           </QueryState>
         </div>

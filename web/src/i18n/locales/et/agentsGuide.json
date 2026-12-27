@@ -199,7 +199,7 @@
   },
   "skills": {
     "title": "Anna talle oskused",
-    "intro": "Oskus on avaldatud juhiste kogum ühe liiki töö jaoks, näiteks Nessie müügimeetod. Agendi vahekaart <strong>Oskused</strong> loetleb oskused, mida ta tohib kasutada, ja igal on kaks lülitit.",
+    "intro": "Oskus on avaldatud juhiste kogum ühe liiki töö jaoks, näiteks Nessie müügimeetod. Agendi vahekaart <strong>Oskused</strong> loetleb oskused, mida ta tohib kasutada, ja igal on kaks lülitit. Kõigi saadaolevate oskuste nägemiseks tühjenda otsing ja eemalda kategooriafilter.",
     "items": [
       "<strong>… saab seda kasutada</strong>, agendi nimega — agent teab, et oskus on olemas, ja avab selle, kui ülesanne seda vajab.",
       "<strong>Loe iga ülesande alguses</strong> — agent saab oskuse põhilehe iga ülesande alguses. Oskusel võib olla rohkem lehti. Agendile öeldakse nende nimed ja ta loeb lehe ainult siis, kui ülesanne seda vajab."

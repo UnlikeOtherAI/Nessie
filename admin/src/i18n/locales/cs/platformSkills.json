@@ -53,6 +53,7 @@
   "archive": "Archivovat",
   "archiveWarning": "Položka i všechny dokumenty v ní budou z dovednosti odebrány. Publikované pokyny, které je obsahují, budou staženy. Agenti k nim mohou ztratit přístup, dokud dovednost znovu nepublikujete.",
   "archived": "Položka byla archivována. Až budou zbývající pokyny připraveny, publikujte je.",
+  "noneAvailable": "Zatím nejsou k dispozici žádné dovednosti.",
   "noMatches": "Hledání neodpovídají žádné dovednosti.",
   "status": "Stav",
   "search": "Hledat dovednosti",

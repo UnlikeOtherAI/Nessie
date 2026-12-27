@@ -199,7 +199,7 @@
   },
   "skills": {
     "title": "Dajte mu veštine",
-    "intro": "Veština je objavljen skup uputstava za jednu vrstu posla, na primer Nessie-jeva prodajna metoda. Kartica agenta <strong>Veštine</strong> navodi veštine koje sme da koristi, svaku sa dva prekidača.",
+    "intro": "Veština je objavljen skup uputstava za jednu vrstu posla, na primer Nessie-jeva prodajna metoda. Kartica agenta <strong>Veštine</strong> navodi veštine koje sme da koristi, svaku sa dva prekidača. Obrišite pretragu i uklonite filter kategorije da biste videli sve dostupne veštine.",
     "items": [
       "<strong>… može ovo da koristi</strong>, sa imenom agenta — agent zna da veština postoji i otvara je kada je zadatak treba.",
       "<strong>Pročitaj je na početku svakog zadatka</strong> — agent na početku svakog zadatka dobija glavnu stranicu veštine. Veština može imati još stranica. Agentu su poznati njihovi nazivi i čita stranicu samo kada je zadatak treba."
