@@ -156,7 +156,7 @@
       "Escolha <strong>Arquivar projeto</strong> e confirme com <strong>Arquivar projeto</strong>."
     ],
     "after": [
-      "Um projeto arquivado passa para <strong>Projetos arquivados</strong>, no fim da lista. Tudo o que contém continua legível, mas ninguém o pode editar nem acrescentar documentos, quadros ou dashboards, e os seus dashboards mantêm os dados que tinham. Para o repor, abra o menu da sua linha aí e escolha <strong>Restaurar</strong>."
+      "Um projeto arquivado passa para <strong>Projetos arquivados</strong>, no fim da lista. Tudo o que contém continua legível, mas ninguém o pode editar nem acrescentar documentos, quadros ou dashboards, e os seus dashboards mantêm os dados que tinham. Para o repor, abra o menu da sua linha aí e escolha <strong>Restaurar</strong>. Depois de a Nessie confirmar a alteração, não precisa de a repetir se a atualização da lista de projetos falhar."
     ]
   },
   "delete": {

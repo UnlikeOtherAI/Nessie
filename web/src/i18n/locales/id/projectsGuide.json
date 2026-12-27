@@ -156,7 +156,7 @@
       "Pilih <strong>Arsipkan proyek</strong>, lalu konfirmasi dengan <strong>Arsipkan proyek</strong>."
     ],
     "after": [
-      "Proyek yang diarsipkan pindah ke <strong>Proyek yang diarsipkan</strong> di bagian bawah daftar. Semua isinya masih dapat dibaca, tetapi tidak ada yang dapat mengeditnya atau menambahkan dokumen, papan, atau dasbor, dan dasbornya tetap menyimpan data yang dimilikinya. Untuk mengembalikannya, buka menu pada barisnya di sana dan pilih <strong>Pulihkan</strong>."
+      "Proyek yang diarsipkan pindah ke <strong>Proyek yang diarsipkan</strong> di bagian bawah daftar. Semua isinya masih dapat dibaca, tetapi tidak ada yang dapat mengeditnya atau menambahkan dokumen, papan, atau dasbor, dan dasbornya tetap menyimpan data yang dimilikinya. Untuk mengembalikannya, buka menu pada barisnya di sana dan pilih <strong>Pulihkan</strong>. Setelah Nessie mengonfirmasi perubahan, Anda tidak perlu mengulanginya jika daftar proyek gagal dimuat ulang."
     ]
   },
   "delete": {

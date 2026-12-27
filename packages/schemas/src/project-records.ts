@@ -47,7 +47,7 @@ export const ProjectRecordSchema = z.object({
   membershipManagedBySso: z.boolean().optional(),
   // Optional on the wire: true when the viewer may modify this project.
   viewerCanWrite: z.boolean().optional(),
-  // The project list separates permission to restore from editing an archived project.
+  // Viewer-specific reads separate permission to restore from editing an archived project.
   viewerCanManageArchive: z.boolean().optional(),
   memberCount: z.number().int().nonnegative(),
   teamCount: z.number().int().nonnegative().optional(),

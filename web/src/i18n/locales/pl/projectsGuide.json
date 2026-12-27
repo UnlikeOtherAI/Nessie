@@ -156,7 +156,7 @@
       "Wybierz <strong>Archiwizuj projekt</strong>, a potem potwierdź przyciskiem <strong>Archiwizuj projekt</strong>."
     ],
     "after": [
-      "Zarchiwizowany projekt przechodzi do <strong>Zarchiwizowanych projektów</strong> na dole listy. Wszystko w nim nadal można czytać, ale nikt nie może go edytować ani dodawać dokumentów, tablic czy pulpitów, a jego pulpity zachowują dane, które miały. Aby go przywrócić, otwórz menu w jego wierszu na tej liście i wybierz <strong>Przywróć</strong>."
+      "Zarchiwizowany projekt przechodzi do <strong>Zarchiwizowanych projektów</strong> na dole listy. Wszystko w nim nadal można czytać, ale nikt nie może go edytować ani dodawać dokumentów, tablic czy pulpitów, a jego pulpity zachowują dane, które miały. Aby go przywrócić, otwórz menu w jego wierszu na tej liście i wybierz <strong>Przywróć</strong>. Gdy Nessie potwierdzi zmianę, nie trzeba jej powtarzać, nawet jeśli nie uda się odświeżyć listy projektów."
     ]
   },
   "delete": {

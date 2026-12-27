@@ -156,7 +156,7 @@
       "Izberite <strong>Arhiviraj projekt</strong>, nato potrdite z <strong>Arhiviraj projekt</strong>."
     ],
     "after": [
-      "Arhiviran projekt se premakne v <strong>Arhivirane projekte</strong> na dnu seznama. Vse v njem je še mogoče brati, vendar ga nihče ne more urejati ali dodajati dokumentov, tabel ali nadzornih plošč, nadzorne plošče pa ohranijo podatke, ki so jih imele. Da ga vrnete, odprite meni njegove vrstice tam in izberite <strong>Obnovi</strong>."
+      "Arhiviran projekt se premakne v <strong>Arhivirane projekte</strong> na dnu seznama. Vse v njem je še mogoče brati, vendar ga nihče ne more urejati ali dodajati dokumentov, tabel ali nadzornih plošč, nadzorne plošče pa ohranijo podatke, ki so jih imele. Da ga vrnete, odprite meni njegove vrstice tam in izberite <strong>Obnovi</strong>. Ko Nessie potrdi spremembo, je ni treba ponoviti, tudi če se seznam projektov ne osveži."
     ]
   },
   "delete": {

@@ -12,6 +12,12 @@ organisation administrators. Readers of a public project retain Settings on
 active rows and see no action menu on archived rows. An absent flag grants
 neither action. `viewerCanWrite` stays false for every archived project.
 
+The project directory and the single-project read used by live updates
+carry both flags on full records too. After an archive or restore, the
+web client applies the confirmed state to the existing menu row before
+refreshing dependent reads. A failed list refresh must leave the new state
+visible. Reproduce this with `?directory=unavailable` in the archive fixture.
+
 Archiving never changes the selected-team boundary, project visibility or
 membership. Existing boards, tickets, conversations, documents and dashboards
 remain readable under their existing access rules. Ordinary edits and new

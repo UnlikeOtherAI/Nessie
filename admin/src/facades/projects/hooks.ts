@@ -182,5 +182,17 @@ export const useSetProjectArchived = () =>
         undefined,
         ProjectRecordSchema,
       ),
-    onSuccess: (_d, _v, { queryClient }) => queryClient.invalidateQueries(),
+    onSuccess: (updated, { projectId }, { queryClient }) => {
+      // The write has committed. Keep the viewer's existing team and sharing
+      // details, even if the following directory refresh fails or stalls.
+      if (updated.id === projectId && updated.archivedAt !== undefined) {
+        queryClient.setQueryData<ProjectRecord[]>(projectKeys.all, (projects) => projects?.map((row) =>
+          row.id === projectId ? {
+            ...row,
+            archivedAt: updated.archivedAt,
+            viewerCanWrite: updated.viewerCanWrite ?? (!updated.archivedAt && row.viewerCanManageArchive === true),
+          } : row))
+      }
+      void queryClient.invalidateQueries()
+    },
   })

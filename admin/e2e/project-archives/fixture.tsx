@@ -1,4 +1,4 @@
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
@@ -48,6 +48,7 @@ const projects = [
   project(otherId, 'Research', '🔍', false, null),
 ]
 const writes: string[] = []
+let failedRefreshes = 0
 const spaceId = '72000000-0000-4000-8000-000000000001'
 const pageId = '73000000-0000-4000-8000-000000000001'
 const boardId = '75000000-0000-4000-8000-000000000001'
@@ -92,7 +93,13 @@ const space = () => ({ id: spaceId, name: 'Project Documents', projectId, metada
 let refuse = params.has('refuse')
 const get = async (path: string) => {
   const route = path.split('?')[0]
-  if (route === '/api/v1/tasks/projects') return structuredClone(projects)
+  if (route === '/api/v1/tasks/projects') {
+    if (writes.length && params.get('directory') === 'unavailable') {
+      failedRefreshes++
+      throw new ApiClientError('Project list unavailable', 'UNAVAILABLE', 503)
+    }
+    return structuredClone(projects)
+  }
   if (route === '/api/v1/identity/teams') return [team]
   if (route === '/api/v1/identity/organizations/current') return null
   if (route === '/api/v1/integrations/deeptest/projects') return DeepTestProjectsResponseSchema.parse({
@@ -138,7 +145,9 @@ const client = {
     return structuredClone(target)
   },
 } as unknown as ApiClient
-Object.assign(window, { __projectArchivesFixture: { writes, projects, refuseNext: () => { refuse = true } } })
+Object.assign(window, { __projectArchivesFixture: {
+  writes, projects, refuseNext: () => { refuse = true }, get failedRefreshes() { return failedRefreshes },
+} })
 activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 const session = { token: 'isolated-project-archives', me, sessionState: 'authenticated' } as AuthSessionContextValue

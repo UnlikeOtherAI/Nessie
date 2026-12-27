@@ -156,7 +156,7 @@
       "Scegli <strong>Archivia progetto</strong>, poi conferma con <strong>Archivia progetto</strong>."
     ],
     "after": [
-      "Un progetto archiviato passa in <strong>Progetti archiviati</strong> in fondo all’elenco. Tutto ciò che contiene può ancora essere letto, ma nessuno può modificarlo né aggiungere documenti, bacheche o dashboard, e le sue dashboard conservano i dati che avevano. Per riportarlo indietro, apri il menu sulla sua riga lì e scegli <strong>Ripristina</strong>."
+      "Un progetto archiviato passa in <strong>Progetti archiviati</strong> in fondo all’elenco. Tutto ciò che contiene può ancora essere letto, ma nessuno può modificarlo né aggiungere documenti, bacheche o dashboard, e le sue dashboard conservano i dati che avevano. Per riportarlo indietro, apri il menu sulla sua riga lì e scegli <strong>Ripristina</strong>. Dopo la conferma di Nessie non devi ripetere la modifica, anche se l’elenco dei progetti non si aggiorna."
     ]
   },
   "delete": {

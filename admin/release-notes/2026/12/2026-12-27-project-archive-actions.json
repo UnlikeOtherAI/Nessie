@@ -3,6 +3,7 @@
   "audience": "system",
   "title": "Project archive actions follow membership",
   "changes": [
-    "The Projects menu shows Archive project and Restore only to project members and organisation administrators. Other readers can still open public projects."
+    "The Projects menu shows Archive project and Restore only to project members and organisation administrators. Other readers can still open public projects.",
+    "After Nessie confirms an archive or restore, the web menu reflects the change even if the next project list refresh fails."
   ]
 }

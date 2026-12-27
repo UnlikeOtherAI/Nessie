@@ -156,7 +156,7 @@
       "Valitse <strong>Arkistoi projekti</strong> ja vahvista painamalla <strong>Arkistoi projekti</strong>."
     ],
     "after": [
-      "Arkistoitu projekti siirtyy <strong>Arkistoidut projektit</strong> -kohtaan luettelon alareunaan. Kaikki siinä voi yhä lukea, mutta kukaan ei voi muokata sitä tai lisätä dokumentteja, tauluja tai kojelautoja, ja sen kojelaudat säilyttävät datansa. Palauttaaksesi sen avaa rivin valikko siellä ja valitse <strong>Palauta</strong>."
+      "Arkistoitu projekti siirtyy <strong>Arkistoidut projektit</strong> -kohtaan luettelon alareunaan. Kaikki siinä voi yhä lukea, mutta kukaan ei voi muokata sitä tai lisätä dokumentteja, tauluja tai kojelautoja, ja sen kojelaudat säilyttävät datansa. Palauttaaksesi sen avaa rivin valikko siellä ja valitse <strong>Palauta</strong>. Kun Nessie on vahvistanut muutoksen, sitä ei tarvitse tehdä uudelleen, vaikka projektiluettelon päivitys epäonnistuisi."
     ]
   },
   "delete": {

@@ -68,9 +68,8 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    // Anybody but an organisation owner or admin only sees the projects they
-    // are a member of. The shared reader is the one the `project_list` tool
-    // asks too.
+    // Public projects are visible to nonmembers as well. The shared reader
+    // reports which of the listed projects the caller can change.
     const viewer = projectViewerOf(actorContext)
     const projects = await withProjectSharedTeams(prisma, viewer, await listProjectsForUser(prisma, viewer))
 
@@ -190,8 +189,9 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       peoplePromise,
       access === 'limited'
         ? Promise.resolve(null)
-        : withProjectSharedTeams(prisma, viewer, [toProjectRecord(project, { viewerCanWrite:
-            !project.archivedAt && (viewer.isOrganizationAdmin || isMember) })]),
+        : withProjectSharedTeams(prisma, viewer, [toProjectRecord(project, {
+            viewerCanManageArchive: viewer.isOrganizationAdmin || isMember,
+          })]),
     ])
     const byId = new Map(people.map(person=>[person.userId,person]))
     const members = project.members.map(member=>({userId:parseUserId(member.userId),

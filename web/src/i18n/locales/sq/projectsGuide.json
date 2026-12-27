@@ -156,7 +156,7 @@
       "Zgjidhni <strong>Arkivo projektin</strong>, pastaj konfirmoni me <strong>Arkivo projektin</strong>."
     ],
     "after": [
-      "Një projekt i arkivuar zhvendoset te <strong>Projektet e arkivuara</strong> në fund të listës. Çdo gjë brenda tij mund të lexohet akoma, por askush nuk mund ta redaktojë ose të shtojë dokumente, tabela ose panele, dhe panelet e tij mbajnë të dhënat që kishin. Për ta kthyer, hapni menunë te rreshti i tij atje dhe zgjidhni <strong>Rikthe</strong>."
+      "Një projekt i arkivuar zhvendoset te <strong>Projektet e arkivuara</strong> në fund të listës. Çdo gjë brenda tij mund të lexohet akoma, por askush nuk mund ta redaktojë ose të shtojë dokumente, tabela ose panele, dhe panelet e tij mbajnë të dhënat që kishin. Për ta kthyer, hapni menunë te rreshti i tij atje dhe zgjidhni <strong>Rikthe</strong>. Pasi Nessie ta konfirmojë ndryshimin, nuk ka nevojë ta përsëritni nëse lista e projekteve nuk rifreskohet."
     ]
   },
   "delete": {

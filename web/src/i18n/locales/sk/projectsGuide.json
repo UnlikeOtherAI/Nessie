@@ -156,7 +156,7 @@
       "Vyberte <strong>Archivovať projekt</strong> a potom potvrďte <strong>Archivovať projekt</strong>."
     ],
     "after": [
-      "Archivovaný projekt sa presunie do <strong>Archivované projekty</strong> na spodku zoznamu. Všetko v ňom sa stále dá čítať, ale nikto ho nemôže upravovať ani pridávať dokumenty, nástenky alebo dashboardy, a jeho dashboardy si uchovávajú dáta, ktoré mali. Ak ho chcete vrátiť, otvorte tam ponuku v jeho riadku a vyberte <strong>Obnoviť</strong>."
+      "Archivovaný projekt sa presunie do <strong>Archivované projekty</strong> na spodku zoznamu. Všetko v ňom sa stále dá čítať, ale nikto ho nemôže upravovať ani pridávať dokumenty, nástenky alebo dashboardy, a jeho dashboardy si uchovávajú dáta, ktoré mali. Ak ho chcete vrátiť, otvorte tam ponuku v jeho riadku a vyberte <strong>Obnoviť</strong>. Keď Nessie potvrdí zmenu, nemusíte ju opakovať, ani ak sa zoznam projektov nepodarí obnoviť."
     ]
   },
   "delete": {

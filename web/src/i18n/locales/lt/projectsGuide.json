@@ -156,7 +156,7 @@
       "Pasirinkite <strong>Archyvuoti projektą</strong>, tada patvirtinkite su <strong>Archyvuoti projektą</strong>."
     ],
     "after": [
-      "Archyvuotas projektas persikelia į <strong>Archyvuoti projektai</strong> sąrašo apačioje. Viską jame vis dar galima skaityti, bet niekas negali jo redaguoti ar pridėti dokumentų, lentų ar skydelių, o jo skydeliai išlaiko turėtus duomenis. Norėdami jį grąžinti, ten atidarykite meniu jo eilutėje ir pasirinkite <strong>Atkurti</strong>."
+      "Archyvuotas projektas persikelia į <strong>Archyvuoti projektai</strong> sąrašo apačioje. Viską jame vis dar galima skaityti, bet niekas negali jo redaguoti ar pridėti dokumentų, lentų ar skydelių, o jo skydeliai išlaiko turėtus duomenis. Norėdami jį grąžinti, ten atidarykite meniu jo eilutėje ir pasirinkite <strong>Atkurti</strong>. Kai „Nessie“ patvirtina pakeitimą, jo kartoti nereikia, net jei projektų sąrašo atnaujinti nepavyksta."
     ]
   },
   "delete": {

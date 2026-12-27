@@ -155,7 +155,9 @@ internal fun ProjectsMenuPage(session: PageSession) {
                 session.open(projPath(project.id, "settings"))
             })
             if (project.optBoolean("viewerCanManageArchive")) {
-                add(NessieMenuItem(session.proj("shell.projects.archive"), NessieIconName.Archive) { archiving = project })
+                add(NessieMenuItem(session.proj("shell.projects.archive"), NessieIconName.Archive) {
+                    archiving = project
+                })
             }
         }
     }

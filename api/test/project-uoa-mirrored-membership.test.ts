@@ -193,16 +193,23 @@ dbTest('non-guest UOA team member can read, list, and edit mirrored anchor proje
   // 2. Directory & single-project read mark the member as viewerIsMember=true (never "You are not a member").
   const dir = await call(app, memberUserId, 'GET', '/api/v1/tasks/projects/directory')
   assert.equal(dir.statusCode, 200, dir.body)
-  const dirAnchor = (dir.json().data as Array<{ id: string; access: string; viewerIsMember?: boolean }>)
+  const dirAnchor = (dir.json().data as Array<{
+    id: string; access: string; viewerIsMember?: boolean; project?: { viewerCanManageArchive: boolean }
+  }>)
     .find((entry) => entry.id === anchorProjectId)
   assert.equal(dirAnchor?.access, 'full')
   assert.equal(dirAnchor?.viewerIsMember, true)
+  assert.equal(dirAnchor?.project?.viewerCanManageArchive, true)
 
   const single = await call(app, memberUserId, 'GET', `/api/v1/tasks/projects/${anchorProjectId}`)
   assert.equal(single.statusCode, 200, single.body)
   assert.equal(single.json().data.access, 'full')
   assert.equal(single.json().data.viewerIsMember, true)
   assert.equal(single.json().data.project.viewerCanWrite, true)
+  assert.equal(single.json().data.project.viewerCanManageArchive, true)
+  const readable = await call(app, memberUserId, 'GET', `/api/v1/tasks/projects/${publicProjectId}`)
+  assert.equal(readable.statusCode, 200, readable.body)
+  assert.equal(readable.json().data.project.viewerCanManageArchive, false)
 
   // 3. Project members endpoint includes active non-guest UOA team members and excludes uninvited guests.
   const membersRes = await call(app, memberUserId, 'GET', `/api/v1/tasks/projects/${anchorProjectId}/members`)

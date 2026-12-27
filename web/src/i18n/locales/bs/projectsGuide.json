@@ -156,7 +156,7 @@
       "Izaberite <strong>Arhiviraj projekat</strong>, zatim potvrdite s <strong>Arhiviraj projekat</strong>."
     ],
     "after": [
-      "Arhivirani projekat prelazi u <strong>Arhivirane projekte</strong> na dnu spiska. Sve u njemu se i dalje može čitati, ali ga niko ne može uređivati niti dodavati dokumente, table ili kontrolne table, a njegove kontrolne table zadržavaju podatke koje su imale. Da ga vratite, otvorite meni na njegovom redu tamo i izaberite <strong>Vrati</strong>."
+      "Arhivirani projekat prelazi u <strong>Arhivirane projekte</strong> na dnu spiska. Sve u njemu se i dalje može čitati, ali ga niko ne može uređivati niti dodavati dokumente, table ili kontrolne table, a njegove kontrolne table zadržavaju podatke koje su imale. Da ga vratite, otvorite meni na njegovom redu tamo i izaberite <strong>Vrati</strong>. Kad Nessie potvrdi promjenu, ne morate je ponavljati ako se lista projekata ne osvježi."
     ]
   },
   "delete": {

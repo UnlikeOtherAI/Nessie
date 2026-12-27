@@ -156,7 +156,7 @@
       "Wählen Sie <strong>Projekt archivieren</strong> und bestätigen Sie mit <strong>Projekt archivieren</strong>."
     ],
     "after": [
-      "Ein archiviertes Projekt wandert unten in der Liste nach <strong>Archivierte Projekte</strong>. Alles darin lässt sich weiterhin lesen, aber niemand kann es bearbeiten oder Dokumente, Boards oder Dashboards hinzufügen; seine Dashboards behalten die Daten, die sie hatten. Um es zurückzuholen, öffnen Sie dort das Menü seiner Zeile und wählen <strong>Wiederherstellen</strong>."
+      "Ein archiviertes Projekt wandert unten in der Liste nach <strong>Archivierte Projekte</strong>. Alles darin lässt sich weiterhin lesen, aber niemand kann es bearbeiten oder Dokumente, Boards oder Dashboards hinzufügen; seine Dashboards behalten die Daten, die sie hatten. Um es zurückzuholen, öffnen Sie dort das Menü seiner Zeile und wählen <strong>Wiederherstellen</strong>. Sobald Nessie die Änderung bestätigt hat, musst du sie auch dann nicht wiederholen, wenn sich die Projektliste nicht aktualisieren lässt."
     ]
   },
   "delete": {

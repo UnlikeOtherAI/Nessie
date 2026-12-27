@@ -156,7 +156,7 @@
       "Choose <strong>Archive project</strong>, then confirm with <strong>Archive project</strong>."
     ],
     "after": [
-      "An archived project moves to <strong>Archived projects</strong> at the bottom of the list. Everything in it can still be read, but nobody can edit it or add documents, boards or dashboards, and its dashboards keep the data they had. To bring it back, open the menu on its row there and choose <strong>Restore</strong>."
+      "An archived project moves to <strong>Archived projects</strong> at the bottom of the list. Everything in it can still be read, but nobody can edit it or add documents, boards or dashboards, and its dashboards keep the data they had. To bring it back, open the menu on its row there and choose <strong>Restore</strong>. Once Nessie confirms the change, you don’t need to repeat it if the project list fails to refresh."
     ]
   },
   "delete": {
