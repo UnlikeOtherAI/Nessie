@@ -129,17 +129,17 @@ export const PageAutosaveEditor = ({
         titleError={titleError}
         values={values}
       />
-      <VersionNameDialog
+      {naming ? <VersionNameDialog
         onClose={() => setNaming(false)}
         onSubmit={(changeComment) => {
           seal({ changeComment })
           setNaming(false)
         }}
-        open={naming}
+        open
         submitLabel={t('nameVersionSubmit')}
         testId="page-name-version-dialog"
         title={t('nameVersionTitle')}
-      />
+      /> : null}
     </div>
   )
 }

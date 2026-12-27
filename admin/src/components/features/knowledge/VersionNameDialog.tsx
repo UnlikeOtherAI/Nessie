@@ -53,7 +53,7 @@ export const VersionNameDialog = ({
         data-testid={testId}
         onSubmit={(event) => {
           event.preventDefault()
-          if (!pending) onSubmit(comment.trim() || 'named version')
+          if (!pending) onSubmit(comment.trim() || t('untitledVersion'))
         }}
       >
         <FormField

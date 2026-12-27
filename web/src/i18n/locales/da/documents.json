@@ -261,7 +261,7 @@
         "Tryk på <strong>Gendan som ny version</strong> for at hente den tilbage. Den aktuelle tekst bliver også i historikken, så intet går tabt."
       ],
       "after": [
-        "<strong>Navngiv denne version…</strong> i et dokuments redigeringsmenu giver den aktuelle version et navn, så listen stadig giver mening en måned senere. En fils historik lader dig downloade enhver tidligere version. Hvis overførslen mislykkes, kan du prøve igen fra samme version."
+        "<strong>Navngiv denne version…</strong> i et dokuments redigeringsmenu giver den aktuelle version et navn, så listen stadig giver mening en måned senere. En fils historik lader dig downloade enhver tidligere version. Hvis overførslen mislykkes, kan du prøve igen fra samme version. Navnefeltet er tomt hver gang. Hvis du lader det stå tomt, bruger Nessie et standardnavn på dit sprog."
       ]
     },
     "comments": {

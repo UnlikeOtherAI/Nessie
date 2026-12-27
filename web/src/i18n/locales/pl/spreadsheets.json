@@ -84,7 +84,7 @@
         "Spreadsheet nie ma szkicu ani przycisku Publikuj: to, co wpiszesz, zapisuje się od razu. Wersje są twoją siatką bezpieczeństwa."
       ],
       "items": [
-        "<strong>Zapisz wersję</strong> zapisuje nazwaną wersję, do której możesz wrócić. Jeśli zapis się nie powiedzie, wpisana nazwa pozostanie w oknie. Jeśli przywracanie się nie powiedzie, spróbuj ponownie z poziomu powiadomienia lub okna potwierdzenia.",
+        "<strong>Zapisz wersję</strong> zapisuje nazwaną wersję, do której możesz wrócić. Jeśli zapis się nie powiedzie, wpisana nazwa pozostanie w oknie. Jeśli przywracanie się nie powiedzie, spróbuj ponownie z poziomu powiadomienia lub okna potwierdzenia. Pole nazwy jest początkowo puste. Jeśli go nie wypełnisz, Nessie użyje domyślnej nazwy w Twoim języku.",
         "Nessie zapisuje też wersję sam, przed czymkolwiek destrukcyjnym, na przykład przed usunięciem wierszy, po kilku spokojnych minutach i co 200 edycji. Powiadomienie pokazuje, co się zmieniło i kto wprowadził zmianę. Przycisk <strong>Przywróć</strong> pojawia się tylko wtedy, gdy możesz edytować arkusz.",
         "<strong>Historia</strong> wymienia wersje. Pobierz dowolną jako .xlsx albo przywróć jedną; bieżący stan jest najpierw zapisywany jako wersja, więc przywrócenie nigdy niczego nie kasuje. Jeśli historia się nie wczyta, spróbuj ponownie w tym samym panelu."
       ]

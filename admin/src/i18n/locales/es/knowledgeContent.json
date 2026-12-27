@@ -314,6 +314,7 @@
   "nameVersion": "Poner nombre a esta versión…",
   "nameVersionTitle": "Poner nombre a esta versión",
   "nameVersionSubmit": "Nombrar versión",
+  "untitledVersion": "Versión sin título",
   "versionCommentHelp": "Qué contiene esta versión, para que la lista se entienda dentro de un mes.",
   "versionNameExample": "Antes de revisar la previsión del T4",
   "versions": "Versiones",

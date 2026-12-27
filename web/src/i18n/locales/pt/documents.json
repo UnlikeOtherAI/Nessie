@@ -261,7 +261,7 @@
         "Carregue em <strong>Restaurar como nova versão</strong> para a repor. O texto atual também fica no histórico, por isso nada se perde."
       ],
       "after": [
-        "<strong>Dar nome a esta versão…</strong>, no menu de edição de um documento, dá um nome à versão atual, para que a lista continue a fazer sentido um mês depois. O histórico de um ficheiro permite transferir qualquer versão anterior. Se a transferência falhar, tente novamente a partir da mesma versão."
+        "<strong>Dar nome a esta versão…</strong>, no menu de edição de um documento, dá um nome à versão atual, para que a lista continue a fazer sentido um mês depois. O histórico de um ficheiro permite transferir qualquer versão anterior. Se a transferência falhar, tente novamente a partir da mesma versão. O campo do nome começa sempre vazio. Se o deixar em branco, a Nessie usa um nome predefinido no seu idioma."
       ]
     },
     "comments": {

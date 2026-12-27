@@ -261,7 +261,7 @@
         "Tryck på <strong>Återställ som ny version</strong> för att föra tillbaka den. Den aktuella texten finns kvar i historiken också, så inget går förlorat."
       ],
       "after": [
-        "<strong>Namnge den här versionen…</strong> i ett dokuments redigeringsmeny ger den aktuella versionen ett namn, så att listan fortfarande är begriplig en månad senare. En fils historik låter dig ladda ner vilken tidigare version som helst. Om nedladdningen misslyckas kan du försöka igen från samma version."
+        "<strong>Namnge den här versionen…</strong> i ett dokuments redigeringsmeny ger den aktuella versionen ett namn, så att listan fortfarande är begriplig en månad senare. En fils historik låter dig ladda ner vilken tidigare version som helst. Om nedladdningen misslyckas kan du försöka igen från samma version. Namnfältet är tomt varje gång du öppnar det. Om du lämnar det tomt använder Nessie ett standardnamn på ditt språk."
       ]
     },
     "comments": {

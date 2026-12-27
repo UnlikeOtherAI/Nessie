@@ -261,7 +261,7 @@
         "A visszaállításhoz nyomja meg a <strong>Visszaállítás új verzióként</strong> gombot. Az aktuális szöveg is megmarad az előzményekben, így semmi sem vész el."
       ],
       "after": [
-        "A dokumentum szerkesztési menüjében a <strong>Verzió elnevezése…</strong> az aktuális verziónak nevet ad, így a lista egy hónappal később is érthető marad. Egy fájl előzményeiben bármelyik korábbi verziót letöltheti. Ha a letöltés sikertelen, próbálkozzon újra ugyanannál a verziónál."
+        "A dokumentum szerkesztési menüjében a <strong>Verzió elnevezése…</strong> az aktuális verziónak nevet ad, így a lista egy hónappal később is érthető marad. Egy fájl előzményeiben bármelyik korábbi verziót letöltheti. Ha a letöltés sikertelen, próbálkozzon újra ugyanannál a verziónál. A névmező minden megnyitáskor üres. Ha üresen hagyja, a Nessie az Ön nyelvén ad alapértelmezett nevet."
       ]
     },
     "comments": {

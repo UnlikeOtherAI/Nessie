@@ -84,7 +84,7 @@
         "Um spreadsheet não tem rascunho nem Publicar: o que escreve é guardado de imediato. As versões são a sua rede de segurança."
       ],
       "items": [
-        "<strong>Guardar versão</strong> guarda uma versão com nome à qual pode voltar. Se não for possível guardar, o nome introduzido mantém-se. Se o restauro falhar, tente novamente a partir do aviso ou da janela de confirmação.",
+        "<strong>Guardar versão</strong> guarda uma versão com nome à qual pode voltar. Se não for possível guardar, o nome introduzido mantém-se. Se o restauro falhar, tente novamente a partir do aviso ou da janela de confirmação. O campo do nome começa sempre vazio. Se o deixar em branco, a Nessie usa um nome predefinido no seu idioma.",
         "O Nessie também guarda uma versão por si antes de qualquer ação destrutiva, como eliminar linhas, depois de alguns minutos sem atividade, e a cada 200 edições. Um aviso indica o que mudou e quem fez a alteração. O botão <strong>Restaurar</strong> só aparece se puder editar a folha de cálculo.",
         "<strong>Histórico</strong> lista as versões. Transfira qualquer uma como .xlsx, ou restaure uma; o estado atual é guardado primeiro como versão, por isso restaurar nunca perde nada. Se o histórico não carregar, tente novamente no mesmo painel."
       ]

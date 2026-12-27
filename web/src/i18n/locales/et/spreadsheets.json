@@ -84,7 +84,7 @@
         "Spreadsheetil ei ole mustandit ega Avalda nuppu: see, mida kirjutad, salvestatakse kohe. Versioonid on sinu turvavõrk."
       ],
       "items": [
-        "<strong>Salvesta versioon</strong> salvestab nimega versiooni, mille juurde saad tagasi pöörduda. Kui salvestamine nurjub, jääb sisestatud nimi alles. Kui taastamine nurjub, proovi teates või kinnitusaknas uuesti.",
+        "<strong>Salvesta versioon</strong> salvestab nimega versiooni, mille juurde saad tagasi pöörduda. Kui salvestamine nurjub, jääb sisestatud nimi alles. Kui taastamine nurjub, proovi teates või kinnitusaknas uuesti. Nimeväli on avamisel alati tühi. Kui jätad selle tühjaks, kasutab Nessie sinu keeles vaikenime.",
         "Nessie võtab versiooni ka ise enne mis tahes hävitavat toimingut, näiteks ridade kustutamist, pärast mõnda vaikset minutit ja iga 200 muudatuse järel. Teade näitab, mis muutus ja kes muudatuse tegi. Nupp <strong>Taasta</strong> kuvatakse ainult siis, kui saad arvutustabelit muuta.",
         "<strong>Ajalugu</strong> loetleb versioonid. Laadi mõni neist alla .xlsx-na või taasta üks; praegune seis salvestatakse enne versioonina, nii et taastamine ei kaota midagi. Kui ajalugu ei laadita, proovi samal paneelil uuesti."
       ]

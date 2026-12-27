@@ -261,7 +261,7 @@
         "Premi <strong>Ripristina come nuova versione</strong> per riportarla. Il testo attuale resta anche nella cronologia, quindi non si perde nulla."
       ],
       "after": [
-        "<strong>Dai un nome a questa versione…</strong> nel menu di modifica di un documento assegna un nome alla versione attuale, così l’elenco ha ancora senso un mese dopo. La cronologia di un file ti permette di scaricare qualsiasi versione precedente. Se il download non riesce, riprova dalla stessa versione."
+        "<strong>Dai un nome a questa versione…</strong> nel menu di modifica di un documento assegna un nome alla versione attuale, così l’elenco ha ancora senso un mese dopo. La cronologia di un file ti permette di scaricare qualsiasi versione precedente. Se il download non riesce, riprova dalla stessa versione. Il campo del nome si apre sempre vuoto. Se lo lasci vuoto, Nessie usa un nome predefinito nella tua lingua."
       ]
     },
     "comments": {

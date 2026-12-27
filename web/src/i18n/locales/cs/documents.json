@@ -261,7 +261,7 @@
         "Stiskněte <strong>Obnovit jako novou verzi</strong>, abyste ji vrátili. Současný text zůstane také v historii, takže nic nezmizí."
       ],
       "after": [
-        "<strong>Pojmenovat tuto verzi…</strong> v nabídce úprav dokumentu dá aktuální verzi název, aby seznam dával smysl i o měsíc později. Historie souboru umožňuje stáhnout kteroukoli starší verzi. Pokud se stažení nezdaří, zkuste to znovu u stejné verze."
+        "<strong>Pojmenovat tuto verzi…</strong> v nabídce úprav dokumentu dá aktuální verzi název, aby seznam dával smysl i o měsíc později. Historie souboru umožňuje stáhnout kteroukoli starší verzi. Pokud se stažení nezdaří, zkuste to znovu u stejné verze. Pole pro název je pokaždé prázdné. Pokud ho nevyplníte, Nessie použije výchozí název ve vašem jazyce."
       ]
     },
     "comments": {

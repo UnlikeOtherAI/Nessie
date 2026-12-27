@@ -84,7 +84,7 @@
         "Spreadsheetissä ei ole luonnosta eikä Julkaise-painiketta: kirjoittamasi tallentuu heti. Versiot ovat turvaverkkosi."
       ],
       "items": [
-        "<strong>Tallenna versio</strong> tallentaa nimetyn version, johon voit palata. Jos tallennus epäonnistuu, kirjoittamasi nimi säilyy. Jos palautus epäonnistuu, yritä uudelleen ilmoituksesta tai vahvistusikkunasta.",
+        "<strong>Tallenna versio</strong> tallentaa nimetyn version, johon voit palata. Jos tallennus epäonnistuu, kirjoittamasi nimi säilyy. Jos palautus epäonnistuu, yritä uudelleen ilmoituksesta tai vahvistusikkunasta. Nimikenttä on aluksi aina tyhjä. Jos jätät sen tyhjäksi, Nessie käyttää oletusnimeä omalla kielelläsi.",
         "Nessie ottaa myös version itsestään ennen mitään tuhoavaa, kuten rivien poistamista, muutaman hiljaisen minuutin jälkeen ja joka 200. muokkauksen kohdalla. Ilmoitus kertoo, mikä muuttui ja kuka teki muutoksen. Näet painikkeen <strong>Palauta</strong> vain, jos voit muokata laskentataulukkoa.",
         "<strong>Historia</strong> listaa versiot. Lataa mikä tahansa niistä .xlsx-muodossa tai palauta yksi; nykyinen tila tallennetaan ensin versiona, joten palauttaminen ei koskaan häviä mitään. Jos historia ei lataudu, voit yrittää uudelleen samassa paneelissa."
       ]

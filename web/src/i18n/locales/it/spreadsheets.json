@@ -84,7 +84,7 @@
         "Uno spreadsheet non ha bozza né Pubblica: ciò che digiti viene salvato subito. Le versioni sono la tua rete di sicurezza."
       ],
       "items": [
-        "<strong>Salva versione</strong> salva una versione con nome a cui puoi tornare. Se il salvataggio non riesce, il nome digitato rimane nella finestra. Se il ripristino non riesce, riprova dall’avviso o dalla finestra di conferma.",
+        "<strong>Salva versione</strong> salva una versione con nome a cui puoi tornare. Se il salvataggio non riesce, il nome digitato rimane nella finestra. Se il ripristino non riesce, riprova dall’avviso o dalla finestra di conferma. Il campo del nome si apre sempre vuoto. Se lo lasci vuoto, Nessie usa un nome predefinito nella tua lingua.",
         "Nessie prende anche una versione da solo, prima di qualsiasi operazione distruttiva, come l’eliminazione di righe, dopo alcuni minuti di calma, e ogni 200 modifiche. Un avviso mostra cosa è cambiato e chi ha apportato la modifica. Il pulsante <strong>Ripristina</strong> compare solo se puoi modificare il foglio di calcolo.",
         "<strong>Cronologia</strong> elenca le versioni. Scaricane una qualsiasi come .xlsx, oppure ripristinane una; lo stato attuale viene prima salvato come versione, quindi ripristinare non fa mai perdere nulla. Se la cronologia non si carica, riprova nello stesso pannello."
       ]

@@ -261,7 +261,7 @@
         "Naciśnij <strong>Przywróć jako nową wersję</strong>, aby ją przywrócić. Bieżący tekst także zostaje w historii, więc nic nie przepada."
       ],
       "after": [
-        "<strong>Nazwij tę wersję…</strong> w menu edycji dokumentu nadaje bieżącej wersji nazwę, dzięki czemu lista ma sens także miesiąc później. Historia pliku pozwala pobrać dowolną wcześniejszą wersję. Jeśli pobieranie się nie powiedzie, spróbuj ponownie przy tej samej wersji."
+        "<strong>Nazwij tę wersję…</strong> w menu edycji dokumentu nadaje bieżącej wersji nazwę, dzięki czemu lista ma sens także miesiąc później. Historia pliku pozwala pobrać dowolną wcześniejszą wersję. Jeśli pobieranie się nie powiedzie, spróbuj ponownie przy tej samej wersji. Pole nazwy jest początkowo puste. Jeśli go nie wypełnisz, Nessie użyje domyślnej nazwy w Twoim języku."
       ]
     },
     "comments": {
