@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Simpan versi</strong> menyimpan versi bernama yang dapat Anda kembali ke sana.",
-        "Nessie juga membuat versi dengan sendirinya sebelum tindakan yang merusak, seperti menghapus baris, setelah beberapa menit tenang, dan setiap 200 suntingan. Sebuah spanduk menyebutkan apa yang terjadi dan siapa yang melakukannya, dengan <strong>Pulihkan</strong> di sampingnya.",
+        "Nessie juga membuat versi dengan sendirinya sebelum tindakan yang merusak, seperti menghapus baris, setelah beberapa menit tenang, dan setiap 200 suntingan. Pemberitahuan menunjukkan apa yang berubah dan siapa yang mengubahnya. Tombol <strong>Pulihkan</strong> hanya muncul jika Anda dapat mengedit lembar kerja.",
         "<strong>Riwayat</strong> mencantumkan versi-versi itu. Unduh salah satunya sebagai .xlsx, atau pulihkan satu; keadaan saat ini disimpan sebagai versi terlebih dahulu, sehingga memulihkan tidak pernah menghilangkan apa pun."
       ]
     },

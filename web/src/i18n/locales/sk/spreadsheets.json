@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Uložiť verziu</strong> uloží pomenovanú verziu, ku ktorej sa môžete vrátiť.",
-        "Nessie si verziu uloží aj sama pred čímkoľvek deštruktívnym, napríklad pred mazaním riadkov, po niekoľkých tichých minútach a po každých 200 úpravách. Pás pomenuje, čo sa stalo a kto to urobil, a vedľa neho je <strong>Obnoviť</strong>.",
+        "Nessie si verziu uloží aj sama pred čímkoľvek deštruktívnym, napríklad pred mazaním riadkov, po niekoľkých tichých minútach a po každých 200 úpravách. Oznámenie ukazuje, čo sa zmenilo a kto zmenu vykonal. Tlačidlo <strong>Obnoviť</strong> sa zobrazí len vtedy, keď môžete tabuľku upravovať.",
         "<strong>História</strong> vypisuje verzie. Stiahnite ktorúkoľvek z nich ako .xlsx alebo obnovte jednu; aktuálny stav sa najprv uloží ako verzia, takže obnovenie nikdy nič nestratí."
       ]
     },

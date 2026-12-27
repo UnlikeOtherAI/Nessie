@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Salvează versiunea</strong> salvează o versiune cu nume la care vă puteți întoarce.",
-        "Nessie ia singur o versiune și înainte de orice operațiune distructivă, cum ar fi ștergerea rândurilor, după câteva minute liniștite și la fiecare 200 de modificări. Un banner spune ce s-a întâmplat și cine a făcut-o, cu <strong>Restaurează</strong> alături.",
+        "Nessie ia singur o versiune și înainte de orice operațiune distructivă, cum ar fi ștergerea rândurilor, după câteva minute liniștite și la fiecare 200 de modificări. O notificare arată ce s-a schimbat și cine a făcut modificarea. Butonul <strong>Restaurează</strong> apare doar dacă poți edita foaia de calcul.",
         "<strong>Istoric</strong> listează versiunile. Descărcați oricare ca .xlsx sau restaurați una; starea curentă se salvează întâi ca versiune, astfel încât restaurarea nu pierde nimic niciodată."
       ]
     },

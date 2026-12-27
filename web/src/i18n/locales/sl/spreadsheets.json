@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Shrani različico</strong> shrani poimenovano različico, na katero se lahko vrnete.",
-        "Nessie tudi sam ustvari različico, preden se zgodi karkoli uničujočega, na primer brisanje vrstic, po nekaj mirnih minutah in vsakih 200 urejanj. Pasica pove, kaj se je zgodilo in kdo je to naredil, ob njej pa je <strong>Obnovi</strong>.",
+        "Nessie tudi sam ustvari različico, preden se zgodi karkoli uničujočega, na primer brisanje vrstic, po nekaj mirnih minutah in vsakih 200 urejanj. Obvestilo pokaže, kaj se je spremenilo in kdo je spremembo naredil. Gumb <strong>Obnovi</strong> vidite le, če lahko urejate preglednico.",
         "<strong>Zgodovina</strong> našteje različice. Katero koli prenesite kot .xlsx ali jo obnovite; trenutno stanje se najprej shrani kot različica, zato obnova nikoli ne izgubi ničesar."
       ]
     },

@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Saglabāt versiju</strong> saglabā nosauktu versiju, uz kuru varat atgriezties.",
-        "Nessie arī pats saglabā versiju pirms jebkuras destruktīvas darbības, piemēram, rindu dzēšanas, pēc dažām klusām minūtēm un ik pēc 200 rediģējumiem. Joslā ir teikts, kas notika un kas to izdarīja, un blakus ir <strong>Atjaunot</strong>.",
+        "Nessie arī pats saglabā versiju pirms jebkuras destruktīvas darbības, piemēram, rindu dzēšanas, pēc dažām klusām minūtēm un ik pēc 200 rediģējumiem. Paziņojumā redzams, kas ir mainīts un kurš to izdarīja. Poga <strong>Atjaunot</strong> ir redzama tikai tad, ja varat rediģēt izklājlapu.",
         "<strong>Vēsture</strong> uzskaita versijas. Lejupielādējiet jebkuru no tām kā .xlsx vai atjaunojiet vienu; pašreizējais stāvoklis vispirms tiek saglabāts kā versija, tāpēc atjaunošana nekad neko nezaudē."
       ]
     },

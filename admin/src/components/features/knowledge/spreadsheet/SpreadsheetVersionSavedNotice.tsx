@@ -5,15 +5,8 @@ import { Notice } from '../../../primitives/Notice'
 /**
  * “Saved a version before <action> — Restore”.
  *
- * Every automatic pre-destructive snapshot shows this, and the Restore in it
- * goes straight to the version the snapshot took — not to the history list. It
- * exists because this feature has **no approval gate**: an agent that deletes a
- * hundred rows does it immediately, and the honest way to make that safe is to
- * put the undo in the reader's eyeline at the moment it happens, rather than
- * asking them to go and look for it afterwards.
- *
- * Transient by design: it is dismissible, and the same version stays reachable
- * from History forever (there is no retention policy).
+ * An agent can delete rows immediately. Everyone can read and dismiss the
+ * notice. Editors can restore the previous version here or later in History.
  */
 
 export type SpreadsheetVersionSavedNotice = {
@@ -28,7 +21,7 @@ export type SpreadsheetVersionSavedNotice = {
 type Props = {
   notice: SpreadsheetVersionSavedNotice
   onDismiss: () => void
-  onRestore: (versionId: string) => void
+  onRestore?: (versionId: string) => void
   pending?: boolean
 }
 
@@ -50,7 +43,7 @@ export const SpreadsheetVersionSavedNoticeBar = ({
     <span className="min-w-0 flex-1">
       {t('savedVersionBefore', { action: notice.action, actor: notice.actorName ? ` (${notice.actorName})` : '', version: notice.versionNumber })}
     </span>
-    <button
+    {onRestore ? <button
       className="admin-button admin-button-secondary admin-button-compact"
       data-testid="spreadsheet-notice-restore"
       disabled={pending}
@@ -58,7 +51,7 @@ export const SpreadsheetVersionSavedNoticeBar = ({
       type="button"
     >
       {t('restore')}
-    </button>
+    </button> : null}
     <button
       aria-label={t('dismiss')}
       className="text-[color:var(--tx3)] hover:text-[color:var(--tx)]"

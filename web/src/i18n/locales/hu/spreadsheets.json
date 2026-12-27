@@ -85,7 +85,7 @@
       ],
       "items": [
         "A <strong>Verzió mentése</strong> egy elnevezett verziót ment, amelyhez visszatérhet.",
-        "A Nessie magától is készít verziót, mielőtt bármi pusztító történne, például sorok törlése előtt, egy néhány csendes perc után, és minden 200 szerkesztésnél. Egy szalag megnevezi, mi történt és ki tette, mellette a <strong>Visszaállítás</strong> gombbal.",
+        "A Nessie magától is készít verziót, mielőtt bármi pusztító történne, például sorok törlése előtt, egy néhány csendes perc után, és minden 200 szerkesztésnél. Az értesítésből kiderül, hogy ki mit módosított. A <strong>Visszaállítás</strong> gomb csak akkor jelenik meg, ha szerkesztheti a táblázatot.",
         "Az <strong>Előzmények</strong> felsorolja a verziókat. Bármelyiket letöltheti .xlsx formátumban, vagy visszaállíthat egyet; az aktuális állapot előbb verzióként mentődik, így a visszaállítás soha nem veszít el semmit."
       ]
     },

@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Guardar versão</strong> guarda uma versão com nome à qual pode voltar.",
-        "O Nessie também guarda uma versão por si antes de qualquer ação destrutiva, como eliminar linhas, depois de alguns minutos sem atividade, e a cada 200 edições. Uma faixa indica o que aconteceu e quem o fez, com <strong>Restaurar</strong> ao lado.",
+        "O Nessie também guarda uma versão por si antes de qualquer ação destrutiva, como eliminar linhas, depois de alguns minutos sem atividade, e a cada 200 edições. Um aviso indica o que mudou e quem fez a alteração. O botão <strong>Restaurar</strong> só aparece se puder editar a folha de cálculo.",
         "<strong>Histórico</strong> lista as versões. Transfira qualquer uma como .xlsx, ou restaure uma; o estado atual é guardado primeiro como versão, por isso restaurar nunca perde nada."
       ]
     },
