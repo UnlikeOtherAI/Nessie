@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Return to an unfinished Family Setup step",
+  "changes": [
+    "If a choice fails to save on the web, you can go back without marking that step complete or putting it off. The error stays with the step where it happened."
+  ]
+}

@@ -30,7 +30,7 @@ export const FamilySetupPage = () => {
   const redirect = useRedirect()
   const openRoute = useOpenRoute()
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failedStep, setFailedStep] = useState<FamilySetupStep | null>(null)
   const step = isFamilySetupStep(requested) && progress.steps.includes(requested) ? requested : null
 
   useEffect(() => {
@@ -55,13 +55,13 @@ export const FamilySetupPage = () => {
 
   const pass = async (state: FirstRunStepState) => {
     setBusy(true)
-    setFailed(false)
+    setFailedStep(null)
     try {
       await progress.record(step, state)
       const next = stepAfter(progress.steps, step)
       if (next) void openRoute(familySetupStepPath(next))
     } catch {
-      setFailed(true)
+      setFailedStep(step)
     } finally {
       setBusy(false)
     }
@@ -69,13 +69,13 @@ export const FamilySetupPage = () => {
   // Done is the end: the whole setup is remembered as passed and the family chat opens.
   const finish = async (chatPath: string) => {
     setBusy(true)
-    setFailed(false)
+    setFailedStep(null)
     try {
       await progress.record('done', 'done')
       forgetFamilySignUpAnswers()
       void openRoute(chatPath)
     } catch {
-      setFailed(true)
+      setFailedStep('done')
     } finally {
       setBusy(false)
     }
@@ -86,7 +86,7 @@ export const FamilySetupPage = () => {
   }
   const frame = { busy, onBack: back, onContinue: () => void pass('done'), onLater: () => void pass('later'),
     step, steps: progress.steps }
-  const saveFailed = failed ? <p className="fsetup-error" role="alert">{t('saveFailed')}</p> : null
+  const saveFailed = failedStep === step ? <p className="fsetup-error" role="alert">{t('saveFailed')}</p> : null
 
   return (
     <div className="fsetup" key={step}>

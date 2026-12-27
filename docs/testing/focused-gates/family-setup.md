@@ -35,6 +35,11 @@ pnpm exec turbo run test:family-shell test:family-helpers test:family-helper-too
   config renews and any other `interface` value is refused. The settings route
   refuses a first-run record for another person, at another level, locked or
   malformed, before touching the database.
+- `admin/e2e/family-setup/run.mjs` refuses one **Do this later** on the
+  email step at 390 and 1280 px in English and Czech. Go Back to Welcome.
+  The error stays on the email step. Continue to email again and check
+  that the saved record still contains only Welcome. The next successful
+  choice records the email step.
 - `@nessie/admin` (unit): the parent who made the family gets all five steps,
   a grown-up who joined (a parent included) Welcome, email and Done, a child
   Welcome and Done; a person who left lands on the first step neither
