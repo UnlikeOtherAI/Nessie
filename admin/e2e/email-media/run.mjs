@@ -296,9 +296,10 @@ try {
         if (state === 'shared' || state === 'sent') assert.equal(await notice.count(), 0)
         if (state === 'sent') {
           assert.equal(await insert.count(), 0)
-          assert.equal(await tab.getByRole('link', { name: 'Meet our brewers' }).getAttribute('href'),
+          const message = tab.getByTestId('outbox-email')
+          assert.equal(await message.getByRole('link', { name: 'Meet our brewers', exact: true }).getAttribute('href'),
             'https://video.example/brewery')
-          await tab.getByTestId('markdown-picture-play').waitFor()
+          await message.getByTestId('markdown-picture-play').waitFor()
           await documentCard.getByText('Anyone with the link can open this.').waitFor()
           await tab.getByText(/No image load recorded/).waitFor()
         }
