@@ -34,8 +34,10 @@ let releaseFolder: (() => void) | undefined
 const folderReady = params.get('folder') === 'held'
   ? new Promise<void>(resolve => { releaseFolder = resolve }) : Promise.resolve()
 let sealMode = params.get('seal')
+let refusedPageRead: string | null = null
 let releaseSeal: (() => void) | undefined
-const sealReady = sealMode ? new Promise<void>(resolve => { releaseSeal = resolve }) : Promise.resolve()
+const sealReady = sealMode === 'retry' || sealMode === 'held'
+  ? new Promise<void>(resolve => { releaseSeal = resolve }) : Promise.resolve()
 const space = KnowledgeSpaceResponseSchema.parse({
   id: spaceId, name: 'Email decisions', projectId, metadata: { projectDocuments: true },
   canWrite: params.get('state') !== 'readonly', canManageAccess: false,
@@ -94,6 +96,10 @@ const get = async (path: string) => {
   if (route === '/api/v1/agents') return []
   if (route?.startsWith('/api/v1/knowledge/pages/')) {
     const page = pages.find((item) => route === `/api/v1/knowledge/pages/${item.id}`)
+    if (page && page.id === refusedPageRead) {
+      refusedPageRead = null
+      throw new ApiClientError('Page temporarily unavailable', 'FAILED', 503)
+    }
     if (page) return page
     return []
   }
@@ -162,7 +168,12 @@ const client = {
       const mode = sealMode
       sealMode = null
       await sealReady
-      if (mode === 'retry') throw new ApiClientError('Version unavailable', 'FAILED', 503)
+      if (mode === 'retry' || mode === 'refused') throw new ApiClientError('Version unavailable', 'FAILED', 503)
+      if (mode === 'conflict') {
+        pages[pages.indexOf(page)] = { ...page, title: 'Another editor’s revision', revision: (page.revision ?? 0) + 1 }
+        refusedPageRead = page.id
+        throw new ApiClientError('Page changed', 'KNOWLEDGE_PAGE_REVISION_CONFLICT', 409)
+      }
     }
     const latestVersion = page.latestVersion
     const updated = {

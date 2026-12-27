@@ -70,6 +70,11 @@ explicit dummy database; this is not PostgreSQL authority proof.
   same body and If-Match. List accepts a held write after a second edit,
   checks that editing continues and reads back both edits after Done. Tree
   exercises immediate success. All three use the same page editor.
+  For a manual pass, open `/e2e/project-docs/index.html?seal=refused` or
+  `?seal=conflict`. Create a disposable draft, edit its title, wait for
+  Saved and press Done. On refusal, Retry saves the proposed version. On
+  conflict, the first read fails and Retry loads “Another editor’s revision”.
+  Press Done unchanged and check the reader shows that title.
 - Existing real Platform Skills router journey with
   `PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY=1` checks its separate delayed-create,
   delayed-edit, cancel/reopen, exact known-page revision and replacement draft.
