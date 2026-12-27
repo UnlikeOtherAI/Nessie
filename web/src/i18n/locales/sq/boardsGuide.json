@@ -180,7 +180,7 @@
       "Një epikë është një biletë që mban biletat e tjera në të njëjtën tabelë, që një pjesë më e madhe pune të ndiqet si një e vetme. Një lloj është ose një biletë standarde ose një epikë, dhe zgjidhet kur krijohet lloji."
     ],
     "items": [
-      "Për ta vendosur një biletë në një epikë, zgjidhni <strong>Epikën</strong> te biletë, ose tërhiqni kartelën e saj mbi kartelën e epikës.",
+      "Për ta vendosur një biletë në një epikë, zgjidhni <strong>Epikën</strong> te biletë, ose tërhiqni kartelën e saj mbi kartelën e epikës. Shkruaj të paktën dy karaktere ose numrin e kërkesës dhe zgjidh nga rezultatet e reja.",
       "Një epikë shfaq <strong>Biletat në këtë epikë</strong> dhe sa prej tyre janë të kryera. <strong>Shto biletë</strong> krijon një të re brenda saj; <strong>Shto ekzistuese…</strong> sjell brenda një biletë që është tashmë në tabelë. Biletat ngarkohen nga 25 njëherësh. Nëse faqja tjetër nuk ngarkohet, provoni përsëri në fund të listës.",
       "Një epikë nuk mund të jetë brenda një epike tjetër."
     ]

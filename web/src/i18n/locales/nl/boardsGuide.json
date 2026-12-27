@@ -180,7 +180,7 @@
       "Een epic is een ticket dat andere tickets op hetzelfde bord bevat, zodat een groter stuk werk als één geheel kan worden gevolgd. Een type is ofwel een standaardticket of een epic, en dat kies je bij het aanmaken van het type."
     ],
     "items": [
-      "Om een ticket in een epic te zetten, kies je de <strong>Epic</strong> in het ticket, of sleep je de kaart op de kaart van de epic.",
+      "Om een ticket in een epic te zetten, kies je de <strong>Epic</strong> in het ticket, of sleep je de kaart op de kaart van de epic. Voer minstens twee tekens of een ticketnummer in en kies uit de nieuwe resultaten.",
       "Een epic toont <strong>Tickets in deze epic</strong> en hoeveel er af zijn. <strong>Ticket toevoegen</strong> maakt er een nieuw in; <strong>Bestaande toevoegen…</strong> haalt een ticket dat al op het bord staat erin. Tickets worden met 25 tegelijk geladen. Als de volgende pagina niet wordt geladen, kunt u het onderaan de lijst opnieuw proberen.",
       "Een epic kan niet binnen een andere epic staan."
     ]

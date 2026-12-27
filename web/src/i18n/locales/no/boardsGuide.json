@@ -180,7 +180,7 @@
       "En epic er en sak som holder andre saker på samme tavle, slik at et større arbeid kan følges som én enhet. En type er enten en vanlig sak eller en epic, og det velges når typen opprettes."
     ],
     "items": [
-      "For å legge en sak i en epic velger du <strong>Epic</strong> i saken, eller drar kortet inn over epicens kort.",
+      "For å legge en sak i en epic velger du <strong>Epic</strong> i saken, eller drar kortet inn over epicens kort. Skriv inn minst to tegn eller et saksnummer, og velg blant de nye treffene.",
       "En epic viser <strong>Saker i denne epicen</strong> og hvor mange som er ferdige. <strong>Legg til sak</strong> oppretter en ny inni den; <strong>Legg til eksisterende…</strong> henter inn en sak som allerede er på tavlen. Sakene lastes inn 25 om gangen. Hvis neste side ikke lastes inn, kan du prøve på nytt nederst i listen.",
       "En epic kan ikke ligge inni en annen epic."
     ]

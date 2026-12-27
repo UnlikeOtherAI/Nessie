@@ -159,15 +159,13 @@ private struct ProjectTicketPicker: View {
   let onPick: (String) async -> String?
 
   @State private var text = ""
-  @State private var phase: NessieLoadPhase<[ChatValue]> = .loading
-  @State private var needsText = false
   @State private var saving = false
   @State private var refusal: String?
-  @State private var retries = 0
 
-  private struct Search: Hashable {
-    let text: String
-    let retries: Int
+  private var restingFilter: String {
+    guard text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+          let boardID, !boardID.isEmpty else { return "" }
+    return "boardId=" + ClientsLink.segment(boardID)
   }
 
   var body: some View {
@@ -178,22 +176,10 @@ private struct ProjectTicketPicker: View {
       if let refusal {
         NessieNotice(refusal, tone: .danger).nessiePageMargin()
       }
-      if needsText {
-        NessieEmptyState(projectsText("ticketPicker.typeToSearch"), icon: .search)
-      } else {
-        NessieLoadState(phase, skeleton: .list, retry: { retries += 1 }) { found in
-          let tickets = found.filter { !exclude.contains($0.id) }
-          if tickets.isEmpty {
-            NessieEmptyState(projectsText("taskDependencies.noMatches"), icon: .search)
-          } else {
-            NessieSection {
-              ForEach(tickets, id: \.id) { option($0) }
-            }
-          }
-        }
+      TicketSearchRows(api: api, filter: restingFilter, text: text, exclude: exclude, forceNetwork: true) {
+        option($0)
       }
     }
-    .task(id: Search(text: text, retries: retries)) { await search() }
   }
 
   private func option(_ ticket: ChatValue) -> some View {
@@ -217,29 +203,5 @@ private struct ProjectTicketPicker: View {
     refusal = nil
     defer { saving = false }
     refusal = await onPick(ticketID)
-  }
-
-  private func search() async {
-    let query = projectsTicketSearchText(text)
-    var path = "/api/v1/tasks/search?limit=25"
-    if let query {
-      path += "&query=" + ClientsLink.segment(query)
-    } else if let boardID, !boardID.isEmpty {
-      path += "&boardId=" + ClientsLink.segment(boardID)
-    } else {
-      needsText = true
-      return
-    }
-    needsText = false
-    do {
-      // The search asks the server; a keystroke waits a moment for the next one.
-      if !text.isEmpty { try await Task.sleep(for: .milliseconds(250)) }
-      let found = try await api.get(path, forceNetwork: true).items
-      guard !Task.isCancelled, api.isActive else { return }
-      phase = .loaded(found)
-    } catch {
-      guard !Task.isCancelled, api.isActive else { return }
-      phase = .failed(projectsText("ticketPicker.error"))
-    }
   }
 }

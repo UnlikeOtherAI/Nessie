@@ -113,6 +113,19 @@ function sources() {
       problems.push(`${file}: Retry must restart the failed epic read, including later pages`)
     }
   }
+  // Epic and dependency pickers must withdraw the prior rows before the next read settles.
+  const searches = [
+    [join(ios, 'Projects/Tickets/TicketSearchSheet.swift'), join(ios, 'Projects/ProjectTicketDependencies.swift'),
+      /completed == input \? phase : \.loading/, /Search\(filter: filter, text: text, retries: retries\)/],
+    [join(android, 'projects/tickets/TicketParts.kt'), join(android, 'projects/ProjectTicketDependencies.kt'),
+      /found by remember\(filter, text, retries\)/, /LaunchedEffect\(filter, text, retries\)/],
+  ]
+  for (const [file, dependency, current, request] of searches) {
+    const source = readFileSync(file, 'utf8')
+    if (!current.test(source) || !request.test(source) || !readFileSync(dependency, 'utf8').includes('TicketSearchRows(')) {
+      problems.push(`${file}: only the current search may offer tickets to pick`)
+    }
+  }
   // Both platforms change together: every ticket section on one is on the other.
   for (const [onIOS, onAndroid] of SECTIONS) {
     if (!swift.some(file => file.endsWith(`${onIOS}.swift`))) problems.push(`iOS draws no ${onIOS}`)

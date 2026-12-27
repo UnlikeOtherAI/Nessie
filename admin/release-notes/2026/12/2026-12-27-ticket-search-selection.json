@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Choose tickets from the current search",
+  "changes": [
+    "When you search for an epic, a ticket to add or a dependency, the previous results disappear as soon as you type.",
+    "Pressing Enter while a search is loading or has no matches leaves the ticket’s epic unchanged."
+  ]
+}

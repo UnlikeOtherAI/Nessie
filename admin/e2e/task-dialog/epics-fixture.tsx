@@ -123,6 +123,7 @@ const search = (url: URL) => {
 }
 
 const calls: { body?: unknown; method: string; path: string }[] = []
+let releaseSearch: (() => void) | undefined
 Object.assign(window, { epicsFixture: { calls } })
 
 const get = async (path: string) => {
@@ -130,7 +131,12 @@ const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
-  if (route === '/api/v1/tasks/search') return search(url).data
+  if (route === '/api/v1/tasks/search') {
+    if (params.has('holdSearch') && url.searchParams.get('query') === params.get('holdSearch')) {
+      await new Promise<void>((resolve) => { releaseSearch = resolve })
+    }
+    return search(url).data
+  }
   if (route === '/api/v1/identity/users' || route === '/api/v1/tasks/assignees') {
     return [{ displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON }]
   }
@@ -211,7 +217,10 @@ const TicketHost = () => {
   const current = useLocation()
   useEffect(() => {
     Object.assign(window, {
-      epicsFixture: { calls, address: () => current.search, back: () => navigate(-1) },
+      epicsFixture: { calls, address: () => current.search, back: () => navigate(-1),
+        get searchPending() { return Boolean(releaseSearch) },
+        releaseSearch: () => { releaseSearch?.(); releaseSearch = undefined },
+      },
     })
   }, [current.search, navigate])
   const row = tickets.find((candidate) => candidate.id === searchParams.get('task'))

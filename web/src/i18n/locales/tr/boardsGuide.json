@@ -180,7 +180,7 @@
       "Epik, aynı panodaki diğer görevleri tutan bir görevdir; böylece daha büyük bir iş tek parça olarak izlenebilir. Bir tür ya standart bir görev ya da bir epiktir; tür oluşturulurken seçilir."
     ],
     "items": [
-      "Bir görevi bir epiğe koymak için görevde <strong>Epik</strong>’i seçin ya da kartını epiğin kartının üzerine sürükleyin.",
+      "Bir görevi bir epiğe koymak için görevde <strong>Epik</strong>’i seçin ya da kartını epiğin kartının üzerine sürükleyin. En az iki karakter veya bir bilet numarası girin, ardından yeni sonuçlar arasından seçim yapın.",
       "Bir epik, <strong>Bu epikteki görevler</strong> ve bunların kaçının tamamlandığını gösterir. <strong>Görev ekle</strong>, içinde yeni bir görev oluşturur; <strong>Mevcut olanı ekle…</strong>, panoda zaten bulunan bir görevi getirir. Görevler 25’er 25’er yüklenir. Sonraki sayfa yüklenmezse listenin sonunda yeniden deneyin.",
       "Bir epik başka bir epiğin içinde olamaz."
     ]

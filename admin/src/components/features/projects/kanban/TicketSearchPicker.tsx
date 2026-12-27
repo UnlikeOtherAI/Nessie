@@ -72,7 +72,8 @@ export const TicketSearchPicker = ({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listboxId = useId()
-  const query = useTicketSearch(search, settled, open)
+  const typing = text !== settled
+  const query = useTicketSearch(search, settled, open && !typing)
 
   // The search asks the server; a keystroke waits a moment for the next one.
   useEffect(() => {
@@ -89,11 +90,15 @@ export const TicketSearchPicker = ({
     return () => window.clearTimeout(focus)
   }, [open])
 
-  const needsText = Boolean(search && ticketSearchNeedsText(search, settled))
+  const needsText = Boolean(search && ticketSearchNeedsText(search, text))
+  const loading = Boolean(search && !needsText && (typing || query.isPending))
   const excluded = new Set(exclude)
-  // A disabled search keeps its last answer; it must not be offered under an emptied box.
-  const tickets = (needsText ? [] : query.data ?? []).filter((ticket) => !excluded.has(ticket.id)).sort(openFirst)
-  const rows: (TaskRecord | null)[] = [...tickets, ...(noneLabel ? [null] : [])]
+  // Pointer and keyboard selection share only the answer to the visible search.
+  const tickets = search && !needsText && !typing && query.isSuccess
+    ? query.data.filter((ticket) => !excluded.has(ticket.id)).sort(openFirst) : []
+  // Enter on a pending or empty search must never clear an existing epic.
+  const canClear = noneLabel && !text.trim() && !typing && query.isSuccess
+  const rows: (TaskRecord | null)[] = [...tickets, ...(canClear ? [null] : [])]
   const refusalOf = (ticket: TaskRecord): string | null =>
     (!takesTickets(ticket, Boolean(search?.isEpic)) ? t('ticketPicker.closedEpic') : unavailable?.(ticket) ?? null)
 
@@ -112,9 +117,11 @@ export const TicketSearchPicker = ({
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
+      if (!rows.length) return
       setHighlight((index) => Math.min(Math.max(index + (event.key === 'ArrowDown' ? 1 : -1), 0), rows.length - 1))
     } else if (event.key === 'Enter') {
       event.preventDefault()
+      if (event.nativeEvent.isComposing) return
       const row = rows[highlight]
       if (row === null) pick(null)
       else if (row && !refusalOf(row)) pick(row)
@@ -164,12 +171,14 @@ export const TicketSearchPicker = ({
         <div aria-label={label} className="max-h-72 min-h-0 overflow-y-auto py-1" id={listboxId} role="listbox">
           {needsText ? (
             <p className="px-3 py-2 text-sm text-[color:var(--tx3)]">{t('ticketPicker.typeToSearch')}</p>
-          ) : query.isLoading ? (
+          ) : loading ? (
             <Skeleton className="px-3 py-2" label={t('ticketPicker.loading')} variant="list" />
           ) : query.isError ? (
             <p className="px-3 py-2 text-sm text-[color:var(--danger-text)]">{t('ticketPicker.error')}</p>
           ) : tickets.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-[color:var(--tx3)]">{emptyLabel}</p>
+            <p className="px-3 py-2 text-sm text-[color:var(--tx3)]">
+              {text.trim() ? t('taskDependencies.noMatches') : emptyLabel}
+            </p>
           ) : null}
           {rows.map((row, index) => {
             const refusal = row ? refusalOf(row) : null

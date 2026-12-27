@@ -142,49 +142,55 @@ internal fun TicketSearchResults(
     session: PageSession, filter: String, exclude: Set<String>, pick: (JSONObject) -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
-    var found by remember { mutableStateOf<List<JSONObject>?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    var retries by remember { mutableIntStateOf(0) }
-    LaunchedEffect(text, retries) {
-        val query = projTicketSearchText(text)
-        // A search names text or a filter; with neither there is nothing to ask.
-        if (filter.isNotEmpty() || query != null) {
-            // The search asks the server; a keystroke waits a moment for the next one.
-            if (text.isNotBlank()) delay(250)
-            try {
-                val base = "/api/v1/tasks/search?limit=25" + if (filter.isEmpty()) "" else "&$filter"
-                val uri = Uri.parse(base).buildUpon().apply { query?.let { appendQueryParameter("query", it) } }.build()
-                found = session.page(uri.toString()).rows("data")
-                failed = false
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                failed = session.active()
-            }
-        }
-    }
     NessiePageMargin {
         NessieSearchField(text, { text = it }, placeholder = session.proj("ticketPicker.search"))
     }
-    val shown = found?.filter { it.id !in exclude }.orEmpty()
+    TicketSearchRows(session, filter, text, exclude) { ticket ->
+        NessieListRow(
+            session.projTicketTitle(ticket),
+            subtitle = projDetails(
+                ticket.text("key"), session.projStatusLabel(ticket.text("status")),
+                session.projTypeName(ticket.obj("type")),
+            ),
+            leading = projTicketMark(ticket),
+            onClick = { pick(ticket) },
+        )
+    }
+}
+
+/** A tap during the debounce must never pick a row from a previous epic or dependency search. */
+@Composable
+internal fun TicketSearchRows(
+    session: PageSession, filter: String, text: String, exclude: Set<String>,
+    row: @Composable (JSONObject) -> Unit,
+) {
+    val query = projTicketSearchText(text)
+    if (query == null && (filter.isEmpty() || text.isNotBlank())) {
+        NessieEmptyState(session.proj("ticketPicker.typeToSearch"), icon = NessieIconName.Search)
+        return
+    }
+    var retries by remember { mutableIntStateOf(0) }
+    var found by remember(filter, text, retries) { mutableStateOf<List<JSONObject>?>(null) }
+    var failed by remember(filter, text, retries) { mutableStateOf(false) }
+    LaunchedEffect(filter, text, retries) {
+        if (query != null) delay(250)
+        try {
+            val base = "/api/v1/tasks/search?limit=25" + if (filter.isEmpty()) "" else "&$filter"
+            val uri = Uri.parse(base).buildUpon().apply { query?.let { appendQueryParameter("query", it) } }.build()
+            found = session.projRows(uri.toString())
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            failed = session.active()
+        }
+    }
+    val tickets = found?.filter { it.id !in exclude }
     when {
-        filter.isEmpty() && projTicketSearchText(text) == null ->
-            NessieEmptyState(session.proj("ticketPicker.typeToSearch"), icon = NessieIconName.Search)
         failed -> TicketFailure(session.proj("ticketPicker.error")) { retries++ }
-        found == null -> NessieSkeleton(variant = NessieSkeletonVariant.List)
-        shown.isEmpty() -> NessieEmptyState(session.proj("taskDependencies.noMatches"), icon = NessieIconName.Search)
+        tickets == null -> NessieSkeleton(variant = NessieSkeletonVariant.List)
+        tickets.isEmpty() -> NessieEmptyState(session.proj("taskDependencies.noMatches"), icon = NessieIconName.Search)
         else -> NessieSection {
-            shown.forEach { ticket ->
-                NessieListRow(
-                    session.projTicketTitle(ticket),
-                    subtitle = projDetails(
-                        ticket.text("key"), session.projStatusLabel(ticket.text("status")),
-                        session.projTypeName(ticket.obj("type")),
-                    ),
-                    leading = projTicketMark(ticket),
-                    onClick = { pick(ticket) },
-                )
-            }
+            tickets.forEach { ticket -> row(ticket) }
         }
     }
 }

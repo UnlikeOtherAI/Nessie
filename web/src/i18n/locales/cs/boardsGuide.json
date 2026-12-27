@@ -180,7 +180,7 @@
       "Epic je úkol, který obsahuje další úkoly na stejné nástěnce, takže větší část práce lze sledovat jako jeden celek. Typ je buď běžný úkol, nebo epic, a volí se při vytvoření typu."
     ],
     "items": [
-      "Chcete-li úkol zařadit do epicu, zvolte <strong>Epic</strong> v úkolu, nebo přetáhněte jeho kartu na kartu epicu.",
+      "Chcete-li úkol zařadit do epicu, zvolte <strong>Epic</strong> v úkolu, nebo přetáhněte jeho kartu na kartu epicu. Zadejte alespoň dva znaky nebo číslo úkolu a vyberte z nových výsledků.",
       "Epic zobrazuje <strong>Úkoly v tomto epicu</strong> a kolik z nich je hotovo. <strong>Přidat úkol</strong> v něm vytvoří nový; <strong>Přidat existující…</strong> přidá úkol, který už je na nástěnce. Úkoly se načítají po 25. Pokud se další stránka nenačte, zkuste to znovu na konci seznamu.",
       "Epic nemůže být uvnitř jiného epicu."
     ]
