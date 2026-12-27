@@ -123,6 +123,7 @@ const template: AgentTodoTemplateRecord = {
   steps: [{ instructions: 'Verify the release.', key: 'verify-release', title: 'Verify release' }],
   updatedAt: timestamp,
   version: 1,
+  visibility: 'team',
 }
 
 const todo: AgentTodoRecord = {
@@ -153,6 +154,7 @@ const todo: AgentTodoRecord = {
   title: 'Release checklist',
   triggerId: null,
   updatedAt: timestamp,
+  visibility: 'team',
 }
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {

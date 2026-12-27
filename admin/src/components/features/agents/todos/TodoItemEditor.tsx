@@ -110,25 +110,32 @@ export const TodoItemEditor = ({
 
   // The revision the next save is made against: the template as read, then each save that landed.
   const version = useRef(template?.version ?? 0)
+  // Each edit replaces the entire draft. This also retires a draft queued
+  // behind an in-flight write, which cancelling the typing timer cannot do.
+  const latestEdit = useRef(0)
   const [failure, setFailure] = useState<string | null>(null)
-  const autosave = useAutosave<TemplateFields>(async (change) => {
-    if (!onUpdateTemplate) return
-    version.current = await onUpdateTemplate(change, version.current)
+  const autosave = useAutosave<{ edit: number; fields: TemplateFields }>(async ({ edit, fields }) => {
+    if (!onUpdateTemplate || edit !== latestEdit.current) return false
+    const savedVersion = await onUpdateTemplate(fields, version.current)
+    version.current = Math.max(version.current, savedVersion)
   }, (_change, error) => {
     // A newer revision is on its way back (the template is read again); it says so when it lands.
     setFailure(error instanceof ApiClientError && error.status === 409 ? null
       : formErrorMessage(error, t('todos.editor.saveFailed')))
   })
+  const { clearPending } = autosave
   const [conflict, setConflict] = useState(false)
   // Somebody else's revision: it is what the fields show, and what the next save builds on.
   useEffect(() => {
     if (!editing || !template || template.version <= version.current) return
+    clearPending()
+    latestEdit.current++
     version.current = template.version
     setName(template.name)
     setDescription(template.description ?? '')
     setSteps(toEditable(template.steps.map(({ key, title, instructions }) => ({ key, title, instructions }))))
     setConflict(true)
-  }, [editing, template])
+  }, [clearPending, editing, template])
 
   const holds = (fields: TemplateFields) => Boolean(fields.name.trim())
     && fields.steps.every((step) => step.title.trim() && step.instructions.trim())
@@ -141,12 +148,14 @@ export const TodoItemEditor = ({
   /** On an existing template, the whole template as it now reads — sent now, or when typing rests. */
   const write = (next: FieldChange, typed: boolean) => {
     if (!editing) return
+    clearPending()
+    const edit = ++latestEdit.current
     setConflict(false)
     setFailure(null)
     const fields = fieldsOf(next)
     if (!holds(fields)) return
-    if (typed) autosave.saveAfterRest(fields)
-    else autosave.save(fields)
+    if (typed) autosave.saveAfterRest({ edit, fields })
+    else autosave.save({ edit, fields })
   }
 
   const updateStep = (index: number, field: 'title' | 'instructions', value: string) => {
@@ -366,8 +375,8 @@ export const TodoItemEditor = ({
           <FormActions>
             <SaveStatus
               error={conflict ? common('autosave.conflict') : failure}
-              onRetry={conflict ? undefined : autosave.retry}
-              state={conflict ? 'failed' : autosave.state}
+              onRetry={conflict ? undefined : () => write({}, false)}
+              state={conflict ? 'failed' : !holds(fieldsOf()) ? 'idle' : autosave.state}
             />
             <button className="admin-button admin-button-secondary" onClick={() => {
               autosave.flush()

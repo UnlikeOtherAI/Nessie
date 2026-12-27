@@ -604,7 +604,7 @@
     "title": "Utiliser et répéter un modèle",
     "items": [
       "<strong>Créer une tâche à partir du modèle</strong> lance une nouvelle tâche à partir d’un modèle <strong>Active</strong>. Un modèle peut aussi être <strong>Brouillon</strong> ou <strong>Archivé</strong>.",
-      "<strong>Modifier</strong> change le modèle. Il s’enregistre au fur et à mesure que vous tapez. <strong>Archive</strong> le retire.",
+      "<strong>Modifier</strong> change le modèle. Il s’enregistre au fur et à mesure que vous tapez. <strong>Archive</strong> le retire. Si une version plus récente apparaît, consultez-la avant de poursuivre vos modifications.",
       "<strong>Répéter selon un calendrier</strong> le lance toutes les quelques heures. Choisissez le <strong>Canal</strong> et <strong>Toutes les (heures)</strong>, puis appuyez sur <strong>Créer le planning</strong>. Les propriétaires et administrateurs de l’organisation peuvent le faire. Vérifiez le canal sélectionné. Pour un intervalle de 90 minutes, saisissez 1,5 heure.",
       "Seuls les propriétaires et administrateurs de l’organisation peuvent gérer les modèles partagés. Vos modèles privés vous appartiennent et vous pouvez les modifier.",
       "Un agent peut proposer un modèle partagé. Il affiche <strong>proposé par l’agent</strong> et <strong>en attente d’approbation</strong> jusqu’à ce qu’un administrateur réponde à la carte dans la conversation. Un modèle qu’il propose pour votre travail privé est utilisable immédiatement."

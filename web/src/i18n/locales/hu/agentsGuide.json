@@ -604,7 +604,7 @@
     "title": "Használjon és ismételjen meg egy sablont",
     "items": [
       "A <strong>Teendő létrehozása sablonból</strong> egy friss teendőt indít egy <strong>Aktív</strong> sablonból. A sablon lehet <strong>Piszkozat</strong> vagy <strong>Archivált</strong> is.",
-      "A <strong>Szerkesztés</strong> a sablont módosítja. Gépelés közben automatikusan mentődik. Az <strong>Archiválás</strong> visszavonja.",
+      "A <strong>Szerkesztés</strong> a sablont módosítja. Gépelés közben automatikusan mentődik. Az <strong>Archiválás</strong> visszavonja. Ha újabb verzió jelenik meg, nézze át, mielőtt folytatja a szerkesztést.",
       "Az <strong>Ismétlés ütemezéssel</strong> a sablon bizonyos óránként fut le. Válassza a <strong>Csatornát</strong> és a <strong>Gyakoriság (órában)</strong> mezőt, majd nyomja meg az <strong>Ütemezés létrehozása</strong> gombot. Ezt szervezettulajdonosok és rendszergazdák tehetik meg. Ellenőrizze a kiválasztott csatornát. 90 perces időközhöz adjon meg 1,5 órát.",
       "Megosztott sablonokat csak szervezettulajdonosok és rendszergazdák kezelhetnek. Az Ön privát sablonjait Ön módosíthatja.",
       "Egy ügynök megosztott sablont javasolhat. Ez a <strong>az ügynök javasolta</strong> és a <strong>jóváhagyásra vár</strong> jelölést mutatja, amíg egy rendszergazda nem válaszol a kártyára a beszélgetésben. Az ügynök által az Ön privát munkájához javasolt sablon azonnal használható."

@@ -604,7 +604,7 @@
     "title": "Folosiți și repetați un șablon",
     "items": [
       "<strong>Creează sarcină din șablon</strong> pornește o sarcină nouă dintr-un șablon <strong>Activă</strong>. Un șablon poate fi și <strong>Ciornă</strong> sau <strong>Arhivat</strong>.",
-      "<strong>Editează</strong> schimbă șablonul. Se salvează pe măsură ce scrieți. <strong>Arhivează</strong> îl scoate din uz.",
+      "<strong>Editează</strong> schimbă șablonul. Se salvează pe măsură ce scrieți. <strong>Arhivează</strong> îl scoate din uz. Dacă apare o versiune mai nouă, verific-o înainte de a continua editarea.",
       "<strong>Repetă programat</strong> îl rulează la fiecare câteva ore. Alegeți <strong>Canalul</strong> și <strong>La fiecare (ore)</strong>, apoi apăsați <strong>Creează programul</strong>. Acest lucru îl pot face proprietarii și administratorii organizației. Verifică ce canal ai selectat. Pentru un interval de 90 de minute, introdu 1,5 ore.",
       "Doar proprietarii și administratorii organizației pot gestiona șabloanele partajate. Șabloanele dumneavoastră private vi le puteți modifica singur.",
       "Un agent poate propune un șablon partajat. Acesta afișează <strong>propus de agent</strong> și <strong>așteaptă aprobarea</strong> până când un administrator răspunde cardului din conversație. Un șablon pe care îl propune pentru lucrul dumneavoastră privat poate fi folosit imediat."
