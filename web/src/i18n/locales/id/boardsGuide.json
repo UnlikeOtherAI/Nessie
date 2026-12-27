@@ -61,7 +61,7 @@
       "Di <strong>Pengaturan papan…</strong> → <strong>Umum</strong>, pilih <strong>Hapus papan</strong> dan tentukan apa yang terjadi pada tiketnya:"
     ],
     "items": [
-      "<strong>Arsipkan papan</strong> menyimpan papan dan tiketnya sebagai arsip hanya-baca di <strong>Pengaturan</strong> → <strong>Papan</strong> → <strong>Papan yang diarsipkan</strong>, serta menghentikan sinkronisasi dan pekerjaan terjadwalnya.",
+      "<strong>Arsipkan papan</strong> menyimpan papan dan tiketnya sebagai arsip hanya-baca di <strong>Pengaturan</strong> → <strong>Papan</strong> → <strong>Papan yang diarsipkan</strong>, serta menghentikan sinkronisasi dan pekerjaan terjadwalnya. Hasil pencarian dan tautan tersimpan membuka tiket dari papan ini dalam mode hanya baca.",
       "<strong>Pindahkan ke papan lain</strong> memindahkan setiap tiket dan sumber terhubung ke papan yang Anda pilih, dengan status yang tetap sama, lalu menghapus papan ini.",
       "<strong>Hapus semua tiket</strong> menghapus papan beserta semua tiketnya, termasuk komentar, setelah konfirmasi kedua. Isu di GitHub, Jira, Linear, atau Trello tidak tersentuh."
     ],

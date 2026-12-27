@@ -61,7 +61,7 @@
       "A <strong>Configuració del tauler…</strong> → <strong>General</strong>, tria <strong>Suprimeix el tauler</strong> i decideix què passa amb els tiquets:"
     ],
     "items": [
-      "<strong>Arxiva el tauler</strong> conserva el tauler i els seus tiquets com a arxiu de només lectura a <strong>Configuració</strong> → <strong>Taulers</strong> → <strong>Taulers arxivats</strong>, i atura la seva sincronització i la feina programada.",
+      "<strong>Arxiva el tauler</strong> conserva el tauler i els seus tiquets com a arxiu de només lectura a <strong>Configuració</strong> → <strong>Taulers</strong> → <strong>Taulers arxivats</strong>, i atura la seva sincronització i la feina programada. La cerca i els enllaços desats obren els tiquets d’aquest tauler en mode de només lectura.",
       "<strong>Mou a un altre tauler</strong> mou cada tiquet i cada font connectada al tauler que triïs, mantenint-ne els estats, i després suprimeix aquest tauler.",
       "<strong>Suprimeix tots els tiquets</strong> suprimeix el tauler i tots els seus tiquets, comentaris inclosos, després d'una segona confirmació. Les incidències de GitHub, Jira, Linear o Trello no es toquen."
     ],

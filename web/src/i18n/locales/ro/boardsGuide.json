@@ -61,7 +61,7 @@
       "În <strong>Setările tabloului…</strong> → <strong>General</strong>, alegeți <strong>Ștergeți tabloul</strong> și decideți ce se întâmplă cu tichetele:"
     ],
     "items": [
-      "<strong>Arhivează tabloul</strong> păstrează panoul și tichetele lui ca arhivă doar pentru citire, sub <strong>Setări</strong> → <strong>Tablouri</strong> → <strong>Tablouri arhivate</strong>, și oprește sincronizarea și lucrul programat al acestuia.",
+      "<strong>Arhivează tabloul</strong> păstrează panoul și tichetele lui ca arhivă doar pentru citire, sub <strong>Setări</strong> → <strong>Tablouri</strong> → <strong>Tablouri arhivate</strong>, și oprește sincronizarea și lucrul programat al acestuia. Rezultatele căutării și linkurile salvate deschid tichetele de pe acest panou doar pentru citire.",
       "<strong>Mutați pe alt tablou</strong> mută fiecare tichet și fiecare sursă conectată pe panoul ales, păstrându-le stările, apoi șterge acest panou.",
       "<strong>Șterge toate tichetele</strong> șterge panoul și toate tichetele lui, cu comentarii cu tot, după o a doua confirmare. Problemele din GitHub, Jira, Linear sau Trello nu sunt atinse."
     ],

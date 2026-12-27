@@ -61,7 +61,7 @@
       "U <strong>Podešavanja table…</strong> → <strong>Opšte</strong>, izaberite <strong>Obriši tablu</strong> i odlučite šta se dešava sa zadacima:"
     ],
     "items": [
-      "<strong>Arhiviraj tablu</strong> zadržava tablu i njene zadatke kao arhivu samo za čitanje pod <strong>Podešavanja</strong> → <strong>Table</strong> → <strong>Arhivirane table</strong>, i zaustavlja njen rad sa sinhronizacijom i zakazanim poslovima.",
+      "<strong>Arhiviraj tablu</strong> zadržava tablu i njene zadatke kao arhivu samo za čitanje pod <strong>Podešavanja</strong> → <strong>Table</strong> → <strong>Arhivirane table</strong>, i zaustavlja njen rad sa sinhronizacijom i zakazanim poslovima. Rezultati pretrage i sačuvane veze otvaraju zadatke sa ove table samo za čitanje.",
       "<strong>Premesti na drugu tablu</strong> premešta svaki zadatak i povezani izvor na tablu koju izaberete, zadržavajući njihove statuse, pa briše ovu tablu.",
       "<strong>Obriši sve zadatke</strong> briše tablu i sve njene zadatke, uključujući komentare, posle druge potvrde. Problemi u GitHub-u, Jira-i, Linear-u ili Trello-u nisu dirani."
     ],

@@ -61,7 +61,7 @@
       "Unter <strong>Board-Einstellungen…</strong> → <strong>Allgemein</strong> wählen Sie <strong>Board löschen</strong> und entscheiden, was mit den Tickets geschieht:"
     ],
     "items": [
-      "<strong>Board archivieren</strong> behält das Board und seine Tickets als Archiv unter <strong>Einstellungen</strong> → <strong>Boards</strong> → <strong>Archivierte Boards</strong>, nur lesbar, und beendet dessen Synchronisation und geplante Arbeit.",
+      "<strong>Board archivieren</strong> behält das Board und seine Tickets als Archiv unter <strong>Einstellungen</strong> → <strong>Boards</strong> → <strong>Archivierte Boards</strong>, nur lesbar, und beendet dessen Synchronisation und geplante Arbeit. Über die Suche und gespeicherte Links kannst du Tickets dieses Boards schreibgeschützt öffnen.",
       "<strong>Auf anderes Board verschieben</strong> verschiebt jedes Ticket und jede verbundene Quelle auf das gewählte Board, behält ihre Status bei und löscht danach dieses Board.",
       "<strong>Alle Tickets löschen</strong> löscht das Board und alle seine Tickets einschließlich Kommentare nach einer zweiten Bestätigung. Vorgänge in GitHub, Jira, Linear oder Trello bleiben unberührt."
     ],

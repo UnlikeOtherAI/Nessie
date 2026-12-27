@@ -61,7 +61,7 @@
       "V <strong>Nastavenia nástenky…</strong> → <strong>Všeobecné</strong> vyberte <strong>Odstrániť nástenku</strong> a rozhodnite, čo sa stane s tiketmi:"
     ],
     "items": [
-      "<strong>Archivovať nástenku</strong> ponechá nástenku a jej tikety ako archív len na čítanie v <strong>Nastavenia</strong> → <strong>Nástenky</strong> → <strong>Archivované nástenky</strong> a zastaví jej synchronizáciu a naplánovanú prácu.",
+      "<strong>Archivovať nástenku</strong> ponechá nástenku a jej tikety ako archív len na čítanie v <strong>Nastavenia</strong> → <strong>Nástenky</strong> → <strong>Archivované nástenky</strong> a zastaví jej synchronizáciu a naplánovanú prácu. Z výsledkov vyhľadávania aj z uložených odkazov otvoríte tikety z tejto tabule iba na čítanie.",
       "<strong>Presunúť na inú nástenku</strong> presunie každý tiket a prepojený zdroj na nástenku, ktorú vyberiete, so zachovaním ich stavov, a potom túto nástenku odstráni.",
       "<strong>Odstrániť všetky tikety</strong> odstráni nástenku a všetky jej tikety vrátane komentárov až po druhom potvrdení. Problémy v GitHube, Jire, Linear alebo Trello sa nedotknú."
     ],

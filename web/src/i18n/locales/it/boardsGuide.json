@@ -61,7 +61,7 @@
       "In <strong>Impostazioni bacheca…</strong> → <strong>Generale</strong>, scegli <strong>Elimina bacheca</strong> e decidi cosa succede ai ticket:"
     ],
     "items": [
-      "<strong>Archivia bacheca</strong> mantiene la bacheca e i suoi ticket come archivio in sola lettura in <strong>Impostazioni</strong> → <strong>Bacheche</strong> → <strong>Bacheche archiviate</strong>, e ferma la sincronizzazione e il lavoro pianificato.",
+      "<strong>Archivia bacheca</strong> mantiene la bacheca e i suoi ticket come archivio in sola lettura in <strong>Impostazioni</strong> → <strong>Bacheche</strong> → <strong>Bacheche archiviate</strong>, e ferma la sincronizzazione e il lavoro pianificato. I risultati di ricerca e i link salvati aprono i ticket di questa bacheca in sola lettura.",
       "<strong>Sposta su un’altra bacheca</strong> trasferisce ogni ticket e ogni fonte collegata nella bacheca che scegli, mantenendone gli stati, poi elimina questa bacheca.",
       "<strong>Elimina tutti i ticket</strong> elimina la bacheca e tutti i suoi ticket, commenti compresi, dopo una seconda conferma. Le issue su GitHub, Jira, Linear o Trello non vengono toccate."
     ],

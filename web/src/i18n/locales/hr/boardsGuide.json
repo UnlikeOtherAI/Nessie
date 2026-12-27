@@ -61,7 +61,7 @@
       "U <strong>Postavke ploče…</strong> → <strong>Općenito</strong> odaberite <strong>Obriši ploču</strong> i odlučite što se događa sa zadacima:"
     ],
     "items": [
-      "<strong>Arhiviraj ploču</strong> zadržava ploču i njezine zadatke kao arhivu samo za čitanje pod <strong>Postavke</strong> → <strong>Ploče</strong> → <strong>Arhivirane ploče</strong> i zaustavlja njezinu sinkronizaciju i zakazani rad.",
+      "<strong>Arhiviraj ploču</strong> zadržava ploču i njezine zadatke kao arhivu samo za čitanje pod <strong>Postavke</strong> → <strong>Ploče</strong> → <strong>Arhivirane ploče</strong> i zaustavlja njezinu sinkronizaciju i zakazani rad. Rezultati pretraživanja i spremljene poveznice otvaraju zadatke s ove ploče samo za čitanje.",
       "<strong>Premjesti na drugu ploču</strong> premješta svaki zadatak i povezani izvor na ploču koju odaberete, zadržavajući njihove statuse, pa briše ovu ploču.",
       "<strong>Obriši sve zadatke</strong> briše ploču i sve njezine zadatke, uključujući komentare, nakon druge potvrde. Problemi u GitHubu, Jira, Linearu ili Trellu se ne diraju."
     ],

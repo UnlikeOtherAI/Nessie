@@ -61,7 +61,7 @@
       "Jaotises <strong>Tahvli seaded…</strong> → <strong>Üldine</strong> vali <strong>Kustuta tahvel</strong> ja otsusta, mis saab piletitega:"
     ],
     "items": [
-      "<strong>Arhiveeri tahvel</strong> jätab tahvli ja selle piletid kirjutuskaitstud arhiivina jaotisse <strong>Seaded</strong> → <strong>Tahvlid</strong> → <strong>Arhiveeritud tahvlid</strong> ning peatab selle sünkroonimise ja ajastatud töö.",
+      "<strong>Arhiveeri tahvel</strong> jätab tahvli ja selle piletid kirjutuskaitstud arhiivina jaotisse <strong>Seaded</strong> → <strong>Tahvlid</strong> → <strong>Arhiveeritud tahvlid</strong> ning peatab selle sünkroonimise ja ajastatud töö. Otsingutulemuste ja salvestatud linkide kaudu avanevad selle tahvli piletid kirjutuskaitstuna.",
       "<strong>Teisalda teisele tahvlile</strong> viib iga pileti ja ühendatud allika valitud tahvlile, säilitades nende staatused, ning seejärel kustutab selle tahvli.",
       "<strong>Kustuta kõik piletid</strong> kustutab tahvli ja kõik selle piletid, kaasa arvatud kommentaarid, pärast teist kinnitust. GitHubi, Jira, Lineari või Trello probleeme ei puudutata."
     ],

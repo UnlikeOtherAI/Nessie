@@ -61,7 +61,7 @@
       "在<strong>看板设置…</strong> → <strong>常规</strong>中，选择<strong>删除看板</strong>，并决定工单如何处理："
     ],
     "items": [
-      "<strong>归档看板</strong>会将看板及其工单保留为只读归档，位于<strong>设置</strong> → <strong>看板</strong> → <strong>已归档的看板</strong>下，并停止其同步和定时工作。",
+      "<strong>归档看板</strong>会将看板及其工单保留为只读归档，位于<strong>设置</strong> → <strong>看板</strong> → <strong>已归档的看板</strong>下，并停止其同步和定时工作。从搜索结果或保存的链接打开此看板的工单时，只能查看，无法编辑。",
       "<strong>移至另一块看板</strong>会将每个工单和已连接的来源移至你选择的看板，并保留其状态，然后删除本看板。",
       "<strong>删除所有工单</strong>会在第二次确认之后，删除该看板及其所有工单，包括评论。GitHub、Jira、Linear 或 Trello 中的议题不会受到影响。"
     ],

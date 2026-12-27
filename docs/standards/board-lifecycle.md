@@ -133,6 +133,11 @@ tickets hidden by a filter, render limit, or ticket archive:
   work and machine access. Its ticket types and epics are frozen with it. Project
   Settings → Boards → Archived boards is the directory and opens the same board
   renderer in read-only mode.
+  Search, message links and bookmarks first resolve the ticket's current board.
+  If the active directory lacks it, check that project's archive for the exact
+  board before showing Retry. A match opens the read-only board with the ticket
+  selected. When the board omits a card, its own ticket read must confirm that
+  it still belongs to this project and board.
 - **Move to another board:** explicitly choose another active board in the
   project. Move the entire pool and source ownership, preserve ticket
   statuses, labels and types, clear obsolete column placements, then remove

@@ -61,7 +61,7 @@
       "U <strong>Postavkama table…</strong> → <strong>Opšte</strong>, izaberite <strong>Obriši tablu</strong> i odlučite šta se dešava s tiketima:"
     ],
     "items": [
-      "<strong>Arhiviraj tablu</strong> zadržava tablu i njene tikete kao arhivu samo za čitanje pod <strong>Postavke</strong> → <strong>Table</strong> → <strong>Arhivirane table</strong>, i zaustavlja njeno sinhronizovanje i zakazani rad.",
+      "<strong>Arhiviraj tablu</strong> zadržava tablu i njene tikete kao arhivu samo za čitanje pod <strong>Postavke</strong> → <strong>Table</strong> → <strong>Arhivirane table</strong>, i zaustavlja njeno sinhronizovanje i zakazani rad. Pretraga i sačuvani linkovi otvaraju tikete s ove ploče samo za čitanje.",
       "<strong>Premjesti na drugu tablu</strong> premješta svaki tiket i povezani izvor na tablu koju izaberete, zadržavajući njihove statuse, pa briše ovu tablu.",
       "<strong>Obriši sve tikete</strong> briše tablu i sve njene tikete, uključujući komentare, nakon drugog potvrđivanja. Problemi na GitHubu, Jira, Linearu ili Trellu se ne diraju."
     ],

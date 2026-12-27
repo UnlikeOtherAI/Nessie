@@ -18,6 +18,7 @@ import { BoardAssigneeFilter } from '../../components/features/projects/kanban/B
 import { useProjectBoardSourceMenu } from './useProjectBoardSourceMenu'
 import { boardTypeFilterAction } from './board-type-filter-action'
 import { useBoardChrome } from './useBoardChrome'
+import { useArchivedTicketBoard } from './useArchivedTicketBoard'
 import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useRedirect } from '../../navigation/redirect'
@@ -95,6 +96,12 @@ export const ProjectView = () => {
   const taskBoard = taskPlacement
     ? boards.find((item) => item.id === taskPlacement.boardId) ?? null
     : null
+  const archive = useArchivedTicketBoard(
+    projectId,
+    !taskBoard && hasCurrentBoards && boardsQuery.isSuccess && !boardsQuery.isFetching && !taskQuery.isFetching
+      ? taskPlacement?.boardId : undefined,
+    requestedTask?.id,
+  )
   const taskColumnId = requestedTask?.boardPlacement?.columnId
   const taskReadDenied = taskQuery.error instanceof ApiClientError
     && (taskQuery.error.status === 403 || taskQuery.error.status === 404)
@@ -107,6 +114,7 @@ export const ProjectView = () => {
     requestedTaskId
     && taskIsInProject
     && requestedTask
+    && !taskQuery.isFetching && !boardsQuery.isFetching && !archive.opening
     && (!requestedTask.boardPlacement || (!taskBoard && hasCurrentBoards && !boardsQuery.isLoading)),
   )
 
@@ -176,6 +184,7 @@ export const ProjectView = () => {
   }
 
   const retryTaskDetail = () => {
+    archive.retry()
     void boardsQuery.refetch()
     void taskQuery.refetch()
   }

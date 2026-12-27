@@ -61,7 +61,7 @@
       "Undir <strong>Stillingar borðs…</strong> → <strong>Almennt</strong> velurðu <strong>Eyða borði</strong> og ákveður hvað verður um verkmiðana:"
     ],
     "items": [
-      "<strong>Geyma borð</strong> heldur borðinu og verkmiðum þess sem skrifvörðu safni undir <strong>Stillingar</strong> → <strong>Borð</strong> → <strong>Geymd borð</strong>, og stöðvar samstillingu þess og tímasett verk.",
+      "<strong>Geyma borð</strong> heldur borðinu og verkmiðum þess sem skrifvörðu safni undir <strong>Stillingar</strong> → <strong>Borð</strong> → <strong>Geymd borð</strong>, og stöðvar samstillingu þess og tímasett verk. Leitarniðurstöður og vistaðir tenglar opna verkmiða á þessari töflu í lesham.",
       "<strong>Færa á annað borð</strong> færir sérhvern verkmiða og tengda uppsprettu á borðið sem þú velur, og heldur stöðum þeirra, og eyðir síðan þessu borði.",
       "<strong>Eyða öllum verkmiðum</strong> eyðir borðinu og öllum verkmiðum þess, þar með töldum athugasemdum, eftir aðra staðfestingu. Mál í GitHub, Jira, Linear eða Trello eru ekki snert."
     ],

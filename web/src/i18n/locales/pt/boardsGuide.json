@@ -61,7 +61,7 @@
       "Em <strong>Definições do quadro…</strong> → <strong>Geral</strong>, escolha <strong>Eliminar quadro</strong> e decida o que acontece aos tickets:"
     ],
     "items": [
-      "<strong>Arquivar quadro</strong> mantém o quadro e os seus tickets como um arquivo só de leitura em <strong>Definições</strong> → <strong>Quadros</strong> → <strong>Quadros arquivados</strong>, e pára a sincronização e o trabalho agendado.",
+      "<strong>Arquivar quadro</strong> mantém o quadro e os seus tickets como um arquivo só de leitura em <strong>Definições</strong> → <strong>Quadros</strong> → <strong>Quadros arquivados</strong>, e pára a sincronização e o trabalho agendado. Os resultados da pesquisa e as ligações guardadas abrem os tickets deste quadro em modo só de leitura.",
       "<strong>Mover para outro quadro</strong> move cada ticket e fonte ligada para o quadro que escolher, mantendo os seus estados, e depois elimina este quadro.",
       "<strong>Eliminar todos os tickets</strong> elimina o quadro e todos os seus tickets, incluindo os comentários, após uma segunda confirmação. As questões no GitHub, no Jira, no Linear ou no Trello não são tocadas."
     ],
