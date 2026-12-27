@@ -44,7 +44,7 @@ export const FindingTicket = ({ finding }: { finding: FindingSummary }) => {
   return <span className="text-xs text-[color:var(--tx3)]">{t('findings.ticketPending')}</span>
 }
 
-/** Findings one by one, worst first. A row opens the finding; its tick puts it with the ones to decide about together. */
+/** Findings one by one, worst first. A row opens the finding; its tick puts it with those to decide about together. */
 export const FindingsTable = ({ empty, list, onOpen, onTick, rows, shown, ticked, withTracks }: FindingsTableProps) => {
   const { t } = useTranslation('deepTest')
   const words = useDeepTestWords()
@@ -77,8 +77,12 @@ export const FindingsTable = ({ empty, list, onOpen, onTick, rows, shown, ticked
         <span className="truncate font-mono text-xs text-[color:var(--tx3)]">{finding.where}</span>
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 @3xl:hidden">
           {withTracks && finding.track ? <span className="hidden sm:inline"><TrackPill track={finding.track} /></span> : null}
-          {list === 'new' ? <span className="text-xs text-[color:var(--tx2)]">{words.confidence(finding.confidence)}</span>
-            : <FindingTicket finding={finding} />}
+          {list === 'new' ? (
+            <span className="text-xs text-[color:var(--tx2)]">
+              {finding.confidence === 'unchecked' ? words.confidence('unchecked')
+                : t('findings.confidenceValue', { confidence: words.confidence(finding.confidence) })}
+            </span>
+          ) : <FindingTicket finding={finding} />}
         </span>
       </div>
     ) },

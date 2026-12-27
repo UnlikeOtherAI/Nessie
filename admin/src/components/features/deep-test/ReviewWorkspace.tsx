@@ -18,7 +18,9 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
-import { architectureFindingPath, projectArchitecturePath, securityFindingPath, securityProjectPath } from './deep-test-paths'
+import {
+  architectureFindingPath, DEEP_TEST_PATH, projectArchitecturePath, securityFindingPath, securityProjectPath,
+} from './deep-test-paths'
 import { useDeepTestWords } from './deep-test-words'
 import { ImportFindingsDialog } from './ImportFindingsDialog'
 import { DEFAULT_INFERENCE } from './InferenceChoice'
@@ -150,7 +152,6 @@ const LoadedWorkspace = ({ detail, onShowReview }: {
         decisions={canEdit
           ? { busy: ignore.isPending, onCreateTickets: setImporting, onIgnore: setIgnored } : undefined}
         findings={detail.findings}
-        liveConnected={live.connected}
         memberCount={detail.memberCount}
         onClearAnnouncements={live.clearAnnouncements}
         onControlReview={canEdit ? (input) => control.mutate(input, { onError: failed }) : undefined}
@@ -173,6 +174,10 @@ const LoadedWorkspace = ({ detail, onShowReview }: {
         <StartReviewDialog
           inference={inference.data?.options ?? DEFAULT_INFERENCE}
           onClose={close}
+          onKeepPrivate={() => {
+            close()
+            void openRoute(DEEP_TEST_PATH)
+          }}
           onStart={async (config) => {
             await start.mutateAsync(config)
             onShowReview(null)

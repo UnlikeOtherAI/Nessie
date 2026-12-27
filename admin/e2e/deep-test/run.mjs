@@ -102,7 +102,7 @@ try {
       // `shot=1` lets the page grow to its full height, so one picture holds all of it.
       await page.goto(address(screen, '&shot=1'), { timeout: 120_000 })
       const surface = screen.dialog ? page.getByRole('dialog') : screen.menu ? page.getByRole('navigation').first() : page.locator('main')
-      await surface.getByTestId(screen.testId).first().waitFor({ timeout: 90_000 })
+      await surface.getByTestId(screen.testId).filter({ visible: true }).first().waitFor({ timeout: 90_000 })
       if (screen.text) await surface.getByText(screen.text, { exact: false }).first().waitFor()
       await page.waitForTimeout(400)
       // A dialog is fixed to the window, so its picture is the window; a page's picture is the whole page.
@@ -160,7 +160,7 @@ try {
 
   // Step 3: a repository on another Git server, the declaration, a name, and the project exists.
   await page.getByRole('button', { name: 'New project' }).first().click()
-  await dialog.getByLabel('Another Git server').check()
+  await dialog.getByText('Another Git server', { exact: true }).click()
   const next = dialog.getByRole('button', { name: 'Continue' })
   assert.equal(await next.isDisabled(), true)
   await dialog.getByLabel('Repository address').fill('https://git.northwind.example/platform/ledger-core.git')
@@ -217,6 +217,7 @@ try {
   await importing.getByTestId('deep-test-import-done').waitFor()
   await importing.getByRole('button', { name: 'Close' }).last().click()
   await list.getByTestId('deep-test-list-ticket').click()
+  await list.getByRole('button', { name: /High/ }).first().click()
   await list.getByText('A payment that times out is retried without a key').first().waitFor()
 
   // A finding opened from the list goes back to the same list.

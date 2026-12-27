@@ -10,6 +10,8 @@ import type { RepositoryHost } from '../../../lib/deep-test-model'
 import { useDeepTestWords } from './deep-test-words'
 import type { RepositoryForm, RepositoryValue } from './repository-form'
 
+const HOSTS: RepositoryHost[] = ['github', 'gitlab', 'git']
+
 /**
  * Where the code is and how DeepTest may read it. Every host works the same way, with an address and a
  * token that can read that one repository: a team's GitHub connection never hands its own access to
@@ -29,11 +31,11 @@ export const RepositoryFields = ({ disabled = false, onChange, tokenKept = false
   const note = tokenKept ? t('repository.tokenKept') : tokenNeeded ? null : t('repository.tokenOptional')
   return (
     <div className="grid gap-4" data-testid="deep-test-repository-fields">
-      <ChoiceGroup label={t('new.repository.host')} labelHidden onChange={(host) => set({ host })} options={[
-        { description: t('new.repository.githubText'), disabled, label: words.host('github'), value: 'github' },
-        { description: t('new.repository.gitlabText'), disabled, label: words.host('gitlab'), value: 'gitlab' },
-        { description: t('new.repository.gitText'), disabled, label: words.host('git'), value: 'git' },
-      ]} value={value.host} variant="card" />
+      <div className="grid gap-2">
+        <ChoiceGroup label={t('new.repository.host')} labelHidden onChange={(host) => set({ host })}
+          options={HOSTS.map((host) => ({ disabled, label: words.host(host), value: host }))} value={value.host} />
+        <p className="text-xs text-[color:var(--tx3)]">{t(`new.repository.${value.host}Text`)}</p>
+      </div>
       <FormField help={t('new.repository.addressHelp')} label={t('new.repository.address')} required>
         <Input autoComplete="off" disabled={disabled} mono onChange={(event) => set({ address: event.target.value })}
           spellCheck={false} value={value.address} />

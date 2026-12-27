@@ -25,7 +25,10 @@ export const ReviewsTable = ({ current, onShow, reviews, withTracks }: {
             <div className="grid min-w-0 gap-0.5">
               <span className="flex flex-wrap items-center gap-2 text-[color:var(--tx)]">
                 {words.dateTime(review.startedAt)}
-                {onShow && review.id === current ? <Pill height="control" tone="muted" uppercase={false}>{t('reviews.shown')}</Pill> : null}
+                {onShow && review.id === current ? (
+                  <Pill height="control" tone="muted" uppercase={false}>{t('reviews.shown')}</Pill>
+                ) : null}
+                <span className="sm:hidden"><ReviewStatePill paused={review.paused} state={review.state} /></span>
               </span>
               <span className="truncate font-mono text-xs text-[color:var(--tx3)]">
                 {review.commit ? `${review.branch} · ${review.commit}` : review.branch}
@@ -48,6 +51,7 @@ export const ReviewsTable = ({ current, onShow, reviews, withTracks }: {
         {
           key: 'state',
           header: t('reviews.state'),
+          hideBelow: 'sm',
           width: '9rem',
           render: (review) => <ReviewStatePill paused={review.paused} state={review.state} />,
         },

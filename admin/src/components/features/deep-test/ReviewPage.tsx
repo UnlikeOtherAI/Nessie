@@ -57,7 +57,6 @@ export type ReviewPageProps = {
   example?: boolean
   findings: FindingSummary[]
   initialHelpOpen?: boolean
-  liveConnected?: boolean
   memberCount?: number
   onBack?: () => void
   onClearAnnouncements?: () => void
@@ -87,8 +86,9 @@ export type ReviewPageProps = {
  */
 export const ReviewPage = ({
   announcements = [], backLabel, banner, controlBusy = false, coverage, decisions, example = false, findings,
-  initialHelpOpen, liveConnected = false, memberCount = 0, onBack, onClearAnnouncements, onControlReview,
-  onDownloadReport, onFixAccess, onLoadReportContent, onOpenFinding, onOpenMembers, onRequestReport, onShowReview, onStartReview, project,
+  initialHelpOpen, memberCount = 0, onBack, onClearAnnouncements, onControlReview,
+  onDownloadReport, onFixAccess, onLoadReportContent, onOpenFinding, onOpenMembers, onRequestReport,
+  onShowReview, onStartReview, project,
   reports = [], review: older, reviews,
 }: ReviewPageProps) => {
   const { t } = useTranslation('deepTest')
@@ -109,7 +109,8 @@ export const ReviewPage = ({
   const actions: PageHeaderAction[] = [
     // The first review is started from the page itself, which says what it does.
     ...(onStartReview && latest && !running ? [{
-      compact: phone, icon: 'play' as const, id: 'start-review', label: t('review.again'), onSelect: onStartReview, priority: 100,
+      // Beside the name of a security project and its members there is only room for the mark.
+      compact: phone && security, icon: 'play' as const, id: 'start-review', label: t('review.again'), onSelect: onStartReview, priority: 100,
     }] : []),
     ...(onOpenMembers ? [{
       compact: phone, icon: 'users' as const, id: 'project-members',
@@ -167,11 +168,6 @@ export const ReviewPage = ({
         {top}
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
           <ReviewStatePill paused={review.paused} state={review.state} />
-          {active && !example ? (
-            <Pill data-testid="deep-test-live-status" height="control" tone={liveConnected ? 'success' : 'muted'} uppercase={false}>
-              {t(liveConnected ? 'live.connected' : 'live.reconnecting')}
-            </Pill>
-          ) : null}
           {review.scopeKind === 'partial' ? (
             <Pill height="control" tone="info" uppercase={false}>
               {t('tracks.partialBadge', { ref: review.changedSince ?? 'HEAD' })}

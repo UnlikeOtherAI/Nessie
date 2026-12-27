@@ -22,7 +22,10 @@ const ProgressBar = ({ label, percent, thin = false }: { label: string; percent:
   </div>
 )
 
-/** How far one track has come, and what can be done with it. A review's only track leaves its name to the page. */
+/**
+ * How far one track has come, and what can be done with it. A review's only track is the whole review,
+ * whose bar says the rest.
+ */
 const TrackProgress = ({ busy, onControl, onStop, only, part, review }: {
   busy: boolean
   onControl?: ReviewControl
@@ -40,18 +43,39 @@ const TrackProgress = ({ busy, onControl, onStop, only, part, review }: {
   const canRetry = state === 'stuck' || (state === 'failed' && part.kind === 'decepticon')
   const canStop = paused || state === 'preparing' || state === 'running' || state === 'stuck'
   const reason = trackReason(part, state)
+  const why = reason ? (
+    <p className="mr-auto text-xs text-[color:var(--tx3)]">
+      {reason.kind === 'noRules' ? t('tracks.reason.noRules')
+        : reason.kind === 'unfinished' ? t('tracks.reason.unfinished', { count: reason.count }) : reason.text}
+    </p>
+  ) : null
   const control = (action: 'pause' | 'resume' | 'retry-blocked', label: string) => (
     <Button compact disabled={busy} onClick={() => onControl?.({ action, track: part.kind })}>{label}</Button>
   )
+  const controls = onControl && review.jobId ? (
+    <div className="flex flex-wrap gap-1.5">
+      {state === 'running' ? control('pause', t('tracks.control.pause')) : null}
+      {paused ? control('resume', t('tracks.control.resume')) : null}
+      {canRetry ? control('retry-blocked', t('tracks.control.retry')) : null}
+      {canStop ? (
+        <Button compact disabled={busy} onClick={() => onStop(part.kind)}>{t('tracks.control.cancel')}</Button>
+      ) : null}
+    </div>
+  ) : null
+  if (only) {
+    return why || controls ? (
+      <div className="flex flex-wrap items-center justify-end gap-2" data-testid={`deep-test-track-card-${part.kind}`}>
+        {why}{controls}
+      </div>
+    ) : null
+  }
   return (
-    <div className={only ? 'grid gap-2' : 'grid gap-2 rounded-lg border border-[color:var(--sep)] bg-[color:var(--bg)] p-3'}
+    <div className="grid gap-2 rounded-lg border border-[color:var(--sep)] bg-[color:var(--bg)] p-3"
       data-testid={`deep-test-track-card-${part.kind}`}>
-      {only ? null : (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <TrackPill track={part.kind} />
-          <ReviewStatePill paused={paused} state={state} />
-        </div>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <TrackPill track={part.kind} />
+        <ReviewStatePill paused={paused} state={state} />
+      </div>
       <div className="grid gap-1">
         <div className="flex items-baseline justify-between text-xs text-[color:var(--tx2)]">
           <span>
@@ -61,29 +85,14 @@ const TrackProgress = ({ busy, onControl, onStop, only, part, review }: {
           </span>
           <span className="tabular-nums font-medium">{percent}%</span>
         </div>
-        <ProgressBar label={only ? t('review.progress') : words.track(part.kind).label} percent={percent} thin />
+        <ProgressBar label={words.track(part.kind).label} percent={percent} thin />
       </div>
-      {reason ? (
-        <p className="text-xs text-[color:var(--tx3)]">
-          {reason.kind === 'noRules' ? t('tracks.reason.noRules')
-            : reason.kind === 'unfinished' ? t('tracks.reason.unfinished', { count: reason.count })
-              : reason.text}
-        </p>
-      ) : null}
+      {why}
       <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-[color:var(--tx3)]">
-        {only || part.findings === undefined ? null : (
+        {part.findings === undefined ? null : (
           <span className="mr-auto">{t('tracks.findingsCount', { count: part.findings })}</span>
         )}
-        {onControl && review.jobId ? (
-          <div className="flex flex-wrap gap-1.5">
-            {state === 'running' ? control('pause', t('tracks.control.pause')) : null}
-            {paused ? control('resume', t('tracks.control.resume')) : null}
-            {canRetry ? control('retry-blocked', t('tracks.control.retry')) : null}
-            {canStop ? (
-              <Button compact disabled={busy} onClick={() => onStop(part.kind)}>{t('tracks.control.cancel')}</Button>
-            ) : null}
-          </div>
-        ) : null}
+        {controls}
       </div>
     </div>
   )
@@ -107,7 +116,7 @@ export const ReviewProgress = ({ busy = false, onControl, review }: {
   return (
     <Card variant="section">
       <div className="grid gap-4" data-testid="deep-test-review-progress">
-        {total > 0 && !only ? (
+        {total > 0 ? (
           <div className="grid gap-1.5">
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="font-medium text-[color:var(--tx)]">{t('review.progress')}</span>

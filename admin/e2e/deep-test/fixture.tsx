@@ -31,8 +31,8 @@ import { DEEP_TEST_PATH } from '../../src/components/features/deep-test/deep-tes
 import { agreementDocument } from '../../src/components/features/deep-test/example/example-agreement'
 import {
   accessPeople, checkoutFindings, exampleReviewProject, ORGANISATION, paymentsCoverage, paymentsFindings,
-  paymentsReviews, projects as seededProjects, runningReview, SIGNER, startedReview, USERS, VIEWER, VIEWER_VERIFIED_AT,
-  waitingProjects,
+  paymentsReports, paymentsReviews, projects as seededProjects, runningReview, SIGNER, startedReview, USERS, VIEWER,
+  VIEWER_VERIFIED_AT, waitingProjects,
 } from '../../src/components/features/deep-test/example/example-data'
 import { ArchitectureRoute } from './architecture'
 import { DevMenu, ProjectsMenu, securityPath } from './menus'
@@ -166,6 +166,8 @@ const ProjectRoute = ({ finding = false, identity, projects, setProjects }: {
       onControlReview={() => undefined}
       onFixAccess={() => undefined}
       onOpenFinding={(id) => navigate(`${securityPath(found.id)}/findings/${id}`)}
+      onDownloadReport={async () => undefined} onRequestReport={async () => undefined}
+      reports={found.id === 'payments' && !reviewOverride ? paymentsReports : []}
       onOpenMembers={() => navigate(`/projects/${found.id}/settings?section=people`)}
       onStartReview={() => setProjects((all) => all.map((item) => item.id === found.id
         ? { ...item, review: startedReview(item, new Date().toISOString()) } : item))}

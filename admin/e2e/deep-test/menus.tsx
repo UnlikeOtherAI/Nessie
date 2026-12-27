@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { buildDevMenuModel } from '../../src/components/features/dev/buildDevMenuModel'
-import { openFindingCount, type SecurityProject } from '../../src/lib/deep-test-model'
+import type { SecurityProject } from '../../src/lib/deep-test-model'
 import { Icon, type IconName } from '../../src/components/primitives/icons'
 import { ProjectAvatar } from '../../src/components/shared/ProjectAvatar'
 import {
@@ -57,12 +57,10 @@ export const ProjectsMenu = ({ locked, pathname, projects }: {
     }
   })
   const sectionRows = (project: SecurityProject): SidebarMenuItem[] => {
-    const open = openFindingCount(project)
     const security: SidebarMenuRow = {
       id: `${project.id}:security`, kind: 'row', label: deepTest('nav.security'), leading: { icon: 'shieldAlert' },
       selection: pathname.startsWith(securityPath(project.id)) ? 'current' : undefined, testId: `project-${project.id}-security`,
       to: securityPath(project.id),
-      ...(open > 0 ? { count: { label: deepTest('projects.open'), text: String(open) } } : {}),
     }
     // A security project's architecture is reviewed with its security, on the one Security page.
     const rows = ordinarySections(project.id).filter((row) => row.id !== `${project.id}:architecture`)

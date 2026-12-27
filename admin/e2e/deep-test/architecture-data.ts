@@ -1,7 +1,7 @@
 import { exampleFinding, SIGNER } from '../../src/components/features/deep-test/example/example-data'
 import type { Confidence, Coverage, FindingDetail, Review, ReviewProject, Severity } from '../../src/lib/deep-test-model'
 
-/** Northwind Labs' web shop, a made-up ordinary project whose architecture was reviewed: enough findings to sort through. */
+/** Northwind Labs' web shop, a made-up ordinary project with a reviewed architecture: enough findings to sort. */
 const finished: Review = {
   branch: 'main', commit: '7d20c4e', finishedAt: '2026-12-17T05:32:00.000Z', findings: 38, id: 'architecture-2', jobId: 'job-web-2',
   parts: [{ done: 412, kind: 'architecture', state: 'finished', total: 412 }], scopeKind: 'full',
@@ -95,7 +95,9 @@ export const architectureFindings: FindingDetail[] = ROWS.map(([severity, confid
       { passed: null, text: 'A timeout leaves the order waiting for an answer, not failed.' },
     ],
     confidence,
-    evidence: [{ highlight: [Number(line), Number(line) + 2], lines, path, startLine: Number(line) - 1, verified: true }],
+    evidence: [{
+      highlight: [Number(line), Number(line) + 2], lines, path, startLine: Number(line) - 1, verified: true,
+    }],
     fix: ['Send the order’s own number as the request key, so the payment provider recognises a retry and answers with the first charge.'],
     fixBy: '2027-01-16T00:00:00.000Z',
     found: ['The loop sends the same charge up to three times. After a timeout nobody knows whether the first one went through, and nothing in the request says that the next one is the same payment.'],

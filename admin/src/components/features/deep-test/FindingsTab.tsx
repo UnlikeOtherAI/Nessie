@@ -56,7 +56,9 @@ export const FindingsTab = ({ empty, onOpen, view }: {
           <Select aria-label={t('findings.severity')} onChange={(event) => view.setSeverity(event.target.value)}
             size="compact" value={view.severity ?? ''}>
             <option value="">{t('triage.allSeverities')}</option>
-            {SEVERITIES.map((severity) => <option key={severity} value={severity}>{words.severity(severity).label}</option>)}
+            {SEVERITIES.map((severity) => (
+              <option key={severity} value={severity}>{words.severity(severity).label}</option>
+            ))}
           </Select>
           <Select aria-label={t('triage.groupBy')} data-testid="deep-test-group-by"
             onChange={(event) => view.setBy(event.target.value)} size="compact" value={view.by}>
@@ -101,14 +103,21 @@ export const FindingsFooter = ({ busy, onCreateTickets, onIgnore, view }: {
   const acting = selected.length > 0 ? selected : list === 'new' ? shown : []
   const decides = view.selectable && acting.length > 0
   const paged = page.count > 1 || page.size > 25
-  if (!decides && !paged) return null
+  // The list of ignored findings has nothing to offer until some are ticked, and says so.
+  const hint = view.selectable && selected.length === 0 && shown.length > 0
+    ? t(list === 'new' ? 'triage.hint' : 'triage.restoreHint') : null
+  if (!decides && !hint && !paged) return null
   return (
     <PageFooter>
-      {decides ? (
+      {decides || hint ? (
         <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--sep)] py-3" data-testid="deep-test-decision-bar"
           role="toolbar">
-          <span aria-live="polite" className="mr-auto text-sm text-[color:var(--tx2)]">
-            {selected.length > 0 ? t('triage.selected', { count: selected.length }) : t('triage.undecided', { count: acting.length })}
+          <span className="mr-auto grid gap-0.5 text-sm text-[color:var(--tx2)]">
+            <span aria-live="polite">
+              {selected.length > 0 ? t('triage.selected', { count: selected.length })
+                : list === 'new' ? t('triage.undecided', { count: shown.length }) : null}
+            </span>
+            {hint ? <span className="text-xs text-[color:var(--tx3)]">{hint}</span> : null}
           </span>
           {selected.length > 0 ? (
             <>
@@ -118,9 +127,13 @@ export const FindingsFooter = ({ busy, onCreateTickets, onIgnore, view }: {
               </Button>
             </>
           ) : null}
-          <Button data-testid="deep-test-create-tickets" disabled={busy} onClick={() => onCreateTickets(acting)} variant="primary">
-            {t(selected.length > 0 ? 'triage.createSelected' : 'triage.createAll', { count: acting.length })}
-          </Button>
+          {/* Quiet until something is ticked: most people want tickets for some of it, not for all. */}
+          {decides ? (
+            <Button data-testid="deep-test-create-tickets" disabled={busy} onClick={() => onCreateTickets(acting)}
+              variant={selected.length > 0 ? 'primary' : undefined}>
+              {t(selected.length > 0 ? 'triage.createSelected' : 'triage.createAll', { count: acting.length })}
+            </Button>
+          ) : null}
         </div>
       ) : null}
       <PaginationFooter

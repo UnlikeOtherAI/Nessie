@@ -149,9 +149,12 @@ const outreach = (t: HelpText): PageHelp => ({
 })
 
 /** DeepTest's scales. How bad a finding is means something else for a vulnerability than for how code is built. */
+const deepTestSeverity = (t: HelpText, words: string): HelpPassage => ({
+  title: t(`${words}.title`), terms: ['critical', 'high', 'medium', 'low']
+    .map(key => ({ term: t(`severity.${key}`), meaning: t(`${words}.${key}`) })),
+})
 const deepTestScales = (t: HelpText, severity = 'help.severity'): HelpPassage[] => [
-  { title: t('help.severity.title'), terms: ['critical', 'high', 'medium', 'low']
-    .map(key => ({ term: t(`severity.${key}`), meaning: t(`${severity}.${key}`) })) },
+  deepTestSeverity(t, severity),
   { title: t('help.confidence.title'), terms: ['confirmed', 'likely', 'unchecked']
     .map(key => ({ term: t(`confidence.${key}`), meaning: t(`help.confidence.${key}`) })) },
 ]
@@ -199,7 +202,9 @@ export const PAGE_HELP = {
   /** Getting access: the welcome page and the list of projects. */
   deepTest: { words: 'deepTest', write: t => ({ passages: titled(t, 'help', 'does', 'identity', 'signs', 'who') }) },
   securityProject: { words: 'deepTest', write: t => ({
-    passages: [...titled(t, 'help', 'who'), ...deepTestScales(t), ...titled(t, 'help', 'progress')] }) },
+    // A security project's architecture can be reviewed too, and there the same four words mean something else.
+    passages: [...titled(t, 'help', 'who'), ...deepTestScales(t), deepTestSeverity(t, 'help.architecture.severity'),
+      ...titled(t, 'help', 'progress')] }) },
   securityFinding: { words: 'deepTest', write: securityFinding },
   architectureReview: { words: 'deepTest', write: t => ({
     passages: [...titled(t, 'help.architecture', 'what', 'decide', 'who'), ...deepTestScales(t, 'help.architecture.severity'),

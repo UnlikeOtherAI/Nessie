@@ -1,5 +1,5 @@
 import type {
-  AccessPerson, Coverage, FindingDetail, Review, ReviewProject, SecurityProject, WaitingProject,
+  AccessPerson, Coverage, DeepTestReport, FindingDetail, Review, ReviewProject, SecurityProject, WaitingProject,
 } from '../../../../lib/deep-test-model'
 import type { UserRecord } from '../../../../lib/api-client'
 
@@ -42,7 +42,7 @@ const finishedReview: Review = {
   startedAt: '2026-12-15T08:12:00.000Z', state: 'finished',
 }
 export const runningReview: Review = {
-  branch: 'main', commit: 'b81d03e', finishedAt: null, findings: 2, id: 'review-running',
+  branch: 'main', commit: 'b81d03e', finishedAt: null, findings: 2, id: 'review-running', jobId: 'job-checkout',
   parts: [{ done: 1526, kind: 'security', total: 2149 }, { done: 19, kind: 'architecture', total: 27 }],
   startedAt: '2026-12-18T07:30:00.000Z', state: 'running',
 }
@@ -61,6 +61,15 @@ export const paymentsReviews: Review[] = [
   { branch: 'main', commit: '9c07e55', finishedAt: '2026-11-27T10:15:00.000Z', findings: 0, id: 'review-1',
     parts: [{ done: 212, kind: 'security', total: 1571 }, { done: 0, kind: 'architecture', total: 27 }],
     startedAt: '2026-11-27T09:41:00.000Z', state: 'stopped' },
+]
+
+const report = (id: string, format: string, status: DeepTestReport['status'], createdAt: string): DeepTestReport => ({
+  completedAt: status === 'ready' ? createdAt : null, contentType: null, createdAt, digest: null, error: null, format, id,
+  investigationId: 'review-3', sizeBytes: null, status, track: null,
+})
+export const paymentsReports: DeepTestReport[] = [
+  report('report-2', 'html', 'rendering', '2026-12-18T09:58:00.000Z'),
+  report('report-1', 'pdf', 'ready', '2026-12-16T08:20:00.000Z'),
 ]
 
 export const projects: SecurityProject[] = [
@@ -101,7 +110,8 @@ const FOUND = '2026-12-15T21:30:00.000Z'
 /** A finding as it was written down, without what follows from it: its folder and what was decided. */
 type Written = Omit<FindingDetail, 'area' | 'decision' | 'ignored'>
 export const exampleFinding = (written: Written): FindingDetail => ({
-  ...written, area: written.where.split('/').slice(0, -1).join('/') || null, decision: written.ticket ? 'ticket' : 'new', ignored: null,
+  track: 'security', ...written, area: written.where.split('/').slice(0, -1).join('/') || null,
+  decision: written.ticket ? 'ticket' : 'new', ignored: null,
 })
 
 export const paymentsFindings: FindingDetail[] = ([

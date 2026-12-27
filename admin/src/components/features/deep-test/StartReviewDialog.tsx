@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '../../primitives/Button'
@@ -15,9 +15,11 @@ import { defaultTrackPickerValue, ScopePicker, toReviewLaunchConfig, TrackPicker
  * repository with a way to change it. Which tracks run is a choice only in a security project: an ordinary
  * one has its architecture reviewed and nothing else.
  */
-export const StartReviewDialog = ({ inference, onClose, onStart, project }: {
+export const StartReviewDialog = ({ inference, onClose, onKeepPrivate, onStart, project }: {
   inference: readonly InferenceOption[]
   onClose: () => void
+  /** Goes to where a project only a few people can open is started. */
+  onKeepPrivate: () => void
   onStart: (config: ReviewLaunchConfig) => Promise<void>
   project: ReviewProject
 }) => {
@@ -27,6 +29,7 @@ export const StartReviewDialog = ({ inference, onClose, onStart, project }: {
   const [choosing, setChoosing] = useState(project.repository === null)
   const repository = useRepositoryForm(project)
   const [busy, setBusy] = useState(false)
+  const formId = useId()
   const [error, setError] = useState<string | null>(null)
 
   const ready = trackPickerReady(picker) && (!choosing || repository.ready)
@@ -52,8 +55,17 @@ export const StartReviewDialog = ({ inference, onClose, onStart, project }: {
 
   return (
     <Dialog dismissDisabled={busy} onClose={onClose} open size="lg"
+      footer={(
+        <FormActions className="border-t border-[color:var(--sep)] py-3" wrap>
+          <Button disabled={busy} onClick={onClose}>{t('cancel')}</Button>
+          <Button data-testid="deep-test-launch-review-submit" disabled={!ready} form={formId} loading={busy} type="submit"
+            variant="primary">
+            {project.security ? t('review.launchAction', { count: picker.tracks.length }) : t('review.start')}
+          </Button>
+        </FormActions>
+      )}
       title={t(project.security ? 'review.launchTitle' : 'architecture.launchTitle', { project: project.name })}>
-      <form className="grid gap-5" data-testid="deep-test-start-review-dialog" onSubmit={(event) => {
+      <form className="grid gap-5" data-testid="deep-test-start-review-dialog" id={formId} onSubmit={(event) => {
         event.preventDefault()
         void submit()
       }}>
@@ -66,14 +78,17 @@ export const StartReviewDialog = ({ inference, onClose, onStart, project }: {
           // The first review reads everything: there is no earlier one that changes could be counted from.
           : project.review ? <ScopePicker disabled={busy} onChange={setPicker} value={picker} /> : null}
         <InferenceChoice disabled={busy} onChange={setRunsOn} options={inference} value={runsOn} />
-        {project.security ? null : <p className="text-xs text-[color:var(--tx3)]">{t('architecture.seen')}</p>}
+        <div className="grid justify-items-start gap-1 text-xs text-[color:var(--tx3)]">
+          {project.security ? null : (
+            <p>
+              {t('architecture.seen')}{' '}
+              <button className="text-[color:var(--lnk)] hover:underline" disabled={busy} onClick={onKeepPrivate}
+                type="button">{t('architecture.private')}</button>
+            </p>
+          )}
+          <p>{t('review.takes')}</p>
+        </div>
         <FormError>{error}</FormError>
-        <FormActions wrap>
-          <Button disabled={busy} onClick={onClose}>{t('cancel')}</Button>
-          <Button data-testid="deep-test-launch-review-submit" disabled={!ready} loading={busy} type="submit" variant="primary">
-            {project.security ? t('review.launchAction', { count: picker.tracks.length }) : t('review.start')}
-          </Button>
-        </FormActions>
       </form>
     </Dialog>
   )

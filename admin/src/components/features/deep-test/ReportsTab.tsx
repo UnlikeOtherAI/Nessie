@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '../../primitives/Button'
 import { Notice } from '../../primitives/Notice'
-import { Pill } from '../../primitives/Pill'
+import { Pill, type PillTone } from '../../primitives/Pill'
 import { DataTable } from '../../shared/DataTable'
 import { Dialog } from '../../shared/Dialog'
 import { EmptyState } from '../../shared/EmptyState'
@@ -17,15 +17,22 @@ type ReportsTabProps = {
   example?: boolean
   onDownloadReport?: (reportId: string) => Promise<void>
   onLoadReportContent?: (reportId: string) => Promise<{ contentType: string; text: string }>
-  onRequestReport?: (input: { format: 'html' | 'json' | 'markdown' | 'pdf'; track?: ReviewPartKind }) => Promise<void>
+  onRequestReport?: (input: { format: ReportFormat; track?: ReviewPartKind }) => Promise<void>
   reports: readonly DeepTestReport[]
 }
 
-/** The names of file formats, the same in every language. */
-const REPORT_FORMATS = { html: 'HTML', json: 'JSON', markdown: 'Markdown', pdf: 'PDF' }
+type ReportFormat = 'html' | 'json' | 'markdown' | 'pdf'
+
+/** The names of file formats, the same in every language. A PDF comes first: it is the one to hand to somebody. */
+const REPORT_FORMATS: Record<ReportFormat, string> = { pdf: 'PDF', html: 'HTML', markdown: 'Markdown', json: 'JSON' }
+const formatName = (format: string): string => REPORT_FORMATS[format as ReportFormat] ?? format.toUpperCase()
+
+const REPORT_TONE: Record<DeepTestReport['status'], PillTone> = {
+  failed: 'danger', ready: 'success', rendering: 'info', requested: 'info',
+}
 
 const formatBytes = (sizeBytes: number | null): string => {
-  if (sizeBytes == null) return '—'
+  if (sizeBytes == null) return ''
   if (sizeBytes < 1024) return `${sizeBytes} B`
   return `${Math.round(sizeBytes / 1024)} KB`
 }
@@ -40,7 +47,7 @@ export const ReportsTab = ({
 }: ReportsTabProps) => {
   const { t } = useTranslation('deepTest')
   const words = useDeepTestWords()
-  const [format, setFormat] = useState<'html' | 'json' | 'markdown' | 'pdf'>('html')
+  const [format, setFormat] = useState<ReportFormat>('pdf')
   const [track, setTrack] = useState<string>('')
   const [requesting, setRequesting] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -72,7 +79,7 @@ export const ReportsTab = ({
   const openPreview = async (report: DeepTestReport) => {
     if (!onLoadReportContent) return
     const trackLabel = report.track ? words.track(report.track).label : t('reports.allTracks')
-    const label = `${trackLabel} · ${report.format.toUpperCase()}`
+    const label = `${trackLabel} · ${formatName(report.format)}`
     setPreview({ contentType: '', label, loading: true, reportId: report.id, text: '' })
     try {
       const res = await onLoadReportContent(report.id)
@@ -113,7 +120,7 @@ export const ReportsTab = ({
   return (
     <div className="grid gap-4" data-testid="deep-test-reports-tab">
       {!example && onRequestReport ? (
-        <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[color:var(--sep)] p-3">
+        <div className="flex flex-wrap items-end gap-3">
           {availableTracks.length > 1 ? <FormField label={t('reports.track')}>
             <Select onChange={(e) => setTrack(e.target.value)} value={track}>
               <option value="">{t('reports.allTracks')}</option>
@@ -126,7 +133,7 @@ export const ReportsTab = ({
           </FormField> : null}
           <FormField label={t('reports.format')}>
             <Select
-              onChange={(e) => setFormat(e.target.value as 'html' | 'json' | 'markdown' | 'pdf')}
+              onChange={(e) => setFormat(e.target.value as ReportFormat)}
               value={format}
             >
               {Object.entries(REPORT_FORMATS).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
@@ -147,77 +154,37 @@ export const ReportsTab = ({
 
       <DataTable<DeepTestReport>
         columns={[
-          {
-            key: 'track',
-            header: t('reports.track'),
-            width: '10rem',
-            render: (report) =>
-              report.track ? <TrackPill track={report.track} /> : <span className="text-xs text-[color:var(--tx3)]">—</span>,
-          },
-          {
-            key: 'format',
-            header: t('reports.format'),
-            width: '6.5rem',
-            render: (report) => <span className="font-mono text-xs uppercase text-[color:var(--tx)]">{report.format}</span>,
-          },
-          {
-            key: 'status',
-            header: t('reports.status'),
-            width: '8.5rem',
-            render: (report) => (
-              <Pill
-                height="control"
-                tone={
-                  report.status === 'ready'
-                    ? 'success'
-                    : report.status === 'failed'
-                      ? 'danger'
-                      : 'info'
-                }
-                uppercase={false}
-              >
+          { key: 'report', header: t('reports.label'), render: (report) => (
+            <div className="grid min-w-0 justify-items-start gap-1">
+              <span className="flex flex-wrap items-center gap-2 font-medium text-[color:var(--tx)]">
+                {formatName(report.format)}
+                {availableTracks.length > 1 && report.track ? <TrackPill track={report.track} /> : null}
+              </span>
+              <span className="text-xs tabular-nums text-[color:var(--tx3)]">
+                {[words.dateTime(report.createdAt), formatBytes(report.sizeBytes)].filter(Boolean).join(' · ')}
+              </span>
+            </div>
+          ) },
+          { key: 'actions', header: t('reports.status'), align: 'right', width: '12rem', render: (report) =>
+            report.status !== 'ready' || example ? (
+              <Pill height="control" tone={REPORT_TONE[report.status]} uppercase={false}>
                 {t(`reports.state.${report.status}`)}
               </Pill>
-            ),
-          },
-          {
-            key: 'size',
-            header: t('reports.size'),
-            width: '6.5rem',
-            render: (report) => <span className="tabular-nums text-xs text-[color:var(--tx2)]">{formatBytes(report.sizeBytes)}</span>,
-          },
-          {
-            key: 'created',
-            header: t('reports.created'),
-            render: (report) => <span className="text-xs text-[color:var(--tx2)]">{words.dateTime(report.createdAt)}</span>,
-          },
-          {
-            key: 'actions',
-            header: t('reports.actions'),
-            align: 'right',
-            width: '12rem',
-            render: (report) =>
-              report.status === 'ready' && !example ? (
-                <div className="flex justify-end gap-2">
-                  {onLoadReportContent ? (
-                    <Button compact onClick={() => void openPreview(report)}>
-                      {t('reports.view')}
-                    </Button>
-                  ) : null}
-                  {onDownloadReport ? (
-                    <Button compact onClick={() => void handleDownload(report.id)}>
-                      {t('reports.download')}
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null,
-          },
+            ) : (
+              <div className="flex flex-wrap justify-end gap-2">
+                {/* A PDF opens outside the page, so there is nothing to view here. */}
+                {onLoadReportContent && report.format !== 'pdf' ? (
+                  <Button compact onClick={() => void openPreview(report)}>{t('reports.view')}</Button>
+                ) : null}
+                {onDownloadReport ? (
+                  <Button compact onClick={() => void handleDownload(report.id)}>{t('reports.download')}</Button>
+                ) : null}
+              </div>
+            ) },
         ]}
-        empty={
-          <EmptyState title={t('reports.empty.title')}>
-            {t('reports.empty.text')}
-          </EmptyState>
-        }
+        empty={(
+          <EmptyState title={t('reports.empty.title')}>{onRequestReport ? t('reports.empty.text') : null}</EmptyState>
+        )}
         expandable={false}
         label={t('reports.label')}
         layout="fixed"
@@ -242,8 +209,6 @@ export const ReportsTab = ({
               <p className="text-sm text-[color:var(--tx2)]">{t('reports.loading')}</p>
             ) : preview.error ? (
               <Notice role="alert" tone="danger">{preview.error}</Notice>
-            ) : preview.contentType.includes('application/pdf') ? (
-              <p className="text-sm text-[color:var(--tx2)]">{t('reports.pdfInlineNote')}</p>
             ) : preview.contentType.includes('text/html') ? (
               <iframe
                 className="h-[65vh] w-full rounded border border-[color:var(--sep)] bg-white"

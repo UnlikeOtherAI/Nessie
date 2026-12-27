@@ -28,7 +28,10 @@ let current = found()
 const wait = (ms: number) => new Promise((done) => { window.setTimeout(done, ms) })
 
 /** An ordinary project's Architecture section, with decisions that take effect. */
-export const ArchitectureRoute = ({ finding = false, initialHelpOpen }: { finding?: boolean; initialHelpOpen?: boolean }) => {
+export const ArchitectureRoute = ({ finding = false, initialHelpOpen }: {
+  finding?: boolean
+  initialHelpOpen?: boolean
+}) => {
   const navigate = useNavigate()
   const { findingId } = useParams()
   const [findings, setFindings] = useState(current)
@@ -55,7 +58,7 @@ export const ArchitectureRoute = ({ finding = false, initialHelpOpen }: { findin
         coverage={state ? null : architectureCoverage}
         decisions={canEdit ? { busy: false, onCreateTickets: setImporting,
           onIgnore: (rows, ignored) => ignore(rows.map(({ id }) => id), ignored) } : undefined}
-        findings={findings} initialHelpOpen={initialHelpOpen} liveConnected
+        findings={findings} initialHelpOpen={initialHelpOpen}
         onControlReview={canEdit ? () => undefined : undefined}
         onOpenFinding={(id) => navigate(`${PATH}/findings/${id}`)}
         onRequestReport={async () => undefined}
@@ -64,7 +67,8 @@ export const ArchitectureRoute = ({ finding = false, initialHelpOpen }: { findin
         project={seen} reviews={state === 'none' ? [] : state === 'running' ? [runningArchitectureReview, ...architectureReviews] : architectureReviews}
       />
       {starting ? (
-        <StartReviewDialog inference={DEFAULT_INFERENCE} onClose={() => setStarting(false)} onStart={async () => { await wait(300) }}
+        <StartReviewDialog inference={DEFAULT_INFERENCE} onClose={() => setStarting(false)}
+          onKeepPrivate={() => navigate('/dev/deeptest')} onStart={async () => { await wait(300) }}
           project={seen} />
       ) : null}
       {importing ? (

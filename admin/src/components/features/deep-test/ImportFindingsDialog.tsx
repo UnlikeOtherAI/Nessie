@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '../../primitives/Button'
@@ -24,7 +24,7 @@ export type ImportRequest = {
 export type ImportResult = { boardPath: string; epics: number; tickets: number }
 
 /** Epics named before the rest are only counted. */
-const EPICS_SHOWN = 6
+const EPICS_SHOWN = 5
 
 /**
  * Making tickets of findings: which epics they go into, seen before anything is made, and which board. The
@@ -42,6 +42,7 @@ export const ImportFindingsDialog = ({ boards, findings, onClose, onImport, onOp
 }) => {
   const { t } = useTranslation('deepTest')
   const words = useDeepTestWords()
+  const formId = useId()
   const [groupBy, setGroupBy] = useState<EpicGroup>('severity')
   const [chosenBoard, setBoard] = useState<string | null>(null)
   const [made, setMade] = useState(0)
@@ -93,8 +94,17 @@ export const ImportFindingsDialog = ({ boards, findings, onClose, onImport, onOp
     )
   }
   return (
-    <Dialog dismissDisabled={busy} onClose={onClose} open size="lg" title={t('import.title', { count: total })}>
-      <form className="grid gap-5" data-testid="deep-test-import-dialog" onSubmit={(event) => {
+    <Dialog dismissDisabled={busy} onClose={onClose} open size="lg" title={t('import.title', { count: total })}
+      footer={(
+        <FormActions className="border-t border-[color:var(--sep)] py-3" wrap>
+          <Button disabled={busy} onClick={onClose}>{t(made > 0 ? 'import.close' : 'cancel')}</Button>
+          <Button data-testid="deep-test-import-submit" disabled={noBoard} form={formId} loading={busy} type="submit"
+            variant="primary">
+            {error && made > 0 ? t('import.carryOn') : t('triage.createSelected', { count: total })}
+          </Button>
+        </FormActions>
+      )}>
+      <form className="grid gap-5" data-testid="deep-test-import-dialog" id={formId} onSubmit={(event) => {
         event.preventDefault()
         void run()
       }}>
@@ -140,12 +150,6 @@ export const ImportFindingsDialog = ({ boards, findings, onClose, onImport, onOp
           </p>
         ) : null}
         <FormError>{error}</FormError>
-        <FormActions wrap>
-          <Button disabled={busy} onClick={onClose}>{t(made > 0 ? 'import.close' : 'cancel')}</Button>
-          <Button data-testid="deep-test-import-submit" disabled={noBoard} loading={busy} type="submit" variant="primary">
-            {error && made > 0 ? t('import.carryOn') : t('triage.createSelected', { count: total })}
-          </Button>
-        </FormActions>
       </form>
     </Dialog>
   )
