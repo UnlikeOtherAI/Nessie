@@ -24,6 +24,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 const stateKey = 'nessie.e2e.composer-send-recovery'
+let directory = new URLSearchParams(window.location.search).get('directory')
 let failStart = new URLSearchParams(window.location.search).has('failStart')
 const currentUser = {
   id: 'fixture-viewer',
@@ -132,7 +133,13 @@ const apiClient = {
       scope: { userId: currentUser.id, organisationId: channel.organizationId,
         teamId: channel.teamId, tokenVersion: 7 },
     }
-    if (path === '/api/v1/identity/users') return [currentUser, recipient]
+    if ((directory === 'people' && path === '/api/v1/identity/users')
+      || (directory === 'agents' && path === '/api/v1/agents?scope=all')) {
+      directory = null
+      throw new Error('Directory offline')
+    }
+    if (path === '/api/v1/identity/users') return [currentUser, directory === 'inactive'
+      ? { ...recipient, deactivatedAt: '2026-12-27T00:00:00Z' } : recipient]
     if (path === '/api/v1/agents?scope=all') return []
     return []
   },

@@ -108,7 +108,7 @@
     ],
     "items": [
       "När du väljer en agent i @-menyn taggar du inte samtidigt en person med samma namn.",
-      "Om chatten inte öppnas före sändning kan du fortfarande ändra meddelandet och mottagarna.",
+      "Om chatten inte öppnas före sändning kan du fortfarande ändra meddelandet och mottagarna. Om mottagarlistan inte läses in kan du försöka igen utan att förlora utkastet.",
       "Om du inte får någon bekräftelse på att meddelandet skickats öppnar du <strong>Nytt meddelande</strong> igen på samma enhet och försöker på nytt. Mottagarna är desamma.",
       "Välj en person för ett enskilt samtal, flera för en grupp eller ditt eget namn för en anteckning till dig själv. På webben kan du korta ned ett långt utkast innan du väljer mottagare.",
       "Personerna i ett direktmeddelande är desamma hela tiden. För att få med fler, starta en kanal.",

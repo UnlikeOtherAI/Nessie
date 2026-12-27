@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading recipients in New message",
+  "changes": [
+    "If the recipient list fails to load, you can retry without losing your draft. Changing recipients clears the previous chat’s start error."
+  ]
+}

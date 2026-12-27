@@ -94,6 +94,7 @@ enum ChatComposerLimits {
   /// Told `<thread>/<message>` once the server has the message.
   var sent: (String) -> Void = { _ in }
   var error: String?
+  var openingError: String?
   var working = false
   var requiresConfirmation = false
   var pendingAgents: [PendingAgent] = []
@@ -127,6 +128,7 @@ enum ChatComposerLimits {
   func submit(_ context: ChatComposerContext, goal: Bool = false) async {
     guard visit.id != nil, !busy, !draft.attachmentBusy else { return }
     error = nil
+    openingError = nil
     if let attempt = draft.attempt {
       await deliver(attempt, context)
       return
@@ -284,7 +286,7 @@ enum ChatComposerLimits {
     if draft.releaseUnsentOpening(attempt.clientMessageId) {
       draft.flush()
       if !(failure is CancellationError), api.isActive {
-        error = (failure as? ChatFailure)?.message ?? L("Could not start a conversation. Please try again.")
+        openingError = (failure as? ChatFailure)?.message ?? L("Could not start a conversation. Please try again.")
       }
       return
     }

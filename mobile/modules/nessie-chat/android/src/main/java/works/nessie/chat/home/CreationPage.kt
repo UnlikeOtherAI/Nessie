@@ -156,17 +156,25 @@ private fun NewMessage(session: PageSession) {
     val t = session.copy
     var query by rememberSaveable { mutableStateOf("") }
     val actions = rememberActions()
-    val contacts = readPage(session.route.owner, actions.version) { session.recipients() }
+    val contacts = readPageWithPolicy(session.route.owner, actions.version, clearOnAccessLoss = true) {
+        session.recipients()
+    }
     val draftRoute = ConversationRoute("new", "", "", "", false)
     val draft = rememberConversationDraft(session, draftRoute)
     val address = draft.address
-    val chosen = contacts.value.orEmpty().filter { it.recipient.key in address.keys }
+    val available = if (contacts.rosterReady) contacts.value.orEmpty() else emptyList()
+    val chosen = available.filter { it.recipient.key in address.keys }
     val ready = chosen.isNotEmpty() && chosen.size == address.entries.size
     val failure = t("Could not start a conversation. Please try again.")
-    val search = contacts.value.orEmpty().filter {
+    val search = available.filter {
         it.title.contains(query.trim(), true) || it.detail.contains(query.trim(), true)
     }
     val busy = actions.busy != null || draft.sending || draft.attempt != null
+    fun changeAddress(next: NewMessageAddress) {
+        if (busy || actions.busy != null) return
+        draft.changeAddress(next)
+        if (actions.tried == "send" || actions.tried == "open") actions.clearError()
+    }
     val state = remember { ConversationTranscriptState() }
     NessieScreen(scrolls = false, spacing = NessieSpace.s8, topBar = {
         PageTopBar(t("New message"), leading = NessieBarLeading.Close { session.emit("back") },
@@ -193,7 +201,7 @@ private fun NewMessage(session: PageSession) {
         if (address.entries.isNotEmpty()) NessieChipStrip {
             address.entries.forEach { item ->
                 val remove: (() -> Unit)? = if (busy) null else ({
-                    if (actions.busy == null) draft.changeAddress(address.toggle(item, exclusive = false))
+                    changeAddress(address.toggle(item, exclusive = false))
                 })
                 val title = chosen.firstOrNull { it.recipient.key == item.key }?.title ?: item.title
                 NessieChip(title, isSelected = true, onClick = remove, onRemove = remove)
@@ -202,8 +210,8 @@ private fun NewMessage(session: PageSession) {
         NessieSearchField(query, { query = it }, Modifier.padding(horizontal = NessieSpace.s16))
         if (contacts.loading) NessieSpinner(label = t("Loading…"))
         if (contacts.failed) NessieErrorState(failure, onRetry = actions::refresh)
-        if (contacts.value != null && search.isEmpty()) PageNote(t("No matching people or agents."))
-        if (contacts.value != null && chosen.size != address.entries.size && !busy) {
+        if (contacts.rosterReady && search.isEmpty()) PageNote(t("No matching people or agents."))
+        if (contacts.rosterReady && chosen.size != address.entries.size && !busy) {
             NessieErrorState(t("Conversation unavailable"), layout = NessieStateLayout.Inline)
         }
         if (chosen.any { it.exclusive }) PageNote(t("Private and system assistants use dedicated 1:1 conversations."))
@@ -229,7 +237,7 @@ private fun NewMessage(session: PageSession) {
                         onClick = if (busy) null else ({
                             if (actions.busy == null) {
                                 val exclusive = person.exclusive || chosen.any { it.exclusive }
-                                draft.changeAddress(address.toggle(person.recipient, exclusive))
+                                changeAddress(address.toggle(person.recipient, exclusive))
                             }
                         }))
                 }

@@ -17,6 +17,9 @@ import type { AgentMention, MentionInputHandle } from '../components/shared/Ment
 import { DropZoneOverlay } from '../components/shared/DropZoneOverlay'
 import { OversizePasteDialog } from '../components/shared/OversizePasteDialog'
 import { useComposerTextLimit } from '../components/features/channels/useComposerTextLimit'
+import { QueryState } from '../components/shared/QueryState'
+import { FormError } from '../components/shared/FormActions'
+import { ComposerPolicyContext, useComposerPolicy } from '../components/features/channels/composer-policy'
 import { RecipientBar } from '../components/shared/RecipientBar'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { ChannelComposer } from '../components/features/channels/ChannelComposer'
@@ -44,10 +47,14 @@ import {
   storableComposerAttachments,
 } from '../components/features/channels/composer-draft'
 
-type ComposeError = { kind: 'recipient' } | { kind: 'send'; message: string }
+type ComposeError = { kind: 'recipient' } | { kind: 'start' | 'send'; message: string }
 
 export const ChannelConversationComposePage = () => {
   const { t } = useTranslation('channels')
+  const { t: tSettings } = useTranslation('settings')
+  const { t: tAgents } = useTranslation('agents')
+  const { t: tCommon } = useTranslation('common')
+  const policy = useComposerPolicy()
   const location = useLocation()
   const navigate = useOpenRoute()
   const phoneLayout = usePhoneLayout()
@@ -111,7 +118,8 @@ export const ChannelConversationComposePage = () => {
   const setRecipients = useCallback((value: Recipient[]) => {
     if (sending.current || sendAttempt) return
     setDraft((current) => ({ ...current, recipients: value }))
-    if (value.length) setError((current) => current?.kind === 'recipient' ? null : current)
+    // A failed start describes the previous address. Locked attempts cannot reach this edit.
+    setError((current) => current?.kind === 'send' ? current : null)
   }, [sendAttempt, setDraft])
   const dropFiles = useCallback((files: File[]) => {
     if (!sending.current && !sendAttempt) addFiles(files)
@@ -155,9 +163,9 @@ export const ChannelConversationComposePage = () => {
     open: !phoneLayout,
   })
 
-  const { agents, mentionEntities, selfOption, users } = useChannelConversationAddressBook(
-    me?.user.id, recipients,
-  )
+  const { agents, blocked, mentionEntities, people, roster, selfOption, unavailable, users } =
+    useChannelConversationAddressBook(me?.user.id, recipients)
+  const holdSend = policy.holdSend || (!sendAttempt && blocked)
 
   // A restored retry or masked draft may no longer be in the editor.
   const restoreText = useCallback((text: string) => {
@@ -248,7 +256,7 @@ export const ChannelConversationComposePage = () => {
         activeAttemptIdRef.current = null
       }
       setError(definitiveRefusal || isSendAccessRefusal(err)
-        ? { kind: 'send', message: formErrorMessage(err, t('compose.startError')) } : null)
+        ? { kind: messageRequested ? 'send' : 'start', message: formErrorMessage(err, t('compose.startError')) } : null)
     } finally {
       sending.current = false
       setIsSubmitting(false)
@@ -262,6 +270,7 @@ export const ChannelConversationComposePage = () => {
         await runAttempt(existingAttempt, true)
         return
       }
+      if (holdSend) return
       const content = rawText.trim()
       const attachmentIds = attachments.attachmentIds
       // Text, finished uploads, or both — the same rule as every composer.
@@ -313,7 +322,7 @@ export const ChannelConversationComposePage = () => {
         ...editorDraft,
       })
     },
-    [attachments, draft.draft, interceptSecret, me?.user.id, recipients, restoreText, runAttempt, setMessage,
+    [attachments, draft.draft, holdSend, interceptSecret, me?.user.id, recipients, restoreText, runAttempt, setMessage,
       setOversizePaste, t, users],
   )
 
@@ -382,6 +391,17 @@ export const ChannelConversationComposePage = () => {
               {/* One address book: people and agents are offered side by side,
                   and any mix of them can be addressed in the same message. */}
               <div className="flex-shrink-0 px-5 pt-5">
+                {!sendAttempt && (people.isError || roster.isError) && (
+                  <QueryState
+                    className="py-2"
+                    query={people.isError ? people : roster}
+                    errorLabel={people.isError ? tSettings('people.peopleLoadFailed') : tAgents('detail.loadFailed')}
+                    loadingLabel={tCommon('loading')}
+                  >
+                    {() => null}
+                  </QueryState>
+                )}
+                <FormError>{!sendAttempt && unavailable ? t('userInfo.conversationUnavailable') : undefined}</FormError>
                 <RecipientBar
                   agents={agents}
                   autoFocus
@@ -403,48 +423,50 @@ export const ChannelConversationComposePage = () => {
 
               {/* Shared composer for first messages and existing conversations. */}
               <div className="mt-auto flex-shrink-0">
-                <ChannelComposer
-                  attachments={attachments}
-                  isSendPending={isPending}
-                  hasUnresolvedAttempt={hasUnresolvedAttempt}
-                  mentionEntities={mentionEntities}
-                  mentionRanges={draft.draft.mentionRanges}
-                  mentionRef={mentionRef}
-                  message={message}
-                  onChangeMessage={setMessage}
-                  onInsertAtSign={() => mentionRef.current?.insertAtSign()}
-                  onInsertEmoji={(emoji) => {
-                    mentionRef.current?.insertText(emoji)
-                    mentionRef.current?.focus()
-                  }}
-                  onInsertHashSign={() => mentionRef.current?.insertHashSign()}
-                  onOversizePaste={setOversizePaste}
-                  onSubmitForm={(event) => {
-                    event?.preventDefault()
-                    void submit(
-                      mentionRef.current?.getText() ?? message,
-                      mentionRef.current?.getAgentMentions() ?? [],
-                    )
-                  }}
-                  onSubmitText={(text, agentMentions) => void submit(text, agentMentions)}
-                  placeholder={t('compose.messagePlaceholder')}
-                  sendError={error?.kind === 'recipient' ? t('compose.chooseRecipient') : error?.message ?? null}
-                  // The questions a send can raise in an existing conversation
-                  // do not arise before one exists. Every mention here names a
-                  // recipient, and the send makes each a member, so nobody can
-                  // be mentioned in from outside and no agent is left unbound.
-                  // A typed credential needs no conversation, so its capture
-                  // is the one every composer shows.
-                  mentionInvite={NO_MENTION_INVITE}
-                  pendingAgentInvites={[]}
-                  invitingAgentId={null}
-                  inviteErrors={{}}
-                  onInvitePendingAgent={() => undefined}
-                  onDismissPendingAgent={() => undefined}
-                  secretCapture={secretCapture}
-                  onConfirmSecretCapture={confirmSecretCapture}
-                  onDismissSecretCapture={dismissSecretCapture}
-                />
+                <ComposerPolicyContext.Provider value={{ ...policy, holdSend }}>
+                  <ChannelComposer
+                    attachments={attachments}
+                    isSendPending={isPending}
+                    hasUnresolvedAttempt={hasUnresolvedAttempt}
+                    mentionEntities={mentionEntities}
+                    mentionRanges={draft.draft.mentionRanges}
+                    mentionRef={mentionRef}
+                    message={message}
+                    onChangeMessage={setMessage}
+                    onInsertAtSign={() => mentionRef.current?.insertAtSign()}
+                    onInsertEmoji={(emoji) => {
+                      mentionRef.current?.insertText(emoji)
+                      mentionRef.current?.focus()
+                    }}
+                    onInsertHashSign={() => mentionRef.current?.insertHashSign()}
+                    onOversizePaste={setOversizePaste}
+                    onSubmitForm={(event) => {
+                      event?.preventDefault()
+                      void submit(
+                        mentionRef.current?.getText() ?? message,
+                        mentionRef.current?.getAgentMentions() ?? [],
+                      )
+                    }}
+                    onSubmitText={(text, agentMentions) => void submit(text, agentMentions)}
+                    placeholder={t('compose.messagePlaceholder')}
+                    sendError={error?.kind === 'recipient' ? t('compose.chooseRecipient') : error?.message ?? null}
+                    // The questions a send can raise in an existing conversation
+                    // do not arise before one exists. Every mention here names a
+                    // recipient, and the send makes each a member, so nobody can
+                    // be mentioned in from outside and no agent is left unbound.
+                    // A typed credential needs no conversation, so its capture
+                    // is the one every composer shows.
+                    mentionInvite={NO_MENTION_INVITE}
+                    pendingAgentInvites={[]}
+                    invitingAgentId={null}
+                    inviteErrors={{}}
+                    onInvitePendingAgent={() => undefined}
+                    onDismissPendingAgent={() => undefined}
+                    secretCapture={secretCapture}
+                    onConfirmSecretCapture={confirmSecretCapture}
+                    onDismissSecretCapture={dismissSecretCapture}
+                  />
+                </ComposerPolicyContext.Provider>
               </div>
             </div>
 

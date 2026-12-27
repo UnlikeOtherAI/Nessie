@@ -108,7 +108,7 @@
     ],
     "items": [
       "Se scegli un agente dal menu @, non tagghi anche una persona con lo stesso nome.",
-      "Se la chat non si apre prima dell’invio, puoi ancora modificare il messaggio e i destinatari.",
+      "Se la chat non si apre prima dell’invio, puoi ancora modificare il messaggio e i destinatari. Se l’elenco dei destinatari non si carica, puoi riprovare senza perdere la bozza.",
       "Se l’invio non è confermato, riapri <strong>Nuovo messaggio</strong> sullo stesso dispositivo e riprova. I destinatari rimangono gli stessi.",
       "Scegli una persona per una conversazione privata, più persone per un gruppo o il tuo nome per scriverti una nota. Sul web puoi accorciare una bozza lunga prima di scegliere il destinatario.",
       "Le persone in un messaggio diretto restano le stesse. Per coinvolgerne altre, avvia un canale.",

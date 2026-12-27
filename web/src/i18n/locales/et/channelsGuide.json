@@ -108,7 +108,7 @@
     ],
     "items": [
       "Kui valid @-menüüst agendi, ei märgita samanimelist inimest.",
-      "Kui vestlus enne saatmist ei avane, saad sõnumit ja saajaid endiselt muuta.",
+      "Kui vestlus enne saatmist ei avane, saad sõnumit ja saajaid endiselt muuta. Kui adressaatide loendit ei saa laadida, saad uuesti proovida ilma mustandit kaotamata.",
       "Kui saatmine jääb kinnitamata, ava samas seadmes uuesti „<strong>Uus sõnum</strong>“ ja proovi uuesti. Saajad jäävad samaks.",
       "Vali eravestluseks üks inimene, rühmavestluseks mitu või endale märkme tegemiseks oma nimi. Veebis saad pikka mustandit lühendada enne saaja valimist.",
       "Otsesõnumi inimesed jäävad samaks. Et lisada rohkem inimesi, alusta kanalit.",
