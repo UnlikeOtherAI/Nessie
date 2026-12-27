@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Vyberte preferované modely a úrovne úsilia pre agentov",
-    "intro": "Otvorte <strong>Dev → Predvoľby modelov</strong> — alebo stlačte <strong>Predvoľby modelov</strong> v hornej lište stránok <strong>Práca</strong> či <strong>Stroje</strong> — a nastavte, ktorý model a aké úsilie volia programovací agenti vášho tímu. Zmeny sa ukladajú automaticky.",
+    "intro": "Otvorte <strong>Dev → Predvoľby modelov</strong> — alebo stlačte <strong>Predvoľby modelov</strong> v hornej lište stránok <strong>Práca</strong> či <strong>Stroje</strong> — a nastavte, ktorý model a aké úsilie volia programovací agenti vášho tímu. Zmeny sa ukladajú automaticky. Ak sa predvoľby nenačítajú, vyberte možnosť Skúsiť znova a vyžiadajte si ich ešte raz.",
     "steps": [
       "V časti <strong>Dostupné modely</strong> hore uvidíte modely a presné úrovne úsilia nahlásené pripojenými počítačmi a lokálnymi hostiteľmi.",
       "Zoraďte tabuľku <strong>Priorita</strong> potiahnutím riadkov alebo tlačidlami hore a dole. Pri rovnakej zhode vyhráva vyšší riadok.",

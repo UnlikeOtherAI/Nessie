@@ -18,6 +18,7 @@ import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
 import { DevModelPreferencesPage, type DevModelPreferencesFixtureProps } from '../../src/pages/DevModelPreferencesPage'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { requestUrl } from '../support/request-url'
 import '../../src/styles.css'
 
 const params = new URLSearchParams(window.location.search)
@@ -228,13 +229,46 @@ if (!readTeamContentContext().key) {
 
 const noAction = () => undefined
 const layer = () => document.querySelector<HTMLElement>('main')
-const client = createApiClient({ baseUrl: '', token: 'dev-model-prefs-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Fixture root is missing.')
 document.documentElement.dataset.theme = theme
 
 const fixtureProps = buildFixture()
+const readRecovery = stateName === 'retry'
+if (readRecovery) {
+  // Exercise the real preferences query, including the strict response schema.
+  const initial = fixtureProps.initialData!
+  const catalogModels = Object.fromEntries(initial.availableModels.map(model => {
+    const { slug, displayName, vendor, kind, efforts, lastSeenAt, where } = model
+    return [slug, { slug, displayName, vendor, kind, efforts, lastSeenAt, where }]
+  }))
+  const nativeFetch = window.fetch.bind(window)
+  let refuse = true
+  const reads = {
+    count: 0,
+    failRefresh: () => {
+      refuse = true
+      return queries.refetchQueries({ type: 'active' })
+    },
+  }
+  Object.assign(window, { preferenceReads: reads })
+  window.fetch = async (input, init) => {
+    const { pathname } = new URL(requestUrl(input), location.origin)
+    if (!pathname.startsWith('/api/')) return nativeFetch(input, init)
+    const method = init?.method ?? (input instanceof Request ? input.method : 'GET')
+    if (pathname !== '/api/v1/executors/dev/model-preferences' || method !== 'GET') {
+      throw new Error('Unexpected model preferences request')
+    }
+    reads.count += 1
+    if (refuse) {
+      refuse = false
+      return Response.json({ error: { code: 'BAD_REQUEST', message: 'Read refused' } }, { status: 400 })
+    }
+    return Response.json({ data: { ...initial, catalogModels, canEdit: false } })
+  }
+}
+const client = createApiClient({ baseUrl: '', token: 'dev-model-prefs-fixture' })
 
 void initializeLocalization().then(() => {
   createRoot(root).render(
@@ -267,7 +301,8 @@ void initializeLocalization().then(() => {
                     <main className="flex min-h-screen min-w-0 flex-1 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
                       <OverlayLayerProvider element={layer}>
                         <Routes>
-                          <Route element={<DevModelPreferencesPage fixture={fixtureProps} />} path="*" />
+                          <Route path="*" element={readRecovery
+                            ? <DevModelPreferencesPage /> : <DevModelPreferencesPage fixture={fixtureProps} />} />
                         </Routes>
                       </OverlayLayerProvider>
                     </main>

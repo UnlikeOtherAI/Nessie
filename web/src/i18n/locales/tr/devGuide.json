@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Ajanların tercih ettiği modelleri ve çaba düzeylerini seçin",
-    "intro": "Ekibinizin kodlama ajanlarının her iş türü için hangi modeli ve ne kadar çaba düzeyini seçeceğini ayarlamak için <strong>Dev → Model tercihleri</strong> sayfasını açın — veya <strong>İşler</strong> ya da <strong>Makineler</strong> üstündeki <strong>Model tercihleri</strong> düğmesine basın. Değişiklikler otomatik kaydedilir.",
+    "intro": "Ekibinizin kodlama ajanlarının her iş türü için hangi modeli ve ne kadar çaba düzeyini seçeceğini ayarlamak için <strong>Dev → Model tercihleri</strong> sayfasını açın — veya <strong>İşler</strong> ya da <strong>Makineler</strong> üstündeki <strong>Model tercihleri</strong> düğmesine basın. Değişiklikler otomatik kaydedilir. Tercihler yüklenmezse yeniden istemek için Tekrar dene seçeneğini seçin.",
     "steps": [
       "Bağlı bilgisayarların ve yerel çıkarım sunucularının bildirdiği modelleri ve tam çaba düzeylerini görmek için üstteki <strong>Kullanılabilir modeller</strong> bölümünü inceleyin.",
       "Satırları sürükleyerek veya yukarı/aşağı düğmeleriyle <strong>Öncelik</strong> tablosunu sıralayın. İki satır eşit uyduğunda üstteki kazanır.",

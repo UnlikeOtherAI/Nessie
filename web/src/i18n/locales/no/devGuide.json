@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Velg foretrukne modeller og innsatsnivåer for agenter",
-    "intro": "Åpne <strong>Dev → Modellpreferanser</strong> — eller trykk <strong>Modellpreferanser</strong> øverst på <strong>Arbeid</strong> eller <strong>Maskiner</strong> — for å bestemme hvilken modell og innsats teamets kodeagenter skal bruke. Endringer lagres automatisk.",
+    "intro": "Åpne <strong>Dev → Modellpreferanser</strong> — eller trykk <strong>Modellpreferanser</strong> øverst på <strong>Arbeid</strong> eller <strong>Maskiner</strong> — for å bestemme hvilken modell og innsats teamets kodeagenter skal bruke. Endringer lagres automatisk. Hvis innstillingene ikke lastes inn, velger du Prøv igjen for å hente dem på nytt.",
     "steps": [
       "Sjekk <strong>Tilgjengelige modeller</strong> øverst for å se hvilke modeller og eksakte innsatsnivåer tilkoblede datamaskiner og lokale verter rapporterer.",
       "Sorter tabellen <strong>Prioritet</strong> ved å dra rader eller bruke opp/ned-knappene. Når to rader passer like godt, vinner den øverste.",

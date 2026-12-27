@@ -41,6 +41,29 @@ try {
     const errors = []
     page.on('pageerror', (err) => errors.push(String(err)))
 
+    await page.goto(urlFor('state=retry'), { timeout: 120_000 })
+    const failure = page.getByRole('alert').filter({ hasText: 'Model preferences could not be loaded.' })
+    await failure.waitFor({ timeout: 90_000 })
+    for (const id of ['empty-computers', 'table-section', 'preview']) {
+      assert.equal(await page.getByTestId('dev-model-prefs-' + id).count(), 0)
+    }
+    const readOnly = page.getByText('Only people who manage this team can change the table', { exact: false })
+    assert.equal(await readOnly.count(), 0)
+    const retry = failure.getByRole('button', { name: 'Retry' })
+    await retry.click()
+    const row = page.getByTestId('model-pref-row-1')
+    await row.waitFor()
+    await readOnly.waitFor()
+    await page.getByTestId('dev-model-prefs-available').waitFor()
+    assert.equal(await failure.count(), 0)
+    assert.equal(await page.evaluate(() => window.preferenceReads.count), 2)
+    await page.evaluate(() => window.preferenceReads.failRefresh())
+    await failure.waitFor()
+    assert.ok(await row.isVisible(), 'keep the last loaded table during a failed refresh')
+    await retry.click()
+    await failure.waitFor({ state: 'detached' })
+    assert.equal(await page.evaluate(() => window.preferenceReads.count), 4)
+
     for (const item of STATES) {
       if (item.widths && !item.widths.includes(width)) continue
       await page.goto(urlFor(item.query), { timeout: 120_000 })

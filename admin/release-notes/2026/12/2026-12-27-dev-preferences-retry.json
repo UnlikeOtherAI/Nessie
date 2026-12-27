@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading Dev model preferences",
+  "changes": [
+    "If model preferences fail to load, choose Retry. Nessie waits for a response before showing computer setup instructions and keeps your existing table visible if a refresh fails."
+  ]
+}
