@@ -144,9 +144,20 @@ export const savedComputerCase = async (harness) => {
   await page.reload()
   await selected.getByText('Codex on Office Mac', { exact: true }).waitFor({ timeout: SETTLE_MS })
   assert.equal((await agentWrites(page)).length, 0, 'reading the model never changes it')
-  await selected.scrollIntoViewIfNeeded()
-  await harness.shoot(page, 'saved-computer', false)
   await harness.close(page)
+
+  // Without a tier offer, About displays the model picker directly.
+  const direct = await harness.open('scenario=settings&current=codex&levels=none')
+  const field = direct.getByRole('combobox', { name: 'Model', exact: true })
+  await expectEventually(() => field.inputValue(), 'Codex on Office Mac', 'the field names the saved computer')
+  await field.click()
+  const checked = direct.getByRole('option', { selected: true })
+  await checked.getByText('Codex on Office Mac', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  await field.press('Escape')
+  await direct.reload()
+  await expectEventually(() => field.inputValue(), 'Codex on Office Mac', 'the saved computer survives reload')
+  assert.equal((await agentWrites(direct)).length, 0)
+  await harness.close(direct)
 
   const away = await harness.open('scenario=settings&current=codex&offline=1')
   await away.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })

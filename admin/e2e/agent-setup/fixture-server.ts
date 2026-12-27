@@ -86,6 +86,8 @@ const get = async (path: string): Promise<unknown> => {
   const deletion = deletionRead(url.pathname, params.get('zip'))
   if (deletion !== undefined) return deletion
   switch (url.pathname) {
+    case `/api/v1/agents/recruits/agents/${AGENT_ID}/setup`: return { recruitKey: null, items: [] }
+    case '/api/v1/executors': return []
     case '/api/v1/agents/retired-identities': return state.deleted || params.get('retired') === '1' ? [AGENT_ID] : []
     case '/api/v1/agents/models':
       if (url.searchParams.get('agentId') === AGENT_ID && params.get('current') === 'codex') {
