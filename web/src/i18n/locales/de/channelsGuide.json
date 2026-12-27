@@ -56,7 +56,7 @@
   "write": {
     "title": "Nachrichten schreiben und darauf reagieren",
     "steps": [
-      "Öffnen Sie den Kanal und tippen Sie in das Nachrichtenfeld.",
+      "Öffnen Sie den Kanal und tippen Sie in das Nachrichtenfeld. Ist die Nachricht zu lang, können Sie nur den Teil übernehmen, der hineinpasst. Prüfen Sie die Nachricht vor dem Senden.",
       "Drücken Sie die Eingabetaste, um zu senden, oder drücken Sie <strong>Nachricht senden</strong>. Umschalt und Eingabetaste zusammen beginnen eine neue Zeile."
     ],
     "items": [

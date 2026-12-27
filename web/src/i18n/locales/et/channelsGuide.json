@@ -56,7 +56,7 @@
   "write": {
     "title": "Kirjuta sõnumeid ja reageeri neile",
     "steps": [
-      "Ava kanal ja kirjuta sõnumikasti.",
+      "Ava kanal ja kirjuta sõnumikasti. Kui sõnum on liiga pikk, võid jätta alles vaid selle osa, mis mahub lubatud pikkuse piiresse. Kontrolli sõnumit enne saatmist.",
       "Saatmiseks vajuta Enter või vajuta <strong>Saada sõnum</strong>. Shift ja Enter koos alustavad uut rida."
     ],
     "items": [

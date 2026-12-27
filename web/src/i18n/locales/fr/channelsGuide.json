@@ -56,7 +56,7 @@
   "write": {
     "title": "Écrire des messages et y réagir",
     "steps": [
-      "Ouvrez le canal et saisissez dans la zone de message.",
+      "Ouvrez le canal et saisissez dans la zone de message. Si le message est trop long, vous pouvez garder uniquement la partie qui tient dans la limite autorisée. Relisez-le avant de l’envoyer.",
       "Appuyez sur Entrée pour envoyer, ou appuyez sur <strong>Envoyer le message</strong>. Maj et Entrée ensemble commencent une nouvelle ligne."
     ],
     "items": [

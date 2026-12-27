@@ -56,7 +56,7 @@
   "write": {
     "title": "Psaní a reakce na zprávy",
     "steps": [
-      "Otevřete kanál a pište do pole pro zprávu.",
+      "Otevřete kanál a pište do pole pro zprávu. Pokud je zpráva příliš dlouhá, můžete ponechat jen část, která se vejde do limitu. Před odesláním zprávu zkontrolujte.",
       "Stisknutím Enter odešlete, nebo stiskněte <strong>Odeslat zprávu</strong>. Shift a Enter dohromady začnou nový řádek."
     ],
     "items": [

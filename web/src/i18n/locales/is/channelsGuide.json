@@ -56,7 +56,7 @@
   "write": {
     "title": "Skrifaðu og bregðastu við skilaboðum",
     "steps": [
-      "Opnaðu rásina og skrifaðu í skilaboðareitinn.",
+      "Opnaðu rásina og skrifaðu í skilaboðareitinn. Ef skilaboðin eru of löng geturðu haldið aðeins þeim hluta sem rúmast innan stafafjöldans. Farðu yfir skilaboðin áður en þú sendir þau.",
       "Ýttu á Enter til að senda, eða ýttu á <strong>Senda skilaboð</strong>. Shift og Enter saman byrja nýja línu."
     ],
     "items": [

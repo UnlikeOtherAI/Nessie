@@ -6,7 +6,7 @@ import { useOpenedOnce } from '../../../../hooks/useOpenedOnce'
 import type { ChatToolDockProps } from '../tool-rail/ChatToolDock'
 import { LazyChatToolDock } from '../tool-rail/LazyChatToolDock'
 
-import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
+import type { OversizePasteDialogProps } from '../../../shared/OversizePasteDialog'
 import type {
   AgentRecord,
   CallRecord,
@@ -59,7 +59,7 @@ interface ChannelOverlaysProps {
   isPersonalAssistantConversation: boolean
   me: MeResponse
   mentionEntities: MentionEntity[]
-  oversizePaste: string | null
+  oversizeDialog: OversizePasteDialogProps
   pendingMessages: PendingStreamMessage[]
   renderContent: (text: string) => ReactNode
   replyThread: ReturnType<typeof useReplyThread>
@@ -73,10 +73,8 @@ interface ChannelOverlaysProps {
   // bubble instead of the channel feed.
   threadPendingMessages: PendingStreamMessage[]
   token: string | null
-  onCancelOversizePaste: () => void
   onCloseSelectedAgent: () => void
   onCloseSelectedUser: () => void
-  onInsertTrimmed: (trimmed: string) => void
   onCloseCallerDialog: () => void
   onCloseStartCallFailure: () => void
   onFinishCall: () => void
@@ -119,7 +117,7 @@ export const ChannelOverlays = ({
   isPersonalAssistantConversation,
   me,
   mentionEntities,
-  oversizePaste,
+  oversizeDialog,
   pendingMessages,
   renderContent,
   replyThread,
@@ -131,10 +129,8 @@ export const ChannelOverlays = ({
   threadMessageLoader,
   threadPendingMessages,
   token,
-  onCancelOversizePaste,
   onCloseSelectedAgent,
   onCloseSelectedUser,
-  onInsertTrimmed,
   onCloseCallerDialog,
   onCloseStartCallFailure,
   onFinishCall,
@@ -210,16 +206,9 @@ export const ChannelOverlays = ({
       </Suspense>
     ) : null}
 
-    {oversizePaste !== null ? (
+    {oversizeDialog.open ? (
       <Suspense fallback={null}>
-        <OversizePasteDialog
-          limit={CHAT_MESSAGE_MAX_CHARS}
-          onCancel={onCancelOversizePaste}
-          onInsertTrimmed={onInsertTrimmed}
-          onSendAsFile={onSendAsFile}
-          open
-          pastedText={oversizePaste}
-        />
+        <OversizePasteDialog {...oversizeDialog} onSendAsFile={onSendAsFile} />
       </Suspense>
     ) : null}
 

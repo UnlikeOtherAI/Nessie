@@ -56,7 +56,7 @@
   "write": {
     "title": "Skriv og reagér på beskeder",
     "steps": [
-      "Åbn kanalen, og skriv i beskedfeltet.",
+      "Åbn kanalen, og skriv i beskedfeltet. Hvis beskeden er for lang, kan du nøjes med at beholde den del, der er plads til. Tjek beskeden, før du sender den.",
       "Tryk på Enter for at sende, eller tryk på <strong>Send besked</strong>. Shift og Enter sammen starter en ny linje."
     ],
     "items": [

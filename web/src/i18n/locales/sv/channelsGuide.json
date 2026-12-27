@@ -56,7 +56,7 @@
   "write": {
     "title": "Skriv och reagera på meddelanden",
     "steps": [
-      "Öppna kanalen och skriv i meddelanderutan.",
+      "Öppna kanalen och skriv i meddelanderutan. Om meddelandet är för långt kan du behålla bara den del som får plats. Läs igenom meddelandet innan du skickar det.",
       "Tryck på Enter för att skicka, eller tryck på <strong>Skicka meddelande</strong>. Shift och Enter tillsammans startar en ny rad."
     ],
     "items": [

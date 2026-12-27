@@ -202,11 +202,11 @@ try {
   } } }), { times: 1 })
   const unsent = 'Finish writing this after sending the file'
   await existingEditor.fill(unsent)
-  const pasteLongText = () => existingEditor.evaluate((editor) => {
+  const pasteLongText = (value = 'paste '.repeat(2000)) => existingEditor.evaluate((editor, text) => {
     const clipboardData = new DataTransfer()
-    clipboardData.setData('text/plain', 'paste '.repeat(2000))
+    clipboardData.setData('text/plain', text)
     editor.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }))
-  })
+  }, value)
   const sendFile = page.getByRole('button', { name: 'Send as file', exact: true })
   let finishUpload
   const delayedUpload = new Promise(resolve => { finishUpload = resolve })
@@ -252,6 +252,25 @@ try {
   await existingEditor.filter({ hasText: unsent }).waitFor()
   assert.equal(await retrySend.count(), 0, 'the unsent text survives without a pending file')
 
+  // Four units of space leave room for "abc" but cannot split the emoji.
+  const limit = await page.evaluate(() => window.__composerRecoveryFixture.messageLimit)
+  const prefix = 'x'.repeat(limit - 4)
+  const dialog = page.getByRole('dialog')
+  await existingEditor.fill(prefix)
+  await pasteLongText('abc🙂tail')
+  await dialog.getByRole('button', { name: 'Insert first 3 characters', exact: true }).click()
+  assert.equal(await existingEditor.innerText(), prefix + 'abc')
+  const longDraft = 'y'.repeat(limit + 5)
+  const insertFirst = dialog.getByRole('button', { name: /^Insert first / })
+  await existingEditor.fill(longDraft)
+  await existingEditor.press('Enter')
+  await insertFirst.click()
+  assert.equal(await existingEditor.innerText(), longDraft.slice(0, limit))
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await existingEditor.filter({ hasText: longDraft.slice(0, limit) }).waitFor()
+  assert.equal(await existingEditor.innerText(), longDraft.slice(0, limit))
+  assert.equal((await fixtureState()).messageRequests.length, 4)
+
   // New conversation: selected recipient and text survive leaving and
   // reopening the route. A later accepted-but-unanswered request remains
   // bound to that recipient set, channel and message key after navigation.
@@ -269,6 +288,11 @@ try {
   await recipient.fill('Taylor')
   await page.getByRole('button', { name: /Taylor Example/ }).click()
   const composeEditor = page.locator('form.admin-compose [contenteditable="true"]').last()
+  await composeEditor.fill(longDraft)
+  await composeEditor.press('Enter')
+  await insertFirst.click()
+  assert.equal(await composeEditor.innerText(), longDraft.slice(0, limit))
+  assert.equal((await fixtureState()).channelCreates.length, 0, 'trim before creating the conversation')
   await composeEditor.fill('A first message that must not be duplicated')
   await page.getByRole('button', { name: 'Back to Channels' }).click()
   await page.getByRole('heading', { name: 'Channels' }).waitFor()

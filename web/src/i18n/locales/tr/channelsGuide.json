@@ -56,7 +56,7 @@
   "write": {
     "title": "Mesaj yazın ve mesajlara tepki verin",
     "steps": [
-      "Kanalı açın ve mesaj kutusuna yazın.",
+      "Kanalı açın ve mesaj kutusuna yazın. Mesaj çok uzunsa yalnızca sınıra sığan kısmı tutabilirsiniz. Göndermeden önce mesajı kontrol edin.",
       "Göndermek için Enter’a basın ya da <strong>Mesajı gönder</strong>’e basın. Shift ve Enter birlikte yeni satır başlatır."
     ],
     "items": [

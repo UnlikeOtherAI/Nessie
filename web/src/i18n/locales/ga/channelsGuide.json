@@ -56,7 +56,7 @@
   "write": {
     "title": "Scríobh teachtaireachtaí agus freagair iad",
     "steps": [
-      "Oscail an cainéal agus clóscríobh sa bhosca teachtaireachta.",
+      "Oscail an cainéal agus clóscríobh sa bhosca teachtaireachta. Má tá an teachtaireacht rófhada, is féidir leat an chuid a luíonn laistigh den teorainn a choinneáil. Seiceáil í sula seolann tú í.",
       "Brúigh Enter chun seoladh, nó brúigh <strong>Seol an teachtaireacht</strong>. Tosaíonn Shift agus Enter le chéile líne nua."
     ],
     "items": [

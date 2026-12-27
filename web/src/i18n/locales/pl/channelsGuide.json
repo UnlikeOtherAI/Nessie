@@ -56,7 +56,7 @@
   "write": {
     "title": "Pisz wiadomości i reaguj na nie",
     "steps": [
-      "Otwórz kanał i pisz w polu wiadomości.",
+      "Otwórz kanał i pisz w polu wiadomości. Jeśli wiadomość jest za długa, możesz zachować tylko tę część, która mieści się w limicie. Sprawdź wiadomość przed wysłaniem.",
       "Naciśnij Enter, aby wysłać, albo naciśnij <strong>Wyślij wiadomość</strong>. Shift i Enter razem zaczynają nowy wiersz."
     ],
     "items": [

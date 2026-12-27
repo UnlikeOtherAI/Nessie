@@ -39,6 +39,7 @@ import { useComposerDraftSync } from './useComposerDraftSync'
 import { useComposerOptimisticMessages } from './useComposerOptimisticMessages'
 import { useComposerOversizeSend } from './useComposerOversizeSend'
 import { useComposerSendReconciliation } from './useComposerSendReconciliation'
+import { useComposerTextLimit } from './useComposerTextLimit'
 
 interface UseChannelComposerParams {
   activeChannel: ChannelRecord | null
@@ -87,10 +88,6 @@ export const useChannelComposer = ({
   const deliverDirectCopies = useComposerDirectCopies({ flushDraft: draft.flush, setDraft })
   const { optimisticMessages, setOptimisticMessages } = useComposerOptimisticMessages(
     activeChannel?.id, activeThreadId)
-  const [oversize, setOversize] = useState<{ text: string; fromEditor: boolean } | null>(null)
-  const setOversizePaste = useCallback((text: string | null) => {
-    setOversize(text === null ? null : { text, fromEditor: false })
-  }, [])
   const [sendError, setSendError] = useState<string | null>(null)
   const [requiresConfirmation, setRequiresConfirmation] = useState(false)
   const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
@@ -134,6 +131,7 @@ export const useChannelComposer = ({
     [draft.draft.text, setDraft],
   )
 
+  const { oversize, oversizeDialog, setOversizePaste } = useComposerTextLimit(mentionRef, message, setMessage)
   useComposerDraftSync({
     activeAttemptIdRef,
     draftRevision: draft.revision,
@@ -146,10 +144,10 @@ export const useChannelComposer = ({
 
   useEffect(() => {
     setSendError(null)
-    setOversize(null)
+    setOversizePaste(null)
     setRequiresConfirmation(false)
     dismissSecretCapture()
-  }, [activeChannel?.id, activeThreadId, dismissSecretCapture, draftKey])
+  }, [activeChannel?.id, activeThreadId, dismissSecretCapture, draftKey, setOversizePaste])
 
   const { readDraft, flush: flushDraft } = draft
   const finishAttempt = useCallback((clientMessageId: string) => {
@@ -203,7 +201,7 @@ export const useChannelComposer = ({
         // Typed-past-the-limit path: show the same dialog so the user can
         // trim or cancel instead of getting a server 413 after the round
         // trip.
-        setOversize({ text, fromEditor: true })
+        setOversizePaste(text, true)
         return
       }
 
@@ -361,7 +359,7 @@ export const useChannelComposer = ({
     },
     [activeChannel, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey, interceptSecret,
       finishAttempt, oversize?.fromEditor, sendMessage, getSendExtras, subject, setDraft, requiresConfirmation,
-      recordPendingInvites, setOptimisticMessages, t],
+      recordPendingInvites, setOptimisticMessages, setOversizePaste, t],
   )
 
   const mentionGate = useMentionInviteGate({
@@ -471,6 +469,7 @@ export const useChannelComposer = ({
     setMessage,
     optimisticMessages,
     oversizePaste: oversize?.text ?? null,
+    oversizeDialog,
     setOversizePaste,
     mentionRef,
     isSendPending: mentionGate.controller.pending || sendMessage.isPending

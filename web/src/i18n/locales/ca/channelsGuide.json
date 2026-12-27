@@ -56,7 +56,7 @@
   "write": {
     "title": "Escriu i reacciona als missatges",
     "steps": [
-      "Obre el canal i escriu a la caixa de missatges.",
+      "Obre el canal i escriu a la caixa de missatges. Si el missatge és massa llarg, pots conservar només la part que hi cap. Revisa’l abans d’enviar-lo.",
       "Prem Intro per enviar, o prem <strong>Envia el missatge</strong>. Majúscules i Intro juntes comencen una línia nova."
     ],
     "items": [

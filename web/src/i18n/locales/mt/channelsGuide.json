@@ -56,7 +56,7 @@
   "write": {
     "title": "Ikteb u irreaġixxi għal messaġġi",
     "steps": [
-      "Iftaħ il-kanal u ikteb fil-kaxxa tal-messaġġi.",
+      "Iftaħ il-kanal u ikteb fil-kaxxa tal-messaġġi. Jekk il-messaġġ ikun twil wisq, tista’ żżomm biss il-parti li toqgħod. Iċċekkjah qabel tibagħtu.",
       "Agħfas Enter biex tibgħat, jew agħfas <strong>Ibgħat il-messaġġ</strong>. Shift u Enter flimkien jibdew linja ġdida."
     ],
     "items": [

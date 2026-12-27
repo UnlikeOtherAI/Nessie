@@ -56,7 +56,7 @@
   "write": {
     "title": "Písanie správ a reakcie na ne",
     "steps": [
-      "Otvorte kanál a píšte do poľa správy.",
+      "Otvorte kanál a píšte do poľa správy. Ak je správa príliš dlhá, môžete ponechať len časť, ktorá sa zmestí do limitu. Pred odoslaním správu skontrolujte.",
       "Stlačením Enter správu odošlete alebo stlačte <strong>Odoslať správu</strong>. Klávesy Shift a Enter spolu začnú nový riadok."
     ],
     "items": [

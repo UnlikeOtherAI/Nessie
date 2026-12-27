@@ -352,6 +352,14 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await act(async () => composer!.setMessage(tooLong))
       await act(async () => { await composer!.sendText(tooLong) })
       assert.equal(composer?.oversizePaste, tooLong)
+      assert.equal(composer?.oversizeDialog.existingLength, 0)
+      const shortened = tooLong.slice(0, CHAT_MESSAGE_MAX_CHARS)
+      await act(async () => composer!.oversizeDialog.onInsertTrimmed(shortened))
+      assert.equal(composer?.message, shortened)
+      assert.equal(composer?.oversizeDialog.open, false)
+      assert.equal(calls.length, 8, 'shortening a draft does not send it')
+      await act(async () => composer!.setMessage(tooLong))
+      await act(async () => { await composer!.sendText(tooLong) })
       let typedFile!: Promise<void>
       await act(async () => { typedFile = composer!.sendAsFile(tooLong) })
       await settle(act)
@@ -368,6 +376,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       uploadPending = first.promise
       await act(async () => composer!.setMessage('original editor'))
       await act(async () => composer!.setOversizePaste(tooLong))
+      assert.equal(composer?.oversizeDialog.existingLength, 'original editor'.length)
       let cancelled!: Promise<void>
       await act(async () => { cancelled = composer!.sendAsFile(tooLong) })
       await settle(act)

@@ -18,7 +18,7 @@ import { channelComposerDraftKey } from '../../src/components/features/channels/
 import { useChannelComposer } from '../../src/components/features/channels/useChannelComposer'
 import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
 import type { ChannelRecord, ThreadMessageRecord } from '../../src/lib/api-client'
-import { ChannelRecordSchema } from '@nessie/schemas'
+import { ChannelRecordSchema, CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
@@ -73,6 +73,7 @@ type StoredFixture = {
 declare global {
   interface Window {
     __composerRecoveryFixture: {
+      messageLimit: number
       readState: () => StoredFixture
       discarded: string[]
       resolvePendingMessage: () => void
@@ -104,6 +105,7 @@ let pendingHistory: Array<() => void> = []
 
 Object.assign(window, {
   __composerRecoveryFixture: {
+    messageLimit: CHAT_MESSAGE_MAX_CHARS,
     readState,
     discarded: [],
     resolvePendingMessage: () => pendingMessageResolve?.(),

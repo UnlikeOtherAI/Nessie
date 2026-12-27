@@ -56,7 +56,7 @@
   "write": {
     "title": "Pišite i reagujte na poruke",
     "steps": [
-      "Otvorite kanal i pišite u polje za poruke.",
+      "Otvorite kanal i pišite u polje za poruke. Ako je poruka preduga, možete zadržati samo dio koji stane. Provjerite poruku prije slanja.",
       "Pritisnite Enter za slanje ili pritisnite <strong>Pošalji poruku</strong>. Shift i Enter zajedno počinju novi red."
     ],
     "items": [
