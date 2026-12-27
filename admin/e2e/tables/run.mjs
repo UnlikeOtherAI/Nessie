@@ -196,9 +196,12 @@ const gridJourneys = async (page) => {
   await editCell(page, 2, 1, 'Lowmoor Quay')
   await cell(page, 2, 1).getByText('Lowmoor Quay').waitFor({ timeout: 1_000 })
   await page.getByTestId('cell-editor').waitFor({ state: 'detached', timeout: 1_000 })
-  await cell(page, 2, 5).click()
-  await page.keyboard.press('Space')
-  await cell(page, 2, 5).locator('[data-testid="yes-no-box"][title="Yes"]').waitFor({ timeout: 1_000 })
+  // A click on the centred checkbox already toggles it. Space would undo the click.
+  const researched = cell(page, 2, 5).getByRole('checkbox')
+  assert.equal(await researched.isChecked(), false)
+  await researched.click()
+  await cell(page, 2, 5).getByRole('checkbox', { checked: true }).waitFor({ timeout: 1_000 })
+  assert.equal(await researched.getAttribute('title'), 'Yes')
   await page.waitForFunction(([id, count]) => window.tablesFixture.writes(id).length >= count, [VENUES, sent + 2],
     { timeout: 15_000 })
   const [town, ticked] = await page.evaluate((id) => window.tablesFixture.writes(id).slice(-2), VENUES)
