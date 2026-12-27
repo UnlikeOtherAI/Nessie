@@ -89,7 +89,7 @@
       "Fyrir <strong>Velja einn valkost</strong>, nefndu tvær til 16 niðurstöður og segðu hvenær eigi að velja hverja. Stilltu <strong>Lágmarksvissa (%)</strong> til að senda vafasöm svör í <strong>Óviss</strong>. Við 0 er alltaf tekin besta ágiskunin.",
       "Fyrir <strong>Já eða nei</strong>, stilltu <strong>Já frá (%)</strong> og, ef það hjálpar, lýstu hvað teljist já og hvað nei.",
       "Fyrir <strong>Stig</strong>, lýstu <strong>Kvarðanum</strong> í tveimur til tíu þrepum, lægsta fyrst, og skiptu síðan 0 til 100 í allt að átta <strong>Bil</strong>.",
-      "Fyrir hverja niðurstöðu, veldu <strong>Halda áfram á eigin leið</strong> eða <strong>Stoppa hér</strong>. Að minnsta kosti ein verður að halda áfram.",
+      "Fyrir hverja niðurstöðu, veldu <strong>Halda áfram á eigin leið</strong> eða <strong>Stoppa hér</strong>. Að minnsta kosti ein verður að halda áfram. Nýir valkostir og stigabil sleppa nöfnum sem eru þegar í notkun.",
       "Bættu við skrefum eftir hverja niðurstöðu með eigin <strong>+</strong>."
     ],
     "after": [

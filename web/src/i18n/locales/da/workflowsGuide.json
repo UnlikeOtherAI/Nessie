@@ -89,7 +89,7 @@
       "For <strong>Vælg én mulighed</strong>, navngiv to til 16 udfald, og angiv hvornår hvert skal vælges. Sæt <strong>Mindste sikkerhed (%)</strong> for at sende tvivlsomme svar til <strong>Ikke sikker</strong>. Ved 0 tages det bedste bud altid.",
       "For <strong>Ja eller nej</strong>, sæt <strong>Ja fra (%)</strong> og, hvis det hjælper, beskriv hvad der tæller som ja og som nej.",
       "For <strong>Score</strong>, beskriv <strong>Skalaen</strong> i to til ti niveauer, lavest først, og del derefter 0 til 100 op i op til otte <strong>Intervaller</strong>.",
-      "For hvert udfald, vælg <strong>Fortsæt på sin egen sti</strong> eller <strong>Stop her</strong>. Mindst ét skal fortsætte.",
+      "For hvert udfald, vælg <strong>Fortsæt på sin egen sti</strong> eller <strong>Stop her</strong>. Mindst ét skal fortsætte. Nye valgmuligheder og pointintervaller springer navne over, der allerede er i brug.",
       "Tilføj trin efter hvert udfald med dets eget <strong>+</strong>."
     ],
     "after": [

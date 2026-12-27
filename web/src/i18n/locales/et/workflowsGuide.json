@@ -89,7 +89,7 @@
       "<strong>Vali üks valik</strong> puhul nimeta kaks kuni 16 tulemust ja kirjelda, millal kumbagi valida. Sea <strong>Miinimumkindlus (%)</strong>, et kahtlased vastused saadetaks <strong>Pole kindel</strong> alla. Väärtusel 0 võetakse alati parim oletus.",
       "<strong>Jah või ei</strong> puhul sea <strong>Jah alates (%)</strong> ja kui see aitab, kirjelda, mis loetakse jaatuseks ja mis eituseks.",
       "<strong>Skoori</strong> puhul kirjelda <strong>Skaalat</strong> kahe kuni kümne tasemega, madalaim esimesena, ning jaga 0 kuni 100 kuni kaheksaks <strong>Vahemikuks</strong>.",
-      "Iga tulemuse jaoks vali <strong>Jätka oma teel</strong> või <strong>Peatu siin</strong>. Vähemalt üks peab jätkama.",
+      "Iga tulemuse jaoks vali <strong>Jätka oma teel</strong> või <strong>Peatu siin</strong>. Vähemalt üks peab jätkama. Uued valikud ja punktivahemikud jätavad juba kasutusel olevad nimed vahele.",
       "Lisa sammud iga tulemuse järele selle oma <strong>+</strong>-nupuga."
     ],
     "after": [

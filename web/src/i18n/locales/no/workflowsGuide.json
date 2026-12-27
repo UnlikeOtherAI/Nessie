@@ -89,7 +89,7 @@
       "For <strong>Velg ett alternativ</strong> gir du to til 16 utfall og sier når hvert skal velges. Sett <strong>Minimum sikkerhet (%)</strong> for å sende tvilsomme svar til <strong>Usikker</strong>. Ved 0 velges alltid det beste gjettet.",
       "For <strong>Ja eller nei</strong> setter du <strong>Ja fra (%)</strong> og, hvis det hjelper, beskriver du hva som regnes som ja og som nei.",
       "For <strong>Poengsum</strong> beskriver du <strong>Skala</strong> med to til ti nivåer, lavest først, og deler deretter 0 til 100 i opptil åtte <strong>Områder</strong>.",
-      "For hvert utfall velger du <strong>Fortsett på egen sti</strong> eller <strong>Stopp her</strong>. Minst ett må fortsette.",
+      "For hvert utfall velger du <strong>Fortsett på egen sti</strong> eller <strong>Stopp her</strong>. Minst ett må fortsette. Nye alternativer og poengintervaller hopper over navn som allerede er i bruk.",
       "Legg til steg etter hvert utfall med sin egen <strong>+</strong>."
     ],
     "after": [

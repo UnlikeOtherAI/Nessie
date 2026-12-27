@@ -89,7 +89,7 @@
       "Kohdassa <strong>Valitse yksi vaihtoehto</strong> nimeä kaksi–16 tulosta ja kerro, milloin kukin valitaan. Aseta <strong>Vähimmäisvarmuus (%)</strong>, jotta epävarmat vastaukset menevät kohtaan <strong>Ei varma</strong>. Arvolla 0 paras arvaus otetaan aina.",
       "Kohdassa <strong>Kyllä tai ei</strong> aseta <strong>Kyllä alkaen (%)</strong> ja kuvaa halutessasi, mikä lasketaan kyllä- ja mikä ei-vastaukseksi.",
       "Kohdassa <strong>Pistemäärä</strong> kuvaa <strong>Asteikko</strong> kahdesta kymmeneen tasosta, alin ensin, ja jaa 0–100 enintään kahdeksaan <strong>Välit</strong>-väliin.",
-      "Valitse jokaiselle tulokselle <strong>Jatka omaa polkuaan</strong> tai <strong>Pysähdy tähän</strong>. Ainakin yhden on jatkuttava.",
+      "Valitse jokaiselle tulokselle <strong>Jatka omaa polkuaan</strong> tai <strong>Pysähdy tähän</strong>. Ainakin yhden on jatkuttava. Uudet vaihtoehdot ja pistevälit ohittavat jo käytössä olevat nimet.",
       "Lisää vaiheet jokaisen tuloksen jälkeen omalla <strong>+</strong>-merkilläsi."
     ],
     "after": [

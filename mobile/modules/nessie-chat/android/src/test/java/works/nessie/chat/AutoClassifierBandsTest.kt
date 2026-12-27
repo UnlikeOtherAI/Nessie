@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AutoClassifierBandsTest {
+    @Test fun newNamesSkipSurvivingPresetsAndNamesTypedByTheAuthor() {
+        val kept = listOf(autoObject("label" to "Volba 4"), autoObject("label" to " Volba 3 "))
+        assertEquals("Volba 5", AutoClassifier.nextName(kept) { "Volba $it" })
+        assertEquals("範囲3", AutoClassifier.nextName(kept) { "範囲$it" })
+    }
+
     @Test fun addRangeKeepsEveryExistingStartAndHasRoomThroughEightRanges() {
         val starts = mutableListOf(0, 50)
         while (starts.size < 8) {

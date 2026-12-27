@@ -89,7 +89,7 @@
       "<strong>Bir seçenek seç</strong> için iki ila 16 sonuç adlandırın ve her birinin ne zaman seçileceğini yazın. Şüpheli yanıtları <strong>Emin değilim</strong> seçeneğine göndermek için <strong>En düşük güven (%)</strong> ayarlayın. 0 olduğunda en iyi tahmin her zaman alınır.",
       "<strong>Evet veya hayır</strong> için <strong>Evet olma oranı (%)</strong> ayarlayın ve yardımcı olacaksa neyin evet, neyin hayır sayılacağını yazın.",
       "<strong>Puan</strong> için en düşük seviyeden başlayarak iki ila on seviyeden oluşan bir <strong>Ölçek</strong> tanımlayın, ardından 0 ila 100 aralığını en fazla sekiz <strong>Aralık</strong>a bölün.",
-      "Her sonuç için <strong>Kendi yolunda devam et</strong> veya <strong>Burada dur</strong> seçin. En az biri devam etmelidir.",
+      "Her sonuç için <strong>Kendi yolunda devam et</strong> veya <strong>Burada dur</strong> seçin. En az biri devam etmelidir. Yeni seçenekler ve puan aralıkları için kullanımda olan adlar atlanır.",
       "Her sonucun kendi <strong>+</strong> düğmesiyle, her sonuçtan sonra adımlar ekleyin."
     ],
     "after": [

@@ -89,7 +89,7 @@
       "För <strong>Välj ett alternativ</strong>, ange två till 16 utfall och beskriv när var och en ska väljas. Ställ in <strong>Lägsta säkerhet (%)</strong> för att skicka tveksamma svar till <strong>Osäker</strong>. Vid 0 används alltid den bästa gissningen.",
       "För <strong>Ja eller nej</strong>, ställ in <strong>Ja från (%)</strong> och, om det hjälper, beskriv vad som räknas som ja och som nej.",
       "För <strong>Poäng</strong>, beskriv <strong>Skalan</strong> i två till tio nivåer, lägst först, och dela sedan upp 0 till 100 i upp till åtta <strong>Intervall</strong>.",
-      "För varje utfall, välj <strong>Fortsätt på sin egen väg</strong> eller <strong>Stoppa här</strong>. Minst ett måste fortsätta.",
+      "För varje utfall, välj <strong>Fortsätt på sin egen väg</strong> eller <strong>Stoppa här</strong>. Minst ett måste fortsätta. Nya alternativ och poängintervall hoppar över namn som redan används.",
       "Lägg till steg efter varje utfall med dess egna <strong>+</strong>."
     ],
     "after": [

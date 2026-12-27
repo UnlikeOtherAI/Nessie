@@ -89,7 +89,7 @@
       "Bei <strong>Eine Option wählen</strong> nennen Sie zwei bis 16 Ergebnisse und beschreiben, wann jedes gewählt wird. Setzen Sie <strong>Mindestvertrauen (%)</strong>, damit zweifelhafte Antworten an <strong>Nicht sicher</strong> gehen. Bei 0 wird immer die beste Vermutung genommen.",
       "Bei <strong>Ja oder nein</strong> setzen Sie <strong>Ja ab (%)</strong> und beschreiben, falls hilfreich, was als Ja und was als Nein gilt.",
       "Bei <strong>Bewertung</strong> beschreiben Sie die <strong>Skala</strong> mit zwei bis zehn Stufen, die niedrigste zuerst, und teilen dann 0 bis 100 in bis zu acht <strong>Bereiche</strong> auf.",
-      "Wählen Sie für jedes Ergebnis <strong>Auf eigenem Weg fortfahren</strong> oder <strong>Hier beenden</strong>. Mindestens eines muss weitergehen.",
+      "Wählen Sie für jedes Ergebnis <strong>Auf eigenem Weg fortfahren</strong> oder <strong>Hier beenden</strong>. Mindestens eines muss weitergehen. Neue Optionen und Punktebereiche überspringen bereits vergebene Namen.",
       "Fügen Sie nach jedem Ergebnis über dessen eigenes <strong>+</strong> Schritte hinzu."
     ],
     "after": [

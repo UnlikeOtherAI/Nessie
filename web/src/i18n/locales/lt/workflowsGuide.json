@@ -89,7 +89,7 @@
       "Pasirinkiniui <strong>Pasirinkti vieną variantą</strong> nurodykite nuo dviejų iki 16 rezultatų ir aprašykite, kada rinktis kiekvieną. Nustatykite <strong>Mažiausią patikimumą (%)</strong>, kad abejotini atsakymai eitų į <strong>Neaišku</strong>. Kai nustatyta 0, visada imamas geriausias spėjimas.",
       "Pasirinkiniui <strong>Taip arba ne</strong> nustatykite <strong>Taip nuo (%)</strong> ir, jei padeda, aprašykite, kas laikoma taip ir ne.",
       "Pasirinkiniui <strong>Balas</strong> aprašykite <strong>Skalę</strong> nuo dviejų iki dešimties lygių, mažiausias pirmas, tada padalinkite intervalą nuo 0 iki 100 į ne daugiau kaip aštuonis <strong>Intervalus</strong>.",
-      "Kiekvienam rezultatui pasirinkite <strong>Tęsti savo keliu</strong> arba <strong>Sustoti čia</strong>. Bent vienas turi tęstis.",
+      "Kiekvienam rezultatui pasirinkite <strong>Tęsti savo keliu</strong> arba <strong>Sustoti čia</strong>. Bent vienas turi tęstis. Naujos parinktys ir balų intervalai praleidžia jau naudojamus pavadinimus.",
       "Po kiekvieno rezultato pridėkite žingsnius su jo paties <strong>+</strong>."
     ],
     "after": [

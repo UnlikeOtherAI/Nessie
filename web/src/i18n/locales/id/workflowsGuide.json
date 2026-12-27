@@ -89,7 +89,7 @@
       "Untuk <strong>Pilih satu opsi</strong>, sebutkan dua sampai 16 hasil dan jelaskan kapan memilih masing-masing. Atur <strong>Keyakinan minimum (%)</strong> untuk mengirim jawaban yang meragukan ke <strong>Tidak yakin</strong>. Pada 0, tebakan terbaik selalu diambil.",
       "Untuk <strong>Ya atau tidak</strong>, atur <strong>Ya mulai dari (%)</strong> dan, jika membantu, jelaskan apa yang dihitung sebagai ya dan sebagai tidak.",
       "Untuk <strong>Skor</strong>, jelaskan <strong>Skala</strong> dalam dua sampai sepuluh tingkat, dari yang terendah, lalu bagi 0 sampai 100 menjadi paling banyak delapan <strong>Rentang</strong>.",
-      "Untuk setiap hasil, pilih <strong>Lanjut di jalurnya sendiri</strong> atau <strong>Berhenti di sini</strong>. Setidaknya satu harus lanjut.",
+      "Untuk setiap hasil, pilih <strong>Lanjut di jalurnya sendiri</strong> atau <strong>Berhenti di sini</strong>. Setidaknya satu harus lanjut. Opsi dan rentang skor baru melewati nama yang sudah digunakan.",
       "Tambahkan langkah setelah setiap hasil dengan <strong>+</strong> miliknya sendiri."
     ],
     "after": [

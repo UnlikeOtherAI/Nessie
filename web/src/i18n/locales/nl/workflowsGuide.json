@@ -89,7 +89,7 @@
       "Bij <strong>Eén optie kiezen</strong> noem je twee tot 16 uitkomsten en zeg je wanneer je elk kiest. Stel <strong>Minimale zekerheid (%)</strong> in om twijfelachtige antwoorden naar <strong>Niet zeker</strong> te sturen. Bij 0 wordt altijd de beste gok genomen.",
       "Bij <strong>Ja of nee</strong> stel je <strong>Ja vanaf (%)</strong> in en, als het helpt, beschrijf je wat als ja en wat als nee telt.",
       "Bij <strong>Score</strong> beschrijf je de <strong>Schaal</strong> in twee tot tien niveaus, laagste eerst, en verdeel je daarna 0 tot 100 in maximaal acht <strong>Bereiken</strong>.",
-      "Kies bij elke uitkomst <strong>Op het eigen pad doorgaan</strong> of <strong>Hier stoppen</strong>. Minstens één moet doorgaan.",
+      "Kies bij elke uitkomst <strong>Op het eigen pad doorgaan</strong> of <strong>Hier stoppen</strong>. Minstens één moet doorgaan. Nieuwe opties en scorebereiken slaan namen over die al in gebruik zijn.",
       "Voeg na elke uitkomst stappen toe met de eigen <strong>+</strong>."
     ],
     "after": [

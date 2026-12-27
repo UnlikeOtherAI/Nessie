@@ -89,7 +89,7 @@
       "Pentru <strong>Alegeți o opțiune</strong>, numiți de la două până la 16 rezultate și spuneți când se alege fiecare. Setați <strong>Încredere minimă (%)</strong> ca să trimiteți răspunsurile îndoielnice la <strong>Nu sunt sigur</strong>. La 0 se ia întotdeauna cea mai bună presupunere.",
       "Pentru <strong>Da sau nu</strong>, setați <strong>Da de la (%)</strong> și, dacă ajută, descrieți ce înseamnă da și ce înseamnă nu.",
       "Pentru <strong>Scor</strong>, descrieți <strong>Scara</strong> în două până la zece niveluri, cel mai mic primul, apoi împărțiți de la 0 la 100 în cel mult opt <strong>Intervale</strong>.",
-      "Pentru fiecare rezultat, alegeți <strong>Continuă pe calea proprie</strong> sau <strong>Oprește aici</strong>. Cel puțin unul trebuie să continue.",
+      "Pentru fiecare rezultat, alegeți <strong>Continuă pe calea proprie</strong> sau <strong>Oprește aici</strong>. Cel puțin unul trebuie să continue. Opțiunile și intervalele de punctaj noi omit numele deja folosite.",
       "Adăugați pași după fiecare rezultat, cu propriul <strong>+</strong>."
     ],
     "after": [

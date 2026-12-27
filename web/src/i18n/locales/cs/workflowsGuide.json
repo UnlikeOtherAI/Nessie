@@ -89,7 +89,7 @@
       "U <strong>Vybrat jednu možnost</strong> pojmenujte dva až 16 výsledků a napište, kdy vybrat který. Nastavte <strong>Minimální jistota (%)</strong>, aby se pochybné odpovědi poslaly do <strong>Není jisté</strong>. Při hodnotě 0 se vždy vezme nejlepší odhad.",
       "U <strong>Ano nebo ne</strong> nastavte <strong>Ano od (%)</strong> a případně popište, co se počítá jako ano a co jako ne.",
       "U <strong>Skóre</strong> popište <strong>Stupnici</strong> o dvou až deseti úrovních, nejnižší první, a pak rozdělte 0 až 100 do nejvýše osmi <strong>Rozsahů</strong>.",
-      "U každého výsledku zvolte <strong>Pokračovat vlastní cestou</strong> nebo <strong>Tady skončit</strong>. Alespoň jeden musí pokračovat.",
+      "U každého výsledku zvolte <strong>Pokračovat vlastní cestou</strong> nebo <strong>Tady skončit</strong>. Alespoň jeden musí pokračovat. Nové možnosti a bodová pásma přeskakují názvy, které už používáte.",
       "Kroky za každým výsledkem přidejte jeho vlastním <strong>+</strong>."
     ],
     "after": [

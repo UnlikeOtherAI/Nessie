@@ -89,7 +89,7 @@
       "Per <strong>Scegli un’opzione</strong>, indica da due a 16 esiti e spiega quando scegliere ciascuno. Imposta <strong>Affidabilità minima (%)</strong> per mandare le risposte dubbie a <strong>Non sicuro</strong>. Con 0 viene sempre presa la risposta più probabile.",
       "Per <strong>Sì o no</strong>, imposta <strong>Sì a partire da (%)</strong> e, se serve, descrivi cosa conta come sì e come no.",
       "Per <strong>Punteggio</strong>, descrivi la <strong>Scala</strong> in due-dieci livelli, dal più basso, poi dividi da 0 a 100 in al massimo otto <strong>Intervalli</strong>.",
-      "Per ogni esito, scegli <strong>Continua sul proprio percorso</strong> oppure <strong>Fermati qui</strong>. Almeno uno deve continuare.",
+      "Per ogni esito, scegli <strong>Continua sul proprio percorso</strong> oppure <strong>Fermati qui</strong>. Almeno uno deve continuare. Le nuove opzioni e i nuovi intervalli di punteggio saltano i nomi già in uso.",
       "Aggiungi passaggi dopo ogni esito con il suo <strong>+</strong>."
     ],
     "after": [

@@ -89,7 +89,7 @@
       "Para <strong>Escolher uma opção</strong>, indique de duas a 16 respostas e diga quando escolher cada uma. Defina a <strong>Confiança mínima (%)</strong> para enviar as respostas duvidosas para <strong>Não tenho certeza</strong>. Com 0, a melhor estimativa é sempre aceite.",
       "Para <strong>Sim ou não</strong>, defina <strong>Sim a partir de (%)</strong> e, se ajudar, descreva o que conta como sim e como não.",
       "Para <strong>Pontuação</strong>, descreva a <strong>Escala</strong> em dois a dez níveis, do mais baixo para o mais alto, e depois divida o 0 a 100 em até oito <strong>Intervalos</strong>.",
-      "Para cada resposta, escolha <strong>Continuar no seu próprio caminho</strong> ou <strong>Parar aqui</strong>. Pelo menos um tem de continuar.",
+      "Para cada resposta, escolha <strong>Continuar no seu próprio caminho</strong> ou <strong>Parar aqui</strong>. Pelo menos um tem de continuar. As novas opções e os novos intervalos de pontuação ignoram os nomes já utilizados.",
       "Acrescente passos depois de cada resposta com o seu próprio <strong>+</strong>."
     ],
     "after": [

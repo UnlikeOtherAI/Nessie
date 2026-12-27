@@ -89,7 +89,7 @@
       "Ar <strong>Izvēlēties vienu variantu</strong> nosauciet no diviem līdz 16 rezultātiem un pateiciet, kad izvēlēties katru. Iestatiet <strong>Minimālo ticamību (%)</strong>, lai šaubīgas atbildes nosūtītu uz <strong>Nav pārliecības</strong>. Ja ir 0, vienmēr tiek ņemts labākais minējums.",
       "Ar <strong>Jā vai nē</strong> iestatiet <strong>Jā no (%)</strong> un, ja tas palīdz, aprakstiet, kas skaitās jā un kas nē.",
       "Ar <strong>Vērtējumu</strong> aprakstiet <strong>Skalu</strong> ar diviem līdz desmit līmeņiem, zemākais pirmais, un tad sadaliet 0 līdz 100 līdz astoņiem <strong>Diapazoniem</strong>.",
-      "Katram rezultātam izvēlieties <strong>Turpināt pa savu ceļu</strong> vai <strong>Apturēt šeit</strong>. Vismaz vienam jāturpinās.",
+      "Katram rezultātam izvēlieties <strong>Turpināt pa savu ceļu</strong> vai <strong>Apturēt šeit</strong>. Vismaz vienam jāturpinās. Jaunām opcijām un punktu diapazoniem izlaiž jau izmantotos nosaukumus.",
       "Pēc katra rezultāta pievienojiet soļus ar tā paša <strong>+</strong>."
     ],
     "after": [

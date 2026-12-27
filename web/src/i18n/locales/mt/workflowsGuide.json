@@ -89,7 +89,7 @@
       "Għal <strong>Agħżel għażla waħda</strong>, semmi minn tnejn sa 16 riżultat u għid meta tagħżel kull wieħed. Issettja <strong>Kunfidenza minima (%)</strong> biex tibgħat it-tweġibiet dubjużi għal <strong>Mhux ċert</strong>. Fuq 0 dejjem jittieħed l-aħjar tahmin.",
       "Għal <strong>Iva jew le</strong>, issettja <strong>Iva minn (%)</strong> u, jekk jgħin, iddeskrivi x’jitqies bħala iva u bħala le.",
       "Għal <strong>Punteġġ</strong>, iddeskrivi l-<strong>Skala</strong> f’bejn tnejn u għaxar livelli, l-iktar baxx l-ewwel, imbagħad aqsam 0 sa 100 f’sa tmien <strong>Firxiet</strong>.",
-      "Għal kull riżultat, agħżel <strong>Kompli fit-triq tiegħu</strong> jew <strong>Waqqaf hawn</strong>. Irid ikun hemm mill-inqas wieħed li jkompli.",
+      "Għal kull riżultat, agħżel <strong>Kompli fit-triq tiegħu</strong> jew <strong>Waqqaf hawn</strong>. Irid ikun hemm mill-inqas wieħed li jkompli. L-għażliet u l-firxiet ta’ punteġġ ġodda jaqbżu l-ismijiet li diġà qed jintużaw.",
       "Żid passi wara kull riżultat bil-<strong>+</strong> tiegħu."
     ],
     "after": [

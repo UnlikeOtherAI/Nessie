@@ -12,6 +12,8 @@ import {
   addClassifierBand,
   buildClassifierPreset,
   classifierConfigProblems,
+  nextOutcomeId,
+  nextOutcomeName,
   pruneClassifierConnections,
   removeClassifierBand,
   switchClassifierKindPatch,
@@ -290,6 +292,17 @@ test('the inspector says what the save would refuse', () => {
     kind: 'score', instructions: 'Rate', levels: ['low', ''],
     bands: [{ id: 'a', label: 'A', from: 0 }, { id: 'b', label: 'B', from: 0 }],
   }).includes('bandOrder'))
+})
+
+test('new classifier names skip retained and custom names independently of the free path id', () => {
+  const kept = [{ id: 'option-2', label: 'Volba 4' }, { id: 'option-3', label: ' Volba 3 ' }]
+  const numbered = (index: number) => `Volba ${index}`
+  const fresh = { id: nextOutcomeId(kept.map(row => row.id), 'option'), label: nextOutcomeName(kept, numbered) }
+  assert.deepEqual(fresh, { id: 'option-1', label: 'Volba 5' })
+  assert.equal(nextOutcomeName(kept, index => `範囲${index}`), '範囲3')
+  const config = { kind: 'choice', instructions: 'Select a path', options: [...kept, fresh] }
+  assert.deepEqual(classifierConfigProblems(config), [])
+  WorkflowClassifierConfigSchema.parse(config)
 })
 
 test('editing score ranges keeps the first start fixed and all remaining paths intact', () => {
