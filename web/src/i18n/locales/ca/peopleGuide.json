@@ -189,7 +189,8 @@
       "after": [
         "Nessie marca el que val la pena revisar: algú en dos torns alhora, absent o fora del seu horari laboral, un desplaçament massa curt, poc descans, una furgoneta presa dues vegades o massa poca gent. T’avisa i mai no t’atura.",
         "Qui va planificar un torn n’és informat quan algú que hi és no pot anar-hi. Si un torn encara necessita gent, qualsevol de l’equip pot prémer <strong>Agafa aquest torn</strong>.",
-        "El que està planificat per a un projecte, un tiquet o un client també apareix a la seva pròpia pàgina, sota <strong>Planificat</strong>."
+        "El que està planificat per a un projecte, un tiquet o un client també apareix a la seva pròpia pàgina, sota <strong>Planificat</strong>.",
+        "A la vista de dia, les fletxes mouen la data d’un dia en un. Només es publiquen els esborranys d’aquell dia. Si es desa el lloc però no el torn, torneu-ho a provar amb el lloc desat seleccionat."
       ]
     },
     "calendar": {

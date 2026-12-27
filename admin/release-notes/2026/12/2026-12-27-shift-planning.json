@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Plan shifts on the web",
+  "changes": [
+    "If Nessie saves a place but the event fails to save, the place stays selected. Trying again reuses it.",
+    "When a weekly Shifts link opens in Day view on a phone, the arrows now move one day at a time and the draft count covers that day."
+  ]
+}

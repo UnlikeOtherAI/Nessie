@@ -189,7 +189,8 @@
       "after": [
         "Nessie semnalează ce merită privit: cineva are două ture deodată, este plecat sau în afara programului de lucru, o deplasare este prea scurtă, există prea puțin repaus, o dubă este rezervată de două ori sau sunt prea puțini oameni. Vă avertizează și nu vă oprește niciodată.",
         "Cel care a planificat o tură este anunțat când cineva de pe ea nu poate veni. Dacă o tură mai are nevoie de oameni, oricine din echipă poate apăsa <strong>Preluați această tură</strong>.",
-        "Ce este planificat pentru un proiect, o sarcină sau un client apare și pe pagina lui, la <strong>Planificate</strong>."
+        "Ce este planificat pentru un proiect, o sarcină sau un client apare și pe pagina lui, la <strong>Planificate</strong>.",
+        "În vizualizarea pe zile, săgețile schimbă data cu câte o zi. Se publică doar ciornele din acea zi. Dacă locul s-a salvat, dar tura nu, lăsați locul salvat selectat și încercați din nou."
       ]
     },
     "calendar": {

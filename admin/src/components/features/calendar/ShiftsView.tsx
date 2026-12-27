@@ -56,10 +56,8 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
   const userId = me?.user.id ?? null
   const openRoute = useOpenRoute()
   const words = useCalendarWords()
-  const plan = useCalendarPlan(PLAN_VIEWS, 'week', 'day')
-  const { single, now, days, todayKey } = plan
-  // An address with a week opened on a phone shows that day of it.
-  const view: PlanView = single && plan.view === 'week' ? 'day' : plan.view
+  const plan = useCalendarPlan(PLAN_VIEWS, 'week', 'day', PHONE_VIEWS)
+  const { single, now, days, todayKey, view } = plan
   const [by, setBy] = useTabParam<ShiftRowsBy>('by', SHIFT_ROWS, 'person')
   const schedule = useCalendarSchedule(teamId, plan.from, plan.to)
   // People's own calendars are asked beside the plan, never before it is drawn.
@@ -137,7 +135,7 @@ export const ShiftsView = ({ onNew }: { onNew: (start: EventStart) => void }) =>
 
   return (
     <div className="cal" data-layout={single ? 'single' : 'split'} ref={root}>
-      <CalendarDates plan={{ ...plan, view }} views={single ? PHONE_VIEWS : PLAN_VIEWS} words={words}>
+      <CalendarDates plan={plan} words={words}>
         {view === 'day' || view === 'week' ? (
           <TabBar<ShiftRowsBy> ariaLabel={t('rows.label')} items={SHIFT_ROWS.map((value) => ({ label: t(`rows.by.${value}`), value }))}
             onChange={setBy} role="radiogroup" value={by} />

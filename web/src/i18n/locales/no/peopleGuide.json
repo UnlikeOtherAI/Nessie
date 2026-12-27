@@ -189,7 +189,8 @@
       "after": [
         "Nessie merker det som er verdt å se på: noen på to vakter samtidig, borte eller utenfor arbeidstiden, en kjøring som er for kort, for lite hvile, en bil tatt to ganger, eller for få folk. Den varsler deg og stopper deg aldri.",
         "Den som planla en vakt, får beskjed når noen på den ikke kan ta den. Hvis en vakt fortsatt mangler folk, kan alle i teamet trykke på <strong>Ta denne vakten</strong>.",
-        "Det som er planlagt for et prosjekt, en ticket eller en kunde, står også på egen side, under <strong>Planlagt</strong>."
+        "Det som er planlagt for et prosjekt, en ticket eller en kunde, står også på egen side, under <strong>Planlagt</strong>.",
+        "I dagsvisningen flytter pilene datoen én dag om gangen. Bare utkastene for den dagen publiseres. Hvis stedet ble lagret, men ikke vakten, lar du det lagrede stedet være valgt og prøver igjen."
       ]
     },
     "calendar": {

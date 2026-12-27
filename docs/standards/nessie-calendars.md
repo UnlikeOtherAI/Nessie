@@ -156,7 +156,9 @@ and are never read from another. Whoever may change the Schedule calendar
 changes them; every member of the team reads them. A team keeps at most 500 of each.
 
 - **A place** keeps what somebody needs to get in: the address, and notes such
-  as a gate code or where to park.
+  as a gate code or where to park. **Keep this place for next time** saves the
+  place before the event. If the event fails to save, the editor keeps the
+  saved place selected and retries the event with its ID.
 - **A bookable** may carry seats, so a full van is noticed.
 - **Travel times are learnt.** The last journey between two places says how long
   it takes and how far it is, both ways, and fills in the next one
@@ -285,6 +287,8 @@ before the tabs, one that names `people`, `calendar`, `account`, `length`,
   first row for shifts that still need people. Work with nobody on it has a row under
   that, so no way of looking at the week leaves a shift out. A card says when, what, where, who
   confirmed and what does not work. Planned hours stand beside each person.
+  On narrow web screens a weekly Shifts link opens the named day. The arrows
+  step one day and the schedule, warnings and draft count cover that day.
   Dragging moves a card to another day or row. **Publish** is there only while
   there are drafts; **Copy** puts the week on another as drafts.
 - **Set up** (`part`): the reader's own calendar and sharing, the calendars, and

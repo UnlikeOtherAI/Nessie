@@ -189,7 +189,8 @@
       "after": [
         "Nessie marks what is worth a look: somebody on two shifts at once, away, or outside their working hours, a journey that is too short, too little rest, a van taken twice, or too few people. It warns you and never stops you.",
         "Whoever planned a shift is told when somebody on it can't do it. If a shift still needs people, anybody in the team can press <strong>Take this shift</strong>.",
-        "What is planned for a project, a ticket or a customer is also listed on its own page, under <strong>Planned</strong>."
+        "What is planned for a project, a ticket or a customer is also listed on its own page, under <strong>Planned</strong>.",
+        "In Day view, the arrows move one day at a time. Publish covers that day’s drafts. If the place saves but the shift doesn’t, try again with the saved place still selected."
       ]
     },
     "calendar": {
