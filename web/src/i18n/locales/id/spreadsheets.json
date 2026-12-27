@@ -94,7 +94,7 @@
       "steps": [
         "Tekan <strong>Ekspor</strong>.",
         "Pilih <strong>Buku kerja Excel (.xlsx) — setiap lembar</strong>, atau <strong>CSV (.csv) — satu lembar, nilai seperti yang ditampilkan</strong> dan lembarnya.",
-        "Tekan <strong>Unduh</strong>."
+        "Tekan <strong>Unduh</strong>. Jika ekspor gagal, format dan lembar tetap dipilih."
       ],
       "after": [
         "Dalam workbook Excel, baris yang disembunyikan oleh filter tetap tersembunyi. Workbook tidak mempertahankan aturan filter.",

@@ -44,7 +44,7 @@ export const KnowledgeHistoryDialog = () => {
         {(versions) => <VersionHistory
           authorLabel={(version) => formatVersionAuthor(version, resolveActor, (type) => actorKindWord(type, tCommon))}
           canRestore={selectedSpace?.canWrite === true && revision !== undefined}
-          onDownload={(version) => void downloadAuthedPath(
+          onDownload={(version) => downloadAuthedPath(
             versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)}
           onRestore={(versionId) => {
             if (revision !== undefined) restoreVersion({ pageId: page.id, versionId, revision })

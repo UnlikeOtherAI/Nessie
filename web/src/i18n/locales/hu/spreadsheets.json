@@ -94,7 +94,7 @@
       "steps": [
         "Nyomja meg az <strong>Exportálás</strong> gombot.",
         "Válassza az <strong>Excel-munkafüzet (.xlsx) — minden munkalap</strong> lehetőséget, vagy a <strong>CSV (.csv) — egy munkalap, a megjelenített értékekkel</strong> lehetőséget, és a munkalapot.",
-        "Nyomja meg a <strong>Letöltés</strong> gombot."
+        "Nyomja meg a <strong>Letöltés</strong> gombot. Ha az exportálás sikertelen, a formátum és a munkalap kijelölése megmarad."
       ],
       "after": [
         "Az Excel-munkafüzetben a szűrő által elrejtett sorok rejtve maradnak. A munkafüzet nem őrzi meg a szűrőszabályokat.",

@@ -261,7 +261,7 @@
         "Pritisnite <strong>Vrati kao novu verziju</strong> da je vratite. Trenutni tekst ostaje i u historiji, pa se ništa ne gubi."
       ],
       "after": [
-        "<strong>Imenuj ovu verziju…</strong> u meniju uređivanja dokumenta daje trenutnoj verziji naziv, pa spisak i dalje ima smisla mjesec dana kasnije. Historija datoteke vam omogućava da preuzmete bilo koju raniju verziju."
+        "<strong>Imenuj ovu verziju…</strong> u meniju uređivanja dokumenta daje trenutnoj verziji naziv, pa spisak i dalje ima smisla mjesec dana kasnije. Historija datoteke vam omogućava da preuzmete bilo koju raniju verziju. Ako preuzimanje ne uspije, pokušajte ponovo iz iste verzije."
       ]
     },
     "comments": {

@@ -4,6 +4,8 @@ import { Dialog } from '../../../shared/Dialog'
 import { Notice } from '../../../primitives/Notice'
 import { Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
+import { FormError } from '../../../shared/FormActions'
+import { useDocumentDownload } from '../useDocumentDownload'
 
 /**
  * Export. Two formats, and the one sentence a person needs before they send the
@@ -22,19 +24,24 @@ export const SpreadsheetExportDialog = ({
   /** The active sheet carries a filter, so the xlsx caveat applies. */
   filtered: boolean
   onClose: () => void
-  onExport: (input: { format: 'csv' | 'xlsx'; sheet?: number }) => void
+  onExport: (input: { format: 'csv' | 'xlsx'; sheet?: number }) => Promise<void>
   open: boolean
   sheets: { index: number; name: string }[]
 }) => {
   const { t } = useTranslation('spreadsheet')
+  const { t: common } = useTranslation('common')
+  const transfer = useDocumentDownload(onExport)
   const [format, setFormat] = useState<'csv' | 'xlsx'>('xlsx')
   const [sheet, setSheet] = useState<number>(sheets[0]?.index ?? 0)
+  const selectionMatches = transfer.target?.format === format &&
+    (format !== 'csv' || transfer.target.sheet === sheet)
 
   return (
-    <Dialog onClose={onClose} open={open} title={t('exportSpreadsheet')}>
+    <Dialog dismissDisabled={transfer.pending} onClose={onClose} open={open} title={t('exportSpreadsheet')}>
       <div className="grid gap-4 pt-3" data-testid="spreadsheet-export-dialog">
         <FormField label={t('format')}>
           <Select
+            disabled={transfer.pending}
             onChange={(event) => setFormat(event.target.value === 'csv' ? 'csv' : 'xlsx')}
             value={format}
           >
@@ -45,7 +52,7 @@ export const SpreadsheetExportDialog = ({
 
         {format === 'csv' ? (
           <FormField label={t('sheet')}>
-            <Select onChange={(event) => setSheet(Number(event.target.value))} value={String(sheet)}>
+            <Select disabled={transfer.pending} onChange={(event) => setSheet(Number(event.target.value))} value={String(sheet)}>
               {sheets.map((entry) => (
                 <option key={entry.index} value={entry.index}>{entry.name}</option>
               ))}
@@ -59,17 +66,19 @@ export const SpreadsheetExportDialog = ({
           </Notice>
         ) : null}
 
+        {selectionMatches ? <FormError>{transfer.error}</FormError> : null}
         <div className="flex justify-end gap-2">
-          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
+          <button className="admin-button admin-button-secondary" disabled={transfer.pending} onClick={onClose} type="button">
             {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"
             data-testid="spreadsheet-export-submit"
-            onClick={() => onExport(format === 'csv' ? { format, sheet } : { format })}
+            disabled={transfer.pending}
+            onClick={() => transfer.download(format === 'csv' ? { format, sheet } : { format }, { onSuccess: onClose })}
             type="button"
           >
-            {t('download')}
+            {transfer.pending ? common('attachment.downloading') : t('download')}
           </button>
         </div>
       </div>

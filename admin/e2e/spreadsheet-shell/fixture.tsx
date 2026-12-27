@@ -104,6 +104,7 @@ const snapshot = base64(new Uint8Array(await icalcResponse.arrayBuffer()))
 const options = new URLSearchParams(window.location.search)
 const canWrite = options.get('readonly') !== '1'
 let historyReads = 0
+const exportsRequested: Record<string, string>[] = []
 
 const bootstrap = {
   batches: [],
@@ -141,6 +142,18 @@ window.fetch = async (input, init) => {
   if (url.pathname === '/api/auth/me') return Response.json({ data: me })
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet`) {
     return Response.json({ data: bootstrap })
+  }
+  if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet/export`) {
+    const params = Object.fromEntries(url.searchParams)
+    exportsRequested.push(params)
+    if (options.get('download') === 'retry' && (params.format === 'xlsx'
+      || exportsRequested.filter((request) => request.format === 'csv').length === 1)) {
+      return new Response(null, { status: 503 })
+    }
+    if (params.format === 'csv' && params.sheet === '0') {
+      return new Response('Owner\r\nDana\r\n', { headers: { 'content-type': 'text/csv' } })
+    }
+    return new Response(null, { status: 404 })
   }
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet/layout`) {
     return Response.json({ data: {
@@ -185,6 +198,7 @@ declare global {
   interface Window {
     __spreadsheetShell?: {
       cellPoint: (row: number, column: number) => { x: number; y: number }
+      exportsRequested: Record<string, string>[]
       selection: () => number[]
     }
   }
@@ -196,6 +210,7 @@ const publishDriver = (session: WorkbookSession | null): void => {
     return
   }
   window.__spreadsheetShell = {
+    exportsRequested,
     cellPoint: (row, column) => {
       const container = document.querySelector('.ic-worksheet-sheet-container')
       const frame = container?.getBoundingClientRect() ?? { left: 0, top: 0 }

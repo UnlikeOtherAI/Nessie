@@ -94,7 +94,7 @@
       "steps": [
         "Nospiediet <strong>Eksportēt</strong>.",
         "Izvēlieties <strong>Excel darbgrāmata (.xlsx) — visas lapas</strong> vai <strong>CSV (.csv) — viena lapa, vērtības kā parādītas</strong>, un lapu.",
-        "Nospiediet <strong>Lejupielādēt</strong>."
+        "Nospiediet <strong>Lejupielādēt</strong>. Ja eksportēšana neizdodas, formāts un lapa paliek atlasīti."
       ],
       "after": [
         "Excel darbgrāmatā rindas, ko paslēpis filtrs, paliek paslēptas. Darbgrāmatā filtra noteikumi netiek saglabāti.",

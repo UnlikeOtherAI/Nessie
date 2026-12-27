@@ -94,7 +94,7 @@
       "steps": [
         "Paspauskite <strong>Eksportuoti</strong>.",
         "Pasirinkite <strong>„Excel“ darbaknygė (.xlsx) — visi lapai</strong> arba <strong>CSV (.csv) — vienas lapas, reikšmės kaip rodomos</strong> ir lapą.",
-        "Paspauskite <strong>Atsisiųsti</strong>."
+        "Paspauskite <strong>Atsisiųsti</strong>. Jei eksportuoti nepavyksta, formatas ir lapas lieka pasirinkti."
       ],
       "after": [
         "Excel darbaknygėje filtru paslėptos eilutės lieka paslėptos. Darbaknygėje filtro taisyklės neišsaugomos.",

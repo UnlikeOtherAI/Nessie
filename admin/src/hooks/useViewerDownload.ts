@@ -5,7 +5,7 @@ import { downloadAuthedPath, saveDownloadBlob } from '../lib/uploads'
 type DownloadError = 'attachment.downloadUnsupported' | 'attachment.downloadTooLarge' | 'attachment.downloadFailed'
 type DownloadAttempt = { source: string | Blob; error: DownloadError | null }
 
-const failure = (error: unknown): DownloadError => {
+export const downloadErrorKey = (error: unknown): DownloadError => {
   const code = error && typeof error === 'object' && 'code' in error ? error.code : null
   return code === 'unsupported' ? 'attachment.downloadUnsupported'
     : code === 'too-large' ? 'attachment.downloadTooLarge' : 'attachment.downloadFailed'
@@ -26,7 +26,7 @@ export const useViewerDownload = (source: string | Blob | null, filename: string
       : saveDownloadBlob(source, filename, sourceContext)
     void download.then(
       () => setAttempt((active) => active === started ? null : active),
-      (error: unknown) => setAttempt((active) => active === started ? { source, error: failure(error) } : active),
+      (error: unknown) => setAttempt((active) => active === started ? { source, error: downloadErrorKey(error) } : active),
     )
   }
   return { downloading, downloadError: current?.error, handleDownload }

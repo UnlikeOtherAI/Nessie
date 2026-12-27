@@ -261,7 +261,7 @@
         "Geri getirmek için <strong>Yeni sürüm olarak geri yükle</strong>’ye basın. Mevcut metin de geçmişte kalır; böylece hiçbir şey kaybolmaz."
       ],
       "after": [
-        "Bir belgenin düzenleme menüsündeki <strong>Bu sürüme ad ver…</strong>, mevcut sürüme bir ad verir; böylece liste bir ay sonra da anlamlı kalır. Bir dosyanın geçmişi, önceki herhangi bir sürümü indirmenize izin verir."
+        "Bir belgenin düzenleme menüsündeki <strong>Bu sürüme ad ver…</strong>, mevcut sürüme bir ad verir; böylece liste bir ay sonra da anlamlı kalır. Bir dosyanın geçmişi, önceki herhangi bir sürümü indirmenize izin verir. İndirme başarısız olursa aynı sürümden tekrar deneyin."
       ]
     },
     "comments": {

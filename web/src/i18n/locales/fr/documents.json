@@ -261,7 +261,7 @@
         "Appuyez sur <strong>Restaurer comme nouvelle version</strong> pour la remettre en place. Le texte actuel reste aussi dans l’historique : rien n’est perdu."
       ],
       "after": [
-        "<strong>Nommer cette version…</strong>, dans le menu de modification d’un document, donne un nom à la version actuelle, afin que la liste ait encore un sens un mois plus tard. L’historique d’un fichier permet de télécharger n’importe quelle version antérieure."
+        "<strong>Nommer cette version…</strong>, dans le menu de modification d’un document, donne un nom à la version actuelle, afin que la liste ait encore un sens un mois plus tard. L’historique d’un fichier permet de télécharger n’importe quelle version antérieure. Si le téléchargement échoue, réessayez depuis la même version."
       ]
     },
     "comments": {

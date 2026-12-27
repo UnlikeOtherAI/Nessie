@@ -261,7 +261,7 @@
         "Agħfas <strong>Erġa’ tpoġġi bħala verżjoni ġdida</strong> biex terġa’ tqiegħedha. It-test attwali jibqa’ wkoll fl-istorja, sabiex xejn ma jitlef."
       ],
       "after": [
-        "<strong>Agħti isem lil din il-verżjoni…</strong> fil-menu tal-editjar ta’ dokument jagħti isem lill-verżjoni attwali, sabiex il-lista tibqa’ tagħmel sens xahar wara. L-istorja ta’ fajl tippermettilek tniżżel kwalunkwe verżjoni preċedenti."
+        "<strong>Agħti isem lil din il-verżjoni…</strong> fil-menu tal-editjar ta’ dokument jagħti isem lill-verżjoni attwali, sabiex il-lista tibqa’ tagħmel sens xahar wara. L-istorja ta’ fajl tippermettilek tniżżel kwalunkwe verżjoni preċedenti. Jekk it-tniżżil ifalli, erġa’ pprova mill-istess verżjoni."
       ]
     },
     "comments": {

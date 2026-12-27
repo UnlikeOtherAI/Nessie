@@ -94,7 +94,7 @@
       "steps": [
         "Press <strong>Export</strong>.",
         "Choose <strong>Excel workbook (.xlsx) — every sheet</strong>, or <strong>CSV (.csv) — one sheet, values as displayed</strong> and the sheet.",
-        "Press <strong>Download</strong>."
+        "Press <strong>Download</strong>. If the export fails, your format and sheet stay selected."
       ],
       "after": [
         "In the Excel workbook, rows hidden by a filter stay hidden. The workbook does not retain the filter rules.",

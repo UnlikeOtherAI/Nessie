@@ -261,7 +261,7 @@
         "Shtypni <strong>Rikthe si version të ri</strong> për ta sjellë përsëri. Teksti aktual mbetet edhe në historik, kështu që asgjë nuk humbet."
       ],
       "after": [
-        "<strong>Emërto këtë version…</strong> nga menuja e redaktimit të një dokumenti i jep emër versionit aktual, që lista të ketë kuptim edhe një muaj më vonë. Historiku i një skedari ju lejon të shkarkoni çdo version më të hershëm."
+        "<strong>Emërto këtë version…</strong> nga menuja e redaktimit të një dokumenti i jep emër versionit aktual, që lista të ketë kuptim edhe një muaj më vonë. Historiku i një skedari ju lejon të shkarkoni çdo version më të hershëm. Nëse shkarkimi dështon, provoni sërish nga i njëjti version."
       ]
     },
     "comments": {

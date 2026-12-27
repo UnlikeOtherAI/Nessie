@@ -261,7 +261,7 @@
         "Paina <strong>Palauta uutena versiona</strong> tuodaksesi sen takaisin. Nykyinen teksti säilyy myös historiassa, joten mitään ei katoa."
       ],
       "after": [
-        "<strong>Nimeä tämä versio…</strong> dokumentin muokkausvalikossa antaa nykyiselle versiolle nimen, jotta luettelo on mielekäs kuukauden päästä. Tiedoston historiasta voit ladata minkä tahansa aiemman version."
+        "<strong>Nimeä tämä versio…</strong> dokumentin muokkausvalikossa antaa nykyiselle versiolle nimen, jotta luettelo on mielekäs kuukauden päästä. Tiedoston historiasta voit ladata minkä tahansa aiemman version. Jos lataus epäonnistuu, yritä uudelleen saman version kohdalta."
       ]
     },
     "comments": {

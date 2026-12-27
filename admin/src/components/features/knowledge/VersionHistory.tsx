@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { actorKindWord, type ResolveActor } from '../../shared/ActorName'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
+import { FormError } from '../../shared/FormActions'
 import type {
   KnowledgePageRecord,
   KnowledgeVersionRecord,
 } from '../../../facades/knowledge/hooks'
 import { buildVersionDiff, type VersionDiffOperation } from './version-history-diff'
+import { useDocumentDownload } from './useDocumentDownload'
 
 export type VersionAuthor = Pick<KnowledgeVersionRecord, 'authorId' | 'authorType'>
 
@@ -22,7 +24,7 @@ export const formatVersionAuthor = (
 type VersionHistoryProps = {
   authorLabel?: (version: VersionAuthor) => string
   canRestore: boolean
-  onDownload: (version: KnowledgeVersionRecord) => void
+  onDownload: (version: KnowledgeVersionRecord) => Promise<void> | void
   onRestore: (versionId: string) => void
   page: KnowledgePageRecord
   pending?: boolean
@@ -83,6 +85,7 @@ export const VersionHistory = ({
 }: VersionHistoryProps) => {
   const { t, i18n } = useTranslation('knowledgeContent')
   const { t: tCommon } = useTranslation('common')
+  const transfer = useDocumentDownload(onDownload)
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null)
   const selectedVersion =
     versions.find((version) => version.id === selectedVersionId) ?? versions[0] ?? null
@@ -123,10 +126,12 @@ export const VersionHistory = ({
               {page.kind === 'file' && selectedVersion.attachmentId ? (
                 <button
                   className="admin-button admin-button-secondary"
-                  onClick={() => onDownload(selectedVersion)}
+                  disabled={transfer.pending}
+                  onClick={() => transfer.download(selectedVersion)}
                   type="button"
                 >
-                  {t('downloadThisVersion')}
+                  {transfer.pending && transfer.target?.id === selectedVersion.id
+                    ? tCommon('attachment.downloading') : t('downloadThisVersion')}
                 </button>
               ) : null}
               {canRestore ? (
@@ -140,6 +145,7 @@ export const VersionHistory = ({
                 </button>
               ) : null}
             </div>
+            {transfer.target?.id === selectedVersion.id ? <FormError>{transfer.error}</FormError> : null}
           </div>
           {page.kind !== 'file' ? (
             <div className="min-h-0 overflow-auto p-4">

@@ -261,7 +261,7 @@
         "Trykk på <strong>Gjenopprett som ny versjon</strong> for å hente den tilbake. Den nåværende teksten blir også i historikken, så ingenting går tapt."
       ],
       "after": [
-        "<strong>Gi denne versjonen et navn…</strong> i et dokuments redigeringsmeny gir den nåværende versjonen et navn, slik at listen fortsatt gir mening en måned senere. En fils historikk lar deg laste ned enhver tidligere versjon."
+        "<strong>Gi denne versjonen et navn…</strong> i et dokuments redigeringsmeny gir den nåværende versjonen et navn, slik at listen fortsatt gir mening en måned senere. En fils historikk lar deg laste ned enhver tidligere versjon. Hvis nedlastingen mislykkes, kan du prøve igjen fra samme versjon."
       ]
     },
     "comments": {

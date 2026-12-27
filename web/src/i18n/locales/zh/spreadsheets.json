@@ -94,7 +94,7 @@
       "steps": [
         "按下<strong>导出</strong>。",
         "选择<strong>Excel 工作簿 (.xlsx) — 所有工作表</strong>，或<strong>CSV (.csv) — 一个工作表，按显示的值</strong>，并选择该工作表。",
-        "按下<strong>下载</strong>。"
+        "按下<strong>下载</strong>。如果导出失败，所选的格式和工作表会保留。"
       ],
       "after": [
         "在 Excel 工作簿中，被筛选器隐藏的行仍会隐藏。工作簿不会保留筛选规则。",

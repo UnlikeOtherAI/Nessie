@@ -94,7 +94,7 @@
       "steps": [
         "Pritisnite <strong>Izvozi</strong>.",
         "Izberite <strong>Delovni zvezek Excel (.xlsx) – vsi listi</strong> ali <strong>CSV (.csv) – en list, vrednosti, kot so prikazane</strong> in list.",
-        "Pritisnite <strong>Prenesi</strong>."
+        "Pritisnite <strong>Prenesi</strong>. Če izvoz ne uspe, oblika zapisa in list ostaneta izbrana."
       ],
       "after": [
         "V delovnem zvezku Excel vrstice, skrite s filtrom, ostanejo skrite. Delovni zvezek ne ohrani pravil filtra.",

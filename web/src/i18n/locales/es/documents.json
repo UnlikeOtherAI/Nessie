@@ -261,7 +261,7 @@
         "Pulsa <strong>Restaurar como nueva versión</strong> para recuperarla. El texto actual también permanece en el historial, así que no se pierde nada."
       ],
       "after": [
-        "<strong>Nombrar esta versión…</strong>, en el menú de edición de un documento, pone un nombre a la versión actual, para que la lista siga teniendo sentido un mes después. El historial de un archivo te permite descargar cualquier versión anterior."
+        "<strong>Nombrar esta versión…</strong>, en el menú de edición de un documento, pone un nombre a la versión actual, para que la lista siga teniendo sentido un mes después. El historial de un archivo te permite descargar cualquier versión anterior. Si falla la descarga, vuelve a intentarlo desde la misma versión."
       ]
     },
     "comments": {

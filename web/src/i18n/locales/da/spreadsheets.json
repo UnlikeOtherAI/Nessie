@@ -94,7 +94,7 @@
       "steps": [
         "Tryk på <strong>Eksportér</strong>.",
         "Vælg <strong>Excel-arbejdsbog (.xlsx) — alle ark</strong>, eller <strong>CSV (.csv) — ét ark, værdier som vist</strong>, og arket.",
-        "Tryk på <strong>Download</strong>."
+        "Tryk på <strong>Download</strong>. Hvis eksporten mislykkes, er formatet og arket stadig valgt."
       ],
       "after": [
         "I Excel-projektmappen forbliver rækker, der er skjult af et filter, skjulte. Projektmappen gemmer ikke filterreglerne.",

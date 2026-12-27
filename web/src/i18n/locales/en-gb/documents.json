@@ -261,7 +261,7 @@
         "Press <strong>Restore as new version</strong> to bring it back. The current text stays in the history too, so nothing is lost."
       ],
       "after": [
-        "<strong>Name this version…</strong> in a document’s editing menu gives the current version a name, so the list still makes sense a month later. A file’s history lets you download any earlier version."
+        "<strong>Name this version…</strong> in a document’s editing menu gives the current version a name, so the list still makes sense a month later. A file’s history lets you download any earlier version. If the download fails, try again from the same version."
       ]
     },
     "comments": {

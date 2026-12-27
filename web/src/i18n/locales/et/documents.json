@@ -261,7 +261,7 @@
         "Vajuta <strong>Taasta uue versioonina</strong>, et see tagasi tuua. Praegune tekst jääb ka ajalukku, nii et midagi ei kao."
       ],
       "after": [
-        "<strong>Nimeta see versioon…</strong> dokumendi muutmise menüüs annab praegusele versioonile nime, et loend oleks ka kuu aja pärast arusaadav. Faili ajaloost saad alla laadida mis tahes varasema versiooni."
+        "<strong>Nimeta see versioon…</strong> dokumendi muutmise menüüs annab praegusele versioonile nime, et loend oleks ka kuu aja pärast arusaadav. Faili ajaloost saad alla laadida mis tahes varasema versiooni. Kui allalaadimine nurjub, proovi sama versiooni juures uuesti."
       ]
     },
     "comments": {

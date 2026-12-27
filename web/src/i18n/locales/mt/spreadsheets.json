@@ -94,7 +94,7 @@
       "steps": [
         "Agħfas <strong>Esporta</strong>.",
         "Agħżel <strong>Excel workbook (.xlsx) — kull sheet</strong>, jew <strong>CSV (.csv) — sheet wieħed, il-valuri kif jidhru</strong> u s-sheet.",
-        "Agħfas <strong>Niżżel</strong>."
+        "Agħfas <strong>Niżżel</strong>. Jekk l-esportazzjoni tfalli, il-format u l-folja jibqgħu magħżula."
       ],
       "after": [
         "Fil-workbook Excel, ringieli moħbija minn filtru jibqgħu moħbija. Il-workbook ma jżommx ir-regoli tal-filtru.",

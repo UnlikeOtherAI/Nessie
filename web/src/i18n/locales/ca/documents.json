@@ -261,7 +261,7 @@
         "Prem <strong>Restaura com a versió nova</strong> per recuperar-la. El text actual també es manté a l'historial, de manera que no es perd res."
       ],
       "after": [
-        "<strong>Posa un nom a aquesta versió…</strong> al menú d'edició d'un document dóna un nom a la versió actual, perquè la llista tingui sentit un mes més tard. L'historial d'un fitxer et permet descarregar qualsevol versió anterior."
+        "<strong>Posa un nom a aquesta versió…</strong> al menú d'edició d'un document dóna un nom a la versió actual, perquè la llista tingui sentit un mes més tard. L'historial d'un fitxer et permet descarregar qualsevol versió anterior. Si falla la baixada, torna-ho a provar des de la mateixa versió."
       ]
     },
     "comments": {

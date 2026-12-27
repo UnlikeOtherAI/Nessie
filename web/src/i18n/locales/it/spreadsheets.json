@@ -94,7 +94,7 @@
       "steps": [
         "Premi <strong>Esporta</strong>.",
         "Scegli <strong>Cartella di lavoro Excel (.xlsx) — tutti i fogli</strong>, oppure <strong>CSV (.csv) — un foglio, valori come visualizzati</strong>, e il foglio.",
-        "Premi <strong>Scarica</strong>."
+        "Premi <strong>Scarica</strong>. Se l’esportazione non riesce, il formato e il foglio rimangono selezionati."
       ],
       "after": [
         "Nel libro Excel, le righe nascoste da un filtro restano nascoste. Il libro non conserva le regole del filtro.",

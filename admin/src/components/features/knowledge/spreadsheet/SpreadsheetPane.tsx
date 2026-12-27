@@ -185,10 +185,6 @@ export const SpreadsheetPane = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const download = (path: string, filename: string): void => {
-    void downloadAuthedPath(path, filename, token)
-  }
-
   const onAction = (id: SpreadsheetActionId): void => {
     switch (id) {
       case 'filter':
@@ -373,13 +369,12 @@ export const SpreadsheetPane = ({
         <SpreadsheetExportDialog
           filtered={filters.filtered}
           onClose={() => setOpen(null)}
-          onExport={({ format, sheet: only }) => {
-            download(
+          onExport={({ format, sheet: only }) =>
+            downloadAuthedPath(
               spreadsheetExportPath(page.id, format, only === undefined ? {} : { sheet: only }),
               `${page.title}.${format}`,
-            )
-            setOpen(null)
-          }}
+              token,
+            )}
           open
           sheets={sheets}
         />
@@ -405,9 +400,10 @@ export const SpreadsheetPane = ({
               {(versions) => <SpreadsheetHistoryPanel
                 canRestore={canEdit}
                 onDownload={(versionId) =>
-                  download(
+                  downloadAuthedPath(
                     spreadsheetExportPath(page.id, 'xlsx', { versionId }),
                     `${page.title}.xlsx`,
+                    token,
                   )}
                 onRestore={(versionId) =>
                   restoreVersion.mutate(
