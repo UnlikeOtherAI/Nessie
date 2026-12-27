@@ -1,6 +1,6 @@
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import {
-  KnowledgePageSummarySchema, TaskSetCreateSchema, TaskSetItemInputSchema, TaskSetUpdateSchema,
+  KnowledgePageSummarySchema, TaskSetCreateSchema, TaskSetItemInputSchema, TaskSetItemUpdateSchema, TaskSetUpdateSchema,
   type TaskSetItemRecord, type TaskSetProcessorOption, type TaskSetRecord,
 } from '@nessie/schemas'
 
@@ -49,6 +49,8 @@ let paused = false
 let capacity = 1
 let denyResume = false
 let uncertain = false
+let firstItemSave = new URLSearchParams(location.search).get('save')
+let releaseItem: (() => void) | undefined
 const calls: Array<{ method: string; path: string; body?: unknown }> = []
 
 const file = KnowledgePageSummarySchema.parse({
@@ -157,8 +159,13 @@ export const client = {
   patch: async (path: string, body: unknown) => {
     calls.push({ method: 'PATCH', path, body: clone(body) })
     if (path.includes('/items/')) {
+      const update = TaskSetItemUpdateSchema.parse(body)
+      const mode = firstItemSave
+      firstItemSave = null
+      if (mode === 'retry') throw new ApiClientError('Failed to save this item.', 'UNAVAILABLE', 503)
+      if (mode === 'hold') await new Promise<void>(resolve => { releaseItem = resolve })
       const item = items.find((candidate) => path.endsWith(candidate.id))!
-      Object.assign(item, body)
+      Object.assign(item, update)
       return clone(item)
     }
     Object.assign(set, TaskSetUpdateSchema.parse(body))
@@ -169,6 +176,7 @@ export const client = {
 /** Test-only worker events. This fixture proves UI and request wiring, not execution. */
 Object.assign(window, { taskSetFixture: {
   calls, snapshot: () => clone({ set, items }),
+  releaseItem: () => releaseItem?.(),
   event: (name: string) => {
     if (name === 'denied') denyResume = true
     if (name === 'uncertain') uncertain = true

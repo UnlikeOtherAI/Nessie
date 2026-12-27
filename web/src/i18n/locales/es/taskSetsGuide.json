@@ -32,7 +32,7 @@
       "Elige <strong>Crear trabajo por lotes</strong>. Se guarda como <strong>Borrador</strong>; no se ejecuta nada hasta que lo inicies."
     ],
     "after": [
-      "Mientras un trabajo por lotes no esté terminado, abre <strong>Editar trabajo por lotes</strong> en su página para cambiarlo. Los cambios se guardan a medida que los haces. No puedes editar mientras un elemento se está ejecutando, y el archivo de entrada queda fijado una vez que el trabajo tiene elementos."
+      "Mientras un trabajo por lotes no esté terminado, abre <strong>Editar trabajo por lotes</strong> en su página para cambiarlo. Los cambios se guardan a medida que los haces. No puedes editar mientras un elemento se está ejecutando, y el archivo de entrada queda fijado una vez que el trabajo tiene elementos. Si falta un campo obligatorio o el JSON no es válido, los cambios pendientes se guardan cuando corriges el error."
     ]
   },
   "processor": {

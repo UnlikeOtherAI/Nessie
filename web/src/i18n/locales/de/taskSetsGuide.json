@@ -32,7 +32,7 @@
       "Wählen Sie <strong>Stapelauftrag erstellen</strong>. Er wird als <strong>Entwurf</strong> gespeichert; nichts läuft, bis Sie ihn starten."
     ],
     "after": [
-      "Solange ein Stapelauftrag nicht fertig ist, öffnen Sie auf seiner Seite <strong>Stapelauftrag bearbeiten</strong>, um ihn zu ändern. Änderungen werden beim Machen gespeichert. Bearbeiten ist nicht möglich, während ein Punkt läuft, und die Eingabedatei ist festgelegt, sobald der Auftrag Punkte hat."
+      "Solange ein Stapelauftrag nicht fertig ist, öffnen Sie auf seiner Seite <strong>Stapelauftrag bearbeiten</strong>, um ihn zu ändern. Änderungen werden beim Machen gespeichert. Bearbeiten ist nicht möglich, während ein Punkt läuft, und die Eingabedatei ist festgelegt, sobald der Auftrag Punkte hat. Wenn ein Pflichtfeld leer oder das JSON ungültig ist, werden ausstehende Änderungen erst nach der Korrektur gespeichert."
     ]
   },
   "processor": {

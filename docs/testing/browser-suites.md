@@ -161,6 +161,11 @@ They run locally on request, never in GitHub Actions; the rules are in
   `e2e/screenshots/newsletter-signup/`; `NEWSLETTER_SHOTS_DIR` moves them.
   The design is in
   [`docs/plans/2026-10-16-newsletter-signup-forms.md`](../plans/2026-10-16-newsletter-signup-forms.md).
+- **Batch job editing** uses `pnpm --filter @nessie/admin test:e2e:task-sets`.
+  On desktop and phone, check that clearing the name, clearing instructions or
+  leaving incomplete JSON never flushes an earlier edit. A held response and a
+  failed save exercise cancellation of queued changes and retry. Check the
+  corrected item sends both fields and that an untouched scalar stays intact.
 - **Workflow classifier browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:workflow-classifier` manually. It drives
   the real workflow designer over a stubbed API — the three answer types, a

@@ -32,7 +32,7 @@
       "Choose <strong>Create batch job</strong>. It is saved as a <strong>Draft</strong>; nothing runs until you start it."
     ],
     "after": [
-      "While a batch job is unfinished, open <strong>Edit batch job</strong> on its page to change it. Changes save as you make them. You cannot edit while an item is running, and the input file is fixed once the job has items."
+      "While a batch job is unfinished, open <strong>Edit batch job</strong> on its page to change it. Changes save as you make them. You cannot edit while an item is running, and the input file is fixed once the job has items. If a required field is empty or the JSON is invalid, pending changes save once you fix the error."
     ]
   },
   "processor": {

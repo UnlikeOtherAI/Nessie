@@ -32,7 +32,7 @@
       "Choisissez <strong>Créer un traitement par lots</strong>. Il est enregistré comme <strong>Brouillon</strong> ; rien ne s’exécute tant que vous ne le lancez pas."
     ],
     "after": [
-      "Tant qu’un traitement par lots n’est pas terminé, ouvrez <strong>Modifier le traitement par lots</strong> sur sa page pour le changer. Les modifications s’enregistrent au fur et à mesure. Vous ne pouvez pas modifier pendant qu’un élément s’exécute, et le fichier d’entrée est figé dès que le traitement contient des éléments."
+      "Tant qu’un traitement par lots n’est pas terminé, ouvrez <strong>Modifier le traitement par lots</strong> sur sa page pour le changer. Les modifications s’enregistrent au fur et à mesure. Vous ne pouvez pas modifier pendant qu’un élément s’exécute, et le fichier d’entrée est figé dès que le traitement contient des éléments. Si un champ obligatoire est vide ou si le JSON est invalide, les modifications en attente sont enregistrées une fois l’erreur corrigée."
     ]
   },
   "processor": {

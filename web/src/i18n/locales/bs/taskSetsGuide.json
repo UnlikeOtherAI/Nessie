@@ -32,7 +32,7 @@
       "Izaberite <strong>Kreiraj serijski posao</strong>. Sačuva se kao <strong>Nacrt</strong>; ništa se ne pokreće dok ga ne pokrenete."
     ],
     "after": [
-      "Dok serijski posao nije završen, otvorite <strong>Uredi serijski posao</strong> na njegovoj stranici da ga promijenite. Izmjene se čuvaju čim ih napravite. Ne možete uređivati dok je stavka u toku, a ulazna datoteka je fiksirana kad posao dobije stavke."
+      "Dok serijski posao nije završen, otvorite <strong>Uredi serijski posao</strong> na njegovoj stranici da ga promijenite. Izmjene se čuvaju čim ih napravite. Ne možete uređivati dok je stavka u toku, a ulazna datoteka je fiksirana kad posao dobije stavke. Ako je obavezno polje prazno ili JSON nije ispravan, izmjene na čekanju se spremaju tek nakon ispravke."
     ]
   },
   "processor": {

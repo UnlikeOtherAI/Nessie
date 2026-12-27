@@ -32,7 +32,7 @@
       "Valitse <strong>Luo eräajo</strong>. Se tallennetaan <strong>Luonnoksena</strong>; mitään ei aja, ennen kuin käynnistät sen."
     ],
     "after": [
-      "Kun eräajo on kesken, avaa sen sivulta <strong>Muokkaa eräajoa</strong> ja muuta sitä. Muutokset tallentuvat heti, kun teet ne. Et voi muokata, kun kohde on käynnissä, ja syötetiedosto on lukittu, kun eräajossa on kohteita."
+      "Kun eräajo on kesken, avaa sen sivulta <strong>Muokkaa eräajoa</strong> ja muuta sitä. Muutokset tallentuvat heti, kun teet ne. Et voi muokata, kun kohde on käynnissä, ja syötetiedosto on lukittu, kun eräajossa on kohteita. Jos pakollinen kenttä on tyhjä tai JSON on virheellinen, odottavat muutokset tallentuvat vasta, kun korjaat virheen."
     ]
   },
   "processor": {

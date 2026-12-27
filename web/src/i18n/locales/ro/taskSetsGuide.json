@@ -32,7 +32,7 @@
       "Alegeți <strong>Creați sarcina în lot</strong>. Se salvează ca <strong>Ciornă</strong>; nimic nu rulează până nu o porniți."
     ],
     "after": [
-      "Cât timp o sarcină în lot nu este terminată, deschideți <strong>Editați sarcina în lot</strong> pe pagina ei ca s-o modificați. Modificările se salvează pe măsură ce le faceți. Nu puteți edita cât timp un element rulează, iar fișierul de intrare este fixat odată ce sarcina are elemente."
+      "Cât timp o sarcină în lot nu este terminată, deschideți <strong>Editați sarcina în lot</strong> pe pagina ei ca s-o modificați. Modificările se salvează pe măsură ce le faceți. Nu puteți edita cât timp un element rulează, iar fișierul de intrare este fixat odată ce sarcina are elemente. Dacă un câmp obligatoriu este gol sau datele JSON nu sunt valide, modificările în așteptare se salvează după ce corectezi eroarea."
     ]
   },
   "processor": {

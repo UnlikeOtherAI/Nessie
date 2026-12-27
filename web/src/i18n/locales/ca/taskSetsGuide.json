@@ -32,7 +32,7 @@
       "Tria <strong>Crea la tasca per lots</strong>. Es desa com a <strong>Esborrany</strong>; no s'executa res fins que la iniciïs."
     ],
     "after": [
-      "Mentre una tasca per lots no estigui acabada, obre <strong>Edita la tasca per lots</strong> a la seva pàgina per canviar-la. Els canvis es desen a mesura que els fas. No pots editar mentre un element s'està executant, i el fitxer d'entrada queda fix quan la tasca ja té elements."
+      "Mentre una tasca per lots no estigui acabada, obre <strong>Edita la tasca per lots</strong> a la seva pàgina per canviar-la. Els canvis es desen a mesura que els fas. No pots editar mentre un element s'està executant, i el fitxer d'entrada queda fix quan la tasca ja té elements. Si falta un camp obligatori o el JSON no és vàlid, els canvis pendents es desen quan corregeixes l’error."
     ]
   },
   "processor": {
