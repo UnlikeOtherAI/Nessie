@@ -352,6 +352,7 @@ try {
   assert.equal(await page.getByLabel('Run credit cap (optional)', { exact: true }).count(), 0)
   await restoredEditor.press('Enter')
   await page.waitForFunction(() => window.__composerRecoveryFixture.readState().messageRequests.length === 1)
+  assert.equal(await removeTaylor.isDisabled(), true, 'the address is locked while sending')
   await page.getByRole('button', { name: 'Back to Channels' }).click()
   await page.getByRole('heading', { name: 'Channels' }).waitFor()
   await page.evaluate(() => window.__composerRecoveryFixture.resolvePendingMessage())
@@ -364,6 +365,8 @@ try {
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
   assert.equal(await page.getByRole('alert').count(), 1,
     'a restored new-message attempt has one truthful recovery notice')
+  assert.equal(await removeTaylor.isDisabled(), true, 'a reopened retry keeps the original recipient')
+  assert.equal(await recipient.isDisabled(), true, 'another recipient cannot be added to an unresolved send')
   await page.screenshot({ path: join(screenshots, 'new-chat-unresolved-phone.png'), fullPage: true })
   const newFirst = (await fixtureState()).messageRequests[0]
   assert.ok(newFirst?.body.clientMessageId)

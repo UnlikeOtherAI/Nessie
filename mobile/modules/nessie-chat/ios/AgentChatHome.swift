@@ -396,7 +396,8 @@ struct AgentChatHome: View {
       } else {
         ChatComposerView(
           api: api, channel: channel, thread: "", root: nil, agents: agents, mentions: mentions,
-          navigate: navigate, refresh: { _ in }, openThread: { try await startThread() }, openedThread: { open($0) })
+          navigate: navigate, refresh: { _ in }, openThread: { (channel.id, try await startThread()) },
+          openedThread: { _, threadID in open(threadID) })
       }
     }
     .background { palette.surface.ignoresSafeArea(edges: .bottom) }

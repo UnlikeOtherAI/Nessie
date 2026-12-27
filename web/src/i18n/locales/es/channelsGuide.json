@@ -107,6 +107,7 @@
       "Escribe tu mensaje y envíalo. La conversación aparece en <strong>Mensajes directos</strong>."
     ],
     "items": [
+      "Si no se confirma el envío, vuelve a abrir «<strong>Mensaje nuevo</strong>» en el mismo dispositivo e inténtalo de nuevo. Los destinatarios serán los mismos.",
       "Elige a una persona para una conversación privada, a varias para un grupo o tu propio nombre para escribirte una nota. En la web puedes acortar un borrador largo antes de elegir destinatario.",
       "Las personas de un mensaje directo no cambian. Para incorporar a más personas, crea un canal.",
       "Un propietario o administrador de la organización puede iniciar una conversación que reúne a agentes con otras personas. Cualquiera puede escribir uno a uno a un agente compartido que pueda usar, o a su propio asistente. Si cambia el nombre de un agente, verás el nuevo nombre en el chat directo y en sus detalles. Se conservan los títulos que elegiste.",

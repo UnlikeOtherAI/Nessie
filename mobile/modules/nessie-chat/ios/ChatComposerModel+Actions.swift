@@ -155,13 +155,17 @@ extension ChatComposerModel {
 
   /// Posts the text as a file instead, with a one-line message naming it. The draft's own words stay until it lands.
   func sendAsFile(_ text: String, _ context: ChatComposerContext) async {
-    guard let original = visit.id, !busy else { return }
+    guard let original = visit.id, !busy, !draft.attachmentBusy else { return }
     if let found = ChatSecretScan.detect(text).first {
       await hold(found, turn: Turn(content: text, agentIDs: [], goal: false), context, asFile: true)
       return
     }
     working = true
-    defer { working = false }
+    draft.busyFiles += 1
+    defer {
+      working = false
+      draft.busyFiles -= 1
+    }
     do {
       let file = try await api.upload(Data(text.utf8), name: "pasted-text.txt", mime: "text/plain")
       guard visit.accepts(original, hasAttempt: draft.attempt != nil) else {

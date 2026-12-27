@@ -37,6 +37,13 @@ struct ChatDraftScope: Equatable {
   var attachmentBusy: Bool { busyFiles > 0 }
   var hasContent: Bool { !text.isEmpty || !attachments.isEmpty || attempt != nil }
   var locked: Bool { attempt != nil }
+  private(set) var address = ChatMessageAddress()
+
+  func changeAddress(_ change: (inout ChatMessageAddress) -> Void) {
+    guard !locked, !sending, !attachmentBusy else { return }
+    change(&address)
+    changed()
+  }
 
   @ObservationIgnored private var persist: ((ChatStoredDraft) -> Bool)?
   @ObservationIgnored private var pending: DispatchWorkItem?
@@ -44,7 +51,7 @@ struct ChatDraftScope: Equatable {
 
   var stored: ChatStoredDraft {
     ChatStoredDraft(text: text, alsoSend: alsoSend, attachments: attachments, agents: agents, people: people,
-      attempt: attempt, conversationKey: conversationKey)
+      attempt: attempt, conversationKey: conversationKey, address: address.count == 0 ? nil : address)
   }
 
   /// Attaches the draft to its file and fills it with what that file holds.
@@ -58,6 +65,7 @@ struct ChatDraftScope: Equatable {
       people = saved.people
       attempt = saved.attempt
       conversationKey = saved.conversationKey
+      address = saved.address ?? ChatMessageAddress()
     }
     restoring = false
     persist = { store.write(destination, $0) }
@@ -101,6 +109,7 @@ struct ChatDraftScope: Equatable {
     people.removeAll()
     attempt = nil
     conversationKey = nil
+    address = ChatMessageAddress()
     restoring = false
     flush()
   }

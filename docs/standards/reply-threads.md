@@ -34,6 +34,8 @@ The Threads inbox checks the room and conversation together before offering repl
 
 ## Container threads as conversations
 
+- **New message:** The first message keeps its selected people and agents with the draft. The address is locked while the room resolves, during posting and on an unconfirmed retry. Reopening on the same device restores the address. Native apps save both the resolved room and thread before posting. If a single agent's conversation cannot be started, they keep the draft instead of posting in General. A reply to a dismissed iOS sheet cannot reopen it.
+
 - **Threads inbox on the web:** A send or a live activity event refreshes the current page without first removing its cards. A card that stays on the page keeps its editor while the request runs. A failed page offers Retry. Changing Unread only clears the cursor trail and retains the page size and device preference. When a successful unread refresh leaves a later page empty with no next cursor, return to the first page with the same filter and size.
 
 - **Inbox SQL & recheck:** Threads inbox pages followed activity in SQL, hydrating page bodies only. Private-msg admission binds preflight disclosure scopes/sources/agent/channel; hydration rechecks room + disclosure under admitted human authority (lost access retries once; drift → HTTP `409`). Channels inbox requests Threads total only (same admission/retry, skips counts/bodies/authors; room previews + counts in 1 SQL query; workspace threads in agent DM excluded).

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Keep the recipients with your direct message",
+  "changes": [
+    "New message keeps the selected people and agents with your draft. They stay visible when you reopen the app and can’t change while you send or retry.",
+    "If an agent conversation fails to open, your message stays in the draft."
+  ]
+}

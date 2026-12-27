@@ -1,9 +1,5 @@
+import NessieUI
 import SwiftUI
-
-/// Box shared across the async `openThread` and synchronous `openedThread` callbacks on a first send.
-private final class CreatedConversationTarget {
-  var channelID = ""
-}
 
 /// Full native `New message` (`/channels/new`) screen: multi-recipient picker for people and
 /// addressable agents plus the shared inline `ChatComposerView` so the first message creates the DM.
@@ -16,14 +12,20 @@ private final class CreatedConversationTarget {
   @State private var me: ChatValue = .null
   @State private var people: [ChatValue] = []
   @State private var agents: [ChatValue] = []
-  @State private var selectedPeople: Set<String> = []
-  @State private var selectedAgents: Set<String> = []
   @State private var query = ""
   @State private var loaded = false
   @State private var busy = false
   @State private var problem: String?
-  @State private var createdTarget = CreatedConversationTarget()
-  @State private var composeChannelID = "compose:" + UUID().uuidString
+  @State private var visit = UUID()
+
+  private let composeChannelID = "compose:new"
+  private var draft: ChatComposerDraft { api.drafts.composer(channel: composeChannelID) }
+  private var selectedPeople: Set<String> { Set(draft.address.people.keys) }
+  private var selectedAgents: Set<String> { Set(draft.address.agents.keys) }
+  private var addressLocked: Bool { busy || draft.locked || draft.sending || draft.attachmentBusy }
+  private var addressReady: Bool {
+    loaded && hasRecipients && chosenPeople.count + chosenAgents.count == draft.address.count
+  }
 
   private var isOrgAdmin: Bool {
     me["user"]["roleIds"].items.contains { ["owner", "admin"].contains($0.text) }
@@ -102,25 +104,20 @@ private final class CreatedConversationTarget {
   }
 
   private func togglePerson(_ person: ChatValue) {
-    if selectedPeople.contains(person.id) {
-      selectedPeople.remove(person.id)
-      return
+    let exclusive = selectedExclusiveAgent != nil
+    draft.changeAddress { address in
+      if address.people.removeValue(forKey: person.id) != nil { return }
+      if exclusive { address.agents.removeAll() }
+      address.people[person.id] = person.label
     }
-    // Exclusive assistants/private agents only support 1:1 conversations.
-    if selectedExclusiveAgent != nil { selectedAgents.removeAll() }
-    selectedPeople.insert(person.id)
   }
 
   private func toggleAgent(_ agent: ChatValue) {
-    if selectedAgents.contains(agent.id) {
-      selectedAgents.remove(agent.id)
-      return
-    }
-    if isExclusive(agent) || selectedExclusiveAgent != nil {
-      selectedPeople.removeAll()
-      selectedAgents = [agent.id]
-    } else {
-      selectedAgents.insert(agent.id)
+    let exclusive = isExclusive(agent) || selectedExclusiveAgent != nil
+    draft.changeAddress { address in
+      if address.agents.removeValue(forKey: agent.id) != nil { return }
+      if exclusive { address = ChatMessageAddress() }
+      address.agents[agent.id] = agentName(agent)
     }
   }
 
@@ -141,48 +138,61 @@ private final class CreatedConversationTarget {
     } catch {}
   }
 
-  private func resolveConversation(creatingThreadForSingleAgent: Bool) async throws -> (channelID: String, threadID: String) {
-    let room = try await api.get(
-      "/api/v1/messaging/channels/conversations", "POST",
-      ["agentIds": Array(selectedAgents), "userIds": Array(selectedPeople)])
+  private func resolveConversation(
+    _ address: ChatMessageAddress, visitID: UUID, creatingThreadForSingleAgent: Bool
+  ) async throws -> (channelID: String, threadID: String) {
+    guard visit == visitID, address == draft.address else { throw CancellationError() }
+    let room = try await api.get("/api/v1/messaging/channels/conversations", "POST", address.body)
+    guard visit == visitID else { throw CancellationError() }
     guard UUID(uuidString: room.id) != nil else {
       throw ChatFailure(message: L("Could not start a conversation. Please try again."))
     }
-    if creatingThreadForSingleAgent, selectedPeople.isEmpty, selectedAgents.count == 1,
-      let agentID = selectedAgents.first
-    {
-      if let conv = try? await api.get("/api/v1/agents/" + agentID + "/conversations", "POST", ["channelId": room.id]),
-        UUID(uuidString: conv["conversation"].id) != nil
-      {
-        return (room.id, conv["conversation"].id)
+    if creatingThreadForSingleAgent, address.count == 1, let agentID = address.agents.keys.first {
+      let conv = try await api.get("/api/v1/agents/" + agentID + "/conversations", "POST", ["channelId": room.id])
+      guard visit == visitID else { throw CancellationError() }
+      guard UUID(uuidString: conv["conversation"].id) != nil else {
+        throw ChatFailure(message: L("Could not start a conversation. Please try again."))
       }
+      return (room.id, conv["conversation"].id)
+    }
+    if creatingThreadForSingleAgent && UUID(uuidString: room["defaultThreadId"].text) == nil {
+      throw ChatFailure(message: L("Could not start a conversation. Please try again."))
     }
     return (room.id, room["defaultThreadId"].text)
   }
 
   @MainActor private func openConversationOnly() {
-    guard !busy, hasRecipients else { return }
+    guard !addressLocked, addressReady else { return }
+    let address = draft.address
+    let visitID = visit
     busy = true
     problem = nil
     Task {
       defer { busy = false }
       do {
-        let (channelID, _) = try await resolveConversation(creatingThreadForSingleAgent: false)
+        let (channelID, _) = try await resolveConversation(
+          address, visitID: visitID, creatingThreadForSingleAgent: false)
+        guard visit == visitID else { return }
         open("/channels/" + channelID)
       } catch {
+        guard visit == visitID else { return }
         problem = error.localizedDescription
       }
     }
   }
 
   var body: some View {
+    let address = draft.address
+    let visitID = visit
     NavigationStack {
       VStack(spacing: 0) {
-        recipientHeader
+        recipientHeader.disabled(addressLocked)
         Divider().overlay(palette.divider)
         List {
           if let problem {
             Text(problem).font(.footnote).foregroundStyle(palette.danger).listRowBackground(palette.surface)
+          } else if loaded && hasRecipients && !addressReady && !addressLocked {
+            NessieNotice(L("Conversation unavailable"), tone: .danger)
           }
           if !loaded {
             ProgressView().tint(palette.link).frame(maxWidth: .infinity).listRowBackground(palette.surface)
@@ -215,8 +225,9 @@ private final class CreatedConversationTarget {
         .scrollContentBackground(.hidden)
         .background(palette.surface)
         .listRowSeparatorTint(palette.divider)
+        .disabled(addressLocked)
 
-        if hasRecipients {
+        if addressReady || draft.locked || draft.sending {
           Divider().overlay(palette.divider)
           ChatComposerView(
             api: api,
@@ -228,26 +239,14 @@ private final class CreatedConversationTarget {
             navigate: open,
             refresh: { _ in },
             openThread: {
-              let resolved = try await resolveConversation(creatingThreadForSingleAgent: true)
-              createdTarget.channelID = resolved.channelID
-              return resolved.threadID
+              try await resolveConversation(address, visitID: visitID, creatingThreadForSingleAgent: true)
             },
-            openedThread: { threadID in
-              if !createdTarget.channelID.isEmpty, UUID(uuidString: threadID) != nil {
-                open("/channels/" + createdTarget.channelID + "/threads/" + threadID)
-              } else {
-                Task {
-                  if let conv = try? await api.get("/api/v1/agents/threads/" + threadID + "/conversation"),
-                    !conv["channel"]["id"].text.isEmpty
-                  {
-                    open("/channels/" + conv["channel"]["id"].text + "/threads/" + threadID)
-                  } else {
-                    openConversationOnly()
-                  }
-                }
-              }
+            openedThread: { channelID, threadID in
+              guard visit == visitID else { return }
+              open("/channels/" + channelID + "/threads/" + threadID)
             }
           )
+          .disabled(busy)
           .background { palette.surface.ignoresSafeArea(edges: .bottom) }
         }
       }
@@ -258,12 +257,21 @@ private final class CreatedConversationTarget {
       .toolbarBackground(.visible, for: .navigationBar)
       .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), action: cancel) }
+        ToolbarItem(placement: .cancellationAction) {
+          Button(L("Cancel")) {
+            visit = UUID()
+            cancel()
+          }
+        }
         ToolbarItem(placement: .confirmationAction) {
-          Button(L("Open"), action: openConversationOnly).disabled(busy || !hasRecipients)
+          Button(L("Open"), action: openConversationOnly).disabled(addressLocked || !addressReady)
         }
       }
       .task { await load() }
+      .onDisappear {
+        visit = UUID()
+        draft.flush()
+      }
     }
     .environment(\.colorScheme, palette.contentScheme)
     .tint(palette.link)
@@ -275,11 +283,15 @@ private final class CreatedConversationTarget {
       if hasRecipients {
         ScrollView(.horizontal, showsIndicators: false) {
           HStack(spacing: 6) {
-            ForEach(chosenPeople, id: \.id) { person in
-              chip(label: person.label) { selectedPeople.remove(person.id) }
+            ForEach(selectedPeople.sorted(), id: \.self) { id in
+              chip(label: chosenPeople.first { $0.id == id }?.label ?? draft.address.people[id] ?? "") {
+                draft.changeAddress { $0.people[id] = nil }
+              }
             }
-            ForEach(chosenAgents, id: \.id) { agent in
-              chip(label: agentName(agent)) { selectedAgents.remove(agent.id) }
+            ForEach(selectedAgents.sorted(), id: \.self) { id in
+              chip(label: chosenAgents.first { $0.id == id }.map(agentName) ?? draft.address.agents[id] ?? "") {
+                draft.changeAddress { $0.agents[id] = nil }
+              }
             }
           }
         }
