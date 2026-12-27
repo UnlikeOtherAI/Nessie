@@ -263,7 +263,15 @@ try {
   const adminPage = await browser.newPage({ viewport: { width: 320, height: 568 } })
   await installFixtureDocumentRoute(adminPage)
   await adminPage.addInitScript((language) => localStorage.setItem('nessie.language', language), 'en-US')
-  await adminPage.goto(listUrl('admin'))
+  const detailErrors = []
+  adminPage.on('pageerror', error => detailErrors.push(error.stack ?? String(error)))
+  await adminPage.goto(`${ADMIN_URL}/e2e/personal-todos/index.html?persona=admin`)
+  await adminPage.getByRole('row').filter({ hasText: 'Agent Designer' }).click()
+  await adminPage.getByTestId('agent-tab-about').waitFor()
+  await adminPage.waitForFunction(() => ['/run-failures', '/store', '/setup'].every(suffix =>
+    window.__todoFixture.requests.some(request => request.endsWith(suffix))))
+  const agentPage = await readLocale('en-US', 'agentPage')
+  await adminPage.getByRole('tab', { name: text(agentPage, 'tabs.todos'), exact: true }).click()
   await waitForTable(adminPage, scheduleAgents)
   await adminPage.getByRole('row').filter({ hasText: longTemplateName }).getByRole('button').click()
   await adminPage.getByTestId('agent-todo-template-detail').waitFor()
@@ -308,6 +316,7 @@ try {
   assert.equal(await repeat.count(), 0)
   await retry.click()
   await repeat.waitFor()
+  assert.deepEqual(detailErrors, [])
   await adminPage.close()
 
   // Complete the persistence and snapshot-copy flow in a browser context whose
