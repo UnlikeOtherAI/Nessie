@@ -39,6 +39,7 @@
     "title": "Podešavanja table",
     "text": [
       "Otvorite tablu i izaberite <strong>Podesi</strong> → <strong>Podešavanja table…</strong>. Kartice su <strong>Opšte</strong>, <strong>Kolone</strong>, <strong>Pratioci</strong>, <strong>Oznake</strong>, <strong>Vrste</strong>, <strong>Povezani izvori</strong> i <strong>Deljenje</strong>. Na <strong>Opšte</strong> menjate ime table i njenu ikonicu, a birate <strong>Postavi kao podrazumevanu</strong> da bude tabla na kojoj se projekat otvara. Ако се подешавања не учитају, покушајте поново да отворите исту таблу.",
+      "Naziv table može da ima do 120 znakova, a naziv kolone do 80. Na vebu nakratko prestanite da kucate ili pritisnite Enter da biste sačuvali novi naziv. Ako čuvanje ne uspe, izaberite <strong>Pokušaj ponovo</strong>. Na iOS-u i Androidu dodirnite <strong>Sačuvaj</strong>.",
       "Gost ne vidi karticu <strong>Deljenje</strong>. Pogledajte <share>Podelite tablu sa drugim timom</share> za to šta ta kartica radi."
     ]
   },

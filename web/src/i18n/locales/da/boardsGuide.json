@@ -39,6 +39,7 @@
     "title": "Tavleindstillinger",
     "text": [
       "Åbn en tavle, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>. Dens faner er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Overvågere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong>, <strong>Forbundne kilder</strong> og <strong>Deling</strong>. Under <strong>Generelt</strong> omdøber du tavlen, ændrer dens ikon og vælger <strong>Gør til standard</strong> for at gøre den til den tavle, projektet åbner på. Hvis indstillingerne ikke indlæses, kan du prøve at åbne den samme tavle igen.",
+      "En tavles navn kan være på op til 120 tegn og en kolonnes på op til 80. På nettet skal du holde en kort skrivepause eller trykke på Enter for at gemme det nye navn. Hvis det mislykkes, skal du vælge <strong>Prøv igen</strong>. På iOS og Android skal du trykke på <strong>Gem</strong>.",
       "En gæst ser ikke fanen <strong>Deling</strong>. Se <share>Del en tavle med et andet team</share> for, hvad den fane gør."
     ]
   },

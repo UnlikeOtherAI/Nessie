@@ -39,6 +39,7 @@
     "title": "Issettjar tal-bord",
     "text": [
       "Iftaħ bord u agħżel <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong>. It-tabs tiegħu huma <strong>Ġenerali</strong>, <strong>Kolonni</strong>, <strong>Osservaturi</strong>, <strong>Tikketti</strong>, <strong>Tipi</strong>, <strong>Sorsi konnessi</strong> u <strong>Kondiviżjoni</strong>. Fuq <strong>Ġenerali</strong> tibdel l-isem tal-bord, tbiddel l-ikona tiegħu, u tagħżel <strong>Agħmlu default</strong> biex ikun il-bord li jiftaħ fih il-proġett. Jekk is-settings ma jitgħabbewx, erġa’ pprova iftaħ l-istess bord.",
+      "Isem bord jista’ jkollu sa 120 karattru u isem kolonna sa 80. Fuq il-web, ieqaf ittajpja għal ftit jew agħfas Enter biex issalva l-isem il-ġdid. Jekk ma jirnexxilekx issalvah, agħżel <strong>Erġa’ pprova</strong>. Fuq iOS u Android, agħfas <strong>Issejvja</strong>.",
       "Mistieden ma jarax it-tab <strong>Kondiviżjoni</strong>. Ara <share>Aqsam bord ma’ tim ieħor</share> għal dak li jagħmel dak it-tab."
     ]
   },

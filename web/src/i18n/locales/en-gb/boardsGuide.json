@@ -39,6 +39,7 @@
     "title": "Board settings",
     "text": [
       "Open a board and choose <strong>Configure</strong> → <strong>Board settings…</strong>. Its tabs are <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong>, <strong>Connected sources</strong> and <strong>Sharing</strong>. On <strong>General</strong> you rename the board, change its icon, and choose <strong>Make default</strong> to make it the board the project opens on. If settings fail to load, choose Retry to open the same board.",
+      "Board names can have up to 120 characters and column names up to 80. On the web, pause typing or press Enter to save the new name. If it fails to save, choose <strong>Retry</strong>. On iOS and Android, tap <strong>Save</strong>.",
       "A guest does not see the <strong>Sharing</strong> tab. See <share>Share a board with another team</share> for what that tab does."
     ]
   },

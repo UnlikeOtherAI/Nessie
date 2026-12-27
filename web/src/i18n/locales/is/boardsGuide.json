@@ -39,6 +39,7 @@
     "title": "Stillingar borðs",
     "text": [
       "Opnaðu borð og veldu <strong>Stilla</strong> → <strong>Stillingar borðs…</strong>. Flipar þess eru <strong>General</strong>, <strong>Dálkar</strong>, <strong>Fylgjendur</strong>, <strong>Merkimiðar</strong>, <strong>Gerðir</strong>, <strong>Tengdar uppsprettur</strong> og <strong>Deiling</strong>. Á <strong>General</strong> endurnefnir þú borðið, breytir tákninu þess og velur <strong>Gera sjálfgefið</strong> til að gera það að borðinu sem verkefnið opnast á. Ef stillingarnar hlaðast ekki skaltu reyna aftur að opna sömu töflu.",
+      "Heiti borðs má vera allt að 120 stafir og heiti dálks allt að 80. Á vefnum skaltu gera stutt hlé á innslætti eða ýta á Enter til að vista nýja heitið. Ef vistun mistakast skaltu velja <strong>Reyna aftur</strong>. Í iOS og Android skaltu pikka á <strong>Vista</strong>.",
       "Gestur sér ekki flipann <strong>Deiling</strong>. Sjá <share>Deila borði með öðru teymi</share> um hvað sá flipi gerir."
     ]
   },

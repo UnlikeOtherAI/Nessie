@@ -32,6 +32,7 @@ export const createBoardSettingsFixtures = (connected = false) => {
     { teamId: uuid(63), organizationId: uuid(62), orgName: 'Harbour Group', label: 'Operations' },
   ].map(team => ({ ...team, canGrant: true, access: null }))
   let rejectMove = false, rejectRename = false
+  let heldRename
   const sources = [{ ...base.detail, id: ids.source, boardId: connected ? board.id : ids.board, provider: 'jira',
     name: 'Jira delivery', stateMapping: [
       { category: 'todo', externalStateId: 'open', externalStateName: 'Open', isDefaultForCategory: true },
@@ -43,17 +44,16 @@ export const createBoardSettingsFixtures = (connected = false) => {
     const path = new URL(request.url()).pathname, method = request.method()
     const json = (data, status = 200) => route.fulfill({ status, contentType: 'application/json',
       body: JSON.stringify(status < 400 ? { data } : { error: { code: 'TEST_ERROR', message: 'Refused' } }) })
-    if (path === '/api/auth/me') return json({
-      auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-      context: { bootstrapMode: false, channelId: null, organizationId: ids.organization,
-        projectId: ids.project, teamId: uuid(98) },
-      session: { issuedAt: '2026-11-10T12:00:00.000Z', sessionId: uuid(97) },
-      user: { displayName: 'Alex Example', email: 'alex@example.test', id: ids.user,
-        roleIds: ['owner'], preferences: { theme: 'sandstone' } },
-    })
+    // Use the base fixture's schema-checked owner and selected team.
     if (path === '/api/v1/identity/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'sandstone', canManageOrganization: true, canManageTeam: true })
     if (path === `/api/v1/tasks/projects/${ids.project}/boards`) return json([{ ...board, columns: ordered(board.columns) }])
+    if (method === 'PATCH' && path === `/api/v1/tasks/projects/${ids.project}/boards/${board.id}`) {
+      const patch = request.postDataJSON()
+      writes.push({ id: board.id, ...patch })
+      Object.assign(board, patch)
+      return json(board)
+    }
     if (path === `/api/v1/tasks/projects/${ids.project}/boards/${board.id}/sharing`) {
       if (method === 'GET') return json({ teams: sharingTeams, canEdit: true })
       const { teamId, organizationId, access, previousAccess } = request.postDataJSON()
@@ -68,6 +68,11 @@ export const createBoardSettingsFixtures = (connected = false) => {
     if (method === 'PATCH' && (column || type)) {
       const patch = request.postDataJSON(), item = column ?? type
       writes.push({ id: item.id, ...patch })
+      if (column && 'name' in patch && heldRename) {
+        const waiting = heldRename
+        heldRename = undefined
+        await waiting
+      }
       if (('position' in patch && rejectMove) || ('name' in patch && rejectRename)) {
         rejectMove = false; rejectRename = false
         return json(null, 500)
@@ -88,5 +93,10 @@ export const createBoardSettingsFixtures = (connected = false) => {
     return base.respond(route, request)
   }
   return { board, types, writes, sources, respond,
+    holdNextRename: () => {
+      const { promise, resolve } = Promise.withResolvers()
+      heldRename = promise
+      return resolve
+    },
     rejectNextMove: () => { rejectMove = true }, rejectNextRename: () => { rejectRename = true } }
 }

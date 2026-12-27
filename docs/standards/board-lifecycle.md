@@ -94,6 +94,15 @@ leaves the key spent and a retry reports that the board was deleted.
 
 ## Column editing and ordering
 
+Board settings → General and Columns accept trimmed names up to 120 and
+80 UTF-16 units respectively. On the web, an existing name saves after a
+pause, on Enter, on blur or when the field unmounts. Do not submit empty,
+overlong or unfinished composition text. A newer edit supersedes a queued
+one. Compare it with the last confirmed name when sending so undoing an
+in-flight change still works. A refused rename restores the last saved name
+and offers Retry until the next edit. The native apps validate the same
+limits before Save or Add column.
+
 Board settings → Columns owns column names, optional emoji and order. The
 board's Configure → Board settings doorway opens the same settings page.
 Three-bar handles reorder with pointer, touch or keyboard (Space to pick up,

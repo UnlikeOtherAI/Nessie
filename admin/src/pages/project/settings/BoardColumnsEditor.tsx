@@ -4,6 +4,8 @@ import type { BoardColumnRecord, ColumnCategory } from '../../../facades/boards/
 import { useCreateColumn, useDeleteColumn, useUpdateColumn } from '../../../facades/boards/hooks'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { Input, Select } from '../../../components/shared/FormControls'
+import { fieldErrorAria, renderFieldError } from '../../../components/shared/FormFieldError'
+import { SaveStatus } from '../../../components/shared/SaveStatus'
 import { CATEGORY_ORDER } from '../../../components/features/projects/kanban/kanban-config'
 import { EmojiField } from '../../../components/shared/EmojiField'
 import { Icon } from '../../../components/primitives/icons'
@@ -12,6 +14,7 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { projectBoardColumnName } from '../../../facades/boards/board-name-presentation'
 import { usePatchQueue } from '../../../hooks/usePatchQueue'
 import { SortableSettingsItem, SortableSettingsList } from '../../../components/shared/SortableSettingsList'
+import { COLUMN_NAME_LIMIT, useBoardNameEdit } from './useBoardNameEdit'
 
 const CategorySelect = ({
   value,
@@ -74,7 +77,12 @@ const ColumnRow = ({
   const { t } = useTranslation('projects')
   const update = useUpdateColumn(projectId, boardId)
   const remove = useDeleteColumn(projectId, boardId)
-  const [name, setName] = useState(column.name)
+  const name = useBoardNameEdit({
+    kind: 'column', stored: column.name,
+    saveName: next => update.mutateAsync({ id: column.id, name: next }),
+    onSaveError, onSaved,
+  })
+  const nameId = `board-column-name-${column.id}`
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [bindings, setBindings] = useState(column.stateBindings)
   const currentBindings = useRef(bindings)
@@ -97,18 +105,6 @@ const ColumnRow = ({
     confirmedBindings.current = column.stateBindings
     setBindings(column.stateBindings)
   }, [bindingQueue.saving, column.stateBindings])
-
-  const commitName = () => {
-    const trimmed = name.trim()
-    if (!trimmed || trimmed === column.name) return
-    update.mutate(
-      { id: column.id, name: trimmed },
-      {
-        onError: (cause) => onSaveError(formErrorMessage(cause, t('boardSettings.renameColumnError'))),
-        onSuccess: onSaved,
-      },
-    )
-  }
 
   const commitCategory = (category: ColumnCategory) => {
     update.mutate(
@@ -169,13 +165,14 @@ const ColumnRow = ({
           value={column.iconEmoji}
         />
         <Input
+          {...name.input}
+          {...fieldErrorAria(nameId, name.validation)}
           aria-label={t('boardSettings.columnName')}
           className="min-h-11 min-w-32 flex-1"
           disabled={disabled}
-          onBlur={commitName}
-          onChange={(event) => setName(event.target.value)}
+          id={nameId}
+          required
           size="compact"
-          value={name}
         />
         {showMapping ? <CategorySelect
           ariaLabel={t('boardSettings.columnCategory')}
@@ -193,6 +190,8 @@ const ColumnRow = ({
         </button>
       </div>
 
+      {renderFieldError(nameId, name.validation)}
+      {name.status && <SaveStatus {...name.status} />}
       {/* Binding a column to specific external states is what lets "Code
           review" and "QA" be two Review columns that mean different things
           upstream — and it decides which state a move writes back. */}
@@ -268,13 +267,16 @@ export const BoardColumnsEditor = ({
   const createColumn = useCreateColumn(projectId, boardId)
   const moveColumn = useUpdateColumn(projectId, boardId)
   const [newName, setNewName] = useState('')
+  const newNameId = `board-column-new-${boardId}`
+  const newNameError = newName.trim().length > COLUMN_NAME_LIMIT
+    ? t('boardSettings.nameLimit', { limit: COLUMN_NAME_LIMIT }) : undefined
   const [newEmoji, setNewEmoji] = useState<string | null>(null)
   const [newCategory, setNewCategory] = useState<ColumnCategory>('todo')
   const ordered = [...columns].sort((a, b) => a.position - b.position)
 
   const handleAdd = () => {
     const trimmed = newName.trim()
-    if (!trimmed) return
+    if (!trimmed || newNameError) return
     createColumn.mutate(
       { name: trimmed, category: showMapping ? newCategory : 'todo', iconEmoji: newEmoji },
       {
@@ -327,9 +329,11 @@ export const BoardColumnsEditor = ({
           value={newEmoji}
         />
         <Input
+          {...fieldErrorAria(newNameId, newNameError)}
           aria-label={t('boardSettings.newColumnName')}
           className="min-h-11 min-w-32 flex-1"
-          disabled={moveColumn.isPending}
+          disabled={createColumn.isPending || moveColumn.isPending}
+          id={newNameId}
           onChange={(event) => setNewName(event.target.value)}
           placeholder={t('boardSettings.newColumnNamePlaceholder')}
           size="compact"
@@ -339,17 +343,18 @@ export const BoardColumnsEditor = ({
           ariaLabel={t('boardSettings.newColumnCategory')}
           onChange={setNewCategory}
           value={newCategory}
-          disabled={moveColumn.isPending}
+          disabled={createColumn.isPending || moveColumn.isPending}
         /> : null}
         <button
           className="admin-button admin-button-primary admin-button-compact min-h-11"
-          disabled={!newName.trim() || createColumn.isPending || moveColumn.isPending}
+          disabled={!newName.trim() || !!newNameError || createColumn.isPending || moveColumn.isPending}
           onClick={handleAdd}
           type="button"
         >
           {t('boardSettings.addColumn')}
         </button>
       </div>
+      {renderFieldError(newNameId, newNameError)}
     </>
   )
 }

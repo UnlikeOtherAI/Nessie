@@ -663,6 +663,8 @@
     "changeCategoryError": "Could not change column category",
     "bindingError": "Could not change what this column shows",
     "columnName": "Column name",
+    "columnNameRequired": "Column name is required.",
+    "nameLimit": "Use {{limit}} characters or fewer.",
     "columnCategory": "Column category",
     "shows": "Shows",
     "everythingInStage": "everything in this stage",

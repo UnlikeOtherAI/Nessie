@@ -39,6 +39,7 @@
     "title": "Configuració del tauler",
     "text": [
       "Obre un tauler i tria <strong>Configura</strong> → <strong>Configuració del tauler…</strong>. Les seves pestanyes són <strong>General</strong>, <strong>Columnes</strong>, <strong>Observadors</strong>, <strong>Etiquetes</strong>, <strong>Tipus</strong>, <strong>Fonts connectades</strong> i <strong>Compartició</strong>. A <strong>General</strong> canvies el nom del tauler i la seva icona, i tries <strong>Fes-lo predeterminat</strong> per fer-lo el tauler que s’obre amb el projecte. Si la configuració no es carrega, torna a provar d’obrir el mateix tauler.",
+      "El nom d’un tauler pot tenir fins a 120 caràcters i el d’una columna, fins a 80. Al web, deixa d’escriure un moment o prem Retorn per desar el nom nou. Si no es desa, tria <strong>Torna-ho a provar</strong>. A iOS i Android, toca <strong>Desa</strong>.",
       "Un convidat no veu la pestanya <strong>Compartició</strong>. Consulta <share>Comparteix un tauler amb un altre equip</share> per saber què fa aquesta pestanya."
     ]
   },

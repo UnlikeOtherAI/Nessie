@@ -39,6 +39,7 @@
     "title": "Lentos nustatymai",
     "text": [
       "Atidarykite lentą ir pasirinkite <strong>Konfigūruoti</strong> → <strong>Lentos nustatymai…</strong>. Jos skirtukai yra <strong>Bendra</strong>, <strong>Stulpeliai</strong>, <strong>Stebėtojai</strong>, <strong>Žymos</strong>, <strong>Tipai</strong>, <strong>Prijungti šaltiniai</strong> ir <strong>Bendrinimas</strong>. Skiltyje <strong>Bendra</strong> galite pervadinti lentą, pakeisti jos piktogramą ir pasirinkti <strong>Padaryti numatytąja</strong>, kad projektas atsidarytų šioje lentoje. Jei nepavyksta įkelti nustatymų, pabandykite dar kartą atidaryti tą pačią lentą.",
+      "Lentos pavadinimą gali sudaryti iki 120 ženklų, o stulpelio – iki 80. Naršyklėje trumpam nustokite rašyti arba paspauskite įvesties klavišą, kad išsaugotumėte naują pavadinimą. Jei išsaugoti nepavyksta, pasirinkite <strong>Bandyti dar kartą</strong>. „iOS“ ir „Android“ bakstelėkite <strong>Išsaugoti</strong>.",
       "Svečias nemato skirtuko <strong>Bendrinimas</strong>. Žr. <share>Bendrinti lentą su kita komanda</share>, ką tas skirtukas daro."
     ]
   },

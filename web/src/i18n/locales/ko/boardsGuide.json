@@ -39,6 +39,7 @@
     "title": "보드 설정",
     "text": [
       "보드를 열고 <strong>구성</strong> → <strong>보드 설정…</strong>을 고르세요. 탭은 <strong>일반</strong>, <strong>열</strong>, <strong>감시자</strong>, <strong>레이블</strong>, <strong>유형</strong>, <strong>연결된 소스</strong>, <strong>공유</strong>입니다. <strong>일반</strong>에서 보드 이름을 바꾸고 아이콘을 바꿀 수 있으며, <strong>기본으로 설정</strong>을 골라 프로젝트를 열 때 처음 보이는 보드로 만들 수 있습니다. 설정을 불러오지 못하면 같은 보드를 다시 열어 보세요.",
+      "보드 이름은 최대 120자, 열 이름은 최대 80자까지 입력할 수 있습니다. 웹에서는 입력을 잠시 멈추거나 Enter 키를 누르면 새 이름이 저장됩니다. 저장에 실패하면 <strong>다시 시도</strong>를 선택하세요. iOS와 Android에서는 <strong>저장</strong>을 탭하세요.",
       "게스트에게는 <strong>공유</strong> 탭이 보이지 않습니다. 이 탭이 하는 일은 <share>다른 팀과 보드 공유하기</share>를 참고하세요."
     ]
   },
