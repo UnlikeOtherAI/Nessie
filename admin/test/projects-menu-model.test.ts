@@ -298,13 +298,14 @@ test('every section is a row with a mark, and Backlog and Insights belong to eve
       ['Boards', { icon: 'columns' }, '/projects/delivery/board'],
       ['Docs', { icon: 'book' }, '/projects/delivery/docs'],
       ['Dashboards', { icon: 'pieChart' }, '/projects/delivery/dashboards'],
+      ['Architecture', { icon: 'ruler' }, '/projects/delivery/architecture'],
       ['Settings', { icon: 'settings' }, '/projects/delivery/settings'],
     ],
   )
   assert.deepEqual(
     sections({ boards: [board('main', { isDefault: true })] })
       .map((held) => held.label),
-    ['Overview', 'Boards', 'Docs', 'Dashboards', 'Settings'],
+    ['Overview', 'Boards', 'Docs', 'Dashboards', 'Architecture', 'Settings'],
   )
 })
 

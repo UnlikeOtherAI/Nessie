@@ -6,8 +6,9 @@ import { projectBoardName } from '../../../facades/boards/board-name-presentatio
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { useAddSecurityProjectMember, useRemoveSecurityProjectMember } from '../../../facades/deeptest/hooks'
 import {
-  downloadReviewReport, fetchReviewReport, useControlReview, useIgnoreFindings, useImportFindings, useRequestReviewReport,
-  useReviewDetail, useReviewInference, useSetReviewRepository, useStartReview, type ReviewDetailPayload,
+  downloadReviewReport, fetchReviewReport, useControlReview, useIgnoreFindings, useImportFindings,
+  useRequestReviewReport, useReviewDetail, useReviewInference, useSetReviewRepository, useStartReview,
+  type ReviewDetailPayload,
 } from '../../../facades/deeptest/review-hooks'
 import { useDeepTestLive } from '../../../facades/deeptest/useDeepTestLive'
 import { useUsers } from '../../../facades/users/hooks'
@@ -125,7 +126,8 @@ const LoadedWorkspace = ({ detail, onShowReview }: {
     if (!latest) return detail.project
     // Right after "Review again" the stream may still hold the review before it.
     const base = live.liveReview?.id === latest.id ? live.liveReview : latest
-    return { ...detail.project, review: { ...base, parts: base.parts.map((part) => live.trackParts[part.kind] ?? part) } }
+    const parts = base.parts.map((part) => live.trackParts[part.kind] ?? part)
+    return { ...detail.project, review: { ...base, parts } }
   }, [detail.project, latest, live.liveReview, live.trackParts])
 
   const setIgnored = (findings: readonly FindingSummary[], ignored: boolean, undoable = true) => {
@@ -145,15 +147,18 @@ const LoadedWorkspace = ({ detail, onShowReview }: {
         announcements={live.announcements}
         controlBusy={control.isPending}
         coverage={detail.coverage}
-        decisions={canEdit ? { busy: ignore.isPending, onCreateTickets: setImporting, onIgnore: setIgnored } : undefined}
+        decisions={canEdit
+          ? { busy: ignore.isPending, onCreateTickets: setImporting, onIgnore: setIgnored } : undefined}
         findings={detail.findings}
         liveConnected={live.connected}
         memberCount={detail.memberCount}
         onClearAnnouncements={live.clearAnnouncements}
         onControlReview={canEdit ? (input) => control.mutate(input, { onError: failed }) : undefined}
-        onDownloadReport={(reportId) => downloadReviewReport({ projectId, reportId, reviewId: older?.id ?? null, token })}
+        onDownloadReport={(reportId) =>
+          downloadReviewReport({ projectId, reportId, reviewId: older?.id ?? null, token })}
         onFixAccess={canEdit ? () => setDialog('repository') : undefined}
-        onLoadReportContent={(reportId) => fetchReviewReport({ projectId, reportId, reviewId: older?.id ?? null, token })}
+        onLoadReportContent={(reportId) =>
+          fetchReviewReport({ projectId, reportId, reviewId: older?.id ?? null, token })}
         onOpenFinding={openFinding}
         onOpenMembers={security ? () => setDialog('members') : undefined}
         onRequestReport={async (input) => { await report.mutateAsync(input) }}
@@ -176,12 +181,13 @@ const LoadedWorkspace = ({ detail, onShowReview }: {
         />
       ) : null}
       {dialog === 'repository' ? (
-        <RepositoryDialog onClose={close} onSave={async (input) => { await repository.mutateAsync(input) }} project={detail.project} />
+        <RepositoryDialog onClose={close} onSave={async (input) => { await repository.mutateAsync(input) }}
+          project={detail.project} />
       ) : null}
       {importing ? (
         <ImportFindingsDialog
-          boards={boards.data?.filter((board) => !board.managedSourceId && !board.archivedAt)
-            .map((board) => ({ id: board.id, isDefault: board.isDefault, name: projectBoardName(board, projects) })) ?? null}
+          boards={boards.data?.filter((board) => !board.managedSourceId && !board.archivedAt).map((board) =>
+            ({ id: board.id, isDefault: board.isDefault, name: projectBoardName(board, projects) })) ?? null}
           findings={importing}
           onClose={() => setImporting(null)}
           onImport={(request, onProgress) => importFindings.mutateAsync({ ...request, onProgress })}

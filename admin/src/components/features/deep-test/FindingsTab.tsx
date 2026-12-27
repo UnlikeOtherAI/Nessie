@@ -53,8 +53,8 @@ export const FindingsTab = ({ empty, onOpen, view }: {
               {view.tracks.map((track) => <option key={track} value={track}>{words.track(track).label}</option>)}
             </Select>
           ) : null}
-          <Select aria-label={t('findings.severity')} onChange={(event) => view.setSeverity(event.target.value)} size="compact"
-            value={view.severity ?? ''}>
+          <Select aria-label={t('findings.severity')} onChange={(event) => view.setSeverity(event.target.value)}
+            size="compact" value={view.severity ?? ''}>
             <option value="">{t('triage.allSeverities')}</option>
             {SEVERITIES.map((severity) => <option key={severity} value={severity}>{words.severity(severity).label}</option>)}
           </Select>
@@ -77,11 +77,11 @@ export const FindingsTab = ({ empty, onOpen, view }: {
         </div>
       ) : null}
       {view.grouped ? (
-        <FindingGroupsTable empty={nothing} groups={view.groups} onOpen={view.openGroup} onTick={onTick} ticked={view.ticked}
-          withTracks={withTracks} />
-      ) : (
-        <FindingsTable empty={nothing} list={view.list} onOpen={onOpen} onTick={onTick} rows={view.rows} shown={view.shown}
+        <FindingGroupsTable empty={nothing} groups={view.groups} onOpen={view.openGroup} onTick={onTick}
           ticked={view.ticked} withTracks={withTracks} />
+      ) : (
+        <FindingsTable empty={nothing} list={view.list} onOpen={onOpen} onTick={onTick} rows={view.rows}
+          shown={view.shown} ticked={view.ticked} withTracks={withTracks} />
       )}
     </div>
   )

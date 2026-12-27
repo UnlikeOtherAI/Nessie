@@ -80,8 +80,8 @@ export const RepositoryFormFields = ({ disabled = false, form }: { disabled?: bo
   const { t } = useTranslation('deepTest')
   return (
     <div className="grid gap-3">
-      <RepositoryFields disabled={disabled} onChange={form.setValue} tokenKept={form.tokenKept} tokenNeeded={form.tokenNeeded}
-        value={form.value} />
+      <RepositoryFields disabled={disabled} onChange={form.setValue} tokenKept={form.tokenKept}
+        tokenNeeded={form.tokenNeeded} value={form.value} />
       {form.another ? (
         <Checkbox checked={form.allowed} disabled={disabled} label={t('repository.allowed')} onChange={form.setAllowed} target="touch" />
       ) : null}

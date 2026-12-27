@@ -87,8 +87,8 @@ export type ReviewPageProps = {
  */
 export const ReviewPage = ({
   announcements = [], backLabel, banner, controlBusy = false, coverage, decisions, example = false, findings,
-  initialHelpOpen, liveConnected = false, memberCount = 0, onBack, onClearAnnouncements, onControlReview, onDownloadReport,
-  onFixAccess, onLoadReportContent, onOpenFinding, onOpenMembers, onRequestReport, onShowReview, onStartReview, project,
+  initialHelpOpen, liveConnected = false, memberCount = 0, onBack, onClearAnnouncements, onControlReview,
+  onDownloadReport, onFixAccess, onLoadReportContent, onOpenFinding, onOpenMembers, onRequestReport, onShowReview, onStartReview, project,
   reports = [], review: older, reviews,
 }: ReviewPageProps) => {
   const { t } = useTranslation('deepTest')
@@ -196,10 +196,11 @@ export const ReviewPage = ({
             </span>
           </Notice>
         ) : null}
-        {active || needsSomebody || (security && !older && review.parts.length > 1) ? (
+        {active || needsSomebody ? (
           <ReviewProgress busy={controlBusy} onControl={onControlReview} review={review} />
         ) : null}
-        <LiveAnnouncements announcements={announcements} onClear={onClearAnnouncements} onOpen={onOpenFinding} withTracks={security} />
+        <LiveAnnouncements announcements={announcements} onClear={onClearAnnouncements} onOpen={onOpenFinding}
+          withTracks={security} />
         <TabBar ariaLabel={t('review.tabs.label')} items={[
           { count: findings.length, label: t('review.tabs.findings'), value: 'findings' },
           { count: reports.length, label: t('review.tabs.reports'), value: 'reports' },
@@ -216,8 +217,8 @@ export const ReviewPage = ({
         coverage ? <ReviewCoverage coverage={coverage} />
           : <EmptyState title={t('coverage.empty.title')}>{t('coverage.empty.text')}</EmptyState>
       ) : (
-        <ReviewsTable current={review.id} onShow={onShowReview ? (id) => onShowReview(id === latest?.id ? null : id) : undefined}
-          reviews={reviews} withTracks={security} />
+        <ReviewsTable current={review.id} reviews={reviews} withTracks={security}
+          onShow={onShowReview ? (id) => onShowReview(id === latest?.id ? null : id) : undefined} />
       )}
     </>,
     tab === 'findings' ? (

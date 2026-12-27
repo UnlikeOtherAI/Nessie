@@ -49,7 +49,7 @@ export const FindingsTable = ({ empty, list, onOpen, onTick, rows, shown, ticked
   const { t } = useTranslation('deepTest')
   const words = useDeepTestWords()
   const tickedShown = shown.filter((finding) => ticked.has(finding.id)).length
-  // Where a decision is still to be made, how sure DeepTest is helps to make it; after that, what was decided does.
+  // How sure DeepTest is helps to make a decision; once it is made, the list says what it was.
   const last: DataTableColumn<FindingSummary> = list === 'new'
     ? { key: 'confidence', header: t('findings.confidence'), hideWhenNarrow: true, width: '9rem',
         render: (finding) => <span className="text-sm text-[color:var(--tx2)]">{words.confidence(finding.confidence)}</span> }

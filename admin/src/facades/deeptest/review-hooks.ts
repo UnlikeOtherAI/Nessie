@@ -98,35 +98,39 @@ export type ImportFindingsInput = {
   /** Hears after each batch how many tickets there are so far. */
   onProgress?: (made: number) => void
 }
+export type ImportedFindings = { boardPath: string; epics: number; tickets: number }
 
 /**
  * Makes tickets of findings until none is left. The server makes a batch for each request and says how many
  * remain; a finding that already has a ticket is never given another, so sending the same ones again is safe.
  */
+export const importFindings = async (
+  send: (body: Omit<ImportFindingsInput, 'onProgress'>) => Promise<unknown>,
+  { findingIds, onProgress, ...input }: ImportFindingsInput,
+): Promise<ImportedFindings> => {
+  const epics = new Set<string>()
+  let boardPath = ''
+  let tickets = 0
+  for (const part of inRequests(findingIds)) {
+    let left = Number.POSITIVE_INFINITY
+    while (left > 0) {
+      const batch = DeepTestImportFindingsResponseSchema.parse(await send({ ...input, findingIds: part }))
+      // A server that makes no headway would otherwise be asked for ever.
+      if (batch.remaining >= left) throw new Error('The import made no progress.')
+      left = batch.remaining
+      boardPath = batch.boardPath
+      tickets += batch.tickets.length
+      for (const epic of batch.epics) epics.add(epic.taskId)
+      onProgress?.(tickets)
+    }
+  }
+  return { boardPath, epics: epics.size, tickets }
+}
+
 export const useImportFindings = (projectId: string) =>
-  useApiMutation<{ boardPath: string; epics: number; tickets: number }, ImportFindingsInput>({
-    mutationFn: async (api, { findingIds, onProgress, ...input }) => {
-      const epics = new Set<string>()
-      let boardPath = ''
-      let tickets = 0
-      for (const part of inRequests(findingIds)) {
-        const body = { ...input, findingIds: part }
-        let left = Number.POSITIVE_INFINITY
-        while (left > 0) {
-          const batch = DeepTestImportFindingsResponseSchema.parse(
-            await api.post<unknown>(projectApi(projectId, '/findings/import'), body),
-          )
-          // A server that makes no headway would otherwise be asked for ever.
-          if (batch.remaining >= left) throw new Error('The import made no progress.')
-          left = batch.remaining
-          boardPath = batch.boardPath
-          tickets += batch.tickets.length
-          for (const epic of batch.epics) epics.add(epic.taskId)
-          onProgress?.(tickets)
-        }
-      }
-      return { boardPath, epics: epics.size, tickets }
-    },
+  useApiMutation<ImportedFindings, ImportFindingsInput>({
+    mutationFn: (api, input) =>
+      importFindings((body) => api.post<unknown>(projectApi(projectId, '/findings/import'), body), input),
     onSettled: (_d, _e, _v, { queryClient }) => reread(queryClient, projectId),
   })
 

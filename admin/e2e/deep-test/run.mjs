@@ -18,6 +18,7 @@ const output = resolve(homedir(), '.nessie/testing/deep-test')
 const HOME = '/dev/deeptest'
 const ACCESS = 'identity=verified&agreement=signed'
 const PAYMENTS = '/projects/payments/security'
+const WEBSITE = '/projects/website/architecture'
 const SCREENS = [
   { name: 'welcome', testId: 'deep-test-verify' },
   { name: 'welcome-checking', query: 'identity=checking', testId: 'deep-test-identity-checking' },
@@ -38,7 +39,9 @@ const SCREENS = [
   { name: 'new-people', query: `${ACCESS}&new=1&step=people`, testId: 'deep-test-new-create', dialog: true },
   { name: 'new-ready', query: `${ACCESS}&new=1&step=ready`, testId: 'deep-test-new-ready', dialog: true },
   { name: 'example', path: `${HOME}/example`, testId: 'deep-test-example-notice' },
-  { name: 'project-findings', path: PAYMENTS, query: ACCESS, testId: 'deep-test-review', text: 'Order lookup does not check who is asking' },
+  { name: 'project-findings', path: PAYMENTS, query: ACCESS, testId: 'deep-test-decision-bar' },
+  { name: 'project-findings-all', path: `${PAYMENTS}?show=all`, query: ACCESS, testId: 'deep-test-review',
+    text: 'Order lookup does not check who is asking' },
   { name: 'project-checked', path: `${PAYMENTS}?tab=checked`, query: ACCESS, testId: 'deep-test-coverage' },
   { name: 'project-reviews', path: `${PAYMENTS}?tab=reviews`, query: ACCESS, testId: 'deep-test-review-stopped' },
   { name: 'project-running', path: '/projects/checkout/security', query: ACCESS, testId: 'deep-test-review-progress' },
@@ -56,6 +59,16 @@ const SCREENS = [
     text: 'A second reviewer lowered this from Critical to High.' },
   { name: 'finding-needs-you', path: `${PAYMENTS}/findings/refund-limit`, query: ACCESS, testId: 'deep-test-finding-needs-you',
     text: 'write the answer on ticket PAY-46' },
+  { name: 'architecture', path: WEBSITE, testId: 'deep-test-decision-bar', text: 'findings to decide' },
+  { name: 'architecture-by-rule', path: `${WEBSITE}?by=rule`, testId: 'deep-test-group-by' },
+  { name: 'architecture-group', path: `${WEBSITE}?by=severity&in=${encodeURIComponent('architecture|severity|high')}`, testId: 'deep-test-open-group' },
+  { name: 'architecture-ignored', path: `${WEBSITE}?show=ignored`, testId: 'deep-test-findings', text: 'Ignored by' },
+  { name: 'architecture-import', path: WEBSITE, query: 'import=1', testId: 'deep-test-import-epics', dialog: true },
+  { name: 'architecture-first', path: WEBSITE, query: 'review=none', testId: 'deep-test-start-first' },
+  { name: 'architecture-start-first', path: WEBSITE, query: 'review=none&start=1', testId: 'deep-test-repository-fields', dialog: true },
+  { name: 'architecture-start-again', path: WEBSITE, query: 'start=1', testId: 'deep-test-repository', dialog: true },
+  { name: 'architecture-running', path: WEBSITE, query: 'review=running', testId: 'deep-test-review-progress' },
+  { name: 'architecture-reading', path: WEBSITE, query: 'edit=0', testId: 'deep-test-findings' },
   { name: 'gate', path: PAYMENTS, query: 'agreement=signed', testId: 'deep-test-gate-verify' },
   { name: 'gate-checking', path: PAYMENTS, query: 'agreement=signed&identity=checking', testId: 'deep-test-gate-checking' },
   { name: 'projects-menu', path: '/projects', query: ACCESS, testId: 'project-payments', phoneOnly: true, menu: true },
@@ -165,12 +178,54 @@ try {
 
   // A finding opens on its own page, and Back returns to the list.
   await main.getByRole('button', { name: 'Open Payments service' }).click()
+  await main.getByTestId('deep-test-list-all').click()
   await main.getByRole('button', { name: 'Open Order lookup does not check who is asking' }).click()
   await main.getByTestId('deep-test-finding').waitFor()
   assert.equal(await main.getAttribute('data-fixture-path'), `${PAYMENTS}/findings/order-lookup`)
   await page.getByRole('button', { name: 'Open ticket PAY-41' }).waitFor()
   assert.deepEqual(errors, [], 'no page errors on the first-time path')
   await context.close()
+
+  // Sorting out an architecture review: put one finding aside and take that back, then make tickets of a whole
+  // group, sorted into epics, and find them on the list of what has one.
+  const sorting = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
+  const review = await sorting.newPage()
+  const reviewErrors = []
+  review.on('pageerror', (error) => reviewErrors.push(String(error)))
+  const list = review.locator('main')
+  const undecided = () => list.getByTestId('deep-test-list-new').innerText()
+  await review.goto(address({ path: WEBSITE }), { timeout: 120_000 })
+  await list.getByTestId('deep-test-decision-bar').waitFor({ timeout: 90_000 })
+  const before = await undecided()
+  await list.getByRole('checkbox', { name: /^Select A payment that times out/ }).check()
+  await list.getByTestId('deep-test-ignore').click()
+  await review.waitForFunction((text) => document.querySelector('[data-testid=deep-test-list-new]')?.innerText !== text, before)
+  await list.getByTestId('deep-test-list-ignored').click()
+  await list.getByRole('checkbox', { name: /^Select A payment that times out/ }).check()
+  await list.getByRole('button', { name: 'Stop ignoring' }).click()
+  await list.getByTestId('deep-test-list-new').click()
+  assert.equal(await undecided(), before, 'a finding taken back is to decide again')
+
+  await list.getByTestId('deep-test-group-by').selectOption('severity')
+  await list.getByRole('button', { name: /High/ }).first().click()
+  await list.getByTestId('deep-test-open-group').waitFor()
+  await list.getByTestId('deep-test-create-tickets').click()
+  const importing = review.getByRole('dialog')
+  await importing.getByTestId('deep-test-import-group').selectOption('rule')
+  await importing.getByTestId('deep-test-import-epics').waitFor()
+  await importing.getByTestId('deep-test-import-submit').click()
+  await importing.getByTestId('deep-test-import-done').waitFor()
+  await importing.getByRole('button', { name: 'Close' }).last().click()
+  await list.getByTestId('deep-test-list-ticket').click()
+  await list.getByText('A payment that times out is retried without a key').first().waitFor()
+
+  // A finding opened from the list goes back to the same list.
+  const listAddress = await list.getAttribute('data-fixture-path')
+  await list.getByRole('button', { name: /^Open / }).first().click()
+  await list.getByTestId('deep-test-finding').waitFor()
+  assert.notEqual(await list.getAttribute('data-fixture-path'), listAddress)
+  assert.deepEqual(reviewErrors, [], 'no page errors while sorting out a review')
+  await sorting.close()
 
   // Somebody added to a security project who is not verified sees that it exists, and nothing in it.
   const locked = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })

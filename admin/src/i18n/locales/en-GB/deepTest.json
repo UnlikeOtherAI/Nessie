@@ -499,7 +499,12 @@
       "pause": "Pause",
       "resume": "Resume",
       "retry": "Retry",
-      "cancel": "Cancel"
+      "cancel": "Stop"
+    },
+    "stop": {
+      "title": "Stop this review?",
+      "trackTitle": "Stop {{track}}?",
+      "text": "What it has found so far stays. A stopped review cannot be carried on; you would start a new one."
     },
     "reason": {
       "noRules": "Decepticon needs a target and rules of engagement that have been approved in DeepTest. Try again once they are.",

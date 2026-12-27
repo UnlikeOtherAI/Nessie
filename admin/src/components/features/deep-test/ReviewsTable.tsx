@@ -5,7 +5,7 @@ import { DataTable } from '../../shared/DataTable'
 import type { Review } from '../../../lib/deep-test-model'
 import { ReviewStatePill, TrackPill, useDeepTestWords } from './deep-test-words'
 
-/** Every review of the project's repository, newest first: when, of which code, and what came of it. A row opens its findings. */
+/** Every review of the project, newest first: when, of which code, and what came of it. A row opens its findings. */
 export const ReviewsTable = ({ current, onShow, reviews, withTracks }: {
   /** The review the page shows now. */
   current: string

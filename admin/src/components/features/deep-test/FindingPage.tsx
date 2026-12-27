@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useNavigationLayout } from '../../../navigation/mobile-shell'
+import { Button } from '../../primitives/Button'
 import { Icon, type IconName } from '../../primitives/icons'
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { HelpRailLayout, useHelpRail } from '../../shared/HelpRail'
 import { KeyValueList } from '../../shared/KeyValueList'
-import { PageBody, Section } from '../../shared/PageBody'
+import { PageBody, PageFooter, Section } from '../../shared/PageBody'
 import type { PageHeaderAction } from '../../shared/page-header-action-types'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { CodeExcerptView } from './CodeExcerptView'
@@ -30,7 +32,7 @@ export type FindingPageProps = {
   onBack: () => void
   /** Puts the finding aside, or takes that back. Absent for a reader who may only look. */
   onIgnore?: (ignored: boolean) => void
-  /** Opens the finding's ticket on the project's board, made now if it has none. Absent when it has none and the reader may not make one. */
+  /** Opens the finding's ticket on the board, made now if it has none; absent when the reader may not make one. */
   onOpenTicket?: () => void
   projectName: string
   /** A vulnerability with a date to fix it by, or a weakness in how the code is built. */
@@ -57,24 +59,26 @@ const CHECK_MARK: Record<'failed' | 'open' | 'passed', { className: string; icon
  * ticket or put it aside. The work itself is tracked on the project's board.
  */
 export const FindingPage = ({
-  banner, busy = false, commit, example = false, finding, initialHelpOpen, onBack, onIgnore, onOpenTicket, projectName, security,
+  banner, busy = false, commit, example = false, finding, initialHelpOpen, onBack, onIgnore, onOpenTicket, projectName,
+  security,
 }: FindingPageProps) => {
   const { t } = useTranslation('deepTest')
   const mark = useHeaderMark(<Icon name={security ? 'shieldAlert' : 'ruler'} />)
   const words = useDeepTestWords()
   const help = useHelpRail('deep-test-finding', initialHelpOpen)
-  const actions: PageHeaderAction[] = example ? [] : [
-    // Not the bar's pinned action: a finding's title is long,
-    // and on a phone it needs the row more than the button does.
+  const phone = useNavigationLayout() === 'single'
+  const decisions = example ? [] : [
     ...(onOpenTicket && !finding.ignored ? [{
-      disabled: busy, icon: 'squareCheck' as const, id: 'open-ticket', onSelect: onOpenTicket, priority: 100,
+      icon: 'squareCheck' as const, id: 'open-ticket', onSelect: onOpenTicket, priority: 100,
       label: finding.ticket ? t('finding.openTicket', { key: finding.ticket.key }) : t('finding.createTicket'),
     }] : []),
     ...(onIgnore && !finding.ticket ? [{
-      disabled: busy, icon: finding.ignored ? 'undo' as const : 'ban' as const, id: 'ignore-finding',
-      label: t(finding.ignored ? 'triage.restore' : 'triage.ignore'), onSelect: () => onIgnore(!finding.ignored), priority: 80,
+      icon: finding.ignored ? 'inbox' as const : 'archive' as const, id: 'ignore-finding', priority: 80,
+      label: t(finding.ignored ? 'triage.restore' : 'triage.ignore'), onSelect: () => onIgnore(!finding.ignored),
     }] : []),
   ]
+  // A finding's title is long, and on a phone it needs the whole bar: what can be done moves under the page.
+  const actions: PageHeaderAction[] = phone ? [] : decisions.map((action) => ({ ...action, disabled: busy }))
   const score = (value: number): string => t('finding.outOfFive', { value })
   const opinion = finding.secondOpinion
   const serious = finding.severity === 'critical' || finding.severity === 'high'
@@ -92,7 +96,10 @@ export const FindingPage = ({
             <SeverityPill severity={finding.severity} />
             <Pill height="control" tone="outline" uppercase={false}>{words.confidence(finding.confidence)}</Pill>
           </div>
-          <p className="max-w-3xl text-base text-[color:var(--tx)]">{finding.statement}</p>
+          {/* The title is the statement cut short; said in full above, it is not said twice. */}
+          {finding.statement.replace(/\.$/, '') === finding.title.replace(/\.$/, '') ? null : (
+            <p className="max-w-3xl text-base text-[color:var(--tx)]">{finding.statement}</p>
+          )}
           {finding.confidence === 'unchecked' ? (
             // The one confidence that asks something of the reader says what, and where the answer goes.
             <Notice data-testid="deep-test-finding-needs-you" tone="warning">
@@ -179,6 +186,17 @@ export const FindingPage = ({
           </Section>
         ) : null}
       </PageBody>
+      {phone && decisions.length ? (
+        <PageFooter>
+          <div className="flex flex-wrap justify-end gap-2 border-t border-[color:var(--sep)] py-3"
+            data-testid="deep-test-finding-decisions">
+            {[...decisions].reverse().map((action) => (
+              <Button disabled={busy} key={action.id} onClick={action.onSelect}
+                variant={action.id === 'open-ticket' ? 'primary' : undefined}>{action.label}</Button>
+            ))}
+          </div>
+        </PageFooter>
+      ) : null}
     </HelpRailLayout>
   )
 }

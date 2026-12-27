@@ -42,7 +42,8 @@ export const FindingGroupsTable = ({ empty, groups, onOpen, onTick, ticked, with
     ) },
     ...(mixed ? [{ key: 'severities', header: t('findings.severity'), hideWhenNarrow: true, width: '19rem',
       render: (group: FindingGroup) => <SeverityCounts counts={severityCounts(group.findings)} /> }] : []),
-    { align: 'right', key: 'count', header: t('findings.label'), width: '6.5rem',
+    // The severities are counts already, and a narrow screen has no room for their sum beside them.
+    { align: 'right', key: 'count', header: t('findings.label'), hideWhenNarrow: mixed, width: '6.5rem',
       render: (group) => <span className="tabular-nums text-[color:var(--tx2)]">{words.number(group.findings.length)}</span> },
   ]
   return (
