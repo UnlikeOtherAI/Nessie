@@ -37,7 +37,8 @@ const readArgs = linkArgs.extend({
   mergedEvidence: z.boolean().optional(), imports: z.boolean().optional(), importToken: token.optional(),
 }).refine(input => !input.importToken || input.imports, 'Use importToken with imports:true.')
   .refine(input => !(input.imports && input.mergedEvidence), 'Check imports and merged evidence separately.')
-  .refine(input => !(input.imports || input.mergedEvidence) || (input.before === undefined && input.after === undefined),
+  .refine(input => !(input.imports || input.mergedEvidence)
+    || (input.before === undefined && input.after === undefined),
     'Use before and after only for activity pages.')
 
 const requestScope = (auth: Awaited<ReturnType<typeof authorizeDevThread>>) => ({

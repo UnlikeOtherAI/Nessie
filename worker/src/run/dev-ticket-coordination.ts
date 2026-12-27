@@ -137,8 +137,8 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
   if (terminal && runId) rows.push({ ...base, key: 'turn:' + runId, kind: 'turn', status: terminal, runId })
   // A whole group of reviewers can block on the same turn. Keep just one private
   // reminder for the owner. No child request ID or command can be answered here.
-  if (childApproval && runId) rows.push({ ...base, runId,
-    key: childNoticePrefix + digest([writer.sessionId, runId]), kind: 'question', status: 'human', verdict: 'approval' })
+  if (childApproval && runId) rows.push({ ...base, runId, key: childNoticePrefix + digest([writer.sessionId, runId]),
+    kind: 'question', status: 'human', verdict: 'approval' })
   if (runId) await tx.devTicketCoordination.updateMany({ where: {
     ...scope, kind: 'question', requestId: { not: null }, status: { in: ['open', 'classified', 'human', 'ready'] },
     OR: [{ runId: { not: runId } }, { requestId: { notIn: pending } }],
