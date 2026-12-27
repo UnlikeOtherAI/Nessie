@@ -92,8 +92,6 @@ struct DocsEditorView: View {
       Spacer()
       NessieButton(docsText("action.done"), variant: .primary, isLoading: leaving) { Task { await finish() } }
     }
-    .padding(.horizontal, NessieSpace.s16)
-    .padding(.vertical, NessieSpace.s8)
   }
 
   private var actions: [NessieMenuItem] {
