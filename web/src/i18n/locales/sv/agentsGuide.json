@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Välj vad den får använda",
-    "intro": "Öppna agentens flik <strong>Avancerat</strong> och välj <strong>Åtkomst</strong>. Varje reglage sparas när du trycker på det, och ett avsnitts eget reglage slår på eller av hela avsnittet.",
+    "intro": "Öppna agentens flik <strong>Avancerat</strong> och välj <strong>Åtkomst</strong>. Ändringarna sparas direkt. Reglaget för ett avsnitt slår bara på eller av de verktyg du får ändra.",
     "items": [
       "<strong>Vem som får använda den</strong> — om agenten är privat eller delad med teamet, och vem som äger den.",
       "<strong>Verktyg och appar</strong> — Nessies egna verktyg, som webbsökning, dokument och ärenden, och de appar ditt team har anslutit.",

@@ -379,6 +379,8 @@
       "noMatches": "Keine Tools passen zu „{{query}}“.",
       "enableSection": "Alle Tools der Rubrik {{section}} aktivieren",
       "disableSection": "Alle Tools der Rubrik {{section}} deaktivieren",
+      "enableEditable": "Änderbare Tools der Rubrik {{section}} aktivieren",
+      "disableEditable": "Änderbare Tools der Rubrik {{section}} deaktivieren",
       "sectionState": "{{enabled}} von {{total}} Tools der Rubrik {{section}} aktiviert"
     },
     "model": "Modell",

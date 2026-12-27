@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Agħżel x’jista’ juża",
-    "intro": "Iftaħ it-tab <strong>Avvanzat</strong> tal-aġent u agħżel <strong>Aċċess</strong>. Kull switch jisejvja hekk kif tagħfsu, u l-switch ta’ taqsima jixgħel jew jitfi t-taqsima kollha.",
+    "intro": "Iftaħ it-tab <strong>Avvanzat</strong> tal-aġent u agħżel <strong>Aċċess</strong>. Il-bidliet jiġu ssejvjati minnufih. Is-swiċċ tat-taqsima jixgħel jew jitfi biss l-għodod li tista’ tibdel.",
     "items": [
       "<strong>Min jista’ juża</strong> — jekk l-aġent huwiex privat jew kondiviż mat-tim, u min huwa s-sid tiegħu.",
       "<strong>Għodod u apps</strong> — l-għodod ta’ Nessie stess, bħal tfittxija fuq il-web, dokumenti u biljetti, u l-apps li t-tim tiegħek ikkonnettja.",

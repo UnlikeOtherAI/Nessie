@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Tool groups say which switches you can change",
+  "changes": [
+    "In an agent’s Access settings, a group with locked tools tells you whether the next press will enable or disable the tools you can change. The count still includes every tool in the group."
+  ]
+}

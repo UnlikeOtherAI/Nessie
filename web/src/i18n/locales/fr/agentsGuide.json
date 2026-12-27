@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Choisir ce qu’il peut utiliser",
-    "intro": "Ouvrez l’onglet <strong>Avancé</strong> de l’agent et choisissez <strong>Accès</strong>. Chaque interrupteur est enregistré au moment où vous l’actionnez, et l’interrupteur propre à une section active ou désactive toute la section.",
+    "intro": "Ouvrez l’onglet <strong>Avancé</strong> de l’agent et choisissez <strong>Accès</strong>. Les modifications sont enregistrées immédiatement. L’interrupteur d’une section active ou désactive uniquement les outils que vous pouvez modifier.",
     "items": [
       "<strong>Qui peut l’utiliser</strong> — si l’agent est privé ou partagé avec l’équipe, et à qui il appartient.",
       "<strong>Outils et applications</strong> — les outils propres à Nessie, comme la recherche web, les documents et les tickets, ainsi que les applications que votre équipe a connectées.",

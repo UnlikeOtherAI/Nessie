@@ -379,6 +379,8 @@
       "noMatches": "No tools match “{{query}}”.",
       "enableSection": "Enable all {{section}} tools",
       "disableSection": "Disable all {{section}} tools",
+      "enableEditable": "Enable the {{section}} tools you can change",
+      "disableEditable": "Disable the {{section}} tools you can change",
       "sectionState": "{{enabled}} of {{total}} {{section}} tools on"
     },
     "model": "Model",

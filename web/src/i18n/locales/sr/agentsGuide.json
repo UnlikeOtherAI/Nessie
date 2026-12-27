@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Izaberite šta sme da koristi",
-    "intro": "Otvorite karticu <strong>Napredno</strong> agenta i izaberite <strong>Pristup</strong>. Svaki prekidač se čuva čim ga pritisnete, a prekidač odeljka uključuje ili isključuje ceo odeljak.",
+    "intro": "Otvorite karticu <strong>Napredno</strong> agenta i izaberite <strong>Pristup</strong>. Promene se odmah čuvaju. Prekidač odeljka uključuje ili isključuje samo alate koje možete menjati.",
     "items": [
       "<strong>Ko sme da ga koristi</strong> — da li je agent privatan ili deljen sa timom, i ko ga poseduje.",
       "<strong>Alati i aplikacije</strong> — Nessie-jevi sopstveni alati, kao što su veb pretraga, dokumenti i zadaci, i aplikacije koje je vaš tim povezao.",

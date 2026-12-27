@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Zgjidhni çfarë mund të përdorë",
-    "intro": "Hapni skedën <strong>Të avancuara</strong> të agjentit dhe zgjidhni <strong>Qasja</strong>. Çdo ndërrues ruhet sapo e shtypni, dhe ndërruesi i një seksioni e ndez ose e fik të gjithë seksionin.",
+    "intro": "Hapni skedën <strong>Të avancuara</strong> të agjentit dhe zgjidhni <strong>Qasja</strong>. Ndryshimet ruhen menjëherë. Çelësi i seksionit aktivizon ose çaktivizon vetëm veglat që mund të ndryshoni.",
     "items": [
       "<strong>Kush mund ta përdorë</strong> — nëse agjenti është privat apo i ndarë me ekipin, dhe kush e zotëron.",
       "<strong>Mjetet dhe aplikacionet</strong> — mjetet e vetë Nessie, si kërkimi në internet, dokumentet dhe biletat, dhe aplikacionet që ekipi juaj ka lidhur.",

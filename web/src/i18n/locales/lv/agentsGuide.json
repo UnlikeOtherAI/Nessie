@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Izvēlieties, ko tas drīkst izmantot",
-    "intro": "Atveriet aģenta cilni <strong>Papildu</strong> un izvēlieties <strong>Piekļuve</strong>. Katrs slēdzis saglabājas, tiklīdz to nospiežat, un sadaļas slēdzis ieslēdz vai izslēdz visu sadaļu.",
+    "intro": "Atveriet aģenta cilni <strong>Papildu</strong> un izvēlieties <strong>Piekļuve</strong>. Izmaiņas tiek saglabātas uzreiz. Sadaļas slēdzis ieslēdz vai izslēdz tikai tos rīkus, kurus drīkstat mainīt.",
     "items": [
       "<strong>Kas drīkst lietot</strong> — vai aģents ir privāts vai koplietots ar komandu, un kam tas pieder.",
       "<strong>Rīki un lietotnes</strong> — Nessie paši rīki, piemēram, tīmekļa meklēšana, dokumenti un uzdevumi, un lietotnes, ko jūsu komanda ir savienojusi.",

@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Scegliere cosa può usare",
-    "intro": "Apri la scheda <strong>Avanzate</strong> dell’agente e scegli <strong>Accesso</strong>. Ogni interruttore viene salvato appena lo premi, e l’interruttore di una sezione attiva o disattiva l’intera sezione.",
+    "intro": "Apri la scheda <strong>Avanzate</strong> dell’agente e scegli <strong>Accesso</strong>. Le modifiche vengono salvate subito. L’interruttore di una sezione attiva o disattiva solo gli strumenti che puoi modificare.",
     "items": [
       "<strong>Chi può usarlo</strong> — se l’agente è privato o condiviso con il team, e chi ne è proprietario.",
       "<strong>Strumenti e app</strong> — gli strumenti di Nessie, come la ricerca web, i documenti e i ticket, e le app che il tuo team ha collegato.",

@@ -381,8 +381,10 @@ test('a member sees explicit rows disabled and the group says owners and admins 
     assert.equal(deleteSwitch.disabled, true)
     assert.match(container.textContent ?? '', /Off until an owner or admin grants it\./)
     const recordsSwitch = [...container.querySelectorAll('[role="switch"]')][2]!
+    assert.equal(recordsSwitch.getAttribute('aria-checked'), 'mixed')
+    assert.equal(recordsSwitch.getAttribute('aria-label'), 'Disable the Records tools you can change')
     await click(recordsSwitch)
-    assert.deepEqual(toggles.map((change) => change.key), [id(1), id(2)])
+    assert.deepEqual(toggles, [{ enabled: false, key: id(1) }, { enabled: false, key: id(2) }])
   } finally {
     await cleanup()
   }

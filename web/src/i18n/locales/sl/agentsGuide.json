@@ -212,7 +212,7 @@
   },
   "access": {
     "title": "Izberite, kaj sme uporabljati",
-    "intro": "Odprite zavihek <strong>Napredno</strong> agenta in izberite <strong>Dostop</strong>. Vsako stikalo se shrani, ko ga pritisnete, stikalo posameznega razdelka pa vklopi ali izklopi celoten razdelek.",
+    "intro": "Odprite zavihek <strong>Napredno</strong> agenta in izberite <strong>Dostop</strong>. Spremembe se shranijo takoj. Stikalo razdelka vklopi ali izklopi le orodja, ki jih lahko spreminjate.",
     "items": [
       "<strong>Kdo ga lahko uporablja</strong> — ali je agent zaseben ali deljen z ekipo ter kdo je njegov lastnik.",
       "<strong>Orodja in aplikacije</strong> — Nessiejeva lastna orodja, na primer spletno iskanje, dokumenti in naloge, ter aplikacije, ki jih je ekipa povezala.",
