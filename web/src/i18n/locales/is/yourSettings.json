@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Tengdu reikningarnir þínir",
       "text": [
-        "<strong>Tengdir reikningar</strong> listar innskráningarnar sem þú átt hjá öðrum þjónustum, með einum flipa fyrir hvern tilgang. Google hefur sína eigin síðu, <strong>Google</strong>; sjá <googleGuide>Tengdu Google Workspace</googleGuide>."
+        "<strong>Tengdir reikningar</strong> listar innskráningarnar sem þú átt hjá öðrum þjónustum, með einum flipa fyrir hvern tilgang. Google hefur sína eigin síðu, <strong>Google</strong>; sjá <googleGuide>Tengdu Google Workspace</googleGuide>.",
+        "Ef þjónusta biður um lykil eða aðgangstákn skaltu slá það inn þegar þú tengir gagnagjafann í stillingum töflunnar. Reikningurinn birtist síðan hér."
       ],
       "terms": [
         {

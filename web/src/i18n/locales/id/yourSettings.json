@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Akun terhubung Anda",
       "text": [
-        "<strong>Akun terhubung</strong> mencantumkan login yang Anda miliki di layanan lain, dengan satu tab untuk setiap tujuan. Google memiliki halamannya sendiri, <strong>Google</strong>; lihat <googleGuide>Hubungkan Google Workspace</googleGuide>."
+        "<strong>Akun terhubung</strong> mencantumkan login yang Anda miliki di layanan lain, dengan satu tab untuk setiap tujuan. Google memiliki halamannya sendiri, <strong>Google</strong>; lihat <googleGuide>Hubungkan Google Workspace</googleGuide>.",
+        "Jika layanan meminta kunci atau token, masukkan saat menghubungkan sumber di pengaturan papan. Akun akan muncul di sini."
       ],
       "terms": [
         {

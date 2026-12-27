@@ -414,7 +414,8 @@
     "accounts": {
       "title": "आपके जुड़े खाते",
       "text": [
-        "<strong>जुड़े खाते</strong> उन लॉगिन की सूची है जो आप दूसरी सेवाओं पर रखते हैं, हर उद्देश्य के लिए एक टैब। Google का अपना पेज है, <strong>Google</strong>; देखें <googleGuide>Google Workspace जोड़ें</googleGuide>।"
+        "<strong>जुड़े खाते</strong> उन लॉगिन की सूची है जो आप दूसरी सेवाओं पर रखते हैं, हर उद्देश्य के लिए एक टैब। Google का अपना पेज है, <strong>Google</strong>; देखें <googleGuide>Google Workspace जोड़ें</googleGuide>।",
+        "अगर कोई सेवा कुंजी या टोकन माँगती है, तो बोर्ड की सेटिंग में स्रोत को कनेक्ट करते समय उसे दर्ज करें। इसके बाद खाता यहाँ दिखेगा।"
       ],
       "terms": [
         {

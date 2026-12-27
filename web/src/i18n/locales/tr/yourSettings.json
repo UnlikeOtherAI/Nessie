@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Bağlı hesaplarınız",
       "text": [
-        "<strong>Bağlı hesaplar</strong>, başka hizmetlerde sahip olduğunuz oturum açmaları listeler; her amaç için bir sekme vardır. Google'ın kendi sayfası vardır, <strong>Google</strong>; bkz. <googleGuide>Google Workspace'i bağlayın</googleGuide>."
+        "<strong>Bağlı hesaplar</strong>, başka hizmetlerde sahip olduğunuz oturum açmaları listeler; her amaç için bir sekme vardır. Google'ın kendi sayfası vardır, <strong>Google</strong>; bkz. <googleGuide>Google Workspace'i bağlayın</googleGuide>.",
+        "Bir hizmet anahtar veya belirteç isterse pano ayarlarında kaynağı bağlarken bu bilgiyi girin. Hesap daha sonra burada görünür."
       ],
       "terms": [
         {

@@ -414,7 +414,8 @@
     "accounts": {
       "title": "I tuoi account collegati",
       "text": [
-        "<strong>Account collegati</strong> elenca gli accessi che hai presso altri servizi, una scheda per ogni uso. Google ha una pagina propria, <strong>Google</strong>; vedi <googleGuide>Collega Google Workspace</googleGuide>."
+        "<strong>Account collegati</strong> elenca gli accessi che hai presso altri servizi, una scheda per ogni uso. Google ha una pagina propria, <strong>Google</strong>; vedi <googleGuide>Collega Google Workspace</googleGuide>.",
+        "Se un servizio richiede una chiave o un token, inseriscili quando colleghi la fonte nelle impostazioni della bacheca. L’account apparirà qui."
       ],
       "terms": [
         {

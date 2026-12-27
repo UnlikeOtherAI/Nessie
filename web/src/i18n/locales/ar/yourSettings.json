@@ -414,7 +414,8 @@
     "accounts": {
       "title": "حساباتك المتصلة",
       "text": [
-        "تعرض <strong>الحسابات المتصلة</strong> تسجيلات الدخول التي تملكها لدى خدمات أخرى، بتبويب لكل غرض. ولدى Google صفحة خاصة بها، هي <strong>Google</strong>؛ انظر <googleGuide>ربط Google Workspace</googleGuide>."
+        "تعرض <strong>الحسابات المتصلة</strong> تسجيلات الدخول التي تملكها لدى خدمات أخرى، بتبويب لكل غرض. ولدى Google صفحة خاصة بها، هي <strong>Google</strong>؛ انظر <googleGuide>ربط Google Workspace</googleGuide>.",
+        "إذا طلبت خدمة ما مفتاحًا أو رمزًا، فأدخله عند ربط المصدر في إعدادات اللوحة. سيظهر الحساب هنا بعد ذلك."
       ],
       "terms": [
         {

@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Vaši povezani računi",
       "text": [
-        "<strong>Povezani računi</strong> našteje prijave, ki jih imate pri drugih storitvah, po en zavihek za vsak namen. Google ima svojo stran, <strong>Google</strong>; glejte <googleGuide>Povežite Google Workspace</googleGuide>."
+        "<strong>Povezani računi</strong> našteje prijave, ki jih imate pri drugih storitvah, po en zavihek za vsak namen. Google ima svojo stran, <strong>Google</strong>; glejte <googleGuide>Povežite Google Workspace</googleGuide>.",
+        "Če storitev zahteva ključ ali žeton, ga vnesite ob povezovanju vira v nastavitvah table. Račun se nato prikaže tukaj."
       ],
       "terms": [
         {

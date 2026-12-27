@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Dina anslutna konton",
       "text": [
-        "<strong>Anslutna konton</strong> listar de inloggningar du har hos andra tjänster, med en flik för varje ändamål. Google har en egen sida, <strong>Google</strong>; se <googleGuide>Anslut Google Workspace</googleGuide>."
+        "<strong>Anslutna konton</strong> listar de inloggningar du har hos andra tjänster, med en flik för varje ändamål. Google har en egen sida, <strong>Google</strong>; se <googleGuide>Anslut Google Workspace</googleGuide>.",
+        "Om en tjänst ber om en nyckel eller en token anger du den när du ansluter källan i tavlans inställningar. Kontot visas sedan här."
       ],
       "terms": [
         {

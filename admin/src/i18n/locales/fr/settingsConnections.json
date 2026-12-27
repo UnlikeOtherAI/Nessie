@@ -217,10 +217,10 @@
   },
   "projectTools": {
     "title": "Outils de projet",
-    "description": "Associez un compte une seule fois, puis ajoutez ses tableaux à un projet depuis Paramètres → Sources du projet. La synchronisation utilise vos accès et ne voit que ce à quoi vous avez accès.",
+    "description": "Dans un tableau du projet, choisissez un compte sous Paramètres du tableau → Sources connectées. Le tableau synchronise uniquement les données auxquelles ce compte a accès.",
     "keyOnlyPrefix": "associe",
     "keyOnlyPlural": "associent",
-    "keyOnlySuffix": "avec une clé API copiée depuis Paramètres → Sources d’un projet. La connexion apparaîtra ensuite ici.",
+    "keyOnlySuffix": "avec une clé ou un jeton à saisir dans Paramètres du tableau → Sources connectées. Le compte apparaîtra ici.",
     "connect": "Connecter {{provider}}",
     "connected": "Connecté",
     "needsReconnect": "Il faut se reconnecter",
@@ -233,7 +233,7 @@
     "removeTitle": "Supprimer votre compte {{provider}} ?",
     "connectError": "Impossible de démarrer la connexion.",
     "removeError": "Impossible de supprimer la connexion",
-    "keyOnly": "Associez {{providers}} à l’aide d’une clé API depuis Paramètres → Sources du projet. La connexion apparaîtra ensuite ici."
+    "keyOnly": "Pour {{providers}}, saisissez votre clé ou votre jeton en connectant la source dans le tableau. Le compte apparaîtra ici."
   },
   "subscription": {
     "title": "Abonnements personnels aux modèles",
@@ -812,7 +812,7 @@
     "connectService": "Connecter {{service}}",
     "connectSlack": "Connecter Slack",
     "signInMicrosoft": "Se connecter avec Microsoft",
-    "keyConnection": "{{service}} utilise une clé API saisie dans les paramètres du projet lors de l’ajout de ses tableaux. Le compte apparaît ensuite ici et dans les comptes connectés.",
+    "keyConnection": "Pour connecter {{service}}, ouvrez Paramètres du tableau → Sources connectées dans un tableau du projet et saisissez votre clé ou votre jeton en connectant la source. Le compte apparaîtra ici et dans Comptes connectés.",
     "enableForTeam": "Activer pour votre équipe",
     "signInGoogle": "Se connecter avec Google",
     "googleDescription": "Choisissez ce que vos agents peuvent utiliser. Vous pourrez modifier ces autorisations plus tard.",
@@ -830,10 +830,10 @@
     "services": {
       "tickets": {
         "about": "Ajoutez les tableaux {{service}} à un projet et gardez-les synchronisés.",
-        "community": "L’application communautaire {{service}} figure aussi dans Toutes les applications. Les tableaux se synchronisent via le compte connecté ici.",
+        "community": "La synchronisation des tableaux ne nécessite pas l’application communautaire {{service}} proposée dans Toutes les applications.",
         "company": "Non proposé : les tableaux sont synchronisés au nom de la personne qui a connecté le compte.",
-        "project": "Un membre du projet ajoute un tableau dans les paramètres du projet avec un compte connecté ici.",
-        "you": "Connectez votre compte {{service}} ci-dessous."
+        "project": "Ouvrez un tableau du projet et choisissez Paramètres du tableau → Sources connectées → Connecter une source.",
+        "you": "Utilisez votre propre compte {{service}}. Les tableaux se synchronisent avec vos autorisations."
       },
       "cloud-browser": {
         "name": "Navigateur cloud",

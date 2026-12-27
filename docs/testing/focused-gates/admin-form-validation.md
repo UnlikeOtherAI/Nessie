@@ -21,6 +21,13 @@ read-only team and organisation rows and their empty states. In both scopes,
 accepts Retry. The field must show Admin after the refusal and Member after
 retrying, including when the record reopens.
 
+On a key-only installation, open GitHub in Apps. The project link should
+lead to Projects and the instructions should name **Board settings → Connected
+sources → Connect a source**. No sign-in below the instructions is required.
+Check **Connected accounts → Project tools** for the same destination.
+`admin/test/integration-copy.test.ts` checks the translated labels on all four
+board integrations. No account or key is needed.
+
 In `node admin/e2e/app-connect-scope/run.mjs`, choosing **A project** again
 must retain the existing project. The synthetic Edit audience save holds
 the response while the runner checks the account label, audience picker

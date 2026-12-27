@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Your connected accounts",
       "text": [
-        "<strong>Connected accounts</strong> lists the logins you hold at other services, one tab for each purpose. Google has its own page, <strong>Google</strong>; see <googleGuide>Connect Google Workspace</googleGuide>."
+        "<strong>Connected accounts</strong> lists the logins you hold at other services, one tab for each purpose. Google has its own page, <strong>Google</strong>; see <googleGuide>Connect Google Workspace</googleGuide>.",
+        "If a board service asks for a key or token, enter it when you connect the source in Board settings. The account then appears here."
       ],
       "terms": [
         {

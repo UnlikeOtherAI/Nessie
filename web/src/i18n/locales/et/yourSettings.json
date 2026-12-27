@@ -414,7 +414,8 @@
     "accounts": {
       "title": "Sinu ühendatud kontod",
       "text": [
-        "<strong>Ühendatud kontod</strong> loetleb sisselogimised, mis sul on teistes teenustes, iga eesmärgi kohta üks vahekaart. Google'il on oma leht <strong>Google</strong>; vaata <googleGuide>Ühenda Google Workspace</googleGuide>."
+        "<strong>Ühendatud kontod</strong> loetleb sisselogimised, mis sul on teistes teenustes, iga eesmärgi kohta üks vahekaart. Google'il on oma leht <strong>Google</strong>; vaata <googleGuide>Ühenda Google Workspace</googleGuide>.",
+        "Kui teenus küsib võtit või pääsutõendit, sisesta see allika ühendamisel tahvli seadetes. Seejärel kuvatakse konto siin."
       ],
       "terms": [
         {
