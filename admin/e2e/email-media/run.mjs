@@ -283,6 +283,7 @@ try {
           const signature = tab.locator('.email-composer-signature')
           // The signature is drawn as the HTML it will be sent as, inside its own frame.
           await signature.frameLocator('iframe').getByText(/Rush Brewery/).waitFor()
+          await signature.frameLocator('iframe').getByText('sales@rush.example', { exact: false }).waitFor()
           await signature.scrollIntoViewIfNeeded()
           await assertAboveFooter(signature)
           await notice.scrollIntoViewIfNeeded()
