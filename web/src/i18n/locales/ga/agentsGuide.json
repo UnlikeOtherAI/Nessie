@@ -335,7 +335,7 @@
       "steps": [
         "Oscail cluaisín <strong>Faoi</strong> an ghníomhaire agus téigh go <strong>Samhail</strong>.",
         "Faoi <strong>Do ríomhairí</strong>, roghnaigh <strong>Codex ar</strong> nó <strong>Claude Code ar</strong> agus ansin ainm an ríomhaire.",
-        "Léigh an nóta faoin bpáirc: deir sé go dtéann spriocanna agus freagraí chuig OpenAI nó Anthropic faoi do phlean. Sábháil."
+        "Léigh an nóta faoin bpáirc: deir sé go dtéann spriocanna agus freagraí chuig OpenAI nó Anthropic faoi do phlean. Sábháil. Oscail socruithe an ghníomhaire arís lena fheiceáil cén ríomhaire a roghnaigh tú. Mura bhfuil sé ar fáil, ní roghnóidh Nessie ceann eile go huathoibríoch."
       ],
       "wordsIntro": "Nuair nach féidir leis an gclár freagairt, insíonn páirc samhla an ghníomhaire, <strong>AI a rithfidh ar an ríomhaire seo</strong> ar an ríomhaire agus an comhrá cén fáth:",
       "words": [

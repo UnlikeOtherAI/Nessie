@@ -6,11 +6,33 @@ import { describeWakeEvent } from '../../src/control/ticket-work-events.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
+import { truncateToolResult } from '../../src/run/tool-util.js'
+import { redactMessageContent } from '../../src/run/message-redaction.js'
+import { ProviderMessageSchema, redactDetectedSecrets } from '@nessie/schemas'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
+
+// Replay the provider's immutable function call before dispatch, just as the
+// loop does. A credential-shaped argument would block the call at this step.
+function replay(toolName: string, args: Record<string, unknown>) {
+  const message = ProviderMessageSchema.parse({ role: 'assistant', content: null,
+    toolCalls: [{ toolName, toolCallId: 'call', arguments: args }],
+    responsesContinuation: { version: 1,
+      inferenceSource: { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
+        profileId: '00000000-0000-4000-8000-000000000001', accountGeneration: 1, consentRevision: 1 },
+      providerModelId: 'gpt-6.1-sol', rootRunId: 'root', outputItemsJson: JSON.stringify([
+        { type: 'function_call', id: 'item', call_id: 'call', name: toolName, arguments: JSON.stringify(args) },
+      ]) },
+  })
+  assert.ok(message.role === 'assistant' && message.content === null && message.responsesContinuation)
+  const safe = redactMessageContent({ ...message, content: null })
+  assert.ok(safe.role === 'assistant' && safe.toolCalls?.[0])
+  assert.deepEqual(safe.toolCalls[0].arguments, args)
+  return safe.toolCalls[0].arguments
+}
 
 export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessionId: string, source: MockThread,
   host: ReturnType<typeof createMockHost>, connect: typeof devT3Connection, routes: WorkspaceReader,
@@ -39,8 +61,10 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     host.threads.set(threadId, copy)
     return copy
   }
-  const inspect = async (importToken?: string) => {
-    const result = await runDevThread('dev_thread_read', { sessionId, imports: true, importToken }, ctx, connect, routes)
+  const inspect = async (importRef?: string) => {
+    const args = importRef ? replay('dev_thread_read', { sessionId, imports: true, importRef })
+      : { sessionId, imports: true }
+    const result = await runDevThread('dev_thread_read', args, ctx, connect, routes)
     assert.ok('candidates' in result)
     return result
   }
@@ -54,6 +78,18 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.pending = 1
   const pending = await inspect()
   assert.equal(pending.status, 'busy')
+  assert.match(pending.notice, /sessionId.*importRef.*settleOnly:true/)
+  const mixed = { importRef: pending.candidates[0]?.importRef, refresh: true }
+  for (const extra of [{}, { importRef: 'wrong' }, mixed]) {
+    await assert.rejects(runDevThread('dev_thread_recover', { sessionId, settleOnly: true, ...extra },
+      ctx, connect, routes), /dev_thread_read.*imports:true.*importRef.*settleOnly:true/)
+  }
+  const withLimit = await runDevThread('dev_thread_read', { sessionId, imports: true,
+    limit: 15, mergedEvidence: false }, ctx, connect, routes)
+  assert.ok('candidates' in withLimit && withLimit.status === 'busy')
+  for (const extra of [{ mergedEvidence: true }, { before: '2' }, { importRef: 'wrong' }, { limit: 101 }]) {
+    await assert.rejects(runDevThread('dev_thread_read', { sessionId, imports: true, ...extra }, ctx, connect, routes))
+  }
   assert.deepEqual(pending.candidates[0]?.questions, ['Run tests?'])
   assert.ok(!JSON.stringify(pending).includes('private'))
   assert.match(JSON.stringify(pending), /import result/)
@@ -103,9 +139,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   const ambiguous = await inspect()
   assert.equal(ambiguous.status, 'ambiguous')
   assert.ok(!JSON.stringify(ambiguous).includes('import result'))
-  const token = ambiguous.candidates.find(c => c.threadId === first.threadId)!.importToken
+  const token = ambiguous.candidates.find(c => c.threadId === first.threadId)!.importRef
   assert.equal((await inspect(token)).status, 'busy')
-  const relink = () => runDevThread('dev_thread_recover', { sessionId, importToken: token }, ctx, connect, routes)
+  const relink = () => runDevThread('dev_thread_recover', { sessionId, importRef: token }, ctx, connect, routes)
   await assert.rejects(relink(), /Do not launch/)
   first.pending = 0
   const env = await db.devEnvironment.findUniqueOrThrow({ where: { id: environmentId } })
@@ -157,9 +193,28 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.pending = 0
   first.pullRequests = []
   host.threads.set(second.threadId, second)
-  const chosen = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
-  const pinned = await runDevThread('dev_thread_recover', { sessionId, importToken: chosen.importToken }, ctx, connect, routes)
+  const observation = await inspect()
+  const chosen = observation.candidates.find(c => c.threadId === first.threadId)!
+  assert.match(chosen.importRef, /^[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-a[a-f0-9]{3}-[a-f0-9]{12}$/)
+  const modelOutput = (value: unknown) => redactDetectedSecrets(truncateToolResult(JSON.stringify(value)))
+  const visible = JSON.parse(modelOutput(observation)) as typeof observation
+  const fromTool = visible.candidates.find(c => c.importRef === chosen.importRef)
+  assert.ok(fromTool, 'the exact identifier must survive both tool and model redaction')
+  const pinned = await runDevThread('dev_thread_recover', replay('dev_thread_recover',
+    { sessionId, importRef: fromTool.importRef }),
+    ctx, connect, routes)
   assert.ok('readOnly' in pinned && pinned.readOnly)
+  const stored = (await readWriter(db, sessionId))?.intent.importToken
+  assert.ok(stored && /^[a-f0-9]{64}$/.test(stored))
+  assert.throws(() => replay('dev_thread_recover', { sessionId, importToken: chosen.importRef, settleOnly: true }),
+    /RESPONSES_CONTINUATION_REDACTION_REQUIRED/)
+  assert.ok(!JSON.stringify(observation).includes(stored), 'the internal fingerprint stays on the server')
+  assert.ok(!modelOutput({ importToken: '0123456789abcdef'.repeat(4) }).includes('0123456789abcdef'.repeat(4)))
+  const legacy = await runDevThread('dev_thread_read', { sessionId, imports: true, importToken: stored },
+    ctx, connect, routes)
+  assert.ok('candidates' in legacy && legacy.status === 'verified', 'existing pins remain valid across rollout')
+  await assert.rejects(runDevThread('dev_thread_recover', { sessionId, importRef: chosen.importRef,
+    importToken: stored, settleOnly: true }, ctx, connect, routes), /current importRef/)
   assert.equal((await readWriter(db, sessionId))?.sessionId, source.threadId)
   first.pending = 2
   assert.equal(await settle(), false)
@@ -176,21 +231,24 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.items.splice(2, 0, { type: 'user_message', runId: null,
     text: 'private source input', creationSource: 'server' })
   const selected = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
-  const hidden = await inspect(selected.importToken)
+  assert.notEqual(selected.importRef, chosen.importRef, 'a changed turn has a new public identifier')
+  const hidden = await inspect(selected.importRef)
   assert.doesNotMatch(JSON.stringify(hidden), /private source input|import result|withheld private/)
   assert.equal(hidden.candidates.find(c => c.threadId === first.threadId)?.withheld, true)
-  const cleanup = (importToken: string) => runDevThread('dev_thread_recover',
-    { sessionId, importToken, settleOnly: true }, ctx, connect, routes)
-  await assert.rejects(cleanup(chosen.importToken), /Do not launch/)
-  await runDevThread('dev_thread_recover', { sessionId, importToken: selected.importToken }, ctx, connect, routes)
+  const cleanup = (importRef: string) => runDevThread('dev_thread_recover',
+    replay('dev_thread_recover', { sessionId, importRef, settleOnly: true }), ctx, connect, routes)
+  await assert.rejects(cleanup(chosen.importRef), /Do not launch/)
+  await runDevThread('dev_thread_recover', { sessionId, importRef: selected.importRef }, ctx, connect, routes)
   assert.equal(await settle(), false, 'read-only pin cannot settle a private follow-up')
-  assert.ok(!JSON.stringify(await inspect(selected.importToken)).includes('withheld private'))
+  assert.ok(!JSON.stringify(await inspect(selected.importRef)).includes('withheld private'))
   first.pullRequests = [{ url: writerPullRequestUrl({ ...original, prNumber: 18 }), state: 'open' }]
-  await assert.rejects(cleanup(selected.importToken), /linked pull requests/)
+  await assert.rejects(cleanup(selected.importRef), /linked pull requests/)
   first.pullRequests = []
-  const requested = await cleanup(selected.importToken)
+  const visibleSelection = JSON.parse(modelOutput(selected)) as typeof selected
+  assert.equal(visibleSelection.importRef, selected.importRef)
+  const requested = await cleanup(visibleSelection.importRef)
   assert.ok('cleanupRequested' in requested && requested.cleanupRequested)
-  assert.ok(!JSON.stringify(await inspect(selected.importToken)).includes('withheld private'))
+  assert.ok(!JSON.stringify(await inspect(selected.importRef)).includes('withheld private'))
   first.pending = 1
   assert.equal(await settle(), false, 'a pending card blocks selected cleanup')
   first.pending = 0
@@ -198,7 +256,7 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.equal(await settle(), true)
   assert.equal(await check(), '')
   await db.task.update({ where, data: { status } })
-  assert.equal((await inspect(selected.importToken)).status, 'settled')
+  assert.equal((await inspect(selected.importRef)).status, 'settled')
   assert.equal(first.settled, true)
   assert.equal(second.settled, false)
   await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importSettlement' WHERE id = ${sessionId}::uuid`

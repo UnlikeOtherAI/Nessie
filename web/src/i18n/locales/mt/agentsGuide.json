@@ -335,7 +335,7 @@
       "steps": [
         "Iftaħ it-tab <strong>Dwar</strong> tal-aġent u mur għal <strong>Mudell</strong>.",
         "Taħt <strong>Il-kompjuters tiegħek</strong>, agħżel <strong>Codex fuq</strong> jew <strong>Claude Code fuq</strong> segwit mill-isem tal-kompjuter.",
-        "Aqra n-nota taħt il-kamp: tgħid li l-mistoqsijiet u t-tweġibiet imorru għand OpenAI jew Anthropic taħt il-pjan tiegħek. Sejvja."
+        "Aqra n-nota taħt il-kamp: tgħid li l-mistoqsijiet u t-tweġibiet imorru għand OpenAI jew Anthropic taħt il-pjan tiegħek. Sejvja. Erġa’ iftaħ is-settings tal-aġent biex tara liema kompjuter għażilt. Jekk ma jkunx disponibbli, Nessie ma jagħżilx ieħor awtomatikament."
       ],
       "wordsIntro": "Meta l-programm ma jkunx jista’ jwieġeb, il-kamp tal-mudell tal-aġent, <strong>IA li taħdem fuq dan il-kompjuter</strong> tal-kompjuter u l-konversazzjoni jgħidu għaliex:",
       "words": [

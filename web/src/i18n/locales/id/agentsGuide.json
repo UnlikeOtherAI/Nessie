@@ -335,7 +335,7 @@
       "steps": [
         "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
         "Di bawah <strong>Komputer Anda</strong>, pilih <strong>Codex di</strong> atau <strong>Claude Code di</strong> lalu nama komputernya.",
-        "Baca catatan di bawah kolom: catatan itu menyebutkan bahwa prompt dan balasan dikirim ke OpenAI atau Anthropic sesuai paket Anda. Simpan."
+        "Baca catatan di bawah kolom: catatan itu menyebutkan bahwa prompt dan balasan dikirim ke OpenAI atau Anthropic sesuai paket Anda. Simpan. Buka kembali pengaturan agen untuk melihat komputer yang Anda pilih. Jika komputer itu tidak tersedia, Nessie tidak akan memilih komputer lain secara otomatis."
       ],
       "wordsIntro": "Ketika program tidak dapat menjawab, kolom model agen, <strong>AI yang berjalan di komputer ini</strong> pada komputer, dan percakapan menjelaskan sebabnya:",
       "words": [

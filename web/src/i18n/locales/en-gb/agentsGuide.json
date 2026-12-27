@@ -335,7 +335,7 @@
       "steps": [
         "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
         "Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> followed by the computer’s name.",
-        "Read the note under the field: it says that prompts and replies go to OpenAI or Anthropic under your plan. Save."
+        "Read the note under the field: it says that prompts and replies go to OpenAI or Anthropic under your plan. Save. Reopen the agent’s settings to check which computer you chose. If it’s unavailable, Nessie won’t pick another one automatically."
       ],
       "wordsIntro": "When the program cannot answer, the agent’s model field, the computer’s <strong>AI that runs on this computer</strong> and the conversation say why:",
       "words": [

@@ -335,7 +335,7 @@
       "steps": [
         "Otwórz kartę <strong>O agencie</strong> agenta i przejdź do <strong>Model</strong>.",
         "W sekcji <strong>Twoje komputery</strong> wybierz <strong>Codex na</strong> albo <strong>Claude Code na</strong>, a potem nazwę komputera.",
-        "Przeczytaj notkę pod polem: mówi, że pytania i odpowiedzi trafiają do OpenAI lub Anthropic w ramach twojego planu. Zapisz."
+        "Przeczytaj notkę pod polem: mówi, że pytania i odpowiedzi trafiają do OpenAI lub Anthropic w ramach twojego planu. Zapisz. Otwórz ponownie ustawienia agenta, aby sprawdzić, który komputer jest wybrany. Jeśli jest niedostępny, Nessie nie wybierze automatycznie innego."
       ],
       "wordsIntro": "Gdy program nie może odpowiedzieć, pole modelu agenta, <strong>AI działające na tym komputerze</strong> i rozmowa mówią, dlaczego:",
       "words": [

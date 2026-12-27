@@ -1,4 +1,4 @@
-import { redactDetectedSecrets } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, redactDetectedSecrets } from '@nessie/schemas'
 import { type Prisma, type DevThreadLink } from '@prisma/client'
 import { isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import { z } from 'zod'
@@ -6,7 +6,7 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, verifyChoice, writerSelection, type WorkspaceReader } from './dev-ticket-workspace.js'
 import {
-  coordinationScope, lockedCoordination, roleOrder, sealCoordination, specialistRoles,
+  childNoticePrefix, coordinationScope, lockedCoordination, roleOrder, sealCoordination, specialistRoles,
   readTicketSpecialistSources, validateCoordinator, type CoordinationRow,
 } from './dev-ticket-coordination.js'
 import { requestTicketSpecialist, specialistBriefSourceIds, ticketSpecialistResult } from './dev-ticket-specialists.js'
@@ -85,10 +85,22 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
   }
   const input = actions.parse(args)
   if (input.action === 'status') {
-    const items = await prisma.devTicketCoordination.findMany({ where: { ...scope, kind: { notIn: ['session', 'questions'] } },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 50, select: {
-        id: true, kind: true, status: true, verdict: true, delegationId: true, approvalId: true, runId: true,
-      } })
+    const select = { id: true, kind: true, status: true, verdict: true, delegationId: true,
+      approvalId: true, runId: true } as const
+    const child = await prisma.devTicketCoordination.findFirst({ where: { ...scope, kind: 'question',
+      key: { startsWith: childNoticePrefix }, status: 'human', runId: writer.lastRunId }, select })
+    const items = await prisma.devTicketCoordination.findMany({ where: {
+      ...scope, kind: { notIn: ['session', 'questions'] }, ...(child ? { id: { not: child.id } } : {}),
+    }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: child ? 49 : 50, select })
+    if (child) items.unshift(child)
+    const card = child?.approvalId ? await prisma.approvalRequest.findFirst({ where: {
+      id: child.approvalId, organizationId: scope.organizationId, teamId: scope.teamId, projectId: scope.projectId,
+      taskId: writer.taskId, action: APPROVAL_ACTIONS.ticketCodingDecision,
+      context: { path: ['itemId'], equals: child.id },
+    }, select: { requiredApproverUserId: true, userAlerts: { where: {
+      organizationId: scope.organizationId, messageId: { not: null },
+    }, select: { userId: true } } } }) : null
+    const privateCardDelivered = !!card?.userAlerts.some(a => a.userId === card.requiredApproverUserId)
     const delegations = await prisma.agentDelegation.findMany({ where: {
       id: { in: items.flatMap(item => item.delegationId ? [item.delegationId] : []) },
       coordinatorAgentId: ctx.agentId, returnThreadId: work.threadId, organizationId: scope.organizationId,
@@ -97,6 +109,7 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     return { coordinatorRunId: session.coordinatorRunId, next: roleOrder(session)[session.position] ?? null,
       items: items.map(({ verdict, delegationId, ...item }) => ({
         ...item, ...(item.kind !== 'instruction' ? { verdict } : {}),
+        ...(item.id === child?.id ? { privateCardDelivered } : {}),
         ...(delegationId ? { delegationStatus: states.get(delegationId) } : {}),
       })) }
   }

@@ -84,8 +84,8 @@ export const modelOptionSubtitle = (option: AgentModelOption): string =>
  * `modelSubscriptionId` narrows a person who has linked TWO accounts at one
  * provider: both accounts contribute a row per model, identical in
  * (provider, model), and the pointer is the only thing that tells them apart.
- * Omitted or blank — the Design Assistant names a model, never an account —
- * the first matching row stands, as it always did.
+ * A new computer choice names a host and build. On reopening, the agent
+ * instead names a binding. Neither may fall through to a different computer.
  */
 export const findModelOption = (
   options: AgentModelOption[],
@@ -94,6 +94,7 @@ export const findModelOption = (
   modelSubscriptionId?: string,
   localInferenceHostId?: string,
   localManifestDigest?: string,
+  localInferenceBindingId?: string | null,
 ): AgentModelOption | undefined => {
   const matches = options.filter(
     (option) => option.model === model && option.provider === provider,
@@ -104,9 +105,11 @@ export const findModelOption = (
       && (!localManifestDigest || option.localManifestDigest === localManifestDigest),
     )
   }
-  if (!modelSubscriptionId) return matches[0]
-  return matches.find((option) => option.modelSubscriptionId === modelSubscriptionId)
-
+  if (modelSubscriptionId) return matches.find((option) => option.modelSubscriptionId === modelSubscriptionId)
+  if (localInferenceBindingId && matches.some(modelOptionUsesExecutor)) {
+    return matches.find(option => option.localInferenceBindingId === localInferenceBindingId)
+  }
+  return matches[0]
 }
 
 /** Everything a search may match an option on, lower-cased. */

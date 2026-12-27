@@ -335,7 +335,7 @@
       "steps": [
         "Ava agendi vahekaart <strong>Teave</strong> ja mine jaotisse <strong>Mudel</strong>.",
         "Jaotises <strong>Sinu arvutid</strong> vali <strong>Codex arvutis</strong> või <strong>Claude Code arvutis</strong> ning arvuti nimi.",
-        "Loe välja all olevat märkust: see ütleb, et päringud ja vastused lähevad sinu paketi alusel OpenAI-sse või Anthropicu. Salvesta."
+        "Loe välja all olevat märkust: see ütleb, et päringud ja vastused lähevad sinu paketi alusel OpenAI-sse või Anthropicu. Salvesta. Kui avad agendi seaded uuesti, näed valitud arvutit. Kui see pole saadaval, ei vali Nessie automaatselt teist arvutit."
       ],
       "wordsIntro": "Kui programm ei saa vastata, ütlevad agendi mudeli väli, arvuti <strong>Selles arvutis töötav tehisintellekt</strong> ja vestlus, miks:",
       "words": [

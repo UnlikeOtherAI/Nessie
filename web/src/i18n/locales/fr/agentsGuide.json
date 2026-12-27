@@ -335,7 +335,7 @@
       "steps": [
         "Ouvrez l’onglet <strong>À propos</strong> de l’agent et rendez-vous dans <strong>Modèle</strong>.",
         "Sous <strong>Vos ordinateurs</strong>, choisissez <strong>Codex sur</strong> ou <strong>Claude Code sur</strong>, suivi du nom de l’ordinateur.",
-        "Lisez la note sous le champ : elle indique que les questions et les réponses sont transmises à OpenAI ou à Anthropic selon votre offre. Enregistrez."
+        "Lisez la note sous le champ : elle indique que les questions et les réponses sont transmises à OpenAI ou à Anthropic selon votre offre. Enregistrez. Rouvrez les paramètres de l’agent pour vérifier quel ordinateur vous avez choisi. S’il est indisponible, Nessie n’en choisit pas un autre automatiquement."
       ],
       "wordsIntro": "Lorsque le programme ne peut pas répondre, le champ de modèle de l’agent, l’ordinateur <strong>IA qui s’exécute sur cet ordinateur</strong> et la conversation indiquent pourquoi :",
       "words": [

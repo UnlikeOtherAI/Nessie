@@ -335,7 +335,7 @@
       "steps": [
         "Öppna agentens flik <strong>Om</strong> och gå till <strong>Modell</strong>.",
         "Under <strong>Dina datorer</strong> väljer du <strong>Codex på</strong> eller <strong>Claude Code på</strong> följt av datorns namn.",
-        "Läs noteringen under fältet: den säger att prompter och svar går till OpenAI eller Anthropic under din plan. Spara."
+        "Läs noteringen under fältet: den säger att prompter och svar går till OpenAI eller Anthropic under din plan. Spara. Öppna agentens inställningar igen för att se vilken dator du valde. Om den inte är tillgänglig väljer Nessie inte automatiskt en annan."
       ],
       "wordsIntro": "När programmet inte kan svara visar agentens modellfält, datorns <strong>AI som körs på den här datorn</strong> och konversationen varför:",
       "words": [

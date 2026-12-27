@@ -103,7 +103,9 @@ export const usePausedPrivateAgentCount = (enabled: boolean) =>
     queryKey: agentKeys.pausedPrivateCount,
   })
 
-export const useAgentModelOptions = (agentId?: string, options?: { privateCreate?: boolean; enabled?: boolean }) => {
+export const useAgentModelOptions = (agentId?: string, options?: {
+  privateCreate?: boolean; enabled?: boolean; bindingId?: string | null
+}) => {
   const content = useTeamContentContext()
   const scope = content.generation
   const privateCreate = !agentId && options?.privateCreate === true
@@ -118,7 +120,7 @@ export const useAgentModelOptions = (agentId?: string, options?: { privateCreate
       previousQuery !== undefined && previousQuery.queryKey.at(-1) === scope && previousQuery.queryKey[2] === catalogue
         ? previousData
         : undefined,
-    queryKey: (generation) => agentKeys.modelOptions(agentId, generation, privateCreate),
+    queryKey: (generation) => agentKeys.modelOptions(agentId, generation, privateCreate, options?.bindingId),
     staleTime: 60_000,
   })
 }

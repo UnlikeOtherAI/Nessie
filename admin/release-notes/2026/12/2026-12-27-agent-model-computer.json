@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Agent settings show the saved computer",
+  "changes": [
+    "When several computers offer the same model, reopening About shows the computer you chose. If it’s unavailable, Nessie no longer shows a different computer in its place.",
+    "This fixes the name in settings. Your agent keeps using the same connection."
+  ]
+}

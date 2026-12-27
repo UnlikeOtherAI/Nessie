@@ -80,7 +80,7 @@
   },
   "answer": {
     "title": "Odgovorite na ono što sesija traži",
-    "intro": "Asistenti za kodiranje staju da pitaju pre nego što pokrenu komandu, promene fajlove, upotrebe alatku, traže odgovor ili ključ. Svako pitanje je kartica na kraju razgovora sesije. Kada vlasnik računara uključi ticketQuestions, agent zadatka može da odgovara na inženjerska pitanja u sopstvenoj sesiji kodiranja. Dozvole i tajne i dalje idu vlasniku.",
+    "intro": "Asistenti za kodiranje staju da pitaju pre nego što pokrenu komandu, promene fajlove, upotrebe alatku, traže odgovor ili ključ. Svako pitanje je kartica na kraju razgovora sesije. Kada vlasnik računara uključi ticketQuestions, agent zadatka može da odgovara na inženjerska pitanja u sopstvenoj sesiji kodiranja. Dozvole i tajne i dalje idu vlasniku. U svakom krugu glavne sesije Nessie šalje vlasniku veze jedno privatno obaveštenje o zahtevima recenzenata za odobrenje. Proverite komande u aplikaciji T3 Code.",
     "steps": [
       "Otvorite sesiju označenu s <strong>Potrebno odobrenje</strong>, <strong>Ima pitanje</strong> ili <strong>Traži tajnu</strong>.",
       "Pročitajte karticu: tačnu komandu i fasciklu, fajlove uz <strong>Prikaži izmene</strong>, ili pitanje.",

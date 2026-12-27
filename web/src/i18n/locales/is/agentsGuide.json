@@ -335,7 +335,7 @@
       "steps": [
         "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
         "Undir <strong>Tölvurnar þínar</strong> velurðu <strong>Codex á</strong> eða <strong>Claude Code á</strong> og síðan nafn tölvunnar.",
-        "Lestu skýringuna undir reitnum: hún segir að fyrirspurnir og svör fari til OpenAI eða Anthropic samkvæmt áskrift þinni. Vistaðu."
+        "Lestu skýringuna undir reitnum: hún segir að fyrirspurnir og svör fari til OpenAI eða Anthropic samkvæmt áskrift þinni. Vistaðu. Opnaðu stillingar fulltrúans aftur til að sjá hvaða tölvu þú valdir. Ef hún er ekki tiltæk velur Nessie ekki sjálfkrafa aðra."
       ],
       "wordsIntro": "Þegar forritið getur ekki svarað segja líkanreitur umboðsmannsins, <strong>Gervigreind sem keyrir á þessari tölvu</strong> á tölvunni og samtalið hvers vegna:",
       "words": [

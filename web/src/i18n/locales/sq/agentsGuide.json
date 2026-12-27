@@ -335,7 +335,7 @@
       "steps": [
         "Hapni skedën <strong>Rreth</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
         "Te <strong>Kompjuterët tuaj</strong>, zgjidhni <strong>Codex në</strong> ose <strong>Claude Code në</strong>, pastaj emrin e kompjuterit.",
-        "Lexoni shënimin nën fushë: thotë se kërkesat dhe përgjigjet shkojnë te OpenAI ose Anthropic sipas planit tuaj. Ruaj."
+        "Lexoni shënimin nën fushë: thotë se kërkesat dhe përgjigjet shkojnë te OpenAI ose Anthropic sipas planit tuaj. Ruaj. Rihapni cilësimet e agjentit për të parë cilin kompjuter keni zgjedhur. Nëse nuk është i disponueshëm, Nessie nuk zgjedh automatikisht një tjetër."
       ],
       "wordsIntro": "Kur programi nuk mund të përgjigjet, fusha e modelit të agjentit, <strong>IA që vepron në këtë kompjuter</strong> i kompjuterit dhe biseda thonë arsyen:",
       "words": [

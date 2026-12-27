@@ -22,7 +22,7 @@ import {
 } from './dev-ticket-workspace.js'
 import { z } from 'zod'
 import { DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog,
-  ticketChildApprovals, t3TurnBusy } from '@nessie/mcp-manage'
+  queuedBehindWriter, ticketChildApprovals, t3TurnBusy } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receipt.js'
 import { runDevThreadOrganize } from './dev-thread-organize.js'
@@ -31,6 +31,20 @@ import { authorizeDevThread } from './dev-thread-authority.js'
 const id = z.string().uuid()
 const message = z.string().min(1).max(20_000)
 const linkArgs = z.object({ sessionId: id }).strict()
+const importRef = z.string().regex(/^[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-a[a-f0-9]{3}-[a-f0-9]{12}$/)
+// Older in-flight tool calls can still identify a copy by its original fingerprint.
+const importSelector = { importRef: importRef.optional(), importToken: z.string().regex(/^[a-f0-9]{64}$/).optional() }
+const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(true).optional() })
+  .refine(input => !!input.importRef !== !!input.importToken)
+const readArgs = linkArgs.extend({
+  limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(), after: z.string().optional(),
+  mergedEvidence: z.boolean().optional(), imports: z.boolean().optional(), ...importSelector,
+}).refine(input => !(input.importToken && input.importRef), 'Select only one copy.')
+  .refine(input => !(input.importRef || input.importToken) || input.imports, 'Use importRef with imports:true.')
+  .refine(input => !(input.imports && input.mergedEvidence), 'Check imports and merged evidence separately.')
+  .refine(input => !(input.imports || input.mergedEvidence)
+    || (input.before === undefined && input.after === undefined),
+    'Use before and after only for activity pages.')
 
 const requestScope = (auth: Awaited<ReturnType<typeof authorizeDevThread>>) => ({
   id: auth.env.id, teamId: auth.teamId, organizationId: auth.organizationId, instanceId: auth.env.instanceId,
@@ -42,9 +56,17 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const { prisma, mcpSecrets } = ctx
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
-  const token = z.string().regex(/^[a-f0-9]{64}$/)
-  const relink = linkArgs.extend({ importToken: token, settleOnly: z.literal(true).optional() }).safeParse(args)
-  if (name === 'dev_thread_recover' && !relink.success) return recoverTicketThread(ctx, args, connect, readRoutes)
+  const read = name === 'dev_thread_read' ? readArgs.parse(args) : undefined
+  const relink = relinkArgs.safeParse(args)
+  if (name === 'dev_thread_recover' && !relink.success) {
+    if (args && typeof args === 'object'
+      && ('sessionId' in args || 'importRef' in args || 'importToken' in args || 'settleOnly' in args)) {
+      throw new Error('Use dev_thread_read with the original sessionId and imports:true. '
+        + 'For a verified idle copy, retry dev_thread_recover with only sessionId and its current importRef. '
+        + 'For cleanup after merge and release, also pass settleOnly:true. Verify the settlement receipt.')
+    }
+    return recoverTicketThread(ctx, args, connect, readRoutes)
+  }
   if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
   const { sessionId } = linkArgs.strip().parse(args)
   const initialLink = await prisma.devThreadLink.findFirst({ where: { id: sessionId,
@@ -64,7 +86,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     else if (writer) route = await currentWriter(prisma, writer, link, readRoutes)
   }
   await revalidate()
-  if ((ended && name === 'dev_thread_publish') || name === 'dev_thread_read' && linkArgs.extend({ mergedEvidence: z.literal(true) }).safeParse(args).success) {
+  if ((ended && name === 'dev_thread_publish') || read?.mergedEvidence) {
     if (!writer || !ctx.consumedSources) throw new Error('No ticket writer for this session.')
     const workspace = await currentWorkspace(prisma, writer, link, readRoutes)
     const request = await publisher(workspace, { maxReadBytes: 2_000_000 })
@@ -76,8 +98,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
     return evidence
   }
-  const inspect = linkArgs.extend({ imports: z.literal(true), importToken: token.optional() }).safeParse(args)
-  if (name === 'dev_thread_recover' || (name === 'dev_thread_read' && inspect.success)) {
+  if (name === 'dev_thread_recover' || read?.imports) {
     if (!writer || !ctx.consumedSources || !ctx.executorCommandEncryptionSecret || !auth.triggerId) {
       throw new Error('Ticket import verification requires an authorized ticket session.')
     }
@@ -86,9 +107,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
     if (name === 'dev_thread_recover' && relink.success) {
-      return relinkImport(ctx, deps, relink.data.importToken, relink.data.settleOnly)
+      return relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!, relink.data.settleOnly)
     }
-    return inspectImports(ctx, deps, inspect.data?.importToken)
+    return inspectImports(ctx, deps, read?.importRef ?? read?.importToken)
   }
   const coordinated = writer && await coordinationSession(prisma, writer)
   if (name === 'dev_thread_move') {
@@ -222,8 +243,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       return configureTicketThread(ctx, writer, link, client, args, checkAdmission, readRoutes)
     }
     case 'dev_thread_read': {
-      const page = linkArgs.extend({ limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(),
-        after: z.string().optional() }).parse(args)
+      const page = read!
       const stray: { notice?: string; childApprovalPending?: true } = {}
       if (writer && !ended) await follow(await readActiveThread())
       const log = await linkedThreadLog(prisma, client, link, page, null, async response => {
@@ -234,15 +254,17 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
           return
         }
         if (writer.pendingTurn) throw new Error('Reconcile the original T3 turn before reading results.')
-        if (sessionMovedOn(writer, response.thread)) throw new Error('The session just started another turn. Read it again.')
+        if (sessionMovedOn(writer, response.thread) && !queuedBehindWriter(response, writer.lastRunId)) {
+          throw new Error('The session just started another turn. Read it again.')
+        }
         await revalidate()
         await recordThreadEvidence(prisma, writer, response)
         const notices = [strayBranch(writer, response.thread), unlinkedPull(writer, response.thread),
           await withheldTurn(prisma, writer, link)].filter(Boolean)
         if ((await ticketChildApprovals(client, response, writer.lastRunId)).length) {
           stray.childApprovalPending = true
-          notices.push('A T3 subagent needs approval. If you have not asked about this issue yet, '
-            + 'send the owner the parent session link privately.')
+          notices.push('A T3 subagent needs approval. Nessie routes a private notice to the owner. '
+            + 'Check privateCardDelivered in dev_thread_coordinate status. Do not send a duplicate.')
         }
         if (notices.length) stray.notice = notices.join(' ')
       })

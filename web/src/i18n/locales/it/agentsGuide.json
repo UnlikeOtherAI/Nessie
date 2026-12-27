@@ -335,7 +335,7 @@
       "steps": [
         "Apri la scheda <strong>Informazioni</strong> dell’agente e vai su <strong>Modello</strong>.",
         "In <strong>I tuoi computer</strong>, scegli <strong>Codex su</strong> oppure <strong>Claude Code su</strong>, seguito dal nome del computer.",
-        "Leggi la nota sotto il campo: indica che prompt e risposte vanno a OpenAI o Anthropic secondo il tuo piano. Salva."
+        "Leggi la nota sotto il campo: indica che prompt e risposte vanno a OpenAI o Anthropic secondo il tuo piano. Salva. Riapri le impostazioni dell’agente per vedere quale computer hai scelto. Se non è disponibile, Nessie non ne sceglie un altro automaticamente."
       ],
       "wordsIntro": "Quando il programma non può rispondere, il campo modello dell’agente, la voce <strong>IA che gira su questo computer</strong> del computer e la conversazione spiegano il motivo:",
       "words": [
