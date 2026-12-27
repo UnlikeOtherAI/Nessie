@@ -223,7 +223,7 @@
       "<strong>Cainéil Clients</strong> — gach cainéal Clients a bhfuil an gníomhaire air san fhoireann seo: a chineál, ról an ghníomhaire ansin, an bhfuil treoracha ag an ngníomhaire dó, agus i gcás comhrá suímh gréasáin na fillteáin as a bhfreagraíonn sé agus freagraí uathoibríocha an lae inniu. Osclaíonn gach sraith leathanach an chainéil, áit a n-athraítear an ról agus na treoracha. Deir an chuid freisin: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
     "check": "Má tá rochtain riarthóra córais UnlikeOtherAI agat, tairgeann <strong>Tools and apps</strong> <strong>Check access</strong> chun a fheiceáil cad is féidir leis an ngníomhaire a bhaint amach agus cén fáth.",
-    "protected": "Is le húinéir nó riarthóir na heagraíochta na huirlisí brabhsálaí sa scamall, tionscadail agus uirlisí cosanta eile a dheonú. Má theastaíonn cead nua ó uirlis DeepCRM, fanann sí múchta go dtí go dtugtar an cead sin di.",
+    "protected": "Is le húinéir nó riarthóir na heagraíochta na huirlisí brabhsálaí sa scamall, tionscadail agus uirlisí cosanta eile a dheonú. Má theastaíonn cead nua ó uirlis DeepCRM, fanann sí múchta go dtí go dtugtar an cead sin di. Má bhaineann DeepCRM uirlis agus tú ag sábháil, imíonn sí den liosta.",
     "figureAlt": "Rochtain gníomhaire, oscailte ó Ardchéimnithe, le lasca dá uirlisí agus a aipeanna ceangailte",
     "figureCaption": "Rochtain: sábháiltear gach lasc de réir mar a bhrúnn tú é."
   },

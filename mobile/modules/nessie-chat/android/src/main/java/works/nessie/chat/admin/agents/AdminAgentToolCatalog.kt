@@ -41,6 +41,11 @@ internal data class AdminAgentToolGroup(
     val id: String, val title: String, val detail: String = "", val tools: List<AdminAgentTool>,
     val parts: List<AdminAgentToolGroup>? = null,
 ) {
+    fun removing(key: String): AdminAgentToolGroup? {
+        val kept = tools.filter { it.key != key }
+        return if (kept.isEmpty()) null else copy(tools = kept, parts = parts?.mapNotNull { it.removing(key) })
+    }
+
     fun narrowed(search: String): AdminAgentToolGroup? {
         val found = parts?.mapNotNull { it.narrowed(search) }
         val kept = found?.flatMap { it.tools } ?: tools.filter { it.matches(search) }
@@ -112,6 +117,10 @@ internal class AdminAgentToolCatalog(
 
     /** A saved policy bit can outlive the grant. DeepCRM rows start at their live defaultEnabled verdict. */
     fun openingPolicy(policy: Map<String, Boolean>): Map<String, Boolean> = policy - crmTools.map { it.key }.toSet()
+
+    fun retireCrmTool(key: String): AdminAgentToolCatalog = AdminAgentToolCatalog(
+        tools, groups.mapNotNull { it.removing(key) }, crmTools.filter { it.key != key }, isAdvertising,
+    )
 
     /** Puts DeepCRM's own sections before the connected apps. */
     fun withCrm(session: AdminSession, answer: JSONObject): AdminAgentToolCatalog {

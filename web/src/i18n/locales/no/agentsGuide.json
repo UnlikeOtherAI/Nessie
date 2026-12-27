@@ -223,7 +223,7 @@
       "<strong>Clients-kanaler</strong> — hver Clients-kanal agenten er på i dette teamet: typen, agentens rolle der, om agenten har instruksjoner for den, og for en nettsidechat mappene den svarer fra og dagens automatiske svar. Hver rad åpner kanalens side, der rollen og instruksjonene endres. Delen sier også: “Når denne agenten svarer besøkende på nettsiden, kan den bare bruke de valgte svarmappene og verktøyene for kundesvar.”"
     ],
     "check": "Hvis du har systemadministratortilgang i UnlikeOtherAI, tilbyr <strong>Verktøy og apper</strong> <strong>Sjekk tilgang</strong> for å se hva agenten kan nå, og hvorfor.",
-    "protected": "Skynettleser, prosjekter og andre beskyttede verktøy er det en eier eller administrator i organisasjonen som gir tilgang til. Hvis et DeepCRM-verktøy trenger ny tillatelse, er det slått av til tillatelsen er gitt.",
+    "protected": "Skynettleser, prosjekter og andre beskyttede verktøy er det en eier eller administrator i organisasjonen som gir tilgang til. Hvis et DeepCRM-verktøy trenger ny tillatelse, er det slått av til tillatelsen er gitt. Hvis DeepCRM fjerner et verktøy mens du lagrer, forsvinner det fra listen.",
     "figureAlt": "Agentens tilgang, åpnet fra Avansert, med brytere for verktøyene og de tilkoblede appene",
     "figureCaption": "Tilgang: hver bryter lagres når du trykker på den."
   },

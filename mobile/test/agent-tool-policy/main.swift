@@ -34,3 +34,12 @@ precondition(AdminAgentToolPolicy.isOn(stale, changed))
 precondition(AdminAgentToolPolicy.build(owner.ordinary, changed) == ["read": false, "web": false])
 let reloaded = catalogue(mayGrant: true, renewed: true)
 precondition(AdminAgentToolPolicy.isOn(reloaded.crmTools[0], reloaded.openingPolicy(raw)))
+
+var retired = owner
+retired.retireCrmTool(stale.key)
+precondition(retired.crmTools.map(\.key) == ["export", "read"])
+let section = retired.groups.first { $0.parts != nil }
+precondition(section?.tools == retired.crmTools && section?.parts?.first?.tools == retired.crmTools)
+retired.retireCrmTool("export")
+retired.retireCrmTool("read")
+precondition(retired.groups.flatMap(\.tools).map(\.key) == ["web"])

@@ -145,7 +145,7 @@ test('a row DeepCRM retired mid-save is dropped, the rest of the batch resent, t
     policy: { 'row-9': false },
   }), writers)
   assert.deepEqual(outcome.failure, null)
-  assert.deepEqual(outcome.removed, ['crm_tool_2'])
+  assert.deepEqual(outcome.removed, [{ enabled: true, name: 'crm_tool_2', registryEntryId: 'row-2' }])
   assert.deepEqual(outcome.landed.changes.map((landed) => landed.registryEntryId), ['row-1', 'row-3'])
   assert.equal(outcome.landed.policy, true)
   assert.deepEqual(calls.map((call) => call.kind), ['entries', 'entries', 'policy'])
@@ -153,6 +153,19 @@ test('a row DeepCRM retired mid-save is dropped, the rest of the batch resent, t
     (calls[1]!.body as { toolRegistryEntryId: string }[]).map((entry) => entry.toolRegistryEntryId),
     ['row-1', 'row-3'],
   )
+})
+
+test('a missing builtin registry link refuses the change without claiming DeepCRM saved it', async () => {
+  const gone = new ApiClientError('Entry missing.', 'TOOL_REGISTRY_ENTRY_NOT_FOUND', 404)
+  const { calls, writers } = recordingWriters(() => gone)
+  const outcome = await runToolAccessSave(planToolAccessSave({
+    builtinExplicit: [{ enabled: true, key: 'project_creator', name: 'Create projects', registryEntryId: 'row-p' }],
+    deepCrmExplicit: [],
+    policy: { web_search: false },
+  }), writers)
+  assert.equal(outcome.failure?.error, gone)
+  assert.deepEqual(outcome.removed, [])
+  assert.deepEqual(calls.map(call => call.kind), ['entry'])
 })
 
 test('a 404 that names no row of the batch is a failure, not a removal', async () => {

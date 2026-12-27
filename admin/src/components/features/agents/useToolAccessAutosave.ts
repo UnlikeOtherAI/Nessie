@@ -37,10 +37,11 @@ export const useToolAccessAutosave = (input: {
   /** Wait for both catalogues: a row that has not loaded cannot be compared. */
   catalogReady: boolean
   deepCrmOptions: readonly DesignerToolOption[]
+  onRemoved: (registryIds: string[]) => void
   options: readonly DesignerToolOption[]
 }) => {
   const { t } = useTranslation('agents')
-  const { agent, catalogReady } = input
+  const { agent, catalogReady, onRemoved } = input
   const refreshDeepCrm = useRefreshDeepCrmAgentTools()
   // The mutations' own functions, which keep their identity across renders;
   // the mutation objects do not.
@@ -82,12 +83,13 @@ export const useToolAccessAutosave = (input: {
         ? advertisingPolicySave(rows, sent, have.current) : { toolPolicy }) }),
     })
     have.current = applyLandedToolAccess(rows, have.current, sent, outcome.landed)
+    if (outcome.removed.length) onRemoved(outcome.removed.map(change => change.registryEntryId))
     // A DeepCRM row moved by either writer changes the agent-tools verdict
     // its rows are drawn from; the fresh verdict is read before the page
     // settles, so a saved switch never flicks back for a frame.
     if (changes.deepCrmExplicit.length > 0 || changes.policy) await refreshDeepCrm()
-    if (outcome.removed.length > 0) {
-      setNotice(t('deepCrm.removedTools', { tools: outcome.removed.join(', ') }))
+    if (outcome.removed.length > 0 && !outcome.failure) {
+      setNotice(t('deepCrm.removedTools', { tools: outcome.removed.map(change => change.name).join(', ') }))
     }
     if (outcome.failure) {
       const reason = formErrorMessage(outcome.failure.error, t('tools.saveFailed'))
@@ -102,7 +104,8 @@ export const useToolAccessAutosave = (input: {
     inFlight.current = false
     setSaving(false)
     setSettled((count) => count + 1)
-  }, [agent.id, agent.recruitKey, catalogReady, refreshDeepCrm, setExplicitPolicies, setExplicitPolicy, t, updateAgent])
+  }, [agent.id, agent.recruitKey, catalogReady, onRemoved, refreshDeepCrm,
+    setExplicitPolicies, setExplicitPolicy, t, updateAgent])
 
   useEffect(() => {
     void flush()

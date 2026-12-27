@@ -102,7 +102,7 @@ import SwiftUI
         ? reason : AdminAgentWords.adminCount("agents.deepCrm.saveFailed", names.count, values)
       want = have
     }
-    if !removed.isEmpty {
+    if !removed.isEmpty, refusal == nil {
       notice = adminText("agents.deepCrm.removedTools", ["tools": AdminAgentWords.list(removed)])
     }
     return want != sent && refusal == nil
@@ -141,8 +141,10 @@ import SwiftUI
       } catch let error as ChatFailure where error.status == 404 && error.code == "TOOL_REGISTRY_ENTRY_NOT_FOUND" {
         let named = error.details["toolRegistryEntryId"].text
         let place = rest.firstIndex { $0.entry == named } ?? (rest.count == 1 && named.isEmpty ? 0 : nil)
-        guard let place else { throw error }
-        removed.append(rest.remove(at: place).tool.label)
+        guard let place, rest[place].tool.crm != nil else { throw error }
+        let gone = rest.remove(at: place).tool
+        catalog?.retireCrmTool(gone.key)
+        removed.append(gone.label)
       }
     }
     return removed

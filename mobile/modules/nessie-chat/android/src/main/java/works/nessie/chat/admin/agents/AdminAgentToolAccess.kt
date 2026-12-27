@@ -119,7 +119,7 @@ internal class AdminAgentToolAccess(
             )
             want = have
         }
-        if (removed.isNotEmpty()) {
+        if (removed.isNotEmpty() && refusal == null) {
             notice = session.adminText("agents.deepCrm.removedTools", "tools" to words.list(removed))
         }
         return want != sent && refusal == null
@@ -162,6 +162,8 @@ internal class AdminAgentToolAccess(
                 val named = error.agentDetails.text("toolRegistryEntryId")
                 val gone = rest.firstOrNull { it.tool.grant == named }
                     ?: rest.singleOrNull()?.takeIf { named.isEmpty() } ?: throw error
+                if (gone.tool.crm == null) throw error
+                catalog = catalog?.retireCrmTool(gone.tool.key)
                 removed += gone.tool.label
                 rest = rest - gone
             }

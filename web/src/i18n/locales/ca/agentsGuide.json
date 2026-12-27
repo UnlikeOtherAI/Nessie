@@ -223,7 +223,7 @@
       "<strong>Canals de Clients</strong> — tots els canals de Clients en què és l'agent en aquest equip: el tipus, el rol de l'agent, si l'agent hi té instruccions i, en un xat web, les carpetes des de les quals respon i les respostes automàtiques d'avui. Cada fila obre la pàgina del canal, on es canvien el rol i les instruccions. La secció també diu: «Quan respon els visitants del lloc web, aquest agent només pot fer servir les carpetes de respostes triades i les eines de resposta a clients.»"
     ],
     "check": "Si tens accés d'administrador del sistema de UnlikeOtherAI, <strong>Eines i aplicacions</strong> ofereix <strong>Comprova l'accés</strong> per veure a què pot arribar l'agent i per què.",
-    "protected": "El navegador al núvol, els projectes i altres eines protegides els ha de concedir un propietari o administrador de l'organització. Si una eina de DeepCRM necessita una nova autorització, continua desactivada fins que la rep.",
+    "protected": "El navegador al núvol, els projectes i altres eines protegides els ha de concedir un propietari o administrador de l'organització. Si una eina de DeepCRM necessita una nova autorització, continua desactivada fins que la rep. Si DeepCRM retira una eina mentre deseu els canvis, desapareix de la llista.",
     "figureAlt": "L’Accés d’un agent, obert des d’Avançat, amb interruptors per a les seves eines i aplicacions connectades",
     "figureCaption": "Accés: cada interruptor es desa en prémer-lo."
   },
