@@ -49,6 +49,7 @@ type EditorMode = 'template-edit' | 'create-from-template' | 'make-template'
 const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const { t } = useTranslation('agents')
   const { t: channelText } = useTranslation('channels')
+  const { t: common } = useTranslation('common')
   const { me } = useAuthSession()
   const navigate = useOpenRoute()
   const location = useLocation()
@@ -147,7 +148,7 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
             </div>
             {!canManageTemplates ? <p className="text-xs text-[color:var(--tx3)]">{t('todos.ownerOnly')}</p> : null}
             {todoCanStart(todo) ? (
-              <QueryState className="py-2" query={channels} loadingLabel={t('loading', { ns: 'common' })}
+              <QueryState className="py-2" query={channels} loadingLabel={common('loading')}
                 errorLabel={channelText('channels.listLoadFailed')}
                 isEmpty={!target} emptyLabel={t('todos.instances.noChannel')}>
                 {() => (

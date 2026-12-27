@@ -54,6 +54,7 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
   onCreated: (invited: number) => void
 }) => {
   const { t } = useTranslation('teamCalendar')
+  const { t: common } = useTranslation('common')
   const access = useMeetingAccess(teamId)
   const checking = access.isLoading || !access.isFetchedAfterMount
   const ready = !checking && !access.isError && access.data?.refusal === null
@@ -152,7 +153,7 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
               rows={3} value={guestText} />
           </FormField>
           {loadingGuests ? (
-            <p className="tcal-schedule-note" role="status">{t('common:loading')}</p>
+            <p className="tcal-schedule-note" role="status">{common('loading')}</p>
           ) : unaddressed.length > 0 && edited === null ? (
             <p className="tcal-schedule-note">
               {t('schedule.noAddress', {
