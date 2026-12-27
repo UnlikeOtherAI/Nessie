@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check ticket and session status together",
+  "changes": [
+    "The CTO’s hourly instructions now cover external merges and imported T3 sessions. The CTO checks for open questions and unfinished work before settling a session."
+  ]
+}

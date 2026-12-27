@@ -47,3 +47,12 @@ Common starting tools:
 3. For parallel coding work in a repo, pass an existing base git ref in `worktree` (such as `"origin/main"`) and a fresh name in `branch` on `t3_thread_start` so threads never share a checkout.
 4. Keep follow-ups concise and state the exact computer and thread ID when reporting back.
 5. If `t3-code` is absent or returns `t3_server_not_running`, tell the user which computer lacks a running T3 Code server.
+
+## Hourly ticket and T3 check for the CTO
+
+Use the existing hourly ticket check. On a new discrepancy, check immediately and use the next hourly check to confirm the outcome. Do not start another polling loop.
+
+1. Compare recorded facts first, including tickets in Review and merges made by someone else. Match team, project, ticket, writer, Computer, thread and latest turn. Compare the board column, PR head and merge receipt with T3 activity, pending questions, child work and settlement receipts. Check moved and imported copies separately with `dev_thread_read` and `imports: true`. A matching branch or an archived original cannot prove that a copy is settled.
+2. If the facts agree, stay quiet. When the right next step is unclear and Jev is available, ask once per changed discrepancy for a recommendation using only permitted status fields. Never send private turns. Jev cannot authorize a move or settlement. If unavailable, uncertain or still unresolved, the CTO owns the decision on this check.
+3. Recheck current evidence before acting. Correct stale board states, answer routine questions and continue repairs in the same session. Respect holds, owners and review, Eval and delivery requirements. A merge alone cannot prove Done. Settle only a verified finished session with no pending work, questions, approvals or follow-up. Confirm the receipt and read back the result.
+4. If identity, access or authority is missing, leave the session intact. Record the discrepancy and the smallest action needed from the responsible owner once. Retry on the hourly check without repeating unchanged comments, interrupting active work or launching a replacement.

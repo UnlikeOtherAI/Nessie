@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { sessionCheckNote } from './ticket-session-check.js'
+
+const merged = { review: true, released: true, merged: true, settled: true, importPending: false, state: 'closed' }
+
+test('Review can legitimately follow a merge. A missing receipt needs verification, never automatic closure', () => {
+  assert.equal(sessionCheckNote(merged), '')
+  assert.equal(sessionCheckNote({ ...merged, importPending: null }), '')
+  assert.match(sessionCheckNote({ ...merged, settled: false }), /merged PR/)
+  assert.match(sessionCheckNote({ ...merged, importPending: true }), /import receipt/)
+  assert.equal(sessionCheckNote({ ...merged, merged: null, importPending: true }), '')
+})
+
+test('flag active review work and waiting sessions, ignoring stale reports from released writers', () => {
+  const live = { ...merged, released: false, merged: false, settled: false, state: 'working' }
+  assert.match(sessionCheckNote(live), /Review/)
+  assert.equal(sessionCheckNote({ ...live, review: false }), '')
+  assert.match(sessionCheckNote({ ...live, state: 'waiting' }), /input/)
+  assert.equal(sessionCheckNote({ ...live, state: 'waiting', released: true }), '')
+})

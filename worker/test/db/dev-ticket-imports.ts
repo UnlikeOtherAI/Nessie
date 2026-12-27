@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { Prisma } from '@prisma/client'
 import { setAgentToolPolicyForRegistryEntry, type devT3Connection } from '@nessie/mcp-manage'
+import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
@@ -86,14 +87,22 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   const pinned = await runDevThread('dev_thread_recover', { sessionId, importToken: chosen.importToken }, ctx, connect, routes)
   assert.ok('readOnly' in pinned && pinned.readOnly)
   assert.equal((await readWriter(db, sessionId))?.sessionId, source.threadId)
+  const where = { id: original.taskId }
+  const { status } = await db.task.findUniqueOrThrow({ where })
+  await db.task.update({ where, data: { status: 'review' } })
+  const check = () => checkTicketSession(db, original)
+  assert.equal(await checkTicketSession(db, { ...original, taskId: original.workId }), '')
   first.pending = 2
   assert.equal(await settle(), false)
+  assert.match(await check(), /import receipt/)
   first.pending = 0
   first.background = true
   assert.equal(await settle(), false)
   first.background = false
   first.loseSettle = true
   assert.equal(await settle(), true)
+  assert.equal(await check(), '')
+  await db.task.update({ where, data: { status } })
   assert.equal(first.settled, true)
   assert.equal(second.settled, false)
   await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importSettlement' WHERE id = ${sessionId}::uuid`
