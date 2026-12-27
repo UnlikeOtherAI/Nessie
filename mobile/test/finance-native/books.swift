@@ -2,6 +2,15 @@ import Foundation
 
 /// Which business a Finance request and a Finance address name.
 func financeBookChecks(_ id: String) {
+  let primary = ChatValue.object(["id": .string("one")])
+  let other = ChatValue.object(["id": .string("two")])
+  let linked = AppBooksChoice(firstID: primary.id, query: ["connection": other.id, "proposal": "review"])
+  precondition(linked.connection(in: [primary]) == nil)
+  precondition(linked.connection(in: [primary, other]) == other && linked.proposalID == "review")
+  let picked = AppBooksChoice(firstID: primary.id)
+  precondition(picked.connection(in: [other, primary]) == primary && picked.proposalID == nil)
+  precondition(picked.connection(in: [other]) == nil)
+  precondition(AppBooksChoice(firstID: primary.id, query: ["proposal": "review"]).proposalID == nil)
   precondition(FinanceBookPath.named("cash", id) == "cash?entityId=" + id)
   precondition(FinanceBookPath.named("/api/v1/finance/cash?area=accounts", id)
     == "/api/v1/finance/cash?area=accounts&entityId=" + id)

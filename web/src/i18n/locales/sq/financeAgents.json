@@ -56,7 +56,7 @@
       "Një deklaratë pronësie rezervon regjistrimet e shitjeve të një organizate Xero për një ekip të vetëm Nessie. Ajo nuk lejon askënd ta lexojë ose ndryshojë ato regjistrime, dhe agjentët nuk e kanë nevojë për të për të përdorur mjetet e Xero. Ju duhet leja Finance books View dhe Admin për ekipin; nëse nuk i keni, faqja ofron <strong>Rregullat e qasjes</strong>."
     ],
     "steps": [
-      "Hapni <strong>Apps</strong> › <strong>Xero</strong> › <strong>Përmbledhja</strong> dhe, te <strong>Pronësia e librave</strong>, zgjidhni <strong>Lidhjen</strong>.",
+      "Hapni <strong>Apps</strong> › <strong>Xero</strong> › <strong>Përmbledhja</strong> dhe, te <strong>Pronësia e librave</strong>, zgjidhni <strong>Lidhjen</strong>. Nëse lidhja me Xero e treguar në adresë nuk është e disponueshme, zgjidhni një tjetër. Nëse verifikimi i ekipit dështon, provoni përsëri.",
       "Zgjidhni <strong>Shqyrto pronësinë</strong> dhe kontrolloni ekipin, librat e Xero dhe lidhjen.",
       "Vendosni shenjën te <strong>Konfirmoj se të gjitha regjistrimet përkatëse të shitjeve në këta libra Xero i takojnë këtij ekipi Nessie.</strong> Zgjidhni <strong>Ruaj deklaratën</strong>, pastaj <strong>Konfirmo pronësinë</strong>."
     ],

@@ -56,7 +56,7 @@
       "Eignarhaldsyfirlýsing áskilur sölubókhald Xero-stofnunar fyrir eitt Nessie-teymi. Hún veitir engum aðgang að lestri eða breytingum á þeim færslum, og umboðsmenn þurfa hana ekki til að nota Xero-verkfærin. Þú þarft heimildirnar Fjármálabækur: Skoða og Stjórnun fyrir teymið; ef þú hefur þær ekki býður síðan upp á <strong>Aðgangsreglur</strong>."
     ],
     "steps": [
-      "Opnaðu <strong>Apps</strong> › <strong>Xero</strong> › <strong>Yfirlit</strong> og veldu undir <strong>Eignarhald á bókhaldi</strong> <strong>Connection</strong>.",
+      "Opnaðu <strong>Apps</strong> › <strong>Xero</strong> › <strong>Yfirlit</strong> og veldu undir <strong>Eignarhald á bókhaldi</strong> <strong>Connection</strong>. Ef tengingin sem vísað er til í hlekknum er ekki tiltæk skaltu velja aðra. Ef staðfesting á teyminu mistekst skaltu reyna aftur.",
       "Veldu <strong>Yfirfara eignarhald</strong> og athugaðu teymið, Xero-bókhaldið og tenginguna.",
       "Hakaðu í <strong>Ég staðfesti að öll viðeigandi sölugögn í þessu Xero-bókhaldi tilheyri þessu Nessie-teymi.</strong> Veldu <strong>Vista yfirlýsingu</strong>, og svo <strong>Staðfesta eignarhald</strong>."
     ],

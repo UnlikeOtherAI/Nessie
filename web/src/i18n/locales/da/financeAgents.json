@@ -56,7 +56,7 @@
       "En ejerskabserklæring reserverer en Xero-organisations salgsposter til ét Nessie-team. Den giver ikke nogen ret til at læse eller ændre posterne, og agenter behøver den ikke for at bruge Xero-værktøjerne. Du skal have tilladelsen Finance-bøger: Vis og Admin for teamet; hvis du ikke har dem, tilbyder siden <strong>Adgangsregler</strong>."
     ],
     "steps": [
-      "Åbn <strong>Apps</strong> › <strong>Xero</strong> › <strong>Oversigt</strong>, og vælg under <strong>Ejerskab af bøgerne</strong> <strong>Forbindelsen</strong>.",
+      "Åbn <strong>Apps</strong> › <strong>Xero</strong> › <strong>Oversigt</strong>, og vælg under <strong>Ejerskab af bøgerne</strong> <strong>Forbindelsen</strong>. Hvis forbindelsen i linket ikke er tilgængelig, skal du vælge en anden. Prøv igen, hvis teamet ikke kan bekræftes.",
       "Vælg <strong>Gennemgå ejerskab</strong>, og kontrollér teamet, Xero-bøgerne og forbindelsen.",
       "Sæt kryds i <strong>Jeg bekræfter, at alle relevante salgsposter i disse Xero-bøger hører til dette Nessie-team.</strong> Vælg <strong>Gem erklæring</strong>, og derefter <strong>Bekræft ejerskab</strong>."
     ],

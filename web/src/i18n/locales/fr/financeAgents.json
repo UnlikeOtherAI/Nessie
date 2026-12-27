@@ -56,7 +56,7 @@
       "Une déclaration de responsabilité réserve les enregistrements de ventes d’une organisation Xero à une seule équipe Nessie. Elle ne permet à personne de lire ou de modifier ces enregistrements, et les agents n’en ont pas besoin pour utiliser les outils Xero. Il vous faut les autorisations Finance sur les comptes, Consultation et Administration, pour l’équipe ; si vous ne les avez pas, la page propose <strong>Règles d’accès</strong>."
     ],
     "steps": [
-      "Ouvrez <strong>Applications</strong> › <strong>Xero</strong> › <strong>Vue d’ensemble</strong> et, sous <strong>Propriété de la comptabilité</strong>, choisissez la <strong>Connexion</strong>.",
+      "Ouvrez <strong>Applications</strong> › <strong>Xero</strong> › <strong>Vue d’ensemble</strong> et, sous <strong>Propriété de la comptabilité</strong>, choisissez la <strong>Connexion</strong>. Si la connexion indiquée dans le lien est indisponible, choisissez-en une autre. Si la vérification de l’équipe échoue, réessayez.",
       "Choisissez <strong>Vérifier la propriété</strong> et contrôlez l’équipe, les comptes Xero et la connexion.",
       "Cochez <strong>Je confirme que tous les enregistrements de ventes concernés dans cette comptabilité Xero appartiennent à cette équipe Nessie.</strong> Choisissez <strong>Enregistrer la déclaration</strong>, puis <strong>Confirmer l’appartenance</strong>."
     ],

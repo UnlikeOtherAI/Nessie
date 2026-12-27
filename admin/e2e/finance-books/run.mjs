@@ -152,6 +152,31 @@ try {
     } catch (error) {
       await take(proposal, viewport.width, 'paired-failed'); throw error
     } finally { await proposal.close() }
+    for (const mode of ['staleLink', 'teamRefused', 'teamMissing']) {
+      const recovery = await browser.newPage({ viewport })
+      try {
+        await recovery.goto(base + '?mode=' + mode)
+        const setup = recovery.getByTestId('finance-books-setup')
+        const stale = mode === 'staleLink'
+        await setup.getByText(stale ? copy.errors.connectionMissing : copy.errors.unavailable).waitFor()
+        assert.equal(await recovery.evaluate(() => window.__financeBooksFixture.state.calls
+          .some(call => call.path.startsWith('/api/v1/finance/'))), false)
+        assert.equal(await setup.getByRole('button', { name: copy.review, exact: true }).count(), 0)
+        await take(recovery, viewport.width, mode)
+        if (stale) {
+          const picker = setup.getByRole('combobox', { name: copy.connection, exact: true })
+          assert.equal(await picker.inputValue(), '')
+          await setup.getByRole('button', { name: copy.openAccounts, exact: true }).waitFor()
+          await picker.selectOption('20000000-0000-4000-8000-000000000001')
+        } else {
+          await setup.getByRole('button', { name: copy.checkAgain, exact: true }).click()
+        }
+        await setup.getByText('Synthetic studio books', { exact: true }).waitFor()
+        assert.equal(await recovery.evaluate(() => window.__financeBooksFixture.router.state.location.search), '')
+        assert.equal(await recovery.evaluate(() => window.__financeBooksFixture.state.calls
+          .some(call => call.method !== 'GET' || call.path.startsWith('/api/v1/finance/proposals/'))), false)
+      } finally { await recovery.close() }
+    }
     const reasons = { viewDenied: 'viewDenied', adminDenied: 'adminDenied', private: 'connectionMissing',
       missing: 'credentialMissing', rejected: 'credentialRejected', inactive: 'connectionInactive',
       noBooks: 'booksMissing', unauthorized: 'booksNotAuthorized', providerDenied: 'providerDenied', expired: 'preparationExpired' }

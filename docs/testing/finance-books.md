@@ -1,5 +1,16 @@
 # Xero books ownership configuration
 
+Open `/e2e/finance-books/index.html?mode=staleLink`. The account in the link
+is missing. Check that the picker has no selection and offers **Open Xero
+accounts**. Choose the remaining connection. Only now should the page read
+its books, with both the old connection and request removed from the URL.
+Repeat with `?mode=teamRefused` and `?mode=teamMissing`. Both must offer
+**Check again** before any books read. Retry once and check for **Synthetic
+studio books**. None of these steps should prepare or save a declaration.
+On iOS and Android, open an ownership link for a missing connection with
+another account available. Check that you have to choose that account and
+that the original request does not follow the choice.
+
 In the local web fixture at `/e2e/finance-books/index.html?mode=retireRefused`,
 choose **Retire declaration** and confirm. The mock refuses the request.
 Choose **Check again**. The saved declaration should reappear with no open

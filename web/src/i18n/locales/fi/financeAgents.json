@@ -56,7 +56,7 @@
       "Omistajuusilmoitus varaa Xero-organisaation myyntitiedot yhdelle Nessie-tiimille. Se ei anna kenellekään oikeutta lukea tai muuttaa niitä, eikä agentit tarvitse sitä Xero-työkalujen käyttämiseen. Tarvitset tiimiin Talouden kirjat -oikeudet Näkyvyys ja Ylläpito. Jos niitä ei ole, sivu tarjoaa <strong>Käyttöoikeussäännöt</strong>."
     ],
     "steps": [
-      "Avaa <strong>Apps</strong> › <strong>Xero</strong> › <strong>Yleiskatsaus</strong> ja valitse kohdasta <strong>Kirjojen omistajuus</strong> <strong>Yhteys</strong>.",
+      "Avaa <strong>Apps</strong> › <strong>Xero</strong> › <strong>Yleiskatsaus</strong> ja valitse kohdasta <strong>Kirjojen omistajuus</strong> <strong>Yhteys</strong>. Jos linkissä mainittu yhteys ei ole käytettävissä, valitse toinen. Jos tiimin tarkistus epäonnistuu, yritä uudelleen.",
       "Valitse <strong>Tarkista omistajuus</strong> ja tarkista tiimi, Xero-kirjat ja yhteys.",
       "Rastita <strong>Vahvistan, että kaikki tämän Xero-kirjan asiaankuuluvat myyntitiedot kuuluvat tälle Nessie-tiimille.</strong> Valitse <strong>Tallenna ilmoitus</strong> ja sitten <strong>Vahvista omistajuus</strong>."
     ],
