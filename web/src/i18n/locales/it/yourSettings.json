@@ -35,7 +35,8 @@
         "Apri <strong>Le tue impostazioni</strong> → <strong>Aspetto</strong> → <strong>Colori</strong> per scegliere un <strong>Tema</strong> per il tuo account. Vedi <themes>Scegli un tema</themes>.",
         "In <strong>Stili</strong>, scegli la tua <strong>Dimensione del testo</strong> o <strong>Stile di navigazione</strong>. <strong>Classico</strong> elenca le conversazioni di un agente accanto alla chat. <strong>Tree</strong> le elenca sotto l'agente nel menu a sinistra e apre i documenti come un albero.",
         "Dove l'app lo supporta, cambia l'<strong>Icona dell'app</strong> in <strong>Stili</strong>.",
-        "Per cambiare la lingua di Nessie, apri il menu del tuo account e scegli <strong>Lingua</strong>."
+        "Per cambiare la lingua di Nessie, apri il menu del tuo account e scegli <strong>Lingua</strong>.",
+        "Nelle pagine web con la sola guida scritta, quando apri il pannello il pulsante nella barra del titolo passa da “Mostra l’aiuto” a “Nascondi l’aiuto”."
       ],
       "after": [
         "<strong>Ritratti degli agenti</strong> imposta come vengono disegnati gli agenti del tuo team. Vedi <portraits>ritratti degli agenti</portraits>."

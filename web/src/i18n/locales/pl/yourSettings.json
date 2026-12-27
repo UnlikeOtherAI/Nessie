@@ -35,7 +35,8 @@
         "Otwórz <strong>Twoje ustawienia</strong> → <strong>Wygląd</strong> → <strong>Kolory</strong>, aby wybrać <strong>Motyw</strong> dla swojego konta. Zobacz <themes>Wybierz motyw</themes>.",
         "W <strong>Stylach</strong> wybierz <strong>Rozmiar tekstu</strong> lub <strong>Styl nawigacji</strong>. <strong>Classic</strong> wyświetla rozmowy agenta obok czatu. <strong>Tree</strong> wyświetla je pod agentem w menu po lewej stronie i otwiera dokumenty jako drzewo.",
         "Tam, gdzie aplikacja to obsługuje, zmień <strong>Ikona aplikacji</strong> w sekcji <strong>Style</strong>.",
-        "Aby zmienić język Nessie, otwórz menu konta i wybierz <strong>Język</strong>."
+        "Aby zmienić język Nessie, otwórz menu konta i wybierz <strong>Język</strong>.",
+        "Na stronach internetowych, na których dostępna jest tylko pomoc tekstowa, ten sam przycisk na pasku tytułu otwiera i zamyka panel pomocy."
       ],
       "after": [
         "<strong>Portrety agentów</strong> ustawia, jak rysowani są agenci twojego zespołu. Zobacz <portraits>portrety agentów</portraits>."

@@ -35,7 +35,8 @@
         "Open <strong>Jouw instellingen</strong> → <strong>Uiterlijk</strong> → <strong>Kleuren</strong> om een <strong>Thema</strong> voor je account te kiezen. Zie <themes>Een thema kiezen</themes>.",
         "Kies onder <strong>Stijlen</strong> je <strong>Tekstgrootte</strong> of <strong>Navigatiestijl</strong>. <strong>Klassiek</strong> toont de gesprekken van een agent naast de chat. <strong>Structuur</strong> toont ze onder de agent in het linkermenu en opent documenten als een structuur.",
         "Wijzig waar de app dit ondersteunt het <strong>Apppictogram</strong> onder <strong>Stijlen</strong>.",
-        "Open je accountmenu en kies <strong>Taal</strong> om de taal van Nessie te wijzigen."
+        "Open je accountmenu en kies <strong>Taal</strong> om de taal van Nessie te wijzigen.",
+        "Op webpagina’s met alleen schriftelijke hulp open en sluit je het hulppaneel met dezelfde knop in de titelbalk."
       ],
       "after": [
         "<strong>Agentportretten</strong> bepaalt hoe de agents van je team worden getekend. Zie <portraits>agentportretten</portraits>."

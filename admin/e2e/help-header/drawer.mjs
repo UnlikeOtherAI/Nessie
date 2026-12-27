@@ -33,7 +33,7 @@ try {
   await mkdir(output, { recursive: true })
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 }, hasTouch: width === 390 })
     const page = await context.newPage()
     page.setDefaultNavigationTimeout(120_000)
     const errors = []
@@ -47,12 +47,14 @@ try {
       const chatOnly = variant === 'chat-only'
       await page.goto(ADMIN_URL + '/e2e/help-header/index.html?simple=1'
         + (shared ? '&assistantFixture=1' : '') + (chatOnly ? '&chatOnly=1' : ''))
-      const action = page.getByRole('button', { name: shared ? 'Assistant' : 'Show help', exact: true })
+      const header = page.locator('header')
+      const action = header.getByRole('button', { name: shared ? 'Assistant' : 'Show help', exact: true })
+      const closeFromHeader = shared ? action : header.getByRole('button', { name: 'Hide help', exact: true })
       const rail = page.locator('[data-testid="help-rail"]:visible:not([inert] *):not([hidden] *)')
       await action.click()
       await rail.waitFor()
       if (width === 1280) {
-        await action.click()
+        await closeFromHeader.click()
         if (variant === 'shared') await shot('header-dismissal')
         if (!before) {
           await rail.waitFor({ state: 'hidden' })
@@ -79,6 +81,11 @@ try {
       await page.keyboard.press('Escape')
       // The local wide rail is in-page content and owns no Escape.
       if (!before && (shared || width === 390)) await rail.waitFor({ state: 'hidden' })
+      if (!shared && width === 1280) {
+        await closeFromHeader.click()
+        await rail.waitFor({ state: 'hidden' })
+      }
+      await action.waitFor()
       receipts.push({ width, variant, headerToggle: width === 1280 && !before })
     }
     assert.deepEqual(errors, [])

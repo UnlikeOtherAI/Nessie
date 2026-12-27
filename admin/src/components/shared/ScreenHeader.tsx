@@ -123,7 +123,7 @@ export const ScreenHeader = ({
     : helpRail ? () => helpRail.open ? helpRail.close() : helpRail.show() : null
   const actions: PageHeaderAction[] | undefined = toggleHelp && role === 'screen'
     ? [...suppliedActions ?? [], { id: 'site-agent-help',
-      label: t(siteAgent?.enabled ? 'siteAgent.chat' : 'helpRail.show'),
+      label: t(siteAgent?.enabled ? 'siteAgent.chat' : helpRail?.open ? 'helpRail.hide' : 'helpRail.show'),
       icon: siteAgent?.enabled && !hasHelp ? 'message' : 'circleHelp',
       compact: true, trailing: true, priority: 0, onSelect: toggleHelp }]
     : suppliedActions

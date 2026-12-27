@@ -35,7 +35,8 @@
         "Ak chcete pre svoj účet vybrať <strong>Tému</strong>, otvorte <strong>Vaše nastavenia</strong> → <strong>Vzhľad</strong> → <strong>Farby</strong>. Pozrite si <themes>Výber témy</themes>.",
         "V časti <strong>Štýly</strong> vyberte <strong>Veľkosť textu</strong> alebo <strong>Štýl navigácie</strong>. <strong>Klasický</strong> zobrazuje konverzácie agenta vedľa chatu. <strong>Strom</strong> ich zobrazuje pod agentom v ľavej ponuke a otvára dokumenty ako strom.",
         "Ak to aplikácia podporuje, zmeňte v časti <strong>Štýly</strong> <strong>Ikonu aplikácie</strong>.",
-        "Jazyk Nessie zmeníte v ponuke účtu, kde vyberte <strong>Jazyk</strong>."
+        "Jazyk Nessie zmeníte v ponuke účtu, kde vyberte <strong>Jazyk</strong>.",
+        "Ak je na webe k dispozícii iba písomná pomoc, panel pomoci otvoríte aj zatvoríte rovnakým tlačidlom v záhlaví."
       ],
       "after": [
         "<strong>Portréty agentov</strong> nastavujú, ako sa kreslia agenti vášho tímu. Pozrite si <portraits>portréty agentov</portraits>."

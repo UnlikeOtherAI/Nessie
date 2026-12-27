@@ -35,7 +35,8 @@
         "打开<strong>你的设置</strong> → <strong>Appearance</strong> → <strong>颜色</strong>，为你的账户选择<strong>主题</strong>。参见<themes>选择主题</themes>。",
         "在 <strong>Styles</strong> 下选择 <strong>Text size</strong> 或 <strong>Navigation style</strong>。<strong>Classic</strong> 将代理对话列在聊天旁边。<strong>Tree</strong> 将对话列在左侧菜单的代理下，并以树状打开文档。",
         "应用支持时，在 <strong>Styles</strong> 下更改 <strong>App icon</strong>。",
-        "要更改 Nessie 的语言，请打开账户菜单并选择 <strong>Language</strong>。"
+        "要更改 Nessie 的语言，请打开账户菜单并选择 <strong>Language</strong>。",
+        "在只提供文字帮助的网页上，您可以用标题栏中的同一个按钮打开和关闭帮助面板。"
       ],
       "after": [
         "<strong>Agent portraits</strong>用于设置你团队中智能体的绘制方式。参见<portraits>agent portraits</portraits>。"

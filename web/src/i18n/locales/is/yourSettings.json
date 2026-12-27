@@ -35,7 +35,8 @@
         "Opnaðu <strong>Stillingarnar þínar</strong> → <strong>Útlit</strong> → <strong>Litir</strong> til að velja <strong>Þema</strong> fyrir reikninginn þinn. Sjá <themes>Veldu þema</themes>.",
         "Undir <strong>Styles</strong> skaltu velja <strong>Text size</strong> eða <strong>Navigation style</strong>. <strong>Classic</strong> sýnir samtöl umboðsmanns við hlið spjallsins. <strong>Tree</strong> sýnir þau undir umboðsmanninum í vinstri valmyndinni og opnar skjöl sem tré.",
         "Þar sem forritið styður það skaltu breyta <strong>App icon</strong> undir <strong>Styles</strong>.",
-        "Til að breyta tungumáli Nessie skaltu opna reikningsvalmyndina og velja <strong>Language</strong>."
+        "Til að breyta tungumáli Nessie skaltu opna reikningsvalmyndina og velja <strong>Language</strong>.",
+        "Á vefsíðum þar sem aðeins er boðið upp á skriflega hjálp opnarðu og lokar hjálparspjaldinu með sama hnappi á titilstikunni."
       ],
       "after": [
         "<strong>Myndir umboðsmanna</strong> stillir hvernig umboðsmenn teymisins þíns eru teiknaðir. Sjá <portraits>myndir umboðsmanna</portraits>."

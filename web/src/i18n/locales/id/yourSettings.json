@@ -35,7 +35,8 @@
         "Buka <strong>Pengaturan Anda</strong> → <strong>Tampilan</strong> → <strong>Warna</strong> untuk memilih <strong>Tema</strong> bagi akun Anda. Lihat <themes>Pilih tema</themes>.",
         "Di bawah <strong>Gaya</strong>, pilih <strong>Ukuran teks</strong> atau <strong>Gaya navigasi</strong>. <strong>Klasik</strong> mencantumkan percakapan agen di samping chat. <strong>Pohon</strong> mencantumkannya di bawah agen pada menu kiri dan membuka dokumen sebagai pohon.",
         "Jika didukung aplikasi, ubah <strong>Ikon aplikasi</strong> di bawah <strong>Gaya</strong>.",
-        "Untuk mengganti bahasa Nessie, buka menu akun lalu pilih <strong>Bahasa</strong>."
+        "Untuk mengganti bahasa Nessie, buka menu akun lalu pilih <strong>Bahasa</strong>.",
+        "Di halaman web yang hanya menyediakan bantuan tertulis, gunakan tombol yang sama di bilah judul untuk membuka dan menutup panel bantuan."
       ],
       "after": [
         "<strong>Potret agen</strong> mengatur cara agen tim Anda digambar. Lihat <portraits>potret agen</portraits>."

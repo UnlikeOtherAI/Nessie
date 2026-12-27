@@ -35,7 +35,8 @@
         "Avaa <strong>Asetuksesi</strong> → <strong>Ulkoasu</strong> → <strong>Värit</strong> valitaksesi tilillesi <strong>Teeman</strong>. Katso <themes>Valitse teema</themes>.",
         "Valitse <strong>Tyylit</strong>-kohdasta <strong>tekstin koko</strong> tai <strong>navigointityyli</strong>. <strong>Klassinen</strong> näyttää agentin keskustelut chatin vieressä. <strong>Puu</strong> luettelee ne agentin alla vasemmassa valikossa ja avaa asiakirjat puuna.",
         "Jos sovellus tukee sitä, muuta <strong>Sovelluskuvake</strong> kohdassa <strong>Tyylit</strong>.",
-        "Vaihda Nessien kieli avaamalla tilivalikko ja valitsemalla <strong>Kieli</strong>."
+        "Vaihda Nessien kieli avaamalla tilivalikko ja valitsemalla <strong>Kieli</strong>.",
+        "Jos verkkosivulla on vain kirjalliset ohjeet, voit avata ja sulkea ohjepaneelin samalla otsikkorivin painikkeella."
       ],
       "after": [
         "<strong>Agentin muotokuvat</strong> määrittää, miten tiimisi agentit piirretään. Katso <portraits>agentin muotokuvat</portraits>."
