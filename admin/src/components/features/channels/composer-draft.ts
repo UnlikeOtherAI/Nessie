@@ -60,6 +60,16 @@ export const replyBroadcastChecked = (draft: ComposerDraft): boolean =>
 export const channelComposerDraftKey = (channelId: string | null | undefined) =>
   draftKey('composer', channelId)
 
+/** The agent panel addresses one recipient in one conversation. A room draft
+ * (or a pending send to another agent) must never populate that editor. */
+export const agentPanelDraftKey = (threadId: string | null, agentId: string | undefined) =>
+  draftKey('agent-panel', threadId && agentId ? `${threadId}:${agentId}` : null)
+
+/** A panel names a recipient even when the message consists solely of a file. */
+export const addressedMentions = (mentions: AgentMention[], agentId?: AgentMention['agentId']): AgentMention[] =>
+  !agentId || mentions.some(item => item.agentId === agentId && !item.principalUserId)
+    ? mentions : [{ type: 'agent', agentId }, ...mentions]
+
 /**
  * `draft:agent-home:<channelId>` — the first message of a conversation with an
  * agent that is not open yet, written on the DM's home. Its own key, so it is

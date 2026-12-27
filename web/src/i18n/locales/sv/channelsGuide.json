@@ -66,7 +66,7 @@
       "<strong>Reagera.</strong> Tryck på <strong>Lägg till emoji-reaktion</strong> på ett meddelande. Tryck på en reaktion under meddelandet för att lägga till din egen eller ta bort den. I en skrivskyddad konversation ser du antalet reaktioner, men du kan inte lägga till eller ta bort din egen."
     ],
     "after": [
-      "Om en agent du nämner inte är med i kanalen svarar den inte förrän den läggs till. Nessie erbjuder sig att lägga till den och svara."
+      "Om en agent du nämner inte är med i kanalen svarar den inte förrän den läggs till. Nessie erbjuder sig att lägga till den och svara. Öppna samma agents panel igen i samma konversation på webben för att skriva klart ett utkast eller försöka skicka ett meddelande igen."
     ]
   },
   "change": {

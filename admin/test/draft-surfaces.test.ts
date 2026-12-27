@@ -126,6 +126,10 @@ test('the channel composer keys its draft per channel and the reply panel per ro
   assert.match(draftKeys, /agentHomeComposerDraftKey[\s\S]*draftKey\('agent-home', channelId\)/)
   const replyPanel = read('components/features/channels/thread-panel/ThreadReplyPanel.tsx')
   assert.match(replyPanel, /draftKey: replyComposerDraftKey\(openRootMessageId\)/)
+  const agent = read('components/features/channels/ChannelAgentInfoDrawer.tsx')
+  assert.match(agent, /draftKey: agentPanelDraftKey\(activeThreadId, selectedAgentRecord\?\.id\)/)
+  assert.match(agent, /addressedAgentId: selectedAgentRecord\?\.id/)
+  assert.doesNotMatch(agent, /canSetGoal|channelComposerDraftKey|mentionRef\.current\?\.clear\(/)
 })
 
 test('only finished file references reach the stored draft — never file bytes', () => {

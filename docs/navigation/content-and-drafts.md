@@ -71,7 +71,8 @@
 
 | Surface | Key |
 | --- | --- |
-| Channel / DM composers + info drawers | `draft:composer:<channelId>` |
+| Channel / DM composers + person drawer | `draft:composer:<channelId>` (a named conversation uses its thread ID) |
+| Agent drawer on the web | `draft:agent-panel:<threadId>:<agentId>`. Keep each addressed draft and pending send separate from the room and other agents. |
 | Reply-thread composer (panel + Threads inbox) | `draft:reply:<rootMessageId>` |
 | Message inline edit | `draft:message-edit:<messageId>` |
 | New-task dialog | `draft:task:new:global`, `draft:task:new:<projectId>[:<boardId>]` or `draft:task:new-in:<epicId>`. Create → Ticket remembers its project and board separately for each person and selected team. Ignore legacy preferences without a team and resolve both IDs against current writable destinations. In a draft with a destination picker, restore labels, type and epic only on their recorded board. Keep text and staged attachments across board changes. |

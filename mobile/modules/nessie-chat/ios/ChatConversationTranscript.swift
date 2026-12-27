@@ -261,9 +261,11 @@ extension ChatConversation {
     }
     .sheet(item: $author) { identity in
       ChatAuthorSheet(
-        api: api, identity: identity, channel: channel, thread: thread, agents: agents, mentions: mentions,
+        api: api, identity: identity, channel: channel, thread: thread, canPost: !readOnly,
+        agents: agents, mentions: mentions,
         message: { openMention(identity.userID) }, openAgent: { openAgentConversation($0) },
         openRoom: { navigate("/channels/" + $0) }, navigate: navigate)
+        .id([thread, identity.id])
         .environment(\.colorScheme, palette.contentScheme)
         .presentationBackground(palette.surface)
     }

@@ -66,7 +66,7 @@
       "<strong>React.</strong> Press <strong>Add emoji reaction</strong> on a message. Press a reaction under the message to add yours or take it back. In a read-only conversation, you can see the reaction counts but can’t add or remove your own reaction."
     ],
     "after": [
-      "If an agent you mention is not in the channel, it does not answer until it is added. Nessie offers to add it and reply."
+      "If an agent you mention is not in the channel, it does not answer until it is added. Nessie offers to add it and reply. On the web, reopen the same agent’s panel in the same conversation to finish a draft or retry a message."
     ]
   },
   "change": {

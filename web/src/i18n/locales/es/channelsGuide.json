@@ -66,7 +66,7 @@
       "<strong>Reaccionar.</strong> Pulsa <strong>Añadir reacción con emoji</strong> en un mensaje. Pulsa una reacción debajo del mensaje para añadir la tuya o quitarla. En una conversación de solo lectura puedes ver el número de reacciones, pero no puedes añadir ni quitar la tuya."
     ],
     "after": [
-      "Si un agente que mencionas no está en el canal, no responde hasta que se añada. Nessie ofrece añadirlo y responder."
+      "Si un agente que mencionas no está en el canal, no responde hasta que se añada. Nessie ofrece añadirlo y responder. En la web, vuelve a abrir el panel del mismo agente en la misma conversación para terminar un borrador o volver a intentar enviar un mensaje."
     ]
   },
   "change": {
