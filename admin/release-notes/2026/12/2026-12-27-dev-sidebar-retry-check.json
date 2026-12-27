@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Separate Dev sidebar refreshes from manual retries",
+  "changes": [
+    "The Dev Work check waits for the sidebar to mount before counting requests from Retry on desktop and phone."
+  ]
+}
