@@ -30,7 +30,7 @@
       ],
       "items": [
         "Otvorite obavještenje da ga označite kao pročitano i odete na stavku na koju se odnosi.",
-        "Na stranici <strong>Obavještenja</strong> izaberite <strong>Samo nepročitano</strong> da vidite šta je ostalo. Izaberite <strong>Označi sve kao pročitano</strong> da zajedno očistite nepročitana obavještenja. Kad promijenite filter, prvo se prikazuju najnovija obavještenja. Kad sva obavještenja označite kao pročitana, lista nepročitanih obavještenja vraća se na prvu stranicu."
+        "Na stranici <strong>Obavještenja</strong> izaberite <strong>Samo nepročitano</strong> da vidite šta je ostalo. Izaberite <strong>Označi sve kao pročitano</strong> da zajedno očistite nepročitana obavještenja. Kad promijenite filter, prvo se prikazuju najnovija obavještenja. Kad sva obavještenja označite kao pročitana, lista nepročitanih obavještenja vraća se na prvu stranicu. Ako vidite nepročitana obavještenja, možete ih sve označiti kao pročitana čak i kad njihov broj nije prikazan. Ako ne uspijete, pokušajte ponovo u istom spisku."
       ],
       "after": [
         "Nepročitane razgovore i odgovore naći ćete u <inbox>Primljenoj pošti</inbox> na vrhu <strong>Kanala</strong>. Za upravljanje pogledajte <conversations>čitanje i upravljanje razgovorima</conversations>, a za obavještenja <settings>Vaše postavke</settings>."

@@ -30,7 +30,7 @@
       ],
       "items": [
         "Open een melding om die als gelezen te markeren en naar het item waarnaar die verwijst te gaan.",
-        "Kies op de pagina <strong>Meldingen</strong> <strong>Alleen ongelezen</strong> om te zien wat er nog staat. Kies <strong>Alles als gelezen markeren</strong> om de ongelezen meldingen tegelijk te wissen. Als je het filter wijzigt, zie je de nieuwste meldingen eerst. Als je alle meldingen als gelezen markeert, gaat de lijst met ongelezen meldingen terug naar de eerste pagina."
+        "Kies op de pagina <strong>Meldingen</strong> <strong>Alleen ongelezen</strong> om te zien wat er nog staat. Kies <strong>Alles als gelezen markeren</strong> om de ongelezen meldingen tegelijk te wissen. Als je het filter wijzigt, zie je de nieuwste meldingen eerst. Als je alle meldingen als gelezen markeert, gaat de lijst met ongelezen meldingen terug naar de eerste pagina. Als je ongelezen meldingen ziet, kun je ze allemaal als gelezen markeren, ook als het aantal ontbreekt. Lukt dat niet, probeer het dan opnieuw in dezelfde lijst."
       ],
       "after": [
         "Voor ongelezen gesprekken en reacties open je <inbox>Postvak IN</inbox> bovenaan <strong>Kanalen</strong>. Zie <conversations>gesprekken lezen en beheren</conversations> voor de bediening, of <settings>Je instellingen</settings> voor meldingen."

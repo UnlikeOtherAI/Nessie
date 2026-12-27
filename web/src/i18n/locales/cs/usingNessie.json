@@ -30,7 +30,7 @@
       ],
       "items": [
         "Otevřením upozornění jej označíte jako přečtené a přejdete na položku, které se týká.",
-        "Na stránce <strong>Upozornění</strong> zvolte <strong>Jen nepřečtená</strong>, abyste viděli, co zbývá. Volbou <strong>Označit vše jako přečtené</strong> vymažete všechna nepřečtená upozornění najednou. Po změně filtru se jako první zobrazí nejnovější upozornění. Když všechna upozornění označíte jako přečtená, seznam nepřečtených upozornění se vrátí na první stránku."
+        "Na stránce <strong>Upozornění</strong> zvolte <strong>Jen nepřečtená</strong>, abyste viděli, co zbývá. Volbou <strong>Označit vše jako přečtené</strong> vymažete všechna nepřečtená upozornění najednou. Po změně filtru se jako první zobrazí nejnovější upozornění. Když všechna upozornění označíte jako přečtená, seznam nepřečtených upozornění se vrátí na první stránku. Pokud vidíte nepřečtená upozornění, můžete je všechna označit jako přečtená, i když se nezobrazuje jejich počet. Když se to nepodaří, zkuste to znovu ve stejném seznamu."
       ],
       "after": [
         "Nepřečtené konverzace a odpovědi najdete v části <inbox>Doručená pošta</inbox> nahoře v <strong>Kanálech</strong>. Ovládání popisuje stránka <conversations>čtení a správa konverzací</conversations>, upozornění nastavíte ve <settings>Vašem nastavení</settings>."

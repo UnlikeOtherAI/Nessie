@@ -30,7 +30,7 @@
       ],
       "items": [
         "Åbn en underretning for at markere den som læst og gå til det element, den henviser til.",
-        "Vælg <strong>Kun ulæste</strong> på siden <strong>Underretninger</strong> for at se, hvad der er tilbage. Vælg <strong>Markér alle som læst</strong> for at rydde de ulæste underretninger på én gang. Når du skifter filter, vises de nyeste underretninger først. Når du markerer alle notifikationer som læst, vender listen over ulæste notifikationer tilbage til den første side."
+        "Vælg <strong>Kun ulæste</strong> på siden <strong>Underretninger</strong> for at se, hvad der er tilbage. Vælg <strong>Markér alle som læst</strong> for at rydde de ulæste underretninger på én gang. Når du skifter filter, vises de nyeste underretninger først. Når du markerer alle notifikationer som læst, vender listen over ulæste notifikationer tilbage til den første side. Hvis du kan se ulæste notifikationer, kan du markere dem alle som læst, selv om antallet ikke vises. Hvis det mislykkes, kan du prøve igen fra den samme liste."
       ],
       "after": [
         "Ulæste samtaler og svar finder du i <inbox>Indbakke</inbox> øverst i <strong>Kanaler</strong>. Se <conversations>læs og administrer samtaler</conversations> om betjeningen, eller <settings>Dine indstillinger</settings> om notifikationer."
