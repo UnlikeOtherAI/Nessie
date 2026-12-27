@@ -39,7 +39,7 @@
     "title": "Se vilka ärenden som utvecklas",
     "intro": "<strong>Arbete</strong> listar ärendena som agenter utvecklar, med de som behöver dig överst.",
     "steps": [
-      "Öppna <strong>Dev → Arbete</strong>. <strong>Pågår</strong> är valt. Välj <strong>Klart</strong> för att se ärenden där utvecklingen är avslutad.",
+      "Öppna <strong>Dev → Arbete</strong>. <strong>Pågår</strong> är valt. Välj <strong>Klart</strong> för att se ärenden där utvecklingen är avslutad. Du kan öppna dessa ärenden även när ingen dator är ansluten.",
       "Läs varje rad: ärendets nyckel, projekt och titel; dess <strong>Skede</strong> och under det varför det är där; vem som <strong>Arbetar med det</strong>, med antalet sessioner och maskinen; och dess <strong>Pull request</strong> med läget för kontrollerna.",
       "Titta på <strong>Behöver dig</strong> i menyn eller skedet <strong>Behöver dig</strong> i listan. De ärendena väntar på ett svar som bara du kan ge.",
       "Öppna en rad för att se utvecklingen av det ärendet."

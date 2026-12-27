@@ -39,7 +39,7 @@
     "title": "Sehen, welche Tickets entwickelt werden",
     "intro": "<strong>Arbeit</strong> listet die Tickets auf, die Agenten entwickeln; die, die auf Sie warten, zuerst.",
     "steps": [
-      "Öffnen Sie <strong>Dev → Arbeit</strong>. <strong>In Arbeit</strong> ist ausgewählt. Wählen Sie <strong>Erledigt</strong>, um Tickets zu sehen, deren Entwicklung abgeschlossen ist.",
+      "Öffnen Sie <strong>Dev → Arbeit</strong>. <strong>In Arbeit</strong> ist ausgewählt. Wählen Sie <strong>Erledigt</strong>, um Tickets zu sehen, deren Entwicklung abgeschlossen ist. Sie können diese Tickets auch dann öffnen, wenn kein Computer verbunden ist.",
       "Lesen Sie jede Zeile: Schlüssel, Projekt und Titel des Tickets; seine <strong>Phase</strong> und darunter, warum es dort ist; <strong>Wer daran arbeitet</strong>, mit der Zahl der Sitzungen und dem Rechner; und sein <strong>Pull Request</strong> mit dem Stand der Prüfungen.",
       "Sehen Sie im Menü unter <strong>Wartet auf Sie</strong> nach oder in der Liste nach der Phase <strong>Wartet auf Sie</strong>. Diese Tickets warten auf eine Antwort, die nur Sie geben können.",
       "Öffnen Sie eine Zeile, um die Entwicklung dieses Tickets zu sehen."

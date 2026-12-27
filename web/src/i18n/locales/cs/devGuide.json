@@ -39,7 +39,7 @@
     "title": "Zjistěte, které tikety se vyvíjejí",
     "intro": "Stránka <strong>Práce</strong> vypisuje tikety, které agenti vyvíjejí, a jako první ty, které čekají na vás.",
     "steps": [
-      "Otevřete <strong>Vývoj → Práce</strong>. Vybrané je <strong>Probíhající</strong>. Volbou <strong>Dokončené</strong> zobrazíte tikety s dokončeným vývojem.",
+      "Otevřete <strong>Vývoj → Práce</strong>. Vybrané je <strong>Probíhající</strong>. Volbou <strong>Dokončené</strong> zobrazíte tikety s dokončeným vývojem. Tyto tikety můžete otevřít, i když není připojený žádný počítač.",
       "Přečtěte si každý řádek: klíč, projekt a název tiketu; jeho <strong>Fáze</strong> a pod ní důvod; <strong>Kdo na něm pracuje</strong> s počtem relací a strojem; a jeho <strong>Pull request</strong> se stavem kontrol.",
       "Podívejte se na <strong>Čeká na vás</strong> v nabídce nebo na fázi <strong>Čeká na vás</strong> v seznamu. Tyto tikety čekají na odpověď, kterou můžete dát jen vy.",
       "Otevřete řádek a uvidíte vývoj daného tiketu."

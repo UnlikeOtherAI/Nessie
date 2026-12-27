@@ -39,7 +39,7 @@
     "title": "Vedeți ce tichete sunt în dezvoltare",
     "intro": "<strong>Work</strong> listează tichetele pe care le dezvoltă agenții, cu cele care vă așteaptă la început.",
     "steps": [
-      "Deschideți <strong>Dev → Work</strong>. Este selectat <strong>In progress</strong> (În lucru). Alegeți <strong>Done</strong> (Finalizate) pentru tichetele a căror dezvoltare s-a încheiat.",
+      "Deschideți <strong>Dev → Work</strong>. Este selectat <strong>In progress</strong> (În lucru). Alegeți <strong>Done</strong> (Finalizate) pentru tichetele a căror dezvoltare s-a încheiat. Puteți deschide aceste tichete chiar dacă nu este conectat niciun computer.",
       "Citiți fiecare rând: cheia, proiectul și titlul tichetului; <strong>Stage</strong> (Etapa) și, dedesubt, de ce se află acolo; cine este <strong>Working on it</strong> (Lucrează la el), cu numărul de sesiuni și mașina; și <strong>Pull request</strong> cu starea verificărilor.",
       "Uitați-vă la <strong>Needs you</strong> din meniu sau la etapa <strong>Needs you</strong> din listă. Acele tichete așteaptă un răspuns pe care îl puteți da doar dumneavoastră.",
       "Deschideți un rând pentru a vedea dezvoltarea acelui tichet."

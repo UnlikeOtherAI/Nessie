@@ -39,7 +39,7 @@
     "title": "Sjáðu hvaða verkmiðar eru í þróun",
     "intro": "<strong>Work</strong> telur upp verkmiðana sem umboðsmenn eru að þróa, þá sem þarfnast þín fyrst.",
     "steps": [
-      "Opnaðu <strong>Dev → Work</strong>. <strong>In progress</strong> (Í vinnslu) er valið. Veldu <strong>Done</strong> (Lokið) til að sjá verkmiða þar sem þróun er lokið.",
+      "Opnaðu <strong>Dev → Work</strong>. <strong>In progress</strong> (Í vinnslu) er valið. Veldu <strong>Done</strong> (Lokið) til að sjá verkmiða þar sem þróun er lokið. Þú getur opnað þessa verkmiða jafnvel þótt engin tölva sé tengd.",
       "Lestu hverja línu: lykil, verkefni og titil verkmiðans; <strong>Stage</strong> (Stig) hans og undir því hvers vegna hann er þar; hverjir eru <strong>Working on it</strong> (Vinna að honum), með fjölda lota og vélinni; og <strong>Pull request</strong> (Pull request) hans með stöðu prófana.",
       "Skoðaðu <strong>Needs you</strong> í valmyndinni eða stigið <strong>Needs you</strong> í listanum. Þeir verkmiðar bíða eftir svari sem aðeins þú getur gefið.",
       "Opnaðu línu til að sjá þróun þess verkmiða."

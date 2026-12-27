@@ -39,7 +39,7 @@
     "title": "Zobacz, które zgłoszenia są rozwijane",
     "intro": "<strong>Work</strong> wymienia zgłoszenia, które rozwijają agenci, a na początku te, które czekają na ciebie.",
     "steps": [
-      "Otwórz <strong>Dev → Work</strong>. Wybrane jest <strong>In progress</strong> (W toku). Wybierz <strong>Done</strong> (Gotowe), aby zobaczyć zgłoszenia, których rozwój się zakończył.",
+      "Otwórz <strong>Dev → Work</strong>. Wybrane jest <strong>In progress</strong> (W toku). Wybierz <strong>Done</strong> (Gotowe), aby zobaczyć zgłoszenia, których rozwój się zakończył. Możesz otworzyć te zgłoszenia, nawet gdy żaden komputer nie jest podłączony.",
       "Przeczytaj każdy wiersz: klucz, projekt i tytuł zgłoszenia; jego <strong>Stage</strong> (Etap), a pod nim powód; kto jest <strong>Working on it</strong> (Pracuje nad tym), z liczbą sesji i maszyną; oraz <strong>Pull request</strong> ze stanem kontroli.",
       "Zajrzyj do <strong>Needs you</strong> w menu albo poszukaj etapu <strong>Needs you</strong> na liście. Te zgłoszenia czekają na odpowiedź, którą możesz dać tylko ty.",
       "Otwórz wiersz, aby zobaczyć rozwój tego zgłoszenia."

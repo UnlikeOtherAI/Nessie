@@ -39,7 +39,7 @@
     "title": "Zien welke tickets worden ontwikkeld",
     "intro": "<strong>Work</strong> toont de tickets die agents ontwikkelen, met die op jou wachten bovenaan.",
     "steps": [
-      "Open <strong>Dev → Work</strong>. <strong>In progress</strong> (In uitvoering) is geselecteerd. Kies <strong>Done</strong> (Klaar) voor de tickets waarvan de ontwikkeling is afgerond.",
+      "Open <strong>Dev → Work</strong>. <strong>In progress</strong> (In uitvoering) is geselecteerd. Kies <strong>Done</strong> (Klaar) voor de tickets waarvan de ontwikkeling is afgerond. Je kunt deze tickets ook openen als er geen computer is verbonden.",
       "Lees elke rij: de sleutel, het project en de titel van het ticket; de <strong>Stage</strong> (Fase) met daaronder waarom het daar staat; wie er <strong>Working on it</strong> (Mee bezig) is, met het aantal sessies en de machine; en de <strong>Pull request</strong> met de stand van de controles.",
       "Kijk in het menu bij <strong>Needs you</strong>, of naar de fase <strong>Needs you</strong> in de lijst. Die tickets wachten op een antwoord dat alleen jij kunt geven.",
       "Open een rij om de ontwikkeling van dat ticket te zien."

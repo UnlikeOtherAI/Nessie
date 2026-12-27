@@ -39,7 +39,7 @@
     "title": "Vedere quali ticket sono in sviluppo",
     "intro": "<strong>Lavoro</strong> elenca i ticket che gli agenti stanno sviluppando, prima quelli che aspettano te.",
     "steps": [
-      "Apri <strong>Dev → Lavoro</strong>. È selezionato <strong>In corso</strong>. Scegli <strong>Completati</strong> per vedere i ticket il cui sviluppo è terminato.",
+      "Apri <strong>Dev → Lavoro</strong>. È selezionato <strong>In corso</strong>. Scegli <strong>Completati</strong> per vedere i ticket il cui sviluppo è terminato. Puoi aprire questi ticket anche quando non è collegato alcun computer.",
       "Leggi ogni riga: chiave, progetto e titolo del ticket; la sua <strong>Fase</strong> e, sotto, perché è lì; <strong>Chi ci sta lavorando</strong>, con il numero di sessioni e la macchina; e la sua <strong>Pull request</strong> con lo stato dei controlli.",
       "Guarda <strong>Aspetta te</strong> nel menu, o la fase <strong>Aspetta te</strong> nell’elenco. Quei ticket aspettano una risposta che puoi dare solo tu.",
       "Apri una riga per vedere lo sviluppo di quel ticket."

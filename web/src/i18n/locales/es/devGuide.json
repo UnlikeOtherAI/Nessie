@@ -39,7 +39,7 @@
     "title": "Ver qué tickets se están desarrollando",
     "intro": "<strong>Trabajo</strong> lista los tickets que desarrollan los agentes, primero los que te esperan.",
     "steps": [
-      "Abre <strong>Dev → Trabajo</strong>. Está seleccionado <strong>En curso</strong>. Elige <strong>Terminados</strong> para ver los tickets cuyo desarrollo ha terminado.",
+      "Abre <strong>Dev → Trabajo</strong>. Está seleccionado <strong>En curso</strong>. Elige <strong>Terminados</strong> para ver los tickets cuyo desarrollo ha terminado. Puedes abrir estos tickets aunque no haya ningún ordenador conectado.",
       "Lee cada fila: la clave, el proyecto y el título del ticket; su <strong>Etapa</strong> y, debajo, por qué está ahí; <strong>Quién lo desarrolla</strong>, con el número de sesiones y la máquina; y su <strong>Pull request</strong> con el estado de sus comprobaciones.",
       "Mira <strong>Te espera</strong> en el menú, o la etapa <strong>Te espera</strong> en la lista. Esos tickets esperan una respuesta que solo tú puedes dar.",
       "Abre una fila para ver el desarrollo de ese ticket."

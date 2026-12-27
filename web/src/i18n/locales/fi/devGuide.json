@@ -39,7 +39,7 @@
     "title": "Katso, mitä tikettejä kehitetään",
     "intro": "<strong>Työ</strong> luettelee tiketit, joita agentit kehittävät. Sinua tarvitsevat ovat ensimmäisinä.",
     "steps": [
-      "Avaa <strong>Dev → Työ</strong>. <strong>Käynnissä</strong> on valittuna. Valitse <strong>Valmis</strong>, niin näet tiketit, joiden kehitys on päättynyt.",
+      "Avaa <strong>Dev → Työ</strong>. <strong>Käynnissä</strong> on valittuna. Valitse <strong>Valmis</strong>, niin näet tiketit, joiden kehitys on päättynyt. Voit avata nämä tiketit, vaikka yhtään tietokonetta ei olisi yhdistetty.",
       "Lue jokaiselta riviltä: tiketin tunnus, projekti ja otsikko; sen <strong>Vaihe</strong> ja sen alta, miksi se on siinä; kuka <strong>Työstää sitä</strong> sekä istuntojen määrä ja kone; ja sen <strong>Pull request</strong> sekä tarkistusten tila.",
       "Katso valikosta <strong>Tarvitsee sinua</strong> tai luettelosta vaihe <strong>Tarvitsee sinua</strong>. Ne tiketit odottavat vastausta, jonka vain sinä voit antaa.",
       "Avaa rivi, niin näet kyseisen tiketin kehityksen."

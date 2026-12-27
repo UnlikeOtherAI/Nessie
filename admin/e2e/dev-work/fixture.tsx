@@ -21,7 +21,7 @@ import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { createOrganizeAnswers } from './organize-data'
 import { createDevWorkAnswers } from '../dev/work-answers'
-import { devMachines } from '../dev/work-data'
+import { devDoneWork, devMachines } from '../dev/work-data'
 import '../../src/styles.css'
 
 /**
@@ -31,6 +31,7 @@ import '../../src/styles.css'
  * Switches, all in the query string:
  *   path=<route>     where the section stands; `/dev` when absent
  *   state=empty      nothing is being developed and no computer is connected
+ *   state=history    the last computer is gone but two tickets finished
  *   t3=none          no T3 Code is connected
  *   sessions=local|reported|page  fail the first T3, Codex or next-page read
  *   poll=on          let session polling and focus refreshes recover automatically
@@ -40,7 +41,8 @@ import '../../src/styles.css'
  * A route's own query (`view=done`, `view=availability`) rides along as is.
  */
 const params = new URLSearchParams(window.location.search)
-const empty = params.get('state') === 'empty'
+const historyOnly = params.get('state') === 'history'
+const empty = historyOnly || params.get('state') === 'empty'
 const ORG = '22222222-0000-4000-8000-000000000001'
 const USER = '33333333-0000-4000-8000-000000000001'
 
@@ -101,6 +103,9 @@ const answer = (url: string, init?: RequestInit): unknown => {
   if (organized !== undefined) return organized
   const session = sessions ? sessionAnswer(pathname, searchParams) : undefined
   if (session !== undefined) return session
+  if (historyOnly && pathname === '/api/v1/executors/dev/work' && searchParams.get('view') === 'done') {
+    return { data: devDoneWork }
+  }
   const dev = devAnswer(url, init)
   if (dev !== undefined) return dev
   if (pathname.startsWith('/api/v1/executors/executor-sessions/catalog')) return { data: { sections: [] } }

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open completed tickets without a connected computer",
+  "changes": [
+    "On the web, Dev → Work keeps the Done tab available even when In progress only shows how to connect a computer."
+  ]
+}

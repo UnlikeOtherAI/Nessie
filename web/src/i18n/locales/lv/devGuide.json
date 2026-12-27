@@ -39,7 +39,7 @@
     "title": "Skatiet, kuri uzdevumi tiek izstrādāti",
     "intro": "<strong>Work</strong> uzskaita uzdevumus, ko aģenti izstrādā; pirmie ir tie, kuri gaida jūs.",
     "steps": [
-      "Atveriet <strong>Dev → Work</strong>. Atlasīts ir <strong>In progress</strong> (Notiek). Izvēlieties <strong>Done</strong> (Pabeigts), lai redzētu uzdevumus, kuru izstrāde ir pabeigta.",
+      "Atveriet <strong>Dev → Work</strong>. Atlasīts ir <strong>In progress</strong> (Notiek). Izvēlieties <strong>Done</strong> (Pabeigts), lai redzētu uzdevumus, kuru izstrāde ir pabeigta. Šos uzdevumus var atvērt arī tad, ja nav pievienots neviens dators.",
       "Izlasiet katru rindu: uzdevuma atslēgu, projektu un nosaukumu; tā <strong>Stage</strong> (Posms) un zem tā — kāpēc tas tur ir; kas ir <strong>Working on it</strong> (Strādā pie tā), ar sesiju skaitu un mašīnu; un tā <strong>Pull request</strong> (Pull request) ar pārbaužu stāvokli.",
       "Skatiet <strong>Needs you</strong> izvēlnē vai posmu <strong>Needs you</strong> sarakstā. Šie uzdevumi gaida atbildi, ko varat dot tikai jūs.",
       "Atveriet rindu, lai redzētu šī uzdevuma izstrādi."

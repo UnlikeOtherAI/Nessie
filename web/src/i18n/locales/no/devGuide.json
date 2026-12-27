@@ -39,7 +39,7 @@
     "title": "Se hvilke saker som utvikles",
     "intro": "<strong>Arbeid</strong> lister sakene agenter utvikler, med dem som venter på deg øverst.",
     "steps": [
-      "Åpne <strong>Dev → Arbeid</strong>. <strong>Pågår</strong> er valgt. Velg <strong>Ferdig</strong> for å se saker der utviklingen er avsluttet.",
+      "Åpne <strong>Dev → Arbeid</strong>. <strong>Pågår</strong> er valgt. Velg <strong>Ferdig</strong> for å se saker der utviklingen er avsluttet. Du kan åpne disse sakene selv om ingen datamaskin er koblet til.",
       "Les hver rad: sakens nøkkel, prosjekt og tittel; <strong>Stadium</strong> og under det hvorfor den er der; hvem som <strong>Jobber med den</strong>, med antall økter og maskinen; og <strong>Pull request</strong> med status for sjekkene.",
       "Se på <strong>Venter på deg</strong> i menyen, eller stadiet <strong>Venter på deg</strong> i listen. Disse sakene venter på et svar bare du kan gi.",
       "Åpne en rad for å se utviklingen av den saken."

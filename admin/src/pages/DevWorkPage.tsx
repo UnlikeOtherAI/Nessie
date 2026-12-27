@@ -59,11 +59,12 @@ export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
         leading={<Icon name="code" />}
         title={t('work.title')}
       />
-      <PageBody className={firstTime ? SETUP_DOORWAY_BODY_CLASS : undefined}>
+      <PageBody className={firstTime ? `${SETUP_DOORWAY_BODY_CLASS} grid-rows-[auto_1fr]` : undefined}>
+        {/* Completed tickets remain available after the last computer is disconnected. */}
+        <TabBar ariaLabel={t('work.views')} items={VIEWS.map(value => ({ value, label: t(`work.view.${value}`) }))}
+          onChange={setView} value={view} />
         {firstTime ? <DevComputerDoorway /> : (
-          <div className="grid min-w-0 gap-6">
-            <TabBar ariaLabel={t('work.views')} items={VIEWS.map(value => ({ value, label: t(`work.view.${value}`) }))}
-              onChange={setView} value={view} />
+          <>
             <QueryState errorLabel={t('work.loadError')} loadingLabel={t('work.loading')} query={{ ...work, isError: work.isError && !work.data }}>
               {() => <DevWorkTable empty={t(`work.empty.${view}`)} items={items} loading={false} />}
             </QueryState>
@@ -73,7 +74,7 @@ export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
                 <ExecutorHostSessionList home="dev" />
               </Section>
             ) : null}
-          </div>
+          </>
         )}
       </PageBody>
     </div>

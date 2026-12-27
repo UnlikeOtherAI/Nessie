@@ -39,7 +39,7 @@
     "title": "Veure quins tiquets s’estan desenvolupant",
     "intro": "<strong>Work</strong> llista els tiquets que desenvolupen els agents, primer els que t’esperen.",
     "steps": [
-      "Obre <strong>Dev → Work</strong>. Està seleccionat <strong>In progress</strong> (En curs). Tria <strong>Done</strong> (Fets) per veure els tiquets amb el desenvolupament acabat.",
+      "Obre <strong>Dev → Work</strong>. Està seleccionat <strong>In progress</strong> (En curs). Tria <strong>Done</strong> (Fets) per veure els tiquets amb el desenvolupament acabat. Pots obrir aquests tiquets encara que no hi hagi cap ordinador connectat.",
       "Llegeix cada fila: la clau, el projecte i el títol del tiquet; el seu <strong>Stage</strong> (Fase) i, a sota, per què hi és; qui hi està <strong>Working on it</strong> (Treballant-hi), amb el nombre de sessions i la màquina; i la <strong>Pull request</strong> amb l’estat de les comprovacions.",
       "Mira <strong>Needs you</strong> al menú, o la fase <strong>Needs you</strong> a la llista. Aquests tiquets esperen una resposta que només tu pots donar.",
       "Obre una fila per veure el desenvolupament d’aquell tiquet."

@@ -39,7 +39,7 @@
     "title": "Ara liema biljetti qed jiġu żviluppati",
     "intro": "<strong>Xogħol</strong> jelenka l-biljetti li l-aġenti qed jiżviluppaw, bl-ewwel dawk li qed jistennewk.",
     "steps": [
-      "Iftaħ <strong>Dev → Xogħol</strong>. <strong>Għaddej</strong> huwa magħżul. Agħżel <strong>Lest</strong> biex tara l-biljetti li l-iżvilupp tagħhom spiċċa.",
+      "Iftaħ <strong>Dev → Xogħol</strong>. <strong>Għaddej</strong> huwa magħżul. Agħżel <strong>Lest</strong> biex tara l-biljetti li l-iżvilupp tagħhom spiċċa. Tista’ tiftaħ dawn il-biljetti anke meta ma jkun hemm ebda kompjuter imqabbad.",
       "Aqra kull ringiela: iċ-ċavetta, il-proġett u t-titlu tal-biljett; l-<strong>Istadju</strong> tiegħu u, taħtu, għaliex qiegħed hemm; min <strong>Qed jaħdem fuqu</strong>, bl-għadd ta’ sessjonijiet u l-magna; u l-<strong>Pull request</strong> tiegħu bl-istat tal-verifiki.",
       "Ħares lejn <strong>Qed jistennik</strong> fil-menu, jew l-istadju <strong>Qed jistennik</strong> fil-lista. Dawk il-biljetti qed jistennew tweġiba li int biss tista’ tagħti.",
       "Iftaħ ringiela biex tara l-iżvilupp ta’ dak il-biljett."
