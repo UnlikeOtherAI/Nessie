@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { loadEnglishCatalogues } from '../support/english-catalogues'
 
 import {
   channelRoomControls,
@@ -159,4 +160,5 @@ const Fixture = () => {
   )
 }
 
+await loadEnglishCatalogues()
 createRoot(document.getElementById('root')!).render(<Fixture />)

@@ -1,11 +1,10 @@
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { initReactI18next } from 'react-i18next'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { MeResponseSchema } from '@nessie/schemas'
 import '../../src/styles.css'
 import { canCreateTicketIn } from '../../src/facades/boards/ticket-destination'
-import i18n, { catalogBackend, localizationOptions } from '../../src/i18n/i18n'
+import { loadEnglishCatalogues } from '../support/english-catalogues'
 import { CreateMenuTrigger } from '../../src/layouts/admin-shell/CreateMenuTrigger'
 import { TransientMenuProvider } from '../../src/layouts/admin-shell/TransientMenuContext'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
@@ -79,7 +78,7 @@ const Preview = () => {
 }
 
 // Only the selected identity is read. No login or action leaves this fixture.
-await i18n.use(catalogBackend).use(initReactI18next).init(localizationOptions('en-GB'))
+await loadEnglishCatalogues()
 createRoot(document.getElementById('root')!).render(
   <AuthSessionContext.Provider value={{ me } as AuthSessionContextValue}>
     <MemoryRouter initialEntries={['/agents']}>
