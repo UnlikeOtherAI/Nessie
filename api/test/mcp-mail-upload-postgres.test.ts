@@ -144,6 +144,11 @@ test('MCP stages files for Mail, Clients and Documents and enforces channel and 
   await prisma.mailboxConnectionCredential.create({ data: { connectionId: connection.id,
     secretCiphertext: sealSecret('mail-test-local-storage-key', 'fixture-only', AT_REST_SECRET_PURPOSE.mailboxCredential),
   } })
+  await prisma.agentAccessCredential.update({ where: { id: credential.id },
+    data: { scopes: credential.scopes.filter(scope => scope !== 'clients_send') } })
+  assert.equal((await call('nessie_mail_send', compose, true)).code, 'CLIENTS_SEND_REQUIRED')
+  await prisma.agentAccessCredential.update({ where: { id: credential.id }, data: { scopes: credential.scopes } })
+  assert.equal(delivered.length, 0)
   const accepted = await call('nessie_mail_send', compose)
   assert.equal(accepted.dispatchedVia, 'clients')
   assert.equal(accepted.status, 'sent')
