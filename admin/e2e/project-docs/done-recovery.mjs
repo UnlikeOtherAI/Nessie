@@ -25,8 +25,8 @@ export async function checkDoneRecovery(page, fixture) {
   const previous = await newDocument('?seal=refused&sample=1')
   await title.fill(longTitle)
   const spaces = new Set([previous])
-  for (const mode of ['refused', 'conflict']) {
-    const space = await newDocument(`?seal=${mode}`)
+  for (const [mode, extra] of [['refused', ''], ['conflict', ''], ['conflict', '&view=list&sample=2']]) {
+    const space = await newDocument(`?seal=${mode}${extra}`)
     assert.equal(spaces.has(space), false)
     spaces.add(space)
     assert.equal(await title.inputValue(), '')
@@ -49,6 +49,11 @@ export async function checkDoneRecovery(page, fixture) {
       [['Revised approval', false, '0'], ['Revised approval', true, '1']])
     if (mode === 'conflict') {
       assert.equal(await button('Done').isDisabled(), true)
+      const directoryReads = () => page.evaluate(() => {
+        const { pages, reads } = window.__projectDocsFixture
+        return reads.filter(read => read === `/api/v1/knowledge/directory/pages/${pages[0].id}`).length
+      })
+      const previousReads = await directoryReads()
       await retry.click()
       await page.getByRole('button', { name: 'Done', exact: true, disabled: false }).waitFor()
       await title.waitFor()
@@ -56,6 +61,13 @@ export async function checkDoneRecovery(page, fixture) {
       assert.deepEqual(await requests(), { ...before, reads: before.reads + 1 })
       await button('Done').click()
       await page.getByRole('heading', { name: 'Another editor’s revision', exact: true }).last().waitFor()
+      await settled()
+      assert.equal(await directoryReads(), previousReads + 1)
+      if (extra && page.viewportSize().width === 1280) {
+        const row = page.getByRole('option').filter({ hasText: 'Another editor’s revision' })
+        await row.waitFor()
+        assert.equal(await page.getByRole('option').filter({ hasText: 'Revised approval' }).count(), 0)
+      }
       assert.deepEqual((await requests()).edits, before.edits)
     } else {
       assert.equal(await title.inputValue(), 'Revised approval')

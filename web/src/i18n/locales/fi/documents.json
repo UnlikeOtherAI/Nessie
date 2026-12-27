@@ -107,7 +107,7 @@
       "title": "Kirjoita ja julkaise dokumentti",
       "steps": [
         "Avaa dokumentti ja paina <strong>Muokkaa</strong>. Ruudunlukija tunnistaa tallennetun tekstin asiakirjaksi ja muokkausalueen tekstikentäksi.",
-        "Kirjoita. Olemassa olevassa dokumentissa muutokset tallentuvat kirjoittaessasi. Anna ennen muokkauksen lopettamista 1–240 merkin pituinen otsikko. Versiokommentissa voi olla enintään 1 000 merkkiä. Jos joku muu tallentaa ensin, odota, että hänen muutoksensa latautuvat. Yritä tarvittaessa uudelleen.",
+        "Kirjoita. Olemassa olevassa dokumentissa muutokset tallentuvat kirjoittaessasi. Anna ennen muokkauksen lopettamista 1–240 merkin pituinen otsikko. Versiokommentissa voi olla enintään 1 000 merkkiä. Jos joku muu tallentaa ensin, odota, että hänen muutoksensa latautuvat. Yritä tarvittaessa uudelleen. Asiakirjan otsikko päivittyy myös kansiossa.",
         "Paina <strong>Julkaise</strong>, kun se on valmis muille, tai pidä se luonnoksena. Paina <strong>Valmis</strong> lopettaaksesi muokkaamisen. Jos viimeinen tallennus epäonnistuu, editori jää auki ja voit yrittää uudelleen."
       ],
       "items": [

@@ -107,7 +107,7 @@
       "title": "Kirjuta ja avalda dokument",
       "steps": [
         "Ava dokument ja vajuta <strong>Muuda</strong>. Ekraanilugeja tuvastab salvestatud teksti dokumendina ja redaktori tekstiväljana.",
-        "Kirjuta. Olemasolevas dokumendis salvestuvad sinu muudatused kirjutamise ajal. Enne muutmise lõpetamist sisesta 1–240 märgi pikkune pealkiri. Versiooni kommentaar võib olla kuni 1000 märki pikk. Kui keegi teine salvestab enne sind, oota, kuni tema muudatused laaditakse. Vajaduse korral proovi uuesti.",
+        "Kirjuta. Olemasolevas dokumendis salvestuvad sinu muudatused kirjutamise ajal. Enne muutmise lõpetamist sisesta 1–240 märgi pikkune pealkiri. Versiooni kommentaar võib olla kuni 1000 märki pikk. Kui keegi teine salvestab enne sind, oota, kuni tema muudatused laaditakse. Vajaduse korral proovi uuesti. Dokumendi pealkiri uueneb ka kaustas.",
         "Vajuta <strong>Avalda</strong>, kui see on valmis teistele, või hoia see mustandina. Vajuta <strong>Valmis</strong>, et lõpetada muutmine. Kui viimane salvestamine nurjub, jääb redaktor avatuks ja saad uuesti proovida."
       ],
       "items": [

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep document titles in sync after a conflict",
+  "changes": [
+    "When another editor saves first, loading their revision now updates the document’s title in the folder too."
+  ]
+}

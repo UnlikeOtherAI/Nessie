@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAutosaveKnowledgePage, type KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { knowledgeKeys } from '../../../facades/knowledge/keys'
+import { refreshWrittenKnowledgePage } from '../../../facades/knowledge/written-directory'
 import { AUTOSAVE_REST_MS, useAutosave } from '../../../hooks/useAutosave'
+import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { documentTitleIssue, splitLabels, type PageFormValues } from './PageEditorForm'
 import { useDocumentAnchor } from './presence/useDocumentAnchor'
@@ -53,6 +55,7 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
   const { t } = useTranslation('knowledgeContent')
   const { t: common } = useTranslation('common')
   const queryClient = useQueryClient()
+  const api = useApiClient()
   const autosavePage = useAutosaveKnowledgePage()
   const [values, setValues] = useState(() => pageFormValuesOf(page))
   const [titleError, setTitleError] = useState<string | undefined>()
@@ -137,7 +140,11 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
     setTitleError(undefined)
     setReplacement(value => value + 1)
     setReloadState('idle')
-  }, [conflict, page])
+    // The other editor's write never passed through our mutation's success
+    // handler. Reconcile the one entitled Finder row after the new body
+    // arrives, without invalidating this page again or replaying the write.
+    void refreshWrittenKnowledgePage(queryClient, api, page)
+  }, [api, conflict, page, queryClient])
 
   const change = useCallback((patch: Partial<PageFormValues>) => {
     if (reloading) return
