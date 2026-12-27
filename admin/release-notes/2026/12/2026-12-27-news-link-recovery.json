@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Reopen a news article after a connection problem",
+  "changes": [
+    "Web links to an article in Announcements open the News editor directly. If the list cannot load, Retry opens the requested article.",
+    "A temporary refresh failure keeps an open editor and its unsaved changes in place. Losing access closes the editor."
+  ]
+}
