@@ -24,7 +24,7 @@
         "Stiskněte <strong>Vytvořit tabulku</strong>. Tabulka se otevře se třemi sloupci, které můžete přejmenovat nebo odstranit: Název, Poznámky a Hotovo."
       ],
       "after": [
-        "První tabulka vašeho týmu se vytvoří o několik sekund déle, zatímco Nessie zobrazuje <strong>Připravujeme Tabulky pro váš tým…</strong>. Nic není potřeba stisknout."
+        "První tabulka vašeho týmu se vytvoří o několik sekund déle, zatímco Nessie zobrazuje <strong>Připravujeme Tabulky pro váš tým…</strong>. Nic není potřeba stisknout. Pokud se po neúspěšném nastavení vrátíte, volbou „Zkusit znovu“ otevřete nový formulář."
       ]
     },
     "import": {

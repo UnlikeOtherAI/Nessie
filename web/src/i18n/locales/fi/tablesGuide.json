@@ -24,7 +24,7 @@
         "Paina <strong>Luo tietotaulu</strong>. Taulu aukeaa kolmella sarakkeella, joita voit nimetä uudelleen tai poistaa: Nimi, Muistiinpanot ja Valmis."
       ],
       "after": [
-        "Tiimisi ensimmäinen tietotaulu vie muutaman sekunnin kauemmin, kun Nessie näyttää <strong>Valmistellaan tietotauluja tiimillesi…</strong>. Kenenkään ei tarvitse painaa mitään."
+        "Tiimisi ensimmäinen tietotaulu vie muutaman sekunnin kauemmin, kun Nessie näyttää <strong>Valmistellaan tietotauluja tiimillesi…</strong>. Kenenkään ei tarvitse painaa mitään. Jos palaat epäonnistuneen käyttöönoton jälkeen, avaa uusi lomake valitsemalla Yritä uudelleen."
       ]
     },
     "import": {

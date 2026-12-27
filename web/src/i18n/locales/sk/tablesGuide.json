@@ -24,7 +24,7 @@
         "Stlačte <strong>Vytvoriť tabuľku</strong>. Tabuľka sa otvorí s tromi stĺpcami, ktoré môžete premenovať alebo odstrániť: Názov, Poznámky a Hotovo."
       ],
       "after": [
-        "Prvá tabuľka vášho tímu trvá o pár sekúnd dlhšie, kým Nessie zobrazuje <strong>Pripravujeme Tabuľky pre váš tím…</strong>. Nič netreba stlačiť."
+        "Prvá tabuľka vášho tímu trvá o pár sekúnd dlhšie, kým Nessie zobrazuje <strong>Pripravujeme Tabuľky pre váš tím…</strong>. Nič netreba stlačiť. Ak sa vrátite po neúspešnom nastavení, vyberte „Skúsiť znova“ a otvorí sa nový formulár."
       ]
     },
     "import": {

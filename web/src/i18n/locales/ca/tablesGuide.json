@@ -24,7 +24,7 @@
         "Prem <strong>Crea la taula</strong>. La taula s'obre amb tres columnes que pots reanomenar o treure: Nom, Notes i Fet."
       ],
       "after": [
-        "La primera taula que fa el teu equip triga uns segons més mentre Nessie mostra <strong>S'estan preparant les Taules per al vostre equip…</strong>. Ningú no ha de prémer res."
+        "La primera taula que fa el teu equip triga uns segons més mentre Nessie mostra <strong>S'estan preparant les Taules per al vostre equip…</strong>. Ningú no ha de prémer res. Si hi tornes després d’un error de configuració, tria «Torna-ho a provar» per obrir un formulari nou."
       ]
     },
     "import": {

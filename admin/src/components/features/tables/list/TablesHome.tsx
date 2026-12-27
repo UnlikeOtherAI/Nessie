@@ -48,7 +48,6 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
   const bin = useTablesBin()
   const create = useCreateTable()
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [lastRequest, setLastRequest] = useState<TableCreateRequest | null>(null)
   const [search, setSearch] = useState('')
   const [pageSize, setPageSize] = usePageSizePreference('tables')
   const [requestedPage, setRequestedPage] = useState(0)
@@ -58,22 +57,26 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
   const tables = projectId ? listed.filter((table) => table.project?.id === projectId) : listed
   const gettingReady = (!list.isError && list.data?.database === 'creating')
     || (create.isPending && isTablesGettingReady(create.failureReason))
-  const createFailed = isTablesUnavailable(create.error)
-    || (!list.isError && !create.isPending && list.data?.database === 'failed' && listed.length === 0)
+  const createUnavailable = isTablesUnavailable(create.error)
+  const setupFailed = !list.isError && !create.isPending && list.data?.database === 'failed' && listed.length === 0
+  const createFailed = createUnavailable || setupFailed
   const hasDeleted = (bin.data?.deletedTables.length ?? 0) > 0
 
   const startCreate = (request: TableCreateRequest) => {
-    setLastRequest(request)
     create.mutate(request, {
       onSuccess: (detail) => { setDialogOpen(false); void openRoute(paths.table(detail.table.id)) },
     })
   }
-  const retry = () => { if (lastRequest) startCreate(lastRequest); else setDialogOpen(true) }
+  // A failed setup can outlive the tab that submitted it. Only replay a refusal we still own.
+  const retryCreate = () => {
+    if (createUnavailable && create.variables) startCreate(create.variables)
+    else setDialogOpen(true)
+  }
   const retryList = () => {
     void list.refetch()
     if (bin.isError && !bin.isFetching) void bin.refetch()
   }
-  const dialogError = create.error && !isTablesUnavailable(create.error) && !isTablesGettingReady(create.error)
+  const dialogError = create.error && !createUnavailable && !isTablesGettingReady(create.error)
     ? tableRefusalMessage(create.error) : null
 
   const needle = search.trim().toLocaleLowerCase()
@@ -86,7 +89,7 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
   const body = gettingReady ? <TablesGettingReady />
     : createFailed ? (
       <TablesCreateFailed {...(list.data?.failureCode ? { failureCode: list.data.failureCode } : {})}
-        onRetry={retry} retrying={create.isPending} />
+        onRetry={retryCreate} retrying={create.isPending} />
     ) : list.isPending ? <TablesTable loading onOpen={open} onPrewarm={() => undefined} tables={[]} />
       : list.isError ? <TablesReadFailed onRetry={retryList} query={list} />
         : tables.length === 0 ? (projectId ? (
@@ -146,7 +149,7 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
         </PageFooter>
       ) : null}
       <NewTableDialog error={dialogError} initialProjectId={projectId} key={projectId ?? 'team'} onClose={() => { setDialogOpen(false); create.reset() }}
-        onCreate={startCreate} open={dialogOpen && !gettingReady && !createFailed} pending={create.isPending} />
+        onCreate={startCreate} open={dialogOpen && !gettingReady && !createUnavailable} pending={create.isPending} />
     </HelpRailLayout>
   )
 }

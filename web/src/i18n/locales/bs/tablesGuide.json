@@ -24,7 +24,7 @@
         "Pritisnite <strong>Napravi tabelu</strong>. Tabela se otvara s tri kolone koje možete preimenovati ili ukloniti: Naziv, Bilješke i Završeno."
       ],
       "after": [
-        "Prva tabela koju napravi vaš tim traje nekoliko sekundi duže, dok Nessie prikazuje <strong>Pripremamo Tabele podataka za vaš tim…</strong>. Niko ne mora ništa da pritisne."
+        "Prva tabela koju napravi vaš tim traje nekoliko sekundi duže, dok Nessie prikazuje <strong>Pripremamo Tabele podataka za vaš tim…</strong>. Niko ne mora ništa da pritisne. Ako se vratite nakon neuspjelog postavljanja, odaberite „Pokušaj ponovo“ da otvorite novi obrazac."
       ]
     },
     "import": {

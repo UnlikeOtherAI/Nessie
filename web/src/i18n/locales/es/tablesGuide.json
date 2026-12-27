@@ -24,7 +24,7 @@
         "Pulsa <strong>Crear tabla</strong>. La tabla se abre con tres columnas que puedes renombrar o quitar: Nombre, Notas y Hecho."
       ],
       "after": [
-        "La primera tabla de tu equipo tarda unos segundos más mientras Nessie muestra <strong>Preparando las Tablas para tu equipo…</strong>. No tienes que pulsar nada."
+        "La primera tabla de tu equipo tarda unos segundos más mientras Nessie muestra <strong>Preparando las Tablas para tu equipo…</strong>. No tienes que pulsar nada. Si vuelves después de un error de configuración, elige «Volver a intentarlo» para abrir un formulario nuevo."
       ]
     },
     "import": {

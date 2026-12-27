@@ -24,7 +24,7 @@
         "Tekan <strong>Buat tabel</strong>. Tabel terbuka dengan tiga kolom yang dapat Anda ganti namanya atau hapus: Nama, Catatan, dan Selesai."
       ],
       "after": [
-        "Tabel pertama yang dibuat tim Anda membutuhkan beberapa detik lebih lama selagi Nessie menampilkan <strong>Menyiapkan Tabel untuk tim Anda…</strong>. Tidak ada yang perlu menekan apa pun."
+        "Tabel pertama yang dibuat tim Anda membutuhkan beberapa detik lebih lama selagi Nessie menampilkan <strong>Menyiapkan Tabel untuk tim Anda…</strong>. Tidak ada yang perlu menekan apa pun. Jika Anda kembali setelah penyiapan gagal, pilih Coba lagi untuk membuka formulir baru."
       ]
     },
     "import": {

@@ -24,7 +24,7 @@
         "Premi <strong>Crea tabella</strong>. La tabella si apre con tre colonne che puoi rinominare o rimuovere: Nome, Note e Fatto."
       ],
       "after": [
-        "La prima tabella del tuo team richiede qualche secondo in più mentre Nessie mostra <strong>Stiamo preparando le Tabelle per il tuo team…</strong>. Non serve premere nulla."
+        "La prima tabella del tuo team richiede qualche secondo in più mentre Nessie mostra <strong>Stiamo preparando le Tabelle per il tuo team…</strong>. Non serve premere nulla. Se torni dopo un errore di configurazione, scegli Riprova per aprire un nuovo modulo."
       ]
     },
     "import": {

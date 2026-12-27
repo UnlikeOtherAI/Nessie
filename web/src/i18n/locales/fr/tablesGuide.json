@@ -24,7 +24,7 @@
         "Appuyez sur <strong>Créer le tableau</strong>. Le tableau s’ouvre avec trois colonnes que vous pouvez renommer ou supprimer : Nom, Notes et Fait."
       ],
       "after": [
-        "Le premier tableau de votre équipe prend quelques secondes de plus, le temps que Nessie affiche <strong>Préparation des tableaux pour votre équipe…</strong>. Personne n’a rien à appuyer."
+        "Le premier tableau de votre équipe prend quelques secondes de plus, le temps que Nessie affiche <strong>Préparation des tableaux pour votre équipe…</strong>. Personne n’a rien à appuyer. Si vous revenez après un échec de la configuration, choisissez Réessayer pour ouvrir un nouveau formulaire."
       ]
     },
     "import": {

@@ -24,7 +24,7 @@
         "Nospiediet <strong>Izveidot tabulu</strong>. Tabula atveras ar trim kolonnām, kuras varat pārdēvēt vai noņemt: Nosaukums, Piezīmes un Pabeigts."
       ],
       "after": [
-        "Pirmā komandas izveidotā tabula aizņem dažas sekundes ilgāk, kamēr Nessie rāda <strong>Tabulas tiek sagatavotas jūsu komandai…</strong>. Nekas nav jānospiež."
+        "Pirmā komandas izveidotā tabula aizņem dažas sekundes ilgāk, kamēr Nessie rāda <strong>Tabulas tiek sagatavotas jūsu komandai…</strong>. Nekas nav jānospiež. Ja atgriežaties pēc neveiksmīgas iestatīšanas, izvēlieties „Mēģināt vēlreiz”, lai atvērtu jaunu veidlapu."
       ]
     },
     "import": {

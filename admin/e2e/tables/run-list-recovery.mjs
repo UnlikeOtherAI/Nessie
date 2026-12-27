@@ -34,4 +34,29 @@ export async function checkListRecovery(page, fixture) {
     }
     assert.deepEqual(await page.evaluate(() => window.tablesFixture.readActivity()), { list, bin, mutations: [] }, query)
   }
+  await checkSetupRecovery(page, fixture)
+}
+
+/** Setup failed before this visit. No request exists to repeat until a person submits one. */
+async function checkSetupRecovery(page, fixture) {
+  await page.goto(`${fixture}?list=failed&project=public&create=refused`)
+  const retry = page.getByRole('button', { name: 'Try again', exact: true })
+  const form = page.getByRole('dialog', { name: 'New table', exact: true })
+  const name = form.getByLabel(/^Name/)
+  await retry.click()
+  await form.waitFor()
+  const project = form.getByRole('combobox', { name: /^Project\b/ })
+  await project.waitFor()
+  assert.equal(await project.evaluate(select => select.selectedOptions[0]?.textContent), 'Public sector')
+  assert.equal(await page.evaluate(() => window.tablesFixture.creates()), 0)
+  await name.fill('Harbour stalls')
+  await form.getByRole('button', { name: 'Create table', exact: true }).click()
+  await form.getByText('Your team has as many tables as it can hold. Delete one to make another.', { exact: true }).waitFor()
+  assert.equal(await name.inputValue(), 'Harbour stalls')
+  await form.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await form.waitFor({ state: 'hidden' })
+  await retry.click()
+  await form.waitFor()
+  assert.equal(await name.inputValue(), '')
+  assert.equal(await page.evaluate(() => window.tablesFixture.creates()), 1)
 }
