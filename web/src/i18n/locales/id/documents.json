@@ -261,7 +261,7 @@
         "Tekan <strong>Pulihkan sebagai versi baru</strong> untuk mengembalikannya. Teks saat ini tetap ada di riwayat juga, sehingga tidak ada yang hilang."
       ],
       "after": [
-        "<strong>Beri nama versi ini…</strong> di menu penyuntingan dokumen memberi nama pada versi saat ini, sehingga daftar tetap masuk akal sebulan kemudian. Riwayat sebuah berkas memungkinkan Anda mengunduh versi sebelumnya mana pun."
+        "<strong>Beri nama versi ini…</strong> di menu penyuntingan dokumen memberi nama pada versi saat ini, sehingga daftar tetap masuk akal sebulan kemudian. Riwayat sebuah berkas memungkinkan Anda mengunduh versi sebelumnya mana pun. Jika unduhan gagal, coba lagi dari versi yang sama."
       ]
     },
     "comments": {

@@ -94,7 +94,7 @@
       "steps": [
         "Prem <strong>Exporta</strong>.",
         "Tria <strong>Llibre d'Excel (.xlsx) — tots els fulls</strong>, o <strong>CSV (.csv) — un full, valors tal com es mostren</strong>, i el full.",
-        "Prem <strong>Descarrega</strong>."
+        "Prem <strong>Descarrega</strong>. Si falla l’exportació, el format i el full continuen seleccionats."
       ],
       "after": [
         "Al llibre d’Excel, les files amagades per un filtre es mantenen amagades. El llibre no conserva les regles del filtre.",

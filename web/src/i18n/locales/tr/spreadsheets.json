@@ -94,7 +94,7 @@
       "steps": [
         "<strong>Dışa aktar</strong>’a basın.",
         "<strong>Excel çalışma kitabı (.xlsx) — her sayfa</strong> ya da <strong>CSV (.csv) — bir sayfa, görüntülendiği gibi değerler</strong> ve sayfayı seçin.",
-        "<strong>İndir</strong>’e basın."
+        "<strong>İndir</strong>’e basın. Dışa aktarma başarısız olursa biçim ve sayfa seçili kalır."
       ],
       "after": [
         "Excel çalışma kitabında, bir filtrenin gizlediği satırlar gizli kalır. Çalışma kitabı filtre kurallarını saklamaz.",

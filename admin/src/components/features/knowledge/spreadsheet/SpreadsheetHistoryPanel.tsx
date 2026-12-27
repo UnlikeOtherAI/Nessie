@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import type { KnowledgeVersionRecord } from '../../../../facades/knowledge/hooks'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { EmptyState } from '../../../shared/EmptyState'
+import { FormError } from '../../../shared/FormActions'
 import { Pill } from '../../../primitives/Pill'
+import { useDocumentDownload } from '../useDocumentDownload'
 
 /**
  * A spreadsheet's versions, and Restore.
@@ -29,7 +31,7 @@ import { Pill } from '../../../primitives/Pill'
 type SpreadsheetHistoryPanelProps = {
   canRestore: boolean
   /** Serves the xlsx rendition of that version. */
-  onDownload: (versionId: string) => void
+  onDownload: (versionId: string) => Promise<void>
   onRestore: (versionId: string) => void
   pending?: boolean
   versions: KnowledgeVersionRecord[]
@@ -47,6 +49,7 @@ export const SpreadsheetHistoryPanel = ({
 }: SpreadsheetHistoryPanelProps) => {
   const { t, i18n } = useTranslation('spreadsheet')
   const { t: knowledge } = useTranslation('knowledgeContent')
+  const transfer = useDocumentDownload(onDownload)
   const [confirming, setConfirming] = useState<KnowledgeVersionRecord | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = versions.find((version) => version.id === selectedId) ?? versions[0] ?? null
@@ -67,7 +70,7 @@ export const SpreadsheetHistoryPanel = ({
         {versions.map((version) => (
           <div
             className={[
-              'flex items-start gap-3 border-b border-[color:var(--sep)] px-4 py-3',
+              'flex flex-wrap items-start gap-3 border-b border-[color:var(--sep)] px-4 py-3',
               version.id === selected?.id ? 'bg-[color:var(--sb)]' : '',
             ].join(' ')}
             data-testid={`spreadsheet-version-${version.versionNumber}`}
@@ -101,9 +104,11 @@ export const SpreadsheetHistoryPanel = ({
             </button>
             <div className="flex shrink-0 gap-1.5">
               <button
+                aria-busy={transfer.pending && transfer.target === version.id}
                 aria-label={t('downloadVersionAria', { version: version.versionNumber })}
                 className="admin-button admin-button-secondary admin-button-compact"
-                onClick={() => onDownload(version.id)}
+                disabled={transfer.pending}
+                onClick={() => transfer.download(version.id)}
                 title={t('downloadVersionAsXlsx')}
                 type="button"
               >
@@ -121,6 +126,7 @@ export const SpreadsheetHistoryPanel = ({
                 </button>
               ) : null}
             </div>
+            {transfer.target === version.id ? <FormError className="basis-full">{transfer.error}</FormError> : null}
           </div>
         ))}
       </div>

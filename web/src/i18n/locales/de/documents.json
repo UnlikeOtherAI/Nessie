@@ -261,7 +261,7 @@
         "Drücken Sie <strong>Als neue Version wiederherstellen</strong>, um sie zurückzuholen. Der aktuelle Text bleibt ebenfalls im Verlauf, sodass nichts verloren geht."
       ],
       "after": [
-        "<strong>Diese Version benennen…</strong> im Bearbeitungsmenü eines Dokuments gibt der aktuellen Version einen Namen, damit die Liste auch einen Monat später noch Sinn ergibt. Der Verlauf einer Datei lässt Sie jede frühere Version herunterladen."
+        "<strong>Diese Version benennen…</strong> im Bearbeitungsmenü eines Dokuments gibt der aktuellen Version einen Namen, damit die Liste auch einen Monat später noch Sinn ergibt. Der Verlauf einer Datei lässt Sie jede frühere Version herunterladen. Falls der Download fehlschlägt, versuchen Sie es bei derselben Version erneut."
       ]
     },
     "comments": {

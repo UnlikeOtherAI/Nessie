@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry downloads from version history",
+  "changes": [
+    "If a file or spreadsheet version fails to download, you can try again from that version.",
+    "A failed spreadsheet export keeps the dialog open with the same format and sheet selected."
+  ]
+}

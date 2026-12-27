@@ -261,7 +261,7 @@
         "Druk op <strong>Herstellen als nieuwe versie</strong> om die terug te zetten. De huidige tekst blijft ook in de geschiedenis staan, dus er gaat niets verloren."
       ],
       "after": [
-        "<strong>Deze versie een naam geven…</strong> in het bewerkmenu van een document geeft de huidige versie een naam, zodat de lijst een maand later nog steeds klopt. De geschiedenis van een bestand laat je elke eerdere versie downloaden."
+        "<strong>Deze versie een naam geven…</strong> in het bewerkmenu van een document geeft de huidige versie een naam, zodat de lijst een maand later nog steeds klopt. De geschiedenis van een bestand laat je elke eerdere versie downloaden. Als de download mislukt, probeer het dan opnieuw bij dezelfde versie."
       ]
     },
     "comments": {

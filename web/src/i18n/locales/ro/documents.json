@@ -261,7 +261,7 @@
         "Apăsați <strong>Restaurează ca versiune nouă</strong> ca s-o aduceți înapoi. Textul curent rămâne și el în istoric, așa că nimic nu se pierde."
       ],
       "after": [
-        "<strong>Denumiți această versiune…</strong> din meniul de editare al unui document dă un nume versiunii curente, astfel încât lista să aibă sens și peste o lună. Istoricul unui fișier vă permite să descărcați orice versiune anterioară."
+        "<strong>Denumiți această versiune…</strong> din meniul de editare al unui document dă un nume versiunii curente, astfel încât lista să aibă sens și peste o lună. Istoricul unui fișier vă permite să descărcați orice versiune anterioară. Dacă descărcarea eșuează, încercați din nou din aceeași versiune."
       ]
     },
     "comments": {

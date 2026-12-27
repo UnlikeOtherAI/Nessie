@@ -94,7 +94,7 @@
       "steps": [
         "Shtypni <strong>Eksporto</strong>.",
         "Zgjidhni <strong>Libër Excel (.xlsx) — çdo fletë</strong>, ose <strong>CSV (.csv) — një fletë, vlera ashtu si shfaqen</strong> dhe fletën.",
-        "Shtypni <strong>Shkarko</strong>."
+        "Shtypni <strong>Shkarko</strong>. Nëse eksportimi dështon, formati dhe fleta mbeten të përzgjedhura."
       ],
       "after": [
         "Në librin Excel, rreshtat e fshehur nga një filtër mbeten të fshehur. Libri nuk i ruan rregullat e filtrit.",

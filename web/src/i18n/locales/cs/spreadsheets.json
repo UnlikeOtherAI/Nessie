@@ -94,7 +94,7 @@
       "steps": [
         "Stiskněte <strong>Export</strong>.",
         "Zvolte <strong>Sešit Excel (.xlsx) — všechny listy</strong>, nebo <strong>CSV (.csv) — jeden list, hodnoty tak, jak jsou zobrazeny</strong>, a list.",
-        "Stiskněte <strong>Stáhnout</strong>."
+        "Stiskněte <strong>Stáhnout</strong>. Pokud se export nezdaří, zůstanou formát a list vybrané."
       ],
       "after": [
         "V excelovém sešitu zůstanou řádky skryté filtrem skryté. Sešit si pravidla filtru neponechá.",

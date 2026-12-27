@@ -94,7 +94,7 @@
       "steps": [
         "Paina <strong>Vienti</strong>.",
         "Valitse <strong>Excel-työkirja (.xlsx) — kaikki taulukot</strong>, tai <strong>CSV (.csv) — yksi taulukko, arvot näkyvässä muodossa</strong> ja taulukko.",
-        "Paina <strong>Lataa</strong>."
+        "Paina <strong>Lataa</strong>. Jos vienti epäonnistuu, tiedostomuoto ja taulukko pysyvät valittuina."
       ],
       "after": [
         "Excel-työkirjassa suodattimen piilottamat rivit pysyvät piilossa. Työkirja ei säilytä suodatussääntöjä.",

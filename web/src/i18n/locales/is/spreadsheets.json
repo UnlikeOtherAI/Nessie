@@ -94,7 +94,7 @@
       "steps": [
         "Ýttu á <strong>Flytja út</strong>.",
         "Veldu <strong>Excel-vinnubók (.xlsx) — öll blöð</strong> eða <strong>CSV (.csv) — eitt blað, sýnd gildi</strong> og blaðið.",
-        "Ýttu á <strong>Sækja</strong>."
+        "Ýttu á <strong>Sækja</strong>. Ef útflutningur mistekst haldast skráarsniðið og blaðið valin."
       ],
       "after": [
         "Í Excel-vinnubókinni haldast línur sem sía felur áfram faldar. Vinnubókin geymir ekki síureglurnar.",

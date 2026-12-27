@@ -94,7 +94,7 @@
       "steps": [
         "Stlačte <strong>Export</strong>.",
         "Vyberte <strong>Excel zošit (.xlsx) — každý hárok</strong>, alebo <strong>CSV (.csv) — jeden hárok, hodnoty tak, ako sú zobrazené</strong> a hárok.",
-        "Stlačte <strong>Stiahnuť</strong>."
+        "Stlačte <strong>Stiahnuť</strong>. Ak sa export nepodarí, formát a hárok zostanú vybraté."
       ],
       "after": [
         "V excelovom zošite zostanú riadky skryté filtrom skryté. Zošit si pravidlá filtra neponechá.",

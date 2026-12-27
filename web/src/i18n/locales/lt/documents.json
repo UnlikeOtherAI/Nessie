@@ -261,7 +261,7 @@
         "Paspauskite <strong>Atkurti kaip naują versiją</strong>, kad ją grąžintumėte. Dabartinis tekstas taip pat lieka istorijoje, todėl niekas neprarandama."
       ],
       "after": [
-        "<strong>Pavadinti šią versiją…</strong> dokumento redagavimo meniu suteikia dabartinei versijai pavadinimą, kad sąrašas tebūtų prasmingas ir po mėnesio. Failo istorija leidžia atsisiųsti bet kurią senesnę versiją."
+        "<strong>Pavadinti šią versiją…</strong> dokumento redagavimo meniu suteikia dabartinei versijai pavadinimą, kad sąrašas tebūtų prasmingas ir po mėnesio. Failo istorija leidžia atsisiųsti bet kurią senesnę versiją. Jei atsisiųsti nepavyksta, bandykite dar kartą prie tos pačios versijos."
       ]
     },
     "comments": {

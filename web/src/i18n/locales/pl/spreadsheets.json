@@ -94,7 +94,7 @@
       "steps": [
         "Naciśnij <strong>Eksport</strong>.",
         "Wybierz <strong>Skoroszyt Excel (.xlsx) — wszystkie arkusze</strong> albo <strong>CSV (.csv) — jeden arkusz, wartości tak, jak są wyświetlane</strong> i arkusz.",
-        "Naciśnij <strong>Pobierz</strong>."
+        "Naciśnij <strong>Pobierz</strong>. Jeśli eksport się nie powiedzie, format i arkusz pozostaną wybrane."
       ],
       "after": [
         "W skoroszycie Excel wiersze ukryte przez filtr pozostają ukryte. Skoroszyt nie zachowuje reguł filtra.",

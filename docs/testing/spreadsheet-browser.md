@@ -46,6 +46,12 @@ the same panel, with no Restore buttons. With `history=empty`, a successful
 read should show an empty history without directing viewers to Save version.
 Documents and files use the same loading and retry control.
 
+The shell's `?open=1&readonly=1&download=retry` scene refuses version
+downloads and the first CSV export. Check that each failure is visible on
+the requested version or in the open export dialog. Repeat the CSV export
+and check its filename, bytes and sheet index. The file history check in
+`knowledge-document-ux` retries a refused download against the original PNG.
+
 ## Classic white workbook
 
 The same local headless `test:e2e:spreadsheet-shell` journey checks that the

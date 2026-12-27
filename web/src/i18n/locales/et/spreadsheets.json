@@ -94,7 +94,7 @@
       "steps": [
         "Vajuta <strong>Ekspordi</strong>.",
         "Vali <strong>Excel'i töövihik (.xlsx) — kõik lehed</strong> või <strong>CSV (.csv) — üks leht, väärtused nii, nagu need on kuvatud</strong> ja leht.",
-        "Vajuta <strong>Laadi alla</strong>."
+        "Vajuta <strong>Laadi alla</strong>. Kui eksport nurjub, jäävad vorming ja leht valituks."
       ],
       "after": [
         "Exceli töövihikus jäävad filtriga peidetud read peidetuks. Töövihik ei säilita filtrireegleid.",

@@ -94,7 +94,7 @@
       "steps": [
         "Brúigh <strong>Easpórtáil</strong>.",
         "Roghnaigh <strong>Leabhar oibre Excel (.xlsx) — gach bileog</strong>, nó <strong>CSV (.csv) — bileog amháin, luachanna mar a taispeántar</strong> agus an bhileog.",
-        "Brúigh <strong>Íoslódáil</strong>."
+        "Brúigh <strong>Íoslódáil</strong>. Má theipeann ar an easpórtáil, fanann an fhormáid agus an bhileog roghnaithe."
       ],
       "after": [
         "I leabhar oibre Excel, fanann sraitheanna atá folaithe ag scagaire folaithe. Ní choinníonn an leabhar oibre rialacha an scagaire.",

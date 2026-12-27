@@ -94,7 +94,7 @@
       "steps": [
         "Drücken Sie <strong>Exportieren</strong>.",
         "Wählen Sie <strong>Excel-Arbeitsmappe (.xlsx) – alle Blätter</strong> oder <strong>CSV (.csv) – ein Blatt, Werte wie angezeigt</strong> sowie das Blatt.",
-        "Drücken Sie <strong>Herunterladen</strong>."
+        "Drücken Sie <strong>Herunterladen</strong>. Falls der Export fehlschlägt, bleiben Format und Tabellenblatt ausgewählt."
       ],
       "after": [
         "In der Excel-Arbeitsmappe bleiben durch einen Filter ausgeblendete Zeilen verborgen. Die Filterregeln werden nicht übernommen.",

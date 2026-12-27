@@ -94,7 +94,7 @@
       "steps": [
         "Carregue em <strong>Exportar</strong>.",
         "Escolha <strong>Livro do Excel (.xlsx) — todas as folhas</strong>, ou <strong>CSV (.csv) — uma folha, valores tal como aparecem</strong>, e a folha.",
-        "Carregue em <strong>Transferir</strong>."
+        "Carregue em <strong>Transferir</strong>. Se a exportação falhar, o formato e a folha continuam selecionados."
       ],
       "after": [
         "Na pasta de trabalho do Excel, as linhas ocultas por um filtro permanecem ocultas. A pasta de trabalho não mantém as regras do filtro.",

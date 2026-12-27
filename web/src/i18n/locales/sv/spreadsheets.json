@@ -94,7 +94,7 @@
       "steps": [
         "Välj <strong>Exportera</strong>.",
         "Välj <strong>Excel-arbetsbok (.xlsx) — alla blad</strong> eller <strong>CSV (.csv) — ett blad, visade värden</strong> och välj bladet.",
-        "Välj <strong>Ladda ned</strong>."
+        "Välj <strong>Ladda ned</strong>. Om exporten misslyckas är formatet och bladet fortfarande valda."
       ],
       "after": [
         "I Excel-arbetsboken förblir rader som döljs av ett filter dolda. Arbetsboken behåller inte filterreglerna.",

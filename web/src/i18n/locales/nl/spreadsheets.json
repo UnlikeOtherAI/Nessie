@@ -94,7 +94,7 @@
       "steps": [
         "Druk op <strong>Exporteren</strong>.",
         "Kies <strong>Excel-werkmap (.xlsx) — elk werkblad</strong>, of <strong>CSV (.csv) — één werkblad, waarden zoals weergegeven</strong> en het werkblad.",
-        "Druk op <strong>Downloaden</strong>."
+        "Druk op <strong>Downloaden</strong>. Als het exporteren mislukt, blijven de bestandsindeling en het werkblad geselecteerd."
       ],
       "after": [
         "In de Excel-werkmap blijven door een filter verborgen rijen verborgen. De werkmap bewaart de filterregels niet.",

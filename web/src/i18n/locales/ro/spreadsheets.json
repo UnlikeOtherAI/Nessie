@@ -94,7 +94,7 @@
       "steps": [
         "Apăsați <strong>Exportă</strong>.",
         "Alegeți <strong>Excel workbook (.xlsx) — every sheet</strong> sau <strong>CSV (.csv) — one sheet, values as displayed</strong> și foaia.",
-        "Apăsați <strong>Descarcă</strong>."
+        "Apăsați <strong>Descarcă</strong>. Dacă exportul eșuează, formatul și foaia rămân selectate."
       ],
       "after": [
         "În registrul de lucru Excel, rândurile ascunse de un filtru rămân ascunse. Registrul de lucru nu păstrează regulile de filtrare.",

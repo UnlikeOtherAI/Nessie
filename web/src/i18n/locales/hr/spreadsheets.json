@@ -94,7 +94,7 @@
       "steps": [
         "Pritisnite <strong>Izvoz</strong>.",
         "Odaberite <strong>Excel radna knjiga (.xlsx) — svi listovi</strong> ili <strong>CSV (.csv) — jedan list, vrijednosti kako su prikazane</strong> i list.",
-        "Pritisnite <strong>Preuzmi</strong>."
+        "Pritisnite <strong>Preuzmi</strong>. Ako izvoz ne uspije, format i list ostaju odabrani."
       ],
       "after": [
         "U radnoj knjizi programa Excel retci skriveni filtrom ostaju skriveni. Radna knjiga ne zadržava pravila filtra.",

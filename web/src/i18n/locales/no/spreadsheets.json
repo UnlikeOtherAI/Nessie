@@ -94,7 +94,7 @@
       "steps": [
         "Trykk på <strong>Eksporter</strong>.",
         "Velg <strong>Excel-arbeidsbok (.xlsx) – alle ark</strong>, eller <strong>CSV (.csv) – ett ark, verdier slik de vises</strong>, og arket.",
-        "Trykk på <strong>Last ned</strong>."
+        "Trykk på <strong>Last ned</strong>. Hvis eksporten mislykkes, er formatet og arket fortsatt valgt."
       ],
       "after": [
         "I Excel-arbeidsboken forblir rader som er skjult av et filter, skjult. Arbeidsboken beholder ikke filterreglene.",

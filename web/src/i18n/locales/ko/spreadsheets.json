@@ -94,7 +94,7 @@
       "steps": [
         "<strong>내보내기</strong>를 누르세요.",
         "<strong>Excel 통합 문서(.xlsx) — 모든 시트</strong> 또는 <strong>CSV(.csv) — 한 시트, 표시된 값 그대로</strong>와 시트를 고르세요.",
-        "<strong>다운로드</strong>를 누르세요."
+        "<strong>다운로드</strong>를 누르세요. 내보내기에 실패해도 선택한 형식과 시트는 그대로 유지됩니다."
       ],
       "after": [
         "Excel 통합 문서에서는 필터로 숨긴 행이 계속 숨겨집니다. 통합 문서에는 필터 규칙이 유지되지 않습니다.",

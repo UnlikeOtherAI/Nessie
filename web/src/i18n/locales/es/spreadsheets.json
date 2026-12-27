@@ -94,7 +94,7 @@
       "steps": [
         "Pulsa <strong>Exportar</strong>.",
         "Elige <strong>Libro de Excel (.xlsx) — todas las hojas</strong>, o <strong>CSV (.csv) — una hoja, valores tal como se muestran</strong>, y la hoja.",
-        "Pulsa <strong>Descargar</strong>."
+        "Pulsa <strong>Descargar</strong>. Si falla la exportación, se mantienen el formato y la hoja que elegiste."
       ],
       "after": [
         "En el libro de Excel, las filas ocultas por un filtro permanecen ocultas. El libro no conserva las reglas del filtro.",

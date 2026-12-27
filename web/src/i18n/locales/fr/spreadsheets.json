@@ -94,7 +94,7 @@
       "steps": [
         "Appuyez sur <strong>Exporter</strong>.",
         "Choisissez <strong>Classeur Excel (.xlsx) — toutes les feuilles</strong>, ou <strong>CSV (.csv) — une feuille, valeurs telles qu’affichées</strong>, puis la feuille.",
-        "Appuyez sur <strong>Télécharger</strong>."
+        "Appuyez sur <strong>Télécharger</strong>. Si l’exportation échoue, le format et la feuille restent sélectionnés."
       ],
       "after": [
         "Dans le classeur Excel, les lignes masquées par un filtre restent masquées. Le classeur ne conserve pas les règles de filtre.",
