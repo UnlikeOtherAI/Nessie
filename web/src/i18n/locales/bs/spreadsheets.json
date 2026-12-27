@@ -84,7 +84,7 @@
         "Spreadsheet nema nacrt i nema Objavi: ono što ukucate sačuva se odmah. Verzije su vaša sigurnosna mreža."
       ],
       "items": [
-        "<strong>Sačuvaj verziju</strong> čuva imenovanu verziju na koju se možete vratiti. Ako spremanje ne uspije, uneseni naziv ostaje. Ako vraćanje ne uspije, pokušajte ponovo iz obavijesti ili prozora za potvrdu.",
+        "<strong>Sačuvaj verziju</strong> čuva imenovanu verziju na koju se možete vratiti. Ako spremanje ne uspije, uneseni naziv ostaje. Ako vraćanje ne uspije, pokušajte ponovo iz obavijesti ili prozora za potvrdu. Polje za naziv je svaki put prazno. Ako ga ostavite praznim, Nessie koristi zadani naziv na vašem jeziku.",
         "Nessie takođe sam pravi verziju prije svega što je razorno, kao što je brisanje redova, nakon nekoliko tihih minuta, i svakih 200 izmjena. Obavijest pokazuje šta je promijenjeno i ko je napravio promjenu. Dugme <strong>Vrati</strong> vidite samo ako možete uređivati tabelu.",
         "<strong>Historija</strong> navodi verzije. Preuzmite bilo koju kao .xlsx, ili vratite jednu; trenutno stanje se prvo čuva kao verzija, pa vraćanje nikad ništa ne gubi. Ako se historija ne učita, pokušajte ponovo u istom panelu."
       ]

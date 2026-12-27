@@ -84,7 +84,7 @@
         "Sebuah spreadsheet tidak memiliki draf dan tidak ada Terbitkan: apa yang Anda ketik langsung tersimpan. Versi adalah jaring pengaman Anda."
       ],
       "items": [
-        "<strong>Simpan versi</strong> menyimpan versi bernama yang dapat Anda kembali ke sana. Jika penyimpanan gagal, nama yang Anda ketik tetap ada. Jika pemulihan gagal, coba lagi dari pemberitahuan atau dialog konfirmasi.",
+        "<strong>Simpan versi</strong> menyimpan versi bernama yang dapat Anda kembali ke sana. Jika penyimpanan gagal, nama yang Anda ketik tetap ada. Jika pemulihan gagal, coba lagi dari pemberitahuan atau dialog konfirmasi. Kolom nama selalu kosong saat dibuka. Jika Anda membiarkannya kosong, Nessie menggunakan nama bawaan dalam bahasa Anda.",
         "Nessie juga membuat versi dengan sendirinya sebelum tindakan yang merusak, seperti menghapus baris, setelah beberapa menit tenang, dan setiap 200 suntingan. Pemberitahuan menunjukkan apa yang berubah dan siapa yang mengubahnya. Tombol <strong>Pulihkan</strong> hanya muncul jika Anda dapat mengedit lembar kerja.",
         "<strong>Riwayat</strong> mencantumkan versi-versi itu. Unduh salah satunya sebagai .xlsx, atau pulihkan satu; keadaan saat ini disimpan sebagai versi terlebih dahulu, sehingga memulihkan tidak pernah menghilangkan apa pun. Jika riwayat gagal dimuat, coba lagi di panel yang sama."
       ]

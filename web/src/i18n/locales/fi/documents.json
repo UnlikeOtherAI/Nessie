@@ -261,7 +261,7 @@
         "Paina <strong>Palauta uutena versiona</strong> tuodaksesi sen takaisin. Nykyinen teksti säilyy myös historiassa, joten mitään ei katoa."
       ],
       "after": [
-        "<strong>Nimeä tämä versio…</strong> dokumentin muokkausvalikossa antaa nykyiselle versiolle nimen, jotta luettelo on mielekäs kuukauden päästä. Tiedoston historiasta voit ladata minkä tahansa aiemman version. Jos lataus epäonnistuu, yritä uudelleen saman version kohdalta."
+        "<strong>Nimeä tämä versio…</strong> dokumentin muokkausvalikossa antaa nykyiselle versiolle nimen, jotta luettelo on mielekäs kuukauden päästä. Tiedoston historiasta voit ladata minkä tahansa aiemman version. Jos lataus epäonnistuu, yritä uudelleen saman version kohdalta. Nimikenttä on aluksi aina tyhjä. Jos jätät sen tyhjäksi, Nessie käyttää oletusnimeä omalla kielelläsi."
       ]
     },
     "comments": {

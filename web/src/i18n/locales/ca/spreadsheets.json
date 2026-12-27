@@ -84,7 +84,7 @@
         "Un spreadsheet no té esborrany ni Publica: el que escrius es desa de seguida. Les versions són la teva xarxa de seguretat."
       ],
       "items": [
-        "<strong>Desa una versió</strong> desa una versió amb nom a la qual pots tornar. Si falla el desament, es conserva el nom que has escrit. Si falla la restauració, torna-ho a provar des de l’avís o del diàleg de confirmació.",
+        "<strong>Desa una versió</strong> desa una versió amb nom a la qual pots tornar. Si falla el desament, es conserva el nom que has escrit. Si falla la restauració, torna-ho a provar des de l’avís o del diàleg de confirmació. El camp del nom s’obre buit cada vegada. Si el deixes buit, Nessie fa servir un nom predeterminat en el teu idioma.",
         "Nessie també pren una versió per si mateix abans de qualsevol acció destructiva, com eliminar files, després de uns quants minuts de calma, i cada 200 edicions. L’avís indica què ha canviat i qui ha fet el canvi. Només veuràs el botó <strong>Restaura</strong> si pots editar el full de càlcul.",
         "<strong>Historial</strong> enumera les versions. Descarrega qualsevol d'elles com a .xlsx, o restaura'n una; l'estat actual es desa primer com a versió, de manera que restaurar mai no perd res. Si no es carrega l’historial, torna-ho a provar des del mateix tauler."
       ]

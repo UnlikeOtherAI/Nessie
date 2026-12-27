@@ -84,7 +84,7 @@
         "Spreadsheetam nav melnraksta un nav Publicēt: kas ierakstīts, tiek saglabāts uzreiz. Versijas ir jūsu drošības tīkls."
       ],
       "items": [
-        "<strong>Saglabāt versiju</strong> saglabā nosauktu versiju, uz kuru varat atgriezties. Ja saglabāšana neizdodas, ievadītais nosaukums paliek. Ja atjaunošana neizdodas, mēģiniet vēlreiz paziņojumā vai apstiprinājuma logā.",
+        "<strong>Saglabāt versiju</strong> saglabā nosauktu versiju, uz kuru varat atgriezties. Ja saglabāšana neizdodas, ievadītais nosaukums paliek. Ja atjaunošana neizdodas, mēģiniet vēlreiz paziņojumā vai apstiprinājuma logā. Nosaukuma lauks katru reizi ir tukšs. Ja to atstājat tukšu, Nessie izmanto noklusējuma nosaukumu jūsu valodā.",
         "Nessie arī pats saglabā versiju pirms jebkuras destruktīvas darbības, piemēram, rindu dzēšanas, pēc dažām klusām minūtēm un ik pēc 200 rediģējumiem. Paziņojumā redzams, kas ir mainīts un kurš to izdarīja. Poga <strong>Atjaunot</strong> ir redzama tikai tad, ja varat rediģēt izklājlapu.",
         "<strong>Vēsture</strong> uzskaita versijas. Lejupielādējiet jebkuru no tām kā .xlsx vai atjaunojiet vienu; pašreizējais stāvoklis vispirms tiek saglabāts kā versija, tāpēc atjaunošana nekad neko nezaudē. Ja vēsture netiek ielādēta, mēģiniet vēlreiz tajā pašā panelī."
       ]

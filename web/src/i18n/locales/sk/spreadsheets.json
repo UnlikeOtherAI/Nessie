@@ -84,7 +84,7 @@
         "Spreadsheet nemá koncept ani Zverejniť: to, čo napíšete, sa uloží okamžite. Verzie sú vaša bezpečnostná sieť."
       ],
       "items": [
-        "<strong>Uložiť verziu</strong> uloží pomenovanú verziu, ku ktorej sa môžete vrátiť. Ak sa uloženie nepodarí, zadaný názov zostane vyplnený. Ak sa obnovenie nepodarí, skúste to znova z oznámenia alebo z potvrdzovacieho okna.",
+        "<strong>Uložiť verziu</strong> uloží pomenovanú verziu, ku ktorej sa môžete vrátiť. Ak sa uloženie nepodarí, zadaný názov zostane vyplnený. Ak sa obnovenie nepodarí, skúste to znova z oznámenia alebo z potvrdzovacieho okna. Pole pre názov je zakaždým prázdne. Ak ho nevyplníte, Nessie použije predvolený názov vo vašom jazyku.",
         "Nessie si verziu uloží aj sama pred čímkoľvek deštruktívnym, napríklad pred mazaním riadkov, po niekoľkých tichých minútach a po každých 200 úpravách. Oznámenie ukazuje, čo sa zmenilo a kto zmenu vykonal. Tlačidlo <strong>Obnoviť</strong> sa zobrazí len vtedy, keď môžete tabuľku upravovať.",
         "<strong>História</strong> vypisuje verzie. Stiahnite ktorúkoľvek z nich ako .xlsx alebo obnovte jednu; aktuálny stav sa najprv uloží ako verzia, takže obnovenie nikdy nič nestratí. Ak sa história nenačíta, skúste to znova na tom istom paneli."
       ]

@@ -91,11 +91,29 @@ export const verifyExistingDocumentSaveOwnership = async ({
   await waitFor.ready(() => patches().at(-1)?.body.title === 'Named version title', 'title autosaved')
   await chooseMoreAction(page, 'Name this version…')
   const naming = page.getByRole('dialog', { name: 'Name this version', exact: true })
+  const versionName = naming.getByRole('textbox')
+  const cancelName = naming.getByRole('button', { name: 'Cancel', exact: true })
+  const namingStart = patches().length
+  await versionName.fill('Abandoned name')
+  await cancelName.click()
+  await naming.waitFor({ state: 'detached' })
+  await chooseMoreAction(page, 'Name this version…')
+  assert.equal(await versionName.inputValue(), '', 'a cancelled name must not leak into the next version')
+  assert.equal(patches().slice(namingStart).filter((patch) => patch.body.version).length, 0)
   await naming.getByRole('textbox').fill('Before the review')
   await shot('existing-name-version')
   await naming.getByRole('button', { name: 'Name version', exact: true }).click()
   await waitFor.ready(() => patches().some((patch) => patch.body.version === true
     && patch.body.changeComment === 'Before the review'), 'naming a version seals it with its comment')
+
+  await chooseMoreAction(page, 'Name this version…')
+  assert.equal(await versionName.inputValue(), '', 'a submitted name belongs only to the previous version')
+  await versionName.fill('   ')
+  await naming.getByRole('button', { name: 'Name version', exact: true }).click()
+  await waitFor.ready(() => patches().at(-1)?.body.changeComment === 'Untitled version',
+    'an unnamed version uses the localised default')
+  assert.deepEqual(patches().slice(namingStart).filter((patch) => patch.body.version)
+    .map((patch) => patch.body.changeComment), ['Before the review', 'Untitled version'])
 
   await typeTitle('Final existing words')
   const before = patches().length

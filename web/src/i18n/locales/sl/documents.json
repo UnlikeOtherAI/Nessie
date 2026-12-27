@@ -261,7 +261,7 @@
         "Pritisnite <strong>Obnovi kot novo različico</strong>, da jo vrnete. Trenutno besedilo ostane tudi v zgodovini, zato se nič ne izgubi."
       ],
       "after": [
-        "<strong>Poimenuj to različico…</strong> v meniju urejanja dokumenta da trenutni različici ime, zato seznam še mesec pozneje smiselno. Zgodovina datoteke vam omogoča prenos katere koli prejšnje različice. Če prenos ne uspe, poskusite znova pri isti različici."
+        "<strong>Poimenuj to različico…</strong> v meniju urejanja dokumenta da trenutni različici ime, zato seznam še mesec pozneje smiselno. Zgodovina datoteke vam omogoča prenos katere koli prejšnje različice. Če prenos ne uspe, poskusite znova pri isti različici. Polje za ime je ob vsakem odprtju prazno. Če ga pustite prazno, Nessie uporabi privzeto ime v vašem jeziku."
       ]
     },
     "comments": {

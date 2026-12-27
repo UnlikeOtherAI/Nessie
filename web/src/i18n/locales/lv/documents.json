@@ -261,7 +261,7 @@
         "Nospiediet <strong>Atjaunot kā jaunu versiju</strong>, lai to atgrieztu. Pašreizējais teksts paliek arī vēsturē, tāpēc nekas nav pazaudēts."
       ],
       "after": [
-        "<strong>Nosaukt šo versiju…</strong> dokumenta rediģēšanas izvēlnē dod pašreizējai versijai nosaukumu, lai saraksts joprojām būtu saprotams pēc mēneša. Faila vēsture ļauj lejupielādēt jebkuru agrāku versiju. Ja lejupielāde neizdodas, mēģiniet vēlreiz no tās pašas versijas."
+        "<strong>Nosaukt šo versiju…</strong> dokumenta rediģēšanas izvēlnē dod pašreizējai versijai nosaukumu, lai saraksts joprojām būtu saprotams pēc mēneša. Faila vēsture ļauj lejupielādēt jebkuru agrāku versiju. Ja lejupielāde neizdodas, mēģiniet vēlreiz no tās pašas versijas. Nosaukuma lauks katru reizi ir tukšs. Ja to atstājat tukšu, Nessie izmanto noklusējuma nosaukumu jūsu valodā."
       ]
     },
     "comments": {

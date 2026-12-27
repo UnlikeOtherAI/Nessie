@@ -261,7 +261,7 @@
         "Pritisnite <strong>Vrati kao novu verziju</strong> da je vratite. Trenutni tekst ostaje i u povijesti, pa se ništa ne gubi."
       ],
       "after": [
-        "<strong>Nazovi ovu verziju…</strong> u izborniku uređivanja dokumenta daje trenutnoj verziji naziv, pa popis i mjesec dana kasnije ima smisla. Povijest datoteke omogućuje preuzimanje bilo koje starije verzije. Ako preuzimanje ne uspije, pokušajte ponovno iz iste verzije."
+        "<strong>Nazovi ovu verziju…</strong> u izborniku uređivanja dokumenta daje trenutnoj verziji naziv, pa popis i mjesec dana kasnije ima smisla. Povijest datoteke omogućuje preuzimanje bilo koje starije verzije. Ako preuzimanje ne uspije, pokušajte ponovno iz iste verzije. Polje za naziv svaki je put prazno. Ako ga ostavite praznim, Nessie koristi zadani naziv na vašem jeziku."
       ]
     },
     "comments": {
