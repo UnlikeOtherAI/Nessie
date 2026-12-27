@@ -38,7 +38,8 @@
       "Press <strong>Use this design</strong>. Back in the campaign, press <strong>Create campaign</strong> or <strong>Open the builder</strong>."
     ],
     "after": [
-      "The design becomes the campaign's email, with the colours, fonts and pictures you chose. It also brings a subject and preview text, which you change on the campaign page; on a draft, it fills only the ones you have not written. To pick again before you create the campaign, press <strong>Choose another design</strong>."
+      "The design becomes the campaign's email, with the colours, fonts and pictures you chose. It also brings a subject and preview text, which you change on the campaign page; on a draft, it fills only the ones you have not written. To pick again before you create the campaign, press <strong>Choose another design</strong>.",
+      "To reuse an email, choose a past campaign. If you start from a design, wait for Nessie to save the subject and preview text before editing."
     ],
     "figure": {
       "alt": "The Designs window with Food and drink picked in the row of trades, and four newsletter designs shown with café pictures.",

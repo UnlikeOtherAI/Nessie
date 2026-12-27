@@ -38,7 +38,8 @@
       "Pritisnite <strong>Uporabi to zasnovo</strong>. Ko se vrnete v kampanjo, pritisnite <strong>Ustvari kampanjo</strong> ali <strong>Odpri urejevalnik</strong>."
     ],
     "after": [
-      "Zasnova postane e-pošta kampanje z barvami, pisavami in slikami, ki ste jih izbrali. Prinese tudi zadevo in predogled besedila, ki ju spremenite na strani kampanje; pri osnutku dopolni le tiste, ki jih še niste napisali. Če želite izbrati znova, preden ustvarite kampanjo, pritisnite <strong>Izberi drugo zasnovo</strong>."
+      "Zasnova postane e-pošta kampanje z barvami, pisavami in slikami, ki ste jih izbrali. Prinese tudi zadevo in predogled besedila, ki ju spremenite na strani kampanje; pri osnutku dopolni le tiste, ki jih še niste napisali. Če želite izbrati znova, preden ustvarite kampanjo, pritisnite <strong>Izberi drugo zasnovo</strong>.",
+      "Če želite znova uporabiti e-poštno sporočilo, izberite prejšnjo kampanjo. Če začnete z zasnovo, pred urejanjem počakajte, da Nessie shrani zadevo in besedilo predogleda."
     ],
     "figure": {
       "alt": "Okno Zasnove z izbrano Hrano in pijačo v vrsti panog ter štiri zasnove e-novic s slikami kavarn.",

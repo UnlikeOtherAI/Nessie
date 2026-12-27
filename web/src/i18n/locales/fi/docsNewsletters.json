@@ -38,7 +38,8 @@
       "Paina <strong>Käytä tätä mallia</strong>. Takaisin kampanjassa paina <strong>Luo kampanja</strong> tai <strong>Avaa editori</strong>."
     ],
     "after": [
-      "Malli tulee kampanjan sähköpostiksi valitsemillasi väreillä, fonteilla ja kuvilla. Se tuo mukanaan myös aiheen ja esikatselutekstin, jotka muutat kampanjasivulla; luonnoksessa se täyttää vain ne, joita et ole vielä kirjoittanut. Jos haluat valita uudelleen ennen kampanjan luomista, paina <strong>Valitse toinen malli</strong>."
+      "Malli tulee kampanjan sähköpostiksi valitsemillasi väreillä, fonteilla ja kuvilla. Se tuo mukanaan myös aiheen ja esikatselutekstin, jotka muutat kampanjasivulla; luonnoksessa se täyttää vain ne, joita et ole vielä kirjoittanut. Jos haluat valita uudelleen ennen kampanjan luomista, paina <strong>Valitse toinen malli</strong>.",
+      "Jos haluat käyttää sähköpostia uudelleen, valitse aiempi kampanja. Jos aloitat mallista, odota ennen muokkaamista, että Nessie tallentaa aiheen ja esikatselutekstin."
     ],
     "figure": {
       "alt": "Mallit-ikkuna, jossa Ruoka ja juoma on valittu alojen rivistä, ja neljä uutiskirjemallia kahvilan kuvilla.",

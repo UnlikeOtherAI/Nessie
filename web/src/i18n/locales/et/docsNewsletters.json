@@ -38,7 +38,8 @@
       "Vajuta <strong>Kasuta seda kujundust</strong>. Kampaaniasse tagasi jõudes vajuta <strong>Loo kampaania</strong> või <strong>Ava koostaja</strong>."
     ],
     "after": [
-      "Kujundusest saab kampaania e-kiri valitud värvide, fontide ja piltidega. See toob kaasa ka teema ja eelvaatetekstid, mida muudad kampaania lehel; mustandil täidab ainult need, mida sa pole kirjutanud. Enne kampaania loomist uuesti valimiseks vajuta <strong>Vali teine kujundus</strong>."
+      "Kujundusest saab kampaania e-kiri valitud värvide, fontide ja piltidega. See toob kaasa ka teema ja eelvaatetekstid, mida muudad kampaania lehel; mustandil täidab ainult need, mida sa pole kirjutanud. Enne kampaania loomist uuesti valimiseks vajuta <strong>Vali teine kujundus</strong>.",
+      "E-kirja uuesti kasutamiseks vali mõni varasem kampaania. Kui alustad kujundusest, oota enne muutmist, kuni Nessie on teema ja eelvaate teksti salvestanud."
     ],
     "figure": {
       "alt": "Kujunduste aken, kus valdkondade reas on valitud Toit ja jook ning neli uudiskirja kujundust kohviku piltidega.",

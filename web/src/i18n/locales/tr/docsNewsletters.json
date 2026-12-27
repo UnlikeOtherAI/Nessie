@@ -38,7 +38,8 @@
       "<strong>Bu tasarımı kullan</strong>’a basın. Kampanyaya döndüğünüzde <strong>Kampanya oluştur</strong> ya da <strong>Düzenleyiciyi aç</strong>’a basın."
     ],
     "after": [
-      "Tasarım, seçtiğiniz renkler, yazı tipleri ve resimlerle kampanyanın e-postası olur. Ayrıca bir konu ve önizleme metni de getirir; bunları kampanya sayfasında değiştirirsiniz. Taslakta yalnızca henüz yazmadıklarınızı doldurur. Kampanyayı oluşturmadan önce yeniden seçmek için <strong>Başka bir tasarım seç</strong>’e basın."
+      "Tasarım, seçtiğiniz renkler, yazı tipleri ve resimlerle kampanyanın e-postası olur. Ayrıca bir konu ve önizleme metni de getirir; bunları kampanya sayfasında değiştirirsiniz. Taslakta yalnızca henüz yazmadıklarınızı doldurur. Kampanyayı oluşturmadan önce yeniden seçmek için <strong>Başka bir tasarım seç</strong>’e basın.",
+      "Bir e-postayı yeniden kullanmak için önceki bir kampanyayı seçin. Bir tasarımla başlıyorsanız düzenleme yapmadan önce Nessie’nin konuyu ve önizleme metnini kaydetmesini bekleyin."
     ],
     "figure": {
       "alt": "Tasarımlar penceresi; sektör satırında Yiyecek ve içecek seçili, kafe resimleriyle dört bülten tasarımı gösteriliyor.",

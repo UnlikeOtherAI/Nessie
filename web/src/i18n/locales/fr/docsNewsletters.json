@@ -38,7 +38,8 @@
       "Appuyez sur <strong>Utiliser ce modèle</strong>. De retour dans la campagne, appuyez sur <strong>Créer la campagne</strong> ou <strong>Ouvrir l’éditeur</strong>."
     ],
     "after": [
-      "Le modèle devient l’e-mail de la campagne, avec les couleurs, les polices et les images que vous avez choisies. Il apporte aussi un objet et un texte d’aperçu, que vous modifiez sur la page de la campagne ; sur un brouillon, il ne remplit que ceux que vous n’avez pas encore rédigés. Pour choisir à nouveau avant de créer la campagne, appuyez sur <strong>Choisir un autre modèle</strong>."
+      "Le modèle devient l’e-mail de la campagne, avec les couleurs, les polices et les images que vous avez choisies. Il apporte aussi un objet et un texte d’aperçu, que vous modifiez sur la page de la campagne ; sur un brouillon, il ne remplit que ceux que vous n’avez pas encore rédigés. Pour choisir à nouveau avant de créer la campagne, appuyez sur <strong>Choisir un autre modèle</strong>.",
+      "Pour réutiliser un e-mail, choisissez une campagne précédente. Si vous partez d’un modèle, attendez que Nessie enregistre l’objet et le texte d’aperçu avant de faire des modifications."
     ],
     "figure": {
       "alt": "La fenêtre Modèles avec Restauration et boissons choisi dans la rangée des secteurs, et quatre modèles de newsletter affichés avec des images de café.",

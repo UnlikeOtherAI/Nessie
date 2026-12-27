@@ -38,7 +38,8 @@
       "Tryk på <strong>Brug dette design</strong>. Tilbage i kampagnen trykker du på <strong>Opret kampagne</strong> eller <strong>Åbn editoren</strong>."
     ],
     "after": [
-      "Designet bliver kampagnens mail med de farver, skrifttyper og billeder, du valgte. Det medbringer også en emnelinje og forhåndsvisningstekst, som du ændrer på kampagnesiden; på en kladde udfylder det kun dem, du ikke har skrevet. Vil du vælge igen, før du opretter kampagnen, tryk på <strong>Vælg et andet design</strong>."
+      "Designet bliver kampagnens mail med de farver, skrifttyper og billeder, du valgte. Det medbringer også en emnelinje og forhåndsvisningstekst, som du ændrer på kampagnesiden; på en kladde udfylder det kun dem, du ikke har skrevet. Vil du vælge igen, før du opretter kampagnen, tryk på <strong>Vælg et andet design</strong>.",
+      "Vælg en tidligere kampagne for at genbruge en mail. Hvis du starter med et design, skal du vente med at redigere, til Nessie har gemt emnet og forhåndsvisningsteksten."
     ],
     "figure": {
       "alt": "Designs-vinduet med Mad og drikke valgt i rækken af brancher og fire nyhedsbrevsdesigns vist med cafébilleder.",

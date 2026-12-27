@@ -38,7 +38,8 @@
       "Nyomja meg a <strong>Ezt a kialakítást használja</strong> gombot. A kampányban nyomja meg a <strong>Kampány létrehozása</strong> vagy a <strong>Szerkesztő megnyitása</strong> gombot."
     ],
     "after": [
-      "A kialakítás lesz a kampány e-mailje, a kiválasztott színekkel, betűtípusokkal és képekkel. Hoz tárgyat és előnézeti szöveget is, amelyeket a kampány oldalán módosíthat; piszkozaton csak azokat tölti ki, amelyeket még nem írt meg. Ha a kampány létrehozása előtt újra szeretne választani, nyomja meg a <strong>Másik kialakítás választása</strong> gombot."
+      "A kialakítás lesz a kampány e-mailje, a kiválasztott színekkel, betűtípusokkal és képekkel. Hoz tárgyat és előnézeti szöveget is, amelyeket a kampány oldalán módosíthat; piszkozaton csak azokat tölti ki, amelyeket még nem írt meg. Ha a kampány létrehozása előtt újra szeretne választani, nyomja meg a <strong>Másik kialakítás választása</strong> gombot.",
+      "Egy e-mail újbóli felhasználásához válassz egy korábbi kampányt. Ha kész tervből indulsz ki, szerkesztés előtt várd meg, amíg a Nessie menti a tárgyat és az előnézeti szöveget."
     ],
     "figure": {
       "alt": "A Kialakítások ablak, a szakmák sorában az Étel és ital kiválasztva, és négy hírlevél-kialakítás kávézós képekkel.",

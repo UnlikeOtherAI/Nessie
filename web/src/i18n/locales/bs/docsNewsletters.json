@@ -38,7 +38,8 @@
       "Pritisnite <strong>Koristi ovaj dizajn</strong>. Vratite se u kampanju i pritisnite <strong>Kreiraj kampanju</strong> ili <strong>Otvori alat za sastavljanje</strong>."
     ],
     "after": [
-      "Dizajn postaje e-mail kampanje, sa bojama, fontovima i slikama koje ste izabrali. Donosi i predmet i tekst pregleda, koje mijenjate na stranici kampanje; na nacrtu popunjava samo one koje niste napisali. Da biste ponovo izabrali prije kreiranja kampanje, pritisnite <strong>Izaberi drugi dizajn</strong>."
+      "Dizajn postaje e-mail kampanje, sa bojama, fontovima i slikama koje ste izabrali. Donosi i predmet i tekst pregleda, koje mijenjate na stranici kampanje; na nacrtu popunjava samo one koje niste napisali. Da biste ponovo izabrali prije kreiranja kampanje, pritisnite <strong>Izaberi drugi dizajn</strong>.",
+      "Da biste ponovo upotrijebili e-poruku, odaberite raniju kampanju. Ako počinjete od dizajna, prije uređivanja pričekajte da Nessie sačuva predmet i tekst pregleda."
     ],
     "figure": {
       "alt": "Prozor s dizajnima, s izabranom granom Hrana i piće u redu grana, i četiri dizajna newslettera prikazana sa slikama kafića.",

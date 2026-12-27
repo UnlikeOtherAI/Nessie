@@ -174,6 +174,10 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
     ...signupRoutes(signups, state), ...contactRoutes(contacts, state),
   ]
   const network = window.fetch.bind(window)
+  // Let a linked New campaign dialog open before the list, then answer as the name is typed.
+  const campaignsReady = scenario.has('late-campaigns')
+    ? new Promise<void>((resolve) => window.addEventListener('input', () => resolve(), { once: true })) : null
+  let holdDesign = scenario.has('saving-design')
   window.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.href)
     if (!url.pathname.startsWith('/api/')) return network(input, init)
@@ -182,6 +186,13 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
       || url.pathname.startsWith('/api/v1/comms/contact-forms') || url.pathname.startsWith('/api/contact/')
     // A screen that is still waiting: every read of the section hangs, so its loading state can be pictured.
     if (scenario.has('loading') && (ours || url.pathname.startsWith('/api/v1/comms/'))) return never
+    if (campaignsReady && method === 'GET' && url.pathname === `${ROOT}/campaigns`) await campaignsReady
+    if (holdDesign && method === 'PATCH' && url.pathname.startsWith(`${ROOT}/campaigns/`)) {
+      holdDesign = false
+      document.documentElement.dataset.savingDesign = 'true'
+      await new Promise<void>((resolve) => window.addEventListener('newsletter:save-design', () => resolve(), { once: true }))
+      delete document.documentElement.dataset.savingDesign
+    }
     if (scenario.has('failing') && ours && method === 'GET') {
       return json({ code: 'INTERNAL_ERROR', message: 'The fixture was asked to fail.' }, 500)
     }

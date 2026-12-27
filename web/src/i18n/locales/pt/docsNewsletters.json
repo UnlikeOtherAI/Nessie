@@ -38,7 +38,8 @@
       "Carregue em <strong>Usar este desenho</strong>. De volta à campanha, carregue em <strong>Criar campanha</strong> ou em <strong>Abrir o editor</strong>."
     ],
     "after": [
-      "O desenho passa a ser o email da campanha, com as cores, os tipos de letra e as imagens que escolheu. Traz também um assunto e um texto de pré-visualização, que altera na página da campanha; num rascunho, preenche apenas os que ainda não escreveu. Para escolher de novo antes de criar a campanha, carregue em <strong>Escolher outro desenho</strong>."
+      "O desenho passa a ser o email da campanha, com as cores, os tipos de letra e as imagens que escolheu. Traz também um assunto e um texto de pré-visualização, que altera na página da campanha; num rascunho, preenche apenas os que ainda não escreveu. Para escolher de novo antes de criar a campanha, carregue em <strong>Escolher outro desenho</strong>.",
+      "Para reutilizar um email, escolha uma campanha anterior. Se começar com um desenho, aguarde que a Nessie guarde o assunto e o texto de pré-visualização antes de fazer alterações."
     ],
     "figure": {
       "alt": "A janela dos Desenhos com Comida e bebida escolhido na linha de setores, e quatro desenhos de newsletter mostrados com imagens de cafés.",

@@ -21,9 +21,11 @@ export const StartEmailDialog = ({ campaign, onClose, onStarted, pastCampaigns }
   const starting = useStartingPoint(pastCampaigns)
   const write = useStartNewsletterEmail()
   const update = useUpdateNewsletterCampaign()
+  const pending = write.isPending || update.isPending
   const [error, setError] = useState('')
   const content = starting.content()
   const open = () => {
+    if (pending) return undefined
     if (starting.blank) return onStarted()
     if (!content) return undefined
     setError('')
@@ -49,17 +51,17 @@ export const StartEmailDialog = ({ campaign, onClose, onStarted, pastCampaigns }
     <FormDialog
       cancelLabel={t('actions.cancel')}
       description={t('startEmail.lead')}
-      error={error || null}
+      error={starting.pastMissing ? t('errors.NEWSLETTER_CAMPAIGN_NOT_FOUND') : error || null}
       onClose={onClose}
       onSubmit={(event) => { event.preventDefault(); void open() }}
       open
-      pending={write.isPending}
+      pending={pending}
       size="lg"
       submitDisabled={!starting.blank && !content}
       submitLabel={t('startEmail.open')}
       title={t('startEmail.title')}
     >
-      <StartingPoints {...starting.props} />
+      <StartingPoints {...starting.props} disabled={pending} />
     </FormDialog>
   )
 }

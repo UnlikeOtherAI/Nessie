@@ -8,6 +8,7 @@ import type {
 import { useNewsletterCampaign, useNewsletterTemplates } from '../../../../facades/comms-newsletter/hooks'
 import type { ChosenDesign } from './designs/DesignStorePane'
 import { useNewsletterLayouts } from './email/layouts'
+import { pastCampaignChoice } from './newsletter-model'
 import { BLANK, PAST, designKey, layoutKey, templateKey, type StartingPointsProps } from './StartingPoints'
 
 /**
@@ -22,11 +23,14 @@ export const useStartingPoint = (pastCampaigns: readonly NewsletterCampaignSumma
   // The design somebody left the store with, and whether the store is the step on screen.
   const [design, setDesign] = useState<ChosenDesign | null>(null)
   const [browsing, setBrowsing] = useState(false)
-  const [pastId, setPastId] = useState(pastCampaigns[0]?.id ?? '')
+  const [pickedPastId, setPickedPastId] = useState('')
+  const { id: pastId, missing } = pastCampaignChoice(pastCampaigns, pickedPastId)
+  const pastMissing = start === PAST && missing
   const past = useNewsletterCampaign(pastId || null)
   const saved = templates.data ?? []
   // A template deleted while it was the choice leaves nothing chosen but Blank.
-  const chosen = start.startsWith('template:') && !saved.some((row) => templateKey(row.id) === start) ? BLANK : start
+  const templateMissing = start.startsWith('template:') && !saved.some((row) => templateKey(row.id) === start)
+  const chosen = pastMissing ? '' : templateMissing ? BLANK : start
   const written = (): NewsletterEmailDocument | null => {
     if (design && chosen === designKey(design.design.id)) return design.email.document
     return layouts.map((row) => ({ content: row.content, key: layoutKey(row.id) }))
@@ -40,7 +44,7 @@ export const useStartingPoint = (pastCampaigns: readonly NewsletterCampaignSumma
     layouts,
     onBrowse: () => setBrowsing(true),
     onChoose: setStart,
-    onPastId: setPastId,
+    onPastId: (id) => { setPickedPastId(id); setStart(PAST) },
     past: past.data ? { content: past.data.content, sent: past.data.sendContext } : null,
     pastCampaigns,
     pastId,
@@ -61,6 +65,7 @@ export const useStartingPoint = (pastCampaigns: readonly NewsletterCampaignSumma
     },
     /** Blank: nothing to write, the builder opens on an empty email. */
     blank: chosen === BLANK,
+    pastMissing,
     /** The email itself, for a campaign that exists; null for Blank, or a past campaign not read yet. */
     content: (): NewsletterEmailDocument | null => {
       if (chosen === PAST) return past.data?.content ?? null

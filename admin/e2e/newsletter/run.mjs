@@ -6,6 +6,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { walkEveryBlock } from './builder-blocks.mjs'
 import { walkInContext } from './in-context.mjs'
+import { copyFirstCampaign, createWithDesign } from './starting-points.mjs'
 
 /**
  * Pictures of Clients › Newsletter over a mocked API at 1280 and 390 px —
@@ -287,9 +288,12 @@ try {
     }
 
     if (flow) {
+      await open(tab, `${HOME}?new=1`, 'state=late-campaigns')
+      await copyFirstCampaign(tab)
+
       // A first send: new campaign from a design of the store, a subject, the sender, a block added in the
       // builder, then Send through the audience step to the campaign going out.
-      await open(tab, HOME)
+      await open(tab, HOME, 'state=saving-design')
       await see(tab, 'October hours')
       await press(tab, 'New campaign')
       const dialog = tab.getByRole('dialog')
@@ -301,7 +305,7 @@ try {
       await dialog.getByRole('button', { exact: true, name: 'Use this design' }).click()
       await dialog.getByRole('button', { exact: true, name: 'Choose another design' }).waitFor({ timeout: 30_000 })
       assert.equal(await dialog.getByRole('textbox', { name: 'Name' }).inputValue(), 'Flow test')
-      await dialog.getByRole('button', { name: 'Create campaign' }).click()
+      await createWithDesign(tab)
       await see(tab, 'Check before sending')
       await tab.getByRole('textbox', { name: 'Subject line' }).fill('Flow test subject')
       await tab.getByRole('combobox', { name: 'Address' }).selectOption({ label: 'Events ‹events@acmecoffee.cz›' })
