@@ -1,3 +1,4 @@
+import { settleMergedWriter } from './ticket-merge-reconciliation.js'
 import { coordinationSession, retireCoordination } from '../run/dev-ticket-coordination.js'
 import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
 import { lockT3PhysicalThread, lockT3WriterRows, physicalT3OrganizePolicy } from '@nessie/executor-manage'
@@ -29,6 +30,8 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     try {
       if (parked) await currentWorkspace(db, writer, link, routes)
       else await currentWriter(db, writer, link, routes)
+      if (!parked && writer.prNumber && !writer.pendingTurn && !writer.workUnitId && link.threadId
+        && await settleMergedWriter(db, writer, link, resolver, connect, routes)) return
       const coordination = await coordinationSession(db, writer)
       if (coordination?.status === 'stopped' && coordination.requestId && link.threadId && link.state !== 'closed') {
         const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
@@ -51,13 +54,13 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         })
         return
       }
-      if (link.state !== 'closed' && (coordination || link.state !== 'failed')) {
+      if (link.state !== 'closed' && (coordination?.kind === 'session' || link.state !== 'failed')) {
         if (!writer.pendingTurn || !link.threadId) return
         const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
         if (remote.credentialDigest !== link.credentialDigest) return
         try {
           const { thread } = await remote.client.read(link.threadId, { limit: 1 }, 50)
-          if (!thread.archived && !thread.settled && (coordination || thread.status !== 'failed')) return
+          if (!thread.archived && !thread.settled && (coordination?.kind === 'session' || thread.status !== 'failed')) return
         } catch (readError) {
           if (!(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) throw readError
         }
@@ -95,7 +98,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
   let worktree: string | null = null
   try {
     const { thread } = await client.read(threadId, { limit: 1 }, 50)
-    if (thread.projectId !== writer.intent.t3ProjectId || !link.threadId && thread.branch !== writer.branch) return
+    if (thread.movedTo || thread.projectId !== writer.intent.t3ProjectId || !link.threadId && thread.branch !== writer.branch) return
     if (thread.branch === writer.branch) worktree = thread.worktreePath ?? null
     if (!thread.archived || thread.activeRunId) {
       const cancelled = await db.$transaction(async tx => {

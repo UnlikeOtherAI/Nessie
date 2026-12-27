@@ -135,7 +135,11 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     generation: fence.generation, machineId: route.machineId, t3ProjectId: input.t3ProjectId, id: prior?.id })
   const launchMessage = preparedLaunch.message + '\n\nNessie made the branch ' + branch + ' for this ticket and publishes '
     + 'only that one. Commit and push there, and do not create or switch to another branch. If the work builds on '
-    + 'another branch, merge that branch in.' + (stopped ? '\n\nAn earlier session of this ticket was stopped. You work in '
+    + 'another branch, merge that branch in.' + (route.isolation === 'stock'
+      ? ' Keep your branch current with origin/' + route.repository.base + '. Resolve conflicts there, push, rerun checks '
+        + 'and get independent review of the updated head. Updating your branch does not merge the PR. '
+        + 'When the ticket and repository authorize it, merge your own PR once checks, Evals and review pass. '
+        + 'Respect holds and explicit no-merge rules. Report the PR, reviewed head and merge commit.' : '') + (stopped ? '\n\nAn earlier session of this ticket was stopped. You work in '
     + 'its worktree, on its branch. Read git status and the log first: unfinished work may be uncommitted. '
     + 'If the branch was pushed, fetch it and catch up. Keep what is usable.' : '')
   if (launchMessage.length > 19_700) throw new Error('Shorten the brief to 19,000 characters.')

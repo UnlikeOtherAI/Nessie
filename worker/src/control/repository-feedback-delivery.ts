@@ -4,7 +4,7 @@ import { devThreadAdmission, liveDevThreadStates } from '@nessie/executor-manage
 import { DevT3Refusal, type DevT3Client } from '@nessie/mcp-manage'
 import type { TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { settleDevThreadSend, type DevThreadSendReceipt } from '../run/dev-thread-send-receipt.js'
-import { WriterWithdrawn, type TicketWriter } from '../run/dev-ticket-writer.js'
+import { writerModelAllowed, WriterWithdrawn, type TicketWriter } from '../run/dev-ticket-writer.js'
 import { digest } from '../run/dev-ticket-workspace.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import { feedbackChanges, observationDigest, repositoryFeedbackMessage } from '../run/repository-feedback-changes.js'
@@ -262,7 +262,7 @@ async function settleFeedback(deps: FeedbackDeps, claim: FeedbackClaim, subject:
   }
 }
 
-async function threadReadiness(client: DevT3Client, { writer, link }: DeliverySubject): Promise<FeedbackThread> {
+async function threadReadiness(client: DevT3Client, { writer, link }: DeliverySubject, route: FeedbackScope['route']): Promise<FeedbackThread> {
   const page = await client.read(link.threadId!, { limit: 1 }, 10).catch(error => {
     if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
     throw error
@@ -270,8 +270,7 @@ async function threadReadiness(client: DevT3Client, { writer, link }: DeliverySu
   if (!page) return 'terminal'
   const { thread } = page
   if (thread.projectId !== writer.intent.t3ProjectId || thread.worktreePath !== writer.worktree
-    || !thread.worktreePath || thread.branch !== writer.branch || thread.providerInstanceId !== writer.intent.provider
-    || thread.model !== writer.intent.choice.model || thread.archived || thread.settled) return 'terminal'
+    || !thread.worktreePath || thread.branch !== writer.branch || !writerModelAllowed(writer, thread, route) || thread.archived || thread.settled) return 'terminal'
   if (thread.pendingRequestCount || thread.activeRunId || thread.latestRunId !== writer.lastRunId
     || thread.readOnly || thread.snoozed || !['completed', 'idle'].includes(thread.status)) return 'blocked'
   return 'ready'
@@ -320,7 +319,7 @@ export async function handleFeedbackDelivery(deps: FeedbackDeps, claim: Feedback
     return
   }
   const { client } = connection
-  const thread = await threadReadiness(client, subject).catch(async error => {
+  const thread = await threadReadiness(client, subject, live.route).catch(async error => {
     await releaseUnsent()
     throw error
   })

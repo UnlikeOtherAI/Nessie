@@ -17,6 +17,23 @@ import { feedbackRoutingFixture } from './repository-feedback-routing-fixture.js
 
 const dbOnly = { skip: !process.env.DATABASE_URL }
 
+test('external merge wakes the ticket once even when the writer is offline and a question is open', dbOnly, async t => {
+  const { db, host, writer, work, transport, sweep, notices } = await feedbackRoutingFixture(t, 'github')
+  await db.agentTicketWork.update({ where: { id: work.id },
+    data: { pullRequestUrl: writerPullRequestUrl(writer), awaitingAnswerAt: new Date() } })
+  transport.connected = false
+  host.state.pull.state = 'closed'
+  host.state.pull.merged = true
+  host.state.mergeCommit = HEAD
+  await sweep()
+  const reminder = await db.agentReminder.findFirstOrThrow({ where: { workId: work.id, status: 'pending' } })
+  assert.ok(reminder.note?.includes(HEAD))
+  await db.agentReminder.update({ where: { id: reminder.id }, data: { note: 'Checked the change' } })
+  await sweep()
+  assert.equal((await db.agentReminder.findUniqueOrThrow({ where: { id: reminder.id } })).note, 'Checked the change')
+  assert.equal(notices.length, 0)
+})
+
 for (const provider of ['github', 'forgejo'] as const) {
   test(`${provider} recovers dropped and duplicated feedback for the same writer without granting authority`,
     { skip: !process.env.DATABASE_URL }, async t => {

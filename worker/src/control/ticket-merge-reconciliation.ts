@@ -1,0 +1,92 @@
+import { physicalT3OrganizePolicy } from '@nessie/executor-manage'
+import { t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
+import type { DevThreadLink, PrismaClient, Prisma } from '@prisma/client'
+import { currentWriter, type TicketWriter } from '../run/dev-ticket-writer.js'
+import type { RepositoryFeedbackSnapshot } from '../run/repository-feedback-read.js'
+import { writerPullRequestUrl } from '../run/repository-feedback-changes.js'
+import { deliveryReceipt, wakeTicketNow } from '../run/ticket-work-delivery.js'
+import { goalAllowsTicketWake } from './ticket-work-run.js'
+import type { WorkspaceReader } from '../run/dev-ticket-workspace.js'
+import { stateSchema, type FeedbackState } from './repository-feedback-records.js'
+
+/** Called under the feedback and work locks after the host verified the repository, PR, refs and marker.
+ * The author of the merge and the availability of the original T3 transcript are immaterial. */
+export async function reconcileMergedTicket(tx: Prisma.TransactionClient, writer: TicketWriter,
+  snapshot: RepositoryFeedbackSnapshot, state: FeedbackState) {
+  const sha = snapshot.mergeCommit
+  if (writer.workUnitId || snapshot.state !== 'merged' || !sha || state.mergeWake === sha) return
+  const { organizationId, projectId, teamId, agentId, taskId } = writer
+  const work = await tx.agentTicketWork.findFirst({ where: {
+    id: writer.workId, organizationId, projectId, agentId, taskId, endedAt: null, status: 'active',
+    pullRequestUrl: writerPullRequestUrl(writer), agent: { deletedAt: null },
+    trigger: { enabled: true, status: 'active', type: 'ticket_changed', agentId },
+    task: { archivedAt: null, projectId, assigneeAgentId: agentId, assignmentRevision: writer.assignmentRevision,
+      startGeneration: writer.generation, status: { in: ['in_progress', 'review'] } },
+  }, select: { id: true, threadId: true, deliveryReceipt: true, goalMetadata: true, status: true } })
+  if (!work || !goalAllowsTicketWake(work.id, work.status, work.goalMetadata)) return
+  const gate = deliveryReceipt.parse(work.deliveryReceipt ?? {})
+  const counts = Object.values(snapshot.checks).map(check => check.state)
+  const repo = writer.intent.repository
+  const note = 'Verified PR #' + writer.prNumber + ' merged into ' + repo.base + ' at ' + sha + ' (head '
+    + snapshot.head + '). ' + counts.filter(s => s === 'passed').length + ' passing checks, '
+    + counts.filter(s => s === 'failed').length + ' failing. Unverified sections: '
+    + (snapshot.incomplete.join(', ') || 'none') + '. '
+    + 'Verify the landed change against the ticket and Evals now, even if someone else merged it or the writer is gone. '
+    + 'A missing transcript alone is no blocker. Reassess any open question. Record evidence, update the checklist '
+    + 'and Evals, and move to Done when verified. Respect holds and required review and live checks. '
+    + 'If a gap remains, name it and act on it. Do not poll the old session.'
+  if (!gate.merge) await wakeTicketNow(tx, work, agentId, null, note)
+  state.mergeWake = sha
+  // Re-read sibling PRs against the new base on the next sweep. Preserve rate-limit deadlines and in-flight claims.
+  await tx.$executeRaw`UPDATE dev_ticket_writers SET feedback_checked_at = NULL
+    WHERE id <> ${writer.id}::uuid AND project_id = ${projectId}::uuid AND organization_id = ${organizationId}::uuid
+      AND team_id = ${teamId}::uuid AND source = 't3' AND pr_number IS NOT NULL
+      AND released_at IS NULL AND withdrawn_at IS NULL AND feedback_state #>> '{snapshot,state}' = 'open'
+      AND intent #>> '{repository,host}' = ${repo.host} AND intent #>> '{repository,repositoryId}' = ${repo.repositoryId}
+      AND intent #>> '{repository,base}' = ${repo.base}
+      AND feedback_checked_at < now() - interval '1 minute'`
+}
+
+/** Settle only the idle, still-bound writer. A lost response is read back on the next sweep.
+ * The usual archive/withdrawal path owns the final release, including outstanding delivery leases. */
+export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter, link: DevThreadLink,
+  resolver: SecretResolver, connect: typeof devT3Connection, routes: WorkspaceReader) {
+  const threadId = link.threadId
+  if (!threadId || !writer.prNumber || writer.workUnitId || writer.pendingTurn || writer.publication) return false
+  const eligible = async (tx: Prisma.TransactionClient) => {
+    const row = await tx.devTicketWriter.findFirst({ where: { id: writer.id, pendingTurn: null, releasedAt: null,
+      withdrawnAt: null, sessionId: threadId, prNumber: writer.prNumber, lastRunId: writer.lastRunId },
+      select: { feedbackState: true } })
+    const state = stateSchema.safeParse(row?.feedbackState).data
+    if (!state?.mergeWake || state.outbox || state.status !== 'confirmed' || state.snapshot?.state !== 'merged'
+      || state.snapshot.mergeCommit !== state.mergeWake) return
+    const work = await tx.agentTicketWork.findFirst({ where: { id: writer.workId, status: 'active', endedAt: null,
+      taskId: writer.taskId, projectId: writer.projectId, agentId: writer.agentId, lastPrState: 'MERGED',
+      pullRequestUrl: writerPullRequestUrl(writer) }, select: { deliveryReceipt: true, triggerId: true } })
+    const gate = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
+    if (work?.triggerId && !gate.hold && !gate.deliveryPolicy) return work.triggerId
+  }
+  const triggerId = await eligible(db)
+  if (!triggerId) return false
+  const { client, credentialDigest } = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, triggerId)
+  if (credentialDigest !== link.credentialDigest) return false
+  return db.$transaction(async tx => {
+    const all = await physicalT3OrganizePolicy(tx, { threadId, registrationId: link.environmentId,
+      executorId: writer.machineId }, { lock: true, retiringWriterId: writer.id })
+    if (all.holds.length || await eligible(tx) !== triggerId) return false
+    await currentWriter(tx, writer, link, routes, true)
+    const read = async () => (await client.read(threadId, { limit: 1 }, 50, 4000)).thread
+    const thread = await read()
+    if (thread.movedTo || thread.projectId !== writer.intent.t3ProjectId || t3TurnBusy(thread)
+      || thread.latestRunId !== writer.lastRunId || thread.branch !== writer.branch
+      || !thread.worktreePath || thread.worktreePath !== writer.worktree) return false
+    if (!thread.archived && !thread.settled) await client.organizeThread(threadId, { action: 'settle' })
+    const after = await read()
+    if ((!after.settled && !after.archived) || after.movedTo || t3TurnBusy(after)
+      || after.latestRunId !== writer.lastRunId || after.projectId !== writer.intent.t3ProjectId) return false
+    const changed = await tx.devTicketWriter.updateMany({ where: { id: writer.id, sessionId: threadId,
+      pendingTurn: null, lastRunId: writer.lastRunId, withdrawnAt: null, releasedAt: null },
+    data: { withdrawnAt: new Date(), checkedAt: null } })
+    return changed.count === 1
+  }, { timeout: 30_000 })
+}

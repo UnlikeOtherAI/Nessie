@@ -39,8 +39,10 @@ export const DEV_THREAD_TOOLS = [
       'selectionReason', 'modelSelection'], false),
   tool('dev_thread_recover', 'Recover ticket thread',
     'Recover a ticket thread after losing the reply to a start request.',
-    'Look up the original request from dev_machines. Reconcile a lost start with its saved selection and request key.',
-    { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey },
+    'Reuse the request key from dev_machines. Set refresh to follow a model change or a completed T3 move. '
+    + 'The new Computer must have the same owner and repository and its own team grant.',
+    { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey,
+      refresh: { type: 'boolean' } },
     ['taskId', 'environmentId', 'requestKey'], false),
   tool('dev_thread_provision', 'Ask the Computer owner about setup',
     'Ask the Computer owner to approve setup for a ticket.',
@@ -66,8 +68,10 @@ export const DEV_THREAD_TOOLS = [
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },
     ['sessionId', 'head'], false),
   tool('dev_thread_coordinate', 'Coordinate ticket specialists',
-    'Assign specialists to the ticket with a brief and the agreed criteria.',
-    'Use as the ticket coordinator. Assign saved specialists with a short role brief, selected team practices, '
+    'Answer engineering questions on any ticket writer and coordinate assigned specialists.',
+    'For any ticket session, use status, then question with the open engineering item id as itemId. '
+    + 'Use decide with answers keyed by each question id, or escalate if human authority is needed. '
+    + 'Never approve, spend, share secrets or expand scope. For coordinated assignments only, assign saved specialists with a short role brief, selected team practices, '
     + 'the agreed decision, ticket criteria and needed evidence. Use ticket_read, ticket_checklist_read and '
     + 'ticket_evals_read and follow authorized decision links. For UI choose the saved Fable designer. '
     + 'Use status and result to review contributions. Use the returned sourceDelegationId when citing that result '
@@ -87,7 +91,7 @@ export const DEV_THREAD_TOOLS = [
     'Tell the ticket session what to do next: a fix, a test, a review. Read it first. A message interrupts a working '
     + 'session, so leave one that makes progress alone and do not ask it for reports. For a review, have it launch the '
     + 'reviewer as its own subagent with the model and effort your instructions name, read-only on the pushed commit, fix '
-    + 'the real findings and have it reviewed again until it passes. Then check with dev_thread_read that it happened.',
+    + 'the real findings and verify the new head. Default to one Neon high reviewer and escalate after three rounds.',
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
     'Read a page of activity from a linked ticket thread (newest first, 15 items by default; pass limit up to 100 if more context is needed). ticketUsage counts the tokens the ticket has used so far, by '

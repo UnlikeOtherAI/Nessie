@@ -1,3 +1,6 @@
+import type { DevT3Client } from '@nessie/mcp-manage'
+import { redactDetectedSecrets } from '@nessie/schemas'
+import { digest } from './dev-ticket-workspace.js'
 import { randomUUID } from 'node:crypto'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { createApprovalRequestOnce, mayReviewTicketDecision } from '@nessie/team-admin'
@@ -25,7 +28,7 @@ type NoticeDeps = { prisma: PrismaClient; realtimeTransport?: PgRealtimeTranspor
 
 /** The protected question remains in T3. The durable card asks only the current eligible person to act there. */
 export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWriter, link: DevThreadLink,
-  session: CoordinationRow, routes: WorkspaceReader) {
+  session: CoordinationRow, routes: WorkspaceReader, client?: DevT3Client) {
   const { prisma } = deps
   if (session.status !== 'open') return
   const scope = coordinationScope(writer)
@@ -86,7 +89,17 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
     const origin = original?.userId === userId ? original : pairedOrigin
     const ownerGrant = deps.humanAuthority && origin?.userId === userId && origin.uoaIdentity
       ? (await preparePrivateTicketOwnerGrant(deps.humanAuthority, { ownerUserId: userId, origin })).grant : undefined
-    const content = link.openUrl ? approval.reason + '\n\n[T3 Code](' + link.openUrl + ')' : approval.reason
+    // Keep question text off the approval record, ticket, alerts and logs. Only the private card
+    // can quote a known scope or cost question. Never copy a secret, command or pre-filled answer.
+    let content = approval.reason
+    if (client && link.threadId && item.requestId && item.questionDigest && (scopeDecision || item.verdict === 'spend')) {
+      const question = await client.readQuestion(link.threadId, item.requestId).catch(() => null)
+      if (question && digest(question) === item.questionDigest && question.questions.every(q => q.initialAnswer === undefined)) {
+        const quote = question.questions.map(q => q.question).join('\n').slice(0, 1800)
+        if (redactDetectedSecrets(quote) === quote) content += '\n\n' + quote.split('\n').map(line => '    ' + line).join('\n')
+      }
+    }
+    if (link.openUrl) content += '\n\n[T3 Code](' + link.openUrl + ')'
     await openApprovalCard({ prisma, realtimeTransport: deps.realtimeTransport }, {
       organizationId: writer.organizationId, teamId: writer.teamId, agentId: link.agentId,
       originChannelId: work.thread.channelId, originThreadId: work.threadId,

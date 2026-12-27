@@ -1,6 +1,7 @@
+import { followTicketHandoff } from '../run/dev-ticket-handoff.js'
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
-import { coordinationSession, recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
+import { coordinationSession, ensureQuestionQueue, recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
 import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
 import { notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
 import type { DecisionModelClient, EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
@@ -44,10 +45,11 @@ export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: strin
     LEFT JOIN dev_ticket_writers dw ON dw.id = l.id
     WHERE l.thread_id IS NOT NULL AND dw.withdrawn_at IS NULL AND dw.released_at IS NULL
       AND ((dw.pending_turn IS NULL AND (l.state IN (${Prisma.join(liveDevThreadStates)})
-        OR dw.last_wake IS DISTINCT FROM dw.last_run_id)) OR EXISTS (
+        OR dw.last_wake IS DISTINCT FROM dw.last_run_id
+        OR (l.state = 'idle' AND dw.id IS NOT NULL AND l.request_check_at < ${new Date(now.getTime() - 60_000)} AND dw.pr_number IS NULL))) OR EXISTS (
           SELECT 1 FROM dev_ticket_coordination c
           WHERE c.writer_id = l.id AND c.team_id = l.team_id AND c.work_id = w.id
-            AND c.kind = 'session' AND c.status = 'open'
+            AND c.kind IN ('session', 'questions') AND c.status = 'open'
             AND (dw.pending_turn IS NOT NULL OR EXISTS (
               SELECT 1 FROM dev_ticket_coordination q WHERE q.writer_id = c.writer_id
                 AND q.generation = c.generation AND q.status IN ('ready', 'sending')))))
@@ -101,7 +103,7 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   if (prepared.ownerPreparationError) throw prepared.ownerPreparationError
   const writer = await readWriter(db, id)
   if (writer) await currentWriter(db, writer, link, routes)
-  const coordinated = writer && await coordinationSession(db, writer)
+  let coordinated = writer && await coordinationSession(db, writer)
   if (coordinated && coordinated.status !== 'open') return
   if (coordinated && writer && coordination) await checkQueuedContribution({
     prisma: db, writer, link, session: coordinated, humanAuthority: coordination.humanAuthority,
@@ -112,19 +114,25 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
     if (!writer || !coordinated || !coordination) return
     await deliverTicketCoordination({ prisma: db, writer, link, session: coordinated, client, routes, ...coordination })
     await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
-      realtimeTransport: coordination.realtimeTransport }, writer, link, coordinated, routes)
+      realtimeTransport: coordination.realtimeTransport }, writer, link, coordinated, routes, client)
   }
   if (coordinated && writer?.pendingTurn) return drain()
   // Request identity and status suffice. Never include a prompt, answer, secret
   // or command in the delivery, work thread, or worker logs.
   const raw = await client.read(link.threadId, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
+  if (writer && raw.thread.movedTo) {
+    if (coordination) await followTicketHandoff(db, writer, link, raw.thread, triggerId, resolver, connect, routes, coordination.ring)
+    return
+  }
   if (writer) Object.assign(writer, await followSession(db, client, writer, link, raw))
   const page = await ticketTimeline(db, link, raw)
   const { thread } = page
   if (writer && (thread.latestRunId ?? null) !== writer.lastRunId) return
   const closed = thread.settled || thread.archived
-  const pending = coordinated && writer?.lastRunId && thread.activeRunId === writer.lastRunId
-    && !closed && thread.pendingRequestCount > 0
+  const awaiting = writer?.lastRunId && thread.activeRunId === writer.lastRunId
+    && !closed && thread.pendingRequestCount > 0 && page.activeTurnVisible
+  if (awaiting && writer && !coordinated) coordinated = await ensureQuestionQueue(db, writer, link, routes)
+  const pending = awaiting
     ? await client.pendingQuestions(link.threadId) : []
   if (coordinated && writer && pending.length) {
     await classifyTicketQuestions(db, client, writer, link, coordinated, pending, routes, coordination?.classifier)
@@ -187,19 +195,13 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
           + 'Do not start a second writer or schedule polling reminders.'
           : finished ? `T3 Code reported ${finished} for a turn in session ${id}. Read the result with dev_thread_read. `
           + 'Check the evidence against the ticket and acceptance criteria before accepting any claim of completion. '
-          + 'Use the same writer for repairs. A turn ending grants no approval to merge or change scope.'
+          + 'Use the same writer for repairs and resolve conflicts on its branch. When authorized, have it merge '
+          + 'after checks and review pass. If already merged, verify the merged change and finish the ticket.'
           : active ? `Check session ${id} with dev_thread_coordinate status, then question. `
-          + 'Use decide only when the approved ticket and instructions support the answer. Otherwise use escalate. '
-          + 'Leave credentials, spending and approvals to the person responsible.'
-          : snapshot.waitingKind === 'approval'
-          ? `Session ${id} has stopped until someone approves its last tool call. Read the call with dev_thread_read. `
-          + 'You cannot approve it. Get the work moving in this run. If the call is ordinary work for this ticket, retire '
-          + 'the session with dev_thread_interrupt and start it again with the same brief. New sessions run without '
-          + 'asking when the T3 connection allows it. If a new session has asked too, or the call needs a person to '
-          + 'decide, tell that person now, name the call and link the session. They approve in T3 Code.'
-          : `T3 Code needs an answer in linked session ${id}. Read it with dev_thread_read before acting. `
-          + 'Notify the person now about any approval, secret or decision only they can provide. '
-          + 'They answer in T3 Code. Never send credentials or grant approval on their behalf.',
+          + 'Use decide for engineering and process choices within the approved brief. Otherwise use escalate. '
+          + 'Never interrupt or replace a session to bypass a question, approval or secret.'
+          : `T3 Code needs a person in session ${id}. Notify the responsible person privately with the session link. `
+          + 'Never send credentials, grant approval or bypass a pending request.',
       } },
     })
     if (outcome.outcome === 'refused') throw new Error('Ticket work changed during T3 notification')

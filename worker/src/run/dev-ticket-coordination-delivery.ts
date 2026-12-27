@@ -3,7 +3,7 @@ import { isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, type DevT3C
 import { devThreadAdmission } from '@nessie/executor-manage'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import { z } from 'zod'
-import { type TicketWriter, currentWriter } from './dev-ticket-writer.js'
+import { type TicketWriter, currentWriter, writerModelAllowed } from './dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { DelegationReadDenied } from './delegation/records.js'
 import { ticketSpecialistResult } from './dev-ticket-specialists.js'
@@ -81,12 +81,12 @@ export async function checkQueuedContribution(deps: ContributionAuthority) {
   if (item && (!item.leaseUntil || item.leaseUntil <= new Date())) await verifyContribution(deps, item)
 }
 
-const availableWriter = (writer: TicketWriter, page: CoordinationPage) =>
+const availableWriter = (writer: TicketWriter, page: CoordinationPage, route: Awaited<ReturnType<typeof currentWriter>>) =>
   page.thread.threadId === writer.sessionId && page.thread.projectId === writer.intent.t3ProjectId
   && page.thread.branch === writer.branch && !!page.thread.worktreePath
   && (!writer.worktree || page.thread.worktreePath === writer.worktree)
   && !page.thread.archived && !page.thread.settled
-  && page.thread.providerInstanceId === writer.intent.provider && page.thread.model === writer.intent.choice.model
+  && writerModelAllowed(writer, page.thread, route)
 
 /** Only the next approved item can claim the existing writer turn slot. */
 export async function deliverTicketCoordination(input: Delivery) {
@@ -106,7 +106,8 @@ export async function deliverTicketCoordination(input: Delivery) {
   if (!answer && items.some(row => row.kind === 'question' && row.requestId
     && row.runId === writer.lastRunId && ['open', 'classified', 'human', 'ready', 'sending'].includes(row.status))) return
   const page = await client.read(link.threadId, { limit: 1 }, 50)
-  if (!availableWriter(writer, page)) return
+  const route = await currentWriter(prisma, writer, link, routes)
+  if (!availableWriter(writer, page, route)) return
   if (!writer.pendingTurn && (page.thread.latestRunId ?? null) !== writer.lastRunId) return
   if (!answer && !writer.pendingTurn && t3TurnBusy(page.thread)) return
   if (answer && (!item.requestId || item.verdict !== 'engineering' || !item.questionDigest
@@ -161,7 +162,7 @@ export async function deliverTicketCoordination(input: Delivery) {
     let noLongerPending = false
     if (answer) {
       const observed = await client.read(link.threadId, { limit: 1 }, 50)
-      if (!availableWriter(writer, observed)) return
+      if (!availableWriter(writer, observed, route)) return
       noLongerPending = !observed.thread.pendingRequestCount || observed.thread.activeRunId !== item.runId
         || observed.thread.latestRunId !== item.runId
         || !(await client.pendingQuestions(link.threadId)).includes(requestId!)

@@ -3082,7 +3082,7 @@ run = "pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker
 [[recipes.dev-t3-db.steps]]
 name = "typecheck"
 needs = ["build"]
-run = "pnpm --filter @nessie/api typecheck"
+run = "pnpm --filter @nessie/api --filter @nessie/worker typecheck"
 
 [[recipes.dev-t3-db.steps]]
 name = "eslint"

@@ -40,7 +40,7 @@ export async function followSession(db: PrismaClient, client: DevT3Client, write
   const { lastRunId, sessionId } = writer
   const latest = page.thread.latestRunId
   if (!latest || !lastRunId || !sessionId || !sessionMovedOn(writer, page.thread) || writer.workUnitId
-    || page.thread.archived || page.thread.settled || await coordinationSession(db, writer)) return writer
+    || page.thread.movedTo || page.thread.archived || page.thread.settled || (await coordinationSession(db, writer))?.kind === 'session') return writer
   threadEvidence(writer, page)
   const turns = await db.devTicketTurn.findMany({ where: { writerId: writer.id },
     select: { runId: true, receipt: true } })
@@ -75,6 +75,6 @@ export async function withheldTurn(db: PrismaClient, writer: TicketWriter, link:
     select: { receipt: true } })
   return turns.some(turn => receipt.safeParse(turn.receipt).data?.continued) && !projectAudience(turns, link.projectId)
     ? 'Somebody wrote to this session in T3 Code. Nessie does not show the turn that followed. '
-      + 'Ask the session with dev_thread_send what it was told and what it did, then read the answer.'
+      + 'Verify the ticket against the published PR and checks. Never ask the writer to repeat private messages.'
     : null
 }

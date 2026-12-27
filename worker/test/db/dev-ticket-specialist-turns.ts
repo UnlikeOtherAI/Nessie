@@ -360,5 +360,29 @@ export function registerTicketSpecialistTests(fixture: () => { ctx: Parent; seed
     const { ctx, seed } = fixture()
     await checkTicketSpecialistRefusals(ctx, seed)
   })
+  it('answers an ordinary writer after a model switch without enabling specialists', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    assert.equal((await f.query()).length, 0)
+    f.remote.model = 'astra'
+    f.remote.question = 'Můžu do větve přidat změny z main?'
+    await f.check()
+    await f.check()
+    const item = (await f.query()).find(row => row.kind === 'question')!
+    assert.equal(item.verdict, 'engineering')
+    assert.equal(f.classificationInputs.length, 1)
+    await assert.rejects(f.tool({ action: 'assign', role: 'tester', agentId: seed.agentId, evidence: 'test' }), /Specialist/)
+    const decide = () => f.tool({ action: 'decide', itemId: item.id, answers: { q: 'Ano, jen do větve.' } })
+    await assert.rejects(decide(), /Read the pending question/)
+    await f.tool({ action: 'question', itemId: item.id })
+    await decide()
+    await f.check()
+    await f.check()
+    assert.equal(f.sentAnswers.size, 1)
+    f.finish()
+    f.ctx.consumedSources = createConsumedSourceSink()
+    await f.send('Check the updated branch.')
+    assert.equal(f.messages.size, 1)
+  })
   registerTicketRepairTests(fixture)
 }

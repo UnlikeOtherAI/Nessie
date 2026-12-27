@@ -10,7 +10,7 @@ import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, loc
   physicalT3OrganizePolicy, readDevTicketUsage } from '@nessie/executor-manage'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
-import { currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
+import { writerModelAllowed, currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
 import { digest, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { z } from 'zod'
@@ -69,6 +69,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const admission = () => prisma.$transaction(checkAdmission)
   /** The record follows a session that carried on by itself (`followSession`). */
   const follow = async (page: Awaited<ReturnType<typeof client.read>>) => {
+    if (page.thread.movedTo) throw new Error('The writer moved. Use dev_thread_recover with refresh to verify its new Computer.')
     if (writer && sessionMovedOn(writer, page.thread)) {
       Object.assign(writer, await followSession(prisma, client, writer, link, page))
     }
@@ -77,6 +78,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const confirmWorkspace = async (delivery = true) => {
     if (!writer || !link.threadId) throw new Error('No writer reservation for this session.')
     const page = await follow(await client.read(link.threadId, { limit: 1 }, 50))
+    const route = await currentWriter(prisma, writer, link, readRoutes)
     await revalidate()
     if (page.thread.archived || page.thread.settled) {
       await prisma.devTicketWriter.updateMany({ where: { id: link.id, releasedAt: null },
@@ -86,15 +88,18 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     const stray = delivery && strayBranch(writer, page.thread)
     if (stray) throw new Error(stray)
     if (!page.thread.worktreePath || delivery && page.thread.branch !== writer.branch
-      || page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model
+      || !writerModelAllowed(writer, page.thread, route)
       || sessionMovedOn(writer, page.thread)) {
       throw new Error('T3 writer workspace is not confirmed.')
     }
     await recordThreadEvidence(prisma, writer, page)
     return page
   }
-  if (name === 'dev_thread_coordinate' || name === 'dev_thread_send' && coordinated) {
-    if (!writer || !coordinated) throw new Error('This ticket thread has no coordinated assignment.')
+  if (name === 'dev_thread_coordinate' || name === 'dev_thread_send' && coordinated?.kind === 'session') {
+    if (writer && !coordinated && z.object({ action: z.literal('status') }).safeParse(args).success) {
+      return { next: null, items: [], notice: 'No classified questions yet. Nessie wakes this ticket when one is ready.' }
+    }
+    if (!writer || !coordinated) throw new Error('No pending question or specialist assignment.')
     return coordinateTicketThread(ctx, writer, link, coordinated, readRoutes, client, name, args)
   }
   switch (name) {
@@ -232,7 +237,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       const input = linkArgs.extend({ requestKey: id, retire: z.boolean().optional() }).parse(args)
       const threadId = link.threadId
       const requestKey = link.id + '/' + input.requestKey
-      if (input.retire || coordinated) {
+      if (input.retire || coordinated?.kind === 'session') {
         if (!writer) throw new Error('No writer reservation for this session.')
         const retirement = await prisma.$transaction(async tx => {
           if (input.retire) {

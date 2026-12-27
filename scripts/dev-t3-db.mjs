@@ -8,5 +8,6 @@ await withPermissionDatabase('dev_t3', async ({ url }) => {
   pnpm(['--filter', '@nessie/executor-manage', 'exec', 'node', '--test', '--import', 'tsx',
     'test/dev-machines-postgres.test.ts', 'test/dev-ticket-usage-postgres.test.ts', 'test/executor-owner-pause.test.ts'], env)
   pnpm(['--filter', '@nessie/worker', 'exec', 'node', '--test', '--import', 'tsx',
-    'test/db/dev-t3-threads.test.ts'], env)
+    'test/db/dev-t3-threads.test.ts', 'test/db/ticket-work-rules.test.ts',
+    'test/db/repository-feedback-routing.test.ts', 'test/repository-feedback.test.ts', 'test/dev-ticket-publisher.test.ts'], env)
 })
