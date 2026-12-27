@@ -24,6 +24,7 @@ import {
   updateMicrosoftDraftForUser,
   type Actor,
   type ConnectedMailDeps,
+  type ConnectedMailSendDeps,
 } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../routes/types.js'
@@ -93,7 +94,7 @@ export const createMailComposeActions = (
   deps: RouteDeps,
   context: AuthorizedActionContext,
   actor: Actor,
-  readDeps: (signal: AbortSignal) => ConnectedMailDeps,
+  readDeps: (signal: AbortSignal) => ConnectedMailSendDeps,
   resolveUrl: (path: string) => Promise<string | undefined>,
 ) => {
   const undoUrlFor = async (account: GrantedMailbox, actionId: string) =>

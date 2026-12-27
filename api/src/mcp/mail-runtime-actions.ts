@@ -16,7 +16,7 @@ import {
   respondToMailCalendarEvent,
   sendConnectedMailboxMail,
   type Actor,
-  type ConnectedMailDeps,
+  type ConnectedMailSendDeps,
 } from '@nessie/team-admin'
 
 import type { McpCalendarRuntime } from './calendar-runtime.js'
@@ -55,7 +55,7 @@ export const createMailRuntimeActions = (
   deps: RouteDeps,
   context: AuthorizedActionContext,
   actor: Actor,
-  readDeps: (signal: AbortSignal) => ConnectedMailDeps,
+  readDeps: (signal: AbortSignal) => ConnectedMailSendDeps,
   resolveUrl: (path: string) => Promise<string | undefined>,
 ) => ({
   ...createMailComposeActions(deps, context, actor, readDeps, resolveUrl),
