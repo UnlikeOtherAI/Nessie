@@ -109,7 +109,7 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
   const tall = type === 'multiline' || type === 'enum'
 
   return (
-    <div className={`absolute left-0 top-0 flex w-full min-w-48 flex-col ${tall ? '' : 'h-full'}`}
+    <div className={`absolute left-0 top-0 w-full min-w-48 ${tall ? '' : 'h-full'}`}
       data-testid="cell-editor" onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}
       style={{ zIndex: GRID_LAYERS.editing }}>
