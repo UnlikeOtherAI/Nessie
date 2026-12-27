@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { taskSetPath } from '../../../navigation/task-sets'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { taskSetItemParams } from '../../../navigation/task-sets'
 import { useTaskSetAction, useTaskSetItem } from '../../../facades/task-sets/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { FormError } from '../../shared/FormActions'
@@ -14,6 +14,8 @@ export const TaskSetItemDetail = ({ setId, itemId, editable }: {
   editable: boolean
 }) => {
   const { t } = useTranslation('taskSets')
+  const [params] = useSearchParams()
+  const { state } = useLocation()
   const query = useTaskSetItem(setId, itemId)
   const action = useTaskSetAction(setId)
   return <QueryState errorLabel={t('item.loadError')} loadingLabel={t('item.loading')} query={query}>
@@ -37,7 +39,7 @@ export const TaskSetItemDetail = ({ setId, itemId, editable }: {
         {item.dependencies.length ? <section className="grid gap-2">
           <h3 className="font-semibold">{t('item.prerequisites')}</h3>
           {item.dependencies.map((id, index) => <Link className="text-sm text-[color:var(--accent)] underline"
-            key={id} to={`${taskSetPath(setId)}?item=${encodeURIComponent(id)}`}>
+            key={id} state={state} to={{ search: taskSetItemParams(params, id).toString() }}>
             {t('item.openPrerequisite', { number: index + 1 })}
           </Link>)}
         </section> : null}

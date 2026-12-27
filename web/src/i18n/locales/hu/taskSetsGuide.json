@@ -144,7 +144,7 @@
   "items": {
     "title": "Tétel újrapróbálása vagy kihagyása",
     "steps": [
-      "Nyissa meg a tételt a <strong>Tételek</strong> táblázatában. Itt látszik az állapot, az ok, a próbálkozások száma, a bemenet és az eredmény.",
+      "Nyissa meg a tételt a <strong>Tételek</strong> táblázatában. Itt látszik az állapot, az ok, a próbálkozások száma, a bemenet és az eredmény. Az eredmény ellenőrzéséhez nyisson meg egy előfeltételt. Amikor bezárja, a táblázat ugyanazon oldalára tér vissza.",
       "Ha hibázott vagy előfeltételre vár, válassza a <strong>Tétel újrapróbálása</strong> vagy a <strong>Tétel kihagyása</strong> lehetőséget. Csak a következő, be nem fejezett tétel próbálható újra vagy hagyható ki.",
       "Átugrás után a feladat szünetel. Válassza a <strong>Kötegelt feladat folytatása</strong> lehetőséget."
     ],

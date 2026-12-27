@@ -144,7 +144,7 @@
   "items": {
     "title": "Reyndu aftur eða sleppa atriði",
     "steps": [
-      "Opnaðu atriðið í töflunni <strong>Atriði</strong>. Hún sýnir stöðuna, ástæðuna, fjölda tilrauna, inntakið og allar niðurstöður.",
+      "Opnaðu atriðið í töflunni <strong>Atriði</strong>. Hún sýnir stöðuna, ástæðuna, fjölda tilrauna, inntakið og allar niðurstöður. Opnaðu forsendu til að kanna niðurstöðuna og lokaðu henni til að fara aftur á sömu síðu í töflunni.",
       "Ef það mistókst eða bíður eftir forsendu, veldu <strong>Reyna atriði aftur</strong> eða <strong>Sleppa atriði</strong>. Aðeins næsta ólokna atriði er hægt að reyna aftur eða sleppa.",
       "Eftir að hlut er sleppt er verkið sett í bið. Veldu <strong>Halda hópverki áfram</strong>."
     ],

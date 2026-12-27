@@ -144,7 +144,7 @@
   "items": {
     "title": "Proovi kirjet uuesti või jäta vahele",
     "steps": [
-      "Ava kirje tabelis <strong>Kirjed</strong>. Seal on näha olek, põhjus, katsete arv, sisend ja tulemus.",
+      "Ava kirje tabelis <strong>Kirjed</strong>. Seal on näha olek, põhjus, katsete arv, sisend ja tulemus. Avage eeltingimus, et kontrollida selle tulemust. Sulgemisel naasete tabeli samale lehele.",
       "Kui kirje ebaõnnestus või ootab eeltingimust, vali <strong>Proovi kirjet uuesti</strong> või <strong>Jäta kirje vahele</strong>. Uuesti proovida või vahele jätta saab ainult järgmist lõpetamata kirjet.",
       "Pärast vahelejätmist töö peatub. Vali <strong>Jätka partiitööd</strong>."
     ],

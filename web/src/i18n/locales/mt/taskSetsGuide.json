@@ -144,7 +144,7 @@
   "items": {
     "title": "Erġa’ pprova jew aqbeż oġġett",
     "steps": [
-      "Iftaħ l-oġġett fit-tabella <strong>Oġġetti</strong>. Juri l-istatus, ir-raġuni, in-numru ta’ tentattivi, l-input u kull riżultat.",
+      "Iftaħ l-oġġett fit-tabella <strong>Oġġetti</strong>. Juri l-istatus, ir-raġuni, in-numru ta’ tentattivi, l-input u kull riżultat. Iftaħ prerekwiżit biex tiċċekkja r-riżultat tiegħu, imbagħad agħlqu biex terġa’ lura għall-istess paġna tat-tabella.",
       "Jekk falla jew qed jistenna prerekwiżit, agħżel <strong>Erġa’ pprova oġġett</strong> jew <strong>Aqbeż oġġett</strong>. Jista’ jiġi pprovat jew mqabbeż biss l-oġġett li jmiss li ma spiċċax.",
       "Wara li tiskippja, ix-xogħol jiġi ppawżat. Agħżel <strong>Erġa’ ibda x-xogħol bil-gruppi</strong>."
     ],

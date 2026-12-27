@@ -17,6 +17,10 @@ The processor picker represents both provider and model, so it has one message.
 The receiver conversation and instructions each have their own. A failed create
 keeps the draft and clears each corrected field's message without another submit.
 
+Opening an item or following a prerequisite changes only `item` in the job's
+query string. Close removes that key. The Items table keeps its page, cursor,
+direction and page size even when the prerequisite belongs to an earlier page.
+
 ## Execution contract
 
 One set processes one item at a time, in its persisted sequence. Dependencies

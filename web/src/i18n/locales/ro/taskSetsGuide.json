@@ -144,7 +144,7 @@
   "items": {
     "title": "Reîncercați sau săriți un element",
     "steps": [
-      "Deschideți elementul din tabelul <strong>Elemente</strong>. Arată starea, motivul, numărul de încercări, intrarea și orice rezultat.",
+      "Deschideți elementul din tabelul <strong>Elemente</strong>. Arată starea, motivul, numărul de încercări, intrarea și orice rezultat. Deschideți un element obligatoriu anterior pentru a-i verifica rezultatul, apoi închideți-l pentru a reveni la aceeași pagină din tabel.",
       "Dacă a eșuat sau așteaptă o condiție prealabilă, alegeți <strong>Reîncearcă elementul</strong> sau <strong>Sari peste element</strong>. Doar următorul element nefinalizat poate fi reîncercat sau sărit.",
       "După o omitere, sarcina este pusă pe pauză. Alegeți <strong>Reluați sarcina în lot</strong>."
     ],

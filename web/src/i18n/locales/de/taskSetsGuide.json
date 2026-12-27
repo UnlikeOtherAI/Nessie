@@ -144,7 +144,7 @@
   "items": {
     "title": "Einen Artikel erneut versuchen oder überspringen",
     "steps": [
-      "Öffnen Sie den Artikel in der Tabelle <strong>Elemente</strong>. Sie zeigt den Status, den Grund, die Zahl der Versuche, die Eingabe und ein eventuelles Ergebnis.",
+      "Öffnen Sie den Artikel in der Tabelle <strong>Elemente</strong>. Sie zeigt den Status, den Grund, die Zahl der Versuche, die Eingabe und ein eventuelles Ergebnis. Öffnen Sie eine Voraussetzung, um das Ergebnis zu prüfen. Nach dem Schließen sind Sie wieder auf derselben Tabellenseite.",
       "Ist er fehlgeschlagen oder wartet er auf eine Voraussetzung, wählen Sie <strong>Element erneut versuchen</strong> oder <strong>Artikel überspringen</strong>. Nur der nächste nicht fertige Artikel kann erneut versucht oder übersprungen werden.",
       "Nach einem Überspringen ist der Auftrag pausiert. Wählen Sie <strong>Stapelauftrag fortsetzen</strong>."
     ],

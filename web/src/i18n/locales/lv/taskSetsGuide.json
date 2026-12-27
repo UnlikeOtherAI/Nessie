@@ -144,7 +144,7 @@
   "items": {
     "title": "Mēģināt vēlreiz vai izlaist vienumu",
     "steps": [
-      "Atveriet vienumu tabulā <strong>Vienumi</strong>. Tajā redzams statuss, iemesls, mēģinājumu skaits, ievade un rezultāts, ja tāds ir.",
+      "Atveriet vienumu tabulā <strong>Vienumi</strong>. Tajā redzams statuss, iemesls, mēģinājumu skaits, ievade un rezultāts, ja tāds ir. Atveriet priekšnosacījumu, lai pārbaudītu tā rezultātu, un aizveriet to, lai atgrieztos tajā pašā tabulas lapā.",
       "Ja vienums neizdevās vai gaida priekšnosacījumu, izvēlieties <strong>Mēģināt vienumu vēlreiz</strong> vai <strong>Izlaist vienumu</strong>. Vēlreiz var mēģināt vai izlaist tikai nākamo nepabeigto vienumu.",
       "Pēc izlaišanas darbs tiek apturēts. Izvēlieties <strong>Atsākt paketes darbu</strong>."
     ],

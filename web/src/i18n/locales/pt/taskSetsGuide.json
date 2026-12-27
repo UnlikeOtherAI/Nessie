@@ -144,7 +144,7 @@
   "items": {
     "title": "Tentar de novo ou saltar um item",
     "steps": [
-      "Abra o item na tabela <strong>Itens</strong>. Mostra o estado, o motivo, o número de tentativas, a entrada e qualquer resultado.",
+      "Abra o item na tabela <strong>Itens</strong>. Mostra o estado, o motivo, o número de tentativas, a entrada e qualquer resultado. Abra um pré-requisito para verificar o resultado e feche-o para voltar à mesma página da tabela.",
       "Se falhou ou está à espera de um pré-requisito, escolha <strong>Tentar item de novo</strong> ou <strong>Saltar item</strong>. Só o próximo item por concluir pode ser tentado de novo ou saltado.",
       "Depois de um salto, a tarefa fica em pausa. Escolha <strong>Retomar tarefa em lote</strong>."
     ],

@@ -144,7 +144,7 @@
   "items": {
     "title": "Bandyti iš naujo arba praleisti elementą",
     "steps": [
-      "Atidarykite elementą lentelėje <strong>Elementai</strong>. Ten rodoma būsena, priežastis, bandymų skaičius, įvestis ir bet koks rezultatas.",
+      "Atidarykite elementą lentelėje <strong>Elementai</strong>. Ten rodoma būsena, priežastis, bandymų skaičius, įvestis ir bet koks rezultatas. Atverkite būtiną ankstesnį elementą ir patikrinkite jo rezultatą. Užvėrę grįšite į tą patį lentelės puslapį.",
       "Jei elementas nepavyko arba laukia būtinos sąlygos, pasirinkite <strong>Bandyti elementą iš naujo</strong> arba <strong>Praleisti elementą</strong>. Bandyti iš naujo ar praleisti galima tik kitą nebaigtą elementą.",
       "Po praleidimo paketinė užduotis pristabdoma. Pasirinkite <strong>Tęsti paketinę užduotį</strong>."
     ],

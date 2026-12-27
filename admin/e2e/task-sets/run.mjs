@@ -213,6 +213,29 @@ try {
   await shot('task-set-home')
   await page.setViewportSize({ height: 844, width: 390 })
   await shot('task-set-home-phone')
+  // Follow a prerequisite back to an earlier item without losing the page underneath the dialog.
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ height: 844, width })
+    if (width === 1280) await open('list')
+    await page.getByRole('button', { name: 'Open Company enrichment', exact: true }).click()
+    const item = page.getByRole('dialog', { name: 'Batch job item' })
+    const closeItem = async () => {
+      await item.getByRole('button', { name: 'Close', exact: true }).click()
+      await item.waitFor({ state: 'hidden' })
+      await page.getByRole('heading', { name: 'Company enrichment', exact: true }).waitFor()
+    }
+    await page.getByRole('button', { name: 'Open item 1', exact: true }).click()
+    await item.getByText('Sheet Companies · row 2', { exact: true }).waitFor()
+    await closeItem()
+    await page.getByRole('button', { name: 'Next page', exact: true }).first().click()
+    const onSecondPage = page.getByRole('button', { name: 'Open item 26', exact: true })
+    await onSecondPage.click()
+    await item.getByRole('link', { name: 'Open prerequisite 1' }).click()
+    await item.getByText('Sheet Companies · row 2', { exact: true }).waitFor()
+    await closeItem()
+    await onSecondPage.waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Open item 1', exact: true }).count(), 0)
+  }
   assert.deepEqual(errors, [], errors.join('\n'))
   console.log(`Task Set UI contract proofs passed: ${screenshots}`)
 } catch (error) {

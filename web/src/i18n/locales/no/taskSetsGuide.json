@@ -144,7 +144,7 @@
   "items": {
     "title": "Prøv en post på nytt eller hopp over den",
     "steps": [
-      "Åpne posten i tabellen <strong>Poster</strong>. Den viser status, årsak, antall forsøk, inndata og eventuelt resultat.",
+      "Åpne posten i tabellen <strong>Poster</strong>. Den viser status, årsak, antall forsøk, inndata og eventuelt resultat. Åpne en forutsetning for å sjekke resultatet, og lukk den for å komme tilbake til samme side i tabellen.",
       "Hvis den feilet eller venter på en forutsetning, velger du <strong>Prøv posten på nytt</strong> eller <strong>Hopp over post</strong>. Bare den neste uferdige posten kan prøves på nytt eller hoppes over.",
       "Etter et hopp er jobben satt på pause. Velg <strong>Gjenoppta batchjobb</strong>."
     ],

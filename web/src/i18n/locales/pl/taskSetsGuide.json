@@ -144,7 +144,7 @@
   "items": {
     "title": "Ponów lub pomiń pozycję",
     "steps": [
-      "Otwórz pozycję w tabeli <strong>Pozycje</strong>. Pokazuje status, powód, liczbę prób, wejście i wynik.",
+      "Otwórz pozycję w tabeli <strong>Pozycje</strong>. Pokazuje status, powód, liczbę prób, wejście i wynik. Otwórz wymagany wcześniejszy element, aby sprawdzić wynik. Po zamknięciu wrócisz na tę samą stronę tabeli.",
       "Jeśli pozycja się nie udała albo czeka na warunek wstępny, wybierz <strong>Ponów pozycję</strong> albo <strong>Pomiń pozycję</strong>. Można to zrobić tylko z następną nieukończoną pozycją.",
       "Po pominięciu zadanie zostaje wstrzymane. Wybierz <strong>Wznów zadanie wsadowe</strong>."
     ],

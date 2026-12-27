@@ -144,7 +144,7 @@
   "items": {
     "title": "Reintenta o omet un element",
     "steps": [
-      "Obre l’element a la taula <strong>Elements</strong>. Mostra l’estat, el motiu, el nombre d’intents, l’entrada i qualsevol resultat.",
+      "Obre l’element a la taula <strong>Elements</strong>. Mostra l’estat, el motiu, el nombre d’intents, l’entrada i qualsevol resultat. Obriu un requisit previ per comprovar-ne el resultat i tanqueu-lo per tornar a la mateixa pàgina de la taula.",
       "Si ha fallat o espera un requisit previ, tria <strong>Reintenta l’element</strong> o <strong>Omet l’element</strong>. Només es pot reintentar o ometre el següent element no acabat.",
       "Després d'un salt, la tasca queda en pausa. Tria <strong>Reprèn la tasca per lots</strong>."
     ],

@@ -144,7 +144,7 @@
   "items": {
     "title": "Opakujte alebo preskočte položku",
     "steps": [
-      "Otvorte položku v tabuľke <strong>Položky</strong>. Zobrazí stav, dôvod, počet pokusov, vstup a výsledok, ak nejaký je.",
+      "Otvorte položku v tabuľke <strong>Položky</strong>. Zobrazí stav, dôvod, počet pokusov, vstup a výsledok, ak nejaký je. Otvorte predpoklad a skontrolujte jeho výsledok. Po zatvorení sa vrátite na rovnakú stranu tabuľky.",
       "Ak zlyhala alebo čaká na predpoklad, vyberte <strong>Opakovať položku</strong> alebo <strong>Preskočiť položku</strong>. Opakovať alebo preskočiť sa dá iba najbližšia nedokončená položka.",
       "Po preskočení sa úloha pozastaví. Vyberte <strong>Obnoviť dávkovú úlohu</strong>."
     ],
