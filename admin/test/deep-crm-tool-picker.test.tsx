@@ -9,7 +9,9 @@ import type { DeepCrmAgentToolsResponse } from '@nessie/schemas'
 
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { ToolPicker } from '../src/components/features/agents/designer/ToolPicker.js'
-import { remainingDeepCrmTools, toolAccessChanges } from '../src/components/features/agents/tool-access-save.js'
+import {
+  drawnToolState, releaseConfirmedDeepCrm, remainingDeepCrmTools, toolAccessChanges,
+} from '../src/components/features/agents/tool-access-save.js'
 import {
   groupSwitchChanges,
   groupSwitchState,
@@ -135,6 +137,23 @@ test("a row's state is the server's verdict, never the policy: a stale grant rea
   assert.equal(state[id(6)], false, 'the stale explicit row is off although the policy says true')
   assert.equal(state[id(5)], true)
   assert.equal(deepCrmToolState(options, { [id(3)]: true })[id(3)], true, 'an edit overrides the verdict')
+})
+
+test('a confirmed edit yields to the next catalogue without losing a queued reversal', () => {
+  const { options } = deepCrmToolSections(response(true))
+  const confirmed = options.filter(tool => tool.key === id(5))
+  const saved = { tools: { [id(5)]: true }, deepCrm: { [id(5)]: true } }
+  const have = releaseConfirmedDeepCrm(confirmed, saved)
+  const queued = releaseConfirmedDeepCrm(confirmed, { ...saved, deepCrm: { [id(5)]: false } })
+  assert.deepEqual(have.deepCrm, {})
+  assert.equal(queued.deepCrm[id(5)], false)
+  assert.deepEqual(toolAccessChanges({ tools: [], deepCrm: options }, queued, have)?.deepCrmExplicit
+    .map(row => [row.registryEntryId, row.enabled]), [[id(5), false]])
+  const changed = { tools: [], deepCrm: confirmed.map(tool => ({ ...tool, defaultEnabled: false })) }
+  assert.equal(drawnToolState(changed, have)[id(5)], false)
+  assert.equal(toolAccessChanges(changed, have, have), null)
+  assert.deepEqual(toolAccessChanges(changed, saved, have)?.deepCrmExplicit
+    .map(row => [row.registryEntryId, row.enabled]), [[id(5), true]])
 })
 
 test('explicit rows are locked for a viewer who may not grant; standard rows never are', () => {

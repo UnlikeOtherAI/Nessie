@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "DeepCRM switches follow later permission changes",
+  "changes": [
+    "If DeepCRM requires a fresh grant for a tool you just enabled, its switch turns off while the Access page is still open. An owner can grant access again there."
+  ]
+}

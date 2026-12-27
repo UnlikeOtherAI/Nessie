@@ -326,6 +326,9 @@ const hooks = {
   changeTools: () => {
     const records = teams[0]!.groups.find((group) => group.id === 'records')!
     const retired = records.rows.find((row) => row.name === 'crm_record_at')
+    const revised = records.rows.find((row) => row.name === 'crm_record_delete')
+    const grants = agentState(AGENT).grants
+    if (revised && grants.get(revised.id) === 'current') grants.set(revised.id, 'stale')
     records.rows = records.rows.filter((row) => row !== retired)
     records.rows.push({
       access: 'standard', description: 'Compare two visible records attribute by attribute before a merge.',
