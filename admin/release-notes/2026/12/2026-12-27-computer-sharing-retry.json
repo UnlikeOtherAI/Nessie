@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep existing access when reconnecting a computer",
+  "changes": [
+    "Add a computer checks who already has access before offering changes. If sharing stops partway through, you can retry the remaining people without repeating grants that succeeded."
+  ]
+}

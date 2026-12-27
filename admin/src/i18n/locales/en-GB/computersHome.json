@@ -250,7 +250,7 @@
     },
     "share": {
       "title": "Share {{machine}} with your team?",
-      "text": "Only you can use it so far. Let the whole team use it, or name people. You can change this later on its page.",
+      "text": "Let the whole team use this computer, or choose people. To change existing access, open the People tab on the computer’s page.",
       "everyone": "Everyone in {{team}} can use it",
       "people": "Or name people",
       "search": "Search people",

@@ -2,6 +2,7 @@ import { createPublishFixtures } from '../../../admin/e2e/navigation/native-publ
 import { createMailboxFixtures } from '../../../admin/e2e/navigation/native-mailbox-fixtures.mjs'
 import { createTodoFixtures } from '../../../admin/e2e/navigation/native-todo-fixtures.mjs'
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
+import { createPairingFixture } from './computer-pairing.mjs'
 
 // Synthetic Admin data for the installed app. The first export fails and the second
 // returns an entitled, complete document home. Nothing reaches a real account.
@@ -51,7 +52,8 @@ export function createNativeAdminFixtures() {
   const mail = createMailboxFixtures({ id, date, agent })
   const todos = createTodoFixtures({ agent, id, date, user })
   const path = '/api/v1/agents/' + agent.id
-  const computer = process.env.ADMIN_NATIVE_COMPUTER_RECOVERY === '1'
+  const pairing = process.env.ADMIN_NATIVE_COMPUTER_PAIRING === '1' ? createPairingFixture(id, user) : null
+  const computer = pairing || process.env.ADMIN_NATIVE_COMPUTER_RECOVERY === '1'
     ? computerRecovery(id(60), user, agent) : null
   const schedule = process.env.ADMIN_NATIVE_STATUS_RECOVERY === '1'
     ? scheduleRecovery(id, user, date) : null
@@ -59,7 +61,7 @@ export function createNativeAdminFixtures() {
     const { pathname, searchParams } = new URL(request.url())
     const reject = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
     const result = (data, meta) => route.fulfill({ json: { data, meta } })
-    const computerResponse = computer?.(request, result, reject)
+    const computerResponse = pairing?.(request, result, reject, identity?.context) ?? computer?.(request, result, reject)
     if (computerResponse) return computerResponse
     const scheduleResponse = schedule?.(request, result, reject)
     if (scheduleResponse) return scheduleResponse

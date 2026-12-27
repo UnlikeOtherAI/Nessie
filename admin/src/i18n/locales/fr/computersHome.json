@@ -250,7 +250,7 @@
     },
     "share": {
       "title": "Partager {{machine}} avec votre équipe ?",
-      "text": "Pour l’instant, vous seul pouvez l’utiliser. Ouvrez-le à toute l’équipe, ou nommez des personnes. Vous pourrez changer cela plus tard sur sa page.",
+      "text": "Autorisez toute l’équipe à utiliser cet ordinateur ou choisissez certaines personnes. Pour modifier les accès existants, ouvrez l’onglet Personnes sur la page de l’ordinateur.",
       "everyone": "Tout le monde dans {{team}} peut l’utiliser",
       "people": "Ou nommez des personnes",
       "search": "Rechercher des personnes",

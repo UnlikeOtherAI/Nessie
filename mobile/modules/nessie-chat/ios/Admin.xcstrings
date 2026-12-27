@@ -164690,49 +164690,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only you can use it so far. Let the whole team use it, or name people. You can change this later on its page."
+            "value": "Let the whole team use this computer, or choose people. To change existing access, open the People tab on the computer’s page."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím ho můžete používat jen vy. Povolte ho celému týmu, nebo vyberte lidi. Později to můžete změnit na jeho stránce."
+            "value": "Povolte používání počítače celému týmu nebo vyberte konkrétní lidi. Stávající přístup změníte na kartě Lidé na stránce počítače."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bisher können nur Sie ihn nutzen. Erlauben Sie es dem ganzen Team, oder nennen Sie Personen. Sie können das später auf seiner Seite ändern."
+            "value": "Geben Sie den Computer für das ganze Team oder für einzelne Personen frei. Bestehende Zugriffsrechte ändern Sie auf der Seite des Computers unter „Personen“."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only you can use it so far. Let the whole team use it, or name people. You can change this later on its page."
+            "value": "Let the whole team use this computer, or choose people. To change existing access, open the People tab on the computer’s page."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only you can use it so far. Let the whole team use it, or name people. You can change this later on its page."
+            "value": "Let the whole team use this computer, or choose people. To change existing access, open the People tab on the computer’s page."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "De momento solo tú puedes usarlo. Deja que lo use todo el equipo, o nombra a personas. Puedes cambiarlo más tarde en su página."
+            "value": "Permite que todo el equipo use el ordenador o elige a personas concretas. Para cambiar los permisos actuales, abre la pestaña Personas en la página del ordenador."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour l’instant, vous seul pouvez l’utiliser. Ouvrez-le à toute l’équipe, ou nommez des personnes. Vous pourrez changer cela plus tard sur sa page."
+            "value": "Autorisez toute l’équipe à utiliser cet ordinateur ou choisissez certaines personnes. Pour modifier les accès existants, ouvrez l’onglet Personnes sur la page de l’ordinateur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per ora puoi usarlo solo tu. Lascialo usare a tutto il team, oppure indica delle persone. Potrai cambiarlo più tardi sulla sua pagina."
+            "value": "Consenti a tutto il team di usare il computer o scegli alcune persone. Per modificare gli accessi esistenti, apri la scheda Persone nella pagina del computer."
           }
         }
       }

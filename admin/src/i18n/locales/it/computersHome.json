@@ -250,7 +250,7 @@
     },
     "share": {
       "title": "Condividere {{machine}} con il tuo team?",
-      "text": "Per ora puoi usarlo solo tu. Lascialo usare a tutto il team, oppure indica delle persone. Potrai cambiarlo più tardi sulla sua pagina.",
+      "text": "Consenti a tutto il team di usare il computer o scegli alcune persone. Per modificare gli accessi esistenti, apri la scheda Persone nella pagina del computer.",
       "everyone": "Tutti in {{team}} possono usarlo",
       "people": "Oppure indica delle persone",
       "search": "Cerca persone",
