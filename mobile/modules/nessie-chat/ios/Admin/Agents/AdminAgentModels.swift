@@ -82,6 +82,7 @@ struct AdminAgentOption: Hashable {
   var source = "ledger"
   var cli = ""
   var computer = ""
+  var localBinding = ""
   var teamCodex = false
   /// The person's own Codex sign-in, which they may lend to a team agent of theirs.
   var ownCodex = false
@@ -106,6 +107,7 @@ struct AdminAgentOption: Hashable {
     source = value["source"].text.isEmpty ? "ledger" : value["source"].text
     cli = value["localCliEngine"].text
     computer = value["localComputerLabel"].text
+    localBinding = value["localInferenceBindingId"].text
     teamCodex = value["teamCodex"].yes
     ownCodex = value["ownCodex"].yes
     disabled = value["selectionDisabled"].yes

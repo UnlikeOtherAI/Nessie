@@ -331,7 +331,7 @@
       "steps": [
         "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
         "Kies onder <strong>Jouw computers</strong> <strong>Codex op</strong> of <strong>Claude Code op</strong>, gevolgd door de naam van de computer.",
-        "Lees de notitie onder het veld: die zegt dat prompts en antwoorden naar OpenAI of Anthropic gaan onder jouw abonnement. Sla op."
+        "Lees de notitie onder het veld: die zegt dat prompts en antwoorden naar OpenAI of Anthropic gaan onder jouw abonnement. Sla op. Open de instellingen van de agent opnieuw om te zien welke computer je hebt gekozen. Als die niet beschikbaar is, kiest Nessie niet automatisch een andere."
       ],
       "wordsIntro": "Wanneer het programma niet kan antwoorden, zeggen het modelveld van de agent, <strong>AI die op deze computer draait</strong> op de computer en het gesprek waarom:",
       "words": [

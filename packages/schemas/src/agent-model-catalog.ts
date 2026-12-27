@@ -57,6 +57,8 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
    */
   localInferenceHostId: z.string().uuid().optional(),
   localManifestDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  /** On an agent's catalogue, identifies the exact computer and build it already uses. */
+  localInferenceBindingId: z.string().uuid().optional(),
   /**
    * A local model only: Claude Code or Codex signed in on that computer
    * (executor docs/local-cli-engines.md). Its prompts go to the CLI's provider
@@ -96,7 +98,8 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
   if (value.ownCodex && (value.teamCodex || value.source !== 'local' || value.localCliEngine !== 'codex')) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'An own Codex plan is a computer Codex sign-in.' })
   }
-  if (!isLocal && (value.localInferenceHostId || value.localManifestDigest || value.localCliEngine)) {
+  if (!isLocal && (value.localInferenceHostId || value.localManifestDigest || value.localCliEngine
+    || value.localInferenceBindingId)) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Only a local model may carry local host metadata.' })
   }
 })

@@ -211,7 +211,11 @@ extension AdminAgentForm {
     if !key.host.isEmpty {
       return matches.first { $0.key.host == key.host && (key.digest.isEmpty || $0.key.digest == key.digest) }
     }
-    return key.subscription.isEmpty ? matches.first : matches.first { $0.key.subscription == key.subscription }
+    if !key.subscription.isEmpty { return matches.first { $0.key.subscription == key.subscription } }
+    if let saved = agent?.localBinding, !saved.isEmpty, matches.contains(where: { $0.usesComputer }) {
+      return matches.first { $0.localBinding == saved }
+    }
+    return matches.first
   }
 
   func loadModels() async {

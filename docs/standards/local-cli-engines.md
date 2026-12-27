@@ -131,6 +131,11 @@ choice is made. Promotion revokes private bindings and pending selections atomic
 
 ## Surfaces
 
+- When reopening an agent, the picker matches its `localInferenceBindingId` against
+  the agent-specific catalogue. Only an already eligible row with the binding's exact
+  host, model and manifest carries that ID. An absent match shows the model as
+  unavailable, even if another computer offers the same engine. A new explicit
+  choice still identifies its own host and manifest.
 - The model picker lists "{engine} on {computer}" under **Your computers**
   (`modelOptionLabel`), subtitled with the provider the prompts go to.
   `LocalModelNotice` says prompts and replies go to OpenAI or Anthropic under

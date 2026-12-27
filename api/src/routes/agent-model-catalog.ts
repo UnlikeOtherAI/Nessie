@@ -48,7 +48,8 @@ export const registerAgentModelCatalogRoutes = (
     const organizationId = actorContext.tenant.organizationId
     const [localOptions, subscriptions] = await Promise.all([
       listLocalInferenceModelOptions(prisma, { humanAuthority: deps.humanAuthority,
-        config: deps.config, agentId: query.agentId, organizationId, teamId, userId: effectiveUserId }),
+        config: deps.config, agentId: query.agentId, organizationId, teamId, userId: effectiveUserId,
+        localInferenceBindingId: team.localInferenceBindingId }),
       query.agentId
         ? listAgentSubscriptionOptions(prisma, actorContext, { ...team, agentId: query.agentId,
           subscriptionSecrets: deps.subscriptionSecrets }, deps)

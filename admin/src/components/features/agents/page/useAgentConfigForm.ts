@@ -97,7 +97,7 @@ export const useAgentConfigForm = ({
 
   const designerState = useAgentDesignerState(initialState, agent?.id)
   const privateCreate = !agent && designerState.state.visibility === 'private'
-  const modelOptionsQuery = useAgentModelOptions(agent?.id)
+  const modelOptionsQuery = useAgentModelOptions(agent?.id, { bindingId: agent?.localInferenceBindingId })
   // Owner-private sources arrive independently: Ledger failure or latency must
   // not block free creation. The ordinary catalogue still offers other keys.
   const privateModelsQuery = useAgentModelOptions(undefined, { enabled: privateCreate, privateCreate: true })
@@ -188,6 +188,7 @@ export const useAgentConfigForm = ({
     state.modelSubscriptionId,
     state.localInferenceHostId,
     state.localManifestDigest,
+    agent?.localInferenceBindingId,
   )
   const localSelection = Boolean(selectedModel && modelOptionUsesExecutor(selectedModel))
   // A stored local choice whose saved proof no longer holds (the session it

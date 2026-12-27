@@ -331,7 +331,7 @@
       "steps": [
         "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
         "<strong>Bilgisayarlarınız</strong> altında, <strong>Codex şu bilgisayarda</strong> ya da <strong>Claude Code şu bilgisayarda</strong> seçeneğini ve ardından bilgisayarın adını seçin.",
-        "Alanın altındaki notu okuyun: istemlerin ve yanıtların planınız kapsamında OpenAI ya da Anthropic’e gittiğini söyler. Kaydedin."
+        "Alanın altındaki notu okuyun: istemlerin ve yanıtların planınız kapsamında OpenAI ya da Anthropic’e gittiğini söyler. Kaydedin. Hangi bilgisayarı seçtiğinizi görmek için ajanın ayarlarını yeniden açın. Bu bilgisayar kullanılamıyorsa Nessie otomatik olarak başka bir bilgisayar seçmez."
       ],
       "wordsIntro": "Program yanıt veremediğinde, ajanın model alanı, bilgisayardaki <strong>Bu bilgisayarda çalışan yapay zekâ</strong> ve sohbet nedenini söyler:",
       "words": [

@@ -331,7 +331,7 @@
       "steps": [
         "打开智能体的<strong>概览</strong>选项卡，进入<strong>模型</strong>。",
         "在<strong>你的电脑</strong>下，选择<strong>Codex 在</strong>或<strong>Claude Code 在</strong>，后面接上电脑的名称。",
-        "阅读字段下方的说明：它会告知提示词和回复将依据你的套餐发送至 OpenAI 或 Anthropic。然后保存。"
+        "阅读字段下方的说明：它会告知提示词和回复将依据你的套餐发送至 OpenAI 或 Anthropic。然后保存。重新打开智能体设置，即可查看你选择的电脑。如果该电脑不可用，Nessie 不会自动切换到其他电脑。"
       ],
       "wordsIntro": "当该程序无法作答时，智能体的模型字段、电脑上的<strong>在此电脑上运行的 AI</strong>以及对话都会说明原因：",
       "words": [

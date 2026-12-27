@@ -35,6 +35,8 @@ test('agent keys keep the arrays the call sites used', () => {
   assert.deepEqual(agentKeys.models, ['agents', 'models'])
   assert.deepEqual(agentKeys.modelOptions(), ['agents', 'models', 'create', null])
   assert.deepEqual(agentKeys.modelOptions('agent-1'), ['agents', 'models', 'agent-1', null])
+  assert.deepEqual(agentKeys.modelOptions('agent-1', 'team', false, 'saved-connection'),
+    ['agents', 'models', 'agent-1', 'saved-connection', 'team'])
   assert.deepEqual(agentKeys.status('a-1'), ['agents', 'a-1', 'status'])
   assert.deepEqual(agentKeys.activity('a-1'), ['agents', 'a-1', 'activity'])
   assert.deepEqual(agentKeys.children('a-1'), ['agents', 'a-1', 'children'])

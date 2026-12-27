@@ -331,7 +331,7 @@
       "steps": [
         "Otevřete kartu <strong>O agentovi</strong> agenta a přejděte na <strong>Model</strong>.",
         "V části <strong>Vaše počítače</strong> zvolte <strong>Codex na</strong> nebo <strong>Claude Code na</strong> a za to název počítače.",
-        "Přečtěte si poznámku pod polem: říká, že výzvy a odpovědi jdou k OpenAI nebo Anthropic podle vašeho tarifu. Uložte."
+        "Přečtěte si poznámku pod polem: říká, že výzvy a odpovědi jdou k OpenAI nebo Anthropic podle vašeho tarifu. Uložte. Když znovu otevřete nastavení agenta, uvidíte vybraný počítač. Pokud není dostupný, Nessie automaticky nevybere jiný."
       ],
       "wordsIntro": "Když program nemůže odpovědět, pole modelu agenta, položka <strong>AI, která běží na tomto počítači</strong> a konverzace uvedou proč:",
       "words": [

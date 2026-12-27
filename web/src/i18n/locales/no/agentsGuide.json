@@ -331,7 +331,7 @@
       "steps": [
         "Åpne agentens fane <strong>Om</strong> og gå til <strong>Modell</strong>.",
         "Under <strong>Dine maskiner</strong> velger du <strong>Codex på</strong> eller <strong>Claude Code på</strong>, etterfulgt av maskinens navn.",
-        "Les merknaden under feltet: den sier at forespørsler og svar går til OpenAI eller Anthropic under din plan. Lagre."
+        "Les merknaden under feltet: den sier at forespørsler og svar går til OpenAI eller Anthropic under din plan. Lagre. Åpne agentens innstillinger på nytt for å se hvilken datamaskin du valgte. Hvis den ikke er tilgjengelig, velger ikke Nessie en annen automatisk."
       ],
       "wordsIntro": "Når programmet ikke kan svare, sier feltet for agentens modell, maskinens <strong>KI som kjører på denne maskinen</strong> og samtalen hvorfor:",
       "words": [

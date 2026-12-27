@@ -152,12 +152,14 @@ internal class AdminAgentForm(
 
     fun option(key: AdminAgentModelKey): AdminAgentOption? {
         val matches = options.filter { it.key.model == key.model && it.key.provider == key.provider }
+        val saved = agent?.localBinding.orEmpty()
         return when {
             key.host.isNotEmpty() -> matches.firstOrNull {
                 it.key.host == key.host && (key.digest.isEmpty() || it.key.digest == key.digest)
             }
-            key.subscription.isEmpty() -> matches.firstOrNull()
-            else -> matches.firstOrNull { it.key.subscription == key.subscription }
+            key.subscription.isNotEmpty() -> matches.firstOrNull { it.key.subscription == key.subscription }
+            saved.isNotEmpty() && matches.any { it.usesComputer } -> matches.firstOrNull { it.localBinding == saved }
+            else -> matches.firstOrNull()
         }
     }
 
