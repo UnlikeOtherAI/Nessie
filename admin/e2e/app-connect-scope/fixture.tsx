@@ -1,5 +1,4 @@
 import { initializeLocalization } from '../../src/i18n/i18n'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import {
@@ -7,11 +6,11 @@ import {
   type AppConnectionSummaryRecord, type AppDetailRecord, type AppSetupCardPresenter,
   type AppSummaryRecord, type ConnectionField,
 } from '@nessie/schemas'
-import { ApiClientError, ApiClientProvider } from '@nessie/client-core'
+import { ApiClientError } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { requestUrl } from '../support/request-url'
+import { Route, Routes } from 'react-router-dom'
 import { NESSIE_APPS, nessieAppsPage, newAppTools, type FixtureConnector } from './nessie-apps-fixture'
+import { FixtureSession } from './FixtureSession'
 import { mandatoryFixture } from './mandatory-fixture'
 import { MandatoryActionsDialog } from '../../src/components/features/apps/MandatoryActionsDialog'
 
@@ -22,10 +21,8 @@ import { AppConnectTab } from '../../src/components/features/apps/AppConnectTab'
 import { useApp } from '../../src/facades/apps/hooks'
 import type { AppConnectScopeChoice } from '../../src/components/features/apps/app-connect-scope'
 import { ChannelMessageBody } from '../../src/components/features/channels/ChannelMessageBody'
-import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AppConnectDialog } from '../../src/components/features/apps/AppConnectDialog'
 import { AppConnectionsList } from '../../src/components/features/apps/AppConnectionsList'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { IntegrationPage } from '../../src/pages/admin/integrations/IntegrationPage'
 import '../../src/styles.css'
 
@@ -41,18 +38,11 @@ const app: AppSummaryRecord = {
 
 const pendingConnectionId = '44444444-4444-4444-8444-444444444444'
 const OWN_CLIENT_REDIRECT_URI = 'https://api.nessie.works/api/mcp/oauth/callback'
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const mixedAccessApp: AppDetailRecord = {
   nessieApproved: false, madeByNessie: false, nessieApproval: null,
   agentsWithAccess: [], aliases: [], appSource: 'nessie', availableForNewConnections: true, canEditTransport: false,
-  // `authMethod` is the app's, not a connection's — it was on the rows below
-  // until this file was typechecked. `setupSurface` is required and nullable.
   authMethod: 'api_key', canLock: false, capabilities: { tools: [] }, locks: [], lockScopes: [],
   categories: ['development'], connectionCount: 2, connections: [
-    // Exactly `AppConnectionSummaryRecord`: `agentCount`, `appName`,
-    // `authMethod`, `capabilities` and `connectedAt` were all carried here long
-    // after the record stopped having them, so this fixture was proving the
-    // screen's behaviour against rows the API cannot send.
     {
       canDisconnect: true, canReconnect: true, canRefreshCapabilities: true,
       displayName: 'Reviewed channel account', errorMessage: null,
@@ -355,8 +345,9 @@ const apiClient = {
       secretSaved = true
       return { placement: 'personal' }
     }
-    if (path.endsWith('/reconnect') && secretSaved) {
+    if (path.endsWith('/reconnect')) {
       const targetId = path.includes(recoveryConnection.id) ? recoveryConnection.id : '33333333-3333-3333-3333-333333333333'
+      if (!secretSaved) return { connectionId: targetId, status: 'needs_secret' }
       return { connectionId: targetId, status: 'connected', toolCount: 3 }
     }
     // The server's refusal of an address other than the one an existing connection holds.
@@ -441,20 +432,6 @@ Object.assign(window, {
     calls, failConnectCode: null, failPolicyPatchAt: null, policyCalls, refreshFailure: null,
   },
 })
-window.localStorage.setItem('nessie.admin.token', 'app-connect-scope-e2e')
-const nativeFetch = window.fetch.bind(window)
-window.fetch = async (input, init) => {
-  const url = new URL(requestUrl(input), window.location.origin)
-  if (!url.pathname.startsWith('/api/')) return nativeFetch(input, init)
-  if (url.pathname === '/api/auth/me') return Response.json({ data: {
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
-    context: { bootstrapMode: false, organizationId: '77777777-7777-4777-8777-777777777777', projectId: null, teamId: null },
-    session: { issuedAt: '2026-09-09T00:00:00.000Z', sessionId: 'app-connect-scope-e2e' },
-    user: { displayName: 'Fixture owner', email: 'fixture@example.test', id: '88888888-8888-4888-8888-888888888888', roleIds: ['owner'], superAdmin: false },
-  } })
-  return Response.json({ data: [] })
-}
-
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('App connection fixture root is missing.')
 const Fixture = () => {
@@ -462,8 +439,7 @@ const Fixture = () => {
   const [connectorScope, setConnectorScope] = useState<AppConnectScopeChoice>('user')
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
   return (
-  <QueryClientProvider client={queryClient}>
-    <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter><ToastProvider>
+    <FixtureSession client={apiClient}>
       <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)] sm:p-8">
         {['request', 'ordinary', 'offer', 'sign-in', 'builtin'].includes(connectorView ?? '') ? <ChannelMessageBody readOnly
           message={{ id: app.id, threadId: app.id, role: 'assistant',
@@ -514,8 +490,7 @@ const Fixture = () => {
         </section>
         </> : null}
       </main>
-    </ToastProvider></BrowserRouter></ApiClientProvider></AuthSessionProvider>
-  </QueryClientProvider>
+    </FixtureSession>
   )
 }
 await initializeLocalization()

@@ -18,7 +18,9 @@ const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_APP_CONNECT
 const browser = await launchBrowser()
 let page
 try {
-  const context = await browser.newContext({ viewport: { height: 720, width: 1280 } })
+  const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 720, width: 1280 } })
+  // Exercise the blocked popup path without opening any real provider.
+  await context.addInitScript(() => { window.open = () => null })
   page = await context.newPage()
   await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html`)
   await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--layer-modal') === '70')
@@ -118,10 +120,13 @@ try {
   await page.screenshot({ fullPage: true, path: recoveryScreenshotPath })
   await recovery.getByRole('button', { name: 'Reconnect' }).click()
   await page.getByRole('heading', { name: 'Reconnect KiloTalk fixture' }).waitFor()
-  await page.waitForFunction(
-    () => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/reconnect')),
-  )
-  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  const reconnect = page.getByRole('dialog', { name: 'Reconnect KiloTalk fixture' })
+  await reconnect.getByRole('button', { name: 'Add the key', exact: true }).waitFor()
+  assert.deepEqual(await page.evaluate(() => window.__appConnectScopeFixture.calls
+    .filter(call => call.path.endsWith('/reconnect')).map(call => call.path)), [
+    '/api/v1/integrations/app-connections/77777777-7777-4777-8777-777777777777/reconnect',
+  ])
+  await reconnect.getByRole('button', { name: 'Close', exact: true }).click()
   await page.getByRole('heading', { name: 'Reconnect KiloTalk fixture' }).waitFor({ state: 'hidden' })
   await recovery.getByRole('button', { name: 'Refresh capabilities' }).click()
   const refreshStatus = page.getByText('Capabilities updated: 3 available.', { exact: true })
@@ -150,6 +155,8 @@ try {
     && call.body?.scopeType === 'team'
     && call.body?.accountLabel === 'Marketing Workspace'
     && !call.body.scopeId))
+  await page.getByTestId('app-connect-popup-blocked').waitFor()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
   await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html?view=edit-audience&connector=asana&holdAudience=1`)
   const editAudience = page.getByRole('button', { name: 'Edit audience' })
   const saveAudience = page.getByRole('button', { name: 'Save audience' })
