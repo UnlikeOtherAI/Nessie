@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Cancel a calendar removal without keeping the whole series selected",
+  "changes": [
+    "Each time you open Remove for a repeating event or shift on the web, only that date is selected. To remove more dates, choose them again."
+  ]
+}

@@ -190,6 +190,7 @@
         "Nessie merkitsee sen, mikä kannattaa katsoa: joku kahdessa vuorossa samaan aikaan, poissa tai työajan ulkopuolella, liian lyhyt ajomatka, liian vähän lepoa, ajoneuvo varattu kahdesti tai liian vähän ihmisiä. Se varoittaa sinua eikä koskaan pysäytä.",
         "Vuoron suunnittelija saa tiedon, kun joku vuorossa ei pysty tulemaan. Jos vuoro tarvitsee yhä ihmisiä, kuka tahansa tiimissä voi painaa <strong>Ota tämä vuoro</strong>.",
         "Projektille, tiketille tai asiakkaalle suunniteltu näkyy myös sen omalla sivulla kohdassa <strong>Suunniteltu</strong>.",
+        "Kun poistat toistuvan tapahtuman tai työvuoron verkossa, vain kyseinen päivä on valittuna joka kerta. Jos haluat poistaa muitakin päiviä, valitse ne uudelleen.",
         "Päivänäkymässä nuolet siirtävät päivämäärää päivän kerrallaan. Vain kyseisen päivän luonnokset julkaistaan. Jos paikka tallentuu mutta työvuoro ei, pidä tallennettu paikka valittuna ja yritä uudelleen."
       ]
     },

@@ -146,6 +146,9 @@ stays a plain range read. `calendarOccurrences` (`@nessie/schemas`
 across clock changes, for at most 366 days and 370 events. A change or a removal says
 how far it reaches: `scope` is `one`, `following` or `all`. Moving `following`
 or `all` moves each by the same number of days and to the same clock time.
+Each web removal confirmation starts at `one`. Dismissing it discards the choice,
+and the scope stays fixed while a removal is pending. The native apps ask for
+an explicit scope on each removal.
 **A series lives on one calendar** (`leaveSeries`), so a change that reaches all
 of it never reaches a calendar its writer cannot change: what moves to another
 calendar without the rest leaves the series, one alone as a single event and

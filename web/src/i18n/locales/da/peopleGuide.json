@@ -190,6 +190,7 @@
         "Nessie markerer det, der er værd at kigge på: nogen på to vagter samtidig, væk eller uden for deres arbejdstid, en kørsel der er for kort, for lidt hvile, en varebil taget to gange eller for få folk. Den advarer dig og stopper dig aldrig.",
         "Den, der planlagde en vagt, får besked, når nogen på den ikke kan tage den. Hvis en vagt stadig mangler folk, kan alle i teamet trykke på <strong>Tag denne vagt</strong>.",
         "Det, der er planlagt for et projekt, en ticket eller en kunde, står også på dens egen side, under <strong>Planlagt</strong>.",
+        "Når du fjerner en tilbagevendende begivenhed eller vagt på nettet, er kun den aktuelle dato valgt hver gang. Vælg de øvrige datoer igen, hvis du også vil fjerne dem.",
         "I dagsvisningen flytter pilene datoen én dag ad gangen. Kun dagens kladder udgives. Hvis stedet er gemt, men vagten ikke er, så lad det gemte sted være valgt, og prøv igen."
       ]
     },

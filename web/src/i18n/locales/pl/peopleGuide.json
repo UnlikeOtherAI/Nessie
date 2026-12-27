@@ -190,6 +190,7 @@
         "Nessie zaznacza, na co warto spojrzeć: ktoś ma dwie zmiany naraz, jest nieobecny albo poza godzinami pracy, dojazd jest za krótki, jest za mało odpoczynku, bus jest zajęty dwa razy albo ludzi jest za mało. Ostrzega, ale nigdy nie blokuje.",
         "Osoba, która planowała zmianę, dostaje informację, gdy ktoś na niej nie może być. Jeśli zmiana nadal potrzebuje ludzi, każdy w zespole może nacisnąć <strong>Przejmij tę zmianę</strong>.",
         "To, co zaplanowano dla projektu, zadania lub klienta, jest też wymienione na jego własnej stronie, w sekcji <strong>Zaplanowane</strong>.",
+        "Przy każdym usuwaniu cyklicznego wydarzenia lub zmiany w wersji internetowej zaznaczona jest tylko ta data. Aby usunąć też inne terminy, zaznacz je ponownie.",
         "W widoku dnia strzałki przesuwają datę o jeden dzień. Publikowane są tylko szkice na ten dzień. Jeśli zapisano miejsce, ale nie zmianę, pozostaw zapisane miejsce zaznaczone i spróbuj ponownie."
       ]
     },

@@ -3,6 +3,7 @@
 // board and moved by hand, a week copied, and one shift opened in full.
 import assert from 'node:assert/strict'
 import { centre, drag, en, say, until } from './browser.mjs'
+import { checkRemovalScope, openRemoval } from './removal.mjs'
 import { at, call, DAY, dayAfter, MONDAY } from './seed.mjs'
 
 export const shifts = async ({ check, kit, prisma, session, world }) => {
@@ -178,6 +179,8 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
     assert.ok(links.some((href) => href.startsWith(start)), `a way on to ${start}`)
   }
   check('1280 px: a shift says everything it is linked to, and each is a way on')
+  await checkRemovalScope(page, events.install.id)
+  check('1280 px: cancelling a wider removal resets the next confirmation to one shift')
 
   // Changing it: the whole repeat moves, its journeys with it, and the people on it are told.
   const change = page.getByRole('button', { name: en.edit.edit, exact: true })
@@ -199,10 +202,8 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   // Removing asks first, and says who is told.
   await kit.goto(page, `/calendar/events/${events.late.id}`)
   await page.locator('.cal-facts').waitFor()
-  const removeAction = page.getByRole('button', { name: en.edit.remove, exact: true })
-  if (await removeAction.count() === 0) await page.getByRole('button', { name: /more/iu }).last().click()
-  await page.getByRole('button', { name: en.edit.remove, exact: true }).or(page.getByRole('menuitem', { name: en.edit.remove })).first().click()
-  const asking = page.getByRole('alertdialog').or(page.getByRole('dialog', { name: say(en.edit.removeAsk, { title: 'Seal the floor' }) }))
+  const asking = await openRemoval(page)
+  await asking.getByRole('heading', { name: say(en.edit.removeAsk, { title: 'Seal the floor' }) }).waitFor()
   await asking.getByText(en.edit.removeTold).waitFor()
   await asking.getByRole('button', { name: en.edit.remove, exact: true }).click()
   await until('the removal', () => stored(events.late.id), (event) => event === null)
