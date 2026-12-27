@@ -1,12 +1,12 @@
-import { Skeleton } from '../../primitives/Skeleton'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { archiveFolderName } from '@nessie/schemas'
 import { useUnarchive } from '../../../facades/knowledge/file-hooks'
 import { useKnowledgePage } from '../../../facades/knowledge/hooks'
+import { claimError } from '../../../lib/claimed-errors'
 import { useToasts } from '../../../providers/ToastProvider'
 import { Dialog } from '../../shared/Dialog'
+import { QueryState } from '../../shared/QueryState'
 import { ArchiveContents } from './ArchiveContents'
 
 type Props = {
@@ -27,21 +27,22 @@ export const ArchiveContentsDialog = ({
   const { t } = useTranslation('knowledgeContent')
   const { pushToast } = useToasts()
   const page = useKnowledgePage(versionId ? undefined : pageId)
-  const effectiveVersionId = versionId ?? page.data?.latestVersion?.id
+  // Latest and Shared with me rows do not carry a version. A refused lookup
+  // must not leave the dialog loading or let an old version be extracted.
+  const effectiveVersionId = versionId ?? (page.isError ? undefined : page.data?.latestVersion?.id)
   const revision = (versionId ? draftRevision : page.data?.latestVersion?.draftRevision) ?? 0
   const unarchive = useUnarchive()
-  const [error, setError] = useState<string | null>(null)
   const folderTitle = archiveFolderName(title)
+  const error = unarchive.error
   const extract = () => {
-    if (!effectiveVersionId) return
+    if (!effectiveVersionId || unarchive.isPending) return
     unarchive.mutate({ pageId, versionId: effectiveVersionId, draftRevision: revision, spaceId }, {
-    onSuccess: (result) => {
-      pushToast({ title: t('unarchiveDone', { title: result.title }), body: '' })
-      onClose()
-      onExtracted?.(result.folderId)
-    },
-    onError: (cause) => setError(cause instanceof ApiClientError && cause.code === 'ARCHIVE_FOLDER_EXISTS'
-      ? t('unarchiveFolderExists', { title: folderTitle }) : t('unarchiveFailed')),
+      onSuccess: (result) => {
+        pushToast({ title: t('unarchiveDone', { title: result.title }), body: '' })
+        onClose()
+        onExtracted?.(result.folderId)
+      },
+      onError: claimError,
     })
   }
 
@@ -68,9 +69,19 @@ export const ArchiveContentsDialog = ({
       <p className="mb-3 text-sm text-[color:var(--tx2)]">
         {canWrite ? t('archiveStillCompressed') : t('archiveReadOnly')}
       </p>
-      {error ? <p role="alert" className="mb-3 text-sm text-[color:var(--danger)]">{error}</p> : null}
-      {effectiveVersionId ? <ArchiveContents pageId={pageId} versionId={effectiveVersionId} draftRevision={revision} />
-        : <Skeleton label={t('loading')} variant="list" />}
+      {error ? <p role="alert" className="mb-3 text-sm text-[color:var(--danger-text)]">
+        {error instanceof ApiClientError && error.code === 'ARCHIVE_FOLDER_EXISTS'
+          ? t('unarchiveFolderExists', { title: folderTitle }) : t('unarchiveFailed')}
+      </p> : null}
+      <QueryState errorLabel={t('pageLoadError')} loadingLabel={t('loading')} query={{
+        isLoading: !effectiveVersionId && page.isFetching,
+        isError: !effectiveVersionId,
+        refetch: page.refetch,
+      }}>
+        {() => effectiveVersionId
+          ? <ArchiveContents pageId={pageId} versionId={effectiveVersionId} draftRevision={revision} />
+          : null}
+      </QueryState>
     </Dialog>
   )
 }

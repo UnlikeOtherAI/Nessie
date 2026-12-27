@@ -155,7 +155,7 @@
         "<strong>ملفات spreadsheet.</strong> يصبح ملف .xlsx أو .csv أو .tsv مرفوع spreadsheet تستطيع تحريره هنا. راجع <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>ملفات نصية.</strong> افتح ملف Markdown واضغط <strong>تعديل</strong> لتغييره. يُفتح ملف HTML مع شيفرته والصفحة، كما هو موضح تحت <websiteCode>شيفرة الصفحة</websiteCode>.",
         "<strong>نسخة جديدة من ملف.</strong> إذا قمت بتحرير ملف في تطبيق آخر، فاختر <strong>تحميل نسخة جديدة...</strong> من قائمة الملف وحدد الملف المعدل. يبقى رابط الملف وسجل إصداراته معه.",
-        "<strong>الأرشيفات.</strong> يعرض ملف .zip أو أي أرشيف آخر محتوياته بـ<strong>View archive contents</strong>. و<strong>Unarchive</strong> يضعها في مجلد جديد بجانبه. يمكنك الاحتفاظ بملف ZIP للتنزيل لاحقاً. ويبقى الملف الأصلي في مكانه بعد فك الضغط."
+        "<strong>الأرشيفات.</strong> يعرض ملف .zip أو أي أرشيف آخر محتوياته بـ<strong>View archive contents</strong>. و<strong>Unarchive</strong> يضعها في مجلد جديد بجانبه. يمكنك الاحتفاظ بملف ZIP للتنزيل لاحقاً. ويبقى الملف الأصلي في مكانه بعد فك الضغط. إذا تعذّر تحميل الأرشيف، فأعِد المحاولة من مربع الحوار نفسه."
       ]
     },
     "longFile": {

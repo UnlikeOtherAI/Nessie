@@ -155,7 +155,7 @@
         "<strong>Spreadsheet-tiedostot.</strong> Ladattu .xlsx-, .csv- tai .tsv-tiedosto muuttuu spreadsheetiksi, jota voit muokata täällä. Katso <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstitiedostot.</strong> Avaa Markdown-tiedosto ja muuta sitä painamalla <strong>Muokkaa</strong>. HTML-tiedosto avautuu koodinsa ja sivun kanssa, kuten kohdassa <websiteCode>sivun koodi</websiteCode> kuvataan.",
         "<strong>Tiedoston uusi versio.</strong> Jos muokkaat tiedostoa toisessa sovelluksessa, valitse tiedoston valikosta <strong>Lähetä uusi versio…</strong> ja valitse tarkistettu tiedosto. Sen linkki ja versiohistoria pysyvät mukana.",
-        "<strong>Arkistot.</strong> .zip- tai muu arkisto näyttää sisältönsä kohdalla <strong>View archive contents</strong>. <strong>Unarchive</strong> asettaa sisällön uuteen kansioon sen viereen. Voit säilyttää ZIP-tiedoston myöhempää lataamista varten. Alkuperäinen arkisto säilyy paikallaan purkamisen jälkeen."
+        "<strong>Arkistot.</strong> .zip- tai muu arkisto näyttää sisältönsä kohdalla <strong>View archive contents</strong>. <strong>Unarchive</strong> asettaa sisällön uuteen kansioon sen viereen. Voit säilyttää ZIP-tiedoston myöhempää lataamista varten. Alkuperäinen arkisto säilyy paikallaan purkamisen jälkeen. Jos arkisto ei lataudu, yritä uudelleen samassa valintaikkunassa."
       ]
     },
     "longFile": {

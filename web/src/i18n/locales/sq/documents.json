@@ -155,7 +155,7 @@
         "<strong>Skedarët e spreadsheet-eve.</strong> Një skedar .xlsx, .csv ose .tsv i ngarkuar bëhet një spreadsheet që mund ta redaktoni këtu. Shihni <spreadsheets>Spreadsheet-et</spreadsheets>.",
         "<strong>Skedarët e tekstit.</strong> Hapni një skedar Markdown dhe shtypni <strong>Redakto</strong> për ta ndryshuar. Një skedar HTML hapet me kodin e tij dhe faqen, të përshkruara te <websiteCode>kodi i faqes</websiteCode>.",
         "<strong>Një version i ri i një skedari.</strong> Nëse redaktoni një skedar në një aplikacion tjetër, zgjidhni <strong>Ngarko version të ri…</strong> nga menyja e skedarit dhe zgjidhni skedarin e rishikuar. Lidhja dhe historiku i versioneve mbeten me të.",
-        "<strong>Arkivat.</strong> Një .zip ose arkiv tjetër shfaq përmbajtjen e vet me <strong>View archive contents</strong>. <strong>Unarchive</strong> i vendos në një dosje të re pranë tij. Mund ta mbash ZIP-in për ta shkarkuar më vonë. Arkivi origjinal mbetet në vend pas shpaketimit."
+        "<strong>Arkivat.</strong> Një .zip ose arkiv tjetër shfaq përmbajtjen e vet me <strong>View archive contents</strong>. <strong>Unarchive</strong> i vendos në një dosje të re pranë tij. Mund ta mbash ZIP-in për ta shkarkuar më vonë. Arkivi origjinal mbetet në vend pas shpaketimit. Nëse arkivi nuk ngarkohet, provoni përsëri në të njëjtën dritare dialogu."
       ]
     },
     "longFile": {

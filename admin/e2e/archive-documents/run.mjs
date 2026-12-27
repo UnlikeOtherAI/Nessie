@@ -6,6 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { archiveId, extractedFileId, extractedFolderId, folderId, installDocumentFixtures,
   nestedId, spaceId } from '../document-reader/fixtures.mjs'
+import { checkSharedArchive } from './shared-archive.mjs'
 
 const artifacts = resolve(process.env.NESSIE_ARCHIVE_ARTIFACTS_DIR ?? 'e2e/screenshots/archive-documents')
 await mkdir(artifacts, { recursive: true })
@@ -93,6 +94,7 @@ try {
     } finally {
       await context.close()
     }
+    await checkSharedArchive(browser, ADMIN_URL, width)
   }
   const readOnly = await browser.newContext({ hasTouch: true, isMobile: true,
     viewport: { width: 390, height: 900 } })

@@ -155,7 +155,7 @@
         "<strong>spreadsheetファイル。</strong>アップロードした.xlsx、.csv、.tsvファイルは、ここで編集できるspreadsheetになります。<spreadsheets>spreadsheet</spreadsheets>をご覧ください。",
         "<strong>テキストファイル。</strong>Markdownファイルを開き、<strong>編集</strong>を押して変更します。HTMLファイルは、そのコードとページが開きます。詳しくは<websiteCode>ページのコード</websiteCode>で説明しています。",
         "<strong>ファイルの新しいバージョン。</strong>別のアプリでファイルを編集した場合は、ファイルのメニューから<strong>新しいバージョンをアップロード…</strong>を選び、改訂したファイルを指定します。リンクとバージョン履歴はそのまま維持されます。",
-        "<strong>アーカイブ。</strong>.zipなどのアーカイブは、<strong>View archive contents</strong>で中身を表示します。<strong>Unarchive</strong>を押すと、そのアーカイブの横に新しいフォルダーを作成し、中身を入れます。ZIPはそのまま残しておき、後でダウンロードできます。展開した後も元のZIPは残ります。"
+        "<strong>アーカイブ。</strong>.zipなどのアーカイブは、<strong>View archive contents</strong>で中身を表示します。<strong>Unarchive</strong>を押すと、そのアーカイブの横に新しいフォルダーを作成し、中身を入れます。ZIPはそのまま残しておき、後でダウンロードできます。展開した後も元のZIPは残ります。アーカイブを読み込めない場合は、同じダイアログでもう一度お試しください。"
       ]
     },
     "longFile": {

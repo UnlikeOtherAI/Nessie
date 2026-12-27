@@ -155,7 +155,7 @@
         "<strong>File di spreadsheet.</strong> Un file .xlsx, .csv o .tsv caricato diventa uno spreadsheet che puoi modificare qui. Vedi <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>File di testo.</strong> Apri un file Markdown e premi <strong>Modifica</strong> per cambiarlo. Un file HTML si apre con il suo codice e la pagina, descritti in <websiteCode>il codice della pagina</websiteCode>.",
         "<strong>Una nuova versione di un file.</strong> Se modifichi un file in un'altra app, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file revisionato. Il suo collegamento e la cronologia delle versioni restano con esso.",
-        "<strong>Archivi.</strong> Uno .zip o un altro archivio mostra il suo contenuto con <strong>Mostra il contenuto dell’archivio</strong>. <strong>Estrai</strong> li mette in una nuova cartella accanto. Puoi conservare lo ZIP per scaricarlo in seguito. L’archivio originale rimane al suo posto dopo l’estrazione."
+        "<strong>Archivi.</strong> Uno .zip o un altro archivio mostra il suo contenuto con <strong>Mostra il contenuto dell’archivio</strong>. <strong>Estrai</strong> li mette in una nuova cartella accanto. Puoi conservare lo ZIP per scaricarlo in seguito. L’archivio originale rimane al suo posto dopo l’estrazione. Se l’archivio non si carica, riprova nella stessa finestra di dialogo."
       ]
     },
     "longFile": {

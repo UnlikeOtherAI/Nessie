@@ -155,7 +155,7 @@
         "<strong>Spreadsheets.</strong> Un archivo .xlsx, .csv o .tsv subido se convierte en un spreadsheet que puedes editar aquí. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Archivos de texto.</strong> Abre un archivo Markdown y pulsa <strong>Editar</strong> para cambiarlo. Un archivo HTML se abre con su código y la página, descrita en <websiteCode>el código de la página</websiteCode>.",
         "<strong>Una versión nueva de un archivo.</strong> Si editas un archivo en otra aplicación, elige <strong>Subir nueva versión…</strong> en el menú del archivo y selecciona el archivo revisado. Su enlace y su historial de versiones permanecen con él.",
-        "<strong>Archivos comprimidos.</strong> Un .zip u otro archivo comprimido muestra su contenido con <strong>Ver contenido del archivo</strong>. <strong>Descomprimir</strong> lo coloca en una carpeta nueva a su lado. Puedes conservar el ZIP para descargarlo más adelante. El archivo original sigue en su sitio después de descomprimirlo."
+        "<strong>Archivos comprimidos.</strong> Un .zip u otro archivo comprimido muestra su contenido con <strong>Ver contenido del archivo</strong>. <strong>Descomprimir</strong> lo coloca en una carpeta nueva a su lado. Puedes conservar el ZIP para descargarlo más adelante. El archivo original sigue en su sitio después de descomprimirlo. Si el archivo comprimido no se carga, vuelve a intentarlo en el mismo cuadro de diálogo."
       ]
     },
     "longFile": {

@@ -155,7 +155,7 @@
         "<strong>Fitxers de spreadsheet.</strong> Un fitxer .xlsx, .csv o .tsv pujat es converteix en un spreadsheet que pots editar aquí. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Fitxers de text.</strong> Obre un fitxer Markdown i prem <strong>Edita</strong> per canviar-lo. Un fitxer HTML s’obre amb el seu codi i la pàgina, descrits a <websiteCode>el codi de la pàgina</websiteCode>.",
         "<strong>Una versió nova d'un fitxer.</strong> Si edites un fitxer en una altra aplicació, tria <strong>Puja una versió nova…</strong> al menú del fitxer i selecciona el fitxer revisat. L'enllaç i l'historial de versions es conserven.",
-        "<strong>Arxius.</strong> Un .zip o un altre arxiu mostra el seu contingut amb <strong>View archive contents</strong>. <strong>Unarchive</strong> els posa en una carpeta nova al costat. Pots conservar el ZIP per baixar-lo més endavant. El fitxer original es manté al seu lloc després de descomprimir-lo."
+        "<strong>Arxius.</strong> Un .zip o un altre arxiu mostra el seu contingut amb <strong>View archive contents</strong>. <strong>Unarchive</strong> els posa en una carpeta nova al costat. Pots conservar el ZIP per baixar-lo més endavant. El fitxer original es manté al seu lloc després de descomprimir-lo. Si l’arxiu no es carrega, torna-ho a provar al mateix quadre de diàleg."
       ]
     },
     "longFile": {

@@ -155,7 +155,7 @@
         "<strong>Fichiers de spreadsheet.</strong> Un fichier .xlsx, .csv ou .tsv téléversé devient un spreadsheet modifiable ici. Voir <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Fichiers texte.</strong> Ouvrez un fichier Markdown et appuyez sur <strong>Modifier</strong> pour le changer. Un fichier HTML s’ouvre avec son code et la page, décrits sous <websiteCode>le code de la page</websiteCode>.",
         "<strong>Une nouvelle version d’un fichier.</strong> Si vous modifiez un fichier dans une autre application, choisissez <strong>Envoyer une nouvelle version…</strong> dans le menu du fichier et sélectionnez le fichier révisé. Son lien et son historique de versions lui restent associés.",
-        "<strong>Archives.</strong> Un fichier .zip ou une autre archive affiche son contenu avec <strong>Voir le contenu de l’archive</strong>. <strong>Extraire</strong> les place dans un nouveau dossier à côté. Vous pouvez conserver le ZIP pour le télécharger plus tard. L’archive d’origine reste en place après l’extraction."
+        "<strong>Archives.</strong> Un fichier .zip ou une autre archive affiche son contenu avec <strong>Voir le contenu de l’archive</strong>. <strong>Extraire</strong> les place dans un nouveau dossier à côté. Vous pouvez conserver le ZIP pour le télécharger plus tard. L’archive d’origine reste en place après l’extraction. Si l’archive ne se charge pas, réessayez dans la même boîte de dialogue."
       ]
     },
     "longFile": {

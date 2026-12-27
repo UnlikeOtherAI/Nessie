@@ -155,7 +155,7 @@
         "<strong>Datoteke spreadsheetov.</strong> Naložena datoteka .xlsx, .csv ali .tsv postane spreadsheet, ki ga tu lahko urejate. Glejte <spreadsheets>Spreadsheeti</spreadsheets>.",
         "<strong>Besedilne datoteke.</strong> Odprite datoteko Markdown in pritisnite <strong>Uredi</strong>, da jo spremenite. Datoteka HTML se odpre s svojo kodo in stranjo, opisano pod <websiteCode>kodo strani</websiteCode>.",
         "<strong>Nova različica datoteke.</strong> Če datoteko uredite v drugi aplikaciji, v njenem meniju izberite <strong>Naloži novo različico…</strong> in izberite popravljeno datoteko. Njena povezava in zgodovina različic ostaneta z njo.",
-        "<strong>Arhivi.</strong> Datoteka .zip ali drug arhiv pokaže svojo vsebino z <strong>View archive contents</strong>. <strong>Unarchive</strong> jo da v novo mapo ob njem. Datoteko ZIP lahko obdržite za poznejši prenos. Izvirni arhiv po razširitvi ostane na mestu."
+        "<strong>Arhivi.</strong> Datoteka .zip ali drug arhiv pokaže svojo vsebino z <strong>View archive contents</strong>. <strong>Unarchive</strong> jo da v novo mapo ob njem. Datoteko ZIP lahko obdržite za poznejši prenos. Izvirni arhiv po razširitvi ostane na mestu. Če se arhiv ne naloži, poskusite znova v istem pogovornem oknu."
       ]
     },
     "longFile": {

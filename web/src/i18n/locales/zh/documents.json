@@ -155,7 +155,7 @@
         "<strong>Spreadsheet 文件。</strong>上传的 .xlsx、.csv 或 .tsv 文件会变成可在此编辑的 spreadsheet。参阅<spreadsheets>Spreadsheets</spreadsheets>。",
         "<strong>文本文件。</strong>打开 Markdown 文件并按<strong>编辑</strong>即可修改。HTML 文件会以其代码和页面的形式打开，详见<websiteCode>页面代码</websiteCode>。",
         "<strong>文件的新版本。</strong> 如果你在其他应用中编辑文件，请从文件菜单选择 <strong>Upload new version…</strong> 并选择修改后的文件。其链接和版本历史会保留。",
-        "<strong>压缩包。</strong>.zip 或其他压缩包可通过<strong>View archive contents</strong>显示其内容。<strong>Unarchive</strong>会将其内容放入旁边的一个新文件夹中。可以保留 ZIP 文件供日后下载。解压后，原始压缩包仍留在原处。"
+        "<strong>压缩包。</strong>.zip 或其他压缩包可通过<strong>View archive contents</strong>显示其内容。<strong>Unarchive</strong>会将其内容放入旁边的一个新文件夹中。可以保留 ZIP 文件供日后下载。解压后，原始压缩包仍留在原处。如果压缩包加载失败，请在同一对话框中重试。"
       ]
     },
     "longFile": {

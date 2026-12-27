@@ -155,7 +155,7 @@
         "<strong>Berkas spreadsheet.</strong> Berkas .xlsx, .csv, atau .tsv yang diunggah menjadi spreadsheet yang dapat Anda edit di sini. Lihat <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>Berkas teks.</strong> Buka berkas Markdown dan tekan <strong>Edit</strong> untuk mengubahnya. Berkas HTML dibuka dengan kodenya dan halamannya, yang dijelaskan di <websiteCode>kode halaman</websiteCode>.",
         "<strong>Versi baru file.</strong> Jika Anda mengedit file di aplikasi lain, pilih <strong>Unggah versi baru…</strong> dari menu file lalu pilih file yang telah direvisi. Tautan dan riwayat versinya tetap bersamanya.",
-        "<strong>Arsip.</strong> Berkas .zip atau arsip lain menampilkan isinya dengan <strong>View archive contents</strong>. <strong>Unarchive</strong> memasukkannya ke folder baru di sampingnya. Anda dapat menyimpan ZIP untuk diunduh nanti. Arsip asli tetap berada di tempatnya setelah diekstrak."
+        "<strong>Arsip.</strong> Berkas .zip atau arsip lain menampilkan isinya dengan <strong>View archive contents</strong>. <strong>Unarchive</strong> memasukkannya ke folder baru di sampingnya. Anda dapat menyimpan ZIP untuk diunduh nanti. Arsip asli tetap berada di tempatnya setelah diekstrak. Jika arsip gagal dimuat, coba lagi di kotak dialog yang sama."
       ]
     },
     "longFile": {

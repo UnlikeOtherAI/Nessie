@@ -155,7 +155,7 @@
         "<strong>Súbory spreadsheetov.</strong> Nahraný súbor .xlsx, .csv alebo .tsv sa stane spreadsheetom, ktorý tu môžete upravovať. Pozri <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Textové súbory.</strong> Otvorte súbor Markdown a stlačte <strong>Upraviť</strong>, aby ste ho zmenili. Súbor HTML sa otvorí s kódom a stránkou, opísanými v <websiteCode>kóde stránky</websiteCode>.",
         "<strong>Nová verzia súboru.</strong> Ak súbor upravíte v inej aplikácii, z ponuky súboru vyberte <strong>Pridať novú verziu…</strong> a vyberte upravený súbor. Odkaz a história verzií zostanú pri ňom.",
-        "<strong>Archívy.</strong> Súbor .zip alebo iný archív zobrazí svoj obsah pomocou <strong>View archive contents</strong>. <strong>Unarchive</strong> ho vloží do nového priečinka vedľa. ZIP môžete ponechať na neskoršie stiahnutie. Pôvodný archív zostane na mieste aj po rozbalení."
+        "<strong>Archívy.</strong> Súbor .zip alebo iný archív zobrazí svoj obsah pomocou <strong>View archive contents</strong>. <strong>Unarchive</strong> ho vloží do nového priečinka vedľa. ZIP môžete ponechať na neskoršie stiahnutie. Pôvodný archív zostane na mieste aj po rozbalení. Ak sa archív nenačíta, skúste to znova v tom istom dialógovom okne."
       ]
     },
     "longFile": {

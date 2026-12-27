@@ -155,7 +155,7 @@
         "<strong>Spreadsheets.</strong> Um ficheiro .xlsx, .csv ou .tsv carregado torna-se um spreadsheet que pode editar aqui. Veja <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Ficheiros de texto.</strong> Abra um ficheiro Markdown e prima <strong>Editar</strong> para o alterar. Um ficheiro HTML abre com o seu código e a página, descritos em <websiteCode>o código da página</websiteCode>.",
         "<strong>Uma nova versão de um arquivo.</strong> Se você editar um arquivo em outro aplicativo, escolha <strong>Carregar nova versão…</strong> no menu do arquivo e selecione o arquivo revisado. O link e o histórico de versões permanecem com ele.",
-        "<strong>Arquivos.</strong> Um .zip ou outro arquivo mostra o seu conteúdo com <strong>View archive contents</strong>. <strong>Unarchive</strong> coloca-o numa nova pasta ao lado. Você pode guardar o ZIP para baixar depois. O arquivo compactado original permanece no mesmo local após a extração."
+        "<strong>Arquivos.</strong> Um .zip ou outro arquivo mostra o seu conteúdo com <strong>View archive contents</strong>. <strong>Unarchive</strong> coloca-o numa nova pasta ao lado. Você pode guardar o ZIP para baixar depois. O arquivo compactado original permanece no mesmo local após a extração. Se o arquivo não carregar, tente novamente na mesma caixa de diálogo."
       ]
     },
     "longFile": {

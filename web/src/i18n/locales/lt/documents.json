@@ -155,7 +155,7 @@
         "<strong>Spreadsheet failai.</strong> Įkeltas .xlsx, .csv ar .tsv failas tampa spreadsheet, kurį galite redaguoti čia. Žr. <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstiniai failai.</strong> Atidarykite Markdown failą ir paspauskite <strong>Redaguoti</strong>, kad jį pakeistumėte. HTML failas atsidaro su savo kodu ir puslapiu, aprašytais skiltyje <websiteCode>puslapio kodas</websiteCode>.",
         "<strong>Failo nauja versija.</strong> Jei redaguojate failą kitoje programoje, failo meniu pasirinkite <strong>Įkelti naują versiją…</strong> ir pasirinkite pakeistą failą. Jo nuoroda ir versijų istorija lieka kartu.",
-        "<strong>Archyvai.</strong> .zip ar kitas archyvas rodo savo turinį su <strong>View archive contents</strong>. <strong>Unarchive</strong> įdeda juos į naują aplanką šalia jo. ZIP failą galite pasilikti ir atsisiųsti vėliau. Išskleidus turinį, originalus archyvas lieka vietoje."
+        "<strong>Archyvai.</strong> .zip ar kitas archyvas rodo savo turinį su <strong>View archive contents</strong>. <strong>Unarchive</strong> įdeda juos į naują aplanką šalia jo. ZIP failą galite pasilikti ir atsisiųsti vėliau. Išskleidus turinį, originalus archyvas lieka vietoje. Jei archyvo nepavyksta įkelti, bandykite dar kartą tame pačiame dialogo lange."
       ]
     },
     "longFile": {
