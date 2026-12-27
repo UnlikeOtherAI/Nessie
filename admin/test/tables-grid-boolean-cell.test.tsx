@@ -80,8 +80,9 @@ test('single-clicking a Yes/No checkbox toggles without requiring double-click, 
     commit: () => {},
     cancel: () => {},
   }
-  const renderRow = (canEdit: boolean) => h(GridRow, {
+  const renderRow = (canEdit: boolean, canSelect = canEdit) => h(GridRow, {
     canEdit,
+    canSelect,
     checked: false,
     columns: [booleanColumn],
     cursor: null,
@@ -119,6 +120,13 @@ test('single-clicking a Yes/No checkbox toggles without requiring double-click, 
       box.dispatchEvent(new dom.window.MouseEvent('dblclick', { bubbles: true, cancelable: true }))
     })
     assert.equal(doubleClicked.length, 0)
+
+    // During a search the gutter cannot select a row from the previous result.
+    const gutter = dom.window.document.querySelector<HTMLInputElement>('[role="rowheader"] input')!
+    assert.equal(gutter.disabled, false)
+    await act(async () => root.render(renderRow(true, false)))
+    assert.equal(gutter.disabled, true)
+    assert.equal(box.disabled, false)
 
     // Read-only checkbox is disabled and ignores clicks.
     await act(async () => root.render(renderRow(false)))
