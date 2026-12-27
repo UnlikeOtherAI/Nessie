@@ -26,7 +26,8 @@ installed Chromium when Playwright's usual browser path is unavailable.
 
 For list renaming alone, add `--lists-only`. This opens two synthetic lists
 and exercises Escape, Tab, Enter, a failed save and two queued edits while
-moving between the lists. The fixture serves a single-list GET after each
+moving between the lists. The fixture holds the first rename before updating
+the list, so the second edit must wait. It serves a single-list GET after each
 successful change and checks that the read leaves membership intact.
 
 For paired validation captures, add `--validation-only` and set

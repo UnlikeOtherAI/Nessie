@@ -108,8 +108,7 @@ export const walkListRenames = async ({ adminUrl, browser, createCommsFixtures, 
     await input.press(key)
   }
   const writes = (list) => called(fixture, '/contact-lists/' + list.id, 'PATCH').map(call => call.body.name)
-  let release
-  const held = new Promise(resolve => { release = resolve })
+  const held = Promise.withResolvers()
   try {
     await page.goto(`${adminUrl}/comms/customers?view=people&list=${guests.id}`, { waitUntil: 'domcontentloaded' })
     await rename('Workshop guests', 'Discard this name', 'Escape')
@@ -130,10 +129,7 @@ export const walkListRenames = async ({ adminUrl, browser, createCommsFixtures, 
 
     // Edit twice without waiting for the first save. The second edit stays with
     // the staff list even if the first returns while the guests are on screen.
-    await page.route('**/api/v1/comms/contact-lists/' + staff.id, async route => {
-      if (route.request().method() === 'PATCH') await held
-      await route.fallback()
-    })
+    fixture.holdRename(held.promise)
     const saving = page.waitForRequest(request =>
       request.method() === 'PATCH' && request.url().endsWith('/contact-lists/' + staff.id))
     await rename('Workshop staff', 'Team leads', 'Enter')
@@ -142,7 +138,8 @@ export const walkListRenames = async ({ adminUrl, browser, createCommsFixtures, 
     await title('Workshop leads').waitFor()
     await nav.getByRole('link', { name: /Workshop guests/ }).click()
     await title('Workshop guests').waitFor()
-    release()
+    assert(writes(staff).length === 1 && staff.name === 'Workshop staff', 'The second edit bypassed the pending save')
+    held.resolve()
     await nav.getByRole('link', { name: /Workshop leads/ }).waitFor()
     await title('Workshop guests').waitFor()
     assert(writes(guests).length === 1 && writes(guests)[0] === 'Guest list', 'An edit targeted the wrong list')
@@ -152,7 +149,7 @@ export const walkListRenames = async ({ adminUrl, browser, createCommsFixtures, 
       'Refreshing a list changed membership')
     await shot(page, shots, 'list-rename-switched')
   } finally {
-    release()
+    held.resolve()
     await context.close()
   }
 }
