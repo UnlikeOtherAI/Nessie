@@ -154,7 +154,7 @@
       "For at opgive nummeret, tryk på <strong>Frigiv nummer</strong>. Fremtidige opkald og beskeder stopper, og du kan muligvis ikke få det samme nummer tilbage."
     ],
     "after": [
-      "<strong>Redigér nummer</strong> under <strong>Nummerdetaljer</strong> ændrer dets navn og beskrivelse. Ændringer gemmes af sig selv."
+      "<strong>Redigér nummer</strong> under <strong>Nummerdetaljer</strong> ændrer dets navn og beskrivelse. Ændringer gemmes af sig selv. Hvis en anden gemmer først, skal du gennemgå de nyeste oplysninger, før du redigerer igen."
     ]
   },
   "good": {

@@ -154,7 +154,7 @@
       "To give the number up, press <strong>Release number</strong>. Future calls and messages stop, and you may not be able to get the same number back."
     ],
     "after": [
-      "<strong>Edit number</strong> under <strong>Number details</strong> changes its name and description. Changes save by themselves."
+      "<strong>Edit number</strong> under <strong>Number details</strong> changes its name and description. Changes save by themselves. If someone else saves first, check the latest details before editing again."
     ]
   },
   "good": {

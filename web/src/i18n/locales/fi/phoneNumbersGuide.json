@@ -154,7 +154,7 @@
       "Jos haluat luovuttaa numeron, paina <strong>Vapauta numero</strong>. Tulevat puhelut ja viestit loppuvat, etkä ehkä saa samaa numeroa takaisin."
     ],
     "after": [
-      "<strong>Muokkaa numeroa</strong> kohdassa <strong>Numeron tiedot</strong> muuttaa sen nimeä ja kuvausta. Muutokset tallentuvat itsestään."
+      "<strong>Muokkaa numeroa</strong> kohdassa <strong>Numeron tiedot</strong> muuttaa sen nimeä ja kuvausta. Muutokset tallentuvat itsestään. Jos joku muu tallentaa ensin, tarkista uusimmat tiedot ennen kuin muokkaat niitä uudelleen."
     ]
   },
   "good": {

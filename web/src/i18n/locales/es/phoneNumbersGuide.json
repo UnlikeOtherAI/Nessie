@@ -154,7 +154,7 @@
       "Para dejar el número, pulsa <strong>Liberar número</strong>. Las futuras llamadas y mensajes se detienen, y es posible que no puedas recuperar el mismo número."
     ],
     "after": [
-      "<strong>Editar número</strong>, en <strong>Detalles del número</strong>, cambia su nombre y su descripción. Los cambios se guardan solos."
+      "<strong>Editar número</strong>, en <strong>Detalles del número</strong>, cambia su nombre y su descripción. Los cambios se guardan solos. Si otra persona guarda los cambios antes, revisa los datos más recientes antes de volver a editarlos."
     ]
   },
   "good": {

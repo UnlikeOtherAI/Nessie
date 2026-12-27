@@ -154,7 +154,7 @@
       "Norėdami atsisakyti numerio, paspauskite <strong>Atsisakyti numerio</strong>. Būsimi skambučiai ir žinutės nutrūksta, o tą patį numerį gali nepavykti atgauti."
     ],
     "after": [
-      "<strong>Redaguoti numerį</strong>, esantis skiltyje <strong>Numerio duomenys</strong>, keičia jo pavadinimą ir aprašymą. Pakeitimai išsaugomi patys."
+      "<strong>Redaguoti numerį</strong>, esantis skiltyje <strong>Numerio duomenys</strong>, keičia jo pavadinimą ir aprašymą. Pakeitimai išsaugomi patys. Jei kas nors kitas pakeitimus išsaugo pirmiau, prieš vėl redaguodami patikrinkite naujausius duomenis."
     ]
   },
   "good": {

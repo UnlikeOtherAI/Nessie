@@ -154,7 +154,7 @@
       "Aby zrezygnować z numeru, naciśnij <strong>Zwolnij numer</strong>. Przyszłe połączenia i wiadomości ustaną, a tego samego numeru możesz nie odzyskać."
     ],
     "after": [
-      "<strong>Edytuj numer</strong> w sekcji <strong>Szczegóły numeru</strong> zmienia jego nazwę i opis. Zmiany zapisują się automatycznie."
+      "<strong>Edytuj numer</strong> w sekcji <strong>Szczegóły numeru</strong> zmienia jego nazwę i opis. Zmiany zapisują się automatycznie. Jeśli ktoś inny zapisze zmiany wcześniej, sprawdź aktualne dane przed ponowną edycją."
     ]
   },
   "good": {

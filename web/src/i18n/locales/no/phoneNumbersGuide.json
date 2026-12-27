@@ -154,7 +154,7 @@
       "For å gi fra deg nummeret, trykk på <strong>Frigi nummer</strong>. Fremtidige samtaler og meldinger stopper, og du kan kanskje ikke få det samme nummeret tilbake."
     ],
     "after": [
-      "<strong>Rediger nummer</strong> under <strong>Nummerdetaljer</strong> endrer navnet og beskrivelsen. Endringer lagres av seg selv."
+      "<strong>Rediger nummer</strong> under <strong>Nummerdetaljer</strong> endrer navnet og beskrivelsen. Endringer lagres av seg selv. Hvis noen andre lagrer først, bør du sjekke de nyeste opplysningene før du redigerer igjen."
     ]
   },
   "good": {

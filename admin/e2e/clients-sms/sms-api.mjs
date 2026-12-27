@@ -8,7 +8,7 @@ import { createState, makeApplication, makeNumber } from './seed.mjs'
 
 const error = (message, status = 400, code) => Object.assign(new Error(message), { status, ...(code ? { code } : {}) })
 const requireRevision = (row, body) => {
-  if (row.revision !== body.revision) throw error('This record changed. Refresh before saving again.', 409)
+  if (row.revision !== body.revision) throw error('This record changed. Refresh before saving again.', 409, 'REVISION_CHANGED')
 }
 const missing = (requirement, application, business) => {
   // Internal keys are answered by the server; the registration authority needs the registered country.

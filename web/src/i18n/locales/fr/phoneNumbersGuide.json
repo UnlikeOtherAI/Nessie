@@ -154,7 +154,7 @@
       "Pour rendre le numéro, cliquez sur <strong>Restituer le numéro</strong>. Les appels et messages à venir s’arrêtent, et vous ne pourrez peut-être pas récupérer le même numéro."
     ],
     "after": [
-      "<strong>Modifier le numéro</strong> sous <strong>Détails du numéro</strong> change son nom et sa description. Les modifications s’enregistrent seules."
+      "<strong>Modifier le numéro</strong> sous <strong>Détails du numéro</strong> change son nom et sa description. Les modifications s’enregistrent seules. Si quelqu’un d’autre enregistre ses modifications avant vous, vérifiez les dernières informations avant de les modifier à nouveau."
     ]
   },
   "good": {

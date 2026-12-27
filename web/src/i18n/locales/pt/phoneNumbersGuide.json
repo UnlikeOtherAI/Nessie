@@ -154,7 +154,7 @@
       "Para desistir do número, carregue em <strong>Libertar número</strong>. As chamadas e mensagens futuras param, e pode não conseguir recuperar o mesmo número."
     ],
     "after": [
-      "<strong>Editar número</strong>, em <strong>Detalhes do número</strong>, altera o seu nome e descrição. As alterações são guardadas automaticamente."
+      "<strong>Editar número</strong>, em <strong>Detalhes do número</strong>, altera o seu nome e descrição. As alterações são guardadas automaticamente. Se outra pessoa guardar as alterações primeiro, verifique os dados mais recentes antes de os editar novamente."
     ]
   },
   "good": {

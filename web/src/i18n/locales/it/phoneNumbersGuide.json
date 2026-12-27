@@ -154,7 +154,7 @@
       "Per rinunciare al numero, premi <strong>Rilascia numero</strong>. Le chiamate e i messaggi futuri si fermano, e potrebbe non essere possibile riottenere lo stesso numero."
     ],
     "after": [
-      "<strong>Modifica numero</strong> sotto <strong>Dettagli del numero</strong> cambia il suo nome e la sua descrizione. Le modifiche si salvano da sole."
+      "<strong>Modifica numero</strong> sotto <strong>Dettagli del numero</strong> cambia il suo nome e la sua descrizione. Le modifiche si salvano da sole. Se qualcun altro salva prima di te, controlla i dati aggiornati prima di modificarli di nuovo."
     ]
   },
   "good": {

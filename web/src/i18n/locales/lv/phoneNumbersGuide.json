@@ -154,7 +154,7 @@
       "Lai atteiktos no numura, nospiediet <strong>Atbrīvot numuru</strong>. Nākotnes zvani un ziņas apstājas, un iespējams, ka to pašu numuru vairs nevarēs atgūt."
     ],
     "after": [
-      "<strong>Rediģēt numuru</strong> sadaļā <strong>Numura informācija</strong> maina tā nosaukumu un aprakstu. Izmaiņas saglabājas automātiski."
+      "<strong>Rediģēt numuru</strong> sadaļā <strong>Numura informācija</strong> maina tā nosaukumu un aprakstu. Izmaiņas saglabājas automātiski. Ja kāds cits saglabā izmaiņas pirmais, pirms atkārtotas rediģēšanas pārbaudiet jaunāko informāciju."
     ]
   },
   "good": {
