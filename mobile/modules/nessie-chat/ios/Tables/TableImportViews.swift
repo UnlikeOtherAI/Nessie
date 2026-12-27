@@ -20,7 +20,9 @@ struct TableImportSteps: View {
         NessieSpinner(tablesText("transfer.import.progress.gettingReady"))
       }
       switch model.stage {
-      case .closed: EmptyView()
+      case .readFailed(let link, let sentence):
+        NessieErrorState(sentence, layout: .inline, retry: { Task { await model.resume(client, link: link) } })
+          .nessiePageMargin()
       case .source: source
       case .documents: documents
       case .reading: NessieSpinner(tablesText("transfer.import.source.reading"))

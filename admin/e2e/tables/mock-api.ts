@@ -99,7 +99,9 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       detailsRead += 1
       if (switches.recover === 'table' && detailsRead === 1) return refuse(500, 'internal_error')
     }
-    if (method !== 'GET' && path.startsWith('/api/v1/tables')) mutations.push(`${method} ${path}`)
+    if (method !== 'GET' && (path.startsWith('/api/v1/tables') || path === '/api/v1/knowledge/uploads')) {
+      mutations.push(`${method} ${path}`)
+    }
     if (method === 'POST' && path === `/api/v1/tables/${TABLE_ID.venues}/query`
       && (switches.recover === 'table' || switches.recover === 'row')) {
       rowQueries.push(body)

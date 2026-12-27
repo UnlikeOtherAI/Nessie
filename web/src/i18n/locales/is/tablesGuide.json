@@ -37,7 +37,7 @@
         "Þú getur farið af síðunni á meðan innflutningurinn stendur yfir. Ef þú missir aðgang að teyminu stöðvast innflutningurinn. Raðir sem þegar hafa verið fluttar inn verða áfram í töflunni."
       ],
       "after": [
-        "Þegar innflutningi lýkur skaltu athuga hversu margar línur voru fluttar inn eða sniðgengnar og velja síðan <strong>Open table</strong>."
+        "Þegar innflutningi lýkur skaltu athuga hversu margar línur voru fluttar inn eða sniðgengnar og velja síðan <strong>Opna töflu</strong>. Ef ekki tekst að hlaða áfangatöflunni eða stöðu innflutnings skaltu reyna aftur. Það ræsir ekki annan innflutning."
       ]
     },
     "retryImport": {

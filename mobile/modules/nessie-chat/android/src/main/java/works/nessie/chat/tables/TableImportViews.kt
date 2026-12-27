@@ -86,7 +86,12 @@ private fun TableImportSteps(
     model.problem?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
     if (model.gettingReady) NessieSpinner(label = session.tables("transfer.import.progress.gettingReady"))
     when (val stage = model.stage) {
-        TableImportStage.Closed -> Unit
+        is TableImportStage.ReadFailed -> NessiePageMargin {
+            NessieErrorState(
+                stage.sentence, layout = NessieStateLayout.Inline,
+                onRetry = { scope.launch { model.resume(stage.link) } },
+            )
+        }
         TableImportStage.Source -> TableStack {
             NessieText(session.tables("transfer.import.source.title"), role = NessieTextRole.Heading)
             NessieButton(

@@ -37,7 +37,7 @@
         "Med uvozom lahko zapustite stran. Če izgubite dostop do ekipe, se uvoz ustavi. Že uvožene vrstice ostanejo v tabeli."
       ],
       "after": [
-        "Ko je uvoz končan, preverite, koliko vrstic je bilo uvoženih ali preskočenih, nato izberite <strong>Odpri tabelo</strong>."
+        "Ko je uvoz končan, preverite, koliko vrstic je bilo uvoženih ali preskočenih, nato izberite <strong>Odpri tabelo</strong>. Če se ciljna tabela ali napredek uvoza ne naloži, poskusite znova. S tem ne boste začeli novega uvoza."
       ]
     },
     "retryImport": {

@@ -10,8 +10,15 @@ struct TableImportProgress: View {
 
   /// The table the rows went into, read for its name and columns.
   @State private var table: TableDetail?
+  @State private var tableProblem: String?
+  @State private var attempt = 0
   @State private var showSkipped = false
   @State private var sharing: CompanionFile?
+
+  private struct TableRead: Equatable {
+    let id: String?
+    let attempt: Int
+  }
 
   /// How many skipped rows the sheet lists; the download has every one the server kept.
   private static let listed = 100
@@ -26,7 +33,7 @@ struct TableImportProgress: View {
     }
     .nessiePageMargin()
     .task(id: imported?.id) { await model.follow(client) }
-    .task(id: imported?.tableId) { await readTable() }
+    .task(id: TableRead(id: imported?.tableId, attempt: attempt)) { await readTable() }
     .sheet(item: $sharing, onDismiss: nil) { file in
       CompanionShareSheet(url: file.url).onDisappear { file.remove() }
     }
@@ -52,9 +59,15 @@ struct TableImportProgress: View {
       }
     } else {
       Text(tablesText("transfer.import.done.title")).nessieText(.heading, .ink)
-      Text(tablesCount("transfer.import.done.imported", inserted, [
-        "formatted": tableCount(inserted), "name": table?.table.name ?? ""
-      ])).nessieText(.body, .ink)
+      if let tableProblem {
+        NessieErrorState(tableProblem, layout: .inline, retry: { attempt += 1 })
+      } else if let table, table.table.id == imported.tableId {
+        Text(tablesCount("transfer.import.done.imported", inserted, [
+          "formatted": tableCount(inserted), "name": table.table.name
+        ])).nessieText(.body, .ink)
+      } else {
+        NessieSpinner()
+      }
       if imported.rowsSkipped > 0 { skippedRows(imported) }
       openButton(imported)
     }
@@ -137,10 +150,13 @@ struct TableImportProgress: View {
 
   private func readTable() async {
     guard let id = imported?.tableId else { return }
+    tableProblem = nil
+    table = nil
     do {
-      table = try await client.detail(id)
+      let detail = try await client.detail(id)
+      if !Task.isCancelled { table = detail }
     } catch {
-      model.problem = tablesRefusalMessage(tablesRefusalRead(of: error))
+      if !Task.isCancelled { tableProblem = tablesRefusalMessage(tablesRefusalRead(of: error)) }
     }
   }
 }

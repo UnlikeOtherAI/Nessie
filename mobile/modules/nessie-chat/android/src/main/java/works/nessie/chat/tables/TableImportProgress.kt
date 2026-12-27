@@ -18,14 +18,17 @@ internal fun TableImportProgress(
 ) {
     /** The table the rows went into, read for its name and columns. */
     var table by remember(imported.tableId) { mutableStateOf<TableDetail?>(null) }
+    var tableProblem by remember(imported.tableId) { mutableStateOf<String?>(null) }
+    var attempt by remember(imported.tableId) { mutableIntStateOf(0) }
     LaunchedEffect(imported.id) { model.follow() }
-    LaunchedEffect(imported.tableId) {
+    LaunchedEffect(imported.tableId, attempt) {
+        tableProblem = null
         try {
             table = session.tableDetail(imported.tableId)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            model.problem = session.tablesFailure(error)
+            tableProblem = session.tablesFailure(error)
         }
     }
 
@@ -72,12 +75,20 @@ internal fun TableImportProgress(
             }
             else -> {
                 NessieText(session.tables("transfer.import.done.title"), role = NessieTextRole.Heading)
-                NessieText(
-                    session.tablesCount(
-                        "transfer.import.done.imported", inserted,
-                        "formatted" to session.tableCount(inserted), "name" to table?.table?.name.orEmpty(),
-                    ),
-                )
+                val failure = tableProblem
+                val detail = table
+                when {
+                    failure != null -> NessieErrorState(
+                        failure, layout = NessieStateLayout.Inline, onRetry = { attempt++ },
+                    )
+                    detail != null -> NessieText(
+                        session.tablesCount(
+                            "transfer.import.done.imported", inserted,
+                            "formatted" to session.tableCount(inserted), "name" to detail.table.name,
+                        ),
+                    )
+                    else -> NessieSpinner()
+                }
                 if (imported.rowsSkipped > 0) TableImportSkipped(session, model, imported, table)
                 openButton()
             }

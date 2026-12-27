@@ -39,8 +39,8 @@ internal sealed class TableImportStage {
     data class Review(val proposal: TableImportProposal) : TableImportStage()
     data class Progress(val imported: TableImport) : TableImportStage()
 
-    /** The table the address names could not be read: the sentence stands alone. */
-    object Closed : TableImportStage()
+    /** Keep the original address so Retry reads the same destination or import. */
+    data class ReadFailed(val link: TableImportLink, val sentence: String) : TableImportStage()
 }
 
 internal class TableImportModel(private val session: PageSession) {
@@ -93,6 +93,8 @@ internal class TableImportModel(private val session: PageSession) {
 
     /** Takes the import up where an address says: its table, its file and sheet, or one already started. */
     suspend fun resume(link: TableImportLink) {
+        if (stage == TableImportStage.Reading) return
+        problem = null
         try {
             link.importId?.let {
                 stage = TableImportStage.Reading
@@ -109,8 +111,7 @@ internal class TableImportModel(private val session: PageSession) {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            stage = TableImportStage.Closed
-            problem = session.tablesFailure(error)
+            stage = TableImportStage.ReadFailed(link, session.tablesFailure(error))
             return
         }
         sheet = link.sheet

@@ -37,7 +37,7 @@
         "Du kan lämna sidan medan importen pågår. Om du förlorar åtkomsten till teamet stoppas importen. Rader som redan har importerats finns kvar i tabellen."
       ],
       "after": [
-        "När importen är klar kontrollerar du hur många rader som importerades eller hoppades över och väljer sedan <strong>Öppna tabell</strong>."
+        "När importen är klar kontrollerar du hur många rader som importerades eller hoppades över och väljer sedan <strong>Öppna tabell</strong>. Om måltabellen eller importens förlopp inte läses in kan du försöka igen. Det startar ingen ny import."
       ]
     },
     "retryImport": {

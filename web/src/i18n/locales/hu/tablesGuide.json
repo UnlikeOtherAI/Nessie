@@ -37,7 +37,7 @@
         "Az importálás közben elhagyhatja az oldalt. Ha elveszíti a csapathoz való hozzáférését, az importálás leáll. A már importált sorok a táblázatban maradnak."
       ],
       "after": [
-        "Amikor az importálás befejeződik, ellenőrizd, hány sort importált vagy hagyott ki, majd válaszd a <strong>Táblázat megnyitása</strong> lehetőséget."
+        "Amikor az importálás befejeződik, ellenőrizd, hány sort importált vagy hagyott ki, majd válaszd a <strong>Táblázat megnyitása</strong> lehetőséget. Ha nem töltődik be a céltáblázat vagy az importálás állapota, próbáld újra. Ezzel nem indítasz újabb importálást."
       ]
     },
     "retryImport": {

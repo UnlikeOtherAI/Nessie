@@ -4,7 +4,7 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { useTable, useTableImport } from '../api'
 import { useTablesPaths } from '../paths'
 import { formatCount } from '../present'
-import { tableRefusalMessage } from '../refusals'
+import { TablesReadFailed } from '../TablesReadFailed'
 import { importFailureSentence } from './import-failure'
 import { ImportSkippedRows } from './ImportSkippedRows'
 
@@ -23,12 +23,9 @@ export const ImportProgressStep = ({ importId, maxRows }: { importId: string; ma
   const progress = useTableImport(importId)
   const imported = progress.data
   const table = useTable(imported?.tableId)
-  if (progress.isError) {
-    return <p className="text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(progress.error)}</p>
-  }
+  if (progress.isError) return <TablesReadFailed query={progress} />
   if (!imported) return <Skeleton variant="list" />
   const inserted = Math.max(0, imported.rowsDone - imported.rowsSkipped)
-  const name = table.data?.table.name ?? ''
   const openTable = inserted > 0 || imported.state === 'done' ? (
     <div>
       <button className="admin-button admin-button-primary" type="button"
@@ -65,7 +62,8 @@ export const ImportProgressStep = ({ importId, maxRows }: { importId: string; ma
     return (
       <section className="grid gap-3 sm:max-w-xl" data-testid="import-failed">
         <p className="text-sm text-[color:var(--danger-text)]" role="alert">
-          {importFailureSentence(imported.failure?.code ?? null, imported.failure?.count, maxRows)}
+          {importFailureSentence(imported.failure?.code ?? null, imported.failure?.count,
+            table.data?.limits.maxRows ?? maxRows)}
         </p>
         {inserted > 0 ? (
           <p className="text-sm text-[color:var(--tx2)]">
@@ -80,10 +78,12 @@ export const ImportProgressStep = ({ importId, maxRows }: { importId: string; ma
   return (
     <section aria-labelledby="table-import-done" className="grid gap-3" data-testid="import-done">
       <h2 className="text-lg font-semibold text-[color:var(--tx)]" id="table-import-done">{t('import.done.title')}</h2>
-      <p className="text-sm text-[color:var(--tx2)]">
-        <Trans components={{ strong }} count={inserted} i18nKey="import.done.imported" ns="tablesTransfer"
-          values={{ formatted: formatCount(inserted), name }} />
-      </p>
+      {table.isError ? <TablesReadFailed query={table} /> : table.data ? (
+        <p className="text-sm text-[color:var(--tx2)]">
+          <Trans components={{ strong }} count={inserted} i18nKey="import.done.imported" ns="tablesTransfer"
+            values={{ formatted: formatCount(inserted), name: table.data.table.name }} />
+        </p>
+      ) : <Skeleton variant="list" />}
       {imported.rowsSkipped > 0 ? (
         <>
           <p className="text-sm text-[color:var(--tx2)]">

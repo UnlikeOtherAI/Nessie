@@ -42,8 +42,8 @@ final class TableImportModel: ObservableObject {
     case sheets([String])
     case review(TableImportProposal)
     case progress(TableImport?)
-    /// The table the address names could not be read: the sentence stands alone.
-    case closed
+    /// Keep the original address so Retry reads the same destination or import.
+    case readFailed(TableImportLink, String)
   }
 
   @Published var stage: Stage = .source
@@ -85,13 +85,14 @@ final class TableImportModel: ObservableObject {
 
   /// Takes the import up where an address says: its table, its file and sheet, or one already started.
   func resume(_ client: TablesClient, link: TableImportLink) async {
+    guard stage != .reading else { return }
+    problem = nil
     if let importID = link.importID {
       stage = .reading
       do {
         stage = .progress(try await client.importProgress(importID))
       } catch {
-        stage = .closed
-        problem = tablesRefusalMessage(tablesRefusalRead(of: error))
+        stage = .readFailed(link, tablesRefusalMessage(tablesRefusalRead(of: error)))
       }
       return
     }
@@ -102,8 +103,7 @@ final class TableImportModel: ObservableObject {
         into = detail
         maxRows = detail.limits.maxRows
       } catch {
-        stage = .closed
-        problem = tablesRefusalMessage(tablesRefusalRead(of: error))
+        stage = .readFailed(link, tablesRefusalMessage(tablesRefusalRead(of: error)))
         return
       }
       stage = .source
