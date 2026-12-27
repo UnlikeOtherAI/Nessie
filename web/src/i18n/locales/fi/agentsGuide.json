@@ -424,7 +424,7 @@
       "Researcher aloittaa verkkohaulla ja sivujen lukemisella. Jos haluat antaa sille selaimen tai syvähaun käytön, myönnä ne sen sivulla kohdassa <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong>.",
       "Agentti ei koskaan lainaa omia käyttöoikeuksiaan. Jokainen aliagentti toimii omilla asetuksillaan ja sen henkilön käyttöoikeuksilla, joka pyysi työtä.",
       "Kaavio näyttää, kuka antaa työtä kenelle. Sen alla agentin omat aliagentit ovat ensimmäisinä, kukin tehtävänsä ja tasonsa kanssa.",
-      "Yhtä työtä varten agentti voi myös käynnistää tilapäisen apurin. Apurit näkyvät kohdassa <strong>Tarkemmat</strong> → <strong>Toiminta</strong> → <strong>Käynnistämänsä apurit</strong>, eivätkä ne koskaan tallennu tiimiin.",
+      "Yhtä työtä varten agentti voi myös käynnistää tilapäisen apurin. Apurit näkyvät kohdassa <strong>Tarkemmat</strong> → <strong>Toiminta</strong> → <strong>Käynnistämänsä apurit</strong>, eivätkä ne koskaan tallennu tiimiin. Jos avustajien luettelo ei lataudu, valitse <strong>Yritä uudelleen</strong>.",
       "Kun työ on käynnissä, valitse se kohdasta <strong>Näytä</strong> nähdäksesi sen haarat; <strong>Pysäytä työ</strong> pysäyttää sen. Odota, että toiminto päättyy, ennen kuin valitset samalle työlle toisen toiminnon. Jos toiminto epäonnistuu, virhe näkyy kortissa."
     ],
     "figureAlt": "Agentin Aliagentit-välilehti: kaavio, jossa agentti on ylhäällä ja sen alla aliagentit, joille se antaa työtä",

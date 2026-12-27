@@ -424,7 +424,7 @@
       "Der Researcher beginnt mit Websuche und Seitenlesen. Damit er einen Browser oder Tiefenrecherche nutzen kann, erteilen Sie ihm diese auf der Seite <strong>Erweitert</strong> → <strong>Zugriff</strong>.",
       "Ein Agent gibt nie seinen eigenen Zugriff weiter. Jeder Unteragent arbeitet mit seiner eigenen Einrichtung und dem Zugriff der Person, die die Anfrage gestellt hat.",
       "Das Diagramm zeigt, wer wem Arbeit übergibt. Darunter stehen zuerst die eigenen Unteragenten des Agenten, jeweils mit ihrer Aufgabe und ihrer Stufe.",
-      "Für eine einzelne Aufgabe kann ein Agent auch einen temporären Helfer starten. Helfer erscheinen unter <strong>Erweitert</strong> → <strong>Aktivität</strong> → <strong>Helfer, die er gestartet hat</strong> und werden nie im Team gespeichert.",
+      "Für eine einzelne Aufgabe kann ein Agent auch einen temporären Helfer starten. Helfer erscheinen unter <strong>Erweitert</strong> → <strong>Aktivität</strong> → <strong>Helfer, die er gestartet hat</strong> und werden nie im Team gespeichert. Wenn die Liste der Helfer nicht geladen wird, wählen Sie <strong>Erneut versuchen</strong>.",
       "Läuft eine Aufgabe, wählen Sie sie unter <strong>Anzeigen</strong>, um ihre Zweige zu sehen; <strong>Auftrag stoppen</strong> beendet sie. Warten Sie, bis die Aktion abgeschlossen ist, bevor Sie für denselben Auftrag eine weitere auswählen. Bei einem Fehler sehen Sie ihn auf der Karte."
     ],
     "figureAlt": "Reiter Unteragenten eines Agenten: ein Diagramm mit dem Agenten oben und den Unteragenten, denen er Arbeit übergibt, darunter",

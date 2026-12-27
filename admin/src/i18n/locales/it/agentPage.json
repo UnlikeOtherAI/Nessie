@@ -77,6 +77,8 @@
     "conversations": "Conversazioni",
     "failedRuns": "Attività non riuscite",
     "helpersStarted": "Assistenti avviati",
+    "helpersUnavailable": "Impossibile caricare gli assistenti avviati da questo agente.",
+    "loadingHelpers": "Caricamento degli assistenti…",
     "loadingMessages": "Caricamento messaggi…",
     "loadingMessagesLabel": "Caricamento messaggi",
     "messageDetails": "Dettagli del messaggio (tecnici)",

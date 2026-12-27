@@ -424,7 +424,7 @@
       "Researcher memulai dengan pencarian web dan pembacaan halaman. Untuk memberinya akses browser atau riset mendalam, berikan di halaman <strong>Lanjutan</strong> → <strong>Akses</strong> miliknya.",
       "Agen tidak pernah meminjamkan aksesnya sendiri. Setiap sub-agen bekerja dengan pengaturannya sendiri dan akses dari orang yang memintanya.",
       "Diagram menunjukkan siapa memberi pekerjaan kepada siapa. Di bawahnya, sub-agen milik agen tampil lebih dulu, masing-masing dengan tugas dan tingkatnya.",
-      "Untuk satu pekerjaan, agen juga dapat memulai pembantu sementara. Pembantu muncul di <strong>Lanjutan</strong> → <strong>Aktivitas</strong> → <strong>Pembantu yang dimulainya</strong> dan tidak pernah disimpan ke tim.",
+      "Untuk satu pekerjaan, agen juga dapat memulai pembantu sementara. Pembantu muncul di <strong>Lanjutan</strong> → <strong>Aktivitas</strong> → <strong>Pembantu yang dimulainya</strong> dan tidak pernah disimpan ke tim. Jika daftar asisten tidak dimuat, pilih <strong>Coba lagi</strong>.",
       "Saat pekerjaan berjalan, pilih pekerjaannya di <strong>Tampilkan</strong> untuk melihat cabangnya; <strong>Hentikan pekerjaan</strong> menghentikannya. Tunggu hingga tindakan selesai sebelum memilih tindakan lain untuk pekerjaan yang sama. Jika tindakan gagal, kartu akan menampilkan kesalahan."
     ],
     "figureAlt": "Tab Sub-agen sebuah agen: diagram dengan agen di atas dan sub-agen yang diberinya pekerjaan di bawah",

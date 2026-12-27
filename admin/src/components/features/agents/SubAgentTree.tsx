@@ -20,7 +20,6 @@ export const SubAgentTree = ({ onSelect, subAgents }: SubAgentTreeProps) => {
         <li key={agent.agentId}>
           <AgentRow
             currentTask={agent.purpose}
-            footer={agent.purpose ?? t('subAgents.helper')}
             onClick={() => onSelect(agent.agentId)}
             statusDot={<AgentStatusDot status={agent.status} />}
             subtitle={t('subAgents.helper')}

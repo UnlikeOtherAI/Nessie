@@ -424,7 +424,7 @@
       "Researcher zaczyna od wyszukiwania w sieci i czytania stron. Aby mógł korzystać z przeglądarki lub głębokiego badania, przyznaj mu te uprawnienia na stronie <strong>Zaawansowane</strong> → <strong>Dostęp</strong>.",
       "Agent nigdy nie udostępnia własnego dostępu. Każdy podagent działa z własną konfiguracją i z dostępem osoby, która o to poprosiła.",
       "Diagram pokazuje, kto komu przekazuje pracę. Pod nim najpierw idą podagenci danego agenta, każdy z opisem, co robi, i swoim poziomem.",
-      "Do jednego zadania agent może też uruchomić tymczasowego pomocnika. Pomocnicy pojawiają się w <strong>Zaawansowane</strong> → <strong>Aktywność</strong> → <strong>Pomocnicy, których uruchomił</strong> i nigdy nie są zapisywani w zespole.",
+      "Do jednego zadania agent może też uruchomić tymczasowego pomocnika. Pomocnicy pojawiają się w <strong>Zaawansowane</strong> → <strong>Aktywność</strong> → <strong>Pomocnicy, których uruchomił</strong> i nigdy nie są zapisywani w zespole. Jeśli lista pomocników się nie wczyta, wybierz <strong>Spróbuj ponownie</strong>.",
       "Gdy zadanie trwa, wybierz je w <strong>Pokaż</strong>, by zobaczyć jego gałęzie; <strong>Zatrzymaj zadanie</strong> je przerywa. Zanim wybierzesz kolejną czynność dla tego samego zadania, zaczekaj na zakończenie poprzedniej. Jeśli się nie powiedzie, na karcie pojawi się błąd."
     ],
     "figureAlt": "Karta Podagenci agenta: wykres z agentem na górze i podagentami, którym przekazuje pracę, pod nim",

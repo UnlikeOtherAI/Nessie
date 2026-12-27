@@ -6,7 +6,7 @@ import { AGENT_ID, ORG, PROJECT } from './fixture-data'
  * checking its tabs. `&state=` picks who is looking and what is wrong:
  * `working` (a run is live), `attention` (its model is gone, its mailbox is
  * suspended and runs have failed), `helper` (an agent another agent made),
- * `todos-off`, `activity-loading`, `activity-retry` (the first reads fail) or
+ * `todos-off`, `activity-loading`, `activity-retry`, `helpers-retry` (the first reads fail) or
  * `message-retry` (an empty visible page with an older page, each read refused once).
  * `docs=loading|error` sets the read behind its instructions.
  * `&readonly=1` and `&builtin=1` are the fixture's own reader and built-in.
@@ -89,6 +89,7 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   const builtIn = params.get('builtin') === '1'
   let activityUnavailable = state === 'activity-retry'
   let failuresUnavailable = state === 'activity-retry'
+  let helpersUnavailable = state === 'helpers-retry'
   let approvalUnavailable = state === 'approval-retry'
   const refusedMessages = new Set(['', 'older', 'newer'])
   const get = async (path: string): Promise<unknown> => {
@@ -171,7 +172,18 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
             endedAt: '2026-11-09T09:30:00.042Z', durationMs: 42 },
         ] : [] }
       }
-      case `${agentPath}/children`: return []
+      case `${agentPath}/children`:
+        if (state === 'activity-loading') return new Promise(() => undefined)
+        if (helpersUnavailable) {
+          helpersUnavailable = false
+          throw new Error('Could not read helpers.')
+        }
+        return state === 'helpers-retry' ? [
+          { agentId: '73000000-0000-4000-8000-000000000031', createdAt: now, name: 'Delivery researcher',
+            parentAgentId: AGENT_ID, purpose: 'Check the delivery time', status: 'idle' },
+          { agentId: '73000000-0000-4000-8000-000000000032', createdAt: now, name: 'Carrier reviewer',
+            parentAgentId: AGENT_ID, status: 'idle' },
+        ] : []
       case `${agentPath}/conversations`: return []
       case `${agentPath}/communications`: return { items: [] }
       case `/api/v1/workflows/approvals/${TEMPLATE_GATE.approvalId}`:

@@ -424,7 +424,7 @@
       "Researcher commence par la recherche web et la lecture de pages. Pour qu’il puisse utiliser un navigateur ou la recherche approfondie, accordez-les-lui sur sa page <strong>Avancé</strong> → <strong>Accès</strong>.",
       "Un agent ne prête jamais son propre accès. Chaque sous-agent travaille avec sa propre configuration et avec l’accès de la personne qui a fait la demande.",
       "Le graphique montre qui confie du travail à qui. En dessous, les sous-agents propres à l’agent viennent en premier, chacun avec ce qu’il fait et son niveau.",
-      "Pour une seule tâche, un agent peut aussi lancer un assistant temporaire. Les assistants apparaissent sous <strong>Avancé</strong> → <strong>Activité</strong> → <strong>Assistants qu’il a lancés</strong> et ne sont jamais enregistrés dans l’équipe.",
+      "Pour une seule tâche, un agent peut aussi lancer un assistant temporaire. Les assistants apparaissent sous <strong>Avancé</strong> → <strong>Activité</strong> → <strong>Assistants qu’il a lancés</strong> et ne sont jamais enregistrés dans l’équipe. Si la liste des assistants ne se charge pas, sélectionnez <strong>Réessayer</strong>.",
       "Quand une tâche est en cours, choisissez-la sous <strong>Afficher</strong> pour voir ses branches ; <strong>Arrêter la tâche</strong> l’arrête. Attendez la fin d’une action avant d’en choisir une autre pour la même tâche. En cas d’échec, la carte affiche l’erreur."
     ],
     "figureAlt": "Onglet Sous-agents d’un agent : un graphique avec l’agent en haut et, dessous, les sous-agents à qui il confie du travail",

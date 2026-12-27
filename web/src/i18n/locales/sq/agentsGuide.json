@@ -424,7 +424,7 @@
       "Researcher nis me kërkimin në internet dhe leximin e faqeve. Për ta lejuar të përdorë një shfletues ose kërkim të thelluar, jepni këto leje te <strong>Të avancuara</strong> → <strong>Qasja</strong> e tij.",
       "Agjenti nuk e jep kurrë qasjen e vet. Çdo nën-agjent punon me konfigurimin e vet dhe me qasjen e personit që kërkoi.",
       "Diagrami tregon kush i jep punë kujt. Poshtë tij, nën-agjentët e vetë agjentit vijnë të parët, secili me atë që bën dhe nivelin e vet.",
-      "Për një punë të vetme, një agjent mund të nisë edhe një ndihmës të përkohshëm. Ndihmësit shfaqen te <strong>Të avancuara</strong> → <strong>Aktiviteti</strong> → <strong>Ndihmësit që nisi</strong> dhe nuk ruhen kurrë në ekip.",
+      "Për një punë të vetme, një agjent mund të nisë edhe një ndihmës të përkohshëm. Ndihmësit shfaqen te <strong>Të avancuara</strong> → <strong>Aktiviteti</strong> → <strong>Ndihmësit që nisi</strong> dhe nuk ruhen kurrë në ekip. Nëse lista e ndihmësve nuk ngarkohet, zgjidhni <strong>Provo përsëri</strong>.",
       "Kur një punë po ekzekutohet, zgjidheni te <strong>Shfaq</strong> për të parë degët e saj; <strong>Ndalo punën</strong> e ndalon. Prisni që veprimi të përfundojë përpara se të zgjidhni një tjetër për të njëjtën punë. Nëse dështon, gabimi shfaqet në kartë."
     ],
     "figureAlt": "Skeda Nën-agjentët e një agjenti: një diagram me agjentin lart dhe nën-agjentët të cilëve u jep punë më poshtë",

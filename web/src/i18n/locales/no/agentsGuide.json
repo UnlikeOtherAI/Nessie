@@ -424,7 +424,7 @@
       "Researcher starter med websøk og sidelesing. For å la den bruke en nettleser eller dyp research, gi dem tillatelse på siden under <strong>Avansert</strong> → <strong>Tilgang</strong>.",
       "En agent låner aldri ut sin egen tilgang. Hver underagent jobber med sitt eget oppsett og tilgangen til personen som ba om det.",
       "Diagrammet viser hvem som gir arbeid til hvem. Under det kommer agentens egne underagenter først, hver med hva den gjør og sitt nivå.",
-      "For en enkelt jobb kan en agent også starte en midlertidig hjelper. Hjelpere vises under <strong>Avansert</strong> → <strong>Aktivitet</strong> → <strong>Hjelpere den startet</strong> og lagres aldri i teamet.",
+      "For en enkelt jobb kan en agent også starte en midlertidig hjelper. Hjelpere vises under <strong>Avansert</strong> → <strong>Aktivitet</strong> → <strong>Hjelpere den startet</strong> og lagres aldri i teamet. Hvis listen over hjelpere ikke lastes inn, velger du <strong>Prøv igjen</strong>.",
       "Når en jobb kjører, velg den under <strong>Vis</strong> for å se grenene; <strong>Stopp jobben</strong> stopper den. Vent til handlingen er ferdig før du velger en annen for samme jobb. Hvis den mislykkes, vises feilen på kortet."
     ],
     "figureAlt": "En agents fane Underagenter: et diagram med agenten øverst og underagentene den gir arbeid til under",

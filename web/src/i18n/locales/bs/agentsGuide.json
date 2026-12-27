@@ -424,7 +424,7 @@
       "Researcher počinje s pretragom weba i čitanjem stranica. Da mu dopustite browser ili duboko istraživanje, dodijelite mu to na stranici <strong>Napredno</strong> → <strong>Pristup</strong>.",
       "Agent nikad ne ustupa svoj pristup. Svaki pod-agent radi sa svojim podešavanjem i pristupom osobe koja je tražila.",
       "Dijagram pokazuje ko kome predaje posao. Ispod njega, pod-agenti agenta idu prvi, svaki sa onim što radi i svojim nivoom.",
-      "Za jedan posao, agent može pokrenuti i privremenog pomoćnika. Pomoćnici se pojavljuju pod <strong>Napredno</strong> → <strong>Aktivnost</strong> → <strong>Pomoćnici koje je pokrenuo</strong>, i nikada se ne čuvaju u timu.",
+      "Za jedan posao, agent može pokrenuti i privremenog pomoćnika. Pomoćnici se pojavljuju pod <strong>Napredno</strong> → <strong>Aktivnost</strong> → <strong>Pomoćnici koje je pokrenuo</strong>, i nikada se ne čuvaju u timu. Ako se lista pomoćnika ne učita, odaberite <strong>Pokušaj ponovo</strong>.",
       "Dok posao radi, izaberite ga pod <strong>Prikaži</strong> da vidite njegove grane; <strong>Zaustavi posao</strong> ga zaustavlja. Sačekajte da se radnja završi prije nego što izaberete drugu za isti posao. Ako ne uspije, greška se prikazuje na kartici."
     ],
     "figureAlt": "Kartica Pod-agenti agenta: dijagram s agentom na vrhu i pod-agentima kojima predaje posao ispod njega",

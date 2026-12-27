@@ -424,7 +424,7 @@
       "De Researcher begint met webzoeken en pagina’s lezen. Om hem een browser of diepgaand onderzoek te laten gebruiken, geef je ze op zijn pagina onder <strong>Geavanceerd</strong> → <strong>Toegang</strong>.",
       "Een agent geeft nooit zijn eigen toegang door. Elke subagent werkt met zijn eigen instelling en met de toegang van de persoon die erom vroeg.",
       "Het diagram laat zien wie werk aan wie doorgeeft. Eronder staan de eigen subagents van de agent eerst, elk met wat hij doet en zijn niveau.",
-      "Voor één klus kan een agent ook een tijdelijke helper starten. Helpers verschijnen onder <strong>Geavanceerd</strong> → <strong>Activiteit</strong> → <strong>Helpers die hij startte</strong> en worden nooit in het team opgeslagen.",
+      "Voor één klus kan een agent ook een tijdelijke helper starten. Helpers verschijnen onder <strong>Geavanceerd</strong> → <strong>Activiteit</strong> → <strong>Helpers die hij startte</strong> en worden nooit in het team opgeslagen. Als de lijst met helpers niet wordt geladen, kies je <strong>Opnieuw proberen</strong>.",
       "Wanneer een klus loopt, kies hem onder <strong>Tonen</strong> om zijn vertakkingen te zien; <strong>Klus stoppen</strong> stopt hem. Wacht tot de actie klaar is voordat je een andere actie voor dezelfde opdracht kiest. Als de actie mislukt, zie je de fout op de kaart."
     ],
     "figureAlt": "Het tabblad Subagents van een agent: een diagram met de agent bovenaan en de subagents waaraan hij werk doorgeeft eronder",

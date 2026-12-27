@@ -118,7 +118,7 @@ const ToolLog = ({ agentId }: { agentId: string }) => {
 export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agentPage')
   const navigate = useOpenRoute()
-  const { data: childAgents = [] } = useAgentChildren(agent.id)
+  const helpers = useAgentChildren(agent.id)
 
   return (
     <PageBody>
@@ -128,14 +128,20 @@ export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
       <Section title={t('activity.failedRuns')}>
         <AgentRunFailuresPanel agentId={agent.id} />
       </Section>
-      {childAgents.length > 0 ? (
-        <Section title={t('activity.helpersStarted')}>
-          <SubAgentTree
-            onSelect={(childId) => void navigate(`/admin/agents/${childId}`)}
-            subAgents={childAgents}
-          />
-        </Section>
-      ) : null}
+      <QueryState
+        errorLabel={t('activity.helpersUnavailable')}
+        loadingLabel={t('activity.loadingHelpers')}
+        query={helpers}
+      >
+        {() => helpers.data?.length ? (
+          <Section title={t('activity.helpersStarted')}>
+            <SubAgentTree
+              onSelect={(childId) => void navigate(`/admin/agents/${childId}`)}
+              subAgents={helpers.data}
+            />
+          </Section>
+        ) : null}
+      </QueryState>
       <LazyFold summary={t('activity.toolLog')} testId="agent-tool-log">
         <ToolLog agentId={agent.id} />
       </LazyFold>

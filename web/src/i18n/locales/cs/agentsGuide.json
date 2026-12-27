@@ -424,7 +424,7 @@
       "Researcher začíná s vyhledáváním na webu a čtením stránek. Aby mohl používat prohlížeč nebo hluboký výzkum, povolte je na jeho stránce <strong>Pokročilé</strong> → <strong>Přístup</strong>.",
       "Agent nikdy nepůjčuje vlastní přístup. Každý podřízený agent pracuje se svým nastavením a s přístupem osoby, která žádala.",
       "Graf ukazuje, kdo komu předává práci. Pod ním jsou nejdřív podřízení agenti daného agenta, každý s tím, co dělá, a se svou úrovní.",
-      "Pro jednu úlohu může agent také spustit dočasného pomocníka. Pomocníci se zobrazují pod <strong>Pokročilé</strong> → <strong>Aktivita</strong> → <strong>Pomocníci, které spustil</strong>, a nikdy se neukládají do týmu.",
+      "Pro jednu úlohu může agent také spustit dočasného pomocníka. Pomocníci se zobrazují pod <strong>Pokročilé</strong> → <strong>Aktivita</strong> → <strong>Pomocníci, které spustil</strong>, a nikdy se neukládají do týmu. Pokud se seznam pomocníků nenačte, vyberte <strong>Zkusit znovu</strong>.",
       "Když úloha běží, vyberte ji pod <strong>Zobrazit</strong>, uvidíte její větve; <strong>Zastavit úlohu</strong> ji zastaví. Než pro stejnou úlohu zvolíte další akci, počkejte na dokončení té předchozí. Pokud se nezdaří, na kartě se zobrazí chyba."
     ],
     "figureAlt": "Karta Podřízení agenti u agenta: graf s agentem nahoře a podřízenými agenty, kterým předává práci, pod ním",
