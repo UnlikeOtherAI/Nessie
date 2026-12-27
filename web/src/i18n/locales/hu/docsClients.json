@@ -300,7 +300,7 @@
     "title": "Naptárak a beszélgetései mellett",
     "items": [
       "Nyissa meg a <strong>Calendars</strong> részt közvetlenül az <strong>Outbox</strong> felett: itt érhető el a <strong>Saját napok</strong>, a <strong>Csapat</strong> és a <strong>Műszakok</strong>. A rész alapból össze van csukva, és ezen az eszközön megjegyzi a választását. A megosztott naptár megjeleníti a résztvevőket. Az új események és műszakok a kiválasztott napon kezdődnek. A heti és a listanézet a mai napot használja, ha az látható, egyébként az első megjelenített napot.",
-      "A naptár alatt lista magyarázza el, mit jelent az egyes szín.",
+      "A naptár alatt lista magyarázza el, mit jelent az egyes szín. Értekezlet ütemezésekor várja meg, amíg betöltődnek a csapattagok címei. Ezután ellenőrizze a meghívottakat, és adja meg a hiányzó címeket.",
       "Ha nem kapsz visszaigazolást a megbeszélés létrehozásáról, nézd meg a naptáradat, mielőtt újra elküldöd a meghívókat."
     ]
   },

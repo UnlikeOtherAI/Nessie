@@ -126,6 +126,7 @@ struct ClientsCalendarMeeting: View {
         calendarText("schedule.guests"),
         text: Binding(get: { guestText ?? filled }, set: { guestText = $0 }))
         .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+        .disabled(loadingGuests)
     }
     .nessiePageMargin()
     let missing = others.filter { addresses[$0["userId"].text] == nil }.map(calendarPerson)
@@ -164,7 +165,7 @@ struct ClientsCalendarMeeting: View {
   }
 
   private func create() {
-    guard access == .ready, !busy else { return }
+    guard access == .ready, !loadingGuests, !busy else { return }
     problem = nil
     refusal = nil
     guard guests.count <= Self.mostGuests, guests.allSatisfy(MailAddressParser.isValidEmail) else {

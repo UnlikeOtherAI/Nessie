@@ -300,7 +300,7 @@
     "title": "Calendários junto às suas conversas",
     "items": [
       "Abra <strong>Calendars</strong> logo acima de <strong>Outbox</strong> para <strong>Os seus dias</strong>, <strong>Equipa</strong> e <strong>Turnos</strong>. A secção começa fechada e lembra a sua escolha neste dispositivo. Um calendário partilhado mostra os participantes. Os novos eventos e turnos começam no dia selecionado. Na vista semanal e na lista, usa-se o dia de hoje se estiver visível ou, caso contrário, o primeiro dia apresentado.",
-      "Por baixo do calendário, uma lista explica o que significa cada cor.",
+      "Por baixo do calendário, uma lista explica o que significa cada cor. Ao agendar uma reunião, aguarde que os endereços dos membros da equipa sejam carregados. Depois, verifique os convidados e adicione os endereços em falta.",
       "Se não receber confirmação de que a reunião foi criada, consulte o calendário antes de voltar a enviar os convites."
     ]
   },

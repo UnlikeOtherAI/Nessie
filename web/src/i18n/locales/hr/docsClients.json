@@ -300,7 +300,7 @@
     "title": "Kalendari uz vaše razgovore",
     "items": [
       "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong> za <strong>Vaši dani</strong>, <strong>Tim</strong> i <strong>Smjene</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju. Dijeljeni kalendar prikazuje sudionike. Novi događaji i smjene počinju odabranog dana. U tjednom prikazu i na popisu koristi se današnji dan ako je vidljiv, a inače prvi prikazani dan.",
-      "Ispod kalendara popis objašnjava što znači svaka boja.",
+      "Ispod kalendara popis objašnjava što znači svaka boja. Kada zakazujete sastanak, pričekajte da se učitaju adrese članova tima. Zatim provjerite goste i dodajte adrese koje nedostaju.",
       "Ako ne dobijete potvrdu da je sastanak zakazan, provjerite kalendar prije ponovnog slanja pozivnica."
     ]
   },

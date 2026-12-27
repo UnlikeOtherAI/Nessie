@@ -300,7 +300,7 @@
     "title": "Des calendriers à côté de vos conversations",
     "items": [
       "Ouvrez <strong>Calendriers</strong> juste au-dessus de la <strong>Boîte d’envoi</strong> pour <strong>Vos journées</strong>, <strong>Équipe</strong> et <strong>Planning</strong>. La section démarre repliée et retient votre choix sur cet appareil. Un calendrier partagé affiche ses participants. Les nouveaux événements et services commencent le jour sélectionné. Les vues par semaine et par liste utilisent la date du jour si elle est visible, sinon la première date affichée.",
-      "Sous le calendrier, une liste explique ce que signifie chaque couleur.",
+      "Sous le calendrier, une liste explique ce que signifie chaque couleur. Lorsque vous planifiez une réunion, attendez que les adresses des membres de l’équipe se chargent. Vérifiez ensuite les invités et ajoutez les adresses manquantes.",
       "Si la création de la réunion n’est pas confirmée, vérifiez votre agenda avant de renvoyer les invitations."
     ]
   },

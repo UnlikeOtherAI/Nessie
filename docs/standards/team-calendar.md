@@ -89,6 +89,12 @@ when the organiser has no connection and this installation offers neither
 Google nor Microsoft. In that case the dialog explains why setup is unavailable
 and omits the link to Connected accounts. Creating still checks access again.
 
+The organiser can enter the title and times while teammate addresses load.
+Guests and Create and invite wait for the directory, including any local
+lookup. A successful team roster is the only source for that read. Missing
+addresses are named once the lookup finishes and can be entered by hand.
+Guests supplied by the link stay in the form throughout.
+
 - Finder: `findCommonFreeTime` (`@nessie/schemas` `free-time.ts`) — shared by UI "Free for all" and agent tool. Returns stretches where checkable people are inside working hours and free, plus checked, `unknown` (never counted free), and unset-hours lists. Fallback hours: reader's (UI) / asker's (agent) / any hour (neither).
 - Creator: `createCalendarEvent` (`@nessie/team-admin` `calendar-meeting.ts`) → `POST /api/v1/comms/calendar/meetings` (`team-calendar-meetings.ts`) and agent `calendar_event_create`. Writes **organiser's own calendar only** (Google/MS sends invites). Guests via `useTeamGuestAddresses` (deduped, organiser excluded).
 - Errors: `409 CALENDAR_NOT_WRITABLE` with `details.reason`: `not_connected | needs_permission | needs_reauthorization | ambiguous`; `502 CALENDAR_UNAVAILABLE` (never retried — meeting may exist).

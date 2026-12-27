@@ -97,7 +97,7 @@ export const TeamCalendarView = ({ onNew }: {
   // A guest who is a teammate is named, by the address the directory already shows the reader.
   // Asked only while an event on screen names its guests.
   const namesGuests = people.some((person) => person.events.some((event) => event.guests !== undefined))
-  const addresses = useTeamGuestAddresses(teamId, namesGuests)
+  const { addresses } = useTeamGuestAddresses(teamId, namesGuests)
   const nameOf = useCallback((person: { displayName: string | null; self: boolean }) =>
     (person.self ? t('you') : userDisplayLabel(person.displayName)), [t])
   const team = useMemo(() => roster.map((person): TeamPerson => {
