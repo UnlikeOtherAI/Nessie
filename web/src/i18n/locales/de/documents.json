@@ -359,7 +359,7 @@
         "Klicken Sie mit der rechten Maustaste auf ein beliebiges Dokument oder einen Ordner – oder drücken Sie dessen <strong>⋯</strong>-Schaltfläche, oder halten Sie auf einem Touchscreen gedrückt – für das Menü."
       ],
       "items": [
-        "<strong>Umbenennen</strong> (F2) ändert den Namen direkt an Ort und Stelle.",
+        "<strong>Umbenennen</strong> (F2) ändert den Namen direkt an Ort und Stelle. Wenn das Umbenennen fehlschlägt, bleibt der neue Name im Feld. Sie können es erneut versuchen oder abbrechen.",
         "<strong>Verschieben nach…</strong> öffnet eine Ordnerauswahl. Sie können Einträge auch auf einen Ordner ziehen. Würde das Verschieben ändern, wer es sehen kann, sagt Nessie Ihnen, wer es danach sieht, und fragt vorher nach.",
         "<strong>Löschen</strong> fragt bei einem einzelnen Dokument oder einem kleinen Ordner einmal nach. Beim Löschen eines Ordners mit mehr Inhalt oder mehrerer Einträge gleichzeitig wird ein zweites Mal gefragt, weil dabei alles darin für alle gelöscht wird. Löschen lässt sich nicht rückgängig machen."
       ]

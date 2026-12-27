@@ -359,7 +359,7 @@
         "Napsauta mitä tahansa dokumenttia tai kansiota hiiren oikealla — tai paina sen <strong>⋯</strong>-painiketta, tai pidä sitä painettuna kosketusnäytöllä — saadaksesi sen valikon."
       ],
       "items": [
-        "<strong>Nimeä uudelleen</strong> (F2) muuttaa sen nimen paikan päällä.",
+        "<strong>Nimeä uudelleen</strong> (F2) muuttaa sen nimen paikan päällä. Jos nimeäminen epäonnistuu, uusi nimi jää kenttään. Voit yrittää uudelleen tai perua muutoksen.",
         "<strong>Siirrä…</strong> avaa kansionvalitsimen. Voit myös vetää kohteita kansioon. Jos siirto muuttaisi sitä, kuka sen näkee, Nessie kertoo, kuka sen näkee sen jälkeen, ja kysyy ensin.",
         "<strong>Poista</strong> kysyy kerran yhden dokumentin tai pienen kansion kohdalla. Kansion poistaminen, jossa on enemmän sisältöä, tai useiden kohteiden poistaminen kerralla kysyy toisen kerran, koska se poistaa kaiken sisällä kaikilta. Poistamista ei voi perua."
       ]

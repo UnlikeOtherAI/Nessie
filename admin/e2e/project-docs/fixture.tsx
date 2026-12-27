@@ -29,6 +29,7 @@ let releaseEnsure: (() => void) | undefined
 const ensureReady = params.get('state') === 'pending'
   ? new Promise<void>(resolve => { releaseEnsure = resolve }) : Promise.resolve()
 let refuseFolder = ['retry', 'held'].includes(params.get('folder') ?? '')
+let refuseRename = params.get('rename') === 'retry'
 let releaseFolder: (() => void) | undefined
 const folderReady = params.get('folder') === 'held'
   ? new Promise<void>(resolve => { releaseFolder = resolve }) : Promise.resolve()
@@ -51,7 +52,7 @@ const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
   key: string; contentHash: string; parentPageId: string | null
   createdRevision: number; createdVersionId: string | null
 } }>()
-const writes: { path: string; body: unknown }[] = []
+const writes: { path: string; body: unknown; ifMatch?: string }[] = []
 type FixturePagePatch = Partial<SavePageInput> & { version?: boolean }
 const unexpected = (path: string): never => { throw new Error(`Unexpected fixture request: ${path}`) }
 const get = async (path: string) => {
@@ -146,10 +147,14 @@ const client = {
     if (path === '/api/v1/messaging/alerts/clear') return { count: 0 }
     return unexpected(path)
   },
-  patch: async (path: string, body: FixturePagePatch) => {
-    writes.push({ path, body })
+  patch: async (path: string, body: FixturePagePatch, headers?: Record<string, string>) => {
     const page = pages.find(item => path === `/api/v1/knowledge/pages/${item.id}`)
     if (!page) return unexpected(path)
+    writes.push({ path, body, ...(page.kind === 'folder' ? { ifMatch: headers?.['If-Match'] } : {}) })
+    if (page.kind === 'folder' && refuseRename) {
+      refuseRename = false
+      throw new ApiClientError('Rename unavailable', 'FAILED', 503)
+    }
     const latestVersion = page.latestVersion
     const updated = {
       ...page,

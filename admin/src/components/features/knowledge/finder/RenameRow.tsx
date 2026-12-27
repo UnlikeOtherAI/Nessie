@@ -1,40 +1,14 @@
 import type { LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from '../../../primitives/icons'
-import { Input } from '../../../shared/FormControls'
-
-/**
- * Renaming in place — the row itself, with a field where its name was
- * (menus-and-dialogs.md §2, "Rename `F2`").
- *
- * It is `NewFolderRow`'s behaviour on an existing name: Enter commits, Escape
- * reverts, a blur with a changed name commits, and a guard makes either fire
- * at most once. Two differences, both because the row already exists:
- *
- * - the field opens with the current name selected up to its extension, so
- *   typing replaces the name and not the `.pdf` — the Finder gesture people
- *   have in their fingers;
- * - committing the same name is a no-op rather than a PATCH, because a rename
- *   that changes nothing still burns a revision and can lose a race with
- *   somebody else's edit.
- *
- * It renders its own `<li>` because it stands *in* the list where the row was:
- * a `<div>` between `<li>`s is reparented by the browser, which moves it.
- */
-
-/** Everything before the last dot, when there is a name in front of it. */
-const stemLength = (title: string): number => {
-  const dot = title.lastIndexOf('.')
-  return dot > 0 ? dot : title.length
-}
+import { KnowledgeGlyph } from '../knowledge-icons'
+import { FinderNameField, type SubmitName } from './FinderNameField'
 
 export type FinderRowRename = {
   /** Disables the field while the write is in flight. */
   pending?: boolean
   onCancel: () => void
-  onSubmit: (title: string) => void
+  onSubmit: SubmitName
 }
 
 export const RenameRow = ({
@@ -54,31 +28,8 @@ export const RenameRow = ({
   title: string
 }) => {
   const { t } = useTranslation('knowledgeFinder')
-  const [name, setName] = useState(title)
-  const doneRef = useRef(false)
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    const input = inputRef.current
-    if (!input) return
-    // Not `autoFocus`: the browser's own initial focus scrolls whatever box it
-    // lands in (docs/navigation/overview.md §2).
-    input.focus({ preventScroll: true })
-    input.setSelectionRange(0, stemLength(title))
-  }, [title])
-
-  const finish = (action: () => void) => {
-    if (doneRef.current) return
-    doneRef.current = true
-    action()
-  }
-  const submit = () => {
-    const trimmed = name.trim()
-    finish(() => (trimmed && trimmed !== title ? onSubmit(trimmed) : onCancel()))
-  }
-
   const row = (
-    <div className="finder-row flex w-full items-center gap-1.5 px-2" data-finder-rename={title}>
+    <div className="finder-row flex w-full flex-wrap items-center gap-1.5 px-2" data-finder-rename={title}>
       {iconName ? (
         <span className="finder-row-icon flex shrink-0 items-center" style={{ color: `var(${iconTone})` }}>
           <Icon name={iconName} size="sm" />
@@ -93,28 +44,8 @@ export const RenameRow = ({
           />
         </span>
       ) : null}
-      <Input
-        aria-label={t('name')}
-        className="min-w-0 flex-1"
-        disabled={pending}
-        onBlur={submit}
-        onChange={(event) => setName(event.target.value)}
-        onKeyDown={(event) => {
-          // The column's key table is listening above this field; a rename
-          // must not also walk the selection or open the row.
-          event.stopPropagation()
-          if (event.key === 'Enter') {
-            event.preventDefault()
-            submit()
-          } else if (event.key === 'Escape') {
-            event.preventDefault()
-            finish(onCancel)
-          }
-        }}
-        ref={inputRef}
-        size="compact"
-        value={name}
-      />
+      <FinderNameField failure={t('couldNotRenameThat')} initialName={title} label={t('name')}
+        onCancel={onCancel} onSubmit={onSubmit} pending={pending} />
     </div>
   )
 

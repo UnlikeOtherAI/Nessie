@@ -359,7 +359,7 @@
         "Ar peles labo pogu noklikšķiniet uz jebkura dokumenta vai mapes — vai nospiediet tā pogu <strong>⋯</strong>, vai turiet to skārienekrānā — lai atvērtu izvēlni."
       ],
       "items": [
-        "<strong>Pārdēvēt</strong> (F2) maina nosaukumu vietā.",
+        "<strong>Pārdēvēt</strong> (F2) maina nosaukumu vietā. Ja pārdēvēšana neizdodas, jaunais nosaukums paliek laukā. Vari mēģināt vēlreiz vai atcelt izmaiņas.",
         "<strong>Pārvietot uz…</strong> atver mapes izvēlni. Vienumus varat arī ievilkt mapē. Ja pārvietošana mainītu to, kas to var redzēt, Nessie pasaka, kas to redzēs pēc tam, un vispirms jautā.",
         "<strong>Dzēst</strong> vienam dokumentam vai nelielai mapei jautā vienreiz. Mapes dzēšana ar vairāk iekšā vai vairāku vienumu dzēšana vienlaikus jautā otrreiz, jo tā dzēš visu iekšā visiem. Dzēšanu nevar atsaukt."
       ]

@@ -359,7 +359,7 @@
         "Klikoni me butonin e djathtë mbi çdo dokument ose dosje — ose shtypni butonin <strong>⋯</strong>, ose mbajeni në një ekran me prekje — për menunë e tij."
       ],
       "items": [
-        "<strong>Riemërto</strong> (F2) ndryshon emrin e tij aty ku është.",
+        "<strong>Riemërto</strong> (F2) ndryshon emrin e tij aty ku është. Nëse riemërtimi dështon, emri i ri mbetet në fushë. Mund të provoni përsëri ose ta anuloni ndryshimin.",
         "<strong>Zhvendos te…</strong> hap një zgjedhës dosjesh. Mund të tërhiqni elemente edhe mbi një dosje. Nëse zhvendosja do të ndryshonte kush e sheh, Nessie ju thotë kush do ta shohë më pas dhe pyet së pari.",
         "<strong>Fshi</strong> pyet një herë për një dokument të vetëm ose një dosje të vogël. Fshirja e një dosjeje me më shumë brenda, ose e disa elementeve njëherësh, pyet edhe një herë, sepse fshin çdo gjë brenda për të gjithë. Fshirja nuk mund të zhbëhet."
       ]

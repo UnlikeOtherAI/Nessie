@@ -359,7 +359,7 @@
         "Dešiniu pelės mygtuku spustelėkite bet kurį dokumentą ar aplanką — arba paspauskite jo mygtuką <strong>⋯</strong>, arba laikykite jutikliniame ekrane — ir gausite jo meniu."
       ],
       "items": [
-        "<strong>Pervadinti</strong> (F2) pakeičia jo pavadinimą vietoje.",
+        "<strong>Pervadinti</strong> (F2) pakeičia jo pavadinimą vietoje. Jei pervardyti nepavyksta, naujas pavadinimas lieka lauke. Galite bandyti dar kartą arba atšaukti pakeitimą.",
         "<strong>Perkelti į…</strong> atveria aplanko pasirinkimo langą. Taip pat galite nutempti elementus ant aplanko. Jei perkėlimas pakeistų, kas jį mato, „Nessie“ praneša, kas jį matys vėliau, ir pirmiausia klausia.",
         "<strong>Ištrinti</strong> vieną dokumentą ar mažą aplanką klausia vieną kartą. Ištrinant aplanką su daugiau turinio arba kelis elementus vienu metu, klausiama antrą kartą, nes tai visiems ištrina viską jame. Ištrynimo atšaukti negalima."
       ]

@@ -359,7 +359,7 @@
         "Kliknij dowolny dokument lub folder prawym przyciskiem — albo naciśnij jego przycisk <strong>⋯</strong>, albo przytrzymaj go na ekranie dotykowym — by otworzyć jego menu."
       ],
       "items": [
-        "<strong>Zmień nazwę</strong> (F2) zmienia nazwę w miejscu.",
+        "<strong>Zmień nazwę</strong> (F2) zmienia nazwę w miejscu. Jeśli zmiana nazwy się nie powiedzie, nowa nazwa pozostanie w polu. Możesz spróbować ponownie lub anulować zmianę.",
         "<strong>Przenieś do…</strong> otwiera wybór folderu. Możesz też przeciągać pozycje na folder. Jeśli przeniesienie zmieniłoby, kto to widzi, Nessie informuje, kto zobaczy to potem, i najpierw pyta.",
         "<strong>Usuń</strong> pyta raz w przypadku pojedynczego dokumentu lub małego folderu. Usunięcie folderu z większą zawartością albo kilku pozycji naraz pyta drugi raz, ponieważ kasuje wszystko w środku dla wszystkich. Usunięcia nie można cofnąć."
       ]

@@ -307,27 +307,19 @@ export const useFinderMenus = ({
     })
     : []), [active, handlersForTarget, menuTarget, offersDocumentTrigger, ownPersonal, space])
 
-  const renameProps = useCallback((pageId: string): FinderRowRename | undefined => {
+  const renameProps = useCallback((page: KnowledgePageRecord): FinderRowRename | undefined => {
+    const { id: pageId, revision, spaceId } = page
     if (renamingId !== pageId) return undefined
-    const page = knowledge.pageById(pageId)
+    const close = () => setRenamingId(current => current === pageId ? null : current)
     return {
-      onCancel: () => setRenamingId(null),
-      onSubmit: (next) => {
-        setRenamingId(null)
-        rename.mutate(
-          {
-            pageId,
-            revision: page?.revision,
-            spaceId: page?.spaceId ?? space?.id ?? '',
-            title: next,
-          },
-          // The facade puts the old name back; this says why.
-          { onError: failed(t('couldNotRenameThat')) },
-        )
+      onCancel: close,
+      onSubmit: async (title) => {
+        await rename.mutateAsync({ pageId, revision, spaceId, title })
+        close()
       },
       pending: rename.isPending,
     }
-  }, [failed, knowledge, rename, renamingId, space, t])
+  }, [rename, renamingId])
 
   const targetFor = useCallback((input: FinderMenuRowRef): FinderMenuActiveTarget => {
     const row = asRowRef(input)
@@ -356,13 +348,13 @@ export const useFinderMenus = ({
         ...gestures,
         onKeyDown: (event) => {
           gestures.onKeyDown?.(event)
-          if (event.defaultPrevented || event.key !== 'F2') return
+          if (event.defaultPrevented || event.key !== 'F2' || row.page.publishedReadOnly) return
           if (!resolveFinderSpaceTarget(targetFor(row), space, ownPersonal)?.canWrite) return
           event.preventDefault()
           setRenamingId(row.page.id)
         },
       },
-      rename: renameProps(row.page.id),
+      rename: renameProps(row.page),
     }
   }, [gesturesFor, ownPersonal, renameProps, space, targetFor])
 
