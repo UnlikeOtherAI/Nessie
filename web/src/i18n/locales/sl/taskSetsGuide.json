@@ -26,7 +26,7 @@
     "title": "Ustvarite paketno opravilo",
     "steps": [
       "Izberite <strong>Novo paketno opravilo</strong>.",
-      "Vnesite <strong>Ime</strong> in <strong>Cilj</strong>.",
+      "Vnesite <strong>Ime</strong> in <strong>Cilj</strong>. Obe polji sta obvezni. Izbrati morate tudi model za obdelavo.",
       "Pod <strong>Skupna navodila</strong> povejte, kaj storiti z vsako postavko, kako naj bo videti rezultat in kako zapisati, da ničesar niso našli.",
       "Izberite obdelovalca, vir, izhod in, če želite, agenta, ki prevzame kasneje.",
       "Izberite <strong>Ustvari paketno opravilo</strong>. Shrani se kot <strong>Osnutek</strong>; nič se ne zažene, dokler ga ne začnete."

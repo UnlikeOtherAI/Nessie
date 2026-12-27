@@ -26,7 +26,7 @@
     "title": "Stvorite serijski posao",
     "steps": [
       "Odaberite <strong>Novi serijski posao</strong>.",
-      "Dajte mu <strong>Naziv</strong> i <strong>Cilj</strong>.",
+      "Dajte mu <strong>Naziv</strong> i <strong>Cilj</strong>. Oba su polja obvezna. Morate odabrati i model za obradu.",
       "Pod <strong>Zajedničke upute</strong> opišite što treba učiniti sa svakom stavkom, kakav treba biti rezultat i kako zabilježiti da ništa nije pronađeno.",
       "Odaberite obradu, ulaz, izlaz i, ako želite, agenta koji će preuzeti nakon toga.",
       "Odaberite <strong>Stvori serijski posao</strong>. Sprema se kao <strong>Nacrt</strong>; ništa se ne pokreće dok ga ne pokrenete."

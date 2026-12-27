@@ -26,7 +26,7 @@
     "title": "Vytvoření dávkové úlohy",
     "steps": [
       "Zvolte <strong>Nová dávková úloha</strong>.",
-      "Zadejte <strong>Název</strong> a <strong>Cíl</strong>.",
+      "Zadejte <strong>Název</strong> a <strong>Cíl</strong>. Obě pole jsou povinná. Vyberte také model, který úlohu zpracuje.",
       "V části <strong>Sdílené pokyny</strong> napište, co se má udělat s každou položkou, jak má výsledek vypadat a jak zapsat, že nic nebylo nalezeno.",
       "Zvolte zpracovatele, vstup, výstup a případně agenta, který to převezme potom.",
       "Zvolte <strong>Vytvořit dávkovou úlohu</strong>. Uloží se jako <strong>Návrh</strong>; nic neběží, dokud ji nespustíte."

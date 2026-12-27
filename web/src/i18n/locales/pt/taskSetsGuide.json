@@ -26,7 +26,7 @@
     "title": "Criar uma tarefa em lote",
     "steps": [
       "Escolha <strong>Nova tarefa em lote</strong>.",
-      "Dê-lhe um <strong>Nome</strong> e um <strong>Objetivo</strong>.",
+      "Dê-lhe um <strong>Nome</strong> e um <strong>Objetivo</strong>. Os dois campos são obrigatórios. Também tem de escolher um modelo de processamento.",
       "Em <strong>Instruções partilhadas</strong>, diga o que fazer com cada item, como deve ser o resultado e como registar que nada foi encontrado.",
       "Escolha o processador, a entrada, a saída e, se quiser, um agente que assuma depois.",
       "Escolha <strong>Criar tarefa em lote</strong>. Fica guardada como <strong>Rascunho</strong>; nada é executado até a iniciar."

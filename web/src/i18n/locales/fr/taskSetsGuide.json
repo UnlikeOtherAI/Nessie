@@ -26,7 +26,7 @@
     "title": "Créer un traitement par lots",
     "steps": [
       "Choisissez <strong>Nouveau traitement par lots</strong>.",
-      "Donnez-lui un <strong>Nom</strong> et un <strong>Objectif</strong>.",
+      "Donnez-lui un <strong>Nom</strong> et un <strong>Objectif</strong>. Ces deux champs sont obligatoires. Vous devez aussi choisir un modèle de processeur.",
       "Sous <strong>Consignes partagées</strong>, indiquez ce qu’il faut faire pour chaque élément, à quoi doit ressembler le résultat et comment noter que rien n’a été trouvé.",
       "Choisissez le processeur, l’entrée, la sortie et, si vous le souhaitez, un agent qui prendra le relais ensuite.",
       "Choisissez <strong>Créer un traitement par lots</strong>. Il est enregistré comme <strong>Brouillon</strong> ; rien ne s’exécute tant que vous ne le lancez pas."

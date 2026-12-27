@@ -26,7 +26,7 @@
     "title": "Sukurkite paketinę užduotį",
     "steps": [
       "Pasirinkite <strong>Nauja paketinė užduotis</strong>.",
-      "Suteikite jai <strong>Pavadinimą</strong> ir <strong>Tikslą</strong>.",
+      "Suteikite jai <strong>Pavadinimą</strong> ir <strong>Tikslą</strong>. Abu laukai privalomi. Taip pat turite pasirinkti apdorojimo modelį.",
       "Skiltyje <strong>Bendrosios instrukcijos</strong> nurodykite, ką daryti su kiekvienu elementu, kaip turi atrodyti rezultatas ir kaip įrašyti, kad nieko nerasta.",
       "Pasirinkite apdorotoją, įvestį, išvestį ir, jei norite, agentą, kuris perims darbą vėliau.",
       "Pasirinkite <strong>Sukurti paketinę užduotį</strong>. Ji išsaugoma kaip <strong>Juodraštis</strong>; nieko nevyksta, kol jos nepradedate."

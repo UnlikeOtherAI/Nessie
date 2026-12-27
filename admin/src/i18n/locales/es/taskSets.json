@@ -136,6 +136,13 @@
     "chooseConversation": "Elige una conversación",
     "noEligibleConversation": "Este agente no está en ninguna de sus conversaciones. Añádalo a una o elija otro agente.",
     "receiverInstructions": "Instrucciones del receptor",
+    "nameRequired": "Escribe un nombre para el trabajo por lotes.",
+    "objectiveRequired": "Describe qué debe hacer el trabajo por lotes.",
+    "processorRequired": "Elige un modelo de procesador.",
+    "receiverInstructionsRequired": "Indica al destinatario qué hacer con los resultados.",
+    "folderRequired": "Elige una carpeta de salida.",
+    "integerRange": "Introduce un número entero entre 1 y {{max}}.",
+    "tooLong": "Usa un máximo de {{max}} caracteres.",
     "checkField": "Marque este campo.",
     "creating": "Creando…"
   },

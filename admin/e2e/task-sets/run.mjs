@@ -39,8 +39,19 @@ const shot = (name) => page.screenshot({ fullPage: true, path: resolve(screensho
 try {
   // The real create form stores drafts and submits the same shared DTO as agents.
   await open('create')
+  await page.getByLabel(/^Processor model/).waitFor()
   await page.getByRole('button', { name: 'Create batch job', exact: true }).click()
-  assert.equal(await page.getByLabel(/^Name/).getAttribute('aria-invalid'), 'true')
+  const alerts = () => page.locator('form').getByRole('alert')
+  assert.deepEqual(await alerts().allTextContents(), [
+    'Enter a name for the batch job.',
+    'Describe what the batch job should do.',
+    'Choose a processor model.',
+  ])
+  for (const label of [/^Name/, /^Objective/, /^Processor model/]) {
+    const field = page.getByLabel(label)
+    assert.equal(await field.getAttribute('aria-invalid'), 'true')
+    assert.ok((await field.getAttribute('aria-describedby')).split(' ').includes(`${await field.getAttribute('id')}-error`))
+  }
   assert.equal((await calls()).filter((call) => call.method === 'POST' && call.path === '/api/v1/tasks/task-sets').length, 0)
   await shot('create-required-errors')
   const createViewport = page.viewportSize()
@@ -48,9 +59,21 @@ try {
   await shot('create-required-errors-phone')
   if (createViewport) await page.setViewportSize(createViewport)
   await page.getByLabel(/^Name/).fill('Manual company research')
+  assert.equal(await page.getByLabel(/^Name/).getAttribute('aria-invalid'), null)
+  assert.equal(await alerts().count(), 2)
   await page.getByLabel(/^Objective/).fill('Find the company website.')
+  assert.deepEqual(await alerts().allTextContents(), ['Choose a processor model.'])
   await page.getByLabel('Shared instructions', { exact: true }).fill('Return a coherent summary and evidence URLs.')
   await page.getByLabel(/^Processor model/).selectOption('local')
+  assert.equal(await alerts().count(), 0)
+  const attempts = page.getByLabel('Maximum attempts per item', { exact: true })
+  await attempts.fill('11')
+  await page.getByRole('button', { name: 'Create batch job', exact: true }).click()
+  assert.equal(await attempts.getAttribute('aria-invalid'), 'true')
+  assert.deepEqual(await alerts().allTextContents(), ['Enter a whole number from 1 to 10.'])
+  assert.equal((await calls()).filter((call) => call.method === 'POST' && call.path === '/api/v1/tasks/task-sets').length, 0)
+  await attempts.fill('3')
+  assert.equal(await alerts().count(), 0)
   assert.equal(await page.locator('option[value="setup"]').isDisabled(), true)
   await page.getByRole('link', { name: 'Set up a local processor' }).waitFor()
   // Navigating away cannot discard the unsent objective or model choice.
@@ -133,8 +156,12 @@ try {
   await page.getByLabel('Output folder space').selectOption('00000000-0000-4000-8000-000000000004')
   await page.getByLabel('Result columns').fill('Summary = summary\nWebsite = website')
   await page.getByLabel('Receiver agent', { exact: true }).selectOption('00000000-0000-4000-8000-000000000007')
+  await page.getByLabel(/^Receiver conversation/).waitFor()
+  await page.getByRole('button', { name: 'Create batch job', exact: true }).click()
+  assert.deepEqual(await alerts().allTextContents(), ['Choose a conversation', 'Tell the receiver what to do with the results.'])
   await page.getByLabel(/^Receiver conversation/).selectOption('00000000-0000-4000-8000-000000000008')
   await page.getByLabel(/^Receiver instructions/).fill('Write a report from the completed spreadsheet.')
+  assert.equal(await alerts().count(), 0)
   await shot('source-and-new-spreadsheet-output')
   await page.getByRole('button', { name: 'Create batch job', exact: true }).click()
   await page.getByRole('heading', { name: 'Spreadsheet enrichment', exact: true }).waitFor()

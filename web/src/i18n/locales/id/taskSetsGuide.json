@@ -26,7 +26,7 @@
     "title": "Buat tugas batch",
     "steps": [
       "Pilih <strong>Tugas batch baru</strong>.",
-      "Beri <strong>Nama</strong> dan <strong>Tujuan</strong>.",
+      "Beri <strong>Nama</strong> dan <strong>Tujuan</strong>. Kedua kolom ini wajib diisi. Anda juga harus memilih model pemroses.",
       "Di bawah <strong>Instruksi bersama</strong>, tulis apa yang harus dilakukan pada setiap item, seperti apa hasilnya, dan cara mencatat bahwa tidak ada yang ditemukan.",
       "Pilih pemroses, masukan, keluaran, dan, jika Anda mau, agen yang mengambil alih setelahnya.",
       "Pilih <strong>Buat tugas batch</strong>. Ia disimpan sebagai <strong>Draf</strong>; tidak ada yang berjalan sampai Anda memulainya."

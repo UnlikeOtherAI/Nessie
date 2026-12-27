@@ -26,7 +26,7 @@
     "title": "Bir toplu iş oluşturun",
     "steps": [
       "<strong>Yeni toplu iş</strong>’i seçin.",
-      "Ona bir <strong>Ad</strong> ve bir <strong>Hedef</strong> verin.",
+      "Ona bir <strong>Ad</strong> ve bir <strong>Hedef</strong> verin. Her iki alan da zorunludur. Ayrıca bir işlemci modeli seçmeniz gerekir.",
       "<strong>Ortak talimatlar</strong> altında her öğeyle ne yapılacağını, sonucun nasıl görünmesi gerektiğini ve hiçbir şey bulunamadığında bunun nasıl kaydedileceğini yazın.",
       "İşlemciyi, girdiyi, çıktıyı ve isterseniz sonradan devralacak bir ajanı seçin.",
       "<strong>Toplu iş oluştur</strong>’u seçin. <strong>Taslak</strong> olarak kaydedilir; siz başlatana kadar hiçbir şey çalışmaz."

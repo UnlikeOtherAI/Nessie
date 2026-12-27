@@ -26,7 +26,7 @@
     "title": "Crea un processo batch",
     "steps": [
       "Scegli <strong>Nuovo processo batch</strong>.",
-      "Dagli un <strong>Nome</strong> e un <strong>Obiettivo</strong>.",
+      "Dagli un <strong>Nome</strong> e un <strong>Obiettivo</strong>. Entrambi i campi sono obbligatori. Devi anche scegliere un modello di processore.",
       "In <strong>Istruzioni condivise</strong>, scrivi cosa fare con ogni voce, come deve apparire il risultato e come registrare che non è stato trovato nulla.",
       "Scegli il processore, l’input, l’output e, se vuoi, un agente che prenda il controllo dopo.",
       "Scegli <strong>Crea processo batch</strong>. Viene salvato come <strong>Bozza</strong>; non parte nulla finché non lo avvii."

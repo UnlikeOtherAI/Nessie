@@ -73,15 +73,43 @@ export function useTaskSetForm({ initial, identity, onSave, onSaved, saveAsItCha
     && option.localInferenceBindingId === draft.processor.localInferenceBindingId
     && option.modelSubscriptionId === draft.processor.modelSubscriptionId)
   const errorFor = (field: string) => validation[field] ?? refusal?.fieldErrors[field] ?? submit.fieldErrors[field]
-  const rulesOf = (parsed: ReturnType<typeof toInput>) => parsed.success ? {}
-    : Object.fromEntries(Object.entries(parsed.error.flatten().fieldErrors)
-      .map(([field, errors]) => [field, errors?.join(' ') ?? t('form.checkField')]))
+  const rulesOf = (parsed: ReturnType<typeof toInput>) => {
+    const errors: Record<string, string> = {}
+    if (parsed.success) return errors
+    for (const issue of parsed.error.issues) {
+      const [field, part] = issue.path
+      if (typeof field !== 'string') continue
+      // Provider and model are one choice. Receiver details have separate controls.
+      const key = field === 'receiver' && (part === 'channelId' || part === 'instructions')
+        ? `receiver.${part}` : field
+      if (errors[key]) continue
+      if (key === 'processor') errors[key] = t('form.processorRequired')
+      else if (key === 'maxAttempts' || key === 'maxParallelRequests') {
+        errors[key] = t('form.integerRange', { max: key === 'maxAttempts' ? 10 : 32 })
+      } else if (issue.code === 'too_big' && issue.type === 'string') {
+        errors[key] = t('form.tooLong', { max: issue.maximum })
+      } else if (key === 'name') errors[key] = t('form.nameRequired')
+      else if (key === 'objective') errors[key] = t('form.objectiveRequired')
+      else if (key === 'receiver.channelId') errors[key] = t('form.chooseConversation')
+      else if (key === 'receiver.instructions') errors[key] = t('form.receiverInstructionsRequired')
+      else if (key === 'output' && part === 'spaceId') errors[key] = t('form.folderRequired')
+      else errors[key] = t('form.checkField')
+    }
+    return errors
+  }
 
   /** A change to the form; on an existing job it is saved now, or when typing rests (`typed`). */
   const patch = (values: Partial<FormDraft>, typed = false) => {
     const next = { ...draft, ...values }
     setDraft(next)
-    if (!saveAsItChanges) return
+    if (!saveAsItChanges) {
+      // Clear corrected errors without announcing new ones as the person types.
+      if (Object.keys(validation).length) {
+        const remaining = rulesOf(toInput(next))
+        setValidation(Object.fromEntries(Object.entries(remaining).filter(([key]) => key in validation)))
+      }
+      return
+    }
     const parsed = toInput(next)
     setValidation(rulesOf(parsed))
     if (!parsed.success) return

@@ -26,7 +26,7 @@
     "title": "Een batchtaak maken",
     "steps": [
       "Kies <strong>Nieuwe batchtaak</strong>.",
-      "Geef hem een <strong>Naam</strong> en een <strong>Doel</strong>.",
+      "Geef hem een <strong>Naam</strong> en een <strong>Doel</strong>. Beide velden zijn verplicht. Kies ook een verwerkingsmodel.",
       "Zeg onder <strong>Gedeelde instructies</strong> wat er met elk item moet gebeuren, hoe het resultaat eruit moet zien en hoe wordt vastgelegd dat er niets is gevonden.",
       "Kies de verwerker, de invoer, de uitvoer en, als je wilt, een agent die daarna het werk overneemt.",
       "Kies <strong>Batchtaak maken</strong>. Ze wordt opgeslagen als <strong>Concept</strong>; er wordt niets uitgevoerd tot je haar start."

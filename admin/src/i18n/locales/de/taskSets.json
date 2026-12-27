@@ -136,6 +136,13 @@
     "chooseConversation": "Wählen Sie ein Gespräch",
     "noEligibleConversation": "Dieser Agent ist in keinem Ihrer Gespräche. Fügen Sie ihn einem hinzu oder wählen Sie einen anderen Agenten.",
     "receiverInstructions": "Anleitung zum Empfänger",
+    "nameRequired": "Geben Sie einen Namen für den Stapelauftrag ein.",
+    "objectiveRequired": "Beschreiben Sie, was der Stapelauftrag erledigen soll.",
+    "processorRequired": "Wählen Sie ein Prozessormodell aus.",
+    "receiverInstructionsRequired": "Geben Sie an, was der Empfänger mit den Ergebnissen tun soll.",
+    "folderRequired": "Wählen Sie einen Ausgabeordner aus.",
+    "integerRange": "Geben Sie eine ganze Zahl von 1 bis {{max}} ein.",
+    "tooLong": "Verwenden Sie höchstens {{max}} Zeichen.",
     "checkField": "Aktivieren Sie dieses Feld.",
     "creating": "Wird erstellt…"
   },

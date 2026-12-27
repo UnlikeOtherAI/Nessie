@@ -26,7 +26,7 @@
     "title": "Luo eräajo",
     "steps": [
       "Valitse <strong>Uusi eräajo</strong>.",
-      "Anna sille <strong>Nimi</strong> ja <strong>Tavoite</strong>.",
+      "Anna sille <strong>Nimi</strong> ja <strong>Tavoite</strong>. Molemmat kentät ovat pakollisia. Valitse myös käsittelijämalli.",
       "Kohdassa <strong>Yhteiset ohjeet</strong> kerro, mitä jokaiselle kohteelle tehdään, miltä tulos näyttää ja miten kirjataan, ettei mitään löytynyt.",
       "Valitse käsittelijä, syöte, tuloste ja halutessasi agentti, joka jatkaa työtä sen jälkeen.",
       "Valitse <strong>Luo eräajo</strong>. Se tallennetaan <strong>Luonnoksena</strong>; mitään ei aja, ennen kuin käynnistät sen."

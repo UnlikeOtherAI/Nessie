@@ -26,7 +26,7 @@
     "title": "Crear un trabajo por lotes",
     "steps": [
       "Elige <strong>Nuevo trabajo por lotes</strong>.",
-      "Ponle un <strong>Nombre</strong> y un <strong>Objetivo</strong>.",
+      "Ponle un <strong>Nombre</strong> y un <strong>Objetivo</strong>. Ambos campos son obligatorios. También debes elegir un modelo de procesador.",
       "En <strong>Instrucciones compartidas</strong>, di qué hay que hacer con cada elemento, cómo debe ser el resultado y cómo indicar que no se ha encontrado nada.",
       "Elige el procesador, la entrada, la salida y, si quieres, un agente que continúe después.",
       "Elige <strong>Crear trabajo por lotes</strong>. Se guarda como <strong>Borrador</strong>; no se ejecuta nada hasta que lo inicies."

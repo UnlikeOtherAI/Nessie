@@ -26,7 +26,7 @@
     "title": "Creați o sarcină în lot",
     "steps": [
       "Alegeți <strong>Sarcină nouă în lot</strong>.",
-      "Dați-i un <strong>Nume</strong> și un <strong>Obiectiv</strong>.",
+      "Dați-i un <strong>Nume</strong> și un <strong>Obiectiv</strong>. Ambele câmpuri sunt obligatorii. Trebuie să alegeți și un model de procesare.",
       "Sub <strong>Instrucțiuni comune</strong>, spuneți ce trebuie făcut cu fiecare element, cum trebuie să arate rezultatul și cum se consemnează că nu s-a găsit nimic.",
       "Alegeți procesorul, intrarea, ieșirea și, dacă doriți, un agent care să preia după aceea.",
       "Alegeți <strong>Creați sarcina în lot</strong>. Se salvează ca <strong>Ciornă</strong>; nimic nu rulează până nu o porniți."

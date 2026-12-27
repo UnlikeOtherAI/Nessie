@@ -26,7 +26,7 @@
     "title": "Kötegelt feladat létrehozása",
     "steps": [
       "Válassza az <strong>Új kötegelt feladat</strong> lehetőséget.",
-      "Adjon neki <strong>Nevet</strong> és <strong>Célt</strong>.",
+      "Adjon neki <strong>Nevet</strong> és <strong>Célt</strong>. Mindkét mező kötelező. Feldolgozó modellt is választania kell.",
       "A <strong>Közös utasítások</strong> alatt írja le, mit kell tenni minden tétellel, milyen legyen az eredmény, és hogyan rögzítse, ha nincs találat.",
       "Válassza ki a feldolgozót, a bemenetet, a kimenetet, és ha szeretné, azt az ügynököt, amely utána átveszi a munkát.",
       "Válassza a <strong>Kötegelt feladat létrehozása</strong> lehetőséget. A <strong>Piszkozat</strong> állapotban mentődik; addig nem fut semmi, amíg el nem indítja."
