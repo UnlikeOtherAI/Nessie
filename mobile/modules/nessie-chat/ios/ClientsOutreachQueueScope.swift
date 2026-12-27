@@ -41,7 +41,8 @@ struct ReachQueueEmpty: View {
 
   /// No agent has prepared anything for this reader yet.
   private var firstTime: Bool {
-    ["delivery", "lifecycle", "unsent", "request", "conversationId", "contactId"].allSatisfy { criteria[$0] == nil }
+    view == "to_review"
+      && ["delivery", "lifecycle", "unsent", "request", "conversationId", "contactId"].allSatisfy { criteria[$0] == nil }
       && counts != .null && reachViews.allSatisfy { counts[$0].count < 1 }
   }
 

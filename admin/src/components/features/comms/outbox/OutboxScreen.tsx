@@ -158,7 +158,7 @@ export const OutboxScreen = ({
             counts={counts}
             criteria={criteria}
             exitingIds={exitingIds}
-            firstTime={!loading && !criteria.delivery && !criteria.lifecycle && !criteria.unsent
+            firstTime={!loading && criteria.view === 'to_review' && !criteria.lifecycle && !criteria.unsent
               && !criteria.request && (totalCount ?? items.length) === 0}
             items={items}
             loading={loading}

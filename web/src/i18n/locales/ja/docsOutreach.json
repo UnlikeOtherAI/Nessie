@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>アウトリーチ</strong> › <strong>バッチ</strong>には、すべてのバッチが一覧表示されます。上部には<strong>新しいバッチ</strong>があります。",
       "<strong>Clients</strong> › <strong>アウトリーチ</strong> › <strong>テンプレート</strong>には、チームが再利用する文面があります。",
       "<strong>連絡先</strong>の下にあるコンタクトリストを開き、<strong>このリストにメッセージ…</strong>を押すと、そのリストへのバッチを開始できます。画面が狭い場合は、<strong>その他</strong>の下にあります。",
-      "<strong>Clients</strong> › <strong>Outbox</strong>は受信箱の上にあります。<strong>確認待ち</strong>、<strong>予約済み</strong>、<strong>エージェント側</strong>、<strong>送信済み</strong>、<strong>送信されない</strong>があります。",
+      "<strong>Clients</strong> › <strong>Outbox</strong>は受信箱の上にあります。<strong>確認待ち</strong>、<strong>予約済み</strong>、<strong>エージェント側</strong>、<strong>送信済み</strong>、<strong>送信されない</strong>があります。空のリストには、どのようなメッセージが表示されるかの説明があります。",
       "エージェントがメッセージを準備すると、会話内のそのカードに<strong>Outboxで確認</strong>が表示されます。"
     ]
   },

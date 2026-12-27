@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>आउटरीच</strong> › <strong>बैच</strong> हर बैच की सूची देता है, ऊपर <strong>नया बैच</strong> के साथ।",
       "<strong>Clients</strong> › <strong>आउटरीच</strong> › <strong>टेम्पलेट</strong> में वे शब्द हैं जिन्हें आपकी टीम दोबारा इस्तेमाल करती है।",
       "<strong>संपर्क</strong> के अंतर्गत कोई संपर्क सूची खोलिए और उसके लिए बैच शुरू करने को <strong>इस सूची को संदेश…</strong> दबाइए। संकरी स्क्रीन पर यह <strong>और</strong> के अंतर्गत होता है।",
-      "<strong>Clients</strong> › <strong>Outbox</strong> इनबॉक्स के ऊपर है: <strong>समीक्षा के लिए</strong>, <strong>शेड्यूल किया गया</strong>, <strong>एजेंट के साथ</strong>, <strong>भेजा गया</strong> और <strong>नहीं भेजे जाएँगे</strong>।",
+      "<strong>Clients</strong> › <strong>Outbox</strong> इनबॉक्स के ऊपर है: <strong>समीक्षा के लिए</strong>, <strong>शेड्यूल किया गया</strong>, <strong>एजेंट के साथ</strong>, <strong>भेजा गया</strong> और <strong>नहीं भेजे जाएँगे</strong>। हर खाली सूची में बताया जाता है कि उसमें कौन से संदेश दिखाई देंगे।",
       "जब कोई एजेंट संदेश तैयार करता है, तो आपकी बातचीत में उसके कार्ड पर <strong>Outbox में समीक्षा करें</strong> होता है।"
     ]
   },

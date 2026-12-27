@@ -132,7 +132,7 @@
     "firstBody": "Wenn Sie einen Agenten bitten, Nachrichten vorzubereiten statt sie zu senden – etwa eine Vorstellung für jeden Pub, den er findet –, wartet jede hier mit den Gründen und Belegen des Agenten. Nichts geht hinaus, bevor Sie auf Senden drücken oder sie planen.",
     "to_review": "Alle Nachrichten sind beantwortet. Neue erscheinen hier, sobald Agenten sie vorbereiten.",
     "with_agent": "Keine Nachricht liegt bei einem Agenten. Eine Nachricht, die Sie mit einer Notiz zurückschicken, wartet hier, bis der Agent sie neu schreibt.",
-    "sent": "Aus dem Postausgang wurde noch nichts gesendet.",
+    "sent": "In dieser Liste gibt es keine gesendeten Nachrichten.",
     "skipped": "Hier sind keine Nachrichten. Eine Nachricht, die Sie nicht senden möchten, bleibt hier, damit Sie es sich anders überlegen können.",
     "scheduled": "Nichts ist geplant. Eine geplante Nachricht wartet hier, bis sie hinausgeht.",
     "mine": "In dieser Liste gibt es keine Nachrichten für dich."

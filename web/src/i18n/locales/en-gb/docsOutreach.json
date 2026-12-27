@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> lists every batch, with <strong>New batch</strong> at the top.",
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> holds wording your team reuses.",
       "Open a contact list under <strong>Contacts</strong> and press <strong>Message this list…</strong> to start a batch for it. On a narrow screen it is under <strong>More</strong>.",
-      "<strong>Clients</strong> › <strong>Outbox</strong> sits above the Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> and <strong>Won’t send</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> sits above the Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> and <strong>Won’t send</strong>. Each empty list explains which messages will appear there.",
       "When an agent has prepared messages, its card in your conversation has <strong>Review in the Outbox</strong>."
     ]
   },

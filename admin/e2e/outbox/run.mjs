@@ -160,8 +160,23 @@ try {
     await see(tab, 'The Old Forge')
     assert.equal(await queue.getByText('The Red Lion', { exact: true }).count(), 0)
 
-    await tab.goto(`${FIXTURE}?${page('/comms/outbox?view=sent', 'state=historical-bounce')}`)
+    await tab.goto(`${FIXTURE}?${page('/comms/outbox', 'state=empty')}`)
     await see(tab, 'Nothing to review yet')
+    for (const [name, hint] of [
+      [/^Scheduled/, 'Nothing is scheduled.'],
+      [/^With the agent/, 'No messages are with an agent.'],
+      [/^Sent/, 'No sent messages in this list.'],
+      [/^Won’t send/, 'No messages here.'],
+    ]) {
+      await queue.getByRole('tab', { name }).click()
+      await see(tab, hint)
+      assert.equal(await queue.getByText('Nothing to review yet').count(), 0)
+    }
+    await queue.getByRole('tab', { name: /^To review/ }).click()
+    await see(tab, 'Nothing to review yet')
+
+    await tab.goto(`${FIXTURE}?${page('/comms/outbox?view=sent', 'state=historical-bounce')}`)
+    await see(tab, 'No sent messages in this list.')
     await tab.getByRole('button', { name: 'Filters' }).click()
     const outcome = tab.getByRole('dialog').getByRole('combobox', { name: 'Email outcome' })
     await outcome.selectOption('bounced')

@@ -132,7 +132,7 @@
     "firstBody": "Quando chiedi a un agente di preparare dei messaggi invece di inviarli — per esempio una presentazione per ogni pub che trova — ognuno aspetta qui con le ragioni e le prove dell'agente. Non parte nulla finché non premi Invia o non lo programmi.",
     "to_review": "Tutti i messaggi hanno avuto risposta. I nuovi compaiono qui man mano che gli agenti li preparano.",
     "with_agent": "Nessun messaggio è presso un agente. Un messaggio rimandato con una nota aspetta qui finché l'agente non lo riscrive.",
-    "sent": "Dalla posta in uscita non è stato ancora inviato nulla.",
+    "sent": "Non ci sono messaggi inviati in questo elenco.",
     "skipped": "Nessun messaggio qui. Un messaggio che scegli di non inviare resta qui, nel caso cambi idea.",
     "scheduled": "Non è programmato niente. Un messaggio che programmi aspetta qui finché non parte.",
     "mine": "In questo elenco non ci sono messaggi per te."

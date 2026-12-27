@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Toplu iletişim</strong> › <strong>Gruplar</strong>, her grubu listeler; en üstte <strong>Yeni grup</strong> bulunur.",
       "<strong>Clients</strong> › <strong>Toplu iletişim</strong> › <strong>Şablonlar</strong>, ekibinizin yeniden kullandığı metinleri tutar.",
       "<strong>Kişiler</strong> altında bir kişi listesini açın ve onun için bir grup başlatmak üzere <strong>Bu listeye mesaj gönder…</strong>’a basın. Dar bir ekranda <strong>Diğer</strong> altındadır.",
-      "<strong>Clients</strong> › <strong>Outbox</strong>, Gelen kutusunun üstündedir: <strong>İncelenecek</strong>, <strong>Zamanlandı</strong>, <strong>Ajanda</strong>, <strong>Gönderildi</strong> ve <strong>Gönderilmeyecek</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong>, Gelen kutusunun üstündedir: <strong>İncelenecek</strong>, <strong>Zamanlandı</strong>, <strong>Ajanda</strong>, <strong>Gönderildi</strong> ve <strong>Gönderilmeyecek</strong>. Her boş listede hangi mesajların görüneceği açıklanır.",
       "Bir ajan mesajları hazırladığında, konuşmanızdaki kartında <strong>Outbox’ta incele</strong> bulunur."
     ]
   },

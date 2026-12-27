@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Empty Outbox lists explain the selected category",
+  "changes": [
+    "Even in a new Outbox, Scheduled, With the agent, Sent and Won’t send now show what belongs in each list. The introduction stays on To review."
+  ]
+}
