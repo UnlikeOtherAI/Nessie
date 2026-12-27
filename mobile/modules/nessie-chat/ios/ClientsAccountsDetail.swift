@@ -11,7 +11,7 @@ struct AccountsDetail: View {
   /// Only the account itself says that it is a website's chat, so the page names its help.
   @State private var help: String?
   var body: some View {
-    List {
+    ThemedList {
       AccountsLoad(load: {
         async let all = api.get(accountsAPI)
         async let numbers = try? api.get("/api/v1/comms/sms/numbers?audience=personal")

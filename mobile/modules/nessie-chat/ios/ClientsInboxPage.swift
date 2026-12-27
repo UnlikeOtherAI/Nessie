@@ -97,7 +97,7 @@ private struct ClientsInboxQueue: View {
   }
 
   var body: some View {
-    List {
+    ThemedList {
       HStack {
         Image(systemName: "magnifyingglass").accessibilityHidden(true)
         TextField(inboxText("search.placeholder"), text: $search).submitLabel(.search)

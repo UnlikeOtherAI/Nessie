@@ -1,7 +1,7 @@
 /**
- * The Dev screens an installed build can draw natively. The wire names match
- * `DevSection` in `mobile/modules/nessie-chat/ios/DevRoute.swift`; the build
- * advertises the ones it has in `window.__nessieNativeShell.nativeDev`.
+ * The Dev screens of the iOS and Android apps. The wire names match `DevSection`
+ * in `mobile/modules/nessie-chat/ios/DevRoute.swift`. Older phones that host the
+ * page advertise the ones they have in `window.__nessieNativeShell.nativeDev`.
  */
 export const NATIVE_DEV_SECTIONS = ['work', 'ticket', 'sessionLog', 'machines', 'machine', 't3Session',
   'menu', 'session', 'build', 'failingCI', 'models', 'fleetDashboard', 'deepTest', 'deepAgreement',

@@ -176,7 +176,7 @@ internal fun ClientSalesLifecycle(session: PageSession, actions: PageActions) {
                     }
                 }
             }
-            if (dirty) PageButton(session.copy("Cancel"), actions.busy == null, ::reset)
+            if (dirty) PageButton(session.copy("Cancel"), actions.busy == null, onClick = ::reset)
             if (saved && !dirty) PageNote(text("saved"))
         }
     }

@@ -24,7 +24,7 @@ internal fun InboxNewMessage(
     val sender = senders.firstOrNull { it.id == endpoint }
     if (sender == null) {
         PageNote(session.inbox("reader.replyUnavailable"))
-        PageButton(session.inbox("newSms.cancel"), true, close)
+        PageButton(session.inbox("newSms.cancel"), true, onClick = close)
         return
     }
     key(endpoint) {
@@ -103,7 +103,7 @@ private fun InboxFirstEditor(
                 if (editable) attachments = attachments.filter { it.id != file.id }
             })
         }
-        PageButton(session.mail("addAttachment"), editable && attachments.size < 10, pick)
+        PageButton(session.mail("addAttachment"), editable && attachments.size < 10, onClick = pick)
     } else {
         PageNote(session.smsEstimate(body))
         refused?.let { InboxFunding(session, it) }

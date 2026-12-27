@@ -17,7 +17,7 @@ extension TicketStore {
   var heldSprintID: String { held["iterationId"].text }
 
   /// The epic the ticket is in, as the reader may see it.
-  var heldEpic: ChatValue? { held["parent"] }
+  var heldEpic: ChatValue? { held["parent"].id.isEmpty ? nil : held["parent"] }
 
   /// The day of the ticket's deadline, "2026-12-24"; empty for none.
   var heldDeadline: String { TicketDay.key(held["dueDate"].text) }
@@ -119,19 +119,10 @@ struct TicketChoiceFields: View {
   }
 
   private var deadlineRow: some View {
-    NessieRowLayout {
-      EmptyView()
-    } content: {
-      NessieDateField(ticketsText("taskDialog.deadline"), selection: Binding(
-        get: { chatDate(store.held["dueDate"].text) ?? Date() },
-        set: { store.deadlineChanged(TicketDay.localKey($0)) }))
-    } trailing: {
-      if store.editable, !store.heldDeadline.isEmpty {
-        NessieIconButton(.close, label: projectsText("common.delete") + ", " + ticketsText("taskDialog.deadline"),
-                         size: .compact) { store.deadlineChanged(nil) }
-      }
-    }
-    .disabled(!store.editable || store.writing)
+    TicketDayRow(
+      name: ticketsText("taskDialog.deadline"), day: store.heldDeadline,
+      editable: store.editable && !store.writing
+    ) { store.deadlineChanged($0) }
   }
 
   private var typeOptions: [NessieOption<String>] {

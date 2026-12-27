@@ -54,7 +54,6 @@ type ToastApi = {
   pushToast: (toast: ToastInput) => void
 }
 
-/** Exported for the native app, which shows these messages itself (native-admin/host). */
 export const ToastContext = createContext<ToastApi | null>(null)
 
 /**

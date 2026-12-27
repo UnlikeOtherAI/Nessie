@@ -105,10 +105,3 @@ enum CallRingCover {
     return host
   }
 }
-
-/// Opens the ring screen for a call a push tap named. The part of the app that handles push calls this;
-/// nothing else needs the call.
-@MainActor
-public func openIncomingCall(callID: String, channelID: String) {
-  CallRingCenter.shared.present(callID: callID, channelID: channelID)
-}

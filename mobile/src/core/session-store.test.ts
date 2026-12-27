@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { accountOf, faults, FakeClock, FakeSessionModule, meOf, sessionOf, settled, signedIn } from './core-fixtures'
+import type { SessionOutcome } from './contract'
 import { RETRY_SECONDS, SessionStore, type SessionChange } from './session/store'
 
 const setUp = (module = new FakeSessionModule()) => {
@@ -99,6 +100,43 @@ test('signing out hides the screens first and then opens the next account', asyn
   assert.equal(changes[before]?.next.phase, 'restoring')
   assert.equal(changes[before]?.retired, 'g1')
   assert.deepEqual(module.calls, ['restore last', 'signOut original', 'restore 0123456789abcdef'])
+  assert.equal(store.session()?.me.user.id, 'grace')
+})
+
+test('a renewal that ends after a sign-out brings nobody back', async () => {
+  const { module, store, changes } = setUp()
+  module.signedInHere = [accountOf(null, 'ada')]
+  module.prepare('restore', signedIn())
+  await store.restore()
+  let answer = (_outcome: SessionOutcome): void => {}
+  const language = store.renewWith(new Promise(resolve => { answer = outcome => resolve(JSON.stringify(outcome)) }))
+  const leaving = store.signOut(null)
+  answer(signedIn({ token: 'bearer-2' }))
+  module.emit(signedIn({ token: 'bearer-3' }))
+  await Promise.all([language, leaving])
+  module.emit(signedIn({ token: 'bearer-4' }))
+  assert.deepEqual(store.getState(), { phase: 'signed-out' })
+  assert.deepEqual(changes.slice(-2).map(({ next }) => next.phase), ['restoring', 'signed-out'])
+
+  // Signing in again is not late news.
+  module.signedInHere = [accountOf(null, 'ada')]
+  module.prepare('exchange', signedIn({ token: 'bearer-5' }))
+  await store.exchange(CODE, false)
+  module.emit(signedIn({ token: 'bearer-6' }))
+  assert.equal(store.session()?.token, 'bearer-6')
+})
+
+test('late news of an account that was left does not close the one opened after it', async () => {
+  const { module, store } = setUp()
+  module.signedInHere = [accountOf(null, 'ada'), accountOf('0123456789abcdef', 'grace')]
+  module.prepare('restore', signedIn(),
+    signedIn({ slot: '0123456789abcdef', generation: 'g2', me: meOf({ user: 'grace' }) }))
+  await store.restore()
+  let answer = (_outcome: SessionOutcome): void => {}
+  const language = store.renewWith(new Promise(resolve => { answer = outcome => resolve(JSON.stringify(outcome)) }))
+  await store.signOut(null)
+  answer({ kind: 'signed-out' })
+  await language
   assert.equal(store.session()?.me.user.id, 'grace')
 })
 

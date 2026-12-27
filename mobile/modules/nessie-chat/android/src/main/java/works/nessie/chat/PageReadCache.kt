@@ -28,14 +28,27 @@ internal object PageReadCache {
     private val entries = LinkedHashMap<CacheKey, Entry>(64, 0.75f, true)
     private val lastMutationAt = mutableMapOf<String, Long>()
 
+    /** Who the Admin screens last heard they are for, with its generation: Admin itself is never kept. */
+    private var adminViewer: Pair<String, AdminViewer>? = null
+
+    @Synchronized
+    fun adminViewer(generation: String): AdminViewer? = adminViewer?.takeIf { it.first == generation }?.second
+
+    @Synchronized
+    fun remember(viewer: AdminViewer, generation: String) {
+        if (generation.isNotEmpty()) adminViewer = generation to viewer
+    }
+
     private val EXCLUDED_SITES = listOf(
         "Finance", "MailConversation", "DevSessionAccess", "DevDeepTest",
         "AccountsConnect", "AccountsWhatsApp", "ContactImport",
         "ClientInboxAnnotations", "ConversationCards",
     )
 
+    /** `site` is the class of the code that reads. A build that renamed it no longer says which read it is. */
     internal fun isCacheable(scope: PageCacheScope?, site: String): Boolean {
         if (scope == null || scope.generation.isEmpty()) return false
+        if (!site.startsWith("works.nessie.chat.")) return false
         if (NativeDeltaHttp.isExcludedAddress(scope.address)) return false
         if (EXCLUDED_SITES.any { site.contains(it, ignoreCase = true) }) return false
         return true
@@ -97,6 +110,7 @@ internal object PageReadCache {
     fun retire(generation: String) {
         if (generation.isEmpty()) return
         entries.entries.removeAll { it.key.generation == generation }
+        if (adminViewer?.first == generation) adminViewer = null
         lastMutationAt.remove(generation)
     }
 
@@ -108,6 +122,7 @@ internal object PageReadCache {
     @Synchronized
     fun clear() {
         entries.clear()
+        adminViewer = null
         lastMutationAt.clear()
     }
 }

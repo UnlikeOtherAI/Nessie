@@ -84,7 +84,7 @@ extension PhoneStackHost {
 extension PadColumns {
   /// Evicts off-screen column controllers and pauses home SSE/timers when backgrounded or under memory pressure.
   func trimForMemory(background: Bool) {
-    let visibleList = Set(list.viewControllers.map(ObjectIdentifier.init))
+    let visibleList = Set(list.viewControllers.map { ObjectIdentifier(($0 as? PadListFrame)?.content ?? $0) })
     if let currentScreen = screen, !visibleList.contains(ObjectIdentifier(currentScreen)) {
       currentScreen.dispose()
       screen = nil
@@ -126,8 +126,9 @@ extension PadColumns {
       supplementaryController = nil
     }
     listBar = nil
-    wanted = [root]
-    if list.viewControllers.count > 1 { list.setViewControllers([root], animated: false) }
+    listFrame = nil
+    wanted = [rootFrame]
+    if list.viewControllers.count > 1 { list.setViewControllers([rootFrame], animated: false) }
     if !supplementary.viewControllers.isEmpty { supplementary.setViewControllers([], animated: false) }
   }
 

@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -102,7 +103,7 @@ import UniformTypeIdentifiers
       if busy { ProgressView() }
       Button(inboxText(delivery.preparingOutbox ? "outbox.followup.retry" : pending != nil ? "reader.checkDelivery" : isNote ? "reader.addNote" : "composer.send")) {
         Task { await send() }
-      }.buttonStyle(.borderedProminent)
+      }.buttonStyle(.prominent)
         .disabled(pending == nil && !isNote && stream["provider"].text == "email" && !plainMedia.allowed(draft.text))
         .disabled(!canSend)
     }
@@ -140,8 +141,9 @@ import UniformTypeIdentifiers
       ClientsInboxComposerNotices(
         api: api, detail: detail, stream: stream, closed: streams.isEmpty ? closedStream : nil,
         noStreams: streams.isEmpty, isNote: isNote, words: writing.text)
-      TextField(inboxText(isNote ? "reader.notePlaceholder" : "reader.replyPlaceholder"), text: typed, axis: .vertical)
-        .lineLimit(1...5).textFieldStyle(.roundedBorder).disabled(busy || pending != nil)
+      NessieTextArea(
+        inboxText(isNote ? "reader.notePlaceholder" : "reader.replyPlaceholder"), text: typed, minLines: 1, maxLines: 5
+      ).disabled(busy || pending != nil)
       if isEmail {
         ClientsInboxMediaDisclosure(api: api, media: plainMedia, message: writing.text)
       }
@@ -156,7 +158,7 @@ import UniformTypeIdentifiers
       tools
       outcome
     }
-    .padding().background(.regularMaterial)
+    .padding().pageFooter()
   }
 
   private var typed: Binding<String> {

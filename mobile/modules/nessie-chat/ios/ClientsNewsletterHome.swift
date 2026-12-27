@@ -16,7 +16,7 @@ struct NewsletterHome: View {
     return nil
   }
   var body: some View {
-    List {
+    ThemedList {
       newsletterTabs(store, [("campaigns","home.title"), ("performance","home.titles.performance"),
                              ("forms","home.titles.forms"), ("settings","home.titles.settings")], "campaigns")
       switch tab {
@@ -211,7 +211,7 @@ private struct NewsletterCreate: View {
   @State private var error = ""
   var body: some View {
     NavigationStack {
-      Form {
+      ThemedForm {
         TextField(newsletterText("new.name"), text: $name)
         NewsletterChoices(title: form ? "forms.new.list" : "new.list", value: list,
           options: [("", newsletterText(form ? "forms.new.ownListUnnamed" : "new.listLater"))]

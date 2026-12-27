@@ -286,7 +286,7 @@ private fun TicketEditor(
                 close()
             }
         }
-        PageButton(session.inbox("tickets.cancel"), actions.busy == null && pending == null, close)
+        PageButton(session.inbox("tickets.cancel"), actions.busy == null && pending == null, onClick = close)
     }
 }
 

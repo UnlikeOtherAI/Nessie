@@ -84,7 +84,7 @@ internal fun MailFinanceSheet(
     var note by remember { mutableStateOf("") }
     MailBridgeForm(session, financeWords, session.copy("Send"), amount.isNotBlank(), close, made, send = { confirmed ->
         val fields = JSONObject().put("messageId", file.message).put("attachmentIndex", file.index)
-            .put("amount", amount.trim())
+            .put("amount", amount.trim().replace(',', '.'))
         if (note.isNotBlank()) fields.put("note", note.trim())
         if (confirmed) fields.put("confirmSharedFinance", true)
         val receipt = source.post("send-to-finance", fields)

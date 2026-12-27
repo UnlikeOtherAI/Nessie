@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "The browser tab names the page again",
+  "changes": [
+    "The browser tab shows the title of the page you are on, such as Threads · Nessie."
+  ]
+}

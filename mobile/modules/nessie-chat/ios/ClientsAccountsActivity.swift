@@ -48,7 +48,7 @@ struct AccountsActivity: View {
   }
 
   private var historyList: some View {
-    List {
+    ThemedList {
       if failed { Text(accountsText("agents.error")).foregroundStyle(.secondary) }
       if let history { rows(history) } else if !failed { ProgressView() }
     }

@@ -93,7 +93,9 @@ internal fun MailDraftCard(session: PageSession, accountId: String, draftId: Str
         }
         NessieCardHeader(session.mail("draftCard.title"), status = pill?.let { session.mail(it) }, tone = tone)
         if (read.failed) {
-            PageNote(session.mail(if (read.accessLost) "draftCard.unavailable" else "draftCard.couldNotLoad"))
+            PageNote(
+                session.mail(if (read.accessLost) "draftCard.unavailable" else "draftCard.couldNotLoad"), margin = false,
+            )
             NessieLink(session.mail("draftCard.retry"), actions::refresh)
             return@NessieCard
         }
@@ -103,7 +105,7 @@ internal fun MailDraftCard(session: PageSession, accountId: String, draftId: Str
             return@NessieCard
         }
         if (action == null) {
-            PageNote(session.mail("draftCard.unavailable"))
+            PageNote(session.mail("draftCard.unavailable"), margin = false)
             MailDraftSettings(session, reading.grant)
             return@NessieCard
         }
@@ -175,9 +177,9 @@ private fun MailDraftProgress(
         }
     }
     if (state !in setOf("held", "sending") || undoUntil <= now) {
-        return PageNote(session.mail(mailSendSentence(state, false)))
+        return PageNote(session.mail(mailSendSentence(state, false)), margin = false)
     }
-    PageNote(session.mail("compose.sendingCountdown", (undoUntil - now + 999) / 1_000))
+    PageNote(session.mail("compose.sendingCountdown", (undoUntil - now + 999) / 1_000), margin = false)
     NessieButton(session.mail("compose.undoSend"), {
         actions.submitRecovering("undo", { error ->
             val late = (error as? PageFailure)?.code == "HTTP_409"
@@ -195,11 +197,11 @@ private fun MailDraftButtons(
     val mayWrite = draft.optBoolean("editable")
     val maySend = grant?.optBoolean("canSend") == true
     if (!maySend) {
-        PageNote(session.mail("compose.sendUnavailable"))
+        PageNote(session.mail("compose.sendUnavailable"), margin = false)
         MailDraftSettings(session, grant)
     } else if (!mayWrite) {
         PageNote(session.mail(if (draft.text("unsupportedReason") == "attachments") "compose.attachmentsDraft"
-            else "compose.unsupportedDraft"))
+            else "compose.unsupportedDraft"), margin = false)
         CardLink(session, session.mail("compose.openGmailDraft"), GMAIL_DRAFTS_URL)
     }
     val ready = actions.busy == null

@@ -19,7 +19,7 @@ struct DevMachinesPage: View {
   }
 
   var body: some View {
-    List {
+    ThemedList {
       Section {
         Picker(devText("machines.views"), selection: Binding(
           get: { "capacity" },

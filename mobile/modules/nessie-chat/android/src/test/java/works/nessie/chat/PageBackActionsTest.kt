@@ -20,4 +20,19 @@ class PageBackActionsTest {
         }
         assertFalse(PageBackActions.consume("mail-reader"))
     }
+
+    @Test fun theNewestReaderAnswersAndTheOneBeforeItIsKept() {
+        val answered = mutableListOf<String>()
+        val reader = PageBackActions.register("tablet") { answered.add("reader") }
+        val search = PageBackActions.register("tablet") { answered.add("search") }
+        try {
+            assertTrue(PageBackActions.consume("tablet"))
+            search()
+            assertTrue(PageBackActions.consume("tablet"))
+            assertEquals(listOf("search", "reader"), answered)
+        } finally {
+            search()
+            reader()
+        }
+    }
 }

@@ -52,7 +52,8 @@
         "<strong>Filtru.</strong> <strong>Filtru</strong> iżid filtru għal kull kolonna. Iffiltra bil-valuri li timmarka, jew b’kundizzjoni bħal <strong>Akbar minn</strong> jew <strong>It-test fih</strong>. Il-banda ta’ fuq il-griglja telenka l-filtri li qed jintużaw; <strong>Neħħi kollox</strong> iħassarhom. Wara li l-valuri jinbdlu, <strong>Erġa’ applika</strong> jiċċekkja l-ringieli mill-ġdid mal-filtri.",
         "<strong>Fittex u ibdel.</strong> Ifittex f’dan is-sheet, fis-sheets kollha jew f’firxa, b’għażliet biex taqbel l-ittri kbar u ż-zgħar, taqbel iċ-ċelluli sħaħ, tfittex ġewwa formulas jew tuża regular expressions.",
         "<strong>Skrin sħiħ.</strong> Timla t-tieqa bil-grilja.",
-        "<strong>Fuq mowbajl jew tablet.</strong> Fl-apps, tektek fuq ċellula biex tagħżilha u erġa’ tektek fuqha biex teditjaha. Iġbed il-mankijiet tondi biex tagħżel firxa, jew tektek fuq intestatura għal ringiela jew kolonna sħiħa. Waqt li tkun qed tikteb formula, jekk tektek fuq ċellula jiddaħħal l-indirizz tagħha. Biex tbiddel il-wisa’ ta’ kolonna, agħżel il-kolonna u iġbed il-manku fuq l-intestatura tagħha."
+        "<strong>Fuq mowbajl jew tablet.</strong> Fl-apps, tektek fuq ċellula biex tagħżilha u erġa’ tektek fuqha biex teditjaha. Iġbed il-mankijiet tondi biex tagħżel firxa, jew tektek fuq intestatura għal ringiela jew kolonna sħiħa. Waqt li tkun qed tikteb formula, jekk tektek fuq ċellula jiddaħħal l-indirizz tagħha. Biex tbiddel il-wisa’ ta’ kolonna, agħżel il-kolonna u iġbed il-manku fuq l-intestatura tagħha.",
+        "Meta twaħħal firxa fl-app tal-mowbajl, iċ-ċelloli vojta jħassru l-kontenut taċ-ċelloli korrispondenti fid-destinazzjoni. Jekk tfittex f’folja waħda biss, it-tfittxija tkompli fil-folja li tiftaħ wara."
       ]
     },
     "formulas": {

@@ -99,6 +99,7 @@ struct AdminAppearancePortraits: View {
         }
       }
     }
+    .nessiePageMargin()
     NessieSection {
       NessieChoiceRow(adminPortraitName("custom"), isSelected: active == "custom") {
         if editable { customOpen = true }

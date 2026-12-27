@@ -168,7 +168,7 @@ private struct ClientsFormsMessage: View {
 
   var body: some View {
     NavigationStack {
-      List {
+      ThemedList {
         Section {
           Text(row["email"].text).textSelection(.enabled)
           Text(formsString("submissions.dialog.lead", "when", messageDate(row)))

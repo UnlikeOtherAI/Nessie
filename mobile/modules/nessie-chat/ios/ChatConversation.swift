@@ -168,7 +168,7 @@ struct ChatConversation: View {
   @State var unreadAnchor: String?
   @State var unreadResolved = false
   @State var positioned = false
-  @State var atEnd = true
+  @State var end = ChatTranscriptEnd()
   @State var highlight: String?
   @State var foldedDays: Set<String> = []
   @State var jumpRequest: JumpRequest?

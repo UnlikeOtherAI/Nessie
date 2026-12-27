@@ -52,7 +52,8 @@
         "<strong>Filter.</strong> <strong>Filtrér</strong> tilføjer et filter til hver kolonne. Filtrér efter de værdier, du sætter kryds ved, eller efter en betingelse som <strong>Større end</strong> eller <strong>Tekst indeholder</strong>. Stribben over gitteret viser de filtre, der er i brug; <strong>Ryd alle</strong> fjerner dem. Når værdier ændres, kontrollerer <strong>Anvend igen</strong> rækkerne mod filtrene igen.",
         "<strong>Find &amp; erstat.</strong> Søg i dette ark, alle ark eller et område, med valg for at matche store/små bogstaver, hele celler, søge inde i formler eller bruge regulære udtryk.",
         "<strong>Fuld skærm.</strong> Fylder vinduet med gitteret.",
-        "<strong>På telefon eller tablet.</strong> I apps trykker du på en celle for at vælge den og trykker igen for at redigere den. Træk i de runde håndtag for at vælge et område, eller tryk på en overskrift for at vælge hele rækken eller kolonnen. Når du skriver en formel, indsætter et tryk på en celle dens adresse. Du ændrer en kolonnes bredde ved at vælge kolonnen og trække i grebet på dens overskrift."
+        "<strong>På telefon eller tablet.</strong> I apps trykker du på en celle for at vælge den og trykker igen for at redigere den. Træk i de runde håndtag for at vælge et område, eller tryk på en overskrift for at vælge hele rækken eller kolonnen. Når du skriver en formel, indsætter et tryk på en celle dens adresse. Du ændrer en kolonnes bredde ved at vælge kolonnen og trække i grebet på dens overskrift.",
+        "Når du indsætter et område i mobilappen, rydder tomme celler indholdet i de tilsvarende målceller. Hvis du kun søger i ét ark, fortsætter søgningen i det ark, du åbner."
       ]
     },
     "formulas": {

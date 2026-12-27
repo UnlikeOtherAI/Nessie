@@ -76,6 +76,7 @@ fun NessieButton(
     // The touch target is the outer box; the ripple stays inside the button's own shape.
     Box(
         modifier
+            .nessieMargin()
             .then(width)
             .heightIn(min = NessieSize.touchTarget)
             .alpha(pressAlpha(interaction, feedback, enabled))
@@ -135,7 +136,11 @@ fun NessieLink(
 ) {
     val palette = LocalNessiePalette.current
     val tint = if (destructive) palette.dangerText else palette.link
-    NessiePressable(onClick, modifier.heightIn(min = NessieSize.touchTarget), feedback = NessieFeedback.Fade) {
+    NessiePressable(
+        onClick,
+        modifier.nessieMargin().heightIn(min = NessieSize.touchTarget),
+        feedback = NessieFeedback.Fade,
+    ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4),
             verticalAlignment = Alignment.CenterVertically,
@@ -155,7 +160,7 @@ fun NessieLink(
 @Composable
 fun NessieButtonRow(modifier: Modifier = Modifier, content: @Composable FlowRowScope.() -> Unit) {
     FlowRow(
-        modifier,
+        modifier.nessieMargin(),
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
         verticalArrangement = Arrangement.spacedBy(NessieSpace.s8),
         content = content,

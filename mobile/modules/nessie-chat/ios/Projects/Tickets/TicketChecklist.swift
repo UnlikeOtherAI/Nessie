@@ -14,6 +14,8 @@ struct TicketChecklistSection: View {
   @State private var stepInstructions = ""
   @State private var stepResult = ""
   @State private var stepHeld = false
+  /// The title was left while another change was being sent; it goes as soon as that ends.
+  @State private var waiting = false
   @FocusState private var naming: Bool
 
   private var steps: [ChatValue] { store.checklistSteps }
@@ -21,7 +23,7 @@ struct TicketChecklistSection: View {
   private var savedTitle: String { (store.checklist ?? .null)["title"].text }
 
   var body: some View {
-    NessieSection(projectsText("checklist.title")) {
+    NessieSection(ticketsText("taskDialog.checklistTab")) {
       if store.checklist == nil, store.readFailed("checklist") {
         NessieErrorState(ticketsText("checklist.loadError"), layout: .inline) {
           Task { await store.readChecklist() }
@@ -72,20 +74,24 @@ struct TicketChecklistSection: View {
         .disabled(!editable)
         .onSubmit(rename)
         .onChange(of: naming) { _, focused in if !focused { rename() } }
-        .onChange(of: savedTitle) { _, saved in if !naming { title = saved } }
+        .onChange(of: title) { _, typed in if naming { store.typedChecklistTitle = typed } }
+        .onChange(of: editable) { _, isEditable in if isEditable, waiting { rename() } }
+        .onChange(of: savedTitle) { _, saved in if !naming, !waiting { title = saved } }
         .onAppear { if title.isEmpty { title = savedTitle } }
     }
-    .padding(NessieSpace.s16)
   }
 
   private func rename() {
     guard !naming else { return }
+    waiting = !editable
+    guard editable else { return }
     let next = title.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !next.isEmpty, next != savedTitle else {
+      store.typedChecklistTitle = nil
       title = savedTitle
       return
     }
-    Task { await store.editChecklist(["action": "rename", "title": next]) }
+    Task { await store.renameChecklist() }
   }
 
   private func stepRow(_ step: ChatValue, index: Int) -> some View {
@@ -204,6 +210,16 @@ extension TicketStore {
   /// Makes the ticket's checklist; there is one per ticket.
   func createChecklist(title: String) async -> Bool {
     await editChecklist(["title": title, "steps": []], creating: true)
+  }
+
+  /// Sends the title as typed. An emptied one is held. False when it was refused.
+  @discardableResult
+  func renameChecklist() async -> Bool {
+    let next = (typedChecklistTitle ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !next.isEmpty, next != (checklist ?? .null)["title"].text else { return true }
+    // Said once: a title the server will not take is on the sheet's line, and the next press closes it.
+    typedChecklistTitle = nil
+    return await editChecklist(["action": "rename", "title": next])
   }
 
   /// One change to the checklist (`EditTaskChecklistBody`). The answer is the checklist as it stands,

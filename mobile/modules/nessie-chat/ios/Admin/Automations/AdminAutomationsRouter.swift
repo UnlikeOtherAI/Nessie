@@ -20,12 +20,15 @@ struct AdminAutomationsRouter: View {
 private struct AutoHome: View {
   let session: AdminSession
   @State private var tab: String
+  /// An agent's own page sends a person here to add a trigger by hand: once, not at every return to the tab.
+  @State private var creating: Bool
 
   private static let tabs = ["triggers", "batch-jobs", "workflows"]
 
   init(session: AdminSession) {
     self.session = session
     _tab = State(initialValue: Self.tab(session.query))
+    _creating = State(initialValue: session.query["new"] == "1")
   }
 
   /// The tab an address names.
@@ -58,7 +61,7 @@ private struct AutoHome: View {
     } else if let space = Auto.filled(query["documentSpace"]), let page = Auto.filled(query["documentPage"]) {
       AutoDocumentTrigger(session: session, spaceID: space, pageID: page)
     } else {
-      AutoTriggers(session: session, tabs: strip)
+      AutoTriggers(session: session, tabs: strip, creating: $creating)
     }
   }
 }

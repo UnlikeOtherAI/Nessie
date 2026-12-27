@@ -45,7 +45,7 @@ struct ContactsMatch: View {
   }
   var body: some View {
     NavigationStack {
-      Form {
+      ThemedForm {
         if merging && !otherID.isEmpty {
           ContactsMergeReview(api: api, contactID: contact.id, otherID: otherID, suggestion: suggestion,
             busy: $busy, close: close)

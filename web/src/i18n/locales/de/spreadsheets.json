@@ -52,7 +52,8 @@
         "<strong>Filter.</strong> <strong>Filter</strong> fügt jeder Spalte einen Filter hinzu. Filtern Sie nach den Werten, die Sie anhaken, oder nach einer Bedingung wie <strong>Größer als</strong> oder <strong>Text enthält</strong>. Die Leiste über dem Raster zeigt die aktiven Filter; <strong>Alles löschen</strong> entfernt sie. Nachdem sich Werte geändert haben, prüft <strong>Erneut anwenden</strong> die Zeilen noch einmal anhand der Filter.",
         "<strong>Suchen &amp; ersetzen.</strong> Durchsuchen Sie dieses Blatt, alle Blätter oder einen Bereich, mit Optionen für Groß-/Kleinschreibung, ganze Zellen, die Suche in Formeln oder reguläre Ausdrücke.",
         "<strong>Vollbild.</strong> Füllt das Fenster mit dem Raster.",
-        "<strong>Auf Telefon oder Tablet.</strong> In den Apps tippen Sie auf eine Zelle, um sie auszuwählen, und noch einmal, um sie zu bearbeiten. Ziehen Sie an den runden Griffen, um einen Bereich auszuwählen, oder tippen Sie auf eine Überschrift für eine ganze Zeile oder Spalte. Während Sie eine Formel schreiben, fügt ein Tipp auf eine Zelle deren Adresse ein. Um die Breite einer Spalte zu ändern, wählen Sie die Spalte aus und ziehen am Griff in ihrer Überschrift."
+        "<strong>Auf Telefon oder Tablet.</strong> In den Apps tippen Sie auf eine Zelle, um sie auszuwählen, und noch einmal, um sie zu bearbeiten. Ziehen Sie an den runden Griffen, um einen Bereich auszuwählen, oder tippen Sie auf eine Überschrift für eine ganze Zeile oder Spalte. Während Sie eine Formel schreiben, fügt ein Tipp auf eine Zelle deren Adresse ein. Um die Breite einer Spalte zu ändern, wählen Sie die Spalte aus und ziehen am Griff in ihrer Überschrift.",
+        "Wenn Sie in der mobilen App einen Bereich einfügen, löschen leere Zellen den Inhalt der entsprechenden Zielzellen. Wenn Sie nur in einem Blatt suchen, wird die Suche im nächsten Blatt fortgesetzt, das Sie öffnen."
       ]
     },
     "formulas": {

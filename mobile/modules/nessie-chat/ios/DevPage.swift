@@ -96,7 +96,7 @@ struct DevWorkPage: View {
   }
 
   var body: some View {
-    List {
+    ThemedList {
       Section {
         Picker(devText("work.views"), selection: $view) {
           Text(devText("work.view.open")).tag("open")

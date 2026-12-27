@@ -28,7 +28,7 @@ struct WorkDashboard: View {
     let path = dashboardPath
     let currentBundle = (loaded?.path == path ? loaded?.bundle : nil) ?? api.cachedGet(path)
     let currentFailed = failedPath == path && currentBundle == nil
-    List {
+    ThemedList {
       if fallbackLegacy {
         WorkRead(api: api, path: "/api/v1/comms/endpoints", errorKey: "accounts.error") { directory in
           WorkDashboardBody(api: api, route: route, directory: directory, bundle: nil, navigate: navigate) {

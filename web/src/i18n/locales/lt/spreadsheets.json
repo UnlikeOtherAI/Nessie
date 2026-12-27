@@ -52,7 +52,8 @@
         "<strong>Filtras.</strong> <strong>Filtras</strong> prideda filtrą kiekvienam stulpeliui. Filtruokite pagal reikšmes, kurias pažymite, arba pagal sąlygą, pavyzdžiui <strong>Daugiau nei</strong> ar <strong>Tekstas turi</strong>. Juosta virš tinklelio rodo naudojamus filtrus; <strong>Išvalyti visus</strong> juos pašalina. Pakeitus reikšmes, <strong>Taikyti iš naujo</strong> dar kartą patikrina eilutes pagal filtrus.",
         "<strong>Ieškoti ir pakeisti.</strong> Ieškokite šiame lape, visuose lapuose ar intervale, su parinktimis atitikti didžiąsias ir mažąsias raides, atitikti visas langelių reikšmes, ieškoti formulių viduje ar naudoti reguliariuosius reiškinius.",
         "<strong>Visas ekranas.</strong> Užpildo langą tinkleliu.",
-        "<strong>Telefone ar planšetėje.</strong> Programėlėse bakstelėkite langelį, kad jį pažymėtumėte, ir bakstelėkite dar kartą, kad redaguotumėte. Vilkite apvalias rankenėles intervalui pažymėti arba bakstelėkite antraštę visai eilutei ar stulpeliui. Rašant formulę, bakstelėjus langelį įterpiamas jo adresas. Norėdami pakeisti stulpelio plotį, pažymėkite stulpelį ir vilkite jo antraštės rankenėlę."
+        "<strong>Telefone ar planšetėje.</strong> Programėlėse bakstelėkite langelį, kad jį pažymėtumėte, ir bakstelėkite dar kartą, kad redaguotumėte. Vilkite apvalias rankenėles intervalui pažymėti arba bakstelėkite antraštę visai eilutei ar stulpeliui. Rašant formulę, bakstelėjus langelį įterpiamas jo adresas. Norėdami pakeisti stulpelio plotį, pažymėkite stulpelį ir vilkite jo antraštės rankenėlę.",
+        "Kai mobiliojoje programėlėje įklijuojate diapazoną, tušti langeliai išvalo atitinkamų paskirties langelių turinį. Jei ieškote tik viename lape, paieška tęsiama kitame jūsų atidarytame lape."
       ]
     },
     "formulas": {

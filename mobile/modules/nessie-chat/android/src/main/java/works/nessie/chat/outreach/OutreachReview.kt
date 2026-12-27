@@ -122,7 +122,7 @@ internal fun OutreachReview(
             },
         )
     }
-    PageButton(label("r.actions.cancel"), actions.busy == null, close)
+    PageButton(label("r.actions.cancel"), actions.busy == null, onClick = close)
 }
 
 /** What a batch's Send sends, to whom and at what price: the review, and the card that asks for it. */

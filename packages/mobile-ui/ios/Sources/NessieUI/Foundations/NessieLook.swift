@@ -36,5 +36,5 @@ private struct NessiePageMargin: ViewModifier {
 
 extension View {
   /// Insets a block of a screen to the page margin. Sections and cards do this themselves.
-  public func nessiePageMargin() -> some View { modifier(NessiePageMargin()) }
+  public func nessiePageMargin() -> some View { modifier(NessiePageMargin())._trait(NessieOwnMarginKey.self, true) }
 }

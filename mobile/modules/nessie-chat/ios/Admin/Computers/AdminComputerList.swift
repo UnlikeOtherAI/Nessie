@@ -69,7 +69,7 @@ struct AdminComputerList: View {
   var body: some View {
     let model = actions
     AdminScreen(title: title, path: session.route.path, onRefresh: { await model.refresh() }) {
-      NessieNotice(adminText("computersHome.description"))
+      NessieNotice(adminText("computersHome.description")).nessiePageMargin()
       AdminComputerButton(title: adminText("computersHome.addComputer")) { pairing = true }
       NessieSection {
         NessieListRow(
@@ -78,7 +78,7 @@ struct AdminComputerList: View {
         ) { session.open("/admin/computers/sessions") }
       }
       AdminComputerDraftsRow(session: session, revision: actions.revision) { drafts = true }
-      if let error = actions.error { NessieNotice(error, tone: .danger) }
+      if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
       AdminComputerLoad(
         id: "\(paging.key):\(actions.revision)", every: .seconds(20), load: { try await read(paging) }
       ) { data in

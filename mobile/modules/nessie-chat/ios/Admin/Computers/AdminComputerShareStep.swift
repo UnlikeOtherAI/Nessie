@@ -51,8 +51,8 @@ struct AdminComputerShareStep: View {
           }
         }
       }
-      if failed { NessieNotice(adminText("computersHome.add.share.failed"), tone: .danger) }
-      NessieNotice(adminText("computersHome.add.share.next"))
+      if failed { NessieNotice(adminText("computersHome.add.share.failed"), tone: .danger).nessiePageMargin() }
+      NessieNotice(adminText("computersHome.add.share.next")).nessiePageMargin()
       if nothing {
         AdminComputerButton(title: adminText("computersHome.add.share.onlyMe"), variant: .secondary) { done("") }
       }
