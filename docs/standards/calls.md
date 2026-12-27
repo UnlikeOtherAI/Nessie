@@ -52,6 +52,11 @@ Microsoft 365 page. When Google cannot select one of several connected
 accounts (`GOOGLE_ACCOUNT_AMBIGUOUS`), the dialog links to Connected accounts.
 An uncoded transport failure uses the generic start failure message.
 
+Closing the caller window leaves the live call available. On the web, a
+successful cancellation, end or terminal event removes the matching Join
+target immediately, before a fresh channel read. A late result for another
+call or an earlier revision cannot retire a newer meeting.
+
 This is the calling of *people into meetings*; calling the Personal Assistant
 by voice is a different subsystem —
 [docs/standards/voice-calling.md](voice-calling.md).

@@ -56,6 +56,9 @@ export const useChannelCall = ({
   const onCallButton = () => {
     if (!callEligible || !activeChannel || startCall.isPending) return
 
+    // A refused end or cancel belongs to the previous dialog only.
+    endCall.reset()
+    cancelCall.reset()
     if (activeCall) {
       setCallerDialogCallId(activeCall.id)
       return
@@ -79,20 +82,21 @@ export const useChannelCall = ({
 
   const onFinishCall = () => {
     if (!activeChannel || !callerDialogCall) return
+    const closeFinishedCall = () => setCallerDialogCallId((open) => open === callerDialogCall.id ? null : open)
 
     if (callerDialogCall.status === 'ringing') {
-      cancelCall.mutate(callerDialogCall.id, { onSuccess: onCloseCallerDialog })
+      cancelCall.mutate(callerDialogCall.id, { onSuccess: closeFinishedCall })
       return
     }
 
     if (callerDialogCall.status === 'active') {
-      endCall.mutate(activeChannel.id, { onSuccess: onCloseCallerDialog })
+      endCall.mutate(activeChannel.id, { onSuccess: closeFinishedCall })
     }
   }
 
   return {
     activeCall,
-    callActionError: cancelCall.error ?? endCall.error,
+    callActionError: callerDialogCall?.status === 'ringing' ? cancelCall.error : endCall.error,
     callActionPending: cancelCall.isPending || endCall.isPending,
     callStarting: startCall.isPending,
     callerDialogCall,

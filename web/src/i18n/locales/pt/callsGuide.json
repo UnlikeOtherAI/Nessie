@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Respostas</strong> mostra cada pessoa como <strong>A aguardar resposta</strong>, <strong>Aceite</strong>, <strong>Recusado</strong>, <strong>Perdida</strong> ou <strong>Cancelled</strong>.",
-      "<strong>Cancelar chamada</strong> para o toque antes de alguém se ter juntado. <strong>Terminar chamada</strong> termina uma chamada que está em curso.",
+      "<strong>Cancelar chamada</strong> para o toque antes de alguém se ter juntado. <strong>Terminar chamada</strong> termina uma chamada que está em curso. Se você apenas fechar a janela, a chamada continuará.",
       "Um canal tem uma chamada de cada vez. Se já houver uma a decorrer, <strong>Chamada já em curso</strong> oferece <strong>Juntar-se à chamada existente</strong>."
     ]
   },

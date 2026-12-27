@@ -40,11 +40,30 @@ const Fixture = () => {
     {open ? <CallerCallDialog call={call} channelLabel="Design" actionPending={false} actionError={null}
     onClose={() => setOpen(false)} onCancel={() => setOpen(false)} onEnd={() => setOpen(false)} /> : null}</>
 }
-// A notification opens the real recipient surface with local reads and no live stream.
+// Caller and recipient actions stay in this tab. Delay the read after a
+// completed call so that showing an obsolete Join link is observable.
 const scenario = new URLSearchParams(location.search).get('scenario')
+let live: CallRecord | null = null
+let finishes = 0
+const finish = (status: 'ended' | 'cancelled') => {
+  if (!live || (status === 'cancelled') !== (live.status === 'ringing')) throw new Error('Wrong call action')
+  if (++finishes === 1) throw new TypeError('Synthetic refusal')
+  const completed = { ...live, status, revision: live.revision + 1, endedAt: new Date().toISOString() }
+  live = null
+  return completed
+}
 const startClient = {
-  get: async () => null,
-  post: async () => {
+  get: async () => {
+    if (finishes > 1 && !live) await new Promise(resolve => window.setTimeout(resolve, 15_000))
+    return live
+  },
+  delete: async () => finish('ended'),
+  post: async (path: string) => {
+    if (path.endsWith('/cancel')) return finish('cancelled')
+    if (scenario === 'start-cancel' || scenario === 'start-end') {
+      live = { ...call, status: scenario === 'start-cancel' ? 'ringing' : 'active' }
+      return live
+    }
     if (scenario === 'start-teams') throw new ApiClientError('Refused', 'TEAMS_LINK_FAILED', 502)
     if (scenario === 'start-google') throw new ApiClientError('Refused', 'GOOGLE_ACCOUNT_AMBIGUOUS', 409)
     throw new TypeError('Offline')
@@ -54,8 +73,16 @@ const StartFixture = () => {
   const state = useChannelCall({ activeChannel: { id: call.channelId } as ChannelRecord, callEligible: true })
   return (
     <main className="p-4">
+      {state.activeCall?.meetingUri ? (
+        <CallBanner callerName={state.activeCall.startedByDisplayName} meetingUri={state.activeCall.meetingUri} />
+      ) : null}
       <button className="admin-button admin-button-primary" disabled={state.callStarting}
-        onClick={state.onCallButton} type="button">Start a call</button>
+        onClick={state.onCallButton} type="button">{state.activeCall ? 'Call details' : 'Start a call'}</button>
+      {state.callerDialogCall ? (
+        <CallerCallDialog actionError={state.callActionError} actionPending={state.callActionPending}
+          call={state.callerDialogCall} channelLabel="Design" onCancel={state.onFinishCall}
+          onClose={state.onCloseCallerDialog} onEnd={state.onFinishCall} />
+      ) : null}
       <StartCallFailureDialog code={state.startCallFailureCode} existingCall={state.activeCall}
         onClose={state.onCloseStartCallFailure} open={Boolean(state.startCallFailureCode)} />
     </main>

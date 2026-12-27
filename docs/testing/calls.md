@@ -26,6 +26,12 @@ ring, unavailable reads, a terminal event racing a delayed fetch, decline, and
 caller cancellation. It holds the first decline pending, refuses it and checks
 that the next press retries Decline. The notification fixture also covers
 retrying Accept without opening a second tab and expiry without a live stream.
+To check caller controls, use `/e2e/calls/index.html?scenario=start-cancel`
+or `?scenario=start-end`. Start the synthetic call. The first Cancel or End
+fails. Close keeps Join available, and Call details should reopen without the
+old error. Repeat Cancel or End. Join must disappear before the delayed
+channel read completes. The default identity fixture has a permanent banner.
+
 For start failures, use `/e2e/calls/index.html?scenario=start-google`,
 `?scenario=start-teams` or `?scenario=start-offline`. Press Start a call.
 The first two should offer Connected accounts and Microsoft 365 respectively.

@@ -11,6 +11,7 @@ import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { callKeys } from './keys'
+import { refreshChannelCall } from './active-call-cache'
 
 type CallRealtimeEvent =
   | { data: CallInviteUpdatedEvent; event: 'call.invite.updated' }
@@ -47,13 +48,13 @@ export const useActiveCall = (channelId: string | undefined) => {
   const onFrame = useCallback((frame: SseFrame): void => {
     const event = parseCallRealtimeEvent(frame)
     if (!event) return
-    if (event.event === 'call.updated' && event.data.channelId !== channelId) return
-    if (
-      event.event === 'call.invite.updated'
-      && queryClient.getQueryData<CallRecord | null>(queryKey)?.id !== event.data.callId
-    ) {
+    if (event.event === 'call.updated') {
+      if (event.data.channelId === channelId) {
+        refreshChannelCall(queryClient, { ...event.data, id: event.data.callId })
+      }
       return
     }
+    if (queryClient.getQueryData<CallRecord | null>(queryKey)?.id !== event.data.callId) return
     void queryClient.invalidateQueries({ queryKey })
   }, [channelId, queryClient, queryKey])
 
@@ -86,16 +87,12 @@ export const useStartCall = () =>
 
 export const useEndCall = () =>
   useApiMutation<CallRecord, string>({
-    invalidate: (_data, channelId) => [callKeys.forChannel(channelId)],
     mutationFn: (apiClient, channelId) => apiClient.delete<CallRecord>(`/api/v1/messaging/channels/${channelId}/call`),
+    onSuccess: (data, _channelId, { queryClient }) => refreshChannelCall(queryClient, data),
   })
 
 export const useCancelCall = () =>
   useApiMutation<CallRecord, string>({
     mutationFn: (apiClient, callId) => apiClient.post<CallRecord>(`/api/v1/messaging/calls/${callId}/cancel`, {}),
-    onSuccess: (data, _callId, { queryClient }) => {
-      const queryKey = callKeys.forChannel(data.channelId)
-      queryClient.setQueryData(queryKey, data)
-      void queryClient.invalidateQueries({ queryKey })
-    },
+    onSuccess: (data, _callId, { queryClient }) => refreshChannelCall(queryClient, data),
   })

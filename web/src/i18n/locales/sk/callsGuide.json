@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Odpovede</strong> ukazuje každú osobu ako <strong>Čaká sa na odpoveď</strong>, <strong>Prijaté</strong>, <strong>Odmietnuté</strong>, <strong>Zmeškané</strong> alebo <strong>Zrušený</strong>.",
-      "<strong>Zrušiť hovor</strong> zastaví zvonenie predtým, než sa niekto pripojí. <strong>Ukončiť hovor</strong> ukončí hovor, ktorý práve prebieha.",
+      "<strong>Zrušiť hovor</strong> zastaví zvonenie predtým, než sa niekto pripojí. <strong>Ukončiť hovor</strong> ukončí hovor, ktorý práve prebieha. Samotným zatvorením okna hovor neukončíte.",
       "Kanál má naraz jeden hovor. Ak už jeden beží, <strong>Hovor už prebieha</strong> ponúkne <strong>Pripojiť sa k existujúcemu hovoru</strong>."
     ]
   },

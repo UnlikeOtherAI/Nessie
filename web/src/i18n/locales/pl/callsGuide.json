@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Odpowiedzi</strong> pokazuje każdą osobę jako <strong>Waiting for response</strong>, <strong>Zaakceptowano</strong>, <strong>Odrzucone</strong>, <strong>Nieodebrane</strong> albo <strong>Anulowany</strong>.",
-      "<strong>Cancel call</strong> przerywa dzwonienie, zanim ktokolwiek dołączy. <strong>Zakończ połączenie</strong> kończy połączenie, które trwa.",
+      "<strong>Cancel call</strong> przerywa dzwonienie, zanim ktokolwiek dołączy. <strong>Zakończ połączenie</strong> kończy połączenie, które trwa. Samo zamknięcie okna nie kończy połączenia.",
       "Kanał ma jedno połączenie naraz. Jeśli jakieś już trwa, <strong>Call already in progress</strong> oferuje <strong>Join existing call</strong>."
     ]
   },

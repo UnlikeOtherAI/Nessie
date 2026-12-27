@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Risposte</strong> mostra ogni persona come <strong>In attesa di risposta</strong>, <strong>Accettata</strong>, <strong>Rifiutata</strong>, <strong>Persa</strong> o <strong>Annullato</strong>.",
-      "<strong>Annulla chiamata</strong> interrompe il squillo prima che qualcuno si sia unito. <strong>Termina chiamata</strong> termina una chiamata in corso.",
+      "<strong>Annulla chiamata</strong> interrompe il squillo prima che qualcuno si sia unito. <strong>Termina chiamata</strong> termina una chiamata in corso. Se chiudi solo la finestra, la chiamata continua.",
       "Un canale ha una sola chiamata alla volta. Se ce n’è già una in corso, <strong>Chiamata già in corso</strong> offre <strong>Partecipa alla chiamata esistente</strong>."
     ]
   },

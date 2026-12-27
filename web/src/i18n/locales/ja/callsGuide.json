@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>回答</strong>には、各人が<strong>応答待ち</strong>、<strong>承認済み</strong>、<strong>辞退</strong>、<strong>不在</strong>、<strong>キャンセル済み</strong>のいずれかで表示されます。",
-      "<strong>通話をキャンセル</strong>は、誰かが参加する前に呼び出しを止めます。<strong>通話を終了</strong>は、進行中の通話を終えます。",
+      "<strong>通話をキャンセル</strong>は、誰かが参加する前に呼び出しを止めます。<strong>通話を終了</strong>は、進行中の通話を終えます。ウィンドウを閉じるだけでは通話は終了しません。",
       "チャンネルでは通話は1つずつです。すでに通話が進行中の場合、<strong>通話はすでに進行中です</strong>と表示され、<strong>既存の通話に参加</strong>を提示します。"
     ]
   },
