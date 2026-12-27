@@ -693,7 +693,7 @@
     "sort": "Řadit podle",
     "name": "Název",
     "saveError": "Požadavek se nepodařilo uložit. Zkuste to znovu.",
-    "loadError": "Aplikaci se nepodařilo otevřít. Zkuste znovu zvolit Připojit."
+    "loadError": "Aplikaci se nepodařilo otevřít."
   },
   "nativeTools": {
     "account": "Označení účtu (nepovinné)",

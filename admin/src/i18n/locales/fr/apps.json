@@ -690,7 +690,7 @@
     "sort": "Trier par",
     "name": "Nom",
     "saveError": "Impossible d’enregistrer cette obligation. Réessayez.",
-    "loadError": "Impossible d’ouvrir cette application. Sélectionnez à nouveau Connecter."
+    "loadError": "Impossible d’ouvrir cette application."
   },
   "nativeTools": {
     "account": "Libellé du compte (facultatif)",

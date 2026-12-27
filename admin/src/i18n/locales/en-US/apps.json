@@ -690,7 +690,7 @@
     "sort": "Sort by",
     "name": "Name",
     "saveError": "Could not save this requirement. Try again.",
-    "loadError": "Could not open this app. Select Connect to try again."
+    "loadError": "Could not open this app."
   },
   "nativeTools": {
     "account": "Account label (optional)",

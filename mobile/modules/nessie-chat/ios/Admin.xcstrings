@@ -124182,49 +124182,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not open this app. Select Connect to try again."
+            "value": "Could not open this app."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikaci se nepodařilo otevřít. Zkuste znovu zvolit Připojit."
+            "value": "Aplikaci se nepodařilo otevřít."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die App konnte nicht geöffnet werden. Wähle erneut „Verbinden“."
+            "value": "Die App konnte nicht geöffnet werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not open this app. Select Connect to try again."
+            "value": "Could not open this app."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not open this app. Select Connect to try again."
+            "value": "Could not open this app."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo abrir esta aplicación. Selecciona Conectar para volver a intentarlo."
+            "value": "No se pudo abrir esta aplicación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d’ouvrir cette application. Sélectionnez à nouveau Connecter."
+            "value": "Impossible d’ouvrir cette application."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile aprire l’app. Seleziona di nuovo Connetti."
+            "value": "Impossibile aprire l’app."
           }
         }
       }

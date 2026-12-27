@@ -35,6 +35,10 @@ and recipient input are disabled, then reopens the saved connection.
 The fixture mounts the dialog once the mock team session loads. Reconnect
 must request the expired account once and show **Add the key** before Close.
 The Asana step blocks the provider popup and closes the review before continuing.
+With `?connector=asana&view=mandatory&failAppRead=1`, opening Stripe refuses the
+first app read. **Retry** must open the Stripe review without connecting an account.
+Closing it keeps all three required actions. On iOS and Android, check the same
+refusal at `/settings/apps/:appId` with a stubbed response and the native retry control.
 
 Run `node admin/e2e/news-validation/run.mjs` at the repository root for the
 1280 and 390 px web announcement editor checks. They cover missing headers on
