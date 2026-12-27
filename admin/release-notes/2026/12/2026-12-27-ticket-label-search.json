@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find existing labels when typing into a ticket",
+  "changes": [
+    "On the web, typing into Labels now loads the board’s list even without a click. If the list fails to load, retry with your search intact before creating a label."
+  ]
+}

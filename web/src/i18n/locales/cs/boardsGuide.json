@@ -202,7 +202,7 @@
   "labels": {
     "title": "Štítky",
     "text": [
-      "Štítky jsou značky pro třídění úkolů: obchod, zákazník, tým. Patří k nástěnce. Přidáte je z úkolu, nebo v <strong>Nastavení nástěnky…</strong> → <strong>Štítky</strong> tlačítkem <strong>Nový štítek</strong>, kde lze každý přejmenovat, přebarvit nebo smazat."
+      "Štítky jsou značky pro třídění úkolů: obchod, zákazník, tým. Patří k nástěnce. Přidáte je z úkolu, nebo v <strong>Nastavení nástěnky…</strong> → <strong>Štítky</strong> tlačítkem <strong>Nový štítek</strong>, kde lze každý přejmenovat, přebarvit nebo smazat. V tiketu na webu zadejte část názvu a před vytvořením nového štítku prohledejte štítky nástěnky."
     ]
   },
   "fields": {

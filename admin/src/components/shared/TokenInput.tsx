@@ -27,6 +27,8 @@ export type TokenInputProps = {
   /** The create row's text. Defaults to `Create “x”`. */
   createLabel?: (text: string) => string
   disabled?: boolean
+  /** Replaces the empty result while options are loading or unavailable. */
+  emptyMessage?: string
   /** A line under the list, outside it — *Manage labels…*. */
   footer?: ReactNode
   /** The input's id, for a `<label htmlFor>`. */
@@ -37,6 +39,8 @@ export type TokenInputProps = {
    * id, which the field then adds; a rejection is shown in the list.
    */
   onCreate?: (text: string) => Promise<{ id: string }>
+  /** Load options for any way the list can open, including input without focus. */
+  onOpen?: () => void
   onRemove: (id: string) => void
   options: TokenInputOption[]
   placeholder?: string
@@ -68,10 +72,12 @@ export const TokenInput = ({
   ariaLabel,
   createLabel,
   disabled = false,
+  emptyMessage,
   footer,
   id,
   onAdd,
   onCreate,
+  onOpen,
   onRemove,
   options,
   placeholder,
@@ -123,6 +129,11 @@ export const TokenInput = ({
       ?.scrollIntoView({ block: 'nearest' })
   }, [activeIndex, open])
 
+  const openList = () => {
+    if (!open) onOpen?.()
+    setOpen(true)
+  }
+
   const close = () => {
     setOpen(false)
     setActiveIndex(null)
@@ -158,7 +169,7 @@ export const TokenInput = ({
       case 'none':
         return
       case 'open':
-        setOpen(true)
+        openList()
         setActiveIndex(action.activeIndex)
         return
       case 'move':
@@ -229,8 +240,9 @@ export const TokenInput = ({
         onMouseDown={(event) => {
           if (disabled || event.target === inputRef.current) return
           event.preventDefault()
-          inputRef.current?.focus()
-          setOpen(true)
+          const input = inputRef.current
+          if (input && input.ownerDocument.activeElement !== input) input.focus()
+          else openList()
         }}
         ref={fieldRef}
       >
@@ -272,10 +284,11 @@ export const TokenInput = ({
             setActiveIndex(null)
             setHighlightedTokenId(null)
             setCreateError(null)
-            setOpen(true)
+            openList()
           }}
+          onClick={openList}
           onFocus={() => {
-            if (!disabled) setOpen(true)
+            if (!disabled) openList()
           }}
           onKeyDown={onKeyDown}
           placeholder={tokens.length === 0 ? placeholder : undefined}
@@ -306,7 +319,7 @@ export const TokenInput = ({
         >
           {rows.length === 0 ? (
             <div className="admin-token-input-empty" role="presentation">
-              {query.trim() ? t('noMatches') : t('tokenInput.nothingToChoose')}
+              {emptyMessage ?? (query.trim() ? t('noMatches') : t('tokenInput.nothingToChoose'))}
             </div>
           ) : null}
           {rows.map((row, index) => {

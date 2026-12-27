@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etiketat",
     "text": [
-      "Etiketat janë shenja për renditjen e biletave: një dyqan, një klient, një ekip. Ato i përkasin tabelës. Shtojini nga një biletë, ose te <strong>Cilësimet e tabelës…</strong> → <strong>Etiketat</strong> me <strong>Etiketë e re</strong>, ku secila mund të riemërtohet, ri-ngjyroset ose fshihet."
+      "Etiketat janë shenja për renditjen e biletave: një dyqan, një klient, një ekip. Ato i përkasin tabelës. Shtojini nga një biletë, ose te <strong>Cilësimet e tabelës…</strong> → <strong>Etiketat</strong> me <strong>Etiketë e re</strong>, ku secila mund të riemërtohet, ri-ngjyroset ose fshihet. Në një kërkesë në ueb, shkruani një pjesë të emrit për të kërkuar mes etiketave të tabelës para se të krijoni një të re."
     ]
   },
   "fields": {

@@ -202,7 +202,7 @@
   "labels": {
     "title": "Oznake",
     "text": [
-      "Oznake su oznake za sortiranje tiketa: prodavnica, kupac, tim. Pripadaju tabli. Dodajte ih iz tiketa, ili u <strong>Postavke table…</strong> → <strong>Oznake</strong> s <strong>Nova oznaka</strong>, gdje se svaka može preimenovati, ponovo obojiti ili obrisati."
+      "Oznake su oznake za sortiranje tiketa: prodavnica, kupac, tim. Pripadaju tabli. Dodajte ih iz tiketa, ili u <strong>Postavke table…</strong> → <strong>Oznake</strong> s <strong>Nova oznaka</strong>, gdje se svaka može preimenovati, ponovo obojiti ili obrisati. Na tiketu u web aplikaciji unesite dio naziva da pretražite oznake na tabli prije nego što napravite novu."
     ]
   },
   "fields": {

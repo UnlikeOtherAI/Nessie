@@ -202,7 +202,7 @@
   "labels": {
     "title": "Labels",
     "text": [
-      "Labels sind Schlagwörter zum Sortieren von Tickets: ein Laden, ein Kunde, ein Team. Sie gehören zum Board. Fügen Sie sie einem Ticket hinzu oder unter <strong>Board-Einstellungen…</strong> → <strong>Labels</strong> mit <strong>Neues Label</strong>; dort lässt sich jedes umbenennen, neu einfärben oder löschen."
+      "Labels sind Schlagwörter zum Sortieren von Tickets: ein Laden, ein Kunde, ein Team. Sie gehören zum Board. Fügen Sie sie einem Ticket hinzu oder unter <strong>Board-Einstellungen…</strong> → <strong>Labels</strong> mit <strong>Neues Label</strong>; dort lässt sich jedes umbenennen, neu einfärben oder löschen. Geben Sie im Ticket in der Web-App einen Teil des Namens ein, um die Labels des Boards zu durchsuchen, bevor Sie ein neues anlegen."
     ]
   },
   "fields": {

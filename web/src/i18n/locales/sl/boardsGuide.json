@@ -202,7 +202,7 @@
   "labels": {
     "title": "Oznake",
     "text": [
-      "Oznake so značke za razvrščanje nalog: trgovina, stranka, ekipa. Pripadajo tabli. Dodate jih iz naloge ali v <strong>Nastavitve table…</strong> → <strong>Oznake</strong> z <strong>Nova oznaka</strong>, kjer lahko vsaki spremenite ime, barvo ali jo izbrišete."
+      "Oznake so značke za razvrščanje nalog: trgovina, stranka, ekipa. Pripadajo tabli. Dodate jih iz naloge ali v <strong>Nastavitve table…</strong> → <strong>Oznake</strong> z <strong>Nova oznaka</strong>, kjer lahko vsaki spremenite ime, barvo ali jo izbrišete. V zahtevku v spletni aplikaciji vnesite del imena, da pred ustvarjanjem nove oznake preiščete oznake na tabli."
     ]
   },
   "fields": {

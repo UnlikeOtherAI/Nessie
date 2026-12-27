@@ -202,7 +202,7 @@
   "labels": {
     "title": "Tunnisteet",
     "text": [
-      "Tunnisteet ovat tikettien lajitteluun käytettäviä merkkejä: kauppa, asiakas, tiimi. Ne kuuluvat taululle. Lisää niitä tiketistä tai kohdassa <strong>Taulun asetukset…</strong> → <strong>Tunnisteet</strong> painikkeella <strong>Uusi tunniste</strong>, jolloin jokaisen voi nimetä uudelleen, värittää uudelleen tai poistaa."
+      "Tunnisteet ovat tikettien lajitteluun käytettäviä merkkejä: kauppa, asiakas, tiimi. Ne kuuluvat taululle. Lisää niitä tiketistä tai kohdassa <strong>Taulun asetukset…</strong> → <strong>Tunnisteet</strong> painikkeella <strong>Uusi tunniste</strong>, jolloin jokaisen voi nimetä uudelleen, värittää uudelleen tai poistaa. Kirjoita verkkosovelluksessa tiketin tunnistekenttään osa nimestä, niin voit hakea taulun tunnisteita ennen uuden luomista."
     ]
   },
   "fields": {
