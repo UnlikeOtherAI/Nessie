@@ -389,6 +389,18 @@
         "Percakapan yang dibisukan tidak mengirim push, bahkan saat Anda disebut. Peringatan tetap muncul di lonceng Anda. Pengumuman yang ditandai wajib oleh admin tetap sampai kepada Anda meskipun dari percakapan yang dibisukan; lihat <channels>Saluran dan pesan langsung</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Progres langsung di ponsel Anda",
+      "text": [
+        "Di bawah <strong>Progres langsung</strong> pada <strong>Pemberitahuan</strong>, Anda melihat pekerjaan agen yang sedang Anda ikuti di ponsel. Untuk mulai mengikuti sebuah pekerjaan, <liveProgress>minta progres langsung dari agen</liveProgress>."
+      ],
+      "items": [
+        "Tekan <strong>Hentikan</strong> di samping sebuah pekerjaan untuk menghapusnya dari ponsel. Pekerjaannya tetap berjalan.",
+        "Matikan <strong>Biarkan agen menampilkan progres di ponsel saya</strong> untuk menghapus yang ada sekarang dan tidak mengizinkan yang baru.",
+        "Dengan <strong>Tampilkan teks pesan</strong> dimatikan, progres langsung hanya menunjukkan sejauh mana pekerjaan berjalan, tanpa nama atau langkahnya.",
+        "<strong>Jam tenang</strong> dan <strong>Mode fokus</strong> tidak menahannya, karena Anda memintanya."
+      ]
+    },
     "supervisionChoices": {
       "title": "Peringatan tentang orang yang Anda awasi",
       "text": [

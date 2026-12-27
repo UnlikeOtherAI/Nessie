@@ -187,6 +187,23 @@
       "<strong>Terminé</strong> ou <strong>Annulé</strong> : il est fini."
     ]
   },
+  "liveProgress": {
+    "title": "Recevoir l’avancement en direct sur votre téléphone",
+    "intro": "Demandez à n’importe quel agent l’avancement en direct, et une notification sur votre téléphone suit le travail jusqu’à ce qu’il soit terminé. Il vous faut l’application Nessie sur votre téléphone, connectée à la même équipe, avec les notifications autorisées.",
+    "steps": [
+      "Dans une conversation avec l’agent, dites ce que vous voulez suivre, par exemple <strong>Donnez-moi l’avancement en direct de la version</strong> ou <strong>Mettez ces trois tickets sur mon téléphone</strong>.",
+      "L’agent le lance et indique qu’il est sur votre téléphone. Il suit la liste de tâches de l’agent, ou les tickets que vous avez nommés.",
+      "Regardez votre écran de verrouillage ou vos notifications. Vous voyez le nom de l’agent, l’étape en cours, le nombre d’étapes ou de tickets terminés et une barre de progression.",
+      "Appuyez dessus pour ouvrir la conversation dans laquelle vous avez fait la demande."
+    ],
+    "notes": [
+      "<strong>iPhone et iPad.</strong> C’est une Live Activity sur l’écran de verrouillage, et dans la Dynamic Island sur un iPhone qui en est équipé. Il faut iOS 17.2 ou une version ultérieure. Balayez-la pour la retirer quand vous n’en voulez plus.",
+      "<strong>Android.</strong> C’est une notification avec une barre de progression qui reste en place et n’émet aucun son. Sur Android 16 et versions ultérieures, elle peut aussi apparaître dans la barre d’état sous forme de Live Update. Appuyez sur <strong>Arrêter</strong> ou balayez-la quand vous n’en voulez plus.",
+      "<strong>Quand le travail se termine,</strong> le résultat reste affiché pendant une heure. L’avancement en direct qui n’a pas changé depuis un jour est retiré.",
+      "Vous pouvez suivre cinq travaux à la fois. Retirer l’un d’eux de votre téléphone n’arrête pas le travail.",
+      "<settings>L’avancement en direct dans Vos paramètres</settings> liste ce qui se trouve actuellement sur votre téléphone et propose un interrupteur pour tout."
+    ]
+  },
   "steer": {
     "title": "Changer de cap pendant son travail",
     "steps": [

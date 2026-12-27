@@ -187,6 +187,23 @@
       "<strong>Tamamlandı</strong> veya <strong>İptal edildi</strong>: sona erdi."
     ]
   },
+  "liveProgress": {
+    "title": "Telefonunuzda canlı ilerlemeyi görün",
+    "intro": "Herhangi bir ajandan canlı ilerleme isteyin; telefonunuzdaki bildirim, iş bitene kadar işle birlikte güncellenir. Telefonunuzda Nessie uygulaması olmalı, aynı takıma giriş yapmış olmalısınız ve bildirimlere izin vermiş olmalısınız.",
+    "steps": [
+      "Ajanla olan sohbette takip etmek istediğinizi söyleyin, örneğin <strong>Sürümle ilgili canlı ilerlemeyi göster</strong> veya <strong>Bu üç görevi telefonuma koy</strong>.",
+      "Ajan bunu başlatır ve telefonunuzda olduğunu bildirir. Ajanın kendi yapılacaklar listesini ya da adını verdiğiniz görevleri izler.",
+      "Kilit ekranınıza ya da bildirimlerinize bakın. Ajanın adını, mevcut adımı, kaç adım veya görevin tamamlandığını ve bir ilerleme çubuğunu görürsünüz.",
+      "Dokunarak istediğiniz sohbeti açın."
+    ],
+    "notes": [
+      "<strong>iPhone ve iPad.</strong> Kilit ekranında bir Live Activity’dir ve Dynamic Island’ı olan bir iPhone’da Dynamic Island’da görünür. iOS 17.2 veya sonrası gerekir. Artık istemediğinizde kaydırarak kapatın.",
+      "<strong>Android.</strong> Yerinde duran ve ses çıkarmayan, ilerleme çubuklu bir bildirimdir. Android 16 ve sonrasında durum çubuğunda bir Live Update olarak da görünebilir. Artık istemediğinizde <strong>Durdur</strong>’a basın veya kaydırarak kapatın.",
+      "<strong>İş bittiğinde</strong> sonuç bir saat kalır. Bir gün boyunca değişmeyen canlı ilerleme kaldırılır.",
+      "Aynı anda beş işi takip edebilirsiniz. Bir işi telefonunuzdan kaldırmak işi durdurmaz.",
+      "<settings>Ayarlarınız’daki canlı ilerleme</settings>, şu an telefonunuzda olanları listeler ve hepsi için bir anahtar içerir."
+    ]
+  },
   "steer": {
     "title": "Çalışırken yönü değiştirin",
     "steps": [

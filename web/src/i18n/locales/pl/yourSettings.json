@@ -389,6 +389,18 @@
         "Wyciszona rozmowa nie wysyła push, nawet gdy ktoś cię wspomni. Alert nadal pojawia się w twoim dzwonku. Ogłoszenia oznaczone przez administratorów jako obowiązkowe docierają do ciebie nawet z wyciszonej rozmowy; zobacz <channels>Kanały i wiadomości bezpośrednie</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Postęp na żywo na twoim telefonie",
+      "text": [
+        "W sekcji <strong>Powiadomienia</strong>, pod <strong>Postęp na żywo</strong>, widzisz prace agentów, które teraz śledzisz na telefonie. Aby zacząć śledzić pracę, <liveProgress>poproś agenta o postęp na żywo</liveProgress>."
+      ],
+      "items": [
+        "Naciśnij <strong>Zatrzymaj</strong> przy pracy, aby zdjąć ją z telefonu. Praca trwa dalej.",
+        "Wyłącz <strong>Agenci mogą pokazywać postęp na moim telefonie</strong>, aby usunąć to, co jest teraz, i nie zezwalać na nowe.",
+        "Przy wyłączonej opcji <strong>Pokaż treść wiadomości</strong> postęp na żywo pokazuje, jak daleko jest praca, bez jej nazwy i kroków.",
+        "<strong>Ciche godziny</strong> i <strong>Tryb skupienia</strong> go nie wstrzymują, bo o to poprosiłeś."
+      ]
+    },
     "supervisionChoices": {
       "title": "Alerty o osobach, które nadzorujesz",
       "text": [

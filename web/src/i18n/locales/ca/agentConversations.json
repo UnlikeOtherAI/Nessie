@@ -187,6 +187,23 @@
       "<strong>Completat</strong> o <strong>Cancel·lat</strong>: ha acabat."
     ]
   },
+  "liveProgress": {
+    "title": "Rep el progrés en directe al teu telèfon",
+    "intro": "Demana a qualsevol agent el progrés en directe i una notificació al teu telèfon seguirà la feina fins que acabi. Necessites l’aplicació Nessie al telèfon, amb la sessió iniciada al mateix equip i amb les notificacions permeses.",
+    "steps": [
+      "En una conversa amb l’agent, digues què vols seguir, per exemple <strong>Dona’m el progrés en directe de la versió</strong> o <strong>Posa aquests tres tiquets al meu telèfon</strong>.",
+      "L’agent l’inicia i diu que és al teu telèfon. Segueix la llista de tasques del mateix agent, o els tiquets que has indicat.",
+      "Mira la pantalla de bloqueig o les notificacions. Veus el nom de l’agent, el pas actual, quants passos o tiquets estan fets i una barra de progrés.",
+      "Toca-la per obrir la conversa on ho has demanat."
+    ],
+    "notes": [
+      "<strong>iPhone i iPad.</strong> És una Live Activity a la pantalla de bloqueig i, en un iPhone que en tingui, a la Dynamic Island. Cal iOS 17.2 o posterior. Fes-la lliscar per treure-la quan ja no la vulguis.",
+      "<strong>Android.</strong> És una notificació amb una barra de progrés que es queda al seu lloc i no fa soroll. A Android 16 o posterior també pot aparèixer a la barra d’estat com a Live Update. Prem <strong>Atura</strong> o fes-la lliscar quan ja no la vulguis.",
+      "<strong>Quan la feina acaba,</strong> el resultat es queda una hora. El progrés en directe que no ha canviat en un dia s’esborra.",
+      "Pots seguir cinc feines alhora. Treure’n una del telèfon no atura la feina.",
+      "<settings>El progrés en directe a La teva configuració</settings> llista el que hi ha ara al telèfon i té un interruptor per a tot."
+    ]
+  },
   "steer": {
     "title": "Canvia de rumb mentre treballa",
     "steps": [

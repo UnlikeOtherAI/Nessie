@@ -2,6 +2,7 @@
 // answered on this computer's loopback only. How to start it for each journey is in README.md here.
 import { createServer } from 'node:http'
 import { createNativeClientsFixture } from '../clients-native/fixture.mjs'
+import { createLiveProgressFixture } from '../live-progress-native/fixture.mjs'
 import { adminFinance } from './admin-finance.mjs'
 import { createNativeSignIn, FIRST_RUN_TOKEN, FIXTURE_BEARER, SIGN_IN_CODE } from './sign-in.mjs'
 
@@ -34,6 +35,7 @@ const agentDetails = adminFixture
 const workflows = adminFixture
   ? (await import('../../../admin/e2e/navigation/native-workflow-library.mjs')).createNativeWorkflowLibrary()
   : null
+const liveProgress = createLiveProgressFixture()
 const theme = adminFixture && process.env.ADMIN_NATIVE_TAB === 'appearance'
   ? await (await import('../../../admin/e2e/navigation/native-theme-fixtures.mjs')).createNativeThemeFixture()
   : null
@@ -55,8 +57,8 @@ const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 
 /** Asks the active fixture, whose answers are in the form of a Playwright route. */
 async function answer(route, request) {
-  return finance?.respond(route) ?? theme?.respond(route) ?? workflows?.respond(route) ?? agentDetails?.respond(route)
-    ?? fixtures.respond(route, request)
+  return liveProgress.respond(route) ?? finance?.respond(route) ?? theme?.respond(route) ?? workflows?.respond(route)
+    ?? agentDetails?.respond(route) ?? fixtures.respond(route, request)
 }
 const recordOf = ({ json, body }) => json ?? JSON.parse(body)
 async function readMe() {
@@ -182,7 +184,7 @@ const server = createServer(async (incoming, response) => {
       const fulfill = async options => {
         const { status = 200, contentType, headers } = options
         const person = url.pathname.startsWith('/api/auth/me') && status === 200 ? recordOf(options).data : null
-        const json = person?.user ? { data: signIn.describe(person) } : options.json
+        const json = person?.user ? { data: signIn.describe(liveProgress.describe(person)) } : options.json
         response.writeHead(status, { 'content-type': contentType || 'application/json', ...headers })
         if (directory && directoryDelay && status === 200) {
           // Hold the first live directory beyond the mount deadline without triggering

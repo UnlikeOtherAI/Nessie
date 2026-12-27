@@ -8,6 +8,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import widget from '../../modules/nessie-live-progress/widget-ios/sources.js'
 
 const here = name => fileURLToPath(new URL(name, import.meta.url))
 const modules = here('../../modules/')
@@ -29,6 +30,12 @@ try {
   emit('NessieVoiceCall', swiftIn(join(modules, 'nessie-voice-call/ios/')))
   const session = join(modules, 'nessie-session/ios/')
   if (existsSync(session)) emit('NessieSession', swiftIn(session))
+
+  // Live progress is two programs: the module inside the app, and the widget extension beside it.
+  const live = join(modules, 'nessie-live-progress')
+  emit('NessieLiveProgress', swiftIn(join(live, 'ios')))
+  swiftc(['-parse-as-library', '-application-extension', '-module-name', 'NessieLiveProgressWidget',
+    ...widget.map(file => join(live, file))])
 
   const chat = swiftIn(join(modules, 'nessie-chat/ios/')).filter(file => !file.endsWith('/BasicChatSurface.swift'))
   // Two small batches at a time keep this under 4 GB, so a Mac somebody works on can run it. Every batch

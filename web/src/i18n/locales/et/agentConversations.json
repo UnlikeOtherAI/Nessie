@@ -187,6 +187,23 @@
       "<strong>Valmis</strong> või <strong>Tühistatud</strong>: see on lõppenud."
     ]
   },
+  "liveProgress": {
+    "title": "Vaata reaalajas edenemist oma telefonis",
+    "intro": "Küsi mis tahes agendilt reaalajas edenemist, ja teatis sinu telefonis liigub tööga kaasas, kuni see on valmis. Vajad telefonis Nessie rakendust, mis on sisse logitud samasse tiimi, ja lubatud teatisi.",
+    "steps": [
+      "Vestluses agendiga ütle, mida tahad jälgida, näiteks <strong>Anna mulle väljalaske reaalajas edenemine</strong> või <strong>Pane need kolm piletit mu telefonile</strong>.",
+      "Agent alustab ja ütleb, et see on sinu telefonis. See jälgib agendi enda ülesannete loendit või sinu nimetatud pileteid.",
+      "Vaata oma lukustusekraani või teatisi. Näed agendi nime, praegust sammu, mitu sammu või piletit on tehtud ja edenemisriba.",
+      "Puuduta seda, et avada vestlus, kus küsisid."
+    ],
+    "notes": [
+      "<strong>iPhone ja iPad.</strong> See on Live Activity lukustusekraanil ja iPhone'is, millel on Dynamic Island, seal. Vajab iOS 17.2 või uuemat. Pühi see eemale, kui seda enam ei taha.",
+      "<strong>Android.</strong> See on teatis edenemisribaga, mis jääb paigale ega tee heli. Android 16 ja uuemad versioonid võivad seda kuvada ka olekuribal Live Updatena. Vajuta <strong>Lõpeta</strong> või pühi eemale, kui seda enam ei taha.",
+      "<strong>Kui töö lõpeb,</strong> tulemus jääb alles tunniks. Reaalajas edenemine, mis ei ole päeva jooksul muutunud, eemaldatakse.",
+      "Korraga võid jälgida viit tööd. Ühe eemaldamine telefonist ei peata seda tööd.",
+      "<settings>Reaalajas edenemine rubriigis Your settings</settings> loetleb, mis on praegu telefonis, ja sellel on lüliti kõigi jaoks."
+    ]
+  },
   "steer": {
     "title": "Muuda suunda töö ajal",
     "steps": [

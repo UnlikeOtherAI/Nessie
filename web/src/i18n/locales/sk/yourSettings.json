@@ -389,6 +389,18 @@
         "Stíšená konverzácia neposiela push upozornenie, ani keď vás niekto označí. Upozornenie sa stále zobrazí vo vašom zvončeku. Oznámenia, ktoré správcovia označia ako povinné, sa k vám dostanú aj zo stíšenej konverzácie; pozrite si <channels>Kanály a priame správy</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Živý priebeh na vašom telefóne",
+      "text": [
+        "V časti <strong>Upozornenia</strong> pod <strong>Živý priebeh</strong> vidíte práce agentov, ktoré teraz sledujete vo svojom telefóne. Ak chcete začať sledovať prácu, <liveProgress>požiadajte agenta o živý priebeh</liveProgress>."
+      ],
+      "items": [
+        "Pri práci stlačte <strong>Zastaviť</strong>, aby ste ju odobrali z telefónu. Práca pokračuje.",
+        "Vypnite <strong>Agenti môžu ukazovať priebeh v mojom telefóne</strong>, aby sa odstránilo, čo je tam teraz, a nič ďalšie sa nepovolilo.",
+        "Keď je <strong>Zobraziť text správy</strong> vypnuté, živý priebeh ukazuje len to, ako ďaleko práca pokročila, bez jej názvu a krokov.",
+        "<strong>Tiché hodiny</strong> ani <strong>Režim sústredenia</strong> ho nezastavia, pretože ste o to požiadali."
+      ]
+    },
     "supervisionChoices": {
       "title": "Upozornenia o ľuďoch, na ktorých dohliadate",
       "text": [

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { BUILTIN_TOOL_DEFINITIONS, MEMORY_SAVE_TOOL_ID } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, LIVE_PROGRESS_START_TOOL_ID, MEMORY_SAVE_TOOL_ID } from '@nessie/runtime'
 
 import type { McpToolset } from '../mcp-toolset.js'
 import { createRunToolCatalog } from '../tool-catalog-adapter.js'
@@ -15,9 +15,9 @@ const started = (contextWindowTokens: number, liveRequester: boolean, held = BUI
   holdStartupTools(catalog, { liveRequester, ticketWork })
   return catalog
 }
-const HELPING = [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers']
+const HELPING = [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers', LIVE_PROGRESS_START_TOOL_ID]
 
-test('a person talking to the agent finds memory, help and the report offer loaded', () => {
+test('a person talking to the agent finds memory, help, the report offer and live progress loaded', () => {
   const { activeIds } = started(128_000, true).snapshot()
   for (const id of ['memory_search', 'system_tool_feedback', ...HELPING]) assert.ok(activeIds.includes(id), id)
 })

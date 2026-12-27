@@ -226,6 +226,33 @@
           "description": "Die Person versucht immer wieder, eine Regel zu umgehen, die Sie gesetzt haben, obwohl sie weiß, dass sie gilt."
         }
       }
+    },
+    "live": {
+      "title": "Live-Fortschritt",
+      "description": "Bitte einen Agenten, dir zu zeigen, wie weit eine Arbeit ist, zum Beispiel „Zeig mir den Fortschritt des Releases auf meinem Handy“. Er erscheint auf dem Sperrbildschirm deines iPhones oder in deinen Android-Benachrichtigungen und ändert sich mit der Arbeit, bis sie fertig ist.",
+      "allow": "Agenten dürfen Fortschritt auf meinem Handy zeigen",
+      "allowDescription": "Nur wenn du darum bittest. Beim Ausschalten verschwindet auch, was gerade dort ist.",
+      "now": "Gerade auf deinem Handy",
+      "empty": "Auf deinem Handy ist gerade nichts.",
+      "loading": "Live-Fortschritt wird geladen …",
+      "loadFailed": "Der Live-Fortschritt konnte nicht geladen werden.",
+      "checklist": "Checkliste",
+      "ticketCount_one": "{{count}} Ticket",
+      "ticketCount_other": "{{count}} Tickets",
+      "starting": "Startet",
+      "steps": "Schritte {{done}}/{{total}}",
+      "tickets": "Tickets {{done}}/{{total}}",
+      "state": {
+        "working": "Arbeitet",
+        "waiting": "Wartet",
+        "done": "Fertig",
+        "failed": "Fehlgeschlagen",
+        "stopped": "Gestoppt"
+      },
+      "stop": "Stoppen",
+      "stopping": "Wird gestoppt …",
+      "stopLabel": "„{{name}}“ vom Handy entfernen",
+      "stopFailed": "Das konnte nicht vom Handy entfernt werden."
     }
   },
   "appearance": {

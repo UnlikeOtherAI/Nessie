@@ -389,6 +389,18 @@
         "Ní sheoltar push ar bith chuig comhrá múchta, fiú nuair a luaitear thú. Fanann an foláireamh i do chloig. Tagann fógraí a mharcálann riarthóirí mar éigeantach fiú ó chomhrá múchta; féach <channels>Cainéil agus teachtaireachtaí díreacha</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Dul chun cinn beo ar do fhón",
+      "text": [
+        "Faoi <strong>Dul chun cinn beo</strong> i <strong>Notifications</strong> feiceann tú obair na ngníomhaithe a leanann tú ar do fhón anois. Chun tús a chur le hobair a leanúint, <liveProgress>iarr ar ghníomhaire dul chun cinn beo</liveProgress>."
+      ],
+      "items": [
+        "Brúigh <strong>Stop</strong> in aice le hobair chun í a bhaint de do fhón. Leanann an obair ar aghaidh.",
+        "Cas as <strong>Lig do ghníomhaithe dul chun cinn a thaispeáint ar mo fhón</strong> chun an rud atá ann anois a bhaint agus gan a thuilleadh a cheadú.",
+        "Le <strong>Taispeáin téacs teachtaireachta</strong> as, taispeánann dul chun cinn beo cé chomh fada is atá an obair, gan a hainm ná a céimeanna.",
+        "Ní chuireann <strong>Quiet hours</strong> ná <strong>Focus mode</strong> bac uirthi, mar d’iarr tú í."
+      ]
+    },
     "supervisionChoices": {
       "title": "Foláireamh faoi dhaoine a mhaoirsíonn tú",
       "text": [

@@ -55,6 +55,7 @@ import { boardCreateTool } from './tools/board-create.js'
 import { calendarTools } from './tools/calendar.js'
 import { channelSearchTools } from './tools/channel-search.js'
 import { channelsInboxTools } from './tools/channels-inbox.js'
+import { liveProgressTools } from './tools/live-progress.js'
 import { clientsChannelAccessTools } from './tools/clients-channel-access.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
 import { clientsChannelTools } from './tools/clients-channels.js'
@@ -291,7 +292,7 @@ export const nessieMcpToolSections = (
     id: 'channels-inbox', domain: 'channels', access: null,
     title: 'Channels · Inbox',
     skill: channelsInboxSkill, workflows: [],
-    tools: [...channelsInboxTools(), ...channelSearchTools()],
+    tools: [...channelsInboxTools(), ...channelSearchTools(), ...liveProgressTools()],
   },
   {
     id: 'clients-inbox', domain: 'clients', access: 'comms',

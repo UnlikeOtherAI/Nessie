@@ -4,6 +4,7 @@ import Constants from 'expo-constants'
 import * as Notifications from 'expo-notifications'
 import type { DevicePushToken } from 'expo-notifications'
 import { Platform } from 'react-native'
+import { nessieLiveProgress, type LiveProgressPhone } from '../../modules/nessie-live-progress'
 import { reportMobileFault } from './error-reporting'
 import { createPushTapConsumer, pushResponseKey } from './push-response'
 
@@ -15,6 +16,8 @@ export type NativePushRegistration = {
   token: string
   appVersion?: string
   apnsEnvironment?: 'sandbox' | 'production'
+  /** Absent where this phone cannot show live progress, or the person switched it off in the system. */
+  liveProgress?: LiveProgressPhone
 }
 
 Notifications.setNotificationHandler({
@@ -71,6 +74,7 @@ const registrationFromDeviceToken = async (
   const nativeApnsEnvironment = deviceToken.type === 'ios'
     ? await Application.getIosPushNotificationServiceEnvironmentAsync()
     : null
+  const liveProgress = await nessieLiveProgress?.phone()
   return {
     platform: deviceToken.type,
     token: deviceToken.data,
@@ -78,6 +82,7 @@ const registrationFromDeviceToken = async (
     ...(nativeApnsEnvironment === 'development' || nativeApnsEnvironment === 'production'
       ? { apnsEnvironment: nativeApnsEnvironment === 'development' ? 'sandbox' : 'production' }
       : {}),
+    ...(liveProgress ? { liveProgress } : {}),
   }
 }
 
@@ -128,19 +133,24 @@ export const getNativePushRegistration = async (): Promise<NativePushRegistratio
   }
 }
 
-/** Registers a rolled APNs/FCM token before the old installation token dies. */
+/** Registers a rolled APNs/FCM token before the old installation token dies, and what live progress needs beside it. */
 export const subscribeToPushTokenChanges = (
   onRegistration: (registration: NativePushRegistration) => void,
 ): (() => void) => {
-  const subscription = Notifications.addPushTokenListener((deviceToken) => {
-    void registrationFromDeviceToken(deviceToken)
-      .then((registration) => {
-        if (registration) onRegistration(registration)
-        else reportMobileFault('push_token_failed')
-      })
-      .catch((error) => reportMobileFault('push_token_failed', error))
+  const register = (deviceToken: DevicePushToken): Promise<void> => registrationFromDeviceToken(deviceToken)
+    .then((registration) => {
+      if (registration) onRegistration(registration)
+      else reportMobileFault('push_token_failed')
+    })
+  const failed = (error: unknown): void => reportMobileFault('push_token_failed', error)
+  const token = Notifications.addPushTokenListener((deviceToken) => { register(deviceToken).catch(failed) })
+  const phone = nessieLiveProgress?.addListener('onPhoneChange', () => {
+    void (async () => {
+      const { granted } = await Notifications.getPermissionsAsync()
+      if (granted) await register(await Notifications.getDevicePushTokenAsync())
+    })().catch(failed)
   })
-  return () => subscription.remove()
+  return () => { token.remove(); phone?.remove() }
 }
 
 /**
@@ -149,18 +159,23 @@ export const subscribeToPushTokenChanges = (
  */
 export const stopNativePush = (): Promise<void> => Notifications.unregisterForNotificationsAsync()
 
+/** Android would take live progress along with the messages, and that goes on while the app is open. */
+const clearCards = (): Promise<unknown> =>
+  nessieLiveProgress?.clearOtherNotifications?.() ?? Notifications.dismissAllNotificationsAsync()
+
 /** Native presentation only; the API remains the authoritative attention state. */
 export const reconcileNativeAttentionPresentation = async (total: number): Promise<void> => {
   if (Platform.OS === 'ios' || Platform.OS === 'android') {
-    await Notifications.setBadgeCountAsync(Math.max(0, Math.floor(total)))
-      .catch((error) => reportMobileFault('push_clear_failed', error))
+    const count = Math.max(0, Math.floor(total))
+    // For a count of zero, Expo clears every notification of the app on Android.
+    await (count === 0 && Platform.OS === 'android' ? clearCards() : Notifications.setBadgeCountAsync(count))
+      .catch((error: unknown) => reportMobileFault('push_clear_failed', error))
   }
 }
 
 /** Clear cards once the user is actively looking at Nessie, never durable state. */
 export const dismissNativeNotificationCards = async (): Promise<void> => {
-  await Notifications.dismissAllNotificationsAsync()
-    .catch((error) => reportMobileFault('push_clear_failed', error))
+  await clearCards().catch((error: unknown) => reportMobileFault('push_clear_failed', error))
 }
 
 const dataRecord = (value: unknown): Record<string, unknown> | null =>
