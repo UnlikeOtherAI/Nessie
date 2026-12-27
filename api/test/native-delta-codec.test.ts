@@ -228,6 +228,9 @@ test('native delta policy allows real non-admin routes and blocks admin, finance
     ['GET', '/api/v1/t3/environments'],
     // Search and already-incremental queries
     ['GET', '/api/v1/messaging/search?q=hello'],
+    ['GET', '/api/v1/messaging/messages/search?q=hello'],
+    ['GET', '/api/v1/messaging/messages/search/page'],
+    ['GET', '/api/v1/messaging/channels/c1/messages/search?q=hello'],
     ['GET', '/api/v1/messaging/threads/00000000-0000-4000-8000-000000000001/messages?updatedSince=2026-12-23T00:00:00Z'],
     ['GET', '/api/v1/comms/conversations/00000000-0000-4000-8000-000000000001/messages?afterSeq=5'],
     // Non-query POST writes
