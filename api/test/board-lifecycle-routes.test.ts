@@ -6,9 +6,45 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyReply } from 'fastify'
 import { seedTaskActivity } from '../../packages/team-admin/test/task-activity-db-fixture.js'
 import { registerBoardRoutes } from '../src/routes/boards.js'
+import { registerTaskRoutes } from '../src/routes/tasks.js'
+import { createRouteHarness } from './task-activity-route-harness.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('archiving the default board keeps implicit tickets readable but removes edit rights', async t => {
+  const prisma = new PrismaClient()
+  const h = await createRouteHarness(prisma, [registerBoardRoutes, registerTaskRoutes])
+  t.after(async () => { await h.close(); await prisma.$disconnect() })
+  const { projectId, defaultBoardId, devBoardId, taskId } = h.ids
+  const board = `/api/v1/tasks/projects/${projectId}/boards/${defaultBoardId}`
+  const detail = async () => {
+    const read = await h.app.inject({ method: 'GET', url: `/api/v1/tasks/${taskId}` })
+    assert.equal(read.statusCode, 200, read.body)
+    return read.json().data
+  }
+  const before = await detail()
+  assert.equal(before.boardId, null)
+  assert.equal(before.viewerCanEdit, true)
+  const archive = await h.app.inject({
+    method: 'POST', url: `${board}/remove`, payload: { action: 'archive', newDefaultBoardId: devBoardId },
+  })
+  assert.equal(archive.statusCode, 200, archive.body)
+  const frozen = await detail()
+  assert.equal(frozen.boardPlacement.boardId, defaultBoardId)
+  assert.equal(frozen.viewerCanEdit, false)
+  const cards = await h.app.inject({ method: 'GET', url: `${board}/tasks` })
+  assert.equal(cards.statusCode, 200, cards.body)
+  assert.deepEqual(cards.json().data.tasks.map((task: { id: string; viewerCanEdit: boolean }) =>
+    [task.id, task.viewerCanEdit]), [[taskId, false]])
+  const move = await h.app.inject({
+    method: 'POST', url: `${board}/remove`, payload: { action: 'move', targetBoardId: devBoardId },
+  })
+  assert.equal(move.statusCode, 200, move.body)
+  const moved = await detail()
+  assert.equal(moved.boardPlacement.boardId, devBoardId)
+  assert.equal(moved.viewerCanEdit, true)
+})
 
 dbTest('board removal API requires authority and explicit disposition; archive remains readable', async (t) => {
   const prisma = new PrismaClient()

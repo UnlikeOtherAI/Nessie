@@ -138,6 +138,9 @@ tickets hidden by a filter, render limit, or ticket archive:
   board before showing Retry. A match opens the read-only board with the ticket
   selected. When the board omits a card, its own ticket read must confirm that
   it still belongs to this project and board.
+  The shared ticket record reports `viewerCanEdit: false` for an archived board
+  or project, including in search and direct ticket reads on mobile. A managed
+  board can further restrict a card but cannot grant it back an edit right.
 - **Move to another board:** explicitly choose another active board in the
   project. Move the entire pool and source ownership, preserve ticket
   statuses, labels and types, clear obsolete column placements, then remove

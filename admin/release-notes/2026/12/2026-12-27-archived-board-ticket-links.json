@@ -3,6 +3,7 @@
   "audience": "system",
   "title": "Open archived board tickets from search",
   "changes": [
-    "Search results and saved ticket links now open the ticket on its archived board in read-only mode. Close the ticket to see the rest of the archive."
+    "Search results and saved ticket links now open the ticket on its archived board in read-only mode. Close the ticket to see the rest of the archive.",
+    "Opening the ticket directly on your phone also hides editing controls while its board is archived."
   ]
 }
