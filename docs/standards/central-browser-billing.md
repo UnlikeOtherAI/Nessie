@@ -7,6 +7,11 @@ Organisation and team administrator roles grant none of these rights. Personal
 and company connection screens show availability, price and browser preferences;
 they do not collect keys. Legacy chat setup cards refuse submission.
 
+The superuser form marks each missing field on submit. Whitespace alone is
+empty. The web form focuses the first missing field and keeps the other
+field's error in place until it is edited. Incomplete submissions never
+contact the provider.
+
 ## Price and payer
 
 Nessie charges the verified Browserbase minute rate plus 10%. Browserbase bills

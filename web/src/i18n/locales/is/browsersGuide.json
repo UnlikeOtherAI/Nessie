@@ -56,7 +56,7 @@
   "before": {
     "title": "Áður en þú notar skýjavafrann",
     "steps": [
-      "Ofurnotandi í Nessie setur upp sameiginlegan Browserbase-reikning undir <strong>Ofurnotendur → Skýjavafrar</strong>. Nessie útvegar þann reikning, þannig að þú tengir engan og þarft ekki API-lykil. Athugaðu fyrirframgreidda stöðu þína undir <strong>Inneign og reikningar</strong>. Vafratími er rukkaður fyrir hverja byrjaða mínútu á verðinu sem sýnt er í stillingum vafra. Nessie greiðir fasta mánaðaráskriftina.",
+      "Ofurnotandi í Nessie setur upp sameiginlegan Browserbase-reikning undir <strong>Ofurnotendur → Skýjavafrar</strong>. Nessie útvegar þann reikning, þannig að þú tengir engan og þarft ekki API-lykil. Athugaðu fyrirframgreidda stöðu þína undir <strong>Inneign og reikningar</strong>. Vafratími er rukkaður fyrir hverja byrjaða mínútu á verðinu sem sýnt er í stillingum vafra. Nessie greiðir fasta mánaðaráskriftina. Á uppsetningareyðublaði ofurnotandans sést ef API-lykil eða auðkenni verkefnis vantar.",
       "Ef vafrinn segir að yfirfara þurfi reikningamál skaltu velja <strong>Opna reikningamál</strong> eða hafa samband við kerfisstjóra stofnunarinnar.",
       "Kveiktu á <strong>Vafri</strong> undir <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> hjá agentinum til að leyfa greidda skýjavafrun.",
       "Skráðu þig einu sinni inn á reikningana sem umboðsmaðurinn á að nota, eins og lýst er undir <signIn>Innskráningar og lykilorð</signIn>."

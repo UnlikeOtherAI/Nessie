@@ -56,7 +56,7 @@
   "before": {
     "title": "Ennen pilviselaimen käyttöä",
     "steps": [
-      "Nessien superkäyttäjä määrittää jaetun Browserbase-tilin kohdassa <strong>Superkäyttäjät → Pilviselaimet</strong>. Nessie tarjoaa tilin, joten sinun ei tarvitse yhdistää omaa eikä tarvitse API-avainta. Tarkista ennakkomaksettu saldosi kohdasta <strong>Hyvitykset ja laskutus</strong>. Selainaika laskutetaan alkavalta minuutilta selainasetuksissa näkyvällä hinnalla. Nessie maksaa kiinteän kuukausimaksun.",
+      "Nessien superkäyttäjä määrittää jaetun Browserbase-tilin kohdassa <strong>Superkäyttäjät → Pilviselaimet</strong>. Nessie tarjoaa tilin, joten sinun ei tarvitse yhdistää omaa eikä tarvitse API-avainta. Tarkista ennakkomaksettu saldosi kohdasta <strong>Hyvitykset ja laskutus</strong>. Selainaika laskutetaan alkavalta minuutilta selainasetuksissa näkyvällä hinnalla. Nessie maksaa kiinteän kuukausimaksun. Pääkäyttäjän asetuslomake ilmoittaa, jos API-avain tai projektin tunnus puuttuu.",
       "Jos selain ilmoittaa, että laskutus vaatii huomiota, valitse <strong>Avaa laskutus</strong> tai ota yhteyttä organisaatiosi ylläpitäjään.",
       "Kytke <strong>Selain</strong> päälle agentin kohdasta <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong>, jotta maksullinen pilviselaus on sallittu.",
       "Kirjaudu kerran sisään tileille, joita agentin pitää käyttää, kuten kohdassa <signIn>Kirjautumiset ja salasanat</signIn> kerrotaan."

@@ -56,7 +56,7 @@
   "before": {
     "title": "Než použijete cloudový prohlížeč",
     "steps": [
-      "Správce instance Nessie nastaví sdílený účet Browserbase v části <strong>Superuživatelé → Cloudové prohlížeče</strong>. Účet poskytuje Nessie, takže ho nepřipojujete a API klíč nepotřebujete. Zůstatek předplacených kreditů zkontrolujte v části <strong>Kredity a fakturace</strong>. Čas v prohlížeči se účtuje za každou započatou minutu podle ceny uvedené v nastavení prohlížečů. Pevný měsíční poplatek hradí Nessie.",
+      "Správce instance Nessie nastaví sdílený účet Browserbase v části <strong>Superuživatelé → Cloudové prohlížeče</strong>. Účet poskytuje Nessie, takže ho nepřipojujete a API klíč nepotřebujete. Zůstatek předplacených kreditů zkontrolujte v části <strong>Kredity a fakturace</strong>. Čas v prohlížeči se účtuje za každou započatou minutu podle ceny uvedené v nastavení prohlížečů. Pevný měsíční poplatek hradí Nessie. Formulář pro superuživatele upozorní na chybějící klíč API nebo ID projektu.",
       "Pokud prohlížeč oznámí, že je třeba vyřešit fakturaci, zvolte <strong>Otevřít fakturaci</strong> nebo kontaktujte správce své organizace.",
       "Zapněte přepínač <strong>Prohlížeč</strong> v části agentových <strong>Pokročilé</strong> → <strong>Přístup</strong>, čímž povolíte placené procházení v cloudu.",
       "Jednou se přihlaste k účtům, které má agent používat, jak je popsáno v <signIn>Přihlášeních a heslech</signIn>."

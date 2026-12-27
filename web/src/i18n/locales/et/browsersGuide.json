@@ -56,7 +56,7 @@
   "before": {
     "title": "Enne pilvebrauseri kasutamist",
     "steps": [
-      "Nessie instantsi superkasutaja seadistab jagatud Browserbase'i konto jaotises <strong>Superkasutajad → Pilvebrauserid</strong>. Konto annab Nessie, nii et sa ei pea seda ise ühendama ega API-võtit vajama. Kontrolli ettemakstud jääki jaotises <strong>Krediidid ja arveldus</strong>. Brauseriaega arveldatakse alustatud minuti kaupa, hind on näha brauseri seadetes. Fikseeritud igakuise tellimuse tasub Nessie.",
+      "Nessie instantsi superkasutaja seadistab jagatud Browserbase'i konto jaotises <strong>Superkasutajad → Pilvebrauserid</strong>. Konto annab Nessie, nii et sa ei pea seda ise ühendama ega API-võtit vajama. Kontrolli ettemakstud jääki jaotises <strong>Krediidid ja arveldus</strong>. Brauseriaega arveldatakse alustatud minuti kaupa, hind on näha brauseri seadetes. Fikseeritud igakuise tellimuse tasub Nessie. Ülemkasutaja seadistusvorm näitab, kui API-võti või projekti ID on puudu.",
       "Kui brauser teatab, et arveldamine vajab tähelepanu, valige <strong>Ava arveldamine</strong> või võtke ühendust oma organisatsiooni administraatoriga.",
       "Lülita agendi <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong> all sisse <strong>Brauser</strong>, et lubada tasuline pilvebrauseri kasutamine.",
       "Logi kord sisse kontodesse, mida agent peaks kasutama, nagu on kirjeldatud jaotises <signIn>Sisselogimised ja paroolid</signIn>."

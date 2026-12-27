@@ -56,7 +56,7 @@
   "before": {
     "title": "Sula n-úsáideann tú an brabhsálaí sa néal",
     "steps": [
-      "Socraíonn superuser Nessie an cuntas comhroinnte Browserbase faoi <strong>Super users → Cloud browsers</strong>. Soláthraíonn Nessie an cuntas sin, mar sin ní nascann tú ceann ar bith agus ní theastaíonn eochair API uait. Seiceáil do chothromas réamhíoctha faoi <strong>Credits and billing</strong>. Cuirtear am brabhsálaí i rith ar gach nóiméad tosaithe, ag an bpraghas a thaispeántar i socruithe an bhrabhsálaí. Íocann Nessie an fo-scríbhinn mhíosúil shocraithe.",
+      "Socraíonn superuser Nessie an cuntas comhroinnte Browserbase faoi <strong>Super users → Cloud browsers</strong>. Soláthraíonn Nessie an cuntas sin, mar sin ní nascann tú ceann ar bith agus ní theastaíonn eochair API uait. Seiceáil do chothromas réamhíoctha faoi <strong>Credits and billing</strong>. Cuirtear am brabhsálaí i rith ar gach nóiméad tosaithe, ag an bpraghas a thaispeántar i socruithe an bhrabhsálaí. Íocann Nessie an fo-scríbhinn mhíosúil shocraithe. Léiríonn foirm shocraithe an tsárúsáideora má tá eochair API nó aitheantas tionscadail ar iarraidh.",
       "Má deir an brabhsálaí gur gá aird a thabhairt ar an mbilleáil, roghnaigh <strong>Oscail Billeáil</strong> nó déan teagmháil le riarthóir d’eagraíochta.",
       "Cas air <strong>Brabhsálaí</strong> faoi <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> an ghníomhaire chun brabhsáil íoctha sa scamall a cheadú.",
       "Logáil isteach uair amháin sna cuntais ba chóir don ghníomhaire a úsáid, mar a dhéantar cur síos air faoi <signIn>Logálacha isteach agus pasfhocail</signIn>."

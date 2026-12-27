@@ -56,7 +56,7 @@
   "before": {
     "title": "Prije upotrebe preglednika u oblaku",
     "steps": [
-      "Superkorisnik Nessie instance podešava zajednički Browserbase nalog pod <strong>Superkorisnici → Oblačni pregledači</strong>. Nessie obezbjeđuje taj nalog, pa ga vi ne povezujete i ne trebate API ključ. Provjerite unaprijed plaćeno stanje u <strong>Krediti i naplata</strong>. Vrijeme pregledača naplaćuje se po započetom minutu, po cijeni prikazanoj u postavkama pregledača. Nessie plaća fiksnu mjesečnu pretplatu.",
+      "Superkorisnik Nessie instance podešava zajednički Browserbase nalog pod <strong>Superkorisnici → Oblačni pregledači</strong>. Nessie obezbjeđuje taj nalog, pa ga vi ne povezujete i ne trebate API ključ. Provjerite unaprijed plaćeno stanje u <strong>Krediti i naplata</strong>. Vrijeme pregledača naplaćuje se po započetom minutu, po cijeni prikazanoj u postavkama pregledača. Nessie plaća fiksnu mjesečnu pretplatu. Obrazac za superkorisnika označava ako nedostaje API ključ ili ID projekta.",
       "Ako preglednik javi da naplata zahtijeva pažnju, odaberite <strong>Otvori naplatu</strong> ili kontaktirajte administratora svoje organizacije.",
       "Uključite <strong>Pregledač</strong> pod agentovim <strong>Napredno</strong> → <strong>Pristup</strong> da dozvolite plaćeno oblačno pregledanje.",
       "Jednom se prijavite na naloge koje agent treba da koristi, kako je opisano pod <signIn>Prijave i lozinke</signIn>."

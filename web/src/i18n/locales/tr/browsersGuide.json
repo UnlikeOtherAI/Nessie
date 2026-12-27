@@ -56,7 +56,7 @@
   "before": {
     "title": "Bulut tarayıcısını kullanmadan önce",
     "steps": [
-      "Bir Nessie süper kullanıcısı, paylaşılan Browserbase hesabını <strong>Süper kullanıcılar → Bulut tarayıcıları</strong> altında ayarlar. Hesabı Nessie sağlar, bu yüzden bir hesap bağlamazsınız ve API anahtarına ihtiyacınız olmaz. Ön ödemeli bakiyenizi <strong>Credits ve billing</strong> altında kontrol edin. Tarayıcı süresi, tarayıcı ayarlarında gösterilen fiyattan, başlatılan her dakika için ücretlendirilir. Sabit aylık aboneliği Nessie öder.",
+      "Bir Nessie süper kullanıcısı, paylaşılan Browserbase hesabını <strong>Süper kullanıcılar → Bulut tarayıcıları</strong> altında ayarlar. Hesabı Nessie sağlar, bu yüzden bir hesap bağlamazsınız ve API anahtarına ihtiyacınız olmaz. Ön ödemeli bakiyenizi <strong>Credits ve billing</strong> altında kontrol edin. Tarayıcı süresi, tarayıcı ayarlarında gösterilen fiyattan, başlatılan her dakika için ücretlendirilir. Sabit aylık aboneliği Nessie öder. Süper kullanıcının kurulum formunda API anahtarı veya proje kimliği eksikse ilgili alan işaretlenir.",
       "Tarayıcı faturalandırmanın kontrol edilmesi gerektiğini söylüyorsa <strong>Faturalandırmayı aç</strong> seçeneğini seçin veya kuruluş yöneticinize başvurun.",
       "Ücretli bulut tarayıcılığına izin vermek için ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> bölümünde <strong>Tarayıcı</strong> anahtarını açın.",
       "Ajanın kullanması gereken hesaplara <signIn>Oturumlar ve parolalar</signIn> bölümünde anlatıldığı gibi bir kez oturum açın."

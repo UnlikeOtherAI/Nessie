@@ -56,7 +56,7 @@
   "before": {
     "title": "A felhőböngésző használata előtt",
     "steps": [
-      "A Nessie egyik szuperfelhasználója állítja be a közös Browserbase-fiókot a <strong>Szuperfelhasználók → Felhőböngészők</strong> menüpontban. A Nessie biztosítja ezt a fiókot, így Önnek nem kell csatlakoztatnia egyet, és nincs szüksége API-kulcsra. Az előfizetett egyenlegét a <strong>Jóváírások és számlázás</strong> részben ellenőrizheti. A böngészési idő percenként, megkezdett percek után számlázódik, a böngészőbeállításokban látható áron. A rögzített havi előfizetést a Nessie fizeti.",
+      "A Nessie egyik szuperfelhasználója állítja be a közös Browserbase-fiókot a <strong>Szuperfelhasználók → Felhőböngészők</strong> menüpontban. A Nessie biztosítja ezt a fiókot, így Önnek nem kell csatlakoztatnia egyet, és nincs szüksége API-kulcsra. Az előfizetett egyenlegét a <strong>Jóváírások és számlázás</strong> részben ellenőrizheti. A böngészési idő percenként, megkezdett percek után számlázódik, a böngészőbeállításokban látható áron. A rögzített havi előfizetést a Nessie fizeti. A kiemelt felhasználó beállítási űrlapja jelzi, ha hiányzik az API-kulcs vagy a projektazonosító.",
       "Ha a böngésző jelzi, hogy a számlázás rendezést igényel, válassza a <strong>Számlázás megnyitása</strong> lehetőséget, vagy forduljon szervezete rendszergazdájához.",
       "Kapcsolja be a <strong>Böngésző</strong> kapcsolót az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> menüpontjában, hogy engedélyezze a fizetős felhőböngészést.",
       "Jelentkezzen be egyszer azokba a fiókokba, amelyeket az ügynöknek használnia kell, ahogy a <signIn>Bejelentkezések és jelszavak</signIn> részben leírjuk."
