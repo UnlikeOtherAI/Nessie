@@ -44,12 +44,15 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
       if (!parked && encryption && work?.triggerId && !writer.workUnitId && !writer.pendingTurn
         && route.isolation === 'stock' && link.threadId
         && (link.state === 'closed' || link.state === 'failed' || writer.intent.importWatch)) {
+        const wasWatching = !!writer.intent.importWatch
         const scan = await observeActiveImports({ db, writer, link, route, readRoutes: routes, resolver, connect,
           encryption, triggerId: work.triggerId, ownerUserId: null }).catch(error => {
           if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
           throw error
         })
-        if (scan?.movedTo || scan?.held || scan?.candidates.length || writer.intent.importWatch) {
+        // Clearing the last watch can coincide with a reopened original. Let the poll
+        // refresh a stale terminal label before any withdrawal or interruption.
+        if (wasWatching || scan?.movedTo || scan?.held || scan?.candidates.length) {
           if (link.state === 'closed' || link.state === 'failed') {
             await db.devThreadLink.updateMany({ where: { id, threadId: link.threadId, updatedAt: link.updatedAt,
               state: link.state }, data: { state: 'idle', requestCheckAt: null } })

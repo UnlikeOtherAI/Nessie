@@ -59,9 +59,10 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.match(JSON.stringify(pending), /import result/)
   const resolver = ctx.mcpSecrets!.resolver
   const { client } = await connect(db, resolver, original.organizationId, original.intent.instanceId, null)
-  const refresh = async () => {
+  const refresh = async (afterLog?: () => void) => {
     const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
     await linkedThreadLog(db, client, link, { limit: 10 }, null)
+    afterLog?.()
     await reconcileWithdrawnWriter(db, sessionId, resolver, connect, routes, undefined, encryption)
     return (await readWriter(db, sessionId))!
   }
@@ -82,9 +83,10 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.equal((await refresh()).withdrawnAt, null, 'a writable match with unverified history still holds')
   assert.equal((await inspect()).status, 'unavailable')
   first.items[1]!.text = 'first reply'
-  source.archived = source.settled = false
   host.threads.delete(first.threadId)
-  const reopened = await refresh()
+  const reopened = await refresh(() => { source.archived = source.settled = false })
+  assert.equal(source.archived, false, 'a stale closed log cannot retire the reopened original')
+  assert.equal((await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).state, 'idle')
   assert.equal(reopened.withdrawnAt, null)
   assert.equal(reopened.intent.importWatch, undefined, 'a complete, empty scan clears a reopened source')
   source.archived = source.settled = true
