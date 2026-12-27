@@ -23,6 +23,7 @@ export type ProjectListId = 'starred' | 'projects'
  * only some rows have one is a list whose labels do not line up.
  */
 export const PROJECT_SECTION_ICONS: Record<ProjectSectionId, IconName> = {
+  architecture: 'ruler',
   backlog: 'checklist',
   board: 'columns',
   dashboards: 'pieChart',
@@ -33,6 +34,7 @@ export const PROJECT_SECTION_ICONS: Record<ProjectSectionId, IconName> = {
 }
 
 const SECTION_LABELS: Record<ProjectSectionId, string> = {
+  architecture: 'projectSections.architecture',
   backlog: 'projectSections.backlog',
   board: 'projectSections.boards',
   dashboards: 'projectSections.dashboards',

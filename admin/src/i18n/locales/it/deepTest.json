@@ -440,23 +440,6 @@
       "body": "La revisione di un repository grande può richiedere ore. I rilievi compaiono man mano che vengono confermati. Per farne correggere uno, aprilo e scegli Ticket. Non devi tenere aperta la pagina."
     }
   },
-  "preview": {
-    "notice": "Questa è un’anteprima con dati di esempio. Qui niente verifica un’identità, registra una firma o legge un repository.",
-    "show": "Mostra",
-    "scenes": {
-      "first": "Prima visita",
-      "refused": "Verifica dell’identità rifiutata",
-      "verified": "Identità verificata, accordo non firmato",
-      "asked": "È stato chiesto a qualcuno di firmare",
-      "colleague": "Aggiunta a un progetto, identità non verificata",
-      "ready": "Accesso completo, ancora nessun progetto",
-      "working": "Accesso completo, con progetti"
-    },
-    "stops": {
-      "title": "L’anteprima finisce qui",
-      "text": "I progetti di esempio non hanno bacheca, membri né impostazioni. Un vero progetto di sicurezza li ha, come ogni altro progetto."
-    }
-  },
   "tracks": {
     "pickerTitle": "Tracce di revisione",
     "pickerHelp": "Scegli qualsiasi combinazione. Le tracce selezionate vengono eseguite in parallelo con aggiornamenti live separati.",

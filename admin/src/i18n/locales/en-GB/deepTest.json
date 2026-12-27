@@ -253,9 +253,9 @@
     "start": "Start a review",
     "again": "Review again",
     "stuckAccess": "DeepTest can no longer read {{repository}}: its access was refused. The review carries on by itself once the access is updated.",
-    "fixAccess": "Update access in Settings",
+    "fixAccess": "Update access",
     "tabs": {
-      "label": "Security review",
+      "label": "Review",
       "findings": "Findings",
       "checked": "What was checked",
       "reviews": "Reviews",
@@ -267,7 +267,11 @@
     "launchTitle": "Start a review for {{project}}",
     "launchAction_one": "Start 1 track",
     "launchAction_other": "Start {{count}} tracks in parallel",
-    "startFailed": "Could not start the review."
+    "startFailed": "Could not start the review.",
+    "first": {
+      "title": "No review yet",
+      "text": "Start a review and DeepTest reads {{repository}} on {{branch}}. What it finds is listed here."
+    }
   },
   "findings": {
     "label": "Findings",
@@ -278,10 +282,6 @@
     "open": "Open {{title}}",
     "ticketPending": "No ticket yet",
     "empty": {
-      "noneYet": {
-        "title": "No review yet",
-        "text": "Start a review and DeepTest reads {{repository}} on {{branch}}. What it finds is listed here."
-      },
       "running": {
         "title": "Nothing found so far",
         "text": "The review is still running. Findings appear here as DeepTest confirms them."
@@ -290,7 +290,10 @@
         "title": "Nothing found",
         "text": "DeepTest found no weakness it could prove in the code it checked. What was checked shows how far it looked and what it left out."
       }
-    }
+    },
+    "decision": "Decision",
+    "ignoredBy": "Ignored by {{name}} on {{date}}",
+    "ignoredOn": "Ignored on {{date}}"
   },
   "coverage": {
     "files": {
@@ -330,7 +333,11 @@
       "title": "No reviews yet",
       "text": "Every review of this repository is listed here."
     },
-    "tracks": "Tracks"
+    "tracks": "Tracks",
+    "older": "These are the findings of the review started on {{date}}, not of the latest one.",
+    "showLatest": "Show the latest review",
+    "shown": "Shown now",
+    "show": "Show the review started {{date}}"
   },
   "finding": {
     "lines": "Lines {{from}}–{{to}}",
@@ -379,7 +386,8 @@
       "none": "Findings below High are not sent to a second reviewer.",
       "agreed": "A second reviewer, working independently, reached the same conclusion.",
       "lowered": "A second reviewer lowered this from {{from}} to {{to}}."
-    }
+    },
+    "createTicket": "Create ticket"
   },
   "example": {
     "title": "Example: {{name}}",
@@ -434,24 +442,27 @@
     },
     "progress": {
       "title": "While a review runs",
-      "body": "A review of a large repository can take hours. Findings appear as they are confirmed. To have one fixed, open it and choose Ticket. You do not have to keep the page open."
-    }
-  },
-  "preview": {
-    "notice": "This is a preview on example data. Nothing here checks an identity, records a signature or reads a repository.",
-    "show": "Show",
-    "scenes": {
-      "first": "First visit",
-      "refused": "Identity check refused",
-      "verified": "Identity verified, agreement not signed",
-      "asked": "Somebody was asked to sign",
-      "colleague": "Added to a project, identity not verified",
-      "ready": "Access complete, no project yet",
-      "working": "Access complete, with projects"
+      "body": "A review of a large repository can take hours. Findings appear as they are confirmed, and you can create tickets for them straight away. You do not have to keep the page open."
     },
-    "stops": {
-      "title": "The preview stops here",
-      "text": "The example projects have no board, members or settings. A real security project has them like any other project."
+    "architecture": {
+      "what": {
+        "title": "What an architecture review does",
+        "body": "DeepTest's AI reads the project's repository at one commit and checks how the software is built against a set of rules. It reports what makes the code hard to change, or likely to break, with the code behind each finding. A second, independent AI reviewer challenges the serious ones."
+      },
+      "decide": {
+        "title": "Deciding about findings",
+        "body": "Every finding starts under To decide. Create a ticket and the work goes on the project's board. Ignore it and it stays out of the way, in later reviews too, until you choose Stop ignoring."
+      },
+      "who": {
+        "title": "Who can see and decide",
+        "body": "Everyone who can open the project sees its reviews. Whoever can change the project can start a review and decide about its findings. When only a few people should see the findings, start a security project under Dev › DeepTest and review the architecture there."
+      },
+      "severity": {
+        "critical": "The whole system can lose or mix up data, or lets people do what they may not. Redesign it now.",
+        "high": "It reaches across much of the system, or breaks what keeps its parts apart. Fixing it takes a plan.",
+        "medium": "It ties parts of the code together, so every change there costs more.",
+        "low": "It makes one part of the code harder to change."
+      }
     }
   },
   "tracks": {
@@ -532,5 +543,136 @@
       "title": "No reports yet",
       "text": "HTML and JSON reports are made automatically when each track finishes, or you can generate one above."
     }
+  },
+  "architecture": {
+    "title": "Architecture",
+    "launchTitle": "Review the architecture of {{project}}",
+    "first": {
+      "title": "Find out where this project's code is weak",
+      "text": "DeepTest reads the project's repository and checks how the software is built: what depends on what, who owns the data, what happens when something fails. You decide which findings become tickets on the board.",
+      "readOnly": "This project's architecture has not been reviewed yet. Somebody who can change the project can start a review here."
+    },
+    "seen": "Everyone who can open this project sees what the review finds, and that can include security weaknesses. If only a few people should see them, review the architecture in a security project instead."
+  },
+  "triage": {
+    "lists": {
+      "label": "Which findings to show",
+      "new": "To decide",
+      "ticket": "With a ticket",
+      "ignored": "Ignored",
+      "all": "All"
+    },
+    "search": "Search findings",
+    "allSeverities": "All severities",
+    "groupBy": "Group findings",
+    "groupedBy": {
+      "none": "Not grouped",
+      "severity": "Grouped by severity",
+      "rule": "Grouped by rule",
+      "area": "Grouped by folder"
+    },
+    "by": {
+      "severity": "Severity",
+      "rule": "Rule",
+      "area": "Folder",
+      "review": "Review"
+    },
+    "noRule": "No rule",
+    "noArea": "Not in one place",
+    "trackGroup": "{{track}}: {{group}}",
+    "allGroups": "All groups",
+    "groupsLabel": "Groups of findings",
+    "selection": "Select",
+    "select": "Select {{title}}",
+    "selectAll_one": "Select the {{count}} finding in this list",
+    "selectAll_other": "Select all {{count}} findings in this list",
+    "selected_one": "{{count}} finding selected",
+    "selected_other": "{{count}} findings selected",
+    "undecided_one": "{{count}} finding to decide",
+    "undecided_other": "{{count}} findings to decide",
+    "createAll_one": "Create a ticket for it",
+    "createAll_other": "Create tickets for all {{count}}",
+    "createSelected_one": "Create {{count}} ticket",
+    "createSelected_other": "Create {{count}} tickets",
+    "ignore": "Ignore",
+    "restore": "Stop ignoring",
+    "clear": "Clear selection",
+    "noneMatch": "No findings match.",
+    "empty": {
+      "new": {
+        "title": "Nothing left to decide",
+        "text": "Every finding has a ticket or is ignored."
+      },
+      "ticket": {
+        "title": "No tickets yet",
+        "text": "Findings you create tickets for are listed here."
+      },
+      "ignored": {
+        "title": "Nothing ignored",
+        "text": "Findings you ignore are listed here. The next review will not ask about them again."
+      }
+    },
+    "ignored_one": "{{count}} finding ignored",
+    "ignored_other": "{{count}} findings ignored",
+    "restored_one": "{{count}} finding is back under To decide",
+    "restored_other": "{{count}} findings are back under To decide",
+    "undo": "Undo"
+  },
+  "import": {
+    "title_one": "Create {{count}} ticket",
+    "title_other": "Create {{count}} tickets",
+    "what": "What gets a ticket",
+    "text": "Each finding becomes one ticket, with the evidence and how to fix it.",
+    "epics": "Epics",
+    "by": {
+      "severity": "One for each severity",
+      "rule": "One for each rule",
+      "area": "One for each folder",
+      "review": "One for the whole review",
+      "none": "No epics"
+    },
+    "epicCount_one": "The tickets go into {{count}} epic:",
+    "epicCount_other": "The tickets go into {{count}} epics:",
+    "ticketCount_one": "{{count}} ticket",
+    "ticketCount_other": "{{count}} tickets",
+    "moreEpics_one": "and {{count}} more",
+    "moreEpics_other": "and {{count}} more",
+    "noEpics": "The tickets go straight onto the board.",
+    "board": "Board",
+    "noBoard": "This project has no board that takes new tickets. Create one in the project's Settings, under Boards.",
+    "progress": "{{done}} of {{total}} tickets created",
+    "failed": "The tickets could not be created.",
+    "carryOn": "Create the rest",
+    "close": "Close",
+    "openBoard": "Open the board",
+    "doneTitle_one": "{{count}} ticket created",
+    "doneTitle_other": "{{count}} tickets created",
+    "doneInEpics_one": "On the project's board, in {{count}} epic.",
+    "doneInEpics_other": "On the project's board, in {{count}} epics.",
+    "doneText": "On the project's board.",
+    "reviewEpic": "{{track}}: what the review found"
+  },
+  "inference": {
+    "label": "Where the AI runs",
+    "later": "{{what}} Not available yet.",
+    "external": {
+      "label": "External inference",
+      "text": "AI providers outside Nessie read the code."
+    },
+    "nessie": {
+      "label": "Nessie inference",
+      "text": "The code is read on Nessie's own machines."
+    }
+  },
+  "repository": {
+    "title": "Repository",
+    "change": "Change",
+    "tokenKept": "Leave the token empty to keep the one already stored.",
+    "tokenOptional": "A public repository needs no token.",
+    "allowed": "My organisation owns this code, or has its owner's written permission to review it.",
+    "editTitle": "Repository to review",
+    "editText": "DeepTest only reads the repository. A review that stopped because its access was refused carries on by itself once you save.",
+    "save": "Save",
+    "saveFailed": "The repository was not saved."
   }
 }

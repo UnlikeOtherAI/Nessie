@@ -1,80 +1,77 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '../../primitives/Button'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
-import type { ReviewLaunchConfig, ReviewPartKind } from '../../../lib/deep-test-model'
-import {
-  defaultTrackPickerValue,
-  toReviewLaunchConfig,
-  TrackPicker,
-  type TrackPickerValue,
-} from './TrackPicker'
+import type { InferenceId, InferenceOption, ReviewLaunchConfig, ReviewProject } from '../../../lib/deep-test-model'
+import { InferenceChoice } from './InferenceChoice'
+import { useRepositoryForm } from './repository-form'
+import { RepositoryFormFields, RepositorySummary } from './RepositoryFields'
+import { defaultTrackPickerValue, ScopePicker, toReviewLaunchConfig, TrackPicker, trackPickerReady } from './TrackPicker'
 
-export const StartReviewDialog = ({
-  defaultDecepticonTarget,
-  defaultTracks,
-  onClose,
-  onStart,
-  open,
-  projectName,
-}: {
-  defaultDecepticonTarget?: string | null
-  defaultTracks?: readonly ReviewPartKind[]
+/**
+ * Starting a review. A project's first one also asks where the code is, and every later one shows that
+ * repository with a way to change it. Which tracks run is a choice only in a security project: an ordinary
+ * one has its architecture reviewed and nothing else.
+ */
+export const StartReviewDialog = ({ inference, onClose, onStart, project }: {
+  inference: readonly InferenceOption[]
   onClose: () => void
   onStart: (config: ReviewLaunchConfig) => Promise<void>
-  open: boolean
-  projectName: string
+  project: ReviewProject
 }) => {
   const { t } = useTranslation('deepTest')
-  const [picker, setPicker] = useState<TrackPickerValue>(() =>
-    defaultTrackPickerValue(defaultTracks, defaultDecepticonTarget),
-  )
+  const [picker, setPicker] = useState(() => defaultTrackPickerValue(project.defaultTracks, project.decepticonTarget))
+  const [runsOn, setRunsOn] = useState<InferenceId>(() => inference.find(({ available }) => available)?.id ?? 'external')
+  const [choosing, setChoosing] = useState(project.repository === null)
+  const repository = useRepositoryForm(project)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (open) {
-      setPicker(defaultTrackPickerValue(defaultTracks, defaultDecepticonTarget))
-      setError(null)
-    }
-  }, [defaultDecepticonTarget, defaultTracks, open])
-
-  const valid =
-    picker.tracks.length > 0 &&
-    (picker.scopeMode === 'full' || picker.changedSince.trim().length > 0)
-
+  const ready = trackPickerReady(picker) && (!choosing || repository.ready)
   const submit = async () => {
-    if (!valid || busy) return
+    if (!ready || busy) return
     setBusy(true)
     setError(null)
     try {
-      await onStart(toReviewLaunchConfig(picker))
+      const { tracks, ...launch } = toReviewLaunchConfig(picker)
+      await onStart({
+        ...launch,
+        inference: runsOn,
+        ...(project.security ? { tracks } : {}),
+        ...(choosing ? { repository: repository.input } : {}),
+      })
       onClose()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('review.startFailed'))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t('review.startFailed'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <Dialog dismissDisabled={busy} onClose={onClose} open={open} size="lg" title={t('review.launchTitle', { project: projectName })}>
-      <form
-        className="grid gap-5"
-        data-testid="deep-test-start-review-dialog"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void submit()
-        }}
-      >
-        <TrackPicker disabled={busy} onChange={setPicker} value={picker} />
+    <Dialog dismissDisabled={busy} onClose={onClose} open size="lg"
+      title={t(project.security ? 'review.launchTitle' : 'architecture.launchTitle', { project: project.name })}>
+      <form className="grid gap-5" data-testid="deep-test-start-review-dialog" onSubmit={(event) => {
+        event.preventDefault()
+        void submit()
+      }}>
+        <section className="grid gap-2">
+          <h3 className="text-sm font-medium text-[color:var(--tx)]">{t('repository.title')}</h3>
+          {choosing || !project.repository ? <RepositoryFormFields disabled={busy} form={repository} />
+            : <RepositorySummary {...project.repository} onChange={busy ? undefined : () => setChoosing(true)} />}
+        </section>
+        {project.security ? <TrackPicker disabled={busy} onChange={setPicker} value={picker} />
+          // The first review reads everything: there is no earlier one that changes could be counted from.
+          : project.review ? <ScopePicker disabled={busy} onChange={setPicker} value={picker} /> : null}
+        <InferenceChoice disabled={busy} onChange={setRunsOn} options={inference} value={runsOn} />
+        {project.security ? null : <p className="text-xs text-[color:var(--tx3)]">{t('architecture.seen')}</p>}
         <FormError>{error}</FormError>
         <FormActions wrap>
           <Button disabled={busy} onClick={onClose}>{t('cancel')}</Button>
-          <Button data-testid="deep-test-launch-review-submit" disabled={!valid} loading={busy} type="submit" variant="primary">
-            {t('review.launchAction', { count: picker.tracks.length })}
+          <Button data-testid="deep-test-launch-review-submit" disabled={!ready} loading={busy} type="submit" variant="primary">
+            {project.security ? t('review.launchAction', { count: picker.tracks.length }) : t('review.start')}
           </Button>
         </FormActions>
       </form>

@@ -14,6 +14,7 @@ import {
   ChartPie,
   Columns3,
   Gauge,
+  Ruler,
   Settings,
   type LucideIcon,
 } from 'lucide-react'
@@ -28,6 +29,7 @@ export type ProjectSectionId =
   | 'insights'
   | 'docs'
   | 'dashboards'
+  | 'architecture'
   | 'settings'
 
 export type ProjectSection = {
@@ -75,6 +77,7 @@ export const projectSectionIdFromPathname = (pathname: string): ProjectSectionId
     case 'insights':
     case 'docs':
     case 'dashboards':
+    case 'architecture':
     case 'settings':
       return suffix
     default:
@@ -123,6 +126,14 @@ export const projectSections = ({
     id: 'dashboards',
     label: 'Dashboards',
     to: `/projects/${projectId}/dashboards`,
+  },
+  // How the project's code is built, as a DeepTest review finds it. Security
+  // reviews are not here: they have a protected project of their own.
+  {
+    icon: Ruler,
+    id: 'architecture',
+    label: 'Architecture',
+    to: `/projects/${projectId}/architecture`,
   },
   // Computers is not a section: machines shared with the project are
   // Settings › Computers, beside the project's other configuration.

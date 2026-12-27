@@ -25,11 +25,12 @@ const ORDINARY = [
   { emoji: '📱', id: 'mobile-app', name: 'Mobile app' },
 ]
 
-const SECTIONS: ReadonlyArray<{ icon: IconName; id: string; label: 'boards' | 'dashboards' | 'docs' | 'overview' | 'settings' }> = [
+const SECTIONS: ReadonlyArray<{ icon: IconName; id: string; label: 'architecture' | 'boards' | 'dashboards' | 'docs' | 'overview' | 'settings' }> = [
   { icon: 'gauge', id: '', label: 'overview' },
   { icon: 'columns', id: 'board', label: 'boards' },
   { icon: 'book', id: 'docs', label: 'docs' },
   { icon: 'pieChart', id: 'dashboards', label: 'dashboards' },
+  { icon: 'ruler', id: 'architecture', label: 'architecture' },
   { icon: 'settings', id: 'settings', label: 'settings' },
 ]
 
@@ -47,8 +48,15 @@ export const ProjectsMenu = ({ locked, pathname, projects }: {
   const { t } = useTranslation('shell')
   const { t: deepTest } = useTranslation('deepTest')
   const currentId = /^\/projects\/([^/]+)/.exec(pathname)?.[1]
+  const ordinarySections = (projectId: string) => SECTIONS.map((section): SidebarMenuRow => {
+    const base = `/projects/${projectId}`
+    const to = section.id ? `${base}/${section.id}` : base
+    return {
+      id: `${projectId}:${section.label}`, kind: 'row', label: t(`projectSections.${section.label}`),
+      leading: { icon: section.icon }, selection: pathname === to ? 'current' : undefined, to,
+    }
+  })
   const sectionRows = (project: SecurityProject): SidebarMenuItem[] => {
-    const base = `/projects/${project.id}`
     const open = openFindingCount(project)
     const security: SidebarMenuRow = {
       id: `${project.id}:security`, kind: 'row', label: deepTest('nav.security'), leading: { icon: 'shieldAlert' },
@@ -56,13 +64,8 @@ export const ProjectsMenu = ({ locked, pathname, projects }: {
       to: securityPath(project.id),
       ...(open > 0 ? { count: { label: deepTest('projects.open'), text: String(open) } } : {}),
     }
-    const rows = SECTIONS.map((section): SidebarMenuRow => {
-      const to = section.id ? `${base}/${section.id}` : base
-      return {
-        id: `${project.id}:${section.label}`, kind: 'row', label: t(`projectSections.${section.label}`),
-        leading: { icon: section.icon }, selection: pathname === to ? 'current' : undefined, to,
-      }
-    })
+    // A security project's architecture is reviewed with its security, on the one Security page.
+    const rows = ordinarySections(project.id).filter((row) => row.id !== `${project.id}:architecture`)
     return [rows[0]!, security, ...rows.slice(1)]
   }
   const securityRow = (project: SecurityProject): SidebarMenuRow => {
@@ -82,7 +85,11 @@ export const ProjectsMenu = ({ locked, pathname, projects }: {
   const ordinaryRow = (project: (typeof ORDINARY)[number]): SidebarMenuRow => ({
     emphasis: 'strong', id: `projects:${project.id}`, kind: 'row', label: project.name,
     leading: <ProjectAvatar avatarEmoji={project.emoji} size={20} token={null} />,
-    selection: currentId === project.id ? 'current' : undefined, to: `/projects/${project.id}`,
+    selection: currentId === project.id ? 'ancestor' : undefined, to: `/projects/${project.id}`,
+    ...(currentId === project.id ? {
+      children: { items: ordinarySections(project.id), status: 'ready' as const },
+      expansion: { expanded: true, mode: 'controlled' as const },
+    } : {}),
   })
   const [first, ...others] = projects
   return (

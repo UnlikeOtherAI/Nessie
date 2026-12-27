@@ -1,5 +1,5 @@
 import type {
-  AccessPerson, Coverage, FindingDetail, Review, SecurityProject, WaitingProject,
+  AccessPerson, Coverage, FindingDetail, Review, ReviewProject, SecurityProject, WaitingProject,
 } from '../../../../lib/deep-test-model'
 import type { UserRecord } from '../../../../lib/api-client'
 
@@ -92,12 +92,19 @@ export const paymentsCoverage: Coverage = {
   ],
 }
 
-const SCOPE_RULE = 'Sensitive operations check who is asking'
-const DEFAULTS_RULE = 'Default settings keep documented protections on'
-const TRANSPORT_RULE = 'Locked packages are downloaded over an encrypted connection'
+const rule = (key: string) => ({ key, title: paymentsCoverage.rules.find((item) => item.key === key)!.title })
+const SCOPE_RULE = rule('scope.access')
+const DEFAULTS_RULE = rule('config.defaults')
+const TRANSPORT_RULE = rule('lock.transport')
 const FOUND = '2026-12-15T21:30:00.000Z'
 
-export const paymentsFindings: FindingDetail[] = [
+/** A finding as it was written down, without what follows from it: its folder and what was decided. */
+type Written = Omit<FindingDetail, 'area' | 'decision' | 'ignored'>
+export const exampleFinding = (written: Written): FindingDetail => ({
+  ...written, area: written.where.split('/').slice(0, -1).join('/') || null, decision: written.ticket ? 'ticket' : 'new', ignored: null,
+})
+
+export const paymentsFindings: FindingDetail[] = ([
   {
     id: 'order-lookup', severity: 'critical', confidence: 'confirmed', ticket: { key: 'PAY-41', progress: 'doing' },
     title: 'Order lookup does not check who is asking', where: 'src/orders/routes.ts:88',
@@ -322,22 +329,22 @@ export const paymentsFindings: FindingDetail[] = [
     scoring: { exploitability: 1, exposure: 2, impact: 4 },
     rule: TRANSPORT_RULE, foundAt: FOUND, fixBy: '2027-03-16T02:47:00.000Z',
   },
-]
+] satisfies Written[]).map(exampleFinding)
 
 /** What the running review of Checkout API has confirmed so far. */
 export const checkoutFindings: FindingDetail[] = [
-  { ...paymentsFindings[1]!, id: 'basket-owner', ticket: { key: 'CHK-12', progress: 'todo' },
-    title: 'Basket contents are returned for any basket number', where: 'app/baskets/views.py:74' },
-  { ...paymentsFindings[4]!, id: 'preview-debug', ticket: null,
-    title: 'Preview deployments print configuration on error', where: 'app/settings/base.py:19' },
+  exampleFinding({ ...paymentsFindings[1]!, id: 'basket-owner', ticket: { key: 'CHK-12', progress: 'todo' },
+    title: 'Basket contents are returned for any basket number', where: 'app/baskets/views.py:74' }),
+  exampleFinding({ ...paymentsFindings[4]!, id: 'preview-debug', ticket: null,
+    title: 'Preview deployments print configuration on error', where: 'app/settings/base.py:19' }),
 ]
-
-/** The findings a project's page lists: the finished review's seven, or what a review in progress has confirmed. */
-export const exampleFindings = (project: SecurityProject): FindingDetail[] =>
-  project.id === 'payments' ? paymentsFindings : (project.review?.findings ?? 0) > 0 ? checkoutFindings : []
 
 /** A review started this moment: nothing checked yet, nothing found. */
 export const startedReview = (project: SecurityProject, startedAt: string): Review => ({
   ...runningReview, branch: project.repository.branch, findings: 0, id: `review-${project.id}-${Date.parse(startedAt)}`,
   parts: runningReview.parts.map((part) => ({ ...part, done: 0 })), startedAt,
 })
+
+/** An example project as its own page takes it. */
+export const exampleReviewProject = (project: SecurityProject, canEdit = false): ReviewProject =>
+  ({ ...project, canEdit, repository: { ...project.repository, hasToken: true }, security: true })

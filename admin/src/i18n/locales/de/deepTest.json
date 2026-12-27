@@ -437,23 +437,6 @@
       "body": "Die Prüfung eines großen Repositorys kann Stunden dauern. Befunde erscheinen, sobald sie bestätigt sind. Um einen beheben zu lassen, öffnen Sie ihn und wählen Sie Ticket. Sie müssen die Seite nicht geöffnet lassen."
     }
   },
-  "preview": {
-    "notice": "Das ist eine Vorschau mit Beispieldaten. Hier wird keine Identität geprüft, keine Unterschrift gespeichert und kein Repository gelesen.",
-    "show": "Anzeigen",
-    "scenes": {
-      "first": "Erster Besuch",
-      "refused": "Identitätsprüfung abgelehnt",
-      "verified": "Identität bestätigt, Vereinbarung nicht unterzeichnet",
-      "asked": "Jemand wurde um die Unterschrift gebeten",
-      "colleague": "Zu einem Projekt hinzugefügt, Identität nicht bestätigt",
-      "ready": "Zugriff vollständig, noch kein Projekt",
-      "working": "Zugriff vollständig, mit Projekten"
-    },
-    "stops": {
-      "title": "Hier endet die Vorschau",
-      "text": "Die Beispielprojekte haben kein Board, keine Mitglieder und keine Einstellungen. Ein echtes Sicherheitsprojekt hat sie wie jedes andere Projekt."
-    }
-  },
   "tracks": {
     "pickerTitle": "Prüfspuren",
     "pickerHelp": "Wählen Sie eine beliebige Kombination. Ausgewählte Spuren laufen parallel mit separaten Live-Updates.",

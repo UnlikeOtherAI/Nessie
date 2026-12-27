@@ -19,6 +19,8 @@ import { FindingTicket } from './FindingsTable'
 export type FindingPageProps = {
   /** Said first on the page: that it runs on example data, while it does. */
   banner?: ReactNode
+  /** A decision about it is being saved. */
+  busy?: boolean
   /** The commit the review read, which the evidence was compared with. */
   commit: string
   /** Made-up data: it says so and its ticket cannot be opened. */
@@ -26,9 +28,13 @@ export type FindingPageProps = {
   finding: FindingDetail
   initialHelpOpen?: boolean
   onBack: () => void
-  /** Opens the finding's ticket on the project's board. */
-  onOpenTicket: () => void
+  /** Puts the finding aside, or takes that back. Absent for a reader who may only look. */
+  onIgnore?: (ignored: boolean) => void
+  /** Opens the finding's ticket on the project's board, made now if it has none. Absent when it has none and the reader may not make one. */
+  onOpenTicket?: () => void
   projectName: string
+  /** A vulnerability with a date to fix it by, or a weakness in how the code is built. */
+  security: boolean
 }
 
 const Prose = ({ paragraphs }: { paragraphs: readonly string[] }) => (
@@ -47,33 +53,34 @@ const CHECK_MARK: Record<'failed' | 'open' | 'passed', { className: string; icon
  * One finding, in the order somebody fixing it needs: what is wrong, the code
  * that proves it, how it would be used, what it would cost, how to fix it and
  * how to know the fix worked. The second opinion comes last, because it is
- * about how far to trust the rest. The ticket is the page's one action; the
- * work itself is tracked on the project's board, not here.
+ * about how far to trust the rest. What can be done here is decide: make its
+ * ticket or put it aside. The work itself is tracked on the project's board.
  */
 export const FindingPage = ({
-  banner, commit, example = false, finding, initialHelpOpen, onBack, onOpenTicket, projectName,
+  banner, busy = false, commit, example = false, finding, initialHelpOpen, onBack, onIgnore, onOpenTicket, projectName, security,
 }: FindingPageProps) => {
   const { t } = useTranslation('deepTest')
-  const mark = useHeaderMark(<Icon name="shieldAlert" />)
+  const mark = useHeaderMark(<Icon name={security ? 'shieldAlert' : 'ruler'} />)
   const words = useDeepTestWords()
   const help = useHelpRail('deep-test-finding', initialHelpOpen)
   const actions: PageHeaderAction[] = example ? [] : [
     // Not the bar's pinned action: a finding's title is long,
     // and on a phone it needs the row more than the button does.
-    {
-      icon: 'squareCheck',
-      id: 'open-ticket',
-      label: finding.ticket ? t('finding.openTicket', { key: finding.ticket.key }) : t('finding.facts.ticket'),
-      onSelect: onOpenTicket,
-      priority: 100,
-    },
+    ...(onOpenTicket && !finding.ignored ? [{
+      disabled: busy, icon: 'squareCheck' as const, id: 'open-ticket', onSelect: onOpenTicket, priority: 100,
+      label: finding.ticket ? t('finding.openTicket', { key: finding.ticket.key }) : t('finding.createTicket'),
+    }] : []),
+    ...(onIgnore && !finding.ticket ? [{
+      disabled: busy, icon: finding.ignored ? 'undo' as const : 'ban' as const, id: 'ignore-finding',
+      label: t(finding.ignored ? 'triage.restore' : 'triage.ignore'), onSelect: () => onIgnore(!finding.ignored), priority: 80,
+    }] : []),
   ]
   const score = (value: number): string => t('finding.outOfFive', { value })
   const opinion = finding.secondOpinion
   const serious = finding.severity === 'critical' || finding.severity === 'high'
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
-      rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic={example ? 'finding' : 'project'} />}
+      rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic={example ? 'finding' : security ? 'project' : 'architecture'} />}
       wide={help.wide}>
       <ScreenHeader actions={actions} backLabel={projectName} leading={mark} onBack={onBack}
         title={finding.title} wrapTitle />
@@ -94,11 +101,12 @@ export const FindingPage = ({
           ) : null}
           <KeyValueList className="max-w-3xl" items={[
             { label: t('finding.facts.where'), mono: true, value: finding.where },
-            { label: t('finding.facts.fixBy'),
-              value: t('finding.facts.fixByValue', { date: words.date(finding.fixBy), target: t(`finding.target.${finding.severity}`) }) },
+            // Only a vulnerability has a time to be fixed in; how code is built is improved when the team plans it.
+            ...(security ? [{ label: t('finding.facts.fixBy'),
+              value: t('finding.facts.fixByValue', { date: words.date(finding.fixBy), target: t(`finding.target.${finding.severity}`) }) }] : []),
             { label: t('finding.facts.found'), value: words.date(finding.foundAt) },
-            { label: t('finding.facts.ticket'), value: <FindingTicket finding={finding} /> },
-            { label: t('finding.facts.rule'), value: finding.rule },
+            { label: t(finding.ignored ? 'findings.decision' : 'finding.facts.ticket'), value: <FindingTicket finding={finding} /> },
+            ...(finding.rule ? [{ label: t('finding.facts.rule'), value: finding.rule.title }] : []),
             // DeepTest does not score a finding yet: a real one's numbers only restate its severity.
             ...(example ? [{ label: t('finding.facts.scores'), value: t('finding.facts.scoresValue', {
               exploitability: score(finding.scoring.exploitability), exposure: score(finding.scoring.exposure),

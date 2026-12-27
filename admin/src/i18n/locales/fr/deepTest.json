@@ -440,23 +440,6 @@
       "body": "L’examen d’un grand dépôt peut prendre des heures. Les constats apparaissent au fur et à mesure qu’ils sont confirmés. Pour qu’un constat soit corrigé, ouvrez-le et choisissez Ticket. Vous n’avez pas besoin de garder la page ouverte."
     }
   },
-  "preview": {
-    "notice": "Ceci est un aperçu sur des données d’exemple. Rien ici ne vérifie une identité, n’enregistre une signature ni ne lit un dépôt.",
-    "show": "Afficher",
-    "scenes": {
-      "first": "Première visite",
-      "refused": "Vérification d’identité refusée",
-      "verified": "Identité vérifiée, accord non signé",
-      "asked": "Une personne a été invitée à signer",
-      "colleague": "Ajout à un projet, identité non vérifiée",
-      "ready": "Accès complet, aucun projet pour l’instant",
-      "working": "Accès complet, avec des projets"
-    },
-    "stops": {
-      "title": "L’aperçu s’arrête ici",
-      "text": "Les projets d’exemple n’ont ni tableau, ni membres, ni paramètres. Un vrai projet de sécurité en a, comme tout autre projet."
-    }
-  },
   "tracks": {
     "pickerTitle": "Pistes d’analyse",
     "pickerHelp": "Choisissez n’importe quelle combinaison. Les pistes sélectionnées s’exécutent en parallèle avec des mises à jour en direct indépendantes.",

@@ -78,12 +78,22 @@ export type Confidence = 'confirmed' | 'likely' | 'unchecked'
  */
 export type TicketProgress = 'doing' | 'fixed' | 'todo' | 'verified'
 
-export type FindingTicket = { key: string; progress: TicketProgress }
+export type FindingTicket = { id?: string; key: string; progress: TicketProgress }
+
+/** What was decided about a finding: nothing yet, a ticket was made for it, or it was put aside. */
+export type FindingDecision = 'ignored' | 'new' | 'ticket'
 
 export type FindingSummary = {
+  /** The folder it is in, at most three levels deep; null when it is about no one file. */
+  area: string | null
   confidence: Confidence
+  decision: FindingDecision
   id: string
+  /** Who put it aside, and when; null unless its decision is `ignored`. */
+  ignored: { at: string; by: string | null } | null
   jobId?: string | null
+  /** The rule of the review this breaks. */
+  rule: { key: string; title: string } | null
   severity: Severity
   /** The finding's ticket on the project's board; null until somebody creates one. */
   ticket: FindingTicket | null
@@ -122,8 +132,6 @@ export type FindingDetail = FindingSummary & {
   impact: readonly string[]
   /** How somebody would use it, one step after another. */
   path: readonly string[]
-  /** The rule of the review this breaks. */
-  rule: string
   /** Each scored out of five by the published method. */
   scoring: { exploitability: number; exposure: number; impact: number }
   secondOpinion: SecondOpinion
@@ -241,6 +249,14 @@ export const withAnnouncement = (
   return finding.eventType === 'finding.proposed' ? [finding, ...current].slice(0, 50) : [...current]
 }
 
+export type InferenceId = 'external' | 'nessie'
+
+/** Where a review's AI may run. One that is not available yet is shown and cannot be chosen. */
+export type InferenceOption = { available: boolean; id: InferenceId }
+
+/** A repository as somebody gives it. Without `token` the stored one stays, while the address does too. */
+export type RepositoryInput = { branch: string; host: RepositoryHost; repository: string; token?: string | null }
+
 export type ReviewLaunchConfig = {
   decepticon?: {
     approveRoe?: string
@@ -248,10 +264,13 @@ export type ReviewLaunchConfig = {
     target?: string
     workspace?: string
   }
+  inference?: InferenceId
+  /** Given with a project's first review, or to have it read another repository from now on. */
+  repository?: RepositoryInput
   scope?: {
     changedSince?: string
   }
-  tracks: ReviewPartKind[]
+  tracks?: ReviewPartKind[]
 }
 
 export type RepositoryHost = 'git' | 'github' | 'gitlab'
@@ -266,6 +285,17 @@ export type SecurityProject = {
   repository: { branch: string; host: RepositoryHost; label: string }
   /** The latest review; null before the first. */
   review: Review | null
+}
+
+/**
+ * The project a review page is about: a security project, or an ordinary one whose architecture is
+ * reviewed. An ordinary one has no repository until its first review.
+ */
+export type ReviewProject = Omit<SecurityProject, 'repository'> & {
+  /** Whether the reader may start reviews and decide about findings. */
+  canEdit: boolean
+  repository: (SecurityProject['repository'] & { hasToken: boolean }) | null
+  security: boolean
 }
 
 /** One rule of the review and what its checks came to. */
@@ -314,5 +344,5 @@ export const partProgress = (part: ReviewPart): number => {
   return Math.max(0, Math.min(1, part.done / part.total))
 }
 
-export const openFindingCount = (project: SecurityProject): number =>
+export const openFindingCount = (project: Pick<SecurityProject, 'open'>): number =>
   SEVERITIES.reduce((sum, severity) => sum + project.open[severity], 0)

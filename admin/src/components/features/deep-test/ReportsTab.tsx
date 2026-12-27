@@ -114,7 +114,7 @@ export const ReportsTab = ({
     <div className="grid gap-4" data-testid="deep-test-reports-tab">
       {!example && onRequestReport ? (
         <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[color:var(--sep)] p-3">
-          <FormField label={t('reports.track')}>
+          {availableTracks.length > 1 ? <FormField label={t('reports.track')}>
             <Select onChange={(e) => setTrack(e.target.value)} value={track}>
               <option value="">{t('reports.allTracks')}</option>
               {availableTracks.map((tr) => (
@@ -123,7 +123,7 @@ export const ReportsTab = ({
                 </option>
               ))}
             </Select>
-          </FormField>
+          </FormField> : null}
           <FormField label={t('reports.format')}>
             <Select
               onChange={(e) => setFormat(e.target.value as 'html' | 'json' | 'markdown' | 'pdf')}

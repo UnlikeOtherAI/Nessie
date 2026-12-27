@@ -26,7 +26,8 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
   return (
     <Card variant="section">
       <div className="grid gap-4" data-testid="deep-test-review-progress">
-        {total > 0 ? (
+        {/* With one track its own card says the same. */}
+        {total > 0 && review.parts.length > 1 ? (
           <div className="grid gap-1.5">
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="font-medium text-[color:var(--tx)]">{label}</span>
@@ -51,7 +52,7 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
         ) : null}
 
         {review.parts.length > 0 ? (
-          <div className="grid gap-3 md:grid-cols-3" data-testid="deep-test-track-cards">
+          <div className={`grid gap-3 ${review.parts.length > 1 ? 'md:grid-cols-3' : ''}`} data-testid="deep-test-track-cards">
             {review.parts.map((part) => {
               const pct = Math.round(partProgress(part) * 100)
               const trackState = part.state ?? review.state

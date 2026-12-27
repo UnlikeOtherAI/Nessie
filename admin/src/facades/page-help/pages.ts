@@ -35,6 +35,8 @@ const PAGES: readonly [path: string, topic: PageHelpTopic][] = [
   ['/dev/deeptest/example/findings/:findingId', 'securityFinding'],
   ['/projects/security/:projectId', 'securityProject'],
   ['/projects/security/:projectId/findings/:findingId', 'securityFinding'],
+  ['/projects/:projectId/architecture', 'architectureReview'],
+  ['/projects/:projectId/architecture/findings/:findingId', 'architectureReview'],
   ['/admin/agents/:agentId', 'agent'],
   ['/admin/computers', 'computers'],
   ['/admin/personal/computers', 'computers'],

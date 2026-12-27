@@ -247,6 +247,9 @@ export const SecurityProjectPage = lazy(() =>
 export const SecurityProjectFindingPage = lazy(() =>
   import('./pages/SecurityProjectPage').then((m) => ({ default: m.SecurityProjectFindingPage })),
 )
+export const ProjectArchitectureFindingPage = lazy(() =>
+  import('./pages/project/ProjectArchitecture').then((m) => ({ default: m.ProjectArchitectureFindingPage })),
+)
 export const DevSessionPage = lazy(() =>
   import('./pages/DevSessionPage').then((m) => ({ default: m.DevSessionPage })),
 )

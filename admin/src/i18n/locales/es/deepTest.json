@@ -440,23 +440,6 @@
       "body": "Una revisión de un repositorio grande puede tardar horas. Los hallazgos aparecen a medida que se confirman. Para que se corrija uno, ábrelo y elige Ticket. No tienes que mantener la página abierta."
     }
   },
-  "preview": {
-    "notice": "Es una vista previa con datos de ejemplo. Aquí nada comprueba una identidad, registra una firma ni lee un repositorio.",
-    "show": "Mostrar",
-    "scenes": {
-      "first": "Primera visita",
-      "refused": "Verificación de identidad rechazada",
-      "verified": "Identidad verificada, acuerdo sin firmar",
-      "asked": "Se pidió a alguien que firmara",
-      "colleague": "Añadido a un proyecto, identidad sin verificar",
-      "ready": "Acceso completo, todavía sin proyecto",
-      "working": "Acceso completo, con proyectos"
-    },
-    "stops": {
-      "title": "La vista previa termina aquí",
-      "text": "Los proyectos de ejemplo no tienen tablero, miembros ni configuración. Un proyecto de seguridad real los tiene, como cualquier otro proyecto."
-    }
-  },
   "tracks": {
     "pickerTitle": "Pistas de revisión",
     "pickerHelp": "Elija cualquier combinación. Las pistas seleccionadas se ejecutan en paralelo con actualizaciones independientes en vivo.",
