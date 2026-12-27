@@ -126,7 +126,7 @@
     "views": {
       "title": "Enregistrer une vue",
       "text": [
-        "Lorsqu’un filtre, un tri ou un résumé est actif, <strong>Enregistrer comme vue</strong> apparaît dans la barre. Donnez un nom à la vue, par exemple « À vérifier ». Elle apparaît comme un onglet au-dessus de la grille, à côté de <strong>Toutes les lignes</strong>, pour tous ceux qui peuvent voir le tableau. Le menu d’une vue la renomme, la met à jour avec ce qui est affiché, ou la supprime. Supprimer une vue ne supprime jamais de lignes."
+        "Lorsqu’un filtre, un tri ou un résumé est actif, <strong>Enregistrer comme vue</strong> apparaît dans la barre. Donnez un nom à la vue, par exemple « À vérifier ». Elle apparaît comme un onglet au-dessus de la grille, à côté de <strong>Toutes les lignes</strong>, pour tous ceux qui peuvent voir le tableau. Le menu d’une vue la renomme, la met à jour avec ce qui est affiché, ou la supprime. Supprimer une vue ne supprime jamais de lignes. Passez à un autre onglet puis revenez pour retrouver les filtres et la recherche enregistrés dans la vue."
       ]
     },
     "export": {

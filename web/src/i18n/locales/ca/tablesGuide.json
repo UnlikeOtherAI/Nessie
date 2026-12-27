@@ -126,7 +126,7 @@
     "views": {
       "title": "Desa una vista",
       "text": [
-        "Quan hi ha un filtre, un ordre o un resum activat, apareix <strong>Desa com a vista</strong> a la barra. Posa-li un nom, per exemple «Per investigar». Apareix com una pestanya sobre la graella, al costat de <strong>Totes les files</strong>, per a tothom que pugui veure la taula. El menú d'una vista la reanomena, l'actualitza amb el que es mostra o l'esborra. Esborrar una vista mai no esborra files."
+        "Quan hi ha un filtre, un ordre o un resum activat, apareix <strong>Desa com a vista</strong> a la barra. Posa-li un nom, per exemple «Per investigar». Apareix com una pestanya sobre la graella, al costat de <strong>Totes les files</strong>, per a tothom que pugui veure la taula. El menú d'una vista la reanomena, l'actualitza amb el que es mostra o l'esborra. Esborrar una vista mai no esborra files. Quan canvies de pestanya i hi tornes, la vista recupera els filtres i la cerca desats."
       ]
     },
     "export": {

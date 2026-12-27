@@ -126,7 +126,7 @@
     "views": {
       "title": "Simpan tampilan",
       "text": [
-        "Saat filter, urutan, atau ringkasan aktif, <strong>Simpan sebagai tampilan</strong> muncul di bilah. Beri tampilan nama, misalnya “Untuk diteliti”. Tampilan itu muncul sebagai tab di atas kisi, di sebelah <strong>Semua baris</strong>, untuk semua orang yang dapat melihat tabel. Menu tampilan dapat mengganti namanya, memperbaruinya dengan apa yang sedang ditampilkan, atau menghapusnya. Menghapus tampilan tidak pernah menghapus baris."
+        "Saat filter, urutan, atau ringkasan aktif, <strong>Simpan sebagai tampilan</strong> muncul di bilah. Beri tampilan nama, misalnya “Untuk diteliti”. Tampilan itu muncul sebagai tab di atas kisi, di sebelah <strong>Semua baris</strong>, untuk semua orang yang dapat melihat tabel. Menu tampilan dapat mengganti namanya, memperbaruinya dengan apa yang sedang ditampilkan, atau menghapusnya. Menghapus tampilan tidak pernah menghapus baris. Beralihlah ke tab lain lalu kembali untuk memulihkan filter dan pencarian yang tersimpan dalam tampilan."
       ]
     },
     "export": {
