@@ -184,7 +184,8 @@
     "notes": [
       "Inhaber und Administratoren wählen den Stil des Teams und können für alle Teams der Organisation einen Stil festlegen. Alle anderen sehen den verwendeten Stil und wissen, wen sie fragen müssen.",
       "Agenten aus dem Agent Store und der Vertriebsleiter kommen mit einem Porträt, das bereits in jedem Stil gezeichnet ist, außer in Ganz eigener Stil. Ihr Porträt kostet daher nichts. Jede andere Zeichnung wird Ihrem Team berechnet.",
-      "Ein Neuzeichnen behält hochgeladene Bilder und Porträts, die bereits im Stil sind."
+      "Ein Neuzeichnen behält hochgeladene Bilder und Porträts, die bereits im Stil sind.",
+      "Wenn der Stil nicht geladen wird, versuche es erneut. Prüfe vor dem Neuzeichnen, für wie viele Porträts dein Team bezahlt."
     ]
   },
   "instructions": {

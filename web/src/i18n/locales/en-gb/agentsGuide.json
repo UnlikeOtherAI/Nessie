@@ -184,7 +184,8 @@
     "notes": [
       "Owners and admins choose the team’s style, and can set one style for every team in the organisation. Everyone else sees the style in use and whom to ask.",
       "Agents from the Agent Store and the Sales Director come with a portrait already drawn in each style except Completely Custom, so their portrait costs nothing. Every other drawing is charged to your team.",
-      "A redraw keeps pictures people uploaded and portraits already in the style."
+      "A redraw keeps pictures people uploaded and portraits already in the style.",
+      "If the style fails to load, try again. Before redrawing, check how many portraits your team will pay for."
     ]
   },
   "instructions": {

@@ -184,7 +184,8 @@
     "notes": [
       "Īpašnieki un administratori izvēlas komandas stilu un var noteikt vienu stilu visām organizācijas komandām. Visi pārējie redz izmantoto stilu un to, no kā jautāt.",
       "Aģenti no Aģentu veikala un Pārdošanas direktors jau ir ar portretu katrā stilā, izņemot Pilnībā pielāgots, tāpēc to portrets nemaksā neko. Katrs cits zīmējums tiek izrakstīts jūsu komandai.",
-      "Pārzīmēšana saglabā cilvēku augšupielādētos attēlus un portretus, kas jau ir šajā stilā."
+      "Pārzīmēšana saglabā cilvēku augšupielādētos attēlus un portretus, kas jau ir šajā stilā.",
+      "Ja stilu neizdodas ielādēt, mēģiniet vēlreiz. Pirms pārzīmēšanas pārbaudiet, par cik portretiem jūsu komandai būs jāmaksā."
     ]
   },
   "instructions": {

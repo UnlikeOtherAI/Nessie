@@ -23,6 +23,17 @@ const output = process.env.PORTRAITS_EVIDENCE_DIR
 
 const checked = (page) => page.locator('.portrait-style-choice[aria-checked="true"]')
 
+const checkReadOnly = async (page) => {
+  const choices = page.locator('.portrait-style-choices')
+  assert.equal(await choices.evaluate((node) => Boolean(node.closest('[inert]'))), true)
+  assert.equal(await choices.locator('button:disabled').count(), 7)
+  const initial = await checked(page).getAttribute('data-portrait-style')
+  // A client may activate the element directly, without pointer hit testing.
+  await choices.locator('[data-portrait-style="retro-helpers"]').evaluate((button) => button.click())
+  assert.equal(await checked(page).getAttribute('data-portrait-style'), initial)
+  assert.equal(await page.getByTestId('portrait-redraw').count(), 0)
+}
+
 const SCREENS = [
   { headline: 'Style for Product', name: 'picker-default', query: '' },
   { headline: 'Use the organisation’s style (Retro Helpers) instead', name: 'picker-team-choice',
@@ -59,25 +70,55 @@ const SCREENS = [
   { headline: '5 portraits are drawn new', name: 'redraw-offer', query: 'style=woodland-guides&setat=team&redraw=3,5,2' },
   { headline: '1 portrait is drawn new and charged to your team.', name: 'redraw-offer-one', query: 'style=woodland-guides&setat=team&redraw=0,1,0' },
   {
-    act: async (page) => {
-      assert.equal(await page.locator('.portrait-style-choices').evaluate((node) => Boolean(node.closest('[inert]'))),
-        true, 'a locked team cannot press a style')
-    },
+    act: checkReadOnly,
     headline: 'Turn off “Same style for every team” below to let Product choose.', name: 'picker-locked-by-organisation',
     query: 'org=little-nessies&orglock=1',
   },
   {
     act: async (page) => {
-      assert.equal(await page.locator('.portrait-style-choices').evaluate((node) => Boolean(node.closest('[inert]'))),
-        true, 'a reader cannot press a style')
+      await checkReadOnly(page)
       assert.equal(await page.getByText('For the whole organisation').count(), 0, 'a reader sees no organisation controls')
     },
     headline: 'Ask Olivia Owner or Adam Admin.', name: 'picker-reader', query: 'viewer=reader&style=woodland-guides&setat=team',
   },
   { headline: 'Ask an owner or admin of your organisation.', name: 'picker-reader-no-contact',
     query: 'viewer=reader&contacts=0&style=enchanted-desk&setat=organization' },
+  {
+    act: async (page) => {
+      await checkReadOnly(page)
+      const custom = page.locator('textarea')
+      assert.equal(await custom.isDisabled(), true)
+      assert.equal(await custom.inputValue(), 'Pencil sketches')
+    },
+    headline: 'Ask an owner or admin of your organisation.', name: 'picker-reader-custom',
+    query: 'viewer=reader&contacts=0&style=custom&setat=team&words=Pencil+sketches',
+  },
   { headline: 'Style for the organisation', name: 'picker-no-team', query: 'noteam=1&style=little-nessies' },
-  { headline: 'The portrait style could not be loaded.', name: 'picker-failed', query: 'state=failed' },
+  {
+    act: async (page) => {
+      const retry = page.getByRole('button', { name: 'Retry' })
+      await retry.click()
+      await retry.waitFor()
+      assert.equal(await page.getByRole('alert').count(), 1)
+      assert.equal(await page.locator('.portrait-style-choice').count(), 0)
+      assert.equal(await page.getByTestId('portrait-redraw').count(), 0)
+    },
+    headline: 'The portrait style could not be loaded.', name: 'picker-failed', query: 'state=failed&retry=failed&redraw=2,3,1',
+  },
+  {
+    act: async (page) => {
+      assert.equal(await page.getByTestId('portrait-redraw').count(), 0)
+      await page.getByRole('button', { name: 'Retry' }).click()
+      await page.getByRole('button', { name: 'Redraw 5 portraits' }).waitFor()
+      assert.equal(await page.getByRole('alert').count(), 0)
+      assert.equal(await checked(page).getAttribute('data-portrait-style'), 'custom')
+      assert.equal(await page.getByLabel('Describe your style').inputValue(), 'Pencil sketches')
+      await page.getByText('3 portraits are drawn new', { exact: false }).waitFor()
+      await page.getByText('1 uploaded picture stays as it is.').waitFor()
+    },
+    headline: 'The portrait style could not be loaded.', name: 'picker-recovered',
+    query: 'state=failed&style=custom&setat=team&words=Pencil+sketches&redraw=2,3,1',
+  },
   { headline: '107', name: 'operations-redraw', query: 'page=operations' },
   {
     act: async (page) => {
@@ -104,8 +145,9 @@ const SCREENS = [
   },
 ]
 
-await assertFreshServersAvailable()
-const admin = await startAdmin({ reuseExisting: false })
+const reuseExisting = process.env.NESSIE_AGENT_PORTRAITS_REUSE_SERVER === '1'
+if (!reuseExisting) await assertFreshServersAvailable()
+const admin = await startAdmin({ reuseExisting })
 const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })

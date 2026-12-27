@@ -184,7 +184,8 @@
     "notes": [
       "Les propriétaires et administrateurs choisissent le style de l’équipe et peuvent en fixer un pour toutes les équipes de l’organisation. Les autres voient le style utilisé et à qui s’adresser.",
       "Les agents de la Boutique d’agents et le Directeur commercial ont déjà un portrait dessiné dans chaque style, sauf Entièrement personnalisé ; leur portrait ne coûte donc rien. Chaque autre dessin est facturé à votre équipe.",
-      "Un nouveau dessin conserve les images importées par les personnes et les portraits déjà dans ce style."
+      "Un nouveau dessin conserve les images importées par les personnes et les portraits déjà dans ce style.",
+      "Si le style ne se charge pas, réessayez. Avant de faire redessiner les portraits, vérifiez combien seront facturés à votre équipe."
     ]
   },
   "instructions": {

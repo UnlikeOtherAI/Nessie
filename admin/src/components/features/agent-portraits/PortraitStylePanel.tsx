@@ -9,6 +9,7 @@ import {
 
 import type { SettingScope } from '../../../facades/settings/hooks'
 import { useAutosave } from '../../../hooks/useAutosave'
+import { Button } from '../../primitives/Button'
 import { Notice } from '../../primitives/Notice'
 import { Skeleton } from '../../primitives/Skeleton'
 import { Switch } from '../../primitives/Switch'
@@ -50,6 +51,8 @@ export type PortraitStylePanelProps = {
   /** A style, or null to follow the level above again. */
   onLevelChange: (style: AgentAvatarStyle | null) => Promise<unknown>
   onOrganisationChange: (next: PortraitOrganisation) => Promise<unknown>
+  onRetry: () => void
+  retrying: boolean
   /** Present for an owner or admin working in a team: the organisation's level, beside the team's. */
   organisation: PortraitOrganisation | null
   owner: PortraitOwner
@@ -82,7 +85,7 @@ const customWords = (style: AgentAvatarStyle): string => (style.preset === 'cust
  */
 export const usePortraitChoice = ({
   canManage, level, onLevelChange, onOrganisationChange, organisation, owner,
-}: Omit<PortraitStylePanelProps, 'contacts' | 'failed' | 'redraw'>) => {
+}: Pick<PortraitStylePanelProps, 'canManage' | 'level' | 'onLevelChange' | 'onOrganisationChange' | 'organisation' | 'owner'>) => {
   const { t } = useTranslation('settings')
   const style = level?.style ?? null
   const styleKey = style ? JSON.stringify(style) : 'none'
@@ -151,7 +154,7 @@ export const usePortraitChoice = ({
 }
 
 export const PortraitStylePanel = ({
-  canManage, contacts, failed, level, onLevelChange, onOrganisationChange, organisation, owner, redraw,
+  canManage, contacts, failed, level, onLevelChange, onOrganisationChange, onRetry, organisation, owner, redraw, retrying,
 }: PortraitStylePanelProps) => {
   const { t, style, choose, customOpen, draft, describe, autosave,
     teamName, inherits, locked, lockReason, canFollow, follow } = usePortraitChoice({
@@ -176,7 +179,10 @@ export const PortraitStylePanel = ({
             : teamName ? t('portraits.teamTitle', { team: teamName }) : t('portraits.choose')}
         >
           {failed ? (
-            <Notice role="alert" tone="danger">{t('portraits.loadFailed')}</Notice>
+            <Notice role="alert" tone="danger">
+              {t('portraits.loadFailed')}
+              <Button className="ms-2" compact loading={retrying} onClick={onRetry}>{t('common.retry')}</Button>
+            </Notice>
           ) : !level || !style ? (
             <Skeleton className="w-full" label={t('common.loading')} variant="detail" />
           ) : (
@@ -184,6 +190,7 @@ export const PortraitStylePanel = ({
               <InertGate notice={reader} reason={lockReason}>
                 <div className="grid gap-4">
                   <PortraitStyleChoices
+                    disabled={!canManage || locked}
                     label={t('portraits.choose')}
                     onChoose={choose}
                     value={customOpen ? 'custom' : style.preset}
@@ -198,6 +205,7 @@ export const PortraitStylePanel = ({
                     >
                       <Textarea
                         autoFocus={style.preset !== 'custom'}
+                        disabled={!canManage || locked}
                         maxLength={AGENT_AVATAR_STYLE_MAX_LENGTH}
                         onBlur={autosave.flush}
                         onChange={(event) => describe(event.target.value)}
@@ -228,7 +236,7 @@ export const PortraitStylePanel = ({
         </SettingsRow>
       </SettingsGroup>
 
-      {redraw}
+      {canManage && owner.kind === 'team' && !failed && level ? redraw : null}
 
       {organisation ? (
         <SettingsGroup description={t('portraits.organisation.description')} title={t('portraits.organisation.title')}>

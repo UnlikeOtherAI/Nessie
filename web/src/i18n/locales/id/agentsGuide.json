@@ -184,7 +184,8 @@
     "notes": [
       "Pemilik dan admin memilih gaya tim, dan dapat menetapkan satu gaya untuk setiap tim dalam organisasi. Semua orang lain melihat gaya yang dipakai beserta siapa yang harus ditanya.",
       "Agen dari Toko Agen dan Direktur Penjualan sudah memiliki potret yang digambar dalam setiap gaya kecuali Sepenuhnya Kustom, sehingga potret mereka tidak dikenakan biaya. Setiap gambar lain dikenakan biaya ke tim Anda.",
-      "Gambar ulang tetap mempertahankan gambar yang diunggah orang dan potret yang sudah dalam gaya tersebut."
+      "Gambar ulang tetap mempertahankan gambar yang diunggah orang dan potret yang sudah dalam gaya tersebut.",
+      "Jika gaya gagal dimuat, coba lagi. Sebelum menggambar ulang, periksa berapa banyak potret yang harus dibayar tim Anda."
     ]
   },
   "instructions": {

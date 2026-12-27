@@ -184,7 +184,8 @@
     "notes": [
       "Omanikud ja administraatorid valivad meeskonna stiili ning saavad määrata ühe stiili kõigile organisatsiooni meeskondadele. Kõik teised näevad kasutatavat stiili ja seda, keda küsida.",
       "Agentide poest pärit agendid ja Müügidirektor tulevad portreega, mis on juba joonistatud igas stiilis peale stiili Täiesti kohandatud, seega nende portree ei maksa midagi. Iga muu joonise eest tasutakse meeskonna arvelt.",
-      "Uuesti joonistamine säilitab inimeste üles laaditud pildid ja juba selles stiilis olevad portreed."
+      "Uuesti joonistamine säilitab inimeste üles laaditud pildid ja juba selles stiilis olevad portreed.",
+      "Kui stiili laadimine nurjub, proovi uuesti. Enne uuesti joonistamist vaata, mitme portree eest su tiim maksab."
     ]
   },
   "instructions": {

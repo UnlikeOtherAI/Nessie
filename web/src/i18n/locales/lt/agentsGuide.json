@@ -184,7 +184,8 @@
     "notes": [
       "Savininkai ir administratoriai pasirenka komandos stilių ir gali nustatyti vieną stilių visoms organizacijos komandoms. Visi kiti mato naudojamą stilių ir tai, ko klausti.",
       "Agentai iš Agentų parduotuvės ir Pardavimų direktorius ateina su jau nupieštu portretu kiekviename stiliuje, išskyrus Visiškai pritaikytą, todėl jų portretas nieko nekainuoja. Visi kiti piešiniai apmokestinami jūsų komandai.",
-      "Perpiešiant išlieka žmonių įkelti paveikslėliai ir portretai, jau atitinkantys stilių."
+      "Perpiešiant išlieka žmonių įkelti paveikslėliai ir portretai, jau atitinkantys stilių.",
+      "Jei stiliaus nepavyksta įkelti, bandykite dar kartą. Prieš perpiešdami patikrinkite, už kiek portretų mokės jūsų komanda."
     ]
   },
   "instructions": {

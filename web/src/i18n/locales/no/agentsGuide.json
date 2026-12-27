@@ -184,7 +184,8 @@
     "notes": [
       "Eiere og administratorer velger teamets stil, og kan sette én stil for alle team i organisasjonen. Alle andre ser stilen som brukes og hvem de skal spørre.",
       "Agenter fra Agentbutikken og Salgssjefen kommer med et portrett som allerede er tegnet i hver stil unntatt Helt tilpasset, så portrettet deres koster ingenting. Alle andre tegninger belastes teamet ditt.",
-      "Når du tegner på nytt, beholdes bilder folk har lastet opp og portretter som allerede er i stilen."
+      "Når du tegner på nytt, beholdes bilder folk har lastet opp og portretter som allerede er i stilen.",
+      "Hvis stilen ikke lastes inn, kan du prøve på nytt. Sjekk hvor mange portretter teamet ditt må betale for, før du får dem tegnet på nytt."
     ]
   },
   "instructions": {

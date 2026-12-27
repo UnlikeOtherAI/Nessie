@@ -184,7 +184,8 @@
     "notes": [
       "Los propietarios y administradores eligen el estilo del equipo y pueden fijar uno para todos los equipos de la organización. Los demás ven el estilo en uso y a quién preguntar.",
       "Los agentes de la Tienda de agentes y el Director de ventas llegan con un retrato ya dibujado en cada estilo excepto en Totalmente personalizado, así que su retrato no cuesta nada. Cada otro dibujo se factura a tu equipo.",
-      "Volver a dibujar conserva las imágenes que ha subido la gente y los retratos que ya están en el estilo."
+      "Volver a dibujar conserva las imágenes que ha subido la gente y los retratos que ya están en el estilo.",
+      "Si el estilo no se carga, vuelve a intentarlo. Antes de volver a dibujar los retratos, comprueba cuántos tendrá que pagar tu equipo."
     ]
   },
   "instructions": {

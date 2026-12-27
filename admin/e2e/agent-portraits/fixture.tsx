@@ -44,7 +44,7 @@ import '../../src/styles.css'
  *   orglock=1                 the organisation made its style the only one
  *   redraw=<free>,<billed>,<uploaded>   what a redraw would do; absent, nothing to redraw
  *   started=1                 the redraw is drawing
- *   state=loading|failed
+ *   state=loading|failed      retry restores the seeded style unless retry=failed
  * dialog (the avatar dialog, opened from the pencil):
  *   style=, setat=, lock=organization|team   the style the person's team resolves to
  * operations (System health's one-off redraw, a platform super-admin's):
@@ -88,7 +88,7 @@ const SettingsFixture = () => {
     setChanged(true)
     setSummary({ billed: 5, current: 0, free: 3, style: next, uploaded: 2 })
   }
-  const state = params.get('state')
+  const [state, setState] = useState(params.get('state'))
 
   return (
     <PortraitStylePanel
@@ -111,8 +111,10 @@ const SettingsFixture = () => {
         if (!own || next.locked) restyle(next.style ?? DEFAULT_AGENT_AVATAR_STYLE)
         return Promise.resolve()
       }}
+      onRetry={() => setState(params.get('retry'))}
       organisation={canManage && !noTeam ? organisation : null}
       owner={noTeam ? { kind: 'organisation' } : { kind: 'team', name: TEAM }}
+      retrying={false}
       redraw={canManage ? (
         <PortraitRedrawOffer
           announce={changed}
