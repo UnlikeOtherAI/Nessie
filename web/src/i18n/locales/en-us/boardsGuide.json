@@ -10,7 +10,7 @@
     "items": [
       "In <strong>Projects</strong>, expand a project and choose <strong>Boards</strong>. Each board is listed underneath; the project's default board opens first.",
       "On a phone, open the project; the boards are a strip at the top of the board. See <phone>Boards and projects on a phone</phone>.",
-      "<strong>Create new</strong> → <strong>Ticket</strong> adds a ticket to any project and board from anywhere in the app.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> appears if you can add tickets to an active project. Choose the project and board from anywhere in the app.",
       "Searching for a ticket by its title opens it on its board."
     ]
   },

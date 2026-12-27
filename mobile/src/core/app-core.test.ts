@@ -403,7 +403,7 @@ test('a row of an Admin list opens its native screen directly', async t => {
   assert.equal(grants.at(-1)?.path, '/admin/agents')
 })
 
-test('a ticket is offered to somebody with a project, and an agent to somebody with Admin', async t => {
+test('a ticket requires a writable active project, and an agent requires Admin', async t => {
   const offers = async (projects: unknown[], me: MeResponse) => {
     const { core, module, start } = setUp(t, { projects })
     module.prepare('restore', signedIn({ me }))
@@ -415,6 +415,14 @@ test('a ticket is offered to somebody with a project, and an agent to somebody w
     { agent: true, project: true, ticket: true, website: true })
   assert.deepEqual(await offers([], meOf({ sections: ['projects'] })),
     { agent: false, project: true, ticket: false, website: true })
+  const visible = [
+    { id: 'p1', name: 'Public', viewerCanWrite: false },
+    { id: 'p2', name: 'Archived', viewerCanWrite: true, archivedAt: '2026-12-01T00:00:00Z' },
+  ]
+  assert.equal((await offers(visible, meOf())).ticket, false)
+  assert.equal((await offers([...visible, { id: 'p3', name: 'Active', viewerCanWrite: true }], meOf())).ticket, true)
+  assert.equal((await offers([{ id: 'p3', name: 'Active', viewerCanWrite: true }],
+    meOf({ sections: ['admin'] }))).ticket, false)
 })
 
 test('More’s order holds at once, is saved, and goes back when the server says no', async t => {

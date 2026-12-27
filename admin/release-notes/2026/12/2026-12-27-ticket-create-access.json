@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Show Ticket in Create when you can save one",
+  "changes": [
+    "The Create menu now offers Ticket only if you can add tickets to an active project. You can still open public projects you can only read."
+  ]
+}

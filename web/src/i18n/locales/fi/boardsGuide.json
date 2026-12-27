@@ -10,7 +10,7 @@
     "items": [
       "Avaa <strong>Projektit</strong>-kohdasta projekti ja valitse <strong>Taulut</strong>. Jokainen taulu on luetteloitu alla; projektin oletustaulu aukeaa ensin.",
       "Puhelimella avaa projekti; taulut ovat nauhana taulun yläreunassa. Katso <phone>Taulut ja projektit puhelimella</phone>.",
-      "<strong>Luo uusi</strong> → <strong>Tiketti</strong> lisää tiketin mihin tahansa projektiin ja tauluun mistä tahansa sovelluksessa.",
+      "<strong>Luo uusi</strong> → <strong>Tiketti</strong> näkyy, jos voit lisätä tikettejä aktiiviseen projektiin. Voit valita projektin ja taulun missä tahansa sovelluksessa.",
       "Tiketin etsiminen otsikon perusteella avaa sen sen taululta."
     ]
   },

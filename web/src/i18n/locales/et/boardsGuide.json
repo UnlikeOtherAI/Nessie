@@ -10,7 +10,7 @@
     "items": [
       "Jaotises <strong>Projektid</strong> laienda projekt ja vali <strong>Tahvlid</strong>. Iga tahvel on loetletud selle all; projekti vaikimisi tahvel avaneb esimesena.",
       "Telefonis ava projekt; tahvlid on riba tahvli ülaosas. Vaata <phone>Tahvlid ja projektid telefonis</phone>.",
-      "<strong>Loo uus</strong> → <strong>Pilet</strong> lisab piletit mis tahes projekti ja tahvlisse rakenduse igast kohast.",
+      "<strong>Loo uus</strong> → <strong>Pilet</strong> kuvatakse, kui saad lisada pileteid aktiivsesse projekti. Projekti ja tahvli saad valida kõikjal rakenduses.",
       "Pileti otsimine pealkirja järgi avab selle tema tahvlil."
     ]
   },

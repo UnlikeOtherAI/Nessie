@@ -2,10 +2,13 @@ import assert from 'node:assert/strict'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
 export const checkCreateMenu = async context => {
+  const withoutTicket = ['Message', 'Channel', 'Project', 'Website', 'Agent']
   for (const [scope, expected] of [
     ['member', ['Message', 'Ticket', 'Channel', 'Project', 'Website', 'Agent']],
     ['guest', ['Message', 'Ticket', 'Channel']],
-    ['no-destination', ['Message', 'Channel', 'Project', 'Website', 'Agent']],
+    ['no-destination', withoutTicket],
+    ['read-only', withoutTicket],
+    ['archived', withoutTicket],
     ['restricted', ['Message', 'Channel', 'Website']],
   ]) {
     const page = await context.newPage()

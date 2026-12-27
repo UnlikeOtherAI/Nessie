@@ -10,7 +10,7 @@
     "items": [
       "Under <strong>Projekter</strong> udvider du et projekt og vælger <strong>Tavler</strong>. Hver tavle står opført nedenunder; projektets standardtavle åbner først.",
       "På en telefon åbner du projektet; tavlerne vises som en stribe øverst på tavlen. Se <phone>Tavler og projekter på en telefon</phone>.",
-      "<strong>Opret ny</strong> → <strong>Ticket</strong> tilføjer et ticket til et hvilket som helst projekt og en hvilken som helst tavle fra hvor som helst i appen.",
+      "<strong>Opret ny</strong> → <strong>Ticket</strong> vises, hvis du kan føje tickets til et aktivt projekt. Vælg projekt og tavle hvor som helst i appen.",
       "Søger du efter et ticket på titlen, åbnes det på sin tavle."
     ]
   },

@@ -10,7 +10,7 @@
     "items": [
       "Te <strong>Projektet</strong>, zgjeroni një projekt dhe zgjidhni <strong>Tabelat</strong>. Çdo tabelë shfaqet më poshtë; tabela parazgjedhur e projektit hapet e para.",
       "Në telefon, hapni projektin; tabelat janë një shirit në krye të tabelës. Shihni <phone>Tabelat dhe projektet në telefon</phone>.",
-      "<strong>Krijo të re</strong> → <strong>Biletë</strong> shton një biletë në çdo projekt dhe tabelë nga çdo vend i aplikacionit.",
+      "<strong>Krijo të re</strong> → <strong>Biletë</strong> shfaqet nëse mund të shtoni bileta në një projekt aktiv. Zgjidhni projektin dhe tabelën nga kudo në aplikacion.",
       "Kërkimi i një bilete me titullin e saj e hap atë në tabelën e vet."
     ]
   },

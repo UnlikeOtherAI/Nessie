@@ -10,7 +10,7 @@
     "items": [
       "Skiltyje <strong>Projektai</strong> išskleiskite projektą ir pasirinkite <strong>Lentos</strong>. Kiekviena lenta išvardijama po juo; projekto numatytoji lenta atsidaro pirmoji.",
       "Telefone atidarykite projektą; lentos rodomos juostoje viršuje. Žr. <phone>Lentos ir projektai telefone</phone>.",
-      "<strong>Kurti naują</strong> → <strong>Užduotis</strong> prideda užduotį bet kuriam projektui ir lentai iš bet kurios programos vietos.",
+      "<strong>Kurti naują</strong> → <strong>Užduotis</strong> rodoma, jei galite pridėti užduočių prie aktyvaus projekto. Pasirinkite projektą ir lentą bet kurioje programos vietoje.",
       "Ieškant užduoties pagal pavadinimą, ji atsidaro savo lentoje."
     ]
   },

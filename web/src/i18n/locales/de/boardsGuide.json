@@ -10,7 +10,7 @@
     "items": [
       "Unter <strong>Projekte</strong> klappen Sie ein Projekt auf und wählen <strong>Boards</strong>. Jedes Board wird darunter aufgelistet; das Standard-Board des Projekts öffnet sich zuerst.",
       "Auf einem Telefon öffnen Sie das Projekt; die Boards sind eine Leiste oben auf dem Board. Siehe <phone>Boards und Projekte auf einem Telefon</phone>.",
-      "<strong>Neu erstellen</strong> → <strong>Ticket</strong> fügt von überall in der App ein Ticket zu einem beliebigen Projekt und Board hinzu.",
+      "<strong>Neu erstellen</strong> → <strong>Ticket</strong> wird angezeigt, wenn Sie Tickets zu einem aktiven Projekt hinzufügen können. Projekt und Board können Sie überall in der App auswählen.",
       "Suchen Sie ein Ticket anhand seines Titels, öffnet es sich auf seinem Board."
     ]
   },

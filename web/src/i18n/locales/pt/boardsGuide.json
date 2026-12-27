@@ -10,7 +10,7 @@
     "items": [
       "Em <strong>Projetos</strong>, expanda um projeto e escolha <strong>Quadros</strong>. Cada quadro aparece por baixo; o quadro predefinido do projeto abre primeiro.",
       "No telemóvel, abra o projeto; os quadros estão numa faixa no topo do quadro. Veja <phone>Quadros e projetos no telemóvel</phone>.",
-      "<strong>Criar novo</strong> → <strong>Ticket</strong> adiciona um ticket a qualquer projeto e quadro, a partir de qualquer ponto da aplicação.",
+      "<strong>Criar novo</strong> → <strong>Ticket</strong> aparece se puder adicionar tickets a um projeto ativo. Escolha o projeto e o quadro a partir de qualquer ponto da aplicação.",
       "Pesquisar um ticket pelo título abre-o no respetivo quadro."
     ]
   },

@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { MeResponseSchema } from '@nessie/schemas'
 import '../../src/styles.css'
+import { canCreateTicketIn } from '../../src/facades/boards/ticket-destination'
 import i18n, { catalogBackend, localizationOptions } from '../../src/i18n/i18n'
 import { CreateMenuTrigger } from '../../src/layouts/admin-shell/CreateMenuTrigger'
 import { TransientMenuProvider } from '../../src/layouts/admin-shell/TransientMenuContext'
@@ -11,6 +12,10 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 
 const scope = new URLSearchParams(window.location.search).get('scope')
+const projects = scope === 'no-destination' ? [] : [{
+  archivedAt: scope === 'archived' ? '2026-12-01T00:00:00Z' : null,
+  viewerCanWrite: scope !== 'read-only',
+}]
 const me = MeResponseSchema.parse({
   auth: { providerId: 'local', providerType: 'local-bootstrap', autoRedirectToSso: false },
   context: {
@@ -54,7 +59,7 @@ const Preview = () => {
           onCreateChannel={() => setSelected('Channel')}
           onCreateMessage={() => setSelected('Message')}
           onCreateProject={() => setSelected('Project')}
-          onCreateTicket={scope === 'no-destination' ? undefined : () => setSelected('Ticket')}
+          onCreateTicket={projects.some(canCreateTicketIn) ? () => setSelected('Ticket') : undefined}
         />
       </aside>
       <main style={workspace}>

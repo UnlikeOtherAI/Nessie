@@ -3,6 +3,7 @@ import { useExecutorRealtime } from '../../facades/executors/realtime';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAgentRealtime } from '../../facades/agents/realtime';
+import { canCreateTicketIn } from '../../facades/boards/ticket-destination';
 import { countUnreadChannelMessages } from '../../facades/channels/unread-count';
 import { useNavigateToDm } from '../../providers/useDirectConversationNavigation';
 import { useSetFavorite } from '../../facades/favorites/hooks';
@@ -232,11 +233,7 @@ export const useAdminShell = () => {
     setCreateChannelTarget(placed ?? target ?? { scope: 'standalone' });
   }, [guestProject, teamIdByProjectId]);
   const closeCreateChannel = useCallback(() => setCreateChannelTarget(null), []);
-  // A channel nobody can see is not a channel that was created. The dialog
-  // navigates to it, which is what makes it the active row; this opens whatever
-  // it landed inside so that row is on screen to be active. Keyed by the new
-  // channel's own id so collapsing a section and creating a second channel
-  // opens it again — a stable projectId alone would fire only once.
+  // Reveal each new channel by its own ID so a second one reopens a collapsed project.
   const revealCreatedChannel = useCallback((channel: ChannelRecord) => {
     if (channel.scope === 'standalone') {
       expandChannels();
@@ -253,12 +250,8 @@ export const useAdminShell = () => {
     else void navigate('/projects');
   }, [navigate, canCreateProject]);
   const closeCreateProject = useCallback(() => setCreateProjectOpen(false), []);
-  const openCreateTicket = useCallback(() => {
-    setCreateTicketOpen(true);
-  }, []);
+  const openCreateTicket = useCallback(() => setCreateTicketOpen(true), []);
   const closeCreateTicket = useCallback(() => setCreateTicketOpen(false), []);
-  // A project's name, picture, visibility and people are its Settings' now,
-  // not a dialog over the sidebar.
   const openProjectSettings = useCallback((projectId: string) => {
     void navigate(projectSettingsPath(projectId));
   }, [navigate]);
@@ -422,10 +415,8 @@ export const useAdminShell = () => {
 
   return {
     activeDmChannelId: activeDmChannel?.id,
-    // A ticket is made on a project's board, so the Create menu offers one only
-    // to somebody with a project the create route admits them to — exactly the
-    // list `GET /api/v1/tasks/projects` returns.
-    canCreateTicket: projects.length > 0,
+    // Public projects are listed even for people who can only read them.
+    canCreateTicket: projects.some(canCreateTicketIn),
     channelsCollapsed,
     closeAgentDrawer,
     closeCreateChannel,

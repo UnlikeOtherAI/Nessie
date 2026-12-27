@@ -10,7 +10,7 @@
     "items": [
       "Sadaļā <strong>Projekti</strong> izvērsiet projektu un izvēlieties <strong>Dēļi</strong>. Katrs dēlis ir uzskaitīts zemāk; projekta noklusējuma dēlis atveras pirmais.",
       "Tālrunī atveriet projektu; dēļi ir josla dēļa augšdaļā. Skatiet <phone>Dēļi un projekti tālrunī</phone>.",
-      "<strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> pievieno uzdevumu jebkuram projektam un dēlim no jebkuras vietas lietotnē.",
+      "<strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> ir redzams, ja varat pievienot uzdevumus aktīvam projektam. Izvēlieties projektu un dēli jebkurā lietotnes vietā.",
       "Meklējot uzdevumu pēc tā nosaukuma, tas atveras tā dēlī."
     ]
   },
