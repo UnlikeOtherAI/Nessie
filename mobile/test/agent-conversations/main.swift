@@ -240,7 +240,11 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   let snapshot = ChatTranscriptPage(thread: thread, root: nil)
   seeds.remember(snapshot, generation: "first")
   seeds.remember(snapshot, generation: "second")
+  seeds.rememberComposerHeight(74, generation: "first", thread: thread, root: nil)
+  precondition(seeds.composerHeight("first", thread: thread, root: nil) == 74)
+  precondition(seeds.composerHeight("second", thread: thread, root: nil) == 0)
   seeds.forgetTranscript("first", thread: thread, root: nil)
+  precondition(seeds.composerHeight("first", thread: thread, root: nil) == 0)
   precondition(seeds.transcript("first", thread: thread, root: nil) == nil)
   precondition(seeds.transcript("second", thread: thread, root: nil)?.thread == thread)
   let bound = (0..<15).map { record.setting("id", .string(String($0))) }

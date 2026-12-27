@@ -174,7 +174,9 @@ extension ChatConversation {
       ChatThreadAccess(api: api, channel: channel, thread: thread) {
         if !inline, store.phase == .ready,
           ChatSeeds.shared.transcript(api.generation, thread: thread, root: root) != nil {
-          ScrollView { transcript }.defaultScrollAnchor(targetMessage == nil ? .bottom : .top)
+          ScrollView { transcript }
+            .defaultScrollAnchor(targetMessage == nil ? .bottom : .top)
+            .padding(.bottom, ChatSeeds.shared.composerHeight(api.generation, thread: thread, root: root))
         } else {
           NessieSpinner(L("Loading…"))
         }
@@ -184,8 +186,26 @@ extension ChatConversation {
     }
   }
 
+  private func composer(_ gate: ChatTicketWorkGate?) -> some View {
+    VStack(spacing: NessieSpace.s0) {
+      if !inline && channel["viewerIsMember"] != .flag(false) {
+        ChatWaitingBanner(
+          api: api, channel: channel.id, thread: thread, root: root,
+          revision: String(waitingRevision), jump: jump(to:), navigate: navigate)
+      }
+      steeringThreadRow
+      ChatComposerSlot(
+        api: api, channel: channel, thread: thread, root: root, parent: parent, agents: agents,
+        mentions: mentions, navigate: navigate, refresh: { attempt in
+          if let attempt, hasRespondingAgent || !attempt.agentIds.isEmpty { livenessBaseline = liveness(rows) }
+          try await refresh()
+        }, gate: gate, steeringPlaceholder: steeringPlaceholder)
+    }
+  }
+
   private func verifiedTranscript(gate: ChatTicketWorkGate?) -> some View {
-    VStack(spacing: 0) {
+    let ready = store.phase == .ready
+    return VStack(spacing: 0) {
       ForEach(ConversationStackSlot.allCases, id: \.self) { slot in
         switch slot {
         case .tabs:
@@ -201,21 +221,14 @@ extension ChatConversation {
             transcriptScroller.overlay { browserMiniature }
           }
         case .composer:
-          if surfaceCopy.agentFeed != nil {
-            EmptyView()
-          } else {
-          if !inline && channel["viewerIsMember"] != .flag(false) {
-            ChatWaitingBanner(
-              api: api, channel: channel.id, thread: thread, root: root,
-              revision: String(waitingRevision), jump: jump(to:), navigate: navigate)
-          }
-          steeringThreadRow
-          ChatComposerSlot(
-            api: api, channel: channel, thread: thread, root: root, parent: parent, agents: agents,
-            mentions: mentions, navigate: navigate, refresh: { attempt in
-              if let attempt, hasRespondingAgent || !attempt.agentIds.isEmpty { livenessBaseline = liveness(rows) }
-              try await refresh()
-            }, gate: gate, steeringPlaceholder: steeringPlaceholder)
+          if surfaceCopy.agentFeed == nil {
+            composer(gate)
+              .onGeometryChange(for: CGFloat.self) { proxy in
+                ready ? proxy.size.height : 0
+              } action: { height in
+                guard !inline, api.isActive, height > 0 else { return }
+                ChatSeeds.shared.rememberComposerHeight(height, generation: api.generation, thread: thread, root: root)
+              }
           }
         }
       }
