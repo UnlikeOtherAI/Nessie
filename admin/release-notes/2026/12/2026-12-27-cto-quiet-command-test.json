@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Test background commands separately from reviewer approvals",
+  "changes": [
+    "The ticket tests now simulate a background command during an active coding turn and check that the inactivity timer resets."
+  ]
+}

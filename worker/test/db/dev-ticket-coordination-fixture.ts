@@ -129,9 +129,12 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
         blockedOnThreadWait: remote.blocked, link: remote.link,
-        pendingBackgroundTasks: !remote.active && (remote.background || remote.child)
-          ? [{ kind: 'subagent', taskId: 'still-working', childThreadId: child.threadId,
-            runId: remote.childOrigin ?? remote.latest }] : [],
+        // A background command interrupts the quiet interval without proving a reviewer exists.
+        pendingBackgroundTasks: [
+          ...(remote.background ? [{ kind: 'command', taskId: 'background-command' }] : []),
+          ...(!remote.active && remote.child ? [{ kind: 'subagent', taskId: 'still-working',
+            childThreadId: child.threadId, runId: remote.childOrigin ?? remote.latest }] : []),
+        ],
         branch, worktreePath: '/fixture/worktree', status: remote.active ? 'running' : remote.terminal,
         latestRunId: remote.queued ?? remote.latest, activeRunId: remote.active ? remote.latest : null,
         pendingRequestCount: Number(!!remote.question) + Number(!!remote.protectedItem),
