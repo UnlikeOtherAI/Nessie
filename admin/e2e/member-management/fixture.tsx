@@ -100,7 +100,7 @@ const permissions = {
   addMember: !readOnly && !noPermissions, changeMemberRole: !readOnly && !noPermissions,
   removeMember: !readOnly && !noPermissions, deactivateMember: !readOnly && !noPermissions,
   reactivateMember: !readOnly && !noPermissions, viewMemberEmail: true,
-  teamRoleOptions: ['admin', 'member'], orgRoleOptions: ['admin', 'member'],
+  teamRoleOptions: ['admin', 'member'], orgRoleOptions: noPermissions ? [] : ['admin', 'member'],
 }
 let members: TeamMemberRecord[] = [
   { uoaSub: 'subject-jakub', displayName: 'Jakub Rafaj', email: 'jakub@example.test',
@@ -237,7 +237,8 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
     return sectionPolicy(url)
   }
   if (params.has('slow')) await new Promise((done) => window.setTimeout(done, 150))
-  if (fail === 'role' && path.endsWith('/role')) {
+  if (path.endsWith('/role') && (fail === 'role'
+    || (fail === 'second-role' && calls.filter((call) => call.path === path).length === 2))) {
     throw new ApiClientError('Your permission to change this role has changed. Reload members and try again.', 'FORBIDDEN', 403)
   }
   if (fail === 'invite' && (path.endsWith('/invitations') || path.endsWith('/member-invitations'))) {

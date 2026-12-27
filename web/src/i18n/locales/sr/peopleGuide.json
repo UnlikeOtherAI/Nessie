@@ -137,7 +137,7 @@
       "title": "Izaberite odgovarajuću razinu pristupa",
       "text": [
         "U Admin → Ljudi otvorite Podrazumevano za odeljke tima da izaberete odeljke koje članovi mogu da koriste. Otvorite člana da dozvolite ili zabranite odeljak za tu osobu. Podrazumevano za tim prati kasnije promene i važi za nove članove. Dokumenti i Kanali su uvek dostupni. Finansije zadržavaju svoje posebne dozvole.",
-        "Koristite <strong>Ulogu</strong> u odeljku <strong>Članovi</strong> za promjenu pristupa u ovom timu. Koristite <strong>Ulogu u organizaciji</strong> u odeljku <strong>Svi u organizaciji</strong> za odgovornosti na razini organizacije. Dostupne uloge i radnje ovise o vašim dozvolama."
+        "Koristite <strong>Ulogu</strong> u odeljku <strong>Članovi</strong> za promenu pristupa u ovom timu. Koristite <strong>Ulogu u organizaciji</strong> u odeljku <strong>Svi u organizaciji</strong> za odgovornosti na nivou organizacije. Dostupne uloge i radnje zavise od vaših dozvola. Ako promena ne uspe, videćete poslednju sačuvanu ulogu i možete pokušati ponovo."
       ],
       "items": [
         "<strong>Vlasnik</strong> i <strong>Administrator</strong> upravljačke su uloge. Vlasnici i administratori organizacije mogu upravljati organizacijom i, za hosting plaćanje, njezinim plaćanjima. Uloga upravljanja timom primjenjuje se na taj tim.",

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Switch a member back to their previous role",
+  "changes": [
+    "In People on the web, choosing the original role again saves the change without having to close and reopen the member.",
+    "If a change fails, the member’s last saved role stays visible until you retry.",
+    "Read-only member details and empty lists no longer suggest actions you can’t take."
+  ]
+}

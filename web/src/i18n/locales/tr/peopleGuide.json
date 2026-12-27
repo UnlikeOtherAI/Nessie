@@ -137,7 +137,7 @@
       "title": "Seçiçinde right erişim level",
       "text": [
         "Yönetim → Kişiler bölümünde ekibin varsayılan olarak erişebileceği bölümleri seçin. Bir üyeye özel izin vermek veya erişimi reddetmek için üyenin profilini açın. Varsayılanlar yeni üyeler için de geçerlidir. Belgeler ve Kanallar her zaman kullanılabilir. Finans izinleri ayrıca yönetilir.",
-        "Kullanın <strong>rol</strong> üzerinde <strong>Members</strong> içiçinde change erişim içinde this ekip. Kullanın <strong>Organisation rol</strong> üzerinde <strong>Everyone içinde kuruluş</strong> for kuruluş-wide responsibilities. The kullanılabilir roles ve actions depend üzerinde sizin permissions."
+        "Bu ekipteki erişimi değiştirmek için <strong>Üyeler</strong> sekmesinde <strong>Rol</strong> alanını kullanın. Kuruluş genelindeki sorumluluklar için <strong>Kuruluştaki herkes</strong> sekmesinde <strong>Kuruluş rolü</strong> alanını kullanın. Kullanabileceğiniz roller ve işlemler izinlerinize bağlıdır. Değişiklik kaydedilemezse son kaydedilen rolü görür ve tekrar deneyebilirsiniz."
       ],
       "items": [
         "<strong>sahip</strong> ve <strong>yönetici</strong> olur management roles. Organisation sahipler ve yöneticiler ebilir administer kuruluş ve, for hosted billing, yönet its payments. A ekip management rol applies içiçinde that ekip.",

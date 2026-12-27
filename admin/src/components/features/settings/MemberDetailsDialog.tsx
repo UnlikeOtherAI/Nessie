@@ -48,6 +48,7 @@ type MemberDetailsDialogProps = {
 }
 
 const EMPTY_WORKSPACES: never[] = []
+type MemberEdit = { role?: string; teamIds?: string[] }
 
 /**
  * The one row-detail flow for team role and organisation team access. Each
@@ -71,12 +72,14 @@ export function useMemberDetails({ member, onClose, open, permissions, scope, te
     member?.uoaSub ?? null,
     open && scope === 'organization' && member !== null,
   )
-  const [role, setRole] = useState('')
+  const currentRole = (scope === 'team' ? member?.teamRole : member?.orgRole) ?? ''
+  const [role, setRole] = useState(currentRole)
+  const savedRole = useRef(currentRole)
   const [teamIds, setTeamIds] = useState<string[]>([])
-  const [initialTeamIds, setInitialTeamIds] = useState<string[]>([])
+  const savedTeamIds = useRef<string[]>([])
   const initializedTeamAccessKey = useRef<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [saveError, setSaveError] = useState<string | null>(null)
+  const [failure, setFailure] = useState<{ message: string; patch: MemberEdit } | null>(null)
 
   const teams = teamAccess.data?.data.items ?? EMPTY_WORKSPACES
   const loadedTeamIds = useMemo(
@@ -91,13 +94,8 @@ export function useMemberDetails({ member, onClose, open, permissions, scope, te
     // A full member is never turned into a guest (docs/standards/project-guests.md).
     // The return type is spelled out: inferred otherwise, the predicate narrows
     // the kept role to `never` and the options stop being strings.
-    const options = rawOptions.filter((option): boolean => !isUoaGuestRole(option))
-    const currentRole = scope === 'team' ? member?.teamRole : member?.orgRole
-    return scope === 'team' && currentRole && !options.includes(currentRole)
-      ? [currentRole, ...options]
-      : options
-  }, [member?.orgRole, member?.teamRole, organizationRoleOptions, permissions?.teamRoleOptions, scope])
-  const currentRole = scope === 'team' ? member?.teamRole : member?.orgRole
+    return rawOptions.filter((option): boolean => !isUoaGuestRole(option))
+  }, [organizationRoleOptions, permissions?.teamRoleOptions, scope])
   const teamAccessKey = open && scope === 'organization' && member
     ? `${member.uoaSub}:${scope}`
     : null
@@ -107,61 +105,55 @@ export function useMemberDetails({ member, onClose, open, permissions, scope, te
   const { isOwner, canChangeRole, canRemove, canToggleActivation } = memberDetailsCapabilities({
     member,
     permissions,
-    roleOptionsLength: roleOptions.length,
+    roleOptionsLength: roleOptions.filter((option) => option !== role).length,
   })
   const canChangeTeams = !teamAccess.isError && teamAccess.data?.data.permissions.changeTeamAccess === true
   // A membership change waits for its answer; a setting being saved does not hold the dialog open.
   const busy = removeMutation.isPending || activationMutation.isPending
 
   useEffect(() => {
-    setError(null)
-    setSaveError(null)
-    setAction(null)
-    setHandoverOpen(false)
-    setRole(scope === 'team' ? member?.teamRole ?? '' : member?.orgRole ?? '')
-  }, [member?.orgRole, member?.teamRole, member?.uoaSub, open, scope])
-
-  useEffect(() => {
-    setInitialTeamIds([])
-    initializedTeamAccessKey.current = null
-    setTeamIds([])
-  }, [teamAccessKey])
-
-  useEffect(() => {
     if (!teamAccessKey || !teamAccess.isSuccess || initializedTeamAccessKey.current === teamAccessKey) return
     initializedTeamAccessKey.current = teamAccessKey
-    setInitialTeamIds(loadedTeamIds)
+    savedTeamIds.current = loadedTeamIds
     setTeamIds(loadedTeamIds)
   }, [loadedTeamIds, teamAccess.isSuccess, teamAccessKey])
 
   // One queue for the dialog: a role and a team list pressed together are sent in turn.
-  const autosave = useAutosave<{ role?: string; teamIds?: string[] }>(async (patch) => {
+  const autosave = useAutosave<MemberEdit>(async (patch, saved) => {
     if (!member) return
     if (patch.role !== undefined) {
       const mutation = scope === 'team' ? roleMutation : organizationRoleMutation
       await mutation.mutateAsync({ role: patch.role, uoaSub: member.uoaSub })
+      savedRole.current = patch.role
+      saved('role')
     }
     if (patch.teamIds !== undefined) {
       await teamMutation.mutateAsync({ uoaSub: member.uoaSub, teamIds: patch.teamIds })
-      setInitialTeamIds(patch.teamIds)
+      savedTeamIds.current = patch.teamIds
+      saved('teamIds')
     }
   }, (patch, caught) => {
-    setSaveError(formErrorMessage(caught, t('members.details.saveFailed')))
-    if (patch.role !== undefined) setRole(currentRole ?? '')
-    if (patch.teamIds !== undefined) setTeamIds(initialTeamIds)
+    setFailure({ message: formErrorMessage(caught, t('members.details.saveFailed')), patch })
+    if (patch.role !== undefined) setRole(savedRole.current)
+    if (patch.teamIds !== undefined) setTeamIds(savedTeamIds.current)
   })
 
+  // The selected row is a snapshot from when the dialog opened. Compare
+  // against the visible choice so switching back also sends a change.
+  const edit = (patch: MemberEdit) => {
+    setFailure(null)
+    if (patch.role !== undefined) setRole(patch.role)
+    if (patch.teamIds !== undefined) setTeamIds(patch.teamIds)
+    autosave.save(patch)
+  }
+  const retry = () => { if (failure) edit(failure.patch) }
   const chooseRole = (next: string) => {
-    setRole(next)
-    setSaveError(null)
-    if (next !== (currentRole ?? '') && canChangeRole) autosave.save({ role: next })
+    if (canChangeRole && next !== role && roleOptions.includes(next)) edit({ role: next })
   }
 
   const toggleTeam = (teamId: string, checked: boolean) => {
     const next = checked ? [...teamIds, teamId] : teamIds.filter((id) => id !== teamId)
-    setTeamIds(next)
-    setSaveError(null)
-    autosave.save({ teamIds: next })
+    edit({ teamIds: next })
   }
 
   const name = memberDisplayName(member?.displayName, member?.email) ?? t('members.member')
@@ -183,7 +175,7 @@ export function useMemberDetails({ member, onClose, open, permissions, scope, te
   }
 
   return { t, me, handoverOpen, setHandoverOpen, action, setAction, teamAccess, role, teamIds, error, setError,
-    saveError, teams, roleOptions, isOwner, canChangeRole, canRemove, canToggleActivation, canChangeTeams, busy,
+    saveError: failure?.message, retry, teams, roleOptions, isOwner, canChangeRole, canRemove, canToggleActivation, canChangeTeams, busy,
     autosave, chooseRole, toggleTeam, name, actionLabel, actionTitle, changeMembership }
 }
 
@@ -197,14 +189,16 @@ export const MemberDetailsDialog = ({
   onReadConversations,
 }: MemberDetailsDialogProps) => {
   const { t, me, handoverOpen, setHandoverOpen, action, setAction, teamAccess, role, teamIds, error, setError,
-    saveError, teams, roleOptions, isOwner, canChangeRole, canRemove, canToggleActivation, canChangeTeams, busy,
+    saveError, retry, teams, roleOptions, isOwner, canChangeRole, canRemove, canToggleActivation, canChangeTeams, busy,
     autosave, chooseRole, toggleTeam, name, actionLabel, actionTitle, changeMembership } = useMemberDetails({
       member, onClose, open, permissions, scope, teamId,
     })
   return (
     <>
     <Dialog
-      description={t(scope === 'team' ? 'members.details.teamDescription' : 'members.details.organizationDescription')}
+      description={canChangeRole && (scope === 'team' || (canChangeTeams && teams.length > 0))
+        ? t(scope === 'team' ? 'members.details.teamDescription' : 'members.details.organizationDescription')
+        : null}
       dismissDisabled={busy}
       onClose={onClose}
       open={open && member !== null}
@@ -222,10 +216,10 @@ export const MemberDetailsDialog = ({
               onChange={(event) => chooseRole(event.target.value)}
               value={role}
             >
-              {roleOptions.map((option) => {
+              {(role && !roleOptions.includes(role) ? [role, ...roleOptions] : roleOptions).map((option) => {
                 const roleKey = `members.roles.${option}`
                 const label = i18n.exists(roleKey, { ns: 'settings' }) ? t(roleKey) : option
-                return <option key={option} value={option}>{label}</option>
+                return <option disabled={!roleOptions.includes(option)} key={option} value={option}>{label}</option>
               })}
             </Select>
             {!canChangeRole ? (
@@ -302,7 +296,7 @@ export const MemberDetailsDialog = ({
             <MemberAgentRulesPanels member={{ userId: member.userId ?? null, name }} />
           ) : null}
 
-        <SaveStatus error={saveError} onRetry={autosave.retry} state={autosave.state} />
+        <SaveStatus error={saveError ?? null} onRetry={retry} state={autosave.state} />
         <FormError>{error}</FormError>
         {scope === 'team' && (canRemove || canToggleActivation) ? (
           <div className="flex flex-wrap gap-2">

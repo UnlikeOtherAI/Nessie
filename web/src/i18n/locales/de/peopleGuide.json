@@ -137,7 +137,7 @@
       "title": "Passende Zugriffsstufe auswählen",
       "text": [
         "Unter Admin → Personen legen Sie fest, welche Bereiche dem Team offenstehen. Bei einer Person können Sie einen Bereich ausdrücklich erlauben oder verweigern. Änderungen am Teamstandard gelten auch für neue Mitglieder. Dokumente und Kanäle bleiben zugänglich. Für Finanzen gelten zusätzliche Berechtigungen.",
-        "Verwenden Sie unter <strong>Mitglieder</strong> die Option <strong>Rolle</strong>, um den Zugriff in diesem Team zu ändern. Organisationsweite Aufgaben legen Sie unter <strong>Organisationsrolle</strong> in <strong>Alle Personen der Organisation</strong> fest. Die verfügbaren Rollen und Aktionen hängen von Ihren Berechtigungen ab."
+        "Verwenden Sie unter <strong>Mitglieder</strong> die Option <strong>Rolle</strong>, um den Zugriff in diesem Team zu ändern. Organisationsweite Aufgaben legen Sie unter <strong>Organisationsrolle</strong> in <strong>Alle Personen der Organisation</strong> fest. Die verfügbaren Rollen und Aktionen hängen von Ihren Berechtigungen ab. Falls die Änderung fehlschlägt, sehen Sie die zuletzt gespeicherte Rolle und können es erneut versuchen."
       ],
       "items": [
         "<strong>Inhaber</strong> und <strong>Administrator</strong> sind Verwaltungsrollen. Organisationsinhaber und Administratoren können die Organisation verwalten und bei gehosteter Abrechnung deren Zahlungen. Eine Teamverwaltungsrolle gilt für das jeweilige Team.",

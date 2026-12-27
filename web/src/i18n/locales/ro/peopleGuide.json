@@ -137,7 +137,7 @@
       "title": "Alegeți nivelul de acces potrivit",
       "text": [
         "În Administrare → Persoane, alege secțiunile disponibile implicit pentru echipă. Deschide profilul unui membru pentru a-i permite sau refuza accesul la o secțiune. Setările implicite se aplică și membrilor noi. Documentele și canalele sunt mereu disponibile. Finanțele au permisiuni separate.",
-        "Utilizați <strong>Role</strong> pe <strong>Members</strong> pentru a modifica accesul în această echipă. Utilizați <strong>Rolul organizației</strong> pe <strong>Toți cei din organizație</strong> pentru responsabilități la nivelul întregii organizații. Rolurile și acțiunile disponibile depind de permisiunile dvs."
+        "Utilizați <strong>Role</strong> pe <strong>Members</strong> pentru a modifica accesul în această echipă. Utilizați <strong>Rolul organizației</strong> pe <strong>Toți cei din organizație</strong> pentru responsabilități la nivelul întregii organizații. Rolurile și acțiunile disponibile depind de permisiunile dvs. Dacă modificarea eșuează, veți vedea ultimul rol salvat și veți putea încerca din nou."
       ],
       "items": [
         "<strong>Owner</strong> și <strong>Admin</strong> sunt roluri de management. Proprietarii și administratorii organizației pot administra organizația și, pentru facturarea găzduită, pot gestiona plățile acesteia. Un rol de management de echipă se aplică acelei echipe.",

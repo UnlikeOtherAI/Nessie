@@ -137,7 +137,7 @@
       "title": "Choose the right access level",
       "text": [
         "In Admin → People, open Team section defaults to choose the sections members can use. Open a member to allow or deny a section for that person. Team default follows later changes and applies to new members. Docs and Channels are always available. Finance keeps its separate permissions.",
-        "Use <strong>Role</strong> on <strong>Members</strong> to change access in this team. Use <strong>Organisation role</strong> on <strong>Everyone in the organisation</strong> for organisation-wide responsibilities. The available roles and actions depend on your permissions."
+        "Use <strong>Role</strong> on <strong>Members</strong> to change access in this team. Use <strong>Organisation role</strong> on <strong>Everyone in the organisation</strong> for organisation-wide responsibilities. The available roles and actions depend on your permissions. If a change fails, you’ll see the last saved role and can try again."
       ],
       "items": [
         "<strong>Owner</strong> and <strong>Admin</strong> are management roles. Organisation owners and admins can administer the organisation and, for hosted billing, manage its payments. A team management role applies to that team.",

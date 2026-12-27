@@ -137,7 +137,7 @@
       "title": "Het juiste toegangsniveau kiezen",
       "text": [
         "Kies onder Beheer → Personen welke onderdelen standaard toegankelijk zijn. Open een lid om toegang tot een onderdeel toe te staan of te weigeren. De standaardinstellingen gelden ook voor nieuwe leden. Documenten en kanalen blijven beschikbaar. Voor financiën gelden afzonderlijke rechten.",
-        "Gebruik <strong>Rol</strong> bij <strong>Leden</strong> om de toegang in dit team te wijzigen. Gebruik <strong>Organisatierol</strong> bij <strong>Iedereen in de organisatie</strong> voor verantwoordelijkheden voor de hele organisatie. De beschikbare rollen en acties hangen af van je machtigingen."
+        "Gebruik <strong>Rol</strong> bij <strong>Leden</strong> om de toegang in dit team te wijzigen. Gebruik <strong>Organisatierol</strong> bij <strong>Iedereen in de organisatie</strong> voor verantwoordelijkheden voor de hele organisatie. De beschikbare rollen en acties hangen af van je machtigingen. Als de wijziging mislukt, zie je de laatst opgeslagen rol en kun je het opnieuw proberen."
       ],
       "items": [
         "<strong>Eigenaar</strong> en <strong>Beheerder</strong> zijn beheerrollen. Eigenaren en beheerders van de organisatie kunnen de organisatie beheren en bij gehoste facturering de betalingen regelen. Een teambeheerrol geldt voor dat team.",

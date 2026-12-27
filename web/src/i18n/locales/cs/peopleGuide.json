@@ -137,7 +137,7 @@
       "title": "Vyberte správnou úroveň přístupu",
       "text": [
         "Ve Správě otevřete Lidé a nastavte výchozí přístup týmu k sekcím. V detailu člena můžete sekci povolit nebo zakázat jen jemu. Výchozí nastavení platí i pro nové členy. Dokumenty a kanály jsou dostupné vždy. Finance mají vlastní oprávnění.",
-        "Pomocí <strong>Role</strong> v části <strong>Členové</strong> změňte přístup v tomto týmu. Pomocí <strong>Role v organizaci</strong> v části <strong>Všichni v organizaci</strong> nastavte odpovědnosti pro celou organizaci. Dostupné role a akce závisí na vašich oprávněních."
+        "Pomocí <strong>Role</strong> v části <strong>Členové</strong> změňte přístup v tomto týmu. Pomocí <strong>Role v organizaci</strong> v části <strong>Všichni v organizaci</strong> nastavte odpovědnosti pro celou organizaci. Dostupné role a akce závisí na vašich oprávněních. Pokud se změnu nepodaří uložit, zobrazí se poslední uložená role a můžete to zkusit znovu."
       ],
       "items": [
         "<strong>Vlastník</strong> a <strong>Administrátor</strong> jsou správní role. Vlastníci a administrátoři organizace mohou spravovat organizaci a u hostované fakturace i její platby. Role pro správu týmu platí pro daný tým.",

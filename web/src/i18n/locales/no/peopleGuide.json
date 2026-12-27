@@ -137,7 +137,7 @@
       "title": "Velg riktig tilgangsnivå",
       "text": [
         "Velg teamets standardtilgang under Administrasjon → Personer. Åpne et medlem for å tillate eller nekte tilgang til en seksjon for denne personen. Standardinnstillingene gjelder også for nye medlemmer. Dokumenter og kanaler er alltid tilgjengelige. Økonomi har egne tillatelser.",
-        "Bruk <strong>Rolle</strong> på <strong>Medlemmer</strong> for å endre tilgangen i dette teamet. Bruk <strong>Organisasjonsrolle</strong> på <strong>Alle i organisasjonen</strong> for ansvar på tvers av organisasjonen. Tilgjengelige roller og handlinger avhenger av tillatelsene dine."
+        "Bruk <strong>Rolle</strong> på <strong>Medlemmer</strong> for å endre tilgangen i dette teamet. Bruk <strong>Organisasjonsrolle</strong> på <strong>Alle i organisasjonen</strong> for ansvar på tvers av organisasjonen. Tilgjengelige roller og handlinger avhenger av tillatelsene dine. Hvis endringen mislykkes, ser du den sist lagrede rollen og kan prøve på nytt."
       ],
       "items": [
         "<strong>Eier</strong> og <strong>Admin</strong> er administrasjonsroller. Organisasjonseiere og administratorer kan administrere organisasjonen og, for driftet fakturering, administrere betalingene. En teamadministrasjonsrolle gjelder for det teamet.",

@@ -137,7 +137,7 @@
       "title": "Wybierz właściwy poziom dostępu",
       "text": [
         "W sekcji Administracja → Osoby wybierz domyślnie dostępne sekcje zespołu. Otwórz profil osoby, aby zezwolić jej na dostęp do sekcji lub go odmówić. Ustawienia domyślne obejmują też nowych członków. Dokumenty i kanały są zawsze dostępne. Finanse mają odrębne uprawnienia.",
-        "Użyj <strong>Rola</strong> w <strong>Członkowie</strong>, aby zmienić dostęp w tym zespole. Użyj <strong>Rola organizacji</strong> w <strong>Wszyscy w organizacji</strong> dla odpowiedzialności obejmujących całą organizację. Dostępne role i działania zależą od Twoich uprawnień."
+        "Użyj <strong>Rola</strong> w <strong>Członkowie</strong>, aby zmienić dostęp w tym zespole. Użyj <strong>Rola organizacji</strong> w <strong>Wszyscy w organizacji</strong> dla odpowiedzialności obejmujących całą organizację. Dostępne role i działania zależą od Twoich uprawnień. Jeśli zmiana się nie powiedzie, zobaczysz ostatnio zapisaną rolę i możesz spróbować ponownie."
       ],
       "items": [
         "<strong>Właściciel</strong> i <strong>Administrator</strong> to role zarządcze. Właściciele i administratorzy organizacji mogą administrować organizacją i, dla hosted billing, zarządzać jej płatnościami. Rola zarządcza zespołu dotyczy tego zespołu.",
