@@ -89,7 +89,8 @@
     "title": "Preglejte register orodij",
     "text": [
       "Register navaja vsako orodje, ki ga lahko dobi agent: tista, ki jih dostavi Nessie, tista iz povezanih aplikacij in tista iz seje v paru.",
-      "Samo superuporabniki te namestitve lahko odprejo razdelek <strong>Superuporabniki → Povratne informacije o sistemskih orodjih</strong>. V prijavah poiščite besedno zvezo ali jih filtrirajte po točnem imenu orodja. Ko spremenite besedno zvezo, se ohrani izbrana razvrstitev po datumu."
+      "Samo superuporabniki te namestitve lahko odprejo razdelek <strong>Superuporabniki → Povratne informacije o sistemskih orodjih</strong>. V prijavah poiščite besedno zvezo ali jih filtrirajte po točnem imenu orodja. Ko spremenite besedno zvezo, se ohrani izbrana razvrstitev po datumu.",
+      "Če iskanje po pomenu ni na voljo, lahko še vedno iščete po besedilu prijav. Če se prijava ali seznam ne naloži, izberite <strong>Poskusi znova</strong>, da ohranite filtre."
     ],
     "steps": [
       "Odprite <strong>Admin</strong> → <strong>Napredno</strong> → <strong>Register orodij</strong>.",

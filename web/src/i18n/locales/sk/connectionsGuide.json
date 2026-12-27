@@ -89,7 +89,8 @@
     "title": "Prehliadanie registra nástrojov",
     "text": [
       "Register uvádza každý nástroj, ktorý možno agentovi prideliť: tie, ktoré dodáva Nessie, tie, ktoré pochádzajú z pripojených aplikácií, a tie zo spárovanej relácie.",
-      "Sekciu <strong>Superpoužívatelia → Spätná väzba k systémovým nástrojom</strong> môžu otvoriť len superpoužívatelia danej inštalácie. V hláseniach môžete vyhľadávať podľa frázy alebo ich filtrovať podľa presného názvu nástroja. Pri úprave frázy sa zachová zvolené zoradenie podľa dátumu."
+      "Sekciu <strong>Superpoužívatelia → Spätná väzba k systémovým nástrojom</strong> môžu otvoriť len superpoužívatelia danej inštalácie. V hláseniach môžete vyhľadávať podľa frázy alebo ich filtrovať podľa presného názvu nástroja. Pri úprave frázy sa zachová zvolené zoradenie podľa dátumu.",
+      "Keď vyhľadávanie podľa významu nie je dostupné, môžete naďalej hľadať v texte hlásení. Ak sa hlásenie alebo zoznam nenačíta, vyberte <strong>Skúsiť znova</strong>. Filtre zostanú nastavené."
     ],
     "steps": [
       "Otvorte <strong>Admin</strong> → <strong>Rozšírené</strong> → <strong>Register nástrojov</strong>.",

@@ -20,6 +20,7 @@ const superAdmin = state !== 'denied' && params.get('superAdmin') !== '0'
 const role = params.get('role') ?? 'owner'
 const rows = reportsFor(params.get('empty') === '1' ? 'empty' : state)
 const calls: string[] = []
+let refuseOnce = params.get('error')
 window.localStorage.setItem('nessie.admin.token', 'tool-feedback-e2e')
 window.localStorage.setItem('nessie.admin.token-mode', JSON.stringify({mode:'imported',token:'tool-feedback-e2e'}))
 installAgentFixtureFetch(async (url) => {
@@ -49,7 +50,9 @@ installAgentFixtureFetch(async (url) => {
   if (url.pathname === base || url.pathname.startsWith(`${base}/`)) {
     calls.push(url.pathname + url.search)
     if (!superAdmin) return Response.json({ error: { code: 'FORBIDDEN', message: 'Forbidden' } }, { status: 403 })
-    if (params.get('error') === '1' || state === 'error') {
+    const failThisRead = refuseOnce === (url.pathname === base ? 'list-once' : 'detail-once')
+    if (failThisRead) refuseOnce = null
+    if (failThisRead || params.get('error') === '1' || state === 'error') {
       return Response.json({ error: { code: 'FAILED', message: 'Unavailable' } }, { status: 500 })
     }
     if (state === 'loading') return new Promise<Response>(() => {})

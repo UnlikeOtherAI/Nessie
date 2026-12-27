@@ -89,7 +89,8 @@
     "title": "Przejrzyj rejestr narzędzi",
     "text": [
       "Rejestr wymienia każde narzędzie, jakie można dać agentowi: te dostarczane przez Nessie, te pochodzące z połączonych aplikacji i te z połączonej sesji.",
-      "Tylko superużytkownicy tej instalacji mogą otworzyć sekcję <strong>Superużytkownicy → Opinie o narzędziach systemowych</strong>. Szukaj zgłoszeń według frazy lub filtruj je według dokładnej nazwy narzędzia. Zmiana frazy zachowuje wybraną kolejność według daty."
+      "Tylko superużytkownicy tej instalacji mogą otworzyć sekcję <strong>Superużytkownicy → Opinie o narzędziach systemowych</strong>. Szukaj zgłoszeń według frazy lub filtruj je według dokładnej nazwy narzędzia. Zmiana frazy zachowuje wybraną kolejność według daty.",
+      "Gdy wyszukiwanie według znaczenia jest niedostępne, nadal możesz przeszukiwać treść zgłoszeń. Jeśli zgłoszenie lub lista się nie wczyta, wybierz <strong>Spróbuj ponownie</strong>, aby zachować filtry."
     ],
     "steps": [
       "Otwórz <strong>Administracja</strong> → <strong>Zaawansowane</strong> → <strong>Rejestr narzędzi</strong>.",

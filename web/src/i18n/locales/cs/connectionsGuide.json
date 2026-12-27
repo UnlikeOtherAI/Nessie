@@ -89,7 +89,8 @@
     "title": "Procházení registru nástrojů",
     "text": [
       "Registr vypisuje každý nástroj, který lze agentovi přiřadit: ty, které dodává Nessie, ty z připojených aplikací a ty z párované relace.",
-      "Sekci <strong>Superuživatelé → Zpětná vazba k systémovým nástrojům</strong> mohou otevřít jen superuživatelé dané instalace. V hlášeních můžete hledat podle fráze nebo je filtrovat podle přesného názvu nástroje. Při úpravě fráze se zachová zvolené řazení podle data."
+      "Sekci <strong>Superuživatelé → Zpětná vazba k systémovým nástrojům</strong> mohou otevřít jen superuživatelé dané instalace. V hlášeních můžete hledat podle fráze nebo je filtrovat podle přesného názvu nástroje. Při úpravě fráze se zachová zvolené řazení podle data.",
+      "Když není dostupné hledání podle významu, můžete dál hledat v textu hlášení. Pokud se hlášení nebo seznam nenačte, zvolte <strong>Zkusit znovu</strong>. Filtry zůstanou nastavené."
     ],
     "steps": [
       "Otevřete <strong>Správa</strong> → <strong>Pokročilé</strong> → <strong>Registr nástrojů</strong>.",

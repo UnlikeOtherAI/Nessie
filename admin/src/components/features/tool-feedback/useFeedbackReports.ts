@@ -28,6 +28,18 @@ export function useFeedbackReports(reportId?: string) {
   const requestQuery = { ...query, query: search, tool }
   const list = useToolFeedbackList(requestQuery, !reportId && settled)
   const detail = useToolFeedbackDetail(reportId ?? query.similarTo)
+  // A group needs both a title and the matching reports. Retry just the
+  // failed reads, never the previous phrase while the input is settling.
+  const listFailed = settled && list.isError
+  const titleFailed = Boolean(query.similarTo && detail.isError)
+  const listRead = {
+    isError: listFailed || titleFailed,
+    isLoading: !settled || list.isPending,
+    refetch: () => {
+      if (listFailed) void list.refetch()
+      if (titleFailed) void detail.refetch()
+    },
+  }
   const change = (next: Partial<FeedbackFilters>) => {
     if (next.limit !== undefined) saveLimit(next.limit)
     setParams((current) => {
@@ -43,5 +55,5 @@ export function useFeedbackReports(reportId?: string) {
       return updated
     }, { replace: true, state: location.state })
   }
-  return { filters, change, list, detail, query, location }
+  return { filters, change, list, listRead, detail, query, location }
 }

@@ -89,7 +89,8 @@
     "title": "Az eszközregiszter áttekintése",
     "text": [
       "A regiszter minden eszközt felsorol, amelyet egy ügynöknek adni lehet: a Nessie által szállítottakat, a csatlakoztatott alkalmazásokból származókat és a párosított munkamenetből származókat.",
-      "A <strong>Szuperfelhasználók → Visszajelzések a rendszereszközökről</strong> menüpontot csak a telepítés szuperfelhasználói nyithatják meg. Keressen kifejezésre a jelentésekben, vagy szűrjön az eszköz pontos nevére. A kifejezés módosításakor megmarad a választott dátum szerinti sorrend."
+      "A <strong>Szuperfelhasználók → Visszajelzések a rendszereszközökről</strong> menüpontot csak a telepítés szuperfelhasználói nyithatják meg. Keressen kifejezésre a jelentésekben, vagy szűrjön az eszköz pontos nevére. A kifejezés módosításakor megmarad a választott dátum szerinti sorrend.",
+      "Ha a jelentés szerinti keresés nem érhető el, a bejelentések szövegében továbbra is kereshetsz. Ha egy bejelentés vagy lista nem töltődik be, válaszd az <strong>Újra</strong> lehetőséget. A szűrők megmaradnak."
     ],
     "steps": [
       "Nyissa meg az <strong>Admin</strong> → <strong>Speciális</strong> → <strong>Eszközregiszter</strong> menüpontot.",

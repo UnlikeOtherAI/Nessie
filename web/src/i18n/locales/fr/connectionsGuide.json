@@ -89,7 +89,8 @@
     "title": "Parcourir le registre des outils",
     "text": [
       "Le registre liste chaque outil qu’un agent peut recevoir : ceux que Nessie fournit, ceux qui viennent d’applications connectées et ceux d’une session jumelée.",
-      "Seuls les super-utilisateurs de l’installation peuvent ouvrir <strong>Super-utilisateurs → Retours sur les outils système</strong>. Recherchez des signalements à l’aide d’une expression ou filtrez-les par nom exact de l’outil. Si vous modifiez l’expression, le tri par date choisi est conservé."
+      "Seuls les super-utilisateurs de l’installation peuvent ouvrir <strong>Super-utilisateurs → Retours sur les outils système</strong>. Recherchez des signalements à l’aide d’une expression ou filtrez-les par nom exact de l’outil. Si vous modifiez l’expression, le tri par date choisi est conservé.",
+      "Si la recherche par sens est indisponible, vous pouvez toujours chercher dans le texte des signalements. Si un signalement ou une liste ne se charge pas, choisissez <strong>Réessayer</strong> pour conserver vos filtres."
     ],
     "steps": [
       "Ouvrez <strong>Admin</strong> → <strong>Avancé</strong> → <strong>Registre des outils</strong>.",

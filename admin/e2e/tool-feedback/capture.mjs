@@ -27,7 +27,7 @@ try {
       group: page.getByRole('button', { name: `Open report: ${second}`, exact: true }),
       denied: page.getByText('Only installation superusers can read these reports.', { exact: true }),
       loading: page.getByTestId('tool-feedback-list').getByRole('table'),
-      error: page.getByText('Could not load reports. Try again.', { exact: true }),
+      error: page.getByRole('alert').filter({ hasText: 'Could not load reports.' }),
       paged: page.getByRole('button', { name: 'Next page', exact: true }),
       unavailable: page.getByText('Meaning search is unavailable.', { exact: false }),
     }

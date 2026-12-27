@@ -36,7 +36,7 @@ try {
     await page.getByRole('button', { name: /^Open report:/ }).first().waitFor()
     assert.equal((await address(page)).pathname, path)
     await shoot('list')
-    const search = page.getByLabel('Search by meaning', { exact: true })
+    const search = page.getByLabel('Search reports', { exact: true })
     await search.pressSequentially('app connection', { delay: 20 })
     assert.equal(await search.inputValue(), 'app connection')
     await page.waitForFunction(() => window.__feedbackCalls.some((call) =>
@@ -89,6 +89,7 @@ try {
       for (const at of [path, `${path}/70000000-0000-4000-8000-000000000001`]) {
         await open(at, { superAdmin: '0', role })
         await page.getByText('Only installation superusers can read these reports.', { exact: true }).waitFor()
+        assert.equal(await page.getByRole('button', { name: 'Retry' }).count(), 0)
         assert.deepEqual(await calls(page), [])
       }
     }
@@ -96,9 +97,44 @@ try {
     await open(path, { empty: '1' })
     await page.getByText('No procedure issues reported yet.', { exact: true }).waitFor()
     await shoot('empty')
+    const failure = page.getByRole('alert').filter({ hasText: 'Could not load reports.' })
+    const retry = failure.getByRole('button', { name: 'Retry', exact: true })
     await open(path, { error: '1' })
-    await page.getByText('Could not load reports. Try again.', { exact: true }).waitFor()
+    await retry.waitFor()
     await shoot('error')
+    await retry.click()
+    await retry.waitFor()
+    assert.equal((await calls(page)).length, 2, 'a persistent failure remains recoverable')
+
+    const phrase = 'connection form'
+    await open(`${path}?query=connection+form&sort=oldest`, { state: 'unavailable', error: 'list-once' })
+    await retry.click()
+    await page.getByRole('status').filter({ hasText: 'Meaning search is unavailable.' }).waitFor()
+    assert.equal(await search.inputValue(), phrase)
+    assert.equal(await page.getByLabel('Sort', { exact: true }).inputValue(), 'oldest')
+    const results = page.getByRole('button', { name: /^Open report:/ })
+    assert.equal(await results.count(), 1)
+    assert.match(await results.getAttribute('aria-label'), /The connection form was hard to find/)
+    const requests = await calls(page)
+    assert.deepEqual(requests, [requests[0], requests[0]], 'retry repeats the same filtered read')
+    await shoot('text-search')
+
+    const id = '70000000-0000-4000-8000-000000000001'
+    await open(`${path}/${id}`, { error: 'detail-once' })
+    await retry.click()
+    const title = 'App connection instructions did not name the next step'
+    await page.getByRole('heading', { name: title }).waitFor()
+    assert.equal((await calls(page)).length, 2)
+
+    await open(`${path}?similarTo=${id}&sort=similarity`, { error: 'detail-once' })
+    await retry.click()
+    await page.getByText(title, { exact: true }).waitFor()
+    await results.first().waitFor()
+    assert.equal(await groupSearch.count(), 1)
+    assert.equal((await calls(page)).filter(call => call.includes('similarTo=')).length, 1,
+      'a missing group title does not refresh the successful list')
+    assert.equal((await calls(page)).filter(call => call.endsWith(`/${id}`)).length, 2)
+    await shoot('group-recovered')
     await context.close()
   }
   await verifyApp(directory)
