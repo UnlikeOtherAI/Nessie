@@ -66,7 +66,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     queued: null as string | null,
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null,
-    childLists: 0, child: false, runless: false, lost: false, link: undefined as string | undefined,
+    childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
     childOrigin: undefined as string | undefined,
     question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
@@ -114,7 +114,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       assert.equal(args.includeSubagents, true)
       remote.childLists++
       return response({ projectId: 'demo', nextCursor: null,
-        threads: remote.child ? [child, { ...child, threadId: 'fork', relationshipToParent: 'fork' }] : [] })
+        threads: remote.child && !remote.hideChild ? [child, { ...child, threadId: 'fork', relationshipToParent: 'fork' }] : [] })
     }
     if (name === 't3_thread_read' && args.threadId === child.threadId) return response({
       thread: { ...child, status: 'running', archived: false, settled: false, pendingRequestCount: 2,

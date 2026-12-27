@@ -305,13 +305,19 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   await f.prisma.userAlert.update({ where: alert, data: { messageId: card.id } })
   await assert.rejects(f.tool({ ...answerArgs, itemId: child.id }), /not an eligible engineering question/)
   assert.equal(f.sentAnswers.size, 1)
-  f.remote.child = false
+  // Keep the parent task as origin proof while the child is missing from the list.
+  f.remote.hideChild = true
   const priorLists = f.remote.childLists
   assert.ok(!('childApprovalPending' in await readApproval()), 'no stale child flag on a later read')
   assert.equal(f.remote.childLists, priorLists + 1, 'the empty child list was fetched successfully')
   await f.check()
   const request = () => f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: child.approvalId! } })
   assert.equal((await request()).status, 'pending', 'an inconclusive scan cannot close the notice')
+  const afterScan = f.remote.childLists
+  f.remote.child = false
+  assert.ok(!('childApprovalPending' in await readApproval()))
+  assert.equal(f.remote.childLists, afterScan, 'a command alone cannot authorize listing reviewers')
+  f.remote.hideChild = false
   f.remote.background = false
   f.finish()
   await f.check()
