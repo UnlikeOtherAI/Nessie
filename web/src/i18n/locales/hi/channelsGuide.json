@@ -123,7 +123,7 @@
     ],
     "steps": [
       "<strong>Details</strong> खोलें और <strong>General</strong> पर रहें।",
-      "<strong>नाम</strong>, <strong>Topic</strong> या <strong>Description</strong> बदलें, या <strong>Who can see it</strong> के अंतर्गत चुनें कि चैनल कौन देख सकता है।"
+      "<strong>नाम</strong>, <strong>Topic</strong> या <strong>Description</strong> बदलें, या <strong>Who can see it</strong> के अंतर्गत चुनें कि चैनल कौन देख सकता है। वेब पर, दूसरे लोगों के बदलाव उन फ़ील्ड में दिखते हैं जिन्हें आपने नहीं बदला है।"
     ],
     "items": [
       "<strong>लोग।</strong> सदस्यों को खोजें, <strong>Add people</strong> या <strong>Remove from channel</strong> दबाएँ। हेडर में सदस्यों की गिनती वही सूची खोलती है। अगर सूची लोड नहीं होती है, तो फिर से कोशिश करें। आपको खोज के शब्द दोबारा नहीं लिखने पड़ेंगे।",

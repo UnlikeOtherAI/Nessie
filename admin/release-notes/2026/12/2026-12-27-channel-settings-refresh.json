@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See changes to channel settings while editing",
+  "changes": [
+    "On the web, General now shows other people’s changes to fields you haven’t edited. You can still retry your own text or change a setting back to its original value."
+  ]
+}

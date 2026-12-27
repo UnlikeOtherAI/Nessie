@@ -123,7 +123,7 @@
     ],
     "steps": [
       "Deschideți <strong>Detalii</strong> și rămâneți la <strong>General</strong>.",
-      "Schimbați <strong>Nume</strong>, <strong>Subiect</strong> sau <strong>Descriere</strong> ori alegeți cine vede canalul la <strong>Cine îl poate vedea</strong>."
+      "Schimbați <strong>Nume</strong>, <strong>Subiect</strong> sau <strong>Descriere</strong> ori alegeți cine vede canalul la <strong>Cine îl poate vedea</strong>. Pe web, modificările celorlalți apar în câmpurile pe care nu le-ați editat."
     ],
     "items": [
       "<strong>Persoane.</strong> Căutați membrii, apăsați <strong>Adăugați persoane</strong> sau <strong>Eliminați din canal</strong>. Numărul de membri din antet deschide aceeași listă. Dacă lista nu se încarcă, încercați din nou. Nu trebuie să reintroduceți termenul de căutare.",

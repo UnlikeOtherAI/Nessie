@@ -345,6 +345,46 @@ try {
   assert.equal(await writeCount(page), beforeNames)
   for (const width of [1100, 390]) {
     await page.setViewportSize({ width, height: 900 })
+    await page.goto(`${ADMIN_URL}/e2e/channel-decisions/index.html`)
+    await page.getByRole('button', { name: 'Details', exact: true }).click()
+    await topic.waitFor()
+    await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
+    await topic.fill('My topic')
+    await topic.blur()
+    await retry.waitFor()
+    await page.evaluate(() => window.__channelDecisionsFixture.refresh({
+      visibility: 'protected', topic: 'Their topic', description: 'Their description', adminOnlyPosting: true,
+    }))
+    await page.getByRole('radio', { name: /^Protected/u, checked: true }).waitFor()
+    assert.equal(await descriptionField.inputValue(), 'Their description')
+    assert.equal(await readOnly.isChecked(), true)
+    assert.equal(await topic.inputValue(), 'My topic')
+    assert.equal(await writeCount(page), 0, 'refreshing must not send the draft')
+    await saveAndLand(page, makePublic)
+    await retry.waitFor()
+    await saveAndLand(page, retry)
+    assert.deepEqual(await page.evaluate(() => window.__channelDecisionsFixture.writes), [
+      { visibility: 'public' }, { topic: 'My topic' },
+    ], 'returning to the opening value is a change after a refresh')
+
+    await page.evaluate(() => window.__channelDecisionsFixture.holdNextSave())
+    await readOnly.click()
+    await page.waitForFunction(() => window.__channelDecisionsFixture.saving())
+    await readOnly.click()
+    await page.evaluate(() => window.__channelDecisionsFixture.refresh({
+      description: 'While saving', visibility: 'protected',
+    }))
+    await page.getByRole('radio', { name: /^Protected/u, checked: true }).waitFor()
+    assert.equal(await descriptionField.inputValue(), 'While saving')
+    assert.equal(await readOnly.isChecked(), true)
+    await page.evaluate(() => window.__channelDecisionsFixture.releaseSave())
+    await page.waitForFunction(() => window.__channelDecisionsFixture.writes.length === 4)
+    assert.deepEqual(await page.evaluate(() => window.__channelDecisionsFixture.writes.slice(2)), [
+      { adminOnlyPosting: false }, { adminOnlyPosting: true },
+    ])
+    assert.equal(await readOnly.isChecked(), true, 'keep the second press through the first save')
+    assert.equal(await descriptionField.inputValue(), 'While saving')
+    assert.equal(await protect.isChecked(), true, 'a delayed save cannot undo a newer revision')
     for (const source of ['directory', 'project']) {
       await page.goto(`${ADMIN_URL}/e2e/channel-decisions/index.html?people=${source}`)
       await details.getByText('People could not be loaded.').waitFor()

@@ -123,7 +123,7 @@
     ],
     "steps": [
       "Åbn <strong>Detaljer</strong>, og bliv på <strong>Generelt</strong>.",
-      "Ændr <strong>Navn</strong>, <strong>Emne</strong> eller <strong>Beskrivelse</strong>, eller vælg, hvem der kan se kanalen, under <strong>Hvem kan se den</strong>."
+      "Ændr <strong>Navn</strong>, <strong>Emne</strong> eller <strong>Beskrivelse</strong>, eller vælg, hvem der kan se kanalen, under <strong>Hvem kan se den</strong>. På nettet vises andres ændringer i de felter, du ikke har redigeret."
     ],
     "items": [
       "<strong>Personer.</strong> Søg blandt medlemmerne, tryk på <strong>Tilføj personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet af medlemmer i headeren åbner den samme liste. Hvis listen ikke indlæses, kan du prøve igen uden at skrive din søgning på ny.",

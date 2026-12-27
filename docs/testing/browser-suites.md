@@ -352,6 +352,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   Retry sends only the edited topic. Correcting it instead retires the old retry.
   Repeat with Description and Read-only for members. Check that retrying the
   description leaves the saved posting permission alone.
+  At desktop and phone widths, refresh the open room with another editor’s
+  changes. Keep the refused Topic, show the new description and choices, and
+  switch back to Public before retrying. Hold the first of two Read-only
+  responses across a refresh. The second press and the newer room fields must survive.
   On iOS refresh the room while editing and edit again while Save is in flight.
   On Android the sheet fields stay disabled during Save. Both send only changed fields.
 - **Channel People recovery.** The channel-decisions fixture accepts `?people=directory`

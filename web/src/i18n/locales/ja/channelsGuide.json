@@ -123,7 +123,7 @@
     ],
     "steps": [
       "<strong>詳細</strong>を開き、<strong>一般</strong>のままにします。",
-      "<strong>名前</strong>、<strong>トピック</strong>、<strong>説明</strong>を変更するか、<strong>閲覧できるユーザー</strong>の下でチャンネルを見られる人を選びます。"
+      "<strong>名前</strong>、<strong>トピック</strong>、<strong>説明</strong>を変更するか、<strong>閲覧できるユーザー</strong>の下でチャンネルを見られる人を選びます。ウェブ版では、自分が編集していない項目に他の人の変更が反映されます。"
     ],
     "items": [
       "<strong>人。</strong>メンバーを検索し、<strong>ユーザーを追加</strong>か<strong>チャンネルから削除</strong>を押します。ヘッダーのメンバー数を押すと、同じ一覧が開きます。一覧を読み込めない場合は、検索語を入力し直さずに再試行できます。",

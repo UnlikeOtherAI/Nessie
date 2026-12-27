@@ -123,7 +123,7 @@
     ],
     "steps": [
       "<strong>Ayrıntılar</strong>’ı açın ve <strong>Genel</strong>’de kalın.",
-      "<strong>Ad</strong>, <strong>Konu</strong> ya da <strong>Açıklama</strong>’yı değiştirin ya da <strong>Kimler görebilir</strong> altında kanalı kimin görebileceğini seçin."
+      "<strong>Ad</strong>, <strong>Konu</strong> ya da <strong>Açıklama</strong>’yı değiştirin ya da <strong>Kimler görebilir</strong> altında kanalı kimin görebileceğini seçin. Web sürümünde, başkalarının yaptığı değişiklikler düzenlemediğiniz alanlarda görünür."
     ],
     "items": [
       "<strong>Kişiler.</strong> Üyeleri arayın, <strong>Kişi ekle</strong>’ye ya da <strong>Kanaldan çıkar</strong>’a basın. Üstbilgideki üye sayısı aynı listeyi açar. Liste yüklenmezse aramanızı yeniden yazmadan tekrar deneyin.",

@@ -123,7 +123,7 @@
     ],
     "steps": [
       "Otvorite <strong>Pojedinosti</strong> i ostanite na <strong>Općenito</strong>.",
-      "Promijenite <strong>Naziv</strong>, <strong>Temu</strong> ili <strong>Opis</strong>, ili odaberite tko može vidjeti kanal pod <strong>Tko ga može vidjeti</strong>."
+      "Promijenite <strong>Naziv</strong>, <strong>Temu</strong> ili <strong>Opis</strong>, ili odaberite tko može vidjeti kanal pod <strong>Tko ga može vidjeti</strong>. Na webu se tuđe promjene prikazuju u poljima koja niste uređivali."
     ],
     "items": [
       "<strong>Osobe.</strong> Potražite članove, pritisnite <strong>Dodaj osobe</strong> ili <strong>Ukloni iz kanala</strong>. Broj članova u zaglavlju otvara isti popis. Ako se popis ne učita, pokušajte ponovno. Pojam za pretraživanje ostaje u polju.",

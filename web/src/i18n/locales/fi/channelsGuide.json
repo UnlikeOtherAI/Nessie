@@ -123,7 +123,7 @@
     ],
     "steps": [
       "Avaa <strong>Tiedot</strong> ja pysy kohdassa <strong>Yleiset</strong>.",
-      "Muuta <strong>Nimi</strong>, <strong>Aihe</strong> tai <strong>Kuvaus</strong>, tai valitse kohdassa <strong>Kuka voi nähdä sen</strong>, kuka voi nähdä kanavan."
+      "Muuta <strong>Nimi</strong>, <strong>Aihe</strong> tai <strong>Kuvaus</strong>, tai valitse kohdassa <strong>Kuka voi nähdä sen</strong>, kuka voi nähdä kanavan. Verkkoversiossa muiden tekemät muutokset näkyvät kentissä, joita et ole muokannut."
     ],
     "items": [
       "<strong>Ihmiset.</strong> Hae jäseniä, paina <strong>Lisää henkilöitä</strong> tai <strong>Poista kanavasta</strong>. Yläpalkin jäsenmäärä avaa saman luettelon. Jos luettelo ei lataudu, yritä uudelleen. Hakusanasi säilyy.",

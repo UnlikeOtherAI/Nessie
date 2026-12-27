@@ -123,7 +123,7 @@
     ],
     "steps": [
       "打开<strong>详情</strong>，并停留在<strong>常规</strong>。",
-      "更改<strong>名称</strong>、<strong>主题</strong>或<strong>描述</strong>，或在<strong>谁可以看到它</strong>下选择可以看到该频道的人。"
+      "更改<strong>名称</strong>、<strong>主题</strong>或<strong>描述</strong>，或在<strong>谁可以看到它</strong>下选择可以看到该频道的人。在网页版中，其他人的更改会显示在您尚未编辑的字段中。"
     ],
     "items": [
       "<strong>人员。</strong>搜索成员，点按<strong>添加人员</strong>或<strong>从频道中移除</strong>。顶部的成员数量会打开同一份列表。如果列表无法加载，可直接重试，无需重新输入搜索词。",

@@ -123,7 +123,7 @@
     ],
     "steps": [
       "Abre <strong>Detalles</strong> y quédate en <strong>General</strong>.",
-      "Cambia el <strong>Nombre</strong>, el <strong>Tema</strong> o la <strong>Descripción</strong>, o elige quién puede ver el canal en <strong>Quién puede verlo</strong>."
+      "Cambia el <strong>Nombre</strong>, el <strong>Tema</strong> o la <strong>Descripción</strong>, o elige quién puede ver el canal en <strong>Quién puede verlo</strong>. En la web, los cambios de otras personas aparecen en los campos que no has editado."
     ],
     "items": [
       "<strong>Personas.</strong> Busca entre los miembros, pulsa <strong>Añadir personas</strong> o <strong>Quitar del canal</strong>. El número de miembros de la cabecera abre la misma lista. Si la lista no se carga, vuelve a intentarlo sin volver a escribir la búsqueda.",

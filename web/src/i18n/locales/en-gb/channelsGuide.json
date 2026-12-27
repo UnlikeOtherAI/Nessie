@@ -123,7 +123,7 @@
     ],
     "steps": [
       "Open <strong>Details</strong> and stay on <strong>General</strong>.",
-      "Change the <strong>Name</strong>, <strong>Topic</strong> or <strong>Description</strong>, or choose who can see the channel under <strong>Who can see it</strong>."
+      "Change the <strong>Name</strong>, <strong>Topic</strong> or <strong>Description</strong>, or choose who can see the channel under <strong>Who can see it</strong>. On the web, other people’s changes appear in fields you haven’t edited."
     ],
     "items": [
       "<strong>People.</strong> Search the members, press <strong>Add people</strong> or <strong>Remove from channel</strong>. The member count in the header opens the same list. If the list won’t load, retry without retyping your search.",
