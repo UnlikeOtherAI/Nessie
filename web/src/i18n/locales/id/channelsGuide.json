@@ -66,7 +66,7 @@
       "<strong>Beri reaksi.</strong> Tekan <strong>Tambah reaksi emoji</strong> pada sebuah pesan. Tekan reaksi di bawah pesan untuk menambahkan reaksi Anda atau membatalkannya. Dalam percakapan hanya baca, Anda bisa melihat jumlah reaksi, tetapi tidak bisa menambahkan atau menghapus reaksi Anda sendiri."
     ],
     "after": [
-      "Jika agen yang Anda sebut tidak ada di kanal, agen itu tidak akan menjawab sampai ditambahkan. Nessie menawarkan untuk menambahkannya dan membalas."
+      "Jika agen yang Anda sebut tidak ada di kanal, agen itu tidak akan menjawab sampai ditambahkan. Nessie menawarkan untuk menambahkannya dan membalas. Di web, buka kembali panel agen yang sama dalam percakapan yang sama untuk menyelesaikan draf atau mencoba mengirim pesan lagi."
     ]
   },
   "change": {

@@ -9,7 +9,7 @@ import type {
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { Sheet } from '../../overlays/Sheet'
 import { Button } from '../../primitives/Button'
-import type { MentionEntity } from '../../shared/MentionInput'
+import type { AgentMention, MentionEntity } from '../../shared/MentionInput'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentAvailability } from '../../shared/AgentAvailability'
 import { AgentModelChip } from '../model-tiers/AgentModelChip'
@@ -24,7 +24,7 @@ import {
   useStickToBottom,
   type OlderContentLoader,
 } from '../../../hooks/useStickToBottom'
-import { channelComposerDraftKey } from './composer-draft'
+import { agentPanelDraftKey } from './composer-draft'
 import {
   channelLabel,
   composerCoreProps,
@@ -94,7 +94,14 @@ const isPersonalAssistantPresence = (
 ): participant is PersonalAssistantPresenceParticipant =>
   'isPersonalAssistant' in participant
 
-export const ChannelAgentInfoDrawer = ({
+export const ChannelAgentInfoDrawer = (props: ChannelAgentInfoDrawerProps) => {
+  const { activeChannel, activeThreadId, agent } = props
+  if (!agent || !activeChannel) return null
+  const recipient = isPersonalAssistantPresence(agent) ? agent.agentId : agent.id
+  return <AgentInfoContent key={`${activeThreadId}:${recipient}`} {...props} />
+}
+
+const AgentInfoContent = ({
   canPostToThread,
   activeChannel,
   activeThreadId,
@@ -114,18 +121,19 @@ export const ChannelAgentInfoDrawer = ({
   token,
 }: ChannelAgentInfoDrawerProps) => {
   const { t, i18n } = useTranslation('channels')
+  const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
+  const canPost = canPostToThread && selectedAgentRecord !== null && Boolean(activeThreadId)
   const composer = useChannelComposer({
     activeChannel,
-    activeThreadId: activeThreadId ?? undefined,
+    addressedAgentId: selectedAgentRecord?.id,
+    activeThreadId: canPost ? activeThreadId ?? undefined : undefined,
     currentUserId: meUserId,
-    draftKey: channelComposerDraftKey(activeChannel?.id),
+    draftKey: agentPanelDraftKey(activeThreadId, selectedAgentRecord?.id),
     loadedMessages: threadMessages,
   })
   const { message, mentionRef, sendText } = composer
 
   const agentMap = useMemo(() => new Map(agents.map((entry) => [entry.id, entry])), [agents])
-  const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
-  const canPost = canPostToThread && selectedAgentRecord !== null
   const messageActions = useChannelMessageActions(canPost ? activeThreadId ?? undefined : undefined, selectedAgentRecord?.id)
   const agentMessages = useMemo(
     () =>
@@ -145,9 +153,9 @@ export const ChannelAgentInfoDrawer = ({
   const feedItems = useMemo(() => buildFeedItems(agentMessages, i18n.language), [agentMessages, i18n.language])
 
   const sendAddressedText = useCallback(
-    async (rawText: string) => {
+    async (rawText: string, mentions: AgentMention[]) => {
       if (!canPost || !selectedAgentRecord) return
-      await sendText(buildAddressedMessage(rawText, selectedAgentRecord))
+      await sendText(buildAddressedMessage(rawText, selectedAgentRecord), mentions)
     },
     [canPost, selectedAgentRecord, sendText],
   )
@@ -157,8 +165,7 @@ export const ChannelAgentInfoDrawer = ({
       event?.preventDefault()
       if (!canPost) return
       const text = mentionRef.current?.getText() ?? message
-      mentionRef.current?.clear()
-      await sendAddressedText(text)
+      await sendAddressedText(text, mentionRef.current?.getAgentMentions() ?? [])
     },
     [canPost, mentionRef, message, sendAddressedText],
   )
@@ -292,7 +299,6 @@ export const ChannelAgentInfoDrawer = ({
 
           {canPost ? <ChannelComposer
             {...composerCoreProps(composer)}
-            canSetGoal
             mentionEntities={mentionEntities}
             onConfirmSecretCapture={composer.confirmSecretCapture}
             onDismissSecretCapture={composer.dismissSecretCapture}
@@ -300,9 +306,9 @@ export const ChannelAgentInfoDrawer = ({
               drawerScroll.pinToBottom()
               void sendAddressedForm(event)
             }}
-            onSubmitText={(text) => {
+            onSubmitText={(text, mentions) => {
               drawerScroll.pinToBottom()
-              void sendAddressedText(text)
+              void sendAddressedText(text, mentions)
             }}
             placeholder={t('channels.messageAgentInChannel', {
               agent: agent.name,

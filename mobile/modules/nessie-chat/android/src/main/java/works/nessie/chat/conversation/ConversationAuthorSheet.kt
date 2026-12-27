@@ -21,7 +21,6 @@ internal fun ConversationAuthor(
     close: () -> Unit,
 ) {
     val t = session.copy
-    val actions = rememberActions()
     if (presence != null) {
         NessieSheet(t("agentInfo.participantTitle", name), true, close) {
             NessieAvatar(name, size = NessieAvatarSize.Lg)
@@ -32,9 +31,13 @@ internal fun ConversationAuthor(
         return
     }
     if (agent != null && route.thread.isNotEmpty()) {
-        AgentPanel(session, route.copy(root = ""), channel, agent, name, agents, people, actions, family, close)
+        key(session.route.owner, route.thread, agent.id) {
+            AgentPanel(session, route.copy(root = ""), channel, agent, name, agents, people,
+                rememberActions(), family, close)
+        }
         return
     }
+    val actions = rememberActions()
     NessieSheet(name, true, close) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         if (agent != null) {

@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { ApiClientError } from '@nessie/client-core'
+import { parseAgentId, parseUserId } from '@nessie/schemas'
 import {
+  addressedMentions,
   emptyComposerDraft,
   replyBroadcastChecked,
   reviveComposerDraft,
@@ -30,6 +32,16 @@ const attemptDraft = {
   },
   text: 'original text',
 }
+
+test('an agent panel keeps explicit tags and never substitutes a personal assistant for its recipient', () => {
+  const ada = { type: 'agent', agentId: parseAgentId('10000000-0000-4000-8000-000000000001') } as const
+  const bo = { type: 'agent', agentId: parseAgentId('10000000-0000-4000-8000-000000000002') } as const
+  const assistant = { ...ada, principalUserId: parseUserId('20000000-0000-4000-8000-000000000001') }
+  assert.deepEqual(addressedMentions([bo, ada], ada.agentId), [bo, ada])
+  assert.deepEqual(addressedMentions([bo, assistant], ada.agentId), [ada, bo, assistant])
+  assert.deepEqual(addressedMentions([], ada.agentId), [ada])
+  assert.deepEqual(addressedMentions([bo]), [bo])
+})
 
 test('a reply restores its own audience and shows the exact destination of a locked retry', () => {
   const draft = { ...emptyComposerDraft, text: 'Status update', alsoSendToChannel: true }

@@ -66,7 +66,7 @@
       "<strong>Reaguj.</strong> Naciśnij <strong>Dodaj reakcję emoji</strong> przy wiadomości. Naciśnij reakcję pod wiadomością, aby dodać swoją albo ją cofnąć. W rozmowie tylko do odczytu widzisz liczbę reakcji, ale nie możesz dodać ani usunąć własnej reakcji."
     ],
     "after": [
-      "Jeśli wspomniany agent nie jest w kanale, nie odpowie, dopóki go nie dodasz. Nessie proponuje dodanie go i odpowiedź."
+      "Jeśli wspomniany agent nie jest w kanale, nie odpowie, dopóki go nie dodasz. Nessie proponuje dodanie go i odpowiedź. W przeglądarce ponownie otwórz panel tego samego agenta w tej samej rozmowie, aby dokończyć wersję roboczą lub ponowić próbę wysłania wiadomości."
     ]
   },
   "change": {

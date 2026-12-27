@@ -11,6 +11,7 @@ import type { OptimisticMessage } from './channel-feed'
 import { useDraft } from '../../../hooks/useDraft'
 import { MessageNotSentError, type ComposerDelivery } from './composer-delivery'
 import {
+  addressedMentions,
   composerDraftIsEmpty,
   emptyComposerDraft,
   isDefinitiveSendRefusal,
@@ -42,6 +43,7 @@ import { useComposerSendReconciliation } from './useComposerSendReconciliation'
 import { useComposerTextLimit } from './useComposerTextLimit'
 
 interface UseChannelComposerParams {
+  addressedAgentId?: AgentMention['agentId']
   activeChannel: ChannelRecord | null
   /** The visible thread; channels have many threads, so never infer General. */
   activeThreadId: string | undefined
@@ -64,6 +66,7 @@ const newClientMessageId = (): string =>
     : `${Date.now()}-${Math.random()}`
 
 export const useChannelComposer = ({
+  addressedAgentId,
   activeChannel,
   activeThreadId,
   currentUserId,
@@ -76,15 +79,13 @@ export const useChannelComposer = ({
   const subject = useAuthSession().me?.auth?.uoaSubject
   const sendMessage = useSendMessage(activeThreadId)
   const attachments = useComposerAttachments()
-  // Scope text, staged files and the reply destination to the same draft.
   const draft = useDraft<ComposerDraft>(draftKey, {
     initial: emptyComposerDraft,
     isEmpty: composerDraftIsEmpty,
     revive: reviveComposerDraft,
   })
   const message = draft.draft.text
-  const setDraft = draft.setDraft
-  const clearDraft = draft.clear
+  const { setDraft, clear: clearDraft } = draft
   const deliverDirectCopies = useComposerDirectCopies({ flushDraft: draft.flush, setDraft })
   const { optimisticMessages, setOptimisticMessages } = useComposerOptimisticMessages(
     activeChannel?.id, activeThreadId)
@@ -219,7 +220,7 @@ export const useChannelComposer = ({
       const extras: SendMessageThreadExtras = getSendExtras?.(replyBroadcastChecked(currentDraft)) ?? {}
       const sendExtras = extras.nativeBrowserClientId ? extras : { ...extras, ...nativeBrowserContext(subject) }
       const sendAttempt = currentDraft.sendAttempt ?? {
-        agentMentions,
+        agentMentions: addressedMentions(agentMentions, addressedAgentId),
         clientMessageId: newClientMessageId(),
         content: attemptText,
         ...(options.preserveDraftText && !oversize?.fromEditor ? { preserveDraftText: true as const } : {}),
@@ -357,8 +358,8 @@ export const useChannelComposer = ({
         if (!options.ownsSendLock) sendInFlightRef.current = false
       }
     },
-    [activeChannel, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey, interceptSecret,
-      finishAttempt, oversize?.fromEditor, sendMessage, getSendExtras, subject, setDraft, requiresConfirmation,
+    [activeChannel, addressedAgentId, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey,
+      interceptSecret, finishAttempt, oversize?.fromEditor, sendMessage, getSendExtras, subject, setDraft, requiresConfirmation,
       recordPendingInvites, setOptimisticMessages, setOversizePaste, t],
   )
 

@@ -66,7 +66,7 @@
       "<strong>Reagér.</strong> Tryk på <strong>Tilføj emoji-reaktion</strong> på en besked. Tryk på en reaktion under beskeden for at tilføje din egen eller fjerne den igen. I en samtale med skrivebeskyttelse kan du se antallet af reaktioner, men du kan ikke tilføje eller fjerne din egen."
     ],
     "after": [
-      "Hvis en agent, du nævner, ikke er i kanalen, svarer den ikke, før den bliver tilføjet. Nessie tilbyder at tilføje den og svare."
+      "Hvis en agent, du nævner, ikke er i kanalen, svarer den ikke, før den bliver tilføjet. Nessie tilbyder at tilføje den og svare. På nettet kan du åbne den samme agents panel i den samme samtale igen for at skrive videre på en kladde eller prøve at sende en besked igen."
     ]
   },
   "change": {

@@ -9,6 +9,7 @@ struct ChatAuthorSheet: View {
   let identity: ChatIdentity
   let channel: ChatValue
   let thread: String
+  let canPost: Bool
   let agents: [ChatValue]
   let mentions: ChatMentions
   let message: () -> Void
@@ -96,7 +97,7 @@ struct ChatAuthorSheet: View {
           emptyConversation: AnyView(EmptyView()),
           agentFeed: ChatAgentFeed(id: identity.agentID, name: identity.name)))
       }.defaultScrollAnchor(.bottom)
-      if channel["viewerCanPost"] != .flag(false) { composer.padding(.vertical, NessieSpace.s8).nessiePageMargin() }
+      if canPost { composer.padding(.vertical, NessieSpace.s8).nessiePageMargin() }
     }
   }
 
@@ -181,7 +182,7 @@ struct ChatAuthorSheet: View {
 
   private func send() {
     let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !text.isEmpty, !sending else { return }
+    guard canPost, !text.isEmpty, !sending else { return }
     guard ChatSecretScan.detect(text).isEmpty else {
       refusal = L("That looks like it contains a password or key. Remove it, then send again.")
       return

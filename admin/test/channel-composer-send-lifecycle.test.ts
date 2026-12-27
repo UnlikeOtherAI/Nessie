@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import type { ApiClient } from '@nessie/client-core'
-import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
+import { CHAT_MESSAGE_MAX_CHARS, parseAgentId } from '@nessie/schemas'
 import type { ChannelRecord, ThreadMessageRecord } from '../src/lib/api-client'
 
 const fileAttachmentId = 'cab49fec-256e-4b59-8ff8-44180a0188d2'
@@ -87,7 +87,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
     const localization = await import('../src/i18n/i18n')
     const i18n = localization.default
     await localization.initializeLocalization()
-    const { channelComposerDraftKey } = await import('../src/components/features/channels/composer-draft')
+    const { agentPanelDraftKey, channelComposerDraftKey } = await import('../src/components/features/channels/composer-draft')
     const { useChannelComposer } = await import('../src/components/features/channels/useChannelComposer')
 
     type Deferred<T> = { promise: Promise<T>; reject: (error: unknown) => void; resolve: (value: T) => void }
@@ -142,10 +142,12 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
     let composer: ReturnType<typeof useChannelComposer> | undefined
     let loadedMessages: ThreadMessageRecord[] = []
     let editorKey = draftKey
+    let panel: { thread: string; agentId: ReturnType<typeof parseAgentId> } | undefined
     const Probe = () => {
       composer = useChannelComposer({
         activeChannel,
-        activeThreadId: editorKey === draftKey ? 'thread-id' : 'another-thread',
+        addressedAgentId: panel?.agentId,
+        activeThreadId: panel?.thread ?? (editorKey === draftKey ? 'thread-id' : 'another-thread'),
         currentUserId: 'user',
         draftKey: editorKey,
         loadedMessages,
@@ -411,6 +413,45 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await settle(act)
       assert.equal(composer?.message, 'original editor')
       assert.equal(composer?.hasUnresolvedAttempt, false)
+
+      // A room and two agent panels are different editors even in the same thread.
+      const ada = parseAgentId('10000000-0000-4000-8000-000000000001')
+      const bo = parseAgentId('10000000-0000-4000-8000-000000000002')
+      const openPanel = async (thread: string, agentId: typeof ada) => {
+        panel = { thread, agentId }
+        editorKey = agentPanelDraftKey(thread, agentId)!
+        await act(async () => root.render(wrapper(h(Probe, { key: editorKey }))))
+        await settle(act)
+      }
+      await openPanel('thread-id', ada)
+      assert.equal(composer?.message, '')
+      let addressed!: Promise<void>
+      await act(async () => { addressed = composer!.sendText('@Ada Review this') })
+      await settle(act)
+      const original = calls.at(-1)!
+      assert.deepEqual((original.body as Record<string, unknown>).agentMentions, [{ type: 'agent', agentId: ada }])
+      original.response.reject(new TypeError('offline'))
+      await act(async () => { await addressed })
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+      await openPanel('thread-id', bo)
+      assert.equal(composer?.message, '')
+      assert.equal(composer?.hasUnresolvedAttempt, false)
+      await act(async () => composer!.setMessage('For Bo only'))
+      await openPanel('another-thread', ada)
+      assert.equal(composer?.message, '')
+      assert.equal(composer?.hasUnresolvedAttempt, false)
+      await openPanel('thread-id', ada)
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+      await act(async () => { addressed = composer!.sendText('retry') })
+      await settle(act)
+      const replay = calls.at(-1)!
+      assert.notEqual(replay, original)
+      assert.deepEqual(replay.body, original.body)
+      replay.response.resolve({ message: acceptedMessage('ada', '@Ada Review this'), pendingAgentInvites: [] })
+      await act(async () => { await addressed })
+      await openPanel('thread-id', bo)
+      assert.equal(composer?.message, 'For Bo only')
+      assert.equal(JSON.parse(dom.window.localStorage.getItem(draftKey)!).text, 'original editor')
     } finally {
       for (const call of calls) {
         call.response.resolve({ message: acceptedMessage('cleanup', 'cleanup'), pendingAgentInvites: [] })

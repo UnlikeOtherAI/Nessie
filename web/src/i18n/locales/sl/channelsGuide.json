@@ -66,7 +66,7 @@
       "<strong>Odzovite se.</strong> Pri sporočilu pritisnite <strong>Dodaj emoji odziv</strong>. Pritisnite odziv pod sporočilom, da dodate svojega ali ga umaknete. V pogovoru, ki je samo za branje, vidite število odzivov, svojega odziva pa ne morete dodati ali odstraniti."
     ],
     "after": [
-      "Če agent, ki ga omenite, ni v kanalu, ne odgovori, dokler ga ne dodate. Nessie ponudi, da ga doda in odgovori."
+      "Če agent, ki ga omenite, ni v kanalu, ne odgovori, dokler ga ne dodate. Nessie ponudi, da ga doda in odgovori. V spletni različici v istem pogovoru znova odprite ploščo istega agenta, da dokončate osnutek ali znova poskusite poslati sporočilo."
     ]
   },
   "change": {

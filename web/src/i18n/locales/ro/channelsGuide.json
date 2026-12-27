@@ -66,7 +66,7 @@
       "<strong>Reacționați.</strong> Apăsați <strong>Adăugați reacție emoji</strong> la un mesaj. Apăsați o reacție de sub mesaj ca să adăugați a dvs. sau ca s-o retrageți. Într-o conversație pe care o puteți doar citi, vedeți numărul de reacții, dar nu puteți adăuga sau elimina propria reacție."
     ],
     "after": [
-      "Dacă un agent menționat nu este în canal, el nu răspunde până nu este adăugat. Nessie vă oferă să-l adauge și să răspundă."
+      "Dacă un agent menționat nu este în canal, el nu răspunde până nu este adăugat. Nessie vă oferă să-l adauge și să răspundă. Pe web, redeschide panoul aceluiași agent în aceeași conversație pentru a termina o ciornă sau a încerca din nou să trimiți un mesaj."
     ]
   },
   "change": {

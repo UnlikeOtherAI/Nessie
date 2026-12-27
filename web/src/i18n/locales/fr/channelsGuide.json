@@ -66,7 +66,7 @@
       "<strong>Réagir.</strong> Appuyez sur <strong>Ajouter une réaction emoji</strong> sur un message. Appuyez sur une réaction sous le message pour ajouter la vôtre ou la retirer. Dans une conversation en lecture seule, vous voyez le nombre de réactions, mais vous ne pouvez ni ajouter ni retirer la vôtre."
     ],
     "after": [
-      "Si un agent que vous mentionnez n’est pas dans le canal, il ne répond pas tant qu’il n’y est pas ajouté. Nessie propose de l’ajouter et de répondre."
+      "Si un agent que vous mentionnez n’est pas dans le canal, il ne répond pas tant qu’il n’y est pas ajouté. Nessie propose de l’ajouter et de répondre. Sur le Web, rouvrez le panneau du même agent dans la même conversation pour terminer un brouillon ou réessayer d’envoyer un message."
     ]
   },
   "change": {
