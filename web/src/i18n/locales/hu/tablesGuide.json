@@ -126,7 +126,7 @@
     "views": {
       "title": "Nézet mentése",
       "text": [
-        "Amikor szűrés, rendezés vagy összegzés van beállítva, a sávban megjelenik a <strong>Mentés nézetként</strong>. Adjon a nézetnek nevet, például „Kutatandó”. Fülként jelenik meg a rács felett, az <strong>Összes sor</strong> mellett, mindenki számára, aki láthatja a táblát. A nézet menüjével átnevezheti, frissítheti a jelenleg látható beállításokkal, vagy törölheti. A nézet törlése soha nem töröl sorokat."
+        "Amikor szűrés, rendezés vagy összegzés van beállítva, a sávban megjelenik a <strong>Mentés nézetként</strong>. Adjon a nézetnek nevet, például „Kutatandó”. Fülként jelenik meg a rács felett, az <strong>Összes sor</strong> mellett, mindenki számára, aki láthatja a táblát. A nézet menüjével átnevezheti, frissítheti a jelenleg látható beállításokkal, vagy törölheti. A nézet törlése soha nem töröl sorokat. Válts másik lapra, majd térj vissza a nézet mentett szűrőinek és keresésének visszaállításához."
       ]
     },
     "export": {

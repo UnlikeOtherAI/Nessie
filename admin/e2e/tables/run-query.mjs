@@ -56,6 +56,41 @@ const saveViewJourney = async (page) => {
   await removeOnOperatorLine(page)
 }
 
+/** A temporary change belongs to one visit to a tab, even if the next tab is left untouched. */
+const reopenView = async (page) => {
+  const tab = name => page.getByRole('tab', { name, exact: true })
+  const count = text => page.getByTestId('table-bar').getByText(text, { exact: true }).waitFor()
+  const save = page.getByRole('button', { name: 'Save as a view', exact: true })
+  const search = page.getByPlaceholder('Search this table')
+  await page.goto(`${FIXTURE}?page=table&view=${VIEW}`)
+  await count('3,255 of 4,340 rows')
+  await search.fill('missing venue')
+  await page.getByRole('button', { name: 'Clear the filter', exact: true }).click()
+  await save.waitFor()
+  await count('4,340 rows')
+  await tab('To research').click()
+  await save.waitFor()
+  await tab('Hollowmere only').click()
+  await count('1,085 of 4,340 rows')
+  await tab('To research').click()
+  await count('3,255 of 4,340 rows')
+  assert.equal(await save.count(), 0)
+  await page.getByRole('button', { name: 'Filter · 1', exact: true }).waitFor()
+
+  await tab('All rows').click()
+  await search.fill('another missing venue')
+  await count('0 of 4,340 rows')
+  await tab('Hollowmere only').click()
+  await count('1,085 of 4,340 rows')
+  await tab('All rows').click()
+  await count('4,340 rows')
+  assert.equal(await search.inputValue(), '')
+  const { rowQueries, mutations } = await page.evaluate(() => window.tablesFixture.rowActivity())
+  const townQueries = rowQueries.filter(query => query.where?.field === 'town')
+  assert.ok(townQueries.length > 0 && townQueries.every(query => !query.search), 'no previous search on the new tab')
+  assert.ok(mutations.every(path => path.endsWith('/query')), 'switching tabs never writes a view')
+}
+
 /** A full table: Add row, the grid's add line and Import rows are off; the line above the grid says why. */
 const fullJourney = async (page) => {
   await page.goto(`${FIXTURE}?page=table&full=1`)
@@ -171,6 +206,7 @@ const queryJourneys = async (page) => {
 const phoneQueryJourneys = async (browser) => {
   const context = await browser.newContext({ hasTouch: true, locale: 'en-GB', viewport: { height: 844, width: 390 } })
   const page = await context.newPage()
+  await reopenView(page)
   await ask(page, 'count')
   await see(page, 'This will count the rows where Category is Food and Email is filled in.')
   await page.getByTestId('ask-run').click()
@@ -202,6 +238,7 @@ export const queryRuns = async (browser, page, options) => {
   const { attempt } = options
   await attempt('journey-query', page, () => queryJourneys(page))
   await attempt('journey-save-view', page, () => saveViewJourney(page))
+  await attempt('journey-reopen-view', page, () => reopenView(page))
   await attempt('journey-full', page, () => fullJourney(page))
   await attempt('journey-phone-query', null, () => phoneQueryJourneys(browser))
 }

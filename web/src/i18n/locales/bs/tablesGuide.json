@@ -126,7 +126,7 @@
     "views": {
       "title": "Sačuvajte prikaz",
       "text": [
-        "Kada je filter, sortiranje ili sažetak uključen, u traci se pojavljuje <strong>Sačuvaj kao prikaz</strong>. Dajte prikazu naziv, na primjer „Za istraživanje“. Pojavljuje se kao kartica iznad mreže, pored <strong>Svi redovi</strong>, za svakoga ko može da vidi tabelu. Meni prikaza ga preimenuje, ažurira onim što se prikazuje, ili briše. Brisanje prikaza nikad ne briše redove."
+        "Kada je filter, sortiranje ili sažetak uključen, u traci se pojavljuje <strong>Sačuvaj kao prikaz</strong>. Dajte prikazu naziv, na primjer „Za istraživanje“. Pojavljuje se kao kartica iznad mreže, pored <strong>Svi redovi</strong>, za svakoga ko može da vidi tabelu. Meni prikaza ga preimenuje, ažurira onim što se prikazuje, ili briše. Brisanje prikaza nikad ne briše redove. Kad pređete na drugu karticu pa se vratite, prikaz ponovo koristi sačuvane filtere i pretragu."
       ]
     },
     "export": {

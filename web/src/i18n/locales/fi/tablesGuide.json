@@ -126,7 +126,7 @@
     "views": {
       "title": "Tallenna näkymä",
       "text": [
-        "Kun suodatin, lajittelu tai yhteenveto on päällä, palkkiin ilmestyy <strong>Tallenna näkymäksi</strong>. Anna näkymälle nimi, esimerkiksi ”Tutkittavat”. Se näkyy välilehtenä ruudukon yläpuolella <strong>Kaikki rivit</strong> -välilehden vieressä kaikille, jotka voivat nähdä tietotaulun. Näkymän valikko nimeää sen uudelleen, päivittää sen näkyvän sisällön mukaan tai poistaa sen. Näkymän poistaminen ei koskaan poista rivejä."
+        "Kun suodatin, lajittelu tai yhteenveto on päällä, palkkiin ilmestyy <strong>Tallenna näkymäksi</strong>. Anna näkymälle nimi, esimerkiksi ”Tutkittavat”. Se näkyy välilehtenä ruudukon yläpuolella <strong>Kaikki rivit</strong> -välilehden vieressä kaikille, jotka voivat nähdä tietotaulun. Näkymän valikko nimeää sen uudelleen, päivittää sen näkyvän sisällön mukaan tai poistaa sen. Näkymän poistaminen ei koskaan poista rivejä. Kun siirryt toiselle välilehdelle ja palaat, näkymässä ovat taas käytössä tallennetut suodattimet ja haku."
       ]
     },
     "export": {

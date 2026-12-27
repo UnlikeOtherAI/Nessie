@@ -126,7 +126,7 @@
     "views": {
       "title": "Uložení pohledu",
       "text": [
-        "Když je zapnutý filtr, řazení nebo shrnutí, objeví se v liště <strong>Uložit jako pohled</strong>. Dejte pohledu název, například „K výzkumu“. Pohled se objeví jako karta nad mřížkou vedle <strong>Všechny řádky</strong>, pro každého, kdo tabulku vidí. Nabídka pohledu jej přejmenuje, aktualizuje podle toho, co je zobrazeno, nebo smaže. Smazání pohledu nikdy neodstraní řádky."
+        "Když je zapnutý filtr, řazení nebo shrnutí, objeví se v liště <strong>Uložit jako pohled</strong>. Dejte pohledu název, například „K výzkumu“. Pohled se objeví jako karta nad mřížkou vedle <strong>Všechny řádky</strong>, pro každého, kdo tabulku vidí. Nabídka pohledu jej přejmenuje, aktualizuje podle toho, co je zobrazeno, nebo smaže. Smazání pohledu nikdy neodstraní řádky. Když přejdete na jinou kartu a vrátíte se, zobrazení znovu použije uložené filtry a hledaný výraz."
       ]
     },
     "export": {

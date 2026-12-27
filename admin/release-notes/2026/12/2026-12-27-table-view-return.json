@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Reopen a table view with its saved filters",
+  "changes": [
+    "After you switch tabs in a table, returning to a view shows the filters and search you saved. A temporary search no longer runs on the next tab."
+  ]
+}

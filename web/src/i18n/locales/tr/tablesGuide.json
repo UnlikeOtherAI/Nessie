@@ -126,7 +126,7 @@
     "views": {
       "title": "Bir görünüm kaydedin",
       "text": [
-        "Bir filtre, sıralama ya da özet açıkken çubukta <strong>Görünüm olarak kaydet</strong> belirir. Görünüme örneğin “Araştırılacaklar” gibi bir ad verin. Tabloyu görebilen herkes için, <strong>Tüm satırlar</strong>’ın yanında, tablonun üstünde bir sekme olarak görünür. Görünümün menüsü onu yeniden adlandırır, gösterilenle günceller ya da siler. Bir görünümü silmek hiçbir zaman satır silmez."
+        "Bir filtre, sıralama ya da özet açıkken çubukta <strong>Görünüm olarak kaydet</strong> belirir. Görünüme örneğin “Araştırılacaklar” gibi bir ad verin. Tabloyu görebilen herkes için, <strong>Tüm satırlar</strong>’ın yanında, tablonun üstünde bir sekme olarak görünür. Görünümün menüsü onu yeniden adlandırır, gösterilenle günceller ya da siler. Bir görünümü silmek hiçbir zaman satır silmez. Görünümde kayıtlı filtreleri ve aramayı geri yüklemek için başka bir sekmeye geçip geri dönün."
       ]
     },
     "export": {

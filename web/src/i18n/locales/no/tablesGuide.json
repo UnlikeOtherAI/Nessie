@@ -126,7 +126,7 @@
     "views": {
       "title": "Lagre en visning",
       "text": [
-        "Når et filter, en sortering eller en oppsummering er aktiv, vises <strong>Lagre som visning</strong> i linjen. Gi visningen et navn, for eksempel «Å undersøke». Den vises som en fane over rutenettet ved siden av <strong>Alle rader</strong>, for alle som kan se tabellen. Menyen til en visning gir den nytt navn, oppdaterer den med det som vises, eller sletter den. Å slette en visning sletter aldri rader."
+        "Når et filter, en sortering eller en oppsummering er aktiv, vises <strong>Lagre som visning</strong> i linjen. Gi visningen et navn, for eksempel «Å undersøke». Den vises som en fane over rutenettet ved siden av <strong>Alle rader</strong>, for alle som kan se tabellen. Menyen til en visning gir den nytt navn, oppdaterer den med det som vises, eller sletter den. Å slette en visning sletter aldri rader. Bytt til en annen fane og tilbake for å gjenopprette filtrene og søket som er lagret i visningen."
       ]
     },
     "export": {

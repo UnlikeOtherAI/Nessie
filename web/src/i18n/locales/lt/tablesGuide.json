@@ -126,7 +126,7 @@
     "views": {
       "title": "Išsaugokite rodinį",
       "text": [
-        "Kai įjungtas filtras, rikiavimas ar apibendrinimas, juostoje atsiranda <strong>Išsaugoti kaip rodinį</strong>. Suteikite rodiniui pavadinimą, pavyzdžiui „Tyrinėti“. Jis atsiranda kaip skirtukas virš tinklelio šalia <strong>Visos eilutės</strong>, visiems, kurie gali matyti lentelę. Rodinio meniu jį pervadina, atnaujina pagal tai, kas rodoma, arba ištrina. Rodinio ištrynimas niekada neištrina eilučių."
+        "Kai įjungtas filtras, rikiavimas ar apibendrinimas, juostoje atsiranda <strong>Išsaugoti kaip rodinį</strong>. Suteikite rodiniui pavadinimą, pavyzdžiui „Tyrinėti“. Jis atsiranda kaip skirtukas virš tinklelio šalia <strong>Visos eilutės</strong>, visiems, kurie gali matyti lentelę. Rodinio meniu jį pervadina, atnaujina pagal tai, kas rodoma, arba ištrina. Rodinio ištrynimas niekada neištrina eilučių. Perjunkite kitą skirtuką ir grįžkite, kad atkurtumėte rodinyje išsaugotus filtrus ir paiešką."
       ]
     },
     "export": {

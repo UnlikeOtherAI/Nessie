@@ -126,7 +126,7 @@
     "views": {
       "title": "Ruani një pamje",
       "text": [
-        "Kur një filtër, renditje ose përmbledhje është aktive, te shiriti shfaqet <strong>Ruaje si pamje</strong>. Jepini pamjes një emër, për shembull “Për t’u hulumtuar”. Ajo shfaqet si skedë mbi rrjetë, pranë <strong>Të gjitha rreshtat</strong>, për të gjithë ata që mund ta shohin tabelën. Menuja e një pamjeje e riemëron, e përditëson me atë që shfaqet, ose e fshin. Fshirja e një pamjeje nuk fshin kurrë rreshta."
+        "Kur një filtër, renditje ose përmbledhje është aktive, te shiriti shfaqet <strong>Ruaje si pamje</strong>. Jepini pamjes një emër, për shembull “Për t’u hulumtuar”. Ajo shfaqet si skedë mbi rrjetë, pranë <strong>Të gjitha rreshtat</strong>, për të gjithë ata që mund ta shohin tabelën. Menuja e një pamjeje e riemëron, e përditëson me atë që shfaqet, ose e fshin. Fshirja e një pamjeje nuk fshin kurrë rreshta. Kaloni në një skedë tjetër dhe kthehuni për të rivendosur filtrat dhe kërkimin e ruajtur në pamje."
       ]
     },
     "export": {

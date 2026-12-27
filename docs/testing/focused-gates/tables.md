@@ -71,6 +71,13 @@ and Try again must open a blank form without replaying the cancelled request.
 
 At `?page=row&recover=table` and `?page=row&recover=row`, retry only the
 failed detail or single-row read and return to Hollowmere in row r-1.
+On Venues, open **To research**, search for a missing venue, then choose
+**Clear the filter**. Selecting the current tab again keeps all 4,340 rows.
+Switch to **Hollowmere only** (1,085 rows), then back to **To research**
+(3,255 rows, one filter, no unsaved changes). Repeat from **All rows** with
+a search. No query on the next tab may carry that search. The desktop and
+phone cases in `run-query.mjs` check both round trips and exclude view writes.
+
 At `?page=table&history=retry&open=More&then=History`, retry the initial
 read, show earlier entries and retry that page. The first two entries stay
 visible and the same cursor fetches the three remaining entries once.
