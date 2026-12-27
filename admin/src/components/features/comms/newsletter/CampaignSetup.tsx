@@ -94,8 +94,8 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
     isLoading: lists.isLoading || senders.isLoading || agents.isLoading || settings.isLoading,
     refetch: () => Promise.all([lists.refetch(), senders.refetch(), agents.refetch(), settings.refetch()]),
   }
-  const supported = !support.isError && lists.data !== undefined && senders.data !== undefined && agents.data !== undefined
-    && settings.data !== undefined
+  const supported = !support.isError && lists.data !== undefined && senders.data !== undefined
+    && agents.data !== undefined && settings.data !== undefined
   const list = lists.data?.find((row) => row.id === campaign.listId) ?? null
   const scheduled = campaign.status === 'scheduled'
   // A list deleted since it was chosen is no list: the campaign names one the team no longer has.
@@ -211,7 +211,9 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
                 {scheduled ? t('setup.readyScheduled')
                   : update.isPending ? <SaveStatus state="saving" />
                     : !supported || unsaved ? ''
-                      : missing.length > 0 ? t('setup.notReady', { steps: missing.map((step) => t(`setup.steps.${step}`)).join(', ') })
+                      : missing.length > 0 ? t('setup.notReady', {
+                        steps: missing.map((step) => t(`setup.steps.${step}`)).join(', '),
+                      })
                         : campaign.resend ? t('setup.readyResend')
                           : t('setup.ready', { count: list?.count ?? 0, list: list?.name ?? '' })}
               </span>

@@ -23,7 +23,8 @@ export const KelpiePanel = () => {
       pending={control.isPending} onDisconnect={setDisconnect}
       onAllow={device => control.mutate({ kind: 'allow', id: device.id })}
       onStop={id => control.mutate({ kind: 'stop', id })} />
-    <ConfirmDialog open={Boolean(disconnect && canDisconnect)} title={t('disconnectNamed', { name: disconnect?.label ?? '' })}
+    <ConfirmDialog open={Boolean(disconnect && canDisconnect)}
+      title={t('disconnectNamed', { name: disconnect?.label ?? '' })}
       body={t('disconnectBody')} confirmLabel={t('disconnect')} cancelLabel={t('cancel')} destructive
       pending={control.isPending} onCancel={() => setDisconnect(null)}
       onConfirm={() => { if (disconnect && canDisconnect) control.mutate({ kind: 'revoke', id: disconnect.id },

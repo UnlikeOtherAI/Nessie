@@ -8,7 +8,9 @@ import { FormError } from '../../shared/FormActions'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { KelpieLists, type KelpieListsProps } from './KelpieLists'
 
-export const KelpiePicker = ({ open, onClose, selectedId, onSelect, onClear, actionError, ...lists }: KelpieListsProps & {
+export const KelpiePicker = ({
+  open, onClose, selectedId, onSelect, onClear, actionError, ...lists
+}: KelpieListsProps & {
   open: boolean; onClose: () => void
   selectedId: string | null; onSelect: (device: KelpieAccountDevice) => void; onClear: () => void
   actionError?: string

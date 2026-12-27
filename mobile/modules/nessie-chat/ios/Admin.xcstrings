@@ -59749,6 +59749,58 @@
         }
       }
     },
+    "agents.designer.tools.disableEditable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable the {{section}} tools you can change"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnout nástroje sekce {{section}}, které můžete měnit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderbare Tools der Rubrik {{section}} deaktivieren"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable the {{section}} tools you can change"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable the {{section}} tools you can change"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar las herramientas de la sección {{section}} que puedes modificar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les outils de la section {{section}} que vous pouvez modifier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva gli strumenti della sezione {{section}} che puoi modificare"
+          }
+        }
+      }
+    },
     "agents.designer.tools.disableSection": {
       "localizations": {
         "en": {
@@ -59849,6 +59901,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{name}} è disattivato"
+          }
+        }
+      }
+    },
+    "agents.designer.tools.enableEditable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable the {{section}} tools you can change"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnout nástroje sekce {{section}}, které můžete měnit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderbare Tools der Rubrik {{section}} aktivieren"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable the {{section}} tools you can change"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable the {{section}} tools you can change"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar las herramientas de la sección {{section}} que puedes modificar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer les outils de la section {{section}} que vous pouvez modifier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva gli strumenti della sezione {{section}} che puoi modificare"
           }
         }
       }

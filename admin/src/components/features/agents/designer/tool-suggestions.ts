@@ -26,7 +26,8 @@ export const toolSuggestion = (
   const known = new Set(options.map(tool => tool.key))
   const changes = new Map<string, boolean>()
   for (const row of rows) {
-    if (!row || typeof row.toolId !== 'string' || typeof row.enabled !== 'boolean' || !known.has(row.toolId)) return null
+    if (!row || typeof row.toolId !== 'string' || typeof row.enabled !== 'boolean') return null
+    if (!known.has(row.toolId)) return null
     changes.set(row.toolId, row.enabled)
   }
   return Object.fromEntries(changes)

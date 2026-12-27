@@ -132,7 +132,8 @@ export const SetupRows = ({
               </SavedSelect>
             </FormField>
             <SavedTextField disabled={locked} label={t('setup.senderName')} maxLength={NEWSLETTER_LIMITS.fromNameCharacters}
-              onDirtyChange={onFromNameDirty} onSave={(fromName) => save({ fromName })} required value={campaign.fromName} />
+              onDirtyChange={onFromNameDirty} onSave={(fromName) => save({ fromName })}
+              required value={campaign.fromName} />
           </div>
         </div>
       </SettingsRow>
