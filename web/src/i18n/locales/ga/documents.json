@@ -155,7 +155,7 @@
         "<strong>Comhaid spreadsheet.</strong> Déantar spreadsheet a bhfuil tú in ann a chur in eagar anseo de chomhad .xlsx, .csv nó .tsv a uaslódáiltear. Féach <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Comhaid téacs.</strong> Oscail comhad Markdown agus brúigh <strong>Edit</strong> chun é a athrú. Osclaíonn comhad HTML lena chód agus an leathanach, mar a tuairiscítear faoi <websiteCode>cód an leathanaigh</websiteCode>.",
         "<strong>Leagan nua de chomhad.</strong> Má chuireann tú comhad in eagar in aip eile, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad athbhreithnithe. Fanann a nasc agus stair a leagain leis.",
-        "<strong>Cartlanna.</strong> Taispeánann comhad .zip nó cartlann eile a ábhar le <strong>View archive contents</strong>. Cuireann <strong>Unarchive</strong> iad i bhfillteán nua in aice leis. Is féidir leat an ZIP a choinneáil le híoslódáil níos déanaí. Fanann an chartlann bhunaidh ina háit tar éis na comhaid a bhaint aisti."
+        "<strong>Cartlanna.</strong> Taispeánann comhad .zip nó cartlann eile a ábhar le <strong>View archive contents</strong>. Cuireann <strong>Unarchive</strong> iad i bhfillteán nua in aice leis. Is féidir leat an ZIP a choinneáil le híoslódáil níos déanaí. Fanann an chartlann bhunaidh ina háit tar éis na comhaid a bhaint aisti. Mura lódálann an chartlann, bain triail eile as sa bhosca dialóige céanna."
       ]
     },
     "longFile": {

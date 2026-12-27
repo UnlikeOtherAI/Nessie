@@ -155,7 +155,7 @@
         "<strong>Spreadsheet-uri.</strong> Un fișier .xlsx, .csv sau .tsv încărcat devine un spreadsheet pe care îl puteți edita aici. Vedeți <spreadsheets>Spreadsheet-uri</spreadsheets>.",
         "<strong>Fișiere text.</strong> Deschideți un fișier Markdown și apăsați <strong>Editează</strong> ca să-l modificați. Un fișier HTML se deschide cu codul și pagina lui, descrise sub <websiteCode>codul paginii</websiteCode>.",
         "<strong>A versiune nouă a unui fișier.</strong> Dacă editați un fișier într-o altă aplicație, alegeți <strong>Uîncărcați versiunea nouă...</strong> din meniul fișierului și selectați fișierul revizuit. Link-ul și istoricul versiunilor rămân cu el.",
-        "<strong>Arhive.</strong> O arhivă .zip sau alta arată conținutul ei cu <strong>View archive contents</strong>. <strong>Unarchive</strong> le pune într-un dosar nou, alături. Puteți păstra fișierul ZIP pentru a-l descărca mai târziu. Arhiva originală rămâne la locul ei după dezarhivare."
+        "<strong>Arhive.</strong> O arhivă .zip sau alta arată conținutul ei cu <strong>View archive contents</strong>. <strong>Unarchive</strong> le pune într-un dosar nou, alături. Puteți păstra fișierul ZIP pentru a-l descărca mai târziu. Arhiva originală rămâne la locul ei după dezarhivare. Dacă arhiva nu se încarcă, încercați din nou în aceeași casetă de dialog."
       ]
     },
     "longFile": {

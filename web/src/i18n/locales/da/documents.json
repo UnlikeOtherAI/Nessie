@@ -155,7 +155,7 @@
         "<strong>Spreadsheet-filer.</strong> En uploadet .xlsx-, .csv- eller .tsv-fil bliver et spreadsheet, du kan redigere her. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstfiler.</strong> Åbn en Markdown-fil, og tryk på <strong>Rediger</strong> for at ændre den. En HTML-fil åbnes med sin kode og siden, beskrevet under <websiteCode>sidens kode</websiteCode>.",
         "<strong>En ny version af en fil.</strong> Hvis du redigerer en fil i en anden app, skal du vælge <strong>Upload ny version…</strong> fra filens menu og vælge den reviderede fil. Dens link og versionshistorik følger med.",
-        "<strong>Arkiver.</strong> En .zip eller anden arkivfil viser sit indhold med <strong>View archive contents</strong>. <strong>Unarchive</strong> lægger dem i en ny mappe ved siden af. Du kan beholde ZIP-filen til senere download. Det oprindelige arkiv bliver liggende efter udpakningen."
+        "<strong>Arkiver.</strong> En .zip eller anden arkivfil viser sit indhold med <strong>View archive contents</strong>. <strong>Unarchive</strong> lægger dem i en ny mappe ved siden af. Du kan beholde ZIP-filen til senere download. Det oprindelige arkiv bliver liggende efter udpakningen. Hvis arkivet ikke indlæses, kan du prøve igen i samme dialogboks."
       ]
     },
     "longFile": {

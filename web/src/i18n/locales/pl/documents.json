@@ -155,7 +155,7 @@
         "<strong>Pliki spreadsheetów.</strong> Wgrany plik .xlsx, .csv lub .tsv staje się spreadsheetem, który możesz tutaj edytować. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Pliki tekstowe.</strong> Otwórz plik Markdown i naciśnij <strong>Edytuj</strong>, aby go zmienić. Plik HTML otwiera się z kodem i stroną, opisanymi w <websiteCode>kodzie strony</websiteCode>.",
         "<strong>Nowa wersja pliku.</strong> Jeśli edytujesz plik w innej aplikacji, wybierz <strong>Upload new version…</strong> z menu pliku i wybierz poprawiony plik. Jego link i historia wersji pozostają z nim.",
-        "<strong>Archiwa.</strong> Plik .zip lub inne archiwum pokazuje swoją zawartość po wybraniu <strong>View archive contents</strong>. <strong>Unarchive</strong> umieszcza jej zawartość w nowym folderze obok. Możesz zachować plik ZIP, aby pobrać go później. Po rozpakowaniu oryginalne archiwum pozostaje na swoim miejscu."
+        "<strong>Archiwa.</strong> Plik .zip lub inne archiwum pokazuje swoją zawartość po wybraniu <strong>View archive contents</strong>. <strong>Unarchive</strong> umieszcza jej zawartość w nowym folderze obok. Możesz zachować plik ZIP, aby pobrać go później. Po rozpakowaniu oryginalne archiwum pozostaje na swoim miejscu. Jeśli archiwum się nie wczyta, spróbuj ponownie w tym samym oknie dialogowym."
       ]
     },
     "longFile": {

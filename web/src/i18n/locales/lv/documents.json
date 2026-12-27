@@ -155,7 +155,7 @@
         "<strong>Spreadsheet faili.</strong> Augšupielādēts .xlsx, .csv vai .tsv fails kļūst par spreadsheet, ko var rediģēt šeit. Skatiet <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Teksta faili.</strong> Atveriet Markdown failu un nospiediet <strong>Rediģēt</strong>, lai to mainītu. HTML fails atveras ar savu kodu un lapu, kas aprakstīta sadaļā <websiteCode>lapas kods</websiteCode>.",
         "<strong>Jauna faila versija.</strong> Ja rediģējat failu citā lietotnē, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet pārskatīto failu. Tā saite un versiju vēsture paliek kopā ar to.",
-        "<strong>Arhīvi.</strong> .zip vai cits arhīvs rāda savu saturu ar <strong>View archive contents</strong>. <strong>Unarchive</strong> ievieto tos jaunā mapē blakus. ZIP failu varat paturēt vēlākai lejupielādei. Pēc izpakošanas sākotnējais arhīvs paliek savā vietā."
+        "<strong>Arhīvi.</strong> .zip vai cits arhīvs rāda savu saturu ar <strong>View archive contents</strong>. <strong>Unarchive</strong> ievieto tos jaunā mapē blakus. ZIP failu varat paturēt vēlākai lejupielādei. Pēc izpakošanas sākotnējais arhīvs paliek savā vietā. Ja arhīvu neizdodas ielādēt, mēģiniet vēlreiz tajā pašā dialoglodziņā."
       ]
     },
     "longFile": {

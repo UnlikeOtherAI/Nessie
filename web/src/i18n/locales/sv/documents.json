@@ -155,7 +155,7 @@
         "<strong>Spreadsheet-filer.</strong> En uppladdad .xlsx-, .csv- eller .tsv-fil blir ett spreadsheet du kan redigera här. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Textfiler.</strong> Öppna en Markdown-fil och tryck på <strong>Redigera</strong> för att ändra den. En HTML-fil öppnas med sin kod och sidan, som beskrivs under <websiteCode>sidans kod</websiteCode>.",
         "<strong>En ny version av en fil.</strong> Om du redigerar en fil i en annan app väljer du <strong>Ladda upp ny version…</strong> i filens meny och väljer den reviderade filen. Dess länk och versionshistorik följer med.",
-        "<strong>Arkiv.</strong> En .zip- eller annan arkivfil visar sitt innehåll med <strong>View archive contents</strong>. <strong>Unarchive</strong> lägger innehållet i en ny mapp bredvid. Du kan behålla ZIP-filen och ladda ned den senare. Originalarkivet ligger kvar efter uppackningen."
+        "<strong>Arkiv.</strong> En .zip- eller annan arkivfil visar sitt innehåll med <strong>View archive contents</strong>. <strong>Unarchive</strong> lägger innehållet i en ny mapp bredvid. Du kan behålla ZIP-filen och ladda ned den senare. Originalarkivet ligger kvar efter uppackningen. Om arkivet inte läses in kan du försöka igen i samma dialogruta."
       ]
     },
     "longFile": {

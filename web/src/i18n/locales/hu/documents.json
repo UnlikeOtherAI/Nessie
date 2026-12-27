@@ -155,7 +155,7 @@
         "<strong>Spreadsheet-fájlok.</strong> A feltöltött .xlsx-, .csv- vagy .tsv-fájl itt szerkeszthető spreadsheetté válik. Lásd: <spreadsheets>Spreadsheetek</spreadsheets>.",
         "<strong>Szövegfájlok.</strong> Nyisson meg egy Markdown-fájlt, és a módosításhoz nyomja meg a <strong>Szerkesztés</strong> gombot. Egy HTML-fájl a kódjával és az oldallal nyílik meg, amelyet a <websiteCode>az oldal kódja</websiteCode> részben írunk le.",
         "<strong>Egy fájl új verziója.</strong> Ha másik alkalmazásban szerkesztesz egy fájlt, válaszd a fájl menüjében az <strong>Új verzió feltöltése…</strong> lehetőséget, és válaszd ki a módosított fájlt. A hivatkozása és verzióelőzményei megmaradnak.",
-        "<strong>Archívumok.</strong> Egy .zip vagy más archívum az <strong>View archive contents</strong> gombbal mutatja a tartalmát. A <strong>Unarchive</strong> egy új mappába teszi mellé. A ZIP-fájlt megtarthatod későbbi letöltéshez. Az eredeti archívum kicsomagolás után is a helyén marad."
+        "<strong>Archívumok.</strong> Egy .zip vagy más archívum az <strong>View archive contents</strong> gombbal mutatja a tartalmát. A <strong>Unarchive</strong> egy új mappába teszi mellé. A ZIP-fájlt megtarthatod későbbi letöltéshez. Az eredeti archívum kicsomagolás után is a helyén marad. Ha az archívum nem töltődik be, próbálja meg újra ugyanabban a párbeszédablakban."
       ]
     },
     "longFile": {

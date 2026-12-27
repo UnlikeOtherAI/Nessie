@@ -151,3 +151,9 @@ sidebar must each show only the laundry guide, with the exact URL as both
 the link name and destination. Check that the link is reachable within the
 viewport without opening the external site. Close the sheet before checking
 the last reference in the report.
+
+The archive-documents journey opens a view-only ZIP from Shared with me
+at both widths. The initial page lookup fails on desktop and returns no
+saved version on the phone. Retry must fetch the file, the exact version
+and draft revision, then the requested text entry. The owner’s folder
+must remain unread. No extraction action or write is permitted.

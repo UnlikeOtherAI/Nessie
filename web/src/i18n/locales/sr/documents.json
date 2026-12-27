@@ -155,7 +155,7 @@
         "<strong>Fajlovi spreadsheeta.</strong> Otpremljen .xlsx, .csv ili .tsv fajl postaje spreadsheet koji ovde možete menjati. Pogledajte <spreadsheets>Spreadsheeti</spreadsheets>.",
         "<strong>Tekstualne datoteke.</strong> Otvorite Markdown datoteku i pritisnite <strong>Izmeni</strong> da je promenite. HTML datoteka se otvara sa svojim kodom i stranicom, opisano pod <websiteCode>kodom stranice</websiteCode>.",
         "<strong>Nova verzija datoteke.</strong> Ako izmenite datoteku u drugoj aplikaciji, iz izbornika datoteke izaberite <strong>Učitaj novu verziju…</strong> i izaberite izmijenjenu datoteku. Njezina poveznica i istorija verzija ostaju uz nju.",
-        "<strong>Arhive.</strong> Fajl .zip ili druga arhiva prikazuje svoj sadržaj sa <strong>View archive contents</strong>. <strong>Unarchive</strong> ih smešta u novu fasciklu pored nje. ZIP možete da sačuvate za kasnije preuzimanje. Originalna arhiva ostaje na mestu posle raspakivanja."
+        "<strong>Arhive.</strong> Fajl .zip ili druga arhiva prikazuje svoj sadržaj sa <strong>View archive contents</strong>. <strong>Unarchive</strong> ih smešta u novu fasciklu pored nje. ZIP možete da sačuvate za kasnije preuzimanje. Originalna arhiva ostaje na mestu posle raspakivanja. Ako se arhiva ne učita, pokušajte ponovo u istom dijalogu."
       ]
     },
     "longFile": {

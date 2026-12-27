@@ -155,7 +155,7 @@
         "<strong>Spreadsheet-Dateien.</strong> Eine hochgeladene .xlsx-, .csv- oder .tsv-Datei wird hier zu einem Spreadsheet, das Sie bearbeiten können. Siehe <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Textdateien.</strong> Öffnen Sie eine Markdown-Datei und drücken Sie <strong>Bearbeiten</strong>, um sie zu ändern. Eine HTML-Datei öffnet sich mit ihrem Code und der Seite, beschrieben unter <websiteCode>dem Code der Seite</websiteCode>.",
         "<strong>Eine neue Dateiversion.</strong> Wenn Sie eine Datei in einer anderen App bearbeiten, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong> und dann die überarbeitete Datei. Link und Versionsverlauf bleiben erhalten.",
-        "<strong>Archive.</strong> Eine .zip-Datei oder ein anderes Archiv zeigt seinen Inhalt mit <strong>Archivinhalt anzeigen</strong>. <strong>Entpacken</strong> legt den Inhalt in einen neuen Ordner daneben. Sie können die ZIP-Datei für einen späteren Download aufbewahren. Das ursprüngliche Archiv bleibt auch nach dem Entpacken erhalten."
+        "<strong>Archive.</strong> Eine .zip-Datei oder ein anderes Archiv zeigt seinen Inhalt mit <strong>Archivinhalt anzeigen</strong>. <strong>Entpacken</strong> legt den Inhalt in einen neuen Ordner daneben. Sie können die ZIP-Datei für einen späteren Download aufbewahren. Das ursprüngliche Archiv bleibt auch nach dem Entpacken erhalten. Wenn das Archiv nicht geladen wird, versuchen Sie es im selben Dialog erneut."
       ]
     },
     "longFile": {

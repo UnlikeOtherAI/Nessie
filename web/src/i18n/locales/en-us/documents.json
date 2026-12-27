@@ -155,7 +155,7 @@
         "<strong>Spreadsheet files.</strong> An uploaded .xlsx, .csv or .tsv file becomes a spreadsheet you can edit here. See <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Text files.</strong> Open a Markdown file and press <strong>Edit</strong> to change it. An HTML file opens with its code and the page, described under <websiteCode>the page’s code</websiteCode>.",
         "<strong>A new version of a file.</strong> If you edit a file in another app, choose <strong>Upload new version…</strong> from the file’s menu and select the revised file. Its link and version history stay with it.",
-        "<strong>Archives.</strong> Upload a .zip to keep the files together for later download. Choose <strong>View archive contents</strong> to see what it contains. To extract the files into a new folder beside the original archive, choose <strong>Unarchive</strong>."
+        "<strong>Archives.</strong> Upload a .zip to keep the files together for later download. Choose <strong>View archive contents</strong> to see what it contains. To extract the files into a new folder beside the original archive, choose <strong>Unarchive</strong>. If the archive fails to load, try again in the same dialog."
       ]
     },
     "longFile": {

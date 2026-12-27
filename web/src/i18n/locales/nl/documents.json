@@ -155,7 +155,7 @@
         "<strong>Spreadsheetbestanden.</strong> Een geüpload .xlsx-, .csv- of .tsv-bestand wordt hier een spreadsheet die je kunt bewerken. Zie <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstbestanden.</strong> Open een Markdown-bestand en druk op <strong>Bewerken</strong> om het te wijzigen. Een HTML-bestand opent met zijn code en de pagina, beschreven onder <websiteCode>de code van de pagina</websiteCode>.",
         "<strong>Een nieuwe versie van een bestand.</strong> Bewerk je een bestand in een andere app, kies dan in het bestandsmenu <strong>Nieuwe versie uploaden…</strong> en selecteer het herziene bestand. De link en versiegeschiedenis blijven eraan gekoppeld.",
-        "<strong>Archieven.</strong> Een .zip- of ander archief toont zijn inhoud met <strong>View archive contents</strong>. <strong>Unarchive</strong> zet die in een nieuwe map ernaast. Je kunt het ZIP-bestand bewaren om het later te downloaden. Het oorspronkelijke archief blijft na het uitpakken op zijn plaats."
+        "<strong>Archieven.</strong> Een .zip- of ander archief toont zijn inhoud met <strong>View archive contents</strong>. <strong>Unarchive</strong> zet die in een nieuwe map ernaast. Je kunt het ZIP-bestand bewaren om het later te downloaden. Het oorspronkelijke archief blijft na het uitpakken op zijn plaats. Als het archief niet wordt geladen, probeer het dan opnieuw in hetzelfde dialoogvenster."
       ]
     },
     "longFile": {

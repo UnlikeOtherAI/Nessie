@@ -155,7 +155,7 @@
         "<strong>Spreadsheet dosyaları.</strong> Yüklenen bir .xlsx, .csv ya da .tsv dosyası, burada düzenleyebileceğiniz bir spreadsheet olur. Bkz. <spreadsheets>Spreadsheet’ler</spreadsheets>.",
         "<strong>Metin dosyaları.</strong> Bir Markdown dosyasını açın ve değiştirmek için <strong>Düzenle</strong> düğmesine basın. Bir HTML dosyası kendi kodu ve sayfasıyla açılır; bu, <websiteCode>sayfanın kodu</websiteCode> altında anlatılmıştır.",
         "<strong>A yeni sürüm of bir dosya.</strong> Eğer siz edit bir dosya içinde another app, choose <strong>Upload yeni sürüm…</strong> şuradan dosya’s menu ve select revised dosya. Its link ve sürüm history stay ile it.",
-        "<strong>Arşivler.</strong> Bir .zip ya da başka bir arşiv, içeriğini <strong>View archive contents</strong> ile gösterir. <strong>Unarchive</strong>, içeriği yanında yeni bir klasöre koyar. ZIP dosyasını daha sonra indirmek üzere saklayabilirsiniz. İçeriği çıkardıktan sonra özgün arşiv yerinde kalır."
+        "<strong>Arşivler.</strong> Bir .zip ya da başka bir arşiv, içeriğini <strong>View archive contents</strong> ile gösterir. <strong>Unarchive</strong>, içeriği yanında yeni bir klasöre koyar. ZIP dosyasını daha sonra indirmek üzere saklayabilirsiniz. İçeriği çıkardıktan sonra özgün arşiv yerinde kalır. Arşiv yüklenmezse aynı iletişim kutusunda yeniden deneyin."
       ]
     },
     "longFile": {

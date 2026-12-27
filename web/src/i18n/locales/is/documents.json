@@ -155,7 +155,7 @@
         "<strong>Spreadsheet-skrár.</strong> Innhlaðin .xlsx-, .csv- eða .tsv-skrá verður spreadsheet sem þú getur breytt hér. Sjá <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>Textaskrár.</strong> Opnaðu Markdown skrá og ýttu á <strong>Breyta</strong> til að breyta henni. HTML skrá opnast með kóðanum sínum og síðunni, eins og lýst er undir <websiteCode>kóða síðunnar</websiteCode>.",
         "<strong>Ný útgáfa af skrá.</strong> Ef þú breytir skrá í öðru forriti skaltu velja <strong>Upload new version…</strong> úr valmynd skráarinnar og velja endurskoðuðu skrána. Tengill hennar og útgáfuferill fylgja henni áfram.",
-        "<strong>Safnskrár.</strong> Ein .zip- eða önnur safnskrá sýnir innihald sitt með <strong>View archive contents</strong>. <strong>Unarchive</strong> setur það í nýja möppu við hliðina á henni. Þú getur geymt ZIP-skrána til að sækja hana síðar. Upprunalega safnskráin er áfram á sínum stað eftir afþjöppun."
+        "<strong>Safnskrár.</strong> Ein .zip- eða önnur safnskrá sýnir innihald sitt með <strong>View archive contents</strong>. <strong>Unarchive</strong> setur það í nýja möppu við hliðina á henni. Þú getur geymt ZIP-skrána til að sækja hana síðar. Upprunalega safnskráin er áfram á sínum stað eftir afþjöppun. Ef safnskráin hleðst ekki skaltu reyna aftur í sama glugga."
       ]
     },
     "longFile": {
