@@ -144,7 +144,8 @@ window.fetch = async (input, init) => {
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet/layout`) {
     return Response.json({ data: {
       headSeq: 0, canWrite, canUndo: false, canRedo: false, sheets: bootstrap.sheets, sheet: 0,
-      extent: { rows: 5, columns: 3 }, frozen: { rows: 0, columns: 0 },
+      // The saved filter stops at row 5, but the workbook also has a total in B6.
+      extent: { rows: 6, columns: 3 }, frozen: { rows: 0, columns: 0 },
       defaultSize: { row: 22, column: 80 }, defaultFontSize: 11, rowSizes: [], columnSizes: [],
     } })
   }
