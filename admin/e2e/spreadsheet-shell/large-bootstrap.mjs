@@ -19,6 +19,7 @@ const model = loadNodeModel(await readFile(resolve(REPO_ROOT, 'admin/test/fixtur
 // binary fixture or publishing anyone's uploaded records. The visible cells
 // retain the existing forecast fixture's values and layout.
 model.pauseEvaluation()
+model.setUserInput(0, 21, 205, 'Unlabelled entry')
 for (let row = 1000; row < 1250; row += 1) {
   model.setUserInput(0, row, 1, `Synthetic import record ${row}: ${'x'.repeat(30_000)}`)
 }
@@ -89,7 +90,15 @@ try {
       if (!baseline && !recovery && viewport.width === 1280) {
         await page.keyboard.press('Control+f')
         const find = page.getByTestId('spreadsheet-find-popover')
-        await find.getByLabel('Find', { exact: true }).fill('Synthetic import record')
+        const query = find.getByLabel('Find', { exact: true })
+        await query.fill('Unlabelled entry')
+        await find.getByText('Sheet1 · GW21 — Unlabelled entry', { exact: true }).waitFor()
+        const regex = find.getByRole('checkbox', { name: 'Search using regular expressions', exact: true })
+        await regex.check()
+        await query.fill('^Synthetic import record 1[01]')
+        await find.getByTestId('spreadsheet-find-count').filter({ hasText: /^1 of 200$/ }).waitFor()
+        await regex.uncheck()
+        await query.fill('Synthetic import record')
         await find.getByTestId('spreadsheet-find-count').filter({ hasText: /^1 of 200\+$/ }).waitFor()
         await find.getByLabel('Replace with', { exact: true }).fill('Reviewed')
         await find.getByRole('button', { name: 'Replace all', exact: true }).click()

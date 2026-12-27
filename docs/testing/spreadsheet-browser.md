@@ -59,8 +59,15 @@ the same panel, with no Restore buttons. With `history=empty`, a successful
 read should show an empty history without directing viewers to Save version.
 Documents and files use the same loading and retry control.
 
-The desktop large-snapshot case also searches the 250 synthetic rows for
-`Synthetic import record` and chooses Replace all. The bounded result must
+In the unfiltered shell, search for `North[` with regular expressions on.
+The alert must explain the incomplete pattern. Both replacement buttons
+stay disabled, then switching regular expressions off clears the alert.
+Successful and partly refused replacements must announce a status.
+
+The desktop large-snapshot case finds `Unlabelled entry` in GW21 with
+column A blank. It distinguishes exactly 200 matches from 200+ before
+searching the 250 synthetic rows for `Synthetic import record` and
+choosing Replace all. The bounded result must
 show the applied count and say that more matches remain. Check the same
 on iOS and Android. Exactly 200 matching cells should finish normally.
 When the response includes both refused formulas and `truncated: true`,
