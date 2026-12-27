@@ -611,7 +611,7 @@
       "<strong>Editar</strong> cambia la plantilla. Se guarda mientras escribes. <strong>Archivar</strong> la retira. Si aparece una versión más reciente, revísala antes de seguir editando.",
       "<strong>Repetir según una programación</strong> la ejecuta cada cierto número de horas. Elige el <strong>Canal</strong> y <strong>Cada (horas)</strong>, y luego pulsa <strong>Crear programación</strong>. Esto lo pueden hacer los propietarios y administradores de la organización. Comprueba el canal seleccionado. Para un intervalo de 90 minutos, introduce 1,5 horas.",
       "Solo los propietarios y administradores de la organización pueden gestionar las plantillas compartidas. Tus plantillas privadas son tuyas para cambiarlas.",
-      "Un agente puede proponer una plantilla compartida. Muestra <strong>propuesta por el agente</strong> y <strong>pendiente de aprobación</strong> hasta que un administrador responda a la tarjeta de la conversación. Una plantilla que propone para tu trabajo privado puedes usarla de inmediato."
+      "Un agente puede proponer una plantilla compartida. Muestra <strong>propuesta por el agente</strong> y <strong>pendiente de aprobación</strong> hasta que un administrador responda a la tarjeta de la conversación. Una plantilla que propone para tu trabajo privado puedes usarla de inmediato. Elige «Abrir tareas» en la tarjeta para revisar el borrador antes de responder."
     ]
   },
   "phoneApps": {

@@ -611,7 +611,7 @@
       "<strong>Edit</strong> changes the template. It saves as you type. <strong>Archive</strong> retires it. If a newer version appears, review it before you continue editing.",
       "<strong>Repeat on a schedule</strong> runs it every so many hours. Choose the <strong>Channel</strong> and <strong>Every (hours)</strong>, then press <strong>Create schedule</strong>. Organization owners and admins can do this. Check the selected channel. For a 90-minute interval, enter 1.5 hours.",
       "Only organization owners and admins can manage shared templates. Your private templates are yours to change.",
-      "An agent can propose a shared template. It shows <strong>proposed by the agent</strong> and <strong>awaiting approval</strong> until an admin answers the card in the conversation. A template it proposes for your private work is usable at once."
+      "An agent can propose a shared template. It shows <strong>proposed by the agent</strong> and <strong>awaiting approval</strong> until an admin answers the card in the conversation. A template it proposes for your private work is usable at once. Choose “Open to-dos” on the card to review the draft before you answer."
     ]
   },
   "phoneApps": {

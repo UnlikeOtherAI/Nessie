@@ -611,7 +611,7 @@
       "<strong>Modifica</strong> cambia il modello. Si salva mentre scrivi. <strong>Archivia</strong> lo ritira. Se compare una versione più recente, controllala prima di continuare a modificarla.",
       "<strong>Ripeti secondo una pianificazione</strong> lo esegue ogni tot ore. Scegli il <strong>Canale</strong> e <strong>Ogni (ore)</strong>, poi premi <strong>Crea pianificazione</strong>. Possono farlo i proprietari e gli amministratori dell’organizzazione. Controlla il canale selezionato. Per un intervallo di 90 minuti, inserisci 1,5 ore.",
       "Solo i proprietari e gli amministratori dell’organizzazione possono gestire i modelli condivisi. I tuoi modelli privati li cambi tu.",
-      "Un agente può proporre un modello condiviso. Mostra <strong>proposto dall’agente</strong> e <strong>in attesa di approvazione</strong> finché un amministratore non risponde alla scheda nella conversazione. Un modello che propone per il tuo lavoro privato è utilizzabile subito."
+      "Un agente può proporre un modello condiviso. Mostra <strong>proposto dall’agente</strong> e <strong>in attesa di approvazione</strong> finché un amministratore non risponde alla scheda nella conversazione. Un modello che propone per il tuo lavoro privato è utilizzabile subito. Scegli «Apri attività» sulla scheda per esaminare la bozza prima di rispondere."
     ]
   },
   "phoneApps": {

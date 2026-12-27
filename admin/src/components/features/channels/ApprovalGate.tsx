@@ -161,7 +161,7 @@ export const ApprovalGate = ({
   const openable = gate.action === 'knowledge.page.publish' && pageId && spaceId
     ? { href: `/knowledge-base?spaceId=${spaceId}&pageId=${pageId}`, label: t('child.approvalGate.openPage') }
     : gate.action === 'agent.todo_template.publish' && approval.data?.agentId
-      ? { href: `/admin/agents/${approval.data.agentId}?tab=activity`, label: t('child.approvalGate.openTodos') }
+      ? { href: `/admin/agents/${approval.data.agentId}?tab=todos`, label: t('child.approvalGate.openTodos') }
       : null
 
   const openSubject = openable ? (

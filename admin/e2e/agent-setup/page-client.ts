@@ -1,5 +1,5 @@
 import type { ApiClient } from '@nessie/client-core'
-import { AGENT_ID, PROJECT } from './fixture-data'
+import { AGENT_ID, ORG, PROJECT } from './fixture-data'
 
 /**
  * The whole agent page over synthetic data (`&page=1`), for drawing and
@@ -31,6 +31,10 @@ const FACEBOOK = '73000000-0000-4000-8000-000000000022'
 const INSTAGRAM = '73000000-0000-4000-8000-000000000023'
 const SMS = '73000000-0000-4000-8000-000000000024'
 const SALES_SKILL = '73000000-0000-4000-8000-000000000025'
+const TEMPLATE = '73000000-0000-4000-8000-000000000026'
+export const TEMPLATE_GATE = {
+  action: 'agent.todo_template.publish', approvalId: '73000000-0000-4000-8000-000000000027', status: 'pending',
+}
 
 /** A hired Sales Director's setup, as `GET /api/v1/agents/recruits/agents/:id/setup` reads it live. */
 const recruitSetup = () => {
@@ -164,7 +168,21 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
       case `${agentPath}/children`: return []
       case `${agentPath}/conversations`: return []
       case `${agentPath}/communications`: return { items: [] }
-      case `${agentPath}/todo-items`: return []
+      case `/api/v1/workflows/approvals/${TEMPLATE_GATE.approvalId}`:
+        return {
+          action: TEMPLATE_GATE.action, agentId: state === 'missing-agent' ? null : AGENT_ID,
+          context: { templateId: TEMPLATE, version: 1 }, id: TEMPLATE_GATE.approvalId, status: 'pending',
+        }
+      case `${agentPath}/todo-items`: return params.get('at') === '/template-approval' ? [{
+        kind: 'template',
+        template: {
+          agentId: AGENT_ID, authorType: 'agent', createdAt: now, createdByUserId: null, description: null,
+          id: TEMPLATE, name: 'Review delayed deliveries', organizationId: ORG,
+          proposedByRunId: '73000000-0000-4000-8000-000000000028', status: 'draft',
+          steps: [{ instructions: 'Check the latest updates.', key: 'check', title: 'Check delivery status' }],
+          updatedAt: now, version: 1, visibility: 'team',
+        },
+      }] : []
       case `${agentPath}/triggers/activity`: return []
       case `${agentPath}/specialists`:
       case `${agentPath}/specialist-team`:

@@ -4,7 +4,7 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { agentWrites, pressHeaderAction } from './harness.mjs'
+import { agentWrites, fixtureState, pressHeaderAction } from './harness.mjs'
 
 /**
  * The agent page, whole, in the real components over the agent-setup fixture
@@ -152,6 +152,18 @@ try {
     }
 
     if (phase === 'after' && failures.length === 0) {
+      // The card names only an approval. The live read supplies the agent, and opening
+      // its list must not approve the template or lead through Advanced → Activity.
+      const proposal = `${ADMIN_URL}/e2e/agent-setup/index.html?navigation=1&page=1&at=/template-approval`
+      await page.goto(`${proposal}&state=missing-agent`)
+      await page.getByTestId('approval-gate-approve').waitFor()
+      assert.equal(await page.getByTestId('approval-gate-open-subject').count(), 0)
+      await page.goto(proposal)
+      await page.getByRole('button', { exact: true, name: 'Open to-dos' }).click()
+      await page.getByTestId('agent-tab-todos').getByText('Review delayed deliveries', { exact: true }).waitFor()
+      assert.equal(await location(), `${profile}?tab=todos`)
+      assert.deepEqual((await fixtureState(page)).writes.filter(write => write.path.includes('/approvals/')), [])
+
       // The strip, as tabs on a wide screen and as one dropdown on a narrow one.
       await open(profile)
       const strip = page.locator('[role="tablist"][aria-label="Agent sections"]:visible [role="tab"]')

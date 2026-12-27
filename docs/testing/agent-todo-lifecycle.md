@@ -111,6 +111,10 @@ promise that another fresh conversation will succeed. The existing human
 authoring doorway is this agent's To-dos tab → New to-do → Save as template.
 Manual creation and later agent reuse are separate acceptance cases from an
 agent-authored proposal; neither is evidence that the blocked proposal worked.
+On web, iOS and Android, **Open to-dos** on a proposal card opens the proposing
+agent's To-dos tab (`?tab=todos`) without answering the request. The agent page
+journey checks the visible draft and the absence of a link when the approval
+does not identify an agent.
 An ordinary agent's exact one-person home can save requester-private templates
 and instances. The existing To-dos inventory shows the caller's private rows
 beside entitled team rows; another member or organization admin cannot read

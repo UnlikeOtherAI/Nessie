@@ -111,7 +111,7 @@ internal fun CardApproval(card: ConversationCard) {
                     CardLink(card.session, t("Open page"),
                         "/knowledge-base?spaceId=${context.text("spaceId")}&pageId=${context.text("pageId")}")
                 action == "agent.todo_template.publish" && approval.hasCardId("agentId") ->
-                    CardLink(card.session, t("Open to-dos"), "/admin/agents/${approval.text("agentId")}?tab=activity")
+                    CardLink(card.session, t("Open to-dos"), "/admin/agents/${approval.text("agentId")}?tab=todos")
             }
             val draftPath = approvalMailPath(tool, id)
             when {

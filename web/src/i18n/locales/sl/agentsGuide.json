@@ -611,7 +611,7 @@
       "<strong>Uredi</strong> spremeni predlogo. Shranjuje se sproti, ko pišete. <strong>Arhiviraj</strong> jo umakne. Če se prikaže novejša različica, jo preglejte, preden nadaljujete urejanje.",
       "<strong>Ponovi po urniku</strong> jo zažene na vsakih nekaj ur. Izberite <strong>Kanal</strong> in <strong>Vsakih (ure)</strong>, nato pritisnite <strong>Ustvari urnik</strong>. To lahko naredijo lastniki in skrbniki organizacije. Preverite izbrani kanal. Za 90-minutni interval vnesite 1,5 ure.",
       "Deljene predloge lahko upravljajo samo lastniki in skrbniki organizacije. Vaše zasebne predloge lahko spreminjate vi.",
-      "Agent lahko predlaga deljeno predlogo. Pokaže <strong>predlaga agent</strong> in <strong>čaka na odobritev</strong>, dokler skrbnik ne odgovori na kartico v pogovoru. Predloga, ki jo predlaga za vaše zasebno delo, je takoj uporabna."
+      "Agent lahko predlaga deljeno predlogo. Pokaže <strong>predlaga agent</strong> in <strong>čaka na odobritev</strong>, dokler skrbnik ne odgovori na kartico v pogovoru. Predloga, ki jo predlaga za vaše zasebno delo, je takoj uporabna. Preden odgovorite, na kartici izberite »Odpri opravila« in preglejte osnutek."
     ]
   },
   "phoneApps": {
