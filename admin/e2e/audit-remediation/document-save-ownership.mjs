@@ -61,7 +61,7 @@ const chooseMoreAction = async (page, label) => (await moreAction(page, label)).
  * Publish, "Name this version…" or leaving the editor send `version: true`.
  */
 export const verifyExistingDocumentSaveOwnership = async ({
-  page, hold, release, waitFor, shot, patches, bumpRevision,
+  page, pageReads, hold, release, waitFor, shot, patches, bumpRevision,
 }) => {
   const edit = page.getByRole('button', { name: 'Edit document', exact: true })
   const title = page.getByRole('textbox', { name: 'Document title', exact: true })
@@ -112,6 +112,30 @@ export const verifyExistingDocumentSaveOwnership = async ({
   await page.getByText('Updated by someone else just now', { exact: true }).filter({ visible: true }).waitFor()
   await waitFor.ready(async () => await title.inputValue() === 'Someone else’s title', 'the editor reloads the live page')
   await shot('existing-conflict-reloaded')
+
+  const beforeConflict = patches().length
+  const beforeReads = pageReads.count
+  bumpRevision('Newer title after a failed read')
+  pageReads.refused = true
+  await typeTitle('A second rejected edit')
+  const retryRead = page.getByRole('alert').filter({ hasText: 'Couldn’t load this page.' })
+    .getByRole('button', { name: 'Retry', exact: true })
+  await retryRead.waitFor()
+  assert.ok(pageReads.count > beforeReads, 'a conflict tried to read the replacement page')
+  assert.equal(await done.isDisabled(), true)
+  const blockedTitle = page.locator('[inert] input.kb-document-title')
+  assert.equal(await blockedTitle.inputValue(), 'A second rejected edit')
+  assert.equal(patches().length, beforeConflict + 1)
+  await shot('existing-conflict-read-refused')
+  const afterFailure = pageReads.count
+  pageReads.refused = false
+  await retryRead.click()
+  await title.waitFor()
+  await waitFor.ready(async () => await title.inputValue() === 'Newer title after a failed read', 'Retry reads the new revision')
+  assert.equal(pageReads.count, afterFailure + 1)
+  assert.equal(patches().length, beforeConflict + 1, 'Retry never replays the stale edit')
+  assert.equal(await done.isEnabled(), true)
+  await page.getByText('Updated by someone else just now', { exact: true }).filter({ visible: true }).waitFor()
 
   await typeTitle('Named version title')
   await waitFor.ready(() => patches().at(-1)?.body.title === 'Named version title', 'title autosaved')

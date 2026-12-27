@@ -51,13 +51,15 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
   summaryOf?: (body: string) => string | null
 }) => {
   const { t } = useTranslation('knowledgeContent')
+  const { t: common } = useTranslation('common')
   const queryClient = useQueryClient()
   const autosavePage = useAutosaveKnowledgePage()
   const [values, setValues] = useState(() => pageFormValuesOf(page))
   const [titleError, setTitleError] = useState<string | undefined>()
   const [conflict, setConflict] = useState(false)
   const [replacement, setReplacement] = useState(0)
-  const [reloading, setReloading] = useState(false)
+  const [reloadState, setReloadState] = useState<'idle' | 'loading' | 'failed'>('idle')
+  const reloading = reloadState !== 'idle'
   const [sealing, setSealing] = useState(false)
   const active = useRef(true)
   const sealingRef = useRef(false)
@@ -67,6 +69,19 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
   }, [])
   const current = useRef(values)
   const revision = useRef(page.revision)
+  const reloadPage = useCallback(async () => {
+    const staleRevision = revision.current
+    const queryKey = knowledgeKeys.page(page.id)
+    setReloadState('loading')
+    // The editor keeps its data during a failed background read. Retry that
+    // read, never the rejected write against the other person's revision.
+    await queryClient.invalidateQueries({ queryKey })
+    if (!active.current || revision.current !== staleRevision) return
+    const latest = queryClient.getQueryData<KnowledgePageRecord>(queryKey)
+    if (latest?.revision === undefined || latest.revision <= (staleRevision ?? -1)) {
+      setReloadState('failed')
+    }
+  }, [page.id, queryClient])
   // Something changed since the last sealing save, so leaving has a version to mint.
   const unsealed = useRef(false)
   const [body, setBody] = useState<HTMLDivElement | null>(null)
@@ -109,23 +124,23 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
       // its timer. It must never inherit the replacement document's revision.
       clearPending()
       unsealed.current = false
-      setReloading(true)
       setConflict(true)
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })
+      void reloadPage()
     })
 
   // A refused save reloads what the server holds: the reloaded page replaces the edits it beat.
   useEffect(() => {
-    if (!conflict || page.revision === undefined || page.revision === revision.current) return
+    if (!conflict || page.revision === undefined || page.revision <= (revision.current ?? -1)) return
     revision.current = page.revision
     current.current = pageFormValuesOf(page)
     setValues(current.current)
     setTitleError(undefined)
     setReplacement(value => value + 1)
-    setReloading(false)
+    setReloadState('idle')
   }, [conflict, page])
 
   const change = useCallback((patch: Partial<PageFormValues>) => {
+    if (reloading) return
     const next = { ...current.current, ...patch }
     current.current = next
     setValues(next)
@@ -139,7 +154,7 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
     setTitleError(undefined)
     unsealed.current = true
     saveAfterRest({ values: next }, patch.body !== undefined ? BODY_REST_MS : AUTOSAVE_REST_MS)
-  }, [saveAfterRest, t])
+  }, [reloading, saveAfterRest, t])
 
   const isCurrent = useCallback((snapshot: PageFormValues) => active.current && current.current === snapshot, [])
   const seal = useCallback(({ changeComment, then }: Omit<PageAutosavePatch, 'values' | 'version'> = {}) => {
@@ -175,6 +190,10 @@ export const usePageAutosave = ({ labelsEditable, page, summaryOf }: {
     }
   }, [])
 
-  return { body, change, conflict, finish, flush, isCurrent, presence, reloading, replacement, retry, seal, sealing, setBody,
-    state, titleError, values }
+  const failure = reloadState === 'failed' ? t('pageLoadError') : conflict ? common('autosave.conflict') : null
+  return {
+    body, change, conflict, failure, finish, flush, isCurrent, presence, reloading, replacement,
+    retry: reloadState === 'failed' ? () => { void reloadPage() } : conflict ? undefined : retry,
+    seal, sealing, setBody, state, titleError, values,
+  }
 }

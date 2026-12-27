@@ -106,7 +106,7 @@
       "title": "Escribe y publica un documento",
       "steps": [
         "Abre el documento y pulsa <strong>Editar</strong>. Los lectores de pantalla identifican el texto guardado como un documento y el editor como un cuadro de texto.",
-        "Escribe. En un documento que ya existe, tus cambios se guardan mientras escribes. Antes de terminar de editar, escribe un título de 1 a 240 caracteres. El comentario de la versión admite hasta 1.000 caracteres.",
+        "Escribe. En un documento que ya existe, tus cambios se guardan mientras escribes. Antes de terminar de editar, escribe un título de 1 a 240 caracteres. El comentario de la versión admite hasta 1.000 caracteres. Si otra persona guarda el documento antes, espera a que se carguen sus cambios. Vuelve a intentarlo si hace falta.",
         "Pulsa <strong>Publicar</strong> cuando esté listo para otros, o guárdalo como borrador. Pulsa <strong>Listo</strong> para dejar de editar. Si falla el último guardado, el editor sigue abierto para que puedas volver a intentarlo."
       ],
       "items": [

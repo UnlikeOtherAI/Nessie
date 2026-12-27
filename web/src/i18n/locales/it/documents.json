@@ -106,7 +106,7 @@
       "title": "Scrivere e pubblicare un documento",
       "steps": [
         "Apri il documento e premi <strong>Modifica</strong>. I lettori di schermo riconoscono il testo salvato come documento e l’editor come casella di testo.",
-        "Scrivi. In un documento già esistente, le modifiche si salvano mentre scrivi. Prima di terminare le modifiche, inserisci un titolo da 1 a 240 caratteri. Il commento alla versione può contenere fino a 1.000 caratteri.",
+        "Scrivi. In un documento già esistente, le modifiche si salvano mentre scrivi. Prima di terminare le modifiche, inserisci un titolo da 1 a 240 caratteri. Il commento alla versione può contenere fino a 1.000 caratteri. Se un’altra persona salva prima di te, attendi che vengano caricate le sue modifiche. Se necessario, riprova.",
         "Premi <strong>Pubblica</strong> quando è pronto per gli altri, oppure conservalo come bozza. Premi <strong>Fine</strong> per smettere di modificare. Se il salvataggio finale non riesce, l’editor rimane aperto e puoi riprovare."
       ],
       "items": [

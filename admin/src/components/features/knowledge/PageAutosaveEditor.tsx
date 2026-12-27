@@ -44,13 +44,12 @@ export const PageAutosaveEditor = ({
   spaceName: string
 }) => {
   const { t } = useTranslation('knowledgeContent')
-  const { t: common } = useTranslation('common')
   const formId = useId()
   // A refused publication toasts through the app-wide default, as the reader's Publish does.
   const publishPage = usePublishKnowledgePage()
   const [naming, setNaming] = useState(false)
   const {
-    body, change, conflict, finish, flush, isCurrent, presence, reloading, retry, seal, sealing,
+    body, change, conflict, failure, finish, flush, isCurrent, presence, reloading, retry, seal, sealing,
     setBody, state, titleError, values,
   } = usePageAutosave({ labelsEditable, page })
 
@@ -102,8 +101,8 @@ export const PageAutosaveEditor = ({
           <>
             <SaveStatus
               className="shrink-0"
-              error={conflict ? common('autosave.conflict') : null}
-              onRetry={conflict ? undefined : retry}
+              error={failure}
+              onRetry={retry}
               state={conflict ? 'failed' : invalidTitle && state === 'saved' ? 'idle' : state}
             />
             <PresenceStrip presence={presence} />
@@ -127,6 +126,7 @@ export const PageAutosaveEditor = ({
         )}
         page={page}
         pages={pages}
+        reloading={reloading}
         screen={screen}
         showChangeComment={false}
         showLocation

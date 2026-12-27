@@ -100,6 +100,7 @@ export const PageEditorForm = ({
   page,
   pages,
   plainFormatting = false,
+  reloading = false,
   showChangeComment,
   spaceName,
   titleError,
@@ -121,6 +122,8 @@ export const PageEditorForm = ({
   pages: KnowledgePageRecord[]
   /** The rich editor's plain formatting row (`RichTextEditor` → `plain`). */
   plainFormatting?: boolean
+  /** A rejected revision must be replaced before another edit can be accepted. */
+  reloading?: boolean
   showChangeComment: boolean
   spaceName: string
   titleError?: string
@@ -167,7 +170,7 @@ export const PageEditorForm = ({
   }
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-full overflow-y-auto" inert={reloading}>
       <div
         className="kb-editor-body relative mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 py-10 sm:px-10 sm:py-14 lg:px-16"
         ref={bodyRef}
