@@ -17,7 +17,7 @@ import { runCreateImageProof } from './create-images.mjs'
 import { runTitleValidationProofs } from './title-validation.mjs'
 import { assertWorkThread } from './work-thread.mjs'
 import { checkDraftDestination, checkSiblingDestination, destinationKey, taskDialogProfile } from './ticket-destination.mjs'
-import { checkLabelRecovery } from './label-recovery.mjs'
+import { checkLabelRecovery, openTicketLabels } from './label-recovery.mjs'
 
 /**
  * The ticket dialog, rendered (docs/plans/2026-09-21-ticket-comments-
@@ -430,20 +430,12 @@ const run = async () => {
     const page = await open(desktop, 'scenario=details')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
     await dialog.getByTestId('task-description-read').waitFor()
-    const input = dialog.getByRole('combobox', { name: 'Labels' })
-    await input.focus()
-    const list = page.getByRole('listbox', { name: 'Labels' })
-    await list.waitFor()
-    const options = list.getByRole('option')
-    assert.equal(await options.count(), 7, "every label of the ticket's board is listed")
+    const { input, list, options } = await openTicketLabels(page, dialog)
     assert.equal(await list.getByText('Research', { exact: true }).count(), 0, "another board's labels are not")
     assert.ok(
       (await calls(page)).some((call) => call.method === 'GET' && call.path === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`),
       "the field reads the board's labels",
     )
-    for (let index = 0; index < 4; index += 1) {
-      assert.equal(await options.nth(index).getAttribute('aria-selected'), 'true', 'chosen labels come first')
-    }
     const manage = page.getByRole('link', { name: 'Manage labels…' })
     assert.equal(await manage.getAttribute('href'), `/projects/${PROJECT}/boards/${BOARD}/settings?tab=labels`)
     await settled(page)
@@ -468,9 +460,7 @@ const run = async () => {
   {
     const page = await open(desktop, 'scenario=details')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
-    const input = dialog.getByRole('combobox', { name: 'Labels' })
-    await input.focus()
-    await page.getByRole('listbox', { name: 'Labels' }).waitFor()
+    await openTicketLabels(page, dialog)
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
@@ -882,11 +872,7 @@ const run = async () => {
     await settled(page)
     await page.screenshot({ path: shot('08-phone-details.png') })
 
-    const input = dialog.getByRole('combobox', { name: 'Labels' })
-    await input.scrollIntoViewIfNeeded()
-    await input.focus()
-    const list = page.getByRole('listbox', { name: 'Labels' })
-    await list.waitFor()
+    await openTicketLabels(page, dialog)
     const field = await box(dialog.locator('.admin-token-input').first())
     const popover = await box(page.locator('.admin-token-input-popover'))
     assert.ok(popover.y >= field.y + field.height - 1, 'the list opens below the field')

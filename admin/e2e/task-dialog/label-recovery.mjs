@@ -1,5 +1,37 @@
 import assert from 'node:assert/strict'
 
+// Details paints before its home board is resolved. A raw focus() succeeds
+// even on a disabled input, leaving the picker closed and the labels unread.
+export const openTicketLabels = async (page, dialog) => {
+  const input = dialog.getByRole('combobox', { name: 'Labels', exact: true, disabled: false })
+  const list = page.getByRole('listbox', { name: 'Labels', exact: true })
+  const options = list.getByRole('option')
+  try {
+    await input.click()
+    await list.waitFor()
+    await options.nth(6).waitFor()
+    assert.equal(await options.count(), 7, "every label of the ticket's board is listed")
+    assert.deepEqual(await options.locator('.admin-label-pill-name').allTextContents(),
+      ['Bug', 'Frontend', 'Performance', 'Design', 'Backend', 'Needs review', 'Customer'])
+    assert.deepEqual(await options.evaluateAll(rows => rows.map(row => row.getAttribute('aria-selected'))),
+      ['true', 'true', 'true', 'true', 'false', 'false', 'false'], 'only the four chosen labels come first')
+    assert.ok(await input.evaluate(node => document.activeElement === node), 'Labels has keyboard focus')
+  } catch (cause) {
+    const state = await page.evaluate(() => ({
+      inputs: Array.from(document.querySelectorAll('input[aria-label="Labels"]'), node => ({
+        disabled: node.matches(':disabled'), focused: document.activeElement === node,
+        expanded: node.getAttribute('aria-expanded'), hidden: !!node.closest('[aria-hidden="true"], [inert]'),
+      })),
+      lists: Array.from(document.querySelectorAll('[role="listbox"]'), node => ({
+        name: node.getAttribute('aria-label'), text: node.textContent, hidden: !!node.closest('[aria-hidden="true"], [inert]'),
+      })),
+      reads: window.taskDialogCalls.filter(call => call.method === 'GET' && /\/(boards|labels)$/.test(call.path)),
+    }))
+    throw new Error(`Could not open ticket labels. ${JSON.stringify(state)}`, { cause })
+  }
+  return { input, list, options }
+}
+
 export const checkLabelRecovery = async (open, context) => {
   const page = await open(context, 'scenario=ticket&labels=retry')
   const dialog = page.getByRole('dialog', { name: 'New task' })
