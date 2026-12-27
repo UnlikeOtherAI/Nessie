@@ -31,7 +31,7 @@
       "Legg til det første steget fra flisene til venstre på lerretet, eller høyreklikk på lerretet. På en berøringsskjerm trykker du og holder inne. For å starte med en utløser velger du <strong>Utløsere</strong> og deretter typen utløser.",
       "Legg til neste steg med <strong>+</strong> på utgangen til forrige steg. Det nye steget plasseres etter det og kobles til.",
       "Velg et steg for å åpne <strong>Trinninnstillinger</strong>. Gi det et <strong>Navn</strong> og fyll inn feltene for typen.",
-      "Velg <strong>Opprett arbeidsflyt</strong>. Fra da av lagres arbeidsflyten av seg selv etter hvert som du endrer den. Når du forlater redigeringsverktøyet, sender Nessie eventuelle ventende endringer."
+      "Velg <strong>Opprett arbeidsflyt</strong>. Fra da av lagres arbeidsflyten av seg selv etter hvert som du endrer den. Når du forlater redigeringsverktøyet, sender Nessie eventuelle ventende endringer. Hvis forbindelsen brytes under lagring, kan du prøve å lagre på nytt uten å starte arbeidsflyten."
     ],
     "items": [
       "<strong>Forbindelser:</strong> dra fra et steg sin utgang til neste steg. Hvert steg må være en del av én kjede. Et steg har én forbindelse ut, bortsett fra en klassifiserer, som har én for hvert utfall. Grener kan ikke forenes igjen, og kjeden kan ikke gå i løkke.",

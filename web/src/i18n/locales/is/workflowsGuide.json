@@ -31,7 +31,7 @@
       "Bættu fyrsta skrefinu við úr flísunum vinstra megin á teikniborðinu, eða hægrismelltu á teikniborðið. Á snertiskjá, ýttu og haltu. Til að byrja með kveikju skaltu velja <strong>Kveikjur</strong> og síðan tegund kveikjunnar.",
       "Bættu næsta skrefi við með <strong>+</strong> á úttaki fyrra skrefsins. Nýja skrefið er sett á eftir því og tengt.",
       "Veldu skref til að opna <strong>Stillingar skrefs</strong>. Gefðu því <strong>Heiti</strong> og fylltu út reitina fyrir gerð þess.",
-      "Veldu <strong>Búa til vinnuflæði</strong>. Frá því augnabliki vistar vinnuflæðið sig sjálft þegar þú breytir því. Þegar þú ferð úr ritlinum sendir Nessie allar breytingar sem bíða."
+      "Veldu <strong>Búa til vinnuflæði</strong>. Frá því augnabliki vistar vinnuflæðið sig sjálft þegar þú breytir því. Þegar þú ferð úr ritlinum sendir Nessie allar breytingar sem bíða. Ef tengingin rofnar þegar þú vistar geturðu reynt að vista aftur án þess að keyra verkflæðið."
     ],
     "items": [
       "<strong>Tengingar:</strong> dragðu frá úttaki skrefs að næsta skrefi. Sérhvert skref verður að vera hluti af einni keðju. Skref hefur eina tengingu út, nema flokkari, sem hefur eina fyrir hverja niðurstöðu. Greinar geta ekki sameinast aftur og keðjan getur ekki farið í hring.",

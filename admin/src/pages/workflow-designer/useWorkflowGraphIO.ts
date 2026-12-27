@@ -27,7 +27,7 @@ import {
   workflowDraftStorageKey,
 } from '../../lib/workflow-designer/draft-storage'
 import { WorkflowCanvasStructureError, type WorkflowPreservedStep } from '../../lib/workflow-designer/graph-serialization'
-import { extractWorkflowSaveError } from '../../facades/workflows/save-error'
+import { extractWorkflowSaveError, retryableWorkflowSave } from '../../facades/workflows/save-error'
 import { buildValidatedWorkflowPayload } from '../../lib/workflow-designer/validate-nodes'
 import { parseWorkflowTemplate } from '../../lib/workflow-designer/template-parsing'
 import type {
@@ -122,6 +122,7 @@ export const useWorkflowGraphIo = ({
 
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [retryableSignature, setRetryableSignature] = useState<string | null>(null)
 
   const workflowSignature = useMemo(
     () =>
@@ -232,6 +233,7 @@ export const useWorkflowGraphIo = ({
       }
 
       setSaveError(null)
+      setRetryableSignature(null)
 
       // Validate step config + W11 canvas structure locally before any request.
       let payload
@@ -283,6 +285,8 @@ export const useWorkflowGraphIo = ({
         // in the designer's alert banner instead of dying as an unhandled rejection.
         lastFailedSignatureRef.current = workflowSignature
         setSaveError(extractWorkflowSaveError(error, i18n.t('saveError', { ns: 'workflows' })))
+        if (workflowTemplateId && mode !== 'overwrite' && expectedVersionRef.current !== null
+          && retryableWorkflowSave(error)) setRetryableSignature(workflowSignature)
         // The banner owns this failure; the app-wide toast would repeat it.
         claimError(error)
         throw error
@@ -413,7 +417,7 @@ export const useWorkflowGraphIo = ({
   // graph and rehydrates from the server; "keep mine" saves unconditionally.
   const refetch = template.refetch
   const takeTheirWorkflow = useCallback(async () => {
-    if (reloading || !isCurrentTeamContent(contentContext)) return
+    if (reloading || saving.current || !isCurrentTeamContent(contentContext)) return
     setReloading(true)
     const result = await refetch()
     if (!isCurrentTeamContent(contentContext)) return
@@ -437,6 +441,8 @@ export const useWorkflowGraphIo = ({
 
   return {
     template,
+    retrySave: ready && saveError && retryableSignature === workflowSignature
+      ? () => { void persistWorkflow('manual').catch(() => undefined) } : undefined,
     reload,
     reloading,
     restored: !workflowTemplateId || restoredId === workflowTemplateId,

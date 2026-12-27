@@ -33,6 +33,7 @@ import Foundation
   private var version: Int?
   private var saved: Stand?
   private var refused: Stand?
+  private var retryable = false
   private var timer: Task<Void, Never>?
   private var fading: Task<Void, Never>?
 
@@ -46,6 +47,9 @@ import Foundation
   }
 
   var savable: Bool { !graph.steps.isEmpty && !stand.name.isEmpty }
+  var canRetrySave: Bool {
+    retryable && ready && !saving && !conflict && error != nil && stand == refused
+  }
   var step: AutoStep? { graph.steps.first { $0.id == selected } }
   private var path: String { "/api/v1/workflows/" + Auto.segment(id ?? "") }
 
@@ -66,6 +70,7 @@ import Foundation
 
   /// Reads what the server has. When a canvas is already here, a failed read leaves it as it is.
   func read() async {
+    guard !saving else { return }
     let kept = saved != nil
     failed = false
     ready = false
@@ -179,7 +184,10 @@ import Foundation
     let wait = id == nil ? 450 : 700
     timer = Task { [weak self] in
       try? await Task.sleep(for: .milliseconds(wait))
-      if !Task.isCancelled { await self?.settle() }
+      guard !Task.isCancelled, let self else { return }
+      // settle() cancels an outstanding delay. This task is now the writer.
+      self.timer = nil
+      await self.settle()
     }
   }
 
@@ -218,6 +226,7 @@ import Foundation
       return nil
     }
     error = nil
+    retryable = false
     let body: [String: Any]
     do {
       if unreadable { throw AutoCanvasRefusal(message: adminText("workflows.configJsonError"), step: selected) }
@@ -250,6 +259,8 @@ import Foundation
       if (error as? ChatFailure)?.code == "WORKFLOW_TEMPLATE_VERSION_CONFLICT" {
         conflict = true
       } else {
+        retryable = id != nil && version != nil && mode != .overwrite && !Task.isCancelled
+          && (error as? ChatFailure)?.refusedDefinitively != true
         self.error = Self.reason(error, session)
       }
       return nil

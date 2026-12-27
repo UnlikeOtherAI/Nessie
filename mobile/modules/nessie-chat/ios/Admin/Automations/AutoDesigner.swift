@@ -118,6 +118,11 @@ private struct AutoStepDesigner: View {
       items.append(.notice("saved", message))
     }
     let blocked = !model.savable || model.saving
+    if model.canRetrySave {
+      items.append(.button("retry-save", adminText("common.autosave.retry")) {
+        Task { _ = await model.save(.manual) }
+      })
+    }
     if model.id == nil {
       items.append(.button("create", adminText("workflows.createWorkflow"), disabled: blocked) {
         Task { _ = await model.save(.manual) }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as React from 'react'
 import { createElement } from 'react'
@@ -11,7 +11,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { WorkflowDesignerHeader } from '../src/components/features/workflow-designer/WorkflowDesignerHeader.js'
 import { WorkflowNodeConfigFields } from '../src/components/features/workflow-designer/WorkflowNodeConfigFields.js'
 import { WorkflowTemplateDetail } from '../src/components/features/workflows/WorkflowTemplateDetail.js'
-import { extractWorkflowSaveError } from '../src/facades/workflows/save-error.js'
+import { extractWorkflowSaveError, retryableWorkflowSave } from '../src/facades/workflows/save-error.js'
 import { workflowKeys } from '../src/facades/workflows/keys.js'
 import { WorkflowCanvasStructureError } from '../src/lib/workflow-designer/graph-serialization.js'
 import {
@@ -102,11 +102,28 @@ test('WorkflowDesignerHeader renders saveError in a visible role="alert" notice 
   assert.match(errorHtml, /data-testid="workflow-designer-error"/)
   assert.match(errorHtml, /Transform step requires an expression\./)
   assert.match(errorHtml, /Create workflow/)
+  assert.doesNotMatch(errorHtml, />Retry</)
+
+  const retryHtml = renderHeader({
+    workflowTemplateId: 'wf-123', saveError: 'Connection lost', onRetrySave: () => undefined,
+  })
+  assert.match(retryHtml, />Retry</)
+  assert.doesNotMatch(retryHtml, /Saved workflow/)
 
   const savedHtml = renderHeader({ workflowTemplateId: 'wf-123' })
   assert.doesNotMatch(savedHtml, /data-testid="workflow-designer-error"/)
   assert.doesNotMatch(savedHtml, /Create workflow/)
   assert.match(savedHtml, /Saved workflow/)
+})
+
+test('workflow retry is for an uncertain transport result, not a rejected graph or stale version', () => {
+  for (const status of [0, 408, 429, 500, 503]) {
+    assert.equal(retryableWorkflowSave(new ApiClientError('Temporary', undefined, status)), true)
+  }
+  for (const status of [400, 401, 403, 404, 409, 422]) {
+    assert.equal(retryableWorkflowSave(new ApiClientError('Refused', undefined, status)), false)
+  }
+  assert.equal(retryableWorkflowSave(new TypeError('Failed to fetch')), true)
 })
 
 const sampleNode = (

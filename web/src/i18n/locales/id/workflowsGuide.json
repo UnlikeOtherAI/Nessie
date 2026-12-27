@@ -31,7 +31,7 @@
       "Tambahkan langkah pertama dari kotak di sebelah kiri kanvas, atau klik kanan kanvas. Di layar sentuh, tekan dan tahan. Untuk memulai dengan pemicu, pilih <strong>Pemicu</strong>, lalu pilih jenis pemicu.",
       "Tambahkan langkah berikutnya dengan <strong>+</strong> pada keluaran langkah sebelumnya. Langkah baru diletakkan setelahnya dan terhubung.",
       "Pilih sebuah langkah untuk membuka <strong>Pengaturan langkah</strong>. Beri <strong>Nama</strong> dan isi kolom sesuai jenisnya.",
-      "Pilih <strong>Buat alur kerja</strong>. Sejak itu alur kerja menyimpan sendiri setiap kali Anda mengubahnya. Saat Anda keluar dari editor, Nessie mengirim semua perubahan yang tertunda."
+      "Pilih <strong>Buat alur kerja</strong>. Sejak itu alur kerja menyimpan sendiri setiap kali Anda mengubahnya. Saat Anda keluar dari editor, Nessie mengirim semua perubahan yang tertunda. Jika koneksi terputus saat menyimpan, pilih Coba lagi untuk menyimpan tanpa menjalankan alur kerja."
     ],
     "items": [
       "<strong>Sambungan:</strong> seret dari keluaran sebuah langkah ke langkah berikutnya. Setiap langkah harus menjadi bagian dari satu rantai. Sebuah langkah memiliki satu sambungan keluar, kecuali pengklasifikasi, yang memiliki satu untuk setiap hasil. Cabang tidak boleh bertemu lagi dan rantai tidak boleh berputar.",

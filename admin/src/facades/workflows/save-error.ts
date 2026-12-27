@@ -3,6 +3,11 @@ import i18n from '../../i18n/i18n'
 import { WorkflowCanvasStructureError } from '../../lib/workflow-designer/graph-serialization'
 import { formErrorMessage } from '../forms/form-errors'
 
+/** Only a versioned update can be retried after an uncertain transport result. */
+export const retryableWorkflowSave = (error: unknown): boolean => error instanceof ApiClientError
+  ? error.status === 0 || error.status === 408 || error.status === 429 || error.status >= 500
+  : error instanceof TypeError || (error instanceof Error && error.name === 'TimeoutError')
+
 /**
  * Turn any workflow save error (structure error, server-side validation error,
  * or transport failure) into a concrete message for the designer alert banner.

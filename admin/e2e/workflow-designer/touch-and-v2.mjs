@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { checkEditor, checkInspector } from './visual-checks.mjs'
-import { checkWorkflowLoad } from './load-recovery.mjs'
+import { checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
 
 export async function exerciseTouchAndV2(browser, open, shoot) {
   // A tablet shows the canvas, the
@@ -41,6 +41,7 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
   const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } })
   phone.setDefaultNavigationTimeout(300_000)
   await checkWorkflowLoad(phone)
+  await checkWorkflowSaveRetry(phone)
   for (const scenario of ['saved', 'empty']) {
     const page = await phone.newPage()
     const errors = []

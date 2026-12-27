@@ -346,6 +346,7 @@ const SequentialDesigner = ({ template, templateId, onBack, onCreated }: Sequent
         isWorkflowTemplateLoading={graphIo.isWorkflowTemplateLoading}
         saveError={graphIo.saveError ?? testRun.error}
         saveMessage={graphIo.saveMessage}
+        onRetrySave={graphIo.retrySave}
         workflowTemplateId={graphIo.workflowTemplateId}
         hasWorkflowToSave={graphIo.hasWorkflowToSave}
         isSavingWorkflow={graphIo.isSavingWorkflow}

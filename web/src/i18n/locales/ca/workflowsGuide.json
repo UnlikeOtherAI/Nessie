@@ -31,7 +31,7 @@
       "Afegeix el primer pas des de les targetes de l’esquerra del llenç, o fes clic dret al llenç. En una pantalla tàctil, mantén premut. Per començar amb un disparador, tria <strong>Disparadors</strong> i després el tipus de disparador.",
       "Afegeix el següent pas amb el <strong>+</strong> de la sortida de l’anterior. El pas nou es col·loca després i es connecta.",
       "Selecciona un pas per obrir la <strong>Configuració del pas</strong>. Posa-li un <strong>Nom</strong> i omple els camps del seu tipus.",
-      "Tria <strong>Crea el flux de treball</strong>. A partir d’aquí, el flux de treball es desa sol a mesura que el canvies. Quan surts de l’editor, Nessie envia els canvis pendents."
+      "Tria <strong>Crea el flux de treball</strong>. A partir d’aquí, el flux de treball es desa sol a mesura que el canvies. Quan surts de l’editor, Nessie envia els canvis pendents. Si es perd la connexió en desar, torna-ho a provar per desar els canvis sense executar el flux de treball."
     ],
     "items": [
       "<strong>Connexions:</strong> arrossega des de la sortida d’un pas fins al següent. Cada pas ha de formar part d’una sola cadena. Un pas té una connexió de sortida, excepte un classificador, que en té una per a cada resultat. Les branques no es poden tornar a unir i la cadena no pot fer bucle.",
