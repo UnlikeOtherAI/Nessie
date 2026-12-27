@@ -691,7 +691,7 @@
     "sort": "Ordenar por",
     "name": "Nombre",
     "saveError": "No se pudo guardar este requisito. Inténtalo de nuevo.",
-    "loadError": "No se pudo abrir esta aplicación. Selecciona Conectar para volver a intentarlo."
+    "loadError": "No se pudo abrir esta aplicación."
   },
   "nativeTools": {
     "account": "Etiqueta de la cuenta (opcional)",

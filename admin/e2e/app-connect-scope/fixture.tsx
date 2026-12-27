@@ -257,7 +257,7 @@ function EditableAccounts() {
 }
 
 const calls: Array<{ body: unknown; path: string }> = []
-const mandatory = mandatoryFixture(connectorApp, params.get('role'))
+const mandatory = mandatoryFixture(connectorApp, params.get('role'), params.get('failAppRead') === '1')
 let secretSaved = false
 const policyCalls: string[] = []
 declare global {

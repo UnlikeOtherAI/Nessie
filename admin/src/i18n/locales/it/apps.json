@@ -691,7 +691,7 @@
     "sort": "Ordina per",
     "name": "Nome",
     "saveError": "Impossibile salvare il requisito. Riprova.",
-    "loadError": "Impossibile aprire l’app. Seleziona di nuovo Connetti."
+    "loadError": "Impossibile aprire l’app."
   },
   "nativeTools": {
     "account": "Etichetta account (facoltativa)",

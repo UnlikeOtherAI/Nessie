@@ -28,7 +28,7 @@ export async function verifyMandatoryApps(page, url) {
   await page.waitForFunction(() => window.__appConnectScopeFixture.calls.some(call =>
     call.body?.scopeType === 'organization' && call.body?.required === false))
   await page.getByRole('switch', { name: 'Mandatory for the whole organisation', checked: false }).waitFor()
-  await page.goto(fixture + 'mandatory')
+  await page.goto(fixture + 'mandatory&failAppRead=1')
   const dialog = page.getByRole('dialog', { name: 'Required actions' })
   const rows = dialog.getByRole('listitem')
   await dialog.waitFor()
@@ -37,7 +37,13 @@ export async function verifyMandatoryApps(page, url) {
   await dialog.getByRole('combobox', { name: 'Sort by' }).selectOption('name')
   assert.deepEqual(await titles(), ['Asana', 'Fermentea', 'Stripe'])
   await rows.filter({ hasText: 'Stripe' }).getByRole('button', { name: 'Connect' }).click()
+  const failed = page.getByRole('dialog')
+  await failed.getByRole('alert').filter({ hasText: /^Could not open this app\.$/ }).waitFor()
+  assert.equal(await failed.getByRole('button', { name: 'Connect', exact: true }).count(), 0)
+  await failed.getByRole('button', { name: 'Retry', exact: true }).click()
   await page.getByRole('heading', { name: 'Review connection to Stripe' }).waitFor()
+  assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls.some(
+    call => call.path.endsWith('/connect'))), false)
   await page.getByRole('dialog').getByText('Just you', { exact: true }).waitFor()
   assert.equal(await page.getByRole('button', { name: 'Choose who this app connection is for' }).count(), 0)
   await page.getByRole('button', { name: 'Close', exact: true }).click()

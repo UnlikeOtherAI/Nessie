@@ -27,7 +27,7 @@ const ResolveApp = ({ identifier, onClose, onConnected, personalOnly }: AppConne
         <div className="grid justify-items-start gap-4">
           <p role="alert">{appText('mandatory.loadError')}</p>
           <button className="admin-button admin-button-primary" type="button"
-            onClick={() => void query.refetch()}>{appText('app.connect')}</button>
+            onClick={() => void query.refetch()}>{appText('app.retry')}</button>
         </div>
       )}
     </Dialog>
