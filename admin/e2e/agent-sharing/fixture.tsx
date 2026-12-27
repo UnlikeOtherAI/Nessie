@@ -1,9 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AgentRecordSchema, type AgentVisibility } from '@nessie/schemas'
+import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { requestUrl } from '../support/request-url'
+import { installAgentFixtureFetch } from '../support/agent-fixture-fetch'
 
 import { AgentOwnershipState } from '../../src/components/features/agents/AgentOwnershipState'
-import type { AgentRecord } from '../../src/lib/api-client'
+import { useAgentDetail } from '../../src/facades/agents/hooks'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { AgentVisibilityPicker } from '../../src/components/features/agents/AgentVisibilityPicker'
 import { ApiClientProvider } from '../../src/providers/ApiClientProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
@@ -11,22 +14,15 @@ import '../../src/styles.css'
 
 const timestamp = '2026-09-08T10:00:00.000Z'
 const userId = '00000000-0000-4000-8000-000000000105'
-/**
- * `AgentOwnershipState` and `agent-edit-authority` read seven fields of an
- * agent: `agentKind`, `id`, `name`, `owner`, `ownerUserId`, `systemManaged`
- * and `visibility`. `AgentRecord` has thirty more this screen never touches,
- * so the stub carries what is read and says so with one cast at the seam
- * rather than inventing thirty fields of noise — the prop itself stays typed,
- * which is the drift this file is checked for.
- */
-const agent = {
-  agentKind: 'standard',
+const owner = { displayName: 'Taylor', userId, ownerState: 'active' as const }
+let agent = AgentRecordSchema.parse({
+  agentKind: 'shared',
   channelIds: ['00000000-0000-4000-8000-000000000106'],
   createdAt: timestamp,
   id: '00000000-0000-4000-8000-000000000101',
   lastActivityAt: timestamp,
   name: 'Morning Joke',
-  owner: { displayName: 'Taylor', userId },
+  owner,
   ownerUserId: userId,
   role: 'assistant',
   status: 'idle' as const,
@@ -34,7 +30,7 @@ const agent = {
   todosEnabled: false,
   updatedAt: timestamp,
   visibility: 'team' as const,
-} as unknown as AgentRecord
+})
 const me = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
   context: {
@@ -48,13 +44,38 @@ const me = {
 }
 
 window.localStorage.setItem('nessie.admin.token', 'agent-sharing-e2e')
-window.fetch = async (input, init) => {
-  const url = new URL(requestUrl(input), window.location.origin)
+window.localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'imported', token: 'agent-sharing-e2e' }))
+const transfers: (string | null)[] = []
+Object.assign(window, { __agentSharingTransfers: transfers })
+installAgentFixtureFetch(async (url, init) => {
   if (url.pathname === '/api/auth/me') return Response.json({ data: me })
-  if (url.pathname === `/api/v1/agents/${agent.id}` && init?.method === 'PUT') {
-    return Response.json({ data: { ...agent, owner: null, ownerUserId: null } })
+  if (url.pathname === `/api/v1/agents/${agent.id}`) {
+    if ((init?.method ?? 'GET') === 'GET') return Response.json({ data: agent })
+    if (init?.method === 'PUT' && typeof init.body === 'string') {
+      const change = JSON.parse(init.body)
+      const expected = agent.ownerUserId === userId ? null : userId
+      if (change.ownerUserId === expected && Object.keys(change).length === 1) {
+        transfers.push(expected)
+        agent = AgentRecordSchema.parse({ ...agent, ownerUserId: expected, owner: expected ? owner : null })
+        return Response.json({ data: agent })
+      }
+    }
   }
-  return Response.json({ data: [] })
+  return Response.json({ error: { code: 'NOT_IN_FIXTURE', message: 'Unexpected request' } }, { status: 404 })
+})
+
+const creating = new URLSearchParams(location.search).get('scenario') === 'create'
+
+const Sharing = () => {
+  const [visibility, setVisibility] = useState<AgentVisibility>('team')
+  const saved = useAgentDetail(creating ? undefined : agent.id)
+  if (!creating && !saved.data) return null
+  return <>
+    {saved.data ? <AgentOwnershipState agent={saved.data} /> : null}
+    <div className="mt-8 max-w-xl">
+      <AgentVisibilityPicker onChange={setVisibility} value={saved.data?.visibility ?? visibility} readOnly={!creating} />
+    </div>
+  </>
 }
 
 const Fixture = () => (
@@ -65,10 +86,7 @@ const Fixture = () => (
           <section className="max-w-3xl rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-6 shadow-sm">
             <p className="text-sm text-[color:var(--tx3)]">Agent</p>
             <h1 className="mt-1 text-2xl font-semibold">Morning Joke</h1>
-            <AgentOwnershipState agent={agent} />
-            <div className="mt-8 max-w-xl">
-              <AgentVisibilityPicker onChange={() => undefined} value="team" />
-            </div>
+            <Sharing />
           </section>
         </main>
       </ApiClientProvider>
@@ -76,6 +94,7 @@ const Fixture = () => (
   </QueryClientProvider>
 )
 
+await initializeLocalization()
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Agent-sharing fixture root is missing.')
 createRoot(root).render(<Fixture />)

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Agent sharing checks follow ownership changes",
+  "changes": [
+    "The preview loads translated labels and reads back the new owner after a transfer or claim. A separate draft checks both visibility choices before creation."
+  ]
+}
