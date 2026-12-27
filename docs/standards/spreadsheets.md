@@ -10,6 +10,7 @@ Design measurements: `decisions.md` in `docs/plans/2026-09-15-spreadsheets-ironc
 - Every surface calls `accessPageSpace(read|write)` (routes + live lane connect) or `accessSpaceForPageCreate` (create/import).
 - **Both halves required:** space grant AND every retained version readable (disclosure basis applies to live lane too).
 - **Shares (`KnowledgePageShare`):** `view` grants bootstrap, catch-up, range, find, export, presence; `edit` adds write, filters, save version, restore. Publish/move/delete/reshare call `requirePageOwnerWrite` (ignores shares). Folder shares apply via ancestor walk.
+- The web version notice stays visible and dismissible for viewers. Restore appears there and in History only when the workbook is editable, including after an engine migration finishes.
 - **First filter.** Editors select a block with a header and at least one data row. A single selected cell uses the sheet's used extent. The web picker reads `GET /layout` only when the sheet has no saved filter. Cancel discards the draft, OK saves it, and subsequent column changes keep that range. Viewers see the active criteria without editing controls.
 - **3 places must agree:** route auth, `bootstrapSpreadsheet` `viewer.canWrite`, delivery-time lane recheck `canReadSpaceForDocumentLane` (hard-delete revocation stops open lane within 1 window).
 - **Agents hold no shares:** `viewerHoldsPageShare` rejects non-person actors (`sheet_*` = space rules only). MCP `nessie_sheet_*` resolves as approving person (inherits shares).

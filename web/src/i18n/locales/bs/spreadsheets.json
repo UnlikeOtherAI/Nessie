@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Sačuvaj verziju</strong> čuva imenovanu verziju na koju se možete vratiti.",
-        "Nessie takođe sam pravi verziju prije svega što je razorno, kao što je brisanje redova, nakon nekoliko tihih minuta, i svakih 200 izmjena. Traka imenuje šta se desilo i ko je to uradio, s <strong>Vrati</strong> pored nje.",
+        "Nessie takođe sam pravi verziju prije svega što je razorno, kao što je brisanje redova, nakon nekoliko tihih minuta, i svakih 200 izmjena. Obavijest pokazuje šta je promijenjeno i ko je napravio promjenu. Dugme <strong>Vrati</strong> vidite samo ako možete uređivati tabelu.",
         "<strong>Historija</strong> navodi verzije. Preuzmite bilo koju kao .xlsx, ili vratite jednu; trenutno stanje se prvo čuva kao verzija, pa vraćanje nikad ništa ne gubi."
       ]
     },

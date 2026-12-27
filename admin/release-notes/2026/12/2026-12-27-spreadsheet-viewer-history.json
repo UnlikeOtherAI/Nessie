@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Spreadsheet version notices respect view-only access",
+  "changes": [
+    "You can read and dismiss a saved version notice in a read-only spreadsheet. Restore appears only when you can edit the spreadsheet."
+  ]
+}

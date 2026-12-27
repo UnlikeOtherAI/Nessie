@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Salvesta versioon</strong> salvestab nimega versiooni, mille juurde saad tagasi pöörduda.",
-        "Nessie võtab versiooni ka ise enne mis tahes hävitavat toimingut, näiteks ridade kustutamist, pärast mõnda vaikset minutit ja iga 200 muudatuse järel. Riba nimetab, mis juhtus ja kes seda tegi, ning selle kõrval on <strong>Taasta</strong>.",
+        "Nessie võtab versiooni ka ise enne mis tahes hävitavat toimingut, näiteks ridade kustutamist, pärast mõnda vaikset minutit ja iga 200 muudatuse järel. Teade näitab, mis muutus ja kes muudatuse tegi. Nupp <strong>Taasta</strong> kuvatakse ainult siis, kui saad arvutustabelit muuta.",
         "<strong>Ajalugu</strong> loetleb versioonid. Laadi mõni neist alla .xlsx-na või taasta üks; praegune seis salvestatakse enne versioonina, nii et taastamine ei kaota midagi."
       ]
     },

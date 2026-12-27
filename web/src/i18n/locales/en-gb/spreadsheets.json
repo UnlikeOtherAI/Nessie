@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Save version</strong> saves a named version you can come back to.",
-        "Nessie also takes a version by itself before anything destructive, such as deleting rows, after a few quiet minutes, and every 200 edits. A banner names what happened and who did it, with <strong>Restore</strong> beside it.",
+        "Nessie automatically saves a version before actions such as deleting rows, after a few minutes of inactivity and every 200 edits. A notice shows what changed and who made the change. You’ll only see <strong>Restore</strong> if you can edit the spreadsheet.",
         "<strong>History</strong> lists the versions. Download any of them as .xlsx, or restore one; the current state is saved as a version first, so restoring never loses anything."
       ]
     },

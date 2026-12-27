@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Lagre versjon</strong> lagrer en navngitt versjon du kan gå tilbake til.",
-        "Nessie tar også en versjon av seg selv før noe destruktivt, for eksempel sletting av rader, etter noen få stille minutter, og hver 200. redigering. En banner sier hva som skjedde og hvem som gjorde det, med <strong>Gjenopprett</strong> ved siden av.",
+        "Nessie tar også en versjon av seg selv før noe destruktivt, for eksempel sletting av rader, etter noen få stille minutter, og hver 200. redigering. Et varsel viser hva som ble endret, og hvem som gjorde det. Du ser bare knappen <strong>Gjenopprett</strong> hvis du kan redigere regnearket.",
         "<strong>Historikk</strong> lister versjonene. Last ned en av dem som .xlsx, eller gjenopprett en; den nåværende tilstanden lagres først som en versjon, så gjenoppretting aldri mister noe."
       ]
     },

@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Ruaj versionin</strong> ruan një version me emër ku mund të ktheheni.",
-        "Nessie merr vetë një version përpara çdo veprimi shkatërrues, si fshirja e rreshtave, pas disa minutash të qeta, dhe çdo 200 redaktime. Një banderolë thotë çfarë ndodhi dhe kush e bëri, me <strong>Rikthe</strong> pranë saj.",
+        "Nessie merr vetë një version përpara çdo veprimi shkatërrues, si fshirja e rreshtave, pas disa minutash të qeta, dhe çdo 200 redaktime. Njoftimi tregon çfarë ndryshoi dhe kush e bëri ndryshimin. Butoni <strong>Rikthe</strong> shfaqet vetëm nëse mund ta redaktoni fletën e llogaritjes.",
         "<strong>Historiku</strong> liston versionet. Shkarkoni cilindo si .xlsx, ose rikthejeni një; gjendja aktuale ruhet fillimisht si version, kështu që rikthimi nuk humbet kurrë asgjë."
       ]
     },

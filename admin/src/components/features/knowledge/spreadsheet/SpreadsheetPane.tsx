@@ -75,6 +75,7 @@ export const SpreadsheetPane = ({
   const { token } = useAuthSession()
   const viewport = useViewport()
   const phone = !viewport.atLeast.sm
+  const canEdit = canWrite && !engineMigrating
 
   const bootstrapQuery = useSpreadsheetBootstrap(page.id)
   const bootstrap = bootstrapQuery.data
@@ -117,7 +118,7 @@ export const SpreadsheetPane = ({
   const sheetName = sheets.find((entry) => entry.index === sheet)?.name ?? t('defaultSheetName')
   const model: Model | null = session?.model ?? null
   const filters = useSpreadsheetFilters({
-    canWrite: canWrite && !engineMigrating,
+    canWrite: canEdit,
     model, onError: onActionError, pageId: page.id, revision, selection, sheet,
   })
 
@@ -235,7 +236,7 @@ export const SpreadsheetPane = ({
   // The same floating controls as documents, in both inline and fullscreen views.
   const actionBar = (
     <SpreadsheetActionBar
-      canWrite={canWrite && !engineMigrating}
+      canWrite={canEdit}
       filterButtonRef={filters.toolbar}
       filterOpen={filters.open}
       findButtonRef={findAnchor}
@@ -291,13 +292,13 @@ export const SpreadsheetPane = ({
         <SpreadsheetVersionSavedNoticeBar
           notice={notice}
           onDismiss={() => setDismissedNotice(notice.versionId)}
-          onRestore={(versionId) => {
+          onRestore={canEdit ? (versionId) => {
             restoreVersion.mutate(
               { pageId: page.id, versionId },
               { onError: onActionError(t('restore')) },
             )
             setDismissedNotice(notice.versionId)
-          }}
+          } : undefined}
           pending={busy}
         />
       ) : null}
@@ -321,7 +322,7 @@ export const SpreadsheetPane = ({
         >
           <WorkbookHost
             bootstrap={bootstrap}
-            canEdit={canWrite && !engineMigrating}
+            canEdit={canEdit}
             onFlush={handleFlush}
             onPresence={handlePresence}
             onSession={handleSession}
@@ -401,7 +402,7 @@ export const SpreadsheetPane = ({
           </div>
           <div className="h-[calc(100%-2.75rem)]">
             <SpreadsheetHistoryPanel
-              canRestore={canWrite && !engineMigrating}
+              canRestore={canEdit}
               onDownload={(versionId) =>
                 download(
                   spreadsheetExportPath(page.id, 'xlsx', { versionId }),
@@ -423,7 +424,7 @@ export const SpreadsheetPane = ({
 
       <FindReplacePopover
         anchorRef={findAnchor}
-        canWrite={canWrite && !engineMigrating}
+        canWrite={canEdit}
         model={model}
         onClose={() => setOpen(null)}
         onReplace={(input) => {

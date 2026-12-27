@@ -85,7 +85,7 @@
       ],
       "items": [
         "<strong>Spremi verziju</strong> sprema imenovanu verziju na koju se možete vratiti.",
-        "Nessie također sam bilježi verziju prije bilo čega razornog, primjerice brisanja redaka, nakon nekoliko mirnih minuta i svakih 200 izmjena. Traka navodi što se dogodilo i tko je to učinio, uz <strong>Vrati</strong> pokraj nje.",
+        "Nessie također sam bilježi verziju prije bilo čega razornog, primjerice brisanja redaka, nakon nekoliko mirnih minuta i svakih 200 izmjena. Obavijest pokazuje što se promijenilo i tko je unio promjenu. Gumb <strong>Vrati</strong> vidite samo ako možete uređivati proračunsku tablicu.",
         "<strong>Povijest</strong> popisuje verzije. Bilo koju možete preuzeti kao .xlsx ili je vratiti; trenutačno stanje se prvo sprema kao verzija, pa vraćanje ništa ne gubi."
       ]
     },

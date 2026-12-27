@@ -91,7 +91,7 @@ export const SpreadsheetActionBar = ({
       icon: 'history',
       id: 'history',
       label: t('history'),
-      title: t('versionsAndRestore'),
+      title: canWrite ? t('versionsAndRestore') : t('versionHistory'),
     },
     { icon: 'download', id: 'export', label: t('export'), title: t('downloadAsXlsxOrCsv') },
     ...(showFormatToggle
