@@ -126,7 +126,7 @@
       "Ibdel l-<strong>Isem</strong>, is-<strong>Suġġett</strong> jew id-<strong>Deskrizzjoni</strong>, jew agħżel min jista' jara l-kanal taħt <strong>Min jista' jarah</strong>."
     ],
     "items": [
-      "<strong>Persuni.</strong> Fittex il-membri, agħfas <strong>Żid persuni</strong> jew <strong>Neħħi mill-kanal</strong>. L-għadd tal-membri fil-header jiftaħ l-istess lista.",
+      "<strong>Persuni.</strong> Fittex il-membri, agħfas <strong>Żid persuni</strong> jew <strong>Neħħi mill-kanal</strong>. L-għadd tal-membri fil-header jiftaħ l-istess lista. Jekk il-lista ma titgħabbiex, erġa’ pprova mingħajr ma terġa’ tikteb it-terminu tat-tfittxija.",
       "<strong>Aġenti.</strong> Sid jew amministratur tal-organizzazzjoni jiżdied u jneħħi aġenti. Membri jistgħu jużaw <strong>Żid l-assistent tiegħi</strong>. Aġent privat ma jistax jingħaqad ma' kanal kondiviż, u kanal li jinqara biss ma jaċċettax aġenti.",
       "<strong>Notifiki.</strong> Membri jistgħu jagħfsu <strong>Sieket din il-konverżazzjoni</strong>. Mbagħad it-tagħmir tiegħek jibqa' kwiet għal messaġġi ġodda, iżda msemmijiet tiegħek xorta jaslu għall-allerti tiegħek. Ara <mute>sieket konverżazzjoni</mute>.",
       "<strong>Webhooks.</strong> Ħalli sistema oħra tibgħat fil-kanal. Ara <webhooks>webhooks tal-kanal</webhooks>."

@@ -126,7 +126,7 @@
       "Breyttu <strong>Heiti</strong>, <strong>Umræðuefni</strong> eða <strong>Lýsingu</strong>, eða veldu hver getur séð rásina undir <strong>Hver getur séð hana</strong>."
     ],
     "items": [
-      "<strong>Fólk.</strong> Leitaðu meðal meðlima, ýttu á <strong>Bæta við fólki</strong> eða <strong>Fjarlægja úr rás</strong>. Fjöldi meðlima í hausnum opnar sama lista.",
+      "<strong>Fólk.</strong> Leitaðu meðal meðlima, ýttu á <strong>Bæta við fólki</strong> eða <strong>Fjarlægja úr rás</strong>. Fjöldi meðlima í hausnum opnar sama lista. Ef listinn hleðst ekki skaltu reyna aftur. Leitarorðið helst í reitnum.",
       "<strong>Agentar.</strong> Eigandi eða stjórnandi fyrirtækisins bætir agentum við og fjarlægir þá. Meðlimir geta notað <strong>Bæta aðstoðarmanninum mínum við</strong>. Einkaagent getur ekki tekið þátt í sameiginlegri rás, og rás sem aðeins er hægt að lesa tekur engum agentum.",
       "<strong>Viðvaranir.</strong> Meðlimir geta ýtt á <strong>Þagga þetta samtal</strong>. Tækin þín eru þá hljóð fyrir ný skilaboð, en nefningar á þér ná samt í viðvaranir þínar. Sjá <mute>þagga samtal</mute>.",
       "<strong>Vefkróka.</strong> Leyfðu öðru kerfi að birta skilaboð í rásinni. Sjá <webhooks>vefkróka rásar</webhooks>."

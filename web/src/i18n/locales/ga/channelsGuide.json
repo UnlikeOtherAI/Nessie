@@ -126,7 +126,7 @@
       "Athraigh an <strong>Ainm</strong>, an <strong>Ábhar</strong> nó an <strong>Cur síos</strong>, nó roghnaigh cé is féidir leis an gcainéal a fheiceáil faoi <strong>Cé is féidir leis é a fheiceáil</strong>."
     ],
     "items": [
-      "<strong>Daoine.</strong> Cuardaigh na baill, brúigh <strong>Cuir daoine leis</strong> nó <strong>Bain as an gcainéal</strong>. Osclaíonn líon na mball sa cheanntásc an liosta céanna.",
+      "<strong>Daoine.</strong> Cuardaigh na baill, brúigh <strong>Cuir daoine leis</strong> nó <strong>Bain as an gcainéal</strong>. Osclaíonn líon na mball sa cheanntásc an liosta céanna. Mura lódálann an liosta, bain triail eile as gan do chuardach a chlóscríobh arís.",
       "<strong>Gníomhairí.</strong> Cuireann agus baineann úinéir nó riarthóir na heagraíochta gníomhairí leis. Is féidir le baill <strong>Cuir mo chúntóir leis</strong> a úsáid. Ní féidir le gníomhaire príobháideach dul isteach i gcainéal roinnte, agus ní ghlacann cainéal léite amháin aon ghníomhaire.",
       "<strong>Fógraí.</strong> Is féidir le baill brú ar <strong>Balbhaigh an comhrá seo</strong>. Fanann do ghléasanna ciúin ansin do theachtaireachtaí nua, agus sroicheann luaíochtaí duit d’fholáireamh fós. Féach <mute>balbhaigh comhrá</mute>.",
       "<strong>Crúcaí gréasáin.</strong> Lig do chóras eile postáil isteach sa chainéal. Féach <webhooks>crúcaí gréasáin cainéil</webhooks>."

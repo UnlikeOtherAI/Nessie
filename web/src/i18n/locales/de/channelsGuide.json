@@ -126,7 +126,7 @@
       "Ändern Sie den <strong>Namen</strong>, das <strong>Thema</strong> oder die <strong>Beschreibung</strong> oder wählen Sie unter <strong>Wer kann es sehen</strong>, wer den Kanal sehen kann."
     ],
     "items": [
-      "<strong>Personen.</strong> Suchen Sie nach Mitgliedern, drücken Sie <strong>Personen hinzufügen</strong> oder <strong>Aus Kanal entfernen</strong>. Die Mitgliederzahl im Kopfbereich öffnet dieselbe Liste.",
+      "<strong>Personen.</strong> Suchen Sie nach Mitgliedern, drücken Sie <strong>Personen hinzufügen</strong> oder <strong>Aus Kanal entfernen</strong>. Die Mitgliederzahl im Kopfbereich öffnet dieselbe Liste. Wenn die Liste nicht geladen wird, versuchen Sie es erneut. Ihr Suchbegriff bleibt erhalten.",
       "<strong>Agenten.</strong> Ein Inhaber oder Administrator der Organisation fügt Agenten hinzu und entfernt sie. Mitglieder können <strong>Meinen Assistenten hinzufügen</strong> verwenden. Ein privater Agent kann keinem gemeinsamen Kanal beitreten, und ein schreibgeschützter Kanal nimmt keine Agenten auf.",
       "<strong>Benachrichtigungen.</strong> Mitglieder können <strong>Diese Unterhaltung stummschalten</strong> drücken. Ihre Geräte bleiben dann bei neuen Nachrichten still, und Erwähnungen von Ihnen erreichen trotzdem Ihre Benachrichtigungen. Siehe <mute>eine Unterhaltung stummschalten</mute>.",
       "<strong>Webhooks.</strong> Lassen Sie ein anderes System in den Kanal schreiben. Siehe <webhooks>Kanal-Webhooks</webhooks>."

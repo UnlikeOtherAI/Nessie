@@ -126,7 +126,7 @@
       "Pakeiskite <strong>Pavadinimą</strong>, <strong>Temą</strong> ar <strong>Aprašymą</strong>, arba skiltyje <strong>Kas gali matyti</strong> pasirinkite, kas gali matyti kanalą."
     ],
     "items": [
-      "<strong>Žmonės.</strong> Ieškokite narių, paspauskite <strong>Pridėti žmonių</strong> arba <strong>Pašalinti iš kanalo</strong>. Narių skaičius antraštėje atveria tą patį sąrašą.",
+      "<strong>Žmonės.</strong> Ieškokite narių, paspauskite <strong>Pridėti žmonių</strong> arba <strong>Pašalinti iš kanalo</strong>. Narių skaičius antraštėje atveria tą patį sąrašą. Jei sąrašas neįkeliamas, bandykite dar kartą. Paieškos žodžio iš naujo įvesti nereikės.",
       "<strong>Agentai.</strong> Agentus prideda ir pašalina organizacijos savininkas ar administratorius. Nariai gali naudoti <strong>Pridėti mano asistentą</strong>. Privatus agentas negali prisijungti prie bendro kanalo, o kanale, kuriame galima tik skaityti, agentų nėra.",
       "<strong>Pranešimai.</strong> Nariai gali paspausti <strong>Nutildyti šį pokalbį</strong>. Tada jūsų įrenginiai nebepraneša apie naujas žinutes, bet paminėjimai jūsų pranešimuose vis tiek pasirodo. Žr. <mute>nutildyti pokalbį</mute>.",
       "<strong>Webhook.</strong> Leidžia kitai sistemai rašyti į kanalą. Žr. <webhooks>kanalo webhook</webhooks>."

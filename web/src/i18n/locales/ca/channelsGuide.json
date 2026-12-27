@@ -126,7 +126,7 @@
       "Canvia el <strong>Nom</strong>, el <strong>Tema</strong> o la <strong>Descripció</strong>, o tria qui pot veure el canal a <strong>Qui pot veure’l</strong>."
     ],
     "items": [
-      "<strong>Persones.</strong> Cerca els membres, prem <strong>Afegeix persones</strong> o <strong>Elimina del canal</strong>. El recompte de membres a la capçalera obre la mateixa llista.",
+      "<strong>Persones.</strong> Cerca els membres, prem <strong>Afegeix persones</strong> o <strong>Elimina del canal</strong>. El recompte de membres a la capçalera obre la mateixa llista. Si la llista no es carrega, torna-ho a provar sense tornar a escriure la cerca.",
       "<strong>Agents.</strong> Un propietari o administrador de l’organització afegeix i elimina agents. Els membres poden fer servir <strong>Afegeix el meu assistent</strong>. Un agent privat no pot unir-se a un canal compartit, i un canal de només lectura no admet agents.",
       "<strong>Notificacions.</strong> Els membres poden prémer <strong>Silencia aquesta conversa</strong>. Els teus dispositius es mantenen en silenci per als missatges nous, però les mencions de tu encara arriben a les teves alertes. Consulta <mute>silenciar una conversa</mute>.",
       "<strong>Webhooks.</strong> Permet que un altre sistema publiqui al canal. Consulta <webhooks>webhooks del canal</webhooks>."

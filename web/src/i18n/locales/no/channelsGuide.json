@@ -126,7 +126,7 @@
       "Endre <strong>Navn</strong>, <strong>Emne</strong> eller <strong>Beskrivelse</strong>, eller velg hvem som kan se kanalen under <strong>Hvem kan se den</strong>."
     ],
     "items": [
-      "<strong>Personer.</strong> Søk blant medlemmene, og trykk på <strong>Legg til personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet medlemmer i toppen åpner den samme listen.",
+      "<strong>Personer.</strong> Søk blant medlemmene, og trykk på <strong>Legg til personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet medlemmer i toppen åpner den samme listen. Hvis listen ikke lastes inn, kan du prøve igjen uten å skrive inn søket på nytt.",
       "<strong>Agenter.</strong> En eier eller administrator i organisasjonen legger til og fjerner agenter. Medlemmer kan bruke <strong>Legg til assistenten min</strong>. En privat agent kan ikke bli med i en delt kanal, og en kanal som bare kan leses, tar ikke imot agenter.",
       "<strong>Varsler.</strong> Medlemmer kan trykke på <strong>Demp denne samtalen</strong>. Enhetene dine blir da stille for nye meldinger, men omtaler av deg når likevel frem til varslene dine. Se <mute>demp en samtale</mute>.",
       "<strong>Webhooks.</strong> La et annet system legge inn meldinger i kanalen. Se <webhooks>webhooks for kanaler</webhooks>."

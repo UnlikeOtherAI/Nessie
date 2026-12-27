@@ -126,7 +126,7 @@
       "更改<strong>名称</strong>、<strong>主题</strong>或<strong>描述</strong>，或在<strong>谁可以看到它</strong>下选择可以看到该频道的人。"
     ],
     "items": [
-      "<strong>人员。</strong>搜索成员，点按<strong>添加人员</strong>或<strong>从频道中移除</strong>。顶部的成员数量会打开同一份列表。",
+      "<strong>人员。</strong>搜索成员，点按<strong>添加人员</strong>或<strong>从频道中移除</strong>。顶部的成员数量会打开同一份列表。如果列表无法加载，可直接重试，无需重新输入搜索词。",
       "<strong>智能体。</strong>组织所有者或管理员可以添加和移除智能体。成员可以使用<strong>添加我的助理</strong>。私人智能体无法加入共享频道，只读频道不接受任何智能体。",
       "<strong>通知。</strong>成员可以点按<strong>静音此对话</strong>。此后，你的设备不会因新消息而提示，但提及你的内容仍会发送到你的提醒中。请参见<mute>静音对话</mute>。",
       "<strong>Webhook。</strong>允许其他系统向频道发送消息。请参见<webhooks>频道 Webhook</webhooks>。"

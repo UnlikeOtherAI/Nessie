@@ -126,7 +126,7 @@
       "Zmień <strong>Nazwę</strong>, <strong>Topic</strong> albo <strong>Opis</strong> albo wybierz, kto widzi kanał, w sekcji <strong>Who can see it</strong>."
     ],
     "items": [
-      "<strong>Osoby.</strong> Szukaj wśród członków, naciśnij <strong>Dodaj osoby</strong> albo <strong>Usuń z kanału</strong>. Liczba członków w nagłówku otwiera tę samą listę.",
+      "<strong>Osoby.</strong> Szukaj wśród członków, naciśnij <strong>Dodaj osoby</strong> albo <strong>Usuń z kanału</strong>. Liczba członków w nagłówku otwiera tę samą listę. Jeśli lista się nie wczyta, spróbuj ponownie. Wyszukiwana fraza pozostanie w polu.",
       "<strong>Agenci.</strong> Właściciel albo administrator organizacji dodaje i usuwa agentów. Członkowie mogą użyć <strong>Dodaj mojego asystenta</strong>. Prywatny agent nie może dołączyć do wspólnego kanału, a kanał tylko do odczytu nie przyjmuje agentów.",
       "<strong>Powiadomienia.</strong> Członkowie mogą nacisnąć <strong>Wycisz tę rozmowę</strong>. Twoje urządzenia wtedy milczą przy nowych wiadomościach, a wzmianki o tobie nadal trafiają do alertów. Zobacz <mute>wyciszanie rozmowy</mute>.",
       "<strong>Webhooki.</strong> Pozwól innemu systemowi publikować w kanale. Zobacz <webhooks>webhooki kanału</webhooks>."

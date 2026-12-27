@@ -1,3 +1,4 @@
+import type { useUsers } from '../../../../facades/users/hooks'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -31,7 +32,7 @@ type ConversationDetailsProps = {
   agentTools: readonly ChatTool[]
   /** Every agent that may be placed in a channel, global ones included. */
   agents: AgentRecord[]
-  allUsers: UserRecord[]
+  usersQuery: ReturnType<typeof useUsers>
   boundAgents: AgentRecord[]
   channel: ChannelRecord
   channelUsers: UserRecord[]
@@ -65,7 +66,7 @@ type ConversationDetailsProps = {
 export const ConversationDetails = ({
   agentTools,
   agents,
-  allUsers,
+  usersQuery,
   boundAgents,
   channel,
   channelUsers,
@@ -98,13 +99,21 @@ export const ConversationDetails = ({
       : undefined
 
   const body = adding ? (
-    <DetailsAddPeople allUsers={allUsers} channel={channel} channelUsers={channelUsers} currentUserId={currentUserId} />
+    <DetailsAddPeople
+      channel={channel}
+      channelUsers={channelUsers}
+      currentUserId={currentUserId}
+      key={channel.id}
+      usersQuery={usersQuery}
+    />
   ) : section === 'people' ? (
     <DetailsPeople
       assistantPresences={!isRoom(channel) && boundAgents.length === 1 ? personalAssistantPresences : undefined}
       channel={channel}
       channelUsers={channelUsers}
       currentUserId={currentUserId}
+      key={channel.id}
+      usersQuery={usersQuery}
     />
   ) : section === 'agents' ? (
     <DetailsAgents

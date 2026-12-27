@@ -126,7 +126,7 @@
       "Promijenite <strong>Naziv</strong>, <strong>Temu</strong> ili <strong>Opis</strong>, ili izaberite ko može vidjeti kanal pod <strong>Ko ga može vidjeti</strong>."
     ],
     "items": [
-      "<strong>Ljudi.</strong> Pretražite članove, pritisnite <strong>Dodaj osobe</strong> ili <strong>Ukloni iz kanala</strong>. Broj članova u zaglavlju otvara istu listu.",
+      "<strong>Ljudi.</strong> Pretražite članove, pritisnite <strong>Dodaj osobe</strong> ili <strong>Ukloni iz kanala</strong>. Broj članova u zaglavlju otvara istu listu. Ako se lista ne učita, pokušajte ponovo bez ponovnog unosa pojma za pretragu.",
       "<strong>Agenti.</strong> Vlasnik ili administrator organizacije dodaje i uklanja agente. Članovi mogu koristiti <strong>Dodaj mog asistenta</strong>. Privatni agent ne može ući u dijeljeni kanal, a kanal samo za čitanje ne prima agente.",
       "<strong>Obavještenja.</strong> Članovi mogu pritisnuti <strong>Utišaj ovaj razgovor</strong>. Vaši uređaji tada ostaju tihi za nove poruke, a spominjanja vas i dalje stižu do vaših upozorenja. Pogledajte <mute>utišavanje razgovora</mute>.",
       "<strong>Webhookovi.</strong> Dozvolite drugom sistemu da objavljuje u kanalu. Pogledajte <webhooks>webhookove kanala</webhooks>."

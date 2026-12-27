@@ -126,7 +126,7 @@
       "Muuta <strong>Nimi</strong>, <strong>Aihe</strong> tai <strong>Kuvaus</strong>, tai valitse kohdassa <strong>Kuka voi nähdä sen</strong>, kuka voi nähdä kanavan."
     ],
     "items": [
-      "<strong>Ihmiset.</strong> Hae jäseniä, paina <strong>Lisää henkilöitä</strong> tai <strong>Poista kanavasta</strong>. Yläpalkin jäsenmäärä avaa saman luettelon.",
+      "<strong>Ihmiset.</strong> Hae jäseniä, paina <strong>Lisää henkilöitä</strong> tai <strong>Poista kanavasta</strong>. Yläpalkin jäsenmäärä avaa saman luettelon. Jos luettelo ei lataudu, yritä uudelleen. Hakusanasi säilyy.",
       "<strong>Agentit.</strong> Organisaation omistaja tai ylläpitäjä lisää ja poistaa agentteja. Jäsenet voivat käyttää kohtaa <strong>Lisää avustajani</strong>. Yksityinen agentti ei voi liittyä jaettuun kanavaan, eikä vain luku -kanavaan voi lisätä agentteja.",
       "<strong>Ilmoitukset.</strong> Jäsenet voivat painaa <strong>Mykistä tämä keskustelu</strong>. Laitteesi pysyvät sen jälkeen hiljaa uusille viesteille, ja maininnat sinusta tulevat silti hälytyksiisi. Katso <mute>mykistä keskustelu</mute>.",
       "<strong>Webhookit.</strong> Anna toisen järjestelmän lähettää viestejä kanavaan. Katso <webhooks>kanavan webhookit</webhooks>."

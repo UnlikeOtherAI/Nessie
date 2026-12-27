@@ -126,7 +126,7 @@
       "Mainiet <strong>Nosaukumu</strong>, <strong>Tēmu</strong> vai <strong>Aprakstu</strong> vai sadaļā <strong>Who can see it</strong> izvēlieties, kas var redzēt kanālu."
     ],
     "items": [
-      "<strong>Cilvēki.</strong> Meklējiet dalībniekus, nospiediet <strong>Pievienot cilvēkus</strong> vai <strong>Remove from channel</strong>. Dalībnieku skaits galvenē atver to pašu sarakstu.",
+      "<strong>Cilvēki.</strong> Meklējiet dalībniekus, nospiediet <strong>Pievienot cilvēkus</strong> vai <strong>Remove from channel</strong>. Dalībnieku skaits galvenē atver to pašu sarakstu. Ja saraksts netiek ielādēts, mēģiniet vēlreiz. Meklētais vārds paliks laukā.",
       "<strong>Aģenti.</strong> Organizācijas īpašnieks vai administrators pievieno un noņem aģentus. Dalībnieki var izmantot <strong>Add my assistant</strong>. Privātais aģents nevar pievienoties koplietotam kanālam, un kanāls tikai lasīšanai aģentus nepieņem.",
       "<strong>Notifications.</strong> Dalībnieki var nospiest <strong>Mute this conversation</strong>. Tad jūsu ierīces paliek klusas jaunām ziņām, bet pieminējumi par jums joprojām sasniedz jūsu brīdinājumus. Skatiet <mute>izslēgt sarunas skaņu</mute>.",
       "<strong>Webhook.</strong> Ļauj citai sistēmai ierakstīt kanālā. Skatiet <webhooks>kanāla webhook</webhooks>."

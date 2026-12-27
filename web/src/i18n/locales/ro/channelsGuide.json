@@ -126,7 +126,7 @@
       "Schimbați <strong>Nume</strong>, <strong>Subiect</strong> sau <strong>Descriere</strong> ori alegeți cine vede canalul la <strong>Cine îl poate vedea</strong>."
     ],
     "items": [
-      "<strong>Persoane.</strong> Căutați membrii, apăsați <strong>Adăugați persoane</strong> sau <strong>Eliminați din canal</strong>. Numărul de membri din antet deschide aceeași listă.",
+      "<strong>Persoane.</strong> Căutați membrii, apăsați <strong>Adăugați persoane</strong> sau <strong>Eliminați din canal</strong>. Numărul de membri din antet deschide aceeași listă. Dacă lista nu se încarcă, încercați din nou. Nu trebuie să reintroduceți termenul de căutare.",
       "<strong>Agenți.</strong> Un proprietar sau administrator al organizației adaugă și elimină agenți. Membrii pot folosi <strong>Adăugați asistentul meu</strong>. Un agent privat nu poate intra într-un canal partajat, iar un canal doar pentru citire nu primește agenți.",
       "<strong>Notificări.</strong> Membrii pot apăsa <strong>Suprimați această conversație</strong>. Dispozitivele dvs. rămân apoi tăcute pentru mesajele noi, dar mențiunile la adresa dvs. ajung în continuare la alertele dvs. Vedeți <mute>suprimarea unei conversații</mute>.",
       "<strong>Webhookuri.</strong> Lăsați un alt sistem să posteze în canal. Vedeți <webhooks>webhookurile canalului</webhooks>."

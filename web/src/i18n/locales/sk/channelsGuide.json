@@ -126,7 +126,7 @@
       "Zmeňte <strong>Názov</strong>, <strong>Tému</strong> alebo <strong>Popis</strong>, alebo v časti <strong>Kto ho môže vidieť</strong> vyberte, kto kanál uvidí."
     ],
     "items": [
-      "<strong>Ľudia.</strong> Vyhľadajte členov, stlačte <strong>Pridať ľudí</strong> alebo <strong>Odstrániť z kanála</strong>. Počet členov v hlavičke otvorí rovnaký zoznam.",
+      "<strong>Ľudia.</strong> Vyhľadajte členov, stlačte <strong>Pridať ľudí</strong> alebo <strong>Odstrániť z kanála</strong>. Počet členov v hlavičke otvorí rovnaký zoznam. Ak sa zoznam nenačíta, skúste to znova. Hľadaný výraz zostane v poli.",
       "<strong>Agenti.</strong> Vlastník alebo správca organizácie pridáva a odstraňuje agentov. Členovia môžu použiť <strong>Pridať môjho asistenta</strong>. Súkromný agent sa nemôže pripojiť k zdieľanému kanálu a kanál len na čítanie nepríjma agentov.",
       "<strong>Upozornenia.</strong> Členovia môžu stlačiť <strong>Stlmiť túto konverzáciu</strong>. Vaše zariadenia potom zostanú pri nových správach ticho, ale spomenutia vás stále dosiahnu k vašim upozorneniam. Pozri <mute>stlmenie konverzácie</mute>.",
       "<strong>Webhooky.</strong> Nechajte iný systém písať do kanála. Pozri <webhooks>webhooky kanála</webhooks>."

@@ -340,6 +340,11 @@ They run locally on request, never in GitHub Actions; the rules are in
   that flag for a manual preview build, and list it in `@nessie/admin#build`
   `env` in `turbo.json`. Verify with `NAV_E2E_ADMIN_MODE=preview` against
   that build. The executor flags are in [their browser guide](../testing/executor-attention.md).
+- **Channel People recovery.** The channel-decisions fixture accepts `?people=directory`
+  (People) and `?people=project` (Add people). Each first read fails. Search, retry
+  and check that the search stays, the guest only appears after project membership
+  loads and inactive people stay out of Add people. Also hold the channel roster
+  read on native devices. The picker must wait for membership before offering anyone.
 - **Channel agent-control coverage:** run
   `pnpm --filter @nessie/admin test:e2e:channel-agent-controls`. A pure fixture
   suite — it drives the real Details › People and Details › Agents over each
