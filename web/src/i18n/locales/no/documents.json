@@ -87,6 +87,7 @@
       "title": "Endre hvem som er i et område",
       "text": [
         "Åpne området og trykk på <strong>Deling &amp; innstillinger</strong> (glidebryterknappen i verktøylinjen), eller velg <strong>Deling &amp; innstillinger…</strong> fra menyen. Der endrer du navn, beskrivelse og synlighet, legger til eller fjerner <strong>Personer med tilgang</strong> og <strong>Agenter med tilgang</strong>, og slår på <strong>Begrens redigering</strong>, slik at bare de du lister opp, kan endre noe; alle andre kan fortsatt lese. Hver endring lagres etter hvert som du gjør den. I trevisningen gjelder endringene området du åpnet menyen for, selv om du ser på et annet område.",
+        "Hvis en endring av tilgangen mislykkes, gjenopprettes den forrige innstillingen. Du kan prøve samme endring på nytt.",
         "Hvis du kan redigere et område, velger du <strong>Slett</strong> i menyen for området. Kontroller mappenavnet før du bekrefter. Området og alt innholdet forsvinner fra Dokumenter for alle som hadde tilgang."
       ]
     },

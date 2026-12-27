@@ -11,6 +11,7 @@ export async function checkSpaceSettings(browser, origin) {
     const target = documentFixture.otherSpace
     target.canManageAccess = false
     const patches = []
+    let refuseAccess = false
     await context.route('**/api/v1/knowledge/spaces/*', async route => {
       const request = route.request()
       if (request.method() !== 'PATCH') return route.fallback()
@@ -18,6 +19,10 @@ export async function checkSpaceSettings(browser, origin) {
       const body = request.postDataJSON()
       patches.push({ id, body })
       if (id !== otherSpaceId) return route.fulfill({ status: 403, json: { error: { code: 'POLICY_DENIED' } } })
+      if (refuseAccess) {
+        refuseAccess = false
+        return route.fulfill({ status: 503, json: { error: { code: 'FAILED', message: 'Settings unavailable' } } })
+      }
       Object.assign(target, body)
       await route.fulfill({ json: { data: KnowledgeSpaceResponseSchema.parse(target) } })
     })
@@ -73,6 +78,46 @@ export async function checkSpaceSettings(browser, origin) {
       { id: otherSpaceId, body: { description: 'Travel policy' } },
       { id: otherSpaceId, body: { name: 'Travel documents' } },
     ])
+
+    // With access administration, a successful retry must change the visible
+    // controls in this open dialog as well as the next one.
+    target.canManageAccess = true
+    await page.reload()
+    const team = dialog.getByRole('radio', { name: /^Team / })
+    const restricted = dialog.getByRole('switch', { name: 'Restrict editing', exact: true })
+    const retry = dialog.getByRole('alert').getByRole('button', { name: 'Retry', exact: true })
+    const openAccess = async () => {
+      await row.getByText('Travel documents', { exact: true }).waitFor({ timeout: 90_000 })
+      await row.click({ button: 'right' })
+      await page.getByRole('menuitem', { name: 'Sharing & settings…', exact: true }).click()
+      await restricted.waitFor()
+      assert.equal(await name.inputValue(), 'Travel documents')
+    }
+    await openAccess()
+    const tryAccess = async (control, body) => {
+      const before = patches.length
+      assert.equal(await control.isChecked(), false)
+      refuseAccess = true
+      await control.click()
+      await retry.waitFor()
+      assert.equal(await control.isChecked(), false, 'refusal rolls the choice back')
+      assert.deepEqual(patches.slice(before), [{ id: otherSpaceId, body }])
+      const refresh = page.waitForResponse(response => new URL(response.url()).pathname === directory)
+      await retry.click()
+      await refresh
+      await retry.waitFor({ state: 'hidden' })
+      assert.equal(await control.isChecked(), true, 'the accepted access change stays visible after Retry')
+      assert.deepEqual(patches.slice(before), [{ id: otherSpaceId, body }, { id: otherSpaceId, body }])
+    }
+    await tryAccess(team, { visibility: 'team' })
+    await tryAccess(restricted, { memberUserIds: [target.createdBy], writeRestricted: true })
+    assert.equal(await team.isChecked(), true)
+    await close()
+    await openAccess()
+    assert.equal(await team.isChecked(), true)
+    assert.equal(await restricted.isChecked(), true)
+    assert.equal(patches.length, 6)
+    await close()
     assert.deepEqual(errors, [])
   } finally {
     await context.close()

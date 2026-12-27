@@ -87,6 +87,7 @@
       "title": "Ändra vem som finns i ett utrymme",
       "text": [
         "Öppna utrymmet och tryck på <strong>Delning &amp; inställningar</strong> (reglagesknappen i verktygsfältet), eller välj <strong>Delning &amp; inställningar…</strong> från dess meny. Där ändrar du dess namn, beskrivning och synlighet, lägger till eller tar bort <strong>Personer med åtkomst</strong> och <strong>Agenter med åtkomst</strong>, och slår på <strong>Begränsa redigering</strong> så att bara de personer du listar kan ändra något; alla andra kan fortfarande läsa. Varje ändring sparas när du gör den. I trädvyn gäller ändringarna utrymmet vars meny du öppnade, även om du tittar i ett annat utrymme.",
+        "Om en ändring av åtkomsten misslyckas återställs den tidigare inställningen. Du kan försöka göra samma ändring igen.",
         "Om du kan redigera ett utrymme väljer du <strong>Ta bort</strong> i utrymmets meny. Kontrollera mappens namn innan du bekräftar. Utrymmet och hela dess innehåll försvinner från Dokument för alla som hade åtkomst."
       ]
     },

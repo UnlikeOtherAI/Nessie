@@ -87,6 +87,7 @@
       "title": "Cambia quién está en un espacio",
       "text": [
         "Abre el espacio y pulsa <strong>Compartir y ajustes</strong> (el botón de controles de la barra de herramientas), o elige <strong>Compartir y ajustes…</strong> en su menú. Allí cambias su nombre, su descripción y su visibilidad, añades o quitas a las <strong>Personas con acceso</strong> y a los <strong>Agentes con acceso</strong>, y activas <strong>Restringir la edición</strong> para que solo las personas que enumeres puedan cambiar algo; los demás pueden seguir leyendo. Cada cambio se guarda al hacerlo. En el árbol, los cambios se aplican al espacio cuyo menú abriste, aunque estés consultando otro espacio.",
+        "Si falla un cambio de acceso, se restablece el ajuste anterior. Puedes volver a intentar el mismo cambio.",
         "Si puedes editar un espacio, elige <strong>Eliminar</strong> en su menú. Comprueba el nombre de la carpeta antes de confirmar. El espacio y todo su contenido desaparecerán de Documentos para todas las personas que tenían acceso."
       ]
     },

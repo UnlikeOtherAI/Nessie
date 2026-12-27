@@ -87,6 +87,7 @@
       "title": "Ubah siapa yang ada di ruang",
       "text": [
         "Buka ruang dan tekan <strong>Berbagi &amp; pengaturan</strong> (tombol sakelar di bilah alat), atau pilih <strong>Berbagi &amp; pengaturan…</strong> dari menunya. Di sana Anda mengubah nama, deskripsi, dan visibilitasnya, menambahkan atau menghapus <strong>Orang dengan akses</strong> dan <strong>Agen dengan akses</strong>, serta mengaktifkan <strong>Batasi pengeditan</strong> agar hanya orang yang Anda cantumkan yang dapat mengubah apa pun; semua orang lain tetap dapat membaca. Setiap perubahan tersimpan saat Anda membuatnya. Di tampilan pohon, perubahan berlaku untuk ruang yang menunya Anda buka, meskipun Anda sedang menjelajahi ruang lain.",
+        "Jika perubahan akses gagal, pengaturan sebelumnya dipulihkan. Anda dapat mencoba lagi perubahan yang sama.",
         "Jika Anda dapat mengedit ruang, pilih <strong>Hapus</strong> dari menunya. Periksa nama folder sebelum mengonfirmasi. Ruang dan seluruh isinya akan hilang dari Dokumen bagi semua orang yang sebelumnya memiliki akses."
       ]
     },

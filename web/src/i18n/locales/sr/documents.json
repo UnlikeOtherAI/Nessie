@@ -87,6 +87,7 @@
       "title": "Promenite ko je u prostoru",
       "text": [
         "Otvorite prostor i pritisnite <strong>Deljenje i podešavanja</strong> (dugme sa klizačima u traci sa alatkama), ili izaberite <strong>Deljenje i podešavanja…</strong> iz njegovog menija. Tu menjate njegov naziv, opis i vidljivost, dodajete ili uklanjate <strong>Osobe sa pristupom</strong> i <strong>Agente sa pristupom</strong>, i uključujete <strong>Ograniči uređivanje</strong> tako da samo osobe koje navedete mogu nešto da menjaju; svi ostali i dalje mogu da čitaju. Svaka izmena se čuva čim je napravite. U stablu se izmene primenjuju na prostor čiji ste meni otvorili, čak i dok pregledate drugi prostor.",
+        "Ako promena pristupa ne uspe, vraća se prethodno podešavanje. Možete ponovo da pokušate da primenite istu promenu.",
         "Ako možete da uređujete prostor, izaberite <strong>Izbriši</strong> u njegovom meniju. Pre potvrde proverite naziv fascikle. Prostor i sav njegov sadržaj nestaće iz Dokumenata svima koji su imali pristup."
       ]
     },

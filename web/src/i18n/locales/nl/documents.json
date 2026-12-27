@@ -87,6 +87,7 @@
       "title": "Wijzig wie in een ruimte zit",
       "text": [
         "Open de ruimte en druk op <strong>Delen &amp; instellingen</strong> (de schuifknop in de werkbalk), of kies <strong>Delen &amp; instellingen…</strong> in het menu. Daar wijzig je de naam, beschrijving en zichtbaarheid, voeg je <strong>Personen met toegang</strong> en <strong>Agents met toegang</strong> toe of verwijder je ze, en zet je <strong>Bewerken beperken</strong> aan zodat alleen de personen die je noemt iets kunnen wijzigen; iedereen anders kan nog steeds lezen. Elke wijziging wordt meteen opgeslagen. In de boomstructuur gelden wijzigingen voor de ruimte waarvan je het menu hebt geopend, ook als je door een andere ruimte bladert.",
+        "Als het wijzigen van de toegang mislukt, wordt de vorige instelling hersteld. Je kunt dezelfde wijziging opnieuw proberen.",
         "Als je een ruimte kunt bewerken, kies je <strong>Verwijderen</strong> in het menu van de ruimte. Controleer de mapnaam voordat je bevestigt. De ruimte en de volledige inhoud verdwijnen uit Documenten voor iedereen die toegang had."
       ]
     },

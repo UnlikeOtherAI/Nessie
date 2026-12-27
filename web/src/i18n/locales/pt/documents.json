@@ -87,6 +87,7 @@
       "title": "Alterar quem está num espaço",
       "text": [
         "Abra o espaço e carregue em <strong>Partilha &amp; definições</strong> (o botão de controlos na barra de ferramentas), ou escolha <strong>Partilha &amp; definições…</strong> no seu menu. Aí altera o nome, a descrição e a visibilidade, acrescenta ou remove as <strong>Pessoas com acesso</strong> e os <strong>Agentes com acesso</strong>, e ativa <strong>Restringir a edição</strong> para que só as pessoas que indicar possam alterar algo; todos os outros continuam a poder ler. Cada alteração é guardada à medida que a faz. Na árvore, as alterações aplicam-se ao espaço cujo menu abriu, mesmo que esteja a consultar outro espaço.",
+        "Se a alteração de acesso falhar, a definição anterior é reposta. Pode tentar aplicar novamente a mesma alteração.",
         "Se puder editar um espaço, escolha <strong>Eliminar</strong> no respetivo menu. Verifique o nome da pasta antes de confirmar. O espaço e todo o seu conteúdo desaparecerão de Documentos para todas as pessoas que tinham acesso."
       ]
     },
