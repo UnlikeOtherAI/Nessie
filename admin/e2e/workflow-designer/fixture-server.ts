@@ -1,5 +1,5 @@
 import { workflowCommands, workflowStarter } from '@nessie/schemas'
-import type { ApiClient } from '@nessie/client-core'
+import { ApiClientError, type ApiClient } from '@nessie/client-core'
 
 import type { WorkflowTemplateRecord } from '../../src/lib/api-client'
 import {
@@ -27,6 +27,7 @@ import {
 type Recorded = { body: unknown; method: string; path: string }
 
 const state = {
+  templateReads: 0,
   templates: structuredClone(templates) as Record<string, WorkflowTemplateRecord>,
   unanswered: [] as string[],
   writes: [] as Recorded[],
@@ -76,7 +77,14 @@ const get = async (path: string): Promise<unknown> => {
       if (url.pathname === `/api/v1/workflows/${TEMPLATE_IDS.saved}/step-samples`) return savedStepSamples
       if (url.pathname.endsWith('/step-samples')) throw Object.assign(new Error('No samples yet'), { status: 404 })
       const template = templateFromPath(url.pathname)
-      if (template) return template
+      if (template) {
+        state.templateReads++
+        const load = new URLSearchParams(location.search).get('load')
+        if (load === 'retry' && state.templateReads === 1) throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+        if (load === 'denied') throw new ApiClientError('Not found', 'NOT_FOUND', 404)
+        if (load === 'mismatch') return state.templates[TEMPLATE_IDS.wide]
+        return template
+      }
       state.unanswered.push(`GET ${path}`)
       return []
     }

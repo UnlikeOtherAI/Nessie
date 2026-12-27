@@ -1,4 +1,5 @@
 import '../components/features/workflow-designer/workflow-designer.css'
+import { ApiClientError } from '@nessie/client-core'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
@@ -8,12 +9,13 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { WorkflowV2Page } from './workflow-designer/WorkflowV2Page'
 import { WorkflowCanvas } from '../components/features/workflow-designer/WorkflowCanvas'
 import { WorkflowCanvasEmptyState } from '../components/features/workflow-designer/WorkflowCanvasEmptyState'
 import { WorkflowDesignerAccessGate } from '../components/features/workflow-designer/WorkflowDesignerAccessGate'
 import { WorkflowDesignerHeader } from '../components/features/workflow-designer/WorkflowDesignerHeader'
+import { useWorkflowDesignerBack } from '../components/features/workflow-designer/useWorkflowDesignerBack'
 import { WorkflowNodeInspector } from '../components/features/workflow-designer/WorkflowNodeInspector'
 import { WorkflowStepPalette } from '../components/features/workflow-designer/WorkflowStepPalette'
 import {
@@ -26,8 +28,10 @@ import { useWorkflowTestRun } from '../components/features/workflow-designer/use
 import { ContextMenu, type ContextMenuItem } from '../components/overlays/ContextMenu'
 import { useContextMenu } from '../components/overlays/useContextMenu'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
+import { QueryState } from '../components/shared/QueryState'
+import { ScreenHeader } from '../components/shared/ScreenHeader'
 
-import { useWorkflowStepSamples } from '../facades/workflows/hooks'
+import { useWorkflowStepSamples, useWorkflowTemplate } from '../facades/workflows/hooks'
 import {
   CANVAS_NODE_GAP_X,
   CANVAS_NODE_HANDLE_Y,
@@ -71,10 +75,40 @@ export const WorkflowDesignerPage = () => {
   // sequential designer is gated on the session's owner/admin access.
   return new URLSearchParams(location.search).get('schema') === '2'
     ? <WorkflowV2Page />
-    : <WorkflowDesignerAccessGate><SequentialDesigner /></WorkflowDesignerAccessGate>
+    : <WorkflowDesignerAccessGate><SequentialDesignerRoute /></WorkflowDesignerAccessGate>
 }
 
-const SequentialDesigner = () => {
+type SequentialDesignerProps = {
+  templateId?: string
+  template: ReturnType<typeof useWorkflowTemplate>
+  onBack: () => void
+  onCreated: (id: string) => void
+}
+
+// Mount the canvas and its gestures only after reading the requested workflow.
+// The route replacement after Create keeps the same editor and in-progress test run.
+const SequentialDesignerRoute = () => {
+  const { t } = useTranslation('workflows')
+  const { workflowTemplateId: id } = useParams<{ workflowTemplateId: string }>()
+  const template = useWorkflowTemplate(id)
+  const back = useWorkflowDesignerBack()
+  const [createdId, setCreatedId] = useState<string>()
+  const denied = template.error instanceof ApiClientError && [401, 403, 404, 410].includes(template.error.status)
+  if (id && (denied || template.isPlaceholderData || template.data?.id !== id)) {
+    return <div className="flex h-full min-h-0 flex-col">
+      <ScreenHeader flowOwnsBack onBack={back} title={t('designer')} />
+      <QueryState className="p-4" loadingVariant="detail" loadingLabel={t('loadingWorkflow')}
+        errorLabel={t('loadWorkflowsError')}
+        query={{ isError: true, isLoading: template.isPending || template.isFetching, refetch: template.refetch }}>
+        {() => null}
+      </QueryState>
+    </div>
+  }
+  return <SequentialDesigner key={id && id !== createdId ? id : 'new'}
+    template={template} templateId={id} onBack={back} onCreated={setCreatedId} />
+}
+
+const SequentialDesigner = ({ template, templateId, onBack, onCreated }: SequentialDesignerProps) => {
   const { t } = useTranslation('workflows')
   const navigate = useOpenRoute()
   const location = useLocation()
@@ -124,6 +158,9 @@ const SequentialDesigner = () => {
   })
 
   const graphIo = useWorkflowGraphIo({
+    template,
+    templateId,
+    onCreated,
     nextInsertOffsetRef,
     isDraggingNode: canvas.isDraggingNode,
     connections: state.connections,
@@ -312,7 +349,7 @@ const SequentialDesigner = () => {
         workflowTemplateId={graphIo.workflowTemplateId}
         hasWorkflowToSave={graphIo.hasWorkflowToSave}
         isSavingWorkflow={graphIo.isSavingWorkflow}
-        onBack={graphIo.handleBack}
+        onBack={onBack}
         onCreate={() => {
           void graphIo.persistWorkflow('manual').catch(() => undefined)
         }}

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry opening a saved workflow",
+  "changes": [
+    "The web designer waits for your saved workflow to load before showing the canvas. If the read fails, you can retry or go back."
+  ]
+}

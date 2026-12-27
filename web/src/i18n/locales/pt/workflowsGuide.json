@@ -40,7 +40,7 @@
       "<strong>Nas aplicações para telemóvel:</strong> arraste um passo para o mover. Para ligar dois passos, toque na saída do primeiro e escolha o seguinte na lista."
     ],
     "after": [
-      "Se outra pessoa guardar o mesmo fluxo de trabalho enquanto o edita, o cabeçalho diz <strong>Outra pessoa guardou este fluxo de trabalho — a sua área de desenho é mantida</strong>. Escolha <strong>Manter o meu</strong> para guardar o seu, ou <strong>Usar o deles</strong> para carregar o dela.",
+      "Se outra pessoa guardar o mesmo fluxo de trabalho enquanto o edita, o cabeçalho diz <strong>Outra pessoa guardou este fluxo de trabalho — a sua área de desenho é mantida</strong>. Escolha <strong>Manter o meu</strong> para guardar o seu, ou <strong>Usar o deles</strong> para carregar o dela. Se um fluxo de trabalho guardado não carregar, tente novamente para ver os respetivos passos.",
       "Também pode pedir ao seu Assistente pessoal que escreva um fluxo de trabalho e depois abri-lo aqui."
     ]
   },

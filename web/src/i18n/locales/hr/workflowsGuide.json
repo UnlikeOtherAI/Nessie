@@ -40,7 +40,7 @@
       "<strong>U aplikacijama za telefon:</strong> povucite korak da ga pomaknete. Da povežete dva koraka, dodirnite izlaz prvog i odaberite sljedeći s popisa."
     ],
     "after": [
-      "Ako netko drugi spremi isti tijek rada dok ga uređujete, zaglavlje kaže <strong>Netko drugi je spremio ovaj tijek rada — vaše platno je sačuvano</strong>. Odaberite <strong>Zadrži moje</strong> da spremite svoje ili <strong>Uzmi njihov</strong> da učitate njihov.",
+      "Ako netko drugi spremi isti tijek rada dok ga uređujete, zaglavlje kaže <strong>Netko drugi je spremio ovaj tijek rada — vaše platno je sačuvano</strong>. Odaberite <strong>Zadrži moje</strong> da spremite svoje ili <strong>Uzmi njihov</strong> da učitate njihov. Ako se spremljeni tijek rada ne učita, pokušajte ponovno da biste vidjeli njegove korake.",
       "Također možete zamoliti svog osobnog asistenta da nacrta tijek rada, a zatim ga otvorite ovdje."
     ]
   },

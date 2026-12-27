@@ -1,5 +1,6 @@
 import { exerciseTouchAndV2 } from './touch-and-v2.mjs'
 import { checkNewWorkflowDraft } from './draft-recovery.mjs'
+import { checkWorkflowLoad } from './load-recovery.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -467,6 +468,7 @@ try {
     assert.deepEqual(errors, [])
     await page.close()
   }
+  await checkWorkflowLoad(desktop)
   await desktop.close()
 
   await exerciseTouchAndV2(browser, open, shoot)

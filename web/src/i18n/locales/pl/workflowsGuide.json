@@ -40,7 +40,7 @@
       "<strong>W aplikacjach na telefon:</strong> przeciągnij krok, aby go przesunąć. Aby połączyć dwa kroki, dotknij wyjścia pierwszego i wybierz następny z listy."
     ],
     "after": [
-      "Jeśli ktoś inny zapisze ten sam przepływ, gdy go edytujesz, nagłówek pokaże <strong>Ktoś inny zapisał ten przepływ — twoje płótno zostaje zachowane</strong>. Wybierz <strong>Zachowaj moje</strong>, aby zapisać swoje, albo <strong>Weź ich wersję</strong>, aby wczytać ich.",
+      "Jeśli ktoś inny zapisze ten sam przepływ, gdy go edytujesz, nagłówek pokaże <strong>Ktoś inny zapisał ten przepływ — twoje płótno zostaje zachowane</strong>. Wybierz <strong>Zachowaj moje</strong>, aby zapisać swoje, albo <strong>Weź ich wersję</strong>, aby wczytać ich. Jeśli zapisany przepływ pracy się nie wczyta, spróbuj ponownie, aby zobaczyć jego kroki.",
       "Możesz też poprosić swojego Asystenta osobistego, aby przygotował przepływ, a potem otworzyć go tutaj."
     ]
   },
