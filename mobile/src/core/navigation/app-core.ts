@@ -492,6 +492,8 @@ export class AppCore {
   }
 
   private say(title: string): void { this.adminShell.notice({ title, body: '' }) }
-  private sayUnavailable(): void { this.say(fill(this.navigation.copy().session.unavailable, { app: this.config.appName })) }
+  private sayUnavailable(): void {
+    this.say(fill(this.navigation.copy().session.unavailable, { app: this.config.appName }))
+  }
   private unowned(what: string): void { this.config.report(new Error(`Nothing in the app owns ${what} yet.`)) }
 }
