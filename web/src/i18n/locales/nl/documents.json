@@ -362,7 +362,7 @@
         "Klik met de rechtermuisknop op elk document of elke map — of druk op de knop <strong>⋯</strong>, of houd vast op een touchscreen — voor het menu."
       ],
       "items": [
-        "<strong>Hernoemen</strong> (F2) wijzigt de naam op dezelfde plek. Als het hernoemen mislukt, blijft de nieuwe naam in het veld staan. Je kunt het opnieuw proberen of annuleren.",
+        "<strong>Hernoemen</strong> (F2) wijzigt de naam op dezelfde plek. Als het hernoemen mislukt, blijft de nieuwe naam in het veld staan. Je kunt het opnieuw proberen of annuleren. Je kunt een map ook een andere naam geven in de mapinstellingen.",
         "<strong>Verplaatsen naar…</strong> opent een mapkiezer. Je kunt items ook naar een map slepen. Zou de verplaatsing wijzigen wie het kan zien, dan zegt Nessie wie het daarna ziet en vraagt het eerst.",
         "<strong>Verwijderen</strong> vraagt één keer bij een enkel document of een kleine map. Een map met meer erin, of meerdere items tegelijk, vraagt een tweede keer, omdat alles erin voor iedereen wordt verwijderd. Verwijderen kan niet ongedaan worden gemaakt."
       ]

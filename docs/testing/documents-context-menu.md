@@ -35,6 +35,12 @@ visibility and Restrict editing once each. Check the old choices return
 on failure, each Retry sends exactly the refused fields to the same space,
 and both accepted choices are checked before and after reopening settings.
 
+In Laundry, open **Sharing & settings** from the folder toolbar. Refuse a
+rename after Enter and blur. Check for one PATCH and the proposed name
+beside Retry. Hold the retry response while typing another name. The
+response and directory update must leave that input intact. The next Enter
+uses the accepted revision and the new name must survive reopening.
+
 Use only the synthetic fixture for the space deletion journey. From the tree,
 open **Delete** on **Shared Documents**. Cancel must start with focus and
 send nothing. Confirm once, check both buttons stay disabled through the

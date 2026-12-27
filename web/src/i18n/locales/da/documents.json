@@ -362,7 +362,7 @@
         "Højreklik på ethvert dokument eller enhver mappe — eller tryk på dens <strong>⋯</strong>-knap, eller hold på den på en touchskærm — for dens menu."
       ],
       "items": [
-        "<strong>Omdøb</strong> (F2) ændrer dets navn på stedet. Hvis omdøbningen mislykkes, bliver det nye navn i feltet. Du kan prøve igen eller annullere.",
+        "<strong>Omdøb</strong> (F2) ændrer dets navn på stedet. Hvis omdøbningen mislykkes, bliver det nye navn i feltet. Du kan prøve igen eller annullere. Du kan også omdøbe en mappe i dens indstillinger.",
         "<strong>Flyt til…</strong> åbner en mappevælger. Du kan også trække elementer over på en mappe. Hvis flytningen ville ændre, hvem der kan se det, fortæller Nessie dig, hvem der vil se det bagefter, og spørger først.",
         "<strong>Slet</strong> spørger én gang for et enkelt dokument eller en lille mappe. Sletning af en mappe med mere i den, eller flere elementer på én gang, spørger en gang til, fordi den sletter alt indeni for alle. Sletning kan ikke fortrydes."
       ]

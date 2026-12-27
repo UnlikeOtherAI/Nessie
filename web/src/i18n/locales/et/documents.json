@@ -362,7 +362,7 @@
         "Tee mis tahes dokumendile või kaustale paremklõps — või vajuta nuppu <strong>⋯</strong>, või hoia puuteekraanil all — et avada selle menüü."
       ],
       "items": [
-        "<strong>Nimeta ümber</strong> (F2) muudab nime kohapeal. Kui ümbernimetamine ebaõnnestub, jääb uus nimi väljale. Võid uuesti proovida või muudatuse tühistada.",
+        "<strong>Nimeta ümber</strong> (F2) muudab nime kohapeal. Kui ümbernimetamine ebaõnnestub, jääb uus nimi väljale. Võid uuesti proovida või muudatuse tühistada. Kausta nime saad muuta ka selle sätetes.",
         "<strong>Teisalda…</strong> avab kaustavaliku. Võid ka lohistada kirjeid kausta. Kui teisaldamine muudaks, kes seda näeb, ütleb Nessie sulle, kes seda pärast näeb, ja küsib enne.",
         "<strong>Kustuta</strong> küsib üks kord ühe dokumendi või väikese kausta puhul. Kausta kustutamisel, kus on veel midagi, või mitme kirje korraga kustutamisel küsitakse teist korda, sest see kustutab kõik sees olevad kõigi jaoks. Kustutamist ei saa tagasi võtta."
       ]

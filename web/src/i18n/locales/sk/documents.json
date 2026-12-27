@@ -362,7 +362,7 @@
         "Kliknite pravým tlačidlom na ľubovoľný dokument alebo priečinok — alebo stlačte jeho tlačidlo <strong>⋯</strong>, alebo ho podržte na dotykovej obrazovke — pre jeho ponuku."
       ],
       "items": [
-        "<strong>Premenovať</strong> (F2) zmení jeho názov na mieste. Ak sa premenovanie nepodarí, nový názov zostane v poli. Môžete to skúsiť znova alebo zmenu zrušiť.",
+        "<strong>Premenovať</strong> (F2) zmení jeho názov na mieste. Ak sa premenovanie nepodarí, nový názov zostane v poli. Môžete to skúsiť znova alebo zmenu zrušiť. Priečinok môžete premenovať aj v jeho nastaveniach.",
         "<strong>Presunúť do…</strong> otvorí výber priečinka. Položky môžete tiež pretiahnuť na priečinok. Ak by presun zmenil, kto ju môže vidieť, Nessie vám povie, kto ju uvidí potom, a najprv sa opýta.",
         "<strong>Odstrániť</strong> sa opýta raz pri jednom dokumente alebo malom priečinku. Odstránenie priečinka s ďalším obsahom alebo viacerých položiek naraz sa opýta druhýkrát, lebo odstráni všetko v ňom pre všetkých. Odstránenie sa nedá vrátiť späť."
       ]

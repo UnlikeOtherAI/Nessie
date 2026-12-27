@@ -362,7 +362,7 @@
         "Desnim klikom na bilo koji dokument ili fasciklu — ili pritisnite njihovo dugme <strong>⋯</strong>, ili ga držite na ekranu osetljivom na dodir — dobijate njihov meni."
       ],
       "items": [
-        "<strong>Preimenuj</strong> (F2) menja ime na mestu. Ako preimenovanje ne uspe, novi naziv ostaje u polju. Možete da pokušate ponovo ili da odustanete.",
+        "<strong>Preimenuj</strong> (F2) menja ime na mestu. Ako preimenovanje ne uspe, novi naziv ostaje u polju. Možete da pokušate ponovo ili da odustanete. Fasciklu možete preimenovati i u njenim podešavanjima.",
         "<strong>Premesti u…</strong> otvara izbor fascikle. Stavke možete i prevući na fasciklu. Ako bi premeštanje promenilo ko ih može videti, Nessie vam kaže ko će ih videti posle i pita pre nego što nastavi.",
         "<strong>Obriši</strong> pita jednom za jedan dokument ili malu fasciklu. Brisanje fascikle sa više stavki unutra, ili nekoliko stavki odjednom, pita drugi put, jer briše sve unutra za sve. Brisanje se ne može poništiti."
       ]

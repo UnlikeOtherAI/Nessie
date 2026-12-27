@@ -362,7 +362,7 @@
         "Fes clic dret a qualsevol document o carpeta —o prem el seu botó <strong>⋯</strong>, o manté'l premut en una pantalla tàctil— per al seu menú."
       ],
       "items": [
-        "<strong>Canvia el nom</strong> (F2) canvia el seu nom al mateix lloc. Si no es pot canviar el nom, el nom nou es manté al camp. Pots tornar-ho a provar o cancel·lar el canvi.",
+        "<strong>Canvia el nom</strong> (F2) canvia el seu nom al mateix lloc. Si no es pot canviar el nom, el nom nou es manté al camp. Pots tornar-ho a provar o cancel·lar el canvi. També pots canviar el nom d’una carpeta a la seva configuració.",
         "<strong>Mou a…</strong> obre un selector de carpetes. També pots arrossegar elements sobre una carpeta. Si el moviment canviaria qui el pot veure, Nessie t'ho indica i et pregunta abans.",
         "<strong>Suprimeix</strong> demana una vegada per a un sol document o una carpeta petita. Suprimir una carpeta amb més coses a dins, o diversos elements alhora, demana una segona vegada, perquè elimina tot el que hi ha dins per a tothom. Suprimir no es pot desfer."
       ]

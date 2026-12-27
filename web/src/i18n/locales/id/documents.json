@@ -362,7 +362,7 @@
         "Klik kanan dokumen atau folder mana pun — atau tekan tombol <strong>⋯</strong>-nya, atau tahan pada layar sentuh — untuk menunya."
       ],
       "items": [
-        "<strong>Ganti nama</strong> (F2) mengubah namanya di tempat. Jika penggantian nama gagal, nama baru tetap ada di kolom. Anda bisa mencoba lagi atau membatalkannya.",
+        "<strong>Ganti nama</strong> (F2) mengubah namanya di tempat. Jika penggantian nama gagal, nama baru tetap ada di kolom. Anda bisa mencoba lagi atau membatalkannya. Anda juga dapat mengganti nama folder di pengaturannya.",
         "<strong>Pindahkan ke…</strong> membuka pemilih folder. Anda juga dapat menyeret item ke sebuah folder. Jika pemindahan akan mengubah siapa yang dapat melihatnya, Nessie memberi tahu siapa yang akan melihatnya setelahnya dan bertanya terlebih dahulu.",
         "<strong>Hapus</strong> bertanya sekali untuk satu dokumen atau folder kecil. Menghapus folder yang berisi lebih banyak, atau beberapa item sekaligus, bertanya untuk kedua kalinya, karena itu menghapus semua yang ada di dalamnya untuk semua orang. Penghapusan tidak dapat dibatalkan."
       ]

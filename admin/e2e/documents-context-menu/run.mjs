@@ -8,6 +8,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkSpaceSettings } from './space-settings.mjs'
+import { checkFolderSettings } from './folder-settings.mjs'
 import { checkSpaceProject } from './space-project.mjs'
 import { checkSpaceDeletion } from './space-deletion.mjs'
 import { checkRootMenus } from './root-menus.mjs'
@@ -310,6 +311,7 @@ try {
 
   if (!onlyWidth || Number(onlyWidth) === 1280) {
     await checkSpaceSettings(browser, ADMIN_URL)
+    await checkFolderSettings(browser, ADMIN_URL)
     await checkSpaceProject(browser, ADMIN_URL)
     await checkSpaceDeletion(browser, ADMIN_URL, false)
     await checkSpaceDeletion(browser, ADMIN_URL, true)
