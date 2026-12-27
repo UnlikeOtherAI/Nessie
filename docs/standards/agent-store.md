@@ -8,6 +8,12 @@ Public submissions are managed in **Admin → Agent Store review**. The agents
 Nessie itself offers on the store's shelf are [agent templates](agent-templates.md),
 which a platform superuser edits and publishes on their own page.
 
+If Browse fails, Retry requests the same audience, category and search.
+Keep the chosen category selectable even when the response has no counts.
+Do not present a previous filter's results as the answer to a failed read.
+Yours, the publisher's agent picker and What's inside retry their own reads
+in place. Retrying a read never submits an install or a publication.
+
 The agent detail publication read and the publishable-agent picker prepare the
 original actor's agent entitlement scope before applying the shared visibility
 predicate. This is the same admission used by the Agents list: a newly created

@@ -32,7 +32,6 @@ struct StoreBrowse: View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
       filters
       if let answer {
-        if let failure { NessieNotice(failure, tone: .danger).nessiePageMargin() }
         results(answer)
       } else if let failure {
         NessieErrorState(failure, retry: { attempt += 1 })
@@ -220,6 +219,7 @@ struct StoreBrowse: View {
 
   @MainActor private func read() async {
     let asked = query
+    failure = nil
     do {
       let value = try await session.get(path(offset: 0))
       try Task.checkCancellation()
@@ -230,6 +230,9 @@ struct StoreBrowse: View {
       shelfFailure = false
     } catch {
       guard !Task.isCancelled else { return }
+      // A previous result belongs to different filters. Offer the same retry
+      // as on first entry, keeping the current filters above it.
+      answer = nil
       failure = adminText("agentStore.store.loadError")
     }
   }
@@ -245,7 +248,7 @@ struct StoreBrowse: View {
       more += value["listings"].items
       shelfFailure = false
     } catch {
-      shelfFailure = true
+      if asked == key { shelfFailure = true }
     }
   }
 }

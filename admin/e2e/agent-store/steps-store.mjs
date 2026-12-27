@@ -1,6 +1,67 @@
 import assert from 'node:assert/strict'
 
-import { address, chooseSegment, openAt, shoot } from './helpers.mjs'
+import { address, calls, chooseSegment, openAt, openTab, shoot } from './helpers.mjs'
+
+const reads = (page) => page.evaluate(() => window.__agentStore.storeReads)
+const recoverList = async (page, error, restored) => {
+  await error.waitFor()
+  const before = await reads(page)
+  await error.getByRole('button', { name: 'Retry', exact: true }).click()
+  await restored.waitFor()
+  assert.equal(await error.count(), 0)
+  assert.deepEqual(await reads(page), [...before, before.at(-1)], 'retry the same filtered read once')
+  assert.deepEqual(await calls(page), [])
+}
+
+const recoverySteps = async (context) => {
+  const path = '/admin/agent-store'
+  const retry = (page) => page.getByTestId('agent-store-load-error')
+  const team = await openAt(context, path + '?audience=team', { failRead: 'browse' })
+  await team.getByTestId('recruit-hire-sales-director').waitFor()
+  await recoverList(team, retry(team), team.getByTestId('agent-listing-card-returns-helper'))
+  assert.equal(await team.getByTestId('agent-listing-card-refund-desk').count(), 0)
+  await openTab(team, 'Agent Store views', ['Browse', 'Yours'], 'Yours')
+  await team.getByTestId('agent-store-mine-row-refund-desk').waitFor()
+  await openTab(team, 'Agent Store views', ['Browse', 'Yours'], 'Browse')
+  // Changing views resets the audience. The new read can fail independently.
+  await recoverList(team, retry(team), team.getByTestId('agent-listing-card-refund-desk'))
+  await team.close()
+
+  for (const failRead of ['category', 'search']) {
+    const page = await openAt(context, path + '?audience=global', { failRead })
+    const category = page.getByTestId('agent-store-category-select')
+    const query = page.getByTestId('agent-store-search-input')
+    await page.getByTestId('agent-store-shelf-support').waitFor()
+    await category.selectOption('support')
+    if (failRead === 'search') {
+      await page.getByTestId('agent-store-shelf-engineering').waitFor({ state: 'detached' })
+      await query.fill('refund')
+    }
+    await retry(page).waitFor()
+    assert.equal(await category.inputValue(), 'support')
+    assert.equal(await page.getByTestId('agent-store-empty').count(), 0)
+    await recoverList(page, retry(page), page.getByTestId('agent-listing-card-refund-desk'))
+    assert.equal(await category.inputValue(), 'support')
+    assert.match(await address(page), /audience=global/)
+    if (failRead === 'search') {
+      assert.equal(await query.inputValue(), 'refund')
+      await page.getByText('1 agent matches “refund”').waitFor()
+    }
+    await page.close()
+  }
+
+  const mine = await openAt(context, path + '?view=yours', { failRead: 'mine' })
+  await recoverList(mine, mine.getByTestId('agent-store-mine-error'),
+    mine.getByTestId('agent-store-mine-row-refund-desk'))
+  await mine.close()
+
+  const picker = await openAt(context, path + '?view=yours', { failRead: 'picker' })
+  await picker.getByTestId('agent-store-mine-row-refund-desk').waitFor()
+  await picker.getByRole('button', { name: 'Publish your agent' }).first().click()
+  const dialog = picker.getByTestId('publish-agent-picker')
+  await recoverList(picker, dialog.getByRole('alert'), dialog.getByText('Shipping Tracker'))
+  await picker.close()
+}
 
 /**
  * The store: its shelves, what a card says, the audience strip and search
@@ -101,7 +162,12 @@ export const storeSteps = async (context, viewport) => {
   const failed = await openAt(context, '/admin/agent-store', { store: 'error' })
   await failed.getByTestId('agent-store-load-error').waitFor()
   assert.equal(await failed.getByTestId('agent-store-empty').count(), 0)
+  await failed.getByTestId('agent-store-load-error').getByRole('button', { name: 'Retry' }).click()
+  await failed.waitForFunction(() => window.__agentStore.storeReads.length === 2)
+  await failed.getByTestId('agent-store-load-error').getByRole('button', { name: 'Retry' }).waitFor()
+  assert.equal(await failed.getByTestId('agent-store-empty').count(), 0)
   await failed.close()
+  await recoverySteps(context)
 
   // Yours: each listing in its state, with the action that state calls for.
   const yours = await openAt(context, '/admin/agent-store?view=yours')

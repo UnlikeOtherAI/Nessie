@@ -1,9 +1,9 @@
 import type { AgentListingItemSummary } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useAgentListingItems, useAgentListingItemText } from '../../../facades/agent-store/hooks'
-import { Notice } from '../../primitives/Notice'
 import { Skeleton } from '../../primitives/Skeleton'
 import { EmptyState } from '../../shared/EmptyState'
+import { CatalogueReadError } from '../apps/CatalogueChrome'
 import { ListingItemList } from './ListingItemList'
 import { ListingItemReader } from './ListingItemReader'
 import type { ListingGroup } from './listing-view'
@@ -12,7 +12,7 @@ const ItemText = ({ item, slug }: { item: AgentListingItemSummary; slug: string 
   const { t } = useTranslation('agentStore')
   const text = useAgentListingItemText(slug, item.id)
   if (text.isError) {
-    return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('listing.itemLoadError')}</p>
+    return <CatalogueReadError label={t('listing.itemLoadError')} onRetry={() => void text.refetch()} />
   }
   if (!text.data) return <Skeleton label={t('listing.itemLoading')} variant="detail" />
   return <ListingItemReader testId="listing-item-text" text={text.data.text} />
@@ -32,7 +32,8 @@ export const ListingInsideTab = ({ group, itemId, slug }: {
   const items = useAgentListingItems(slug)
 
   if (items.isError) {
-    return <Notice data-testid="listing-inside-error" role="alert" tone="danger">{t('listing.insideLoadError')}</Notice>
+    return <CatalogueReadError label={t('listing.insideLoadError')} onRetry={() => void items.refetch()}
+      testId="listing-inside-error" />
   }
   if (!items.data) return <Skeleton variant="list" />
   if (items.data.items.length === 0) return <EmptyState>{t('listing.insideEmpty')}</EmptyState>

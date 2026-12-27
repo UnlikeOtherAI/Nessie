@@ -1,4 +1,6 @@
 import { useCallback, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '../../primitives/Button'
 import { Notice } from '../../primitives/Notice'
 import { Skeleton } from '../../primitives/Skeleton'
 import { CATALOGUE_GRID_CLASS } from '../../shared/catalogue/catalogue-grid'
@@ -16,6 +18,21 @@ export const useShelfExpansion = () => {
   return { isExpanded, toggleExpanded }
 }
 
+export const CatalogueReadError = ({ className, label, onRetry, testId }: {
+  className?: string
+  label: string
+  onRetry?: () => void
+  testId?: string
+}) => {
+  const { t } = useTranslation('common')
+  return (
+    <Notice className={className} data-testid={testId} role="alert" tone="danger">
+      {label}
+      {onRetry ? <Button className="ms-2" compact onClick={onRetry}>{t('retry')}</Button> : null}
+    </Notice>
+  )
+}
+
 /**
  * Shared loading / error / empty / search-results / shelves body used by both
  * `AppsCatalogue` and `AgentStoreCatalogue`.
@@ -29,6 +46,7 @@ export const CatalogueBrowse = ({
   errorTestId,
   isError,
   isPending,
+  onRetry,
   searchBeforeGrid,
   searchCappedLabel,
   searchCappedTestId,
@@ -46,6 +64,7 @@ export const CatalogueBrowse = ({
   errorTestId?: string
   isError: boolean
   isPending: boolean
+  onRetry?: () => void
   searchBeforeGrid?: ReactNode
   searchCappedLabel?: string | null
   searchCappedTestId: string
@@ -57,11 +76,7 @@ export const CatalogueBrowse = ({
 }) => {
   if (isPending) return <Skeleton className="mt-10" variant="board" />
   if (isError) {
-    return (
-      <Notice className="mt-8" data-testid={errorTestId} role="alert" tone="danger">
-        {errorLabel}
-      </Notice>
-    )
+    return <CatalogueReadError className="mt-8" label={errorLabel} onRetry={onRetry} testId={errorTestId} />
   }
   if (empty) {
     return (

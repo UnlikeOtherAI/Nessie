@@ -125,7 +125,7 @@
       "title": "Bættu við umboðsmanni sem einhver birti",
       "figureAlt": "Agent Store-færsla með Checks-flipann opinn og hnappinn Add to my team sýnilegan.",
       "figureCaption": "Opnaðu Checks til að sjá hvenær færslan var yfirfarin og hvort starfsfólk Nessie hafi skoðað hana.",
-      "recovery": "Ef skráningin eða valkostir hennar hlaðast ekki skaltu velja <strong>Reyna aftur</strong>. Þú þarft leyfi til að bæta fulltrúum við valið teymi, jafnvel þótt þú sért með beinan tengil.",
+      "recovery": "Ef listinn yfir fulltrúa, skráningin eða valkostir hennar hlaðast ekki skaltu velja <strong>Reyna aftur</strong>. Þú þarft leyfi til að bæta fulltrúum við valið teymi, jafnvel þótt þú sért með beinan tengil.",
       "steps": [
         "Skiptu yfir í teymið sem þarf umboðsmanninn. Opnaðu <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Leitaðu eftir heiti eða þrengdu niðurstöðurnar með <strong>Who it is for</strong> og <strong>Category</strong>.",
         "Opnaðu færsluna og lestu <strong>What's inside</strong> fyrir nákvæmar leiðbeiningar. Skoðaðu <strong>Checks</strong> til að sjá hvað var athugað og hvort starfsfólk Nessie hafi yfirfarið það.",

@@ -125,7 +125,7 @@
       "title": "Adăugați un agent publicat de altcineva",
       "figureAlt": "O listare din Agent Store cu fila Verificări deschisă și butonul Adăugați în echipa mea vizibil.",
       "figureCaption": "Deschide Verificări pentru a vedea când a fost verificată lista și dacă personalul Nessie a verificat-o.",
-      "recovery": "Dacă pagina agentului sau opțiunile sale nu se încarcă, alege <strong>Reîncearcă</strong>. Chiar și cu un link direct, ai nevoie de permisiunea de a adăuga agenți în echipa selectată.",
+      "recovery": "Dacă lista de agenți, pagina agentului sau opțiunile sale nu se încarcă, alege <strong>Reîncearcă</strong>. Chiar și cu un link direct, ai nevoie de permisiunea de a adăuga agenți în echipa selectată.",
       "steps": [
         "Treceți la echipa care are nevoie de agent. Deschideți <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Căutați după nume sau restrângeți rezultatele cu <strong>Cui este </strong> și <strong>Category</strong>.",
         "Deschideți lista și citiți <strong>Ce este în interior</strong> pentru instrucțiunile exacte. Uitați-vă la <strong>Checks</strong> pentru a vedea ce a fost verificat și dacă personalul Nessie l-a revizuit.",

@@ -11,6 +11,20 @@ const LISTING = '/admin/agent-store/refund-desk'
  */
 export const listingSteps = async (context, viewport) => {
   const before = process.argv.includes('--before')
+  for (const failRead of ['items', 'text']) {
+    const retry = await openAt(context, LISTING + '?tab=inside', { failRead })
+    const first = retry.getByTestId('listing-group-instructions').locator('li').first()
+    if (failRead === 'text') await first.getByTestId('listing-item-toggle').click()
+    await retry.getByRole('alert').getByRole('button', { name: 'Retry' }).click()
+    if (failRead === 'items') await first.getByTestId('listing-item-toggle').click()
+    assert.match(await first.getByTestId('listing-item-text').innerText(), /^# Refund Desk/)
+    const reads = await retry.evaluate(() => window.__agentStore.storeReads)
+    assert.equal(reads.length, 3)
+    assert.equal(reads[1], failRead === 'items' ? reads[0] : reads[2])
+    assert.notEqual(reads[0], reads[2])
+    assert.deepEqual(await calls(retry), [])
+    await retry.close()
+  }
   // Open a second listing from Browse. Its contents must belong to that slug.
   const teamStore = await openAt(context, '/admin/agent-store?audience=team')
   await teamStore.getByRole('tab', { name: 'Browse', exact: true }).waitFor()

@@ -125,7 +125,7 @@
       "title": "Adicione um agente publicado por outra pessoa",
       "figureAlt": "Uma listagem da Loja de agentes com a aba Verificações aberta e o botão Adicionar à minha equipe visível.",
       "figureCaption": "Abra Verificações para ver quando a listagem foi verificada e se a equipe do Nessie a revisou.",
-      "recovery": "Se a ficha ou as respetivas opções não carregarem, escolha <strong>Tentar novamente</strong>. Mesmo com uma ligação direta, precisa de autorização para adicionar agentes à equipa selecionada.",
+      "recovery": "Se a lista de agentes, a ficha ou as respetivas opções não carregarem, escolha <strong>Tentar novamente</strong>. Mesmo com uma ligação direta, precisa de autorização para adicionar agentes à equipa selecionada.",
       "steps": [
         "Mude para a equipe que precisa do agente. Abra <strong>Administração</strong> → <strong>Agentes</strong> → <strong>Loja de agentes</strong> → <strong>Explorar</strong>. Pesquise por nome ou restrinja os resultados com <strong>Para quem é</strong> e <strong>Categoria</strong>.",
         "Abra a listagem e leia <strong>O que há dentro</strong> para ver as instruções exatas. Consulte <strong>Verificações</strong> para saber o que foi verificado e se a equipe do Nessie a revisou.",

@@ -43,6 +43,7 @@ export type FixtureCall = { body: unknown; method: string; path: string }
 
 export const fixtureState = {
   calls: [] as FixtureCall[],
+  storeReads: [] as string[],
   reads: { listing: 0, plan: 0, models: 0, tiers: 0 },
   /** `empty` (nothing published), `error` (the list read fails) or the store as stocked. */
   store: params.get('store') ?? 'stocked',
@@ -218,6 +219,13 @@ const recordRead = (name: keyof typeof fixtureState.reads) => {
   }
 }
 
+// Keep the full path so a retry that silently drops a filter fails the journey.
+const recordStoreRead = (name: string, path: string) => {
+  const first = !fixtureState.storeReads.includes(path)
+  fixtureState.storeReads.push(path)
+  if (params.get('failRead') === name && first) throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+}
+
 const requireInstallable = (listing: AgentListingDetail) => {
   if (listing.status !== 'listed' || !listing.viewer.canInstall) {
     throw new ApiClientError('Cannot install', 'AGENT_STORE_INSTALL_REFUSED', 403)
@@ -242,10 +250,20 @@ const get = async (path: string): Promise<unknown> => {
     recordRead('tiers')
     return MODEL_TIERS
   }
-  if (url.pathname === '/api/v1/agents/agent-store/listings') return answerList(url.searchParams)
+  if (url.pathname === '/api/v1/agents/agent-store/listings') {
+    recordStoreRead(url.searchParams.get('query') ? 'search' : url.searchParams.has('category')
+      ? 'category' : 'browse', path)
+    return answerList(url.searchParams)
+  }
   if (url.pathname === '/api/v1/agents/recruits') return answerRecruits()
-  if (url.pathname === '/api/v1/agents/agent-store/mine') return { listings: MINE_ROWS }
-  if (url.pathname === '/api/v1/agents/agent-store/publishable-agents') return { agents: PUBLISHABLE_AGENTS }
+  if (url.pathname === '/api/v1/agents/agent-store/mine') {
+    recordStoreRead('mine', path)
+    return { listings: MINE_ROWS }
+  }
+  if (url.pathname === '/api/v1/agents/agent-store/publishable-agents') {
+    recordStoreRead('picker', path)
+    return { agents: PUBLISHABLE_AGENTS }
+  }
   // /api/v1/agents/agent-store/listings/:slug[/items[/:itemId] | /install-plan]
   const [, slug, resource, itemId] =
     /^\/api\/v1\/agents\/agent-store\/listings\/([^/]+)(?:\/(install-plan|items)(?:\/([^/]+))?)?$/.exec(url.pathname) ?? []
@@ -263,6 +281,7 @@ const get = async (path: string): Promise<unknown> => {
       return params.get('modelMissing') === '1' ? { ...plan, modelHint: null, modelTier: null } : plan
     }
     if (resource === 'items') {
+      recordStoreRead(itemId ? 'text' : 'items', path)
       const items = writer ? WRITER_ITEMS : REFUND_ITEMS
       if (!itemId) return { items }
       const item = decodeURIComponent(itemId)

@@ -125,7 +125,7 @@
       "title": "Pridajte agenta, ktorého zverejnil niekto iný",
       "figureAlt": "Záznam v Obchode s agentmi s otvorenou kartou Kontroly a viditeľným tlačidlom Pridať do môjho tímu.",
       "figureCaption": "Otvorte Kontroly a zistite, kedy bol záznam skontrolovaný a či ho preverili pracovníci Nessie.",
-      "recovery": "Ak sa ponuka alebo jej možnosti nenačítajú, vyberte <strong>Skúsiť znova</strong>. Aj pri otvorení priameho odkazu potrebujete oprávnenie pridávať agentov do vybraného tímu.",
+      "recovery": "Ak sa zoznam agentov, ponuka alebo jej možnosti nenačítajú, vyberte <strong>Skúsiť znova</strong>. Aj pri otvorení priameho odkazu potrebujete oprávnenie pridávať agentov do vybraného tímu.",
       "steps": [
         "Prepnite na tím, ktorý agenta potrebuje. Otvorte <strong>Správa</strong> → <strong>Agenti</strong> → <strong>Obchod s agentmi</strong> → <strong>Prehľadávať</strong>. Hľadajte podľa názvu alebo zúžte výsledky pomocou možností <strong>Pre koho je</strong> a <strong>Kategória</strong>.",
         "Otvorte záznam a v časti <strong>Čo obsahuje</strong> si prečítajte presné pokyny. V časti <strong>Kontroly</strong> zistite, čo bolo skontrolované a či to preverili pracovníci Nessie.",

@@ -53,6 +53,11 @@ export const AgentStoreToolbar = ({
       value: shelf.category,
     })),
   ]
+  // An empty or failed read can omit the current category. Keep the real
+  // selection visible so it can still be cleared or retried.
+  if (activeCategory && !categories.some((option) => option.value === activeCategory)) {
+    categories.push({ label: t(`category.${activeCategory}`), value: activeCategory })
+  }
 
   return (
     <CatalogueToolbar
