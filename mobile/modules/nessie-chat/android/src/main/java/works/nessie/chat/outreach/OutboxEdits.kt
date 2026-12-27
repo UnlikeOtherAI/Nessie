@@ -92,7 +92,7 @@ internal class OutboxEdit {
     private val turn = Mutex()
     private var pending: OutboxWrite? = null
     private var sitting = UUID.randomUUID().toString()
-    private var lastWrite = SystemClock.elapsedRealtime()
+    private var lastWrite: Long? = null
 
     val editable get() = shown?.editable == true && conflict == null
     val dirty get() = shown?.let { it.settled(draft) != it.settled() } == true
@@ -150,7 +150,8 @@ internal class OutboxEdit {
             ?: OutboxWrite(saved.revision, words).also {
                 val now = SystemClock.elapsedRealtime()
                 // One sitting is one version in the revision history, however often it saves itself.
-                if (now - lastWrite > SITTING_MS) sitting = UUID.randomUUID().toString()
+                val previous = lastWrite
+                if (previous != null && now - previous > SITTING_MS) sitting = UUID.randomUUID().toString()
                 lastWrite = now
                 pending = it
             }
