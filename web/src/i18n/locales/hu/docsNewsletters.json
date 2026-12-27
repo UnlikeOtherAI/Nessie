@@ -77,7 +77,7 @@
       "Adjon neki <strong>Nevet</strong> a csapata számára, válassza ki, kinek a <strong>Küldés ide</strong>, és a <strong>Kiindulás</strong> alatt válasszon kialakítást, elrendezést, egy saját sablont vagy egy korábbi kampányt. Nyomja meg a <strong>Kampány létrehozása</strong> gombot.",
       "A kampányoldal a <strong>Check before sending</strong> alatt sorolja fel, ami még hiányzik. Válassza ki a <strong>From</strong> címet, mellette töltse ki a feladó <strong>Nevet</strong> mezőjét, és írja meg a <strong>Subject</strong> és a <strong>Preview text</strong> mezőt. A <strong>Send…</strong> gomb addig nem elérhető, amíg a nevet ki nem tölti.",
       "Nyomja meg az <strong>E-mail megírása</strong> gombot. Megnyílik a szerkesztő.",
-      "Adjon hozzá blokkokat a bal oldali listából, és állítsa be a betűtípusokat és színeket az <strong>E-mail stílusa</strong> alatt. Közben mentődik. Nyomja meg a <strong>Kész</strong> gombot a visszatéréshez.",
+      "Adjon hozzá blokkokat a bal oldali listából, és állítsa be a betűtípusokat és színeket az <strong>E-mail stílusa</strong> alatt. Közben mentődik. Nyomja meg a <strong>Kész</strong> gombot a visszatéréshez. Ha a mentés sikertelen, a szerkesztő nyitva marad, így újra próbálkozhatsz.",
       "Nyomja meg a <strong>Teszt küldése a postafiókomba</strong> gombot, és olvassa el úgy, ahogy a címzett fogja.",
       "Nyomja meg a <strong>Küldés…</strong> gombot. A Nessie beolvassa a listát, és megmondja, kik maradnak ki, és miért. Nyomja meg a <strong>Küldés ennyi személynek: …</strong> gombot, vagy az <strong>Ütemezés…</strong> gombbal válasszon időpontot."
     ],

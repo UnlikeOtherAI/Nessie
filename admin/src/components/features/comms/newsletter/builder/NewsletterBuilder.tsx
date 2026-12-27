@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   UiLanguageSchema,
@@ -72,7 +72,16 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
     teamName: team.name,
   }), [document.content.length, pictures.urlFor, postalAddress, render, t, team.logoUrl, team.name, words.footer])
 
-  const done = () => { void save.flush().then(onDone) }
+  const finishing = useRef(false)
+  const done = async () => {
+    if (finishing.current) return
+    // Like the native editors, let someone leave an already displayed conflict without writing over it.
+    if (save.state === 'conflict') return onDone()
+    finishing.current = true
+    const saved = await save.flush()
+    finishing.current = false
+    if (saved) onDone()
+  }
 
   return (
     <BuilderCanvasProvider value={canvas}>
@@ -88,7 +97,7 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
           campaignName={campaign.name}
           designer={<BuilderDesigner campaignName={campaign.name} meta={meta} onMeta={onMeta} />}
           initialDesignerOpen={initialDesignerOpen}
-          onDone={done}
+          onDone={() => void done()}
           onPreview={() => setDialog('preview')}
           onReload={onReload}
           onRetry={() => void save.flush()}

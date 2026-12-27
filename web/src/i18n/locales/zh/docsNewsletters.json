@@ -77,7 +77,7 @@
       "为其填写便于团队识别的<strong>名称</strong>，选择<strong>发送给</strong>的对象，并在<strong>从以下开始</strong>下选择设计、版式、你的模板之一或过去的营销活动。按下<strong>创建营销活动</strong>。",
       "活动页面会在<strong>发送前检查</strong>下列出仍需完成的内容。选择<strong>发件人</strong>地址，在旁边填写发件人<strong>名称</strong>，并撰写<strong>Subject</strong>和<strong>Preview text</strong>。在填写名称之前，<strong>发送…</strong>保持不可用。",
       "按下<strong>撰写邮件</strong>。编辑器随即打开。",
-      "从左侧添加模块，并在<strong>邮件样式</strong>下设置字体和颜色。编辑内容会自动保存。按下<strong>完成</strong>即可返回。",
+      "从左侧添加模块，并在<strong>邮件样式</strong>下设置字体和颜色。编辑内容会自动保存。按下<strong>完成</strong>即可返回。如果保存失败，编辑器会保持打开状态，方便你重试。",
       "按下<strong>将测试邮件发送到我的收件箱</strong>，并以收件人的视角阅读它。",
       "按下<strong>发送…</strong>。Nessie 会读取列表，并告诉你哪些人被排除在外以及原因。按下<strong>发送给 … 人</strong>，或使用<strong>安排…</strong>选择发送时间。"
     ],

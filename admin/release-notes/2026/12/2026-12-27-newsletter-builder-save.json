@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep newsletter edits when a save fails",
+  "changes": [
+    "If the last save fails when you press Done in the web editor, the newsletter stays open. You can try again without losing your changes."
+  ]
+}

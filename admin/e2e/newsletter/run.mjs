@@ -5,6 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { walkEveryBlock } from './builder-blocks.mjs'
+import { verifyBuilderRecovery } from './builder-recovery.mjs'
 import { walkInContext } from './in-context.mjs'
 import { copyFirstCampaign, createWithDesign } from './starting-points.mjs'
 
@@ -288,6 +289,10 @@ try {
     }
 
     if (flow) {
+      for (const conflict of [false, true]) {
+        await open(tab, `${BLANK}/content`, 'designer=0&state=saving-content' + (conflict ? ',conflict' : ''))
+        await verifyBuilderRecovery({ tab, width, press, see, conflict })
+      }
       await open(tab, `${HOME}?new=1`, 'state=late-campaigns')
       await copyFirstCampaign(tab)
 

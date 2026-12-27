@@ -77,7 +77,7 @@
       "Anna sille <strong>Nimi</strong> tiimiäsi varten, valitse, kenelle <strong>Lähetetään</strong>, ja valitse kohdasta <strong>Aloita</strong> malli, asettelu, yksi omista malleistasi tai aiempi kampanja. Paina <strong>Luo kampanja</strong>.",
       "Kampanjasivu luettelee kohdassa <strong>Tarkista ennen lähettämistä</strong>, mitä vielä tarvitaan. Valitse <strong>Lähettäjä</strong>-osoite, täytä sen vieressä lähettäjän <strong>Nimi</strong> ja kirjoita <strong>Aihe</strong> ja <strong>Esikatselun teksti</strong>. <strong>Lähetä…</strong> pysyy poissa käytöstä, kunnes nimi on täytetty.",
       "Paina <strong>Kirjoita sähköposti</strong>. Editori avautuu.",
-      "Lisää lohkoja vasemmalla olevasta listasta ja aseta fontit ja värit kohdassa <strong>Sähköpostin tyyli</strong>. Se tallentuu työn edetessä. Paina <strong>Valmis</strong> palataksesi takaisin.",
+      "Lisää lohkoja vasemmalla olevasta listasta ja aseta fontit ja värit kohdassa <strong>Sähköpostin tyyli</strong>. Se tallentuu työn edetessä. Paina <strong>Valmis</strong> palataksesi takaisin. Jos tallennus epäonnistuu, editori jää auki, jotta voit yrittää uudelleen.",
       "Paina <strong>Lähetä testi postilaatikkooni</strong> ja lue viesti niin kuin vastaanottaja lukee sen.",
       "Paina <strong>Lähetä…</strong>. Nessie lukee listan ja kertoo, ketkä jäävät pois ja miksi. Paina <strong>Lähetä … ihmiselle</strong> tai valitse <strong>Ajasta…</strong> ja valitse aika."
     ],
