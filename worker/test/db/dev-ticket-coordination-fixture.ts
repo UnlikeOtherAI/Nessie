@@ -173,7 +173,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     return response({ sequence: 5 })
   }, async () => {}) })
   const launch = (override?: Record<string, unknown>) =>
-    runDevThread('dev_thread_start', { ...fixtureStart(seed, task.id, environmentId), coordination: kind === 'ordinary' ? undefined : kind,
+    runDevThread('dev_thread_start', { ...fixtureStart(seed, task.id, environmentId),
+      ...(kind === 'ordinary' ? {} : { coordination: kind }),
       ...override }, ctx, connect, routes)
   const started = await launch()
   assert.ok('sessionId' in started)
