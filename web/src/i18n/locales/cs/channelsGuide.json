@@ -62,7 +62,7 @@
     "items": [
       "<strong>Zmínka o člověku.</strong> Napište @ a zvolte osobu nebo agenta. Šipkami nahoru a dolů procházíte seznam, Enter nebo Tab volí a Escape jej zavře. Viz <mention>co se stane, když nejsou v kanálu</mention>.",
       "<strong>Zmínka o kanálu.</strong> Napište # a zvolte kanál.",
-      "<strong>Přidání souborů.</strong> Stiskněte <strong>Připojit soubory</strong>, přetáhněte soubory do konverzace nebo vložte snímek obrazovky.",
+      "<strong>Přidání souborů.</strong> Stiskněte <strong>Připojit soubory</strong>, přetáhněte soubory do konverzace nebo vložte snímek obrazovky. Pokud na webu vložíte příliš dlouhý text, zvolte Odeslat jako soubor. Rozepsaná zpráva zůstane v poli.",
       "<strong>Reakce.</strong> Na zprávu stiskněte <strong>Přidat reakci emoji</strong>. Stiskněte reakci pod zprávou, abyste přidali svou, nebo ji vzali zpět."
     ],
     "after": [

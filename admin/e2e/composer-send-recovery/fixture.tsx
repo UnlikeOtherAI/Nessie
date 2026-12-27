@@ -9,6 +9,7 @@ import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { ChannelComposer } from '../../src/components/features/channels/ChannelComposer'
 import { ChannelMessageFeed } from '../../src/components/features/channels/ChannelMessageFeed'
+import { ComposerOversizePasteDialog } from '../../src/components/features/channels/ConversationPane'
 import { buildFeedItems } from '../../src/components/features/channels/channel-feed'
 import { useThreadMessages } from '../../src/facades/threads/hooks'
 import { threadKeys } from '../../src/facades/threads/keys'
@@ -191,6 +192,7 @@ const apiClient = {
 
 const session = {
   me: {
+    auth: { autoRedirectToSso: false, providerId: 'fixture', providerType: 'local-bootstrap' },
     user: { ...currentUser, roleIds: ['owner'], preferences: {} },
     context: { organizationId: channel.organizationId, teamId: channel.teamId },
     session: { sessionId: 'fixture-session' },
@@ -267,6 +269,7 @@ const ExistingComposer = ({ activeChannel = existingChannel, title = 'Existing c
         secretCapture={composer.secretCapture}
         sendError={composer.sendError}
       />
+      <ComposerOversizePasteDialog composer={composer} />
     </main>
   )
 }

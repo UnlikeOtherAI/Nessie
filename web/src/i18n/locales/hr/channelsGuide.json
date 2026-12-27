@@ -62,7 +62,7 @@
     "items": [
       "<strong>Spomenite nekoga.</strong> Upišite @ i odaberite osobu ili agenta. Strelicama gore i dolje krećete se popisom, Enterom ili Tabom birate, a Escapeom zatvarate popis. Vidi <mention>što se događa kad nisu u kanalu</mention>.",
       "<strong>Spomenite kanal.</strong> Upišite # i odaberite kanal.",
-      "<strong>Dodajte datoteke.</strong> Pritisnite <strong>Priloži datoteke</strong>, povucite datoteke u razgovor ili zalijepite snimku zaslona.",
+      "<strong>Dodajte datoteke.</strong> Pritisnite <strong>Priloži datoteke</strong>, povucite datoteke u razgovor ili zalijepite snimku zaslona. U web-aplikaciji možete poslati dugačak zalijepljeni tekst kao datoteku. Ono što ste već napisali ostaje u polju za poruku.",
       "<strong>Reagirajte.</strong> Pritisnite <strong>Dodaj emoji reakciju</strong> na poruci. Pritisnite reakciju ispod poruke da dodate svoju ili je uklonite."
     ],
     "after": [

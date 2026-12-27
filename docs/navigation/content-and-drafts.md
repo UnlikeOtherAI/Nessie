@@ -87,6 +87,7 @@
 - **Two lanes, no retry loop:** signature diff skips unchanged writes. Server rejections are remembered and never auto-retried (only explicit `flush()`); surfaced as `saveError` (never blocking dialog). Storage errors degrade to memory.
 - **Key swap ordering:** persists outgoing draft under old key synchronously before reading new key. `revision` increments only on hook replacement (swap, restore, `clear()`).
 - **Attachments & secrets:** composer drafts store metadata only (`status === 'done'` + `attachmentId`, never bytes). Text triggering `detectSecrets` counts as empty and deletes stored draft (`components/features/channels/composer-draft.ts`).
+- **Long pastes on the web:** Send as file posts the paste separately. The local attempt records `preserveDraftText` so success, retry and history reconciliation keep the unsent editor text and drop the delivered attachments. When the entire editor value is sent as a file, the draft clears on delivery.
 - **Existing ticket editor:** keyed by live task ID before focus/blur so closed create dialog draft never validates against newly opened ticket.
 - **Save vs autosave:**
   - Create forms (task, new agent, new page) and new triggers keep local drafts; new knowledge doc primary action publishes in submit flow (**Save as draft** secondary).

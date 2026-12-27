@@ -28,6 +28,8 @@ export type ComposerDraft = {
     agentMentions: AgentMention[]
     clientMessageId: string
     content?: string
+    /** The file contains a separate paste, so the editor's text is still unsent. */
+    preserveDraftText?: true
     creditBudgetIntent?: RunCreditBudgetIntent
     creditBudgetIntentInvalid?: true
     explicitGoalIntent?: true
@@ -172,6 +174,7 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
       ...(directCopies.success && rawAttempt.sourcePosted === true ? { sourcePosted: true as const } : {}),
       ...(directCopies.success ? { directCopies: directCopies.data } : {}),
       ...(typeof rawAttempt.content === 'string' ? { content: rawAttempt.content } : {}),
+      ...(rawAttempt.preserveDraftText === true ? { preserveDraftText: true as const } : {}),
       ...(creditBudgetIntent?.success ? { creditBudgetIntent: creditBudgetIntent.data } : {}),
       ...(rawAttempt.creditBudgetIntentInvalid === true
         || (rawAttempt.creditBudgetIntent !== undefined && !creditBudgetIntent?.success)

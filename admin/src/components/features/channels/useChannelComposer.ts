@@ -88,7 +88,10 @@ export const useChannelComposer = ({
   const deliverDirectCopies = useComposerDirectCopies({ flushDraft: draft.flush, setDraft })
   const { optimisticMessages, setOptimisticMessages } = useComposerOptimisticMessages(
     activeChannel?.id, activeThreadId)
-  const [oversizePaste, setOversizePaste] = useState<string | null>(null)
+  const [oversize, setOversize] = useState<{ text: string; fromEditor: boolean } | null>(null)
+  const setOversizePaste = useCallback((text: string | null) => {
+    setOversize(text === null ? null : { text, fromEditor: false })
+  }, [])
   const [sendError, setSendError] = useState<string | null>(null)
   const [requiresConfirmation, setRequiresConfirmation] = useState(false)
   const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
@@ -144,9 +147,26 @@ export const useChannelComposer = ({
 
   useEffect(() => {
     setSendError(null)
+    setOversize(null)
     setRequiresConfirmation(false)
     dismissSecretCapture()
-  }, [activeChannel?.id, activeThreadId, dismissSecretCapture])
+  }, [activeChannel?.id, activeThreadId, dismissSecretCapture, draftKey])
+
+  const { readDraft, flush: flushDraft } = draft
+  const finishAttempt = useCallback((clientMessageId: string) => {
+    const current = readDraft()
+    if (current.sendAttempt?.clientMessageId !== clientMessageId) return
+    attachments.clearStaged()
+    if (current.sendAttempt.preserveDraftText && current.text.trim()) {
+      setDraft({ attachments: [], text: current.text })
+      void flushDraft()
+    } else clearDraft()
+    activeAttemptIdRef.current = null
+    sendAttemptLockedRef.current = false
+    setOptimisticMessages((entries) => entries.filter((entry) => entry.clientId !== clientMessageId))
+    setRequiresConfirmation(false)
+    setSendError(null)
+  }, [attachments, clearDraft, flushDraft, readDraft, setDraft, setOptimisticMessages])
 
   const deliverText = useCallback(
     async (
@@ -184,7 +204,7 @@ export const useChannelComposer = ({
         // Typed-past-the-limit path: show the same dialog so the user can
         // trim or cancel instead of getting a server 413 after the round
         // trip.
-        setOversizePaste(text)
+        setOversize({ text, fromEditor: true })
         return
       }
 
@@ -205,6 +225,7 @@ export const useChannelComposer = ({
         agentMentions,
         clientMessageId: newClientMessageId(),
         content: attemptText,
+        ...(options.preserveDraftText && !oversize?.fromEditor ? { preserveDraftText: true as const } : {}),
         extras: { ...sendExtras,
           ...(options.audience ? { channelMentionUserIds: options.audience.channelMentionUserIds } : {}) },
         ...(options.audience?.directUserIds?.length ? { directCopies: options.audience.directUserIds.map(userId =>
@@ -302,17 +323,7 @@ export const useChannelComposer = ({
           }
         }
         if (!isCurrentAttempt()) return
-        // Staged files are dropped only once they are safely linked, so a
-        // failed send keeps them for a retry. The draft goes with them: a sent
-        // message is no longer unsent.
-        attachments.clearStaged()
-        clearDraft()
-        activeAttemptIdRef.current = null
-        sendAttemptLockedRef.current = false
-        setOptimisticMessages((current) =>
-          current.filter((entry) => entry.clientId !== sendAttempt.clientMessageId),
-        )
-        setRequiresConfirmation(false)
+        finishAttempt(sendAttempt.clientMessageId)
         // Surface @mentioned agents that aren't members of this channel so the
         // user can invite them; they were not dispatched.
         if (result && result.pendingAgentInvites.length > 0) {
@@ -350,8 +361,8 @@ export const useChannelComposer = ({
       }
     },
     [activeChannel, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey, interceptSecret,
-      sendMessage, getSendExtras, subject, setDraft, requiresConfirmation, recordPendingInvites,
-      setOptimisticMessages, t],
+      finishAttempt, oversize?.fromEditor, sendMessage, getSendExtras, subject, setDraft, requiresConfirmation,
+      recordPendingInvites, setOptimisticMessages, t],
   )
 
   const mentionGate = useMentionInviteGate({
@@ -428,16 +439,6 @@ export const useChannelComposer = ({
   const isDeliveringCurrentAttempt = deliveringAttempt !== null
     && deliveringAttempt.context === activeDraftContextRef.current
     && deliveringAttempt.clientMessageId === unresolvedAttempt?.clientMessageId
-  const clearStagedAttachments = attachments.clearStaged
-  const clearReconciledAttempt = useCallback((clientMessageId: string) => {
-    clearStagedAttachments()
-    clearDraft()
-    activeAttemptIdRef.current = null
-    sendAttemptLockedRef.current = false
-    setOptimisticMessages((current) => current.filter((entry) => entry.clientId !== clientMessageId))
-    setRequiresConfirmation(false)
-    setSendError(null)
-  }, [clearDraft, clearStagedAttachments, setOptimisticMessages])
   const reconciledInMessages = useComposerSendReconciliation({
     activeThreadId,
     attachmentCount: draft.draft.attachments.length,
@@ -446,7 +447,7 @@ export const useChannelComposer = ({
     isDeliveringCurrentAttempt,
     isSendPending: sendMessage.isPending,
     loadedMessages,
-    onConfirmed: clearReconciledAttempt,
+    onConfirmed: finishAttempt,
     sendInFlightRef,
     unresolvedAttempt,
   })
@@ -454,14 +455,10 @@ export const useChannelComposer = ({
   const mentionInvite: MentionInviteController = {
     ...mentionGate.controller,
     onStopRetryingDirect: unresolvedAttempt?.sourcePosted ? () => {
-      if (sendInFlightRef.current || !draft.readDraft().sendAttempt?.sourcePosted) return
+      const attempt = readDraft().sendAttempt
+      if (sendInFlightRef.current || !attempt?.sourcePosted) return
       // The source already owns the files. End only the unacknowledged DM retries.
-      attachments.clearStaged()
-      clearDraft()
-      activeAttemptIdRef.current = null
-      sendAttemptLockedRef.current = false
-      setRequiresConfirmation(false)
-      setSendError(null)
+      finishAttempt(attempt.clientMessageId)
     } : undefined,
   }
 
@@ -471,7 +468,7 @@ export const useChannelComposer = ({
     setRequiresConfirmation,
     setMessage,
     optimisticMessages,
-    oversizePaste,
+    oversizePaste: oversize?.text ?? null,
     setOversizePaste,
     mentionRef,
     isSendPending: mentionGate.controller.pending || sendMessage.isPending
