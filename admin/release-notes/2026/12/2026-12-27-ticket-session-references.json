@@ -4,6 +4,7 @@
   "title": "Check earlier ticket sessions and alert the assigned agent to new requests",
   "changes": [
     "Ticket agents can track shared work across tickets while one ticket keeps control of each coding session.",
-    "Hourly checks include earlier writers. A connected Nessie Computer can request an immediate check when a writer or reviewer needs input."
+    "Hourly checks include earlier writers. A connected Nessie Computer can request an immediate check when a writer or reviewer needs input.",
+    "Repeated saves update a single skill draft. Platform superusers can check and publish the reviewed instructions through a paired app."
   ]
 }

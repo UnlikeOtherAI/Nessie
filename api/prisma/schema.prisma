@@ -51,6 +51,8 @@ model PlatformSkillPage {
 }
 
 model PlatformSkillVersion {
+  /// Unique per page when set (partial index). Earlier edits and released versions stay in history.
+  activeDraft   Boolean  @default(false) @map("active_draft")
   id            String   @id @default(uuid()) @db.Uuid
   pageId        String   @map("page_id") @db.Uuid
   versionNumber Int      @map("version_number")

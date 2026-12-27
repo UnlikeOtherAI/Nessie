@@ -25,8 +25,8 @@ export const platformSkillRecord = (row: PlatformSkill & { category: PlatformSki
 
 export const platformSkillDetailRecord = async (db: PrismaClient | Prisma.TransactionClient,
   row: PlatformSkill & { category: PlatformSkillCategory }) => {
-  const { digest, review } = await getPlatformSkillReview(db, row.id)
-  return { ...platformSkillRecord(row), currentDigest: digest, latestReview: review,
+  const { digest, review, hasUnpublishedChanges } = await getPlatformSkillReview(db, row.id)
+  return { ...platformSkillRecord(row), currentDigest: digest, latestReview: review, hasUnpublishedChanges,
     endorsed: row.endorsedDigest === digest }
 }
 export const platformVersionRecord = (row: PlatformSkillVersion) => PlatformSkillVersionSchema.parse({

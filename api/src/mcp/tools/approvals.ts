@@ -20,6 +20,7 @@ import { publicationReviewSchema } from '../../services/approval-publication-rec
 import { ticketCodingDecisionCurrent } from '../../services/ticket-coding-decision-review.js'
 import { requireScopes } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { platformSkillApprovalTools, skillApprovalScopes } from './approval-platform-skills.js'
 import { coreDraftApprovals } from './approval-core-drafts.js'
 import { admitMcpDocument } from './document-access.js'
 
@@ -29,6 +30,7 @@ const decideName = 'nessie_approval_decide'
 const reconcileName = 'nessie_agent_core_reconcile'
 
 export const approvalToolScopes = new Map<string, AgentAccessScope[]>([
+  ...skillApprovalScopes,
   [listName, ['approvals_read']], [getName, ['approvals_read']],
   [decideName, ['approvals_write']], [reconcileName, ['approvals_write', 'agents_write']],
 ])
@@ -229,6 +231,7 @@ const reconcileSchema = ReconcileAgentCoreDocumentBodySchema.extend({
 const approvalId = id.describe('The approval ID from nessie_approvals_list.')
 
 export const approvalTools = (): McpToolDefinition[] => [
+  ...platformSkillApprovalTools(withPerson),
   { name: listName, title: 'List approvals waiting for you', effect: 'read', openWorld: false,
     description: 'List approvals you can decide in the selected team, including agent instruction drafts. '
       + 'Optionally include decisions you made in the last seven days.',

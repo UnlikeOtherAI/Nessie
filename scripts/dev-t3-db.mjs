@@ -5,9 +5,12 @@ await withPermissionDatabase('dev_t3', async ({ url }) => {
   pnpm(['--filter', '@nessie/api', 'exec', 'prisma', 'migrate', 'deploy', '--schema', 'prisma/schema.prisma'], env)
   pnpm(['--filter', '@nessie/mcp-manage', 'exec', 'node', '--test', '--import', 'tsx',
     'test/dev-t3-client.test.ts'], env)
-  pnpm(['--filter', '@nessie/api', 'exec', 'node', '--test', '--import', 'tsx',
+  pnpm(['--filter', '@nessie/knowledge', 'exec', 'node', '--test', '--import', 'tsx',
+    'test/platform-skills.test.ts'], env)
+  pnpm(['--filter', '@nessie/api', 'exec', 'node', '--test', '--test-concurrency=1', '--import', 'tsx',
+    'test/mcp-platform-skills-db.test.ts', 'test/mcp-skills.test.ts',
     'test/dev-work-routes.test.ts', 'test/dev-t3-local-session-http.test.ts', 'test/ticket-start.test.ts'], env)
-  pnpm(['--filter', '@nessie/executor-manage', 'exec', 'node', '--test', '--import', 'tsx',
+  pnpm(['--filter', '@nessie/executor-manage', 'exec', 'node', '--test', '--test-concurrency=1', '--import', 'tsx',
     'test/dev-machines-postgres.test.ts', 'test/dev-ticket-usage-postgres.test.ts', 'test/executor-owner-pause.test.ts'], env)
   pnpm(['--filter', '@nessie/worker', 'exec', 'node', '--test', '--test-concurrency=1', '--import', 'tsx',
     'test/db/dev-t3-threads.test.ts', 'test/db/ticket-work-rules.test.ts', 'test/db/ticket-work-session-merge.test.ts',

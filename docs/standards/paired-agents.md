@@ -12,6 +12,14 @@
 - **Attribution on context:** verifier sets `agentCredentialId` on `actionContext`; `emitAuditEvent` stamps it on every event.
 - **Org pairing switch:** `agents.pairing` rides [scoped-settings](scoped-settings.md) (org → team → person; absent = allowed), checked at **approval** against the exact minted `teamId`. Only org level has a UI (`/admin/security?tab=programs`, locks key when off). Org owners see/revoke all org credentials; personal list stays self-only.
 
+## Platform skill instructions
+
+A paired person with current Admin access in the selected team and platform superuser authority can use the following tools in Approvals. The platform catalogue is installation-wide. Team administration alone does not grant access.
+
+- Read every affected path with `nessie_platform_skill_get` using `approvals_read` and `agents_read`. Compare the current document with its published version and check the bundle's revision and digest.
+- With `approvals_write` and `agents_write`, `nessie_platform_skill_write` saves one existing page with its page and bundle revisions or starts a content check. Saving and checking leave the existing release in place.
+- After the person authorizes publication, use `nessie_platform_skill_publish` with the same write scopes, current revision, digest, prior release ID and latest completed clean check ID. This path cannot endorse an unavailable check. A changed bundle or lost grant refuses publication. Read back the published release and verify the first agent use.
+
 ## Account access for paired apps
 
 - **Your settings › Security › Nessie MCP** toggle (**Let paired apps use my access**, signed-in session only) lets ordinary device-paired credentials use the person's live permissions in the connected team (off restores original grants next call; revoke ends access).
