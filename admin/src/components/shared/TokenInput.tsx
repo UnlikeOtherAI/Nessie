@@ -336,6 +336,7 @@ export const TokenInput = ({
       <Popover
         anchorRef={fieldRef}
         className="admin-token-input-popover"
+        closeOnOutsideActivation
         id={popoverId}
         label={ariaLabel}
         matchAnchorWidth

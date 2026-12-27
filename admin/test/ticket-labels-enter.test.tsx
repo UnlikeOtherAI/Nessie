@@ -102,6 +102,7 @@ test('pressing Enter in TaskLabelsField creates and selects the label without su
           submitCount += 1
         }}
       >
+        <input aria-label="Title" />
         <TaskLabelsField
           boardId={board}
           onChange={(next) => {
@@ -157,6 +158,17 @@ test('pressing Enter in TaskLabelsField creates and selects the label without su
   await act(async () => { firstOption().click() })
   assert.equal(dom.window.document.activeElement, input, 'an explicit pick after autofill focuses the combobox')
   assert.deepEqual(selectedIds, ['existing'])
+  assert.equal(input.getAttribute('aria-expanded'), 'true', 'a portalled option is inside the picker')
+  const title = host.querySelector<HTMLInputElement>('input[aria-label="Title"]')!
+  let activated = false
+  title.addEventListener('click', () => { activated = true }, { once: true })
+  await act(async () => { title.click() })
+  assert.ok(activated, 'a direct activation still reaches the outside field')
+  assert.equal(input.getAttribute('aria-expanded'), 'false', 'activation without a press or focus change closes Labels')
+  assert.deepEqual(selectedIds, ['existing'])
+  await act(async () => { input.click() })
+  assert.equal(input.getAttribute('aria-expanded'), 'true')
+  assert.equal(firstOption().getAttribute('aria-selected'), 'true')
   await act(async () => { firstOption().click() })
   assert.deepEqual(selectedIds, [])
   await act(async () => {
