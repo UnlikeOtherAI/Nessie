@@ -90,7 +90,7 @@
     "items": [
       "<strong>Fils</strong> liste les fils de réponses que vous suivez. Il reste dans le menu même sans rien de non lu.",
       "Une ligne apparaît pour chaque projet contenant des messages non lus, ainsi que pour les canaux <strong>Directs</strong> et <strong>Partagés</strong>. Elle disparaît une fois tout lu.",
-      "Ouvrez une ligne pour voir ses conversations non lues à côté de celle que vous lisez, à partir du premier message non lu. Répondez sur place.",
+      "Sur ordinateur, sélectionnez un canal contenant des messages non lus pour afficher un aperçu du dernier message. L’aperçu se ferme si vous marquez le canal comme lu ou si un filtre le masque.",
       "Un clic droit ou un appui long marque une ligne comme lue."
     ]
   },

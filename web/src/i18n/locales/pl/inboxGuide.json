@@ -90,7 +90,7 @@
     "items": [
       "<strong>Wątki</strong> to wątki odpowiedzi, które obserwujesz. Zostają w menu, nawet gdy nic nie czeka.",
       "Wiersz pojawia się dla każdego projektu z nieprzeczytanymi wiadomościami oraz dla kanałów <strong>Bezpośrednie</strong> i <strong>Wspólne</strong>. Znika po przeczytaniu wszystkiego.",
-      "Otwórz wiersz, aby widzieć nieprzeczytane rozmowy obok czytanej, od pierwszej nieprzeczytanej wiadomości. Odpowiadasz na miejscu.",
+      "Na komputerze wybierz kanał z nieprzeczytanymi wiadomościami, aby zobaczyć podgląd najnowszej wiadomości. Podgląd zamknie się, gdy oznaczysz kanał jako przeczytany lub ukryjesz go za pomocą filtra.",
       "Prawym przyciskiem lub przytrzymaniem oznaczysz wiersz jako przeczytany."
     ]
   },

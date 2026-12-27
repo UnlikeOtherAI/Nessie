@@ -90,7 +90,7 @@
     "items": [
       "<strong>Threads</strong> lists the reply threads you follow. It stays in the menu when nothing is unread.",
       "A row appears for each project with unread messages, and for <strong>Direct</strong> and <strong>Shared</strong> channels. A row disappears once you have read everything in it.",
-      "Open a row to see its unread conversations beside the one you are reading, starting at the first unread message. Reply there.",
+      "On a computer, select an unread channel to preview its latest message. The preview closes when you mark the channel as read or hide it with a filter.",
       "Right-click or long-press a row to mark it as read."
     ]
   },

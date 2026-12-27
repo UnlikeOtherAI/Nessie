@@ -90,7 +90,7 @@
     "items": [
       "<strong>Niti</strong> prikazuju niti odgovora koje pratite. Ostaju u izborniku i kad nema ničega nepročitanog.",
       "Redak se pojavljuje za svaki projekt s nepročitanim porukama te za <strong>Izravne</strong> i <strong>Zajedničke</strong> kanale. Nestaje kad sve pročitate.",
-      "Otvorite redak da vidite nepročitane razgovore uz onaj koji čitate, od prve nepročitane poruke. Odgovorite ondje.",
+      "Na računalu odaberite kanal s nepročitanim porukama za pretpregled posljednje poruke. Pretpregled se zatvara kad kanal označite kao pročitan ili ga sakrijete filtrom.",
       "Desnim klikom ili dugim pritiskom označite redak pročitanim."
     ]
   },

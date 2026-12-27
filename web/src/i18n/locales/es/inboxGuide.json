@@ -90,7 +90,7 @@
     "items": [
       "<strong>Hilos</strong> muestra los hilos de respuestas que sigues. Permanece en el menú aunque no haya nada sin leer.",
       "Aparece una fila por cada proyecto con mensajes sin leer, y para los canales <strong>Directos</strong> y <strong>Compartidos</strong>. Desaparece cuando lo has leído todo.",
-      "Abre una fila para ver sus conversaciones sin leer junto a la que estás leyendo, desde el primer mensaje sin leer. Responde allí mismo.",
+      "En el ordenador, selecciona un canal con mensajes sin leer para ver una vista previa del último mensaje. La vista previa se cierra cuando marcas el canal como leído o lo ocultas con un filtro.",
       "Haz clic derecho o mantén pulsada una fila para marcarla como leída."
     ]
   },

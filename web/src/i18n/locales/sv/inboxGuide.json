@@ -90,7 +90,7 @@
     "items": [
       "<strong>Trådar</strong> visar svarstrådarna du följer. Den finns kvar i menyn även när inget är oläst.",
       "En rad visas för varje projekt med olästa meddelanden och för <strong>Direkta</strong> och <strong>Delade</strong> kanaler. Den försvinner när allt är läst.",
-      "Öppna en rad för att se de olästa konversationerna bredvid den du läser, från första olästa meddelandet. Svara där.",
+      "Välj en kanal med olästa meddelanden på datorn för att förhandsvisa det senaste meddelandet. Förhandsvisningen stängs när du markerar kanalen som läst eller döljer den med ett filter.",
       "Högerklicka eller håll på en rad för att märka den som läst."
     ]
   },

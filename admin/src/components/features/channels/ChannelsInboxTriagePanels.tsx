@@ -15,20 +15,10 @@ import { Icon } from '../../primitives/icons'
 import { MailProviderMark } from '../../shared/MailProviderMark'
 import { ProjectAvatar } from '../../shared/ProjectAvatar'
 
-export type SelectedUnreadChannel = {
-  channelId: string
-  groupLabel: string
-  href: string
-  label: string
-  lastMessageAt: string
-  preview: string
-  unreadCount: number
-}
-
 type MailAccountRow = NonNullable<ReturnType<typeof useConnectedMailAccounts>['data']>[number]
 type MailSummaryData = ReturnType<typeof useConnectedMailSummary>['data']
 type InboxUnreadData = NonNullable<ReturnType<typeof useChannelsInboxUnread>['data']>
-type UnreadChannelRow = InboxUnreadData['direct'][number]
+export type UnreadChannelRow = InboxUnreadData['direct'][number]
 
 export const formatInboxTimestamp = (iso: string, locale?: string): string => {
   const parsed = new Date(iso)
@@ -184,7 +174,6 @@ export const ChannelsInboxMailSection = ({
 
 const UnreadChannelCard = ({
   channels,
-  groupLabel,
   icon,
   markPending,
   onMarkChannelRead,
@@ -196,12 +185,11 @@ const UnreadChannelCard = ({
   totalUnread,
 }: {
   channels: UnreadChannelRow[]
-  groupLabel: string
   icon: ReactNode
   markPending: boolean
   onMarkChannelRead: (channelId: string) => void
   onMarkSectionRead: () => void
-  onOpenOrPreview: (item: SelectedUnreadChannel) => void
+  onOpenOrPreview: (item: UnreadChannelRow) => void
   prefixHash: boolean
   selectedChannelId?: string
   title: string
@@ -236,7 +224,7 @@ const UnreadChannelCard = ({
           >
             <button
               className="min-w-0 flex-1 text-left"
-              onClick={() => onOpenOrPreview({ ...ch, groupLabel })}
+              onClick={() => onOpenOrPreview(ch)}
               type="button"
             >
               <div className="flex items-center gap-2">
@@ -285,7 +273,7 @@ export const ChannelsInboxUnreadGroups = ({
   onMarkChannelRead: (channelId: string) => void
   onMarkProjectRead: (projectId: string) => void
   onMarkScopeRead: (scope: 'direct' | 'shared') => void
-  onOpenOrPreview: (item: SelectedUnreadChannel) => void
+  onOpenOrPreview: (item: UnreadChannelRow) => void
   selectedChannelId?: string
   sharedUnreadTotal?: number
   visibleDirect: UnreadChannelRow[]
@@ -300,7 +288,6 @@ export const ChannelsInboxUnreadGroups = ({
       {visibleProjects.map((project) => (
         <UnreadChannelCard
           channels={project.channels}
-          groupLabel={project.name}
           icon={project.icon
             ? <ProjectAvatar avatarEmoji={project.icon} size={18} token={token} />
             : <Icon name="folder" size="sm" />}
@@ -319,7 +306,6 @@ export const ChannelsInboxUnreadGroups = ({
       {visibleDirect.length > 0 ? (
         <UnreadChannelCard
           channels={visibleDirect}
-          groupLabel={t('mailConnections:inbox.direct')}
           icon={<Icon name="message" size="sm" />}
           markPending={markPending}
           onMarkChannelRead={onMarkChannelRead}
@@ -335,7 +321,6 @@ export const ChannelsInboxUnreadGroups = ({
       {visibleShared.length > 0 ? (
         <UnreadChannelCard
           channels={visibleShared}
-          groupLabel={t('mailConnections:inbox.shared')}
           icon={<Icon name="channel" size="sm" />}
           markPending={markPending}
           onMarkChannelRead={onMarkChannelRead}
@@ -353,20 +338,16 @@ export const ChannelsInboxUnreadGroups = ({
 
 export const ChannelsInboxPreviewPane = ({
   markPending,
-  onClearSelection,
   onMarkChannelRead,
   selectedChannel,
 }: {
   markPending: boolean
-  onClearSelection: () => void
   onMarkChannelRead: (channelId: string) => void
-  selectedChannel: SelectedUnreadChannel | null
+  selectedChannel: UnreadChannelRow & { groupLabel: string }
 }) => {
   const { i18n, t } = useTranslation(['inbox'])
   const openRoute = useOpenRoute()
   const locale = i18n.resolvedLanguage ?? i18n.language
-
-  if (!selectedChannel) return null
 
   return (
     <aside className="hidden w-96 shrink-0 flex-col bg-[color:var(--panel)] p-5 md:flex">
@@ -396,10 +377,7 @@ export const ChannelsInboxPreviewPane = ({
           <button
             className="admin-button admin-button-secondary"
             disabled={markPending}
-            onClick={() => {
-              onMarkChannelRead(selectedChannel.channelId)
-              onClearSelection()
-            }}
+            onClick={() => onMarkChannelRead(selectedChannel.channelId)}
             type="button"
           >
             {t('inbox:unread.markRead')}

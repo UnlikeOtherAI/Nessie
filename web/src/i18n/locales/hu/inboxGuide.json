@@ -90,7 +90,7 @@
     "items": [
       "A <strong>Szálak</strong> a követett válaszszálakat sorolja fel. Akkor is a menüben marad, ha nincs olvasatlan.",
       "Minden olvasatlan üzenetet tartalmazó projekthez, valamint a <strong>Közvetlen</strong> és <strong>Megosztott</strong> csatornákhoz megjelenik egy sor. Eltűnik, ha mindent elolvasott.",
-      "Nyisson meg egy sort: az olvasatlan beszélgetések az éppen olvasott mellett jelennek meg, az első olvasatlan üzenettől. Ott válaszolhat.",
+      "Számítógépen válassz egy olvasatlan üzeneteket tartalmazó csatornát a legújabb üzenet előnézetéhez. Az előnézet bezárul, ha olvasottnak jelölöd a csatornát, vagy szűrővel elrejted.",
       "Jobb kattintással vagy hosszú nyomással a sort olvasottnak jelölheti."
     ]
   },

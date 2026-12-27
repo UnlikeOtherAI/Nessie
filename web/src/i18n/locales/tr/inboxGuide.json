@@ -90,7 +90,7 @@
     "items": [
       "<strong>İleti dizileri</strong> takip ettiğiniz yanıt dizilerini listeler. Okunmamış olmasa da menüde kalır.",
       "Okunmamış mesajı olan her proje ile <strong>Doğrudan</strong> ve <strong>Paylaşılan</strong> kanallar için bir satır görünür. Hepsini okuyunca kaybolur.",
-      "Bir satırı açınca okunmamış konuşmalar, okuduğunuzun yanında ilk okunmamış mesajdan başlayarak görünür. Orada yanıtlayın.",
+      "Bilgisayarda, son mesajın önizlemesini görmek için okunmamış mesajlar içeren bir kanal seçin. Kanalı okundu olarak işaretlediğinizde veya filtreyle gizlediğinizde önizleme kapanır.",
       "Satırı okundu yapmak için sağ tıklayın veya uzun basın."
     ]
   },

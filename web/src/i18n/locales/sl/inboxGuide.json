@@ -90,7 +90,7 @@
     "items": [
       "<strong>Niti</strong> prikazujejo niti odgovorov, ki jim sledite. Ostanejo v meniju, tudi ko ni nič neprebranega.",
       "Vrstica se pojavi za vsak projekt z neprebranimi sporočili ter za <strong>Neposredne</strong> in <strong>Skupne</strong> kanale. Izgine, ko vse preberete.",
-      "Odprite vrstico, da vidite neprebrane pogovore ob tistem, ki ga berete, od prvega neprebranega sporočila. Odgovorite kar tam.",
+      "V računalniku izberite kanal z neprebranimi sporočili za predogled zadnjega sporočila. Predogled se zapre, ko kanal označite kot prebran ali ga skrijete s filtrom.",
       "Z desnim klikom ali dolgim pritiskom vrstico označite kot prebrano."
     ]
   },

@@ -90,7 +90,7 @@
     "items": [
       "<strong>Tråder</strong> viser svartrådene du følger. Den blir i menyen selv når ingenting er ulest.",
       "Det vises en rad for hvert prosjekt med uleste meldinger, og for <strong>Direkte</strong> og <strong>Delte</strong> kanaler. Den forsvinner når alt er lest.",
-      "Åpne en rad for å se de uleste samtalene ved siden av den du leser, fra første uleste melding. Svar der.",
+      "Velg en kanal med uleste meldinger på datamaskinen for å forhåndsvise den nyeste meldingen. Forhåndsvisningen lukkes når du merker kanalen som lest eller skjuler den med et filter.",
       "Høyreklikk eller hold på en rad for å merke den som lest."
     ]
   },

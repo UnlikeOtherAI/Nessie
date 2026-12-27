@@ -90,7 +90,7 @@
     "items": [
       "<strong>Vlákna</strong> obsahujú vlákna odpovedí, ktoré sledujete. V ponuke zostávajú, aj keď nič nie je neprečítané.",
       "Riadok sa zobrazí pre každý projekt s neprečítanými správami a pre kanály <strong>Priame</strong> a <strong>Zdieľané</strong>. Keď v ňom všetko prečítate, zmizne.",
-      "Otvorením riadka uvidíte neprečítané konverzácie vedľa tej, ktorú čítate, od prvej neprečítanej správy. Odpoviete priamo tam.",
+      "Na počítači vyberte kanál s neprečítanými správami. Zobrazí sa náhľad poslednej správy. Náhľad sa zatvorí, keď kanál označíte ako prečítaný alebo ho skryjete filtrom.",
       "Pravým tlačidlom alebo podržaním označíte riadok ako prečítaný."
     ]
   },
