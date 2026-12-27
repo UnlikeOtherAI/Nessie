@@ -49,6 +49,14 @@ const client = {
         headline: 'Post the login fix update', audience: 'People who can read KM-1 will see the comment and screenshot.' },
     }
     if (path === `/api/v1/workflows/approvals/${id}/ticket-comment`) {
+      // The reader can still inspect the frozen draft after delivery. The
+      // approval's context, not this body, records whether Nessie got a copy.
+      if (params.get('draft') === 'readable' && ['unknown', 'posted', 'not-copied'].includes(mode)) return {
+        approvalId: id, body: 'The login error is fixed.', files: [], awaitsAnswer: false,
+        destination: { ticketTitle: 'Login fails', externalKey: 'KM-1', provider: 'linear' },
+        expiresAt: '2099-10-08T14:00:00.000Z',
+        state: mode === 'unknown' ? 'unknown' : mode === 'posted' ? 'approved' : 'completed',
+      }
       if (['closed', 'unknown', 'posted', 'not-copied'].includes(mode)) throw new ApiClientError('Not found', 'NOT_FOUND', 404)
       return { approvalId: id, body: `The login error is fixed.\n\n![Login confirmation](${previewPath})`,
         awaitsAnswer: true, destination: { ticketTitle: 'Login fails', externalKey: 'KM-1', provider: 'linear' },

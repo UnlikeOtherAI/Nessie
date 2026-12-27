@@ -232,7 +232,7 @@
     "intro": "Pred akciou, ktorá potrebuje človeka, agent zastaví a zverejní kartu v konverzácii, v ktorej pracuje. Karta hovorí, čo chce urobiť a prečo.",
     "steps": [
       "Prečítajte si kartu. Ak sa zobrazí možnosť <strong>Zobraziť podrobnosti</strong>, použite ju a skontrolujte, čo chce agent urobiť. Ak žiada zverejniť komentár k tiketu so snímkami obrazovky, pred schválením skontrolujte komentár aj obrázky. Ak sa snímka obrazovky nenačíta, skúste to znova. Komentár môžete schváliť až po zobrazení všetkých snímok.",
-      "Stlačte <strong>Schváliť</strong>, aby mohol pokračovať. Pri e-maile je tlačidlo <strong>Odoslať</strong>, alebo <strong>Odoslať e-mail</strong>, ak ho agent napísal zo svojej adresy. Agent pokračuje tam, kde skončil.",
+      "Stlačte <strong>Schváliť</strong>, aby mohol pokračovať. Pri e-maile je tlačidlo <strong>Odoslať</strong>, alebo <strong>Odoslať e-mail</strong>, ak ho agent napísal zo svojej adresy. Agent pokračuje tam, kde skončil. Ak karta nepotvrdí zverejnenie komentára, pred ďalším pokusom ho skontrolujte v aplikácii Linear.",
       "Stlačením tlačidla <strong>Zrušiť</strong> odmietnete navrhovanú akciu. Ak chcete inú zmenu, vysvetlite ju v konverzácii, aby agent mohol pripraviť nový návrh."
     ],
     "notes": [

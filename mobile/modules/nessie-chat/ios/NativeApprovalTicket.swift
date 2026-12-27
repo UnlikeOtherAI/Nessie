@@ -67,11 +67,15 @@ struct NativeTicketApproval: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
+      delivery
       switch phase {
       case .loading:
         HStack { ProgressView(); Text(L("Loading the exact comment…")).font(.caption) }
       case .unavailable:
-        unavailable
+        if env.active {
+          Text(L("This draft is unavailable or its work access ended. Prepare a new draft."))
+            .font(.caption).foregroundStyle(palette.danger)
+        }
       case .ready(let draft):
         comment(draft)
         if env.active && draft.state == "pending" && !missing.isEmpty {
@@ -93,21 +97,18 @@ struct NativeTicketApproval: View {
     }
   }
 
-  /// The draft cannot be read: what the request itself says about it, never a guess.
-  @ViewBuilder private var unavailable: some View {
-    let context = env.context
-    if env.active {
-      Text(L("This draft is unavailable or its work access ended. Prepare a new draft."))
-        .font(.caption).foregroundStyle(palette.danger)
-    }
-    if context["publicationUnconfirmed"].yes {
+  @ViewBuilder private var delivery: some View {
+    switch TicketPublicationReceipt.read(env.context, draftState: draft?.state) {
+    case .unknown:
       Text(L("Could not confirm whether the comment was posted. Check Linear before retrying."))
         .font(.caption).foregroundStyle(palette.danger)
-    }
-    if context["publicationPosted"].yes {
-      Text(context["publicationNotCopied"].yes
-        ? L("The comment was posted to Linear. It was not added to this ticket in Nessie. Check Linear to view it.")
-        : L("The comment was posted to Linear.")).font(.caption).foregroundStyle(palette.textMuted)
+    case .posted:
+      Text(L("The comment was posted to Linear.")).font(.caption).foregroundStyle(palette.textMuted)
+    case .notCopied:
+      Text(L("The comment was posted to Linear. It was not added to this ticket in Nessie. Check Linear to view it."))
+        .font(.caption).foregroundStyle(palette.textMuted)
+    case nil:
+      EmptyView()
     }
   }
 
@@ -132,10 +133,6 @@ struct NativeTicketApproval: View {
     }
     if draft.awaitsAnswer {
       Text(L("This comment asks for an answer.")).font(.caption).foregroundStyle(palette.textMuted)
-    }
-    if draft.state == "unknown" {
-      Text(L("Could not confirm whether the comment was posted. Check Linear before retrying."))
-        .font(.caption).foregroundStyle(palette.danger)
     }
   }
 }

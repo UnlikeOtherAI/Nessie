@@ -232,7 +232,7 @@
     "intro": "Před akcí, která vyžaduje člověka, se agent zastaví a v konverzaci, ve které pracuje, zveřejní kartu. Karta říká, co chce udělat a proč.",
     "steps": [
       "Přečtěte si kartu. Pokud je k dispozici, použijte <strong>Zobrazit podrobnosti</strong> a prohlédněte si, co chce agent provést. Když žádá o zveřejnění komentáře k tiketu se snímky obrazovky, před schválením zkontrolujte komentář i obrázky. Pokud se snímek obrazovky nenačte, zkuste to znovu. Komentář můžete schválit až po zobrazení všech snímků.",
-      "Stiskněte <strong>Schválit</strong>, aby mohl pokračovat. U e-mailu je tlačítko <strong>Odeslat</strong>, nebo <strong>Odeslat e-mail</strong>, pokud ho agent napsal z vlastní adresy. Agent pokračuje tam, kde přestal.",
+      "Stiskněte <strong>Schválit</strong>, aby mohl pokračovat. U e-mailu je tlačítko <strong>Odeslat</strong>, nebo <strong>Odeslat e-mail</strong>, pokud ho agent napsal z vlastní adresy. Agent pokračuje tam, kde přestal. Pokud se zveřejnění komentáře nepotvrdilo, podívejte se před dalším pokusem do Linear.",
       "Navrhovanou akci odmítnete stisknutím <strong>Zrušit</strong>. Chcete-li jinou změnu, vysvětlete ji v konverzaci, aby agent mohl připravit nový návrh."
     ],
     "notes": [

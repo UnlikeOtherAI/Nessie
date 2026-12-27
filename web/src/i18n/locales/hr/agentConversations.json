@@ -232,7 +232,7 @@
     "intro": "Prije radnje koja traži osobu, agent staje i objavljuje karticu u razgovoru u kojem radi. Kartica kaže što želi učiniti i zašto.",
     "steps": [
       "Pročitajte karticu. Ako je ponuđeno, upotrijebite <strong>Prikaži pojedinosti</strong> da biste pregledali što agent želi učiniti. Ako traži objavu komentara na karti s fotografijama zaslona, prije odobravanja provjerite komentar i slike. Ako se snimka zaslona ne učita, pokušajte ponovno. Komentar možete odobriti tek kad se prikažu sve snimke zaslona.",
-      "Pritisnite <strong>Odobri</strong> da se nastavi. Za e-poštu gumb je <strong>Pošalji</strong>, odnosno <strong>Pošalji e-poštu</strong> kad ju je agent napisao sa svoje adrese. Agent nastavlja tamo gdje je stao.",
+      "Pritisnite <strong>Odobri</strong> da se nastavi. Za e-poštu gumb je <strong>Pošalji</strong>, odnosno <strong>Pošalji e-poštu</strong> kad ju je agent napisao sa svoje adrese. Agent nastavlja tamo gdje je stao. Ako kartica ne potvrđuje objavu komentara, provjerite u Linearu prije ponovnog pokušaja.",
       "Pritisnite <strong>Otkaži</strong> da biste odbili predloženu radnju. Ako želite drugu izmjenu, objasnite je u razgovoru kako bi agent mogao pripremiti novi prijedlog."
     ],
     "notes": [
