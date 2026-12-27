@@ -93,7 +93,7 @@
       "Tria <strong>Crea la tasca</strong>. El tiquet apareix a la primera columna del tauler."
     ],
     "after": [
-      "Si tanques el diàleg abans de crear el tiquet, el teu esborrany es guarda per a la propera vegada. Si Nessie no pot confirmar que s’ha creat el tiquet, comprova el tauler abans de tornar-ho a provar per evitar duplicats."
+      "Si tanques el diàleg abans de crear el tiquet, el teu esborrany es guarda per a la propera vegada. Si Nessie no pot confirmar que s’ha creat el tiquet, comprova el tauler abans de tornar-ho a provar per evitar duplicats. Si canvia el tauler, torna a triar les etiquetes, el tipus i l’èpica."
     ]
   },
   "ticketNumbers": {

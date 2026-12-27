@@ -93,7 +93,7 @@
       "Pasirinkite <strong>Sukurti užduotį</strong>. Užduotis pasirodo pirmajame lentos stulpelyje."
     ],
     "after": [
-      "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui. Jei „Nessie“ negali patvirtinti, ar užduotis sukurta, prieš bandydami dar kartą patikrinkite lentą, kad nesukurtumėte dublikato."
+      "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui. Jei „Nessie“ negali patvirtinti, ar užduotis sukurta, prieš bandydami dar kartą patikrinkite lentą, kad nesukurtumėte dublikato. Jei lenta pasikeičia, iš naujo pasirinkite žymas, tipą ir epą."
     ]
   },
   "ticketNumbers": {

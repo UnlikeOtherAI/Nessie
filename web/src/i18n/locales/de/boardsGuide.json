@@ -93,7 +93,7 @@
       "Wählen Sie <strong>Aufgabe erstellen</strong>. Das Ticket erscheint in der ersten Spalte des Boards."
     ],
     "after": [
-      "Schließen Sie den Dialog, bevor Sie das Ticket erstellt haben, wird Ihr Entwurf für das nächste Mal aufbewahrt. Wenn Nessie die Erstellung des Tickets nicht bestätigen kann, prüfe vor dem nächsten Versuch das Board, damit du das Ticket nicht doppelt anlegst."
+      "Schließen Sie den Dialog, bevor Sie das Ticket erstellt haben, wird Ihr Entwurf für das nächste Mal aufbewahrt. Wenn Nessie die Erstellung des Tickets nicht bestätigen kann, prüfe vor dem nächsten Versuch das Board, damit du das Ticket nicht doppelt anlegst. Wenn sich das Board ändert, wählen Sie Labels, Typ und Epic erneut aus."
     ]
   },
   "ticketNumbers": {

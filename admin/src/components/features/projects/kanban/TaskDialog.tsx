@@ -34,7 +34,7 @@ import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { TaskDependenciesSection } from './TaskDependenciesSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import type { TaskHierarchyRefusal } from './task-hierarchy-errors'
-import { displayedTaskAssignee, taskCreateDraftScope, type TaskDraft } from './task-dialog-draft'
+import { displayedTaskAssignee, draftForTicketBoard, patchTicketDraft, taskCreateDraftScope, type TaskDraft } from './task-dialog-draft'
 import { toDateInputValue } from './task-meta'
 import { useTaskDialogCreate, type TaskDialogSource } from './useTaskDialogCreate'
 import { useTaskDialogAutosave } from './useTaskDialogAutosave'
@@ -153,13 +153,8 @@ const TaskDialogEditor = ({
     [parentTaskId, task, taskColumnId],
   )
 
-  // Drafts (docs/navigation/overview.md → "Drafts"): a new ticket's draft is
-  // kept, so dismissing this dialog — by Escape, the scrim or the close cross —
-  // keeps the words instead of asking whether to discard them. Each project /
-  // board keeps its own slot so an unfinished draft (and board-specific labels
-  // or type) never bleeds into another project or board; `+ Create new →
-  // Ticket` uses `new:global`, an epic's *Add ticket* uses `new-in:<epicId>`,
-  // and an open ticket keeps none because each field saves as it is finished.
+  // Fixed boards and epics keep separate drafts. The Create menu keeps the
+  // words across destinations, with type, epic and labels bound to a board.
   const taskDraft = useDraft<TaskDraft>(
     open && !task
       ? draftKey('task', taskCreateDraftScope({
@@ -171,6 +166,8 @@ const TaskDialogEditor = ({
       : null,
     { initial: baseline },
   )
+  const choicesBoardId = pickDestination ? homeBoardId : undefined
+  const draft = draftForTicketBoard(taskDraft.draft, choicesBoardId)
   const {
     assignee: storedAssignee,
     assigneeTouched,
@@ -189,15 +186,15 @@ const TaskDialogEditor = ({
     priority,
     purpose,
     title,
-  } = taskDraft.draft
+  } = draft
   const assignee = displayedTaskAssignee(task?.assigneeDelegated === true, baseline.assignee,
     { assignee: storedAssignee, assigneeTouched })
   const setDraft = taskDraft.setDraft
   const patchDraft = useCallback(
-    (patch: Partial<TaskDraft>) => setDraft((current) => ({ ...current, ...patch })),
-    [setDraft],
+    (patch: Partial<TaskDraft>) => setDraft(current => patchTicketDraft(current, patch, choicesBoardId)),
+    [choicesBoardId, setDraft],
   )
-  const autosave = useTaskDialogAutosave({ draft: taskDraft.draft, patchDraft,
+  const autosave = useTaskDialogAutosave({ draft, patchDraft,
     task: readOnly ? null : task, taskColumnId })
   // An open ticket starts from what it holds each time it is opened.
   const { reset: resetAutosave } = autosave
@@ -269,14 +266,14 @@ const TaskDialogEditor = ({
 
   /** Creates the ticket. An open ticket has nothing to submit: Enter in its title saves the title. */
   const handleSubmit = () => createTask.submit({
-    draft: { ...taskDraft.draft, assignee, labelIds, typeId, parentTaskId: draftParentId, pendingAttachmentIds },
+    draft: { ...draft, assignee, labelIds, typeId, parentTaskId: draftParentId, pendingAttachmentIds },
     destination: { projectId: fieldsProjectId, boardId: homeBoardId },
     draftIsEpic: hierarchy.draftIsEpic, iterationId, source, t, onCreated,
     onDone: () => { taskDraft.clear(); onClose() },
     setAttempted: setAttemptedCreate, setError, setFieldRefusal,
   })
   const sourceView = source && !isEdit
-    ? { projectId: fieldsProjectId, boardId: homeBoardId, draft: taskDraft.draft, patchDraft } : null
+    ? { projectId: fieldsProjectId, boardId: homeBoardId, draft, patchDraft } : null
 
   const handleStatus = async (status: TaskRecord['status']) => {
     if (!task) return

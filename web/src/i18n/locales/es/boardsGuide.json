@@ -93,7 +93,7 @@
       "Elige <strong>Crear tarea</strong>. El ticket aparece en la primera columna del tablero."
     ],
     "after": [
-      "Si cierras el diálogo antes de crear el ticket, tu borrador se guarda para la próxima vez. Si Nessie no puede confirmar si se creó el ticket, comprueba el tablero antes de volver a intentarlo para evitar duplicados."
+      "Si cierras el diálogo antes de crear el ticket, tu borrador se guarda para la próxima vez. Si Nessie no puede confirmar si se creó el ticket, comprueba el tablero antes de volver a intentarlo para evitar duplicados. Si cambia el tablero, vuelve a elegir las etiquetas, el tipo y la épica."
     ]
   },
   "ticketNumbers": {

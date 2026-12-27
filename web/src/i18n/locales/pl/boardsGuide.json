@@ -93,7 +93,7 @@
       "Wybierz <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się w pierwszej kolumnie tablicy."
     ],
     "after": [
-      "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, szkic zostanie zachowany na następny raz. Jeśli Nessie nie może potwierdzić utworzenia zgłoszenia, sprawdź tablicę przed ponowną próbą, aby uniknąć duplikatu."
+      "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, szkic zostanie zachowany na następny raz. Jeśli Nessie nie może potwierdzić utworzenia zgłoszenia, sprawdź tablicę przed ponowną próbą, aby uniknąć duplikatu. Jeśli tablica się zmieni, ponownie wybierz etykiety, typ i epik."
     ]
   },
   "ticketNumbers": {
