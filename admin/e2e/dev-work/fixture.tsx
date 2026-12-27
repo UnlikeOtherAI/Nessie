@@ -32,6 +32,8 @@ import '../../src/styles.css'
  *   path=<route>     where the section stands; `/dev` when absent
  *   state=empty      nothing is being developed and no computer is connected
  *   t3=none          no T3 Code is connected
+ *   settings=refuse  refuse the first availability save
+ *   settings=hold    hold the first save until the journey releases it
  *   theme=<id>       a built-in theme; the product default when absent
  * A route's own query (`view=done`, `view=availability`) rides along as is.
  */
@@ -75,6 +77,8 @@ const answer = (url: string, init?: RequestInit): unknown => {
   return missing(url)
 }
 
+const settingsWrites: unknown[] = []
+Object.assign(window, { settingsWrites })
 const staticFetch = window.fetch.bind(window)
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
@@ -83,6 +87,15 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     && (pathname.startsWith('/__nessie_locales/') || pathname.startsWith('/admin-assets/'))) return staticFetch(input, init)
   if (params.has('restore') && pathname.startsWith('/api/v1/executors/') && sessionStorage.getItem('hold-dev')) {
     await new Promise<void>(resolve => window.addEventListener('resume-dev', () => resolve(), { once: true }))
+  }
+  if (init?.method === 'PUT' && pathname.endsWith('/dev-settings')) {
+    settingsWrites.push(JSON.parse(String(init.body)))
+    if (settingsWrites.length === 1 && params.get('settings') === 'refuse') {
+      return Response.json({ error: { code: 'BAD_REQUEST', message: 'Settings refused' } }, { status: 400 })
+    }
+    if (settingsWrites.length === 1 && params.get('settings') === 'hold') {
+      await new Promise<void>(resolve => window.addEventListener('resume-save', () => resolve(), { once: true }))
+    }
   }
   const result = await answer(pathname + search, init)
   return result instanceof Response ? result : new Response(JSON.stringify(result), {

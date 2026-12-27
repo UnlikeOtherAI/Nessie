@@ -1016,7 +1016,8 @@
     "limit": {
       "title": "How many at once",
       "description": "The most coding sessions that may run here at once, helpers included. A start beyond this number is refused, so the machine cannot be overloaded.",
-      "label": "Sessions at once"
+      "label": "Sessions at once",
+      "invalid": "Enter a whole number from 1 to {{max}}."
     },
     "lend": {
       "label": "Lend to the team",

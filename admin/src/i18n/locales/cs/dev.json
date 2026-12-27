@@ -1022,7 +1022,8 @@
     "limit": {
       "title": "Kolik najednou",
       "description": "Nejvíc programovacích relací, které tady smějí běžet najednou, včetně pomocných. Spuštění nad tento počet se odmítne, takže se stroj nemůže přetížit.",
-      "label": "Relace najednou"
+      "label": "Relace najednou",
+      "invalid": "Zadejte celé číslo od 1 do {{max}}."
     },
     "lend": {
       "label": "Půjčit týmu",

@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 
+import { checkAvailability } from './availability.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -46,6 +47,8 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    const availability = SCREENS.find(screen => screen.name === 'machine-availability')
+    await checkAvailability(page, address(availability, width))
     for (const screen of SCREENS) {
       if (screen.phoneOnly && width !== 390) continue
       await page.goto(address(screen, width), { timeout: 120_000 })

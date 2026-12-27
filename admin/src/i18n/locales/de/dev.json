@@ -1016,7 +1016,8 @@
     "limit": {
       "title": "Wie viele gleichzeitig",
       "description": "Die höchste Zahl von Programmiersitzungen, die hier gleichzeitig laufen dürfen, Hilfssitzungen eingeschlossen. Ein Start über diese Zahl wird abgelehnt, damit der Rechner nicht überlastet wird.",
-      "label": "Gleichzeitige Sitzungen"
+      "label": "Gleichzeitige Sitzungen",
+      "invalid": "Gib eine ganze Zahl zwischen 1 und {{max}} ein."
     },
     "lend": {
       "label": "An das Team verleihen",
