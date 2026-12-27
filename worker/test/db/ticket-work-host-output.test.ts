@@ -64,8 +64,11 @@ runDatabaseTest('a ticket.work run that read its machine\'s output posts it only
     { change: { action: 'add', title: 'Claude says hi' }, ticketId: other.id }), new Error(TICKET_WORK_HOST_OUTPUT_REFUSAL))
 
   // Every other writing tool refuses before it runs: another channel, the ticket's own fields.
+  // A ticket agent is refused personal messaging even before the machine-output check.
+  const message = await executeBuiltinTool('send_message', { channelId: s.channelId, content: 'Claude said…' }, context)
+  assert.equal(message.success, false)
+  assert.match(message.output, /^send_message needs a person behind the run/)
   for (const [tool, args] of [
-    ['send_message', { channelId: s.channelId, content: 'Claude said…' }],
     ['ticket_update', { detail: 'Claude said…', ticketId: task.id }],
     ['agent_conversation_start', { message: 'Claude said…' }],
   ] as const) {
