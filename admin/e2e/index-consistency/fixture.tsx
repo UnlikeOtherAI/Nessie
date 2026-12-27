@@ -178,7 +178,10 @@ const client = {
 } as unknown as ApiClient
 const session = { token: null, me: {
   auth: { providerType: 'local' }, context: { organizationId: id(999), teamId: id(998) }, memberships: [],
-  user: { id: id(900), displayName: 'Fixture reader', roleIds: ['owner'] },
+  user: {
+    id: id(900), displayName: 'Fixture reader', roleIds: ['owner'],
+    superAdmin: surface === 'pricing' && !params.has('ownerOnly'),
+  },
 } } as never
 const query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 Object.assign(window, { indexFixture: {
