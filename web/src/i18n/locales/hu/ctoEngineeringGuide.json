@@ -9,6 +9,7 @@
   "where": {
     "title": "Hol találja az egyes részeket",
     "items": [
+      "Az indítás megerősítése előtt ellenőrizd a csapatot és a jegyeket a parancssorban. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Ügynök → Készségek</strong>: kapcsolja be vagy ki a 14 beépített mérnöki készséget bármelyik ügynöknél.",
       "<strong>Dokumentumok</strong> és <strong>Projekt → Dokumentumok</strong>: tegye közzé a csapat szintű és a projekt-specifikus <code>development.md</code> mérnöki útmutatókat.",
       "<strong>Dev → Modellbeállítások</strong>: válassza ki a csapat alapértelmezett kódolási és felülvizsgálati modelljeit, valamint a gondolkodási szinteket.",

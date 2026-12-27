@@ -9,6 +9,7 @@
   "where": {
     "title": "Gde se nalazi svaki deo",
     "items": [
+      "U komandnoj liniji proverite tim i zadatke pre nego što potvrdite početak rada. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Veštine</strong>: uključite ili isključite 14 ugrađenih inženjerskih veština za bilo kog agenta.",
       "<strong>Dokumenti</strong> i <strong>Projekat → Dokumenti</strong>: objavite timske i projektne priručnike <code>development.md</code>.",
       "<strong>Razvoj → Podešavanja modela</strong>: izaberite podrazumevane modele za kodiranje i preglede i nivoe napora za vaš tim.",

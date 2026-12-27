@@ -37,6 +37,13 @@
 
 ## Execution and authority
 
+The [CTO CLI](../../cli/README.md) uses the same person session, project channel,
+Goal controls and Run now confirmation. The work chip includes `startedByEventId`
+only for the starter while they can still edit the board. This machine-readable
+correlation lets the CLI distinguish acceptance from pickup without exposing
+the proof, private workers or Computer names. It grants no permission to launch,
+link imported sessions, answer requests or override a hold.
+
 - **Origins:** Only `session` human board edits start work; agent/token/system/source never do (source follows only if enabled). Direct connected-app edit = `token` (starts/steers nothing). Relayed convo answer = `session` even via app (rechecks board right; audits `ticket.work_steered` post-commit w/ app cred).
 - **Origin-skipped pickup:** Offers editor assign action (checks assign rule, board, type, existing work; board picker writer). `nessie_task_get` (`includeWork: true`) returns status + skip reason.
 - **Concurrency:** ≤1 live work/ticket; ticket lock serializes pickup/reassign/teardown; thread run slot serializes execution. Dupes dedupe; pending coalesce. Reassign ends old work + requests session-scoped closes; stale assign checked vs current assignee.

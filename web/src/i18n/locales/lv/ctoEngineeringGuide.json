@@ -9,6 +9,7 @@
   "where": {
     "title": "Kur atrodas katra daļa",
     "items": [
+      "Pirms darba sākšanas apstiprināšanas komandrindā pārbaudiet komandu un uzdevumus. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Aģents → Prasmes</strong>: jebkuram aģentam ieslēdziet vai izslēdziet 14 iebūvētās inženierijas prasmes.",
       "<strong>Dokumenti</strong> un <strong>Projekts → Dokumenti</strong>: publicējiet komandas līmeņa un konkrētā projekta <code>development.md</code> inženierijas rokasgrāmatas.",
       "<strong>Dev → Modeļu preferences</strong>: izvēlieties komandas noklusējuma kodēšanas un pārskata modeļus, kā arī piepūles līmeņus.",

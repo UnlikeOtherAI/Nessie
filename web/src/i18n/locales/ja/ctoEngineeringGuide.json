@@ -9,6 +9,7 @@
   "where": {
     "title": "各機能の場所",
     "items": [
+      "コマンドラインで開始を確定する前に、チームとチケットを確認してください。 <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>エージェント → スキル</strong>: 任意のエージェントで、14個の組み込みエンジニアリングスキルをオン・オフします。",
       "<strong>ドキュメント</strong>と<strong>プロジェクト → ドキュメント</strong>: チーム全体およびプロジェクト別の<code>development.md</code>エンジニアリングプレイブックを公開します。",
       "<strong>Dev → モデル設定</strong>: チームで使うコーディングおよびレビューの既定モデルと推論レベルを選びます。",

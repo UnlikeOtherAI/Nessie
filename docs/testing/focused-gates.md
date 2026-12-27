@@ -6,6 +6,7 @@ Find each changed component's gate here before verifying. Follow [the testing st
 
 | Area | Command / Gate | Env / Scope | Guide |
 |---|---|---|---|
+| CTO CLI | `pnpm --filter @nessie/cli exec node --import tsx --test test/cto.test.ts` and `dev-t3-db` | Loopback fixture, optional `NESSIE_TEST_COMPILED=1` after build. Disposable PostgreSQL for the signed event and starter-only pickup. | [CLI guide](../../cli/README.md) |
 | Self-hosting | Fresh-machine install check (no GitHub creds) | Local | [self-hosting.md](../self-hosting.md), [website-focused-gates.md](website-focused-gates.md#self-hosting) |
 | Android phones & tablets | Compose launch, scoped grants, Channels/Clients/Calendar/Mail/Dev | Local native | [android-compose-pages.md](android-compose-pages.md) |
 | Native build & release scope | `node --test scripts/native-build-inputs.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/release-components.test.mjs` | No DB / no native build | [testing.md](../standards/testing.md#verification-scope) |

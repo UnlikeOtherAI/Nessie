@@ -9,6 +9,7 @@
   "where": {
     "title": "Di mana setiap bagian berada",
     "items": [
+      "Di baris perintah, periksa tim dan tiket sebelum mengonfirmasi dimulainya pekerjaan. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agen → Keterampilan</strong>: aktifkan atau nonaktifkan 14 keterampilan rekayasa bawaan untuk agen mana pun.",
       "<strong>Dokumen</strong> dan <strong>Proyek → Dokumen</strong>: terbitkan buku panduan rekayasa <code>development.md</code> tingkat tim dan khusus proyek.",
       "<strong>Dev → Preferensi model</strong>: pilih model pengkodean dan tinjauan default beserta tingkat upaya untuk tim Anda.",

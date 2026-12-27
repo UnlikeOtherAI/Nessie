@@ -9,6 +9,7 @@
   "where": {
     "title": "Hvar hver hluti býr",
     "items": [
+      "Athugaðu teymið og verkefnin á skipanalínunni áður en þú staðfestir að vinna hefjist. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Umboðsmaður → Færni</strong>: kveiktu eða slökktu á 14 innbyggðum verkfræðifærnum fyrir hvaða umboðsmann sem er.",
       "<strong>Skjöl</strong> og <strong>Verkefni → Skjöl</strong>: birtu teymisvíðar og verkefnabundnar <code>development.md</code> verkfræðihandbækur.",
       "<strong>Dev → Líkanastillingar</strong>: veldu sjálfgefin forritunar- og yfirferðarlíkön og áreynslustig fyrir teymið þitt.",

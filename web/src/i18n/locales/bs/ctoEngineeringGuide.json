@@ -9,6 +9,7 @@
   "where": {
     "title": "Gdje se koji dio nalazi",
     "items": [
+      "U komandnoj liniji provjerite tim i zadatke prije nego što potvrdite početak rada. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Vještine</strong>: uključite ili isključite 14 ugrađenih inženjerskih vještina za bilo kojeg agenta.",
       "<strong>Dokumenti</strong> i <strong>Projekat → Dokumenti</strong>: objavite timske i projektne <code>development.md</code> inženjerske priručnike.",
       "<strong>Dev → Postavke modela</strong>: odaberite zadane modele i nivoe truda za kodiranje i pregled za vaš tim.",

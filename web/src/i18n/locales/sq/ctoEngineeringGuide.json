@@ -9,6 +9,7 @@
   "where": {
     "title": "Ku ndodhet secila pjesë",
     "items": [
+      "Në rreshtin e komandave, kontrolloni ekipin dhe detyrat para se të konfirmoni nisjen. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agjenti → Aftësitë</strong>: aktivizoni ose çaktivizoni 14 aftësitë e integruara inxhinierike për çdo agjent.",
       "<strong>Dokumentet</strong> dhe <strong>Projekti → Dokumentet</strong>: publikoni udhëzuesit tuaj inxhinierikë <code>development.md</code> në nivel ekipi dhe projekti.",
       "<strong>Zhvillimi → Preferencat e modeleve</strong>: zgjidhni modelet e parazgjedhura të kodimit dhe rishikimit si dhe nivelet e përpjekjes për ekipin tuaj.",

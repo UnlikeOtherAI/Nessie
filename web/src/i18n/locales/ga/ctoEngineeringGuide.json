@@ -9,6 +9,7 @@
   "where": {
     "title": "Cá bhfuil gach cuid",
     "items": [
+      "Ar an líne orduithe, seiceáil an fhoireann agus na ticéid sula ndeimhníonn tú an tús. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Gníomhaire → Scileanna</strong>: cuir na 14 scil innealtóireachta ionsuite ar siúl nó as d’aon ghníomhaire.",
       "<strong>Doiciméid</strong> agus <strong>Tionscadal → Doiciméid</strong>: foilsigh do lámhleabhair innealtóireachta <code>development.md</code> don fhoireann ar fad agus do thionscadail ar leith.",
       "<strong>Dev → Sainroghanna samhla</strong>: roghnaigh samhlacha réamhshocraithe códaithe agus athbhreithnithe agus leibhéil iarrachta do d’fhoireann.",

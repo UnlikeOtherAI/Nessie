@@ -9,6 +9,7 @@
   "where": {
     "title": "Kus iga osa asub",
     "items": [
+      "Enne käivitamise kinnitamist kontrolli käsureal meeskonda ja ülesandeid. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Oskused</strong>: lülita 14 sisseehitatud arendusoskust mis tahes agendi jaoks sisse või välja.",
       "<strong>Dokumendid</strong> ja <strong>Projekt → Dokumendid</strong>: avalda kogu meeskonna ja projektipõhised <code>development.md</code> arendusjuhendid.",
       "<strong>Dev → Mudeli eelistused</strong>: vali oma meeskonnale vaikimisi koodikirjutamise ja ülevaatuse mudelid ning pingutustasemed.",

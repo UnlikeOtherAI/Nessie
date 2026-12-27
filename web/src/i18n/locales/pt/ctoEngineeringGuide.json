@@ -9,6 +9,7 @@
   "where": {
     "title": "Onde fica cada parte",
     "items": [
+      "Na linha de comandos, verifique a equipa e os pedidos antes de confirmar o início. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agente → Competências</strong>: ative ou desative as 14 competências de engenharia integradas para qualquer agente.",
       "<strong>Documentos</strong> e <strong>Projeto → Documentos</strong>: publique os seus guias de engenharia <code>development.md</code> da equipa e do projeto.",
       "<strong>Dev → Preferências de modelos</strong>: escolha modelos e níveis de esforço predefinidos para codificação e revisão na sua equipa.",

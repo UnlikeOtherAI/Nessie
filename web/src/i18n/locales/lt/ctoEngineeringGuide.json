@@ -9,6 +9,7 @@
   "where": {
     "title": "Kur yra kiekviena dalis",
     "items": [
+      "Prieš patvirtindami darbo pradžią, komandų eilutėje patikrinkite komandą ir užduotis. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agentas → Įgūdžiai</strong>: bet kuriam agentui įjunkite arba išjunkite 14 integruotų inžinerijos įgūdžių.",
       "<strong>Dokumentai</strong> ir <strong>Projektas → Dokumentai</strong>: paskelbkite visos komandos ir konkretaus projekto <code>development.md</code> inžinerijos vadovus.",
       "<strong>Dev → Modelių nuostatos</strong>: pasirinkite numatytuosius komandos kodavimo ir peržiūros modelius bei pastangų lygius.",

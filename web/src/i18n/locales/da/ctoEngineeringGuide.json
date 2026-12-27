@@ -9,6 +9,7 @@
   "where": {
     "title": "Hvor de enkelte dele bor",
     "items": [
+      "Kontrollér teamet og opgaverne på kommandolinjen, før du bekræfter starten. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Færdigheder</strong>: slå de 14 indbyggede udviklingsfærdigheder til eller fra for enhver agent.",
       "<strong>Dokumenter</strong> og <strong>Projekt → Dokumenter</strong>: udgiv dine team- og projektspecifikke <code>development.md</code>-håndbøger.",
       "<strong>Dev → Modelpræferencer</strong>: vælg standardmodeller og indsatsniveauer for kodning og gennemgang for dit team.",
