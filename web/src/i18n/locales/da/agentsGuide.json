@@ -223,7 +223,7 @@
       "<strong>Clients-kanaler</strong> — hver Clients-kanal, agenten er på i dette team: dens type, agentens rolle dér, om agenten har instruktioner til den, og for et website-chat de mapper, den svarer ud fra, og dagens automatiske svar. Hver række åbner kanalens side, hvor rolle og instruktioner ændres. Afsnittet siger også: “Når denne agent svarer websitebesøgende, kan den kun bruge de valgte svarmapper og værktøjerne til kundesvar.”"
     ],
     "check": "Hvis du har systemadministratoradgang hos UnlikeOtherAI, giver <strong>Værktøjer og apps</strong> mulighed for <strong>Tjek adgang</strong>, så du kan se, hvad agenten kan få adgang til, og hvorfor.",
-    "protected": "Cloudbrowser, projekt- og andre beskyttede værktøjer er til en organisationsejer eller administrator at give.",
+    "protected": "Cloudbrowser, projekt- og andre beskyttede værktøjer er til en organisationsejer eller administrator at give. Hvis et DeepCRM-værktøj kræver ny tilladelse, er det slået fra, indtil tilladelsen er givet igen.",
     "figureAlt": "En agents Adgang, åbnet fra Avanceret, med kontakter til dens værktøjer og tilsluttede apps",
     "figureCaption": "Adgang: hver kontakt gemmes, når du trykker på den."
   },

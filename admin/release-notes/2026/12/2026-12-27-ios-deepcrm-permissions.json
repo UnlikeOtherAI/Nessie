@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "See which DeepCRM tools need permission again",
+  "changes": [
+    "On iPhone and iPad, Tools and apps now shows a DeepCRM tool as off when its old permission no longer applies. An owner can grant it again with one tap."
+  ]
+}

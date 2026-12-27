@@ -27,6 +27,7 @@ def main():
         "pad-column-sizing": ["Catalogue.generated", "MenuColumnLanes", "PadColumnSizing"],
         "chat-markdown": ["ChatMarkdownParser", "ChatTeamDiagram", "ChatFlowchart"],
         "chat-triggers": ["ChatWire", "ConversationTriggerFacts"],
+        "agent-tool-policy": ["ChatWire", "Admin/Agents/AdminAgentToolCatalog"],
         "chat-cards": ["ChatWire", "ChatCardCatalogue"],
         "calls-native": ["ChatWire", "ChatCardCatalogue", "Calls/CallRingLog"],
         "agent-failure-notice": ["ChatWire", "ChatAgentFailureNotice"],

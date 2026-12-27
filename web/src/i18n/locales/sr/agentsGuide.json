@@ -223,7 +223,7 @@
       "<strong>Kanali u Klijentima</strong> — svaki kanal u Klijentima na kome je agent u ovom timu: njegova vrsta, uloga agenta na njemu, ima li agent uputstva za njega, a kod razgovora na sajtu fascikle iz kojih odgovara i današnji automatski odgovori. Svaki red otvara stranicu kanala, gde se menjaju uloga i uputstva. Odeljak takođe kaže: „Kada odgovara posetiocima sajta, ovaj agent može da koristi samo izabrane fascikle sa odgovorima i alate za odgovaranje kupcima.“"
     ],
     "check": "Ako imate pristup administratora sustava UnlikeOtherAI, <strong>Alati i aplikacije</strong> nude <strong>Provjeri pristup</strong> da biste videli čemu agent može pristupiti i zašta.",
-    "protected": "Pregledač u oblaku, projekti i drugi zaštićeni alati dodeljuju se od strane vlasnika ili administratora organizacije.",
+    "protected": "Pregledač u oblaku, projekti i drugi zaštićeni alati dodeljuju se od strane vlasnika ili administratora organizacije. Ako je alatu iz DeepCRM-a potrebna nova dozvola, ostaje isključen dok je ne dobije.",
     "figureAlt": "Pristup agenta, otvoren iz Napredno, sa prekidačima za njegove alate i povezane aplikacije",
     "figureCaption": "Pristup: svaki prekidač se čuva čim ga pritisnete."
   },

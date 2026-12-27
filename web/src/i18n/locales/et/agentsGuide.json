@@ -223,7 +223,7 @@
       "<strong>Klientide kanalid</strong> — iga selle meeskonna Klientide kanal, kus agent on: selle liik, agendi roll seal, kas agendil on selle jaoks juhised, ja veebivestluse puhul kaustad, millest ta vastab, ning tänased automaatsed vastused. Iga rida avab kanali lehe, kus rolli ja juhiseid muudetakse. Jaotis ütleb ka: „Veebilehe külastajatele vastates tohib see agent kasutada ainult valitud vastuste kaustu ja kliendile vastamise tööriistu.“"
     ],
     "check": "Kui sul on UnlikeOtherAI süsteemiadministraatori juurdepääs, pakub <strong>Tools and apps</strong> valikut <strong>Check access</strong>, et näha, milleni agent ulatub ja miks.",
-    "protected": "Pilvebrauseri, projekti ja muid kaitstud tööriistu annab organisatsiooni omanik või administraator.",
+    "protected": "Pilvebrauseri, projekti ja muid kaitstud tööriistu annab organisatsiooni omanik või administraator. Kui DeepCRM-i tööriist vajab uut luba, jääb see loa andmiseni välja lülitatuks.",
     "figureAlt": "Agendi Ligipääs, mis avatakse vahekaardilt Täpsemalt, lülititega tema tööriistade ja ühendatud rakenduste jaoks",
     "figureCaption": "Ligipääs: iga lüliti salvestub, kui vajutad."
   },

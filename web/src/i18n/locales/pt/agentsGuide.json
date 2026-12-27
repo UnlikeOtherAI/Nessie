@@ -223,7 +223,7 @@
       "<strong>Canais de Clientes</strong> — todos os canais de Clientes em que o agente está nesta equipa: o tipo, a função do agente, se o agente tem instruções para o canal e, num chat do site, as pastas de que responde e as respostas automáticas de hoje. Cada linha abre a página do canal, onde a função e as instruções se alteram. A secção também diz: «Ao responder a visitantes do site, este agente só pode usar as pastas de respostas escolhidas e as ferramentas de resposta a clientes.»"
     ],
     "check": "Se você tiver acesso de administrador do sistema UnlikeOtherAI, <strong>Ferramentas e aplicativos</strong> oferecerá <strong>Verificar acesso</strong> para mostrar a que o agente pode chegar e por quê.",
-    "protected": "O navegador na cloud, os projetos e outras ferramentas protegidas são concedidos por um proprietário ou administrador da organização.",
+    "protected": "O navegador na cloud, os projetos e outras ferramentas protegidas são concedidos por um proprietário ou administrador da organização. Se uma ferramenta do DeepCRM precisar de uma nova autorização, permanece desativada até a receber.",
     "figureAlt": "Acesso de um agente, aberto a partir de Avançado, com interruptores para as suas ferramentas e apps ligadas",
     "figureCaption": "Acesso: cada interruptor é guardado quando o carrega."
   },

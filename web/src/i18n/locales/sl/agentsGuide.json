@@ -223,7 +223,7 @@
       "<strong>Kanali v Clients</strong> — vsak kanal v Clients, na katerem je agent v tej ekipi: njegova vrsta, agentova vloga tam, ali ima agent zanj navodila, in pri klepetu na spletnem mestu mape, iz katerih odgovarja, ter današnji samodejni odgovori. Vsaka vrstica odpre stran kanala, kjer se spremenita vloga in navodila. Razdelek pove tudi: „Ko odgovarja obiskovalcem spletnega mesta, lahko ta agent uporablja samo izbrane mape z odgovori in orodja za odgovarjanje strankam.“"
     ],
     "check": "Če imate sistemski skrbniški dostop UnlikeOtherAI, <strong>Orodja in aplikacije</strong> ponujajo <strong>Preveri dostop</strong>, da vidite, do česa agent lahko dostopa in zakaj.",
-    "protected": "Brskalnik v oblaku, projekti in druga zaščitena orodja lahko dodeli lastnik ali skrbnik organizacije.",
+    "protected": "Brskalnik v oblaku, projekti in druga zaščitena orodja lahko dodeli lastnik ali skrbnik organizacije. Če orodje DeepCRM potrebuje novo dovoljenje, ostane izklopljeno, dokler ga ne dobi.",
     "figureAlt": "Dostop agenta, odprt iz zavihka Napredno, s stikali za njegova orodja in povezane aplikacije",
     "figureCaption": "Dostop: vsako stikalo se shrani, ko ga pritisnete."
   },

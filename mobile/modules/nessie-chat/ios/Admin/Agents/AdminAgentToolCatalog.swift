@@ -235,6 +235,13 @@ struct AdminAgentToolCatalog {
   var ordinary: [AdminAgentTool] {
     tools.filter { !$0.protected } + crmTools.filter { $0.crm?.explicit == false }
   }
+
+  /// A saved policy bit can outlive the grant. DeepCRM rows start at their live defaultEnabled verdict.
+  func openingPolicy(_ policy: [String: Bool]) -> [String: Bool] {
+    var result = policy
+    for tool in crmTools { result[tool.key] = nil }
+    return result
+  }
 }
 
 /// The operations of AdGoes.live a hired advertising agent may be given.

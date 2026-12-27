@@ -1,0 +1,36 @@
+import Foundation
+
+func adminText(_ key: String) -> String { key }
+
+func tool(_ key: String, enabled: Bool, explicit: Bool = true) -> ChatValue {
+  .object([
+    "name": .string(key), "registryEntryId": .string(key), "access": .string(explicit ? "explicit" : "standard"),
+    "enabled": .flag(enabled), "stale": .flag(explicit && !enabled),
+  ])
+}
+
+func catalogue(mayGrant: Bool, renewed: Bool = false) -> AdminAgentToolCatalog {
+  let builtIns = ChatValue.array([.object(["id": .string("web")])])
+  var catalog = AdminAgentToolCatalog.shared(builtIns: builtIns, registry: .null, admin: mayGrant)
+  let group = ChatValue.object(["tools": .array([
+    tool("archive", enabled: renewed), tool("export", enabled: true), tool("read", enabled: false, explicit: false),
+  ])])
+  let team = ChatValue.object(["groups": .array([group]), "instanceId": .string("team")])
+  catalog.add(crm: .object(["viewerCanGrant": .flag(mayGrant), "teams": .array([team])]))
+  return catalog
+}
+
+let owner = catalogue(mayGrant: true)
+let raw = ["archive": true, "export": false, "read": true, "web": false]
+let opened = owner.openingPolicy(raw)
+let stale = owner.crmTools[0]
+precondition(!AdminAgentToolPolicy.isOn(stale, opened))
+precondition(AdminAgentToolPolicy.canMove(stale, opened))
+precondition(AdminAgentToolPolicy.isOn(owner.crmTools[1], opened))
+precondition(!AdminAgentToolPolicy.canMove(catalogue(mayGrant: false).crmTools[0], opened))
+var changed = opened
+changed["archive"] = true
+precondition(AdminAgentToolPolicy.isOn(stale, changed))
+precondition(AdminAgentToolPolicy.build(owner.ordinary, changed) == ["read": false, "web": false])
+let reloaded = catalogue(mayGrant: true, renewed: true)
+precondition(AdminAgentToolPolicy.isOn(reloaded.crmTools[0], reloaded.openingPolicy(raw)))
