@@ -103,7 +103,7 @@
     "write": {
       "title": "Escrever e publicar um documento",
       "steps": [
-        "Abra o documento e carregue em <strong>Editar</strong>.",
+        "Abra o documento e carregue em <strong>Editar</strong>. Os leitores de ecrã identificam o texto guardado como documento e o editor como caixa de texto.",
         "Escreva. Num documento que já existe, as suas alterações são guardadas à medida que escreve.",
         "Carregue em <strong>Publicar</strong> quando estiver pronto para os outros, ou mantenha-o como rascunho. Carregue em <strong>Concluído</strong> para deixar de editar."
       ],

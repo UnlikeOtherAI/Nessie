@@ -103,7 +103,7 @@
     "write": {
       "title": "Napíšte a zverejnite dokument",
       "steps": [
-        "Otvorte dokument a stlačte <strong>Upraviť</strong>.",
+        "Otvorte dokument a stlačte <strong>Upraviť</strong>. Čítačky obrazovky rozpoznajú uložený text ako dokument a editor ako textové pole.",
         "Píšte. V existujúcom dokumente sa vaše zmeny ukladajú počas písania.",
         "Stlačte <strong>Zverejniť</strong>, keď je pripravený pre ostatných, alebo ho nechajte ako koncept. Stlačte <strong>Hotovo</strong>, aby ste prestali upravovať."
       ],

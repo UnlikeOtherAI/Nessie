@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Screen readers can distinguish reading from editing",
+  "changes": [
+    "On the web, saved rich text is identified as a document. Choosing Edit opens a text box for the document body."
+  ]
+}

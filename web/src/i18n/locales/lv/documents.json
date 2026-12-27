@@ -103,7 +103,7 @@
     "write": {
       "title": "Uzrakstiet un publicējiet dokumentu",
       "steps": [
-        "Atveriet dokumentu un nospiediet <strong>Rediģēt</strong>.",
+        "Atveriet dokumentu un nospiediet <strong>Rediģēt</strong>. Ekrānlasītāji saglabāto tekstu atpazīst kā dokumentu, bet redaktoru kā teksta lauku.",
         "Rakstiet. Esošā dokumentā jūsu izmaiņas saglabājas, kamēr rakstāt.",
         "Nospiediet <strong>Publicēt</strong>, kad tas ir gatavs citiem, vai paturiet to kā melnrakstu. Nospiediet <strong>Gatavs</strong>, lai pārtrauktu rediģēšanu."
       ],

@@ -103,7 +103,7 @@
     "write": {
       "title": "Scrivere e pubblicare un documento",
       "steps": [
-        "Apri il documento e premi <strong>Modifica</strong>.",
+        "Apri il documento e premi <strong>Modifica</strong>. I lettori di schermo riconoscono il testo salvato come documento e l’editor come casella di testo.",
         "Scrivi. In un documento già esistente, le modifiche si salvano mentre scrivi.",
         "Premi <strong>Pubblica</strong> quando è pronto per gli altri, oppure conservalo come bozza. Premi <strong>Fine</strong> per smettere di modificare."
       ],

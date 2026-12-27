@@ -103,7 +103,7 @@
     "write": {
       "title": "Kirjoita ja julkaise dokumentti",
       "steps": [
-        "Avaa dokumentti ja paina <strong>Muokkaa</strong>.",
+        "Avaa dokumentti ja paina <strong>Muokkaa</strong>. Ruudunlukija tunnistaa tallennetun tekstin asiakirjaksi ja muokkausalueen tekstikentäksi.",
         "Kirjoita. Olemassa olevassa dokumentissa muutokset tallentuvat kirjoittaessasi.",
         "Paina <strong>Julkaise</strong>, kun se on valmis muille, tai pidä se luonnoksena. Paina <strong>Valmis</strong> lopettaaksesi muokkaamisen."
       ],

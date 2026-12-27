@@ -103,7 +103,7 @@
     "write": {
       "title": "Napišite in objavite dokument",
       "steps": [
-        "Odprite dokument in pritisnite <strong>Uredi</strong>.",
+        "Odprite dokument in pritisnite <strong>Uredi</strong>. Bralniki zaslona prepoznajo shranjeno besedilo kot dokument, urejevalnik pa kot besedilno polje.",
         "Pišite. V obstoječem dokumentu se vaše spremembe shranijo sproti, medtem ko tipkate.",
         "Pritisnite <strong>Objavi</strong>, ko je pripravljen za druge, ali ga pustite kot osnutek. Pritisnite <strong>Končano</strong>, da prenehate urejati."
       ],

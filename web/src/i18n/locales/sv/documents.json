@@ -103,7 +103,7 @@
     "write": {
       "title": "Skriv och publicera ett dokument",
       "steps": [
-        "Öppna dokumentet och tryck på <strong>Redigera</strong>.",
+        "Öppna dokumentet och tryck på <strong>Redigera</strong>. Skärmläsare känner igen den sparade texten som ett dokument och redigeraren som ett textfält.",
         "Skriv. I ett dokument som redan finns sparas dina ändringar medan du skriver.",
         "Tryck på <strong>Publicera</strong> när det är klart för andra, eller behåll det som utkast. Tryck på <strong>Klar</strong> för att sluta redigera."
       ],

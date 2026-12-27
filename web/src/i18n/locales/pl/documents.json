@@ -103,7 +103,7 @@
     "write": {
       "title": "Napisz i opublikuj dokument",
       "steps": [
-        "Otwórz dokument i naciśnij <strong>Edytuj</strong>.",
+        "Otwórz dokument i naciśnij <strong>Edytuj</strong>. Czytniki ekranu rozpoznają zapisany tekst jako dokument, a edytor jako pole tekstowe.",
         "Pisz. W istniejącym dokumencie zmiany zapisują się w trakcie pisania.",
         "Naciśnij <strong>Opublikuj</strong>, gdy dokument jest gotowy dla innych, albo zachowaj go jako szkic. Naciśnij <strong>Gotowe</strong>, aby przestać edytować."
       ],

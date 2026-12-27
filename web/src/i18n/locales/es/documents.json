@@ -103,7 +103,7 @@
     "write": {
       "title": "Escribe y publica un documento",
       "steps": [
-        "Abre el documento y pulsa <strong>Editar</strong>.",
+        "Abre el documento y pulsa <strong>Editar</strong>. Los lectores de pantalla identifican el texto guardado como un documento y el editor como un cuadro de texto.",
         "Escribe. En un documento que ya existe, tus cambios se guardan mientras escribes.",
         "Pulsa <strong>Publicar</strong> cuando esté listo para otros, o guárdalo como borrador. Pulsa <strong>Listo</strong> para dejar de editar."
       ],

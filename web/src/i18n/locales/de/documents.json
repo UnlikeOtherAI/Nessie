@@ -103,7 +103,7 @@
     "write": {
       "title": "Ein Dokument schreiben und veröffentlichen",
       "steps": [
-        "Öffnen Sie das Dokument und drücken Sie <strong>Bearbeiten</strong>.",
+        "Öffnen Sie das Dokument und drücken Sie <strong>Bearbeiten</strong>. Screenreader erkennen den gespeicherten Text als Dokument und beim Bearbeiten als Textfeld.",
         "Schreiben Sie. In einem vorhandenen Dokument werden Ihre Änderungen beim Tippen gespeichert.",
         "Drücken Sie <strong>Veröffentlichen</strong>, wenn es für andere bereit ist, oder behalten Sie es als Entwurf. Drücken Sie <strong>Fertig</strong>, um das Bearbeiten zu beenden."
       ],

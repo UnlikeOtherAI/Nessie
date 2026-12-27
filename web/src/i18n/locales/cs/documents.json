@@ -103,7 +103,7 @@
     "write": {
       "title": "Napište a zveřejněte dokument",
       "steps": [
-        "Otevřete dokument a stiskněte <strong>Upravit</strong>.",
+        "Otevřete dokument a stiskněte <strong>Upravit</strong>. Čtečky obrazovky označují uložený obsah jako dokument a při úpravách jako textové pole.",
         "Pište. V existujícím dokumentu se vaše změny ukládají, jak píšete.",
         "Až bude hotový pro ostatní, stiskněte <strong>Zveřejnit</strong>, nebo ho ponechte jako koncept. Úpravy ukončíte tlačítkem <strong>Hotovo</strong>."
       ],
