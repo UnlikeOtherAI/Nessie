@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Svar</strong> viser hver person som <strong>Venter på svar</strong>, <strong>Accepteret</strong>, <strong>Afvist</strong>, <strong>Ubesvaret</strong> eller <strong>Annulleret</strong>.",
-      "<strong>Annullér opkald</strong> stopper ringningen, før nogen har deltaget. <strong>Afslut opkald</strong> afslutter et opkald, der er i gang. Opkaldet fortsætter, hvis du blot lukker vinduet. Hvis du startede eller besvarede opkaldet, kan du åbne betjeningsknapperne igen med opkaldsknappen øverst i chatten.",
+      "<strong>Annullér opkald</strong> stopper ringningen, før nogen har deltaget. <strong>Afslut opkald</strong> afslutter et opkald, der er i gang. Opkaldet fortsætter, hvis du blot lukker vinduet. Hvis du startede eller besvarede opkaldet, kan du åbne betjeningsknapperne igen med opkaldsknappen øverst i chatten. Du har stadig adgang til opkaldsknapperne, hvis forbindelsen kortvarigt svigter.",
       "En kanal har kun ét opkald ad gangen. Hvis et allerede kører, tilbyder <strong>Opkald er allerede i gang</strong> at <strong>Deltag i det eksisterende opkald</strong>. Hvis anmodningen om at afslutte et opkald kommer for sent, afbryder den ikke det næste opkald."
     ]
   },

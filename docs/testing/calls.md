@@ -47,6 +47,12 @@ The database case in `api/test/call-action-response.test.ts` ends A, starts
 and accepts B in the same room, then replays End for A. Expect a 409 and B
 still active.
 
+In `?scenario=start-refresh` every read after Start returns 503. Start the
+synthetic call, close the dialog and reopen it from the header. Press End
+call. The fixture now confirms the meeting has already ended. Join must
+disappear even though the following read fails too. Repeat on native with
+simulated read failures. A 403 or 404 on the channel read must clear Join.
+
 For start failures, use `/e2e/calls/index.html?scenario=start-google`,
 `?scenario=start-teams` or `?scenario=start-offline`. Press Start a call.
 The first two should offer Connected accounts and Microsoft 365 respectively.

@@ -222,9 +222,14 @@ final class ConversationController: ObservableObject {
   }
 
   private func readCall(_ context: ConversationContext) async -> ConversationCall? {
-    guard !context.isAssistant, let value = await read("/api/v1/messaging/channels/" + context.channel.id + "/call")
-    else { return nil }
-    return ConversationCall(value)
+    guard !context.isAssistant else { return nil }
+    do {
+      let path = "/api/v1/messaging/channels/" + context.channel.id + "/call"
+      return ConversationCall(try await api.get(path, forceNetwork: true))
+    } catch {
+      if let status = (error as? ChatFailure)?.status, [401, 403, 404, 410].contains(status) { return nil }
+      return extras.call
+    }
   }
 
   func setHasReminders(_ value: Bool) { extras.hasReminders = value }
@@ -250,8 +255,13 @@ final class ConversationController: ObservableObject {
     do {
       try await origin.get("/api/v1/messaging/calls/" + call.id + "/" + action, "POST", [:])
     } catch {
-      if let status = (error as? ChatFailure)?.status, status == 404 || status == 409,
-         current(origin, path), extras.call?.id == call.id { await refreshCall() }
+      if let refusal = error as? ChatFailure, refusal.status == 404 || refusal.status == 409,
+         current(origin, path), extras.call?.id == call.id {
+        if ["CALL_NOT_ACTIVE", "CALL_NOT_FOUND", "CHANNEL_NOT_FOUND"].contains(refusal.code) {
+          extras.call = nil
+        }
+        await refreshCall()
+      }
       throw error
     }
     guard current(origin, path), extras.call?.id == call.id else { return }

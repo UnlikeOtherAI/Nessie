@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import {
   CallInviteUpdatedEventSchema,
   CallUpdatedEventSchema,
@@ -11,7 +12,7 @@ import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { callKeys } from './keys'
-import { refreshChannelCall } from './active-call-cache'
+import { readChannelCall, refreshChannelCall } from './active-call-cache'
 
 type CallRealtimeEvent =
   | { data: CallInviteUpdatedEvent; event: 'call.invite.updated' }
@@ -62,15 +63,11 @@ export const useActiveCall = (channelId: string | undefined) => {
 
   return useApiQuery<CallRecord | null>({
     enabled: Boolean(channelId),
-    queryFn: async (apiClient) => {
-      try {
-        return await apiClient.get<CallRecord | null>(`/api/v1/messaging/channels/${channelId}/call`)
-      } catch {
-        return null
-      }
-    },
+    queryFn: apiClient => readChannelCall(() =>
+      apiClient.get<CallRecord | null>(`/api/v1/messaging/channels/${channelId}/call`)),
     queryKey,
-    refetchInterval: (query) => (query.state.data ? 5_000 : 30_000),
+    retry: false,
+    refetchInterval: (query) => (query.state.data || query.state.status === 'error' ? 5_000 : 30_000),
     staleTime: 10_000,
   })
 }
@@ -86,9 +83,18 @@ export const useStartCall = () =>
   })
 
 const useFinishCall = (action: 'cancel' | 'end') =>
-  useApiMutation<CallRecord, string>({
-    mutationFn: (apiClient, callId) => apiClient.post<CallRecord>(`/api/v1/messaging/calls/${callId}/${action}`, {}),
-    onSuccess: (data, _callId, { queryClient }) => refreshChannelCall(queryClient, data),
+  useApiMutation<CallRecord, Pick<CallRecord, 'id' | 'channelId' | 'revision'>>({
+    mutationFn: (apiClient, { id }) => apiClient.post<CallRecord>(`/api/v1/messaging/calls/${id}/${action}`, {}),
+    onSuccess: (data, _call, { queryClient }) => refreshChannelCall(queryClient, data),
+    onError: (error, call, { queryClient }) => {
+      if (!(error instanceof ApiClientError)) return
+      if (error.code === 'CALL_NOT_ACTIVE' || error.code === 'CALL_NOT_FOUND' || error.code === 'CHANNEL_NOT_FOUND') {
+        refreshChannelCall(queryClient, { ...call, status: 'ended' })
+      } else if (error.status === 404 || error.status === 409) {
+        // A ringing call may have been accepted while Cancel was on the way.
+        void queryClient.invalidateQueries({ queryKey: callKeys.forChannel(call.channelId) })
+      }
+    },
   })
 
 export const useCancelCall = () => useFinishCall('cancel')
