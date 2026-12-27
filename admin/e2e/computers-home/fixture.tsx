@@ -1,3 +1,4 @@
+import { requestUrl } from '../support/request-url'
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -61,7 +62,7 @@ const USERS: UserRecord[] = PEOPLE.map((name, index) => ({
 }))
 
 const yours: ComputerSummary[] = [
-  { access: { kind: 'yours' }, id: 'studio-mac', lastSeenAt: minutesAgo(2), name: 'Studio Mac',
+  { access: { kind: 'yours' }, id: '11111111-0000-4000-8000-000000000001', lastSeenAt: minutesAgo(2), name: 'Studio Mac',
     os: 'macos', presence: 'online', running: 1 },
   { access: { kind: 'yours' }, id: 'thinkpad', lastSeenAt: minutesAgo(60 * 24 * 3), name: 'Ondrej’s ThinkPad',
     os: 'linux', presence: 'offline', running: 0 },
@@ -83,6 +84,7 @@ const allowedOnStudioMac: ComputerAllowed = {
   programs: ['git', 'pnpm', 'node', 'make'],
 }
 
+const CHECKOUT_SESSION = 'cccc0001-0000-4000-8000-000000000001'
 const studioMac: ComputerDetail = {
   ...yours[0]!,
   os: 'macos',
@@ -111,7 +113,7 @@ const studioMac: ComputerDetail = {
   models: ['llama3.2', 'nomic-embed-text'],
   sessionsUnchecked: false,
   sessions: [
-    { agent: 'CTO', canClose: true, canOpen: true, closing: false, existing: false, id: 's1', program: 'Claude Code', reason: null,
+    { agent: 'CTO', canClose: true, canOpen: true, closing: false, existing: false, id: CHECKOUT_SESSION, program: 'Claude Code', reason: null,
       status: 'working', ticket: { author: 'Ondrej Rafaj', href: '/projects/website/board?task=t1', title: 'Checkout form validation' },
       title: 'Fix the checkout form validation', updatedAt: minutesAgo(1) },
     { agent: 'Scout', canClose: false, canOpen: true, closing: false, existing: false, id: 's2', program: 'Terminal', reason: null,
@@ -145,7 +147,7 @@ const teamMachine: ComputerDetail = {
   lifecycle: [],
   models: null,
   running: 0,
-  sessions: studioMac.sessions.filter((session) => session.id !== 's1')
+  sessions: studioMac.sessions.filter((session) => session.id !== CHECKOUT_SESSION)
     .map((session) => ({ ...session, agent: null, canClose: false })),
   sharing: null,
 }
@@ -291,6 +293,29 @@ const Fixture = () => {
       </main>
     </div>
   )
+}
+
+// The Sessions tab reads the shared catalogue. The computer detail supplies
+// its ticket and Close action by matching the reported session id.
+const nativeFetch = window.fetch.bind(window)
+window.fetch = async (input, init) => {
+  const { pathname, searchParams } = new URL(requestUrl(input), window.location.origin)
+  if (pathname === '/api/v1/executors/dev/features') return Response.json({ data: { otherSessions: true } })
+  if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return Response.json({ data: [] })
+  if (pathname === '/api/v1/executors/executor-sessions/catalog') {
+    const source = searchParams.get('source')
+    const checkout = studioMac.sessions.find(row => row.id === CHECKOUT_SESSION)!
+    const show = new URLSearchParams(window.location.search).get('access') !== 'team'
+      && searchParams.get('executorId') === studioMac.id && (source === 'all' || source === 'claude')
+    return Response.json({ data: { sections: show ? [{
+      source: 'claude', availability: 'reported', nextCursor: null, rows: [{
+        executorId: studioMac.id, executorLabel: studioMac.name,
+        sessionId: checkout.id, source: 'claude', agent: 'claude', root: 'website', shared: false,
+        title: checkout.title, status: checkout.status, updatedAt: checkout.updatedAt,
+      }],
+    }] : [] } })
+  }
+  return nativeFetch(input, init)
 }
 
 const client = createApiClient({ baseUrl: '', token: 'computers-home-fixture' })
