@@ -188,7 +188,8 @@ export const WorkflowCanvasNode = ({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-semibold leading-4 text-[var(--tx)]">
             {onNodeActivate && !readOnly
-              ? <button type="button" className="block w-full truncate text-left"
+              ? <button type="button" className="block w-full truncate text-left" data-workflow-step-name
+                aria-expanded={isSelected} aria-label={node.label.trim() ? undefined : t(node.type)}
                 onClick={event => { if (event.detail === 0) onNodeActivate(node.id) }}>{node.label}</button>
               : node.label}
           </span>

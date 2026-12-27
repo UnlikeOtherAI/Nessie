@@ -397,6 +397,7 @@ const SequentialDesigner = ({ template, templateId, onBack, onCreated }: Sequent
           sourceLabels={state.sourceLabels}
           stepRunsByNodeId={testRun.stepRunsByNodeId}
           dragStateRef={canvas.dragStateRef}
+          onNodeActivate={canvas.selectNode}
           onNodePointerDown={canvas.handleNodePointerDown}
           onNodeAddAfter={(nodeId, element, port) => openMenuFor(element, { kind: 'after', nodeId, port })}
           onNodeRemove={setPendingRemoval}

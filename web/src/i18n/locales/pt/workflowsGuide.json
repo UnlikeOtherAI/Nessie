@@ -30,7 +30,7 @@
       "Dê-lhe um nome no campo do topo. Se sair antes de criar o fluxo de trabalho, volte a abrir um novo fluxo na mesma equipa e no mesmo navegador para recuperar o rascunho.",
       "Acrescente o primeiro passo a partir dos blocos à esquerda da área de desenho, ou clique com o botão direito na área. Num ecrã tátil, carregue e mantenha. Para começar com um gatilho, escolha <strong>Gatilhos</strong> e depois o tipo de gatilho.",
       "Acrescente o passo seguinte com o <strong>+</strong> na saída do passo anterior. O novo passo fica colocado a seguir e ligado.",
-      "Selecione um passo para abrir as <strong>Definições do passo</strong>. Dê-lhe um <strong>Nome</strong> e preencha os campos do seu tipo. Ao editar uma etapa de decisão, use o número da condição para identificar o resultado e o botão para a remover.",
+      "Selecione um passo para abrir as <strong>Definições do passo</strong>. Dê-lhe um <strong>Nome</strong> e preencha os campos do seu tipo. Ao editar uma etapa de decisão, use o número da condição para identificar o resultado e o botão para a remover. Na Web, use Tab para ir até ao nome do passo e prima Enter ou a barra de espaços para abrir as respetivas definições.",
       "Escolha <strong>Criar fluxo de trabalho</strong>. A partir daí, o fluxo de trabalho guarda-se sozinho à medida que o altera. Ao sair do editor, a Nessie envia as alterações pendentes. Se a ligação for interrompida ao guardar, tente novamente para guardar sem executar o fluxo de trabalho."
     ],
     "items": [

@@ -274,7 +274,22 @@ try {
   await open(page)
   await addFromPalette(page, 'classifier', /^Score/)
   assert.equal(await outcomeCount(page, 'Score'), 2)
-  await page.getByLabel('Question', { exact: true }).fill('How urgent is this request?')
+  const scoreName = card(page, 'Score').getByRole('button', { name: 'Score', exact: true })
+  const question = page.getByLabel('Question', { exact: true })
+  const urgency = 'How urgent is this request?'
+  await question.fill(urgency)
+  await page.waitForFunction(text => Object.entries(localStorage).some(([key, value]) =>
+    key.endsWith(':nessie.admin.workflow-designer.draft.new')
+      && JSON.parse(value).nodes.some(node => node.config.instructions === text)), urgency)
+  assert.equal(await scoreName.getAttribute('aria-expanded'), 'true', 'writing a draft keeps step settings open')
+  assert.ok(await question.evaluate(field => field === document.activeElement))
+  for (const key of ['Enter', 'Space']) {
+    await page.getByRole('button', { name: 'Close step settings' }).click()
+    assert.equal(await scoreName.getAttribute('aria-expanded'), 'false')
+    await scoreName.press(key)
+    assert.equal(await question.inputValue(), urgency, `${key} reopens the edited step`)
+    assert.equal(await scoreName.getAttribute('aria-expanded'), 'true')
+  }
   await page.getByLabel('Level 1', { exact: true }).fill('Can wait')
   await page.getByLabel('Level 2', { exact: true }).fill('Needs an answer now')
   await page.getByLabel('Name of range 1').fill('Later')
@@ -290,6 +305,10 @@ try {
   // still be zero, including when a later boundary already occupies 99.
   await page.getByLabel('Where Urgent starts').fill('99')
   await page.getByRole('button', { name: 'Remove Later', exact: true }).click()
+  await page.waitForFunction(() => Object.entries(localStorage).some(([key, value]) =>
+    key.endsWith(':nessie.admin.workflow-designer.draft.new')
+      && JSON.parse(value).nodes.some(node => node.config.bands?.[0]?.label === 'Today')))
+  assert.equal(await scoreName.getAttribute('aria-expanded'), 'true', 'the inspector stays open after removing a range')
   const firstStart = page.getByLabel('Where Today starts')
   assert.equal(await firstStart.inputValue(), '0')
   assert.ok(await firstStart.isDisabled())
@@ -344,6 +363,7 @@ try {
   assert.equal(await full.locator(CARDS).count(), 5)
   assert.equal(await full.locator('[data-workflow-connection]').count(), 4, 'the preview draws every path')
   assert.equal(await full.locator('[data-workflow-handle-kind]').count(), 0, 'a preview has no connectors to drag')
+  assert.equal(await full.locator('[data-workflow-step-name]').count(), 0, 'a preview has no step settings buttons')
   await shot(page, '07-read-only-preview')
 
   // --- A dark theme: the whiteboard stays light and the card legible -------

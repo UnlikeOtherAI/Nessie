@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open workflow steps with the keyboard",
+  "changes": [
+    "In the web designer, tab to a step’s name and press Enter or Space to open its settings."
+  ]
+}
