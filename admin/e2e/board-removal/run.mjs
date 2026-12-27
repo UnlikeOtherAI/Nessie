@@ -135,7 +135,15 @@ for (const viewport of ['desktop', 'phone']) {
         await page.waitForURL('**/settings?section=boards')
         assert.equal(fixtures.calls.length, 1)
         assert.equal(fixtures.calls[0].action, action)
-        if (action === 'delete') assert.equal(fixtures.calls[0].confirmed, true)
+        if (action === 'delete') {
+          assert.equal(fixtures.calls[0].confirmed, true)
+          await page.getByRole('tab', { name: 'Archived boards', exact: true }).click()
+          await page.getByText('No archived boards.', { exact: true }).waitFor()
+          assert.equal(await page.getByText('No boards yet.', { exact: true }).count(), 0)
+          await checkNewBoardFromArchive(page)
+          await page.getByRole('tab', { name: 'Active boards', exact: true }).click()
+          await page.getByRole('link', { name: 'Open board', exact: true }).waitFor()
+        }
         if (action === 'move') assert.equal(fixtures.calls[0].targetBoardId, ids.board)
         if (action === 'archive') {
           await page.getByRole('tab', { name: 'Archived boards', exact: true }).click()

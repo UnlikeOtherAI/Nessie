@@ -65,6 +65,7 @@
     "noMatches": "Ningún miembro coincide con la búsqueda."
   },
   "boardDirectory": {
+    "emptyArchived": "No hay tableros archivados.",
     "new": "Nuevo tablero",
     "back": "Volver al tablero",
     "title": "Tableros",

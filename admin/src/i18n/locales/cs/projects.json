@@ -65,6 +65,7 @@
     "noMatches": "Vašemu hledání neodpovídá žádný člen."
   },
   "boardDirectory": {
+    "emptyArchived": "Žádné archivované nástěnky.",
     "empty": "Zatím tu nejsou žádné nástěnky.",
     "notDefault": "Není výchozí",
     "actions": "Akce",
