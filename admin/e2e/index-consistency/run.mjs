@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
+const computerCopy = JSON.parse(await readFile(
+  new URL('../../src/i18n/locales/en-GB/computersHome.json', import.meta.url), 'utf8',
+))
 await assertFreshServersAvailable()
 const admin = await startAdmin()
 const browser = await launchBrowser()
@@ -59,11 +62,15 @@ try {
       }
       if (surface === 'computers') {
         await page.getByRole('button', { name: 'Add a computer', exact: true }).first().click()
-        const pairing = page.getByRole('dialog')
-        await pairing.getByRole('heading', { name: 'Have you installed Nessie Computer on the computer you want to add?' })
-          .waitFor()
+        const pairing = page.getByRole('dialog', { name: computerCopy.add.title, exact: true })
+        await pairing.getByRole('heading', { name: computerCopy.add.installed.title, exact: true }).waitFor()
+        await pairing.getByRole('button', { name: computerCopy.add.installed.notYet, exact: true }).waitFor()
         await page.waitForTimeout(300)
         await page.screenshot({ path: resolve(artifacts, `computer-pairing-${width}.png`), fullPage: true })
+        await pairing.getByRole('button', { name: computerCopy.add.installed.yes, exact: true }).click()
+        await pairing.getByRole('heading', { name: computerCopy.add.code.title, exact: true }).waitFor()
+        await pairing.getByRole('button', { name: computerCopy.back, exact: true }).click()
+        await pairing.getByRole('heading', { name: computerCopy.add.installed.title, exact: true }).waitFor()
         await pairing.getByRole('button', { name: 'Cancel', exact: true }).click()
         await pairing.waitFor({ state: 'hidden' })
       }
