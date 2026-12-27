@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a checklist that won’t load",
+  "changes": [
+    "On the web, you can retry loading a checklist from the ticket. If creating it fails, the form keeps your title and shows what went wrong.",
+    "Read-only tickets hide checklist editing controls. Clearing a required title no longer shows a save confirmation."
+  ]
+}

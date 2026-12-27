@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Llistes de comprovació",
     "text": [
-      "Una llista de comprovació divideix un tiquet en passos, cadascun amb espai per al que s'ha trobat. Les persones i els agents que treballen el tiquet marquen els passos a mesura que avancen."
+      "Una llista de comprovació divideix un tiquet en passos, cadascun amb espai per al que s'ha trobat. Les persones i els agents que treballen el tiquet marquen els passos a mesura que avancen.",
+      "Si el tiquet és de només lectura, no pots editar la llista de comprovació. Si la llista no es carrega, torna-ho a provar aquí. Si no es pot crear, el títol es conserva al camp."
     ],
     "steps": [
       "Obre el tiquet i tria la pestanya <strong>Llista de comprovació</strong>.",

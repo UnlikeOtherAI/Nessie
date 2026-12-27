@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Checklists",
     "text": [
-      "Checklist taqsam biljett f’passi, u kull wieħed għandu spazju għal dak li nstab. In-nies u l-aġenti li jaħdmu fuq il-biljett jimmarkaw il-passi hekk kif jimxu."
+      "Checklist taqsam biljett f’passi, u kull wieħed għandu spazju għal dak li nstab. In-nies u l-aġenti li jaħdmu fuq il-biljett jimmarkaw il-passi hekk kif jimxu.",
+      "Jekk il-biljett jista’ jinqara biss, ma tistax teditja ċ-checklist. Jekk il-lista ma titgħabbiex, erġa’ pprova hawn. Jekk ma jirnexxilekx toħloqha, it-titlu jibqa’ fil-qasam."
     ],
     "steps": [
       "Iftaħ il-biljett u agħżel it-tab <strong>Checklist</strong>.",

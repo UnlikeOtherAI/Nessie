@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Kontrolne liste",
     "text": [
-      "Kontrolna lista razlaže zadatak na korake, a svaki ima prostor za ono što je pronađeno. Osobe i agenti koji rade na zadatku štikliraju korake dok napreduju."
+      "Kontrolna lista razlaže zadatak na korake, a svaki ima prostor za ono što je pronađeno. Osobe i agenti koji rade na zadatku štikliraju korake dok napreduju.",
+      "Ako je zadatak samo za čitanje, ne možete da menjate kontrolnu listu. Ako se lista ne učita, pokušajte ponovo ovde. Ako ne uspete da je napravite, naslov ostaje u polju."
     ],
     "steps": [
       "Otvorite zadatak i izaberite karticu <strong>Kontrolna lista</strong>.",

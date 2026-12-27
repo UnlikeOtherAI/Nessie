@@ -1,18 +1,37 @@
+import { ApiClientError } from '@nessie/client-core'
 import type { TaskChecklistRecord } from '@nessie/schemas'
 
 /** Task-dialog rendering fixture; durable permissions/writes are proven separately against Postgres. */
-export const createChecklistFixture = (taskId: string) => {
-  let checklist: TaskChecklistRecord | null = null
+export const createChecklistFixture = (taskId: string, scenario?: string | null) => {
+  const empty = (title: string): TaskChecklistRecord => ({
+    id: '80000000-0000-4000-8000-000000000001', taskId: taskId as TaskChecklistRecord['taskId'], title, steps: [],
+  })
+  let checklist: TaskChecklistRecord | null = scenario === 'filled' ? {
+    ...empty('Review notes'),
+    steps: [{ id: '80000000-0000-4000-8000-000000000002', key: 'review', title: 'Read the draft',
+      instructions: '', result: 'Minor edits', completedAt: '2026-12-27T08:00:00.000Z' }],
+  } : null
+  let refuseRead = scenario === 'recovery'
+  let refuseCreate = scenario === 'recovery'
   let count = 0
   const path = `/api/v1/tasks/${taskId}/checklist`
   return {
     handles: (route: string) => route === path,
-    get: () => checklist,
+    get: () => {
+      if (refuseRead) {
+        refuseRead = false
+        throw new ApiClientError('Checklist unavailable', 'UNAVAILABLE', 503)
+      }
+      return checklist
+    },
     mutate: (method: string, route: string, body?: Record<string, unknown>) => {
       if (route !== path) throw new Error('Unexpected checklist fixture path')
       if (method === 'POST') {
-        checklist = { id: '80000000-0000-4000-8000-000000000001', taskId: taskId as TaskChecklistRecord['taskId'],
-          title: String(body?.title), steps: [] }
+        if (refuseCreate) {
+          refuseCreate = false
+          throw new ApiClientError('Checklist unavailable', 'UNAVAILABLE', 503)
+        }
+        checklist = empty(String(body?.title))
         return checklist
       }
       if (!checklist) throw new Error('No checklist')

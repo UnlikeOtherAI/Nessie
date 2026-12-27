@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Checklistor",
     "text": [
-      "En checklista delar upp ett ärende i steg, där varje steg har utrymme för det som hittades. Personer och agenter som arbetar med ärendet bockar av steg allteftersom."
+      "En checklista delar upp ett ärende i steg, där varje steg har utrymme för det som hittades. Personer och agenter som arbetar med ärendet bockar av steg allteftersom.",
+      "Om du bara har läsbehörighet till ärendet kan du inte ändra checklistan. Om listan inte laddas kan du försöka igen här. Om det inte går att skapa listan står rubriken kvar i fältet."
     ],
     "steps": [
       "Öppna ärendet och välj fliken <strong>Checklista</strong>.",

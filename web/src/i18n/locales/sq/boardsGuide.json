@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Listat e kontrollit",
     "text": [
-      "Një listë kontrolli e ndan një biletë në hapa, secili me vend për atë që u gjet. Personat dhe agjentët që punojnë në biletë i shënojnë hapat si i kryejnë."
+      "Një listë kontrolli e ndan një biletë në hapa, secili me vend për atë që u gjet. Personat dhe agjentët që punojnë në biletë i shënojnë hapat si i kryejnë.",
+      "Nëse bileta është vetëm për lexim, nuk mund ta ndryshoni listën e kontrollit. Nëse lista nuk ngarkohet, provoni përsëri këtu. Nëse krijimi i saj dështon, titulli mbetet në fushë."
     ],
     "steps": [
       "Hapni biletën dhe zgjidhni skedën <strong>Lista e kontrollit</strong>.",

@@ -134,7 +134,8 @@
   "checklist": {
     "title": "Listes de contrôle",
     "text": [
-      "Une liste de contrôle découpe un ticket en étapes, chacune avec un espace pour ce qui a été constaté. Les personnes et les agents qui travaillent sur le ticket cochent les étapes au fur et à mesure."
+      "Une liste de contrôle découpe un ticket en étapes, chacune avec un espace pour ce qui a été constaté. Les personnes et les agents qui travaillent sur le ticket cochent les étapes au fur et à mesure.",
+      "Si le ticket est en lecture seule, vous ne pouvez pas modifier la liste de contrôle. Si la liste ne se charge pas, réessayez ici. Si sa création échoue, le titre reste dans le champ."
     ],
     "steps": [
       "Ouvrez le ticket et choisissez l’onglet <strong>Liste de contrôle</strong>.",
