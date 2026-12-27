@@ -148,6 +148,7 @@ struct TablePage: View {
       grid.startOver()
     }
     .onChange(of: model.rows) { _, rows in grid.read(rows) }
+    .onChange(of: model.shownColumns.map(\.id)) { _, _ in grid.read(model.rows) }
   }
 
   @ViewBuilder private func content(_ detail: TableDetail) -> some View {

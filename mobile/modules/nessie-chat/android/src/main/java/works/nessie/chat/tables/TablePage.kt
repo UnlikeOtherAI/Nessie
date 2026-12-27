@@ -84,7 +84,7 @@ private fun TablePageScreen(
         selection = null
         grid.startOver()
     }
-    LaunchedEffect(grid, model.rows) { grid.read(model.rows) }
+    LaunchedEffect(grid, model.rows, model.shownColumns.map { it.id }) { grid.read(model.rows) }
     PageBackHandler(session, enabled = grid.editing != null) { grid.cancel() }
 
     val selected = selection?.count(model.total ?: model.rows.size) ?: 0

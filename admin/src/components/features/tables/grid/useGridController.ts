@@ -1,11 +1,11 @@
-import { useCallback, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import type { TableCellValue, TableRow } from '@nessie/schemas'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { copyText, editText, parseCellInput, tableEditBase } from './cell-format'
 import type { CellCommit } from './CellEditor'
 import { columnType, type GridColumn } from './column-types'
 import {
-  applyMove, rangeBox, selectedKeyAction, type GridCell, type GridRange,
+  applyMove, followGridRange, rangeBox, selectedKeyAction, type GridCell, type GridRange, type GridSelection,
 } from './grid-keys'
 import { blockToClipboard, parseClipboardBlock, planPaste } from './paste'
 import type { CellSaveResult, useRowWrites } from './useRowWrites'
@@ -53,7 +53,10 @@ export const useGridController = ({
   canEdit, columns, locale, reveal, rows, save, writes, yesNo,
 }: ControllerInput) => {
   const { pushToast } = useToasts()
-  const [range, setRange] = useState<GridRange | null>(null)
+  const [selection, setSelection] = useState<GridSelection | null>(null)
+  const range = useMemo(() => selection && followGridRange(selection, rows, columns), [selection, rows, columns])
+  if (selection && !range) setSelection(null)
+  const setRange = (next: GridRange | null) => setSelection(next && { range: next, rows, columns })
   const [editing, setEditing] = useState<GridEditing | null>(null)
   // A live read can move the row or column, or remove it entirely. Never
   // let the occupant of the old coordinates inherit the open editor.
@@ -68,9 +71,9 @@ export const useGridController = ({
   const latest = useRef({ columns, editing, rows })
   latest.current = { columns, editing, rows }
 
-  const select = useCallback((cell: GridCell, extend = false) => {
-    setRange((current) => extend && current ? { anchor: current.anchor, focus: cell } : { anchor: cell, focus: cell })
-  }, [])
+  const select = (cell: GridCell, extend = false) => {
+    setRange({ anchor: extend && range ? range.anchor : cell, focus: cell })
+  }
 
   const cellAt = (cell: GridCell) => ({ row: rows[cell.row], column: columns[cell.col] })
 
@@ -96,7 +99,7 @@ export const useGridController = ({
     const now = latest.current
     const cell = locate(now.rows, now.columns, original.id, columnId)
     if (now.editing || !cell) { pushToast({ title: sentence, body: '' }); return }
-    setRange({ anchor: cell, focus: cell })
+    setSelection({ range: { anchor: cell, focus: cell }, rows: now.rows, columns: now.columns })
     setEditing({ cell, original, columnId, text, error: sentence })
     reveal(cell)
   }

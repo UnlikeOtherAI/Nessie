@@ -140,6 +140,14 @@ private func checkOverlay() {
 }
 
 private func checkShape(_ columns: [TableColumn]) {
+  let before = ["a", "b", "c", "d"]
+  func start(_ after: [String]) -> Int? {
+    TableGridShape.spanStart(2, 4, from: before, to: after, id: \.self)
+  }
+  check(start(["b", "c", "d"]) == 1, "an intact selection follows the rows that moved")
+  check(start(["a", "b", "other", "d"]) == nil, "a changed middle row clears the selection")
+  check(start(["a", "b", "c"]) == nil, "a missing row never hands a paste to its neighbour")
+  check(start(["a", "c", "b", "d"]) == nil, "a reordered block loses its selection")
   check(TableGridShape.firstWidth(.boolean, name: "Done") == 108, "a column is wide enough for its name")
   check(TableGridShape.firstWidth(.text, name: "Name") == 200, "and at least as wide as its type needs")
   check(TableGridShape.firstWidth(.text, name: String(repeating: "n", count: 90)) == 320, "a long name stops at 320")

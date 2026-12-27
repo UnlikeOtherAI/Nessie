@@ -10,6 +10,22 @@ enum TableGridShape {
   /// How many rows before the end the next page is read.
   static let ahead = 40
 
+  /// The new one-based start of an intact selection, or nil if it lost or gained any cells.
+  static func spanStart<Item>(
+    _ first: Int, _ last: Int, from before: [Item], to after: [Item], id: KeyPath<Item, String>
+  ) -> Int? {
+    guard first > 0, last >= first, last <= before.count else { return nil }
+    let start = first - 1
+    let target = before[start][keyPath: id]
+    let same = after.indices.contains(start) && after[start][keyPath: id] == target
+    guard let next = same ? start : after.firstIndex(where: { $0[keyPath: id] == target }),
+      next + last - first < after.count else { return nil }
+    for offset in 0...(last - first) {
+      if after[next + offset][keyPath: id] != before[start + offset][keyPath: id] { return nil }
+    }
+    return next + 1
+  }
+
   /// A column's width before anybody drags it: its type's, or wide enough to read its whole name.
   static func firstWidth(_ type: TableColumnType, name: String) -> Double {
     let standard: Double

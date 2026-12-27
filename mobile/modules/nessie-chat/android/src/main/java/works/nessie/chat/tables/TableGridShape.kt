@@ -11,6 +11,20 @@ internal object TableGridShape {
     /** How many rows before the end the next page is read. */
     const val AHEAD = 40
 
+    /** The new one-based start of an intact selection, or null if it lost or gained any cells. */
+    fun <T> spanStart(first: Int, last: Int, before: List<T>, after: List<T>, id: (T) -> String): Int? {
+        if (first < 1 || last < first || last > before.size) return null
+        val start = first - 1
+        val target = id(before[start])
+        val next = if (start in after.indices && id(after[start]) == target) start
+        else after.indexOfFirst { id(it) == target }
+        if (next < 0 || next + last - first >= after.size) return null
+        for (offset in 0..(last - first)) {
+            if (id(after[next + offset]) != id(before[start + offset])) return null
+        }
+        return next + 1
+    }
+
     private val scheme = Regex("^[a-z][a-z0-9+.-]*:", RegexOption.IGNORE_CASE)
 
     /** A column's width before anybody drags it: its type's, or wide enough to read its whole name. */

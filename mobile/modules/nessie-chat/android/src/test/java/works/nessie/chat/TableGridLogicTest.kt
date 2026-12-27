@@ -127,6 +127,16 @@ class TableGridLogicTest {
     }
 
     @Test
+    fun aSelectionFollowsOnlyAnIntactBlock() {
+        val before = listOf("a", "b", "c", "d")
+        fun start(vararg after: String) = TableGridShape.spanStart(2, 4, before, after.toList()) { it }
+        assertEquals(1, start("b", "c", "d"))
+        assertNull(start("a", "b", "other", "d"))
+        assertNull(start("a", "b", "c"))
+        assertNull(start("a", "c", "b", "d"))
+    }
+
+    @Test
     fun aLiveReadCannotGrantAnOpenEditorPermissionToOverwriteANewerVersion() {
         val old = row("r1", 3, "name" to text("Old"))
         val latest = row("r1", 4, "name" to text("Theirs"))
