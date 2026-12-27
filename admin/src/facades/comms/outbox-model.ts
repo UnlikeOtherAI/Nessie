@@ -191,7 +191,10 @@ export const outboxItemCanQuickSend = (item: Pick<OutboxItem, 'status' | 'canCha
 }
 
 /** Capture the same loaded, sendable drafts that the dialog counts, even if the queue refreshes while it is open. */
-export const outboxSendAllInput = (items: readonly OutboxItem[], criteria: OutboxCriteria): OutboxSendAllInput | null => {
+export const outboxSendAllInput = (
+  items: readonly OutboxItem[],
+  criteria: OutboxCriteria,
+): OutboxSendAllInput | null => {
   const { view, mine, request, lifecycle, unsent } = criteria
   if (criteria.allStatuses || (view !== 'to_review' && view !== 'scheduled')) return null
   const confirmed = outboxItemsIn(items, criteria).filter(outboxItemCanQuickSend).slice(0, OUTBOX_LIMITS.listItems)
