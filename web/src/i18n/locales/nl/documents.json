@@ -28,6 +28,7 @@
       ],
       "after": [
         "Klik of tik één keer op een document om het te openen vanuit de documentenboom of het <strong>Docs</strong>-menu van een project.",
+        "Klik met de rechtermuisknop op een map in de eerste kolom of houd de map ingedrukt om het menu te openen. Klik met de rechtermuisknop op een lege plek in de kolom om deze te vernieuwen.",
         "<strong>Sorteren</strong> ordent een map op naam, datum van wijziging, datum van aanmaak, grootte of soort. De balk onderaan telt wat er in de map staat en toont hoeveel van de opslagruimte van je organisatie wordt gebruikt."
       ]
     },

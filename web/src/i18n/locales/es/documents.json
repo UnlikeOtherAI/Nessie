@@ -28,6 +28,7 @@
       ],
       "after": [
         "Para abrir un documento desde el árbol de documentos o el menú <strong>Documentos</strong> de un proyecto, haz clic o tócalo una vez.",
+        "Haz clic con el botón derecho en una carpeta de la primera columna o mantenla pulsada para abrir su menú. Para actualizar la columna, haz clic con el botón derecho en un espacio vacío de ella.",
         "<strong>Ordenar</strong> ordena una carpeta por nombre, fecha de modificación, fecha de creación, tamaño o tipo. La franja inferior cuenta lo que hay en la carpeta y muestra cuánto del almacenamiento de tu organización está en uso."
       ]
     },

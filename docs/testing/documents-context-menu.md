@@ -8,6 +8,13 @@ on a top-level folder (My Documents, a project, an agent, a space) opens it as
 pressing its row does. The menu items and their rules are in
 [menus and dialogs](../plans/2026-09-16-documents-finder-ui/menus-and-dialogs.md#2-the-menus).
 
+In **Columns** and **List**, right-click My Documents in Browse and press
+Shift+F10 on another writable space. Only that space offers Rename and Delete.
+Right-click the empty area below the rows and choose **Refresh**. Expect a new
+root read and the updated space name without leaving the current folder.
+Open Agents and check that an agent home's menu offers **Open agent** and
+keeps Rename and Delete out. Repeat in Columns at phone width.
+
 Keep a personal folder open. In the tree, right-click a different space and
 choose **Sharing & settings…**. Check its name, description and access
 controls against that space's permissions. The desktop fixture allows writes

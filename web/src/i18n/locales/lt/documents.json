@@ -28,6 +28,7 @@
       ],
       "after": [
         "Norėdami atidaryti dokumentą iš dokumentų medžio arba projekto meniu <strong>Docs</strong>, spustelėkite arba bakstelėkite jį vieną kartą.",
+        "Norėdami atverti aplanko meniu, pirmajame stulpelyje spustelėkite aplanką dešiniuoju pelės mygtuku arba paspauskite ir palaikykite. Jei norite atnaujinti stulpelį, dešiniuoju pelės mygtuku spustelėkite tuščią jo vietą.",
         "<strong>Rūšiuoti</strong> išrikiuoja aplanką pagal pavadinimą, pakeitimo datą, sukūrimo datą, dydį ar tipą. Juosta apačioje suskaičiuoja, kas yra aplanke, ir parodo, kiek organizacijos saugyklos yra panaudota."
       ]
     },
