@@ -3,6 +3,28 @@ import { undoDeletedRow } from './run-row-removal.mjs'
 
 const tableId = '7b000000-0000-4000-8000-000000000007'
 
+/** The second page used to push the blank editor down another 200 rows.
+ * Wait for a real row beyond the first page before typing without refocusing. */
+export async function checkPagedInsert(page, fixture, table) {
+  await page.goto(`${fixture}?page=table`)
+  const cell = index => page.locator(`[role="gridcell"][data-row="${index}"][data-col="0"]`)
+  await cell(0).getByText('The Copper Kettle', { exact: true }).waitFor()
+  await page.locator('[data-page-header-action="add-row"]').filter({ visible: true }).click()
+  await cell(201).getByText('The Copper Kettle 26', { exact: true }).waitFor()
+  const field = cell(200).getByTestId('cell-editor').getByRole('textbox', { name: 'Name', exact: true })
+  await field.waitFor()
+  assert.equal(await field.inputValue(), '')
+  assert.equal(await field.evaluate(element => document.activeElement === element), true)
+  await page.keyboard.type('Harbour House')
+  await page.keyboard.press('Enter')
+  await cell(200).getByText('Harbour House', { exact: true }).waitFor()
+  await page.waitForFunction(id => window.tablesFixture.row(id, 'r-4341')?.values.name === 'Harbour House', table)
+  assert.deepEqual(await page.evaluate(id => window.tablesFixture.writes(id), table), [
+    { table: 'venues', mode: 'insert', rows: [{ values: {} }] },
+    { table: 'venues', mode: 'update', rows: [{ id: 'r-4341', ifVersion: 1, values: { name: 'Harbour House' } }] },
+  ])
+}
+
 /** The starter table has a text field, a long-text field and a Yes/No box. */
 export const checkNewTableRows = async page => {
   const empty = page.getByTestId('grid-no-rows')
