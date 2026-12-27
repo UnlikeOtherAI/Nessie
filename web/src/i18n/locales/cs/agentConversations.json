@@ -161,7 +161,7 @@
   },
   "watch": {
     "title": "Sledujte, jak pracuje",
-    "text": "Zatímco agent pracuje, bublina na konci konverzace ukazuje jeho jméno a jeho poslední myšlenku. Výběrem ji otevřete celý postup: každý krok, nástroj a dosavadní výsledek. Stránka agenta zobrazuje totéž v části <strong>Aktivita</strong> → <strong>Právě teď</strong>. Na telefonu nebo tabletu zavřete průběh uvažování a vrátíte se na stejné místo v konverzaci.",
+    "text": "Zatímco agent pracuje, bublina na konci konverzace ukazuje jeho jméno a jeho poslední myšlenku. Výběrem ji otevřete celý postup: každý krok, nástroj a dosavadní výsledek. Poslední volání nástrojů najdete na stránce agenta v části <strong>Pokročilé</strong> → <strong>Aktivita</strong> → <strong>Protokol nástrojů (technický)</strong>. Pokud se protokol nenačte, zkuste to znovu. Na telefonu nebo tabletu zavřete průběh uvažování a vrátíte se na stejné místo v konverzaci.",
     "figureAlt": "Dva agenti při práci: každá bublina ukazuje jméno agenta, jeho poslední myšlenku a tlačítka pozastavit a zastavit",
     "figureCaption": "Bublina pracujícího agenta s tlačítky pozastavit a zastavit."
   },

@@ -161,7 +161,7 @@
   },
   "watch": {
     "title": "Mira cómo trabaja",
-    "text": "Mientras un agente trabaja, una burbuja al final de la conversación muestra su nombre y su último pensamiento. Selecciónala para abrir el proceso de pensamiento: cada paso, herramienta y resultado hasta ese momento. La página del agente muestra lo mismo en <strong>Actividad</strong> → <strong>Ahora mismo</strong>. En el teléfono o la tableta, cierra la vista del razonamiento para volver al mismo punto de la conversación.",
+    "text": "Mientras un agente trabaja, una burbuja al final de la conversación muestra su nombre y su último pensamiento. Selecciónala para abrir el proceso de pensamiento: cada paso, herramienta y resultado hasta ese momento. Para ver las últimas llamadas a herramientas, abre <strong>Avanzado</strong> → <strong>Actividad</strong> → <strong>Registro de herramientas (técnico)</strong> en la página del agente. Si el registro no se carga, vuelve a intentarlo. En el teléfono o la tableta, cierra la vista del razonamiento para volver al mismo punto de la conversación.",
     "figureAlt": "Dos agentes trabajando: cada burbuja muestra el nombre del agente, su último pensamiento y los botones de pausa y detener",
     "figureCaption": "La burbuja de un agente en marcha, con pausa y detener."
   },

@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentMessage, AgentMessagePage } from '@nessie/schemas'
 import { useAgentActivity, useAgentChildren } from '../../../../facades/agents/hooks'
@@ -82,6 +82,21 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
   )
 }
 
+const ToolLog = ({ agentId }: { agentId: string }) => {
+  const { t } = useTranslation('common')
+  const query = useAgentActivity(agentId)
+  const activity = query.data
+  return (
+    <div className="mt-3">
+      <QueryState query={query} errorLabel={t('activity.loadError')} loadingLabel={t('activity.loading')}>
+        {() => <ToolExecutionLog entries={activity?.recentToolCalls.length
+          ? activity.recentToolCalls
+          : activity?.currentRun?.toolCalls ?? []} />}
+      </QueryState>
+    </div>
+  )
+}
+
 /**
  * Activity, opened from Advanced: what this agent has done — its conversations
  * (ticket and document threads folded), the unattended runs that failed, the
@@ -92,14 +107,7 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
 export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agentPage')
   const navigate = useOpenRoute()
-  const { data: activity } = useAgentActivity(agent.id)
   const { data: childAgents = [] } = useAgentChildren(agent.id)
-  const toolEntries = useMemo(() => {
-    if (!activity) return []
-    return activity.recentToolCalls.length > 0
-      ? activity.recentToolCalls
-      : activity.currentRun?.toolCalls ?? []
-  }, [activity])
 
   return (
     <PageBody>
@@ -117,12 +125,9 @@ export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
           />
         </Section>
       ) : null}
-      <details data-testid="agent-tool-log">
-        <summary className={foldSummaryClass}>{t('activity.toolLog')}</summary>
-        <div className="mt-3">
-          <ToolExecutionLog entries={toolEntries} />
-        </div>
-      </details>
+      <LazyFold summary={t('activity.toolLog')} testId="agent-tool-log">
+        <ToolLog agentId={agent.id} />
+      </LazyFold>
       <LazyFold summary={t('activity.messageDetails')} testId="agent-message-details">
         <MessageDetails agentId={agent.id} />
       </LazyFold>

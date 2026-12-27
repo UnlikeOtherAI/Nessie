@@ -41,9 +41,11 @@ export const ToolExecutionLog = ({ entries }: ToolExecutionLogProps) => {
                 {entry.success === undefined ? t('tools.running') : entry.success ? t('tools.success') : t('tools.failed')}
               </Pill>
             </div>
-            <div className="mt-2 text-xs uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-              {entry.durationMs ? `${entry.durationMs} ms` : t('tools.active')}
-            </div>
+            {entry.durationMs !== undefined && entry.durationMs > 0 ? (
+              <div className="mt-2 text-xs uppercase tracking-[0.16em] text-[color:var(--tx3)]">
+                {`${entry.durationMs} ms`}
+              </div>
+            ) : null}
             <div className="mt-3 text-sm leading-6 text-[color:var(--tx2)]">
               {compactPreview(entry.outputPreview ?? entry.inputSummary)}
             </div>

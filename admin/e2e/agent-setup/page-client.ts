@@ -6,7 +6,8 @@ import { AGENT_ID, PROJECT } from './fixture-data'
  * checking its tabs. `&state=` picks who is looking and what is wrong:
  * `working` (a run is live), `attention` (its model is gone, its mailbox is
  * suspended and runs have failed), `helper` (an agent another agent made),
- * `todos-off`, and `docs=loading|error` for the read behind its instructions.
+ * `todos-off`, `activity-loading` or `activity-retry` (the first reads fail).
+ * `docs=loading|error` sets the read behind its instructions.
  * `&readonly=1` and `&builtin=1` are the fixture's own reader and built-in.
  * `&recruit=` makes it a hired Sales Director whose "Getting started" list is
  * `manager` (mixed rows a manager can do), `member` (mixed rows, most of them
@@ -78,6 +79,8 @@ const channel = (id: string, label: string) => ({
 
 export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   const builtIn = params.get('builtin') === '1'
+  let activityUnavailable = state === 'activity-retry'
+  let failuresUnavailable = state === 'activity-retry'
   const get = async (path: string): Promise<unknown> => {
     const url = new URL(path, location.origin)
     const agentPath = `/api/v1/agents/${AGENT_ID}`
@@ -116,7 +119,12 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
           statusReason: state === 'attention' ? 'too many bounced messages' : null,
         }
       case `${agentPath}/run-failures`:
-        return { failures: state === 'attention' ? [
+        if (state === 'activity-loading') return new Promise(() => undefined)
+        if (failuresUnavailable) {
+          failuresUnavailable = false
+          throw new Error('Could not read failures.')
+        }
+        return { failures: state === 'attention' || state === 'activity-retry' ? [
           { failedAt: '2026-11-09T06:00:00.000Z', message: 'The carrier lookup timed out.', runId: '73000000-0000-4000-8000-00000000000a' },
           { failedAt: '2026-11-08T06:00:00.000Z', message: 'The carrier lookup timed out.', runId: '73000000-0000-4000-8000-00000000000b' },
         ] : [] }
@@ -140,7 +148,20 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
         if (clientsChannels === 'loading') return new Promise(() => undefined)
         if (clientsChannels === 'error') throw new Error('The Clients channels read is unavailable.')
         return { channels: clientsChannels === 'mixed' ? channelRows() : [] }
-      case `${agentPath}/activity`: return { currentRun: null, recentToolCalls: [] }
+      case `${agentPath}/activity`: {
+        if (state === 'activity-loading') return new Promise(() => undefined)
+        if (activityUnavailable) {
+          activityUnavailable = false
+          throw new Error('Could not read activity.')
+        }
+        const call = { runId: '73000000-0000-4000-8000-00000000000a', startedAt: now, attachments: [] }
+        return { agentId: AGENT_ID, status: 'idle', subAgents: [], recentToolCalls: state === 'activity-retry' ? [
+          { ...call, toolName: 'kb_search', success: true, inputSummary: 'Delivery times', endedAt: now, durationMs: 0 },
+          { ...call, toolName: 'web_search', success: false, inputSummary: 'Carrier lookup', endedAt: now },
+          { ...call, toolName: 'list_docs', success: true, inputSummary: 'Carriers',
+            endedAt: '2026-11-09T09:30:00.042Z', durationMs: 42 },
+        ] : [] }
+      }
       case `${agentPath}/children`: return []
       case `${agentPath}/conversations`: return []
       case `${agentPath}/communications`: return { items: [] }

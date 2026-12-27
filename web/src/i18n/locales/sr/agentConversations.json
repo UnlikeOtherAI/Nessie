@@ -161,7 +161,7 @@
   },
   "watch": {
     "title": "Pratite ga dok radi",
-    "text": "Dok agent radi, na kraju razgovora pojavljuje se mehurić sa njegovim imenom i poslednjom mišlju. Izaberite ga da otvorite proces razmišljanja: svaki korak, alatku i rezultat do sada. Stranica agenta pokazuje isto pod <strong>Aktivnost</strong> → <strong>Upravo sada</strong>. Na telefonu ili tabletu zatvorite proces razmišljanja da se vratite na isto mesto u razgovoru.",
+    "text": "Dok agent radi, na kraju razgovora pojavljuje se mehurić sa njegovim imenom i poslednjom mišlju. Izaberite ga da otvorite proces razmišljanja: svaki korak, alatku i rezultat do sada. Da biste videli nedavne pozive alata, otvorite <strong>Napredno</strong> → <strong>Aktivnost</strong> → <strong>Dnevnik alata (tehnički)</strong> na stranici agenta. Ako se dnevnik ne učita, pokušajte ponovo. Na telefonu ili tabletu zatvorite proces razmišljanja da se vratite na isto mesto u razgovoru.",
     "figureAlt": "Dva agenta na poslu: svaki oblačić prikazuje ime agenta, njegovu najnoviju misao i dugmad za pauzu i zaustavljanje",
     "figureCaption": "Oblačić agenta koji radi, sa pauzom i zaustavljanjem."
   },
