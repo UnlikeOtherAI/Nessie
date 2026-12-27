@@ -52,7 +52,9 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const { pushToast } = useToasts()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const { data: channels = [] } = useChannels()
-  const { privateHomeAvailable, runnableChannels } = todoChannels(agent, channels, todo?.visibility ?? template?.visibility)
+  const { privateHomeAvailable, runnableChannels } = todoChannels(
+    agent, channels, todo?.visibility ?? template?.visibility,
+  )
   const canManageTemplates = isOrganizationAdmin || privateHomeAvailable
   const canManageTemplate = template?.visibility === 'private' || isOrganizationAdmin
   const canSchedule = isOrganizationAdmin && holdsTriggers(agent)

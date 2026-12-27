@@ -39,11 +39,13 @@ export const ToolFeedbackView = ({ words: w, reports, total, filters, onChange, 
         </div> : null}
         <form className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(event) => event.preventDefault()}>
           <label className="grid gap-1 text-sm">{groupTitle ? w.searchText : w.search}
-            <Input maxLength={500} value={filters.query} onChange={(event) => onChange({ query: event.target.value, page: 1 })}
+            <Input maxLength={500} value={filters.query}
+              onChange={(event) => onChange({ query: event.target.value, page: 1 })}
               placeholder={w.searchPlaceholder} />
           </label>
           <label className="grid gap-1 text-sm">{w.tool}
-            <Input maxLength={100} value={filters.tool} onChange={(event) => onChange({ tool: event.target.value, page: 1 })}
+            <Input maxLength={100} value={filters.tool}
+              onChange={(event) => onChange({ tool: event.target.value, page: 1 })}
               placeholder={w.toolPlaceholder} />
           </label>
           <label className="grid gap-1 text-sm">{w.indexing}

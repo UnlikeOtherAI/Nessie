@@ -26,7 +26,8 @@ export const useViewerDownload = (source: string | Blob | null, filename: string
       : saveDownloadBlob(source, filename, sourceContext)
     void download.then(
       () => setAttempt((active) => active === started ? null : active),
-      (error: unknown) => setAttempt((active) => active === started ? { source, error: downloadErrorKey(error) } : active),
+      (error: unknown) => setAttempt((active) =>
+        active === started ? { source, error: downloadErrorKey(error) } : active),
     )
   }
   return { downloading, downloadError: current?.error, handleDownload }

@@ -125,7 +125,9 @@ export const OutcomeJobDetails = ({
         {actionError ? <p className="text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
       </div> : null}
     </QueryState>
-    {query.isError && safeGoal.isSuccess ? <GoalControls projectedReceipt={projectedReceipt} goal={safeGoal.data} /> : null}
+    {query.isError && safeGoal.isSuccess
+      ? <GoalControls projectedReceipt={projectedReceipt} goal={safeGoal.data} />
+      : null}
   </>
 }
 

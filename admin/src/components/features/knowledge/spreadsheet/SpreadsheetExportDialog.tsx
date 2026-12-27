@@ -52,7 +52,8 @@ export const SpreadsheetExportDialog = ({
 
         {format === 'csv' ? (
           <FormField label={t('sheet')}>
-            <Select disabled={transfer.pending} onChange={(event) => setSheet(Number(event.target.value))} value={String(sheet)}>
+            <Select disabled={transfer.pending} value={String(sheet)}
+              onChange={(event) => setSheet(Number(event.target.value))}>
               {sheets.map((entry) => (
                 <option key={entry.index} value={entry.index}>{entry.name}</option>
               ))}
