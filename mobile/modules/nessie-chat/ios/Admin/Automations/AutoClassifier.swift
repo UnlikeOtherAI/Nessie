@@ -53,6 +53,17 @@ enum AutoClassifier {
       : adminText("workflows.classify.presetOption", ["index": String(index)])
   }
 
+  private static func nextName(_ rows: [ChatValue], _ key: String) -> String {
+    let names = Set(rows.map { $0["label"].text.trimmingCharacters(in: .whitespacesAndNewlines) })
+    var index = rows.count + 1
+    var name = numbered(key, index)
+    while index <= rows.count + names.count, names.contains(name.trimmingCharacters(in: .whitespacesAndNewlines)) {
+      index += 1
+      name = numbered(key, index)
+    }
+    return name
+  }
+
   private static func band(_ from: Int, _ id: String, _ name: String) -> ChatValue {
     .object(["from": .number(Double(from)), "id": .string(id), "label": .string(name)])
   }
@@ -220,7 +231,7 @@ enum AutoClassifier {
     items.append(.button("add-choice", adminText("workflows.classify.addOutcome"), disabled: options.count >= 16) {
       let fresh = ChatValue.object([
         "description": .string(""), "id": .string(next(options.map(\.id), "option")),
-        "label": .string(numbered("option", options.count + 1))
+        "label": .string(nextName(options, "option"))
       ])
       patch(["options": .array(options + [fresh])])
     })
@@ -318,7 +329,7 @@ enum AutoClassifier {
     }
     items.append(.button("add-band", adminText("workflows.classify.addBand"), disabled: bands.count >= 8) {
       let slot = bandInsertion(bands.map { whole($0["from"], 0) })
-      let fresh = band(slot.from, next(bands.map(\.id), "band"), numbered("band", bands.count + 1))
+      let fresh = band(slot.from, next(bands.map(\.id), "band"), nextName(bands, "band"))
       var updated = bands
       updated.insert(fresh, at: slot.at)
       patch(["bands": .array(updated)])

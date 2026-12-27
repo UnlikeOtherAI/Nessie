@@ -89,7 +89,7 @@
       "Za <strong>Izaberi jednu opciju</strong>, navedite dva do 16 ishoda i napišite kada treba izabrati svaki. Podesite <strong>Minimalna pouzdanost (%)</strong> da sumnjive odgovore pošaljete na <strong>Nisam siguran</strong>. Kod 0 uvijek se uzima najbolja pretpostavka.",
       "Za <strong>Da ili ne</strong>, podesite <strong>Da od (%)</strong> i, ako pomaže, opišite šta se smatra da i šta ne.",
       "Za <strong>Ocjenu</strong>, opišite <strong>Skalu</strong> u dva do deset nivoa, od najnižeg, zatim podijelite 0 do 100 na najviše osam <strong>Opsega</strong>.",
-      "Za svaki ishod izaberite <strong>Nastavi svojim putem</strong> ili <strong>Zaustavi ovdje</strong>. Najmanje jedan mora nastaviti.",
+      "Za svaki ishod izaberite <strong>Nastavi svojim putem</strong> ili <strong>Zaustavi ovdje</strong>. Najmanje jedan mora nastaviti. Nove opcije i rasponi bodova preskaču imena koja su već u upotrebi.",
       "Dodajte korake poslije svakog ishoda pomoću njegovog <strong>+</strong>."
     ],
     "after": [

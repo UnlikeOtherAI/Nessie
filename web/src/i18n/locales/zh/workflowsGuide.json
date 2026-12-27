@@ -89,7 +89,7 @@
       "对于<strong>选择一个选项</strong>，请命名两到十六个结果，并说明何时选择每一个。设置<strong>最低置信度（%）</strong>，可将存疑的答案发送到<strong>不确定</strong>。设为 0 时，则始终采用最佳猜测。",
       "对于<strong>是或否</strong>，设置<strong>为“是”的最低概率（%）</strong>；如果有帮助，还可以说明什么算作是、什么算作否。",
       "对于<strong>评分</strong>，用两到十个等级描述<strong>量表</strong>，最低等级在前；然后将 0 至 100 划分为最多八个<strong>区间</strong>。",
-      "对于每个结果，选择<strong>沿自己的路径继续</strong>或<strong>在此停止</strong>。至少要有一个结果继续。",
+      "对于每个结果，选择<strong>沿自己的路径继续</strong>或<strong>在此停止</strong>。至少要有一个结果继续。新选项和分数区间会跳过已使用的名称。",
       "在每个结果之后，使用其自己的<strong>+</strong>添加步骤。"
     ],
     "after": [

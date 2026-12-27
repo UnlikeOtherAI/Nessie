@@ -89,7 +89,7 @@
       "For <strong>Pick one option</strong>, name two to 16 outcomes and say when to choose each. Set <strong>Minimum confidence (%)</strong> to send doubtful answers to <strong>Not sure</strong>. At 0 the best guess is always taken.",
       "For <strong>Yes or no</strong>, set <strong>Yes from (%)</strong> and, if it helps, describe what counts as yes and as no.",
       "For <strong>Score</strong>, describe the <strong>Scale</strong> in two to ten levels, lowest first, then split 0 to 100 into up to eight <strong>Ranges</strong>.",
-      "For each outcome, choose <strong>Continue on its own path</strong> or <strong>Stop here</strong>. At least one must continue.",
+      "For each outcome, choose <strong>Continue on its own path</strong> or <strong>Stop here</strong>. At least one must continue. New options and score ranges skip names already in use.",
       "Add steps after each outcome with its own <strong>+</strong>."
     ],
     "after": [

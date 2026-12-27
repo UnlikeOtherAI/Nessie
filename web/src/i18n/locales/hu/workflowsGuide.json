@@ -89,7 +89,7 @@
       "Az <strong>Egy lehetőség kiválasztása</strong> esetén adjon meg kettő és tizenhat közötti kimenetelt, és írja le, mikor kell választani mindegyiket. A <strong>Minimális megbízhatóság (%)</strong> beállításával a kétes válaszok a <strong>Nem biztos</strong> kimenetelbe kerülnek. 0-nál mindig a legjobb tipp érvényesül.",
       "<strong>Igen vagy nem</strong> esetén állítsa be az <strong>Igen ettől (%)</strong> értéket, és ha segít, írja le, mit tekint igennek és nemnek.",
       "A <strong>Pontszám</strong> esetén írja le a <strong>Skálát</strong> két és tíz szint között, a legalacsonyabbal kezdve, majd ossza fel a 0–100 tartományt legfeljebb nyolc <strong>Tartományra</strong>.",
-      "Minden kimenetelnél válassza a <strong>Folytatás a saját útvonalán</strong> vagy az <strong>Itt megáll</strong> lehetőséget. Legalább egynek folytatódnia kell.",
+      "Minden kimenetelnél válassza a <strong>Folytatás a saját útvonalán</strong> vagy az <strong>Itt megáll</strong> lehetőséget. Legalább egynek folytatódnia kell. Az új lehetőségek és pontszámtartományok kihagyják a már használt neveket.",
       "Minden kimenetel után adjon hozzá lépéseket a saját <strong>+</strong> jelével."
     ],
     "after": [

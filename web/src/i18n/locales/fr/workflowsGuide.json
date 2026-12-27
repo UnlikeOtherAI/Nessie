@@ -89,7 +89,7 @@
       "Pour <strong>Choisir une option</strong>, nommez de deux à seize résultats et indiquez quand choisir chacun. Réglez la <strong>Confiance minimale (%)</strong> pour envoyer les réponses douteuses vers <strong>Pas sûr</strong>. À 0, la meilleure supposition est toujours retenue.",
       "Pour <strong>Oui ou non</strong>, réglez <strong>Oui à partir de (%)</strong> et, si cela aide, décrivez ce qui compte comme oui et comme non.",
       "Pour <strong>Score</strong>, décrivez l’<strong>Échelle</strong> en deux à dix niveaux, du plus bas au plus haut, puis répartissez de 0 à 100 en jusqu’à huit <strong>Plages</strong>.",
-      "Pour chaque résultat, choisissez <strong>Continuer sur son propre chemin</strong> ou <strong>S’arrêter ici</strong>. Au moins un doit continuer.",
+      "Pour chaque résultat, choisissez <strong>Continuer sur son propre chemin</strong> ou <strong>S’arrêter ici</strong>. Au moins un doit continuer. Les nouvelles options et plages de scores ignorent les noms déjà utilisés.",
       "Ajoutez des étapes après chaque résultat avec son propre <strong>+</strong>."
     ],
     "after": [

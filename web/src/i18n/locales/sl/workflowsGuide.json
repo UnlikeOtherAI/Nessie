@@ -89,7 +89,7 @@
       "Pri <strong>Izberi eno možnost</strong> poimenujte od dva do 16 izidov in povejte, kdaj izbrati vsakega. Nastavite <strong>Najmanjša zanesljivost (%)</strong>, da dvomljive odgovore pošljete na <strong>Ni prepričano</strong>. Pri 0 se vedno vzame najboljši predlog.",
       "Pri <strong>Da ali ne</strong> nastavite <strong>Da od (%)</strong> in, če pomaga, opišite, kaj šteje za da in kaj za ne.",
       "Pri <strong>Ocena</strong> opišite <strong>Lestvico</strong> v dveh do desetih stopnjah, najnižja najprej, nato razdelite 0 do 100 na največ osem <strong>Razponov</strong>.",
-      "Za vsak izid izberite <strong>Nadaljuj po svoji poti</strong> ali <strong>Ustavi tukaj</strong>. Vsaj eden mora nadaljevati.",
+      "Za vsak izid izberite <strong>Nadaljuj po svoji poti</strong> ali <strong>Ustavi tukaj</strong>. Vsaj eden mora nadaljevati. Nove možnosti in razponi točk preskočijo imena, ki so že v uporabi.",
       "Dodajte korake za vsakim izidom z lastnim <strong>+</strong>."
     ],
     "after": [

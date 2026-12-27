@@ -89,7 +89,7 @@
       "En <strong>Elegir una opción</strong>, indica de dos a 16 resultados y di cuándo elegir cada uno. Define la <strong>Confianza mínima (%)</strong> para enviar las respuestas dudosas a <strong>No está claro</strong>. Con 0, siempre se toma la mejor suposición.",
       "En <strong>Sí o no</strong>, define <strong>Sí a partir de (%)</strong> y, si ayuda, describe qué cuenta como sí y qué como no.",
       "En <strong>Puntuación</strong>, describe la <strong>Escala</strong> en de dos a diez niveles, del más bajo al más alto, y luego divide de 0 a 100 en hasta ocho <strong>Rangos</strong>.",
-      "Para cada resultado, elige <strong>Continuar por su propio camino</strong> o <strong>Detenerse aquí</strong>. Al menos uno debe continuar.",
+      "Para cada resultado, elige <strong>Continuar por su propio camino</strong> o <strong>Detenerse aquí</strong>. Al menos uno debe continuar. Las opciones y los intervalos de puntuación nuevos omiten los nombres que ya están en uso.",
       "Añade pasos después de cada resultado con su propio <strong>+</strong>."
     ],
     "after": [

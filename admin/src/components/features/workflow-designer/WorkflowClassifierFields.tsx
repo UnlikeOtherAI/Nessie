@@ -14,6 +14,7 @@ import {
   addClassifierBand,
   classifierConfigProblems,
   nextOutcomeId,
+  nextOutcomeName,
   outcomeStopsPatch,
   readClassifierDraft,
   removeClassifierBand,
@@ -160,7 +161,7 @@ const ChoiceFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConf
               ...draft.options,
               {
                 id: nextOutcomeId(draft.options.map((option) => option.id), 'option'),
-                label: t('classify.presetOption', { index: draft.options.length + 1 }),
+                label: nextOutcomeName(draft.options, index => t('classify.presetOption', { index })),
               },
             ],
           })}
@@ -348,7 +349,8 @@ const ScoreFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConfi
           className={addButtonClass}
           disabled={draft.bands.length >= WORKFLOW_CLASSIFIER_LIMITS.maxBands}
           onClick={() => onConfigPatch({
-            bands: addClassifierBand(draft.bands, t('classify.presetBand', { index: draft.bands.length + 1 })),
+            bands: addClassifierBand(draft.bands, nextOutcomeName(draft.bands, index =>
+              t('classify.presetBand', { index }))),
           })}
           type="button"
         >

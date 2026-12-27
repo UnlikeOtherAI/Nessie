@@ -89,7 +89,7 @@
       "Per a <strong>Tria una opció</strong>, indica de dos a 16 resultats i digues quan s’ha de triar cadascun. Defineix la <strong>Confiança mínima (%)</strong> per enviar les respostes dubtoses a <strong>No n’estic segur</strong>. Amb 0, sempre s’agafa la millor suposició.",
       "Per a <strong>Sí o no</strong>, defineix <strong>Sí a partir de (%)</strong> i, si ajuda, descriu què compta com a sí i com a no.",
       "Per a <strong>Puntuació</strong>, descriu l’<strong>Escala</strong> en de dos a deu nivells, de més baix a més alt, i després reparteix el 0 a 100 en fins a vuit <strong>Rangs</strong>.",
-      "Per a cada resultat, tria <strong>Continua pel seu propi camí</strong> o <strong>Atura aquí</strong>. Almenys un ha de continuar.",
+      "Per a cada resultat, tria <strong>Continua pel seu propi camí</strong> o <strong>Atura aquí</strong>. Almenys un ha de continuar. Les opcions i els intervals de puntuació nous ometen els noms que ja s’utilitzen.",
       "Afegeix passos després de cada resultat amb el seu propi <strong>+</strong>."
     ],
     "after": [

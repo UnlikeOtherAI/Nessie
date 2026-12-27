@@ -231,6 +231,17 @@ try {
   assert.equal(await connectionCount(page), 2, 'the connection goes with its outcome')
   await shot(page, '03-outcome-set-to-stop')
 
+  // The removed id can be reused, but the surviving fourth name still belongs to its original path.
+  const addOutcome = page.getByRole('button', { name: 'Add outcome', exact: true })
+  await addOutcome.click()
+  await page.getByRole('button', { name: 'Remove Needs research', exact: true }).click()
+  await addOutcome.click()
+  const choice = page.getByTestId('workflow-step-settings')
+  assert.equal(await choice.locator('[data-classifier-outcome="option-4"] input').inputValue(), 'Option 4')
+  assert.equal(await choice.locator('[data-classifier-outcome="option-2"] input').inputValue(), 'Option 5')
+  assert.equal(await page.getByLabel('What happens after Option 5').inputValue(), 'continue')
+  assert.equal(await connectionCount(page), 2, 'an unrelated connected path survives removal and re-addition')
+
   // --- Yes or no: a gate with a single path out ----------------------------
   await open(page)
   await addFromPalette(page, 'classifier', /^Yes or no/)
@@ -283,10 +294,12 @@ try {
   assert.equal(await firstStart.inputValue(), '0')
   assert.ok(await firstStart.isDisabled())
   assert.equal(await outcomeCount(page, 'Score'), 2)
+  await page.getByLabel('Name of range 1').fill('Range 3')
   const addRange = page.getByRole('button', { name: 'Add range', exact: true })
   for (let count = 3; count <= 8; count += 1) {
     await addRange.click()
     assert.equal(await outcomeCount(page, 'Score'), count)
+    assert.equal(await page.getByLabel(`Name of range ${count - 1}`, { exact: true }).inputValue(), `Range ${count + 1}`)
     assert.equal(await page.getByLabel('Where Urgent starts').inputValue(), '99')
   }
   assert.ok(await addRange.isDisabled())

@@ -89,7 +89,7 @@
       "Przy <strong>Wybierz jedną opcję</strong> podaj od dwóch do szesnastu wyników i napisz, kiedy wybrać każdy z nich. Ustaw <strong>Minimalną pewność (%)</strong>, aby wątpliwe odpowiedzi trafiały do <strong>Nie jestem pewien</strong>. Przy 0 zawsze brane jest najlepsze przypuszczenie modelu.",
       "Przy <strong>Tak lub nie</strong> ustaw <strong>Tak od (%)</strong> i, jeśli to pomaga, opisz, co liczy się jako tak, a co jako nie.",
       "Przy <strong>Wyniku</strong> opisz <strong>Skalę</strong> w od dwóch do dziesięciu poziomów, od najniższego, a potem podziel zakres od 0 do 100 na do ośmiu <strong>Przedziałów</strong>.",
-      "Dla każdego wyniku wybierz <strong>Kontynuuj własną ścieżką</strong> albo <strong>Zatrzymaj tutaj</strong>. Co najmniej jeden musi kontynuować.",
+      "Dla każdego wyniku wybierz <strong>Kontynuuj własną ścieżką</strong> albo <strong>Zatrzymaj tutaj</strong>. Co najmniej jeden musi kontynuować. Nowe opcje i przedziały punktowe pomijają nazwy, które są już w użyciu.",
       "Dodaj kroki za każdym wynikiem jego własnym przyciskiem <strong>+</strong>."
     ],
     "after": [

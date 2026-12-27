@@ -89,7 +89,7 @@
       "Për <strong>Zgjidh një opsion</strong>, emërtoni nga dy deri në 16 rezultate dhe thoni kur duhet zgjedhur secili. Vendosni <strong>Besueshmërinë minimale (%)</strong> për t’i dërguar përgjigjet e dyshimta te <strong>Nuk jam i sigurt</strong>. Në 0, merret gjithmonë supozimi më i mirë.",
       "Për <strong>Po ose jo</strong>, vendosni <strong>Po nga (%)</strong> dhe, nëse ndihmon, përshkruani çfarë konsiderohet po dhe çfarë jo.",
       "Për <strong>Pikët</strong>, përshkruani <strong>Shkallën</strong> në dy deri në dhjetë nivele, nga më i ulëti i pari, pastaj ndajeni intervalin 0 deri 100 në deri në tetë <strong>Intervale</strong>.",
-      "Për çdo rezultat, zgjidhni <strong>Vazhdo në rrugën e vet</strong> ose <strong>Ndalo këtu</strong>. Të paktën një duhet të vazhdojë.",
+      "Për çdo rezultat, zgjidhni <strong>Vazhdo në rrugën e vet</strong> ose <strong>Ndalo këtu</strong>. Të paktën një duhet të vazhdojë. Opsionet dhe intervalet e reja të pikëve anashkalojnë emrat që janë tashmë në përdorim.",
       "Shtoni hapa pas çdo rezultati me <strong>+</strong> të vet."
     ],
     "after": [

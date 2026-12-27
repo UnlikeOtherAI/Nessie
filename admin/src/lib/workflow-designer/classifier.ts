@@ -80,6 +80,16 @@ export const nextOutcomeId = (taken: string[], prefix: string): string => {
   return `${prefix}-${index}`
 }
 
+/** A removed row frees its id, but another row can still have the suggested name. */
+export const nextOutcomeName = (rows: { label: string }[], numbered: (index: number) => string): string => {
+  const names = new Set(rows.map(row => row.label.trim()))
+  let index = rows.length + 1
+  let name = numbered(index)
+  // N existing names can occupy at most N consecutive numbered suggestions.
+  while (index <= rows.length + names.size && names.has(name.trim())) name = numbered(++index)
+  return name
+}
+
 /** Split the last range with an unused whole-number start, keeping existing paths and cutoffs. */
 export const addClassifierBand = (bands: ClassifierBand[], label: string): ClassifierBand[] => {
   const id = nextOutcomeId(bands.map(band => band.id), 'band')

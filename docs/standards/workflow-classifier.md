@@ -44,7 +44,9 @@ The answer type decides the rest:
 
 - **Pick one option (`choice`)** — an enum. Two to sixteen `options`, each with
   a stable `id`, the `label` a person named it and a `description` of when to
-  choose it. The model is asked by label, so labels are unique.
+  choose it. The model is asked by label, so labels are unique. When adding
+  an option or score range, the editor skips numbered names already taken
+  by another row. Reusing a removed path ID never renames a surviving path.
   `minimumConfidence` (0–100) adds a fixed **Not sure** outcome (`unsure`) that
   the answer falls to when the best option is below it; at 0, the default, the
   best option is always taken.

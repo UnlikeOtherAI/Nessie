@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep classifier outcome names distinct",
+  "changes": [
+    "New options and score ranges skip names already in use. Removing an option and adding another no longer creates a duplicate name that blocks saving."
+  ]
+}
