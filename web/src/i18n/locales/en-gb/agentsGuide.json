@@ -425,7 +425,7 @@
       "An agent never lends its own access. Each sub-agent works with its own setup and the access of the person who asked.",
       "The chart shows who hands work to whom. Under it, the agent’s own sub-agents come first, each with what it does and its level.",
       "For a single job, an agent may also start a temporary helper. Helpers appear under <strong>Advanced</strong> → <strong>Activity</strong> → <strong>Helpers it started</strong> and are never saved to the team.",
-      "When a job is running, choose it under <strong>Show</strong> to see its branches; <strong>Stop job</strong> stops it."
+      "When a job is running, choose it under <strong>Show</strong> to see its branches; <strong>Stop job</strong> stops it. Wait for one action to finish before choosing another for the same job. If it fails, the card shows the error."
     ],
     "figureAlt": "An agent’s Sub-agents tab: a chart with the agent at the top and the sub-agents it hands work to below it",
     "figureCaption": "Sub-agents: the chart shows who hands work to whom."

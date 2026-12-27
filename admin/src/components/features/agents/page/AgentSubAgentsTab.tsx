@@ -80,7 +80,7 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
                 ? <SpecialistTeamDiagram graph={graph} key={`${agentId}-${rootRunId}`} /> : null}
               {graph.rootRunId ? (
                 <>
-                  {outcomeQuery.data?.[0] ? <OutcomeJobDetails id={outcomeQuery.data[0].id} showGraph={false} /> : null}
+                  {outcomeJobId ? <OutcomeJobDetails key={outcomeJobId} id={outcomeJobId} showGraph={false} /> : null}
                   <SpecialistJobRuns graph={graph} key={graph.rootRunId} refresh={() => displayedQuery.refetch()} />
                 </>
               ) : null}

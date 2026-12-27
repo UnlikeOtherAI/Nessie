@@ -425,7 +425,7 @@
       "En agent udlåner aldrig sin egen adgang. Hver underagent arbejder med sin egen opsætning og adgangen for den person, der bad om det.",
       "Diagrammet viser, hvem der giver arbejde til hvem. Under det kommer agentens egne underagenter først, hver med hvad den gør og sit niveau.",
       "Til et enkelt job kan en agent også starte en midlertidig hjælper. Hjælpere vises under <strong>Avanceret</strong> → <strong>Aktivitet</strong> → <strong>Hjælpere den startede</strong> og gemmes aldrig i teamet.",
-      "Når et job kører, vælg det under <strong>Vis</strong> for at se dets grene; <strong>Stop job</strong> stopper det."
+      "Når et job kører, vælg det under <strong>Vis</strong> for at se dets grene; <strong>Stop job</strong> stopper det. Vent, til handlingen er færdig, før du vælger en anden for det samme job. Hvis den mislykkes, vises fejlen på kortet."
     ],
     "figureAlt": "En agents fane Underagenter: et diagram med agenten øverst og de underagenter, den giver arbejde til, nedenunder",
     "figureCaption": "Underagenter: diagrammet viser, hvem der giver arbejde til hvem."

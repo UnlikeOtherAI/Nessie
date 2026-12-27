@@ -425,7 +425,7 @@
       "Un agent mai no cedeix el seu propi accés. Cada subagent treballa amb la seva pròpia configuració i amb l'accés de la persona que ho ha demanat.",
       "El diagrama mostra qui delega feina a qui. Sota, els subagents de l'agent apareixen primer, cadascun amb què fa i el seu nivell.",
       "Per a una sola feina, un agent també pot iniciar un ajudant temporal. Els ajudants apareixen a <strong>Avançat</strong> → <strong>Activitat</strong> → <strong>Ajudants que ha iniciat</strong> i mai no es desen a l’equip.",
-      "Quan una feina està en curs, tria-la a <strong>Mostra</strong> per veure'n les branques; <strong>Atura la feina</strong> la deté."
+      "Quan una feina està en curs, tria-la a <strong>Mostra</strong> per veure'n les branques; <strong>Atura la feina</strong> la deté. Espera que acabi l’acció abans de triar-ne una altra per a la mateixa feina. Si falla, la targeta mostra l’error."
     ],
     "figureAlt": "La pestanya Subagents d'un agent: un diagrama amb l'agent a dalt i els subagents a qui delega feina a sota",
     "figureCaption": "Subagents: el diagrama mostra qui delega feina a qui."

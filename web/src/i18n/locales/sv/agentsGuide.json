@@ -425,7 +425,7 @@
       "En agent lånar aldrig ut sin egen åtkomst. Varje underagent arbetar med sina egna inställningar och åtkomsten hos personen som bad om arbetet.",
       "Diagrammet visar vem som lämnar arbete till vem. Under det visas agentens egna underagenter först, var och en med vad den gör och dess nivå.",
       "För ett enskilt jobb kan en agent också starta en tillfällig hjälpare. Hjälpare visas under <strong>Avancerat</strong> → <strong>Aktivitet</strong> → <strong>Hjälpare den startade</strong> och sparas aldrig i teamet.",
-      "När ett jobb körs väljer du det under <strong>Visa</strong> för att se dess grenar. <strong>Stoppa jobbet</strong> stoppar det."
+      "När ett jobb körs väljer du det under <strong>Visa</strong> för att se dess grenar. <strong>Stoppa jobbet</strong> stoppar det. Vänta tills åtgärden är klar innan du väljer en annan för samma jobb. Om åtgärden misslyckas visas felet på kortet."
     ],
     "figureAlt": "Fliken Underagenter för en agent: ett diagram med agenten överst och de underagenter den lämnar arbete till under den",
     "figureCaption": "Underagenter: diagrammet visar vem som lämnar arbete till vem."

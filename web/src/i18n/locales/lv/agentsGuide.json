@@ -425,7 +425,7 @@
       "Aģents nekad neaizdod savu piekļuvi. Katrs apakšaģents strādā ar savu iestatījumu un ar tā cilvēka piekļuvi, kas lūdza.",
       "Diagrammā redzams, kas kam nodod darbu. Zem tās vispirms redzami paša aģenta apakšaģenti, katrs ar to, ko tas dara, un savu līmeni.",
       "Vienam darbam aģents var arī palaist pagaidu palīgu. Palīgi parādās zem <strong>Papildu</strong> → <strong>Aktivitāte</strong> → <strong>Palīgi, ko tas sācis</strong> un nekad netiek saglabāti komandai.",
-      "Kad darbs notiek, izvēlieties to zem <strong>Rādīt</strong>, lai redzētu tā atzarojumus; <strong>Apturēt darbu</strong> to aptur."
+      "Kad darbs notiek, izvēlieties to zem <strong>Rādīt</strong>, lai redzētu tā atzarojumus; <strong>Apturēt darbu</strong> to aptur. Pirms izvēlaties citu darbību tam pašam darbam, pagaidiet, līdz beidzas iepriekšējā. Ja darbība neizdodas, kartītē redzams kļūdas ziņojums."
     ],
     "figureAlt": "Aģenta cilne Apakšaģenti: diagramma, kur augšā ir aģents, bet zemāk apakšaģenti, kuriem tas nodod darbu",
     "figureCaption": "Apakšaģenti: diagramma rāda, kas kam nodod darbu."

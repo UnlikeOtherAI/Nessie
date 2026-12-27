@@ -425,7 +425,7 @@
       "Un agent nu își împrumută niciodată propriul acces. Fiecare subagent lucrează cu propria configurare și cu accesul persoanei care a cerut lucrul.",
       "Diagrama arată cine dă lucru cui. Dedesubt, subagenții agentului vin primii, fiecare cu ce face și cu nivelul său.",
       "Pentru o singură sarcină, un agent poate porni și un ajutor temporar. Ajutoarele apar sub <strong>Avansat</strong> → <strong>Activitate</strong> → <strong>Ajutoarele pornite</strong> și nu se salvează niciodată în echipă.",
-      "Când o sarcină rulează, alegeți-o la <strong>Afișează</strong> ca să vedeți ramurile; <strong>Oprește lucrarea</strong> o oprește."
+      "Când o sarcină rulează, alegeți-o la <strong>Afișează</strong> ca să vedeți ramurile; <strong>Oprește lucrarea</strong> o oprește. Așteptați finalizarea acțiunii înainte de a alege alta pentru aceeași lucrare. Dacă acțiunea eșuează, eroarea apare pe card."
     ],
     "figureAlt": "Fila Subagenți a unui agent: un grafic cu agentul sus și subagenții cărora le dă lucru dedesubt",
     "figureCaption": "Subagenți: graficul arată cine dă lucru cui."

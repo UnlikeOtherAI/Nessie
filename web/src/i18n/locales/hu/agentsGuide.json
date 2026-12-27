@@ -425,7 +425,7 @@
       "Egy ügynök soha nem adja kölcsön a saját hozzáférését. Minden al-ügynök a saját beállításaival és a kérő személy hozzáférésével dolgozik.",
       "A diagram mutatja, ki kinek ad munkát. Alatta az ügynök saját al-ügynökei állnak az elsők között, mindegyik a feladatával és a szintjével.",
       "Egy konkrét feladathoz az ügynök ideiglenes segítőt is indíthat. A segítők a <strong>Speciális</strong> → <strong>Aktivitás</strong> → <strong>Az általa indított segítők</strong> alatt jelennek meg, és soha nem mentődnek a csapatba.",
-      "Ha egy feladat fut, a diagramon a <strong>Megjelenítés</strong> alatt kiválasztva láthatja az ágait; a <strong>Feladat leállítása</strong> megállítja."
+      "Ha egy feladat fut, a diagramon a <strong>Megjelenítés</strong> alatt kiválasztva láthatja az ágait; a <strong>Feladat leállítása</strong> megállítja. Várja meg a művelet végét, mielőtt ugyanahhoz a munkához másikat választ. Ha a művelet sikertelen, a hiba a kártyán jelenik meg."
     ],
     "figureAlt": "Egy ügynök Al-ügynökök lapja: diagram, felül az ügynökkel, alatta az al-ügynökökkel, akiknek munkát ad",
     "figureCaption": "Al-ügynökök: a diagram mutatja, ki kinek ad munkát."

@@ -425,7 +425,7 @@
       "Agent nikdy nepožičiava svoj prístup. Každý podagent pracuje s vlastným nastavením a s prístupom osoby, ktorá požiadala.",
       "Diagram ukazuje, kto komu odovzdáva prácu. Pod ním sú najprv podagenti daného agenta, každý s tým, čo robí, a svojou úrovňou.",
       "Na jednu úlohu môže agent spustiť aj dočasného pomocníka. Pomocníci sa zobrazujú v <strong>Rozšírené</strong> → <strong>Aktivita</strong> → <strong>Pomocníci, ktorých spustil</strong> a nikdy sa neukladajú do tímu.",
-      "Keď úloha beží, vyberte ju v časti <strong>Zobraziť</strong>, aby ste videli jej vetvy; <strong>Zastaviť úlohu</strong> ju zastaví."
+      "Keď úloha beží, vyberte ju v časti <strong>Zobraziť</strong>, aby ste videli jej vetvy; <strong>Zastaviť úlohu</strong> ju zastaví. Pred výberom ďalšej akcie pre tú istú úlohu počkajte na dokončenie predchádzajúcej. Ak sa nepodarí, na karte sa zobrazí chyba."
     ],
     "figureAlt": "Karta Podagenti agenta: diagram s agentom hore a podagentmi, ktorým odovzdáva prácu, pod ním",
     "figureCaption": "Podagenti: diagram ukazuje, kto komu odovzdáva prácu."
