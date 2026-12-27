@@ -5,6 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { agentWrites, fixtureState, pressHeaderAction } from './harness.mjs'
+import { checkGmailDecision } from './gmail-decision.mjs'
 
 /**
  * The agent page, whole, in the real components over the agent-setup fixture
@@ -181,6 +182,8 @@ try {
       await page.getByTestId('agent-tab-todos').getByText('Review delayed deliveries', { exact: true }).waitFor()
       assert.equal(await location(), `${profile}?tab=todos`)
       assert.deepEqual((await fixtureState(page)).writes.filter(write => write.path.includes('/approvals/')), [])
+
+      await checkGmailDecision(page)
 
       // The strip, as tabs on a wide screen and as one dropdown on a narrow one.
       await open(profile)

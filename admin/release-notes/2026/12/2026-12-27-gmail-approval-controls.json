@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "One decision at a time on Gmail approval cards",
+  "changes": [
+    "When you approve an email and save a rule, Send and Cancel wait for both steps to finish. If the rule can’t be saved, you can still decide what to do with this email."
+  ]
+}
