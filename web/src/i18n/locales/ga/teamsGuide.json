@@ -86,7 +86,8 @@
   "calls": {
     "title": "Roghnaigh cá n-osclaíonn glaonna foirne",
     "text": [
-      "Faoi <strong>Glaonna</strong> ar chluaisín <strong>Ginearálta</strong> na foirne, roghnaigh <strong>Google Meet</strong>, <strong>Jitsi</strong> nó <strong>Microsoft Teams</strong>. Ní féidir soláthraí nach bhfuil socraithe do do Nessie a roghnú. Féach <calls>Glaonna</calls>."
+      "Faoi <strong>Glaonna</strong> ar chluaisín <strong>Ginearálta</strong> na foirne, roghnaigh <strong>Google Meet</strong>, <strong>Jitsi</strong> nó <strong>Microsoft Teams</strong>. Ní féidir soláthraí nach bhfuil socraithe do do Nessie a roghnú. Féach <calls>Glaonna</calls>.",
+      "Mura bhfuil an tseirbhís shábháilte ar fáil, roghnaigh ceann atá ar fáil roimh an gcéad ghlao eile."
     ]
   },
   "overrides": {

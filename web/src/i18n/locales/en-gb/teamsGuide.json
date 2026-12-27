@@ -86,7 +86,8 @@
   "calls": {
     "title": "Choose where a team’s calls open",
     "text": [
-      "Under <strong>Calls</strong> on the team’s <strong>General</strong> tab, choose <strong>Google Meet</strong>, <strong>Jitsi</strong> or <strong>Microsoft Teams</strong>. A provider that is not set up for your Nessie cannot be chosen. See <calls>Calls</calls>."
+      "Under <strong>Calls</strong> on the team’s <strong>General</strong> tab, choose <strong>Google Meet</strong>, <strong>Jitsi</strong> or <strong>Microsoft Teams</strong>. A provider that is not set up for your Nessie cannot be chosen. See <calls>Calls</calls>.",
+      "If the saved service is unavailable, choose an available one before the next call."
     ]
   },
   "overrides": {

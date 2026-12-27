@@ -118,9 +118,9 @@ private fun TeamCalls(session: AdminSession, team: JSONObject, reload: () -> Uni
             })
         }
     }
-    if (available.isNotEmpty()) NessiePageMargin {
-        NessieText(session.adminText("settings.organization.callsCreateLink",
-            "provider" to (callProviders.firstOrNull { it.first == held }?.second ?: held)),
+    val chosen = available.firstOrNull { it.first == held }?.second
+    if (chosen != null) NessiePageMargin {
+        NessieText(session.adminText("settings.organization.callsCreateLink", "provider" to chosen),
             role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
     }
     OrgProblem(session, action)

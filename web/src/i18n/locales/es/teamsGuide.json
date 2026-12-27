@@ -86,7 +86,8 @@
   "calls": {
     "title": "Elige dónde se abren las llamadas de un equipo",
     "text": [
-      "En <strong>Llamadas</strong> de la pestaña <strong>General</strong> del equipo, elige <strong>Google Meet</strong>, <strong>Jitsi</strong> o <strong>Microsoft Teams</strong>. No se puede elegir un proveedor que no esté configurado para tu Nessie. Consulta <calls>Llamadas</calls>."
+      "En <strong>Llamadas</strong> de la pestaña <strong>General</strong> del equipo, elige <strong>Google Meet</strong>, <strong>Jitsi</strong> o <strong>Microsoft Teams</strong>. No se puede elegir un proveedor que no esté configurado para tu Nessie. Consulta <calls>Llamadas</calls>.",
+      "Si el servicio guardado no está disponible, elige uno que lo esté antes de la próxima llamada."
     ]
   },
   "overrides": {

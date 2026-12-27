@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Show which call service a team can use",
+  "changes": [
+    "Team settings now say that calls create a meeting link only when the selected service is available."
+  ]
+}

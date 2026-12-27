@@ -86,7 +86,8 @@
   "calls": {
     "title": "Odaberite gdje se pozivi tima otvaraju",
     "text": [
-      "Pod <strong>Pozivi</strong> na kartici <strong>Općenito</strong> tima odaberite <strong>Google Meet</strong>, <strong>Jitsi</strong> ili <strong>Microsoft Teams</strong>. Pružatelj koji nije postavljen za vaš Nessie ne može se odabrati. Pogledajte <calls>Pozivi</calls>."
+      "Pod <strong>Pozivi</strong> na kartici <strong>Općenito</strong> tima odaberite <strong>Google Meet</strong>, <strong>Jitsi</strong> ili <strong>Microsoft Teams</strong>. Pružatelj koji nije postavljen za vaš Nessie ne može se odabrati. Pogledajte <calls>Pozivi</calls>.",
+      "Ako spremljena usluga nije dostupna, prije sljedećeg poziva odaberite neku od dostupnih usluga."
     ]
   },
   "overrides": {

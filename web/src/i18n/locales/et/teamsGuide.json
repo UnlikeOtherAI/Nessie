@@ -86,7 +86,8 @@
   "calls": {
     "title": "Vali, kuhu meeskonna kõned avanevad",
     "text": [
-      "Meeskonna vahekaardil <strong>Üldine</strong> jaotises <strong>Kõned</strong> vali <strong>Google Meet</strong>, <strong>Jitsi</strong> või <strong>Microsoft Teams</strong>. Teenusepakkujat, mis ei ole sinu Nessie jaoks seadistatud, ei saa valida. Vaata <calls>Kõned</calls>."
+      "Meeskonna vahekaardil <strong>Üldine</strong> jaotises <strong>Kõned</strong> vali <strong>Google Meet</strong>, <strong>Jitsi</strong> või <strong>Microsoft Teams</strong>. Teenusepakkujat, mis ei ole sinu Nessie jaoks seadistatud, ei saa valida. Vaata <calls>Kõned</calls>.",
+      "Kui salvestatud teenus pole enam saadaval, vali enne järgmist kõnet mõni saadaolev teenus."
     ]
   },
   "overrides": {

@@ -86,7 +86,8 @@
   "calls": {
     "title": "Изберете къде се отварят обажданията на екипа",
     "text": [
-      "Под <strong>Обаждания</strong> в раздела <strong>Общи</strong> на екипа изберете <strong>Google Meet</strong>, <strong>Jitsi</strong> или <strong>Microsoft Teams</strong>. Доставчик, който не е настроен за вашия Nessie, не може да бъде избран. Вижте <calls>Обаждания</calls>."
+      "Под <strong>Обаждания</strong> в раздела <strong>Общи</strong> на екипа изберете <strong>Google Meet</strong>, <strong>Jitsi</strong> или <strong>Microsoft Teams</strong>. Доставчик, който не е настроен за вашия Nessie, не може да бъде избран. Вижте <calls>Обаждания</calls>.",
+      "Ако запазената услуга вече не е достъпна, изберете налична услуга преди следващото обаждане."
     ]
   },
   "overrides": {

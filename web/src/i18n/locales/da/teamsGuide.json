@@ -86,7 +86,8 @@
   "calls": {
     "title": "Vælg hvor et teams opkald åbnes",
     "text": [
-      "Under <strong>Opkald</strong> på teamets fane <strong>Generelt</strong> vælger du <strong>Google Meet</strong>, <strong>Jitsi</strong> eller <strong>Microsoft Teams</strong>. En udbyder, der ikke er sat op for din Nessie, kan ikke vælges. Se <calls>Opkald</calls>."
+      "Under <strong>Opkald</strong> på teamets fane <strong>Generelt</strong> vælger du <strong>Google Meet</strong>, <strong>Jitsi</strong> eller <strong>Microsoft Teams</strong>. En udbyder, der ikke er sat op for din Nessie, kan ikke vælges. Se <calls>Opkald</calls>.",
+      "Hvis den gemte tjeneste ikke længere er tilgængelig, skal du vælge en tilgængelig tjeneste inden næste opkald."
     ]
   },
   "overrides": {

@@ -86,7 +86,8 @@
   "calls": {
     "title": "Επιλέξτε πού ανοίγουν οι κλήσεις μιας ομάδας",
     "text": [
-      "Στις <strong>Κλήσεις</strong> της καρτέλας <strong>Γενικά</strong> της ομάδας, επιλέξτε <strong>Google Meet</strong>, <strong>Jitsi</strong> ή <strong>Microsoft Teams</strong>. Ένας πάροχος που δεν είναι ρυθμισμένος για το Nessie σας δεν μπορεί να επιλεγεί. Δείτε <calls>Κλήσεις</calls>."
+      "Στις <strong>Κλήσεις</strong> της καρτέλας <strong>Γενικά</strong> της ομάδας, επιλέξτε <strong>Google Meet</strong>, <strong>Jitsi</strong> ή <strong>Microsoft Teams</strong>. Ένας πάροχος που δεν είναι ρυθμισμένος για το Nessie σας δεν μπορεί να επιλεγεί. Δείτε <calls>Κλήσεις</calls>.",
+      "Αν η αποθηκευμένη υπηρεσία δεν είναι πλέον διαθέσιμη, επιλέξτε μια διαθέσιμη υπηρεσία πριν από την επόμενη κλήση."
     ]
   },
   "overrides": {

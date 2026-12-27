@@ -86,7 +86,8 @@
   "calls": {
     "title": "Alegeți unde se deschid apelurile unei echipe",
     "text": [
-      "Sub <strong>Apeluri</strong>, pe fila <strong>General</strong> a echipei, alegeți <strong>Google Meet</strong>, <strong>Jitsi</strong> sau <strong>Microsoft Teams</strong>. Un furnizor care nu este configurat pentru Nessie-ul dvs. nu poate fi ales. Vedeți <calls>Apeluri</calls>."
+      "Sub <strong>Apeluri</strong>, pe fila <strong>General</strong> a echipei, alegeți <strong>Google Meet</strong>, <strong>Jitsi</strong> sau <strong>Microsoft Teams</strong>. Un furnizor care nu este configurat pentru Nessie-ul dvs. nu poate fi ales. Vedeți <calls>Apeluri</calls>.",
+      "Dacă serviciul salvat nu este disponibil, alegeți un serviciu disponibil înainte de următorul apel."
     ]
   },
   "overrides": {

@@ -86,7 +86,8 @@
   "calls": {
     "title": "Pilih tempat panggilan tim dibuka",
     "text": [
-      "Di bawah <strong>Panggilan</strong> pada tab <strong>Umum</strong> tim, pilih <strong>Google Meet</strong>, <strong>Jitsi</strong>, atau <strong>Microsoft Teams</strong>. Penyedia yang belum disiapkan untuk Nessie Anda tidak dapat dipilih. Lihat <calls>Panggilan</calls>."
+      "Di bawah <strong>Panggilan</strong> pada tab <strong>Umum</strong> tim, pilih <strong>Google Meet</strong>, <strong>Jitsi</strong>, atau <strong>Microsoft Teams</strong>. Penyedia yang belum disiapkan untuk Nessie Anda tidak dapat dipilih. Lihat <calls>Panggilan</calls>.",
+      "Jika layanan yang tersimpan tidak tersedia, pilih layanan yang tersedia sebelum panggilan berikutnya."
     ]
   },
   "overrides": {
