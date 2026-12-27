@@ -156,6 +156,13 @@ The conversation amendment hint appears only on a conversation
 goal. The headless goals fixture covers a refused activation followed by a
 failed read (`?scenario=recovery`) and a board reader (`?viewer=reader`).
 
+A refused Pause, Resume or Stop refreshes the goal a person was looking at.
+The owner may have admitted a new objective or closed the goal since the
+previous read. Show the refusal and fetch the current controls without
+replaying the command. In `?scenario=revision`, the conversation and ticket
+each change after the first read. A second press sends the revision the
+person has now seen.
+
 Pausing or blocking a goal preserves its owner's working status. Where the
 goal is shown, its state takes precedence over that generic label on the
 conversation card, in the Sub-agents job picker and on the ticket. The

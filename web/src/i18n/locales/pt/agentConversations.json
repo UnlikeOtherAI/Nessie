@@ -175,7 +175,7 @@
       "Numa conversa com um agente, escreva o que quer e o que contaria como concluído.",
       "Carregue em <strong>Definir objetivo</strong> na caixa de mensagem, em vez de Enviar. Isto envia a sua mensagem como objetivo.",
       "Acompanhe o cartão do objetivo. Mostra o estado, qualquer bloqueio e o que tem de ser verdade para o objetivo contar como concluído.",
-      "Carregue em <strong>Pausar</strong> para o suspender, em <strong>Retomar</strong> para continuar, ou em <strong>Parar</strong> para o terminar. O cartão oferece só o que se aplica.",
+      "Carregue em <strong>Pausar</strong> para o suspender, em <strong>Retomar</strong> para continuar, ou em <strong>Parar</strong> para o terminar. O cartão oferece só o que se aplica. Se a ação falhar, a Nessie volta a verificar o objetivo. Reveja os dados atuais antes de tentar novamente.",
       "Para alterar o objetivo, peça na mesma conversa."
     ],
     "ticket": "Para um trabalho num ticket, abra o ticket e carregue em <strong>Executar como objetivo</strong> no trabalho do agente. Precisa de permissão para editar o quadro do ticket. O estado do objetivo aparece por baixo do nome do agente. Se o objetivo não carregar, tente carregá-lo novamente. Isso não o volta a iniciar.",

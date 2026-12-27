@@ -13,7 +13,13 @@ export const useActivateTicketGoal = (id: string) =>
 export const useGoalControl = () =>
   useApiMutation<GoalView, { owner: GoalOwner; revision: number; action: 'pause' | 'resume' | 'stop' }>({
     waitForInvalidation: true,
-    invalidate: [taskKeys.all, outcomeJobKeys.all],
+    // A refusal may mean the goal changed since it was displayed. Refresh the
+    // owning view, but leave the decision to act on a new revision to the reader.
+    invalidateOnSettled: (_data, error, { owner }) => {
+      if (!error) return [taskKeys.all, outcomeJobKeys.all]
+      const goal = outcomeJobKeys.goal(owner.kind, owner.id)
+      return owner.kind === 'outcome_job' ? [goal, outcomeJobKeys.detail(owner.id)] : [goal]
+    },
     mutationFn: (api, input) =>
       api.post<GoalView>(`/api/v1/tasks/goals/${input.owner.kind}/${input.owner.id}`, {
         action: input.action,

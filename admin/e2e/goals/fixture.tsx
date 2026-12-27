@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { createRef } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { GoalView } from '@nessie/schemas'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
@@ -49,7 +49,7 @@ const client = {
       canSaveTeam: false, canFinish: false, canStop: true }
     return goals.get(path.split('/').at(-1)!)
   },
-  post: async (path: string, body: { action?: string } = {}) => {
+  post: async (path: string, body: { action?: string; revision?: number } = {}) => {
     window.__goalPosts.push({ path, body })
     if (path.endsWith(`/ticket_work/${work}/activate`)) {
       if (failActivation) {
@@ -59,7 +59,16 @@ const client = {
       activated = true
     }
     const key = path.endsWith('/activate') ? path.split('/').at(-2)! : path.split('/').at(-1)!
+    const original = goals.get(key)!
+    // Someone amends the assignment after it was read but before the first press.
+    if (params.get('scenario') === 'revision' && body.action && original.revision === 2) {
+      goals.set(key, { ...original, revision: 3, objective: 'Compare eclipse dates',
+        criteria: [{ id: 'dates', requirement: 'Include the year', required: true }] })
+    }
     const goal = goals.get(key)!
+    if (body.action && body.revision !== goal.revision) {
+      throw new ApiClientError('Goal revision changed', 'GOAL_REVISION_CHANGED', 409)
+    }
     const state = body.action === 'pause' ? 'paused' : body.action === 'stop' ? 'cancelled' : 'active'
     const next = { ...goal, state, canPause: state === 'active', canResume: state === 'paused',
       canStop: state !== 'cancelled' }

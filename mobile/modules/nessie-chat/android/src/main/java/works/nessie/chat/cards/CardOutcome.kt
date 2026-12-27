@@ -113,7 +113,7 @@ internal fun CardOutcome(card: ConversationCard) {
             if (goal == null && job.optBoolean("canStop")) {
                 NessieButton(t("Stop"), enabled = !busy, onClick = { stop = { post("$path/stop") } })
             }
-            if (goal != null) CardGoalControls(card, goal) { actions.refresh(); card.refresh() }
+            if (goal != null) CardGoalControls(card, goal, read.loading) { actions.refresh(); card.refresh() }
         }
     }
     stop?.let { confirm ->

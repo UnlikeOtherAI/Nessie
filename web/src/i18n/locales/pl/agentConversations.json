@@ -175,7 +175,7 @@
       "W rozmowie z agentem napisz, czego chcesz i co będzie uznane za skończone.",
       "Naciśnij <strong>Ustaw cel</strong> w polu wiadomości zamiast Wyślij. Wysyła to twoją wiadomość jako cel.",
       "Obserwuj kartę celu. Pokazuje stan, ewentualną blokadę i to, co musi być spełnione, aby cel uznać za skończony.",
-      "Naciśnij <strong>Wstrzymaj</strong>, aby go zatrzymać, <strong>Wznów</strong>, aby iść dalej, albo <strong>Zatrzymaj</strong>, aby go zakończyć. Karta pokazuje tylko to, co się stosuje.",
+      "Naciśnij <strong>Wstrzymaj</strong>, aby go zatrzymać, <strong>Wznów</strong>, aby iść dalej, albo <strong>Zatrzymaj</strong>, aby go zakończyć. Karta pokazuje tylko to, co się stosuje. Jeśli działanie się nie powiedzie, Nessie ponownie sprawdzi cel. Przed kolejną próbą zapoznaj się z aktualnymi szczegółami.",
       "Aby zmienić cel, zapytaj w tej samej rozmowie."
     ],
     "ticket": "Przy pracy nad zgłoszeniem otwórz zgłoszenie i naciśnij <strong>Uruchom jako cel</strong> przy pracy agenta. Potrzebujesz uprawnienia do edycji tablicy zgłoszenia. Stan celu pojawia się pod nazwą agenta. Jeśli cel się nie wczyta, spróbuj wczytać go ponownie. Nie uruchomi to celu od nowa.",

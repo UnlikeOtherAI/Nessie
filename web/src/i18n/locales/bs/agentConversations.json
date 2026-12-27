@@ -175,7 +175,7 @@
       "U razgovoru s agentom napišite što želite i šta bi se smatralo završenim.",
       "Pritisnite <strong>Postavi cilj</strong> u polju za poruku umjesto Pošalji. Ovo šalje vašu poruku kao cilj.",
       "Pratite karticu cilja. Ona pokazuje stanje, eventualnu prepreku i što mora biti ispunjeno da bi se cilj smatrao završenim.",
-      "Pritisnite <strong>Pauziraj</strong> da ga zadržite, <strong>Nastavi</strong> da nastavite ili <strong>Zaustavi</strong> da ga završite. Kartica nudi samo ono što važi.",
+      "Pritisnite <strong>Pauziraj</strong> da ga zadržite, <strong>Nastavi</strong> da nastavite ili <strong>Zaustavi</strong> da ga završite. Kartica nudi samo ono što važi. Ako radnja ne uspije, Nessie ponovo provjerava cilj. Pregledajte najnovije podatke prije nego što ponovo pokušate.",
       "Da promijenite cilj, pitajte u istom razgovoru."
     ],
     "ticket": "Za rad na tiketu otvorite tiket i pritisnite <strong>Pokreni kao cilj</strong> na radu agenta. Potrebna vam je dozvola za uređivanje table tiketa. Status cilja je ispod imena agenta. Ako se cilj ne učita, pokušajte ga ponovo učitati. Time ga nećete ponovo pokrenuti.",

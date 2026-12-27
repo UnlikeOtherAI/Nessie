@@ -175,7 +175,7 @@
       "Kirjoita agentin kanssa käydyssä keskustelussa, mitä haluat ja mikä merkitsisi valmista.",
       "Valitse viestikentän <strong>Aseta tavoite</strong> lähetyksen sijaan. Tämä lähettää viestisi tavoitteena.",
       "Seuraa tavoitekorttia. Se näyttää tilan, mahdollisen esteen ja sen, mitä pitää olla totta, jotta tavoite on valmis.",
-      "Valitse <strong>Keskeytä</strong> pitääksesi sen tauolla, <strong>Jatka</strong> jatkaaksesi tai <strong>Pysäytä</strong> lopettaaksesi sen. Kortti tarjoaa vain sovellettavat valinnat.",
+      "Valitse <strong>Keskeytä</strong> pitääksesi sen tauolla, <strong>Jatka</strong> jatkaaksesi tai <strong>Pysäytä</strong> lopettaaksesi sen. Kortti tarjoaa vain sovellettavat valinnat. Jos toiminto epäonnistuu, Nessie tarkistaa tavoitteen uudelleen. Lue ajantasaiset tiedot ennen kuin yrität uudelleen.",
       "Jos haluat muuttaa tavoitetta, kysy samassa keskustelussa."
     ],
     "ticket": "Tikettityötä varten avaa tiketti ja valitse agentin työstä <strong>Suorita tavoitteena</strong>. Tarvitset oikeuden muokata tiketin taulua. Tavoitteen tila näkyy agentin nimen alla. Jos tavoite ei lataudu, yritä ladata se uudelleen. Tavoite ei käynnisty uudestaan.",

@@ -216,7 +216,10 @@ private fun TicketWorkGoal(store: TicketStore, record: JSONObject, canEdit: Bool
             )
         }
         held != null -> TicketGoalControls(session, held, canEdit, store.writing) { action ->
-            store.controlGoal(record.id, held.optInt("revision"), action) { goal = it }
+            store.controlGoal(record.id, held.optInt("revision"), action) { updated ->
+                goal = updated
+                if (updated == null) retries++
+            }
         }
         failed -> TicketFailure(session.ticket("specialistTeams.goal.loadFailed")) { retries++ }
         else -> NessieSpinner()
