@@ -96,7 +96,7 @@
         "Type a title. A new document opens in the editor; a spreadsheet opens ready to use. For a website or a wireframe, say what it is for instead."
       ],
       "after": [
-        "Right-clicking an empty part of a folder offers the same choices. An empty folder also shows buttons for the ones that go in it.",
+        "Right-clicking an empty part of a folder offers the same choices. An empty folder also shows buttons for the ones that go in it. If the folder cannot be created, its name stays in the field. You can try again or cancel.",
         "A table is not kept in the folder: it opens in <strong>Tables</strong>, and one made in a project’s folder belongs to that project."
       ]
     },

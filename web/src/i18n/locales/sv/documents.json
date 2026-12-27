@@ -96,7 +96,7 @@
         "Skriv en titel. Ett nytt dokument öppnas i redigeraren; ett spreadsheet öppnas redo att användas. För en webbplats eller en wireframe beskriver du i stället vad den ska användas till."
       ],
       "after": [
-        "Ett högerklick på en tom del av en mapp visar samma val. En tom mapp visar också knappar för de val som hör hemma i den.",
+        "Ett högerklick på en tom del av en mapp visar samma val. En tom mapp visar också knappar för de val som hör hemma i den. Om mappen inte kan skapas står namnet kvar i fältet. Du kan försöka igen eller avbryta.",
         "En tabell sparas inte i mappen: den öppnas i <strong>Tabeller</strong>, och en tabell som skapas i ett projekts mapp hör till det projektet."
       ]
     },

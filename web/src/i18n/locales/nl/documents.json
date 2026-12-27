@@ -96,7 +96,7 @@
         "Typ een titel. Een nieuw document opent in de editor; een spreadsheet opent klaar om te gebruiken. Bij een website of wireframe zeg je in plaats daarvan waar het voor is."
       ],
       "after": [
-        "Met de rechtermuisknop op een leeg deel van een map krijg je dezelfde keuzes. Een lege map toont ook knoppen voor de keuzes die erin horen.",
+        "Met de rechtermuisknop op een leeg deel van een map krijg je dezelfde keuzes. Een lege map toont ook knoppen voor de keuzes die erin horen. Als je de map niet kunt maken, blijft de naam in het veld staan. Je kunt het opnieuw proberen of annuleren.",
         "Een tabel wordt niet in de map bewaard: hij opent in <strong>Tabellen</strong>, en een tabel die in de map van een project is gemaakt, hoort bij dat project."
       ]
     },

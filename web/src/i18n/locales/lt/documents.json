@@ -96,7 +96,7 @@
         "Įveskite pavadinimą. Naujas dokumentas atsidaro redaktoriuje; spreadsheet atsidaro paruoštas naudoti. Svetainei ar maketui vietoj to pasakykite, kam jie skirti."
       ],
       "after": [
-        "Dešiniu pelės mygtuku spustelėjus tuščią aplanko dalį, siūlomi tie patys pasirinkimai. Tuščias aplankas taip pat rodo mygtukus tiems, kurie į jį tinka.",
+        "Dešiniu pelės mygtuku spustelėjus tuščią aplanko dalį, siūlomi tie patys pasirinkimai. Tuščias aplankas taip pat rodo mygtukus tiems, kurie į jį tinka. Jei aplanko sukurti nepavyksta, jo pavadinimas lieka lauke. Galite bandyti dar kartą arba atšaukti veiksmą.",
         "Lentelė nelaikoma aplanke: ji atidaroma skiltyje <strong>Lentelės</strong>, o lentelė, sukurta projekto aplanke, priklauso tam projektui."
       ]
     },

@@ -96,7 +96,7 @@
         "Escribe un título. Un documento nuevo se abre en el editor; un spreadsheet se abre listo para usar. En un sitio web o un wireframe, di en cambio para qué es."
       ],
       "after": [
-        "Hacer clic derecho en una parte vacía de una carpeta ofrece las mismas opciones. Una carpeta vacía también muestra botones para las que van en ella.",
+        "Hacer clic derecho en una parte vacía de una carpeta ofrece las mismas opciones. Una carpeta vacía también muestra botones para las que van en ella. Si no se puede crear la carpeta, el nombre se conserva en el campo. Puedes volver a intentarlo o cancelar.",
         "Una tabla no se guarda en la carpeta: se abre en <strong>Tablas</strong>, y la que se crea en la carpeta de un proyecto pertenece a ese proyecto."
       ]
     },

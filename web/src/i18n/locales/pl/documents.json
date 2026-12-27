@@ -96,7 +96,7 @@
         "Wpisz tytuł. Nowy dokument otwiera się w edytorze; spreadsheet otwiera się gotowy do użycia. W przypadku strony internetowej lub makiety napisz zamiast tego, do czego ma służyć."
       ],
       "after": [
-        "Kliknięcie prawym przyciskiem w pustym miejscu folderu oferuje te same wybory. Pusty folder pokazuje też przyciski dla tych, które do niego pasują.",
+        "Kliknięcie prawym przyciskiem w pustym miejscu folderu oferuje te same wybory. Pusty folder pokazuje też przyciski dla tych, które do niego pasują. Jeśli nie uda się utworzyć folderu, jego nazwa pozostanie w polu. Możesz spróbować ponownie lub anulować.",
         "Tabela nie jest przechowywana w folderze: otwiera się w <strong>Tabelach</strong>, a tabela utworzona w folderze projektu należy do tego projektu."
       ]
     },

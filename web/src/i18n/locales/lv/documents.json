@@ -96,7 +96,7 @@
         "Ierakstiet nosaukumu. Jauns dokuments atveras redaktorā; spreadsheet atveras gatavs lietošanai. Vietnei vai maketam tā vietā pasakiet, kam tas paredzēts."
       ],
       "after": [
-        "Ar peles labo pogu noklikšķinot uz tukšas mapes vietas, piedāvā tās pašas izvēles. Tukša mape arī rāda pogas tām izvēlēm, kas tajā ietilpst.",
+        "Ar peles labo pogu noklikšķinot uz tukšas mapes vietas, piedāvā tās pašas izvēles. Tukša mape arī rāda pogas tām izvēlēm, kas tajā ietilpst. Ja mapi neizdodas izveidot, tās nosaukums paliek laukā. Varat mēģināt vēlreiz vai atcelt darbību.",
         "Tabula netiek glabāta mapē: tā atveras sadaļā <strong>Tabulas</strong>, un tabula, kas izveidota projekta mapē, pieder šim projektam."
       ]
     },

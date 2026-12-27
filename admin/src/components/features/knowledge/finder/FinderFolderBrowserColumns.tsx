@@ -6,6 +6,7 @@ import { FinderScopeReadState, finderKnowledgeReadState } from './FinderScopeRea
 import type { useKnowledge } from '../KnowledgeProvider'
 import type { useFinderLevels } from './useFinderLevels'
 import type { useFinderToolbar } from './useFinderToolbar'
+import type { SubmitFolderIn } from './NewFolderRow'
 import type { useFinderUploads } from './UploadQueue'
 import type { useFinderMenus } from './FinderContextMenus'
 import type { useFinderMove } from './useFinderMove'
@@ -40,7 +41,7 @@ type FolderColumnsInput = {
   drag: ReturnType<typeof useFinderMove>
   openPageIn: ReturnType<typeof useFinderPageOpening>['openPageIn']
   pagesQuery: FolderProps['query']
-  submitFolder: (parentPageId: string | null, name: string) => void
+  submitFolder: SubmitFolderIn
   menus: ReturnType<typeof useFinderMenus>
   uploads: ReturnType<typeof useFinderUploads>
   selection: FolderProps['selection']

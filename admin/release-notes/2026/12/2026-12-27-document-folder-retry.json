@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep the folder name when creation fails",
+  "changes": [
+    "In Docs and Project Docs, you can retry with the same name, change it or cancel. Clicking away after a failure leaves the name in place."
+  ]
+}

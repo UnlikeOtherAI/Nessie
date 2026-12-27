@@ -96,7 +96,7 @@
         "Vnesite naslov. Nov dokument se odpre v urejevalniku; spreadsheet se odpre, pripravljen za uporabo. Pri spletnem mestu ali ogrodju namesto tega povejte, čemu je namenjeno."
       ],
       "after": [
-        "Z desnim klikom na prazen del mape dobite iste možnosti. Prazna mapa prikaže tudi gumbe za tiste, ki spadajo vanjo.",
+        "Z desnim klikom na prazen del mape dobite iste možnosti. Prazna mapa prikaže tudi gumbe za tiste, ki spadajo vanjo. Če mape ni mogoče ustvariti, ime ostane v polju. Poskusite znova ali prekličite dejanje.",
         "Tabela se ne shrani v mapo: odpre se v razdelku <strong>Tabele</strong>, tista, ustvarjena v mapi projekta, pa pripada temu projektu."
       ]
     },

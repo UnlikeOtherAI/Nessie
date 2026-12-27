@@ -75,7 +75,7 @@ export const useFinderToolbar = (input: FinderToolbarInput) => {
     actions,
     /** Which column is showing its inline "new folder" row, if any. */
     creatingFolderIn,
-    closeNewFolder: () => setCreatingFolderIn(null),
+    closeNewFolder: () => setCreatingFolderIn((open) => open === creatingFolderIn ? null : open),
     openNewFolderIn: setCreatingFolderIn,
   }
 }

@@ -232,7 +232,7 @@ export const DocumentsFinder = ({
     view,
   })
   const submitFolder = (parentPageId: string | null, name: string) =>
-    void knowledge.createFolder(parentPageId, name).finally(closeNewFolder)
+    knowledge.createFolder(parentPageId, name).then(closeNewFolder)
 
   const agentOpenAction = buildAgentOpenAction({
     onOpenAgent: (agentId) => void navigate(`/admin/agents/${agentId}`),
@@ -410,7 +410,7 @@ export const DocumentsFinder = ({
         ) : treeView ? (
           <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}
             createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending} menus={menus}
-            onCancelFolder={closeNewFolder} onSubmitFolder={(name) => submitFolder(activeParentPageId, name)}
+            onCancelFolder={closeNewFolder} onSubmitFolder={submitFolder}
             onOpenDocument={(page, path) => openFileOrDocument(page, () => knowledge.openPagePath(path))}
             onOpenRoot={openRootRow} onCreateSpace={onCreateRootFolder} pagePath={pagePath} pagesQuery={pagesQuery}
             root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn} selectedSpaceId={selectedSpaceId}

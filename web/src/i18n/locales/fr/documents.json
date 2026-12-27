@@ -96,7 +96,7 @@
         "Saisissez un titre. Un nouveau document s’ouvre dans l’éditeur ; un spreadsheet s’ouvre prêt à l’emploi. Pour un site web ou un wireframe, dites plutôt à quoi il sert."
       ],
       "after": [
-        "Un clic droit sur une zone vide d’un dossier propose les mêmes choix. Un dossier vide affiche aussi des boutons pour les types qui s’y ajoutent.",
+        "Un clic droit sur une zone vide d’un dossier propose les mêmes choix. Un dossier vide affiche aussi des boutons pour les types qui s’y ajoutent. Si la création du dossier échoue, son nom reste dans le champ. Vous pouvez réessayer ou annuler.",
         "Un tableau n’est pas conservé dans le dossier : il s’ouvre dans <strong>Tableaux</strong>, et celui créé dans le dossier d’un projet appartient à ce projet."
       ]
     },

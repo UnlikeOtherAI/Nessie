@@ -65,11 +65,19 @@ test('a project with one space holds that space’s folders and documents, the s
   ])
 })
 
-test('a project’s new folder is drawn where it will be made', () => {
+test('a project’s new folder is drawn where it will be made', async () => {
   const [first] = listed(project({ createFolderColumnKey: 'space:delivery' }))
   assert.equal(first?.kind, 'field')
-  const contracts = named(rowsOf(listed(project({ createFolderColumnKey: 'folder:contracts' }))), 'page:contracts')
-  assert.equal(listed(contracts.children)[0]?.kind, 'field')
+  const calls: Calls = []
+  const contracts = named(rowsOf(listed(project({
+    createFolderColumnKey: 'folder:contracts', selectedPageId: 'notes',
+  }, calls))), 'page:contracts')
+  const [field] = listed(contracts.children)
+  assert.ok(field?.kind === 'field')
+  const inline = field.render()
+  assert.ok(isValidElement<{ onSubmit: (name: string) => Promise<void> | void }>(inline))
+  await inline.props.onSubmit('Renewals')
+  assert.deepEqual(calls, [['submitFolder', 'contracts', 'Renewals']])
   const empty = named(rowsOf(listed(project({
     createFolderColumnKey: 'folder:empty',
     expandedPageIds: new Set(['empty']),

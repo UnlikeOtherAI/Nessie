@@ -5,6 +5,7 @@ import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkFolderRecovery } from './folder-recovery.mjs'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const output = resolve(process.env.SITE_AGENT_KNOWLEDGE_EVIDENCE_DIR
@@ -339,7 +340,7 @@ try {
     assert.equal(await loading.count(), 0)
     if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, `ensure-empty-${width}.png`) })
-    await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error`)
+    await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error&folder=held`)
     const failure = page.getByText('Couldn’t load these documents.', { exact: false })
     await failure.waitFor()
     await retry.waitFor()
@@ -366,6 +367,7 @@ try {
     assert.equal(await failure.count(), 0)
     assert.equal(await loading.count(), 0)
     if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
+    await checkFolderRecovery(page, width, `${ADMIN_URL}/e2e/project-docs/index.html`)
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=readonly`)
     await page.getByRole('heading', { name: 'Email decisions', exact: true }).first().waitFor()
     assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)

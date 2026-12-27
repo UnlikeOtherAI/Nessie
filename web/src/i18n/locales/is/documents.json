@@ -96,7 +96,7 @@
         "Skrifaðu titil. Nýtt skjal opnast í ritlinum; spreadsheet opnast tilbúið til notkunar. Fyrir vefsíðu eða vírramma segirðu í staðinn til hvers á að nota það."
       ],
       "after": [
-        "Hægri-smellur á tóman hluta möppu býður sömu valkosti. Tóm mappa sýnir líka hnappa fyrir þá valkosti sem eiga heima í henni.",
+        "Hægri-smellur á tóman hluta möppu býður sömu valkosti. Tóm mappa sýnir líka hnappa fyrir þá valkosti sem eiga heima í henni. Ef ekki tekst að búa til möppuna helst nafnið í reitnum. Þú getur reynt aftur eða hætt við.",
         "Tafla er ekki geymd í möppunni: hún opnast í <strong>Gagnatöflur</strong>, og tafla búin til í möppu verkefnis tilheyrir því verkefni."
       ]
     },

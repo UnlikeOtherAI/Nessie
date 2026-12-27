@@ -96,7 +96,7 @@
         "Shkruani një titull. Një dokument i ri hapet në redaktues; një spreadsheet hapet gati për përdorim. Për një sajt ose wireframe, në vend të kësaj thoni për çfarë shërben."
       ],
       "after": [
-        "Klikimi me butonin e djathtë në një pjesë bosh të një dosjeje ofron të njëjtat zgjedhje. Një dosje bosh shfaq edhe butona për ato që mund të krijohen në të.",
+        "Klikimi me butonin e djathtë në një pjesë bosh të një dosjeje ofron të njëjtat zgjedhje. Një dosje bosh shfaq edhe butona për ato që mund të krijohen në të. Nëse dosja nuk krijohet, emri i saj mbetet në fushë. Mund të provoni përsëri ose ta anuloni veprimin.",
         "Një tabelë nuk ruhet në dosje: hapet te <strong>Tabelat</strong>, dhe ajo e krijuar në dosjen e një projekti i përket atij projekti."
       ]
     },
