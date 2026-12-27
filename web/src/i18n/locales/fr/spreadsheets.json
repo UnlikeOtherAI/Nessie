@@ -84,7 +84,7 @@
         "Un spreadsheet n’a ni brouillon ni bouton Publier : ce que vous saisissez est enregistré immédiatement. Les versions sont votre filet de sécurité."
       ],
       "items": [
-        "<strong>Enregistrer une version</strong> conserve une version nommée à laquelle vous pouvez revenir.",
+        "<strong>Enregistrer une version</strong> conserve une version nommée à laquelle vous pouvez revenir. Si l’enregistrement échoue, le nom saisi reste dans la fenêtre. Si la restauration échoue, réessayez depuis l’avis ou la fenêtre de confirmation.",
         "Nessie enregistre automatiquement une version avant des actions comme la suppression de lignes, après quelques minutes d’inactivité et toutes les 200 modifications. Un message indique ce qui a changé et qui a fait la modification. Le bouton <strong>Restaurer</strong> s’affiche uniquement si vous pouvez modifier la feuille de calcul.",
         "<strong>Historique</strong> liste les versions. Téléchargez n’importe laquelle au format .xlsx, ou restaurez-en une ; l’état actuel est d’abord enregistré comme version, de sorte que restaurer ne fait jamais rien perdre. Si l’historique ne se charge pas, réessayez dans le même panneau."
       ]

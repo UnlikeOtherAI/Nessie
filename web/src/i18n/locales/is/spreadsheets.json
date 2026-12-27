@@ -84,7 +84,7 @@
         "Spreadsheet er ekki með drög eða birtingu: það sem þú skrifar vistast samstundis. Útgáfur eru öryggisnetið þitt."
       ],
       "items": [
-        "<strong>Vista útgáfu</strong> vistar nafngreinda útgáfu sem þú getur snúið aftur í.",
+        "<strong>Vista útgáfu</strong> vistar nafngreinda útgáfu sem þú getur snúið aftur í. Ef vistun mistekst helst nafnið sem þú slóst inn. Ef endurheimt mistekst skaltu reyna aftur í tilkynningunni eða staðfestingarglugganum.",
         "Nessie vistar líka útgáfu sjálfkrafa áður en eitthvað eyðileggjandi gerist, svo sem þegar raðir eru fjarlægðar, eftir nokkrar mínútur án breytinga og við hverjar 200 breytingar. Tilkynning sýnir hvað breyttist og hver gerði breytinguna. Hnappurinn <strong>Endurheimta</strong> birtist aðeins ef þú getur breytt töflureikninum.",
         "<strong>Saga</strong> sýnir útgáfurnar. Sæktu hverja þeirra sem .xlsx eða endurheimtu hana; núverandi staða er fyrst vistuð sem útgáfa svo endurheimt tapar aldrei neinu. Ef ferillinn hleðst ekki skaltu reyna aftur á sama spjaldi."
       ]

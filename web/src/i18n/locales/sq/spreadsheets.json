@@ -84,7 +84,7 @@
         "Një spreadsheet nuk ka draft dhe nuk ka Publiko: çfarë shkruani ruhet menjëherë. Versionet janë rrjeta juaj e sigurisë."
       ],
       "items": [
-        "<strong>Ruaj versionin</strong> ruan një version me emër ku mund të ktheheni.",
+        "<strong>Ruaj versionin</strong> ruan një version me emër ku mund të ktheheni. Nëse ruajtja dështon, emri i futur mbetet në dritare. Nëse rikthimi dështon, provoni sërish nga njoftimi ose dritarja e konfirmimit.",
         "Nessie merr vetë një version përpara çdo veprimi shkatërrues, si fshirja e rreshtave, pas disa minutash të qeta, dhe çdo 200 redaktime. Njoftimi tregon çfarë ndryshoi dhe kush e bëri ndryshimin. Butoni <strong>Rikthe</strong> shfaqet vetëm nëse mund ta redaktoni fletën e llogaritjes.",
         "<strong>Historiku</strong> liston versionet. Shkarkoni cilindo si .xlsx, ose rikthejeni një; gjendja aktuale ruhet fillimisht si version, kështu që rikthimi nuk humbet kurrë asgjë. Nëse historiku nuk ngarkohet, provoni sërish në të njëjtin panel."
       ]

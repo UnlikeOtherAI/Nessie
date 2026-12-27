@@ -52,6 +52,12 @@ the requested version or in the open export dialog. Repeat the CSV export
 and check its filename, bytes and sheet index. The file history check in
 `knowledge-document-ux` retries a refused download against the original PNG.
 
+In `?open=1&writes=retry`, the first named save and the first restore of
+each version fail. Check that the notice stays available, a failed save
+keeps the name, and History shows the restore error inside the confirmation.
+The next attempt should submit the same name or version ID. The fixture
+records writes in memory. Workbook reconstruction belongs to the live suite.
+
 ## Classic white workbook
 
 The same local headless `test:e2e:spreadsheet-shell` journey checks that the

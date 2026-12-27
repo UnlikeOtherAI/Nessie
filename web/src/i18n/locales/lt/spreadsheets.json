@@ -84,7 +84,7 @@
         "Spreadsheet neturi juodraščio ir Skelbti nėra: tai, ką įrašote, išsaugoma iš karto. Versijos yra jūsų saugos tinklas."
       ],
       "items": [
-        "<strong>Išsaugoti versiją</strong> išsaugo pavadintą versiją, prie kurios galite grįžti.",
+        "<strong>Išsaugoti versiją</strong> išsaugo pavadintą versiją, prie kurios galite grįžti. Jei išsaugoti nepavyksta, įvestas pavadinimas lieka. Jei atkurti nepavyksta, bandykite dar kartą pranešime arba patvirtinimo lange.",
         "„Nessie“ taip pat pati išsaugo versiją prieš bet ką griaunamą, pavyzdžiui eilučių trynimą, po kelių ramių minučių ir kas 200 redagavimų. Pranešime rodoma, kas ir ką pakeitė. Mygtuką <strong>Atkurti</strong> matysite tik jei galėsite redaguoti skaičiuoklę.",
         "<strong>Istorija</strong> išvardija versijas. Bet kurią iš jų atsisiųskite kaip .xlsx arba atkurkite; dabartinė būsena pirmiausia išsaugoma kaip versija, todėl atkūrimas niekada nieko nepraranda. Jei istorija neįkeliama, bandykite dar kartą tame pačiame skydelyje."
       ]
