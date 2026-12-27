@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Calendar keeps track of unsaved working hours",
+  "changes": [
+    "If your working hours or time zone fail to save, Calendar names the setting that needs attention. Saving the other setting leaves the warning in place.",
+    "On the web, use Retry to save your working hours without entering them again."
+  ]
+}

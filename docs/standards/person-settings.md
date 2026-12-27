@@ -133,7 +133,12 @@ somebody keeps time, which nobody above them decides.
   (`TimeZoneField`): a native select whose first option, Automatic, follows
   this device; any other zone stays until changed. It saves when chosen. The
   zone select beside Your working hours on the Calendar
-  (`WorkingHoursEditor`) writes the same setting. Owners and admins set the
+  (`WorkingHoursEditor`) writes the same setting. The working week and
+  time zone save separately. A refused write names the setting and stays
+  visible until that setting saves. A successful zone change must leave
+  unsaved hours intact. Retry the week with **Retry** on the web or
+  **Save** on mobile. To retry a time zone, select it again.
+  Owners and admins set the
   organisation's and the working team's defaults on Admin › Organisation ›
   Profile › Time zone (`TimeZoneDefaults`); the team's Overrides tab shows the
   team's value and opens that page. Page tools reach the native selects with

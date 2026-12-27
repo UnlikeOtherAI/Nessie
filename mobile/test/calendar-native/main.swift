@@ -17,6 +17,17 @@ func expectEqual<Value: Equatable>(_ left: Value, _ right: Value, _ what: String
   expect(left == right, "\(what) got \(left), wanted \(right)", line: line)
 }
 
+do {
+  var failures = CalendarSaveFailures()
+  failures.record("person.workingHours", saved: false)
+  failures.record("clock.timeZone", saved: true)
+  expect(failures.contains("person.workingHours"), "Changing time zone cannot resolve refused hours")
+  failures.record("clock.timeZone", saved: false)
+  failures.record("person.workingHours", saved: true)
+  expect(!failures.contains("person.workingHours"), "A successful retry clears the hours warning")
+  expect(failures.contains("clock.timeZone"), "A refused time zone is still unsaved")
+}
+
 // The rules are the web's (`admin/test/calendar-plan.test.ts`) and Android's (`CalendarPlanTest.kt`).
 guard let monday = ClientsCalendarClock.date("2026-12-07") else { exit(1) }
 let now = hour(7)

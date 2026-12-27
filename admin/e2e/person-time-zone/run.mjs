@@ -19,7 +19,7 @@ const server = await startAdmin({ reuseExisting: false })
 let browser
 const errors = []
 const writesOf = (page) => page.evaluate(() => window.timeZoneFixture.writes)
-const open = async (width, surface, state) => {
+const open = async (width, surface, state, refuse = '') => {
   const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: 'reduce',
     timezoneId: 'Europe/Prague', locale: 'en-GB' })
   const page = await context.newPage()
@@ -27,7 +27,8 @@ const open = async (width, surface, state) => {
   page.setDefaultTimeout(15_000)
   page.on('pageerror', (error) => errors.push(error.message))
   await page.route('**/api/**', (route) => route.fulfill({ status: 404, body: '{}' }))
-  await page.goto(`${ADMIN_URL}/e2e/person-time-zone/index.html?surface=${surface}&state=${state}`)
+  const query = new URLSearchParams({ surface, state, refuse })
+  await page.goto(`${ADMIN_URL}/e2e/person-time-zone/index.html?${query}`)
   return { context, page }
 }
 const noOverflow = async (page) =>
@@ -82,6 +83,41 @@ try {
     await page.waitForFunction(() => document.querySelector('[data-working-hours] select')?.value === 'Europe/Lisbon')
     assert.equal(await page.evaluate(() => window.timeZoneFixture.store['person.workingHours'].user.timeZone), undefined,
       'the hours keep no zone of their own')
+    await context.close()
+
+    // The two settings save independently. Saving one must never dismiss the other's warning.
+    ;({ context, page } = await open(width, 'calendar', 'chosen', 'person.workingHours'))
+    const sunday = page.getByRole('checkbox', { name: 'Sunday' })
+    await sunday.check()
+    const hoursWarning = page.getByRole('alert').filter({ hasText: 'Your working hours' })
+    await hoursWarning.waitFor()
+    await page.getByRole('combobox', { name: 'Your time zone' }).selectOption('Europe/Lisbon')
+    await page.waitForFunction(() => window.timeZoneFixture.store['clock.timeZone'].user.timeZone === 'Europe/Lisbon')
+    assert.equal(await page.evaluate(() => window.timeZoneFixture.store['person.workingHours'].user.days.sun), null)
+    assert(await hoursWarning.isVisible())
+    assert(await sunday.isChecked())
+    await noOverflow(page)
+    await hoursWarning.getByRole('button', { name: 'Retry' }).click()
+    await hoursWarning.waitFor({ state: 'hidden' })
+    await page.waitForFunction(() => window.timeZoneFixture.store['person.workingHours'].user.days.sun !== null)
+    assert.deepEqual((await writesOf(page)).map(({ key }) => key),
+      ['person.workingHours', 'clock.timeZone', 'person.workingHours'])
+    assert(await sunday.isChecked())
+    await context.close()
+
+    ;({ context, page } = await open(width, 'calendar', 'chosen', 'clock.timeZone'))
+    const calendarZone = page.getByRole('combobox', { name: 'Your time zone' })
+    await calendarZone.selectOption('Europe/Lisbon')
+    const zoneWarning = page.getByRole('alert').filter({ hasText: 'Your time zone' })
+    await zoneWarning.waitFor()
+    await page.getByRole('checkbox', { name: 'Saturday' }).check()
+    await page.waitForFunction(() => window.timeZoneFixture.store['person.workingHours'].user.days.sat !== null)
+    assert.equal(await calendarZone.inputValue(), 'America/New_York')
+    assert(await zoneWarning.isVisible())
+    await calendarZone.selectOption('Europe/Lisbon')
+    await zoneWarning.waitFor({ state: 'hidden' })
+    await page.waitForFunction(() => window.timeZoneFixture.store['clock.timeZone'].user.timeZone === 'Europe/Lisbon')
+    assert.equal(await calendarZone.inputValue(), 'Europe/Lisbon')
     await context.close()
 
     // The organisation's and the team's defaults, on one page.
