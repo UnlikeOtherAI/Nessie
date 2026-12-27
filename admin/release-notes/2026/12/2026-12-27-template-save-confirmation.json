@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Clear the save confirmation when a template changes",
+  "changes": [
+    "Editing a listing or its setup notes again clears the previous save confirmation. Save your edits before switching tabs to keep them in the working copy."
+  ]
+}

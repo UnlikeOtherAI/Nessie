@@ -82,7 +82,8 @@
       "Den læser sin salgsmetode i starten af hver opgave. Trækkes metoden tilbage, kan den ikke starte en opgave, før den er udgivet igen.",
       "En agent, som Nessie leverer, kan komme med egne underagenter. Dens kort viser, hvor mange der er, og når du ansætter den, oprettes de alle, allerede forbundet til den. Du finder dem under agentens fane <strong>Underagenter</strong>.",
       "En agent kan følge med noter om, hvordan man kommer i gang. Når den gør det, åbnes din samtale med den, så snart du ansætter den, og den gennemgår dem sammen med dig: hvad der skal forbindes, og hvilke planer der skal oprettes. Den opretter kun en plan, når du har sagt ja. Begge noter bliver i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>.",
-      "En skabelon kan begrænse de indbyggede værktøjer efter kategori. Begrænsningerne gælder også, når skabelonen indeholder værktøjer fra apps."
+      "En skabelon kan begrænse de indbyggede værktøjer efter kategori. Begrænsningerne gælder også, når skabelonen indeholder værktøjer fra apps.",
+      "Når du redigerer en agentskabelon, skal du gemme ændringerne, før du skifter fane. Kun gemte ændringer udgives."
     ],
     "access": {
       "title": "Hvad en ansat agent beder om",

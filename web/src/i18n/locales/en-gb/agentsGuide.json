@@ -82,7 +82,8 @@
       "It reads its sales method at the start of every task. If the method is withdrawn, it cannot start a task until it is published again.",
       "An agent Nessie provides can come with sub-agents of its own. Its card says how many, and hiring it creates them all, already connected to it. You find them on its <strong>Sub-agents</strong> tab.",
       "An agent can come with notes on getting started. When it does, your conversation with it opens as soon as you hire it, and it goes through them with you: what to connect, and which schedules to set up. It sets up a schedule only after you agree. Both notes stay in its documents as <strong>INSTALL.md</strong> and <strong>IMPORT.md</strong>.",
-      "A template can limit built-in tools by category. Those limits still apply when the template also lists tools from apps."
+      "A template can limit built-in tools by category. Those limits still apply when the template also lists tools from apps.",
+      "When editing an agent template, save your changes before switching tabs. Only saved changes are published."
     ],
     "access": {
       "title": "What a hired agent asks for",

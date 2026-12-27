@@ -14,7 +14,7 @@ import { Checkbox } from '../../primitives/Checkbox'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { Section } from '../../shared/PageBody'
-import { templateListing } from './template-offer'
+import { listingMatches, templateListing } from './template-offer'
 import { TemplateProblems } from './TemplateDialogs'
 
 /**
@@ -38,12 +38,14 @@ export const TemplateListingTab = ({ detail }: { detail: AgentTemplateDetail }) 
   const age = minimumAge.trim() === '' ? null : Number(minimumAge)
   const ageInvalid = age !== null && (!Number.isInteger(age) || age < 1 || age > 120)
   const complete = summary.trim().length > 0 && (store || purpose.trim().length > 0) && !ageInvalid
+  const fields = { teamInterface, age, offeredTo, summary, purpose, setupSteps }
+  const saved = save.isSuccess && save.data.revision === detail.revision && listingMatches(draft, fields)
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     setAttempted(true)
     if (!complete) return
-    const next = templateListing(draft, { teamInterface, age, offeredTo, summary, purpose, setupSteps })
+    const next = templateListing(draft, fields)
     const parsed = AgentPackageSchema.safeParse(next)
     if (parsed.success) save.mutate({ package: parsed.data, revision: detail.revision })
   }
@@ -102,7 +104,7 @@ export const TemplateListingTab = ({ detail }: { detail: AgentTemplateDetail }) 
           <button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
             {save.isPending ? t('templates.saving') : t('templates.save')}
           </button>
-          {save.isSuccess ? (
+          {saved ? (
             <span className="text-sm text-[color:var(--tx2)]" role="status">{t('templates.saved')}</span>
           ) : null}
         </div>

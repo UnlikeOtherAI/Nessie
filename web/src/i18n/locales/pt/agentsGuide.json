@@ -82,7 +82,8 @@
       "Lê o seu método de vendas no início de cada tarefa. Se o método for retirado, não pode iniciar nenhuma tarefa até voltar a ser publicado.",
       "Um agente fornecido pelo Nessie pode vir com subagentes próprios. O cartão dele diz quantos são, e contratá-lo cria todos, já ligados a ele. Encontra-os no separador <strong>Subagentes</strong> do agente.",
       "Um agente pode vir com notas para começar. Quando isso acontece, a conversa com ele abre assim que o contrata, e ele percorre essas notas consigo: o que ligar e que agendamentos configurar. Só configura um agendamento depois de você concordar. As duas notas ficam nos documentos dele como <strong>INSTALL.md</strong> e <strong>IMPORT.md</strong>.",
-      "Um modelo pode limitar as ferramentas integradas por categoria. Os limites mantêm-se mesmo que o modelo também inclua ferramentas de aplicações."
+      "Um modelo pode limitar as ferramentas integradas por categoria. Os limites mantêm-se mesmo que o modelo também inclua ferramentas de aplicações.",
+      "Ao editar um modelo de agente, guarde as alterações antes de mudar de separador. Só são publicadas as alterações guardadas."
     ],
     "access": {
       "title": "O que um agente contratado pede",

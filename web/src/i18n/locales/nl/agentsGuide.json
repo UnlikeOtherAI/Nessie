@@ -82,7 +82,8 @@
       "Hij leest zijn verkoopmethode aan het begin van elke taak. Wordt de methode ingetrokken, dan kan hij geen taak starten tot ze weer is gepubliceerd.",
       "Een agent die Nessie aanbiedt, kan met eigen subagents komen. Op zijn kaart staat hoeveel het er zijn, en bij het inhuren worden ze allemaal aangemaakt, al met hem verbonden. Je vindt ze op het tabblad <strong>Subagents</strong> van de agent.",
       "Een agent kan met startnotities komen. Dan opent je gesprek met hem zodra je hem inhuurt, en loopt hij ze met je door: wat je moet koppelen en welke planningen je moet instellen. Hij zet pas een planning op als je hebt ingestemd. Beide notities blijven in zijn documenten als <strong>INSTALL.md</strong> en <strong>IMPORT.md</strong>.",
-      "Een sjabloon kan de ingebouwde hulpmiddelen per categorie beperken. Die beperkingen gelden ook als het sjabloon hulpmiddelen uit apps vermeldt."
+      "Een sjabloon kan de ingebouwde hulpmiddelen per categorie beperken. Die beperkingen gelden ook als het sjabloon hulpmiddelen uit apps vermeldt.",
+      "Sla bij het bewerken van een agentsjabloon je wijzigingen op voordat je van tabblad wisselt. Alleen opgeslagen wijzigingen worden gepubliceerd."
     ],
     "access": {
       "title": "Waar een ingehuurde agent om vraagt",

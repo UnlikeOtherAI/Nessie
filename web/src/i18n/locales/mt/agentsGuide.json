@@ -82,7 +82,8 @@
       "Jaqra l-metodu tal-bejgħ tiegħu fil-bidu ta’ kull kompitu. Jekk il-metodu jitneħħa, ma jistax jibda kompitu sakemm jerġa’ jiġi ppubblikat.",
       "Aġent li jipprovdi Nessie jista’ jiġi bi sub-aġenti tiegħu stess. Il-kartuna tiegħu tgħid kemm huma, u l-ħatra tiegħu toħloqhom kollha, diġà konnessi miegħu. Issibhom fit-tab <strong>Sub-aġenti</strong> tal-aġent.",
       "Aġent jista’ jiġi b’noti biex jibda. Meta jkunu hemm, il-konversazzjoni tiegħek miegħu tinfetaħ hekk kif tkun ħaddimtu, u huwa jgħaddi magħhom miegħek: x’għandek tgħaqqad, u liema skedi għandek tistabbilixxi. Huwa jistabbilixxi skeda biss wara li taqbel. Iż-żewġ noti jibqgħu fid-dokumenti tiegħu bħala <strong>INSTALL.md</strong> u <strong>IMPORT.md</strong>.",
-      "Mudell jista’ jillimita l-għodod integrati skont il-kategorija. Il-limiti jibqgħu japplikaw anki meta l-mudell jelenka wkoll għodod mill-apps."
+      "Mudell jista’ jillimita l-għodod integrati skont il-kategorija. Il-limiti jibqgħu japplikaw anki meta l-mudell jelenka wkoll għodod mill-apps.",
+      "Meta teditja mudell ta’ aġent, issejvja l-bidliet qabel taqleb għal tab oħra. Jiġu ppubblikati biss il-bidliet li tkun issejvjajt."
     ],
     "access": {
       "title": "X’jitlob aġent imħaddem",

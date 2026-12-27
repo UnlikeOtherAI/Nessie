@@ -71,6 +71,10 @@ No export editor yet.
 
 Rule in `agent-templates/catalogue.ts` (shelf, Sub-agents tab, hires, tools): **published `AgentTemplate.publishedRelease` if any, else code-shipped `builtInAgentPackages`.**
 - `AgentTemplate.draft` never reaches teams. Built-in `placement` cannot change (`saveAgentTemplate` refuses).
+- **How it is offered** and **After it is added** save independently. A save
+  confirmation applies only while the fields still match the saved revision.
+  Reopening either tab loads the working copy. Saving one tab must never
+  include unsubmitted edits from the other.
 - Unchanged built-in name/summary keep app translations; edited text uses written value (`listing` / `appCopy`).
 - Unreadable stored package treated as absent. Already-hired agents never auto-update (lead's setup list tracks current offered template).
 

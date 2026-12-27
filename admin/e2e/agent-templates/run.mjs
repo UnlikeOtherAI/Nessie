@@ -48,6 +48,49 @@ const openTab = (page, name) => clickTab(page, 'Parts of this template', name)
 const DESKTOP = { height: 900, width: 1280 }
 const PHONE = { height: 844, width: 390 }
 
+const checkListingAndNotes = async (viewport) => {
+  const page = await open(viewport, `${LIST}/sales-director?tab=listing`)
+  const listing = page.getByTestId('template-listing')
+  const summary = listing.getByLabel('What it does, in a sentence or two')
+  const research = listing.getByRole('checkbox', { name: 'Allow research', exact: true })
+  const saved = listing.getByText('Saved. Teams get it when you publish.', { exact: true })
+  const description = 'Checks prospects before the weekly review.'
+  const instructions = 'Connect the customer directory.'
+  await summary.fill(description)
+  await research.uncheck()
+  await listing.getByRole('button', { name: 'Save', exact: true }).click()
+  await saved.waitFor()
+  await research.check()
+  assert.equal(await saved.count(), 0, 'an unsaved setup step clears the saved confirmation')
+  await research.uncheck()
+  await saved.waitFor()
+  await summary.fill('')
+  assert.equal(await saved.count(), 0, 'an invalid edit is not saved')
+  await summary.fill('Do not copy this unsaved summary into the notes update.')
+  await research.check()
+
+  await openTab(page, 'After it is added')
+  const install = page.getByTestId('template-note-install')
+  const after = page.getByTestId('template-note-after-import')
+  const saveNotes = page.getByTestId('template-notes-save')
+  await install.fill(instructions)
+  await saveNotes.click()
+  await page.locator('[data-testid="template-notes-save"]:disabled').filter({ hasText: /^Save$/u }).waitFor()
+  await after.fill('Unsaved first conversation')
+  await openTab(page, 'How it is offered')
+  assert.equal(await summary.inputValue(), description)
+  assert.equal(await research.isChecked(), false)
+  assert.equal(await saved.count(), 0, 'reopening a tab does not repeat its success message')
+  await openTab(page, 'After it is added')
+  assert.equal(await install.inputValue(), instructions)
+  assert.equal(await after.inputValue(), '')
+  assert.ok(await saveNotes.isDisabled())
+  const writes = (await calls(page)).filter(({ method }) => method === 'PUT').map(({ body }) => body)
+  assert.deepEqual(writes.map(({ revision }) => revision), [0, 1], 'only explicit saves wrote a revision')
+  assert.deepEqual(writes[1].package, { ...writes[0].package, install: instructions })
+  await page.close()
+}
+
 const checkCategoryEdits = async (viewport) => {
   const page = await open(viewport, `${LIST}/researcher`, { tools: 'apps' })
   const edit = page.getByRole('button', { name: 'Open: Researcher', exact: true })
@@ -87,7 +130,10 @@ const checkCategoryEdits = async (viewport) => {
 
 try {
   await mkdir(screenshots, { recursive: true })
-  for (const viewport of [DESKTOP, PHONE]) await checkCategoryEdits(viewport)
+  for (const viewport of [DESKTOP, PHONE]) {
+    await checkCategoryEdits(viewport)
+    await checkListingAndNotes(viewport)
+  }
 
   // The list: built-ins are always there, and only a template with news says so.
   const page = await open(DESKTOP, LIST)
