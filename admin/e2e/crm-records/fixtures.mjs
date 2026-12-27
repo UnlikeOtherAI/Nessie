@@ -1,3 +1,7 @@
+import {
+  CalendarLinkedSchema, calendarRecordKey, CalendarScheduleQuerySchema, CalendarScheduleSchema,
+  CommsCustomerSummarySchema, CrmRecordDetailSchema, NewsletterRecordStandingSchema,
+} from '@nessie/schemas'
 import { createCommsFixtures } from '../comms/fixtures.mjs'
 
 const json = (route, data) =>
@@ -25,21 +29,19 @@ const DUPLICATE = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1'
  * says so: Casey's email contact, and with two a WhatsApp contact the same
  * person reached us from — the duplicate the person page names.
  */
-const linkedContacts = (base, provider, objectId, count) => {
+const linkedContacts = (base, record, objectId, count) => {
   const contact = (id, label, identity) => ({
     id, teamId: base.ids.team, label, seed: id, pictureUrl: null, providers: [identity.provider],
     channels: [{ provider: identity.provider, senderKey: identity.senderKey, handle: null,
       endpoints: identity.endpoints }],
     identityCount: 1,
     recordLink: { status: 'ready', id: id.replace(/.$/, '9'),
-      key: { provider, orgId: 'org-1', teamId: 'external-team', recordId: 'record-1' },
-      record: { key: { provider, orgId: 'org-1', teamId: 'external-team', recordId: 'record-1' },
-        displayName: 'Casey Morgan', fetchedAt: now, emails: [], phones: [] },
+      key: record.key, record,
       source: 'manual', linkedAt: now, linkedBy: { userId: base.ids.user, label: 'Alex Example' } },
     lifecycle: null, email: null, phone: null, openConversations: 1, hasOpenSuggestion: false,
     lastSeenAt: identity.lastSeenAt, revision: 1, canAct: true, suggestions: [], merges: [],
-    identities: [{ ...identity, assignment: { kind: 'person', provider, objectId, recordId: 'record-1',
-      status: 'ready', label: 'Casey Morgan' } }],
+    identities: [{ ...identity, assignment: { kind: 'person', provider: record.key.provider, objectId,
+      recordId: record.key.recordId, status: 'ready', label: record.displayName } }],
   })
   const endpoints = [{ id: base.ids.endpoint, label: 'Support' }]
   return [
@@ -110,6 +112,12 @@ export const createCrmFixture = (provider, { businessCount = 0 } = {}) => {
     const name = `Example Business ${number}`
     return { id: `business-${number}`, displayName: name, version: '1', values: { name }, redactedKeys: [] }
   })
+  // The URL uses the local team. The provider's record key uses the external authority.
+  const customer = () => CommsCustomerSummarySchema.parse({
+    key: { provider, orgId: 'org-1', teamId: 'external-team', recordId: records.contacts.id },
+    displayName: records.contacts.displayName, sourceVersion: records.contacts.version,
+    fetchedAt: now, emails: [], phones: [],
+  })
   const schema = (kind, routeKind = kind) => ({
     kind: routeKind,
     provider,
@@ -128,6 +136,7 @@ export const createCrmFixture = (provider, { businessCount = 0 } = {}) => {
     calls,
     unhandled: base.shell.unhandled,
     records,
+    objectIds,
     fields,
     setRefuse: (value) => {
       refuse = value
@@ -159,17 +168,31 @@ export const createCrmFixture = (provider, { businessCount = 0 } = {}) => {
     async respond(route, request) {
       const url = new URL(request.url())
       const path = url.pathname
-      const people = linkedContacts(base, provider, objectIds.contacts, linked)
+      const get = request.method() === 'GET'
+      const recordId = encodeURIComponent(records.contacts.id)
+      if (get && path === `/api/v1/comms/customers/${provider}/${base.ids.team}/${recordId}`)
+        return json(route, customer())
+      const people = linked ? linkedContacts(base, customer(), objectIds.contacts, linked) : []
       if (path === '/api/v1/comms/contact-assignments' && people.length
-        && url.searchParams.get('kind') === 'person' && url.searchParams.get('recordId') === 'record-1')
+        && url.searchParams.get('kind') === 'person' && url.searchParams.get('recordId') === records.contacts.id)
         return json(route, { identities: people.map((contact) => ({ id: contact.identities[0].id,
           contactId: contact.id, provider: contact.identities[0].provider,
           senderKey: contact.identities[0].senderKey, senderLabel: contact.identities[0].senderLabel })) })
       const person = people.find((contact) => path === `/api/v1/comms/contacts/${contact.id}`)
       if (person && request.method() === 'GET') return json(route, { status: 'ready', contact: person })
-      // A person's page asks what newsletters know about them: nothing, here.
-      if (path.startsWith('/api/v1/comms/newsletter/records/') && request.method() === 'GET')
-        return json(route, { recent: [], skipped: [] })
+      // The record's overview has no planned events. Only answer for a known record of this provider.
+      if (get && path === '/api/v1/comms/calendar/linked' && Object.entries(objectIds).some(([kind, objectId]) =>
+        url.searchParams.get('record') === calendarRecordKey({ provider, objectId, recordId: records[kind].id })))
+        return json(route, CalendarLinkedSchema.parse({ events: [], people: [], nextCursor: null }))
+      if (get && path === '/api/v1/comms/calendar/schedule') {
+        const range = CalendarScheduleQuerySchema.parse(Object.fromEntries(url.searchParams))
+        return json(route, CalendarScheduleSchema.parse({
+          ...range, canPlan: false, scheduleCalendarId: null, people: [], calendars: [], mine: [],
+          crews: [], places: [], bookables: [], travel: [], checks: [], against: [],
+        }))
+      }
+      if (get && path === `/api/v1/comms/newsletter/records/${recordId}`)
+        return json(route, NewsletterRecordStandingSchema.parse({ consent: null, recent: [], skipped: [] }))
       if (path === '/api/auth/me')
         return base.respond(
           {
@@ -258,12 +281,12 @@ export const createCrmFixture = (provider, { businessCount = 0 } = {}) => {
           },
         })
       if (path.endsWith('/relations/pending')) return json(route, null)
-      // A person's record page asks what newsletters know of them: nothing here.
-      if (path.startsWith('/api/v1/comms/newsletter/records/') && request.method() === 'GET')
-        return json(route, { recent: [], skipped: [] })
       if (!path.startsWith('/api/v1/comms/crm-records/')) return base.respond(route, request)
-      const parts = path.split('/')
+      // /api/v1/comms/crm-records/<kind>/<provider>/<team>[/objects/<id>]/records/<record>
+      const parts = path.slice(1).split('/')
       const routeKind = parts[4]
+      if (parts.length > 5 && (parts[5] !== provider || parts[6] !== base.ids.team))
+        throw new Error(`Unexpected CRM record scope: ${path}`)
       let kind = routeKind
       if (kind === 'objects' && parts.length === 5) {
         kind = Object.keys(objectIds).find((key) => objectIds[key] === url.searchParams.get('objectId'))
@@ -319,7 +342,9 @@ export const createCrmFixture = (provider, { businessCount = 0 } = {}) => {
           route,
           operation === 'schema'
             ? schema(kind, routeKind)
-            : { schema: schema(kind, routeKind), record: { ...records[kind], id: parts[8] } },
+            : CrmRecordDetailSchema.parse({
+              schema: schema(kind, routeKind), record: { ...records[kind], id: parts[8] },
+            }),
         )
       const body = request.postDataJSON()
       calls.push({ kind, provider, operation, method: request.method(), body, path })
