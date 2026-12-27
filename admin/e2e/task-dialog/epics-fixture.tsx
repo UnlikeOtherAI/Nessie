@@ -3,7 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import type { EpicSummary, TaskRecord, TaskTypeSummary } from '@nessie/schemas'
+import {
+  AddTaskDependenciesBodySchema, TaskDependenciesRecordSchema, parseTicketReference,
+  type EpicSummary, type TaskRecord, type TaskTypeSummary,
+} from '@nessie/schemas'
 
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
 import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
@@ -87,6 +90,18 @@ let tickets: TaskRecord[] = [
   ticket('e2000000-0000-4000-8000-000000000002', 'Receipts email', 'Chore'),
 ]
 const CHILD = tickets[epics.length]!.id
+const dependsOn = new Map<string, Set<string>>()
+let retryDependencies = params.get('dependencies') === 'retry'
+const dependenciesOf = (taskId: string) => {
+  const related = (include: (id: string) => boolean) => tickets.flatMap((row, index) => include(row.id)
+    ? [{ ...row, key: `SHOP-${index + 1}`, number: index + 1, projectName: 'Checkout', columnName: null }]
+    : [])
+  return TaskDependenciesRecordSchema.parse({
+    taskId,
+    dependencies: related((id) => dependsOn.get(taskId)?.has(id) ?? false),
+    blocking: related((id) => dependsOn.get(id)?.has(taskId) ?? false),
+  })
+}
 
 const progressOf = (epicId: string) => {
   const held = tickets.filter((row) => row.parentTaskId === epicId && row.status !== 'cancelled')
@@ -111,12 +126,15 @@ const detailOf = (row: TaskRecord) => {
 const search = (url: URL) => {
   const query = url.searchParams
   const text = query.get('query')?.toLowerCase()
+  const reference = parseTicketReference(text ?? '')
   const parent = query.get('parentTaskId')
   const isEpic = query.get('isEpic')
-  const found = tickets.filter((row) => (
+  const found = tickets.filter((row, index) => (
     (parent === null || (parent === 'none' ? row.parentTaskId === null : row.parentTaskId === parent))
     && (isEpic === null || (row.type?.role === 'epic') === (isEpic === 'true'))
-    && (!text || (row.title ?? '').toLowerCase().includes(text))
+    && (reference
+      ? (!reference.abbreviation || reference.abbreviation === 'SHOP') && reference.number === index + 1
+      : !text || (row.title ?? '').toLowerCase().includes(text))
   ))
   const limit = Number(query.get('limit') ?? 50)
   const start = Number(query.get('cursor') ?? 0)
@@ -127,6 +145,7 @@ const search = (url: URL) => {
 
 const calls: { body?: unknown; method: string; path: string }[] = []
 let releaseSearch: (() => void) | undefined
+let retrySearch = params.get('retrySearch')
 Object.assign(window, { epicsFixture: { calls } })
 
 const get = async (path: string) => {
@@ -140,6 +159,10 @@ const get = async (path: string) => {
       { id: 'new', label: 'Harbour Street' }],
   }]
   if (route === '/api/v1/tasks/search') {
+    if (retrySearch && url.searchParams.get('query') === retrySearch) {
+      retrySearch = null
+      throw new ApiClientError('Temporary failure', 'UNAVAILABLE', 503)
+    }
     if (params.has('holdSearch') && url.searchParams.get('query') === params.get('holdSearch')) {
       await new Promise<void>((resolve) => { releaseSearch = resolve })
     }
@@ -168,6 +191,14 @@ const get = async (path: string) => {
   if (route.endsWith('/comments')) return { comments: [], nextCursor: null, total: 0 }
   if (route.endsWith('/attachments')) return { attachments: [] }
   if (route.endsWith('/checklist')) return { steps: [] }
+  const dependencyTask = /^\/api\/v1\/tasks\/([^/]+)\/dependencies$/.exec(route)?.[1]
+  if (dependencyTask) {
+    if (retryDependencies) {
+      retryDependencies = false
+      throw new ApiClientError('Temporary failure', 'UNAVAILABLE', 503)
+    }
+    return dependenciesOf(dependencyTask)
+  }
   if (route.endsWith('/work')) return { history: [], lastSkip: null, records: [], viewerCanEditBoard: true }
   const detail = /^\/api\/v1\/tasks\/([^/]+)$/.exec(route)
   const row = detail ? tickets.find((candidate) => candidate.id === detail[1]) : undefined
@@ -178,6 +209,23 @@ const get = async (path: string) => {
 const write = async (method: string, path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  const dependency = /^\/api\/v1\/tasks\/([^/]+)\/dependencies(?:\/([^/]+))?$/.exec(route)
+  if (dependency) {
+    const taskId = dependency[1]!
+    const ids = dependsOn.get(taskId) ?? new Set<string>()
+    if (method === 'POST' && !dependency[2]) {
+      const { dependsOnTaskIds } = AddTaskDependenciesBodySchema.parse(body)
+      for (const id of dependsOnTaskIds) {
+        if (!tickets.some((row) => row.id === id) || id === taskId || dependsOn.get(id)?.has(taskId)) {
+          throw new Error('Unexpected fixture dependency')
+        }
+        ids.add(id)
+      }
+    } else if (method === 'DELETE' && dependency[2]) ids.delete(dependency[2])
+    else throw new Error('Unexpected fixture dependency request')
+    dependsOn.set(taskId, ids)
+    return dependenciesOf(taskId)
+  }
   if (method === 'POST' && route === '/api/v1/tasks') {
     const created = ticket(`e3000000-0000-4000-8000-${String(tickets.length).padStart(12, '0')}`,
       String(body?.title), 'Feature', { parentTaskId: (body?.parentTaskId ?? null) as TaskRecord['parentTaskId'] })

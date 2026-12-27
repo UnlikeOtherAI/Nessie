@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Odprite nalogo in poiščite <strong>Odvisna od</strong>.",
-      "Izberite <strong>Dodaj odvisnost</strong>, iščite po naslovu ali številki in izberite nalogo. Ponovite za vsako.",
+      "Izberite <strong>Dodaj odvisnost</strong>, iščite po naslovu ali številki in izberite nalogo. Ponovite za vsako. Če iskanje ne uspe, poskusite znova. Besedila vam ni treba ponovno vnašati.",
       "Če želite odvisnost odstraniti, ob njej izberite <strong>Odstrani</strong> (na telefonu križec)."
     ],
     "after": [

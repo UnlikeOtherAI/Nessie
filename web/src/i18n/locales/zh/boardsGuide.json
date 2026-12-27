@@ -192,7 +192,7 @@
     ],
     "steps": [
       "打开工单，找到 <strong>Depends on</strong>。",
-      "选择 <strong>Add dependency</strong>，按标题或编号搜索并选择一张工单。对每张工单重复此操作。",
+      "选择 <strong>Add dependency</strong>，按标题或编号搜索并选择一张工单。对每张工单重复此操作。如果搜索失败，可以直接重试，无需重新输入搜索内容。",
       "要移除某项依赖，请选择它旁边的 <strong>Remove</strong>（手机上为叉号）。"
     ],
     "after": [

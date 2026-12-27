@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Opnaðu verkmiðann og finndu <strong>Depends on</strong>.",
-      "Veldu <strong>Add dependency</strong>, leitaðu eftir titli eða númeri og veldu verkmiða. Endurtaktu fyrir hvern og einn.",
+      "Veldu <strong>Add dependency</strong>, leitaðu eftir titli eða númeri og veldu verkmiða. Endurtaktu fyrir hvern og einn. Ef leitin mistekst geturðu reynt aftur án þess að slá textann inn á ný.",
       "Til að taka tengsl burt velurðu <strong>Remove</strong> við hliðina (kross í síma)."
     ],
     "after": [

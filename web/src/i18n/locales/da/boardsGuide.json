@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Åbn ticketet, og find <strong>Afhænger af</strong>.",
-      "Vælg <strong>Tilføj afhængighed</strong>, søg på titel eller nummer, og vælg et ticket. Gentag for hvert enkelt.",
+      "Vælg <strong>Tilføj afhængighed</strong>, søg på titel eller nummer, og vælg et ticket. Gentag for hvert enkelt. Hvis søgningen mislykkes, kan du prøve igen uden at skrive teksten på ny.",
       "Vælg <strong>Fjern</strong> ved siden af for at tage en væk (et kryds på telefonen)."
     ],
     "after": [

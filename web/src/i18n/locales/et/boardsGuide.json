@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Ava pilet ja leia <strong>Depends on</strong>.",
-      "Vali <strong>Add dependency</strong>, otsi pealkirja või numbri järgi ja vali pilet. Korda iga pileti puhul.",
+      "Vali <strong>Add dependency</strong>, otsi pealkirja või numbri järgi ja vali pilet. Korda iga pileti puhul. Kui otsing ebaõnnestub, proovi uuesti. Teksti ei pea uuesti sisestama.",
       "Sõltuvuse eemaldamiseks vali selle kõrval <strong>Remove</strong> (telefonis rist)."
     ],
     "after": [

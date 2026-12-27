@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Åpne saken og finn <strong>Avhenger av</strong>.",
-      "Velg <strong>Legg til avhengighet</strong>, søk på tittel eller nummer og velg en sak. Gjenta for hver av dem.",
+      "Velg <strong>Legg til avhengighet</strong>, søk på tittel eller nummer og velg en sak. Gjenta for hver av dem. Hvis søket mislykkes, kan du prøve igjen uten å skrive inn teksten på nytt.",
       "Velg <strong>Fjern</strong> ved siden av for å ta bort en (et kryss på telefonen)."
     ],
     "after": [

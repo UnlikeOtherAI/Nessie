@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Open het ticket en zoek <strong>Hangt af van</strong>.",
-      "Kies <strong>Afhankelijkheid toevoegen</strong>, zoek op titel of nummer en kies een ticket. Herhaal dit voor elk ticket.",
+      "Kies <strong>Afhankelijkheid toevoegen</strong>, zoek op titel of nummer en kies een ticket. Herhaal dit voor elk ticket. Als het zoeken mislukt, kun je het opnieuw proberen zonder de tekst opnieuw te typen.",
       "Kies <strong>Verwijderen</strong> ernaast om er een weg te halen (een kruisje op een telefoon)."
     ],
     "after": [

@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Buka tiket dan temukan <strong>Bergantung pada</strong>.",
-      "Pilih <strong>Tambah dependensi</strong>, cari berdasarkan judul atau nomor, lalu pilih tiket. Ulangi untuk setiap tiket.",
+      "Pilih <strong>Tambah dependensi</strong>, cari berdasarkan judul atau nomor, lalu pilih tiket. Ulangi untuk setiap tiket. Jika pencarian gagal, coba lagi tanpa mengetik ulang teksnya.",
       "Untuk menghapusnya, pilih <strong>Hapus</strong> di sampingnya (tanda silang di ponsel)."
     ],
     "after": [

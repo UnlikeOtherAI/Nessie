@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Obre el tiquet i busca <strong>Depèn de</strong>.",
-      "Tria <strong>Afegeix una dependència</strong>, cerca per títol o número i selecciona un tiquet. Repeteix-ho per a cadascun.",
+      "Tria <strong>Afegeix una dependència</strong>, cerca per títol o número i selecciona un tiquet. Repeteix-ho per a cadascun. Si la cerca falla, torna-ho a provar sense haver de tornar a escriure el text.",
       "Per treure’n una, tria <strong>Elimina</strong> al costat (una creu al telèfon)."
     ],
     "after": [

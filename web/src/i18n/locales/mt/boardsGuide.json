@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Iftaħ il-biljett u sib <strong>Jiddependi fuq</strong>.",
-      "Agħżel <strong>Żid dipendenza</strong>, fittex bit-titlu jew bin-numru u agħżel biljett. Irrepeti għal kull wieħed.",
+      "Agħżel <strong>Żid dipendenza</strong>, fittex bit-titlu jew bin-numru u agħżel biljett. Irrepeti għal kull wieħed. Jekk it-tfittxija tfalli, tista’ terġa’ tipprova mingħajr ma tikteb it-test mill-ġdid.",
       "Biex tneħħi waħda, agħżel <strong>Neħħi</strong> ħdejha (salib fuq it-telefon)."
     ],
     "after": [

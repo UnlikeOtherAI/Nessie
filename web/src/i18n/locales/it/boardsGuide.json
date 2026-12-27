@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Apri il ticket e trova <strong>Dipende da</strong>.",
-      "Scegli <strong>Aggiungi dipendenza</strong>, cerca per titolo o numero e seleziona un ticket. Ripeti per ciascuno.",
+      "Scegli <strong>Aggiungi dipendenza</strong>, cerca per titolo o numero e seleziona un ticket. Ripeti per ciascuno. Se la ricerca non riesce, puoi riprovare senza riscrivere il testo.",
       "Per toglierne una, scegli <strong>Rimuovi</strong> accanto (una croce sul telefono)."
     ],
     "after": [

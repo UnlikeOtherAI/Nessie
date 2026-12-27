@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Hapni biletën dhe gjeni <strong>Varet nga</strong>.",
-      "Zgjidhni <strong>Shto varësi</strong>, kërkoni sipas titullit ose numrit dhe zgjidhni një biletë. Përsëriteni për secilën.",
+      "Zgjidhni <strong>Shto varësi</strong>, kërkoni sipas titullit ose numrit dhe zgjidhni një biletë. Përsëriteni për secilën. Nëse kërkimi dështon, provoni përsëri pa e shkruar tekstin nga e para.",
       "Për të hequr një varësi, zgjidhni <strong>Hiq</strong> pranë saj (një kryq në telefon)."
     ],
     "after": [

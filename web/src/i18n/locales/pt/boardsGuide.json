@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Abra o ticket e encontre <strong>Depende de</strong>.",
-      "Escolha <strong>Adicionar dependência</strong>, pesquise por título ou número e selecione um ticket. Repita para cada um.",
+      "Escolha <strong>Adicionar dependência</strong>, pesquise por título ou número e selecione um ticket. Repita para cada um. Se a pesquisa falhar, pode tentar novamente sem voltar a escrever o texto.",
       "Para retirar uma, escolha <strong>Remover</strong> ao lado (uma cruz no telefone)."
     ],
     "after": [

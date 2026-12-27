@@ -192,7 +192,7 @@
     ],
     "steps": [
       "Görevi açın ve <strong>Şunlara bağlı</strong> bölümünü bulun.",
-      "<strong>Bağımlılık ekle</strong>’yi seçin, başlık veya numarayla arayın ve bir görev seçin. Her biri için yineleyin.",
+      "<strong>Bağımlılık ekle</strong>’yi seçin, başlık veya numarayla arayın ve bir görev seçin. Her biri için yineleyin. Arama başarısız olursa metni yeniden yazmadan tekrar deneyebilirsiniz.",
       "Birini kaldırmak için yanındaki <strong>Kaldır</strong>’ı seçin (telefonda çarpı işareti)."
     ],
     "after": [
