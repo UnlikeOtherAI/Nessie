@@ -77,7 +77,7 @@
       "Giv den et <strong>Navn</strong> til dit team, vælg hvem der skal <strong>Sendes til</strong>, og under <strong>Start fra</strong> vælger du et design, et layout, en af dine skabeloner eller en tidligere kampagne. Tryk på <strong>Opret kampagne</strong>.",
       "Kampagnesiden viser, hvad der stadig mangler under <strong>Tjek før afsendelse</strong>. Vælg <strong>Fra</strong>-adressen, udfyld afsenderens <strong>Navn</strong> ved siden af, og skriv <strong>Emne</strong> og <strong>Forhåndsvisningstekst</strong>. <strong>Send…</strong> er utilgængelig, indtil navnet er udfyldt.",
       "Tryk på <strong>Skriv mailen</strong>. Editoren åbner.",
-      "Tilføj blokke fra listen til venstre og angiv skrifttyper og farver under <strong>Mailstil</strong>. Den gemmer undervejs. Tryk på <strong>Udført</strong> for at gå tilbage.",
+      "Tilføj blokke fra listen til venstre og angiv skrifttyper og farver under <strong>Mailstil</strong>. Den gemmer undervejs. Tryk på <strong>Udført</strong> for at gå tilbage. Hvis ændringerne ikke kan gemmes, forbliver editoren åben, så du kan prøve igen.",
       "Tryk på <strong>Send en test til min indbakke</strong>, og læs den, som en modtager vil.",
       "Tryk på <strong>Send…</strong>. Nessie læser listen og fortæller dig, hvem der er udeladt, og hvorfor. Tryk på <strong>Send til … personer</strong>, eller brug <strong>Planlæg…</strong> til at vælge et tidspunkt."
     ],

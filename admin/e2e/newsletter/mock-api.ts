@@ -178,6 +178,7 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
   const campaignsReady = scenario.has('late-campaigns')
     ? new Promise<void>((resolve) => window.addEventListener('input', () => resolve(), { once: true })) : null
   let holdDesign = scenario.has('saving-design')
+  let holdContent = scenario.has('saving-content')
   window.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.href)
     if (!url.pathname.startsWith('/api/')) return network(input, init)
@@ -192,6 +193,13 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
       document.documentElement.dataset.savingDesign = 'true'
       await new Promise<void>((resolve) => window.addEventListener('newsletter:save-design', () => resolve(), { once: true }))
       delete document.documentElement.dataset.savingDesign
+    }
+    if (holdContent && method === 'PUT' && url.pathname.startsWith(`${ROOT}/campaigns/`) && url.pathname.endsWith('/content')) {
+      holdContent = false
+      document.documentElement.dataset.savingContent = 'true'
+      await new Promise<void>((resolve) => window.addEventListener('newsletter:refuse-content', () => resolve(), { once: true }))
+      delete document.documentElement.dataset.savingContent
+      if (!scenario.has('conflict')) return json({ code: 'INTERNAL_ERROR', message: 'Content save refused.' }, 500)
     }
     if (scenario.has('failing') && ours && method === 'GET') {
       return json({ code: 'INTERNAL_ERROR', message: 'The fixture was asked to fail.' }, 500)

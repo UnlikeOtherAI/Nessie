@@ -28,6 +28,7 @@
 - **Sanitization & renderer:** `sanitizeNewsletterDocument` (`@nessie/team-admin`) reduces Text `html` to `NEWSLETTER_RICH_TEXT` on every write (`http`/`https`/`mailto`/`tel` links only). `renderNewsletterHtml` / `renderNewsletterText` (`@nessie/schemas`) are sole renderers (sandboxed preview); canvas shares `NEWSLETTER_EMAIL_METRICS`.
 - **Fixed footer:** Why received, *Unsubscribe from this list*, *Unsubscribe from every newsletter from {team}*, postal address (`NEWSLETTER_FOOTER_WORDS`, sender lang; non-removable). List name never shown. New admissions use campaign `fromName` (not UOA team label); unsubscribe pages keep historical rendered footer name if present, else `fromName`.
 - **Concurrency:** `PUT …/campaigns/:id/content` checks `baseRevision`; mismatch returns `NEWSLETTER_CONTENT_CONFLICT`.
+- **Leaving the builder:** Done and the builder’s Back action wait for the pending content save. A failure keeps the canvas open for **Try again**. A successful retry stays in the editor until the next Done. A new conflict also keeps the canvas open. Once the warning is visible, Done leaves without overwriting the other edit.
 
 ### The email on a phone
 
