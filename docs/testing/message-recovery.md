@@ -35,6 +35,10 @@ message feed over a deterministic API fixture. Held history reads cover
 acknowledgement without a visibility gap, an older snapshot arriving after
 acceptance, identical text sent twice, and new-conversation navigation before
 history resolves, alongside the existing uncertain-delivery retry journeys.
+The second identical send counts as delivered once the pending bubble is gone,
+both messages remain and the editor is empty and unlocked. Immediately type
+`@Goal` and pick **Goal helper**. The choice must stay available after the
+previous send took focus away. The retry must carry the same agent identity.
 Phone and desktop screenshots are saved under
 `NESSIE_COMPOSER_RECOVERY_ARTIFACTS_DIR` when set; use an evidence directory
 outside a disposable worktree.

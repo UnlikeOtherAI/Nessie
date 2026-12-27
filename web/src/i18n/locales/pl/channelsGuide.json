@@ -60,7 +60,7 @@
       "Naciśnij Enter, aby wysłać, albo naciśnij <strong>Wyślij wiadomość</strong>. Shift i Enter razem zaczynają nowy wiersz."
     ],
     "items": [
-      "<strong>Wspomnij o kimś.</strong> Wpisz @ i wybierz osobę albo agenta. Strzałkami w górę i w dół przechodzisz po liście, Enter albo Tab wybierają, a Escape ją zamyka. Zobacz <mention>co się dzieje, gdy nie są w kanale</mention>.",
+      "<strong>Wspomnij o kimś.</strong> Wpisz @ i wybierz osobę albo agenta. Strzałkami w górę i w dół przechodzisz po liście, Enter albo Tab wybierają, a Escape ją zamyka. Zobacz <mention>co się dzieje, gdy nie są w kanale</mention>. Zaraz po wysłaniu wiadomości możesz wpisać @ i wybrać, o kim wspomnieć w kolejnej.",
       "<strong>Wspomnij o kanale.</strong> Wpisz # i wybierz kanał.",
       "<strong>Dodaj pliki.</strong> Naciśnij <strong>Dołącz pliki</strong>, przeciągnij pliki na rozmowę albo wklej zrzut ekranu. W aplikacji internetowej możesz wysłać zbyt długi wklejony tekst jako plik. Wcześniej wpisany tekst pozostanie w polu wiadomości. Możesz anulować wysyłkę pliku, gdy trwa jego przesyłanie na serwer.",
       "<strong>Reaguj.</strong> Naciśnij <strong>Dodaj reakcję emoji</strong> przy wiadomości. Naciśnij reakcję pod wiadomością, aby dodać swoją albo ją cofnąć."

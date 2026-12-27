@@ -60,7 +60,7 @@
       "Saatmiseks vajuta Enter või vajuta <strong>Saada sõnum</strong>. Shift ja Enter koos alustavad uut rida."
     ],
     "items": [
-      "<strong>Maini kedagi.</strong> Kirjuta @ ja vali inimene või agent. Loendis liikumiseks kasuta nooli üles ja alla, valimiseks Enter või Tab ning sulgemiseks Escape. Vaata <mention>mis juhtub, kui nad pole kanalis</mention>.",
+      "<strong>Maini kedagi.</strong> Kirjuta @ ja vali inimene või agent. Loendis liikumiseks kasuta nooli üles ja alla, valimiseks Enter või Tab ning sulgemiseks Escape. Vaata <mention>mis juhtub, kui nad pole kanalis</mention>. Kohe pärast sõnumi saatmist saad sisestada @ ja valida, keda järgmises sõnumis mainida.",
       "<strong>Maini kanalit.</strong> Kirjuta # ja vali kanal.",
       "<strong>Lisa faile.</strong> Vajuta <strong>Lisa failid</strong>, lohista failid vestlusesse või kleebi ekraanipilt. Veebis saad pika kleebitud teksti saata failina. Varem kirjutatu jääb sõnumiväljale. Faili üleslaadimise ajal saad selle saatmise tühistada.",
       "<strong>Reageeri.</strong> Vajuta sõnumil <strong>Lisa emotikoni reaktsioon</strong>. Sõnumi all oleval reaktsioonil vajuta, et lisada oma või see tagasi võtta."

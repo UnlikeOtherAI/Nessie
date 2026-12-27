@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep mention suggestions open after sending",
+  "changes": [
+    "On the web, you can start a new @mention immediately after sending a message without the suggestions disappearing as you type."
+  ]
+}

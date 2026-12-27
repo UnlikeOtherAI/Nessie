@@ -60,7 +60,7 @@
       "Göndermek için Enter’a basın ya da <strong>Mesajı gönder</strong>’e basın. Shift ve Enter birlikte yeni satır başlatır."
     ],
     "items": [
-      "<strong>Birini etiketleyin.</strong> @ yazın ve bir kişi ya da ajan seçin. Listede gezinmek için yukarı ve aşağı oklarını, seçmek için Enter ya da Tab tuşunu, kapatmak için Escape tuşunu kullanın. Kanalda olmayan biri etiketlendiğinde ne olduğu için bkz. <mention>kanalda olmayan biri etiketlendiğinde</mention>.",
+      "<strong>Birini etiketleyin.</strong> @ yazın ve bir kişi ya da ajan seçin. Listede gezinmek için yukarı ve aşağı oklarını, seçmek için Enter ya da Tab tuşunu, kapatmak için Escape tuşunu kullanın. Kanalda olmayan biri etiketlendiğinde ne olduğu için bkz. <mention>kanalda olmayan biri etiketlendiğinde</mention>. Bir mesaj gönderdikten hemen sonra @ yazarak sonraki mesajda kimi etiketleyeceğinizi seçebilirsiniz.",
       "<strong>Bir kanalı etiketleyin.</strong> # yazın ve bir kanal seçin.",
       "<strong>Dosya ekleyin.</strong> <strong>Dosya ekle</strong>’ye basın, dosyaları sohbete sürükleyin ya da bir ekran görüntüsü yapıştırın. Web uygulamasında yapıştırdığınız metin çok uzunsa dosya olarak gönderebilirsiniz. Önceden yazdıklarınız mesaj kutusunda kalır. Dosya yüklenirken gönderimi iptal edebilirsiniz.",
       "<strong>Tepki verin.</strong> Bir mesajda <strong>Emoji tepkisi ekle</strong>’ye basın. Mesajın altındaki bir tepkiye basarak kendi tepkinizi ekleyin ya da geri alın."

@@ -60,7 +60,7 @@
       "Trykk på Enter for å sende, eller trykk på <strong>Send melding</strong>. Shift og Enter sammen starter en ny linje."
     ],
     "items": [
-      "<strong>Nevn noen.</strong> Skriv @ og velg en person eller en agent. Bruk piltastene opp og ned for å gå gjennom listen, Enter eller Tab for å velge, og Esc for å lukke den. Se <mention>hva som skjer når de ikke er i kanalen</mention>.",
+      "<strong>Nevn noen.</strong> Skriv @ og velg en person eller en agent. Bruk piltastene opp og ned for å gå gjennom listen, Enter eller Tab for å velge, og Esc for å lukke den. Se <mention>hva som skjer når de ikke er i kanalen</mention>. Rett etter at du har sendt en melding, kan du skrive @ for å velge hvem du vil nevne i den neste.",
       "<strong>Nevn en kanal.</strong> Skriv # og velg en kanal.",
       "<strong>Legg ved filer.</strong> Trykk på <strong>Legg ved filer</strong>, dra filer inn i samtalen, eller lim inn et skjermbilde. På nettet kan du sende en lang tekst du limer inn, som en fil. Det du allerede har skrevet, blir stående i meldingsfeltet. Du kan avbryte sendingen mens filen lastes opp.",
       "<strong>Reager.</strong> Trykk på <strong>Legg til emoji-reaksjon</strong> på en melding. Trykk på en reaksjon under meldingen for å legge til din egen eller ta den tilbake."

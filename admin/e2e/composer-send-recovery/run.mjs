@@ -138,7 +138,14 @@ try {
   assert.equal(await page.getByTestId('optimistic-message').count(), 1,
     'an older message with identical text must not retire the new send')
   await page.evaluate(() => window.__composerRecoveryFixture.resolvePendingMessage())
-  await page.waitForFunction(() => document.querySelectorAll('#fixture-feed article').length === 2)
+  // The pending bubble is also an article. Wait for both the real second row
+  // and an unlocked composer before replacing the fixture's server state.
+  await page.waitForFunction(() => {
+    const editor = document.querySelector('form.admin-compose [contenteditable="true"]')
+    return document.querySelectorAll('#fixture-feed article').length === 2
+      && !document.querySelector('#fixture-feed [data-testid="optimistic-message"]')
+      && editor?.closest('[inert]') === null && editor.textContent === ''
+  })
   assert.equal(await page.locator('#fixture-feed').getByText(
     'A healthy message with a delayed acknowledgement', { exact: true }).count(), 2)
   await page.evaluate(() => window.__composerRecoveryFixture.releaseHistory())

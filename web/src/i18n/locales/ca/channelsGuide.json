@@ -60,7 +60,7 @@
       "Prem Intro per enviar, o prem <strong>Envia el missatge</strong>. Majúscules i Intro juntes comencen una línia nova."
     ],
     "items": [
-      "<strong>Menciona algú.</strong> Escriu @ i tria una persona o un agent. Fes servir les fletxes amunt i avall per moure’t per la llista, Intro o Tab per triar, i Esc per tancar-la. Consulta <mention>què passa quan no són al canal</mention>.",
+      "<strong>Menciona algú.</strong> Escriu @ i tria una persona o un agent. Fes servir les fletxes amunt i avall per moure’t per la llista, Intro o Tab per triar, i Esc per tancar-la. Consulta <mention>què passa quan no són al canal</mention>. Just després d’enviar un missatge, pots escriure @ per triar qui vols mencionar al següent.",
       "<strong>Menciona un canal.</strong> Escriu # i tria un canal.",
       "<strong>Afegeix fitxers.</strong> Prem <strong>Adjunta fitxers</strong>, arrossega fitxers a la conversa o enganxa una captura de pantalla. Al web, pots enviar com a fitxer un text llarg que enganxis. El que ja havies escrit es queda al quadre del missatge. Mentre es puja el fitxer, pots cancel·lar l’enviament.",
       "<strong>Reacciona.</strong> Prem <strong>Afegeix una reacció amb emoji</strong> en un missatge. Prem una reacció sota el missatge per afegir la teva o treure-la."

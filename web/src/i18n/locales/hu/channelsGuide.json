@@ -60,7 +60,7 @@
       "Az Enter billentyűvel küldhet, vagy nyomja meg az <strong>Üzenet küldése</strong> gombot. A Shift és az Enter együtt új sort kezd."
     ],
     "items": [
-      "<strong>Valaki megemlítése.</strong> Írja be a @ jelet, és válasszon személyt vagy ügynököt. A listában a fel és le nyilakkal lépkedhet, az Enter vagy a Tab billentyűvel választhat, az Escape billentyűvel pedig bezárhatja. Lásd: <mention>mi történik, ha nincs a csatornában</mention>.",
+      "<strong>Valaki megemlítése.</strong> Írja be a @ jelet, és válasszon személyt vagy ügynököt. A listában a fel és le nyilakkal lépkedhet, az Enter vagy a Tab billentyűvel választhat, az Escape billentyűvel pedig bezárhatja. Lásd: <mention>mi történik, ha nincs a csatornában</mention>. Az üzenet elküldése után rögtön beírhatja a @ jelet, és kiválaszthatja, kit említ meg a következő üzenetben.",
       "<strong>Csatorna megemlítése.</strong> Írja be a # jelet, és válasszon csatornát.",
       "<strong>Fájlok csatolása.</strong> Nyomja meg a <strong>Fájlok csatolása</strong> gombot, húzza a fájlokat a beszélgetésre, vagy illesszen be egy képernyőképet. A webes alkalmazásban a beillesztett hosszú szöveget fájlként is elküldheted. A korábban beírt szöveg az üzenetmezőben marad. A fájl feltöltése közben megszakíthatja a küldést.",
       "<strong>Reagálás.</strong> Nyomja meg az <strong>Hangulatjel-reakció hozzáadása</strong> gombot egy üzenetnél. Az üzenet alatti reakcióra kattintva hozzáadhatja a sajátját, vagy visszavonhatja."
