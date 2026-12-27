@@ -25,7 +25,15 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   const chosen = selectImport(await discoverImports(deps), prior?.token ?? writer.intent.importToken)
   if (!chosen || !chosen.source.archived || !chosen.source.settled) return false
   const { thread } = chosen.page
-  if (!idle(thread) || !chosen.proof.visible.has(thread.latestRunId!)) return false
+  if (!idle(thread) || !chosen.proof.visible.has(thread.latestRunId!)) {
+    // The reminder needs only the time of a verified discrepancy. Never retain a private turn or route.
+    if (!thread.settled) await db.$executeRaw`UPDATE dev_ticket_writers
+      SET intent = intent || jsonb_build_object('unsettledImportAt', ${new Date().toISOString()}::text)
+      WHERE id = ${id}::uuid AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL
+        AND feedback_state->>'settledMerge' = ${sha} AND NOT intent ? 'importSettlement'
+        AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
+    return false
+  }
   const attempt = { token: chosen.token, threadId: thread.threadId, environmentId: chosen.env.id }
   const check = async (dispatch: boolean) => db.$transaction(async tx => {
     const t = await confirmImport(tx, deps, chosen, dispatch)

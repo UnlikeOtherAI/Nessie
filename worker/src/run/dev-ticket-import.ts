@@ -49,7 +49,8 @@ export async function discoverImports(deps: Discovery) {
   const denied = { candidates, incomplete: true }
   if (writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
     || writer.teamId !== link.teamId || writer.taskId !== link.taskId || writer.projectId !== link.projectId
-    || writer.organizationId !== link.organizationId || writer.workUnitId || writer.pendingTurn || !link.threadId || writer.sessionId !== link.threadId
+    || writer.organizationId !== link.organizationId || writer.workUnitId || writer.pendingTurn
+    || !link.threadId || writer.sessionId !== link.threadId
     || route.isolation !== 'stock' || (await coordinationSession(db, writer))?.kind === 'session') return denied
   if (writer.withdrawnAt) {
     await endedWriter(db, writer, link)
@@ -129,7 +130,8 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
     await endedWriter(tx, writer, link)
     await currentWorkspace(tx, writer, link, readRoutes)
   } else await currentWriter(tx, writer, link, readRoutes)
-  const remote = (instance: string) => deps.connect(deps.db, deps.resolver, writer.organizationId, instance, deps.triggerId)
+  const remote = (instance: string) => deps.connect(deps.db, deps.resolver,
+    writer.organizationId, instance, deps.triggerId)
   const old = await remote(writer.intent.instanceId)
   const fresh = await remote(env.instanceId)
   if (old.credentialDigest !== link.credentialDigest || fresh.credentialDigest !== c.credentialDigest
@@ -138,7 +140,8 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
   }
   const { thread: source } = await old.client.read(c.source.threadId, { limit: 1 }, 50)
   const { thread } = await fresh.client.read(t.threadId, { limit: 1 }, 50)
-  if (source.settled !== c.source.settled || identity(source) !== identity(c.source) || t3TurnBusy(source) || source.archived !== c.source.archived
+  if (source.settled !== c.source.settled || identity(source) !== identity(c.source)
+    || t3TurnBusy(source) || source.archived !== c.source.archived
     || thread.parentThreadId || identity(thread) !== identity(t) || thread.archived || thread.readOnly || thread.movedTo
     || (mutate && (!idle(t) || !idle(thread) || thread.settled || t.settled))) {
     throw new Error('The T3 import changed or is busy. Inspect it again. Do not launch another writer.')
