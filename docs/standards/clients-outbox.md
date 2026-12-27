@@ -21,6 +21,12 @@
 
 ## Queue filter checks
 
+With an empty Outbox, only **To review** shows the introduction. Switch to
+**Scheduled**, **With the agent**, **Sent** and **Won’t send** on web, iOS
+and Android. Each empty list describes its own status. Return to **To review**
+to see the introduction again. An empty **Sent** list says nothing about older
+messages that a delivery filter can still find.
+
 On web, iOS and Android, open **Not sent yet** (`/comms/outbox?unsent=true`), select **Scheduled** and remove **Not sent yet**. **Scheduled** stays selected and the **Sent** and **Won’t send** tabs return. Repeat from **All** with a request and **Mine** active. Only **Not sent yet** disappears and **To review** becomes the default tab. Removing the request leaves **Mine** in place. **Clear filters** inside the filter sheet instead keeps the current queue. The web journey in `admin/e2e/outbox/run.mjs` covers the status and request cases at both widths.
 
 ## Send all confirmation

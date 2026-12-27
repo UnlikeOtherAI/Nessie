@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Contacte</strong> › <strong>Lots</strong> enumera tots els lots, amb <strong>Lot nou</strong> a la part superior.",
       "<strong>Clients</strong> › <strong>Contacte</strong> › <strong>Plantilles</strong> conté el text que el teu equip reutilitza.",
       "Obre una llista de contactes sota <strong>Contactes</strong> i prem <strong>Missatge a aquesta llista…</strong> per iniciar-hi un lot. En una pantalla estreta, és sota <strong>Més</strong>.",
-      "<strong>Clients</strong> › <strong>Safata de sortida</strong> està per sobre de la safata d'entrada: <strong>Per revisar</strong>, <strong>Programats</strong>, <strong>Amb l'agent</strong>, <strong>Enviats</strong> i <strong>No s’enviaran</strong>.",
+      "<strong>Clients</strong> › <strong>Safata de sortida</strong> està per sobre de la safata d'entrada: <strong>Per revisar</strong>, <strong>Programats</strong>, <strong>Amb l'agent</strong>, <strong>Enviats</strong> i <strong>No s’enviaran</strong>. Cada llista buida indica quins missatges hi apareixeran.",
       "Quan un agent ha preparat missatges, la seva targeta a la teva conversa té <strong>Revisa a la Safata de sortida</strong>."
     ]
   },

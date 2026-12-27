@@ -12,7 +12,7 @@
       "<strong>Clientes</strong> › <strong>Prospeção</strong> › <strong>Lotes</strong> lista todos os lotes, com <strong>Novo lote</strong> no topo.",
       "<strong>Clientes</strong> › <strong>Prospeção</strong> › <strong>Modelos</strong> guarda os textos que a sua equipa reutiliza.",
       "Abra uma lista de contactos em <strong>Contactos</strong> e carregue em <strong>Enviar mensagem a esta lista…</strong> para iniciar um lote para ela. Num ecrã estreito, está em <strong>Mais</strong>.",
-      "<strong>Clientes</strong> › <strong>Caixa de saída</strong> fica por cima da Caixa de entrada: <strong>Para rever</strong>, <strong>Agendadas</strong>, <strong>Com o agente</strong>, <strong>Enviadas</strong> e <strong>Não serão enviadas</strong>.",
+      "<strong>Clientes</strong> › <strong>Caixa de saída</strong> fica por cima da Caixa de entrada: <strong>Para rever</strong>, <strong>Agendadas</strong>, <strong>Com o agente</strong>, <strong>Enviadas</strong> e <strong>Não serão enviadas</strong>. Cada lista vazia indica que mensagens vão aparecer nela.",
       "Quando um agente preparou mensagens, o seu cartão na conversa tem <strong>Rever na Caixa de saída</strong>."
     ]
   },
