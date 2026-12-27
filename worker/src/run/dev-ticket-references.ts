@@ -20,7 +20,7 @@ export async function changeTicketReference(ctx: BuiltinToolRuntimeContext, raw:
   if (!auth.workId || auth.teamId !== link.teamId || auth.projectId !== link.projectId) throw denied()
   return prisma.$transaction(async tx => {
     const writer = await readWriter(tx, link.id)
-    if (!writer || writer.workId !== auth.workId || writer.workUnitId) throw denied()
+    if (!writer || writer.workId !== auth.workId || link.fencedAt) throw denied()
     // This verifies the assignment, T3 grant and repository even for a released writer.
     await endedWriter(tx, writer, link)
     const peers = await tx.$queryRaw<{ id: string; revision: number; generation: number }[]>`
@@ -50,7 +50,7 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
   const refs = await prisma.$queryRaw<{ id: string; owner: string; peer: string }[]>`
     SELECT d.id, w.task_id AS owner, peer.task_id AS peer ${referenceEdges}
     WHERE (peer.id = ${work.id}::uuid OR w.id = ${work.id}::uuid) AND d.team_id = ${teamId}::uuid
-      AND d.source = 't3' AND d.work_unit_id IS NULL`
+      AND d.source = 't3' AND l.fenced_at IS NULL`
   const incoming = refs.filter(ref => ref.peer === work.taskId).map(ref => ref.id)
   const rows = await prisma.devTicketWriter.findMany({ where: {
     organizationId: work.organizationId, projectId: work.projectId, agentId, teamId,
@@ -62,7 +62,7 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
     const link = await prisma.devThreadLink.findUnique({ where: { id } })
     const writer = link && await readWriter(prisma, id)
     const owns = writer?.workId === work.id
-    if (!link || !writer || writer.teamId !== teamId || writer.agentId !== agentId
+    if (!link || link.fencedAt || !writer || writer.teamId !== teamId || writer.agentId !== agentId
       || writer.projectId !== work.projectId || writer.taskId !== link.taskId
       || (owns ? writer.taskId !== work.taskId : !refs.some(r => r.id === id && r.owner === writer.taskId))) continue
     const auth = await authorizeDevThread(ctx, link.environmentId, work.taskId).catch(error => {

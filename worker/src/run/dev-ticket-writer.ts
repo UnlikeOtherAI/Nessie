@@ -2,7 +2,7 @@ import { currentUnitAuthority } from './workflow-unit-authority.js'
 import type { encryptWithKeyRing } from '@nessie/runtime'
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { allowsExternalTicketLaunch, lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
-import { DEV_T3_GRANT, devThreadGrantees, t3RunObservation, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
+import { ticketLaunchGrants, t3RunObservation, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import { digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export class WriterWithdrawn extends Error {}
@@ -46,38 +46,14 @@ export async function readWriter(db: Db, id: string) {
 export const pullRequestMarker = (writer: Pick<TicketWriter, 'taskId' | 'id' | 'intent'>) =>
   '<!-- nessie-ticket ' + writer.taskId + ' writer ' + (writer.intent.transfer?.marker ?? writer.id) + ' -->'
 
-/** What the trigger lets a session do. Better instructions reach a running session as messages, and a new
- * sign-in of the same person changes no permission, so neither one stops it. */
-const triggerAuthority = ({ config, ...trigger }: { config: Prisma.JsonValue } & Record<string, unknown>) => {
-  const { authorizerOrigin, ...settings } = config as Record<string, unknown>
-  const origin = { ...authorizerOrigin as Record<string, unknown> | undefined }
-  delete settings.instructions
-  delete origin.uoaIdentity
-  return { ...trigger, settings, origin }
-}
-
 export async function launchGrant(tx: Db, scope: WriterFence, instanceId: string) {
   return (await launchGrants(tx, scope, instanceId)).current
 }
 
-/** `revision` is how sessions started before the trigger's authority was compared recorded their grant. */
 async function launchGrants(tx: Db, scope: WriterFence, instanceId: string) {
-  const { organizationId, agentId } = scope
-  const [grant, work, allowed] = await Promise.all([
-    tx.toolGrant.findFirst({ where: { agentId, roleId: null,
-      tool: { mcpInstanceId: instanceId, organizationId, toolId: `mcp:${instanceId}:${DEV_T3_GRANT.name}` } },
-    select: { id: true, updatedAt: true } }),
-    tx.agentTicketWork.findFirst({ where: { id: scope.workId, trigger: { enabled: true, status: 'active', agentId } },
-      select: { trigger: { select: { id: true, launchRevision: true, agentId: true, type: true, config: true,
-        targetChannelId: true, targetThreadId: true, scopeProjectId: true, scopeBoardId: true,
-        personalInferenceAuthorizationRevision: true } } } }),
-    devThreadGrantees(tx, instanceId, organizationId),
-  ])
-  if (!grant || !work?.trigger || !allowed.includes(agentId)) throw new WriterWithdrawn('Ticket launch authority was revoked.')
-  const { launchRevision, ...trigger } = work.trigger
-  const tool = [grant.id, grant.updatedAt.toISOString()]
-  return { current: digest([...tool, triggerAuthority(trigger)]),
-    revision: digest([...tool, trigger.id, launchRevision]) }
+  const grants = await ticketLaunchGrants(tx, scope, instanceId)
+  if (!grants) throw new WriterWithdrawn('Ticket launch authority was revoked.')
+  return grants
 }
 
 export async function currentWriter(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader,

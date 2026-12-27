@@ -1,3 +1,4 @@
+import { ticketLaunchGrants } from '@nessie/mcp-manage'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import {
   claimExecutorConnection,
@@ -115,7 +116,7 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
       try {
         // The connection, and the coding sessions the daemon must close.
         const heartbeat = await reportExecutorHeartbeat(
-          prisma, body, new Date(), deps.encryptionKeyRing, deps.humanAuthority,
+          prisma, body, new Date(), deps.encryptionKeyRing, deps.humanAuthority, ticketLaunchGrants,
         )
         await notifyExecutorStatus(deps, request.log, body.executorId)
         return createApiResponse(ExecutorDaemonHeartbeatSchema.parse(heartbeat))

@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { endedWriter, readWriter, WriterWithdrawn } from '../run/dev-ticket-writer.js'
 
 // An annotation belongs to two *assignments*, never just a ticket number. Both
 // ends have the same team agent, authorizer, board rule and project audience.
@@ -37,15 +38,37 @@ export const referenceEdges = Prisma.sql`${eligible}
   JOIN dev_ticket_session_references ref ON ref.writer_id = d.id AND ref.work_id = peer.id
     AND ref.assignment_revision = dst.assignment_revision AND ref.generation = dst.start_generation`
 
+// Use the inventory's current grant, assignment and repository checks also
+// when computing a status hint. An old reference never keeps a grant alive.
+export async function readableSession(db: Prisma.TransactionClient, id: string, workId: string) {
+  const writer = await readWriter(db, id)
+  const link = await db.devThreadLink.findUnique({ where: { id } })
+  if (!writer || !link || link.fencedAt || writer.workId !== workId
+    || link.environmentId !== writer.intent.environmentId
+    || link.remoteProjectId !== writer.intent.t3ProjectId || link.projectId !== writer.projectId
+    || link.teamId !== writer.teamId || link.taskId !== writer.taskId) return false
+  try {
+    await endedWriter(db, writer, link)
+    return true
+  } catch (error) {
+    if (error instanceof WriterWithdrawn) return false
+    throw error
+  }
+}
+
 /** The owner handles all questions. A dependent ticket needs a status check, never a second intervention. */
 export async function sharedSessionBlocked(db: Prisma.TransactionClient, workId: string, teamId: string) {
-  const blocked = await db.$queryRaw<{ present: boolean }[]>`
-    SELECT true AS present ${referenceEdges}
+  const blocked = await db.$queryRaw<{ id: string; owner: string }[]>`
+    SELECT d.id, w.id AS owner ${referenceEdges}
     WHERE peer.id = ${workId}::uuid AND d.team_id = ${teamId}::uuid AND d.source = 't3'
-      AND d.work_unit_id IS NULL AND d.released_at IS NULL
+      AND d.released_at IS NULL AND d.withdrawn_at IS NULL
       AND (d.pending_turn IS NOT NULL OR d.intent ? 'importWatch' OR l.state IN ('waiting','failed','closed')
         OR COALESCE(l.last_checked_at, l.started_at) < now() - interval '1 hour'
-        OR l.updated_at < now() - interval '1 hour')
-    LIMIT 1`
-  return blocked.length > 0
+        OR l.updated_at < now() - interval '1 hour'
+        OR EXISTS (SELECT 1 FROM dev_ticket_coordination c WHERE c.writer_id = d.id
+          AND c.kind = 'question' AND c.status IN ('open','human','ready','sending')))`
+  for (const row of blocked) {
+    if (await readableSession(db, row.id, row.owner)) return true
+  }
+  return false
 }

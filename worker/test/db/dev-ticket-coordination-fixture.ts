@@ -68,12 +68,15 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     position: null as number | null,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
     childOrigin: undefined as string | undefined,
+    protectedType: 'secret_request' as 'secret_request' | 'approval_request',
+    beforeClassification: undefined as undefined | (() => Promise<void>),
     question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
     model: 'fixture', refuseLaunch: false, questionToolActivity: false }
   const questionKey = (question: string) => createHash('sha256').update(question).digest('hex')
   const classificationInputs: unknown[] = []
   const classifier: DecisionModelClient = { evaluate: async input => {
+    await remote.beforeClassification?.()
     classificationInputs.push(input.state)
     if (remote.classification === 'error') throw new Error('Classifier unavailable')
     const choice = remote.classification
@@ -164,7 +167,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         text: JSON.stringify({ toolName: 'Read', input: { path: 'reference.md' } }, null, 2),
         textTruncated: false, updatedAt: at }] : []),
       ...(remote.protectedItem ? [{ sourceThreadId: threadId, itemId: remote.protectedItem, runId: remote.latest,
-        position: 1, visibility: 'local', status: 'pending', type: 'secret_request', title: null,
+        position: 1, visibility: 'local', status: 'pending', type: remote.protectedType, title: null,
         text: 'protected prompt text', textTruncated: false, updatedAt: at }] : [])],
       hasMore: remote.hasMore, nextPosition: remote.position,
     })

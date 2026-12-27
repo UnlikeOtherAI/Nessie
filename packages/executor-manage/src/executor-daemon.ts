@@ -4,7 +4,7 @@ export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from
 export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
 import { exchangeBuilderella } from './builderella-dashboard.js'
 import { handleT3LocalBridgeHeartbeat } from './t3-local-bridge.js'
-import { exchangeTicketWatch } from './t3-ticket-watch.js'
+import { exchangeTicketWatch, type TicketGrantReader } from './t3-ticket-watch.js'
 import { exchangeDevUsage } from './dev-ticket-usage.js'
 import { receiveT3SessionList } from './t3-local-sessions.js'
 import { cancelT3OrganizeTurns, clearT3Organize, prepareT3OrganizeDelivery } from './t3-organize-queue.js'
@@ -20,13 +20,12 @@ import {
   ExecutorPlatformFactsSchema,
   type ExecutorMonitorSnapshot, type BuilderellaReport, type BuilderellaRequest,
   type T3LocalBridgeReport, type T3LocalBridgeRequest,
-  type T3TicketWatch, type T3SessionsReport, type T3SessionsRequest, type T3ThreadUsageReport, type T3ThreadUsageRequest,
-  type ExecutorSoftwareStatus,
+  type T3SessionsReport, type T3SessionsRequest, type T3ThreadUsageReport, type T3ThreadUsageRequest,
+  type T3TicketWatch, type ExecutorSoftwareStatus,
   type ExecutorLocalMcpReport,
   type FolderSyncHeartbeatSummary,
   type ExecutorSignedDescriptor,
 } from '@nessie/schemas'
-
 import { canonicalExecutorPayload } from './executor-canonical-json.js'
 import { takeExecutorCodingSessionClosesInTransaction } from './executor-coding-session-closes.js'
 import { recordTicketWorkHeartbeatCostsInTransaction } from './ticket-work-heartbeat-costs.js'
@@ -164,6 +163,7 @@ export const reportExecutorHeartbeat = async (
   now = new Date(),
   monitorEncryption?: import('@nessie/runtime').EncryptionKeyRingInput,
   humanAuthority?: HumanAuthorityAdmission,
+  grants?: TicketGrantReader,
 ): Promise<{
   existingSessionsAllowed: boolean
   builderellaSupported?: true; builderellaRequests?: BuilderellaRequest[]
@@ -250,10 +250,10 @@ export const reportExecutorHeartbeat = async (
     const t3Bridge = await handleT3LocalBridgeHeartbeat(
       tx, executor, input.t3LocalBridge, t3BridgeAllowed, observedAt, monitorEncryption, now,
     )
-    const t3TicketWatch = dashboardAllowed && !input.t3SessionsServiceOnly && input.t3ConnectHost
+    const t3TicketWatch = grants && dashboardAllowed && !input.t3SessionsServiceOnly && input.t3ConnectHost
       && executor.t3ConnectHost === input.t3ConnectHost && !executor.ownerPausedAt
       && (!executor.t3ConnectObservedAt || observedAt > executor.t3ConnectObservedAt)
-      ? await exchangeTicketWatch(tx, executor.id, input.t3TicketAttention, now) : undefined
+      ? await exchangeTicketWatch(tx, executor.id, input.t3TicketAttention, now, grants) : undefined
     const t3ThreadUsageRequest = dashboardAllowed
       ? await exchangeDevUsage(tx, executor.id, input.t3ThreadUsage, observedAt, now) : undefined
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)

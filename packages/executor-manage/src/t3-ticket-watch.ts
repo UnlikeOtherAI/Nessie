@@ -1,17 +1,28 @@
 import { Prisma } from '@prisma/client'
 import { T3_TICKET_WATCH_LIMIT, T3TicketWatchSchema, type T3TicketWatch } from '@nessie/schemas'
 import { verifiedDevEnvironmentMachine } from './dev-environment-machine.js'
+import { allowsExternalTicketLaunch } from './dev-ticket-isolation.js'
+import { ticketWriterFence } from './dev-ticket-writer.js'
+import { currentUnitAuthority } from './ticket-unit-authority.js'
 
+export type TicketGrantReader = (tx: Prisma.TransactionClient,
+  row: { organizationId: string; agentId: string; workId: string }, instanceId: string) =>
+  Promise<{ current: string; revision: string } | null>
 type Binding = {
+  workId: string; agentId: string; grant: string; projectId: string; environment: string; repository: unknown
+  workUnitId: string | null; generation: number; taskId: string
   id: string; organizationId: string; teamId: string; instanceId: string; environmentId: string; threadId: string
 }
 
 /** Under the signed connection lock. A report can only bring an existing status check forward.
  * No request, decision, permission or session state is accepted from the notification. */
 export async function exchangeTicketWatch(tx: Prisma.TransactionClient, machineId: string,
-  report: T3TicketWatch | undefined, now: Date): Promise<T3TicketWatch | undefined> {
+  report: T3TicketWatch | undefined, now: Date, grants: TicketGrantReader): Promise<T3TicketWatch | undefined> {
   const bindings = await tx.$queryRaw<Binding[]>`
-    SELECT l.id, e.organization_id AS "organizationId", e.team_id AS "teamId", e.instance_id AS "instanceId",
+    SELECT l.id, d.work_id AS "workId", d.agent_id AS "agentId", d.intent->>'grant' AS "grant",
+      d.work_unit_id AS "workUnitId", d.generation, d.task_id AS "taskId",
+      d.project_id AS "projectId", e.id AS environment, d.intent->'repository' AS repository,
+      e.organization_id AS "organizationId", e.team_id AS "teamId", e.instance_id AS "instanceId",
       e.remote_environment_id AS "environmentId", l.thread_id AS "threadId"
     FROM dev_environments e JOIN dev_thread_links l ON l.environment_id = e.id
       AND l.organization_id = e.organization_id AND l.team_id = e.team_id
@@ -33,6 +44,7 @@ export async function exchangeTicketWatch(tx: Prisma.TransactionClient, machineI
     WHERE e.machine_id = ${machineId}::uuid AND e.remote_environment_id IS NOT NULL
       AND w.status = 'active' AND w.ended_at IS NULL AND w.delivery_receipt->>'hold' IS NULL
       AND d.released_at IS NULL AND d.withdrawn_at IS NULL AND d.pending_turn IS NULL
+      AND (w.start_generation IS NULL OR w.start_generation = d.generation)
       AND l.fenced_at IS NULL AND l.state NOT IN ('closed', 'failed')
     ORDER BY l.started_at DESC, l.id LIMIT ${T3_TICKET_WATCH_LIMIT}`
   const verified = new Map<string, boolean>()
@@ -40,7 +52,16 @@ export async function exchangeTicketWatch(tx: Prisma.TransactionClient, machineI
   for (const row of bindings) {
     if (!verified.has(row.instanceId)) verified.set(row.instanceId,
       !!await verifiedDevEnvironmentMachine(tx, row, row.instanceId, machineId, now))
-    if (verified.get(row.instanceId)) allowed.push(row)
+    if (!verified.get(row.instanceId)) continue
+    const fence = await ticketWriterFence(tx, row.workId)
+    if (!fence || fence.teamId !== row.teamId || fence.generation !== row.generation
+      || fence.projectId !== row.projectId || fence.agentId !== row.agentId) continue
+    const grant = await grants(tx, row, row.instanceId)
+    if (!grant || (grant.current !== row.grant && grant.revision !== row.grant)) continue
+    if (await currentUnitAuthority(tx, row)
+      && await allowsExternalTicketLaunch(tx, row.projectId, row.environment, machineId, row.repository)) {
+      allowed.push(row)
+    }
   }
   if (!allowed.length || allowed.some(row => row.environmentId !== allowed[0]!.environmentId)) return
   const watch = T3TicketWatchSchema.safeParse({ environmentId: allowed[0]!.environmentId,
@@ -50,9 +71,11 @@ export async function exchangeTicketWatch(tx: Prisma.TransactionClient, machineI
     const hits = allowed.filter(row => report.threadIds.includes(row.threadId))
     if (hits.length) {
       const ids = Prisma.join(hits.map(row => Prisma.sql`${row.id}::uuid`))
-      const due = await tx.$executeRaw`UPDATE dev_thread_links SET request_check_at = NULL WHERE id IN (
-        SELECT id FROM dev_thread_links WHERE id IN (${ids}) FOR UPDATE SKIP LOCKED)`
-      if (due) await tx.$executeRaw`NOTIFY nessie_t3_ticket_request`
+      // Wait for a concurrent claim. Only a committed due marker can acknowledge the hint.
+      await tx.$executeRaw`WITH due AS (
+        UPDATE dev_thread_links SET request_check_at = NULL WHERE id IN (${ids}) AND fenced_at IS NULL
+        RETURNING id
+      ) SELECT pg_notify('nessie_t3_ticket_request', id::text) FROM due`
     }
   }
   return watch.data

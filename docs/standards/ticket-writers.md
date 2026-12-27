@@ -72,7 +72,7 @@ for a private follow-up. A changed turn needs a fresh decision.
 - Approval and secret prompts stay in T3. Only the eligible person can act. A private notice links the session. Never replace or interrupt a writer to bypass a prompt.
 - Session logs count as output of the ticket's work channel. A run that reads the log can correct or replace the session when that channel is public within the ticket's project. Other channels cannot use that log to start or message the session.
 
-## One session per ticket
+## One controlling ticket per session
 
 - Each ticket or work unit uses one session through merge. The ticket agent sends work with `dev_thread_send`, has that session start its reviewer, and reads back the result. `dev_thread_review` opens a separate reviewer only when delivery policy or a workflow requests one.
 - A replacement uses the stopped session's worktree and branch on the same Computer and takes over its PR. It is told that the worktree may contain unfinished work. If the worktree was removed, T3 creates a fresh one from the base branch.
@@ -133,14 +133,15 @@ These are machine-only extensions to the CTO’s existing ticket tools, Dev sess
 status and private approval delivery. They introduce no separate user controls.
 
 - Every writer has one controlling ticket. The agent can page through `dev_thread_read`
-  with `references: true` and the returned `after`. This includes ended writers.
+  with `references: true` and the returned `after`. This includes readable ended writers and concurrent work units. Each unit
+  still requires its own live workflow authority.
   `dev_thread_organize` with `reference` or `unreference` pairs one owning session
   with another ticket for status only. Both assignments must be active under the same
   team agent, project, board, channel, trigger and authorizer. Assignment changes
   invalidate the reference. No copied turns, grant, duplicate billing or second writer.
 - The Computer can monitor up to 64 registered parent threads independently of the
   personal feed. A new request sends the parent ID on a signed heartbeat. The API
-  verifies the pairing, epoch, endpoint and current assignment, advances only a
+  verifies the pairing, epoch, endpoint, assignment, grant and repository, advances only a
   matching status check and signals workers after commit. Normal polling remains
   available on older Computers, on missed signals and beyond the limit.
 - Every check verifies the request and audience again in T3. Only a new eligible

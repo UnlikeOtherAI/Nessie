@@ -6885,6 +6885,8 @@ model AgentTicketWorkEffect {
 /// `agent_reminders_one_pending_per_work` allows one pending reminder per work
 /// record.
 model AgentReminder {
+  /// Only a platform-created hourly safety check may re-arm without a model turn.
+  automaticCheck Boolean @default(false) @map("automatic_check")
   id              String           @id @default(uuid()) @db.Uuid
   agentId         String           @map("agent_id") @db.Uuid
   threadId        String           @map("thread_id") @db.Uuid

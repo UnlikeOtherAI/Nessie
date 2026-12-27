@@ -1,11 +1,13 @@
 import { ticketWriterFence } from '@nessie/executor-manage'
-import { sharedSessionBlocked } from './ticket-session-bindings.js'
-import type { Prisma } from '@prisma/client'
+import { readableSession, sharedSessionBlocked } from './ticket-session-bindings.js'
+import { TICKET_WORK_CHECK_BACK_MAX_MINUTES } from '@nessie/schemas'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { lockRetainedTicketTrigger, lockTicketWake } from './ticket-wake-lock.js'
 
 type Scope = { organizationId: string; projectId: string; taskId: string; agentId: string; workId: string }
 type Facts = { review: boolean; state: string; released: boolean; merged: boolean | null; settled: boolean;
   importPending: boolean | null; pendingSend?: boolean; watched?: boolean; overdue?: boolean; stale?: boolean
-  protectedRequest?: boolean }
+  protectedRequest?: boolean; progressing?: boolean }
 
 /** A hint for an existing reminder, never authority to move a ticket or settle a session. */
 export function sessionCheckNote(facts: Facts): string {
@@ -29,13 +31,24 @@ export function sessionCheckNote(facts: Facts): string {
   return ''
 }
 
-/** Compare all writers of this assignment, including earlier merged sessions. Do not expose turns or infer an import from a branch. */
-export async function checkTicketSession(db: Prisma.TransactionClient, scope: Scope): Promise<string> {
+/** Check earlier writers too. Neither a branch name nor a status grants access to a turn. */
+async function comparison(db: Prisma.TransactionClient, scope: Scope) {
   const fence = await ticketWriterFence(db, scope.workId)
   if (!fence || fence.agentId !== scope.agentId || fence.projectId !== scope.projectId
-    || fence.taskId !== scope.taskId || fence.organizationId !== scope.organizationId) return ''
-  const facts = await db.$queryRaw<Facts[]>`
-    SELECT t.status = 'review' AS review, l.state, d.released_at IS NOT NULL AS released,
+    || fence.taskId !== scope.taskId || fence.organizationId !== scope.organizationId) return { note: '', healthy: false }
+  const facts = await db.$queryRaw<(Facts & { id: string })[]>`
+    SELECT d.id, t.status = 'review' AS review, l.state, d.released_at IS NOT NULL AS released,
+      t.status = 'in_progress' AND l.state = 'working' AND l.waiting_kind IS NULL
+        AND l.last_checked_at >= now() - interval '2 minutes' AND l.updated_at >= now() - interval '15 minutes'
+        AND d.withdrawn_at IS NULL AND d.released_at IS NULL AND d.last_run_id IS NOT NULL
+        AND l.fenced_at IS NULL AND d.work_unit_id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers other
+          WHERE other.work_id = w.id AND other.id <> d.id AND other.released_at IS NULL)
+        AND d.pending_turn IS NULL AND d.pr_number IS NULL AND d.publication IS NULL
+        AND w.last_pr_state IS NULL AND w.awaiting_answer_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM dev_ticket_coordination q WHERE q.writer_id = d.id
+          AND q.kind = 'question' AND q.status IN ('open','human','ready','sending'))
+        AS progressing,
       d.pending_turn IS NOT NULL AS "pendingSend", d.intent ? 'importWatch' AS watched,
       GREATEST(l.started_at, d.created_at, l.updated_at) <= now() - interval '1 hour' AS overdue,
       COALESCE(l.last_checked_at, d.created_at) <= now() - interval '1 hour' AS stale,
@@ -59,7 +72,7 @@ export async function checkTicketSession(db: Prisma.TransactionClient, scope: Sc
     JOIN dev_ticket_writers d ON d.work_id = w.id AND d.task_id = t.id AND d.source = 't3'
       AND d.organization_id = w.organization_id AND d.team_id = ${fence.teamId}::uuid AND d.project_id = w.project_id
       AND d.agent_id = w.agent_id AND d.assignment_revision = t.assignment_revision
-      AND d.generation = t.start_generation AND d.work_unit_id IS NULL
+      AND d.generation = t.start_generation
     JOIN dev_thread_links l ON l.id = d.id AND l.thread_id = d.session_id AND l.agent_id = d.agent_id
       AND l.organization_id = d.organization_id AND l.team_id = d.team_id AND l.project_id = d.project_id
       AND l.task_id = d.task_id AND l.environment_id::text = d.intent->>'environmentId'
@@ -70,14 +83,47 @@ export async function checkTicketSession(db: Prisma.TransactionClient, scope: Sc
       AND (t.team_id IS NULL OR t.team_id = d.team_id)
       AND t.status IN ('in_progress','review') AND w.delivery_receipt->>'hold' IS NULL
       AND w.delivery_receipt->>'deliveryPolicy' IS NULL`
-  const notes = [...new Set(facts.map(sessionCheckNote).filter(Boolean))]
+  const visible: Facts[] = []
+  for (const row of facts) {
+    if ((row.progressing || sessionCheckNote(row)) && await readableSession(db, row.id, scope.workId)) visible.push(row)
+  }
+  const notes = [...new Set(visible.map(sessionCheckNote).filter(Boolean))]
   if (await sharedSessionBlocked(db, scope.workId, fence.teamId)) {
     notes.push('A shared session may be blocked. Check its owner ticket. Only that ticket can direct the writer.')
   }
-  if (!notes.length) return ''
-  return ' ' + notes.join(' ') + ' Use dev_thread_read with references:true to identify all affected sessions. '
+  if (!notes.length) return { note: '', healthy: facts.length === 1 && visible[0]?.progressing === true }
+  const note = ' ' + notes.join(' ') + ' Use dev_thread_read with references:true to identify all affected sessions. '
     + 'Verify current grants. '
     + 'Resolve blockers in your brief now. Respect holds and project instructions. Escalate once if needed.'
+  return { note, healthy: false }
+}
+
+export async function checkTicketSession(db: Prisma.TransactionClient, scope: Scope) {
+  return (await comparison(db, scope)).note
+}
+
+/** Only the platform's hourly safety net may move without a model turn.
+ * Consume and replace it atomically under the same locks as a normal wake.
+ * Missing evidence, a stalled writer or an explicit check-back always falls through. */
+export async function rearmProgressingSession(db: PrismaClient, scope: Scope, reminderId: string, now: Date) {
+  return db.$transaction(async tx => {
+    const work = await tx.agentTicketWork.findUnique({ where: { id: scope.workId }, select: { triggerId: true } })
+    if (!work?.triggerId || !await lockRetainedTicketTrigger(tx, work.triggerId)) return false
+    await lockTicketWake(tx, scope.workId, scope.taskId)
+    const reminder = await tx.agentReminder.findFirst({ where: { id: reminderId, agentId: scope.agentId,
+      workId: scope.workId, work: { triggerId: work.triggerId }, automaticCheck: true, status: 'pending', dueAt: { lte: now } } })
+    if (!reminder) return false
+    const result = await comparison(tx, scope)
+    if (!result.healthy) return false
+    const claimed = await tx.agentReminder.updateMany({ where: { id: reminder.id, status: 'pending' },
+      data: { status: 'fired', firedAt: now } })
+    if (!claimed.count) return false
+    await tx.agentReminder.create({ data: {
+      agentId: reminder.agentId, threadId: reminder.threadId, workId: scope.workId,
+      automaticCheck: true, note: reminder.note, dueAt: new Date(+now + TICKET_WORK_CHECK_BACK_MAX_MINUTES * 60_000),
+    } })
+    return true
+  })
 }
 
 export const settlementBeforeDone = 'If T3 was used, verify original and verified import receipts before Done. '

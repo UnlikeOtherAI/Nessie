@@ -15,6 +15,7 @@ import { channelInTeamWhere, readRunAuthorityOrigin, resolveChannelOwningTeamId,
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { settleTicketDelivery } from './ticket-trigger-settle.js'
+import { rearmProgressingSession } from './ticket-session-check.js'
 import { lockTicketWake } from './ticket-wake-lock.js'
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam } from './ticket-work-seam.js'
@@ -257,7 +258,7 @@ export const fireTicketWorkReminder = async (
     where: { id: reminderId },
     select: {
       id: true,
-      dueAt: true,
+      dueAt: true, automaticCheck: true,
       work: {
         select: {
           id: true,
@@ -291,6 +292,10 @@ export const fireTicketWorkReminder = async (
     }
     return
   }
+  if (reminder.automaticCheck && !options.retry && await rearmProgressingSession(prisma, {
+    organizationId: work.organizationId, projectId: work.projectId, taskId: work.taskId,
+    agentId: trigger.agentId, workId: work.id,
+  }, reminder.id, now)) return
   const config = TicketChangedStoredConfigSchema.safeParse(trigger.config)
   const seam = options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission)
   const agentId = trigger.agentId

@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { canonicalExecutorJson } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import { DEV_T3_GRANT, isDevThreadGrant } from './dev-t3-grant.js'
 import { mcpRegistryDescriptorFingerprint } from './mcp-registry-descriptor.js'
@@ -21,4 +23,37 @@ export const devThreadGrantees = async (
     return isMcpOperationAllowed(policy as Record<string, boolean>, row.id, 'user', row.metadata,
       [grant], grant.agentId, digest) ? [grant.agentId] : []
   })
+}
+
+type LaunchScope = { organizationId: string; agentId: string; workId: string }
+const digest = (value: unknown) => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
+
+/** What the trigger lets a session do. Better instructions reach a running session as messages, and a new
+ * sign-in of the same person changes no permission, so neither one stops it. */
+const triggerAuthority = ({ config, ...trigger }: { config: Prisma.JsonValue } & Record<string, unknown>) => {
+  const { authorizerOrigin, ...settings } = config as Record<string, unknown>
+  const origin = { ...authorizerOrigin as Record<string, unknown> | undefined }
+  delete settings.instructions
+  delete origin.uoaIdentity
+  return { ...trigger, settings, origin }
+}
+
+/** `revision` is how sessions started before the trigger's authority was compared recorded their grant. */
+export async function ticketLaunchGrants(tx: Prisma.TransactionClient, scope: LaunchScope, instanceId: string) {
+  const { organizationId, agentId } = scope
+  const [grant, work, allowed] = await Promise.all([
+    tx.toolGrant.findFirst({ where: { agentId, roleId: null,
+      tool: { mcpInstanceId: instanceId, organizationId, toolId: `mcp:${instanceId}:${DEV_T3_GRANT.name}` } },
+    select: { id: true, updatedAt: true } }),
+    tx.agentTicketWork.findFirst({ where: { id: scope.workId, trigger: { enabled: true, status: 'active', agentId } },
+      select: { trigger: { select: { id: true, launchRevision: true, agentId: true, type: true, config: true,
+        targetChannelId: true, targetThreadId: true, scopeProjectId: true, scopeBoardId: true,
+        personalInferenceAuthorizationRevision: true } } } }),
+    devThreadGrantees(tx, instanceId, organizationId),
+  ])
+  if (!grant || !work?.trigger || !allowed.includes(agentId)) return null
+  const { launchRevision, ...trigger } = work.trigger
+  const tool = [grant.id, grant.updatedAt.toISOString()]
+  return { current: digest([...tool, triggerAuthority(trigger)]),
+    revision: digest([...tool, trigger.id, launchRevision]) }
 }

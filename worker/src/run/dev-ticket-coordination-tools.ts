@@ -1,6 +1,6 @@
 import { APPROVAL_ACTIONS, redactDetectedSecrets } from '@nessie/schemas'
 import { type Prisma, type DevThreadLink } from '@prisma/client'
-import { isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
+import { activeTicketTurn, ticketTimeline, isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
@@ -93,14 +93,19 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
       ...scope, kind: { notIn: ['session', 'questions'] }, ...(child ? { id: { not: child.id } } : {}),
     }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: child ? 49 : 50, select })
     if (child) items.unshift(child)
-    const card = child?.approvalId ? await prisma.approvalRequest.findFirst({ where: {
-      id: child.approvalId, organizationId: scope.organizationId, teamId: scope.teamId, projectId: scope.projectId,
+    const pending = items.filter(i => i.kind === 'question' && i.status === 'human' && i.runId === writer.lastRunId)
+    const cards = pending.length ? await prisma.approvalRequest.findMany({ where: {
+      id: { in: pending.flatMap(i => i.approvalId ? [i.approvalId] : []) },
+      organizationId: scope.organizationId, teamId: scope.teamId, projectId: scope.projectId,
       taskId: writer.taskId, action: APPROVAL_ACTIONS.ticketCodingDecision,
-      context: { path: ['itemId'], equals: child.id },
-    }, select: { requiredApproverUserId: true, userAlerts: { where: {
+    }, select: { id: true, context: true, requiredApproverUserId: true, userAlerts: { where: {
       organizationId: scope.organizationId, messageId: { not: null },
-    }, select: { userId: true } } } }) : null
-    const privateCardDelivered = !!card?.userAlerts.some(a => a.userId === card.requiredApproverUserId)
+    }, select: { userId: true } } } }) : []
+    const delivered = new Set(cards.flatMap(card => {
+      const id = z.object({ itemId: z.string() }).safeParse(card.context).data?.itemId
+      return id && pending.some(i => i.id === id && i.approvalId === card.id)
+        && card.userAlerts.some(a => a.userId === card.requiredApproverUserId) ? [id] : []
+    }))
     const delegations = await prisma.agentDelegation.findMany({ where: {
       id: { in: items.flatMap(item => item.delegationId ? [item.delegationId] : []) },
       coordinatorAgentId: ctx.agentId, returnThreadId: work.threadId, organizationId: scope.organizationId,
@@ -109,7 +114,7 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     return { coordinatorRunId: session.coordinatorRunId, next: roleOrder(session)[session.position] ?? null,
       items: items.map(({ verdict, delegationId, ...item }) => ({
         ...item, ...(item.kind !== 'instruction' ? { verdict } : {}),
-        ...(item.id === child?.id ? { privateCardDelivered } : {}),
+        ...(pending.some(i => i.id === item.id) ? { privateCardDelivered: delivered.has(item.id) } : {}),
         ...(delegationId ? { delegationStatus: states.get(delegationId) } : {}),
       })) }
   }
@@ -210,9 +215,8 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     || item.status !== 'open' || item.verdict !== 'engineering' || !item.questionDigest) {
     throw new Error('This request is not an eligible engineering question.')
   }
-  const page = await client.read(link.threadId, { limit: 1 }, 50)
-  if (page.thread.movedTo || page.thread.archived || page.thread.settled || page.thread.latestRunId !== item.runId
-    || page.thread.activeRunId !== item.runId || !page.thread.pendingRequestCount
+  const page = await ticketTimeline(prisma, link, await client.read(link.threadId, { limit: 1 }, 50))
+  if (!activeTicketTurn(page, item.runId) || !page.thread.pendingRequestCount
     || !(await client.pendingQuestions(link.threadId)).includes(item.requestId)) {
     throw new Error('The original question is no longer pending.')
   }
