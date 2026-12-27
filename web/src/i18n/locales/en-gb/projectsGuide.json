@@ -152,7 +152,7 @@
   "archive": {
     "title": "Archive a project",
     "steps": [
-      "In <strong>Projects</strong>, open the menu on the project's row.",
+      "In <strong>Projects</strong>, open the menu on the project's row. Only project members and organisation administrators can archive or restore the project.",
       "Choose <strong>Archive project</strong>, then confirm with <strong>Archive project</strong>."
     ],
     "after": [

@@ -152,7 +152,7 @@
   "archive": {
     "title": "Archiva un proyecto",
     "steps": [
-      "En <strong>Proyectos</strong>, abre el menú de la fila del proyecto.",
+      "En <strong>Proyectos</strong>, abre el menú de la fila del proyecto. Solo los miembros del proyecto y los administradores de la organización pueden archivar o restaurar el proyecto.",
       "Elige <strong>Archivar proyecto</strong> y confirma con <strong>Archivar proyecto</strong>."
     ],
     "after": [

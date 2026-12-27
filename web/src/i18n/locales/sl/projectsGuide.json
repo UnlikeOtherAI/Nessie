@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arhivirajte projekt",
     "steps": [
-      "V <strong>Projektih</strong> odprite meni vrstice projekta.",
+      "V <strong>Projektih</strong> odprite meni vrstice projekta. Projekt lahko arhivirajo ali obnovijo le člani projekta in skrbniki organizacije.",
       "Izberite <strong>Arhiviraj projekt</strong>, nato potrdite z <strong>Arhiviraj projekt</strong>."
     ],
     "after": [

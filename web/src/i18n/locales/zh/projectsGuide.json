@@ -152,7 +152,7 @@
   "archive": {
     "title": "归档项目",
     "steps": [
-      "在<strong>项目</strong>中，打开该项目所在行的菜单。",
+      "在<strong>项目</strong>中，打开该项目所在行的菜单。只有项目成员和组织管理员可以归档或恢复项目。",
       "选择<strong>归档项目</strong>，然后按<strong>归档项目</strong>确认。"
     ],
     "after": [

@@ -152,7 +152,7 @@
   "archive": {
     "title": "Bir projeyi arşivleyin",
     "steps": [
-      "<strong>Projeler</strong>’de projenin satırındaki menüyü açın.",
+      "<strong>Projeler</strong>’de projenin satırındaki menüyü açın. Projeyi yalnızca proje üyeleri ve kuruluş yöneticileri arşivleyebilir veya arşivden çıkarabilir.",
       "<strong>Projeyi arşivle</strong>’yi seçin, ardından <strong>Projeyi arşivle</strong> ile onaylayın."
     ],
     "after": [

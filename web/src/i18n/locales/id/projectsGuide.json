@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arsipkan proyek",
     "steps": [
-      "Di <strong>Proyek</strong>, buka menu pada baris proyek.",
+      "Di <strong>Proyek</strong>, buka menu pada baris proyek. Hanya anggota proyek dan administrator organisasi yang dapat mengarsipkan atau memulihkan proyek.",
       "Pilih <strong>Arsipkan proyek</strong>, lalu konfirmasi dengan <strong>Arsipkan proyek</strong>."
     ],
     "after": [

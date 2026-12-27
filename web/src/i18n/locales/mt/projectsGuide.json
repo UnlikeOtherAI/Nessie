@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arkivja proġett",
     "steps": [
-      "F’<strong>Proġetti</strong>, iftaħ il-menu fuq ir-ringiela tal-proġett.",
+      "F’<strong>Proġetti</strong>, iftaħ il-menu fuq ir-ringiela tal-proġett. Il-membri tal-proġett u l-amministraturi tal-organizzazzjoni biss jistgħu jarkivjaw il-proġett jew joħorġuh mill-arkivju.",
       "Agħżel <strong>Arkivja proġett</strong>, imbagħad ikkonferma b’<strong>Arkivja proġett</strong>."
     ],
     "after": [

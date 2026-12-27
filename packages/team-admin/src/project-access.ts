@@ -271,7 +271,10 @@ export const listProjectsForUser = async (
   })
   return projects.map((project) => {
     const viewerIsMember = (project.members?.length ?? 0) > 0 || isMirroredUoaTeamMember(project, viewer)
-    const viewerCanWrite = !project.archivedAt && (viewer.isOrganizationAdmin || viewerIsMember)
-    return mapProjectRecord(project, { viewerCanWrite })
+    const viewerCanManageArchive = viewer.isOrganizationAdmin || viewerIsMember
+    return {
+      ...mapProjectRecord(project, { viewerCanWrite: !project.archivedAt && viewerCanManageArchive }),
+      viewerCanManageArchive,
+    }
   })
 }

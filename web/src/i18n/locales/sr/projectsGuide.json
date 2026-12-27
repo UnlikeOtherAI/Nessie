@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arhivirajte projekat",
     "steps": [
-      "U <strong>Projekti</strong>, otvorite meni na redu projekta.",
+      "U <strong>Projekti</strong>, otvorite meni na redu projekta. Само чланови пројекта и администратори организације могу архивирати пројекат или га вратити из архиве.",
       "Izaberite <strong>Arhiviraj projekat</strong>, pa potvrdite sa <strong>Arhiviraj projekat</strong>."
     ],
     "after": [

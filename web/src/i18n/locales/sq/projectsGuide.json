@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arkivoni një projekt",
     "steps": [
-      "Te <strong>Projektet</strong>, hapni menunë te rreshti i projektit.",
+      "Te <strong>Projektet</strong>, hapni menunë te rreshti i projektit. Vetëm anëtarët e projektit dhe administratorët e organizatës mund ta arkivojnë ose ta rikthejnë projektin.",
       "Zgjidhni <strong>Arkivo projektin</strong>, pastaj konfirmoni me <strong>Arkivo projektin</strong>."
     ],
     "after": [

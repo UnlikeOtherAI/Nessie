@@ -152,7 +152,7 @@
   "archive": {
     "title": "Een project archiveren",
     "steps": [
-      "Open in <strong>Projecten</strong> het menu op de rij van het project.",
+      "Open in <strong>Projecten</strong> het menu op de rij van het project. Alleen projectleden en beheerders van de organisatie kunnen het project archiveren of terugzetten.",
       "Kies <strong>Project archiveren</strong>, en bevestig met <strong>Project archiveren</strong>."
     ],
     "after": [

@@ -1,11 +1,16 @@
 # Project archives
 
-Projects owns archiving. In the Projects menu, an active project's three-dot
-menu offers Settings and Archive project. Archive project opens the shared
-HTML ConfirmDialog. Cancel leaves the project unchanged; confirmation moves
-it into the collapsed Archived projects group below New project. Archived
-rows remain links, use the sidebar's quiet tone, and offer Restore. Restoration
-returns a project to the active list and restores its previous star preference.
+In Projects, project members and organisation administrators can choose
+Archive project beside Settings. The shared HTML ConfirmDialog lets them
+cancel or move the project into the collapsed Archived projects group below
+New project. Archived rows remain links. Restore returns a project to the
+active list with its previous star preference.
+
+Web, iOS and Android read `viewerCanManageArchive` from the selected team's
+project list. This covers explicit members, members of the mirrored team and
+organisation administrators. Readers of a public project retain Settings on
+active rows and see no action menu on archived rows. An absent flag grants
+neither action. `viewerCanWrite` stays false for every archived project.
 
 Archiving never changes the selected-team boundary, project visibility or
 membership. Existing boards, tickets, conversations, documents and dashboards
@@ -35,7 +40,7 @@ Restore returns widgets to the live source cache.
 Refresh jobs whose existing consumers all belong to archived projects skip outbound fetching and
 release their claim while retaining their interval schedule.
 
-Verification covers archive confirmation and cancellation, the collapsed list,
+Verification covers public readers without either action, archive confirmation and cancellation, the collapsed list,
 Restore, retained content reads, direct and nested write refusal, moves between
 active and archived projects, concurrency, and retained dashboard data. Browser
 checks run locally and headless at desktop and phone widths; they never run in CI.

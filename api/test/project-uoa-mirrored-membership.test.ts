@@ -179,13 +179,16 @@ dbTest('non-guest UOA team member can read, list, and edit mirrored anchor proje
     id: string
     membershipManagedBySso?: boolean
     viewerCanWrite?: boolean
+    viewerCanManageArchive?: boolean
   }>
   const anchorRow = listedData.find((row) => row.id === anchorProjectId)
   const publicRow = listedData.find((row) => row.id === publicProjectId)
   assert.equal(anchorRow?.membershipManagedBySso, true)
   assert.equal(anchorRow?.viewerCanWrite, true)
+  assert.equal(anchorRow?.viewerCanManageArchive, true)
   assert.equal(publicRow?.membershipManagedBySso, false)
   assert.equal(publicRow?.viewerCanWrite, false)
+  assert.equal(publicRow?.viewerCanManageArchive, false)
 
   // 2. Directory & single-project read mark the member as viewerIsMember=true (never "You are not a member").
   const dir = await call(app, memberUserId, 'GET', '/api/v1/tasks/projects/directory')

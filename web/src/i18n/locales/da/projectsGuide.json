@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arkivér et projekt",
     "steps": [
-      "Under <strong>Projekter</strong> åbner du menuen på projektets række.",
+      "Under <strong>Projekter</strong> åbner du menuen på projektets række. Kun projektmedlemmer og organisationens administratorer kan arkivere eller gendanne projektet.",
       "Vælg <strong>Arkivér projekt</strong>, og bekræft med <strong>Arkivér projekt</strong>."
     ],
     "after": [

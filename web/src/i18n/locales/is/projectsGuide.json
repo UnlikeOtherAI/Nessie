@@ -152,7 +152,7 @@
   "archive": {
     "title": "Geymdu verkefni",
     "steps": [
-      "Í <strong>Verkefni</strong> opnarðu valmyndina á línu verkefnisins.",
+      "Í <strong>Verkefni</strong> opnarðu valmyndina á línu verkefnisins. Aðeins meðlimir verkefnisins og stjórnendur stofnunarinnar geta sett verkefnið í geymslu eða endurheimt það.",
       "Veldu <strong>Geyma verkefni</strong>, og staðfestu síðan með <strong>Geyma verkefni</strong>."
     ],
     "after": [

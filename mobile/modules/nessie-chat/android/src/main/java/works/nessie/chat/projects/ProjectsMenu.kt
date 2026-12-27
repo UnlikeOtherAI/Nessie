@@ -147,15 +147,17 @@ internal fun ProjectsMenuPage(session: PageSession) {
     fun rowActions(project: JSONObject): List<NessieMenuItem> {
         val isStarred = project.id in starred
         val word = if (isStarred) "shell.sidebar.unstar" else "shell.sidebar.star"
-        return listOf(
-            NessieMenuItem(session.proj(word, "name" to project.text("name")), NessieIconName.Star) {
+        return buildList {
+            add(NessieMenuItem(session.proj(word, "name" to project.text("name")), NessieIconName.Star) {
                 setStar(project, !isStarred)
-            },
-            NessieMenuItem(session.proj("shell.overhaul.projectSettings"), NessieIconName.Settings) {
+            })
+            add(NessieMenuItem(session.proj("shell.overhaul.projectSettings"), NessieIconName.Settings) {
                 session.open(projPath(project.id, "settings"))
-            },
-            NessieMenuItem(session.proj("shell.projects.archive"), NessieIconName.Archive) { archiving = project },
-        )
+            })
+            if (project.optBoolean("viewerCanManageArchive")) {
+                add(NessieMenuItem(session.proj("shell.projects.archive"), NessieIconName.Archive) { archiving = project })
+            }
+        }
     }
 
     @Composable
@@ -249,11 +251,13 @@ internal fun ProjectsMenuPage(session: PageSession) {
                                             onClick = { session.open(target) },
                                         )
                                     }
-                                    NessieMoreButton(listOf(listOf(
-                                        NessieMenuItem(
-                                            session.proj("shell.projects.restore"), NessieIconName.Archive,
-                                        ) { setArchived(project.id, "restore") },
-                                    )))
+                                    if (project.optBoolean("viewerCanManageArchive")) {
+                                        NessieMoreButton(listOf(listOf(
+                                            NessieMenuItem(
+                                                session.proj("shell.projects.restore"), NessieIconName.Archive,
+                                            ) { setArchived(project.id, "restore") },
+                                        )))
+                                    }
                                 }
                             }
                         }

@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arhivirajte projekt",
     "steps": [
-      "U <strong>Projektima</strong> otvorite izbornik na retku projekta.",
+      "U <strong>Projektima</strong> otvorite izbornik na retku projekta. Samo članovi projekta i administratori organizacije mogu arhivirati projekt ili ga vratiti iz arhive.",
       "Odaberite <strong>Arhiviraj projekt</strong>, zatim potvrdite s <strong>Arhiviraj projekt</strong>."
     ],
     "after": [

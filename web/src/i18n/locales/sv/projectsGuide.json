@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arkivera ett projekt",
     "steps": [
-      "I <strong>Projekt</strong> öppnar du menyn på projektets rad.",
+      "I <strong>Projekt</strong> öppnar du menyn på projektets rad. Endast projektmedlemmar och organisationens administratörer kan arkivera eller återställa projektet.",
       "Välj <strong>Arkivera projekt</strong>, och bekräfta sedan med <strong>Arkivera projekt</strong>."
     ],
     "after": [

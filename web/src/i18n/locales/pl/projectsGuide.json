@@ -152,7 +152,7 @@
   "archive": {
     "title": "Zarchiwizuj projekt",
     "steps": [
-      "W <strong>Projektach</strong> otwórz menu w wierszu projektu.",
+      "W <strong>Projektach</strong> otwórz menu w wierszu projektu. Tylko członkowie projektu i administratorzy organizacji mogą zarchiwizować projekt lub przywrócić go z archiwum.",
       "Wybierz <strong>Archiwizuj projekt</strong>, a potem potwierdź przyciskiem <strong>Archiwizuj projekt</strong>."
     ],
     "after": [

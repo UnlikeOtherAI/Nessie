@@ -152,7 +152,7 @@
   "archive": {
     "title": "Arhivați un proiect",
     "steps": [
-      "În <strong>Proiecte</strong>, deschideți meniul rândului proiectului.",
+      "În <strong>Proiecte</strong>, deschideți meniul rândului proiectului. Numai membrii proiectului și administratorii organizației pot arhiva sau restaura proiectul.",
       "Alegeți <strong>Arhivați proiectul</strong>, apoi confirmați cu <strong>Arhivați proiectul</strong>."
     ],
     "after": [

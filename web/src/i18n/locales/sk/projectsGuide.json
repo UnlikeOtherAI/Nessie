@@ -152,7 +152,7 @@
   "archive": {
     "title": "Archivujte projekt",
     "steps": [
-      "V <strong>Projektoch</strong> otvorte ponuku v riadku projektu.",
+      "V <strong>Projektoch</strong> otvorte ponuku v riadku projektu. Projekt môžu archivovať alebo obnoviť iba členovia projektu a správcovia organizácie.",
       "Vyberte <strong>Archivovať projekt</strong> a potom potvrďte <strong>Archivovať projekt</strong>."
     ],
     "after": [
