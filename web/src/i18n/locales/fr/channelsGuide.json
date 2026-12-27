@@ -166,7 +166,7 @@
       "Choisissez <strong>Réponses des agents</strong>.",
       "Activez <strong>Utiliser Jev dans ce canal</strong>. Jev aide les agents à choisir quand répondre, accuser réception d’un message ou effectuer un suivi.",
       "Écrivez l’essentiel dans <strong>Consignes du canal</strong>.",
-      "Réglez la <strong>Confiance minimale (%)</strong>. En dessous, Nessie ne prend aucune mesure automatique, bien qu’un agent que vous interpellez puisse toujours répondre."
+      "Réglez la <strong>Confiance minimale (%)</strong>. En dessous, Nessie ne prend aucune mesure automatique, bien qu’un agent que vous interpellez puisse toujours répondre. Sur le web, si un champ est invalide, Nessie conserve les paramètres enregistrés jusqu’à ce que vous le corrigiez."
     ],
     "items": [
       "<strong>Accusés de réception.</strong> Choisissez une <strong>Réaction</strong> et décrivez <strong>Quand l’utiliser</strong>. <strong>Ajouter une réaction</strong> en ajoute une autre, jusqu’à 16.",

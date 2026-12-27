@@ -166,7 +166,7 @@
       "Alegeți <strong>Cum răspund agenții</strong>.",
       "Activați <strong>Folosiți Jev pentru acest canal</strong>. Jev ajută agenții să aleagă când să răspundă, când să confirme un mesaj sau când să facă lucru de urmărire.",
       "Scrieți ce contează în <strong>Îndrumarea canalului</strong>.",
-      "Setați <strong>Încredere minimă (%)</strong>. Sub această valoare, Nessie nu ia nicio acțiune automată, deși un agent căruia i s-a adresat poate răspunde în continuare."
+      "Setați <strong>Încredere minimă (%)</strong>. Sub această valoare, Nessie nu ia nicio acțiune automată, deși un agent căruia i s-a adresat poate răspunde în continuare. În versiunea web, dacă un câmp conține o valoare nevalidă, Nessie păstrează setările salvate până când o corectați."
     ],
     "items": [
       "<strong>Confirmări.</strong> Alegeți o <strong>Reacție</strong> și descrieți <strong>Când s-o folosiți</strong>. <strong>Adăugați reacție</strong> adaugă alta, până la 16.",

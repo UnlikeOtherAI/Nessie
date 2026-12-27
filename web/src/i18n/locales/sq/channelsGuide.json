@@ -166,7 +166,7 @@
       "Zgjidh <strong>Si u përgjigjen agjentët</strong>.",
       "Ndiz <strong>Përdor Jev për këtë kanal</strong>. Jev i ndihmon agjentët të zgjedhin kur t'i përgjigjen, të konfirmojnë një mesazh ose të bëjnë punë ndjekëse.",
       "Shkruaj atë që ka rëndësi te <strong>Udhëzimet e kanalit</strong>.",
-      "Vendos <strong>Besueshmërinë minimale (%)</strong>. Nën të, Nessie nuk bën asnjë veprim automatik, megjithëse një agjent që e adreson mund të përgjigjet prapë."
+      "Vendos <strong>Besueshmërinë minimale (%)</strong>. Nën të, Nessie nuk bën asnjë veprim automatik, megjithëse një agjent që e adreson mund të përgjigjet prapë. Në ueb, nëse një fushë ka vlerë të pavlefshme, Nessie i mban cilësimet e ruajtura derisa ta korrigjoni vlerën."
     ],
     "items": [
       "<strong>Konfirmimet.</strong> Zgjidh një <strong>Reagim</strong> dhe përshkruaj <strong>Kur ta përdorësh</strong>. <strong>Shto reagim</strong> shton një tjetër, deri në 16.",

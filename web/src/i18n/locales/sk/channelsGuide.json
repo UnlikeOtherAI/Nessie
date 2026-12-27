@@ -166,7 +166,7 @@
       "Vyberte <strong>Ako agenti reagujú</strong>.",
       "Zapnite <strong>Použiť Jev pre tento kanál</strong>. Jev pomáha agentom vybrať, kedy odpovedať, potvrdiť správu alebo vykonať nadväzujúcu prácu.",
       "Do <strong>Pokynov pre kanál</strong> napíšte, na čom záleží.",
-      "Nastavte <strong>Minimálna istota (%)</strong>. Pod touto hodnotou Nessie nekoná automaticky, hoci agent, ktorému ste napísali, môže aj tak odpovedať."
+      "Nastavte <strong>Minimálna istota (%)</strong>. Pod touto hodnotou Nessie nekoná automaticky, hoci agent, ktorému ste napísali, môže aj tak odpovedať. Ak na webe zadáte neplatnú hodnotu, Nessie ponechá uložené nastavenia, kým hodnotu neopravíte."
     ],
     "items": [
       "<strong>Potvrdenia.</strong> Vyberte <strong>Reakciu</strong> a opíšte, <strong>Kedy ju použiť</strong>. <strong>Pridať reakciu</strong> pridá ďalšiu, najviac šestnásť.",

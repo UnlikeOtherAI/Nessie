@@ -166,7 +166,7 @@
       "Pilih <strong>Cara agen merespons</strong>.",
       "Nyalakan <strong>Gunakan Jev untuk kanal ini</strong>. Jev membantu agen memilih kapan membalas, mengonfirmasi pesan, atau mengerjakan tindak lanjut.",
       "Tulis yang penting di <strong>Panduan kanal</strong>.",
-      "Atur <strong>Keyakinan minimum (%)</strong>. Di bawah angka itu, Nessie tidak mengambil tindakan otomatis, meski agen yang Anda tuju tetap dapat membalas."
+      "Atur <strong>Keyakinan minimum (%)</strong>. Di bawah angka itu, Nessie tidak mengambil tindakan otomatis, meski agen yang Anda tuju tetap dapat membalas. Di web, jika ada isian yang tidak valid, Nessie mempertahankan pengaturan yang tersimpan hingga Anda memperbaikinya."
     ],
     "items": [
       "<strong>Konfirmasi.</strong> Pilih <strong>Reaksi</strong> dan jelaskan <strong>Kapan digunakan</strong>. <strong>Tambah reaksi</strong> menambahkan yang lain, hingga 16.",

@@ -166,7 +166,7 @@
       "Izvēlieties <strong>Kā aģenti reaģē</strong>.",
       "Ieslēdziet <strong>Izmantot Jev šim kanālam</strong>. Jev palīdz aģentiem izvēlēties, kad atbildēt, apstiprināt ziņojumu vai veikt turpmāku darbu.",
       "Uzrakstiet svarīgāko sadaļā <strong>Kanāla norādījumi</strong>.",
-      "Iestatiet <strong>Minimālā ticamība (%)</strong>. Zem šā līmeņa Nessie neveic automātiskas darbības, lai gan aģents, kuru uzrunājat, joprojām var atbildēt."
+      "Iestatiet <strong>Minimālā ticamība (%)</strong>. Zem šā līmeņa Nessie neveic automātiskas darbības, lai gan aģents, kuru uzrunājat, joprojām var atbildēt. Ja tīmekļa versijā lauka vērtība nav derīga, Nessie saglabā iepriekšējos iestatījumus, līdz to izlabojat."
     ],
     "items": [
       "<strong>Apstiprinājumi.</strong> Izvēlieties <strong>Reakcija</strong> un aprakstiet <strong>Kad to lietot</strong>. <strong>Pievienot reakciju</strong> pievieno vēl vienu, līdz 16.",

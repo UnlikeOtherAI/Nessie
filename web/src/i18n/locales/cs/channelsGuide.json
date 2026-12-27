@@ -166,7 +166,7 @@
       "Zvolte <strong>Odpovědi agentů</strong>.",
       "Zapněte <strong>Použít Jev v tomto kanálu</strong>. Jev pomáhá agentům vybrat, kdy odpovědět, potvrdit zprávu nebo provést další práci.",
       "Do pole <strong>Pokyny kanálu</strong> napište, na čem záleží.",
-      "Nastavte <strong>Minimální jistota (%)</strong>. Pod touto hodnotou Nessie nepodnikne žádnou automatickou akci, i když agent, kterému napíšete, může stále odpovědět."
+      "Nastavte <strong>Minimální jistota (%)</strong>. Pod touto hodnotou Nessie nepodnikne žádnou automatickou akci, i když agent, kterému napíšete, může stále odpovědět. Pokud na webu zadáte neplatnou hodnotu, Nessie ponechá uložená nastavení, dokud hodnotu neopravíte."
     ],
     "items": [
       "<strong>Potvrzení.</strong> Zvolte <strong>Reakce</strong> a popište <strong>Kdy ji použít</strong>. <strong>Přidat reakci</strong> přidá další, až do šestnácti.",

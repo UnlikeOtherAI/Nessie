@@ -166,7 +166,7 @@
       "Tria <strong>Com responen els agents</strong>.",
       "Activa <strong>Fes servir Jev en aquest canal</strong>. Jev ajuda els agents a triar quan responen, a confirmar un missatge o a fer feina de seguiment.",
       "Escriu allò que importa a <strong>Orientació del canal</strong>.",
-      "Defineix la <strong>Confiança mínima (%)</strong>. Per sota d’aquest valor, Nessie no fa cap acció automàtica, tot i que un agent a qui t’adreces encara pot respondre."
+      "Defineix la <strong>Confiança mínima (%)</strong>. Per sota d’aquest valor, Nessie no fa cap acció automàtica, tot i que un agent a qui t’adreces encara pot respondre. Al web, si un camp no és vàlid, Nessie manté la configuració desada fins que el corregeixis."
     ],
     "items": [
       "<strong>Confirmacions.</strong> Tria una <strong>Reacció</strong> i descriu <strong>Quan fer-la servir</strong>. <strong>Afegeix una reacció</strong> n’afegeix una altra, fins a 16.",

@@ -166,7 +166,7 @@
       "Válassza a <strong>Hogyan válaszolnak az ügynökök</strong> lehetőséget.",
       "Kapcsolja be a <strong>Jev használata ehhez a csatornához</strong> beállítást. A Jev segít az ügynököknek eldönteni, mikor válaszoljanak, nyugtázzanak egy üzenetet vagy végezzenek utánkövetési munkát.",
       "A <strong>Csatornaútmutató</strong> mezőbe írja le, ami fontos.",
-      "Állítsa be a <strong>Minimális megbízhatóság (%)</strong> értéket. Ez alatt a Nessie nem tesz automatikus lépést, bár a megcímzett ügynök továbbra is válaszolhat."
+      "Állítsa be a <strong>Minimális megbízhatóság (%)</strong> értéket. Ez alatt a Nessie nem tesz automatikus lépést, bár a megcímzett ügynök továbbra is válaszolhat. A webes felületen érvénytelen mezőérték esetén a Nessie a javításig megtartja a mentett beállításokat."
     ],
     "items": [
       "<strong>Nyugtázások.</strong> Válasszon egy <strong>Reakciót</strong>, és írja le, <strong>Mikor használja</strong>. Az <strong>Reakció hozzáadása</strong> gombbal legfeljebb 16 reakciót adhat meg.",
