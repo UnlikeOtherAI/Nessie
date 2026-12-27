@@ -107,7 +107,7 @@
       "steps": [
         "Obre el document i prem <strong>Edita</strong>. Els lectors de pantalla identifiquen el text desat com un document i, en editar-lo, com un camp de text.",
         "Escriu. En un document que ja existeix, els canvis es desen mentre escrius. Abans d’acabar l’edició, escriu un títol d’entre 1 i 240 caràcters. El comentari de la versió pot tenir fins a 1.000 caràcters.",
-        "Prem <strong>Publica</strong> quan estigui a punt perquè ho vegin els altres, o deixa'l com a esborrany. Prem <strong>Fet</strong> per deixar d'editar."
+        "Prem <strong>Publica</strong> quan estigui a punt perquè ho vegin els altres, o deixa'l com a esborrany. Prem <strong>Fet</strong> per deixar d'editar. Si falla el desament final, l’editor continua obert perquè ho puguis tornar a provar."
       ],
       "items": [
         "Pots publicar documents normals des de l'apartat Documents d'un agent del qual ets propietari, d'acord amb les normes d'aprovació de la teva organització. A la conversa, obre la targeta d'aprovació per veure si s'ha publicat la versió revisada. Si el document ha canviat o si el teu accés s'ha acabat, la targeta explica per què s'ha aturat la publicació. Revisa el document i el teu accés abans de demanar una nova revisió.",

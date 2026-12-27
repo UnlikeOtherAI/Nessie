@@ -107,7 +107,7 @@
       "steps": [
         "Otvorte dokument a stlačte <strong>Upraviť</strong>. Čítačky obrazovky rozpoznajú uložený text ako dokument a editor ako textové pole.",
         "Píšte. V existujúcom dokumente sa vaše zmeny ukladajú počas písania. Pred dokončením úprav zadajte názov s dĺžkou 1 až 240 znakov. Komentár k verzii môže mať až 1 000 znakov.",
-        "Stlačte <strong>Zverejniť</strong>, keď je pripravený pre ostatných, alebo ho nechajte ako koncept. Stlačte <strong>Hotovo</strong>, aby ste prestali upravovať."
+        "Stlačte <strong>Zverejniť</strong>, keď je pripravený pre ostatných, alebo ho nechajte ako koncept. Stlačte <strong>Hotovo</strong>, aby ste prestali upravovať. Ak sa dokument na záver nepodarí uložiť, editor zostane otvorený a môžete to skúsiť znova."
       ],
       "items": [
         "Bežné dokumenty v časti Dokumenty agenta, ktorého vlastníte, môžete publikovať podľa pravidiel schvaľovania vašej organizácie. V konverzácii otvorte kartu schválenia a zistite, či bola posúdená verzia publikovaná. Ak sa dokument zmenil alebo váš prístup skončil, karta vysvetlí, prečo sa publikovanie zastavilo. Pred žiadosťou o nové posúdenie skontrolujte dokument a svoj prístup.",

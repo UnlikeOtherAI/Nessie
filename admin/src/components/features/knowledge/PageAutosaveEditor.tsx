@@ -49,23 +49,26 @@ export const PageAutosaveEditor = ({
   // A refused publication toasts through the app-wide default, as the reader's Publish does.
   const publishPage = usePublishKnowledgePage()
   const [naming, setNaming] = useState(false)
-  const { change, conflict, flush, presence, retry, seal, setBody, state, titleError, values, body } =
-    usePageAutosave({ labelsEditable, page })
+  const {
+    body, change, conflict, finish, flush, isCurrent, presence, reloading, retry, seal, sealing,
+    setBody, state, titleError, values,
+  } = usePageAutosave({ labelsEditable, page })
 
   const publish = () => seal({
     then: (saved) => {
       if (!saved.latestVersion) return
       publishPage.mutate(
         { expectedVersionId: saved.latestVersion.id, pageId: saved.id, revision: saved.revision },
-        { onSuccess: onDone },
+        { onSuccess: () => { if (isCurrent(values)) onDone() } },
       )
     },
   })
   const canPublish = page.kind === 'document' && page.status !== 'published' && !page.publishedReadOnly
   const invalidTitle = Boolean(titleError)
+  const busy = invalidTitle || sealing || reloading || publishPage.isPending
   const actions: PageHeaderAction[] = [
     ...(canPublish ? [{
-      disabled: invalidTitle || publishPage.isPending,
+      disabled: busy,
       id: 'publish-page',
       label: t('publish'),
       onSelect: publish,
@@ -73,10 +76,10 @@ export const PageAutosaveEditor = ({
       priority: 100,
     } satisfies PageHeaderAction] : []),
     {
-      disabled: invalidTitle,
+      disabled: busy,
       id: 'page-editor-done',
       label: t('done'),
-      onSelect: onDone,
+      onSelect: () => finish(onDone),
       primary: !canPublish,
       priority: 90,
     },
@@ -84,7 +87,7 @@ export const PageAutosaveEditor = ({
       compact: true,
       icon: 'ellipsis',
       id: 'page-editor-more',
-      items: [{ disabled: invalidTitle, id: 'name-version', label: t('nameVersion'), onSelect: () => setNaming(true) }],
+      items: [{ disabled: busy, id: 'name-version', label: t('nameVersion'), onSelect: () => setNaming(true) }],
       kind: 'menu',
       label: t('moreDocumentActions'),
       priority: 10,

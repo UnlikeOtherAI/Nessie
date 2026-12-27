@@ -107,7 +107,7 @@
       "steps": [
         "Otevřete dokument a stiskněte <strong>Upravit</strong>. Čtečky obrazovky označují uložený obsah jako dokument a při úpravách jako textové pole.",
         "Pište. V existujícím dokumentu se vaše změny ukládají, jak píšete. Než úpravy dokončíte, zadejte název o délce 1 až 240 znaků. Komentář k verzi může mít až 1 000 znaků.",
-        "Až bude hotový pro ostatní, stiskněte <strong>Zveřejnit</strong>, nebo ho ponechte jako koncept. Úpravy ukončíte tlačítkem <strong>Hotovo</strong>."
+        "Až bude hotový pro ostatní, stiskněte <strong>Zveřejnit</strong>, nebo ho ponechte jako koncept. Úpravy ukončíte tlačítkem <strong>Hotovo</strong>. Pokud se dokument nakonec nepodaří uložit, editor zůstane otevřený a můžete to zkusit znovu."
       ],
       "items": [
         "Běžné dokumenty v části Dokumenty agenta, kterého vlastníte, můžete publikovat podle pravidel schvalování vaší organizace. V konverzaci otevřete kartu schválení a zjistěte, zda byla posouzená verze publikována. Pokud se dokument změnil nebo váš přístup skončil, karta vysvětlí, proč se publikování zastavilo. Před žádostí o nové posouzení zkontrolujte dokument a svůj přístup.",

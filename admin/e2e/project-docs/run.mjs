@@ -176,7 +176,8 @@ try {
     for (const view of statusOnly ? [] : ['columns', 'tree', 'list']) {
       currentView = view
       console.log(`Project Docs journey: ${view}, ${width}px`)
-      await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
+      const seal = view === 'columns' ? 'retry' : view === 'list' ? 'held' : ''
+      await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}&seal=${seal}`)
       assert.equal(await page.evaluate(() => window.__projectDocsFixture.contentAdmitted), true)
       const create = page.getByRole('button', { name: 'New', exact: true }).last()
       if (view === 'columns' || width === 390) await checkEmptyFolder(page, width, true)
@@ -290,11 +291,42 @@ try {
       readBack.id, { timeout: 15_000 })
       await page.screenshot({ path: resolve(output, `existing-document-after-edit-${view}-${width}.png`) })
       await click('Done', 'button')
+      const later = 'Added while the previous version was saving.'
+      if (seal) {
+        const editable = page.getByRole('textbox', { name: 'Document body', exact: true })
+        const done = disabled => page.getByRole('button', { name: 'Done', exact: true, disabled })
+        await page.waitForFunction(() => window.__projectDocsFixture.writes.some(write => write.body.version === true))
+        await done(true).waitFor()
+        assert.equal(await editable.isVisible(), true, 'Done waits for the version before leaving')
+        if (seal === 'held') await fill([{ name: 'Document body', value: `${revisedMarkdown}\n\n${later}` }])
+        await page.evaluate(() => window.__projectDocsFixture.releaseSeal())
+        if (seal === 'retry') {
+          const failure = page.getByRole('alert').filter({ hasText: 'Couldn’t save.' })
+          await failure.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+          assert.ok((await editable.innerText()).includes('Edited through the shared page editor.'))
+          assert.equal(await page.evaluate(() => window.__projectDocsFixture.writes
+            .filter(write => write.body.version === true).length), 1)
+          await click('Retry', 'button')
+        } else {
+          await done(false).waitFor()
+          await editable.getByText(later, { exact: true }).waitFor()
+          await click('Done', 'button')
+        }
+      }
       await page.getByRole('heading', { name: titleValue, exact: true }).last().waitFor()
       await page.waitForFunction((pageId) => window.__projectDocsFixture.writes.some(write =>
         write.path === `/api/v1/knowledge/pages/${pageId}` && write.body.version === true), readBack.id, { timeout: 15_000 })
       const editedState = await page.evaluate(() => window.__projectDocsFixture)
       const edits = editedState.writes.filter(write => write.path === `/api/v1/knowledge/pages/${readBack.id}`)
+      const versions = edits.filter(write => write.body.version === true)
+      assert.equal(versions.length, seal ? 2 : 1)
+      assert.equal(versions[0].ifMatch, String(edits.indexOf(versions[0])), 'seal uses the last accepted revision')
+      if (seal === 'retry') assert.deepEqual(versions[1], versions[0], 'Retry sends the refused version unchanged')
+      if (seal === 'held') {
+        assert.equal(versions[0].body.body.includes(later), false)
+        assert.ok(versions[1].body.body.includes(later))
+        assert.equal(versions[1].ifMatch, String(edits.indexOf(versions[1])))
+      }
       assert.ok(edits.length >= 2, 'editing and leaving the editor use the normal autosave and version-seal callbacks')
       assert.ok(edits.some(write => write.body.body?.includes('<pre><code')
         && write.body.body.includes('Edited through the shared page editor.')))
@@ -304,6 +336,7 @@ try {
         'the updated document is present in the normal facade readback')
       await checkReader()
       await reader.getByText('Edited through the shared page editor.', { exact: true }).waitFor()
+      if (seal === 'held') await reader.getByText(later, { exact: true }).waitFor()
       const savedEdit = await inspect()
       await checked(savedEdit, `${view}/${width}/edited-document-detail`)
       await page.screenshot({ path: resolve(output, `edited-document-detail-${view}-${width}.png`) })

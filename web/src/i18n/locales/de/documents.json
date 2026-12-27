@@ -107,7 +107,7 @@
       "steps": [
         "Öffnen Sie das Dokument und drücken Sie <strong>Bearbeiten</strong>. Screenreader erkennen den gespeicherten Text als Dokument und beim Bearbeiten als Textfeld.",
         "Schreiben Sie. In einem vorhandenen Dokument werden Ihre Änderungen beim Tippen gespeichert. Geben Sie vor dem Abschluss der Bearbeitung einen Titel mit 1 bis 240 Zeichen ein. Ein Versionskommentar darf bis zu 1.000 Zeichen enthalten.",
-        "Drücken Sie <strong>Veröffentlichen</strong>, wenn es für andere bereit ist, oder behalten Sie es als Entwurf. Drücken Sie <strong>Fertig</strong>, um das Bearbeiten zu beenden."
+        "Drücken Sie <strong>Veröffentlichen</strong>, wenn es für andere bereit ist, oder behalten Sie es als Entwurf. Drücken Sie <strong>Fertig</strong>, um das Bearbeiten zu beenden. Scheitert das abschließende Speichern, bleibt der Editor geöffnet und Sie können es erneut versuchen."
       ],
       "items": [
         "Du kannst gewöhnliche Dokumente im Bereich Dokumente eines eigenen Agenten veröffentlichen. Dabei gelten die Freigaberegeln deiner Organisation. Öffne im Gespräch die Freigabekarte, um zu sehen, ob die geprüfte Version veröffentlicht wurde. Wenn sich das Dokument geändert hat oder dein Zugriff geendet hat, erklärt die Karte, warum die Veröffentlichung gestoppt wurde. Prüfe das Dokument und deinen Zugriff, bevor du eine neue Prüfung anforderst.",

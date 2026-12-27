@@ -16,7 +16,9 @@ newer words, a different destination or a replacement editor. Ordinary owning
 success still clears its draft and closes. Errors remain beside the title.
 That is the submitting editor — a new page, and Platform Skills. An existing
 Documents page autosaves instead (`PageAutosaveEditor`), so it keeps no local
-draft and has no Save version to own.
+draft and has no Save version to own. Done waits for the final write when
+something has changed. An ordinary failure keeps the editor and Retry in
+place. Only the same, unchanged editor can close on acknowledgement.
 
 Native creation persists a UUID and the exact original input in the scoped
 draft, verifies local durability before sending and resolves unknown outcomes
@@ -61,6 +63,11 @@ explicit dummy database; this is not PostgreSQL authority proof.
   every save, a late acknowledgment that never draws back newer words, a stale
   save that reloads the page with "Updated by someone else just now", and
   "Name this version…" and Done each sending `version: true`.
+- The Project Docs browser journey covers the final write at both widths.
+  Columns holds and refuses the first seal, then checks Retry against the
+  same body and If-Match. List accepts a held write after a second edit,
+  checks that editing continues and reads back both edits after Done. Tree
+  exercises immediate success. All three use the same page editor.
 - Existing real Platform Skills router journey with
   `PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY=1` checks its separate delayed-create,
   delayed-edit, cancel/reopen, exact known-page revision and replacement draft.

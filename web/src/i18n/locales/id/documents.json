@@ -107,7 +107,7 @@
       "steps": [
         "Buka dokumen dan tekan <strong>Sunting</strong>. Pembaca layar mengenali teks yang disimpan sebagai dokumen dan editor sebagai kotak teks.",
         "Tulis. Pada dokumen yang sudah ada, perubahan Anda disimpan saat Anda mengetik. Sebelum selesai mengedit, masukkan judul sepanjang 1 hingga 240 karakter. Komentar versi dapat berisi hingga 1.000 karakter.",
-        "Tekan <strong>Terbitkan</strong> saat dokumen siap untuk orang lain, atau simpan sebagai draf. Tekan <strong>Selesai</strong> untuk berhenti menyunting."
+        "Tekan <strong>Terbitkan</strong> saat dokumen siap untuk orang lain, atau simpan sebagai draf. Tekan <strong>Selesai</strong> untuk berhenti menyunting. Jika penyimpanan terakhir gagal, editor tetap terbuka agar Anda dapat mencoba lagi."
       ],
       "items": [
         "Anda dapat menerbitkan dokumen biasa dari bagian Dokumen milik agen Anda, sesuai aturan persetujuan organisasi. Dalam percakapan, buka kartu persetujuan untuk melihat apakah versi yang ditinjau sudah diterbitkan. Jika dokumen berubah atau akses Anda berakhir, kartu menjelaskan mengapa penerbitan dihentikan. Periksa dokumen dan akses Anda sebelum meminta tinjauan baru.",

@@ -107,7 +107,7 @@
       "steps": [
         "Otvorite dokument i pritisnite <strong>Izmeni</strong>. Čitači ekrana prepoznaju sačuvani tekst kao dokument, a uređivač kao polje za tekst.",
         "Pišite. U dokumentu koji već postoji, vaše izmene se čuvaju dok kucate. Pre završetka uređivanja unesite naslov od 1 do 240 znakova. Komentar verzije može imati do 1.000 znakova.",
-        "Pritisnite <strong>Objavi</strong> kada je spreman za druge, ili ga ostavite kao nacrt. Pritisnite <strong>Gotovo</strong> da prestanete da menjate."
+        "Pritisnite <strong>Objavi</strong> kada je spreman za druge, ili ga ostavite kao nacrt. Pritisnite <strong>Gotovo</strong> da prestanete da menjate. Ako poslednje čuvanje ne uspe, uređivač ostaje otvoren pa možete pokušati ponovo."
       ],
       "items": [
         "Redovne dokumente možete objaviti iz oblasti Dokumenti agenta čiji ste vlasnik, u skladu sa pravilima odobravanja vaše organizacije. U razgovoru otvorite karticu odobrenja da vidite da li je pregledana verzija objavljena. Ako se dokument promenio ili vam je pristup prestao, kartica objašnjava zašto je objavljivanje stalo. Pre traženja novog pregleda proverite dokument i svoj pristup.",

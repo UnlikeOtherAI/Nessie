@@ -107,7 +107,7 @@
       "steps": [
         "Open het document en druk op <strong>Bewerken</strong>. Schermlezers herkennen de opgeslagen tekst als document en de editor als tekstvak.",
         "Schrijf. In een bestaand document worden je wijzigingen opgeslagen terwijl je typt. Voer een titel van 1 tot 240 tekens in voordat je klaar bent met bewerken. Een versieopmerking mag maximaal 1.000 tekens bevatten.",
-        "Druk op <strong>Publiceren</strong> als het klaar is voor anderen, of bewaar het als concept. Druk op <strong>Klaar</strong> om te stoppen met bewerken."
+        "Druk op <strong>Publiceren</strong> als het klaar is voor anderen, of bewaar het als concept. Druk op <strong>Klaar</strong> om te stoppen met bewerken. Als het opslaan aan het einde mislukt, blijft de editor open zodat je het opnieuw kunt proberen."
       ],
       "items": [
         "Je kunt gewone documenten publiceren vanuit Documenten van een agent die je bezit. De goedkeuringsregels van je organisatie zijn van toepassing. Open in het gesprek de goedkeuringskaart om te zien of de beoordeelde versie is gepubliceerd. Als het document is veranderd of je toegang is beëindigd, legt de kaart uit waarom het publiceren is gestopt. Controleer het document en je toegang voordat je om een nieuwe beoordeling vraagt.",

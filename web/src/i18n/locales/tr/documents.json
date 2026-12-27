@@ -107,7 +107,7 @@
       "steps": [
         "Belgeyi açın ve <strong>Düzenle</strong>’ye basın. Ekran okuyucular kaydedilen metni belge, düzenleyiciyi ise metin kutusu olarak tanır.",
         "Yazın. Var olan bir belgede, değişiklikleriniz yazdıkça kaydedilir. Düzenlemeyi bitirmeden önce 1 ile 240 karakter arasında bir başlık girin. Sürüm yorumu en fazla 1.000 karakter olabilir.",
-        "Başkaları için hazır olduğunda <strong>Yayınla</strong>’ya basın ya da bir taslak olarak tutun. Düzenlemeyi bırakmak için <strong>Bitti</strong>’ye basın."
+        "Başkaları için hazır olduğunda <strong>Yayınla</strong>’ya basın ya da bir taslak olarak tutun. Düzenlemeyi bırakmak için <strong>Bitti</strong>’ye basın. Son kaydetme işlemi başarısız olursa tekrar deneyebilmeniz için düzenleyici açık kalır."
       ],
       "items": [
         "Sahibi olduğunuz bir ajanın Belgeler bölümündeki normal belgeleri, kuruluşunuzun onay kurallarına göre yayımlayabilirsiniz. Sohbette, incelenen sürümün yayımlanıp yayımlanmadığını görmek için onay kartını açın. Belge değiştiyse ya da erişiminiz sona erdiyse kart, yayımlamanın neden durdurulduğunu açıklar. Yeni bir inceleme istemeden önce belgeyi ve erişiminizi kontrol edin.",

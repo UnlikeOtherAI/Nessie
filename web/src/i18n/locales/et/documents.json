@@ -107,7 +107,7 @@
       "steps": [
         "Ava dokument ja vajuta <strong>Muuda</strong>. Ekraanilugeja tuvastab salvestatud teksti dokumendina ja redaktori tekstiväljana.",
         "Kirjuta. Olemasolevas dokumendis salvestuvad sinu muudatused kirjutamise ajal. Enne muutmise lõpetamist sisesta 1–240 märgi pikkune pealkiri. Versiooni kommentaar võib olla kuni 1000 märki pikk.",
-        "Vajuta <strong>Avalda</strong>, kui see on valmis teistele, või hoia see mustandina. Vajuta <strong>Valmis</strong>, et lõpetada muutmine."
+        "Vajuta <strong>Avalda</strong>, kui see on valmis teistele, või hoia see mustandina. Vajuta <strong>Valmis</strong>, et lõpetada muutmine. Kui viimane salvestamine nurjub, jääb redaktor avatuks ja saad uuesti proovida."
       ],
       "items": [
         "Sulle kuuluva agendi jaotises Dokumendid saad avaldada tavalisi dokumente oma organisatsiooni kinnitamisreeglite järgi. Vestluses ava kinnitamiskaart, et näha, kas läbivaadatud versioon avaldati. Kui dokument on muutunud või su juurdepääs on lõppenud, selgitab kaart, miks avaldamine peatati. Enne uue ülevaatuse küsimist kontrolli dokumenti ja oma juurdepääsu.",

@@ -107,7 +107,7 @@
       "steps": [
         "Deschideți documentul și apăsați <strong>Editați</strong>. Cititoarele de ecran identifică textul salvat ca document și editorul ca o casetă de text.",
         "Scrieți. Într-un document care există deja, modificările se salvează pe măsură ce scrieți. Înainte de a termina editarea, introduceți un titlu de 1 până la 240 de caractere. Comentariul versiunii poate conține până la 1.000 de caractere.",
-        "Apăsați <strong>Publică</strong> când este gata pentru ceilalți sau păstrați-l ca ciornă. Apăsați <strong>Gata</strong> ca să opriți editarea."
+        "Apăsați <strong>Publică</strong> când este gata pentru ceilalți sau păstrați-l ca ciornă. Apăsați <strong>Gata</strong> ca să opriți editarea. Dacă salvarea finală eșuează, editorul rămâne deschis și puteți încerca din nou."
       ],
       "items": [
         "Poți publica documente obișnuite din secțiunea Documente a unui agent pe care îl deții, conform regulilor de aprobare ale organizației tale. În conversație, deschide cardul de aprobare ca să vezi dacă versiunea revizuită a fost publicată. Dacă documentul s-a modificat sau accesul tău s-a încheiat, cardul explică de ce s-a oprit publicarea. Verifică documentul și accesul tău înainte să ceri o nouă revizuire.",

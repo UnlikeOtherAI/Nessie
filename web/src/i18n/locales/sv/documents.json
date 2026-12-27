@@ -107,7 +107,7 @@
       "steps": [
         "Öppna dokumentet och tryck på <strong>Redigera</strong>. Skärmläsare känner igen den sparade texten som ett dokument och redigeraren som ett textfält.",
         "Skriv. I ett dokument som redan finns sparas dina ändringar medan du skriver. Ange en titel på 1 till 240 tecken innan du avslutar redigeringen. En versionskommentar får innehålla högst 1 000 tecken.",
-        "Tryck på <strong>Publicera</strong> när det är klart för andra, eller behåll det som utkast. Tryck på <strong>Klar</strong> för att sluta redigera."
+        "Tryck på <strong>Publicera</strong> när det är klart för andra, eller behåll det som utkast. Tryck på <strong>Klar</strong> för att sluta redigera. Om den sista sparningen misslyckas förblir redigeraren öppen så att du kan försöka igen."
       ],
       "items": [
         "Du kan publicera vanliga dokument från Dokument för en agent som du äger, enligt organisationens godkännanderegler. I konversationen öppnar du godkännandekortet för att se om den granskade versionen publicerades. Om dokumentet har ändrats eller din åtkomst har upphört, förklarar kortet varför publiceringen stoppades. Kontrollera dokumentet och din åtkomst innan du begär en ny granskning.",
