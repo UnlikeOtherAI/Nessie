@@ -45,7 +45,11 @@ resolved approvals, batch-specific field values and recipient settlement refresh
 In the draft with `state=save-conflict`, change Purpose to Marketing. The first
 save conflicts with a colleague's new message. Check that the message appears
 and Purpose returns to Service. Retry must keep the message, show Marketing and
-enable Review. The services journey checks inserted fields and draft reload.
+enable Review. With `OUTREACH_FLOW=choices`, `state=retry-options` refuses the
+first channel, list and template reads. Check the linked list, name and message
+after each retry. Changing from SMS to email with `hold-email-templates` must
+hide the SMS templates. Review waits for a saved draft's list and template.
+The services journey checks inserted fields and draft reload.
 Both journeys start a fresh Vite process with the existing source-fixture
 aliases enabled, so dependency builds cannot reload the page by rewriting `dist`.
 

@@ -30,7 +30,7 @@
     "steps": [
       "Gå til <strong>Clients</strong> › <strong>Outreach</strong>, og tryk på <strong>Ny batch</strong>.",
       "Giv den et <strong>Navn</strong>. Kun dit team ser det.",
-      "Under <strong>Send fra</strong> vælger du kanalen, og under <strong>Til</strong> kontaktlisten.",
+      "Under <strong>Send fra</strong> vælger du kanalen, og under <strong>Til</strong> kontaktlisten. Hvis kanaler, lister eller skabeloner ikke indlæses, kan du prøve igen i formularen. Det, du har indtastet, bliver stående.",
       "Vælg <strong>Formål</strong>. <strong>Markedsføring</strong> når kun personer, hvis samtykke til markedsføring er bekræftet. <strong>Service</strong> er til noget, folk skal vide, fx en lukning, og når aldrig nogen, der svarede STOP.",
       "Vælg en skabelon, eller vælg <strong>Skriv min egen besked</strong>. En mail kræver også et <strong>Emne</strong>. Tilføj et felt som fornavn for at tilpasse beskeden. En person, der mangler et obligatorisk felt, udelades.",
       "Tryk på <strong>Opret kladde</strong>. Batch-siden åbner og gemmer hver ændring, du laver.",

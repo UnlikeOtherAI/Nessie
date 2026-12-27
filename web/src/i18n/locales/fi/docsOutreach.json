@@ -30,7 +30,7 @@
     "steps": [
       "Mene kohtaan <strong>Clients</strong> › <strong>Tavoittelu</strong> ja paina <strong>Uusi erä</strong>.",
       "Anna sille <strong>Nimi</strong>. Vain tiimisi näkee sen.",
-      "Kohdassa <strong>Lähetä kanavalta</strong> valitse kanava ja kohdassa <strong>Vastaanottajat</strong> kontaktilista.",
+      "Kohdassa <strong>Lähetä kanavalta</strong> valitse kanava ja kohdassa <strong>Vastaanottajat</strong> kontaktilista. Jos kanavat, luettelot tai mallipohjat eivät lataudu, yritä uudelleen lomakkeessa. Syöttämäsi tiedot säilyvät.",
       "Valitse <strong>Tarkoitus</strong>. <strong>Markkinointi</strong> tavoittaa vain ihmiset, joilta markkinointisuostumus on vahvistettu. <strong>Palvelu</strong> on tarkoitettu tiedoksi, kuten sulkemisilmoitus, eikä koskaan tavoita ketään, joka vastasi STOP.",
       "Valitse malli tai valitse <strong>Kirjoita oma viestini</strong>. Sähköposti vaatii myös <strong>aiheen</strong>. Mukauta viestiä lisäämällä kenttä, kuten etunimi. Henkilö, joka puuttuu pakollisesta kentästä, jätetään pois.",
       "Paina <strong>Luo luonnos</strong>. Erän sivu avautuu ja tallentaa jokaisen muutoksen heti.",

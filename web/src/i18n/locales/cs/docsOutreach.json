@@ -30,7 +30,7 @@
     "steps": [
       "Přejděte na <strong>Klienti</strong> › <strong>Oslovování</strong> a stiskněte <strong>Nová dávka</strong>.",
       "Dejte jí <strong>Název</strong>. Vidí ho jen váš tým.",
-      "V části <strong>Odeslat z</strong> zvolte kanál a v části <strong>Komu</strong> seznam kontaktů.",
+      "V části <strong>Odeslat z</strong> zvolte kanál a v části <strong>Komu</strong> seznam kontaktů. Pokud se kanály, seznamy nebo šablony nenačtou, zkuste je ve formuláři načíst znovu. Zadané údaje zůstanou zachované.",
       "Zvolte <strong>Účel</strong>. <strong>Marketing</strong> osloví jen lidi, jejichž marketingový souhlas je potvrzen. <strong>Služba</strong> slouží k tomu, co lidé potřebují vědět, například k zavření provozu, a nikdy nedojde někomu, kdo odpověděl STOP.",
       "Vyberte šablonu nebo zvolte <strong>Napsat vlastní zprávu</strong>. E-mail potřebuje také <strong>Předmět</strong>. Přidejte pole, například křestní jméno, a zprávu personalizujte. Osoba s chybějícím povinným polem se vynechá.",
       "Stiskněte <strong>Vytvořit koncept</strong>. Otevře se stránka dávky a každou změnu ukládá, jakmile ji uděláte.",

@@ -30,7 +30,7 @@
     "steps": [
       "Pojdite na <strong>Clients</strong> › <strong>Obveščanje</strong> in pritisnite <strong>Nova serija</strong>.",
       "Dajte ji <strong>Ime</strong>. Vidi ga samo vaša ekipa.",
-      "Pod <strong>Pošlji iz</strong> izberite kanal, pod <strong>Komu</strong> pa seznam stikov.",
+      "Pod <strong>Pošlji iz</strong> izberite kanal, pod <strong>Komu</strong> pa seznam stikov. Če se kanali, seznami ali predloge ne naložijo, poskusite znova v obrazcu. Vneseni podatki se ohranijo.",
       "Izberite <strong>Namen</strong>. <strong>Trženje</strong> doseže samo osebe, katerih soglasje za trženje je potrjeno. <strong>Storitev</strong> je za nekaj, kar morajo ljudje vedeti, na primer zaprtje, in nikoli ne doseže nikogar, ki je odgovoril STOP.",
       "Izberite predlogo ali <strong>Napiši moje sporočilo</strong>. E-pošta potrebuje tudi <strong>Zadevo</strong>. Dodajte polje, na primer ime, da sporočilo prilagodite. Oseba, ki ji manjka zahtevano polje, je izpuščena.",
       "Pritisnite <strong>Ustvari osnutek</strong>. Stran serije se odpre in shranjuje vsako spremembo, ko jo naredite.",

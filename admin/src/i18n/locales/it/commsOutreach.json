@@ -150,7 +150,7 @@
       }
     },
     "what": {
-      "body": "Outreach invia un breve messaggio a molte persone su un canale Clienti, SMS o email. Prima che parta qualcosa vedi esattamente cosa dirà ogni lingua e quanto costerà.",
+      "body": "Outreach invia un breve messaggio a molte persone su un canale Clienti, SMS o email. Prima che parta qualcosa vedi esattamente cosa dirà ogni lingua e quanto costerà. Se i canali, gli elenchi di contatti o i modelli non si caricano, riprova nel modulo. I dati inseriti rimangono al loro posto.",
       "title": "Che cos’è"
     },
     "who": {
@@ -181,6 +181,7 @@
     "subject": "Oggetto",
     "template": "Modello",
     "templateHelp": "Usa uno dei modelli del team, oppure scrivi qui il messaggio.",
+    "unavailable": "Modello non disponibile",
     "templateRequired": "Scegli un modello.",
     "whatsappHelp": "WhatsApp consente come primo messaggio solo modelli approvati da Meta."
   },
@@ -197,6 +198,9 @@
     "listOption": "{{name}} ({{people}})",
     "name": "Nome",
     "nameHelp": "Solo per il tuo team. I destinatari non lo vedono mai.",
+    "retryChannels": "Ricarica i canali",
+    "retryLists": "Ricarica gli elenchi di contatti",
+    "retryTemplates": "Ricarica i modelli",
     "noChannel": "Non c’è ancora un canale SMS o email su cui puoi inviare.",
     "noChannelLink": "Collegane uno in Canali",
     "title": "Nuovo invio"

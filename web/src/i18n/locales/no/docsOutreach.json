@@ -30,7 +30,7 @@
     "steps": [
       "Gå til <strong>Clients</strong> › <strong>Utsendelser</strong> og trykk på <strong>Ny batch</strong>.",
       "Gi den et <strong>Navn</strong>. Bare teamet ditt ser det.",
-      "Under <strong>Send fra</strong> velger du kanalen, og under <strong>Til</strong> kontaktlisten.",
+      "Under <strong>Send fra</strong> velger du kanalen, og under <strong>Til</strong> kontaktlisten. Hvis kanaler, lister eller maler ikke lastes inn, kan du prøve igjen i skjemaet. Det du har skrevet, blir stående.",
       "Velg <strong>Formål</strong>. <strong>Markedsføring</strong> når bare personer som har bekreftet samtykke til markedsføring. <strong>Tjeneste</strong> er for noe folk må vite, for eksempel en stengning, og når aldri noen som svarte STOP.",
       "Velg en mal, eller velg <strong>Skriv min egen melding</strong>. En e-post trenger også et <strong>Emne</strong>. Legg til et felt, for eksempel fornavn, for å gjøre meldingen personlig. En person som mangler et obligatorisk felt, blir utelatt.",
       "Trykk på <strong>Opprett utkast</strong>. Batch-siden åpnes, og lagrer hver endring etter hvert som du gjør den.",

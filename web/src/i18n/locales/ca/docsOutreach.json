@@ -30,7 +30,7 @@
     "steps": [
       "Ves a <strong>Clients</strong> › <strong>Contacte</strong> i prem <strong>Lot nou</strong>.",
       "Posa-li un <strong>Nom</strong>. Només el veu el teu equip.",
-      "A <strong>Envia des de</strong>, tria el canal, i a <strong>A</strong>, la llista de contactes.",
+      "A <strong>Envia des de</strong>, tria el canal, i a <strong>A</strong>, la llista de contactes. Si no es carreguen els canals, les llistes o les plantilles, torna-ho a provar al formulari. Es mantindran les dades que hi has introduït.",
       "Tria la <strong>Finalitat</strong>. <strong>Màrqueting</strong> només arriba a les persones el consentiment de màrqueting de les quals està confirmat. <strong>Servei</strong> és per a alguna cosa que la gent ha de saber, com un tancament, i mai no arriba a ningú que hagi respost STOP.",
       "Tria una plantilla o selecciona <strong>Escriu el meu propi missatge</strong>. Un correu electrònic també necessita un <strong>Assumpte</strong>. Afegeix un camp com el nom per personalitzar el missatge. Una persona a qui li falti un camp obligatori queda exclosa.",
       "Prem <strong>Crea l'esborrany</strong>. S'obre la pàgina del lot i desa cada canvi a mesura que el fas.",

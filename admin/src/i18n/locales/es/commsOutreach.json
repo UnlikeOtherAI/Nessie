@@ -150,7 +150,7 @@
       }
     },
     "what": {
-      "body": "Outreach envía un mensaje corto a muchas personas por un canal de Clientes, SMS o correo. Antes de que salga nada, ves exactamente qué dirá cada idioma y cuánto costará.",
+      "body": "Outreach envía un mensaje corto a muchas personas por un canal de Clientes, SMS o correo. Antes de que salga nada, ves exactamente qué dirá cada idioma y cuánto costará. Si no se cargan los canales, las listas de contactos o las plantillas, vuelve a intentarlo en el formulario. Se conservarán los datos que hayas introducido.",
       "title": "Qué es"
     },
     "who": {
@@ -181,6 +181,7 @@
     "subject": "Asunto",
     "template": "Plantilla",
     "templateHelp": "Usa una de las plantillas del equipo, o escribe el mensaje aquí.",
+    "unavailable": "Plantilla no disponible",
     "templateRequired": "Elige una plantilla.",
     "whatsappHelp": "WhatsApp solo permite como primer mensaje plantillas aprobadas por Meta."
   },
@@ -197,6 +198,9 @@
     "listOption": "{{name}} ({{people}})",
     "name": "Nombre",
     "nameHelp": "Solo para tu equipo. Los destinatarios nunca lo ven.",
+    "retryChannels": "Volver a cargar los canales",
+    "retryLists": "Volver a cargar las listas de contactos",
+    "retryTemplates": "Volver a cargar las plantillas",
     "noChannel": "Aún no hay ningún canal de SMS o correo por el que puedas enviar.",
     "noChannelLink": "Conecta uno en Canales",
     "title": "Nuevo envío"

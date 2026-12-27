@@ -30,7 +30,7 @@
     "steps": [
       "前往<strong>客户</strong> › <strong>外展</strong>，然后按下<strong>新建批次</strong>。",
       "为其填写<strong>名称</strong>。只有你的团队能看到它。",
-      "在<strong>发送自</strong>下选择渠道，在<strong>发送至</strong>下选择联系人列表。",
+      "在<strong>发送自</strong>下选择渠道，在<strong>发送至</strong>下选择联系人列表。如果渠道、列表或模板加载失败，请在表单中重试。已填写的内容会保留。",
       "选择<strong>用途</strong>。<strong>营销</strong>只会发送给已确认营销同意的人。<strong>服务</strong>用于人们需要知晓的事项，例如停业通知，并且绝不会发送给回复过 STOP 的人。",
       "选择模板，或选择 <strong>Write my own message</strong>。电子邮件还需要 <strong>Subject</strong>。添加姓名等字段来个性化消息。缺少必填字段的人员会被排除。",
       "按下<strong>创建草稿</strong>。批次页面随即打开，并在你每次更改时保存。",

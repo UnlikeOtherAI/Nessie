@@ -6,6 +6,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { walkTemplateAndApproval } from './template-flow.mjs'
 import { walkBatchFields } from './batch-fields-flow.mjs'
+import { walkBatchChoices } from './batch-choices.mjs'
 
 /**
  * Pictures of Clients › Outreach over a mocked API at 1280 and 390 px — the
@@ -120,7 +121,8 @@ try {
       }
     }
 
-    if (flow !== '0' && flow !== 'templates' && flow !== 'fields') {
+    if (flow === 'choices' || flow === 'all') await walkBatchChoices({ draft: DRAFT, open, tab })
+    if (!['0', 'templates', 'fields', 'choices'].includes(flow)) {
       // A colleague changes a different field before our first save. Retry must keep both changes.
       await open(tab, DRAFT, 'state=save-conflict')
       await see(tab, 'Ready to review.')
@@ -212,8 +214,12 @@ try {
       assert.equal(await tab.getByRole('table', { name: 'Recipients', exact: true })
         .getByText('Waiting', { exact: true }).count(), 0, 'settled rows follow the live batch counts')
     }
-    if (flow !== '0' && flow !== 'fields') await walkTemplateAndApproval({ open, press: (name) => press(tab, name), shoot, tab, width })
-    if (flow !== '0') await walkBatchFields({ open, press: (name) => press(tab, name), shoot, tab, width })
+    if (!['0', 'fields', 'choices'].includes(flow)) {
+      await walkTemplateAndApproval({ open, press: (name) => press(tab, name), shoot, tab, width })
+    }
+    if (flow !== '0' && flow !== 'choices') {
+      await walkBatchFields({ open, press: (name) => press(tab, name), shoot, tab, width })
+    }
     assert.deepEqual(errors, [], `page errors at ${width}px`)
     await context.close()
   }
