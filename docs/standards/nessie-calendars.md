@@ -126,6 +126,11 @@ sharing works with all four unchanged.
 - **A ticket brings its project.**
 - **Links never widen access.** A project, ticket or customer is named only to a
   reader who can open it; anybody else is not told there is one.
+- **Customer search** keeps matches from a working CRM directory when the other
+  fails, including a failed scope inside a successful HTTP response. Retry
+  keeps the search text. A new query clears the previous matches immediately.
+  A linked customer's name comes from the CRM detail route for the exact
+  provider, team, object and record.
 - **Removing keeps the plan.** A shift whose crew or vehicle is removed stays. A
   removed place leaves its name and address on the event as text.
 

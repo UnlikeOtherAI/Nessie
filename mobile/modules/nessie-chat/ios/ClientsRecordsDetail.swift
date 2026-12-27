@@ -218,11 +218,9 @@ struct RecordsDetail: View {
     error = ""
     finance = false
     do {
-      let d = try await api.get(scope.base + "/records/" + recordsSegment(recordID) + "?includeDeleted=true")
+      let d = try await api.get(scope.recordPath(recordID) + "?includeDeleted=true")
       try Task.checkCancellation()
-      guard d["record"].id == recordID, d["schema"]["provider"].text == scope.provider,
-        d["schema"]["teamId"].text == scope.team,
-        scope.object.isEmpty || d["schema"]["objectId"].text == scope.object else {
+      guard scope.accepts(d, id: recordID) else {
         throw ChatFailure(message: recordsText("detail.unavailable"))
       }
       detail = d

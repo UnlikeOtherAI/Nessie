@@ -15,6 +15,7 @@ internal data class ClientsRecordScope(val kind: String, val provider: String, v
     val identity get() = segment(provider) + "/" + segment(team)
     val base get() = "$CLIENTS_API/crm-records/$kind/$identity" +
         if (objectId.isEmpty()) "" else "/objects/" + segment(objectId)
+    fun recordPath(id: String) = base + "/records/" + segment(id)
     fun detail(objectId: String, id: String) = "/comms/records/$identity/" + segment(objectId) + "/" + segment(id)
     fun accepts(schema: JSONObject) = schema.text("provider") == provider && schema.text("teamId") == team &&
         segment(schema.text("objectId")).isNotEmpty() && (objectId.isEmpty() || schema.text("objectId") == objectId)
@@ -227,7 +228,7 @@ private fun RecordDirectory(
 
 @Composable
 private fun RecordDetails(session: PageSession, actions: PageActions, scope: ClientsRecordScope, id: String, catalog: JSONObject) {
-    val path = scope.base + "/records/" + segment(id)
+    val path = scope.recordPath(id)
     val read = readPage(session.route.owner to path, actions.version) {
         session.get("$path?includeDeleted=true").also {
             require(it.obj("record").id == id && scope.accepts(it.obj("schema")))

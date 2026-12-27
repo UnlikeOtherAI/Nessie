@@ -4818,6 +4818,59 @@
     }
    }
   },
+  "customer.failed": {
+   "extractionState": "manual",
+   "localizations": {
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Některé výsledky hledání zákazníků se nepodařilo načíst."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einige Ergebnisse der Kundensuche konnten nicht geladen werden."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Some customer results couldn’t be loaded."
+     }
+    },
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Some customer results couldn’t be loaded."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Some customer results couldn’t be loaded."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se han podido cargar algunos resultados de la búsqueda de clientes."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Certains résultats de la recherche de clients n’ont pas pu être chargés."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Impossibile caricare alcuni risultati della ricerca clienti."
+     }
+    }
+   }
+  },
   "customer.find": {
    "extractionState": "manual",
    "localizations": {

@@ -29,11 +29,27 @@ internal data class PlanCustomer(val provider: String, val teamId: String, val o
         .put("objectId", objectId).put("recordId", recordId)
     /** The record as `calendar/linked` asks for it. */
     val key get() = "$provider:${segment(objectId)}:${segment(recordId)}"
-    val address get() = "/comms/records/${segment(provider)}/${segment(teamId)}/${segment(objectId)}/${segment(recordId)}"
+    val scope get() = ClientsRecordScope("objects", provider, teamId, objectId)
+    val address get() = scope.detail(objectId, recordId)
+    val recordPath get() = scope.recordPath(recordId)
 
     companion object {
         fun of(row: JSONObject?): PlanCustomer? = row?.let {
             PlanCustomer(it.text("provider"), it.text("teamId"), it.text("objectId"), it.text("recordId"))
+        }
+    }
+}
+
+internal class PlanCustomerResults {
+    data class Match(val customer: PlanCustomer, val name: String)
+    var failed = false
+    val matches = mutableListOf<Match>()
+
+    fun include(page: JSONObject) {
+        if (page.rows("scopes").any { it.text("status") != "ready" }) failed = true
+        for (row in page.rows("records")) {
+            val id = PlanCustomer(row.text("provider"), row.text("teamId"), row.text("objectId"), row.id)
+            matches.add(Match(id, row.text("displayName")))
         }
     }
 }

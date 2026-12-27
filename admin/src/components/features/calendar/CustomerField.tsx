@@ -11,6 +11,7 @@ import { useApiQuery } from '../../../facades/shared/api-hooks'
 import { withQueryParams } from '../../../lib/url'
 import { Popover } from '../../overlays/Popover'
 import { Input } from '../../shared/FormControls'
+import { QueryState } from '../../shared/QueryState'
 
 /** What a customer is called, read from the CRM that holds them; the calendar keeps only which record it is. */
 export const useCustomerName = (
@@ -38,7 +39,7 @@ export const CustomerLink = ({ reference }: { reference: ClientTaskReference }) 
 const useCustomerSearch = (kind: 'businesses' | 'contacts', query: string, enabled: boolean) => {
   const identity = useCrmIdentity()
   return useApiQuery({
-    enabled, keepPrevious: true, schema: CrmDirectorySchema, staleTime: 30_000,
+    enabled, schema: CrmDirectorySchema, staleTime: 30_000,
     path: withQueryParams(`/api/v1/comms/crm-records/${kind}`, { query, limit: 8 }),
     queryKey: commsCrmKeys.recordDirectoryScope(identity, kind, `calendar:${query}`),
   })
@@ -58,29 +59,41 @@ export const CustomerField = ({ id, value, onChange }: {
     const timer = window.setTimeout(() => setSettled(text.trim()), 250)
     return () => window.clearTimeout(timer)
   }, [text])
-  const asked = open && settled.length >= 2
+  const expanded = open && text.trim().length >= 2
+  const asked = expanded && settled === text.trim()
   const companies = useCustomerSearch('businesses', settled, asked)
   const persons = useCustomerSearch('contacts', settled, asked)
-  const { name } = useCustomerName(value)
+  const { name, missing } = useCustomerName(value)
   if (value) {
     return (
-      <span className="cal-chip">{name ?? t('customer.one')}
+      <span className="cal-chip">{missing ? t('customer.gone') : name ?? t('customer.one')}
         <button aria-label={t('remove')} className="cal-chip-remove" onClick={() => onChange(null)} type="button">
           <X aria-hidden="true" size={12} strokeWidth={2.4} />
         </button>
       </span>
     )
   }
-  const found = asked ? [...companies.data?.records ?? [], ...persons.data?.records ?? []] : []
-  const reading = asked && (companies.isLoading || persons.isLoading)
+  // The CRM can return HTTP 200 with a failed directory scope. Keep matches from the other directory.
+  const reads = asked ? [companies, persons] : []
+  const failed = reads.filter(read => read.isError || read.data?.scopes.some(scope => scope.status !== 'ready'))
+  const found = reads.flatMap(read => read.isError ? [] : read.data?.records ?? [])
+  const reading = !asked || reads.some(read => read.isFetching)
+  const partial = failed.length > 0
   return (
     <div ref={anchor}>
-      <Input aria-controls={list} aria-expanded={asked} autoComplete="off" id={id} onChange={(event) => { setText(event.target.value); setOpen(true) }}
+      <Input aria-controls={list} aria-expanded={expanded} aria-haspopup={partial ? 'dialog' : 'listbox'}
+        autoComplete="off" id={id} onChange={(event) => { setText(event.target.value); setOpen(true) }}
         placeholder={t('customer.find')} role="combobox" value={text} />
-      <Popover anchorRef={anchor} className="cal-picks" id={list} label={t('customer.find')} matchAnchorWidth onClose={() => setOpen(false)} open={asked}
-        role="listbox">
-        {found.length === 0 ? <p className="cal-empty">{t(reading ? 'loading' : 'customer.none')}</p> : found.map((record) => (
-          <button aria-selected={false} className="cal-pick" key={`${record.objectId}:${record.id}`} role="option" type="button"
+      <Popover anchorRef={anchor} className="cal-picks" id={list} label={t('customer.find')} matchAnchorWidth
+        onClose={() => setOpen(false)} open={expanded} role={partial ? 'dialog' : 'listbox'}>
+        {partial ? <QueryState className="p-2" errorLabel={t('customer.failed')} loadingLabel={t('loading')}
+          query={{ isError: true, isLoading: failed.some(read => read.isFetching),
+            refetch: () => failed.forEach(read => void read.refetch()) }}>{() => null}</QueryState>
+          : found.length === 0 ? <p className="cal-empty">{t(reading ? 'loading' : 'customer.none')}</p> : null}
+        {found.map((record) => (
+          <button aria-selected={partial ? undefined : false} className="cal-pick"
+            key={JSON.stringify([record.provider, record.teamId, record.objectId, record.id])}
+            role={partial ? undefined : 'option'} type="button"
             onClick={() => {
               onChange({
                 provider: record.provider, teamId: record.teamId, objectId: record.objectId, recordId: record.id,

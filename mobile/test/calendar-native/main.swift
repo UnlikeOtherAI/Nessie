@@ -18,6 +18,25 @@ func expectEqual<Value: Equatable>(_ left: Value, _ right: Value, _ what: String
 }
 
 do {
+  var search = PlanCustomerResults(query: "Casey")
+  search.include(.object(["scopes": .array([.object(["status": .string("CRM_MAPPING_INVALID")])])]))
+  expect(search.failed && search.matches.isEmpty, "An unavailable CRM is not an empty directory")
+  let customers: [ChatValue] = ["people", "companies"].map { object in
+    .object(["id": .string("abc/one"), "provider": .string("deepcrm"), "teamId": .string("team"),
+             "objectId": .string(object), "displayName": .string("Casey")])
+  }
+  search.include(.object(["records": .array(customers)]))
+  expect(search.failed && search.matches.count == 2, "Other matches remain available alongside retry")
+  let person = search.matches[0].id
+  expect(search.matches[1].id != person, "Matching IDs on different objects are different customers")
+  expectEqual(person.recordPath, "/api/v1/comms/crm-records/objects/deepcrm/team/objects/people/records/abc%2Fone")
+  expectEqual(person.address, "/comms/records/deepcrm/team/people/abc%2Fone")
+  let response = ChatValue.object(["record": customers[0], "schema": customers[0]])
+  expect(person.scope.accepts(response, id: person.record), "The linked record's name is available")
+  expect(!search.matches[1].id.scope.accepts(response, id: person.record), "Never borrow another object's name")
+}
+
+do {
   let first = ChatValue.object(["id": .string("first"), "archivedAt": .null])
   let second = ChatValue.object(["id": .string("second"), "viewerCanWrite": .flag(true)])
   let archived = ChatValue.object(["id": .string("old"), "archivedAt": .string("2026-11-01")])

@@ -317,6 +317,7 @@
     "one": "Cliente",
     "gone": "Un cliente che non c’è più",
     "find": "Trova un cliente",
+    "failed": "Impossibile caricare alcuni risultati della ricerca clienti.",
     "none": "Nessun cliente con questo nome."
   },
   "bookable": {

@@ -182,7 +182,7 @@
       "steps": [
         "在<strong>日历</strong>中点按<strong>设置</strong>，添加你的<strong>班组</strong>、<strong>地点</strong>和<strong>车辆和房间</strong>。每周都会用到的内容值得先设置。其余的可以在排班时直接填写地点、选择人员。",
         "点按<strong>班次</strong>，再点按<strong>新建班次</strong>。填写标题和时间，选择班组或人员，并写明地点。",
-        "添加还需要的其他内容。<strong>出行</strong>用于规划往返。<strong>车辆、房间和设备</strong>可为班次预留一辆货车。<strong>项目、工单或客户</strong>可将班次与工作关联。<strong>重复</strong>会让班次每周重复，或按工作日与休息日的规律重复。",
+        "添加还需要的其他内容。<strong>出行</strong>用于规划往返。<strong>车辆、房间和设备</strong>可为班次预留一辆货车。<strong>项目、工单或客户</strong>可将班次与工作关联。<strong>重复</strong>会让班次每周重复，或按工作日与休息日的规律重复。如果客户搜索结果不完整，请重试或选择已显示的客户。",
         "规划期间点按<strong>存为草稿</strong>。当一周安排妥当后，点按其上方的<strong>发布</strong>，所有人会收到一次通知。",
         "可按<strong>人员</strong>、<strong>班组</strong>、<strong>项目</strong>、<strong>地点</strong>或<strong>车辆或房间</strong>查看同一周。将班次拖到另一天或另一行即可移动。<strong>复制本周</strong>会以同样方式安排之后几周。"
       ],

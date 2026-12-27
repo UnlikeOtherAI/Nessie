@@ -123,20 +123,22 @@ struct PlanCustomerName<Row: View>: View {
   let api: ChatAPI
   let customer: PlanCustomer
   @ViewBuilder let row: (String) -> Row
-  @State private var name: String?
+  @State private var resolved: (customer: PlanCustomer, name: String)?
 
   var body: some View {
+    let name = resolved?.customer == customer ? resolved?.name : nil
     VStack(alignment: .leading, spacing: NessieSpace.s0) { row(name ?? planText("customer.one")) }
       .planTask(api, id: customer) {
-        let path = ["", "api", "v1", "comms", "crm-records", "objects", ClientsLink.segment(customer.provider),
-                    ClientsLink.segment(customer.team), "objects", ClientsLink.segment(customer.object),
-                    ClientsLink.segment(customer.record)].joined(separator: "/")
+        resolved = nil
         do {
-          let said = try await api.get(path)["record"]["displayName"].text
-          name = said.trimmingCharacters(in: .whitespaces).isEmpty ? nil : said
+          let detail = try await api.get(customer.recordPath)
+          guard !Task.isCancelled, api.isActive, customer.scope.accepts(detail, id: customer.record) else { return }
+          let said = detail["record"]["displayName"].text.trimmingCharacters(in: .whitespacesAndNewlines)
+          if !said.isEmpty { resolved = (customer, said) }
         } catch {
+          guard !Task.isCancelled, api.isActive else { return }
           let status = (error as? ChatFailure)?.status ?? 0
-          if [403, 404, 410].contains(status) { name = planText("customer.gone") }
+          if [403, 404, 410].contains(status) { resolved = (customer, planText("customer.gone")) }
         }
       }
   }
@@ -147,27 +149,26 @@ private struct PlanCustomerSearch: View {
   let api: ChatAPI
   let pick: (PlanCustomer) -> Void
   @State private var text = ""
-  @State private var found: [ChatValue]?
-  @State private var failed = false
+  @State private var results: PlanCustomerResults?
+  @State private var attempt = 0
 
   private var query: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   var body: some View {
     NessieSearchField(text: $text, placeholder: planText("customer.find"))
       .nessiePageMargin()
-      .planTask(api, id: query) { await search(query) }
+      .planTask(api, id: [query, String(attempt)]) { await search(query) }
     if query.count < 2 {
       EmptyView()
-    } else if failed {
-      NessieErrorState(planText("error"), layout: .inline)
-    } else if let found {
-      if found.isEmpty { NessieEmptyState(planText("customer.none"), icon: .search) }
+    } else if let results, results.query == query {
+      if results.failed {
+        NessieErrorState(planText("customer.failed"), layout: .inline) { attempt += 1 }
+      } else if results.matches.isEmpty {
+        NessieEmptyState(planText("customer.none"), icon: .search)
+      }
       NessieSection {
-        ForEach(found, id: \.id) { row in
-          NessieListRow(row["displayName"].text, leading: .icon(.contacts)) {
-            pick(PlanCustomer(
-              provider: row["provider"].text, team: row["teamId"].text, object: row["objectId"].text, record: row.id))
-          }
+        ForEach(results.matches) { match in
+          NessieListRow(match.name, leading: .icon(.contacts)) { pick(match.id) }
         }
       }
     } else {
@@ -176,21 +177,21 @@ private struct PlanCustomerSearch: View {
   }
 
   @MainActor private func search(_ query: String) async {
-    found = nil
-    failed = false
+    results = nil
     guard query.count >= 2 else { return }
-    do {
-      try await Task.sleep(for: .milliseconds(250))
-      var rows: [ChatValue] = []
-      for kind in ["businesses", "contacts"] {
-        let path = ClientsLink.api("/api/v1/comms/crm-records/" + kind, ["query": query, "limit": "8"])
-        rows += try await api.get(path)["records"].items
+    do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+    var next = PlanCustomerResults(query: query)
+    for kind in ["businesses", "contacts"] {
+      guard !Task.isCancelled, api.isActive else { return }
+      let path = ClientsLink.api("/api/v1/comms/crm-records/" + kind, ["query": query, "limit": "8"])
+      do {
+        next.include(try await api.get(path, forceNetwork: attempt > 0))
+      } catch {
+        next.failed = true
       }
-      try Task.checkCancellation()
-      found = rows
-    } catch {
-      if !Task.isCancelled { failed = api.isActive }
     }
+    guard !Task.isCancelled, api.isActive else { return }
+    results = next
   }
 }
 
