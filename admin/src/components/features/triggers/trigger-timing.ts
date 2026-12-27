@@ -20,6 +20,11 @@ export const toIsoString = (value: string): string | undefined => {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString()
 }
 
+export const readIntervalMinutes = (value: string): number | undefined => {
+  const minutes = Number(value)
+  return Number.isSafeInteger(minutes) && minutes > 0 ? minutes : undefined
+}
+
 /** Minute-resolution fields are a display, never a request to rewrite the saved clock. */
 export const preserveUneditedTriggerTiming = (
   payload: SubmitPayload, form: TriggerFormState, trigger: AgentTriggerRecord,
@@ -30,7 +35,7 @@ export const preserveUneditedTriggerTiming = (
   if (!patch.config) return patch
   const config = { ...patch.config }
   const prior = trigger.config ?? {}
-  if (trigger.type === 'interval' && Number.parseInt(form.intervalMinutes, 10) === prior.interval_minutes) {
+  if (trigger.type === 'interval' && config.interval_minutes === prior.interval_minutes) {
     delete config.interval_minutes
   }
   if (trigger.type === 'scheduled') {

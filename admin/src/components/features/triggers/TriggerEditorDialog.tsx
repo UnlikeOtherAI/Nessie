@@ -88,7 +88,7 @@ export const useTriggerEditor = ({
   const [formError, setFormError] = useState<string | null>(null)
   const [webhookSigningSecret, setWebhookSigningSecret] = useState('')
   const [joinChannelId, setJoinChannelId] = useState<string | null>(null)
-  // A ticket or document trigger's server refusals, on the field each names.
+  // Local validation and server refusals, on the field each names.
   const [fieldErrors, setFieldErrors] = useState<TriggerFieldErrors>({})
 
   const mode: 'edit' | 'create' = trigger ? 'edit' : 'create'
@@ -171,6 +171,12 @@ export const useTriggerEditor = ({
   const showInvalid = (result: Extract<BuildSubmitResult, { error: string }>) => {
     if (result.field) setFieldErrors({ [result.field]: result.error })
     else setFormError(result.error)
+  }
+
+  const clearEditedError = ({ target }: FormEvent<HTMLFormElement>) => {
+    if (!(target instanceof HTMLInputElement)) return
+    if ((target === nameInputRef.current && fieldErrors.name)
+      || (target.id === 'trigger-interval-minutes' && fieldErrors.intervalMinutes)) setFieldErrors({})
   }
 
   const showRefusal = (error: unknown, current: TriggerFormState) => {
@@ -284,8 +290,14 @@ export const useTriggerEditor = ({
     const result = payloadFor(form, trigger, secret)
     if ('error' in result) {
       showInvalid(result)
+      if (result.field === 'name') nameInputRef.current?.focus()
+      if (result.field === 'intervalMinutes') {
+        event?.currentTarget.querySelector<HTMLInputElement>('#trigger-interval-minutes')?.focus()
+      }
       return
     }
+    // Show the translated field errors first, then check any remaining HTML constraints.
+    if (event && !event.currentTarget.reportValidity()) return
     const payload = result.payload
 
     try {
@@ -350,7 +362,7 @@ export const useTriggerEditor = ({
       ? selectedAgent?.name
       : templatesById.get(selectedWorkflowInstallation?.workflowTemplateId ?? '')?.name
 
-  return { t, agentText, nameInputRef, webhookReconnect, replacementSecret, setReplacementSecret,
+  return { t, agentText, nameInputRef, clearEditedError, webhookReconnect, replacementSecret, setReplacementSecret,
     signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
     setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, form, selectedAgent, setForm,
     targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
@@ -361,7 +373,7 @@ export const useTriggerEditor = ({
 
 export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
   const { defaultTarget, open, workflowInstallations } = props
-  const { t, agentText, nameInputRef, webhookReconnect, replacementSecret, setReplacementSecret,
+  const { t, agentText, nameInputRef, clearEditedError, webhookReconnect, replacementSecret, setReplacementSecret,
     signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
     setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, form, selectedAgent, setForm,
     targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
@@ -386,6 +398,7 @@ export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
       title={mode === 'edit' ? t('editor.editTitle') : t('editor.createTitle')}
     >
       <form className="grid max-h-[80dvh] gap-4 overflow-y-auto pr-1" onSubmit={handleSubmit}
+        noValidate={mode === 'create' && !isEmail} onChange={clearEditedError}
         {...(mode === 'edit' ? edit.formProps : {})}>
           <TriggerMetaFields
             agentChannels={agentChannels}
@@ -419,14 +432,10 @@ export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
             workflowInstallations={workflowInstallations}
           />
           {form.triggerType === 'scheduled' ? (
-            <ScheduledTriggerFields
-              form={form}
-              isEditMode={mode === 'edit'}
-              setForm={setForm}
-            />
+            <ScheduledTriggerFields form={form} isEditMode={mode === 'edit'} setForm={setForm} />
           ) : null}
           {form.triggerType === 'interval' ? (
-            <IntervalTriggerFields form={form} setForm={setForm} />
+            <IntervalTriggerFields error={fieldErrors.intervalMinutes} form={form} setForm={setForm} />
           ) : null}
           {form.triggerType === 'webhook' ? (
             <WebhookTriggerFields mode={mode} trigger={savedTrigger}

@@ -24,7 +24,7 @@
     "title": "Mikä voi herättää agentin",
     "items": [
       "<strong>Aikataulu</strong> — kerran asetettuna aikana tai toistuvasti, esimerkiksi <strong>Arkipäivät 9:00</strong>, valitsemassasi aikavyöhykkeessä.",
-      "<strong>Väli</strong> — joka tietty määrä minuutteja, valitsemastasi ensimmäisestä ajosta alkaen, halutessasi siihen asti kunnes <strong>Lopeta jälkeen</strong> -aika tulee.",
+      "<strong>Väli</strong> — joka tietty määrä minuutteja, valitsemastasi ensimmäisestä ajosta alkaen, halutessasi siihen asti kunnes <strong>Lopeta jälkeen</strong> -aika tulee. Anna minuutit kokonaislukuna, vähintään 1.",
       "<strong>Tapahtuma</strong> — kun Nessiessä tapahtuu jotakin, kuten tehtävän tilan muutos, työnkulun päättyminen, uusi kommentti tiimin Facebook-sivulla tai Instagram-tilillä tai uutiskirjeen avaaminen vastaanottajien toimesta.",
       "<strong>Webhook</strong>: kun toinen palvelu kutsuu Nessieä tämän triggerin omalla avaimella. Ulkopuolisille tai epäluotettaville tiedoille katso <untrusted>Lajittele epäluotettava syöte</untrusted>.",
       "<strong>Tiketin muutos</strong> — kun henkilö antaa tiketin agentille tai siirtää sen aloitustyön sarakkeeseen. Jokaisella tiketillä on oma työketjunsa. Sen <strong>Työ aloitettu</strong> -kortti ja uutiset menevät yhteen keskusteluun projektia kohden: yksityisellä agentilla omistajan keskusteluun, jaetulla agentilla työn aloittaneen keskusteluun.",

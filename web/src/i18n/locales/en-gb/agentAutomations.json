@@ -24,7 +24,7 @@
     "title": "What can wake an agent",
     "items": [
       "<strong>Schedule</strong> — once at a set time, or on a repeating schedule such as <strong>Weekdays 9:00</strong>, in the timezone you choose.",
-      "<strong>Interval</strong> — every so many minutes, from a first run you choose, optionally until a <strong>Stop after</strong> time.",
+      "<strong>Interval</strong> — every so many minutes, from a first run you choose, optionally until a <strong>Stop after</strong> time. Enter a whole number of minutes, at least 1.",
       "<strong>Event</strong> — when something happens in Nessie, such as a task changing state, a workflow finishing, a new comment on the team’s Facebook Page or Instagram account, or recipients opening a newsletter.",
       "<strong>Webhook</strong>: when another service calls Nessie with this trigger’s own key. For data from people or services you do not trust, see <untrusted>Sort untrusted input</untrusted>.",
       "<strong>Ticket change</strong> — when a person assigns a ticket to the agent or moves it into a start-work column. Each ticket gets its own work thread. Its <strong>Started work</strong> card and its news go into a conversation for the project: the owner’s, for a private agent, or the person’s who started the work, for a shared agent.",

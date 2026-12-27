@@ -1,10 +1,7 @@
-import type {
-  AgentRecord,
-  AgentTriggerRecord,
-  ChannelRecord,
-  WorkflowInstallationRecord,
-} from '../../../lib/api-client'
-import { getLocalTimezone, toDatetimeLocalValue, toIsoString, preserveUneditedTriggerTiming } from './trigger-timing'
+import type { AgentRecord, AgentTriggerRecord, ChannelRecord, WorkflowInstallationRecord } from '../../../lib/api-client'
+import {
+  getLocalTimezone, toDatetimeLocalValue, toIsoString, preserveUneditedTriggerTiming, readIntervalMinutes,
+} from './trigger-timing'
 export { getLocalTimezone, toDatetimeLocalValue } from './trigger-timing'
 import {
   buildDocumentConfig,
@@ -303,7 +300,7 @@ export const getFormTriggerTypeLabel = (input: {
 
 export type BuildSubmitResult =
   | { payload: SubmitPayload }
-  | { error: string; field?: 'name' | TicketFormField | DocumentFormField }
+  | { error: string; field?: 'name' | 'intervalMinutes' | TicketFormField | DocumentFormField }
 
 /**
  * Validate the form and produce the API submit payload. Returns either a
@@ -404,9 +401,9 @@ const buildBaseSubmitPayload = (
   }
 
   if (form.triggerType === 'interval') {
-    const intervalMinutes = Number.parseInt(form.intervalMinutes, 10)
-    if (!Number.isFinite(intervalMinutes) || intervalMinutes <= 0) {
-      return { error: triggerText('errors.intervalWholeMinutes') }
+    const intervalMinutes = readIntervalMinutes(form.intervalMinutes)
+    if (intervalMinutes === undefined) {
+      return { error: triggerText('errors.intervalWholeMinutes'), field: 'intervalMinutes' }
     }
 
     const nextRunAt = toIsoString(form.nextRunAt)

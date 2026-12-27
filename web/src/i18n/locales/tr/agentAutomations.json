@@ -24,7 +24,7 @@
     "title": "Bir ajanı neler uyandırabilir",
     "items": [
       "<strong>Zamanlama</strong> — belirlediğiniz bir saatte bir kez ya da seçtiğiniz saat dilimine göre <strong>Hafta içi 9:00</strong> gibi tekrarlanan bir programda.",
-      "<strong>Aralık</strong> — seçtiğiniz bir ilk çalıştırmadan itibaren, her belirli sayıda dakikada bir; isterseniz <strong>Şu süre sonra durdur</strong> saatine kadar.",
+      "<strong>Aralık</strong> — seçtiğiniz bir ilk çalıştırmadan itibaren, her belirli sayıda dakikada bir; isterseniz <strong>Şu süre sonra durdur</strong> saatine kadar. Dakika sayısını en az 1 olacak şekilde tam sayı olarak girin.",
       "<strong>Olay</strong> — Nessie’de bir şey olduğunda: bir görevin durumu değiştiğinde, bir iş akışı tamamlandığında, ekibin Facebook Sayfası ya da Instagram hesabına yeni bir yorum geldiğinde ya da alıcılar bir bülteni açtığında.",
       "<strong>Webhook</strong>: Başka bir hizmet, bu tetikleyicinin kendi anahtarıyla Nessie’yi çağırdığında. Güvenmediğiniz kişilerden veya hizmetlerden gelen veriler için bkz. <untrusted>Güvenilmeyen girdiyi ayırın</untrusted>.",
       "<strong>Görev değişikliği</strong> — bir kişi bir görevi ajana atadığında ya da işe başlama sütununa taşıdığında. Her görevin kendi iş konuşma dizisi vardır. <strong>Çalışma başladı</strong> kartı ve haberleri projenin bir konuşmasına gider: ajan özelse sahibinin, paylaşılansa işi başlatan kişinin konuşmasına.",

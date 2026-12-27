@@ -24,7 +24,7 @@
     "title": "Mi ébreszthet fel egy ügynököt",
     "items": [
       "<strong>Ütemezés</strong> — egyszer, egy megadott időpontban, vagy ismétlődő ütemezés szerint, például <strong>Hétköznap 9:00</strong>, az Ön által választott időzónában.",
-      "<strong>Időköz</strong> — adott percenként, egy Ön által választott első futtatástól kezdve, opcionálisan egy <strong>Leállítás ezután</strong> időpontig.",
+      "<strong>Időköz</strong> — adott percenként, egy Ön által választott első futtatástól kezdve, opcionálisan egy <strong>Leállítás ezután</strong> időpontig. A percek számát legalább 1 értékű egész számként add meg.",
       "<strong>Esemény</strong> — ha valami történik a Nessie-ben, például egy feladat állapotot vált, egy munkafolyamat befejeződik, a csapat Facebook-oldalán vagy Instagram-fiókján új hozzászólás érkezik, vagy a címzettek megnyitnak egy hírlevelet.",
       "<strong>Webhook</strong>: amikor egy másik szolgáltatás a trigger saját kulcsával hív meg a Nessie-t. Nem megbízható személyektől vagy szolgáltatásoktól érkező adatokhoz lásd: <untrusted>Nem megbízható bemenet kezelése</untrusted>.",
       "<strong>Jegyváltozás</strong> — amikor valaki jegyet rendel az ügynökhöz, vagy egy munkakezdő oszlopba helyezi. Minden jegynek saját munkaszála van. A <strong>Munka elindult</strong> kártyája és a hírei a projekt beszélgetésébe kerülnek: privát ügynöknél a tulajdonoséba, megosztott ügynöknél azéba, aki a munkát elindította.",

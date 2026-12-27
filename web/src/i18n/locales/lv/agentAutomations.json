@@ -24,7 +24,7 @@
     "title": "Kas var pamodināt aģentu",
     "items": [
       "<strong>Grafiks</strong> — vienreiz noteiktā laikā vai atkārtotā grafikā, piemēram, <strong>Darbdienās 9:00</strong>, jūsu izvēlētajā laika joslā.",
-      "<strong>Intervāls</strong> — ik pēc noteikta minūšu skaita, sākot no jūsu izvēlētās pirmās izpildes, pēc izvēles līdz laikam <strong>Apturēt pēc</strong>.",
+      "<strong>Intervāls</strong> — ik pēc noteikta minūšu skaita, sākot no jūsu izvēlētās pirmās izpildes, pēc izvēles līdz laikam <strong>Apturēt pēc</strong>. Ievadiet minūšu skaitu kā veselu skaitli, kas nav mazāks par 1.",
       "<strong>Notikums</strong> — kad Nessie notiek kaut kas, piemēram, uzdevums maina statusu, darbplūsma beidzas, jaunas komentārs komandas Facebook lapā vai Instagram kontā vai saņēmēji atver jaunumu vēstuli.",
       "<strong>Webhook</strong>: kad cits pakalpojums izsauc Nessie ar šī trigera paša atslēgu. Datiem no cilvēkiem vai pakalpojumiem, kuriem neuzticaties, skatiet <untrusted>Kārtojiet neuzticamu ievadi</untrusted>.",
       "<strong>Uzdevuma izmaiņa</strong> — kad persona piešķir uzdevumu aģentam vai pārvieto to kolonnā darba sākšanai. Katram uzdevumam ir savs darba pavediens. Tā kartīte <strong>Darbs sākts</strong> un jaunumi nonāk projekta sarunā: īpašnieka, ja aģents ir privāts, vai personas, kas darbu sāka, ja aģents ir koplietots.",

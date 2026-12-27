@@ -24,7 +24,7 @@
     "title": "Çfarë mund ta zgjojë një agjent",
     "items": [
       "<strong>Orar</strong> — një herë në një kohë të caktuar, ose sipas një orari të përsëritur si <strong>E hënë–E premte 9:00</strong>, në zonën kohore që zgjidhni.",
-      "<strong>Interval</strong> — çdo sa minuta, nga një ekzekutim i parë që zgjidhni, me një kufi opsional të <strong>Ndalo pas</strong>.",
+      "<strong>Interval</strong> — çdo sa minuta, nga një ekzekutim i parë që zgjidhni, me një kufi opsional të <strong>Ndalo pas</strong>. Vendosni numrin e minutave si numër të plotë, të paktën 1.",
       "<strong>Ngjarje</strong> — kur ndodh diçka në Nessie, si ndryshimi i gjendjes së një detyre, përfundimi i një rrjedhe pune, një koment i ri në faqen Facebook ose llogarinë Instagram të ekipit, ose kur marrësit hapin një buletin.",
       "<strong>Webhook</strong>: kur një shërbim tjetër e thërret Nessie me çelësin e vetë këtij aktivizuesi. Për të dhënat nga persona ose shërbime që nuk i besoni, shihni <untrusted>Ndani të dhënat e pabesuara</untrusted>.",
       "<strong>Ndryshim biletë</strong> — kur një person i cakton një biletë agjentit ose e zhvendos në një kolonë fillimi pune. Çdo biletë merr fijen e vet të punës. Karta <strong>Puna filloi</strong> dhe lajmet e saj shkojnë në një bisedë për projektin: te pronari, për një agjent privat, ose te personi që nisi punën, për një agjent të përbashkët.",
