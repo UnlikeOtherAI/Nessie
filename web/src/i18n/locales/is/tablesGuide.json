@@ -89,7 +89,7 @@
         "<strong>Raða</strong> raðar röðunum eftir allt að þremur dálkum.",
         "<strong>Dálkar</strong> sýnir og felur dálka.",
         "<strong>Taka saman</strong> flokkar raðirnar eftir einum til þremur dálkum og sýnir fyrir hvern flokk <strong>Fjöldi raða</strong> og, ef þú vilt, samtölur, meðaltöl, lægsta eða hæsta gildi, eða hversu mörg mismunandi gildi dálkur hefur. Smelltu á flokk til að sjá raðir hans.",
-        "<strong>Leita í þessari töflu</strong> finnur raðir þar sem textadálkur inniheldur það sem þú skrifar.",
+        "<strong>Leita í þessari töflu</strong> finnur raðir þar sem textadálkur inniheldur það sem þú skrifar. Þegar þú breytir leitinni eða síunni fellur val á línum niður.",
         "Línan undir reitanetinu getur sýnt samtölu fyrir hvern dálk: <strong>Bæta við samtölu</strong>, og velja síðan Útfyllt, Autt, Mismunandi gildi, Samtala, Meðaltal, Lægst eða Hæst. Hún telur raðirnar sem sían og leitin sýna.",
         "<strong>Dagsetningar í síu.</strong> Dagsetningardálkur getur líka verið <strong>þessa viku</strong>, <strong>þennan mánuð</strong>, <strong>síðasta mánuð</strong> eða <strong>síðustu … daga</strong>.",
         "<strong>Dagsetningar í samantekt.</strong> Þegar þú flokkar eftir dagsetningardálki, veldu <strong>eftir degi</strong>, <strong>eftir viku</strong>, <strong>eftir mánuði</strong> eða <strong>eftir ári</strong>. Hann byrjar á mánuðum."

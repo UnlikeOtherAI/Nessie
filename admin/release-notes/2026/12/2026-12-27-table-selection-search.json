@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Table selections clear when you change the search or filter",
+  "changes": [
+    "Choose the rows to delete or export again after changing the search or filter. An earlier selection could carry over to a different set of rows with the same count."
+  ]
+}

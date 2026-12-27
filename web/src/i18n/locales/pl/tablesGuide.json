@@ -89,7 +89,7 @@
         "<strong>Sortuj</strong> układa wiersze według do trzech kolumn.",
         "<strong>Kolumny</strong> pokazuje i ukrywa kolumny.",
         "<strong>Podsumuj</strong> grupuje wiersze według jednej do trzech kolumn i pokazuje dla każdej grupy <strong>Liczbę wierszy</strong> oraz, jeśli chcesz, sumy, średnie, najmniejszą lub największą wartość albo liczbę różnych wartości w kolumnie. Kliknij grupę, aby zobaczyć jej wiersze.",
-        "<strong>Szukaj w tej tabeli</strong> znajduje wiersze, w których jakakolwiek kolumna tekstowa zawiera to, co wpiszesz.",
+        "<strong>Szukaj w tej tabeli</strong> znajduje wiersze, w których jakakolwiek kolumna tekstowa zawiera to, co wpiszesz. Zmiana wyszukiwania lub filtra usuwa zaznaczenie wierszy.",
         "Wiersz pod siatką może pokazać sumę dla każdej kolumny: <strong>Dodaj sumę</strong>, potem wybierz Wypełnione, Puste, Różne wartości, Suma, Średnia, Najmniejsza lub Największa. Liczy wiersze, które pokazują filtr i wyszukiwanie.",
         "<strong>Daty w filtrze.</strong> Kolumna daty może też być <strong>ten tydzień</strong>, <strong>ten miesiąc</strong>, <strong>poprzedni miesiąc</strong> albo <strong>w ostatnich… dniach</strong>.",
         "<strong>Daty w podsumowaniu.</strong> Gdy grupujesz według kolumny daty, wybierz <strong>według dnia</strong>, <strong>według tygodnia</strong>, <strong>według miesiąca</strong> lub <strong>według roku</strong>. Domyślnie jest według miesiąca."

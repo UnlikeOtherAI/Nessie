@@ -89,7 +89,7 @@
         "<strong>Sırala</strong>, satırları en fazla üç sütuna göre düzenler.",
         "<strong>Sütunlar</strong>, sütunları gösterir ve gizler.",
         "<strong>Özetle</strong>, satırları bir ila üç sütuna göre gruplar ve her grup için <strong>Satır sayısı</strong>nı, isterseniz toplamları, ortalamaları, en düşük ya da en yüksek değeri veya bir sütunda kaç farklı değer olduğunu gösterir. Satırlarını görmek için bir gruba tıklayın.",
-        "<strong>Bu tabloda ara</strong>, herhangi bir metin sütununda yazdığınız şeyi içeren satırları bulur.",
+        "<strong>Bu tabloda ara</strong>, herhangi bir metin sütununda yazdığınız şeyi içeren satırları bulur. Aramayı veya filtreyi değiştirdiğinizde satır seçimi kaldırılır.",
         "Tablonun altındaki satır her sütun için bir toplam gösterebilir: <strong>Toplam ekle</strong>’ye basın, sonra Dolu, Boş, Farklı değerler, Toplam, Ortalama, En düşük ya da En yüksek seçin. Filtrenin ve aramanın gösterdiği satırları sayar.",
         "<strong>Filtrede tarihler.</strong> Tarih sütunu ayrıca <strong>bu hafta</strong>, <strong>bu ay</strong>, <strong>geçen ay</strong> veya <strong>son… gün içinde</strong> olabilir.",
         "<strong>Özetteki tarihler.</strong> Bir tarih sütununa göre gruplarken <strong>güne göre</strong>, <strong>haftaya göre</strong>, <strong>aya göre</strong> veya <strong>yıla göre</strong> seçin. Varsayılan olarak aya göre başlar."

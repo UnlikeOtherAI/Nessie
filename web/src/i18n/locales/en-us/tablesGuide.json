@@ -89,7 +89,7 @@
         "<strong>Sort</strong> orders the rows by up to three columns.",
         "<strong>Columns</strong> shows and hides columns.",
         "<strong>Summarize</strong> groups the rows by one to three columns and shows, for each group, the <strong>Number of rows</strong> and, if you want, totals, averages, the lowest or highest value, or how many different values a column has. Click a group to see its rows.",
-        "<strong>Search this table</strong> finds rows where any text column contains what you type.",
+        "<strong>Search this table</strong> finds rows where any text column contains what you type. Changing the search or filter clears your row selection.",
         "The line under the grid can show a total for each column: <strong>Add a total</strong>, then choose Filled in, Blank, Different values, Total, Average, Lowest or Highest. It counts the rows the filter and the search show.",
         "<strong>Dates in a filter.</strong> A date column can also be <strong>this week</strong>, <strong>this month</strong>, <strong>last month</strong>, or <strong>in the last… days</strong>.",
         "<strong>Dates in a summary.</strong> When you group by a date column, choose <strong>by day</strong>, <strong>by week</strong>, <strong>by month</strong>, or <strong>by year</strong>. It starts by month."

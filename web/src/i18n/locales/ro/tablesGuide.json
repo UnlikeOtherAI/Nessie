@@ -89,7 +89,7 @@
         "<strong>Sortare</strong> ordonează rândurile după până la trei coloane.",
         "<strong>Coloane</strong> arată și ascunde coloane.",
         "<strong>Sumarizare</strong> grupează rândurile după una până la trei coloane și arată, pentru fiecare grup, <strong>Numărul de rânduri</strong> și, dacă doriți, totaluri, medii, cea mai mică sau cea mai mare valoare sau câte valori diferite are o coloană. Faceți clic pe un grup ca să vedeți rândurile lui.",
-        "<strong>Căutați în această tabelă</strong> găsește rândurile în care orice coloană de text conține ce tastați.",
+        "<strong>Căutați în această tabelă</strong> găsește rândurile în care orice coloană de text conține ce tastați. Când modificați căutarea sau filtrul, se anulează selecția rândurilor.",
         "Linia de sub grilă poate arăta un total pentru fiecare coloană: <strong>Adaugă un total</strong>, apoi alegeți Completate, Goale, Valori diferite, Total, Medie, Cea mai mică sau Cea mai mare. Numără rândurile pe care le arată filtrul și căutarea.",
         "<strong>Date într-un filtru.</strong> O coloană de date poate fi și <strong>această săptămână</strong>, <strong>această lună</strong>, <strong>luna trecută</strong> sau <strong>în ultimele… zile</strong>.",
         "<strong>Date într-un sumar.</strong> Când grupați după o coloană de date, alegeți <strong>pe zi</strong>, <strong>pe săptămână</strong>, <strong>pe lună</strong> sau <strong>pe an</strong>. Începe cu luna."

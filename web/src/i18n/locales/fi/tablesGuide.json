@@ -89,7 +89,7 @@
         "<strong>Lajittele</strong> järjestää rivit enintään kolmen sarakkeen mukaan.",
         "<strong>Sarakkeet</strong> näyttää ja piilottaa sarakkeita.",
         "<strong>Yhteenveto</strong> ryhmittelee rivit yhden–kolmen sarakkeen mukaan ja näyttää jokaiselle ryhmälle <strong>Rivien määrän</strong> sekä halutessasi summat, keskiarvot, pienimmän tai suurimman arvon tai sen, kuinka monta eri arvoa sarakkeessa on. Napsauta ryhmää nähdäksesi sen rivit.",
-        "<strong>Hae tästä tietotaulusta</strong> löytää rivit, joissa jokin tekstisarake sisältää kirjoittamasi.",
+        "<strong>Hae tästä tietotaulusta</strong> löytää rivit, joissa jokin tekstisarake sisältää kirjoittamasi. Kun muutat hakua tai suodatinta, rivien valinta poistuu.",
         "Ruudukon alla oleva rivi voi näyttää yhteissumman jokaiselle sarakkeelle: <strong>Lisää yhteissumma</strong>, ja valitse Täytetyt, Tyhjät, Eri arvot, Yhteensä, Keskiarvo, Pienin tai Suurin. Se laskee suodattimen ja haun näyttämät rivit.",
         "<strong>Päivämäärät suodattimessa.</strong> Päivämääräsarake voi olla myös <strong>tämä viikko</strong>, <strong>tämä kuukausi</strong>, <strong>viime kuukausi</strong> tai <strong>viimeiset… päivää</strong>.",
         "<strong>Päivämäärät yhteenvedossa.</strong> Kun ryhmittelet päivämääräsarakkeen mukaan, valitse <strong>päivittäin</strong>, <strong>viikoittain</strong>, <strong>kuukausittain</strong> tai <strong>vuosittain</strong>. Oletuksena on kuukausi."

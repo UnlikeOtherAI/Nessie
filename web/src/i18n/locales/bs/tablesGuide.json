@@ -89,7 +89,7 @@
         "<strong>Sortiraj</strong> poređa redove po do tri kolone.",
         "<strong>Kolone</strong> prikazuje i skriva kolone.",
         "<strong>Sažmi</strong> grupiše redove po jednoj do tri kolone i za svaku grupu prikazuje <strong>Broj redova</strong> i, ako želite, zbirove, prosjeke, najmanju ili najveću vrijednost, ili koliko različitih vrijednosti kolona ima. Kliknite grupu da vidite njene redove.",
-        "<strong>Pretraži ovu tabelu</strong> pronalazi redove u kojima bilo koja tekstualna kolona sadrži ono što ukucate.",
+        "<strong>Pretraži ovu tabelu</strong> pronalazi redove u kojima bilo koja tekstualna kolona sadrži ono što ukucate. Promjenom pretrage ili filtera poništava se odabir redova.",
         "Red ispod mreže može prikazati zbir za svaku kolonu: <strong>Dodaj ukupno</strong>, pa izaberite Popunjeno, Prazno, Različite vrijednosti, Zbir, Prosjek, Najniža ili Najviša. Računa redove koje prikazuju filter i pretraga.",
         "<strong>Datumi u filteru.</strong> Kolona s datumom može biti i <strong>ova sedmica</strong>, <strong>ovaj mjesec</strong>, <strong>prošli mjesec</strong> ili <strong>u posljednjih... dana</strong>.",
         "<strong>Datumi u sažetku.</strong> Kada grupišete po koloni s datumom, izaberite <strong>po danu</strong>, <strong>po sedmici</strong>, <strong>po mjesecu</strong> ili <strong>po godini</strong>. Počinje s mjesecom."

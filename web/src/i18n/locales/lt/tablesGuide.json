@@ -89,7 +89,7 @@
         "<strong>Rikiuoti</strong> surikiuoja eilutes pagal iki trijų stulpelių.",
         "<strong>Stulpeliai</strong> rodo ir slepia stulpelius.",
         "<strong>Apibendrinti</strong> sugrupuoja eilutes pagal vieną–tris stulpelius ir kiekvienai grupei rodo <strong>Eilučių skaičių</strong> ir, jei norite, sumas, vidurkius, mažiausią ar didžiausią reikšmę arba kiek skirtingų reikšmių turi stulpelis. Spustelėkite grupę, kad pamatytumėte jos eilutes.",
-        "<strong>Ieškoti šioje lentelėje</strong> randa eilutes, kuriose bet kuris tekstinis stulpelis turi jūsų įvestą tekstą.",
+        "<strong>Ieškoti šioje lentelėje</strong> randa eilutes, kuriose bet kuris tekstinis stulpelis turi jūsų įvestą tekstą. Pakeitus paiešką ar filtrą, eilučių žymėjimas panaikinamas.",
         "Eilutė po tinkleliu gali rodyti kiekvieno stulpelio sumą: <strong>Pridėti sumą</strong>, tada pasirinkite Užpildyta, Tuščia, Skirtingos reikšmės, Suma, Vidurkis, Mažiausia ar Didžiausia. Ji skaičiuoja eilutes, kurias rodo filtras ir paieška.",
         "<strong>Datos filtre.</strong> Datos stulpelis taip pat gali būti <strong>ši savaitė</strong>, <strong>šis mėnuo</strong>, <strong>praėjęs mėnuo</strong> ar <strong>per paskutines… dienas</strong>.",
         "<strong>Datos santraukoje.</strong> Kai grupuojate pagal datos stulpelį, pasirinkite <strong>pagal dieną</strong>, <strong>pagal savaitę</strong>, <strong>pagal mėnesį</strong> arba <strong>pagal metus</strong>. Pradžioje rodoma pagal mėnesį."

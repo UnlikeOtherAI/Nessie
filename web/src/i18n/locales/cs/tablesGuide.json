@@ -89,7 +89,7 @@
         "<strong>Řazení</strong> seřadí řádky podle až tří sloupců.",
         "<strong>Sloupce</strong> zobrazí a skryjí sloupce.",
         "<strong>Shrnutí</strong> seskupí řádky podle jednoho až tří sloupců a u každé skupiny ukáže <strong>Počet řádků</strong> a podle potřeby součty, průměry, nejnižší nebo nejvyšší hodnotu, nebo kolik různých hodnot sloupec má. Kliknutím na skupinu uvidíte její řádky.",
-        "<strong>Hledat v tabulce</strong> najde řádky, kde některý textový sloupec obsahuje to, co napíšete.",
+        "<strong>Hledat v tabulce</strong> najde řádky, kde některý textový sloupec obsahuje to, co napíšete. Změnou hledání nebo filtru se výběr řádků zruší.",
         "Řádek pod mřížkou může ukázat součet každého sloupce: <strong>Přidat součet</strong>, pak zvolte Vyplněno, Prázdné, Různé hodnoty, Součet, Průměr, Nejnižší nebo Nejvyšší. Počítá řádky, které ukazuje filtr a hledání.",
         "<strong>Data ve filtru.</strong> Sloupec s datem může mít také hodnotu <strong>tento týden</strong>, <strong>tento měsíc</strong>, <strong>minulý měsíc</strong> nebo <strong>za posledních… dní</strong>.",
         "<strong>Data v souhrnu.</strong> Když seskupujete podle sloupce s datem, zvolte <strong>po dnech</strong>, <strong>po týdnech</strong>, <strong>po měsících</strong> nebo <strong>po letech</strong>. Začíná se po měsících."

@@ -89,7 +89,7 @@
         "<strong>Ordina</strong> ordina le righe per un massimo di tre colonne.",
         "<strong>Colonne</strong> mostra e nasconde le colonne.",
         "<strong>Riepiloga</strong> raggruppa le righe per una a tre colonne e mostra, per ogni gruppo, il <strong>Numero di righe</strong> e, se vuoi, totali, medie, il valore più basso o più alto, o quanti valori diversi ha una colonna. Clicca su un gruppo per vederne le righe.",
-        "<strong>Cerca in questa tabella</strong> trova le righe in cui una colonna di testo contiene ciò che scrivi.",
+        "<strong>Cerca in questa tabella</strong> trova le righe in cui una colonna di testo contiene ciò che scrivi. Se cambi la ricerca o il filtro, le righe vengono deselezionate.",
         "La riga sotto la griglia può mostrare un totale per ogni colonna: <strong>Aggiungi un totale</strong>, poi scegli Compilate, Vuoto, Valori diversi, Totale, Media, Minimo o Massimo. Conta le righe che mostrano il filtro e la ricerca.",
         "<strong>Date in un filtro.</strong> Una colonna di date può anche essere <strong>questa settimana</strong>, <strong>questo mese</strong>, <strong>il mese scorso</strong> o <strong>negli ultimi… giorni</strong>.",
         "<strong>Date in un riepilogo.</strong> Quando raggruppi per una colonna di date, scegli <strong>per giorno</strong>, <strong>per settimana</strong>, <strong>per mese</strong> o <strong>per anno</strong>. Parte da mese."

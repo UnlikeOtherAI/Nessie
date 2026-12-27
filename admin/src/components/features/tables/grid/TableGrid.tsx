@@ -21,7 +21,7 @@ import { GridFooter } from './GridFooter'
 import { GridHeader } from './GridHeader'
 import { GridRow, GridSkeletonRow, type GridRowEvents } from './GridRow'
 import { GridFullLine } from './GridStates'
-import { NO_SELECTION, rowIdsPredicate, toggleRow, type RowSelection } from './row-selection'
+import { filterTarget, NO_SELECTION, rowIdsPredicate, toggleRow, type RowSelection } from './row-selection'
 import { TableRowsStateFrame } from './TableRowsStateFrame'
 import { useGridController } from './useGridController'
 import { useGridLayout } from './useGridLayout'
@@ -65,7 +65,17 @@ export const TableGrid = ({
   const rename = useUpdateColumn(detail.table.id)
   const reorder = useReorderColumns(detail.table.id)
   const { rows } = cells
+  // Select all is a write by filter. A new search can have the same count
+  // and entirely different rows, even before its first page has arrived.
+  const search = filterTarget(state.parts.where, state.parts.search).search
+  const canSelect = canEdit && !data.showingPreviousQuery && !data.error && search === state.query.search
+  const scope = JSON.stringify([detail.table.id, canEdit, state.parts.where, search])
+  const [selectionScope, setSelectionScope] = useState(scope)
   const [selection, setSelection] = useState<RowSelection>(NO_SELECTION)
+  if (selectionScope !== scope) {
+    setSelectionScope(scope)
+    setSelection(NO_SELECTION)
+  }
   const [menu, setMenu] = useState<{ column: GridColumn; anchor: RefObject<HTMLElement | null> } | null>(null)
   const [dialog, setDialog] = useState<ColumnDialogMode | null>(null)
   const [editRowId, setEditRowId] = useState<string | null>(null)
@@ -166,7 +176,7 @@ export const TableGrid = ({
           onCopy={controller.onCopy} onKeyDown={controller.onKeyDown} onPaste={controller.onPaste} ref={scrollRef}
           role="grid" tabIndex={0}>
           <GridHeader activeCol={controller.range?.anchor.col ?? null} allSelected={allSelected} canEdit={canEdit}
-            columns={columns}
+            canSelect={canSelect && rows.length > 0} columns={columns}
             onAddColumn={() => setDialog({ kind: 'add' })} onMenu={(column, anchor) => setMenu({ column, anchor })}
             onRename={(column, name) => rename.mutate({ columnId: column.id, update: { name } }, {
               onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }) })}
@@ -201,7 +211,8 @@ export const TableGrid = ({
                   const inRows = box && item.index >= box.top && item.index < box.top + box.rows
                   const editing = controller.editing?.cell.row === item.index ? controller.editing : null
                   return (
-                    <GridRow canEdit={canEdit} checked={selection.kind === 'all' || selection.ids.has(row.id)}
+                    <GridRow canEdit={canEdit} canSelect={canSelect}
+                      checked={selection.kind === 'all' || selection.ids.has(row.id)}
                       columns={columns} cursor={controller.range?.anchor.row === item.index
                         ? controller.range.anchor.col : null}
                       editing={editing} events={events} flashing={flashing} height={ROW} index={item.index}
@@ -231,8 +242,12 @@ export const TableGrid = ({
               rowsQuery={state.query} shown={total} tableId={detail.table.id} widths={widths} yesNo={yesNo} />
           ) : null}
         </div>
-        <GridBulkBar detail={detail} onClear={() => setSelection(NO_SELECTION)} onDeleted={data.removeLocal}
-          onExportRows={onExportRows} search={state.parts.search} selection={selection} where={state.parts.where} />
+        {canSelect ? (
+          <GridBulkBar detail={detail} key={scope}
+            onClear={() => setSelection((current) => current === selection ? NO_SELECTION : current)}
+            onDeleted={data.removeLocal} onExportRows={onExportRows} search={state.query.search ?? ''}
+            selection={selection} where={state.query.where ?? null} />
+        ) : null}
       </div>
       <GridColumnMenu detail={detail} onClose={() => setMenu(null)} onDialog={setDialog} open={menu} state={state} />
       {dialog ? (

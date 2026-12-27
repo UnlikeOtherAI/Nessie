@@ -58,6 +58,7 @@ export const useGridRows = (detail: TableDetailResponse, state: TableQueryState)
   return {
     rows,
     total,
+    showingPreviousQuery: pages.isPlaceholderData,
     loading: pages.isPending && Boolean(query),
     error: pages.isError && !pages.data ? pages.error : null,
     refetch: () => void pages.refetch(),

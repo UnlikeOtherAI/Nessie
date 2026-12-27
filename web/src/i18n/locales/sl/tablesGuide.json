@@ -89,7 +89,7 @@
         "<strong>Razvrsti</strong> uredi vrstice po največ treh stolpcih.",
         "<strong>Stolpci</strong> prikažejo in skrijejo stolpce.",
         "<strong>Povzemi</strong> združi vrstice po enem do treh stolpcih in za vsako skupino prikaže <strong>Število vrstic</strong> ter, če želite, vsote, povprečja, najnižjo ali najvišjo vrednost ali koliko različnih vrednosti ima stolpec. Kliknite skupino, da vidite njene vrstice.",
-        "<strong>Išči v tej tabeli</strong> najde vrstice, v katerih katerikoli besedilni stolpec vsebuje, kar vpišete.",
+        "<strong>Išči v tej tabeli</strong> najde vrstice, v katerih katerikoli besedilni stolpec vsebuje, kar vpišete. Ko spremenite iskanje ali filter, se izbor vrstic prekliče.",
         "Vrstica pod mrežo lahko prikaže vsoto za vsak stolpec: <strong>Dodaj vsoto</strong>, nato izberite Izpolnjeno, Prazno, Različne vrednosti, Skupaj, Povprečje, Najnižja ali Najvišja. Šteje vrstice, ki jih prikazujeta filter in iskanje.",
         "<strong>Datumi v filtru.</strong> Stolpec z datumom je lahko tudi <strong>ta teden</strong>, <strong>ta mesec</strong>, <strong>prejšnji mesec</strong> ali <strong>v zadnjih… dneh</strong>.",
         "<strong>Datumi v povzetku.</strong> Ko združujete po stolpcu z datumom, izberite <strong>po dnevu</strong>, <strong>po tednu</strong>, <strong>po mesecu</strong> ali <strong>po letu</strong>. Začne se po mesecu."

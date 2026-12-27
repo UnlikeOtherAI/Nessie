@@ -89,7 +89,7 @@
         "<strong>Sortieren</strong> ordnet die Zeilen nach bis zu drei Spalten.",
         "<strong>Spalten</strong> blendet Spalten ein und aus.",
         "<strong>Zusammenfassen</strong> gruppiert die Zeilen nach einer bis drei Spalten und zeigt für jede Gruppe die <strong>Anzahl der Zeilen</strong> und, falls gewünscht, Summen, Durchschnitte, den kleinsten oder größten Wert oder wie viele verschiedene Werte eine Spalte hat. Klicken Sie auf eine Gruppe, um ihre Zeilen zu sehen.",
-        "<strong>Diese Tabelle durchsuchen</strong> findet Zeilen, in denen eine Textspalte enthält, was Sie eingeben.",
+        "<strong>Diese Tabelle durchsuchen</strong> findet Zeilen, in denen eine Textspalte enthält, was Sie eingeben. Wenn Sie die Suche oder den Filter ändern, wird die Zeilenauswahl aufgehoben.",
         "Die Zeile unter dem Raster kann für jede Spalte eine Summe zeigen: <strong>Summe hinzufügen</strong>, dann wählen Sie Ausgefüllt, Leer, Verschiedene Werte, Summe, Durchschnitt, Kleinster oder Größter. Gezählt werden die Zeilen, die Filter und Suche zeigen.",
         "<strong>Datum im Filter.</strong> Eine Datumsspalte bietet außerdem <strong>diese Woche</strong>, <strong>diesen Monat</strong>, <strong>letzten Monat</strong> oder <strong>in den letzten … Tagen</strong>.",
         "<strong>Datum in einer Zusammenfassung.</strong> Wenn Sie nach einer Datumsspalte gruppieren, wählen Sie <strong>nach Tag</strong>, <strong>nach Woche</strong>, <strong>nach Monat</strong> oder <strong>nach Jahr</strong>. Standardmäßig wird nach Monat gruppiert."
