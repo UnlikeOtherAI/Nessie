@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Reuse installed dependencies for Nessie build checks",
+  "changes": [
+    "Builderella's API typecheck and admin unit tests now use the same fixed-path pnpm cache as lint."
+  ]
+}
