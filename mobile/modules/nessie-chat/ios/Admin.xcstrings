@@ -336498,49 +336498,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connection or model list changed. Refresh and choose again."
+            "value": "The connection or model list changed. Choose again from the updated list."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojení nebo seznam modelů se změnil. Obnovte stránku a vyberte znovu."
+            "value": "Připojení nebo seznam modelů se změnil. Vyberte model znovu z aktuálního seznamu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Verbindung oder die Modellliste hat sich geändert. Laden Sie die Seite neu und wählen Sie erneut."
+            "value": "Die Verbindung oder die Modellliste hat sich geändert. Wählen Sie erneut ein Modell aus der aktualisierten Liste."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connection or model list changed. Refresh and choose again."
+            "value": "The connection or model list changed. Choose again from the updated list."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connection or model list changed. Refresh and choose again."
+            "value": "The connection or model list changed. Choose again from the updated list."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La conexión o la lista de modelos ha cambiado. Actualiza la página y vuelve a elegir."
+            "value": "La conexión o la lista de modelos ha cambiado. Vuelve a elegir un modelo de la lista actualizada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexion ou la liste des modèles a changé. Actualisez la page et choisissez à nouveau."
+            "value": "La connexion ou la liste des modèles a changé. Choisissez à nouveau un modèle dans la liste actualisée."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connessione o l’elenco dei modelli è cambiato. Aggiorna la pagina e scegli di nuovo."
+            "value": "La connessione o l’elenco dei modelli è cambiato. Scegli di nuovo un modello dall’elenco aggiornato."
           }
         }
       }
