@@ -9,7 +9,6 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 private val NEW_STEPS = listOf("repository", "permission", "people", "ready")
-private val REPOSITORY = Regex("""^(https?://|ssh://|git@)\S+""")
 
 /** `https://git.example.com/team/payments.git` → `Payments`. */
 private fun projectName(repository: String): String =
@@ -26,11 +25,10 @@ internal fun DeepTestNewProject(
 ) {
     val actions = rememberActions()
     var step by remember { mutableStateOf("repository") }
-    var host by remember { mutableStateOf("github") }
-    var address by remember { mutableStateOf("") }
-    var token by remember { mutableStateOf("") }
-    var branch by remember { mutableStateOf("main") }
-    var allowed by remember { mutableStateOf(false) }
+    // A security project's code is never public, so its token is always asked for.
+    val form = remember { RepositoryForm(saved = null, security = true) }
+    var runsOn by remember { mutableStateOf("external") }
+    val inference = readInference(session)
     var name by remember { mutableStateOf("") }
     var chosen by remember { mutableStateOf(emptySet<String>()) }
     var createdId by remember { mutableStateOf("") }
@@ -39,9 +37,7 @@ internal fun DeepTestNewProject(
     // The review is on the project page even though it did not start, so it is run again from there.
     var reviewRecorded by remember { mutableStateOf(false) }
     val colleagues = readPage("deep-people", actions.version) { session.deepColleagues() }
-    val repository = address.trim()
-    // Every host is read the same way: an address, and a token that can read that one repository.
-    val repositoryReady = REPOSITORY.containsMatchIn(repository) && token.isNotBlank() && branch.isNotBlank()
+    val repository = form.value.address.trim()
 
     Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s16)) {
         NessiePageMargin {
@@ -64,21 +60,7 @@ internal fun DeepTestNewProject(
                 NessiePageHeader(
                     session.deep("new.repository.title"), subtitle = session.deep("new.repository.text"),
                 )
-                NessieSection(title = session.deep("new.repository.host")) {
-                    listOf("github", "gitlab", "git").forEach { each ->
-                        NessieChoiceRow(
-                            session.deep("host.$each"), isSelected = host == each,
-                            onClick = {
-                                host = each
-                                allowed = false
-                            },
-                            detail = session.deep("new.repository.${each}Text"),
-                        )
-                    }
-                }
-                NewProjectField(session, "address", "addressHelp", address) { address = it }
-                NewProjectField(session, "token", "tokenHelp", token, secure = true) { token = it }
-                NewProjectField(session, "branch", null, branch) { branch = it }
+                RepositoryFields(session, form)
                 NessiePageMargin {
                     NessieButton(
                         session.deep("continue"),
@@ -86,7 +68,7 @@ internal fun DeepTestNewProject(
                             if (name.isEmpty()) name = projectName(repository)
                             step = "permission"
                         },
-                        variant = NessieButtonVariant.Primary, fullWidth = true, enabled = repositoryReady,
+                        variant = NessieButtonVariant.Primary, fullWidth = true, enabled = form.check.complete,
                     )
                 }
             }
@@ -98,19 +80,21 @@ internal fun DeepTestNewProject(
                 )
                 NessieSection {
                     NessieListRow(
-                        repository, subtitle = projDetails(session.deep("host.$host"), branch),
+                        repository,
+                        subtitle = projDetails(session.deep("host.${form.value.host}"), form.value.branch.trim()),
                         leading = NessieRowLeading.Icon(NessieIconName.Code),
                     )
                     NessieChoiceRow(
                         session.deep("new.permission.declare", named, "repository" to repository),
-                        isSelected = allowed, onClick = { allowed = !allowed }, kind = NessieChoiceKind.Multiple,
+                        isSelected = form.allowed, onClick = { form.allowed = !form.allowed },
+                        kind = NessieChoiceKind.Multiple,
                     )
                 }
                 NessiePageMargin { NessieNotice(session.deep("new.permission.records")) }
                 NessiePageMargin {
                     NessieButton(
                         session.deep("continue"), onClick = { step = "people" },
-                        variant = NessieButtonVariant.Primary, fullWidth = true, enabled = allowed,
+                        variant = NessieButtonVariant.Primary, fullWidth = true, enabled = form.allowed,
                     )
                 }
                 NessiePageMargin {
@@ -127,6 +111,7 @@ internal fun DeepTestNewProject(
                         NessieTextField(name, { name = it }, session.deep("new.people.name"), maxLength = 120)
                     }
                 }
+                InferenceChoice(session, inference, runsOn, enabled = actions.busy == null) { runsOn = it }
                 val people = colleagues.value.orEmpty()
                 if (people.isNotEmpty()) {
                     NessieSection(title = session.deep("new.people.people")) {
@@ -154,12 +139,11 @@ internal fun DeepTestNewProject(
                             }) {
                                 val made = session.post(
                                     "$DEEP_TEST/projects",
-                                    JSONObject().put("name", name.trim()).put("host", host)
-                                        .put("repository", repository).put("branch", branch.trim())
-                                        .put("token", token.trim()).put("userIds", JSONArray(chosen.toList())),
+                                    form.body().put("name", name.trim()).put("inference", runsOn)
+                                        .put("userIds", JSONArray(chosen.toList())),
                                 )
                                 // The token is not kept a moment longer than the request needed it.
-                                token = ""
+                                form.forgetToken()
                                 createdId = made.text("projectId")
                                 reviewStarted = made.optBoolean("reviewStarted")
                                 reviewRecorded = !made.isNull("investigationId")
@@ -212,20 +196,6 @@ internal fun DeepTestNewProject(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun NewProjectField(
-    session: PageSession, key: String, help: String?, value: String, secure: Boolean = false,
-    change: (String) -> Unit,
-) {
-    val label = session.deep("new.repository.$key")
-    if (secure) SecretOnScreen(value.isNotEmpty())
-    NessiePageMargin {
-        NessieFormField(label, isRequired = true, help = help?.let { session.deep("new.repository.$it") }) {
-            NessieTextField(value, change, label, isSecure = secure)
         }
     }
 }
