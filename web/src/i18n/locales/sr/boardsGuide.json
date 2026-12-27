@@ -182,7 +182,7 @@
     "items": [
       "Da stavite zadatak u epik, izaberite <strong>Epik</strong> u zadatku, ili prevucite njegovu karticu na karticu epika. Унесите најмање два знака или број тикета, па изаберите из нових резултата.",
       "Epik prikazuje <strong>Zadaci u ovom epiku</strong> i koliko ih je završeno. <strong>Dodaj zadatak</strong> pravi novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na tabli. Zadaci se učitavaju po 25. Ako se sledeća stranica ne učita, pokušajte ponovo na kraju liste.",
-      "Epik ne može biti unutar drugog epika."
+      "Epik ne može biti unutar drugog epika. Ne možete dodavati zadatke u neuspešan, otkazan ili arhiviran epik."
     ]
   },
   "dependencies": {

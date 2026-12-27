@@ -53,7 +53,7 @@ struct TicketEpicChildren: View {
           Task { await load(after: next) }
         }
       }
-      if editable {
+      if editable && !TicketBoardModel.isArchived(epic) {
         NessieListRow(ticketsText("taskDialog.epicChildrenAdd"), leading: .icon(.plus, tone: .accent)) { create() }
         NessieListRow(ticketsText("taskDialog.epicChildrenAddExisting"), leading: .icon(.folderPlus, tone: .accent)) {
           adding = true
@@ -61,6 +61,9 @@ struct TicketEpicChildren: View {
       }
     }
     .task(id: [store.revision, retries]) { await load(after: nil) }
+    .onChange(of: TicketBoardModel.isArchived(epic)) { _, closed in
+      if closed { adding = false }
+    }
     .nessieSheet(ticketsText("taskDialog.epicChildrenAddExisting"), isPresented: $adding, size: .large) {
       TicketSearchSheet(
         api: store.api,

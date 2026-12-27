@@ -431,7 +431,7 @@ const TaskDialogEditor = ({
                 <TaskEpicChildrenSection
                   boardId={hierarchy.boardId}
                   canEdit={canEdit}
-                  epicId={task.id}
+                  epic={record ?? task}
                   onAddTicket={() => setAddingToEpic(true)}
                   progress={hierarchy.progress}
                   projectId={task.projectId}

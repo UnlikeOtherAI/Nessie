@@ -182,7 +182,7 @@
     "items": [
       "Ak chcete dať tiket do epiku, vyberte <strong>Epik</strong> v tikete, alebo pretiahnite jeho kartu na kartu epiku. Zadajte aspoň dva znaky alebo číslo úlohy a vyberte z nových výsledkov.",
       "Epik zobrazuje <strong>Tikety v tomto epiku</strong> a koľko z nich je hotových. <strong>Pridať tiket</strong> vytvorí nový v ňom; <strong>Pridať existujúci…</strong> pridá tiket, ktorý už je na nástenke. Tikety sa načítavajú po 25. Ak sa ďalšia strana nenačíta, skúste to znova na konci zoznamu.",
-      "Epik nemôže byť vnútri iného epiku."
+      "Epik nemôže byť vnútri iného epiku. Do neúspešného, zrušeného alebo archivovaného epiku nemožno pridávať tikety."
     ]
   },
   "dependencies": {

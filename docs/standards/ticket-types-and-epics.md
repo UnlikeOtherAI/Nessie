@@ -80,6 +80,12 @@ must leave the current epic and its tickets unchanged. If the search fails,
 Retry repeats it in place with the same text. The picker offers no tickets
 until the read succeeds. On web, Retry returns focus to the search field.
 
+Failed, cancelled and archived epics remain visible in the parent picker
+with the reason they cannot be selected. Their own ticket lists keep links
+and allow removal for editors. Adding or reordering would submit a closed
+parent, so those actions are absent. A done epic can still take tickets
+until it is archived.
+
 ### Retrying the tickets in an epic
 
 On web, iOS and Android, Retry on the initial read requests the first page.

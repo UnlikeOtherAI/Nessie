@@ -112,6 +112,9 @@ function sources() {
     if (!reload.test(source) || !pageFailure.test(source)) {
       problems.push(`${file}: Retry must restart the failed epic read, including later pages`)
     }
+    if (!source.includes('TicketBoardModel.isArchived(epic)')) {
+      problems.push(`${file}: a closed epic cannot take new or existing tickets`)
+    }
   }
   // The project list separates restore rights from the read-only state of an archive.
   for (const file of [join(ios, 'Projects/ProjectsMenuPage.swift'), join(android, 'projects/ProjectsMenu.kt')]) {
@@ -130,6 +133,10 @@ function sources() {
     const source = readFileSync(file, 'utf8')
     if (!current.test(source) || !request.test(source) || !readFileSync(dependency, 'utf8').includes('TicketSearchRows(')) {
       problems.push(`${file}: only the current search may offer tickets to pick`)
+    }
+    if (!source.includes('selectingEpic && TicketBoardModel.isArchived(ticket)')
+        || !source.includes('"taskHierarchy.parentClosed"')) {
+      problems.push(`${file}: explain unavailable parents without hiding them from other ticket searches`)
     }
   }
   // Both platforms change together: every ticket section on one is on the other.

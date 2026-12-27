@@ -229,6 +229,24 @@ const childProofs = async ({ context, settled, shot, width }) => {
   await page.close()
 }
 
+const closedEpicProofs = async (context) => {
+  for (const state of ['failed', 'cancelled', 'archived', 'done']) {
+    const page = await open(context, `epic&epicState=${state}`)
+    const section = page.locator('[data-task-epic-children]')
+    const card = section.locator(`[data-task-epic-ticket="${CHILD}"]`)
+    await card.getByRole('link').waitFor()
+    const acceptsTickets = state === 'done'
+    for (const name of ['Add ticket', 'Add existing…']) {
+      assert.equal(await section.getByRole('button', { name, exact: true }).count(), acceptsTickets ? 1 : 0, state)
+    }
+    assert.equal(await card.getByRole('button', { name: 'Move down', exact: true }).count(), acceptsTickets ? 1 : 0)
+    await card.locator('[data-task-epic-remove]').click()
+    assert.deepEqual((await waitForWrite(page, 'PATCH', `/api/v1/tasks/${CHILD}`)).body, { parentTaskId: null })
+    await card.waitFor({ state: 'detached' })
+    await page.close()
+  }
+}
+
 const dependencyProofs = async (context) => {
   const page = await open(context, 'child&dependencies=retry&retrySearch=refund')
   const section = page.locator('[data-task-dependencies]')
@@ -303,6 +321,7 @@ export const runEpicProofs = async ({ browser, routeBytes, settled, shot }) => {
     await epicProofs({ context, settled, shot, width })
     await retryEpicPages(context)
     await childProofs({ context, settled, shot, width })
+    await closedEpicProofs(context)
     await dependencyProofs(context)
     await retiredChoice(context)
     await context.close()

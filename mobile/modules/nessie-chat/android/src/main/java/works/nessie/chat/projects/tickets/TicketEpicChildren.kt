@@ -18,7 +18,8 @@ internal fun TicketEpicChildren(store: TicketStore, epic: JSONObject, create: ()
     var next by remember(epic.id) { mutableStateOf<String?>(null) }
     var paging by remember(epic.id) { mutableStateOf<NessiePagingState>(NessiePagingState.Finished) }
     var failed by remember(epic.id) { mutableStateOf(false) }
-    var adding by remember(epic.id) { mutableStateOf(false) }
+    val closed = TicketBoardModel.isArchived(epic)
+    var adding by remember(epic.id, closed) { mutableStateOf(false) }
     var retries by remember(epic.id) { mutableIntStateOf(0) }
     val idle = store.editable && !store.writing
     val fail = session.ticket("taskDialog.epicChildrenError")
@@ -91,7 +92,7 @@ internal fun TicketEpicChildren(store: TicketStore, epic: JSONObject, create: ()
                 title = session.ticket("taskDialog.epicChildrenMore"),
             )
         }
-        if (idle) {
+        if (idle && !closed) {
             val plus = NessieRowLeading.Icon(NessieIconName.Plus, NessieTone.Accent)
             NessieListRow(session.ticket("taskDialog.epicChildrenAdd"), leading = plus, onClick = create)
             val folder = NessieRowLeading.Icon(NessieIconName.FolderPlus, NessieTone.Accent)

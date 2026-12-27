@@ -182,7 +182,7 @@
     "items": [
       "For å legge en sak i en epic velger du <strong>Epic</strong> i saken, eller drar kortet inn over epicens kort. Skriv inn minst to tegn eller et saksnummer, og velg blant de nye treffene.",
       "En epic viser <strong>Saker i denne epicen</strong> og hvor mange som er ferdige. <strong>Legg til sak</strong> oppretter en ny inni den; <strong>Legg til eksisterende…</strong> henter inn en sak som allerede er på tavlen. Sakene lastes inn 25 om gangen. Hvis neste side ikke lastes inn, kan du prøve på nytt nederst i listen.",
-      "En epic kan ikke ligge inni en annen epic."
+      "En epic kan ikke ligge inni en annen epic. Du kan ikke legge til saker i en mislykket, avbrutt eller arkivert epic."
     ]
   },
   "dependencies": {

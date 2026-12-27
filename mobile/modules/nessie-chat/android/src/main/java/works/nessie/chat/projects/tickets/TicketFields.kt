@@ -148,6 +148,7 @@ internal fun TicketChoiceFields(store: TicketStore) {
             }
             TicketSearchResults(
                 session, "isEpic=true&boardId=${segment(store.boardId)}", setOf(store.taskId.orEmpty()),
+                selectingEpic = true,
             ) { epic ->
                 choosingEpic = false
                 save { store.setEpic(epic.id, epic) }
