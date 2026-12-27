@@ -3010,8 +3010,8 @@ kind = "test"
 run = "pnpm --filter @nessie/admin test:e2e:dev-work && mkdir -p dev-work-pictures && cp $HOME/.nessie/testing/dev-work/ticket-*.png dev-work-pictures/"
 
 [recipes.dev-t3-db]
-description = "Build API and worker, typecheck API, and run Dev T3 environment & ticket-writer DB suites on disposable Postgres"
-timeout = "45m"
+description = "Build and typecheck API and worker, then run Dev T3 environment and ticket suites on disposable Postgres"
+timeout = "90m"
 requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { settleMergedWriter } from '../../src/control/ticket-merge-reconciliation.js'
+import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import { HEAD } from './repository-feedback-host-fixture.js'
 import { feedbackRoutingFixture } from './repository-feedback-routing-fixture.js'
@@ -39,7 +40,7 @@ test('external merge wakes the ticket once even when the writer is offline and a
 })
 
 test('a retired writer with an already observed external merge still wakes active work', dbOnly, async t => {
-  const { db, host, writer, work, sweep, notices } = await feedbackRoutingFixture(t, 'github')
+  const { db, host, writer, work, sweep, notices, deps, transport, link } = await feedbackRoutingFixture(t, 'github')
   await db.agentTicketWork.update({ where: { id: work.id },
     data: { pullRequestUrl: writerPullRequestUrl(writer), awaitingAnswerAt: new Date() } })
   host.state.pull.state = 'closed'
@@ -55,4 +56,12 @@ test('a retired writer with an already observed external merge still wakes activ
   const reminder = await db.agentReminder.findFirstOrThrow({ where: { workId: work.id, status: 'pending' } })
   assert.ok(reminder.note?.includes(HEAD))
   assert.equal(notices.length, 0)
+  const retired = await readWriter(db, writer.id)
+  assert.ok(retired)
+  const remote = deps()
+  const settle = () => settleMergedWriter(db, retired, link, remote.resolver, remote.connect, remote.routes())
+  assert.equal(await settle(), false, 'do not touch a thread somebody reopened')
+  transport.stopped = true
+  assert.equal(await settle(), true)
+  assert.equal(await settle(), false, 'settled once')
 })

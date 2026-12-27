@@ -23,7 +23,8 @@ export function feedbackHost(writer: TicketWriter) {
     comment: '', review: '', objection: false, inline: false, secondPage: false, check: 'success',
     queue: false, queueReadFails: false, partial: false, reviewReadFails: false, pageCap: 50, morePages: false,
     totalHeader: false, reviewReplay: false, retryAfter: null as string | null,
-    followUps: [] as Record<string, unknown>[], objectionAgain: false, reviewCount: 0, mergeCommit: null as string | null,
+    followUps: [] as Record<string, unknown>[], objectionAgain: false, reviewCount: 0,
+    mergeCommit: null as string | null,
   }
   const calls: string[] = []
   let beforeRead: (() => Promise<void>) | undefined

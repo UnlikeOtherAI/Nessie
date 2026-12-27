@@ -148,7 +148,8 @@ async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim
     const state = stateSchema.parse(row.feedbackState ?? {})
     state.readAfter = readAfter
     if (remote) await reconcileMergedTicket(tx, writer, remote, state)
-    if (remote && state.snapshot?.state !== remote.state) {
+    if (remote?.state === 'merged' && state.mergeWake === remote.mergeCommit) state.status = 'confirmed'
+    if (remote && (state.snapshot?.state !== remote.state || state.snapshot.mergeCommit !== remote.mergeCommit)) {
       const payload = history({ writer }, 'observed', { snapshot: remote, changed: 1, objections: 0 })
       await tx.agentTriggerDelivery.create({ data: { triggerId: claim.repositoryTriggerId,
         launchRevision: fresh.launchRevision, source: feedbackSource, subjectKey: writer.id, payload,

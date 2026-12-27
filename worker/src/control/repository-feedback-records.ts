@@ -21,7 +21,8 @@ const request = storedRequest.transform(({ dispatching, ...row }) => ({
   ...row, phase: row.phase ?? (dispatching ? 'dispatching' : 'armed'),
 }))
 
-export const stateSchema = z.object({ mergeWake: z.string().optional(), snapshot: repositoryFeedbackSnapshot.optional(),
+export const stateSchema = z.object({ settledMerge: z.string().optional(), mergeWake: z.string().optional(),
+  snapshot: repositoryFeedbackSnapshot.optional(),
   notified: repositoryFeedbackSnapshot.optional(), outbox: request.optional(),
   historyId: uuid.optional(), generation: uuid.optional(), launchRevision: z.string().optional(),
   status: z.enum(['unverified', 'confirmed']).optional(), readAfter: z.string().datetime().optional() })

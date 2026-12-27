@@ -15,6 +15,10 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
   if (!writer) return
   if (writer.releasedAt) {
     if (writer.withdrawnAt) await reconcilePublication(db, writer, routes, publicationHost)
+    if (writer.withdrawnAt && writer.prNumber && !writer.workUnitId) {
+      const archived = await db.devThreadLink.findUnique({ where: { id } })
+      if (archived) await settleMergedWriter(db, writer, archived, resolver, connect, routes)
+    }
     return
   }
   const link = await db.devThreadLink.findUnique({ where: { id } })
@@ -166,7 +170,13 @@ export async function reconcileTicketWriters(db: PrismaClient, resolver: SecretR
   const rows = await db.$queryRaw<{ id: string }[]>`
     WITH due AS (
       SELECT id FROM dev_ticket_writers WHERE source = 't3' AND (released_at IS NULL OR
-        (withdrawn_at IS NOT NULL AND pr_attempt_at IS NOT NULL AND pr_number IS NULL AND publication IS NOT NULL))
+        (withdrawn_at IS NOT NULL AND pr_attempt_at IS NOT NULL AND pr_number IS NULL AND publication IS NOT NULL)
+        OR (released_at IS NOT NULL AND withdrawn_at IS NOT NULL AND feedback_state ? 'mergeWake'
+          AND feedback_state->>'mergeWake' IS DISTINCT FROM feedback_state->>'settledMerge'
+          AND shutdown->>'archived' = 'true' AND shutdown->>'missing' IS NULL
+          AND (checked_at IS NULL OR checked_at < now() - interval '5 minutes')
+          AND EXISTS (SELECT 1 FROM agent_ticket_work w WHERE w.id = dev_ticket_writers.work_id
+            AND w.status = 'active' AND w.ended_at IS NULL)))
         AND (checked_at IS NULL OR checked_at < now() - interval '30 seconds')
       ORDER BY checked_at NULLS FIRST, id LIMIT 8 FOR UPDATE SKIP LOCKED
     ) UPDATE dev_ticket_writers w SET checked_at = now() FROM due WHERE w.id = due.id RETURNING w.id`

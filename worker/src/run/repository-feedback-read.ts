@@ -115,7 +115,8 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
     && row.body?.split(/\r?\n/).includes(pullRequestMarker(writer))
   const valid = (row: z.infer<typeof pull>) => row.number === writer.prNumber && belongs(row)
   const identity = z.object({ login: z.string() }).parse(await read('/user'))
-  if (!sameRepo(repository.parse(await read(root))) || identity.login.toLowerCase() !== route.publisher.toLowerCase()) {
+  const liveRepository = repository.parse(await read(root))
+  if (!sameRepo(liveRepository) || identity.login.toLowerCase() !== route.publisher.toLowerCase()) {
     throw new Error('Publisher repository identity changed')
   }
   const first = pull.parse(await read(pr))
@@ -129,7 +130,7 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
   // Keep the original binding. A list entry alone never proves a merge or authorizes delivery.
   if (github && first.merged && !writer.workUnitId) {
     const query = new URLSearchParams({ state: 'closed', base: route.base, per_page: '10',
-      head: route.repository.split('/')[0] + ':' + writer.branch })
+      head: liveRepository.full_name.split('/')[0] + ':' + writer.branch })
     const listed = await read(root + '/pulls?' + query).catch(() => undefined)
     const candidates = z.array(z.object({ number: z.number().int().positive().safe() })).safeParse(listed)
     const followUps = []

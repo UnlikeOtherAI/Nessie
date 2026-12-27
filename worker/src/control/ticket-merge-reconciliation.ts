@@ -1,7 +1,7 @@
 import { physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import { t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { DevThreadLink, PrismaClient, Prisma } from '@prisma/client'
-import { currentWriter, type TicketWriter } from '../run/dev-ticket-writer.js'
+import { currentWorkspace, currentWriter, endedWriter, type TicketWriter } from '../run/dev-ticket-writer.js'
 import type { RepositoryFeedbackSnapshot } from '../run/repository-feedback-read.js'
 import { writerPullRequestUrl } from '../run/repository-feedback-changes.js'
 import { deliveryReceipt, wakeTicketNow } from '../run/ticket-work-delivery.js'
@@ -55,38 +55,57 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
   resolver: SecretResolver, connect: typeof devT3Connection, routes: WorkspaceReader) {
   const threadId = link.threadId
   if (!threadId || !writer.prNumber || writer.workUnitId || writer.pendingTurn || writer.publication) return false
+  const retired = Boolean(writer.releasedAt && writer.withdrawnAt)
+  if (writer.id !== link.id || writer.sessionId !== threadId || writer.intent.environmentId !== link.environmentId
+    || writer.intent.t3ProjectId !== link.remoteProjectId || writer.teamId !== link.teamId
+    || writer.organizationId !== link.organizationId || writer.projectId !== link.projectId
+    || writer.taskId !== link.taskId || writer.agentId !== link.agentId) return false
   const eligible = async (tx: Prisma.TransactionClient) => {
-    const row = await tx.devTicketWriter.findFirst({ where: { id: writer.id, pendingTurn: null, releasedAt: null,
-      withdrawnAt: null, sessionId: threadId, prNumber: writer.prNumber, lastRunId: writer.lastRunId },
+    const row = await tx.devTicketWriter.findFirst({ where: { id: writer.id, pendingTurn: null,
+      releasedAt: retired ? { not: null } : null, withdrawnAt: retired ? { not: null } : null,
+      sessionId: threadId, prNumber: writer.prNumber, lastRunId: writer.lastRunId },
       select: { feedbackState: true } })
     const state = stateSchema.safeParse(row?.feedbackState).data
-    if (!state?.mergeWake || state.outbox || state.status !== 'confirmed' || state.snapshot?.state !== 'merged'
+    if (!state?.mergeWake || state.settledMerge === state.mergeWake || state.outbox
+      || state.status !== 'confirmed' || state.snapshot?.state !== 'merged'
       || state.snapshot.mergeCommit !== state.mergeWake) return
     const work = await tx.agentTicketWork.findFirst({ where: { id: writer.workId, status: 'active', endedAt: null,
       taskId: writer.taskId, projectId: writer.projectId, agentId: writer.agentId, lastPrState: 'MERGED',
       pullRequestUrl: writerPullRequestUrl(writer) }, select: { deliveryReceipt: true, triggerId: true } })
     const gate = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
-    if (work?.triggerId && !gate.hold && !gate.deliveryPolicy) return work.triggerId
+    if (work?.triggerId && !gate.hold && !gate.deliveryPolicy) {
+      return { triggerId: work.triggerId, sha: state.mergeWake }
+    }
   }
-  const triggerId = await eligible(db)
-  if (!triggerId) return false
+  const target = await eligible(db)
+  if (!target) return false
+  const { triggerId, sha } = target
   const { client, credentialDigest } = await connect(db, resolver, writer.organizationId,
     writer.intent.instanceId, triggerId)
   if (credentialDigest !== link.credentialDigest) return false
   return db.$transaction(async tx => {
     const all = await physicalT3OrganizePolicy(tx, { threadId, registrationId: link.environmentId,
       executorId: writer.machineId }, { lock: true, retiringWriterId: writer.id })
-    if (all.holds.length || await eligible(tx) !== triggerId) return false
-    await currentWriter(tx, writer, link, routes, true)
+    const current = await eligible(tx)
+    if (all.holds.length || current?.triggerId !== triggerId || current.sha !== sha) return false
+    if (retired) {
+      await endedWriter(tx, writer, link)
+      await currentWorkspace(tx, writer, link, routes)
+    } else await currentWriter(tx, writer, link, routes, true)
     const read = async () => (await client.read(threadId, { limit: 1 }, 50, 4000)).thread
     const thread = await read()
     if (thread.movedTo || thread.projectId !== writer.intent.t3ProjectId || t3TurnBusy(thread)
       || thread.latestRunId !== writer.lastRunId || thread.branch !== writer.branch
       || !thread.worktreePath || thread.worktreePath !== writer.worktree) return false
-    if (!thread.archived && !thread.settled) await client.organizeThread(threadId, { action: 'settle' })
+    if (retired && !thread.archived) return false
+    if (!thread.settled) await client.organizeThread(threadId, { action: 'settle' })
     const after = await read()
-    if ((!after.settled && !after.archived) || after.movedTo || t3TurnBusy(after)
+    if (!after.settled || after.movedTo || t3TurnBusy(after)
       || after.latestRunId !== writer.lastRunId || after.projectId !== writer.intent.t3ProjectId) return false
+    const recorded = await tx.$executeRaw`UPDATE dev_ticket_writers
+      SET feedback_state = feedback_state || jsonb_build_object('settledMerge', ${sha}::text)
+      WHERE id = ${writer.id}::uuid AND feedback_state->>'mergeWake' = ${sha}`
+    if (!recorded || retired) return recorded === 1
     const changed = await tx.devTicketWriter.updateMany({ where: { id: writer.id, sessionId: threadId,
       pendingTurn: null, lastRunId: writer.lastRunId, withdrawnAt: null, releasedAt: null },
     data: { withdrawnAt: new Date(), checkedAt: null } })

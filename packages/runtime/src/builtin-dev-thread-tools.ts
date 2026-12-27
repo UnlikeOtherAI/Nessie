@@ -20,10 +20,10 @@ export const DEV_THREAD_TOOLS = [
   tool('dev_thread_start', 'Start ticket thread',
     'Start an isolated writer for a ticket or work unit.',
     'Start the one session of a ticket, using a workspace and exact model options from dev_machines. '
-    + 'It does the whole ticket: code, tests, fixes and having the change reviewed. Drive every later step with dev_thread_send. '
+    + 'It does the whole ticket: code, tests, fixes and having the change reviewed. Steer with dev_thread_send. Use dev_thread_coordinate for pending questions. '
     + 'Use an advertised effort or the exact offered option ID. Retry a lost reply with the identical arguments and key. '
     + 'Never ask it to install tools, use personal credentials or open another PR. It merges its own PR only when the '
-    + 'ticket instructions let you merge and the review passed.',
+    + 'ticket and repository permit it and required checks, Evals and review passed. Resolve conflicts on the PR branch.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
       workUnitId: { type: 'string', format: 'uuid', description: 'An admitted work unit of this ticket.' },
       t3ProjectId: { type: 'string', description: 'The T3 project id in that environment.' }, requestKey, message,
