@@ -14,6 +14,7 @@ import SwiftUI
   @State private var agents: [ChatValue] = []
   @State private var query = ""
   @State private var loaded = false
+  @State private var loadProblem: String?
   @State private var busy = false
   @State private var problem: String?
   @State private var visit = UUID()
@@ -122,19 +123,21 @@ import SwiftUI
   }
 
   @MainActor private func load() async {
+    loaded = false
+    loadProblem = nil
     do {
       async let identity = api.get("/api/auth/me")
       async let users = api.get("/api/v1/identity/users")
       async let roster = api.get("/api/v1/agents?scope=all")
       let (meResult, usersResult, rosterResult) = try await (identity, users, roster)
+      guard !Task.isCancelled else { return }
       me = meResult
       people = usersResult.items
       agents = rosterResult.items
       loaded = true
       problem = nil
     } catch where !Task.isCancelled {
-      problem = error.localizedDescription
-      loaded = true
+      loadProblem = chatFormError(error, "Something went wrong. Try again.")
     } catch {}
   }
 
@@ -194,8 +197,11 @@ import SwiftUI
           } else if loaded && hasRecipients && !addressReady && !addressLocked {
             NessieNotice(L("Conversation unavailable"), tone: .danger)
           }
-          if !loaded {
-            ProgressView().tint(palette.link).frame(maxWidth: .infinity).listRowBackground(palette.surface)
+          if let loadProblem {
+            NessieErrorState(loadProblem, layout: .inline) { Task { await load() } }
+              .listRowBackground(palette.surface)
+          } else if !loaded {
+            NessieSpinner(L("Loading…")).listRowBackground(palette.surface)
           } else {
             if !filteredPeople.isEmpty {
               Section(L("People")) {
@@ -267,6 +273,7 @@ import SwiftUI
           Button(L("Open"), action: openConversationOnly).disabled(addressLocked || !addressReady)
         }
       }
+      .onChange(of: address) { _, _ in problem = nil }
       .task { await load() }
       .onDisappear {
         visit = UUID()

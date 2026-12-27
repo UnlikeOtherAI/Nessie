@@ -70,7 +70,7 @@ extension ChatComposerView {
     }
   }
 
-  private var notice: String? { model.error ?? dictation.error ?? voice.error }
+  private var notice: String? { model.error ?? model.openingError ?? dictation.error ?? voice.error }
 
   @ViewBuilder var notices: some View {
     if let notice {
@@ -84,6 +84,7 @@ extension ChatComposerView {
         }
         Button(L("Dismiss")) {
           model.error = nil
+          model.openingError = nil
           dictation.error = nil
           dictation.needsSettings = false
           voice.error = nil

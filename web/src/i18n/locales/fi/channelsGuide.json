@@ -108,7 +108,7 @@
     ],
     "items": [
       "Kun valitset agentin @-valikosta, et samalla merkitse samannimistä henkilöä.",
-      "Jos keskustelu ei avaudu ennen lähetystä, voit edelleen muokata viestiä ja vaihtaa vastaanottajia.",
+      "Jos keskustelu ei avaudu ennen lähetystä, voit edelleen muokata viestiä ja vaihtaa vastaanottajia. Jos vastaanottajaluettelo ei lataudu, voit yrittää uudelleen menettämättä luonnosta.",
       "Jos lähetyksestä ei tule vahvistusta, avaa <strong>Uusi viesti</strong> uudelleen samalla laitteella ja yritä uudelleen. Vastaanottajat pysyvät samoina.",
       "Valitse kahdenkeskiseen keskusteluun yksi henkilö, ryhmään useita tai itsellesi osoitettuun muistiinpanoon oma nimesi. Verkkoversiossa voit lyhentää pitkää luonnosta ennen vastaanottajan valintaa.",
       "Yksityisviestin ihmiset pysyvät samoina. Jos haluat tuoda mukaan lisää ihmisiä, aloita kanava.",

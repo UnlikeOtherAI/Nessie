@@ -236,6 +236,9 @@ extension EnvironmentValues {
       try? await Task.sleep(for: .milliseconds(600))
       if !Task.isCancelled { composing = true }
     }
+    .onChange(of: draft.address) { _, _ in
+      model.openingError = nil
+    }
     .onChange(of: ObjectIdentifier(api), initial: true) { _, _ in
       model.sent = messageSent
       guard model.api !== api, model.api.drafts === api.drafts else { return }

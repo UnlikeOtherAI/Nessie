@@ -332,11 +332,17 @@ try {
     if (attempt === 1) await removeTaylor.click()
   }
   await composeEditor.press('Enter')
-  await page.getByRole('alert').filter({ hasText: 'Could not start chat.' }).waitFor()
+  const startError = page.getByRole('alert').filter({ hasText: 'Could not start chat.' })
+  await startError.waitFor()
   assert.equal((await fixtureState()).channelCreates.length, 1)
   assert.equal((await fixtureState()).messageRequests.length, 0)
   assert.equal(await removeTaylor.isEnabled(), true, 'a failed room lookup cannot lock the address')
   assert.equal(await page.getByRole('button', { name: 'Retry sending this message' }).count(), 0)
+  await removeTaylor.click()
+  await startError.waitFor({ state: 'detached' })
+  await recipient.fill('Taylor')
+  await page.getByRole('button', { name: /Taylor Example/ }).click()
+  await removeTaylor.waitFor()
   await composeEditor.fill('Still editable')
   await composeEditor.fill('A first message that must not be duplicated')
   await page.getByRole('button', { name: 'Back to Channels' }).click()
@@ -348,6 +354,25 @@ try {
   await restoredEditor.waitFor()
   assert.equal((await restoredEditor.innerText()).trim(), 'A first message that must not be duplicated')
 
+  // A draft can outlive a recipient. Neither a failed read nor an inactive chip is a new address.
+  await page.goto(`${fixtureUrl}?directory=inactive`)
+  await page.getByText('Conversation unavailable', { exact: true }).waitFor()
+  await restoredEditor.press('Enter')
+  assert.equal((await fixtureState()).channelCreates.length, 1)
+  for (const source of ['people', 'agents']) {
+    await page.goto(`${fixtureUrl}?directory=${source}`)
+    const label = source === 'people' ? 'People could not be loaded.' : 'Agents could not be loaded.'
+    await page.getByText(label).waitFor()
+    if (source === 'people') {
+      await restoredEditor.press('Enter')
+      assert.equal((await fixtureState()).channelCreates.length, 1)
+    }
+    await page.getByRole('button', { name: 'Retry', exact: true }).click()
+    await page.getByText(label).waitFor({ state: 'hidden' })
+    await removeTaylor.waitFor()
+    assert.equal((await restoredEditor.innerText()).trim(), 'A first message that must not be duplicated')
+    assert.equal((await fixtureState()).messageRequests.length, 0)
+  }
   await page.evaluate(() => {
     const state = window.__composerRecoveryFixture.readState()
     state.nextMessageIsDeferred = true
