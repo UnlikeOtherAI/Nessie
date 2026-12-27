@@ -153,3 +153,24 @@ the default inline assertions on the changed revision; its suite-specific
 signature details form has no required fields or native constraints, and the
 import mapping form uses custom mapping status with plain controls, so neither
 has an empty-submit screenshot state to add. These are local-only journeys.
+
+## Custom app connection method
+
+The local `test:e2e:app-transport-recovery` journey opens Manage at 390 and
+1280 px. On an existing fixture server, run the exported `verifyTransportRecovery(page, origin)`
+from `admin/e2e/app-transport-recovery/recovery.mjs` in a fresh tab at each size.
+On `/e2e/app-transport-recovery/index.html`, `?fail=read` refuses the first read
+and `?fail=refresh` refuses the refresh after choosing Streamable HTTP.
+Both hide the address and selector until Retry succeeds without a write.
+With `?fail=save`, the first HTTP save fails. Legacy SSE returns until Retry
+saves HTTP. The held cases choose HTTP and then SSE before HTTP finishes.
+The runner releases HTTP and delays its refresh past the second response.
+With `?hold=1&fail=reverse`, check HTTP after refusal, then Retry and reopen
+to confirm SSE. With `?hold=1`, the return to SSE succeeds immediately.
+
+For the installed iOS and Android apps, use the tablet fixture with
+`ADMIN_NATIVE_FIXTURE=1 ADMIN_NATIVE_TRANSPORT_RECOVERY=1`. Open
+`/admin/apps/studio-test?tab=manage`. Retry the initial read, select HTTP and
+return to SSE within 3.5 seconds. The failed second write must show HTTP.
+Retry, leave Manage and reopen it. Confirm SSE and the same server address.
+The stub accepts only the three method-only requests in that order.

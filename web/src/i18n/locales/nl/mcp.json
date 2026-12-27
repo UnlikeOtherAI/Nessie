@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Een dienst herstellen of de verbinding verbreken",
     "items": [
+      "Open in je aangepaste app <strong>Beheren → Verbindingsmethode</strong>. Nessie slaat je laatste keuze op. Als het laden of opslaan mislukt, kies je <strong>Opnieuw proberen</strong>.",
       "Is het providervenster geblokkeerd, selecteer dan in het verbindingsvenster <strong>Inloggen openen ↗</strong>. Log in met het account dat je wilde verbinden.",
       "Zegt de verbinding <strong>Opnieuw verbinden nodig</strong>, open haar dan op de apppagina en selecteer <strong>Opnieuw verbinden</strong>. Rond het inloggen bij de provider af of geef een nieuwe sleutel op als daarom wordt gevraagd.",
       "Als de verbindingskaart in de chat niet wordt bijgewerkt, kies je <strong>Opnieuw proberen</strong> om de status te controleren. Je sleutel wordt niet opnieuw verzonden en je routines worden niet nog eens hervat.",

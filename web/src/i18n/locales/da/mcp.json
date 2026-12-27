@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Reparer eller afbryd en tjeneste",
     "items": [
+      "Åbn <strong>Administrer → Forbindelsesmetode</strong> i den brugerdefinerede app. Nessie gemmer dit seneste valg. Hvis indlæsning eller lagring mislykkes, skal du vælge <strong>Prøv igen</strong>.",
       "Hvis udbyderens vindue blev blokeret, skal du vælge <strong>Åbn login ↗</strong> i forbindelsesdialogen. Log ind med den konto, du ville forbinde.",
       "Hvis forbindelsen siger <strong>Skal forbindes igen</strong>, skal du åbne den på appsiden og vælge <strong>Forbind igen</strong>. Gennemfør udbyderens login, eller angiv en ny nøgle, hvis du bliver bedt om det.",
       "Hvis forbindelseskortet i chatten ikke opdateres, skal du vælge <strong>Prøv igen</strong> for at se status. Det sender ikke nøglen eller genoptager rutinerne igen.",

@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Deisigh nó dícheangail seirbhís",
     "items": [
+      "San aip shaincheaptha, oscail <strong>Bainistigh → Modh ceangail</strong>. Sábhálann Nessie an rogha dheireanach a rinne tú. Má theipeann ar an luchtú nó ar an sábháil, roghnaigh <strong>Bain triail eile as</strong>.",
       "Má cuireadh bac ar fhuinneog an tsoláthraí, roghnaigh <strong>Open sign-in ↗</strong> sa dialóg ceangail. Sínigh isteach leis an gcuntas a bhí beartaithe agat a cheangal.",
       "Má deir an ceangal <strong>Needs reconnecting</strong>, oscail é ar leathanach na haipe agus roghnaigh <strong>Reconnect</strong>. Críochnaigh síniú isteach an tsoláthraí nó tabhair eochair nua má iarrtar ort.",
       "Mura nuashonraítear an cárta ceangail sa chomhrá, roghnaigh <strong>Bain triail eile as</strong> chun an stádas a sheiceáil. Ní sheolfar d’eochair arís ná ní chuirfear tús le do ghnáthaimh an dara huair.",

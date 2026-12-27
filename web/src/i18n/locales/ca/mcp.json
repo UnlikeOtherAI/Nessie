@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Repara o desconnecta un servei",
     "items": [
+      "A l’aplicació personalitzada, obriu <strong>Gestiona → Mètode de connexió</strong>. Nessie desa la vostra última selecció. Si falla la càrrega o el desament, trieu <strong>Torna-ho a provar</strong>.",
       "Si la finestra del proveïdor s’ha bloquejat, selecciona <strong>Obre l’inici de sessió ↗</strong> al diàleg de connexió. Inicia sessió amb el compte que volies connectar.",
       "Si la connexió diu <strong>Cal tornar a connectar</strong>, obre-la a la pàgina de l’aplicació i selecciona <strong>Torna a connectar</strong>. Completa l’inici de sessió del proveïdor o proporciona una clau nova si se’t demana.",
       "Si la targeta de connexió del xat no s’actualitza, tria <strong>Torna-ho a provar</strong> per comprovar-ne l’estat. Això no tornarà a enviar la clau ni a reprendre les rutines.",

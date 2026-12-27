@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Ripari o disconnetti un servizio",
     "items": [
+      "Nella tua app personalizzata, apri <strong>Gestisci → Metodo di connessione</strong>. Nessie salva la tua ultima scelta. Se il caricamento o il salvataggio non riesce, seleziona <strong>Riprova</strong>.",
       "Se la finestra del fornitore è stata bloccata, seleziona <strong>Apri l'accesso ↗</strong> nella finestra di connessione. Accedi con l'account che intendevi connettere.",
       "Se la connessione indica <strong>Richiede riconnessione</strong>, aprila nella pagina dell'app e seleziona <strong>Riconnetti</strong>. Completa l'accesso del fornitore o fornisci una nuova chiave se richiesto.",
       "Se la scheda di connessione nella chat non si aggiorna, scegli <strong>Riprova</strong> per verificarne lo stato. La chiave non verrà inviata di nuovo e le routine non riprenderanno una seconda volta.",

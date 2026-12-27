@@ -1,4 +1,3 @@
-import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import type { AppDetailRecord } from '@nessie/schemas'
 
@@ -8,6 +7,7 @@ import { useAutosave } from '../../../hooks/useAutosave'
 import { appText } from '../../../i18n/apps'
 import { Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
+import { QueryState } from '../../shared/QueryState'
 import { SaveStatus } from '../../shared/SaveStatus'
 
 /**
@@ -16,27 +16,20 @@ import { SaveStatus } from '../../shared/SaveStatus'
  * refusal puts back the one in use and says why.
  */
 export function useTransportForm(appId: string, current: 'http' | 'sse') {
-  const [transport, setTransport] = useState(current)
-  const [base, setBase] = useState(current)
-  // The method in use moved — this page's write landing, or somebody else's: the select follows it.
-  if (base !== current) {
-    setBase(current)
-    setTransport(current)
-  }
-  const [error, setError] = useState<string | null>(null)
+  const [choice, setChoice] = useState(current)
   const correct = useCorrectCustomAppTransport()
   const autosave = useAutosave<{ transport: 'http' | 'sse' }>(
     (change) => correct.mutateAsync({ appId, transport: change.transport }),
-    (_change, cause) => {
-      setError(formErrorMessage(cause, appText('manage.transportSaveFailed')))
-      setTransport(current)
-    },
   )
-
+  const error = autosave.state === 'failed'
+    ? formErrorMessage(autosave.error, appText('manage.transportSaveFailed')) : null
+  // While a write is in flight the next choice can be the original server value.
+  // Compare against the visible choice so that reversal still reaches the queue.
+  const transport = autosave.state === 'saving' ? choice : current
   const change = (next: 'http' | 'sse') => {
-    setTransport(next)
-    setError(null)
-    if (next !== current) autosave.save({ transport: next })
+    if (next === transport) return
+    setChoice(next)
+    autosave.save({ transport: next })
   }
   return { transport, change, error, autosave }
 }
@@ -72,9 +65,12 @@ const TransportForm = ({ appId, current, url }: {
 export const AppTransportControl = ({ app }: { app: AppDetailRecord }) => {
   const transport = useCustomAppTransport(app.id, app.canEditTransport)
   if (!app.canEditTransport) return null
-  if (transport.isPending) return <Skeleton label={appText('manage.transportLoading')} variant="list" />
-  if (!transport.data) {
-    return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{appText('manage.transportLoadFailed')}</p>
-  }
-  return <TransportForm appId={app.id} current={transport.data.transport} key={app.id} url={transport.data.url} />
+  return (
+    <QueryState className="py-2" query={transport}
+      loadingLabel={appText('manage.transportLoading')} errorLabel={appText('manage.transportLoadFailed')}>
+      {() => transport.data && (
+        <TransportForm appId={app.id} current={transport.data.transport} key={app.id} url={transport.data.url} />
+      )}
+    </QueryState>
+  )
 }

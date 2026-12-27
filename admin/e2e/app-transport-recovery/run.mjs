@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { verifyTransportRecovery } from './recovery.mjs'
 
 const evidence = resolve(process.env.NESSIE_APP_TRANSPORT_EVIDENCE ?? 'e2e/screenshots/app-transport-recovery')
 await mkdir(evidence, { recursive: true })
@@ -38,6 +39,13 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   assert.equal(await page.getByLabel('Connection method').inputValue(), 'http')
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'reopened-http-phone.png') })
+  for (const width of [390, 1280]) {
+    const recovery = await context.newPage()
+    recovery.on('pageerror', (error) => errors.push(error.message))
+    await recovery.setViewportSize({ width, height: 844 })
+    await verifyTransportRecovery(recovery, ADMIN_URL)
+    await recovery.close()
+  }
   assert.deepEqual(errors, [])
   await context.close()
   console.log(`Custom app transport visual proof passed: ${evidence}`)

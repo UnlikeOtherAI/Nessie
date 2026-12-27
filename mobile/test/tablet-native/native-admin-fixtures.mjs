@@ -60,10 +60,13 @@ export function createNativeAdminFixtures() {
     ? computerRecovery(id(60), user, agent, accessOwner, recovery) : null
   const schedule = process.env.ADMIN_NATIVE_STATUS_RECOVERY === '1'
     ? scheduleRecovery(id, user, date) : null
+  const transport = process.env.ADMIN_NATIVE_TRANSPORT_RECOVERY === '1' ? transportRecovery(id(83)) : null
   const respond = (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const reject = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
     const result = (data, meta) => route.fulfill({ json: { data, meta } })
+    const transportResponse = transport?.(request, result, reject)
+    if (transportResponse) return transportResponse
     const computerResponse = pairing?.(request, result, reject, identity?.context) ?? computer?.(request, result, reject)
     if (computerResponse) return computerResponse
     const scheduleResponse = schedule?.(request, result, reject)
@@ -257,6 +260,44 @@ export function createNativeAdminFixtures() {
     get teamId() { return identity?.context.teamId },
     agent, body, page, stats, todos, mail, publishing, access, report, review, changes,
     templateWrites, templateChecks, supervision, respond,
+  }
+}
+
+// /admin/apps/studio-test?tab=manage. Delay HTTP, then refuse the first return to SSE.
+function transportRecovery(id) {
+  const path = '/api/v1/integrations/mcp/catalog/' + id
+  let reads = 0
+  let writes = 0
+  let transport = 'sse'
+  const entry = () => ({
+    protocol: transport, defaultTransportConfig: { transport, url: 'https://studio.example.test/mcp' },
+  })
+  return (request, result, reject) => {
+    const { pathname } = new URL(request.url())
+    if (request.method() === 'GET' && pathname === '/api/v1/integrations/apps/studio-test') {
+      return result({
+        id, slug: 'studio-test', name: 'studio-test', displayName: 'Studio test', appSource: 'custom',
+        canEditTransport: true, availableForNewConnections: false, connections: [], agentsWithAccess: [],
+        locks: [], lockScopes: [], state: 'available', capabilities: { tools: [] },
+      })
+    }
+    if (request.method() === 'GET' && pathname === path) {
+      return ++reads === 1 ? reject(403, 'FORBIDDEN', 'Connection unavailable.') : result(entry())
+    }
+    if (request.method() !== 'PATCH' || pathname !== path + '/transport') return
+    const body = request.postDataJSON()
+    const expected = ['http', 'sse', 'sse'][writes]
+    if (!expected || body.transport !== expected || Object.keys(body).length !== 1) {
+      return reject(400, 'BAD_REQUEST', 'Unexpected connection change.')
+    }
+    writes += 1
+    if (writes === 1) return new Promise(resolve => setTimeout(resolve, 3500)).then(() => {
+      transport = 'http'
+      return result(entry())
+    })
+    if (writes === 2) return reject(400, 'BAD_REQUEST', 'Retry the last choice.')
+    transport = 'sse'
+    return result(entry())
   }
 }
 

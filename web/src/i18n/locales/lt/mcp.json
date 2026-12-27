@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Pataisykite arba atjunkite paslaugą",
     "items": [
+      "Pasirinktinėje programėlėje atverkite <strong>Valdyti → Prisijungimo būdas</strong>. „Nessie“ išsaugo paskutinį jūsų pasirinkimą. Jei nepavyksta įkelti arba išsaugoti, pasirinkite <strong>Bandyti dar kartą</strong>.",
       "Jei teikėjo langas buvo užblokuotas, ryšio dialoge pasirinkite <strong>Atidaryti prisijungimą ↗</strong>. Prisijunkite paskyra, kurią ketinote prijungti.",
       "Jei ryšys sako <strong>Reikia prijungti iš naujo</strong>, atidarykite jį programos puslapyje ir pasirinkite <strong>Prisijungti iš naujo</strong>. Užbaikite teikėjo prisijungimą arba, jei prašoma, pateikite naują raktą.",
       "Jei pokalbyje nepavyksta atnaujinti ryšio kortelės, pasirinkite <strong>Bandyti dar kartą</strong> ir patikrinkite būseną. Raktas nebus siunčiamas, o įprastos užduotys nebus tęsiamos antrą kartą.",

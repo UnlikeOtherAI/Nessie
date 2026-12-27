@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Opravte alebo odpojte službu",
     "items": [
+      "Vo vlastnej aplikácii otvorte <strong>Spravovať → Spôsob pripojenia</strong>. Nessie uloží vašu poslednú voľbu. Ak sa načítanie alebo uloženie nepodarí, vyberte <strong>Skúsiť znova</strong>.",
       "Ak bolo okno poskytovateľa zablokované, v dialógu pripojenia vyberte <strong>Otvoriť prihlásenie ↗</strong>. Prihláste sa účtom, ktorý ste chceli pripojiť.",
       "Ak pripojenie oznámi <strong>Vyžaduje opätovné pripojenie</strong>, otvorte ho na stránke aplikácie a vyberte <strong>Znova pripojiť</strong>. Dokončite prihlásenie u poskytovateľa alebo na výzvu zadajte nový kľúč.",
       "Ak sa karta pripojenia v čete neaktualizuje, vyberte <strong>Skúsiť znova</strong> a skontrolujte stav. Kľúč sa znova neodošle a rutiny sa nespustia druhýkrát.",

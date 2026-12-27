@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Repare ou desconecte um serviço",
     "items": [
+      "Na sua aplicação personalizada, abra <strong>Gerir → Método de ligação</strong>. O Nessie guarda a sua última escolha. Se o carregamento ou a gravação falhar, selecione <strong>Tentar novamente</strong>.",
       "Se a janela do provedor tiver sido bloqueada, selecione <strong>Abrir início de sessão ↗</strong> na caixa de diálogo de conexão. Inicie sessão com a conta que você pretendia conectar.",
       "Se a conexão disser <strong>Precisa ser reconectada</strong>, abra-a na página do aplicativo e selecione <strong>Reconectar</strong>. Conclua o login do provedor ou forneça uma nova chave, se solicitado.",
       "Se o cartão de ligação na conversa não for atualizado, escolha <strong>Tentar novamente</strong> para verificar o estado. A chave não será reenviada e as rotinas não serão retomadas uma segunda vez.",

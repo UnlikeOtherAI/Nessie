@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Επιδιορθώστε ή αποσυνδέστε υπηρεσία",
     "items": [
+      "Στην προσαρμοσμένη εφαρμογή, ανοίξτε τη <strong>Διαχείριση → Μέθοδος σύνδεσης</strong>. Το Nessie αποθηκεύει την τελευταία σας επιλογή. Αν η φόρτωση ή η αποθήκευση αποτύχει, επιλέξτε <strong>Δοκιμή ξανά</strong>.",
       "Στα ελληνικά: If the provider window was blocked, select <strong>Open sign-in ↗</strong> in the connection dialog. Sign in with the account you meant to connect.",
       "Στα ελληνικά: If the connection says <strong>Needs reconnecting</strong>, open it on the app page and select <strong>Reconnect</strong>. Finish the provider’s sign-in or supply a new key if prompted.",
       "Αν η κάρτα σύνδεσης στη συνομιλία δεν ενημερωθεί, επιλέξτε <strong>Δοκιμή ξανά</strong> για να ελέγξετε την κατάσταση. Δεν θα σταλεί ξανά το κλειδί ούτε θα συνεχιστούν ξανά οι ρουτίνες σας.",

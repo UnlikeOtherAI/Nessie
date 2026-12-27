@@ -23,6 +23,7 @@
   "reconnectService": {
     "title": "Szolgáltatás javítása vagy leválasztása",
     "items": [
+      "Az egyéni alkalmazásban nyissa meg a <strong>Kezelés → Csatlakozási mód</strong> menüpontot. A Nessie a legutóbbi választást menti. Ha a betöltés vagy a mentés sikertelen, válassza az <strong>Újra</strong> lehetőséget.",
       "Ha a szolgáltató ablaka blokkolva volt, válaszd a <strong>Bejelentkezés megnyitása ↗</strong> lehetőséget a kapcsolat párbeszédpaneljén. Jelentkezz be azzal a fiókkal, amelyet csatlakoztatni szerettél volna.",
       "Ha a kapcsolat szerint <strong>Újracsatlakozás szükséges</strong>, nyisd meg az alkalmazás oldalán, és válaszd az <strong>Újracsatlakozás</strong> lehetőséget. Fejezd be a szolgáltató bejelentkezését, vagy kérésre adj meg új kulcsot.",
       "Ha a csevegésben nem frissül a kapcsolat kártyája, az állapot ellenőrzéséhez válaszd az <strong>Újrapróbálkozás</strong> lehetőséget. Ezzel nem küldöd el még egyszer a kulcsot, és a rutinokat sem indítod el újra.",
