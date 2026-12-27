@@ -195,8 +195,12 @@ private struct TicketWorkGoal: View {
     if let goal {
       TicketGoalControls(goal: goal, canEdit: canEdit) { action in
         Task {
+          guard !store.writing else { return }
           if let next = await store.controlGoal(record.id, revision: goal["revision"].count, action: action) {
             self.goal = next
+          } else if store.api.isActive, !Task.isCancelled {
+            self.goal = nil
+            await load()
           }
         }
       }

@@ -175,7 +175,7 @@
       "Sarunā ar aģentu uzrakstiet, ko vēlaties, un kas būtu uzskatāms par pabeigtu.",
       "Ziņojumu lodziņā, Sūtīt vietā, nospiediet <strong>Iestatīt mērķi</strong>. Tas nosūta jūsu ziņojumu kā mērķi.",
       "Skatiet mērķa kartīti. Tā rāda stāvokli, šķērsli un to, kam jābūt patiesam, lai mērķis tiktu uzskatīts par pabeigtu.",
-      "Nospiediet <strong>Pauze</strong>, lai to apturētu, <strong>Resume</strong>, lai turpinātu, vai <strong>Stop</strong>, lai to beigtu. Kartīte piedāvā tikai to, kas attiecas.",
+      "Nospiediet <strong>Pauze</strong>, lai to apturētu, <strong>Resume</strong>, lai turpinātu, vai <strong>Stop</strong>, lai to beigtu. Kartīte piedāvā tikai to, kas attiecas. Ja darbība neizdodas, Nessie vēlreiz pārbauda mērķi. Pirms atkārtota mēģinājuma pārskatiet jaunāko informāciju.",
       "Lai mainītu mērķi, jautājiet tajā pašā sarunā."
     ],
     "ticket": "Uzdevuma darbam atveriet uzdevumu un nospiediet <strong>Palaist kā mērķi</strong> aģenta darbam. Jums jābūt atļaujai rediģēt uzdevuma dēli. Mērķa statuss ir redzams zem aģenta vārda. Ja mērķi neizdodas ielādēt, mēģiniet to ielādēt vēlreiz. Tas nesāks mērķa izpildi no jauna.",

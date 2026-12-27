@@ -175,7 +175,7 @@
       "Skriv i en samtale med en agent, hvad du vil have, og hvad der tæller som færdigt.",
       "Tryk på <strong>Sæt mål</strong> i beskedfeltet i stedet for Send. Det sender din besked som et mål.",
       "Følg målkortet. Det viser status, eventuel blokering og hvad der skal være sandt, for at målet tæller som færdigt.",
-      "Tryk på <strong>Pause</strong> for at holde det, <strong>Genoptag</strong> for at fortsætte eller <strong>Stop</strong> for at afslutte det. Kortet viser kun det, der gælder.",
+      "Tryk på <strong>Pause</strong> for at holde det, <strong>Genoptag</strong> for at fortsætte eller <strong>Stop</strong> for at afslutte det. Kortet viser kun det, der gælder. Hvis handlingen mislykkes, tjekker Nessie målet igen. Læs de seneste oplysninger, før du prøver igen.",
       "For at ændre målet skal du spørge i samme samtale."
     ],
     "ticket": "For arbejde på en ticket åbner du ticketen og trykker på <strong>Kør som mål</strong> ved agentens arbejde. Du skal have tilladelse til at redigere ticketens tavle. Målets status står under agentens navn. Hvis målet ikke indlæses, kan du prøve at indlæse det igen uden at starte det forfra.",

@@ -43,15 +43,15 @@ struct NativeOutcomeCard: View {
     if !message["content"].text.isEmpty { ChatMarkdown(text: message["content"].text) }
     Text(L("This job is unavailable or your access has changed.")).font(.caption).foregroundStyle(palette.textMuted)
     if let jobID, goal["owner"]["id"].text == jobID {
-      NativeGoalControls(api: api, goal: goal, onChanged: { await load() })
+      NativeGoalControls(api: api, goal: goal, onChanged: { await load(forceNetwork: true) })
     }
-    if jobID != nil { NativeCardButton(title: L("Try again")) { Task { await load() } } }
+    if jobID != nil { NativeCardButton(title: L("Try again")) { Task { await load(forceNetwork: true) } } }
   }
 
-  @MainActor private func load() async {
+  @MainActor private func load(forceNetwork: Bool = false) async {
     guard let jobID else { return }
     do {
-      let next = try await api.get("/api/v1/agents/outcome-jobs/" + jobID)
+      let next = try await api.get("/api/v1/agents/outcome-jobs/" + jobID, forceNetwork: forceNetwork)
       guard next["id"].text == jobID else {
         throw ChatFailure(message: L("This job is unavailable or your access has changed."))
       }
@@ -65,7 +65,7 @@ struct NativeOutcomeCard: View {
       // A job that cannot be read may still have a goal the viewer may stop; read it by itself.
       job = .null
       unavailable = true
-      goal = (try? await api.get("/api/v1/tasks/goals/outcome_job/" + jobID)) ?? .null
+      goal = (try? await api.get("/api/v1/tasks/goals/outcome_job/" + jobID, forceNetwork: forceNetwork)) ?? .null
     }
   }
 
@@ -117,7 +117,7 @@ struct NativeOutcomeCard: View {
     }
     let revision = job["goal"]["revision"].count
     if revision > 0 {
-      NativeGoalControls(api: api, goal: job["goal"], onChanged: { await load() })
+      NativeGoalControls(api: api, goal: job["goal"], onChanged: { await load(forceNetwork: true) })
     }
     if plan.hasSetup { setup(job, plan: plan) }
     if team != .null {
@@ -378,10 +378,11 @@ struct NativeGoalControls: View {
         try await api.get(
           "/api/v1/tasks/goals/" + owner["kind"].text + "/" + owner["id"].text, "POST",
           ["revision": goal["revision"].count, "action": action])
-        await onChanged()
       } catch {
+        guard api.isActive, !(error is CancellationError), !Task.isCancelled else { return }
         problem = L("Goal action failed")
       }
+      await onChanged()
     }
   }
 }

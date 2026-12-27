@@ -1,5 +1,7 @@
 package works.nessie.chat
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -81,13 +83,20 @@ internal suspend fun TicketStore.readWriters(): List<JSONObject> =
     session.get("$DEV_API/work/${segment(taskId.orEmpty())}").rows("sessions")
 
 /** The goal a work record runs by, as the reader may see it. */
-internal suspend fun TicketStore.readGoal(workId: String): JSONObject = session.get(GOALS + segment(workId))
+internal suspend fun TicketStore.readGoal(workId: String): JSONObject =
+    withContext(PageReadMode(forceNetwork = true)) { session.get(GOALS + segment(workId)) }
 
 /** Pauses, resumes or stops a goal, against the revision it was read at. The answer is the goal. */
-internal fun TicketStore.controlGoal(workId: String, revision: Int, action: String, done: (JSONObject) -> Unit) =
+internal fun TicketStore.controlGoal(workId: String, revision: Int, action: String, done: (JSONObject?) -> Unit) =
     change(session.ticket("specialistTeams.goal.failed")) {
         val body = JSONObject().put("action", action).put("revision", revision)
-        done(session.post(GOALS + segment(workId), body))
+        val updated = try {
+            session.post(GOALS + segment(workId), body)
+        } catch (failure: Exception) {
+            if (failure !is CancellationException && session.active()) done(null)
+            throw failure
+        }
+        done(updated)
     }
 
 /** Turns live work into an explicit goal. The answer is the goal. */
