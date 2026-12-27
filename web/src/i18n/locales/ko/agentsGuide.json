@@ -248,7 +248,7 @@
     "title": "모델 고르기",
     "steps": [
       "에이전트의 <strong>정보</strong> 탭을 열고 <strong>모델</strong>로 이동합니다.",
-      "<strong>얼마나 유능해야 하나요?</strong> 아래에서 <strong>낮음</strong>부터 <strong>최고</strong>까지 수준을 고르세요. 각 수준에는 실행되는 모델과, 크레딧 몇 개로 대략 몇 번의 답변이나 더 긴 작업을 할 수 있는지가 표시됩니다. 수준이 높을수록 같은 작업에도 비용이 더 듭니다. 고를 수 없는 수준은 회색으로 표시되며 그 이유가 적혀 있습니다. 자세한 내용은 <levelAccess>수준을 고를 수 있는 사람</levelAccess>을 참고하세요.",
+      "<strong>얼마나 유능해야 하나요?</strong> 아래에서 <strong>낮음</strong>부터 <strong>최고</strong>까지 수준을 고르세요. 각 수준에는 실행되는 모델과, 크레딧 몇 개로 대략 몇 번의 답변이나 더 긴 작업을 할 수 있는지가 표시됩니다. 수준이 높을수록 같은 작업에도 비용이 더 듭니다. 고를 수 없는 수준은 회색으로 표시되며 그 이유가 적혀 있습니다. 자세한 내용은 <levelAccess>수준을 고를 수 있는 사람</levelAccess>을 참고하세요. 모델 수준이 로드되지 않으면 <strong>다시 시도</strong>를 선택합니다. 저장한 선택은 그대로 유지됩니다.",
       "<strong>생각 시간</strong> 아래에서 <strong>표준</strong>을 그대로 두거나, 더 빠른 답변을 원하면 <strong>빠름</strong>, 더 신중한 답변을 원하면 <strong>깊게</strong>를 고르세요. 자세한 내용은 <thinking>생각 시간</thinking>을 참고하세요.",
       "<strong>추가 옵션</strong>을 열어 <strong>Working context</strong>와 통화 <strong>음성</strong>을 설정하세요. 직접 가진 모델 중 하나를 쓰면 <strong>추론 강도</strong>도 보이며, 이는 그 모델이 얼마나 열심히 생각할지 정합니다."
     ],

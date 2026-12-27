@@ -161,7 +161,8 @@ export const useAgentConfigForm = ({
   const { setModelSelection, setVisibility, dispatch } = actions
   const preset = presetTier(offers ?? [])
   const leadingModel = choosableModels.find((option) => preset && tierOfOption(option) === preset)
-  const tiersSettled = !offersQuery.isLoading
+  // Keep independent choices mounted while retrying a failed levels read.
+  const tiersSettled = offersQuery.isFetched || !offersQuery.isLoading
   useEffect(() => {
     if (isEdit || state.model || state.provider || !leadingModel || !tiersSettled) return
     setModelSelection(leadingModel)
@@ -308,6 +309,11 @@ export const useAgentConfigForm = ({
     modelOptions,
     modelOnly,
     modelOptionsError,
+    // An unread ladder cannot establish that the agent's saved level is gone.
+    unreadLevels: offers === undefined ? {
+      isError: offersQuery.isError, isLoading: offersQuery.isLoading, refetch: offersQuery.refetch,
+      selected: tierOfOption(state) !== null,
+    } : undefined,
     modelsLoading: modelOptions.length === 0 && (privateCreate
       ? privateModelsQuery.isLoading : modelOptionsQuery.isLoading),
     /** This Nessie has no model for where the team's models run, so no tier can be chosen. */

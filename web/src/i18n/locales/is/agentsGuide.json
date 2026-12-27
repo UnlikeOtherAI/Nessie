@@ -248,7 +248,7 @@
     "title": "Veldu líkan hans",
     "steps": [
       "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
-      "Undir <strong>Hversu hæfur á hann að vera?</strong> velurðu stig, frá <strong>Lágt</strong> til <strong>Ultra</strong>. Hvert sýnir hvaða líkan það keyrir á og um það bil hversu mörg svör eða lengri verkefni einhver fjöldi eininga kaupir; hærra stig kostar meira fyrir sömu vinnu. Stig sem þú mátt ekki velja er grátt og segir hvers vegna; sjá <levelAccess>Hver getur valið stig</levelAccess>.",
+      "Undir <strong>Hversu hæfur á hann að vera?</strong> velurðu stig, frá <strong>Lágt</strong> til <strong>Ultra</strong>. Hvert sýnir hvaða líkan það keyrir á og um það bil hversu mörg svör eða lengri verkefni einhver fjöldi eininga kaupir; hærra stig kostar meira fyrir sömu vinnu. Stig sem þú mátt ekki velja er grátt og segir hvers vegna; sjá <levelAccess>Hver getur valið stig</levelAccess>. Ef líkanastigin hlaðast ekki skaltu velja <strong>Reyna aftur</strong>. Vistaða valið helst óbreytt.",
       "Undir <strong>Hugsun</strong> heldurðu <strong>Staðlað</strong>, eða velur <strong>Hratt</strong> fyrir hraðari svör eða <strong>Ítarleg</strong> fyrir vandvirkari; sjá <thinking>Hugsun</thinking>.",
       "Opnaðu <strong>Fleiri valkostir</strong> til að stilla <strong>Vinnusamhengi</strong> og <strong>Rödd</strong> símtalsins. Á einu af þínum eigin líkönum birtist líka <strong>Hugsunarstyrkur</strong>, sem stillir hversu mikið líkanið hugsar."
     ],

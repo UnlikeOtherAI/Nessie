@@ -248,7 +248,7 @@
     "title": "Wählen Sie sein Modell",
     "steps": [
       "Öffnen Sie den Tab <strong>Info</strong> des Agenten und gehen Sie zu <strong>Modell</strong>.",
-      "Wählen Sie unter <strong>Wie leistungsstark soll er sein?</strong> eine Stufe, von <strong>Niedrig</strong> bis <strong>Ultra</strong>. Jede zeigt das Modell, auf dem sie läuft, und ungefähr, wie viele Antworten oder längere Aufgaben eine Anzahl Credits erlaubt; eine höhere Stufe kostet für dieselbe Arbeit mehr. Eine Stufe, die Sie nicht wählen dürfen, ist ausgegraut und zeigt den Grund; siehe <levelAccess>Wer eine Stufe wählen kann</levelAccess>.",
+      "Wählen Sie unter <strong>Wie leistungsstark soll er sein?</strong> eine Stufe, von <strong>Niedrig</strong> bis <strong>Ultra</strong>. Jede zeigt das Modell, auf dem sie läuft, und ungefähr, wie viele Antworten oder längere Aufgaben eine Anzahl Credits erlaubt; eine höhere Stufe kostet für dieselbe Arbeit mehr. Eine Stufe, die Sie nicht wählen dürfen, ist ausgegraut und zeigt den Grund; siehe <levelAccess>Wer eine Stufe wählen kann</levelAccess>. Wenn die Modellstufen nicht geladen werden, wählen Sie <strong>Erneut versuchen</strong>. Ihre gespeicherte Auswahl bleibt erhalten.",
       "Behalten Sie unter <strong>Denken</strong> die Einstellung <strong>Standard</strong>, oder wählen Sie <strong>Schnell</strong> für schnellere Antworten oder <strong>Gründlich</strong> für sorgfältigere; siehe <thinking>Denken</thinking>.",
       "Öffnen Sie <strong>Weitere Optionen</strong>, um den <strong>Arbeitskontext</strong> und die <strong>Stimme</strong> für Anrufe einzustellen. Bei einem eigenen Modell zeigt sie außerdem den <strong>Denkaufwand</strong>, der festlegt, wie stark dieses Modell nachdenkt."
     ],

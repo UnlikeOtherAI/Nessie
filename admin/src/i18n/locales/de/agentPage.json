@@ -173,6 +173,7 @@
   },
   "errors": {
     "createFailed": "Der Agent konnte nicht erstellt werden.",
+    "levelsLoadFailed": "Die Modellstufen konnten nicht geladen werden.",
     "modelsLoadFailed": "KI-Modelle konnten nicht geladen werden.",
     "modelsUnconfigured": "Auf diesem Nessie sind noch keine KI-Modelle eingerichtet. Ein Administrator verbindet sie.",
     "modelsUnreachable": "Die KI-Modelle konnten nicht erreicht werden. Versuchen Sie es gleich noch einmal.",

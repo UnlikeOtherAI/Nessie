@@ -17,6 +17,8 @@ import {
   canEnterLocalContext, modelOptionDescription, modelOptionUsesExecutor, type ChosenModelOption,
 } from './model-options'
 import { fieldErrorAria, renderFieldError } from '../../../shared/FormFieldError'
+import { QueryState } from '../../../shared/QueryState'
+import type { AgentConfigForm } from '../page/useAgentConfigForm'
 
 type AgentModelFieldProps = {
   disabled: boolean
@@ -38,6 +40,8 @@ type AgentModelFieldProps = {
   streaming: boolean
   /** A team agent, which teammates can use on its owner's computer once that is shared. */
   teamAgent: boolean
+  /** Personal choices can still be used while this independent read is retried. */
+  unreadLevels?: AgentConfigForm['unreadLevels']
 }
 
 /**
@@ -74,12 +78,13 @@ const SelectionDetail = ({ residency, selected }: { residency: ModelResidency | 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
   agentId, disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
-  provider, residency = null, selected, streaming, teamAgent,
+  provider, residency = null, selected, streaming, teamAgent, unreadLevels,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
+  const { t: pageT } = useTranslation('agentPage')
   const navigate = useOpenRoute()
   const [lending, setLending] = useState<AgentModelOption | null>(null)
-  const unavailable = Boolean((model || provider) && !selected)
+  const unavailable = Boolean((model || provider) && !selected && !unreadLevels?.selected)
   const personalPlan = provider === 'executor/chatgpt'
   const visibleError = personalPlan ? undefined : error
   const errorAria = fieldErrorAria(id, visibleError)
@@ -106,6 +111,12 @@ export const AgentModelField = ({
       />
       <OwnPlanDialog option={lending} onCancel={() => setLending(null)}
         onConfirm={(option) => { setLending(null); onSelect({ ...option, ownPlanForTeam: true }) }} />
+      {unreadLevels ? (
+        <QueryState className="py-2" query={unreadLevels}
+          errorLabel={pageT('errors.levelsLoadFailed')} loadingLabel={t('designer.loadingModels')}>
+          {() => null}
+        </QueryState>
+      ) : null}
       {unavailable ? <ModelUnavailableNotice model={model} provider={provider} residency={residency} /> : null}
       {selected ? <SelectionDetail residency={residency} selected={selected} /> : null}
       {selected && modelOptionUsesExecutor(selected)

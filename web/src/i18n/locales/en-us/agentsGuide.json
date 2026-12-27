@@ -248,7 +248,7 @@
     "title": "Choose its model",
     "steps": [
       "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
-      "Under <strong>How capable should it be?</strong>, pick a level, from <strong>Low</strong> to <strong>Ultra</strong>. Each shows the model it runs on and roughly how many replies or longer tasks a number of credits buys; a higher level costs more for the same work. A level you may not choose is grayed out and says why; see <levelAccess>Who can choose a level</levelAccess>.",
+      "Under <strong>How capable should it be?</strong>, pick a level, from <strong>Low</strong> to <strong>Ultra</strong>. Each shows the model it runs on and roughly how many replies or longer tasks a number of credits buys; a higher level costs more for the same work. A level you may not choose is grayed out and says why; see <levelAccess>Who can choose a level</levelAccess>. If model levels don’t load, select <strong>Retry</strong>. Your saved choice stays the same.",
       "Under <strong>Thinking</strong>, keep <strong>Standard</strong>, or choose <strong>Quick</strong> for faster replies or <strong>Deep</strong> for more careful ones; see <thinking>Thinking</thinking>.",
       "Open <strong>More options</strong> to set <strong>Working context</strong> and the call <strong>Voice</strong>. On one of your own models it also shows <strong>Reasoning effort</strong>, which sets how hard that model thinks."
     ],

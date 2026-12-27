@@ -248,7 +248,7 @@
     "title": "Modelini seçin",
     "steps": [
       "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
-      "<strong>Ne kadar yetenekli olmalı?</strong> altında, <strong>Düşük</strong>’den <strong>Ultra</strong>’ya kadar bir düzey seçin. Her düzey, çalıştığı modeli ve belirli sayıda kredinin kabaca kaç yanıt ya da daha uzun görev karşılığında olduğunu gösterir; daha yüksek düzey aynı iş için daha pahalıya gelir. Seçemediğiniz bir düzey grileşir ve nedenini söyler; bkz. <levelAccess>Düzeyi kimler seçebilir</levelAccess>.",
+      "<strong>Ne kadar yetenekli olmalı?</strong> altında, <strong>Düşük</strong>’den <strong>Ultra</strong>’ya kadar bir düzey seçin. Her düzey, çalıştığı modeli ve belirli sayıda kredinin kabaca kaç yanıt ya da daha uzun görev karşılığında olduğunu gösterir; daha yüksek düzey aynı iş için daha pahalıya gelir. Seçemediğiniz bir düzey grileşir ve nedenini söyler; bkz. <levelAccess>Düzeyi kimler seçebilir</levelAccess>. Model düzeyleri yüklenmezse <strong>Yeniden dene</strong> seçeneğini belirleyin. Kayıtlı seçiminiz değişmez.",
       "<strong>Düşünme</strong> altında <strong>Standart</strong>’ı tutun ya da daha hızlı yanıtlar için <strong>Hızlı</strong>, daha özenli yanıtlar için <strong>Derin</strong>’i seçin; bkz. <thinking>Düşünme</thinking>.",
       "<strong>Diğer seçenekler</strong>’i açarak <strong>Çalışma bağlamı</strong> ve arama <strong>Diğer seçenekler</strong>’ini ayarlayın. Kendi modellerinizden birinde ayrıca <strong>Düşünme çabası</strong> görünür; bu, o modelin ne kadar zorlu düşüneceğini belirler."
     ],

@@ -248,7 +248,7 @@
     "title": "Vali tema mudel",
     "steps": [
       "Ava agendi vahekaart <strong>Teave</strong> ja mine jaotisse <strong>Mudel</strong>.",
-      "Jaotises <strong>Kui võimekas ta peaks olema?</strong> vali tase vahemikust <strong>Madal</strong> kuni <strong>Ülim</strong>. Iga tase näitab mudelit, millel see töötab, ja umbkaudu, mitu vastust või pikemat ülesannet teatud arvu krediitidega saab; kõrgem tase maksab sama töö eest rohkem. Tase, mida sa ei tohi valida, on hall ja ütleb, miks; vaata <levelAccess>Kes saab taset valida</levelAccess>.",
+      "Jaotises <strong>Kui võimekas ta peaks olema?</strong> vali tase vahemikust <strong>Madal</strong> kuni <strong>Ülim</strong>. Iga tase näitab mudelit, millel see töötab, ja umbkaudu, mitu vastust või pikemat ülesannet teatud arvu krediitidega saab; kõrgem tase maksab sama töö eest rohkem. Tase, mida sa ei tohi valida, on hall ja ütleb, miks; vaata <levelAccess>Kes saab taset valida</levelAccess>. Kui mudelitasemeid ei laadita, vali <strong>Proovi uuesti</strong>. Salvestatud valik jääb samaks.",
       "Jaotises <strong>Mõtlemine</strong> jäta <strong>Standardne</strong>, või vali <strong>Kiire</strong> kiiremate vastuste või <strong>Sügav</strong> hoolikamate jaoks; vaata <thinking>Mõtlemine</thinking>.",
       "Ava <strong>Rohkem valikuid</strong>, et seadistada <strong>Töökontekst</strong> ja kõne <strong>Hääl</strong>. Ühe sinu enda mudeli puhul näitab see ka <strong>Mõtlemise pingutus</strong>, mis määrab, kui kõvasti see mudel mõtleb."
     ],

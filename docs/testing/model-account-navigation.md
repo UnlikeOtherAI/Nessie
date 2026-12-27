@@ -6,6 +6,24 @@ The real shared `AgentModelField` account doorway is exercised in its owning con
 - AgentPage → Settings: editable direct chooser, editable More options, reader model-only and built-in model-only layouts.
 - InstallListingDialog: Store card and listing-page entrypoints.
 
+### Retry the model levels
+
+The Settings cases in `test:e2e:agent-setup -- --settings-only` use
+`/e2e/agent-setup/index.html?scenario=settings&level-error=once` to refuse the
+first levels request. The saved level is Medium. Expect a load error with
+**Retry** and no warning that the model is gone. Retry restores the Medium
+card without saving the agent. Repeat with `&current=custom`. The private
+selection remains available during the outage and stays selected after Retry.
+The `levels=none` case is a successful read and offers no Retry.
+
+On iOS and Android, use the same two saved agents and a synthetic failure on
+the first `GET /api/v1/inference/tiers`. Retry in **About** → **Model** and
+check the selected level or personal model. No agent or funding write should
+occur. On a new agent, choose an available personal model before retrying
+and check that the default level does not replace it.
+
+### Account doorways
+
 Run `pnpm --filter @nessie/admin test:e2e:model-account-navigation` locally on the development host. `MODEL_NAV_EVIDENCE_DIR` must be an absolute directory outside the checkout. `MODEL_NAV_PHASE=before` runs the baseline characterization; the default `after` asserts the repaired contract. `MODEL_NAV_CASES` optionally narrows the creation/install runner during diagnosis. `MODEL_NAV_MENU_ONLY=1` refreshes only the doorway-visible menu frames and does not overwrite passing journey results. The creation/install and Settings runners use 1280×900 and 390×900 touch, Nebula, en-GB and reduced motion.
 
 The fixtures import actual production consumers and navigation providers. The actual single-layout viewport on phone and split-column viewport on desktop retain route layers. Only API responses and initial session are deterministic. The baseline popup remains a real browser-created document at the canonical Accounts URL, redirected by the test transport into the actual ConnectionsPage fixture. No `window.open` replacement is used. This proves UI navigation with synthetic account responses, not OAuth linking, authentication, native WebView behavior or a live provider connection.

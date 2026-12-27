@@ -9,6 +9,7 @@ struct AdminAgentModelAttention: View {
 
   static func isMissing(_ form: AdminAgentForm) -> Bool {
     !form.loadingModels && form.selected == nil && !form.draft.model.isEmpty
+      && (form.draft.model.tier == nil || form.tiers != nil)
   }
 
   /// The model is there, but the agent's runs fail because it cannot answer.
@@ -100,6 +101,13 @@ struct AdminAgentModelFields: View {
   }
 
   @ViewBuilder private var notices: some View {
+    if form.retryingLevels {
+      NessieSpinner(adminText("agentSetup.capability.loading"))
+    } else if form.tiers == nil {
+      NessieErrorState(adminText("agentPage.errors.levelsLoadFailed"), layout: .inline) {
+        Task { await form.retryLevels() }
+      }
+    }
     if let refusal = form.modelRefusal, !form.personalPlan { AdminAgentNote(refusal, tone: .danger) }
     if !form.modelOnly {
       if let kept = form.tiers?.keptNotice(selected: form.selected?.tier, stored: form.storedTier) {

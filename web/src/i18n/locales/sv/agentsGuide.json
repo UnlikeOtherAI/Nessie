@@ -248,7 +248,7 @@
     "title": "Välj dess modell",
     "steps": [
       "Öppna agentens flik <strong>Om</strong> och gå till <strong>Modell</strong>.",
-      "Under <strong>Hur kapabel ska den vara?</strong> väljer du en nivå, från <strong>Låg</strong> till <strong>Ultra</strong>. Varje visar modellen den körs på och ungefär hur många svar eller längre uppgifter ett antal krediter räcker till; en högre nivå kostar mer för samma arbete. En nivå du inte får välja är nedtonad och säger varför; se <levelAccess>Vem som kan välja en nivå</levelAccess>.",
+      "Under <strong>Hur kapabel ska den vara?</strong> väljer du en nivå, från <strong>Låg</strong> till <strong>Ultra</strong>. Varje visar modellen den körs på och ungefär hur många svar eller längre uppgifter ett antal krediter räcker till; en högre nivå kostar mer för samma arbete. En nivå du inte får välja är nedtonad och säger varför; se <levelAccess>Vem som kan välja en nivå</levelAccess>. Om modellnivåerna inte läses in väljer du <strong>Försök igen</strong>. Ditt sparade val ändras inte.",
       "Under <strong>Tänkande</strong> behåller du <strong>Standard</strong>, eller väljer <strong>Snabb</strong> för snabbare svar eller <strong>Djup</strong> för mer noggranna; se <thinking>Tänkande</thinking>.",
       "Öppna <strong>Fler alternativ</strong> för att ställa in <strong>Arbetskontext</strong> och samtalets <strong>Röst</strong>. På en av dina egna modeller visas också <strong>Resonemangsnivå</strong>, som anger hur hårt modellen tänker."
     ],

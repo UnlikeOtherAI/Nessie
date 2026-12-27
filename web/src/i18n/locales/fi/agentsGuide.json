@@ -248,7 +248,7 @@
     "title": "Valitse sen malli",
     "steps": [
       "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
-      "Kohdassa <strong>Kuinka kykenevän sen pitää olla?</strong> valitse taso väliltä <strong>Matala</strong> – <strong>Ultra</strong>. Kullakin tasolla näkyy, mitä mallia se käyttää ja suunnilleen kuinka monta vastausta tai pidempää tehtävää tietyllä määrällä krediittejä saa; korkeampi taso maksaa enemmän samasta työstä. Taso, jota et saa valita, on harmaana ja kertoo syyn; katso <levelAccess>Kuka voi valita tason</levelAccess>.",
+      "Kohdassa <strong>Kuinka kykenevän sen pitää olla?</strong> valitse taso väliltä <strong>Matala</strong> – <strong>Ultra</strong>. Kullakin tasolla näkyy, mitä mallia se käyttää ja suunnilleen kuinka monta vastausta tai pidempää tehtävää tietyllä määrällä krediittejä saa; korkeampi taso maksaa enemmän samasta työstä. Taso, jota et saa valita, on harmaana ja kertoo syyn; katso <levelAccess>Kuka voi valita tason</levelAccess>. Jos mallitasot eivät lataudu, valitse <strong>Yritä uudelleen</strong>. Tallennettu valintasi ei muutu.",
       "Kohdassa <strong>Ajattelu</strong> pidä <strong>Vakio</strong>, tai valitse <strong>Nopea</strong> nopeampiin vastauksiin tai <strong>Perusteellinen</strong> huolellisempiin; katso <thinking>Ajattelu</thinking>.",
       "Avaa <strong>Lisää asetuksia</strong>, jos haluat asettaa <strong>Työskentelykonteksti</strong> ja puhelun <strong>Ääni</strong>. Omalla mallillasi näkyy myös <strong>Päättelyn taso</strong>, joka asettaa, kuinka paljon malli miettii."
     ],

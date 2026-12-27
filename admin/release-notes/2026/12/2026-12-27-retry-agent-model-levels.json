@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading model levels in the agent editor",
+  "changes": [
+    "If model levels fail to load, you can try again without changing your saved choice. The editor no longer reports that the model is gone just because the list failed to load."
+  ]
+}

@@ -248,7 +248,7 @@
     "title": "Escolha o seu modelo",
     "steps": [
       "Abra o separador <strong>Sobre</strong> do agente e vá a <strong>Modelo</strong>.",
-      "Em <strong>Quão capaz deve ser?</strong>, escolha um nível, de <strong>Baixo</strong> a <strong>Ultra</strong>. Cada um mostra o modelo em que corre e, de forma aproximada, quantas respostas ou tarefas mais longas compra um número de créditos; um nível mais elevado custa mais pelo mesmo trabalho. Um nível que não pode escolher aparece a cinzento e indica porquê; veja <levelAccess>Quem pode escolher um nível</levelAccess>.",
+      "Em <strong>Quão capaz deve ser?</strong>, escolha um nível, de <strong>Baixo</strong> a <strong>Ultra</strong>. Cada um mostra o modelo em que corre e, de forma aproximada, quantas respostas ou tarefas mais longas compra um número de créditos; um nível mais elevado custa mais pelo mesmo trabalho. Um nível que não pode escolher aparece a cinzento e indica porquê; veja <levelAccess>Quem pode escolher um nível</levelAccess>. Se os níveis dos modelos não carregarem, selecione <strong>Tentar novamente</strong>. A escolha guardada mantém-se.",
       "Em <strong>Raciocínio</strong>, mantenha <strong>Padrão</strong>, ou escolha <strong>Rápido</strong> para respostas mais rápidas ou <strong>Profundo</strong> para respostas mais cuidadosas; veja <thinking>Raciocínio</thinking>.",
       "Abra <strong>Mais opções</strong> para definir o <strong>Contexto de trabalho</strong> e a <strong>Voz</strong> das chamadas. Num dos seus próprios modelos, aparece também o <strong>Esforço de raciocínio</strong>, que define o esforço de pensamento desse modelo."
     ],

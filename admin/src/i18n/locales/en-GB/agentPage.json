@@ -173,6 +173,7 @@
   },
   "errors": {
     "createFailed": "The agent could not be created.",
+    "levelsLoadFailed": "Could not load model levels.",
     "modelsLoadFailed": "AI models could not be loaded.",
     "modelsUnconfigured": "AI models are not set up on this Nessie yet. An administrator connects them.",
     "modelsUnreachable": "The AI models could not be reached. Try again in a moment.",

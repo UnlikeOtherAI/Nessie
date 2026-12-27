@@ -34,6 +34,7 @@ import SwiftUI
 
   @Published private(set) var tiers: AdminAgentTiers?
   @Published private(set) var tiersSettled = false
+  @Published private(set) var retryingLevels = false
   @Published private(set) var catalogueSettled = false
   @Published private(set) var modelProblem: String?
   @Published private(set) var toolCatalog: AdminAgentToolCatalog?
@@ -264,6 +265,14 @@ extension AdminAgentForm {
     let path = AdminAgentPath.query("/api/v1/inference/tiers", [("agentId", agent?.id ?? "")])
     if let answer = try? await session.get(path) { tiers = AdminAgentTiers(answer) }
     if !Task.isCancelled { tiersSettled = true }
+  }
+
+  func retryLevels() async {
+    guard tiers == nil, tiersSettled, !retryingLevels else { return }
+    retryingLevels = true
+    defer { retryingLevels = false }
+    await loadTiers()
+    if !Task.isCancelled { presetModel() }
   }
 
   /// The models only their owner may use, for an agent only its owner will see.

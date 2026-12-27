@@ -248,7 +248,7 @@
     "title": "Elige su modelo",
     "steps": [
       "Abre la pestaña <strong>Acerca de</strong> del agente y ve a <strong>Modelo</strong>.",
-      "En <strong>¿Qué capacidad debe tener?</strong>, elige un nivel, de <strong>Bajo</strong> a <strong>Ultra</strong>. Cada uno muestra el modelo en el que se ejecuta y aproximadamente cuántas respuestas o tareas más largas compra un número de créditos; un nivel más alto cuesta más por el mismo trabajo. Un nivel que no puedes elegir aparece en gris y explica por qué; consulta <levelAccess>Quién puede elegir un nivel</levelAccess>.",
+      "En <strong>¿Qué capacidad debe tener?</strong>, elige un nivel, de <strong>Bajo</strong> a <strong>Ultra</strong>. Cada uno muestra el modelo en el que se ejecuta y aproximadamente cuántas respuestas o tareas más largas compra un número de créditos; un nivel más alto cuesta más por el mismo trabajo. Un nivel que no puedes elegir aparece en gris y explica por qué; consulta <levelAccess>Quién puede elegir un nivel</levelAccess>. Si no se cargan los niveles de los modelos, selecciona <strong>Reintentar</strong>. Se conservará la opción que guardaste.",
       "En <strong>Pensamiento</strong>, deja <strong>Estándar</strong>, o elige <strong>Rápido</strong> para respuestas más rápidas o <strong>Profundo</strong> para respuestas más cuidadosas; consulta <thinking>Pensamiento</thinking>.",
       "Abre <strong>Más opciones</strong> para configurar el <strong>Contexto de trabajo</strong> y la <strong>Voz</strong> de las llamadas. En uno de tus propios modelos también aparece <strong>Esfuerzo de razonamiento</strong>, que indica cuánto piensa ese modelo."
     ],

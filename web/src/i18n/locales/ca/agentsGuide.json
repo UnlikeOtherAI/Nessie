@@ -248,7 +248,7 @@
     "title": "Tria el seu model",
     "steps": [
       "Obre la pestanya <strong>Quant a</strong> de l’agent i ves a <strong>Model</strong>.",
-      "Sota <strong>Quant de capaç ha de ser?</strong>, tria un nivell, de <strong>Baix</strong> a <strong>Ultra</strong>. Cada nivell mostra el model en què funciona i, aproximadament, quantes respostes o tasques més llargues compra un nombre de crèdits; un nivell més alt costa més per a la mateixa feina. Un nivell que no pots triar apareix en gris i explica per què; consulta <levelAccess>Qui pot triar un nivell</levelAccess>.",
+      "Sota <strong>Quant de capaç ha de ser?</strong>, tria un nivell, de <strong>Baix</strong> a <strong>Ultra</strong>. Cada nivell mostra el model en què funciona i, aproximadament, quantes respostes o tasques més llargues compra un nombre de crèdits; un nivell més alt costa més per a la mateixa feina. Un nivell que no pots triar apareix en gris i explica per què; consulta <levelAccess>Qui pot triar un nivell</levelAccess>. Si els nivells dels models no es carreguen, selecciona <strong>Torna-ho a provar</strong>. Es mantindrà l’opció que havies desat.",
       "Sota <strong>Pensament</strong>, mantén <strong>Estàndard</strong>, o tria <strong>Ràpid</strong> per a respostes més ràpides o <strong>Profund</strong> per a respostes més curoses; consulta <thinking>Pensament</thinking>.",
       "Obre <strong>Més opcions</strong> per definir el <strong>Context de treball</strong> i la <strong>Veu</strong> de les trucades. En un dels teus propis models també mostra <strong>Esforç de raonament</strong>, que defineix quant pensa aquest model."
     ],

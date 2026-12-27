@@ -248,7 +248,7 @@
     "title": "Kies zijn model",
     "steps": [
       "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
-      "Kies onder <strong>Hoe capabel moet hij zijn?</strong> een niveau, van <strong>Laag</strong> tot <strong>Ultra</strong>. Elk toont het model waarop het draait en ongeveer hoeveel antwoorden of langere taken een aantal credits koopt; een hoger niveau kost meer voor hetzelfde werk. Een niveau dat je niet mag kiezen, is grijs en zegt waarom; zie <levelAccess>Wie een niveau kan kiezen</levelAccess>.",
+      "Kies onder <strong>Hoe capabel moet hij zijn?</strong> een niveau, van <strong>Laag</strong> tot <strong>Ultra</strong>. Elk toont het model waarop het draait en ongeveer hoeveel antwoorden of langere taken een aantal credits koopt; een hoger niveau kost meer voor hetzelfde werk. Een niveau dat je niet mag kiezen, is grijs en zegt waarom; zie <levelAccess>Wie een niveau kan kiezen</levelAccess>. Als de modelniveaus niet worden geladen, kies je <strong>Opnieuw proberen</strong>. Je opgeslagen keuze blijft behouden.",
       "Laat onder <strong>Nadenken</strong> <strong>Standaard</strong> staan, of kies <strong>Snel</strong> voor snellere antwoorden of <strong>Grondig</strong> voor zorgvuldigere; zie <thinking>Nadenken</thinking>.",
       "Open <strong>Meer opties</strong> om <strong>Werkcontext</strong> en de <strong>Stem</strong> voor gesprekken in te stellen. Bij een van je eigen modellen staat er ook <strong>Redeneerinspanning</strong>; die bepaalt hoe hard dat model nadenkt."
     ],

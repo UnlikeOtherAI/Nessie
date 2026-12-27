@@ -248,7 +248,7 @@
     "title": "选择它的模型",
     "steps": [
       "打开智能体的<strong>概览</strong>选项卡，进入<strong>模型</strong>。",
-      "在<strong>它需要多强的能力？</strong>下，从<strong>低</strong>到<strong>超强</strong>选择一个级别。每个级别都会显示其运行的模型，以及一定数量的积分大约能换来多少次回复或较长的任务；级别越高，完成同样的工作花费越多。无法选择的级别会显示为灰色并说明原因；参阅<levelAccess>谁可以选择级别</levelAccess>。",
+      "在<strong>它需要多强的能力？</strong>下，从<strong>低</strong>到<strong>超强</strong>选择一个级别。每个级别都会显示其运行的模型，以及一定数量的积分大约能换来多少次回复或较长的任务；级别越高，完成同样的工作花费越多。无法选择的级别会显示为灰色并说明原因；参阅<levelAccess>谁可以选择级别</levelAccess>。如果模型级别未能加载，请选择<strong>重试</strong>。已保存的选择不会改变。",
       "在<strong>思考</strong>下，保持<strong>标准</strong>，或选择<strong>快速</strong>以获得更快的回复，或选择<strong>深入</strong>以获得更审慎的回复；参阅<thinking>思考</thinking>。",
       "打开<strong>更多选项</strong>，设置<strong>工作上下文</strong>和通话<strong>语音</strong>。在你自己的某个模型上，还会显示<strong>推理强度</strong>，用于设置该模型的思考程度。"
     ],

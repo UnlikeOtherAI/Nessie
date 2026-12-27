@@ -1,12 +1,14 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import works.nessie.ui.*
 
 /** Whether the model an agent was given is gone. */
 internal fun agentModelIsMissing(form: AdminAgentForm): Boolean =
     !form.loadingModels && form.selected == null && !form.draft.model.isEmpty
+        && (form.draft.model.tier == null || form.tiers != null)
 
 /** The model is there, but the agent's runs fail because it cannot answer. */
 private fun agentModelIsFailing(form: AdminAgentForm): Boolean =
@@ -134,6 +136,15 @@ private fun Levels(form: AdminAgentForm, readOnly: Boolean) {
 @Composable
 private fun ModelNotices(form: AdminAgentForm) {
     val session = form.session
+    val scope = rememberCoroutineScope()
+    if (form.retryingLevels) {
+        NessieSpinner(label = session.adminText("agentSetup.capability.loading"))
+    } else if (form.tiers == null) {
+        NessieErrorState(
+            session.adminText("agentPage.errors.levelsLoadFailed"), layout = NessieStateLayout.Inline,
+            onRetry = { scope.launch { form.retryLevels() } },
+        )
+    }
     val refusal = form.modelRefusal
     if (refusal != null && !form.personalPlan) AdminAgentNote(refusal, tone = NessieTone.Danger)
     if (!form.modelOnly) {
