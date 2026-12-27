@@ -253,9 +253,9 @@
     "start": "Spustit kontrolu",
     "again": "Zkontrolovat znovu",
     "stuckAccess": "DeepTest už nemůže číst {{repository}}: přístup byl odmítnut. Kontrola pokračuje sama, jakmile se přístup aktualizuje.",
-    "fixAccess": "Aktualizovat přístup v Nastavení",
+    "fixAccess": "Aktualizovat přístup",
     "tabs": {
-      "label": "Bezpečnostní kontrola",
+      "label": "Kontrola",
       "findings": "Nálezy",
       "checked": "Co bylo zkontrolováno",
       "reviews": "Kontroly",
@@ -263,13 +263,18 @@
     },
     "progress": "Hotové kontroly",
     "progressCount": "{{done}} z {{total}}",
-    "runningNote": "Nálezy se zobrazují níže, jakmile je DeepTest potvrdí. Stránku můžete opustit; kontrola běží dál.",
+    "runningNote": "Co DeepTest najde, se průběžně zobrazuje níže. Stránku můžete opustit; kontrola běží dál.",
     "launchTitle": "Spustit kontrolu pro {{project}}",
     "launchAction_one": "Spustit 1 kontrolu",
     "launchAction_few": "Spustit {{count}} kontroly současně",
     "launchAction_many": "Spustit {{count}} kontroly současně",
     "launchAction_other": "Spustit {{count}} kontrol současně",
-    "startFailed": "Kontrolu se nepodařilo spustit."
+    "startFailed": "Kontrolu se nepodařilo spustit.",
+    "first": {
+      "title": "Zatím žádná kontrola",
+      "text": "Spusťte kontrolu a DeepTest přečte {{repository}} na větvi {{branch}}. Co najde, se zobrazí zde."
+    },
+    "takes": "Kontrola velkého repozitáře může trvat hodiny. Tady na ni čekat nemusíte."
   },
   "findings": {
     "label": "Nálezy",
@@ -286,13 +291,17 @@
       },
       "running": {
         "title": "Zatím nic nenalezeno",
-        "text": "Kontrola stále běží. Nálezy se tu objeví, jakmile je DeepTest potvrdí."
+        "text": "Kontrola stále běží. Co DeepTest najde, se tu průběžně zobrazuje."
       },
       "clean": {
         "title": "Nic nenalezeno",
         "text": "DeepTest v kontrolovaném kódu nenašel žádnou slabinu, kterou by uměl prokázat. V části Co bylo zkontrolováno vidíte, jak daleko se díval a co vynechal."
       }
-    }
+    },
+    "decision": "Rozhodnutí",
+    "ignoredBy": "Ignorováno uživatelem {{name}} dne {{date}}",
+    "ignoredOn": "Ignorováno dne {{date}}",
+    "confidenceValue": "Jistota: {{confidence}}"
   },
   "coverage": {
     "files": {
@@ -307,13 +316,13 @@
     },
     "rules": {
       "title": "Pravidla",
-      "text": "Každé pravidlo se kontroluje na každém místě, kde platí. Selhání se stane nálezem; více selhání na jednom místě se počítá jako jeden nález.",
+      "text": "Místo je část kódu, která se kontroluje jako jeden celek. Každé pravidlo se kontroluje na každém místě, kde platí. Selhání se stane nálezem; více selhání na jednom místě se počítá jako jeden nález.",
       "rule": "Pravidlo",
       "checked": "Kontrolovaná místa",
       "passed": "Prošlo",
       "problems": "Selhalo",
-      "undecided": "Nerozhodnuto",
-      "narrow": "{{checked}} kontrolovaných míst · {{passed}} prošlo · {{problems}} selhalo · {{undecided}} nerozhodnuto"
+      "undecided": "Nejasné",
+      "narrow": "{{checked}} kontrolovaných míst · {{passed}} prošlo · {{problems}} selhalo · {{undecided}} nejasných"
     },
     "limits": {
       "title": "Co vám tato kontrola neřekne"
@@ -332,7 +341,11 @@
       "title": "Zatím žádné kontroly",
       "text": "Každá kontrola tohoto repozitáře je uvedena zde."
     },
-    "tracks": "Druhy kontroly"
+    "tracks": "Druhy kontroly",
+    "older": "Toto jsou nálezy kontroly spuštěné {{date}}, ne té nejnovější.",
+    "showLatest": "Zobrazit nejnovější kontrolu",
+    "shown": "Zobrazeno nyní",
+    "show": "Zobrazit kontrolu spuštěnou {{date}}"
   },
   "finding": {
     "lines": "Řádky {{from}}–{{to}}",
@@ -381,7 +394,8 @@
       "none": "Nálezy pod úrovní Vysoká nejdou druhému recenzentovi.",
       "agreed": "Druhý recenzent, který pracoval nezávisle, dospěl ke stejnému závěru.",
       "lowered": "Druhý recenzent snížil závažnost: původně {{from}}, nyní {{to}}."
-    }
+    },
+    "createTicket": "Vytvořit úkol"
   },
   "example": {
     "title": "Příklad: {{name}}",
@@ -436,7 +450,28 @@
     },
     "progress": {
       "title": "Zatímco kontrola běží",
-      "body": "Kontrola velkého repozitáře může trvat hodiny. Nálezy se objevují, jakmile jsou potvrzeny. Chcete-li nechat některý opravit, otevřete ho a zvolte Úkol. Stránku nemusíte nechat otevřenou."
+      "body": "Kontrola velkého repozitáře může trvat hodiny. Co najde, se zobrazuje průběžně a úkoly můžete vytvářet hned. Stránku nemusíte nechat otevřenou."
+    },
+    "architecture": {
+      "what": {
+        "title": "Co dělá kontrola architektury",
+        "body": "AI DeepTestu přečte repozitář projektu v jednom commitu a podle sady pravidel kontroluje, jak je software postavený. Hlásí, co ztěžuje změny v kódu nebo co se pravděpodobně rozbije, a u každého nálezu ukazuje kód, na kterém stojí. Závažné nálezy zpochybní druhý, nezávislý recenzent AI."
+      },
+      "decide": {
+        "title": "Rozhodování o nálezech",
+        "body": "Každý nález začíná v seznamu K rozhodnutí. Vytvoříte-li úkol, práce se objeví na nástěnce projektu. Ignorovaný nález zůstane stranou, i v pozdějších kontrolách, dokud nezvolíte Přestat ignorovat."
+      },
+      "who": {
+        "title": "Kdo může vidět a rozhodovat",
+        "body": "Každý, kdo může projekt otevřít, vidí jeho kontroly. Kdo může projekt změnit, může spustit kontrolu a rozhodovat o jejích nálezech. Pokud mají nálezy vidět jen někteří lidé, založte bezpečnostní projekt v části Vývoj › DeepTest a architekturu kontrolujte tam."
+      },
+      "severity": {
+        "critical": "Celý systém může ztratit nebo zaměnit data, nebo dovolí lidem dělat to, co dělat nesmějí. Přepracujte ho hned.",
+        "high": "Zasahuje do velké části systému nebo narušuje to, co drží jeho části odděleně. Oprava vyžaduje plán.",
+        "medium": "Svazuje části kódu dohromady, takže každá změna tam stojí víc.",
+        "low": "Ztěžuje změny v jedné části kódu.",
+        "title": "Závažnost nálezů architektury"
+      }
     }
   },
   "tracks": {
@@ -475,7 +510,12 @@
       "pause": "Pozastavit",
       "resume": "Pokračovat",
       "retry": "Opakovat",
-      "cancel": "Zrušit"
+      "cancel": "Zastavit"
+    },
+    "stop": {
+      "title": "Zastavit tuto kontrolu?",
+      "trackTitle": "Zastavit {{track}}?",
+      "text": "Co zatím našla, zůstane. Zastavenou kontrolu nelze obnovit; spustit by se musela nová."
     },
     "reason": {
       "noRules": "Decepticon potřebuje cíl a pravidla schválená v DeepTestu. Až budou, zkuste to znovu.",
@@ -515,7 +555,167 @@
     },
     "empty": {
       "title": "Zatím žádné zprávy",
-      "text": "Zprávy HTML a JSON se vytvoří automaticky po dokončení každé kontroly, nebo si můžete zprávu vygenerovat výše."
+      "text": "Zvolte formát a stiskněte Vygenerovat zprávu. Soubor se zobrazí tady, připravený ke stažení."
     }
+  },
+  "architecture": {
+    "title": "Architektura",
+    "launchTitle": "Zkontrolovat architekturu projektu {{project}}",
+    "first": {
+      "title": "Zjistěte, kde je kód tohoto projektu slabý",
+      "text": "DeepTest přečte repozitář projektu a zkontroluje, jak je software postavený: co na čem závisí, kdo vlastní data a co se stane, když něco selže. Vy rozhodnete, které nálezy se stanou úkoly na nástěnce.",
+      "readOnly": "Architektura tohoto projektu ještě nebyla zkontrolována. Kdo může projekt změnit, může tu kontrolu spustit."
+    },
+    "seen": "Každý, kdo může tento projekt otevřít, vidí, co kontrola najde, a to může zahrnovat bezpečnostní slabiny.",
+    "private": "Jen pro pár lidí? Založte bezpečnostní projekt"
+  },
+  "triage": {
+    "lists": {
+      "label": "Které nálezy zobrazit",
+      "new": "K rozhodnutí",
+      "ticket": "S úkolem",
+      "ignored": "Ignorované",
+      "all": "Vše"
+    },
+    "search": "Hledat nálezy",
+    "allSeverities": "Všechny závažnosti",
+    "groupBy": "Seskupit nálezy",
+    "groupedBy": {
+      "none": "Neseskupeno",
+      "severity": "Seskupeno podle závažnosti",
+      "rule": "Seskupeno podle pravidla",
+      "area": "Seskupeno podle složky"
+    },
+    "by": {
+      "severity": "Závažnost",
+      "rule": "Pravidlo",
+      "area": "Složka",
+      "review": "Kontrola"
+    },
+    "noRule": "Bez pravidla",
+    "noArea": "Nejsou na jednom místě",
+    "trackGroup": "{{track}}: {{group}}",
+    "allGroups": "Všechny skupiny",
+    "groupsLabel": "Skupiny nálezů",
+    "selection": "Výběr",
+    "select": "Vybrat {{title}}",
+    "selectAll_one": "Vybrat {{count}} nález v tomto seznamu",
+    "selectAll_few": "Vybrat všechny {{count}} nálezy v tomto seznamu",
+    "selectAll_many": "Vybrat všech {{count}} nálezu v tomto seznamu",
+    "selectAll_other": "Vybrat všech {{count}} nálezů v tomto seznamu",
+    "selected_one": "{{count}} nález vybrán",
+    "selected_few": "{{count}} nálezy vybrány",
+    "selected_many": "{{count}} nálezu vybráno",
+    "selected_other": "{{count}} nálezů vybráno",
+    "undecided_one": "{{count}} nález k rozhodnutí",
+    "undecided_few": "{{count}} nálezy k rozhodnutí",
+    "undecided_many": "{{count}} nálezu k rozhodnutí",
+    "undecided_other": "{{count}} nálezů k rozhodnutí",
+    "createAll_one": "Vytvořit pro něj úkol",
+    "createAll_few": "Vytvořit úkoly pro všechny {{count}}",
+    "createAll_many": "Vytvořit úkoly pro všech {{count}}",
+    "createAll_other": "Vytvořit úkoly pro všech {{count}}",
+    "createSelected_one": "Vytvořit {{count}} úkol",
+    "createSelected_few": "Vytvořit {{count}} úkoly",
+    "createSelected_many": "Vytvořit {{count}} úkolu",
+    "createSelected_other": "Vytvořit {{count}} úkolů",
+    "ignore": "Ignorovat",
+    "restore": "Přestat ignorovat",
+    "clear": "Zrušit výběr",
+    "noneMatch": "Žádný nález neodpovídá.",
+    "empty": {
+      "new": {
+        "title": "Nezbývá nic k rozhodnutí",
+        "text": "Každý nález má úkol, nebo je ignorovaný."
+      },
+      "ticket": {
+        "title": "Zatím žádné úkoly",
+        "text": "Nálezy, pro které vytvoříte úkol, jsou uvedeny tady."
+      },
+      "ignored": {
+        "title": "Nic není ignorováno",
+        "text": "Ignorované nálezy jsou uvedeny tady. Další kontrola se na ně znovu neptá."
+      }
+    },
+    "ignored_one": "{{count}} nález ignorován",
+    "ignored_few": "{{count}} nálezy ignorovány",
+    "ignored_many": "{{count}} nálezu ignorováno",
+    "ignored_other": "{{count}} nálezů ignorováno",
+    "restored_one": "{{count}} nález je zpět v seznamu K rozhodnutí",
+    "restored_few": "{{count}} nálezy jsou zpět v seznamu K rozhodnutí",
+    "restored_many": "{{count}} nálezu je zpět v seznamu K rozhodnutí",
+    "restored_other": "{{count}} nálezů je zpět v seznamu K rozhodnutí",
+    "undo": "Vrátit",
+    "hint": "Zaškrtnutím nálezů vytvoříte úkoly jen pro ně, nebo je ignorujete.",
+    "restoreHint": "Zaškrtněte nálezy, které chcete přestat ignorovat."
+  },
+  "import": {
+    "title_one": "Vytvořit {{count}} úkol",
+    "title_few": "Vytvořit {{count}} úkoly",
+    "title_many": "Vytvořit {{count}} úkolu",
+    "title_other": "Vytvořit {{count}} úkolů",
+    "what": "Co dostane úkol",
+    "text": "Každý nález se stane jedním úkolem s důkazem a postupem opravy.",
+    "epics": "Epicy",
+    "by": {
+      "severity": "Jeden pro každou závažnost",
+      "rule": "Jeden pro každé pravidlo",
+      "area": "Jeden pro každou složku",
+      "review": "Jeden pro celou kontrolu",
+      "none": "Bez epiců"
+    },
+    "epicCount_one": "Úkoly půjdou do {{count}} epicu:",
+    "epicCount_few": "Úkoly půjdou do {{count}} epiců:",
+    "epicCount_many": "Úkoly půjdou do {{count}} epicu:",
+    "epicCount_other": "Úkoly půjdou do {{count}} epiců:",
+    "ticketCount_one": "{{count}} úkol",
+    "ticketCount_few": "{{count}} úkoly",
+    "ticketCount_many": "{{count}} úkolu",
+    "ticketCount_other": "{{count}} úkolů",
+    "moreEpics_one": "a {{count}} další",
+    "moreEpics_few": "a {{count}} další",
+    "moreEpics_many": "a {{count}} dalšího",
+    "moreEpics_other": "a {{count}} dalších",
+    "noEpics": "Úkoly se rovnou objeví na nástěnce.",
+    "board": "Nástěnka",
+    "noBoard": "Tento projekt nemá nástěnku, která přijímá nové úkoly. Vytvořte ji v Nastavení projektu v části Nástěnky.",
+    "progress": "Vytvořeno úkolů: {{done}} z {{total}}",
+    "failed": "Úkoly se nepodařilo vytvořit.",
+    "carryOn": "Vytvořit zbytek",
+    "close": "Zavřít",
+    "openBoard": "Otevřít nástěnku",
+    "doneTitle_one": "{{count}} úkol vytvořen",
+    "doneTitle_few": "{{count}} úkoly vytvořeny",
+    "doneTitle_many": "{{count}} úkolu vytvořeno",
+    "doneTitle_other": "{{count}} úkolů vytvořeno",
+    "doneInEpics_one": "Na nástěnce projektu, v {{count}} epicu.",
+    "doneInEpics_few": "Na nástěnce projektu, v {{count}} epicích.",
+    "doneInEpics_many": "Na nástěnce projektu, v {{count}} epicu.",
+    "doneInEpics_other": "Na nástěnce projektu, v {{count}} epicích.",
+    "doneText": "Na nástěnce projektu.",
+    "reviewEpic": "{{track}}: co kontrola našla"
+  },
+  "inference": {
+    "label": "Kde běží AI",
+    "later": "{{what}} Zatím nedostupné.",
+    "external": {
+      "label": "Externí AI",
+      "text": "Váš kód se posílá poskytovatelům AI mimo Nessie."
+    },
+    "nessie": {
+      "label": "AI od Nessie",
+      "text": "Váš kód zůstává na vlastních strojích Nessie."
+    }
+  },
+  "repository": {
+    "title": "Repozitář",
+    "change": "Změnit",
+    "tokenKept": "Nechte token prázdný, zůstane uložený dosavadní.",
+    "tokenOptional": "Veřejný repozitář token nepotřebuje.",
+    "allowed": "Tento kód vlastní moje organizace, nebo má k jeho kontrole písemné povolení od jeho vlastníka.",
+    "editTitle": "Repozitář ke kontrole",
+    "editText": "DeepTest repozitář jen čte. Kontrola, která se zastavila, protože přístup byl odmítnut, pokračuje sama, jakmile uložíte.",
+    "save": "Uložit",
+    "saveFailed": "Repozitář se neuložil."
   }
 }

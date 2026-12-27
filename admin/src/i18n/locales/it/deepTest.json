@@ -251,9 +251,9 @@
     "start": "Avvia una revisione",
     "again": "Rivedi di nuovo",
     "stuckAccess": "DeepTest non riesce più a leggere {{repository}}: l’accesso è stato rifiutato. La revisione prosegue da sola non appena l’accesso viene aggiornato.",
-    "fixAccess": "Aggiorna l’accesso nelle impostazioni",
+    "fixAccess": "Aggiorna l’accesso",
     "tabs": {
-      "label": "Revisione di sicurezza",
+      "label": "Revisione",
       "findings": "Rilievi",
       "checked": "Cosa è stato controllato",
       "reviews": "Revisioni",
@@ -261,11 +261,16 @@
     },
     "progress": "Controlli completati",
     "progressCount": "{{done}} di {{total}}",
-    "runningNote": "I rilievi compaiono qui sotto man mano che DeepTest li conferma. Puoi lasciare questa pagina: la revisione continua.",
+    "runningNote": "Ciò che DeepTest trova compare qui sotto man mano che procede. Puoi lasciare questa pagina: la revisione continua.",
     "launchTitle": "Avvia una revisione per {{project}}",
     "launchAction_one": "Avvia 1 traccia",
     "launchAction_other": "Avvia {{count}} tracce in parallelo",
-    "startFailed": "Impossibile avviare la revisione."
+    "startFailed": "Impossibile avviare la revisione.",
+    "first": {
+      "title": "Nessuna revisione ancora",
+      "text": "Avvia una revisione e DeepTest legge {{repository}} su {{branch}}. Ciò che trova è elencato qui."
+    },
+    "takes": "Un repository grande richiede ore per essere revisionato. Non devi aspettare qui."
   },
   "findings": {
     "label": "Rilievi",
@@ -282,13 +287,17 @@
       },
       "running": {
         "title": "Nessun rilievo finora",
-        "text": "La revisione è ancora in corso. I rilievi compaiono qui man mano che DeepTest li conferma."
+        "text": "La revisione è ancora in corso. Ciò che DeepTest trova compare qui man mano che procede."
       },
       "clean": {
         "title": "Nessun rilievo",
         "text": "DeepTest non ha trovato alcun punto debole che possa dimostrare nel codice controllato. Quanto ha controllato e cosa ha escluso è indicato in Cosa è stato controllato."
       }
-    }
+    },
+    "decision": "Decisione",
+    "ignoredBy": "Ignorato da {{name}} il {{date}}",
+    "ignoredOn": "Ignorato il {{date}}",
+    "confidenceValue": "Affidabilità: {{confidence}}"
   },
   "coverage": {
     "files": {
@@ -303,13 +312,13 @@
     },
     "rules": {
       "title": "Regole",
-      "text": "Ogni regola è controllata in ogni punto in cui si applica. Un’anomalia diventa un rilievo; più anomalie nello stesso punto contano come un solo rilievo.",
+      "text": "Un punto è una parte del codice che viene controllata come un’unità. Ogni regola è controllata in ogni punto in cui si applica. Un’anomalia diventa un rilievo; più anomalie nello stesso punto contano come un solo rilievo.",
       "rule": "Regola",
       "checked": "Punti controllati",
       "passed": "Superati",
       "problems": "Non superati",
-      "undecided": "Indecisi",
-      "narrow": "{{checked}} punti controllati · {{passed}} superati · {{problems}} non superati · {{undecided}} indecisi"
+      "undecided": "Incerti",
+      "narrow": "{{checked}} punti controllati · {{passed}} superati · {{problems}} non superati · {{undecided}} incerti"
     },
     "limits": {
       "title": "Cosa non può dirti questa revisione"
@@ -328,7 +337,11 @@
       "title": "Nessuna revisione ancora",
       "text": "Ogni revisione di questo repository è elencata qui."
     },
-    "tracks": "Tracce"
+    "tracks": "Tracce",
+    "older": "Sono i rilievi della revisione avviata il {{date}}, non dell’ultima.",
+    "showLatest": "Mostra l’ultima revisione",
+    "shown": "Mostrata ora",
+    "show": "Mostra la revisione avviata il {{date}}"
   },
   "finding": {
     "lines": "Righe {{from}}–{{to}}",
@@ -377,7 +390,8 @@
       "none": "I rilievi sotto Alta non vengono inviati a un secondo revisore.",
       "agreed": "Un secondo revisore, lavorando in modo indipendente, è giunto alla stessa conclusione.",
       "lowered": "Un secondo revisore ha abbassato questo da {{from}} a {{to}}."
-    }
+    },
+    "createTicket": "Crea ticket"
   },
   "example": {
     "title": "Esempio: {{name}}",
@@ -432,7 +446,28 @@
     },
     "progress": {
       "title": "Mentre una revisione è in corso",
-      "body": "La revisione di un repository grande può richiedere ore. I rilievi compaiono man mano che vengono confermati. Per farne correggere uno, aprilo e scegli Ticket. Non devi tenere aperta la pagina."
+      "body": "La revisione di un repository grande può richiedere ore. Ciò che trova compare man mano che procede, e puoi creare subito i ticket. Non devi tenere aperta la pagina."
+    },
+    "architecture": {
+      "what": {
+        "title": "Cosa fa una revisione di architettura",
+        "body": "L’IA di DeepTest legge il repository del progetto a un commit e verifica come è costruito il software rispetto a una serie di regole. Segnala ciò che rende il codice difficile da modificare o soggetto a rotture, con il codice dietro ciascun rilievo. Un secondo revisore IA, indipendente, mette alla prova quelli gravi."
+      },
+      "decide": {
+        "title": "Decidere sui rilievi",
+        "body": "Ogni rilievo inizia in “Da decidere”. Crea un ticket e il lavoro finisce nella bacheca del progetto. Ignoralo e resta da parte, anche nelle revisioni successive, finché non scegli “Smetti di ignorare”."
+      },
+      "who": {
+        "title": "Chi può vedere e decidere",
+        "body": "Tutti quelli che possono aprire il progetto ne vedono le revisioni. Chi può modificare il progetto può avviare una revisione e decidere sui suoi rilievi. Quando solo poche persone devono vedere i rilievi, avvia un progetto di sicurezza in Dev › DeepTest e fai lì la revisione dell’architettura."
+      },
+      "severity": {
+        "critical": "L’intero sistema può perdere o confondere dati, oppure permette di fare ciò che non si dovrebbe. Va riprogettato subito.",
+        "high": "Coinvolge gran parte del sistema, oppure rompe ciò che tiene separate le sue parti. Correggerlo richiede un piano.",
+        "medium": "Lega tra loro parti del codice, quindi ogni modifica lì costa di più.",
+        "low": "Rende più difficile modificare una parte del codice.",
+        "title": "Gravità dei rilievi di architettura"
+      }
     }
   },
   "tracks": {
@@ -469,7 +504,12 @@
       "pause": "Pausa",
       "resume": "Riprendi",
       "retry": "Riprova",
-      "cancel": "Annulla"
+      "cancel": "Interrompi"
+    },
+    "stop": {
+      "title": "Interrompere questa revisione?",
+      "trackTitle": "Interrompere {{track}}?",
+      "text": "Ciò che ha trovato finora resta. Una revisione interrotta non può essere proseguita: ne dovrai avviare una nuova."
     },
     "reason": {
       "noRules": "Decepticon ha bisogno di un obiettivo e di regole approvati in DeepTest. Riprova quando ci sono.",
@@ -505,7 +545,141 @@
     },
     "empty": {
       "title": "Nessun report ancora",
-      "text": "I report HTML e JSON vengono creati automaticamente al termine di ogni traccia, oppure puoi generarne uno sopra."
+      "text": "Scegli un formato e premi Genera report. Il file compare qui, pronto per essere scaricato."
     }
+  },
+  "architecture": {
+    "title": "Architettura",
+    "launchTitle": "Avvia una revisione dell’architettura di {{project}}",
+    "first": {
+      "title": "Scopri dove il codice di questo progetto è debole",
+      "text": "DeepTest legge il repository del progetto e verifica come è costruito il software: cosa dipende da cosa, chi possiede i dati, cosa succede quando qualcosa va in errore. Tu decidi quali rilievi diventano ticket nella bacheca.",
+      "readOnly": "L’architettura di questo progetto non è ancora stata revisionata. Chi può modificare il progetto può avviare qui una revisione."
+    },
+    "seen": "Tutti quelli che possono aprire questo progetto vedono ciò che la revisione trova, e può includere punti deboli di sicurezza.",
+    "private": "Solo per poche persone? Avvia un progetto di sicurezza"
+  },
+  "triage": {
+    "lists": {
+      "label": "Quali rilievi mostrare",
+      "new": "Da decidere",
+      "ticket": "Con un ticket",
+      "ignored": "Ignorati",
+      "all": "Tutti"
+    },
+    "search": "Cerca rilievi",
+    "allSeverities": "Tutte le gravità",
+    "groupBy": "Raggruppa rilievi",
+    "groupedBy": {
+      "none": "Non raggruppati",
+      "severity": "Raggruppati per gravità",
+      "rule": "Raggruppati per regola",
+      "area": "Raggruppati per cartella"
+    },
+    "by": {
+      "severity": "Gravità",
+      "rule": "Regola",
+      "area": "Cartella",
+      "review": "Revisione"
+    },
+    "noRule": "Nessuna regola",
+    "noArea": "Non in un unico punto",
+    "trackGroup": "{{track}}: {{group}}",
+    "allGroups": "Tutti i gruppi",
+    "groupsLabel": "Gruppi di rilievi",
+    "selection": "Seleziona",
+    "select": "Seleziona {{title}}",
+    "selectAll_one": "Seleziona {{count}} rilievo in questa lista",
+    "selectAll_other": "Seleziona tutti i {{count}} rilievi in questa lista",
+    "selected_one": "{{count}} rilievo selezionato",
+    "selected_other": "{{count}} rilievi selezionati",
+    "undecided_one": "{{count}} rilievo da decidere",
+    "undecided_other": "{{count}} rilievi da decidere",
+    "createAll_one": "Crea un ticket per questo",
+    "createAll_other": "Crea ticket per tutti i {{count}}",
+    "createSelected_one": "Crea {{count}} ticket",
+    "createSelected_other": "Crea {{count}} ticket",
+    "ignore": "Ignora",
+    "restore": "Smetti di ignorare",
+    "clear": "Deseleziona tutto",
+    "noneMatch": "Nessun rilievo corrisponde.",
+    "empty": {
+      "new": {
+        "title": "Niente da decidere",
+        "text": "Ogni rilievo ha un ticket o è ignorato."
+      },
+      "ticket": {
+        "title": "Nessun ticket ancora",
+        "text": "I rilievi per cui crei un ticket compaiono qui."
+      },
+      "ignored": {
+        "title": "Nessun rilievo ignorato",
+        "text": "I rilievi che ignori compaiono qui. La prossima revisione non ti chiederà più di loro."
+      }
+    },
+    "ignored_one": "{{count}} rilievo ignorato",
+    "ignored_other": "{{count}} rilievi ignorati",
+    "restored_one": "{{count}} rilievo è tornato in “Da decidere”",
+    "restored_other": "{{count}} rilievi sono tornati in “Da decidere”",
+    "undo": "Annulla",
+    "hint": "Spunta i rilievi per creare ticket per alcuni di essi, o per ignorarli.",
+    "restoreHint": "Spunta i rilievi per smettere di ignorarli."
+  },
+  "import": {
+    "title_one": "Crea {{count}} ticket",
+    "title_other": "Crea {{count}} ticket",
+    "what": "Cosa riceve un ticket",
+    "text": "Ogni rilievo diventa un ticket, con le prove e come correggerlo.",
+    "epics": "Epic",
+    "by": {
+      "severity": "Uno per ogni gravità",
+      "rule": "Uno per ogni regola",
+      "area": "Uno per ogni cartella",
+      "review": "Uno per l’intera revisione",
+      "none": "Nessun epic"
+    },
+    "epicCount_one": "I ticket finiscono in {{count}} epic:",
+    "epicCount_other": "I ticket finiscono in {{count}} epic:",
+    "ticketCount_one": "{{count}} ticket",
+    "ticketCount_other": "{{count}} ticket",
+    "moreEpics_one": "e altro {{count}}",
+    "moreEpics_other": "e altri {{count}}",
+    "noEpics": "I ticket finiscono direttamente nella bacheca.",
+    "board": "Bacheca",
+    "noBoard": "Questo progetto non ha una bacheca che accetta nuovi ticket. Creane una in Impostazioni del progetto, sotto Bacheche.",
+    "progress": "{{done}} di {{total}} ticket creati",
+    "failed": "Non è stato possibile creare i ticket.",
+    "carryOn": "Crea i restanti",
+    "close": "Chiudi",
+    "openBoard": "Apri la bacheca",
+    "doneTitle_one": "{{count}} ticket creato",
+    "doneTitle_other": "{{count}} ticket creati",
+    "doneInEpics_one": "Nella bacheca del progetto, in {{count}} epic.",
+    "doneInEpics_other": "Nella bacheca del progetto, in {{count}} epic.",
+    "doneText": "Nella bacheca del progetto.",
+    "reviewEpic": "{{track}}: cosa ha trovato la revisione"
+  },
+  "inference": {
+    "label": "Dove gira l’IA",
+    "later": "{{what}} Non ancora disponibile.",
+    "external": {
+      "label": "IA esterna",
+      "text": "Il tuo codice viene inviato a fornitori di IA esterni a Nessie."
+    },
+    "nessie": {
+      "label": "IA di Nessie",
+      "text": "Il tuo codice resta sulle macchine di Nessie."
+    }
+  },
+  "repository": {
+    "title": "Repository",
+    "change": "Cambia",
+    "tokenKept": "Lascia il token vuoto per mantenere quello già salvato.",
+    "tokenOptional": "Un repository pubblico non richiede token.",
+    "allowed": "La mia organizzazione possiede questo codice, o ha l’autorizzazione scritta del proprietario a revisionarlo.",
+    "editTitle": "Repository da revisionare",
+    "editText": "DeepTest legge soltanto il repository. Una revisione interrotta perché l’accesso è stato rifiutato prosegue da sola non appena salvi.",
+    "save": "Salva",
+    "saveFailed": "Il repository non è stato salvato."
   }
 }

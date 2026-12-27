@@ -21,6 +21,7 @@ const documents = { read: 'documents_read', change: 'documents_write' }
 
 const rows: Row[] = [
   { key: 'projects', id: 'projects', read: 'boards_read', change: 'boards_write', area: 'projects' },
+  { key: 'codeReviews', id: 'code-reviews', read: 'boards_read', change: 'boards_write', area: 'projects' },
   { key: 'documents', id: 'documents', ...documents },
   { key: 'spreadsheets', id: 'spreadsheets', ...documents },
   { key: 'tables', id: 'tables', ...documents },

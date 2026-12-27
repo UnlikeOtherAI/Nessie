@@ -251,9 +251,9 @@
     "start": "Iniciar una revisión",
     "again": "Revisar de nuevo",
     "stuckAccess": "DeepTest ya no puede leer {{repository}}: se rechazó su acceso. La revisión continúa sola en cuanto se actualice el acceso.",
-    "fixAccess": "Actualizar el acceso en Configuración",
+    "fixAccess": "Actualizar el acceso",
     "tabs": {
-      "label": "Revisión de seguridad",
+      "label": "Revisión",
       "findings": "Hallazgos",
       "checked": "Qué se revisó",
       "reviews": "Revisiones",
@@ -261,11 +261,16 @@
     },
     "progress": "Comprobaciones realizadas",
     "progressCount": "{{done}} de {{total}}",
-    "runningNote": "Los hallazgos aparecen abajo a medida que DeepTest los confirma. Puedes salir de esta página; la revisión sigue en marcha.",
+    "runningNote": "Lo que encuentra DeepTest aparece abajo a medida que avanza. Puedes salir de esta página; la revisión sigue en marcha.",
     "launchTitle": "Iniciar una revisión para {{project}}",
     "launchAction_one": "Iniciar 1 pista",
     "launchAction_other": "Iniciar {{count}} pistas en paralelo",
-    "startFailed": "No se pudo iniciar la revisión."
+    "startFailed": "No se pudo iniciar la revisión.",
+    "first": {
+      "title": "Todavía no hay revisión",
+      "text": "Inicia una revisión y DeepTest lee {{repository}} en {{branch}}. Lo que encuentre aparece aquí."
+    },
+    "takes": "Una revisión de un repositorio grande tarda horas. No tienes que esperar aquí."
   },
   "findings": {
     "label": "Hallazgos",
@@ -282,13 +287,17 @@
       },
       "running": {
         "title": "Nada encontrado hasta ahora",
-        "text": "La revisión sigue en marcha. Los hallazgos aparecen aquí a medida que DeepTest los confirma."
+        "text": "La revisión sigue en marcha. Lo que DeepTest encuentra aparece aquí a medida que avanza."
       },
       "clean": {
         "title": "No se encontró nada",
         "text": "DeepTest no encontró ninguna debilidad que pudiera demostrar en el código revisado. Qué se revisó muestra hasta dónde llegó y qué dejó fuera."
       }
-    }
+    },
+    "decision": "Decisión",
+    "ignoredBy": "Ignorado por {{name}} el {{date}}",
+    "ignoredOn": "Ignorado el {{date}}",
+    "confidenceValue": "Confianza: {{confidence}}"
   },
   "coverage": {
     "files": {
@@ -303,13 +312,13 @@
     },
     "rules": {
       "title": "Reglas",
-      "text": "Cada regla se comprueba en todos los lugares donde aplica. Un fallo se convierte en un hallazgo; varios fallos en un mismo lugar cuentan como un solo hallazgo.",
+      "text": "Un lugar es una parte del código que se comprueba como un conjunto. Cada regla se comprueba en cada lugar al que se aplica. Un fallo se convierte en un hallazgo; varios fallos en un mismo lugar cuentan como uno.",
       "rule": "Regla",
       "checked": "Lugares comprobados",
       "passed": "Superadas",
       "problems": "Fallidas",
-      "undecided": "Sin decidir",
-      "narrow": "{{checked}} lugares comprobados · {{passed}} superados · {{problems}} fallidos · {{undecided}} sin decidir"
+      "undecided": "Poco claro",
+      "narrow": "{{checked}} lugares comprobados · {{passed}} superados · {{problems}} fallidos · {{undecided}} poco claros"
     },
     "limits": {
       "title": "Lo que esta revisión no puede decirte"
@@ -328,7 +337,11 @@
       "title": "Todavía no hay revisiones",
       "text": "Aquí aparece cada revisión de este repositorio."
     },
-    "tracks": "Pistas"
+    "tracks": "Pistas",
+    "older": "Estos son los hallazgos de la revisión iniciada el {{date}}, no los de la última.",
+    "showLatest": "Mostrar la última revisión",
+    "shown": "Mostrándose ahora",
+    "show": "Mostrar la revisión iniciada el {{date}}"
   },
   "finding": {
     "lines": "Líneas {{from}}–{{to}}",
@@ -377,7 +390,8 @@
       "none": "Los hallazgos por debajo de Alto no se envían a un segundo revisor.",
       "agreed": "Un segundo revisor, trabajando de forma independiente, llegó a la misma conclusión.",
       "lowered": "Un segundo revisor bajó esto de {{from}} a {{to}}."
-    }
+    },
+    "createTicket": "Crear ticket"
   },
   "example": {
     "title": "Ejemplo: {{name}}",
@@ -432,7 +446,28 @@
     },
     "progress": {
       "title": "Mientras corre una revisión",
-      "body": "Una revisión de un repositorio grande puede tardar horas. Los hallazgos aparecen a medida que se confirman. Para que se corrija uno, ábrelo y elige Ticket. No tienes que mantener la página abierta."
+      "body": "Una revisión de un repositorio grande puede tardar horas. Lo que encuentra aparece a medida que avanza, y puedes crear tickets al momento. No tienes que mantener la página abierta."
+    },
+    "architecture": {
+      "what": {
+        "title": "Qué hace una revisión de arquitectura",
+        "body": "La IA de DeepTest lee el repositorio del proyecto en una confirmación y comprueba cómo está construido el software frente a un conjunto de reglas. Informa de lo que dificulta cambiar el código o de lo que probablemente se rompa, con el código en el que se basa cada hallazgo. Un segundo revisor de IA, independiente, cuestiona los más graves."
+      },
+      "decide": {
+        "title": "Decidir sobre los hallazgos",
+        "body": "Todo hallazgo empieza en Por decidir. Crea un ticket y el trabajo pasa al tablero del proyecto. Ignóralo y se queda fuera del camino, también en revisiones posteriores, hasta que elijas Dejar de ignorar."
+      },
+      "who": {
+        "title": "Quién puede ver y decidir",
+        "body": "Todos los que pueden abrir el proyecto ven sus revisiones. Quien puede cambiar el proyecto puede iniciar una revisión y decidir sobre sus hallazgos. Cuando solo deben verlos unas pocas personas, crea un proyecto de seguridad en Dev › DeepTest y revisa allí la arquitectura."
+      },
+      "severity": {
+        "critical": "Todo el sistema puede perder o mezclar datos, o permite hacer lo que no se debe. Rediséñalo ya.",
+        "high": "Alcanza a gran parte del sistema, o rompe lo que mantiene separadas sus partes. Corregirlo requiere un plan.",
+        "medium": "Une partes del código, así que cada cambio en ellas cuesta más.",
+        "low": "Hace más difícil de cambiar una parte del código.",
+        "title": "Gravedad de los hallazgos de arquitectura"
+      }
     }
   },
   "tracks": {
@@ -469,7 +504,12 @@
       "pause": "Pausar",
       "resume": "Reanudar",
       "retry": "Reintentar",
-      "cancel": "Cancelar"
+      "cancel": "Detener"
+    },
+    "stop": {
+      "title": "¿Detener esta revisión?",
+      "trackTitle": "¿Detener {{track}}?",
+      "text": "Lo que ha encontrado hasta ahora se conserva. Una revisión detenida no se puede retomar; tendrías que iniciar una nueva."
     },
     "reason": {
       "noRules": "Decepticon necesita un objetivo y unas reglas aprobados en DeepTest. Vuelve a intentarlo cuando los tenga.",
@@ -505,7 +545,141 @@
     },
     "empty": {
       "title": "Aún no hay informes",
-      "text": "Los informes HTML y JSON se crean automáticamente al finalizar cada pista, o puedes generar uno arriba."
+      "text": "Elige un formato y pulsa Generar informe. El archivo aparece aquí, listo para descargar."
     }
+  },
+  "architecture": {
+    "title": "Arquitectura",
+    "launchTitle": "Revisar la arquitectura de {{project}}",
+    "first": {
+      "title": "Descubre dónde flojea el código de este proyecto",
+      "text": "DeepTest lee el repositorio del proyecto y comprueba cómo está construido el software: qué depende de qué, quién es dueño de los datos, qué pasa cuando algo falla. Tú decides qué hallazgos se convierten en tickets del tablero.",
+      "readOnly": "La arquitectura de este proyecto todavía no se ha revisado. Quien pueda cambiar el proyecto puede iniciar aquí una revisión."
+    },
+    "seen": "Todos los que pueden abrir este proyecto ven lo que encuentra la revisión, y eso puede incluir debilidades de seguridad.",
+    "private": "¿Solo para unas pocas personas? Inicia un proyecto de seguridad"
+  },
+  "triage": {
+    "lists": {
+      "label": "Qué hallazgos mostrar",
+      "new": "Por decidir",
+      "ticket": "Con ticket",
+      "ignored": "Ignorados",
+      "all": "Todos"
+    },
+    "search": "Buscar hallazgos",
+    "allSeverities": "Todas las gravedades",
+    "groupBy": "Agrupar hallazgos",
+    "groupedBy": {
+      "none": "Sin agrupar",
+      "severity": "Agrupados por gravedad",
+      "rule": "Agrupados por regla",
+      "area": "Agrupados por carpeta"
+    },
+    "by": {
+      "severity": "Gravedad",
+      "rule": "Regla",
+      "area": "Carpeta",
+      "review": "Revisión"
+    },
+    "noRule": "Sin regla",
+    "noArea": "No en un solo lugar",
+    "trackGroup": "{{track}}: {{group}}",
+    "allGroups": "Todos los grupos",
+    "groupsLabel": "Grupos de hallazgos",
+    "selection": "Seleccionar",
+    "select": "Seleccionar {{title}}",
+    "selectAll_one": "Seleccionar el {{count}} hallazgo de esta lista",
+    "selectAll_other": "Seleccionar los {{count}} hallazgos de esta lista",
+    "selected_one": "{{count}} hallazgo seleccionado",
+    "selected_other": "{{count}} hallazgos seleccionados",
+    "undecided_one": "{{count}} hallazgo por decidir",
+    "undecided_other": "{{count}} hallazgos por decidir",
+    "createAll_one": "Crear un ticket para este hallazgo",
+    "createAll_other": "Crear tickets para los {{count}}",
+    "createSelected_one": "Crear {{count}} ticket",
+    "createSelected_other": "Crear {{count}} tickets",
+    "ignore": "Ignorar",
+    "restore": "Dejar de ignorar",
+    "clear": "Quitar la selección",
+    "noneMatch": "Ningún hallazgo coincide.",
+    "empty": {
+      "new": {
+        "title": "No queda nada por decidir",
+        "text": "Cada hallazgo tiene un ticket o está ignorado."
+      },
+      "ticket": {
+        "title": "Todavía no hay tickets",
+        "text": "Aquí aparecen los hallazgos para los que creas tickets."
+      },
+      "ignored": {
+        "title": "Nada ignorado",
+        "text": "Aquí aparecen los hallazgos que ignoras. La próxima revisión no volverá a preguntar por ellos."
+      }
+    },
+    "ignored_one": "{{count}} hallazgo ignorado",
+    "ignored_other": "{{count}} hallazgos ignorados",
+    "restored_one": "{{count}} hallazgo vuelve a Por decidir",
+    "restored_other": "{{count}} hallazgos vuelven a Por decidir",
+    "undo": "Deshacer",
+    "hint": "Marca hallazgos para crear tickets para algunos de ellos o para ignorarlos.",
+    "restoreHint": "Marca hallazgos para dejar de ignorarlos."
+  },
+  "import": {
+    "title_one": "Crear {{count}} ticket",
+    "title_other": "Crear {{count}} tickets",
+    "what": "Qué recibe un ticket",
+    "text": "Cada hallazgo se convierte en un ticket, con las pruebas y cómo corregirlo.",
+    "epics": "Épicas",
+    "by": {
+      "severity": "Uno por cada gravedad",
+      "rule": "Uno por cada regla",
+      "area": "Uno por cada carpeta",
+      "review": "Uno para toda la revisión",
+      "none": "Sin épicas"
+    },
+    "epicCount_one": "Los tickets van a {{count}} épica:",
+    "epicCount_other": "Los tickets van a {{count}} épicas:",
+    "ticketCount_one": "{{count}} ticket",
+    "ticketCount_other": "{{count}} tickets",
+    "moreEpics_one": "y {{count}} más",
+    "moreEpics_other": "y {{count}} más",
+    "noEpics": "Los tickets van directamente al tablero.",
+    "board": "Tablero",
+    "noBoard": "Este proyecto no tiene ningún tablero que admita tickets nuevos. Crea uno en Configuración del proyecto, en Tableros.",
+    "progress": "{{done}} de {{total}} tickets creados",
+    "failed": "No se pudieron crear los tickets.",
+    "carryOn": "Crear el resto",
+    "close": "Cerrar",
+    "openBoard": "Abrir el tablero",
+    "doneTitle_one": "{{count}} ticket creado",
+    "doneTitle_other": "{{count}} tickets creados",
+    "doneInEpics_one": "En el tablero del proyecto, en {{count}} épica.",
+    "doneInEpics_other": "En el tablero del proyecto, en {{count}} épicas.",
+    "doneText": "En el tablero del proyecto.",
+    "reviewEpic": "{{track}}: lo que encontró la revisión"
+  },
+  "inference": {
+    "label": "Dónde se ejecuta la IA",
+    "later": "{{what}} Todavía no está disponible.",
+    "external": {
+      "label": "IA externa",
+      "text": "Tu código se envía a proveedores de IA ajenos a Nessie."
+    },
+    "nessie": {
+      "label": "IA de Nessie",
+      "text": "Tu código se queda en los servidores propios de Nessie."
+    }
+  },
+  "repository": {
+    "title": "Repositorio",
+    "change": "Cambiar",
+    "tokenKept": "Deja el token vacío para conservar el que ya está guardado.",
+    "tokenOptional": "Un repositorio público no necesita token.",
+    "allowed": "Mi organización es dueña de este código o tiene permiso escrito de su dueño para revisarlo.",
+    "editTitle": "Repositorio a revisar",
+    "editText": "DeepTest solo lee el repositorio. Una revisión que se detuvo porque se rechazó su acceso continúa sola en cuanto guardas los cambios.",
+    "save": "Guardar",
+    "saveFailed": "No se guardó el repositorio."
   }
 }

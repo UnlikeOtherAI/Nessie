@@ -2,19 +2,40 @@
   "purpose": {
     "title": "What DeepTest is for",
     "text": [
-      "DeepTest reviews the code in a repository for security weaknesses and shows the code behind each one. You connect a repository, DeepTest’s AI models read it, and a second, independent AI reviewer challenges the serious findings before you see them. DeepTest never changes your code."
+      "DeepTest reviews the code in a repository. You connect the repository, DeepTest’s AI models read it, and a second, independent AI reviewer challenges the serious findings before you rely on them. DeepTest never changes your code.",
+      "There are two kinds of review. An architecture review finds what makes the software hard to change or likely to break, and runs in any project. A security review finds weaknesses somebody could use against you, and runs only in a security project, which few people can open."
     ]
   },
   "where": {
     "title": "Where to find it",
     "items": [
-      "Choose <strong>Dev</strong>, then <strong>DeepTest</strong>.",
+      "For an architecture review, open a project in <strong>Projects</strong> and choose <strong>Architecture</strong>.",
+      "For a security review, choose <strong>Dev</strong>, then <strong>DeepTest</strong>.",
       "Security projects are also listed in the <strong>Projects</strong> menu, marked with a warning triangle. A lock instead means your identity has not been verified yet.",
-      "On iPhone and Android, DeepTest is under <strong>More</strong>, then <strong>Dev</strong>."
+      "On iPhone and Android, DeepTest is under <strong>More</strong>, then <strong>Dev</strong>. <strong>Architecture</strong> is one of the tabs at the top of a project."
     ]
   },
+  "architecture": {
+    "title": "Review the architecture of a project",
+    "text": [
+      "Anybody who can change a project can start one. It needs no identity check and no agreement, and everybody who can open the project sees what it finds."
+    ],
+    "steps": [
+      "Open the project, choose <strong>Architecture</strong> and then <strong>Start a review</strong>.",
+      "The first time, say where the code is: <strong>GitHub</strong>, <strong>GitLab</strong> or <strong>Another Git server</strong>, the <strong>Repository address</strong> and the <strong>Branch</strong>. A private repository also needs a <strong>Read-only access token</strong>.",
+      "Tick the statement that your organisation owns the code, or has its owner’s written permission to review it.",
+      "Choose <strong>Start a review</strong>. Findings appear on the page as DeepTest confirms them."
+    ],
+    "after": [
+      "An architecture review can also find security weaknesses. If only a few people should see them, review the architecture in a security project instead: choose <strong>Architecture</strong> among its review tracks."
+    ],
+    "figure": {
+      "alt": "The Architecture page of a project: 38 findings, the list To decide with search and severity, and the first findings with their severity, file and confidence.",
+      "caption": "The findings of an architecture review, waiting for a decision."
+    }
+  },
   "before": {
-    "title": "Before you start",
+    "title": "Before your first security review",
     "text": [
       "A list of the weak points in your software is dangerous in the wrong hands. DeepTest therefore checks who uses it, and your organisation agrees what it may be used on. You need to be signed in with UnlikeOtherAI Authenticator, and DeepTest has to be set up on your Nessie server.",
       "Until you have access, the page offers <strong>Open the example report</strong>: a finished review of a made-up payments service with seven findings, so you can see what a review looks like."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Follow a review",
     "steps": [
-      "Open the project. The status at the top says where the review is.",
+      "Open the project and choose <strong>Architecture</strong> or, in a security project, <strong>Security</strong>. The status at the top says where the review is.",
       "While a review runs, watch <strong>Checks done</strong> to see how far it has got. Findings appear below as DeepTest confirms them.",
       "Leave the page if you like. The review keeps running, and a review of a large repository can take hours.",
-      "When a review has finished, choose <strong>Review again</strong> to run another one. Choose <strong>Reviews</strong> to see every review of the repository, when it started, its result and how many findings it had."
+      "<strong>Pause</strong> holds a review until somebody chooses <strong>Resume</strong>. <strong>Stop</strong> ends it for good: what it has found so far stays, and carrying on means a new review.",
+      "When a review has finished, choose <strong>Review again</strong> to run another one. To check only what changed, choose <strong>Partial review</strong> under <strong>Review scope</strong> and enter the commit or branch to compare with.",
+      "Choose <strong>Reviews</strong> to see every review, when it started, its result and how many findings it had. Choose one to read its findings."
     ],
     "after": [
       "The home page of DeepTest has a <strong>Projects</strong> tab that lists each security project with its latest review, how much of the repository was checked and the open findings."
     ]
   },
   "tracks": {
-    "title": "Choose what a review looks at",
+    "title": "Choose what a security project’s review looks at",
     "text": [
-      "A review runs up to three tracks side by side. Choose any of them when you create a project or start a review."
+      "A review of a security project runs up to three tracks side by side. Choose any of them when you create the project or start a review."
     ],
     "steps": [
       "Choose <strong>Start a review</strong> or <strong>Review again</strong>, tick the tracks under <strong>Review tracks</strong> and start the review.",
-      "To check only what changed, choose <strong>Partial review</strong> and enter the commit or branch to compare with.",
-      "Each track has its own card with its progress and findings. <strong>Pause</strong>, <strong>Resume</strong>, <strong>Retry</strong> and <strong>Cancel</strong> act on that track alone."
+      "Each track has its own card with its progress and findings. <strong>Pause</strong>, <strong>Resume</strong>, <strong>Retry</strong> and <strong>Stop</strong> act on that track alone."
     ],
     "terms": [
       {
@@ -76,22 +98,38 @@
       },
       {
         "term": "Architecture",
-        "meaning": "Reads how the parts of the system fit together and what depends on what."
+        "meaning": "Reads how the parts of the system fit together and what depends on what. It is the same review an ordinary project can have."
       },
       {
         "term": "Decepticon",
         "meaning": "Attacks a running system to see what gives way. It runs only where DeepTest was set up for it, and only against targets its approved rules cover. Otherwise the track fails and says why."
       }
+    ]
+  },
+  "inference": {
+    "title": "Where the AI runs",
+    "text": [
+      "When you start a review, <strong>Where the AI runs</strong> says what happens to your code."
     ],
-    "after": [
-      "While the page says <strong>Live</strong>, progress and new findings appear as they happen. Tracks, live progress and reports are in the web app only for now."
+    "terms": [
+      {
+        "term": "External inference",
+        "meaning": "Your code is sent to AI providers outside Nessie."
+      },
+      {
+        "term": "Nessie inference",
+        "meaning": "Your code stays on Nessie’s own machines. This is not available yet, so it cannot be chosen."
+      }
     ]
   },
   "findings": {
     "title": "Read the findings",
+    "text": [
+      "The severities below are those of a security review. In an architecture review they say how far a problem reaches: Critical affects the whole system, High much of it, Medium ties several parts together and Low makes one part harder to change."
+    ],
     "steps": [
-      "Open the project and choose <strong>Findings</strong>. Each row has a severity, the finding, how confident DeepTest is and its ticket.",
-      "Choose a finding. The page starts with what is wrong, then <strong>Where</strong>, <strong>Fix by</strong>, <strong>Found</strong> and <strong>Rule broken</strong>.",
+      "Open the review and choose <strong>Findings</strong>. Each row has a severity, the finding, where it is and how confident DeepTest is.",
+      "Choose a finding. The page starts with what is wrong, then <strong>Where</strong>, <strong>Found</strong> and <strong>Rule broken</strong>. A security finding also has a date to fix it by.",
       "Read <strong>What DeepTest found</strong> and <strong>Evidence</strong>, the code the finding rests on. It says whether the code matches the reviewed commit or could not be compared with it.",
       "Read <strong>Why it matters</strong> and <strong>How to fix it</strong>.",
       "Check <strong>Second opinion</strong>. Findings below High are not sent to a second reviewer."
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Turn a finding into a ticket",
+    "title": "Decide which findings become tickets",
     "text": [
-      "A finding does not become a ticket until somebody asks for one."
+      "Nothing reaches a board until you say so. Every finding starts under <strong>To decide</strong>. The other lists are <strong>With a ticket</strong>, <strong>Ignored</strong> and <strong>All</strong>. You can decide while the review is still running."
     ],
     "steps": [
-      "Open the finding.",
-      "Choose <strong>Ticket</strong> in the header. Nessie creates a ticket on the security project’s board and opens the board at that ticket.",
-      "Later, choose <strong>Open ticket</strong> on the same finding to go back to it."
+      "To narrow a long list, search it or choose a severity. To take it a group at a time, choose <strong>Grouped by severity</strong>, <strong>Grouped by rule</strong> or <strong>Grouped by folder</strong>.",
+      "Tick the findings, or whole groups, that belong together. On a phone, choose <strong>Select</strong> first.",
+      "Choose <strong>Ignore</strong> to put them aside. Later reviews of the same code do not ask about them again.",
+      "Choose <strong>Create tickets</strong> to put them on the board. With nothing ticked, the button creates a ticket for every finding on the list.",
+      "Under <strong>Epics</strong>, choose how to sort the tickets: an epic for each severity, each rule or each folder, one for the whole review, or none.",
+      "Choose the <strong>Board</strong> and create the tickets. Each ticket holds the evidence and how to fix it.",
+      "Choose <strong>Open the board</strong> to see them."
     ],
     "after": [
-      "The ticket column shows <strong>No ticket yet</strong> until then, and afterwards <strong>To do</strong>, <strong>In progress</strong> or <strong>Fixed, not rechecked</strong>."
-    ]
+      "To decide about one finding, open it and choose <strong>Create ticket</strong> or <strong>Ignore</strong>. Once it has a ticket, the button opens that ticket.",
+      "To bring back an ignored finding, tick it under <strong>Ignored</strong> and choose <strong>Stop ignoring</strong>.",
+      "A finding keeps one ticket. When a later review finds the same thing again, it shows that ticket and does not make another. The list shows how the work stands: <strong>To do</strong>, <strong>In progress</strong> or <strong>Fixed, not rechecked</strong>."
+    ],
+    "figure": {
+      "alt": "The Create 35 tickets window: seven High, 21 Medium and seven Low findings, sorted into one epic for each severity, and the board they go to.",
+      "caption": "Before anything reaches the board, you see how many tickets it makes and the epics they go into."
+    }
   },
   "coverage": {
     "title": "See what was checked",
     "steps": [
-      "Open the project and choose <strong>What was checked</strong>.",
+      "Open the review and choose <strong>What was checked</strong>.",
       "Read <strong>Files</strong>. <strong>Checked</strong> files are source files every rule was applied to, <strong>Read for context</strong> covers configuration, documentation and tests, and <strong>Left out</strong> covers dependencies, generated code, images and other files with nothing to review.",
-      "Read <strong>Rules</strong>. For each rule it shows the places checked, passed, failed and undecided.",
+      "Read <strong>Rules</strong>. For each rule it shows the places checked, passed, failed and unclear.",
       "Read <strong>What this review cannot tell you</strong> before you treat a clean result as proof."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Get a report",
     "steps": [
       "Open the project and choose <strong>Reports</strong>. DeepTest makes an HTML and a JSON report whenever a track finishes.",
-      "To make another, choose a track and a format (HTML, JSON, Markdown or PDF), then <strong>Generate report</strong>.",
-      "When it says <strong>Ready</strong>, choose <strong>View</strong> to read it or <strong>Download</strong> to save it. A PDF can only be downloaded."
+      "Choose a format (PDF, HTML, Markdown or JSON) and then <strong>Generate report</strong>. In a security project with several tracks, choose the track too.",
+      "When the report is ready, choose <strong>Download</strong> to save it. An HTML, Markdown or JSON report can also be read in Nessie with <strong>View</strong>."
     ],
     "after": [
       "A report lists the same weak points as the findings, so share it just as carefully."
     ]
   },
   "people": {
-    "title": "Choose who can open a project",
+    "title": "Choose who can open a security project",
     "steps": [
       "Open the project and press the <strong>Members</strong> button, which shows how many there are.",
       "To add somebody, find them under <strong>People who can open it</strong> and choose <strong>Add to project</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Stopped",
-        "meaning": "The review was stopped."
+        "meaning": "Somebody stopped the review. Its findings stay."
       },
       {
         "term": "Failed",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Good to know",
     "items": [
-      "DeepTest only reads the repository. It never pushes, opens pull requests or changes settings. The code it reads is sent to the AI providers named in the agreement, and it sends nothing to your servers unless your organisation signs a separate testing authorisation.",
+      "DeepTest only reads the repository. It never pushes, opens pull requests or changes settings. It sends nothing to your servers unless your organisation signs a separate testing authorisation.",
       "Nessie stores the access token encrypted and uses it only to fetch the code for reviews.",
       "Only the members of a security project see its findings, and each must be verified. Team and organisation administrators outside the project cannot. Findings never appear in search, in <strong>Channels</strong> or in other projects.",
+      "Everybody who can open an ordinary project sees its architecture review. Starting one, deciding about findings and changing the repository need permission to change the project.",
       "Stripe keeps the photos from the identity check. Nessie is told only the result: your verified name and the date.",
-      "Security projects belong to the selected team. Your verified identity and the signed agreement apply to the whole organisation."
+      "Security projects belong to the selected team. Your verified identity and the signed agreement apply to the whole organisation.",
+      "A program connected to Nessie can do the same work: the MCP section <strong>code-reviews</strong> starts reviews, reads and groups findings, ignores them and creates the tickets."
     ]
   }
 }
