@@ -135,7 +135,9 @@ const ensureEpic = (run: ImportRun, groupKey: string, title: string) =>
     const key = `${run.board.id}|${groupKey}`
     const existing = await tx.deepTestFindingEpic.findUnique({
       where: { projectId_groupKey: { projectId: run.project.id, groupKey: key } },
-      include: { task: { select: { archivedAt: true, boardId: true, id: true, number: true, status: true, title: true, typeId: true } } },
+      include: { task: { select: {
+        archivedAt: true, boardId: true, id: true, number: true, status: true, title: true, typeId: true,
+      } } },
     })
     if (existing && isOpenTicket(existing.task) && existing.task.boardId === run.board.id
       && existing.task.typeId === run.board.epicTypeId) {

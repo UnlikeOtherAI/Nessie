@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Iftaħ <strong>Dev → DeepTest</strong> biex il-kodiċi f’repożitorju jiġi eżaminat għal dgħufijiet ta’ sigurtà. Qabel l-ewwel eżami, tivverifika l-identità tiegħek u l-organizzazzjoni tiegħek tiffirma l-ftehim tad-DeepTest.",
-    "access": "<deepTest>Mexxi eżami ta’ sigurtà ta’ repożitorju</deepTest> jispjega kull pass, kif taqra s-sejbiet u min jista’ jarahom."
+    "preview": "Iftaħ <strong>Dev → DeepTest</strong> biex il-kodiċi f’repożitorju jiġi rrevedut għal dgħufijiet ta’ sigurtà. Qabel l-ewwel reviżjoni tas-sigurtà tiegħek tivverifika l-identità tiegħek, u l-organizzazzjoni tiegħek tiffirma l-ftehim ta’ DeepTest. Reviżjoni tal-arkitettura ma teħtieġ xejn minn dan, u taħdem f’kull proġett, taħt <strong>Arkitettura</strong>.",
+    "access": "<deepTest>Irrevedi repożitorju b’DeepTest</deepTest> jispjega kull pass, kif taqra s-sejbiet u min jista’ jarahom."
   },
   "dashboard": {
     "title": "Osserva t-tagħbija ta’ kompjuter u l-kwoti tal-kontijiet",

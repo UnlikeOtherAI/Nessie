@@ -377,7 +377,7 @@
       "Aplikaciji za iPhone in Android imata lastne zaslone za projekte in table."
     ],
     "items": [
-      "Izbira projekta v <strong>Projekti</strong> na telefonu odpre njegovo tablo, na tablici pa njegov <strong>Pregled</strong>. Zavihki na vrhu se premikajo med razdelki projekta, vključno s <strong>Pregled</strong>, <strong>Table</strong>, <strong>Dokumenti</strong>, <strong>Nadzorne plošče</strong> in <strong>Nastavitve</strong>.",
+      "Izbira projekta v razdelku <strong>Projekti</strong> na telefonu odpre njegovo tablo, na tabličnem računalniku pa njegov <strong>Pregled</strong>. Zavihki na vrhu se premikajo med razdelki projekta, med njimi so <strong>Pregled</strong>, <strong>Table</strong>, <strong>Dokumenti</strong>, <strong>Nadzorne plošče</strong>, <strong>Arhitektura</strong> in <strong>Nastavitve</strong>.",
       "Kadar ima projekt več tabel, so njihova imena nad nalogami. V pogledu kartic in vrstic izberite <strong>Vse</strong> ali ime stolpca pod njimi, da seznam zožite na ta stolpec.",
       "Gumb plus doda nalogo. Na vrhu table jo lahko filtrirate, odprete <strong>Nastavitve table…</strong> in odprete meni za sinhronizacijo povezanih virov, arhiviranje končanih nalog, člane projekta in <strong>Nova tabla…</strong>. Kateri vnosi se prikažejo, je odvisno od table in vašega dostopa.",
       "Naloga se odpre kot list. Po urejanju naslova ali opisa izberite <strong>Shrani</strong>.",

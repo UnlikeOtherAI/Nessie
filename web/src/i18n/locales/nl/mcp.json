@@ -378,8 +378,8 @@
       "htmlEdit": "Om een HTML-bestand in Documenten te bewerken, geef je je assistent een tekstfragment dat maar één keer in het bestand voorkomt en de tekst die ervoor in de plaats moet komen.",
       "archiveUpload": "Vraag je verbonden assistent om een ZIP-bestand naar Documenten te uploaden. De assistent kan het archief bewaren, het uitpakken in een map of een <code>.wf.zip</code> importeren als bewerkbaar wireframe.",
       "rows": {
-        "boardsRead": "Projecten, borden, tickets (met opmerkingen, bestanden, labels, typen en checklists), kwaliteitsstatus en -signalen van projecten en onthouden engineering-correcties",
-        "boardsWrite": "Borden aanmaken in projecten die je mag bewerken; Nessie-tickets en checklists aanmaken, bewerken, verplaatsen en verwijderen; kwaliteitscontroles van projecten beheren; en onthouden engineering-correcties vastleggen, verifiëren, oplossen of intrekken.",
+        "boardsRead": "Projecten, borden, tickets (met opmerkingen, bestanden, labels, typen en checklists), de gereedheid en signalen van projectkwaliteit, codebeoordelingen en hun bevindingen, en onthouden technische correcties",
+        "boardsWrite": "Borden maken in projecten die je kunt wijzigen; Nessie-tickets en checklists maken, wijzigen, verplaatsen en verwijderen; controles op projectkwaliteit beheren; codebeoordelingen starten en hun bevindingen in tickets omzetten; en onthouden technische correcties vastleggen, verifiëren, oplossen of terugtrekken.",
         "documentsRead": "Lees toegankelijke kennisruimtes, documenten, spreadsheets en tabellen.",
         "documentsWrite": "Maak documentruimtes voor teams en bewerk documenten en spreadsheets. Wijzig tabellen en verwijder rijen, kolommen of tabellen. Beheer het deelbeleid en trek openbare links in waar dit is toegestaan.",
         "clientsRead": "Gesprekken, contacten, nieuwsbrieven, leveringsrapporten en kanaalinstellingen lezen waartoe u toegang hebt.",
@@ -460,6 +460,10 @@
         "projects": {
           "title": "Projecten en tickets",
           "covers": "Projecten, borden, tickets, checklists, evaluaties, labels, typen, afhankelijkheden, kwaliteitsgereedheid en technische correcties."
+        },
+        "codeReviews": {
+          "title": "Projecten: Codebeoordelingen",
+          "covers": "DeepTest-beoordelingen van de architectuur van een project of van de code van een beveiligingsproject: starten, pauzeren en stoppen; bevindingen lezen en groeperen; ze negeren of omzetten in tickets en epics; en rapporten opvragen."
         },
         "documents": {
           "title": "Documenten",

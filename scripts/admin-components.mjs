@@ -247,7 +247,7 @@ function matchesTestForComponent(componentId, base) {
     return /^(?:billing-|client-|clients-|comms-|crm-|deep-crm-|finance-|newsletter-|outbox-|outreach-|sms-|uoa-billing-)/.test(base)
   }
   if (componentId === 'knowledge-projects') {
-    return /^(?:board-|collab-|dashboard-|deep-water-|document-|documents-|finder-|knowledge-|linear-|project-|projects-|search-|spreadsheet-|tables-|task-|ticket-|wireframe-|workbook-)/.test(base)
+    return /^(?:board-|collab-|dashboard-|deep-test-|deep-water-|document-|documents-|finder-|knowledge-|linear-|project-|projects-|search-|spreadsheet-|tables-|task-|ticket-|wireframe-|workbook-)/.test(base)
   }
   if (componentId === 'settings-ops') {
     return /^(?:account-|accounts-|apps-|audit-|auth-|computer-|connected-mail-|dev-|email-|execution-issuer-|executor-|external-auth-|family-|local-cli-|local-inference-|machine-access-|mail-|mailbox-|member-|members-|model-|models-|organization-|person-|personal-settings-|product-usage|retained-import-|session-|super-users-|supervisor-|t3-|teams$|tier-plan-|tool-group-|usage-)/.test(base)
@@ -509,7 +509,8 @@ export const ADMIN_COMPONENTS = [
       'Knowledge base, documents, wireframes, spreadsheets, tables, Deepwater research, search, boards, projects, tickets, and tasks.',
     testPatterns: [
       'test/board-*.test.ts', 'test/collab-*.test.ts', 'test/dashboard-*.test.ts',
-      'test/deep-water-*.test.ts', 'test/document-*.test.ts', 'test/documents-*.test.ts',
+      'test/deep-test-*.test.ts', 'test/deep-water-*.test.ts',
+      'test/document-*.test.ts', 'test/documents-*.test.ts',
       'test/finder-*.test.ts', 'test/knowledge-*.test.ts', 'test/linear-*.test.ts',
       'test/project-*.test.ts', 'test/projects-*.test.ts', 'test/search-*.test.ts',
       'test/spreadsheet-*.test.ts', 'test/tables-*.test.ts', 'test/task-*.test.ts',

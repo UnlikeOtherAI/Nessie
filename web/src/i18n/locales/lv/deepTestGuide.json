@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Kam paredzēts DeepTest",
     "text": [
-      "DeepTest pārbauda repozitorija kodu, meklējot drošības vājās vietas, un parāda kodu aiz katras no tām. Jūs savienojat repozitoriju, DeepTest AI modeļi to lasa, un otrs, neatkarīgs AI pārskatītājs pārbauda nopietnos atradumus, pirms jūs tos redzat. DeepTest nekad nemaina jūsu kodu."
+      "DeepTest pārskata repozitorija kodu. Jūs pieslēdzat repozitoriju, DeepTest MI modeļi to nolasa, bet otrs, neatkarīgs MI pārskatītājs apšauba nopietnus atradumus, pirms jūs uz tiem paļaujaties. DeepTest nekad nemaina jūsu kodu.",
+      "Ir divu veidu pārskati. Arhitektūras pārskats atrod, kas programmatūru padara grūti maināmu vai pakļautu kļūmēm, un darbojas jebkurā projektā. Drošības pārskats atrod vājās vietas, ko kāds varētu izmantot pret jums, un darbojas tikai drošības projektā, ko var atvērt nedaudzi."
     ]
   },
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "Izvēlieties <strong>Dev</strong>, tad <strong>DeepTest</strong>.",
+      "Arhitektūras pārskatam atveriet projektu sadaļā <strong>Projekti</strong> un izvēlieties <strong>Arhitektūra</strong>.",
+      "Drošības pārskatam izvēlieties <strong>Dev</strong>, pēc tam <strong>DeepTest</strong>.",
       "Drošības projekti ir uzskaitīti arī izvēlnē <strong>Projekti</strong>, atzīmēti ar brīdinājuma trīsstūri. Slēdzene nozīmē, ka jūsu identitāte vēl nav pārbaudīta.",
-      "iPhone un Android ierīcēs DeepTest atrodas sadaļā <strong>Vairāk</strong>, tad <strong>Dev</strong>."
+      "iPhone un Android ierīcēs DeepTest atrodas sadaļā <strong>Vairāk</strong>, pēc tam <strong>Dev</strong>. <strong>Arhitektūra</strong> ir viena no projekta augšējām cilnēm."
     ]
   },
+  "architecture": {
+    "title": "Projekta arhitektūras pārskatīšana",
+    "text": [
+      "Sākt to var ikviens, kas var mainīt projektu. Nav vajadzīga identitātes pārbaude un piekrišana, un visi, kas var atvērt projektu, redz, ko tas atrod."
+    ],
+    "steps": [
+      "Atveriet projektu, izvēlieties <strong>Arhitektūra</strong>, pēc tam <strong>Sākt pārskatu</strong>.",
+      "Pirmoreiz norādiet, kur atrodas kods: <strong>GitHub</strong>, <strong>GitLab</strong> vai <strong>Cits Git serveris</strong>, <strong>Repozitorija adrese</strong> un <strong>Zars</strong>. Privātam repozitorijam vajadzīgs arī <strong>Tikai lasīšanas piekļuves marķieris</strong>.",
+      "Atzīmējiet apgalvojumu, ka jūsu organizācijai pieder kods vai ka tai ir tā īpašnieka rakstiska atļauja to pārskatīt.",
+      "Izvēlieties <strong>Sākt pārskatu</strong>. Atradumi parādās lapā, kad DeepTest tos apstiprina."
+    ],
+    "after": [
+      "Arhitektūras pārskats var atrast arī drošības vājības. Ja tās drīkst redzēt tikai dažas personas, drošības projektā pārskatiet arhitektūru: izvēlieties <strong>Arhitektūra</strong> starp tā pārskatīšanas trasēm."
+    ],
+    "figure": {
+      "alt": "Projekta Arhitektūras lapa: 38 atradumi, saraksts Lemjami ar meklēšanu un nopietnību, un pirmie atradumi ar to nopietnību, failu un ticamību.",
+      "caption": "Arhitektūras pārskata atradumi, kas gaida lēmumu."
+    }
+  },
   "before": {
-    "title": "Pirms sākat",
+    "title": "Pirms pirmā drošības pārskata",
     "text": [
       "Vājo vietu saraksts jūsu programmatūrā ir bīstams nepareizās rokās. Tāpēc DeepTest pārbauda, kas to lieto, un jūsu organizācija vienojas, kam to drīkst lietot. Jums jābūt pierakstītam ar UnlikeOtherAI Authenticator, un DeepTest jābūt iestatītam jūsu Nessie serverī.",
       "Kamēr jums nav piekļuves, lapa piedāvā <strong>Open the example report</strong>: pabeigtu pārskatu par izdomātu maksājumu pakalpojumu ar septiņiem atradumiem, lai redzētu, kāds izskatās pārskats."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Sekot pārskatam",
     "steps": [
-      "Atveriet projektu. Statuss augšā parāda, kur atrodas pārskats.",
+      "Atveriet projektu un izvēlieties <strong>Arhitektūra</strong> vai drošības projektā <strong>Drošība</strong>. Augšā redzamais statuss parāda, kur pārskats atrodas.",
       "Kamēr pārskats darbojas, skatiet <strong>Pabeigtās pārbaudes</strong>, lai redzētu, cik tālu tas ir tikts. Atradumi parādās zemāk, kad DeepTest tos apstiprina.",
       "Ja vēlaties, atstājiet lapu. Pārskats turpina darboties, un liela repozitorija pārskats var aizņemt stundas.",
-      "Kad pārskats ir pabeigts, izvēlieties <strong>Pārskatīt vēlreiz</strong>, lai palaistu citu. Izvēlieties <strong>Atsauksmes</strong>, lai redzētu katru repozitorija pārskatu, kad tas sākās, tā rezultātu un cik atradumu tam bija."
+      "<strong>Pauzēt</strong> aptur pārskatu, līdz kāds izvēlas <strong>Atsākt</strong>. <strong>Apturēt</strong> to beidz galīgi: līdz šim atrastie atradumi paliek, bet turpināšanai jāsāk jauns pārskats.",
+      "Kad pārskats ir pabeigts, izvēlieties <strong>Pārskatīt vēlreiz</strong>, lai palaistu citu. Lai pārbaudītu tikai mainīto, sadaļā <strong>Pārskata apjoms</strong> izvēlieties <strong>Daļējs pārskats</strong> un ievadiet commit vai zaru, ar ko salīdzināt.",
+      "Izvēlieties <strong>Atsauksmes</strong>, lai redzētu visus pārskatus, kad tie sākās, to rezultātu un atradumu skaitu. Izvēlieties vienu, lai izlasītu tā atradumus."
     ],
     "after": [
       "DeepTest sākumlapai ir cilne <strong>Projekti</strong>, kas uzskaita katru drošības projektu ar tā jaunāko pārskatu, cik lielā daļā repozitorija tika veiktas pārbaudes un atvērtajiem atradumiem."
     ]
   },
   "tracks": {
-    "title": "Izvēlieties, ko pārskatīt",
+    "title": "Izvēlieties, ko drošības projekta pārskats aplūko",
     "text": [
-      "Pārskats vienlaikus izpilda līdz trim virzieniem. Izvēlieties tos, veidojot projektu vai sākot pārskatu."
+      "Drošības projekta pārskats vienlaikus veic līdz trim trasēm. Izvēlieties jebkuru no tām, veidojot projektu vai sākot pārskatu."
     ],
     "steps": [
       "Izvēlieties <strong>Sākt pārskatu</strong> vai <strong>Pārskatīt vēlreiz</strong>, atzīmējiet virzienus sadaļā <strong>Pārskata virzieni</strong> un sāciet pārskatu.",
-      "Lai pārbaudītu tikai izmaiņas, izvēlieties <strong>Daļējs pārskats</strong> un ievadiet commit vai zaru, ar ko salīdzināt.",
-      "Katram virzienam ir sava kartīte ar gaitu un atradumiem. <strong>Pauzēt</strong>, <strong>Turpināt</strong>, <strong>Mēģināt vēlreiz</strong> un <strong>Atcelt</strong> attiecas tikai uz to virzienu."
+      "Katrai trasei ir sava kartīte ar progresu un atradumiem. <strong>Pauzēt</strong>, <strong>Atsākt</strong>, <strong>Mēģināt vēlreiz</strong> un <strong>Apturēt</strong> attiecas tikai uz šo trasi."
     ],
     "terms": [
       {
@@ -76,22 +98,38 @@
       },
       {
         "term": "Arhitektūra",
-        "meaning": "Lasa, kā sistēmas daļas sader kopā un kas no kā ir atkarīgs."
+        "meaning": "Aplūko, kā sistēmas daļas savstarpēji saistītas un kas no kā ir atkarīgs. Tas ir tāds pats pārskats, kāds var būt parastam projektam."
       },
       {
         "term": "Decepticon",
         "meaning": "Uzbrūk strādājošai sistēmai, lai redzētu, kas neiztur. Tas darbojas tikai tur, kur DeepTest tam ir iestatīts, un tikai pret mērķiem, uz kuriem attiecas apstiprinātie noteikumi. Citādi virziens neizdodas un pasaka, kāpēc."
       }
+    ]
+  },
+  "inference": {
+    "title": "Kur darbojas MI",
+    "text": [
+      "Sākot pārskatu, <strong>Kur darbojas MI</strong> norāda, kas notiek ar jūsu kodu."
     ],
-    "after": [
-      "Kamēr lapā redzams <strong>Tiešraidē</strong>, gaita un jauni atradumi parādās uzreiz. Virzieni, tiešraides gaita un atskaites pagaidām ir tikai tīmekļa lietotnē."
+    "terms": [
+      {
+        "term": "Ārējā secināšana",
+        "meaning": "Jūsu kods tiek nosūtīts MI pakalpojumu sniedzējiem ārpus Nessie."
+      },
+      {
+        "term": "Nessie secināšana",
+        "meaning": "Jūsu kods paliek Nessie paša serveros. Tas vēl nav pieejams, tāpēc to nevar izvēlēties."
+      }
     ]
   },
   "findings": {
     "title": "Lasīt atradumus",
+    "text": [
+      "Zemāk redzamās nopietnības pakāpes attiecas uz drošības pārskatu. Arhitektūras pārskatā tās parāda, cik tālu sniedzas problēma: Kritiska ietekmē visu sistēmu, Augsta – lielu tās daļu, Vidēja saista vairākas daļas, bet Zema apgrūtina vienas daļas maiņu."
+    ],
     "steps": [
-      "Atveriet projektu un izvēlieties <strong>Findings</strong>. Katrā rindā ir smagums, atradums, cik pārliecināts ir DeepTest, un tā uzdevums.",
-      "Izvēlieties atradumu. Lapa sākas ar to, kas nav kārtībā, pēc tam ar <strong>Kur</strong>, <strong>Labot līdz</strong>, <strong>Atrasts</strong> un <strong>Pārkāpts noteikums</strong>.",
+      "Atveriet pārskatu un izvēlieties <strong>Findings</strong>. Katrā rindā ir nopietnības pakāpe, atradums, vieta un DeepTest pārliecība.",
+      "Izvēlieties atradumu. Lapa sākas ar to, kas nav kārtībā, un pēc tam rāda <strong>Kur</strong>, <strong>Atrasts</strong> un <strong>Pārkāptais noteikums</strong>. Drošības atradumam ir arī datums, līdz kuram to labot.",
       "Izlasiet <strong>Ko DeepTest atrada</strong> un <strong>Pierādījumi</strong>, kodu, uz kura balstās atradums. Tur teikts, vai kods atbilst pārskatītajai revīzijai vai to nevarēja salīdzināt ar to.",
       "Izlasiet <strong>Kāpēc tas ir svarīgi</strong> un <strong>Kā to novērst</strong>.",
       "Pārbaudiet <strong>Otrs viedoklis</strong>. Atradumi zemāk par Augstu otram pārskatītājam netiek nosūtīti."
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Pārvērst atradumu uzdevumā",
+    "title": "Izlemiet, kuri atradumi kļūst par uzdevumiem",
     "text": [
-      "Atradums nekļūst par uzdevumu, kamēr kāds to nelūdz."
+      "Līdz brīdim, kad jūs to sakāt, nekas nenonāk dēlī. Katrs atradums sākas sadaļā <strong>Lemjami</strong>. Pārējie saraksti ir <strong>Ar uzdevumu</strong>, <strong>Ignorētie</strong> un <strong>Visi</strong>. Lemt var arī tad, kad pārskats vēl darbojas."
     ],
     "steps": [
-      "Atveriet atradumu.",
-      "Galvenē izvēlieties <strong>Uzdevums</strong>. Nessie izveido uzdevumu drošības projekta dēlī un atver dēli pie šā uzdevuma.",
-      "Vēlāk tajā pašā atradumā izvēlieties <strong>Atvērt uzdevumu</strong>, lai atgrieztos pie tā."
+      "Lai sašaurinātu garu sarakstu, meklējiet tajā vai izvēlieties nopietnības pakāpi. Lai apstrādātu pa grupām, izvēlieties <strong>Grupēt pēc nopietnības</strong>, <strong>Grupēt pēc noteikuma</strong> vai <strong>Grupēt pēc mapes</strong>.",
+      "Atzīmējiet atradumus vai veselas grupas, kas pieder kopā. Tālrunī vispirms izvēlieties <strong>Atlasīt</strong>.",
+      "Izvēlieties <strong>Ignorēt</strong>, lai tos atliktu malā. Turpmākie pārskati tajā pašā kodā par tiem vairs nejautās.",
+      "Izvēlieties <strong>Izveidot uzdevumus</strong>, lai tos ievietotu dēlī. Ja nekas nav atzīmēts, poga izveido uzdevumu katram sarakstā esošajam atradumam.",
+      "Sadaļā <strong>Epics</strong> izvēlieties, kā kārtot uzdevumus: epiku katrai nopietnības pakāpei, katram noteikumam vai katrai mapei, vienu visam pārskatam vai nevienu.",
+      "Izvēlieties <strong>Dēlis</strong> un izveidojiet uzdevumus. Katrā uzdevumā ir pierādījumi un tas, kā to labot.",
+      "Lai tos redzētu, izvēlieties <strong>Atvērt dēli</strong>."
     ],
     "after": [
-      "Uzdevumu kolonnā līdz tam ir redzams <strong>Vēl nav uzdevuma</strong>, pēc tam <strong>Darāms</strong>, <strong>Procesā</strong> vai <strong>Labots, nav pārbaudīts atkārtoti</strong>."
-    ]
+      "Lai izlemtu par vienu atradumu, atveriet to un izvēlieties <strong>Izveidot uzdevumu</strong> vai <strong>Ignorēt</strong>. Kad tam ir uzdevums, poga atver šo uzdevumu.",
+      "Lai atgrieztu ignorētu atradumu, atzīmējiet to sadaļā <strong>Ignorētie</strong> un izvēlieties <strong>Pārtraukt ignorēšanu</strong>.",
+      "Atradumam paliek viens uzdevums. Kad vēlāks pārskats atrod to pašu, tas rāda šo uzdevumu un neveido citu. Sarakstā redzams darba stāvoklis: <strong>Jādara</strong>, <strong>Procesā</strong> vai <strong>Labots, nav pārbaudīts</strong>."
+    ],
+    "figure": {
+      "alt": "Logs “Izveidot 35 uzdevumus”: septiņi augsta, 21 vidēja un septiņi zema līmeņa atradumi, sakārtoti pa vienam epikam katrai nopietnības pakāpei, un dēlis, uz kuru tie nonāk.",
+      "caption": "Pirms kaut kas nonāk dēlī, redzat, cik uzdevumu tiks izveidots un kuros epikos tie ietilps."
+    }
   },
   "coverage": {
     "title": "Skatīt, kas tika pārbaudīts",
     "steps": [
-      "Atveriet projektu un izvēlieties <strong>Kas tika pārbaudīts</strong>.",
+      "Atveriet pārskatu un izvēlieties <strong>Kas tika pārbaudīts</strong>.",
       "Izlasiet <strong>Faili</strong>. <strong>Pārbaudītie</strong> faili ir pirmkoda faili, uz kuriem tika piemēroti visi noteikumi, <strong>Lasīti kontekstam</strong> aptver konfigurāciju, dokumentāciju un testus, bet <strong>Izlaists</strong> aptver atkarības, ģenerētu kodu, attēlus un citus failus, kuriem nav nekā pārbaudāma.",
-      "Izlasiet <strong>Noteikumi</strong>. Katram noteikumam tiek rādītas vietas, kas pārbaudītas, izturētas, neizturētas un neizlemtas.",
+      "Izlasiet <strong>Noteikumi</strong>. Katram noteikumam tas parāda vietas, kas pārbaudītas, izietas, neizietas un neskaidras.",
       "Izlasiet <strong>Ko šis pārskats nevar pateikt</strong>, pirms uzskatāt tīru rezultātu par pierādījumu."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Iegūstiet atskaiti",
     "steps": [
       "Atveriet projektu un izvēlieties <strong>Atskaites</strong>. DeepTest izveido HTML un JSON atskaiti ikreiz, kad virziens ir pabeigts.",
-      "Lai izveidotu vēl vienu, izvēlieties virzienu un formātu (HTML, JSON, Markdown vai PDF), pēc tam <strong>Izveidot atskaiti</strong>.",
-      "Kad redzams <strong>Gatavs</strong>, izvēlieties <strong>Skatīt</strong>, lai to izlasītu, vai <strong>Lejupielādēt</strong>, lai to saglabātu. PDF var tikai lejupielādēt."
+      "Izvēlieties formātu (PDF, HTML, Markdown vai JSON) un pēc tam <strong>Izveidot atskaiti</strong>. Drošības projektā ar vairākām trasēm izvēlieties arī trasi.",
+      "Kad atskaite ir gatava, izvēlieties <strong>Lejupielādes</strong>, lai to saglabātu. HTML, Markdown vai JSON atskaiti var izlasīt arī Nessie, izvēloties <strong>Skats</strong>."
     ],
     "after": [
       "Atskaitē ir tās pašas vājās vietas, kas atradumos, tāpēc kopīgojiet to tikpat uzmanīgi."
     ]
   },
   "people": {
-    "title": "Izvēlieties, kas var atvērt projektu",
+    "title": "Izvēlieties, kas var atvērt drošības projektu",
     "steps": [
       "Atveriet projektu un nospiediet pogu <strong>Dalībnieki</strong>, kas parāda, cik to ir.",
       "Lai kādu pievienotu, atrodiet viņu sadaļā <strong>Cilvēki, kas var to atvērt</strong> un izvēlieties <strong>Pievienot projektam</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Apturēts",
-        "meaning": "Pārskats tika apturēts."
+        "meaning": "Kāds pārtrauca pārskatu. Tā atradumi paliek."
       },
       {
         "term": "Neizdevās",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Noderīgi zināt",
     "items": [
-      "DeepTest tikai lasa repozitoriju. Tas nekad nenosūta izmaiņas, neatver pull request un nemaina iestatījumus. Kods, ko tas lasa, tiek nosūtīts AI pakalpojumu sniedzējiem, kas minēti līgumā, un tas nenosūta neko jūsu serveriem, ja vien jūsu organizācija neparaksta atsevišķu testēšanas atļauju.",
+      "DeepTest tikai lasa repozitoriju. Tas nekad neveic push, neatver pull request un nemaina iestatījumus. Tas neko nesūta uz jūsu serveriem, ja vien jūsu organizācija neparaksta atsevišķu testēšanas atļauju.",
       "Nessie glabā piekļuves marķieri šifrētu un izmanto to tikai kodam pārskatiem iegūt.",
       "Tikai drošības projekta dalībnieki redz tā atradumus, un katram jābūt pārbaudītam. Komandas un organizācijas administratori ārpus projekta nevar tos redzēt. Atradumi nekad neparādās meklēšanā, sadaļā <strong>Kanāli</strong> vai citos projektos.",
+      "Ikviens, kas var atvērt parastu projektu, redz tā arhitektūras pārskatu. Pārskata sākšanai, atradumu lemšanai un repozitorija maiņai vajadzīga atļauja mainīt projektu.",
       "Stripe glabā fotogrāfijas no identitātes pārbaudes. Nessie tiek paziņots tikai rezultāts: jūsu pārbaudītais vārds un datums.",
-      "Drošības projekti pieder izvēlētajai komandai. Jūsu pārbaudītā identitāte un parakstītais līgums attiecas uz visu organizāciju."
+      "Drošības projekti pieder izvēlētajai komandai. Jūsu pārbaudītā identitāte un parakstītais līgums attiecas uz visu organizāciju.",
+      "Programma, kas pieslēgta Nessie, var veikt to pašu darbu: MCP sadaļa <strong>code-reviews</strong> sāk pārskatus, nolasa un grupē atradumus, tos ignorē un izveido uzdevumus."
     ]
   }
 }

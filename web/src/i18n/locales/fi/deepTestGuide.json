@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Mihin DeepTestiä käytetään",
     "text": [
-      "DeepTest tarkistaa repositorion koodin tietoturvaheikkouksien varalta ja näyttää jokaisen heikkouden taustalla olevan koodin. Yhdistät repositorion, DeepTestin tekoälymallit lukevat sen, ja erillinen toinen tekoälyarvioija haastaa vakavat löydökset ennen kuin näet ne. DeepTest ei koskaan muuta koodiasi."
+      "DeepTest arvioi repositoriossa olevan koodin. Yhdistät repositorion, DeepTestin tekoälymallit lukevat koodin, ja toinen, riippumaton tekoälyarvioija haastaa vakavat löydökset ennen kuin luotat niihin. DeepTest ei koskaan muuta koodiasi.",
+      "Arvioita on kahta lajia. Arkkitehtuuriarvio löytää asiat, jotka tekevät ohjelmistosta vaikean muuttaa tai altis rikkoutumaan, ja se toimii missä tahansa projektissa. Tietoturva-arvio löytää heikkoudet, joita joku voisi käyttää sinua vastaan, ja se toimii vain tietoturvaprojektissa, jonka avaavat vain harvat."
     ]
   },
   "where": {
     "title": "Mistä sen löytää",
     "items": [
-      "Valitse <strong>Dev</strong> ja sitten <strong>DeepTest</strong>.",
+      "Arkkitehtuuriarviota varten avaa projekti kohdasta <strong>Projektit</strong> ja valitse <strong>Arkkitehtuuri</strong>.",
+      "Tietoturva-arviota varten valitse <strong>Dev</strong> ja sitten <strong>DeepTest</strong>.",
       "Tietoturvaprojektit näkyvät myös <strong>Projektit</strong>-valikossa varoituskolmiolla merkittyinä. Lukko tarkoittaa sen sijaan, että henkilöllisyyttäsi ei ole vielä vahvistettu.",
-      "iPhonella ja Androidilla DeepTest on kohdassa <strong>Lisää</strong> ja sitten <strong>Dev</strong>."
+      "iPhonessa ja Androidissa DeepTest löytyy kohdasta <strong>Lisää</strong>, sitten <strong>Dev</strong>. <strong>Arkkitehtuuri</strong> on yksi projektin yläreunan välilehdistä."
     ]
   },
+  "architecture": {
+    "title": "Arvioi projektin arkkitehtuuri",
+    "text": [
+      "Kuka tahansa, joka voi muuttaa projektia, voi käynnistää arvion. Se ei vaadi henkilöllisyyden vahvistamista eikä sopimusta, ja kaikki, jotka voivat avata projektin, näkevät sen löydökset."
+    ],
+    "steps": [
+      "Avaa projekti, valitse <strong>Arkkitehtuuri</strong> ja sitten <strong>Aloita arvostelu</strong>.",
+      "Ensimmäisellä kerralla kerro, mistä koodi löytyy: <strong>GitHub</strong>, <strong>GitLab</strong> tai <strong>Toinen Git-palvelin</strong>, sekä <strong>Repositorion osoite</strong> ja <strong>Haara</strong>. Yksityinen repositorio tarvitsee lisäksi <strong>Vain lukuun tarkoitetun käyttöoikeustunnuksen</strong>.",
+      "Valitse ruutu, jolla vahvistat, että organisaatiosi omistaa koodin tai sillä on omistajan kirjallinen lupa arvioida se.",
+      "Valitse <strong>Aloita arvostelu</strong>. Löydökset ilmestyvät sivulle sitä mukaa, kun DeepTest vahvistaa ne."
+    ],
+    "after": [
+      "Arkkitehtuuriarvio voi löytää myös tietoturvaheikkouksia. Jos niitä saavat nähdä vain harvat, arvioi arkkitehtuuri sen sijaan tietoturvaprojektissa: valitse <strong>Arkkitehtuuri</strong> sen arviointiraidoista."
+    ],
+    "figure": {
+      "alt": "Projektin Arkkitehtuuri-sivu: 38 löydöstä, lista Päätettävänä hakukenttineen ja vakavuuksineen sekä ensimmäiset löydökset vakavuuksineen, tiedostoineen ja varmuuksineen.",
+      "caption": "Arkkitehtuuriarvion löydökset odottavat päätöstä."
+    }
+  },
   "before": {
-    "title": "Ennen kuin aloitat",
+    "title": "Ennen ensimmäistä tietoturva-arviota",
     "text": [
       "Luettelo ohjelmistosi heikoista kohdista on vaarallinen väärissä käsissä. DeepTest siksi tarkistaa, kuka sitä käyttää, ja organisaatiosi sopii, mihin sitä saa käyttää. Sinun täytyy olla kirjautunut sisään UnlikeOtherAI Authenticatorilla, ja DeepTest pitää olla asennettu Nessie-palvelimellesi.",
       "Ennen kuin sinulla on käyttöoikeus, sivu tarjoaa <strong>Avaa esimerkkiraportti</strong>: valmiin arvioinnin kuvitteellisesta maksupalvelusta seitsemällä löydöksellä, jotta näet, millainen arviointi on."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Seuraa arviointia",
     "steps": [
-      "Avaa projekti. Ylhäällä oleva tila kertoo, missä arviointi on.",
+      "Avaa projekti ja valitse <strong>Arkkitehtuuri</strong> tai tietoturvaprojektissa <strong>Suojaus</strong>. Ylhäällä oleva tila kertoo, missä vaiheessa arvio on.",
       "Kun arviointi on käynnissä, seuraa kohtaa <strong>Tarkistukset tehty</strong> nähdäksesi, kuinka pitkällä se on. Löydökset ilmestyvät alle, kun DeepTest vahvistaa ne.",
       "Voit poistua sivulta. Arviointi jatkuu, ja suuren repositorion arviointi voi kestää tunteja.",
-      "Kun arviointi on valmis, valitse <strong>Tarkista uudelleen</strong> ajaaksesi toisen. Valitse <strong>Arvostelut</strong> nähdäksesi kaikki repositorion arvioinnit, milloin ne alkoivat, niiden tulokset ja montako löydöstä niissä oli."
+      "<strong>Keskeytä</strong> pitää arvion tauolla, kunnes joku valitsee <strong>Jatka</strong>. <strong>Pysäytä</strong> lopettaa arvion lopullisesti: tähän mennessä löydetyt löydökset säilyvät, ja jatkaminen tarkoittaa uutta arviota.",
+      "Kun arvio on valmis, valitse <strong>Tarkista uudelleen</strong> ajaaksesi uuden arvion. Jos haluat tarkistaa vain muuttuneet kohdat, valitse <strong>Osittainen arviointi</strong> kohdasta <strong>Arvioinnin laajuus</strong> ja anna commit tai haara, johon verrataan.",
+      "Valitse <strong>Arvostelut</strong> nähdäksesi kaikki arviot: milloin ne alkoivat, mikä niiden tulos oli ja kuinka monta löydöstä niissä oli. Valitse yksi lukeaksesi sen löydökset."
     ],
     "after": [
       "DeepTestin etusivulla on välilehti <strong>Projektit</strong>, joka listaa jokaisen tietoturvaprojektin viimeisimmän arvioinnin, kuinka suuri osa repositoriosta tarkistettiin ja avoimet löydökset."
     ]
   },
   "tracks": {
-    "title": "Valitse, mitä arvioidaan",
+    "title": "Valitse, mitä tietoturvaprojektin arvio tarkastaa",
     "text": [
-      "Arviointi ajaa enintään kolme osa-aluetta rinnakkain. Valitset ne, kun luot projektin tai aloitat arvioinnin."
+      "Tietoturvaprojektin arvio ajaa enintään kolme raitaa rinnakkain. Valitse mikä tahansa niistä, kun luot projektin tai käynnistät arvion."
     ],
     "steps": [
       "Valitse <strong>Aloita arviointi</strong> tai <strong>Tarkista uudelleen</strong>, rastita osa-alueet kohdassa <strong>Arvioinnin osa-alueet</strong> ja aloita arviointi.",
-      "Jos haluat tarkistaa vain muutokset, valitse <strong>Osittainen arviointi</strong> ja anna commit tai haara, johon verrataan.",
-      "Jokaisella osa-alueella on oma korttinsa, jossa näkyvät sen eteneminen ja löydökset. <strong>Keskeytä</strong>, <strong>Jatka</strong>, <strong>Yritä uudelleen</strong> ja <strong>Peruuta</strong> koskevat vain sitä."
+      "Jokaisella raidalla on oma korttinsa edistymisineen ja löydöksineen. <strong>Keskeytä</strong>, <strong>Jatka</strong>, <strong>Yritä uudelleen</strong> ja <strong>Pysäytä</strong> koskevat vain tätä raitaa."
     ],
     "terms": [
       {
@@ -76,22 +98,38 @@
       },
       {
         "term": "Arkkitehtuuri",
-        "meaning": "Lukee, miten järjestelmän osat sopivat yhteen ja mikä riippuu mistäkin."
+        "meaning": "Lukee, miten järjestelmän osat liittyvät toisiinsa ja mikä riippuu mistäkin. Se on sama arvio, jonka tavallinen projekti voi saada."
       },
       {
         "term": "Decepticon",
         "meaning": "Hyökkää käynnissä olevaan järjestelmään nähdäkseen, mikä antaa periksi. Se toimii vain siellä, missä DeepTest on otettu käyttöön sitä varten, ja vain hyväksyttyjen sääntöjen kattamia kohteita vastaan. Muuten osa-alue epäonnistuu ja kertoo syyn."
       }
+    ]
+  },
+  "inference": {
+    "title": "Missä tekoäly toimii",
+    "text": [
+      "Kun käynnistät arvion, kohta <strong>Missä tekoäly toimii</strong> kertoo, mitä koodillesi tapahtuu."
     ],
-    "after": [
-      "Kun sivulla lukee <strong>Reaaliaikainen</strong>, eteneminen ja uudet löydökset näkyvät heti. Osa-alueet, reaaliaikainen eteneminen ja raportit ovat toistaiseksi vain verkkosovelluksessa."
+    "terms": [
+      {
+        "term": "Ulkoinen päättely",
+        "meaning": "Koodisi lähetetään tekoälypalveluille Nessien ulkopuolella."
+      },
+      {
+        "term": "Nessie-päättely",
+        "meaning": "Koodisi pysyy Nessien omilla koneilla. Tämä ei ole vielä käytettävissä, joten sitä ei voi valita."
+      }
     ]
   },
   "findings": {
     "title": "Lue löydökset",
+    "text": [
+      "Alla olevat vakavuusluokat ovat tietoturva-arvion luokkia. Arkkitehtuuriarviossa ne kertovat, kuinka laajalle ongelma ulottuu: Kriittinen vaikuttaa koko järjestelmään, Korkea suurimpaan osaan sitä, Keskitaso sitoo useita osia yhteen ja Matala tekee yhdestä osasta vaikeamman muuttaa."
+    ],
     "steps": [
-      "Avaa projekti ja valitse <strong>Löydökset</strong>. Jokaisella rivillä on vakavuus, löydös, DeepTestin varmuus ja sen tiketti.",
-      "Valitse löydös. Sivu alkaa siitä, mikä on vialla, ja sen jälkeen tulevat <strong>Missä</strong>, <strong>Korjattava viimeistään</strong>, <strong>Löydetty</strong> ja <strong>Rikottu sääntö</strong>.",
+      "Avaa arvio ja valitse <strong>Löydökset</strong>. Jokaisella rivillä on vakavuus, löydös, sen sijainti ja se, kuinka varma DeepTest on.",
+      "Valitse löydös. Sivu alkaa siitä, mikä on pielessä, ja jatkuu kohdilla <strong>Missä</strong>, <strong>Löydetty</strong> ja <strong>Rikottu sääntö</strong>. Tietoturvalöydöksessä on lisäksi päivämäärä, johon mennessä se on korjattava.",
       "Lue <strong>Mitä DeepTest löysi</strong> ja <strong>Todisteet</strong>, eli koodi, johon löydös perustuu. Siinä kerrotaan, vastaako koodi arvioitua committia vai ei voitu verrata sitä siihen.",
       "Lue <strong>Miksi tällä on merkitystä</strong> ja <strong>Miten korjata</strong>.",
       "Tarkista <strong>Toinen mielipide</strong>. Korkeaa alemmilla löydöksillä ei lähetetä toiselle arvioijalle."
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Muuta löydös tiketiksi",
+    "title": "Päätä, mistä löydöksistä tulee tikettejä",
     "text": [
-      "Löydöksestä ei tule tikettiä, ennen kuin joku pyytää sitä."
+      "Mikään ei päädy taululle, ennen kuin sanot niin. Jokainen löydös alkaa kohdasta <strong>Päätettävänä</strong>. Muut listat ovat <strong>Tiketillä</strong>, <strong>Huomiotta jätetyt</strong> ja <strong>Kaikki</strong>. Voit päättää jo kesken arvion."
     ],
     "steps": [
-      "Avaa löydös.",
-      "Valitse yläpalkista <strong>Tiketti</strong>. Nessie luo tiketin tietoturvaprojektin tauluun ja avaa taulun kyseisen tiketin kohdalta.",
-      "Myöhemmin valitse saman löydöksen kohdalta <strong>Avaa tiketti</strong> palataksesi siihen."
+      "Kaventaaksesi pitkää listaa, hae siitä tai valitse vakavuus. Käsitelläksesi ryhmän kerrallaan valitse <strong>Ryhmitelty vakavuuden mukaan</strong>, <strong>Ryhmitelty säännön mukaan</strong> tai <strong>Ryhmitelty kansion mukaan</strong>.",
+      "Valitse yhteen kuuluvat löydökset tai koko ryhmät. Puhelimessa valitse ensin <strong>Valitse</strong>.",
+      "Valitse <strong>Jätä huomiotta</strong>, niin löydökset siirtyvät sivuun. Myöhemmät saman koodin arviot eivät kysy niistä uudelleen.",
+      "Valitse <strong>Luo tiketit</strong>, niin ne menevät taululle. Jos mitään ei ole valittu, painike luo tiketin jokaisesta listan löydöksestä.",
+      "Kohdassa <strong>Epicit</strong> valitse, miten tiketit lajitellaan: epic jokaiselle vakavuudelle, jokaiselle säännölle tai jokaiselle kansiolle, yksi koko arviolle tai ei mitään.",
+      "Valitse <strong>Taulu</strong> ja luo tiketit. Jokainen tiketti sisältää todisteet ja ohjeen korjaukseen.",
+      "Valitse <strong>Avaa taulu</strong> nähdäksesi ne."
     ],
     "after": [
-      "Tikettisarakkeessa lukee <strong>Ei vielä tikettiä</strong>, kunnes se luodaan, ja sen jälkeen <strong>Tehtävä</strong>, <strong>Työn alla</strong> tai <strong>Korjattu, ei vielä tarkistettu</strong>."
-    ]
+      "Päättääksesi yhdestä löydöksestä avaa se ja valitse <strong>Luo tiketti</strong> tai <strong>Jätä huomiotta</strong>. Kun löydöksellä on tiketti, painike avaa sen tiketin.",
+      "Tuodaksesi takaisin huomiotta jätetyn löydöksen valitse se kohdasta <strong>Huomiotta jätetyt</strong> ja valitse <strong>Lopeta huomiotta jättäminen</strong>.",
+      "Löydöksellä on aina yksi tiketti. Kun myöhempi arvio löytää saman asian uudelleen, se näyttää olemassa olevan tiketin eikä tee uutta. Listassa näkyy työn tila: <strong>Tehtävänä</strong>, <strong>Työn alla</strong> tai <strong>Korjattu, ei vielä tarkistettu</strong>."
+    ],
+    "figure": {
+      "alt": "Ikkuna Luo 35 tikettiä: seitsemän Korkea-, 21 Keskitaso- ja seitsemän Matala-löydöstä, lajiteltuina yhteen epiciin vakavuutta kohden, sekä taulu, johon ne menevät.",
+      "caption": "Ennen kuin mikään päätyy taululle, näet, kuinka monta tikettiä siitä tulee ja mihin epiceihin ne menevät."
+    }
   },
   "coverage": {
     "title": "Katso, mitä tarkistettiin",
     "steps": [
-      "Avaa projekti ja valitse <strong>Mitä tarkistettiin</strong>.",
+      "Avaa arvio ja valitse <strong>Mitä tarkistettiin</strong>.",
       "Lue <strong>Tiedostot</strong>. <strong>Tarkistetut</strong> tiedostot ovat lähdekooditiedostoja, joihin jokainen sääntö sovellettiin. <strong>Luettu taustaksi</strong> kattaa asetukset, dokumentaation ja testit, ja <strong>Jätetty pois</strong> kattaa riippuvuudet, generoidun koodin, kuvat ja muut tiedostot, joissa ei ole arvioitavaa.",
-      "Lue <strong>Säännöt</strong>. Jokaisen säännön kohdalla näkyy tarkistetut, läpäisseet, epäonnistuneet ja ratkaisemattomat kohdat.",
+      "Lue <strong>Säännöt</strong>. Jokaisen säännön kohdalla näkyy, missä kohdissa se tarkistettiin ja missä se meni läpi, rikkoutui tai jäi epäselväksi.",
       "Lue <strong>Mitä tämä arvostelu ei voi kertoa</strong> ennen kuin pidät puhdasta tulosta todisteena."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Hanki raportti",
     "steps": [
       "Avaa projekti ja valitse <strong>Raportit</strong>. DeepTest tekee HTML- ja JSON-raportin aina, kun osa-alue valmistuu.",
-      "Tee uusi raportti valitsemalla osa-alue ja muoto (HTML, JSON, Markdown tai PDF) ja sitten <strong>Luo raportti</strong>.",
-      "Kun siinä lukee <strong>Valmis</strong>, valitse <strong>Näytä</strong> lukeaksesi sen tai <strong>Lataa</strong> tallentaaksesi sen. PDF:n voi vain ladata."
+      "Valitse muoto (PDF, HTML, Markdown tai JSON) ja sitten <strong>Luo raportti</strong>. Tietoturvaprojektissa, jossa on useita raitoja, valitse myös raita.",
+      "Kun raportti on valmis, valitse <strong>Lataa</strong> tallentaaksesi sen. HTML-, Markdown- tai JSON-raportin voi lukea myös Nessiessä valitsemalla <strong>Näytä</strong>."
     ],
     "after": [
       "Raportissa on samat heikot kohdat kuin löydöksissä, joten jaa se yhtä harkiten."
     ]
   },
   "people": {
-    "title": "Valitse, kuka voi avata projektin",
+    "title": "Valitse, kuka voi avata tietoturvaprojektin",
     "steps": [
       "Avaa projekti ja paina <strong>Jäsenet</strong>-painiketta, joka näyttää, montako jäsentä on.",
       "Lisätäksesi jonkun, etsi hänet kohdasta <strong>Ihmiset, jotka voivat avata sen</strong> ja valitse <strong>Lisää projektiin</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Pysäytetty",
-        "meaning": "Arviointi pysäytettiin."
+        "meaning": "Joku pysäytti arvion. Sen löydökset säilyvät."
       },
       {
         "term": "Epäonnistui",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Hyvä tietää",
     "items": [
-      "DeepTest vain lukee repositorion. Se ei koskaan työnnä, avaa pull requesteja eikä muuta asetuksia. Luettu koodi lähetetään sopimuksessa nimettyjen tekoälypalveluntarjoajien palvelimille, eikä se lähetä mitään omille palvelimillesi, ellei organisaatiosi allekirjoita erillistä testaamislupaa.",
+      "DeepTest ainoastaan lukee repositorion. Se ei koskaan lähetä muutoksia, avaa pull requesteja tai muuta asetuksia. Se ei lähetä mitään palvelimillesi, ellei organisaatiosi allekirjoita erillistä testausvaltuutusta.",
       "Nessie tallentaa käyttötunnuksen salattuna ja käyttää sitä vain koodin hakemiseen arviointeja varten.",
       "Vain tietoturvaprojektin jäsenet näkevät sen löydökset, ja jokaisen täytyy olla vahvistettu. Projektin ulkopuoliset tiimin ja organisaation ylläpitäjät eivät näe niitä. Löydökset eivät koskaan näy haussa, kohdassa <strong>Kanavat</strong> tai muissa projekteissa.",
+      "Jokainen, joka voi avata tavallisen projektin, näkee sen arkkitehtuuriarvion. Arvion käynnistäminen, löydösten päättäminen ja repositorion muuttaminen vaatii oikeuden muokata projektia.",
       "Stripe säilyttää henkilöllisyystarkistuksen kuvat. Nessie saa vain tuloksen: vahvistetun nimesi ja päivämäärän.",
-      "Tietoturvaprojektit kuuluvat valittuun tiimiin. Vahvistettu henkilöllisyytesi ja allekirjoitettu sopimus koskevat koko organisaatiota."
+      "Tietoturvaprojektit kuuluvat valittuun tiimiin. Vahvistettu henkilöllisyytesi ja allekirjoitettu sopimus koskevat koko organisaatiota.",
+      "Nessieen yhdistetty ohjelma voi tehdä saman työn: MCP-osio <strong>code-reviews</strong> käynnistää arvioita, lukee ja ryhmittelee löydöksiä, jättää ne huomiotta ja luo tiketit."
     ]
   }
 }

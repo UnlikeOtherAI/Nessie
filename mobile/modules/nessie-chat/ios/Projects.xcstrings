@@ -20672,112 +20672,6 @@
         }
       }
     },
-    "deepTest.review.stillOpen_few": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} findings are still open."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} findings are still open."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} findings are still open."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ještě otevřeno: {{open}} z {{count}} nálezů."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} von {{count}} Befunden sind noch offen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} de {{count}} hallazgos siguen abiertos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} constats sur {{count}} sont encore ouverts."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} rilievi su {{count}} sono ancora aperti."
-          }
-        }
-      }
-    },
-    "deepTest.review.stillOpen_many": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} findings are still open."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} findings are still open."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} of {{count}} findings are still open."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ještě otevřeno: {{open}} z {{count}} nálezů."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} von {{count}} Befunden sind noch offen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} de {{count}} hallazgos siguen abiertos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} constats sur {{count}} sont encore ouverts."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "{{open}} rilievi su {{count}} sono ancora aperti."
-          }
-        }
-      }
-    },
     "deepTest.review.stopped": {
       "extractionState": "manual",
       "localizations": {
@@ -68115,6 +68009,48 @@
             "state": "translated",
             "value": "Spustit {{count}} kontroly současně"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start {{count}} tracks in parallel"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start {{count}} tracks in parallel"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start {{count}} tracks in parallel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Spuren parallel starten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar {{count}} pistas en paralelo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer {{count}} pistes en parallèle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia {{count}} tracce in parallelo"
+          }
         }
       }
     },
@@ -68125,6 +68061,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spustit {{count}} kontroly současně"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start {{count}} tracks in parallel"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start {{count}} tracks in parallel"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start {{count}} tracks in parallel"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Spuren parallel starten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar {{count}} pistas en paralelo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer {{count}} pistes en parallèle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia {{count}} tracce in parallelo"
           }
         }
       }
@@ -68137,6 +68115,48 @@
             "state": "translated",
             "value": "{{count}} nálezy"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Befunde"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} hallazgos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} constats"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} risultati"
+          }
         }
       }
     },
@@ -68147,6 +68167,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{count}} nálezů"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Befunde"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} hallazgos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} constats"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} risultati"
           }
         }
       }
@@ -68159,6 +68221,48 @@
             "state": "translated",
             "value": "DeepTest nedokončil {{count}} kontroly. Opakováním je spustíte znovu."
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest could not finish {{count}} checks. Try again to run them once more."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest could not finish {{count}} checks. Try again to run them once more."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest could not finish {{count}} checks. Try again to run them once more."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest konnte {{count}} Prüfungen nicht abschließen. Mit Wiederholen laufen sie noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest no pudo terminar {{count}} comprobaciones. Reintenta para repetirlas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest n’a pas pu terminer {{count}} vérifications. Réessayez pour les relancer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest non è riuscito a completare {{count}} controlli. Riprova per ripeterli."
+          }
         }
       }
     },
@@ -68169,6 +68273,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "DeepTest nedokončil {{count}} kontroly. Opakováním je spustíte znovu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest could not finish {{count}} checks. Try again to run them once more."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest could not finish {{count}} checks. Try again to run them once more."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest could not finish {{count}} checks. Try again to run them once more."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest konnte {{count}} Prüfungen nicht abschließen. Mit Wiederholen laufen sie noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest no pudo terminar {{count}} comprobaciones. Reintenta para repetirlas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest n’a pas pu terminer {{count}} vérifications. Réessayez pour les relancer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepTest non è riuscito a completare {{count}} controlli. Riprova per ripeterli."
           }
         }
       }
@@ -68181,6 +68327,48 @@
             "state": "translated",
             "value": "{{count}} nové nálezy oznámeny živě"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} new findings announced live"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} new findings announced live"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} new findings announced live"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} neue Befunde live gemeldet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} nuevos hallazgos anunciados en vivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} nouveaux constats annoncés en direct"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} nuovi risultati annunciati live"
+          }
         }
       }
     },
@@ -68191,6 +68379,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{count}} nových nálezů oznámeno živě"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} new findings announced live"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} new findings announced live"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} new findings announced live"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} neue Befunde live gemeldet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} nuevos hallazgos anunciados en vivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} nouveaux constats annoncés en direct"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} nuovi risultati annunciati live"
           }
         }
       }
@@ -68680,6 +68910,48 @@
             "state": "translated",
             "value": "{{count}} nálezy k rozhodnutí"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings to decide"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings to decide"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings to decide"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Befunde zu entscheiden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} hallazgos por decidir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} constats à décider"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} rilievi da decidere"
+          }
         }
       }
     },
@@ -68690,6 +68962,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{count}} nálezu k rozhodnutí"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings to decide"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings to decide"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings to decide"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Befunde zu entscheiden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} hallazgos por decidir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} constats à décider"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} rilievi da decidere"
           }
         }
       }
@@ -68702,6 +69016,48 @@
             "state": "translated",
             "value": "Vytvořit úkoly pro všechny {{count}}"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create tickets for all {{count}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create tickets for all {{count}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create tickets for all {{count}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tickets für alle {{count}} erstellen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear tickets para los {{count}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer les tickets pour les {{count}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea ticket per tutti i {{count}}"
+          }
         }
       }
     },
@@ -68712,6 +69068,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vytvořit úkoly pro všech {{count}}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create tickets for all {{count}}"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create tickets for all {{count}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create tickets for all {{count}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tickets für alle {{count}} erstellen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear tickets para los {{count}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer les tickets pour les {{count}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea ticket per tutti i {{count}}"
           }
         }
       }
@@ -68724,6 +69122,48 @@
             "state": "translated",
             "value": "Vytvořit {{count}} úkoly"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Tickets erstellen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear {{count}} tickets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer {{count}} tickets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea {{count}} ticket"
+          }
         }
       }
     },
@@ -68734,6 +69174,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vytvořit {{count}} úkolu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Tickets erstellen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear {{count}} tickets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer {{count}} tickets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea {{count}} ticket"
           }
         }
       }
@@ -68746,6 +69228,48 @@
             "state": "translated",
             "value": "{{count}} nálezy ignorovány"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings ignored"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings ignored"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings ignored"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Befunde ignoriert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} hallazgos ignorados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} constats ignorés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} rilievi ignorati"
+          }
         }
       }
     },
@@ -68756,6 +69280,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{count}} nálezu ignorováno"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings ignored"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings ignored"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings ignored"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Befunde ignoriert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} hallazgos ignorados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} constats ignorés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} rilievi ignorati"
           }
         }
       }
@@ -68768,6 +69334,48 @@
             "state": "translated",
             "value": "{{count}} nálezy jsou zpět v seznamu K rozhodnutí"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings are back under To decide"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings are back under To decide"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings are back under To decide"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Befunde sind wieder unter Zu entscheiden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} hallazgos vuelven a Por decidir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} constats sont revenus dans À décider"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} rilievi sono tornati in “Da decidere”"
+          }
         }
       }
     },
@@ -68778,6 +69386,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{count}} nálezu je zpět v seznamu K rozhodnutí"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings are back under To decide"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings are back under To decide"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} findings are back under To decide"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Befunde sind wieder unter Zu entscheiden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} hallazgos vuelven a Por decidir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} constats sont revenus dans À décider"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} rilievi sono tornati in “Da decidere”"
           }
         }
       }
@@ -68790,6 +69440,48 @@
             "state": "translated",
             "value": "Vytvořit {{count}} úkoly"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Tickets erstellen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear {{count}} tickets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer {{count}} tickets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea {{count}} ticket"
+          }
         }
       }
     },
@@ -68800,6 +69492,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vytvořit {{count}} úkolu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create {{count}} tickets"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Tickets erstellen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear {{count}} tickets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer {{count}} tickets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea {{count}} ticket"
           }
         }
       }
@@ -68812,6 +69546,48 @@
             "state": "translated",
             "value": "Úkoly půjdou do {{count}} epiců:"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tickets go into {{count}} epics:"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tickets go into {{count}} epics:"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tickets go into {{count}} epics:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Tickets kommen in {{count}} Epics:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los tickets van a {{count}} épicas:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les tickets vont dans {{count}} epics :"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I ticket finiscono in {{count}} epic:"
+          }
         }
       }
     },
@@ -68822,6 +69598,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "Úkoly půjdou do {{count}} epicu:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tickets go into {{count}} epics:"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tickets go into {{count}} epics:"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tickets go into {{count}} epics:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Tickets kommen in {{count}} Epics:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los tickets van a {{count}} épicas:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les tickets vont dans {{count}} epics :"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I ticket finiscono in {{count}} epic:"
           }
         }
       }
@@ -68834,6 +69652,48 @@
             "state": "translated",
             "value": "{{count}} úkoly"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Tickets"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} ticket"
+          }
         }
       }
     },
@@ -68844,6 +69704,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{count}} úkolu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Tickets"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} ticket"
           }
         }
       }
@@ -68856,6 +69758,48 @@
             "state": "translated",
             "value": "a {{count}} další"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and {{count}} more"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and {{count}} more"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and {{count}} more"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "und {{count}} weitere"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "y {{count}} más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "et {{count}} de plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e altri {{count}}"
+          }
         }
       }
     },
@@ -68866,6 +69810,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "a {{count}} dalšího"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and {{count}} more"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and {{count}} more"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and {{count}} more"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "und {{count}} weitere"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "y {{count}} más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "et {{count}} de plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e altri {{count}}"
           }
         }
       }
@@ -68878,6 +69864,48 @@
             "state": "translated",
             "value": "{{count}} úkoly vytvořeny"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets created"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets created"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets created"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Tickets erstellt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets creados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets créés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} ticket creati"
+          }
         }
       }
     },
@@ -68888,6 +69916,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{count}} úkolu vytvořeno"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets created"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets created"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets created"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} Tickets erstellt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets creados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} tickets créés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{{count}} ticket creati"
           }
         }
       }
@@ -68900,6 +69970,48 @@
             "state": "translated",
             "value": "Na nástěnce projektu, v {{count}} epicích."
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the project's board, in {{count}} epics."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the project's board, in {{count}} epics."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the project's board, in {{count}} epics."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Board des Projekts, in {{count}} Epics."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el tablero del proyecto, en {{count}} épicas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur le tableau du projet, dans {{count}} epics."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella bacheca del progetto, in {{count}} epic."
+          }
         }
       }
     },
@@ -68910,6 +70022,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "Na nástěnce projektu, v {{count}} epicu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the project's board, in {{count}} epics."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the project's board, in {{count}} epics."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the project's board, in {{count}} epics."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Board des Projekts, in {{count}} Epics."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el tablero del proyecto, en {{count}} épicas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur le tableau du projet, dans {{count}} epics."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella bacheca del progetto, in {{count}} epic."
           }
         }
       }

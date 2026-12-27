@@ -424,9 +424,9 @@
       "summary": "Halda seansse, juurdepääsuvõtmeid ja seotud programme, vaata auditilogi ja halda dokumentide jagamist lingi kaudu."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTesti turvaülevaated",
-      "title": "Käivita hoidla turvaülevaade",
-      "summary": "Kinnita oma isik, allkirjasta leping, lase DeepTestil hoidla üle vaadata ja loe, mida ta leiab."
+      "navLabel": "DeepTesti koodiülevaatused",
+      "title": "Vaata repositooriumi DeepTestiga üle",
+      "summary": "Lase DeepTestil vaadata repositooriumi arhitektuur või turvalisus üle, otsusta, mida parandada, ja muuda leiud piletiteks."
     },
     "desktopAppGuide": {
       "navLabel": "Töölauarakendus",

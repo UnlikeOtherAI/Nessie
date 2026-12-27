@@ -8,7 +8,7 @@
   "where": {
     "title": "Sådan finder du dem",
     "items": [
-      "<strong>Projekter</strong> i hovednavigationen lister projekterne i dit team. Udvid et for at nå dets <strong>Oversigt</strong>, <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> og <strong>Indstillinger</strong>.",
+      "<strong>Projekter</strong> i hovednavigationen viser projekterne i dit team. Udvid et for at komme til dets <strong>Oversigt</strong>, <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Arkitektur</strong> og <strong>Indstillinger</strong>.",
       "<strong>Gennemse alle projekter</strong> under listen åbner siden <strong>Alle projekter</strong>. Den viser de offentlige projekter i dit aktuelle team, også dem du ikke har tilsluttet dig, og de projekter, du er i. Beskyttede projekter, du ikke er i, vises ikke, medmindre du er organisationsejer eller administrator.",
       "<strong>Nyt projekt</strong>, under listen, og <strong>Opret ny</strong> → <strong>Projekt</strong> starter et nyt.",
       "På en telefon bruger du det udvidede projekt under <strong>Projekter</strong> til at vælge dets sektion; se <phone>Tavler og projekter på en telefon</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Oversigten",
     "text": [
-      "<strong>Oversigt</strong> er projektets forside. Dets fliser åbner <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> og <strong>Indstillinger</strong>."
+      "<strong>Oversigt</strong> er projektets forside. Dets felter åbner <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Arkitektur</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> og <strong>Indstillinger</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, samtaler og dashboards",
+    "title": "Docs, samtaler, dashboards og arkitektur",
     "items": [
       "Vælg <strong>Docs</strong> under projektet i sidepanelet eller fra dets flise <strong>Oversigt</strong> for at gennemse dets noter, regneark, filer og mapper. Se <documents>Dokumenter</documents> for at arbejde med dem.",
       "<strong>Kanaler</strong> på oversigten åbner projektets mest travle samtale. For at tilføje en, gå til <strong>Kanaler</strong> i hovednavigationen, åbn menuen på projektets række, og vælg <strong>Tilføj kanal til projekt</strong>.",
-      "<strong>Dashboards</strong> viser live-tal fra de tjenester, projektet forbinder. Start et fra et <strong>Tomt dashboard</strong>, eller beskriv, hvad du vil have, med <strong>Spørg Dashboarddesigneren</strong>; se <dashboards>Dashboards</dashboards>."
+      "<strong>Dashboards</strong> viser live-tal fra de tjenester, projektet forbinder. Start et fra et <strong>Tomt dashboard</strong>, eller beskriv, hvad du vil have, med <strong>Spørg Dashboarddesigneren</strong>; se <dashboards>Dashboards</dashboards>.",
+      "<strong>Arkitektur</strong> lader DeepTest gennemgå projektets kode, og det, du vælger at rette, bliver til tickets; se <deepTest>Gennemgå et repository med DeepTest</deepTest>."
     ]
   },
   "general": {

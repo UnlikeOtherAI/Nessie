@@ -378,8 +378,8 @@
       "htmlEdit": "Per modificare un file HTML in Documenti, indica al tuo assistente una frase che compare una sola volta nel file e il testo con cui sostituirla.",
       "archiveUpload": "Chiedi all’assistente connesso di caricare uno ZIP in Documenti. Può conservare l’archivio, estrarlo in una cartella o importare un <code>.wf.zip</code> come wireframe modificabile.",
       "rows": {
-        "boardsRead": "Progetti, bacheche, ticket (con commenti, file, etichette, tipi e checklist), stato e segnali di qualità del progetto e correzioni di ingegneria ricordate",
-        "boardsWrite": "Crea bacheche nei progetti che puoi modificare; crea, modifica, sposta ed elimina ticket e checklist di Nessie; gestisci i controlli di qualità del progetto; registra, verifica, risolvi o ritira le correzioni di ingegneria ricordate.",
+        "boardsRead": "Progetti, bacheche, ticket (con commenti, file, etichette, tipi e checklist), prontezza e segnali di qualità del progetto, revisioni del codice e i loro rilievi, e le correzioni ingegneristiche memorizzate",
+        "boardsWrite": "Creare bacheche nei progetti che puoi modificare; creare, modificare, spostare ed eliminare ticket e checklist di Nessie; gestire i controlli di qualità del progetto; avviare revisioni del codice e trasformarne i rilievi in ticket; e registrare, verificare, risolvere o ritirare le correzioni ingegneristiche memorizzate.",
         "documentsRead": "Legge gli spazi di conoscenza, i documenti, i fogli di calcolo e le tabelle accessibili.",
         "documentsWrite": "Crea spazi documentali del team e modifica documenti e fogli di calcolo. Modifica le tabelle ed elimina righe, colonne o tabelle. Gestisce la policy di condivisione e revoca i link pubblici dove consentito.",
         "clientsRead": "Leggere conversazioni, contatti, newsletter, report di consegna e impostazioni del canale a cui puoi accedere.",
@@ -460,6 +460,10 @@
         "projects": {
           "title": "Progetti e ticket",
           "covers": "Progetti, bacheche, ticket, checklist, valutazioni, etichette, tipi, dipendenze, prontezza di qualità e correzioni di ingegneria."
+        },
+        "codeReviews": {
+          "title": "Progetti: Revisioni del codice",
+          "covers": "Revisioni DeepTest dell’architettura di un progetto o del codice di un progetto di sicurezza: avviarle, metterle in pausa e fermarle, leggere e raggruppare i rilievi, ignorarli o trasformarli in ticket ed epic, e ottenere i report."
         },
         "documents": {
           "title": "Documenti",

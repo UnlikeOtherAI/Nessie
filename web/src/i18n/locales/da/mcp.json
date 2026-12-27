@@ -378,8 +378,8 @@
       "htmlEdit": "Hvis du vil redigere en HTML-fil i Dokumenter, skal du give assistenten en tekst, der kun forekommer én gang i filen, og den tekst, der skal erstatte den.",
       "archiveUpload": "Bed din tilsluttede assistent om at uploade en ZIP-fil til Dokumenter. Den kan gemme arkivet, pakke det ud i en mappe eller importere en <code>.wf.zip</code> som en redigerbar skitse af brugerfladen.",
       "rows": {
-        "boardsRead": "Projekter, tavler og tickets (med deres kommentarer, filer, etiketter, typer og tjeklister), projektets kvalitetsklarhed og signaler samt huskede udviklingsrettelser",
-        "boardsWrite": "Opret tavler i projekter, du kan redigere; opret, redigér, flyt og slet Nessie-tickets og tjeklister; administrér projektets kvalitetstjek; og registrér, verificér, løs eller pensionér huskede udviklingsrettelser.",
+        "boardsRead": "Projekter, tavler, tickets (med kommentarer, filer, labels, typer og tjeklister), projekters parathed og signaler for kvalitet, kodegennemgange og deres fund samt huskede tekniske rettelser",
+        "boardsWrite": "Opret tavler i projekter, du kan redigere; opret, redigér, flyt og slet Nessie-tickets og tjeklister; administrér kvalitetskontroller for projekter; start kodegennemgange og lav deres fund om til tickets; og registrér, verificér, løs eller pensionér huskede tekniske rettelser.",
         "documentsRead": "Læs tilgængelige vidensrum, dokumenter, regneark og tabeller.",
         "documentsWrite": "Opret team-dokumentrum og rediger dokumenter og regneark. Rediger tabeller og slet rækker, kolonner eller tabeller. Administrer delingspolitikker og ophæv offentlige links, hvor det er tilladt.",
         "clientsRead": "Læs samtaler, kontakter, nyhedsbreve, leveringsrapporter og kanalindstillinger, du har adgang til.",
@@ -460,6 +460,10 @@
         "projects": {
           "title": "Projekter og opgaver",
           "covers": "Projekter, tavler, opgaver, tjeklister, evalueringer, etiketter, typer, afhængigheder, kvalitetsparathed og rettelser fra teknik."
+        },
+        "codeReviews": {
+          "title": "Projekter: Kodegennemgange",
+          "covers": "DeepTest-gennemgange af et projekts arkitektur eller et sikkerhedsprojekts kode: start, pause og stop dem, læs og gruppér fund, ignorér dem eller lav dem om til tickets og epics, og hent rapporter."
         },
         "documents": {
           "title": "Dokumenter",

@@ -79,7 +79,9 @@ test('a finding the second reviewer turned down is no longer one', () => {
     ['proposed', 'validated'])
 })
 
-const investigation = (id: string, minutesOld: number, over: Partial<DeepTestInvestigation> = {}): DeepTestInvestigation => ({
+const investigation = (
+  id: string, minutesOld: number, over: Partial<DeepTestInvestigation> = {},
+): DeepTestInvestigation => ({
   id, status: 'running', created_at: new Date(Date.now() - minutesOld * 60_000).toISOString(),
   source: { kind: 'git', display_name: 'platform/payments', ref: 'main', revision: null }, ...over,
 }) as unknown as DeepTestInvestigation
@@ -118,7 +120,8 @@ test('only a settled review nobody owns is taken into a project', async () => {
       branch: 'main', commit: null, startedAt: new Date(), finishedAt: null, state: 'running',
     }],
   }
-  await adoptMatchingInvestigations(deps, { organizationId: ORG_ID, userId: ALICE_ID } as ResolvedDeepTestContext, [project])
+  const context = { organizationId: ORG_ID, userId: ALICE_ID } as ResolvedDeepTestContext
+  await adoptMatchingInvestigations(deps, context, [project])
   assert.deepEqual(taken, ['from-elsewhere'])
 })
 

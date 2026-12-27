@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Öppna <strong>Dev → DeepTest</strong> för att låta koden i ett förråd granskas för säkerhetsbrister. Innan din första granskning verifierar du din identitet och din organisation signerar DeepTest-avtalet.",
-    "access": "<deepTest>Kör en säkerhetsgranskning av ett förråd</deepTest> förklarar varje steg, hur du läser resultaten och vem som kan se dem."
+    "preview": "Öppna <strong>Dev → DeepTest</strong> för att låta koden i ett förråd granskas för säkerhetsbrister. Innan din första säkerhetsgranskning verifierar du din identitet, och din organisation skriver under DeepTest-avtalet. En arkitekturgranskning kräver varken det ena eller det andra och körs i alla projekt, under <strong>Arkitektur</strong>.",
+    "access": "<deepTest>Granska ett förråd med DeepTest</deepTest> förklarar varje steg, hur man läser fynden och vem som kan se dem."
   },
   "dashboard": {
     "title": "Följ en dators belastning och kontokvoter",

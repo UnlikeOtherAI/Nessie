@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
@@ -33,6 +33,7 @@ import { ReviewCoverage } from './ReviewCoverage'
 import { ReviewProgress } from './ReviewProgress'
 import { ReviewsTable } from './ReviewsTable'
 import { FINDINGS_PARAMS, useFindingsView } from './useFindingsView'
+import { useReviewPageTools } from './useReviewPageTools'
 
 export const REVIEW_TABS = ['findings', 'reports', 'checked', 'reviews'] as const
 
@@ -99,6 +100,8 @@ export const ReviewPage = ({
   const [tab, setTab] = useTabParam('tab', REVIEW_TABS, 'findings', { clears: FINDINGS_PARAMS })
   const review = older ?? project.review
   const view = useFindingsView({ canDecide: decisions !== undefined, findings, review: `${project.id}:${review?.id ?? ''}` })
+  const root = useRef<HTMLDivElement>(null)
+  useReviewPageTools(root, { decisions, example, findings, onOpenFinding, review, scope: `${project.id}:${review?.id ?? ''}` })
   const phone = useNavigationLayout() === 'single'
   const mark = useHeaderMark(security ? <ProjectAvatar security size={32} token={null} /> : undefined)
 
@@ -164,7 +167,7 @@ export const ReviewPage = ({
   )
   return frame(
     <>
-      <div className="grid gap-4" data-testid="deep-test-review">
+      <div ref={root} className="grid gap-4" data-testid="deep-test-review">
         {top}
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
           <ReviewStatePill paused={review.paused} state={review.state} />

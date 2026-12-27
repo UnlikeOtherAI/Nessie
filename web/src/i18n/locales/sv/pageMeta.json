@@ -424,9 +424,9 @@
       "summary": "Hantera sessioner, åtkomstnycklar och kopplade program, kontrollera granskningsloggen och styr delning av dokument via länk."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest-säkerhetsgranskningar",
-      "title": "Kör en säkerhetsgranskning av ett repository",
-      "summary": "Verifiera din identitet, signera avtalet, låt DeepTest granska ett repository och läs vad det hittar."
+      "navLabel": "DeepTest-kodgranskningar",
+      "title": "Granska ett förråd med DeepTest",
+      "summary": "Låt DeepTest granska arkitekturen eller säkerheten i ett förråd, bestäm vad som ska åtgärdas och gör fynden till ärenden."
     },
     "desktopAppGuide": {
       "navLabel": "Skrivbordsappen",

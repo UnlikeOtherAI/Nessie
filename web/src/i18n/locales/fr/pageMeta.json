@@ -424,9 +424,9 @@
       "summary": "Gérer les sessions, les clés d’accès et les programmes associés, consulter le journal d’audit et contrôler le partage des documents par lien."
     },
     "deepTestGuide": {
-      "navLabel": "Revues de sécurité DeepTest",
-      "title": "Lancer une revue de sécurité d’un dépôt",
-      "summary": "Vérifier votre identité, signer l’accord, faire examiner un dépôt par DeepTest et lire ce qu’il trouve."
+      "navLabel": "Examens de code DeepTest",
+      "title": "Examiner un dépôt avec DeepTest",
+      "summary": "Faites examiner l’architecture ou la sécurité d’un dépôt par DeepTest, décidez quoi corriger et transformez les constats en tickets."
     },
     "desktopAppGuide": {
       "navLabel": "Application de bureau",

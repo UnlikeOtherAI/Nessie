@@ -378,8 +378,8 @@
       "htmlEdit": "Um eine HTML-Datei in Dokumente zu bearbeiten, geben Sie Ihrem Assistenten eine Textstelle, die in der Datei nur einmal vorkommt, und den gewünschten Ersatztext.",
       "archiveUpload": "Bitte deinen verbundenen Assistenten, eine ZIP-Datei in Dokumente hochzuladen. Er kann das Archiv speichern, es in einen Ordner entpacken oder eine <code>.wf.zip</code> als bearbeitbaren Wireframe importieren.",
       "rows": {
-        "boardsRead": "Projekte, Boards und Tickets (mit ihren Kommentaren, Dateien, Labels, Typen und Checklisten), Qualitätsbereitschaft und Signale von Projekten sowie gemerkte Engineering-Korrekturen",
-        "boardsWrite": "Boards in Projekten erstellen, die Sie bearbeiten dürfen; Nessie-Tickets und Checklisten erstellen, bearbeiten, verschieben und löschen; Projekt-Qualitätsprüfungen verwalten; sowie gemerkte Engineering-Korrekturen erfassen, prüfen, lösen oder ausmustern.",
+        "boardsRead": "Projekte, Boards, Tickets (mit Kommentaren, Dateien, Labels, Typen und Checklisten), Qualitätsbereitschaft und Signale von Projekten, Codeprüfungen und ihre Befunde sowie gemerkte Korrekturen am Code",
+        "boardsWrite": "Boards in Projekten anlegen, die Sie bearbeiten dürfen; Nessie-Tickets und Checklisten anlegen, bearbeiten, verschieben und löschen; Qualitätsprüfungen von Projekten verwalten; Codeprüfungen starten und ihre Befunde in Tickets umwandeln; sowie gemerkte Korrekturen am Code erfassen, prüfen, abschließen oder zurückziehen.",
         "documentsRead": "Auf zugängliche Wissensbereiche, Dokumente, Tabellen und Datenbanken lesen.",
         "documentsWrite": "Dokumentbereiche für Teams erstellen und Dokumente und Tabellenblätter bearbeiten. Tabellen ändern und Zeilen, Spalten oder ganze Tabellen löschen. Freigaberichtlinien verwalten und öffentliche Links entziehen, sofern erlaubt.",
         "clientsRead": "Unterhaltungen, Kontakte, Newsletter, Zustellberichte und Kanaleinstellungen lesen, auf die Sie zugreifen können.",
@@ -460,6 +460,10 @@
         "projects": {
           "title": "Projekte und Tickets",
           "covers": "Projekte, Boards, Tickets, Checklisten, Bewertungen, Labels, Typen, Abhängigkeiten, Qualitätsbereitschaft und technische Korrekturen."
+        },
+        "codeReviews": {
+          "title": "Projekte: Codeprüfungen",
+          "covers": "DeepTest-Prüfungen der Architektur eines Projekts oder des Codes eines Sicherheitsprojekts: starten, pausieren und stoppen, Befunde lesen und gruppieren, sie ignorieren oder in Tickets und Epics umwandeln und Berichte abrufen."
         },
         "documents": {
           "title": "Dokumente",

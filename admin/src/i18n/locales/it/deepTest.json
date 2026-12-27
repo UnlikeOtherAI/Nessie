@@ -281,10 +281,6 @@
     "open": "Apri {{title}}",
     "ticketPending": "Nessun ticket ancora",
     "empty": {
-      "noneYet": {
-        "title": "Nessuna revisione ancora",
-        "text": "Avvia una revisione e DeepTest legge {{repository}} su {{branch}}. Ciò che trova è elencato qui."
-      },
       "running": {
         "title": "Nessun rilievo finora",
         "text": "La revisione è ancora in corso. Ciò che DeepTest trova compare qui man mano che procede."

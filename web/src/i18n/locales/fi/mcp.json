@@ -378,8 +378,8 @@
       "htmlEdit": "Kun haluat muokata HTML-tiedostoa Asiakirjat-osiossa, anna avustajalle tiedostossa vain kerran esiintyvä teksti ja sen tilalle tuleva teksti.",
       "archiveUpload": "Pyydä yhdistettyä avustajaa lataamaan ZIP-tiedosto Asiakirjoihin. Se voi säilyttää arkiston, purkaa sen kansioon tai tuoda <code>.wf.zip</code>-tiedoston muokattavaksi käyttöliittymäluonnokseksi.",
       "rows": {
-        "boardsRead": "Projektit, taulut ja tiketit (kommentteineen, tiedostoineen, tunnisteineen, tyyppeineen ja tarkistuslistoineen), projektin laatuvalmius ja signaalit sekä muistetut kehityskorjaukset",
-        "boardsWrite": "Luo tauluja projekteihin, joita voit muokata; luo, muokkaa, siirrä ja poista Nessie-tikettejä ja tarkistuslistoja; hallitse projektin laatutarkistuksia; sekä kirjaa, varmenna, ratkaise tai poista käytöstä muistettuja kehityskorjauksia.",
+        "boardsRead": "Projektit, taulut, tiketit (kommentteineen, tiedostoineen, tunnisteineen, tyyppeineen ja tarkistuslistoineen), projektin laatuvalmius ja signaalit, koodiarvostelut ja niiden löydökset sekä muistetut insinööritason korjaukset",
+        "boardsWrite": "Luo tauluja projekteihin, joita voit muokata; luo, muokkaa, siirrä ja poista Nessie-tikettejä ja tarkistuslistoja; hallitse projektin laatutarkistuksia; käynnistä koodiarvosteluja ja muuta niiden löydökset tiketeiksi; sekä tallenna, vahvista, ratkaise tai poista muistetut insinööritason korjaukset.",
         "documentsRead": "Lue käytettävissä olevat tietämysavaruudet, asiakirjat, taulukkolaskennat ja taulukot.",
         "documentsWrite": "Luo tiimin asiakirja-avaruuksia ja muokkaa asiakirjoja sekä taulukkolaskentoja. Muokkaa taulukoita ja poista rivejä, sarakkeita tai taulukoita. Hallitse jakamiskäytäntöä ja peru julkiset linkit siinä sallituissa rajoissa.",
         "clientsRead": "Lue keskustelut, yhteystiedot, uutiskirjeet, toimitusraportit ja kanava-asetukset, joihin sinulla on pääsy.",
@@ -460,6 +460,10 @@
         "projects": {
           "title": "Projektit ja tiketit",
           "covers": "Projektit, taulut, tiketit, tarkistuslistat, arvioinnit, tunnisteet, tyypit, riippuvuudet, laatuvalmius ja tekniset korjaukset."
+        },
+        "codeReviews": {
+          "title": "Projektit: Koodiarvostelut",
+          "covers": "DeepTest-arviot projektin arkkitehtuurista tai tietoturvaprojektin koodista: käynnistä, keskeytä ja pysäytä ne, lue ja ryhmittele löydöksiä, jätä ne huomiotta tai muuta tiketeiksi ja epiceiksi sekä hae raportit."
         },
         "documents": {
           "title": "Asiakirjat",

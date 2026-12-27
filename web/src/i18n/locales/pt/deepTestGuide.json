@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Para que serve o DeepTest",
     "text": [
-      "O DeepTest revê o código de um repositório à procura de fragilidades de segurança e mostra o código por trás de cada uma. Liga um repositório, os modelos de IA do DeepTest leem-no, e um segundo revisor de IA, independente, questiona as conclusões graves antes de as ver. O DeepTest nunca altera o seu código."
+      "O DeepTest revê o código de um repositório. Liga o repositório, os modelos de IA do DeepTest leem o código, e um segundo revisor de IA, independente, contesta os problemas graves antes de confiar neles. O DeepTest nunca altera o seu código.",
+      "Há dois tipos de revisão. Uma revisão de arquitetura encontra o que torna o software difícil de alterar ou propenso a falhar, e funciona em qualquer projeto. Uma revisão de segurança encontra fragilidades que alguém poderia usar contra si, e funciona só num projeto de segurança, que poucas pessoas podem abrir."
     ]
   },
   "where": {
     "title": "Onde o encontrar",
     "items": [
-      "Escolha <strong>Dev</strong> e depois <strong>DeepTest</strong>.",
+      "Para uma revisão de arquitetura, abra um projeto em <strong>Projetos</strong> e escolha <strong>Arquitetura</strong>.",
+      "Para uma revisão de segurança, escolha <strong>Dev</strong> e depois <strong>DeepTest</strong>.",
       "Os projetos de segurança também aparecem no menu <strong>Projetos</strong>, marcados com um triângulo de aviso. Um cadeado indica que a sua identidade ainda não foi verificada.",
-      "No iPhone e no Android, o DeepTest está em <strong>Mais</strong> e depois em <strong>Dev</strong>."
+      "No iPhone e no Android, o DeepTest está em <strong>Mais</strong>, depois em <strong>Dev</strong>. <strong>Arquitetura</strong> é um dos separadores no topo de um projeto."
     ]
   },
+  "architecture": {
+    "title": "Rever a arquitetura de um projeto",
+    "text": [
+      "Qualquer pessoa que possa alterar um projeto pode iniciar uma revisão. Não precisa de verificação de identidade nem de acordo, e todos os que podem abrir o projeto veem o que ela encontra."
+    ],
+    "steps": [
+      "Abra o projeto, escolha <strong>Arquitetura</strong> e depois <strong>Iniciar uma revisão</strong>.",
+      "Na primeira vez, indique onde está o código: <strong>GitHub</strong>, <strong>GitLab</strong> ou <strong>Outro servidor Git</strong>, o <strong>Endereço do repositório</strong> e o <strong>Ramo</strong>. Um repositório privado também precisa de um <strong>Token de acesso só de leitura</strong>.",
+      "Marque a declaração de que a sua organização é dona do código, ou tem autorização escrita do dono para o rever.",
+      "Escolha <strong>Iniciar uma revisão</strong>. As conclusões aparecem na página à medida que o DeepTest as confirma."
+    ],
+    "after": [
+      "Uma revisão de arquitetura também pode encontrar fragilidades de segurança. Se só algumas pessoas as devem ver, reveja a arquitetura num projeto de segurança: escolha <strong>Arquitetura</strong> entre os percursos de revisão."
+    ],
+    "figure": {
+      "alt": "A página Arquitetura de um projeto: 38 conclusões, a lista Por decidir com pesquisa e gravidade, e as primeiras conclusões com a gravidade, o ficheiro e a confiança.",
+      "caption": "As conclusões de uma revisão de arquitetura, à espera de uma decisão."
+    }
+  },
   "before": {
-    "title": "Antes de começar",
+    "title": "Antes da primeira revisão de segurança",
     "text": [
       "Uma lista dos pontos fracos do seu software é perigosa nas mãos erradas. Por isso, o DeepTest verifica quem o usa, e a sua organização concorda com aquilo em que pode ser usado. Tem de ter sessão iniciada com o UnlikeOtherAI Authenticator, e o DeepTest tem de estar configurado no seu servidor Nessie.",
       "Enquanto não tiver acesso, a página oferece <strong>Abrir o relatório de exemplo</strong>: uma revisão concluída de um serviço de pagamentos fictício com sete conclusões, para ver como é uma revisão."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Acompanhar uma revisão",
     "steps": [
-      "Abra o projeto. O estado no topo indica em que ponto está a revisão.",
+      "Abra o projeto e escolha <strong>Arquitetura</strong> ou, num projeto de segurança, <strong>Segurança</strong>. O estado no topo indica em que ponto está a revisão.",
       "Enquanto uma revisão decorre, veja <strong>Verificações concluídas</strong> para saber até onde chegou. As conclusões aparecem em baixo à medida que o DeepTest as confirma.",
       "Pode sair da página se quiser. A revisão continua a decorrer, e a revisão de um repositório grande pode demorar horas.",
-      "Quando uma revisão terminar, escolha <strong>Rever de novo</strong> para fazer outra. Escolha <strong>Avaliações</strong> para ver todas as revisões do repositório, quando começaram, o resultado e quantas conclusões tiveram."
+      "<strong>Pausar</strong> mantém uma revisão parada até alguém escolher <strong>Retomar</strong>. <strong>Parar</strong> termina-a de vez: o que já encontrou fica, e continuar significa uma nova revisão.",
+      "Quando uma revisão terminar, escolha <strong>Rever de novo</strong> para correr outra. Para verificar só o que mudou, escolha <strong>Revisão parcial</strong> em <strong>Âmbito da revisão</strong> e indique o commit ou o ramo com que comparar.",
+      "Escolha <strong>Avaliações</strong> para ver todas as revisões: quando começaram, o resultado e quantas conclusões tiveram. Escolha uma para ler as suas conclusões."
     ],
     "after": [
       "A página inicial do DeepTest tem um separador <strong>Projetos</strong> que lista cada projeto de segurança com a sua revisão mais recente, a parte do repositório verificada e as conclusões abertas."
     ]
   },
   "tracks": {
-    "title": "Escolher o que é revisto",
+    "title": "Escolha o que a revisão de um projeto de segurança analisa",
     "text": [
-      "Uma revisão executa até três vertentes em paralelo. Escolha-as ao criar um projeto ou ao iniciar uma revisão."
+      "Uma revisão de um projeto de segurança corre até três percursos lado a lado. Escolha qualquer um ao criar o projeto ou ao iniciar uma revisão."
     ],
     "steps": [
       "Escolha <strong>Iniciar uma revisão</strong> ou <strong>Rever de novo</strong>, assinale as vertentes em <strong>Vertentes da revisão</strong> e inicie a revisão.",
-      "Para verificar só o que mudou, escolha <strong>Revisão parcial</strong> e indique o commit ou a branch de comparação.",
-      "Cada vertente tem o seu próprio cartão com o progresso e as conclusões. <strong>Pausar</strong>, <strong>Retomar</strong>, <strong>Tentar novamente</strong> e <strong>Cancelar</strong> afetam apenas essa vertente."
+      "Cada percurso tem o seu próprio cartão, com o progresso e as conclusões. <strong>Pausar</strong>, <strong>Retomar</strong>, <strong>Tentar novamente</strong> e <strong>Parar</strong> atuam só nesse percurso."
     ],
     "terms": [
       {
@@ -76,22 +98,38 @@
       },
       {
         "term": "Arquitetura",
-        "meaning": "Lê como as partes do sistema encaixam e o que depende de quê."
+        "meaning": "Lê como as partes do sistema se encaixam e o que depende do quê. É a mesma revisão que um projeto comum pode ter."
       },
       {
         "term": "Decepticon",
         "meaning": "Ataca um sistema em funcionamento para ver o que cede. Só funciona onde o DeepTest foi preparado para isso e só contra alvos abrangidos pelas regras aprovadas. Caso contrário, a vertente falha e diz porquê."
       }
+    ]
+  },
+  "inference": {
+    "title": "Onde corre a IA",
+    "text": [
+      "Ao iniciar uma revisão, <strong>Onde corre a IA</strong> indica o que acontece ao seu código."
     ],
-    "after": [
-      "Enquanto a página indicar <strong>Em direto</strong>, o progresso e as novas conclusões aparecem no momento. Por agora, as vertentes, o progresso em direto e os relatórios existem apenas na aplicação web."
+    "terms": [
+      {
+        "term": "Inferência externa",
+        "meaning": "O seu código é enviado para fornecedores de IA fora da Nessie."
+      },
+      {
+        "term": "Inferência Nessie",
+        "meaning": "O seu código fica nas máquinas próprias da Nessie. Ainda não está disponível, por isso não pode ser escolhida."
+      }
     ]
   },
   "findings": {
     "title": "Ler as conclusões",
+    "text": [
+      "As gravidades abaixo são as de uma revisão de segurança. Numa revisão de arquitetura indicam até onde chega um problema: Crítica afeta o sistema inteiro, Alta grande parte dele, Média liga várias partes e Baixa torna uma parte mais difícil de alterar."
+    ],
     "steps": [
-      "Abra o projeto e escolha <strong>Conclusões</strong>. Cada linha tem uma gravidade, a conclusão, o grau de confiança do DeepTest e o seu ticket.",
-      "Escolha um achado. A página começa pelo que está errado e depois por <strong>Onde</strong>, <strong>Corrigir até</strong>, <strong>Encontrado</strong> e <strong>Regra violada</strong>.",
+      "Abra a revisão e escolha <strong>Conclusões</strong>. Cada linha tem uma gravidade, a conclusão, onde está e a confiança que o DeepTest tem nela.",
+      "Escolha uma conclusão. A página começa pelo que está errado, depois <strong>Onde</strong>, <strong>Encontrado</strong> e <strong>Regra violada</strong>. Uma conclusão de segurança tem também uma data limite para ser corrigida.",
       "Leia <strong>O que o DeepTest encontrou</strong> e a <strong>Prova</strong>, o código em que a conclusão assenta. Indica se o código corresponde ao commit revisto ou se não foi possível compará-lo com ele.",
       "Leia <strong>Porque importa</strong> e <strong>Como corrigir</strong>.",
       "Veja a <strong>Segunda opinião</strong>. As conclusões abaixo de Alta não são enviadas a um segundo revisor."
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Transformar uma conclusão num ticket",
+    "title": "Decida quais as conclusões que se tornam tarefas",
     "text": [
-      "Uma conclusão só se torna um ticket quando alguém o pede."
+      "Nada chega a um quadro até o indicar. Cada conclusão começa em <strong>Por decidir</strong>. As outras listas são <strong>Com tarefa</strong>, <strong>Ignoradas</strong> e <strong>Todas</strong>. Pode decidir enquanto a revisão ainda está a correr."
     ],
     "steps": [
-      "Abra a conclusão.",
-      "Escolha <strong>Ticket</strong> no cabeçalho. O Nessie cria um ticket no quadro do projeto de segurança e abre o quadro nesse ticket.",
-      "Mais tarde, escolha <strong>Abrir ticket</strong> na mesma conclusão para voltar a ele."
+      "Para reduzir uma lista longa, pesquise-a ou escolha uma gravidade. Para tratá-las em grupo, escolha <strong>Agrupado por gravidade</strong>, <strong>Agrupado por regra</strong> ou <strong>Agrupado por pasta</strong>.",
+      "Marque as conclusões, ou grupos inteiros, que pertencem juntos. Num telemóvel, escolha primeiro <strong>Selecionar</strong>.",
+      "Escolha <strong>Ignorar</strong> para as pôr de parte. Revisões posteriores do mesmo código não voltam a perguntar por elas.",
+      "Escolha <strong>Criar tarefas</strong> para as pôr no quadro. Sem nada marcado, o botão cria uma tarefa para cada conclusão da lista.",
+      "Em <strong>Épicos</strong>, escolha como ordenar as tarefas: um épico por gravidade, por regra ou por pasta, um para a revisão inteira, ou nenhum.",
+      "Escolha o <strong>Quadro</strong> e crie as tarefas. Cada tarefa contém a prova e a forma de a corrigir.",
+      "Escolha <strong>Abrir o quadro</strong> para as ver."
     ],
     "after": [
-      "A coluna de tickets mostra <strong>Sem ticket ainda</strong> até lá e, depois, <strong>A fazer</strong>, <strong>Em curso</strong> ou <strong>Corrigido, não reverificado</strong>."
-    ]
+      "Para decidir sobre uma conclusão, abra-a e escolha <strong>Criar tarefa</strong> ou <strong>Ignorar</strong>. Quando tiver uma tarefa, o botão abre essa tarefa.",
+      "Para recuperar uma conclusão ignorada, marque-a em <strong>Ignoradas</strong> e escolha <strong>Deixar de ignorar</strong>.",
+      "Uma conclusão mantém uma tarefa. Quando uma revisão posterior encontra o mesmo problema, mostra essa tarefa e não cria outra. A lista mostra o estado do trabalho: <strong>A fazer</strong>, <strong>Em curso</strong> ou <strong>Corrigido, sem nova verificação</strong>."
+    ],
+    "figure": {
+      "alt": "A janela Criar 35 tarefas: sete conclusões Altas, 21 Médias e sete Baixas, ordenadas num épico por gravidade, e o quadro para onde vão.",
+      "caption": "Antes de qualquer coisa chegar ao quadro, vê quantas tarefas serão criadas e os épicos em que ficam."
+    }
   },
   "coverage": {
     "title": "Ver o que foi verificado",
     "steps": [
-      "Abra o projeto e escolha <strong>O que foi verificado</strong>.",
+      "Abra a revisão e escolha <strong>O que foi verificado</strong>.",
       "Leia <strong>Ficheiros</strong>. Os ficheiros <strong>Verificados</strong> são ficheiros de código a que foram aplicadas todas as regras, <strong>Lido para contexto</strong> abrange a configuração, a documentação e os testes, e <strong>Fica de fora</strong> abrange as dependências, o código gerado, as imagens e outros ficheiros sem nada a rever.",
-      "Leia <strong>Regras</strong>. Para cada regra, mostra os locais verificados, aprovados, reprovados e por decidir.",
+      "Leia <strong>Regras</strong>. Para cada regra mostra os locais verificados, aprovados, reprovados e pouco claros.",
       "Leia <strong>O que esta revisão não consegue dizer</strong> antes de tratar um resultado limpo como prova."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Obter um relatório",
     "steps": [
       "Abra o projeto e escolha <strong>Relatórios</strong>. O DeepTest cria um relatório HTML e um JSON sempre que uma vertente termina.",
-      "Para criar outro, escolha uma vertente e um formato (HTML, JSON, Markdown ou PDF) e depois <strong>Gerar relatório</strong>.",
-      "Quando indicar <strong>Pronto</strong>, escolha <strong>Ver</strong> para o ler ou <strong>Transferir</strong> para o guardar. Um PDF só pode ser transferido."
+      "Escolha um formato (PDF, HTML, Markdown ou JSON) e depois <strong>Gerar relatório</strong>. Num projeto de segurança com vários percursos, escolha também o percurso.",
+      "Quando o relatório estiver pronto, escolha <strong>Descarregar</strong> para o guardar. Um relatório HTML, Markdown ou JSON também pode ser lido na Nessie com <strong>Vista</strong>."
     ],
     "after": [
       "Um relatório lista os mesmos pontos fracos que as conclusões, por isso partilhe-o com o mesmo cuidado."
     ]
   },
   "people": {
-    "title": "Escolher quem pode abrir um projeto",
+    "title": "Escolha quem pode abrir um projeto de segurança",
     "steps": [
       "Abra o projeto e carregue no botão <strong>Membros</strong>, que mostra quantos são.",
       "Para acrescentar alguém, encontre-o em <strong>Pessoas que a podem abrir</strong> e escolha <strong>Adicionar ao projeto</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Parada",
-        "meaning": "A revisão foi parada."
+        "meaning": "Alguém parou a revisão. As conclusões ficam."
       },
       {
         "term": "Falhou",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Bom saber",
     "items": [
-      "O DeepTest apenas lê o repositório. Nunca envia alterações, não abre pedidos de integração nem altera definições. O código que lê é enviado aos fornecedores de IA indicados no acordo, e não envia nada para os seus servidores, a menos que a sua organização assine uma autorização de teste separada.",
+      "O DeepTest só lê o repositório. Nunca envia alterações, abre pedidos de integração nem altera definições. Não envia nada para os seus servidores, a não ser que a sua organização assine uma autorização de teste separada.",
       "O Nessie guarda o token de acesso cifrado e usa-o apenas para obter o código para as revisões.",
       "Só os membros de um projeto de segurança veem as suas conclusões, e cada um tem de estar verificado. Os administradores da equipa e da organização fora do projeto não as veem. As conclusões nunca aparecem na pesquisa, em <strong>Canais</strong> ou noutros projetos.",
+      "Qualquer pessoa que possa abrir um projeto comum vê a revisão de arquitetura dele. Iniciar uma, decidir sobre conclusões e alterar o repositório exigem permissão para alterar o projeto.",
       "A Stripe guarda as fotografias da verificação de identidade. Ao Nessie é comunicado apenas o resultado: o seu nome verificado e a data.",
-      "Os projetos de segurança pertencem à equipa selecionada. A sua identidade verificada e o acordo assinado aplicam-se a toda a organização."
+      "Os projetos de segurança pertencem à equipa selecionada. A sua identidade verificada e o acordo assinado aplicam-se a toda a organização.",
+      "Um programa ligado à Nessie pode fazer o mesmo trabalho: a secção MCP <strong>code-reviews</strong> inicia revisões, lê e agrupa conclusões, ignora-as e cria as tarefas."
     ]
   }
 }

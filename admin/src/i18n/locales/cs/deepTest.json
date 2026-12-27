@@ -285,10 +285,6 @@
     "open": "Otevřít {{title}}",
     "ticketPending": "Zatím bez úkolu",
     "empty": {
-      "noneYet": {
-        "title": "Zatím žádná kontrola",
-        "text": "Spusťte kontrolu a DeepTest přečte {{repository}} na větvi {{branch}}. Co najde, se zobrazí zde."
-      },
       "running": {
         "title": "Zatím nic nenalezeno",
         "text": "Kontrola stále běží. Co DeepTest najde, se tu průběžně zobrazuje."

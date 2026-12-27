@@ -424,9 +424,9 @@
       "summary": "管理会话、访问密钥和配对程序,查看审计日志,并通过链接控制文档共享。"
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest 安全审查",
-      "title": "对代码仓库进行安全审查",
-      "summary": "验证你的身份,签署协议,让 DeepTest 审查代码仓库,并阅读它发现的问题。"
+      "navLabel": "DeepTest 代码审阅",
+      "title": "使用 DeepTest 审阅代码仓库",
+      "summary": "让 DeepTest 审阅代码仓库的架构或安全性，决定修复哪些问题，并将发现转为工单。"
     },
     "desktopAppGuide": {
       "navLabel": "桌面应用",

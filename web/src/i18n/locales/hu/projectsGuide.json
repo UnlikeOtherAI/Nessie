@@ -8,7 +8,7 @@
   "where": {
     "title": "Hol találja őket",
     "items": [
-      "A fő navigáció <strong>Projektek</strong> része felsorolja a csapatában lévő projekteket. Bontson ki egyet, és eljut az <strong>Áttekintés</strong>, a <strong>Táblák</strong>, a <strong>Dokumentumok</strong>, az <strong>Irányítópultok</strong> és a <strong>Beállítások</strong> részhez.",
+      "A fő navigáció <strong>Projektek</strong> menüpontja felsorolja csapata projektjeit. Bontson ki egyet, és eljut az <strong>Áttekintés</strong>, a <strong>Táblák</strong>, a <strong>Dokumentumok</strong>, az <strong>Irányítópultok</strong>, az <strong>Architektúra</strong> és a <strong>Beállítások</strong> részhez.",
       "Az <strong>Összes projekt böngészése</strong> a lista alatt megnyitja az <strong>Összes projekt</strong> oldalt. Ez a jelenlegi csapata nyilvános projektjeit mutatja, köztük azokat is, amelyekhez még nem csatlakozott, valamint azokat a projekteket, amelyekben benne van. A védett projektek, amelyekben nincs benne, nem jelennek meg, hacsak nem szervezettulajdonos vagy rendszergazda.",
       "A lista alatti <strong>Új projekt</strong> és az <strong>Új létrehozása</strong> → <strong>Projekt</strong> egyaránt újat indít.",
       "Telefonon a <strong>Projektek</strong> részben kibontott projektet használja a szakasz kiválasztásához. Lásd: <phone>Táblák és projektek telefonon</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Az áttekintés",
     "text": [
-      "Az <strong>Áttekintés</strong> a projekt kezdőlapja. A csempéi megnyitják a <strong>Táblák</strong>, <strong>Dokumentumok</strong>, <strong>Irányítópultok</strong>, <strong>Csatornák</strong>, <strong>Személyek</strong> és <strong>Beállítások</strong> részt."
+      "Az <strong>Áttekintés</strong> a projekt főoldala. Csempéi megnyitják a <strong>Táblákat</strong>, a <strong>Dokumentumokat</strong>, az <strong>Irányítópultokat</strong>, az <strong>Architektúrát</strong>, a <strong>Csatornákat</strong>, a <strong>Személyeket</strong> és a <strong>Beállításokat</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumentumok, beszélgetések és irányítópultok",
+    "title": "Dokumentumok, beszélgetések, irányítópultok és architektúra",
     "items": [
       "A projekt alatti oldalsávban vagy az <strong>Áttekintés</strong> csempéjén válaszd a <strong>Dokumentumok</strong> lehetőséget a jegyzetek, táblázatok, fájlok és mappák böngészéséhez. A kezelésükhöz lásd a <documents>Dokumentumok</documents> útmutatót.",
       "Az áttekintésen a <strong>Csatornák</strong> a projekt legforgalmasabb beszélgetését nyitja meg. Új hozzáadásához a fő navigáció <strong>Csatornák</strong> részében nyissa meg a projekt sorának menüjét, és válassza a <strong>Csatorna hozzáadása a projekthez</strong> lehetőséget.",
-      "Az <strong>Irányítópultok</strong> a projekt csatlakoztatott szolgáltatásaiból származó élő számokat mutatja. Egy <strong>Üres irányítópult</strong>-ból indíthat egyet, vagy leírhatja, mit szeretne a <strong>Kérdezze az Irányítópult-tervezőt</strong> gombbal; lásd: <dashboards>Irányítópultok</dashboards>."
+      "Az <strong>Irányítópultok</strong> a projekt csatlakoztatott szolgáltatásaiból származó élő számokat mutatja. Egy <strong>Üres irányítópult</strong>-ból indíthat egyet, vagy leírhatja, mit szeretne a <strong>Kérdezze az Irányítópult-tervezőt</strong> gombbal; lásd: <dashboards>Irányítópultok</dashboards>.",
+      "Az <strong>Architektúra</strong> alatt a DeepTest átnézi a projekt kódját, a kijavítani választott pontokból pedig feladatokat készít; lásd: <deepTest>Átnézés egy tárolóhellyel a DeepTesttel</deepTest>."
     ]
   },
   "general": {

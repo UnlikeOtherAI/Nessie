@@ -424,9 +424,9 @@
       "summary": "Gira sessões, chaves de acesso e programas emparelhados, consulte o registo de auditoria e controle a partilha de documentos por ligação."
     },
     "deepTestGuide": {
-      "navLabel": "Análises de segurança DeepTest",
-      "title": "Faça uma análise de segurança a um repositório",
-      "summary": "Verifique a sua identidade, assine o acordo, peça ao DeepTest que analise um repositório e leia o que encontrou."
+      "navLabel": "Revisões de código com o DeepTest",
+      "title": "Rever um repositório com o DeepTest",
+      "summary": "Peça ao DeepTest que reveja a arquitetura ou a segurança de um repositório, decida o que corrigir e transforme as conclusões em tarefas."
     },
     "desktopAppGuide": {
       "navLabel": "Aplicação de ambiente de trabalho",

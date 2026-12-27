@@ -279,10 +279,6 @@
     "open": "{{title}} öffnen",
     "ticketPending": "Noch kein Ticket",
     "empty": {
-      "noneYet": {
-        "title": "Noch keine Prüfung",
-        "text": "Starten Sie eine Prüfung, und DeepTest liest {{repository}} auf {{branch}}. Was es findet, steht hier."
-      },
       "running": {
         "title": "Bisher nichts gefunden",
         "text": "Die Prüfung läuft noch. Was DeepTest findet, erscheint hier fortlaufend."

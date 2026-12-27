@@ -378,8 +378,8 @@
       "htmlEdit": "Për të redaktuar një skedar HTML te Dokumentet, jepini asistentit një frazë që shfaqet vetëm një herë në skedar dhe tekstin që do ta zëvendësojë.",
       "archiveUpload": "Kërkojini asistentit të lidhur të ngarkojë një skedar ZIP te Dokumentet. Mund ta ruajë arkivin, ta shpaketojë në një dosje ose ta importojë një <code>.wf.zip</code> si skicë ndërfaqeje të redaktueshme.",
       "rows": {
-        "boardsRead": "Projektet, tabelat, biletat (me komentet, skedarët, etiketat, llojet dhe listat e kontrollit), gatishmërinë dhe sinjalet e cilësisë së projektit, si dhe korrigjimet inxhinierike të mbajtura mend",
-        "boardsWrite": "Krijo tabela në projektet që mund të redaktosh; krijo, përpuno, zhvendos dhe fshi bileta dhe lista kontrolli në Nessie; menaxho kontrollet e cilësisë së projektit; dhe regjistro, verifiko, zgjidh ose hiq korrigjimet inxhinierike të mbajtura mend.",
+        "boardsRead": "Projektet, tabelat, kartelat (me komente, skedarë, etiketa, lloje dhe lista kontrolli), gatishmëria dhe sinjalet e cilësisë së projektit, shqyrtimet e kodit dhe gjetjet e tyre, si dhe korrigjimet e kujtuara inxhinierike",
+        "boardsWrite": "Krijo tabela në projektet që mund t'i redaktosh; krijo, redakto, zhvendos dhe fshi kartela dhe lista kontrolli Nessie; menaxho kontrollet e cilësisë së projektit; nis shqyrtime kodi dhe kthe gjetjet e tyre në kartela; regjistro, verifiko, zgjidh ose hiq korrigjimet e kujtuara inxhinierike.",
         "documentsRead": "Lexoni hapësirat e njohuriesë, dokumentet, fletët e llogaritjeve dhe tabelat me të cilat keni qasje.",
         "documentsWrite": "Krijoni hapësira dokumentesh për ekipin dhe përpiloni dokumente e flete llogaritjeje. Ndryshoni tabelat dhe fshini rreshta, kolona ose tabela. Menaxhoni politikën e ndarjes dhe tërhiqni lidhjet publike atje ku lejohet.",
         "clientsRead": "Lexo bisedat, kontaktet, buletinet informative, raportet e dërgimit dhe cilësimet e kanaleve me qasje.",
@@ -460,6 +460,10 @@
         "projects": {
           "title": "Projektet dhe biletat",
           "covers": "Projekte, tabela, bileta, lista kontrolli, vlerësime, etiketa, tipe, varësi, gatishmëri cilësie dhe korrigjime inxhinierike."
+        },
+        "codeReviews": {
+          "title": "Projektet: Shqyrtimet e kodit",
+          "covers": "Shqyrtimet DeepTest të arkitekturës së një projekti ose të kodit të një projekti sigurie: nisja, pauza dhe ndalimi i tyre, leximi dhe grupimi i gjetjeve, injorimi i tyre ose kthimi në kartela dhe epika, dhe marrja e raporteve."
         },
         "documents": {
           "title": "Dokumentet",

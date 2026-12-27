@@ -281,10 +281,6 @@
     "open": "Ouvrir {{title}}",
     "ticketPending": "Pas encore de ticket",
     "empty": {
-      "noneYet": {
-        "title": "Pas encore d’examen",
-        "text": "Lancez un examen et DeepTest lit {{repository}} sur {{branch}}. Ce qu’il trouve est listé ici."
-      },
       "running": {
         "title": "Rien trouvé pour l’instant",
         "text": "L’examen est toujours en cours. Ce que DeepTest trouve apparaît ici au fur et à mesure."

@@ -2,19 +2,40 @@
   "purpose": {
     "title": "La ce servește DeepTest",
     "text": [
-      "DeepTest verifică codul dintr-un depozit pentru slăbiciuni de securitate și arată codul din spatele fiecăreia. Conectați un depozit, modelele AI ale DeepTest îl citesc, iar un al doilea revizor AI, independent, contestă constatările serioase înainte să le vedeți. DeepTest nu vă modifică niciodată codul."
+      "DeepTest analizează codul dintr-un depozit. Conectați depozitul, modelele AI ale DeepTest citesc codul, iar un al doilea revizor AI, independent, verifică problemele serioase înainte să vă bazați pe ele. DeepTest nu vă modifică niciodată codul.",
+      "Există două tipuri de revizuire. O revizuire a arhitecturii găsește ce face software-ul greu de schimbat sau probabil să cedeze și rulează în orice proiect. O revizuire de securitate găsește slăbiciuni pe care cineva le-ar putea folosi împotriva dvs. și rulează doar într-un proiect de securitate, pe care îl pot deschide puțini oameni."
     ]
   },
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "Alegeți <strong>Dev</strong>, apoi <strong>DeepTest</strong>.",
+      "Pentru o revizuire a arhitecturii, deschideți un proiect din <strong>Proiecte</strong> și alegeți <strong>Arhitectură</strong>.",
+      "Pentru o revizuire de securitate, alegeți <strong>Dev</strong>, apoi <strong>DeepTest</strong>.",
       "Proiectele de securitate sunt listate și în meniul <strong>Proiecte</strong>, marcate cu un triunghi de avertizare. Un lacăt înseamnă în schimb că identitatea dvs. nu a fost încă verificată.",
-      "Pe iPhone și Android, DeepTest se află sub <strong>Mai multe</strong>, apoi <strong>Dev</strong>."
+      "Pe iPhone și Android, DeepTest se află la <strong>Mai multe</strong>, apoi <strong>Dev</strong>. <strong>Arhitectură</strong> este una dintre filele de sus ale unui proiect."
     ]
   },
+  "architecture": {
+    "title": "Revizuiți arhitectura unui proiect",
+    "text": [
+      "Oricine poate modifica un proiect poate porni o revizuire. Nu cere verificarea identității și niciun acord, iar toți cei care pot deschide proiectul văd ce găsește."
+    ],
+    "steps": [
+      "Deschideți proiectul, alegeți <strong>Arhitectură</strong>, apoi <strong>Începeți o revizuire</strong>.",
+      "Prima dată, spuneți unde se află codul: <strong>GitHub</strong>, <strong>GitLab</strong> sau <strong>Alt server Git</strong>, <strong>Adresa depozitului</strong> și <strong>Ramura</strong>. Un depozit privat cere și un <strong>Token de acces doar pentru citire</strong>.",
+      "Bifați declarația că organizația dvs. deține codul sau are permisiunea scrisă a proprietarului să îl revizuiască.",
+      "Alegeți <strong>Începeți o revizuire</strong>. Constatările apar pe pagină pe măsură ce DeepTest le confirmă."
+    ],
+    "after": [
+      "O revizuire a arhitecturii poate găsi și slăbiciuni de securitate. Dacă doar câțiva oameni ar trebui să le vadă, revizuiți arhitectura într-un proiect de securitate: alegeți <strong>Arhitectură</strong> printre traseele de revizuire."
+    ],
+    "figure": {
+      "alt": "Pagina Arhitectură a unui proiect: 38 de constatări, lista De decis cu căutare și severitate, și primele constatări cu severitatea, fișierul și gradul de încredere.",
+      "caption": "Constatările unei revizuiri a arhitecturii, care așteaptă o decizie."
+    }
+  },
   "before": {
-    "title": "Înainte de a începe",
+    "title": "Înainte de prima revizuire de securitate",
     "text": [
       "O listă cu punctele slabe ale software-ului dvs. este periculoasă în mâini greșite. De aceea, DeepTest verifică cine îl folosește, iar organizația dvs. acceptă pe ce poate fi folosit. Trebuie să fiți conectat cu UnlikeOtherAI Authenticator, iar DeepTest trebuie configurat pe serverul dvs. Nessie.",
       "Până aveți acces, pagina oferă <strong>Deschideți raportul exemplu</strong>: o revizuire finalizată a unui serviciu de plăți inventat, cu șapte constatări, ca să vedeți cum arată o revizuire."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Urmăriți o revizuire",
     "steps": [
-      "Deschideți proiectul. Starea din partea de sus arată unde se află revizuirea.",
+      "Deschideți proiectul și alegeți <strong>Arhitectură</strong> sau, într-un proiect de securitate, <strong>Securitate</strong>. Starea de sus arată unde se află revizuirea.",
       "Cât timp rulează o revizuire, urmăriți <strong>Verificări finalizate</strong> ca să vedeți cât a ajuns. Constatările apar mai jos, pe măsură ce DeepTest le confirmă.",
       "Părăsiți pagina dacă doriți. Revizuirea continuă să ruleze, iar revizuirea unui depozit mare poate dura ore.",
-      "Când o revizuire s-a încheiat, alegeți <strong>Revizuiți din nou</strong> ca să porniți alta. Alegeți <strong>Recenzii</strong> ca să vedeți fiecare revizuire a depozitului, când a început, rezultatul și câte constatări a avut."
+      "<strong>Pune pe pauză</strong> ține o revizuire în așteptare până când cineva alege <strong>Reluați</strong>. <strong>Oprește</strong> o încheie definitiv: ce a găsit până atunci rămâne, iar continuarea înseamnă o revizuire nouă.",
+      "Când o revizuire s-a încheiat, alegeți <strong>Revizuiți din nou</strong> pentru a rula alta. Pentru a verifica doar ce s-a schimbat, alegeți <strong>Revizuire parțială</strong> sub <strong>Domeniul revizuirii</strong> și introduceți commit-ul sau ramura cu care să comparați.",
+      "Alegeți <strong>Recenzii</strong> pentru a vedea toate revizuirile: când au pornit, rezultatul și câte constatări au avut. Alegeți una pentru a citi constatările ei."
     ],
     "after": [
       "Pagina principală a DeepTest are o filă <strong>Proiecte</strong> care listează fiecare proiect de securitate cu ultima revizuire, cât din depozit a fost verificat și constatările deschise."
     ]
   },
   "tracks": {
-    "title": "Alegeți ce se revizuiește",
+    "title": "Alegeți ce analizează revizuirea unui proiect de securitate",
     "text": [
-      "O revizuire rulează până la trei direcții în paralel. Le alegeți când creați un proiect sau porniți o revizuire."
+      "O revizuire a unui proiect de securitate rulează până la trei trasee unul lângă altul. Alegeți oricare la crearea proiectului sau la pornirea unei revizuiri."
     ],
     "steps": [
       "Alegeți <strong>Porniți o revizuire</strong> sau <strong>Revizuiți din nou</strong>, bifați direcțiile sub <strong>Direcții de revizuire</strong> și porniți revizuirea.",
-      "Ca să verificați doar ce s-a schimbat, alegeți <strong>Revizuire parțială</strong> și introduceți commitul sau ramura cu care se compară.",
-      "Fiecare direcție are propriul card cu progresul și constatările ei. <strong>Pauză</strong>, <strong>Reluare</strong>, <strong>Reîncercare</strong> și <strong>Anulare</strong> acționează doar asupra acelei direcții."
+      "Fiecare traseu are propriul card, cu progresul și constatările. <strong>Pune pe pauză</strong>, <strong>Reluați</strong>, <strong>Reîncercați</strong> și <strong>Oprește</strong> acționează doar asupra acelui traseu."
     ],
     "terms": [
       {
@@ -76,22 +98,38 @@
       },
       {
         "term": "Arhitectură",
-        "meaning": "Citește cum se potrivesc părțile sistemului și ce depinde de ce."
+        "meaning": "Arată cum se potrivesc părțile sistemului și ce depinde de ce. Este aceeași revizuire pe care o poate avea un proiect obișnuit."
       },
       {
         "term": "Decepticon",
         "meaning": "Atacă un sistem în funcțiune ca să vadă ce cedează. Rulează doar acolo unde DeepTest a fost pregătit pentru asta și doar împotriva țintelor acoperite de regulile aprobate. Altfel, direcția eșuează și spune de ce."
       }
+    ]
+  },
+  "inference": {
+    "title": "Unde rulează AI-ul",
+    "text": [
+      "Când porniți o revizuire, <strong>Unde rulează AI-ul</strong> spune ce se întâmplă cu codul dvs."
     ],
-    "after": [
-      "Cât timp pagina arată <strong>În direct</strong>, progresul și constatările noi apar imediat. Deocamdată, direcțiile, progresul în direct și rapoartele sunt doar în aplicația web."
+    "terms": [
+      {
+        "term": "Inferență externă",
+        "meaning": "Codul dvs. este trimis furnizorilor de AI din afara Nessie."
+      },
+      {
+        "term": "Inferență Nessie",
+        "meaning": "Codul dvs. rămâne pe mașinile proprii ale Nessie. Nu este disponibilă încă, deci nu poate fi aleasă."
+      }
     ]
   },
   "findings": {
     "title": "Citiți constatările",
+    "text": [
+      "Severitățile de mai jos sunt cele ale unei revizuiri de securitate. Într-o revizuire a arhitecturii arată cât de departe ajunge o problemă: Critică afectează întregul sistem, Ridicată o mare parte din el, Medie leagă mai multe părți, iar Scăzută face o parte mai greu de schimbat."
+    ],
     "steps": [
-      "Deschideți proiectul și alegeți <strong>Constatări</strong>. Fiecare rând are o gravitate, constatarea, cât de sigur este DeepTest și tichetul ei.",
-      "Alegeți o constatare. Pagina începe cu ce este greșit, apoi <strong>Unde</strong>, <strong>Remediați până la</strong>, <strong>Găsit la</strong> și <strong>Regulă încălcată</strong>.",
+      "Deschideți revizuirea și alegeți <strong>Constatări</strong>. Fiecare rând are o severitate, constatarea, locul și cât de sigur este DeepTest.",
+      "Alegeți o constatare. Pagina începe cu ce este greșit, apoi <strong>Unde</strong>, <strong>Găsită</strong> și <strong>Regula încălcată</strong>. O constatare de securitate are și o dată până la care trebuie remediată.",
       "Citiți <strong>Ce a găsit DeepTest</strong> și <strong>Dovada</strong>, codul pe care se bazează constatarea. Spune dacă acel cod se potrivește cu commit-ul revizuit sau dacă nu a putut fi comparat cu el.",
       "Citiți <strong>De ce contează</strong> și <strong>Cum se remediază</strong>.",
       "Verificați <strong>A doua părere</strong>. Constatările sub nivelul Ridicat nu sunt trimise unui al doilea revizor."
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Transformați o constatare într-un tichet",
+    "title": "Decideți ce constatări devin tichete",
     "text": [
-      "O constatare nu devine tichet până când cineva nu cere unul."
+      "Nimic nu ajunge pe un tablou până nu spuneți dvs. Fiecare constatare începe sub <strong>De decis</strong>. Celelalte liste sunt <strong>Cu tichet</strong>, <strong>Ignorate</strong> și <strong>Toate</strong>. Puteți decide în timp ce revizuirea încă rulează."
     ],
     "steps": [
-      "Deschideți constatarea.",
-      "Alegeți <strong>Tichet</strong> în antet. Nessie creează un tichet pe panoul proiectului de securitate și deschide panoul la acel tichet.",
-      "Mai târziu, alegeți <strong>Deschideți tichetul</strong> la aceeași constatare ca să vă întoarceți la ea."
+      "Pentru a restrânge o listă lungă, căutați în ea sau alegeți o severitate. Pentru a le trata pe grupuri, alegeți <strong>Grupate după severitate</strong>, <strong>Grupate după regulă</strong> sau <strong>Grupate după dosar</strong>.",
+      "Bifați constatările, sau grupurile întregi, care aparțin împreună. Pe telefon, alegeți mai întâi <strong>Selectare</strong>.",
+      "Alegeți <strong>Ignoră</strong> pentru a le pune deoparte. Revizuirile ulterioare ale aceluiași cod nu le mai întreabă.",
+      "Alegeți <strong>Creați tichete</strong> pentru a le pune pe tablou. Fără nimic bifat, butonul creează un tichet pentru fiecare constatare din listă.",
+      "Sub <strong>Epicuri</strong>, alegeți cum se sortează tichetele: un epic pentru fiecare severitate, fiecare regulă sau fiecare dosar, unul pentru întreaga revizuire, sau niciunul.",
+      "Alegeți <strong>Tablă</strong> și creați tichetele. Fiecare tichet conține dovada și cum se remediază.",
+      "Alegeți <strong>Deschide tabla</strong> pentru a le vedea."
     ],
     "after": [
-      "Coloana de tichete arată <strong>Niciun tichet încă</strong> până atunci, iar după aceea <strong>De făcut</strong>, <strong>În lucru</strong> sau <strong>Remediat, nerevizuit</strong>."
-    ]
+      "Pentru a decide despre o constatare, deschideți-o și alegeți <strong>Creați tichet</strong> sau <strong>Ignoră</strong>. Odată ce are un tichet, butonul deschide acel tichet.",
+      "Pentru a aduce înapoi o constatare ignorată, bifați-o sub <strong>Ignorate</strong> și alegeți <strong>Nu mai ignora</strong>.",
+      "O constatare păstrează un singur tichet. Când o revizuire ulterioară găsește din nou același lucru, arată acel tichet și nu creează altul. Lista arată cum stă lucrul: <strong>De făcut</strong>, <strong>În lucru</strong> sau <strong>Remediată, nerevizuită încă</strong>."
+    ],
+    "figure": {
+      "alt": "Fereastra Creați 35 de tichete: șapte constatări Ridicate, 21 Medii și șapte Scăzute, sortate într-un epic pentru fiecare severitate, și tabla la care merg.",
+      "caption": "Înainte ca ceva să ajungă pe tablă, vedeți câte tichete se creează și în ce epicuri intră."
+    }
   },
   "coverage": {
     "title": "Vedeți ce a fost verificat",
     "steps": [
-      "Deschideți proiectul și alegeți <strong>Ce a fost verificat</strong>.",
+      "Deschideți revizuirea și alegeți <strong>Ce a fost verificat</strong>.",
       "Citiți <strong>Fișiere</strong>. <strong>Verificate</strong> sunt fișierele sursă la care s-a aplicat fiecare regulă, <strong>Citite pentru context</strong> acoperă configurarea, documentația și testele, iar <strong>Left out</strong> acoperă dependențele, codul generat, imaginile și alte fișiere fără nimic de revizuit.",
-      "Citiți <strong>Reguli</strong>. Pentru fiecare regulă arată locurile verificate, trecute, eșuate și nehotărâte.",
+      "Citiți <strong>Reguli</strong>. Pentru fiecare regulă arată locurile verificate, trecute, eșuate și neclare.",
       "Citiți <strong>Ce nu vă poate spune această revizuire</strong> înainte să considerați un rezultat curat drept dovadă."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Obțineți un raport",
     "steps": [
       "Deschideți proiectul și alegeți <strong>Rapoarte</strong>. DeepTest creează un raport HTML și unul JSON de fiecare dată când se încheie o direcție.",
-      "Ca să creați altul, alegeți o direcție și un format (HTML, JSON, Markdown sau PDF), apoi <strong>Generați raportul</strong>.",
-      "Când arată <strong>Gata</strong>, alegeți <strong>Vizualizare</strong> ca să îl citiți sau <strong>Descărcare</strong> ca să îl salvați. Un PDF poate fi doar descărcat."
+      "Alegeți un format (PDF, HTML, Markdown sau JSON), apoi <strong>Generați raportul</strong>. Într-un proiect de securitate cu mai multe trasee, alegeți și traseul.",
+      "Când raportul este gata, alegeți <strong>Descărcare</strong> pentru a-l salva. Un raport HTML, Markdown sau JSON poate fi citit și în Nessie cu <strong>Vizualizare</strong>."
     ],
     "after": [
       "Un raport conține aceleași puncte slabe ca și constatările, așa că distribuiți-l cu aceeași grijă."
     ]
   },
   "people": {
-    "title": "Alegeți cine poate deschide un proiect",
+    "title": "Alegeți cine poate deschide un proiect de securitate",
     "steps": [
       "Deschideți proiectul și apăsați butonul <strong>Membri</strong>, care arată câți sunt.",
       "Ca să adăugați pe cineva, căutați-l sub <strong>Persoanele care pot deschide</strong> și alegeți <strong>Adăugați în proiect</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Oprită",
-        "meaning": "Revizuirea a fost oprită."
+        "meaning": "Cineva a oprit revizuirea. Constatările ei rămân."
       },
       {
         "term": "Eșuată",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Bine de știut",
     "items": [
-      "DeepTest doar citește depozitul. Nu trimite nimic, nu deschide cereri de modificare și nu schimbă setări. Codul pe care îl citește este trimis furnizorilor de AI numiți în acord, iar către serverele dvs. nu trimite nimic, decât dacă organizația dvs. semnează o autorizație separată de testare.",
+      "DeepTest doar citește depozitul. Nu trimite nimic, nu deschide cereri de integrare (pull request) și nu schimbă setări. Nu trimite nimic către serverele dvs., decât dacă organizația semnează o autorizație separată de testare.",
       "Nessie păstrează tokenul de acces criptat și îl folosește doar ca să aducă codul pentru revizuiri.",
       "Doar membrii unui proiect de securitate îi văd constatările, iar fiecare trebuie să fie verificat. Administratorii echipei și ai organizației din afara proiectului nu le pot vedea. Constatările nu apar niciodată în căutare, în <strong>Canale</strong> sau în alte proiecte.",
+      "Oricine poate deschide un proiect obișnuit îi vede revizuirea arhitecturii. Pornirea uneia, decizia asupra constatărilor și modificarea depozitului cer permisiunea de a modifica proiectul.",
       "Stripe păstrează fotografiile din verificarea identității. Nessie primește doar rezultatul: numele dvs. verificat și data.",
-      "Proiectele de securitate aparțin echipei selectate. Identitatea dvs. verificată și acordul semnat se aplică întregii organizații."
+      "Proiectele de securitate aparțin echipei selectate. Identitatea dvs. verificată și acordul semnat se aplică întregii organizații.",
+      "Un program conectat la Nessie poate face aceeași muncă: secțiunea MCP <strong>code-reviews</strong> pornește revizuiri, citește și grupează constatările, le ignoră și creează tichetele."
     ]
   }
 }

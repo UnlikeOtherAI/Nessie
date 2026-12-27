@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Do czego służy DeepTest",
     "text": [
-      "DeepTest przegląda kod w repozytorium pod kątem słabości bezpieczeństwa i pokazuje kod, na którym opiera się każda z nich. Łączysz repozytorium, modele AI DeepTest czytają je, a drugi, niezależny recenzent AI sprawdza poważne ustalenia, zanim je zobaczysz. DeepTest nigdy nie zmienia Twojego kodu."
+      "DeepTest sprawdza kod w repozytorium. Ty podłączasz repozytorium, modele AI DeepTest je czytają, a drugi, niezależny recenzent AI kwestionuje poważne ustalenia, zanim na nich polegasz. DeepTest nigdy nie zmienia Twojego kodu.",
+      "Są dwa rodzaje przeglądu. Przegląd architektury znajduje to, co utrudnia zmianę oprogramowania lub prawdopodobnie powoduje awarie, i działa w każdym projekcie. Przegląd bezpieczeństwa znajduje słabe punkty, które ktoś mógłby wykorzystać przeciwko Tobie, i działa tylko w projekcie bezpieczeństwa, który mogą otworzyć nieliczni."
     ]
   },
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "Wybierz <strong>Dev</strong>, a potem <strong>DeepTest</strong>.",
+      "Przegląd architektury: otwórz projekt w <strong>Projekty</strong> i wybierz <strong>Architektura</strong>.",
+      "Przegląd bezpieczeństwa: wybierz <strong>Dev</strong>, a potem <strong>DeepTest</strong>.",
       "Projekty bezpieczeństwa są też wymienione w menu <strong>Projekty</strong>, oznaczone trójkątem ostrzegawczym. Kłódka oznacza zamiast tego, że Twoja tożsamość nie została jeszcze zweryfikowana.",
-      "Na iPhonie i Androidzie DeepTest znajduje się w <strong>Więcej</strong>, a potem w <strong>Dev</strong>."
+      "Na iPhone i Androidzie DeepTest znajduje się w <strong>Więcej</strong>, potem <strong>Dev</strong>. <strong>Architektura</strong> to jedna z kart u góry projektu."
     ]
   },
+  "architecture": {
+    "title": "Przegląd architektury projektu",
+    "text": [
+      "Każdy, kto może zmieniać projekt, może go uruchomić. Nie wymaga to weryfikacji tożsamości ani zgody, a każdy, kto może otworzyć projekt, widzi, co zostanie znalezione."
+    ],
+    "steps": [
+      "Otwórz projekt, wybierz <strong>Architektura</strong>, a następnie <strong>Rozpocznij przegląd</strong>.",
+      "Za pierwszym razem wskaż, gdzie jest kod: <strong>GitHub</strong>, <strong>GitLab</strong> lub <strong>Inny serwer Git</strong>, <strong>Adres repozytorium</strong> i <strong>Gałąź</strong>. Prywatne repozytorium wymaga też <strong>Tokena dostępu tylko do odczytu</strong>.",
+      "Zaznacz, że Twoja organizacja jest właścicielem kodu albo ma pisemną zgodę jego właściciela na przegląd.",
+      "Wybierz <strong>Rozpocznij przegląd</strong>. Ustalenia pojawiają się na stronie, gdy DeepTest je potwierdzi."
+    ],
+    "after": [
+      "Przegląd architektury może też znaleźć słabości bezpieczeństwa. Jeśli powinno je zobaczyć tylko kilka osób, przeprowadź przegląd architektury w projekcie bezpieczeństwa: wybierz <strong>Architektura</strong> spośród ścieżek przeglądu."
+    ],
+    "figure": {
+      "alt": "Strona Architektura projektu: 38 ustaleń, lista Do decyzji z wyszukiwaniem i ważnością oraz pierwsze ustalenia z ich ważnością, plikiem i pewnością.",
+      "caption": "Ustalenia z przeglądu architektury, czekające na decyzję."
+    }
+  },
   "before": {
-    "title": "Zanim zaczniesz",
+    "title": "Przed pierwszym przeglądem bezpieczeństwa",
     "text": [
       "Lista słabych punktów oprogramowania jest niebezpieczna w niewłaściwych rękach. DeepTest dlatego sprawdza, kto z niego korzysta, a Twoja organizacja zgadza się, na czym wolno go używać. Musisz być zalogowany przez UnlikeOtherAI Authenticator, a DeepTest musi być skonfigurowany na Twoim serwerze Nessie.",
       "Dopóki nie masz dostępu, strona pokazuje <strong>Otwórz przykładowy raport</strong>: gotowy przegląd zmyślonej usługi płatności z siedmioma ustaleniami, abyś zobaczył, jak wygląda przegląd."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Śledź przegląd",
     "steps": [
-      "Otwórz projekt. Status u góry pokazuje, na jakim etapie jest przegląd.",
+      "Otwórz projekt i wybierz <strong>Architektura</strong> lub, w projekcie bezpieczeństwa, <strong>Bezpieczeństwo</strong>. Status u góry pokazuje, na jakim etapie jest przegląd.",
       "Gdy przegląd trwa, patrz na <strong>Sprawdzenia wykonane</strong>, aby zobaczyć, jak daleko jest. Ustalenia pojawiają się poniżej, gdy DeepTest je potwierdza.",
       "Możesz opuścić stronę. Przegląd działa dalej, a przegląd dużego repozytorium może trwać godzinami.",
-      "Gdy przegląd się zakończy, wybierz <strong>Przejrzyj ponownie</strong>, aby uruchomić kolejny. Wybierz <strong>Opinie</strong>, aby zobaczyć każdy przegląd repozytorium, kiedy się zaczął, jego wynik i liczbę ustaleń."
+      "<strong>Wstrzymaj</strong> zatrzymuje przegląd, dopóki ktoś nie wybierze <strong>Wznów</strong>. <strong>Zatrzymaj</strong> kończy go na dobre: to, co znalazł dotąd, zostaje, a kontynuowanie oznacza nowy przegląd.",
+      "Gdy przegląd się zakończy, wybierz <strong>Przejrzyj ponownie</strong>, aby uruchomić kolejny. Aby sprawdzić tylko zmiany, wybierz <strong>Przegląd częściowy</strong> w sekcji <strong>Zakres przeglądu</strong> i wpisz commit lub gałąź, z którymi porównać.",
+      "Wybierz <strong>Opinie</strong>, aby zobaczyć wszystkie przeglądy: kiedy się zaczęły, ich wynik i liczbę ustaleń. Wybierz jeden, aby przeczytać jego ustalenia."
     ],
     "after": [
       "Strona główna DeepTest ma kartę <strong>Projekty</strong>, która wymienia każdy projekt bezpieczeństwa z jego ostatnim przeglądem, tym, jaka część repozytorium została sprawdzona, i otwartymi ustaleniami."
     ]
   },
   "tracks": {
-    "title": "Wybierz, co ma być przeglądane",
+    "title": "Wybierz, na co patrzy przegląd projektu bezpieczeństwa",
     "text": [
-      "Przegląd wykonuje do trzech ścieżek jednocześnie. Wybierasz je, gdy tworzysz projekt lub rozpoczynasz przegląd."
+      "Przegląd projektu bezpieczeństwa uruchamia do trzech ścieżek obok siebie. Wybierz dowolne przy tworzeniu projektu lub rozpoczynaniu przeglądu."
     ],
     "steps": [
       "Wybierz <strong>Rozpocznij przegląd</strong> lub <strong>Przejrzyj ponownie</strong>, zaznacz ścieżki w sekcji <strong>Ścieżki przeglądu</strong> i rozpocznij przegląd.",
-      "Aby sprawdzić tylko zmiany, wybierz <strong>Przegląd częściowy</strong> i podaj commit lub gałąź do porównania.",
-      "Każda ścieżka ma własną kartę z postępem i ustaleniami. <strong>Wstrzymaj</strong>, <strong>Wznów</strong>, <strong>Ponów</strong> i <strong>Anuluj</strong> dotyczą tylko tej ścieżki."
+      "Każda ścieżka ma własną kartę z postępem i ustaleniami. <strong>Wstrzymaj</strong>, <strong>Wznów</strong>, <strong>Ponów</strong> i <strong>Zatrzymaj</strong> dotyczą tylko tej ścieżki."
     ],
     "terms": [
       {
@@ -76,22 +98,38 @@
       },
       {
         "term": "Architektura",
-        "meaning": "Czyta, jak części systemu pasują do siebie i co od czego zależy."
+        "meaning": "Pokazuje, jak części systemu do siebie pasują i od czego co zależy. To ten sam przegląd, jaki może mieć zwykły projekt."
       },
       {
         "term": "Decepticon",
         "meaning": "Atakuje działający system, żeby sprawdzić, co ustąpi. Działa tylko tam, gdzie DeepTest został do tego przygotowany, i tylko wobec celów objętych zatwierdzonymi zasadami. W przeciwnym razie ścieżka kończy się niepowodzeniem i podaje powód."
       }
+    ]
+  },
+  "inference": {
+    "title": "Gdzie działa AI",
+    "text": [
+      "Gdy rozpoczynasz przegląd, <strong>Gdzie działa AI</strong> mówi, co dzieje się z Twoim kodem."
     ],
-    "after": [
-      "Dopóki strona pokazuje <strong>Na żywo</strong>, postęp i nowe ustalenia pojawiają się od razu. Ścieżki, postęp na żywo i raporty są na razie tylko w aplikacji internetowej."
+    "terms": [
+      {
+        "term": "Wnioskowanie zewnętrzne",
+        "meaning": "Twój kod jest wysyłany do dostawców AI spoza Nessie."
+      },
+      {
+        "term": "Wnioskowanie Nessie",
+        "meaning": "Twój kod pozostaje na maszynach Nessie. Nie jest to jeszcze dostępne, więc nie można tego wybrać."
+      }
     ]
   },
   "findings": {
     "title": "Czytaj ustalenia",
+    "text": [
+      "Poniższe ważności są z przeglądu bezpieczeństwa. W przeglądzie architektury pokazują, jak daleko sięga problem: Krytyczna dotyczy całego systemu, Wysoka dużej jego części, Średnia łączy kilka części, a Niska utrudnia zmianę jednej części."
+    ],
     "steps": [
-      "Otwórz projekt i wybierz <strong>Ustalenia</strong>. Każdy wiersz ma wagę, ustalenie, stopień pewności DeepTest i jego zgłoszenie.",
-      "Wybierz ustalenie. Strona zaczyna się od tego, co jest nie tak, a potem pokazuje <strong>Gdzie</strong>, <strong>Napraw do</strong>, <strong>Znaleziono</strong> i <strong>Naruszona zasada</strong>.",
+      "Otwórz przegląd i wybierz <strong>Ustalenia</strong>. Każdy wiersz ma ważność, ustalenie, miejsce i to, jak pewny jest DeepTest.",
+      "Wybierz ustalenie. Strona zaczyna się od tego, co jest nie tak, potem <strong>Gdzie</strong>, <strong>Znaleziono</strong> i <strong>Złamana zasada</strong>. Ustalenie bezpieczeństwa ma też termin naprawy.",
       "Przeczytaj <strong>Co wykrył DeepTest</strong> i <strong>Dowody</strong>, czyli kod, na którym opiera się ustalenie. Strona mówi, czy kod zgadza się z przeglądanym commitem, czy nie dało się go z nim porównać.",
       "Przeczytaj <strong>Dlaczego to ważne</strong> i <strong>Jak to naprawić</strong>.",
       "Sprawdź <strong>Druga opinia</strong>. Ustalenia poniżej poziomu Wysoki nie są wysyłane do drugiego recenzenta."
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Zamień ustalenie w zgłoszenie",
+    "title": "Zdecyduj, które ustalenia stają się zadaniami",
     "text": [
-      "Ustalenie nie staje się zgłoszeniem, dopóki ktoś o nie nie poprosi."
+      "Nic nie trafia na tablicę, dopóki tego nie zdecydujesz. Każde ustalenie zaczyna pod <strong>Do decyzji</strong>. Pozostałe listy to <strong>Z zadaniem</strong>, <strong>Ignorowane</strong> i <strong>Wszystkie</strong>. Możesz decydować, gdy przegląd jeszcze trwa."
     ],
     "steps": [
-      "Otwórz ustalenie.",
-      "Wybierz <strong>Zgłoszenie</strong> w nagłówku. Nessie tworzy zgłoszenie na tablicy projektu bezpieczeństwa i otwiera tablicę na tym zgłoszeniu.",
-      "Później wybierz <strong>Open ticket</strong> przy tym samym ustaleniu, aby do niego wrócić."
+      "Aby zawęzić długą listę, przeszukaj ją lub wybierz ważność. Aby obsłużyć je grupą, wybierz <strong>Pogrupowane wg ważności</strong>, <strong>Pogrupowane wg zasady</strong> lub <strong>Pogrupowane wg folderu</strong>.",
+      "Zaznacz ustalenia albo całe grupy, które pasują do siebie. Na telefonie najpierw wybierz <strong>Zaznacz</strong>.",
+      "Wybierz <strong>Ignoruj</strong>, aby je odłożyć. Późniejsze przeglądy tego samego kodu nie będą o nie pytać.",
+      "Wybierz <strong>Utwórz zadania</strong>, aby umieścić je na tablicy. Bez zaznaczenia przycisk tworzy zadanie dla każdego ustalenia na liście.",
+      "Pod <strong>Epiki</strong> wybierz sposób sortowania zadań: epik dla każdej ważności, każdej zasady lub każdego folderu, jeden dla całego przeglądu albo żaden.",
+      "Wybierz <strong>Tablicę</strong> i utwórz zadania. Każde zadanie zawiera dowody i sposób naprawy.",
+      "Wybierz <strong>Otwórz tablicę</strong>, aby je zobaczyć."
     ],
     "after": [
-      "Kolumna zgłoszeń pokazuje do tego czasu <strong>Brak zgłoszenia</strong>, a potem <strong>Do zrobienia</strong>, <strong>W toku</strong> albo <strong>Naprawione, bez ponownego sprawdzenia</strong>."
-    ]
+      "Aby zdecydować o jednym ustaleniu, otwórz je i wybierz <strong>Utwórz zadanie</strong> lub <strong>Ignoruj</strong>. Gdy ma już zadanie, przycisk otwiera to zadanie.",
+      "Aby przywrócić ignorowane ustalenie, zaznacz je pod <strong>Ignorowane</strong> i wybierz <strong>Przestań ignorować</strong>.",
+      "Ustalenie ma jedno zadanie. Gdy późniejszy przegląd znowu znajdzie to samo, pokazuje to zadanie i nie tworzy nowego. Lista pokazuje, jak wygląda praca: <strong>Do zrobienia</strong>, <strong>W toku</strong> albo <strong>Naprawione, nieponownie sprawdzone</strong>."
+    ],
+    "figure": {
+      "alt": "Okno Utwórz 35 zadań: siedem ustaleń Wysokich, 21 Średnich i siedem Niskich, uporządkowanych w jeden epik dla każdej ważności, oraz tablica, na którą trafią.",
+      "caption": "Zanim cokolwiek trafi na tablicę, widzisz, ile zadań powstanie i do jakich epików trafią."
+    }
   },
   "coverage": {
     "title": "Zobacz, co zostało sprawdzone",
     "steps": [
-      "Otwórz projekt i wybierz <strong>Co zostało sprawdzone</strong>.",
+      "Otwórz przegląd i wybierz <strong>Co zostało sprawdzone</strong>.",
       "Przeczytaj <strong>Pliki</strong>. <strong>Sprawdzone</strong> to pliki źródłowe, do których zastosowano każdą regułę, <strong>Czytane w kontekście</strong> obejmuje konfigurację, dokumentację i testy, a <strong>Pominięte</strong> obejmuje zależności, kod wygenerowany, obrazy i inne pliki, w których nie ma nic do przeglądania.",
-      "Przeczytaj <strong>Reguły</strong>. Dla każdej reguły pokazuje miejsca sprawdzone, zaliczone, niezaliczone i nierozstrzygnięte.",
+      "Przeczytaj <strong>Reguły</strong>. Dla każdej reguły pokazuje miejsca sprawdzone, zaliczone, niezaliczone i niejasne.",
       "Przeczytaj <strong>Czego ten przegląd nie może stwierdzić</strong>, zanim potraktujesz czysty wynik jako dowód."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Pobierz raport",
     "steps": [
       "Otwórz projekt i wybierz <strong>Raporty</strong>. DeepTest tworzy raport HTML i JSON za każdym razem, gdy ścieżka się zakończy.",
-      "Aby utworzyć kolejny, wybierz ścieżkę i format (HTML, JSON, Markdown lub PDF), a potem <strong>Utwórz raport</strong>.",
-      "Gdy pojawi się <strong>Gotowy</strong>, wybierz <strong>Pokaż</strong>, aby go przeczytać, albo <strong>Pobierz</strong>, aby go zapisać. PDF można tylko pobrać."
+      "Wybierz format (PDF, HTML, Markdown lub JSON), a następnie <strong>Utwórz raport</strong>. W projekcie bezpieczeństwa z kilkoma ścieżkami wybierz także ścieżkę.",
+      "Gdy raport będzie gotowy, wybierz <strong>Pobierz</strong>, aby go zapisać. Raport HTML, Markdown lub JSON można też przeczytać w Nessie przyciskiem <strong>Widok</strong>."
     ],
     "after": [
       "Raport zawiera te same słabe punkty co ustalenia, więc udostępniaj go równie ostrożnie."
     ]
   },
   "people": {
-    "title": "Wybierz, kto może otworzyć projekt",
+    "title": "Wybierz, kto może otworzyć projekt bezpieczeństwa",
     "steps": [
       "Otwórz projekt i naciśnij przycisk <strong>Członkowie</strong>, który pokazuje, ilu ich jest.",
       "Aby kogoś dodać, znajdź go pod <strong>Osoby, które mogą to otworzyć</strong> i wybierz <strong>Dodaj do projektu</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Zatrzymano",
-        "meaning": "Przegląd został zatrzymany."
+        "meaning": "Ktoś zatrzymał przegląd. Jego ustalenia pozostają."
       },
       {
         "term": "Nie powiodło się",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Warto wiedzieć",
     "items": [
-      "DeepTest tylko czyta repozytorium. Nigdy niczego nie wysyła, nie otwiera pull requestów ani nie zmienia ustawień. Czytany kod jest wysyłany do dostawców AI wymienionych w umowie, a na Twoje serwery nie trafia nic, chyba że organizacja podpisze osobną zgodę na testowanie.",
+      "DeepTest tylko odczytuje repozytorium. Nigdy niczego nie wypycha, nie otwiera pull requestów i nie zmienia ustawień. Nic nie wysyła na Twoje serwery, chyba że Twoja organizacja podpisze odrębną zgodę na testy.",
       "Nessie przechowuje token dostępu w formie zaszyfrowanej i używa go tylko do pobierania kodu na potrzeby przeglądów.",
       "Ustalenia projektu bezpieczeństwa widzą tylko jego członkowie, a każdy z nich musi być zweryfikowany. Administratorzy zespołu i organizacji spoza projektu nie widzą ich. Ustalenia nigdy nie pojawiają się w wyszukiwaniu, w <strong>Kanały</strong> ani w innych projektach.",
+      "Każdy, kto może otworzyć zwykły projekt, widzi jego przegląd architektury. Rozpoczęcie przeglądu, decydowanie o ustaleniach i zmiana repozytorium wymagają uprawnienia do zmiany projektu.",
       "Stripe przechowuje zdjęcia z weryfikacji tożsamości. Nessie dostaje tylko wynik: Twoje zweryfikowane imię i nazwisko oraz datę.",
-      "Projekty bezpieczeństwa należą do wybranego zespołu. Twoja zweryfikowana tożsamość i podpisana umowa obowiązują w całej organizacji."
+      "Projekty bezpieczeństwa należą do wybranego zespołu. Twoja zweryfikowana tożsamość i podpisana umowa obowiązują w całej organizacji.",
+      "Program podłączony do Nessie może wykonywać tę samą pracę: sekcja MCP <strong>code-reviews</strong> uruchamia przeglądy, czyta i grupuje ustalenia, ignoruje je i tworzy zadania."
     ]
   }
 }

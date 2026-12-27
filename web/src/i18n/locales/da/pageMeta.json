@@ -424,9 +424,9 @@
       "summary": "Administrér sessioner, adgangsnøgler og parrede programmer, kontrollér revisionsloggen og styr deling af dokumenter via link."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest-sikkerhedsgennemgange",
-      "title": "Kør en sikkerhedsgennemgang af et repository",
-      "summary": "Bekræft din identitet, underskriv aftalen, lad DeepTest gennemgå et repository, og læs, hvad den finder."
+      "navLabel": "DeepTest-kodegennemgange",
+      "title": "Gennemgå et repository med DeepTest",
+      "summary": "Få DeepTest til at gennemgå et repositorys arkitektur eller sikkerhed, beslut hvad der skal rettes, og lav fundene om til tickets."
     },
     "desktopAppGuide": {
       "navLabel": "Desktop-app",

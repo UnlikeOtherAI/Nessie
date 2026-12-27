@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Untuk apa DeepTest",
     "text": [
-      "DeepTest meninjau kode dalam sebuah repositori untuk mencari kelemahan keamanan dan menampilkan kode di balik masing-masing kelemahan. Anda menghubungkan repositori, model AI DeepTest membacanya, dan seorang peninjau AI kedua yang independen menantang temuan serius sebelum Anda melihatnya. DeepTest tidak pernah mengubah kode Anda."
+      "DeepTest meninjau kode di sebuah repositori. Anda menghubungkan repositori, model AI DeepTest membacanya, dan seorang peninjau AI kedua yang independen menguji temuan serius sebelum Anda mengandalkannya. DeepTest tidak pernah mengubah kode Anda.",
+      "Ada dua jenis tinjauan. Tinjauan arsitektur menemukan apa yang membuat perangkat lunak sulit diubah atau mudah rusak, dan berjalan di proyek mana pun. Tinjauan keamanan menemukan kelemahan yang bisa dimanfaatkan orang untuk menyerang Anda, dan hanya berjalan di proyek keamanan, yang hanya bisa dibuka sedikit orang."
     ]
   },
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "Pilih <strong>Dev</strong>, lalu <strong>DeepTest</strong>.",
+      "Untuk tinjauan arsitektur, buka proyek di <strong>Proyek</strong> dan pilih <strong>Arsitektur</strong>.",
+      "Untuk tinjauan keamanan, pilih <strong>Dev</strong>, lalu <strong>DeepTest</strong>.",
       "Proyek keamanan juga tercantum di menu <strong>Proyek</strong>, ditandai dengan segitiga peringatan. Gambar gembok berarti identitas Anda belum diverifikasi.",
-      "Di iPhone dan Android, DeepTest berada di <strong>Lainnya</strong>, lalu <strong>Dev</strong>."
+      "Di iPhone dan Android, DeepTest ada di <strong>Lainnya</strong>, lalu <strong>Dev</strong>. <strong>Arsitektur</strong> adalah salah satu tab di bagian atas sebuah proyek."
     ]
   },
+  "architecture": {
+    "title": "Tinjau arsitektur sebuah proyek",
+    "text": [
+      "Siapa pun yang bisa mengubah proyek dapat memulainya. Tidak perlu verifikasi identitas dan tidak perlu persetujuan, dan semua orang yang bisa membuka proyek melihat apa yang ditemukannya."
+    ],
+    "steps": [
+      "Buka proyek, pilih <strong>Arsitektur</strong>, lalu <strong>Mulai tinjauan</strong>.",
+      "Pertama kali, tentukan lokasi kodenya: <strong>GitHub</strong>, <strong>GitLab</strong> atau <strong>Server Git lain</strong>, <strong>Alamat repositori</strong> dan <strong>Cabang</strong>. Repositori privat juga memerlukan <strong>Token akses hanya-baca</strong>.",
+      "Centang pernyataan bahwa organisasi Anda memiliki kode itu, atau mendapat izin tertulis dari pemiliknya untuk meninjaunya.",
+      "Pilih <strong>Mulai tinjauan</strong>. Temuan muncul di halaman saat DeepTest mengonfirmasinya."
+    ],
+    "after": [
+      "Tinjauan arsitektur juga bisa menemukan kelemahan keamanan. Jika hanya beberapa orang yang boleh melihatnya, tinjau arsitektur di proyek keamanan saja: pilih <strong>Arsitektur</strong> di antara jalur tinjauannya."
+    ],
+    "figure": {
+      "alt": "Halaman Arsitektur sebuah proyek: 38 temuan, daftar Untuk diputuskan dengan pencarian dan tingkat keparahan, serta temuan pertama beserta tingkat keparahan, berkas dan tingkat keyakinannya.",
+      "caption": "Temuan dari tinjauan arsitektur, menunggu keputusan."
+    }
+  },
   "before": {
-    "title": "Sebelum Anda mulai",
+    "title": "Sebelum tinjauan keamanan pertama Anda",
     "text": [
       "Daftar titik lemah dalam perangkat lunak Anda berbahaya di tangan yang salah. Karena itu DeepTest memeriksa siapa yang memakainya, dan organisasi Anda menyetujui untuk apa ia boleh dipakai. Anda harus masuk dengan UnlikeOtherAI Authenticator, dan DeepTest harus sudah diatur di server Nessie Anda.",
       "Sampai Anda memiliki akses, halaman menawarkan <strong>Buka contoh laporan</strong>: sebuah tinjauan selesai atas layanan pembayaran fiktif dengan tujuh temuan, agar Anda dapat melihat seperti apa sebuah tinjauan."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Mengikuti sebuah tinjauan",
     "steps": [
-      "Buka proyek. Status di bagian atas menunjukkan di mana tinjauan berada.",
+      "Buka proyek dan pilih <strong>Arsitektur</strong> atau, di proyek keamanan, <strong>Keamanan</strong>. Status di bagian atas menunjukkan posisi tinjauan.",
       "Selagi tinjauan berjalan, perhatikan <strong>Pemeriksaan selesai</strong> untuk melihat sejauh mana tinjauan telah berjalan. Temuan muncul di bawah saat DeepTest mengonfirmasinya.",
       "Tinggalkan halaman jika Anda mau. Tinjauan tetap berjalan, dan tinjauan repositori besar dapat memakan waktu berjam-jam.",
-      "Ketika tinjauan selesai, pilih <strong>Tinjau lagi</strong> untuk menjalankan tinjauan lain. Pilih <strong>Ulasan</strong> untuk melihat setiap tinjauan repositori, kapan dimulai, hasilnya, dan berapa banyak temuannya."
+      "<strong>Jeda</strong> menahan tinjauan sampai seseorang memilih <strong>Lanjutkan</strong>. <strong>Hentikan</strong> mengakhirinya selamanya: temuan yang sudah ada tetap tersimpan, dan untuk melanjutkan diperlukan tinjauan baru.",
+      "Setelah tinjauan selesai, pilih <strong>Tinjau lagi</strong> untuk menjalankan yang lain. Untuk memeriksa hanya yang berubah, pilih <strong>Tinjauan sebagian</strong> di bawah <strong>Cakupan tinjauan</strong> dan masukkan commit atau cabang untuk dibandingkan.",
+      "Pilih <strong>Ulasan</strong> untuk melihat semua tinjauan, kapan dimulai, hasilnya dan berapa temuannya. Pilih salah satu untuk membaca temuannya."
     ],
     "after": [
       "Halaman beranda DeepTest memiliki tab <strong>Proyek</strong> yang mencantumkan setiap proyek keamanan beserta tinjauan terbarunya, berapa banyak repositori yang diperiksa, dan temuan yang masih terbuka."
     ]
   },
   "tracks": {
-    "title": "Pilih apa yang ditinjau",
+    "title": "Pilih apa yang ditinjau di proyek keamanan",
     "text": [
-      "Satu tinjauan menjalankan hingga tiga jalur secara bersamaan. Pilih jalurnya saat membuat proyek atau memulai tinjauan."
+      "Tinjauan proyek keamanan berjalan hingga tiga jalur berdampingan. Pilih salah satunya saat Anda membuat proyek atau memulai tinjauan."
     ],
     "steps": [
       "Pilih <strong>Mulai tinjauan</strong> atau <strong>Tinjau lagi</strong>, centang jalurnya di bawah <strong>Jalur tinjauan</strong>, lalu mulai tinjauan.",
-      "Untuk memeriksa perubahan saja, pilih <strong>Tinjauan sebagian</strong> dan masukkan commit atau cabang pembandingnya.",
-      "Setiap jalur punya kartunya sendiri dengan kemajuan dan temuannya. <strong>Jeda</strong>, <strong>Lanjutkan</strong>, <strong>Coba lagi</strong>, dan <strong>Batalkan</strong> hanya berlaku untuk jalur itu."
+      "Setiap jalur punya kartunya sendiri dengan kemajuan dan temuannya. <strong>Jeda</strong>, <strong>Lanjutkan</strong>, <strong>Coba lagi</strong> dan <strong>Hentikan</strong> hanya berlaku untuk jalur itu."
     ],
     "terms": [
       {
@@ -76,22 +98,38 @@
       },
       {
         "term": "Arsitektur",
-        "meaning": "Membaca bagaimana bagian-bagian sistem saling terhubung dan apa yang bergantung pada apa."
+        "meaning": "Membaca bagaimana bagian-bagian sistem saling terhubung dan apa yang bergantung pada apa. Ini tinjauan yang sama dengan yang bisa dimiliki proyek biasa."
       },
       {
         "term": "Decepticon",
         "meaning": "Menyerang sistem yang sedang berjalan untuk melihat apa yang jebol. Jalur ini hanya berjalan di tempat DeepTest disiapkan untuknya, dan hanya terhadap target yang tercakup dalam aturan yang disetujui. Jika tidak, jalur ini gagal dan menyebutkan alasannya."
       }
+    ]
+  },
+  "inference": {
+    "title": "Di mana AI berjalan",
+    "text": [
+      "Saat Anda memulai tinjauan, <strong>Di mana AI berjalan</strong> menjelaskan apa yang terjadi pada kode Anda."
     ],
-    "after": [
-      "Selama halaman menampilkan <strong>Langsung</strong>, kemajuan dan temuan baru muncul seketika. Untuk saat ini, jalur, kemajuan langsung, dan laporan hanya ada di aplikasi web."
+    "terms": [
+      {
+        "term": "Inferensi eksternal",
+        "meaning": "Kode Anda dikirim ke penyedia AI di luar Nessie."
+      },
+      {
+        "term": "Inferensi Nessie",
+        "meaning": "Kode Anda tetap di mesin milik Nessie sendiri. Ini belum tersedia, jadi tidak bisa dipilih."
+      }
     ]
   },
   "findings": {
     "title": "Membaca temuan",
+    "text": [
+      "Tingkat keparahan di bawah adalah milik tinjauan keamanan. Dalam tinjauan arsitektur, tingkat tersebut menunjukkan seberapa luas masalah berdampak: Kritis memengaruhi seluruh sistem, Tinggi sebagian besarnya, Sedang menghubungkan beberapa bagian, dan Rendah membuat satu bagian lebih sulit diubah."
+    ],
     "steps": [
-      "Buka proyek dan pilih <strong>Temuan</strong>. Setiap baris memiliki tingkat keparahan, temuannya, seberapa yakin DeepTest, dan tiketnya.",
-      "Pilih temuan. Halaman dimulai dengan apa yang salah, lalu <strong>Di mana</strong>, <strong>Perbaiki sebelum</strong>, <strong>Ditemukan</strong> dan <strong>Aturan yang dilanggar</strong>.",
+      "Buka tinjauan dan pilih <strong>Temuan</strong>. Setiap baris memuat tingkat keparahan, temuan, lokasinya, dan seberapa yakin DeepTest.",
+      "Pilih sebuah temuan. Halaman dimulai dengan apa yang salah, lalu <strong>Di mana</strong>, <strong>Ditemukan</strong> dan <strong>Aturan yang dilanggar</strong>. Temuan keamanan juga punya tanggal batas perbaikan.",
       "Baca <strong>Yang ditemukan DeepTest</strong> dan <strong>Bukti</strong>, yaitu kode tempat temuan itu bersandar. Di sana disebutkan apakah kode cocok dengan commit yang ditinjau atau tidak dapat dibandingkan dengannya.",
       "Baca <strong>Mengapa ini penting</strong> dan <strong>Cara memperbaikinya</strong>.",
       "Periksa <strong>Pendapat kedua</strong>. Temuan di bawah Tinggi tidak dikirim ke peninjau kedua."
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Mengubah temuan menjadi tiket",
+    "title": "Putuskan temuan mana yang menjadi tiket",
     "text": [
-      "Sebuah temuan tidak menjadi tiket sampai seseorang memintanya."
+      "Tidak ada yang masuk ke papan sampai Anda memintanya. Setiap temuan mulai di <strong>Akan diputuskan</strong>. Daftar lainnya adalah <strong>Punya tiket</strong>, <strong>Diabaikan</strong> dan <strong>Semua</strong>. Anda boleh memutuskan saat tinjauan masih berjalan."
     ],
     "steps": [
-      "Buka temuannya.",
-      "Pilih <strong>Tiket</strong> di header. Nessie membuat tiket di papan proyek keamanan dan membuka papan pada tiket itu.",
-      "Nanti, pilih <strong>Buka tiket</strong> pada temuan yang sama untuk kembali ke sana."
+      "Untuk mempersempit daftar panjang, cari di dalamnya atau pilih tingkat keparahan. Untuk mengerjakannya per kelompok, pilih <strong>Dikelompokkan menurut keparahan</strong>, <strong>Dikelompokkan menurut aturan</strong> atau <strong>Dikelompokkan menurut folder</strong>.",
+      "Centang temuan, atau seluruh kelompok, yang saling berkaitan. Di ponsel, pilih <strong>Pilih</strong> lebih dulu.",
+      "Pilih <strong>Abaikan</strong> untuk menyingkirkannya. Tinjauan berikutnya atas kode yang sama tidak akan menanyakannya lagi.",
+      "Pilih <strong>Buat tiket</strong> untuk memasukkannya ke papan. Jika tidak ada yang dicentang, tombol ini membuat satu tiket untuk setiap temuan di daftar.",
+      "Di bawah <strong>Epik</strong>, pilih cara mengurutkan tiket: satu epik untuk setiap tingkat keparahan, setiap aturan atau setiap folder, satu untuk seluruh tinjauan, atau tidak ada.",
+      "Pilih <strong>Papan</strong> dan buat tiketnya. Setiap tiket memuat bukti dan cara memperbaikinya.",
+      "Pilih <strong>Buka papan</strong> untuk melihatnya."
     ],
     "after": [
-      "Kolom tiket menampilkan <strong>Belum ada tiket</strong> sampai saat itu, dan sesudahnya <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong> atau <strong>Diperbaiki, belum diperiksa ulang</strong>."
-    ]
+      "Untuk memutuskan satu temuan, buka temuan itu dan pilih <strong>Buat tiket</strong> atau <strong>Abaikan</strong>. Setelah punya tiket, tombolnya membuka tiket tersebut.",
+      "Untuk mengembalikan temuan yang diabaikan, centang temuan itu di bawah <strong>Diabaikan</strong> dan pilih <strong>Berhenti mengabaikan</strong>.",
+      "Satu temuan hanya punya satu tiket. Saat tinjauan berikutnya menemukan hal yang sama, tinjauan itu menampilkan tiket yang sudah ada dan tidak membuat yang baru. Daftar menunjukkan kemajuan kerja: <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong> atau <strong>Sudah diperbaiki, belum diperiksa ulang</strong>."
+    ],
+    "figure": {
+      "alt": "Jendela Buat 35 tiket: tujuh temuan Tinggi, 21 Sedang dan tujuh Rendah, dikelompokkan menjadi satu epik untuk setiap tingkat keparahan, serta papan tujuannya.",
+      "caption": "Sebelum apa pun masuk ke papan, Anda melihat berapa tiket yang akan dibuat dan epik tempatnya masuk."
+    }
   },
   "coverage": {
     "title": "Melihat apa yang diperiksa",
     "steps": [
-      "Buka proyek dan pilih <strong>Apa yang diperiksa</strong>.",
+      "Buka tinjauan dan pilih <strong>Apa yang diperiksa</strong>.",
       "Baca <strong>Berkas</strong>. <strong>Diperiksa</strong> adalah berkas sumber yang diterapkan setiap aturan, <strong>Dibaca untuk konteks</strong> mencakup konfigurasi, dokumentasi, dan pengujian, dan <strong>Dikecualikan</strong> mencakup dependensi, kode yang dihasilkan, gambar, dan berkas lain yang tidak perlu ditinjau.",
-      "Baca <strong>Aturan</strong>. Untuk setiap aturan, ditampilkan jumlah tempat yang diperiksa, lulus, gagal, dan belum diputuskan.",
+      "Baca <strong>Aturan</strong>. Untuk setiap aturan, terlihat tempat yang diperiksa, yang lulus, yang gagal, dan yang belum jelas.",
       "Baca <strong>Apa yang tidak bisa disampaikan tinjauan ini</strong> sebelum Anda menganggap hasil yang bersih sebagai bukti."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Dapatkan laporan",
     "steps": [
       "Buka proyek dan pilih <strong>Laporan</strong>. DeepTest membuat laporan HTML dan JSON setiap kali sebuah jalur selesai.",
-      "Untuk membuat laporan lain, pilih jalur dan format (HTML, JSON, Markdown, atau PDF), lalu <strong>Buat laporan</strong>.",
-      "Ketika tertulis <strong>Siap</strong>, pilih <strong>Lihat</strong> untuk membacanya atau <strong>Unduh</strong> untuk menyimpannya. PDF hanya bisa diunduh."
+      "Pilih format (PDF, HTML, Markdown atau JSON), lalu <strong>Buat laporan</strong>. Di proyek keamanan dengan beberapa jalur, pilih juga jalurnya.",
+      "Saat laporan siap, pilih <strong>Unduh</strong> untuk menyimpannya. Laporan HTML, Markdown atau JSON juga bisa dibaca di Nessie dengan <strong>Tampilan</strong>."
     ],
     "after": [
       "Laporan memuat titik lemah yang sama dengan temuan, jadi bagikan dengan kehati-hatian yang sama."
     ]
   },
   "people": {
-    "title": "Memilih siapa yang dapat membuka proyek",
+    "title": "Pilih siapa yang bisa membuka proyek keamanan",
     "steps": [
       "Buka proyek dan tekan tombol <strong>Anggota</strong>, yang menunjukkan berapa jumlahnya.",
       "Untuk menambahkan seseorang, temukan mereka di bawah <strong>Orang yang dapat membukanya</strong> dan pilih <strong>Tambahkan ke proyek</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Dihentikan",
-        "meaning": "Tinjauan dihentikan."
+        "meaning": "Seseorang menghentikan tinjauan. Temuannya tetap ada."
       },
       {
         "term": "Gagal",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Perlu diketahui",
     "items": [
-      "DeepTest hanya membaca repositori. Ia tidak pernah mendorong perubahan, membuka pull request, atau mengubah pengaturan. Kode yang dibacanya dikirim ke penyedia AI yang disebutkan dalam perjanjian, dan tidak ada yang dikirim ke server Anda kecuali organisasi Anda menandatangani otorisasi pengujian terpisah.",
+      "DeepTest hanya membaca repositori. Ia tidak pernah melakukan push, membuka pull request, atau mengubah pengaturan. Ia tidak mengirim apa pun ke server Anda, kecuali organisasi Anda menandatangani otorisasi pengujian terpisah.",
       "Nessie menyimpan token akses dalam bentuk terenkripsi dan hanya menggunakannya untuk mengambil kode bagi tinjauan.",
       "Hanya anggota proyek keamanan yang melihat temuannya, dan setiap anggota harus terverifikasi. Admin tim dan organisasi di luar proyek tidak dapat melihatnya. Temuan tidak pernah muncul dalam pencarian, di <strong>Kanal</strong>, atau di proyek lain.",
+      "Semua orang yang bisa membuka proyek biasa melihat tinjauan arsitekturnya. Memulai tinjauan, memutuskan temuan dan mengubah repositori memerlukan izin untuk mengubah proyek.",
       "Stripe menyimpan foto dari pemeriksaan identitas. Nessie hanya diberi tahu hasilnya: nama Anda yang terverifikasi dan tanggalnya.",
-      "Proyek keamanan milik tim yang dipilih. Identitas Anda yang terverifikasi dan perjanjian yang ditandatangani berlaku untuk seluruh organisasi."
+      "Proyek keamanan milik tim yang dipilih. Identitas Anda yang terverifikasi dan perjanjian yang ditandatangani berlaku untuk seluruh organisasi.",
+      "Program yang terhubung ke Nessie bisa melakukan pekerjaan yang sama: bagian MCP <strong>code-reviews</strong> memulai tinjauan, membaca dan mengelompokkan temuan, mengabaikannya, dan membuat tiketnya."
     ]
   }
 }

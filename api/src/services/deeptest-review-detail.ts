@@ -152,7 +152,9 @@ export const getReviewProjectDetail = async (
     const standing = standingOf(row)
     if (standing.decision !== 'ignored') open[mapSeverity(row.severity)] += 1
     return mapFindingSummary(row, {
-      rules, standing, track: row.track ?? resolveTrackForInvestigationId(project.deepTestReviews, row.investigation_id),
+      rules,
+      standing,
+      track: row.track ?? resolveTrackForInvestigationId(project.deepTestReviews, row.investigation_id),
     })
   })
   // Who has proved their identity matters only where that decides who gets in.

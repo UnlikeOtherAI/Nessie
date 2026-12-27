@@ -377,7 +377,7 @@
       "Las aplicaciones de iPhone y Android tienen sus propias pantallas para proyectos y tableros."
     ],
     "items": [
-      "Al elegir un proyecto en <strong>Proyectos</strong> se abre su tablero en un teléfono, y su <strong>Resumen</strong> en una tableta. Las pestañas de la parte superior cambian entre las secciones del proyecto, incluidas <strong>Resumen</strong>, <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong> y <strong>Ajustes</strong>.",
+      "Al elegir un proyecto en <strong>Proyectos</strong>, en el teléfono se abre su tablero y, en la tableta, su <strong>Resumen</strong>. Las pestañas de arriba cambian entre las secciones del proyecto, incluidas <strong>Resumen</strong>, <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong>, <strong>Arquitectura</strong> y <strong>Ajustes</strong>.",
       "Cuando un proyecto tiene más de un tablero, sus nombres aparecen encima de los tickets. En las vistas de tarjetas y de líneas, elige <strong>Todas</strong> o el nombre de una columna debajo de ellos para limitar la lista a esa columna.",
       "El botón de más añade un ticket. En la parte superior del tablero puedes filtrarlo, abrir <strong>Ajustes del tablero…</strong> y abrir un menú para sincronizar las fuentes conectadas, archivar los tickets terminados, ver los miembros del proyecto y <strong>Nuevo tablero…</strong>. Qué entradas aparecen depende del tablero y de tu acceso.",
       "Un ticket se abre como una hoja. Después de editar su título o su descripción, elige <strong>Guardar</strong>.",

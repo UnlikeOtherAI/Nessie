@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Opnaðu <strong>Dev → DeepTest</strong> til að láta fara yfir kóða í geymslu með tilliti til öryggisveikleika. Áður en þú lætur fara yfir í fyrsta sinn staðfestir þú auðkenni þitt og fyrirtækið þitt samþykkir DeepTest samninginn.",
-    "access": "<deepTest>Keyra öryggisyfirferð á geymslu</deepTest> útskýrir hvert skref, hvernig lesa á niðurstöðurnar og hverjir geta séð þær."
+    "preview": "Opnaðu <strong>Dev → DeepTest</strong> til að láta DeepTest yfirfara kóðann í geymslu með tilliti til öryggisveikleika. Áður en þú gerir fyrstu öryggisyfirferðina skaltu staðfesta auðkenni þitt og láta stofnunina undirrita DeepTest-samninginn. Arkitektúryfirferð þarf hvorugt, hún keyrir í hvaða verkefni sem er undir <strong>Arkitektúr</strong>.",
+    "access": "<deepTest>Yfirfara geymslu með DeepTest</deepTest> útskýrir hvert skref, hvernig niðurstöðurnar eru lesnar og hverjir geta séð þær."
   },
   "dashboard": {
     "title": "Fylgstu með álagi tölvu og kvótum reikninga",

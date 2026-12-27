@@ -8,7 +8,7 @@
   "where": {
     "title": "Où les trouver",
     "items": [
-      "<strong>Projets</strong> dans la navigation principale liste les projets de votre équipe. Développez-en un pour accéder à sa <strong>Vue d’ensemble</strong>, à ses <strong>Tableaux</strong>, à ses <strong>Docs</strong>, à ses <strong>Tableaux de bord</strong> et à ses <strong>Réglages</strong>.",
+      "<strong>Projets</strong> dans la navigation principale liste les projets de votre équipe. Développez-en un pour accéder à sa <strong>Vue d’ensemble</strong>, ses <strong>Tableaux</strong>, ses <strong>Docs</strong>, ses <strong>Tableaux de bord</strong>, son <strong>Architecture</strong> et ses <strong>Réglages</strong>.",
       "<strong>Parcourir tous les projets</strong>, sous la liste, ouvre la page <strong>Tous les projets</strong>. Elle affiche les projets publics de votre équipe actuelle, y compris ceux que vous n’avez pas rejoints, ainsi que les projets dont vous faites partie. Les projets protégés dont vous ne faites pas partie ne sont pas listés, sauf si vous êtes propriétaire ou administrateur de l’organisation.",
       "<strong>Nouveau projet</strong>, sous la liste, et <strong>Créer</strong> → <strong>Projet</strong> en démarrent un nouveau.",
       "Sur un téléphone, utilisez le projet développé dans <strong>Projets</strong> pour choisir sa section ; voir <phone>Tableaux et projets sur un téléphone</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "La vue d’ensemble",
     "text": [
-      "<strong>Overview</strong> est la page d'accueil du projet. Ses tuiles ouvrent <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> et <strong>Settings</strong>."
+      "La <strong>Vue d’ensemble</strong> est la page d’accueil du projet. Ses vignettes ouvrent les <strong>Tableaux</strong>, les <strong>Docs</strong>, les <strong>Tableaux de bord</strong>, l’<strong>Architecture</strong>, les <strong>Canaux</strong>, les <strong>Personnes</strong> et les <strong>Réglages</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, conversations et tableaux de bord",
+    "title": "Docs, conversations, tableaux de bord et architecture",
     "items": [
       "Choisissez <strong>Docs</strong> sous le projet dans la barre latérale ou depuis son tuile <strong>Vue d'ensemble</strong> pour parcourir ses notes, feuilles de calcul, fichiers et dossiers. Voir <documents>Documents</documents> pour travailler avec eux.",
       "<strong>Canaux</strong> dans la vue d’ensemble ouvre la conversation la plus active du projet. Pour en ajouter une, rendez-vous dans <strong>Canaux</strong> de la navigation principale, ouvrez le menu sur la ligne du projet et choisissez <strong>Ajouter un canal au projet</strong>.",
-      "<strong>Tableaux de bord</strong> affiche des chiffres en direct provenant des services que le projet relie. Démarrez-en un à partir d’un <strong>Tableau de bord vierge</strong>, ou décrivez ce que vous voulez avec <strong>Demander à Dashboard Designer</strong> ; voir <dashboards>Tableaux de bord</dashboards>."
+      "<strong>Tableaux de bord</strong> affiche des chiffres en direct provenant des services que le projet relie. Démarrez-en un à partir d’un <strong>Tableau de bord vierge</strong>, ou décrivez ce que vous voulez avec <strong>Demander à Dashboard Designer</strong> ; voir <dashboards>Tableaux de bord</dashboards>.",
+      "<strong>Architecture</strong> : DeepTest examine le code du projet, et ce que vous choisissez de corriger devient des tickets ; voir <deepTest>Examiner un dépôt avec DeepTest</deepTest>."
     ]
   },
   "general": {

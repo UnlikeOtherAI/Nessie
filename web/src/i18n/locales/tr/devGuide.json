@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Bir deponun kodunun güvenlik zayıflıkları için incelenmesini istemek üzere <strong>Dev → DeepTest</strong> bölümünü açın. İlk incelemenizden önce kimliğinizi doğrulayın ve kuruluşunuz DeepTest sözleşmesini imzalar.",
-    "access": "<deepTest>Bir deponun güvenlik incelemesini yapma</deepTest> her adımı, bulguların nasıl okunacağını ve bunları kimlerin görebileceğini açıklar."
+    "preview": "Bir depodaki kodun güvenlik zayıflıkları için incelenmesini istemek üzere <strong>Dev → DeepTest</strong>’i açın. İlk güvenlik incelemenizden önce kimliğinizi doğrularsınız ve kuruluşunuz DeepTest sözleşmesini imzalar. Mimari inceleme bunlardan hiçbirini gerektirmez; her projede, <strong>Mimari</strong> altında çalışır.",
+    "access": "<deepTest>DeepTest ile bir depoyu inceleyin</deepTest> her adımı, bulguların nasıl okunacağını ve bunları kimlerin görebileceğini açıklar."
   },
   "dashboard": {
     "title": "Bir bilgisayarın yükünü ve hesap kotalarını izleyin",

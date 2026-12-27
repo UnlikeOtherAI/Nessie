@@ -424,9 +424,9 @@
       "summary": "Gestioneu sessions, claus d’accés i programes vinculats, reviseu el registre d’auditoria i controleu la compartició de documents per enllaç."
     },
     "deepTestGuide": {
-      "navLabel": "Revisions de seguretat DeepTest",
-      "title": "Feu una revisió de seguretat d’un repositori",
-      "summary": "Verifiqueu la vostra identitat, signeu l’acord, feu que DeepTest revisi un repositori i llegiu què troba."
+      "navLabel": "Revisions de codi amb DeepTest",
+      "title": "Revisa un repositori amb DeepTest",
+      "summary": "Feu que DeepTest revisi l’arquitectura o la seguretat d’un repositori, decidiu què cal arreglar i convertiu les troballes en tiquets."
     },
     "desktopAppGuide": {
       "navLabel": "App d’escriptori",

@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Para qué sirve DeepTest",
     "text": [
-      "DeepTest revisa el código de un repositorio en busca de debilidades de seguridad y muestra el código detrás de cada una. Conectas un repositorio, los modelos de IA de DeepTest lo leen, y un segundo revisor de IA, independiente, cuestiona los hallazgos graves antes de que los veas. DeepTest nunca cambia tu código."
+      "DeepTest revisa el código de un repositorio. Tú conectas el repositorio, los modelos de IA de DeepTest lo leen y un segundo revisor de IA, independiente, cuestiona los hallazgos graves antes de que confíes en ellos. DeepTest nunca cambia tu código.",
+      "Hay dos tipos de revisión. Una revisión de arquitectura encuentra lo que hace que el software sea difícil de cambiar o propenso a fallar, y se ejecuta en cualquier proyecto. Una revisión de seguridad encuentra debilidades que alguien podría usar contra ti, y solo se ejecuta en un proyecto de seguridad, al que pocas personas pueden acceder."
     ]
   },
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
-      "Elige <strong>Dev</strong> y luego <strong>DeepTest</strong>.",
+      "Para una revisión de arquitectura, abre un proyecto en <strong>Proyectos</strong> y elige <strong>Arquitectura</strong>.",
+      "Para una revisión de seguridad, elige <strong>Dev</strong> y luego <strong>DeepTest</strong>.",
       "Los proyectos de seguridad también aparecen en el menú <strong>Proyectos</strong>, marcados con un triángulo de advertencia. Un candado indica que tu identidad aún no se ha verificado.",
-      "En iPhone y Android, DeepTest está en <strong>Más</strong> y luego <strong>Dev</strong>."
+      "En iPhone y Android, DeepTest está en <strong>Más</strong> y luego en <strong>Dev</strong>. <strong>Arquitectura</strong> es una de las pestañas de arriba de un proyecto."
     ]
   },
+  "architecture": {
+    "title": "Revisar la arquitectura de un proyecto",
+    "text": [
+      "Cualquiera que pueda cambiar un proyecto puede iniciar una revisión. No necesita comprobación de identidad ni acuerdo, y todas las personas que pueden abrir el proyecto ven lo que encuentra."
+    ],
+    "steps": [
+      "Abre el proyecto, elige <strong>Arquitectura</strong> y luego <strong>Iniciar una revisión</strong>.",
+      "La primera vez, indica dónde está el código: <strong>GitHub</strong>, <strong>GitLab</strong> u <strong>Otro servidor Git</strong>, la <strong>Dirección del repositorio</strong> y la <strong>Rama</strong>. Un repositorio privado también necesita un <strong>Token de acceso de solo lectura</strong>.",
+      "Marca la casilla que afirma que tu organización es dueña del código o tiene el permiso por escrito de su propietario para revisarlo.",
+      "Elige <strong>Iniciar una revisión</strong>. Los hallazgos aparecen en la página a medida que DeepTest los confirma."
+    ],
+    "after": [
+      "Una revisión de arquitectura también puede encontrar debilidades de seguridad. Si solo unas pocas personas deben verlas, revisa la arquitectura en un proyecto de seguridad: elige <strong>Arquitectura</strong> entre sus líneas de revisión."
+    ],
+    "figure": {
+      "alt": "La página Arquitectura de un proyecto: 38 hallazgos, la lista Por decidir con búsqueda y gravedad, y los primeros hallazgos con su gravedad, archivo y confianza.",
+      "caption": "Los hallazgos de una revisión de arquitectura, a la espera de una decisión."
+    }
+  },
   "before": {
-    "title": "Antes de empezar",
+    "title": "Antes de tu primera revisión de seguridad",
     "text": [
       "Una lista de los puntos débiles de tu software es peligrosa en malas manos. Por eso DeepTest comprueba quién lo usa, y tu organización acepta en qué software puede usarse. Debes tener sesión iniciada con UnlikeOtherAI Authenticator, y DeepTest tiene que estar configurado en tu servidor de Nessie.",
       "Hasta que tengas acceso, la página ofrece <strong>Abrir el informe de ejemplo</strong>: una revisión terminada de un servicio de pagos inventado, con siete hallazgos, para que veas cómo es una revisión."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Seguir una revisión",
     "steps": [
-      "Abre el proyecto. El estado de arriba indica en qué punto está la revisión.",
+      "Abre el proyecto y elige <strong>Arquitectura</strong> o, en un proyecto de seguridad, <strong>Seguridad</strong>. El estado de arriba indica en qué punto está la revisión.",
       "Mientras una revisión se ejecuta, mira <strong>Comprobaciones realizadas</strong> para ver cuánto ha avanzado. Los hallazgos aparecen debajo a medida que DeepTest los confirma.",
       "Sal de la página si quieres. La revisión sigue en marcha, y la de un repositorio grande puede tardar horas.",
-      "Cuando una revisión termine, elige <strong>Revisar de nuevo</strong> para ejecutar otra. Elige <strong>Revisiones</strong> para ver cada revisión del repositorio, cuándo empezó, su resultado y cuántos hallazgos tuvo."
+      "<strong>Pausar</strong> detiene una revisión hasta que alguien elige <strong>Reanudar</strong>. <strong>Detener</strong> la termina para siempre: lo que haya encontrado hasta ahora se conserva, y seguir implica una nueva revisión.",
+      "Cuando una revisión termina, elige <strong>Revisar de nuevo</strong> para ejecutar otra. Para comprobar solo lo que cambió, elige <strong>Revisión parcial</strong> en <strong>Alcance de revisión</strong> e introduce el commit o la rama con la que comparar.",
+      "Elige <strong>Revisiones</strong> para ver todas las revisiones: cuándo empezaron, su resultado y cuántos hallazgos tuvieron. Elige una para leer sus hallazgos."
     ],
     "after": [
       "La página de inicio de DeepTest tiene una pestaña <strong>Proyectos</strong> que enumera cada proyecto de seguridad con su última revisión, cuánto del repositorio se comprobó y los hallazgos abiertos."
     ]
   },
   "tracks": {
-    "title": "Elige qué se revisa",
+    "title": "Elige qué examina la revisión de un proyecto de seguridad",
     "text": [
-      "Una revisión ejecuta hasta tres pistas a la vez. Elígelas al crear un proyecto o al iniciar una revisión."
+      "La revisión de un proyecto de seguridad ejecuta hasta tres líneas en paralelo. Elige cualquiera de ellas al crear el proyecto o al iniciar una revisión."
     ],
     "steps": [
       "Elige <strong>Iniciar una revisión</strong> o <strong>Revisar de nuevo</strong>, marca las pistas en <strong>Pistas de revisión</strong> e inicia la revisión.",
-      "Para revisar solo lo que cambió, elige <strong>Revisión parcial</strong> e indica el commit o la rama con que comparar.",
-      "Cada pista tiene su propia tarjeta con su progreso y sus hallazgos. <strong>Pausar</strong>, <strong>Reanudar</strong>, <strong>Reintentar</strong> y <strong>Cancelar</strong> afectan solo a esa pista."
+      "Cada línea tiene su propia tarjeta con su progreso y sus hallazgos. <strong>Pausar</strong>, <strong>Reanudar</strong>, <strong>Reintentar</strong> y <strong>Detener</strong> actúan solo sobre esa línea."
     ],
     "terms": [
       {
@@ -76,22 +98,38 @@
       },
       {
         "term": "Arquitectura",
-        "meaning": "Lee cómo encajan las partes del sistema y qué depende de qué."
+        "meaning": "Lee cómo encajan las partes del sistema y qué depende de qué. Es la misma revisión que puede tener un proyecto normal."
       },
       {
         "term": "Decepticon",
         "meaning": "Ataca un sistema en marcha para ver qué cede. Solo funciona donde DeepTest se configuró para ello y solo contra objetivos que cubren sus reglas aprobadas. Si no, la pista falla y dice por qué."
       }
+    ]
+  },
+  "inference": {
+    "title": "Dónde se ejecuta la IA",
+    "text": [
+      "Al iniciar una revisión, <strong>Dónde se ejecuta la IA</strong> indica qué pasa con tu código."
     ],
-    "after": [
-      "Mientras la página diga <strong>En vivo</strong>, el progreso y los hallazgos nuevos aparecen al momento. Por ahora, las pistas, el progreso en vivo y los informes solo están en la aplicación web."
+    "terms": [
+      {
+        "term": "Inferencia externa",
+        "meaning": "Tu código se envía a proveedores de IA ajenos a Nessie."
+      },
+      {
+        "term": "Inferencia de Nessie",
+        "meaning": "Tu código se queda en las propias máquinas de Nessie. Todavía no está disponible, así que no se puede elegir."
+      }
     ]
   },
   "findings": {
     "title": "Leer los hallazgos",
+    "text": [
+      "Las gravedades de abajo son las de una revisión de seguridad. En una revisión de arquitectura indican hasta dónde llega un problema: Crítica afecta a todo el sistema, Alta a gran parte de él, Media une varias partes y Baja hace que una parte sea más difícil de cambiar."
+    ],
     "steps": [
-      "Abre el proyecto y elige <strong>Hallazgos</strong>. Cada fila tiene una gravedad, el hallazgo, la confianza de DeepTest y su ticket.",
-      "Elige un hallazgo. La página empieza con lo que está mal y luego <strong>Dónde</strong>, <strong>Corregir antes del</strong>, <strong>Encontrado</strong> y <strong>Regla incumplida</strong>.",
+      "Abre la revisión y elige <strong>Hallazgos</strong>. Cada fila tiene una gravedad, el hallazgo, dónde está y cuánta confianza tiene DeepTest.",
+      "Elige un hallazgo. La página empieza con lo que está mal, y después <strong>Dónde</strong>, <strong>Encontrado</strong> y <strong>Regla incumplida</strong>. Un hallazgo de seguridad también tiene una fecha límite para corregirlo.",
       "Lee <strong>Lo que encontró DeepTest</strong> y <strong>Evidencia</strong>, el código en el que se apoya el hallazgo. Indica si el código coincide con el commit revisado o si no se pudo comparar con él.",
       "Lee <strong>Por qué importa</strong> y <strong>Cómo corregirlo</strong>.",
       "Revisa la <strong>Segunda opinión</strong>. Los hallazgos por debajo de Alta no se envían a un segundo revisor."
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Convertir un hallazgo en un ticket",
+    "title": "Decide qué hallazgos se convierten en tickets",
     "text": [
-      "Un hallazgo no se convierte en ticket hasta que alguien lo pide."
+      "Nada llega a un tablero hasta que tú lo indiques. Cada hallazgo empieza en <strong>Por decidir</strong>. Las otras listas son <strong>Con ticket</strong>, <strong>Ignorados</strong> y <strong>Todas</strong>. Puedes decidir mientras la revisión sigue en marcha."
     ],
     "steps": [
-      "Abre el hallazgo.",
-      "Elige <strong>Ticket</strong> en la cabecera. Nessie crea un ticket en el tablero del proyecto de seguridad y abre el tablero en ese ticket.",
-      "Más tarde, elige <strong>Abrir ticket</strong> en el mismo hallazgo para volver a él."
+      "Para reducir una lista larga, búscala o elige una gravedad. Para tratarla por grupos, elige <strong>Agrupados por gravedad</strong>, <strong>Agrupados por regla</strong> o <strong>Agrupados por carpeta</strong>.",
+      "Marca los hallazgos, o grupos enteros, que pertenezcan juntos. En el teléfono, elige primero <strong>Seleccionar</strong>.",
+      "Elige <strong>Ignorar</strong> para dejarlos a un lado. Las revisiones posteriores del mismo código no volverán a preguntar por ellos.",
+      "Elige <strong>Crear tickets</strong> para llevarlos al tablero. Si no hay nada marcado, el botón crea un ticket por cada hallazgo de la lista.",
+      "En <strong>Épicas</strong>, elige cómo ordenar los tickets: una épica por cada gravedad, regla o carpeta, una para toda la revisión, o ninguna.",
+      "Elige el <strong>Tablero</strong> y crea los tickets. Cada ticket contiene las pruebas y cómo corregir el problema.",
+      "Elige <strong>Abrir el tablero</strong> para verlos."
     ],
     "after": [
-      "La columna de tickets muestra <strong>Aún sin ticket</strong> hasta entonces, y después <strong>Por hacer</strong>, <strong>En curso</strong> o <strong>Corregido, sin volver a comprobar</strong>."
-    ]
+      "Para decidir sobre un hallazgo, ábrelo y elige <strong>Crear ticket</strong> o <strong>Ignorar</strong>. Cuando tiene un ticket, el botón abre ese ticket.",
+      "Para recuperar un hallazgo ignorado, márcalo en <strong>Ignorados</strong> y elige <strong>Dejar de ignorar</strong>.",
+      "Un hallazgo conserva un solo ticket. Cuando una revisión posterior encuentra lo mismo, muestra ese ticket y no crea otro. La lista muestra en qué punto está el trabajo: <strong>Por hacer</strong>, <strong>En curso</strong> o <strong>Corregido, sin volver a comprobar</strong>."
+    ],
+    "figure": {
+      "alt": "La ventana Crear 35 tickets: siete hallazgos Altos, 21 Medios y siete Bajos, ordenados en una épica por cada gravedad, y el tablero al que van.",
+      "caption": "Antes de que algo llegue al tablero, ves cuántos tickets crea y en qué épicas quedan."
+    }
   },
   "coverage": {
     "title": "Ver qué se revisó",
     "steps": [
-      "Abre el proyecto y elige <strong>Qué se revisó</strong>.",
+      "Abre la revisión y elige <strong>Qué se revisó</strong>.",
       "Lee <strong>Archivos</strong>. <strong>Revisados</strong> son los archivos de código a los que se aplicó cada regla, <strong>Leídos como contexto</strong> incluye la configuración, la documentación y las pruebas, y <strong>Excluido</strong> incluye las dependencias, el código generado, las imágenes y otros archivos sin nada que revisar.",
-      "Lee <strong>Reglas</strong>. Para cada regla muestra los lugares revisados, aprobados, fallidos y sin decidir.",
+      "Lee <strong>Reglas</strong>. Para cada regla muestra los lugares revisados, aprobados, fallidos y dudosos.",
       "Lee <strong>Lo que esta revisión no puede decirte</strong> antes de dar por buena una revisión sin hallazgos."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Obtén un informe",
     "steps": [
       "Abre el proyecto y elige <strong>Informes</strong>. DeepTest crea un informe HTML y otro JSON cada vez que termina una pista.",
-      "Para crear otro, elige una pista y un formato (HTML, JSON, Markdown o PDF) y luego <strong>Generar informe</strong>.",
-      "Cuando diga <strong>Listo</strong>, elige <strong>Ver</strong> para leerlo o <strong>Descargar</strong> para guardarlo. Un PDF solo se puede descargar."
+      "Elige un formato (PDF, HTML, Markdown o JSON) y luego <strong>Generar informe</strong>. En un proyecto de seguridad con varias líneas, elige también la línea.",
+      "Cuando el informe esté listo, elige <strong>Descargar</strong> para guardarlo. Un informe HTML, Markdown o JSON también se puede leer en Nessie con <strong>Vista</strong>."
     ],
     "after": [
       "Un informe recoge los mismos puntos débiles que los hallazgos, así que compártelo con el mismo cuidado."
     ]
   },
   "people": {
-    "title": "Elegir quién puede abrir un proyecto",
+    "title": "Elige quién puede abrir un proyecto de seguridad",
     "steps": [
       "Abre el proyecto y pulsa el botón <strong>Miembros</strong>, que muestra cuántos hay.",
       "Para añadir a alguien, búscalo en <strong>Personas que pueden abrirlo</strong> y elige <strong>Añadir al proyecto</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Detenida",
-        "meaning": "La revisión se detuvo."
+        "meaning": "Alguien detuvo la revisión. Sus hallazgos se conservan."
       },
       {
         "term": "Fallida",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Conviene saber",
     "items": [
-      "DeepTest solo lee el repositorio. Nunca sube cambios, abre solicitudes de cambio ni modifica ajustes. El código que lee se envía a los proveedores de IA citados en el acuerdo, y no envía nada a tus servidores a menos que tu organización firme una autorización de pruebas aparte.",
+      "DeepTest solo lee el repositorio. Nunca hace push, no abre pull requests ni cambia ajustes. No envía nada a vuestros servidores a menos que vuestra organización firme una autorización de pruebas aparte.",
       "Nessie guarda el token de acceso cifrado y solo lo usa para obtener el código de las revisiones.",
       "Solo los miembros de un proyecto de seguridad ven sus hallazgos, y cada uno debe estar verificado. Los administradores del equipo y de la organización que no estén en el proyecto no pueden verlos. Los hallazgos nunca aparecen en la búsqueda, en <strong>Canales</strong> ni en otros proyectos.",
+      "Todas las personas que pueden abrir un proyecto normal ven su revisión de arquitectura. Iniciar una, decidir sobre hallazgos y cambiar el repositorio requieren permiso para modificar el proyecto.",
       "Stripe guarda las fotos de la comprobación de identidad. A Nessie solo le llega el resultado: tu nombre verificado y la fecha.",
-      "Los proyectos de seguridad pertenecen al equipo seleccionado. Tu identidad verificada y el acuerdo firmado se aplican a toda la organización."
+      "Los proyectos de seguridad pertenecen al equipo seleccionado. Tu identidad verificada y el acuerdo firmado se aplican a toda la organización.",
+      "Un programa conectado a Nessie puede hacer el mismo trabajo: la sección MCP <strong>code-reviews</strong> inicia revisiones, lee y agrupa hallazgos, los ignora y crea los tickets."
     ]
   }
 }

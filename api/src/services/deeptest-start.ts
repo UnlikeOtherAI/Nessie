@@ -87,8 +87,9 @@ export const startProjectReview = async (
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
   const project = await requireReviewProject(deps, ctx, projectId, 'change')
-  const tracks = options.tracks
-    ?? (project.isSecurityProject ? normalizeTracks(project.deepTestRepository?.defaultTracks) : [...ORDINARY_PROJECT_TRACKS])
+  const tracks = options.tracks ?? (project.isSecurityProject
+    ? normalizeTracks(project.deepTestRepository?.defaultTracks)
+    : [...ORDINARY_PROJECT_TRACKS])
   if (!project.isSecurityProject && tracks.some((track) => !ORDINARY_PROJECT_TRACKS.includes(track))) {
     throw new DeepTestServiceError(
       403, 'SECURITY_PROJECT_REQUIRED', 'Security reviews run only in a security project. This project can have its architecture reviewed.')

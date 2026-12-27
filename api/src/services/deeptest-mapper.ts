@@ -355,7 +355,10 @@ export const mapFindingSummary = (
   ...(track || finding.track ? { track: (track ?? finding.track) as DeepTestReviewTrack } : {}),
   ...(finding.job_id !== undefined ? { jobId: finding.job_id } : {}),
   rule: finding.requirement_key
-    ? { key: finding.requirement_key, title: finding.requirement?.title || rules?.get(finding.requirement_key) || finding.requirement_key }
+    ? {
+        key: finding.requirement_key,
+        title: finding.requirement?.title || rules?.get(finding.requirement_key) || finding.requirement_key,
+      }
     : null,
   area: findingArea(finding),
   ...standing,

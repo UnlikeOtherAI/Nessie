@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Per a què serveix DeepTest",
     "text": [
-      "DeepTest revisa el codi d’un repositori per detectar debilitats de seguretat i mostra el codi que hi ha darrere de cadascuna. Connectes un repositori, els models d’IA de DeepTest el llegeixen, i un segon revisor d’IA independent qüestiona les troballes greus abans que les vegis. DeepTest mai no canvia el teu codi."
+      "DeepTest revisa el codi d’un repositori. Connecteu el repositori, els models d’IA de DeepTest el llegeixen, i un segon revisor d’IA independent qüestiona les troballes greus abans que hi confieu. DeepTest mai no canvia el vostre codi.",
+      "Hi ha dos tipus de revisió. Una revisió d’arquitectura troba què fa que el programari sigui difícil de canviar o probable que es trenqui, i s’executa en qualsevol projecte. Una revisió de seguretat troba debilitats que algú podria usar contra vosaltres, i només s’executa en un projecte de seguretat, que poca gent pot obrir."
     ]
   },
   "where": {
     "title": "On trobar-ho",
     "items": [
-      "Tria <strong>Dev</strong>, i després <strong>DeepTest</strong>.",
+      "Per a una revisió d’arquitectura, obriu un projecte a <strong>Projectes</strong> i trieu <strong>Arquitectura</strong>.",
+      "Per a una revisió de seguretat, trieu <strong>Dev</strong> i després <strong>DeepTest</strong>.",
       "Els projectes de seguretat també apareixen al menú <strong>Projectes</strong>, marcats amb un triangle d’advertiment. Un cadenat indica que la teva identitat encara no s’ha verificat.",
-      "Al iPhone i Android, DeepTest és sota <strong>Més</strong>, i després <strong>Dev</strong>."
+      "A l’iPhone i a Android, DeepTest és sota <strong>Més</strong> i després <strong>Dev</strong>. <strong>Arquitectura</strong> és una de les pestanyes de la part superior d’un projecte."
     ]
   },
+  "architecture": {
+    "title": "Reviseu l’arquitectura d’un projecte",
+    "text": [
+      "Qualsevol persona que pugui canviar un projecte en pot iniciar una. No necessita comprovació d’identitat ni acord, i tothom que pot obrir el projecte veu el que troba."
+    ],
+    "steps": [
+      "Obriu el projecte, trieu <strong>Arquitectura</strong> i després <strong>Inicia una revisió</strong>.",
+      "La primera vegada, indiqueu on és el codi: <strong>GitHub</strong>, <strong>GitLab</strong> o <strong>Un altre servidor Git</strong>, l’<strong>Adreça del repositori</strong> i la <strong>Branca</strong>. Un repositori privat també necessita un <strong>Token d’accés de només lectura</strong>.",
+      "Marqueu la declaració que la vostra organització és propietària del codi o té el permís per escrit del propietari per revisar-lo.",
+      "Trieu <strong>Inicia una revisió</strong>. Les troballes apareixen a la pàgina a mesura que DeepTest les confirma."
+    ],
+    "after": [
+      "Una revisió d’arquitectura també pot trobar debilitats de seguretat. Si només n’hi han de veure pocs, reviseu l’arquitectura en un projecte de seguretat: trieu <strong>Arquitectura</strong> entre les seves pistes de revisió."
+    ],
+    "figure": {
+      "alt": "La pàgina Arquitectura d’un projecte: 38 troballes, la llista Per decidir amb cerca i gravetat, i les primeres troballes amb la seva gravetat, fitxer i confiança.",
+      "caption": "Les troballes d’una revisió d’arquitectura, a l’espera d’una decisió."
+    }
+  },
   "before": {
-    "title": "Abans de començar",
+    "title": "Abans de la primera revisió de seguretat",
     "text": [
       "Una llista dels punts febles del teu programari és perillosa en mans equivocades. Per això DeepTest comprova qui el fa servir, i la teva organització acorda sobre què es pot fer servir. Has d’haver iniciat la sessió amb UnlikeOtherAI Authenticator, i DeepTest s’ha de configurar al teu servidor de Nessie.",
       "Fins que tinguis accés, la pàgina ofereix <strong>Obre l’exemple d’informe</strong>: una revisió acabada d’un servei de pagaments inventat amb set troballes, perquè vegis com és una revisió."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Segueix una revisió",
     "steps": [
-      "Obre el projecte. L’estat de dalt indica on és la revisió.",
+      "Obriu el projecte i trieu <strong>Arquitectura</strong> o, en un projecte de seguretat, <strong>Seguretat</strong>. L’estat de la part superior indica on és la revisió.",
       "Mentre una revisió s’executa, mira <strong>Comprovacions fetes</strong> per veure com avança. Les troballes apareixen a sota a mesura que DeepTest les confirma.",
       "Pots sortir de la pàgina si vols. La revisió continua en marxa, i la d’un repositori gran pot trigar hores.",
-      "Quan una revisió ha acabat, tria <strong>Torna a revisar</strong> per executar-ne una altra. Tria <strong>Ressenyes</strong> per veure totes les revisions del repositori, quan van començar, el resultat i quantes troballes tenien."
+      "<strong>Pausa</strong> manté una revisió fins que algú tria <strong>Reprèn</strong>. <strong>Atura</strong> la finalitza per sempre: el que ha trobat fins ara es queda, i continuar vol dir una revisió nova.",
+      "Quan una revisió ha acabat, trieu <strong>Torna a revisar</strong> per executar-ne una altra. Per comprovar només el que ha canviat, trieu <strong>Revisió parcial</strong> sota <strong>Abast de la revisió</strong> i introduïu el commit o la branca amb què comparar.",
+      "Trieu <strong>Ressenyes</strong> per veure totes les revisions, quan han començat, el seu resultat i quantes troballes han tingut. Trieu-ne una per llegir-ne les troballes."
     ],
     "after": [
       "La pàgina d’inici de DeepTest té una pestanya <strong>Projectes</strong> que enumera cada projecte de seguretat amb la seva revisió més recent, quant del repositori s’ha revisat i les troballes obertes."
     ]
   },
   "tracks": {
-    "title": "Tria què es revisa",
+    "title": "Trieu què mira la revisió d’un projecte de seguretat",
     "text": [
-      "Una revisió executa fins a tres pistes alhora. Tria-les en crear un projecte o en iniciar una revisió."
+      "Una revisió d’un projecte de seguretat executa fins a tres pistes en paral·lel. Trieu-ne qualsevol quan creeu el projecte o inicieu una revisió."
     ],
     "steps": [
       "Tria <strong>Inicia una revisió</strong> o <strong>Torna a revisar</strong>, marca les pistes a <strong>Pistes de revisió</strong> i inicia la revisió.",
-      "Per revisar només el que ha canviat, tria <strong>Revisió parcial</strong> i indica el commit o la branca amb què comparar.",
-      "Cada pista té la seva pròpia targeta amb el progrés i les troballes. <strong>Posa en pausa</strong>, <strong>Reprèn</strong>, <strong>Torna-ho a provar</strong> i <strong>Cancel·la</strong> només afecten aquella pista."
+      "Cada pista té la seva targeta amb el progrés i les troballes. <strong>Pausa</strong>, <strong>Reprèn</strong>, <strong>Torna-ho a provar</strong> i <strong>Atura</strong> actuen només sobre aquella pista."
     ],
     "terms": [
       {
@@ -76,22 +98,38 @@
       },
       {
         "term": "Arquitectura",
-        "meaning": "Llegeix com encaixen les parts del sistema i què depèn de què."
+        "meaning": "Llegeix com encaixen les parts del sistema i què depèn de què. És la mateixa revisió que pot tenir un projecte ordinari."
       },
       {
         "term": "Decepticon",
         "meaning": "Ataca un sistema en marxa per veure què cedeix. Només funciona on el DeepTest s’ha configurat per fer-ho i només contra objectius que cobreixen les seves regles aprovades. Si no, la pista falla i diu per què."
       }
+    ]
+  },
+  "inference": {
+    "title": "On s’executa la IA",
+    "text": [
+      "Quan inicieu una revisió, <strong>On s’executa la IA</strong> indica què passa amb el vostre codi."
     ],
-    "after": [
-      "Mentre la pàgina digui <strong>En directe</strong>, el progrés i les troballes noves apareixen a l’instant. De moment, les pistes, el progrés en directe i els informes només són a l’aplicació web."
+    "terms": [
+      {
+        "term": "Inferència externa",
+        "meaning": "El vostre codi s’envia a proveïdors d’IA fora de Nessie."
+      },
+      {
+        "term": "Inferència de Nessie",
+        "meaning": "El vostre codi es queda a les màquines pròpies de Nessie. Encara no està disponible, de manera que no es pot triar."
+      }
     ]
   },
   "findings": {
     "title": "Llegeix les troballes",
+    "text": [
+      "Les gravetats de sota són les d’una revisió de seguretat. En una revisió d’arquitectura indiquen quant abasta un problema: Crítica afecta tot el sistema, Alta gran part d’ell, Mitjana connecta diverses parts i Baixa fa una part més difícil de canviar."
+    ],
     "steps": [
-      "Obre el projecte i tria <strong>Troballes</strong>. Cada fila té una gravetat, la troballa, el grau de confiança de DeepTest i el seu tiquet.",
-      "Tria una troballa. La pàgina comença amb el que és incorrecte, després <strong>On</strong>, <strong>Corregir abans de</strong>, <strong>Trobada</strong> i <strong>Regla incomplerta</strong>.",
+      "Obriu la revisió i trieu <strong>Troballes</strong>. Cada fila té una gravetat, la troballa, on és i quina confiança té DeepTest.",
+      "Trieu una troballa. La pàgina comença amb el que no va bé, després <strong>On</strong>, <strong>Trobat</strong> i <strong>Regla incomplerta</strong>. Una troballa de seguretat també té una data límit per arreglar-la.",
       "Llegeix <strong>Què ha trobat DeepTest</strong> i <strong>Evidència</strong>, el codi en què es basa la troballa. Indica si el codi coincideix amb el commit revisat o si no s’ha pogut comparar amb ell.",
       "Llegeix <strong>Per què importa</strong> i <strong>Com corregir-ho</strong>.",
       "Revisa la <strong>Segona opinió</strong>. Les troballes per sota d’Alt no s’envien a un segon revisor."
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Converteix una troballa en un tiquet",
+    "title": "Decidiu quines troballes esdevenen tiquets",
     "text": [
-      "Una troballa no es converteix en tiquet fins que algú no ho demana."
+      "Res no arriba a un tauler fins que ho digueu. Cada troballa comença a <strong>Per decidir</strong>. Les altres llistes són <strong>Amb tiquet</strong>, <strong>Ignorades</strong> i <strong>Totes</strong>. Podeu decidir mentre la revisió encara s’executa."
     ],
     "steps": [
-      "Obre la troballa.",
-      "Tria <strong>Tiquet</strong> a la capçalera. Nessie crea un tiquet al tauler del projecte de seguretat i obre el tauler en aquell tiquet.",
-      "Més tard, tria <strong>Obre el tiquet</strong> a la mateixa troballa per tornar-hi."
+      "Per reduir una llista llarga, cerqueu-hi o trieu una gravetat. Per treballar-la un grup cada vegada, trieu <strong>Agrupades per gravetat</strong>, <strong>Agrupades per regla</strong> o <strong>Agrupades per carpeta</strong>.",
+      "Marqueu les troballes, o grups sencers, que pertanyen junts. En un telèfon, trieu primer <strong>Selecciona</strong>.",
+      "Trieu <strong>Ignora</strong> per apartar-les. Les revisions posteriors del mateix codi no us en preguntaran de nou.",
+      "Trieu <strong>Crea tiquets</strong> per posar-los al tauler. Si no n’heu marcat cap, el botó crea un tiquet per a cada troballa de la llista.",
+      "Sota <strong>Èpiques</strong>, trieu com ordenar els tiquets: una èpica per a cada gravetat, cada regla o cada carpeta, una per a tota la revisió, o cap.",
+      "Trieu el <strong>Tauler</strong> i creeu els tiquets. Cada tiquet conté l’evidència i com arreglar-ho.",
+      "Trieu <strong>Obre el tauler</strong> per veure’ls."
     ],
     "after": [
-      "La columna de tiquets mostra <strong>Encara no hi ha tiquet</strong> fins aleshores, i després <strong>Per fer</strong>, <strong>En curs</strong> o <strong>Corregit, pendent de revisar</strong>."
-    ]
+      "Per decidir sobre una troballa, obriu-la i trieu <strong>Crea tiquet</strong> o <strong>Ignora</strong>. Quan ja té un tiquet, el botó obre aquest tiquet.",
+      "Per recuperar una troballa ignorada, marqueu-la sota <strong>Ignorades</strong> i trieu <strong>Deixa d’ignorar</strong>.",
+      "Una troballa conserva un tiquet. Quan una revisió posterior torna a trobar el mateix, mostra aquell tiquet i no n’hi crea un altre. La llista mostra com va el treball: <strong>Per fer</strong>, <strong>En curs</strong> o <strong>Arreglada, sense revisar</strong>."
+    ],
+    "figure": {
+      "alt": "La finestra Crea 35 tiquets: set troballes Altes, 21 Mitjanes i set Baixes, ordenades en una èpica per a cada gravetat, i el tauler on van.",
+      "caption": "Abans que res arribi al tauler, veieu quants tiquets crea i en quines èpiques entren."
+    }
   },
   "coverage": {
     "title": "Mira què s’ha revisat",
     "steps": [
-      "Obre el projecte i tria <strong>Què s’ha revisat</strong>.",
+      "Obriu la revisió i trieu <strong>Què s’ha revisat</strong>.",
       "Llegeix <strong>Fitxers</strong>. Els fitxers <strong>Revisats</strong> són fitxers de codi font als quals s’ha aplicat cada regla, <strong>Llegit com a context</strong> inclou la configuració, la documentació i les proves, i <strong>Fora de la llista</strong> inclou les dependències, el codi generat, les imatges i altres fitxers sense res a revisar.",
-      "Llegeix <strong>Regles</strong>. Per a cada regla mostra els llocs revisats, superats, fallits i encara sense decidir.",
+      "Llegiu <strong>Regles</strong>. Per a cada regla mostra els llocs revisats, superats, fallits i poc clars.",
       "Llegeix <strong>Què no pot dir-te aquesta revisió</strong> abans de considerar un resultat net com a prova."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Obtén un informe",
     "steps": [
       "Obre el projecte i tria <strong>Informes</strong>. El DeepTest crea un informe HTML i un de JSON cada vegada que acaba una pista.",
-      "Per crear-ne un altre, tria una pista i un format (HTML, JSON, Markdown o PDF) i després <strong>Genera un informe</strong>.",
-      "Quan digui <strong>A punt</strong>, tria <strong>Mostra</strong> per llegir-lo o <strong>Baixa</strong> per desar-lo. Un PDF només es pot baixar."
+      "Trieu un format (PDF, HTML, Markdown o JSON) i després <strong>Genera un informe</strong>. En un projecte de seguretat amb diverses pistes, trieu també la pista.",
+      "Quan l’informe estigui a punt, trieu <strong>Descarrega</strong> per desar-lo. Un informe HTML, Markdown o JSON també es pot llegir a Nessie amb <strong>Vista</strong>."
     ],
     "after": [
       "Un informe recull els mateixos punts febles que les troballes, així que comparteix-lo amb la mateixa cura."
     ]
   },
   "people": {
-    "title": "Tria qui pot obrir un projecte",
+    "title": "Trieu qui pot obrir un projecte de seguretat",
     "steps": [
       "Obre el projecte i prem el botó <strong>Membres</strong>, que mostra quants n’hi ha.",
       "Per afegir algú, busca’l sota <strong>Persones que el poden obrir</strong> i tria <strong>Afegeix al projecte</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Aturada",
-        "meaning": "La revisió s’ha aturat."
+        "meaning": "Algú ha aturat la revisió. Les seves troballes es mantenen."
       },
       {
         "term": "Ha fallat",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Per saber-ho",
     "items": [
-      "DeepTest només llegeix el repositori. Mai no envia canvis, no obre sol·licituds de canvi ni modifica la configuració. El codi que llegeix s’envia als proveïdors d’IA que indica l’acord, i no envia res als vostres servidors tret que la vostra organització signi una autorització de proves per separat.",
+      "DeepTest només llegeix el repositori. Mai no envia canvis, no obre sol·licituds de canvi ni modifica la configuració. No envia res als vostres servidors tret que la vostra organització signi una autorització de prova separada.",
       "Nessie guarda el testimoni d’accés xifrat i l’utilitza només per obtenir el codi per a les revisions.",
       "Només els membres d’un projecte de seguretat veuen les seves troballes, i cadascun ha de ser verificat. Els administradors de l’equip i de l’organització que no són al projecte no les poden veure. Les troballes mai no apareixen a la cerca, a <strong>Canals</strong> ni en altres projectes.",
+      "Tothom que pot obrir un projecte ordinari veu la seva revisió d’arquitectura. Iniciar-ne una, decidir sobre les troballes i canviar el repositori requereixen permís per canviar el projecte.",
       "Stripe guarda les fotos de la comprovació d’identitat. A Nessie només se li comunica el resultat: el teu nom verificat i la data.",
-      "Els projectes de seguretat pertanyen a l’equip seleccionat. La teva identitat verificada i l’acord signat s’apliquen a tota l’organització."
+      "Els projectes de seguretat pertanyen a l’equip seleccionat. La teva identitat verificada i l’acord signat s’apliquen a tota l’organització.",
+      "Un programa connectat a Nessie pot fer la mateixa feina: la secció MCP <strong>code-reviews</strong> inicia revisions, llegeix i agrupa troballes, les ignora i crea els tiquets."
     ]
   }
 }

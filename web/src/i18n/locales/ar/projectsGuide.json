@@ -8,7 +8,7 @@
   "where": {
     "title": "أين تجدها",
     "items": [
-      "<strong>المشاريع</strong> في القائمة الرئيسية تعرض المشاريع في فريقك. وسّع أحدها لتصل إلى <strong>النظرة العامة</strong> و<strong>اللوحات</strong> و<strong>المستندات</strong> و<strong>لوحات المؤشرات</strong> و<strong>الإعدادات</strong>.",
+      "<strong>المشاريع</strong> في القائمة الرئيسية تعرض المشاريع في فريقك. وسّع أحدها للوصول إلى <strong>نظرة عامة</strong> و<strong>اللوحات</strong> و<strong>المستندات</strong> و<strong>لوحات المؤشرات</strong> و<strong>البنية</strong> و<strong>الإعدادات</strong>.",
       "<strong>Browse all projects</strong>، أسفل القائمة، يفتح صفحة <strong>كل المشاريع</strong>. تعرض المشاريع العامة لفريقك الحالي، بما فيها التي لم تنضم إليها، والمشاريع التي أنت فيها. لا تُعرض المشاريع المحمية التي لست فيها، إلا إذا كنت مالك المنظمة أو مشرفا فيها.",
       "<strong>مشروع جديد</strong>، تحت القائمة، و<strong>إنشاء جديد</strong> ← <strong>مشروع</strong> يبدآن مشروعاً جديداً.",
       "على الهاتف، استخدم المشروع الموسّع في <strong>المشاريع</strong> لاختيار قسمه؛ راجع <phone>اللوحات والمشاريع على الهاتف</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "النظرة العامة",
     "text": [
-      "<strong>Overview</strong> هو الصفحة الأمامية للمشروع. بلاطاته تفتح <strong>Boards</strong>، <strong>Docs</strong>، <strong>Dashboards</strong>، <strong>Channels</strong>، <strong>People</strong> و <strong>Settings</strong>."
+      "<strong>نظرة عامة</strong> هي الصفحة الرئيسية للمشروع. تفتح بطاقاته <strong>اللوحات</strong> و<strong>المستندات</strong> و<strong>لوحات المؤشرات</strong> و<strong>البنية</strong> و<strong>القنوات</strong> و<strong>الأشخاص</strong> و<strong>الإعدادات</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "المستندات والمحادثات ولوحات المؤشرات",
+    "title": "المستندات والمحادثات ولوحات المؤشرات والبنية",
     "items": [
       "اختر <strong>Docs</strong> تحت المشروع في الشريط الجانبي أو من بطاقة <strong>Overview</strong> الخاصة به لتصفح ملاحظاته وأوراقه الحسابية وملفاته ومجلداته. انظر <documents>Documents</documents> للعمل معها.",
       "<strong>القنوات</strong> في النظرة العامة تفتح المحادثة الأكثر نشاطاً في المشروع. لإضافة قناة، انتقل إلى <strong>القنوات</strong> في القائمة الرئيسية، وافتح القائمة في صف المشروع واختر <strong>إضافة قناة إلى المشروع</strong>.",
-      "<strong>لوحات المؤشرات</strong> تعرض أرقاماً حية من الخدمات التي يتصل بها المشروع. ابدأ واحدة من <strong>لوحة فارغة</strong>، أو صف ما تريده باستخدام <strong>اسأل Dashboard Designer</strong>؛ راجع <dashboards>لوحات المؤشرات</dashboards>."
+      "<strong>لوحات المؤشرات</strong> تعرض أرقاماً حية من الخدمات التي يتصل بها المشروع. ابدأ واحدة من <strong>لوحة فارغة</strong>، أو صف ما تريده باستخدام <strong>اسأل Dashboard Designer</strong>؛ راجع <dashboards>لوحات المؤشرات</dashboards>.",
+      "<strong>البنية</strong> تجعل DeepTest يراجع كود المشروع، وتحوّل ما تختار إصلاحه إلى تذاكر؛ راجع <deepTest>مراجعة مستودع باستخدام DeepTest</deepTest>."
     ]
   },
   "general": {
