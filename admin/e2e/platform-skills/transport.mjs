@@ -164,7 +164,7 @@ export const installTransport = async (context) => {
           && (!query || item.name.toLowerCase().includes(query.toLowerCase()))
           && (!status || Boolean(item.publishedReleaseId) === (status === 'published'))), row => row.id)
       }
-      const [, , , skillId, section, pageId, action] = path.split('/')
+      const [skillId, section, pageId, action] = path.slice('/api/v1/agents/platform-skills/'.length).split('/')
       const current = state.skills.find((item) => item.id === skillId)
       if (!current) return error(404, 'Skill not found')
       if (section === 'check') {
