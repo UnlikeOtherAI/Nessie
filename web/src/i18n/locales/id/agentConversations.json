@@ -231,7 +231,7 @@
     "title": "Jawab apa yang ditanyakannya",
     "intro": "Sebelum tindakan yang memerlukan persetujuan orang, agen berhenti dan memposting kartu dalam percakapan tempat ia bekerja. Kartu itu menjelaskan apa yang ingin dilakukannya dan alasannya.",
     "steps": [
-      "Baca kartunya. Gunakan <strong>Tampilkan detail</strong> jika tersedia untuk memeriksa tindakan yang ingin dilakukan agen. Jika agen meminta memposting komentar tiket dengan tangkapan layar, periksa komentar dan gambarnya sebelum menyetujui.",
+      "Baca kartunya. Gunakan <strong>Tampilkan detail</strong> jika tersedia untuk memeriksa tindakan yang ingin dilakukan agen. Jika agen meminta memposting komentar tiket dengan tangkapan layar, periksa komentar dan gambarnya sebelum menyetujui. Jika tangkapan layar gagal dimuat, coba lagi. Anda bisa menyetujui komentar setelah semua tangkapan layar terlihat.",
       "Tekan <strong>Setujui</strong> untuk membiarkannya berjalan. Untuk email, tombolnya <strong>Kirim</strong>, atau <strong>Kirim email</strong> jika agen menulisnya dari alamatnya sendiri. Agen melanjutkan dari tempat ia berhenti.",
       "Tekan <strong>Batalkan</strong> untuk menolak tindakan yang diusulkan. Jika Anda menginginkan perubahan lain, jelaskan dalam percakapan agar agen dapat menyiapkan usulan baru."
     ],

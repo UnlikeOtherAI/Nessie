@@ -231,7 +231,7 @@
     "title": "Atbildiet uz to, ko tas jautā",
     "intro": "Pirms darbības, kurai nepieciešama persona, aģents apstājas un sarunā, kurā strādā, ievieto kartīti. Kartītē ir teikts, ko tas vēlas darīt un kāpēc.",
     "steps": [
-      "Izlasiet kartīti. Ja pieejams, izmantojiet <strong>Show the details</strong>, lai pārbaudītu, ko aģents vēlas darīt. Ja tas lūdz publicēt biļetes komentāru ar ekrānuzņēmumiem, pirms apstiprināšanas pārbaudiet komentāru un attēlus.",
+      "Izlasiet kartīti. Ja pieejams, izmantojiet <strong>Show the details</strong>, lai pārbaudītu, ko aģents vēlas darīt. Ja tas lūdz publicēt biļetes komentāru ar ekrānuzņēmumiem, pirms apstiprināšanas pārbaudiet komentāru un attēlus. Ja ekrānuzņēmums netiek ielādēts, mēģiniet vēlreiz. Komentāru varēsiet apstiprināt, kad būs redzami visi ekrānuzņēmumi.",
       "Nospiediet <strong>Apstiprināt</strong>, lai ļautu tam turpināt. E-pasta gadījumā pogas nosaukums ir <strong>Sūtīt</strong>, vai <strong>Sūtīt e-pastu</strong>, ja aģents to uzrakstīja no savas adreses. Aģents turpina no vietas, kur apstājās.",
       "Nospiediet <strong>Cancel</strong>, lai noraidītu ierosināto darbību. Ja vēlaties citu izmaiņu, izskaidrojiet to sarunā, lai aģents varētu sagatavot jaunu priekšlikumu."
     ],

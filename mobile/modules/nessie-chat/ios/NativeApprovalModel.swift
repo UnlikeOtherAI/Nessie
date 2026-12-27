@@ -276,13 +276,14 @@ struct NativeTicketDraft: Equatable {
   init?(_ value: ChatValue, approvalID: String) {
     guard NativeApprovalModel.sameID(value["approvalId"].text, approvalID), case .string(let body) = value["body"],
       ["pending", "approved", "rejected", "unknown", "completed"].contains(value["state"].text),
-      value["destination"]["provider"].text == "linear"
+      value["destination"]["provider"].text == "linear", case .array(let entries) = value["files"]
     else { return nil }
     var files: [File] = []
-    for entry in value["files"].items {
+    var ids: Set<String> = []
+    for entry in entries {
       let id = entry["id"].text
       let path = entry["previewPath"].text
-      guard UUID(uuidString: id) != nil, Self.mimeTypes.contains(entry["mime"].text),
+      guard UUID(uuidString: id) != nil, ids.insert(id.lowercased()).inserted, Self.mimeTypes.contains(entry["mime"].text),
         NativeApprovalModel.isTicketFilePath(path, approval: approvalID, file: id)
       else { return nil }
       files.append(File(id: id, name: entry["filename"].text, mime: entry["mime"].text, path: path,
@@ -294,6 +295,10 @@ struct NativeTicketDraft: Equatable {
     title = value["destination"]["ticketTitle"].text
     key = value["destination"]["externalKey"].text
     self.files = files
+  }
+
+  func reviewed(pictures: Set<String>, missing: Set<String>) -> Bool {
+    missing.isEmpty && files.allSatisfy { pictures.contains($0.id) }
   }
 
   /// Markdown images are not drawn inside the text: a screenshot of this comment stands where it is named,

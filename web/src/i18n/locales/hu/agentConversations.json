@@ -231,7 +231,7 @@
     "title": "Válaszoljon arra, amit kér",
     "intro": "Olyan művelet előtt, amely egy személy döntését igényli, az ügynök megáll, és kártyát tesz közzé abban a beszélgetésben, amelyben dolgozik. A kártya megmondja, mit szeretne tenni, és miért.",
     "steps": [
-      "Olvasd el a kártyát. Ha felajánlja, használd a <strong>Részletek megjelenítése</strong> lehetőséget annak ellenőrzéséhez, mit szeretne tenni az ügynök. Ha képernyőképekkel ellátott hibajegy-komment közzétételét kéri, jóváhagyás előtt ellenőrizd a kommentet és a képeket.",
+      "Olvasd el a kártyát. Ha felajánlja, használd a <strong>Részletek megjelenítése</strong> lehetőséget annak ellenőrzéséhez, mit szeretne tenni az ügynök. Ha képernyőképekkel ellátott hibajegy-komment közzétételét kéri, jóváhagyás előtt ellenőrizd a kommentet és a képeket. Ha egy képernyőkép nem töltődik be, próbáld újra. A hozzászólást csak akkor hagyhatod jóvá, ha az összes képernyőkép látható.",
       "Nyomja meg a <strong>Jóváhagyás</strong> gombot, hogy továbbmehessen. E-mail esetén a gomb a <strong>Küldés</strong>, vagy az <strong>E-mail küldése</strong>, ha az ügynök a saját címéről írta. Az ügynök ott folytatja, ahol abbahagyta.",
       "A javasolt művelet elutasításához nyomd meg a <strong>Mégse</strong> gombot. Ha más módosítást szeretnél, írd le a beszélgetésben, hogy az ügynök új javaslatot készíthessen."
     ],

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a screenshot before approving a ticket comment",
+  "changes": [
+    "If a screenshot fails to load on the web, iPhone or iPad, you can try again from the approval card. Approve stays unavailable until you can see every screenshot."
+  ]
+}

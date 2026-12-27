@@ -231,7 +231,7 @@
     "title": "Rispondi a ciò che chiede",
     "intro": "Prima di un’azione che richiede una persona, l’agente si ferma e pubblica una scheda nella conversazione in cui sta lavorando. La scheda dice cosa vuole fare e perché.",
     "steps": [
-      "Leggi la scheda. Usa <strong>Mostra i dettagli</strong> quando disponibile per ispezionare ciò che l'agente vuole fare. Se chiede di pubblicare un commento di ticket con screenshot, controlla il commento e le immagini prima di approvare.",
+      "Leggi la scheda. Usa <strong>Mostra i dettagli</strong> quando disponibile per ispezionare ciò che l'agente vuole fare. Se chiede di pubblicare un commento di ticket con screenshot, controlla il commento e le immagini prima di approvare. Se una schermata non si carica, riprova. Puoi approvare il commento solo quando tutte le schermate sono visibili.",
       "Premi <strong>Approva</strong> per lasciarlo procedere. Per un’email il pulsante è <strong>Invia</strong>, oppure <strong>Invia email</strong> quando l’agente l’ha scritta dal proprio indirizzo. L’agente continua da dove si era fermato.",
       "Premi <strong>Annulla</strong> per rifiutare l'azione proposta. Se vuoi un cambiamento diverso, spiegalo nella conversazione affinché l'agente possa preparare una nuova proposta."
     ],

@@ -231,7 +231,7 @@
     "title": "Sorduğuna yanıt verin",
     "intro": "Bir kişinin gerektirdiği bir eylemden önce ajan durur ve çalıştığı sohbete bir kart gönderir. Kart ne yapmak istediğini ve nedenini anlatır.",
     "steps": [
-      "Kartı okuyun. Ajanın ne yapmak istediğini incelemek için sunulduğunda <strong>Show the details</strong> seçeneğini kullanın. Ekran görüntüleriyle bir kayıt yorumu göndermenizi istiyorsa onaylamadan önce yorumu ve görselleri kontrol edin.",
+      "Kartı okuyun. Ajanın ne yapmak istediğini incelemek için sunulduğunda <strong>Show the details</strong> seçeneğini kullanın. Ekran görüntüleriyle bir kayıt yorumu göndermenizi istiyorsa onaylamadan önce yorumu ve görselleri kontrol edin. Bir ekran görüntüsü yüklenmezse tekrar deneyin. Yorumu ancak tüm ekran görüntüleri göründüğünde onaylayabilirsiniz.",
       "Devam etmesi için <strong>Onayla</strong>’ya basın. Bir e-posta için düğme <strong>Gönder</strong>’dir; ajan e-postayı kendi adresinden yazdıysa <strong>E-postayı gönder</strong>’dir. Ajan durduğu yerden devam eder.",
       "Önerilen eylemi reddetmek için <strong>Cancel</strong> düğmesine basın. Farklı bir değişiklik istiyorsanız ajanın yeni bir öneri hazırlayabilmesi için bunu konuşmada açıklayın."
     ],

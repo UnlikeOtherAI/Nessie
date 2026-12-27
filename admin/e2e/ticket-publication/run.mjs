@@ -43,7 +43,12 @@ try {
     }
     let release
     const waiting = new Promise(resolve => { release = resolve })
-    await page.route('**/api/v1/workflows/approvals/*/ticket-comment/files/*', async route => {
+    const screenshotRoute = '**/api/v1/workflows/approvals/*/ticket-comment/files/*'
+    let reads = 0
+    await page.route(screenshotRoute, async route => {
+      reads += 1
+      if (reads === 1) return route.fulfill({ status: 503 })
+      if (reads === 2) return route.fulfill({ status: 200, contentType: 'image/png', body: 'broken image' })
       await waiting
       await route.fulfill({ status: 200, contentType: 'image/png', body: png })
     })
@@ -52,6 +57,17 @@ try {
     const approve = page.getByTestId('approval-gate-approve')
     assert.equal(await approve.textContent(), 'Approve')
     assert.equal(await page.getByTestId('approval-gate-cancel').textContent(), 'Cancel')
+    const preview = page.getByTestId('ticket-publication-preview')
+    for (const failure of ['unavailable screenshot', 'undecodable screenshot']) {
+      await preview.getByText('Screenshot unavailable. The comment cannot be approved.', { exact: false }).waitFor()
+      assert.equal(await approve.isDisabled(), true, failure)
+      assert.deepEqual(await page.evaluate(() => window.__ticketPublication.posts), [])
+      await Promise.all([
+        page.waitForRequest(screenshotRoute),
+        preview.getByRole('button', { name: 'Retry', exact: true }).click(),
+      ])
+    }
+    await preview.getByRole('status').waitFor()
     assert.equal(await approve.isDisabled(), true, 'approval waits until exact screenshot bytes render')
     release()
     await page.waitForFunction(() => document.querySelector('[data-testid="approval-gate-approve"]')?.disabled === false)
@@ -92,6 +108,7 @@ try {
     await page.screenshot({ path: resolve(screenshots, `not-copied-${width}.png`) })
     await page.evaluate(() => window.__ticketPublication.setMode('pending'))
     await page.waitForFunction(() => document.querySelector('[data-testid="approval-gate-approve"]')?.disabled === false)
+    assert.equal(reads, 4, 'reopening the draft requests fresh screenshot bytes')
     // The card is the question: one press answers it, with no second dialog.
     await page.getByTestId('approval-gate-approve').click()
     await page.waitForFunction(() => window.__ticketPublication.posts.length === 1)
