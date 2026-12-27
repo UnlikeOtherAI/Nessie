@@ -72,7 +72,7 @@
       "title": "Mute veya unmute bir konuşma",
       "steps": [
         "Açın konuşma ve go içiçinde <strong>ayrıntılar</strong> → <strong>Notifications</strong>.",
-        "Açın <strong>Mute this konuşma</strong>.",
+        "Açın <strong>Mute this konuşma</strong>. Anahtar, kaydettiğiniz seçimi gösterir.",
         "To undo it, return içiçinde konuşma’s ayarlar veya open <strong>Sizin ayarlar</strong> → <strong>Notifications</strong> → <strong>Muted konuşmalar</strong> ve press <strong>Unmute</strong> beside it."
       ]
     },

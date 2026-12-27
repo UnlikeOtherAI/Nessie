@@ -72,7 +72,7 @@
       "title": "Utišajte ali vklopite pogovor",
       "steps": [
         "Odprite pogovor in pojdite v <strong>Podrobnosti</strong> → <strong>Obvestila</strong>.",
-        "Vklopite <strong>Utišaj ta pogovor</strong>.",
+        "Vklopite <strong>Utišaj ta pogovor</strong>. Stikalo prikazuje shranjeno izbiro.",
         "Če želite to razveljaviti, se vrnite v nastavitve pogovora ali odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong> → <strong>Utišani pogovori</strong> in ob njem pritisnite <strong>Vklopi zvok</strong>."
       ]
     },

@@ -72,7 +72,7 @@
       "title": "Mute or unmute a conversation",
       "steps": [
         "Open the conversation and go to <strong>Details</strong> → <strong>Notifications</strong>.",
-        "Turn on <strong>Mute this conversation</strong>.",
+        "Turn on <strong>Mute this conversation</strong>. The switch shows your saved choice.",
         "To undo it, return to the conversation’s settings or open <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> and press <strong>Unmute</strong> beside it."
       ]
     },

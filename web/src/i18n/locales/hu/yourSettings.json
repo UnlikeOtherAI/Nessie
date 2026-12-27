@@ -72,7 +72,7 @@
       "title": "Beszélgetés némítása vagy némításának feloldása",
       "steps": [
         "Nyisd meg a beszélgetést, majd lépj a <strong>Részletek</strong> → <strong>Értesítések</strong> menübe.",
-        "Kapcsold be a <strong>Beszélgetés némítása</strong> lehetőséget.",
+        "Kapcsold be a <strong>Beszélgetés némítása</strong> lehetőséget. A kapcsoló a mentett beállítást mutatja.",
         "Visszavonásához térj vissza a beszélgetés beállításaihoz, vagy nyisd meg a <strong>Saját beállítások</strong> → <strong>Értesítések</strong> → <strong>Némított beszélgetések</strong> menüt, és mellette nyomd meg a <strong>Némítás feloldása</strong> gombot."
       ]
     },

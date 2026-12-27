@@ -113,7 +113,7 @@ export const ConversationDetails = ({
       personalAssistantPresences={personalAssistantPresences}
     />
   ) : section === 'notifications' ? (
-    <DetailsNotifications channel={channel} />
+    <DetailsNotifications channel={channel} key={channel.id} />
   ) : section === 'responses' ? (
     // Keyed by the room: another room's policy is never this one's edit.
     <DetailsResponses boundAgents={boundAgents} channel={channel} key={channel.id} />

@@ -6,6 +6,7 @@ import {
   ChannelDirectoryEntrySchema,
   LockedChannelDoorSchema,
   type ChannelDecisionPolicy,
+  type ChannelDirectoryEntry,
   type LockedChannelDoor,
   type SetChannelMuteRequest,
   type SetConversationStartBody,
@@ -203,8 +204,17 @@ export const useJoinChannel = () => {
 
 export const useSetChannelMute = () =>
   useApiMutation<{ muted: boolean }, SetChannelMuteRequest & { channelId: string }>({
-    invalidate: [channelKeys.all],
-    mutationFn: (api, { channelId, muted }) => api.patch(`/api/v1/messaging/channels/${channelId}/notifications`, { muted }),
+    mutationFn: (api, { channelId, muted }) =>
+      api.patch(`/api/v1/messaging/channels/${channelId}/notifications`, { muted }),
+    onSuccess: ({ muted }, { channelId }, { queryClient }) => {
+      const patch = (row: ChannelRecord) => row.id === channelId ? { ...row, muted } : row
+      for (const key of [channelKeys.all, channelKeys.archived]) {
+        queryClient.setQueryData<ChannelRecord[]>(key, (rows) => rows?.map(patch))
+      }
+      type Limited = Extract<ChannelDirectoryEntry, { access: 'limited' }>
+      queryClient.setQueryData<ChannelRecord | Limited | null>(channelKeys.detail(channelId), (row) =>
+        row && !('access' in row) ? patch(row) : row)
+    },
   })
 
 const patchConversationStart = (
