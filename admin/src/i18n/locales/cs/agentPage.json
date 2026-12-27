@@ -80,7 +80,7 @@
     "loadingMessages": "Načítání zpráv…",
     "loadingMessagesLabel": "Načítání zpráv",
     "messageDetails": "Podrobnosti zprávy (technické)",
-    "messagePageUnavailable": "Tato stránka zpráv už není dostupná. Začněte znovu od nejnovějších nebo to zkuste znovu.",
+    "messagePageUnavailable": "Tuto stránku zpráv se nepodařilo načíst.",
     "noVisibleMessages": "Na této stránce nejsou žádné viditelné zprávy",
     "restartNewest": "Začít znovu od nejnovějších",
     "toolLog": "Protokol nástrojů (technický)",

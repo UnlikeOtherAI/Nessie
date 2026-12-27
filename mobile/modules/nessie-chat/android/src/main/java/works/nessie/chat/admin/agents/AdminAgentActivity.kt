@@ -113,7 +113,7 @@ private fun MessageLog(session: AdminSession, agentId: String) {
         failure = session.adminText("agentPage.activity.messagePageUnavailable"),
     ) { rows ->
         if (rows.isEmpty()) {
-            NessieEmptyState(session.adminText("agents.messages.empty"), icon = NessieIconName.Message)
+            NessieEmptyState(session.adminText("agentPage.activity.noVisibleMessages"), icon = NessieIconName.Message)
         } else {
             NessieSection {
                 rows.forEachIndexed { index, message ->

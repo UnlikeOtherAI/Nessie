@@ -157,7 +157,7 @@
       "<strong>To-dos</strong> — दोहराए जा सकने वाली चेकलिस्ट जिन पर वह काम करता है, जब to-dos चालू हों।",
       "<strong>सब-एजेंट</strong> — वे एजेंट जिन्हें वह काम सौंप सकता है।",
       "<strong>ट्रिगर</strong> — वह सब कुछ जो इसे जगाता है: शेड्यूल, इवेंट, webhooks और मैनुअल शुरुआत। देखिए <automations>ट्रिगर और ऑटोमेशन</automations>।",
-      "<strong>उन्नत</strong>: वह भाग जो आप कम खोलते हैं: उसके <strong>दस्तावेज़</strong>, उसकी <strong>Memories</strong>, उसकी <strong>Access</strong> (वह क्या इस्तेमाल कर सकता है और उसे कौन इस्तेमाल कर सकता है) और उसकी <strong>गतिविधि</strong> (<strong>Conversations</strong>, <strong>विफल कार्य</strong> और <strong>Helpers it started</strong>), फिर काम की सूची का स्विच और उसे हटाना।"
+      "<strong>उन्नत</strong>: वह भाग जो आप कम खोलते हैं: उसके <strong>दस्तावेज़</strong>, उसकी <strong>Memories</strong>, उसकी <strong>Access</strong> (वह क्या इस्तेमाल कर सकता है और उसे कौन इस्तेमाल कर सकता है) और उसकी <strong>गतिविधि</strong> (<strong>Conversations</strong>, <strong>विफल कार्य</strong> और <strong>Helpers it started</strong>), फिर काम की सूची का स्विच और उसे हटाना। संदेशों के विवरण में मौजूदा पेज पर कोई संदेश न दिखने पर भी आपको पुराने संदेश मिल सकते हैं।"
     ],
     "header": "पेज के ऊपर, जिन एजेंटों से आप सीधे बात कर सकते हैं उनके लिए <strong>Open conversation</strong> उपलब्ध है। यदि आप साझा एजेंट देख सकते हैं लेकिन उसे संपादित नहीं कर सकते, तो अपनी कॉपी बनाने के लिए <strong>Create a copy you own</strong> इस्तेमाल करें। नाम के नीचे, हर टैब पर आप देख सकते हैं कि एजेंट क्या कर रहा है और उसे कौन प्रबंधित करता है। काम करते समय <strong>Stop</strong> दिखाई देता है।",
     "figureAlt": "एजेंट का पेज विवरण टैब पर, टैबों की पंक्ति के साथ विवरण से उन्नत तक",

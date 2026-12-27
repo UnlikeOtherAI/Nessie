@@ -157,7 +157,7 @@
       "<strong>Zoznamy úloh</strong> — opakovane použiteľné kontrolné zoznamy, podľa ktorých pracuje, keď sú zoznamy úloh zapnuté.",
       "<strong>Podagenti</strong> — agenti, ktorým môže odovzdávať prácu.",
       "<strong>Spúšťače</strong> — všetko, čo ho prebudí: plány, udalosti, webhooky a spustenia ručne. Pozri <automations>spúšťače a automatizácie</automations>.",
-      "<strong>Rozšírené</strong>: to, čo otvárate zriedka, jeho <strong>Dokumenty</strong>, jeho <strong>Spomienky</strong>, jeho <strong>Prístup</strong> (čo smie používať a kto ho smie používať) a jeho <strong>Aktivita</strong> (<strong>Konverzácie</strong>, <strong>Zlyhané úlohy</strong> a <strong>Pomocníci, ktorých spustil</strong>), potom prepínač úloh a vymazanie."
+      "<strong>Rozšírené</strong>: to, čo otvárate zriedka, jeho <strong>Dokumenty</strong>, jeho <strong>Spomienky</strong>, jeho <strong>Prístup</strong> (čo smie používať a kto ho smie používať) a jeho <strong>Aktivita</strong> (<strong>Konverzácie</strong>, <strong>Zlyhané úlohy</strong> a <strong>Pomocníci, ktorých spustil</strong>), potom prepínač úloh a vymazanie. V podrobnostiach správ môžete nájsť staršie správy, aj keď na aktuálnej stránke žiadne nevidíte."
     ],
     "header": "V hornej časti stránky je pre agentov, s ktorými sa môžete rozprávať priamo, dostupná možnosť <strong>Otvoriť konverzáciu</strong>. Ak môžete zdieľaného agenta zobraziť, ale nemôžete ho upravovať, použite <strong>Vytvoriť vlastnú kópiu</strong>. Pod názvom na každej karte vidíte, čo agent robí a kto ho spravuje. Počas jeho práce sa zobrazí <strong>Zastaviť</strong>.",
     "figureAlt": "Stránka agenta na karte Info, s radom kariet od Info po Rozšírené",

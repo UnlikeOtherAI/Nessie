@@ -157,7 +157,7 @@
       "<strong>Gjøremål</strong> — gjenbrukbare sjekklister den arbeider seg gjennom, når gjøremål er på.",
       "<strong>Underagenter</strong> — agentene den kan gi arbeid til.",
       "<strong>Utløsere</strong> — alt som vekker den: planer, hendelser, webhooks og manuelle starter. Se <automations>utløsere og automatisering</automations>.",
-      "<strong>Avansert</strong>: det du åpner sjelden, dens <strong>Dokumenter</strong>, dens <strong>Minner</strong>, dens <strong>Tilgang</strong> (hva den kan bruke og hvem som kan bruke den) og dens <strong>Aktivitet</strong> (<strong>Samtaler</strong>, <strong>Oppgaver som mislyktes</strong> og <strong>Hjelpere den startet</strong>), deretter bryteren for gjøremål og sletting av den."
+      "<strong>Avansert</strong>: det du åpner sjelden, dens <strong>Dokumenter</strong>, dens <strong>Minner</strong>, dens <strong>Tilgang</strong> (hva den kan bruke og hvem som kan bruke den) og dens <strong>Aktivitet</strong> (<strong>Samtaler</strong>, <strong>Oppgaver som mislyktes</strong> og <strong>Hjelpere den startet</strong>), deretter bryteren for gjøremål og sletting av den. I meldingsdetaljene kan du finne eldre meldinger selv om ingen er synlige på den gjeldende siden."
     ],
     "header": "Øverst på siden er <strong>Åpne samtale</strong> tilgjengelig for agenter du kan snakke direkte med. Hvis du kan se en delt agent, men ikke redigere den, bruker du <strong>Opprett en kopi du eier</strong> for å lage din egen kopi. Under navnet, på hver fane, kan du se hva agenten gjør og hvem som administrerer den. <strong>Stopp</strong> vises mens den arbeider.",
     "figureAlt": "Agentens side på fanen Om, med raden av faner fra Om til Avansert",

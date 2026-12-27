@@ -6,7 +6,8 @@ import { AGENT_ID, ORG, PROJECT } from './fixture-data'
  * checking its tabs. `&state=` picks who is looking and what is wrong:
  * `working` (a run is live), `attention` (its model is gone, its mailbox is
  * suspended and runs have failed), `helper` (an agent another agent made),
- * `todos-off`, `activity-loading` or `activity-retry` (the first reads fail).
+ * `todos-off`, `activity-loading`, `activity-retry` (the first reads fail) or
+ * `message-retry` (an empty visible page with an older page, each read refused once).
  * `docs=loading|error` sets the read behind its instructions.
  * `&readonly=1` and `&builtin=1` are the fixture's own reader and built-in.
  * `&recruit=` makes it a hired Sales Director whose "Getting started" list is
@@ -85,6 +86,7 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   const builtIn = params.get('builtin') === '1'
   let activityUnavailable = state === 'activity-retry'
   let failuresUnavailable = state === 'activity-retry'
+  const refusedMessages = new Set(['', 'older', 'newer'])
   const get = async (path: string): Promise<unknown> => {
     const url = new URL(path, location.origin)
     const agentPath = `/api/v1/agents/${AGENT_ID}`
@@ -199,6 +201,23 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   return {
     ...base,
     get,
-    getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+    getPage: async (path: string) => {
+      const url = new URL(path, location.origin)
+      if (state === 'message-retry' && url.pathname === `/api/v1/agents/${AGENT_ID}/messages`) {
+        const cursor = url.searchParams.get('cursor') ?? ''
+        if (refusedMessages.delete(cursor)) throw new Error('Message read unavailable.')
+        if (cursor !== 'older') return {
+          data: { items: [] }, meta: { hasMore: true, nextCursor: 'older', prevCursor: null },
+        }
+        return {
+          data: { items: [{
+            contentPreview: 'Older delivery update', fullContent: 'Older delivery update',
+            messageId: '73000000-0000-4000-8000-000000000029', role: 'assistant', threadId: null, timestamp: now,
+          }] },
+          meta: { hasMore: false, nextCursor: null, prevCursor: 'newer' },
+        }
+      }
+      return { data: await get(path), meta: { hasMore: false } }
+    },
   } as unknown as ApiClient
 }

@@ -80,7 +80,7 @@
     "loadingMessages": "Loading messages…",
     "loadingMessagesLabel": "Loading messages",
     "messageDetails": "Message details (technical)",
-    "messagePageUnavailable": "This message page is no longer available. Restart from newest or retry.",
+    "messagePageUnavailable": "Could not load this page of messages.",
     "noVisibleMessages": "No visible messages on this page",
     "restartNewest": "Restart from newest",
     "toolLog": "Tool log (technical)",

@@ -157,7 +157,7 @@
       "<strong>Sarcini</strong> — liste de verificare reutilizabile pe care le parcurge, când to-do-urile sunt activate.",
       "<strong>Subagenți</strong> — agenții cărora le poate da lucru.",
       "<strong>Declanșatoare</strong> — tot ce îl trezește: programe, evenimente, webhook-uri și porniri manuale. Vedeți <automations>declanșatoare și automatizări</automations>.",
-      "<strong>Avansat</strong>: ce deschideți rar, adică <strong>Documente</strong>, <strong>Amintiri</strong>, <strong>Acces</strong> (ce poate folosi și cine îl poate folosi) și <strong>Activitate</strong> (<strong>Conversații</strong>, <strong>Sarcini eșuate</strong> și <strong>Ajutoarele pornite de el</strong>), apoi comutatorul pentru sarcini și ștergerea lui."
+      "<strong>Avansat</strong>: ce deschideți rar, adică <strong>Documente</strong>, <strong>Amintiri</strong>, <strong>Acces</strong> (ce poate folosi și cine îl poate folosi) și <strong>Activitate</strong> (<strong>Conversații</strong>, <strong>Sarcini eșuate</strong> și <strong>Ajutoarele pornite de el</strong>), apoi comutatorul pentru sarcini și ștergerea lui. În detaliile mesajelor puteți găsi mesaje mai vechi chiar dacă pe pagina curentă nu vedeți niciunul."
     ],
     "header": "În partea de sus a paginii, <strong>Open conversation</strong> este disponibil pentru agenții cu care puteți vorbi direct. Dacă puteți vizualiza un agent partajat, dar nu îl puteți edita, utilizați <strong>Creați o copie pe care o dețineți</strong> pentru a face propria copie. Sub nume, în fiecare filă, puteți vedea ce face agentul și cine îl gestionează. <strong>Stop</strong> apare în timp ce funcționează.",
     "figureAlt": "Pagina unui agent pe fila Despre, cu rândul de file de la Despre până la Avansat",

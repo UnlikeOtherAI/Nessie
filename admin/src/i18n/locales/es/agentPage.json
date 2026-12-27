@@ -80,7 +80,7 @@
     "loadingMessages": "Cargando mensajes…",
     "loadingMessagesLabel": "Cargando mensajes",
     "messageDetails": "Detalles del mensaje (técnico)",
-    "messagePageUnavailable": "Esta página de mensajes ya no está disponible. Vuelve a empezar por los más recientes o inténtalo de nuevo.",
+    "messagePageUnavailable": "No se pudo cargar esta página de mensajes.",
     "noVisibleMessages": "No hay mensajes visibles en esta página",
     "restartNewest": "Empezar de nuevo por los más recientes",
     "toolLog": "Registro de herramientas (técnico)",

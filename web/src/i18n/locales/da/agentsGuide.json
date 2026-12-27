@@ -157,7 +157,7 @@
       "<strong>Opgavelister</strong> — genbrugelige tjeklister, den arbejder igennem, når opgavelister er slået til.",
       "<strong>Underagenter</strong> — de agenter, den kan give arbejde til.",
       "<strong>Triggere</strong> — alt, der vækker den: planer, begivenheder, webhooks og manuelle starter. Se <automations>triggere og automatiseringer</automations>.",
-      "<strong>Avanceret</strong>: det du sjældent åbner, dens <strong>Dokumenter</strong>, dens <strong>Erindringer</strong>, dens <strong>Adgang</strong> (hvad den må bruge, og hvem der må bruge den) og dens <strong>Aktivitet</strong> (<strong>Samtaler</strong>, <strong>Opgaver, der mislykkedes</strong> og <strong>Hjælpere, den startede</strong>), og til sidst kontakten for opgaver og sletning af agenten."
+      "<strong>Avanceret</strong>: det du sjældent åbner, dens <strong>Dokumenter</strong>, dens <strong>Erindringer</strong>, dens <strong>Adgang</strong> (hvad den må bruge, og hvem der må bruge den) og dens <strong>Aktivitet</strong> (<strong>Samtaler</strong>, <strong>Opgaver, der mislykkedes</strong> og <strong>Hjælpere, den startede</strong>), og til sidst kontakten for opgaver og sletning af agenten. I beskeddetaljerne kan der være ældre beskeder, selv om du ikke kan se nogen på den aktuelle side."
     ],
     "header": "Øverst på siden er <strong>Åbn samtale</strong> tilgængelig for agenter, du kan tale direkte med. Hvis du kan se en delt agent, men ikke redigere den, skal du bruge <strong>Opret en kopi, du ejer</strong> for at lave din egen kopi. Under navnet på hver fane kan du se, hvad agenten laver, og hvem der administrerer den. <strong>Stop</strong> vises, mens den arbejder.",
     "figureAlt": "En agents side på fanen Om, med rækken af faner fra Om til Avanceret",

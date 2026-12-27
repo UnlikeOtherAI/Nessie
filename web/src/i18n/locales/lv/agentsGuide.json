@@ -157,7 +157,7 @@
       "<strong>Uzdevumi</strong> — atkārtoti izmantojami kontrolsaraksti, caur kuriem tas iet, kad uzdevumi ir ieslēgti.",
       "<strong>Apakšaģenti</strong> — aģenti, kuriem tas var nodot darbu.",
       "<strong>Trigeri</strong> — viss, kas to pamodina: grafiki, notikumi, webhook un manuālas palaišanas. Skatiet <automations>trigerus un automatizāciju</automations>.",
-      "<strong>Papildu</strong>: to, ko atverat reti, tā <strong>Dokumenti</strong>, tā <strong>Atmiņas</strong>, tā <strong>Piekļuve</strong> (ko tas drīkst lietot un kas drīkst to lietot) un tā <strong>Darbība</strong> (<strong>Sarunas</strong>, <strong>Neizdevušies uzdevumi</strong> un <strong>Palīgi, ko tas sācis</strong>), pēc tam uzdevumu slēdzis un dzēšana."
+      "<strong>Papildu</strong>: to, ko atverat reti, tā <strong>Dokumenti</strong>, tā <strong>Atmiņas</strong>, tā <strong>Piekļuve</strong> (ko tas drīkst lietot un kas drīkst to lietot) un tā <strong>Darbība</strong> (<strong>Sarunas</strong>, <strong>Neizdevušies uzdevumi</strong> un <strong>Palīgi, ko tas sācis</strong>), pēc tam uzdevumu slēdzis un dzēšana. Ziņojumu detaļās var būt pieejami vecāki ziņojumi, pat ja šajā lapā neviens nav redzams."
     ],
     "header": "Lapas augšdaļā aģentiem, ar kuriem varat sarunāties tieši, ir pieejama <strong>Open conversation</strong>. Ja varat skatīt koplietotu aģentu, bet nevarat to rediģēt, izmantojiet <strong>Create a copy you own</strong>, lai izveidotu savu kopiju. Zem nosaukuma katrā cilnē redzams, ko aģents dara un kas to pārvalda. Kamēr tas darbojas, parādās <strong>Stop</strong>.",
     "figureAlt": "Aģenta lapa cilnē Par, ar cilņu rindu no Par līdz Papildu",

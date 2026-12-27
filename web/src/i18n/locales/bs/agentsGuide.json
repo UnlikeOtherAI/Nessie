@@ -157,7 +157,7 @@
       "<strong>Obaveze</strong> — višekratne spiskove koje obrađuje, kad su obaveze uključene.",
       "<strong>Pod-agenti</strong> — agenti kojima može predati posao.",
       "<strong>Okidači</strong> — sve što ga budi: rasporedi, događaji, webhookovi i ručna pokretanja. Pogledajte <automations>okidače i automatizacije</automations>.",
-      "<strong>Napredno</strong>: ono što rijetko otvarate, njegovi <strong>Dokumenti</strong>, njegova <strong>Sjećanja</strong>, njegov <strong>Pristup</strong> (šta smije koristiti i ko ga može koristiti) i njegova <strong>Aktivnost</strong> (<strong>Razgovori</strong>, <strong>Zadaci koji nisu uspjeli</strong> i <strong>Pomoćnici koje je pokrenuo</strong>), zatim prekidač za zadatke i brisanje."
+      "<strong>Napredno</strong>: ono što rijetko otvarate, njegovi <strong>Dokumenti</strong>, njegova <strong>Sjećanja</strong>, njegov <strong>Pristup</strong> (šta smije koristiti i ko ga može koristiti) i njegova <strong>Aktivnost</strong> (<strong>Razgovori</strong>, <strong>Zadaci koji nisu uspjeli</strong> i <strong>Pomoćnici koje je pokrenuo</strong>), zatim prekidač za zadatke i brisanje. U detaljima poruka možete pronaći starije poruke čak i ako na trenutnoj stranici nema vidljivih poruka."
     ],
     "header": "Na vrhu stranice <strong>Otvori razgovor</strong> je dostupan za agente s kojima možete direktno razgovarati. Ako možete vidjeti dijeljenog agenta, ali ga ne možete uređivati, upotrijebite <strong>Kreiraj kopiju u svom vlasništvu</strong> da napravite vlastitu kopiju. Ispod imena, na svakoj kartici, možete vidjeti šta agent radi i ko njime upravlja. <strong>Zaustavi</strong> se pojavljuje dok radi.",
     "figureAlt": "Stranica agenta na kartici O agentu, s nizom kartica od O agentu do Napredno",

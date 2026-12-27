@@ -157,7 +157,7 @@
       "<strong>Darbai</strong> — pakartotinai naudojami kontroliniai sąrašai, kuriuos jis atlieka, kai darbai įjungti.",
       "<strong>Pagalbininkai</strong> — agentai, kuriems jis gali perduoti darbą.",
       "<strong>Paleidikliai</strong> — viskas, kas jį pažadina: tvarkaraščiai, įvykiai, webhook ir rankiniai paleidimai. Žr. <automations>paleidikliai ir automatizavimas</automations>.",
-      "<strong>Išplėstinė</strong>: tai, ką atidarote retai, – jo <strong>Dokumentai</strong>, <strong>Atmintis</strong>, <strong>Prieiga</strong> (ką jis gali naudoti ir kas gali juo naudotis) ir <strong>Veikla</strong> (<strong>Pokalbiai</strong>, <strong>Nepavykusios užduotys</strong> ir <strong>Pagalbininkai, kuriuos jis paleido</strong>), tada užduočių jungiklis ir ištrynimas."
+      "<strong>Išplėstinė</strong>: tai, ką atidarote retai, – jo <strong>Dokumentai</strong>, <strong>Atmintis</strong>, <strong>Prieiga</strong> (ką jis gali naudoti ir kas gali juo naudotis) ir <strong>Veikla</strong> (<strong>Pokalbiai</strong>, <strong>Nepavykusios užduotys</strong> ir <strong>Pagalbininkai, kuriuos jis paleido</strong>), tada užduočių jungiklis ir ištrynimas. Pranešimų informacijoje galite rasti senesnių pranešimų, net jei šiame puslapyje nematote nė vieno."
     ],
     "header": "Puslapio viršuje <strong>Atidaryti pokalbį</strong> galima agentams, su kuriais galite kalbėtis tiesiogiai. Jei bendrą agentą galite peržiūrėti, bet negalite redaguoti, naudokite <strong>Sukurti jums priklausančią kopiją</strong>. Po pavadinimu, kiekviename skirtuke, matote, ką agentas daro ir kas jį valdo. Jam dirbant rodoma <strong>Stabdyti</strong>.",
     "figureAlt": "Agento puslapis skirtuke Apie, su skirtukų eilute nuo Apie iki Išplėstinė",

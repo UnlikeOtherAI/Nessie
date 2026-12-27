@@ -157,7 +157,7 @@
       "<strong>待办</strong>——在启用待办时，它会逐项完成的可复用清单。",
       "<strong>子智能体</strong>——它可以把工作交给的智能体。",
       "<strong>触发器</strong>——所有会唤醒它的途径：计划、事件、Webhook 和手动启动。请参阅<automations>触发器与自动化</automations>。",
-      "<strong>高级</strong>：你很少打开的内容，包括其<strong>文档</strong>、其<strong>记忆</strong>、其<strong>访问权限</strong>（它可以使用什么，以及谁可以使用它）和其<strong>活动</strong>（<strong>对话</strong>、<strong>失败的任务</strong>和<strong>它启动的助手</strong>），然后是待办事项开关和删除它。"
+      "<strong>高级</strong>：你很少打开的内容，包括其<strong>文档</strong>、其<strong>记忆</strong>、其<strong>访问权限</strong>（它可以使用什么，以及谁可以使用它）和其<strong>活动</strong>（<strong>对话</strong>、<strong>失败的任务</strong>和<strong>它启动的助手</strong>），然后是待办事项开关和删除它。在消息详情中，即使当前页没有可见的消息，也可能找到更早的消息。"
     ],
     "header": "页面顶部，<strong>Open conversation</strong> 可用于你可直接对话的 agents。如果你可以查看 shared agent 但不能编辑它，使用 <strong>Create a copy you own</strong> 创建你自己的 copy。在名称下方，在每个 tab 上，你可以看到 agent 正在做什么以及谁管理它。<strong>Stop</strong> 在它工作时出现。",
     "figureAlt": "智能体页面的“概览”选项卡，一排选项卡从“概览”延伸到“高级”",

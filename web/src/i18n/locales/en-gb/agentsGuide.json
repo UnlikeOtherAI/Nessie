@@ -157,7 +157,7 @@
       "<strong>To-dos</strong> — reusable checklists it works through, when to-dos are on.",
       "<strong>Sub-agents</strong> — the agents it can hand work to.",
       "<strong>Triggers</strong> — everything that wakes it: schedules, events, webhooks and manual starts. See <automations>triggers and automations</automations>.",
-      "<strong>Advanced</strong>: what you open rarely, its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it) and its <strong>Activity</strong> (<strong>Conversations</strong>, <strong>Tasks that failed</strong> and <strong>Helpers it started</strong>), then the to-dos switch and deleting it."
+      "<strong>Advanced</strong>: what you open rarely, its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it) and its <strong>Activity</strong> (<strong>Conversations</strong>, <strong>Tasks that failed</strong> and <strong>Helpers it started</strong>), then the to-dos switch and deleting it. In Message details, you may still find older messages even if none are visible on the current page."
     ],
     "header": "At the top of the page, <strong>Open conversation</strong> is available for agents you can talk to directly. If you can view a shared agent but cannot edit it, use <strong>Create a copy you own</strong> to make your own copy. Under the name, on every tab, you can see what the agent is doing and who manages it. <strong>Stop</strong> appears while it works.",
     "figureAlt": "An agent’s page on the About tab, with the row of tabs from About to Advanced",
