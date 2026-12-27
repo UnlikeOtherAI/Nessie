@@ -62,7 +62,7 @@
     "items": [
       "<strong>Označenie osoby.</strong> Napíšte @ a vyberte osobu alebo agenta. Šípkami nahor a nadol sa pohybujete v zozname, Enter alebo Tab vyberie položku a Escape zoznam zatvorí. Pozri <mention>čo sa stane, keď nie sú v kanáli</mention>.",
       "<strong>Označenie kanála.</strong> Napíšte # a vyberte kanál.",
-      "<strong>Pridanie súborov.</strong> Stlačte <strong>Priložiť súbory</strong>, pretiahnite súbory do konverzácie alebo vložte snímku obrazovky. Ak na webe vložíte príliš dlhý text, môžete ho odoslať ako súbor. Rozpísaná správa zostane v poli.",
+      "<strong>Pridanie súborov.</strong> Stlačte <strong>Priložiť súbory</strong>, pretiahnite súbory do konverzácie alebo vložte snímku obrazovky. Ak na webe vložíte príliš dlhý text, môžete ho odoslať ako súbor. Rozpísaná správa zostane v poli. Počas nahrávania môžete odoslanie súboru zrušiť.",
       "<strong>Reakcie.</strong> Pri správe stlačte <strong>Pridať emoji reakciu</strong>. Stlačením reakcie pod správou pridáte svoju alebo ju odoberiete."
     ],
     "after": [

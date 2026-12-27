@@ -62,7 +62,7 @@
     "items": [
       "<strong>Menziona qualcuno.</strong> Digita @ e scegli una persona o un agente. Usa le frecce su e giù per scorrere l’elenco, Invio o Tab per scegliere, ed Esc per chiuderlo. Vedi <mention>cosa succede quando non sono nel canale</mention>.",
       "<strong>Menziona un canale.</strong> Digita # e scegli un canale.",
-      "<strong>Allega file.</strong> Premi <strong>Allega file</strong>, trascina i file nella conversazione o incolla uno screenshot. Sul web, se il testo che incolli è troppo lungo, scegli Invia come file. Ciò che avevi già scritto rimane nella casella del messaggio.",
+      "<strong>Allega file.</strong> Premi <strong>Allega file</strong>, trascina i file nella conversazione o incolla uno screenshot. Sul web, se il testo che incolli è troppo lungo, scegli Invia come file. Ciò che avevi già scritto rimane nella casella del messaggio. Puoi annullare l’invio mentre il file viene caricato.",
       "<strong>Reagisci.</strong> Premi <strong>Aggiungi reazione emoji</strong> su un messaggio. Premi una reazione sotto il messaggio per aggiungere la tua o toglierla."
     ],
     "after": [

@@ -20,7 +20,11 @@ type Props = {
  * The user can cancel the paste, insert the first `limit` characters, or —
  * where `onSendAsFile` is given — send the whole paste as a `.txt` attachment.
  */
-export const OversizePasteDialog = ({
+export const OversizePasteDialog = (props: Props) =>
+  props.open ? <OpenOversizePasteDialog {...props} /> : null
+
+// A cancelled upload's pending/error state belongs to that dialog alone.
+const OpenOversizePasteDialog = ({
   limit,
   onCancel,
   onInsertTrimmed,
@@ -31,8 +35,6 @@ export const OversizePasteDialog = ({
   const { t, i18n } = useTranslation('common')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  if (!open) return null
 
   const formatCount = (value: number) => new Intl.NumberFormat(i18n.language).format(value)
   const preview = pastedText.length > 2000

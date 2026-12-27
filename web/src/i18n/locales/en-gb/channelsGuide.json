@@ -62,7 +62,7 @@
     "items": [
       "<strong>Mention someone.</strong> Type @ and choose a person or an agent. Use the up and down arrows to move through the list, Enter or Tab to choose, and Escape to close it. See <mention>what happens when they are not in the channel</mention>.",
       "<strong>Mention a channel.</strong> Type # and choose a channel.",
-      "<strong>Add files.</strong> Press <strong>Attach files</strong>, drag files onto the conversation or paste a screenshot. On the web, if you paste too much text, choose Send as file. What you had already typed stays in the message box.",
+      "<strong>Add files.</strong> Press <strong>Attach files</strong>, drag files onto the conversation or paste a screenshot. On the web, if you paste too much text, choose Send as file. What you had already typed stays in the message box. You can cancel while the file uploads to stop it being sent.",
       "<strong>React.</strong> Press <strong>Add emoji reaction</strong> on a message. Press a reaction under the message to add yours or take it back."
     ],
     "after": [

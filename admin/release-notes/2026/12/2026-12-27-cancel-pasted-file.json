@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Cancel a pasted file before it sends",
+  "changes": [
+    "On web and desktop, cancelling a long paste or switching conversations during upload stops the file from being sent. If the upload fails, the dialog lets you try again."
+  ]
+}
