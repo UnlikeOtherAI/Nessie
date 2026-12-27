@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "Kad agent počne raditi na vašem zadatku",
     "text": [
-      "Kad zadatak dodijelite agentu ili ga premjestite u stupac koji pokreće njegov rad, kartica <strong>Rad je započet</strong> pojavljuje se u razgovoru projekta pod <strong>U tijeku</strong>: u vašim vlastitim razgovorima s dijeljenim agentom ili u vlasnikovu razgovoru kod privatnog agenta."
+      "Kad zadatak dodijelite agentu ili ga premjestite u stupac koji pokreće njegov rad, kartica <strong>Tiket</strong> pojavljuje se u razgovoru projekta pod <strong>U tijeku</strong>: u vašim vlastitim razgovorima s dijeljenim agentom ili u vlasnikovu razgovoru kod privatnog agenta."
     ],
     "items": [
       "Kartica prikazuje zadatak, status rada i <strong>Otvori nit rada</strong>, gdje agent objavljuje svoj napredak. Zadatak otvarate tako da ga odaberete.",

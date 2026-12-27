@@ -15,16 +15,9 @@ import { ticketWorkNewsText } from './ticket-work-news-text.js'
 export { MOVED_TICKET_PHRASE, ticketWorkNewsText } from './ticket-work-news-text.js'
 
 /**
- * A piece of ticket work's news: a reply under its card in the project
- * conversation (docs/plans/2026-12-17-agent-conversation-organisation.md → D2
- * "The news"). Each state is settled in one place, which queues its news in
- * the same transaction (`enqueueTicketWorkNews`, in `@nessie/executor-manage`
- * beside those writers): a question in `applyTicketWorkAgentComment`, a
- * parking only a person can clear (`stuck`) where it parks, an end in
- * `endTicketWork` unless a bulk teardown ended it. The reply's id is derived
- * from the work and the occurrence, never the conversation, so a retry posts
- * nothing twice even after a move; a move in between gets a fresh card in the
- * new conversation first.
+ * A job records an occurrence, including terminal events that can race pickup.
+ * All occurrences ensure the card exists. Only a current question warrants
+ * a separate reply. Its id is stable across retries and conversation moves.
  */
 
 type Tx = Prisma.TransactionClient
@@ -64,15 +57,7 @@ const stillCurrent = (work: LockedTicketWork['work'], input: TicketWorkNewsJobPa
 
 export type TicketWorkNewsOutcome = 'posted' | 'already_posted' | 'skipped'
 
-/**
- * Post one piece of news under the work's card, writing the card first when
- * it is missing in the project conversation (quietly: the news is what pushes).
- * `push: 'none'` brings existing work over without waking anyone. Nothing is
- * posted under a card the person deleted, and for a ticket that moved to a
- * project they cannot open only an end is posted, under a card that exists.
- * Whether it is still true, who may read it, its stamp and its words all come
- * from one read of the ticket and the work under their row locks.
- */
+/** Recheck the recipient, current question and card under the same locks before posting. */
 export const postTicketWorkNews = async (
   tx: Tx,
   input: TicketWorkNewsJobPayload & TicketCardAdmission & { push: 'none' | 'normal'; existing?: 'reuse' | 'skip' },
@@ -85,8 +70,10 @@ export const postTicketWorkNews = async (
   const card = await ensureTicketWorkCard(tx, { organizationId: input.organizationId, workId: input.workId,
     push: 'none', existing: input.existing ?? 'reuse', locked, recipient: input.recipient })
   if (card.outcome !== 'card') return 'skipped'
-  const ended = input.event === 'finished' || input.event === 'cancelled' || input.event === 'merged'
-  if (!card.ticketReadable && !ended) return 'skipped'
+  // The card reads current state and history. A terminal job can beat its start job,
+  // so ensure the card even for an end. Only a question opens a reply exchange.
+  if (!card.ticketReadable) return 'skipped'
+  if (input.event !== 'question') return card.created ? 'posted' : 'already_posted'
   const news: TicketWorkNews = {
     schemaVersion: 1, workId: input.workId, taskId: locked.work.taskId, event: input.event,
   }

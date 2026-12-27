@@ -36,7 +36,7 @@ export const acknowledgeTicketWorkStarted = async (
     // news writes the card if nothing did.
     if (!work || !LIVE.has(work.status)) return 'skipped'
     const card = await ensureTicketWorkCard(tx, { organizationId: payload.organizationId, workId: payload.workId,
-      push: 'normal', recipient })
+      push: 'none', recipient })
     if (card.outcome !== 'card') return 'skipped'
     return card.created ? 'posted' : 'already_posted'
   })

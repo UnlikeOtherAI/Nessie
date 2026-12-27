@@ -83,6 +83,14 @@ export const TicketWorkStartedSchema = z.object({
 }).strict()
 export type TicketWorkStarted = z.infer<typeof TicketWorkStartedSchema>
 
+// A ticket discussed outside a work assignment has no workspace or steering authority.
+export const TicketProgressPointerSchema = z.object({ schemaVersion: z.literal(2), taskId: uuid }).strict()
+export const readTicketProgress = (metadata: unknown) => {
+  if (!metadata || typeof metadata !== 'object') return null
+  const value = (metadata as Record<string, unknown>)[TICKET_WORK_STARTED_METADATA_KEY]
+  return TicketProgressPointerSchema.safeParse(value).data ?? readTicketWorkStarted(metadata)
+}
+
 /** The acknowledgement a message's metadata carries, or null for any other message. */
 export const readTicketWorkStarted = (metadata: unknown): TicketWorkStarted | null => {
   if (typeof metadata !== 'object' || metadata === null || Array.isArray(metadata)) return null

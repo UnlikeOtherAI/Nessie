@@ -47,7 +47,7 @@
       "V tomtéž úkolu zvolte <strong>Otevřít pracovní vlákno</strong>. Uvidíte, jak agent pracuje, a jeho průběžné zprávy se zobrazují právě tam."
     ],
     "after": [
-      "Karta <strong>Práce zahájena</strong> se objeví také ve vaší konverzaci s agentem, pod <strong>Probíhající</strong>. Viz <started>Když agent začne na vašem úkolu</started>."
+      "Karta <strong>Úkol</strong> se objeví také ve vaší konverzaci s agentem, pod <strong>Probíhající</strong>. Viz <started>Když agent začne na vašem úkolu</started>."
     ]
   },
   "check": {

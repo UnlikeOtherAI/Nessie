@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient, TaskEvent } from '@prisma/client'
 import { TICKET_WORK_ACTIVITY_EVENT_TYPES, TicketWorkActivityPayloadSchema,
   type TicketWorkHistoryEntry } from '@nessie/schemas'
 import { readTicketActorDisplay, type TicketPersonNames } from './ticket-actor-display.js'
@@ -27,6 +27,12 @@ export const loadWorkHistory = async (
     take: HISTORY_LIMIT,
     select: { id: true, eventType: true, payload: true, createdAt: true },
   })
+  return presentWorkHistory(prisma, rows, input)
+}
+
+export const presentWorkHistory = async (
+  prisma: PrismaClient, rows: Pick<TaskEvent, 'id' | 'createdAt' | 'eventType' | 'payload'>[], input: WorkViewer,
+): Promise<TicketWorkHistoryEntry[]> => {
   const parsed = rows.flatMap((row) => {
     const payload = TicketWorkActivityPayloadSchema.safeParse(row.payload)
     const eventType = TICKET_WORK_ACTIVITY_EVENT_TYPES.find((type) => type === row.eventType)

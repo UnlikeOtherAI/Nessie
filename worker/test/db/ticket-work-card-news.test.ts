@@ -77,10 +77,10 @@ runDatabaseTest('tickets of one project share a conversation, news before the ca
   assert.notEqual(other.id, card.id)
   assert.equal(other.threadId, card.threadId)
 
-  // Two workers post the same news at once: one writes, the other finds it.
+  // Concurrent completions reuse the card without writing either reply.
   const raced = await Promise.all([1, 2].map(() => news(prisma, s, invoices.id, 'finished', 'end')))
-  assert.deepEqual([...raced].sort(), ['already_posted', 'posted'])
-  assert.equal(await prisma.message.count({ where: { rootMessageId: other.id } }), 1)
+  assert.deepEqual(raced, ['already_posted', 'already_posted'])
+  assert.equal(await prisma.message.count({ where: { rootMessageId: other.id } }), 0)
 
   // The person moves the project's updates; the next news writes a fresh card there and replies under it.
   const binding = await prisma.agentConversationBinding.findFirstOrThrow({ where: { threadId: card.threadId } })

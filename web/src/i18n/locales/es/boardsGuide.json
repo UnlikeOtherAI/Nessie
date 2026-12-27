@@ -241,7 +241,7 @@
   "startedWork": {
     "title": "Cuando un agente empieza con tu ticket",
     "text": [
-      "Cuando asignas un ticket a un agente, o lo mueves a una columna que inicia su trabajo, aparece una tarjeta <strong>Trabajo iniciado</strong> en la conversación de ese proyecto en <strong>En curso</strong>: en tus propias conversaciones con un agente compartido, o en las del propietario con un agente privado."
+      "Cuando asignas un ticket a un agente, o lo mueves a una columna que inicia su trabajo, aparece una tarjeta <strong>Ticket</strong> en la conversación de ese proyecto en <strong>En curso</strong>: en tus propias conversaciones con un agente compartido, o en las del propietario con un agente privado."
     ],
     "items": [
       "La tarjeta muestra el ticket, el estado del trabajo y <strong>Abrir el hilo de trabajo</strong>, donde el agente publica su progreso. Selecciona el ticket para abrirlo.",

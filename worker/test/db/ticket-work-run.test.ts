@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { MockScenario } from '@nessie/mock-llm'
-import { readPostedByRunId, readTaskListPresentation, RunExecuteJobPayloadSchema, TICKET_WORK_PURPOSE,
+import { TICKET_PROGRESS_RULE,
+  readPostedByRunId, readTaskListPresentation, RunExecuteJobPayloadSchema, TICKET_WORK_PURPOSE,
   TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@nessie/schemas'
 
 import { runDatabaseTest } from './support.js'
@@ -26,12 +27,16 @@ const IDLE = { name: 'ticket-work-idle', turns: [{ latencyMs: 0, text: 'Nothing 
 
 // The scripted conversation is chosen once the ticket exists: its id is in the call.
 let scenario: MockScenario | undefined
+let sawRule = false
 
 const startHarness = async () => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   const server = await createMockLlmServer({
     scenario: parseScenario(IDLE),
-    mainScenarioResolver: () => scenario,
+    mainScenarioResolver: ({ messages, isMain }) => {
+      if (isMain && JSON.stringify(messages).includes(TICKET_PROGRESS_RULE)) sawRule = true
+      return scenario
+    },
   })
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const harnessModule = await import('../../test-harness/pipeline.js')
@@ -102,12 +107,18 @@ runDatabaseTest('a ticket.work run comments, presents its ticket, and receives a
   assert.equal((commented.payload as { by?: string }).by, `agent:${s.agentId}`)
   assert.deepEqual((commented.payload as { origin?: unknown }).origin, { kind: 'agent', agentId: s.agentId, runId: run.id })
 
-  // The answer lands in the work thread, as the agent.
-  const reply = await prisma.message.findFirstOrThrow({
-    where: { threadId: work.threadId, role: 'assistant', agentId: s.agentId },
-    orderBy: { createdAt: 'desc' },
-  })
-  assert.match(reply.content, /I commented on the ticket/)
+  assert.equal(sawRule, true, 'the Projects progress rule reached the model')
+  assert.equal(await prisma.message.count({ where: { threadId: work.threadId, role: 'assistant',
+    agentId: s.agentId, content: 'I commented on the ticket with what I found.' } }), 0,
+  'a comment must not also generate a chat reply')
+  const { readTicketActivity } = await import('@nessie/team-admin')
+  const reader = { organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId, isOrganizationAdmin: false }
+  const timeline = await readTicketActivity(prisma, reader, task.id, { limit: 20 }, { timeline: true })
+  assert.equal(timeline.entries.find(row => row.kind === 'comment_added')?.comment, comment.body)
+  assert.ok(timeline.entries.some(row => row.work?.eventType === 'work_started'))
+  assert.deepEqual(timeline.entries.map(row => row.at), timeline.entries.map(row => row.at).sort().reverse())
+  const plain = await readTicketActivity(prisma, reader, task.id, { limit: 20 })
+  assert.ok(plain.entries.every(row => !row.work && !row.comment))
 
   const source = await prisma.message.findFirstOrThrow({ where: {
     threadId: work.threadId, agentId: s.agentId, metadata: { path: ['taskListPresentation', 'schemaVersion'], equals: 1 },

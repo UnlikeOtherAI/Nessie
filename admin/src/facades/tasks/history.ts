@@ -9,15 +9,22 @@ import { taskKeys } from './keys'
  * asked for with the `next` the last one ended with; the page also says how
  * it ended, so the list never reads as complete when it was withheld.
  */
-export const useTicketHistory = (taskId: string) => {
+export const useTicketHistory = (taskId: string, timeline = false) => {
   const client = useApiClient()
   return useInfiniteQuery({
     // Another ticket's history is not this ticket's.
     placeholderData: undefined,
-    queryKey: taskKeys.history(taskId),
+    queryKey: timeline ? [...taskKeys.history(taskId), 'timeline'] : taskKeys.history(taskId),
+    refetchOnMount: timeline ? 'always' : true,
+    refetchInterval: timeline ? 10_000 : false,
     initialPageParam: null as string | null,
-    queryFn: async ({ pageParam }) => TicketActivityPageSchema.parse(await client.get(
-      `/api/v1/tasks/${taskId}/activity${pageParam ? `?before=${encodeURIComponent(pageParam)}` : ''}`)),
+    queryFn: async ({ pageParam }) => {
+      const params = new URLSearchParams()
+      if (timeline) params.set('timeline', '1')
+      if (pageParam) params.set('before', pageParam)
+      const suffix = params.size ? '?' + params.toString() : ''
+      return TicketActivityPageSchema.parse(await client.get('/api/v1/tasks/' + taskId + '/activity' + suffix))
+    },
     getNextPageParam: (lastPage) => lastPage.next,
   })
 }
@@ -27,6 +34,6 @@ export const ticketHistoryFeed = (history: ReturnType<typeof useTicketHistory>):
   ...history,
   data: history.data === undefined ? undefined : { pages: history.data.pages.map((page) => ({
     ...page,
-    entries: page.entries.map((entry) => ({ ...entry, note: null, versionNumber: null })),
+    entries: page.entries.map((entry) => ({ ...entry, note: entry.comment ?? null, versionNumber: null })),
   })) },
 }, 'ticket')

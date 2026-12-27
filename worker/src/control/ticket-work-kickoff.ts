@@ -1,4 +1,4 @@
-import { boardColumnDisplayName, ticketKickoffReasons } from '@nessie/schemas'
+import { boardColumnDisplayName, ticketKickoffReasons, TICKET_PROGRESS_RULE } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import {
   TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES,
@@ -249,6 +249,8 @@ export const renderTicketWorkKickoff = (
   ...stateBlock(facts),
   '',
   ...instructionsBlock(facts.instructions),
+  '',
+  TICKET_PROGRESS_RULE,
 ].join('\n')
 
 /** Each column's part in the flow: where a person's move starts, ends or parks the work. */

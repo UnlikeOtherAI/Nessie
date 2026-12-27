@@ -89,6 +89,8 @@ export const activityChange = (item: ActivityItem, words: ActivityWords, thing: 
     }
     case 'description_edited':
       return say('description_edited')
+    case 'work':
+      return '' // The work history presenter supplies the complete line.
     case 'comment_added':
       return say('comment_added')
     case 'comment_edited':

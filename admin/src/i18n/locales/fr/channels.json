@@ -392,7 +392,7 @@
     "loadFailed": "Impossible de charger ces tickets."
   },
   "ticketWorkStarted": {
-    "title": "Travail démarré",
+    "title": "Ticket",
     "status": "État : {{status}}",
     "openThread": "Ouvrir le fil de travail",
     "unavailable": "Ce ticket ne vous est pas accessible.",

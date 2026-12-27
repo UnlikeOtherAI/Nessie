@@ -4,7 +4,7 @@ import type {
   ActivityRef,
   ActivityRetention,
   DocumentActivityKind,
-  TicketActivityKind,
+  TicketActivityKind, TicketWorkHistoryEntry,
 } from '@nessie/schemas'
 
 /**
@@ -20,8 +20,9 @@ export type ActivityItem = {
   actor: ActivityActor
   from: ActivityRef | null
   id: string
-  kind: DocumentActivityKind | TicketActivityKind
-  /** What the author called a saved version; null for every other change. */
+  kind: DocumentActivityKind | TicketActivityKind | 'work'
+  work?: TicketWorkHistoryEntry | undefined
+  /** A version note or the currently visible body of a ticket comment. */
   note: string | null
   removed: ActivityRef[]
   to: ActivityRef | null

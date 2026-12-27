@@ -47,7 +47,7 @@
       "Samas piletis vali <strong>Ava töölõim</strong>. Näed agenti tööd ja tema edenemine ilmub sinna."
     ],
     "after": [
-      "Kaart <strong>Töö on alanud</strong> ilmub ka sinu vestlusse agendiga jaotises <strong>Käimasolevad</strong>. Vaata <started>Kui agent alustab sinu piletil tööd</started>."
+      "Kaart <strong>Ülesanne</strong> ilmub ka sinu vestlusse agendiga jaotises <strong>Käimasolevad</strong>. Vaata <started>Kui agent alustab sinu piletil tööd</started>."
     ]
   },
   "check": {

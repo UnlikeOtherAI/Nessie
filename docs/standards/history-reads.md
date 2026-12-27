@@ -9,6 +9,7 @@ can answer and for how long.
 | --- | --- | --- |
 | Home | the **Activity** tab of the ticket dialog | **Activity** under the document's text |
 | Doorways | `GET /api/v1/tasks/:taskId/activity`; the agent tool `ticket_activity` | `GET /api/v1/knowledge/pages/:pageId/activity`; the agent tool `kb_page_activity` |
+| Chat timeline | `?timeline=1` interleaves work milestones and current listable comment text with changes under one newest-first cursor. The default read omits both. | Unchanged |
 | Journal | `TaskEvent` (`packages/team-admin/src/ticket-history*.ts`) | saved versions plus the Documents change journal (`packages/knowledge/src/page-history.ts`, `change-journal.ts`) |
 | Contract | `TicketActivityPage` in `packages/schemas/src/activity-reads.ts` | `DocumentActivityPage`, same file |
 | How long | as long as the ticket exists | versions and creation as long as the document exists; renames, moves, archive, restore and publish for `FOLDER_SYNC_RETENTION_DAYS.journal` (31) days |

@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Puna me biletat",
-    "intro": "Kur një agjent punon me bileta, merr një bisedë për çdo projekt nën <strong>Në vazhdim</strong>. Sa herë që agjenti fillon punën te një biletë, aty shfaqet një kartë <strong>Puna filloi</strong>, dhe lajmet e asaj pune vijnë si përgjigje nën kartë.",
+    "intro": "Te <strong>Në vazhdim</strong>, çdo projekt ka një bisedë. Kartat e kërkesave tregojnë ecurinë pa sinjalizime ose shenja për mesazhe të palexuara.",
     "items": [
       "Karta shkon te pronari i agjentit nëse agjenti është privat, dhe te personi që nisi punën nëse agjenti është i përbashkët, për sa kohë që ai person mund ta hapë projektin. Puna që një agjent i përbashkët e merr vetë nuk ka kartë: mbetet në kanalin e projektit dhe te bileta.",
-      "Nën kartë, agjenti njofton kur ka bërë një pyetje te bileta, kur puna ka ngecur derisa ta shohë një njeri, dhe kur puna përfundon ose ndalet. Hapat e tij mbeten në fijen e punës së biletës.",
+      "Zgjeroni aktivitetin në kartë për të parë komentet dhe ndryshimet, me më të rejat në krye. Pyetjet vazhdojnë të vijnë si përgjigje.",
       "Për t’u përgjigjur, shkruaj një mesazh të vetëm nën kartë. Nëse është për punën e biletës, agjenti e përcjell fjalë për fjalë te fija e punës së biletës, ku e lexojnë personat që mund ta hapin atë fije. Bashkëngjitjet nuk përcillen: shtoji skedarët te bileta.",
       "Të duhet leje për të redaktuar tabelën e biletës. Nëse ke dërguar disa mesazhe, agjenti mund të të kërkojë ta përsëritësh përgjigjen në një mesazh të vetëm ose ta shkruash te bileta. Nëse puna ka mbaruar ose agjenti nuk mund ta përcjellë përgjigjen tënde, shkruaje te bileta.",
       "Për të ndalur lajmet e një tikete në bisedën tuaj, fshini kartën e saj. Vetë puna vazhdon.",
-      "Nëse një biletë kalon në një projekt që nuk mund ta hapësh, titulli i saj nuk shfaqet më. Publikohet vetëm fundi i punës, si biletë që kaloi në një projekt tjetër.",
+      "Nëse humbni qasjen te kërkesa, karta fsheh hollësitë.",
       "Një bisedë projekti ka skedën <strong>Biletat</strong> me punën e agjentit në atë projekt.",
       "Pasi t’i zhvendosësh përditësimet e një projekti, puna në vazhdim merr një kartë të re në bisedën e re me lajmin e saj të radhës."
     ]
@@ -155,8 +155,7 @@
       "Vetëm bisedat me një agjent ku ka një person të vetëm organizohen kështu. Kanalet dhe bisedat në grup funksionojnë si më parë.",
       "Mesazhet e publikuara tashmë mbeten aty ku janë.",
       "Një rutinë që tashmë publikon në një nga chat-et e tua vazhdon të publikojë aty derisa ta zhvendosësh. Ai chat tani renditet nën <strong>Në vazhdim</strong>, përveç rastit kur është biseda kryesore e agjentit.",
-      "Një rutinë që përsëritet dhe më parë publikonte në bisedën kryesore të agjentit tani publikon në një bisedë të vetën nën <strong>Në vazhdim</strong>. Çfarë ka publikuar tashmë mbetet aty ku ishte.",
-      "Puna me bileta që ka tashmë një kartë <strong>Puna filloi</strong> vazhdon të publikojë lajmet e veta nën atë kartë."
+      "Një rutinë që përsëritet dhe më parë publikonte në bisedën kryesore të agjentit tani publikon në një bisedë të vetën nën <strong>Në vazhdim</strong>. Çfarë ka publikuar tashmë mbetet aty ku ishte."
     ]
   },
   "watch": {

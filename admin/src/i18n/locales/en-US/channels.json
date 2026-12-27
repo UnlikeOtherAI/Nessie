@@ -392,7 +392,7 @@
     "loadFailed": "Couldn't load these tickets."
   },
   "ticketWorkStarted": {
-    "title": "Started work",
+    "title": "Ticket",
     "status": "Status: {{status}}",
     "openThread": "Open the work thread",
     "unavailable": "This ticket isn’t available to you.",

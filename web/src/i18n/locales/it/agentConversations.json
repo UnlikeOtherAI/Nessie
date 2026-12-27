@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Lavoro sui ticket",
-    "intro": "Quando un agente lavora sui ticket, hai una conversazione per progetto in <strong>In corso</strong>. Ogni volta che l’agente inizia a lavorare su un ticket, lì compare una scheda <strong>Lavoro avviato</strong>, e le novità di quel lavoro arrivano come risposte sotto la scheda.",
+    "intro": "In <strong>In corso</strong> ogni progetto ha una conversazione. Le schede dei ticket mostrano i progressi senza avvisi né indicatori di messaggi non letti.",
     "items": [
       "La scheda va al proprietario dell’agente se l’agente è privato, e alla persona che ha avviato il lavoro se è condiviso, purché possa aprire il progetto. Il lavoro che un agente condiviso prende da sé non riceve una scheda: resta nel canale del progetto e sul ticket.",
-      "Sotto la scheda, l’agente avvisa quando ha fatto una domanda sul ticket, quando il lavoro è bloccato finché una persona non lo guarda e quando il lavoro finisce o si ferma. I suoi passaggi restano nel thread di lavoro del ticket.",
+      "Espandi l’attività della scheda per vedere prima i commenti e le modifiche più recenti. Le domande continuano ad arrivare come risposte.",
       "Per rispondere, scrivi un solo messaggio sotto la scheda. Se è destinato al lavoro sul ticket, l’agente lo inoltra parola per parola nel thread di lavoro del ticket, dove lo leggono le persone che possono aprire quel thread. Gli allegati non vengono inoltrati: aggiungi i file sul ticket.",
       "Ti serve il permesso di modificare la bacheca del ticket. Se hai inviato più messaggi, l’agente può chiederti di ripetere la risposta in un solo messaggio o di scriverla sul ticket. Se il lavoro è terminato o l’agente non può inoltrare la tua risposta, scrivila sul ticket.",
       "Per non ricevere più notizie di un ticket nella tua conversazione, elimina la sua scheda. Il lavoro in sé continua.",
-      "Se un ticket passa a un progetto che non puoi aprire, il suo titolo non viene più mostrato. Viene pubblicata solo la fine del lavoro, come un ticket spostato in un altro progetto.",
+      "Se perdi l’accesso al ticket, la scheda ne nasconde i dettagli.",
       "Una conversazione di progetto ha la scheda <strong>Ticket</strong> con il lavoro dell’agente su quel progetto.",
       "Dopo che hai spostato gli aggiornamenti di un progetto, il lavoro già in corso riceve una nuova scheda nella nuova conversazione con la sua prossima novità."
     ]
@@ -155,8 +155,7 @@
       "Solo le conversazioni con un agente in cui c’è una sola persona sono organizzate così. Canali e conversazioni di gruppo funzionano come prima.",
       "I messaggi già pubblicati restano dove sono.",
       "Una routine che pubblica già in una delle tue chat continua a pubblicare lì finché non la sposti. Quella chat ora compare in <strong>In corso</strong>, a meno che non sia la conversazione principale dell’agente.",
-      "Una routine ricorrente che prima pubblicava nella conversazione principale dell’agente ora pubblica in una conversazione dedicata in <strong>In corso</strong>. Ciò che ha già pubblicato resta dov’era.",
-      "Il lavoro su un ticket che ha già una scheda <strong>Lavoro avviato</strong> continua a pubblicare le sue novità sotto quella scheda."
+      "Una routine ricorrente che prima pubblicava nella conversazione principale dell’agente ora pubblica in una conversazione dedicata in <strong>In corso</strong>. Ciò che ha già pubblicato resta dov’era."
     ]
   },
   "watch": {

@@ -47,7 +47,7 @@
       "No mesmo ticket, escolha <strong>Abrir o fio de trabalho</strong>. Vê o agente a trabalhar, e ele publica ali o seu progresso."
     ],
     "after": [
-      "Um cartão <strong>Trabalho iniciado</strong> também aparece na sua conversa com o agente, em <strong>Em curso</strong>. Veja <started>Quando um agente começa no seu ticket</started>."
+      "Um cartão <strong>Pedido</strong> também aparece na sua conversa com o agente, em <strong>Em curso</strong>. Veja <started>Quando um agente começa no seu ticket</started>."
     ]
   },
   "check": {

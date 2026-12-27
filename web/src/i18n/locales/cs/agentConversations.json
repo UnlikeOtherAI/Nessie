@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Práce na úkolech",
-    "intro": "Když agent pracuje na úkolech, dostanete v oddílu <strong>Probíhající</strong> jednu konverzaci pro každý projekt. Pokaždé, když agent začne pracovat na úkolu, objeví se v ní karta <strong>Práce zahájena</strong> a novinky k této práci chodí jako odpovědi pod kartou.",
+    "intro": "V části <strong>Probíhající</strong> má každý projekt vlastní konverzaci. Karty úkolů ukazují postup bez upozornění a bez zvýšení počtu nepřečtených zpráv.",
     "items": [
       "U soukromého agenta jde karta jeho vlastníkovi, u sdíleného agenta tomu, kdo práci spustil, pokud může projekt otevřít. Práce, kterou si sdílený agent vezme sám, kartu nedostane: zůstává v kanálu projektu a na úkolu.",
-      "Pod kartou agent napíše, když se na úkolu na něco zeptal, když práce stojí, dokud se na ni nepodívá člověk, a když práce skončí nebo se zastaví. Jednotlivé kroky zůstávají ve vlákně práce na úkolu.",
+      "Rozbalte na kartě Aktivitu. Komentáře a změny uvidíte od nejnovějších. Otázky nadále přicházejí jako odpovědi.",
       "Chcete-li odpovědět, napište pod kartu jednu zprávu. Pokud je určená pro práci na úkolu, agent ji doslovně předá do vlákna práce na úkolu, kde si ji přečtou lidé, kteří toto vlákno mohou otevřít. Přílohy se nepřenášejí: soubory přidejte k úkolu.",
       "Potřebujete oprávnění upravovat nástěnku úkolu. Pokud jste poslali víc zpráv, agent vás může požádat, abyste odpověď zopakovali v jedné zprávě, nebo abyste ji napsali k úkolu. Pokud práce skončila nebo agent vaši odpověď předat nemůže, napište ji k úkolu.",
       "Chcete-li ve své konverzaci ukončit zprávy o tiketu, smažte jeho kartu. Samotná práce pokračuje.",
-      "Když se úkol přesune do projektu, který nemůžete otevřít, jeho název se přestane zobrazovat. Napíše se jen konec práce, a to jako úkol, který se přesunul do jiného projektu.",
+      "Pokud k úkolu ztratíte přístup, karta skryje jeho podrobnosti.",
       "Konverzace projektu má kartu <strong>Tikety</strong> s prací agenta na tomto projektu.",
       "Po přesunu zpráv projektu dostane rozběhnutá práce se svou další novinkou novou kartu v nové konverzaci."
     ]
@@ -155,8 +155,7 @@
       "Takto se řadí jen konverzace s agentem, ve kterých jste jen vy. Kanály a skupinové konverzace fungují jako dřív.",
       "Zprávy, které už jsou napsané, zůstávají, kde jsou.",
       "Rutina, která už píše do některého z vašich chatů, tam píše dál, dokud ji nepřesunete. Ten chat je teď v oddílu <strong>Probíhající</strong>, pokud to není hlavní konverzace agenta.",
-      "Opakovaná rutina, která dřív psala do hlavní konverzace agenta, teď píše do vlastní konverzace v oddílu <strong>Probíhající</strong>. Co už napsala, zůstává, kde bylo.",
-      "Práce na úkolu, která už má kartu <strong>Práce zahájena</strong>, píše své novinky dál pod tuto kartu."
+      "Opakovaná rutina, která dřív psala do hlavní konverzace agenta, teď píše do vlastní konverzace v oddílu <strong>Probíhající</strong>. Co už napsala, zůstává, kde bylo."
     ]
   },
   "watch": {

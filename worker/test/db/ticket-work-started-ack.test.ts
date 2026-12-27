@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { createChatSurface, readChatComponents, sharedAgentDmKey, TICKET_WORK_STARTED_ACK_TOPIC } from '@nessie/schemas'
-import { assignProjectTask } from '@nessie/team-admin'
+import { assignProjectTask, loadUnreadCountsByThread } from '@nessie/team-admin'
 import { persistAgentNoticeMessage } from '@nessie/team-admin/agent-notice-message'
 import { ticketWorkCardMessageId } from '@nessie/team-admin/ticket-work-conversation'
 
@@ -80,11 +80,10 @@ runDatabaseTest('a board editor\'s move starts work and the agent tells them so 
   const surface = createChatSurface(ack.id, ack.metadata, ack.threadId, ack.role)
   assert.deepEqual(readChatComponents(surface, ack.id, ack.threadId), ['TicketWorkStarted'])
   assert.deepEqual(ack.basisScopes, [{ scopeType: 'project', scopeId: s.projectId }])
-  // An ordinary agent DM's push and realtime publish; a restricted message pushes no preview.
-  const push = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'push.dispatch',
-    payload: { path: ['messageId'], equals: ack.id } } })
-  const pushed = push.payload as { recipientUserIds: string[]; contentSnippet: string; contentVisibility?: string }
-  assert.deepEqual([pushed.recipientUserIds, pushed.contentSnippet, pushed.contentVisibility], [[s.editorId], '', 'generic'])
+  assert.equal(await prisma.queueJob.count({ where: { topic: 'push.dispatch',
+    payload: { path: ['messageId'], equals: ack.id } } }), 0)
+  const unread = async () => (await loadUnreadCountsByThread(prisma, [ack.threadId], s.editorId)).get(ack.threadId)
+  assert.equal(await unread(), 0)
   assert.equal(await prisma.queueJob.count({ where: { topic: 'scheduled-message.publish',
     payload: { path: ['messageId'], equals: ack.id } } }), 1)
   // The card is the first thing said in the project conversation, so open screens are told the DM's list changed.
@@ -95,12 +94,13 @@ runDatabaseTest('a board editor\'s move starts work and the agent tells them so 
       messageId)
     return events.filter((event) => event.data.threadId === ack.threadId).map((event) => event.event)
   }
-  assert.deepEqual(await published(ack.id), ['message.new', 'conversation.updated'])
+  assert.deepEqual(await published(ack.id), ['message.updated', 'conversation.updated'])
   const later = randomUUID()
   await prisma.$transaction((tx) => persistAgentNoticeMessage(tx, { messageId: later, agentId: s.agentId,
     channelId: dm.id, threadId: ack.threadId, organizationId: s.organizationId, content: 'A later notice.',
     basis: [], privateSources: [], push: 'none' }))
   assert.deepEqual(await published(later), ['message.new'])
+  assert.equal(await unread(), 1)
   await prisma.message.delete({ where: { id: later } })
 
   // The same job again, or a second drain, adds nothing.

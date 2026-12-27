@@ -47,7 +47,7 @@
       "I samma ärende väljer du <strong>Öppna arbetstråden</strong>. Du ser agenten arbeta, och den lägger ut sina framsteg där."
     ],
     "after": [
-      "Ett kort <strong>Arbete påbörjat</strong> visas också i din konversation med agenten, under <strong>Pågående</strong>. Se <started>När en agent startar på ditt ärende</started>."
+      "Ett kort <strong>Ärende</strong> visas också i din konversation med agenten, under <strong>Pågående</strong>. Se <started>När en agent startar på ditt ärende</started>."
     ]
   },
   "check": {

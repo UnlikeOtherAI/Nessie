@@ -18,7 +18,8 @@ import {
   type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
 import {
-  feedVisibleMessageSql, loadRoomCountedThreadIds, messageReadStateJoins, roomCountedThreadSql, unreadMessagePredicate,
+  automaticUnreadSql, feedVisibleMessageSql, loadRoomCountedThreadIds, messageReadStateJoins,
+  roomCountedThreadSql, unreadMessagePredicate,
 } from '@nessie/team-admin/feed-visibility'
 import { requestAdmissionFactsOf } from './request-admission-cache.js'
 
@@ -84,7 +85,8 @@ const loadUnreadPreviews = async (
       WHERE t.id IN (${Prisma.join(threadIds.map((id) => Prisma.sql`${id}::uuid`))}) AND ${roomCountedThreadSql('t')}
     ), candidates AS (
       SELECT r.thread_id, m.id, m.created_at, m.user_id, m.root_message_id
-      FROM rooms r JOIN messages m ON m.thread_id = r.thread_id AND ${feedVisibleMessageSql('m')} AND m.created_at >= r.min_read_at
+      FROM rooms r JOIN messages m ON m.thread_id = r.thread_id AND ${feedVisibleMessageSql('m')}
+        AND ${automaticUnreadSql()} AND m.created_at >= r.min_read_at
       UNION
       SELECT r.thread_id, m.id, m.created_at, m.user_id, m.root_message_id
       FROM rooms r JOIN message_unread_marks mum ON mum.member_id = r.id
