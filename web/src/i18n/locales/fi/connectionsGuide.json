@@ -89,7 +89,8 @@
     "title": "Selaa työkalurekisteriä",
     "text": [
       "Rekisteri listaa jokaisen työkalun, jonka agentille voi antaa: Nessien mukana tulevat, yhdistetyistä sovelluksista tulevat ja pariutetusta istunnosta tulevat.",
-      "Vain asennuksen pääkäyttäjät voivat avata kohdan <strong>Pääkäyttäjät → Palaute järjestelmätyökaluista</strong>. Hae ilmoituksia ilmauksella tai suodata ne työkalun tarkalla nimellä. Kun muokkaat hakua, valitsemasi päivämääräjärjestys säilyy."
+      "Vain asennuksen pääkäyttäjät voivat avata kohdan <strong>Pääkäyttäjät → Palaute järjestelmätyökaluista</strong>. Hae ilmoituksia ilmauksella tai suodata ne työkalun tarkalla nimellä. Kun muokkaat hakua, valitsemasi päivämääräjärjestys säilyy.",
+      "Jos merkityshaku ei ole käytettävissä, voit silti hakea raporttien tekstistä. Jos raportti tai luettelo ei lataudu, valitse <strong>Yritä uudelleen</strong>. Suodattimet säilyvät."
     ],
     "steps": [
       "Avaa <strong>Ylläpito</strong> → <strong>Tarkemmat</strong> → <strong>Työkalurekisteri</strong>.",

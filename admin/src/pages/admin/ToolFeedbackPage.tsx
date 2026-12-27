@@ -15,9 +15,9 @@ export const ToolFeedbackPage = () => {
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const { reportId } = useParams<{ reportId: string }>()
-  const { filters, change, list, detail, query, location } = useFeedbackReports(reportId)
+  const { filters, change, list, listRead, detail, query, location } = useFeedbackReports(reportId)
   if (reportId) return <ToolFeedbackDetailView words={words} report={permitted ? detail.data : undefined}
-    permitted={permitted} loading={detail.isPending} error={detail.isError}
+    permitted={permitted} read={detail}
     onBack={() => {
       if (navigation) navigation.performBack()
       else void navigate(`${PATH}${location.search}`)
@@ -25,9 +25,11 @@ export const ToolFeedbackPage = () => {
     onGroup={() => { void navigate(`${PATH}?similarTo=${encodeURIComponent(reportId)}&sort=similarity`) }} />
   return <ToolFeedbackView words={words} permitted={permitted} filters={filters} onChange={change}
     reports={permitted ? list.data?.reports ?? [] : []} total={permitted ? list.data?.total ?? 0 : 0}
-    loading={list.isPending} error={list.isError || Boolean(query.similarTo && detail.isError)}
+    read={listRead}
     semanticAvailable={list.data?.semanticAvailable}
-    groupTitle={query.similarTo ? detail.data?.title ?? words.loading : undefined}
-    onClearGroup={() => { void navigate(PATH, { replace: true, state: location.state }) }}
+    group={query.similarTo ? {
+      title: detail.isPending ? words.loading : detail.data?.title,
+      clear: () => { void navigate(PATH, { replace: true, state: location.state }) },
+    } : undefined}
     onOpen={(report) => { void navigate(`${PATH}/${encodeURIComponent(report.id)}${location.search}`) }} />
 }

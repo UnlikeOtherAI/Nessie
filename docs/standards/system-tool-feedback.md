@@ -67,6 +67,13 @@ trimmed values after a 300 ms debounce. The fields enforce the query schema's
 starts in similarity order and editing it preserves an explicit date sort.
 All seven supported locales provide the same controls and source-ID labels.
 
+**Search reports** covers text and meaning matches. When the service cannot
+rank by meaning, the status explains that text search still works. Within a
+group the field keeps its group-specific text label. A failed report, list or
+group title offers Retry with the same filters and page. A group title and
+its results load separately, so retry only the failed reads. A caller denied
+access gets no Retry and makes no report requests.
+
 Focused verification uses `DATABASE_URL=… pnpm exec turbo run
 test:system-tool-feedback --filter=@nessie/api --filter=@nessie/worker
 --concurrency=2`. Browser fixture verification is local/headless, through the

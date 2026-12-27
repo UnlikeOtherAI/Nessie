@@ -76,7 +76,11 @@ private fun Filters(
     )
     AdvancedButton(session.adminText("agents.mailbox.searchButton"), icon = NessieIconName.Search) {
         val query = typed.trim()
-        val sort = if (group.isNotEmpty()) filters.sort else if (query.isEmpty()) "newest" else "similarity"
+        val sort = when {
+            group.isNotEmpty() || filters.query.isEmpty() == query.isEmpty() -> filters.sort
+            query.isEmpty() -> "newest"
+            else -> "similarity"
+        }
         change(filters.copy(query = query, tool = typedTool.trim(), sort = sort, page = 1))
     }
     AdvancedChoice(

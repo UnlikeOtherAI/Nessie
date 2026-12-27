@@ -89,7 +89,8 @@
     "title": "Telusuri registri alat",
     "text": [
       "Registri mencantumkan setiap alat yang dapat diberikan kepada agen: yang dikirim Nessie, yang berasal dari aplikasi terhubung, dan yang berasal dari sesi yang dipasangkan.",
-      "Hanya pengguna super pada instalasi ini yang dapat membuka <strong>Pengguna super → Masukan tentang alat sistem</strong>. Cari laporan dengan frasa atau saring berdasarkan nama persis alat. Jika Anda mengubah frasa, urutan tanggal yang Anda pilih tetap berlaku."
+      "Hanya pengguna super pada instalasi ini yang dapat membuka <strong>Pengguna super → Masukan tentang alat sistem</strong>. Cari laporan dengan frasa atau saring berdasarkan nama persis alat. Jika Anda mengubah frasa, urutan tanggal yang Anda pilih tetap berlaku.",
+      "Jika pencarian berdasarkan makna tidak tersedia, Anda tetap dapat mencari di dalam teks laporan. Jika laporan atau daftar gagal dimuat, pilih <strong>Coba lagi</strong> untuk mempertahankan filter."
     ],
     "steps": [
       "Buka <strong>Admin</strong> → <strong>Lanjutan</strong> → <strong>Registri alat</strong>.",

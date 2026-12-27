@@ -398794,49 +398794,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load reports. Try again."
+            "value": "Could not load reports."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zprávy se nepodařilo načíst. Zkuste to znovu."
+            "value": "Zprávy se nepodařilo načíst."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Berichte konnten nicht geladen werden. Erneut versuchen."
+            "value": "Berichte konnten nicht geladen werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load reports. Try again."
+            "value": "Could not load reports."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load reports. Try again."
+            "value": "Could not load reports."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron cargar los informes. Inténtalo de nuevo."
+            "value": "No se pudieron cargar los informes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger les rapports. Réessayez."
+            "value": "Impossible de charger les rapports."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare i rapporti. Riprova."
+            "value": "Impossibile caricare i rapporti."
           }
         }
       }
@@ -399626,49 +399626,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search by meaning"
+            "value": "Search reports"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hledat podle významu"
+            "value": "Hledat ve zprávách"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach Bedeutung suchen"
+            "value": "Berichte durchsuchen"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search by meaning"
+            "value": "Search reports"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search by meaning"
+            "value": "Search reports"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar por significado"
+            "value": "Buscar en los informes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher par sens"
+            "value": "Rechercher dans les rapports"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerca per significato"
+            "value": "Cerca nei rapporti"
           }
         }
       }
