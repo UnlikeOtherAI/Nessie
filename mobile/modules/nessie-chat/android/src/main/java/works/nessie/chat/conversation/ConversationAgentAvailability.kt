@@ -35,11 +35,19 @@ internal fun rememberAgentAvailability(
     }
     val read = readPage(agent.id, tick) { session.get("/api/v1/agents/${segment(agent.id)}/availability") }
     val value = read.value?.takeUnless { read.failed } ?: JSONObject()
+    val expiry = value.text("validUntil")
+    var expired by remember(expiry) { mutableStateOf(false) }
+    LaunchedEffect(expiry) {
+        val until = parseTime(expiry)?.time ?: return@LaunchedEffect
+        delay((until - System.currentTimeMillis()).coerceAtLeast(0L))
+        expired = true
+    }
+    if (value.text("reason") == "unconfigured" && value.optJSONObject("inference") == null) return null
     val label = agentAvailabilityLabel(session.copy, value) ?: if (local) {
         session.copy(if (agent.text("provider") == "executor/chatgpt") "ChatGPT availability unknown"
             else "Local model availability unknown")
     } else return null
-    return AgentAvailability(agent.id, value, label)
+    return remember(agent.id, value, label, expired) { AgentAvailability(agent.id, value, label) }
 }
 
 @Composable

@@ -134,9 +134,16 @@ internal fun ConversationPage(session: PageSession) {
         NessieScreen(topBar = { PageTopBar(copy("Messages"), leading = NessieBarLeading.Back {
             session.emit("back")
         }) }) {
-            if ((ticket.loading || detail.loading) && !ticket.failed && !detail.failed)
+            if ((ticket.loading || detail.loading) && !ticket.failed && !detail.failed) {
+                if (route.root.isEmpty() && route.section.isEmpty()) {
+                    NessieChipStrip {
+                        if (dmAgent != null) NessieChip(copy("Conversations"))
+                        NessieChip(copy("Messages"), isSelected = true)
+                        NessieChip(copy("Files"))
+                    }
+                }
                 NessieSpinner(label = copy("Loading…"))
-            else NessieErrorState(copy("Conversation unavailable"), onRetry = actions::refresh)
+            } else NessieErrorState(copy("Conversation unavailable"), onRetry = actions::refresh)
         }
         return
     }
@@ -279,6 +286,15 @@ internal fun ConversationPage(session: PageSession) {
                     ).toTypedArray(),
                 )))
             AgentVoiceBanner(session)
+            if (channel != null && !info && !search && !files && !tools && !restricted && route.root.isEmpty()) {
+                NessieChipStrip {
+                    tabs.forEach { (key, label) ->
+                        NessieChip(label, isSelected = tab == key, onClick = {
+                            if (key == "conversations") session.open(route.roomPath) else requested = key
+                        })
+                    }
+                }
+            }
         },
         bottomBar = if (refusal != null) {
             { NessieBottomBar { ConversationPostRefusalNotice(session, refusal) } }
@@ -316,15 +332,6 @@ internal fun ConversationPage(session: PageSession) {
             tools -> ConversationThreads(session, route, channel, agents, false, organisationRevision,
                 readsExchanges = readsExchanges)
             else -> {
-                if (route.root.isEmpty()) {
-                    NessieChipStrip {
-                        tabs.forEach { (key, label) ->
-                            NessieChip(label, isSelected = tab == key, onClick = {
-                                if (key == "conversations") session.open(route.roomPath) else requested = key
-                            })
-                        }
-                    }
-                }
                 ConversationMoveStatus(session, route, move)
                 if (ticket.failed) NessieErrorState(copy("Conversation unavailable"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
                 if (ticketWork != null && (!ticketWork.optBoolean("viewerCanPost", true) ||
