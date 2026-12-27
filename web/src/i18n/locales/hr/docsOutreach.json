@@ -88,6 +88,7 @@
     ],
     "after": [
       "Pritisnite × pokraj „Još nije poslano” da biste ponovno vidjeli sve kartice u odjeljku Izlazno.",
+      "Prije nego što odaberete „Pošalji sve”, učitajte i ostale poruke koje želite uključiti. Odjednom možete potvrditi do 500 poruka. Nessie preskače poruke izmijenjene nakon otvaranja prozora za potvrdu.",
       "Na telefonu poruka ispunjava cijeli zaslon, s potpisom ispod teksta, a ono što upišete sprema se samo od sebe. Dodirnite adresu da prikažete <strong>Kopija</strong>. Dodirnite tekst za oblikovanje i priloge iznad tipkovnice. Papirnati avion na vrhu šalje poruku; ako ne možete slati s njezine adrese, prvo nudi vašu. <strong>Više</strong> sadrži <strong>Zakaži…</strong>, <strong>Vrati agentu…</strong>, <strong>Praćenje otvaranja</strong>, <strong>Povijest izmjena</strong>, <strong>Zašto ova poruka</strong> i <strong>Ne šalji</strong>.",
       "U Izlazno → Poslano filtrirajte e-poštu prema ishodu. Razgovori kontakta prikazuju vraćene poruke i razlog.",
       "Praćenje otvaranja uključeno je prema zadanim postavkama. Isključite ga uz naslov poruke za jednu e-poruku ili u postavkama klijenata za cijeli tim. U poslanim porukama vidite kada je slika učitana. Aplikacija za poštu može je učitati automatski.",

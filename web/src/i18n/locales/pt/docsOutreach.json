@@ -88,6 +88,7 @@
     ],
     "after": [
       "Pressione × ao lado de “Ainda não enviados” para voltar a ver todas as abas da Caixa de saída.",
+      "Antes de escolher “Enviar tudo”, carregue as outras mensagens que deseja incluir. Você pode confirmar até 500 de cada vez. A Nessie ignora as que forem alteradas após a abertura da janela de confirmação.",
       "No telemóvel a mensagem ocupa o ecrã inteiro, com a assinatura por baixo do texto, e o que escreve guarda-se sozinho. Toque num endereço para mostrar <strong>Cc</strong>. Toque no texto para ver a formatação e os anexos por cima do teclado. O avião de papel no topo envia a mensagem; se não puder enviar a partir desse endereço, oferece-lhe primeiro o seu. Em <strong>Mais</strong> estão <strong>Agendar…</strong>, <strong>Devolver ao agente…</strong>, <strong>Acompanhamento de aberturas</strong>, <strong>Histórico de revisões</strong>, <strong>Porque esta mensagem</strong> e <strong>Não enviar</strong>.",
       "Em Caixa de saída → Enviados, filtre os e-mails por resultado. As conversas do contacto mostram os e-mails devolvidos e o motivo.",
       "O acompanhamento de aberturas está ativo por predefinição. Desative-o junto ao título da mensagem para um email ou nas definições de clientes para toda a equipa. Nas mensagens enviadas vê quando a imagem foi carregada. A aplicação de email pode carregá-la automaticamente.",

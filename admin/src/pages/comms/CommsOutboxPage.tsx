@@ -1,5 +1,6 @@
 import '../../components/features/comms/comms.css'
 import { ApiClientError } from '@nessie/client-core'
+import type { OutboxSendAllInput } from '@nessie/schemas'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useParams } from 'react-router-dom'
@@ -101,7 +102,7 @@ export const CommsOutboxPage = () => {
   const detailDenied = commsReadAccessDenied(opened) || commsReadAccessDenied(list)
   const exact = !detailDenied && !opened.isError && opened.data?.id === itemId ? opened.data : undefined
   const items = listed.filter(item => !detailDenied || item.id !== itemId)
-    .map(item => drafts.withDraft(exact && item.id === exact.id && exact.revision >= item.revision ? exact : item))
+    .map(item => drafts.forQueue(exact && item.id === exact.id && exact.revision >= item.revision ? exact : item))
   const selected = exact && drafts.withDraft(exact)
   const local = exact && drafts.conflict(exact)
   const senders = useOutboxEmailSenders(selected?.channel === 'email').data?.senders
@@ -172,17 +173,10 @@ export const CommsOutboxPage = () => {
     }).finally(() => setBusy(null))
   }
 
-  const handleSendAll = async () => {
-    if (criteria.view !== 'to_review' && criteria.view !== 'scheduled') return
+  const handleSendAll = async (input: OutboxSendAllInput) => {
     setQueueNotice(null)
     try {
-      const result = await sendAll.mutateAsync({
-        view: criteria.view,
-        ...(criteria.mine ? { mine: true } : {}),
-        ...(criteria.request ? { request: criteria.request } : {}),
-        ...(criteria.lifecycle ? { lifecycle: criteria.lifecycle } : {}),
-        ...(criteria.unsent ? { unsent: true } : {}),
-      })
+      const result = await sendAll.mutateAsync(input)
       if (result.queued > 0) {
         setQueueNotice({
           tone: 'success',

@@ -88,6 +88,7 @@
     ],
     "after": [
       "A Kimenő üzenetek összes lapjának újbóli megjelenítéséhez nyomja meg a „Még nincs elküldve” melletti × jelet.",
+      "Az „Összes küldése” kiválasztása előtt töltse be a többi elküldeni kívánt üzenetet is. Egyszerre legfeljebb 500 üzenetet erősíthet meg. A Nessie kihagyja azokat, amelyek a megerősítő ablak megnyitása után megváltoznak.",
       "Telefonon az üzenet kitölti a képernyőt, a szöveg alatt az aláírással, és amit beír, magától mentődik. Koppintson egy címre a <strong>Másolat</strong> megjelenítéséhez. Koppintson a szövegre a formázáshoz és a mellékletekhez, amelyek a billentyűzet fölött jelennek meg. A tetején lévő papírrepülő küldi el az üzenetet; ha nem tud abból a címből küldeni, először az Ön címét ajánlja fel. A <strong>Továbbiak</strong> menüben: <strong>Ütemezés…</strong>, <strong>Visszaküldés az ügynöknek…</strong>, <strong>Megnyitáskövetés</strong>, <strong>Változtatási előzmények</strong>, <strong>Miért ez az üzenet</strong> és <strong>Ne küldje el</strong>.",
       "A Kimenő üzenetek → Elküldött nézetben eredmény szerint szűrheted az e-maileket. A kapcsolat beszélgetései mutatják a visszapattant leveleket és az okot.",
       "A megnyitáskövetés alapból be van kapcsolva. Egy levélnél az üzenet címe mellett, a csapatnál az ügyfélbeállításokban kapcsolhatja ki. Az elküldött leveleknél látható a kép betöltésének ideje. A levelezőprogram automatikusan is betöltheti.",

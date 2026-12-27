@@ -139,6 +139,27 @@ try {
     assert.equal(await queue.getByText('The Crown & Anchor', { exact: true }).count(), 0)
     await removeRequest.click()
     await see(tab, 'The Crown & Anchor')
+
+    // Send all confirms only loaded drafts. Cancel, load another, then check the
+    // mocked server leaves the next page waiting for its own review.
+    await tab.goto(`${FIXTURE}?${page('/comms/outbox', 'state=paged')}`)
+    const sendAll = queue.getByRole('button', { name: 'Send all', exact: true })
+    const confirm = tab.getByRole('dialog')
+    await sendAll.click()
+    await confirm.getByText('Send 1 message?', { exact: true }).waitFor()
+    await confirm.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await queue.getByRole('button', { name: 'Load more messages' }).click()
+    await see(tab, 'The Old Forge')
+    await sendAll.click()
+    await confirm.getByText('Send 2 messages?', { exact: true }).waitFor()
+    await confirm.getByRole('button', { name: 'Send all', exact: true }).click()
+    await see(tab, 'Sending 2 messages in paced batches.')
+    await see(tab, 'The Red Lion')
+    await queue.getByRole('tab', { name: /^Scheduled/ }).click()
+    await see(tab, 'The Crown & Anchor')
+    await see(tab, 'The Old Forge')
+    assert.equal(await queue.getByText('The Red Lion', { exact: true }).count(), 0)
+
     await tab.goto(`${FIXTURE}?${page('/comms/outbox?view=sent', 'state=historical-bounce')}`)
     await see(tab, 'Nothing to review yet')
     await tab.getByRole('button', { name: 'Filters' }).click()

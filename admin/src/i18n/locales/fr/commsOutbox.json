@@ -295,7 +295,7 @@
     "confirm": "Tout envoyer",
     "confirmTitle_one": "Envoyer {{count}} message ?",
     "confirmTitle_other": "Envoyer {{count}} messages ?",
-    "confirmBody": "Les messages sont envoyés par lots espacés afin de protéger la réputation de votre boîte mail.",
+    "confirmBody": "Seuls les messages enregistrés dans la liste chargée sont comptés. Nessie les envoie par lots et ignore ceux qui changent après l’ouverture de cette fenêtre.",
     "started_one": "Envoi de {{count}} message.",
     "started_other": "Envoi de {{count}} messages par lots espacés.",
     "startedWithSkipped": "Envoi de {{queued}} messages par lots espacés ({{skipped}} ignorés).",

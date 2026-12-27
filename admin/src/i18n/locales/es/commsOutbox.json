@@ -295,7 +295,7 @@
     "confirm": "Enviar todo",
     "confirmTitle_one": "¿Enviar {{count}} mensaje?",
     "confirmTitle_other": "¿Enviar {{count}} mensajes?",
-    "confirmBody": "Los mensajes se envían en lotes espaciados para proteger la reputación de tu buzón.",
+    "confirmBody": "Solo se cuentan los mensajes guardados de la lista cargada. Nessie los envía por lotes y omite los que cambien después de abrir esta ventana.",
     "started_one": "Enviando {{count}} mensaje.",
     "started_other": "Enviando {{count}} mensajes en lotes espaciados.",
     "startedWithSkipped": "Enviando {{queued}} mensajes en lotes espaciados ({{skipped}} omitidos).",

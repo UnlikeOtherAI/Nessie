@@ -295,7 +295,7 @@
     "confirm": "Alle senden",
     "confirmTitle_one": "{{count}} Nachricht senden?",
     "confirmTitle_other": "{{count}} Nachrichten senden?",
-    "confirmBody": "Nachrichten werden in zeitlich gestaffelten Stapeln gesendet, um den Ruf Ihres Postfachs zu schützen.",
+    "confirmBody": "Es zählen nur gespeicherte Nachrichten in der geladenen Liste. Nessie sendet sie in Gruppen und überspringt alle, die sich nach dem Öffnen dieses Fensters ändern.",
     "started_one": "{{count}} Nachricht wird gesendet.",
     "started_other": "{{count}} Nachrichten werden in gestaffelten Stapeln gesendet.",
     "startedWithSkipped": "{{queued}} Nachrichten werden in gestaffelten Stapeln gesendet ({{skipped}} übersprungen).",

@@ -295,7 +295,7 @@
     "confirm": "Send all",
     "confirmTitle_one": "Send {{count}} message?",
     "confirmTitle_other": "Send {{count}} messages?",
-    "confirmBody": "Messages are sent in paced batches to protect your mailbox reputation.",
+    "confirmBody": "Only saved messages in the loaded list count. Nessie sends them in batches and skips any that change after this window opens.",
     "started_one": "Sending {{count}} message.",
     "started_other": "Sending {{count}} messages in paced batches.",
     "startedWithSkipped": "Sending {{queued}} messages in paced batches ({{skipped}} skipped).",

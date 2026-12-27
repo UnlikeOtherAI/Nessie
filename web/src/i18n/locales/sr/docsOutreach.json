@@ -88,6 +88,7 @@
     ],
     "after": [
       "Pritisnite × pored „Još nije poslato“ da biste ponovo videli sve kartice u Odlaznoj pošti.",
+      "Pre nego što izaberete „Pošalji sve“, učitajte i ostale poruke koje želite da uključite. Odjednom možete da potvrdite do 500 poruka. Nessie preskače poruke izmenjene nakon otvaranja prozora za potvrdu.",
       "Na telefonu poruka zauzima ceo ekran, sa potpisom ispod teksta, a ono što kucate se čuva automatski. Dodirnite adresu da se prikaže <strong>Kopija</strong>. Dodirnite tekst za formatiranje i priloge iznad tastature. Papirni avion na vrhu šalje poruku; ako ne možete da pošaljete sa njene adrese, prvo ponudi vašu. U <strong>Više</strong> su <strong>Zakaži…</strong>, <strong>Vrati agentu…</strong>, <strong>Praćenje otvaranja</strong>, <strong>Istorija izmena</strong>, <strong>Zašto ova poruka</strong> i <strong>Ne šalji</strong>.",
       "U Odlaznoj pošti → Poslato koristite Ishod imejla da filtrirate poruke. Kartica Razgovori kontakta prikazuje odbijene imejlove i njihove razloge.",
       "Praćenje otvaranja je uključeno od početka. Isključite ga pored Poruke za jedan imejl ili pod Admin → Klijenti → Praćenje imejla za ceo tim. Poslato pokazuje kada se slika za praćenje učitala. Aplikacije za poštu mogu same da učitavaju slike.",

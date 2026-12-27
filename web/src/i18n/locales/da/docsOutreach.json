@@ -88,6 +88,7 @@
     ],
     "after": [
       "Tryk på × ud for »Ikke sendt endnu« for at se alle faner i Udbakke igen.",
+      "Indlæs de øvrige beskeder, du vil have med, før du vælger »Send alle«. Du kan bekræfte op til 500 ad gangen. Nessie springer beskeder over, hvis de ændres, efter at bekræftelsesvinduet er åbnet.",
       "På telefonen fylder beskeden skærmen, med sin signatur under teksten, og det, du skriver, gemmes automatisk. Tryk på en adresse for at vise <strong>Cc</strong>. Tryk på teksten for formatering og vedhæftninger over tastaturet. Papirflyveren øverst sender beskeden; kan du ikke sende fra dens adresse, tilbyder den først din egen. Under <strong>Mere</strong> finder du <strong>Planlæg…</strong>, <strong>Send tilbage til agent…</strong>, <strong>Spor åbninger</strong>, <strong>Revisionshistorik</strong>, <strong>Hvorfor denne besked</strong> og <strong>Send ikke</strong>.",
       "I Udbakke → Sendt kan du filtrere mails efter resultat. Kontaktens samtaler viser returnerede mails og årsagen.",
       "Sporing af åbninger er slået til. Slå den fra ved beskedens overskrift for én mail eller i kundeindstillingerne for hele teamet. Under Sendt vises tidspunktet for billedets indlæsning. Mailprogrammet kan hente det automatisk.",

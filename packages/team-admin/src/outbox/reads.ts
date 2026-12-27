@@ -198,6 +198,7 @@ const viewTimeWhere = (
  * a time window on the list's own time, and where the page starts.
  */
 export type OutboxListOptions = {
+  onlyIds?: string[]
   evidenceEndpointIds?: readonly string[]
   readable?: Prisma.OutboxItemWhereInput
   since?: Date
@@ -254,6 +255,7 @@ export const listOutboxItems = async (
   const rows = await db.outboxItem.findMany({
     where: { AND: [
       outboxReadableWhere(scope),
+      ...(options.onlyIds ? [{ id: { in: options.onlyIds } }] : []),
       ...(contactItems ? [{ id: { in: contactItems.map(item => item.id) } }] : []),
       outboxListWhere(options.readable ?? {}, { ...query, view }),
       ...(query.delivery ? [deliveryWhere(query.delivery)] : []),

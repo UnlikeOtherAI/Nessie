@@ -88,6 +88,7 @@
     ],
     "after": [
       "Tryck på × bredvid ”Inte skickat än” för att visa alla flikar i Utkorg igen.",
+      "Läs in övriga meddelanden du vill ta med innan du väljer ”Skicka alla”. Du kan bekräfta upp till 500 åt gången. Nessie hoppar över meddelanden som ändras efter att bekräftelsefönstret öppnas.",
       "På telefonen fyller meddelandet hela skärmen, med signaturen under texten, och det du skriver sparas automatiskt. Tryck på en adress för att visa <strong>Kopia</strong>. Tryck på texten för formatering och bilagor ovanför tangentbordet. Pappersflygplanet högst upp skickar meddelandet; om du inte kan skicka från dess adress erbjuds din egen först. Under <strong>Mer</strong> finns <strong>Schemalägg…</strong>, <strong>Skicka tillbaka till agenten…</strong>, <strong>Öppningsspårning</strong>, <strong>Versionshistorik</strong>, <strong>Varför detta meddelande</strong> och <strong>Skicka inte</strong>.",
       "I Utkorg → Skickat kan du filtrera mejl efter resultat. Kontaktens konversationer visar mejl som kommit i retur och orsaken.",
       "Öppningsspårning är på som standard. Stäng av den vid meddelandets rubrik för ett mejl eller i kundinställningarna för hela teamet. Under Skickat visas när bilden laddades. Mejlappar kan ladda den automatiskt.",

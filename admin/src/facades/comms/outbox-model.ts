@@ -1,4 +1,5 @@
 import {
+  OUTBOX_LIMITS,
   OUTBOX_PATH,
   OUTBOX_UNSENT_VIEWS,
   OUTBOX_VIEWS,
@@ -7,6 +8,7 @@ import {
   parseOutboxEmailAddresses,
   type CommsEndpoint,
   type OutboxItem,
+  type OutboxSendAllInput,
   type OutboxView,
   type OutboxViewCounts,
 } from '@nessie/schemas'
@@ -186,6 +188,17 @@ export const outboxItemCanQuickSend = (item: Pick<OutboxItem, 'status' | 'canCha
   if (!item.message.body.trim()) return false
   if (item.channel === 'email' && !item.message.subject?.trim()) return false
   return true
+}
+
+/** Capture the same loaded, sendable drafts that the dialog counts, even if the queue refreshes while it is open. */
+export const outboxSendAllInput = (items: readonly OutboxItem[], criteria: OutboxCriteria): OutboxSendAllInput | null => {
+  const { view, mine, request, lifecycle, unsent } = criteria
+  if (criteria.allStatuses || (view !== 'to_review' && view !== 'scheduled')) return null
+  const confirmed = outboxItemsIn(items, criteria).filter(outboxItemCanQuickSend).slice(0, OUTBOX_LIMITS.listItems)
+    .map(({ id, revision }) => ({ id, expectedRevision: revision }))
+  if (!confirmed.length) return null
+  return { view, confirmed, ...(mine ? { mine } : {}), ...(request ? { request } : {}),
+    ...(lifecycle ? { lifecycle } : {}), ...(unsent ? { unsent } : {}) }
 }
 
 /** Whether a row can be skipped via swipe (don't send and don't re-contact in first-contact batches). */

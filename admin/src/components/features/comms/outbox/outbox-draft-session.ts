@@ -46,6 +46,13 @@ export class OutboxDraftSession {
       ? { ...item, message: editor.message } : item
   }
 
+  /** Swipe and bulk actions operate on saved revisions. The reader can flush an edit or resolve a conflict. */
+  forQueue = (item: OutboxItem): OutboxItem => {
+    const editor = this.editors.get(item.id)
+    const draft = this.withDraft(item)
+    return editor && editor.message !== editor.saved ? { ...draft, canChange: false, canSend: false } : draft
+  }
+
   change(item: OutboxItem, message: OutboxMessage, save: Save, refused: (id: string, error: unknown) => void) {
     if (this.conflict(item)) return
     let editor = this.editors.get(item.id)

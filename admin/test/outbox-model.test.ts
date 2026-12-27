@@ -18,6 +18,7 @@ import {
   outboxOthersWaiting,
   outboxPath,
   outboxRecipientPerson,
+  outboxSendAllInput,
   outboxSuggestedTime,
   type OutboxItem,
 } from '../src/facades/comms/outbox-model'
@@ -34,6 +35,22 @@ const item = (id: string, status: OutboxItem['status'], requestId = REQUEST): Ou
   id, message: { body: 'Hi', subject: 'Hello' }, preparedAt: '2026-11-09T09:00:00.000Z', reason: 'Close by.',
   recipient: { address: `${id}@example.test`, name: id, seed: id }, requestId, requestTitle: 'Pubs',
   revision: 0, rewritten: false, status,
+})
+
+test('Send all snapshots just the eligible revisions in the loaded queue', () => {
+  const ready = item('a', 'to_review')
+  const rows = [ready, item('b', 'scheduled'), item('c', 'to_review', OTHER),
+    { ...item('d', 'to_review'), canSend: false }, { ...item('e', 'to_review'), revision: 8 }]
+  const criteria = outboxCriteria(`?unsent=true&view=to_review&mine=true&request=${REQUEST}`)
+  const batch = outboxSendAllInput(rows, criteria)
+  ready.revision++
+  rows.push(item('f', 'to_review'))
+  assert.deepEqual(batch, { view: 'to_review', request: REQUEST, mine: true, unsent: true,
+    confirmed: [{ id: 'a', expectedRevision: 0 }, { id: 'e', expectedRevision: 8 }] })
+  assert.equal(outboxSendAllInput(rows, outboxCriteria('?unsent=true')), null)
+  assert.equal(outboxSendAllInput([], criteria), null)
+  const many = Array.from({ length: 501 }, (_, index) => item(String(index), 'scheduled'))
+  assert.equal(outboxSendAllInput(many, { view: 'scheduled' })?.confirmed.length, 500)
 })
 
 test('the address holds the list and the request; To review is the default and unnamed', () => {

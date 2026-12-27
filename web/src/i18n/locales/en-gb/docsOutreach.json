@@ -88,6 +88,7 @@
     ],
     "after": [
       "Press × next to “Not sent yet” to see all the Outbox tabs again.",
+      "Load any other messages you want to include before choosing “Send all”. You can confirm up to 500 at a time. Nessie skips any that change after the confirmation window opens.",
       "On a phone the message fills the screen, with its signature under the text, and what you type saves itself. Tap an address to show <strong>Cc</strong>. Tap the text for formatting and attachments above the keyboard. The paper plane at the top sends the message; if you cannot send from its address, it offers yours first. <strong>More</strong> has <strong>Schedule…</strong>, <strong>Send back to agent…</strong>, <strong>Track opens</strong>, <strong>Revision history</strong>, <strong>Why this message</strong> and <strong>Don’t send</strong>.",
       "In Outbox → Sent, use Email outcome to filter messages. The contact’s Conversations tab shows bounced emails and their reasons.",
       "Open tracking starts on. Turn it off beside Message for one email, or under Admin → Clients → Email tracking for the team. Sent shows when the tracking image loaded. Mail apps can load images automatically.",

@@ -88,6 +88,7 @@
     ],
     "after": [
       "Naciśnij × obok opcji „Jeszcze niewysłane”, aby znów zobaczyć wszystkie karty w Skrzynce nadawczej.",
+      "Zanim wybierzesz „Wyślij wszystkie”, wczytaj pozostałe wiadomości, które chcesz uwzględnić. Możesz potwierdzić do 500 naraz. Nessie pomija wiadomości zmienione po otwarciu okna potwierdzenia.",
       "Na telefonie wiadomość zajmuje cały ekran, z podpisem pod tekstem, a to, co wpisujesz, zapisuje się automatycznie. Dotknij adresu, aby pokazać <strong>DW</strong>. Dotknij tekstu, aby zobaczyć formatowanie i załączniki nad klawiaturą. Ikona papierowego samolotu u góry wysyła wiadomość; jeśli nie możesz wysłać z jej adresu, najpierw zaproponuje twój. <strong>Więcej</strong> zawiera <strong>Zaplanuj…</strong>, <strong>Odeślij do agenta…</strong>, <strong>Śledzenie otwarć</strong>, <strong>Historia zmian</strong>, <strong>Dlaczego ta wiadomość</strong> i <strong>Nie wysyłaj</strong>.",
       "W Skrzynce nadawczej → Wysłane filtruj e-maile według wyniku. Rozmowy kontaktu pokazują zwrócone wiadomości i przyczynę zwrotu.",
       "Śledzenie otwarć jest domyślnie włączone. Wyłącz je obok nagłówka wiadomości dla jednego e-maila lub w ustawieniach klientów dla całego zespołu. W wysłanych wiadomościach widać czas wczytania obrazu. Program pocztowy może go wczytać automatycznie.",
