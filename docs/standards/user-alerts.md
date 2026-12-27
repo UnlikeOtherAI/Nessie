@@ -51,6 +51,8 @@ Active selected-team members are `@mention`able; only room readers are notified.
 
 Tests: `api/test/org-wide-mentions-postgres.test.ts`, `worker/test/mention-alerts.test.ts`, `worker/test/push-dispatch.test.ts`, `admin/test/org-wide-mentions.test.ts`.
 
+Live progress is no alert: it writes no `UserAlert` row and has its own delivery ([live progress](live-progress.md)).
+
 ## Team invitations
 
 - `UserAlert.organizationId` = **bell's org** (not inviting org, so user can see it). Inviting org rides in metadata (`organizationId`, `orgName`). Acceptance posts metadata org to `POST /api/v1/identity/team/invitations/:inviteId/accept` (ignores session active org).

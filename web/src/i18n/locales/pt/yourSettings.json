@@ -389,6 +389,18 @@
         "Uma conversa silenciada não envia push, mesmo quando o mencionam. O alerta continua a aparecer no seu sino. Os anúncios que os administradores marcam como obrigatórios chegam-lhe mesmo de uma conversa silenciada; veja <channels>Canais e mensagens diretas</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Progresso ao vivo no seu celular",
+      "text": [
+        "Em <strong>Notificações</strong>, em <strong>Progresso ao vivo</strong>, você vê os trabalhos dos agentes que acompanha agora no seu celular. Para começar a acompanhar um trabalho, <liveProgress>peça a um agente o progresso ao vivo</liveProgress>."
+      ],
+      "items": [
+        "Toque em <strong>Parar</strong> ao lado de um trabalho para tirá-lo do seu celular. O trabalho continua.",
+        "Desative <strong>Permitir que os agentes mostrem o progresso no meu celular</strong> para remover o que está lá agora e não permitir mais nada.",
+        "Com <strong>Mostrar texto da mensagem</strong> desativado, o progresso ao vivo mostra até onde o trabalho chegou, sem o nome dele nem as etapas.",
+        "<strong>Horário silencioso</strong> e <strong>Modo de foco</strong> não o seguram, porque você pediu."
+      ]
+    },
     "supervisionChoices": {
       "title": "Alertas sobre pessoas que supervisiona",
       "text": [

@@ -187,6 +187,23 @@
       "<strong>Klar</strong> eller <strong>Avbrutet</strong>: den har avslutats."
     ]
   },
+  "liveProgress": {
+    "title": "Följ live-framsteg på din telefon",
+    "intro": "Be vilken agent som helst om live-framsteg, så följer en avisering på din telefon med arbetet tills det är klart. Du behöver Nessie-appen på telefonen, inloggad i samma team, med aviseringar tillåtna.",
+    "steps": [
+      "I en konversation med agenten skriver du vad du vill följa, till exempel <strong>Ge mig live-framsteg för releasen</strong> eller <strong>Lägg de här tre ärendena på min telefon</strong>.",
+      "Agenten startar det och säger att det finns på din telefon. Det följer agentens egen uppgiftslista, eller de ärenden du nämnde.",
+      "Titta på din låsskärm eller dina aviseringar. Du ser agentens namn, det aktuella steget, hur många steg eller ärenden som är klara och en framstegsindikator.",
+      "Tryck på den för att öppna konversationen där du bad om det."
+    ],
+    "notes": [
+      "<strong>iPhone och iPad.</strong> Det är en Live Activity på låsskärmen, och i Dynamic Island på en iPhone som har det. Det kräver iOS 17.2 eller senare. Svep bort den när du inte längre vill ha den.",
+      "<strong>Android.</strong> Det är en avisering med en framstegsindikator som står kvar på sin plats och inte låter. På Android 16 och senare kan den också visas i statusfältet som en Live Update. Tryck på <strong>Stoppa</strong> eller svep bort den när du inte längre vill ha den.",
+      "<strong>När arbetet är klart</strong> finns resultatet kvar i en timme. Live-framsteg som inte har ändrats på ett dygn tas bort.",
+      "Du kan följa fem arbeten åt gången. Att ta bort ett arbete från telefonen stoppar inte arbetet.",
+      "<settings>Live-framsteg i dina inställningar</settings> visar vad som finns på din telefon just nu och har en omkopplare för allt."
+    ]
+  },
   "steer": {
     "title": "Ändra riktning medan den arbetar",
     "steps": [

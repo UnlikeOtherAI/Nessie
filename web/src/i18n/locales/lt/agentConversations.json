@@ -187,6 +187,23 @@
       "<strong>Baigta</strong> arba <strong>Atšaukta</strong>: tikslas baigėsi."
     ]
   },
+  "liveProgress": {
+    "title": "Gaukite tiesioginę eigą telefone",
+    "intro": "Paprašykite bet kurio agento tiesioginės eigos, ir pranešimas jūsų telefone judės kartu su darbu, kol jis bus baigtas. Jums reikia Nessie programos telefone, prisijungusios prie tos pačios komandos, ir leistų pranešimų.",
+    "steps": [
+      "Pokalbyje su agentu pasakykite, ką norite stebėti, pavyzdžiui, <strong>Parodykite man tiesioginę eigą dėl išleidimo</strong> arba <strong>Padėkite šias tris užduotis į mano telefoną</strong>.",
+      "Agentas ją paleidžia ir praneša, kad ji yra jūsų telefone. Ji seka paties agento darbų sąrašą arba jūsų nurodytas užduotis.",
+      "Pažiūrėkite į užrakinimo ekraną arba pranešimus. Matote agento vardą, dabartinį žingsnį, kiek žingsnių ar užduočių atlikta, ir progreso juostą.",
+      "Palieskite, kad atidarytumėte pokalbį, kuriame prašėte."
+    ],
+    "notes": [
+      "<strong>iPhone ir iPad.</strong> Tai Live Activity užrakinimo ekrane, o iPhone su Dynamic Island – ir ten. Reikia iOS 17.2 ar naujesnės versijos. Kai nebenorite, perbraukite ją šalin.",
+      "<strong>Android.</strong> Tai pranešimas su progreso juosta, kuris lieka vietoje ir neskamba. Android 16 ir naujesnėse versijose jis gali rodytis ir būsenos juostoje kaip Live Update. Kai nebenorite, paspauskite <strong>Stabdyti</strong> arba perbraukite jį šalin.",
+      "<strong>Kai darbas baigiasi,</strong> rezultatas išlieka valandą. Tiesioginė eiga, kuri visą dieną nesikeitė, pašalinama.",
+      "Vienu metu galite stebėti penkis darbus. Pašalinus vieną iš telefono, darbas nesustoja.",
+      "<settings>Tiesioginė eiga Jūsų nustatymuose</settings> rodo, kas dabar yra jūsų telefone, ir turi jungiklį viskam."
+    ]
+  },
   "steer": {
     "title": "Keiskite kryptį, kol jis dirba",
     "steps": [

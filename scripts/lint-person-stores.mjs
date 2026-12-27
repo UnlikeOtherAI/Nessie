@@ -82,6 +82,8 @@ export const STORES = [
   [`${CHAT_IOS}Projects/SearchPages.swift`, 2, 'device'],
   [`${CHAT_IOS}Admin/Apps/AppsStoreList.swift`, 1, 'device'],
   ['mobile/modules/nessie-session/ios/EarlierInstall.swift', 1, 'device'],
+  // The API's address, and the random keys of the progress that was on this phone. Leaving ends all of it first.
+  ['mobile/modules/nessie-live-progress/ios/LiveProgressReports.swift', 1, 'device'],
 
   ['mobile/modules/nessie-dictation/ios/KeyboardHandoff.swift', 1, 'phone'],
   ['mobile/modules/nessie-dictation/ios/NessieDictationModule.swift', 2, 'phone'],
@@ -109,6 +111,8 @@ export const STORES = [
   [`${CHAT_ANDROID}admin/apps/AppsStoreList.kt`, 1, 'device'],
   // A random label and the times of the last secret copy, never the value. It stays until the clip is gone.
   [`${CHAT_ANDROID}SecretClipboard.kt`, 1, 'device'],
+  // The same as `LiveProgressReports.swift`.
+  ['mobile/modules/nessie-live-progress/android/src/main/java/works/nessie/progress/LiveProgressMemory.kt', 1, 'device'],
 
   [`${DICTATION_ANDROID}DictationCore.kt`, 3, 'phone'],
   [`${DICTATION_ANDROID}DictationEngine.kt`, 5, 'phone'],

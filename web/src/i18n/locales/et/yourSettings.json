@@ -389,6 +389,18 @@
         "Vaigistatud vestlus ei saada tõuketeadet, isegi kui sind mainitakse. Teatis ilmub ikka sinu kellukesse. Teated, mille administraatorid märgivad kohustuslikuks, jõuavad sinuni ka vaigistatud vestlusest; vaata <channels>Kanalid ja otsesõnumid</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Reaalajas edenemine sinu telefonis",
+      "text": [
+        "Rubriigis <strong>Notifications</strong> näed <strong>Reaalajas edenemise</strong> all agentide töid, mida praegu oma telefonis jälgid. Töö jälgimise alustamiseks <liveProgress>küsi agendilt reaalajas edenemist</liveProgress>."
+      ],
+      "items": [
+        "Puuduta töö kõrval <strong>Lõpeta</strong>, et see telefonist eemaldada. Töö jätkub.",
+        "Lülita välja <strong>Luba agentidel näidata edenemist minu telefonis</strong>, et eemaldada praegu kuvatu ja mitte lubada rohkem.",
+        "Kui <strong>Näita sõnumi teksti</strong> on välja lülitatud, näitab reaalajas edenemine ainult, kui kaugel töö on, ilma nime ja sammudeta.",
+        "<strong>Quiet hours</strong> ja <strong>Focus mode</strong> ei hoia seda tagasi, sest sina seda palusid."
+      ]
+    },
     "supervisionChoices": {
       "title": "Teatised inimestest, keda juhid",
       "text": [

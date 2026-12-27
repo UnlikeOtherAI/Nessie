@@ -187,6 +187,23 @@
       "<strong>Færdig</strong> eller <strong>Annulleret</strong>: det er afsluttet."
     ]
   },
+  "liveProgress": {
+    "title": "Få live-fremskridt på din telefon",
+    "intro": "Bed en hvilken som helst agent om live-fremskridt, så følger en underretning på din telefon med arbejdet, indtil det er færdigt. Du skal have Nessie-appen på din telefon, logget ind i samme team, med underretninger tilladt.",
+    "steps": [
+      "I en samtale med agenten skriver du, hvad du vil følge, for eksempel <strong>Giv mig live-fremskridt på releasen</strong> eller <strong>Læg de her tre tickets på min telefon</strong>.",
+      "Agenten starter det og siger, at det er på din telefon. Det følger agentens egen to-do-liste eller de tickets, du nævnte.",
+      "Kig på din låseskærm eller dine underretninger. Du ser agentens navn, det aktuelle trin, hvor mange trin eller tickets der er færdige, og en fremskridtslinje.",
+      "Tryk på det for at åbne samtalen, hvor du bad om det."
+    ],
+    "notes": [
+      "<strong>iPhone og iPad.</strong> Det er en Live Activity på låseskærmen, og i Dynamic Island på en iPhone, der har en. Det kræver iOS 17.2 eller nyere. Stryg den væk, når du ikke længere vil have den.",
+      "<strong>Android.</strong> Det er en underretning med en fremskridtslinje, der bliver stående og ikke laver lyd. På Android 16 og nyere kan den også vises i statusbjælken som en Live Update. Tryk på <strong>Stop</strong>, eller stryg den væk, når du ikke længere vil have den.",
+      "<strong>Når arbejdet slutter</strong>, bliver resultatet stående i en time. Live-fremskridt, der ikke har ændret sig i en dag, bliver fjernet.",
+      "Du kan følge fem stykker arbejde ad gangen. At tage et af dem af din telefon stopper ikke arbejdet.",
+      "<settings>Live-fremskridt i dine indstillinger</settings> viser, hvad der er på din telefon nu, og har en kontakt til det hele."
+    ]
+  },
   "steer": {
     "title": "Skift kurs, mens den arbejder",
     "steps": [

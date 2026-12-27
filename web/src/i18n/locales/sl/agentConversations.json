@@ -187,6 +187,23 @@
       "<strong>Dokončano</strong> ali <strong>Preklicana</strong>: končano je."
     ]
   },
+  "liveProgress": {
+    "title": "Spremljajte napredek v živo na telefonu",
+    "intro": "Od katerega koli agenta zahtevajte napredek v živo, obvestilo na vašem telefonu pa se bo premikalo skupaj z delom, dokler ni končano. Potrebujete aplikacijo Nessie v telefonu, prijavljeno v isto ekipo, in dovoljena obvestila.",
+    "steps": [
+      "V pogovoru z agentom povejte, kaj želite spremljati, na primer <strong>Pokažite mi napredek v živo za izdajo</strong> ali <strong>Postavite teh tri naloge na moj telefon</strong>.",
+      "Agent to zažene in pove, da je na vašem telefonu. Sledi lastnemu seznamu opravil agenta ali nalogam, ki ste jih navedli.",
+      "Oglejte si zaklenjen zaslon ali obvestila. Vidite ime agenta, trenutni korak, koliko korakov ali nalog je končanih, in vrstico napredka.",
+      "Dotaknite se obvestila, da odprete pogovor, v katerem ste to zahtevali."
+    ],
+    "notes": [
+      "<strong>iPhone in iPad.</strong> Je Live Activity na zaklenjenem zaslonu in na iPhonu z Dynamic Island tudi tam. Potrebuje iOS 17.2 ali novejši. Ko je ne želite več, jo povlecite stran.",
+      "<strong>Android.</strong> Je obvestilo z vrstico napredka, ki ostane na mestu in ne predvaja zvoka. Na Android 16 in novejšem se lahko prikaže tudi v statusni vrstici kot Live Update. Ko ga ne želite več, pritisnite <strong>Ustavi</strong> ali ga povlecite stran.",
+      "<strong>Ko se delo konča,</strong> rezultat ostane eno uro. Napredek v živo, ki se en dan ni spremenil, se odstrani.",
+      "Hkrati lahko spremljate pet del. Če eno delo odstranite s telefona, se delo ne ustavi.",
+      "<settings>Napredek v živo v Vaših nastavitvah</settings> našteva, kaj je zdaj na vašem telefonu, in ima stikalo za vse."
+    ]
+  },
   "steer": {
     "title": "Spremenite smer med delom",
     "steps": [

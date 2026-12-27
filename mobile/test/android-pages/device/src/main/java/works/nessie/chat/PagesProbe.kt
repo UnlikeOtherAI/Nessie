@@ -199,6 +199,7 @@ private class ExampleTeam(
 ) {
     private val dev = ExampleDev()
     private val outbox = ExampleOutbox(clients.fault)
+    private val liveProgress = ExampleLiveProgress()
     private val project = ExampleProject()
     private val finance = ExampleFinance(team, organization)
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
@@ -287,6 +288,7 @@ private class ExampleTeam(
         delay(150)
         outbox.response(path, options["method"], body)?.let { return JSONObject().put("data", JSONObject(it)).toString() }
         project.response(path, options["method"], body)?.let { return """{"data":$it}""" }
+        liveProgress.response(path, options["method"])?.let { return """{"data":$it}""" }
         val data = when (path.substringBefore('?')) {
             "/api/v1/billing-platform/news" ->
                 """{"articles":[],"unreadCount":0,"notificationsMuted":false,"internalNotes":true}"""

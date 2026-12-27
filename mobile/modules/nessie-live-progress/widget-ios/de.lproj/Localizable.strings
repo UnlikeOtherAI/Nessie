@@ -1,0 +1,13 @@
+"state.working" = "Arbeitet";
+"state.waiting" = "Wartet";
+"state.done" = "Fertig";
+"state.failed" = "Fehlgeschlagen";
+"state.stopped" = "Gestoppt";
+"steps" = "Schritte";
+"tickets" = "Tickets";
+"changed" = "Letzte Änderung";
+"ended" = "Beendet um";
+"column.todo" = "Zu erledigen";
+"column.in_progress" = "In Arbeit";
+"column.review" = "Prüfung";
+"column.done" = "Erledigt";

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { generateKeyPairSync } from 'node:crypto'
-import { ApnsClient, buildApnsBody } from '../src/apns.js'
+import { ApnsClient, buildApnsBody, buildLiveActivityBody } from '../src/apns.js'
 import type {
   ApnsTransport,
   Http2Request,
@@ -158,4 +158,58 @@ test('close tears down the transport session', async () => {
   await client.send({ token: 't' }, { title: 'T', body: 'B' })
   await client.close()
   assert.equal(transport.closed, true)
+})
+
+const at = new Date('2026-12-26T10:00:00.900Z')
+const expiresAt = new Date('2026-12-26T11:00:00Z')
+const contentState = { state: 'working', done: 1, total: 4 }
+
+test('a Live Activity start names the Swift type and asks for an update token', () => {
+  assert.deepEqual(JSON.parse(buildLiveActivityBody({
+    event: 'start', at, expiresAt, contentState, urgent: true, attributesType: 'ProgressAttributes',
+    attributes: { progressId: 'p1' }, alert: { title: 'CTO', body: 'Release 2.4' },
+  })), {
+    aps: {
+      timestamp: 1798279200,
+      event: 'start',
+      'content-state': contentState,
+      'attributes-type': 'ProgressAttributes',
+      attributes: { progressId: 'p1' },
+      'input-push-token': 1,
+      alert: { title: 'CTO', body: 'Release 2.4' },
+    },
+  })
+})
+
+test('a Live Activity end says when it leaves the Lock Screen', () => {
+  assert.deepEqual(JSON.parse(buildLiveActivityBody({
+    event: 'end', at, expiresAt, contentState, urgent: true, dismissAt: new Date('2026-12-26T11:00:00Z'),
+  })), {
+    aps: {
+      timestamp: 1798279200, event: 'end', 'content-state': contentState, 'dismissal-date': 1798282800,
+    },
+  })
+})
+
+test('a Live Activity goes to its own topic with its own push type and priority', async () => {
+  const transport = new FakeTransport(() => ({ status: 200, apnsId: 'apns-1', body: '' }))
+  const client = new ApnsClient(creds(), () => transport)
+  const send = (urgent: boolean) =>
+    client.sendLiveActivity({ token: 'activity' }, { event: 'update', at, expiresAt, contentState, urgent })
+  assert.equal((await send(true)).ok, true)
+  assert.equal((await send(false)).ok, true)
+  const [first, second] = transport.requests
+  assert.equal(first.path, '/3/device/activity')
+  assert.equal(first.headers['apns-topic'], 'com.example.app.push-type.liveactivity')
+  assert.equal(first.headers['apns-push-type'], 'liveactivity')
+  assert.equal(first.headers['apns-priority'], '10')
+  assert.equal(first.headers['apns-expiration'], '1798282800')
+  assert.equal(second.headers['apns-priority'], '5')
+})
+
+test('the token of an ended Live Activity is dead', async () => {
+  const transport = new FakeTransport(() => ({ status: 410, body: JSON.stringify({ reason: 'ExpiredToken' }) }))
+  const result = await new ApnsClient(creds(), () => transport)
+    .sendLiveActivity({ token: 'activity' }, { event: 'update', at, expiresAt, contentState, urgent: false })
+  assert.equal(result.deadToken, true)
 })

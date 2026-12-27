@@ -187,6 +187,23 @@
       "<strong>Selesai</strong> atau <strong>Dibatalkan</strong>: tujuan sudah berakhir."
     ]
   },
+  "liveProgress": {
+    "title": "Dapatkan progres langsung di ponsel Anda",
+    "intro": "Minta agen mana pun untuk progres langsung, dan notifikasi di ponsel Anda akan mengikuti pekerjaan sampai selesai. Anda memerlukan aplikasi Nessie di ponsel, sudah masuk ke tim yang sama, dan notifikasi sudah diizinkan.",
+    "steps": [
+      "Dalam percakapan dengan agen, katakan apa yang ingin Anda ikuti, misalnya <strong>Tampilkan progres langsung untuk rilis ini</strong> atau <strong>Taruh ketiga tiket ini di ponsel saya</strong>.",
+      "Agen memulainya dan memberi tahu bahwa progres itu ada di ponsel Anda. Progres mengikuti daftar tugas agen sendiri, atau tiket yang Anda sebutkan.",
+      "Lihat layar kunci atau notifikasi Anda. Anda akan melihat nama agen, langkah saat ini, berapa langkah atau tiket yang sudah selesai, dan bilah progres.",
+      "Ketuk untuk membuka percakapan tempat Anda memintanya."
+    ],
+    "notes": [
+      "<strong>iPhone dan iPad.</strong> Ini berupa Live Activity di layar kunci, dan di Dynamic Island pada iPhone yang memilikinya. Memerlukan iOS 17.2 atau lebih baru. Geser untuk menyingkirkannya saat Anda tidak lagi membutuhkannya.",
+      "<strong>Android.</strong> Ini berupa notifikasi dengan bilah progres yang tetap di tempatnya dan tidak berbunyi. Di Android 16 ke atas, notifikasi ini juga bisa tampil di bilah status sebagai Live Update. Tekan <strong>Hentikan</strong> atau geser untuk menyingkirkannya saat Anda tidak lagi membutuhkannya.",
+      "<strong>Saat pekerjaan berakhir,</strong> hasilnya tetap tampil selama satu jam. Progres langsung yang tidak berubah selama sehari akan dihapus.",
+      "Anda dapat mengikuti lima pekerjaan sekaligus. Menghapus satu pekerjaan dari ponsel tidak menghentikan pekerjaannya.",
+      "<settings>Progres langsung di Pengaturan Anda</settings> mencantumkan apa yang ada di ponsel Anda sekarang dan memiliki sakelar untuk semuanya."
+    ]
+  },
   "steer": {
     "title": "Ubah arah selagi bekerja",
     "steps": [

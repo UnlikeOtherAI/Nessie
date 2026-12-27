@@ -187,6 +187,23 @@
       "<strong>Befejezve</strong> vagy <strong>Visszavonva</strong>: véget ért."
     ]
   },
+  "liveProgress": {
+    "title": "Kövesd élőben a munkát a telefonodon",
+    "intro": "Kérj bármelyik ügynöktől élő haladást, és a telefonodon lévő értesítés a munkával együtt halad, amíg az be nem fejeződik. Szükséged van a Nessie alkalmazásra a telefonodon, ugyanahhoz a csapathoz bejelentkezve, értesítésekkel engedélyezve.",
+    "steps": [
+      "Az ügynökkel folytatott beszélgetésben írd le, mit szeretnél követni, például <strong>Mutass élő haladást a kiadásról</strong> vagy <strong>Tedd ezt a három jegyet a telefonomra</strong>.",
+      "Az ügynök elindítja, és jelzi, hogy a telefonodon van. Az ügynök saját teendőlistáját követi, vagy a megnevezett jegyeket.",
+      "Nézd meg a zárolási képernyődet vagy az értesítéseidet. Látod az ügynök nevét, az aktuális lépést, hogy hány lépés vagy jegy készült el, és egy folyamatjelző sávot.",
+      "Koppints rá, és megnyílik a beszélgetés, ahol kérted."
+    ],
+    "notes": [
+      "<strong>iPhone és iPad.</strong> Ez egy Live Activity a zárolási képernyőn, iPhone-on pedig, ha van Dynamic Island, ott is. Az iOS 17.2 vagy újabb kell hozzá. Húzd el, ha már nincs rá szükséged.",
+      "<strong>Android.</strong> Ez egy értesítés folyamatjelző sávval, amely a helyén marad, és nem ad hangot. Android 16-tól kezdve az állapotsorban is megjelenhet Live Update-ként. Nyomd meg a <strong>Leállítás</strong> gombot, vagy húzd el, ha már nincs rá szükséged.",
+      "<strong>Amikor a munka véget ér,</strong> az eredmény egy óráig megmarad. Az az élő haladás, amely egy napig nem változott, eltávolításra kerül.",
+      "Egyszerre öt munkát követhetsz. Ha eltávolítod a telefonodról, a munka nem áll le.",
+      "<settings>Az élő haladás a Saját beállításokban</settings> felsorolja, mi van most a telefonodon, és van egy kapcsoló mindegyikhez."
+    ]
+  },
   "steer": {
     "title": "Irányváltás munka közben",
     "steps": [

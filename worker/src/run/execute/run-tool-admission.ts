@@ -1,4 +1,5 @@
-import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID, LIVE_PROGRESS_TOOL_DEFINITIONS,
+  TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
   BOARD_ISSUE_ARRIVED_PURPOSE, SUPPORT_TRIAGE, CLIENTS_SERVICE_RESULT_TOOL_ID, TABLE_TOOL_IDS, TICKET_WORK_PURPOSE,
   ticketInheritedToolPolicyValue, type CommsAgentMode, type InternalEventDefinition,
@@ -197,6 +198,8 @@ export const resolveWithheldRunToolIds = (input: {
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
   ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID, CAPABILITY_USE_TOOL_ID] : []),
   ...(input.todosEnabled ? [] : TODO_TOOL_IDS),
+  // They put something on the phone of the person asking, so nobody asking is nobody to put it there for.
+  ...(input.liveRequester ? [] : LIVE_PROGRESS_TOOL_DEFINITIONS.map((tool) => tool.id)),
   ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
   ...(input.privateTicketWork ? PRIVATE_TICKET_HISTORY_TOOL_IDS : []),

@@ -389,6 +389,18 @@
         "Një bisedë e heshtur nuk dërgon push, edhe kur ju përmendin. Alarmi shfaqet akoma te zilja juaj. Njoftimet që adminët i shënojnë si të detyrueshme arrijnë te ju edhe nga një bisedë e heshtur; shihni <channels>Kanalet dhe mesazhet direkte</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Progresi i drejtpërdrejtë në telefonin tuaj",
+      "text": [
+        "Te <strong>Progresi i drejtpërdrejtë</strong> nën <strong>Njoftimet</strong> shihni punët e agjentëve që ndiqni tani në telefonin tuaj. Për të filluar ndjekjen e një pune, <liveProgress>kërkoni nga një agjent progres të drejtpërdrejtë</liveProgress>."
+      ],
+      "items": [
+        "Shtypni <strong>Ndalo</strong> pranë një pune për ta hequr nga telefoni juaj. Puna vazhdon.",
+        "Fikni <strong>Lejo agjentët të shfaqin progres në telefonin tim</strong> për të hequr atë që ka tani dhe për të mos lejuar më.",
+        "Me <strong>Shfaq tekstin e mesazhit</strong> të fikur, progresi i drejtpërdrejtë tregon sa ka përparuar puna, pa emrin dhe hapat e saj.",
+        "<strong>Orët e qeta</strong> dhe <strong>Modaliteti i fokusit</strong> nuk e pengojnë, sepse e keni kërkuar ju."
+      ]
+    },
     "supervisionChoices": {
       "title": "Alarmet për personat që mbikëqyrni",
       "text": [

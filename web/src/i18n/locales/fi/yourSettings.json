@@ -389,6 +389,18 @@
         "Mykistetty keskustelu ei lähetä push-ilmoitusta, vaikka sinut mainittaisiin. Hälytys näkyy silti kellossasi. Ylläpitäjien pakolliseksi merkitsemät ilmoitukset tavoittavat sinut myös mykistetystä keskustelusta; katso <channels>Kanavat ja yksityisviestit</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Reaaliaikainen eteneminen puhelimellasi",
+      "text": [
+        "Kohdassa <strong>Ilmoitukset</strong> <strong>Reaaliaikainen eteneminen</strong> näet agenttien työt, joita seuraat nyt puhelimellasi. Aloittaaksesi työn seurannan <liveProgress>pyydä agenttia näyttämään reaaliaikainen eteneminen</liveProgress>."
+      ],
+      "items": [
+        "Napauta työn kohdalla <strong>Pysäytä</strong>, niin se poistuu puhelimestasi. Työ jatkuu.",
+        "Kytke pois <strong>Anna agenttien näyttää eteneminen puhelimessani</strong> -asetus, jolloin nykyinen sisältö poistuu eikä uutta enää tule.",
+        "Kun <strong>Näytä viestin teksti</strong> on pois päältä, reaaliaikainen eteneminen näyttää, kuinka pitkällä työ on, ilman sen nimeä tai vaiheita.",
+        "<strong>Hiljaiset tunnit</strong> ja <strong>Tarkennustila</strong> eivät pidätä sitä, koska pyysit sitä."
+      ]
+    },
     "supervisionChoices": {
       "title": "Hälytykset henkilöistä, joita valvot",
       "text": [

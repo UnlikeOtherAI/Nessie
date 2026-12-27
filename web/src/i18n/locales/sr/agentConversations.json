@@ -187,6 +187,23 @@
       "<strong>Završeno</strong> ili <strong>Otkazan</strong>: završeno je."
     ]
   },
+  "liveProgress": {
+    "title": "Pratite napredak uživo na telefonu",
+    "intro": "Zamolite bilo kog agenta za napredak uživo, a obaveštenje na telefonu pratiće rad dok se ne završi. Potrebno je da imate aplikaciju Nessie na telefonu, da ste prijavljeni u isti tim i da su obaveštenja dozvoljena.",
+    "steps": [
+      "U razgovoru sa agentom recite šta želite da pratite, na primer <strong>Daj mi napredak uživo za izdanje</strong> ili <strong>Stavi ova tri zadatka na moj telefon</strong>.",
+      "Agent to pokreće i kaže da je na vašem telefonu. Prati sopstvenu listu zadataka agenta ili zadatke koje ste naveli.",
+      "Pogledajte zaključan ekran ili obaveštenja. Vidite ime agenta, trenutni korak, koliko je koraka ili zadataka završeno i traku napretka.",
+      "Dodirnite ga da biste otvorili razgovor u kojem ste to tražili."
+    ],
+    "notes": [
+      "<strong>iPhone i iPad.</strong> To je Live Activity na zaključanom ekranu, a na iPhone-u sa Dynamic Island-om prikazuje se i tamo. Potrebno je iOS 17.2 ili novije. Prevucite ga u stranu kada vam više ne treba.",
+      "<strong>Android.</strong> To je obaveštenje sa trakom napretka koje ostaje na mestu i ne oglašava se zvukom. Na Android 16 i novijem može se prikazivati i u statusnoj traci kao Live Update. Pritisnite <strong>Zaustavi</strong> ili prevucite obaveštenje u stranu kada vam više ne treba.",
+      "<strong>Kada rad završi,</strong> rezultat ostaje sat vremena. Napredak uživo koji se dan nije menjao se uklanja.",
+      "Možete pratiti pet radova istovremeno. Uklanjanje jednog sa telefona ne zaustavlja rad.",
+      "<settings>Napredak uživo u Vašim postavkama</settings> prikazuje šta je trenutno na vašem telefonu i ima prekidač za sve."
+    ]
+  },
   "steer": {
     "title": "Promenite pravac dok radi",
     "steps": [

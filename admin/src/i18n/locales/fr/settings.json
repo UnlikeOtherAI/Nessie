@@ -226,6 +226,34 @@
           "description": "La personne essaie sans cesse de contourner une règle que vous avez fixée, alors qu’on lui a dit qu’elle s’applique."
         }
       }
+    },
+    "live": {
+      "title": "Avancement en direct",
+      "description": "Demandez à un agent de vous montrer où en est un travail, par exemple « Affiche l’avancement de la mise en production sur mon téléphone ». Il apparaît sur l’écran verrouillé de votre iPhone ou dans vos notifications Android, et évolue avec le travail jusqu’à la fin.",
+      "allow": "Autoriser les agents à afficher l’avancement sur mon téléphone",
+      "allowDescription": "Uniquement quand vous le demandez. Si vous désactivez cette option, ce qui est affiché disparaît aussi.",
+      "now": "Actuellement sur votre téléphone",
+      "empty": "Rien n’est affiché sur votre téléphone pour le moment.",
+      "loading": "Chargement de l’avancement en direct…",
+      "loadFailed": "Impossible de charger l’avancement en direct.",
+      "checklist": "Liste de tâches",
+      "ticketCount_one": "{{count}} ticket",
+      "ticketCount_many": "{{count}} de tickets",
+      "ticketCount_other": "{{count}} tickets",
+      "starting": "Démarrage",
+      "steps": "Étapes {{done}}/{{total}}",
+      "tickets": "Tickets {{done}}/{{total}}",
+      "state": {
+        "working": "En cours",
+        "waiting": "En attente",
+        "done": "Terminé",
+        "failed": "Échec",
+        "stopped": "Arrêté"
+      },
+      "stop": "Arrêter",
+      "stopping": "Arrêt…",
+      "stopLabel": "Retirer « {{name}} » de votre téléphone",
+      "stopFailed": "Impossible de le retirer de votre téléphone."
     }
   },
   "appearance": {

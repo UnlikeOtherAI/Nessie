@@ -389,6 +389,18 @@
         "Eine stummgeschaltete Unterhaltung sendet keine Push-Nachricht, auch wenn Sie erwähnt werden. Die Warnung erscheint trotzdem in Ihrer Glocke. Ankündigungen, die Administratoren als verpflichtend markieren, erreichen Sie auch aus einer stummgeschalteten Unterhaltung; siehe <channels>Kanäle und Direktnachrichten</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Live-Fortschritt auf Ihrem Handy",
+      "text": [
+        "Unter <strong>Live-Fortschritt</strong> in <strong>Benachrichtigungen</strong> sehen Sie die Arbeiten der Agenten, die Sie gerade auf Ihrem Handy verfolgen. Um eine Arbeit zu verfolgen, <liveProgress>bitten Sie einen Agenten um Live-Fortschritt</liveProgress>."
+      ],
+      "items": [
+        "Drücken Sie neben einer Arbeit auf <strong>Stoppen</strong>, um sie von Ihrem Handy zu nehmen. Die Arbeit läuft weiter.",
+        "Schalten Sie <strong>Agenten dürfen Fortschritt auf meinem Handy zeigen</strong> aus, um das, was jetzt dort ist, zu entfernen und keine weiteren zuzulassen.",
+        "Mit ausgeschaltetem <strong>Nachrichtentext anzeigen</strong> zeigt der Live-Fortschritt nur, wie weit die Arbeit ist, ohne ihren Namen und ihre Schritte.",
+        "<strong>Ruhezeiten</strong> und <strong>Fokusmodus</strong> halten ihn nicht zurück, weil Sie ihn angefordert haben."
+      ]
+    },
     "supervisionChoices": {
       "title": "Warnungen zu Personen, die Sie beaufsichtigen",
       "text": [

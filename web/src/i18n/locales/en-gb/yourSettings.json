@@ -389,6 +389,18 @@
         "A muted conversation sends no push, even when you are mentioned. The alert still appears in your bell. Announcements that admins mark as mandatory reach you even from a muted conversation; see <channels>Channels and direct messages</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Live progress on your phone",
+      "text": [
+        "Under <strong>Live progress</strong> in <strong>Notifications</strong> you see the agents’ work you follow on your phone now. To start following a piece of work, <liveProgress>ask an agent for live progress</liveProgress>."
+      ],
+      "items": [
+        "Press <strong>Stop</strong> beside a piece of work to take it off your phone. The work goes on.",
+        "Turn off <strong>Let agents show progress on my phone</strong> to take away what is there now and allow no more.",
+        "With <strong>Show message text</strong> off, live progress shows how far the work is, without its name or its steps.",
+        "<strong>Quiet hours</strong> and <strong>Focus mode</strong> do not hold it back, because you asked for it."
+      ]
+    },
     "supervisionChoices": {
       "title": "Alerts about people you supervise",
       "text": [

@@ -187,6 +187,23 @@
       "<strong>Complete</strong> nó <strong>Cancelled</strong>: tá sé críochnaithe."
     ]
   },
+  "liveProgress": {
+    "title": "Faigh dul chun cinn beo ar do fhón",
+    "intro": "Iarr ar ghníomhaire ar bith dul chun cinn beo, agus leanfaidh fógra ar do fhón an obair go dtí go bhfuil sí críochnaithe. Teastaíonn an aip Nessie ar do fhón uait, logáilte isteach sa fhoireann chéanna, agus fógraí ceadaithe.",
+    "steps": [
+      "I gcomhrá leis an ngníomhaire, abair cad is mian leat a leanúint, mar shampla <strong>Tabhair dom dul chun cinn beo ar an scaoileadh</strong> nó <strong>Cuir an trí thicéad seo ar mo fhón</strong>.",
+      "Tosaíonn an gníomhaire é agus deir sé go bhfuil sé ar do fhón. Leanann sé liosta le déanamh an ghníomhaire féin, nó na ticéid a d’ainmnigh tú.",
+      "Féach ar do scáileán glasála nó ar do fhógraí. Feiceann tú ainm an ghníomhaire, an chéim reatha, cé mhéad céim nó ticéad atá críochnaithe, agus barra dul chun cinn.",
+      "Tapáil é chun an comhrá inar iarr tú air a oscailt."
+    ],
+    "notes": [
+      "<strong>iPhone agus iPad.</strong> Is Live Activity é ar an scáileán glasála, agus sa Dynamic Island ar iPhone a bhfuil ceann aige. Teastaíonn iOS 17.2 nó níos déanaí. Sleamhnaigh uait é nuair nach mian leat é a thuilleadh.",
+      "<strong>Android.</strong> Is fógra é le barra dul chun cinn a fhanann ina áit agus nach ndéanann fuaim. Ar Android 16 agus níos déanaí, is féidir leis taispeáint sa bharra stádais freisin mar Live Update. Brúigh <strong>Stop</strong> nó sleamhnaigh uait é nuair nach mian leat é a thuilleadh.",
+      "<strong>Nuair a thagann deireadh leis an obair,</strong> fanann an toradh ar feadh uair an chloig. Baintear dul chun cinn beo nach ndearnadh athrú air ar feadh lae.",
+      "Is féidir leat cúig obair a leanúint ag an am céanna. Ní stopann an obair má bhaineann tú de do fhón í.",
+      "<settings>Liostaíonn Dul chun cinn beo i Your settings</settings> cad atá ar do fhón anois, agus tá lasc aige do gach rud."
+    ]
+  },
   "steer": {
     "title": "Athraigh an treo agus é ag obair",
     "steps": [

@@ -22,6 +22,7 @@ const tags = linkTags({
   connect: '/docs/connect#approval-permissions',
   automations: '/docs/agent-automations',
   localModels: '/docs/local-models',
+  settings: '/docs/your-settings#live-progress',
 })
 
 export const AgentConversationsPage = () => {
@@ -93,6 +94,11 @@ export const AgentConversationsPage = () => {
       <RichSteps items={copy.progress.steps} />
       <p><Rich text={copy.progress.ticket} /></p>
       <RichItems items={copy.progress.states} />
+
+      <h3 id="live-progress">{copy.liveProgress.title}</h3>
+      <p>{copy.liveProgress.intro}</p>
+      <RichSteps items={copy.liveProgress.steps} />
+      <RichItems items={copy.liveProgress.notes} tags={tags} />
 
       <h2 id="steer">{copy.steer.title}</h2>
       <RichSteps items={copy.steer.steps} />

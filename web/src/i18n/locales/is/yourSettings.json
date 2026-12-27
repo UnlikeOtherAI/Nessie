@@ -389,6 +389,18 @@
         "Þagnað samtal sendir enga ýtitilkynningu, jafnvel þegar þú ert nefnd(ur). Viðvörunin birtist samt í bjöllunni þinni. Tilkynningar sem stjórnendur merkja sem skyldubundnar ná til þín jafnvel úr þögguðu samtali; sjá <channels>Rásir og bein skilaboð</channels>."
       ]
     },
+    "liveProgress": {
+      "title": "Framvinda í rauntíma í símanum þínum",
+      "text": [
+        "Undir <strong>Framvinda í rauntíma</strong> í <strong>Notifications</strong> sérðu verk umboðsmanna sem þú fylgist með í símanum þínum núna. Til að byrja að fylgjast með verki <liveProgress>biddu umboðsmann um framvindu í rauntíma</liveProgress>."
+      ],
+      "items": [
+        "Ýttu á <strong>Stop</strong> við hlið verks til að taka það af símanum þínum. Verkið heldur áfram.",
+        "Slökktu á <strong>Leyfa umboðsmönnum að sýna framvindu í símanum mínum</strong> til að fjarlægja það sem er þar núna og leyfa ekki fleira.",
+        "Með <strong>Sýna skilaboðatexta</strong> slökktu sýnir framvinda í rauntíma aðeins hversu langt verkið er komið, án nafns þess eða skrefa.",
+        "<strong>Quiet hours</strong> og <strong>Focus mode</strong> halda henni ekki aftur, því þú baðst um hana."
+      ]
+    },
     "supervisionChoices": {
       "title": "Viðvaranir um fólk sem þú hefur eftirlit með",
       "text": [

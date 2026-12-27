@@ -226,6 +226,34 @@
           "description": "Continua a provare ad aggirare una regola che hai stabilito, anche dopo che le è stato detto che vale."
         }
       }
+    },
+    "live": {
+      "title": "Avanzamento in diretta",
+      "description": "Chiedi a un agente di mostrarti a che punto è un lavoro, per esempio «Mostrami l’avanzamento del rilascio sul telefono». Compare sulla schermata di blocco dell’iPhone o nelle notifiche Android e cambia insieme al lavoro finché non è finito.",
+      "allow": "Consenti agli agenti di mostrare l’avanzamento sul mio telefono",
+      "allowDescription": "Solo quando lo chiedi. Se disattivi l’opzione, scompare anche ciò che è mostrato ora.",
+      "now": "Ora sul tuo telefono",
+      "empty": "Al momento sul telefono non c’è nulla.",
+      "loading": "Caricamento dell’avanzamento in diretta…",
+      "loadFailed": "Impossibile caricare l’avanzamento in diretta.",
+      "checklist": "Elenco di controllo",
+      "ticketCount_one": "{{count}} ticket",
+      "ticketCount_many": "{{count}} di ticket",
+      "ticketCount_other": "{{count}} ticket",
+      "starting": "In avvio",
+      "steps": "Passaggi {{done}}/{{total}}",
+      "tickets": "Ticket {{done}}/{{total}}",
+      "state": {
+        "working": "Al lavoro",
+        "waiting": "In attesa",
+        "done": "Completato",
+        "failed": "Non riuscito",
+        "stopped": "Interrotto"
+      },
+      "stop": "Interrompi",
+      "stopping": "Interruzione…",
+      "stopLabel": "Togli «{{name}}» dal telefono",
+      "stopFailed": "Impossibile toglierlo dal telefono."
     }
   },
   "appearance": {
