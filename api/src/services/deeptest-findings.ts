@@ -8,7 +8,7 @@ import {
   type DeepTestServiceDeps,
 } from './deeptest-access.js'
 import { importFindings, readProjectFinding } from './deeptest-import.js'
-import { mapFindingDetail } from './deeptest-mapper.js'
+import { mapFindingDetail, shortCommit } from './deeptest-mapper.js'
 import {
   loadFindingStandings,
   requireReviewProject,
@@ -38,7 +38,7 @@ export const getFindingDetail = async (
     projectName: project.name,
     security: project.isSecurityProject,
     canEdit: project.canEdit,
-    commit: review?.commit ?? 'HEAD',
+    commit: shortCommit(review?.commit),
   }
 }
 

@@ -112,8 +112,8 @@ export const ReviewPage = ({
   const actions: PageHeaderAction[] = [
     // The first review is started from the page itself, which says what it does.
     ...(onStartReview && latest && !running ? [{
-      // Beside the name of a security project and its members there is only room for the mark.
-      compact: phone && security, icon: 'play' as const, id: 'start-review', label: t('review.again'), onSelect: onStartReview, priority: 100,
+      // Beside the page's name a phone has room only for the mark.
+      compact: phone, icon: 'play' as const, id: 'start-review', label: t('review.again'), onSelect: onStartReview, priority: 100,
     }] : []),
     ...(onOpenMembers ? [{
       compact: phone, icon: 'users' as const, id: 'project-members',

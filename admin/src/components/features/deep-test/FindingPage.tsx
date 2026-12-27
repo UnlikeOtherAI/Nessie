@@ -44,13 +44,13 @@ export type FindingPageProps = {
  * formatting: the text can repeat what the reviewed repository says, links and pictures included.
  */
 const DeepTestText = ({ text }: { text: string }) => text.split('`').map((part, index) => (
-  index % 2 ? <code className="break-words rounded bg-[color:var(--hover)] px-1 font-mono text-[0.92em]" key={index}>{part}</code> : part
+  index % 2 ? <code className="rounded bg-[color:var(--hover)] px-1 font-mono text-[0.92em]" key={index}>{part}</code> : part
 ))
 
 const Prose = ({ paragraphs }: { paragraphs: readonly string[] }) => (
   <div className="grid max-w-3xl gap-3">
     {paragraphs.map((paragraph) => (
-      <p className="text-sm leading-6 text-[color:var(--tx2)]" key={paragraph}><DeepTestText text={paragraph} /></p>
+      <p className="text-sm leading-6 text-[color:var(--tx2)] [overflow-wrap:anywhere]" key={paragraph}><DeepTestText text={paragraph} /></p>
     ))}
   </div>
 )
@@ -87,7 +87,7 @@ export const FindingPage = ({
       label: t(finding.ignored ? 'triage.restore' : 'triage.ignore'), onSelect: () => onIgnore(!finding.ignored),
     }] : []),
   ]
-  // A finding's title is long, and on a phone it needs the whole bar: what can be done moves under the page.
+  // A finding's title is long. On a phone it heads the page, and what can be done moves under it.
   const actions: PageHeaderAction[] = phone ? [] : decisions.map((action) => ({ ...action, disabled: busy }))
   const score = (value: number): string => t('finding.outOfFive', { value })
   const opinion = finding.secondOpinion
@@ -97,11 +97,12 @@ export const FindingPage = ({
       rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic={example ? 'finding' : security ? 'project' : 'architecture'} />}
       wide={help.wide}>
       <ScreenHeader actions={actions} backLabel={projectName} leading={mark} onBack={onBack}
-        title={finding.title} wrapTitle />
+        title={phone ? t('findings.finding') : finding.title} wrapTitle />
       <PageBody>
         <div className="grid gap-4" data-testid="deep-test-finding">
           {banner}
           {example ? <Notice tone="info">{t('example.notice')}</Notice> : null}
+          {phone ? <h2 className="text-lg font-semibold leading-snug text-[color:var(--tx)] [overflow-wrap:anywhere]">{finding.title}</h2> : null}
           <div className="flex flex-wrap items-center gap-2">
             <SeverityPill severity={finding.severity} />
             <Pill height="control" tone="outline" uppercase={false}>{words.confidence(finding.confidence)}</Pill>

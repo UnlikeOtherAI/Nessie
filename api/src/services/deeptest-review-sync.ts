@@ -5,6 +5,7 @@ import {
   type DeepTestServiceDeps,
   type ResolvedDeepTestContext,
 } from './deeptest-access.js'
+import { reviewedBranch } from './deeptest-mapper.js'
 
 const DEFAULT_PACK = 'software-security'
 
@@ -169,7 +170,7 @@ export const adoptMatchingInvestigations = async (
       : inv.completed_at
         ? new Date(inv.completed_at)
         : null
-    const branch = inv.source?.ref || matched.deepTestRepository.branch
+    const branch = reviewedBranch(inv.source, matched.deepTestRepository.branch)
     const commit = inv.source?.revision?.slice(0, 64) ?? null
     const state = inv.status || 'preparing'
     const created = await deps.prisma.deepTestReview

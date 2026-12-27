@@ -12,7 +12,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 import type { DeepTestServiceDeps, ResolvedDeepTestContext } from '../src/services/deeptest-access.js'
 import {
   isStandingFinding, mapCoverage, mapFindingDetail, mapFindingSummary, mapJobToReview, mapJobTrackToPart,
-  mapReviewState,
+  mapReviewState, reviewedBranch, shortCommit,
 } from '../src/services/deeptest-mapper.js'
 import { WEBSOCKET_QUERY_TOKEN_ROUTES } from '../src/services/request-admission.js'
 import { adoptMatchingInvestigations } from '../src/services/deeptest-review-sync.js'
@@ -97,6 +97,13 @@ test('a finding is named by one place, and its text is said once', () => {
   assert.deepEqual([read.title, read.statement], ['A job drops lateReply', 'A job drops lateReply'])
   assert.deepEqual(read.found, ['A job drops `lateReply`.', 'It never retries.'])
   assert.deepEqual(mapFindingDetail(findingRow({ title: 'Same.', statement: 'Same.' }), UNDECIDED).found, [])
+})
+
+test('a review started at a commit names the project’s branch, and its commit once', () => {
+  const revision = 'deadbeef12345678deadbeef12345678deadbeef'
+  assert.equal(reviewedBranch({ ref: revision, revision }, 'main'), 'main')
+  assert.equal(reviewedBranch({ ref: 'release/2', revision }, 'main'), 'release/2')
+  assert.deepEqual([shortCommit(revision), shortCommit(null)], ['deadbeef1234', 'HEAD'])
 })
 
 test('only a review that reads file by file counts files', () => {

@@ -179,6 +179,14 @@ export const mapJobTrackToPart = (track: DeepTestJobTrack): ReviewPart => {
   }
 }
 
+/** The branch a review read. One started at a commit names only that, and the commit is said beside it. */
+export const reviewedBranch = (
+  source: { ref?: string | null; revision?: string | null } | null | undefined, fallback: string,
+): string => (source?.ref && !source.revision?.startsWith(source.ref) ? source.ref : fallback)
+
+/** A commit as people read it. */
+export const shortCommit = (commit: string | null | undefined): string => commit?.slice(0, 12) || 'HEAD'
+
 export const mapJobToReview = (
   job: DeepTestJob,
   fallback: {
@@ -201,8 +209,8 @@ export const mapJobToReview = (
     tracks: job.selected_tracks,
     scopeKind,
     changedSince: job.partial?.changed_since ?? job.scope?.changed_since ?? null,
-    branch: job.source.ref || fallback.branch,
-    commit: job.source.revision?.slice(0, 12) || fallback.commit || 'HEAD',
+    branch: reviewedBranch(job.source, fallback.branch),
+    commit: shortCommit(job.source.revision || fallback.commit),
     startedAt: job.started_at || job.created_at || fallback.startedAt,
     finishedAt: job.finished_at ?? fallback.finishedAt,
     findings: job.findings_total,
@@ -247,8 +255,8 @@ export const mapInvestigationToReview = (
     id: fallback.jobId || inv.id || fallback.id,
     jobId: fallback.jobId ?? null,
     tracks,
-    branch: inv.source?.ref || inv.source?.metadata?.ref || fallback.branch,
-    commit: inv.source?.revision?.slice(0, 12) || fallback.commit || 'HEAD',
+    branch: reviewedBranch({ ...inv.source, ref: inv.source?.ref || inv.source?.metadata?.ref }, fallback.branch),
+    commit: shortCommit(inv.source?.revision || fallback.commit),
     startedAt: inv.started_at || inv.created_at || fallback.startedAt,
     finishedAt: inv.finished_at ?? inv.completed_at ?? fallback.finishedAt,
     findings: Math.max(findingCount, inv.progress?.findings?.total ?? 0),
