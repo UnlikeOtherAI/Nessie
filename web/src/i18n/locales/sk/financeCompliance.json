@@ -37,6 +37,9 @@
       "Zadajte <strong>Obchodný subjekt</strong>, <strong>Názov</strong>, <strong>Úrad</strong> a <strong>Dátum splatnosti</strong>. Vyberte <strong>Kategóriu</strong>, <strong>Formát exportu</strong> a <strong>Periodicitu</strong> a ak chcete, pridajte poznámky.",
       "V časti <strong>Dni pred pripomienkou (oddelené čiarkou)</strong> ponechajte 30, 14, 7, 3, 1 alebo zadajte najviac 12 čísel od 0 do 365.",
       "Zvoľte <strong>Uložiť termín</strong>."
+    ],
+    "after": [
+      "Ak Nessie nemôže potvrdiť uloženie, pred ďalším pokusom skontrolujte zoznam. Zrušením sa vymažú zadané údaje aj upozornenie."
     ]
   },
   "adjust": {

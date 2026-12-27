@@ -84,15 +84,23 @@ internal class ComplianceActions(private val page: PageActions) {
     var notice by mutableStateOf("")
         private set
 
-    fun send(read: ComplianceRead, path: String, input: JSONObject, status: String, current: () -> Boolean, method: String = "POST") {
+    fun send(
+        read: ComplianceRead, path: String, input: JSONObject, status: String, current: () -> Boolean,
+        method: String = "POST", deadlineError: ((String) -> Unit)? = null,
+    ) {
         if (!current() || busy) return
         notice = ""
         page.submitRecovering(path, { read.session.finance(complianceFailure(it)) }) {
             if (!current()) return@submitRecovering
-            val result = read.session.exchange("$FINANCE_API/$path", method, input).getJSONObject("data")
-            if (current()) {
-                notice = success(read, result, status)
-                page.refresh()
+            try {
+                val result = read.session.exchange("$FINANCE_API/$path", method, input).getJSONObject("data")
+                if (current()) {
+                    notice = success(read, result, status)
+                    page.refresh()
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException || deadlineError == null) throw error
+                if (current()) deadlineError(deadlineSaveFailure(complianceFailure(error)))
             }
         }
     }

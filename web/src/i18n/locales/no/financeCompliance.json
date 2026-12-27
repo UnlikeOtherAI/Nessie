@@ -37,6 +37,9 @@
       "Skriv inn <strong>Juridisk enhet</strong>, <strong>Tittel</strong>, <strong>Myndighet</strong> og <strong>Forfallsdato</strong>. Velg <strong>Kategori</strong>, <strong>Eksportformat</strong> og <strong>Frekvens</strong>, og legg til notater hvis du vil.",
       "Under <strong>Påminnelsesdager før (kommaseparert)</strong> lar du 30, 14, 7, 3, 1 stå, eller skriver inn opptil 12 tall fra 0 til 365.",
       "Velg <strong>Lagre frist</strong>."
+    ],
+    "after": [
+      "Hvis Nessie ikke kan bekrefte at opplysningene ble lagret, bør du sjekke listen før du prøver igjen. Når du avbryter, tømmes skjemaet og advarselen forsvinner."
     ]
   },
   "adjust": {

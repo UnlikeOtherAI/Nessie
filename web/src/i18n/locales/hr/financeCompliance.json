@@ -37,6 +37,9 @@
       "Upišite <strong>Poslovni subjekt</strong>, <strong>Naslov</strong>, <strong>Tijelo</strong> i <strong>Datum dospijeća</strong>. Odaberite <strong>Kategoriju</strong>, <strong>Format izvoza</strong> i <strong>Učestalost</strong> te dodajte bilješke ako želite.",
       "U <strong>Podsjetnik dana prije (odvojeno zarezom)</strong> ostavite 30, 14, 7, 3, 1 ili upišite najviše 12 brojeva od 0 do 365.",
       "Odaberite <strong>Spremi rok</strong>."
+    ],
+    "after": [
+      "Ako Nessie ne može potvrditi spremanje, provjerite popis prije novog pokušaja. Odustajanjem se brišu uneseni podaci i upozorenje."
     ]
   },
   "adjust": {

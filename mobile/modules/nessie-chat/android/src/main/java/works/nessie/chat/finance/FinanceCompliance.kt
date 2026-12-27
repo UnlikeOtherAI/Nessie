@@ -9,8 +9,8 @@ internal class ComplianceScope(val read: ComplianceRead, val actions: Compliance
     val rows get() = read.entities.rows
     val initial get() = read.entity.ifEmpty { rows.firstOrNull()?.id.orEmpty() }
     val enabled get() = !actions.busy
-    fun send(path: String, input: JSONObject, status: String, method: String = "POST") {
-        actions.send(read, path, input, status, current, method)
+    fun send(path: String, input: JSONObject, status: String, method: String = "POST", deadlineError: ((String) -> Unit)? = null) {
+        actions.send(read, path, input, status, current, method, deadlineError)
     }
 }
 

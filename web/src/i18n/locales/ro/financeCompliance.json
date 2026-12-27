@@ -37,6 +37,9 @@
       "Introduceți <strong>Entitatea de afaceri</strong>, <strong>Titlul</strong>, <strong>Autoritatea</strong> și <strong>Data scadenței</strong>. Alegeți <strong>Categoria</strong>, <strong>Formatul de export</strong> și <strong>Periodicitatea</strong> și adăugați note, dacă doriți.",
       "La <strong>Zile înainte de reamintire (separate prin virgulă)</strong>, păstrați 30, 14, 7, 3, 1 sau introduceți până la 12 numere de la 0 la 365.",
       "Alegeți <strong>Salvați termenul</strong>."
+    ],
+    "after": [
+      "Dacă Nessie nu poate confirma salvarea, verifică lista înainte de a încerca din nou. Anularea șterge câmpurile completate și avertismentul."
     ]
   },
   "adjust": {

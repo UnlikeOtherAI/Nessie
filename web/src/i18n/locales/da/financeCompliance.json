@@ -37,6 +37,9 @@
       "Indtast <strong>Virksomhedsenhed</strong>, <strong>Titel</strong>, <strong>Myndighed</strong> og <strong>Forfaldsdato</strong>. Vælg <strong>Kategori</strong>, <strong>Eksportformat</strong> og <strong>Frekvens</strong>, og tilføj noter, hvis du vil.",
       "Under <strong>Påmindelse dage før (adskilt med komma)</strong> lader du 30, 14, 7, 3, 1 stå, eller du indtaster op til 12 tal fra 0 til 365.",
       "Vælg <strong>Gem frist</strong>."
+    ],
+    "after": [
+      "Hvis Nessie ikke kan bekræfte, at oplysningerne er gemt, så tjek listen, før du prøver igen. Når du annullerer, ryddes formularen og advarslen forsvinder."
     ]
   },
   "adjust": {

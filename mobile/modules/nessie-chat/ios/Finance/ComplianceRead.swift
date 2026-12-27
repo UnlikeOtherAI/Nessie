@@ -89,7 +89,8 @@ final class ComplianceActions: ObservableObject {
   @Published private(set) var notice = ""
   @Published private(set) var problem = ""
 
-  func send(_ scope: ComplianceScope, path: String, method: String, input: [String: Any], status: String) {
+  func send(_ scope: ComplianceScope, path: String, method: String, input: [String: Any], status: String,
+            deadlineError: ((String) -> Void)? = nil) {
     guard scope.current(), !busy else { return }
     let read = scope.read
     problem = ""
@@ -102,7 +103,12 @@ final class ComplianceActions: ObservableObject {
         guard scope.current() else { return }
         notice = try success(result, status: status, read: read)
         scope.refresh()
-      } catch { if scope.current() { problem = financeCopy(complianceFailure(error)) } }
+      } catch {
+        guard scope.current() else { return }
+        let key = complianceFailure(error)
+        if let deadlineError { deadlineError(deadlineSaveFailure(key)) }
+        else { problem = financeCopy(key) }
+      }
     }
   }
 
