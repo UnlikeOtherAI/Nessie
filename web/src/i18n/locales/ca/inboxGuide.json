@@ -97,7 +97,7 @@
   "compose": {
     "title": "Escriure i enviar",
     "steps": [
-      "Tria <strong>Correu nou</strong>, o <strong>Respon</strong>, <strong>Respon a tothom</strong> o <strong>Reenvia</strong> en un missatge.",
+      "Tria <strong>Correu nou</strong>, o <strong>Respon</strong>, <strong>Respon a tothom</strong> o <strong>Reenvia</strong> en un missatge. Per canviar un correu preparat per un agent, tria <strong>Edita</strong>. Els camps de destinataris que hagis buidat es mantindran buits.",
       "Comprova <strong>De</strong>, afegeix destinataris i escriu. Pots donar format, afegir imatges i la signatura, o dictar.",
       "Per adjuntar un fitxer, arrossega’l, tria’l del dispositiu o usa <strong>Adjunta des de Documents de Nessie</strong>. Pots adjuntar-ne una còpia o inserir un enllaç al document.",
       "Prem <strong>Envia</strong>. Tens 15 segons per prémer <strong>Desfés</strong>, que recupera l’esborrany."

@@ -1,0 +1,31 @@
+export const createComposeCard = (operations, cardId, messageId, threadId) => ({
+  action: 'respond',
+  actions: [
+    { key: 'send', label: 'Send', style: 'primary', submits: true },
+    {
+      collectsValues: true,
+      href: `/channels/inbox/mail/mailbox/${operations}/compose`,
+      key: 'edit', label: 'Edit', style: 'secondary', submits: false,
+    },
+    { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false },
+  ],
+  agentId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  agentName: 'Mail assistant',
+  blocks: [
+    { default: 'casey@acme.example', input: 'text', key: 'to', label: 'To', required: true, type: 'input' },
+    { default: 'team@acme.example', input: 'text', key: 'cc', label: 'Cc', type: 'input' },
+    { default: 'audit@acme.example', input: 'text', key: 'bcc', label: 'Bcc', type: 'input' },
+    { default: 'Launch plan', input: 'text', key: 'subject', label: 'Subject', required: true, type: 'input' },
+    { default: 'Please review the attached launch plan.', input: 'textarea', key: 'body', label: 'Message', required: true, type: 'input' },
+  ],
+  cardId,
+  expiresAt: null,
+  mailCompose: { source: 'mailbox', accountId: operations },
+  messageId,
+  resolution: null,
+  service: { key: 'mail', label: 'Email', domain: 'nessie.local' },
+  status: 'open',
+  threadId,
+  title: 'Compose email',
+  waitingFor: [],
+})

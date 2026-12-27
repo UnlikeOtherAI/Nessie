@@ -97,7 +97,7 @@
   "compose": {
     "title": "Pisanje in pošiljanje",
     "steps": [
-      "Izberite <strong>Novo sporočilo</strong> ali pri sporočilu <strong>Odgovori</strong>, <strong>Odgovori vsem</strong> ali <strong>Posreduj</strong>.",
+      "Izberite <strong>Novo sporočilo</strong> ali pri sporočilu <strong>Odgovori</strong>, <strong>Odgovori vsem</strong> ali <strong>Posreduj</strong>. Če želite spremeniti e-poštno sporočilo, ki ga je pripravil agent, izberite <strong>Uredi</strong>. Polja prejemnikov, ki ste jih izpraznili, ostanejo prazna.",
       "Preverite <strong>Od</strong>, dodajte prejemnike in pišite. Besedilo lahko oblikujete, dodate slike in podpis ali narekujete.",
       "Datoteko dodate z vlečenjem, izbiro iz naprave ali z <strong>Priloži iz dokumentov Nessie</strong>. Priložite kopijo ali vstavite povezavo do dokumenta.",
       "Pritisnite <strong>Pošlji</strong>. Imate 15 sekund za <strong>Razveljavi</strong>, kar vrne osnutek."

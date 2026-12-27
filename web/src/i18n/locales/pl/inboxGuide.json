@@ -97,7 +97,7 @@
   "compose": {
     "title": "Pisanie i wysyłanie",
     "steps": [
-      "Wybierz <strong>Nowy e-mail</strong> albo <strong>Odpowiedz</strong>, <strong>Odpowiedz wszystkim</strong> lub <strong>Przekaż</strong> przy wiadomości.",
+      "Wybierz <strong>Nowy e-mail</strong> albo <strong>Odpowiedz</strong>, <strong>Odpowiedz wszystkim</strong> lub <strong>Przekaż</strong> przy wiadomości. Aby zmienić wiadomość przygotowaną przez agenta, wybierz <strong>Edytuj</strong>. Wyczyszczone pola odbiorców pozostają puste.",
       "Sprawdź pole <strong>Od</strong>, dodaj odbiorców i pisz. Możesz formatować tekst, dodać obrazy i podpis albo dyktować.",
       "Plik dodasz przeciągając go, wybierając z urządzenia lub przez <strong>Dołącz z Dokumentów Nessie</strong>. Możesz dołączyć kopię albo wstawić link do dokumentu.",
       "Naciśnij <strong>Wyślij</strong>. Masz 15 sekund na <strong>Cofnij</strong>, co przywraca szkic."

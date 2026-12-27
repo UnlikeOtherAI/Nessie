@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open an email prepared by an agent",
+  "changes": [
+    "On the web, Edit now opens the email even when you cleared a recipient or the link has no folder. You can retry a failed read without sending the email."
+  ]
+}

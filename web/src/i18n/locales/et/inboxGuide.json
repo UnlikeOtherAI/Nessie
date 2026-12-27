@@ -97,7 +97,7 @@
   "compose": {
     "title": "Kirjutamine ja saatmine",
     "steps": [
-      "Vali <strong>Uus kiri</strong> või sõnumil <strong>Vasta</strong>, <strong>Vasta kõigile</strong> või <strong>Edasta</strong>.",
+      "Vali <strong>Uus kiri</strong> või sõnumil <strong>Vasta</strong>, <strong>Vasta kõigile</strong> või <strong>Edasta</strong>. Agendi koostatud kirja muutmiseks vali <strong>Muuda</strong>. Tühjendatud adressaadiväljad jäävad tühjaks.",
       "Kontrolli välja <strong>Saatja</strong>, lisa saajad ja kirjuta. Saad teksti vormindada, lisada pilte ja allkirja või dikteerida.",
       "Faili lisamiseks lohista see, vali seadmest või kasuta valikut <strong>Lisa Nessie dokumentidest</strong>. Manusta koopia või lisa dokumendi link.",
       "Vajuta <strong>Saada</strong>. 15 sekundi jooksul saad vajutada <strong>Võta tagasi</strong>, mis toob mustandi tagasi."
