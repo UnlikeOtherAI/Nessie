@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your last ticket board for each team",
+  "changes": [
+    "On the web and iOS, choosing a board in Create → Ticket now leaves your other teams’ choices alone. Choose a board once in each team to remember it on this device."
+  ]
+}

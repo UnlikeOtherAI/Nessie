@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Búðu til verkmiða",
     "steps": [
-      "Á borðinu velurðu <strong>Nýtt verkefni</strong>. Annars staðar notarðu <strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> og velur verkefni og borð.",
+      "Á borðinu velurðu <strong>Nýtt verkefni</strong>. Annars staðar notarðu <strong>Búa til nýtt</strong> → <strong>Verkmiði</strong> og velur verkefni og borð. Nessie man valið þitt fyrir hvert teymi fyrir sig á þessu tæki.",
       "Skrifaðu <strong>Titil</strong>. Allt annað er valfrjálst: <strong>Útdráttur</strong>, <strong>Lýsing</strong> (límdu eða dragðu myndir inn í hana), <strong>Gerð</strong>, <strong>Yfirflokkur</strong>, <strong>Forgangur</strong>, <strong>Úthlutun</strong>, <strong>Skilafrestur</strong> og <strong>Merkimiðar</strong>.",
       "Veldu <strong>Búa til verkefni</strong>. Verkmiðinn birtist í fyrsta dálki borðsins. Opnaðu verkmiðann til að fylla út sérsniðna reiti eða færa hann í annan dálk."
     ],

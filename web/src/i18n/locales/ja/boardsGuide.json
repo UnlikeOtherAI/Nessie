@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "チケットを作成する",
     "steps": [
-      "ボード上で<strong>新しいタスク</strong>を選びます。ほかの場所からは、<strong>新規作成</strong> → <strong>チケット</strong>を使い、プロジェクトとボードを選びます。",
+      "ボード上で<strong>新しいタスク</strong>を選びます。ほかの場所からは、<strong>新規作成</strong> → <strong>チケット</strong>を使い、プロジェクトとボードを選びます。Nessieはこのデバイスでの選択をチームごとに記憶します。",
       "<strong>タイトル</strong>を入力します。それ以外はすべて任意です。<strong>抜粋</strong>、<strong>説明</strong>（画像を貼り付けたりドロップしたりできます）、<strong>種類</strong>、<strong>エピック</strong>、<strong>優先度</strong>、<strong>担当者</strong>、<strong>期限</strong>、<strong>ラベル</strong>を設定できます。",
       "<strong>タスクを作成</strong>を選びます。チケットがボードの最初の列に表示されます。チケットを開くと、カスタムフィールドを入力したり、チケットを別の列に移動したりできます。"
     ],

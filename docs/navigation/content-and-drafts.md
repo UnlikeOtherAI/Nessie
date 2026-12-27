@@ -74,7 +74,7 @@
 | Channel / DM composers + info drawers | `draft:composer:<channelId>` |
 | Reply-thread composer (panel + Threads inbox) | `draft:reply:<rootMessageId>` |
 | Message inline edit | `draft:message-edit:<messageId>` |
-| New-task dialog | `draft:task:<new \| new-ticket \| new-in:epicId>` |
+| New-task dialog | `draft:task:new:global`, `draft:task:new:<projectId>[:<boardId>]` or `draft:task:new-in:<epicId>`. Create → Ticket remembers its project and board separately for each person and selected team. Ignore legacy preferences without a team and resolve both IDs against current writable destinations. |
 | Ticket checklist first title & next step | `draft:task-checklist:<taskId>` |
 | New agent | `draft:agent-designer:new` |
 | Agent Store install choices (team-scoped, reopened by `?install=<slug>`; `?add=true` consumed first) | `draft:agent-store-install:<listingSlug>` |

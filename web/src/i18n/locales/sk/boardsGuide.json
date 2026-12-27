@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Vytvorte tiket",
     "steps": [
-      "Na nástenke vyberte <strong>Nová úloha</strong>. Odinakiaľ použite <strong>Vytvoriť nové</strong> → <strong>Tiket</strong> a vyberte projekt a nástenku.",
+      "Na nástenke vyberte <strong>Nová úloha</strong>. Odinakiaľ použite <strong>Vytvoriť nové</strong> → <strong>Tiket</strong> a vyberte projekt a nástenku. Nessie si na tomto zariadení pamätá vašu voľbu pre každý tím zvlášť.",
       "Napíšte <strong>Názov</strong>. Všetko ostatné je voliteľné: <strong>Úryvok</strong>, <strong>Popis</strong> (do neho môžete vložiť alebo pretiahnuť obrázky), <strong>Typ</strong>, <strong>Epik</strong>, <strong>Priorita</strong>, <strong>Zodpovedný</strong>, <strong>Termín</strong> a <strong>Štítky</strong>.",
       "Vyberte <strong>Vytvoriť úlohu</strong>. Tiket sa objaví v prvom stĺpci nástenky. Otvorte tiket, aby ste mohli vyplniť vlastné polia alebo ho presunúť do iného stĺpca."
     ],

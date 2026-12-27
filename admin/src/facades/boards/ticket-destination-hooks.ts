@@ -17,15 +17,16 @@ const readStored = (storageKey: string | null): TicketDestination | null =>
 
 /**
  * The project and board a ticket from the Create menu goes to, remembered per
- * person and organisation on this device (see ticket-destination.ts). Only the
+ * person and selected team on this device (see ticket-destination.ts). Only the
  * projects `GET /api/v1/tasks/projects` returns are offered — exactly the ones the
  * create route admits — and a choice is written the moment it is made.
  */
 export const useTicketDestination = (enabled: boolean) => {
   const { me } = useAuthSession()
-  const storageKey = me ? ticketDestinationStorageKey(me.context.organizationId, me.user.id) : null
-  // Keyed by the storage key, so signing in as somebody else (or into another
-  // organisation) reads that person's choice rather than keeping this one's.
+  const storageKey = me?.context.teamId
+    ? ticketDestinationStorageKey(me.context.organizationId, me.context.teamId, me.user.id)
+    : null
+  // Account and team changes must resolve their own preference on the first render.
   const [stored, setStored] = useState(() => ({ key: storageKey, value: readStored(storageKey) }))
   const remembered = stored.key === storageKey ? stored.value : readStored(storageKey)
 

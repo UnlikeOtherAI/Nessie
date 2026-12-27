@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Creare un ticket",
     "steps": [
-      "Sulla bacheca, scegli <strong>Nuova attività</strong>. Da un altro punto, usa <strong>Crea nuovo</strong> → <strong>Ticket</strong> e scegli progetto e bacheca.",
+      "Sulla bacheca, scegli <strong>Nuova attività</strong>. Da un altro punto, usa <strong>Crea nuovo</strong> → <strong>Ticket</strong> e scegli progetto e bacheca. Su questo dispositivo Nessie memorizza la tua scelta separatamente per ogni team.",
       "Scrivi un <strong>Titolo</strong>. Tutto il resto è facoltativo: un <strong>Estratto</strong>, una <strong>Descrizione</strong> (incolla o trascina immagini al suo interno), il <strong>Tipo</strong>, l’<strong>Epic</strong>, la <strong>Priorità</strong>, l’<strong>Assegnatario</strong>, la <strong>Scadenza</strong> e le <strong>Etichette</strong>.",
       "Scegli <strong>Crea attività</strong>. Il ticket compare nella prima colonna della bacheca. Apri il ticket per compilare i campi personalizzati o spostarlo in un’altra colonna."
     ],

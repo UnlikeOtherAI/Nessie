@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Utwórz zgłoszenie",
     "steps": [
-      "Na tablicy wybierz <strong>Nowe zadanie</strong>. Z innego miejsca użyj <strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> i wybierz projekt oraz tablicę.",
+      "Na tablicy wybierz <strong>Nowe zadanie</strong>. Z innego miejsca użyj <strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> i wybierz projekt oraz tablicę. Na tym urządzeniu Nessie zapamiętuje Twój wybór osobno dla każdego zespołu.",
       "Wpisz <strong>Tytuł</strong>. Wszystko inne jest opcjonalne: <strong>Streszczenie</strong>, <strong>Opis</strong> (możesz wkleić lub przeciągnąć do niego obrazy), <strong>Typ</strong>, <strong>Epik</strong>, <strong>Priorytet</strong>, <strong>Osoba przypisana</strong>, <strong>Termin</strong> i <strong>Etykiety</strong>.",
       "Wybierz <strong>Utwórz zadanie</strong>. Zgłoszenie pojawi się w pierwszej kolumnie tablicy. Otwórz zgłoszenie, aby wypełnić pola niestandardowe lub przenieść je do innej kolumny."
     ],

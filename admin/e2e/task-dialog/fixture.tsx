@@ -427,11 +427,13 @@ const Scenario = () => {
   }
   if (scenario === 'ticket') {
     return (
-      <TaskDialog
-        onClose={() => {}}
-        onCreated={(created) => Object.assign(window, { taskDialogCreated: created })}
-        open
-      />
+      <div data-ticket-team={me?.context.teamId}>
+        <TaskDialog
+          onClose={() => {}}
+          onCreated={(created) => Object.assign(window, { taskDialogCreated: created })}
+          open
+        />
+      </div>
     )
   }
   return (

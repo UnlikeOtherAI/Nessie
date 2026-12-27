@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Buat tiket",
     "steps": [
-      "Di papan, pilih <strong>Tugas baru</strong>. Dari tempat lain, gunakan <strong>Buat baru</strong> → <strong>Tiket</strong> lalu pilih proyek dan papannya.",
+      "Di papan, pilih <strong>Tugas baru</strong>. Dari tempat lain, gunakan <strong>Buat baru</strong> → <strong>Tiket</strong> lalu pilih proyek dan papannya. Nessie mengingat pilihan Anda untuk setiap tim secara terpisah di perangkat ini.",
       "Tulis <strong>Judul</strong>. Semua yang lain bersifat opsional: <strong>Kutipan</strong>, <strong>Deskripsi</strong> (tempel atau seret gambar ke dalamnya), <strong>Jenis</strong>, <strong>Epik</strong>, <strong>Prioritas</strong>, <strong>Penerima tugas</strong>, <strong>Tenggat</strong>, dan <strong>Label</strong>.",
       "Pilih <strong>Buat tugas</strong>. Tiket muncul di kolom pertama papan. Buka tiket untuk mengisi bidang kustom atau memindahkannya ke kolom lain."
     ],

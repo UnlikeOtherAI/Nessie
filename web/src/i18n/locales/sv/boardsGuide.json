@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Skapa ett ärende",
     "steps": [
-      "På tavlan väljer du <strong>Ny uppgift</strong>. Från någon annan plats använder du <strong>Skapa ny</strong> → <strong>Ärende</strong> och väljer projekt och tavla.",
+      "På tavlan väljer du <strong>Ny uppgift</strong>. Från någon annan plats använder du <strong>Skapa ny</strong> → <strong>Ärende</strong> och väljer projekt och tavla. Nessie kommer ihåg ditt val för varje team separat på den här enheten.",
       "Skriv en <strong>Titel</strong>. Allt annat är valfritt: ett <strong>Utdrag</strong>, en <strong>Beskrivning</strong> (klistra in eller släpp bilder i den), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Tilldelad</strong>, <strong>Deadline</strong> och <strong>Etiketter</strong>.",
       "Välj <strong>Skapa uppgift</strong>. Ärendet visas i tavlans första kolumn. Öppna ärendet för att fylla i egna fält eller flytta det till en annan kolumn."
     ],

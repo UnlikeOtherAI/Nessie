@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Krijoni një biletë",
     "steps": [
-      "Në tabelë, zgjidhni <strong>Detyrë e re</strong>. Nga një vend tjetër, përdorni <strong>Krijo të re</strong> → <strong>Biletë</strong> dhe zgjidhni projektin dhe tabelën.",
+      "Në tabelë, zgjidhni <strong>Detyrë e re</strong>. Nga një vend tjetër, përdorni <strong>Krijo të re</strong> → <strong>Biletë</strong> dhe zgjidhni projektin dhe tabelën. Nessie e mban mend zgjedhjen tuaj veçmas për secilin ekip në këtë pajisje.",
       "Shkruani një <strong>Titull</strong>. Gjithçka tjetër është opsionale: një <strong>Përmbledhje</strong>, një <strong>Përshkrim</strong> (ngjitni ose lëshoni imazhe brenda tij), <strong>Llojin</strong>, <strong>Epikën</strong>, <strong>Prioritetin</strong>, <strong>Personin e caktuar</strong>, <strong>Afatin</strong> dhe <strong>Etiketat</strong>.",
       "Zgjidhni <strong>Krijo detyrën</strong>. Bileta shfaqet në kolonën e parë të tabelës. Hapni biletën për të plotësuar fushat e personalizuara ose për ta zhvendosur në një kolonë tjetër."
     ],

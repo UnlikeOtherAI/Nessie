@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Stvorite zadatak",
     "steps": [
-      "Na ploči odaberite <strong>Novi zadatak</strong>. Izvan nje upotrijebite <strong>Stvori novo</strong> → <strong>Zadatak</strong> i odaberite projekt i ploču.",
+      "Na ploči odaberite <strong>Novi zadatak</strong>. Izvan nje upotrijebite <strong>Stvori novo</strong> → <strong>Zadatak</strong> i odaberite projekt i ploču. Nessie na ovom uređaju pamti vaš odabir zasebno za svaki tim.",
       "Napišite <strong>Naslov</strong>. Sve ostalo je izborno: <strong>Sažetak</strong>, <strong>Opis</strong> (zalijepite ili ubacite slike u njega), <strong>Vrsta</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Izvršitelj</strong>, <strong>Rok</strong> i <strong>Oznake</strong>.",
       "Odaberite <strong>Stvori zadatak</strong>. Zadatak se pojavljuje u prvom stupcu ploče. Otvorite zadatak da biste ispunili prilagođena polja ili ga premjestili u drugi stupac."
     ],

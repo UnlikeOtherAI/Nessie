@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Een ticket aanmaken",
     "steps": [
-      "Kies op het bord <strong>Nieuwe taak</strong>. Vanaf elders gebruik je <strong>Nieuw aanmaken</strong> → <strong>Ticket</strong> en kies je het project en het bord.",
+      "Kies op het bord <strong>Nieuwe taak</strong>. Vanaf elders gebruik je <strong>Nieuw aanmaken</strong> → <strong>Ticket</strong> en kies je het project en het bord. Nessie onthoudt je keuze op dit apparaat voor elk team afzonderlijk.",
       "Schrijf een <strong>Titel</strong>. Al het andere is optioneel: een <strong>Samenvatting</strong>, een <strong>Beschrijving</strong> (plak of sleep er afbeeldingen in), het <strong>Type</strong>, de <strong>Epic</strong>, de <strong>Prioriteit</strong>, de <strong>Toegewezen aan</strong>, de <strong>Deadline</strong> en de <strong>Labels</strong>.",
       "Kies <strong>Taak aanmaken</strong>. Het ticket verschijnt in de eerste kolom van het bord. Open het ticket om aangepaste velden in te vullen of het ticket naar een andere kolom te verplaatsen."
     ],

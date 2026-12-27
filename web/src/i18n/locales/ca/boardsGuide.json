@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Crea un tiquet",
     "steps": [
-      "Al tauler, tria <strong>Tasca nova</strong>. Des d'un altre lloc, fes servir <strong>Crea nou</strong> → <strong>Tiquet</strong> i tria el projecte i el tauler.",
+      "Al tauler, tria <strong>Tasca nova</strong>. Des d'un altre lloc, fes servir <strong>Crea nou</strong> → <strong>Tiquet</strong> i tria el projecte i el tauler. Nessie recorda la teva tria per separat per a cada equip en aquest dispositiu.",
       "Escriu un <strong>Títol</strong>. Tot la resta és opcional: un <strong>Extracte</strong>, una <strong>Descripció</strong> (enganxa o arrossega-hi imatges), el <strong>Tipus</strong>, l'<strong>Èpica</strong>, la <strong>Prioritat</strong>, l'<strong>Assignat</strong>, el <strong>Termini</strong> i les <strong>Etiquetes</strong>.",
       "Tria <strong>Crea la tasca</strong>. El tiquet apareix a la primera columna del tauler. Obre el tiquet per omplir els camps personalitzats o moure’l a una altra columna."
     ],

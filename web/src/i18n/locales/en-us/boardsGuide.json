@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Create a ticket",
     "steps": [
-      "On the board, choose <strong>New task</strong>. From elsewhere, use <strong>Create new</strong> → <strong>Ticket</strong> and pick the project and board.",
+      "On the board, choose <strong>New task</strong>. From elsewhere, use <strong>Create new</strong> → <strong>Ticket</strong> and pick the project and board. Nessie remembers your choice separately for each team on this device.",
       "Write a <strong>Title</strong>. You can also add an <strong>Excerpt</strong>, a <strong>Description</strong> (paste or drop images into it), the <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong> and <strong>Labels</strong>.",
       "Choose <strong>Create task</strong>. The ticket appears in the board's first column. Open the ticket to fill in custom fields or move it to another column."
     ],
