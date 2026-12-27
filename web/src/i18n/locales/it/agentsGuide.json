@@ -425,7 +425,7 @@
       "Un agente non presta mai il proprio accesso. Ogni sottoagente lavora con la propria configurazione e con l’accesso della persona che ha fatto la richiesta.",
       "Il grafico mostra chi affida lavoro a chi. Sotto, prima compaiono i sottoagenti dell’agente, ciascuno con cosa fa e il suo livello.",
       "Per un singolo lavoro, un agente può anche avviare un aiutante temporaneo. Gli aiutanti compaiono sotto <strong>Avanzate</strong> → <strong>Attività</strong> → <strong>Aiutanti avviati</strong> e non vengono mai salvati nel team.",
-      "Quando un lavoro è in corso, sceglilo sotto <strong>Mostra</strong> per vedere i suoi rami; <strong>Ferma incarico</strong> lo ferma."
+      "Quando un lavoro è in corso, sceglilo sotto <strong>Mostra</strong> per vedere i suoi rami; <strong>Ferma incarico</strong> lo ferma. Attendi che l’azione termini prima di sceglierne un’altra per lo stesso lavoro. Se non riesce, la scheda mostra l’errore."
     ],
     "figureAlt": "Scheda Sottoagenti di un agente: un grafico con l’agente in alto e, sotto, i sottoagenti a cui affida lavoro",
     "figureCaption": "Sottoagenti: il grafico mostra chi affida lavoro a chi."

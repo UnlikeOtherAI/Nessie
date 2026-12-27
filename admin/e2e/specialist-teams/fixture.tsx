@@ -12,6 +12,8 @@ import { OutcomeJobMessage } from '../../src/components/features/channels/Outcom
 import { operatingCard, respondToOperatingCard } from './operating-proposal'
 import { ModelProfilesScreen } from '../../src/components/features/inference-models/home/ModelProfilesScreen'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { createAdminQueryClient } from '../../src/providers/QueryProvider'
+import { ToastProvider } from '../../src/providers/ToastProvider'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
@@ -83,6 +85,15 @@ const outcomeJob: OutcomeJobRecord = {
   teamHref: `/admin/agents/${id(1)}?tab=sub-agents&job=${id(90)}`,
   canFinish: false, canSaveTeam: false, canStop: true, createdAt: at, updatedAt: at,
 }
+const actionCase = new URLSearchParams(location.search).get('actions') === 'held'
+const jobTrace = { posts: [] as string[], detailReads: 0 }
+let refuseResume: (() => void) | undefined
+if (actionCase) {
+  outcomeJob.canFinish = true
+  outcomeJob.canSaveTeam = true
+  const first = outcomeJob.accessBlocks[0]!
+  outcomeJob.accessBlocks.push({ ...first, id: id(79), operation: 'Read archive' })
+}
 // Pause suspends the goal without changing the owning job's status.
 if (new URLSearchParams(location.search).get('goal') === 'paused') {
   outcomeJob.status = 'working'
@@ -108,7 +119,10 @@ const client = {
   },
   get: async (path: string) => {
     if (path === '/api/v1/inference/routing-profiles') return []
-    if (path === `/api/v1/agents/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
+    if (path === `/api/v1/agents/outcome-jobs/${id(91)}`) {
+      jobTrace.detailReads += 1
+      return structuredClone(outcomeJob)
+    }
     if (path === `/api/v1/agents/outcome-jobs/${id(91)}/graph`) return project({ ...current,
       rootRunId: id(90), canEdit: false,
       nodes: current.nodes.map((agent) => ({ ...agent, canEdit: false })),
@@ -166,9 +180,27 @@ const client = {
       else current = grown(current, id(12))
       return { agentId: added.agentId, name: added.name, created: true, graph: forLone ? lone : project(current) }
     }
-    if (path === `/api/v1/agents/outcome-jobs/${id(91)}/access/${id(80)}/resume`) {
-      outcomeJob.accessBlocks[0]!.status = 'resolved'
-      return { status: 'resolved' }
+    const jobPath = `/api/v1/agents/outcome-jobs/${id(91)}/`
+    if (path.startsWith(jobPath)) {
+      const action = path.slice(jobPath.length)
+      jobTrace.posts.push(action)
+      if (actionCase && action.endsWith('/resume') && jobTrace.posts.length === 1) {
+        await new Promise<void>(resolve => { refuseResume = resolve })
+        refuseResume = undefined
+        throw new Error('Access is still needed.')
+      }
+      const access = outcomeJob.accessBlocks.find(block => action === `access/${block.id}/resume`)
+      if (access) {
+        access.status = 'resolved'
+        if (outcomeJob.accessBlocks.every(block => block.status === 'resolved')) outcomeJob.status = 'working'
+      } else if (action === 'save-team') {
+        outcomeJob.canSaveTeam = false
+      } else if (action === 'stop' || action === 'finish') {
+        outcomeJob.status = action === 'stop' ? 'stopped' : 'completed'
+        outcomeJob.canStop = false
+        outcomeJob.canFinish = false
+      } else throw new Error('Unexpected job action')
+      return structuredClone(outcomeJob)
     }
     if (path.startsWith('/api/v1/agents/agent-cards/')) {
       document.getElementById('card-responses')!.textContent = '1'
@@ -199,8 +231,9 @@ const client = {
     return project(current)
   },
 } as unknown as ApiClient
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-Object.assign(window, { __specialistFixture: { snapshot: () => structuredClone(current) } })
+const queryClient = actionCase ? createAdminQueryClient() : new QueryClient()
+queryClient.setDefaultOptions({ queries: { retry: false } })
+Object.assign(window, { __specialistFixture: { snapshot: () => structuredClone(current), jobTrace } })
 const initialSource = 'flowchart TD\nCTO[CTO: plan, coordinate, verify] --> Research[Documentation researcher]\n'
   + 'CTO --> PM[Project manager]\nPM --> Review[Reviewer]\nResearch --> Review'
 const Fixture = () => {
@@ -216,6 +249,7 @@ const Fixture = () => {
       </button>
       <button type="button" onClick={() => { setStreaming(false); setSource('flowchart TD\nA[x]\nclick A "javascript:alert(1)"') }}>Invalid</button>
       <button type="button" onClick={() => { revoked = true; void queryClient.invalidateQueries() }}>Revoke researcher</button>
+      {actionCase && <button type="button" onClick={() => refuseResume?.()}>Refuse held request</button>}
       <select aria-label="Language" defaultValue="en-GB" onChange={(event) => void i18n.changeLanguage(event.target.value)}>
         {['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es'].map((language) => <option key={language}>{language}</option>)}
       </select>
@@ -259,6 +293,8 @@ const Fixture = () => {
 
 void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}><AuthSessionProvider><ApiClientProvider client={client}>
-    <MemoryRouter initialEntries={[`/admin/agents/${id(1)}?tab=sub-agents`]}><Fixture /></MemoryRouter>
+    <MemoryRouter initialEntries={[`/admin/agents/${id(1)}?tab=sub-agents`]}>
+      <ToastProvider><Fixture /></ToastProvider>
+    </MemoryRouter>
   </ApiClientProvider></AuthSessionProvider></QueryClientProvider>,
 ))

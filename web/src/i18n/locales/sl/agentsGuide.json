@@ -425,7 +425,7 @@
       "Agent nikoli ne posoja svojega dostopa. Vsak podagent dela z lastno nastavitvijo in z dostopom osebe, ki je prosila.",
       "Diagram prikazuje, kdo komu preda delo. Pod njim so najprej podagenti tega agenta, vsak z opisom dela in svojo ravnjo.",
       "Za eno nalogo lahko agent zažene tudi začasnega pomočnika. Pomočniki se prikažejo pod <strong>Napredno</strong> → <strong>Dejavnost</strong> → <strong>Pomočniki, ki jih je zagnal</strong> in se nikoli ne shranijo v ekipo.",
-      "Ko naloga teče, jo izberite pod <strong>Prikaži</strong>, da vidite njene veje; <strong>Ustavi nalogo</strong> jo ustavi."
+      "Ko naloga teče, jo izberite pod <strong>Prikaži</strong>, da vidite njene veje; <strong>Ustavi nalogo</strong> jo ustavi. Preden za isto delo izberete drugo dejanje, počakajte, da se prvo konča. Če dejanje ne uspe, se na kartici prikaže napaka."
     ],
     "figureAlt": "Zavihek Podagenti agenta: diagram z agentom zgoraj in podagenti, ki jim preda delo, spodaj",
     "figureCaption": "Podagenti: diagram prikazuje, kdo komu preda delo."

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Job controls stay in sync with Sub-agents",
+  "changes": [
+    "While a job action is pending, its other controls wait. The selected job’s status updates after you resume, finish or stop it. If the action fails, the card where you tried it shows the error once."
+  ]
+}
