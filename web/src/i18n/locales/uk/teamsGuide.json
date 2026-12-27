@@ -86,7 +86,8 @@
   "calls": {
     "title": "Вибір, де відкриваються дзвінки команди",
     "text": [
-      "У розділі <strong>Дзвінки</strong> на вкладці <strong>Загальні</strong> команди виберіть <strong>Google Meet</strong>, <strong>Jitsi</strong> або <strong>Microsoft Teams</strong>. Провайдера, який не налаштований для вашого Nessie, вибрати не можна. Див. <calls>Дзвінки</calls>."
+      "У розділі <strong>Дзвінки</strong> на вкладці <strong>Загальні</strong> команди виберіть <strong>Google Meet</strong>, <strong>Jitsi</strong> або <strong>Microsoft Teams</strong>. Провайдера, який не налаштований для вашого Nessie, вибрати не можна. Див. <calls>Дзвінки</calls>.",
+      "Якщо збережений сервіс недоступний, перед наступним дзвінком виберіть один із доступних сервісів."
     ]
   },
   "overrides": {

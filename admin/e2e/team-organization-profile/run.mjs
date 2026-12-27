@@ -16,6 +16,25 @@ process.env.NESSIE_UI_CATALOG_E2E_FIXTURE = '1'
 const server = await startAdmin({ reuseExisting: false })
 let browser
 const errors = []
+const checkCallProviders = async page => {
+  const address = `${ADMIN_URL}/e2e/team-organization-profile/index.html?surface=team&providers=`
+  const provider = page.getByRole('combobox', { name: 'Call provider for Design' })
+  const claim = page.getByText('Calls in this team create a Google Meet link.', { exact: true })
+  await page.goto(address + 'none')
+  await page.getByText('No call providers are configured for this deployment.', { exact: true }).waitFor()
+  assert.equal(await provider.isDisabled(), true)
+  assert.equal(await claim.count(), 0)
+
+  await page.goto(address + 'jitsi')
+  await page.getByText('Google Meet is not configured for this deployment.', { exact: true }).waitFor()
+  assert.equal(await provider.inputValue(), 'google_meet')
+  assert.equal(await claim.count(), 0)
+  assert.deepEqual(await page.evaluate(() => window.profileFixture.writes), [])
+  await provider.selectOption('jitsi')
+  await page.getByText('Calls in this team create a Jitsi link.', { exact: true }).waitFor()
+  assert.deepEqual(await page.evaluate(() => window.profileFixture.writes.map(write => write.body)),
+    [{ callProvider: 'jitsi' }])
+}
 const assertFields = async (page) => {
   const geometry = await page.locator('.settings-group').first().evaluate((group) => {
     const bounds = group.getBoundingClientRect()
@@ -44,11 +63,15 @@ try {
         page.setDefaultTimeout(15_000)
         page.on('pageerror', (error) => errors.push(error.message))
         await page.route('**/api/**', (route) => route.fulfill({ status: 404, body: '{}' }))
+        if (!before && surface === 'team' && state === 'managed') await checkCallProviders(page)
         await page.goto(`${ADMIN_URL}/e2e/team-organization-profile/index.html?surface=${surface}&state=${state}`)
         const name = page.getByRole('textbox', { name: surface === 'team' ? 'Team name' : 'Organisation name', exact: true })
         await name.waitFor()
         await page.waitForFunction(() => document.querySelector('input')?.value.length > 0)
         if (!before) await assertFields(page)
+        if (!before && surface === 'team') {
+          await page.getByText('Calls in this team create a Google Meet link.', { exact: true }).waitFor()
+        }
         if (state === 'refused') {
           await name.fill('New studio name')
           await name.press('Tab')

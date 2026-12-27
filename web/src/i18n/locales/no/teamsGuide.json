@@ -86,7 +86,8 @@
   "calls": {
     "title": "Velg hvor et teams anrop åpnes",
     "text": [
-      "Under <strong>Anrop</strong> på teamets fane <strong>Generelt</strong> velger du <strong>Google Meet</strong>, <strong>Jitsi</strong> eller <strong>Microsoft Teams</strong>. En leverandør som ikke er satt opp for din Nessie, kan ikke velges. Se <calls>Anrop</calls>."
+      "Under <strong>Anrop</strong> på teamets fane <strong>Generelt</strong> velger du <strong>Google Meet</strong>, <strong>Jitsi</strong> eller <strong>Microsoft Teams</strong>. En leverandør som ikke er satt opp for din Nessie, kan ikke velges. Se <calls>Anrop</calls>.",
+      "Hvis den lagrede tjenesten ikke er tilgjengelig, velger du en tilgjengelig tjeneste før neste samtale."
     ]
   },
   "overrides": {

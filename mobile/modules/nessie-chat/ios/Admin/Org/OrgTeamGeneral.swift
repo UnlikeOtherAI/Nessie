@@ -124,7 +124,6 @@ private struct OrgTeamCalls: View {
   var body: some View {
     let available = Self.providers.filter { team["callProviderAvailability"][$0.0].yes }
     let missing = Self.providers.filter { !team["callProviderAvailability"][$0.0].yes }
-    let chosen = Self.providers.first { $0.0 == team["callProvider"].text }?.1 ?? team["callProvider"].text
     let reasons = missing.map { adminText("settings.organization.providerUnavailable", ["provider": $0.1]) }
     NessieSection(
       adminText("settings.organization.calls"), footer: available.isEmpty ? nil : reasons.joined(separator: "\n")
@@ -146,7 +145,7 @@ private struct OrgTeamCalls: View {
         }
       }
     }
-    if !available.isEmpty {
+    if let chosen = available.first(where: { $0.0 == team["callProvider"].text })?.1 {
       Text(adminText("settings.organization.callsCreateLink", ["provider": chosen]))
         .nessieText(.footnote, .inkMuted).nessiePageMargin()
     }

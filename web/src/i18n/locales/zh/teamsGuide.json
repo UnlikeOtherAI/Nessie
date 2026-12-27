@@ -86,7 +86,8 @@
   "calls": {
     "title": "选择团队的通话打开位置",
     "text": [
-      "在团队的<strong>常规</strong>标签页下的<strong>通话</strong>中，选择<strong>Google Meet</strong>、<strong>Jitsi</strong>或<strong>Microsoft Teams</strong>。未为你的 Nessie 设置的提供方无法选择。参见<calls>通话</calls>。"
+      "在团队的<strong>常规</strong>标签页下的<strong>通话</strong>中，选择<strong>Google Meet</strong>、<strong>Jitsi</strong>或<strong>Microsoft Teams</strong>。未为你的 Nessie 设置的提供方无法选择。参见<calls>通话</calls>。",
+      "如果已保存的服务不可用，请在下次通话前选择可用的服务。"
     ]
   },
   "overrides": {

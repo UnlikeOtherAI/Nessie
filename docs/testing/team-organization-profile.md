@@ -10,6 +10,19 @@ checks visible labels above inputs, card bounds, horizontal overflow, name
 autosave and explicit address confirmation. `--before` captures the same
 fixture without the new geometry assertions. It never contacts UOA or runs in CI.
 
+## Calls in General
+
+Use a synthetic team with Google Meet saved. On web, iOS and Android check
+General with all providers configured, only Jitsi configured, and none.
+Only the first case should say calls create a Google Meet link. With Jitsi
+alone, show why Meet is unavailable and keep the saved choice until an admin
+chooses Jitsi. After the save, the description should name Jitsi. With no
+providers, show the unavailable message and offer no active choice.
+
+The profile journey uses `providers=none` and `providers=jitsi` and verifies
+that opening the page makes no change. Its Jitsi selection writes to the
+fixture only. No call, meeting link or provider sign-in is needed.
+
 ## Team rename backend
 
 Project and team names are independent, including the original project linked

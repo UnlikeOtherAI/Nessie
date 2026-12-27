@@ -94,9 +94,12 @@ export const useTeamCallProvider = (team: TeamRecord) => {
 
 export const TeamCallProvider = ({ team }: { team: TeamRecord }) => {
   const { t, changeProvider, updateProvider, error } = useTeamCallProvider(team)
+  const description = team.callProviderAvailability[team.callProvider]
+    ? t('organization.callsCreateLink', { provider: callProviderLabel(team.callProvider) })
+    : undefined
   return (
     <SettingsGroup title={t('organization.calls')}>
-      <SettingsRow description={t('organization.callsCreateLink', { provider: callProviderLabel(team.callProvider) })} title={t('organization.calls')}>
+      <SettingsRow description={description} title={t('organization.calls')}>
         <CallProviderSelect
           disabled={updateProvider.isPending}
           onChange={(provider) => void changeProvider(provider)}

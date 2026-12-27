@@ -86,7 +86,8 @@
   "calls": {
     "title": "チームの通話の開き先を選ぶ",
     "text": [
-      "チームの<strong>一般</strong>タブの<strong>通話</strong>で、<strong>Google Meet</strong>、<strong>Jitsi</strong>、または<strong>Microsoft Teams</strong>を選びます。お使いのNessieで設定されていないプロバイダーは選べません。<calls>通話</calls>を参照してください。"
+      "チームの<strong>一般</strong>タブの<strong>通話</strong>で、<strong>Google Meet</strong>、<strong>Jitsi</strong>、または<strong>Microsoft Teams</strong>を選びます。お使いのNessieで設定されていないプロバイダーは選べません。<calls>通話</calls>を参照してください。",
+      "保存したサービスが利用できない場合は、次の通話の前に利用可能なサービスを選択してください。"
     ]
   },
   "overrides": {

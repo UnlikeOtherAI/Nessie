@@ -86,7 +86,8 @@
   "calls": {
     "title": "Válassza ki, hol nyílnak meg a csapat hívásai",
     "text": [
-      "A csapat <strong>Általános</strong> fülén a <strong>Hívások</strong> alatt válassza a <strong>Google Meet</strong>, a <strong>Jitsi</strong> vagy a <strong>Microsoft Teams</strong> lehetőséget. Olyan szolgáltató nem választható, amelyet az Ön Nessie-jéhez nem állítottak be. Lásd: <calls>Hívások</calls>."
+      "A csapat <strong>Általános</strong> fülén a <strong>Hívások</strong> alatt válassza a <strong>Google Meet</strong>, a <strong>Jitsi</strong> vagy a <strong>Microsoft Teams</strong> lehetőséget. Olyan szolgáltató nem választható, amelyet az Ön Nessie-jéhez nem állítottak be. Lásd: <calls>Hívások</calls>.",
+      "Ha a mentett szolgáltatás nem érhető el, a következő hívás előtt válasszon egy elérhető szolgáltatást."
     ]
   },
   "overrides": {
