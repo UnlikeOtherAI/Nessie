@@ -172,7 +172,7 @@
       "title": "Kumoaminen ja historia",
       "items": [
         "Poistetut rivit, poistetut sarakkeet ja poistetut tietotaulut säilytetään 30 päivää, ja ne voi palauttaa riippumatta siitä, poisti ne henkilö vai agentti. Jos vain osa riveistä voidaan palauttaa, Nessie näyttää palautettujen rivien määrän ja virheen syyn.",
-        "<strong>Historia</strong> tietotaulun <strong>Lisää</strong>-valikossa luettelee jokaisen muutoksen uusimmasta vanhimpaan: kuka muutti mitä ja milloin. Poistettujen rivien tai poistetun sarakkeen merkinnässä on <strong>Palauta</strong>. Näet aiemmat muutokset historian lopussa olevasta painikkeesta.",
+        "<strong>Historia</strong> tietotaulun <strong>Lisää</strong>-valikossa luettelee jokaisen muutoksen uusimmasta vanhimpaan: kuka muutti mitä ja milloin. Poistettujen rivien tai poistetun sarakkeen merkinnässä on <strong>Palauta</strong>. Näet aiemmat muutokset historian lopussa olevasta painikkeesta. Jos rivi tai aiemmat muutokset eivät lataudu, yritä uudelleen samassa näkymässä. Jo näkyvät merkinnät pysyvät näkyvissä.",
         "<strong>Äskettäin poistetut</strong> tietotaulujen luettelon alla, kun siellä on jotain, luettelee poistetut tietotaulut painikkeella <strong>Palauta</strong>. Organisaation omistajat ja ylläpitäjät voivat myös <strong>Poistaa kaiken lopullisesti</strong>, mitä ei voi perua."
       ]
     },

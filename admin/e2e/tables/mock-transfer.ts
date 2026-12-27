@@ -18,7 +18,7 @@ export type TransferFixtureSwitches = {
   /** The team's first import: the database is still being made for the first two starts. */
   firstImport: boolean
   /** `full`: the History drawer's own entries; `off`: the question half's one-line history. */
-  history: 'off' | 'full'
+  history: 'off' | 'full' | 'retry'
 }
 
 type Json = Record<string, unknown> | unknown[]
@@ -108,6 +108,7 @@ export const installTransferApi = (
   let reads = 0
   let started: { into: boolean; name: string; firstRowIsHeadings: boolean } | null = null
   let restoredColumns = 0
+  const historyReads: string[] = []
   const exports: unknown[] = []
   const startBodies: unknown[] = []
 
@@ -131,6 +132,7 @@ export const installTransferApi = (
   /** The answer for an import, export, upload or history request, or null when it is another half's. */
   const answer = (
     method: string, path: string, body: unknown, detailOf: (tableId: string) => TableDetailResponse | null,
+    search: string,
   ): Answer | null => {
     if (path === '/api/v1/knowledge/uploads' && method === 'POST') {
       return { ok: { id: UPLOAD, organizationId: ORG, kind: 'file', mime: 'text/csv', filename: 'Venues master.csv',
@@ -161,7 +163,7 @@ export const installTransferApi = (
     if (path === `/api/v1/tables/imports/${IMPORT}` && method === 'GET') return { ok: progress() }
     // History names a removed column from Recently deleted.
     const venues = detailOf(TABLE_ID.venues)
-    if (path === '/api/v1/tables/bin' && method === 'GET' && switches.history === 'full' && venues) {
+    if (path === '/api/v1/tables/bin' && method === 'GET' && switches.history !== 'off' && venues) {
       const tables = [{ table: venues.table, removedColumns: [FAX], deletedRowCount: 14 }]
       return { ok: { deletedTables: [], tables } }
     }
@@ -171,6 +173,14 @@ export const installTransferApi = (
     if (match[2] === 'export' && method === 'POST') {
       exports.push(body)
       return { ok: 'file' }
+    }
+    if (match[2] === 'history' && method === 'GET' && switches.history === 'retry') {
+      if (search !== '' && search !== '?cursor=before-59') return { refuse: { status: 400, code: 'invalid_query' } }
+      const first = !historyReads.includes(search)
+      historyReads.push(search)
+      if (first) return { refuse: { status: 500, code: 'internal_error' } }
+      const entries = history(detail)
+      return search ? { ok: { entries: entries.slice(2) } } : { ok: { entries: entries.slice(0, 2), cursor: 'before-59' } }
     }
     if (match[2] === 'history' && method === 'GET' && switches.history === 'full') {
       return { ok: { entries: history(detail) } }
@@ -188,6 +198,7 @@ export const installTransferApi = (
     /** The import starts sent, oldest first: the mapping the screen built. */
     started: () => startBodies,
     restoredColumns: () => restoredColumns,
+    historyReads: () => historyReads,
     /** The export requests sent, oldest first, for a journey to check. */
     exports: () => exports,
   }

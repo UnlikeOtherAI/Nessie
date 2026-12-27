@@ -8,6 +8,7 @@ import { Sheet } from '../../../overlays/Sheet'
 import { Icon } from '../../../primitives/icons'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { tableRefusalMessage, useRestoreColumn, useTableHistory } from '../api'
+import { TablesReadFailed } from '../TablesReadFailed'
 import { useDeletedRows } from '../grid/useDeletedRows'
 import { useTablesPaths } from '../paths'
 import { actorName } from '../present'
@@ -80,9 +81,7 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4">
           {history.isPending ? <div className="py-4"><Skeleton variant="list" /></div> : null}
-          {history.isError ? (
-            <p className="py-4 text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(history.error)}</p>
-          ) : null}
+          {history.isError && !history.isFetchNextPageError ? <TablesReadFailed query={history} /> : null}
           {history.isSuccess && entries.length === 0 ? (
             <p className="py-4 text-sm text-[color:var(--tx2)]">{t('history.empty')}</p>
           ) : null}
@@ -98,7 +97,9 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
               )
             })}
           </ul>
-          {history.hasNextPage ? (
+          {history.isFetchNextPageError ? (
+            <TablesReadFailed query={history} onRetry={() => void history.fetchNextPage()} />
+          ) : history.hasNextPage ? (
             <div className="py-3">
               <LoadMoreButton query={history}>
                 {t('history.earlier')}

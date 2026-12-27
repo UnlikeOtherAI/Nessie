@@ -172,7 +172,7 @@
       "title": "Ångra och historik",
       "items": [
         "Borttagna rader, borttagna kolumner och borttagna tabeller sparas i 30 dagar och kan återställas, oavsett om en person eller en agent tog bort dem. Om bara vissa rader kan återställas visar Nessie hur många som återställdes och vad som gick fel.",
-        "<strong>Historik</strong>, i tabellens meny <strong>Mer</strong>, listar varje ändring, nyast först: vem som ändrade vad och när. En post för borttagna rader eller en borttagen kolumn har <strong>Återställ</strong>. Använd knappen längst ned i historiken för att se äldre ändringar.",
+        "<strong>Historik</strong>, i tabellens meny <strong>Mer</strong>, listar varje ändring, nyast först: vem som ändrade vad och när. En post för borttagna rader eller en borttagen kolumn har <strong>Återställ</strong>. Använd knappen längst ned i historiken för att se äldre ändringar. Om en rad eller tidigare ändringar inte läses in kan du försöka igen på samma ställe. De poster som redan visas finns kvar.",
         "<strong>Nyligen borttaget</strong>, under listan med Tabeller när det finns något där, listar borttagna tabeller med <strong>Återställ</strong>. Organisationens ägare och administratörer kan också trycka på <strong>Ta bort allt för gott</strong>, vilket inte går att ångra."
       ]
     },

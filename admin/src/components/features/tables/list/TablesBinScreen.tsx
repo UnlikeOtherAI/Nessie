@@ -11,7 +11,7 @@ import { tableRefusalMessage, useEmptyTablesBin, useRestoreTable, useTablesBin }
 import { TABLES_PATH } from '../paths'
 import { actorName, formatDay, restorableUntil } from '../present'
 import { TablesMark } from '../TablesIcon'
-import { TablesReadFailed } from './TablesStates'
+import { TablesReadFailed } from '../TablesReadFailed'
 
 /**
  * Recently deleted: every deleted table, who deleted it and when, until when

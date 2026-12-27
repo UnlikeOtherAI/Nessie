@@ -172,7 +172,7 @@
       "title": "Poništavanje i povijest",
       "items": [
         "Obrisani redci, uklonjeni stupci i obrisane tablice čuvaju se 30 dana i mogu se vratiti, bez obzira na to je li ih obrisala osoba ili agent. Ako je moguće vratiti samo neke retke, Nessie prikazuje broj vraćenih redaka i razlog pogreške.",
-        "<strong>Povijest</strong>, u izborniku <strong>Više</strong> tablice, navodi svaku promjenu, najnovije prvo: tko je što promijenio i kada. Zapis za obrisane retke ili uklonjeni stupac ima <strong>Vrati</strong>. Za starije promjene upotrijebite gumb na dnu povijesti.",
+        "<strong>Povijest</strong>, u izborniku <strong>Više</strong> tablice, navodi svaku promjenu, najnovije prvo: tko je što promijenio i kada. Zapis za obrisane retke ili uklonjeni stupac ima <strong>Vrati</strong>. Za starije promjene upotrijebite gumb na dnu povijesti. Ako se redak ili ranije promjene ne učitaju, pokušajte ponovno na istom mjestu. Već prikazani unosi ostaju vidljivi.",
         "<strong>Nedavno obrisano</strong>, ispod popisa tablica kada sadrži nešto, navodi obrisane tablice uz <strong>Vrati</strong>. Vlasnici i administratori organizacije mogu i <strong>Trajno obriši sve</strong>, što se ne može poništiti."
       ]
     },

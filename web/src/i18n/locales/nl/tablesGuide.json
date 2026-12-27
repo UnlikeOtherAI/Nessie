@@ -172,7 +172,7 @@
       "title": "Ongedaan maken en geschiedenis",
       "items": [
         "Verwijderde rijen, verwijderde kolommen en verwijderde tabellen worden 30 dagen bewaard en kunnen worden hersteld, of een persoon of een agent ze heeft verwijderd. Als maar een deel van de rijen kan worden hersteld, laat Nessie zien hoeveel rijen zijn hersteld en wat er misging.",
-        "<strong>Geschiedenis</strong>, in het menu <strong>Meer</strong> van de tabel, toont elke wijziging, nieuwste eerst: wie wat wanneer heeft gewijzigd. Een item voor verwijderde rijen of een verwijderde kolom heeft <strong>Herstellen</strong>. Gebruik de knop onderaan de geschiedenis om oudere wijzigingen te bekijken.",
+        "<strong>Geschiedenis</strong>, in het menu <strong>Meer</strong> van de tabel, toont elke wijziging, nieuwste eerst: wie wat wanneer heeft gewijzigd. Een item voor verwijderde rijen of een verwijderde kolom heeft <strong>Herstellen</strong>. Gebruik de knop onderaan de geschiedenis om oudere wijzigingen te bekijken. Als een rij of eerdere wijzigingen niet laden, probeer je het op dezelfde plek opnieuw. De getoonde vermeldingen blijven zichtbaar.",
         "<strong>Recent verwijderd</strong>, onder de lijst Tabellen wanneer die iets bevat, toont verwijderde tabellen met <strong>Herstellen</strong>. Eigenaren en beheerders van de organisatie kunnen ook <strong>Alles definitief verwijderen</strong>, en dat kan niet ongedaan worden gemaakt."
       ]
     },

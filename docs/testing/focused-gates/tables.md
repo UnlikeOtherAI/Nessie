@@ -69,6 +69,12 @@ At `?list=failed&project=public&create=refused`, Try again opens New table
 with Public sector selected. Refusing the submission keeps the name. Cancel
 and Try again must open a blank form without replaying the cancelled request.
 
+At `?page=row&recover=table` and `?page=row&recover=row`, retry only the
+failed detail or single-row read and return to Hollowmere in row r-1.
+At `?page=table&history=retry&open=More&then=History`, retry the initial
+read, show earlier entries and retry that page. The first two entries stay
+visible and the same cursor fetches the three remaining entries once.
+
 - It starts the admin's Vite dev server, or reuses one already on the admin
   port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
 - A built preview (`NAV_E2E_ADMIN_MODE=preview`) needs

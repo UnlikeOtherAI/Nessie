@@ -21,7 +21,8 @@ import { TablesMark } from '../TablesIcon'
 import { TablesFirstTime } from './TablesFirstTime'
 import { TablesHelpRail } from './TablesHelpRail'
 import { TablesProjectEmpty } from './TablesProjectEmpty'
-import { TablesCreateFailed, TablesGettingReady, TablesReadFailed } from './TablesStates'
+import { TablesReadFailed } from '../TablesReadFailed'
+import { TablesCreateFailed, TablesGettingReady } from './TablesStates'
 import { TablesTable } from './TablesTable'
 
 /** Above this many tables the list gets a field that finds one by name. */
