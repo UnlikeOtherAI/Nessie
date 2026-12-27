@@ -175,8 +175,8 @@ export function useMemberDetails({ member, onClose, open, permissions, scope, te
   }
 
   return { t, me, handoverOpen, setHandoverOpen, action, setAction, teamAccess, role, teamIds, error, setError,
-    saveError: failure?.message, retry, teams, roleOptions, isOwner, canChangeRole, canRemove, canToggleActivation, canChangeTeams, busy,
-    autosave, chooseRole, toggleTeam, name, actionLabel, actionTitle, changeMembership }
+    saveError: failure?.message, retry, teams, roleOptions, isOwner, canChangeRole, canRemove, canToggleActivation,
+    canChangeTeams, busy, autosave, chooseRole, toggleTeam, name, actionLabel, actionTitle, changeMembership }
 }
 
 export const MemberDetailsDialog = ({
