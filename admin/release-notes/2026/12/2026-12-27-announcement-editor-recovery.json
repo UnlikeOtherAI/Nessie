@@ -5,6 +5,7 @@
   "changes": [
     "If an image upload or publication fails, trying again in the web editor updates the same draft.",
     "The editor flags an empty article header and shows image and deletion errors where you can act on them.",
-    "Strip and article visibility follow your last switch press, even if the previous change is still saving."
+    "Strip and article visibility follow your last switch press, even if the previous change is still saving.",
+    "After you reopen a link to an article, closing the editor returns you to the list page containing that article."
   ]
 }
