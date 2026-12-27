@@ -22,6 +22,7 @@ const agentId = '50000000-0000-4000-8000-000000000003'
 const triggerMessageId = '50000000-0000-4000-8000-000000000004'
 const userId = '50000000-0000-4000-8000-000000000005'
 const agentName = 'Project Manager'
+const direct = new URLSearchParams(window.location.search).has('dm')
 
 type FixtureState = {
   acceptedCount: number
@@ -64,7 +65,9 @@ if (!localStorage.getItem(stateKey)) writeState(initialState())
 let setCanManageAgentsState: ((value: boolean) => void) | undefined
 const fixtureApiClient = {
   delete: async () => undefined,
-  get: async () => [],
+  get: async (path: string) => direct && path === '/api/v1/identity/users'
+    ? [{ id: '50000000-0000-4000-8000-000000000009', displayName: agentName, channelIds: [channelId] }]
+    : [],
   getPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null } }),
   patch: async () => undefined,
   post: async (path: string, body: unknown) => {
@@ -103,7 +106,7 @@ const fixtureApiClient = {
       state.acceptedCount += 1
       writeState(state)
       const mentions = requestBody.agentMentions as Array<{ agentId?: string }> | undefined
-      const pendingAgentInvites = mentions?.some((mention) => mention.agentId === agentId)
+      const pendingAgentInvites = !direct && mentions?.some((mention) => mention.agentId === agentId)
         ? [{ id: agentId, name: agentName }]
         : []
       return { message, pendingAgentInvites }
@@ -126,12 +129,13 @@ const channelFor = (canManageAgents: boolean): ChannelRecord => ChannelRecordSch
   scope: 'project',
   teamId: '50000000-0000-4000-8000-000000000008',
   teamName: 'Agent mentions',
-  type: 'standard',
+  type: direct ? 'dm' : 'standard',
+  isGroupDm: direct,
   updatedAt: '2026-10-30T08:00:00.000Z',
   viewerCanManage: true,
   viewerCanManageAgents: canManageAgents,
   viewerIsMember: true,
-  visibility: 'public',
+  visibility: direct ? 'private' : 'public',
 })
 
 const currentUser = { id: userId, displayName: 'Alex Example', email: 'alex@example.test', role: 'owner' }

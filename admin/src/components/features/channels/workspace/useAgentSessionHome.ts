@@ -4,7 +4,7 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
-import type { AgentConversationRecord, AgentMention } from '@nessie/schemas'
+import type { AgentConversationRecord } from '@nessie/schemas'
 import { conversationPath } from '../../../../lib/conversation-path'
 import { focusComposerState } from '../../../../facades/agents/conversations/conversation-intent'
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
@@ -18,13 +18,7 @@ import { MessageNotSentError, type ComposerDelivery } from '../composer-delivery
 import { agentHomeComposerDraftKey } from '../composer-draft'
 
 /** What a first message carries: whatever any message can, under its own key. */
-type FirstMessage = Pick<ComposerDelivery, 'nativeBrowserClientId' | 'nativeBrowserInstallationId' | 'kelpieDeviceId'> & {
-  agentMentions: AgentMention[]
-  attachmentIds: string[]
-  clientMessageId: string
-  content: string
-  explicitGoalIntent?: true
-}
+type FirstMessage = Omit<ComposerDelivery, 'threadId' | 'rememberThread'>
 
 export type AgentSessionHomeState = {
   agent: AgentRecord

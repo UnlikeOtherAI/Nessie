@@ -28,10 +28,7 @@ import type { SecretRecord } from '../../../facades/secrets/hooks'
 import type { MentionDelivery } from './mention-invite'
 import { MentionAudienceError, useMentionInviteGate, type MentionInviteController } from './useMentionInviteGate'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import {
-  secretCaptureProjectId,
-  useSecretCapture,
-} from './useSecretCapture'
+import { secretCaptureProjectId, useSecretCapture } from './useSecretCapture'
 import { useChannelComposerInvites } from './useChannelComposerInvites'
 import { useComposerDirectCopies } from './useComposerDirectCopies'
 import { useComposerDraftSync } from './useComposerDraftSync'
@@ -274,6 +271,7 @@ export const useChannelComposer = ({
           nativeBrowserInstallationId: sendAttempt.extras?.nativeBrowserInstallationId,
           kelpieDeviceId: sendAttempt.extras?.kelpieDeviceId,
           agentMentions: sendAttempt.agentMentions,
+          channelMentionUserIds: sendAttempt.extras.channelMentionUserIds,
           attachmentIds: attemptAttachmentIds,
           clientMessageId: sendAttempt.clientMessageId,
           content: attemptText,
@@ -376,7 +374,8 @@ export const useChannelComposer = ({
         return
       }
       const text = rawText.trim()
-      if (!deliver && text && text.length <= CHAT_MESSAGE_MAX_CHARS && !detectSecrets(text)[0]) {
+      if ((!deliver || activeChannel?.type === 'dm') && text
+        && text.length <= CHAT_MESSAGE_MAX_CHARS && !detectSecrets(text)[0]) {
         try {
           const editor = mentionRef.current
           const editorText = editor?.getText()
@@ -391,7 +390,7 @@ export const useChannelComposer = ({
       }
       await deliverText(rawText, agentMentions, [], options)
     },
-    [check, deliver, deliverText, draft.draft, t],
+    [activeChannel?.type, check, deliver, deliverText, draft.draft, t],
   )
 
   const insertEmoji = useCallback((emoji: string) => {

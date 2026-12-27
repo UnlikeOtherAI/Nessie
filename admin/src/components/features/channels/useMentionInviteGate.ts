@@ -67,7 +67,8 @@ export const useMentionInviteGate = (input: {
 
   const check = useCallback(async (text: string, ranges: ReturnType<typeof collectMentionRanges>,
     send: (audience?: MentionDelivery) => Promise<void>) => {
-    if (!channelMayAskToInvite(activeChannel) || !text.includes('@')) return send()
+    if (!activeChannel || !text.includes('@')) return send()
+    if (!channelMayAskToInvite(activeChannel) && !ranges.some(range => range.type !== 'channel')) return send()
     if (lock.current || held) return
     lock.current = true
     setBusy(true)
@@ -78,6 +79,9 @@ export const useMentionInviteGate = (input: {
       const people = mentionedPeople(text, ranges, users)
       if (people.ambiguous) throw new MentionAudienceError(t('child.mentionInvite.ambiguous'))
       const ids = people.ids.filter(id => id !== currentUserId)
+      // A DM cannot invite outsiders. It still needs an explicit list (even empty) so a picked
+      // agent or a namesake does not turn into a different person's notification.
+      if (!channelMayAskToInvite(activeChannel)) return await send({ channelMentionUserIds: ids })
       const audience = ids.length ? await checkAudience(activeChannel.id, ids) : null
       if (active.current !== scope) return
       if (audience?.unavailable) throw new MentionAudienceError(t('child.mentionInvite.unavailable'))

@@ -107,6 +107,7 @@
       "Scrivi il messaggio e invialo. La conversazione compare sotto <strong>Messaggi diretti</strong>."
     ],
     "items": [
+      "Se scegli un agente dal menu @, non tagghi anche una persona con lo stesso nome.",
       "Se l’invio non è confermato, riapri <strong>Nuovo messaggio</strong> sullo stesso dispositivo e riprova. I destinatari rimangono gli stessi.",
       "Scegli una persona per una conversazione privata, più persone per un gruppo o il tuo nome per scriverti una nota. Sul web puoi accorciare una bozza lunga prima di scegliere il destinatario.",
       "Le persone in un messaggio diretto restano le stesse. Per coinvolgerne altre, avvia un canale.",

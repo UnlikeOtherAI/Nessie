@@ -8,13 +8,15 @@ extension ChatComposerModel {
   /// from the person, or stopped with a reason.
   func resolveAudience(_ turn: Turn, _ context: ChatComposerContext) async -> Delivery? {
     guard let original = visit.id else { return nil }
-    let people = context.mentions.addressedPeople(in: turn.content, picked: draft.people)
+    let people = context.mentions.addressedPeople(in: turn.content, picked: draft.people, agents: draft.agents)
     if people.ambiguous {
       error = L("Choose the person from the @ menu. More than one teammate has this name.")
       return nil
     }
-    let ids = people.ids.filter { $0 != api.userID }
-    guard !ids.isEmpty else { return Delivery(channelMentionUserIDs: [], directUserIDs: []) }
+    let ids = people.ids.filter { $0 != api.userID && (draft.address.count == 0 || draft.address.people[$0] != nil) }
+    guard context.mayAskToInvite, !ids.isEmpty else {
+      return Delivery(channelMentionUserIDs: ids, directUserIDs: [])
+    }
     do {
       let check = try await api.get(
         "/api/v1/messaging/channels/" + context.channel.id + "/mention-audience?userIds=" + ids.joined(separator: ","))

@@ -107,6 +107,7 @@
       "Escreva a mensagem e envie-a. A conversa aparece em <strong>Mensagens diretas</strong>."
     ],
     "items": [
+      "Ao escolher um agente no menu @, não identifica também uma pessoa com o mesmo nome.",
       "Se o envio não for confirmado, volte a abrir «<strong>Nova mensagem</strong>» no mesmo dispositivo e tente novamente. Os destinatários mantêm-se.",
       "Escolha uma pessoa para uma conversa privada, várias para um grupo ou o seu nome para escrever uma nota para si. Na versão Web, pode encurtar um rascunho longo antes de escolher o destinatário.",
       "As pessoas numa mensagem direta mantêm-se as mesmas. Para trazer mais pessoas, inicie um canal.",

@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { JSDOM } from 'jsdom'
 import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
+import { AgentMentionSchema } from '@nessie/schemas'
 import enGBChannels from '../src/i18n/locales/en-GB/channels.json'
 
 import type { ChannelRecord, UserRecord } from '../src/lib/api-client'
@@ -16,6 +17,7 @@ import {
   channelMayAskToInvite,
   mentionedPeople,
   mentionableUsers,
+  openingMentions,
 } from '../src/components/features/channels/mention-invite.js'
 import {
   MentionInviteDialogBody,
@@ -81,7 +83,24 @@ test('a picked identity wins over namesakes, shorter names, and agent tags', () 
     .map(entity => entity.detail), [outsider.email, 'other@example.com'])
 })
 
-test('only a standard channel can ask; a DM and a system conversation keep today\'s behaviour', () => {
+test('a first message keeps a mention with the selected recipient even when a person shares an agent name', () => {
+  const user = person('sam', 'Sam')
+  const agentId = '50000000-0000-4000-8000-000000000001'
+  const agent = AgentMentionSchema.parse({ type: 'agent', agentId })
+  const tag = { type: 'agent', id: agentId, text: '@Sam', start: 0, end: 4 }
+  const recipients = [{ kind: 'agent' as const, id: agentId }, { kind: 'user' as const, id: user.id }]
+  assert.deepEqual(openingMentions('@Sam', [tag], [agent], recipients, [user], me.id), {
+    agentMentions: [agent], channelMentionUserIds: [],
+  })
+  assert.deepEqual(openingMentions('@Sam', [tag], [agent], recipients.slice(1), [user], me.id), {
+    agentMentions: [], channelMentionUserIds: [],
+  }, 'removing an agent from To cannot readdress the tag to Sam')
+  assert.deepEqual(openingMentions('@Sam ahoj @Sam', [tag], [agent], recipients, [user], me.id), {
+    agentMentions: [agent], channelMentionUserIds: [user.id],
+  })
+})
+
+test('only a standard channel can ask to invite someone', () => {
   const channel = { id: CHANNEL, label: 'finance', type: 'standard' } as ChannelRecord
   assert.equal(channelMayAskToInvite(channel), true)
   assert.equal(channelMayAskToInvite({ ...channel, type: 'dm' }), false)

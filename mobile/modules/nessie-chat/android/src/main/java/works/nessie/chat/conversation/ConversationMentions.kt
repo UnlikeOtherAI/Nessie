@@ -108,10 +108,12 @@ internal fun isMentionStart(text: String, i: Int) =
 // alias inside a longer pick must never add a second recipient.
 internal fun addressMentions(
     body: JSONObject, text: String, picks: List<JSONObject>, candidates: List<MentionTarget>, self: String,
+    address: NewMessageAddress? = null,
 ) {
     val typed = candidates.filter { it.kind == "user" }.groupBy { it.label.lowercase() }
     val picked = picks.filter { it.text("name").isNotBlank() }.groupBy { it.text("name").lowercase() }
-    val names = (typed.keys + picked.keys).sortedByDescending { it.length }
+    val names = picked.keys.sortedByDescending { it.length } +
+        (typed.keys - picked.keys).sortedByDescending { it.length }
     val found = mutableMapOf<String, Int>()
     var cursor = 0
     while (cursor < text.length) {
@@ -132,6 +134,8 @@ internal fun addressMentions(
             throw PageFailure(if (selected.any { it.text("type") == "agent" }) "AMBIGUOUS_AGENT" else "AMBIGUOUS_PERSON")
         }
         for (pick in selected) {
+            // A tag removed from To is still visible text. Never reinterpret it as a namesake.
+            if (address != null && ((pick.text("type") == "agent") to pick.id) !in address.keys) continue
             if (pick.text("type") == "user") {
                 people += pick.id
                 continue
@@ -144,7 +148,8 @@ internal fun addressMentions(
             }
             agents += target
         }
-        if (count > selected.size) {
+        // Repeated picks of the same identity share a key, not a second human recipient.
+        if (selected.isEmpty()) {
             val matches = typed[name].orEmpty()
             if (matches.size > 1) throw PageFailure("AMBIGUOUS_PERSON")
             matches.singleOrNull()?.let { people += it.id }
@@ -152,7 +157,9 @@ internal fun addressMentions(
     }
     people.remove(self)
     if (agents.isNotEmpty()) body.put("agentMentions", JSONArray(agents))
-    if (people.isNotEmpty()) body.put("channelMentionUserIds", JSONArray(people.toList()))
+    if (people.isNotEmpty() || found.keys.any { it in picked }) {
+        body.put("channelMentionUserIds", JSONArray(people.toList()))
+    }
 }
 
 internal fun PageCopy.sendFailure(error: Exception): String {

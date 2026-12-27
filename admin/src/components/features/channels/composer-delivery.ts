@@ -12,6 +12,7 @@ import type { AgentMention } from '@nessie/schemas'
  */
 export type ComposerDelivery = {
   agentMentions: AgentMention[]
+  channelMentionUserIds?: string[]
   attachmentIds: string[]
   clientMessageId: string
   content: string
