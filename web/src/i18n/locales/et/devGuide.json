@@ -39,7 +39,7 @@
     "title": "Vaata, milliseid pileteid arendatakse",
     "intro": "<strong>Work</strong> loetleb piletid, mida agendid arendavad; sind vajavad on esimesed.",
     "steps": [
-      "Ava <strong>Dev → Work</strong>. Valitud on <strong>In progress</strong> (Töös). Vali <strong>Done</strong> (Valmis), et näha pileteid, mille arendus on lõppenud.",
+      "Ava <strong>Dev → Work</strong>. Valitud on <strong>In progress</strong> (Töös). Vali <strong>Done</strong> (Valmis), et näha pileteid, mille arendus on lõppenud. Saad need piletid avada ka siis, kui ühtegi arvutit pole ühendatud.",
       "Loe iga rida: pileti võti, projekt ja pealkiri; selle <strong>Stage</strong> (Etapp) ja selle all, miks see seal on; kes on <strong>Working on it</strong> (Töötavad selle kallal), koos seansside arvu ja masinaga; ning selle <strong>Pull request</strong> (Pull request) koos kontrollide olekuga.",
       "Vaata menüüs jaotist <strong>Needs you</strong> või loendis etappi <strong>Needs you</strong>. Need piletid ootavad vastust, mille saad anda ainult sina.",
       "Ava rida, et näha selle pileti arendust."

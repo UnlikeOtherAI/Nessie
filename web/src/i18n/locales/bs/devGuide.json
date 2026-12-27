@@ -39,7 +39,7 @@
     "title": "Pogledajte koji se tiketi razvijaju",
     "intro": "<strong>Rad</strong> navodi tikete koje agenti razvijaju, a prvo one koji trebaju vas.",
     "steps": [
-      "Otvorite <strong>Dev → Rad</strong>. Izabrano je <strong>U toku</strong>. Izaberite <strong>Završeno</strong> da vidite tikete čiji je razvoj okončan.",
+      "Otvorite <strong>Dev → Rad</strong>. Izabrano je <strong>U toku</strong>. Izaberite <strong>Završeno</strong> da vidite tikete čiji je razvoj okončan. Ove tikete možete otvoriti čak i kada nijedan računar nije povezan.",
       "Pročitajte svaki red: oznaku, projekat i naslov tiketa; njegovu <strong>Fazu</strong> i, ispod nje, zašto je u njoj; ko <strong>Radi na njemu</strong>, uz broj sesija i mašinu; te njegov <strong>Pull request</strong> sa stanjem provjera.",
       "Pogledajte <strong>Treba vas</strong> u meniju ili fazu <strong>Treba vas</strong> na spisku. Ti tiketi čekaju odgovor koji samo vi možete dati.",
       "Otvorite red da vidite razvoj tog tiketa."

@@ -39,7 +39,7 @@
     "title": "Zistite, ktoré tikety sa vyvíjajú",
     "intro": "<strong>Práca</strong> uvádza tikety, ktoré agenti vyvíjajú, a ako prvé tie, ktoré potrebujú vás.",
     "steps": [
-      "Otvorte <strong>Dev → Práca</strong>. Vybraté je <strong>Prebieha</strong>. Voľbou <strong>Hotové</strong> zobrazíte tikety, ktorých vývoj sa skončil.",
+      "Otvorte <strong>Dev → Práca</strong>. Vybraté je <strong>Prebieha</strong>. Voľbou <strong>Hotové</strong> zobrazíte tikety, ktorých vývoj sa skončil. Tieto tikety môžete otvoriť, aj keď nie je pripojený žiadny počítač.",
       "Prečítajte si každý riadok: kľúč, projekt a názov tiketu; jeho <strong>Fázu</strong> a pod ňou, prečo tam je; kto <strong>Na ňom pracuje</strong>, s počtom relácií a strojom; a jeho <strong>Pull request</strong> so stavom kontrol.",
       "Pozrite sa na <strong>Potrebujú vás</strong> v ponuke alebo na fázu <strong>Potrebujú vás</strong> v zozname. Tieto tikety čakajú na odpoveď, ktorú môžete dať iba vy.",
       "Otvorením riadka zobrazíte vývoj daného tiketu."

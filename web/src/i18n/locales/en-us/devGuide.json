@@ -39,7 +39,7 @@
     "title": "See which tickets are being developed",
     "intro": "<strong>Work</strong> lists the tickets agents are developing, with the ones that need you first.",
     "steps": [
-      "Open <strong>Dev → Work</strong>. <strong>In progress</strong> is selected. Choose <strong>Done</strong> to see tickets that have finished development.",
+      "Open <strong>Dev → Work</strong>. <strong>In progress</strong> is selected. Choose <strong>Done</strong> to see tickets that have finished development. You can open these tickets even when no computer is connected.",
       "Read each row: the ticket's key, project and title; its <strong>Stage</strong> and, under it, why it is there; who is <strong>Working on it</strong>, with the number of sessions and the machine; and its <strong>Pull request</strong> with the state of its checks.",
       "Look at <strong>Needs you</strong> in the menu, or the <strong>Needs you</strong> stage in the list. Those tickets wait for an answer only you can give.",
       "Open a row to see that ticket's development."

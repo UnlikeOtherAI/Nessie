@@ -39,7 +39,7 @@
     "title": "查看正在开发的工单",
     "intro": "<strong>Work</strong> 列出智能体正在开发的工单，需要你处理的排在前面。",
     "steps": [
-      "打开 <strong>Dev → Work</strong>。已选中 <strong>In progress</strong>（进行中）。选择 <strong>Done</strong>（已完成）查看开发已结束的工单。",
+      "打开 <strong>Dev → Work</strong>。已选中 <strong>In progress</strong>（进行中）。选择 <strong>Done</strong>（已完成）查看开发已结束的工单。即使没有连接任何电脑，也可以打开这些工单。",
       "阅读每一行：工单的编号、项目和标题；它的 <strong>Stage</strong>（阶段）及下方的原因；谁 <strong>Working on it</strong>（正在处理），以及会话数和机器；还有它的 <strong>Pull request</strong> 及检查状态。",
       "查看菜单中的 <strong>Needs you</strong>，或列表中的 <strong>Needs you</strong> 阶段。这些工单在等只有你能给出的答复。",
       "打开某一行即可查看该工单的开发情况。"

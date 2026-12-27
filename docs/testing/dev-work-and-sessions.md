@@ -21,7 +21,10 @@ the T3 transport is simulated in the database tests.
   a machine's switch, Pause all work, Resume and a ticket's machine. It opens
   a malformed computer address directly on Sessions and checks the unavailable
   state before any session catalogue mounts. It also holds and refuses settings
-  writes while the session limit or hours are incomplete. On Done, open
+  writes while the session limit or hours are incomplete. With no computer,
+  switch from the setup prompt to Done, back to In progress and to Done
+  again. Check both an empty history (`state=empty`) and completed tickets
+  after the last computer was disconnected (`state=history`). On Done, open
   NES-408, confirm the merged event and read-only placement, then open
   Finish ticket links and check the closed thread. The fixture contract test
   follows every listed ticket to its detail, placement and T3 logs and checks

@@ -39,7 +39,7 @@
     "title": "Nézze meg, mely jegyeket fejlesztik",
     "intro": "A <strong>Munka</strong> az ügynökök által fejlesztett jegyeket sorolja fel, elöl az Önre várókat.",
     "steps": [
-      "Nyissa meg a <strong>Dev → Munka</strong> oldalt. A <strong>Folyamatban</strong> van kiválasztva. A <strong>Kész</strong> választásával a befejezett fejlesztésű jegyeket látja.",
+      "Nyissa meg a <strong>Dev → Munka</strong> oldalt. A <strong>Folyamatban</strong> van kiválasztva. A <strong>Kész</strong> választásával a befejezett fejlesztésű jegyeket látja. Ezeket a jegyeket akkor is megnyithatja, ha egyetlen számítógép sem csatlakozik.",
       "Olvassa el az egyes sorokat: a jegy kulcsát, projektjét és címét; a <strong>Szakaszt</strong> és alatta, miért ott tart; hogy ki <strong>Dolgozik rajta</strong>, a munkamenetek számával és a géppel; valamint a <strong>Pull request</strong> oszlopot az ellenőrzések állapotával.",
       "Nézze meg a menüben az <strong>Önre vár</strong> részt, vagy a listában az <strong>Önre vár</strong> szakaszt. Ezek a jegyek olyan válaszra várnak, amelyet csak Ön adhat meg.",
       "Nyisson meg egy sort, hogy lássa az adott jegy fejlesztését."

@@ -25,6 +25,7 @@ const SCREENS = [
   { name: 'work', path: '/dev', phonePath: '/dev/work', headline: 'Make board menus keyboard friendly' },
   { name: 'work-done', path: '/dev?view=done', phonePath: '/dev/work?view=done', headline: 'Open ticket links in a new tab' },
   { name: 'work-first-time', path: '/dev', phonePath: '/dev/work', query: 'state=empty', testId: 'dev-setup-doorway' },
+  { name: 'work-history', path: '/dev', phonePath: '/dev/work', query: 'state=history', testId: 'dev-setup-doorway' },
   { name: 'menu', path: '/dev', headline: 'Needs you', phoneOnly: true, menu: true },
   { name: 'ticket-working', path: `/dev/work/${WORKING}`, headline: 'Where it runs' },
   { name: 'ticket-needs-you', path: `/dev/work/${APPROVAL}`, headline: 'Answer in T3 Code' },
@@ -81,7 +82,22 @@ try {
       }
       await page.waitForTimeout(400)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })
-      if (screen.name === 'work-done') {
+      if (screen.name === 'work-first-time' || screen.name === 'work-history') {
+        const done = surface.getByRole('tab', { name: 'Done', exact: true })
+        await done.click()
+        const result = screen.name === 'work-history'
+          ? surface.getByRole('button', { name: 'Open NES-408', exact: true })
+          : surface.getByText('No ticket has finished development yet.', { exact: true })
+        await result.waitFor()
+        assert.equal(await surface.getAttribute('data-fixture-search'), '?view=done')
+        assert.equal(await surface.getByTestId('dev-setup-doorway').count(), 0)
+        await surface.getByRole('tab', { name: 'In progress', exact: true }).click()
+        await surface.getByTestId('dev-setup-doorway').waitFor()
+        assert.equal(await surface.getAttribute('data-fixture-search'), '')
+        await done.click()
+        await result.waitFor()
+      }
+      if (screen.name === 'work-done' || screen.name === 'work-history') {
         await surface.getByRole('button', { name: 'Open NES-408', exact: true }).click()
         const ticket = surface.getByTestId('dev-ticket')
         await ticket.getByText('Pull request merged', { exact: true }).waitFor()

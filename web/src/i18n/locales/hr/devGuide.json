@@ -39,7 +39,7 @@
     "title": "Pogledajte koji se zadaci razvijaju",
     "intro": "<strong>Rad</strong> navodi zadatke koje agenti razvijaju, a prve one koji trebaju vas.",
     "steps": [
-      "Otvorite <strong>Dev → Rad</strong>. Odabrano je <strong>U tijeku</strong>. Odaberite <strong>Dovršeno</strong> da vidite zadatke čiji je razvoj završen.",
+      "Otvorite <strong>Dev → Rad</strong>. Odabrano je <strong>U tijeku</strong>. Odaberite <strong>Dovršeno</strong> da vidite zadatke čiji je razvoj završen. Ove zadatke možete otvoriti čak i kada nijedno računalo nije povezano.",
       "Pročitajte svaki redak: oznaku, projekt i naslov zadatka; njegovu <strong>Fazu</strong> i ispod nje zašto je u njoj; tko <strong>Radi na njemu</strong>, uz broj sesija i stroj; te njegov <strong>Pull request</strong> sa stanjem provjera.",
       "Pogledajte <strong>Trebaju vas</strong> u izborniku ili fazu <strong>Trebaju vas</strong> na popisu. Ti zadaci čekaju odgovor koji samo vi možete dati.",
       "Otvorite redak da vidite razvoj tog zadatka."

@@ -39,7 +39,7 @@
     "title": "Ver que tickets estão em desenvolvimento",
     "intro": "<strong>Work</strong> lista os tickets que os agentes estão a desenvolver, com os que precisam de si em primeiro lugar.",
     "steps": [
-      "Abra <strong>Dev → Work</strong>. Está selecionado <strong>In progress</strong> (Em curso). Escolha <strong>Done</strong> (Concluídos) para ver os tickets cujo desenvolvimento terminou.",
+      "Abra <strong>Dev → Work</strong>. Está selecionado <strong>In progress</strong> (Em curso). Escolha <strong>Done</strong> (Concluídos) para ver os tickets cujo desenvolvimento terminou. Pode abrir estes tickets mesmo que não haja nenhum computador ligado.",
       "Leia cada linha: a chave, o projeto e o título do ticket; o seu <strong>Stage</strong> (Fase) e, por baixo, porque está aí; quem está <strong>Working on it</strong> (A trabalhar nele), com o número de sessões e a máquina; e o <strong>Pull request</strong> com o estado das verificações.",
       "Veja <strong>Needs you</strong> no menu, ou a fase <strong>Needs you</strong> na lista. Esses tickets esperam uma resposta que só você pode dar.",
       "Abra uma linha para ver o desenvolvimento desse ticket."

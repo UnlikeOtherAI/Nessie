@@ -39,7 +39,7 @@
     "title": "개발 중인 티켓 확인",
     "intro": "<strong>작업</strong>은 에이전트가 개발 중인 티켓을, 여러분이 필요한 것부터 보여 줍니다.",
     "steps": [
-      "<strong>Dev → 작업</strong>을 여세요. <strong>진행 중</strong>이 선택되어 있습니다. 개발이 끝난 티켓은 <strong>완료</strong>를 선택해 보세요.",
+      "<strong>Dev → 작업</strong>을 여세요. <strong>진행 중</strong>이 선택되어 있습니다. 개발이 끝난 티켓은 <strong>완료</strong>를 선택해 보세요. 연결된 컴퓨터가 없어도 이 티켓을 열 수 있습니다.",
       "각 행을 읽으세요. 티켓 키, 프로젝트, 제목, <strong>단계</strong>와 그 아래의 이유, <strong>작업 중</strong>인 주체(세션 수와 머신 포함), <strong>풀 리퀘스트</strong>와 검사 상태가 표시됩니다.",
       "메뉴의 <strong>확인 필요</strong>나 목록의 <strong>확인 필요</strong> 단계를 보세요. 이 티켓들은 여러분만 할 수 있는 답을 기다립니다.",
       "행을 열면 그 티켓의 개발 현황을 볼 수 있습니다."

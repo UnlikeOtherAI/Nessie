@@ -39,7 +39,7 @@
     "title": "Shihni cilat bileta po zhvillohen",
     "intro": "<strong>Puna</strong> rendit biletat që po zhvillojnë agjentët, me ato që kanë nevojë për ju në krye.",
     "steps": [
-      "Hapni <strong>Dev → Puna</strong>. Është zgjedhur <strong>Në proces</strong>. Zgjidhni <strong>Të përfunduara</strong> për të parë biletat që kanë mbaruar zhvillimin.",
+      "Hapni <strong>Dev → Puna</strong>. Është zgjedhur <strong>Në proces</strong>. Zgjidhni <strong>Të përfunduara</strong> për të parë biletat që kanë mbaruar zhvillimin. Këto bileta mund t’i hapni edhe kur nuk është lidhur asnjë kompjuter.",
       "Lexoni çdo rresht: çelësin, projektin dhe titullin e biletës; <strong>Fazën</strong> dhe poshtë saj pse ndodhet aty; kush <strong>Punon me të</strong>, me numrin e seancave dhe makinën; dhe <strong>Pull request</strong>-in me gjendjen e kontrolleve.",
       "Shikoni <strong>Kanë nevojë për ju</strong> në menu, ose fazën <strong>Kanë nevojë për ju</strong> në listë. Këto bileta presin një përgjigje që vetëm ju mund ta jepni.",
       "Hapni një rresht për të parë zhvillimin e asaj bilete."

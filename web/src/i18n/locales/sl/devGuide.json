@@ -39,7 +39,7 @@
     "title": "Poglejte, katere naloge se razvijajo",
     "intro": "<strong>Delo</strong> našteje naloge, ki jih razvijajo agenti, najprej tiste, ki potrebujejo vas.",
     "steps": [
-      "Odprite <strong>Dev → Delo</strong>. Izbrano je <strong>V teku</strong>. Izberite <strong>Končano</strong>, da vidite naloge, katerih razvoj je zaključen.",
+      "Odprite <strong>Dev → Delo</strong>. Izbrano je <strong>V teku</strong>. Izberite <strong>Končano</strong>, da vidite naloge, katerih razvoj je zaključen. Te naloge lahko odprete tudi, ko ni povezan noben računalnik.",
       "Preberite vsako vrstico: oznako, projekt in naslov naloge; njeno <strong>Fazo</strong> in pod njo, zakaj je tam; kdo <strong>Dela na njej</strong>, s številom sej in napravo; ter njen <strong>Pull request</strong> s stanjem preverjanj.",
       "Poglejte <strong>Potrebujejo vas</strong> v meniju ali fazo <strong>Potrebujejo vas</strong> na seznamu. Te naloge čakajo na odgovor, ki ga lahko daste samo vi.",
       "Odprite vrstico, da vidite razvoj te naloge."

@@ -39,7 +39,7 @@
     "title": "Hangi görevlerin geliştirildiğini görün",
     "intro": "<strong>Work</strong>, ajanların geliştirdiği görevleri listeler; sizi bekleyenler en üsttedir.",
     "steps": [
-      "<strong>Dev → Work</strong>’ü açın. <strong>In progress</strong> (Devam eden) seçilidir. Geliştirmesi biten görevleri görmek için <strong>Done</strong>’ı (Tamamlanan) seçin.",
+      "<strong>Dev → Work</strong>’ü açın. <strong>In progress</strong> (Devam eden) seçilidir. Geliştirmesi biten görevleri görmek için <strong>Done</strong>’ı (Tamamlanan) seçin. Bağlı bilgisayar olmasa bile bu görevleri açabilirsiniz.",
       "Her satırı okuyun: görevin anahtarı, projesi ve başlığı; <strong>Stage</strong> (Aşama) ve altında nedeni; kimin <strong>Working on it</strong> (Üzerinde çalışıyor) olduğu, oturum sayısı ve makine; ve kontrollerinin durumuyla <strong>Pull request</strong>.",
       "Menüdeki <strong>Needs you</strong>’ya ya da listedeki <strong>Needs you</strong> aşamasına bakın. Bu görevler yalnızca sizin verebileceğiniz bir yanıtı bekler.",
       "O görevin geliştirmesini görmek için satırı açın."

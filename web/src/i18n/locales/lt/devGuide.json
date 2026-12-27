@@ -39,7 +39,7 @@
     "title": "Pamatykite, kurios užduotys kuriamos",
     "intro": "<strong>Darbas</strong> išvardija užduotis, kurias kuria agentai; pirmiausia – tas, kurioms reikia jūsų.",
     "steps": [
-      "Atidarykite <strong>Dev → Darbas</strong>. Pasirinkta <strong>Vykdoma</strong>. Pasirinkite <strong>Baigta</strong>, kad matytumėte užduotis, kurių kūrimas baigtas.",
+      "Atidarykite <strong>Dev → Darbas</strong>. Pasirinkta <strong>Vykdoma</strong>. Pasirinkite <strong>Baigta</strong>, kad matytumėte užduotis, kurių kūrimas baigtas. Šias užduotis galite atidaryti net tada, kai neprijungtas nė vienas kompiuteris.",
       "Perskaitykite kiekvieną eilutę: užduoties raktą, projektą ir pavadinimą; jos <strong>Etapą</strong> ir po juo – kodėl ji jame; kas <strong>Dirba su ja</strong>, seansų skaičių ir mašiną; taip pat <strong>Pull request</strong> su patikrų būsena.",
       "Žiūrėkite meniu <strong>Reikia jūsų</strong> arba etapą <strong>Reikia jūsų</strong> sąraše. Tos užduotys laukia atsakymo, kurį galite duoti tik jūs.",
       "Atidarykite eilutę, kad matytumėte tos užduoties kūrimą."

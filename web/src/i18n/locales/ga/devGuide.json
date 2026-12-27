@@ -39,7 +39,7 @@
     "title": "Féach cé na ticéid atá á bhforbairt",
     "intro": "Liostaíonn <strong>Work</strong> na ticéid atá á bhforbairt ag gníomhairí, agus iad siúd a bhfuil tú de dhíth orthu ar dtús.",
     "steps": [
-      "Oscail <strong>Dev → Work</strong>. Tá <strong>In progress</strong> (Ar siúl) roghnaithe. Roghnaigh <strong>Done</strong> (Déanta) chun ticéid a bhfuil a bhforbairt críochnaithe a fheiceáil.",
+      "Oscail <strong>Dev → Work</strong>. Tá <strong>In progress</strong> (Ar siúl) roghnaithe. Roghnaigh <strong>Done</strong> (Déanta) chun ticéid a bhfuil a bhforbairt críochnaithe a fheiceáil. Is féidir leat na ticéid seo a oscailt fiú mura bhfuil ríomhaire ar bith ceangailte.",
       "Léigh gach sraith: eochair, tionscadal agus teideal an ticéid; a <strong>Stage</strong> (Céim) agus, faoi, cén fáth a bhfuil sé ansin; cé atá <strong>Working on it</strong> (Ag obair air), le líon na seisiún agus an meaisín; agus a <strong>Pull request</strong> (Iarratas tarraingthe) le staid a sheiceálacha.",
       "Féach ar <strong>Needs you</strong> sa roghchlár, nó ar an gcéim <strong>Needs you</strong> sa liosta. Tá na ticéid sin ag fanacht le freagra nach féidir ach leatsa a thabhairt.",
       "Oscail sraith chun forbairt an ticéid sin a fheiceáil."

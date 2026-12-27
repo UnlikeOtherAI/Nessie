@@ -39,7 +39,7 @@
     "title": "Lihat tiket mana yang sedang dikembangkan",
     "intro": "<strong>Pekerjaan</strong> mencantumkan tiket yang sedang dikembangkan agen, dengan yang memerlukan Anda di urutan pertama.",
     "steps": [
-      "Buka <strong>Dev → Pekerjaan</strong>. <strong>Sedang dikerjakan</strong> sudah terpilih. Pilih <strong>Selesai</strong> untuk melihat tiket yang pengembangannya sudah rampung.",
+      "Buka <strong>Dev → Pekerjaan</strong>. <strong>Sedang dikerjakan</strong> sudah terpilih. Pilih <strong>Selesai</strong> untuk melihat tiket yang pengembangannya sudah rampung. Anda tetap dapat membuka tiket ini meskipun tidak ada komputer yang terhubung.",
       "Baca setiap baris: kunci, proyek, dan judul tiket; <strong>Tahap</strong>-nya beserta alasannya di bawahnya; siapa yang <strong>Mengerjakan</strong>, dengan jumlah sesi dan mesinnya; serta <strong>Pull request</strong> dan status pemeriksaannya.",
       "Lihat <strong>Memerlukan Anda</strong> di menu, atau tahap <strong>Memerlukan Anda</strong> di daftar. Tiket itu menunggu jawaban yang hanya bisa Anda berikan.",
       "Buka sebuah baris untuk melihat pengembangan tiket itu."

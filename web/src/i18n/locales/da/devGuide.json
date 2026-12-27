@@ -39,7 +39,7 @@
     "title": "Se, hvilke tickets der er under udvikling",
     "intro": "<strong>Arbejde</strong> viser de tickets, agenter udvikler, med dem, der har brug for dig, øverst.",
     "steps": [
-      "Åbn <strong>Dev → Arbejde</strong>. <strong>I gang</strong> er valgt. Vælg <strong>Færdig</strong> for at se tickets, hvor udviklingen er afsluttet.",
+      "Åbn <strong>Dev → Arbejde</strong>. <strong>I gang</strong> er valgt. Vælg <strong>Færdig</strong> for at se tickets, hvor udviklingen er afsluttet. Du kan åbne disse tickets, selv når ingen computer er tilsluttet.",
       "Læs hver række: ticketets nøgle, projekt og titel; dets <strong>Stadie</strong> og under det, hvorfor det er dér; hvem der <strong>Arbejder på det</strong>, med antal sessioner og maskinen; og dets <strong>Pull request</strong> med status for dens tjek.",
       "Se på <strong>Har brug for dig</strong> i menuen eller stadiet <strong>Har brug for dig</strong> i listen. De tickets venter på et svar, som kun du kan give.",
       "Åbn en række for at se udviklingen af det ticket."
