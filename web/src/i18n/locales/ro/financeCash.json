@@ -176,7 +176,7 @@
     "title": "Verificați dacă o salvare neconfirmată a reușit",
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Sfârșitul lunii</strong> și alegeți <strong>Căutați o operațiune Finance</strong>.",
-      "Introduceți <strong>Cheia operațiunii</strong> sau alegeți una dintre cheile listate ale salvărilor neconfirmate.",
+      "Introduceți <strong>Cheia operațiunii</strong> sau alegeți una dintre cheile listate ale salvărilor neconfirmate. Când deschideți un link către altă operațiune, rezultatul acesteia îl înlocuiește pe cel anterior.",
       "Alegeți <strong>Căutați fișe</strong>. Finance arată când a fost înregistrată, cu <strong>Deschideți fișa</strong>, sau spune că operațiunea nu este disponibilă."
     ],
     "after": [

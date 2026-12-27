@@ -31,6 +31,12 @@ const scope = { organizationId: me.context.organizationId, teamId: me.context.te
 activateTeamContent({ apiOrigin: location.origin, userId: me.user.id, ...scope })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const today = '2026-11-03'
+const operations = [
+  { key: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001', id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0001',
+    committedAt: '2025-05-06T12:00:00Z', title: 'Workshop cash' },
+  { key: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0002', id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0002',
+    committedAt: '2026-05-06T12:00:00Z', title: 'Office cash' },
+]
 const businesses = ['Cedar Studio', 'North Harbour Restoration and Conservation'].map((name, index) => ({
   ...scope, id: index ? '25b7cd8e-9a4d-4e15-b265-aac0315879d3' : me.user.id, name, legalName: name, slug: 'office-' + index,
   bookKey: 'office-' + index, entityKind: 'company', countryCode: 'GB', currency: 'GBP', legalForm: null,
@@ -89,10 +95,13 @@ const client = { post: async (path: string) => {
     { countryCode: 'DE', countryName: 'Germany', currency: 'EUR', taxAuthority: 'BZSt', exports: [], registers: [] },
   ].filter(row => !params.get('countryCode') || params.get('countryCode') === row.countryCode) }
   if (pathname === '/api/v1/finance/cash') {
+    const account = operations.find(item => item.id === params.get('accountId'))
     const status = params.get('receiptStatus')
     const selectedReceiptStatus = status === 'auto' ? 'unposted' : status
     return { ...scope, area, read: true, write: true, reconcile: true, preferredCurrency: 'GBP', page: 1,
       total: area === 'receipts' ? 1 : 0, ...(selectedReceiptStatus && { selectedReceiptStatus }),
+      ...(account && { selectedAccount: { id: account.id, title: account.title, currency: 'GBP',
+        opening: '0.00', amount: '0.00', archived: false } }),
       rows: area === 'receipts' ? [{ id: me.user.id, title: 'Printing', date: today, receiptStatus: selectedReceiptStatus ?? 'posted',
         amount: '9.00', currency: 'GBP' }] : [] }
   }
@@ -109,19 +118,29 @@ const client = { post: async (path: string) => {
     return { ...scope, rows: [], throughSequence: '200', next: !before ? '150' : before === '150' ? '100' : null }
   }
   if (pathname.endsWith('/operations/capability')) return { ...scope, available: true }
+  if (pathname.startsWith('/api/v1/finance/cash/operations/')) {
+    const operation = operations.find(item => pathname === '/api/v1/finance/cash/operations/' + item.key)
+    if (!operation) throw new ApiClientError('Unknown operation', undefined, 404)
+    return { ...scope, key: operation.key, committedAt: operation.committedAt,
+      effect: { action: 'account', target: { kind: 'account', id: operation.id } } }
+  }
   if (pathname.endsWith('/sources')) return { ...scope, rows: [], next: null }
   if (pathname.endsWith('proposals')) return []
   throw Error('Unsupported fixture read ' + pathname)
 } } as ApiClient
 const CashList = () => {
-  const { cashArea } = useParams()
-  return cashArea === 'reconciliation' ? <BankWorkspace /> : <CashWorkspace area={FinanceCashAreaSchema.parse(cashArea)} />
+  const { cashArea, cashRecordId } = useParams()
+  return cashArea === 'reconciliation' ? <BankWorkspace />
+    : <CashWorkspace area={FinanceCashAreaSchema.parse(cashArea)} recordId={cashRecordId} />
 }
 const router = createHashRouter([{ element: <LeaveGuardProvider><NavigationFixtureFrame /></LeaveGuardProvider>, children: [
-  { path: '/finance/live', element: <ActiveFinanceEntityProvider><PageBody><FinanceEntityStrip /></PageBody></ActiveFinanceEntityProvider> },
+  ...['/finance', '/finance/live'].map(path => ({
+    path, element: <ActiveFinanceEntityProvider><PageBody><FinanceEntityStrip /></PageBody></ActiveFinanceEntityProvider>,
+  })),
   { path: '/finance/live/compliance', element: <FinanceComplianceDashboard /> },
   { path: '/finance/live/payroll/people', element: <PayrollPeople session={payroll} /> },
   { path: '/finance/live/cash/:cashArea', element: <CashList /> },
+  { path: '/finance/live/cash/:cashArea/:cashRecordId', element: <CashList /> },
   { path: '/finance/live/cash/:cashArea/edit/:cashAction', element: <CashListEditor /> },
   { path: '/finance/live/cash/operations', element: <CashOperationLookup /> },
   { path: '/finance/live/month-end', element: <CashRecoveryAttention /> },

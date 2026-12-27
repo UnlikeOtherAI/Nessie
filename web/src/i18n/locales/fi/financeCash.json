@@ -176,7 +176,7 @@
     "title": "Tarkista, menikö tallennus läpi, kun sitä ei vahvistettu",
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Kuukauden lopetus</strong> ja valitse <strong>Hae Talouden toiminto</strong>.",
-      "Kirjoita <strong>Toiminnon tunnus</strong>, tai valitse yksi luetelluista vahvistamattomien tallennusten tunnuksista.",
+      "Kirjoita <strong>Toiminnon tunnus</strong>, tai valitse yksi luetelluista vahvistamattomien tallennusten tunnuksista. Kun avaat toisen toiminnon linkin, sen tulos korvaa edellisen tuloksen.",
       "Valitse <strong>Hae tietueita</strong>. Talous näyttää, milloin se kirjattiin, painikkeella <strong>Avaa tietue</strong>, tai kertoo, että toiminto ei ole käytettävissä."
     ],
     "after": [

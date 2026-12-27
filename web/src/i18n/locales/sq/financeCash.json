@@ -176,7 +176,7 @@
     "title": "Kontrolloni nëse një ruajtje e pakonfirmuar shkoi",
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Mbyllja e muajit</strong> dhe zgjidhni <strong>Kërko një veprim të Financave</strong>.",
-      "Shkruani <strong>Çelësin e veprimit</strong>, ose zgjidhni një nga çelësat e listuar të ruajtjeve të pakonfirmuara.",
+      "Shkruani <strong>Çelësin e veprimit</strong>, ose zgjidhni një nga çelësat e listuar të ruajtjeve të pakonfirmuara. Kur hapni një lidhje për një veprim tjetër, rezultati i tij zë vendin e atij të mëparshëm.",
       "Zgjidhni <strong>Kërko regjistrat</strong>. Financat shfaq kur u regjistrua, me <strong>Hap regjistrin</strong>, ose thotë se veprimi nuk është i disponueshëm."
     ],
     "after": [

@@ -176,7 +176,7 @@
     "title": "Proverite da li je nepotvrđeno čuvanje prošlo",
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Kraj meseca</strong> i izaberite <strong>Potraži finansijsku operaciju</strong>.",
-      "Unesite <strong>Ključ operacije</strong>, ili izaberite jedan od navedenih ključeva nepotvrđenih čuvanja.",
+      "Unesite <strong>Ključ operacije</strong>, ili izaberite jedan od navedenih ključeva nepotvrđenih čuvanja. Kada otvorite vezu ka drugoj operaciji, njen rezultat zamenjuje prethodni.",
       "Izaberite <strong>Pretraži zapise</strong>. Finansije prikazuju kada je zapis sačuvan, uz <strong>Otvori zapis</strong>, ili kažu da operacija nije dostupna."
     ],
     "after": [

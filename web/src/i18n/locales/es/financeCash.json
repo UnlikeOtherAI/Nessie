@@ -176,7 +176,7 @@
     "title": "Comprueba si un guardado no confirmado llegó a completarse",
     "steps": [
       "Abre <strong>Finanzas</strong> › <strong>Cierre mensual</strong> y elige <strong>Consultar una operación de Finanzas</strong>.",
-      "Introduce la <strong>Clave de la operación</strong> o elige una de las claves de guardados no confirmados que aparecen en la lista.",
+      "Introduce la <strong>Clave de la operación</strong> o elige una de las claves de guardados no confirmados que aparecen en la lista. Al abrir el enlace a otra operación, su resultado sustituye al anterior.",
       "Elige <strong>Buscar registros</strong>. Finanzas muestra cuándo se registró, con <strong>Abrir registro</strong>, o indica que la operación no está disponible."
     ],
     "after": [

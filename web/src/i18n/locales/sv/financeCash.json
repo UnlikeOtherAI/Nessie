@@ -176,7 +176,7 @@
     "title": "Kontrollera om en osäker sparning gick igenom",
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Månadsslut</strong> och välj <strong>Slå upp en Ekonomi-åtgärd</strong>.",
-      "Skriv in <strong>Åtgärdsnyckel</strong>, eller välj en av de listade nycklarna för osäkra sparningar.",
+      "Skriv in <strong>Åtgärdsnyckel</strong>, eller välj en av de listade nycklarna för osäkra sparningar. När du öppnar en länk till en annan åtgärd ersätter resultatet det föregående.",
       "Välj <strong>Sök poster</strong>. Ekonomi visar när den registrerades, med <strong>Öppna post</strong>, eller säger att åtgärden inte är tillgänglig."
     ],
     "after": [

@@ -176,7 +176,7 @@
     "title": "Controleer of een niet-bevestigde opslag is gelukt",
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Maandafsluiting</strong> en kies <strong>Een Finance-handeling opzoeken</strong>.",
-      "Vul de <strong>Handelingssleutel</strong> in, of kies een van de getoonde sleutels van niet-bevestigde opslagen.",
+      "Vul de <strong>Handelingssleutel</strong> in, of kies een van de getoonde sleutels van niet-bevestigde opslagen. Als je een link naar een andere bewerking opent, vervangt het resultaat daarvan het vorige.",
       "Kies <strong>Records zoeken</strong>. Finance toont wanneer het is vastgelegd, met <strong>Record openen</strong>, of meldt dat de handeling niet beschikbaar is."
     ],
     "after": [

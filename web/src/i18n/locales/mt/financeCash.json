@@ -176,7 +176,7 @@
     "title": "Iċċekkja jekk salvataġġ mhux ikkonfermat għaddiex",
     "steps": [
       "Iftaħ <strong>Finanzi</strong> › <strong>Tmiem tax-xahar</strong> u agħżel <strong>Fittex operazzjoni tal-Finanzi</strong>.",
-      "Daħħal iċ-<strong>Ċavetta tal-operazzjoni</strong>, jew agħżel waħda miċ-ċavetti elenkati ta’ salvataġġi mhux ikkonfermati.",
+      "Daħħal iċ-<strong>Ċavetta tal-operazzjoni</strong>, jew agħżel waħda miċ-ċavetti elenkati ta’ salvataġġi mhux ikkonfermati. Meta tiftaħ link għal operazzjoni oħra, ir-riżultat tagħha jieħu post dak ta’ qabel.",
       "Agħżel <strong>Fittex rekords</strong>. Il-Finanzi juri meta ġiet irreġistrata, b’<strong>Iftaħ ir-record</strong>, jew jgħid li l-operazzjoni mhix disponibbli."
     ],
     "after": [

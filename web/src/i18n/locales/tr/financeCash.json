@@ -176,7 +176,7 @@
     "title": "Onaylanmamış bir kaydın gerçekleşip gerçekleşmediğini denetleyin",
     "steps": [
       "<strong>Finans</strong> › <strong>Ay sonu</strong>’nu açın ve <strong>Bir Finans işlemini sorgula</strong>’yı seçin.",
-      "<strong>İşlem anahtarı</strong>nı girin ya da onaylanmamış kayıtların listelenen anahtarlarından birini seçin.",
+      "<strong>İşlem anahtarı</strong>nı girin ya da onaylanmamış kayıtların listelenen anahtarlarından birini seçin. Başka bir işlemin bağlantısını açtığınızda önceki sonucun yerini bu işlemin sonucu alır.",
       "<strong>Kayıtlarda ara</strong>’yı seçin. Finans, kaydın ne zaman yapıldığını <strong>Kaydı aç</strong> ile gösterir ya da işlemin kullanılamadığını söyler."
     ],
     "after": [

@@ -176,7 +176,7 @@
     "title": "Kontrollér, om en ubekræftet gemning gik igennem",
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Månedsafslutning</strong>, og vælg <strong>Slå en Finance-handling op</strong>.",
-      "Indtast <strong>Handlingsnøgle</strong>, eller vælg en af de viste nøgler til ubekræftede gemninger.",
+      "Indtast <strong>Handlingsnøgle</strong>, eller vælg en af de viste nøgler til ubekræftede gemninger. Når du åbner et link til en anden handling, erstatter resultatet det forrige.",
       "Vælg <strong>Søg i poster</strong>. Finance viser, hvornår den blev registreret, med <strong>Åbn post</strong>, eller siger, at handlingen ikke er tilgængelig."
     ],
     "after": [
