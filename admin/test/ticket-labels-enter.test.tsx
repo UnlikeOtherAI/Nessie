@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { JSDOM } from 'jsdom'
 import * as React from 'react'
 import { act, useState } from 'react'
-import { createRoot } from 'react-dom/client'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router-dom'
 
@@ -22,6 +21,8 @@ const createdLabelId = '90000000-0000-4000-8000-000000000013'
 test('pressing Enter in TaskLabelsField creates and selects the label without submitting or bubbling to the form', async (t) => {
   const dom = new JSDOM('<html><main></main></html>', { url: 'https://nessie.test/' })
   const restore = installLoginRecoveryDom(dom)
+  // Detect support for native input events in the same document that receives them.
+  const { createRoot } = await import('react-dom/client')
   dom.window.localStorage.setItem('nessie.language', 'en-GB')
   await initializeLocalization()
   activateTeamContent({
@@ -151,9 +152,13 @@ test('pressing Enter in TaskLabelsField creates and selects the label without su
     await new Promise(resolve => setTimeout(resolve, 20))
   })
   assert.equal(options()[0]?.trim(), 'QA checkout milestone')
-  await act(async () => {
-    input.dispatchEvent(new dom.window.FocusEvent('focusin', { bubbles: true }))
-  })
+  const firstOption = () => dom.window.document.querySelector<HTMLElement>('[role="option"]')!
+  assert.notEqual(dom.window.document.activeElement, input)
+  await act(async () => { firstOption().click() })
+  assert.equal(dom.window.document.activeElement, input, 'an explicit pick after autofill focuses the combobox')
+  assert.deepEqual(selectedIds, ['existing'])
+  await act(async () => { firstOption().click() })
+  assert.deepEqual(selectedIds, [])
   await act(async () => {
     valueSetter.call(input, 'qa-h2')
     input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))

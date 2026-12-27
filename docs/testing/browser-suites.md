@@ -367,7 +367,8 @@ They run locally on request, never in GitHub Actions; the rules are in
   It checks each gap from the Markdown description through Evals, Depends on,
   Planned and Documents on desktop and phone, followed by Attachments and Comments.
   Desktop keeps those sections beside the compact Labels field in the right column.
-  In a restored draft, choose a label and focus Title. The list closes and leaves
+  In a restored draft, search before focus as well as with the keyboard. Choosing
+  a label focuses Labels. Move to Title and the list closes, leaving
   Create task clickable. After a board change, only the new board's label is sent.
   Use `?scenario=lifecycle&state=failed`, `cancelled`, `archived`, `done` or
   `in_progress` to inspect the footer. The suite checks each status action and

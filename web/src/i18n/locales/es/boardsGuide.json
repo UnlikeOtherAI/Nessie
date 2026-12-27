@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etiquetas",
     "text": [
-      "Las etiquetas son marcas para clasificar tickets: una tienda, un cliente, un equipo. Pertenecen al tablero. Añádelas desde un ticket, o en <strong>Ajustes del tablero…</strong> → <strong>Etiquetas</strong> con <strong>Nueva etiqueta</strong>, donde cada una puede renombrarse, recolorearse o eliminarse. En un ticket en la web, escribe parte del nombre para buscar entre las etiquetas del tablero antes de crear una nueva. Si una etiqueta del borrador ya no está disponible, quítala antes de crear el ticket. En el móvil, abre las etiquetas del ticket y escribe un nombre para crear la primera etiqueta del tablero. En la web, pulsa Intro para crear una etiqueta y escribe el siguiente nombre sin volver a hacer clic. La lista se cierra cuando pasas a otro campo."
+      "Las etiquetas son marcas para clasificar tickets: una tienda, un cliente, un equipo. Pertenecen al tablero. Añádelas desde un ticket, o en <strong>Ajustes del tablero…</strong> → <strong>Etiquetas</strong> con <strong>Nueva etiqueta</strong>, donde cada una puede renombrarse, recolorearse o eliminarse. En un ticket en la web, escribe parte del nombre para buscar entre las etiquetas del tablero antes de crear una nueva. Si una etiqueta del borrador ya no está disponible, quítala antes de crear el ticket. En el móvil, abre las etiquetas del ticket y escribe un nombre para crear la primera etiqueta del tablero. En la web, elige una etiqueta o pulsa Intro para crear una y escribe el siguiente nombre. La lista se cierra cuando pasas a otro campo."
     ]
   },
   "fields": {

@@ -41,14 +41,23 @@ export const checkDraftDestination = async (open, context, board, otherBoard) =>
     const page = await open(context, `scenario=ticket${query}`)
     await page.locator(`[data-ticket-team="${first.context.teamId}"]`).waitFor({ state: 'attached' })
     const dialog = page.getByRole('dialog', { name: 'New task' })
-    const chooseLabel = async name => {
+    const chooseLabel = async (name, beforeFocus = false) => {
       const labels = dialog.getByRole('combobox', { name: 'Labels', disabled: false })
       const list = page.getByRole('listbox', { name: 'Labels' })
-      await labels.press('ArrowDown')
+      const title = dialog.getByRole('textbox', { name: 'Title' })
+      if (beforeFocus) {
+        await title.focus()
+        await labels.evaluate((node, text) => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(node, text)
+          node.dispatchEvent(new Event('input', { bubbles: true }))
+        }, name)
+        await list.waitFor()
+        assert.ok(await title.evaluate(node => node === document.activeElement), 'search alone does not take focus')
+      } else await labels.press('ArrowDown')
       await list.getByRole('option', { name, exact: true }).click()
       await dialog.getByRole('button', { name: `Remove ${name}`, exact: true }).waitFor()
       assert.equal(await labels.getAttribute('aria-expanded'), 'true', 'another label can be chosen')
-      const title = dialog.getByRole('textbox', { name: 'Title' })
+      assert.ok(await labels.evaluate(node => node === document.activeElement), 'selection focuses the label field')
       await title.focus()
       await list.waitFor({ state: 'hidden' })
       assert.equal(await labels.getAttribute('aria-expanded'), 'false')
@@ -77,7 +86,7 @@ export const checkDraftDestination = async (open, context, board, otherBoard) =>
   const unavailable = retired.dialog.getByRole('button', { name: 'Remove Unavailable label', exact: true })
   await unavailable.click()
   await unavailable.waitFor({ state: 'detached' })
-  await retired.chooseLabel('Research')
+  await retired.chooseLabel('Research', true)
   await retired.page.waitForFunction(() => Object.entries(localStorage).some(([key, value]) =>
     key.endsWith(':draft:task:new:global') && JSON.parse(value).labelIds.join() === '50000000-0000-4000-8000-000000000008'))
   assert.equal(await retired.dialog.getByRole('textbox', { name: 'Title' }).inputValue(), title)

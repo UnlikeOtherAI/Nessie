@@ -202,7 +202,7 @@
   "labels": {
     "title": "Libellés",
     "text": [
-      "Les libellés sont des étiquettes pour trier les tickets : un magasin, un client, une équipe. Ils appartiennent au tableau. Ajoutez-les depuis un ticket, ou dans <strong>Réglages du tableau…</strong> → <strong>Libellés</strong> avec <strong>Nouveau libellé</strong>, où chacun peut être renommé, recoloré ou supprimé. Dans un ticket sur le Web, saisissez une partie du nom pour chercher parmi les libellés du tableau avant d’en créer un. Si un libellé de votre brouillon n’est plus disponible, retirez-le avant de créer le ticket. Sur mobile, ouvrez les étiquettes du ticket et saisissez un nom pour créer la première étiquette du tableau. Sur le web, appuyez sur Entrée pour créer une étiquette et saisissez aussitôt le nom suivant. La liste se ferme quand vous passez à un autre champ."
+      "Les libellés sont des étiquettes pour trier les tickets : un magasin, un client, une équipe. Ils appartiennent au tableau. Ajoutez-les depuis un ticket, ou dans <strong>Réglages du tableau…</strong> → <strong>Libellés</strong> avec <strong>Nouveau libellé</strong>, où chacun peut être renommé, recoloré ou supprimé. Dans un ticket sur le Web, saisissez une partie du nom pour chercher parmi les libellés du tableau avant d’en créer un. Si un libellé de votre brouillon n’est plus disponible, retirez-le avant de créer le ticket. Sur mobile, ouvrez les étiquettes du ticket et saisissez un nom pour créer la première étiquette du tableau. Sur le web, choisissez une étiquette ou appuyez sur Entrée pour en créer une, puis saisissez le nom suivant. La liste se ferme quand vous passez à un autre champ."
     ]
   },
   "fields": {

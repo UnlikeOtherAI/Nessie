@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etykiety",
     "text": [
-      "Etykiety to znaczniki do sortowania zgłoszeń: sklep, klient, zespół. Należą do tablicy. Dodajesz je ze zgłoszenia albo w <strong>Ustawienia tablicy…</strong> → <strong>Etykiety</strong> przyciskiem <strong>Nowa etykieta</strong>; tam każdą można przemianować, przekolorować lub usunąć. W zgłoszeniu w aplikacji internetowej wpisz część nazwy, aby przeszukać etykiety tablicy przed utworzeniem nowej. Jeśli etykieta w wersji roboczej nie jest już dostępna, usuń ją przed utworzeniem zgłoszenia. Na telefonie otwórz etykiety zgłoszenia i wpisz nazwę, aby utworzyć pierwszą etykietę tablicy. W przeglądarce naciśnij Enter, aby utworzyć etykietę, i od razu wpisz następną nazwę. Lista zamknie się po przejściu do innego pola."
+      "Etykiety to znaczniki do sortowania zgłoszeń: sklep, klient, zespół. Należą do tablicy. Dodajesz je ze zgłoszenia albo w <strong>Ustawienia tablicy…</strong> → <strong>Etykiety</strong> przyciskiem <strong>Nowa etykieta</strong>; tam każdą można przemianować, przekolorować lub usunąć. W zgłoszeniu w aplikacji internetowej wpisz część nazwy, aby przeszukać etykiety tablicy przed utworzeniem nowej. Jeśli etykieta w wersji roboczej nie jest już dostępna, usuń ją przed utworzeniem zgłoszenia. Na telefonie otwórz etykiety zgłoszenia i wpisz nazwę, aby utworzyć pierwszą etykietę tablicy. W wersji internetowej wybierz etykietę lub naciśnij Enter, aby ją utworzyć, a następnie wpisz kolejną nazwę. Lista zamknie się po przejściu do innego pola."
     ]
   },
   "fields": {

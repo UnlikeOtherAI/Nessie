@@ -239,11 +239,15 @@ export const TokenInput = ({
   }
 
   const pickRow = (row: TokenInputRow) => {
+    if (row.kind === 'create' ? creating !== null : row.option.disabled) return
+    // Autofill and assistive input can open this list without focusing the
+    // field. Options prevent mousedown focus, so give this explicit selection
+    // a typing target now, before any asynchronous create starts.
+    inputRef.current?.focus({ preventScroll: true })
     if (row.kind === 'create') {
       create(row.text)
       return
     }
-    if (row.option.disabled) return
     apply({ type: 'toggle', id: row.option.id })
   }
 

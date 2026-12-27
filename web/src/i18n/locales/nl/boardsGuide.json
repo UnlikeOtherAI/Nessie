@@ -202,7 +202,7 @@
   "labels": {
     "title": "Labels",
     "text": [
-      "Labels zijn tags om tickets te sorteren: een winkel, een klant, een team. Ze horen bij het bord. Voeg ze toe vanuit een ticket, of via <strong>Bordinstellingen…</strong> → <strong>Labels</strong> met <strong>Nieuw label</strong>, waar elk label kan worden hernoemd, opnieuw gekleurd of verwijderd. Typ in een ticket op het web een deel van de naam om de labels van het bord te doorzoeken voordat je een nieuw label maakt. Als een label in je concept niet meer beschikbaar is, verwijder het dan voordat je het ticket aanmaakt. Open op je telefoon de labels van het ticket en typ een naam om het eerste label van het bord te maken. Druk op het web op Enter om een label te maken en typ meteen de volgende naam. De lijst sluit zodra je naar een ander veld gaat."
+      "Labels zijn tags om tickets te sorteren: een winkel, een klant, een team. Ze horen bij het bord. Voeg ze toe vanuit een ticket, of via <strong>Bordinstellingen…</strong> → <strong>Labels</strong> met <strong>Nieuw label</strong>, waar elk label kan worden hernoemd, opnieuw gekleurd of verwijderd. Typ in een ticket op het web een deel van de naam om de labels van het bord te doorzoeken voordat je een nieuw label maakt. Als een label in je concept niet meer beschikbaar is, verwijder het dan voordat je het ticket aanmaakt. Open op je telefoon de labels van het ticket en typ een naam om het eerste label van het bord te maken. Kies op het web een label of druk op Enter om er een te maken en typ daarna de volgende naam. De lijst sluit zodra je naar een ander veld gaat."
     ]
   },
   "fields": {
