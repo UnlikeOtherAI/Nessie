@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep the ticket open while a session moves",
+  "changes": [
+    "If Nessie needs help confirming a move, it alerts the ticket agent and keeps the original reservation. The agent can still read earlier project work when later messages are private."
+  ]
+}

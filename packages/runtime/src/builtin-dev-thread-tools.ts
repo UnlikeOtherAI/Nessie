@@ -42,9 +42,10 @@ export const DEV_THREAD_TOOLS = [
     'Recover a ticket thread after losing the reply to a start request.',
     'Reuse the request key from dev_machines. Set refresh to follow a model change or a completed T3 move. '
     + 'The new Computer must have the same owner and repository and its own team grant. Alternatively pass only '
-    + 'sessionId and importToken to select a verified idle import. Ended sessions remain read-only.',
+    + 'sessionId and importToken to select a verified idle import. For an already merged and released writer, '
+    + 'add settleOnly:true to request cleanup of that copy without reading private turns. Verify the receipt.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey,
-      refresh: { type: 'boolean' }, sessionId, importToken }, [], false),
+      refresh: { type: 'boolean' }, sessionId, importToken, settleOnly: { type: 'boolean' } }, [], false),
   tool('dev_thread_provision', 'Ask the Computer owner about setup',
     'Ask the Computer owner to approve setup for a ticket.',
     'Ask for a human decision before an operator installs a dependency or SDK or provisions a Computer. For a standalone start, omit taskId and environmentId. Setup still requires the owner’s decision.',

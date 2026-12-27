@@ -42,7 +42,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
   const token = z.string().regex(/^[a-f0-9]{64}$/)
-  const relink = linkArgs.extend({ importToken: token }).safeParse(args)
+  const relink = linkArgs.extend({ importToken: token, settleOnly: z.literal(true).optional() }).safeParse(args)
   if (name === 'dev_thread_recover' && !relink.success) return recoverTicketThread(ctx, args, connect, readRoutes)
   if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
   const { sessionId } = linkArgs.strip().parse(args)
@@ -84,7 +84,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       route: await currentWorkspace(prisma, writer, link, readRoutes), triggerId: auth.triggerId,
       ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
-    if (name === 'dev_thread_recover' && relink.success) return relinkImport(ctx, deps, relink.data.importToken)
+    if (name === 'dev_thread_recover' && relink.success) {
+      return relinkImport(ctx, deps, relink.data.importToken, relink.data.settleOnly)
+    }
     return inspectImports(ctx, deps, inspect.data?.importToken)
   }
   const coordinated = writer && await coordinationSession(prisma, writer)
@@ -92,11 +94,12 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (!writer) throw new Error('No writer reservation for this session.')
     return moveTicketThread(ctx, writer, link, auth, args, connect, readRoutes)
   }
+  let unresolved = false
   const tryFollowHandoff = async (destination?: { environmentId: string; threadId: string } | null) => {
     if (!writer || ended || coordinated?.kind === 'session' || !route || !ctx.executorCommandEncryptionSecret) return null
     const moved = await followHandedOffSession({
       db: prisma, writer, link, route, readRoutes, destination, resolver: mcpSecrets.resolver,
-      connect, encryption: ctx.executorCommandEncryptionSecret,
+      connect, encryption: ctx.executorCommandEncryptionSecret, unresolved: () => { unresolved = true },
       triggerId: auth.triggerId, ownerUserId: auth.ownerUserId,
     })
     if (!moved) return null
@@ -150,6 +153,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (page.thread.movedTo || page.thread.archived || page.thread.settled || page.thread.readOnly) {
         const moved = await tryFollowHandoff(page.thread.movedTo)
         if (moved) return moved
+        if (unresolved && (page.thread.archived || page.thread.movedTo)) {
+          throw new Error('Moved or retired. Check dev_thread_read with imports:true. Do not launch another writer.')
+        }
       }
       return page
     } catch (error) {

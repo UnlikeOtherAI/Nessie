@@ -243,6 +243,19 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   assert.equal(f.messages.size, 4)
   assert.equal(f.sentAnswers.size, 1)
   f.remote.protectedItem = null
+  f.remote.child = true
+  await f.check()
+  await f.check()
+  assert.equal(await f.wakes(), before + 2, 'one redacted wake even when the parent has no pending request')
+  assert.ok(!f.calls.some(c => c.name === 't3_thread_read' && c.args.threadId === 'fork'))
+  f.remote.active = false
+  f.remote.background = true
+  f.remote.runless = true
+  await f.check()
+  await f.check()
+  assert.equal(await f.wakes(), before + 3, 'runless reviewer while the visible parent waits')
+  f.remote.background = false
+  f.remote.child = false
   f.finish()
   // The read was scoped to one reply capability. Start the next model turn with a fresh source sink.
   f.ctx.consumedSources = createConsumedSourceSink()
