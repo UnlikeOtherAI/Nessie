@@ -270,6 +270,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.equal(await check(), '')
   await db.task.update({ where, data: { status } })
   assert.equal((await inspect(selected.importRef)).status, 'settled')
+  const remaining = await inspect()
+  assert.ok(remaining.candidates.some(c => c.threadId === second.threadId && !c.settled),
+    'one receipt must not hide another verified copy')
   assert.equal(first.settled, true)
   assert.equal(second.settled, false)
   await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importSettlement' WHERE id = ${sessionId}::uuid`

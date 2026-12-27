@@ -6,6 +6,7 @@ import type { Prisma } from '@prisma/client'
 import { publicationPins } from '../../services/platform-skill-publication.js'
 import type { McpToolContext } from '../tool-context.js'
 
+const toolName = 'nessie_platform_skill_publish'
 const question: Record<UiLanguage, string> = {
   'en-GB': 'Publish this checked skill for every team?',
   'en-US': 'Publish this checked skill for every team?',
@@ -35,22 +36,20 @@ export async function requestSkillPublication(context: McpToolContext, raw: Reco
   const action = APPROVAL_ACTIONS.platformSkillPublish
   let slug = ''
   const { approval } = await createApprovalRequestOnce(prisma, {
-    actorContext, teamId, projectId, channelId: null, action, reason, context: pins,
+    actorContext, teamId, projectId, channelId: null, action, reason, toolName, context: pins,
     requester: { agentAccessCredentialId: credential, requiredApproverUserId: userId },
     lockKey: 'mcp-skill-publish:' + credential,
     // Recheck even when recovering a lost reply. No cross-team or previous-revision reuse.
     findExisting: async tx => {
       const checked = await reviewPlatformSkillPublication(tx, userId, skillId, revision, { ...pins, recheck })
       slug = checked.slug
-      return tx.approvalRequest.findFirst({ where: { organizationId, teamId, projectId, action,
+      return tx.approvalRequest.findFirst({ where: { organizationId, teamId, projectId, action, toolName,
         requiredApproverUserId: userId, agentAccessCredentialId: credential, context: { equals: pins },
         status: 'pending', expiresAt: { gt: new Date() } } })
     },
     matches: () => false,
   })
   const approvalId = approval.id
-  const targets = await resolveApprovalCardTargets(prisma, { organizationId, teamId,
-    approverUserIds: [userId], originChannelId: null, originThreadId: null })
   const privateCardDelivered = await prisma.$transaction(async tx => {
     const [request] = await tx.$queryRaw<{ status: string }[]>`SELECT status FROM approval_requests
       WHERE id = ${approvalId}::uuid FOR UPDATE`
@@ -58,11 +57,13 @@ export async function requestSkillPublication(context: McpToolContext, raw: Reco
     const alert = await tx.userAlert.findFirst({ where: { organizationId, userId, approvalRequestId: approvalId } })
     if (!alert) return false
     if (alert.messageId) return true
+    await recheck(tx)
+    const targets = await resolveApprovalCardTargets(tx, { organizationId, teamId,
+      approverUserIds: [userId], approverSelf: actorContext, originChannelId: null, originThreadId: null })
     const [card] = await postApprovalCards(tx, {
       agentId: null, targets: targets.filter(t => t.userId === userId).slice(0, 1),
       content: reason + ' [' + slug + ' · ' + revision + '](/admin/advanced/skills/' + skillId + ')',
-      gate: { action: APPROVAL_ACTIONS.toolInvoke, approvalId, status: 'pending',
-        toolName: 'nessie_platform_skill_publish' },
+      gate: { action: APPROVAL_ACTIONS.toolInvoke, approvalId, status: 'pending', toolName },
     })
     if (!card) return false
     await tx.userAlert.update({ where: { id: alert.id },

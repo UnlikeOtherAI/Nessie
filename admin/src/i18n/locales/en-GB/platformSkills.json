@@ -42,7 +42,7 @@
     "authorityTitle": "Platform management",
     "authority": "Only platform superusers can create, edit or publish these skills.",
     "publishTitle": "Publish when ready",
-    "publish": "Saving keeps a new version for review. Publishing makes all current documents and skill details available to agents. History restores an earlier document as a new version."
+    "publish": "Each document has one draft. Saving updates it. Check the skill, then publish all its documents and details together. Restoring an earlier version preserves the current one in history."
   },
   "author": {
     "user": "a person",

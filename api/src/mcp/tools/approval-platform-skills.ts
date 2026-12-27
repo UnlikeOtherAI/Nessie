@@ -60,11 +60,10 @@ async function readSkill(context: McpToolContext, raw: Record<string, unknown>) 
         || (input.releaseId && input.releaseId !== row.publishedReleaseId)) {
         throw new PlatformSkillError(409, 'Start again with the current published release and document.')
       }
-      const page = await readPlatformSkillReleasePage(tx, { skillId: row.id, path: input.path,
+      const { document, bundle } = await readPlatformSkillReleasePage(tx, { skillId: row.id, path: input.path,
         releaseId: input.releaseId, offset: input.offset, versionId: input.versionId })
-      const { bundle, ...document } = page
-      return { view: 'published', skillId: row.id, slug: input.slug, name: page.name, ...bundle,
-        publishedReleaseId: page.releaseId, page: document }
+      return { view: 'published', skillId: row.id, slug: input.slug, name: document.name, ...bundle,
+        publishedReleaseId: document.releaseId, page: document }
     }
     const { skill, pages } = await draftPlatformSkillSnapshot(tx, row.id)
     const status = await getPlatformSkillReview(tx, row.id)

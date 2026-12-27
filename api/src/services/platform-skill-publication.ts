@@ -5,6 +5,7 @@ import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, type AuthorizedActionC
 import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { replayableUoaIdentity } from './mcp-agent/agent-credential.js'
+import { standingTeamIdentity } from './mcp-agent/agent-teams.js'
 import { recheckAgentTeamAccess } from './mcp-agent/agent-write-access.js'
 
 const id = z.string().uuid()
@@ -26,9 +27,12 @@ async function currentGrant(tx: Prisma.TransactionClient, actor: AuthorizedActio
     select: { userId: true, uoaIdentity: true, teamId: true, allTeams: true,
       teams: { where: { teamId }, select: { uoaIdentity: true } } } })
   if (!grant || grant.userId !== actor.actor.actorId) return false
-  const proof = replayableUoaIdentity(grant.teamId === teamId ? grant.uoaIdentity
-    : grant.teams[0]?.uoaIdentity ?? (grant.allTeams ? grant.uoaIdentity : null))
-  if (actor.actionContext.uoaIdentity?.subject !== proof?.subject) return false
+  const selected = actor.actionContext.uoaIdentity
+  const origin = replayableUoaIdentity(grant.uoaIdentity)
+  const fixed = grant.teamId === teamId ? origin : replayableUoaIdentity(grant.teams[0]?.uoaIdentity)
+  const proof = fixed ?? (grant.allTeams && origin && selected
+    ? standingTeamIdentity(origin, selected.organizationId, selected.teamId) : undefined)
+  if (selected?.subject !== proof?.subject) return false
   const requester = AuthorizedActionContextSchema.safeParse({ ...actor, tenant: { ...actor.tenant, projectId },
     actionContext: { ...actor.actionContext, agentCredentialId: credentialId, uoaIdentity: proof } })
   if (!requester.success) return false

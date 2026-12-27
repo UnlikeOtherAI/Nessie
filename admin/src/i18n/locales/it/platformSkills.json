@@ -42,7 +42,7 @@
     "authorityTitle": "Gestione della piattaforma",
     "authority": "Solo i superutenti della piattaforma possono creare, modificare o pubblicare queste competenze.",
     "publishTitle": "Pubblica quando è pronto",
-    "publish": "Il salvataggio conserva una nuova versione da verificare. La pubblicazione rende disponibili agli agenti tutti i documenti e i dettagli attuali. La cronologia ripristina un documento precedente come nuova versione."
+    "publish": "Ogni documento ha una sola bozza, che si aggiorna a ogni salvataggio. Verifica la competenza, poi pubblica insieme tutti i documenti e i dettagli. Se ripristini una versione precedente, quella attuale rimane nella cronologia."
   },
   "author": {
     "user": "una persona",

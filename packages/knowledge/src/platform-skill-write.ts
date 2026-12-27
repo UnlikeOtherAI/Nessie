@@ -185,8 +185,15 @@ type ReviewedPublication = {
 
 async function publication(tx: Tx, actorId: string, skillId: string, revision: number,
   decision?: ReviewedPublication) {
+  // Category moves lock the category before its skills. Follow that order
+  // and reject a move that committed between the lookup and either lock.
+  const initial = await tx.platformSkill.findUnique({ where: { id: skillId }, select: { categoryId: true } })
+  if (!initial) throw new PlatformSkillError(404, 'Skill not found')
+  await tx.$queryRaw`SELECT id FROM platform_skill_categories WHERE id = ${initial.categoryId}::uuid FOR SHARE`
   const skill = await lockSkill(tx, skillId)
-  await tx.$queryRaw`SELECT id FROM platform_skill_categories WHERE id = ${skill.categoryId}::uuid FOR SHARE`
+  if (initial.categoryId !== skill.categoryId || skill.category.archivedAt) {
+    throw new PlatformSkillError(409, 'The skill category changed. Read this skill again.')
+  }
   await decision?.recheck(tx)
   await assertOperator(tx, actorId)
   if (decision && decision.publishedReleaseId !== skill.publishedReleaseId) {

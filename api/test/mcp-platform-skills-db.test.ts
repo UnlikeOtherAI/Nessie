@@ -3,12 +3,16 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
+import { mcpUoaFixture } from './support/mcp-uoa-fixture.js'
+import { boardCallFixture } from './mcp-board-create-fixture.js'
 import { resolveApprovalRequest } from '../src/services/approvals.js'
 import { createPlatformSkill, createPlatformSkillPage, readPublishedPlatformSkill,
   updatePlatformSkillPage, unpublishPlatformSkill } from '@nessie/knowledge'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { approvalTools } from '../src/mcp/tools/approvals.js'
-import { coreApprovalContext, scopes } from './mcp-human-approval-fixture.js'
+import { coreApprovalContext, paired, scopes } from './mcp-human-approval-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 type State = {
@@ -21,6 +25,20 @@ const call = (ctx: McpToolContext, verb: string, input: Record<string, unknown>)
 const pin = ({ skillId, revision, digest, reviewId, publishedReleaseId }: State) =>
   ({ skillId, revision, digest, reviewId, publishedReleaseId })
 
+async function assertPublicationCard(prisma: PrismaClient, approvalId: string, userId: string) {
+  const stored = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
+  const alerts = await prisma.userAlert.findMany({ where: { approvalRequestId: approvalId } })
+  assert.deepEqual(alerts.map(item => item.userId), [userId])
+  const messageId = alerts[0]!.messageId
+  assert.ok(messageId)
+  const card = await prisma.message.findUniqueOrThrow({ where: { id: messageId } })
+  const { approvalGate } = card.metadata as { approvalGate: { toolName: string; approvalId: string; status: string } }
+  assert.equal(approvalGate.approvalId, approvalId)
+  assert.equal(approvalGate.status, 'pending')
+  assert.equal(approvalGate.toolName, 'nessie_platform_skill_publish')
+  assert.equal(stored.toolName, approvalGate.toolName)
+}
+
 dbTest('a paired platform operator saves one working copy, checks it and publishes only that clean bundle', async t => {
   const { context, actor, owner, other, prisma } = await coreApprovalContext(t, [...scopes, 'agents_read'])
   const slug = 'publication-' + randomUUID().slice(0, 8)
@@ -29,8 +47,9 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
     assert.equal((await op as { status: number }).status, status)
   await blocked(call(context, 'get', { slug }), 403)
   await prisma.user.updateMany({ where: { id: { in: [owner.id, other.id] } }, data: { superAdmin: true } })
+  const category = await prisma.platformSkillCategory.create({ data: { name: slug, slug } })
   const skill = await createPlatformSkill(prisma, owner.id,
-    { slug, name: 'Release evidence', description: 'Explain changes.', category: 'Authoring' })
+    { slug, name: 'Release evidence', description: 'Explain changes.', categoryId: category.id })
   const skillId = skill.id
   try {
     const page = await createPlatformSkillPage(prisma, owner.id, skillId,
@@ -50,6 +69,14 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
     assert.equal(edited.page.versionId, draft.page.versionId)
     assert.equal(edited.page.body, 'Explain the change clearly.')
     assert.equal(await prisma.platformSkillVersion.count({ where: { pageId: page.id } }), 1)
+    const rename = (name: string) => prisma.platformSkillCategory.update({ where: { id: category.id },
+      data: { name, revision: { increment: 1 } } })
+    await rename(slug + ' renamed')
+    assert.equal((await read()).revision, edited.revision)
+    assert.notEqual((await read()).digest, edited.digest)
+    await blocked(call(context, 'get', { slug, offset: 1, expectedRevision: edited.revision,
+      expectedDigest: edited.digest }), 409)
+    await rename(slug)
     await save(edited, edited.page.body)
     assert.equal((await read()).revision, edited.revision)
     await blocked(check(draft), 409)
@@ -85,7 +112,12 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
     assert.equal(first.published, false)
     assert.equal((await read()).publishedReleaseId, null)
     const approvalId = first.approvalId
+    await assertPublicationCard(prisma, approvalId, owner.id)
     const human = async () => resolveApprovalRequest(prisma, approvalId, actor, 'approved')
+    await credentials.update({ where, data: { accessScopes: ['approvals_read', 'agents_read'] } })
+    const downgraded = await human()
+    assert.ok(downgraded && 'error' in downgraded && downgraded.error === 'APPROVER_REQUIRED')
+    await credentials.update({ where, data: { accessScopes: saved.accessScopes } })
     const attempted = await resolveApprovalRequest(prisma, approvalId, context.actorContext, 'approved')
     assert.ok(attempted && 'error' in attempted && attempted.error === 'APPROVER_REQUIRED')
     const decide = approvalTools().find(tool => tool.name === 'nessie_approval_decide')!
@@ -151,6 +183,81 @@ dbTest('a paired platform operator saves one working copy, checks it and publish
     await prisma.user.update({ where: { id: owner.id }, data: { superAdmin: false } })
     await blocked(call(context, 'get', { slug }), 403)
     await blocked(save(last, 'Revoked'), 403)
+  } finally {
+    await prisma.catalogContentReview.deleteMany({ where: { subjectId: skillId } })
+    await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
+    await prisma.platformSkill.delete({ where: { id: skillId } })
+    await prisma.platformSkillCategory.delete({ where: { id: category.id } })
+  }
+})
+
+dbTest('a standing UOA connection publishes from the selected team only with live custody', async t => {
+  const { prisma, user, org, identity: home, input, proof } = await mcpUoaFixture(t)
+  const externalTeamId = randomUUID()
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Publishing' } })
+  const team = await prisma.team.create({ data: { projectId: project.id,
+    externalOrgId: home.organizationId, externalTeamId } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.user.update({ where: { id: user.id }, data: { superAdmin: true } })
+  await prisma.agent.create({ data: { name: 'Personal Assistant', agentKind: 'personal_assistant',
+    systemManaged: true, organizationId: org.id, delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })
+  await prisma.uoaAssuranceCredential.update({ where: { id: proof.id }, data: {
+    kind: 'agent_grant', allTeams: true, agentGrantRequestId: randomUUID() } })
+  const teamRoles = { [externalTeamId]: 'admin' }
+  const selected = { ...home, teamId: externalTeamId }
+  const human = AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: user.id, roles: ['admin'] },
+    tenant: { organizationId: org.id, teamId: team.id, projectId: project.id },
+    actionContext: { requestId: randomUUID(), effectiveUserId: user.id,
+      uoaIdentity: selected, uoaTeamRoles: teamRoles },
+  })
+  const connection = await paired(prisma, AuthorizedActionContextSchema.parse({ ...human,
+    tenant: { organizationId: org.id, teamId: input.teamId, projectId: input.projectId },
+    actionContext: { ...human.actionContext, uoaIdentity: home },
+  }), [...scopes, 'agents_read'])
+  const agentCredentialId = connection.actorContext.actionContext.agentCredentialId!
+  await prisma.agentAccessCredential.update({ where: { id: agentCredentialId }, data: { allTeams: true } })
+  const actorContext = AuthorizedActionContextSchema.parse({ ...human,
+    actionContext: { ...human.actionContext, agentCredentialId } })
+  const { context } = boardCallFixture({ prisma, org, project, team, user },
+    { actorContext, scopes: connection.scopes })
+  const allowed = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 60_000), entitlements: {
+    kind: 'uoa' as const, organizationId: org.id, userId: user.id, organizationRole: 'admin',
+    teamIds: [team.id], teamRoles,
+  } }
+  const admission: HumanAuthorityAdmission = Object.assign(async () => allowed, {
+    prepare: async () => ({ decision: allowed, receipt: {} as HumanAuthorityReceipt }),
+    consume: async () => allowed,
+  })
+  context.humanAuthority = admission
+  const operator = (await prepareActorHumanAuthority(admission, human)).actorContext!
+  const slug = 'selected-' + randomUUID().slice(0, 8)
+  const skill = await createPlatformSkill(prisma, user.id, {
+    slug, name: 'Selected guidance', category: 'Authoring', description: 'Use in the selected workspace.',
+  })
+  const skillId = skill.id
+  try {
+    await createPlatformSkillPage(prisma, user.id, skillId,
+      { title: 'SKILL.md', kind: 'document', body: 'Check the selected workspace.' })
+    const draft = await call(context, 'get', { slug }) as State
+    assert.equal(draft.skillId, skillId)
+    await call(context, 'write', { skillId, revision: draft.revision, change: { action: 'check' } })
+    const checked = await call(context, 'get', { slug }) as State
+    await prisma.catalogContentReview.update({ where: { id: checked.reviewId },
+      data: { state: 'clean', completedAt: new Date(), model: 'fixture' } })
+    const { approvalId } = await call(context, 'publish', pin(checked)) as { approvalId: string }
+    await assertPublicationCard(prisma, approvalId, user.id)
+    const decide = () => resolveApprovalRequest(prisma, approvalId, operator, 'approved')
+    const custody = (revokedAt: Date | null) => prisma.uoaAssuranceCredential.update({
+      where: { id: proof.id }, data: { revokedAt } })
+    await custody(new Date())
+    const revoked = await decide()
+    assert.ok(revoked && 'error' in revoked && revoked.error === 'APPROVER_REQUIRED')
+    assert.equal(await prisma.platformSkillRelease.count({ where: { skillId } }), 0)
+    await custody(null)
+    const approved = await decide()
+    assert.ok(approved && !('error' in approved))
+    assert.equal(await prisma.platformSkillRelease.count({ where: { skillId } }), 1)
   } finally {
     await prisma.catalogContentReview.deleteMany({ where: { subjectId: skillId } })
     await prisma.platformSkillAudit.deleteMany({ where: { skillId } })

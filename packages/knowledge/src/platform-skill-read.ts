@@ -110,10 +110,7 @@ export const authorizePublishedPlatformSkillMetadata = async (
 
 /** No content cache: publication, deletion and revocation are rechecked for every chunk. */
 export const readPublishedPlatformSkill = (prisma: PrismaClient, raw: unknown) =>
-  prisma.$transaction(async tx => {
-    const { bundle: _bundle, ...page } = await readPlatformSkillReleasePage(tx, raw)
-    return page
-  })
+  prisma.$transaction(async tx => (await readPlatformSkillReleasePage(tx, raw)).document)
 
 export const readPlatformSkillReleasePage = async (tx: Prisma.TransactionClient, raw: unknown) => {
   const input = ReadPlatformSkillSchema.parse(raw)
@@ -136,12 +133,14 @@ export const readPlatformSkillReleasePage = async (tx: Prisma.TransactionClient,
   if (!page) throw new PlatformSkillError(404, 'Skill reference was withdrawn')
   const version = await tx.platformSkillVersion.findFirst({ where: { id: doc.versionId, pageId: page.id } })
   if (!version) throw new PlatformSkillError(404, 'Published document revision not found')
-  return { skillId: skill.id, name: release.name, releaseId: release.id, path,
-    bundle: { paths: Object.keys(documents).sort(), category: release.category, description: release.description },
+  const document = { skillId: skill.id, name: release.name, releaseId: release.id, path,
     source: platformSkillSource(release.source), classification: releaseClassification(release),
     versionId: version.id, versionNumber: version.versionNumber,
     contentHash: createHash('sha256').update(version.body).digest('hex'),
     references: platformSkillReferences({ path, body: version.body }), ...sliceDocumentRevision(version.body, input) }
+  return { document, bundle: {
+    paths: Object.keys(documents).sort(), category: release.category, description: release.description,
+  } }
 }
 
 /** Durable context receipts remain admitted only while their exact release is live. */

@@ -42,7 +42,7 @@
     "authorityTitle": "Správa platformy",
     "authority": "Tyto dovednosti mohou vytvářet, upravovat a zveřejňovat pouze superuživatelé platformy.",
     "publishTitle": "Zveřejněte hotové pokyny",
-    "publish": "Uložením vznikne nová verze ke kontrole. Zveřejnění zpřístupní agentům všechny aktuální dokumenty i podrobnosti dovednosti. Historie obnoví dřívější dokument jako novou verzi."
+    "publish": "Každý dokument má jeden koncept. Uložením ho aktualizujete. Dovednost zkontrolujte a pak zveřejněte všechny její dokumenty i podrobnosti najednou. Při obnovení starší verze zůstane současná verze v historii."
   },
   "author": {
     "user": "člověk",

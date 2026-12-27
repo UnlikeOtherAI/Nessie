@@ -1,4 +1,6 @@
-import { consumePrivateTicketOwnerGrant, type PrivateTicketOwnerGrant } from '@nessie/runtime'
+import { consumeActorHumanAuthority, consumePrivateTicketOwnerGrant, liveEntitlementsMatchReader,
+  type PrivateTicketOwnerGrant } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, type ApprovalCardPlacement, type ApprovalGateMetadata } from '@nessie/schemas'
 
@@ -71,6 +73,7 @@ const canReadChannel = async (
 const approversInTeam = async (
   tx: TransactionClient,
   input: { approverUserIds: string[]; organizationId: string; teamId: string;
+    approverSelf?: AuthorizedActionContext
     ownerGrant?: PrivateTicketOwnerGrant
     preparedAudience?: PreparedTeamMembershipSnapshot },
 ): Promise<Set<string>> => {
@@ -79,6 +82,21 @@ const approversInTeam = async (
     select: { externalOrgId: true } })
   if (!organization) return new Set()
   if (organization.externalOrgId) {
+    // A paired operator can ask only the same signed-in person on the
+    // selected team. Reuse their live admission without reading a roster.
+    const actor = input.approverSelf
+    if (actor) {
+      const { actorId } = actor.actor
+      if (actor.actor.actorType !== 'user' || actor.tenant.teamId !== input.teamId
+        || actor.tenant.organizationId !== input.organizationId || input.approverUserIds.length !== 1
+        || input.approverUserIds[0] !== actorId) return new Set()
+      const current = await consumeActorHumanAuthority(tx, actor)
+      if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
+        || !liveEntitlementsMatchReader(current.entitlements, input.organizationId, actorId, input.teamId)) {
+        return new Set()
+      }
+      return new Set([actorId])
+    }
     if (input.ownerGrant && input.approverUserIds.length === 1) {
       const ownerUserId = input.approverUserIds[0]!
       const decision = await consumePrivateTicketOwnerGrant(tx, input.ownerGrant,
@@ -146,6 +164,7 @@ export const resolveApprovalCardTargets = async (
     originChannelId: string | null
     originSystemChannelType?: string | null
     originThreadId: string | null
+    approverSelf?: AuthorizedActionContext
     ownerGrant?: PrivateTicketOwnerGrant
     preparedAudience?: PreparedTeamMembershipSnapshot
   },

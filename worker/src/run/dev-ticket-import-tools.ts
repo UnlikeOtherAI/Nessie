@@ -85,7 +85,7 @@ async function contents(c: Candidate) {
 export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref?: string) {
   const receipt = deps.writer.intent.importSettlement
   if (receipt && receipt.token === deps.writer.intent.importAttempt?.token
-    && (!ref || matchesReference(receipt.token, ref))) {
+    && ref && matchesReference(receipt.token, ref)) {
     const target = await mergedWriterTarget(deps.db, deps.writer, deps.link, true)
     if (target?.triggerId === deps.triggerId && target.sha === receipt.sha) {
       return { sessionId: deps.writer.id, candidates: [], incomplete: false, status: 'settled',
