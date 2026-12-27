@@ -176,7 +176,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const page = await ticketTimeline(db, link, raw)
   const { thread } = page
-  if (writer && (thread.latestRunId ?? null) !== writer.lastRunId) return
+  if (!unresolved && writer && (thread.latestRunId ?? null) !== writer.lastRunId) return
   const closed = thread.settled || thread.archived
   const awaiting = !unresolved && writer?.lastRunId && thread.activeRunId === writer.lastRunId
     && !closed && thread.pendingRequestCount > 0 && page.activeTurnVisible
@@ -293,7 +293,7 @@ export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
           .catch(() => console.warn('[worker.dev-thread] import reconciliation pending'))
           .finally(() => { importsRunning = false })
       }
-      await reconcileTicketWriters(prisma, resolver)
+      await reconcileTicketWriters(prisma, resolver, deps.encryptionKeyRing)
       await retrySetupCards(deps)
       const batch = await claimDevThreadChecks(prisma, new Date())
       await Promise.all(batch.map(async row => {

@@ -441,7 +441,7 @@ export class DevT3Client {
   }
 
   /** Never interpret a partial or ambiguous scan as permission to launch. */
-  async branchThreads(projectId: string, branch: string, strict = true) {
+  async branchThreads(projectId: string, branch: string, strict = true, observe?: (writers: string[]) => void) {
     const listed: string[] = []
     let cursor = 0
     let truncated = false
@@ -470,16 +470,16 @@ export class DevT3Client {
       if (!read) continue
       const { thread: item } = read
       if (item.archived || item.settled || item.projectId !== projectId) continue
-      if (item.worktreePath) {
+      if (!item.readOnly && item.worktreePath) {
         if (worktrees.has(item.worktreePath)) shared.add(item.worktreePath)
         worktrees.add(item.worktreePath)
       }
       if (item.branch === branch) matches.push(read)
     }
+    observe?.(matches.flatMap(p => p.thread.readOnly ? [] : [p.thread.threadId]))
     if (strict && matches.some(p => shared.has(p.thread.worktreePath ?? ''))) throw new DevT3Error('invalid_response')
     return matches
   }
-
   async findBranch(projectId: string, branch: string, excludeThreadId?: string) {
     const rows = (await this.branchThreads(projectId, branch, false))
       .filter(p => !p.thread.readOnly && p.thread.threadId !== excludeThreadId)
