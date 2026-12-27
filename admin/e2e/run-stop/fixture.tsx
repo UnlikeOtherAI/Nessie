@@ -21,6 +21,7 @@ import type { PendingStreamMessage } from '../../src/facades/threads/thinking'
 import type { AgentRecord, ThreadMessageRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { installAgentFixtureFetch } from '../support/agent-fixture-fetch'
 import '../../src/styles.css'
 
 /**
@@ -99,6 +100,24 @@ const session = {
   },
   sessionState: 'authenticated', token: 'run-stop-fixture',
 } as unknown as AuthSessionContextValue
+// Only the runner has network interception. Opening this page directly must
+// never send a synthetic run control or a message lookup to a real API.
+if (!('__runStopIntercepted' in window)) {
+  installAgentFixtureFetch(async (url, init) => {
+    if ((init?.method ?? 'GET') === 'GET') {
+      if ([channelRoot, replyRoot].some(({ id }) => url.pathname === `/api/v1/knowledge/messages/${id}/attachments`)) {
+        return Response.json({ data: [] })
+      }
+      if (url.pathname === `/api/v1/agents/${AGENT_PAGE_ID}/status`) {
+        return Response.json({ data: {
+          agentId: AGENT_PAGE_ID, status: 'thinking', currentRunId: '00000000-0000-4000-8000-0000000000a3',
+          activeSubAgents: [], lastActivityAt: channelRoot.createdAt, since: channelRoot.createdAt,
+        } })
+      }
+    }
+    return Response.json({ error: { code: 'NOT_IN_FIXTURE', message: 'Read-only preview' } }, { status: 403 })
+  })
+}
 const client = createApiClient({ baseUrl: '', token: session.token })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 

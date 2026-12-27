@@ -3,6 +3,7 @@
   "audience": "internal",
   "title": "Run controls use the current conversation feed in browser checks",
   "changes": [
-    "The run and reaction fixtures load again. They check how live replies sit beside Pause and Stop and open the selected run’s thought process."
+    "The run and reaction fixtures load again. They check how live replies sit beside Pause and Stop and open the selected run’s thought process.",
+    "The runner supplies empty attachment lists for both sample prompts. Opening the run preview directly keeps API calls local and refuses writes."
   ]
 }

@@ -42,6 +42,10 @@ const RUN_AGENT_INPUT = '00000000-0000-4000-8000-0000000000a6'
 const AGENT_PAGE_ID = '00000000-0000-4000-8000-0000000000b3'
 const REVIEWER_ID = '00000000-0000-4000-8000-0000000000b5'
 const RUN_REVIEWER = '00000000-0000-4000-8000-0000000000a8'
+const rootAttachments = new Set([
+  '/api/v1/knowledge/messages/00000000-0000-4000-8000-0000000000c1/attachments',
+  '/api/v1/knowledge/messages/00000000-0000-4000-8000-0000000000c2/attachments',
+])
 
 const artifacts = process.env.NESSIE_RUN_STOP_ARTIFACTS_DIR ?? process.env.NESSIE_FINANCE_ARTIFACTS_DIR
   ?? resolve(REPO_ROOT, 'e2e/screenshots')
@@ -57,7 +61,8 @@ const openCase = async (browser, contextOptions) => {
   await context.route('**/api/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
-    if (path === `/api/v1/agents/runs/${RUN_THREAD}/started-by` && request.method() === 'GET') {
+    if (request.method() === 'GET' && (rootAttachments.has(path)
+      || path === `/api/v1/agents/runs/${RUN_THREAD}/started-by`)) {
       return route.fulfill({ json: { data: [] } })
     }
     const cancel = /^\/api\/v1\/agents\/runs\/([^/]+)\/cancel$/.exec(path)
@@ -100,8 +105,10 @@ const openCase = async (browser, contextOptions) => {
         },
       })
     }
+    await route.abort()
     throw new Error(`Unexpected fixture request ${request.method()} ${path}`)
   })
+  await context.addInitScript(() => { window.__runStopIntercepted = true })
   const page = await context.newPage()
   // The source server compiles a cold route before the page loads; on a busy
   // machine that outlasts Playwright's 30 s default.
