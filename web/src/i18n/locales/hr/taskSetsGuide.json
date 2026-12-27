@@ -144,7 +144,7 @@
   "items": {
     "title": "Ponovite ili preskočite stavku",
     "steps": [
-      "Otvorite stavku u tablici <strong>Stavke</strong>. Prikazuje status, razlog, broj pokušaja, ulaz i sve rezultate.",
+      "Otvorite stavku u tablici <strong>Stavke</strong>. Prikazuje status, razlog, broj pokušaja, ulaz i sve rezultate. Otvorite stavku koja je preduvjet da biste provjerili rezultat, zatim je zatvorite za povratak na istu stranicu tablice.",
       "Ako je neuspjela ili čeka preduvjet, odaberite <strong>Ponovi stavku</strong> ili <strong>Preskoči stavku</strong>. Ponoviti ili preskočiti može se samo sljedeću nedovršenu stavku.",
       "Nakon preskakanja posao je pauziran. Odaberite <strong>Nastavi serijski posao</strong>."
     ],

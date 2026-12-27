@@ -144,7 +144,7 @@
   "items": {
     "title": "Een item opnieuw proberen of overslaan",
     "steps": [
-      "Open het item in de tabel <strong>Items</strong>. Die toont de status, de reden, het aantal pogingen, de invoer en eventuele resultaten.",
+      "Open het item in de tabel <strong>Items</strong>. Die toont de status, de reden, het aantal pogingen, de invoer en eventuele resultaten. Open een vereiste om het resultaat te controleren. Als u deze sluit, keert u terug naar dezelfde pagina van de tabel.",
       "Als het is mislukt of op een voorwaarde wacht, kies je <strong>Item opnieuw proberen</strong> of <strong>Item overslaan</strong>. Alleen het eerstvolgende onafgeronde item kan opnieuw worden geprobeerd of overgeslagen.",
       "Na een overslag is de taak gepauzeerd. Kies <strong>Batchtaak hervatten</strong>."
     ],

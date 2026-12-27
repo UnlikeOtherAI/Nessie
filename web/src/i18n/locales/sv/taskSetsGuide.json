@@ -144,7 +144,7 @@
   "items": {
     "title": "Försök igen eller hoppa över ett objekt",
     "steps": [
-      "Öppna objektet i tabellen <strong>Objekt</strong>. Den visar status, orsak, antal försök, indata och eventuellt resultat.",
+      "Öppna objektet i tabellen <strong>Objekt</strong>. Den visar status, orsak, antal försök, indata och eventuellt resultat. Öppna en förutsättning för att kontrollera resultatet och stäng den för att gå tillbaka till samma sida i tabellen.",
       "Om det misslyckades eller väntar på ett förkrav, välj <strong>Försök igen med post</strong> eller <strong>Hoppa över post</strong>. Endast nästa ofärdiga objekt kan försökas igen eller hoppas över.",
       "Efter ett överhoppat objekt pausas jobbet. Välj <strong>Återuppta batchjobb</strong>."
     ],

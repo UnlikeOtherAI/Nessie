@@ -144,7 +144,7 @@
   "items": {
     "title": "Réessayer ou passer un élément",
     "steps": [
-      "Ouvrez l’élément dans le tableau <strong>Éléments</strong>. Il affiche le statut, la raison, le nombre de tentatives, l’entrée et le résultat éventuel.",
+      "Ouvrez l’élément dans le tableau <strong>Éléments</strong>. Il affiche le statut, la raison, le nombre de tentatives, l’entrée et le résultat éventuel. Ouvrez un prérequis pour vérifier son résultat, puis fermez-le pour revenir à la même page du tableau.",
       "S’il a échoué ou s’il attend un prérequis, choisissez <strong>Réessayer l'élément</strong> ou <strong>Passer l'élément</strong>. Seul l’élément non terminé suivant peut être réessayé ou passé.",
       "Après un saut, le traitement est suspendu. Choisissez <strong>Reprendre le traitement par lots</strong>."
     ],

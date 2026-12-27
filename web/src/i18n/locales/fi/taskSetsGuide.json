@@ -144,7 +144,7 @@
   "items": {
     "title": "Yritä kohdetta uudelleen tai ohita se",
     "steps": [
-      "Avaa kohde taulukossa <strong>Kohteet</strong>. Siinä näkyvät tila, syy, yritysten määrä, syöte ja mahdollinen tulos.",
+      "Avaa kohde taulukossa <strong>Kohteet</strong>. Siinä näkyvät tila, syy, yritysten määrä, syöte ja mahdollinen tulos. Avaa edellytyksenä oleva kohde ja tarkista sen tulos. Kun suljet kohteen, palaat taulukon samalle sivulle.",
       "Jos kohde epäonnistui tai odottaa edeltävää kohdetta, valitse <strong>Yritä kohdetta uudelleen</strong> tai <strong>Ohita kohde</strong>. Vain seuraava keskeneräinen kohde voidaan yrittää uudelleen tai ohittaa.",
       "Ohituksen jälkeen eräajo on keskeytetty. Valitse <strong>Jatka eräajoa</strong>."
     ],

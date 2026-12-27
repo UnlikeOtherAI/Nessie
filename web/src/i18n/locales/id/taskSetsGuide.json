@@ -144,7 +144,7 @@
   "items": {
     "title": "Coba ulang atau lewati item",
     "steps": [
-      "Buka item di tabel <strong>Item</strong>. Tabel menampilkan status, alasan, jumlah percobaan, masukan, dan hasil apa pun.",
+      "Buka item di tabel <strong>Item</strong>. Tabel menampilkan status, alasan, jumlah percobaan, masukan, dan hasil apa pun. Buka prasyarat untuk memeriksa hasilnya, lalu tutup untuk kembali ke halaman tabel yang sama.",
       "Jika item gagal atau menunggu prasyarat, pilih <strong>Coba item lagi</strong> atau <strong>Lewati item</strong>. Hanya item belum selesai berikutnya yang dapat dicoba ulang atau dilewati.",
       "Setelah item dilewati, tugas dijeda. Pilih <strong>Lanjutkan tugas batch</strong>."
     ],

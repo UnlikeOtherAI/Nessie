@@ -38,7 +38,8 @@ let set: TaskSetRecord = {
 let items: TaskSetItemRecord[] = Array.from({ length: set.totalItems }, (_, index) => ({
   id: `10000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`, taskSetId: ids.set,
   sequence: index + 1, prompt: `Research company ${index + 1}`, input: { company: `Company ${index + 1}` },
-  dependencies: [], sourceLocator: `Sheet Companies · row ${index + 2}`,
+  dependencies: index === 25 ? ['10000000-0000-4000-8000-000000000001'] : [],
+  sourceLocator: `Sheet Companies · row ${index + 2}`,
   status: index === 0 && scenario === 'blocked' ? 'failed' : 'pending',
   createdAt: now, statusChangedAt: now, attempts: index === 0 ? 3 : 0,
   reason: index === 0 && scenario === 'blocked' ? 'input_too_large' : null,

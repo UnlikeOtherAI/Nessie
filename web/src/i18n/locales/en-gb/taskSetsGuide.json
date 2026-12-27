@@ -105,7 +105,7 @@
   "items": {
     "title": "Retry or skip an item",
     "steps": [
-      "Open the item in the <strong>Items</strong> table. It shows the status, the reason, the number of attempts, the input and any result.",
+      "Open the item in the <strong>Items</strong> table. It shows the status, the reason, the number of attempts, the input and any result. Open a prerequisite to check its result, then close it to return to the same page of the table.",
       "If it failed or is waiting for a prerequisite, choose <strong>Retry item</strong> or <strong>Skip item</strong>. Only the next unfinished item can be retried or skipped.",
       "After a skip the job is paused. Choose <strong>Resume batch job</strong>."
     ],

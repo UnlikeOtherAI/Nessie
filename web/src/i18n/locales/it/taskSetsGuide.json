@@ -144,7 +144,7 @@
   "items": {
     "title": "Riprova o salta una voce",
     "steps": [
-      "Apri la voce nella tabella <strong>Elementi</strong>. Mostra lo stato, il motivo, il numero di tentativi, l’input e l’eventuale risultato.",
+      "Apri la voce nella tabella <strong>Elementi</strong>. Mostra lo stato, il motivo, il numero di tentativi, l’input e l’eventuale risultato. Apri un prerequisito per verificarne il risultato, poi chiudilo per tornare alla stessa pagina della tabella.",
       "Se è fallita o attende un prerequisito, scegli <strong>Riprova l’elemento</strong> o <strong>Salta l’elemento</strong>. Si può riprovare o saltare solo la prossima voce non completata.",
       "Dopo un salto il processo è in pausa. Scegli <strong>Riprendi processo batch</strong>."
     ],

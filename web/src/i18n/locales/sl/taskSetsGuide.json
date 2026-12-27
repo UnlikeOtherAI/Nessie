@@ -144,7 +144,7 @@
   "items": {
     "title": "Ponovite ali preskočite postavko",
     "steps": [
-      "Odprite postavko v tabeli <strong>Postavke</strong>. Prikaže stanje, razlog, število poskusov, vhod in vsak rezultat.",
+      "Odprite postavko v tabeli <strong>Postavke</strong>. Prikaže stanje, razlog, število poskusov, vhod in vsak rezultat. Odprite pogoj, da preverite njegov rezultat, nato ga zaprite in se vrnite na isto stran tabele.",
       "Če ni uspela ali čaka na predpogoj, izberite <strong>Ponovi postavko</strong> ali <strong>Preskoči postavko</strong>. Ponoviti ali preskočiti je mogoče samo naslednjo nedokončano postavko.",
       "Po preskoku je opravilo začasno ustavljeno. Izberite <strong>Nadaljuj paketno opravilo</strong>."
     ],

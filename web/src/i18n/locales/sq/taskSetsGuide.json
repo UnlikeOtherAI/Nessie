@@ -144,7 +144,7 @@
   "items": {
     "title": "Provo përsëri ose kalo një artikull",
     "steps": [
-      "Hapni artikullin te tabela <strong>Artikujt</strong>. Ai tregon statusin, arsyen, numrin e përpjekjeve, hyrjen dhe çdo rezultat.",
+      "Hapni artikullin te tabela <strong>Artikujt</strong>. Ai tregon statusin, arsyen, numrin e përpjekjeve, hyrjen dhe çdo rezultat. Hapni një parakusht për të kontrolluar rezultatin, pastaj mbylleni për t’u kthyer në të njëjtën faqe të tabelës.",
       "Nëse dështoi ose pret një kusht paraprak, zgjidhni <strong>Provo përsëri artikullin</strong> ose <strong>Kalo artikullin</strong>. Vetëm artikulli i radhës i pa përfunduar mund të provohet përsëri ose të kalohet.",
       "Pas një kapërcimi, puna vihet në pauzë. Zgjidhni <strong>Vazhdo punën në grup</strong>."
     ],

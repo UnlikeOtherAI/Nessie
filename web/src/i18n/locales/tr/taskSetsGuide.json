@@ -144,7 +144,7 @@
   "items": {
     "title": "Bir öğeyi yeniden deneyin veya atlayın",
     "steps": [
-      "<strong>Öğeler</strong> tablosunda öğeyi açın. Durumunu, nedenini, deneme sayısını, girdisini ve varsa sonucunu gösterir.",
+      "<strong>Öğeler</strong> tablosunda öğeyi açın. Durumunu, nedenini, deneme sayısını, girdisini ve varsa sonucunu gösterir. Sonucunu kontrol etmek için bir ön koşulu açın. Kapattığınızda tablonun aynı sayfasına dönersiniz.",
       "Başarısız olduysa veya bir ön koşulu bekliyorsa <strong>Öğeyi yeniden dene</strong> veya <strong>Öğeyi atla</strong> seçeneğini seçin. Yalnızca bir sonraki tamamlanmamış öğe yeniden denenebilir ya da atlanabilir.",
       "Atladıktan sonra iş duraklatılır. <strong>Toplu işi sürdür</strong>’ü seçin."
     ],

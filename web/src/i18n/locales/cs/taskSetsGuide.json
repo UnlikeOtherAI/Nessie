@@ -144,7 +144,7 @@
   "items": {
     "title": "Zkuste položku znovu nebo ji přeskočte",
     "steps": [
-      "Otevřete položku v tabulce <strong>Položky</strong>. Ukáže stav, důvod, počet pokusů, vstup a případný výsledek.",
+      "Otevřete položku v tabulce <strong>Položky</strong>. Ukáže stav, důvod, počet pokusů, vstup a případný výsledek. Otevřete předpoklad a zkontrolujte jeho výsledek. Po zavření se vrátíte na stejnou stránku tabulky.",
       "Pokud selhala nebo čeká na předpoklad, zvolte <strong>Zkuste položku znovu</strong> nebo <strong>Přeskočit položku</strong>. Opakovat nebo přeskočit lze jen další nedokončenou položku.",
       "Po přeskočení je úloha pozastavena. Zvolte <strong>Obnovit dávkovou úlohu</strong>."
     ],

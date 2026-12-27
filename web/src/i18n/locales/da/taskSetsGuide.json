@@ -144,7 +144,7 @@
   "items": {
     "title": "Prøv en post igen eller spring den over",
     "steps": [
-      "Åbn posten i tabellen <strong>Poster</strong>. Den viser status, årsag, antal forsøg, input og eventuelt resultat.",
+      "Åbn posten i tabellen <strong>Poster</strong>. Den viser status, årsag, antal forsøg, input og eventuelt resultat. Åbn en forudsætning for at se resultatet, og luk den for at vende tilbage til samme side i tabellen.",
       "Hvis den fejlede eller venter på en forudsætning, vælg <strong>Prøv post igen</strong> eller <strong>Spring post over</strong>. Kun den næste uafsluttede post kan prøves igen eller springes over.",
       "Efter et spring er jobbet sat på pause. Vælg <strong>Genoptag batchjob</strong>."
     ],
