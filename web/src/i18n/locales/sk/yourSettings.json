@@ -72,7 +72,7 @@
       "title": "Stlmte alebo zrušte stlmenie konverzácie",
       "steps": [
         "Otvorte konverzáciu a prejdite do <strong>Podrobnosti</strong> → <strong>Upozornenia</strong>.",
-        "Zapnite <strong>Stlmiť túto konverzáciu</strong>. Prepínač zobrazuje uloženú voľbu.",
+        "Zapnite <strong>Stlmiť túto konverzáciu</strong>. Prepínač zobrazuje uloženú voľbu. Nemusíte čakať, kým sa zoznam konverzácií aktualizuje.",
         "Ak to chcete zrušiť, vráťte sa do nastavení konverzácie alebo otvorte <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong> → <strong>Stlmené konverzácie</strong> a pri nej stlačte <strong>Zrušiť stlmenie</strong>."
       ]
     },

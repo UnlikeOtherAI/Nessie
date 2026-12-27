@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import org.json.JSONObject
 import works.nessie.ui.*
 
-/** The directory carries the viewer's mute setting and the projected assistant presences. */
+/** The directory carries projected assistant presences. The room detail already has the viewer's mute. */
 @Composable
 internal fun readConversationDirectoryEntry(
     session: PageSession, route: ConversationRoute, actions: PageActions,
@@ -34,6 +34,7 @@ internal fun ConversationAnnouncements(
 @Composable
 internal fun ConversationNotifications(
     session: PageSession, route: ConversationRoute, channel: JSONObject, actions: PageActions,
+    muted: Boolean, onSaved: (Boolean) -> Unit,
 ) {
     val copy = session.copy
     NessieSection(title = copy("Notifications")) {
@@ -46,18 +47,15 @@ internal fun ConversationNotifications(
                 copy("Join this channel to choose its notifications."),
             )
             channel.text("dashboardId").isEmpty() && channel.text("systemChannelType") != "client_channel" -> {
-                val read = readConversationDirectoryEntry(session, route, actions)
-                ConversationReadStatus(session, read, actions)
-                read.value?.let { entry ->
-                    NessieSwitchRow(copy("Mute this conversation"), entry.optBoolean("muted"), { muted ->
-                        if (!read.loading && !read.failed) {
-                            actions.submit("mute", copy("Try again")) {
-                                session.exchange("${route.channelApi}/notifications", "PATCH", JSONObject().put("muted", muted))
-                                actions.refresh()
-                            }
-                        }
-                    }, isBusy = read.loading || actions.busy == "mute")
-                }
+                NessieSwitchRow(copy("Mute this conversation"), muted, { next ->
+                    actions.submit("mute", copy("Try again")) {
+                        val result = session.exchange(
+                            "${route.channelApi}/notifications", "PATCH", JSONObject().put("muted", next),
+                        )
+                        onSaved(result.getJSONObject("data").getBoolean("muted"))
+                        actions.refresh()
+                    }
+                }, isBusy = actions.busy == "mute")
             }
         }
     }

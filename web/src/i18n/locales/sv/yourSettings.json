@@ -72,7 +72,7 @@
       "title": "Tysta eller slå på ljudet för en konversation",
       "steps": [
         "Öppna konversationen och gå till <strong>Detaljer</strong> → <strong>Aviseringar</strong>.",
-        "Slå på <strong>Tysta den här konversationen</strong>. Reglaget visar ditt sparade val.",
+        "Slå på <strong>Tysta den här konversationen</strong>. Reglaget visar ditt sparade val. Du behöver inte vänta på att samtalslistan ska uppdateras.",
         "Om du vill ångra det återvänder du till konversationens inställningar eller öppnar <strong>Dina inställningar</strong> → <strong>Aviseringar</strong> → <strong>Tystade konversationer</strong> och trycker på <strong>Slå på ljud</strong> bredvid den."
       ]
     },

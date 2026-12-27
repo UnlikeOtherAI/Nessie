@@ -72,7 +72,7 @@
       "title": "बातचीत को म्यूट या अनम्यूट करें",
       "steps": [
         "बातचीत खोलें और <strong>Details</strong> → <strong>Notifications</strong> पर जाएँ।",
-        "<strong>Mute this conversation</strong> चालू करें। स्विच पर आपका सेव किया गया विकल्प दिखता है।",
+        "<strong>Mute this conversation</strong> चालू करें। स्विच पर आपका सेव किया गया विकल्प दिखता है। आपको बातचीत की सूची अपडेट होने का इंतज़ार नहीं करना पड़ता।",
         "इसे वापस करने के लिए बातचीत की सेटिंग्स पर लौटें या <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> खोलें और उसके पास <strong>Unmute</strong> दबाएँ।"
       ]
     },

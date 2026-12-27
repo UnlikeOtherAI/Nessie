@@ -6,7 +6,6 @@ import {
   ChannelDirectoryEntrySchema,
   LockedChannelDoorSchema,
   type ChannelDecisionPolicy,
-  type ChannelDirectoryEntry,
   type LockedChannelDoor,
   type SetChannelMuteRequest,
   type SetConversationStartBody,
@@ -18,7 +17,7 @@ import { channelKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
-import { addUserChannelMembership, upsertChannel } from './channel-cache'
+import { addUserChannelMembership, cacheSavedChannelMute, upsertChannel } from './channel-cache'
 import { cacheDirectoryChannel, refreshDirectoryRecord } from '../navigation-directory/refresh'
 
 export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) =>
@@ -206,15 +205,8 @@ export const useSetChannelMute = () =>
   useApiMutation<{ muted: boolean }, SetChannelMuteRequest & { channelId: string }>({
     mutationFn: (api, { channelId, muted }) =>
       api.patch(`/api/v1/messaging/channels/${channelId}/notifications`, { muted }),
-    onSuccess: ({ muted }, { channelId }, { queryClient }) => {
-      const patch = (row: ChannelRecord) => row.id === channelId ? { ...row, muted } : row
-      for (const key of [channelKeys.all, channelKeys.archived]) {
-        queryClient.setQueryData<ChannelRecord[]>(key, (rows) => rows?.map(patch))
-      }
-      type Limited = Extract<ChannelDirectoryEntry, { access: 'limited' }>
-      queryClient.setQueryData<ChannelRecord | Limited | null>(channelKeys.detail(channelId), (row) =>
-        row && !('access' in row) ? patch(row) : row)
-    },
+    onSuccess: ({ muted }, { channelId }, { queryClient }) =>
+      cacheSavedChannelMute(queryClient, channelId, muted),
   })
 
 const patchConversationStart = (

@@ -72,7 +72,7 @@
       "title": "Demp eller opphev demping av en samtale",
       "steps": [
         "Åpne samtalen og gå til <strong>Detaljer</strong> → <strong>Varsler</strong>.",
-        "Slå på <strong>Demp denne samtalen</strong>. Bryteren viser det lagrede valget ditt.",
+        "Slå på <strong>Demp denne samtalen</strong>. Bryteren viser det lagrede valget ditt. Du trenger ikke å vente på at samtalelisten oppdateres.",
         "Hvis du vil oppheve det, går du tilbake til samtalens innstillinger eller åpner <strong>Dine innstillinger</strong> → <strong>Varsler</strong> → <strong>Dempede samtaler</strong> og trykker på <strong>Opphev demping</strong> ved siden av den."
       ]
     },

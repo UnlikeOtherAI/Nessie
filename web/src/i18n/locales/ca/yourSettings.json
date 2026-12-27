@@ -72,7 +72,7 @@
       "title": "Silencia o deixa de silenciar una conversa",
       "steps": [
         "Obre la conversa i ves a <strong>Detalls</strong> → <strong>Notificacions</strong>.",
-        "Activa <strong>Silencia aquesta conversa</strong>. L’interruptor mostra l’opció que has desat.",
+        "Activa <strong>Silencia aquesta conversa</strong>. L’interruptor mostra l’opció que has desat. No cal esperar que s’actualitzi la llista de converses.",
         "Per desfer-ho, torna a la configuració de la conversa o obre <strong>La teva configuració</strong> → <strong>Notificacions</strong> → <strong>Converses silenciades</strong> i prem <strong>Deixa de silenciar</strong> al costat."
       ]
     },

@@ -72,7 +72,7 @@
       "title": "Dezactivați sau dezactivați sunetul unei conversații",
       "steps": [
         "Deschideți conversația și accesați <strong>Detalii</strong> → <strong>Notificări</strong>.",
-        "Activați <strong>Suprimați această conversație</strong>. Comutatorul arată opțiunea salvată.",
+        "Activați <strong>Suprimați această conversație</strong>. Comutatorul arată opțiunea salvată. Nu trebuie să așteptați actualizarea listei de conversații.",
         "Pentru a o anula, reveniți la setările conversației sau deschideți <strong>Setările dvs.</strong> → <strong>Notificări</strong> → <strong>Conversații dezactivate</strong> și apăsați <strong>Unmute</strong> lângă el."
       ]
     },

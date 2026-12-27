@@ -23,6 +23,7 @@ def main():
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatCardCatalogue", "ConversationRules", "ConversationMove",
             "ChatSeeds", "Admin/AdminViewer", "AgentConversationList", "AgentExchangeList",
         ],
+        "channel-info": ["ChatWire", "ChannelInfoSettings"],
         "chat-conversation-logic": ["ChatWire", "ChatIdentityArt", "ChatConversationLogic"],
         "pad-column-sizing": ["Catalogue.generated", "MenuColumnLanes", "PadColumnSizing"],
         "chat-markdown": ["ChatMarkdownParser", "ChatTeamDiagram", "ChatFlowchart"],

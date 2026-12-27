@@ -32,14 +32,19 @@ export const useNotificationSettings = () => {
     setChannelMuteOverrides((current) => ({ ...current, [channelId]: false }))
 
     try {
-      const result = await setChannelMute.mutateAsync({ channelId, muted: false })
-      setChannelMuteOverrides((current) => ({ ...current, [channelId]: result.muted }))
+      await setChannelMute.mutateAsync({ channelId, muted: false })
       setChannelFeedback({ kind: 'success', message: t('notifications.unmutedSuccess', { name }) })
     } catch (error) {
-      setChannelMuteOverrides((current) => ({ ...current, [channelId]: true }))
       setChannelFeedback({
         kind: 'error',
         message: formErrorMessage(error, t('notifications.unmuteFailed', { name })),
+      })
+    } finally {
+      // The cache now owns this row. A later change on another device must reach the open list.
+      setChannelMuteOverrides((current) => {
+        const remaining = { ...current }
+        delete remaining[channelId]
+        return remaining
       })
     }
   }

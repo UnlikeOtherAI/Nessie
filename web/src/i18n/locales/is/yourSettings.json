@@ -72,7 +72,7 @@
       "title": "Þaggaðu eða kveiktu aftur á samtali",
       "steps": [
         "Opnaðu samtalið og farðu í <strong>Details</strong> → <strong>Notifications</strong>.",
-        "Kveiktu á <strong>Mute this conversation</strong>. Rofinn sýnir hvaða valkost þú vistaðir.",
+        "Kveiktu á <strong>Mute this conversation</strong>. Rofinn sýnir hvaða valkost þú vistaðir. Þú þarft ekki að bíða eftir að samtalalistinn uppfærist.",
         "Til að afturkalla þetta skaltu fara aftur í stillingar samtalsins eða opna <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> og ýta á <strong>Unmute</strong> við hlið þess."
       ]
     },
