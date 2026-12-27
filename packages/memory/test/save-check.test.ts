@@ -58,7 +58,8 @@ test('an unsure answer says nothing, and is kept with the memory as the doubt it
 })
 
 test('an exception leaves the kept one in place, like another subject does', async () => {
-  const legal = await checkMemorySave(jev({ m1: { exception: 0.6, separate: 0.35, replaces: 0.05 } }), { held: [SHORTER],
+  const legal = await checkMemorySave(jev({ m1: { exception: 0.6, separate: 0.35, replaces: 0.05 } }), {
+    held: [SHORTER],
     proposed: 'U právních věcí odpovídat podrobně.' })
   assert.deepEqual([legal?.replaces, legal?.separate], [[], ['shorter']])
 })
@@ -77,7 +78,8 @@ test('whether it lasts is asked only of a wish, beside the whole message', async
 test('a wish that is to take a held one\'s place is checked against what the person wrote', async () => {
   const asked: Asked[] = []
   const input = { held: [SHORTER], latestMessage: 'resume mis correos plz', proposed: 'Ya no quiere respuestas cortas.' }
-  const read = jev({ m1: { replaces: 0.97 }, lasting: { lasting: 0.9 }, theirs: { not_theirs: 0.95, theirs: 0.05 } }, asked)
+  const read = jev({ m1: { replaces: 0.97 }, lasting: { lasting: 0.9 },
+    theirs: { not_theirs: 0.95, theirs: 0.05 } }, asked)
   const check = await checkMemorySave(read, { ...input, replacing: true, wish: true })
   assert.deepEqual([check?.notTheirs, check?.verdict.notTheirs], [true, 0.95])
   assert.equal((await checkMemorySave(read, { ...input, wish: true }))?.notTheirs, false)
