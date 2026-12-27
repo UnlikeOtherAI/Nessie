@@ -70,7 +70,7 @@ export const DEV_THREAD_TOOLS = [
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },
     ['sessionId', 'head'], false),
   tool('dev_thread_coordinate', 'Coordinate ticket specialists',
-    'Answer engineering questions on any ticket writer and coordinate assigned specialists.',
+    'Answer ticket writers’ engineering questions and coordinate specialists.',
     'For any ticket session, use status, then question with the open engineering item id as itemId. '
     + 'Use decide with answers keyed by each question id, or escalate if human authority is needed. '
     + 'Never approve, spend, share secrets or expand scope. For coordinated assignments only, assign saved specialists with a short role brief, selected team practices, '
