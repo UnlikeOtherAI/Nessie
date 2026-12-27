@@ -101,7 +101,14 @@ export const reduceIncomingCallEvent = (
   return next
 }
 
+/** A notification can finish loading after its invitation ended on another device. */
+export const liveInvitation = (
+  state: IncomingCallState, call: CallIncomingEvent | null, now: number,
+): CallIncomingEvent | null =>
+  call && Date.parse(call.expiresAt) > now && call.revision > (state.tombstones.get(call.callId) ?? -1)
+    ? call : null
+
 export const liveIncomingCalls = (state: IncomingCallState, now: number): CallIncomingEvent[] =>
   [...state.calls.values()]
-    .filter((call) => Date.parse(call.expiresAt) > now)
+    .filter((call) => liveInvitation(state, call, now))
     .sort((left, right) => Date.parse(left.expiresAt) - Date.parse(right.expiresAt))

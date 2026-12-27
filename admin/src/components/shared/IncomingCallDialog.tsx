@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Dialog } from './Dialog'
 import type { CallIncomingEvent } from '@nessie/schemas'
 
-export type IncomingCallPresentation = 'missed' | 'open' | 'retry' | 'ringing'
+export type IncomingCallPresentation = 'missed' | 'open' | 'retry' | 'retryDecline' | 'ringing'
 
 type IncomingCallDialogProps = {
   call: CallIncomingEvent | null
@@ -48,7 +48,7 @@ export const IncomingCallDialog = ({
   const { t } = useTranslation('channels')
   const { t: commonT } = useTranslation('common')
   const nativeShell = isNativeShell()
-  const title = presentation === 'ringing'
+  const title = presentation === 'ringing' || presentation === 'retryDecline'
     ? t('incomingCall.incoming')
     : presentation === 'open'
       ? t('incomingCall.open')
@@ -57,7 +57,7 @@ export const IncomingCallDialog = ({
         : t('incomingCall.acceptError')
 
   return (
-    <Dialog onClose={onClose} open={call !== null} title={title}>
+    <Dialog dismissDisabled={pending} onClose={onClose} open={call !== null} title={title}>
       {call ? (
         <div className="grid gap-4">
           <div className="grid gap-1">
@@ -72,7 +72,9 @@ export const IncomingCallDialog = ({
           ) : presentation === 'missed' ? (
             <p className="text-sm text-[color:var(--tx2)]">{t('incomingCall.missedDescription')}</p>
           ) : (
-            <p className="text-sm text-[color:var(--danger-text)]">{t('incomingCall.errorDescription')}</p>
+            <p className="text-sm text-[color:var(--danger-text)]" role="alert">
+              {presentation === 'retryDecline' ? t('child.call.actionError') : t('incomingCall.errorDescription')}
+            </p>
           )}
 
           <div className="flex flex-wrap justify-end gap-2">
@@ -81,7 +83,7 @@ export const IncomingCallDialog = ({
                 <button className="admin-button admin-button-secondary" disabled={pending} onClick={onDecline} type="button">
                   {t('incomingCall.decline')}
                 </button>
-                {nativeShell ? (
+                {nativeShell || pending ? (
                   <button className="admin-button admin-button-primary" disabled={pending} onClick={onAccept} type="button">
                     {t('incomingCall.accept')}
                   </button>
@@ -99,8 +101,22 @@ export const IncomingCallDialog = ({
               </>
             ) : (
               <>
-                <button className="admin-button admin-button-secondary" onClick={onClose} type="button">{t('incomingCall.close')}</button>
-                <ExternalJoinControl call={call} label={t('incomingCall.join')} onOpen={onJoin} />
+                <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">
+                  {t('incomingCall.close')}
+                </button>
+                {presentation === 'retryDecline' ? (
+                  <button className="admin-button admin-button-primary" disabled={pending} onClick={onDecline} type="button">
+                    {t('incomingCall.decline')}
+                  </button>
+                ) : (
+                  <>
+                    {presentation === 'retry' ? (
+                      <button className="admin-button admin-button-secondary" disabled={pending}
+                        onClick={onAccept} type="button">{t('incomingCall.accept')}</button>
+                    ) : null}
+                    {!pending ? <ExternalJoinControl call={call} label={t('incomingCall.join')} onOpen={onJoin} /> : null}
+                  </>
+                )}
               </>
             )}
           </div>

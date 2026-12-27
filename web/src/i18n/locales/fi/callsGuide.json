@@ -42,7 +42,7 @@
       "Avaa kokous painamalla <strong>Hyväksy</strong>, tai ilmoita, ettet liity, painamalla <strong>Hylkää</strong>."
     ],
     "after": [
-      "Soittoääni on hiljaa Keskittymis-tilassa ja hiljaisina tunteina. Jos puhelu on jo auki, ikkuna kertoo sen, ja voit silti liittyä linkistä."
+      "Soittoääni on hiljaa Keskittymis-tilassa ja hiljaisina tunteina. Jos puhelu on jo auki, ikkuna kertoo sen, ja voit silti liittyä linkistä. Jos vastaustasi ei tallennettu, paina samaa painiketta uudelleen ennen kutsun vanhenemista."
     ]
   },
   "missed": {

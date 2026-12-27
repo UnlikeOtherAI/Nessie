@@ -42,7 +42,7 @@
       "Tryk på <strong>Accepter</strong> for at åbne mødet, eller på <strong>Afvis</strong> for at sige, at du ikke deltager."
     ],
     "after": [
-      "Ringetonen er stille under fokustilstand og stille timer. Er opkaldet allerede åbent, siger vinduet det, og du kan stadig deltage via linket."
+      "Ringetonen er stille under fokustilstand og stille timer. Er opkaldet allerede åbent, siger vinduet det, og du kan stadig deltage via linket. Hvis dit svar ikke bliver registreret, skal du trykke på samme knap igen, før invitationen udløber."
     ]
   },
   "missed": {
