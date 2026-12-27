@@ -17,6 +17,8 @@ export type TransferFixtureSwitches = {
   run: 'done' | 'skipped' | 'failed'
   /** The team's first import: the database is still being made for the first two starts. */
   firstImport: boolean
+  /** An existing import into Venues, optionally unavailable on the first read. */
+  resume: 'off' | 'done' | 'retry'
   /** `full`: the History drawer's own entries; `off`: the question half's one-line history. */
   history: 'off' | 'full' | 'retry'
 }
@@ -25,7 +27,7 @@ type Json = Record<string, unknown> | unknown[]
 type Answer = { ok: unknown } | { refuse: { status: number; code: string; details?: Json } }
 
 const UPLOAD = '7f000000-0000-4000-8000-000000000001'
-const IMPORT = '7f000000-0000-4000-8000-000000000002'
+export const IMPORT = '7f000000-0000-4000-8000-000000000002'
 export const HIDDEN_TABLE = '7b000000-0000-4000-8000-0000000000ff'
 const ROWS = 4_340
 const at = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
@@ -109,18 +111,20 @@ export const installTransferApi = (
   let started: { into: boolean; name: string; firstRowIsHeadings: boolean } | null = null
   let restoredColumns = 0
   const historyReads: string[] = []
+  const progressReads: string[] = []
   const exports: unknown[] = []
   const startBodies: unknown[] = []
 
   const progress = (): TableImport => {
     reads += 1
-    const done = Math.min(ROWS, reads * 1_500)
+    const resumed = !started && switches.resume !== 'off'
+    const done = resumed ? ROWS : Math.min(ROWS, reads * 1_500)
     const failed = switches.run === 'failed' && done >= 3_000
     const finished = done >= ROWS || failed
     const skipped = switches.run === 'skipped' && finished ? 22 : 0
     return {
       id: IMPORT, state: failed ? 'failed' : finished ? 'done' : 'running',
-      tableId: started?.into ? TABLE_ID.venues : TABLE_ID.created,
+      tableId: resumed || started?.into ? TABLE_ID.venues : TABLE_ID.created,
       source: { kind: 'attachment', id: UPLOAD, name: 'Venues master.csv', format: 'csv', sheet: null,
         firstRowIsHeadings: started?.firstRowIsHeadings ?? true },
       rowsTotal: ROWS, rowsDone: failed ? 3_000 : done, rowsSkipped: skipped, skipped: skippedRows(skipped),
@@ -160,7 +164,13 @@ export const installTransferApi = (
       reads = 0
       return { ok: { ...progress(), state: 'queued', rowsDone: 0 } }
     }
-    if (path === `/api/v1/tables/imports/${IMPORT}` && method === 'GET') return { ok: progress() }
+    if (path === `/api/v1/tables/imports/${IMPORT}` && method === 'GET') {
+      progressReads.push(path + search)
+      if (switches.resume === 'retry' && progressReads.length === 1) {
+        return { refuse: { status: 500, code: 'internal_error' } }
+      }
+      return { ok: progress() }
+    }
     // History names a removed column from Recently deleted.
     const venues = detailOf(TABLE_ID.venues)
     if (path === '/api/v1/tables/bin' && method === 'GET' && switches.history !== 'off' && venues) {
@@ -199,6 +209,7 @@ export const installTransferApi = (
     started: () => startBodies,
     restoredColumns: () => restoredColumns,
     historyReads: () => historyReads,
+    progressReads: () => progressReads,
     /** The export requests sent, oldest first, for a journey to check. */
     exports: () => exports,
   }

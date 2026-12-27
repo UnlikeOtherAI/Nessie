@@ -37,7 +37,7 @@
         "Puedes salir de la página durante la importación. Si pierdes el acceso al equipo, la importación se detiene. Las filas ya importadas permanecen en la tabla."
       ],
       "after": [
-        "Cuando termine la importación, comprueba cuántas filas se importaron u omitieron y elige <strong>Abrir tabla</strong>."
+        "Cuando termine la importación, comprueba cuántas filas se importaron u omitieron y elige <strong>Abrir tabla</strong>. Si no se carga la tabla de destino o el progreso de la importación, vuelve a intentarlo. No se iniciará otra importación."
       ]
     },
     "retryImport": {

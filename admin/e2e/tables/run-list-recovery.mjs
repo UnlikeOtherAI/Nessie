@@ -37,6 +37,46 @@ export async function checkListRecovery(page, fixture) {
   await checkSetupRecovery(page, fixture)
   await checkRowRecovery(page, fixture)
   await checkHistoryRecovery(page, fixture)
+  await checkImportRecovery(page, fixture)
+}
+
+/** A stale upload in the address must never take priority over a running or completed import. */
+async function checkImportRecovery(page, fixture) {
+  const progress = '/api/v1/tables/imports/7f000000-0000-4000-8000-000000000002'
+  const done = page.getByTestId('import-done')
+  const open = done.getByRole('button', { name: 'Open table', exact: true })
+  const retry = page.getByRole('alert').filter({ hasText: "That didn't work. Try again in a moment." })
+    .getByRole('button', { name: 'Retry', exact: true })
+  for (const [query, progressReads, detailsRead] of [
+    ['recover=table', [], 2],
+    ['resume=retry&upload=1', [progress, progress], 1],
+    ['resume=done&upload=1&recover=table&run=skipped', [progress], 2],
+  ]) {
+    await page.goto(`${fixture}?page=import&into=1&${query}`)
+    await retry.waitFor()
+    assert.equal(await page.getByTestId('import-source').count(), 0)
+    if (query.includes('run=skipped')) {
+      await open.waitFor()
+      await done.getByText('22 rows were skipped', { exact: true }).waitFor()
+      assert.equal(await done.getByText(/rows imported/).count(), 0)
+    } else {
+      assert.equal(await done.count(), 0)
+    }
+    const before = await page.locator('main').getAttribute('data-fixture-search')
+    await retry.click()
+    await retry.waitFor({ state: 'hidden' })
+    if (progressReads.length) {
+      const count = query.includes('run=skipped') ? '4,318' : '4,340'
+      await done.getByText(`${count} rows imported into Venues.`, { exact: true }).waitFor()
+      await open.waitFor()
+    } else {
+      await page.getByRole('heading', { name: 'Where is the list?', exact: true }).waitFor()
+    }
+    assert.equal(await page.locator('main').getAttribute('data-fixture-search'), before)
+    assert.deepEqual(await page.evaluate(() => window.tablesFixture.transfer.progressReads()), progressReads)
+    assert.deepEqual(await page.evaluate(() => window.tablesFixture.rowActivity()), { detailsRead, rowQueries: [], mutations: [] })
+    assert.equal(await page.evaluate(() => window.tablesFixture.transfer.starts()), 0)
+  }
 }
 
 async function checkRowRecovery(page, fixture) {

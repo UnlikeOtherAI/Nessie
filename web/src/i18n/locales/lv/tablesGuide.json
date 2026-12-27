@@ -37,7 +37,7 @@
         "Importēšanas laikā varat aiziet no lapas. Ja zaudēsiet piekļuvi komandai, importēšana tiks pārtraukta. Jau importētās rindas paliks tabulā."
       ],
       "after": [
-        "Kad imports pabeigts, pārbaudiet, cik rindu importēts vai izlaists, un pēc tam izvēlieties <strong>Open table</strong>."
+        "Kad imports pabeigts, pārbaudiet, cik rindu importēts vai izlaists, un pēc tam izvēlieties <strong>Atvērt tabulu</strong>. Ja neizdodas ielādēt mērķa tabulu vai importēšanas gaitu, mēģiniet vēlreiz. Tas nesāks jaunu importēšanu."
       ]
     },
     "retryImport": {

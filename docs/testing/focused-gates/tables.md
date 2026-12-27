@@ -75,6 +75,14 @@ At `?page=table&history=retry&open=More&then=History`, retry the initial
 read, show earlier entries and retry that page. The first two entries stay
 visible and the same cursor fetches the three remaining entries once.
 
+At `?page=import&into=1&recover=table`, retry the destination read and
+check that the file chooser appears. Try `?page=import&into=1&resume=retry&upload=1`
+for the progress read and `?page=import&into=1&resume=done&recover=table&upload=1&run=skipped`
+for the final table name. Both must show the original counts and Venues.
+Retry keeps the same address and sends no upload, preview or import request.
+On iOS and Android, open import links with an unavailable destination or
+import ID, restore connectivity, then retry in the sheet and check the same counts.
+
 - It starts the admin's Vite dev server, or reuses one already on the admin
   port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
 - A built preview (`NAV_E2E_ADMIN_MODE=preview`) needs

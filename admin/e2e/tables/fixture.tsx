@@ -15,7 +15,7 @@ import { TableCard } from '../../src/components/features/tables/card/TableCard'
 import { refreshAfterRowWrites } from '../../src/components/features/tables/api'
 import { installTablesApi, type TablesFixtureSwitches } from './mock-api'
 import { ORG, PROJECT, TABLE_ID, TEAM, USER, VIEW_ID } from './mock-data'
-import { HIDDEN_TABLE } from './mock-transfer'
+import { HIDDEN_TABLE, IMPORT } from './mock-transfer'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -75,6 +75,7 @@ import '../../src/providers/notifications.css'
  *   firstImport=1          the team's first import: the database is made first
  *   into=1                 with page=import: the rows go into Venues
  *   upload=1               with page=import: a file is already uploaded (step 2)
+ *   resume=done|retry      with page=import: reopen an existing import, optionally failing its first GET
  *   history=full           History lists one change of each kind, with Restore
  *   history=retry          History has two pages and refuses the first read of each
  *   page=card              the table card in a conversation; card=table|view|project|deleted|hidden
@@ -116,6 +117,7 @@ const switches: TablesFixtureSwitches = {
     file: pick('file', ['ok', 'workbook', 'unsupported', 'unreadable', 'tooMany'] as const, 'ok'),
     run: pick('run', ['done', 'skipped', 'failed'] as const, 'done'),
     firstImport: params.get('firstImport') === '1',
+    resume: pick('resume', ['off', 'done', 'retry'] as const, 'off'),
     history: pick('history', ['off', 'full', 'retry'] as const, 'off'),
   },
 }
@@ -131,6 +133,7 @@ const entry = page === 'table' ? `${base}/${tableId}` : page === 'deleted' ? '/k
   : page === 'import' ? `${base}/import` : page === 'row' ? `${base}/${tableId}/rows/r-1`
     : page === 'card' ? '/card' : base
 const importSearch = new URLSearchParams({
+  ...(switches.transfer.resume !== 'off' ? { import: IMPORT } : {}),
   ...(params.get('into') === '1' ? { into: TABLE_ID.venues } : {}),
   ...(params.get('upload') === '1' ? { upload: '7f000000-0000-4000-8000-000000000001' } : {}),
   ...(params.get('headings') === 'no' ? { headings: 'no' } : {}),

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a table import lookup",
+  "changes": [
+    "If the destination table or import progress fails to load, you can try again without uploading the file or starting a second import."
+  ]
+}

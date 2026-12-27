@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { TABLE_DEFAULT_LIMITS } from '@nessie/schemas'
 import { Skeleton } from '../../../primitives/Skeleton'
-import { tableRefusalMessage, useTable, useTablesList } from '../api'
+import { useTable, useTablesList } from '../api'
+import { TablesReadFailed } from '../TablesReadFailed'
 import { useImportAddress } from './import-address'
 import { importFailureMessage } from './import-failure'
 import { ImportColumnsStep } from './ImportColumnsStep'
@@ -20,16 +21,16 @@ import { useImportPreview } from './useImportPreview'
 export const TableImportFlow = ({ intoTableId }: { intoTableId: string | null }) => {
   const { t } = useTranslation('tablesTransfer')
   const address = useImportAddress()
-  const into = useTable(intoTableId ?? undefined)
-  const list = useTablesList(!intoTableId)
+  // A resumed import names its own destination. Never replay its source or an old ?into=.
+  const into = useTable(address.importId ? undefined : intoTableId ?? undefined)
+  const list = useTablesList(!intoTableId && !address.importId)
   // The row limit the too-many-rows sentence names: the table's, else the team's; the shipped default until read.
   const maxRows = into.data?.limits.maxRows ?? list.data?.limits.maxRows ?? TABLE_DEFAULT_LIMITS.maxRows
-  const preview = useImportPreview(address.importId ? null : address.source)
+  const preview = useImportPreview(address.importId || (intoTableId && !into.isSuccess) ? null : address.source)
 
   if (address.importId) return <ImportProgressStep importId={address.importId} maxRows={maxRows} />
-  if (intoTableId && into.isError) {
-    return <p className="text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(into.error)}</p>
-  }
+  if (intoTableId && into.isError) return <TablesReadFailed query={into} />
+  if (intoTableId && !into.data) return <Skeleton variant="list" />
   const chooseSource = (error: string | null) => (
     <ImportSourceStep error={error} maxRows={maxRows}
       onDocument={(pageId) => address.set({ document: pageId, upload: null, sheet: null })}
@@ -38,7 +39,7 @@ export const TableImportFlow = ({ intoTableId }: { intoTableId: string | null })
   if (!address.source) return chooseSource(null)
   if (preview.error) return chooseSource(importFailureMessage(preview.error, maxRows))
   const proposal = preview.proposal
-  if (!proposal || (intoTableId && !into.data)) {
+  if (!proposal) {
     return (
       <div className="grid gap-3" role="status">
         <p className="text-sm text-[color:var(--tx2)]">{t('import.source.reading')}</p>
