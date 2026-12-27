@@ -85,14 +85,11 @@ export const useStartCall = () =>
     },
   })
 
-export const useEndCall = () =>
+const useFinishCall = (action: 'cancel' | 'end') =>
   useApiMutation<CallRecord, string>({
-    mutationFn: (apiClient, channelId) => apiClient.delete<CallRecord>(`/api/v1/messaging/channels/${channelId}/call`),
-    onSuccess: (data, _channelId, { queryClient }) => refreshChannelCall(queryClient, data),
-  })
-
-export const useCancelCall = () =>
-  useApiMutation<CallRecord, string>({
-    mutationFn: (apiClient, callId) => apiClient.post<CallRecord>(`/api/v1/messaging/calls/${callId}/cancel`, {}),
+    mutationFn: (apiClient, callId) => apiClient.post<CallRecord>(`/api/v1/messaging/calls/${callId}/${action}`, {}),
     onSuccess: (data, _callId, { queryClient }) => refreshChannelCall(queryClient, data),
   })
+
+export const useCancelCall = () => useFinishCall('cancel')
+export const useEndCall = () => useFinishCall('end')

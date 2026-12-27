@@ -38,6 +38,15 @@ declined invitee retains the web meeting link. On iOS and Android check that
 the same sheet shows End only for the caller or an accepted invitee, and
 offers Cancel during ringing only for the caller.
 
+In `?scenario=start-replaced`, start a call and press End call. The fixture
+replaces the meeting and refuses the old request. The first dialog closes
+and the banner and reopened controls both point to the replacement, with
+no error from the first meeting. Inspect the links without following them.
+On iOS and Android, check the same handoff between two simulated calls.
+The database case in `api/test/call-action-response.test.ts` ends A, starts
+and accepts B in the same room, then replays End for A. Expect a 409 and B
+still active.
+
 For start failures, use `/e2e/calls/index.html?scenario=start-google`,
 `?scenario=start-teams` or `?scenario=start-offline`. Press Start a call.
 The first two should offer Connected accounts and Microsoft 365 respectively.

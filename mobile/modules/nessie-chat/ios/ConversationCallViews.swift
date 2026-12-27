@@ -30,6 +30,7 @@ extension Notification.Name {
   @Environment(\.openURL) private var openURL
   @Environment(\.dismiss) private var dismiss
   @ObservedObject var controller: ConversationController
+  let callID: String
   let channel: String
   /// The team's call setting, for somebody who may change it; the provider's name leads there.
   let openSetting: (() -> Void)?
@@ -40,7 +41,7 @@ extension Notification.Name {
   var body: some View {
     NavigationStack {
       List {
-        if let call = controller.extras.call { content(call) }
+        if let call = controller.extras.call, call.id == callID { content(call) }
       }
       .scrollContentBackground(.hidden).background(palette.surface)
       .navigationTitle(L("Call started")).navigationBarTitleDisplayMode(.inline)
@@ -49,7 +50,7 @@ extension Notification.Name {
     .tint(palette.link)
     .presentationDetents([.medium, .large])
     // The call these controls were raised for is over.
-    .onChange(of: controller.extras.call?.id) { _, id in if id == nil { dismiss() } }
+    .onChange(of: controller.extras.call?.id, initial: true) { _, id in if id != callID { dismiss() } }
   }
 
   @ViewBuilder private func content(_ call: ConversationCall) -> some View {
@@ -85,7 +86,7 @@ extension Notification.Name {
         if failed { Text(L("call.actionError")).font(.footnote).foregroundStyle(palette.danger) }
         Button(
           L(working ? (ringing ? "call.cancelling" : "call.ending") : (ringing ? "call.cancel" : "call.end")),
-          role: .destructive, action: finish
+          role: .destructive, action: { finish(call) }
         ).disabled(working)
       }.listRowBackground(palette.controlSurface)
     }
@@ -100,14 +101,13 @@ extension Notification.Name {
     return sentence
   }
 
-  private func finish() {
+  private func finish(_ call: ConversationCall) {
     working = true
     failed = false
     Task {
       defer { working = false }
       do {
-        try await controller.finishCall()
-        dismiss()
+        try await controller.finishCall(call)
       } catch {
         if !(error is CancellationError) { failed = true }
       }

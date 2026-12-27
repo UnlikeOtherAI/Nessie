@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 
-enum ConversationSheet: String, Identifiable {
-  case people, reminders, agent, call
-  var id: String { rawValue }
+enum ConversationSheet: Identifiable, Hashable {
+  case people, reminders, agent, call(String)
+  var id: Self { self }
 }
 
 enum ConversationPrompt: Identifiable {
@@ -52,6 +52,7 @@ final class ConversationController: ObservableObject {
   @Published private(set) var recordResolved = false
   private var recordSerial = 0
   private var loadSerial = 0
+  private var callSerial = 0
   private var initialTitle = ""
   var identity: () -> ChatPageIdentity = { ChatPageIdentity(path: "", directory: nil) }
   var navigate: (String) -> Void = { _ in }
@@ -78,11 +79,7 @@ final class ConversationController: ObservableObject {
   func callChanged(in channel: String?) {
     guard !disposed, api.isActive, current(api, address),
           channel?.isEmpty != false || channel == identity().conversationContext?.channel.id else { return }
-    Task { [weak self] in
-      guard let self, self.current(self.api, self.address),
-            let context = self.identity().conversationContext else { return }
-      self.extras.call = await self.readCall(context)
-    }
+    Task { [weak self] in await self?.refreshCall() }
   }
 
   func bind(_ next: ChatAPI, path: String) {
@@ -99,6 +96,8 @@ final class ConversationController: ObservableObject {
     address = path
     loadSerial += 1
     recordSerial += 1
+    callSerial += 1
+    extras.callStarting = false
     pendingRefresh?.cancel()
     pendingRefresh = nil
     pendingDirectory = false
@@ -166,14 +165,13 @@ final class ConversationController: ObservableObject {
     async let people = readMemberCount(context)
     async let reminders = readReminders(context)
     async let voice = readVoice(context)
-    async let call = readCall(context)
-    let (_, nextPeople, nextReminders, nextVoice, nextCall) = await (record, people, reminders, voice, call)
+    async let call: Void = refreshCall()
+    let (_, nextPeople, nextReminders, nextVoice, _) = await (record, people, reminders, voice, call)
     guard !Task.isCancelled, serial == loadSerial, current(origin, path) else { return }
     var next = extras
     next.memberCount = nextPeople
     next.hasReminders = nextReminders
     next.voiceAvailable = nextVoice
-    next.call = nextCall
     extras = next
   }
 
@@ -236,20 +234,29 @@ final class ConversationController: ObservableObject {
     guard let context = identity().conversationContext, current(api, address) else { return }
     let origin = api
     let path = address
+    callSerial += 1
+    let serial = callSerial
     let call = await readCall(context)
-    guard current(origin, path) else { return }
+    guard !Task.isCancelled, serial == callSerial, current(origin, path) else { return }
     extras.call = call
   }
 
   /// Cancels the ringing call or ends the running one.
-  func finishCall() async throws {
-    guard let context = identity().conversationContext, let call = extras.call else { return }
-    if call.status == "ringing" {
-      try await api.get("/api/v1/messaging/calls/" + call.id + "/cancel", "POST", [:])
-    } else {
-      try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "DELETE")
+  func finishCall(_ call: ConversationCall) async throws {
+    let origin = api
+    let path = address
+    guard current(origin, path), extras.call?.id == call.id, call.canFinish(viewerID: api.userID) else { return }
+    let action = call.status == "ringing" ? "cancel" : "end"
+    do {
+      try await origin.get("/api/v1/messaging/calls/" + call.id + "/" + action, "POST", [:])
+    } catch {
+      if let status = (error as? ChatFailure)?.status, status == 404 || status == 409,
+         current(origin, path), extras.call?.id == call.id { await refreshCall() }
+      throw error
     }
-    extras.call = await readCall(context)
+    guard current(origin, path), extras.call?.id == call.id else { return }
+    extras.call = nil
+    await refreshCall()
   }
 
   func perform(_ command: ConversationCommand) {
@@ -350,24 +357,35 @@ final class ConversationController: ObservableObject {
       try await ChatVoiceProvisioner.startCall(api: api, context: context, agent: context.voiceAgent())
       return
     }
-    if extras.call != nil {
-      sheet = .call
+    if let call = extras.call {
+      sheet = .call(call.id)
       return
     }
     guard (extras.memberCount ?? 0) >= 2, extras.call == nil, !extras.callStarting else { return }
     extras.callStarting = true
-    defer { extras.callStarting = false }
+    let origin = api
+    let path = address
+    defer { if current(origin, path) { extras.callStarting = false } }
     let record: ChatValue
     do {
-      record = try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "POST", [:])
+      record = try await origin.get("/api/v1/messaging/channels/" + context.channel.id + "/call", "POST", [:])
     } catch {
+      guard current(origin, path) else { return }
       let code = (error as? ChatFailure)?.code ?? ""
-      if code == "ACTIVE_CALL_EXISTS" { extras.call = await readCall(context) }
+      if code == "ACTIVE_CALL_EXISTS" { await refreshCall() }
+      guard current(origin, path) else { return }
       prompt = .callRefused(CallStartFailure(code: code, running: extras.call?.url))
       return
     }
-    extras.call = ConversationCall(record)
-    if extras.call != nil { sheet = .call }
+    guard current(origin, path), let started = ConversationCall(record) else { return }
+    if let live = extras.call {
+      guard live.id == started.id else { return }
+      sheet = .call(live.id)
+      return
+    }
+    callSerial += 1
+    extras.call = started
+    sheet = .call(started.id)
   }
 
   /// The channel's record as the server holds it after a change, so the bar shows what is true.

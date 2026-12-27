@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import { useEffect, useRef, useState } from 'react'
 import {
   useActiveCall,
@@ -83,16 +84,16 @@ export const useChannelCall = ({
 
   const onFinishCall = () => {
     if (!activeChannel || !callerDialogCall) return
-    const closeFinishedCall = () => setCallerDialogCallId((open) => open === callerDialogCall.id ? null : open)
-
-    if (callerDialogCall.status === 'ringing') {
-      cancelCall.mutate(callerDialogCall.id, { onSuccess: closeFinishedCall })
-      return
-    }
-
-    if (callerDialogCall.status === 'active') {
-      endCall.mutate(activeChannel.id, { onSuccess: closeFinishedCall })
-    }
+    const { id, status } = callerDialogCall
+    if (status !== 'ringing' && status !== 'active') return
+    const finish = status === 'ringing' ? cancelCall : endCall
+    finish.mutate(id, {
+      onSuccess: () => setCallerDialogCallId((open) => open === id ? null : open),
+      onError: (error) => {
+        if (activeChannelIdRef.current === activeChannel.id && error instanceof ApiClientError
+          && (error.status === 404 || error.status === 409)) void activeCallQuery.refetch()
+      },
+    })
   }
 
   return {

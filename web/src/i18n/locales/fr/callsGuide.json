@@ -29,7 +29,7 @@
     "items": [
       "<strong>Réponses</strong> indique l’état de chaque personne : <strong>En attente de réponse</strong>, <strong>Acceptée</strong>, <strong>Refusée</strong>, <strong>Manqué</strong> ou <strong>Annulé</strong>.",
       "<strong>Annuler l’appel</strong> arrête la sonnerie avant que quelqu’un ait rejoint. <strong>Terminer l’appel</strong> met fin à un appel en cours. Si vous fermez simplement la fenêtre, l’appel continue. Si vous avez lancé ou accepté l’appel, appuyez sur le bouton d’appel en haut de la discussion pour retrouver les commandes.",
-      "Un canal n’a qu’un appel à la fois. Si un appel est déjà en cours, <strong>Appel déjà en cours</strong> propose <strong>Rejoindre l’appel existant</strong>."
+      "Un canal n’a qu’un appel à la fois. Si un appel est déjà en cours, <strong>Appel déjà en cours</strong> propose <strong>Rejoindre l’appel existant</strong>. Si la demande de fin d’appel arrive en retard, elle n’interrompt pas l’appel suivant."
     ]
   },
   "answer": {

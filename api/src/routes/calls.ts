@@ -1,6 +1,7 @@
 import { routeParams } from '../lib/request-input.js'
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   CallLinkError, CallAuthorityError,
@@ -12,7 +13,7 @@ import {
   verifyCallActionToken,
 } from '@nessie/team-admin'
 import { z } from 'zod'
-import { CallRecordSchema, EmptyBodySchema } from '../contracts/team.js'
+import { type CallRecord, CallRecordSchema, EmptyBodySchema } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   acceptCallInvite,
@@ -187,7 +188,30 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
   })
 
-  app.post('/api/v1/messaging/calls/:callId/cancel', async (request, reply) => {
+  const finishCall = async (
+    action: 'cancel' | 'end', current: CallRecord, actorContext: AuthorizedActionContext, reply: FastifyReply,
+  ) => {
+    try {
+      const project = await prepareCallPeople(deps, actorContext, callPersonIds(current))
+      const transition = action === 'cancel' ? cancelCall : endCall
+      const result = await transition(prisma, current.id, actorContext.actor.actorId, {
+        sourceActor: actorContext, userId: actorContext.actor.actorId,
+        organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+      })
+      const call = CallRecordSchema.parse(project(result.call))
+      const state = action === 'cancel' ? 'cancelled' : 'ringing'
+      await publishTransition(call.id, call.invites.filter(invite => invite.state === state).map(invite => invite.userId))
+      return createApiResponse(call)
+    } catch (error) {
+      if (error instanceof CallStateError) {
+        sendStateError(reply, error)
+        return reply
+      }
+      throw error
+    }
+  }
+
+  const finishById = (action: 'cancel' | 'end') => async (request: FastifyRequest, reply: FastifyReply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !parseInput(EmptyBodySchema, request.body ?? {}, reply)) return reply
     const { callId } = routeParams(request.params, 'callId')
@@ -197,24 +221,12 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
       return reply
     }
-    try {
-      const project = await prepareCallPeople(deps, actorContext, callPersonIds(current))
-      const result = await cancelCall(prisma, callId, actorContext.actor.actorId, {
-        sourceActor: actorContext, userId: actorContext.actor.actorId,
-        organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
-      })
-      const call = CallRecordSchema.parse(project(result.call))
-      await publishTransition(call.id, call.invites.filter((invite) => invite.state === 'cancelled').map((invite) => invite.userId))
-      return createApiResponse(call)
-    } catch (error) {
-      if (error instanceof CallStateError) {
-        sendStateError(reply, error)
-        return reply
-      }
-      throw error
-    }
-  })
+    return finishCall(action, current, actorContext, reply)
+  }
+  app.post('/api/v1/messaging/calls/:callId/cancel', finishById('cancel'))
+  app.post('/api/v1/messaging/calls/:callId/end', finishById('end'))
 
+  // Existing installed clients use the original channel-level endpoint.
   app.delete('/api/v1/messaging/channels/:channelId/call', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -230,23 +242,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       sendApiError(reply, 404, 'CALL_NOT_FOUND', 'Call not found')
       return reply
     }
-    try {
-      const project = await prepareCallPeople(deps, actorContext, callPersonIds(liveCall))
-      const result = await endCall(prisma, liveCall.id, actorContext.actor.actorId, {
-        sourceActor: actorContext, userId: actorContext.actor.actorId,
-        organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
-      })
-      const call = CallRecordSchema.parse(project(result.call))
-      const ringingInviteeIds = call.invites.filter((invite) => invite.state === 'ringing').map((invite) => invite.userId)
-      await publishTransition(call.id, ringingInviteeIds)
-      return createApiResponse(call)
-    } catch (error) {
-      if (error instanceof CallStateError) {
-        sendStateError(reply, error)
-        return reply
-      }
-      throw error
-    }
+    return finishCall('end', liveCall, actorContext, reply)
   })
 
   app.get('/api/v1/messaging/channels/:channelId/call', async (request, reply) => {

@@ -29,7 +29,7 @@
     "items": [
       "<strong>Vastaukset</strong> näyttää jokaisen henkilön tilan: <strong>Odotetaan vastausta</strong>, <strong>Hyväksytty</strong>, <strong>Hylätty</strong>, <strong>Vastaamatta</strong> tai <strong>Peruttu</strong>.",
       "<strong>Peru puhelu</strong> lopettaa soimisen ennen kuin kukaan on liittynyt. <strong>Lopeta puhelu</strong> lopettaa käynnissä olevan puhelun. Pelkkä ikkunan sulkeminen ei lopeta puhelua. Jos aloitit puhelun tai vastasit siihen, saat hallintapainikkeet uudelleen esiin painamalla keskustelun yläreunan puhelupainiketta.",
-      "Kanavalla on kerrallaan yksi puhelu. Jos sellainen on jo käynnissä, <strong>Puhelu on jo käynnissä</strong> tarjoaa <strong>Liity olemassa olevaan puheluun</strong>."
+      "Kanavalla on kerrallaan yksi puhelu. Jos sellainen on jo käynnissä, <strong>Puhelu on jo käynnissä</strong> tarjoaa <strong>Liity olemassa olevaan puheluun</strong>. Jos puhelun lopetuspyyntö saapuu myöhässä, se ei katkaise seuraavaa puhelua."
     ]
   },
   "answer": {
