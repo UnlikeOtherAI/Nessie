@@ -202,7 +202,10 @@ internal fun TicketLabelField(store: TicketStore) {
         NessieListRow(
             session.ticket("taskLabels.title"), subtitle = session.ticket("taskLabels.add").takeIf { worn.isEmpty() },
             leading = NessieRowLeading.Icon(NessieIconName.Bookmark), accessory = NessieRowAccessory.Chevron,
-            onClick = if (editable) ({ chosen = worn.map { it.id }.toSet(); choosing = true }) else null,
+            onClick = if (editable && store.labelsReady) ({
+                chosen = worn.map { it.id }.toSet()
+                choosing = true
+            }) else null,
         )
         store.manageBoard("labels")?.let { ManageRow(session.ticket("taskLabels.manage"), it) }
         if ("labels" in store.failures) {
@@ -222,7 +225,7 @@ internal fun TicketLabelField(store: TicketStore) {
     if (choosing) {
         NessieSheet(
             session.ticket("taskLabels.title"), true, { choosing = false }, size = NessieSheetSize.Large,
-            confirm = NessieSheetAction(session.ticket("taskDescription.done"), enabled = !store.writing) {
+            confirm = NessieSheetAction(session.ticket("taskDescription.done"), enabled = editable) {
                 choosing = false
                 save(chosen.toList())
             },
@@ -230,7 +233,9 @@ internal fun TicketLabelField(store: TicketStore) {
             val toggle: (String) -> Unit = { id -> chosen = if (id in chosen) chosen - id else chosen + id }
             TicketOptionResults(
                 session, store.actions, store.labels, chosen, toggle, session.proj("labelSettings.empty"),
-                create = if (store.editable) ({ name -> store.createLabel(name) }) else null,
+                create = if (store.editable && store.labelsReady) ({ name ->
+                    store.createLabel(name)?.let { id -> chosen = chosen + id }
+                }) else null,
                 mark = { TicketColourDot(it.text("color")) },
             )
         }

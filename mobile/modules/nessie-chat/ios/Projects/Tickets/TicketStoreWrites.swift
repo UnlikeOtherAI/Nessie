@@ -171,14 +171,13 @@ extension TicketStore {
 
   /// A new label on the ticket's board, in the palette's first colour; its id once it exists.
   func createLabel(_ name: String) async -> String? {
-    var created: String?
+    var created: ChatValue?
     let saved = await write(ticketsText("taskLabels.createError")) {
       created = try await api.get(
-        projectPath + "/boards/" + ClientsLink.segment(boardID) + "/labels", "POST", ["name": name]).id
+        projectPath + "/boards/" + ClientsLink.segment(boardID) + "/labels", "POST", ["name": name])
     }
     guard saved, let created else { return nil }
-    await readBoardVocabulary()
-    return created
+    return acceptLabel(created)
   }
 
   /// A custom field's day, as a control reports it.

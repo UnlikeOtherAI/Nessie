@@ -32,7 +32,7 @@ struct TicketLabelField: View {
         chosen = Set(worn.map(\.id))
         choosing = true
       }
-      .disabled(!store.editable || store.writing)
+      .disabled(!store.editable || store.writing || !store.labelsReady)
       if let manage = store.manageBoard("labels") {
         NessieListRow(ticketsText("taskLabels.manage"), leading: .icon(.settings), accessory: .chevron) {
           manage()
@@ -53,14 +53,14 @@ struct TicketLabelField: View {
     }
     .nessieSheet(
       ticketsText("taskLabels.title"), isPresented: $choosing, size: .large,
-      confirm: NessieSheetAction(ticketsText("taskDescription.done"), disabled: store.writing) {
+      confirm: NessieSheetAction(ticketsText("taskDescription.done"), disabled: store.writing || !store.editable) {
         choosing = false
         Task { await store.setLabels(Array(chosen)) }
       }
     ) {
       TicketOptionSheet(
         options: store.labels, chosen: $chosen, emptyTitle: projectsText("labelSettings.empty"),
-        create: store.editable ? makeLabel : nil, refusal: store.refusal
+        create: store.editable && store.labelsReady ? makeLabel : nil, refusal: store.refusal
       ) { label in
         TicketColourDot(hex: label["color"].text)
       }
@@ -107,18 +107,19 @@ struct TicketOptionSheet<Mark: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      if options.isEmpty && !searching {
+      if options.isEmpty && create == nil && !searching {
         NessieEmptyState(emptyTitle, icon: .bookmark)
       } else {
-        NessieSearchField(text: $query, placeholder: ticketsText("board.assigneeFilter.searchPlaceholder"))
+        NessieSearchField(text: $query, placeholder: create == nil ? nil : ticketsText("taskLabels.add"))
           .nessiePageMargin()
         if let refusal { NessieNotice(refusal, tone: .danger).nessiePageMargin() }
         NessieSection {
           if offersCreate, let create {
-            NessieListRow(ticketsText("taskLabels.create", ["name": needle]), leading: .icon(.plus, tone: .accent)) {
+            let name = needle
+            NessieListRow(ticketsText("taskLabels.create", ["name": name]), leading: .icon(.plus, tone: .accent)) {
               making = true
               Task {
-                if let id = await create(needle) { chosen.insert(id) }
+                if let id = await create(name) { chosen.insert(id) }
                 making = false
               }
             }

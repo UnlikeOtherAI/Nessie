@@ -193,6 +193,15 @@ internal fun TicketSearchRows(
     }
 }
 
+/** An empty label list still needs a search field so the first label can be made. */
+internal class TicketOptionSearch(query: String, names: List<String>, canCreate: Boolean) {
+    val needle = query.trim()
+    val showSearch = canCreate || names.isNotEmpty() || needle.isNotEmpty()
+    val offerCreate = canCreate && needle.isNotEmpty() && names.none { it.equals(needle, ignoreCase = true) }
+
+    fun matches(name: String): Boolean = name.contains(needle, ignoreCase = true)
+}
+
 /**
  * A search over a board's vocabulary with several choices. `create` makes a new option with a typed
  * name nobody wears yet; `mark` draws what an option stands out by.
@@ -201,40 +210,32 @@ internal fun TicketSearchRows(
 internal fun TicketOptionResults(
     session: PageSession, actions: PageActions, options: List<JSONObject>, chosen: Set<String>,
     toggle: (String) -> Unit, emptyTitle: String,
-    create: (suspend (String) -> String?)? = null,
+    create: (suspend (String) -> Unit)? = null,
     mark: @Composable (JSONObject) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
-    var made by remember { mutableStateOf<String?>(null) }
-    val needle = query.trim()
-    val searching = needle.isNotEmpty()
-    val offersCreate = searching && create != null && actions.busy == null &&
-        options.none { it.directoryName.equals(needle, ignoreCase = true) }
-    if (options.isEmpty() && !searching) {
+    val search = TicketOptionSearch(query, options.map { it.directoryName }, create != null)
+    if (!search.showSearch) {
         NessieEmptyState(emptyTitle, icon = NessieIconName.Bookmark)
         return
     }
     NessiePageMargin {
-        NessieSearchField(query, { query = it }, placeholder = session.ticket("board.assigneeFilter.searchPlaceholder"))
+        NessieSearchField(query, { query = it }, placeholder = create?.let { session.ticket("taskLabels.add") })
     }
     actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
     NessieSection {
-        if (offersCreate) {
+        if (search.offerCreate && create != null && actions.busy == null) {
             NessieListRow(
-                session.ticket("taskLabels.create", "name" to needle),
+                session.ticket("taskLabels.create", "name" to search.needle),
                 leading = NessieRowLeading.Icon(NessieIconName.Plus, NessieTone.Accent),
             ) {
                 actions.submit("ticket-label", session.ticket("taskLabels.createError")) {
-                    create?.invoke(needle)?.let { id ->
-                        made = id
-                        toggle(id)
-                    }
+                    create(search.needle)
                 }
             }
         }
-        val wanted = made
-        options.filter { !searching || it.directoryName.contains(needle, ignoreCase = true) }.forEach { option ->
-            TicketMarkRow(option.directoryName, option.id in chosen || option.id == wanted, { toggle(option.id) }) {
+        options.filter { search.matches(it.directoryName) }.forEach { option ->
+            TicketMarkRow(option.directoryName, option.id in chosen, { toggle(option.id) }) {
                 mark(option)
             }
         }

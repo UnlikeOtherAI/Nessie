@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etiquetes",
     "text": [
-      "Les etiquetes són marques per ordenar els tiquets: una botiga, un client, un equip. Pertanyen al tauler. Afegeix-les des d'un tiquet, o a <strong>Configuració del tauler…</strong> → <strong>Etiquetes</strong> amb <strong>Etiqueta nova</strong>, on cadascuna es pot reanomenar, canviar de color o suprimir. En un tiquet al web, escriu una part del nom per cercar entre les etiquetes del tauler abans de crear-ne una de nova. Si una etiqueta de l’esborrany ja no està disponible, treu-la abans de crear el tiquet."
+      "Les etiquetes són marques per ordenar els tiquets: una botiga, un client, un equip. Pertanyen al tauler. Afegeix-les des d'un tiquet, o a <strong>Configuració del tauler…</strong> → <strong>Etiquetes</strong> amb <strong>Etiqueta nova</strong>, on cadascuna es pot reanomenar, canviar de color o suprimir. En un tiquet al web, escriu una part del nom per cercar entre les etiquetes del tauler abans de crear-ne una de nova. Si una etiqueta de l’esborrany ja no està disponible, treu-la abans de crear el tiquet. Al mòbil, obriu les etiquetes del tiquet i escriviu el nom de la primera etiqueta."
     ]
   },
   "fields": {
