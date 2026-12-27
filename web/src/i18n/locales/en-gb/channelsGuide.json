@@ -91,7 +91,7 @@
     "steps": [
       "Press <strong>Reply in thread</strong> on a message. The <strong>Thread</strong> panel opens.",
       "Write your reply. To show it in the channel as well, tick <strong>Also send to</strong> followed by the channel name. Your choice stays with the draft and clears when the reply is sent.",
-      "Send the reply. A bar under the first message shows how many replies there are and when the last one arrived."
+      "Send the reply. A bar under the first message shows how many replies there are and when the last one arrived. If delivery is unconfirmed, retry to send the reply to the same people."
     ],
     "items": [
       "You follow a thread once you have written its first message, replied or been mentioned in it.",

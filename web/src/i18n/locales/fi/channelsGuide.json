@@ -91,7 +91,7 @@
     "steps": [
       "Paina viestissä <strong>Vastaa ketjuun</strong>. Ikkuna <strong>Ketju</strong> avautuu.",
       "Kirjoita vastauksesi. Jos haluat näyttää sen myös kanavassa, valitse ruutu <strong>Lähetä myös</strong> ja kanavan nimi. Valinta tallentuu luonnokseen ja poistuu, kun vastaus on lähetetty.",
-      "Lähetä vastaus. Ensimmäisen viestin alla oleva palkki näyttää, montako vastausta on ja milloin viimeisin tuli."
+      "Lähetä vastaus. Ensimmäisen viestin alla oleva palkki näyttää, montako vastausta on ja milloin viimeisin tuli. Jos toimitusta ei ole vahvistettu, yritä lähettää vastaus uudelleen samoille vastaanottajille."
     ],
     "items": [
       "Seuraat ketjua, kun kirjoitat sen ensimmäisen viestin, vastaat siihen tai sinut mainitaan siinä.",

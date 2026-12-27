@@ -91,7 +91,7 @@
     "steps": [
       "Uz ziņojuma nospiediet <strong>Atbildēt pavedienā</strong>. Atveras panelis <strong>Pavediens</strong>.",
       "Uzrakstiet atbildi. Lai to rādītu arī kanālā, atzīmējiet <strong>Nosūtīt arī uz</strong> un aiz tā kanāla nosaukumu. Izvēle tiek saglabāta kopā ar melnrakstu un noņemta pēc atbildes nosūtīšanas.",
-      "Nosūtiet atbildi. Josla zem pirmā ziņojuma rāda, cik atbilžu ir un kad atnāca pēdējā."
+      "Nosūtiet atbildi. Josla zem pirmā ziņojuma rāda, cik atbilžu ir un kad atnāca pēdējā. Ja piegāde nav apstiprināta, mēģiniet vēlreiz nosūtīt atbildi tiem pašiem cilvēkiem."
     ],
     "items": [
       "Pavedienu jūs sekojat pēc tam, kad esat uzrakstījis tā pirmo ziņojumu, atbildējis tajā vai jūs tajā pieminēts.",

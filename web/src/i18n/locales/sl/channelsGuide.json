@@ -91,7 +91,7 @@
     "steps": [
       "Pri sporočilu pritisnite <strong>Odgovori v niti</strong>. Odpre se podokno <strong>Nit</strong>.",
       "Napišite odgovor. Če ga želite prikazati tudi v kanalu, obkljukajte <strong>Pošlji tudi v</strong> in ime kanala. Izbira se shrani z osnutkom in prekliče, ko je odgovor poslan.",
-      "Pošljite odgovor. Vrstica pod prvim sporočilom pokaže, koliko je odgovorov in kdaj je prispel zadnji."
+      "Pošljite odgovor. Vrstica pod prvim sporočilom pokaže, koliko je odgovorov in kdaj je prispel zadnji. Če dostava ni potrjena, poskusite odgovor znova poslati istim osebam."
     ],
     "items": [
       "Nit spremljate, ko napišete njeno prvo sporočilo, odgovorite v njej ali vas omenijo v njej.",

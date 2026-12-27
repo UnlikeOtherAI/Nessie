@@ -25,7 +25,11 @@ chat, reply panels, new-message delivery and agent-conversation opening. A
 history read already in flight is cancelled before that handoff so its older
 snapshot cannot erase the accepted message. The normal entitled history read
 still refreshes the feed. Pending bubbles are never retired by matching text:
-two identical sends are separate attempts.
+two identical sends are separate attempts. A restored attempt clears only on
+a readable message by the same author with the same client key, thread and
+reply root, or on successful delivery. Text, timestamps and file counts do
+not prove delivery. The reply-broadcast fixture’s `?scenario=similar` case
+checks that an unkeyed lookalike leaves Retry and the original audience intact.
 
 ## Browser handoff gate
 

@@ -5,9 +5,7 @@ import { isSendAttemptConfirmedInMessages } from './composer-send-reconciliation
 
 interface UseComposerSendReconciliationParams {
   activeThreadId: string | undefined
-  attachmentCount: number
   currentUserId: string | undefined
-  draftText: string
   isDeliveringCurrentAttempt: boolean
   isSendPending: boolean
   loadedMessages: readonly ThreadMessageRecord[] | undefined
@@ -22,9 +20,7 @@ interface UseComposerSendReconciliationParams {
  */
 export const useComposerSendReconciliation = ({
   activeThreadId,
-  attachmentCount,
   currentUserId,
-  draftText,
   isDeliveringCurrentAttempt,
   isSendPending,
   loadedMessages,
@@ -39,9 +35,7 @@ export const useComposerSendReconciliation = ({
     && loadedMessages?.length
     && isSendAttemptConfirmedInMessages({
       attempt: unresolvedAttempt,
-      attachmentCount,
       currentUserId,
-      draftText,
       messages: loadedMessages,
       threadId: activeThreadId,
     }),

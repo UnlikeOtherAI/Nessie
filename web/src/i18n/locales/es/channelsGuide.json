@@ -91,7 +91,7 @@
     "steps": [
       "Pulsa <strong>Responder en el hilo</strong> en un mensaje. Se abre el panel <strong>Hilo</strong>.",
       "Escribe tu respuesta. Para mostrarla también en el canal, marca <strong>También enviar a</strong> seguido del nombre del canal. Tu elección se guarda con el borrador y se desmarca al enviar la respuesta.",
-      "Envía la respuesta. Una barra debajo del primer mensaje muestra cuántas respuestas hay y cuándo llegó la última."
+      "Envía la respuesta. Una barra debajo del primer mensaje muestra cuántas respuestas hay y cuándo llegó la última. Si no se confirma la entrega, vuelve a intentarlo para enviar la respuesta a las mismas personas."
     ],
     "items": [
       "Sigues un hilo en cuanto escribes su primer mensaje, respondes en él o te mencionan en él.",

@@ -41,6 +41,9 @@ const root: ThreadMessageRecord = {
 const reply = { ...root, id: id(8), rootMessageId: root.id,
   content: 'I will check both the inbox and the channel thread.', createdAt: '2026-10-23T09:01:00Z' }
 const delivered: ThreadMessageRecord[] = [reply]
+if (scenario === 'similar') delivered.push({
+  ...reply, id: id(41), content: 'Ready to review the shared controls.', createdAt: new Date().toISOString(),
+})
 if (earlier) for (const n of [2, 3, 4]) {
   delivered.push({ ...reply, id: id(40 + n), createdAt: `2026-10-23T09:0${n}:00Z`, content: `Review update ${n}` })
 }

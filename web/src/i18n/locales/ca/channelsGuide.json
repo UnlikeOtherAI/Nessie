@@ -91,7 +91,7 @@
     "steps": [
       "Prem <strong>Respon al fil</strong> en un missatge. S’obre el panell <strong>Fil</strong>.",
       "Escriu la teva resposta. Per mostrar-la també al canal, marca <strong>Envia també a</strong> seguit del nom del canal. L’opció es desa amb l’esborrany de la resposta i es desmarca després d’enviar-la.",
-      "Envia la resposta. Una barra sota el primer missatge mostra quantes respostes hi ha i quan va arribar l’última."
+      "Envia la resposta. Una barra sota el primer missatge mostra quantes respostes hi ha i quan va arribar l’última. Si el lliurament no es confirma, torna-ho a provar per enviar la resposta als mateixos destinataris."
     ],
     "items": [
       "Segueixes un fil un cop hi has escrit el primer missatge, hi has respost o t’hi han mencionat.",

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep Retry for unconfirmed replies",
+  "changes": [
+    "On the web, a similar message in the conversation no longer clears your draft or its retry option. Retrying a reply keeps the original audience."
+  ]
+}

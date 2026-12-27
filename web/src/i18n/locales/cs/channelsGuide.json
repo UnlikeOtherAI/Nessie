@@ -91,7 +91,7 @@
     "steps": [
       "Na zprávu stiskněte <strong>Odpovědět ve vlákně</strong>. Otevře se panel <strong>Vlákno</strong>.",
       "Napište odpověď. Chcete-li ji zobrazit i v kanálu, zaškrtněte <strong>Také odeslat do</strong> a název kanálu. Volba se uloží s rozepsanou odpovědí a po odeslání se zruší.",
-      "Odešlete odpověď. Lišta pod první zprávou ukazuje, kolik je odpovědí a kdy přišla poslední."
+      "Odešlete odpověď. Lišta pod první zprávou ukazuje, kolik je odpovědí a kdy přišla poslední. Pokud doručení není potvrzeno, zkuste odpověď odeslat znovu stejným příjemcům."
     ],
     "items": [
       "Vlákno začnete sledovat, jakmile napíšete jeho první zprávu, odpovíte v něm nebo vás v něm někdo zmíní.",
