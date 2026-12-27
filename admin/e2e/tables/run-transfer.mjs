@@ -58,6 +58,25 @@ const transfer = (page) => page.evaluate(() => {
   return { starts: fixture.started(), exports: fixture.exports(), restoredColumns: fixture.restoredColumns() }
 })
 
+/** Editing the header row starts another preview, which would replace the pending import. */
+const startReviewedImport = async (page, rows, checked) => {
+  const headings = page.getByRole('switch', { name: 'The first row is the headings', exact: true })
+  const submit = page.getByRole('button', { name: `Import ${rows} rows`, exact: true })
+  const preview = await page.evaluate(() => window.tablesFixture.transfer.previews())
+  assert.equal(await headings.isEnabled(), true)
+  await page.evaluate(() => window.tablesFixture.holdWrites())
+  try {
+    await submit.click()
+    await page.locator('button[aria-busy="true"]').filter({ hasText: `Import ${rows} rows` }).waitFor()
+    assert.equal(await submit.isDisabled(), true)
+    assert.equal(await headings.isDisabled(), true)
+    assert.equal(await headings.getAttribute('aria-checked'), String(checked))
+    assert.deepEqual(await page.evaluate(() => window.tablesFixture.transfer.previews()), preview)
+  } finally {
+    await page.evaluate(() => window.tablesFixture.releaseWrites())
+  }
+}
+
 /** From an upload to Open table, with the team's first import, a rename, a type change and skipped rows. */
 const importJourney = async (page, output, width) => {
   await page.goto(`${fixture}?page=import&run=skipped&firstImport=1`)
@@ -67,7 +86,13 @@ const importJourney = async (page, output, width) => {
   await look(page, 'Check the columns')
   await page.getByRole('button', { name: 'Include none' }).click()
   await look(page, '0 of 6 columns')
+  const required = page.getByRole('alert').filter({ hasText: /^Choose at least one column to import\.$/ })
+  await page.getByRole('button', { name: 'Import 4,340 rows', exact: true }).click()
+  await required.waitFor()
+  assert.deepEqual((await transfer(page)).starts, [])
   await page.getByRole('button', { name: 'Include all' }).click()
+  await look(page, '6 of 6 columns')
+  await required.waitFor({ state: 'hidden' })
   await page.getByPlaceholder('Find a column').fill('sea')
   assert.equal(await page.getByTestId('import-column').count(), 1)
   await page.getByPlaceholder('Find a column').fill('')
@@ -78,8 +103,9 @@ const importJourney = async (page, output, width) => {
   if (width === 390) {
     await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'import-cards-390.png') })
   }
-  await page.getByRole('button', { name: 'Import 4,340 rows' }).click()
+  await startReviewedImport(page, '4,340', true)
   await look(page, 'Getting Tables ready for your team…')
+  assert.equal(await page.getByRole('switch', { name: 'The first row is the headings' }).isDisabled(), true)
   await look(page, 'Importing…')
   await look(page, 'You can leave this page; the import carries on.')
   await look(page, 'of 4,340 rows')
@@ -123,9 +149,11 @@ const headinglessJourney = async (page) => {
   await look(page, 'Import 4,341 rows')
   assert.equal(await page.getByLabel('Name for Column 1').inputValue(), 'Column 1')
   await page.getByLabel('Name for Column 2').fill('Town')
-  await page.getByRole('button', { name: 'Import 4,341 rows' }).click()
+  await startReviewedImport(page, '4,341', false)
   await look(page, 'rows imported')
-  const start = (await transfer(page)).starts.at(-1)
+  const { starts } = await transfer(page)
+  assert.equal(starts.length, 1)
+  const start = starts.at(-1)
   assert.equal(start.source.firstRowIsHeadings, false)
   assert.deepEqual(start.mapping.slice(0, 2).map((entry) => [entry.source, entry.heading, entry.column.name]),
     [[0, '', 'Column 1'], [1, '', 'Town']])
@@ -149,9 +177,10 @@ const importChoices = async (page) => {
   await page.getByLabel('Where Email goes').selectOption({ label: 'Email' })
   await page.getByLabel('Where Notes goes').selectOption({ label: 'New column' })
   await look(page, '3 columns have no match in Venues.')
-  await page.getByRole('button', { name: 'Import 4,340 rows' }).click()
+  await startReviewedImport(page, '4,340', true)
   await look(page, 'rows imported')
   const { starts } = await transfer(page)
+  assert.equal(starts.length, 1)
   assert.equal(starts.at(-1).intoTable, VENUES)
   assert.deepEqual(starts.at(-1).mapping.map((entry) => entry.into ?? entry.column.name), ['town', 'email', 'Notes'])
   await page.goto(`${fixture}?page=import&upload=1&run=failed`)

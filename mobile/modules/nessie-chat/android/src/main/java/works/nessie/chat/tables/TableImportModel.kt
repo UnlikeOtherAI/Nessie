@@ -217,6 +217,7 @@ internal class TableImportModel(private val session: PageSession) {
     }
 
     suspend fun setFirstRowIsHeadings(first: Boolean) {
+        if (busy || stage !is TableImportStage.Review || first == headings) return
         headings = first
         preview()
     }
@@ -293,6 +294,7 @@ internal class TableImportModel(private val session: PageSession) {
         if (into == null) tableImportNewMapping(drafts) else tableImportIntoMapping(drafts, targets)
 
     suspend fun begin() {
+        if (busy || stage !is TableImportStage.Review) return
         tried = true
         val mapping = mapping()
         val body = JSONObject().put("source", source()).put("mapping", mapping)
@@ -307,7 +309,7 @@ internal class TableImportModel(private val session: PageSession) {
             body.put("name", trimmed)
             body.put("projectId", (audience as? TableAudience.Project)?.id ?: JSONObject.NULL)
         }
-        if (mapping.length() == 0 || busy) return
+        if (mapping.length() == 0) return
         busy = true
         problem = null
         try {

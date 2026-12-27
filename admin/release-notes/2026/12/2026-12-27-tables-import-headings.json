@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep the heading row setting when starting an import",
+  "changes": [
+    "You can change how Tables reads the first row until you start the import. The setting stays locked while Tables accepts the file.",
+    "On Android, changing the heading row now brings you back to the column review after a slow preview."
+  ]
+}

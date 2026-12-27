@@ -54,6 +54,7 @@ struct TableImportReview: View {
       isOn: Binding(
         get: { proposal.firstRowIsHeadings },
         set: { first in Task { await model.setHeadings(client, first) } }))
+      .disabled(model.busy)
   }
 
   /// Include all or none, Find a column, and how many columns will be imported.

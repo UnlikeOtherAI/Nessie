@@ -251,7 +251,8 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     const url = new URL(raw, window.location.origin)
     if (!url.pathname.startsWith('/api/')) return original(input, init)
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : undefined
-    if (writeGate && url.pathname.endsWith('/rows') && init?.method === 'POST') await writeGate
+    if (writeGate && init?.method === 'POST' &&
+      (url.pathname.endsWith('/rows') || url.pathname === '/api/v1/tables/imports')) await writeGate
     if (switches.latency > 0) await new Promise((resolve) => window.setTimeout(resolve, switches.latency))
     return answer(init?.method ?? 'GET', url.pathname, body, url.search)
   }) as typeof window.fetch

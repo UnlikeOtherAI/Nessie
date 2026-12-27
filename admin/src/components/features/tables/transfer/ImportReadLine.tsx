@@ -27,11 +27,16 @@ export const ImportReadLine = ({ proposal }: { proposal: TableImportProposal }) 
  * "The first row is the headings", on by default. Turning it off reads the
  * file again with its first row as data, and the columns named by place.
  */
-export const ImportHeadingsSwitch = ({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) => {
+export const ImportHeadingsSwitch = ({ checked, disabled, onChange }: {
+  checked: boolean
+  disabled: boolean
+  onChange: (on: boolean) => void
+}) => {
   const { t } = useTranslation('tablesTransfer')
   return (
     <div data-testid="import-headings">
-      <InlineSwitch checked={checked} label={t('import.columns.firstRowIsHeadings')} onChange={onChange} />
+      <InlineSwitch checked={checked} disabled={disabled} label={t('import.columns.firstRowIsHeadings')}
+        onChange={onChange} />
     </div>
   )
 }

@@ -204,6 +204,7 @@ final class TableImportModel: ObservableObject {
   }
 
   func setHeadings(_ client: TablesClient, _ first: Bool) async {
+    guard case .review = stage, !busy, headings != first else { return }
     headings = first
     await preview(client)
   }
@@ -262,6 +263,7 @@ final class TableImportModel: ObservableObject {
   }
 
   func begin(_ client: TablesClient) async {
+    guard case .review = stage, !busy else { return }
     tried = true
     var body: [String: Any] = ["source": source, "mapping": mapping]
     if let into {
@@ -272,7 +274,7 @@ final class TableImportModel: ObservableObject {
       body["name"] = trimmed
       body["projectId"] = audience.projectID.map { $0 as Any } ?? NSNull()
     }
-    guard !mapping.isEmpty, !busy else { return }
+    guard !mapping.isEmpty else { return }
     busy = true
     problem = nil
     defer {

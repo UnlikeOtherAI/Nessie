@@ -1,14 +1,15 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
-import kotlinx.coroutines.launch
 import works.nessie.ui.*
 
 /** "Check the columns": every column of the file, for a new table or into the one that exists. */
 @Composable
-internal fun TableImportReview(session: PageSession, model: TableImportModel, proposal: TableImportProposal) {
+internal fun TableImportReview(
+    session: PageSession, model: TableImportModel, proposal: TableImportProposal, onHeadings: (Boolean) -> Unit,
+) {
     TableStack {
-        TableImportHeading(session, model, proposal)
+        TableImportHeading(session, model, proposal, onHeadings)
         var find by remember { mutableStateOf("") }
         val wanted = find.trim()
         fun matches(vararg names: String) =
@@ -41,8 +42,9 @@ internal fun TableImportReview(session: PageSession, model: TableImportModel, pr
 }
 
 @Composable
-private fun TableImportHeading(session: PageSession, model: TableImportModel, proposal: TableImportProposal) {
-    val scope = rememberCoroutineScope()
+private fun TableImportHeading(
+    session: PageSession, model: TableImportModel, proposal: TableImportProposal, onHeadings: (Boolean) -> Unit,
+) {
     val rows = session.tablesCount(
         "transfer.import.rowCount", proposal.rowCount, "formatted" to session.tableCount(proposal.rowCount),
     )
@@ -65,7 +67,8 @@ private fun TableImportHeading(session: PageSession, model: TableImportModel, pr
     }
     NessieSwitchRow(
         session.tables("transfer.import.columns.firstRowIsHeadings"), proposal.firstRowIsHeadings,
-        { first -> scope.launch { model.setFirstRowIsHeadings(first) } },
+        onHeadings,
+        lockedReason = if (model.busy) session.tables("transfer.import.progress.title") else null,
     )
 }
 

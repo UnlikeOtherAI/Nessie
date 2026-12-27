@@ -71,7 +71,7 @@ export const ImportIntoStep = ({ detail, onHeadings, onStarted, proposal, source
         <Trans components={{ strong: <strong className="font-semibold text-[color:var(--tx)]" /> }}
           i18nKey="import.into.adding" ns="tablesTransfer" values={{ name: detail.table.name }} />
       </p>
-      <ImportHeadingsSwitch checked={proposal.firstRowIsHeadings} onChange={onHeadings} />
+      <ImportHeadingsSwitch checked={proposal.firstRowIsHeadings} disabled={start.isPending} onChange={onHeadings} />
       <ImportColumnTools find={find} included={mapping.length} onFind={setFind} total={drafts.length} />
       {tried && mapping.length === 0 ? (
         <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('import.columns.noneIncluded')}</p>
