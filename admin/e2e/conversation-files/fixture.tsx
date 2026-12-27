@@ -21,6 +21,8 @@ import '../../src/styles.css'
  *
  *   ?scenario=files      a direct conversation with an agent: images, a PDF, other files
  *   ?scenario=paged      230 files, so the grid has three pages
+ *   ?scenario=page-error the first two reads of page two fail
+ *   ?scenario=filtered   no visible files on the first page, more on the next
  *   ?scenario=empty      the same agent, nothing sent yet
  *   ?scenario=assistant  the Personal Assistant, which has no documents to link to
  *   ?scenario=channel    an ordinary channel with no single agent
@@ -90,7 +92,7 @@ const MANY = Array.from({ length: 230 }, (_, index) => {
   const dot = filename.lastIndexOf('.')
   return file(index, dot > 0 ? `${filename.slice(0, dot)}-${index + 1}${filename.slice(dot)}` : `${filename}-${index + 1}`, mime)
 })
-const files = scenario === 'empty' ? [] : scenario === 'paged' ? MANY : FEW
+const files = scenario === 'empty' ? [] : ['paged', 'page-error', 'filtered'].includes(scenario) ? MANY : FEW
 
 /** A picture for an image tile: a sky, a sun and two hills, in colours taken from its position. */
 const drawPicture = (seed: number, size: number): Promise<Blob> => {
@@ -162,9 +164,13 @@ const client = {
     }
     const limit = Number(url.searchParams.get('limit') ?? 25)
     const start = Number(url.searchParams.get('cursor')?.split(':').at(-1) ?? 0)
+    if (scenario === 'page-error' && start === limit && fixture.failures < 2) {
+      fixture.failures += 1
+      throw new Error('Page two could not load')
+    }
     const hasMore = start + limit < files.length
     return {
-      data: files.slice(start, start + limit),
+      data: scenario === 'filtered' && start === 0 ? [] : files.slice(start, start + limit),
       meta: { hasMore, nextCursor: hasMore ? `fixture:${start + limit}` : null, prevCursor: null },
     }
   },

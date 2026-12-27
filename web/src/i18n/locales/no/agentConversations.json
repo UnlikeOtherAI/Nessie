@@ -295,7 +295,7 @@
       "Åpne samtalen og velg <strong>Filer</strong> i raden med faner over meldingene.",
       "Filene vises som fliser, nyeste først. Et bilde viser seg selv; alle andre filer viser et ikon for sin type. Filens navn står under hver flis, og hele navnet vises når du peker på den.",
       "Trykk på en flis for å åpne filen. Derfra kan du <strong>Laste ned</strong> den eller <strong>Lagre i Docs</strong>.",
-      "Når en samtale har flere filer enn det får plass til på én side, flytter <strong>Neste</strong> og <strong>Forrige</strong> under flisene deg mellom sidene."
+      "Når en samtale har flere filer enn det får plass til på én side, flytter <strong>Neste</strong> og <strong>Forrige</strong> under flisene deg mellom sidene. Hvis en side ikke lastes inn, kan du prøve igjen eller gå tilbake til forrige side."
     ],
     "notes": [
       "For en agent dekker fanen alle samtalene du har hatt med den og svartrådene deres, ikke bare den som er åpen.",

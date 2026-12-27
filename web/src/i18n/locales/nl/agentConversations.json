@@ -295,7 +295,7 @@
       "Open het gesprek en kies <strong>Bestanden</strong> in de rij tabbladen boven de berichten.",
       "De bestanden worden als tegels getoond, nieuwste eerst. Een afbeelding toont zichzelf; elk ander bestand toont een pictogram voor het type. De naam van het bestand staat onder elke tegel, en de volledige naam verschijnt als je erop wijst.",
       "Klik op een tegel om het bestand te openen. Vanaf daar kun je het <strong>Downloaden</strong> of <strong>Opslaan in Docs</strong>.",
-      "Als een gesprek meer bestanden bevat dan op één pagina passen, verplaatsen <strong>Volgende</strong> en <strong>Vorige</strong> onder de tegels je tussen de pagina’s."
+      "Als een gesprek meer bestanden bevat dan op één pagina passen, verplaatsen <strong>Volgende</strong> en <strong>Vorige</strong> onder de tegels je tussen de pagina’s. Als een pagina niet laadt, probeer het dan opnieuw of ga terug naar de vorige pagina."
     ],
     "notes": [
       "Bij een agent omvat het tabblad alle gesprekken die je met hem hebt gehad en hun antwoordthreads, niet alleen het gesprek dat open is.",

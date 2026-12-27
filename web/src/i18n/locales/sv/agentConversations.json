@@ -295,7 +295,7 @@
       "Öppna konversationen och välj <strong>Filer</strong> i raden med flikar ovanför meddelandena.",
       "Filerna visas som brickor, nyast först. En bild visar sig själv; övriga filer visar en ikon för sin typ. Filens namn står under varje bricka, och hela namnet visas när du pekar på den.",
       "Tryck på en bricka för att öppna filen. Därifrån kan du <strong>Ladda ner</strong> den eller <strong>Spara i Dokument</strong>.",
-      "När en konversation har fler filer än som ryms på en sida flyttar <strong>Nästa</strong> och <strong>Föregående</strong> under brickorna mellan sidorna."
+      "När en konversation har fler filer än som ryms på en sida flyttar <strong>Nästa</strong> och <strong>Föregående</strong> under brickorna mellan sidorna. Om en sida inte läses in kan du försöka igen eller gå tillbaka till föregående sida."
     ],
     "notes": [
       "Med en agent omfattar fliken alla konversationer du haft med den och deras svarstrådar, inte bara den som är öppen.",

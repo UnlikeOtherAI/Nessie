@@ -295,7 +295,7 @@
       "Nyissa meg a beszélgetést, és válassza a <strong>Fájlok</strong> lapot az üzenetek fölötti lapsorban.",
       "A fájlok csempeként jelennek meg, a legújabbak elöl. A kép magát mutatja; minden más fájl a típusának ikonját. A fájl neve minden csempe alatt látszik, a teljes név a mutatóval ráirányítva jelenik meg.",
       "Nyomjon egy csempét a fájl megnyitásához. Innen <strong>Letöltés</strong> vagy <strong>Mentés a Docs-ba</strong> lehetőség áll rendelkezésre.",
-      "Ha egy beszélgetésben több fájl van, mint amennyi egy oldalra fér, a csempék alatti <strong>Következő</strong> és <strong>Előző</strong> gombok lapozzák."
+      "Ha egy beszélgetésben több fájl van, mint amennyi egy oldalra fér, a csempék alatti <strong>Következő</strong> és <strong>Előző</strong> gombok lapozzák. Ha egy oldal nem töltődik be, próbálja újra, vagy térjen vissza az előző oldalra."
     ],
     "notes": [
       "Egy ügynöknél a lap az ügynökkel folytatott összes beszélgetését és azok válaszszálait lefedi, nem csak a megnyitott beszélgetést.",

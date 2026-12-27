@@ -295,7 +295,7 @@
       "Otvorite razgovor i izaberite <strong>Fajlovi</strong> u redu kartica iznad poruka.",
       "Fajlovi su prikazani kao pločice, najnoviji prvi. Slika se prikazuje sama; svaki drugi fajl prikazuje ikonicu svoje vrste. Ime fajla je ispod svake pločice, a pun naziv se pojavljuje kada pokažete na nju.",
       "Pritisnite pločicu da otvorite fajl. Odatle možete da <strong>Preuzmete</strong> ga ili da ga <strong>Sačuvate u Dokumentima</strong>.",
-      "Kada razgovor sadrži više fajlova nego što staje na jednu stranicu, <strong>Sledeća</strong> i <strong>Prethodna</strong> ispod pločica pomeraju između stranica."
+      "Kada razgovor sadrži više fajlova nego što staje na jednu stranicu, <strong>Sledeća</strong> i <strong>Prethodna</strong> ispod pločica pomeraju između stranica. Ako se stranica ne učita, pokušajte ponovo ili se vratite na prethodnu stranicu."
     ],
     "notes": [
       "Kod agenta, kartica obuhvata svaki razgovor koji ste imali sa njim i njihove niti odgovora, a ne samo onaj koji je otvoren.",

@@ -295,7 +295,7 @@
       "Apri la conversazione e scegli <strong>File</strong> nella riga di schede sopra i messaggi.",
       "I file sono mostrati come riquadri, dal più recente. Un’immagine si mostra da sola; ogni altro file mostra un’icona del proprio tipo. Il nome del file è sotto ogni riquadro, e il nome completo compare quando ci passi sopra con il puntatore.",
       "Premi un riquadro per aprire il file. Da lì puoi scegliere <strong>Scarica</strong> o <strong>Salva in Documenti</strong>.",
-      "Quando una conversazione contiene più file di quanti ne entrino in una pagina, <strong>Successiva</strong> e <strong>Precedente</strong> sotto i riquadri spostano tra le pagine."
+      "Quando una conversazione contiene più file di quanti ne entrino in una pagina, <strong>Successiva</strong> e <strong>Precedente</strong> sotto i riquadri spostano tra le pagine. Se una pagina non si carica, riprova o torna alla pagina precedente."
     ],
     "notes": [
       "Con un agente, la scheda copre ogni conversazione che hai avuto con lui e i loro thread di risposta, non solo quella aperta.",

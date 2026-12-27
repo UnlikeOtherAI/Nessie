@@ -295,7 +295,7 @@
       "Buka percakapan dan pilih <strong>Berkas</strong> di deretan tab di atas pesan.",
       "Berkas ditampilkan sebagai kotak, yang terbaru di depan. Gambar langsung menampilkan dirinya; berkas lain menampilkan ikon jenisnya. Nama berkas ada di bawah setiap kotak, dan nama lengkapnya muncul saat Anda mengarahkan kursor ke sana.",
       "Tekan sebuah kotak untuk membuka berkas. Dari sana Anda dapat <strong>Unduh</strong> atau <strong>Simpan ke Docs</strong>.",
-      "Saat sebuah percakapan memuat lebih banyak berkas daripada yang muat dalam satu halaman, <strong>Berikutnya</strong> dan <strong>Sebelumnya</strong> di bawah kotak berpindah antarhalaman."
+      "Saat sebuah percakapan memuat lebih banyak berkas daripada yang muat dalam satu halaman, <strong>Berikutnya</strong> dan <strong>Sebelumnya</strong> di bawah kotak berpindah antarhalaman. Jika halaman gagal dimuat, coba lagi atau kembali ke halaman sebelumnya."
     ],
     "notes": [
       "Dengan agen, tab ini mencakup setiap percakapan yang pernah Anda lakukan dengannya dan utas balasannya, bukan hanya percakapan yang sedang terbuka.",

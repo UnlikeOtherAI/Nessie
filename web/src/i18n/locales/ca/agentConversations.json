@@ -295,7 +295,7 @@
       "Obre la conversa i tria <strong>Fitxers</strong> a la fila de pestanyes sobre els missatges.",
       "Els fitxers es mostren com a mosaics, del més recent al més antic. Una imatge es mostra per si sola; qualsevol altre fitxer mostra una icona del seu tipus. El nom del fitxer és sota cada mosaic, i el nom complet apareix quan hi apuntes.",
       "Prem un mosaic per obrir el fitxer. Des d’allà pots <strong>Descarregar</strong> o <strong>Desar a Docs</strong>.",
-      "Quan una conversa té més fitxers dels que caben en una pàgina, <strong>Següent</strong> i <strong>Anterior</strong> sota els mosaics canvien de pàgina."
+      "Quan una conversa té més fitxers dels que caben en una pàgina, <strong>Següent</strong> i <strong>Anterior</strong> sota els mosaics canvien de pàgina. Si una pàgina no es carrega, torneu-ho a provar o torneu a la pàgina anterior."
     ],
     "notes": [
       "Amb un agent, la pestanya inclou totes les converses que has tingut amb ell i els seus fils de resposta, no només la que està oberta.",

@@ -295,7 +295,7 @@
       "Ava vestlus ja vali sõnumite kohal read vahekaartidest <strong>Failid</strong>.",
       "Failid kuvatakse kaartidena, uusimad esimesena. Pilt näitab ennast; iga muu fail näitab oma tüübi ikooni. Faili nimi on iga kaardi all ja täisnimi ilmub, kui osutad sellele.",
       "Vajuta kaardile, et fail avada. Sealt saad <strong>Laadi alla</strong> või <strong>Salvesta Docsi</strong>.",
-      "Kui vestluses on rohkem faile, kui mahub ühele lehele, liiguvad <strong>Järgmine</strong> ja <strong>Eelmine</strong> kaartide all lehtede vahel."
+      "Kui vestluses on rohkem faile, kui mahub ühele lehele, liiguvad <strong>Järgmine</strong> ja <strong>Eelmine</strong> kaartide all lehtede vahel. Kui leht ei avane, proovi uuesti või mine tagasi eelmisele lehele."
     ],
     "notes": [
       "Agendi puhul hõlmab vahekaart kõiki sinu vestlusi temaga ja nende vastuselõimi, mitte ainult avatud vestlust.",

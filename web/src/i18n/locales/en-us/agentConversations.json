@@ -295,7 +295,7 @@
       "Open the conversation and choose <strong>Files</strong> in the row of tabs above the messages.",
       "The files are shown as tiles, newest first. A picture shows itself; any other file shows an icon for its type. The file’s name is under each tile, and the full name appears when you point at it.",
       "Press a tile to open the file. From there you can <strong>Download</strong> it or <strong>Save to Docs</strong>.",
-      "When a conversation holds more files than fit on one page, <strong>Next</strong> and <strong>Previous</strong> under the tiles move between pages."
+      "When a conversation holds more files than fit on one page, <strong>Next</strong> and <strong>Previous</strong> under the tiles move between pages. If a page fails to load, try again or go back to the previous page."
     ],
     "notes": [
       "With an agent, the tab covers every conversation you have had with it and their reply threads, not only the one that is open.",
