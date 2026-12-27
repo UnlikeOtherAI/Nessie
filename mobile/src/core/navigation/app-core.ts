@@ -97,6 +97,7 @@ export class AppCore {
   private stopServices: (() => void) | undefined
   private cancelRelease: (() => void) | undefined
   private editor: string | null = null
+  private foregrounded = true
 
   constructor(private readonly config: AppCoreConfig) {
     const { apiOrigin, chrome, folds, layout, links, locale, report, screens, session, storage } = config
@@ -195,23 +196,27 @@ export class AppCore {
   }
 
   setForeground(foreground: boolean): void {
+    if (foreground === this.foregrounded) return
+    this.foregrounded = foreground
+    this.config.presenter.setForeground?.(foreground)
+    this.menus.setForeground(foreground)
     if (foreground) {
       this.store.retryNow()
       this.learnFacts()
-    } else this.config.storage.flush()
-    this.menus.setForeground(foreground)
-    if (this.config.presenter.setForeground) {
-      this.config.presenter.setForeground(foreground)
       this.present()
+    } else {
+      this.config.storage.flush()
+      this.trimMemory(true)
     }
     for (const listener of [...this.foreground]) listener(foreground)
   }
 
-  /** Drops hidden screen layers and cached view models when the OS reports memory pressure. */
-  trimMemory(): void {
-    if (!this.config.presenter.trimMemory) return
-    this.config.presenter.trimMemory()
+  /** Releases off-screen screen grants, menu payloads, and caches when backgrounded or under memory pressure. */
+  trimMemory(background = false): void {
+    this.config.presenter.trimMemory?.(background)
+    this.menus.trimMemory(background)
     this.present()
+    this.releaseClosedNow()
   }
 
   /** A tab, chosen in the bar, the rail, the iPad's sections column or More. */
@@ -290,12 +295,10 @@ export class AppCore {
     this.notices.add(show)
     return () => { this.notices.delete(show) }
   }
-
   onTeamPicker(open: () => void): () => void {
     this.teamPickers.add(open)
     return () => { this.teamPickers.delete(open) }
   }
-
   openTeamPicker(): void {
     if (this.slots.TeamPicker === null) this.unowned('the team picker')
     else for (const open of [...this.teamPickers]) open()
@@ -446,10 +449,16 @@ export class AppCore {
   private releaseClosed(): void {
     this.cancelRelease ??= (this.config.release ?? releaseLater)(() => {
       this.cancelRelease = undefined
-      const { state } = this.navigation.getView()
-      if (this.store.session()?.generation !== state.generation) return
-      this.grants.release([...this.config.presenter.needs(state).screens, ...this.hold.needs(state)])
+      this.releaseClosedNow()
     })
+  }
+
+  private releaseClosedNow(): void {
+    this.cancelRelease?.()
+    this.cancelRelease = undefined
+    const { state } = this.navigation.getView()
+    if (this.store.session()?.generation !== state.generation) return
+    this.grants.release([...this.config.presenter.needs(state).screens, ...this.hold.needs(state)])
   }
 
   /** A call named by the address that just opened rings once. */
@@ -483,10 +492,8 @@ export class AppCore {
   }
 
   private say(title: string): void { this.adminShell.notice({ title, body: '' }) }
-
   private sayUnavailable(): void {
     this.say(fill(this.navigation.copy().session.unavailable, { app: this.config.appName }))
   }
-
   private unowned(what: string): void { this.config.report(new Error(`Nothing in the app owns ${what} yet.`)) }
 }

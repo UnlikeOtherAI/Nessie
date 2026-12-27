@@ -23,7 +23,8 @@ export function feedbackHost(writer: TicketWriter) {
     comment: '', review: '', objection: false, inline: false, secondPage: false, check: 'success',
     queue: false, queueReadFails: false, partial: false, reviewReadFails: false, pageCap: 50, morePages: false,
     totalHeader: false, reviewReplay: false, retryAfter: null as string | null,
-    objectionAgain: false, reviewCount: 0, mergeCommit: null as string | null,
+    followUps: [] as Record<string, unknown>[], objectionAgain: false, reviewCount: 0,
+    mergeCommit: null as string | null,
   }
   const calls: string[] = []
   let beforeRead: (() => Promise<void>) | undefined
@@ -49,6 +50,9 @@ export function feedbackHost(writer: TicketWriter) {
     const relative = resource.slice(root.length)
     const pr = '/pulls/' + writer.prNumber
     if (!relative) return repository
+    if (relative === '/pulls') return state.followUps
+    const repair = state.followUps.find(row => relative === '/pulls/' + row.number)
+    if (repair) return repair
     if (relative === pr) {
       if (state.retryAfter) {
         policy?.onHeaders?.(new Headers({ 'retry-after': state.retryAfter }))

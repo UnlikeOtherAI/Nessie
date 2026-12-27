@@ -1,19 +1,20 @@
 import type { NativeLocale } from '../../i18n/native'
-
-import cs from './locales/cs.json'
-import de from './locales/de.json'
-import enGB from './locales/en-GB.json'
-import enUS from './locales/en-US.json'
-import es from './locales/es.json'
-import fr from './locales/fr.json'
-import it from './locales/it.json'
+import type enGB from './locales/en-GB.json'
 
 /** Words for the tabs and the menus the core draws, taken from the web app's own catalogues. */
 export type NavigationCopy = typeof enGB
 
-const CATALOGUES: Record<NativeLocale, NavigationCopy> = { 'en-GB': enGB, 'en-US': enUS, cs, de, es, fr, it }
+const LOADERS: Record<NativeLocale, () => NavigationCopy> = {
+  'en-GB': () => require('./locales/en-GB.json') as NavigationCopy,
+  'en-US': () => require('./locales/en-US.json') as NavigationCopy,
+  cs: () => require('./locales/cs.json') as NavigationCopy,
+  de: () => require('./locales/de.json') as NavigationCopy,
+  es: () => require('./locales/es.json') as NavigationCopy,
+  fr: () => require('./locales/fr.json') as NavigationCopy,
+  it: () => require('./locales/it.json') as NavigationCopy,
+}
 
-export const navigationCopy = (locale: NativeLocale): NavigationCopy => CATALOGUES[locale]
+export const navigationCopy = (locale: NativeLocale): NavigationCopy => LOADERS[locale]()
 
 export type CountForms = { one: string; few: string; other: string }
 

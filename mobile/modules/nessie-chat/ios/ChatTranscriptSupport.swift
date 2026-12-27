@@ -150,8 +150,8 @@ final class ChatAvatarStore {
   static let shared = ChatAvatarStore()
   private let cache: NSCache<NSString, UIImage> = {
     let cache = NSCache<NSString, UIImage>()
-    cache.countLimit = 150
-    cache.totalCostLimit = 8 * 1024 * 1024
+    cache.countLimit = 64
+    cache.totalCostLimit = 4 * 1024 * 1024
     return cache
   }()
   private var missing: [String: Date] = [:]

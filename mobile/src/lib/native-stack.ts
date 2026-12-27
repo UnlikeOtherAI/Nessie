@@ -36,8 +36,8 @@ export type NativeStackHistory = {
 }
 
 export type NativeStackEntry = {
-  /** `floor` is the empty detail beside the iPad's Channels list. */
-  kind: 'home' | 'menu' | 'page' | 'floor' | 'missing'
+  /** `floor` is the empty detail beside the iPad's Channels list; `deferred` is an evicted buried screen stub. */
+  kind: 'home' | 'menu' | 'page' | 'floor' | 'deferred' | 'missing'
   key: string
   address: string
   owner?: string

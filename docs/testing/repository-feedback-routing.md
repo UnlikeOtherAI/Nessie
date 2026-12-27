@@ -7,6 +7,7 @@ checks before API database checks when sharing the test database.
 ```sh
 pnpm --dir worker exec node --test --test-concurrency=1 --import tsx \
   test/repository-feedback.test.ts test/repository-feedback-outbox.test.ts test/db/repository-feedback-routing.test.ts \
+  test/db/ticket-work-session-reconciliation.test.ts \
   test/db/trigger-repository.test.ts test/db/trigger-webhook-dispatch.test.ts \
   test/db/board-issue-triage.test.ts
 ```
@@ -15,7 +16,8 @@ The adapter fixture exercises the host-specific pages and binds every read to
 the existing PR owner. The database fixture uses the production intake, claim,
 ticket wake and send-receipt code with simulated host and T3 responses. It checks
 both signatures, wrong repository IDs, replay, a missed edit while disconnected,
-a busy writer, an edit and trigger revision change during an uncertain send in
+an external merge with an unavailable or archived writer, marked follow-up PRs,
+base ancestry, a conflict while waiting for a person, a busy writer, an edit and trigger revision change during an uncertain send in
 a long conversation, definitive send refusals, in-flight revocation, concurrent
 ticket wakes, unchanged checks and a terminal observation for a retired writer.
 

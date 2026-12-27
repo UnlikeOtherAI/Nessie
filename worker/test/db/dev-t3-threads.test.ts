@@ -299,7 +299,8 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
         assert.equal(input.reason, 't3_request')
         assert.equal(input.event.id, link.id)
         assert.doesNotMatch(JSON.stringify(input.event), /private request text/)
-        assert.match(JSON.stringify(input.event), /until someone approves its last tool call/)
+        assert.match(JSON.stringify(input.event), /Notify the responsible person privately with the session link/)
+        assert.match(JSON.stringify(input.event), /Never send credentials, grant approval or bypass a pending request/)
         if (failDelivery) throw new Error('temporary delivery failure')
         wakes++
         return { outcome: 'woken', workId: input.workId }

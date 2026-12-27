@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Levelezés",
-          "covers": "Csatlakoztatott postafiókok: keresés, olvasás, rendezés, vázlatírás, küldés visszavonási lehetőséggel, és levelek áthelyezése a Nessie-be."
+          "covers": "Csatlakoztatott postafiókok: keresés, olvasás, rendezés, vázlatírás, küldés visszavonási lehetőséggel, és levelek áthelyezése a Nessie-be. Csatoljon helyi fájlokat vagy a csapatban olvasható dokumentumokat. IMAP esetén küldje el közvetlenül, piszkozat mentése nélkül."
         },
         "channelsInbox": {
           "title": "Csatornák beérkezett üzenetei",

@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Mail",
-          "covers": "Connected mailboxes: search, read, organize, draft, send with undo, and file mail into Nessie."
+          "covers": "Connected mailboxes: search, read, organize, draft, send with undo, and file mail into Nessie. Attach local files or documents you can read in this team. For IMAP, send directly without saving a draft."
         },
         "channelsInbox": {
           "title": "Channels inbox",

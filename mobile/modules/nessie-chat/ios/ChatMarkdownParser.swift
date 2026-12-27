@@ -29,15 +29,37 @@ enum ChatMarkdownParser {
   }
   private static let cache: NSCache<NSString, Box> = {
     let cache = NSCache<NSString, Box>()
-    cache.countLimit = 400
+    cache.countLimit = 96
+    cache.totalCostLimit = 2 * 1024 * 1024
     return cache
   }()
 
+  static func clearCache() {
+    cache.removeAllObjects()
+  }
+
+  private static func cacheKey(_ source: String) -> NSString {
+    if source.utf8.count <= 256 { return source as NSString }
+    var h1: UInt64 = 14_695_981_039_346_656_037
+    var h2: UInt64 = 14_695_981_039_346_656_037
+    let bytes = Array(source.utf8)
+    for byte in bytes {
+      h1 ^= UInt64(byte)
+      h1 &*= 1_099_511_628_211
+    }
+    for byte in bytes.reversed() {
+      h2 ^= UInt64(byte)
+      h2 &*= 1_099_511_628_211
+    }
+    return "\(bytes.count):\(String(h1, radix: 16)):\(String(h2, radix: 16))" as NSString
+  }
+
   static func blocks(_ source: String) -> [ChatMarkdownBlock] {
-    let key = source as NSString
+    let key = cacheKey(source)
     if let hit = cache.object(forKey: key) { return hit.blocks }
     let parsed = parse(prepared(source)[...])
-    cache.setObject(Box(parsed), forKey: key)
+    let cost = max(64, source.utf8.count * 3)
+    cache.setObject(Box(parsed), forKey: key, cost: cost)
     return parsed
   }
 
@@ -48,12 +70,26 @@ enum ChatMarkdownParser {
     return ChatMarkdownFences.normalize(lines).map { $0.replacingOccurrences(of: "\t", with: "    ") }
   }
 
+  private static let compiledLock = NSLock()
+  private static var compiledPatterns: [String: NSRegularExpression] = [:]
+
+  private static func regex(for pattern: String) -> NSRegularExpression? {
+    compiledLock.lock()
+    defer { compiledLock.unlock() }
+    if let cached = compiledPatterns[pattern] { return cached }
+    guard let created = try? NSRegularExpression(pattern: pattern) else { return nil }
+    compiledPatterns[pattern] = created
+    return created
+  }
+
   private static func matches(_ line: String, _ pattern: String) -> Bool {
-    line.range(of: pattern, options: .regularExpression) != nil
+    guard let regex = regex(for: pattern) else { return false }
+    let whole = NSRange(line.startIndex..., in: line)
+    return regex.firstMatch(in: line, range: whole) != nil
   }
 
   private static func capture(_ line: String, _ pattern: String) -> [String]? {
-    guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
+    guard let regex = regex(for: pattern) else { return nil }
     let whole = NSRange(line.startIndex..., in: line)
     guard let match = regex.firstMatch(in: line, range: whole) else { return nil }
     return (0..<match.numberOfRanges).map { index in

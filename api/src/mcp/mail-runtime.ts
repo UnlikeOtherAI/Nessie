@@ -42,7 +42,7 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
   }
   return (context: AuthorizedActionContext, inheritMailboxAccess: boolean,
     reverify: () => Promise<{ actorContext: AuthorizedActionContext; inheritanceEnabled: boolean } | null>,
-    disconnected: AbortSignal) => {
+    disconnected: AbortSignal, localPort?: number) => {
     const { organizationId, teamId } = context.tenant
     const credentialId = context.actionContext.agentCredentialId
     if (!credentialId || !teamId || context.actor.actorType !== 'user') return undefined
@@ -60,7 +60,7 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
     // Leave time to recheck admission and release successful groups after a slow search.
     const providerDeadline = AbortSignal.any([deadline, AbortSignal.timeout(30_000)])
     return {
-      secret: deps.authSecret, credentialId, teamId, userId: actor.userId, signal: deadline,
+      localPort, secret: deps.authSecret, credentialId, teamId, userId: actor.userId, signal: deadline,
       observe,
       async allowed() {
         const hit = await limiter.check('mcp.mail.read', { max: 60, windowMs: 60_000 }, credentialId)
@@ -100,6 +100,6 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
 }
 
 type FullMcpMailRuntime = NonNullable<ReturnType<ReturnType<typeof createMailRuntime>>>
-type OptionalMailKeys = 'writeAllowed' | 'sendAllowed' | 'folders' | 'attachment' | 'actions'
+type OptionalMailKeys = 'localPort' | 'writeAllowed' | 'sendAllowed' | 'folders' | 'attachment' | 'actions'
 export type McpMailRuntime =
   Omit<FullMcpMailRuntime, OptionalMailKeys> & Partial<Pick<FullMcpMailRuntime, OptionalMailKeys>>

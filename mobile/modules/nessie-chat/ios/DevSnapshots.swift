@@ -1,5 +1,8 @@
 import CryptoKit
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Thread-safe synchronous in-memory snapshot cache paired with `DevSnapshots`'s disk store.
 /// Scoped by `(origin, userId, organizationId, teamId, path)` and fenced by a monotonic epoch.
@@ -11,13 +14,27 @@ private final class DevMemoryStore: @unchecked Sendable {
     let etag: String?
   }
 
-  private static let maxEntries = 160
+  private static let maxEntries = 24
+  private static let maxMemoryBytes = 4 * 1024 * 1024
   private let lock = NSLock()
   private var entries: [String: Entry] = [:]
+  private var entryBytes: [String: Int] = [:]
+  private var totalMemoryBytes = 0
   private var order: [String] = []
   private var savedDigests: [String: String] = [:]
   private var lastMutation: [String: TimeInterval] = [:]
   private var epoch: UInt64 = 1
+
+  init() {
+    #if canImport(UIKit)
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil
+    ) { [weak self] _ in self?.clearMemoryOnly() }
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
+    ) { [weak self] _ in self?.clearMemoryOnly() }
+    #endif
+  }
 
   func currentEpoch() -> UInt64 { lock.withLock { epoch } }
 
@@ -35,14 +52,27 @@ private final class DevMemoryStore: @unchecked Sendable {
   }
 
   func put(_ key: String, entry: Entry, expectedEpoch: UInt64?) -> Bool {
-    lock.withLock {
+    let cost = entry.value.estimatedMemoryBytes
+    return lock.withLock {
       if let expectedEpoch, epoch != expectedEpoch { return false }
+      if let prior = entryBytes[key] { totalMemoryBytes = max(0, totalMemoryBytes - prior) }
+      if cost > Self.maxMemoryBytes {
+        entries.removeValue(forKey: key)
+        entryBytes.removeValue(forKey: key)
+        order.removeAll { $0 == key }
+        return true
+      }
       entries[key] = entry
+      entryBytes[key] = cost
+      totalMemoryBytes += cost
       order.removeAll { $0 == key }
       order.append(key)
-      while order.count > Self.maxEntries {
+      while order.count > Self.maxEntries || (totalMemoryBytes > Self.maxMemoryBytes && order.count > 1) {
         let evicted = order.removeFirst()
         entries.removeValue(forKey: evicted)
+        if let removed = entryBytes.removeValue(forKey: evicted) {
+          totalMemoryBytes = max(0, totalMemoryBytes - removed)
+        }
         savedDigests.removeValue(forKey: evicted)
       }
       return true
@@ -67,18 +97,32 @@ private final class DevMemoryStore: @unchecked Sendable {
     lock.withLock {
       epoch &+= 1
       entries.removeValue(forKey: key)
+      if let removed = entryBytes.removeValue(forKey: key) { totalMemoryBytes = max(0, totalMemoryBytes - removed) }
       order.removeAll { $0 == key }
       savedDigests.removeValue(forKey: key)
+    }
+  }
+
+  func clearMemoryOnly() {
+    lock.withLock {
+      epoch &+= 1
+      entries.removeAll(keepingCapacity: false)
+      entryBytes.removeAll(keepingCapacity: false)
+      totalMemoryBytes = 0
+      order.removeAll(keepingCapacity: false)
+      savedDigests.removeAll(keepingCapacity: false)
     }
   }
 
   func clear() {
     lock.withLock {
       epoch &+= 1
-      entries.removeAll()
-      order.removeAll()
-      savedDigests.removeAll()
-      lastMutation.removeAll()
+      entries.removeAll(keepingCapacity: false)
+      entryBytes.removeAll(keepingCapacity: false)
+      totalMemoryBytes = 0
+      order.removeAll(keepingCapacity: false)
+      savedDigests.removeAll(keepingCapacity: false)
+      lastMutation.removeAll(keepingCapacity: false)
     }
   }
 }
@@ -149,6 +193,10 @@ actor DevSnapshots {
       return
     }
     Task(priority: .utility) { _ = try? await self.fetch(api, path, forceNetwork: false) }
+  }
+
+  nonisolated func clearMemory() {
+    memory.clearMemoryOnly()
   }
 
   func clear() {

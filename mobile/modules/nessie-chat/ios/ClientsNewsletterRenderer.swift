@@ -13,11 +13,14 @@ struct ClientsRenderedForm {
 enum ClientsOfflineRenderer {
   private static var cachedContext: JSContext?
   private static var idleReleaseTask: Task<Void, Never>?
-  private static let memoryObserver: NSObjectProtocol = NotificationCenter.default.addObserver(
-    forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
-  ) { _ in
-    Task { @MainActor in releaseContext() }
-  }
+  private static let memoryObserver: [NSObjectProtocol] = [
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+    ) { _ in Task { @MainActor in releaseContext() } },
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+    ) { _ in Task { @MainActor in releaseContext() } },
+  ]
 
   static func releaseContext() {
     idleReleaseTask?.cancel()
@@ -110,9 +113,11 @@ struct ClientsNativeHTMLView: View {
   var onMailto: ((URL) -> Void)?
   @Environment(\.dynamicTypeSize) private var textSize
   @State private var loaded: [URL: UIImage] = [:]
+  @State private var rendered = NSAttributedString()
+  @State private var width: CGFloat = 320
 
-  private var imageURLs: [URL] {
-    remoteImages ? ClientsNativeHTML.render(html, size: textSize).images : []
+  private var renderKey: String {
+    "\(html.hashValue)|\(remoteImages)|\(preview)|\(Int(width.rounded()))|\(textSize)"
   }
 
   var body: some View {
@@ -120,31 +125,49 @@ struct ClientsNativeHTMLView: View {
       Color.clear.preference(key: ClientsHTMLWidth.self, value: geometry.size.width)
     }
     .frame(height: 0)
-    .onPreferenceChange(ClientsHTMLWidth.self) { width = $0 }
-    ClientsAttributedBody(text: ClientsNativeHTML.render(html, size: textSize, images: remoteImages ? loaded : [:],
-      width: width, preview: preview).text, activateLinks: !preview, onMailto: onMailto)
-    .task(id: imageURLs) {
-      loaded = [:]
-      let urls = imageURLs
-      guard !urls.isEmpty else { return }
-      let session = NewsletterPictures.session()
-      defer { session.invalidateAndCancel() }
-      for url in urls.prefix(20) {
-        guard !Task.isCancelled else { return }
-        guard let (file, response) = try? await session.download(from: url) else { continue }
-        defer { try? FileManager.default.removeItem(at: file) }
-        guard (response as? HTTPURLResponse)?.statusCode == 200,
-              response.mimeType?.hasPrefix("image/") == true,
-              let size = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize,
-              (1...5_000_000).contains(size),
-              let image = ChatAvatarImages.downsample(url: file, maxPixelSize: 1200),
-              !Task.isCancelled else { continue }
-        loaded[url] = image
-      }
+    .onPreferenceChange(ClientsHTMLWidth.self) { next in
+      if abs(next - width) >= 1 { width = next }
     }
+    ClientsAttributedBody(text: rendered, activateLinks: !preview, onMailto: onMailto)
+      .task(id: renderKey) {
+        let initial = ClientsNativeHTML.render(
+          html, size: textSize, images: remoteImages ? loaded : [:], width: width, preview: preview
+        )
+        rendered = initial.text
+        guard remoteImages, !initial.images.isEmpty else { return }
+        let missing = initial.images.prefix(20).filter { loaded[$0] == nil }
+        guard !missing.isEmpty else { return }
+        let session = NewsletterPictures.session()
+        defer { session.invalidateAndCancel() }
+        var fetched = loaded
+        var changed = false
+        for url in missing {
+          guard !Task.isCancelled else { return }
+          guard let (file, response) = try? await session.download(from: url) else { continue }
+          defer { try? FileManager.default.removeItem(at: file) }
+          guard (response as? HTTPURLResponse)?.statusCode == 200,
+                response.mimeType?.hasPrefix("image/") == true,
+                let size = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+                (1...5_000_000).contains(size),
+                let image = ChatAvatarImages.downsample(url: file, maxPixelSize: 800),
+                !Task.isCancelled else { continue }
+          fetched[url] = image
+          changed = true
+        }
+        guard changed, !Task.isCancelled else { return }
+        loaded = fetched
+        rendered = ClientsNativeHTML.render(
+          html, size: textSize, images: fetched, width: width, preview: preview
+        ).text
+      }
+      .onDisappear { loaded.removeAll(keepingCapacity: false) }
+      .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+        loaded.removeAll(keepingCapacity: false)
+      }
+      .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+        loaded.removeAll(keepingCapacity: false)
+      }
   }
-
-  @State private var width: CGFloat = 320
 }
 
 private struct ClientsHTMLWidth: PreferenceKey {
@@ -350,7 +373,7 @@ enum ClientsNativeHTML {
           ["data:image/png;base64", "data:image/jpeg;base64", "data:image/gif;base64", "data:image/webp;base64"]
             .contains(source[..<comma].lowercased()),
           let data = Data(base64Encoded: String(source[source.index(after: comma)...])) else { return nil }
-    return ChatAvatarImages.downsample(data, maxPixelSize: 1200)
+    return ChatAvatarImages.downsample(data, maxPixelSize: 800)
   }
 
   private static func styled(_ tag: String, href: String? = nil, alignment: String? = nil,

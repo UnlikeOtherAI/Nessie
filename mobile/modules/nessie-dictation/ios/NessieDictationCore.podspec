@@ -10,8 +10,9 @@ Pod::Spec.new do |s|
   s.swift_version = '5.9'
   s.static_framework = true
   s.dependency 'ExpoModulesCore'
+  s.dependency 'React-jsi'
   s.source_files = '*.{swift,h,mm,cpp}'
-  s.public_header_files = 'NDStorage.h'
+  s.public_header_files = 'NDStorage.h', 'NDHermesMemory.h'
   s.libraries = 'sqlite3', 'c++'
   s.pod_target_xcconfig = { 'CLANG_CXX_LANGUAGE_STANDARD' => 'c++17',
     'HEADER_SEARCH_PATHS' => '$(PODS_TARGET_SRCROOT)/../../../../native/dictation/core/include' }

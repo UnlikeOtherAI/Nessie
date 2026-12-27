@@ -92,6 +92,19 @@ test('a section list goes out before the history that names it, and again only f
   assert.deepEqual(kinds(present({ menu: changed })), ['menu'])
 })
 
+test('an evicted iOS menu is sent again even if its revision has not changed', () => {
+  const { navigation, publisher, present } = stack(IPHONE)
+  navigation.select('comms')
+  assert.ok(kinds(present()).includes('menu'))
+  navigation.select('channels')
+  publisher.trimMemory(true)
+  present()
+  publisher.setForeground(true)
+  navigation.select('comms')
+  assert.ok(kinds(present()).includes('menu'))
+  assert.deepEqual(present(), [])
+})
+
 test('Your settings opens over the tab a person is in, so its bar has Back', () => {
   const { navigation, present, history } = stack(IPHONE)
   navigation.open('/settings')
@@ -162,6 +175,39 @@ test('another team is told everything again, and signing out clears the stack', 
   assert.deepEqual(kinds(present()), ['home', 'menu', 'stack'])
   publisher.leave(true)
   assert.deepEqual(take(), [{ t: 'reset', clearCached: true }])
+})
+
+test('an iOS stack keeps only top 2 active screens and 1 inactive tab live, and trims to top 1 in background', () => {
+  const { navigation, publisher, present, history } = stack(IPHONE)
+  present()
+  navigation.open(room(1))
+  navigation.open(`${room(1)}/info`)
+  // Deep stack: [home (deferred), room(1) (page), room(1)/info (page)]
+  const deep = history(present())
+  assert.deepEqual(deep.entries.map(({ kind }) => kind), ['deferred', 'page', 'page'])
+  assert.equal(deep.live?.length, 2)
+  // Switching tabs keeps only 1 recent inactive tab (its top screen) alongside the active tab.
+  for (const tab of ['comms', 'projects', 'dev']) {
+    navigation.select(tab)
+    present()
+  }
+  const active = publisher.needs(navigation.getView().state)
+  assert.ok(active.screens.length <= 2)
+  // Entering background trims to only the active tab's top screen without re-sending unchanged home/menu messages.
+  navigation.select('channels')
+  present()
+  publisher.trimMemory(true)
+  const bgMessages = present()
+  assert.deepEqual(kinds(bgMessages), ['stack'])
+  const bg = history(bgMessages)
+  assert.deepEqual(bg.entries.map(({ kind }) => kind), ['deferred', 'deferred', 'page'])
+  assert.equal(bg.live?.length, 1)
+  // A memory warning must not restore buried screens while still backgrounded.
+  publisher.trimMemory(false)
+  assert.deepEqual(present(), [])
+  publisher.setForeground(true)
+  const fg = history(present())
+  assert.deepEqual(fg.entries.map(({ kind }) => kind), ['deferred', 'page', 'page'])
 })
 
 const android = (layout: CoreLayout, kind: 'nessie' | 'family' = 'nessie') => {

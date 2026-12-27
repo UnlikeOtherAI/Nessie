@@ -9,7 +9,7 @@ from threading import Thread
 
 
 SOURCES = [
-    "ChatAPI", "ChatAPI+ReadCache", "ChatUploadProgress", "AgentDisplayName", "ChatReadCache", "NativeDeltaCodec",
+    "ChatAPI", "ChatAPI+ReadCache", "ChatUploadProgress", "AgentDisplayName", "ChatReadCache", "ChatReadCache+Disk", "NativeDeltaCodec",
     "ChatWire", "Catalogue.generated", "ChatDrafts", "ChatDraftStore", "PersonStore", "ChatSecretScan",
 ]
 

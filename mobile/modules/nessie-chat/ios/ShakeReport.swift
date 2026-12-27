@@ -52,6 +52,10 @@ enum ShakeReport {
     if held?.generation == generation { held = nil }
   }
 
+  static func clear() {
+    held = nil
+  }
+
   /// A sheet stands over every page, Feedback included, and may hold something unsaved. While a person types,
   /// shaking belongs to the system's Undo.
   private static func ready(_ window: UIWindow) -> Bool {

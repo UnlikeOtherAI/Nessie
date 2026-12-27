@@ -31,36 +31,6 @@ final class StackTopBackdrop {
   }
 }
 
-/// The room every native screen leaves for the tab bar that floats over the stack.
-struct StackBottomClearance: View {
-  @EnvironmentObject private var palette: ChatPalette
-  @State private var keyboardVisible = false
-  private static var window: UIWindow? {
-    UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-      .flatMap(\.windows).first(where: \.isKeyWindow)
-  }
-  private var clearance: CGFloat {
-    guard !keyboardVisible, palette.clearance > 0 else { return 0 }
-    return max(0, palette.clearance - (Self.window?.safeAreaInsets.bottom ?? 0))
-  }
-  var body: some View {
-    Color.clear.frame(height: clearance)
-      .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) {
-        keyboardVisible = coversTabBar($0)
-      }
-      .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-        keyboardVisible = false
-      }
-  }
-
-  /// A hardware or floating keyboard is announced too, and leaves the tab bar where it is.
-  private func coversTabBar(_ note: Notification) -> Bool {
-    guard let window = Self.window,
-      let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect, !frame.isEmpty else { return false }
-    return window.bounds.maxY - window.convert(frame, from: window.screen.coordinateSpace).minY >= palette.clearance
-  }
-}
-
 /// The Channels tab's root. It owns the home's data for as long as the home is in the stack,
 /// whatever is pushed over it.
 final class HomeScreenController: StackPageController {
@@ -87,7 +57,7 @@ final class HomeScreenController: StackPageController {
       ) { [weak self] id, value in self?.actionHandler(id, value) }))
     navigationItem.backButtonDisplayMode = .minimal
     api.authorizationFailed = { [weak self] in self?.actionHandler("renew", "") }
-    starting = Task { [store] in await store.start() }
+    starting = Task { [weak store] in await store?.start() }
   }
 
   init(
@@ -122,7 +92,7 @@ final class HomeScreenController: StackPageController {
     liveAPI.authorizationFailed = { [weak self] in self?.actionHandler("renew", "") }
     store.attach(api: liveAPI)
     starting?.cancel()
-    starting = Task { [store] in await store.start() }
+    starting = Task { [weak store] in await store?.start() }
   }
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -151,7 +121,9 @@ final class HomeScreenController: StackPageController {
   /// Nothing from this sign-in or team stays on screen once the home leaves the stack.
   func dispose() {
     starting?.cancel()
+    starting = nil
     store.stop()
+    rootView = AnyView(EmptyView())
   }
 }
 
@@ -231,6 +203,13 @@ final class MenuScreenController: StackPageController {
     super.viewDidAppear(animated)
     NativeChatStatusInk.refresh?()
   }
+
+  func dispose() {
+    state.snapshot = nil
+    bar = nil
+    drawnBar = nil
+    rootView = AnyView(EmptyView())
+  }
 }
 
 private struct StackMenuSurface: View {
@@ -254,7 +233,7 @@ final class ChatScreenController: StackPageController {
   /// The core's name for this visit; nil until the core answers the tap on the Channels home that opened it.
   var ledgerKey: String?
   let bar: ChatPageBar
-  private let conversation: ConversationController
+  private var conversation: ConversationController?
   private var appeared = false
   private var uncovered = false
   private let palette: ChatPalette
@@ -287,9 +266,9 @@ final class ChatScreenController: StackPageController {
       state.title = titleHint
     }
     bar = ChatPageBar(state)
-    conversation = ConversationController(api: api)
     let clientsRoute = ClientsRoute(path: path)
     super.init(rootView: AnyView(EmptyView()))
+    if drawsConversation { conversation = ConversationController(api: api) }
     navigationItem.backButtonDisplayMode = .minimal
     render()
     if api.isAdminPage { return }
@@ -323,7 +302,16 @@ final class ChatScreenController: StackPageController {
     guard next !== api || pathChanged else { return }
     api = next
     path = next.path
-    conversation.bind(next, path: path)
+    if drawsConversation {
+      if let conversation {
+        conversation.bind(next, path: path)
+      } else {
+        conversation = ConversationController(api: next)
+      }
+    } else if let conversation {
+      conversation.dispose()
+      self.conversation = nil
+    }
     render()
   }
 
@@ -332,7 +320,7 @@ final class ChatScreenController: StackPageController {
     guard homeOwned, nextPath != path else { return }
     api.updatePath(nextPath)
     path = nextPath
-    conversation.bind(api, path: path)
+    conversation?.bind(api, path: path)
     render()
   }
 
@@ -383,8 +371,10 @@ final class ChatScreenController: StackPageController {
       api.authorizationFailed = { send("renew", "") }
       return
     }
+    let controller = conversation ?? ConversationController(api: api)
+    conversation = controller
     let page = NativeChatPage(
-      api: api, path: path, action: send, bar: bar, homeOwned: homeOwned, controller: conversation)
+      api: api, path: path, action: send, bar: bar, homeOwned: homeOwned, controller: controller)
       .environment(\.openMessagePresenter, { send("present-message", $0) })
       .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
     show(page)
@@ -451,26 +441,31 @@ final class ChatScreenController: StackPageController {
 
   func setUncovered(_ value: Bool) {
     uncovered = value
-    conversation.visible = !api.isAdminPage && appeared && uncovered
+    conversation?.visible = !api.isAdminPage && appeared && uncovered
   }
 
   func dispose() {
-    conversation.dispose()
+    conversation?.dispose()
+    conversation = nil
+    api.authorizationFailed = nil
     bar.perform = { _ in }
     observation?.cancel()
+    observation = nil
     doorways?.cancel()
+    doorways = nil
+    rootView = AnyView(EmptyView())
   }
 
   override func viewWillDisappear(_ animated: Bool) {
     appeared = false
-    conversation.visible = false
+    conversation?.visible = false
     super.viewWillDisappear(animated)
   }
 
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     appeared = true
-    conversation.visible = !api.isAdminPage && uncovered
+    conversation?.visible = !api.isAdminPage && uncovered
     NativeChatStatusInk.refresh?()
   }
 }

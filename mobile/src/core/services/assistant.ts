@@ -119,7 +119,13 @@ export class Assistant {
     this.arrive()
     const stops = [
       core.navigation.subscribe(() => this.arrive()),
-      context.onForeground(foreground => { if (foreground && !this.state.enabled) this.admission() }),
+      context.onForeground(foreground => {
+        if (!foreground) {
+          this.helps.trim()
+          return
+        }
+        if (!this.state.enabled) this.admission()
+      }),
     ]
     this.admission()
     return () => {

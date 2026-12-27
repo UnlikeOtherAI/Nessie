@@ -35,27 +35,30 @@ const loadKnowledgeDocumentAttachments = async (
   deps: RouteDeps,
   actor: AuthorizedActionContext,
   documentIds: readonly string[],
-): Promise<EmailAttachment[]> => {
-  if (!documentIds.length) return []
+  add: (file: EmailAttachment) => void,
+): Promise<void> => {
+  if (!documentIds.length) return
   if (new Set(documentIds).size !== documentIds.length) {
     throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
   }
   const access = createKnowledgeReader(deps)
   const viewer = await access.buildViewer(actor)
   const organizationId = actor.tenant.organizationId
-  const files: EmailAttachment[] = []
   for (const pageId of documentIds) {
     const page = await access.provider.getPage(organizationId, pageId)
-    if (!page || page.deletedAt) throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
+    if (!page || page.deletedAt || page.organizationId !== organizationId
+      || (page.teamId && page.teamId !== actor.tenant.teamId)) throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
     const space = await access.provider.getSpace(organizationId, page.spaceId)
-    if (!space || !isSpaceInViewerTeam(space, viewer) || !canReadSpace(space, viewer)) {
+    if (!space || space.organizationId !== organizationId || (space.teamId && space.teamId !== actor.tenant.teamId)
+      || !isSpaceInViewerTeam(space, viewer) || !canReadSpace(space, viewer)) {
       throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
     }
     const version = page.publishedReadOnly ? page.publishedVersion : (page.latestVersion ?? page.publishedVersion)
     if (!version || !access.canReadVersion(viewer, version)) {
       throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
     }
-    if (page.kind === 'file' && version.attachmentId) {
+    if (page.kind === 'file') {
+      if (!version.attachmentId) throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
       const [file] = await loadEmailAttachments(
         { prisma: deps.prisma, files: deps.fileService },
         {
@@ -65,19 +68,18 @@ const loadKnowledgeDocumentAttachments = async (
         },
       )
       if (!file) throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
-      files.push({ ...file, id: page.id })
+      add({ ...file, id: page.id })
       continue
     }
     const markdown = version.body ?? ''
     const bytes = Buffer.from(markdown, 'utf8')
-    files.push({
+    add({
       id: page.id,
       filename: documentFilename(page.title),
       mime: 'text/markdown; charset=utf-8',
       bytes,
     })
   }
-  return files
 }
 
 const loadForwardedEmailAttachments = async (
@@ -85,22 +87,22 @@ const loadForwardedEmailAttachments = async (
   mailActor: Actor,
   serviceDeps: ConnectedMailDeps,
   forwarded: readonly ConnectedMailForwardedAttachment[],
-): Promise<EmailAttachment[]> => {
-  const files: EmailAttachment[] = []
+  add: (file: EmailAttachment) => void,
+): Promise<void> => {
   for (const item of forwarded) {
     try {
       const attachment = await readConnectedMailAttachment(deps.prisma, mailActor, item, serviceDeps)
-      files.push({
+      add({
         id: `${item.source}:${item.accountId}:${item.messageId}:${item.attachmentIndex}`,
         filename: attachment.filename,
         mime: attachment.contentType,
         bytes: attachment.content,
       })
-    } catch {
+    } catch (error) {
+      if (error instanceof EmailAttachmentError) throw error
       throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
     }
   }
-  return files
 }
 
 export const loadUploadedMailFiles = (
@@ -111,6 +113,16 @@ export const loadUploadedMailFiles = (
   organizationId: actor.tenant.organizationId,
   attachmentIds,
   authorize: async (attachment) => {
+    // Unlinked uploads otherwise inherit the uploader's access in every team in the organisation.
+    if (!attachment.messageId && !attachment.taskId && !attachment.emailMessageId && !attachment.commsMessageId
+      && !attachment.executorCommandId && !attachment.knowledgePageId) {
+      const receipt = await deps.prisma.storageUsageEvent.findFirst({
+        where: { attachmentId: attachment.id, organizationId: actor.tenant.organizationId, operation: 'store',
+          teamId: selectedTeamIdOf(actor.tenant) },
+        select: { id: true },
+      })
+      if (!receipt) throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
+    }
     const allowed = await canAccessAttachment(deps.prisma, attachment, {
       sourceActor: actor,
       isOrganizationAdmin: isAdminActor(actor),
@@ -140,19 +152,17 @@ export const loadMailSendFiles = async (
   if (totalCount > MESSAGE_ATTACHMENT_LIMIT) {
     throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
   }
-  const uploaded = await loadUploadedMailFiles(deps, actor, attachmentIds)
-  const documents = documentIds.length
-    ? await loadKnowledgeDocumentAttachments(deps, actor, documentIds)
-    : []
-  const forwarded = forwardedAttachments.length
-    ? (normalized.mailActor && normalized.serviceDeps
-        ? await loadForwardedEmailAttachments(deps, normalized.mailActor, normalized.serviceDeps, forwardedAttachments)
-        : (() => { throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE') })())
-    : []
-  const all = [...uploaded, ...documents, ...forwarded]
-  const totalBytes = all.reduce((sum, file) => sum + file.bytes.byteLength, 0)
-  if (totalBytes > MESSAGE_UPLOAD_MAX_BYTES) {
-    throw new EmailAttachmentError('ATTACHMENTS_TOO_LARGE')
+  const files = await loadUploadedMailFiles(deps, actor, attachmentIds)
+  let total = files.reduce((sum, file) => sum + file.bytes.byteLength, 0)
+  const add = (file: EmailAttachment) => {
+    total += file.bytes.byteLength
+    if (total > MESSAGE_UPLOAD_MAX_BYTES) throw new EmailAttachmentError('ATTACHMENTS_TOO_LARGE')
+    files.push(file)
   }
-  return all
+  await loadKnowledgeDocumentAttachments(deps, actor, documentIds, add)
+  if (forwardedAttachments.length) {
+    if (!normalized.mailActor || !normalized.serviceDeps) throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
+    await loadForwardedEmailAttachments(deps, normalized.mailActor, normalized.serviceDeps, forwardedAttachments, add)
+  }
+  return files
 }

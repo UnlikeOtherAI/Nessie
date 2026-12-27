@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posti",
-          "covers": "Yhdistetyt postilaatikot: haku, lukeminen, järjestäminen, luonnosten kirjoittaminen, lähettäminen peruutusmahdollisuudella ja postin arkistointi Nessieen."
+          "covers": "Yhdistetyt postilaatikot: haku, lukeminen, järjestäminen, luonnosten kirjoittaminen, lähettäminen peruutusmahdollisuudella ja postin arkistointi Nessieen. Liitä paikallisia tiedostoja tai asiakirjoja, joita voit lukea tässä tiimissä. Lähetä IMAP-viesti suoraan tallentamatta luonnosta."
         },
         "channelsInbox": {
           "title": "Kanavien saapuneet",

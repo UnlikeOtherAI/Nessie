@@ -45,7 +45,10 @@ export const claimRepositoryFeedback = (db: PrismaClient, now: Date, limit = 8) 
           AND task.assignment_revision = w.assignment_revision AND task.start_generation = w.generation
           AND repo.id IS NOT NULL)
         OR (repo.id IS NOT NULL AND (w.released_at IS NOT NULL OR w.withdrawn_at IS NOT NULL)
-          AND coalesce(w.feedback_state #>> '{snapshot,state}', 'open') = 'open'
+          AND (coalesce(w.feedback_state #>> '{snapshot,state}', 'open') = 'open'
+            OR (work.status = 'active' AND work.ended_at IS NULL AND w.work_unit_id IS NULL
+              AND w.feedback_state #>> '{snapshot,state}' = 'merged'
+              AND w.feedback_state #>> '{snapshot,mergeCommit}' IS DISTINCT FROM w.feedback_state->>'mergeWake'))
           AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers successor
             WHERE successor.task_id = w.task_id AND successor.project_id = w.project_id
               AND successor.team_id = w.team_id AND successor.pr_number = w.pr_number

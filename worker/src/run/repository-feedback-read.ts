@@ -37,6 +37,7 @@ const readTimeoutMs = 55_000
 
 export const repositoryFeedbackSnapshot = z.object({
   head: sha, base: sha, state: z.enum(['open', 'closed', 'merged']), mergeCommit: sha.nullable(),
+  followUps: z.array(z.object({ number: z.number().int().positive(), mergeCommit: sha })).max(5).optional(),
   conflicts: z.enum(['present', 'clear', 'unknown']), queue: z.enum(['queued', 'clear', 'unknown']),
   draft: z.boolean(), forgejoInlineCursor: id.nullable().optional(), discussion: z.record(z.string(), z.object({
     revision: z.string(), bot: z.boolean(), replayable: z.boolean().optional(), objection: z.boolean(),
@@ -108,12 +109,14 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
     || !github && row.state === 'closed' && row.head.ref === `refs/pull/${row.number}/head`
       && (row.head.label === writer.branch
         || row.head.label === route.repository.split('/')[0] + ':' + writer.branch)
-  const valid = (row: z.infer<typeof pull>) => row.number === writer.prNumber && sameRepo(row.base.repo)
+  const belongs = (row: z.infer<typeof pull>) => sameRepo(row.base.repo)
     && sameRepo(row.head.repo) && originalBranch(row) && row.base.ref === route.base
     && row.user?.login?.toLowerCase() === route.publisher.toLowerCase()
     && row.body?.split(/\r?\n/).includes(pullRequestMarker(writer))
+  const valid = (row: z.infer<typeof pull>) => row.number === writer.prNumber && belongs(row)
   const identity = z.object({ login: z.string() }).parse(await read('/user'))
-  if (!sameRepo(repository.parse(await read(root))) || identity.login.toLowerCase() !== route.publisher.toLowerCase()) {
+  const liveRepository = repository.parse(await read(root))
+  if (!sameRepo(liveRepository) || identity.login.toLowerCase() !== route.publisher.toLowerCase()) {
     throw new Error('Publisher repository identity changed')
   }
   const first = pull.parse(await read(pr))
@@ -123,6 +126,22 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
     state: first.merged ? 'merged' : first.state, mergeCommit: first.merged ? first.merge_commit_sha ?? null : null,
     conflicts: first.mergeable == null ? 'unknown' : first.mergeable ? 'clear' : 'present',
     queue: 'unknown', draft: first.draft ?? false, discussion: {}, checks: {}, incomplete: [] }
+  // A writer can land a second repair PR from the same branch before the ticket closes.
+  // Keep the original binding. A list entry alone never proves a merge or authorizes delivery.
+  if (github && first.merged && !writer.workUnitId) {
+    const query = new URLSearchParams({ state: 'closed', base: route.base, per_page: '10',
+      head: liveRepository.full_name.split('/')[0] + ':' + writer.branch })
+    const listed = await read(root + '/pulls?' + query).catch(() => undefined)
+    const candidates = z.array(z.object({ number: z.number().int().positive().safe() })).safeParse(listed)
+    const followUps = []
+    for (const number of new Set(candidates.data?.map(row => row.number).filter(n => n > first.number).slice(0, 5))) {
+      const row = pull.safeParse(await read(root + '/pulls/' + number).catch(() => undefined)).data
+      if (row && row.number === number && row.state === 'closed' && row.merged && row.merge_commit_sha && belongs(row)) {
+        followUps.push({ number, mergeCommit: row.merge_commit_sha })
+      }
+    }
+    if (followUps.length) evidence.followUps = followUps
+  }
   if (options.stateOnly) return evidence
 
   const page = async <T>(path: string, parse: (wire: unknown) => T[], parameters: Record<string, string> = {}) => {

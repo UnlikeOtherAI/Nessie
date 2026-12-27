@@ -88,7 +88,7 @@ export async function moveTicketThread(
   }
   if (writer.workUnitId) throw new Error('Workflow work unit sessions stay on their assigned Computer.')
   if (writer.pendingTurn) throw new Error('Reconcile the pending T3 turn before moving the session.')
-  if (await coordinationSession(prisma, writer)) {
+  if ((await coordinationSession(prisma, writer))?.kind === 'session') {
     throw new Error('Coordinated ticket sessions cannot be moved while coordination is open.')
   }
   if (input.environmentId === link.environmentId) {

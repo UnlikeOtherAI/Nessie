@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep coding tickets moving through review",
+  "changes": [
+    "The CTO agent can answer routine technical questions in any ticket’s T3 Code session. You still handle approvals, secrets, spending and changes to the brief.",
+    "Nessie checks the ticket again when someone else merges its pull request, even if the original coding session has ended."
+  ]
+}

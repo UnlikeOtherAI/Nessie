@@ -1,6 +1,6 @@
 import { matchRoutePath } from '../../lib/route-match'
-import { FinanceCashAreaSchema, type FinanceCashArea } from '@nessie/schemas/finance-cash'
-import { FinanceLedgerActivityModeSchema } from '@nessie/schemas/finance-general-ledger-statements'
+import type { FinanceCashArea } from '@nessie/schemas/finance-cash'
+import type { FinanceLedgerActivityMode } from '@nessie/schemas/finance-general-ledger-statements'
 
 /** Every live Finance screen a person can stand on, including its tab and detail variants. */
 export const FINANCE_HELP_PAGES = [
@@ -51,22 +51,32 @@ const cashPages: Record<FinanceCashArea, CashPages> = {
   preferences: { list: 'preferences' },
 }
 
+const LEDGER_ACTIVITY_MODES: Readonly<Record<FinanceLedgerActivityMode, true>> = {
+  closing: true,
+  period: true,
+  prior: true,
+}
+
+const isCashArea = (value: string | undefined): value is FinanceCashArea =>
+  value !== undefined && Object.hasOwn(cashPages, value)
+
 const cashPage = (segments: string[], query: URLSearchParams): FinanceHelpPageId => {
-  const area = FinanceCashAreaSchema.safeParse(segments[0])
-  if (!area.success || segments.length > 2) return 'unknown'
+  const segment = segments[0]
+  if (!isCashArea(segment) || segments.length > 2) return 'unknown'
   const [, record] = segments
-  const pages = cashPages[area.data]
-  if (area.data === 'reports' && !record && query.get('view') === 'accounting') {
-    return query.get('account') && FinanceLedgerActivityModeSchema.safeParse(query.get('mode')).success
+  const pages = cashPages[segment]
+  if (segment === 'reports' && !record && query.get('view') === 'accounting') {
+    const mode = query.get('mode')
+    return query.get('account') && mode !== null && Object.hasOwn(LEDGER_ACTIVITY_MODES, mode)
       ? 'ledgerStatementActivity' : 'ledgerStatements'
   }
   if (!record) return pages.list
-  if (area.data === 'reconciliation') {
+  if (segment === 'reconciliation') {
     if (record === 'import') return 'statementImport'
     return query.get('tab') === 'statements' ? 'statement' : 'statementLine'
   }
-  if (area.data === 'suppliers' && record === 'bills') return 'unpaidBills'
-  if (area.data === 'suppliers' && query.has('bill')) return 'supplierBill'
+  if (segment === 'suppliers' && record === 'bills') return 'unpaidBills'
+  if (segment === 'suppliers' && query.has('bill')) return 'supplierBill'
   return pages.record ?? pages.list
 }
 

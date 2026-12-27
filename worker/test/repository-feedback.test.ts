@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import { feedbackChanges, repositoryFeedbackMessage, retainNotifiedFeedback,
   retainUnverified } from '../src/run/repository-feedback-changes.js'
+import { mergedTicketEvidence } from '../src/run/dev-ticket-merged-evidence.js'
 import { readRepositoryFeedback } from '../src/run/repository-feedback-read.js'
 import type { TicketWriter } from '../src/run/dev-ticket-writer.js'
 import { feedbackHost, HEAD, injection, OTHER_HEAD } from './db/repository-feedback-host-fixture.js'
@@ -11,6 +12,25 @@ for (const provider of ['forgejo', 'github'] as const) {
   const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'nessie/assignment/one', prNumber: 12, prHead: HEAD,
     intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider,
       host: provider === 'github' ? 'github.com' : 'forge.example', base: 'main' } } } as TicketWriter
+
+  if (provider === 'github') test('verify merges against the base independently of T3', async () => {
+    const host = feedbackHost(writer)
+    const tip = 'e'.repeat(40)
+    const evidence = (base: string) => mergedTicketEvidence(writer, async (path, body, policy) => {
+      if (path.endsWith('/branches/main')) return { name: 'main', commit: { sha: tip } }
+      if (path.includes('/compare/')) return { status: 'ahead', base_commit: { sha: HEAD },
+        merge_base_commit: { sha: base } }
+      return host.request(path, body, policy)
+    })
+    await assert.rejects(evidence(HEAD), /not confirmed/)
+    host.state.pull.state = 'closed'
+    host.state.pull.merged = true
+    host.state.mergeCommit = HEAD
+    assert.deepEqual((await evidence(HEAD)).merges, [{ number: 12, mergeCommit: HEAD, onBase: true }])
+    assert.equal((await evidence(OTHER_HEAD)).merges[0]?.onBase, false)
+    host.state.pull.body = 'Unrelated PR'
+    await assert.rejects(evidence(HEAD), /ownership/)
+  })
 
   test(`${provider} confirms current pages and preserves an objection when a read is partial`, async () => {
     const host = feedbackHost(writer)

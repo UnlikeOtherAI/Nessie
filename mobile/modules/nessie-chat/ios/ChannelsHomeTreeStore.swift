@@ -28,7 +28,7 @@ extension ChannelsHomeStore {
     tree.branches = tree.branches.filter { open[$0.key] == $0.value.host }
     for (agent, host) in open where tree.branches[agent] == nil {
       tree.branches[agent] = ChannelsTreeBranch(host: host)
-      Task { await readBranch(agent) }
+      Task { [weak self] in await self?.readBranch(agent) }
     }
   }
 

@@ -3,29 +3,31 @@ import { createContext, useContext } from 'react'
 import { APP_DISPLAY_NAME } from '../app-variant'
 import { nativeAppCopy } from '../lib/native-app-copy'
 import type { NativeLocale } from './native-locale'
-
-import enGB from './locales/en-GB/native.json'
-import enUS from './locales/en-US/native.json'
-import cs from './locales/cs/native.json'
-import de from './locales/de/native.json'
-import fr from './locales/fr/native.json'
-import it from './locales/it/native.json'
-import es from './locales/es/native.json'
+import type enGB from './locales/en-GB/native.json'
 
 export type NativeCopy = typeof enGB
 export type { NativeLocale } from './native-locale'
 
-const catalogues: Record<NativeLocale, NativeCopy> = {
-  'en-GB': enGB,
-  'en-US': enUS,
-  cs,
-  de,
-  fr,
-  it,
-  es,
+const LOADERS: Record<NativeLocale, () => NativeCopy> = {
+  'en-GB': () => require('./locales/en-GB/native.json') as NativeCopy,
+  'en-US': () => require('./locales/en-US/native.json') as NativeCopy,
+  cs: () => require('./locales/cs/native.json') as NativeCopy,
+  de: () => require('./locales/de/native.json') as NativeCopy,
+  fr: () => require('./locales/fr/native.json') as NativeCopy,
+  it: () => require('./locales/it/native.json') as NativeCopy,
+  es: () => require('./locales/es/native.json') as NativeCopy,
 }
 
-export const nativeCopyFor = (locale: NativeLocale): NativeCopy => nativeAppCopy(catalogues[locale], APP_DISPLAY_NAME)
+let cachedLocale: NativeLocale | null = null
+let cachedCopy: NativeCopy | null = null
+
+export const nativeCopyFor = (locale: NativeLocale): NativeCopy => {
+  if (cachedLocale === locale && cachedCopy !== null) return cachedCopy
+  const resolved = nativeAppCopy(LOADERS[locale](), APP_DISPLAY_NAME)
+  cachedLocale = locale
+  cachedCopy = resolved
+  return resolved
+}
 
 const NativeCopyContext = createContext<NativeCopy>(nativeCopyFor('en-GB'))
 export const NativeCopyProvider = NativeCopyContext.Provider

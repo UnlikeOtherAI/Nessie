@@ -29,7 +29,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     static let empty = Sections(items: [], selected: nil, creation: [], creationLabel: "")
   }
 
-  private struct BarKey: Equatable {
+  struct BarKey: Equatable {
     let bar: StackBar?
     let title: String?
     let creation: [StackCreation]
@@ -45,22 +45,22 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
   var onColumnResize: (() -> Void)?
   let supplementary = UINavigationController()
   let secondaryContainer: PadSecondaryContainer
-  private(set) var supplementaryController: InboxScreenController?
+  var supplementaryController: InboxScreenController?
   private let state = PadSectionsState()
   private let root = UIHostingController(rootView: AnyView(EmptyView()))
-  private lazy var rootFrame = PadListFrame(root)
+  lazy var rootFrame = PadListFrame(root)
   /// The open section's list as it stands over the sections.
-  private var listFrame: PadListFrame?
+  var listFrame: PadListFrame?
   let palette: ChatPalette
   let toShell: (_ id: String, _ value: String) -> Void
   /// The history controls under the list column (`PadColumnHistory.swift`).
   var history: StackHistory?
   private let command: (_ owner: String, _ revision: Int, _ id: String, _ value: String) -> Void
   private var sections = PadColumns.remembered
-  private var screen: MenuScreenController?
+  var screen: MenuScreenController?
   /// A section whose list reads its own rows.
-  private var listPage: UIViewController?
-  private(set) var homeController: HomeScreenController?
+  var listPage: UIViewController?
+  var homeController: HomeScreenController?
   private var menu: PhoneStackHost.Menu?
   private var listSection: String?
   private(set) var currentBounds: CGRect = .zero
@@ -88,11 +88,11 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     gesture.delegate = self
     return gesture
   }()
-  private var wanted: [UIViewController] = []
-  private var settling: DispatchWorkItem?
+  var wanted: [UIViewController] = []
+  var settling: DispatchWorkItem?
   private var bar: StackBar?
   private var rootBar: BarKey?
-  private var listBar: BarKey?
+  var listBar: BarKey?
   private var barIdentityKey: (teamName: String, language: String) = ("", "")
 
   var activeSectionKey: String { sections.selected ?? listSection ?? "channels" }
@@ -366,7 +366,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.06, execute: work)
   }
 
-  private func settle() {
+  func settle() {
     settling?.cancel()
     settling = nil
     let showsList = signedIn && listSection != nil && !browsing

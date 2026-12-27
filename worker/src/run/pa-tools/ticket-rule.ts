@@ -56,7 +56,8 @@ const steeringComment = async (context: BuiltinToolRuntimeContext, id: string) =
     }),
   ])
   const delivery = comment && event ? await prisma.agentTriggerDelivery.findFirst({
-    where: { triggerId: work.triggerId, dedupeKey: `ticket:${work.triggerId}:${event.id}`, status: 'delivered' },
+    where: { triggerId: work.triggerId, dedupeKey: `ticket:${work.triggerId}:${event.id}`,
+      OR: [{ status: 'delivered' }, { status: 'skipped', errorMessage: 'trigger_paused' }] },
     select: { payload: true },
   }) : null
   const delivered = deliveredComment.safeParse(delivery?.payload)

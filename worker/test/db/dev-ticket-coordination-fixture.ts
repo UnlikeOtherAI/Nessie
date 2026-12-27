@@ -18,7 +18,7 @@ type Calls = { name: string; args: Record<string, unknown> }[]
 const response = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
 export const ring = 'dev-fixture'
 
-export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend') {
+export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend' | 'ordinary') {
   const { prisma } = parent
   const { organizationId, teamId, projectId, agentId, channelId, triggerId } = seed
   const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
@@ -59,6 +59,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     executorCommandEncryptionSecret: ring }
   ctx.run.id = run.id
   const route = fixtureRoute(seed, environmentId, machine.id)
+  if (kind === 'ordinary') route.isolation = 'stock'
   const routes = async () => [route]
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
@@ -66,7 +67,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     position: null as number | null,
     lost: false, question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
-    refuseLaunch: false, questionToolActivity: false }
+    model: 'fixture', refuseLaunch: false, questionToolActivity: false }
   const questionKey = (question: string) => createHash('sha256').update(question).digest('hex')
   const classificationInputs: unknown[] = []
   const classifier: DecisionModelClient = { evaluate: async input => {
@@ -93,10 +94,15 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     if (name === 't3_thread_launch') {
       if (remote.refuseLaunch) return { isError: true, content: [],
         structuredContent: { code: 'invalid_request', message: 'Unknown approved branch' } }
-      assert.equal(args.message, undefined)
+      if (kind === 'ordinary') {
+        assert.match(String(args.message), /resolve conflicts/i)
+        remote.latest = randomUUID()
+        remote.active = true
+      } else assert.equal(args.message, undefined)
       assert.equal((args.workspaceStrategy as { branch: string }).branch, branch)
       threadId = randomUUID()
-      return response({ threadId, projectId: 'demo', modelSelection: args.modelSelection, runId: null, status: null })
+      return response({ threadId, projectId: 'demo', modelSelection: args.modelSelection,
+        runId: remote.latest, status: remote.active ? 'running' : null })
     }
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
@@ -106,7 +112,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         latestRunId: remote.latest, activeRunId: remote.active ? remote.latest : null,
         pendingRequestCount: Number(!!remote.question) + Number(!!remote.protectedItem),
         runtimeMode: 'approval-required',
-        providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
+        providerInstanceId: 'codex', model: remote.model, updatedAt: at },
       recentRuns: remote.latest ? [{ runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
         startedAt: at, providerInstanceId: 'codex', model: 'fixture' }] : [],
       items: [...(remote.question ? [{ sourceThreadId: threadId,
@@ -129,7 +135,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       hasMore: remote.hasMore, nextPosition: remote.position,
     })
     if (name === 't3_thread_send') {
-      assert.equal(args.mode, 'queue')
+      assert.equal(args.mode, kind === 'ordinary' ? undefined : 'queue')
       const key = String(args.clientRequestId)
       const seen = messages.get(key)
       if (seen) {
@@ -168,13 +174,14 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     return response({ sequence: 5 })
   }, async () => {}) })
   const launch = (override?: Record<string, unknown>) =>
-    runDevThread('dev_thread_start', { ...fixtureStart(seed, task.id, environmentId), coordination: kind,
+    runDevThread('dev_thread_start', { ...fixtureStart(seed, task.id, environmentId),
+      ...(kind === 'ordinary' ? {} : { coordination: kind }),
       ...override }, ctx, connect, routes)
   const started = await launch()
   assert.ok('sessionId' in started)
   const sessionId = started.sessionId as string
-  const session = await prisma.devTicketCoordination.findFirstOrThrow({ where: { writerId: sessionId, kind: 'session' } })
-  assert.equal(session.coordinatorRunId, run.id)
+  const session = await prisma.devTicketCoordination.findFirst({ where: { writerId: sessionId, kind: 'session' } })
+  assert.equal(session?.coordinatorRunId, kind === 'ordinary' ? undefined : run.id)
   const wakes = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } }).then(row => row.wakeCount)
   const update = () => ({ wakeTicketWork: async (tx, input) => {
     assert.ok(!JSON.stringify(input.event).includes('protected prompt text'))

@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Povezani poštni predali: iskanje, branje, urejanje, osnutki, pošiljanje z možnostjo razveljavitve ter shranjevanje pošte v Nessie."
+          "covers": "Povezani poštni predali: iskanje, branje, urejanje, osnutki, pošiljanje z možnostjo razveljavitve ter shranjevanje pošte v Nessie. Priložite lokalne datoteke ali dokumente, ki jih lahko berete v tej ekipi. Pri IMAP pošljite neposredno brez shranjevanja osnutka."
         },
         "channelsInbox": {
           "title": "Nabiralnik kanalov",

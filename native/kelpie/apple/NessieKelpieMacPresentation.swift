@@ -24,6 +24,7 @@ final class NessieKelpieMacPresentation: NSObject, NessieKelpiePresentation, NSW
     var onClose: (() -> Void)?
     private var window: NSWindow?
     private weak var browser: KelpieBrowserSession?
+    var isVisible: Bool { window?.isVisible == true }
 
     func show(_ browser: KelpieBrowserSession) async throws {
         if let window {

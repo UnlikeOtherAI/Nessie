@@ -26,28 +26,16 @@ final class ChatReadCache: @unchecked Sendable {
     let requestKey: String
   }
 
-  private struct DiskEnvelope: Codable {
-    let version: Int
-    let requestKey: String?
-    let etag: String?
-    let deltaBase: String?
-    let contentHash: String?
-    let syncAt: String?
-    let storedAtEpoch: TimeInterval
-    let json: String
-  }
-
-  private static let diskVersion = 1
-  private static let maxMemoryEntries = 300
-  private static let maxDiskEntriesPerScope = 500
-  private static let maxDiskBytesPerScope = 64 * 1024 * 1024
-  private static let maxDiskAge: TimeInterval = 7 * 24 * 60 * 60
+  private static let maxMemoryEntries = 48
+  private static let maxMemoryBytes = 4 * 1024 * 1024
   private static let freshWindow: TimeInterval = 3.0
 
   private let lock = NSLock()
   private let diskQueue = DispatchQueue(label: "works.nessie.chat.read-cache.disk", qos: .utility)
-  private let diskRoot: URL?
+  let diskRoot: URL?
   private var entries: [Key: Record] = [:]
+  private var entryBytes: [Key: Int] = [:]
+  private var totalMemoryBytes = 0
   private var order: [Key] = []
   private var knownDiskMisses: Set<Key> = []
   private var lastMutation: [String: TimeInterval] = [:]
@@ -60,7 +48,10 @@ final class ChatReadCache: @unchecked Sendable {
     #if canImport(UIKit)
     NotificationCenter.default.addObserver(
       forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil
-    ) { [weak self] _ in self?.clear() }
+    ) { [weak self] _ in self?.clearMemory() }
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
+    ) { [weak self] _ in self?.clearMemory() }
     #endif
     diskQueue.async { [weak self] in self?.sweepExpiredDiskScopes() }
   }
@@ -210,8 +201,7 @@ final class ChatReadCache: @unchecked Sendable {
     }
     let key = Key(scope: scope, requestKey: requestKey)
     lock.withLock {
-      entries.removeValue(forKey: key)
-      order.removeAll { $0 == key }
+      removeMemory(key: key)
       knownDiskMisses.insert(key)
     }
     diskQueue.async { [weak self] in
@@ -232,7 +222,7 @@ final class ChatReadCache: @unchecked Sendable {
         guard key.scope == scope else { return true }
         return !prefixes.contains { key.requestKey.contains($0) }
       }
-      order.removeAll { entries[$0] == nil }
+      rebuildMemoryBookkeeping()
       knownDiskMisses.removeAll()
     }
     diskQueue.async { [weak self] in
@@ -254,7 +244,7 @@ final class ChatReadCache: @unchecked Sendable {
     guard !generation.isEmpty else { return }
     lock.withLock {
       entries = entries.filter { $0.value.generation != generation && $0.key.scope != generation }
-      order.removeAll { key in entries[key] == nil }
+      rebuildMemoryBookkeeping()
       lastMutation.removeValue(forKey: generation)
     }
   }
@@ -264,7 +254,7 @@ final class ChatReadCache: @unchecked Sendable {
     lock.withLock {
       epoch &+= 1
       entries = entries.filter { $0.key.scope != scope && (generation.isEmpty || $0.value.generation != generation) }
-      order.removeAll { key in entries[key] == nil }
+      rebuildMemoryBookkeeping()
       knownDiskMisses = knownDiskMisses.filter { $0.scope != scope }
       if !generation.isEmpty { lastMutation.removeValue(forKey: generation) }
     }
@@ -279,7 +269,7 @@ final class ChatReadCache: @unchecked Sendable {
       kept = scopes
       epoch &+= 1
       entries = entries.filter { scopes.contains($0.key.scope) }
-      order.removeAll { entries[$0] == nil }
+      rebuildMemoryBookkeeping()
       knownDiskMisses = knownDiskMisses.filter { scopes.contains($0.scope) }
     }
     let names = Set(scopes.map { NativeDeltaCodec.sha256Hex($0) })
@@ -293,13 +283,27 @@ final class ChatReadCache: @unchecked Sendable {
     }
   }
 
+  /// Releases all in-memory records while preserving disk persistence and mutation fences.
+  func clearMemory() {
+    lock.withLock {
+      epoch &+= 1
+      entries.removeAll(keepingCapacity: false)
+      entryBytes.removeAll(keepingCapacity: false)
+      totalMemoryBytes = 0
+      order.removeAll(keepingCapacity: false)
+      knownDiskMisses.removeAll(keepingCapacity: false)
+    }
+  }
+
   func clear() {
     lock.withLock {
       epoch &+= 1
-      entries.removeAll()
-      order.removeAll()
-      knownDiskMisses.removeAll()
-      lastMutation.removeAll()
+      entries.removeAll(keepingCapacity: false)
+      entryBytes.removeAll(keepingCapacity: false)
+      totalMemoryBytes = 0
+      order.removeAll(keepingCapacity: false)
+      knownDiskMisses.removeAll(keepingCapacity: false)
+      lastMutation.removeAll(keepingCapacity: false)
     }
   }
 
@@ -351,150 +355,38 @@ final class ChatReadCache: @unchecked Sendable {
   /// Asked with the lock held.
   private func holds(_ scope: String) -> Bool { kept?.contains(scope) ?? true }
 
+  private func removeMemory(key: Key) {
+    entries.removeValue(forKey: key)
+    if let removed = entryBytes.removeValue(forKey: key) { totalMemoryBytes = max(0, totalMemoryBytes - removed) }
+    order.removeAll { $0 == key }
+  }
+
+  private func rebuildMemoryBookkeeping() {
+    order.removeAll { entries[$0] == nil }
+    entryBytes = entryBytes.filter { entries[$0.key] != nil }
+    totalMemoryBytes = entryBytes.values.reduce(0, +)
+  }
+
   private func insertMemory(key: Key, record: Record) {
+    let cost = record.value.estimatedMemoryBytes
+    if let prior = entryBytes[key] { totalMemoryBytes = max(0, totalMemoryBytes - prior) }
+    if cost > Self.maxMemoryBytes {
+      entries.removeValue(forKey: key)
+      entryBytes.removeValue(forKey: key)
+      order.removeAll { $0 == key }
+      return
+    }
     entries[key] = record
+    entryBytes[key] = cost
+    totalMemoryBytes += cost
     order.removeAll { $0 == key }
     order.append(key)
-    while order.count > Self.maxMemoryEntries {
+    while order.count > Self.maxMemoryEntries || (totalMemoryBytes > Self.maxMemoryBytes && order.count > 1) {
       let evicted = order.removeFirst()
       entries.removeValue(forKey: evicted)
-    }
-  }
-
-  private func scopeDirectory(scope: String) -> URL? {
-    guard let root = diskRoot else { return nil }
-    return root.appendingPathComponent(NativeDeltaCodec.sha256Hex(scope), isDirectory: true)
-  }
-
-  private func diskFileURL(scope: String, requestKey: String) -> URL? {
-    scopeDirectory(scope: scope)?.appendingPathComponent(NativeDeltaCodec.sha256Hex(requestKey) + ".json")
-  }
-
-  private func loadFromDisk(scope: String, requestKey: String) -> Record? {
-    guard let file = diskFileURL(scope: scope, requestKey: requestKey), let data = try? Data(contentsOf: file) else {
-      return nil
-    }
-    guard let envelope = try? JSONDecoder().decode(DiskEnvelope.self, from: data),
-      envelope.version == Self.diskVersion
-    else {
-      try? FileManager.default.removeItem(at: file)
-      return nil
-    }
-    let nowEpoch = Date().timeIntervalSince1970
-    if nowEpoch - envelope.storedAtEpoch > Self.maxDiskAge || envelope.storedAtEpoch > nowEpoch + 300 {
-      try? FileManager.default.removeItem(at: file)
-      return nil
-    }
-    guard let decoded = ChatValue.decodeJSON(Data(envelope.json.utf8)) else {
-      try? FileManager.default.removeItem(at: file)
-      return nil
-    }
-    return Record(
-      value: decoded, etag: envelope.etag, deltaBase: envelope.deltaBase,
-      contentHash: envelope.contentHash, syncAt: envelope.syncAt, storedAt: 0, generation: ""
-    )
-  }
-
-  private func saveToDisk(scope: String, requestKey: String, record: Record) {
-    guard let dir = scopeDirectory(scope: scope),
-      let file = diskFileURL(scope: scope, requestKey: requestKey)
-    else { return }
-    let canonical = NativeDeltaCodec.canonicalJSON(record.value)
-    if canonical.utf8.count > 2 * 1024 * 1024 {
-      try? FileManager.default.removeItem(at: file)
-      return
-    }
-    let envelope = DiskEnvelope(
-      version: Self.diskVersion,
-      requestKey: requestKey,
-      etag: record.etag,
-      deltaBase: record.deltaBase,
-      contentHash: record.contentHash ?? NativeDeltaCodec.sha256Hex(canonical),
-      syncAt: record.syncAt,
-      storedAtEpoch: Date().timeIntervalSince1970,
-      json: canonical
-    )
-    guard let encoded = try? JSONEncoder().encode(envelope) else { return }
-    let fm = FileManager.default
-    do {
-      try fm.createDirectory(at: dir, withIntermediateDirectories: true)
-      var mutableDir = dir
-      var values = URLResourceValues()
-      values.isExcludedFromBackup = true
-      try? mutableDir.setResourceValues(values)
-      var options: Data.WritingOptions = [.atomic]
-      #if os(iOS)
-      options.insert(.completeFileProtectionUntilFirstUserAuthentication)
-      #endif
-      try encoded.write(to: file, options: options)
-      pruneScopeDirectoryIfNeeded(dir)
-    } catch {
-      return
-    }
-  }
-
-  private func removeDiskMatching(scope: String, substrings: [String]) {
-    guard let dir = scopeDirectory(scope: scope),
-      let urls = try? FileManager.default.contentsOfDirectory(
-        at: dir, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]
-      )
-    else { return }
-    for url in urls {
-      guard let data = try? Data(contentsOf: url),
-        let env = try? JSONDecoder().decode(DiskEnvelope.self, from: data),
-        let reqKey = env.requestKey
-      else { continue }
-      if substrings.contains(where: { reqKey.contains($0) }) {
-        try? FileManager.default.removeItem(at: url)
+      if let removed = entryBytes.removeValue(forKey: evicted) {
+        totalMemoryBytes = max(0, totalMemoryBytes - removed)
       }
-    }
-  }
-
-  private func pruneScopeDirectoryIfNeeded(_ dir: URL) {
-    let fm = FileManager.default
-    guard let urls = try? fm.contentsOfDirectory(
-      at: dir, includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey],
-      options: [.skipsHiddenFiles]
-    ) else { return }
-    var totalBytes = 0
-    var items: [(url: URL, date: Date, size: Int)] = []
-    for url in urls {
-      let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
-      let size = values?.fileSize ?? 0
-      totalBytes += size
-      items.append((url, values?.contentModificationDate ?? .distantPast, size))
-    }
-    guard items.count > Self.maxDiskEntriesPerScope || totalBytes > Self.maxDiskBytesPerScope else {
-      return
-    }
-    items.sort { $0.date < $1.date }
-    var remainingCount = items.count
-    var remainingBytes = totalBytes
-    for item in items where remainingCount > Self.maxDiskEntriesPerScope || remainingBytes > Self.maxDiskBytesPerScope {
-      if (try? fm.removeItem(at: item.url)) != nil {
-        remainingCount -= 1
-        remainingBytes -= item.size
-      }
-    }
-  }
-
-  private func sweepExpiredDiskScopes() {
-    guard let root = diskRoot else { return }
-    let fm = FileManager.default
-    guard let scopes = try? fm.contentsOfDirectory(
-      at: root, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]
-    ) else { return }
-    let cutoff = Date().addingTimeInterval(-Self.maxDiskAge)
-    for dir in scopes {
-      guard let files = try? fm.contentsOfDirectory(
-        at: dir, includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles]
-      ) else { continue }
-      var remaining = 0
-      for file in files {
-        let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
-        if let modified, modified < cutoff { try? fm.removeItem(at: file) } else { remaining += 1 }
-      }
-      if remaining == 0 { try? fm.removeItem(at: dir) }
     }
   }
 }

@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Lower memory use when switching apps",
+  "changes": ["Nessie releases cached images and inactive screens when you switch apps or your device needs memory."]
+}

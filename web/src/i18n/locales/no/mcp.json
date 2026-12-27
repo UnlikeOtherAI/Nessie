@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "E-post",
-          "covers": "Tilkoblede postkasser: søk, les, organiser, skriv utkast, send med angre, og arkiver e-post i Nessie."
+          "covers": "Tilkoblede postkasser: søk, les, organiser, skriv utkast, send med angre, og arkiver e-post i Nessie. Legg ved lokale filer eller dokumenter du kan lese i dette teamet. Med IMAP sender du direkte uten å lagre et utkast."
         },
         "channelsInbox": {
           "title": "Innboks for kanaler",

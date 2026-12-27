@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Povezani poštanski sandučići: pretraga, čitanje, organizovanje, pisanje nacrta, slanje s mogućnošću poništavanja i arhiviranje pošte u Nessie."
+          "covers": "Povezani poštanski sandučići: pretraga, čitanje, organizovanje, pisanje nacrta, slanje s mogućnošću poništavanja i arhiviranje pošte u Nessie. Priložite lokalne datoteke ili dokumente koje možete čitati u ovom timu. Za IMAP pošaljite direktno bez nacrta."
         },
         "channelsInbox": {
           "title": "Pristigle poruke kanala",

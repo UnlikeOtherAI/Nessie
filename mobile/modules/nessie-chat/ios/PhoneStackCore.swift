@@ -28,6 +28,10 @@ final class CoreStack {
     return screen
   }
 
+  func remove(for key: String) -> UIViewController? {
+    shelf.removeValue(forKey: key)
+  }
+
   func keeps(_ screen: UIViewController) -> Bool { shelf.values.contains { $0 === screen } }
 
   /// Every screen that may come back, whether it is in the stack now or not.
@@ -61,7 +65,15 @@ final class CoreStack {
     tab = ""
   }
 
-  static func dispose(_ screen: UIViewController) { (screen as? ChatScreenController)?.dispose() }
+  static func dispose(_ screen: UIViewController) {
+    switch screen {
+    case let chat as ChatScreenController: chat.dispose()
+    case let inbox as InboxScreenController: inbox.dispose()
+    case let home as HomeScreenController: home.dispose()
+    case let menu as MenuScreenController: menu.dispose()
+    default: break
+    }
+  }
 }
 
 /// What the app core says is open, drawn. The core sends the whole history of the selected tab; this
@@ -78,6 +90,8 @@ extension PhoneStackHost {
   func coreStack(_ message: StackMessage) {
     guard let entries = message.entries, let top = entries.last, let generation = message.generation,
       (message.answered ?? 0) >= core.sent else { return }
+    let staySuspended = suspendedTopForBackground && UIApplication.shared.applicationState == .background
+    if !staySuspended { suspendedTopForBackground = false }
     let fresh = core.generation != generation
     let moved = fresh || core.tab != (message.tab ?? "")
     if fresh {
@@ -95,7 +109,9 @@ extension PhoneStackHost {
     pad?.homeController?.store.selectedPath = top.address
     setPhoneClientsSplit(message.clientsSplit == true && pad == nil)
     showPhoneClientsMenu()
-    placeCore(moved: moved)
+    if !staySuspended {
+      placeCore(moved: moved)
+    }
     core.trim(keeping: Set(entries.map(\.key)).union(message.live ?? []))
   }
 
@@ -136,6 +152,13 @@ extension PhoneStackHost {
     case "floor":
       return core.shelf[entry.key] as? ChannelsEmptyFloorController ?? core.keep(
         ChannelsEmptyFloorController(palette: palette), for: entry.key)
+    case "deferred":
+      if let stub = core.shelf[entry.key] as? DeferredStackScreenController { return stub }
+      let priorTitle = core.shelf[entry.key]?.navigationItem.title
+      if let prior = core.remove(for: entry.key) { CoreStack.dispose(prior) }
+      return core.keep(
+        DeferredStackScreenController(key: entry.key, address: entry.address, title: priorTitle, palette: palette),
+        for: entry.key)
     case "page":
       if let api = coreSession(entry) { return corePage(entry, api: api) }
     default: break

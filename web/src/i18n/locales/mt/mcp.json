@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posta",
-          "covers": "Mailboxes konnessi: tfittxija, qari, organizzazzjoni, abbozzi, bagħtu b’undo, u poġġi l-posta f’Nessie."
+          "covers": "Mailboxes konnessi: tfittxija, qari, organizzazzjoni, abbozzi, bagħtu b’undo, u poġġi l-posta f’Nessie. Ehmeż fajls lokali jew dokumenti li tista’ taqra f’dan it-tim. Bl-IMAP, ibgħat direttament mingħajr ma tissejvja abbozz."
         },
         "channelsInbox": {
           "title": "Inbox tal-Channels",

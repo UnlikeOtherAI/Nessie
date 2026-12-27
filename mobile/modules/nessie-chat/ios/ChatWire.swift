@@ -93,6 +93,19 @@ enum ChatValue: Hashable, Decodable {
     case .null: return NSNull()
     }
   }
+  /// Rough RAM footprint of this decoded tree, used to bound in-memory read caches.
+  var estimatedMemoryBytes: Int {
+    switch self {
+    case .object(let object):
+      return 64 + object.reduce(0) { $0 + 48 + $1.key.utf8.count + $1.value.estimatedMemoryBytes }
+    case .array(let array):
+      return 48 + array.reduce(0) { $0 + 24 + $1.estimatedMemoryBytes }
+    case .string(let text):
+      return 32 + text.utf8.count
+    case .number, .flag, .null:
+      return 24
+    }
+  }
 }
 
 final class ChatRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {

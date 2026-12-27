@@ -1,10 +1,13 @@
+import { EmailAttachmentError } from '@nessie/runtime'
 import { Readable } from 'node:stream'
 import { MESSAGE_UPLOAD_MAX_BYTES, reviewUrlForMailPresentation } from '@nessie/schemas'
 import { ConnectedMailError } from '@nessie/team-admin'
 import { documentReadKind, readLocalAttachmentContent } from '@nessie/worker/attachment-content'
 import { z } from 'zod'
 
+import { beginMailUpload, fileDetails } from '../mail-upload.js'
 import type { GrantedMailbox, McpMailRuntime } from '../mail-runtime.js'
+import { MessageUploadError } from '../../services/message-upload.js'
 import { createKnowledgeFilePage } from '../../services/knowledge-file-create.js'
 import { resolveKnowledgeSpaceWrite } from '../../services/knowledge-space-write.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -232,10 +235,14 @@ export const mailAttachmentTools = (): McpToolDefinition[] => [
     title: 'Upload a file for mail',
     effect: 'write',
     description:
-      'Stage a file (base64 or UTF-8 text, up to 25 MiB) or validate an existing documentId for '
-      + 'attaching to a mail draft or send.',
+      'For a local file provide filename, contentType, sizeBytes and optional sha256. PUT the raw file with '
+      + 'Content-Length and the returned headers to uploadUrl within five minutes. Pass the response attachmentId '
+      + 'to nessie_mail_send. Alternatively supply text, contentBase64, attachmentId or a readable documentId '
+      + 'in the sending team. Maximum 25 MiB.',
     inputSchema: {
-      filename: z.string().trim().min(1).max(240).optional(),
+      sizeBytes: fileDetails.shape.sizeBytes.optional(),
+      sha256: fileDetails.shape.sha256,
+      filename: fileDetails.shape.filename.optional(),
       contentType: z.string().trim().min(3).max(200).optional(),
       contentBase64: z.string().max(MAX_UPLOAD_BASE64_CHARS).optional(),
       text: z.string().max(2_000_000).optional(),
@@ -251,9 +258,28 @@ export const mailAttachmentTools = (): McpToolDefinition[] => [
         const remaining = await mail.releaseGrants()
         if (!remaining) return MAIL_UNAVAILABLE
         try {
+          const sources = [input.sizeBytes, input.contentBase64, input.text, input.attachmentId, input.documentId]
+          if (sources.filter(value => value !== undefined).length !== 1
+            || (input.sha256 !== undefined && input.sizeBytes === undefined)) {
+            return { code: 'VALIDATION_ERROR', error: 'Choose one file source. Use sha256 only with sizeBytes.' }
+          }
+          if (input.sizeBytes !== undefined) {
+            const details = fileDetails.safeParse(input)
+            if (!details.success) return { code: 'VALIDATION_ERROR', error: 'Provide a filename and valid MIME type.' }
+            if (!context.publicOrigin) return { code: 'UPLOAD_UNAVAILABLE', error: 'No upload origin configured.' }
+            const origin = new URL(context.publicOrigin)
+            if (mail.localPort) origin.port = String(mail.localPort)
+            return beginMailUpload(mail.secret, origin.href, context.actorContext, details.data)
+          }
           return await mail.actions.uploadFile(input as never)
         } catch (error) {
-          return { code: mailFailureCode(error), error: 'File could not be staged under the 25 MiB cap.' }
+          if (error instanceof MessageUploadError) return { code: error.code, error: error.message }
+          if (error instanceof EmailAttachmentError && error.code === 'ATTACHMENTS_UNAVAILABLE') {
+            return { code: error.code, error: 'Select a file you can read in the sending team.' }
+          }
+          const code = error instanceof EmailAttachmentError ? 'too_large' : mailFailureCode(error)
+          return { code, error: code === 'too_large'
+            ? 'Choose a non-empty file up to 25 MiB.' : 'File could not be staged.' }
         }
       })
     },
