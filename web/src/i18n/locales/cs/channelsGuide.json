@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Povinná oznámení správců</strong> pošle upozornění na každý příspěvek správce každé aktivní osobě v týmu kanálu kromě hostů a autora. Ztišení kanálu je nevypne a kanál musí zůstat veřejný.",
-      "Čtenáři stisknou <strong>Potvrdit</strong>. U oznámení, které vyžaduje potvrzení, jsou odpovědi vypnuté.",
+      "Čtenáři stisknou <strong>Potvrdit</strong>. U oznámení, které vyžaduje potvrzení, jsou odpovědi vypnuté. Pokud se stav potvrzení nenačte, zkuste to znovu přímo u oznámení.",
       "Autor a ostatní správci oznámení stisknou <strong>Zobrazit potvrzení</strong>, aby viděli, kdo potvrdil, kdo ho viděl bez potvrzení a kdo ho neviděl.",
-      "Správce, který ho zveřejnil, může stisknout <strong>Připomenout nepotvrzeným</strong>."
+      "Správce, který ho zveřejnil, může stisknout <strong>Připomenout nepotvrzeným</strong>. Do počtu čekajících připomínek se započítávají jen ty, které už jsou ve frontě k odeslání."
     ],
     "after": [
       "Seznam lidí, kteří mají potvrdit, se při zveřejnění pevně nastaví, a vy v něm nejste. U sdíleného kanálu je to organizace, u kanálu projektu tým. Nemusí se připojit ke kanálu."

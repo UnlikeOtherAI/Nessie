@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Obligatoriske administratorkunngjøringer</strong> sender et varsel for hver administratorpost til hver aktiv person i kanalens team, unntatt gjester og forfatteren. Å dempe kanalen slår ikke av disse, og kanalen må forbli offentlig.",
-      "Leserne trykker på <strong>Bekreft lesing</strong>. Svar er slått av på en kunngjøring som krever bekreftelse.",
+      "Leserne trykker på <strong>Bekreft lesing</strong>. Svar er slått av på en kunngjøring som krever bekreftelse. Hvis bekreftelsesstatusen ikke lastes inn, kan du prøve på nytt i selve kunngjøringen.",
       "Forfatteren og andre administratorer for kunngjøringer trykker på <strong>Se bekreftelser</strong> for å se hvem som har bekreftet, hvem som har sett den uten å bekrefte, og hvem som ikke har sett den.",
-      "Administratoren som la den ut, kan trykke på <strong>Minn om ubekreftede</strong>."
+      "Administratoren som la den ut, kan trykke på <strong>Minn om ubekreftede</strong>. Bare påminnelser som ligger i kø for sending, regnes som ventende."
     ],
     "after": [
       "Listen over personer som skal bekrefte, låses når du legger ut kunngjøringen, og du er ikke med på den. For en delt kanal er det organisasjonen; for en prosjektkanal er det teamet. De må ikke være med i kanalen."

@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Verplichte beheerdersaankondigingen</strong> stuurt een melding voor elk beheerdersbericht naar elk actief persoon in het team van het kanaal, behalve gasten en de auteur. Het dempen van het kanaal schakelt deze meldingen niet uit, en het kanaal moet openbaar blijven.",
-      "Lezers drukken op <strong>Bevestigen</strong>. Bij een aankondiging die bevestiging vraagt, zijn antwoorden uitgeschakeld.",
+      "Lezers drukken op <strong>Bevestigen</strong>. Bij een aankondiging die bevestiging vraagt, zijn antwoorden uitgeschakeld. Als de bevestigingsstatus niet wordt geladen, probeer het dan opnieuw bij de aankondiging zelf.",
       "De auteur en andere beheerders van aankondigingen drukken op <strong>Bevestigingen bekijken</strong> om te zien wie heeft bevestigd, wie het heeft gezien zonder te bevestigen, en wie het nog niet heeft gezien.",
-      "De beheerder die de aankondiging heeft geplaatst, kan op <strong>Niet-bevestigden herinneren</strong> drukken."
+      "De beheerder die de aankondiging heeft geplaatst, kan op <strong>Niet-bevestigden herinneren</strong> drukken. Alleen herinneringen in de verzendwachtrij tellen mee als in behandeling."
     ],
     "after": [
       "De lijst met mensen die om bevestiging wordt gevraagd, wordt vastgelegd op het moment dat je plaatst, en jij staat er niet op. Voor een gedeeld kanaal is dat de organisatie; voor een projectkanaal is dat het team. Zij hoeven het kanaal niet in te gaan."

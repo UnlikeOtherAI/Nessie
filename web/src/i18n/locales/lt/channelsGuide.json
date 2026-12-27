@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Privalomi administratoriaus pranešimai</strong> siunčia įspėjimą apie kiekvieną administratoriaus įrašą kiekvienam aktyviam kanalo komandos žmogui, išskyrus svečius ir autorių. Kanalo nutildymas šių pranešimų neišjungia, o kanalas turi likti viešas.",
-      "Skaitytojai paspaudžia <strong>Patvirtinti</strong>. Pranešimuose, kuriems reikia patvirtinimo, atsakymai išjungti.",
+      "Skaitytojai paspaudžia <strong>Patvirtinti</strong>. Pranešimuose, kuriems reikia patvirtinimo, atsakymai išjungti. Jei patvirtinimo būsenos įkelti nepavyksta, bandykite dar kartą pačiame pranešime.",
       "Autorius ir kiti pranešimų administratoriai paspaudžia <strong>Peržiūrėti patvirtinimus</strong>, kad pamatytų, kas patvirtino, kas peržiūrėjo nepatvirtindamas ir kas dar nėra peržiūrėjęs.",
-      "Administratorius, paskelbęs pranešimą, gali paspausti <strong>Priminti nepatvirtinusiems</strong>."
+      "Administratorius, paskelbęs pranešimą, gali paspausti <strong>Priminti nepatvirtinusiems</strong>. Laukiančiais laikomi tik siuntimo eilėje esantys priminimai."
     ],
     "after": [
       "Žmonių, kurių prašoma patvirtinti, sąrašas fiksuojamas, kai skelbiate pranešimą, ir jūsų į jį neįtraukiama. Bendram kanalui tai yra organizacija, o projekto kanalui — komanda. Jiems nereikia prisijungti prie kanalo."

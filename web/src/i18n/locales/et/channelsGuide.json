@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Kohustuslikud administraatori teadaanded</strong> saadavad igast administraatori postitusest teavituse igale aktiivsele inimesele kanali meeskonnas, välja arvatud külalised ja autor. Kanali vaigistamine neid ei lülita välja ning kanal peab jääma avalikuks.",
-      "Lugejad vajutavad <strong>Kinnita lugemine</strong>. Kinnitust nõudvale teadaandele vastamine on välja lülitatud.",
+      "Lugejad vajutavad <strong>Kinnita lugemine</strong>. Kinnitust nõudvale teadaandele vastamine on välja lülitatud. Kui kinnituse olekut ei õnnestu laadida, proovi uuesti teate juures.",
       "Teate autor ja teised teadaannete administraatorid vajutavad <strong>Vaata kinnitusi</strong>, et näha, kes on kinnitanud, kes on seda näinud ilma kinnitamata ja kes ei ole seda näinud.",
-      "Administraator, kes selle postitas, saab vajutada <strong>Tuleta kinnitamata inimestele meelde</strong>."
+      "Administraator, kes selle postitas, saab vajutada <strong>Tuleta kinnitamata inimestele meelde</strong>. Ootel on ainult saatmisjärjekorras olevad meeldetuletused."
     ],
     "after": [
       "Nende inimeste nimekiri, keda palutakse kinnitada, fikseeritakse postituse hetkel ja sind sinna ei arvata. Jagatud kanali puhul on see organisatsioon; projekti kanali puhul meeskond. Nad ei pea kanaliga liituma."

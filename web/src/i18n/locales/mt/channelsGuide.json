@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Avvizi obbligatorji tal-amministrazzjoni</strong> jibgħat avviż għal kull post tal-amministrazzjoni lil kull persuna attiva fit-tim tal-kanal, minbarra l-gwesti u l-awtur. Li tagħmel mute għall-kanal ma jitfixklux, u l-kanal irid jibqa’ pubbliku.",
-      "Il-qarrejja jagħfsu <strong>Ikkonferma l-qari</strong>. It-tweġibiet huma mitfija fuq avviż li jeħtieġ konferma.",
+      "Il-qarrejja jagħfsu <strong>Ikkonferma l-qari</strong>. It-tweġibiet huma mitfija fuq avviż li jeħtieġ konferma. Jekk l-istatus tal-konferma ma jitgħabbiex, erġa’ pprova mill-avviż innifsu.",
       "L-awtur u amministraturi oħra tal-avviżi jagħfsu <strong>Ara l-konfermi</strong> biex jaraw min ikkonferma, min rah bla ma kkonferma u min ma rahx.",
-      "L-amministratur li bagħtu jista' jagħfas <strong>Ftakar lil dawk li ma kkonfermawx</strong>."
+      "L-amministratur li bagħtu jista' jagħfas <strong>Ftakar lil dawk li ma kkonfermawx</strong>. It-tfakkiriet fil-kju biex jintbagħtu biss jitqiesu bħala pendenti."
     ],
     "after": [
       "Il-lista ta' min jintalab jikkonferma tinbena meta tibgħat, u ma tinkludikx lilek. Għal kanal kondiviż hija l-organizzazzjoni; għal kanal ta' proġett hija t-tim. Ma jridux jingħaqdu mal-kanal."

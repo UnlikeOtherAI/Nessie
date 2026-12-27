@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Pengumuman admin wajib</strong> mengirim pemberitahuan untuk setiap unggahan admin kepada setiap orang aktif di tim saluran itu, kecuali tamu dan penulisnya. Membisukan saluran tidak mematikan ini, dan saluran harus tetap publik.",
-      "Pembaca menekan <strong>Konfirmasi</strong>. Balasan dinonaktifkan pada pengumuman yang memerlukan konfirmasi.",
+      "Pembaca menekan <strong>Konfirmasi</strong>. Balasan dinonaktifkan pada pengumuman yang memerlukan konfirmasi. Jika status konfirmasi tidak dimuat, coba lagi langsung dari pengumuman.",
       "Penulis dan admin pengumuman lain menekan <strong>Lihat konfirmasi</strong> untuk melihat siapa yang sudah mengonfirmasi, siapa yang sudah melihatnya tanpa mengonfirmasi, dan siapa yang belum melihatnya.",
-      "Admin yang memposting pengumuman dapat menekan <strong>Ingatkan yang belum konfirmasi</strong>."
+      "Admin yang memposting pengumuman dapat menekan <strong>Ingatkan yang belum konfirmasi</strong>. Hanya pengingat dalam antrean pengiriman yang dihitung sebagai tertunda."
     ],
     "after": [
       "Daftar orang yang diminta mengonfirmasi ditetapkan saat Anda memposting, dan tidak mencantumkan Anda. Untuk kanal bersama, daftarnya adalah organisasi; untuk kanal proyek, daftarnya adalah tim. Mereka tidak harus bergabung ke kanal."

@@ -53,6 +53,7 @@ async function confirmationPeople(refusals: boolean) {
     const before = structuredClone(data)
     assert.deepEqual([...dom.window.document.querySelectorAll('h4')].map((item) => item.textContent),
       ['Acknowledged (1)', 'Seen, awaiting confirmation (1)', 'Not seen (1)'])
+    assert(dom.window.document.body.textContent?.includes('Reminders: 1 sent 0 failed 0 pending'))
     if (refusals) for (const code of [403, 503]) {
       failure = code
       await React.act(async () => { await client.invalidateQueries({ queryKey: statusKey }); await flush() })
@@ -80,7 +81,12 @@ async function confirmationPeople(refusals: boolean) {
     await React.act(async () => { button('Remind unconfirmed').click(); await flush() })
     assert.deepEqual(writes, [{ path: `/api/v1/messaging/messages/${messageId}/remind-unconfirmed`, body: {} }])
     assert(dom.window.document.body.textContent?.includes('Reminders queued for eligible people.'))
+    assert(dom.window.document.body.textContent?.includes('Reminders: 1 sent 0 failed 1 pending'))
     assert(![...dom.window.document.querySelectorAll('button')].some((item) => item.textContent === 'Remind unconfirmed'))
+    await React.act(async () => { button('Hide confirmations').click(); await flush() })
+    await React.act(async () => { button('View confirmations').click(); await flush() })
+    assert(!dom.window.document.body.textContent?.includes('Reminders queued for eligible people.'))
+    assert(dom.window.document.body.textContent?.includes('Reminders: 1 sent 0 failed 1 pending'))
   } finally {
     await React.act(async () => root.unmount())
     client.clear(); dom.window.close()

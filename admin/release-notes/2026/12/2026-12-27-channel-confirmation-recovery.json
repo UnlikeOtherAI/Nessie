@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check who still needs an announcement reminder",
+  "changes": [
+    "View confirmations now counts a reminder as pending only after you request it. Closing and reopening the panel clears the previous request’s notice.",
+    "On the web, if your confirmation status fails to load, press Retry on the announcement to bring back Acknowledge."
+  ]
+}

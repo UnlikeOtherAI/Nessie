@@ -141,9 +141,9 @@
     ],
     "items": [
       "<strong>Obavezne obavijesti administratora</strong> šalje obavijest za svaku objavu administratora svakoj aktivnoj osobi u timu kanala, osim gostima i autoru. Utišavanje kanala ih ne isključuje, a kanal mora ostati javan.",
-      "Čitatelji pritiskaju <strong>Potvrdi primitak</strong>. Odgovori su isključeni na obavijesti koja traži potvrdu.",
+      "Čitatelji pritiskaju <strong>Potvrdi primitak</strong>. Odgovori su isključeni na obavijesti koja traži potvrdu. Ako se status potvrde ne učita, pokušajte ponovno na samoj obavijesti.",
       "Autor i ostali administratori obavijesti pritisnu <strong>Pregled potvrda</strong> da vide tko ju je potvrdio, tko ju je vidio bez potvrde i tko je nije vidio.",
-      "Administrator koji ju je objavio može pritisnuti <strong>Podsjeti nepotvrđene</strong>."
+      "Administrator koji ju je objavio može pritisnuti <strong>Podsjeti nepotvrđene</strong>. Na čekanju su samo podsjetnici u redu za slanje."
     ],
     "after": [
       "Popis ljudi koje treba zamoliti za potvrdu utvrđuje se kad objavite, i vas ne uključuje. Za dijeljeni kanal to je organizacija; za kanal projekta to je tim. Ne moraju se pridružiti kanalu."

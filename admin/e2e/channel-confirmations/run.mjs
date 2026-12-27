@@ -22,9 +22,11 @@ try {
   await author.getByRole('heading', { name: 'Acknowledged (1)' }).waitFor()
   assert.equal(await author.getByRole('heading', { name: 'Seen, awaiting confirmation (1)' }).count(), 1)
   assert.equal(await author.getByRole('heading', { name: 'Not seen (1)' }).count(), 1)
+  await author.getByText('Reminders: 0 sent 0 failed 0 pending', { exact: true }).waitFor()
   await author.getByRole('button', { name: 'Remind unconfirmed' }).click()
   await author.getByRole('status', { name: '' }).filter({ hasText: 'Reminders queued' }).waitFor()
   await author.getByRole('button', { name: 'Remind unconfirmed' }).waitFor({ state: 'hidden' })
+  await author.getByText('Reminders: 2 sent 0 failed 0 pending', { exact: true }).waitFor()
   assert.equal(await author.evaluate(() => window.__confirmationFixture.writes
     .filter((path) => path.endsWith('/remind-unconfirmed')).length), 1)
   await author.screenshot({ path: resolve(screenshots, 'desktop-status.png') })
@@ -35,9 +37,13 @@ try {
 
   const recipient = await browser.newPage({ viewport: { width: 390, height: 844 } })
   recipient.on('pageerror', (error) => errors.push(String(error)))
-  await recipient.goto(`${ADMIN_URL}/e2e/channel-confirmations/index.html?role=recipient`, {
+  await recipient.goto(`${ADMIN_URL}/e2e/channel-confirmations/index.html?role=recipient&receipt=retry`, {
     timeout: 120_000, waitUntil: 'domcontentloaded',
   })
+  await recipient.getByText('Confirmation status is unavailable.', { exact: false }).waitFor()
+  assert.equal(await recipient.getByRole('button', { name: 'Acknowledge' }).count(), 0)
+  assert.deepEqual(await recipient.evaluate(() => window.__confirmationFixture.writes), [])
+  await recipient.getByRole('button', { name: 'Retry' }).click()
   await recipient.getByRole('button', { name: 'Acknowledge' }).waitFor()
   await recipient.waitForFunction(() => window.__confirmationFixture.writes
     .some((path) => path.endsWith('/seen')))
