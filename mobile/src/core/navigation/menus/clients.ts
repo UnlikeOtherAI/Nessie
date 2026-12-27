@@ -8,11 +8,13 @@ import { connectedMailSettingsPath } from '../../../../../admin/src/facades/mail
 import { counted, type NavigationCopy } from '../copy'
 import type { MenuIcon } from '../menu-icons'
 import {
-  defineMenu, markCurrent, menuFold, menuHeading, menuRow, MOVE_DOWN, MOVE_UP, openCommand,
+  defineMenu, foldCommand, markCurrent, menuFold, menuHeading, menuRow, MOVE_DOWN, MOVE_UP, openCommand, RETRY_COMMAND,
   type MenuCommand, type MenuEntry, type MenuInput, type RowOptions,
 } from '../menu-model'
 import { sectionAllowed } from '../sections'
-import { NO_CLIENTS_DATA, PEOPLE_FOLD, readClients, type ClientsData, type Mailbox, type Stage } from './clients-data'
+import {
+  NO_CLIENTS_DATA, PEOPLE_FOLD, peopleExpanded, readClients, type ClientsData, type Mailbox, type Stage,
+} from './clients-data'
 
 type Words = NavigationCopy['clients']
 type Counted = keyof Words['counts']
@@ -252,14 +254,33 @@ class ClientsRows {
     const open = this.input.expanded(PEOPLE_FOLD, false)
     const { words, data } = this
     const row = menuRow('contacts:people', words.people, customers({ view: 'people' }), {
-      icon: 'users', commands: [{ id: `fold:${PEOPLE_FOLD}`, role: 'disclosure', disabled: false,
+      icon: 'users', commands: [{ id: foldCommand(PEOPLE_FOLD), role: 'disclosure', disabled: false,
         label: open ? words.collapsePeople : words.expandPeople }],
     })
+    const entries: MenuEntry[] = [{ ...row, expanded: open }]
+    if (!open) return entries
     const { people } = data
-    return [{ ...row, expanded: open }, ...(open && people ? people.stages.map(stage =>
-      menuRow(`stage:${stage.key}`, stageName(stage, words),
-        customers({ view: 'people', stage: stage.key, team: people.teamId }),
-        { depth: 1, ...stageLook(stage), count: this.tally('stageCount', stage.count) })) : [])]
+    const { stageStatus } = words
+    if (people && 'stages' in people) {
+      for (const stage of people.stages) {
+        entries.push(menuRow(`stage:${stage.key}`, stageName(stage, words),
+          customers({ view: 'people', stage: stage.key, team: people.teamId }),
+          { depth: 1, ...stageLook(stage), count: this.tally('stageCount', stage.count) }))
+      }
+      if (people.stages.length && !people.refreshFailed) return entries
+    }
+    const status = !people ? 'loading' : 'status' in people ? people.status
+      : people.refreshFailed ? 'refreshFailed' : 'empty'
+    const title = stageStatus[status]
+    const retry = status === 'error' || status === 'refreshFailed'
+    entries.push({
+      id: 'record-stages:status', kind: retry || status === 'denied' ? 'error' : 'note', depth: 1, title,
+      ...(retry ? { hint: stageStatus.retry } : {}),
+      commands: retry ? [{
+        id: RETRY_COMMAND, label: `${title} ${stageStatus.retry}`, role: 'select', disabled: false,
+      }] : [],
+    })
+    return entries
   }
 
   contacts(): MenuEntry[] {
@@ -320,6 +341,7 @@ export const clientsMenu = defineMenu<ClientsData>({
   id: 'clients',
   root: '/comms',
   read: readClients,
+  readOnExpand: (id, input) => (id === PEOPLE_FOLD || id === 'contacts') && peopleExpanded(input),
   draw: (data = NO_CLIENTS_DATA, input) => {
     const rows = new ClientsRows(data, input)
     return { id: 'clients', label: input.copy.clients.title, entries: markCurrent([

@@ -8,7 +8,7 @@
   "where": {
     "title": "場所",
     "items": [
-      "<strong>Clients</strong> › <strong>連絡先</strong> › <strong>人</strong>には、全員が一覧表示されます。行を開くと、ライフサイクルの段階ごとに分けて表示できます。",
+      "<strong>Clients</strong> › <strong>連絡先</strong> › <strong>人</strong>には全員が表示されます。「人」の横の矢印を選ぶと、ライフサイクルの各段階を確認できます。段階が表示されない場合は、メニューに理由が表示されます。",
       "<strong>連絡先</strong>の下には、<strong>まだCRMにありません</strong>（CRMにまだ登録されていない人）、<strong>問い合わせフォーム</strong>、<strong>リスト</strong>、そして該当するものがあれば<strong>統合の候補</strong>（統合の提案）があります。",
       "<strong>Clients</strong> › <strong>企業</strong>には、会社の一覧の<strong>すべて</strong>と、店舗、オフィス、拠点の一覧の<strong>所在地</strong>があります。",
       "会話の中では、横に表示されるお客様の詳細に<strong>ユーザーを開く</strong>があります。"

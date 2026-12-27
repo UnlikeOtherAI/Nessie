@@ -63,6 +63,16 @@
     "people": "Lidé",
     "expandPeople": "Zobrazit fáze životního cyklu",
     "collapsePeople": "Skrýt fáze životního cyklu",
+    "stageStatus": {
+      "notConfigured": "Záznamy o zákaznících zatím nejsou pro tento tým nastavené.",
+      "empty": "Zatím nejsou nastavené žádné fáze životního cyklu.",
+      "needsTeam": "Vyberte tým a uvidíte jeho fáze životního cyklu",
+      "loading": "Načítám fáze životního cyklu…",
+      "error": "Fáze životního cyklu se nepodařilo načíst.",
+      "refreshFailed": "Fáze se nepodařilo obnovit.",
+      "denied": "K těmto fázím nemáte přístup.",
+      "retry": "Zkusit znovu"
+    },
     "reorderMailbox": "Přesunout {{label}}",
     "reorderPosition": "{{label}}, pozice {{position}} z {{total}}.",
     "moveUp": "Posunout nahoru",

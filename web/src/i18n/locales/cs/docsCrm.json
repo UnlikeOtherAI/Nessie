@@ -8,7 +8,7 @@
   "where": {
     "title": "Kde to najdete",
     "items": [
-      "<strong>Klienti</strong> › <strong>Kontakty</strong> › <strong>Osoby</strong> vypisuje všechny. Otevřete řádek, abyste zobrazili každou fázi životního cyklu zvlášť.",
+      "<strong>Klienti</strong> › <strong>Kontakty</strong> › <strong>Osoby</strong> zobrazí všechny osoby. Šipkou vedle názvu zobrazíte fáze životního cyklu. Pokud se žádná nezobrazí, v nabídce najdete vysvětlení.",
       "Pod <strong>Kontakty</strong> najdete také <strong>Ještě není v CRM</strong>, <strong>Kontaktní formuláře</strong>, své <strong>Seznamy</strong> a, pokud nějaké jsou, <strong>Návrhy na sloučení</strong>.",
       "<strong>Klienti</strong> › <strong>Firmy</strong> má <strong>Všechny</strong> pro společnosti a <strong>Pobočky</strong> pro jejich prodejny, kanceláře a provozovny.",
       "V konverzaci mají údaje o zákazníkovi vedle ní tlačítko <strong>Otevřít osobu</strong>."

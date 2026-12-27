@@ -8,7 +8,7 @@
   "where": {
     "title": "Hol találja",
     "items": [
-      "A <strong>Clients</strong> › <strong>Kapcsolatok</strong> › <strong>Személyek</strong> mindenkit felsorol. Nyissa meg a sort, hogy minden életciklus-szakaszt külön lássa.",
+      "A <strong>Clients</strong> › <strong>Kapcsolatok</strong> › <strong>Személyek</strong> listán mindenki szerepel. Az életciklus szakaszait a név melletti nyíllal jelenítheti meg. Ha egyetlen szakasz sem látható, a menüben megtalálja az okát.",
       "A <strong>Kapcsolatok</strong> alatt megtalálja még a <strong>Még nincs a CRM-ben</strong>, a <strong>Kapcsolatfelvételi űrlapok</strong>, a saját <strong>Listáit</strong>, és ha van, az <strong>Összevonási javaslatokat</strong>.",
       "A <strong>Clients</strong> › <strong>Vállalkozások</strong> menüben az <strong>Összes</strong> a cégeket, a <strong>Helyszínek</strong> pedig üzleteiket, irodáikat és telephelyeiket mutatja.",
       "Egy beszélgetésben a mellette lévő ügyfél-adatoknál van a <strong>Személy megnyitása</strong> gomb."

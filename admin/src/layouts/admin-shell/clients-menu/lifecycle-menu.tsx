@@ -9,15 +9,24 @@ export const OUTBOX_LIFECYCLE_EXPANSION_ID = 'outbox-lifecycle'
 export type ClientsMenuStageState =
   (Exclude<SidebarMenuChildren, { status: 'ready' }> & { retainRows?: boolean })
   | { status: 'denied'; message: string }
+  | { status: 'empty'; message: string }
 
 export const stageChildren = (id: string, items: SidebarMenuItem[],
-  state?: ClientsMenuStageState): SidebarMenuChildren =>
-  state?.status === 'denied' ? { status: 'ready', items: [{
-    id: `${id}:denied`, kind: 'note', tone: 'error', text: state.message,
-  }] } : state?.status === 'error' && state.retainRows ? { status: 'ready', items: [...items, {
-    id: `${id}:refresh-error`, kind: 'note', tone: 'error', text: state.message,
-    action: { label: state.retryLabel, onPress: state.onRetry },
-  }] } : state ?? { status: 'ready', items }
+  state?: ClientsMenuStageState): SidebarMenuChildren => {
+  if (state?.status === 'empty' || state?.status === 'denied') {
+    return { status: 'ready', items: [{
+      id: `${id}:${state.status}`, kind: 'note', text: state.message,
+      tone: state.status === 'denied' ? 'error' : 'quiet',
+    }] }
+  }
+  if (state?.status === 'error' && state.retainRows) {
+    return { status: 'ready', items: [...items, {
+      id: `${id}:refresh-error`, kind: 'note', tone: 'error', text: state.message,
+      action: { label: state.retryLabel, onPress: state.onRetry },
+    }] }
+  }
+  return state ?? { status: 'ready', items }
+}
 
 type CountedStage = CommsLifecycleStage & { count?: number | undefined }
 

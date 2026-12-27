@@ -8,7 +8,7 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "<strong>Klien</strong> › <strong>Kontak</strong> › <strong>Orang</strong> mencantumkan semua orang. Buka baris untuk menampilkan setiap tahap siklus hidup secara terpisah.",
+      "<strong>Klien</strong> › <strong>Kontak</strong> › <strong>Orang</strong> menampilkan semua orang. Gunakan panah di samping nama untuk melihat tahap siklus hidup. Jika tidak ada tahap yang muncul, menu menjelaskan alasannya.",
       "Di bawah <strong>Kontak</strong> Anda juga menemukan <strong>Belum ada di CRM Anda</strong>, <strong>Formulir kontak</strong>, <strong>Daftar</strong> Anda, dan, jika ada, <strong>Saran penggabungan</strong>.",
       "<strong>Klien</strong> › <strong>Bisnis</strong> memiliki <strong>Semua</strong> untuk perusahaan dan <strong>Lokasi</strong> untuk toko, kantor, dan tempat usaha mereka.",
       "Dalam sebuah percakapan, rincian pelanggan di sampingnya memiliki <strong>Buka orang</strong>."

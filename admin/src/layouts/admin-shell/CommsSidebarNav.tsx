@@ -99,7 +99,8 @@ export const CommsSidebarNav = () => {
   const stageTeam = pathname === '/comms/customers' ? new URLSearchParams(search).get('team') ?? '' : ''
   const recordStages = useCommsStages(stageTeam, recordsExpanded)
   const lifecycle = useCommsOverviewLifecycle(stageTeam, recordsExpanded)
-  const recordStageCounts = new Map(lifecycle.data?.state === 'ready'
+  const recordStageCounts = new Map(lifecycle.data?.state === 'ready' && recordStages.data?.state === 'ready'
+    && lifecycle.data.teamId === recordStages.data.teamId && !commsReadAccessDenied(lifecycle)
     ? lifecycle.data.stages.map((stage) => [stage.key, stage.count]) : [])
   const accounts = endpoints.filter((endpoint) => endpoint.canRead)
   const attention = useCommsAccountAttention(accounts.length > 0)
@@ -107,14 +108,20 @@ export const CommsSidebarNav = () => {
   ClientsMenuStageState | undefined => {
     if (!enabled) return undefined
     if (commsReadAccessDenied(query)) return { status: 'denied', message: comms('dashboard.lifecycle.denied') }
-    const retainRows = query.data?.state === 'ready' && retainCommsReadAfterError(query)
+    const retainRows = query.data?.state === 'ready' && query.data.stages.length > 0 && retainCommsReadAfterError(query)
     if (query.isError) return {
       status: 'error', message: comms(retainRows ? 'dashboard.lifecycle.refreshFailed' : 'dashboard.lifecycle.error'),
       retryLabel: comms('dashboard.lifecycle.retry'),
       onRetry: () => { void query.refetch() },
       retainRows,
     }
-    return query.isPending ? { status: 'loading', label: comms('dashboard.lifecycle.loading') } : undefined
+    if (query.isPending) return { status: 'loading', label: comms('dashboard.lifecycle.loading') }
+    if (query.data?.state === 'not_configured') return { status: 'empty', message: comms('menu.noCustomerRecords') }
+    if (query.data?.state === 'needs_team') return { status: 'empty', message: comms('dashboard.lifecycle.needsTeam') }
+    if (query.data?.state === 'ready' && !query.data.stages.length) {
+      return { status: 'empty', message: comms('menu.noRecordStages') }
+    }
+    return undefined
   }
   // The Outbox section is always drawn: its home says what it is for before any agent has prepared a message.
   const outbox = useOutboxSummary(true, pathname.startsWith('/comms/outbox') && new URLSearchParams(search).get('mine') === 'true')

@@ -481,6 +481,8 @@
     "reorderCancelled": "Déplacement de {{label}} annulé.",
     "expandPeople": "Afficher les étapes du cycle de vie",
     "collapsePeople": "Masquer les étapes du cycle de vie",
+    "noCustomerRecords": "Les fiches clients ne sont pas encore configurées pour cette équipe.",
+    "noRecordStages": "Aucune étape du cycle de vie n’est encore définie.",
     "addContacts": "Ajouter des contacts",
     "newList": "Nouvelle liste",
     "contactsMenu": "Ajouter aux Contacts",

@@ -8,7 +8,7 @@
   "where": {
     "title": "在哪里找到它",
     "items": [
-      "<strong>客户</strong> › <strong>联系人</strong> › <strong>个人</strong>列出所有人。打开某一行即可单独显示每个生命周期阶段。",
+      "<strong>客户</strong> › <strong>联系人</strong> › <strong>个人</strong>列出所有人。选择“个人”旁边的箭头即可查看生命周期阶段。如果没有显示任何阶段，菜单会说明原因。",
       "在<strong>联系人</strong>下，你还可以找到<strong>尚未加入 CRM</strong>、<strong>联系表单</strong>、你的<strong>列表</strong>，以及在存在时显示的<strong>合并建议</strong>。",
       "<strong>客户</strong> › <strong>企业</strong>中，<strong>全部</strong>列出公司，<strong>地点</strong>列出它们的店铺、办公室和场所。",
       "在对话中，客户旁边的详细信息提供<strong>打开个人</strong>。"

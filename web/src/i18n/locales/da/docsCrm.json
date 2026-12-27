@@ -8,7 +8,7 @@
   "where": {
     "title": "Sådan finder du det",
     "items": [
-      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> lister alle. Åbn rækken for at vise hvert livscyklustrin for sig.",
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Personer</strong> viser alle personer. Brug pilen ved siden af navnet for at se livscyklustrinnene. Hvis der ikke er nogen, forklarer menuen hvorfor.",
       "Under <strong>Kontakter</strong> finder du også <strong>Ikke i dit CRM endnu</strong>, <strong>Kontaktformularer</strong>, dine <strong>Lister</strong> og, når der er nogen, <strong>Forslag til sammenlægning</strong>.",
       "<strong>Clients</strong> › <strong>Virksomheder</strong> har <strong>Alle</strong> for firmaer og <strong>Lokationer</strong> for deres butikker, kontorer og adresser.",
       "I en samtale har kundens oplysninger ved siden af <strong>Åbn person</strong>."
