@@ -7,9 +7,6 @@ import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** A document an import can read: a spreadsheet, or a CSV or Excel file in Documents. */
-internal data class TableImportDocument(val id: String, val title: String)
-
 /** The place in an import an address names (`…/tables/import?into=&document=&upload=&sheet=&headings=&import=`),
  * read once on arrival. */
 internal data class TableImportLink(
@@ -63,11 +60,7 @@ internal class TableImportModel(private val session: PageSession) {
     var tried by mutableStateOf(false)
         private set
 
-    var spaces by mutableStateOf<List<TableProjectChoice>>(emptyList())
-        private set
-    var spaceId by mutableStateOf("")
-        private set
-    var documents by mutableStateOf<List<TableImportDocument>>(emptyList())
+    var directory by mutableStateOf(TableImportDirectory())
         private set
 
     /** The table the rows go into; null makes a new one. */
@@ -80,6 +73,7 @@ internal class TableImportModel(private val session: PageSession) {
     private var maxRows = TableLimits.SHIPPED.maxRows
 
     fun start(detail: TableDetail?, projectId: String?, maxRows: Long) {
+        directory = TableImportDirectory()
         into = detail
         this.projectId = projectId
         this.maxRows = detail?.limits?.maxRows ?: maxRows
@@ -161,44 +155,38 @@ internal class TableImportModel(private val session: PageSession) {
         else -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     }
 
-    suspend fun browse() {
+    suspend fun browse(spaceId: String? = null) {
+        if (busy) return
+        when (stage) {
+            TableImportStage.Source, is TableImportStage.PreviewFailed, TableImportStage.Documents -> Unit
+            else -> return
+        }
+        val token = directory.begin(spaceId) ?: return
         stage = TableImportStage.Documents
         problem = null
         try {
-            spaces = session.projRows("/api/v1/knowledge/spaces?includePersonal=true")
-                .map { TableProjectChoice(it.getString("id"), it.getString("name")) }
-            if (spaceId.isEmpty()) spaceId = spaces.firstOrNull()?.id.orEmpty()
-            readDocuments()
+            if (spaceId != null) {
+                val path = "/api/v1/knowledge/spaces/" + segment(spaceId) + "/page-summaries"
+                val pages = session.projRows(path)
+                    .filter { TableImportDocument.accepts(it.optString("kind"), it.optString("title")) }
+                    .map { TableImportDocument(it.getString("id"), it.optString("title")) }
+                directory.finish(token, pages)
+            } else {
+                val spaces = everyRow(session, "/api/v1/knowledge/spaces", "includePersonal=true")
+                    .map { TableImportDocument(it.getString("id"), it.getString("name")) }
+                if (token !== directory.pending) return
+                directory.finish(token, spaces)
+                spaces.firstOrNull()?.let { browse(it.id) }
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            problem = session.tablesFailure(error)
-        }
-    }
-
-    suspend fun chooseSpace(id: String) {
-        spaceId = id
-        readDocuments()
-    }
-
-    private suspend fun readDocuments() {
-        documents = emptyList()
-        val wanted = spaceId
-        if (wanted.isEmpty()) return
-        try {
-            val pages = session.projRows("/api/v1/knowledge/spaces/" + segment(wanted) + "/page-summaries")
-            if (wanted != spaceId) return
-            documents = pages
-                .filter { it.optString("kind") == "spreadsheet" || tableImportableName(it.optString("title")) }
-                .map { TableImportDocument(it.getString("id"), it.optString("title")) }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            problem = session.tablesFailure(error)
+            directory.finish(token, failure = session.tablesFailure(error))
         }
     }
 
     suspend fun pick(document: TableImportDocument) {
+        if (stage != TableImportStage.Documents || document !in directory.documents) return
         file = "pageId" to document.id
         sheet = null
         preview()

@@ -1,12 +1,6 @@
 import NessieUI
 import SwiftUI
 
-/// A document an import can read: a spreadsheet, or a CSV or Excel file in Documents.
-struct TableImportDocument: Identifiable, Hashable {
-  let id: String
-  let title: String
-}
-
 /// The place in an import an address names (`…/tables/import?into=&document=&upload=&sheet=&headings=&import=`),
 /// read once on arrival.
 struct TableImportLink: Equatable {
@@ -59,9 +53,7 @@ final class TableImportModel: ObservableObject {
   @Published var choices = TableAudienceChoices()
   @Published var tried = false
 
-  @Published var spaces: [TableProjectChoice] = []
-  @Published var spaceID = ""
-  @Published var documents: [TableImportDocument] = []
+  @Published private(set) var directory = TableImportDirectory()
 
   /// The table the rows go into; nil makes a new one.
   private(set) var into: TableDetail?
@@ -72,6 +64,7 @@ final class TableImportModel: ObservableObject {
   private(set) var maxRows = TableLimits.shipped.maxRows
 
   func start(into detail: TableDetail?, projectID: String?, maxRows: Int) {
+    directory = TableImportDirectory()
     into = detail
     self.projectID = projectID
     self.maxRows = detail?.limits.maxRows ?? maxRows
@@ -156,36 +149,36 @@ final class TableImportModel: ObservableObject {
     }
   }
 
-  func browse(_ client: TablesClient) async {
+  func browse(_ client: TablesClient, spaceID: String? = nil) async {
+    switch stage {
+    case .source, .previewFailed, .documents: break
+    default: return
+    }
+    guard !busy else { return }
+    guard let token = directory.begin(spaceID) else { return }
     stage = .documents
     problem = nil
     do {
-      spaces = try await client.api.get("/api/v1/knowledge/spaces?includePersonal=true").items
-        .map { TableProjectChoice(id: $0["id"].text, name: $0["name"].text) }
-      if spaceID.isEmpty { spaceID = spaces.first?.id ?? "" }
-      await readDocuments(client)
+      if let spaceID {
+        let path = "/api/v1/knowledge/spaces/" + ClientsLink.segment(spaceID) + "/page-summaries"
+        let pages = try await client.api.get(path).items
+          .filter { TableImportDocument.accepts(kind: $0["kind"].text, title: $0["title"].text) }
+          .map { TableImportDocument(id: $0["id"].text, title: $0["title"].text) }
+        directory.finish(token, items: pages)
+      } else {
+        let spaces = try await DocsAPI.everyRow(client.api, "/api/v1/knowledge/spaces", ["includePersonal": "true"])
+          .map { TableImportDocument(id: $0["id"].text, title: $0["name"].text) }
+        guard directory.pending == token else { return }
+        directory.finish(token, items: spaces)
+        if let first = spaces.first { await browse(client, spaceID: first.id) }
+      }
     } catch {
-      problem = tablesRefusalMessage(tablesRefusalRead(of: error))
-    }
-  }
-
-  func readDocuments(_ client: TablesClient) async {
-    documents = []
-    guard !spaceID.isEmpty else { return }
-    let wanted = spaceID
-    do {
-      let path = "/api/v1/knowledge/spaces/" + ClientsLink.segment(wanted) + "/page-summaries"
-      let pages = try await client.api.get(path).items
-      guard wanted == spaceID else { return }
-      documents = pages
-        .filter { $0["kind"].text == "spreadsheet" || tableImportableName($0["title"].text) }
-        .map { TableImportDocument(id: $0["id"].text, title: $0["title"].text) }
-    } catch {
-      problem = tablesRefusalMessage(tablesRefusalRead(of: error))
+      directory.finish(token, failure: tablesRefusalMessage(tablesRefusalRead(of: error)))
     }
   }
 
   func pick(_ client: TablesClient, document: TableImportDocument) async {
+    guard stage == .documents, directory.documents.contains(document) else { return }
     file = ["pageId": document.id]
     sheet = nil
     await preview(client)

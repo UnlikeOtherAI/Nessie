@@ -92,6 +92,16 @@ setting should carry over. Check the preview bodies and zero uploads or starts.
 Repeat the sheet failure and switch on iOS and Android with a temporary
 preview failure and a different file in Documents.
 
+On iOS and Android, try **Choose from Documents** with more than 100 spaces.
+Refuse a later spaces page, retry, then choose a space on that page. Fail
+its file read and retry it without fetching the spaces again. Switch A → B → A
+with delayed reads. Deliver the first A and a B error last. Only the second
+A's files should appear, with no alert. Close and reopen while loading and
+check that late results stay out. A folder or text page named Venues.csv
+must never appear. A space with no supported files shows an empty state.
+The directory cases in `mobile/test/tables-native/import-directory.swift`
+and `TableImportDirectoryTest.kt` cover request order, retry and file kinds.
+
 - It starts the admin's Vite dev server, or reuses one already on the admin
   port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
 - A built preview (`NAV_E2E_ADMIN_MODE=preview`) needs

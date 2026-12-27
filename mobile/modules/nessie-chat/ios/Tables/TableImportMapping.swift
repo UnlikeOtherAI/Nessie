@@ -138,11 +138,6 @@ func tableImportIntoMapping(_ drafts: [TableImportDraft], targets: [Int: TableIm
   }
 }
 
-/// The files an import reads, by extension.
-func tableImportableName(_ name: String) -> Bool {
-  ["csv", "tsv", "xlsx"].contains((name as NSString).pathExtension.lowercased())
-}
-
 /// The file name without its extension: a new table's name until the person changes it.
 func tableImportTableName(_ fileName: String) -> String {
   let name = tableImportableName(fileName) ? (fileName as NSString).deletingPathExtension : fileName

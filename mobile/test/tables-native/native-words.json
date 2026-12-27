@@ -13,6 +13,9 @@
     "grid": {
       "openLink": "Otevřít odkaz",
       "openRow": "Otevřít řádek"
+    },
+    "importPicker": {
+      "empty": "Nejsou tu žádné soubory, které lze importovat."
     }
   },
   "de": {
@@ -29,6 +32,9 @@
     "grid": {
       "openLink": "Link öffnen",
       "openRow": "Zeile öffnen"
+    },
+    "importPicker": {
+      "empty": "Hier gibt es keine Dateien zum Importieren."
     }
   },
   "en-GB": {
@@ -45,6 +51,9 @@
     "grid": {
       "openLink": "Open link",
       "openRow": "Open row"
+    },
+    "importPicker": {
+      "empty": "There are no files to import here."
     }
   },
   "en-US": {
@@ -61,6 +70,9 @@
     "grid": {
       "openLink": "Open link",
       "openRow": "Open row"
+    },
+    "importPicker": {
+      "empty": "There are no files to import here."
     }
   },
   "es": {
@@ -77,6 +89,9 @@
     "grid": {
       "openLink": "Abrir enlace",
       "openRow": "Abrir fila"
+    },
+    "importPicker": {
+      "empty": "Aquí no hay archivos para importar."
     }
   },
   "fr": {
@@ -93,6 +108,9 @@
     "grid": {
       "openLink": "Ouvrir le lien",
       "openRow": "Ouvrir la ligne"
+    },
+    "importPicker": {
+      "empty": "Il n’y a aucun fichier à importer ici."
     }
   },
   "it": {
@@ -109,6 +127,9 @@
     "grid": {
       "openLink": "Apri link",
       "openRow": "Apri riga"
+    },
+    "importPicker": {
+      "empty": "Qui non ci sono file da importare."
     }
   }
 }

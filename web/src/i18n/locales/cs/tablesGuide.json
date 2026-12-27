@@ -37,7 +37,7 @@
         "Během importu můžete stránku opustit. Pokud ztratíte přístup k týmu, import se zastaví. Již importované řádky v tabulce zůstanou."
       ],
       "after": [
-        "Po dokončení importu zkontrolujte, kolik řádků se importovalo nebo přeskočilo, a potom zvolte <strong>Otevřít tabulku</strong>. Pokud se náhled, cílová tabulka nebo průběh importu nenačte, zkuste to znovu. Další import se tím nespustí."
+        "Pokud se prostory dokumentů nebo jejich soubory nenačtou, zkuste to znovu přímo ve výběru souboru. Po dokončení importu zkontrolujte, kolik řádků se importovalo nebo přeskočilo, a potom zvolte <strong>Otevřít tabulku</strong>. Pokud se náhled, cílová tabulka nebo průběh importu nenačte, zkuste to znovu. Další import se tím nespustí."
       ]
     },
     "retryImport": {

@@ -37,7 +37,7 @@
         "You can leave the page during the import. If you lose access to the team, the import stops. Rows already imported stay in the table."
       ],
       "after": [
-        "When the import finishes, check how many rows were imported or skipped, then choose <strong>Open table</strong>. If the preview, destination table or import progress fails to load, try again. This won’t start a second import."
+        "If document spaces or their files don’t load, try again in the same picker. When the import finishes, check how many rows were imported or skipped, then choose <strong>Open table</strong>. If the preview, destination table or import progress fails to load, try again. This won’t start a second import."
       ]
     },
     "retryImport": {
