@@ -140,6 +140,9 @@ so a picture set meanwhile wins.
   edit (`canEditAgent`); uploaded pictures and portraits already in the style
   are kept; a shop agent with stock in the style takes a free copy; the rest
   are drawn and billed to the team.
+  The summary returns integer counts. Only `free + billed` go on the redraw
+  button. Without a selected team the client reads just the organisation
+  style and skips the redraw request.
 - `GET|POST /api/v1/agents/super/agent-portraits/redraw` — a platform super-admin, freshly
   read. Every ordinary agent in its own team's style, including untracked
   portraits, plus every listed listing's missing stock.
