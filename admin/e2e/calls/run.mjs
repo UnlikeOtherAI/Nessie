@@ -133,6 +133,23 @@ try {
     await page.getByText('Call missed', { exact: true }).waitFor()
     assert.equal((await page.locator('body').innerText()).includes('Historical copied name'), false)
     await page.screenshot({ path: resolve(output, `banner-unavailable-name-${width}.png`) })
+    for (const [mode, label] of [['start-cancel', 'Cancel call'], ['start-end', 'End call']]) {
+      await page.goto(`${adminUrl}/e2e/calls/index.html?scenario=${mode}`)
+      const start = page.getByRole('button', { name: 'Start a call' })
+      await start.click()
+      const finish = dialog.getByRole('button', { name: label, exact: true })
+      await finish.click()
+      await dialog.getByRole('alert').waitFor()
+      await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
+      await page.getByRole('link', { name: 'Join', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Call details' }).click()
+      await dialog.waitFor()
+      assert.equal(await dialog.getByRole('alert').count(), 0)
+      await finish.click()
+      await dialog.waitFor({ state: 'hidden' })
+      await start.waitFor({ timeout: 3000 })
+      assert.equal(await page.getByRole('link', { name: 'Join', exact: true }).count(), 0)
+    }
     for (const [mode, text, path] of [
       ['start-google', 'More than one Google account is connected.', '/settings/accounts'],
       ['start-teams', 'Microsoft Teams could not create a link.', '/admin/apps/integrations/microsoft-365'],

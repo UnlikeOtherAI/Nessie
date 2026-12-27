@@ -4,6 +4,9 @@ import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { agentMessageDisplayText } from '../src/i18n/agent-failure-notice.js'
 import { parseChannelId } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
+import { QueryClient } from '@tanstack/react-query'
+import { refreshChannelCall } from '../src/facades/calls/active-call-cache.js'
+import { callKeys } from '../src/facades/calls/keys.js'
 import {
   callResponseFailure, mapAcceptResponse, presentStartCallFailure, startCallFailureCode,
 } from '../src/facades/calls/call-presentation.js'
@@ -35,6 +38,22 @@ const call = { id: signal.callId, channelId: signal.channelId, channelName: 'Des
   startedByDisplayName: null, startedAt: '2026-10-18T12:00:00Z', ringExpiresAt: '2026-10-18T12:00:45Z',
   endedAt: null, revision: 4, participants: [], invites: [{ userId, displayName: null,
     state: 'ringing', respondedAt: null }] }
+
+test('a completed call stops offering Join before the next read and cannot clear a newer call', () => {
+  const client = new QueryClient()
+  const key = callKeys.forChannel(signal.channelId)
+  const current = { id: call.id, channelId: signal.channelId, revision: 4 }
+  for (const status of ['cancelled', 'ended', 'declined', 'missed'] as const) {
+    client.setQueryData(key, call)
+    refreshChannelCall(client, { ...current, status, revision: 3 })
+    assert.deepEqual(client.getQueryData(key), call)
+    refreshChannelCall(client, { ...current, status, id: 'previous-call' })
+    assert.deepEqual(client.getQueryData(key), call)
+    refreshChannelCall(client, { ...current, status, revision: 5 })
+    assert.equal(client.getQueryData(key), null)
+  }
+  client.clear()
+})
 
 test('a recipient read supplies a live meeting target without inventing an unavailable caller name', async () => {
   const incoming = await readIncomingCallDetails(signal, userId, async () => call, () => now)

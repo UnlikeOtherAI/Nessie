@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Svar</strong> visar varje person som <strong>Väntar på svar</strong>, <strong>Accepterad</strong>, <strong>Avböjd</strong>, <strong>Missad</strong> eller <strong>Avbrutet</strong>.",
-      "<strong>Avbryt samtal</strong> stoppar ringningen innan någon har gått med. <strong>Avsluta samtal</strong> avslutar ett samtal som pågår.",
+      "<strong>Avbryt samtal</strong> stoppar ringningen innan någon har gått med. <strong>Avsluta samtal</strong> avslutar ett samtal som pågår. Om du bara stänger fönstret fortsätter samtalet.",
       "En kanal har bara ett samtal åt gången. Om ett redan pågår erbjuder <strong>Samtal pågår redan</strong> <strong>Gå med i det pågående samtalet</strong>."
     ]
   },

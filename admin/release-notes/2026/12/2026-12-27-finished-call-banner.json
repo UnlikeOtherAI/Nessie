@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Remove the Join link when a call ends",
+  "changes": [
+    "On the web, cancelling or ending a call removes its Join link as soon as Nessie confirms the change. Closing the window leaves a live call available."
+  ]
+}

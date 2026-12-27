@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Respuestas</strong> muestra a cada persona como <strong>Esperando respuesta</strong>, <strong>Aceptada</strong>, <strong>Rechazada</strong>, <strong>Perdida</strong> o <strong>Cancelado</strong>.",
-      "<strong>Cancelar llamada</strong> detiene el tono de llamada antes de que nadie se haya unido. <strong>Finalizar llamada</strong> termina una llamada que está en curso.",
+      "<strong>Cancelar llamada</strong> detiene el tono de llamada antes de que nadie se haya unido. <strong>Finalizar llamada</strong> termina una llamada que está en curso. Si solo cierras la ventana, la llamada sigue en curso.",
       "Un canal solo tiene una llamada a la vez. Si ya hay una en marcha, <strong>Llamada en curso</strong> ofrece <strong>Unirse a la llamada existente</strong>."
     ]
   },

@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Odgovori</strong> prikazuje svaku osobu kao <strong>Čeka se odgovor</strong>, <strong>Prihvaćeno</strong>, <strong>Odbijeno</strong>, <strong>Propušteno</strong> ili <strong>Otkazan</strong>.",
-      "<strong>Otkaži poziv</strong> zaustavlja zvonjenje prije nego se iko pridruži. <strong>Završi poziv</strong> završava poziv koji je u toku.",
+      "<strong>Otkaži poziv</strong> zaustavlja zvonjenje prije nego se iko pridruži. <strong>Završi poziv</strong> završava poziv koji je u toku. Samo zatvaranje prozora ne prekida poziv.",
       "Kanal ima jedan poziv u isto vrijeme. Ako je već u toku, <strong>Poziv je već u toku</strong> nudi <strong>Pridruži se postojećem pozivu</strong>."
     ]
   },

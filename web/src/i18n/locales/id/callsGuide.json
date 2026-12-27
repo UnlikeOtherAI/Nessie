@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Respons</strong> menampilkan setiap orang sebagai <strong>Menunggu respons</strong>, <strong>Diterima</strong>, <strong>Ditolak</strong>, <strong>Terlewat</strong> atau <strong>Dibatalkan</strong>.",
-      "<strong>Batalkan panggilan</strong> menghentikan dering sebelum ada yang bergabung. <strong>Akhiri panggilan</strong> mengakhiri panggilan yang sedang berlangsung.",
+      "<strong>Batalkan panggilan</strong> menghentikan dering sebelum ada yang bergabung. <strong>Akhiri panggilan</strong> mengakhiri panggilan yang sedang berlangsung. Menutup jendela saja tidak mengakhiri panggilan.",
       "Sebuah saluran hanya memiliki satu panggilan pada satu waktu. Jika sudah ada yang berjalan, <strong>Panggilan sudah berlangsung</strong> menawarkan <strong>Gabung panggilan yang ada</strong>."
     ]
   },
