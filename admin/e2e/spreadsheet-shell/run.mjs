@@ -289,6 +289,28 @@ try {
     await page.getByTestId('spreadsheet-version-3').waitFor()
     assert.equal(await page.locator('[data-testid^="spreadsheet-restore-"]').count(), 0)
 
+    // A failed history read must not look like an empty workbook. Retry in place.
+    const historyLayer = page.getByTestId('spreadsheet-history-layer')
+    const historyButton = page.locator('[data-page-header-action="history"]').filter({ visible: true })
+    await page.goto(`${url}?open=1&readonly=1&history=retry`)
+    await canvas.waitFor()
+    await historyButton.click()
+    await historyLayer.getByText('Could not load version history.').waitFor()
+    assert.equal(await historyLayer.getByText('No versions yet').count(), 0)
+    const retry = historyLayer.getByRole('button', { name: 'Retry', exact: true })
+    await retry.click()
+    await historyLayer.getByTestId('spreadsheet-version-3').waitFor()
+    assert.equal(await retry.count(), 0)
+    assert.equal(await historyLayer.getByRole('button', { name: /^Download v/ }).count(), 3)
+    assert.equal(await historyLayer.locator('[data-testid^="spreadsheet-restore-"]').count(), 0)
+
+    await page.goto(`${url}?open=1&readonly=1&history=empty`)
+    await canvas.waitFor()
+    await historyButton.click()
+    await historyLayer.getByText('No versions yet', { exact: true }).waitFor()
+    assert.equal(await retry.count(), 0)
+    assert.equal(await historyLayer.getByText('Save version').count(), 0)
+
     assert.equal(errors.length, 0, `Dialog errors: ${errors.join(' | ')}`)
     await context.close()
   }

@@ -256,7 +256,7 @@
     "versions": {
       "title": "Gå tilbage til en tidligere version",
       "steps": [
-        "Åbn dokumentets menu, og vælg <strong>Versionshistorik</strong>, eller tryk på urknappen nederst i et åbent dokument.",
+        "Åbn dokumentets menu, og vælg <strong>Versionshistorik</strong>, eller tryk på urknappen nederst i et åbent dokument. Hvis historikken ikke indlæses, kan du prøve igen i samme panel.",
         "Vælg en version. De to kolonner viser, hvad den sagde, og hvad dokumentet siger nu, med forskellene markeret.",
         "Tryk på <strong>Gendan som ny version</strong> for at hente den tilbage. Den aktuelle tekst bliver også i historikken, så intet går tabt."
       ],

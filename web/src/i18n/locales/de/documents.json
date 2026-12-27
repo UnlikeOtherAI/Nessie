@@ -256,7 +256,7 @@
     "versions": {
       "title": "Zu einer früheren Version zurückkehren",
       "steps": [
-        "Öffnen Sie das Menü des Dokuments und wählen Sie <strong>Versionsverlauf</strong>, oder drücken Sie die Uhr-Schaltfläche unten in einem geöffneten Dokument.",
+        "Öffnen Sie das Menü des Dokuments und wählen Sie <strong>Versionsverlauf</strong>, oder drücken Sie die Uhr-Schaltfläche unten in einem geöffneten Dokument. Falls der Verlauf nicht geladen wird, können Sie es im selben Bereich erneut versuchen.",
         "Wählen Sie eine Version. Die beiden Spalten zeigen, was sie enthielt und was das Dokument jetzt sagt, mit markierten Unterschieden.",
         "Drücken Sie <strong>Als neue Version wiederherstellen</strong>, um sie zurückzuholen. Der aktuelle Text bleibt ebenfalls im Verlauf, sodass nichts verloren geht."
       ],

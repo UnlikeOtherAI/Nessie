@@ -86,7 +86,7 @@
       "items": [
         "<strong>Išsaugoti versiją</strong> išsaugo pavadintą versiją, prie kurios galite grįžti.",
         "„Nessie“ taip pat pati išsaugo versiją prieš bet ką griaunamą, pavyzdžiui eilučių trynimą, po kelių ramių minučių ir kas 200 redagavimų. Pranešime rodoma, kas ir ką pakeitė. Mygtuką <strong>Atkurti</strong> matysite tik jei galėsite redaguoti skaičiuoklę.",
-        "<strong>Istorija</strong> išvardija versijas. Bet kurią iš jų atsisiųskite kaip .xlsx arba atkurkite; dabartinė būsena pirmiausia išsaugoma kaip versija, todėl atkūrimas niekada nieko nepraranda."
+        "<strong>Istorija</strong> išvardija versijas. Bet kurią iš jų atsisiųskite kaip .xlsx arba atkurkite; dabartinė būsena pirmiausia išsaugoma kaip versija, todėl atkūrimas niekada nieko nepraranda. Jei istorija neįkeliama, bandykite dar kartą tame pačiame skydelyje."
       ]
     },
     "export": {

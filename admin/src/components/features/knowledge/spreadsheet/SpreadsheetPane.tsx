@@ -6,7 +6,7 @@ import {
   formatA1Range,
   type SpreadsheetSelection,
 } from '@nessie/schemas'
-import { useKnowledgeVersions, useRestoreKnowledgeVersion } from '../../../../facades/knowledge/hooks'
+import { useRestoreKnowledgeVersion } from '../../../../facades/knowledge/hooks'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import {
   spreadsheetExportPath,
@@ -22,6 +22,7 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useLocalBack } from '../../../../navigation/LocalBackContext'
 import { OVERLAY_LAYER } from '../../../../navigation/overlay'
 import { KnowledgePane } from '../KnowledgePane'
+import { KnowledgeVersions } from '../KnowledgeVersions'
 import { Notice } from '../../../primitives/Notice'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { useSpreadsheetFilters } from './useSpreadsheetFilters'
@@ -79,7 +80,6 @@ export const SpreadsheetPane = ({
 
   const bootstrapQuery = useSpreadsheetBootstrap(page.id)
   const bootstrap = bootstrapQuery.data
-  const versionsQuery = useKnowledgeVersions(page.id)
   const restoreVersion = useRestoreKnowledgeVersion()
   const saveVersion = useSaveSpreadsheetVersion(page.id)
   const restructure = useRestructureSpreadsheet(page.id)
@@ -401,21 +401,23 @@ export const SpreadsheetPane = ({
             </button>
           </div>
           <div className="h-[calc(100%-2.75rem)]">
-            <SpreadsheetHistoryPanel
-              canRestore={canEdit}
-              onDownload={(versionId) =>
-                download(
-                  spreadsheetExportPath(page.id, 'xlsx', { versionId }),
-                  `${page.title}.xlsx`,
-                )}
-              onRestore={(versionId) =>
-                restoreVersion.mutate(
-                  { pageId: page.id, versionId },
-                  { onError: onActionError(t('restore')) },
-                )}
-              pending={busy}
-              versions={versionsQuery.data ?? []}
-            />
+            <KnowledgeVersions pageId={page.id}>
+              {(versions) => <SpreadsheetHistoryPanel
+                canRestore={canEdit}
+                onDownload={(versionId) =>
+                  download(
+                    spreadsheetExportPath(page.id, 'xlsx', { versionId }),
+                    `${page.title}.xlsx`,
+                  )}
+                onRestore={(versionId) =>
+                  restoreVersion.mutate(
+                    { pageId: page.id, versionId },
+                    { onError: onActionError(t('restore')) },
+                  )}
+                pending={busy}
+                versions={versions}
+              />}
+            </KnowledgeVersions>
           </div>
         </div>
       ) : null}

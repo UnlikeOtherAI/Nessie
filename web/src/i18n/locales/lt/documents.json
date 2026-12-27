@@ -256,7 +256,7 @@
     "versions": {
       "title": "Grįžkite prie ankstesnės versijos",
       "steps": [
-        "Atidarykite dokumento meniu ir pasirinkite <strong>Versijų istorija</strong>, arba paspauskite laikrodžio mygtuką atidaryto dokumento apačioje.",
+        "Atidarykite dokumento meniu ir pasirinkite <strong>Versijų istorija</strong>, arba paspauskite laikrodžio mygtuką atidaryto dokumento apačioje. Jei istorija neįkeliama, bandykite dar kartą tame pačiame skydelyje.",
         "Pasirinkite versiją. Dvi kolonos rodo, ką ji sakė ir ką dokumentas sako dabar, su pažymėtais skirtumais.",
         "Paspauskite <strong>Atkurti kaip naują versiją</strong>, kad ją grąžintumėte. Dabartinis tekstas taip pat lieka istorijoje, todėl niekas neprarandama."
       ],

@@ -256,7 +256,7 @@
     "versions": {
       "title": "Wróć do wcześniejszej wersji",
       "steps": [
-        "Otwórz menu dokumentu i wybierz <strong>Historia wersji</strong> albo naciśnij przycisk zegara na dole otwartego dokumentu.",
+        "Otwórz menu dokumentu i wybierz <strong>Historia wersji</strong> albo naciśnij przycisk zegara na dole otwartego dokumentu. Jeśli historia się nie wczyta, spróbuj ponownie w tym samym panelu.",
         "Wybierz wersję. Dwie kolumny pokazują, co tam było i co dokument zawiera teraz, z zaznaczonymi różnicami.",
         "Naciśnij <strong>Przywróć jako nową wersję</strong>, aby ją przywrócić. Bieżący tekst także zostaje w historii, więc nic nie przepada."
       ],

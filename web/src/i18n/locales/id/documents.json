@@ -256,7 +256,7 @@
     "versions": {
       "title": "Kembali ke versi sebelumnya",
       "steps": [
-        "Buka menu dokumen dan pilih <strong>Riwayat versi</strong>, atau tekan tombol jam di bagian bawah dokumen yang terbuka.",
+        "Buka menu dokumen dan pilih <strong>Riwayat versi</strong>, atau tekan tombol jam di bagian bawah dokumen yang terbuka. Jika riwayat gagal dimuat, coba lagi di panel yang sama.",
         "Pilih sebuah versi. Dua kolom menampilkan apa isinya dan apa isi dokumen sekarang, dengan perbedaannya ditandai.",
         "Tekan <strong>Pulihkan sebagai versi baru</strong> untuk mengembalikannya. Teks saat ini tetap ada di riwayat juga, sehingga tidak ada yang hilang."
       ],

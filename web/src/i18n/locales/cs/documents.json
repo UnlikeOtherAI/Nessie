@@ -256,7 +256,7 @@
     "versions": {
       "title": "Vraťte se k dřívější verzi",
       "steps": [
-        "Otevřete nabídku dokumentu a zvolte <strong>Historie verzí</strong>, nebo stiskněte tlačítko s hodinami dole v otevřeném dokumentu.",
+        "Otevřete nabídku dokumentu a zvolte <strong>Historie verzí</strong>, nebo stiskněte tlačítko s hodinami dole v otevřeném dokumentu. Pokud se historie nenačte, zkuste to znovu ve stejném panelu.",
         "Zvolte verzi. Dva sloupce ukážou, co tehdy stálo a co dokument říká teď, s vyznačenými rozdíly.",
         "Stiskněte <strong>Obnovit jako novou verzi</strong>, abyste ji vrátili. Současný text zůstane také v historii, takže nic nezmizí."
       ],

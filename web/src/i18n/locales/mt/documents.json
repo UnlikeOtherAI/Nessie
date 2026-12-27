@@ -256,7 +256,7 @@
     "versions": {
       "title": "Mur lura għal verżjoni preċedenti",
       "steps": [
-        "Iftaħ il-menu tad-dokument u agħżel <strong>Storja tal-verżjonijiet</strong>, jew agħfas il-buttuna tal-arloġġ fil-qiegħ ta’ dokument miftuħ.",
+        "Iftaħ il-menu tad-dokument u agħżel <strong>Storja tal-verżjonijiet</strong>, jew agħfas il-buttuna tal-arloġġ fil-qiegħ ta’ dokument miftuħ. Jekk l-istorja ma titgħabbiex, erġa’ pprova mill-istess pannell.",
         "Agħżel verżjoni. Iż-żewġ kolonni juru dak li kienet tgħid u dak li jgħid id-dokument issa, bid-differenzi mmarkati.",
         "Agħfas <strong>Erġa’ tpoġġi bħala verżjoni ġdida</strong> biex terġa’ tqiegħedha. It-test attwali jibqa’ wkoll fl-istorja, sabiex xejn ma jitlef."
       ],

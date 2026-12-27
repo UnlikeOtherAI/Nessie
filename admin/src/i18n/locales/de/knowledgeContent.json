@@ -326,6 +326,7 @@
   "added": "Hinzugefügt",
   "formattingChanged": "Formatierung geändert",
   "noVersionsYetShort": "Noch keine Versionen",
+  "versionHistoryFailed": "Der Versionsverlauf konnte nicht geladen werden.",
   "attachments": "Anhänge",
   "attachmentLayout": "Anhanglayout",
   "listView": "Listenansicht",

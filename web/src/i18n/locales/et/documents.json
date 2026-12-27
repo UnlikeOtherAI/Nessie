@@ -256,7 +256,7 @@
     "versions": {
       "title": "Naase varasema versiooni juurde",
       "steps": [
-        "Ava dokumendi menüü ja vali <strong>Versiooniajalugu</strong> või vajuta avatud dokumendi allservas kella nuppu.",
+        "Ava dokumendi menüü ja vali <strong>Versiooniajalugu</strong> või vajuta avatud dokumendi allservas kella nuppu. Kui ajalugu ei laadita, proovi samal paneelil uuesti.",
         "Vali versioon. Kaks veergu näitavad, mida see ütles ja mida dokument praegu ütleb, erinevused on märgitud.",
         "Vajuta <strong>Taasta uue versioonina</strong>, et see tagasi tuua. Praegune tekst jääb ka ajalukku, nii et midagi ei kao."
       ],

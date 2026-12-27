@@ -326,6 +326,7 @@
   "added": "Added",
   "formattingChanged": "Formatting changed",
   "noVersionsYetShort": "No versions yet",
+  "versionHistoryFailed": "Could not load version history.",
   "attachments": "Attachments",
   "attachmentLayout": "Attachment layout",
   "listView": "List view",

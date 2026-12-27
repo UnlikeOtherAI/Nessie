@@ -256,7 +256,7 @@
     "versions": {
       "title": "Torna a una versió anterior",
       "steps": [
-        "Obre el menú del document i tria <strong>Historial de versions</strong>, o prem el botó del rellotge a la part inferior d'un document obert.",
+        "Obre el menú del document i tria <strong>Historial de versions</strong>, o prem el botó del rellotge a la part inferior d'un document obert. Si no es carrega l’historial, torna-ho a provar des del mateix tauler.",
         "Tria una versió. Les dues columnes mostren què deia i què diu el document ara, amb les diferències marcades.",
         "Prem <strong>Restaura com a versió nova</strong> per recuperar-la. El text actual també es manté a l'historial, de manera que no es perd res."
       ],

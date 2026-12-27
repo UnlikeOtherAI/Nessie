@@ -256,7 +256,7 @@
     "versions": {
       "title": "Vuelve a una versión anterior",
       "steps": [
-        "Abre el menú del documento y elige <strong>Historial de versiones</strong>, o pulsa el botón del reloj en la parte inferior de un documento abierto.",
+        "Abre el menú del documento y elige <strong>Historial de versiones</strong>, o pulsa el botón del reloj en la parte inferior de un documento abierto. Si no se carga el historial, vuelve a intentarlo desde el mismo panel.",
         "Elige una versión. Las dos columnas muestran lo que decía y lo que dice el documento ahora, con las diferencias marcadas.",
         "Pulsa <strong>Restaurar como nueva versión</strong> para recuperarla. El texto actual también permanece en el historial, así que no se pierde nada."
       ],

@@ -256,7 +256,7 @@
     "versions": {
       "title": "Visszatérés egy korábbi verzióhoz",
       "steps": [
-        "Nyissa meg a dokumentum menüjét, és válassza a <strong>Verziótörténet</strong> lehetőséget, vagy nyomja meg az óra gombot egy megnyitott dokumentum alján.",
+        "Nyissa meg a dokumentum menüjét, és válassza a <strong>Verziótörténet</strong> lehetőséget, vagy nyomja meg az óra gombot egy megnyitott dokumentum alján. Ha az előzmények nem töltődnek be, próbálkozzon újra ugyanazon a panelen.",
         "Válasszon egy verziót. A két oszlop megmutatja, mit mondott az akkor, és mit mond a dokumentum most, a különbségek megjelölésével.",
         "A visszaállításhoz nyomja meg a <strong>Visszaállítás új verzióként</strong> gombot. Az aktuális szöveg is megmarad az előzményekben, így semmi sem vész el."
       ],

@@ -86,7 +86,7 @@
       "items": [
         "<strong>Gem version</strong> gemmer en navngiven version, du kan vende tilbage til.",
         "Nessie tager også en version af sig selv, før noget ødelæggende, fx sletning af rækker, efter nogle stille minutter og for hver 200. redigering. Beskeden viser, hvad der blev ændret, og af hvem. Du ser kun knappen <strong>Gendan</strong>, hvis du kan redigere regnearket.",
-        "<strong>Historik</strong> lister versionerne. Download en af dem som .xlsx, eller gendan en; den aktuelle tilstand gemmes først som en version, så gendannelse aldrig mister noget."
+        "<strong>Historik</strong> lister versionerne. Download en af dem som .xlsx, eller gendan en; den aktuelle tilstand gemmes først som en version, så gendannelse aldrig mister noget. Hvis historikken ikke indlæses, kan du prøve igen i samme panel."
       ]
     },
     "export": {

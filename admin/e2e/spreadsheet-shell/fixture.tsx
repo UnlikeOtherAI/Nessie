@@ -103,6 +103,7 @@ const icalcResponse = await fetch(icalcUrl)
 const snapshot = base64(new Uint8Array(await icalcResponse.arrayBuffer()))
 const options = new URLSearchParams(window.location.search)
 const canWrite = options.get('readonly') !== '1'
+let historyReads = 0
 
 const bootstrap = {
   batches: [],
@@ -159,6 +160,11 @@ window.fetch = async (input, init) => {
     return Response.json({ data: { filter: filterModel, sheet: 0 } })
   }
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/versions`) {
+    historyReads += 1
+    if (options.get('history') === 'retry' && historyReads === 1) {
+      return Response.json({ error: { code: 'UNAVAILABLE', message: 'History unavailable' } }, { status: 503 })
+    }
+    if (options.get('history') === 'empty') return Response.json({ data: [] })
     return Response.json({
       data: [
         version(3, 'agent', 'before: delete rows 2-4'),
