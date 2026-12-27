@@ -201,7 +201,7 @@ its saved status alone does not establish privacy accuracy or expected text.
 Join each saved procedure's ID to its `site_agent.procedure_published` audit and
 then join the audit request ID to local operational `token_ledger_events` for the
 installation's agent. The private case requires audit `anonymized=true`, two real
-Jev invocations (`wireProtocol=jev_evaluate`) and one generative rewrite on that
+Jev invocations (`wireProtocol=jev_systemone`) and one generative rewrite on that
 same publication request. Confirm actual provider/model IDs, `billingSource=ledger`
 and exact admitted consumer team/user references for every call. The source agent's
 owner is not automatically the consumer payer. Local token events prove operational

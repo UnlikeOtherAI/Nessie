@@ -213,7 +213,7 @@ identity requirements unchanged, and still fail closed without them.
 
 Grant the installation's Ledger token access to TypeSafe AI, endpoint
 `systemone`, model `jev-latest`. Configure the upstream key only in Ledger.
-Use a skill content check to verify signed access and usage before retiring
+Verify prepaid admission and settlement on a prepaid team. Use a skill content check to verify signed access and usage before retiring
 an old grant. A successful model listing alone does not verify inference.
 Historical `jev_evaluate` records remain readable. New requests use
 `jev_systemone` and retain the resolved model version in usage metadata.
