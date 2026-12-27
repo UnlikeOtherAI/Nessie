@@ -45,6 +45,15 @@ struct ChatDraftScope: Equatable {
     changed()
   }
 
+  /// A room lookup never sends the message. Until it returns a destination there is no post to retry.
+  @discardableResult
+  func releaseUnsentOpening(_ id: String) -> Bool {
+    guard address.count > 0, let saved = attempt, saved.clientMessageId == id, saved.requested == false,
+          saved.targetThreadId == nil, !saved.sourcePosted else { return false }
+    attempt = nil
+    return true
+  }
+
   @ObservationIgnored private var persist: ((ChatStoredDraft) -> Bool)?
   @ObservationIgnored private var pending: DispatchWorkItem?
   @ObservationIgnored private var restoring = false
@@ -66,6 +75,7 @@ struct ChatDraftScope: Equatable {
       attempt = saved.attempt
       conversationKey = saved.conversationKey
       address = saved.address ?? ChatMessageAddress()
+      if let attempt { releaseUnsentOpening(attempt.clientMessageId) }
     }
     restoring = false
     persist = { store.write(destination, $0) }

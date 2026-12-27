@@ -288,7 +288,7 @@ try {
     channelsByRecipients: {},
     messageRequests: [],
   })))
-  await page.goto(`${fixtureUrl}?path=%2Fchannels`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${fixtureUrl}?path=%2Fchannels&failStart=1`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'New message' }).click()
   await page.getByRole('heading', { name: 'New message' }).waitFor()
   const recipient = page.getByRole('textbox', { name: 'To' })
@@ -331,6 +331,14 @@ try {
     assert.equal((await fixtureState()).messageRequests.length, 0)
     if (attempt === 1) await removeTaylor.click()
   }
+  await composeEditor.press('Enter')
+  await page.getByRole('alert').filter({ hasText: 'Could not start chat.' }).waitFor()
+  assert.equal((await fixtureState()).channelCreates.length, 1)
+  assert.equal((await fixtureState()).messageRequests.length, 0)
+  assert.equal(await removeTaylor.isEnabled(), true, 'a failed room lookup cannot lock the address')
+  assert.equal(await page.getByRole('button', { name: 'Retry sending this message' }).count(), 0)
+  await composeEditor.fill('Still editable')
+  await composeEditor.fill('A first message that must not be duplicated')
   await page.getByRole('button', { name: 'Back to Channels' }).click()
   await page.getByRole('heading', { name: 'Channels' }).waitFor()
   await page.getByRole('button', { name: 'New message' }).click()
@@ -380,8 +388,10 @@ try {
     'A first message that must not be duplicated', { exact: true }).count(), 1,
   'new-conversation navigation arrives with the accepted message before history resolves')
   const newState = await fixtureState()
-  assert.equal(newState.channelCreates.length, 1, 'the same recipient set must resolve to the saved channel')
-  assert.deepEqual(newState.channelCreates[0], { agentIds: [], userIds: ['fixture-recipient'] })
+  assert.equal(newState.channelCreates.length, 2, 'one failed lookup, one success, no lookup on message retry')
+  for (const address of newState.channelCreates) {
+    assert.deepEqual(address, { agentIds: [], userIds: ['fixture-recipient'] })
+  }
   assert.equal(newState.messageRequests.length, 2)
   assert.deepEqual(newState.messageRequests[1]?.body, newFirst.body)
   assert.equal(newState.messageRequests[0]?.path, newState.messageRequests[1]?.path)

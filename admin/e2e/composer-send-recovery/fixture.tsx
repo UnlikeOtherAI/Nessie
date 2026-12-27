@@ -24,6 +24,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 const stateKey = 'nessie.e2e.composer-send-recovery'
+let failStart = new URLSearchParams(window.location.search).has('failStart')
 const currentUser = {
   id: 'fixture-viewer',
   displayName: 'Alex Example',
@@ -153,6 +154,11 @@ const apiClient = {
       }
       const key = JSON.stringify(request)
       state.channelCreates.push(request)
+      if (failStart) {
+        failStart = false
+        writeState(state)
+        throw new TypeError('Conversation lookup unavailable')
+      }
       const created = state.channelsByRecipients[key] ?? channel
       state.channelsByRecipients[key] = created
       writeState(state)

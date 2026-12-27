@@ -108,6 +108,7 @@
     ],
     "items": [
       "Memilih agen dari menu @ tidak akan menandai orang dengan nama yang sama.",
+      "Jika obrolan tidak bisa dibuka sebelum pesan dikirim, Anda masih bisa mengedit pesan dan mengubah penerimanya.",
       "Jika pengiriman belum terkonfirmasi, buka kembali <strong>Pesan baru</strong> di perangkat yang sama dan coba lagi. Penerimanya tetap sama.",
       "Pilih satu orang untuk percakapan pribadi, beberapa orang untuk grup, atau nama Anda sendiri untuk membuat catatan pribadi. Di web, Anda dapat mempersingkat draf panjang sebelum memilih penerima.",
       "Orang dalam pesan langsung tetap sama. Untuk mengajak lebih banyak orang, mulailah sebuah kanal.",

@@ -183,8 +183,10 @@ export const ChannelConversationComposePage = () => {
     const isCurrentAttempt = () =>
       activeDraftContextRef.current === attemptContext
       && activeAttemptIdRef.current === attempt.clientMessageId
+    let messageRequested = false
     try {
       if (initialDraft) {
+        // Opening a room cannot post a message. Leaving during this step must restore an editable draft.
         draft.setDraft(initialDraft)
         await draft.flush()
       }
@@ -207,12 +209,14 @@ export const ChannelConversationComposePage = () => {
           threadId: channel.defaultThreadId,
         }
         const persistedAttempt = resolvedAttempt
-        draft.setDraft((current) => current.sendAttempt?.clientMessageId === attempt.clientMessageId
-          ? { ...current, sendAttempt: persistedAttempt }
-          : current)
+        draft.setDraft((current) => {
+          if (current.sendAttempt && current.sendAttempt.clientMessageId !== attempt.clientMessageId) return current
+          return { ...current, sendAttempt: persistedAttempt }
+        })
         await draft.flush()
       }
       if (!isCurrentAttempt()) return
+      messageRequested = true
       await sendMessage.mutateAsync({
         agentMentions: resolvedAttempt.agentMentions,
         channelMentionUserIds: resolvedAttempt.channelMentionUserIds,
@@ -233,7 +237,7 @@ export const ChannelConversationComposePage = () => {
     } catch (err) {
       if (!isCurrentAttempt()) return
       restoreText(attempt.content)
-      const definitiveRefusal = !isRetry && isDefinitiveSendRefusal(err)
+      const definitiveRefusal = !messageRequested || (!isRetry && isDefinitiveSendRefusal(err))
       if (definitiveRefusal) {
         draft.setDraft((current) => {
           if (current.sendAttempt?.clientMessageId !== attempt.clientMessageId) return current
@@ -307,7 +311,6 @@ export const ChannelConversationComposePage = () => {
         attachments: storableComposerAttachments(attachments.staged),
         recipients,
         ...editorDraft,
-        sendAttempt: attempt,
       })
     },
     [attachments, draft.draft, interceptSecret, me?.user.id, recipients, restoreText, runAttempt, setMessage,

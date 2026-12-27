@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep editing when a chat can’t open",
+  "changes": [
+    "If Nessie can’t open a chat before sending your first message, you can still edit the text and recipients. If the message itself went out but delivery is uncertain, Retry keeps the original recipients."
+  ]
+}

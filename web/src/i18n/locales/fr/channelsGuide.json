@@ -108,6 +108,7 @@
     ],
     "items": [
       "Si vous choisissez un agent dans le menu @, vous ne mentionnez pas aussi une personne du même nom.",
+      "Si la discussion ne s’ouvre pas avant l’envoi, vous pouvez encore modifier le message et les destinataires.",
       "Si l’envoi n’est pas confirmé, rouvrez « <strong>Nouveau message</strong> » sur le même appareil et réessayez. Les destinataires restent les mêmes.",
       "Choisissez une personne pour un échange privé, plusieurs pour un groupe ou votre propre nom pour vous écrire une note. Sur le Web, vous pouvez raccourcir un long brouillon avant de choisir le destinataire.",
       "Les personnes d’un message direct restent les mêmes. Pour en ajouter, créez un canal.",

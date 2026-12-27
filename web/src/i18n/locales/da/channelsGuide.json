@@ -108,6 +108,7 @@
     ],
     "items": [
       "Når du vælger en agent i @-menuen, nævner du ikke samtidig en person med samme navn.",
+      "Hvis chatten ikke kan åbnes, før du sender, kan du stadig ændre beskeden og modtagerne.",
       "Hvis afsendelsen ikke er bekræftet, kan du åbne <strong>Ny besked</strong> igen på samme enhed og prøve igen. Modtagerne er de samme.",
       "Vælg én person til en privat samtale, flere til en gruppe eller dit eget navn til en note til dig selv. På nettet kan du forkorte en lang kladde, før du vælger en modtager.",
       "Personerne i en direkte besked forbliver de samme. For at få flere med starter du en kanal.",

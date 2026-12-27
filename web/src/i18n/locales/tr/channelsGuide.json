@@ -108,6 +108,7 @@
     ],
     "items": [
       "@ menüsünden bir ajan seçtiğinizde aynı adı taşıyan bir kişi etiketlenmez.",
+      "Göndermeden önce sohbet açılmazsa mesajı düzenleyebilir ve alıcıları değiştirebilirsiniz.",
       "Gönderim onaylanmazsa aynı cihazda <strong>Yeni mesaj</strong>’ı yeniden açıp tekrar deneyin. Alıcılar değişmez.",
       "Bire bir sohbet için bir kişiyi, grup için birden çok kişiyi, kendinize not yazmak için kendi adınızı seçin. Web’de alıcı seçmeden önce uzun bir taslağı kısaltabilirsiniz.",
       "Doğrudan mesajdaki kişiler aynı kalır. Daha fazla kişi eklemek için bir kanal başlatın.",

@@ -108,6 +108,7 @@
     ],
     "items": [
       "Kada izaberete agenta iz menija @, nećete označiti i osobu istog imena.",
+      "Ako se razgovor ne otvori pre slanja, i dalje možete da menjate poruku i primaoce.",
       "Ako slanje nije potvrđeno, ponovo otvorite „<strong>Nova poruka</strong>“ na istom uređaju i pokušajte ponovo. Primaoci ostaju isti.",
       "Izaberite jednu osobu za privatan razgovor, više osoba za grupu ili svoje ime za belešku sebi. Na vebu možete skratiti dugu radnu verziju poruke pre nego što izaberete primaoca.",
       "Osobe u direktnoj poruci ostaju iste. Da uključite još ljudi, pokrenite kanal.",
