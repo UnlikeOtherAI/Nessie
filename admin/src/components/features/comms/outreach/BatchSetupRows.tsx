@@ -1,13 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { CommsContactList, MessageTemplate, OutreachBatch } from '@nessie/schemas'
+import type { OutreachBatch } from '@nessie/schemas'
 
+import type { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
+import type { useOutreachTemplates } from '../../../../facades/comms/outreach'
 import { Switch } from '../../../primitives/Switch'
 import { Input, Select } from '../../../shared/FormControls'
 import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
 import { CLIENT_LANGUAGE_CHOICES, languageName } from '../LanguagePicker'
 import { fromLocalInput, localTimeZone, toLocalInput } from '../newsletter/newsletter-format'
 import { MessageFields } from './MessageFields'
+import { BatchListChoices } from './BatchListChoices'
 import { BatchMergeFields } from './BatchMergeFields'
 import type { useBatchDraft } from './useBatchDraft'
 
@@ -23,15 +26,15 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
   attempted: boolean
   batch: OutreachBatch
   editor: ReturnType<typeof useBatchDraft>
-  lists: readonly CommsContactList[]
+  lists: ReturnType<typeof useContactLists>
   locked: boolean
   now: number
-  templates: readonly MessageTemplate[]
+  templates: ReturnType<typeof useOutreachTemplates>
 }) => {
   const { i18n, t } = useTranslation('commsOutreach')
   const locale = i18n.language
   const { change, draft } = editor
-  const list = lists.find((row) => row.id === draft.listId) ?? null
+  const list = lists.data?.find((row) => row.id === draft.listId)
   const audience = batch.audience
   const named = audience.kind === 'records' ? audience.refs.length : audience.kind === 'addresses' ? audience.items.length : 0
   const languages = CLIENT_LANGUAGE_CHOICES.includes(draft.sourceLanguage as (typeof CLIENT_LANGUAGE_CHOICES)[number])
@@ -60,22 +63,21 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
         </Select>
       </SettingsRow>
       <SettingsRow
-        description={audience.kind === 'list' ? (list ? t('setup.listCount', { count: list.count }) : t('setup.listHelp'))
+        description={audience.kind === 'list'
+          ? lists.isSuccess && (list ? t('setup.listCount', { count: list.count }) : t('setup.listHelp'))
           : t(audience.kind === 'records' ? 'setup.namedRecords' : 'setup.namedAddresses', { count: named })}
         layout="stacked"
         title={t('setup.recipients')}
       >
         {audience.kind === 'list' ? (
-          <Select aria-label={t('setup.recipients')} className="max-w-md" disabled={locked}
-            onChange={(event) => {
-              if (!event.target.value) return
-              change({ listId: event.target.value })
-            }} value={list ? list.id : ''}>
-            {list ? null : <option value="">{t('new.chooseList')}</option>}
-            {lists.map((row) => (
-              <option key={row.id} value={row.id}>{t('new.listOption', { name: row.name, people: row.count })}</option>
-            ))}
-          </Select>
+          <BatchListChoices allowEmpty={!list} query={lists}>
+            {(options) => (
+              <Select aria-label={t('setup.recipients')} className="max-w-md" disabled={locked}
+                onChange={(event) => {
+                  if (event.target.value) change({ listId: event.target.value })
+                }} value={list?.id ?? ''}>{options}</Select>
+            )}
+          </BatchListChoices>
         ) : null}
       </SettingsRow>
       <SettingsRow description={t('setup.messageHelp')} layout="stacked" title={t('setup.message')}>
@@ -87,7 +89,7 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
       </SettingsRow>
       <BatchMergeFields channel={batch.channel} disabled={locked} fields={draft.fields} message={draft.message}
         onBlur={editor.autosave.flush} onChange={(fields) => change({ fields }, true)}
-        templates={templates} />
+        templates={templates.isSuccess ? templates.data : []} />
       <SettingsRow description={t('setup.languageHelp')} layout="stacked" title={t('setup.language')}>
         <div className="grid w-full max-w-md gap-3">
           <Select aria-label={t('setup.sourceLanguage')} disabled={locked}

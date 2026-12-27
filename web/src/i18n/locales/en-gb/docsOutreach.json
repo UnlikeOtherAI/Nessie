@@ -30,7 +30,7 @@
     "steps": [
       "Go to <strong>Clients</strong> › <strong>Outreach</strong> and press <strong>New batch</strong>.",
       "Give it a <strong>Name</strong>. Only your team sees it.",
-      "Under <strong>Send from</strong>, choose the channel, and under <strong>To</strong>, the contact list.",
+      "Under <strong>Send from</strong>, choose the channel, and under <strong>To</strong>, the contact list. If channels, lists or templates fail to load, retry in the form. Your entries stay in place.",
       "Choose the <strong>Purpose</strong>. <strong>Marketing</strong> reaches only people whose marketing consent is confirmed. <strong>Service</strong> is for something people need to know, such as a closure, and never reaches anyone who replied STOP.",
       "Pick a template, or choose <strong>Write my own message</strong>. An email also needs a <strong>Subject</strong>. Add a field such as first name to personalise the message. A person missing a required field is left out.",
       "Press <strong>Create draft</strong>. The batch page opens and saves every change as you make it.",

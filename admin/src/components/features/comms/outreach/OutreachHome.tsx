@@ -2,8 +2,6 @@ import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
-import { useCommsEndpoints } from '../../../../facades/comms/hooks'
 import { useOutreachBatches } from '../../../../facades/comms/outreach'
 import { useConsumedIntents } from '../../../../navigation/intent'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -18,7 +16,6 @@ import { NewBatchDialog } from './NewBatchDialog'
 import { OutreachHelpRail } from './OutreachHelpRail'
 import { OutreachTemplatesTab } from '../outreach-templates/OutreachTemplatesTab'
 import { OUTREACH_HOME_TABS, type OutreachHomeTab } from '../../../../facades/comms/outreach-paths'
-import { sendableEndpoints } from './outreach-model'
 
 /** A list's "Message this list…" arrives as `?new=1&list=<id>`, once. */
 const NEW_INTENT = ['new', 'list'] as const
@@ -39,8 +36,6 @@ export const OutreachHome = ({ initialHelpOpen, onOpenBatch }: {
   const help = useHelpRail('outreach', initialHelpOpen)
   const [tab] = useTabParam<OutreachHomeTab>('tab', OUTREACH_HOME_TABS, 'batches')
   const batches = useOutreachBatches({}, tab === 'batches')
-  const lists = useContactLists()
-  const endpoints = useCommsEndpoints()
   const [creating, setCreating] = useState<{ listId: string | null } | null>(null)
   const arrival = useConsumedIntents(NEW_INTENT)
   useEffect(() => {
@@ -95,9 +90,7 @@ export const OutreachHome = ({ initialHelpOpen, onOpenBatch }: {
       </PageBody>
       {creating ? (
         <NewBatchDialog
-          endpoints={sendableEndpoints(endpoints.data?.endpoints ?? [])}
           initialListId={creating.listId}
-          lists={lists.data ?? []}
           onClose={() => setCreating(null)}
           onCreated={(id) => { setCreating(null); onOpenBatch(id) }}
         />

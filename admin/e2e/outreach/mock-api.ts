@@ -31,7 +31,7 @@ import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEAM, TEM
  */
 
 export const SCENARIOS = ['empty', 'reading', 'list-moved', 'review-replaced', 'recipient-progress', 'batch-fields',
-  'save-conflict', 'loading', 'failing'] as const
+  'save-conflict', 'retry-options', 'hold-email-templates', 'loading', 'failing'] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
 const ROOT = '/api/v1/comms/outreach'
@@ -97,6 +97,13 @@ const never = new Promise<Response>(() => undefined)
 export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
   let batches = scenario.has('empty') ? [] : seedBatches()
   const templates = structuredClone(TEMPLATES)
+  const refused = new Set(scenario.has('retry-options') ? [
+    '/api/v1/comms/contact-lists', '/api/v1/comms/endpoints', `${ROOT}/templates`,
+  ] : [])
+  if (scenario.has('retry-options')) {
+    batches = batches.map(batch => batch.id === BATCH.draft
+      ? { ...batch, body: '', templateId: templates[0]!.id } : batch)
+  }
   if (scenario.has('batch-fields')) {
     templates[0]!.mergeFields = [{ key: 'opening_time', label: 'opening_time', source: 'custom' }]
     templates[0]!.variants[0]!.body = 'Hi {{first_name}}, open at {{opening_time}}!'
@@ -299,6 +306,11 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
     if (!url.pathname.startsWith('/api/')) return network(input, init)
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
     const ours = url.pathname.startsWith(ROOT)
+    if (scenario.has('hold-email-templates') && url.pathname === `${ROOT}/templates`
+      && url.searchParams.get('channel') === 'email') return never
+    if (method === 'GET' && refused.delete(url.pathname)) {
+      return json({ code: 'INTERNAL_ERROR', message: 'The first read failed.' }, 503)
+    }
     if (scenario.has('loading') && ours) return never
     if (scenario.has('failing') && ours && method === 'GET') {
       return json({ code: 'INTERNAL_ERROR', message: 'Asked to fail.' }, 500)

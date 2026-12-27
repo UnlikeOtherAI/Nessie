@@ -150,7 +150,7 @@
       }
     },
     "what": {
-      "body": "Outreach sendet eine kurze Nachricht an viele Personen über einen Clients-Kanal, per SMS oder E-Mail. Bevor etwas hinausgeht, sehen Sie genau, was in jeder Sprache dasteht und was es kostet.",
+      "body": "Outreach sendet eine kurze Nachricht an viele Personen über einen Clients-Kanal, per SMS oder E-Mail. Bevor etwas hinausgeht, sehen Sie genau, was in jeder Sprache dasteht und was es kostet. Falls Kanäle, Kontaktlisten oder Vorlagen nicht geladen werden, versuchen Sie es direkt im Formular erneut. Ihre Eingaben bleiben erhalten.",
       "title": "Was das ist"
     },
     "who": {
@@ -181,6 +181,7 @@
     "subject": "Betreff",
     "template": "Vorlage",
     "templateHelp": "Nehmen Sie eine Vorlage des Teams oder schreiben Sie die Nachricht hier.",
+    "unavailable": "Vorlage nicht verfügbar",
     "templateRequired": "Wählen Sie eine Vorlage.",
     "whatsappHelp": "WhatsApp erlaubt als erste Nachricht nur Vorlagen, die Meta freigegeben hat."
   },
@@ -197,6 +198,9 @@
     "listOption": "{{name}} ({{people}})",
     "name": "Name",
     "nameHelp": "Nur für Ihr Team. Empfänger sehen ihn nie.",
+    "retryChannels": "Kanäle erneut laden",
+    "retryLists": "Kontaktlisten erneut laden",
+    "retryTemplates": "Vorlagen erneut laden",
     "noChannel": "Es gibt noch keinen SMS- oder E-Mail-Kanal, über den Sie senden können.",
     "noChannelLink": "Unter Kanäle verbinden",
     "title": "Neue Aussendung"

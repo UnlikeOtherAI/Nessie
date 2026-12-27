@@ -30,7 +30,7 @@
     "steps": [
       "Gå till <strong>Clients</strong> › <strong>Utskick</strong> och tryck på <strong>Ny batch</strong>.",
       "Ge den ett <strong>Namn</strong>. Bara ditt team ser det.",
-      "Under <strong>Skicka från</strong> väljer du kanalen, och under <strong>Till</strong> kontaktlistan.",
+      "Under <strong>Skicka från</strong> väljer du kanalen, och under <strong>Till</strong> kontaktlistan. Om kanaler, listor eller mallar inte läses in kan du försöka igen i formuläret. Det du har fyllt i står kvar.",
       "Välj <strong>Syfte</strong>. <strong>Marknadsföring</strong> når bara personer vars samtycke till marknadsföring är bekräftat. <strong>Service</strong> används för något folk behöver veta, till exempel en stängning, och når aldrig någon som svarat STOP.",
       "Välj en mall eller välj <strong>Skriv mitt eget meddelande</strong>. Ett e-postmeddelande behöver också ett <strong>Ämne</strong>. Lägg till ett fält som förnamn för att anpassa meddelandet. En person som saknar ett obligatoriskt fält lämnas utanför.",
       "Tryck på <strong>Skapa utkast</strong>. Batchsidan öppnas och sparar varje ändring allteftersom du gör den.",

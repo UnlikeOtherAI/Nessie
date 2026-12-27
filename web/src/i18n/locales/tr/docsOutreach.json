@@ -30,7 +30,7 @@
     "steps": [
       "<strong>Clients</strong> › <strong>Toplu iletişim</strong>’e gidin ve <strong>Yeni grup</strong>’a basın.",
       "Bir <strong>Ad</strong> verin. Yalnızca ekibiniz görür.",
-      "<strong>Gönderen</strong> altında kanalı, <strong>Kime</strong> altında ise kişi listesini seçin.",
+      "<strong>Gönderen</strong> altında kanalı, <strong>Kime</strong> altında ise kişi listesini seçin. Kanallar, listeler veya şablonlar yüklenmezse formda yeniden deneyin. Girdiğiniz bilgiler korunur.",
       "<strong>Amaç</strong>’ı seçin. <strong>Pazarlama</strong> yalnızca pazarlama onayı doğrulanmış kişilere ulaşır. <strong>Hizmet</strong>, bir kapanış gibi insanların bilmesi gereken şeyler içindir ve DUR diye yanıt vermiş kimseye asla ulaşmaz.",
       "Pick bir template, veya choose <strong>Write my own mesaj</strong>. An e-posta also needs bir <strong>Subject</strong>. Ekleyin bir field such as first ad içiçinde personalise mesaj. A person missing bir gerekli field olur left out.",
       "<strong>Taslak oluştur</strong>’a basın. Grup sayfası açılır ve yaptığınız her değişikliği kaydeder.",

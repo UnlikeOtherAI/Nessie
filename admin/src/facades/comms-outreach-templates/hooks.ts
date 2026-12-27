@@ -25,7 +25,7 @@ const waitingOnProvider = (template: MessageTemplate | undefined) =>
 export const useOutreachTemplates = (options: { channel?: OutreachChannel; enabled?: boolean } = {}) =>
   useApiQuery<MessageTemplate[]>({
     enabled: options.enabled ?? true,
-    keepPrevious: true,
+    // The available wordings belong to this channel. An SMS template cannot stand in for an email.
     queryFn: async (api) => MessageTemplatesResponseSchema.parse(
       await api.get(withQueryParams(OUTREACH_TEMPLATES_ROOT, { channel: options.channel })),
     ).templates,

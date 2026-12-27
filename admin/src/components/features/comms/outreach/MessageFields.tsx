@@ -11,6 +11,7 @@ import {
 import { useCommsEndpoints } from '../../../../facades/comms/hooks'
 import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
+import { QueryState, type QueryStateProps } from '../../../shared/QueryState'
 import { EmailComposer } from '../../../shared/email-composer/EmailComposer'
 import { ComposerSignature } from '../../email-signatures/ComposerSignature'
 import { FIELD_EXAMPLE } from './outreach-model'
@@ -50,11 +51,12 @@ export const MessageFields = ({ channel, disabled = false, endpoint = null, erro
   /** Shown once the person tried to go on: the field that holds them back says why. */
   errors: boolean
   onChange: (next: MessageValue) => void
-  templates: readonly MessageTemplate[]
+  templates: QueryStateProps['query'] & { data: readonly MessageTemplate[] | undefined }
   value: MessageValue
 }) => {
   const { t } = useTranslation('commsOutreach')
   const { t: common } = useTranslation('common')
+  const { t: library } = useTranslation('outreachTemplates')
   const problem = errors ? messageProblem(value, channel) : null
   const own = !value.templateId
   const limit = channel ? OUTREACH_BODY_LIMITS[channel] : OUTREACH_LIMITS.smsBodyCharacters
@@ -64,14 +66,23 @@ export const MessageFields = ({ channel, disabled = false, endpoint = null, erro
   const help = t('message.bodyHelp', { ...FIELD_EXAMPLE, limit, used: value.body.length })
   return (
     <div className="grid gap-4">
-      <FormField error={problem === 'template' ? t('message.templateRequired') : undefined}
-        help={channel === 'whatsapp' ? t('message.whatsappHelp') : t('message.templateHelp')} label={t('message.template')}>
-        <Select disabled={disabled} onChange={(event) => onChange({ ...value, templateId: event.target.value || null })}
-          value={value.templateId ?? ''}>
-          <option value="">{channel === 'whatsapp' ? t('message.chooseTemplate') : t('message.ownWords')}</option>
-          {templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
-        </Select>
-      </FormField>
+      <QueryState className="py-2" errorLabel={library('list.loadFailed')} loadingLabel={library('list.loading')}
+        query={templates} retryLabel={t('new.retryTemplates')}>
+        {() => (
+          <FormField error={problem === 'template' ? t('message.templateRequired') : undefined}
+            help={channel === 'whatsapp' ? t('message.whatsappHelp') : t('message.templateHelp')}
+            label={t('message.template')}>
+            <Select disabled={disabled} value={value.templateId ?? ''}
+              onChange={(event) => onChange({ ...value, templateId: event.target.value || null })}>
+              {value.templateId && !templates.data?.some(row => row.id === value.templateId) && (
+                <option disabled value={value.templateId}>{t('message.unavailable')}</option>
+              )}
+              <option value="">{channel === 'whatsapp' ? t('message.chooseTemplate') : t('message.ownWords')}</option>
+              {templates.data?.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+            </Select>
+          </FormField>
+        )}
+      </QueryState>
       {own && channel === 'email' ? (
         <EmailComposer
           body={{ error: bodyError, help, label: t('message.body'), maxLength: limit, normalize: normalizeOutreachTokens,

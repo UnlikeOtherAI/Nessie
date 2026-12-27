@@ -30,7 +30,7 @@
     "steps": [
       "Lépjen a <strong>Clients</strong> › <strong>Megkeresés</strong> menübe, és nyomja meg az <strong>Új köteg</strong> gombot.",
       "Adjon neki <strong>Nevet</strong>. Csak a csapata látja.",
-      "A <strong>Küldés innen</strong> alatt válassza ki a csatornát, a <strong>Címzett</strong> alatt pedig a kapcsolattartási listát.",
+      "A <strong>Küldés innen</strong> alatt válassza ki a csatornát, a <strong>Címzett</strong> alatt pedig a kapcsolattartási listát. Ha a csatornák, listák vagy sablonok nem töltődnek be, próbálja újra az űrlapon. A megadott adatok megmaradnak.",
       "Válassza ki a <strong>Célt</strong>. A <strong>Marketing</strong> csak olyan személyekhez jut el, akiknek a marketing-hozzájárulása meg van erősítve. A <strong>Szolgáltatás</strong> olyasmire való, amit az embereknek tudniuk kell, például egy bezárásra, és soha nem jut el senkihez, aki STOP-pal válaszolt.",
       "Válassz egy sablont, vagy válaszd a <strong>Saját üzenet írása</strong> lehetőséget. E-mailhez <strong>Tárgy</strong> is kell. Személyre szabáshoz adj hozzá egy mezőt, például a keresztnevet. A kötelező mezővel nem rendelkező személy kimarad.",
       "Nyomja meg a <strong>Köteg létrehozása</strong> gombot. A köteg oldala megnyílik, és minden módosítást azonnal ment.",

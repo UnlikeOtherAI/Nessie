@@ -30,7 +30,7 @@
     "steps": [
       "Ve a <strong>Clientes</strong> › <strong>Envíos masivos</strong> y pulsa <strong>Nuevo lote</strong>.",
       "Ponle un <strong>Nombre</strong>. Solo lo ve tu equipo.",
-      "En <strong>Enviar desde</strong>, elige el canal, y en <strong>Para</strong>, la lista de contactos.",
+      "En <strong>Enviar desde</strong>, elige el canal, y en <strong>Para</strong>, la lista de contactos. Si no se cargan los canales, las listas o las plantillas, vuelve a intentarlo en el formulario. Se conservarán los datos que hayas introducido.",
       "Elige la <strong>Finalidad</strong>. <strong>Marketing</strong> solo llega a las personas cuyo consentimiento de marketing está confirmado. <strong>Servicio</strong> es para algo que la gente necesita saber, como un cierre, y nunca llega a quien respondió STOP.",
       "Elige una plantilla o selecciona <strong>Escribir mi propio mensaje</strong>. Un correo también necesita un <strong>Asunto</strong>. Añade un campo, como el nombre, para personalizar el mensaje. Las personas a las que les falte un campo obligatorio quedan excluidas.",
       "Pulsa <strong>Crear borrador</strong>. Se abre la página del lote y guarda cada cambio que haces.",

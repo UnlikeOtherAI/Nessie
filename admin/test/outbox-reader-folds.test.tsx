@@ -196,7 +196,8 @@ test('the real compose surfaces offer Insert only when their channel supports ri
           canRead: true, canCompose: true, canSend: true } }))
       assert.equal(showsInsert(), source === 'mailbox', source)
     }
-    await render(h(MessageFields, { channel: 'email', errors: false, onChange: noop, templates: [],
+    await render(h(MessageFields, { channel: 'email', errors: false, onChange: noop,
+      templates: { data: [], isError: false, isLoading: false, refetch: noop },
       value: { body: 'Hi {{first_name}}', subject: 'A guest ale', templateId: null } }))
     assert.equal(showsInsert(), false, 'Outreach')
   } finally {
