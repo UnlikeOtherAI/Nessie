@@ -22,7 +22,8 @@ export function backgroundActivity(tasks: unknown[] | null | undefined, latestRu
 }
 
 type Parent = { projectId: string; threadId: string; latestRunId?: string | null; childOrigins?: Set<string> }
-type Child = { projectId: string; threadId: string; parentThreadId?: string | null; relationshipToParent?: string | null }
+type Child = { projectId: string; threadId: string; parentThreadId?: string | null
+  relationshipToParent?: string | null }
 
 function directChild(parent: Parent, child: Child) {
   return child.projectId === parent.projectId && child.parentThreadId === parent.threadId
