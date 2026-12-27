@@ -31,7 +31,7 @@
       "Tuvalin solundaki kutucuklardan ilk adımı ekleyin ya da tuvale sağ tıklayın. Dokunmatik ekranda basılı tutun. Bir tetikleyiciyle başlamak için önce <strong>Tetikleyiciler</strong> seçeneğini, ardından tetikleyici türünü seçin.",
       "Önceki adımın çıktısındaki <strong>+</strong> ile sonraki adımı ekleyin. Yeni adım bundan sonra yerleşir ve bağlanır.",
       "Bir adımı seçerek <strong>Adım ayarları</strong>'nı açın. Ona bir <strong>Ad</strong> verin ve türüne göre alanları doldurun.",
-      "<strong>İş akışı oluştur</strong> seçeneğini seçin. Bundan sonra iş akışı, siz değiştirdikçe kendini kaydeder."
+      "<strong>İş akışı oluştur</strong> seçeneğini seçin. Bundan sonra iş akışı, siz değiştirdikçe kendini kaydeder. Düzenleyiciden çıktığınızda Nessie bekleyen değişiklikleri gönderir."
     ],
     "items": [
       "<strong>Bağlantılar:</strong> bir adımın çıktısından bir sonraki adıma sürükleyin. Her adım tek bir zincirin parçası olmalıdır. Bir adımın bir çıkış bağlantısı vardır; yalnızca bir sınıflandırıcı her sonuç için bir tane taşır. Dallar yeniden birleşemez ve zincir döngüye giremez.",

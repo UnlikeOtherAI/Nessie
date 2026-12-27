@@ -31,7 +31,7 @@
       "Adăugați primul pas din pătrățelele din stânga pânzei sau faceți clic dreapta pe pânză. Pe un ecran tactil, apăsați și țineți apăsat. Pentru a începe cu un declanșator, alegeți <strong>Declanșatoare</strong>, apoi selectați tipul de declanșator.",
       "Adăugați pasul următor cu <strong>+</strong> de la ieșirea pasului anterior. Pasul nou este așezat după el și legat.",
       "Selectați un pas ca să deschideți <strong>Setările pasului</strong>. Dați-i un <strong>Nume</strong> și completați câmpurile pentru tipul lui.",
-      "Alegeți <strong>Creați fluxul de lucru</strong>. De acum înainte, fluxul se salvează singur pe măsură ce îl schimbați."
+      "Alegeți <strong>Creați fluxul de lucru</strong>. De acum înainte, fluxul se salvează singur pe măsură ce îl schimbați. Când ieși din editor, Nessie trimite modificările în așteptare."
     ],
     "items": [
       "<strong>Conexiuni:</strong> trageți de la ieșirea unui pas până la pasul următor. Fiecare pas trebuie să facă parte dintr-un singur lanț. Un pas are o conexiune de ieșire, cu excepția unui clasificator, care are câte una pentru fiecare rezultat. Ramurile nu se pot uni din nou, iar lanțul nu poate face buclă.",

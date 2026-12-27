@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep the last edit when leaving a workflow",
+  "changes": [
+    "When you leave a saved workflow in the web designer, Nessie sends any pending edit. If another save is still in progress, the last change follows it."
+  ]
+}

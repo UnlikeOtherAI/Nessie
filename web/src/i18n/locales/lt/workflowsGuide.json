@@ -31,7 +31,7 @@
       "Pridėkite pirmą žingsnį iš plytelių kairėje drobės pusėje arba dešiniuoju pelės klavišu spustelėkite drobę. Jutiklinio ekrano atveju palaikykite pirštą. Norėdami pradėti nuo paleidiklio, pasirinkite <strong>Paleidikliai</strong>, o tada paleidiklio tipą.",
       "Kitą žingsnį pridėkite mygtuku <strong>+</strong> prie ankstesnio žingsnio išvesties. Naujas žingsnis įdedamas po jo ir sujungiamas.",
       "Pasirinkite žingsnį, kad atvertumėte <strong>Žingsnio nustatymai</strong>. Suteikite jam <strong>Pavadinimą</strong> ir užpildykite jo tipo laukus.",
-      "Pasirinkite <strong>Sukurti darbo eigą</strong>. Nuo tada darbo eiga išsisaugo pati, kai ją keičiate."
+      "Pasirinkite <strong>Sukurti darbo eigą</strong>. Nuo tada darbo eiga išsisaugo pati, kai ją keičiate. Išėjus iš rengyklės, „Nessie“ išsiunčia laukiančius pakeitimus."
     ],
     "items": [
       "<strong>Ryšiai:</strong> vilkite nuo žingsnio išvesties iki kito žingsnio. Kiekvienas žingsnis turi būti vienos grandinės dalis. Žingsnis turi vieną išeinantį ryšį, išskyrus klasifikatorių, kuris turi po vieną kiekvienam rezultatui. Šakos negali vėl susijungti, o grandinė negali ciklinti.",

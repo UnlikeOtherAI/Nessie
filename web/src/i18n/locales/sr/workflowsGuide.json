@@ -31,7 +31,7 @@
       "Dodajte prvi korak iz pločica levo od platna ili kliknite desnim tasterom na platno. Na ekranu osetljivom na dodir, držite prst pritisnut. Da biste počeli okidačem, izaberite <strong>Okidači</strong>, pa zatim vrstu okidača.",
       "Dodajte sledeći korak dugmetom <strong>+</strong> na izlazu prethodnog koraka. Novi korak se postavlja posle njega i povezuje se.",
       "Izaberite korak da otvorite <strong>Podešavanja koraka</strong>. Dajte mu <strong>Naziv</strong> i popunite polja za njegovu vrstu.",
-      "Izaberite <strong>Napravi tok rada</strong>. Od tada se tok rada čuva sam dok ga menjate."
+      "Izaberite <strong>Napravi tok rada</strong>. Od tada se tok rada čuva sam dok ga menjate. Kada izađete iz uređivača, Nessie šalje sve izmene na čekanju."
     ],
     "items": [
       "<strong>Veze:</strong> prevucite od izlaza jednog koraka do sledećeg. Svaki korak mora biti deo jednog lanca. Korak ima jednu vezu ka izlazu, osim klasifikatora, koji ih ima po jednu za svaki ishod. Grane se ne mogu ponovo spojiti, a lanac ne može da se vrti u krug.",
