@@ -31,8 +31,11 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Project Docs creation:** run `pnpm --filter @nessie/admin test:e2e:project-docs`.
   The real shared provider, Finder, editor and nested navigation run over an
   isolated API fixture whose paginated spaces list omits the canonical folder.
-  At 1280 and 390 px it checks Columns, Tree and List creation, the exact
-  canonical-space write, failed-read Retry and read-only permissions. Saved
+  At 1280 and 390 px it checks creation with Columns, Tree and List selected,
+  the exact canonical-space write, failed-read Retry and read-only permissions.
+  Desktop Columns shows the New hint. At 390 px all three preferences open
+  the single-folder welcome with touch instructions and six enabled actions
+  for writers. Readers see the access explanation and no creation actions. Saved
   rich text must expose a named document with the checklist and exact code
   intact before and after an edit. Only the editor offers a body textbox.
   The comment composer remains a separate editable control. Set
