@@ -1,6 +1,17 @@
+import { ApiClientError } from '@nessie/client-core'
 import type { QueryClient } from '@tanstack/react-query'
 import type { CallRecord } from '../../lib/api-client'
 import { callKeys } from './keys'
+
+/** A failed poll must not overwrite a confirmed meeting with an empty room. */
+export const readChannelCall = async (load: () => Promise<CallRecord | null>): Promise<CallRecord | null> => {
+  try {
+    return await load()
+  } catch (error) {
+    if (error instanceof ApiClientError && [401, 403, 404, 410].includes(error.status)) return null
+    throw error
+  }
+}
 
 /**
  * A completed call still carries its meeting URL. Remove it before reading the

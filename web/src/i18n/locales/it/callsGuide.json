@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Risposte</strong> mostra ogni persona come <strong>In attesa di risposta</strong>, <strong>Accettata</strong>, <strong>Rifiutata</strong>, <strong>Persa</strong> o <strong>Annullato</strong>.",
-      "<strong>Annulla chiamata</strong> interrompe lo squillo prima che qualcuno si sia unito. <strong>Termina chiamata</strong> termina una chiamata in corso. Se chiudi solo la finestra, la chiamata continua. Se hai avviato o accettato la chiamata, premi il pulsante di chiamata in cima alla chat per riaprire i comandi.",
+      "<strong>Annulla chiamata</strong> interrompe lo squillo prima che qualcuno si sia unito. <strong>Termina chiamata</strong> termina una chiamata in corso. Se chiudi solo la finestra, la chiamata continua. Se hai avviato o accettato la chiamata, premi il pulsante di chiamata in cima alla chat per riaprire i comandi. I comandi della chiamata restano disponibili anche se la connessione si interrompe per un attimo.",
       "Un canale ha una sola chiamata alla volta. Se ce n’è già una in corso, <strong>Chiamata già in corso</strong> offre <strong>Partecipa alla chiamata esistente</strong>. Se la richiesta di terminare una chiamata arriva in ritardo, non interrompe la chiamata successiva."
     ]
   },

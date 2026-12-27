@@ -65,6 +65,12 @@ On the web, a successful cancellation, end or terminal event removes the matchin
 target immediately, before a fresh channel read. A late result for another
 call or an earlier revision cannot retire a newer meeting.
 
+A failed refresh alone leaves the last confirmed meeting and its controls
+available. A successful empty read or loss of channel access removes them.
+If End confirms the call is no longer active, remove that meeting immediately
+even if the next read fails. Cancel can also race with someone answering.
+Read the room again before deciding whether to offer End in that case.
+
 This is the calling of *people into meetings*; calling the Personal Assistant
 by voice is a different subsystem —
 [docs/standards/voice-calling.md](voice-calling.md).

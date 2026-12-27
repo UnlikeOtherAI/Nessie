@@ -5,7 +5,7 @@ import { agentMessageDisplayText } from '../src/i18n/agent-failure-notice.js'
 import { parseChannelId } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
 import { QueryClient } from '@tanstack/react-query'
-import { refreshChannelCall } from '../src/facades/calls/active-call-cache.js'
+import { readChannelCall, refreshChannelCall } from '../src/facades/calls/active-call-cache.js'
 import { callKeys } from '../src/facades/calls/keys.js'
 import {
   callResponseFailure, mapAcceptResponse, presentStartCallFailure, startCallFailureCode,
@@ -38,6 +38,31 @@ const call = { id: signal.callId, channelId: signal.channelId, channelName: 'Des
   startedByDisplayName: null, startedAt: '2026-10-18T12:00:00Z', ringExpiresAt: '2026-10-18T12:00:45Z',
   endedAt: null, revision: 4, participants: [], invites: [{ userId, displayName: null,
     state: 'ringing', respondedAt: null }] }
+
+test('a transient poll failure keeps the last meeting, but a definitive loss of access removes it', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryKey = callKeys.forChannel(signal.channelId)
+  const poll = (error: Error) => client.fetchQuery({
+    queryKey, queryFn: () => readChannelCall(async () => { throw error }),
+  })
+  try {
+    client.setQueryData(queryKey, call)
+    for (const error of [new TypeError('offline'), new ApiClientError('busy', undefined, 503)]) {
+      await assert.rejects(poll(error), error)
+      assert.deepEqual(client.getQueryData(queryKey), call)
+    }
+    for (const status of [401, 403, 404, 410]) {
+      client.setQueryData(queryKey, call)
+      await poll(new ApiClientError('unavailable', undefined, status))
+      assert.equal(client.getQueryData(queryKey), null)
+    }
+    client.setQueryData(queryKey, call)
+    await client.fetchQuery({ queryKey, queryFn: () => readChannelCall(async () => null) })
+    assert.equal(client.getQueryData(queryKey), null)
+  } finally {
+    client.clear()
+  }
+})
 
 test('a completed call stops offering Join before the next read and cannot clear a newer call', () => {
   const client = new QueryClient()

@@ -1,4 +1,5 @@
 import { ApiClientError, ApiClientProvider, createApiClient, type ApiClient } from '@nessie/client-core'
+import { CallRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,7 +22,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import type { CallRecord, ChannelRecord } from '../../src/lib/api-client'
 import '../../src/styles.css'
 
-const call: CallRecord = {
+const call = CallRecordSchema.parse({
   id: '11111111-1111-4111-8111-111111111111', channelId: '22222222-2222-4222-8222-222222222222',
   channelName: 'Design', roomId: null, provider: 'jitsi', meetingUri: 'https://meet.example/room',
   startedById: '33333333-3333-4333-8333-333333333333', startedByDisplayName: null,
@@ -29,7 +30,7 @@ const call: CallRecord = {
   endedAt: null, revision: 1, status: 'ringing', participants: [],
   invites: [{ userId: '44444444-4444-4444-8444-444444444444', displayName: null,
     respondedAt: null, state: 'ringing' }],
-}
+})
 const Fixture = () => {
   const [open, setOpen] = useState(true)
   return <><CallBanner callerName={call.startedByDisplayName} meetingUri={call.meetingUri!} />
@@ -63,11 +64,17 @@ const finish = (status: 'ended' | 'cancelled') => {
 }
 const startClient = {
   get: async () => {
+    if (scenario === 'start-refresh' && (live || finishes)) throw new ApiClientError('Unavailable', undefined, 503)
     if (finishes > 1 && !live) await new Promise(resolve => window.setTimeout(resolve, 15_000))
     return live
   },
   post: async (path: string) => {
     if (path === `/api/v1/messaging/calls/${call.id}/cancel`) return finish('cancelled')
+    if (scenario === 'start-refresh' && path === `/api/v1/messaging/calls/${call.id}/end`) {
+      live = null
+      finishes++
+      throw new ApiClientError('Call is no longer active', 'CALL_NOT_ACTIVE', 409)
+    }
     if (scenario === 'start-replaced' && path === `/api/v1/messaging/calls/${call.id}/end`) {
       live = {
         ...call, id: '88888888-8888-4888-8888-888888888888', status: 'active',
@@ -77,7 +84,7 @@ const startClient = {
     }
     if (path === `/api/v1/messaging/calls/${call.id}/end`) return finish('ended')
     if (path !== `/api/v1/messaging/channels/${call.channelId}/call`) throw new Error('Unexpected meeting target')
-    if (scenario === 'start-cancel' || scenario === 'start-end' || scenario === 'start-replaced') {
+    if (['start-cancel', 'start-end', 'start-replaced', 'start-refresh'].includes(scenario ?? '')) {
       live = { ...call, status: scenario === 'start-cancel' ? 'ringing' : 'active' }
       return live
     }

@@ -28,7 +28,7 @@
     ],
     "items": [
       "<strong>Reacties</strong> toont elke persoon als <strong>Wacht op reactie</strong>, <strong>Geaccepteerd</strong>, <strong>Afgewezen</strong>, <strong>Gemist</strong> of <strong>Geannuleerd</strong>.",
-      "<strong>Gesprek annuleren</strong> stopt het bellen voordat iemand is aangesloten. <strong>Gesprek beëindigen</strong> beëindigt een gesprek dat al loopt. Als je alleen het venster sluit, gaat het gesprek door. Als je het gesprek hebt gestart of aangenomen, druk je op de belknop bovenaan de chat om de bediening weer te openen.",
+      "<strong>Gesprek annuleren</strong> stopt het bellen voordat iemand is aangesloten. <strong>Gesprek beëindigen</strong> beëindigt een gesprek dat al loopt. Als je alleen het venster sluit, gaat het gesprek door. Als je het gesprek hebt gestart of aangenomen, druk je op de belknop bovenaan de chat om de bediening weer te openen. Als de verbinding even wegvalt, blijven de knoppen voor het gesprek beschikbaar.",
       "Een kanaal heeft één gesprek tegelijk. Als er al een loopt, biedt <strong>Gesprek loopt al</strong> <strong>Deelnemen aan bestaand gesprek</strong> aan. Als het verzoek om een gesprek te beëindigen te laat aankomt, gaat het volgende gesprek gewoon door."
     ]
   },

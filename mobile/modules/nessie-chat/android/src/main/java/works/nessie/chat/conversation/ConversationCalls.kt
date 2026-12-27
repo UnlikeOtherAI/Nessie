@@ -62,7 +62,7 @@ internal fun rememberConversationCall(
     }
     fun join(url: String) = actions.submit("join-call", t("Try again")) { openMeeting(url) }
     refused?.let { code -> ConversationCallRefusal(session, code, link, ::join) { refused = null } }
-    val available = !read.loading && !read.failed && actions.busy == null
+    val available = !read.loading && (!read.failed || current != null) && actions.busy == null
     current?.takeIf { it.id == shown }?.let { call ->
         key(call.id) {
             ConversationCallerSheet(
@@ -175,7 +175,11 @@ private fun ConversationCallerSheet(
                 else if (ringing) "call.cancel" else "call.end"),
             {
                 actions.submitRecovering("end-call", { failure ->
-                    if (failure is PageFailure && failure.code in setOf("HTTP_404", "HTTP_409")) refresh()
+                    if (failure is PageFailure && failure.code in setOf("HTTP_404", "HTTP_409")) {
+                        val code = failure.detail?.text("code").orEmpty()
+                        if (code in setOf("CALL_NOT_ACTIVE", "CALL_NOT_FOUND", "CHANNEL_NOT_FOUND")) onFinished()
+                        refresh()
+                    }
                     copy("call.actionError")
                 }) {
                     val action = if (ringing) "cancel" else "end"
