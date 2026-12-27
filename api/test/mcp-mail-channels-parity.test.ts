@@ -5,7 +5,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import type { AgentAccessScope } from '@prisma/client'
 
 import type { GrantedMailbox, McpMailRuntime } from '../src/mcp/mail-runtime.js'
-import { fileDetails, openMailUpload } from '../src/mcp/mail-upload.js'
+import { beginMailUpload, binaryFields, fileDetails, openMailUpload } from '../src/mcp/mail-upload.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
@@ -458,9 +458,10 @@ test('write, send, undo send, bridges & Channels · Inbox respect scopes and con
 
 test('mail upload issues a scoped binary PUT and IMAP explains direct compose before drafting', async () => {
   const ctx = buildContext(['mail_write', 'mail_send'])
-  const context = { ...ctx, publicOrigin: 'https://api.example.test', actorContext: {
-    ...ctx.actorContext, actionContext: { ...ctx.actorContext.actionContext, agentCredentialId: PROJECT_ID },
-  } }
+  const actorContext = { ...ctx.actorContext,
+    actionContext: { ...ctx.actorContext.actionContext, agentCredentialId: PROJECT_ID } }
+  const context: McpToolContext = { ...ctx, actorContext,
+    beginUpload: (details, target) => beginMailUpload(ctx.mail!.secret, 'https://api.example.test', actorContext, details, target) }
   const upload = findMailTool('nessie_mail_file_upload')
   const details = { filename: 'report.pdf', contentType: 'application/pdf', sizeBytes: 2_300_000 }
   const result = await upload.run(context, details) as { uploadUrl: string; headers: { Authorization: string } }
@@ -477,6 +478,8 @@ test('mail upload issues a scoped binary PUT and IMAP explains direct compose be
   for (const sizeBytes of [0, 25 * 1024 * 1024 + 1]) {
     assert.equal(fileDetails.safeParse({ ...details, sizeBytes }).success, false)
   }
+  assert.ok(binaryFields.sizeBytes.safeParse(10 * 1024 * 1024).success)
+  assert.ok(!binaryFields.sizeBytes.safeParse(10 * 1024 * 1024 + 1).success)
   assert.match(result.headers.Authorization, /^Bearer mu1\./)
   assert.match(JSON.stringify(await upload.run(context, { ...details, text: 'x' })), /VALIDATION_ERROR/)
   const imap = { mailboxId: 'grant-imap', action: 'create' }

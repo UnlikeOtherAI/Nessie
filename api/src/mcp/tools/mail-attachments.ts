@@ -5,7 +5,7 @@ import { ConnectedMailError } from '@nessie/team-admin'
 import { documentReadKind, readLocalAttachmentContent } from '@nessie/worker/attachment-content'
 import { z } from 'zod'
 
-import { beginMailUpload, fileDetails } from '../mail-upload.js'
+import { fileDetails } from '../mail-upload.js'
 import type { GrantedMailbox, McpMailRuntime } from '../mail-runtime.js'
 import { MessageUploadError } from '../../services/message-upload.js'
 import { createKnowledgeFilePage } from '../../services/knowledge-file-create.js'
@@ -266,10 +266,8 @@ export const mailAttachmentTools = (): McpToolDefinition[] => [
           if (input.sizeBytes !== undefined) {
             const details = fileDetails.safeParse(input)
             if (!details.success) return { code: 'VALIDATION_ERROR', error: 'Provide a filename and valid MIME type.' }
-            if (!context.publicOrigin) return { code: 'UPLOAD_UNAVAILABLE', error: 'No upload origin configured.' }
-            const origin = new URL(context.publicOrigin)
-            if (mail.localPort) origin.port = String(mail.localPort)
-            return beginMailUpload(mail.secret, origin.href, context.actorContext, details.data)
+            if (!context.beginUpload) return { code: 'UPLOAD_UNAVAILABLE', error: 'No upload origin configured.' }
+            return context.beginUpload(details.data)
           }
           return await mail.actions.uploadFile(input as never)
         } catch (error) {

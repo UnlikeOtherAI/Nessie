@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Upload files directly to Clients and Documents",
+  "changes": [
+    "Connected programs can upload files up to 10 MiB to Clients and Documents without putting the file contents in the conversation.",
+    "With sending access in both Mail and Clients, a program can send from an active shared Clients mailbox. Clients sends immediately without an undo window."
+  ]
+}

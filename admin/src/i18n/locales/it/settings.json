@@ -1077,8 +1077,8 @@
         "detail": "Segnare conversazioni come lette o non lette, contrassegnare, archiviare, spostare nel cestino o in cartelle e preparare bozze Gmail o Microsoft 365 sulle caselle scelte. Non invia posta."
       },
       "mail_send": {
-        "label": "Inviare posta con annullamento",
-        "detail": "Mettere in coda le e-mail in uscita dalle caselle spuntate qui sotto tramite l’attesa di 15 secondi per annullare di Nessie su Gmail, Microsoft 365 e SMTP."
+        "label": "Inviare posta",
+        "detail": "Inviare dalle caselle selezionate. I canali Clienti richiedono anche «Scrivere ai clienti» e inviano subito. Per le altre caselle hai 15 secondi per annullare l’invio."
       },
       "channels_read": {
         "label": "Leggere Canali › Posta in arrivo",

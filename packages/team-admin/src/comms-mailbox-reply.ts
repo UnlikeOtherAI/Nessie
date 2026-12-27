@@ -41,6 +41,7 @@ export type CommsMailboxReplyInput = {
   coveredMessageIds?: readonly string[]
   replyCoverage?: ClientsEmailReplyCoverage
   idempotencyKey: string
+  includeSignature?: boolean
   body: string
   expectedRevision: number
   expectedSendFenceRevision: number
@@ -171,7 +172,7 @@ const sendCommsMailboxMessage = async (
     mediaAuthority: deps.emailMediaAuthority ?? 'refuse', personName: deps.signaturePersonName,
     bodyMedia: input.bodyMedia, resolvedBodyMedia: input.resolvedBodyMedia,
     author: input.author.kind === 'agent' ? { kind: 'agent', agentId: input.author.agentId }
-      : { kind: 'person', userId: input.author.userId } })
+      : { kind: 'person', userId: input.author.userId, include: input.includeSignature } })
   const claim = await claimCommsReply(prisma, { ...input, body: signed.text, emailBodyMediaKey, endpointId: endpoint.id,
     conversationWide: true, emailAccount: { teamId: endpoint.teamId, address: endpoint.address },
     ...(input.author.kind === 'agent' ? { limits: { perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,

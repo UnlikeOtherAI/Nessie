@@ -1078,8 +1078,8 @@
         "detail": "Označovat vlákna jako přečtená či nepřečtená, přidávat příznaky, archivovat, přesouvat do složek či koše a připravovat koncepty v Gmailu a Microsoft 365 pro vybrané schránky. Nemůže poštu odesílat."
       },
       "mail_send": {
-        "label": "Odesílat poštu se zrušením odeslání",
-        "detail": "Odesílat e-maily z níže zaškrtnutých schránek přes 15sekundové pozdržení pro vrácení zpět v Gmailu, Microsoft 365 i přes SMTP."
+        "label": "Odesílat poštu",
+        "detail": "Odesílat z vybraných schránek. Kanály Klientů navíc vyžadují oprávnění „Psát zákazníkům“ a odesílají ihned. U ostatních schránek máte 15 sekund na zrušení odeslání."
       },
       "channels_read": {
         "label": "Číst Kanály › Doručené",

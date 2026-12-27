@@ -396,7 +396,7 @@
         "financeWrite": "Pregătește înregistrările financiare și salvează setările de raportare, exporturile și ciornele de factură. O persoană totuși importă extrasele și aprobă acțiunile financiare.",
         "mailRead": "Căutați și citiți mesaje de poștă electronică în timp real în căsuțele poștale pe care le aprobați sau pe care setarea de acces la cont le pune la dispoziție.",
         "mailWrite": "Organizarea e-mailului din aceste căsuțe, ciorne și acțiuni asupra unui e-mail",
-        "mailSend": "Trimiterea din aceste căsuțe fără întrebare de fiecare dată. Fiecare e-mail poate fi anulat 15 secunde",
+        "mailSend": "Trimiterea din aceste căsuțe fără întrebare de fiecare dată. Canalele clienților necesită clients_send și trimit imediat fără posibilitate de anulare",
         "channelsRead": "Rezumatul necititelor, firele, canalele și mesajele directe",
         "channelsWrite": "Marcarea conversațiilor drept citite și publicarea de mesaje în numele dvs.",
         "approvalsRead": "Cereri care așteaptă decizia dumneavoastră în echipă",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Mail",
-          "covers": "Căsuțe de e-mail conectate: căutare, citire, organizare, ciorne, trimitere cu posibilitate de anulare și arhivarea e-mailului în Nessie. Atașează fișiere locale sau documente pe care le poți citi în această echipă. Cu IMAP, trimite direct fără a salva o ciornă."
+          "covers": "Căsuțe de e-mail conectate: căutare, citire, organizare, ciorne, trimitere cu posibilitate de anulare și arhivarea e-mailului în Nessie. Atașează fișiere locale sau documente pe care le poți citi în această echipă. Cu IMAP, trimite direct fără a salva o ciornă. Încarcă fișiere de până la 10 MiB direct în Clienți și Documente."
         },
         "channelsInbox": {
           "title": "Căsuța Canale",

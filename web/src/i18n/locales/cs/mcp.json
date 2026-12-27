@@ -396,7 +396,7 @@
         "financeWrite": "Připravovat finanční záznamy a ukládat nastavení sestav, exporty a koncepty faktur. Výpisy importuje a finanční kroky schvaluje člověk.",
         "mailRead": "Vyhledávejte a čtěte aktuální e-mail ve schránkách, které schválíte vy nebo které zpřístupní nastavení přístupu k účtu.",
         "mailWrite": "Třídění pošty v těchto schránkách, příprava konceptů a akce s e-mailem",
-        "mailSend": "Odesílání z těchto schránek bez dalšího ptaní. Každý e-mail lze 15 sekund vrátit",
+        "mailSend": "Odesílání z těchto schránek bez dalšího ptaní. Kanály Klientů vyžadují clients_send a odesílají ihned bez možnosti vrátit odeslání zpět",
         "channelsRead": "Váš přehled nepřečtených, vlákna, kanály a přímé zprávy",
         "channelsWrite": "Označování konverzací jako přečtených a psaní zpráv vaším jménem",
         "approvalsRead": "Žádosti čekající na vaše rozhodnutí v týmu",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Připojené poštovní schránky: hledání, čtení, třídění, koncepty, odeslání s možností vrácení a zařazení pošty do Nessie. Přiložte místní soubory nebo dokumenty, které smíte v tomto týmu číst. Přes IMAP odešlete zprávu přímo bez konceptu."
+          "covers": "Připojené poštovní schránky: hledání, čtení, třídění, koncepty, odeslání s možností vrácení a zařazení pošty do Nessie. Přiložte místní soubory nebo dokumenty, které smíte v tomto týmu číst. Přes IMAP odešlete zprávu přímo bez konceptu. Soubory do 10 MiB nahrajte přímo do Klientů a Dokumentů."
         },
         "channelsInbox": {
           "title": "Doručená pošta kanálů",

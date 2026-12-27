@@ -291154,49 +291154,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Queue outgoing emails from the mailboxes you tick below through Nessie’s 15-second Undo Send hold across Gmail, Microsoft 365, and SMTP."
+            "value": "Send from the selected mailboxes. Clients channels also require “Message customers” and send immediately. For other mailboxes you have 15 seconds to undo."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odesílat e-maily z níže zaškrtnutých schránek přes 15sekundové pozdržení pro vrácení zpět v Gmailu, Microsoft 365 i přes SMTP."
+            "value": "Odesílat z vybraných schránek. Kanály Klientů navíc vyžadují oprávnění „Psát zákazníkům“ a odesílají ihned. U ostatních schránek máte 15 sekund na zrušení odeslání."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ausgehende E-Mails aus den unten angekreuzten Postfächern über Nessies 15-Sekunden-Widerrufsfrist über Gmail, Microsoft 365 und SMTP in die Warteschlange stellen."
+            "value": "Aus den ausgewählten Postfächern senden. Kundenkanäle erfordern zusätzlich „Kunden schreiben“ und senden sofort. Bei anderen Postfächern können Sie den Versand 15 Sekunden lang rückgängig machen."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Queue outgoing emails from the mailboxes you tick below through Nessie’s 15-second Undo Send hold across Gmail, Microsoft 365, and SMTP."
+            "value": "Send from the selected mailboxes. Clients channels also require “Message customers” and send immediately. For other mailboxes you have 15 seconds to undo."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Queue outgoing emails from the mailboxes you tick below through Nessie’s 15-second Undo Send hold across Gmail, Microsoft 365, and SMTP."
+            "value": "Send from the selected mailboxes. Clients channels also require “Message customers” and send immediately. For other mailboxes you have 15 seconds to undo."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poner en cola correos salientes desde los buzones que marques abajo mediante la espera de 15 segundos para deshacer de Nessie en Gmail, Microsoft 365 y SMTP."
+            "value": "Enviar desde los buzones seleccionados. Los canales de Clientes también requieren «Escribir a clientes» y envían de inmediato. En los demás buzones tienes 15 segundos para deshacer el envío."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mettre en file les e-mails sortants depuis les boîtes cochées ci-dessous via le délai d’annulation de 15 secondes de Nessie sur Gmail, Microsoft 365 et SMTP."
+            "value": "Envoyer depuis les boîtes sélectionnées. Les canaux de Clients nécessitent aussi « Écrire aux clients » et envoient immédiatement. Pour les autres boîtes, vous avez 15 secondes pour annuler l’envoi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mettere in coda le e-mail in uscita dalle caselle spuntate qui sotto tramite l’attesa di 15 secondi per annullare di Nessie su Gmail, Microsoft 365 e SMTP."
+            "value": "Inviare dalle caselle selezionate. I canali Clienti richiedono anche «Scrivere ai clienti» e inviano subito. Per le altre caselle hai 15 secondi per annullare l’invio."
           }
         }
       }
@@ -291206,49 +291206,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send mail with Undo Send"
+            "value": "Send mail"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odesílat poštu se zrušením odeslání"
+            "value": "Odesílat poštu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "E-Mails mit Widerrufsfrist senden"
+            "value": "E-Mails senden"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send mail with Undo Send"
+            "value": "Send mail"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send mail with Undo Send"
+            "value": "Send mail"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviar correo con espera para deshacer"
+            "value": "Enviar correo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envoyer des e-mails avec annulation"
+            "value": "Envoyer des e-mails"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inviare posta con annullamento"
+            "value": "Inviare posta"
           }
         }
       }

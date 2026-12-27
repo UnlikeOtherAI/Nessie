@@ -396,7 +396,7 @@
         "financeWrite": "Finanzeinträge vorbereiten sowie Berichtseinstellungen, Exporte und Rechnungsentwürfe speichern. Kontoauszüge importiert und Finanzvorgänge genehmigt weiterhin eine Person.",
         "mailRead": "Suchen Sie in Postfächern, die Sie freigeben oder die durch die Kontozugriffseinstellung verfügbar gemacht wird, und lesen Sie dort laufend eingehende Nachrichten.",
         "mailWrite": "E-Mails in diesen Postfächern ordnen, Entwürfe anlegen und Aktionen zu einer E-Mail ausführen",
-        "mailSend": "Aus diesen Postfächern ohne Nachfrage senden. Jede E-Mail lässt sich 15 Sekunden zurückholen",
+        "mailSend": "Aus diesen Postfächern ohne Nachfrage senden. Kundenkanäle erfordern clients_send und senden sofort ohne Rückrufmöglichkeit",
         "channelsRead": "Ihre Ungelesen-Übersicht, Threads, Kanäle und Direktnachrichten",
         "channelsWrite": "Unterhaltungen als gelesen markieren und in Ihrem Namen schreiben",
         "approvalsRead": "Anfragen im Team, die auf Ihre Entscheidung warten",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Post",
-          "covers": "Verbundene Postfächer: suchen, lesen, ordnen, Entwürfe schreiben, senden mit Rückgängig und Mails in Nessie ablegen. Hängen Sie lokale Dateien oder Dokumente an, die Sie in diesem Team lesen dürfen. Senden Sie bei IMAP direkt ohne Entwurf."
+          "covers": "Verbundene Postfächer: suchen, lesen, ordnen, Entwürfe schreiben, senden mit Rückgängig und Mails in Nessie ablegen. Hängen Sie lokale Dateien oder Dokumente an, die Sie in diesem Team lesen dürfen. Senden Sie bei IMAP direkt ohne Entwurf. Laden Sie Dateien bis 10 MiB direkt in Kunden und Dokumente hoch."
         },
         "channelsInbox": {
           "title": "Posteingang der Kanäle",

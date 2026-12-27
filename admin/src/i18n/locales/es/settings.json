@@ -1077,8 +1077,8 @@
         "detail": "Marcar hilos como leídos o no leídos, destacar, archivar, mover, etiquetar o enviar a la papelera y preparar borradores en Gmail o Microsoft 365 para los buzones elegidos. No envía correo."
       },
       "mail_send": {
-        "label": "Enviar correo con espera para deshacer",
-        "detail": "Poner en cola correos salientes desde los buzones que marques abajo mediante la espera de 15 segundos para deshacer de Nessie en Gmail, Microsoft 365 y SMTP."
+        "label": "Enviar correo",
+        "detail": "Enviar desde los buzones seleccionados. Los canales de Clientes también requieren «Escribir a clientes» y envían de inmediato. En los demás buzones tienes 15 segundos para deshacer el envío."
       },
       "channels_read": {
         "label": "Leer Canales › Bandeja de entrada",

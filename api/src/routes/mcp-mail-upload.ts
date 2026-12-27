@@ -4,6 +4,11 @@ import { MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
 import { readMemberSupervision } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 
+import { newsletterScope } from '../mcp/clients-runtime.js'
+import { clientsUploadReceipt } from '../mcp/tools/clients-email-media.js'
+import { createDocumentUpload } from '../mcp/tools/document-files.js'
+import type { KnowledgeAccess } from '../services/knowledge-reader.js'
+import { checkPolicy } from '../services/policy.js'
 import { lifetime, openMailUpload, uploadPath, type MailUpload } from '../mcp/mail-upload.js'
 import type { AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { authorizeAgentCredentialState, readAgentCredentialState } from '../services/mcp-agent/agent-credential.js'
@@ -17,7 +22,9 @@ const uploadActor = async (deps: RouteDeps, authority: AgentGrantDeps, ticket: M
   const { prisma } = deps
   const state = await readAgentCredentialState(prisma, { id: ticket.credentialId })
   const current = await authorizeAgentCredentialState(prisma, state, deps.authorizeUoa, authority)
-  if (!current.ok || !current.scopes.includes('mail_write') || current.credential.userId !== ticket.userId) return null
+  const scope = ticket.destination?.kind === 'documents' ? 'documents_write'
+    : ticket.destination ? 'clients_write' : 'mail_write'
+  if (!current.ok || !current.scopes.includes(scope) || current.credential.userId !== ticket.userId) return null
   const { credential, actorContext: base } = current
   if (credential.allTeams) {
     for (const team of await standingPathTeam(prisma, credential, authority, ticket.directoryTeamId)) {
@@ -33,7 +40,8 @@ const uploadActor = async (deps: RouteDeps, authority: AgentGrantDeps, ticket: M
 }
 
 const bucket = 'mcp.mail.upload'
-export const registerMailUpload = (app: FastifyInstance, deps: RouteDeps, authority: AgentGrantDeps) => {
+export const registerMailUpload = (app: FastifyInstance, deps: RouteDeps, authority: AgentGrantDeps,
+  knowledge: KnowledgeAccess | null) => {
   app.register(async scope => {
     scope.addContentTypeParser('application/octet-stream',
       { parseAs: 'buffer', bodyLimit: MESSAGE_UPLOAD_MAX_BYTES }, (_request, body, done) => done(null, body))
@@ -71,15 +79,26 @@ export const registerMailUpload = (app: FastifyInstance, deps: RouteDeps, author
       const actor = await uploadActor(deps, authority, ticket)
       const { organizationId, userId, teamId } = ticket
       if (!actor || actor.tenant.organizationId !== organizationId || actor.tenant.teamId !== teamId
-        || actor.actor.actorId !== userId || !await canUseTeamSection(deps.prisma, actor, 'comms')
+        || actor.actor.actorId !== userId
+        || (ticket.destination?.kind !== 'documents' && !await canUseTeamSection(deps.prisma, actor, 'comms'))
+        || (ticket.destination?.kind === 'clients' && !await newsletterScope(deps.prisma, actor))
         || await readMemberSupervision(deps.prisma, { organizationId, userId, teamId })
         || (app.checkBillingAccess && !await app.checkBillingAccess(actor, request.log))) {
         return reply.code(403).send({ code: 'UPLOAD_ACCESS_DENIED' })
       }
       try {
+        if (ticket.destination?.kind === 'documents') {
+          const result = await createDocumentUpload({
+            actorContext: actor, prisma: deps.prisma, knowledge, fileService: deps.fileService, checkPolicy,
+            auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
+          }, { ...ticket.destination, filename: ticket.filename, mime: ticket.contentType }, bytes)
+          return reply.code('error' in result ? 422 : 201).send(result)
+        }
         const file = await storeMessageUpload(deps, actor, {
-          bytes, filename: ticket.filename, mime: ticket.contentType, source: 'mcp.mail.upload', startedAt,
+          bytes, filename: ticket.filename, mime: ticket.contentType,
+          source: ticket.destination ? 'mcp.clients.file_upload' : 'mcp.mail.upload', startedAt,
         })
+        if (ticket.destination) return reply.code(201).send(await clientsUploadReceipt(file, bytes))
         return reply.code(201).send({
           attachmentId: file.id, filename: file.filename, contentType: file.mime, sizeBytes: Number(file.sizeBytes),
         })

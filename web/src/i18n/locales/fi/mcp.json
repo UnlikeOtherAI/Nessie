@@ -396,7 +396,7 @@
         "financeWrite": "Valmistele rahoitustiedot ja tallenna raportointiasetukset, vientitiedostot ja luonnosten luonnokset. Henkilö tuo tositteet edelleen itse ja hyväksyy taloudelliset toimet.",
         "mailRead": "Etsi ja lue live-postia postilaatikoista, jotka hyväksyt tai jotka tilin käyttöoikeusasetus tekee saataville.",
         "mailWrite": "Postin järjestäminen näissä laatikoissa, luonnokset ja sähköpostiin liittyvät toiminnot",
-        "mailSend": "Lähettäminen näistä laatikoista kysymättä joka kerta. Jokaisen viestin voi kumota 15 sekunnin ajan",
+        "mailSend": "Lähettäminen näistä laatikoista kysymättä joka kerta. Asiakaskanavat vaativat clients_send-oikeuden ja lähettävät heti ilman peruutusmahdollisuutta",
         "channelsRead": "Lukemattomien yhteenveto, ketjut, kanavat ja yksityisviestit",
         "channelsWrite": "Keskustelujen merkitseminen luetuiksi ja viestien julkaiseminen nimissäsi",
         "approvalsRead": "Tiimissä sinun päätöstäsi odottavat pyynnöt",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posti",
-          "covers": "Yhdistetyt postilaatikot: haku, lukeminen, järjestäminen, luonnosten kirjoittaminen, lähettäminen peruutusmahdollisuudella ja postin arkistointi Nessieen. Liitä paikallisia tiedostoja tai asiakirjoja, joita voit lukea tässä tiimissä. Lähetä IMAP-viesti suoraan tallentamatta luonnosta."
+          "covers": "Yhdistetyt postilaatikot: haku, lukeminen, järjestäminen, luonnosten kirjoittaminen, lähettäminen peruutusmahdollisuudella ja postin arkistointi Nessieen. Liitä paikallisia tiedostoja tai asiakirjoja, joita voit lukea tässä tiimissä. Lähetä IMAP-viesti suoraan tallentamatta luonnosta. Voit ladata enintään 10 MiB:n tiedostoja suoraan Asiakkaat- ja Asiakirjat-osioihin."
         },
         "channelsInbox": {
           "title": "Kanavien saapuneet",
