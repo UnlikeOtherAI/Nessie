@@ -93,11 +93,15 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
   if (copiedInputs.length) {
     const history = await messages(sourceClient, source)
     const inputs = history?.filter(i => i.type === 'user_message')
-    if (!inputs || inputs.length !== copiedInputs.length || inputs.some((i, n) =>
-      !i.text || i.text !== copiedInputs[n]?.text || i.textTruncated !== copiedInputs[n]?.textTruncated)) return
-    shareable = inputs.every(i => i.sourceThreadId === source.threadId && i.visibility === 'local'
-      && i.runId && records.some(t => t.runId === i.runId
-        && isTicketAudienceLineage(t.data?.audience, writer.projectId)))
+    // The launch pair was compared in full above. Never grant visibility on matching prefixes.
+    // A missing audience or a second import with run-less history still permits identity-only recovery.
+    shareable = !!inputs && inputs.length === copiedInputs.length && inputs.every((i, n) => {
+      const copy = copiedInputs[n]!
+      const exact = !direct && n === 0 || (!i.textTruncated && !copy.textTruncated && !!i.text && i.text === copy.text)
+      return exact && i.sourceThreadId === source.threadId && i.visibility === 'local'
+        && i.runId && records.some(t => t.runId === i.runId
+          && isTicketAudienceLineage(t.data?.audience, writer.projectId))
+    })
   }
   const written = new Set(items.filter(i => i.type === 'user_message' && !moved(i)).map(i => i.runId))
   let audience = shareable && isTicketAudienceLineage(last.data?.audience, writer.projectId)
@@ -112,5 +116,5 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
   }
   const work = items.filter(i => i.type === 'assistant_message' && i.runId && visible.has(i.runId))
     .slice(-5).map(i => i.position)
-  return { rows, visible, work, shareable }
+  return { rows, visible, work }
 }

@@ -470,7 +470,7 @@ export class DevT3Client {
       if (!read) continue
       const { thread: item } = read
       if (item.archived || item.settled || item.projectId !== projectId) continue
-      if (item.worktreePath) {
+      if (!item.readOnly && item.worktreePath) {
         if (worktrees.has(item.worktreePath)) shared.add(item.worktreePath)
         worktrees.add(item.worktreePath)
       }

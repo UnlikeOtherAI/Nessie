@@ -1,3 +1,5 @@
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { discoverImports } from '../run/dev-ticket-import.js'
 import { settleMergedWriter } from './ticket-merge-reconciliation.js'
 import { coordinationSession, retireCoordination } from '../run/dev-ticket-coordination.js'
 import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
@@ -10,7 +12,8 @@ import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-worksp
 /** An interruption is a cleanup operation, never permission to read the conversation,
  * send a turn, publish a PR or accept a result under a former assignee's authority. */
 export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, resolver: SecretResolver,
-  connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces(db), publicationHost = publisher) {
+  connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces(db), publicationHost = publisher,
+  encryption?: EncryptionKeyRingInput) {
   const writer = await readWriter(db, id)
   if (!writer) return
   if (writer.releasedAt) {
@@ -26,14 +29,30 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     || link.teamId !== writer.teamId || writer.taskId !== link.taskId || writer.agentId !== link.agentId) return
   if (!writer.withdrawnAt) {
     const work = await db.agentTicketWork.findUnique({ where: { id: writer.workId },
-      select: { status: true, endedAt: true, task: { select: { assignmentRevision: true, startGeneration: true } } } })
+      select: { status: true, endedAt: true, triggerId: true,
+        task: { select: { assignmentRevision: true, startGeneration: true } } } })
     // Parking or waiting for a Computer retains the reservation and the original outcome.
     const parked = work && !work.endedAt && ['parked', 'waiting_machine', 'queued'].includes(work.status)
       && work.task.assignmentRevision === writer.assignmentRevision
       && work.task.startGeneration === writer.generation
     try {
-      if (parked) await currentWorkspace(db, writer, link, routes)
-      else await currentWriter(db, writer, link, routes)
+      const route = parked
+        ? await currentWorkspace(db, writer, link, routes) : await currentWriter(db, writer, link, routes)
+      // A log refresh can independently observe the archived source as closed. Check for a
+      // move before withdrawing. Re-arm the ordinary poll even if the last turn already woke it.
+      if (!parked && encryption && work?.triggerId && !writer.workUnitId && !writer.pendingTurn
+        && route.isolation === 'stock' && link.threadId && (link.state === 'closed' || link.state === 'failed')) {
+        const scan = await discoverImports({ db, writer, link, route, readRoutes: routes, resolver, connect,
+          encryption, triggerId: work.triggerId, ownerUserId: null }).catch(error => {
+          if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
+          throw error
+        })
+        if (scan && (scan.movedTo || scan.candidates.length)) {
+          await db.devThreadLink.updateMany({ where: { id, threadId: link.threadId, updatedAt: link.updatedAt,
+            state: link.state }, data: { state: 'idle', requestCheckAt: null } })
+          return
+        }
+      }
       if (!parked && writer.prNumber && !writer.pendingTurn && !writer.workUnitId && link.threadId
         && await settleMergedWriter(db, writer, link, resolver, connect, routes)) return
       const coordination = await coordinationSession(db, writer)
@@ -160,7 +179,8 @@ export async function fenceLegacyThread(db: PrismaClient, id: string, resolver: 
   }
 }
 
-export async function reconcileTicketWriters(db: PrismaClient, resolver: SecretResolver) {
+export async function reconcileTicketWriters(db: PrismaClient, resolver: SecretResolver,
+  encryption: EncryptionKeyRingInput) {
   const legacy = await db.$queryRaw<{ id: string }[]>`WITH due AS (
     SELECT l.id FROM dev_thread_links l WHERE l.fenced_at IS NULL AND l.thread_id IS NOT NULL
       AND NOT EXISTS (SELECT FROM dev_ticket_writers w WHERE w.id = l.id)
@@ -182,7 +202,7 @@ export async function reconcileTicketWriters(db: PrismaClient, resolver: SecretR
       ORDER BY checked_at NULLS FIRST, id LIMIT 8 FOR UPDATE SKIP LOCKED
     ) UPDATE dev_ticket_writers w SET checked_at = now() FROM due WHERE w.id = due.id RETURNING w.id`
   await Promise.all(rows.map(async row => {
-    try { await reconcileWithdrawnWriter(db, row.id, resolver) }
+    try { await reconcileWithdrawnWriter(db, row.id, resolver, undefined, undefined, undefined, encryption) }
     catch { console.warn('[worker.dev-thread] writer reconciliation pending', { linkId: row.id }) }
   }))
 }

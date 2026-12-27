@@ -101,7 +101,7 @@ export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discove
   if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds)) throw new Error('Ticket launch authority is required for recovery.')
   const { writer, db } = deps
   const c = selectImport(await discoverImports(deps), token)
-  if (!c || !c.proof.shareable || !idle(c.page.thread) || c.page.thread.settled) throw new Error(retry)
+  if (!c || !idle(c.page.thread) || c.page.thread.settled) throw new Error(retry)
   await authorize(ctx, deps, c)
   if (settleOnly && (!writer.withdrawnAt || !writer.releasedAt || !c.source.settled || !c.source.archived)) {
     throw new Error('Only released, merged writers with a settled original can select cleanup.')

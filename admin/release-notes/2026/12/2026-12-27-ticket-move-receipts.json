@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Preserve the writer when a ticket session moves",
+  "changes": [
+    "Opening the session log keeps the writer reserved during a move. The ticket agent can confirm a verified copy without reading private messages. An unrelated offline Computer no longer holds an ordinary archive open."
+  ]
+}

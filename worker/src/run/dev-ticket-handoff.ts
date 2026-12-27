@@ -161,9 +161,11 @@ export async function followHandedOffSession(deps: Discovery & {
     || deps.route.isolation !== 'stock') return null
   const scan = await discoverImports(deps)
   const chosen = selectImport(scan, deps.token)
-  if (!chosen || !chosen.proof.shareable || !idle(chosen.page.thread) || chosen.page.thread.settled) {
-    if (scan.incomplete || scan.candidates.length) deps.unresolved?.(digest(scan.candidates.map(c =>
-      [c.token, c.page.thread.pendingRequestCount, c.page.thread.status])))
+  if (!chosen || !idle(chosen.page.thread) || chosen.page.thread.settled) {
+    // A Computer we cannot inspect is not evidence that an ordinary archive was a move.
+    const destination = scan.movedTo ?? deps.destination
+    if (destination || scan.candidates.length) deps.unresolved?.(digest([link.threadId, destination ?? null,
+      scan.candidates.map(c => [c.token, c.page.thread.pendingRequestCount, c.page.thread.status])]))
     return null
   }
   const { thread } = chosen.page

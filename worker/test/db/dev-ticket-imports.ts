@@ -56,6 +56,10 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.deepEqual(pending.candidates[0]?.questions, ['Run tests?'])
   assert.ok(!JSON.stringify(pending).includes('private'))
   assert.match(JSON.stringify(pending), /import result/)
+  const reviewer = { ...first, threadId: 'reviewer', readOnly: true as const }
+  host.threads.set(reviewer.threadId, reviewer)
+  assert.equal((await inspect()).status, 'busy', 'a read-only reviewer may share the writer checkout')
+  host.threads.delete(reviewer.threadId)
   const second = add('b')
   const path = second.worktreePath
   second.worktreePath = first.worktreePath
@@ -132,7 +136,14 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.items.push({ type: 'user_message', runId: 'later', text: 'withheld private input' },
     { type: 'assistant_message', runId: 'later', text: 'withheld private reply' })
   first.latestRunId = 'later'
+  // A private input copied from the source must hide the continuation without blocking cleanup.
+  source.items.push({ type: 'user_message', runId: 'private-origin', text: 'private source input' })
+  first.items.splice(2, 0, { type: 'user_message', runId: null,
+    text: 'private source input', creationSource: 'server' })
   const selected = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
+  const hidden = await inspect(selected.importToken)
+  assert.doesNotMatch(JSON.stringify(hidden), /private source input|import result|withheld private/)
+  assert.equal(hidden.candidates.find(c => c.threadId === first.threadId)?.withheld, true)
   const cleanup = (importToken: string) => runDevThread('dev_thread_recover',
     { sessionId, importToken, settleOnly: true }, ctx, connect, routes)
   await assert.rejects(cleanup(chosen.importToken), /Do not launch/)

@@ -46,7 +46,7 @@ async function authority(tx: Prisma.TransactionClient, deps: Discovery, env: Env
 export async function discoverImports(deps: Discovery) {
   const { db, writer, link, route, readRoutes, resolver, connect, triggerId } = deps
   const candidates: Candidate[] = []
-  const denied = { candidates, incomplete: true }
+  const denied = { candidates, incomplete: true, movedTo: null }
   if (writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
     || writer.teamId !== link.teamId || writer.taskId !== link.taskId || writer.projectId !== link.projectId
     || writer.organizationId !== link.organizationId || writer.workUnitId || writer.pendingTurn
@@ -60,13 +60,14 @@ export async function discoverImports(deps: Discovery) {
   const old = await connect(db, resolver, organizationId, writer.intent.instanceId, triggerId)
   if (old.credentialDigest !== link.credentialDigest) return denied
   const { thread: source } = await old.client.read(link.threadId, { limit: 1 }, 50)
-  if ((!source.movedTo && !source.archived) || t3TurnBusy(source)) return denied
+  const movedTo = source.movedTo ?? null
+  if ((!movedTo && !source.archived) || t3TurnBusy(source)) return { ...denied, movedTo }
   const routes = await readRoutes(writer)
   const environments = await db.devEnvironment.findMany({ where: {
     organizationId, teamId, id: { not: link.environmentId }, instanceId: { not: null }, machineId: { not: null },
     ...(source.movedTo ? { remoteEnvironmentId: source.movedTo.environmentId } : {}),
   }, orderBy: { id: 'asc' }, take: 51 })
-  if (environments.length > 50) return denied
+  if (environments.length > 50) return { ...denied, movedTo }
   let incomplete = false
   for (const row of environments) {
     const { id, instanceId, machineId, remoteEnvironmentId } = row
@@ -91,7 +92,7 @@ export async function discoverImports(deps: Discovery) {
         }
         for (const page of pages) {
           const t = page.thread
-          if (source.movedTo && t.threadId !== source.movedTo.threadId) continue
+          if (t.readOnly || (movedTo && t.threadId !== movedTo.threadId)) continue
           if (!canAdoptThreadModel(writer, project, t)) {
             incomplete = true
             continue
@@ -108,7 +109,7 @@ export async function discoverImports(deps: Discovery) {
       }
     } catch { incomplete = true }
   }
-  return { candidates, incomplete: incomplete || (!!source.movedTo && !candidates.length) }
+  return { candidates, movedTo, incomplete: incomplete || (!!movedTo && !candidates.length) }
 }
 
 export type Scan = Awaited<ReturnType<typeof discoverImports>>
