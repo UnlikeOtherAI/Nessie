@@ -251,7 +251,7 @@
     "cancel": "Abbrechen",
     "submit": "Agenten hinzufügen",
     "submitting": "Wird hinzugefügt…",
-    "planError": "Das konnte nicht vorbereitet werden. Schließe den Dialog und versuche es erneut.",
+    "planError": "Die Optionen zum Hinzufügen dieses Agenten konnten nicht vollständig geladen werden.",
     "error": "Der Agent konnte nicht hinzugefügt werden.",
     "added": "{{name}} wurde deinem Team hinzugefügt."
   },

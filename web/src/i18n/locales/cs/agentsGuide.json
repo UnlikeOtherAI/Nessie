@@ -125,6 +125,7 @@
       "title": "Přidejte agenta, kterého někdo zveřejnil",
       "figureAlt": "Výpis v Obchodě agentů s otevřenou kartou Kontroly a viditelným tlačítkem Přidat do mého týmu.",
       "figureCaption": "Otevřete Kontroly a zjistěte, kdy byl výpis zkontrolován a zda ho prověřil tým Nessie.",
+      "recovery": "Pokud se výpis nebo jeho možnosti nenačtou, zvolte <strong>Zkusit znovu</strong>. I když máte přímý odkaz, potřebujete oprávnění přidávat agenty do vybraného týmu.",
       "steps": [
         "Přepněte se do týmu, který agenta potřebuje. Otevřete <strong>Administrace</strong> → <strong>Agenti</strong> → <strong>Obchod agentů</strong> → <strong>Procházet</strong>. Hledejte podle názvu nebo výsledky zúžte pomocí <strong>Pro koho</strong> a <strong>Kategorie</strong>.",
         "Otevřete výpis a v části <strong>Co obsahuje</strong> si přečtěte přesné pokyny. V části <strong>Kontroly</strong> zjistíte, co bylo ověřeno a zda výpis prověřil tým Nessie.",

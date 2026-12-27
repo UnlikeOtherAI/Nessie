@@ -125,6 +125,14 @@ under the listing lock.
 
 ## Installing and learning
 
+An Add link opens the same dialog as the listing. Check the published
+status and the viewer's right to add agents before preparing the form.
+On a shelf card the install plan supplies that decision. Only then load
+the personal model options and team levels. A failed read offers Retry
+in place. A successful empty list still means no choices from that source.
+The form starts once all three reads succeed. A missing or unshared listing
+keeps the same explanation for both cases.
+
 An install creates an independent agent owned by the installer in the selected
 team. Instruction and other document versions are `origin: import`,
 `trust: unverified_import`, attributed to the installer with an empty disclosure

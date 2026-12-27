@@ -21066,49 +21066,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This could not be prepared. Close and try again."
+            "value": "Nessie could not load all the options for adding this agent."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nepodařilo se to připravit. Zavřete okno a zkuste to znovu."
+            "value": "Nepodařilo se načíst všechny možnosti pro přidání tohoto agenta."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das konnte nicht vorbereitet werden. Schließe den Dialog und versuche es erneut."
+            "value": "Die Optionen zum Hinzufügen dieses Agenten konnten nicht vollständig geladen werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This could not be prepared. Close and try again."
+            "value": "Nessie could not load all the options for adding this agent."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This could not be prepared. Close and try again."
+            "value": "Nessie could not load all the options for adding this agent."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo preparar. Cierra e inténtalo de nuevo."
+            "value": "No se pudieron cargar todas las opciones para añadir este agente."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de préparer l’ajout. Fermez et réessayez."
+            "value": "Impossible de charger toutes les options pour ajouter cet agent."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile preparare l’aggiunta. Chiudi e riprova."
+            "value": "Non è stato possibile caricare tutte le opzioni per aggiungere questo agente."
           }
         }
       }

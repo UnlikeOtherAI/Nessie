@@ -125,6 +125,7 @@
       "title": "添加他人发布的代理",
       "figureAlt": "Agent Store 列表已打开 Checks 标签，并显示 Add to my team 按钮。",
       "figureCaption": "打开 Checks，查看该 listing 何时被检查，以及 Nessie 员工是否审阅过它。",
+      "recovery": "如果无法加载详情页或相关选项，请选择<strong>重试</strong>。即使通过直接链接打开，你也需要有权向所选团队添加智能体。",
       "steps": [
         "切换到需要该 agent 的团队。打开 <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>。按名称搜索，或用 <strong>Who it is for</strong> 和 <strong>Category</strong> 缩小结果。",
         "打开 listing 并阅读 <strong>What's inside</strong>，查看确切指令。查看 <strong>Checks</strong>，了解检查了什么以及 Nessie 员工是否审阅过它。",

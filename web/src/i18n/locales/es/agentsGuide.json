@@ -125,6 +125,7 @@
       "title": "Añade un agente publicado por otra persona",
       "figureAlt": "Una ficha de la Tienda de agentes con la pestaña Comprobaciones abierta y el botón Añadir a mi equipo visible.",
       "figureCaption": "Abre Comprobaciones para ver cuándo se comprobó la ficha y si el equipo de Nessie la revisó.",
+      "recovery": "Si no se cargan la ficha o sus opciones, elige <strong>Reintentar</strong>. Aunque tengas un enlace directo, necesitas permiso para añadir agentes al equipo seleccionado.",
       "steps": [
         "Cambia al equipo que necesita el agente. Abre <strong>Administración</strong> → <strong>Agentes</strong> → <strong>Tienda de agentes</strong> → <strong>Explorar</strong>. Busca por nombre o limita los resultados con <strong>Para quién es</strong> y <strong>Categoría</strong>.",
         "Abre la ficha y lee <strong>Qué incluye</strong> para consultar las instrucciones exactas. Mira <strong>Comprobaciones</strong> para saber qué se comprobó y si el equipo de Nessie la revisó.",

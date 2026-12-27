@@ -125,6 +125,7 @@
       "title": "Cuir gníomhaire atá foilsithe ag duine eile leis",
       "figureAlt": "Liostú san Agent Store agus an cluaisín Checks oscailte, leis an gcnaipe Add to my team le feiceáil.",
       "figureCaption": "Oscail Checks chun a fheiceáil cathain a seiceáladh an liostú agus an ndearna foireann Nessie athbhreithniú air.",
+      "recovery": "Mura lódálann an liostú nó na roghanna a bhaineann leis, roghnaigh <strong>Bain triail eile as</strong>. Fiú má tá nasc díreach agat, teastaíonn cead uait chun gníomhairí a chur leis an bhfoireann roghnaithe.",
       "steps": [
         "Athraigh go dtí an fhoireann a bhfuil an gníomhaire de dhíth uirthi. Oscail <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Cuardaigh de réir ainm nó cúng na torthaí le <strong>Who it is for</strong> agus <strong>Category</strong>.",
         "Oscail an liostú agus léigh <strong>What's inside</strong> chun na treoracha beachta a fháil. Féach ar <strong>Checks</strong> chun a fheiceáil cad a seiceáladh agus an ndearna foireann Nessie athbhreithniú air.",

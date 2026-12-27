@@ -251,7 +251,7 @@
     "cancel": "Annuler",
     "submit": "Ajouter l’agent",
     "submitting": "Ajout…",
-    "planError": "Impossible de préparer l’ajout. Fermez et réessayez.",
+    "planError": "Impossible de charger toutes les options pour ajouter cet agent.",
     "error": "Impossible d’ajouter l’agent.",
     "added": "{{name}} a été ajouté à votre équipe."
   },

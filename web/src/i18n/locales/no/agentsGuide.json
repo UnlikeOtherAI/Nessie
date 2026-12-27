@@ -125,6 +125,7 @@
       "title": "Legg til en agent noen har publisert",
       "figureAlt": "En oppføring i Agentbutikken med fanen Kontroller åpen og knappen Legg til i teamet mitt synlig.",
       "figureCaption": "Åpne Kontroller for å se når oppføringen ble kontrollert, og om Nessies ansatte har gjennomgått den.",
+      "recovery": "Hvis oppføringen eller alternativene ikke lastes inn, velger du <strong>Prøv igjen</strong>. Selv med en direktelenke må du ha tillatelse til å legge til agenter i det valgte teamet.",
       "steps": [
         "Bytt til teamet som trenger agenten. Åpne <strong>Admin</strong> → <strong>Agenter</strong> → <strong>Agentbutikken</strong> → <strong>Bla gjennom</strong>. Søk etter navn, eller avgrens resultatene med <strong>Hvem er den for</strong> og <strong>Kategori</strong>.",
         "Åpne oppføringen og les <strong>Hva er inni</strong> for de nøyaktige instruksjonene. Se på <strong>Kontroller</strong> for å se hva som ble kontrollert, og om Nessies ansatte har gjennomgått det.",

@@ -125,6 +125,7 @@
       "title": "Lisää jonkun julkaisema agentti",
       "figureAlt": "Agenttikaupan listaus, jossa Tarkistukset-välilehti on avoinna ja Lisää tiimiini -painike näkyvissä.",
       "figureCaption": "Avaa Checks nähdäksesi, milloin tiedot on tarkistettu ja onko Nessien henkilökunta tarkistanut ne.",
+      "recovery": "Jos agentin tiedot tai vaihtoehdot eivät lataudu, valitse <strong>Yritä uudelleen</strong>. Suorastakin linkistä avatessasi tarvitset oikeuden lisätä agentteja valittuun tiimiin.",
       "steps": [
         "Vaihda agenttia tarvitsevaan tiimiin. Avaa <strong>Järjestelmänvalvoja</strong> → <strong>Agentit</strong> → <strong>Agent Store</strong> → <strong>Selaa</strong>. Hae nimellä tai rajaa tuloksia kohdilla <strong>Kenelle se on tarkoitettu</strong> ja <strong>Luokka</strong>.",
         "Avaa tiedot ja lue tarkat ohjeet kohdasta <strong>Mitä sisällä on</strong>. Katso <strong>Tarkistukset</strong> nähdäksesi, mitä tarkastettiin ja onko Nessien henkilökunta tarkistanut ne.",

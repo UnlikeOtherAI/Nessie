@@ -251,7 +251,7 @@
     "cancel": "Cancel",
     "submit": "Add agent",
     "submitting": "Adding…",
-    "planError": "This could not be prepared. Close and try again.",
+    "planError": "Nessie could not load all the options for adding this agent.",
     "error": "The agent could not be added.",
     "added": "{{name}} is in your team."
   },

@@ -125,6 +125,7 @@
       "title": "Shtoni një agjent të publikuar nga dikush",
       "figureAlt": "Një listim në Dyqanin e agjentëve me skedën Kontrollet të hapur dhe butonin Shto në ekipin tim të dukshëm.",
       "figureCaption": "Hapni Kontrollet për të parë kur u kontrollua listimi dhe nëse stafi i Nessie e rishikoi.",
+      "recovery": "Nëse faqja e agjentit ose opsionet e saj nuk ngarkohen, zgjidh <strong>Provo sërish</strong>. Edhe kur ke një lidhje të drejtpërdrejtë, të duhet leje për të shtuar agjentë në ekipin e zgjedhur.",
       "steps": [
         "Kaloni te ekipi që ka nevojë për agjentin. Hapni <strong>Administrimi</strong> → <strong>Agjentët</strong> → <strong>Dyqani i agjentëve</strong> → <strong>Shfleto</strong>. Kërkoni sipas emrit ose ngushtoni rezultatet me <strong>Për kë është</strong> dhe <strong>Kategoria</strong>.",
         "Hapni listimin dhe lexoni <strong>Çfarë përmban</strong> për udhëzimet e sakta. Shikoni <strong>Kontrollet</strong> për të parë çfarë u kontrollua dhe nëse stafi i Nessie e rishikoi.",

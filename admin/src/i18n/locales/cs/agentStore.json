@@ -264,7 +264,7 @@
     "cancel": "Zrušit",
     "submit": "Přidat agenta",
     "submitting": "Přidávání…",
-    "planError": "Nepodařilo se to připravit. Zavřete okno a zkuste to znovu.",
+    "planError": "Nepodařilo se načíst všechny možnosti pro přidání tohoto agenta.",
     "error": "Agenta se nepodařilo přidat.",
     "added": "Agent {{name}} byl přidán do vašeho týmu."
   },

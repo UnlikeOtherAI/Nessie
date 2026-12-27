@@ -43,6 +43,7 @@ export type FixtureCall = { body: unknown; method: string; path: string }
 
 export const fixtureState = {
   calls: [] as FixtureCall[],
+  reads: { listing: 0, plan: 0, models: 0, tiers: 0 },
   /** `empty` (nothing published), `error` (the list read fails) or the store as stocked. */
   store: params.get('store') ?? 'stocked',
   /** How the reader stands toward Refund Desk: `new`, `installed`, `refused`. */
@@ -210,6 +211,19 @@ const addedAgentStore = (): AgentStorePublication => {
   }
 }
 
+const recordRead = (name: keyof typeof fixtureState.reads) => {
+  fixtureState.reads[name] += 1
+  if (params.get('failRead') === name && fixtureState.reads[name] === 1) {
+    throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+  }
+}
+
+const requireInstallable = (listing: AgentListingDetail) => {
+  if (listing.status !== 'listed' || !listing.viewer.canInstall) {
+    throw new ApiClientError('Cannot install', 'AGENT_STORE_INSTALL_REFUSED', 403)
+  }
+}
+
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   if (url.pathname === `/api/v1/agents/${AGENT_NEW}/store`) return addedAgentStore()
@@ -220,8 +234,14 @@ const get = async (path: string): Promise<unknown> => {
   if (url.pathname === '/api/v1/integrations/apps') return answerApps(url.searchParams)
   const app = /^\/api\/v1\/integrations\/apps\/([^/]+)$/.exec(url.pathname)
   if (app?.[1]) return answerAppDetail(decodeURIComponent(app[1]))
-  if (url.pathname === '/api/v1/agents/models') return MODEL_OPTIONS
-  if (url.pathname === '/api/v1/inference/tiers') return MODEL_TIERS
+  if (url.pathname === '/api/v1/agents/models') {
+    recordRead('models')
+    return MODEL_OPTIONS
+  }
+  if (url.pathname === '/api/v1/inference/tiers') {
+    recordRead('tiers')
+    return MODEL_TIERS
+  }
   if (url.pathname === '/api/v1/agents/agent-store/listings') return answerList(url.searchParams)
   if (url.pathname === '/api/v1/agents/recruits') return answerRecruits()
   if (url.pathname === '/api/v1/agents/agent-store/mine') return { listings: MINE_ROWS }
@@ -231,9 +251,14 @@ const get = async (path: string): Promise<unknown> => {
     /^\/api\/v1\/agents\/agent-store\/listings\/([^/]+)(?:\/(install-plan|items)(?:\/([^/]+))?)?$/.exec(url.pathname) ?? []
   if (slug) {
     const detail = answerDetail(decodeURIComponent(slug))
-    if (!resource) return detail
+    if (!resource) {
+      recordRead('listing')
+      return detail
+    }
     const writer = detail.slug === WRITER_DETAIL.slug
     if (resource === 'install-plan' && !itemId) {
+      recordRead('plan')
+      requireInstallable(detail)
       const plan = writer ? WRITER_PLAN : REFUND_PLAN
       return params.get('modelMissing') === '1' ? { ...plan, modelHint: null, modelTier: null } : plan
     }
@@ -271,6 +296,7 @@ const write = (method: string) => async (path: string, body?: unknown): Promise<
   }
   if (method === 'POST' && (path === '/api/v1/agents/agent-store/listings/refund-desk/install'
     || path === `/api/v1/agents/agent-store/listings/${WRITER_DETAIL.slug}/install`)) {
+    requireInstallable(answerDetail(path.split('/').at(-2) ?? ''))
     if (fixtureState.failInstall) {
       throw new ApiClientError('Choice invalid', 'AGENT_STORE_INSTALL_CHOICE_INVALID', 409)
     }

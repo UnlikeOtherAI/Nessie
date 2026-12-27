@@ -125,6 +125,7 @@
       "title": "Een agent toevoegen die iemand heeft gepubliceerd",
       "figureAlt": "Een vermelding in de Agent Store met het tabblad Controles geopend en de knop Aan mijn team toevoegen zichtbaar.",
       "figureCaption": "Open Controles om te zien wanneer de vermelding is gecontroleerd en of Nessie-medewerkers haar hebben beoordeeld.",
+      "recovery": "Als de vermelding of de opties niet laden, kies dan <strong>Opnieuw proberen</strong>. Ook met een directe link heb je toestemming nodig om agenten aan het geselecteerde team toe te voegen.",
       "steps": [
         "Schakel over naar het team dat de agent nodig heeft. Open <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Bladeren</strong>. Zoek op naam of beperk de resultaten met <strong>Voor wie</strong> en <strong>Categorie</strong>.",
         "Open de vermelding en lees <strong>Wat zit erin</strong> voor de exacte instructies. Kijk bij <strong>Controles</strong> wat is gecontroleerd en of Nessie-medewerkers haar hebben beoordeeld.",
