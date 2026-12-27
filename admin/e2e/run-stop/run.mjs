@@ -54,7 +54,9 @@ const screenshots = resolve(artifacts, 'run-stop')
 // Mutable per context: which run, in which agent status, the agent header's
 // status read reports.
 const openCase = async (browser, contextOptions) => {
-  const state = { agentRunId: RUN_AGENT, agentStatus: 'thinking', cancels: [], pauses: [], continues: [] }
+  const state = {
+    agentRunId: RUN_AGENT, agentStatus: 'thinking', cancels: [], pauses: [], continues: [], continueErrors: [],
+  }
   // The copy asserted below is en-US; pin it so a host browser in another
   // English locale (en-GB says "Could not stop…") runs the same suite.
   const context = await browser.newContext({ locale: 'en-US', ...contextOptions })
@@ -89,7 +91,9 @@ const openCase = async (browser, contextOptions) => {
     const continuation = /^\/api\/v1\/agents\/runs\/([^/]+)\/continue$/.exec(path)
     if (continuation && request.method() === 'POST') {
       state.continues.push(continuation[1])
-      return route.fulfill({ json: { data: { runId: RUN_THREAD, status: 'queued' } }, status: 202 })
+      const code = state.continueErrors.shift()
+      if (code) return route.fulfill({ json: { error: { code, message: 'Conflict' } }, status: 409 })
+      return route.fulfill({ json: { data: { runId: '00000000-0000-4000-8000-0000000000a9' } } })
     }
     if (path === `/api/v1/agents/${AGENT_PAGE_ID}/status` && request.method() === 'GET') {
       return route.fulfill({
@@ -234,7 +238,8 @@ try {
 
   const pausedNotice = page.getByRole('region', { name: 'Paused run' })
   await pausedNotice.getByTestId('run-stop-continue').click()
-  await page.getByText('Run continued', { exact: true }).waitFor()
+  await pausedNotice.getByRole('status').getByText('Run continued', { exact: true }).waitFor()
+  assert.equal(await pausedNotice.getByTestId('run-stop-continue').count(), 0)
   assert.deepEqual(state.continues, [RUN_THREAD], 'Continue resumes the paused run on the wire')
   await pausedNotice.screenshot({ path: resolve(screenshots, '01c-paused-continue.png') })
 
@@ -386,6 +391,19 @@ try {
   assert.ok(phoneParts.ticker.y >= phoneParts.name.y + phoneParts.name.height,
     'on a phone the ticker sits under the name')
   await phone.page.screenshot({ fullPage: true, path: resolve(screenshots, '08-phone.png') })
+  // Only the consumed checkpoint is final. A busy thread can be retried.
+  phone.state.continueErrors.push('RUN_BUSY', 'RUN_CHECKPOINT_CONSUMED')
+  const phoneNotice = phone.page.getByRole('region', { name: 'Paused run' })
+  const phoneContinue = phoneNotice.getByTestId('run-stop-continue')
+  await phoneContinue.click()
+  await phoneNotice.getByRole('alert').waitFor()
+  assert.equal(await phoneContinue.isEnabled(), true)
+  assert.deepEqual(phone.state.continues, [RUN_THREAD])
+  await phoneContinue.click()
+  await phoneNotice.getByRole('status').getByText('Run continued', { exact: true }).waitFor()
+  assert.equal(await phoneNotice.getByRole('alert').count(), 0)
+  assert.equal(await phoneContinue.count(), 0)
+  assert.deepEqual(phone.state.continues, [RUN_THREAD, RUN_THREAD])
   // Keep the header mounted as the selected agent changes. The first
   // agent's run must never appear under the second agent's name.
   const header = phone.page.getByRole('region', { name: 'Agent page' })

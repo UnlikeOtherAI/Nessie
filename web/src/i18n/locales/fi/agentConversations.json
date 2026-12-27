@@ -221,7 +221,7 @@
     "steps": [
       "Paina keskustelun tai vastausketjun agentin kuplan pysäytyspainiketta tai agentin sivulla sen tilan vieressä olevaa painiketta. Kuplassa on myös keskeytyspainike.",
       "Se näyttää <strong>Pysäytetään…</strong>, kun agentti viimeistelee vaihettaan. Se pysähtyy turvalliseen kohtaan eikä kesken toimenpiteen. Jos pysäyttäminen epäonnistuu, tarkista ennen uutta yritystä, mikä ajo on käynnissä. Painike pysäyttää vain nykyisen ajon.",
-      "Se, minkä agentti jo teki, jää keskusteluun. Kun pysäytetyn tai keskeytetyn ajon ilmoitus tarjoaa <strong>Jatka</strong>-painiketta, agentti jatkaa siitä, mihin se pysähtyi."
+      "Se, minkä agentti jo teki, jää keskusteluun. Kun pysäytetyn tai keskeytetyn ajon ilmoitus tarjoaa <strong>Jatka</strong>-painiketta, agentti jatkaa siitä, mihin se pysähtyi. Jos suoritus on jatkunut, painikkeen tilalle tulee vahvistus, kun painat sitä."
     ],
     "busy": "Jos tekoälypalvelu on liian kuormittunut vastatakseen, agentti odottaa ja jatkaa sitten siitä, mihin jäi: ensin minuutin päästä, sitten yhä pidempien taukojen jälkeen, enintään viidentoista minuutin. Sillä välin se näyttää edelleen tekevänsä työtä. Pysäytä se heti pysäytyspainikkeella. Jos odotus kestää kaksi tuntia, agentti kertoo siitä sinulle kerran keskustelussa ja jatkaa odottamista.",
     "stalled": "Agentti pysähtyy myös itsestään, kun pitkä tehtävä lakkaa etenemästä: sen työkonteksti täyttyi ja tiivistettiin kolme kertaa peräkkäin ilman, että se tallensi mitään uutta. Ilmoitus kertoo tämän, ja <strong>Jatka</strong> tai vastaus käynnistää tehtävän uudelleen.",
