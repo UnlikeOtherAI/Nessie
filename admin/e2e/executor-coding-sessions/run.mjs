@@ -38,7 +38,15 @@ const captureBaseline = process.argv.includes('--before')
 
 const open = async (page) => {
   await page.goto(`${ADMIN_URL}/e2e/executor-coding-sessions/index.html`)
-  await page.getByRole('heading', { name: 'Workstation', exact: true }).waitFor()
+  const title = page.getByRole('heading', { name: 'Workstation', exact: true, level: 1 })
+  try {
+    await title.waitFor()
+  } catch (error) {
+    const header = await page.locator('main h1').evaluateAll(nodes => nodes.map(node => ({
+      text: node.textContent, width: node.clientWidth, height: node.clientHeight,
+    })))
+    throw new Error(`Workstation heading missing at ${page.viewportSize()?.width}px: ${JSON.stringify(header)}`, { cause: error })
+  }
   const list = page.locator(`[data-session-catalog="${executorId}"]`)
   await list.getByRole('table', { name: /^(Claude|Codex) sessions$/ }).first().waitFor()
   return list

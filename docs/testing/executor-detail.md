@@ -57,7 +57,9 @@ same page's Sessions tab (Close, View, ticket work, Apps in use and End).
 source on entry to the viewer and separates the session rows from the private
 management report. It covers terminal updates, adding and removing a viewer,
 revocation, external Codex sessions, and Load more across 203 rows in the
-all-computers catalog. A catalog row alone must never confer Close.
+all-computers catalog. A catalog row alone must never confer Close. At 390 px
+the fixture uses the phone team switcher's layout beside Back and the computer
+icon. Check that the Workstation heading is visible before opening a session.
 `test:e2e:computers-home` draws it over its model with `?screen=computer`, for an
 administrator and for a reader who may only use the computer (`access=team`).
 In Sessions, filter to Codex, reload the empty result, then choose Claude and All.
