@@ -92,7 +92,13 @@ private fun TableImportSteps(
                 onRetry = { scope.launch { model.resume(stage.link) } },
             )
         }
-        TableImportStage.Source -> TableStack {
+        TableImportStage.Source, is TableImportStage.PreviewFailed -> TableStack {
+            if (stage is TableImportStage.PreviewFailed && model.problem == null) {
+                NessieErrorState(
+                    stage.sentence, layout = NessieStateLayout.Inline,
+                    onRetry = { scope.launch { model.retryPreview() } },
+                )
+            }
             NessieText(session.tables("transfer.import.source.title"), role = NessieTextRole.Heading)
             NessieButton(
                 session.tables(
@@ -103,7 +109,7 @@ private fun TableImportSteps(
             )
             NessieButton(
                 session.tables("transfer.import.source.documents"), onClick = { scope.launch { model.browse() } },
-                icon = NessieIconName.FileText, fullWidth = true,
+                icon = NessieIconName.FileText, fullWidth = true, enabled = !model.busy,
             )
         }
         TableImportStage.Documents -> {

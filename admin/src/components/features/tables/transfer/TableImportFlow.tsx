@@ -4,7 +4,6 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { useTable, useTablesList } from '../api'
 import { TablesReadFailed } from '../TablesReadFailed'
 import { useImportAddress } from './import-address'
-import { importFailureMessage } from './import-failure'
 import { ImportColumnsStep } from './ImportColumnsStep'
 import { ImportIntoStep } from './ImportIntoStep'
 import { ImportProgressStep } from './ImportProgressStep'
@@ -31,13 +30,15 @@ export const TableImportFlow = ({ intoTableId }: { intoTableId: string | null })
   if (address.importId) return <ImportProgressStep importId={address.importId} maxRows={maxRows} />
   if (intoTableId && into.isError) return <TablesReadFailed query={into} />
   if (intoTableId && !into.data) return <Skeleton variant="list" />
-  const chooseSource = (error: string | null) => (
-    <ImportSourceStep error={error} maxRows={maxRows}
-      onDocument={(pageId) => address.set({ document: pageId, upload: null, sheet: null })}
-      onUpload={(attachmentId) => address.set({ upload: attachmentId, document: null, sheet: null })} />
-  )
-  if (!address.source) return chooseSource(null)
-  if (preview.error) return chooseSource(importFailureMessage(preview.error, maxRows))
+  const source = address.source
+  if (!source || preview.error) {
+    // Picking the same file after an error leaves the address unchanged, so request it explicitly.
+    return <ImportSourceStep error={preview.error} maxRows={maxRows} onRetry={preview.retry}
+      onDocument={(pageId) => source && 'pageId' in source && source.pageId === pageId && !source.sheet
+        ? preview.retry() : address.set({ document: pageId, upload: null, sheet: null })}
+      onUpload={(attachmentId) => source && 'attachmentId' in source && source.attachmentId === attachmentId && !source.sheet
+        ? preview.retry() : address.set({ upload: attachmentId, document: null, sheet: null })} />
+  }
   const proposal = preview.proposal
   if (!proposal) {
     return (
@@ -53,7 +54,6 @@ export const TableImportFlow = ({ intoTableId }: { intoTableId: string | null })
   const started = (importId: string) => address.set({ import: importId, upload: null, document: null, sheet: null,
     headings: null })
   const headings = (firstRowIsHeadings: boolean) => address.set({ headings: firstRowIsHeadings ? null : 'no' })
-  const source = address.source
   return into.data
     ? <ImportIntoStep detail={into.data} key={preview.key} onHeadings={headings} onStarted={started} proposal={proposal}
       source={source} />

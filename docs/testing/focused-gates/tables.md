@@ -83,6 +83,15 @@ Retry keeps the same address and sends no upload, preview or import request.
 On iOS and Android, open import links with an unavailable destination or
 import ID, restore connectivity, then retry in the sheet and check the same counts.
 
+At `?page=import&previewRetry=first`, choose Event planning and Venue list.csv
+twice. The second selection must preview the same document and show 4,340 rows.
+At `?page=import&upload=1&file=workbook&headings=no&previewRetry=sheet`,
+choose Notes, then Retry. Check that Notes and the heading setting survive.
+Repeat with a switch to Venue list.csv instead of Retry. Only the heading
+setting should carry over. Check the preview bodies and zero uploads or starts.
+Repeat the sheet failure and switch on iOS and Android with a temporary
+preview failure and a different file in Documents.
+
 - It starts the admin's Vite dev server, or reuses one already on the admin
   port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
 - A built preview (`NAV_E2E_ADMIN_MODE=preview`) needs

@@ -11,15 +11,19 @@ import { usePreviewTableImport } from '../api'
  */
 export const useImportPreview = (source: TableImportSourceRequest | null) => {
   const preview = usePreviewTableImport()
-  const { mutate } = preview
+  const { mutate, reset } = preview
   const key = source ? JSON.stringify(source) : ''
   const asked = useRef('')
   useEffect(() => {
-    if (!key || asked.current === key) return
+    if (asked.current === key) return
     asked.current = key
+    if (!key) { reset(); return }
     mutate(JSON.parse(key) as TableImportSourceRequest, { onError: claimError })
-  }, [key, mutate])
+  }, [key, mutate, reset])
   // An answer for another source than the address names is not this step's.
-  const current = asked.current === key && !preview.isPending
-  return { proposal: current ? preview.data : undefined, error: current ? preview.error : null, key }
+  const current = Boolean(key) && key === JSON.stringify(preview.variables) && !preview.isPending
+  const retry = () => {
+    if (source && current && preview.isError) mutate(source, { onError: claimError })
+  }
+  return { proposal: current ? preview.data : undefined, error: current ? preview.error : null, key, retry }
 }

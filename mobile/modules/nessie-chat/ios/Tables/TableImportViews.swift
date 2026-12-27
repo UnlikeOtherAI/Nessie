@@ -24,6 +24,12 @@ struct TableImportSteps: View {
         NessieErrorState(sentence, layout: .inline, retry: { Task { await model.resume(client, link: link) } })
           .nessiePageMargin()
       case .source: source
+      case .previewFailed(let sentence):
+        if model.problem == nil {
+          NessieErrorState(sentence, layout: .inline, retry: { Task { await model.retryPreview(client) } })
+            .nessiePageMargin()
+        }
+        source
       case .documents: documents
       case .reading: NessieSpinner(tablesText("transfer.import.source.reading"))
       case .sheets(let sheets): sheetChoice(sheets)
@@ -53,6 +59,7 @@ struct TableImportSteps: View {
       NessieButton(tablesText("transfer.import.source.documents"), icon: .fileText, fullWidth: true) {
         Task { await model.browse(client) }
       }
+      .disabled(model.busy)
     }
     .nessiePageMargin()
   }

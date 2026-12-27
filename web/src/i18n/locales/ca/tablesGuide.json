@@ -37,7 +37,7 @@
         "Pots sortir de la pàgina mentre dura la importació. Si perds l’accés a l’equip, la importació s’atura. Les files que ja s’han importat es queden a la taula."
       ],
       "after": [
-        "Quan acabi la importació, comprova quantes files s’han importat o omès i tria <strong>Obre la taula</strong>. Si no es carrega la taula de destinació o el progrés de la importació, torna-ho a provar. No s’iniciarà una segona importació."
+        "Quan acabi la importació, comprova quantes files s’han importat o omès i tria <strong>Obre la taula</strong>. Si no es carrega la previsualització, la taula de destinació o el progrés de la importació, torna-ho a provar. No s’iniciarà una segona importació."
       ]
     },
     "retryImport": {

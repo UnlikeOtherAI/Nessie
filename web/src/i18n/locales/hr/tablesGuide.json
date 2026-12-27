@@ -37,7 +37,7 @@
         "Možete napustiti stranicu dok je uvoz u tijeku. Ako izgubite pristup timu, uvoz se zaustavlja. Već uvezeni redci ostaju u tablici."
       ],
       "after": [
-        "Kada uvoz završi, provjerite koliko je redaka uvezeno ili preskočeno, a zatim odaberite <strong>Otvori tablicu</strong>. Ako se odredišna tablica ili napredak uvoza ne učita, pokušajte ponovno. Time nećete pokrenuti novi uvoz."
+        "Kada uvoz završi, provjerite koliko je redaka uvezeno ili preskočeno, a zatim odaberite <strong>Otvori tablicu</strong>. Ako se pretpregled, odredišna tablica ili napredak uvoza ne učita, pokušajte ponovno. Time nećete pokrenuti novi uvoz."
       ]
     },
     "retryImport": {
