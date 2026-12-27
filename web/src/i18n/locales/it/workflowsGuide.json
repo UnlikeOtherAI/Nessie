@@ -31,7 +31,7 @@
       "Aggiungi il primo passaggio dalle tessere a sinistra dell’area di disegno, oppure fai clic con il pulsante destro sull’area. Su uno schermo touch, tieni premuto. Per iniziare con un trigger, scegli <strong>Trigger</strong> e poi il tipo di trigger.",
       "Aggiungi il passaggio successivo con il <strong>+</strong> sull’uscita del passaggio precedente. Il nuovo passaggio viene posizionato dopo e collegato.",
       "Seleziona un passaggio per aprire le <strong>Impostazioni del passaggio</strong>. Dagli un <strong>Nome</strong> e compila i campi del suo tipo.",
-      "Scegli <strong>Crea workflow</strong>. Da quel momento il flusso di lavoro si salva da solo mentre lo modifichi."
+      "Scegli <strong>Crea workflow</strong>. Da quel momento il flusso di lavoro si salva da solo mentre lo modifichi. Quando esci dall’editor, Nessie invia le modifiche in sospeso."
     ],
     "items": [
       "<strong>Collegamenti:</strong> trascina dall’uscita di un passaggio verso il passaggio successivo. Ogni passaggio deve far parte di un’unica catena. Un passaggio ha un collegamento in uscita, tranne un classificatore, che ne ha uno per ogni esito. I rami non possono ricongiungersi e la catena non può fare un ciclo.",

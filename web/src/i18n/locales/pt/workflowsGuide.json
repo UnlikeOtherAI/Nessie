@@ -31,7 +31,7 @@
       "Acrescente o primeiro passo a partir dos blocos à esquerda da área de desenho, ou clique com o botão direito na área. Num ecrã tátil, carregue e mantenha. Para começar com um gatilho, escolha <strong>Gatilhos</strong> e depois o tipo de gatilho.",
       "Acrescente o passo seguinte com o <strong>+</strong> na saída do passo anterior. O novo passo fica colocado a seguir e ligado.",
       "Selecione um passo para abrir as <strong>Definições do passo</strong>. Dê-lhe um <strong>Nome</strong> e preencha os campos do seu tipo.",
-      "Escolha <strong>Criar fluxo de trabalho</strong>. A partir daí, o fluxo de trabalho guarda-se sozinho à medida que o altera."
+      "Escolha <strong>Criar fluxo de trabalho</strong>. A partir daí, o fluxo de trabalho guarda-se sozinho à medida que o altera. Ao sair do editor, a Nessie envia as alterações pendentes."
     ],
     "items": [
       "<strong>Ligações:</strong> arraste da saída de um passo até ao passo seguinte. Cada passo tem de fazer parte de uma única cadeia. Um passo tem uma ligação de saída, exceto um classificador, que tem uma para cada resultado. Os ramos não se podem voltar a juntar e a cadeia não pode fazer ciclos.",

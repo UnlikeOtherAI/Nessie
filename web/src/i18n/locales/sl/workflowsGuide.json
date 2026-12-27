@@ -31,7 +31,7 @@
       "Prvi korak dodajte s ploščic na levi strani platna ali z desno tipko kliknite platno. Na zaslonu na dotik pritisnite in držite. Če želite začeti s sprožilcem, izberite <strong>Sprožilci</strong> in nato vrsto sprožilca.",
       "Naslednji korak dodajte s <strong>+</strong> na izhodu prejšnjega koraka. Novi korak se postavi za njim in se nanj poveže.",
       "Izberite korak, da odprete <strong>Nastavitve koraka</strong>. Dajte mu <strong>Ime</strong> in izpolnite polja za njegovo vrsto.",
-      "Izberite <strong>Ustvari delovni tok</strong>. Od takrat naprej se delovni tok shranjuje sam, ko ga spreminjate."
+      "Izberite <strong>Ustvari delovni tok</strong>. Od takrat naprej se delovni tok shranjuje sam, ko ga spreminjate. Ko zapustite urejevalnik, Nessie pošlje vse čakajoče spremembe."
     ],
     "items": [
       "<strong>Povezave:</strong> povlecite z izhoda koraka na naslednji korak. Vsak korak mora biti del ene verige. Korak ima eno povezavo navzven, razen razvrščevalnika, ki ima eno za vsak izid. Veje se ne morejo spet združiti in veriga se ne more zaključiti v zanko.",

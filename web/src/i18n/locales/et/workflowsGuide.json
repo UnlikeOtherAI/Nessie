@@ -31,7 +31,7 @@
       "Lisa esimene samm lõuendi vasakul olevatelt plaatidelt või paremklõpsa lõuendil. Puuteekraanil vajuta ja hoia all. Päästikuga alustamiseks vali <strong>Päästikud</strong> ja seejärel päästiku tüüp.",
       "Lisa järgmine samm eelmise sammu väljundi <strong>+</strong>-nupuga. Uus samm asetatakse selle järele ja ühendatakse.",
       "Samm avamiseks vali see, et avada <strong>Sammu seaded</strong>. Anna sellele <strong>Nimi</strong> ja täida selle liigi väljad.",
-      "Vali <strong>Loo töövoog</strong>. Edaspidi salvestab töövoog end ise, kui seda muudad."
+      "Vali <strong>Loo töövoog</strong>. Edaspidi salvestab töövoog end ise, kui seda muudad. Redaktorist lahkudes saadab Nessie kõik ootel muudatused."
     ],
     "items": [
       "<strong>Ühendused:</strong> lohista sammu väljundist järgmisele sammule. Iga samm peab kuuluma ühte ahelasse. Sammul on üks väljuv ühendus, välja arvatud klassifitseerijal, millel on üks iga tulemuse kohta. Harud ei saa uuesti kokku ühineda ja ahel ei saa tsükkel olla.",

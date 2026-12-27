@@ -24,9 +24,10 @@ import {
  * against a real server.
  */
 
-type Recorded = { body: unknown; method: string; path: string }
+type Recorded = { body: unknown; method: string; path: string; ifMatch?: string }
 
 const state = {
+  releaseWrite: undefined as (() => void) | undefined,
   templateReads: 0,
   templates: structuredClone(templates) as Record<string, WorkflowTemplateRecord>,
   unanswered: [] as string[],
@@ -141,8 +142,9 @@ const pinnedRun = () => {
 }
 const readRun = ['v2-ticket', 'v2-run', 'v2-member'].includes(new URLSearchParams(location.search).get('scenario') ?? '') ? pinnedRun() : null
 
-const write = (method: string) => async (path: string, body: unknown): Promise<unknown> => {
-  state.writes.push({ body, method, path })
+const write = (method: string) => async (path: string, body: unknown, headers?: Record<string, string>): Promise<unknown> => {
+  const ifMatch = headers?.['if-match']
+  state.writes.push({ body, method, path, ...(ifMatch ? { ifMatch } : {}) })
   const url = new URL(path, location.origin)
   if (readRun && url.pathname.startsWith('/api/v1/workflows/v2/')) return readRun(url.pathname.slice('/api/v1/workflows/v2/'.length), body)
   if (url.pathname === '/api/v1/workflows/v2/workflow_capabilities_list') return { canManage: true }
@@ -175,6 +177,13 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
   }
   const template = templateFromPath(url.pathname)
   if (template && (method === 'PUT' || method === 'PATCH')) {
+    if (new URLSearchParams(location.search).has('holdWrite') && state.writes.length === 1) {
+      await new Promise<void>((resolve) => { state.releaseWrite = resolve })
+      state.releaseWrite = undefined
+    }
+    if (ifMatch && ifMatch !== String(template.version)) {
+      throw new ApiClientError('Newer workflow', 'WORKFLOW_TEMPLATE_VERSION_CONFLICT', 409)
+    }
     const input = body as Partial<WorkflowTemplateRecord>
     const next = { ...template, ...input, version: template.version + 1 }
     state.templates[template.id] = next

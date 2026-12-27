@@ -31,7 +31,7 @@
       "Pirmo soli pievienojiet no kārtiņām audekla kreisajā pusē vai ar peles labo pogu noklikšķiniet uz audekla. Skārienekrānā turiet pirkstu. Lai sāktu ar trigeri, atlasiet <strong>Trigeri</strong> un pēc tam trigera veidu.",
       "Nākamo soli pievienojiet ar <strong>+</strong> pie iepriekšējā soļa izejas. Jaunais solis tiek novietots aiz tā un savienots.",
       "Atlasiet soli, lai atvērtu <strong>Soļa iestatījumus</strong>. Piešķiriet tam <strong>Nosaukumu</strong> un aizpildiet tā veida laukus.",
-      "Izvēlieties <strong>Izveidot darbplūsmu</strong>. No šī brīža darbplūsma saglabājas pati, kamēr to maināt."
+      "Izvēlieties <strong>Izveidot darbplūsmu</strong>. No šī brīža darbplūsma saglabājas pati, kamēr to maināt. Kad izejat no redaktora, Nessie nosūta visas vēl nenosūtītās izmaiņas."
     ],
     "items": [
       "<strong>Savienojumi:</strong> velciet no soļa izejas uz nākamo soli. Katram solim jābūt daļai no vienas ķēdes. Solim ir viens izejas savienojums, izņemot klasifikatoru, kuram ir viens katram rezultātam. Zari nevar atkal savienoties, un ķēde nevar atgriezties ciklā.",
