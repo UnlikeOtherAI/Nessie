@@ -23,7 +23,7 @@
     "title": "2. Pyydä sähköposti ja hyväksy se",
     "steps": [
       "Valitse agentin sivun yläreunasta <strong>Avaa keskustelu</strong>. Lähetä tämä viesti ja kirjoita oma osoitteesi kohtaan [your address]: “Lähetä sähköposti osoitteeseen [your address] aiheella Your catering order. Kerro, että toimitamme 20 lounasta perjantaina klo 12.00, ja allekirjoita viesti kahvilan nimissä.”",
-      "Odota korttia, jonka otsikko on <strong>Lähetettävä sähköposti</strong>. Lue, kenelle se menee, aihe ja viesti. Mitään ei ole vielä lähetetty.",
+      "Odota korttia, jonka otsikko on <strong>Lähetettävä sähköposti</strong>. Lue, kenelle se menee, aihe ja viesti. Mitään ei ole vielä lähetetty. Jos hyväksyntäpyyntö ei lataudu, yritä uudelleen kortista. Sähköpostia ei lähetetä.",
       "Paina <strong>Lähetä sähköposti</strong>. Kortti muuttuu tilaan <strong>Toiminto hyväksytty</strong>, Menu writer jatkaa työtään ja sähköposti menee osoitteeseesi."
     ],
     "after": [

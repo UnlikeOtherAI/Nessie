@@ -23,7 +23,7 @@
     "title": "2. Cereți un e-mail și aprobați-l",
     "steps": [
       "În partea de sus a paginii agentului, apăsați <strong>Deschide conversația</strong>. Trimiteți următorul text, punând adresa dumneavoastră în locul lui [your address]: „Trimite un e-mail la [your address] cu subiectul Comanda dumneavoastră de catering. Spune că livrăm 20 de prânzuri vineri la ora 12:00 și semnează din partea cafenelei.”",
-      "Așteptați cardul cu titlul <strong>E-mail de trimis</strong>. Citiți cui merge, subiectul și mesajul. Nu s-a trimis încă nimic.",
+      "Așteptați cardul cu titlul <strong>E-mail de trimis</strong>. Citiți cui merge, subiectul și mesajul. Nu s-a trimis încă nimic. Dacă solicitarea de aprobare nu se încarcă, încercați din nou de pe card. Mesajul nu va fi trimis.",
       "Apăsați <strong>Trimite e-mail</strong>. Cardul se schimbă în <strong>Acțiune aprobată</strong>, Menu writer continuă, iar e-mailul ajunge la adresa dvs."
     ],
     "after": [

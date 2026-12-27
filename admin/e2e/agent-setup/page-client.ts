@@ -36,6 +36,9 @@ const TEMPLATE = '73000000-0000-4000-8000-000000000026'
 export const TEMPLATE_GATE = {
   action: 'agent.todo_template.publish', approvalId: '73000000-0000-4000-8000-000000000027', status: 'pending',
 }
+export const MAIL_GATE = {
+  action: 'tool.invoke', approvalId: '73000000-0000-4000-8000-000000000030', status: 'pending', toolName: 'email_send',
+}
 
 /** A hired Sales Director's setup, as `GET /api/v1/agents/recruits/agents/:id/setup` reads it live. */
 const recruitSetup = () => {
@@ -86,6 +89,7 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   const builtIn = params.get('builtin') === '1'
   let activityUnavailable = state === 'activity-retry'
   let failuresUnavailable = state === 'activity-retry'
+  let approvalUnavailable = state === 'approval-retry'
   const refusedMessages = new Set(['', 'older', 'newer'])
   const get = async (path: string): Promise<unknown> => {
     const url = new URL(path, location.origin)
@@ -171,6 +175,15 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
       case `${agentPath}/conversations`: return []
       case `${agentPath}/communications`: return { items: [] }
       case `/api/v1/workflows/approvals/${TEMPLATE_GATE.approvalId}`:
+      case `/api/v1/workflows/approvals/${MAIL_GATE.approvalId}`:
+        if (approvalUnavailable) {
+          approvalUnavailable = false
+          throw new Error('Approval read unavailable.')
+        }
+        if (url.pathname.endsWith(MAIL_GATE.approvalId)) {
+          return { action: MAIL_GATE.action, agentId: AGENT_ID, id: MAIL_GATE.approvalId, status: 'expired',
+            toolName: MAIL_GATE.toolName }
+        }
         return {
           action: TEMPLATE_GATE.action, agentId: state === 'missing-agent' ? null : AGENT_ID,
           context: { templateId: TEMPLATE, version: 1 }, id: TEMPLATE_GATE.approvalId, status: 'pending',

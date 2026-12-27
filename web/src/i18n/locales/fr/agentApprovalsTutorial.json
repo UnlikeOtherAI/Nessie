@@ -23,7 +23,7 @@
     "title": "2. Demander un e-mail et l’approuver",
     "steps": [
       "En haut de la page de l’agent, appuyez sur <strong>Ouvrir la conversation</strong>. Envoyez ceci, en mettant votre adresse à la place de [your address] : « Envoie un e-mail à [your address] avec pour objet Votre commande traiteur. Dis que nous livrerons 20 déjeuners vendredi à 12 h, et signe-le au nom du café. »",
-      "Attendez la carte intitulée <strong>E-mail à envoyer</strong>. Lisez à qui il est destiné, l’objet et le message. Rien n’a encore été envoyé.",
+      "Attendez la carte intitulée <strong>E-mail à envoyer</strong>. Lisez à qui il est destiné, l’objet et le message. Rien n’a encore été envoyé. Si la demande d’approbation ne se charge pas, réessayez depuis la carte. Cela n’enverra pas l’e-mail.",
       "Appuyez sur <strong>Envoyer l’e-mail</strong>. La carte passe à <strong>Action approuvée</strong>, Menu writer poursuit son travail et l’e-mail part vers votre adresse."
     ],
     "after": [

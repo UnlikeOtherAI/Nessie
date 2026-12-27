@@ -225,6 +225,15 @@ export const ApprovalGate = ({
     </Suspense>
   }
 
+  // The message is not evidence that a decision is still open. Read the request again
+  // before offering its subject, any private preview, or an action.
+  if (approval.isError) {
+    return <ChatCardShell testId="approval-gate">
+      <p role="alert">{t('child.approvalGate.approvalUnavailable')}</p>
+      <Button compact disabled={approval.isFetching} onClick={() => void approval.refetch()}>{common('retry')}</Button>
+    </ChatCardShell>
+  }
+
   // Server-authored: a plain-language description beats the tool id, and the
   // audience line is what the person is really being asked about.
   const advertising = readString(context, 'advertisingOperation')
@@ -394,9 +403,6 @@ export const ApprovalGate = ({
         <p className="mt-2 text-xs text-[color:var(--danger-text)]">
           {t('child.approvalGate.emailUnavailable')}
         </p>
-      ) : null}
-      {approval.isError ? (
-        <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.approvalGate.approvalUnavailable')}</p>
       ) : null}
       {active ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">

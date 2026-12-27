@@ -23,7 +23,7 @@
     "title": "2. Paprašykite laiško ir patvirtinkite jį",
     "steps": [
       "Viršuje agento puslapio spustelėkite <strong>Atidaryti pokalbį</strong>. Išsiųskite šį tekstą, o vietoj [jūsų adresas] įrašykite savo adresą: „Išsiųsk laišką adresu [jūsų adresas] su tema Jūsų maitinimo užsakymas. Parašyk, kad penktadienį 12:00 pristatysime 20 pietų, ir pasirašyk kavinės vardu.“",
-      "Palaukite kortelės su antrašte <strong>Laiškas siuntimui</strong>. Perskaitykite, kam laiškas skirtas, temą ir tekstą. Dar nieko neišsiųsta.",
+      "Palaukite kortelės su antrašte <strong>Laiškas siuntimui</strong>. Perskaitykite, kam laiškas skirtas, temą ir tekstą. Dar nieko neišsiųsta. Jei nepavyksta įkelti patvirtinimo užklausos, bandykite dar kartą kortelėje. Laiškas nebus išsiųstas.",
       "Spauskite <strong>Siųsti el. laišką</strong>. Kortelė pasikeičia į <strong>Veiksmas patvirtintas</strong>, Menu writer tęsia darbą, o el. laiškas nusiunčiamas jūsų adresu."
     ],
     "after": [

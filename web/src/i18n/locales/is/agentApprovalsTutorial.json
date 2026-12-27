@@ -23,7 +23,7 @@
     "title": "2. Biddu um tölvupóst og samþykktu hann",
     "steps": [
       "Efst á síðu umboðsmannsins, ýttu á <strong>Opna samtal</strong>. Sendu þetta og settu þitt eigið netfang þar sem stendur [netfangið þitt]: „Sendu tölvupóst á [netfangið þitt] með efnislínunni Veislupöntunin þín. Segðu að við afhendum 20 hádegisverði á föstudag kl. 12:00 og undirritaðu frá kaffihúsinu.“",
-      "Bíddu eftir spjaldinu með fyrirsögninni <strong>Tölvupóstur til sendingar</strong>. Lestu hver fær hann, efnislínuna og skilaboðin. Ekkert hefur verið sent ennþá.",
+      "Bíddu eftir spjaldinu með fyrirsögninni <strong>Tölvupóstur til sendingar</strong>. Lestu hver fær hann, efnislínuna og skilaboðin. Ekkert hefur verið sent ennþá. Ef beiðnin um samþykki hleðst ekki skaltu reyna aftur á spjaldinu. Það sendir ekki tölvupóstinn.",
       "Ýttu á <strong>Senda tölvupóst</strong>. Spjaldið breytist í <strong>Aðgerð samþykkt</strong>, Matseðlahöfundur heldur áfram og tölvupósturinn fer á netfangið þitt."
     ],
     "after": [

@@ -23,7 +23,7 @@
     "title": "2. Zahtevajte e-pošto in jo odobrite",
     "steps": [
       "Na vrhu strani agenta pritisnite <strong>Odpri pogovor</strong>. Pošljite to, pri čemer na mesto, kjer piše [your address], vpišite svoj naslov: „Pošlji e-pošto na [your address] z zadevo Vaše naročilo za catering. Povej, da bomo v petek ob 12:00 dostavili 20 kosil, in podpiši kot kavarna.“",
-      "Počakajte na kartico z naslovom <strong>E-pošta za pošiljanje</strong>. Preberite, komu gre, zadevo in sporočilo. Še nič ni poslano.",
+      "Počakajte na kartico z naslovom <strong>E-pošta za pošiljanje</strong>. Preberite, komu gre, zadevo in sporočilo. Še nič ni poslano. Če se zahteva za odobritev ne naloži, poskusite znova na kartici. S tem e-pošte ne boste poslali.",
       "Pritisnite <strong>Pošlji e-pošto</strong>. Kartica se spremeni v <strong>Dejanje odobreno</strong>, Menu writer nadaljuje in e-pošta gre na vaš naslov."
     ],
     "after": [

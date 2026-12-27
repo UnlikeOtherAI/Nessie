@@ -23,7 +23,7 @@
     "title": "2. Bed om en mail og godkend den",
     "steps": [
       "Øverst på agentens side trykker du på <strong>Åbn samtale</strong>. Send dette og skriv din egen adresse, hvor der står [your address]: “Mail [your address] med emnet Din catering-bestilling. Skriv, at vi leverer 20 frokoster fredag kl. 12:00, og underskriv fra caféen.”",
-      "Vent på kortet med overskriften <strong>Mail, der skal sendes</strong>. Læs, hvem den går til, emnet og beskeden. Intet er sendt endnu.",
+      "Vent på kortet med overskriften <strong>Mail, der skal sendes</strong>. Læs, hvem den går til, emnet og beskeden. Intet er sendt endnu. Hvis anmodningen om godkendelse ikke indlæses, kan du prøve igen på kortet. Det sender ikke mailen.",
       "Tryk på <strong>Send mail</strong>. Kortet skifter til <strong>Handling godkendt</strong>, Menuskriver fortsætter, og mailen sendes til din adresse."
     ],
     "after": [

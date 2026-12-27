@@ -155,6 +155,24 @@ try {
       // The card names only an approval. The live read supplies the agent, and opening
       // its list must not approve the template or lead through Advanced → Activity.
       const proposal = `${ADMIN_URL}/e2e/agent-setup/index.html?navigation=1&page=1&at=/template-approval`
+      for (const at of ['/template-approval', '/mail-approval']) {
+        await page.goto(`${ADMIN_URL}/e2e/agent-setup/index.html?navigation=1&page=1&state=approval-retry&at=${at}`)
+        const card = page.getByTestId('approval-gate')
+        await card.getByText('Approval details are no longer available.', { exact: true }).waitFor()
+        assert.deepEqual(await card.getByRole('button').allTextContents(), ['Retry'])
+        assert.equal(await page.getByText('Private mail preamble').count(), 0)
+        await card.getByRole('button', { name: 'Retry' }).click()
+        if (at === '/template-approval') {
+          await card.getByTestId('approval-gate-open-subject').waitFor()
+          assert.ok(await card.getByTestId('approval-gate-approve').isEnabled())
+          assert.ok(await card.getByTestId('approval-gate-cancel').isEnabled())
+        } else {
+          await card.getByText('Expired', { exact: true }).first().waitFor()
+          assert.equal(await card.getByRole('button').count(), 0)
+          assert.equal(await page.getByText('Private mail preamble').count(), 0)
+        }
+        assert.deepEqual((await fixtureState(page)).writes.filter(write => write.path.includes('/approvals/')), [])
+      }
       await page.goto(`${proposal}&state=missing-agent`)
       await page.getByTestId('approval-gate-approve').waitFor()
       assert.equal(await page.getByTestId('approval-gate-open-subject').count(), 0)

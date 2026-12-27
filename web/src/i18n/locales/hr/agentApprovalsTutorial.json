@@ -23,7 +23,7 @@
     "title": "2. Zatražite e-poruku i odobrite je",
     "steps": [
       "Na vrhu stranice agenta pritisnite <strong>Otvori razgovor</strong>. Pošaljite ovo, a na mjesto gdje piše [your address] upišite svoju adresu: „Pošalji e-poruku na [your address] s naslovom Vaša narudžba za catering. Napiši da ćemo dostaviti 20 ručkova u petak u 12:00 i potpiši se u ime kavane.“",
-      "Pričekajte karticu naslovljenu <strong>E-poruka za slanje</strong>. Pročitajte kome ide, naslov i poruku. Ništa još nije poslano.",
+      "Pričekajte karticu naslovljenu <strong>E-poruka za slanje</strong>. Pročitajte kome ide, naslov i poruku. Ništa još nije poslano. Ako se zahtjev za odobrenje ne učita, pokušajte ponovno na kartici. Time se e-poruka ne šalje.",
       "Pritisnite <strong>Pošalji e-poštu</strong>. Kartica se mijenja u <strong>Radnja odobrena</strong>, Menu writer nastavlja rad i e-poruka odlazi na vašu adresu."
     ],
     "after": [

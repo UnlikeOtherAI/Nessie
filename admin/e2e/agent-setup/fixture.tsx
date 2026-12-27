@@ -33,7 +33,7 @@ import { ConnectionsPage } from '../../src/pages/settings/ConnectionsPage'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { withModelAccountAnswers } from '../support/model-account-client'
 import { withMemoryAnswers } from './memory-client'
-import { TEMPLATE_GATE, withAgentPageAnswers } from './page-client'
+import { MAIL_GATE, TEMPLATE_GATE, withAgentPageAnswers } from './page-client'
 import { KnowledgeProvider } from '../../src/components/features/knowledge/KnowledgeProvider'
 import { KnowledgeBasePage } from '../../src/pages/KnowledgeBasePage'
 import '../../src/styles.css'
@@ -117,6 +117,8 @@ const entry = (() => {
 
 const routeDefinitions = [
   { element: framed(<ApprovalGate metadata={{ approvalGate: TEMPLATE_GATE }} />), path: '/template-approval' },
+  { element: framed(<ApprovalGate metadata={{ approvalGate: MAIL_GATE }} messageContent="Private mail preamble" />),
+    path: '/mail-approval' },
   { element: framed(<RetiredReferencesFixture />), path: '/retired-references' },
   { element: framed(<div className="h-screen"><KnowledgeProvider><KnowledgeBasePage /></KnowledgeProvider></div>),
     path: '/knowledge-base/agents/:agentId' },

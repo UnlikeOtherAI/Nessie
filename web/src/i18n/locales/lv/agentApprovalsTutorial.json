@@ -23,7 +23,7 @@
     "title": "2. Pieprasiet e-pastu un apstipriniet to",
     "steps": [
       "Aģenta lapas augšdaļā nospiediet <strong>Atvērt sarunu</strong>. Nosūtiet šo, savu adresi ierakstot vietā, kur rakstīts [your address]: „Nosūti e-pastu uz [your address] ar tematu „Jūsu cateringa pasūtījums“. Pasaki, ka piegādāsim 20 pusdienas piektdien plkst. 12:00 un parakstīsi to kafejnīcas vārdā.“",
-      "Pagaidiet kartīti ar virsrakstu <strong>E-pasts sūtīšanai</strong>. Izlasiet, kam tas ir adresēts, tematu un ziņojumu. Vēl nekas nav nosūtīts.",
+      "Pagaidiet kartīti ar virsrakstu <strong>E-pasts sūtīšanai</strong>. Izlasiet, kam tas ir adresēts, tematu un ziņojumu. Vēl nekas nav nosūtīts. Ja apstiprinājuma pieprasījums netiek ielādēts, mēģiniet vēlreiz kartītē. E-pasta ziņojums netiks nosūtīts.",
       "Nospiediet <strong>Sūtīt e-pastu</strong>. Kartīte mainās uz <strong>Darbība apstiprināta</strong>, Menu writer turpina darbu, un e-pasts tiek nosūtīts uz jūsu adresi."
     ],
     "after": [
