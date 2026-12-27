@@ -114,6 +114,7 @@
     "steps": [
       "Hapni skedën <strong>Rreth</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
       "Hapni fushën e modelit. Nën <strong>Kompjuterët tuaj</strong>, zgjidhni modelin; një model nga një server që keni shtuar emërtohet sipas serverit, si “Studio GPU · qwen3:8b”. Shkrimi në fushë kërkon sipas njërit prej emrave.",
+      "Nëse Nessie kërkon madhësinë e dritares së kontekstit, shkruani numrin e tokenëve të caktuar për këtë model në këtë kompjuter dhe zgjidhni <strong>Ruaj kontekstin</strong>.",
       "Zgjedhja ruhet vetë."
     ],
     "after": [

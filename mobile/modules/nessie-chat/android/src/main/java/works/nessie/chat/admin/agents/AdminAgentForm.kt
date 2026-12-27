@@ -172,6 +172,19 @@ internal class AdminAgentForm(
             else -> null
         }
 
+    /** Apply the accepted window to both catalogues without bringing back a model the person left. */
+    fun entered(key: AdminAgentModelKey, tokens: Int) {
+        fun updated(option: AdminAgentOption) = if (option.key == key && option.needsContext) {
+            option.copy(context = tokens, contextSource = "entered")
+        } else option
+        catalogue = catalogue.map(::updated)
+        owned = owned.map(::updated)
+        val current = selected ?: return
+        if (current.key != key || !current.needsContext || current.disabled) return
+        needsReselect = agent != null
+        save.choose(current)
+    }
+
     suspend fun loadModels() {
         coroutineScope {
             launch { loadCatalogue() }
@@ -274,6 +287,8 @@ internal class AdminAgentForm(
             return when {
                 personalPlan && draft.effort == AdminAgentEffort.Off.wire ->
                     session.adminText("agentPage.config.personalEffortRequired")
+                selected?.requiresContextEntry == true ->
+                    session.adminText("settingsConnections.localInference.context.required")
                 nameless && modelless ->
                     session.adminText("agents.designer.saveBlocked.create.nameAndModel")
                 nameless -> session.adminText("agents.designer.saveBlocked.create.name")

@@ -114,6 +114,7 @@
     "steps": [
       "Atveriet aģenta cilni <strong>Par</strong> un dodieties uz <strong>Modelis</strong>.",
       "Atveriet modeļa lauku. Sadaļā <strong>Jūsu datori</strong> izvēlieties modeli; modelis no pievienota servera nosaukts pēc servera, piemēram, “Studio GPU · qwen3:8b”. Rakstot laukā, meklē pēc jebkura no abiem nosaukumiem.",
+      "Ja Nessie prasa konteksta loga lielumu, ievadiet šim modelim šajā datorā iestatīto tokenu skaitu un atlasiet <strong>Saglabāt kontekstu</strong>.",
       "Izvēle saglabājas pati."
     ],
     "after": [

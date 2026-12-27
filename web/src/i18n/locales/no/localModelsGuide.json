@@ -114,6 +114,7 @@
     "steps": [
       "Åpne agentens fane <strong>Om</strong> og gå til <strong>Modell</strong>.",
       "Åpne modellfeltet. Under <strong>Dine maskiner</strong> velger du modellen; en modell fra en server du har lagt til, er oppkalt etter serveren, for eksempel «Studio GPU · qwen3:8b». Å skrive i feltet søker etter begge navnene.",
+      "Hvis Nessie ber om størrelsen på kontekstvinduet, skriver du inn antallet tokener som er angitt for denne modellen på denne datamaskinen, og velger <strong>Lagre kontekst</strong>.",
       "Valget lagres av seg selv."
     ],
     "after": [

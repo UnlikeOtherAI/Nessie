@@ -114,6 +114,7 @@
     "steps": [
       "Otevřete kartu <strong>O agentovi</strong> agenta a přejděte na <strong>Model</strong>.",
       "Otevřete pole modelu. Pod <strong>Vaše počítače</strong> zvolte model; model z přidaného serveru nese název serveru, například „Studio GPU · qwen3:8b“. Psaní do pole hledá podle kteréhokoli z těchto názvů.",
+      "Pokud vás Nessie požádá o velikost kontextového okna, zadejte počet tokenů nastavený pro tento model na tomto počítači a vyberte <strong>Uložit kontext</strong>.",
       "Volba se uloží sama."
     ],
     "after": [

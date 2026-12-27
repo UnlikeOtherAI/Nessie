@@ -114,6 +114,7 @@
     "steps": [
       "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
       "Otvorite polje modela. Pod <strong>Vaša računala</strong> odaberite model; model s poslužitelja koji ste dodali nosi ime poslužitelja, primjerice „Studio GPU · qwen3:8b”. Upisivanje u polje pretražuje po jednom od tih imena.",
+      "Ako Nessie zatraži veličinu kontekstnog prozora, unesite broj tokena postavljen za taj model na tom računalu i odaberite <strong>Spremi kontekst</strong>.",
       "Izbor se sprema sam."
     ],
     "after": [

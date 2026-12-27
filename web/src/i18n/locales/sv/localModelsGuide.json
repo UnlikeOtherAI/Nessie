@@ -114,6 +114,7 @@
     "steps": [
       "Öppna agentens flik <strong>Om</strong> och gå till <strong>Modell</strong>.",
       "Öppna modellfältet. Under <strong>Dina datorer</strong> väljer du modellen; en modell från en server du lagt till får namnet efter servern, till exempel ”Studio GPU · qwen3:8b”. Om du skriver i fältet söks efter något av namnen.",
+      "Om Nessie frågar efter kontextfönstrets storlek anger du det antal token som ställts in för modellen på den här datorn och väljer <strong>Spara kontext</strong>.",
       "Valet sparas av sig självt."
     ],
     "after": [

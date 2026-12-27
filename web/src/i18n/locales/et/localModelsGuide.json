@@ -114,6 +114,7 @@
     "steps": [
       "Ava agendi vahekaart <strong>Teave</strong> ja mine jaotisse <strong>Mudel</strong>.",
       "Ava mudeli väli. Jaotises <strong>Sinu arvutid</strong> vali mudel; mudel serverist, mille lisasid, on nimetatud serveri järgi, näiteks „Studio GPU · qwen3:8b“. Välja sisestamine otsib mõlema nime järgi.",
+      "Kui Nessie küsib kontekstiakna suurust, sisesta selle mudeli jaoks selles arvutis määratud tokenite arv ja vali <strong>Salvesta kontekst</strong>.",
       "Valik salvestub iseenesest."
     ],
     "after": [

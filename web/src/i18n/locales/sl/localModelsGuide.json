@@ -114,6 +114,7 @@
     "steps": [
       "Odprite zavihek <strong>O agentu</strong> in pojdite na <strong>Model</strong>.",
       "Odprite polje za model. Pod <strong>Vaši računalniki</strong> izberite model; model s strežnika, ki ste ga dodali, se imenuje po strežniku, na primer „Studio GPU · qwen3:8b“. Tipkanje v polje išče po obeh imenih.",
+      "Če Nessie zahteva velikost kontekstnega okna, vnesite število žetonov, nastavljeno za ta model v tem računalniku, in izberite <strong>Shrani kontekst</strong>.",
       "Izbira se shrani sama."
     ],
     "after": [

@@ -114,6 +114,7 @@
     "steps": [
       "Öffnen Sie den Tab <strong>Info</strong> des Agenten und gehen Sie zu <strong>Modell</strong>.",
       "Öffnen Sie das Modellfeld. Wählen Sie unter <strong>Ihre Computer</strong> das Modell; ein Modell von einem Server, den Sie hinzugefügt haben, trägt den Namen des Servers, etwa „Studio GPU · qwen3:8b“. Tippen Sie im Feld, sucht es nach beiden Namen.",
+      "Wenn Nessie nach der Größe des Kontextfensters fragt, geben Sie die für dieses Modell auf diesem Computer eingestellte Anzahl an Tokens ein und wählen Sie <strong>Kontext speichern</strong>.",
       "Die Auswahl wird von selbst gespeichert."
     ],
     "after": [

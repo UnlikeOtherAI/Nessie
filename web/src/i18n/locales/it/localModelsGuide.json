@@ -114,6 +114,7 @@
     "steps": [
       "Apri la scheda <strong>Informazioni</strong> dell’agente e vai su <strong>Modello</strong>.",
       "Apri il campo del modello. Sotto <strong>I tuoi computer</strong>, scegli il modello; un modello di un server che hai aggiunto prende il nome del server, come «Studio GPU · qwen3:8b». Digitare nel campo cerca per uno dei due nomi.",
+      "Se Nessie chiede la dimensione della finestra di contesto, inserisci il numero di token impostato per questo modello su questo computer e seleziona <strong>Salva contesto</strong>.",
       "La scelta viene salvata da sola."
     ],
     "after": [

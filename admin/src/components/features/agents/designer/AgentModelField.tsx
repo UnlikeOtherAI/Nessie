@@ -13,7 +13,9 @@ import { OwnPlanDialog } from './OwnPlanDialog'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
 import { LocalModelContextField } from '../../local-inference/LocalModelContextField'
 import { Notice } from '../../../primitives/Notice'
-import { modelOptionDescription, modelOptionUsesExecutor, type ChosenModelOption } from './model-options'
+import {
+  canEnterLocalContext, modelOptionDescription, modelOptionUsesExecutor, type ChosenModelOption,
+} from './model-options'
 import { fieldErrorAria, renderFieldError } from '../../../shared/FormFieldError'
 
 type AgentModelFieldProps = {
@@ -71,7 +73,7 @@ const SelectionDetail = ({ residency, selected }: { residency: ModelResidency | 
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
+  agentId, disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
   provider, residency = null, selected, streaming, teamAgent,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
@@ -82,7 +84,7 @@ export const AgentModelField = ({
   const visibleError = personalPlan ? undefined : error
   const errorAria = fieldErrorAria(id, visibleError)
   // Every way of choosing passes here, so a team agent never gets a person's own plan without their yes.
-  const choose = (option: AgentModelOption) => {
+  const choose = (option: ChosenModelOption) => {
     if (teamAgent && option.ownCodex) setLending(option)
     else onSelect(option)
   }
@@ -108,8 +110,13 @@ export const AgentModelField = ({
       {selected ? <SelectionDetail residency={residency} selected={selected} /> : null}
       {selected && modelOptionUsesExecutor(selected)
         ? <LocalModelNotice option={selected} teamAgent={teamAgent} /> : null}
-      {selected && modelOptionUsesExecutor(selected) && !disabled
-        ? <LocalModelContextField onEntered={choose} option={selected} /> : null}
+      {selected && canEnterLocalContext(selected) && !disabled && !selected.selectionDisabled ? (
+        <LocalModelContextField
+          key={JSON.stringify([agentId, selected.localInferenceHostId, selected.model, selected.localManifestDigest])}
+          onEntered={option => choose({ ...option, contextEntered: true })}
+          option={selected}
+        />
+      ) : null}
       {selected && needsReselect ? (
         <Notice data-testid="local-model-reselect" tone="warning">
           <span className="grid justify-items-start gap-2">

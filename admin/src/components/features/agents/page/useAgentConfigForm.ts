@@ -11,7 +11,7 @@ import type { z } from 'zod'
 import type { AgentModelFundingSchema, PendingCoreFile } from '@nessie/schemas'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import {
-  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor, type ChosenModelOption,
+  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor, requiresLocalContext, type ChosenModelOption,
 } from '../designer/model-options'
 import { fundingModelIdentity, modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
@@ -203,7 +203,9 @@ export const useAgentConfigForm = ({
   const localNeedsReselect = storedNeedsReselect || awaitsLending
   // What Create still needs, said on its button.
   const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'
-    ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' }) : createBlockedReason({
+    ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' })
+    : requiresLocalContext(selectedModel) ? i18n.t('localInference.context.required', { ns: 'settingsConnections' })
+    : createBlockedReason({
       hasModel: Boolean(selectedModel) && !awaitsLending,
       hasName: Boolean(state.name.trim()),
     }, (key) => i18n.t(key, { ns: 'agents' }))

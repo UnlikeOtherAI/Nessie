@@ -114,6 +114,7 @@
     "steps": [
       "Ouvrez l’onglet <strong>À propos</strong> de l’agent et rendez-vous dans <strong>Modèle</strong>.",
       "Ouvrez le champ du modèle. Sous <strong>Vos ordinateurs</strong>, choisissez le modèle ; un modèle provenant d’un serveur que vous avez ajouté porte le nom du serveur, par exemple « Studio GPU · qwen3:8b ». Taper dans le champ recherche par l’un ou l’autre nom.",
+      "Si Nessie vous demande la taille de la fenêtre de contexte, saisissez le nombre de jetons configuré pour ce modèle sur cet ordinateur et sélectionnez <strong>Enregistrer le contexte</strong>.",
       "Le choix s’enregistre tout seul."
     ],
     "after": [

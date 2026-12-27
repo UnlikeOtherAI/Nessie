@@ -114,6 +114,7 @@
     "steps": [
       "Iftaħ it-tab <strong>Dwar</strong> tal-aġent u mur għal <strong>Mudell</strong>.",
       "Iftaħ il-kamp tal-mudell. Taħt <strong>Il-kompjuters tiegħek</strong>, agħżel il-mudell; mudell minn server li żidt jismu wara s-server, bħal “Studio GPU · qwen3:8b”. Li tikteb fil-kamp ifittex b’wieħed mill-isemijiet.",
+      "Jekk Nessie titolbok id-daqs tat-tieqa tal-kuntest, daħħal l-għadd ta’ tokens issettjat għal dan il-mudell fuq dan il-kompjuter u agħżel <strong>Issejvja l-kuntest</strong>.",
       "L-għażla tiffranka waħedha."
     ],
     "after": [

@@ -50,13 +50,6 @@ extension AdminAgentForm {
     }
   }
 
-  /// Somebody entered how much a local model can hold, so the lists say it and the model can be used.
-  func entered(_ option: AdminAgentOption) async {
-    await loadModels()
-    needsReselect = agent != nil
-    choose(option)
-  }
-
   func flush() {
     rest?.cancel()
     rest = nil
@@ -93,6 +86,11 @@ extension AdminAgentForm {
     var ready = touched
     var next = personalDraft
     if next.name.agentTrimmed.isEmpty { ready.remove(.name) }
+    // Save context will choose this model again. A premature refusal hides its field.
+    if ready.contains(.model), option(for: next.model)?.requiresContextEntry == true {
+      ready.remove(.model)
+      touched.remove(.model)
+    }
     if next.model.provider == "executor/chatgpt", next.effort == AdminAgentEffort.none.rawValue {
       ready.subtract([.model, .effort])
     }

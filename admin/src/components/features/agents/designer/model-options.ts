@@ -7,7 +7,18 @@ import { tierOfOption } from '../../model-tiers/tier-options'
  * A model as the picker hands it on. `ownPlanForTeam` is there only once the owner of that Codex plan
  * has said yes to a whole team using it; that the catalogue offers the model is never that yes.
  */
-export type ChosenModelOption = AgentModelOption & { ownPlanForTeam?: true }
+export type ChosenModelOption = AgentModelOption & {
+  ownPlanForTeam?: true
+  /** The computer accepted a new window. Refresh the binding even if the model stayed the same. */
+  contextEntered?: true
+}
+
+export const canEnterLocalContext = (option: AgentModelOption): boolean =>
+  option.source === 'local' && option.localContextSource !== 'reported' && !option.localCliEngine
+
+export const requiresLocalContext = (option: AgentModelOption | undefined): boolean =>
+  Boolean(option && canEnterLocalContext(option) && option.contextWindowTokens === undefined
+    && option.localInferenceHostId && option.localManifestDigest)
 
 export const modelOptionKey = (
   option: Pick<AgentModelOption, 'localInferenceHostId' | 'modelSubscriptionId' | 'model' | 'provider'>,

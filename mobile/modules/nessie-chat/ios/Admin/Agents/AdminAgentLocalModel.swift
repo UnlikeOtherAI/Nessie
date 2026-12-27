@@ -22,7 +22,7 @@ struct AdminAgentLocalModel: View {
           if let warning = warning(host) { AdminAgentNote(warning, tone: .warning) }
         }
       }
-      if option.needsContext, !form.modelOnly || form.agent != nil {
+      if option.needsContext, !option.disabled, !form.modelOnly || form.agent != nil {
         AdminAgentContextWindow(session: session, form: form, option: option)
           .id(option.key)
       }
@@ -129,7 +129,10 @@ private struct AdminAgentContextWindow: View {
         adminText("settingsConnections.localInference.context.label"),
         error: invalid ? adminText("settingsConnections.localInference.context.invalid") : nil
       ) {
-        NessieTextField("32768", text: $value, hasError: invalid).keyboardType(.numberPad)
+        NessieTextField("32768", text: $value, hasError: invalid)
+          .keyboardType(.numberPad)
+          .disabled(actions.busy != nil)
+          .onChange(of: value) { actions.clear() }
       }
       AdminAgentProblem(actions: actions)
       AdminAgentButton(
@@ -145,7 +148,7 @@ private struct AdminAgentContextWindow: View {
     ) {
       let path = "/api/v1/inference/local/hosts/" + AdminAgentPath.part(option.key.host) + "/model-context"
       try await session.put(path, ["contextTokens": tokens, "modelName": option.key.model])
-      await form.entered(option)
+      form.entered(option.key, tokens: tokens)
       editing = false
     }
   }
