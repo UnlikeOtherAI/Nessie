@@ -178,7 +178,7 @@
       "Ýttu á <strong>Gera hlé</strong> til að halda því, <strong>Resume</strong> til að halda áfram, eða <strong>Stop</strong> til að ljúka því. Spjaldið býður aðeins upp á það sem á við.",
       "Til að breyta markmiðinu, biddu um það í sama samtali."
     ],
-    "ticket": "Fyrir vinnu á verkmiða, opnaðu verkmiðann og ýttu á <strong>Keyra sem markmið</strong> á vinnu umboðsmannsins. Þú þarft heimild til að breyta töflu verkmiðans. Ef markmiðið hleðst ekki inn skaltu reyna að hlaða því inn aftur. Það ræsir markmiðið ekki á ný.",
+    "ticket": "Fyrir vinnu á verkmiða, opnaðu verkmiðann og ýttu á <strong>Keyra sem markmið</strong> á vinnu umboðsmannsins. Þú þarft heimild til að breyta töflu verkmiðans. Staða markmiðsins birtist undir nafni umboðsmannsins. Ef markmiðið hleðst ekki inn skaltu reyna að hlaða því inn aftur. Það ræsir markmiðið ekki á ný.",
     "states": [
       "<strong>Virk</strong>: umboðsmaðurinn vinnur að því.",
       "<strong>Bíður</strong>: hann bíður eftir einhverju, svo sem svari eða samþykki.",

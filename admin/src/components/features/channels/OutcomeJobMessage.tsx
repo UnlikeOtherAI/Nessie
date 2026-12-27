@@ -62,7 +62,10 @@ export const OutcomeJobDetails = ({
             <h3 className="font-semibold">{job.title}</h3>
             <p className="text-[color:var(--tx2)]">{job.goal?.objective ?? job.outcome}</p>
           </div>
-          <span className="text-xs font-medium text-[color:var(--tx2)]">{t(`outcome.status.${job.status}`)}</span>
+          {/* Pausing or blocking a goal leaves its job in "working". GoalControls shows the current state. */}
+          {job.goal && job.status === 'working' ? null : (
+            <span className="text-xs font-medium text-[color:var(--tx2)]">{t(`outcome.status.${job.status}`)}</span>
+          )}
         </div>
         {job.goal ? <GoalControls projectedReceipt={projectedReceipt} goal={job.goal} /> : null}
         {job.setup ? <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3">

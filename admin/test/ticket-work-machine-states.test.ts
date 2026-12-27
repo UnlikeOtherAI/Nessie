@@ -46,6 +46,12 @@ const record = (over: Partial<TicketWorkChipRecord>): TicketWorkChipRecord => ({
 
 const REMEDY = 'Move the ticket out of and back into a start-work column to continue.'
 
+test('goal controls own the live state while the ticket still reports active', () => {
+  assert.match(ticketWorkHeadline(record({ goalEnabled: true })), /^CTO · started /)
+  assert.match(ticketWorkHeadline(record({ goalEnabled: false })), /^CTO · working · started /)
+  assert.match(ticketWorkHeadline(record({ goalEnabled: true, status: 'queued' })), /^CTO · queued · started /)
+})
+
 test('queued work says its place in the queue and why it waits', () => {
   const queued = record({ queuePosition: 2, stateReason: 'queued_no_free_machine', status: 'queued' })
   assert.equal(ticketWorkStateLine(queued), `Queued: position 2 — ${catalogText('triggers', 'ticket.workUi.reason.queued_no_free_machine')}.`)

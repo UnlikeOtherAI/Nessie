@@ -178,7 +178,7 @@
       "Vajuta <strong>Peata</strong>, et see kinni hoida, <strong>Jätka</strong>, et jätkata, või <strong>Lõpeta</strong>, et see lõpetada. Kaart pakub ainult neid valikuid, mis kehtivad.",
       "Eesmärgi muutmiseks küsi samas vestluses."
     ],
-    "ticket": "Piletitöö puhul ava pilet ja vajuta agendi töö juures <strong>Käivita eesmärgina</strong>. Vajad luba selle pileti tahvli muutmiseks. Kui eesmärki ei laadita, proovi seda uuesti laadida. See ei käivita eesmärki uuesti.",
+    "ticket": "Piletitöö puhul ava pilet ja vajuta agendi töö juures <strong>Käivita eesmärgina</strong>. Vajad luba selle pileti tahvli muutmiseks. Eesmärgi olek on agendi nime all. Kui eesmärki ei laadita, proovi seda uuesti laadida. See ei käivita eesmärki uuesti.",
     "states": [
       "<strong>Aktiivne</strong>: agent töötab selle nimel.",
       "<strong>Ootel</strong>: ta ootab midagi, näiteks vastust või kinnitust.",

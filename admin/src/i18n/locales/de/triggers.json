@@ -608,6 +608,7 @@
         "research_effect_uncertain": "das Ergebnis einer CRM-Aktion ist ungewiss; das Unternehmen bleibt angehalten"
       },
       "headline": "{{agent}} · {{status}} · gestartet {{time}}",
+      "goalHeadline": "{{agent}} · gestartet {{time}}",
       "limitRemedy": "Verschiebe das Ticket aus einer Startarbeitsspalte und wieder hinein, um fortzufahren.",
       "queuePositionReason": "Warteschlange: Position {{position}} — {{reason}}.",
       "queuePosition": "Warteschlange: Position {{position}}.",

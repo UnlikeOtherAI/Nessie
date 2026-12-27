@@ -178,7 +178,7 @@
       "Premi <strong>Metti in pausa</strong> per fermarlo, <strong>Riprendi</strong> per proseguire o <strong>Interrompi</strong> per terminarlo. La scheda offre solo ciò che si applica.",
       "Per cambiare l’obiettivo, chiedi nella stessa conversazione."
     ],
-    "ticket": "Per il lavoro su un ticket, apri il ticket e premi <strong>Esegui come obiettivo</strong> sul lavoro dell’agente. Ti serve il permesso di modificare la bacheca del ticket. Se l’obiettivo non si carica, prova a caricarlo di nuovo. Così non lo avvii una seconda volta.",
+    "ticket": "Per il lavoro su un ticket, apri il ticket e premi <strong>Esegui come obiettivo</strong> sul lavoro dell’agente. Ti serve il permesso di modificare la bacheca del ticket. Lo stato dell’obiettivo appare sotto il nome dell’agente. Se l’obiettivo non si carica, prova a caricarlo di nuovo. Così non lo avvii una seconda volta.",
     "states": [
       "<strong>Attiva</strong>: l’agente ci sta lavorando.",
       "<strong>In attesa</strong>: attende qualcosa, come una risposta o un’approvazione.",

@@ -608,6 +608,7 @@
         "research_effect_uncertain": "výsledek akce CRM je nejistý; firma zůstává pozastavená"
       },
       "headline": "{{agent}} · {{status}} · zahájeno {{time}}",
+      "goalHeadline": "{{agent}} · zahájeno {{time}}",
       "limitRemedy": "Chcete-li pokračovat, přesuňte ticket mimo sloupec pro zahájení práce a zpět.",
       "queuePositionReason": "Ve frontě: pozice {{position}} — {{reason}}.",
       "queuePosition": "Ve frontě: pozice {{position}}.",

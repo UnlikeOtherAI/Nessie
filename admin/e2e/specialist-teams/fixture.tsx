@@ -83,6 +83,16 @@ const outcomeJob: OutcomeJobRecord = {
   teamHref: `/admin/agents/${id(1)}?tab=sub-agents&job=${id(90)}`,
   canFinish: false, canSaveTeam: false, canStop: true, createdAt: at, updatedAt: at,
 }
+// Pause suspends the goal without changing the owning job's status.
+if (new URLSearchParams(location.search).get('goal') === 'paused') {
+  outcomeJob.status = 'working'
+  outcomeJob.accessBlocks = []
+  outcomeJob.goal = {
+    owner: { kind: 'outcome_job', id: outcomeJob.id }, revision: 1, state: 'paused',
+    objective: outcomeJob.outcome, criteria: [{ id: 'brief', requirement: 'Cite the evidence', required: true }],
+    blocker: null, canPause: false, canResume: true, canStop: true,
+  }
+}
 const project = (value: AgentSpecialistGraph) => !revoked ? value : {
   ...value, nodes: value.nodes.filter((entry) => entry.agentId !== id(2)),
   edges: value.edges.filter((entry) => entry.specialistAgentId !== id(2) && entry.coordinatorAgentId !== id(2)),

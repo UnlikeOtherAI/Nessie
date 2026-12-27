@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See when a goal is paused",
+  "changes": [
+    "On the web, conversations, tickets and the Sub-agents job picker no longer show Working alongside a paused or blocked goal."
+  ]
+}

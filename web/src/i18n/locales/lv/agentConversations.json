@@ -178,7 +178,7 @@
       "Nospiediet <strong>Pauze</strong>, lai to apturētu, <strong>Resume</strong>, lai turpinātu, vai <strong>Stop</strong>, lai to beigtu. Kartīte piedāvā tikai to, kas attiecas.",
       "Lai mainītu mērķi, jautājiet tajā pašā sarunā."
     ],
-    "ticket": "Uzdevuma darbam atveriet uzdevumu un nospiediet <strong>Palaist kā mērķi</strong> aģenta darbam. Jums jābūt atļaujai rediģēt uzdevuma dēli. Ja mērķi neizdodas ielādēt, mēģiniet to ielādēt vēlreiz. Tas nesāks mērķa izpildi no jauna.",
+    "ticket": "Uzdevuma darbam atveriet uzdevumu un nospiediet <strong>Palaist kā mērķi</strong> aģenta darbam. Jums jābūt atļaujai rediģēt uzdevuma dēli. Mērķa statuss ir redzams zem aģenta vārda. Ja mērķi neizdodas ielādēt, mēģiniet to ielādēt vēlreiz. Tas nesāks mērķa izpildi no jauna.",
     "states": [
       "<strong>Aktīvs</strong>: aģents strādā, lai to sasniegtu.",
       "<strong>Gaida</strong>: tas gaida kaut ko, piemēram, atbildi vai apstiprinājumu.",

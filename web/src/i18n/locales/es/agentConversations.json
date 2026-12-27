@@ -178,7 +178,7 @@
       "Pulsa <strong>Pausar</strong> para retenerlo, <strong>Reanudar</strong> para seguir o <strong>Detener</strong> para terminarlo. La tarjeta solo ofrece lo que corresponde.",
       "Para cambiar el objetivo, pídelo en la misma conversación."
     ],
-    "ticket": "Para trabajar en un ticket, abre el ticket y pulsa <strong>Ejecutar como objetivo</strong> en el trabajo del agente. Necesitas permiso para editar el tablero del ticket. Si el objetivo no se carga, vuelve a intentar cargarlo. Esto no lo inicia de nuevo.",
+    "ticket": "Para trabajar en un ticket, abre el ticket y pulsa <strong>Ejecutar como objetivo</strong> en el trabajo del agente. Necesitas permiso para editar el tablero del ticket. El estado del objetivo aparece debajo del nombre del agente. Si el objetivo no se carga, vuelve a intentar cargarlo. Esto no lo inicia de nuevo.",
     "states": [
       "<strong>Activa</strong>: el agente trabaja hacia él.",
       "<strong>Pendiente</strong>: espera algo, como una respuesta o una aprobación.",

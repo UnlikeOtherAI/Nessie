@@ -178,7 +178,7 @@
       "Shtypni <strong>Pauzë</strong> për ta mbajtur, <strong>Rifillo</strong> për të vazhduar, ose <strong>Ndalo</strong> për ta mbyllur. Karta ofron vetëm ato që zbatohen.",
       "Për të ndryshuar qëllimin, pyetni në të njëjtën bisedë."
     ],
-    "ticket": "Për punë mbi një biletë, hapni biletën dhe shtypni <strong>Ekzekuto si qëllim</strong> te puna e agjentit. Ju duhet leje për të ndryshuar tabelën e biletës. Nëse qëllimi nuk ngarkohet, provoni ta ngarkoni përsëri. Kjo nuk e nis qëllimin nga e para.",
+    "ticket": "Për punë mbi një biletë, hapni biletën dhe shtypni <strong>Ekzekuto si qëllim</strong> te puna e agjentit. Ju duhet leje për të ndryshuar tabelën e biletës. Statusi i qëllimit shfaqet poshtë emrit të agjentit. Nëse qëllimi nuk ngarkohet, provoni ta ngarkoni përsëri. Kjo nuk e nis qëllimin nga e para.",
     "states": [
       "<strong>Aktiv</strong>: agjenti punon drejt tij.",
       "<strong>Në pritje</strong>: pret diçka, si një përgjigje ose një miratim.",

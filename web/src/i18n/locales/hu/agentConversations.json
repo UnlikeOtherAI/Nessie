@@ -178,7 +178,7 @@
       "A <strong>Szüneteltetés</strong> gombbal tartsa vissza, a <strong>Folytatás</strong> gombbal folytassa, vagy a <strong>Leállítás</strong> gombbal fejezze be. A kártya csak az alkalmazandó műveleteket kínálja.",
       "A cél módosításához kérdezzen ugyanabban a beszélgetésben."
     ],
-    "ticket": "Jegyen végzett munkához nyissa meg a jegyet, és nyomja meg az ügynök munkáján a <strong>Futtatás célként</strong> gombot. Ehhez szerkesztési jog kell a jegy tábláján. Ha a cél nem töltődik be, próbálja meg újra betölteni. Ettől a cél nem indul el újra.",
+    "ticket": "Jegyen végzett munkához nyissa meg a jegyet, és nyomja meg az ügynök munkáján a <strong>Futtatás célként</strong> gombot. Ehhez szerkesztési jog kell a jegy tábláján. A cél állapota az ügynök neve alatt látható. Ha a cél nem töltődik be, próbálja meg újra betölteni. Ettől a cél nem indul el újra.",
     "states": [
       "<strong>Aktív</strong>: az ügynök ez felé dolgozik.",
       "<strong>Várakozik</strong>: valamire vár, például válaszra vagy jóváhagyásra.",

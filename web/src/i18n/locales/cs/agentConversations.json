@@ -178,7 +178,7 @@
       "Stiskněte <strong>Pozastavit</strong> pro pozdržení, <strong>Pokračovat</strong> pro další postup, nebo <strong>Zastavit</strong> pro ukončení. Karta nabízí jen to, co se hodí.",
       "Chcete-li cíl změnit, napište to ve stejné konverzaci."
     ],
-    "ticket": "U práce na úkolu otevřete úkol a u práce agenta stiskněte <strong>Spustit jako cíl</strong>. Potřebujete oprávnění upravovat nástěnku úkolu. Pokud se cíl nenačte, zkuste ho načíst znovu. Tím ho znovu nespustíte.",
+    "ticket": "U práce na úkolu otevřete úkol a u práce agenta stiskněte <strong>Spustit jako cíl</strong>. Potřebujete oprávnění upravovat nástěnku úkolu. Stav cíle najdete pod jménem agenta. Pokud se cíl nenačte, zkuste ho načíst znovu. Tím ho znovu nespustíte.",
     "states": [
       "<strong>Aktivní</strong>: agent na něm pracuje.",
       "<strong>Čekající</strong>: čeká na něco, například na odpověď nebo schválení.",

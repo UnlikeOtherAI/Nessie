@@ -155,6 +155,11 @@ activation. The conversation amendment hint appears only on a conversation
 goal. The headless goals fixture covers a refused activation followed by a
 failed read (`?scenario=recovery`) and a board reader (`?viewer=reader`).
 
+Pausing or blocking a goal preserves its owner's working status. Where the
+goal is shown, its state takes precedence over that generic label on the
+conversation card, in the Sub-agents job picker and on the ticket. The
+ticket still shows a queue position or a machine wait when applicable.
+
 Assignment lookup validates both the exact byte hash and the effective specification against the specification inside those admitted bytes. A separately altered criterion/objective cannot become an admitted requirement.
 
 Pause preserves all recorded usage and unknown liability. Resume needs only the owner's own state under the owner lock; recorded usage never blocks it. A goal whose accounting root is gone shows that reason and cannot resume.
