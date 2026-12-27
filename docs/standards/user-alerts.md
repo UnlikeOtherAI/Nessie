@@ -12,6 +12,8 @@ Authoritative standard for durable `UserAlert` rows, bell reads, mentions, invit
 
 Bell doorway: desktop top bar, phone home header, account menu Alerts row ([native-shell.md](../navigation/native-shell.md) §10). API: `GET /api/v1/messaging/alerts`, `POST /api/v1/messaging/alerts/read`, realtime `alert.created` / `alert.read`.
 
+On the web, `/alerts?unread=true` keeps the unread filter with the current page on reload and Back. Changing between all and unread alerts clears the previous list's pagination parameters in the same navigation and keeps the chosen page size.
+
 |Kind|Scope / rules|
 |---|---|
 |`mention`|Direct `@mention` written in message-create tx (self skipped, broadcast none, agent same; mute suppresses push only). Mention-framed push: `<author> mentioned you in <channel>`|

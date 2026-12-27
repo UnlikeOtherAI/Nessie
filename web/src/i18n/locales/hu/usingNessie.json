@@ -29,7 +29,7 @@
       ],
       "items": [
         "Nyiss meg egy riasztást az olvasottként jelöléséhez és a hivatkozott elem megnyitásához.",
-        "A <strong>Riasztások</strong> oldalon válaszd a <strong>Csak olvasatlan</strong> lehetőséget a hátralévők megtekintéséhez. Az olvasatlan riasztások együttes törléséhez válaszd az <strong>Összes megjelölése olvasottként</strong> lehetőséget."
+        "A <strong>Riasztások</strong> oldalon válaszd a <strong>Csak olvasatlan</strong> lehetőséget a hátralévők megtekintéséhez. Az olvasatlan riasztások együttes törléséhez válaszd az <strong>Összes megjelölése olvasottként</strong> lehetőséget. A szűrő módosításakor a lista a legújabb riasztásokkal kezdődik."
       ],
       "after": [
         "Az olvasatlan beszélgetéseket és válaszokat a <strong>Csatornák</strong> tetején, a <inbox>Beérkezett</inbox> részben találja. A kezelésről lásd: <conversations>beszélgetések olvasása és kezelése</conversations>, az értesítésekről: <settings>Saját beállítások</settings>."

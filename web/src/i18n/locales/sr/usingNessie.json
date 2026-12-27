@@ -29,7 +29,7 @@
       ],
       "items": [
         "Otvorite upozorenje da biste ga označili kao pročitano i otišli na stavku na koju se odnosi.",
-        "Na stranici <strong>Upozorenja</strong> izaberite <strong>Samo nepročitano</strong> da biste videli šta je preostalo. Izaberite <strong>Označi sve kao pročitano</strong> da biste zajedno uklonili nepročitana upozorenja."
+        "Na stranici <strong>Upozorenja</strong> izaberite <strong>Samo nepročitano</strong> da biste videli šta je preostalo. Izaberite <strong>Označi sve kao pročitano</strong> da biste zajedno uklonili nepročitana upozorenja. Kad promenite filter, prvo se prikazuju najnovija upozorenja."
       ],
       "after": [
         "Nepročitane razgovore i odgovore naći ćete u <inbox>Premnoj pošti</inbox> na vrhu <strong>Kanala</strong>. Za upravljanje pogledajte <conversations>čitanje i upravljanje razgovorima</conversations>, a za obaveštenja <settings>Vaše postavke</settings>."
