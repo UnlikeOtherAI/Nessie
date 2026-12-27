@@ -37,6 +37,9 @@
         "@expo/log-box"
       ],
       "android": {
+        "buildFromSource": [
+          "expo-notifications"
+        ],
         "exclude": [
           "@expo/dom-webview",
           "@expo/log-box",
