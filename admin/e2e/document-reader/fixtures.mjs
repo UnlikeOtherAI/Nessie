@@ -1,6 +1,6 @@
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import {
-  EntityRelatedResponseSchema, KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema,
+  DeepTestProjectsResponseSchema, EntityRelatedResponseSchema, KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema,
   PendingMandatoryActionSchema, TICKET_DOCUMENT_LINK, TIME_ZONE_SETTING_KEY, TimeZoneSettingSchema,
 } from '@nessie/schemas'
 
@@ -111,7 +111,7 @@ export const installDocumentFixtures = async (
   } }
   const listedPages = structuredClone(includeArchive ? [...pages, archive] : pages)
   const scopedSpaces = structuredClone(spaces)
-  const readerReads = { mandatory: 0, timeZone: 0, ticketDocuments: new Set() }
+  const readerReads = { deepTestProjects: 0, mandatory: 0, timeZone: 0, ticketDocuments: new Set() }
   const documentFixture = { listedPages, otherSpace: scopedSpaces[1], extraSpace: null, received, readerReads }
   const visibleSpace = readOnly ? { ...scopedSpaces[0], canWrite: false } : scopedSpaces[0]
   if (projectDocuments) Object.assign(visibleSpace, {
@@ -139,6 +139,13 @@ export const installDocumentFixtures = async (
     if (method === 'GET' && path === '/api/v1/integrations/mandatory-actions' && !search) {
       readerReads.mandatory++
       return json(PendingMandatoryActionSchema.array().parse([]))
+    }
+    // A project permalink also mounts ProjectsSidebarNav for this member.
+    if (method === 'GET' && path === '/api/v1/integrations/deeptest/projects' && !search) {
+      readerReads.deepTestProjects++
+      return json(DeepTestProjectsResponseSchema.parse({
+        locked: false, projects: [], waiting: [], people: [],
+      }))
     }
     if (path === '/api/v1/workflows/settings/scoped'
       && params.getAll('keys').some(keys => keys.split(',').includes(TIME_ZONE_SETTING_KEY))) {

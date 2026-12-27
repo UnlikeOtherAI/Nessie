@@ -139,6 +139,8 @@ navigation and creation regressions. Browser tests run locally, never in CI.
 
 The document-reader fixture supplies an empty mandatory-app list, a chosen
 user time zone for the selected team and an empty ticket group for each
-known document. The reader checks those requests at both widths. Unknown
+known document. The reader checks those requests at both widths. The
+project sidebar also reads an unlocked, empty DeepTest project list.
+Only a GET without query parameters matches that fixture route. Unknown
 documents, broader relationship queries and attempts to overwrite the
 chosen time zone must still fail the unexpected-request check.
