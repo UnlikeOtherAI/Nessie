@@ -6,6 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { verifyMandatoryApps } from './mandatory.mjs'
+import { verifyBoardSourcePicker } from './board-source.mjs'
 
 const screenshotDirectory = 'e2e/screenshots/project-usability/app-connect-scope'
 const screenshots = resolve(REPO_ROOT, screenshotDirectory)
@@ -189,6 +190,7 @@ try {
   await events.getByRole('radio', { name: 'Basic' }).click()
   await events.getByRole('radio', { name: 'Basic', checked: true }).waitFor()
   await verifyMandatoryApps(page, ADMIN_URL)
+  await verifyBoardSourcePicker(page, ADMIN_URL)
   await context.close()
   console.log(`App connection scope proofs passed: ${menuScreenshotPath}, ${projectScreenshotPath}, ${reviewScreenshotPath}, ${recoveryScreenshotPath}, ${recoveryFailureScreenshotPath}`)
 } finally {

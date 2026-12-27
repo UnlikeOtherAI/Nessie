@@ -40,6 +40,14 @@ first app read. **Retry** must open the Stripe review without connecting an acco
 Closing it keeps all three required actions. On iOS and Android, check the same
 refusal at `/settings/apps/:appId` with a stubbed response and the native retry control.
 
+In the same journey, `?view=board-source&fail=projects`, `members` and `boards`
+refuse one read in the Apps board picker. Open **Use GitHub as a project board
+source**. **Retry** repeats only the failed read. No boards are fetched for a
+project until membership succeeds. Other eligible boards stay available.
+Only the successful empty response (`state=empty`) shows **No projects yet**.
+The fixture makes no provider requests. On iOS and Android, verify the existing
+retry in Apps when either the projects or the chosen project's boards fail.
+
 Run `node admin/e2e/news-validation/run.mjs` at the repository root for the
 1280 and 390 px web announcement editor checks. They cover missing headers on
 new and existing articles, oversized images, failed deletion, visibility

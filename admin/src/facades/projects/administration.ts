@@ -47,7 +47,11 @@ export function useBoardSourceProjects(open: boolean) {
     queries: admin || !me ? [] : active.map(project => projectMembersQuery(api, project.id)),
   })
   const projects = active.filter((_, index) => admin || currentMember(memberships[index], me?.user.id))
-  return { list, projects, checking: memberships.some(query => query.isFetching) }
+  return {
+    list, projects,
+    checking: memberships.some(query => query.isFetching),
+    failedMemberships: memberships.filter(query => query.isError),
+  }
 }
 
 /**
