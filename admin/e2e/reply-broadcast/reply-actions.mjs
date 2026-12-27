@@ -45,6 +45,7 @@ export const checkReplyActions = async (page, surface, width) => {
     ['read-only', 'Only administrators can reply in this read-only channel.'],
     ['deleted', 'You can’t reply to a deleted message.'],
     ['announcement', 'Confirm this announcement above. Replies are turned off.'],
+    ['nested', 'Conversation unavailable'],
   ]) {
     await open(scenario)
     await page.getByText(notice, { exact: true }).waitFor()
@@ -66,6 +67,21 @@ export const checkReplyActions = async (page, surface, width) => {
     await back.click()
     await page.getByRole('heading', { name: 'Design channel' }).waitFor()
   } else {
+    await open('ticket-reader')
+    await page.getByTestId('work-thread-read-only').waitFor()
+    await reply.waitFor()
+    assert.equal(await copy.count(), 0)
+    assert.equal(await page.locator('[contenteditable="true"]').count(), 0)
+    assert.equal(await page.evaluate(() => window.__replyBroadcast.ticketReads.length), 1)
+    await open('ticket-retry')
+    await page.getByRole('alert').filter({ hasText: 'This thread could not be loaded' }).waitFor()
+    assert.equal(await copy.count(), 0)
+    assert.deepEqual(await page.evaluate(() => window.__replyBroadcast.reads), { root: 0, replies: 0 })
+    await page.getByRole('button', { name: 'Retry', exact: true }).click()
+    await reply.waitFor()
+    await copy.waitFor()
+    assert.equal(await copy.isEnabled(), true)
+    assert.equal(await page.evaluate(() => window.__replyBroadcast.ticketReads.length), 2)
     await open('earlier')
     const more = page.getByRole('button', { name: 'Open 1 earlier reply' })
     await more.waitFor()

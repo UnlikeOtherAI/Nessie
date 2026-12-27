@@ -29,7 +29,8 @@ const channel = ChannelRecordSchema.parse({
   viewerCanManage: true, viewerCanManageAgents: true, viewerIsMember: true,
   createdAt: '2026-10-23T09:00:00Z', updatedAt: '2026-10-23T09:00:00Z',
 })
-const named = scenario === 'earlier'
+const earlier = scenario === 'earlier'
+const named = earlier || scenario === 'ticket-reader' || scenario === 'ticket-retry'
 const threadId = named ? id(22) : id(2)
 const root: ThreadMessageRecord = {
   id: id(7), threadId, userId: viewer.id, role: 'user',
@@ -40,7 +41,7 @@ const root: ThreadMessageRecord = {
 const reply = { ...root, id: id(8), rootMessageId: root.id,
   content: 'I will check both the inbox and the channel thread.', createdAt: '2026-10-23T09:01:00Z' }
 const delivered: ThreadMessageRecord[] = [reply]
-if (named) for (const n of [2, 3, 4]) {
+if (earlier) for (const n of [2, 3, 4]) {
   delivered.push({ ...reply, id: id(40 + n), createdAt: `2026-10-23T09:0${n}:00Z`, content: `Review update ${n}` })
 }
 const latest = delivered.at(-1)!
@@ -53,6 +54,8 @@ const activity: ThreadActivity = {
 }
 if (scenario === 'deleted') root.deletedAt = '2026-10-23T09:02:00Z'
 if (scenario === 'announcement') root.requiresConfirmation = true
+if (scenario === 'nested') root.rootMessageId = id(33)
+const ticketReads: string[] = []
 const reads = { root: 0, replies: 0 }
 const deletions: string[] = []
 const delivery = new URLSearchParams(location.search).get('delivery')
@@ -61,10 +64,20 @@ const reactionRequests: Array<{ messageId: string; emoji: string }> = []
 let release: (() => void) | undefined
 let reject: (() => void) | undefined
 Object.assign(window, { __replyBroadcast: {
-  requests, reactionRequests, reads, deletions, release: () => release?.(), fail: () => reject?.(),
+  requests, reactionRequests, reads, ticketReads, deletions, release: () => release?.(), fail: () => reject?.(),
 } })
 const client = {
   get: async (path: string) => {
+    if (path.startsWith('/api/v1/tasks/threads/')) {
+      ticketReads.push(path)
+      if (path !== `/api/v1/tasks/threads/${threadId}/ticket-work?channelId=${channel.id}`) {
+        throw new Error('Ticket check must match the conversation and room')
+      }
+      if (scenario === 'ticket-retry' && ticketReads.length === 1) throw new Error('Synthetic ticket read failure')
+      if (earlier) return null
+      return { taskId: id(30), projectId: id(4), taskTitle: 'Review plan',
+        viewerCanPost: scenario === 'ticket-retry', messageOutcome: 'wakes' }
+    }
     if (path === `/api/v1/messaging/messages/${root.id}/confirmation-status`) {
       return {
         canRemind: true, seen: [], unseen: [],

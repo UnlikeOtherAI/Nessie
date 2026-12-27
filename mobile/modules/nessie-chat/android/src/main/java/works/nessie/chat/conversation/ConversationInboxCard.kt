@@ -114,6 +114,24 @@ private fun InboxThread(
 ) {
     val copy = session.copy
     val actions = rememberActions()
+    // As in the full conversation, only a confirmed ordinary thread or a
+    // ticket the viewer can edit can offer a reply box.
+    val check = route.thread != channel.text("defaultThreadId") && channel.text("dashboardId").isEmpty()
+    val work = if (check) {
+        val ticket = readPageWithPolicy(route.channel to route.thread, actions.version, clearOnAccessLoss = true) {
+            session.ticketAccess(route.channel, route.thread)
+        }
+        if (ticket.failed) {
+            NessieErrorState(session.threadWord("threadInbox.loadError"), layout = NessieStateLayout.Inline,
+                onRetry = actions::refresh)
+            return
+        }
+        if (ticket.value == null || ticket.loading) {
+            NessieSpinner(label = copy("Loading…"))
+            return
+        }
+        ticket.value.takeIf { it.has("viewerCanPost") }
+    } else null
     // Not observing: a card reads its thread when the list says it moved, and holds no live stream.
     val state = rememberConversationTranscript(session, route, false, actions)
     val latest = row.obj("latestReply").id
@@ -124,7 +142,7 @@ private fun InboxThread(
         } catch (error: CancellationException) { throw error }
         catch (error: Exception) { if (error.accessLost) state.withdraw() else state.failed = true }
     }
-    if (state.failed || state.withdrawn) {
+    if (state.failed || state.withdrawn || (state.ready && state.parent == null)) {
         NessieErrorState(session.threadWord("threadInbox.loadError"), layout = NessieStateLayout.Inline,
             onRetry = { state.refresh++ })
         return
@@ -135,12 +153,15 @@ private fun InboxThread(
     }
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     val draft = rememberConversationDraft(session, route)
+    val refusal = conversationPostRefusal(channel, route.root, state.parent)
+    val writable = refusal == null && work?.optBoolean("viewerCanPost") != false
+    val room = if (writable) channel else JSONObject(channel.toString()).put("viewerCanPost", false)
     val changes = remember(state) { ConversationMessageChanges() }
     var thoughts by remember(state) { mutableStateOf<String?>(null) }
     val replies = state.rows.sortedBy { it.transcriptTime() }.takeLast(recentReplyCount)
     val hidden = (row.optInt("replyCount") - recentReplyCount).coerceAtLeast(0)
     @Composable fun message(value: JSONObject) {
-        EmbeddedConversationMessage(session, route, channel, directory.agents, directory.people, value, state,
+        EmbeddedConversationMessage(session, route, room, directory.agents, directory.people, value, state,
             actions, changes, older = value.id != replies.lastOrNull()?.id, family = directory.family) { thoughts = it }
     }
     CompositionLocalProvider(
@@ -173,7 +194,9 @@ private fun InboxThread(
             }
         }
     }
-    if (channel.optBoolean("viewerCanPost", true)) {
+    if (refusal != null) ConversationPostRefusalNotice(session, refusal)
+    else if (work != null) ConversationTicketNotice(session, work)
+    if (writable) {
         val agent = directory.agents.firstOrNull { it.id == row.text("threadAgentId") }
         ConversationComposer(session, route, channel, agent, false, directory.agents, draft, state,
             family = directory.family)
@@ -181,5 +204,5 @@ private fun InboxThread(
     thoughts?.let { run ->
         ConversationActivity(session, route, run, null, directory.agents, directory.people) { thoughts = null }
     }
-    ConversationMessageSheets(session, route, channel, state, actions, changes)
+    ConversationMessageSheets(session, route, room, state, actions, changes)
 }

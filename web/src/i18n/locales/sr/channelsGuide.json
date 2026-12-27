@@ -96,7 +96,7 @@
     "items": [
       "Pratite nit čim napišete njenu prvu poruku, odgovorite u njoj ili budete pomenuti u njoj.",
       "Da vidite svoje niti zajedno, otvorite <strong>Premna pošta</strong>, pa <strong>Niti</strong>. Možete prikazati <strong>Samo nepročitane</strong>, pritisnuti <strong>Označi sve kao pročitano</strong> ili <strong>Označi kao pročitano</strong>, i pritisnuti <strong>Otvori nit</strong>. Ako se nit ne učita, možete pokušati ponovo bez napuštanja stranice. Pritisnite broj ranijih odgovora da biste otvorili celu nit.",
-      "Niti idu samo jedan nivo dubine. Ako se prva poruka obriše, odgovori ostaju, ali niko ne može dodati nove."
+      "Niti idu samo jedan nivo dubine. Ako se prva poruka obriše, odgovori ostaju, ali niko ne može dodati nove. Da biste odgovorili u radnoj niti tiketa, morate imati dozvolu za uređivanje table na kojoj je tiket."
     ]
   },
   "direct": {

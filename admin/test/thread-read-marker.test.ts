@@ -16,6 +16,7 @@ test('reply reads stop at a readable row, even when a deleted root still has rep
   assert.equal(latestReadableMessageId([root], 'root'), undefined)
   assert.equal(latestReadableMessageId([{ ...root, restricted: true }, reply], 'root'), undefined)
   assert.equal(latestReadableMessageId(rows, 'another-root'), undefined)
+  assert.equal(latestReadableMessageId([{ ...reply, rootMessageId: 'root' }], 'reply'), undefined)
 })
 
 test('acknowledges a new message only while the Messages surface is visible', () => {

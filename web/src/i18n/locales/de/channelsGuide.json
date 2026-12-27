@@ -96,7 +96,7 @@
     "items": [
       "Sie folgen einem Thread, sobald Sie seine erste Nachricht geschrieben, darauf geantwortet haben oder darin erwähnt wurden.",
       "Um Ihre Threads gemeinsam zu sehen, öffnen Sie den <strong>Posteingang</strong> und dann <strong>Threads</strong>. Sie können <strong>Nur ungelesene</strong> anzeigen, <strong>Alle als gelesen markieren</strong> oder <strong>Als gelesen markieren</strong> drücken und <strong>Thread öffnen</strong> drücken. Wenn der Thread nicht geladen wird, können Sie es direkt dort erneut versuchen. Klicken Sie auf die Anzahl der früheren Antworten, um den ganzen Thread zu öffnen.",
-      "Threads gehen nur eine Ebene tief. Wird die erste Nachricht gelöscht, bleiben die Antworten, aber niemand kann weitere hinzufügen."
+      "Threads gehen nur eine Ebene tief. Wird die erste Nachricht gelöscht, bleiben die Antworten, aber niemand kann weitere hinzufügen. Um im Arbeitsthread eines Tickets zu antworten, brauchst du die Berechtigung, das zugehörige Board zu bearbeiten."
     ]
   },
   "direct": {

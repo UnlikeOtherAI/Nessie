@@ -96,7 +96,7 @@
     "items": [
       "Nit spremljate, ko napišete njeno prvo sporočilo, odgovorite v njej ali vas omenijo v njej.",
       "Če si želite ogledati svoje niti skupaj, odprite <strong>Prejeto</strong> in nato <strong>Niti</strong>. Lahko prikažete <strong>Samo neprebrano</strong>, pritisnete <strong>Označi vse kot prebrano</strong> ali <strong>Označi kot prebrano</strong> in pritisnete <strong>Odpri nit</strong>. Če se nit ne naloži, lahko poskusite znova, ne da bi zapustili stran. Pritisnite število prejšnjih odgovorov, da odprete celotno nit.",
-      "Niti imajo samo eno raven. Če je prvo sporočilo izbrisano, odgovori ostanejo, vendar nihče ne more dodati novih."
+      "Niti imajo samo eno raven. Če je prvo sporočilo izbrisano, odgovori ostanejo, vendar nihče ne more dodati novih. Za odgovor v delovni niti zahtevka potrebujete dovoljenje za urejanje table, na kateri je zahtevek."
     ]
   },
   "direct": {

@@ -15,11 +15,12 @@ export const useThreadReplyAccess = (
 ) => {
   const { t } = useTranslation('channels')
   if (!channel || !root) return { canReply: false, notice: null }
+  if (root.rootMessageId) return restricted(t('userInfo.conversationUnavailable'))
   if (root.deletedAt) return restricted(t('thread.deletedReply'))
   if (root.requiresConfirmation) return restricted(t('overhaul.confirmAnnouncement'))
   if (channel.scope === 'clients') return { canReply: false, notice: null }
   if (postingNotice) return { canReply: false, notice: postingNotice }
-  if (channel.viewerCanPost === false) {
+  if (channel.viewerCanPost === false || (channel.type !== 'dm' && channel.viewerIsMember === false)) {
     return restricted(t(channel.adminOnlyPosting ? 'overhaul.adminsReplyOnly' : 'overhaul.joinToReply'))
   }
   return { canReply: true, notice: null }
