@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Renaming a table column leaves selected cells alone",
+  "changes": [
+    "When you edit a column name, typing, Backspace, copy and paste stay in the name field. Pressing Enter to confirm a character while typing also keeps the field open."
+  ]
+}

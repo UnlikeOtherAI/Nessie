@@ -120,8 +120,10 @@ export const useGridController = ({
     if (plan.rows.length) void writes.saveBlock(plan.rows, plan.skipped)
   }
 
+  // A selected range can outlive grid focus. Header fields, gutter checkboxes
+  // and other controls inside the grid own their keys and clipboard.
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (editing || !range) return
+    if (event.target !== event.currentTarget || event.defaultPrevented || editing || !range) return
     const { column } = cellAt(range.anchor)
     const action = selectedKeyAction(event, { toggles: column ? columnType(column) === 'boolean' : false })
     if (!action) return
@@ -140,7 +142,7 @@ export const useGridController = ({
   }
 
   const onCopy = (event: ClipboardEvent<HTMLElement>) => {
-    if (editing || !range) return
+    if (event.target !== event.currentTarget || event.defaultPrevented || editing || !range) return
     const box = rangeBox(range)
     const block = Array.from({ length: box.rows }, (_, r) => Array.from({ length: box.cols }, (__, c) => {
       const row = rows[box.top + r]
@@ -152,7 +154,7 @@ export const useGridController = ({
   }
 
   const onPaste = (event: ClipboardEvent<HTMLElement>) => {
-    if (editing || !range || !canEdit) return
+    if (event.target !== event.currentTarget || event.defaultPrevented || editing || !range || !canEdit) return
     const block = parseClipboardBlock(event.clipboardData.getData('text/plain'))
     if (block.length === 0) return
     event.preventDefault()

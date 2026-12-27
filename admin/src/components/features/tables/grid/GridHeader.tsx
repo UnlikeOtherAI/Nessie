@@ -74,6 +74,7 @@ const HeaderCell = ({
             bg-[color:var(--sheet-bg)] px-1.5 text-[13px] font-normal text-[color:var(--sheet-ink)] outline-none"
           maxLength={200} onBlur={() => finish(true)} onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return
             if (event.key === 'Enter') { event.preventDefault(); finish(true) }
             if (event.key === 'Escape') { event.preventDefault(); finish(false) }
           }}
