@@ -47,14 +47,9 @@ export const useSettingsProfile = () => {
   const providers = providersQuery.data
   const activeStatus = statuses.find((status) => status.activeNow)
 
-  // A failed read here must not render as if the account simply had no
-  // organization, team, or provider — the person reading this page cannot
-  // tell "unset" from "the fetch failed" unless the two are shown differently.
-  const hasLoadError =
-    statusesQuery.isError
-    || organizationQuery.isError
-    || teamsQuery.isError
-    || providersQuery.isError
+  // StatusesSection handles its own read error and retry in both settings views.
+  const failedReads = [organizationQuery, teamsQuery, providersQuery].filter(query => query.isError)
+  const hasLoadError = failedReads.length > 0
 
   if (!me) return null
 
@@ -75,10 +70,7 @@ export const useSettingsProfile = () => {
   const providerUrl = providerDescriptor?.url
 
   const retry = () => {
-    void statusesQuery.refetch()
-    void organizationQuery.refetch()
-    void teamsQuery.refetch()
-    void providersQuery.refetch()
+    for (const query of failedReads) void query.refetch()
   }
   const signOut = () => void logout().then((outcome) =>
     navigate(outcome === 'switched' ? '/channels' : '/login', { replace: true }))

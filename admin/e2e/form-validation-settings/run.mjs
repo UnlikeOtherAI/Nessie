@@ -7,7 +7,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 
 const surfaces = [
   'login', 'bootstrap', 'automatic', 'secrets', 'telephone', 'apns', 'fcm',
-  'status-create', 'status-schedule', 'team-create',
+  'status-create', 'status-list', 'status-schedule', 'team-create',
 ]
 const selected = process.argv.find((arg) => arg.startsWith('--surface='))?.slice('--surface='.length)
 if (selected && !surfaces.includes(selected)) throw new Error(`Unknown form validation surface: ${selected}`)
@@ -147,6 +147,36 @@ try {
         await assertLinkedError(page.locator('input[type=file]'))
         await noMutation(page)
         await capture(page, surface, 'file-required', width)
+      } else if (surface === 'status-list') {
+        const address = page.url()
+        const empty = page.getByText('No statuses yet. Add one to say what you are doing.', { exact: true })
+        const preset = page.getByRole('button', { name: 'In a meeting', exact: true })
+        const failure = page.getByRole('alert').filter({ hasText: 'Could not load statuses.' })
+        const retry = failure.getByRole('button', { name: 'Retry' })
+        for (const frame of ['page', 'section']) {
+          if (frame === 'section') await page.goto(`${address}&frame=section`)
+          await failure.waitFor()
+          assert.equal(await empty.count(), 0)
+          assert.equal(await preset.count(), 0)
+          await capture(page, surface, `${frame}-refused`, width)
+          await retry.click()
+          await preset.click()
+          await failure.waitFor()
+          const active = page.getByRole('switch')
+          assert.equal(await active.isDisabled(), true)
+          assert.equal(await preset.isDisabled(), true)
+          await retry.click()
+          await page.getByRole('switch', { checked: true }).waitFor()
+          assert.equal(await failure.count(), 0)
+          assert.equal(await preset.isEnabled(), true)
+          assert.deepEqual(await page.evaluate(() => window.formValidationFixture.statusList), {
+            reads: 4, writes: ['/api/v1/identity/statuses/78000000-0000-4000-8000-000000000004/activate'], active: true,
+          })
+        }
+        await page.goto(`${address}&list=empty`)
+        await empty.waitFor()
+        assert.equal(await preset.isEnabled(), true)
+        assert.equal(await retry.count(), 0)
       } else if (surface === 'status-create') {
         if (!baseline) await page.getByRole('button', { name: 'Add status', exact: true }).click()
         await expectError(page.getByRole('dialog'), 'Enter a status name.')

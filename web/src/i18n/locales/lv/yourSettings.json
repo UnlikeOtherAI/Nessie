@@ -228,7 +228,7 @@
       ],
       "steps": [
         "Atveriet konta izvēlni un izvēlieties <strong>Iestatīt statusu</strong>, vai <strong>Rediģēt statusus</strong>, kad jau ir viens. Varat arī atvērt <strong>Jūsu iestatījumi</strong> → <strong>Statuss</strong>.",
-        "Bieži lietotam statusam nospiediet <strong>Sanāksmē</strong>, <strong>Slims</strong> vai <strong>Brīvdiena</strong> blakus <strong>Ātri pievienot</strong>. Tas tiek izveidots un ieslēgts.",
+        "Bieži lietotam statusam nospiediet <strong>Sanāksmē</strong>, <strong>Slims</strong> vai <strong>Brīvdiena</strong> blakus <strong>Ātri pievienot</strong>. Ja jau saglabājāt šo statusu, Nessie to ieslēdz. Ja saraksts netiek ielādēts, vispirms izvēlieties <strong>Retry</strong>.",
         "Savam statusam nospiediet <strong>Jauns statuss</strong>, izvēlieties <strong>Ikonu</strong>, ierakstiet <strong>Etiķeti</strong> un nospiediet <strong>Pievienot statusu</strong>.",
         "Statusa lapā izvēlieties <strong>Notīrīt automātiski</strong>: <strong>Nekad</strong> vai laiku no 15 minūtēm līdz 24 stundām. Jauns statuss tiek iestatīts uz notīrīšanu pēc 1 stundas.",
         "Ieslēdziet <strong>Aktīvs</strong>, lai to parādītu."

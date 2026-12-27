@@ -228,7 +228,7 @@
       ],
       "steps": [
         "Otwórz menu konta i wybierz <strong>Ustaw status</strong>, a gdy już jakiś masz, <strong>Edytuj statusy</strong>. Możesz też otworzyć <strong>Twoje ustawienia</strong> → <strong>Status</strong>.",
-        "Dla częstego statusu naciśnij przy <strong>Szybkim dodaniu</strong> <strong>Na spotkaniu</strong>, <strong>Chory</strong> albo <strong>Urlop</strong>. Zostaje utworzony i włączony.",
+        "Dla częstego statusu naciśnij przy <strong>Szybkim dodaniu</strong> <strong>Na spotkaniu</strong>, <strong>Chory</strong> albo <strong>Urlop</strong>. Jeśli ten status jest już zapisany, Nessie go włączy. Jeśli lista się nie wczyta, najpierw wybierz <strong>Retry</strong>.",
         "Dla własnego naciśnij <strong>Nowy status</strong>, wybierz <strong>Ikonę</strong>, wpisz <strong>Etykietę</strong> i naciśnij <strong>Dodaj status</strong>.",
         "Na stronie statusu wybierz <strong>Wyczyść automatycznie</strong>: <strong>Nigdy</strong> albo czas od 15 minut do 24 godzin. Nowy status jest ustawiony na wyczyszczenie po 1 godzinie.",
         "Włącz przełącznik <strong>Aktywna</strong>, aby go pokazać."

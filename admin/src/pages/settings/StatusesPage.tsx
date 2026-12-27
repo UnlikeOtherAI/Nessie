@@ -1,5 +1,6 @@
 import { Button } from '../../components/primitives/Button'
 import { Icon } from '../../components/primitives/icons'
+import { Notice } from '../../components/primitives/Notice'
 import { FormError } from '../../components/shared/FormActions'
 import { Section } from '../../components/shared/PageBody'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
@@ -17,20 +18,29 @@ const StatusesList = ({ frame }: { frame: 'page' | 'section' }) => {
     onSelect: () => setCreateOpen(true), primary: true, priority: 100,
   }]
 
-  const footer = <PaginationFooter {...pagination} />
+  const showList = statuses.isSuccess || Boolean(statuses.data?.length)
+  const footer = showList ? <PaginationFooter {...pagination} /> : null
 
   const content = (
     <>
       <FormError className="mb-3">{actionError}</FormError>
-      <StatusesTable
+      {statuses.isError ? (
+        <Notice className="mb-3" role="alert" tone="danger">
+          {t('statuses.loadFailed')}{' '}
+          <button className="underline" disabled={statuses.isFetching}
+            onClick={() => void statuses.refetch()} type="button">{t('common.retry')}</button>
+        </Notice>
+      ) : null}
+      {showList || statuses.isPending ? <StatusesTable
+        disabled={busy}
         emptyMessage={t('statuses.empty')}
         isLoading={statuses.isPending}
         onActivate={(statusId) => void changeActive(statusId)}
         onClear={() => void changeActive()}
         onOpen={open}
         statuses={pageRows}
-      />
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      /> : null}
+      {showList ? <div className="mt-4 flex flex-wrap items-center gap-2">
         <span className="text-sm text-[color:var(--tx2)]">{t('statuses.quickAdd')}</span>
         {presets.map(([emoji, label]) => (
           <Button compact disabled={busy} key={label}
@@ -38,7 +48,7 @@ const StatusesList = ({ frame }: { frame: 'page' | 'section' }) => {
             <span aria-hidden>{emoji}</span><span>{label}</span>
           </Button>
         ))}
-      </div>
+      </div> : null}
       <CreateStatusDialog onClose={() => setCreateOpen(false)} open={createOpen} />
     </>
   )

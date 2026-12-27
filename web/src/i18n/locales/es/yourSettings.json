@@ -228,7 +228,7 @@
       ],
       "steps": [
         "Abre el menú de tu cuenta y elige <strong>Configurar un estado</strong>, o <strong>Editar estados</strong> cuando tengas uno. También puedes abrir <strong>Tus ajustes</strong> → <strong>Estado</strong>.",
-        "Para uno habitual, pulsa <strong>En una reunión</strong>, <strong>Enfermo</strong> o <strong>De vacaciones</strong> junto a <strong>Añadir rápidamente</strong>. Se crea y queda activado.",
+        "Para uno habitual, pulsa <strong>En una reunión</strong>, <strong>Enfermo</strong> o <strong>De vacaciones</strong> junto a <strong>Añadir rápidamente</strong>. Si ya tienes ese estado guardado, Nessie lo activa. Si la lista no se carga, elige primero <strong>Reintentar</strong>.",
         "Para uno propio, pulsa <strong>Nuevo estado</strong>, elige un <strong>Icono</strong>, escribe una <strong>Etiqueta</strong> y pulsa <strong>Añadir estado</strong>.",
         "En la página del estado, elige <strong>Desactivar automáticamente</strong>: <strong>Nunca</strong>, o un tiempo de entre 15 minutos y 24 horas. Un estado nuevo se desactiva automáticamente a la hora.",
         "Activa <strong>Activa</strong> para mostrarlo."
