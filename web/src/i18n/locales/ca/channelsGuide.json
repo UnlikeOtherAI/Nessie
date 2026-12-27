@@ -106,7 +106,7 @@
     "items": [
       "Tria una persona per a una conversa d’una a una, diverses persones per a un grup, o ningú per a una nota per a tu mateix.",
       "Les persones d’un missatge directe es mantenen les mateixes. Per afegir-ne més, comença un canal.",
-      "Un propietari o administrador de l’organització pot iniciar una conversa que reuneixi agents amb altres persones. Qualsevol pot escriure d’una a una a un agent compartit que pot fer servir, o al seu propi assistent.",
+      "Un propietari o administrador de l’organització pot iniciar una conversa que reuneixi agents amb altres persones. Qualsevol pot escriure d’una a una a un agent compartit que pot fer servir, o al seu propi assistent. Si canvia el nom de l’agent, al xat directe hi veuràs el nom nou. Es conserven els títols que has triat.",
       "A <strong>Detalls</strong> d’un missatge directe hi ha <strong>General</strong>, <strong>Persones</strong> i <strong>Notificacions</strong>. Per donar-li un altre nom, consulta <agentChat>treballar amb agents</agentChat>."
     ]
   },

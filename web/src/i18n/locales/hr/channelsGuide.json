@@ -106,7 +106,7 @@
     "items": [
       "Odaberite jednu osobu za razgovor između dvoje, više osoba za skupinu, ili nikoga za bilješku za sebe.",
       "Ljudi u izravnoj poruci ostaju isti. Da dodate još ljudi, pokrenite kanal.",
-      "Vlasnik ili administrator organizacije može pokrenuti razgovor u kojem su agenti zajedno s drugim ljudima. Svatko može pisati razgovor između dvoje s dijeljenim agentom koji smije koristiti, ili sa svojim asistentom.",
+      "Vlasnik ili administrator organizacije može pokrenuti razgovor u kojem su agenti zajedno s drugim ljudima. Svatko može pisati razgovor između dvoje s dijeljenim agentom koji smije koristiti, ili sa svojim asistentom. Ako se ime agenta promijeni, u izravnom razgovoru vidjet ćete novo ime. Naslovi koje ste odabrali ostaju isti.",
       "<strong>Pojedinosti</strong> izravne poruke imaju <strong>Općenito</strong>, <strong>Osobe</strong> i <strong>Obavijesti</strong>. Da joj date drugi naziv, vidi <agentChat>rad s agentima</agentChat>."
     ]
   },

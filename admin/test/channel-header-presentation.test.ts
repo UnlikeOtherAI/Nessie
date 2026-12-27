@@ -3,10 +3,13 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { createInstance } from 'i18next'
 
+import english from '../src/i18n/locales/en-GB/channels.json'
 import type { ChannelRecord } from '../src/lib/api-client'
 import {
   channelCallHeaderAction,
+  channelComposerPlaceholder,
   resolveChannelRoomTitle,
   resolveUserDmLabel,
 } from '../src/components/features/channels/channel-header-presentation'
@@ -107,6 +110,32 @@ test('resolveChannelRoomTitle shows live person name for self-DM and preserves P
     }),
     'header.personalAssistant',
   )
+})
+
+test('a renamed agent is the addressee while explicit room titles and group names stay intact', async () => {
+  const language = createInstance()
+  await language.init({ lng: 'en-GB', resources: { 'en-GB': { channels: english } } })
+  const conversationAgent = { name: 'Renamed researcher' }
+  const heading = (activeChannel: ChannelRecord) => resolveChannelRoomTitle({
+    activeChannel, conversationAgent, channelUsers: [], externalAgentIdentity: null,
+    isExternalAgentConversation: false, isPersonalAssistantConversation: false, t: identityT,
+  })
+  const prompt = (room: ChannelRecord, threadAgent: { name: string } | null = null) =>
+    channelComposerPlaceholder({
+      channel: room, conversationAgent, threadAgent, personalAssistant: false, users: [],
+      t: language.getFixedT('en-GB', 'channels'),
+    })
+  const home = channel({ label: 'Old researcher', dmUserId: null, slug: null })
+  assert.equal(heading(home), 'Renamed researcher')
+  assert.equal(prompt(home), 'Message Renamed researcher')
+  const named = { ...home, slug: 'briefs', label: 'Briefs' }
+  assert.equal(heading(named), 'Briefs')
+  assert.equal(prompt(named), 'Message Renamed researcher')
+  const group = { ...home, isGroupDm: true, label: 'Working group' }
+  assert.equal(heading(group), 'Working group')
+  assert.equal(prompt(group), 'Message Working group')
+  assert.equal(prompt(group, { name: 'Editor' }), 'Message Editor')
+  assert.equal(heading(channel({ label: 'Colleague' })), 'Colleague')
 })
 
 test('channelCallHeaderAction hides the call button in a self-DM', () => {

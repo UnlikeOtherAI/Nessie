@@ -173,7 +173,7 @@ extension EnvironmentValues {
       channel: channel, thread: thread, root: root, agents: agents, mentions: mentions)
     if let directory = api.preparedDirectory ?? ChatSeeds.shared.directory(api.generation) {
       context.rooms = directory.channels
-      context.conversationHasAgent = directory.agent(for: channel).map { !$0.id.isEmpty } == true
+      context.conversationAgent = directory.agent(for: channel)
       context.assistantRoom = directory.assistant["channel"].id == channel.id
       context.policy = ChatComposerPolicy.forSession(directory.me)
     }
@@ -193,6 +193,11 @@ extension EnvironmentValues {
     if let steeringPlaceholder { return steeringPlaceholder }
     if context.root != nil { return L("Reply to thread") }
     if let words = surfaceCopy.placeholder { return words }
+    if context.channel["systemChannelType"].text.isEmpty, let agent = context.conversationAgent,
+      !agent["name"].text.isEmpty
+    {
+      return String(format: L("Message %@"), agent["name"].text)
+    }
     if context.thread.isEmpty { return L("Start a conversation") }
     if context.channel["type"].text == "dm" {
       return String(format: L("Message %@"), context.channel.label)

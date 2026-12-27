@@ -72,6 +72,9 @@ struct ChatPageIdentity {
         parts[2] == "files"
           ? "Files" : (parts[2] == "info" ? "Details" : "Search messages"))
     }
+    if let channel, channel["systemChannelType"].text.isEmpty, !channel["slug"].text.isEmpty {
+      return channel.label
+    }
     return roomAgent?.label ?? channel?.label ?? L("Messages")
   }
 

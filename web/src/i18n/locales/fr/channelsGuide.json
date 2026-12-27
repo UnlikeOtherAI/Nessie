@@ -106,7 +106,7 @@
     "items": [
       "Choisissez une personne pour une conversation en tête-à-tête, plusieurs personnes pour un groupe, ou personne pour une note à vous-même.",
       "Les personnes d’un message direct restent les mêmes. Pour en ajouter, créez un canal.",
-      "Un propriétaire ou administrateur de l’organisation peut démarrer une conversation qui réunit des agents et d’autres personnes. Chacun peut écrire en tête-à-tête à un agent partagé qu’il peut utiliser, ou à son propre assistant.",
+      "Un propriétaire ou administrateur de l’organisation peut démarrer une conversation qui réunit des agents et d’autres personnes. Chacun peut écrire en tête-à-tête à un agent partagé qu’il peut utiliser, ou à son propre assistant. Si un agent change de nom, son nouveau nom apparaît dans votre discussion privée. Les titres que vous avez choisis restent inchangés.",
       "Les <strong>Détails</strong> d’un message direct comportent <strong>Général</strong>, <strong>Personnes</strong> et <strong>Notifications</strong>. Pour lui donner un autre nom, voir <agentChat>travailler avec les agents</agentChat>."
     ]
   },

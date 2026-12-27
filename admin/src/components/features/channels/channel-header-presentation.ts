@@ -1,15 +1,17 @@
+import type { TFunction } from 'i18next'
 import type { ExternalAgentIdentity } from '../../../facades/integrations/hooks'
 import {
   isGlobalAgentChannel,
   isUserDmChannel,
 } from '../../../facades/personal-assistant/channel-kinds'
-import type { ChannelRecord, UserRecord } from '../../../lib/api-client'
+import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { isSelfConversation } from './tool-rail/chat-tools'
 
 type HeaderTranslate = (key: string) => string
 
 type UserNameSource = Pick<UserRecord, 'displayName' | 'id'>
+type AgentNameSource = Pick<AgentRecord, 'name'>
 
 /**
  * Live display name for a 1:1 or self DM channel, derived from the loaded
@@ -29,12 +31,43 @@ export const resolveUserDmLabel = (
   return liveName || null
 }
 
+// A group can also have just one bound agent. Its name never stands for the group.
+const directAgentName = (
+  channel: ChannelRecord | null,
+  agent?: AgentNameSource | null,
+): string | null => {
+  if (channel?.type !== 'dm' || channel.isGroupDm || channel.dmUserId || channel.systemChannelType
+    || channel.dashboardId || channel.viewerIsMember === false) return null
+  return agent?.name.trim() || null
+}
+
+export const channelComposerPlaceholder = ({
+  channel, conversationAgent, threadAgent, personalAssistant, users, viewer, t,
+}: {
+  channel: ChannelRecord | null
+  conversationAgent: AgentNameSource | null
+  threadAgent: AgentNameSource | null
+  personalAssistant: boolean
+  users: readonly UserNameSource[]
+  viewer?: UserNameSource | null
+  t: TFunction<'channels'>
+}): string => {
+  if (threadAgent) return t('channels.messageRecipient', { recipient: threadAgent.name })
+  if (personalAssistant) return t('channels.messagePersonalAssistant')
+  if (channel?.type !== 'dm') {
+    return t('channels.messageRoom', { channel: channel?.label ?? t('channels.channelFallback') })
+  }
+  const recipient = resolveUserDmLabel(channel, users, viewer) ?? directAgentName(channel, conversationAgent)
+  return t('channels.messageRecipient', { recipient: recipient ?? channel.label })
+}
+
 /**
  * Room heading for `ChannelHeader` and `ScreenHeader` (`<h1>` and `<title>`).
  */
 export const resolveChannelRoomTitle = ({
   activeChannel,
   channelUsers,
+  conversationAgent,
   externalAgentIdentity,
   isExternalAgentConversation,
   isPersonalAssistantConversation,
@@ -43,6 +76,7 @@ export const resolveChannelRoomTitle = ({
 }: {
   activeChannel: ChannelRecord | null
   channelUsers: readonly UserNameSource[]
+  conversationAgent?: AgentNameSource | null
   externalAgentIdentity: ExternalAgentIdentity | null
   isExternalAgentConversation: boolean
   isPersonalAssistantConversation: boolean
@@ -55,6 +89,9 @@ export const resolveChannelRoomTitle = ({
   }
   const liveDmLabel = resolveUserDmLabel(activeChannel, channelUsers, viewerUser)
   if (liveDmLabel) return liveDmLabel
+  // A manual room rename writes a slug. A provisioned DM has only its original label.
+  const agentName = directAgentName(activeChannel, conversationAgent)
+  if (agentName && !activeChannel?.slug) return agentName
   return activeChannel?.label ?? t('header.channels')
 }
 
