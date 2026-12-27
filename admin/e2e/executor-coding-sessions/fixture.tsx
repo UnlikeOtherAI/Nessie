@@ -6,6 +6,8 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { TeamAvatar } from '../../src/components/shared/TeamAvatar'
+import { Icon } from '../../src/components/primitives/icons'
 import { ComputerDetailContent } from '../../src/pages/ComputerDetailPage'
 import { ExecutorSessionPage } from '../../src/pages/ExecutorSessionPage'
 import { ExecutorSessionsPage } from '../../src/pages/ExecutorSessionsPage'
@@ -38,6 +40,14 @@ if (!window.location.hash) window.history.replaceState(null, '', `${window.locat
 
 const client = createApiClient({ baseUrl: '', token: 'executor-coding-sessions-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+// The phone header budgets the team switcher as a flexible leading item.
+// An unbounded text button beside Back and the machine icon can squeeze the h1 to zero.
+const team = (
+  <button aria-label="Example team" className="mobile-web-home-team" type="button">
+    <TeamAvatar label="Example team" teamId={null} token={null} />
+    <Icon name="chevronDown" size="lg" />
+  </button>
+)
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Executor coding sessions fixture root is missing.')
 createRoot(root).render(
@@ -47,7 +57,8 @@ createRoot(root).render(
         <LocalBackProvider>
           <ShellStateProvider value={{ onCreateAgent: () => undefined, onCreateChannel: () => undefined,
             onSelectAgent: () => undefined, onLogout: () => undefined, openDrawer: () => undefined,
-            controls: { team: <button type="button">Example team</button>, account: <button type="button">Account menu</button> }, shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '' }}>
+            controls: { team, account: <button type="button">Account menu</button> },
+            shellItems: { items: [], handlers: {} }, rootItemsEnabled: false, teamLabel: '' }}>
           <PhoneNavigationProvider>
           <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
             <Routes>
