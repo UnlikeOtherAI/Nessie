@@ -114,6 +114,7 @@ const get = async (path: string) => {
   if (route === `/api/v1/tasks/projects/${projectId}/boards`) return [board]
   if (route === `/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`) return { tasks: [task()], truncated: false, epics: [] }
   if (route === `/api/v1/tasks/${taskId}`) return task()
+  if (route === `/api/v1/tasks/${taskId}/live-verification`) return null
   if (route === `/api/v1/tasks/${taskId}/work`) return { taskId, records: [], history: [], skipped: [] }
   if (route === `/api/v1/tasks/${taskId}/comments`) return { comments: [], total: 0, nextCursor: null }
   if (route === `/api/v1/integrations/dashboards/${dashboardId}`) return { ...dashboard, widgets: params.has('populated')

@@ -163,6 +163,11 @@ const unconfirmedCreate = async (context) => {
     await section.getByText('Tickets in this epic · 12 of 31 done').waitFor()
     await section.getByRole('button', { name: 'Show more tickets' }).click()
     await section.getByText(name, { exact: true }).waitFor()
+    assert.ok(await page.evaluate(path => window.epicsFixture.calls.some(call =>
+      call.method === 'GET' && call.path === path), `/api/v1/tasks/${EPIC}/live-verification`))
+    assert.equal(await page.getByRole('heading', { name: 'Live verification', exact: true }).count(), 0)
+    assert.equal(await page.getByText('verification.help.undefined', { exact: true }).count(), 0)
+    assert.equal(await page.getByRole('button', { name: 'Check again', exact: true }).count(), 0)
     await add.click()
     await create.locator('[data-task-epic-field] [data-task-epic-value]').getByText('Payments revamp').waitFor()
     assert.equal(await title.inputValue(), name, 'leaving to check the epic preserved the draft')

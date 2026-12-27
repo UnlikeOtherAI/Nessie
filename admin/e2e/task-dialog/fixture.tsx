@@ -253,6 +253,7 @@ const get = async (path: string) => {
   }
   if (route === `/api/v1/tasks/${TASK}/comments`) return { comments, nextCursor: null, total: comments.length }
   if (route === `/api/v1/tasks/${TASK}/attachments`) return { attachments }
+  if (route === `/api/v1/tasks/${TASK}/live-verification`) return null
   if (route === `/api/v1/tasks/${TASK}/dependencies`) {
     return TaskDependenciesRecordSchema.parse({ taskId: TASK, dependencies: [], blocking: [] })
   }

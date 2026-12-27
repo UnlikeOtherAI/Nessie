@@ -194,6 +194,7 @@ const get = async (path: string) => {
   if (route.endsWith('/comments')) return { comments: [], nextCursor: null, total: 0 }
   if (route.endsWith('/attachments')) return { attachments: [] }
   if (route.endsWith('/checklist')) return { steps: [] }
+  if (/^\/api\/v1\/tasks\/[^/]+\/live-verification$/.test(route)) return null
   const dependencyTask = /^\/api\/v1\/tasks\/([^/]+)\/dependencies$/.exec(route)?.[1]
   if (dependencyTask) {
     if (retryDependencies) {

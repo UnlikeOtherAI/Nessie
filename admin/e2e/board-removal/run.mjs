@@ -48,6 +48,7 @@ const fixture = ({ failActiveRead = false } = {}) => {
         return json({ taskId: archivedTaskId, evals: [], progress: null })
       }
       for (const id of [archivedTaskId, activeTaskId]) {
+        if (url.pathname === `/api/v1/tasks/${id}/live-verification`) return json(null)
         if (url.pathname !== `/api/v1/tasks/${id}`) continue
         const boardId = id === archivedTaskId ? ids.localBoard : ids.board
         return json({
