@@ -61,7 +61,7 @@
       "Dans <strong>Réglages du tableau…</strong> → <strong>Général</strong>, choisissez <strong>Supprimer le tableau</strong> et décidez de ce qu’il advient des tickets :"
     ],
     "items": [
-      "<strong>Archiver le tableau</strong> conserve le tableau et ses tickets en archive en lecture seule, sous <strong>Réglages</strong> → <strong>Tableaux</strong> → <strong>Tableaux archivés</strong>, et arrête sa synchronisation et ses travaux planifiés.",
+      "<strong>Archiver le tableau</strong> conserve le tableau et ses tickets en archive en lecture seule, sous <strong>Réglages</strong> → <strong>Tableaux</strong> → <strong>Tableaux archivés</strong>, et arrête sa synchronisation et ses travaux planifiés. Les résultats de recherche et les liens enregistrés ouvrent les tickets de ce tableau en lecture seule.",
       "<strong>Déplacer vers un autre tableau</strong> transfère chaque ticket et chaque source connectée vers le tableau de votre choix, en conservant leurs statuts, puis supprime ce tableau.",
       "<strong>Supprimer tous les tickets</strong> supprime le tableau et tous ses tickets, commentaires compris, après une seconde confirmation. Les tickets GitHub, Jira, Linear ou Trello ne sont pas touchés."
     ],

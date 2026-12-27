@@ -61,7 +61,7 @@
       "A <strong>Tábla beállításai…</strong> → <strong>Általános</strong> menüpontban válassza a <strong>Tábla törlése</strong> lehetőséget, és döntse el, mi legyen a jegyekkel:"
     ],
     "items": [
-      "Az <strong>Archiválás</strong> a táblát és a jegyeit csak olvasható archívumként megtartja a <strong>Beállítások</strong> → <strong>Táblák</strong> → <strong>Archivált táblák</strong> alatt, és leállítja a szinkronizálását és ütemezett munkáit.",
+      "Az <strong>Archiválás</strong> a táblát és a jegyeit csak olvasható archívumként megtartja a <strong>Beállítások</strong> → <strong>Táblák</strong> → <strong>Archivált táblák</strong> alatt, és leállítja a szinkronizálását és ütemezett munkáit. A keresési találatok és a mentett hivatkozások csak olvasható módban nyitják meg a tábla jegyeit.",
       "Az <strong>Áthelyezés másik táblára</strong> minden jegyet és csatlakoztatott forrást a kiválasztott táblára visz, megtartva az állapotukat, majd törli ezt a táblát.",
       "Az <strong>Összes jegy törlése</strong> a táblát és az összes jegyét törli, a hozzászólásokkal együtt, egy második megerősítés után. A GitHubon, a Jirán, a Linearen vagy a Trellón lévő ügyeket nem érinti."
     ],

@@ -61,7 +61,7 @@
       "V <strong>Nastavitve table…</strong> → <strong>Splošno</strong> izberite <strong>Izbriši tablo</strong> in odločite, kaj se zgodi z nalogami:"
     ],
     "items": [
-      "<strong>Arhiviraj tablo</strong> ohrani tablo in njene naloge kot arhiv samo za branje pod <strong>Nastavitve</strong> → <strong>Table</strong> → <strong>Arhivirane table</strong> ter ustavi njeno sinhronizacijo in načrtovano delo.",
+      "<strong>Arhiviraj tablo</strong> ohrani tablo in njene naloge kot arhiv samo za branje pod <strong>Nastavitve</strong> → <strong>Table</strong> → <strong>Arhivirane table</strong> ter ustavi njeno sinhronizacijo in načrtovano delo. Rezultati iskanja in shranjene povezave odprejo naloge s te table samo za branje.",
       "<strong>Premakni na drugo tablo</strong> premakne vsako nalogo in povezan vir na izbrano tablo, pri tem ohrani njihova stanja, nato izbriše to tablo.",
       "<strong>Izbriši vse naloge</strong> izbriše tablo in vse njene naloge, vključno s komentarji, po drugi potrditvi. Težave v GitHubu, Jiri, Linearju ali Trellu se ne spremenijo."
     ],

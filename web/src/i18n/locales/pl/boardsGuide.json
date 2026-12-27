@@ -61,7 +61,7 @@
       "W <strong>Ustawienia tablicy…</strong> → <strong>Ogólne</strong> wybierz <strong>Usuń tablicę</strong> i zdecyduj, co stanie się ze zgłoszeniami:"
     ],
     "items": [
-      "<strong>Zarchiwizuj tablicę</strong> zachowuje tablicę i jej zgłoszenia jako archiwum tylko do odczytu w <strong>Ustawienia</strong> → <strong>Tablice</strong> → <strong>Zarchiwizowane tablice</strong> i zatrzymuje jej synchronizację oraz zaplanowane zadania.",
+      "<strong>Zarchiwizuj tablicę</strong> zachowuje tablicę i jej zgłoszenia jako archiwum tylko do odczytu w <strong>Ustawienia</strong> → <strong>Tablice</strong> → <strong>Zarchiwizowane tablice</strong> i zatrzymuje jej synchronizację oraz zaplanowane zadania. Wyniki wyszukiwania i zapisane linki otwierają zgłoszenia z tej tablicy w trybie tylko do odczytu.",
       "<strong>Przenieś na inną tablicę</strong> przenosi każde zgłoszenie i każde połączone źródło na wybraną tablicę, zachowując ich statusy, a następnie usuwa tę tablicę.",
       "<strong>Usuń wszystkie zgłoszenia</strong> usuwa tablicę i wszystkie jej zgłoszenia, łącznie z komentarzami, po drugim potwierdzeniu. Problemy w GitHub, Jira, Linear lub Trello nie są ruszane."
     ],

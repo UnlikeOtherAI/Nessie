@@ -61,7 +61,7 @@
       "Sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Vispārīgi</strong> izvēlieties <strong>Dzēst dēli</strong> un izlemiet, kas notiek ar uzdevumiem:"
     ],
     "items": [
-      "<strong>Arhivēt dēli</strong> saglabā dēli un tā uzdevumus kā tikai lasāmu arhīvu sadaļā <strong>Iestatījumi</strong> → <strong>Dēļi</strong> → <strong>Arhivētie dēļi</strong> un aptur tā sinhronizāciju un plānotos darbus.",
+      "<strong>Arhivēt dēli</strong> saglabā dēli un tā uzdevumus kā tikai lasāmu arhīvu sadaļā <strong>Iestatījumi</strong> → <strong>Dēļi</strong> → <strong>Arhivētie dēļi</strong> un aptur tā sinhronizāciju un plānotos darbus. Meklēšanas rezultāti un saglabātās saites atver šīs tāfeles uzdevumus tikai lasīšanai.",
       "<strong>Pārvietot uz citu dēli</strong> pārvieto katru uzdevumu un savienoto avotu uz izvēlēto dēli, saglabājot to statusus, un pēc tam dzēš šo dēli.",
       "<strong>Dzēst visus uzdevumus</strong> dzēš dēli un visus tā uzdevumus, ieskaitot komentārus, pēc otrā apstiprinājuma. Problēmas GitHub, Jira, Linear vai Trello netiek aiztiktas."
     ],

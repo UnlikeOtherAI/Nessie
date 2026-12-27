@@ -61,7 +61,7 @@
       "<strong>Lentos nustatymai…</strong> → <strong>Bendra</strong> pasirinkite <strong>Ištrinti lentą</strong> ir nuspręskite, kas nutinka užduotims:"
     ],
     "items": [
-      "<strong>Archyvuoti lentą</strong> palieka lentą ir jos užduotis kaip tik skaitomą archyvą skiltyje <strong>Nustatymai</strong> → <strong>Lentos</strong> → <strong>Archyvuotos lentos</strong> ir sustabdo jos sinchronizavimą bei planuotą darbą.",
+      "<strong>Archyvuoti lentą</strong> palieka lentą ir jos užduotis kaip tik skaitomą archyvą skiltyje <strong>Nustatymai</strong> → <strong>Lentos</strong> → <strong>Archyvuotos lentos</strong> ir sustabdo jos sinchronizavimą bei planuotą darbą. Paieškos rezultatuose ir išsaugotose nuorodose šios lentos užduotys atveriamos tik skaityti.",
       "<strong>Perkelti į kitą lentą</strong> perkelia kiekvieną užduotį ir prijungtą šaltinį į pasirinktą lentą, išsaugodamas jų būsenas, tada ištrina šią lentą.",
       "<strong>Ištrinti visas užduotis</strong> ištrina lentą ir visas jos užduotis, įskaitant komentarus, po antro patvirtinimo. Problemos GitHub, Jira, Linear ar Trello nepaliečiamos."
     ],

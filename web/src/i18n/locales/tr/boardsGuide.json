@@ -61,7 +61,7 @@
       "<strong>Pano ayarları…</strong> → <strong>Genel</strong> bölümünde <strong>Panoyu sil</strong>’i seçin ve görevlerle ne olacağına karar verin:"
     ],
     "items": [
-      "<strong>Panoyu arşivle</strong>, panoyu ve görevlerini <strong>Ayarlar</strong> → <strong>Panolar</strong> → <strong>Arşivlenmiş panolar</strong> altında salt okunur bir arşiv olarak tutar ve eşitlemesini ve zamanlanmış işlerini durdurur.",
+      "<strong>Panoyu arşivle</strong>, panoyu ve görevlerini <strong>Ayarlar</strong> → <strong>Panolar</strong> → <strong>Arşivlenmiş panolar</strong> altında salt okunur bir arşiv olarak tutar ve eşitlemesini ve zamanlanmış işlerini durdurur. Arama sonuçları ve kaydedilen bağlantılar bu panodaki görevleri salt okunur modda açar.",
       "<strong>Başka bir panoya taşı</strong>, her görevi ve bağlı kaynağı seçtiğiniz panoya durumlarını koruyarak taşır, ardından bu panoyu siler.",
       "<strong>Tüm görevleri sil</strong>, ikinci bir onaydan sonra panoyu ve yorumlar dahil tüm görevlerini siler. GitHub, Jira, Linear ya da Trello’daki sorunlara dokunulmaz."
     ],

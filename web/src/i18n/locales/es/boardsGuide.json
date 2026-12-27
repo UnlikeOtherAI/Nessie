@@ -61,7 +61,7 @@
       "En <strong>Ajustes del tablero…</strong> → <strong>General</strong>, elige <strong>Eliminar tablero</strong> y decide qué ocurre con los tickets:"
     ],
     "items": [
-      "<strong>Archivar tablero</strong> conserva el tablero y sus tickets como archivo de solo lectura en <strong>Ajustes</strong> → <strong>Tableros</strong> → <strong>Tableros archivados</strong>, y detiene su sincronización y su trabajo programado.",
+      "<strong>Archivar tablero</strong> conserva el tablero y sus tickets como archivo de solo lectura en <strong>Ajustes</strong> → <strong>Tableros</strong> → <strong>Tableros archivados</strong>, y detiene su sincronización y su trabajo programado. Los resultados de búsqueda y los enlaces guardados abren los tickets de este tablero en modo de solo lectura.",
       "<strong>Trasladar a otro tablero</strong> mueve cada ticket y cada fuente conectada al tablero que elijas, conservando sus estados, y después elimina este tablero.",
       "<strong>Eliminar todos los tickets</strong> borra el tablero y todos sus tickets, con sus comentarios, tras una segunda confirmación. Las incidencias de GitHub, Jira, Linear o Trello no se tocan."
     ],

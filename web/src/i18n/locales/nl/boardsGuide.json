@@ -61,7 +61,7 @@
       "Kies in <strong>Bordinstellingen…</strong> → <strong>Algemeen</strong> de optie <strong>Bord verwijderen</strong> en bepaal wat er met de tickets gebeurt:"
     ],
     "items": [
-      "<strong>Bord archiveren</strong> bewaart het bord en zijn tickets als een alleen-lezen archief onder <strong>Instellingen</strong> → <strong>Borden</strong> → <strong>Gearchiveerde borden</strong>, en stopt het synchroniseren en het geplande werk.",
+      "<strong>Bord archiveren</strong> bewaart het bord en zijn tickets als een alleen-lezen archief onder <strong>Instellingen</strong> → <strong>Borden</strong> → <strong>Gearchiveerde borden</strong>, en stopt het synchroniseren en het geplande werk. Via zoekresultaten en opgeslagen links kun je tickets van dit bord alleen lezen.",
       "<strong>Naar een ander bord verplaatsen</strong> verplaatst elk ticket en elke gekoppelde bron naar het bord dat je kiest, met behoud van hun statussen, en verwijdert daarna dit bord.",
       "<strong>Alle tickets verwijderen</strong> verwijdert het bord en al zijn tickets, inclusief opmerkingen, na een tweede bevestiging. Issues in GitHub, Jira, Linear of Trello blijven ongemoeid."
     ],

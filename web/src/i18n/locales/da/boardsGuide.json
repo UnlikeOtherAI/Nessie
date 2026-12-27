@@ -61,7 +61,7 @@
       "Under <strong>Tavleindstillinger…</strong> → <strong>Generelt</strong> vælger du <strong>Slet tavle</strong> og beslutter, hvad der sker med tickets:"
     ],
     "items": [
-      "<strong>Arkivér tavle</strong> beholder tavlen og dens tickets som et skrivebeskyttet arkiv under <strong>Indstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverede tavler</strong>, og stopper dens synkronisering og planlagte arbejde.",
+      "<strong>Arkivér tavle</strong> beholder tavlen og dens tickets som et skrivebeskyttet arkiv under <strong>Indstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverede tavler</strong>, og stopper dens synkronisering og planlagte arbejde. Søgning og gemte links åbner tickets fra denne tavle i skrivebeskyttet tilstand.",
       "<strong>Flyt til en anden tavle</strong> flytter hvert ticket og hver forbundet kilde til den tavle, du vælger, og beholder deres statusser, og sletter derefter denne tavle.",
       "<strong>Slet alle tickets</strong> sletter tavlen og alle dens tickets, inklusive kommentarer, efter en bekræftelse mere. Issues i GitHub, Jira, Linear eller Trello røres ikke."
     ],

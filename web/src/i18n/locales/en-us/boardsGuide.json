@@ -61,7 +61,7 @@
       "In <strong>Board settings…</strong> → <strong>General</strong>, choose <strong>Delete board</strong> and decide what happens to the tickets:"
     ],
     "items": [
-      "<strong>Archive board</strong> keeps the board and its tickets as a read-only archive under <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, and stops its syncing and scheduled work.",
+      "<strong>Archive board</strong> keeps the board and its tickets as a read-only archive under <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, and stops its syncing and scheduled work. Search results and saved links open tickets from this board in read-only mode.",
       "<strong>Move to another board</strong> moves every ticket and connected source to the board you choose, keeping their statuses, then deletes this board.",
       "<strong>Delete all tickets</strong> deletes the board and all its tickets, comments included, after a second confirmation. Issues in GitHub, Jira, Linear or Trello are not touched."
     ],

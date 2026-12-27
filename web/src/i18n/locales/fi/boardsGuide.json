@@ -61,7 +61,7 @@
       "Valitse kohdassa <strong>Taulun asetukset…</strong> → <strong>Yleiset</strong> <strong>Poista taulu</strong> ja päätä, mitä tiketeille tapahtuu:"
     ],
     "items": [
-      "<strong>Arkistoi taulu</strong> säilyttää taulun ja sen tiketit vain luettavana arkistona kohdassa <strong>Asetukset</strong> → <strong>Taulut</strong> → <strong>Arkistoidut taulut</strong> ja pysäyttää sen synkronoinnin ja aikataulutetun työn.",
+      "<strong>Arkistoi taulu</strong> säilyttää taulun ja sen tiketit vain luettavana arkistona kohdassa <strong>Asetukset</strong> → <strong>Taulut</strong> → <strong>Arkistoidut taulut</strong> ja pysäyttää sen synkronoinnin ja aikataulutetun työn. Hakutulokset ja tallennetut linkit avaavat tämän taulun tiketit vain luku -tilassa.",
       "<strong>Siirrä toiselle taululle</strong> siirtää jokaisen tiketin ja yhdistetyn lähteen valitsemallesi taululle säilyttäen niiden tilat, ja poistaa sitten tämän taulun.",
       "<strong>Poista kaikki tiketit</strong> poistaa taulun ja kaikki sen tiketit kommentit mukaan lukien toisen vahvistuksen jälkeen. Asioita GitHubissa, Jirassa, Linearissa tai Trellossa ei kosketa."
     ],

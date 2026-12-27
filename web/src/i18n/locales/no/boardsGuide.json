@@ -61,7 +61,7 @@
       "Under <strong>Tavleinnstillinger…</strong> → <strong>Generelt</strong> velger du <strong>Slett tavle</strong> og bestemmer hva som skjer med sakene:"
     ],
     "items": [
-      "<strong>Arkiver tavle</strong> beholder tavlen og sakene som et skrivebeskyttet arkiv under <strong>Innstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverte tavler</strong>, og stopper synkroniseringen og det planlagte arbeidet.",
+      "<strong>Arkiver tavle</strong> beholder tavlen og sakene som et skrivebeskyttet arkiv under <strong>Innstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverte tavler</strong>, og stopper synkroniseringen og det planlagte arbeidet. Søkeresultater og lagrede lenker åpner saker på denne tavlen i skrivebeskyttet modus.",
       "<strong>Flytt til en annen tavle</strong> flytter hver sak og tilkoblet kilde til tavlen du velger, med statusene beholdt, og sletter deretter denne tavlen.",
       "<strong>Slett alle saker</strong> sletter tavlen og alle sakene, kommentarer inkludert, etter en ny bekreftelse. Saker i GitHub, Jira, Linear eller Trello røres ikke."
     ],

@@ -61,7 +61,7 @@
       "Under <strong>Tavlans inställningar…</strong> → <strong>Allmänt</strong> väljer du <strong>Ta bort tavla</strong> och bestämmer vad som händer med ärendena:"
     ],
     "items": [
-      "<strong>Arkivera tavla</strong> behåller tavlan och dess ärenden som ett arkiv som bara kan läsas, under <strong>Inställningar</strong> → <strong>Tavlor</strong> → <strong>Arkiverade tavlor</strong>, och stoppar dess synkronisering och schemalagda arbete.",
+      "<strong>Arkivera tavla</strong> behåller tavlan och dess ärenden som ett arkiv som bara kan läsas, under <strong>Inställningar</strong> → <strong>Tavlor</strong> → <strong>Arkiverade tavlor</strong>, och stoppar dess synkronisering och schemalagda arbete. Sökresultat och sparade länkar öppnar ärenden från den här tavlan i skrivskyddat läge.",
       "<strong>Flytta till en annan tavla</strong> flyttar varje ärende och varje ansluten källa till den tavla du väljer, med deras statusar kvar, och tar sedan bort den här tavlan.",
       "<strong>Ta bort alla ärenden</strong> tar bort tavlan och alla dess ärenden, med kommentarer, efter en andra bekräftelse. Ärenden i GitHub, Jira, Linear eller Trello påverkas inte."
     ],

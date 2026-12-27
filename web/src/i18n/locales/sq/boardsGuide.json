@@ -61,7 +61,7 @@
       "Te <strong>Cilësimet e tabelës…</strong> → <strong>Të përgjithshme</strong>, zgjidhni <strong>Fshi tabelën</strong> dhe vendosni çfarë ndodh me biletat:"
     ],
     "items": [
-      "<strong>Arkivo tabelën</strong> e ruan tabelën dhe biletat e saj si arkiv vetëm për lexim, te <strong>Cilësimet</strong> → <strong>Tabelat</strong> → <strong>Tabelat e arkivuara</strong>, dhe ndalon sinkronizimin dhe punët e programuara të saj.",
+      "<strong>Arkivo tabelën</strong> e ruan tabelën dhe biletat e saj si arkiv vetëm për lexim, te <strong>Cilësimet</strong> → <strong>Tabelat</strong> → <strong>Tabelat e arkivuara</strong>, dhe ndalon sinkronizimin dhe punët e programuara të saj. Rezultatet e kërkimit dhe lidhjet e ruajtura i hapin biletat e këtij bordi vetëm për lexim.",
       "<strong>Zhvendos te një tabelë tjetër</strong> i zhvendos të gjitha biletat dhe burimet e lidhura te tabela që zgjidhni, duke ruajtur statuset e tyre, pastaj fshin këtë tabelë.",
       "<strong>Fshi të gjitha biletat</strong> fshin tabelën dhe të gjitha biletat e saj, përfshirë komentet, pasi të konfirmoni edhe një herë. Çështjet në GitHub, Jira, Linear ose Trello nuk preken."
     ],

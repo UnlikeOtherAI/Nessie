@@ -61,7 +61,7 @@
       "V <strong>Nastavení nástěnky…</strong> → <strong>Obecné</strong> zvolte <strong>Smazat nástěnku</strong> a rozhodněte, co se stane s úkoly:"
     ],
     "items": [
-      "<strong>Archivovat nástěnku</strong> ponechá nástěnku a její úkoly jako archiv pouze pro čtení v <strong>Nastavení</strong> → <strong>Nástěnky</strong> → <strong>Archivované nástěnky</strong> a zastaví její synchronizaci a naplánovanou práci.",
+      "<strong>Archivovat nástěnku</strong> ponechá nástěnku a její úkoly jako archiv pouze pro čtení v <strong>Nastavení</strong> → <strong>Nástěnky</strong> → <strong>Archivované nástěnky</strong> a zastaví její synchronizaci a naplánovanou práci. Z výsledků vyhledávání i uložených odkazů otevřete úkoly z této nástěnky jen pro čtení.",
       "<strong>Přesunout na jinou nástěnku</strong> přesune každý úkol a připojený zdroj na nástěnku, kterou zvolíte, se zachováním jejich stavů, a pak tuto nástěnku smaže.",
       "<strong>Smazat všechny úkoly</strong> smaže nástěnku a všechny její úkoly včetně komentářů po druhém potvrzení. Problémy v GitHubu, Jiře, Linearu nebo Trellu se nemění."
     ],

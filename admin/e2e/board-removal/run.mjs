@@ -7,6 +7,18 @@ import { createConnectedBoardSourceFixtures, ids } from '../connected-board-sour
 
 const adminUrl = `http://localhost:${ADMIN_PORT}`
 const settings = `/projects/${ids.project}/boards/${ids.localBoard}/settings`
+const archivedTaskId = '99999999-9999-4999-8999-999999999999'
+const activeTaskId = '99999999-9999-4999-8999-999999999998'
+const archivedTask = {
+  ...Object.fromEntries(['agentId', 'parentTaskId', 'type', 'runId', 'dueDate', 'archivedAt', 'purpose',
+    'assigneeUserId', 'assigneeAgentId', 'assigneeName', 'ownerUserId', 'ownerName', 'createdByUserId',
+    'iterationId', 'storyPoints', 'externalLink'].map((key) => [key, null])),
+  id: archivedTaskId, organizationId: ids.organization, projectId: ids.project,
+  boardId: ids.localBoard, columnId: ids.column, position: 0, status: 'inbox', priority: 'medium',
+  title: 'Preserved ticket', detail: 'The archived ticket remains readable.', labels: [], fieldValues: {},
+  commentCount: 1, attachmentCount: 0, viewerCanEdit: false,
+  createdAt: '2026-09-27T12:00:00Z', updatedAt: '2026-09-27T12:00:00Z',
+}
 const screenshots = resolve('../e2e/screenshots/board-removal')
 await mkdir(screenshots, { recursive: true })
 
@@ -16,6 +28,8 @@ const fixture = ({ failActiveRead = false } = {}) => {
   const sourceCalls = []
   let archived = false
   let removed = false
+  let failArchiveRead = false
+  let truncated = false
   const board = (id, name, isDefault) => ({
     id, projectId: ids.project, name, isDefault, systemNameKey: null,
     iconEmoji: null, position: isDefault ? 0 : 1, filter: { sources: 'all' },
@@ -25,9 +39,23 @@ const fixture = ({ failActiveRead = false } = {}) => {
   return {
     calls, sourceCalls, unhandled: base.unhandled,
     recoverActiveRead: () => { failActiveRead = false },
+    setArchiveFailure: (value) => { failArchiveRead = value },
+    truncateBoard: () => { truncated = true },
     respond: async (route, request) => {
       const url = new URL(request.url())
       const json = (data) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
+      if (url.pathname === `/api/v1/tasks/${archivedTaskId}/evals`) {
+        return json({ taskId: archivedTaskId, evals: [], progress: null })
+      }
+      for (const id of [archivedTaskId, activeTaskId]) {
+        if (url.pathname !== `/api/v1/tasks/${id}`) continue
+        const boardId = id === archivedTaskId ? ids.localBoard : ids.board
+        return json({
+          ...archivedTask, id, boardId, parent: null, progress: null,
+          boardPlacement: { boardId, columnId: ids.column, position: 0 },
+          ...(id === activeTaskId ? { title: 'Different board', detail: 'Do not open in this archive.' } : {}),
+        })
+      }
       if (url.pathname.endsWith('/99999999-9999-4999-8999-999999999999/attachments')) return json({ attachments: [] })
       if (url.pathname.endsWith('/99999999-9999-4999-8999-999999999999/comments')) return json({
         comments: [{ id: 'fdfdfdfd-fdfd-4dfd-8dfd-fdfdfdfdfdfd', taskId: '99999999-9999-4999-8999-999999999999',
@@ -41,16 +69,7 @@ const fixture = ({ failActiveRead = false } = {}) => {
           instructions: 'Review the ticket', completedAt: null, result: 'Review evidence retained' }],
       })
       if (url.pathname === `/api/v1/tasks/projects/${ids.project}/boards/${ids.localBoard}/tasks`) return json({
-        tasks: [{
-          ...Object.fromEntries(['agentId', 'parentTaskId', 'type', 'runId', 'dueDate', 'archivedAt', 'purpose',
-            'assigneeUserId', 'assigneeAgentId', 'assigneeName', 'ownerUserId', 'ownerName', 'createdByUserId',
-            'iterationId', 'storyPoints', 'externalLink'].map((key) => [key, null])),
-          id: '99999999-9999-4999-8999-999999999999', organizationId: ids.organization, projectId: ids.project,
-          boardId: ids.localBoard, columnId: ids.column, position: 0, status: 'inbox', priority: 'medium',
-          title: 'Preserved ticket', detail: 'The archived ticket remains readable.', labels: [], fieldValues: {},
-          commentCount: 0, attachmentCount: 0, viewerCanEdit: false,
-          createdAt: '2026-09-27T12:00:00Z', updatedAt: '2026-09-27T12:00:00Z',
-        }], truncated: false, epics: [],
+        tasks: truncated ? [] : [archivedTask], truncated, epics: [],
       })
       if (url.pathname === '/api/v1/tasks/board-sources/providers') return json([{ provider: 'linear', methods: ['oauth'] }])
       if (url.pathname === '/api/v1/tasks/board-sources/connections') return json([{
@@ -64,7 +83,7 @@ const fixture = ({ failActiveRead = false } = {}) => {
         return json({ id: ids.source })
       }
       if (url.pathname === `/api/v1/tasks/projects/${ids.project}/boards`) {
-        if (failActiveRead && url.searchParams.get('archived') !== 'true') {
+        if (url.searchParams.get('archived') === 'true' ? failArchiveRead : failActiveRead) {
           return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Try again.' } } })
         }
         const local = board(ids.localBoard, 'Imported work', false)
@@ -82,6 +101,42 @@ const fixture = ({ failActiveRead = false } = {}) => {
       return base.respond(route, request)
     },
   }
+}
+
+const checkArchivedTicketLink = async (page, fixtures) => {
+  const detail = page.getByRole('dialog', { name: 'Preserved ticket', exact: true })
+  const address = `${adminUrl}${settings}?task=${archivedTaskId}`
+  await page.waitForURL(address)
+  await page.keyboard.press('Escape')
+  await detail.waitFor({ state: 'hidden' })
+  await page.waitForURL(adminUrl + settings)
+
+  // The search result knows the ticket, but it doesn't select a board.
+  const link = `${adminUrl}/projects/${ids.project}/board?task=${archivedTaskId}`
+  await page.goto(link)
+  await page.waitForURL(address)
+  await detail.getByText('The archived ticket remains readable.', { exact: true }).waitFor()
+  assert.equal(await detail.getByRole('button', { name: 'Edit description' }).count(), 0)
+  assert.equal(await page.getByTestId('task-comment-composer').count(), 0)
+  await page.reload()
+  await detail.getByText('The archived discussion remains readable.', { exact: true }).waitFor()
+
+  fixtures.truncateBoard()
+  fixtures.setArchiveFailure(true)
+  await page.goto(link)
+  const alert = page.getByRole('alert').filter({ hasText: 'That ticket’s board is not available yet.' })
+  await alert.waitFor()
+  assert.equal(await page.getByRole('dialog').count(), 0)
+  fixtures.setArchiveFailure(false)
+  await alert.getByRole('button', { name: 'Retry' }).click()
+  await page.waitForURL(address)
+  await detail.getByText('The archived ticket remains readable.', { exact: true }).waitFor()
+  assert.equal(await detail.getByRole('checkbox', { name: /Review ticket/ }).isDisabled(), true)
+
+  await page.goto(`${adminUrl}${settings}?task=${activeTaskId}`)
+  await page.getByRole('dialog').getByText('That ticket is no longer available to you.').waitFor()
+  assert.equal(await page.getByText('Do not open in this archive.').count(), 0)
+  assert.deepEqual(fixtures.calls, [{ action: 'archive' }])
 }
 
 const checkNewBoardFromArchive = async (page) => {
@@ -171,6 +226,7 @@ for (const viewport of ['desktop', 'phone']) {
           assert.equal(await page.getByRole('checkbox', { name: /Review ticket/ }).isDisabled(), true)
           assert.equal(await page.getByRole('dialog').getByRole('button', { name: /Save result|Edit comment|Delete comment/ }).count(), 0)
           await page.screenshot({ path: resolve(screenshots, `${viewport}-archived-ticket.png`), fullPage: true })
+          await checkArchivedTicketLink(page, fixtures)
         }
         assert.deepEqual(errors, [])
       } finally { await context.close() }
