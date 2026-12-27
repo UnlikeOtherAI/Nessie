@@ -13,10 +13,7 @@ import {
   useReplaceInSpreadsheet,
   useRestructureSpreadsheet,
   useSaveSpreadsheetVersion,
-  useSetSpreadsheetFilter,
   useSpreadsheetBootstrap,
-  useSpreadsheetFilter,
-  type SpreadsheetFilterCriterion,
   type SpreadsheetReplaceResult,
 } from '../../../../facades/knowledge/spreadsheet-hooks'
 import { useViewport } from '../../../../hooks/useViewport'
@@ -27,9 +24,7 @@ import { OVERLAY_LAYER } from '../../../../navigation/overlay'
 import { KnowledgePane } from '../KnowledgePane'
 import { Notice } from '../../../primitives/Notice'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
-import { FilterChipsBar } from './FilterChipsBar'
-import { FilterHeaderButtons } from './FilterHeaderButtons'
-import { FilterPopover } from './FilterPopover'
+import { useSpreadsheetFilters } from './useSpreadsheetFilters'
 import { FindReplacePopover } from './FindReplacePopover'
 import { PresenceStrip, hasPresenceToShow, type PresenceStripProps } from '../../../shared/presence/PresenceStrip'
 import { SpreadsheetActionBar, type SpreadsheetActionId } from './SpreadsheetActionBar'
@@ -45,44 +40,20 @@ import { WorkbookHost, type WorkbookSession } from './WorkbookHost'
 import type { BridgeFlush, PresenceFrame } from './spreadsheet-model-bridge'
 import type { FindMatch, FindOptions } from './spreadsheet-find'
 
-/**
- * A spreadsheet page's pane.
- *
- * Rule zero is satisfied without a new route or a new surface row: this is what
- * `KnowledgeDocumentPane` renders when `page.kind === 'spreadsheet'`, so every
- * existing knowledge doorway — My Docs, a space, a project's Docs tab, an
- * agent's own documents (its Instructions tab), a ticket's documents, a `kb_search` hit — already
- * reaches it.
- *
- * Phase 3a owns everything here except the live lane. The seams left for
- * Phase 3b are named `onSession`, `onPresence` and `peers`: 3b supplies the
- * hook that turns a flush into a submitted batch and a frame into a presence
- * event, and hangs its overlay off the same `hostRef` the filter buttons use.
- */
-
 type SpreadsheetPaneProps = {
   canWrite: boolean
   screen?: boolean
   hideNavigation?: boolean
   onBack?: () => void
   page: KnowledgePageRecord
-  /** The shared presence layer, from the live lane; absent in the static pane. */
   presence?: PresenceStripProps['presence']
-  /** Phase 3b's submit door. Absent in 3a: local edits stay in the browser. */
   onFlush?: (flush: BridgeFlush) => void
   onPresence?: (frame: PresenceFrame) => void
   onSession?: (session: WorkbookSession | null) => void
-  /** Phase 3b reports the lane's state; 3a renders the offline notice for it. */
   liveStatus?: 'connecting' | 'live' | 'offline'
   /** Set while the server is rebuilding on a newer engine: the grid is read-only. */
   engineMigrating?: boolean
-  /**
-   * The pre-destructive snapshot to offer a Restore for. 3a owns the notice;
-   * the *trigger* is a batch's summary arriving on the live lane (Phase 3b) or
-   * an agent's tool result (Phase 4), so it is a prop rather than something
-   * this pane could know on its own. The pane still owns dismissal, and the
-   * Restore inside it goes through the same mutation as History's.
-   */
+  /** A snapshot taken before a destructive edit. Restore uses the same mutation as History. */
   versionNotice?: SpreadsheetVersionSavedNotice | null
 }
 
@@ -122,7 +93,6 @@ export const SpreadsheetPane = ({
   const [fullscreen, setFullscreen] = useState(false)
   const [formatBarVisible, setFormatBarVisible] = useState(false)
   const [open, setOpen] = useState<null | 'export' | 'find' | 'history' | 'save-version' | 'sort'>(null)
-  const [filterColumn, setFilterColumn] = useState<number | null>(null)
   // Dismissed locally, supplied from outside: a new snapshot arriving replaces
   // a dismissed one rather than staying hidden behind it.
   const [dismissedNotice, setDismissedNotice] = useState<string | null>(null)
@@ -130,9 +100,7 @@ export const SpreadsheetPane = ({
     ? versionNotice
     : null
   const [replaceResult, setReplaceResult] = useState<SpreadsheetReplaceResult>()
-  // Every write in this pane is fire-and-forget from the grid's point of view:
-  // nothing here is a form with a field to hang an error on, so a refusal that
-  // is not said out loud is a refusal nobody sees. One line, last error wins.
+  // Grid actions share one dismissible error.
   const [actionError, setActionError] = useState<string | null>(null)
   const onActionError = (what: string) => () =>
     setActionError(t('actionFailed', { action: what }))
@@ -140,18 +108,7 @@ export const SpreadsheetPane = ({
   // Read by the fullscreen Escape handler, which must not re-subscribe on every
   // surface toggle.
   const openRef = useRef<boolean>(false)
-  const filterAnchor = useRef<HTMLButtonElement>(null)
   const findAnchor = useRef<HTMLButtonElement>(null)
-  const columnAnchor = useRef<HTMLButtonElement | null>(null)
-  const gridBounds = useRef<HTMLDivElement>(null)
-  // State, not a ref: IronCalc's scroll element only exists after the widget
-  // mounts, and a ref assignment schedules no render, so the overlay would
-  // measure once against `null` and never look again.
-  const [scrollContainer, setScrollContainer] = useState<HTMLElement | null>(null)
-
-  const filterQuery = useSpreadsheetFilter(page.id, sheet)
-  const filterModel = filterQuery.data ?? null
-  const filterMutations = useSetSpreadsheetFilter(page.id)
 
   const sheets = useMemo(
     () => (bootstrap?.sheets ?? []).map((info) => ({ index: info.index, name: info.name })),
@@ -159,6 +116,10 @@ export const SpreadsheetPane = ({
   )
   const sheetName = sheets.find((entry) => entry.index === sheet)?.name ?? t('defaultSheetName')
   const model: Model | null = session?.model ?? null
+  const filters = useSpreadsheetFilters({
+    canWrite: canWrite && !engineMigrating,
+    model, onError: onActionError, pageId: page.id, revision, selection, sheet,
+  })
 
   // Fullscreen is an overlay, not a route: Back closes it before it can pop the
   // page. It deliberately does *not* go through `useOverlay` — that primitive
@@ -223,37 +184,6 @@ export const SpreadsheetPane = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // The scroll element the overlays measure against appears only once IronCalc
-  // has mounted its worksheet, so it is looked up after the session arrives.
-  useEffect(() => {
-    setScrollContainer(
-      session
-        ? gridBounds.current?.querySelector<HTMLElement>('.ic-worksheet-sheet-container') ?? null
-        : null,
-    )
-  }, [session, revision])
-
-  const headerLabels = useMemo(() => {
-    if (!model || !filterModel) return undefined
-    const labels: Record<number, string> = {}
-    for (let column = filterModel.range.c0; column <= filterModel.range.c1; column += 1) {
-      labels[column] = model.getFormattedCellValue(sheet, filterModel.range.r0, column)
-    }
-    return labels
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterModel, model, revision, sheet])
-
-  const columnValues = useMemo(() => {
-    if (!model || !filterModel || filterColumn === null) return []
-    const seen = new Set<string>()
-    for (let row = filterModel.range.r0 + 1; row <= filterModel.range.r1; row += 1) {
-      const value = model.getFormattedCellValue(sheet, row, filterColumn)
-      if (value) seen.add(value)
-    }
-    return [...seen].sort((left, right) => left.localeCompare(right))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterColumn, filterModel, model, revision, sheet])
-
   const download = (path: string, filename: string): void => {
     void downloadAuthedPath(path, filename, token)
   }
@@ -261,7 +191,7 @@ export const SpreadsheetPane = ({
   const onAction = (id: SpreadsheetActionId): void => {
     switch (id) {
       case 'filter':
-        setFilterColumn(selection?.c0 ?? filterModel?.range.c0 ?? 1)
+        filters.show()
         break
       case 'format-bar':
         setFormatBarVisible((value) => !value)
@@ -297,27 +227,17 @@ export const SpreadsheetPane = ({
 
   const busy = restoreVersion.isPending || saveVersion.isPending
 
-  // IronCalc's workbook container takes focus back after any of our surfaces
-  // has taken it — measured: with the sort dialog open, `document.activeElement`
-  // is `.ic-workbook-container`, not the dialog. Two things break silently as a
-  // result. A modal's Escape and focus trap are installed by `useModalA11y` on
-  // the *panel*, so a panel that has lost focus has lost both. A popover's
-  // Escape rides a document listener, and the widget's own Escape handler stops
-  // the event inside React's root before it gets there. Worse, a find box that
-  // cannot hold focus sends the next keystroke into a cell.
-  //
-  // `inert` is the fix and the right semantics: while one of our surfaces is
-  // up, the grid behind it is inert. The funnel buttons go inert with it, which
-  // is correct — a second column's filter waits for the first to be answered.
-  const overlayOpen = open !== null || filterColumn !== null
+  // IronCalc reclaims focus and swallows Escape. Keep the grid inert only
+  // while a visible dialog or popover owns these keystrokes.
+  const overlayOpen = open !== null || filters.open
   openRef.current = overlayOpen
 
   // The same floating controls as documents, in both inline and fullscreen views.
   const actionBar = (
     <SpreadsheetActionBar
       canWrite={canWrite && !engineMigrating}
-      filterButtonRef={filterAnchor}
-      filterOpen={filterColumn !== null}
+      filterButtonRef={filters.toolbar}
+      filterOpen={filters.open}
       findButtonRef={findAnchor}
       findOpen={open === 'find'}
       formatBarVisible={formatBarVisible}
@@ -337,25 +257,7 @@ export const SpreadsheetPane = ({
       {fullscreen && strip ? <div className="flex px-3 py-1">{strip}</div> : null}
       {actionBar}
 
-      {filterModel ? (
-        <FilterChipsBar
-          headerLabels={headerLabels}
-          model={filterModel}
-          onClearAll={() =>
-            filterMutations.clear.mutate(sheet, { onError: onActionError(t('clearFiltersAction')) })}
-          onClearColumn={(column) => {
-            const columns = { ...filterModel.columns }
-            delete columns[column]
-            filterMutations.set.mutate(
-              { model: { ...filterModel, columns }, sheet },
-              { onError: onActionError(t('clearFilterAction')) },
-            )
-          }}
-          onReapply={() =>
-            filterMutations.reapply.mutate(sheet, { onError: onActionError(t('reapply')) })}
-          pending={filterMutations.reapply.isPending || filterMutations.set.isPending}
-        />
-      ) : null}
+      {filters.chips}
 
       {engineMigrating ? (
         <Notice className="mx-3 mt-2" size="sm" tone="warning">
@@ -415,7 +317,7 @@ export const SpreadsheetPane = ({
           data-format-bar={formatBarVisible || !phone ? 'shown' : 'hidden'}
           data-theme="daylight"
           inert={overlayOpen}
-          ref={gridBounds}
+          ref={filters.gridBounds}
         >
           <WorkbookHost
             bootstrap={bootstrap}
@@ -424,21 +326,7 @@ export const SpreadsheetPane = ({
             onPresence={handlePresence}
             onSession={handleSession}
           />
-          {filterModel ? (
-            <FilterHeaderButtons
-              activeColumns={new Set(Object.keys(filterModel.columns).map(Number))}
-              bounds={gridBounds.current}
-              container={scrollContainer}
-              model={model}
-              onOpen={(column, anchor) => {
-                columnAnchor.current = anchor
-                setFilterColumn(column)
-              }}
-              range={filterModel.range}
-              revision={revision}
-              sheet={sheet}
-            />
-          ) : null}
+          {filters.headers}
         </div>
       ) : (
         <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">
@@ -448,7 +336,7 @@ export const SpreadsheetPane = ({
 
       {open === 'sort' && selection ? (
         <SpreadsheetSortDialog
-          headerLabels={headerLabels}
+          headerLabels={filters.headerLabels}
           onClose={() => setOpen(null)}
           onSubmit={(request) => {
             restructure.mutate(
@@ -482,7 +370,7 @@ export const SpreadsheetPane = ({
 
       {open === 'export' ? (
         <SpreadsheetExportDialog
-          filtered={Boolean(filterModel)}
+          filtered={filters.filtered}
           onClose={() => setOpen(null)}
           onExport={({ format, sheet: only }) => {
             download(
@@ -531,52 +419,7 @@ export const SpreadsheetPane = ({
         </div>
       ) : null}
 
-      {filterColumn !== null && filterModel ? (
-        <FilterPopover
-          anchorRef={columnAnchor.current ? columnAnchor : filterAnchor}
-          column={filterColumn}
-          columnValues={columnValues}
-          criterion={filterModel.columns[filterColumn]}
-          headerLabel={headerLabels?.[filterColumn]}
-          onApply={(criterion: SpreadsheetFilterCriterion) => {
-            filterMutations.set.mutate(
-              {
-                model: {
-                  ...filterModel,
-                  columns: { ...filterModel.columns, [filterColumn]: criterion },
-                },
-                sheet,
-              },
-              { onError: onActionError(t('filter')) },
-            )
-            setFilterColumn(null)
-          }}
-          onClear={() => {
-            const columns = { ...filterModel.columns }
-            delete columns[filterColumn]
-            filterMutations.set.mutate(
-              { model: { ...filterModel, columns }, sheet },
-              { onError: onActionError(t('clearFilterAction')) },
-            )
-            setFilterColumn(null)
-          }}
-          onClose={() => setFilterColumn(null)}
-          onSort={(direction) => {
-            restructure.mutate(
-              {
-                action: 'sort',
-                hasHeaderRow: true,
-                keys: [{ column: filterColumn, direction }],
-                range: filterModel.range,
-                sheet,
-              },
-              { onError: onActionError(t('sort')) },
-            )
-            setFilterColumn(null)
-          }}
-          open
-        />
-      ) : null}
+      {filters.panel}
 
       <FindReplacePopover
         anchorRef={findAnchor}

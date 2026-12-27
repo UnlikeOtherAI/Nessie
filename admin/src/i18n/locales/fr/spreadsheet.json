@@ -2,6 +2,7 @@
   "sort": "Trier…",
   "sortRange": "Trier une plage",
   "filter": "Filtrer",
+  "filterNeedsRows": "Sélectionnez une plage avec une ligne d’en-tête et au moins une ligne de données.",
   "filterRowsByColumn": "Filtrer les lignes par colonne",
   "findReplace": "Rechercher et remplacer",
   "findReplaceShortcut": "Rechercher et remplacer (⌘F)",

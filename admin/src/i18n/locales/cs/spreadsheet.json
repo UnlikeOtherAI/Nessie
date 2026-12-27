@@ -2,6 +2,7 @@
   "sort": "Seřadit…",
   "sortRange": "Seřadit oblast",
   "filter": "Filtr",
+  "filterNeedsRows": "Vyberte oblast se záhlavím a alespoň jedním řádkem dat.",
   "filterRowsByColumn": "Filtrovat řádky podle sloupce",
   "findReplace": "Najít a nahradit",
   "findReplaceShortcut": "Najít a nahradit (⌘F)",

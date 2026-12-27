@@ -2,6 +2,7 @@
   "sort": "Sortieren…",
   "sortRange": "Bereich sortieren",
   "filter": "Filter",
+  "filterNeedsRows": "Wähle einen Bereich mit einer Kopfzeile und mindestens einer Datenzeile aus.",
   "filterRowsByColumn": "Zeilen nach Spalte filtern",
   "findReplace": "Suchen und ersetzen",
   "findReplaceShortcut": "Suchen und ersetzen (⌘F)",

@@ -70,6 +70,7 @@ export const SpreadsheetActionBar = ({
       pressed: filterOpen,
       ref: filterButtonRef,
       title: t('filterRowsByColumn'),
+      writeOnly: true,
     },
     {
       icon: 'search',

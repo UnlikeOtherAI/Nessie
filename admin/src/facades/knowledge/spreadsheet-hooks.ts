@@ -1,6 +1,8 @@
 import {
   SpreadsheetBootstrapSchema,
+  SpreadsheetLayoutSchema,
   type SpreadsheetBootstrap,
+  type SpreadsheetLayout,
   type SpreadsheetSelection,
 } from '@nessie/schemas'
 import { uploadFileWithProgress, type UploadProgress } from '../../lib/upload-xhr'
@@ -37,6 +39,7 @@ export type SpreadsheetFilterCriterion =
 export type SpreadsheetFilterModel = {
   appliedAtSeq: string
   columns: Record<number, SpreadsheetFilterCriterion>
+  hiddenRows: number[]
   range: SpreadsheetSelection
   sort?: { column: number; direction: 'asc' | 'desc' }
 }
@@ -118,6 +121,17 @@ export const useSpreadsheetFilter = (pageId?: string, sheet?: number) =>
       return envelope?.filter ?? null
     },
     queryKey: knowledgeKeys.spreadsheetFilter(pageId, sheet),
+  })
+
+/** Only a first filter needs the sheet's used extent. A saved filter already carries its range. */
+export const useFilterLayout = (pageId: string, sheet: number, enabled: boolean) =>
+  useApiQuery<SpreadsheetLayout>({
+    enabled,
+    path: withQueryParams(`${base}/pages/${pageId}/spreadsheet/layout`, { sheet }),
+    schema: SpreadsheetLayoutSchema,
+    queryKey: [...knowledgeKeys.spreadsheet(pageId), 'filter-layout', sheet],
+    staleTime: 0,
+    refetchOnWindowFocus: false,
   })
 
 export const useSetSpreadsheetFilter = (pageId?: string) => {

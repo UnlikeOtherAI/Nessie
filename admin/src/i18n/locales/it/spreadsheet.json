@@ -2,6 +2,7 @@
   "sort": "Ordina…",
   "sortRange": "Ordina un intervallo",
   "filter": "Filtra",
+  "filterNeedsRows": "Seleziona un intervallo con una riga di intestazione e almeno una riga di dati.",
   "filterRowsByColumn": "Filtra righe per colonna",
   "findReplace": "Trova e sostituisci",
   "findReplaceShortcut": "Trova e sostituisci (⌘F)",
