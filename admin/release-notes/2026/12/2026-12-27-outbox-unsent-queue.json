@@ -3,6 +3,7 @@
   "audience": "system",
   "title": "Return to the full Outbox",
   "changes": [
-    "On the web, pressing × beside “Not sent yet” opens To review and brings back the Sent and Won’t send tabs."
+    "Press × beside “Not sent yet” to bring back the Sent and Won’t send tabs. Your selected status and other filters stay in place.",
+    "On the web, screen readers now announce which Outbox filter each × removes."
   ]
 }
