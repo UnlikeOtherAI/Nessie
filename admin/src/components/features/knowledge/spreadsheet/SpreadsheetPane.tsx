@@ -205,7 +205,7 @@ export const SpreadsheetPane = ({
   // cannot see a canvas, so leaving it to the browser finds nothing at all.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'f' || !(event.metaKey || event.ctrlKey)) return
+      if (openRef.current || event.key !== 'f' || !(event.metaKey || event.ctrlKey)) return
       event.preventDefault()
       setOpen('find')
     }
@@ -289,11 +289,11 @@ export const SpreadsheetPane = ({
           notice={notice}
           onDismiss={() => setDismissedNotice(notice.versionId)}
           onRestore={canEdit ? (versionId) => {
+            setActionError(null)
             restoreVersion.mutate(
               { pageId: page.id, versionId },
-              { onError: onActionError(t('restore')) },
+              { onError: onActionError(t('restore')), onSuccess: () => setDismissedNotice(versionId) },
             )
-            setDismissedNotice(notice.versionId)
           } : undefined}
           pending={busy}
         />
@@ -352,11 +352,13 @@ export const SpreadsheetPane = ({
 
       {open === 'save-version' ? (
         <VersionNameDialog
-          onClose={() => setOpen(null)}
-          onSubmit={(changeComment) => {
-            saveVersion.mutate({ changeComment }, { onError: onActionError(t('saveVersion')) })
+          error={saveVersion.isError ? t('actionFailed', { action: t('saveVersion') }) : undefined}
+          maxLength={500}
+          onClose={() => {
+            saveVersion.reset()
             setOpen(null)
           }}
+          onSubmit={(changeComment) => saveVersion.mutate({ changeComment }, { onSuccess: () => setOpen(null) })}
           open
           pending={saveVersion.isPending}
           submitLabel={t('saveVersion')}
@@ -405,11 +407,7 @@ export const SpreadsheetPane = ({
                     `${page.title}.xlsx`,
                     token,
                   )}
-                onRestore={(versionId) =>
-                  restoreVersion.mutate(
-                    { pageId: page.id, versionId },
-                    { onError: onActionError(t('restore')) },
-                  )}
+                pageId={page.id}
                 pending={busy}
                 versions={versions}
               />}

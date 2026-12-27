@@ -105,6 +105,16 @@ const options = new URLSearchParams(window.location.search)
 const canWrite = options.get('readonly') !== '1'
 let historyReads = 0
 const exportsRequested: Record<string, string>[] = []
+const versionNames: string[] = []
+const restores: string[] = []
+const versions = options.get('history') === 'empty' ? [] : [
+  version(3, 'agent', 'before: delete rows 2-4'),
+  version(2, 'user', 'named: before the Q4 re-forecast'),
+  version(1, 'user', 'import: q3-forecast.xlsx'),
+]
+const refuseWrite = () => Response.json({
+  error: { code: 'VERSION_UNAVAILABLE', message: 'The version could not be written' },
+}, { status: 503 })
 
 const bootstrap = {
   batches: [],
@@ -140,6 +150,7 @@ window.fetch = async (input, init) => {
   // The wasm and the `.icalc` are real assets served by this same origin.
   if (!url.pathname.startsWith('/api/')) return realFetch(input as RequestInfo, init)
   if (url.pathname === '/api/auth/me') return Response.json({ data: me })
+  const method = init?.method ?? (input instanceof Request ? input.method : 'GET')
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet`) {
     return Response.json({ data: bootstrap })
   }
@@ -164,7 +175,6 @@ window.fetch = async (input, init) => {
     } })
   }
   if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet/filters/0`) {
-    const method = init?.method ?? (input instanceof Request ? input.method : 'GET')
     if (method === 'PUT') {
       const body = input instanceof Request ? await input.json() : JSON.parse(String(init?.body))
       filterModel = SpreadsheetFilterModelSchema.parse(body)
@@ -177,14 +187,26 @@ window.fetch = async (input, init) => {
     if (options.get('history') === 'retry' && historyReads === 1) {
       return Response.json({ error: { code: 'UNAVAILABLE', message: 'History unavailable' } }, { status: 503 })
     }
-    if (options.get('history') === 'empty') return Response.json({ data: [] })
-    return Response.json({
-      data: [
-        version(3, 'agent', 'before: delete rows 2-4'),
-        version(2, 'user', 'named: before the Q4 re-forecast'),
-        version(1, 'user', 'import: q3-forecast.xlsx'),
-      ],
-    })
+    return Response.json({ data: versions })
+  }
+  if (method === 'POST' && url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet/versions`) {
+    const body = input instanceof Request ? await input.json() : JSON.parse(String(init?.body))
+    if (!canWrite || typeof body.changeComment !== 'string' || !body.changeComment || body.changeComment.length > 500) {
+      return new Response(null, { status: 400 })
+    }
+    versionNames.push(body.changeComment)
+    if (options.get('writes') === 'retry' && versionNames.length === 1) return refuseWrite()
+    const saved = version((versions[0]?.versionNumber ?? 0) + 1, 'user', `named: ${body.changeComment}`)
+    versions.unshift(saved)
+    return Response.json({ data: { seq: 0, versionId: saved.id } }, { status: 201 })
+  }
+  if (method === 'POST' && url.pathname.endsWith('/restore')) {
+    const target = versions.find((item) => url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/versions/${item.id}/restore`)
+    if (!canWrite || !target) return new Response(null, { status: 404 })
+    const first = !restores.includes(target.id)
+    restores.push(target.id)
+    if (options.get('writes') === 'retry' && first) return refuseWrite()
+    return Response.json({ data: page })
   }
   return Response.json({ data: null })
 }
@@ -199,7 +221,9 @@ declare global {
     __spreadsheetShell?: {
       cellPoint: (row: number, column: number) => { x: number; y: number }
       exportsRequested: Record<string, string>[]
+      restores: string[]
       selection: () => number[]
+      versionNames: string[]
     }
   }
 }
@@ -211,6 +235,8 @@ const publishDriver = (session: WorkbookSession | null): void => {
   }
   window.__spreadsheetShell = {
     exportsRequested,
+    restores,
+    versionNames,
     cellPoint: (row, column) => {
       const container = document.querySelector('.ic-worksheet-sheet-container')
       const frame = container?.getBoundingClientRect() ?? { left: 0, top: 0 }

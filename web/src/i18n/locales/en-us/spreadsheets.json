@@ -84,7 +84,7 @@
         "A spreadsheet has no draft and no Publish: what you type is saved straight away. Versions are your safety net."
       ],
       "items": [
-        "<strong>Save version</strong> saves a named version you can come back to.",
+        "<strong>Save version</strong> saves a named version you can come back to. If saving fails, the name you typed stays in the dialog. If restoring fails, try again from the notice or confirmation.",
         "Nessie automatically saves a version before actions such as deleting rows, after a few minutes of inactivity and every 200 edits. A notice shows what changed and who made the change. You’ll only see <strong>Restore</strong> if you can edit the spreadsheet.",
         "<strong>History</strong> lists the versions. Download any of them as .xlsx, or restore one; the current state is saved as a version first, so restoring never loses anything. If history fails to load, you can retry in the same panel."
       ]

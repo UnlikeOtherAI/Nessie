@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import type { KnowledgeVersionRecord } from '../../../../facades/knowledge/hooks'
+import { useRestoreKnowledgeVersion, type KnowledgeVersionRecord } from '../../../../facades/knowledge/hooks'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { EmptyState } from '../../../shared/EmptyState'
 import { FormError } from '../../../shared/FormActions'
@@ -32,7 +32,7 @@ type SpreadsheetHistoryPanelProps = {
   canRestore: boolean
   /** Serves the xlsx rendition of that version. */
   onDownload: (versionId: string) => Promise<void>
-  onRestore: (versionId: string) => void
+  pageId: string
   pending?: boolean
   versions: KnowledgeVersionRecord[]
 }
@@ -43,13 +43,14 @@ const authorLine = (version: KnowledgeVersionRecord, locale: string): string =>
 export const SpreadsheetHistoryPanel = ({
   canRestore,
   onDownload,
-  onRestore,
+  pageId,
   pending = false,
   versions,
 }: SpreadsheetHistoryPanelProps) => {
   const { t, i18n } = useTranslation('spreadsheet')
   const { t: knowledge } = useTranslation('knowledgeContent')
   const transfer = useDocumentDownload(onDownload)
+  const restore = useRestoreKnowledgeVersion()
   const [confirming, setConfirming] = useState<KnowledgeVersionRecord | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = versions.find((version) => version.id === selectedId) ?? versions[0] ?? null
@@ -151,19 +152,23 @@ export const SpreadsheetHistoryPanel = ({
       <ConfirmDialog
         blocking
         body={
-          confirming
-            ? t('restoreConfirmBody', { version: confirming.versionNumber })
-            : undefined
+          confirming ? <>
+            {t('restoreConfirmBody', { version: confirming.versionNumber })}
+            <FormError className="mt-3">{restore.isError ? t('actionFailed', { action: t('restore') }) : null}</FormError>
+          </> : undefined
         }
         cancelLabel={t('cancel')}
         confirmLabel={t('restore')}
-        onCancel={() => setConfirming(null)}
-        onConfirm={() => {
-          if (confirming) onRestore(confirming.id)
+        onCancel={() => {
+          restore.reset()
           setConfirming(null)
         }}
-        open={confirming !== null}
-        pending={pending}
+        onConfirm={() => {
+          if (!confirming || !canRestore || pending || restore.isPending) return
+          restore.mutate({ pageId, versionId: confirming.id }, { onSuccess: () => setConfirming(null) })
+        }}
+        open={canRestore && confirming !== null}
+        pending={pending || restore.isPending}
         title={confirming ? t('restoreVersionQuestion', { version: confirming.versionNumber }) : t('restore')}
       />
     </div>

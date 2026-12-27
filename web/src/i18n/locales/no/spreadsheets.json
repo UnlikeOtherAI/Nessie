@@ -84,7 +84,7 @@
         "Et spreadsheet har ingen utkast og ingen Publiser: det du skriver, lagres med en gang. Versjoner er sikkerhetsnettet ditt."
       ],
       "items": [
-        "<strong>Lagre versjon</strong> lagrer en navngitt versjon du kan gå tilbake til.",
+        "<strong>Lagre versjon</strong> lagrer en navngitt versjon du kan gå tilbake til. Hvis lagringen mislykkes, blir navnet du skrev inn, stående. Hvis gjenopprettingen mislykkes, kan du prøve igjen fra varselet eller bekreftelsesvinduet.",
         "Nessie tar også en versjon av seg selv før noe destruktivt, for eksempel sletting av rader, etter noen få stille minutter, og hver 200. redigering. Et varsel viser hva som ble endret, og hvem som gjorde det. Du ser bare knappen <strong>Gjenopprett</strong> hvis du kan redigere regnearket.",
         "<strong>Historikk</strong> lister versjonene. Last ned en av dem som .xlsx, eller gjenopprett en; den nåværende tilstanden lagres først som en versjon, så gjenoppretting aldri mister noe. Hvis historikken ikke lastes inn, kan du prøve igjen i samme panel."
       ]

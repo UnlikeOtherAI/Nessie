@@ -16,6 +16,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, VIEWPORTS } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkDownloads } from './downloads.mjs'
+import { checkVersionWrites } from './versions.mjs'
 import {
   assertClassicWorkbook, assertThemeSwitchKeepsEdit, setAppTheme, WORKBOOK_APP_THEMES,
 } from './classic-theme.mjs'
@@ -314,6 +315,7 @@ try {
     assert.equal(await historyLayer.getByText('Save version').count(), 0)
 
     await checkDownloads(page, url)
+    await checkVersionWrites(page, url)
     assert.equal(errors.length, 0, `Dialog errors: ${errors.join(' | ')}`)
     await context.close()
   }

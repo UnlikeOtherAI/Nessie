@@ -84,7 +84,7 @@
         "Spreadsheet nima osnutka in nima Objavi: kar vtipkate, se shrani takoj. Različice so vaša varnostna mreža."
       ],
       "items": [
-        "<strong>Shrani različico</strong> shrani poimenovano različico, na katero se lahko vrnete.",
+        "<strong>Shrani različico</strong> shrani poimenovano različico, na katero se lahko vrnete. Če shranjevanje ne uspe, vneseno ime ostane. Če obnovitev ne uspe, poskusite znova v obvestilu ali potrditvenem oknu.",
         "Nessie tudi sam ustvari različico, preden se zgodi karkoli uničujočega, na primer brisanje vrstic, po nekaj mirnih minutah in vsakih 200 urejanj. Obvestilo pokaže, kaj se je spremenilo in kdo je spremembo naredil. Gumb <strong>Obnovi</strong> vidite le, če lahko urejate preglednico.",
         "<strong>Zgodovina</strong> našteje različice. Katero koli prenesite kot .xlsx ali jo obnovite; trenutno stanje se najprej shrani kot različica, zato obnova nikoli ne izgubi ničesar. Če se zgodovina ne naloži, poskusite znova na isti plošči."
       ]
