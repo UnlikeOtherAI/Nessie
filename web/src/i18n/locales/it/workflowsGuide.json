@@ -34,7 +34,7 @@
       "Scegli <strong>Crea workflow</strong>. Da quel momento il flusso di lavoro si salva da solo mentre lo modifichi. Quando esci dall’editor, Nessie invia le modifiche in sospeso. Se la connessione si interrompe durante il salvataggio, scegli Riprova per salvare senza avviare il flusso di lavoro."
     ],
     "items": [
-      "<strong>Collegamenti:</strong> trascina dall’uscita di un passaggio verso il passaggio successivo. Ogni passaggio deve far parte di un’unica catena. Un passaggio ha un collegamento in uscita, tranne un classificatore, che ne ha uno per ogni esito. I rami non possono ricongiungersi e la catena non può fare un ciclo.",
+      "<strong>Collegamenti:</strong> trascina dall’uscita di un passaggio verso il passaggio successivo. Ogni passaggio deve far parte di un’unica catena. Un passaggio ha un collegamento in uscita, tranne un classificatore, che ne ha uno per ogni esito. I rami non possono ricongiungersi e la catena non può fare un ciclo. Per i punteggi, il primo intervallo inizia sempre da 0. Quando aggiungi un intervallo, viene diviso l’ultimo che ammette un altro valore iniziale.",
       "<strong>Spostarsi:</strong> <strong>Seleziona (V)</strong> trascina i passaggi e <strong>Sposta (H)</strong> trascina l’area di disegno. <strong>Mostra tutti i passaggi</strong> adatta l’intero flusso di lavoro allo schermo.",
       "<strong>Rimuovere un passaggio:</strong> selezionalo e scegli <strong>Rimuovi passaggio</strong>, oppure premi Canc. Nessie chiede prima conferma, perché non c’è annulla.",
       "<strong>Nelle app per telefono:</strong> trascina un passaggio per spostarlo. Per collegare due passaggi, tocca l’uscita del primo e scegli il successivo dall’elenco."

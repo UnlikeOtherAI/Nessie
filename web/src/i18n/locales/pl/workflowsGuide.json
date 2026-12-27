@@ -34,7 +34,7 @@
       "Wybierz <strong>Utwórz przepływ pracy</strong>. Od tej chwili przepływ zapisuje się sam, gdy go zmieniasz. Po wyjściu z edytora Nessie wysyła wszystkie oczekujące zmiany. Jeśli podczas zapisywania połączenie zostanie przerwane, spróbuj ponownie zapisać zmiany bez uruchamiania przepływu pracy."
     ],
     "items": [
-      "<strong>Połączenia:</strong> przeciągnij z wyjścia kroku do następnego kroku. Każdy krok musi należeć do jednego łańcucha. Krok ma jedno połączenie wychodzące, z wyjątkiem klasyfikatora, który ma po jednym dla każdego wyniku. Gałęzie nie mogą się ponownie połączyć, a łańcuch nie może się zapętlać.",
+      "<strong>Połączenia:</strong> przeciągnij z wyjścia kroku do następnego kroku. Każdy krok musi należeć do jednego łańcucha. Krok ma jedno połączenie wychodzące, z wyjątkiem klasyfikatora, który ma po jednym dla każdego wyniku. Gałęzie nie mogą się ponownie połączyć, a łańcuch nie może się zapętlać. Przy punktacji pierwszy zakres zawsze zaczyna się od 0. Dodanie zakresu dzieli ostatni zakres, w którym jest miejsce na nową wartość początkową.",
       "<strong>Poruszanie się:</strong> <strong>Zaznacz (V)</strong> przeciąga kroki, a <strong>Przesuń (H)</strong> przeciąga płótno. <strong>Pokaż wszystkie kroki</strong> dopasowuje cały przepływ do ekranu.",
       "<strong>Usuwanie kroku:</strong> zaznacz go i wybierz <strong>Usuń krok</strong> albo naciśnij Delete. Nessie najpierw zapyta, bo nie ma cofnięcia.",
       "<strong>W aplikacjach na telefon:</strong> przeciągnij krok, aby go przesunąć. Aby połączyć dwa kroki, dotknij wyjścia pierwszego i wybierz następny z listy."

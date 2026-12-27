@@ -34,7 +34,7 @@
       "Valitse <strong>Luo työnkulku</strong>. Tästä eteenpäin työnkulku tallentuu itsestään, kun muutat sitä. Kun poistut editorista, Nessie lähettää odottavat muutokset. Jos yhteys katkeaa tallennuksen aikana, voit yrittää tallentaa uudelleen käynnistämättä työnkulkua."
     ],
     "items": [
-      "<strong>Yhteydet:</strong> vedä vaiheen ulostulosta seuraavaan vaiheeseen. Jokaisen vaiheen on kuuluttava yhteen ketjuun. Vaiheesta lähtee yksi yhteys, paitsi luokittelijasta, jolla on yksi yhteys jokaista tulosta kohden. Haarat eivät voi yhtyä uudelleen, eikä ketju voi kiertää.",
+      "<strong>Yhteydet:</strong> vedä vaiheen ulostulosta seuraavaan vaiheeseen. Jokaisen vaiheen on kuuluttava yhteen ketjuun. Vaiheesta lähtee yksi yhteys, paitsi luokittelijasta, jolla on yksi yhteys jokaista tulosta kohden. Haarat eivät voi yhtyä uudelleen, eikä ketju voi kiertää. Pisteytyksessä ensimmäinen väli alkaa aina nollasta. Kun lisäät välin, viimeinen väli, johon mahtuu uusi alkuarvo, jaetaan kahtia.",
       "<strong>Liikkuminen:</strong> <strong>Valitse (V)</strong> vetää vaiheita ja <strong>Liiku (H)</strong> vetää piirtoaluetta. <strong>Näytä kaikki vaiheet</strong> sovittaa koko työnkulun näytölle.",
       "<strong>Vaiheen poistaminen:</strong> valitse se ja valitse <strong>Poista vaihe</strong> tai paina Delete. Nessie kysyy ensin, koska kumoamista ei ole.",
       "<strong>Puhelinsovelluksissa:</strong> vedä vaihe siirtääksesi sitä. Yhdistääksesi kaksi vaihetta napauta ensimmäisen ulostuloa ja valitse seuraava luettelosta."

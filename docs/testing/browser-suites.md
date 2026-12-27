@@ -180,7 +180,8 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Workflow classifier browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:workflow-classifier` manually. It drives
   the real workflow designer over a stubbed API — the three answer types, a
-  drag from each outcome's connector, the posted graph and its branches, a test
+  drag from each outcome's connector, removing the first score range and adding
+  up to eight ranges with the last starting at 99, the posted graph and its branches, a test
   run's taken outcome, an agent-authored tree and the read-only preview — and
   writes its shots under `e2e/screenshots/workflow-classifier/`.
 - **Accounts browser coverage:** run

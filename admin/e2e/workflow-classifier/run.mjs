@@ -275,6 +275,27 @@ try {
   assert.equal(await outcomeCount(page, 'Score'), 3, 'each range is an outcome')
   await shot(page, '05-score-ranges')
 
+  // Removing the first range promotes its successor. Its locked start must
+  // still be zero, including when a later boundary already occupies 99.
+  await page.getByLabel('Where Urgent starts').fill('99')
+  await page.getByRole('button', { name: 'Remove Later', exact: true }).click()
+  const firstStart = page.getByLabel('Where Today starts')
+  assert.equal(await firstStart.inputValue(), '0')
+  assert.ok(await firstStart.isDisabled())
+  assert.equal(await outcomeCount(page, 'Score'), 2)
+  const addRange = page.getByRole('button', { name: 'Add range', exact: true })
+  for (let count = 3; count <= 8; count += 1) {
+    await addRange.click()
+    assert.equal(await outcomeCount(page, 'Score'), count)
+    assert.equal(await page.getByLabel('Where Urgent starts').inputValue(), '99')
+  }
+  assert.ok(await addRange.isDisabled())
+  const settings = page.getByTestId('workflow-step-settings')
+  const starts = settings.locator('[data-classifier-outcome] input[type="number"]')
+  assert.deepEqual(await starts.evaluateAll(inputs => inputs.map(input => input.valueAsNumber)),
+    [0, 50, 75, 87, 93, 96, 98, 99])
+  assert.equal(await settings.getByText(/Ranges must start at 0/).count(), 0)
+
   // --- A workflow an agent authored opens as the tree it runs -------------
   await open(page, '?template=tree')
   await card(page, 'Researcher').waitFor()

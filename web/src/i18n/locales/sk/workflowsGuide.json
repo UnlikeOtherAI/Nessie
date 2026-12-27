@@ -34,7 +34,7 @@
       "Vyberte <strong>Vytvoriť pracovný postup</strong>. Odvtedy sa pracovný postup ukladá sám, ako ho meníte. Pri odchode z editora Nessie odošle všetky čakajúce zmeny. Ak sa počas ukladania preruší pripojenie, skúste uložiť zmeny znova bez spustenia pracovného postupu."
     ],
     "items": [
-      "<strong>Prepojenia:</strong> presuňte myšou z výstupu kroku na ďalší krok. Každý krok musí byť súčasťou jedného reťazca. Z kroku vedie jedno prepojenie von, okrem klasifikátora, ktorý má jedno pre každý výsledok. Vetvy sa nemôžu znova spojiť a reťazec sa nemôže zacykliť.",
+      "<strong>Prepojenia:</strong> presuňte myšou z výstupu kroku na ďalší krok. Každý krok musí byť súčasťou jedného reťazca. Z kroku vedie jedno prepojenie von, okrem klasifikátora, ktorý má jedno pre každý výsledok. Vetvy sa nemôžu znova spojiť a reťazec sa nemôže zacykliť. Pri bodovaní sa prvý rozsah vždy začína od 0. Pri pridaní rozsahu sa rozdelí posledný rozsah, do ktorého sa zmestí ďalšia počiatočná hodnota.",
       "<strong>Pohyb:</strong> <strong>Vybrať (V)</strong> presúva kroky a <strong>Posúvať (H)</strong> posúva plátno. <strong>Zobraziť všetky kroky</strong> zmestí celý pracovný postup na obrazovku.",
       "<strong>Odstránenie kroku:</strong> vyberte ho a zvoľte <strong>Odstrániť krok</strong> alebo stlačte Delete. Nessie sa najprv opýta, lebo späť sa to nedá vrátiť.",
       "<strong>V aplikáciách pre telefón:</strong> presuňte krok prstom, aby ste ho premiestnili. Ak chcete prepojiť dva kroky, ťuknite na výstup prvého a vyberte ďalší zo zoznamu."

@@ -34,7 +34,7 @@
       "Izberite <strong>Ustvari delovni tok</strong>. Od takrat naprej se delovni tok shranjuje sam, ko ga spreminjate. Ko zapustite urejevalnik, Nessie pošlje vse čakajoče spremembe. Če se med shranjevanjem povezava prekine, lahko znova poskusite shraniti spremembe, ne da bi zagnali potek dela."
     ],
     "items": [
-      "<strong>Povezave:</strong> povlecite z izhoda koraka na naslednji korak. Vsak korak mora biti del ene verige. Korak ima eno povezavo navzven, razen razvrščevalnika, ki ima eno za vsak izid. Veje se ne morejo spet združiti in veriga se ne more zaključiti v zanko.",
+      "<strong>Povezave:</strong> povlecite z izhoda koraka na naslednji korak. Vsak korak mora biti del ene verige. Korak ima eno povezavo navzven, razen razvrščevalnika, ki ima eno za vsak izid. Veje se ne morejo spet združiti in veriga se ne more zaključiti v zanko. Pri točkovanju se prvi razpon vedno začne pri 0. Ko dodate razpon, se razdeli zadnji razpon, v katerem je prostor za novo začetno vrednost.",
       "<strong>Premikanje:</strong> <strong>Izberi (V)</strong> povleče korake, <strong>Premikaj (H)</strong> pa povleče platno. <strong>Pokaži vse korake</strong> prilagodi celoten delovni tok na zaslon.",
       "<strong>Odstranjevanje koraka:</strong> izberite ga in izberite <strong>Odstrani korak</strong> ali pritisnite Delete. Nessie vpraša najprej, ker razveljavitve ni.",
       "<strong>V aplikacijah za telefon:</strong> povlecite korak, da ga premaknete. Za povezavo dveh korakov se dotaknite izhoda prvega in izberite naslednjega s seznama."

@@ -55,7 +55,10 @@ The answer type decides the rest:
   rubric entries ordered lowest first, and the result is put on a 0–100 scale.
   `bands` split that scale into named ranges — each has an `id`, a `label` and
   the value it starts `from`; the first starts at 0 and each later one starts
-  above the one before.
+  above the one before. Removing the first range moves its successor's start
+  to 0. Adding a range splits the last interval that has room for another
+  whole-number start. For example, adding to 0 and 99 gives 0, 50 and 99.
+  Existing outcomes keep their ids and connections.
 
 Every outcome either continues or stops. An outcome listed in `stopOutcomes`
 has no connector and nothing may be placed on it: it is the "do nothing"
