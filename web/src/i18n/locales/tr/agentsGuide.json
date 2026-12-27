@@ -147,7 +147,7 @@
   "page": {
     "portrait": "Bir ajanın portresindeki kalem simgesini seçerek resim yükleyebilir ya da ekibinizin portre stilinde yeni bir çizim yapabilirsiniz; yalnızca o portre için başka bir stil de seçebilirsiniz. Kaydetmeden önce önizleyin. Yeni bir çizim ekibinize ücretlendirilir.",
     "title": "Ajanın sayfası",
-    "intro": "Bir ajanla ilgili her şey, altı sekmeden oluşan sayfasındadır. Ajanı yöneten kişi yerinde düzenler ve her değişiklik yapıldığı anda kaydedilir; diğer herkes aynı sekmeleri salt okunur görür.",
+    "intro": "Bir ajanla ilgili her şey, altı sekmeden oluşan sayfasındadır. Ajanı yöneten kişi yerinde düzenler ve her değişiklik yapıldığı anda kaydedilir; diğer herkes aynı sekmeleri salt okunur görür. Yazmaya kısa bir ara verdiğinizde ad ve kısa açıklama kaydedilir.",
     "items": [
       "<strong>Hakkında</strong> — dikkat gerektiren her şey, adı ve kısa açıklaması, talimatları, modeli ve nerede çalıştığı. <strong>Nessie tarafından sağlanır</strong> rafından işe alınan bir ajanda burada ayrıca <strong>Başlarken</strong> görünür.",
       "<strong>Beceriler</strong> — çalışma biçimini yönlendiren beceriler.",

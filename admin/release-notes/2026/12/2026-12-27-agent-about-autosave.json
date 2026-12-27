@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep edits to an agent’s name and short description",
+  "changes": [
+    "On the web, About saves your edits when you pause typing, press Enter or leave the field. Moving to another field leaves Design Assistant suggestions pending until you choose Apply."
+  ]
+}

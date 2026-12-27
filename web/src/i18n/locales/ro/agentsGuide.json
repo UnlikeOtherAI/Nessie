@@ -147,7 +147,7 @@
   "page": {
     "portrait": "Selectați creionul de pe portretul unui agent ca să încărcați o imagine sau să desenați una nouă în stilul de portret al echipei dvs., ori într-un alt stil doar pentru acel portret. Previzualizați-l înainte de salvare. Un desen nou se facturează echipei.",
     "title": "Pagina agentului",
-    "intro": "Tot ce ține de un agent se află pe pagina lui, în șase file. Persoana care gestionează agentul editează direct, iar fiecare modificare se salvează pe măsură ce este făcută; oricine altcineva vede aceleași file, doar pentru citire.",
+    "intro": "Tot ce ține de un agent se află pe pagina lui, în șase file. Persoana care gestionează agentul editează direct, iar fiecare modificare se salvează pe măsură ce este făcută; oricine altcineva vede aceleași file, doar pentru citire. Numele și descrierea scurtă se salvează când faci o pauză din scris.",
     "items": [
       "<strong>Despre</strong> — ce necesită atenție, numele și descrierea scurtă, instrucțiunile, modelul și locul unde lucrează. Un agent angajat din <strong>Furnizat de Nessie</strong> arată aici și <strong>Primii pași</strong>.",
       "<strong>Competențe</strong> — abilitățile care ghidează modul în care lucrează.",

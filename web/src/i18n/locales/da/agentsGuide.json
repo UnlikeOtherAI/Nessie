@@ -147,7 +147,7 @@
   "page": {
     "portrait": "Vælg blyanten på en agents portræt for at uploade et billede eller tegne et nyt i dit teams portrætstil, eller i en anden stil for netop det ene portræt. Se det, før du gemmer. En ny tegning belastes dit team.",
     "title": "Agentens side",
-    "intro": "Alt om én agent står på dens side, i seks faner. En person, der administrerer agenten, redigerer direkte på siden, og hver ændring gemmes, så snart den er lavet; andre ser de samme faner skrivebeskyttet.",
+    "intro": "Alt om én agent står på dens side, i seks faner. En person, der administrerer agenten, redigerer direkte på siden, og hver ændring gemmes, så snart den er lavet; andre ser de samme faner skrivebeskyttet. Navnet og den korte beskrivelse gemmes, når du holder en pause i skrivningen.",
     "items": [
       "<strong>Om</strong> — alt, der kræver opmærksomhed, dens navn og korte beskrivelse, dens instruktioner, dens model og hvor den arbejder. En agent, der er ansat fra <strong>Leveret af Nessie</strong>, viser også <strong>Kom i gang</strong> her.",
       "<strong>Færdigheder</strong> — de færdigheder, der styrer, hvordan den arbejder.",

@@ -27,8 +27,8 @@ import type { AgentConfigForm } from './useAgentConfigForm'
  * reveal (`designer/reveal-control.ts`) finds them with `getElementById`.
  *
  * Every control edits through `form.edit`: on an existing agent a choice saves
- * when it is made, a name when it is left or Enter is pressed, and the
- * instructions and manner when typing rests (`useAgentAutosave`).
+ * when it is made and text when typing rests. Leaving a field or pressing
+ * Enter in a one-line field flushes the pending edit (`useAgentAutosave`).
  */
 
 type FieldsProps = {

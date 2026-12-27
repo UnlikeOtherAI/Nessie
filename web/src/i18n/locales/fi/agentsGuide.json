@@ -147,7 +147,7 @@
   "page": {
     "portrait": "Valitse agentin muotokuvan kynä, jos haluat ladata kuvan tai piirtää uuden tiimisi muotokuvatyylissä tai toisessa tyylissä vain tälle yhdelle muotokuvalle. Esikatsele se ennen tallentamista. Uusi piirros laskutetaan tiimille.",
     "title": "Agentin sivu",
-    "intro": "Kaikki yhdestä agentista on sen sivulla kuudella välilehdellä. Agentin hallinnoija muokkaa sitä paikan päällä, ja jokainen muutos tallentuu heti; muut näkevät samat välilehdet vain luettavina.",
+    "intro": "Kaikki yhdestä agentista on sen sivulla kuudella välilehdellä. Agentin hallinnoija muokkaa sitä paikan päällä, ja jokainen muutos tallentuu heti; muut näkevät samat välilehdet vain luettavina. Nimi ja lyhyt kuvaus tallentuvat, kun pidät pienen tauon kirjoittamisessa.",
     "items": [
       "<strong>Tietoja</strong> — kaikki, mikä vaatii huomiota, sen nimi ja lyhyt kuvaus, sen ohjeet, malli ja missä se työskentelee. Agentti, joka on palkattu hyllystä <strong>Nessien tarjoama</strong>, näyttää täällä myös kohdan <strong>Aloittaminen</strong>.",
       "<strong>Taidot</strong> — taidot, jotka ohjaavat sen työskentelyä.",

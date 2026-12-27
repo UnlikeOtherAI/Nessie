@@ -123,10 +123,9 @@ const KEPT_ON_REFUSAL: readonly AgentField[] = ['systemPrompt', 'speakingStyle']
 
 /**
  * An existing agent saved as it is changed (docs/standards/design-system.md →
- * "Settings save as they change"). A choice is sent when it is made, a name
- * when the person leaves it or presses Enter, the instructions and manner when
- * typing rests — each through the existing PUT, with only the fields that
- * changed. A model-only reader's choice goes to the model assignment instead,
+ * "Settings save as they change"). A choice is sent when it is made, text when
+ * typing rests or the person leaves the field. The PUT carries only changed
+ * fields. A model-only reader's choice goes to the model assignment instead,
  * guarded by its revision: a refusal reloads the live assignment and says
  * when somebody else changed it meanwhile.
  *
@@ -244,7 +243,7 @@ export const useAgentAutosave = ({
       return
     }
     const seal = patch.instructionsVersion === true && instructionsOpen.current
-    if (Object.keys(changes).length === 0 && !seal && !option) return
+    if (Object.keys(changes).length === 0 && !seal && !option) return false
     const boundId = option && modelOptionUsesExecutor(option) ? await bindingFor(agent.id, option) : null
     await updateAgent({
       agentId: agent.id,
@@ -263,7 +262,11 @@ export const useAgentAutosave = ({
       .filter((field): field is AgentField => field !== 'instructionsVersion')
     failedFields.current = fields
     refused.current = patch
-    const drawnBack = fields.filter((field) => !KEPT_ON_REFUSAL.includes(field)).flatMap(storedKeys)
+    // A refused write may arrive while the person is still typing the next value.
+    const drawnBack = fields.filter(field => {
+      if (field === 'name' || field === 'role') return latest.current.state[field] === patch[field]
+      return !KEPT_ON_REFUSAL.includes(field)
+    }).flatMap(storedKeys)
     if (drawnBack.length > 0) dispatch({ fields: pick(stored.current, drawnBack), type: 'restore_fields' })
     setConflict(false)
     const coreConflict = error instanceof ApiClientError && error.status === 409
@@ -383,9 +386,9 @@ export const useAgentAutosave = ({
 
   /** A person's edits: drawn at once, saved when that kind of change is finished. */
   const edit = {
-    commitName: () => commit({ name: latest.current.state.name }),
-    commitRole: () => commit({ role: latest.current.state.role }),
-    /** Leaving a typed field, or a preset pick: what is waiting goes now. */
+    // Flush only what the person typed. The displayed value may be a proposal awaiting Apply.
+    commitName: flush,
+    commitRole: flush,
     commitText: flush,
     /** Leaving the Instructions tab: what is waiting goes now and seals the version it was written into. */
     sealInstructions: () => {
@@ -417,17 +420,16 @@ export const useAgentAutosave = ({
       if (thinking) actions.setThinking(thinking)
       commit({ model: option, ...(thinking ? { thinking } : {}) })
     },
-    name: (name: string, afterRest = false) => {
+    name: (name: string) => {
       unpropose('name')
       actions.setName(name)
-      // Native fields can leave the screen without a blur event. Clearing a
-      // partial name also cancels the previous delayed value for this field.
-      if (enabled && afterRest) saveAfterRest({ name: name.trim() ? name : undefined })
+      // Clearing a partial name cancels the pending value without sending an empty name.
+      if (enabled) saveAfterRest({ name: name.trim() ? name : undefined })
     },
-    role: (role: string, afterRest = false) => {
+    role: (role: string) => {
       unpropose('role')
       actions.setRole(role)
-      if (enabled && afterRest) saveAfterRest({ role })
+      if (enabled) saveAfterRest({ role })
     },
     speakingStyle: (speakingStyle: string) => {
       unpropose('speakingStyle')

@@ -4,6 +4,7 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { agentWrites } from './harness.mjs'
 
 /**
  * The agent page, whole, in the real components over the agent-setup fixture
@@ -166,6 +167,25 @@ try {
       }
       // One filled button on the page: the header's.
       assert.equal(await page.locator('[data-testid="agent-tab-about"] .admin-button-primary').count(), 0)
+
+      // The short description is also the subtitle on every tab. The server response
+      // must reach it whether the person pauses, leaves the field or presses Enter.
+      await page.locator('#agent-system-prompt').waitFor()
+      const role = page.locator('#agent-role')
+      const intro = page.getByTestId('agent-page-intro')
+      const descriptions = ['Tracks parcels', 'Answers delivery questions', 'Checks delivery times']
+      await role.fill(descriptions[0])
+      await intro.getByText(descriptions[0], { exact: true }).waitFor()
+      assert.equal(await role.evaluate(input => input === document.activeElement), true)
+      await role.fill(descriptions[1])
+      await page.locator('#agent-name').click()
+      await intro.getByText(descriptions[1], { exact: true }).waitFor()
+      await role.fill(descriptions[2])
+      await role.press('Enter')
+      await intro.getByText(descriptions[2], { exact: true }).waitFor()
+      await role.blur()
+      await shot('about-description')
+      assert.deepEqual((await agentWrites(page)).map(write => write.body), descriptions.map(role => ({ role })))
 
       // A link written for a tab About absorbed opens About.
       for (const retired of ['settings', 'instructions']) {

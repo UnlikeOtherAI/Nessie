@@ -175,6 +175,54 @@ test('resolving one of two pending files preserves the other edit and conflict',
   assert.equal(host.querySelector('output')!.textContent, 'Reviewed 0|Reviewed 1||idle')
 })
 
+test('leaving About fields saves only personal edits and never accepts a Designer proposal', async t => {
+  const { root, query } = mount(t)
+  const agent = { id: 'agent', name: 'Delivery', role: 'Tracks parcels' } as AgentRecord
+  const writes: unknown[] = []
+  const api = { put: async (_path: string, body: object) => {
+    writes.push(body)
+    return { ...agent, ...body }
+  } } as unknown as ApiClient
+  let form!: ReturnType<typeof useAgentAutosave>
+  const Editor = () => {
+    const { actions, state } = useAgentDesigner({ name: agent.name, role: agent.role }, [], agent.id)
+    form = useAgentAutosave({ actions, state, agent, modelOnly: false, selectedModel: undefined })
+    return null
+  }
+  await act(async () => root.render(
+    <QueryClientProvider client={query}>
+      <ApiClientProvider client={api}><Editor /></ApiClientProvider>
+    </QueryClientProvider>,
+  ))
+  await act(async () => {
+    form.assistantActions.applyToolCall('set_role', { role: 'Answers delivery questions' })
+    form.assistantActions.dispatch({ type: 'set_name', name: 'Dispatcher' })
+  })
+  await act(async () => {
+    form.edit.commitRole()
+    form.edit.commitName()
+  })
+  assert.deepEqual(writes, [])
+  assert.equal(form.status.state, 'idle')
+  assert.deepEqual(form.proposal.fields, ['role', 'name'])
+  await act(async () => {
+    form.edit.role('Checks delivery times')
+    form.edit.commitRole()
+  })
+  assert.deepEqual(writes, [{ role: 'Checks delivery times' }])
+  assert.deepEqual(form.proposal.fields, ['name'])
+  await act(async () => form.proposal.apply())
+  assert.deepEqual(writes[1], { name: 'Dispatcher' })
+  await act(async () => {
+    form.edit.name('Partial')
+    form.edit.name(' ')
+    form.edit.role('Keeps the team informed')
+  })
+  // Closing the screen before the timer fires can unmount the input without a blur.
+  await act(async () => root.render(null))
+  assert.deepEqual(writes.slice(2), [{ role: 'Keeps the team informed' }])
+})
+
 test('a pin the cached history lacks stays loading until its own read answers', async t => {
   const { root, host, query } = mount(t)
   query.setQueryData(knowledgeKeys.versions('page'), [{ pageId: 'page', id: 'old' }])

@@ -147,7 +147,7 @@
   "page": {
     "portrait": "Wählen Sie den Stift auf dem Porträt eines Agenten, um ein Bild hochzuladen oder ein neues im Porträtstil Ihres Teams zu zeichnen, oder in einem anderen Stil nur für dieses eine Porträt. Sehen Sie es sich vor dem Speichern an. Eine neue Zeichnung wird dem Team berechnet.",
     "title": "Die Seite des Agenten",
-    "intro": "Alles über einen Agenten steht auf seiner Seite, verteilt auf sechs Tabs. Wer den Agenten verwaltet, bearbeitet direkt vor Ort, und jede Änderung wird sofort gespeichert; alle anderen sehen dieselben Tabs schreibgeschützt.",
+    "intro": "Alles über einen Agenten steht auf seiner Seite, verteilt auf sechs Tabs. Wer den Agenten verwaltet, bearbeitet direkt vor Ort, und jede Änderung wird sofort gespeichert; alle anderen sehen dieselben Tabs schreibgeschützt. Der Name und die Kurzbeschreibung werden gespeichert, sobald du kurz aufhörst zu tippen.",
     "items": [
       "<strong>Info</strong> – alles, was Aufmerksamkeit braucht, Name und Kurzbeschreibung, Anweisungen, Modell und wo er arbeitet. Ein Agent, der aus <strong>Von Nessie</strong> eingestellt wurde, zeigt hier auch <strong>Erste Schritte</strong>.",
       "<strong>Skills</strong> – die Fähigkeiten, die seine Arbeitsweise leiten.",
