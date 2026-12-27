@@ -107,6 +107,7 @@
       "Írja meg az üzenetét, és küldje el. A beszélgetés a <strong>Közvetlen üzenetek</strong> alatt jelenik meg."
     ],
     "items": [
+      "Ha nem érkezik visszaigazolás a küldésről, nyissa meg újra az <strong>Új üzenet</strong> oldalt ugyanazon az eszközön, és próbálja meg újra. A címzettek változatlanok maradnak.",
       "Négyszemközti beszélgetéshez egy embert, csoporthoz többet, saját jegyzethez pedig a saját nevedet válaszd. A weben a címzett kiválasztása előtt is lerövidítheted a hosszú piszkozatot.",
       "A közvetlen üzenetben lévő személyek nem változnak. Újabb személyek bevonásához indítson csatornát.",
       "A szervezet tulajdonosa vagy rendszergazdája olyan beszélgetést indíthat, amelyben ügynökök más személyekkel vannak együtt. Bárki írhat egy-egy beszélgetésben egy megosztott ügynöknek, akit használhat, vagy saját asszisztensének. Ha az ügynök neve megváltozik, a közvetlen csevegésben és annak részleteinél is az új név jelenik meg. A saját címek változatlanok maradnak.",

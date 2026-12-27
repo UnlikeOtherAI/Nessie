@@ -107,6 +107,7 @@
       "Write your message and send it. The conversation appears under <strong>Direct messages</strong>."
     ],
     "items": [
+      "If delivery is unconfirmed, reopen <strong>New message</strong> on the same device and retry. The recipients stay the same.",
       "Choose one person for a private conversation, several for a group or your own name for a note to yourself. On the web, you can shorten a long draft before choosing a recipient.",
       "The people in a direct message stay the same. To bring more people in, start a channel.",
       "An organisation owner or admin can start a conversation that puts agents together with other people. Anyone can write one-to-one to a shared agent they can use, or to their own assistant. If an agent’s name changes, you’ll see the new name in your direct chat and its details. Titles you chose stay the same.",

@@ -162,8 +162,8 @@ extension EnvironmentValues {
     api: ChatAPI, channel: ChatValue, thread: String, root: String?, agents: [ChatValue],
     mentions: ChatMentions, navigate: @escaping (String) -> Void,
     refresh: @escaping (ChatSendAttempt?) async throws -> Void,
-    openThread: (() async throws -> String)? = nil,
-    openedThread: ((String) -> Void)? = nil,
+    openThread: (() async throws -> (channelID: String, threadID: String))? = nil,
+    openedThread: ((String, String) -> Void)? = nil,
     steeringPlaceholder: String? = nil
   ) {
     self.api = api

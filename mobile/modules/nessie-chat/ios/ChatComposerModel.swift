@@ -20,9 +20,9 @@ struct ChatComposerContext {
   /// The document this conversation with the designer was opened from. Its messages carry no files.
   @MainActor var design: DocsDesignContext? { root == nil ? DocsDesignChats.context(thread: thread) : nil }
   /// Called before posting when sending from an agent home without an active thread yet.
-  var openThread: (() async throws -> String)? = nil
+  var openThread: (() async throws -> (channelID: String, threadID: String))? = nil
   /// Called after an opening message lands cleanly so the host opens the conversation.
-  var openedThread: ((String) -> Void)? = nil
+  var openedThread: ((String, String) -> Void)? = nil
 
   /// A standard room may ask a mentioned outsider to join; a DM or a system conversation may not.
   var mayAskToInvite: Bool { channel["type"].text == "standard" && channel["systemChannelType"].text.isEmpty }
@@ -198,7 +198,9 @@ enum ChatComposerLimits {
   func deliver(_ saved: ChatSendAttempt, _ context: ChatComposerContext) async {
     // The draft's own flag is the claim, so a second composer on the same destination (an iPad column beside
     // the full screen) cannot send the same attempt while this one is out.
-    guard !draft.sending, draft.attempt?.clientMessageId == saved.clientMessageId else { return }
+    guard let original = visit.id, !draft.sending, draft.attempt?.clientMessageId == saved.clientMessageId else {
+      return
+    }
     working = true
     draft.sending = true
     defer {
@@ -216,11 +218,14 @@ enum ChatComposerLimits {
       } else if let existing = attempt.targetThreadId, !existing.isEmpty {
         threadID = existing
       } else if let openThread = context.openThread {
-        threadID = try await openThread()
+        let target = try await openThread()
         guard draft.attempt?.clientMessageId == attempt.clientMessageId else { return }
+        threadID = target.threadID
+        attempt.targetChannelId = target.channelID
         attempt.targetThreadId = threadID
         draft.attempt = attempt
         draft.flush()
+        guard visit.accepts(original) else { return }
       } else {
         throw ChatFailure(message: L("Conversation unavailable"))
       }
@@ -253,7 +258,9 @@ enum ChatComposerLimits {
       draft.clear()
       requiresConfirmation = false
       try? await refresh(attempt)
-      if context.thread.isEmpty { context.openedThread?(threadID) }
+      if context.thread.isEmpty, visit.accepts(original) {
+        context.openedThread?(attempt.targetChannelId ?? context.channel.id, threadID)
+      }
     } catch {
       settle(error, attempt, mayHaveBeenAccepted: mayHaveBeenAccepted)
     }

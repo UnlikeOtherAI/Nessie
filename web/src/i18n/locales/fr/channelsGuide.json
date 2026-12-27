@@ -107,6 +107,7 @@
       "Rédigez votre message et envoyez-le. La conversation apparaît sous <strong>Messages directs</strong>."
     ],
     "items": [
+      "Si l’envoi n’est pas confirmé, rouvrez « <strong>Nouveau message</strong> » sur le même appareil et réessayez. Les destinataires restent les mêmes.",
       "Choisissez une personne pour un échange privé, plusieurs pour un groupe ou votre propre nom pour vous écrire une note. Sur le Web, vous pouvez raccourcir un long brouillon avant de choisir le destinataire.",
       "Les personnes d’un message direct restent les mêmes. Pour en ajouter, créez un canal.",
       "Un propriétaire ou administrateur de l’organisation peut démarrer une conversation qui réunit des agents et d’autres personnes. Chacun peut écrire en tête-à-tête à un agent partagé qu’il peut utiliser, ou à son propre assistant. Si un agent change de nom, son nouveau nom apparaît dans votre discussion privée et dans les détails de celle-ci. Les titres que vous avez choisis restent inchangés.",

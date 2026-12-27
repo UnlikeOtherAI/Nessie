@@ -128,9 +128,12 @@ let restored = try! JSONDecoder().decode(ChatSendAttempt.self, from: JSONEncoder
 check(restored == first, "an attempt survives being stored")
 var opening = first
 opening.targetThreadId = project
+opening.targetChannelId = roomA
 opening.nativeBrowserClientId = "bbbbbbbb-0000-4000-8000-000000000088"
 let restoredOpening = try! JSONDecoder().decode(ChatSendAttempt.self, from: JSONEncoder().encode(opening))
 check(restoredOpening.targetThreadId == project, "opening target thread survives restart")
+check(restoredOpening.targetChannelId == roomA, "an opening retry returns to its room without another lookup")
+check(ChatSendReconciliation.requestBody(restoredOpening)["targetChannelId"] == nil, "the room stays local")
 check(ChatSendReconciliation.requestBody(restoredOpening)["nativeBrowserClientId"] as? String
   == opening.nativeBrowserClientId, "a retry retains the original browser document")
 check(ChatSendReconciliation.requestBody(first)["nativeBrowserClientId"] == nil,
@@ -176,6 +179,31 @@ after.clear()
 let cleared = ChatComposerDraft()
 cleared.restore(from: store, destination: destination)
 check(cleared.attempt == nil && cleared.text.isEmpty, "an acknowledged send leaves nothing on the device")
+
+let newMessage = ChatComposerDraft()
+let composeDestination = "compose:new/-/-"
+newMessage.restore(from: store, destination: composeDestination)
+newMessage.changeAddress {
+  $0.people[alex] = "Sam"
+  $0.agents[helper] = "Sam"
+}
+let originalAddress = newMessage.address
+check(originalAddress.body == ["userIds": [alex], "agentIds": [helper]], "names cannot select a different recipient")
+newMessage.text = opening.content
+newMessage.busyFiles = 1
+newMessage.changeAddress { $0.people[other] = "Taylor" }
+check(newMessage.address == originalAddress, "the address cannot change while a paste uploads")
+newMessage.busyFiles = 0
+newMessage.attempt = opening
+newMessage.changeAddress { $0.people.removeAll() }
+newMessage.flush()
+let reopened = ChatComposerDraft()
+reopened.restore(from: store, destination: composeDestination)
+check(reopened.address == originalAddress && reopened.attempt == opening, "a retry shows exactly the original people")
+reopened.changeAddress { $0 = ChatMessageAddress() }
+check(reopened.address == originalAddress, "a lost response keeps the picker locked after reopening")
+reopened.clear()
+check(reopened.address.count == 0 && store.read(composeDestination) == nil, "delivery clears the address too")
 
 // MARK: The row in the transcript
 

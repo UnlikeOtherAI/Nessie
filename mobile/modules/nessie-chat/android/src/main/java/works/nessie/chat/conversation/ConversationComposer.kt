@@ -29,6 +29,14 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
     var confirmation by mutableStateOf(saved.optBoolean("confirmation"))
     var goal by mutableStateOf(saved.optBoolean("goal"))
     var sending by mutableStateOf(false)
+    var address by mutableStateOf(NewMessageAddress.restore(saved))
+        private set
+
+    fun changeAddress(next: NewMessageAddress) {
+        if (attempt != null || sending) return
+        address = next
+        save()
+    }
     /** Words chosen elsewhere in the conversation, for the composer to send. */
     var requested by mutableStateOf(false)
     /** Agents a sent message named that are not in the room, asked about under the composer. Not saved. */
@@ -39,6 +47,7 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
             .put("files", JSONArray(files))
             .put("mentions", JSONArray(mentions)).put("alsoSend", alsoSend)
             .put("confirmation", confirmation).put("goal", goal).putOpt("attempt", attempt)
+            .apply { if (address.entries.isNotEmpty()) put("address", address.stored()) }
 
     fun save() {
         if (!PersonStore.isHere(key.substringBefore('/'))) return
@@ -55,6 +64,7 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
         text = ""
         files = emptyList()
         attempt = null
+        address = NewMessageAddress()
         mentions = emptyList()
         alsoSend = false
         confirmation = false
@@ -101,12 +111,12 @@ internal fun ConversationComposer(
     resolveNew: (suspend () -> Pair<String, String>)? = null,
     /** The empty message box of a screen that calls the conversation something of its own. */
     placeholder: String? = null,
+    actions: PageActions = rememberActions(),
 ) {
     val copy = session.copy
     val context = LocalContext.current
     // Set when this conversation is about a wireframe or an HTML file. The designer is sent no files.
     val design = remember(route.thread, route.root) { DocsDesignChats.context(route) }
-    val actions = rememberActions()
     var held by remember(draft) { mutableStateOf<HeldCredential?>(null) }
     val pictures = rememberPictures(session)
     var oversized by remember(draft) { mutableStateOf(false) }

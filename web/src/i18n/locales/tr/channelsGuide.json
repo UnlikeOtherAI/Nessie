@@ -107,6 +107,7 @@
       "Mesajınızı yazıp gönderin. Sohbet <strong>Doğrudan mesajlar</strong> altında görünür."
     ],
     "items": [
+      "Gönderim onaylanmazsa aynı cihazda <strong>Yeni mesaj</strong>’ı yeniden açıp tekrar deneyin. Alıcılar değişmez.",
       "Bire bir sohbet için bir kişiyi, grup için birden çok kişiyi, kendinize not yazmak için kendi adınızı seçin. Web’de alıcı seçmeden önce uzun bir taslağı kısaltabilirsiniz.",
       "Doğrudan mesajdaki kişiler aynı kalır. Daha fazla kişi eklemek için bir kanal başlatın.",
       "Kuruluş sahibi ya da yöneticisi, ajanları diğer kişilerle bir araya getiren bir sohbet başlatabilir. Herkes, kullanabildiği paylaşılan bir ajanla ya da kendi asistanıyla bire bir yazabilir. Bir ajanın adı değişirse doğrudan sohbette ve sohbet ayrıntılarında yeni adı görürsünüz. Seçtiğiniz başlıklar aynı kalır.",
