@@ -11,12 +11,25 @@ export async function checkDoneRecovery(page, fixture) {
     const path = `/api/v1/knowledge/pages/${pages[0].id}`
     return { edits: writes.filter(write => write.path === path), reads: reads.filter(read => read === path).length }
   })
-  for (const mode of ['refused', 'conflict']) {
-    await page.goto(`${fixture}?seal=${mode}`)
+  const newDocument = async search => {
+    await page.goto(fixture + search)
     await button('New').last().click()
     await page.getByRole('menuitem', { name: 'Document', exact: true }).click()
     await title.waitFor()
     await settled()
+    return page.evaluate(() => window.__projectDocsFixture.spaceId)
+  }
+  // Keep a real, unsaved validation case in a previous sample. Moving to
+  // another sample must not need a storage clear, even on an append-only input.
+  const longTitle = 'x'.repeat(241)
+  const previous = await newDocument('?seal=refused&sample=1')
+  await title.fill(longTitle)
+  const spaces = new Set([previous])
+  for (const mode of ['refused', 'conflict']) {
+    const space = await newDocument(`?seal=${mode}`)
+    assert.equal(spaces.has(space), false)
+    spaces.add(space)
+    assert.equal(await title.inputValue(), '')
     await title.fill('Approval draft')
     await button('Save as draft').click()
     await button('Edit document').waitFor()
@@ -52,4 +65,6 @@ export async function checkDoneRecovery(page, fixture) {
     }
     await button('Edit document').waitFor()
   }
+  assert.equal(await newDocument('?seal=refused&sample=1'), previous)
+  assert.equal(await title.inputValue(), longTitle, 'the earlier local draft survives both recoveries')
 }

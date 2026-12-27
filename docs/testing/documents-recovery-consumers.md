@@ -71,7 +71,9 @@ explicit dummy database; this is not PostgreSQL authority proof.
   checks that editing continues and reads back both edits after Done. Tree
   exercises immediate success. All three use the same page editor.
   For a manual pass, open `/e2e/project-docs/index.html?seal=refused` or
-  `?seal=conflict`. Create a disposable draft, edit its title, wait for
+  `?seal=conflict`. Each has its own synthetic space. To keep an unfinished
+  draft and start again, append `&sample=1` through `&sample=999`. Return to
+  the same URL to recover that draft. Create a disposable draft, edit its title, wait for
   Saved and press Done. On refusal, Retry saves the proposed version. On
   conflict, the first read fails and Retry loads “Another editor’s revision”.
   Press Done unchanged and check the reader shows that title.

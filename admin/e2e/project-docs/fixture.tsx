@@ -22,8 +22,15 @@ import '../../src/styles.css'
 // Real project Docs provider, Finder, editor and navigation; only API transport
 // is isolated. The paged list intentionally omits the canonical folder.
 const projectId = '70000000-0000-4000-8000-000000000001'
-const spaceId = '70000000-0000-4000-8000-000000000002'
 const params = new URLSearchParams(location.search)
+// A new document is deliberately restored by space and parent. Give each
+// manual recovery case its own space and let a tester start another sample
+// without deleting the unfinished draft in an earlier one.
+let sealMode = params.get('seal')
+const sample = params.get('sample') ?? '0'
+const slot = sealMode === 'refused' ? 3 : sealMode === 'conflict' ? 4 : 2
+const run = slot !== 2 && /^[1-9]\d{0,2}$/.test(sample) ? sample.padStart(3, '0') : '000'
+const spaceId = `70000000-0000-4000-8${run}-00000000000${slot}`
 let refused = params.get('state') === 'error'
 let releaseEnsure: (() => void) | undefined
 const ensureReady = params.get('state') === 'pending'
@@ -33,7 +40,6 @@ let refuseRename = params.get('rename') === 'retry'
 let releaseFolder: (() => void) | undefined
 const folderReady = params.get('folder') === 'held'
   ? new Promise<void>(resolve => { releaseFolder = resolve }) : Promise.resolve()
-let sealMode = params.get('seal')
 let refusedPageRead: string | null = null
 let releaseSeal: (() => void) | undefined
 const sealReady = sealMode === 'retry' || sealMode === 'held'
