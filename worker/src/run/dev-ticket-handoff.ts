@@ -1,73 +1,16 @@
-import { randomUUID } from 'node:crypto'
 import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
-import {
-  allowsExternalTicketLaunch, devThreadAdmission, liveDevThreadStates, lockT3PhysicalThread,
-  verifiedDevEnvironmentMachine,
-} from '@nessie/executor-manage'
-import {
-  DEV_T3_CATALOG_ID, DevT3Error, devT3ChoiceId, devT3Connection, devThreadGrantees,
-  isTicketAudienceLineage, publicThreadUrl, t3State, type DevT3Client, type SecretResolver,
-} from '@nessie/mcp-manage'
+import { allowsExternalTicketLaunch, devThreadAdmission, liveDevThreadStates, lockT3PhysicalThread } from '@nessie/executor-manage'
+import { devT3ChoiceId, publicThreadUrl, t3State, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { z } from 'zod'
-import { canAdoptThreadModel } from './dev-ticket-config.js'
-import { coordinationScope, coordinationSession } from './dev-ticket-coordination.js'
-import {
-  choiceScope, digest, matchingProjects, type Choice, type TicketWorkspace, type WorkspaceReader,
-} from './dev-ticket-workspace.js'
-import {
-  currentWriter, launchGrant, readWriter, WriterWithdrawn, type LaunchIntent, type TicketWriter,
-} from './dev-ticket-writer.js'
+import { coordinationScope } from './dev-ticket-coordination.js'
+import { confirmImport, discoverImports, sameRepository, selectImport, type Discovery } from './dev-ticket-import.js'
+import { idle, type Page } from './dev-ticket-import-proof.js'
+import { choiceScope, digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { currentWriter, launchGrant, readWriter, type LaunchIntent, type TicketWriter } from './dev-ticket-writer.js'
 
-type Page = Awaited<ReturnType<DevT3Client['read']>>
 type SelectionOption = { id: string; value: string | boolean }
-const receiptAudience = z.object({ audience: z.unknown() })
-const TAIL = 1000
-
-const projectAudience = (turns: { receipt: Prisma.JsonValue }[], projectId: string) => turns
-  .map(turn => receiptAudience.safeParse(turn.receipt).data?.audience)
-  .find(value => isTicketAudienceLineage(value, projectId)) as Prisma.InputJsonValue | undefined
-
-export const sameRepository = (a: TicketWorkspace['repository'], b: TicketWorkspace['repository']) =>
-  a.provider === b.provider && a.host === b.host && a.repositoryId === b.repositoryId
-  && a.repository.toLowerCase() === b.repository.toLowerCase() && a.base === b.base
-
-/** Record continuation turns on an adopted thread while preserving the project audience fence. */
-export async function adoptedTurns(
-  db: PrismaClient,
-  client: DevT3Client,
-  writer: TicketWriter,
-  projectId: string,
-  page: Page,
-): Promise<Prisma.DevTicketTurnCreateManyInput[]> {
-  const priorTurns = await db.devTicketTurn.findMany({
-    where: { writerId: writer.id },
-    select: { runId: true, receipt: true },
-  })
-  const latestPrior = priorTurns.filter(turn => turn.runId === writer.lastRunId)
-  const priorAudience = projectAudience(latestPrior.length ? latestPrior : priorTurns, projectId)
-  const history = await client.read(page.thread.threadId, { limit: TAIL, beforePosition: Number.MAX_SAFE_INTEGER }, 50)
-  const order = new Set(history.items.flatMap(item => item.runId ?? []))
-  if (page.thread.latestRunId) order.add(page.thread.latestRunId)
-  const recorded = new Set(priorTurns.map(turn => turn.runId))
-  const written = new Set(history.items.filter(item => item.type === 'user_message').map(item => item.runId))
-  let audience = priorAudience
-  const rows: Prisma.DevTicketTurnCreateManyInput[] = []
-  for (const runId of order) {
-    if (recorded.has(runId)) continue
-    if (written.has(runId)) audience = undefined
-    rows.push({
-      writerId: writer.id,
-      requestKey: randomUUID(),
-      digest: digest({ runId }),
-      runId,
-      receipt: { continued: true, ...(audience ? { audience } : {}) },
-    })
-  }
-  return rows
-}
-
 export type RebindTarget = {
+  verify?: (tx: Prisma.TransactionClient) => Promise<unknown>
   env: { id: string; instanceId: string; machineId: string }
   route: TicketWorkspace
   credentialDigest: string
@@ -137,6 +80,7 @@ export async function rebindTicketSession(
       && sameRepository(r.repository, target.route.repository))
     if (!matchedRoute) throw new Error('Target Computer workspace is no longer admitted.')
     const policy = digest({ ...matchedRoute, t3ProjectId: target.route.t3ProjectId })
+    await target.verify?.(tx)
     const nextIntent: LaunchIntent = {
       ...writer.intent,
       originalEnvironmentId: writer.intent.originalEnvironmentId ?? link.environmentId,
@@ -192,7 +136,7 @@ export async function rebindTicketSession(
     const freshWriter = await readWriter(tx, writer.id)
     if (!freshWriter) throw new Error('Stale ticket writer.')
     return { writer: freshWriter, link: freshLink }
-  })
+  }, { timeout: 30_000 })
 }
 
 export type HandedOffResult = {
@@ -205,119 +149,21 @@ export type HandedOffResult = {
   env: { id: string; instanceId: string; machineId: string }
 }
 
-/**
- * Discover a session that moved itself to another granted Computer in the same
- * team via T3 Code's native `t3_thread_handoff` tool. Fails closed unless
- * exactly one live unlinked thread on this writer's issued branch is found.
- */
-export async function followHandedOffSession(deps: {
+/** The source receipt or verified T3 import history identifies the destination, never a branch alone. */
+export async function followHandedOffSession(deps: Discovery & {
   destination?: { environmentId: string; threadId: string } | null
-  db: PrismaClient
-  writer: TicketWriter
-  link: DevThreadLink
-  route: TicketWorkspace
-  readRoutes: WorkspaceReader
-  resolver: SecretResolver
-  connect: typeof devT3Connection
-  encryption: EncryptionKeyRingInput
-  triggerId: string | null
-  ownerUserId: string | null
+  token?: string
+  move?: { requestKey: string; digest: string }
 }): Promise<HandedOffResult | null> {
-  const { db, writer, link, route, readRoutes, resolver, connect, encryption, triggerId, ownerUserId } = deps
-  if (writer.workUnitId || writer.pendingTurn || writer.releasedAt || writer.withdrawnAt
-    || route.isolation !== 'stock' || (await coordinationSession(db, writer))?.kind === 'session') return null
-  const otherEnvs = await db.devEnvironment.findMany({
-    where: {
-      organizationId: writer.organizationId,
-      teamId: writer.teamId,
-      id: { not: link.environmentId },
-      ...(deps.destination ? { remoteEnvironmentId: deps.destination.environmentId } : {}),
-      instanceId: { not: null },
-      machineId: { not: null },
-    },
-    orderBy: { id: 'asc' },
-    take: 50,
-  })
-  if (!otherEnvs.length) return null
-  const routes = await readRoutes(writer)
-  const candidates: Array<{
-    env: { id: string; instanceId: string; machineId: string }
-    route: TicketWorkspace
-    client: DevT3Client
-    credentialDigest: string
-    page: Page
-  }> = []
-  for (const row of otherEnvs) {
-    if (!row.instanceId || !row.machineId) continue
-    const [instance, grantees] = await Promise.all([
-      db.mcpServerInstance.findFirst({
-        where: { id: row.instanceId, organizationId: writer.organizationId, scopeType: 'user',
-          catalogEntryId: DEV_T3_CATALOG_ID },
-        select: { installedBy: true, scopeId: true },
-      }),
-      devThreadGrantees(db, row.instanceId, writer.organizationId),
-    ])
-    if (!instance || instance.installedBy !== instance.scopeId || !grantees.includes(writer.agentId)) continue
-    const hasGrant = await launchGrant(db, writer, row.instanceId).then(() => true, error => {
-      if (error instanceof WriterWithdrawn) return false
-      throw error
-    })
-    if (!hasGrant) continue
-    const verifiedMachine = await verifiedDevEnvironmentMachine(
-      db, { organizationId: writer.organizationId, teamId: writer.teamId }, row.instanceId, row.machineId,
-    )
-    if (!verifiedMachine || verifiedMachine !== row.machineId) continue
-    if (!await allowsExternalTicketLaunch(db, writer.projectId, row.id, row.machineId, route.repository)) continue
-    const candidateRoute = routes.find(r => r.isolation === 'stock' && r.environmentId === row.id
-      && r.machineId === row.machineId && sameRepository(r.repository, route.repository))
-    if (!candidateRoute) continue
-    const blocked = await devThreadAdmission(db, encryption, row, writer.taskId, ownerUserId, {
-      id: link.id, active: row.machineId === writer.machineId && liveDevThreadStates.some(s => s === link.state),
-    })
-    if (blocked) continue
-    let remote: Awaited<ReturnType<typeof devT3Connection>>
-    try {
-      remote = await connect(db, resolver, writer.organizationId, row.instanceId, triggerId)
-    } catch (error) {
-      if (error instanceof DevT3Error) continue
-      throw error
-    }
-    let projectIds: string[]
-    try {
-      projectIds = (await remote.client.projects()).map(project => project.id)
-    } catch (error) {
-      if (error instanceof DevT3Error) continue
-      throw error
-    }
-    const matchedProjects = await matchingProjects(candidateRoute, remote.client, projectIds).catch(error => {
-      if (error instanceof DevT3Error) return []
-      throw error
-    })
-    for (const proj of matchedProjects) {
-      const found = await remote.client.findBranch(proj.t3ProjectId, writer.branch).catch(error => {
-        if (error instanceof DevT3Error) return null
-        throw error
-      })
-      if (deps.destination && found?.thread.threadId !== deps.destination.threadId) continue
-      if (!found || found.thread.movedTo || !found.thread.worktreePath
-        || !canAdoptThreadModel(writer, proj, found.thread)) continue
-      if (await db.devThreadLink.count({
-        where: { environmentId: row.id, threadId: found.thread.threadId, id: { not: link.id } },
-      })) continue
-      candidates.push({
-        env: { id: row.id, instanceId: row.instanceId, machineId: row.machineId },
-        route: proj,
-        client: remote.client,
-        credentialDigest: remote.credentialDigest,
-        page: found,
-      })
-      if (candidates.length > 1) return null
-    }
-  }
-  if (candidates.length !== 1) return null
-  const chosen = candidates[0]!
+  const { db, writer, link, readRoutes, encryption, ownerUserId } = deps
+  if (writer.releasedAt || writer.withdrawnAt) return null
+  const scan = await discoverImports(deps)
+  const chosen = selectImport(scan, deps.token)
+  if (!chosen || !idle(chosen.page.thread) || chosen.page.thread.settled) return null
   const { thread } = chosen.page
-  const turns = await adoptedTurns(db, chosen.client, writer, link.projectId, chosen.page)
+  if (deps.destination && (deps.destination.environmentId !== chosen.env.remoteEnvironmentId
+    || deps.destination.threadId !== thread.threadId)) return null
+  const turns = chosen.proof.rows
   const choice: Choice = {
     choiceId: devT3ChoiceId(choiceScope(chosen.route, encryption), thread.providerInstanceId),
     model: thread.model,
@@ -325,7 +171,11 @@ export async function followHandedOffSession(deps: {
   }
   const matchedRun = chosen.page.recentRuns?.find(run => run.runId === thread.latestRunId
     && run.providerInstanceId === thread.providerInstanceId && run.model === thread.model)
+  if (deps.move) turns.push({ writerId: writer.id, requestKey: deps.move.requestKey, digest: deps.move.digest,
+    runId: 'move:' + deps.move.requestKey, receipt: { sessionId: writer.id, environmentId: chosen.env.id,
+      t3ProjectId: thread.projectId, mode: 'adopted', state: t3State(thread.status), choice } })
   const rebound = await rebindTicketSession(db, writer, link, readRoutes, encryption, ownerUserId, {
+    verify: tx => confirmImport(tx, deps, chosen, true),
     env: chosen.env,
     route: chosen.route,
     credentialDigest: chosen.credentialDigest,

@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict'
+import { Prisma } from '@prisma/client'
+import { setAgentToolPolicyForRegistryEntry, type devT3Connection } from '@nessie/mcp-manage'
+import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
+import { runDevThread } from '../../src/run/dev-thread-tools.js'
+import { readWriter } from '../../src/run/dev-ticket-writer.js'
+import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
+import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
+import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
+
+export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessionId: string, source: MockThread,
+  host: ReturnType<typeof createMockHost>, connect: typeof devT3Connection, routes: WorkspaceReader,
+  encryption: string, environmentId: string) {
+  const db = ctx.prisma
+  await runDevThread('dev_thread_read', { sessionId }, ctx, connect, routes)
+  const original = (await readWriter(db, sessionId))!
+  const saved = source.items
+  const updatedAt = new Date().toISOString()
+  source.items = [
+    { runId: source.latestRunId, type: 'user_message', text: 'ticket launch', createdBy: 'agent', creationSource: 'mcp', updatedAt },
+    { runId: source.latestRunId, type: 'assistant_message', text: 'first reply', updatedAt },
+  ]
+  source.archived = source.settled = true
+  const add = (suffix: string) => {
+    const threadId = 'thread:import:' + suffix.repeat(32)
+    const copy: MockThread = { ...source, threadId, projectId: 'proj-b', archived: false, settled: false,
+      worktreePath: '/imports/' + suffix, latestRunId: 'continued-' + suffix,
+      items: source.items.map((i, index) => {
+        const messageId = threadId + ':00000' + index
+        return { ...i, runId: null, messageId, creationSource: 'server', itemId: 'thread-import:v1:turn-item:' + messageId }
+      }) }
+    copy.items.push({ type: 'user_message', runId: copy.latestRunId, text: 'continue',
+      createdBy: 'agent', creationSource: 'mcp', messageId: threadId + ':continue' },
+    { type: 'assistant_message', runId: copy.latestRunId, text: 'import result' })
+    host.threads.set(threadId, copy)
+    return copy
+  }
+  const inspect = async (importToken?: string) => {
+    const result = await runDevThread('dev_thread_read', { sessionId, imports: true, importToken }, ctx, connect, routes)
+    assert.ok('candidates' in result)
+    return result
+  }
+  const first = add('a')
+  first.items[1]!.text = 'pasted'
+  assert.equal((await inspect()).status, 'unavailable')
+  first.items[1]!.text = 'first reply'
+  first.pending = 1
+  const pending = await inspect()
+  assert.equal(pending.status, 'busy')
+  assert.deepEqual(pending.candidates[0]?.questions, ['Run tests?'])
+  assert.ok(!JSON.stringify(pending).includes('private'))
+  assert.match(JSON.stringify(pending), /import result/)
+  const second = add('b')
+  const ambiguous = await inspect()
+  assert.equal(ambiguous.status, 'ambiguous')
+  assert.ok(!JSON.stringify(ambiguous).includes('import result'))
+  const token = ambiguous.candidates.find(c => c.threadId === first.threadId)!.importToken
+  assert.equal((await inspect(token)).status, 'busy')
+  const relink = () => runDevThread('dev_thread_recover', { sessionId, importToken: token }, ctx, connect, routes)
+  await assert.rejects(relink(), /Do not launch/)
+  first.pending = 0
+  const env = await db.devEnvironment.findUniqueOrThrow({ where: { id: environmentId } })
+  const tool = await db.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: env.instanceId } })
+  const instance = await db.mcpServerInstance.findUniqueOrThrow({ where: { id: env.instanceId! } })
+  const grant = (enabled: boolean) => setAgentToolPolicyForRegistryEntry(db, { enabled,
+    actorUserId: instance.scopeId!, actorTeamId: original.teamId, agentId: original.agentId,
+    organizationId: original.organizationId, toolRegistryEntryId: tool.id })
+  await grant(false)
+  assert.equal((await inspect()).status, 'unavailable')
+  await assert.rejects(relink(), /Do not launch/)
+  await grant(true)
+  await assert.rejects(relink(), /Do not launch/)
+  const sha = 'a'.repeat(40)
+  const at = new Date()
+  await db.devTicketWriter.update({ where: { id: sessionId }, data: { releasedAt: at, withdrawnAt: at,
+    prNumber: 18, prHead: sha, feedbackState: { mergeWake: sha, settledMerge: sha, status: 'confirmed',
+      snapshot: { head: sha, base: sha, state: 'merged', mergeCommit: sha, conflicts: 'clear', queue: 'clear',
+        draft: false, discussion: {}, checks: {}, incomplete: [] } } } })
+  const work = { id: original.workId }
+  await db.agentTicketWork.update({ where: work, data: { lastPrState: 'MERGED',
+    pullRequestUrl: writerPullRequestUrl({ ...original, prNumber: 18 }) } })
+  const settle = () => settleTicketImport(db, sessionId, ctx.mcpSecrets!.resolver, encryption, connect, routes)
+  assert.equal(await settle(), false, 'ambiguous copies')
+  const chosen = (await inspect()).candidates.find(c => c.threadId === first.threadId)!
+  const pinned = await runDevThread('dev_thread_recover', { sessionId, importToken: chosen.importToken }, ctx, connect, routes)
+  assert.ok('readOnly' in pinned && pinned.readOnly)
+  assert.equal((await readWriter(db, sessionId))?.sessionId, source.threadId)
+  first.pending = 2
+  assert.equal(await settle(), false)
+  first.pending = 0
+  first.background = true
+  assert.equal(await settle(), false)
+  first.background = false
+  first.loseSettle = true
+  assert.equal(await settle(), true)
+  assert.equal(first.settled, true)
+  assert.equal(second.settled, false)
+  await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importSettlement' WHERE id = ${sessionId}::uuid`
+  assert.equal(await settle(), true, 'read back lost settle response after restart')
+  first.settled = false
+  assert.equal(await settle(), false)
+  assert.deepEqual(host.calls.filter(c => c.tool === 't3_thread_organize').map(c => c.args.action), ['settle'])
+  assert.ok(!host.calls.some(c => ['t3_thread_interrupt', 't3_thread_launch'].includes(c.tool) || c.args.action === 'respond'))
+  host.threads.clear()
+  source.archived = source.settled = false
+  source.items = saved
+  await db.devTicketWriter.update({ where: { id: sessionId }, data: { withdrawnAt: null, releasedAt: null,
+    prNumber: null, prHead: null, feedbackState: Prisma.DbNull, intent: original.intent as unknown as object } })
+  await db.agentTicketWork.update({ where: work, data: { lastPrState: null, pullRequestUrl: null } })
+}

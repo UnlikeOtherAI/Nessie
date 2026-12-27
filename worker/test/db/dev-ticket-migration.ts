@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import {
-  DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, DevT3Error, devT3ChoiceId,
+  DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Error, devT3ChoiceId,
   projectMcpToolDescriptors, setAgentToolPolicyForRegistryEntry,
 } from '@nessie/mcp-manage'
 import { TicketPlacementCatalogueSchema } from '@nessie/schemas'
@@ -13,130 +13,13 @@ import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
+import { createMockHost, type MockThread } from './dev-ticket-migration-host.js'
+import { checkArchivedImports } from './dev-ticket-imports.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
 
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Ctx = ReturnType<typeof ticketWorkToolContext>
-type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
-type MockThread = {
-  movedTo?: { environmentId: string; threadId: string }
-  threadId: string; projectId: string; branch: string; worktreePath: string; providerInstanceId: string; model: string
-  options: { id: string; value: string | boolean }[]; status: 'running' | 'completed' | 'idle'
-  activeRunId: string | null; latestRunId: string | null; archived: boolean; settled: boolean; readOnly?: true
-  items: Array<{ runId: string; type: string; text: string }>
-}
-
-function createMockHost(spec: {
-  projectId: string; remoteUrl: string; providers: ProviderSpec[]; rejectOriginBranch?: () => boolean
-}) {
-  const threads = new Map<string, MockThread>()
-  const calls: Array<{ tool: string; args: Record<string, unknown> }> = []
-  let seq = 0
-  let offline = false
-  const client = new DevT3Client(async (tool, args) => {
-    calls.push({ tool, args })
-    if (offline) throw new Error('Host unreachable')
-    const ok = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
-    const err = (code: string, message = code) => ({ isError: true, content: [], structuredContent: { code, message } })
-    const at = new Date().toISOString()
-    if (tool === 't3_project_list') return ok({ projects: [{ id: spec.projectId, title: 'App' }], nextCursor: null })
-    if (tool === 't3_project_read') {
-      if (args.projectId !== spec.projectId) return err('invalid_request', 'The project was not found.')
-      return ok({ id: spec.projectId,
-        repositoryIdentity: { locator: { source: 'git-remote', remoteUrl: spec.remoteUrl } } })
-    }
-    if (tool === 'orchestrator_capabilities') {
-      return ok({ providers: spec.providers.map(p => ({
-        providerInstanceId: p.instanceId, driverKind: p.driver, canRunChildTask: true, constraints: [],
-        models: p.models.map(m => ({ id: m.id,
-          ...(m.efforts ? { options: [{ id: 'effort', values: m.efforts }] } : {}) })),
-      })) })
-    }
-    if (tool === 't3_thread_list') {
-      return ok({ projectId: spec.projectId, nextCursor: null, threads: [...threads.values()]
-        .filter(t => !t.archived && (args.settled !== false || !t.settled))
-        .map(t => ({ threadId: t.threadId, title: 'Ticket', projectId: t.projectId })) })
-    }
-    if (tool === 't3_thread_launch') {
-      const ws = args.workspaceStrategy as { type: string; baseRef?: string; branch: string; startFromOrigin?: boolean }
-      if (ws.baseRef?.startsWith('origin/nessie/') && spec.rejectOriginBranch?.()) {
-        return err('invalid_request', 'Missing branch')
-      }
-      const sel = args.modelSelection as {
-        instanceId: string; model: string; options?: { id: string; value: string | boolean }[]
-      }
-      const threadId = 'thread-' + (++seq)
-      const runId = 'run-' + seq
-      const created: MockThread = {
-        threadId, projectId: spec.projectId, branch: ws.branch, worktreePath: '/wt/' + threadId,
-        providerInstanceId: sel.instanceId, model: sel.model, options: sel.options ?? [],
-        status: 'running', activeRunId: runId, latestRunId: runId, archived: false, settled: false,
-        items: [{ runId, type: 'assistant_message', text: 'started-' + threadId }],
-      }
-      threads.set(threadId, created)
-      return ok({ threadId, projectId: spec.projectId, runId, status: 'running', modelSelection: sel,
-        link: `t3-thread://v2/env/${threadId}` })
-    }
-    const threadId = String(args.threadId ?? '')
-    const t = threads.get(threadId)
-    if (!t) return err('thread_not_found', 'Missing thread')
-    if (tool === 't3_thread_read') {
-      const after = typeof args.afterPosition === 'number' ? args.afterPosition : -1
-      const items = t.items.map((item, position) => ({
-        itemId: t.threadId + ':' + position, runId: item.runId, sourceThreadId: t.threadId,
-        visibility: 'local', position, type: item.type, status: 'completed', title: null,
-        text: item.text, textTruncated: false, updatedAt: at,
-      })).filter(item => item.position > after)
-      const runIds = [...new Set(t.items.map(item => item.runId))]
-      if (t.latestRunId && !runIds.includes(t.latestRunId)) runIds.push(t.latestRunId)
-      return ok({
-        thread: { threadId: t.threadId, projectId: t.projectId, title: 'Ticket', status: t.status,
-          movedTo: t.movedTo, archived: t.archived, settled: t.settled, pendingRequestCount: 0,
-          ...(t.readOnly ? { readOnly: true } : {}),
-          branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
-          providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,
-          link: `t3-thread://v2/env/${t.threadId}` },
-        recentRuns: runIds.map(runId => ({ runId, startedAt: at,
-          status: t.activeRunId === runId ? 'running' : 'completed',
-          providerInstanceId: t.providerInstanceId, model: t.model })),
-        items, nextPosition: t.items.length ? t.items.length - 1 : null, hasMore: false,
-      })
-    }
-    if (tool === 't3_thread_configure') {
-      const sel = args.modelSelection as {
-        instanceId: string; model: string; options?: Record<string, string | boolean>
-      } | undefined
-      if (sel) {
-        t.providerInstanceId = sel.instanceId
-        t.model = sel.model
-        t.options = sel.options ? Object.entries(sel.options).map(([id, value]) => ({ id, value })) : []
-      }
-      return ok({ threadId: t.threadId,
-        modelSelection: { instanceId: t.providerInstanceId, model: t.model, options: t.options } })
-    }
-    if (tool === 't3_thread_send') {
-      const runId = 'sent-' + (++seq)
-      t.latestRunId = runId
-      t.activeRunId = null
-      t.status = 'completed'
-      t.items.push({ runId, type: 'assistant_message', text: 'reply:' + String(args.message).slice(0, 40) })
-      return ok({ threadId: t.threadId, runId, messageId: 'msg-' + seq, status: 'completed', delivery: 'started' })
-    }
-    if (tool === 't3_thread_organize') {
-      if (args.action === 'archive') t.archived = true
-      return ok({ sequence: ++seq })
-    }
-    if (tool === 't3_thread_interrupt') {
-      t.activeRunId = null
-      t.status = 'completed'
-      return ok({ threadId: t.threadId, runId: t.latestRunId, status: 'completed' })
-    }
-    throw new Error('Unexpected mock tool: ' + tool)
-  }, async () => {})
-  return { client, threads, calls, setOffline: (value: boolean) => { offline = value } }
-}
-
 async function createGrantedEnv(
   prisma: PrismaClient, seed: Seed, remoteEnvironmentId: string, platform: 'macos' | 'linux',
 ) {
@@ -254,6 +137,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   }, ctx, connect, routes), /Wait for the current T3 turn/)
   threadA.status = 'completed'
   threadA.activeRunId = null
+  await checkArchivedImports(ctx, sessionId, threadA, hostB, connect, routes, encryption, envB.env.id)
   await assert.rejects(runDevThread('dev_thread_configure', {
     sessionId, requestKey: randomUUID(),
     modelSelection: { choiceId: choiceId(envA.env.id, 'claudeAgent'), model: 'fable' },
@@ -405,9 +289,10 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     runDevThread('dev_thread_send', { sessionId, requestKey: randomUUID(), message: 'Blocked ambiguous' },
       ctx, connect, routes),
     /retired/)
-  // Clear withdrawnAt caused by retired check above and remove duplicate so unique handoff succeeds.
-  await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { withdrawnAt: null } })
+  assert.equal((await readWriter(prisma, sessionId))?.withdrawnAt, null)
   hostA.threads.delete(duplicateA.threadId)
+  const inspect = () => runDevThread('dev_thread_read', { sessionId, imports: true }, ctx, connect, routes)
+  assert.equal((await inspect() as { status: string }).status, 'unavailable')
   // Add a private human follow-up turn to confirm disclosure fence still holds on adopted thread.
   handedA.items.push({ runId: 'human-on-a', type: 'user_message', text: 'secret human note' },
     { runId: 'human-on-a', type: 'assistant_message', text: 'secret human reply' })
@@ -418,6 +303,15 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   await assert.rejects(runDevThread('dev_thread_recover', recovery, ctx, connect, routes), /verify the destination/)
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, threadB.threadId)
   threadB.movedTo.threadId = handedA.threadId
+  handedA.pending = 2
+  const busy = await inspect()
+  assert.ok('candidates' in busy && busy.status === 'busy')
+  assert.equal(busy.candidates[0]?.pending, 2)
+  assert.ok(!JSON.stringify(busy).includes('secret human'))
+  await assert.rejects(runDevThread('dev_thread_recover', { sessionId, importToken: busy.candidates[0]!.importToken },
+    ctx, connect, routes), /Do not launch/)
+  assert.equal((await readWriter(prisma, sessionId))?.sessionId, threadB.threadId)
+  handedA.pending = 0
   const recovered = await runDevThread('dev_thread_recover', recovery, ctx, connect, routes)
   assert.ok('moved' in recovered && recovered.moved)
   const followedRead = await runDevThread('dev_thread_read', { sessionId }, ctx, connect, routes)
@@ -428,7 +322,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.ok(!followedRead.entries.some(e => e.text.includes('secret human')))
   assert.match('notice' in followedRead ? String(followedRead.notice) : '', /Somebody wrote to this session/)
 
-  // Sweep also follows a handoff even when the source machine goes offline!
+  // An offline source does not prove a handoff.
   hostA.setOffline(true)
   const handedB: MockThread = {
     threadId: 'handed-to-b-2', projectId: 'proj-b', branch: writerBeforeMove.branch, worktreePath: '/wt/handed-b-2',
@@ -437,6 +331,11 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     items: [{ runId: 'handoff-run-b', type: 'assistant_message', text: 'Finished on B after handoff.' }],
   }
   hostB.threads.set(handedB.threadId, handedB)
+  await assert.rejects(runDevThread('dev_thread_read', { sessionId }, ctx, connect, routes))
+  assert.equal((await readWriter(prisma, sessionId))?.sessionId, handedA.threadId)
+  hostA.setOffline(false)
+  handedA.archived = true
+  handedA.movedTo = { environmentId: 't3-env-linux-b', threadId: handedB.threadId }
   woke = 0
   await checkDevThreadRequest(prisma, { id: sessionId, workId: work.id, triggerId: seed.triggerId,
     instanceId: envA.instance.id }, { resolve: async () => null }, seam, connect, routes, { ring: encryption })
@@ -444,9 +343,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).environmentId, envB.env.id)
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, 'handed-to-b-2')
 
-  // dev_thread_move adopt mode: adopts already handed-off thread on A and switches codex -> claudeAgent.
-  hostA.setOffline(false)
-  handedA.archived = true
+  // The selected destination is verified again before relinking, without a second launch.
   const preHandedA: MockThread = {
     threadId: 'pre-handed-a', projectId: 'proj-a', branch: writerBeforeMove.branch, worktreePath: '/wt/pre-handed-a',
     providerInstanceId: 'codex', model: 'gpt-5', options: [], status: 'completed',
@@ -455,15 +352,17 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   }
   hostA.threads.set(preHandedA.threadId, preHandedA)
   const launchesBefore = hostA.calls.filter(c => c.tool === 't3_thread_launch').length
-  const adopted = await runDevThread('dev_thread_move', {
-    sessionId, requestKey: randomUUID(), environmentId: envA.env.id, t3ProjectId: 'proj-a',
-    modelSelection: { choiceId: choiceId(envA.env.id, 'claudeAgent'), model: 'claude-sonnet-4-6', effort: 'high' },
-    selectionReason: 'Adopt handed-off thread and switch to Claude.',
-  }, ctx, connect, routes)
-  assert.equal((adopted as { mode: string }).mode, 'adopted')
+  handedB.archived = true
+  handedB.movedTo = { environmentId: 't3-env-mac-a', threadId: preHandedA.threadId }
+  const verified = await inspect()
+  assert.ok('candidates' in verified && verified.status === 'verified')
+  const relink = { sessionId, importToken: verified.candidates[0]!.importToken }
+  preHandedA.worktreePath += '-changed'
+  await assert.rejects(runDevThread('dev_thread_recover', relink, ctx, connect, routes), /Do not launch/)
+  preHandedA.worktreePath = '/wt/pre-handed-a'
+  const adopted = await runDevThread('dev_thread_recover', relink, ctx, connect, routes)
+  assert.ok('moved' in adopted && adopted.moved)
   assert.equal(hostA.calls.filter(c => c.tool === 't3_thread_launch').length, launchesBefore)
-  assert.equal(preHandedA.providerInstanceId, 'claudeAgent')
-  assert.equal(preHandedA.model, 'claude-sonnet-4-6')
   assert.equal(handedB.archived, true)
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, 'pre-handed-a')
 }

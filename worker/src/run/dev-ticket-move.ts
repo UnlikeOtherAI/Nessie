@@ -3,7 +3,7 @@ import {
   allowsExternalTicketLaunch, interruptPausedDevThreads, readDevAgentCapacity, verifiedDevEnvironmentMachine,
 } from '@nessie/executor-manage'
 import {
-  DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, publicThreadUrl, t3RunObservation,
+  DevT3Refusal, devT3Connection, linkedDevInterrupt, publicThreadUrl, t3RunObservation,
   t3State, t3TurnBusy, type DevT3Client,
 } from '@nessie/mcp-manage'
 import { DevPlacementSchema, DevPlatformSchema } from '@nessie/schemas'
@@ -12,14 +12,14 @@ import { authorizeDevThread } from './dev-thread-authority.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
 import { selectionsMatch } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
-import { adoptedTurns, rebindTicketSession, sameRepository } from './dev-ticket-handoff.js'
+import { followHandedOffSession, rebindTicketSession } from './dev-ticket-handoff.js'
+import { discoverImports, sameRepository, selectImport } from './dev-ticket-import.js'
 import { monitorProvider } from './dev-ticket-placement.js'
 import { digest, matchingProjects, verifyChoice, writerSelection, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, pullRequestMarker, type TicketWriter } from './dev-ticket-writer.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
-type SelectionOption = { id: string; value: string | boolean }
 const field = z.string().min(1).max(200)
 const labels = z.array(z.string().regex(/^[\w.+@/-]{1,80}$/)).max(64)
 const moveArgs = z.object({
@@ -47,14 +47,11 @@ async function stoppedCheckoutOnTarget(
   return row?.worktree ?? undefined
 }
 
-async function archiveQuietly(client: DevT3Client | null, threadId: string | null, writerId: string) {
+async function archiveQuietly(client: DevT3Client | null, threadId: string | null) {
   if (!client || !threadId) return
   try {
     const page = await client.read(threadId, { limit: 1 }, 50)
-    if (page.thread.archived) return
-    if (page.thread.activeRunId) {
-      await client.interrupt(threadId, writerId + '/moved/' + page.thread.activeRunId, 5000).catch(() => undefined)
-    }
+    if (page.thread.archived || page.thread.movedTo || t3TurnBusy(page.thread)) return
     await client.archive(threadId, 5000).catch(() => undefined)
   } catch { /* Source computer may be offline or already archived after handoff. */ }
 }
@@ -153,92 +150,30 @@ export async function moveTicketThread(
   const sourceRemote = await connect(prisma, mcpSecrets.resolver, sourceAuth.organizationId,
     sourceAuth.env.instanceId, sourceAuth.triggerId).catch(() => null)
   const oldThreadId = link.threadId
-  const existingOnTarget = await targetRemote.client.findBranch(input.t3ProjectId, writer.branch)
-  const targetAlreadyLinked = existingOnTarget
-    ? await prisma.devThreadLink.count({
-      where: { environmentId: input.environmentId, threadId: existingOnTarget.thread.threadId, id: { not: link.id } },
-    }) > 0
-    : false
-  if (existingOnTarget && existingOnTarget.thread.worktreePath && !targetAlreadyLinked) {
-    let configuredSelection = {
-      instanceId: existingOnTarget.thread.providerInstanceId,
-      model: existingOnTarget.thread.model,
-      options: [] as SelectionOption[],
-    }
-    const providerOrModelDiffers = existingOnTarget.thread.providerInstanceId !== selected.modelSelection.instanceId
-      || existingOnTarget.thread.model !== selected.modelSelection.model
-    const busyOnTarget = t3TurnBusy(existingOnTarget.thread)
-    if (providerOrModelDiffers || (!busyOnTarget && selected.modelSelection.options.length > 0)) {
-      if (busyOnTarget) {
-        throw new Error('The handed-off session on the target Computer is busy. Wait for its turn to finish before changing its provider or model.')
-      }
-      const updated = await targetRemote.client.configure(existingOnTarget.thread.threadId, selected.modelSelection)
-      if (!selectionsMatch(updated.modelSelection, selected.modelSelection)) {
-        throw new Error('T3 did not accept the requested provider or model configuration on the target Computer.')
-      }
-      configuredSelection = updated.modelSelection
-    }
-    const turns = await adoptedTurns(prisma, targetRemote.client, writer, link.projectId, existingOnTarget)
-    const targetHistory = input.message
-      ? await targetRemote.client.read(existingOnTarget.thread.threadId,
-        { limit: 20, beforePosition: Number.MAX_SAFE_INTEGER }, 200)
-      : null
-    const alreadyDelivered = Boolean(input.message && targetHistory?.items.some(item =>
-      item.type === 'user_message' && item.text && (item.text === input.message
-        || item.text.startsWith(input.message + '\n\nNessie continues'))))
-    let lastRunId = existingOnTarget.thread.latestRunId ?? null
-    let nextState = t3State(existingOnTarget.thread.status)
-    const moveResult = {
-      sessionId: link.id,
-      environmentId: input.environmentId,
-      t3ProjectId: input.t3ProjectId,
-      mode: 'adopted' as const,
-      state: nextState,
-      choice: input.modelSelection,
-      configured: { model: configuredSelection.model, options: configuredSelection.options },
-    }
-    if (input.message && !alreadyDelivered) {
-      const sent = await targetRemote.client.send(
-        existingOnTarget.thread.threadId, input.message, link.id + '/move/' + input.requestKey,
-      )
-      lastRunId = sent.runId
-      nextState = t3State(sent.status)
-      moveResult.state = nextState
-      turns.push({
-        writerId: writer.id, requestKey: input.requestKey, digest: moveDigest,
-        runId: sent.runId, receipt: { ...moveResult, audience },
-      })
-    } else {
-      turns.push({
-        writerId: writer.id, requestKey: input.requestKey, digest: moveDigest,
-        runId: 'move:' + input.requestKey, receipt: moveResult,
-      })
-    }
-    await rebindTicketSession(prisma, writer, link, readRoutes, ring, targetAuth.ownerUserId, {
-      env: { id: input.environmentId, instanceId: targetAuth.env.instanceId, machineId: targetAuth.env.machineId },
-      route: targetRoute, credentialDigest: targetRemote.credentialDigest,
-      threadId: existingOnTarget.thread.threadId, worktree: existingOnTarget.thread.worktreePath,
-      lastRunId, configured: configuredSelection, choice: input.modelSelection,
-      family: monitorProvider(selected.driver), effort: selected.effort, checkedAt: selected.checkedAt,
-      reason: input.selectionReason, state: nextState, openUrl: publicThreadUrl(existingOnTarget.thread.link), turns,
-    })
-    await archiveQuietly(sourceRemote?.client ?? null, oldThreadId, writer.id)
-    await interruptPausedDevThreads(prisma, targetAuth.env.machineId,
-      linkedDevInterrupt(prisma, mcpSecrets.resolver, connect), ctx.humanAuthorityAdmission)
-    return moveResult
+  if (!sourceRemote || sourceRemote.credentialDigest !== link.credentialDigest) {
+    throw new Error('Verify the original T3 session before moving. Do not launch a second writer.')
   }
-
-  // Transfer mode: refuse while the source turn is active so uncommitted edits are not silently lost.
-  if (sourceRemote && sourceRemote.credentialDigest === link.credentialDigest) {
-    const sourcePage = await sourceRemote.client.read(oldThreadId, { limit: 1 }, 50).catch(error => {
-      if (error instanceof DevT3Error || (error instanceof DevT3Refusal && error.code === 'thread_not_found')) return null
-      throw error
-    })
-    if (sourcePage && !sourcePage.thread.archived && !sourcePage.thread.settled && t3TurnBusy(sourcePage.thread)) {
-      throw new Error('Wait for the current T3 turn on the source Computer to finish, or interrupt it with '
-        + 'dev_thread_interrupt, before moving the session. Make sure all work is committed and pushed to '
-        + writer.branch + ' first.')
+  const { thread: source } = await sourceRemote.client.read(oldThreadId, { limit: 1 }, 50)
+  if (t3TurnBusy(source)) throw new Error('Wait for the current T3 turn on the source Computer to finish.')
+  if (source.projectId !== writer.intent.t3ProjectId || source.latestRunId !== writer.lastRunId
+    || source.branch !== writer.branch || (writer.worktree && writer.worktree !== source.worktreePath)) {
+    throw new Error('The source session changed. Read it before moving.')
+  }
+  const existing = await targetRemote.client.branchThreads(input.t3ProjectId, writer.branch)
+  if (existing.length || source.archived || source.movedTo || source.settled || source.readOnly) {
+    const deps = { db: prisma, writer, link, route: sourceRoute, readRoutes, resolver: mcpSecrets.resolver,
+      connect, encryption: ring, triggerId: sourceAuth.triggerId, ownerUserId: targetAuth.ownerUserId }
+    const match = selectImport(await discoverImports(deps))
+    if (!match || match.env.id !== input.environmentId || match.route.t3ProjectId !== input.t3ProjectId
+      || input.message || match.page.thread.providerInstanceId !== selected.modelSelection.instanceId
+      || match.page.thread.model !== selected.modelSelection.model || selected.modelSelection.options.length) {
+      throw new Error('Inspect with dev_thread_read imports, relink with dev_thread_recover, then configure or send separately. Do not launch another writer.')
     }
+    const moved = await followHandedOffSession({ ...deps, token: match.token,
+      move: { requestKey: input.requestKey, digest: moveDigest } })
+    if (!moved) throw new Error('Cannot verify an idle destination. Do not start another writer.')
+    return { sessionId: link.id, environmentId: moved.env.id, t3ProjectId: input.t3ProjectId,
+      mode: 'adopted', state: moved.link.state, choice: moved.writer.intent.choice }
   }
   const continuation = (input.message ?? ('Continue working on this ticket on branch ' + writer.branch
     + '. Read git status and git log first to inspect the pushed commits from the previous Computer.'))
@@ -281,7 +216,7 @@ export async function moveTicketThread(
   }
   const configured = { ...launched.modelSelection, options: launched.modelSelection.options ?? [] }
   if (!selectionsMatch(configured, selected.modelSelection)) {
-    await archiveQuietly(targetRemote.client, launched.threadId, writer.id)
+    await archiveQuietly(targetRemote.client, launched.threadId)
     throw new Error('T3 did not accept the requested provider or model configuration on the target Computer.')
   }
   const nextState = t3State(launched.status ?? 'idle')
@@ -309,10 +244,10 @@ export async function moveTicketThread(
       openUrl: publicThreadUrl(launched.link), turns,
     })
   } catch (error) {
-    await archiveQuietly(targetRemote.client, launched.threadId, writer.id)
+    await archiveQuietly(targetRemote.client, launched.threadId)
     throw error
   }
-  await archiveQuietly(sourceRemote?.client ?? null, oldThreadId, writer.id)
+  await archiveQuietly(sourceRemote?.client ?? null, oldThreadId)
   await interruptPausedDevThreads(prisma, targetAuth.env.machineId,
     linkedDevInterrupt(prisma, mcpSecrets.resolver, connect), ctx.humanAuthorityAdmission)
   return moveResult

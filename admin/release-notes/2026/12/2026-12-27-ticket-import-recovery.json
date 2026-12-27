@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find a ticket’s coding session after a move",
+  "changes": [
+    "The CTO agent can check a verified copy on another Computer and see whether a question is waiting. A busy session stays open.",
+    "When a pull request changes before it merges, the agent can verify the final revision without starting a second session."
+  ]
+}
