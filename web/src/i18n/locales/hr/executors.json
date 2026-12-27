@@ -252,7 +252,7 @@
     "title": "Pronađite svoja računala",
     "text": [
       "Odaberite svoj tim, zatim otvorite <strong>Admin</strong> › <strong>Računala</strong> ili otvorite izbornik avatara i odaberite <strong>Vaše postavke</strong> › <strong>Vaša računala</strong>. Računala koja su drugi podijelili s vama prikazuju se iznad uputa za postavljanje. Ako se popis ne učita, odaberite <strong>Pokušaj ponovno</strong>.",
-      "Popis prikazuje status svakog računala, kada je posljednji put viđeno, kako ga možete koristiti i koliko sesija možete otvoriti. <strong>Vaši</strong> označava stroj koji ste povezali. Zajedničko računalo navodi vlasnika, tim ili projekt kojem imate pristup."
+      "Popis prikazuje status svakog računala, kada je posljednji put viđeno, kako ga možete koristiti i koliko sesija možete otvoriti. <strong>Vaši</strong> označava stroj koji ste povezali. Zajedničko računalo navodi vlasnika, tim ili projekt kojem imate pristup. Izbornik za dijeljenje prikazuje se samo ako možete upravljati računalom."
     ],
     "items": [
       "Otvorite redak za <strong>Pregled</strong> veze i mogućnosti računala. Za sesije na svim računalima odaberite <strong>Sesije na računalima</strong> na stranici s popisom. Ako se dodatne sesije ne učitaju, odaberite <strong>Pokušaj ponovno</strong> za učitavanje stranice koja nedostaje.",

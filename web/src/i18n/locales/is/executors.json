@@ -252,7 +252,7 @@
     "title": "Finndu tölvurnar þínar",
     "text": [
       "Veldu teymið þitt og opnaðu síðan <strong>Admin</strong> › <strong>Computers</strong> eða opnaðu avatarvalmyndina og veldu <strong>Your settings</strong> › <strong>Your computers</strong>. Tölvur sem aðrir hafa deilt með þér birtast fyrir ofan leiðbeiningarnar um uppsetningu. Ef listinn hleðst ekki skaltu velja <strong>Reyna aftur</strong>.",
-      "Listinn sýnir stöðu hverrar tölvu, hvenær hún sást síðast, hvernig þú getur notað hana og hversu margar lotur þú getur opnað. <strong>Yours</strong> auðkennir vél sem þú tengdir. Sameiginleg tölva nefnir eiganda sinn, teymið eða verkefnið þar sem þú hefur aðgang að þeim upplýsingum."
+      "Listinn sýnir stöðu hverrar tölvu, hvenær hún sást síðast, hvernig þú getur notað hana og hversu margar lotur þú getur opnað. <strong>Yours</strong> auðkennir vél sem þú tengdir. Sameiginleg tölva nefnir eiganda sinn, teymið eða verkefnið þar sem þú hefur aðgang að þeim upplýsingum. Samnýtingarvalmyndin birtist aðeins ef þú hefur heimild til að stjórna tölvunni."
     ],
     "items": [
       "Opnaðu línu til að sjá tengistöðu og eiginleika tölvunnar undir <strong>Overview</strong>. Veldu <strong>Computer sessions</strong> á listasíðunni til að sjá lotur á öllum tölvunum. Ef fleiri lotur hlaðast ekki skaltu velja <strong>Reyna aftur</strong> til að sækja síðuna sem vantar.",

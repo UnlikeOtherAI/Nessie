@@ -252,7 +252,7 @@
     "title": "Najděte své počítače",
     "text": [
       "Vyberte svůj tým a otevřete <strong>Administrace</strong> › <strong>Počítače</strong> nebo otevřete nabídku avatara a zvolte <strong>Vaše nastavení</strong> › <strong>Vaše počítače</strong>. Počítače, které s vámi ostatní sdílejí, najdete nad postupem nastavení. Pokud se seznam nenačte, zvolte <strong>Zkusit znovu</strong>.",
-      "Seznam zobrazuje stav každého počítače, kdy byl naposledy zaznamenán, jak ho můžete používat a kolik relací můžete otevřít. <strong>Vaše</strong> označuje počítač, který jste připojili. U sdíleného počítače se zobrazuje jeho vlastník, tým nebo projekt, pokud k těmto údajům máte přístup."
+      "Seznam zobrazuje stav každého počítače, kdy byl naposledy zaznamenán, jak ho můžete používat a kolik relací můžete otevřít. <strong>Vaše</strong> označuje počítač, který jste připojili. U sdíleného počítače se zobrazuje jeho vlastník, tým nebo projekt, pokud k těmto údajům máte přístup. Nabídka sdílení se zobrazí jen tehdy, když můžete počítač spravovat."
     ],
     "items": [
       "Otevřete řádek počítače. Na kartě <strong>Přehled</strong> uvidíte stav připojení a možnosti počítače. Všechny relace najdete na stránce se seznamem pod položkou <strong>Relace počítačů</strong>. Pokud se další relace nenačtou, zvolte <strong>Zkusit znovu</strong> a načtěte chybějící stránku.",

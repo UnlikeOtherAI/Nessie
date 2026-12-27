@@ -44,6 +44,9 @@ with (named only to a reader who may open that project) — from the
 `viewerAccess` every list read carries. The detail page's status line says
 whose a computer is and how the reader reaches it; the People tab names its
 exact audience.
+When the list reports a different access kind or authorisation revision,
+ask for sharing again. A refused read closes the menu, including any open
+choices. Restoring administration must leave the menu closed until opened again.
 
 The shared Computers table uses its available content width, including the
 space left by the sidebar and help rail. Below 48rem, access and active session

@@ -252,7 +252,7 @@
     "title": "Temukan komputer Anda",
     "text": [
       "Pilih tim Anda, lalu buka <strong>Admin</strong> › <strong>Komputer</strong> atau buka menu avatar dan pilih <strong>Pengaturan Anda</strong> › <strong>Komputer Anda</strong>. Komputer yang dibagikan kepada Anda muncul di atas langkah penyiapan. Jika daftar gagal dimuat, pilih <strong>Coba lagi</strong>.",
-      "Daftar menampilkan status setiap komputer, kapan terakhir terlihat, cara Anda dapat menggunakannya, dan berapa banyak sesi yang dapat dibuka. <strong>Milik Anda</strong> mengidentifikasi mesin yang Anda hubungkan. Komputer bersama menyebutkan pemilik, tim, atau proyek tempat Anda memiliki akses ke informasi tersebut."
+      "Daftar menampilkan status setiap komputer, kapan terakhir terlihat, cara Anda dapat menggunakannya, dan berapa banyak sesi yang dapat dibuka. <strong>Milik Anda</strong> mengidentifikasi mesin yang Anda hubungkan. Komputer bersama menyebutkan pemilik, tim, atau proyek tempat Anda memiliki akses ke informasi tersebut. Menu berbagi hanya muncul jika Anda berhak mengelola komputer."
     ],
     "items": [
       "Buka satu baris untuk melihat status koneksi dan kemampuan komputer di <strong>Ikhtisar</strong>. Pilih <strong>Sesi komputer</strong> di halaman daftar untuk melihat sesi di semua komputer. Jika sesi lainnya gagal dimuat, pilih <strong>Coba lagi</strong> untuk memuat halaman yang belum tampil.",

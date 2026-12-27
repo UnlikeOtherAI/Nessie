@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import type { ExecutorSharingView } from '@nessie/schemas'
 import { ChevronDown } from 'lucide-react'
@@ -47,7 +47,9 @@ export const useComputerAudience = ({ computer, teamId, teamName }: ComputerAcce
   const { t } = useTranslation('computersHome')
   const words = useComputerWords()
   const navigate = useOpenRoute()
-  const sharing = useExecutorSharing(computer.id, teamId)
+  // A fresh list can change this reader's rights without replacing the row.
+  const version = `${computer.access.kind}:${computer.authorizationRevision ?? ''}`
+  const sharing = useExecutorSharing(computer.id, teamId, version)
   const update = useUpdateExecutorSharing()
   const change = useExecutorSharingChangeState(computer.id, teamId)
   if (!teamId || (sharing.error instanceof ApiClientError && sharing.error.status === 403)) {
@@ -91,20 +93,14 @@ export const useComputerAudience = ({ computer, teamId, teamName }: ComputerAcce
 }
 
 export const ComputerAccessControl = (props: ComputerAccessControlProps) => {
-  const { computer } = props
   const model = useComputerAudience(props)
   const { t, sharing } = model
-  const menu = useContextMenu()
-  const button = useRef<HTMLButtonElement | null>(null)
   if (model.kind === 'read') {
     return <span className="whitespace-normal text-sm text-[color:var(--tx2)]">{model.summary}</span>
   }
   if (model.kind === 'pending') {
     return <div aria-label={t('sharing.loading')} role="status"><SkeletonBlock className="h-8 w-32 rounded-md" /></div>
   }
-  // The control sits in a row that opens the computer; nothing pressed here
-  // reaches the row, the menu included (React bubbles through its portal).
-  const stop = (event: { stopPropagation: () => void }) => event.stopPropagation()
   if (model.kind === 'error') {
     return <div className="grid gap-1" onClick={stop}>
       <p className="text-xs text-[color:var(--danger)]" role="alert">{t('sharing.loadFailed')}</p>
@@ -113,7 +109,27 @@ export const ComputerAccessControl = (props: ComputerAccessControlProps) => {
       </button>
     </div>
   }
-  const { actions, change, manage, summary } = model
+  return <ComputerAccessMenu model={model} name={props.computer.name} />
+}
+
+// The control sits in a row that opens the computer. Keep its clicks local,
+// including menu clicks that React bubbles through the portal.
+const stop = (event: { stopPropagation: () => void }) => event.stopPropagation()
+
+// Unmount the trigger with the permission. A later grant must not silently
+// reopen a menu anchored to an earlier, detached button.
+const ComputerAccessMenu = ({ model, name }: {
+  model: Extract<ReturnType<typeof useComputerAudience>, { kind: 'edit' }>
+  name: string
+}) => {
+  const { actions, change, manage, sharing, summary, t } = model
+  const menu = useContextMenu()
+  const button = useRef<HTMLButtonElement | null>(null)
+  const disabled = Boolean(change?.pending || sharing.isFetching)
+  const close = menu.close
+  useEffect(() => {
+    if (disabled) close()
+  }, [close, disabled])
   const items: ContextMenuItem[] = [
     ...actions.map(item => ({ ...item, kind: 'radio' as const })),
     { kind: 'separator' },
@@ -121,9 +137,9 @@ export const ComputerAccessControl = (props: ComputerAccessControlProps) => {
   ]
   return <div className="grid min-w-0 gap-1" onClick={stop}>
     <button
-      aria-expanded={menu.anchor !== null}
+      aria-expanded={!disabled && menu.anchor !== null}
       aria-haspopup="menu"
-      aria-label={t('sharing.button', { access: summary, name: computer.name })}
+      aria-label={t('sharing.button', { access: summary, name })}
       className={[
         '-ml-2 inline-flex min-h-8 max-w-full items-center gap-1 justify-self-start rounded-md px-2 text-sm',
         'text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)]',
@@ -131,7 +147,7 @@ export const ComputerAccessControl = (props: ComputerAccessControlProps) => {
         'disabled:opacity-60 pointer-coarse:min-h-11',
       ].join(' ')}
       data-testid="computer-access-button"
-      disabled={Boolean(change?.pending || sharing.isFetching)}
+      disabled={disabled}
       onClick={(event) => menu.openFor(event.currentTarget)}
       ref={button}
       type="button"
@@ -140,9 +156,9 @@ export const ComputerAccessControl = (props: ComputerAccessControlProps) => {
       <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
     </button>
     <ContextMenu
-      anchor={menu.anchor}
+      anchor={disabled ? null : menu.anchor}
       items={items}
-      label={t('sharing.label', { name: computer.name })}
+      label={t('sharing.label', { name })}
       onClose={menu.close}
       returnFocusRef={button}
     />

@@ -252,7 +252,7 @@
     "title": "Find your computers",
     "text": [
       "Select your team, then open <strong>Admin</strong> › <strong>Computers</strong> or open your avatar menu and choose <strong>Your settings</strong> › <strong>Your computers</strong>. Computers shared with you appear above the setup steps. If the list fails to load, choose <strong>Retry</strong>.",
-      "The list shows each computer’s status, when it was last seen, how you can use it and how many sessions you can open. <strong>Yours</strong> identifies a machine you connected. A shared computer names its owner, team or project where you have access to that information."
+      "The list shows each computer’s status, when it was last seen, how you can use it and how many sessions you can open. <strong>Yours</strong> identifies a machine you connected. A shared computer names its owner, team or project where you have access to that information. The sharing menu appears only if you can manage the computer."
     ],
     "items": [
       "Open a row to see the computer’s connection status and capabilities in <strong>Overview</strong>. Choose <strong>Computer sessions</strong> on the list page to see sessions across your computers. If more sessions fail to load, choose <strong>Retry</strong> to load the missing page.",

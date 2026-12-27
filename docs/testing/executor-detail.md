@@ -12,6 +12,14 @@ their own network responses.
 
 ## Access recovery
 
+In the installed Admin fixture, set `ADMIN_NATIVE_COMPUTER_RECOVERY=access`
+with `ADMIN_NATIVE_FIXTURE=1`. On Computers, Studio Mac starts with the menu
+of a named administrator. Refresh the list once. The row should name Robin
+King as the person who shared it and have no menu. Refresh again for a
+temporary error. **Try again** restores the team summary and a closed menu.
+**Just me** is absent throughout. The web computer-access journey checks the
+same loss and restoration while the menu is open at all three widths.
+
 Run `test:e2e:executor-pairing` with its synthetic answers, never a real code.
 On a reused machine, retry the refused sharing read. Marek is already an
 administrator, so he cannot be added again and **Only me for now** is absent.

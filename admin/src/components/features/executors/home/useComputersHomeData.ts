@@ -49,6 +49,7 @@ export const useComputerSummaries = () => {
     .filter((entry) => entry.status === 'live').map((entry) => entry.executorId))
   return (records: ExecutorListRecord[]): ComputerSummary[] => records.map((record) => ({
     access: accessOf(record.viewerAccess),
+    authorizationRevision: record.authorizationRevision,
     id: record.id,
     name: record.label,
     ...(record.platformFacts ? { os: record.platformFacts.platform.os } : {}),

@@ -252,7 +252,7 @@
     "title": "Poiščite svoje računalnike",
     "text": [
       "Izberite svojo ekipo, nato odprite <strong>Skrbništvo</strong> › <strong>Računalniki</strong> ali odprite meni avatarja in izberite <strong>Vaše nastavitve</strong> › <strong>Vaši računalniki</strong>. Računalniki, ki so jih drugi delili z vami, so prikazani nad navodili za nastavitev. Če se seznam ne naloži, izberite <strong>Poskusi znova</strong>.",
-      "Seznam prikazuje stanje vsakega računalnika, kdaj je bil nazadnje viden, kako ga lahko uporabljate in koliko sej lahko odprete. <strong>Vaš</strong> označuje napravo, ki ste jo povezali. Skupni računalnik navede lastnika, ekipo ali projekt, kjer imate dostop do teh podatkov."
+      "Seznam prikazuje stanje vsakega računalnika, kdaj je bil nazadnje viden, kako ga lahko uporabljate in koliko sej lahko odprete. <strong>Vaš</strong> označuje napravo, ki ste jo povezali. Skupni računalnik navede lastnika, ekipo ali projekt, kjer imate dostop do teh podatkov. Meni za skupno rabo je prikazan le, če lahko upravljate računalnik."
     ],
     "items": [
       "Odprite vrstico. V razdelku <strong>Pregled</strong> vidite stanje povezave in zmožnosti računalnika. Za ogled vseh sej na strani s seznamom izberite <strong>Seje v računalnikih</strong>. Če se naslednje seje ne naložijo, izberite <strong>Poskusi znova</strong>, da naložite manjkajočo stran.",

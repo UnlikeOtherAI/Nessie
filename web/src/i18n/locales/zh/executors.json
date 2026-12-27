@@ -252,7 +252,7 @@
     "title": "查找你的计算机",
     "text": [
       "选择团队，然后打开 <strong>Admin</strong> › <strong>Computers</strong>，或打开头像菜单并选择 <strong>Your settings</strong> › <strong>Your computers</strong>。他人与你共享的计算机会显示在设置步骤上方。如果列表加载失败，请选择<strong>重试</strong>。",
-      "列表显示每台计算机的状态、上次出现时间、你可以如何使用它，以及可以打开的会话数量。<strong>Yours</strong> 表示你连接的计算机。共享计算机会显示其所有者、团队或项目名称，前提是你有权查看这些信息。"
+      "列表显示每台计算机的状态、上次出现时间、你可以如何使用它，以及可以打开的会话数量。<strong>Yours</strong> 表示你连接的计算机。共享计算机会显示其所有者、团队或项目名称，前提是你有权查看这些信息。只有具备计算机管理权限时，才会显示共享菜单。"
     ],
     "items": [
       "打开一行，在 <strong>Overview</strong> 中查看计算机的连接状态和功能。要查看所有计算机上的会话，请在列表页选择 <strong>Computer sessions</strong>。如果后续会话加载失败，请选择<strong>重试</strong>重新加载缺失的那一页。",

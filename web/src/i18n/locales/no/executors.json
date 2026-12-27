@@ -252,7 +252,7 @@
     "title": "Finn datamaskinene dine",
     "text": [
       "Velg teamet ditt, og åpne deretter <strong>Admin</strong> › <strong>Maskiner</strong>, eller åpne avatar-menyen og velg <strong>Dine innstillinger</strong> › <strong>Dine datamaskiner</strong>. Datamaskiner som andre har delt med deg, vises over trinnene for oppsett. Velg <strong>Prøv igjen</strong> hvis listen ikke lastes inn.",
-      "Listen viser statusen til hver datamaskin, når den sist ble sett, hvordan du kan bruke den, og hvor mange økter du kan åpne. <strong>Dine</strong> identifiserer en maskin du koblet til. En delt datamaskin oppgir eieren, teamet eller prosjektet når du har tilgang til den informasjonen."
+      "Listen viser statusen til hver datamaskin, når den sist ble sett, hvordan du kan bruke den, og hvor mange økter du kan åpne. <strong>Dine</strong> identifiserer en maskin du koblet til. En delt datamaskin oppgir eieren, teamet eller prosjektet når du har tilgang til den informasjonen. Delingsmenyen vises bare hvis du kan administrere datamaskinen."
     ],
     "items": [
       "Åpne en rad for å se tilkoblingsstatus og funksjoner under <strong>Oversikt</strong>. Velg <strong>Datamaskinøkter</strong> på listesiden for å se økter på alle datamaskinene. Hvis flere økter ikke lastes inn, velger du <strong>Prøv igjen</strong> for å laste inn siden som mangler.",

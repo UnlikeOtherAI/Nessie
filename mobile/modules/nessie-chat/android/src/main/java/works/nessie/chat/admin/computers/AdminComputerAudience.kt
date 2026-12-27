@@ -17,8 +17,11 @@ import works.nessie.ui.*
 
 /** The sharing read and its writes. */
 internal object AdminComputerSharing {
-    suspend fun read(session: AdminSession, id: String): JSONObject =
-        session.get(adminComputerPath(id, "/sharing?teamId=${adminQuery(session.viewer.teamId)}"))
+    suspend fun read(session: AdminSession, id: String): JSONObject {
+        val sharing = session.get(adminComputerPath(id, "/sharing?teamId=${adminQuery(session.viewer.teamId)}"))
+        check(sharing.text("executorId") == id && sharing.text("teamId") == session.viewer.teamId)
+        return sharing
+    }
 
     suspend fun change(session: AdminSession, id: String, change: JSONObject) {
         session.put(
@@ -77,23 +80,18 @@ internal fun AdminComputerRow(
     syncing: Boolean,
     actions: PageActions,
 ) {
-    var sharing by remember { mutableStateOf<JSONObject?>(null) }
-    var refused by remember { mutableStateOf(session.viewer.teamId.isEmpty()) }
-    var failed by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
-    LaunchedEffect(attempt, actions.version) {
-        if (session.viewer.teamId.isEmpty()) return@LaunchedEffect
-        try {
-            sharing = AdminComputerSharing.read(session, record.id)
-            failed = false
+    val revision = LocalGrantRevision.current
+    var access by remember(attempt, actions.version, revision) { mutableStateOf(Read<JSONObject>()) }
+    LaunchedEffect(attempt, actions.version, revision) {
+        access = if (session.viewer.teamId.isEmpty()) Read(loading = false, denied = true)
+        else try {
+            Read(value = AdminComputerSharing.read(session, record.id), loading = false)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            if ((error as? PageFailure)?.code == "HTTP_403") {
-                refused = true
-            } else {
-                failed = true
-            }
+            val refused = (error as? PageFailure)?.code == "HTTP_403"
+            Read(loading = false, denied = refused, failed = !refused)
         }
     }
     val presence = adminComputerPresence(record)
@@ -109,21 +107,21 @@ internal fun AdminComputerRow(
         ),
         if (syncing) session.adminText("computersHome.table.syncing") else "",
     )
-    val read = sharing
+    val read = access.value
     val summary = when {
-        refused -> session.computerAccessWords(record.obj("viewerAccess"))
-        failed -> session.adminText("computersHome.sharing.loadFailed")
+        access.denied -> session.computerAccessWords(record.obj("viewerAccess"))
+        access.failed -> session.adminText("computersHome.sharing.loadFailed")
         read == null -> session.adminText("computersHome.sharing.loading")
         else -> session.computerAudience(record.obj("viewerAccess"), read)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         AdminComputerRowBody(session, record, detail, summary, presence)
-        if (failed) {
+        if (access.failed) {
             NessieButton(
                 session.adminText("computersHome.sharing.retry"), { attempt++ },
                 variant = NessieButtonVariant.Plain, size = NessieButtonSize.Compact,
             )
-        } else if (read != null && !refused) {
+        } else if (read != null && actions.busy == null) {
             NessieMoreButton(listOf(session.computerChoices(record, read, actions)))
         }
     }

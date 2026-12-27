@@ -252,7 +252,7 @@
     "title": "Nájdite svoje počítače",
     "text": [
       "Vyberte tím a potom otvorte <strong>Správa</strong> › <strong>Počítače</strong> alebo otvorte ponuku avatara a vyberte <strong>Vaše nastavenia</strong> › <strong>Vaše počítače</strong>. Počítače, ktoré s vami ostatní zdieľajú, nájdete nad postupom nastavenia. Ak sa zoznam nenačíta, vyberte <strong>Skúsiť znova</strong>.",
-      "Zoznam zobrazuje stav každého počítača, čas posledného zaznamenania, ako ho môžete používať a koľko sedení môžete otvoriť. <strong>Vaše</strong> označuje počítač, ktorý ste pripojili. Pri zdieľanom počítači sa zobrazí jeho vlastník, tím alebo projekt, ak k tejto informácii máte prístup."
+      "Zoznam zobrazuje stav každého počítača, čas posledného zaznamenania, ako ho môžete používať a koľko sedení môžete otvoriť. <strong>Vaše</strong> označuje počítač, ktorý ste pripojili. Pri zdieľanom počítači sa zobrazí jeho vlastník, tím alebo projekt, ak k tejto informácii máte prístup. Ponuka zdieľania sa zobrazí len vtedy, ak môžete počítač spravovať."
     ],
     "items": [
       "Otvorte riadok počítača. Na karte <strong>Prehľad</strong> uvidíte stav pripojenia a možnosti počítača. Všetky relácie nájdete na stránke so zoznamom pod položkou <strong>Relácie počítačov</strong>. Ak sa ďalšie relácie nenačítajú, vyberte <strong>Skúsiť znova</strong> a načítajte chýbajúcu stránku.",

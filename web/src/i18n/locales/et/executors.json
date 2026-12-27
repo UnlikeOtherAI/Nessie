@@ -252,7 +252,7 @@
     "title": "Leia oma arvutid",
     "text": [
       "Vali meeskond, ava seejärel <strong>Admin</strong> › <strong>Computers</strong> või ava avatari menüü ja vali <strong>Your settings</strong> › <strong>Your computers</strong>. Sinuga jagatud arvutid kuvatakse seadistusjuhiste kohal. Kui loendit ei laadita, vali <strong>Proovi uuesti</strong>.",
-      "Loend näitab iga arvuti olekut, viimast nähtavaloleku aega, kasutusviisi ja avatavate seansside arvu. <strong>Yours</strong> tähistab sinu ühendatud masinat. Jagatud arvuti puhul näidatakse omanikku, meeskonda või projekti, kui sul on nende andmete nägemise õigus."
+      "Loend näitab iga arvuti olekut, viimast nähtavaloleku aega, kasutusviisi ja avatavate seansside arvu. <strong>Yours</strong> tähistab sinu ühendatud masinat. Jagatud arvuti puhul näidatakse omanikku, meeskonda või projekti, kui sul on nende andmete nägemise õigus. Jagamismenüü kuvatakse ainult siis, kui teil on õigus arvutit hallata."
     ],
     "items": [
       "Ava rida, et näha vaates <strong>Overview</strong> arvuti ühenduse olekut ja võimalusi. Kõigi arvutite seansside vaatamiseks vali loendi lehel <strong>Computer sessions</strong>. Kui järgmisi seansse ei õnnestu laadida, vali <strong>Proovi uuesti</strong>, et laadida puuduv leht.",

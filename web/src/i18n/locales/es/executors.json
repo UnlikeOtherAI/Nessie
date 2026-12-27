@@ -252,7 +252,7 @@
     "title": "Encuentra tus ordenadores",
     "text": [
       "Selecciona tu equipo y abre <strong>Administración</strong> › <strong>Ordenadores</strong>, o abre el menú de tu avatar y elige <strong>Tus ajustes</strong> › <strong>Tus ordenadores</strong>. Los ordenadores que han compartido contigo aparecen encima de los pasos de configuración. Si la lista no se carga, elige <strong>Reintentar</strong>.",
-      "La lista muestra el estado de cada ordenador, cuándo se vio por última vez, cómo puedes usarlo y cuántas sesiones puedes abrir. <strong>Tuyos</strong> identifica una máquina que conectaste. Un ordenador compartido muestra el propietario, el equipo o el proyecto al que tienes acceso, según corresponda."
+      "La lista muestra el estado de cada ordenador, cuándo se vio por última vez, cómo puedes usarlo y cuántas sesiones puedes abrir. <strong>Tuyos</strong> identifica una máquina que conectaste. Un ordenador compartido muestra el propietario, el equipo o el proyecto al que tienes acceso, según corresponda. El menú para compartir solo aparece si puedes administrar el ordenador."
     ],
     "items": [
       "Abre una fila para ver la conexión y las funciones del ordenador en <strong>Descripción general</strong>. Para ver todas las sesiones, elige <strong>Sesiones de ordenadores</strong> en la página de la lista. Si no se cargan más sesiones, elige <strong>Reintentar</strong> para cargar la página que falta.",

@@ -252,7 +252,7 @@
     "title": "Etsi tietokoneesi",
     "text": [
       "Valitse tiimisi ja avaa sitten <strong>Järjestelmänvalvoja</strong> › <strong>Tietokonet</strong> tai avatar-valikko ja valitse <strong>Asetuksesi</strong> › <strong>Omat tietokoneet</strong>. Kanssasi jaetut tietokoneet näkyvät asennusohjeiden yläpuolella. Jos luettelo ei lataudu, valitse <strong>Yritä uudelleen</strong>.",
-      "Luettelossa näkyy kunkin tietokoneen tila, milloin se on viimeksi nähty, kuinka voit käyttää sitä ja kuinka monta istuntoa voit avata. <strong>Sinun</strong> tunnistaa yhdistämäsi laitteen. Jaettu tietokone nimeää omistajansa, tiiminsä tai projektinsa, jossa sinulla on pääsy näihin tietoihin."
+      "Luettelossa näkyy kunkin tietokoneen tila, milloin se on viimeksi nähty, kuinka voit käyttää sitä ja kuinka monta istuntoa voit avata. <strong>Sinun</strong> tunnistaa yhdistämäsi laitteen. Jaettu tietokone nimeää omistajansa, tiiminsä tai projektinsa, jossa sinulla on pääsy näihin tietoihin. Jakovalikko näkyy vain, jos sinulla on oikeus hallita tietokonetta."
     ],
     "items": [
       "Avaa rivi. <strong>Yleiskatsaus</strong> näyttää tietokoneen yhteyden tilan ja toiminnot. Näet kaikkien tietokoneiden istunnot valitsemalla luettelosivulla <strong>Tietokoneiden istunnot</strong>. Jos lisää istuntoja ei lataudu, lataa puuttuva sivu valitsemalla <strong>Yritä uudelleen</strong>.",

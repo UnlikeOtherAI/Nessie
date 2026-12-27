@@ -127,6 +127,21 @@ test('a reused computer keeps its admin while the pending person is retried', as
   assert.deepEqual((await (await read()).json()).data.people.map(p => p.role), ['admin', 'use'])
 })
 
+test('the same computer can lose and regain sharing controls across list refreshes', async t => {
+  const origin = await startFixture(t, {
+    CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_COMPUTER_RECOVERY: 'access',
+  })
+  const { token, me } = (await (await signInWithCode(origin)).json()).data
+  const get = path => fetch(origin + '/api/v1/executors' + path, { headers: { authorization: 'Bearer ' + token } })
+  const [row] = (await (await get('?index=1')).json()).data
+  assert.equal(row.viewerAccess.kind, 'person')
+  const access = () => get('/' + row.id + '/sharing?teamId=' + encodeURIComponent(me.context.teamId))
+  assert.equal((await (await access()).json()).data.everyone, false)
+  assert.equal((await access()).status, 403)
+  assert.equal((await access()).status, 503)
+  assert.equal((await (await access()).json()).data.everyone, true)
+})
+
 test('native Computer retries return the saved choices after one failed read per tab', async t => {
   const origin = await startFixture(t, {
     CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_COMPUTER_RECOVERY: '1',
