@@ -3,6 +3,7 @@
   "audience": "internal",
   "title": "Browser checks cover member access to agent schedules",
   "changes": [
-    "The checks distinguish a refused request from an empty list. They cover read-only schedules in a member’s direct conversation and verify that a shared room skips the trigger request."
+    "The checks distinguish a refused request from an empty list. They cover read-only schedules in a member’s direct conversation and verify that a shared room skips the trigger request.",
+    "The Personal Assistant check opens the email trigger editor, chooses a sample mailbox and closes the draft without creating a trigger."
   ]
 }

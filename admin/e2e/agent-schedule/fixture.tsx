@@ -1,4 +1,5 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { EmailTriggerSetupOptionsSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -14,6 +15,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { installTriggerPageSession } from '../agent-triggers/trigger-page'
+import { emailTriggerOptions } from '../agent-triggers/email-trigger-options'
 import '../../src/styles.css'
 
 /**
@@ -149,6 +151,9 @@ const readUrl = (path: string) => {
 const get = async (path: string) => {
   const url = readUrl(path)
   const route = url.pathname
+  if (route === `/api/v1/workflows/agents/${subject.id}/email-trigger-options`) {
+    return EmailTriggerSetupOptionsSchema.parse(emailTriggerOptions(onPersonalAssistant, false, false))
+  }
   if (route === `/api/v1/workflows/agents/${subject.id}/triggers`) {
     // Before the split read, the panel asked for the whole list at once.
     return url.searchParams.get('state') === 'live' ? liveRows : everyRow
@@ -214,6 +219,11 @@ const client = {
   patch: async () => ({ ok: true }),
   post: async (path: string, body: unknown) => {
     fixture.posted.push({ body, path })
+    // This preview covers opening and closing the editor. Only the dedicated
+    // email-trigger fixture implements setup, consent and the resulting watch.
+    if (path === `/api/v1/workflows/agents/${subject.id}/email-trigger`) {
+      throw new ApiClientError('Preview only', 'EMAIL_TRIGGER_UNAVAILABLE', 409)
+    }
     if (retryActions && path.endsWith('/fire')) await fireGate
     if (retryActions && path.endsWith('/pause')) {
       if (fixture.posted.filter(entry => entry.path === path).length === 1) throw new Error('Pause refused')
