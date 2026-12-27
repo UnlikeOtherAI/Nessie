@@ -30,7 +30,7 @@
       "Give it a name in the field at the top. If you leave before creating it, open New workflow again in the same team and browser to restore your draft.",
       "Add the first step from the tiles on the left of the canvas, or right-click the canvas. On a touch screen, press and hold. To start with a trigger, choose <strong>Triggers</strong>, then select the trigger type.",
       "Add the next step with the <strong>+</strong> on the previous step’s output. The new step is placed after it and connected.",
-      "Select a step to open <strong>Step settings</strong>. Give it a <strong>Name</strong> and fill in the fields for its kind.",
+      "Select a step to open <strong>Step settings</strong>. Give it a <strong>Name</strong> and fill in the fields for its kind. When editing a gate, use the condition number to identify its outcome and its remove button.",
       "Choose <strong>Create workflow</strong>. From then on the workflow saves itself as you change it. When you leave the editor, Nessie sends any pending changes. If the connection drops during a save, choose Retry to save without running the workflow."
     ],
     "items": [

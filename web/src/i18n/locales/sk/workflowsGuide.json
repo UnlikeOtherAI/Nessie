@@ -30,7 +30,7 @@
       "Dajte mu názov do poľa hore. Ak odídete pred vytvorením pracovného postupu, v rovnakom tíme a prehliadači znova otvorte nový postup. Obnoví sa váš koncept.",
       "Prvý krok pridajte z dlaždíc vľavo na plátne alebo kliknite pravým tlačidlom na plátno. Na dotykovej obrazovke podržte prst. Ak chcete začať spúšťačom, vyberte <strong>Spúšťače</strong> a potom typ spúšťača.",
       "Ďalší krok pridajte tlačidlom <strong>+</strong> na výstupe predchádzajúceho kroku. Nový krok sa umiestni za ním a pripojí sa.",
-      "Vyberte krok, aby sa otvorili <strong>Nastavenia kroku</strong>. Dajte mu <strong>Názov</strong> a vyplňte polia pre jeho druh.",
+      "Vyberte krok, aby sa otvorili <strong>Nastavenia kroku</strong>. Dajte mu <strong>Názov</strong> a vyplňte polia pre jeho druh. Pri úprave brány podľa čísla podmienky spoznáte jej výsledok aj tlačidlo na odstránenie.",
       "Vyberte <strong>Vytvoriť pracovný postup</strong>. Odvtedy sa pracovný postup ukladá sám, ako ho meníte. Pri odchode z editora Nessie odošle všetky čakajúce zmeny. Ak sa počas ukladania preruší pripojenie, skúste uložiť zmeny znova bez spustenia pracovného postupu."
     ],
     "items": [

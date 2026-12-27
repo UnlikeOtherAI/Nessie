@@ -30,7 +30,7 @@
       "Dajte mu naziv u polju na vrhu. Ako odete prije kreiranja toka rada, ponovo otvorite novi tok rada u istom timu i pregledniku da biste vratili nacrt.",
       "Dodajte prvi korak iz pločica lijevo od platna, ili kliknite desnim tasterom na platno. Na ekranu osjetljivom na dodir, pritisnite i zadržite. Da biste počeli s okidačem, odaberite <strong>Okidači</strong>, a zatim vrstu okidača.",
       "Dodajte sljedeći korak pomoću <strong>+</strong> na izlazu prethodnog koraka. Novi korak se postavlja poslije njega i povezuje se.",
-      "Izaberite korak da otvorite <strong>Postavke koraka</strong>. Dajte mu <strong>Naziv</strong> i popunite polja za njegovu vrstu.",
+      "Izaberite korak da otvorite <strong>Postavke koraka</strong>. Dajte mu <strong>Naziv</strong> i popunite polja za njegovu vrstu. Pri uređivanju koraka za grananje broj uslova označava njegov ishod i dugme za uklanjanje.",
       "Izaberite <strong>Kreiraj tok rada</strong>. Od tada se tok rada čuva sam dok ga mijenjate. Kad napustite uređivač, Nessie šalje sve izmjene na čekanju. Ako se veza prekine pri spremanju, odaberite ponovni pokušaj da spremite promjene bez pokretanja radnog toka."
     ],
     "items": [

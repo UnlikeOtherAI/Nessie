@@ -30,7 +30,7 @@
       "Dejte mu název do pole nahoře. Pokud odejdete před vytvořením pracovního postupu, otevřete ve stejném týmu a prohlížeči znovu nový postup. Obnoví se váš koncept.",
       "Přidejte první krok z dlaždic vlevo na plátně, nebo klikněte pravým tlačítkem na plátno. Na dotykové obrazovce podržte prst. Chcete-li začít spouštěčem, vyberte <strong>Spouštěče</strong> a pak typ spouštěče.",
       "Další krok přidejte tlačítkem <strong>+</strong> na výstupu předchozího kroku. Nový krok se umístí za něj a připojí se.",
-      "Vyberte krok a otevřete <strong>Nastavení kroku</strong>. Dejte mu <strong>Název</strong> a vyplňte pole pro jeho druh.",
+      "Vyberte krok a otevřete <strong>Nastavení kroku</strong>. Dejte mu <strong>Název</strong> a vyplňte pole pro jeho druh. Podle čísla podmínky JMESPath poznáte její výsledek i tlačítko pro její odebrání.",
       "Zvolte <strong>Vytvořit workflow</strong>. Od té chvíle se pracovní postup ukládá sám, jak ho měníte. Při odchodu z editoru Nessie odešle všechny čekající změny. Pokud se při ukládání přeruší připojení, zkuste uložení znovu. Pracovní postup se nespustí."
     ],
     "items": [

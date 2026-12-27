@@ -30,7 +30,7 @@
       "Dagli un nome nel campo in alto. Se esci prima di creare il flusso di lavoro, apri di nuovo un nuovo flusso nello stesso team e nello stesso browser per recuperare la bozza.",
       "Aggiungi il primo passaggio dalle tessere a sinistra dell’area di disegno, oppure fai clic con il pulsante destro sull’area. Su uno schermo touch, tieni premuto. Per iniziare con un trigger, scegli <strong>Trigger</strong> e poi il tipo di trigger.",
       "Aggiungi il passaggio successivo con il <strong>+</strong> sull’uscita del passaggio precedente. Il nuovo passaggio viene posizionato dopo e collegato.",
-      "Seleziona un passaggio per aprire le <strong>Impostazioni del passaggio</strong>. Dagli un <strong>Nome</strong> e compila i campi del suo tipo.",
+      "Seleziona un passaggio per aprire le <strong>Impostazioni del passaggio</strong>. Dagli un <strong>Nome</strong> e compila i campi del suo tipo. Il numero di ogni condizione JMESPath identifica il risultato e il pulsante per rimuoverla.",
       "Scegli <strong>Crea workflow</strong>. Da quel momento il flusso di lavoro si salva da solo mentre lo modifichi. Quando esci dall’editor, Nessie invia le modifiche in sospeso. Se la connessione si interrompe durante il salvataggio, scegli Riprova per salvare senza avviare il flusso di lavoro."
     ],
     "items": [

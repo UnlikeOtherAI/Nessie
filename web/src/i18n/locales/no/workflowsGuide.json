@@ -30,7 +30,7 @@
       "Gi den et navn i feltet øverst. Hvis du går ut før du har opprettet arbeidsflyten, kan du hente utkastet ved å åpne en ny arbeidsflyt igjen i samme team og nettleser.",
       "Legg til det første steget fra flisene til venstre på lerretet, eller høyreklikk på lerretet. På en berøringsskjerm trykker du og holder inne. For å starte med en utløser velger du <strong>Utløsere</strong> og deretter typen utløser.",
       "Legg til neste steg med <strong>+</strong> på utgangen til forrige steg. Det nye steget plasseres etter det og kobles til.",
-      "Velg et steg for å åpne <strong>Trinninnstillinger</strong>. Gi det et <strong>Navn</strong> og fyll inn feltene for typen.",
+      "Velg et steg for å åpne <strong>Trinninnstillinger</strong>. Gi det et <strong>Navn</strong> og fyll inn feltene for typen. Når du redigerer en port, viser nummeret på vilkåret hvilket utfall og hvilken fjerningsknapp som hører til.",
       "Velg <strong>Opprett arbeidsflyt</strong>. Fra da av lagres arbeidsflyten av seg selv etter hvert som du endrer den. Når du forlater redigeringsverktøyet, sender Nessie eventuelle ventende endringer. Hvis forbindelsen brytes under lagring, kan du prøve å lagre på nytt uten å starte arbeidsflyten."
     ],
     "items": [

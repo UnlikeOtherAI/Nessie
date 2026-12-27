@@ -30,7 +30,7 @@
       "Dajte mu ime v polju na vrhu. Če odidete, preden ustvarite potek dela, v isti ekipi in brskalniku znova odprite nov potek dela, da obnovite osnutek.",
       "Prvi korak dodajte s ploščic na levi strani platna ali z desno tipko kliknite platno. Na zaslonu na dotik pritisnite in držite. Če želite začeti s sprožilcem, izberite <strong>Sprožilci</strong> in nato vrsto sprožilca.",
       "Naslednji korak dodajte s <strong>+</strong> na izhodu prejšnjega koraka. Novi korak se postavi za njim in se nanj poveže.",
-      "Izberite korak, da odprete <strong>Nastavitve koraka</strong>. Dajte mu <strong>Ime</strong> in izpolnite polja za njegovo vrsto.",
+      "Izberite korak, da odprete <strong>Nastavitve koraka</strong>. Dajte mu <strong>Ime</strong> in izpolnite polja za njegovo vrsto. Pri urejanju razvejitve po številki pogoja prepoznate njegov izid in gumb za odstranitev.",
       "Izberite <strong>Ustvari delovni tok</strong>. Od takrat naprej se delovni tok shranjuje sam, ko ga spreminjate. Ko zapustite urejevalnik, Nessie pošlje vse čakajoče spremembe. Če se med shranjevanjem povezava prekine, lahko znova poskusite shraniti spremembe, ne da bi zagnali potek dela."
     ],
     "items": [
