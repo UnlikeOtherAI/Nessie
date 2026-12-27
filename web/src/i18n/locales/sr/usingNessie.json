@@ -5,7 +5,8 @@
       "text": [
         "Kada otvorite adresu Nessie svog tima, počinjete u odeljku <strong>Kanali</strong>. Na računaru se za kretanje između područja koristite navigacijom levo, a na telefonu karticama pri dnu. U pregledaču telefona proverite <strong>Više</strong> ako kartica nije vidljiva.",
         "Vratite se u <strong>Kanale</strong> da biste <conversations>nastavili razgovor</conversations>, otvorite <strong>Projekte</strong> da biste <projects>pronašli projekat</projects> ili otvorite <strong>Dokumente</strong> da biste <documents>pronašli datoteku</documents>.",
-        "Koristite <strong>Nedavne kanale</strong> za povratak u razgovor koji ste posetili. Na računaru koristite <strong>Nazad</strong> i <strong>Napred</strong> u gornjoj traci da biste pratili kojim ste se putem kretali."
+        "Koristite <strong>Nedavne kanale</strong> za povratak u razgovor koji ste posetili. Na računaru koristite <strong>Nazad</strong> i <strong>Napred</strong> u gornjoj traci da biste pratili kojim ste se putem kretali.",
+        "Kada promenite stranicu u veb-verziji, Nessie otkazuje najavu naslova prethodne stranice ako je čitač ekrana još nije pročitao."
       ]
     },
     "search": {

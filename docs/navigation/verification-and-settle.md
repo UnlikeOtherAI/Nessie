@@ -51,7 +51,7 @@ Allowlists only shrink.
 
 `navigation/settle.ts` (post-slide only; `admin/test/navigation-settle.test.ts`, `admin/test/a11y-navigation.test.ts`):
 - **Push:** blur active element pre-slide; focus landed `h1` (`tabindex=-1` if needed) w/ `preventScroll`. **Pop:** focus retained `h1` only if popped screen held focus. Overlays use `useOverlay` (§7).
-- **Live region:** one polite debounced `[data-navigation-announcer]` (`PhoneNavigationProvider`). Overlays announce via dialog semantics only.
+- **Live region:** one polite debounced `[data-navigation-announcer]` (`PhoneNavigationProvider`). Changing pathname cancels the pending announcement and clears the previous title, including for an in-place sidebar swap. A slide reads the landed heading at the end of the debounce. Query-only changes stay on the same screen. Overlays announce via dialog semantics only.
 - **Scroll:** `manual` restoration (`main.tsx`); retained layers keep scroll, fresh push starts at `0`. `useStickToBottom` tracks newest row, fetches cursor page near top, keeps offset on prepend (yields to [chat virtualization](../standards/chat-virtualization.md)); stops w/ Retry on error.
 - **`aria-current="page"`:** `sidebarAriaCurrent` (`components/shared/row-a11y.ts`) on rail, `SidebarNav` (+4 sections), `AdminSidebarNav`, `KnowledgeSidebarNav` (+ `KnowledgeSpaceList`), `ProjectsSidebarNav`, PA entry; Knowledge "All dashboards" `NavLink` native.
 - **Skip link:** `<SkipToContentLink />` (`navigation/SkipToContentLink.tsx`, `sr-only`→`focus:not-sr-only`, tokens only) → `#admin-shell-main` (`SHELL_MAIN_ID`, `tabIndex={-1}` in both `AdminShellLayout` `<main>`s).

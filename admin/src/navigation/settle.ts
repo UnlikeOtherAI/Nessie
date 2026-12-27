@@ -43,18 +43,26 @@ export const ANNOUNCER_ATTRIBUTE = 'data-navigation-announcer'
 const ANNOUNCE_DEBOUNCE_MS = 150
 let announceTimer: ReturnType<typeof setTimeout> | null = null
 
+// A sidebar swap, an interrupted slide or a destination without a heading
+// may never announce a replacement. Retire the previous screen on departure.
+export const clearScreenAnnouncement = (root: ParentNode = document): void => {
+  if (announceTimer !== null) clearTimeout(announceTimer)
+  announceTimer = null
+  const region = root.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)
+  if (region?.textContent) region.textContent = ''
+}
+
 // The one polite live region announces the settled screen's heading. Two
 // settles inside the debounce announce once, with the later title; an
 // overlay announces through its own dialog semantics instead, never both.
 export const announceScreen = (top: Element | null, root: ParentNode = document): void => {
   const context = readTeamContentContext()
-  const title = headingOf(top)?.textContent?.trim()
-  if (!title) return
-  if (announceTimer) clearTimeout(announceTimer)
+  if (announceTimer !== null) clearTimeout(announceTimer)
   announceTimer = setTimeout(() => {
     announceTimer = null
-    if (!isCurrentTeamContent(context)) return
+    if (!isCurrentTeamContent(context) || !top?.isConnected) return
+    const title = headingOf(top)?.textContent?.trim()
     const region = root.querySelector(`[${ANNOUNCER_ATTRIBUTE}]`)
-    if (region) region.textContent = title
+    if (region && title) region.textContent = title
   }, ANNOUNCE_DEBOUNCE_MS)
 }
