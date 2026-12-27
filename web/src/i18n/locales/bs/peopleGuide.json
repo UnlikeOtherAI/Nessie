@@ -96,7 +96,7 @@
       "steps": [
         "Kao administrator organizacije unesite domenu e-pošte koju vaša organizacija kontroliše, npr. example.com. Odaberite <strong>Dodaj domenu</strong>.",
         "Dodajte TXT zapis koji vam Nessie da u svoj DNS. Pritisnite <strong>Provjeri DNS sada</strong>, pa provjerite ponovo najmanje deset minuta kasnije.",
-        "Izaberite <strong>Timovi u koje treba dodati ljude</strong>. Uključite <strong>Automatski dodaj ljude s domena [domain]</strong> i potvrdite s <strong>Uključi i dodaj ljude</strong>."
+        "Izaberite <strong>Timovi u koje treba dodati ljude</strong>. Uključite <strong>Automatski dodaj ljude s domena [domain]</strong> i potvrdite s <strong>Uključi i dodaj ljude</strong>. Ako se odabir timova promijeni i prozor za potvrdu se zatvori, provjerite timove pa pokušajte ponovo."
       ],
       "after": [
         "Ljudi se pridružuju kao članovi izabranih timova. Postojeći članovi koji odgovaraju kriteriju dodaju se u pozadini kada uključite opciju. Pauziranje pravila zaustavlja dodavanje novih ljudi. Ljudi koji su se već pridružili zadržavaju pristup."

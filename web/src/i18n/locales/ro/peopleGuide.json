@@ -96,7 +96,7 @@
       "steps": [
         "Ca administrator al organizației, introdu un domeniu de e-mail pe care organizația îl controlează, de exemplu example.com. Alege <strong>Adaugă un domeniu</strong>.",
         "Adaugă înregistrarea TXT pe care ți-o oferă Nessie la DNS-ul tău. Apăsați <strong>Verificați DNS acum</strong>, apoi verificați din nou cel puțin zece minute mai târziu.",
-        "Alegeți <strong>Teams pentru a adăuga persoane la </strong>. Activați <strong>Adăugați automat persoane de pe [domeniu]</strong> și confirmați cu <strong>Activați și adăugați persoane</strong>."
+        "Alegeți <strong>Teams pentru a adăuga persoane la </strong>. Activați <strong>Adăugați automat persoane de pe [domeniu]</strong> și confirmați cu <strong>Activați și adăugați persoane</strong>. Dacă selecția echipelor se schimbă și fereastra de confirmare se închide, verifică echipele înainte de a încerca din nou."
       ],
       "after": [
         "Oamenii se alătură ca membri ai echipelor alese. Membrii existenți care se potrivesc sunt adăugați în fundal când îl porniți. Întreruperea regulii oprește adăugarea de persoane noi. Persoanele care s-au alăturat deja își păstrează accesul."

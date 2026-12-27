@@ -96,7 +96,7 @@
       "steps": [
         "Mar riarthóir na heagraíochta, cuir isteach fearann ríomhphoist atá faoi smacht na heagraíochta, mar shampla example.com. Roghnaigh <strong>Cuir fearann leis</strong>.",
         "Cuir an taifead TXT a thugann Nessie duit le do DNS. Brúigh <strong>Check DNS now</strong>, ansin seiceáil arís deich nóiméad ar a laghad ina dhiaidh sin.",
-        "Roghnaigh <strong>Teams to add people to</strong>. Cuir <strong>Add people from [domain] automatically</strong> ar siúl agus deimhnigh le <strong>Turn on and add people</strong>."
+        "Roghnaigh <strong>Teams to add people to</strong>. Cuir <strong>Add people from [domain] automatically</strong> ar siúl agus deimhnigh le <strong>Turn on and add people</strong>. Má athraíonn na foirne roghnaithe agus má dhúnann an fhuinneog deimhnithe, seiceáil na foirne sula mbainfidh tú triail eile as."
       ],
       "after": [
         "Glacann daoine páirt mar bhaill sna foirne roghnaithe. Cuirtear baill atá ann cheana agus a mheaitseálann leis sa chúlra nuair a chasann tú air. Stopann cur daoine nua leis an riail a chur ar sos. Coinníonn daoine a chuaigh isteach cheana a rochtain."

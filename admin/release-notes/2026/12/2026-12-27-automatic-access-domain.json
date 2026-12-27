@@ -1,8 +1,9 @@
 {
   "schema": 1,
   "audience": "system",
-  "title": "Correct an email domain for automatic team access",
+  "title": "Review domains and teams for automatic access",
   "changes": [
-    "When Nessie rejects a domain, the Email domain field keeps your entry and shows what to change."
+    "When Nessie rejects a domain, the Email domain field keeps your entry and shows what to change.",
+    "If the selected teams change while you confirm automatic access, Nessie closes the confirmation so you can review the new list."
   ]
 }

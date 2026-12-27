@@ -96,7 +96,7 @@
       "steps": [
         "Jako správce organizace zadejte e-mailovou doménu, kterou organizace spravuje, například example.com. Zvolte <strong>Přidat doménu</strong>.",
         "Přidejte záznam TXT, který vám Nessie poskytne, do DNS. Stiskněte <strong>Zkontrolovat DNS nyní</strong> a potom proveďte kontrolu znovu nejdříve za deset minut.",
-        "Zvolte <strong>Týmy, do kterých se lidé přidají</strong>. Zapněte <strong>Automaticky přidávat lidi z [doména]</strong> a potvrďte volbou <strong>Zapnout a přidat lidi</strong>."
+        "Zvolte <strong>Týmy, do kterých se lidé přidají</strong>. Zapněte <strong>Automaticky přidávat lidi z [doména]</strong> a potvrďte volbou <strong>Zapnout a přidat lidi</strong>. Pokud se výběr týmů změní a potvrzovací okno se zavře, zkontrolujte týmy a zkuste to znovu."
       ],
       "after": [
         "Lidé se připojí jako členové vybraných týmů. Stávající členové, kteří odpovídají, se po zapnutí přidají na pozadí. Pozastavení pravidla zastaví přidávání nových lidí. Lidé, kteří se připojili dříve, si přístup ponechají."

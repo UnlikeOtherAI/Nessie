@@ -96,7 +96,7 @@
       "steps": [
         "En tant qu’administrateur, saisissez un domaine de messagerie que votre organisation contrôle, comme example.com. Sélectionnez <strong>Ajouter un domaine</strong>.",
         "Ajoutez l'enregistrement TXT que Nessie vous donne à votre DNS. Appuyez sur <strong>Check DNS now</strong>, puis vérifiez à nouveau au moins dix minutes plus tard.",
-        "Choisissez <strong>Teams to add people to</strong>. Activez <strong>Add people from [domain] automatically</strong> et confirmez avec <strong>Turn on and add people</strong>."
+        "Choisissez <strong>Teams to add people to</strong>. Activez <strong>Add people from [domain] automatically</strong> et confirmez avec <strong>Turn on and add people</strong>. Si la sélection des équipes change et que la fenêtre de confirmation se ferme, vérifiez les équipes avant de réessayer."
       ],
       "after": [
         "Les personnes rejoignent en tant que membres des équipes choisies. Les membres existants qui correspondent sont ajoutés en arrière-plan lorsque vous l'activez. La pause de la règle arrête l'ajout de nouvelles personnes. Les personnes qui ont déjà rejoint conservent leur accès."

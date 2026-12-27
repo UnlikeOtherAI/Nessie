@@ -96,7 +96,7 @@
       "steps": [
         "Jako administrator organizacji wpisz zarządzaną przez nią domenę poczty elektronicznej, na przykład example.com. Wybierz <strong>Dodaj domenę</strong>.",
         "Dodaj do swojej DNS rekord TXT, który daje Ci Nessie. Naciśnij <strong>Sprawdź DNS teraz</strong>, a następnie sprawdź ponownie co najmniej po dziesięciu minutach.",
-        "Wybierz <strong>Teamy, do których mają być dodane osoby</strong>. Włącz <strong>Automatycznie dodawaj osoby z [domain]</strong> i potwierdź <strong>Włącz i dodaj osoby</strong>."
+        "Wybierz <strong>Teamy, do których mają być dodane osoby</strong>. Włącz <strong>Automatycznie dodawaj osoby z [domain]</strong> i potwierdź <strong>Włącz i dodaj osoby</strong>. Jeśli po zmianie wybranych zespołów okno potwierdzenia się zamknie, sprawdź zespoły i spróbuj ponownie."
       ],
       "after": [
         "Osoby dołączają jako członkowie wybranych zespołów. Istniejący członkowie, którzy pasują, są dodawane w tle, gdy włączasz to. Wstrzymanie reguły zatrzymuje dodawanie nowych osób. Osoby, które już dołączyły, zachowują dostęp."

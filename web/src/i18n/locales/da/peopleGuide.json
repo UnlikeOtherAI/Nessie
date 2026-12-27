@@ -96,7 +96,7 @@
       "steps": [
         "Som administrator skal du indtaste et maildomæne, som organisationen styrer, f.eks. example.com. Vælg <strong>Tilføj et domæne</strong>.",
         "Tilføj den TXT-post, Nessie giver dig, til din DNS. Tryk på <strong>Kontrollér DNS nu</strong>, og kontrollér igen mindst ti minutter senere.",
-        "Vælg <strong>Teams, der skal føjes personer til</strong>. Slå <strong>Føj automatisk personer fra [domæne] til</strong> til, og bekræft med <strong>Slå til, og føj personer til</strong>."
+        "Vælg <strong>Teams, der skal føjes personer til</strong>. Slå <strong>Føj automatisk personer fra [domæne] til</strong> til, og bekræft med <strong>Slå til, og føj personer til</strong>. Hvis valget af teams ændres, og bekræftelsesvinduet lukker, skal du tjekke de valgte teams, før du prøver igen."
       ],
       "after": [
         "Personer tilslutter sig som medlemmer af de valgte teams. Eksisterende medlemmer, der matcher, tilføjes i baggrunden, når du slår det til. Hvis du sætter reglen på pause, stoppes tilføjelsen af nye personer. Personer, der allerede har tilsluttet sig, beholder deres adgang."

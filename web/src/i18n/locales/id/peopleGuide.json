@@ -96,7 +96,7 @@
       "steps": [
         "Sebagai administrator organisasi, masukkan domain email yang dikelola organisasi Anda, seperti example.com. Pilih <strong>Tambah domain</strong>.",
         "Tambahkan catatan TXT yang diberikan Nessie ke DNS Anda. Tekan <strong>Periksa DNS sekarang</strong>, lalu periksa lagi setidaknya sepuluh menit kemudian.",
-        "Pilih <strong>Tim untuk menambahkan orang</strong>. Aktifkan <strong>Tambahkan orang dari [domain] secara otomatis</strong> lalu konfirmasi dengan <strong>Aktifkan dan tambahkan orang</strong>."
+        "Pilih <strong>Tim untuk menambahkan orang</strong>. Aktifkan <strong>Tambahkan orang dari [domain] secara otomatis</strong> lalu konfirmasi dengan <strong>Aktifkan dan tambahkan orang</strong>. Jika pilihan tim berubah dan jendela konfirmasi tertutup, periksa tim sebelum mencoba lagi."
       ],
       "after": [
         "Orang bergabung sebagai anggota tim yang dipilih. Anggota yang sudah ada dan cocok ditambahkan di latar belakang saat Anda mengaktifkannya. Menjeda aturan menghentikan penambahan orang baru. Orang yang sudah bergabung tetap memiliki akses."

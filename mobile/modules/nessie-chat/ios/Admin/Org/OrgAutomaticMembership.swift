@@ -17,6 +17,7 @@ struct OrgAutomaticMembership: View {
   var body: some View {
     OrgLoaded(
       session: session, path: path, failure: adminText("settings.automaticMembership.loadFailed"),
+      discardOnFailure: true,
       poll: { answer in
         let moving = answer["data"]["domains"].items.contains {
           ["queued", "running"].contains($0["reconciliation"]["status"].text)
@@ -98,6 +99,7 @@ private struct OrgProvisioning: View {
       message: adminText("settings.automaticMembership.pauseBody"),
       confirmTitle: adminText("settings.automaticMembership.pauseAdding"), cancelTitle: adminText("common.cancel")
     ) { set(false) }
+    .onChange(of: enabled) { _, _ in pausing = false }
   }
 
   private func set(_ on: Bool) {
@@ -162,6 +164,14 @@ private struct OrgDomain: View {
   private var manages: Bool { permissions["manageDomains"].yes }
   private var path: String { OrgAutomaticMembership.base + "/domains/" + orgQuery(domain.id) }
 
+  // The server acts on the current selection. Progress counters can change
+  // while the alert is open, but its domain and teams must stay the same.
+  private var confirmationTarget: [[String]] {
+    [[domain.id, name, status, String(manages)]] + rules.map {
+      [$0.id, $0["teamId"].text, $0["teamName"].text, String($0["enabled"].yes)]
+    }
+  }
+
   var body: some View {
     let repairs = rules.filter { $0["health"].text == "needs_reauthorization" }
     if !repairs.isEmpty {
@@ -210,6 +220,10 @@ private struct OrgDomain: View {
       message: adminText("settings.automaticMembership.removeBody", ["domain": name]),
       confirmTitle: adminText("settings.automaticMembership.removeDomain"), cancelTitle: adminText("common.cancel")
     ) { action.membership(session, reload) { try await session.delete(path) } }
+    .onChange(of: confirmationTarget) { _, _ in
+      activating = false
+      removing = false
+    }
     if manages, status == "pending" || status == "suspended" {
       OrgDomainRecord(session: session, action: action, domain: domain, path: path, reload: reload)
     }

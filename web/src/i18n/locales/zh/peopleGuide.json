@@ -96,7 +96,7 @@
       "steps": [
         "以组织管理员身份输入由组织管理的电子邮件域名（例如 example.com），然后选择<strong>添加域名</strong>。",
         "将 Nessie 提供的 TXT 记录添加到 DNS。按 <strong>Check DNS now</strong>，至少十分钟后再检查一次。",
-        "选择 <strong>Teams to add people to</strong>。开启 <strong>Add people from [domain] automatically</strong>，并用 <strong>Turn on and add people</strong> 确认。"
+        "选择 <strong>Teams to add people to</strong>。开启 <strong>Add people from [domain] automatically</strong>，并用 <strong>Turn on and add people</strong> 确认。如果所选团队发生变化，确认窗口会关闭。请核对团队后重试。"
       ],
       "after": [
         "人员会作为成员加入选定团队。开启规则后，匹配的现有成员会在后台加入。暂停规则会停止添加新人；已加入的人员保留访问权限。"

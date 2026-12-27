@@ -11,6 +11,18 @@ in memory and makes no DNS requests. On iOS and Android, simulate a
 Automatic team access after sign-in. Editing the value should clear the
 field error, and a successful submission should reload the domain list.
 
+Append `&review=1` to the automatic access fixture. At 390 and 1280 px,
+open the switch for `studio.example.test` and check that the dialog
+names Design. The runner changes a progress count, then replaces Design
+with Studio. Only the second refresh should close the dialog. Open it
+again to check the new team and cancel. Pause automatic access and
+simulate another admin pausing it first. The dialog must close. Open
+Remove domain, refuse the refresh with 403, then retry the read. The
+controls should return with no dialog and no writes. A fresh activation
+must send one request for the reviewed domain. Use the same responses on
+iOS and Android during a reconciliation poll. A failed read must leave
+only the error and Retry, without the previous settings or confirmation.
+
 Open `/e2e/member-management/index.html?signedIn&scope=team&fail=organization-read`
 and repeat with `fail=teams-read`. The first visit reports a problem loading
 organisation access. The second names the team list. At 390 and 1280 px, the

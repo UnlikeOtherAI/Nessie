@@ -96,7 +96,7 @@
       "steps": [
         "संगठन के एडमिन के तौर पर वह ईमेल डोमेन दर्ज करें जिसे आपका संगठन नियंत्रित करता है, जैसे example.com। <strong>डोमेन जोड़ें</strong> चुनें।",
         "Nessie द्वारा दिया TXT रिकॉर्ड अपने DNS में जोड़ें। <strong>Check DNS now</strong> दबाएँ और कम-से-कम दस मिनट बाद फिर जाँचें।",
-        "<strong>Teams to add people to</strong> चुनें। <strong>Add people from [domain] automatically</strong> चालू करें और <strong>Turn on and add people</strong> से पुष्टि करें।"
+        "<strong>Teams to add people to</strong> चुनें। <strong>Add people from [domain] automatically</strong> चालू करें और <strong>Turn on and add people</strong> से पुष्टि करें। अगर चुनी गई टीमें बदलने पर पुष्टि विंडो बंद हो जाए, तो दोबारा कोशिश करने से पहले टीमों की जाँच करें।"
       ],
       "after": [
         "लोग चुनी टीमों के सदस्य बनकर जुड़ते हैं। मिलान करने वाले मौजूदा सदस्य इसे चालू करने पर बैकग्राउंड में जोड़े जाते हैं। नियम रोकने से नए लोग जुड़ना बंद होते हैं। पहले जुड़ चुके लोगों की पहुँच बनी रहती है।"

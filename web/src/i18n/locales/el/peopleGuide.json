@@ -96,7 +96,7 @@
       "steps": [
         "Ως διαχειριστής του οργανισμού, πληκτρολογήστε έναν τομέα email που ελέγχει ο οργανισμός σας, όπως example.com. Επιλέξτε <strong>Προσθήκη τομέα</strong>.",
         "Στα ελληνικά: Add the TXT record Nessie gives you to your DNS. Press <strong>Check DNS now</strong>, then check again at least ten minutes later.",
-        "Στα ελληνικά: Choose <strong>Teams to add people to</strong>. Turn on <strong>Add people from [domain] automatically</strong> and confirm with <strong>Turn on and add people</strong>."
+        "Στα ελληνικά: Choose <strong>Teams to add people to</strong>. Turn on <strong>Add people from [domain] automatically</strong> and confirm with <strong>Turn on and add people</strong>. Αν αλλάξει η επιλογή ομάδων και κλείσει το παράθυρο επιβεβαίωσης, ελέγξτε τις ομάδες και δοκιμάστε ξανά."
       ],
       "after": [
         "Στα ελληνικά: People join as members of the chosen teams. Existing members who match are added in the background when you turn it on. Pausing the rule stops new people being added. People who already joined keep their access."

@@ -96,7 +96,7 @@
       "steps": [
         "Ange som administratör en e-postdomän som organisationen kontrollerar, till exempel example.com. Välj <strong>Lägg till en domän</strong>.",
         "Lägg till TXT-posten som Nessie ger dig i DNS. Tryck på <strong>Kontrollera DNS nu</strong> och kontrollera sedan igen minst tio minuter senare.",
-        "Välj <strong>Team att lägga till personer i</strong>. Slå på <strong>Lägg till personer från [domän] automatiskt</strong> och bekräfta med <strong>Slå på och lägg till personer</strong>."
+        "Välj <strong>Team att lägga till personer i</strong>. Slå på <strong>Lägg till personer från [domän] automatiskt</strong> och bekräfta med <strong>Slå på och lägg till personer</strong>. Om valet av team ändras och bekräftelsefönstret stängs kontrollerar du teamen innan du försöker igen."
       ],
       "after": [
         "Personer går med som medlemmar i de valda teamen. Befintliga medlemmar som matchar läggs till i bakgrunden när du slår på regeln. Om du pausar regeln stoppas nya personer från att läggas till. Personer som redan gått med behåller sin åtkomst."
