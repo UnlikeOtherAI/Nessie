@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Razgovarajte s agentom",
     "steps": [
-      "Pritisnite <strong>Otvori razgovor</strong> na stranici agenta. Zelena tačka pored imena agenta na vrhu kaže <strong>Lokalni model na mreži</strong> kad je pokažete mišem.",
+      "Pritisnite <strong>Otvori razgovor</strong> na stranici agenta. Zelena tačka pored imena agenta na vrhu kaže <strong>Lokalni model na mreži</strong> kad je pokažete mišem. U mobilnoj aplikaciji tačka na slici agenta pokazuje stanje lokalnog modela. Zelena znači da je dostupan, crvena da nije dostupan, a siva da stanje nije poznato.",
       "Upišite „Napiši kratku poruku za kredu za danas, tortu od mrkve, 3 £ parče.“ i pošaljite. Agent odgovara. Prvi odgovor može trajati duže dok se model učitava."
     ]
   },
