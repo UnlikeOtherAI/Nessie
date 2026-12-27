@@ -139,7 +139,8 @@ const relay = async (t: { after: (done: () => unknown) => void }) => {
   upstream.on('connection', (socket, request) => connections.push({ socket, url: String(request.url) }))
 
   const project = {
-    id: PROJECT_ID, name: 'Payments API', isSecurityProject: true, deepTestFindingTickets: [], members: [], deepTestRepository: { projectId: PROJECT_ID },
+    id: PROJECT_ID, name: 'Payments API', isSecurityProject: true, deepTestFindingTickets: [],
+    members: [{ userId: ALICE_ID }], deepTestRepository: { projectId: PROJECT_ID },
     deepTestReviews: [{
       id: 'review-1', investigationId: 'inv-sec', jobId: 'job-1', tracks: ['security'], branch: 'main', commit: null,
       startedAt: new Date(), finishedAt: null, state: 'running',
