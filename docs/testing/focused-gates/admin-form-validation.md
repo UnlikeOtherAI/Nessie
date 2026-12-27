@@ -55,6 +55,12 @@ changes during a pending save, and retry after refusal. An upload or
 publication failure after creation must reuse the draft ID. The browser
 journey intercepts image uploads and the fixture records each write locally.
 
+Run `node admin/e2e/navigation-forms/run.mjs --surface=news` to check a
+direct link to Article 26 without a tab parameter. After a failed first read,
+Retry must open the editor. A temporary outage keeps the unsaved header.
+A refusal closes the editor and a later outage cannot reopen it. Restoring
+access reloads the saved article. Close returns to its page in News.
+
 Run `node admin/e2e/form-validation-settings/run.mjs --surface=status-list`
 for the standalone Status page and its section in Profile. A refused read
 must not offer Quick add against an unknown list. Retry, choose In a meeting

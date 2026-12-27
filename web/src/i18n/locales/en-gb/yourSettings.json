@@ -6,7 +6,7 @@
       "text": [
         "Open your account menu and choose <strong>News</strong>. If you have unread news, it opens first. Otherwise, <strong>Release notes</strong> opens. Expand a version to see what changed. Choose <strong>Load more</strong> to see older versions.",
         "On iPhone, iPad and Android, changes for your device appear once after an app update. Turn on “Don’t show these updates again” to stop automatic pop-ups. Open <strong>News</strong> → <strong>Release notes</strong> to read the notes or turn the switch off.",
-        "Super users publish news for everyone under <strong>Super users → Announcements</strong>. If an image upload fails, try again in the same editor to avoid creating a second draft. Closing the editor takes you to the list page that contains the article."
+        "Super users publish news for everyone under <strong>Super users → Announcements</strong>. If an image upload fails, try again in the same editor to avoid creating a second draft. Closing the editor takes you to the list page that contains the article. If a link to an article fails to load, choose Retry to open it in the editor."
       ]
     },
     "where": {
