@@ -87,6 +87,7 @@
       "Trykk på <strong>Send e-post</strong> eller <strong>Send tekst</strong>, eller <strong>Planlegg…</strong> for å sende den senere. Neste melding åpnes."
     ],
     "after": [
+      "Trykk på × ved siden av «Ikke sendt ennå» for å se alle fanene i Utboks igjen.",
       "På telefonen fyller meldingen skjermen, med signaturen under teksten, og det du skriver lagres automatisk. Trykk på en adresse for å vise <strong>Kopi</strong>. Trykk på teksten for formatering og vedlegg over tastaturet. Papirflyet øverst sender meldingen; hvis du ikke kan sende fra adressen, tilbyr den din egen først. Under <strong>Mer</strong> finnes <strong>Planlegg…</strong>, <strong>Send tilbake til agent…</strong>, <strong>Sporing av åpninger</strong>, <strong>Endringshistorikk</strong>, <strong>Hvorfor denne meldingen</strong> og <strong>Ikke send</strong>.",
       "Filtrer e-post etter utfall i Utboks → Sendt. Kontaktens samtaler viser e-post som kom i retur, og årsaken.",
       "Sporing av åpninger er på som standard. Slå den av ved meldingsoverskriften for én e-post eller i kundeinnstillingene for hele teamet. Under Sendt ser du når bildet ble lastet. E-postprogrammer kan laste det automatisk.",

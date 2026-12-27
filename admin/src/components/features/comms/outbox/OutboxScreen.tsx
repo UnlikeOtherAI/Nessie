@@ -31,7 +31,7 @@ import {
  */
 export const OutboxScreen = ({
   actionsFor, busyId, counts, criteria, exitingIds, items, justSent, loading = false, media,
-  nextPage, now, onBack, onChangeDelivery, onChangeRequest, onClearAllFilters, onClearLifecycle,
+  nextPage, now, onBack, onChangeDelivery, onChangeRequest, onClearAllFilters, onClearLifecycle, onClearUnsent,
   onListRetry, onQuickSend, onQuickSkip, onSelectView, onSendAll, onToggleMine, problem,
   queueNotice, readerStatus, requests, selectedId, selectedItem, sendAllBusy = false, sendError,
   senders, signatureFor, stageLabel, totalCount, truncated = false,
@@ -52,6 +52,7 @@ export const OutboxScreen = ({
   onChangeRequest: (requestId: string | undefined) => void
   onClearAllFilters: () => void
   onClearLifecycle: () => void
+  onClearUnsent: () => void
   onListRetry?: (() => void) | undefined
   onQuickSend?: ((item: OutboxItem) => void) | undefined
   onQuickSkip?: ((item: OutboxItem) => void) | undefined
@@ -164,7 +165,7 @@ export const OutboxScreen = ({
             now={now}
             onClearLifecycle={onClearLifecycle}
             onClearRequest={() => onChangeRequest(undefined)}
-            onClearUnsent={onClearAllFilters}
+            onClearUnsent={onClearUnsent}
             onListRetry={onListRetry}
             onQuickSend={onQuickSend}
             onQuickSkip={onQuickSkip}

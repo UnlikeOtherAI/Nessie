@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Return to the full Outbox",
+  "changes": [
+    "On the web, pressing × beside “Not sent yet” opens To review and brings back the Sent and Won’t send tabs."
+  ]
+}

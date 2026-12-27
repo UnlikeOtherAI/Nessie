@@ -9,7 +9,7 @@ import { OutboxScreen } from '../../components/features/comms/outbox/OutboxScree
 import { emailMediaProblems } from '../../components/shared/email-composer/use-email-media-check'
 import { useEmailComposerMedia } from '../../components/features/comms/useEmailComposerMedia'
 import {
-  nextOutboxItem, outboxCriteria, outboxDeliveryName, outboxItemPath, outboxPath, outboxSelectedSender,
+  OUTBOX_PATH, nextOutboxItem, outboxCriteria, outboxDeliveryName, outboxItemPath, outboxPath, outboxSelectedSender,
   type OutboxItem, type OutboxRequest, type OutboxView,
 } from '../../facades/comms/outbox-model'
 import { useOutboxDrafts } from '../../components/features/comms/outbox/useOutboxDrafts'
@@ -268,6 +268,7 @@ export const CommsOutboxPage = () => {
         ...(criteria.unsent ? { unsent: true, allStatuses: criteria.allStatuses } : {}),
       }))}
       onClearLifecycle={() => void navigate(outboxPath({ ...criteria, lifecycle: undefined, allStatuses: false }))}
+      onClearUnsent={() => void navigate(OUTBOX_PATH)}
       onListRetry={list.isError ? () => { void list.refetch() } : undefined}
       onQuickSend={handleQuickSend}
       onQuickSkip={handleQuickSkip}

@@ -87,6 +87,7 @@
       "Nyomja meg az <strong>E-mail küldése</strong> vagy az <strong>SMS küldése</strong> gombot, vagy az <strong>Ütemezés…</strong> gombot, hogy később menjen ki. A következő üzenet nyílik meg."
     ],
     "after": [
+      "A Kimenő üzenetek összes lapjának újbóli megjelenítéséhez nyomja meg a „Még nincs elküldve” melletti × jelet.",
       "Telefonon az üzenet kitölti a képernyőt, a szöveg alatt az aláírással, és amit beír, magától mentődik. Koppintson egy címre a <strong>Másolat</strong> megjelenítéséhez. Koppintson a szövegre a formázáshoz és a mellékletekhez, amelyek a billentyűzet fölött jelennek meg. A tetején lévő papírrepülő küldi el az üzenetet; ha nem tud abból a címből küldeni, először az Ön címét ajánlja fel. A <strong>Továbbiak</strong> menüben: <strong>Ütemezés…</strong>, <strong>Visszaküldés az ügynöknek…</strong>, <strong>Megnyitáskövetés</strong>, <strong>Változtatási előzmények</strong>, <strong>Miért ez az üzenet</strong> és <strong>Ne küldje el</strong>.",
       "A Kimenő üzenetek → Elküldött nézetben eredmény szerint szűrheted az e-maileket. A kapcsolat beszélgetései mutatják a visszapattant leveleket és az okot.",
       "A megnyitáskövetés alapból be van kapcsolva. Egy levélnél az üzenet címe mellett, a csapatnál az ügyfélbeállításokban kapcsolhatja ki. Az elküldött leveleknél látható a kép betöltésének ideje. A levelezőprogram automatikusan is betöltheti.",

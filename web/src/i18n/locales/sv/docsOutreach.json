@@ -87,6 +87,7 @@
       "Tryck på <strong>Skicka e-post</strong> eller <strong>Skicka sms</strong>, eller <strong>Schemalägg…</strong> för att skicka det senare. Nästa meddelande öppnas."
     ],
     "after": [
+      "Tryck på × bredvid ”Inte skickat än” för att visa alla flikar i Utkorg igen.",
       "På telefonen fyller meddelandet hela skärmen, med signaturen under texten, och det du skriver sparas automatiskt. Tryck på en adress för att visa <strong>Kopia</strong>. Tryck på texten för formatering och bilagor ovanför tangentbordet. Pappersflygplanet högst upp skickar meddelandet; om du inte kan skicka från dess adress erbjuds din egen först. Under <strong>Mer</strong> finns <strong>Schemalägg…</strong>, <strong>Skicka tillbaka till agenten…</strong>, <strong>Öppningsspårning</strong>, <strong>Versionshistorik</strong>, <strong>Varför detta meddelande</strong> och <strong>Skicka inte</strong>.",
       "I Utkorg → Skickat kan du filtrera mejl efter resultat. Kontaktens konversationer visar mejl som kommit i retur och orsaken.",
       "Öppningsspårning är på som standard. Stäng av den vid meddelandets rubrik för ett mejl eller i kundinställningarna för hela teamet. Under Skickat visas när bilden laddades. Mejlappar kan ladda den automatiskt.",
