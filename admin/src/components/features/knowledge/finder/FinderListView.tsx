@@ -13,7 +13,7 @@ import { knowledgeIconForFamily } from '../knowledge-icons'
 import { useFolderDocumentReviews } from '../../../../facades/knowledge/document-trigger-hooks'
 import { finderRowBadges } from './DocumentReviewBadge'
 import { FinderRow } from './FinderRow'
-import { NewFolderRow } from './NewFolderRow'
+import { NewFolderRow, type SubmitFolder } from './NewFolderRow'
 import type {
   FinderBackgroundMenuProps,
   FinderRowMenuProps,
@@ -60,7 +60,7 @@ type FinderListViewProps = {
   /** `useFinderMenus().rowProps`, spread on each row. */
   rowProps?: (page: KnowledgePageRecord) => FinderRowMenuProps
   onOpen: (page: KnowledgePageRecord) => void
-  onSubmitFolder: (name: string) => void
+  onSubmitFolder: SubmitFolder
   onRowKeyDown?: (event: KeyboardEvent<HTMLElement>, id: string) => void
   onSelect: (page: KnowledgePageRecord, event: MouseEvent<HTMLElement>) => void
   onSelectSort: (sort: FinderSort) => void
@@ -295,7 +295,7 @@ type FinderListHostProps = {
   createFolderPending: boolean
   onCancelFolder: () => void
   onOpen: (page: KnowledgePageRecord) => void
-  onSubmitFolder: (name: string) => void
+  onSubmitFolder: SubmitFolder
   onSelectSort: (sort: FinderSort) => void
   pageById: (pageId: string) => KnowledgePageRecord | undefined
   pathPages: KnowledgePageRecord[]

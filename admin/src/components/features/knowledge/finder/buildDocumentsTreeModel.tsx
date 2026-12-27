@@ -21,7 +21,7 @@ import { agentDocumentsSpaceDisplayName } from '../../../../lib/document-name'
 import type { FinderRowMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
 import { documentsTreeIcon, found, namedWith, openOnTreePress } from './documents-tree-rows'
-import { NewFolderRow } from './NewFolderRow'
+import { NewFolderRow, type SubmitFolderIn } from './NewFolderRow'
 import { RenameRow } from './RenameRow'
 import { TablesIcon } from '../../tables/TablesIcon'
 import { pageExpansionId } from '../../../shared/useDocumentsTreeExpansion'
@@ -58,7 +58,7 @@ export type DocumentsTreeInput = {
   onReopenSpace: () => void
   onRetryPages: () => void
   onRetryRoot: () => void
-  onSubmitFolder: (name: string) => void
+  onSubmitFolder: SubmitFolderIn
   onTogglePage: (pageId: string) => void
   /** The space whose documents are drawn: the selected one, unless closed by hand. */
   openSpaceId: string | undefined
@@ -113,7 +113,7 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
   const { selectedPageId, t } = input
   const named = namedWith(t)
 
-  const newFolder = (columnKey: string): SidebarMenuItem[] =>
+  const newFolder = (columnKey: string, parentPageId: string | null): SidebarMenuItem[] =>
     (input.createFolderColumnKey === columnKey
       ? [{
         id: 'new-folder',
@@ -121,7 +121,7 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
         render: () => (
           <NewFolderRow
             onCancel={input.onCancelFolder}
-            onSubmit={input.onSubmitFolder}
+            onSubmit={(name) => input.onSubmitFolder(parentPageId, name)}
             pending={input.createFolderPending}
           />
         ),
@@ -129,7 +129,7 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
       : [])
 
   const pages = (parentPath: string[], columnKey: string): SidebarMenuItem[] => [
-    ...newFolder(columnKey),
+    ...newFolder(columnKey, parentPath.at(-1) ?? null),
     ...input.rowsIn(parentPath.at(-1) ?? null).map((page): SidebarMenuItem => {
       const path = [...parentPath, page.id]
       const rowProps = input.menus?.rowProps(page)

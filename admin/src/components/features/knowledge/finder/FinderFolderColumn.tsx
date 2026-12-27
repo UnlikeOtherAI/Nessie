@@ -31,7 +31,7 @@ import {
   type FinderSelection,
   type FinderSelectionEvent,
 } from './finder-selection'
-import { NewFolderRow } from './NewFolderRow'
+import { NewFolderRow, type SubmitFolder } from './NewFolderRow'
 import { TablesIcon } from '../../tables/TablesIcon'
 import type { useFinderDrag } from './useFinderDrag'
 import { useFinderKeyboard } from './useFinderKeyboard'
@@ -79,7 +79,7 @@ export type FinderFolderColumnProps = {
   creatingFolder?: boolean
   createFolderPending?: boolean
   onCancelFolder?: () => void
-  onSubmitFolder?: (name: string) => void
+  onSubmitFolder?: SubmitFolder
   onOpen: (page: KnowledgePageRecord) => void
   onSelect: (page: KnowledgePageRecord, event: MouseEvent<HTMLElement>) => void
   onRowKeyDown?: (event: KeyboardEvent<HTMLElement>, id: string) => void
@@ -283,7 +283,7 @@ type FinderFolderHostProps = {
   onOpenSiblingSpace: (spaceId: string) => void
   /** The read behind this level's rows, passed through to the column. */
   query: { isError: boolean; isLoading: boolean; refetch: () => unknown }
-  onSubmitFolder: (name: string) => void
+  onSubmitFolder: SubmitFolder
   pageById: (pageId: string) => KnowledgePageRecord | undefined
   pathSelectionId?: string
   rows: KnowledgePageRecord[]

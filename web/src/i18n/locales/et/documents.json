@@ -96,7 +96,7 @@
         "Kirjuta pealkiri. Uus dokument avaneb redaktoris; spreadsheet avaneb kasutamiseks valmis. Veebisaidi või vaateraami puhul ütle selle asemel, milleks see on."
       ],
       "after": [
-        "Kausta tühja osa paremklõps pakub samu valikuid. Tühi kaust näitab ka nende nuppe, mis sinna sobivad.",
+        "Kausta tühja osa paremklõps pakub samu valikuid. Tühi kaust näitab ka nende nuppe, mis sinna sobivad. Kui kausta loomine ebaõnnestub, jääb nimi väljale alles. Saad uuesti proovida või loobuda.",
         "Andmetabelit ei hoita kaustas: see avaneb jaotises <strong>Andmetabelid</strong> ja projekti kaustas tehtud andmetabel kuulub sellele projektile."
       ]
     },

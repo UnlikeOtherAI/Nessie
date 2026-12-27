@@ -96,7 +96,7 @@
         "Ketik judul. Dokumen baru terbuka di editor; spreadsheet terbuka dan siap digunakan. Untuk situs web atau wireframe, sebutkan saja untuk apa itu dibuat."
       ],
       "after": [
-        "Mengklik kanan bagian folder yang kosong menawarkan pilihan yang sama. Folder kosong juga menampilkan tombol untuk pilihan yang masuk ke dalamnya.",
+        "Mengklik kanan bagian folder yang kosong menawarkan pilihan yang sama. Folder kosong juga menampilkan tombol untuk pilihan yang masuk ke dalamnya. Jika folder gagal dibuat, namanya tetap ada di kolom. Anda bisa mencoba lagi atau membatalkan.",
         "Tabel tidak disimpan di folder: tabel dibuka di <strong>Tabel</strong>, dan tabel yang dibuat di folder proyek menjadi milik proyek itu."
       ]
     },

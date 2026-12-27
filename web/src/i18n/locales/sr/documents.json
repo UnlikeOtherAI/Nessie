@@ -96,7 +96,7 @@
         "Ukucajte naslov. Novi dokument se otvara u uređivaču; spreadsheet se otvara spreman za upotrebu. Za web-mesto ili wireframe umesto toga recite čemu služi."
       ],
       "after": [
-        "Desni klik na prazan deo fascikle nudi iste izbore. Prazna fascikla takođe prikazuje dugmad za one koji u nju spadaju.",
+        "Desni klik na prazan deo fascikle nudi iste izbore. Prazna fascikla takođe prikazuje dugmad za one koji u nju spadaju. Ako kreiranje fascikle ne uspe, naziv ostaje u polju. Možete pokušati ponovo ili odustati.",
         "Tabela se ne čuva u fascikli: otvara se u odeljku <strong>Tabele</strong>, a ona napravljena u fascikli projekta pripada tom projektu."
       ]
     },

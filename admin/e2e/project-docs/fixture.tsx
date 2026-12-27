@@ -28,6 +28,10 @@ let refused = params.get('state') === 'error'
 let releaseEnsure: (() => void) | undefined
 const ensureReady = params.get('state') === 'pending'
   ? new Promise<void>(resolve => { releaseEnsure = resolve }) : Promise.resolve()
+let refuseFolder = ['retry', 'held'].includes(params.get('folder') ?? '')
+let releaseFolder: (() => void) | undefined
+const folderReady = params.get('folder') === 'held'
+  ? new Promise<void>(resolve => { releaseFolder = resolve }) : Promise.resolve()
 const space = KnowledgeSpaceResponseSchema.parse({
   id: spaceId, name: 'Email decisions', projectId, metadata: { projectDocuments: true },
   canWrite: params.get('state') !== 'readonly', canManageAccess: false,
@@ -83,17 +87,25 @@ const client = {
       return space
     }
     if (path === `/api/v1/knowledge/spaces/${spaceId}/pages`) {
+      // Only document drafts use the creation-receipt path. A folder is
+      // published immediately, carries no content and has no first version.
+      const folder = body.kind === 'folder'
+      if (folder && refuseFolder) {
+        await folderReady
+        refuseFolder = false
+        throw new ApiClientError('Folder creation unavailable', 'FAILED', 503)
+      }
       const key = headers?.['Idempotency-Key']
-      if (!key) throw new Error('Document creation requires its idempotency key')
-      const existing = receipts.get(key)
+      if (!folder && !key) throw new Error('Document creation requires its idempotency key')
+      const existing = key ? receipts.get(key) : undefined
       if (existing) return existing.page
       const page = {
         organizationId: projectId, projectId, visibility: 'project', sensitivityTier: 'normal',
         taskId: null, createdBy: projectId, deletedAt: null, revision: 0, childPageIds: [],
         ...body, id: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
         spaceId, kind: body.kind ?? 'document', parentPageId: body.parentPageId ?? null,
-        status: 'draft', labels: [], metadata: null, summary: null, position: pages.length,
-        latestVersion: {
+        status: folder ? 'published' : 'draft', labels: [], metadata: null, summary: null, position: pages.length,
+        latestVersion: folder ? null : {
           id: `71000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
           pageId: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
           body: body.body ?? '', versionNumber: 1, bodyRef: null, attachmentId: null,
@@ -105,7 +117,7 @@ const client = {
         sourceRef: 'fixture:page', visibilityReason: 'Project readers', policyChainTrace: [],
       } satisfies KnowledgePageRecord
       pages.push(page)
-      receipts.set(key, { page, creation: {
+      if (key) receipts.set(key, { page, creation: {
         key, contentHash: await pageCreationContentHash(body), parentPageId: page.parentPageId,
         createdRevision: page.revision ?? 0, createdVersionId: page.latestVersion?.id ?? null,
       } })
@@ -143,6 +155,7 @@ Object.assign(window, { __projectDocsFixture: {
   settled: whenStackSettled,
   contentAdmitted: readTeamContentContext().key !== null,
   releaseEnsure: () => releaseEnsure?.(),
+  releaseFolder: () => releaseFolder?.(),
 } })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue

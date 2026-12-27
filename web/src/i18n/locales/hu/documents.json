@@ -96,7 +96,7 @@
         "Írjon címet. Az új dokumentum a szerkesztőben nyílik meg; a spreadsheet használatra készen nyílik meg. Weboldal vagy wireframe esetén ehelyett mondja el, mire való."
       ],
       "after": [
-        "Egy mappa üres részére jobb kattintva ugyanezek a lehetőségek jelennek meg. Egy üres mappában az oda tartozó lehetőségekhez gombok is megjelennek.",
+        "Egy mappa üres részére jobb kattintva ugyanezek a lehetőségek jelennek meg. Egy üres mappában az oda tartozó lehetőségekhez gombok is megjelennek. Ha a mappa létrehozása sikertelen, a neve a mezőben marad. Próbálkozzon újra, vagy szakítsa meg a műveletet.",
         "A tábla nem a mappában marad: az <strong>Adattáblák</strong> részben nyílik meg, a projekt mappájában létrehozott pedig annak a projektnek a része."
       ]
     },

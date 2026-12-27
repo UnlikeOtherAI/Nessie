@@ -96,7 +96,7 @@
         "Escreva um título. Um novo documento abre-se no editor; um spreadsheet abre-se pronto a usar. Para um website ou um wireframe, diga antes para que serve."
       ],
       "after": [
-        "Clicar com o botão direito numa parte vazia de uma pasta oferece as mesmas opções. Uma pasta vazia mostra também botões para as que cabem nela.",
+        "Clicar com o botão direito numa parte vazia de uma pasta oferece as mesmas opções. Uma pasta vazia mostra também botões para as que cabem nela. Se não for possível criar a pasta, o nome continua no campo. Pode tentar novamente ou cancelar.",
         "Uma tabela não fica guardada na pasta: abre-se em <strong>Tabelas</strong>, e uma tabela criada na pasta de um projeto pertence a esse projeto."
       ]
     },

@@ -96,7 +96,7 @@
         "Geben Sie einen Titel ein. Ein neues Dokument öffnet sich im Editor; ein Spreadsheet öffnet sich einsatzbereit. Bei einer Website oder einem Wireframe beschreiben Sie stattdessen, wofür Sie sie brauchen."
       ],
       "after": [
-        "Ein Rechtsklick auf einen leeren Bereich eines Ordners bietet dieselben Möglichkeiten. Ein leerer Ordner zeigt außerdem Schaltflächen für die Typen, die hineingehören.",
+        "Ein Rechtsklick auf einen leeren Bereich eines Ordners bietet dieselben Möglichkeiten. Ein leerer Ordner zeigt außerdem Schaltflächen für die Typen, die hineingehören. Wenn der Ordner nicht erstellt werden kann, bleibt der Name im Feld. Sie können es erneut versuchen oder abbrechen.",
         "Eine Tabelle wird nicht im Ordner gespeichert: Sie öffnet sich unter <strong>Tabellen</strong>, und eine im Ordner eines Projekts angelegte Tabelle gehört zu diesem Projekt."
       ]
     },

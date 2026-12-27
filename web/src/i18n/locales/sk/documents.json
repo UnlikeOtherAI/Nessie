@@ -96,7 +96,7 @@
         "Napíšte názov. Nový dokument sa otvorí v editore; spreadsheet sa otvorí pripravený na použitie. Pri webe alebo wireframe namiesto toho napíšte, na čo má slúžiť."
       ],
       "after": [
-        "Kliknutie pravým tlačidlom na prázdnu časť priečinka ponúka rovnaké možnosti. Prázdny priečinok zobrazuje tlačidlá pre tie, ktoré do neho patria.",
+        "Kliknutie pravým tlačidlom na prázdnu časť priečinka ponúka rovnaké možnosti. Prázdny priečinok zobrazuje tlačidlá pre tie, ktoré do neho patria. Ak sa priečinok nepodarí vytvoriť, jeho názov zostane v poli. Môžete to skúsiť znova alebo akciu zrušiť.",
         "Tabuľka sa neukladá do priečinka: otvorí sa v časti <strong>Tabuľky</strong> a tá, ktorá vznikne v priečinku projektu, patrí tomuto projektu."
       ]
     },

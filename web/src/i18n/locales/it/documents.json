@@ -96,7 +96,7 @@
         "Digita un titolo. Un nuovo documento si apre nell’editor; uno spreadsheet si apre pronto all’uso. Per un sito web o un wireframe, di’ invece a cosa serve."
       ],
       "after": [
-        "Un clic destro su una parte vuota di una cartella offre le stesse scelte. Una cartella vuota mostra anche i pulsanti per quelle che vi vanno.",
+        "Un clic destro su una parte vuota di una cartella offre le stesse scelte. Una cartella vuota mostra anche i pulsanti per quelle che vi vanno. Se non riesci a creare la cartella, il nome rimane nel campo. Puoi riprovare o annullare.",
         "Una tabella non viene salvata nella cartella: si apre in <strong>Tabelle</strong>, e quella creata nella cartella di un progetto appartiene a quel progetto."
       ]
     },

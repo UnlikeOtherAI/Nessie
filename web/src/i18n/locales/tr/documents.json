@@ -96,7 +96,7 @@
         "Bir başlık yazın. Yeni bir belge düzenleyicide açılır; bir spreadsheet kullanıma hazır olarak açılır. Web sitesi ya da wireframe için başlık yerine ne işe yarayacağını anlatın."
       ],
       "after": [
-        "Bir klasörün boş bir kısmına sağ tıklamak aynı seçenekleri sunar. Boş bir klasör, oraya ait olanlar için de düğmeler gösterir.",
+        "Bir klasörün boş bir kısmına sağ tıklamak aynı seçenekleri sunar. Boş bir klasör, oraya ait olanlar için de düğmeler gösterir. Klasör oluşturulamazsa adı alanda kalır. Yeniden deneyebilir veya işlemi iptal edebilirsiniz.",
         "Tablo klasörde tutulmaz: <strong>Tablolar</strong>’da açılır ve bir projenin klasöründe oluşturulan tablo o projeye aittir."
       ]
     },

@@ -96,7 +96,7 @@
         "Scrieți un titlu. Un document nou se deschide în editor; un spreadsheet se deschide gata de folosit. Pentru un site web sau un wireframe, spuneți în schimb la ce folosește."
       ],
       "after": [
-        "Un clic dreapta pe o porțiune goală a unui dosar oferă aceleași alegeri. Un dosar gol afișează și butoane pentru cele care se pot crea în el.",
+        "Un clic dreapta pe o porțiune goală a unui dosar oferă aceleași alegeri. Un dosar gol afișează și butoane pentru cele care se pot crea în el. Dacă folderul nu poate fi creat, numele rămâne în câmp. Puteți încerca din nou sau anula operațiunea.",
         "Un tabel nu este păstrat în dosar: se deschide în <strong>Tabele</strong>, iar unul creat în dosarul unui proiect aparține acelui proiect."
       ]
     },

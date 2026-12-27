@@ -96,7 +96,7 @@
         "Napište název. Nový dokument se otevře v editoru; spreadsheet se otevře připravený k použití. U webu nebo wireframu místo toho napište, k čemu má sloužit."
       ],
       "after": [
-        "Kliknutí pravým tlačítkem na prázdnou část složky nabídne stejné možnosti. Prázdná složka také ukazuje tlačítka pro ty, které do ní patří.",
+        "Kliknutí pravým tlačítkem na prázdnou část složky nabídne stejné možnosti. Prázdná složka také ukazuje tlačítka pro ty, které do ní patří. Pokud se složku nepodaří vytvořit, její název zůstane v poli. Můžete to zkusit znovu nebo akci zrušit.",
         "Tabulka se neukládá do složky: otevře se v <strong>Tabulkách</strong> a tabulka vytvořená ve složce projektu patří tomuto projektu."
       ]
     },

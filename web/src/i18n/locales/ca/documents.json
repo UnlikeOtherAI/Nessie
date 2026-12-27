@@ -96,7 +96,7 @@
         "Escriu un títol. Un document nou s’obre a l’editor; un spreadsheet s’obre a punt per fer-lo servir. En un lloc web o una maqueta, digues en canvi per a què serveix."
       ],
       "after": [
-        "En fer clic dret en una part buida d'una carpeta s'ofereixen les mateixes opcions. Una carpeta buida també mostra botons per a les que hi van.",
+        "En fer clic dret en una part buida d'una carpeta s'ofereixen les mateixes opcions. Una carpeta buida també mostra botons per a les que hi van. Si no es pot crear la carpeta, el nom es manté al camp. Torna-ho a provar o cancel·la l’operació.",
         "Una taula no es guarda a la carpeta: s'obre a <strong>Taules</strong>, i la que es fa a la carpeta d'un projecte pertany a aquest projecte."
       ]
     },

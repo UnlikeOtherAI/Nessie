@@ -96,7 +96,7 @@
         "Upišite naslov. Novi dokument se otvara u uređivaču; spreadsheet se otvara spreman za upotrebu. Za web-mjesto ili wireframe umjesto toga recite čemu služi."
       ],
       "after": [
-        "Desni klik na prazan dio mape nudi iste izbore. Prazna mapa također prikazuje gumbe za one koji u nju spadaju.",
+        "Desni klik na prazan dio mape nudi iste izbore. Prazna mapa također prikazuje gumbe za one koji u nju spadaju. Ako stvaranje mape ne uspije, naziv ostaje u polju. Možete pokušati ponovno ili odustati.",
         "Tablica se ne čuva u mapi: otvara se u <strong>Tablice podataka</strong>, a tablica napravljena u mapi projekta pripada tom projektu."
       ]
     },

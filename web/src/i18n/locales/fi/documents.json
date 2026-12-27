@@ -96,7 +96,7 @@
         "Kirjoita nimi. Uusi dokumentti avautuu editoriin; spreadsheet avautuu valmiina käytettäväksi. Verkkosivustolle tai wireframelle kerro sen sijaan, mihin sitä tarvitaan."
       ],
       "after": [
-        "Napsauttamalla hiiren oikealla kansion tyhjää kohtaa saat samat vaihtoehdot. Tyhjä kansio näyttää myös painikkeet niille, jotka sinne kuuluvat.",
+        "Napsauttamalla hiiren oikealla kansion tyhjää kohtaa saat samat vaihtoehdot. Tyhjä kansio näyttää myös painikkeet niille, jotka sinne kuuluvat. Jos kansion luominen epäonnistuu, nimi jää kenttään. Voit yrittää uudelleen tai peruuttaa.",
         "Tietotaulua ei tallenneta kansioon: se avautuu kohtaan <strong>Tietotaulut</strong>, ja projektin kansiossa luotu tietotaulu kuuluu siihen projektiin."
       ]
     },

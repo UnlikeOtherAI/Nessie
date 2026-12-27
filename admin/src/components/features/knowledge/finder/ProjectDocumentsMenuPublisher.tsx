@@ -4,6 +4,7 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useKnowledge } from '../KnowledgeProvider'
 import { buildProjectDocumentsChildren } from './buildProjectDocumentsChildren'
 import type { FinderRowMenus } from './finder-menu-types'
+import type { SubmitFolderIn } from './NewFolderRow'
 import { usePublishProjectDocumentsMenu } from '../../../shared/project-documents-menu'
 import { useDocumentsTreeExpansion } from '../../../shared/useDocumentsTreeExpansion'
 import type { SidebarMenuChildren } from '../../../shared/sidebar-menu'
@@ -19,7 +20,7 @@ type ProjectDocumentsMenuPublisherProps = {
   menus?: FinderRowMenus
   onCancelFolder: () => void
   onOpenDocument: (page: KnowledgePageRecord, path: string[]) => void
-  onSubmitFolder: (name: string) => void
+  onSubmitFolder: SubmitFolderIn
   pagePath: string[]
   pagesQuery: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   projectId: string
