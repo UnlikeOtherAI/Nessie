@@ -140,7 +140,7 @@
       "Scrivi l’annuncio, spunta <strong>Richiede conferma</strong> e invialo."
     ],
     "items": [
-      "<strong>Annunci obbligatori degli amministratori</strong> invia un avviso per ogni post di un amministratore a ogni persona attiva nel team del canale, tranne gli ospiti e l’autore. Silenziare il canale non li disattiva, e il canale deve restare pubblico.",
+      "<strong>Annunci obbligatori degli amministratori</strong> invia un avviso per ogni post di un amministratore a ogni persona attiva nel team del canale, tranne gli ospiti e l’autore. Silenziare il canale non li disattiva, e il canale deve restare pubblico. Per proteggere il canale, disattiva prima gli annunci obbligatori. Il canale non deve contenere annunci che richiedono conferma.",
       "I lettori premono <strong>Conferma</strong>. Le risposte sono disattivate per un annuncio che richiede conferma. Se lo stato della conferma non viene caricato, premi Riprova nell’annuncio.",
       "L’autore e gli altri amministratori degli annunci premono <strong>Mostra conferme</strong> per vedere chi ha confermato, chi l’ha visto senza confermare e chi non l’ha ancora visto.",
       "L’amministratore che lo ha pubblicato può premere <strong>Ricorda a chi non ha confermato</strong>. Solo i promemoria in coda per l’invio vengono conteggiati come in attesa."

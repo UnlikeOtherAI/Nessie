@@ -140,7 +140,7 @@
       "Escreva o anúncio, marque <strong>Requer confirmação</strong> e envie-o."
     ],
     "items": [
-      "<strong>Anúncios obrigatórios dos administradores</strong> envia um alerta por cada publicação de administrador a cada pessoa ativa no canal da equipa, exceto convidados e o autor. Silenciar o canal não desliga estes alertas, e o canal tem de continuar público.",
+      "<strong>Anúncios obrigatórios dos administradores</strong> envia um alerta por cada publicação de administrador a cada pessoa ativa no canal da equipa, exceto convidados e o autor. Silenciar o canal não desliga estes alertas, e o canal tem de continuar público. Para proteger o canal, primeiro desative os anúncios obrigatórios. O canal também não pode conter anúncios que exijam confirmação.",
       "Quem lê carrega em <strong>Confirmar leitura</strong>. As respostas ficam desativadas num anúncio que requer confirmação. Se o estado da confirmação não carregar, tente novamente no próprio anúncio.",
       "O autor e os outros administradores de anúncios carregam em <strong>Ver confirmações</strong> para ver quem confirmou a leitura, quem a viu sem confirmar e quem ainda não a viu.",
       "O administrador que o publicou pode carregar em <strong>Lembrar os que não confirmaram</strong>. Só contam como pendentes os lembretes na fila de envio."

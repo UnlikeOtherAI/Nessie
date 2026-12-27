@@ -140,7 +140,7 @@
       "Uzrakstiet paziņojumu, atzīmējiet <strong>Requires confirmation</strong> un nosūtiet to."
     ],
     "items": [
-      "<strong>Obligātie administratora paziņojumi</strong> nosūta brīdinājumu par katru administratora ziņu katrai aktīvajai personai kanāla komandā, izņemot viesus un autoru. Kanāla apklusināšana šos neizslēdz, un kanālam jābūt publiskam.",
+      "<strong>Obligātie administratora paziņojumi</strong> nosūta brīdinājumu par katru administratora ziņu katrai aktīvajai personai kanāla komandā, izņemot viesus un autoru. Kanāla apklusināšana šos neizslēdz, un kanālam jābūt publiskam. Lai aizsargātu kanālu, vispirms izslēdziet obligātos paziņojumus. Kanālā nedrīkst būt paziņojumu, kuriem vajadzīgs apstiprinājums.",
       "Lasītāji nospiež <strong>Apstiprināt saņemšanu</strong>. Atbildes ir izslēgtas paziņojumam, kuram nepieciešams apstiprinājums. Ja apstiprinājuma statusu neizdodas ielādēt, mēģiniet vēlreiz pašā paziņojumā.",
       "Autors un citi paziņojumu administratori nospiež <strong>Skatīt apstiprinājumus</strong>, lai redzētu, kas ir apstiprinājis, kas to ir redzējis, bet nav apstiprinājis, un kas to nav redzējis.",
       "Administrators, kas to publicēja, var nospiest <strong>Atgādināt neapstiprinātajiem</strong>. Gaidīšanas statusā ieskaita tikai tos atgādinājumus, kas ir nosūtīšanas rindā."

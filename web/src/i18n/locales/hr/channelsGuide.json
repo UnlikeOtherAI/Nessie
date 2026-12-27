@@ -140,7 +140,7 @@
       "Napišite obavijest, označite <strong>Zahtijeva potvrdu</strong> i pošaljite je."
     ],
     "items": [
-      "<strong>Obavezne obavijesti administratora</strong> šalje obavijest za svaku objavu administratora svakoj aktivnoj osobi u timu kanala, osim gostima i autoru. Utišavanje kanala ih ne isključuje, a kanal mora ostati javan.",
+      "<strong>Obavezne obavijesti administratora</strong> šalje obavijest za svaku objavu administratora svakoj aktivnoj osobi u timu kanala, osim gostima i autoru. Utišavanje kanala ih ne isključuje, a kanal mora ostati javan. Da biste zaštitili kanal, najprije isključite obvezne objave. Kanal ne smije sadržavati objave koje zahtijevaju potvrdu.",
       "Čitatelji pritiskaju <strong>Potvrdi primitak</strong>. Odgovori su isključeni na obavijesti koja traži potvrdu. Ako se status potvrde ne učita, pokušajte ponovno na samoj obavijesti.",
       "Autor i ostali administratori obavijesti pritisnu <strong>Pregled potvrda</strong> da vide tko ju je potvrdio, tko ju je vidio bez potvrde i tko je nije vidio.",
       "Administrator koji ju je objavio može pritisnuti <strong>Podsjeti nepotvrđene</strong>. Na čekanju su samo podsjetnici u redu za slanje."

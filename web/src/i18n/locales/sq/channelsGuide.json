@@ -140,7 +140,7 @@
       "Shkruaj njoftimin, shëno <strong>Kërkon konfirmim</strong> dhe dërgoje."
     ],
     "items": [
-      "<strong>Njoftimet e detyrueshme të administratorit</strong> dërgon një njoftim për çdo postim të administratorit te çdo person aktiv në ekipin e kanalit, përveç mysafirëve dhe autorit. Heshtja e kanalit nuk i fik këto, dhe kanali duhet të mbetet publik.",
+      "<strong>Njoftimet e detyrueshme të administratorit</strong> dërgon një njoftim për çdo postim të administratorit te çdo person aktiv në ekipin e kanalit, përveç mysafirëve dhe autorit. Heshtja e kanalit nuk i fik këto, dhe kanali duhet të mbetet publik. Për të mbrojtur kanalin, së pari çaktivizoni njoftimet e detyrueshme. Kanali nuk duhet të përmbajë njoftime që kërkojnë konfirmim.",
       "Lexuesit shtypin <strong>Konfirmo leximin</strong>. Përgjigjet janë të fikura te një njoftim që kërkon konfirmim. Nëse gjendja e konfirmimit nuk ngarkohet, provo përsëri te vetë njoftimi.",
       "Autori dhe administratorët e tjerë të njoftimeve shtypin <strong>Shiko konfirmimet</strong> për të parë kush e ka konfirmuar, kush e ka parë pa e konfirmuar dhe kush nuk e ka parë.",
       "Administratori që e ka postuar mund të shtypë <strong>Kujto të pakonfirmuarit</strong>. Vetëm kujtesat në radhën e dërgimit llogariten si në pritje."

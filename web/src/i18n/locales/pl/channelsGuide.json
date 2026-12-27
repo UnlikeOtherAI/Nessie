@@ -140,7 +140,7 @@
       "Napisz ogłoszenie, zaznacz <strong>Requires confirmation</strong> i wyślij je."
     ],
     "items": [
-      "<strong>Obowiązkowe ogłoszenia administratorów</strong> wysyła powiadomienie o każdym wpisie administratora do każdej aktywnej osoby w zespole kanału, z wyjątkiem gości i autora. Wyciszenie kanału ich nie wyłącza, a kanał musi pozostać publiczny.",
+      "<strong>Obowiązkowe ogłoszenia administratorów</strong> wysyła powiadomienie o każdym wpisie administratora do każdej aktywnej osoby w zespole kanału, z wyjątkiem gości i autora. Wyciszenie kanału ich nie wyłącza, a kanał musi pozostać publiczny. Aby ustawić kanał jako chroniony, najpierw wyłącz obowiązkowe ogłoszenia. W kanale nie może być ogłoszeń wymagających potwierdzenia.",
       "Czytelnicy naciskają <strong>Potwierdź</strong>. Odpowiedzi są wyłączone w ogłoszeniu, które wymaga potwierdzenia. Jeśli nie uda się wczytać stanu potwierdzenia, spróbuj ponownie w samym ogłoszeniu.",
       "Autor i inni administratorzy ogłoszeń naciskają <strong>Zobacz potwierdzenia</strong>, aby zobaczyć, kto potwierdził, kto widział ogłoszenie bez potwierdzenia i kto go jeszcze nie widział.",
       "Administrator, który je opublikował, może nacisnąć <strong>Przypomnij o niepotwierdzonych</strong>. Jako oczekujące liczą się tylko przypomnienia w kolejce do wysłania."

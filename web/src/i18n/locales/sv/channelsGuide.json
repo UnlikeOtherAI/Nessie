@@ -140,7 +140,7 @@
       "Skriv tillkännagivandet, markera <strong>Kräver bekräftelse</strong> och skicka det."
     ],
     "items": [
-      "<strong>Obligatoriska administratörstillkännagivanden</strong> skickar en avisering för varje inlägg från en administratör till varje aktiv person i kanalens team, utom gäster och författaren. Att tysta kanalen stänger inte av dessa, och kanalen måste vara offentlig.",
+      "<strong>Obligatoriska administratörstillkännagivanden</strong> skickar en avisering för varje inlägg från en administratör till varje aktiv person i kanalens team, utom gäster och författaren. Att tysta kanalen stänger inte av dessa, och kanalen måste vara offentlig. Stäng först av obligatoriska meddelanden för att skydda kanalen. Kanalen får inte heller innehålla meddelanden som kräver bekräftelse.",
       "Läsare trycker på <strong>Bekräfta</strong>. Svar är avstängda på ett tillkännagivande som kräver bekräftelse. Om bekräftelsestatusen inte går att läsa in kan du försöka igen i själva meddelandet.",
       "Författaren och andra administratörer för tillkännagivanden trycker på <strong>Visa bekräftelser</strong> för att se vem som har bekräftat, vem som har sett det utan att bekräfta och vem som inte har sett det.",
       "Administratören som publicerade det kan trycka på <strong>Påminn dem som inte bekräftat</strong>. Bara påminnelser som står i kö för att skickas räknas som väntande."

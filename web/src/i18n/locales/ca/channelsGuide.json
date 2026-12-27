@@ -140,7 +140,7 @@
       "Escriu l’anunci, marca <strong>Requereix confirmació</strong> i envia’l."
     ],
     "items": [
-      "<strong>Anuncis obligatoris dels administradors</strong> envia un avís per a cada publicació d’administrador a cada persona activa de l’equip del canal, excepte els convidats i l’autor. Silenciar el canal no els desactiva, i el canal ha de ser públic.",
+      "<strong>Anuncis obligatoris dels administradors</strong> envia un avís per a cada publicació d’administrador a cada persona activa de l’equip del canal, excepte els convidats i l’autor. Silenciar el canal no els desactiva, i el canal ha de ser públic. Per protegir el canal, desactiva primer els anuncis obligatoris. El canal no pot contenir anuncis que requereixin confirmació.",
       "Els lectors premen <strong>Confirma la lectura</strong>. Les respostes es desactiven en un anunci que requereix confirmació. Si no es carrega l’estat de la confirmació, torna-ho a provar des del mateix anunci.",
       "L’autor i els altres administradors d’anuncis prem <strong>Mostra les confirmacions</strong> per veure qui l’ha confirmat, qui l’ha vist sense confirmar-lo i qui no l’ha vist.",
       "L’administrador que el va publicar pot prémer <strong>Recorda als qui no han confirmat</strong>. Només compten com a pendents els recordatoris a la cua d’enviament."

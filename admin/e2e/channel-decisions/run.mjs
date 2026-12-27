@@ -195,11 +195,15 @@ try {
   assert.equal(await protect.isChecked(), true)
   assert.deepEqual(await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1)),
     { visibility: 'protected' }, 'Retry sends only the rejected visibility choice')
+  const mandatory = page.getByRole('switch', { name: 'Mandatory admin announcements', exact: true })
+  await mandatory.click()
+  await page.getByRole('alert').filter({ hasText: 'Mandatory announcements require a public channel.' }).waitFor()
+  assert.equal(await mandatory.isChecked(), false)
+  assert.equal(await retry.count(), 0, 'retrying the same choice cannot change the visibility requirement')
   await saveAndLand(page, makePublic)
 
   // The announcement switches save as they are pressed, and send only themselves.
   const readOnly = page.getByRole('switch', { name: 'Read-only for members', exact: true })
-  const mandatory = page.getByRole('switch', { name: 'Mandatory admin announcements', exact: true })
   await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
   await readOnly.click()
   // The fixture's refusal is no API error, so the form says its own words.
@@ -213,6 +217,14 @@ try {
   assert.equal(await readOnly.getAttribute('aria-checked'), 'true', 'Retry restores the choice it saved')
   const readOnlySave = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))
   assert.deepEqual(readOnlySave, { adminOnlyPosting: true }, 'a switch sends only its own field')
+  await saveAndLand(page, mandatory)
+  await protect.click()
+  await page.getByRole('alert').filter({ hasText: 'Turn off mandatory announcements' }).waitFor()
+  assert.equal(await makePublic.isChecked(), true)
+  assert.equal(await retry.count(), 0)
+  await saveAndLand(page, mandatory)
+  await saveAndLand(page, protect)
+  await saveAndLand(page, makePublic)
   await saveAndLand(page, mandatory)
   const announcementSave = await page.evaluate(() => window.__channelDecisionsFixture.saved())
   assert.equal(announcementSave.adminOnlyPosting, true)
