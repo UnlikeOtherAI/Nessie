@@ -78,9 +78,9 @@
   "fields": {
     "title": "Kişilerin hangi bilgileri dolduracağına karar verin",
     "text": [
-      "Aynı sekmedeki <strong>İmza alanları</strong> altında, <strong>Alan ekle</strong> ile bir alan ekleyin, örneğin cep telefonu numarası. <strong>Pozisyon</strong> ve <strong>Telefon</strong> baştan hazırdır. Alana, kişilerin yanıtlayacağı soru gibi bir ad verin.",
+      "Aynı sekmedeki <strong>İmza alanları</strong> altında, <strong>Alan ekle</strong> ile bir alan ekleyin, örneğin cep telefonu numarası. <strong>Pozisyon</strong> ve <strong>Telefon</strong> baştan hazırdır. Alana, kişilerin yanıtlayacağı soru gibi bir ad verin. Kod zaten kullanılıyorsa başka bir ad seçin. Bir alanın adını değiştirdiğinizde kodu ve herkesin yanıtları korunur.",
       "Nessie <code>{EMAIL}</code> alanını, e-postanın gönderildiği adresle doldurur. Her kişi diğer alanları <strong>Ayarlarınız</strong> › <strong>Profil</strong> altında yazar. Tüm alanları boş olan satır atlanır.",
-      "Şu an, tek oturum açma kullanan bir kuruluşta kişi kendi e-postasını imzaladığında <code>{FULL_NAME}</code> boş bırakılır. Bu yüzden ad için kendi alanınızı ekleyin."
+      "<code>{FULL_NAME}</code> alanında gönderenin profilindeki güncel ad görünür. Nessie adı okuyamazsa alan boş kalır."
     ],
     "after": [
       "Bir alanı kaldırmak, herkesin o alana verdiği yanıtları da siler. Bu geri alınamaz."

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { verifySignatureFields } from './signature-fields.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -267,46 +268,7 @@ try {
     assert.deepEqual(member.unexpected, [])
     await member.context.close()
 
-    // The company template: editor, raw mode, insert field, fields manager, preview.
-    const panel = await open(browser, width)
-    const { page, state } = panel
-    await page.goto(`${ADMIN_URL}/signature-tab`)
-    await page.getByRole('button', { name: 'Save signature' }).waitFor()
-    await page.frameLocator('iframe[title="How it will look"]').getByText('Jana Nováková').waitFor()
-    await screenshot(page, `template-${width}`)
-    // Raw mode shows the Markdown source; inserting a field drops a {KEY} token.
-    await page.getByRole('radio', { name: 'Raw text', exact: true }).click()
-    const raw = page.getByRole('textbox', { name: 'Company signature template' })
-    assert.ok((await raw.inputValue()).includes('{FULL_NAME}'))
-    await page.getByRole('button', { name: 'Insert field', exact: true }).click()
-    await page.getByRole('menuitem', { name: /Phone/ }).click()
-    assert.ok((await raw.inputValue()).includes('{PHONE}'))
-    await screenshot(page, `template-raw-${width}`)
-    // Save sends the edited Markdown.
-    await page.getByRole('button', { name: 'Save signature' }).click()
-    await page.getByRole('button', { name: 'Save signature' }).and(page.locator(':disabled')).waitFor()
-    assert.equal(state.writes.at(-1).path, '/api/v1/comms/email-signature/template')
-    const authored = state.template
-    await page.getByRole('button', { name: 'Change design' }).click()
-    await screenshot(page, `template-change-design-${width}`)
-    await page.getByRole('button', { name: 'Compact', exact: true }).click()
-    assert.equal(await raw.inputValue(), authored, 'changing the design preserves existing words')
-    await page.getByRole('button', { name: 'Discard changes' }).click()
-    // A new field's key is previewed as it is typed, then created.
-    await page.getByRole('textbox', { name: 'New field name' }).fill('Mobile phone')
-    await page.getByText('The template will use {MOBILE_PHONE}.').waitFor()
-    await screenshot(page, `field-key-preview-${width}`)
-    await page.getByRole('button', { name: 'Add field', exact: true }).click()
-    await page.getByText('{MOBILE_PHONE}', { exact: true }).waitFor()
-    // Removing a field asks first and says what is lost.
-    await page.getByRole('button', { name: 'Remove the field Mobile phone' }).click()
-    await page.getByText(/everyone's answers to it are deleted/).waitFor()
-    await screenshot(page, `field-remove-confirm-${width}`)
-    await page.getByRole('button', { name: 'Remove field', exact: true }).click()
-    await page.getByText('{MOBILE_PHONE}', { exact: true }).waitFor({ state: 'detached' })
-    assert.deepEqual(panel.errors, [])
-    assert.deepEqual(panel.unexpected, [])
-    await panel.context.close()
+    await verifySignatureFields(await open(browser, width), width, screenshot)
 
     const unavailable = await open(browser, width, 'coverage-unavailable')
     await unavailable.page.goto(`${ADMIN_URL}/signature-tab`)

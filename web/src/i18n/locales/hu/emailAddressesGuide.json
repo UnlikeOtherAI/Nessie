@@ -78,9 +78,9 @@
   "fields": {
     "title": "Döntse el, mely adatokat töltik ki az emberek",
     "text": [
-      "A <strong>Aláírás mezői</strong> alatt ugyanezen a fülön adjon hozzá egy mezőt, például mobilszámot, az <strong>Mező hozzáadása</strong> gombbal. A <strong>Beosztás</strong> és a <strong>Telefon</strong> kezdetnek már ott van. Úgy nevezze el a mezőt, ahogyan a kérdést feltenné annak, aki válaszol.",
+      "A <strong>Aláírás mezői</strong> alatt ugyanezen a fülön adjon hozzá egy mezőt, például mobilszámot, az <strong>Mező hozzáadása</strong> gombbal. A <strong>Beosztás</strong> és a <strong>Telefon</strong> kezdetnek már ott van. Úgy nevezze el a mezőt, ahogyan a kérdést feltenné annak, aki válaszol. Ha a kód már foglalt, válassz másik nevet. A mező átnevezésekor a kódja és mindenki válasza megmarad.",
       "A Nessie a <code>{EMAIL}</code> helyére azt a címet írja, amelyről a levél ment. Mindenki a többi mezőt az <strong>Az Ön beállításai</strong> › <strong>Profil</strong> alatt tölti ki. Az a sor, amelynek minden mezője üres, kimarad.",
-      "Jelenleg a <code>{FULL_NAME}</code> üres marad, ha valaki a saját levelét egyetlen bejelentkezéssel (SSO) bejelentkező szervezetben írja alá, ezért adjon hozzá saját mezőt a névhez."
+      "A <code>{FULL_NAME}</code> mezőben a feladó profiljában szereplő aktuális név jelenik meg. Ha a Nessie nem tudja beolvasni a nevet, a mező üres marad."
     ],
     "after": [
       "Egy mező eltávolítása mindenki arra adott válaszait is törli. Ez nem vonható vissza."

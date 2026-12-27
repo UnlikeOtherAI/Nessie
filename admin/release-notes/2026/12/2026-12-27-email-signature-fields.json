@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Edit company email signature fields on the web",
+  "changes": [
+    "Pressing Enter now respects the duplicate code warning in Signature fields. If a rename fails, the name you typed stays in the field so you can try again."
+  ]
+}

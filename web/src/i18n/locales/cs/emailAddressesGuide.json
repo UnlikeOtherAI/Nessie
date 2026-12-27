@@ -78,9 +78,9 @@
   "fields": {
     "title": "Určete, které údaje lidé vyplní",
     "text": [
-      "Pod <strong>Pole podpisu</strong> na téže kartě přidejte pole, například mobilní číslo, tlačítkem <strong>Přidat pole</strong>. <strong>Pořadí</strong> a <strong>Telefon</strong> tam jsou od začátku. Pole pojmenujte tak, jak zní otázka, na kterou lidé odpovídají.",
+      "Pod <strong>Pole podpisu</strong> na téže kartě přidejte pole, například mobilní číslo, tlačítkem <strong>Přidat pole</strong>. <strong>Pořadí</strong> a <strong>Telefon</strong> tam jsou od začátku. Pole pojmenujte tak, jak zní otázka, na kterou lidé odpovídají. Pokud už se kód používá, zvolte jiný název. Přejmenováním pole se jeho kód ani uložené odpovědi nezmění.",
       "Nessie doplní <code>{EMAIL}</code> adresou, ze které e-mail odchází. Každý člověk vyplní ostatní pole v <strong>Vaše nastavení</strong> › <strong>Profil</strong>. Řádek, jehož pole jsou všechna prázdná, se vynechá.",
-      "Zatím zůstává <code>{FULL_NAME}</code> prázdné, když člověk podepisuje vlastní e-mail v organizaci, která se přihlašuje přes jednotné přihlášení, proto přidejte vlastní pole pro jméno."
+      "Do pole <code>{FULL_NAME}</code> se doplní aktuální jméno z profilu odesílatele. Pokud ho Nessie nedokáže načíst, pole zůstane prázdné."
     ],
     "after": [
       "Odebrání pole smaže i všechny odpovědi na něj. Nelze to vzít zpět."

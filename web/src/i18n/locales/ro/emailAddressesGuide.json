@@ -78,9 +78,9 @@
   "fields": {
     "title": "Decideți ce detalii completează oamenii",
     "text": [
-      "Sub <strong>Câmpurile semnăturii</strong>, din aceeași filă, adăugați un câmp, de exemplu un număr de telefon mobil, cu <strong>Adaugă câmp</strong>. <strong>Funcția</strong> și <strong>Telefonul</strong> există deja, ca punct de plecare. Dați câmpului numele întrebării la care vor răspunde oamenii.",
+      "Sub <strong>Câmpurile semnăturii</strong>, din aceeași filă, adăugați un câmp, de exemplu un număr de telefon mobil, cu <strong>Adaugă câmp</strong>. <strong>Funcția</strong> și <strong>Telefonul</strong> există deja, ca punct de plecare. Dați câmpului numele întrebării la care vor răspunde oamenii. Dacă acel cod este deja folosit, alege alt nume. Când redenumești un câmp, codul său și răspunsurile tuturor se păstrează.",
       "Nessie completează <code>{EMAIL}</code> cu adresa de pe care este trimis e-mailul. Fiecare persoană completează celelalte câmpuri la <strong>Setările dvs.</strong> › <strong>Profil</strong>. Un rând în care toate câmpurile sunt goale nu apare.",
-      "Deocamdată, <code>{FULL_NAME}</code> rămâne gol atunci când o persoană își semnează propriul e-mail într-o organizație care se autentifică prin single sign-on, așa că adăugați un câmp propriu pentru nume."
+      "<code>{FULL_NAME}</code> afișează numele actual din profilul expeditorului. Dacă Nessie nu poate citi numele, câmpul rămâne gol."
     ],
     "after": [
       "Ștergerea unui câmp șterge și răspunsurile tuturor la el. Acest lucru nu poate fi anulat."

@@ -78,9 +78,9 @@
   "fields": {
     "title": "Určite, aké údaje ľudia vyplnia",
     "text": [
-      "V časti <strong>Polia podpisu</strong> na tej istej karte pridajte pole, napríklad mobilné číslo, tlačidlom <strong>Pridať pole</strong>. <strong>Pozícia</strong> a <strong>Telefón</strong> sú tam na začiatku. Pomenujte pole ako otázku, na ktorú ľudia odpovedajú.",
+      "V časti <strong>Polia podpisu</strong> na tej istej karte pridajte pole, napríklad mobilné číslo, tlačidlom <strong>Pridať pole</strong>. <strong>Pozícia</strong> a <strong>Telefón</strong> sú tam na začiatku. Pomenujte pole ako otázku, na ktorú ľudia odpovedajú. Ak sa kód už používa, vyberte iný názov. Premenovaním poľa sa jeho kód ani uložené odpovede nezmenia.",
       "Nessie vyplní <code>{EMAIL}</code> adresou, z ktorej sa e-mail odosiela. Každá osoba vypíše ostatné polia v časti <strong>Vaše nastavenia</strong> › <strong>Profil</strong>. Riadok, ktorého polia sú všetky prázdne, sa vynechá.",
-      "Teraz zostáva <code>{FULL_NAME}</code> prázdne, keď osoba podpisuje vlastný e-mail v organizácii, ktorá sa prihlasuje cez jednotné prihlásenie. Preto pridajte vlastné pole pre meno."
+      "Do poľa <code>{FULL_NAME}</code> sa doplní aktuálne meno z profilu odosielateľa. Ak ho Nessie nedokáže načítať, pole zostane prázdne."
     ],
     "after": [
       "Odstránenie poľa vymaže aj odpovede všetkých na toto pole. Nedá sa to vrátiť späť."

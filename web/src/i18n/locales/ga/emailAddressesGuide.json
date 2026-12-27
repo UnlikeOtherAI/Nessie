@@ -78,9 +78,9 @@
   "fields": {
     "title": "Socraigh cad iad na sonraí a líonann daoine isteach",
     "text": [
-      "Faoi <strong>Réimsí sínithe</strong> ar an gcluaisín céanna, cuir réimse mar uimhir ghutháin le <strong>Cuir réimse leis</strong>. Tá <strong>Post</strong> agus <strong>Guthán</strong> ann chun tosú. Ainmnigh an réimse mar an cheist a freagróidh daoine.",
+      "Faoi <strong>Réimsí sínithe</strong> ar an gcluaisín céanna, cuir réimse mar uimhir ghutháin le <strong>Cuir réimse leis</strong>. Tá <strong>Post</strong> agus <strong>Guthán</strong> ann chun tosú. Ainmnigh an réimse mar an cheist a freagróidh daoine. Má tá an cód in úsáid cheana féin, roghnaigh ainm eile. Nuair a athainmníonn tú réimse, coinnítear a chód agus freagraí gach duine.",
       "Líonann Nessie <code>{EMAIL}</code> leis an seoladh a seoltar an ríomhphost uaidh. Scríobhann gach duine na réimsí eile faoi <strong>Do shocruithe</strong> › <strong>Próifíl</strong>. Fágtar ar lár líne a bhfuil a réimsí go léir folamh.",
-      "Faoi láthair, fágtar <code>{FULL_NAME}</code> folamh nuair a shíníonn duine a ríomhphost féin in eagraíocht a logálann isteach trí logáil isteach aonair, mar sin cuir réimse de do chuid féin leis don ainm."
+      "Úsáideann <code>{FULL_NAME}</code> an t-ainm atá ar phróifíl an tseoltóra faoi láthair. Mura féidir le Nessie an t-ainm a léamh, fágtar an réimse bán."
     ],
     "after": [
       "Nuair a bhaintear réimse, scriostar freagraí gach duine air freisin. Ní féidir é seo a chur ar ais."

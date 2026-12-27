@@ -78,9 +78,9 @@
   "fields": {
     "title": "Päätä, mitkä tiedot ihmiset täyttävät",
     "text": [
-      "Lisää saman välilehden kohdassa <strong>Allekirjoituskentät</strong> kenttä, kuten matkapuhelinnumero, painamalla <strong>Lisää kenttä</strong>. <strong>Asema</strong> ja <strong>Puhelin</strong> ovat valmiina alussa. Anna kentälle nimi sen kysymyksen mukaan, johon ihmiset vastaavat.",
+      "Lisää saman välilehden kohdassa <strong>Allekirjoituskentät</strong> kenttä, kuten matkapuhelinnumero, painamalla <strong>Lisää kenttä</strong>. <strong>Asema</strong> ja <strong>Puhelin</strong> ovat valmiina alussa. Anna kentälle nimi sen kysymyksen mukaan, johon ihmiset vastaavat. Jos koodi on jo käytössä, valitse toinen nimi. Kun nimeät kentän uudelleen, sen koodi ja kaikkien vastaukset säilyvät.",
       "Nessie täyttää <code>{EMAIL}</code>-kohdan osoitteella, josta viesti lähetetään. Jokainen henkilö kirjoittaa muut kentät kohdassa <strong>Asetuksesi</strong> › <strong>Profiili</strong>. Rivi, jonka kentät ovat kaikki tyhjiä, jää pois.",
-      "Tällä hetkellä <code>{FULL_NAME}</code> jää tyhjäksi, kun henkilö allekirjoittaa oman viestinsä organisaatiossa, joka kirjautuu yhdellä kirjautumisella (SSO), joten lisää nimelle oma kenttä."
+      "Kentässä <code>{FULL_NAME}</code> näkyy lähettäjän profiilin nykyinen nimi. Jos Nessie ei voi lukea nimeä, kenttä jää tyhjäksi."
     ],
     "after": [
       "Kentän poistaminen poistaa myös kaikkien vastaukset siihen. Tätä ei voi perua."
