@@ -79,7 +79,7 @@ export const TaskSetDetailPage = () => {
                 {editable ? t('detail.edit') : receiverOnly ? t('detail.changeReceiver') : t('detail.configuration')}
               </summary>
               <div className="pt-5">
-                {form ? <TaskSetForm {...form} />
+                {form ? <TaskSetForm key={form.identity} {...form} />
                   : <p className="whitespace-pre-wrap text-sm">{set.instructions || t('detail.noInstructions')}</p>}
               </div>
             </details>

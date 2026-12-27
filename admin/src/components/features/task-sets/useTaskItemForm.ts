@@ -6,7 +6,7 @@ import { useAddTaskSetItem, useUpdateTaskSetItem } from '../../../facades/task-s
 import { taskSetKeys } from '../../../facades/task-sets/keys'
 import { usePagedList } from '../../../facades/pagination/usePagedList'
 import { formErrorMessage, useFormSubmit } from '../../../facades/forms/form-errors'
-import { useAutosave } from '../../../hooks/useAutosave'
+import { useBatchAutosave } from './useBatchAutosave'
 
 type ItemDraft = { clientKey: string; dependencies: string[]; inputText: string; inputType: string; prompt: string }
 
@@ -38,7 +38,6 @@ export function useTaskItemForm({ setId, item, onSaved }: TaskItemProps) {
   }), [item?.prompt, item?.dependencies, item?.input])
   // Only an item that does not exist yet keeps a draft: an existing one is saved within a moment.
   const { draft, setDraft, clear } = useDraft(draftKey('task-set-item', item ? null : `${setId}:new`), { initial })
-  const [failure, setFailure] = useState<string | null>(null)
   const [attempted, setAttempted] = useState(false)
   const preceding = usePagedList<TaskSetItemRecord>({ preferenceKey: 'task-set-prerequisites',
     path: `/api/v1/tasks/task-sets/${setId}/items`, queryKey: taskSetKeys.items(setId), paramPrefix: 'prerequisites-',
@@ -46,11 +45,11 @@ export function useTaskItemForm({ setId, item, onSaved }: TaskItemProps) {
   const submit = useFormSubmit(async (values: ItemDraft) => add.mutateAsync({
     clientKey: values.clientKey, dependencies: values.dependencies, input: inputOf(values), prompt: values.prompt,
   }))
-  const writes = useAutosave<TaskSetItemUpdate>(
-    (patch) => updateItem(patch),
-    (_patch, error) => setFailure(formErrorMessage(error, t('item.updateError'))),
-  )
+  // Only changed fields travel with a save. Keep them through invalid edits
+  // and failed requests until the current snapshot is acknowledged.
   const held = useRef<Partial<ItemDraft>>({})
+  const writes = useBatchAutosave<TaskSetItemUpdate>(patch => updateItem(patch), () => { held.current = {} })
+  const failure = writes.error ? formErrorMessage(writes.error, t('item.updateError')) : null
   const jsonInvalid = inputOf(draft) === undefined
   /** A change; on an existing item it is saved now, or when typing rests (`typed`). */
   const change = (values: Partial<ItemDraft>, typed = false) => {
@@ -58,19 +57,14 @@ export function useTaskItemForm({ setId, item, onSaved }: TaskItemProps) {
     setDraft(next)
     if (!item) return
     Object.assign(held.current, values)
-    if (!next.prompt.trim() || inputOf(next) === undefined) return
-    setFailure(null)
+    const input = inputOf(next)
+    if (!next.prompt.trim() || input === undefined) return writes.replace(null, typed)
     const patch: TaskSetItemUpdate = {}
     const changed = held.current
-    held.current = {}
     if (changed.prompt !== undefined) patch.prompt = next.prompt
     if (changed.dependencies !== undefined) patch.dependencies = next.dependencies
-    if (changed.inputType !== undefined || changed.inputText !== undefined) patch.input = inputOf(next)
-    if (typed) writes.saveAfterRest(patch)
-    else {
-      writes.flush()
-      writes.save(patch)
-    }
+    if (changed.inputType !== undefined || changed.inputText !== undefined) patch.input = input
+    writes.replace(patch, typed)
   }
   const create = (next = draft) => {
     if (item || inputOf(next) === undefined || submit.isPending) return

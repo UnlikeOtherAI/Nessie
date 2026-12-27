@@ -5,8 +5,8 @@ import { useDraft, draftKey } from '../../../hooks/useDraft'
 import { useAgents } from '../../../facades/agents/hooks'
 import { useChannels } from '../../../facades/channels/hooks'
 import { useTaskSetProcessors } from '../../../facades/task-sets/hooks'
-import { toFormErrors, useFormSubmit, type FormErrors } from '../../../facades/forms/form-errors'
-import { useAutosave } from '../../../hooks/useAutosave'
+import { toFormErrors, useFormSubmit } from '../../../facades/forms/form-errors'
+import { useBatchAutosave } from './useBatchAutosave'
 
 export type FormDraft = TaskSetCreate & { resultColumnsText: string; sourceFieldsText: string }
 
@@ -61,13 +61,12 @@ export function useTaskSetForm({ initial, identity, onSave, onSaved, saveAsItCha
     } },
   )
   const [validation, setValidation] = useState<Record<string, string>>({})
-  const [refusal, setRefusal] = useState<FormErrors | null>(null)
   const processors = useTaskSetProcessors()
   const agents = useAgents({ scope: 'all' })
   const channels = useChannels({ enabled: Boolean(draft.receiver) })
   const submit = useFormSubmit(onSave)
-  const writes = useAutosave<{ input: TaskSetCreate }>(({ input }) => onSave(input),
-    (_patch, error) => setRefusal(toFormErrors(error)))
+  const writes = useBatchAutosave(onSave)
+  const refusal = writes.error ? toFormErrors(writes.error) : null
   const selected = processors.data?.find((option) => option.provider === draft.processor.provider
     && option.model === draft.processor.model
     && option.localInferenceBindingId === draft.processor.localInferenceBindingId
@@ -112,10 +111,7 @@ export function useTaskSetForm({ initial, identity, onSave, onSaved, saveAsItCha
     }
     const parsed = toInput(next)
     setValidation(rulesOf(parsed))
-    if (!parsed.success) return
-    setRefusal(null)
-    if (typed) writes.saveAfterRest({ input: parsed.data })
-    else writes.save({ input: parsed.data })
+    writes.replace(parsed.success ? parsed.data : null, typed)
   }
   const type = (values: Partial<FormDraft>) => patch(values, true)
 

@@ -32,7 +32,7 @@
       "Vali <strong>Loo partiitöö</strong>. See salvestatakse <strong>Mustandina</strong>; midagi ei käivitu enne, kui sa selle alustad."
     ],
     "after": [
-      "Kuni partiitöö on lõpetamata, muuda seda, avades selle lehel <strong>Muuda partiitööd</strong>. Muudatused salvestuvad kohe, kui neid teed. Muuta ei saa, kui kirje töötab, ja sisendfail on fikseeritud, kui töös on kirjed."
+      "Kuni partiitöö on lõpetamata, muuda seda, avades selle lehel <strong>Muuda partiitööd</strong>. Muudatused salvestuvad kohe, kui neid teed. Muuta ei saa, kui kirje töötab, ja sisendfail on fikseeritud, kui töös on kirjed. Kui kohustuslik väli on tühi või JSON on vigane, salvestatakse ootel muudatused alles pärast vea parandamist."
     ]
   },
   "processor": {

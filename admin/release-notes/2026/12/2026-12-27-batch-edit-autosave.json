@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep unfinished batch edits out of autosave",
+  "changes": [
+    "Clear a required field or leave JSON unfinished and the web editor cancels any pending save of an earlier draft. Fix the field to save your changes together."
+  ]
+}

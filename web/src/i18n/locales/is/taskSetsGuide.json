@@ -32,7 +32,7 @@
       "Veldu <strong>Búa til hópverk</strong>. Það er vistað sem <strong>Drög</strong>; ekkert keyrir fyrr en þú ræsir það."
     ],
     "after": [
-      "Meðan hópverk er ólokið opnarðu <strong>Breyta hópverki</strong> á síðu þess til að breyta því. Breytingar vistast um leið og þú gerir þær. Þú getur ekki breytt meðan hlutur er í keyrslu, og inntaksskráin er föst þegar verkið er komið með hluti."
+      "Meðan hópverk er ólokið opnarðu <strong>Breyta hópverki</strong> á síðu þess til að breyta því. Breytingar vistast um leið og þú gerir þær. Þú getur ekki breytt meðan hlutur er í keyrslu, og inntaksskráin er föst þegar verkið er komið með hluti. Ef skyldureitur er auður eða JSON er ógilt vistast breytingar í bið þegar þú leiðréttir villuna."
     ]
   },
   "processor": {

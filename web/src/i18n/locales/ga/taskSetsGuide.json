@@ -32,7 +32,7 @@
       "Roghnaigh <strong>Cruthaigh post baisc</strong>. Sábhálfar mar <strong>Dréacht</strong> é; ní ritheann aon rud go dtosaíonn tú é."
     ],
     "after": [
-      "Fad is atá post baisc gan chríochnú, oscail <strong>Cuir an post baisc in eagar</strong> ar a leathanach chun é a athrú. Sábháiltear athruithe de réir a chéile agat. Ní féidir eagarthóireacht agus mír á rith; agus tá an comhad ionchuir socraithe nuair a bhíonn míreanna ag an bpost."
+      "Fad is atá post baisc gan chríochnú, oscail <strong>Cuir an post baisc in eagar</strong> ar a leathanach chun é a athrú. Sábháiltear athruithe de réir a chéile agat. Ní féidir eagarthóireacht agus mír á rith; agus tá an comhad ionchuir socraithe nuair a bhíonn míreanna ag an bpost. Má tá réimse riachtanach folamh nó má tá an JSON neamhbhailí, sábhálfar na hathruithe atá ar feitheamh nuair a cheartóidh tú an earráid."
     ]
   },
   "processor": {

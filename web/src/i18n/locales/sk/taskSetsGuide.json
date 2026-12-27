@@ -32,7 +32,7 @@
       "Vyberte <strong>Vytvoriť dávkovú úlohu</strong>. Uloží sa ako <strong>Koncept</strong>; nič sa nespustí, kým ju nespustíte."
     ],
     "after": [
-      "Kým je dávková úloha nedokončená, zmeníte ju tak, že na jej stránke otvoríte <strong>Upraviť dávkovú úlohu</strong>. Zmeny sa ukladajú hneď, ako ich urobíte. Počas behu položky úpravy nie sú možné a vstupný súbor je po tom, čo má úloha položky, pevne daný."
+      "Kým je dávková úloha nedokončená, zmeníte ju tak, že na jej stránke otvoríte <strong>Upraviť dávkovú úlohu</strong>. Zmeny sa ukladajú hneď, ako ich urobíte. Počas behu položky úpravy nie sú možné a vstupný súbor je po tom, čo má úloha položky, pevne daný. Ak je povinné pole prázdne alebo je JSON neplatný, čakajúce zmeny sa uložia až po oprave chyby."
     ]
   },
   "processor": {

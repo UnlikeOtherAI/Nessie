@@ -32,7 +32,7 @@
       "Izberite <strong>Ustvari paketno opravilo</strong>. Shrani se kot <strong>Osnutek</strong>; nič se ne zažene, dokler ga ne začnete."
     ],
     "after": [
-      "Dokler je paketno opravilo nedokončano, ga spremenite tako, da na njegovi strani odprete <strong>Uredi paketno opravilo</strong>. Spremembe se shranijo sproti. Med obdelavo postavke ne morete urejati, vhodna datoteka pa je zaklenjena, ko ima opravilo postavke."
+      "Dokler je paketno opravilo nedokončano, ga spremenite tako, da na njegovi strani odprete <strong>Uredi paketno opravilo</strong>. Spremembe se shranijo sproti. Med obdelavo postavke ne morete urejati, vhodna datoteka pa je zaklenjena, ko ima opravilo postavke. Če je obvezno polje prazno ali JSON ni veljaven, se čakajoče spremembe shranijo, ko odpravite napako."
     ]
   },
   "processor": {
