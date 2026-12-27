@@ -142,7 +142,7 @@
       "items": [
         "Tafla tilheyrir öllu teyminu nema þú takmarkir hana við verkefni. Þá getur hver sem getur séð það verkefni séð hana: öll í teyminu fyrir opið verkefni, meðlimir verkefnisins og eigendur og stjórnendur skipulagsins fyrir varið verkefni.",
         "Hver sem getur séð töflu getur breytt röðum hennar og dálkum. Saga og afturköllun eru öryggisnetið.",
-        "Til að breyta því hver getur séð töflu opnarðu valmyndina <strong>Meira</strong> á töflunni, velur <strong>Stillingar töflu</strong> og breytir <strong>Hver getur séð og breytt henni</strong>. Að opna töflu verkefnis fyrir öllu teyminu er aðeins boðið þeim sem getur breytt því verkefni, og það getur aðeins manneskja gert, aldrei umboðsmaður.",
+        "Til að breyta því hver getur séð töflu opnarðu valmyndina <strong>Meira</strong> á töflunni, velur <strong>Stillingar töflu</strong> og breytir <strong>Hver getur séð og breytt henni</strong>. Að opna töflu verkefnis fyrir öllu teyminu er aðeins boðið þeim sem getur breytt því verkefni, og það getur aðeins manneskja gert, aldrei umboðsmaður. Veldu heiti verkefnisins af listanum til að takmarka aðgang við eitt verkefni. Aðgangur breytist ekki við það eitt að opna listann.",
         "Tafla sem einhver getur ekki séð birtist ekki á lista hans. Teymi sjá aldrei töflur annarra teyma."
       ]
     },

@@ -35,7 +35,7 @@ export const TableAudienceField = ({ error, onChange, teamDisabledReason, value 
       {guest ? null : <ChoiceGroup
         label={t('audience.label')}
         onChange={(kind) => onChange(kind === 'team' ? { kind: 'team' }
-          : { kind: 'project', projectId: value.kind === 'project' ? value.projectId : choices[0]?.id ?? null })}
+          : { kind: 'project', projectId: value.kind === 'project' ? value.projectId : null })}
         options={[
           { description: teamDisabledReason ?? t('audience.teamHelp'), disabled: Boolean(teamDisabledReason),
             label: t('audience.team'), value: 'team' },

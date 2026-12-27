@@ -142,7 +142,7 @@
       "items": [
         "Una tabla pertenece a todo el equipo a menos que la limites a un proyecto. Entonces la ve quien pueda ver ese proyecto: todo el equipo en un proyecto público, los miembros del proyecto y los propietarios y administradores de la organización en uno protegido.",
         "Quien pueda ver una tabla puede cambiar también sus filas y sus columnas. El historial y deshacer son la red de seguridad.",
-        "Para cambiar quién puede ver una tabla, abre su menú <strong>Más</strong>, elige <strong>Ajustes de la tabla</strong> y cambia <strong>Quién puede verla y cambiarla</strong>. Abrir a todo el equipo la tabla de un proyecto solo se ofrece a quien puede cambiar ese proyecto, y solo lo puede hacer una persona, nunca un agente.",
+        "Para cambiar quién puede ver una tabla, abre su menú <strong>Más</strong>, elige <strong>Ajustes de la tabla</strong> y cambia <strong>Quién puede verla y cambiarla</strong>. Abrir a todo el equipo la tabla de un proyecto solo se ofrece a quien puede cambiar ese proyecto, y solo lo puede hacer una persona, nunca un agente. Para limitar el acceso a un proyecto, elige su nombre en la lista. Abrir la lista no cambia el acceso.",
         "Una tabla que alguien no puede ver no aparece en su lista. Los equipos nunca ven las tablas de otros equipos."
       ]
     },

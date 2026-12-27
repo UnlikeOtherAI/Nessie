@@ -142,7 +142,7 @@
       "items": [
         "Una taula pertany a tot l'equip tret que la limitis a un projecte. Llavors la pot veure qui pugui veure aquell projecte: tothom de l'equip en un projecte públic, els membres del projecte i els propietaris i administradors de l'organització en un de protegit.",
         "Qui pot veure una taula en pot canviar les files i les columnes. L'historial i desfer són la xarxa de seguretat.",
-        "Per canviar qui pot veure una taula, obre el seu menú <strong>Més</strong>, tria <strong>Configuració de la taula</strong> i canvia <strong>Qui la pot veure i canviar</strong>. Obrir la taula d'un projecte a tot l'equip només s'ofereix a qui pot canviar aquell projecte, i només una persona ho pot fer, mai un agent.",
+        "Per canviar qui pot veure una taula, obre el seu menú <strong>Més</strong>, tria <strong>Configuració de la taula</strong> i canvia <strong>Qui la pot veure i canviar</strong>. Obrir la taula d'un projecte a tot l'equip només s'ofereix a qui pot canviar aquell projecte, i només una persona ho pot fer, mai un agent. Per limitar l’accés a un projecte, tria’n el nom a la llista. Obrir la llista no canvia l’accés.",
         "Una taula que algú no pot veure no apareix a la seva llista. Els equips mai no veuen les taules dels altres."
       ]
     },

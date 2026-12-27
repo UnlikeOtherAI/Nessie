@@ -142,7 +142,7 @@
       "items": [
         "En tabell tillhör hela teamet om du inte begränsar den till ett projekt. Då kan den som kan se projektet se den: alla i teamet för ett offentligt projekt, projektets medlemmar och organisationens ägare och administratörer för ett skyddat projekt.",
         "Den som kan se en tabell kan ändra dess rader och kolumner. Historik och ångra är skyddsnätet.",
-        "För att ändra vem som kan se en tabell öppnar du dess meny <strong>Mer</strong>, väljer <strong>Tabellinställningar</strong> och ändrar <strong>Vem kan se och ändra den</strong>. Att öppna ett projekts tabell för hela teamet erbjuds bara den som kan ändra projektet, och bara en person, aldrig en agent.",
+        "För att ändra vem som kan se en tabell öppnar du dess meny <strong>Mer</strong>, väljer <strong>Tabellinställningar</strong> och ändrar <strong>Vem kan se och ändra den</strong>. Att öppna ett projekts tabell för hela teamet erbjuds bara den som kan ändra projektet, och bara en person, aldrig en agent. Välj projektets namn i listan för att begränsa åtkomsten till ett projekt. Åtkomsten ändras inte när du öppnar listan.",
         "En tabell som någon inte kan se syns inte i deras lista. Team ser aldrig varandras tabeller."
       ]
     },

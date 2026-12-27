@@ -142,7 +142,7 @@
       "items": [
         "Tabela pripada cijelom timu, osim ako je ne ograničite na projekat. Tada je vidi ko god može da vidi taj projekat: svi u timu za javni projekat, članovi projekta i vlasnici i administratori organizacije za zaštićeni.",
         "Ko god može da vidi tabelu, može mijenjati njene redove i kolone. Istorija i poništavanje su mreža sigurnosti.",
-        "Da promijenite ko može da vidi tabelu, otvorite njen meni <strong>Više</strong>, izaberite <strong>Postavke tabele</strong> i promijenite <strong>Ko može da vidi i mijenja</strong>. Otvaranje tabele projekta cijelom timu nudi se samo nekome ko može da mijenja taj projekat, i to samo osoba, nikad agent.",
+        "Da promijenite ko može da vidi tabelu, otvorite njen meni <strong>Više</strong>, izaberite <strong>Postavke tabele</strong> i promijenite <strong>Ko može da vidi i mijenja</strong>. Otvaranje tabele projekta cijelom timu nudi se samo nekome ko može da mijenja taj projekat, i to samo osoba, nikad agent. Da ograničite pristup na jedan projekat, odaberite njegov naziv s liste. Samo otvaranje liste ne mijenja pristup.",
         "Tabela koju neko ne može da vidi ne pojavljuje se na njegovom spisku. Timovi nikad ne vide tabele jedni drugih."
       ]
     },

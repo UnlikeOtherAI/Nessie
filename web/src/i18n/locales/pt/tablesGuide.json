@@ -142,7 +142,7 @@
       "items": [
         "Uma tabela pertence a toda a equipa, a menos que a limite a um projeto. Nesse caso, pode vê-la quem puder ver o projeto: todos na equipa, num projeto público, e os membros do projeto e os proprietários e administradores da organização, num projeto protegido.",
         "Quem pode ver uma tabela pode alterar as suas linhas e colunas. O histórico e o desfazer são a rede de segurança.",
-        "Para alterar quem pode ver uma tabela, abra o menu <strong>Mais</strong>, escolha <strong>Definições da tabela</strong> e altere <strong>Quem pode ver e alterar</strong>. Abrir uma tabela de projeto a toda a equipa só é oferecido a quem pode alterar esse projeto, e só a uma pessoa, nunca a um agente.",
+        "Para alterar quem pode ver uma tabela, abra o menu <strong>Mais</strong>, escolha <strong>Definições da tabela</strong> e altere <strong>Quem pode ver e alterar</strong>. Abrir uma tabela de projeto a toda a equipa só é oferecido a quem pode alterar esse projeto, e só a uma pessoa, nunca a um agente. Para limitar o acesso a um projeto, escolha o nome na lista. Abrir a lista não altera o acesso.",
         "Uma tabela que alguém não pode ver não aparece na lista dessa pessoa. As equipas nunca veem as tabelas de outras equipas."
       ]
     },

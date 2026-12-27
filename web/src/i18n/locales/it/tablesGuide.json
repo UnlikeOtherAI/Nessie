@@ -142,7 +142,7 @@
       "items": [
         "Una tabella appartiene a tutto il team, a meno che tu non la limiti a un progetto. In quel caso la vede chi può vedere quel progetto: tutto il team per un progetto pubblico, i membri del progetto e i proprietari e gli amministratori dell’organizzazione per uno protetto.",
         "Chiunque possa vedere una tabella può anche modificarne righe e colonne. Cronologia e annulla sono la rete di sicurezza.",
-        "Per cambiare chi può vedere una tabella, apri il suo menu <strong>Altro</strong>, scegli <strong>Impostazioni della tabella</strong> e cambia <strong>Chi può vederla e modificarla</strong>. Aprire a tutto il team la tabella di un progetto viene proposto solo a chi può modificare quel progetto, e solo una persona può farlo, mai un agente.",
+        "Per cambiare chi può vedere una tabella, apri il suo menu <strong>Altro</strong>, scegli <strong>Impostazioni della tabella</strong> e cambia <strong>Chi può vederla e modificarla</strong>. Aprire a tutto il team la tabella di un progetto viene proposto solo a chi può modificare quel progetto, e solo una persona può farlo, mai un agente. Per limitare l’accesso a un progetto, scegli il suo nome dall’elenco. Aprire l’elenco non modifica l’accesso.",
         "Una tabella che qualcuno non può vedere non compare nel suo elenco. I team non vedono mai le tabelle degli altri team."
       ]
     },

@@ -142,7 +142,7 @@
       "items": [
         "Un tableau appartient à toute l’équipe, sauf si vous le limitez à un projet. Il est alors visible de ceux qui peuvent voir ce projet : toute l’équipe pour un projet public, les membres du projet ainsi que les propriétaires et administrateurs de l’organisation pour un projet protégé.",
         "Quiconque peut voir un tableau peut aussi modifier ses lignes et ses colonnes. L’historique et l’annulation sont le filet de sécurité.",
-        "Pour changer qui peut voir un tableau, ouvrez son menu <strong>Plus</strong>, choisissez <strong>Paramètres du tableau</strong> et modifiez <strong>Qui peut le voir et le modifier</strong>. Ouvrir à toute l’équipe le tableau d’un projet n’est proposé qu’à une personne pouvant modifier ce projet, et seule une personne peut le faire, jamais un agent.",
+        "Pour changer qui peut voir un tableau, ouvrez son menu <strong>Plus</strong>, choisissez <strong>Paramètres du tableau</strong> et modifiez <strong>Qui peut le voir et le modifier</strong>. Ouvrir à toute l’équipe le tableau d’un projet n’est proposé qu’à une personne pouvant modifier ce projet, et seule une personne peut le faire, jamais un agent. Pour limiter l’accès à un projet, choisissez son nom dans la liste. L’ouverture de la liste ne modifie pas l’accès.",
         "Un tableau que quelqu’un ne peut pas voir n’apparaît pas dans sa liste. Les équipes ne voient jamais les tableaux des autres équipes."
       ]
     },

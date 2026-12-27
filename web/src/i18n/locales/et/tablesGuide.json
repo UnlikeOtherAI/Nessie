@@ -142,7 +142,7 @@
       "items": [
         "Andmetabel kuulub kogu meeskonnale, kui sa ei piira seda projektiga. Siis näeb seda, kes näeb seda projekti: avaliku projekti puhul kogu meeskond, kaitstud projekti puhul projekti liikmed ning organisatsiooni omanikud ja administraatorid.",
         "Igaüks, kes näeb andmetabelit, saab muuta selle ridu ja veerge. Ajalugu ja tagasivõtmine on turvavõrk.",
-        "Et muuta, kes andmetabelit näeb, ava selle menüü <strong>Veel</strong>, vali <strong>Andmetabeli seaded</strong> ja muuda <strong>Kes näeb ja muudab seda</strong>. Projekti andmetabeli avamine kogu meeskonnale pakutakse ainult sellele, kes saab seda projekti muuta, ja seda saab teha ainult inimene, mitte kunagi agent.",
+        "Et muuta, kes andmetabelit näeb, ava selle menüü <strong>Veel</strong>, vali <strong>Andmetabeli seaded</strong> ja muuda <strong>Kes näeb ja muudab seda</strong>. Projekti andmetabeli avamine kogu meeskonnale pakutakse ainult sellele, kes saab seda projekti muuta, ja seda saab teha ainult inimene, mitte kunagi agent. Ühe projektiga piiramiseks vali loendist projekti nimi. Loendi avamine ei muuda juurdepääsu.",
         "Andmetabel, mida keegi ei saa näha, ei ilmu tema loendisse. Meeskonnad ei näe kunagi teiste meeskondade andmetabeleid."
       ]
     },

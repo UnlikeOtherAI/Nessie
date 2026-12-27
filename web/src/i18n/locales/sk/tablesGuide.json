@@ -142,7 +142,7 @@
       "items": [
         "Tabuľka patrí celému tímu, pokiaľ ju neobmedzíte na projekt. Potom ju vidí každý, kto vidí daný projekt: celý tím pri verejnom projekte, členovia projektu a vlastníci a správcovia organizácie pri chránenom.",
         "Každý, kto vidí tabuľku, môže meniť aj jej riadky a stĺpce. História a vrátenie zmien sú poistka.",
-        "Ak chcete zmeniť, kto môže vidieť tabuľku, otvorte jej ponuku <strong>Viac</strong>, zvoľte <strong>Nastavenia tabuľky</strong> a zmeňte <strong>Kto ju môže vidieť a meniť</strong>. Sprístupnenie tabuľky projektu celému tímu sa ponúkne len tomu, kto môže daný projekt meniť, a urobiť to môže len človek, nikdy agent.",
+        "Ak chcete zmeniť, kto môže vidieť tabuľku, otvorte jej ponuku <strong>Viac</strong>, zvoľte <strong>Nastavenia tabuľky</strong> a zmeňte <strong>Kto ju môže vidieť a meniť</strong>. Sprístupnenie tabuľky projektu celému tímu sa ponúkne len tomu, kto môže daný projekt meniť, a urobiť to môže len človek, nikdy agent. Ak chcete obmedziť prístup na jeden projekt, vyberte jeho názov zo zoznamu. Samotné otvorenie zoznamu prístup nezmení.",
         "Tabuľka, ktorú niekto nemôže vidieť, sa v jeho zozname neobjaví. Tímy nikdy nevidia tabuľky iných tímov."
       ]
     },

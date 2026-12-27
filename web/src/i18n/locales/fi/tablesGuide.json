@@ -142,7 +142,7 @@
       "items": [
         "Tietotaulu kuuluu koko tiimille, ellet rajoita sitä projektiin. Silloin sen näkee kuka tahansa, joka näkee kyseisen projektin: kaikki tiimissä julkiselle projektille, projektin jäsenet ja organisaation omistajat ja ylläpitäjät suojatulle projektille.",
         "Kuka tahansa, joka näkee tietotaulun, voi muuttaa sen rivejä ja sarakkeita. Historia ja kumoaminen ovat turvaverkko.",
-        "Muuttaaksesi, kuka tietotaulun näkee, avaa sen <strong>Lisää</strong>-valikko, valitse <strong>Tietotaulun asetukset</strong> ja muuta kohtaa <strong>Kuka voi nähdä ja muuttaa sitä</strong>. Projektin tietotaulun avaamista koko tiimille tarjotaan vain henkilölle, joka voi muuttaa kyseistä projektia, ja vain ihminen voi tehdä sen, ei koskaan agentti.",
+        "Muuttaaksesi, kuka tietotaulun näkee, avaa sen <strong>Lisää</strong>-valikko, valitse <strong>Tietotaulun asetukset</strong> ja muuta kohtaa <strong>Kuka voi nähdä ja muuttaa sitä</strong>. Projektin tietotaulun avaamista koko tiimille tarjotaan vain henkilölle, joka voi muuttaa kyseistä projektia, ja vain ihminen voi tehdä sen, ei koskaan agentti. Rajaa käyttöoikeus yhteen projektiin valitsemalla sen nimi luettelosta. Pelkkä luettelon avaaminen ei muuta käyttöoikeuksia.",
         "Tietotaulu, jota joku ei voi nähdä, ei näy hänen listassaan. Tiimit eivät koskaan näe toistensa tietotauluja."
       ]
     },

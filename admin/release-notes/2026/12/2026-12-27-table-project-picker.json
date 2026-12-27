@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Choose a project before changing table access",
+  "changes": [
+    "In Table settings on the web, choosing Only one project leaves access unchanged until you select a project by name.",
+    "New tables and imports also wait for your choice. If you start in a project, that project is already selected."
+  ]
+}

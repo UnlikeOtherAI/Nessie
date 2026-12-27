@@ -142,7 +142,7 @@
       "items": [
         "Eine Tabelle gehört dem ganzen Team, außer Sie beschränken sie auf ein Projekt. Dann kann sie sehen, wer das Projekt sehen kann: bei einem öffentlichen Projekt alle im Team, bei einem geschützten die Mitglieder des Projekts sowie die Eigentümer und Admins der Organisation.",
         "Wer eine Tabelle sehen kann, kann auch ihre Zeilen und Spalten ändern. Verlauf und Rückgängig sind das Sicherheitsnetz.",
-        "Um festzulegen, wer eine Tabelle sehen kann, öffnen Sie ihr Menü <strong>Mehr</strong>, wählen <strong>Tabelleneinstellungen</strong> und ändern <strong>Wer sie sehen und ändern kann</strong>. Eine Tabelle eines Projekts für das ganze Team zu öffnen, wird nur jemandem angeboten, der dieses Projekt ändern darf, und nur eine Person kann das tun, nie ein Agent.",
+        "Um festzulegen, wer eine Tabelle sehen kann, öffnen Sie ihr Menü <strong>Mehr</strong>, wählen <strong>Tabelleneinstellungen</strong> und ändern <strong>Wer sie sehen und ändern kann</strong>. Eine Tabelle eines Projekts für das ganze Team zu öffnen, wird nur jemandem angeboten, der dieses Projekt ändern darf, und nur eine Person kann das tun, nie ein Agent. Um den Zugriff auf ein Projekt zu beschränken, wählen Sie seinen Namen aus der Liste. Das Öffnen der Liste allein ändert den Zugriff nicht.",
         "Eine Tabelle, die jemand nicht sehen kann, erscheint nicht in dessen Liste. Teams sehen nie die Tabellen anderer Teams."
       ]
     },

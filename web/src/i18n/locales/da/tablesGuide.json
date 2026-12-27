@@ -142,7 +142,7 @@
       "items": [
         "En tabel tilhører hele teamet, medmindre du begrænser den til et projekt. Så kan den ses af dem, der kan se det projekt: alle i teamet for et offentligt projekt, projektets medlemmer og organisationens ejere og administratorer for et beskyttet.",
         "Alle, der kan se en tabel, kan ændre dens rækker og kolonner. Historik og fortryd er sikkerhedsnettet.",
-        "For at ændre, hvem der kan se en tabel, åbner du dens menu <strong>Mere</strong>, vælger <strong>Tabelindstillinger</strong> og ændrer <strong>Hvem kan se og ændre den</strong>. At åbne et projekts tabel for hele teamet tilbydes kun en, der kan ændre det projekt, og det er kun en person, der kan gøre det, aldrig en agent.",
+        "For at ændre, hvem der kan se en tabel, åbner du dens menu <strong>Mere</strong>, vælger <strong>Tabelindstillinger</strong> og ændrer <strong>Hvem kan se og ændre den</strong>. At åbne et projekts tabel for hele teamet tilbydes kun en, der kan ændre det projekt, og det er kun en person, der kan gøre det, aldrig en agent. Vælg projektets navn på listen for at begrænse adgangen til ét projekt. Adgangen ændres ikke, når du åbner listen.",
         "En tabel, som en person ikke kan se, vises ikke på hendes eller hans liste. Teams ser aldrig hinandens tabeller."
       ]
     },
