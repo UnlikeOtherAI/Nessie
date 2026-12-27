@@ -97,7 +97,6 @@ export type UnlinkedPreviewFilters = { endpointId: string; q: string; teamId: st
 export const useUnlinkedContactsPreview = ({ endpointId, q, teamId }: UnlinkedPreviewFilters, enabled: boolean) =>
   useApiQuery<CommsContactListResponse>({
     enabled,
-    keepPrevious: true,
     queryFn: async (api) =>
       CommsContactListResponseSchema.parse(
         await api.get(
@@ -157,7 +156,6 @@ export type SuggestionPage = {
 export const useContactSuggestions = ({ limit, page, status, teamId }: SuggestionPage, enabled = true) =>
   useApiQuery<CommsContactSuggestionListResponse>({
     enabled,
-    keepPrevious: true,
     queryFn: async (api) =>
       CommsContactSuggestionListResponseSchema.parse(
         await api.get(withQueryParams('/api/v1/comms/contact-suggestions', { status, page: page + 1, limit, teamId })),
