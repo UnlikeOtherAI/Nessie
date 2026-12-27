@@ -157,8 +157,11 @@ private fun AutoLines.head(model: AutoTriggerModel) {
     select("visibility", adminText("triggers.visibility.label"), visibility, listOf(
         "private" to adminText("triggers.visibility.private"), "team" to adminText("triggers.visibility.team"),
     )) { next -> model.change { it.copy(visibility = next) } }
-    notice("access", if (visibility == "private") adminText("triggers.visibility.privateHelp")
-        else adminText("triggers.visibility.teamHelp"))
+    notice("access", when {
+        visibility == "private" -> adminText("triggers.visibility.privateHelp")
+        form.type == "manual" -> adminText("triggers.visibility.teamManualHelp")
+        else -> adminText("triggers.visibility.teamHelp")
+    })
 }
 
 private fun AutoLines.whom(model: AutoTriggerModel) {

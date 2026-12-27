@@ -30,7 +30,7 @@
       "<strong>Alteração de ticket</strong> — quando alguém atribui um ticket ao agente ou o move para uma coluna de início de trabalho. Cada ticket tem o seu próprio fio de trabalho. O cartão <strong>Trabalho iniciado</strong> e as novidades vão para uma conversa do projeto: a do proprietário, num agente privado, ou a de quem iniciou o trabalho, num agente partilhado.",
       "<strong>Alteração de documento</strong> — depois de alguém guardar um documento do projeto que o agente acompanha. O agente revê a alteração num fio.",
       "<strong>Email recebido</strong> — quando chega correio a uma caixa de correio: <strong>Rever email</strong>, <strong>Preparar uma resposta</strong> ou <strong>Responder automaticamente</strong>.",
-      "<strong>Manual</strong> — apenas quando alguém carrega em <strong>Executar agora</strong>."
+      "<strong>Manual</strong> — apenas quando alguém carrega em <strong>Executar agora</strong>. Um acionador para toda a equipa usa as permissões do agente na equipa. Um acionador privado usa as suas permissões."
     ]
   },
   "ticketTriggerStatus": {

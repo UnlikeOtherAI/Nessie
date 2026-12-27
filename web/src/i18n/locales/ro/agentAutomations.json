@@ -30,7 +30,7 @@
       "<strong>Modificarea unui tichet</strong> — când o persoană atribuie un tichet agentului sau îl mută într-o coloană de început al lucrului. Fiecare tichet are propriul fir de lucru. Cardul <strong>Lucru început</strong> și noutățile lui ajung într-o conversație a proiectului: a proprietarului, la un agent privat, sau a persoanei care a pornit lucrul, la un agent partajat.",
       "<strong>Modificarea unui document</strong> — după ce o persoană salvează un document de proiect pe care agentul îl urmărește. Agentul analizează modificarea într-un fir de discuție.",
       "<strong>E-mail primit</strong> — atunci când sosește un e-mail într-o cutie poștală: <strong>Revizuiește e-mailul</strong>, <strong>Pregătește un răspuns</strong> sau <strong>Răspunde automat</strong>.",
-      "<strong>Manual</strong> — doar atunci când cineva apasă <strong>Rulează acum</strong>."
+      "<strong>Manual</strong> — doar atunci când cineva apasă <strong>Rulează acum</strong>. Un declanșator pentru întreaga echipă folosește permisiunile agentului în echipă. Un declanșator privat folosește permisiunile dvs."
     ]
   },
   "ticketTriggerStatus": {

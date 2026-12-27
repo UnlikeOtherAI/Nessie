@@ -30,7 +30,7 @@
       "<strong>Zmiana zgłoszenia</strong> — gdy osoba przypisze zgłoszenie agentowi albo przeniesie je do kolumny rozpoczęcia pracy. Każde zgłoszenie dostaje własny wątek pracy. Jego karta <strong>Rozpoczęta praca</strong> i wiadomości trafiają do rozmowy projektu: właściciela w przypadku prywatnego agenta albo osoby, która rozpoczęła pracę, w przypadku współdzielonego agenta.",
       "<strong>Zmiana dokumentu</strong> — po zapisaniu przez osobę dokumentu projektu, który agent obserwuje. Agent sprawdza zmianę w wątku.",
       "<strong>Otrzymanie e-maila</strong> — gdy wiadomość przychodzi do skrzynki: <strong>Sprawdź e-mail</strong>, <strong>Przygotuj odpowiedź</strong> lub <strong>Odpowiedz automatycznie</strong>.",
-      "<strong>Ręczny</strong> — tylko wtedy, gdy ktoś naciśnie <strong>Uruchom teraz</strong>."
+      "<strong>Ręczny</strong> — tylko wtedy, gdy ktoś naciśnie <strong>Uruchom teraz</strong>. Wyzwalacz dla całego zespołu używa uprawnień agenta w zespole. Prywatny wyzwalacz używa Twoich uprawnień."
     ]
   },
   "ticketTriggerStatus": {

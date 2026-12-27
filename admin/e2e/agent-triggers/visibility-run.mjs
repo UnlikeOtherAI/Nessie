@@ -32,17 +32,19 @@ const PRIVATE_HELP = 'Only you see this trigger. It runs as you, so the agent ca
   + 'accounts you can.'
 const TEAM_HELP = 'Organisation owners and admins with access to this agent can see this trigger. '
   + 'Automatic runs and Run now use the agent’s access in this team.'
+const MANUAL_HELP = 'Organisation owners and admins with access to this agent can see this trigger. '
+  + 'Run now uses the agent’s access in this team.'
 
 const choice = (dialog) => dialog.getByRole('radiogroup', { name: 'Who it is for' })
 // A type card is one radio laid over its label, so the radio is what takes the press.
 const pickType = (dialog, type) => dialog.getByRole('group', { name: 'Trigger type' })
   .locator(`input[type="radio"][value="${type}"]`).check()
 const option = (dialog, name) => choice(dialog).getByRole('radio', { name, exact: true })
-const assertPicked = async (dialog, name, label) => {
+const assertPicked = async (dialog, name, label, teamHelp = TEAM_HELP) => {
   const other = name === 'Private' ? 'Team-wide' : 'Private'
   assert.equal(await option(dialog, name).getAttribute('aria-checked'), 'true', `${label}: ${name} is picked`)
   assert.equal(await option(dialog, other).getAttribute('aria-checked'), 'false', `${label}: ${other} is not`)
-  await dialog.getByText(name === 'Private' ? PRIVATE_HELP : TEAM_HELP, { exact: true }).waitFor()
+  await dialog.getByText(name === 'Private' ? PRIVATE_HELP : teamHelp, { exact: true }).waitFor()
 }
 const createTrigger = async (dialog) => {
   await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
@@ -65,7 +67,7 @@ const create = async (browser, { name, options }) => {
   const width = options.viewport.width
   const { context, dialog, errors, page } = await openDialog(browser, options, 'create')
   await choice(dialog).waitFor()
-  await assertPicked(dialog, 'Team-wide', `${name} manual`)
+  await assertPicked(dialog, 'Team-wide', `${name} manual`, MANUAL_HELP)
   await page.screenshot({ path: resolve(SHOTS, `visibility-team-default-${width}.png`) })
 
   await pickType(dialog, 'scheduled')

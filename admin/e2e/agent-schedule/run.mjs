@@ -395,6 +395,24 @@ const intervalValidation = async (browser, viewport) => {
   } finally { await context.close() }
 }
 
+const manualAccess = async (browser, viewport) => {
+  for (const mode of ['on', 'paused', 'private']) {
+    const { context, errors, page } = await open(browser, viewport.options, `scenario=trigger-page&manual=${mode}`,
+      opened => opened.getByRole('heading', { name: 'Run the weekly retro' }))
+    try {
+      const expected = mode === 'private'
+        ? 'Private. Only you see it, and it runs with your access to files and connected accounts.'
+        : 'Team-wide. Run now uses the agent’s access in this team.'
+      await page.getByText(expected, { exact: true }).waitFor()
+      await page.getByText('Fires only when started manually', { exact: true }).waitFor()
+      assert.equal(await page.getByText(/Automatic runs/).count(), 0)
+      assert.deepEqual((await state(page)).posted, [])
+      await noSidewaysScroll(page, `manual ${mode} ${viewport.name}`)
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+}
+
 const actionRecovery = async (browser, viewport) => {
   for (const detail of [false, true]) {
     const target = 'Disk space watch'
@@ -467,6 +485,7 @@ try {
       await paged(browser, viewport, 'tab')
       await doorways(browser, viewport)
       await intervalValidation(browser, viewport)
+      await manualAccess(browser, viewport)
       await actionRecovery(browser, viewport)
     }
   }

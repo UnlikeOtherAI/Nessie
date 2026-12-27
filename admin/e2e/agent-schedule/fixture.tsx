@@ -35,6 +35,7 @@ import '../../src/styles.css'
  *   ?scenario=conversation  an agent conversation's Triggers tab (one thread)
  *   ?scenario=automations   Automations › Schedules and triggers (`&status=done` for its Done filter)
  *   ?scenario=trigger-page  a done one-off's own page (`&made=editor` for one the editor made)
+ *   &manual=on|paused|private  the access facts for a manual trigger
  *   &actions=retry          use a live schedule, hold Run now, and refuse the first Pause
  *
  * `&viewer=author` signs in a member instead of an owner. The transport
@@ -66,6 +67,7 @@ const personalAssistant = {
 } as unknown as AgentRecord
 const onPersonalAssistant = scenario === 'pa-member'
 const subject = onPersonalAssistant ? personalAssistant : agent
+const manual = scenario === 'trigger-page' ? params.get('manual') : null
 
 const id = (n: number) => `61000000-0000-4000-8000-0000000${String(10_000 + n)}`
 const trigger = (n: number, overrides: Partial<AgentTriggerRecord>): AgentTriggerRecord => ({
@@ -87,7 +89,8 @@ const LIVE: AgentTriggerRecord[] = [
   ...(onPersonalAssistant ? [] : [
     trigger(4, { name: 'Deploy finished', type: 'webhook', description: 'Posts the release notes when CI calls in.',
       lastFiredAt: '2026-11-08T17:12:40.000Z' }),
-    trigger(5, { name: 'Run the weekly retro', type: 'manual' }),
+    trigger(5, { name: 'Run the weekly retro', type: 'manual', visibility: manual === 'private' ? 'private' : 'team',
+      ...(manual === 'paused' ? { enabled: false, status: 'paused' as const } : {}) }),
   ]),
 ]
 // Each done one-off, as the door that made it left it: the agent's stays
@@ -120,7 +123,8 @@ const doneRows = scenario === 'member-dm' ? FEW.slice(0, 1)
 const everyRow = [...liveRows, ...doneRows.map((row) => row.trigger)]
 // The done one-off whose page `trigger-page` opens: the agent's own, or the editor's.
 const retryActions = params.get('actions') === 'retry'
-const OPENED = retryActions ? LIVE[1]! : FEW[params.get('made') === 'editor' ? 1 : 0]!.trigger
+const OPENED = manual ? LIVE.find(row => row.type === 'manual')!
+  : retryActions ? LIVE[1]! : FEW[params.get('made') === 'editor' ? 1 : 0]!.trigger
 
 const activity = liveRows.map((row, index) => ({
   lastFinishedAt: row.lastFiredAt ?? null,

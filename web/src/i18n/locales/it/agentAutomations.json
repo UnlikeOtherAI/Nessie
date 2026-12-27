@@ -30,7 +30,7 @@
       "<strong>Modifica ticket</strong> — quando una persona assegna un ticket all’agente o lo sposta in una colonna di inizio lavoro. Ogni ticket ha il proprio thread di lavoro. La sua scheda <strong>Lavoro avviato</strong> e le sue novità vanno in una conversazione del progetto: quella del proprietario, per un agente privato, o quella della persona che ha avviato il lavoro, per un agente condiviso.",
       "<strong>Modifica documento</strong> — dopo che una persona salva un documento di progetto che l’agente osserva. L’agente esamina la modifica in una discussione.",
       "<strong>E-mail ricevuta</strong> — quando arriva posta in una casella: <strong>Esaminare l’e-mail</strong>, <strong>Preparare una risposta</strong> o <strong>Rispondere automaticamente</strong>.",
-      "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>."
+      "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>. Un trigger per tutto il team usa i permessi dell’agente nel team. Un trigger privato usa i tuoi permessi."
     ]
   },
   "ticketTriggerStatus": {

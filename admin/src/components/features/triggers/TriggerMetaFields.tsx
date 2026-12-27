@@ -265,6 +265,7 @@ export const TriggerMetaFields = ({
 
     {triggerVisibilityIsChosen(form, selectedAgent, trigger) ? (
       <TriggerVisibilityField
+        manual={form.triggerType === 'manual'}
         onChange={(visibility) => {
           if (visibility !== displayedVisibility) setForm((current) => ({ ...current, visibility }))
         }}

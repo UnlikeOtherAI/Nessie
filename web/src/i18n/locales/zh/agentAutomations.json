@@ -30,7 +30,7 @@
       "<strong>工单变更</strong>——有人把工单分配给智能体，或将其移入开始工作的列时触发。每张工单都有自己的工作线程。它的<strong>开始工作</strong>卡片和消息会进入该项目的一个对话：私有智能体发到所有者的对话，共享智能体发到启动工作的人的对话。",
       "<strong>文档变更</strong>——有人保存智能体所监视的项目文档之后触发。智能体在线程中审阅该变更。",
       "<strong>收到邮件</strong>——邮箱收到邮件时触发：<strong>审阅邮件</strong>、<strong>准备回复</strong>或<strong>自动回复</strong>。",
-      "<strong>手动</strong>——仅当有人按下<strong>立即运行</strong>时触发。"
+      "<strong>手动</strong>——仅当有人按下<strong>立即运行</strong>时触发。团队范围的触发器使用智能体在该团队中的权限。私有触发器使用你的权限。"
     ]
   },
   "ticketTriggerStatus": {

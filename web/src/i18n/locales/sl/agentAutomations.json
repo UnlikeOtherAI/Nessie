@@ -30,7 +30,7 @@
       "<strong>Sprememba naloge</strong> — ko oseba nalogo dodeli agentu ali jo premakne v stolpec za začetek dela. Vsaka naloga dobi svojo nit dela. Njena kartica <strong>Delo se je začelo</strong> in novice gredo v pogovor projekta: lastniku pri zasebnem agentu ali osebi, ki je delo začela, pri deljenem agentu.",
       "<strong>Sprememba dokumenta</strong> – potem ko oseba shrani projektni dokument, ki ga agent spremlja. Spremembo pregleda v niti.",
       "<strong>Prejeta e-pošta</strong> – ko v poštni predal prispe sporočilo: <strong>Pregledaj e-pošto</strong>, <strong>Pripravi odgovor</strong> ali <strong>Samodejno odgovori</strong>.",
-      "<strong>Ročno</strong> – samo takrat, ko nekdo pritisne <strong>Zaženi zdaj</strong>."
+      "<strong>Ročno</strong> – samo takrat, ko nekdo pritisne <strong>Zaženi zdaj</strong>. Sprožilec za celotno ekipo uporablja pravice agenta v ekipi. Zasebni sprožilec uporablja vaše pravice."
     ]
   },
   "ticketTriggerStatus": {

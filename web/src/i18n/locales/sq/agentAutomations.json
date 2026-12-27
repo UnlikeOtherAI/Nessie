@@ -30,7 +30,7 @@
       "<strong>Ndryshim biletë</strong> — kur një person i cakton një biletë agjentit ose e zhvendos në një kolonë fillimi pune. Çdo biletë merr fijen e vet të punës. Karta <strong>Puna filloi</strong> dhe lajmet e saj shkojnë në një bisedë për projektin: te pronari, për një agjent privat, ose te personi që nisi punën, për një agjent të përbashkët.",
       "<strong>Ndryshim dokumenti</strong> — pasi një person ruan një dokument projekti që agjenti e ndjek. Ai e shqyrton ndryshimin në një fije.",
       "<strong>Email i marrë</strong> — kur mbërrin mail në një kutì postare: <strong>Shqyrto emailin</strong>, <strong>Përgatit një përgjigje</strong> ose <strong>Përgjigju automatikisht</strong>.",
-      "<strong>Manual</strong> — vetëm kur dikush shtyp <strong>Ekzekuto tani</strong>."
+      "<strong>Manual</strong> — vetëm kur dikush shtyp <strong>Ekzekuto tani</strong>. Një aktivizues për të gjithë ekipin përdor lejet e agjentit në ekip. Një aktivizues privat përdor lejet tuaja."
     ]
   },
   "ticketTriggerStatus": {

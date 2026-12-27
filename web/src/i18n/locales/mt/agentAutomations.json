@@ -30,7 +30,7 @@
       "<strong>Bidla fil-biljett</strong> — meta persuna tassenja biljett lill-aġent jew tqiegħdu f’kolonna ta’ bidu tax-xogħol. Kull biljett jikseb it-thread tax-xogħol tiegħu. Il-kartuna <strong>Ix-xogħol beda</strong> u l-aħbarijiet tiegħu jmorru f’konverżazzjoni għal kull proġett: dik tas-sid f’aġent privat, jew dik tal-persuna li bdiet ix-xogħol f’aġent kondiviż.",
       "<strong>Bidla fid-dokument</strong> — wara li persuna tissejvja dokument tal-proġett li l-aġent jara. Hu jirrevedi l-bidla f’thread.",
       "<strong>Email riċevut</strong> — meta jasal mail f’kaxxa tal-posta: <strong>Irrevedi l-email</strong>, <strong>Ipprepara tweġiba</strong> jew <strong>Wieġeb awtomatikament</strong>.",
-      "<strong>Manwali</strong> — biss meta xi ħadd jagħfas <strong>Mexxi issa</strong>."
+      "<strong>Manwali</strong> — biss meta xi ħadd jagħfas <strong>Mexxi issa</strong>. Attivatur għat-tim kollu juża l-permessi tal-aġent fit-tim. Attivatur privat juża l-permessi tiegħek."
     ]
   },
   "ticketTriggerStatus": {

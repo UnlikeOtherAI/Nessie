@@ -30,7 +30,7 @@
       "<strong>Ticket change</strong> — when a person assigns a ticket to the agent or moves it into a start-work column. Each ticket gets its own work thread. Its <strong>Started work</strong> card and its news go into a conversation for the project: the owner’s, for a private agent, or the person’s who started the work, for a shared agent.",
       "<strong>Document change</strong> — after a person saves a project document the agent watches. It reviews the change in a thread.",
       "<strong>Email received</strong> — when mail arrives in a mailbox: <strong>Review email</strong>, <strong>Prepare a reply</strong> or <strong>Reply automatically</strong>.",
-      "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>."
+      "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>. A team-wide trigger uses the agent’s access in the team. A private trigger uses your access."
     ]
   },
   "ticketTriggerStatus": {
