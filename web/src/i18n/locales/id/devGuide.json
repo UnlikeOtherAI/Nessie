@@ -10,7 +10,8 @@
       "Buka <strong>Dev</strong> di bilah samping utama, di bawah <strong>Proyek</strong>. Halaman yang terbuka adalah <strong>Pekerjaan</strong>.",
       "Menu Dev memiliki enam halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, <strong>Builderella</strong>, <strong>CI gagal</strong>, <strong>DeepTest</strong> dan <strong>Preferensi model</strong>, lalu <strong>Perlu Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris untuk setiap tiket. Sesi T3 Code Anda ada di bawah <strong>T3 Sessions</strong> setelahnya; tekan untuk membuka atau menutup daftar.",
       "Di ponsel, Dev terbuka pada menunya. Pilih <strong>Pekerjaan</strong> atau sebuah tiket dari sana.",
-      "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas. <strong>Monitor</strong> menampilkan grafik pemakaian prosesor dan grafis selama 60 detik terakhir; di aplikasi ponsel dan tablet, sentuh grafik untuk membaca satu saat tertentu."
+      "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas. <strong>Monitor</strong> menampilkan grafik pemakaian prosesor dan grafis selama 60 detik terakhir; di aplikasi ponsel dan tablet, sentuh grafik untuk membaca satu saat tertentu.",
+      "Jika tautan ke komputer tidak berfungsi, kembali ke daftar mesin dan pilih komputer tersebut di sana."
     ]
   },
   "before": {

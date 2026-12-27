@@ -10,7 +10,8 @@
       "Nyissa meg a <strong>Dev</strong> részt a fő oldalsávban, a <strong>Projektek</strong> alatt. A <strong>Munka</strong> oldalon nyílik meg.",
       "A Dev menüje hat oldalt tartalmaz: <strong>Munka</strong>, <strong>Gépek</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> és <strong>Model preferences</strong>. Utána következnek a <strong>Needs you</strong> és a <strong>Tickets in progress</strong> pontok, feladatonként egy sorral. A T3 Code munkamenetei ezek után, a <strong>T3 Sessions</strong> alatt találhatók. A lista megnyitásához vagy bezárásához nyomja meg ezt.",
       "Telefonon a Dev a menüjével nyílik meg. Ott válassza a <strong>Munka</strong> oldalt vagy egy jegyet.",
-      "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>. A <strong>Megfigyelés</strong> diagramon mutatja a processzor és a grafikus kártya terhelését az elmúlt 60 másodpercben; a telefonos és táblagépes alkalmazásokban érintse meg a diagramot egy adott pillanat leolvasásához."
+      "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>. A <strong>Megfigyelés</strong> diagramon mutatja a processzor és a grafikus kártya terhelését az elmúlt 60 másodpercben; a telefonos és táblagépes alkalmazásokban érintse meg a diagramot egy adott pillanat leolvasásához.",
+      "Ha egy számítógép hivatkozása nem működik, térjen vissza a gépek listájához, és válassza ki ott a számítógépet."
     ]
   },
   "before": {

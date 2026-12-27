@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep Dev open when a computer link is invalid",
+  "changes": [
+    "On the web, a broken link to Computer sessions now shows that the computer is unavailable. You can go back and choose it from Machines."
+  ]
+}

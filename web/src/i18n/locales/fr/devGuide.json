@@ -10,7 +10,8 @@
       "Ouvrez <strong>Dev</strong> dans la barre latérale principale, sous <strong>Projets</strong>. Il s’ouvre sur <strong>Travail</strong>.",
       "Le menu de Dev compte six pages, <strong>Travail</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Échecs CI</strong>, <strong>DeepTest</strong> et <strong>Préférences de modèles</strong>, puis <strong>Vous attend</strong> et <strong>Tickets en cours</strong>, avec une ligne par ticket. Vos sessions T3 Code se trouvent sous <strong>Sessions T3</strong>, après elles ; appuyez dessus pour ouvrir ou fermer la liste.",
       "Sur un téléphone, Dev s’ouvre sur son menu. Choisissez-y <strong>Travail</strong> ou un ticket.",
-      "La page d’une machine s’ouvre depuis sa ligne dans <strong>Machines</strong>. Elle comporte les onglets <strong>Surveillance</strong>, <strong>Sessions des ordinateurs</strong> et <strong>Disponibilité</strong>, avec <strong>Mettre tout le travail en pause</strong> en haut. <strong>Surveillance</strong> affiche sous forme de graphique l’utilisation du processeur et de la carte graphique au cours des 60 dernières secondes ; dans les applications pour téléphone et tablette, touchez le graphique pour lire un instant précis."
+      "La page d’une machine s’ouvre depuis sa ligne dans <strong>Machines</strong>. Elle comporte les onglets <strong>Surveillance</strong>, <strong>Sessions des ordinateurs</strong> et <strong>Disponibilité</strong>, avec <strong>Mettre tout le travail en pause</strong> en haut. <strong>Surveillance</strong> affiche sous forme de graphique l’utilisation du processeur et de la carte graphique au cours des 60 dernières secondes ; dans les applications pour téléphone et tablette, touchez le graphique pour lire un instant précis.",
+      "Si un lien vers un ordinateur ne fonctionne pas, revenez à la liste des machines et sélectionnez-y l’ordinateur."
     ]
   },
   "before": {

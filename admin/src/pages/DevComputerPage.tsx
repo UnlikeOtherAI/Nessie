@@ -1,3 +1,4 @@
+import { DevMachineSchema } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
@@ -23,7 +24,21 @@ const COMPUTER_VIEWS = ['monitor', 'sessions', 'availability'] as const
 
 /** The selected computer's monitor stays in Computers, independent of Admin. */
 export const DevComputerPage = () => {
-  const { executorId = '' } = useParams<{ executorId: string }>()
+  const { executorId } = useParams<{ executorId: string }>()
+  const { t } = useTranslation('dev')
+  // A pasted Sessions address can reach the catalogue before inventory loads.
+  // Validate its computer id before mounting the per-computer transports.
+  const id = DevMachineSchema.shape.id.safeParse(executorId)
+  if (id.success) return <DevComputer executorId={id.data} />
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <ScreenHeader leading={<OsGlyph os={null} />} title={t('sections.computers')} />
+      <PageBody><p>{t('monitor.notFound')}</p></PageBody>
+    </div>
+  )
+}
+
+const DevComputer = ({ executorId }: { executorId: string }) => {
   const { t } = useTranslation('dev')
   const { t: executorT } = useTranslation('executors')
   const [view, setView] = useTabParam('view', COMPUTER_VIEWS, 'monitor')

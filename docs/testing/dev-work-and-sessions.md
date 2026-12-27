@@ -18,7 +18,10 @@ the T3 transport is simulated in the database tests.
   first-time doorway, the phone menu, a ticket working and needing you, a T3
   log, Machines with and without T3 Code, Availability and a paused machine at
   1280 and 390 px into `~/.nessie/testing/dev-work`, over mock data, and presses
-  a machine's switch, Pause all work, Resume and a ticket's machine.
+  a machine's switch, Pause all work, Resume and a ticket's machine. It opens
+  a malformed computer address directly on Sessions and checks the unavailable
+  state before any session catalogue mounts. It also holds and refuses settings
+  writes while the session limit or hours are incomplete.
 - `pnpm --filter @nessie/admin test:e2e:dev` keeps the native session checks:
   request cards, refusals (`refuse=<code>`), live changes (`live=1`), the bell
   (`bell=1`), the push switch (`page=notifications`) and New session

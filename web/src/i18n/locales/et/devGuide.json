@@ -10,7 +10,8 @@
       "Ava põhikülgribal <strong>Dev</strong>, jaotise <strong>Projects</strong> (Projektid) all. See avaneb lehel <strong>Work</strong> (Töö).",
       "Dev-i menüüs on kuus lehte: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ja <strong>Model preferences</strong>. Järel on <strong>Needs you</strong> ja <strong>Tickets in progress</strong>, kumbki ühe reaga iga ticketi kohta. Sinu T3 Code seansid on nende all jaotises <strong>T3 Sessions</strong>. Loendi avamiseks või sulgemiseks vajuta seda.",
       "Telefonis avaneb Dev menüüga. Vali sealt <strong>Work</strong> või pilet.",
-      "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö). <strong>Monitor</strong> näitab graafikul protsessori ja graafikakaardi kasutust viimase 60 sekundi jooksul; telefoni- ja tahvlirakendustes puuduta graafikut, et näha kindla hetke väärtust."
+      "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö). <strong>Monitor</strong> näitab graafikul protsessori ja graafikakaardi kasutust viimase 60 sekundi jooksul; telefoni- ja tahvlirakendustes puuduta graafikut, et näha kindla hetke väärtust.",
+      "Kui arvuti link ei tööta, mine tagasi masinate loendisse ja vali arvuti sealt."
     ]
   },
   "before": {

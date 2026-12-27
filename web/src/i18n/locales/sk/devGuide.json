@@ -10,7 +10,8 @@
       "Otvorte <strong>Dev</strong> v hlavnom bočnom paneli pod položkou <strong>Projekty</strong>. Otvorí sa na stránke <strong>Práca</strong>.",
       "Ponuka Dev má šesť stránok: <strong>Práca</strong>, <strong>Stroje</strong>, <strong>Builderella</strong>, <strong>Zlyhávajúce CI</strong>, <strong>DeepTest</strong> a <strong>Predvoľby modelov</strong>. Potom nasleduje <strong>Potrebuje vás</strong> a <strong>Úlohy v riešení</strong> s jedným riadkom na úlohu. Vaše sedenia T3 Code sú za nimi pod <strong>T3 Sessions</strong>. Stlačením zoznam otvoríte alebo zatvoríte.",
       "Na telefóne sa Dev otvorí na svojej ponuke. Vyberte v nej <strong>Prácu</strong> alebo tiket.",
-      "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>. <strong>Monitor</strong> ukazuje v grafe vyťaženie procesora a grafiky za posledných 60 sekúnd; v aplikáciách pre telefón a tablet sa grafu dotknite a odčítate hodnotu v danom okamihu."
+      "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>. <strong>Monitor</strong> ukazuje v grafe vyťaženie procesora a grafiky za posledných 60 sekúnd; v aplikáciách pre telefón a tablet sa grafu dotknite a odčítate hodnotu v danom okamihu.",
+      "Ak odkaz na počítač nefunguje, vráťte sa do zoznamu strojov a vyberte ho tam."
     ]
   },
   "before": {

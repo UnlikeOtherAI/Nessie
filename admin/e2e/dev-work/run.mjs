@@ -47,6 +47,11 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    // A pasted computer label must never reach the UUID-only Sessions transport.
+    await page.goto(address({ path: '/dev/computers/studio-mac?view=sessions' }, width), { timeout: 120_000 })
+    await page.locator('main').getByText('This computer is not available.', { exact: true }).waitFor()
+    assert.equal(await page.locator('[data-session-catalog="studio-mac"]').count(), 0)
+
     const availability = SCREENS.find(screen => screen.name === 'machine-availability')
     await checkAvailability(page, address(availability, width))
     for (const screen of SCREENS) {

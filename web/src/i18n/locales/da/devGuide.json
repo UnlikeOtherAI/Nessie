@@ -10,7 +10,8 @@
       "Åbn <strong>Dev</strong> i hovedsidepanelet under <strong>Projekter</strong>. Den åbner på <strong>Arbejde</strong>.",
       "Dev-menuen har seks sider, <strong>Arbejde</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Fejlende CI</strong>, <strong>DeepTest</strong> og <strong>Modelpræferencer</strong>, derefter <strong>Kræver dig</strong> og <strong>Tickets i gang</strong> med én række pr. ticket. Dine T3 Code-sessioner står under <strong>T3 Sessions</strong> efter dem; tryk på den for at åbne eller lukke listen.",
       "På en telefon åbner Dev på sin menu. Vælg <strong>Arbejde</strong> eller et ticket derfra.",
-      "En maskines egen side åbnes fra dens række under <strong>Maskiner</strong>. Den har fanerne <strong>Overvågning</strong>, <strong>Computersessioner</strong> og <strong>Tilgængelighed</strong> og <strong>Sæt alt arbejde på pause</strong> øverst. <strong>Overvågning</strong> viser en graf over brugen af processor og grafikkort de seneste 60 sekunder; i telefon- og tabletapps kan du røre ved grafen for at aflæse et bestemt tidspunkt."
+      "En maskines egen side åbnes fra dens række under <strong>Maskiner</strong>. Den har fanerne <strong>Overvågning</strong>, <strong>Computersessioner</strong> og <strong>Tilgængelighed</strong> og <strong>Sæt alt arbejde på pause</strong> øverst. <strong>Overvågning</strong> viser en graf over brugen af processor og grafikkort de seneste 60 sekunder; i telefon- og tabletapps kan du røre ved grafen for at aflæse et bestemt tidspunkt.",
+      "Hvis et link til en computer ikke virker, skal du gå tilbage til listen over maskiner og vælge den der."
     ]
   },
   "before": {

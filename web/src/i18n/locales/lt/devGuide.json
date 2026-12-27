@@ -10,7 +10,8 @@
       "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
       "Dev meniu yra šeši puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong>, <strong>Builderella</strong>, <strong>Nesėkmingas CI</strong>, <strong>DeepTest</strong> ir <strong>Modelių nuostatos</strong>, tada <strong>Reikia jūsų</strong> ir <strong>Užduotys vykdomos</strong>, kiekviena užduotis – atskiroje eilutėje. Jūsų T3 Code seansai yra po jų, skiltyje <strong>T3 Sessions</strong>; paspauskite ją, kad atidarytumėte ar uždarytumėte sąrašą.",
       "Telefone Dev atsiveria su meniu. Jame pasirinkite <strong>Darbas</strong> arba užduotį.",
-      "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>. <strong>Stebėjimas</strong> grafike rodo procesoriaus ir vaizdo plokštės apkrovą per pastarąsias 60 sekundžių; telefono ir planšetės programėlėse palieskite grafiką, kad pamatytumėte konkretaus momento reikšmę."
+      "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>. <strong>Stebėjimas</strong> grafike rodo procesoriaus ir vaizdo plokštės apkrovą per pastarąsias 60 sekundžių; telefono ir planšetės programėlėse palieskite grafiką, kad pamatytumėte konkretaus momento reikšmę.",
+      "Jei nuoroda į kompiuterį neveikia, grįžkite į įrenginių sąrašą ir pasirinkite kompiuterį ten."
     ]
   },
   "before": {

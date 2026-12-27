@@ -10,7 +10,8 @@
       "Öffnen Sie <strong>Dev</strong> in der Hauptseitenleiste unter <strong>Projekte</strong>. Es öffnet sich auf <strong>Arbeit</strong>.",
       "Das Dev-Menü hat sechs Seiten: <strong>Arbeit</strong>, <strong>Rechner</strong>, <strong>Builderella</strong>, <strong>Fehlgeschlagene CI-Prüfungen</strong>, <strong>DeepTest</strong> und <strong>Modellpräferenzen</strong>. Danach folgen <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit je einer Zeile pro Ticket. Ihre T3-Code-Sitzungen stehen danach unter <strong>T3-Sitzungen</strong>. Drücken Sie darauf, um die Liste zu öffnen oder zu schließen.",
       "Auf dem Smartphone öffnet sich Dev mit seinem Menü. Wählen Sie dort <strong>Arbeit</strong> oder ein Ticket.",
-      "Die Seite eines Rechners öffnen Sie über seine Zeile unter <strong>Rechner</strong>. Sie hat die Tabs <strong>Überwachung</strong>, <strong>Computersitzungen</strong> und <strong>Verfügbarkeit</strong> und oben <strong>Alle Arbeit pausieren</strong>. <strong>Überwachung</strong> zeigt die Auslastung von Prozessor und Grafik in den letzten 60 Sekunden als Diagramm; in den Telefon- und Tablet-Apps tippen Sie auf das Diagramm, um einen Zeitpunkt abzulesen."
+      "Die Seite eines Rechners öffnen Sie über seine Zeile unter <strong>Rechner</strong>. Sie hat die Tabs <strong>Überwachung</strong>, <strong>Computersitzungen</strong> und <strong>Verfügbarkeit</strong> und oben <strong>Alle Arbeit pausieren</strong>. <strong>Überwachung</strong> zeigt die Auslastung von Prozessor und Grafik in den letzten 60 Sekunden als Diagramm; in den Telefon- und Tablet-Apps tippen Sie auf das Diagramm, um einen Zeitpunkt abzulesen.",
+      "Wenn ein Link zu einem Computer nicht funktioniert, gehe zurück zur Maschinenliste und wähle ihn dort aus."
     ]
   },
   "before": {

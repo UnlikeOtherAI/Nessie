@@ -10,7 +10,8 @@
       "メインサイドバーの<strong>プロジェクト</strong>の下にある<strong>Dev</strong>を開きます。最初に<strong>作業</strong>が表示されます。",
       "Devのメニューには、<strong>作業</strong>、<strong>マシン</strong>、<strong>Builderella</strong>、<strong>失敗したCI</strong>、<strong>DeepTest</strong>、<strong>モデル設定</strong>の6ページがあります。その下には、<strong>対応が必要</strong>と<strong>進行中のチケット</strong>があり、チケットごとに1行ずつ表示されます。その後ろに、T3 Codeのセッションが<strong>T3 Sessions</strong>の下にあります。押すと一覧を開いたり閉じたりできます。",
       "スマートフォンでは、Devはメニューから始まります。そこで<strong>作業</strong>かチケットを選びます。",
-      "各マシンのページは、<strong>マシン</strong>の該当する行から開きます。<strong>モニター</strong>、<strong>コンピューターセッション</strong>、<strong>稼働設定</strong>のタブがあり、上部に<strong>すべての作業を一時停止</strong>があります。<strong>モニター</strong>では、直近60秒間のプロセッサーとグラフィックスの使用率がグラフで表示されます。スマートフォンとタブレットのアプリでは、グラフに触れるとその時点の値を確認できます。"
+      "各マシンのページは、<strong>マシン</strong>の該当する行から開きます。<strong>モニター</strong>、<strong>コンピューターセッション</strong>、<strong>稼働設定</strong>のタブがあり、上部に<strong>すべての作業を一時停止</strong>があります。<strong>モニター</strong>では、直近60秒間のプロセッサーとグラフィックスの使用率がグラフで表示されます。スマートフォンとタブレットのアプリでは、グラフに触れるとその時点の値を確認できます。",
+      "コンピューターへのリンクが開かない場合は、マシンの一覧に戻り、そこからコンピューターを選択してください。"
     ]
   },
   "before": {
