@@ -9,6 +9,7 @@
   "where": {
     "title": "Mistä kukin osa löytyy",
     "items": [
+      "Tarkista tiimi ja tehtävät komentorivillä ennen kuin vahvistat aloituksen. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agentti → Taidot</strong>: ota 14 sisäänrakennettua kehitystaitoa käyttöön tai poista ne käytöstä mille tahansa agentille.",
       "<strong>Dokumentit</strong> ja <strong>Projekti → Dokumentit</strong>: julkaise koko tiimin ja projektikohtaiset <code>development.md</code>-kehityskirjat.",
       "<strong>Dev → Malliasetukset</strong>: valitse tiimillesi oletusmallit ja vaikeustasot koodaukseen ja katselmuksiin.",

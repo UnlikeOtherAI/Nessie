@@ -9,6 +9,7 @@
   "where": {
     "title": "Wo Sie die einzelnen Bereiche finden",
     "items": [
+      "Prüfe in der Kommandozeile das Team und die Tickets, bevor du den Start bestätigst. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Skills</strong>: schalten Sie die 14 integrierten Engineering-Skills für jeden Agenten ein oder aus.",
       "<strong>Dokumente</strong> und <strong>Projekt → Dokumente</strong>: veröffentlichen Sie Ihre teamweiten und projektspezifischen <code>development.md</code>-Playbooks.",
       "<strong>Dev → Modellpräferenzen</strong>: wählen Sie Standardmodelle und Aufwandsstufen für Coding und Review im Team.",

@@ -9,6 +9,7 @@
   "where": {
     "title": "Her parça nerede bulunur",
     "items": [
+      "Başlatmayı onaylamadan önce komut satırında ekibi ve iş kayıtlarını kontrol edin. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Ajan → Beceriler</strong>: herhangi bir ajan için yerleşik 14 mühendislik becerisini açın veya kapatın.",
       "<strong>Belgeler</strong> ve <strong>Proje → Belgeler</strong>: ekip genelinde ve projeye özel <code>development.md</code> mühendislik rehberlerinizi yayınlayın.",
       "<strong>Geliştirme → Model tercihleri</strong>: ekibiniz için varsayılan kodlama ve inceleme modellerini ve çaba düzeylerini seçin.",

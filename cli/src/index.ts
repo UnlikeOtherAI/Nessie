@@ -12,6 +12,7 @@ if (reporter.enabled) installProcessFatalHandlers({ component: 'cli', surface: '
 
 const printHelp = (commandHelp: string[]): void => {
   console.log([
+    'nessie cto --help    Inspect ticket work, message an agent and confirm pickup',
     'nessie local up [--docker|--no-docker] [--no-open]',
     'nessie local down',
     'nessie local status',
@@ -25,6 +26,12 @@ const printHelp = (commandHelp: string[]): void => {
 
 const main = async (): Promise<void> => {
   const [scope, ...rest] = process.argv.slice(2)
+
+  if (scope === 'cto') {
+    const { runCto } = await import('./cto/command.js')
+    await runCto(rest)
+    return
+  }
 
   if (scope === 'local') {
     const { runLocalCommand } = await import('./local.js')

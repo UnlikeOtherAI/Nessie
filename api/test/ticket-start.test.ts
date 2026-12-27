@@ -88,6 +88,12 @@ dbTest('Configure without starting, then admit one ticket — one receipt across
       triggerId: s.trigger.id, threadId: s.workingRecord.threadId, startedByUserId: s.editor.id,
       startedByEventId: event.id, status: 'active', startedAt: new Date(),
     } })
+    const pickup = async () => (await app.inject({ method: 'GET',
+      url: `/api/v1/tasks/${task.id}/work` })).json().data.records[0]
+    assert.equal((await pickup()).startedByEventId, eventId)
+    as(s.member.id, ['member'])
+    assert.equal((await pickup()).startedByEventId, undefined)
+    as(s.editor.id, ['owner'])
     const generation = async () => (await prisma.task.findUniqueOrThrow({ where: { id: task.id } })).startGeneration
     assert.equal(await generation(), task.startGeneration + 1)
     const stopped = await updateGoal(prisma, context, { kind: 'ticket_work', id: work.id },

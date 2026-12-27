@@ -36,6 +36,8 @@ export const TicketWorkChipRecordSchema = z.object({
   status: TicketWorkStatusSchema,
   stateReason: TicketWorkStateReasonSchema.nullable(),
   startedAt: TimestampSchema,
+  /** The starter can correlate an accepted request with this exact pickup. */
+  startedByEventId: uuid.optional(),
   /** The person whose move started it, by name. */
   startedByName: z.string().nullable(),
   endedAt: TimestampSchema.nullable(),
