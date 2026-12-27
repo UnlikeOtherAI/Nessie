@@ -184,7 +184,8 @@
     "notes": [
       "Ejere og administratorer vælger teamets stil og kan sætte én stil for alle teams i organisationen. Alle andre ser den stil, der bruges, og hvem de skal spørge.",
       "Agenter fra Agent Store og Salgsdirektøren kommer med et portræt, der allerede er tegnet i hver stil undtagen Helt tilpasset, så deres portræt koster intet. Hver anden tegning belastes dit team.",
-      "En omtegning beholder billeder, folk har uploadet, og portrætter, der allerede er i stilen."
+      "En omtegning beholder billeder, folk har uploadet, og portrætter, der allerede er i stilen.",
+      "Hvis stilen ikke indlæses, så prøv igen. Tjek, hvor mange portrætter dit team skal betale for, inden du får dem tegnet om."
     ]
   },
   "instructions": {

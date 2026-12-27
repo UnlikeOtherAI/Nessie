@@ -184,7 +184,8 @@
     "notes": [
       "Sahipler ve yöneticiler ekibin stilini seçer ve kuruluştaki her ekip için tek bir stil belirleyebilir. Diğerleri kullanılan stili ve kime soracaklarını görür.",
       "Agent Store’dan gelen ajanlar ve Satış Direktörü, Completely Custom hariç her stilde hazır bir portreyle gelir; bu yüzden portreleri ücretsizdir. Diğer tüm çizimler ekibinize ücretlendirilir.",
-      "Yeniden çizim, kişilerin yüklediği resimleri ve zaten o stilde olan portreleri korur."
+      "Yeniden çizim, kişilerin yüklediği resimleri ve zaten o stilde olan portreleri korur.",
+      "Stil yüklenmezse tekrar deneyin. Yeniden çizimden önce ekibinizin kaç portre için ödeme yapacağını kontrol edin."
     ]
   },
   "instructions": {

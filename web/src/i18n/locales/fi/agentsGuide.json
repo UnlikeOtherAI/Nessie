@@ -184,7 +184,8 @@
     "notes": [
       "Omistajat ja ylläpitäjät valitsevat tiimin tyylin ja voivat asettaa yhden tyylin kaikille organisaation tiimeille. Muut näkevät käytössä olevan tyylin ja tietävät, keneltä kysyä.",
       "Agent Storen agenteilla ja Myyntijohtajalla on valmis muotokuva jokaisessa tyylissä paitsi Täysin mukautettu, joten niiden muotokuva ei maksa mitään. Jokainen muu piirros laskutetaan tiimillesi.",
-      "Uudelleen piirtäminen säilyttää käyttäjien lataamat kuvat ja muotokuvat, jotka ovat jo tässä tyylissä."
+      "Uudelleen piirtäminen säilyttää käyttäjien lataamat kuvat ja muotokuvat, jotka ovat jo tässä tyylissä.",
+      "Jos tyyli ei lataudu, yritä uudelleen. Tarkista ennen uudelleenpiirtämistä, kuinka monesta muotokuvasta tiimisi maksaa."
     ]
   },
   "instructions": {

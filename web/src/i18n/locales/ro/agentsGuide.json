@@ -184,7 +184,8 @@
     "notes": [
       "Proprietarii și administratorii aleg stilul echipei și pot seta un stil pentru toate echipele din organizație. Ceilalți văd stilul folosit și cui să i-l ceară.",
       "Agenții din Agent Store și Directorul de vânzări vin cu un portret deja desenat în fiecare stil, cu excepția Complet personalizat, deci portretul lor nu costă nimic. Orice alt desen se facturează echipei dvs.",
-      "Redesenarea păstrează imaginile încărcate de oameni și portretele care sunt deja în stil."
+      "Redesenarea păstrează imaginile încărcate de oameni și portretele care sunt deja în stil.",
+      "Dacă stilul nu se încarcă, încearcă din nou. Înainte de a cere redesenarea portretelor, verifică pentru câte va plăti echipa ta."
     ]
   },
   "instructions": {

@@ -184,7 +184,8 @@
     "notes": [
       "Vlasnici i administratori biraju stil tima i mogu postaviti jedan stil za sve timove u organizaciji. Ostali vide stil koji se koristi i znaju koga da pitaju.",
       "Agenti iz Prodavnice agenata i Direktor prodaje dolaze sa portretom koji je već nacrtan u svakom stilu osim u stilu Potpuno prilagođeno, pa njihov portret ne košta ništa. Svaki drugi crtež se naplaćuje vašem timu.",
-      "Ponovno crtanje zadržava slike koje su korisnici otpremili i portrete koji su već u tom stilu."
+      "Ponovno crtanje zadržava slike koje su korisnici otpremili i portrete koji su već u tom stilu.",
+      "Ако се стил не учита, покушајте поново. Пре поновног цртања проверите колико ће портрета ваш тим платити."
     ]
   },
   "instructions": {

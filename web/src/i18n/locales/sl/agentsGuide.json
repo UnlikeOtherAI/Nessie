@@ -184,7 +184,8 @@
     "notes": [
       "Lastniki in skrbniki izberejo slog ekipe in lahko nastavijo en slog za vse ekipe v organizaciji. Vsi drugi vidijo uporabljeni slog in vedo, koga vprašati.",
       "Agenti iz Agent Store in Direktor prodaje pridejo s portretom, ki je že narisan v vsakem slogu razen v slogu Popolnoma po meri, zato njihov portret ne stane nič. Vsako drugo risbo zaračuna vaša ekipa.",
-      "Preris ohrani slike, ki so jih naložili ljudje, in portrete, ki so že v tem slogu."
+      "Preris ohrani slike, ki so jih naložili ljudje, in portrete, ki so že v tem slogu.",
+      "Če se slog ne naloži, poskusite znova. Pred ponovnim risanjem preverite, koliko portretov bo plačala vaša ekipa."
     ]
   },
   "instructions": {

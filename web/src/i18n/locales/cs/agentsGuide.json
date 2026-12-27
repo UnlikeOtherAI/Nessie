@@ -184,7 +184,8 @@
     "notes": [
       "Vlastníci a správci volí styl týmu a mohou nastavit jeden styl pro každý tým v organizaci. Všichni ostatní vidí používaný styl a to, koho se zeptat.",
       "Agenti z Agent Store a Obchodní ředitel přicházejí s portrétem již nakresleným v každém stylu kromě Úplně vlastní, takže jejich portrét nic nestojí. Každá jiná kresba se účtuje vašemu týmu.",
-      "Překreslení zachová obrázky, které lidé nahráli, a portréty, které už ve stylu jsou."
+      "Překreslení zachová obrázky, které lidé nahráli, a portréty, které už ve stylu jsou.",
+      "Pokud se styl nenačte, zkuste to znovu. Před překreslením si ověřte, za kolik portrétů váš tým zaplatí."
     ]
   },
   "instructions": {

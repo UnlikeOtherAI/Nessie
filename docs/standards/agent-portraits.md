@@ -25,6 +25,10 @@ Authoritative standard for how agent portraits are drawn, paid for and reused.
 - Custom words are data. They travel only in the prompt writer's user
   message; the system prompt carries the preset's fixed description and, for
   the Designer, only the preset's name.
+- In Appearance, a failed style read offers Retry. It reloads the style without
+  writing settings or redrawing anything. The team redraw offer waits for the
+  style. Readers and teams under an organisation lock see the current choice
+  with its controls disabled.
 
 ## The prompt
 

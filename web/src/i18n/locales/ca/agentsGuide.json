@@ -184,7 +184,8 @@
     "notes": [
       "Els propietaris i administradors trien l’estil de l’equip i poden fixar un sol estil per a tots els equips de l’organització. La resta de persones veu l’estil en ús i a qui cal demanar-li.",
       "Els agents de l’Agent Store i el Director de vendes arriben amb un retrat ja dibuixat en cada estil excepte Completament personalitzat, així que el seu retrat no costa res. Cada altre dibuix es factura al teu equip.",
-      "Redibuixar conserva les imatges que han pujat les persones i els retrats que ja són en aquest estil."
+      "Redibuixar conserva les imatges que han pujat les persones i els retrats que ja són en aquest estil.",
+      "Si no es carrega l’estil, torna-ho a provar. Abans de tornar a dibuixar els retrats, comprova quants n’haurà de pagar el teu equip."
     ]
   },
   "instructions": {

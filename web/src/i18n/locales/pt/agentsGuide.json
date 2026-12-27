@@ -184,7 +184,8 @@
     "notes": [
       "Os proprietários e administradores escolhem o estilo da equipa, e podem definir um único estilo para todas as equipas da organização. Os restantes veem o estilo em uso e a quem devem pedir.",
       "Os agentes da Loja de Agentes e o Diretor de Vendas vêm com um retrato já desenhado em cada estilo, exceto em Totalmente personalizado, por isso o retrato não custa nada. Todos os outros desenhos são cobrados à sua equipa.",
-      "Redesenhar mantém as imagens que as pessoas carregaram e os retratos que já estão no estilo."
+      "Redesenhar mantém as imagens que as pessoas carregaram e os retratos que já estão no estilo.",
+      "Se o estilo não carregar, tente novamente. Antes de solicitar que os retratos sejam redesenhados, verifique quantos serão cobrados à sua equipa."
     ]
   },
   "instructions": {

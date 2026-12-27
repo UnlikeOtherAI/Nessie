@@ -184,7 +184,8 @@
     "notes": [
       "Ägare och administratörer väljer teamets stil och kan ställa in en stil för alla team i organisationen. Alla andra ser stilen som används och vem de ska fråga.",
       "Agenter från Agent Store och Säljchefen kommer med ett porträtt som redan är ritat i varje stil utom Completely Custom, så deras porträtt kostar ingenting. Alla andra teckningar debiteras ditt team.",
-      "En omritning behåller bilder som folk laddat upp och porträtt som redan finns i stilen."
+      "En omritning behåller bilder som folk laddat upp och porträtt som redan finns i stilen.",
+      "Försök igen om stilen inte läses in. Kontrollera hur många porträtt ditt team behöver betala för innan du låter rita om dem."
     ]
   },
   "instructions": {

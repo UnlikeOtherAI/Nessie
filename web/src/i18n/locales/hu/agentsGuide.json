@@ -184,7 +184,8 @@
     "notes": [
       "A tulajdonosok és az adminisztrátorok választják ki a csapat stílusát, és a szervezet minden csapatára beállíthatnak egy stílust. Mindenki más látja a használt stílust, és azt, kit kell megkérdeznie.",
       "Az Agent Store ügynökei és az Értékesítési vezető minden stílusban kapnak már kész portrét, a Teljesen egyedi kivételével, így a portréjuk nem kerül semmibe. Minden más rajz a csapatát terheli.",
-      "Az újrarajzolás megtartja a felhasználók által feltöltött képeket és a már az adott stílusban lévő portrékat."
+      "Az újrarajzolás megtartja a felhasználók által feltöltött képeket és a már az adott stílusban lévő portrékat.",
+      "Ha nem töltődik be a stílus, próbálkozz újra. Újrarajzolás előtt nézd meg, hány portréért kell fizetnie a csapatodnak."
     ]
   },
   "instructions": {

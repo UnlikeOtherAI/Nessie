@@ -184,7 +184,8 @@
     "notes": [
       "Właściciele i administratorzy wybierają styl zespołu i mogą ustawić jeden styl dla wszystkich zespołów w organizacji. Pozostali widzą używany styl i wiedzą, kogo zapytać.",
       "Agenci z Sklepu z agentami i Dyrektor sprzedaży przychodzą z portretem już narysowanym w każdym stylu oprócz Całkowicie własnego, więc ich portret nic nie kosztuje. Każdy inny rysunek jest płatny dla twojego zespołu.",
-      "Ponowne rysowanie zachowuje zdjęcia przesłane przez ludzi i portrety, które są już w tym stylu."
+      "Ponowne rysowanie zachowuje zdjęcia przesłane przez ludzi i portrety, które są już w tym stylu.",
+      "Jeśli styl się nie wczyta, spróbuj ponownie. Przed ponownym narysowaniem portretów sprawdź, za ile z nich zapłaci Twój zespół."
     ]
   },
   "instructions": {
