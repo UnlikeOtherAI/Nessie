@@ -72,13 +72,16 @@ export async function discoverImports(deps: Discovery) {
     const { id, instanceId, machineId, remoteEnvironmentId } = row
     const base = routes.find(r => r.environmentId === id && r.machineId === machineId && r.isolation === 'stock'
       && sameRepository(r.repository, route.repository))
-    if (!base || !instanceId || !machineId || !remoteEnvironmentId) continue
+    if (!base) continue
+    if (!instanceId || !machineId || !remoteEnvironmentId) { incomplete = true; continue }
     const env = { id, instanceId, machineId, remoteEnvironmentId }
     try {
       const grant = await authority(db, deps, env)
       if (!grant) { incomplete = true; continue }
       const remote = await connect(db, resolver, organizationId, instanceId, triggerId)
-      const projects = await matchingProjects(base, remote.client, (await remote.client.projects()).map(p => p.id))
+      const listed = await remote.client.projects()
+      if (listed.length >= 200) incomplete = true
+      const projects = await matchingProjects(base, remote.client, listed.map(p => p.id))
       for (const project of projects) {
         const pages = await remote.client.branchThreads(project.t3ProjectId, writer.branch)
         const attempt = writer.intent.importAttempt
@@ -89,8 +92,7 @@ export async function discoverImports(deps: Discovery) {
         for (const page of pages) {
           const t = page.thread
           if (source.movedTo && t.threadId !== source.movedTo.threadId) continue
-          if (!canAdoptThreadModel(writer, project, t)
-            || pages.some(p => p !== page && p.thread.worktreePath === t.worktreePath)) {
+          if (!canAdoptThreadModel(writer, project, t)) {
             incomplete = true
             continue
           }
@@ -106,7 +108,7 @@ export async function discoverImports(deps: Discovery) {
       }
     } catch { incomplete = true }
   }
-  return { candidates, incomplete }
+  return { candidates, incomplete: incomplete || (!!source.movedTo && !candidates.length) }
 }
 
 export type Scan = Awaited<ReturnType<typeof discoverImports>>
@@ -135,6 +137,7 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
   const old = await remote(writer.intent.instanceId)
   const fresh = await remote(env.instanceId)
   if (old.credentialDigest !== link.credentialDigest || fresh.credentialDigest !== c.credentialDigest
+    || !(await matchingProjects(deps.route, old.client, [writer.intent.t3ProjectId])).length
     || !(await matchingProjects(route, fresh.client, [route.t3ProjectId])).length) {
     throw new Error('T3 sign-in or project changed.')
   }

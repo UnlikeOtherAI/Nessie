@@ -441,7 +441,7 @@ export class DevT3Client {
   }
 
   /** Never interpret a partial or ambiguous scan as permission to launch. */
-  async branchThreads(projectId: string, branch: string) {
+  async branchThreads(projectId: string, branch: string, strict = true) {
     const listed: string[] = []
     let cursor = 0
     let truncated = false
@@ -457,8 +457,11 @@ export class DevT3Client {
       cursor = page.nextCursor
       truncated = true
     }
+    if (truncated && !strict) return []
     if (truncated) throw new DevT3Error('invalid_response')
     const matches: Awaited<ReturnType<DevT3Client['read']>>[] = []
+    const worktrees = new Set<string>()
+    const shared = new Set<string>()
     for (const threadId of listed) {
       const read = await this.read(threadId, { limit: 1 }, 50).catch(error => {
         if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
@@ -466,16 +469,21 @@ export class DevT3Client {
       })
       if (!read) continue
       const { thread: item } = read
-      if (!item.archived && !item.settled && item.projectId === projectId && item.branch === branch) {
-        matches.push(read)
+      if (item.archived || item.settled || item.projectId !== projectId) continue
+      if (item.worktreePath) {
+        if (worktrees.has(item.worktreePath)) shared.add(item.worktreePath)
+        worktrees.add(item.worktreePath)
       }
+      if (item.branch === branch) matches.push(read)
     }
+    if (strict && matches.some(p => shared.has(p.thread.worktreePath ?? ''))) throw new DevT3Error('invalid_response')
     return matches
   }
 
   async findBranch(projectId: string, branch: string, excludeThreadId?: string) {
-    const rows = (await this.branchThreads(projectId, branch)).filter(p => p.thread.threadId !== excludeThreadId)
-    return rows.length === 1 && !rows[0]!.thread.readOnly ? rows[0]! : null
+    const rows = (await this.branchThreads(projectId, branch, false))
+      .filter(p => !p.thread.readOnly && p.thread.threadId !== excludeThreadId)
+    return rows.length === 1 ? rows[0]! : null
   }
 
   async interrupt(threadId: string, clientRequestId: string, timeout?: number) {

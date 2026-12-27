@@ -43,12 +43,17 @@ export async function otherWork(deps: Discovery, c: Candidate) {
 
 async function contents(c: Candidate) {
   const { thread: t } = c.page
-  const page = await c.client.read(t.threadId,
-    { limit: 15, messages: true, beforePosition: Number.MAX_SAFE_INTEGER }, 1500)
-  if (identity(page.thread) !== identity(t)) throw new Error(retry)
-  const entries = page.items.flatMap(i => i.type === 'assistant_message' && i.sourceThreadId === t.threadId
-    && i.visibility === 'local' && i.runId && c.proof.visible.has(i.runId) && i.text
-    ? [{ text: redactDetectedSecrets(i.text), truncated: i.textTruncated }] : [])
+  // A subsequent private conversation can fill the tail. Only request the earlier proven replies.
+  const entries = []
+  for (const position of c.proof.work) {
+    const page = await c.client.read(t.threadId, { limit: 1, messages: true, afterPosition: position - 1 }, 2000)
+    if (identity(page.thread) !== identity(t)) throw new Error(retry)
+    const i = page.items[0]
+    if (i?.position === position && i.type === 'assistant_message' && i.sourceThreadId === t.threadId
+      && i.visibility === 'local' && i.runId && c.proof.visible.has(i.runId) && i.text) {
+      entries.push({ text: redactDetectedSecrets(i.text), truncated: i.textTruncated })
+    }
+  }
   const withheld = !t.latestRunId || !c.proof.visible.has(t.latestRunId)
   const questions: string[] = []
   // T3 lists user input separately from secrets and approvals. Never retrieve answers or expose controls.
@@ -96,7 +101,7 @@ export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discove
   if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds)) throw new Error('Ticket launch authority is required for recovery.')
   const { writer, db } = deps
   const c = selectImport(await discoverImports(deps), token)
-  if (!c || !idle(c.page.thread) || c.page.thread.settled) throw new Error(retry)
+  if (!c || !c.proof.shareable || !idle(c.page.thread) || c.page.thread.settled) throw new Error(retry)
   await authorize(ctx, deps, c)
   if (settleOnly && (!writer.withdrawnAt || !writer.releasedAt || !c.source.settled || !c.source.archived)) {
     throw new Error('Only released, merged writers with a settled original can select cleanup.')

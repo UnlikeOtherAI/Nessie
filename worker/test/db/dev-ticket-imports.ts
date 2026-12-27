@@ -44,6 +44,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     return result
   }
   const first = add('a')
+  await db.devEnvironment.update({ where: { id: environmentId }, data: { remoteEnvironmentId: null } })
+  assert.equal((await inspect()).status, 'unavailable')
+  await db.devEnvironment.update({ where: { id: environmentId }, data: { remoteEnvironmentId: 't3-env-linux-b' } })
   first.items[1]!.text = 'pasted'
   assert.equal((await inspect()).status, 'unavailable')
   first.items[1]!.text = 'first reply'
@@ -54,6 +57,10 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.ok(!JSON.stringify(pending).includes('private'))
   assert.match(JSON.stringify(pending), /import result/)
   const second = add('b')
+  const path = second.worktreePath
+  second.worktreePath = first.worktreePath
+  assert.equal((await inspect()).status, 'unavailable')
+  second.worktreePath = path
   const ambiguous = await inspect()
   assert.equal(ambiguous.status, 'ambiguous')
   assert.ok(!JSON.stringify(ambiguous).includes('import result'))

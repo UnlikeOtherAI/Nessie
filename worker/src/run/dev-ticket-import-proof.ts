@@ -11,7 +11,8 @@ type Item = Page['items'][number]
 export const identity = (t: Header) => digest([t.threadId, t.projectId, t.branch ?? null, t.worktreePath ?? null,
   t.latestRunId ?? null, t.providerInstanceId, t.model, t.movedTo?.environmentId ?? null, t.movedTo?.threadId ?? null])
 export const pullLinks = (t: Header) => digest((t.pullRequests ?? []).map(p => [p.url, p.state ?? null]).sort())
-export const idle = (t: Header) => !t3TurnBusy(t) && !t.readOnly && !t.archived && !t.movedTo && !t.snoozed
+export const idle = (t: Header) => t.activeRunId === null && !t3TurnBusy(t) && !t.readOnly
+  && !t.archived && !t.movedTo && !t.snoozed
   && !!t.latestRunId && !!t.worktreePath && !t.parentThreadId && ['idle', 'completed'].includes(t.status)
 
 const receipt = z.object({ audience: z.unknown(), launch: z.boolean().optional() })
@@ -32,6 +33,21 @@ export function matchesImportedLaunch(id: string, source: Item[], target: Item[]
       && !copy.textTruncated && copy.text === original.text
       && (i !== 0 || copy.updatedAt === original.updatedAt)
   })
+}
+
+async function messages(client: DevT3Client, target: Header) {
+  const items: Item[] = []
+  let cursor = -1
+  for (let i = 0; ; i++) {
+    if (i >= 40) return
+    const page = await client.read(target.threadId, { messages: true, afterPosition: cursor, limit: 100 }, 50)
+    if (identity(page.thread) !== identity(target)) return
+    items.push(...page.items)
+    if (!page.hasMore) break
+    if (page.nextPosition === null || page.nextPosition <= cursor) return
+    cursor = page.nextPosition
+  }
+  return items
 }
 
 export async function importProof(db: PrismaClient, writer: TicketWriter,
@@ -61,17 +77,8 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
   }
   // Read from the beginning so a private message outside the last page cannot be missed.
   // Do not transfer audience to a new run merely because its ordinal resembles an old one.
-  const items: Item[] = []
-  let cursor = -1
-  for (let i = 0; ; i++) {
-    if (i >= 40) return
-    const page = await client.read(target.threadId, { messages: true, afterPosition: cursor, limit: 100 }, 50)
-    if (identity(page.thread) !== identity(target)) return
-    items.push(...page.items)
-    if (!page.hasMore) break
-    if (page.nextPosition === null || page.nextPosition <= cursor) return
-    cursor = page.nextPosition
-  }
+  const items = await messages(client, target)
+  if (!items) return
   const order = new Set(items.flatMap(i => i.runId ?? []))
   if (items.some(i => i.sourceThreadId !== target.threadId || i.visibility !== 'local')
     || [...order].at(-1) !== target.latestRunId || [...order].some(id => records.some(t => t.runId === id))) return
@@ -79,8 +86,21 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
   const moved = (i: Item) => i.messageId === divider && i.createdBy === 'agent' && i.creationSource === 'mcp'
   if (!direct && !items.some(i => i.type === 'user_message' && i.runId && moved(i))) return
   if (items.some(i => !i.runId && i.type === 'user_message' && i.creationSource !== 'server')) return
+  // Server-cloned messages have no run IDs. Do not give the continuation a project audience
+  // if any of the original inputs lacked one, or if the cloned input order changed.
+  const copiedInputs = items.filter(i => !i.runId && i.type === 'user_message')
+  let shareable = true
+  if (copiedInputs.length) {
+    const history = await messages(sourceClient, source)
+    const inputs = history?.filter(i => i.type === 'user_message')
+    if (!inputs || inputs.length !== copiedInputs.length || inputs.some((i, n) =>
+      !i.text || i.text !== copiedInputs[n]?.text || i.textTruncated !== copiedInputs[n]?.textTruncated)) return
+    shareable = inputs.every(i => i.sourceThreadId === source.threadId && i.visibility === 'local'
+      && i.runId && records.some(t => t.runId === i.runId
+        && isTicketAudienceLineage(t.data?.audience, writer.projectId)))
+  }
   const written = new Set(items.filter(i => i.type === 'user_message' && !moved(i)).map(i => i.runId))
-  let audience = isTicketAudienceLineage(last.data?.audience, writer.projectId)
+  let audience = shareable && isTicketAudienceLineage(last.data?.audience, writer.projectId)
     ? last.data!.audience as Prisma.InputJsonValue : undefined
   const rows: Prisma.DevTicketTurnCreateManyInput[] = []
   const visible = new Set<string>()
@@ -90,5 +110,7 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
     rows.push({ writerId: writer.id, requestKey: randomUUID(), digest: digest({ runId }), runId,
       receipt: { continued: true, ...(audience ? { audience } : {}) } })
   }
-  return { rows, visible, direct }
+  const work = items.filter(i => i.type === 'assistant_message' && i.runId && visible.has(i.runId))
+    .slice(-5).map(i => i.position)
+  return { rows, visible, work, shareable }
 }
