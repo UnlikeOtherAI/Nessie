@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Spremljajte serijo med pošiljanjem",
     "text": [
-      "Odprite serijo iz <strong>Serij</strong>. Stran šteje, koliko je bilo poslanih, odgovorjenih, neuspešnih, neposlanih in nepotrjenih, <strong>Prejemniki</strong> pa našteva vsako osebo in kaj se je zgodilo. <strong>Prikaži prejemnike</strong> zoži seznam, vrstica pa odpre pogovor te osebe.",
+      "Odprite serijo iz <strong>Serij</strong>. Stran šteje, koliko je bilo poslanih, odgovorjenih, neuspešnih, neposlanih in nepotrjenih, <strong>Prejemniki</strong> pa našteva vsako osebo in kaj se je zgodilo. <strong>Prikaži prejemnike</strong> zoži seznam, vrstica pa odpre pogovor te osebe. V spletni različici prejšnji rezultati izginejo takoj, ko začnete novo iskanje ali spremenite filter.",
       "Če zmanjka dobroimetja za SMS, uporabite <strong>Dopolni</strong> in pritisnite <strong>Nadaljuj</strong>. Če je prvotni pošiljatelj izgubil dostop, lahko nekdo, ki sme pošiljati iz kanala, pritisne <strong>Nadaljuj</strong>. Stran prikaže čas ponovnega poskusa, ko ponudnik prosi Nessie, naj upočasni, ali ko kanal začasno ni na voljo.",
       "Če želite ustaviti serijo, ki se že pošilja, izberite <strong>Več</strong> › <strong>Ustavi pošiljanje</strong>. Sporočila, ki so že predana ponudniku, se lahko še vedno dokončajo. Če želite ustaviti načrtovano serijo, preden se začne, izberite <strong>Več</strong> › <strong>Prekliči serijo</strong>. Če želite poslati drugačno besedilo, ustvarite novo serijo."
     ]

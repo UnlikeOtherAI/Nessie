@@ -9,6 +9,7 @@ import {
   NewsletterTemplateCreateSchema,
 } from '@nessie/schemas'
 
+import { createPeopleReadGate } from '../comms/people-read'
 import { campaignRoutes } from './mock-campaign-routes'
 import { AGENTS, DOCUMENTS, NOW_ISO, PICTURES, PICTURE_ART } from './mock-data'
 import { Refusal, created, deleted, json, parse, problem, route, type MockRoute } from './mock-http'
@@ -182,7 +183,7 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
     ? new Promise<void>((resolve) => window.addEventListener('input', () => resolve(), { once: true })) : null
   let holdSetup = scenario.has('saving-design') || scenario.has('refuse-setup')
   let holdContent = scenario.has('saving-content')
-  let holdPeople = scenario.has('late-people')
+  const holdPeople = scenario.has('late-people') ? createPeopleReadGate() : null
   let refuseLists = scenario.has('retry-lists')
   window.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.href)
@@ -193,13 +194,7 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
     // A screen that is still waiting: every read of the section hangs, so its loading state can be pictured.
     if (scenario.has('loading') && (ours || url.pathname.startsWith('/api/v1/comms/'))) return never
     if (campaignsReady && method === 'GET' && url.pathname === `${ROOT}/campaigns`) await campaignsReady
-    if (holdPeople && method === 'GET' && ours && /\/(recipients|signups|submissions)$/.test(url.pathname)
-      && (url.searchParams.get('q') || (url.searchParams.get('filter') ?? 'all') !== 'all')) {
-      holdPeople = false
-      document.documentElement.dataset.loadingPeople = 'true'
-      await new Promise<void>(resolve => window.addEventListener('newsletter:show-people', () => resolve(), { once: true }))
-      delete document.documentElement.dataset.loadingPeople
-    }
+    if (holdPeople && method === 'GET' && ours) await holdPeople(url)
     // A name can be typed while contact lists load. Refuse that read once, then let Retry succeed.
     if (refuseLists && method === 'GET' && url.pathname === '/api/v1/comms/contact-lists') {
       refuseLists = false

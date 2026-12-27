@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Segwi batch waqt li jintbagħat",
     "text": [
-      "Iftaħ il-batch minn <strong>Batches</strong>. Il-paġna tgħodd dak li nbagħat, wieġeb, falla, ma nbagħatx u ma ġiex ikkonfermat, u <strong>Riċevituri</strong> jelenka kull persuna b’dak li ġara. <strong>Uri r-riċevituri</strong> jiddaqqas il-lista, u ringiela tiftaħ il-konversazzjoni ta’ dik il-persuna.",
+      "Iftaħ il-batch minn <strong>Batches</strong>. Il-paġna tgħodd dak li nbagħat, wieġeb, falla, ma nbagħatx u ma ġiex ikkonfermat, u <strong>Riċevituri</strong> jelenka kull persuna b’dak li ġara. <strong>Uri r-riċevituri</strong> jiddaqqas il-lista, u ringiela tiftaħ il-konversazzjoni ta’ dik il-persuna. Fuq il-web, ir-riżultati ta’ qabel jisparixxu malli tibda tfittxija ġdida jew tibdel filtru.",
       "Jekk jispiċċa l-kreditu tal-SMS, uża <strong>Żid kreditu</strong> u agħfas <strong>Kompli</strong>. Jekk il-mittent oriġinali tilef l-aċċess, xi ħadd li jista’ jibgħat mill-kanal jista’ jagħfas <strong>Kompli</strong>. Il-paġna turi l-ħin tat-tentattiv mill-ġdid meta l-fornitur jitlob lil Nessie tnaqqas il-veloċità jew il-kanal ma jkunx disponibbli temporanjament.",
       "Biex twaqqaf lott li diġà qed joħroġ, agħżel <strong>Aktar</strong> › <strong>Waqqaf il-bgħit</strong>. Messaġġi li diġà ngħataw lill-fornitur xorta jistgħu jispiċċaw. Biex twaqqaf lott skedat qabel jibda, agħżel <strong>Aktar</strong> › <strong>Ikkanċella l-lott</strong>. Oħloq lott ġdid jekk trid tibgħat kliem differenti."
     ]

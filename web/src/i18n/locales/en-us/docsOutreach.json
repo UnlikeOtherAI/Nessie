@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Follow a batch while it sends",
     "text": [
-      "Open the batch from <strong>Batches</strong>. The page counts what was sent, replied, failed, not sent and unconfirmed, and <strong>Recipients</strong> lists every person with what happened. <strong>Show recipients</strong> narrows the list, and a row opens that person's conversation.",
+      "Open the batch from <strong>Batches</strong>. The page counts what was sent, replied, failed, not sent and unconfirmed, and <strong>Recipients</strong> lists every person with what happened. <strong>Show recipients</strong> narrows the list, and a row opens that person's conversation. On the web, the previous results disappear as soon as you start a new search or change a filter.",
       "If SMS credit runs out, use <strong>Top up</strong> and press <strong>Resume</strong>. If the original sender lost access, someone who can send from the channel can press <strong>Resume</strong>. The page shows the retry time when the provider asks Nessie to slow down or the channel is temporarily unavailable.",
       "To stop a batch already going out, choose <strong>More</strong> › <strong>Stop sending</strong>. Messages already handed to the provider can still finish. To stop a scheduled batch before it starts, choose <strong>More</strong> › <strong>Cancel batch</strong>. Create a new batch if you want to send different wording."
     ]

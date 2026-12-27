@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Ndiqni një grup ndërsa dërgohet",
     "text": [
-      "Hapni grupin nga <strong>Grupet</strong>. Faqja numëron çfarë u dërgua, u përgjigj, dështoi, nuk u dërgua dhe pa konfirmim, dhe <strong>Marrësit</strong> liston çdo person me atë që ndodhi. <strong>Shfaq marrësit</strong> e ngushton listën, dhe një rresht hap bisedën e atij personi.",
+      "Hapni grupin nga <strong>Grupet</strong>. Faqja numëron çfarë u dërgua, u përgjigj, dështoi, nuk u dërgua dhe pa konfirmim, dhe <strong>Marrësit</strong> liston çdo person me atë që ndodhi. <strong>Shfaq marrësit</strong> e ngushton listën, dhe një rresht hap bisedën e atij personi. Në versionin në ueb, rezultatet e mëparshme zhduken sapo nisni një kërkim të ri ose ndryshoni një filtër.",
       "Nëse mbarojnë kreditë SMS, përdorni <strong>Rimbush</strong> dhe shtypni <strong>Rifillo</strong>. Nëse dërguesi origjinal humbi qasjen, dikush që mund të dërgojë nga kanali mund të shtypë <strong>Rifillo</strong>. Faqja tregon kohën e riprovimit kur ofruesi i kërkon Nessie të ngadalësojë ose kanali është përkohësisht i padisponueshëm.",
       "Për të ndaluar një grup që po dërgohet, zgjidhni <strong>Më shumë</strong> › <strong>Ndalo dërgimin</strong>. Mesazhet që tashmë i janë dorëzuar ofruesit mund të përfundojnë ende. Për të ndaluar një grup të planifikuar para nisjes, zgjidhni <strong>Më shumë</strong> › <strong>Anulo grupin</strong>. Krijoni një grup të ri nëse dëshironi formulim tjetër."
     ]

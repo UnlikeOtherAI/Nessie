@@ -5,7 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { verifyListRecovery } from './list-recovery.mjs'
-import { verifyPeopleResults } from './people-results.mjs'
+import { verifyPeopleResults } from '../comms/people-results.mjs'
 
 /**
  * Pictures of Clients › Newsletter › Signup forms over the newsletter

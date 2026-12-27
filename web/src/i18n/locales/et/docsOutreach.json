@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Jälgi partiid saatmise ajal",
     "text": [
-      "Ava partii jaotisest <strong>Partiid</strong>. Leht loeb saadetud, vastatud, ebaõnnestunud, mitte saadetud ja kinnitamata sõnumid, ning <strong>Saajad</strong> loetleb iga inimese koos sellega, mis juhtus. <strong>Näita saajaid</strong> piirab loendit ja rida avab selle inimese vestluse.",
+      "Ava partii jaotisest <strong>Partiid</strong>. Leht loeb saadetud, vastatud, ebaõnnestunud, mitte saadetud ja kinnitamata sõnumid, ning <strong>Saajad</strong> loetleb iga inimese koos sellega, mis juhtus. <strong>Näita saajaid</strong> piirab loendit ja rida avab selle inimese vestluse. Veebis kaovad eelmised tulemused kohe, kui alustad uut otsingut või muudad filtrit.",
       "Kui SMS-krediit otsa saab, kasuta <strong>Top up</strong> ja vajuta <strong>Resume</strong>. Kui algne saatja kaotas juurdepääsu, saab kanali kaudu saata võiv inimene vajutada <strong>Resume</strong>. Leht näitab uut katseaega, kui teenusepakkuja palub Nessiel aeglustada või kanal on ajutiselt kättesaamatu.",
       "Juba saatmisel oleva paki peatamiseks vali <strong>More</strong> › <strong>Stop sending</strong>. Teenusepakkujale juba antud sõnumid võivad siiski lõpuni minna. Ajastatud paki peatamiseks enne algust vali <strong>More</strong> › <strong>Cancel batch</strong>. Kui soovid teistsugust sõnastust, loo uus pakk."
     ]

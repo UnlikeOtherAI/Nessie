@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Egy köteg követése küldés közben",
     "text": [
-      "Nyissa meg a köteget a <strong>Kötegek</strong> közül. Az oldal számolja, mi ment ki, mire válaszoltak, mi hibázott, mi nem ment ki és mi nem igazolt; a <strong>Címzettek</strong> minden személyt felsorol azzal, mi történt. A <strong>Címzettek megjelenítése</strong> leszűkíti a listát, egy sorra kattintva pedig megnyílik az adott személy beszélgetése.",
+      "Nyissa meg a köteget a <strong>Kötegek</strong> közül. Az oldal számolja, mi ment ki, mire válaszoltak, mi hibázott, mi nem ment ki és mi nem igazolt; a <strong>Címzettek</strong> minden személyt felsorol azzal, mi történt. A <strong>Címzettek megjelenítése</strong> leszűkíti a listát, egy sorra kattintva pedig megnyílik az adott személy beszélgetése. A webes felületen a korábbi találatok azonnal eltűnnek, amint új keresést indít vagy módosít egy szűrőt.",
       "Ha elfogy az SMS-jóváírás, használd a <strong>Feltöltés</strong> lehetőséget, majd nyomd meg a <strong>Folytatás</strong> gombot. Ha az eredeti feladó elvesztette a hozzáférést, a csatornáról küldeni képes személy megnyomhatja a <strong>Folytatás</strong> gombot. Az oldal megmutatja az újrapróbálás idejét, amikor a szolgáltató lassítást kér a Nessie-től, vagy a csatorna átmenetileg nem érhető el.",
       "A már küldés alatt lévő köteg leállításához válaszd a <strong>Továbbiak</strong> › <strong>Küldés leállítása</strong> lehetőséget. A szolgáltatónak már átadott üzenetek még befejeződhetnek. Egy ütemezett köteg indítás előtti leállításához válaszd a <strong>Továbbiak</strong> › <strong>Köteg törlése</strong> lehetőséget. Ha más szöveget szeretnél küldeni, hozz létre új köteget."
     ]

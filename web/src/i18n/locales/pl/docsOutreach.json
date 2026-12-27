@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Śledź partię podczas wysyłki",
     "text": [
-      "Otwórz partię z <strong>Partii</strong>. Strona liczy, ile wysłano, na ile odpowiedziano, ile się nie udało, ile nie wysłano i ile jest niepotwierdzonych; <strong>Odbiorcy</strong> wymienia każdą osobę i to, co się z nią stało. <strong>Pokaż odbiorców</strong> zawęża listę, a wiersz otwiera rozmowę tej osoby.",
+      "Otwórz partię z <strong>Partii</strong>. Strona liczy, ile wysłano, na ile odpowiedziano, ile się nie udało, ile nie wysłano i ile jest niepotwierdzonych; <strong>Odbiorcy</strong> wymienia każdą osobę i to, co się z nią stało. <strong>Pokaż odbiorców</strong> zawęża listę, a wiersz otwiera rozmowę tej osoby. W wersji internetowej poprzednie wyniki znikają, gdy tylko rozpoczniesz nowe wyszukiwanie lub zmienisz filtr.",
       "Jeśli kredyt SMS się wyczerpie, użyj <strong>Top up</strong> i naciśnij <strong>Resume</strong>. Jeśli oryginalny nadawca stracił dostęp, ktoś, kto może wysyłać z kanału, może nacisnąć <strong>Resume</strong>. Strona pokazuje czas ponownej próby, gdy dostawca prosi Nessie o spowolnienie lub kanał jest tymczasowo niedostępny.",
       "Aby zatrzymać serię już wychodzącą, wybierz <strong>More</strong> › <strong>Stop sending</strong>. Wiadomości już przekazane dostawcy mogą nadal się zakończyć. Aby zatrzymać zaplanowaną serię przed jej rozpoczęciem, wybierz <strong>More</strong> › <strong>Cancel batch</strong>. Utwórz nową serię, jeśli chcesz wysłać inne sformułowanie."
     ]

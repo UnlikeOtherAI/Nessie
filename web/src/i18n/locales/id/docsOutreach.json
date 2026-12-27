@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Pantau kumpulan saat dikirim",
     "text": [
-      "Buka kumpulan dari <strong>Kumpulan</strong>. Halaman menghitung apa yang terkirim, dibalas, gagal, tidak terkirim, dan belum dikonfirmasi, dan <strong>Penerima</strong> mencantumkan setiap orang beserta apa yang terjadi. <strong>Tampilkan penerima</strong> mempersempit daftar, dan sebuah baris membuka percakapan orang tersebut.",
+      "Buka kumpulan dari <strong>Kumpulan</strong>. Halaman menghitung apa yang terkirim, dibalas, gagal, tidak terkirim, dan belum dikonfirmasi, dan <strong>Penerima</strong> mencantumkan setiap orang beserta apa yang terjadi. <strong>Tampilkan penerima</strong> mempersempit daftar, dan sebuah baris membuka percakapan orang tersebut. Di web, hasil sebelumnya langsung hilang saat Anda memulai pencarian baru atau mengubah filter.",
       "Jika kredit SMS habis, gunakan <strong>Isi ulang</strong> lalu tekan <strong>Lanjutkan</strong>. Jika pengirim asli kehilangan akses, seseorang yang dapat mengirim dari kanal tersebut dapat menekan <strong>Lanjutkan</strong>. Halaman menampilkan waktu mencoba lagi ketika penyedia meminta Nessie untuk memperlambat atau kanal sementara tidak tersedia.",
       "Untuk menghentikan batch yang sudah mulai dikirim, pilih <strong>Lainnya</strong> › <strong>Hentikan pengiriman</strong>. Pesan yang sudah diserahkan kepada penyedia masih dapat selesai. Untuk menghentikan batch terjadwal sebelum dimulai, pilih <strong>Lainnya</strong> › <strong>Batalkan batch</strong>. Buat batch baru jika ingin mengirim kata-kata yang berbeda."
     ]

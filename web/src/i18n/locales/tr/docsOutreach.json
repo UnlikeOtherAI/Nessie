@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Bir grup gönderilirken izleyin",
     "text": [
-      "Grubu <strong>Gruplar</strong>’dan açın. Sayfa gönderilenleri, yanıtlananları, başarısız olanları, gönderilmeyenleri ve onaylanmayanları sayar; <strong>Alıcılar</strong> her kişiyi ve başına ne olduğunu listeler. <strong>Alıcıları göster</strong> listeyi daraltır ve bir satır o kişinin konuşmasını açar.",
+      "Grubu <strong>Gruplar</strong>’dan açın. Sayfa gönderilenleri, yanıtlananları, başarısız olanları, gönderilmeyenleri ve onaylanmayanları sayar; <strong>Alıcılar</strong> her kişiyi ve başına ne olduğunu listeler. <strong>Alıcıları göster</strong> listeyi daraltır ve bir satır o kişinin konuşmasını açar. Web sürümünde yeni bir arama başlattığınızda veya bir filtreyi değiştirdiğinizde önceki sonuçlar hemen kaybolur.",
       "Eğer SMS credit runs out, use <strong>Top up</strong> ve press <strong>Resume</strong>. Eğer original sender lost erişim, someone who ebilir send şuradan kanal ebilir press <strong>Resume</strong>. The sayfa shows retry saat when provider asks Nessie içiçinde slow down veya kanal olur temporarily unavailable.",
       "To durdur bir batch already going out, choose <strong>More</strong> › <strong>durdur sending</strong>. mesajlar already handed içiçinde provider ebilir still finish. To durdur bir scheduled batch before it starts, choose <strong>More</strong> › <strong>Cancel batch</strong>. Create bir yeni batch if siz want içiçinde send different wording."
     ]

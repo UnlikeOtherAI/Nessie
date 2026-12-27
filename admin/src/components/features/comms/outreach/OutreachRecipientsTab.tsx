@@ -50,7 +50,7 @@ export const OutreachRecipientsTab = ({ batchId, counts, onOpen }: {
     counts.sent, counts.skipped, counts.unknown, refetch])
   const rows = recipients.data?.pages.flatMap((page) => page.rows) ?? []
   const total = recipients.data?.pages[0]?.meta.total
-  const loaded = recipients.data !== undefined
+  const loading = draft.trim() !== query.trim() || recipients.isPending
   const strip = stripCounts(counts)
   // The line under the state: why nobody sent it, the provider's refusal, or when it went.
   const detail = (row: OutreachRecipient): string => {
@@ -60,7 +60,7 @@ export const OutreachRecipientsTab = ({ batchId, counts, onOpen }: {
     if (row.state === 'sent' && row.sentAt) return formatMoment(row.sentAt, i18n.language)
     return ''
   }
-  const table = (loading: boolean) => (
+  const table = (
     <RecipientsTable
       canOpen={(row) => recipientDestination(row) !== null}
       columns={[{ header: t('recipients.language'), hideWhenNarrow: true, key: 'language', render: (row) => row.language }]}
@@ -73,14 +73,14 @@ export const OutreachRecipientsTab = ({ batchId, counts, onOpen }: {
       outcome={(row) => ({ detail: detail(row), label: t(`recipientStates.${row.state}`), tone: RECIPIENT_TONE[row.state] })}
       person={(row) => ({ address: row.address, name: row.name })}
       rowKey={(row) => row.id}
-      rows={rows}
+      rows={loading ? [] : rows}
     />
   )
 
   return (
     <>
       <ListToolbar
-        count={!loaded ? undefined : total !== undefined && rows.length < total
+        count={loading || !recipients.data ? undefined : total !== undefined && rows.length < total
           ? t('recipients.showing', { shown: rows.length, total })
           : t('recipients.count', { count: total ?? rows.length })}
         search={{ label: t('recipients.search'), onChange: setDraft, value: draft }}
@@ -94,11 +94,11 @@ export const OutreachRecipientsTab = ({ batchId, counts, onOpen }: {
           value={show}
         />
       </ListToolbar>
-      {!loaded && !recipients.isError ? table(true) : (
+      {loading ? table : (
         <QueryState errorLabel={t('recipients.loadFailed')} loadingLabel={t('recipients.loading')} query={recipients}>
           {() => rows.length === 0 ? <EmptyState>{t('recipients.empty')}</EmptyState> : (
             <>
-              {table(false)}
+              {table}
               {recipients.hasNextPage ? (
                 <div className="flex justify-center">
                   <LoadMoreButton query={recipients}>

@@ -16,6 +16,7 @@ import {
   type OutreachErrorCode,
 } from '@nessie/schemas'
 
+import { createPeopleReadGate } from '../comms/people-read'
 import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEAM, TEMPLATES, id, recipientsOf, seedBatches }
   from './mock-data'
 
@@ -31,7 +32,7 @@ import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEAM, TEM
  */
 
 export const SCENARIOS = ['empty', 'reading', 'list-moved', 'review-replaced', 'recipient-progress', 'batch-fields',
-  'save-conflict', 'retry-options', 'hold-email-templates', 'loading', 'failing'] as const
+  'save-conflict', 'retry-options', 'hold-email-templates', 'late-people', 'loading', 'failing'] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
 const ROOT = '/api/v1/comms/outreach'
@@ -300,12 +301,14 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
       consent: { at: NOW_ISO, source: 'manual', state: 'confirmed' }, recent: [], skipped: [] })),
   ]
   const network = window.fetch.bind(window)
+  const holdPeople = scenario.has('late-people') ? createPeopleReadGate() : null
   window.fetch = async (input, init) => {
     const href = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const url = new URL(href, window.location.href)
     if (!url.pathname.startsWith('/api/')) return network(input, init)
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
     const ours = url.pathname.startsWith(ROOT)
+    if (holdPeople && method === 'GET' && ours) await holdPeople(url)
     if (scenario.has('hold-email-templates') && url.pathname === `${ROOT}/templates`
       && url.searchParams.get('channel') === 'email') return never
     if (method === 'GET' && refused.delete(url.pathname)) {

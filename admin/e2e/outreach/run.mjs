@@ -7,6 +7,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 import { walkTemplateAndApproval } from './template-flow.mjs'
 import { walkBatchFields } from './batch-fields-flow.mjs'
 import { walkBatchChoices } from './batch-choices.mjs'
+import { verifyPeopleResults } from '../comms/people-results.mjs'
 
 /**
  * Pictures of Clients › Outreach over a mocked API at 1280 and 390 px — the
@@ -121,6 +122,9 @@ try {
       }
     }
 
+    if (screens.some(screen => screen.name === 'batch-sent')) {
+      await verifyPeopleResults({ tab, width, list: 'outreach', open: () => open(tab, SENT, 'state=late-people') })
+    }
     if (flow === 'choices' || flow === 'all') await walkBatchChoices({ draft: DRAFT, open, tab })
     if (!['0', 'templates', 'fields', 'choices'].includes(flow)) {
       // A colleague changes a different field before our first save. Retry must keep both changes.

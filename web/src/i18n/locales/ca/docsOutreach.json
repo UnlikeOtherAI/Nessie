@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Segueix un lot mentre s'envia",
     "text": [
-      "Obre el lot des de <strong>Lots</strong>. La pàgina compta què s'ha enviat, què ha respost, què ha fallat, què no s'ha enviat i què no està confirmat, i <strong>Destinataris</strong> enumera cada persona amb el que ha passat. <strong>Mostra els destinataris</strong> redueix la llista, i en una fila s'obre la conversa d'aquella persona.",
+      "Obre el lot des de <strong>Lots</strong>. La pàgina compta què s'ha enviat, què ha respost, què ha fallat, què no s'ha enviat i què no està confirmat, i <strong>Destinataris</strong> enumera cada persona amb el que ha passat. <strong>Mostra els destinataris</strong> redueix la llista, i en una fila s'obre la conversa d'aquella persona. Al web, els resultats anteriors desapareixen tan bon punt fas una cerca nova o canvies un filtre.",
       "Si s'acaba el crèdit d'SMS, fes servir <strong>Recarrega</strong> i prem <strong>Reprèn</strong>. Si el remitent original ha perdut l'accés, algú que pugui enviar des del canal pot prémer <strong>Reprèn</strong>. La pàgina mostra l'hora del reintent quan el proveïdor demana a Nessie que redueixi el ritme o el canal no està disponible temporalment.",
       "Per aturar un lot que ja s'està enviant, tria <strong>Més</strong> › <strong>Atura l'enviament</strong>. Els missatges ja lliurats al proveïdor encara poden acabar d'enviar-se. Per aturar un lot programat abans que comenci, tria <strong>Més</strong> › <strong>Cancel·la el lot</strong>. Crea un lot nou si vols enviar un text diferent."
     ]

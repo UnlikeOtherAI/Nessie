@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Pratite seriju dok se šalje",
     "text": [
-      "Otvorite seriju iz <strong>Serija</strong>. Stranica broji šta je poslato, odgovoreno, neuspjelo, nije poslato i nepotvrđeno, a <strong>Primaoci</strong> navodi svaku osobu s onim što se desilo. <strong>Prikaži primaoce</strong> sužava spisak, a red otvara razgovor te osobe.",
+      "Otvorite seriju iz <strong>Serija</strong>. Stranica broji šta je poslato, odgovoreno, neuspjelo, nije poslato i nepotvrđeno, a <strong>Primaoci</strong> navodi svaku osobu s onim što se desilo. <strong>Prikaži primaoce</strong> sužava spisak, a red otvara razgovor te osobe. U web verziji prethodni rezultati nestaju čim započnete novu pretragu ili promijenite filter.",
       "Ako ponestane SMS kredita, upotrijebite <strong>Dopuni</strong> i pritisnite <strong>Nastavi</strong>. Ako je izvorni pošiljalac izgubio pristup, neko ko može slati s kanala može pritisnuti <strong>Nastavi</strong>. Stranica prikazuje vrijeme ponovnog pokušaja kada pružalac traži od Nessieja da uspori ili je kanal privremeno nedostupan.",
       "Da zaustavite grupu koja se već šalje, izaberite <strong>Više</strong> › <strong>Zaustavi slanje</strong>. Poruke već predate pružaocu i dalje mogu završiti. Da zaustavite zakazanu grupu prije početka, izaberite <strong>Više</strong> › <strong>Otkaži grupu</strong>. Kreirajte novu grupu ako želite poslati drugačiju formulaciju."
     ]

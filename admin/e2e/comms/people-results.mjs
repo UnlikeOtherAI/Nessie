@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 
 const lists = {
+  outreach: {
+    action: /^Open /, search: 'Search recipients', empty: 'Nobody here.',
+    filter: /^Failed/, filterLabel: 'Show recipients', detail: 'The provider refused it',
+  },
   recipients: {
     action: /^Open /, search: 'Search recipients', empty: 'Nobody matches.',
     filter: /^Bounced/, detail: 'Address does not exist',
@@ -17,7 +21,7 @@ const lists = {
 
 /** An old result can open the wrong record, resend confirmation or mark someone else's message read. */
 export const verifyPeopleResults = async ({ tab, width, open, list = 'recipients' }) => {
-  const { action, search, empty, filter: name, detail } = lists[list]
+  const { action, search, empty, filter: name, filterLabel = 'Show', detail } = lists[list]
   const page = tab.locator('main')
   const actions = page.locator('table').getByRole('button', { name: action })
   const held = tab.locator('html[data-loading-people="true"]')
@@ -26,7 +30,7 @@ export const verifyPeopleResults = async ({ tab, width, open, list = 'recipients
     assert.equal(await actions.count(), 0, 'The old results were actionable while the next page was loading')
     assert.equal(await page.getByRole('button', { name: 'Show more', exact: true }).count(), 0)
     assert.equal(await page.getByText(empty, { exact: true }).count(), 0)
-    await tab.evaluate(() => window.dispatchEvent(new Event('newsletter:show-people')))
+    await tab.evaluate(() => window.dispatchEvent(new Event('comms:show-people')))
   }
 
   await open()
@@ -43,7 +47,7 @@ export const verifyPeopleResults = async ({ tab, width, open, list = 'recipients
     if (await filter.isVisible()) {
       await filter.click()
     } else {
-      await page.getByRole('button', { name: 'Show', exact: true }).click()
+      await page.getByRole('button', { name: filterLabel, exact: true }).click()
       await tab.getByRole('option', { name }).click()
     }
     await checkPending()

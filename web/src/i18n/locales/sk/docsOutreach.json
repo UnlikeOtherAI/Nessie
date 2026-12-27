@@ -58,7 +58,7 @@
   "delivery": {
     "title": "Sledujte dávku počas odosielania",
     "text": [
-      "Otvorte dávku z <strong>Dávok</strong>. Stránka počíta, čo bolo odoslané, na čo sa odpovedalo, čo zlyhalo, čo sa neodoslalo a čo nie je potvrdené, a <strong>Príjemcovia</strong> vypisuje každú osobu s tým, čo sa stalo. <strong>Zobraziť príjemcov</strong> zúži zoznam a riadok otvorí konverzáciu danej osoby.",
+      "Otvorte dávku z <strong>Dávok</strong>. Stránka počíta, čo bolo odoslané, na čo sa odpovedalo, čo zlyhalo, čo sa neodoslalo a čo nie je potvrdené, a <strong>Príjemcovia</strong> vypisuje každú osobu s tým, čo sa stalo. <strong>Zobraziť príjemcov</strong> zúži zoznam a riadok otvorí konverzáciu danej osoby. Vo webovej verzii predchádzajúce výsledky zmiznú, keď začnete nové vyhľadávanie alebo zmeníte filter.",
       "Ak sa minie SMS kredit, použite <strong>Dobíjať</strong> a stlačte <strong>Pokračovať</strong>. Ak pôvodný odosielateľ stratil prístup, niekto, kto môže odosielať z kanála, môže stlačiť <strong>Pokračovať</strong>. Stránka zobrazí čas opakovania, keď poskytovateľ požiada Nessie o spomalenie alebo je kanál dočasne nedostupný.",
       "Ak chcete zastaviť dávku, ktorá sa už odosiela, vyberte <strong>Viac</strong> › <strong>Zastaviť odosielanie</strong>. Správy už odovzdané poskytovateľovi sa môžu dokončiť. Ak chcete zastaviť naplánovanú dávku pred jej začiatkom, vyberte <strong>Viac</strong> › <strong>Zrušiť dávku</strong>. Ak chcete odoslať iné znenie, vytvorte novú dávku."
     ]
