@@ -89,7 +89,7 @@
         "<strong>Rendit</strong> i renditë rreshtat sipas deri në tre kolonave.",
         "<strong>Kolonat</strong> shfaq dhe fsheh kolonat.",
         "<strong>Përmblidh</strong> grupon rreshtat sipas një deri në tre kolonave dhe shfaq për çdo grup <strong>Numrin e rreshtave</strong> dhe, nëse dëshironi, totale, mesatare, vlerën më të ulët ose më të lartë, ose sa vlera të ndryshme ka një kolonë. Klikoni një grup për të parë rreshtat e tij.",
-        "<strong>Kërko në këtë tabelë</strong> gjen rreshtat ku çdo kolonë tekstuale përmban atë që shkruani.",
+        "<strong>Kërko në këtë tabelë</strong> gjen rreshtat ku çdo kolonë tekstuale përmban atë që shkruani. Kur ndryshoni kërkimin ose filtrin, përzgjedhja e rreshtave anulohet.",
         "Vija nën rrjetë mund të shfaqë një total për çdo kolonë: <strong>Shto një total</strong>, pastaj zgjidhni Të plotësuara, Bosh, Vlera të ndryshme, Totali, Mesatarja, Më e ulëta ose Më e larta. Numëron rreshtat që shfaq filtri dhe kërkimi.",
         "<strong>Datat në një filtër.</strong> Një kolonë datash mund të jetë gjithashtu <strong>këtë javë</strong>, <strong>këtë muaj</strong>, <strong>muajin e kaluar</strong> ose <strong>në ditët e fundit…</strong>.",
         "<strong>Datat në një përmbledhje.</strong> Kur gruponi sipas një kolone date, zgjidhni <strong>sipas ditës</strong>, <strong>sipas javës</strong>, <strong>sipas muajit</strong> ose <strong>sipas vitit</strong>. Fillon me muajin."

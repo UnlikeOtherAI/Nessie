@@ -89,7 +89,7 @@
         "<strong>Zoradiť</strong> zoradí riadky podľa najviac troch stĺpcov.",
         "<strong>Stĺpce</strong> zobrazia a skryjú stĺpce.",
         "<strong>Zhrnúť</strong> zoskupí riadky podľa jedného až troch stĺpcov a pri každej skupine ukáže <strong>Počet riadkov</strong> a podľa potreby súčty, priemery, najnižšiu alebo najvyššiu hodnotu, alebo koľko rôznych hodnôt má stĺpec. Kliknutím na skupinu uvidíte jej riadky.",
-        "<strong>Hľadať v tabuľke</strong> nájde riadky, v ktorých niektorý textový stĺpec obsahuje to, čo napíšete.",
+        "<strong>Hľadať v tabuľke</strong> nájde riadky, v ktorých niektorý textový stĺpec obsahuje to, čo napíšete. Zmenou vyhľadávania alebo filtra sa výber riadkov zruší.",
         "Riadok pod mriežkou môže zobraziť súčet pre každý stĺpec: <strong>Pridať súčet</strong>, potom zvoľte Vyplnené, Prázdne, Rôzne hodnoty, Súčet, Priemer, Najnižšia alebo Najvyššia. Počíta riadky, ktoré zobrazuje filter a hľadanie.",
         "<strong>Dátumy vo filtri.</strong> Stĺpec s dátumom môže byť aj <strong>tento týždeň</strong>, <strong>tento mesiac</strong>, <strong>minulý mesiac</strong> alebo <strong>za posledných… dní</strong>.",
         "<strong>Dátumy v súhrne.</strong> Keď zoskupujete podľa stĺpca s dátumom, vyberte <strong>podľa dňa</strong>, <strong>podľa týždňa</strong>, <strong>podľa mesiaca</strong> alebo <strong>podľa roka</strong>. Začína sa podľa mesiaca."

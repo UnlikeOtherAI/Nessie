@@ -89,7 +89,7 @@
         "<strong>Urutkan</strong> mengurutkan baris menurut hingga tiga kolom.",
         "<strong>Kolom</strong> menampilkan dan menyembunyikan kolom.",
         "<strong>Ringkas</strong> mengelompokkan baris menurut satu hingga tiga kolom dan menampilkan, untuk setiap grup, <strong>Jumlah baris</strong> serta, jika diinginkan, total, rata-rata, nilai terendah atau tertinggi, atau berapa banyak nilai berbeda dalam sebuah kolom. Klik grup untuk melihat barisnya.",
-        "<strong>Cari di tabel ini</strong> menemukan baris yang kolom teksnya berisi apa yang Anda ketik.",
+        "<strong>Cari di tabel ini</strong> menemukan baris yang kolom teksnya berisi apa yang Anda ketik. Saat Anda mengubah pencarian atau filter, pilihan baris dibatalkan.",
         "Baris di bawah kisi dapat menampilkan total untuk setiap kolom: <strong>Tambah total</strong>, lalu pilih Terisi, Kosong, Nilai berbeda, Total, Rata-rata, Terendah, atau Tertinggi. Ini menghitung baris yang ditampilkan filter dan pencarian.",
         "<strong>Tanggal dalam filter.</strong> Kolom tanggal juga dapat berisi <strong>minggu ini</strong>, <strong>bulan ini</strong>, <strong>bulan lalu</strong> atau <strong>dalam… hari terakhir</strong>.",
         "<strong>Tanggal dalam ringkasan.</strong> Saat Anda mengelompokkan menurut kolom tanggal, pilih <strong>per hari</strong>, <strong>per minggu</strong>, <strong>per bulan</strong> atau <strong>per tahun</strong>. Awalnya menurut bulan."

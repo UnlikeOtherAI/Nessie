@@ -89,7 +89,7 @@
         "<strong>Sorter</strong> sorterer radene på opptil tre kolonner.",
         "<strong>Kolonner</strong> viser og skjuler kolonner.",
         "<strong>Oppsummer</strong> grupperer radene på én til tre kolonner og viser for hver gruppe <strong>Antall rader</strong> og, hvis du vil, summer, gjennomsnitt, laveste eller høyeste verdi, eller hvor mange ulike verdier en kolonne har. Klikk på en gruppe for å se radene.",
-        "<strong>Søk i denne tabellen</strong> finner rader der en tekstkolonne inneholder det du skriver.",
+        "<strong>Søk i denne tabellen</strong> finner rader der en tekstkolonne inneholder det du skriver. Når du endrer søket eller filteret, fjernes markeringen av radene.",
         "Linjen under rutenettet kan vise en sum for hver kolonne: <strong>Legg til en sum</strong>, og velg deretter Utfylt, Tom, Ulike verdier, Sum, Gjennomsnitt, Laveste eller Høyeste. Den teller radene filteret og søket viser.",
         "<strong>Datoer i et filter.</strong> En datokolonne kan også være <strong>denne uken</strong>, <strong>denne måneden</strong>, <strong>forrige måned</strong> eller <strong>de siste … dagene</strong>.",
         "<strong>Datoer i en oppsummering.</strong> Når du grupperer etter en datokolonne, velger du <strong>etter dag</strong>, <strong>etter uke</strong>, <strong>etter måned</strong> eller <strong>etter år</strong>. Den starter med måned."

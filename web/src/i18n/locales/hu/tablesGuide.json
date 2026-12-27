@@ -89,7 +89,7 @@
         "A <strong>Rendezés</strong> a sorokat legfeljebb három oszlop szerint rendezi.",
         "Az <strong>Oszlopok</strong> megjeleníti és elrejti az oszlopokat.",
         "Az <strong>Összegzés</strong> a sorokat egy-három oszlop szerint csoportosítja, és minden csoporthoz megmutatja a <strong>Sorok száma</strong> értéket, valamint, ha kéri, az összegeket, átlagokat, a legkisebb vagy legnagyobb értéket, vagy azt, hány különböző érték van egy oszlopban. Kattintson egy csoportra a sorai megtekintéséhez.",
-        "A <strong>Keresés ebben a táblában</strong> azokat a sorokat találja meg, amelyekben valamely szöveges oszlop tartalmazza, amit beír.",
+        "A <strong>Keresés ebben a táblában</strong> azokat a sorokat találja meg, amelyekben valamely szöveges oszlop tartalmazza, amit beír. A keresés vagy a szűrő módosításakor megszűnik a sorok kijelölése.",
         "A rács alatti sor minden oszlophoz megjelenítheti az összeget: <strong>Összesítő hozzáadása</strong>, majd válassza a Kitöltött, Üres, Különböző értékek, Összeg, Átlag, Legkisebb vagy Legnagyobb lehetőséget. A szűrő és a keresés által megjelenített sorokat számolja.",
         "<strong>Dátumok szűrőben.</strong> Egy dátumoszlop lehet még <strong>ezen a héten</strong>, <strong>ebben a hónapban</strong>, <strong>az elmúlt hónapban</strong> vagy <strong>az elmúlt… napban</strong> is.",
         "<strong>Dátumok összesítésben.</strong> Ha dátumoszlop szerint csoportosít, válassza a <strong>naponként</strong>, <strong>hetenként</strong>, <strong>havonként</strong> vagy <strong>évenként</strong> lehetőséget. Alapértelmezésben havonként indul."

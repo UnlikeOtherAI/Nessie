@@ -89,7 +89,7 @@
         "<strong>Ordna</strong> jordna r-ringieli skont sa tliet kolonni.",
         "<strong>Kolonni</strong> juri u jaħbi kolonni.",
         "<strong>Sommarju</strong> jgħaqqad ir-ringieli skont kolonna waħda sa tlieta, u għal kull grupp juri l-<strong>Għadd tar-ringieli</strong> u, jekk trid, it-totali, il-medji, il-valur l-aktar baxx jew l-aktar għoli, jew kemm valuri differenti għandha kolonna. Ikklikkja grupp biex tara r-ringieli tiegħu.",
-        "<strong>Fittex f'din it-tabella</strong> isib ringieli fejn xi kolonna tat-test fiha dak li tikteb.",
+        "<strong>Fittex f'din it-tabella</strong> isib ringieli fejn xi kolonna tat-test fiha dak li tikteb. Meta tibdel it-tfittxija jew il-filtru, titneħħa l-għażla tar-ringieli.",
         "Il-linja taħt il-grilja tista' turi total għal kull kolonna: <strong>Żid total</strong>, imbagħad agħżel Mimli, Vojt, Valuri differenti, Total, Medja, Baxx jew Għoli. Tgħodd ir-ringieli li juri l-filtru u t-tfittxija.",
         "<strong>Dati f’filtru.</strong> Kolonna tad-data tista’ wkoll tkun <strong>din il-ġimgħa</strong>, <strong>dan ix-xahar</strong>, <strong>ix-xahar li għadda</strong> jew <strong>fl-aħħar… jiem</strong>.",
         "<strong>Dati f’sommarju.</strong> Meta tiggruppa b’kolonna tad-data, agħżel <strong>b’kull jum</strong>, <strong>b’kull ġimgħa</strong>, <strong>b’kull xahar</strong> jew <strong>b’kull sena</strong>. Jibda b’kull xahar."

@@ -89,7 +89,7 @@
         "<strong>Ordenar</strong> ordena las filas por hasta tres columnas.",
         "<strong>Columnas</strong> muestra y oculta columnas.",
         "<strong>Resumir</strong> agrupa las filas por una a tres columnas y muestra, para cada grupo, el <strong>Número de filas</strong> y, si lo quieres, totales, medias, el valor más bajo o más alto, o cuántos valores distintos tiene una columna. Haz clic en un grupo para ver sus filas.",
-        "<strong>Buscar en esta tabla</strong> encuentra las filas en las que alguna columna de texto contiene lo que escribes.",
+        "<strong>Buscar en esta tabla</strong> encuentra las filas en las que alguna columna de texto contiene lo que escribes. Al cambiar la búsqueda o el filtro, se desmarcan las filas seleccionadas.",
         "La línea bajo la cuadrícula puede mostrar un total por columna: <strong>Añadir un total</strong>, y luego elige Rellenas, Vacío, Valores distintos, Total, Media, Mínimo o Máximo. Cuenta las filas que muestran el filtro y la búsqueda.",
         "<strong>Fechas en un filtro.</strong> Una columna de fecha también puede ser <strong>esta semana</strong>, <strong>este mes</strong>, <strong>el mes pasado</strong> o <strong>en los últimos… días</strong>.",
         "<strong>Fechas en un resumen.</strong> Cuando agrupas por una columna de fecha, elige <strong>por día</strong>, <strong>por semana</strong>, <strong>por mes</strong> o <strong>por año</strong>. Empieza por mes."

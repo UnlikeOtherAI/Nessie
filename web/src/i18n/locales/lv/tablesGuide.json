@@ -89,7 +89,7 @@
         "<strong>Kārtot</strong> sakārto rindas pēc līdz trim kolonnām.",
         "<strong>Kolonnas</strong> rāda un slēpj kolonnas.",
         "<strong>Apkopot</strong> grupē rindas pēc vienas līdz trim kolonnām un katrai grupai rāda <strong>Rindu skaitu</strong> un, ja vēlaties, summas, vidējos, zemāko vai augstāko vērtību vai to, cik dažādu vērtību ir kolonnā. Noklikšķiniet uz grupas, lai redzētu tās rindas.",
-        "<strong>Meklēt šajā tabulā</strong> atrod rindas, kurās kāda teksta kolonna satur to, ko ierakstāt.",
+        "<strong>Meklēt šajā tabulā</strong> atrod rindas, kurās kāda teksta kolonna satur to, ko ierakstāt. Mainot meklēšanas vaicājumu vai filtru, rindu atlase tiek atcelta.",
         "Rindā zem režģa var rādīt katras kolonnas summu: <strong>Pievienot summu</strong>, tad izvēlieties Aizpildīts, Tukšs, Dažādas vērtības, Summa, Vidējais, Zemākā vai Augstākā. Tā skaita rindas, ko rāda filtrs un meklēšana.",
         "<strong>Datumi filtrā.</strong> Datumu kolonnai var būt arī <strong>šī nedēļa</strong>, <strong>šis mēnesis</strong>, <strong>pagājušais mēnesis</strong> vai <strong>pēdējās… dienas</strong>.",
         "<strong>Datumi kopsavilkumā.</strong> Kad grupējat pēc datumu kolonnas, izvēlieties <strong>pēc dienas</strong>, <strong>pēc nedēļas</strong>, <strong>pēc mēneša</strong> vai <strong>pēc gada</strong>. Sākumā tā ir pēc mēneša."

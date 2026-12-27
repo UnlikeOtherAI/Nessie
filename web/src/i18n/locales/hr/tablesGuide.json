@@ -89,7 +89,7 @@
         "<strong>Sortiraj</strong> poredaje redke po najviše tri stupca.",
         "<strong>Stupci</strong> prikazuje i skriva stupce.",
         "<strong>Sažmi</strong> grupira redke po jednom do tri stupca i prikazuje, za svaku grupu, <strong>Broj redaka</strong> i, ako želite, zbrojeve, prosjeke, najmanju ili najveću vrijednost, ili koliko različitih vrijednosti ima stupac. Kliknite grupu da vidite njezine redke.",
-        "<strong>Pretraži ovu tablicu</strong> pronalazi redke u kojima neki tekstualni stupac sadrži ono što upišete.",
+        "<strong>Pretraži ovu tablicu</strong> pronalazi redke u kojima neki tekstualni stupac sadrži ono što upišete. Promjenom pretraživanja ili filtra poništava se odabir redaka.",
         "Red ispod mreže može prikazati zbroj za svaki stupac: <strong>Dodaj ukupno</strong>, zatim odaberite Ispunjeno, Prazno, Različite vrijednosti, Ukupno, Prosjek, Najniža ili Najviša. Broji retke koje prikazuju filtar i pretraga.",
         "<strong>Datumi u filtru.</strong> Stupac s datumom može biti i <strong>ovaj tjedan</strong>, <strong>ovaj mjesec</strong>, <strong>prošli mjesec</strong> ili <strong>u zadnjih… dana</strong>.",
         "<strong>Datumi u sažetku.</strong> Kada grupirate po stupcu s datumom, odaberite <strong>po danu</strong>, <strong>po tjednu</strong>, <strong>po mjesecu</strong> ili <strong>po godini</strong>. Početno je po mjesecu."

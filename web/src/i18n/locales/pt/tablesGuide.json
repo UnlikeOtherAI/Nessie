@@ -89,7 +89,7 @@
         "<strong>Ordenar</strong> ordena as linhas por até três colunas.",
         "<strong>Colunas</strong> mostra e oculta colunas.",
         "<strong>Resumir</strong> agrupa as linhas por uma a três colunas e mostra, para cada grupo, o <strong>Número de linhas</strong> e, se quiser, totais, médias, o valor mais baixo ou mais alto, ou quantos valores diferentes tem uma coluna. Clique num grupo para ver as suas linhas.",
-        "<strong>Pesquisar esta tabela</strong> encontra linhas em que alguma coluna de texto contém o que escreve.",
+        "<strong>Pesquisar esta tabela</strong> encontra linhas em que alguma coluna de texto contém o que escreve. Ao alterar a pesquisa ou o filtro, a seleção de linhas é anulada.",
         "A linha abaixo da grelha pode mostrar um total por coluna: <strong>Adicionar um total</strong>, e depois escolha Preenchido, Vazio, Valores diferentes, Total, Média, Mais baixo ou Mais alto. Conta as linhas que o filtro e a pesquisa mostram.",
         "<strong>Datas num filtro.</strong> Uma coluna de data também pode ser <strong>esta semana</strong>, <strong>este mês</strong>, <strong>o mês passado</strong> ou <strong>nos últimos… dias</strong>.",
         "<strong>Datas num resumo.</strong> Quando agrupa por uma coluna de data, escolha <strong>por dia</strong>, <strong>por semana</strong>, <strong>por mês</strong> ou <strong>por ano</strong>. Começa por mês."

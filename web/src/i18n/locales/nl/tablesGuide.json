@@ -89,7 +89,7 @@
         "<strong>Sorteren</strong> ordent de rijen op maximaal drie kolommen.",
         "<strong>Kolommen</strong> toont en verbergt kolommen.",
         "<strong>Samenvatten</strong> groepeert de rijen op één tot drie kolommen en toont per groep het <strong>Aantal rijen</strong> en, als je wilt, totalen, gemiddelden, de laagste of hoogste waarde, of hoeveel verschillende waarden een kolom heeft. Klik op een groep om de rijen te zien.",
-        "<strong>Deze tabel doorzoeken</strong> vindt rijen waarin een tekstkolom bevat wat je typt.",
+        "<strong>Deze tabel doorzoeken</strong> vindt rijen waarin een tekstkolom bevat wat je typt. Als je de zoekopdracht of het filter wijzigt, verdwijnt de selectie van rijen.",
         "De regel onder het raster kan een totaal per kolom tonen: <strong>Totaal toevoegen</strong>, en kies dan Ingevuld, Leeg, Verschillende waarden, Totaal, Gemiddelde, Laagste of Hoogste. Hij telt de rijen die het filter en de zoekopdracht tonen.",
         "<strong>Datums in een filter.</strong> Een datumkolom kan ook <strong>deze week</strong>, <strong>deze maand</strong>, <strong>vorige maand</strong> of <strong>in de laatste… dagen</strong> zijn.",
         "<strong>Datums in een overzicht.</strong> Wanneer je groepeert op een datumkolom, kies je <strong>per dag</strong>, <strong>per week</strong>, <strong>per maand</strong> of <strong>per jaar</strong>. Het begint met per maand."

@@ -89,7 +89,7 @@
         "<strong>排序</strong>可按最多三列对行进行排序。",
         "<strong>列</strong>用于显示和隐藏列。",
         "<strong>汇总</strong>会按一到三列对行进行分组，并为每组显示<strong>行数</strong>，此外还可选择总和、平均值、最小或最大值，或某列有多少个不同的值。点击某个分组即可查看其中的行。",
-        "<strong>在此表格中搜索</strong>会查找任意文本列包含你输入内容的行。",
+        "<strong>在此表格中搜索</strong>会查找任意文本列包含你输入内容的行。更改搜索条件或筛选条件后，已选中的行会取消选中。",
         "表格下方的一行可以显示每列的合计：点击<strong>添加合计</strong>，然后选择已填写、空白、不同值、总计、平均值、最小值或最大值。它统计筛选和搜索所显示的行。",
         "<strong>筛选中的日期。</strong>日期列还可以设置为<strong>本周</strong>、<strong>本月</strong>、<strong>上个月</strong>或<strong>最近…天</strong>。",
         "<strong>汇总中的日期。</strong>按日期列分组时，可选择<strong>按日</strong>、<strong>按周</strong>、<strong>按月</strong>或<strong>按年</strong>。默认从按月开始。"

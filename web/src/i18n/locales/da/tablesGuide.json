@@ -89,7 +89,7 @@
         "<strong>Sortér</strong> ordner rækkerne efter op til tre kolonner.",
         "<strong>Kolonner</strong> viser og skjuler kolonner.",
         "<strong>Opsummér</strong> grupperer rækkerne efter en til tre kolonner og viser for hver gruppe <strong>Antal rækker</strong> og, hvis du vil, summer, gennemsnit, laveste eller højeste værdi, eller hvor mange forskellige værdier en kolonne har. Klik på en gruppe for at se dens rækker.",
-        "<strong>Søg i denne tabel</strong> finder rækker, hvor en tekstkolonne indeholder det, du skriver.",
+        "<strong>Søg i denne tabel</strong> finder rækker, hvor en tekstkolonne indeholder det, du skriver. Når du ændrer søgningen eller filteret, fjernes markeringen af rækkerne.",
         "Linjen under gitteret kan vise en total for hver kolonne: <strong>Tilføj en total</strong>, og vælg Udfyldt, Tom, Forskellige værdier, Total, Gennemsnit, Laveste eller Højeste. Den tæller de rækker, filteret og søgningen viser.",
         "<strong>Datoer i et filter.</strong> En datokolonne kan også være <strong>denne uge</strong>, <strong>denne måned</strong>, <strong>sidste måned</strong> eller <strong>inden for de sidste… dage</strong>.",
         "<strong>Datoer i en oversigt.</strong> Når du grupperer efter en datokolonne, vælg <strong>efter dag</strong>, <strong>efter uge</strong>, <strong>efter måned</strong> eller <strong>efter år</strong>. Den starter med måned."

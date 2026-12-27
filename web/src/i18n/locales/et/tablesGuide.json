@@ -89,7 +89,7 @@
         "<strong>Sorteeri</strong> järjestab read kuni kolme veeru järgi.",
         "<strong>Veerud</strong> näitab ja peidab veerge.",
         "<strong>Koonda</strong> rühmitab read ühe kuni kolme veeru järgi ning näitab iga rühma kohta <strong>Ridade arvu</strong> ja soovi korral summasid, keskmisi, madalaimat või kõrgeimat väärtust või seda, mitu erinevat väärtust veerus on. Klõpsa rühmal, et näha selle ridu.",
-        "<strong>Otsi seda andmetabelit</strong> leiab read, kus mis tahes tekstiveerg sisaldab sinu kirjutatut.",
+        "<strong>Otsi seda andmetabelit</strong> leiab read, kus mis tahes tekstiveerg sisaldab sinu kirjutatut. Otsingu või filtri muutmisel tühistatakse ridade valik.",
         "Ruudustiku all olev rida võib näidata iga veeru kogusummat: <strong>Lisa kokku</strong>, seejärel vali Täidetud, Tühi, Erinevad väärtused, Kogusumma, Keskmine, Madalaim või Kõrgeim. See loeb ridu, mida filter ja otsing näitavad.",
         "<strong>Kuupäevad filtris.</strong> Kuupäevaveerg võib olla ka <strong>sel nädalal</strong>, <strong>sel kuul</strong>, <strong>eelmisel kuul</strong> või <strong>viimased… päeva</strong>.",
         "<strong>Kuupäevad kokkuvõttes.</strong> Kui grupeerid kuupäevaveeru järgi, vali <strong>päeva kaupa</strong>, <strong>nädala kaupa</strong>, <strong>kuu kaupa</strong> või <strong>aasta kaupa</strong>. Alguses on valitud kuu järgi."

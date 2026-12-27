@@ -89,7 +89,7 @@
         "<strong>Sortera</strong> ordnar raderna efter upp till tre kolumner.",
         "<strong>Kolumner</strong> visar och döljer kolumner.",
         "<strong>Sammanfatta</strong> grupperar raderna efter en till tre kolumner och visar för varje grupp <strong>Antal rader</strong> och, om du vill, summor, medelvärden, lägsta eller högsta värde, eller hur många olika värden en kolumn har. Klicka på en grupp för att se dess rader.",
-        "<strong>Sök i den här tabellen</strong> hittar rader där någon textkolumn innehåller det du skriver.",
+        "<strong>Sök i den här tabellen</strong> hittar rader där någon textkolumn innehåller det du skriver. När du ändrar sökningen eller filtret avmarkeras raderna.",
         "Raden under tabellen kan visa en summa för varje kolumn: <strong>Lägg till en summa</strong>, och välj sedan Ifylld, Tom, Olika värden, Summa, Medelvärde, Lägsta eller Högsta. Den räknar de rader som filtret och sökningen visar.",
         "<strong>Datum i ett filter.</strong> En datumkolumn kan också vara <strong>denna vecka</strong>, <strong>denna månad</strong>, <strong>förra månaden</strong> eller <strong>under de senaste… dagarna</strong>.",
         "<strong>Datum i en sammanfattning.</strong> När du grupperar efter en datumkolumn, välj <strong>per dag</strong>, <strong>per vecka</strong>, <strong>per månad</strong> eller <strong>per år</strong>. Det börjar med per månad."

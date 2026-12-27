@@ -35,6 +35,7 @@ type GridRowProps = {
   editing: GridEditing | null
   checked: boolean
   canEdit: boolean
+  canSelect: boolean
   locale: string
   yesNo: { yes: string; no: string }
   events: GridRowEvents
@@ -44,8 +45,8 @@ type GridRowProps = {
 
 /** One row: its number (a tick on hover), then each cell, the first fixed while the rest scroll sideways. */
 export const GridRow = memo(({
-  canEdit, checked, columns, cursor, editing, events, flashing, height, index, locale, row, selected, top, widths,
-  yesNo,
+  canEdit, canSelect, checked, columns, cursor, editing, events, flashing, height, index, locale, row, selected, top,
+  widths, yesNo,
 }: GridRowProps) => {
   const { t } = useTranslation('tablesGrid')
   const number = index + 1
@@ -63,7 +64,7 @@ export const GridRow = memo(({
         {canEdit ? (
           <input aria-label={t('selection.row', { number: formatCount(number) })} checked={checked}
             className={`h-4 w-4 accent-[var(--accent)] ${checked ? '' : 'hidden group-hover/row:block focus:block'}`}
-            onChange={() => events.check(row)} type="checkbox" />
+            disabled={!canSelect} onChange={() => events.check(row)} type="checkbox" />
         ) : null}
         {/* Its own layer, without a background, so the number is drawn with greyscale smoothing: on Windows,
             ClearType's colour fringes made thin light digits read as two colours, 1 to 9 and 10 up. */}

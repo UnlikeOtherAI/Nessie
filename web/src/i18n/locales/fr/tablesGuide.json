@@ -89,7 +89,7 @@
         "<strong>Trier</strong> ordonne les lignes selon jusqu’à trois colonnes.",
         "<strong>Colonnes</strong> affiche et masque des colonnes.",
         "<strong>Résumer</strong> regroupe les lignes selon une à trois colonnes et affiche, pour chaque groupe, le <strong>Nombre de lignes</strong> et, si vous le voulez, des totaux, des moyennes, la valeur la plus basse ou la plus haute, ou le nombre de valeurs différentes d’une colonne. Cliquez sur un groupe pour voir ses lignes.",
-        "<strong>Rechercher dans ce tableau</strong> trouve les lignes dont une colonne de texte contient ce que vous saisissez.",
+        "<strong>Rechercher dans ce tableau</strong> trouve les lignes dont une colonne de texte contient ce que vous saisissez. Si vous modifiez la recherche ou le filtre, les lignes sont désélectionnées.",
         "La ligne sous la grille peut afficher un total pour chaque colonne : <strong>Ajouter un total</strong>, puis choisissez Rempli, Vide, Valeurs différentes, Total, Moyenne, Le plus bas ou Le plus haut. Elle compte les lignes que montrent le filtre et la recherche.",
         "<strong>Dates dans un filtre.</strong> Une colonne de dates peut aussi être <strong>cette semaine</strong>, <strong>ce mois-ci</strong>, <strong>le mois dernier</strong> ou <strong>dans les derniers… jours</strong>.",
         "<strong>Dates dans une synthèse.</strong> Lorsque vous regroupez par une colonne de dates, choisissez <strong>par jour</strong>, <strong>par semaine</strong>, <strong>par mois</strong> ou <strong>par année</strong>. Le réglage de départ est par mois."
