@@ -54,7 +54,8 @@ and returns enabled. The fixture contract is in `mobile/test/tablet-native/sign-
 
 ## Desktop companion
 
-`test:e2e:executor-companion` uses a simulated Desktop bridge. After the
+`test:e2e:executor-companion` uses the same simulated Desktop bridge as
+`/e2e/executor-companion/index.html?scene=recovery` in a browser. After the
 first status read fails, Retry should show the running computer. Stop once.
 While the shell reports a pending stop, Start and Stop must be absent and
 Forget disabled. Fail the next status read, retry and confirm that Start and
@@ -115,6 +116,8 @@ Neither should show the private T3 switch. Claude and All show Fix the login
 redirect. With `&readFailure=t3`, the first T3 read fails. With
 `&readFailure=t3-refresh`, switch from All to Codex then T3 to fail the refresh
 after an empty read. Check Retry in both cases and the empty result after Retry.
+These two failure samples suspend automatic foreground and timer refreshes
+so the failed read stays visible. Add `&poll=on` to observe automatic recovery.
 For the installed Dev fixture, enable `DEV_NATIVE_SESSION_FILTERS=1` alongside
 `DEV_NATIVE_FIXTURE=1`. Open the shared Maxis computer's sessions. T3 shows
 no active sessions, without saying the feed is off. Codex and Claude explain

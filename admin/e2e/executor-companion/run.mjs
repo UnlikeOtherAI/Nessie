@@ -20,59 +20,10 @@ try {
     deviceScaleFactor: 1,
     viewport: { height: 900, width: 1280 },
   })
-  await context.addInitScript(({ activeExecutorId }) => {
-    let callbackId = 0
-    const callbacks = new Map()
-    const recovery = new URLSearchParams(location.search).get('scene') === 'recovery'
-    const actions = []
-    window.__companionFixture = { actions, reads: 0 }
-    window.__nessieDesktopPlatform = 'windows'
-    window.__TAURI_EVENT_PLUGIN_INTERNALS__ = {
-      unregisterListener: () => undefined,
-    }
-    window.__TAURI_INTERNALS__ = {
-      invoke: async (command, payload) => {
-        if (command === 'executor_companion_status') {
-          const attempt = ++window.__companionFixture.reads
-          if (recovery && (attempt === 1 || attempt === 4)) throw new Error('Status unavailable on this device.')
-          return {
-            availability: 'available',
-            executors: [{
-              daemonStatus: recovery && attempt >= 5 ? 'stopped' : recovery && attempt >= 3 ? 'stopping' : 'running',
-              executorId: activeExecutorId,
-              operationKeys: ['file.list', 'file.read', 'file.write', 'workspace.review', 'sandbox.stop'],
-              workspaceConfigured: true,
-              workspaceLabel: 'Nessie',
-            }],
-            platform: 'windows',
-            reason: 'This signed Windows release can run the local executor companion.',
-          }
-        }
-        if (command.startsWith('executor_companion_')) {
-          actions.push({ command, executorId: payload?.executorId })
-          throw new Error('Still stopping this computer.')
-        }
-        if (command === 'plugin:window|is_maximized' || command === 'plugin:window|is_fullscreen') return false
-        if (command === 'plugin:event|listen') return 1
-        return null
-      },
-      metadata: {
-        currentWebview: { label: 'main', windowLabel: 'main' },
-        currentWindow: { label: 'main' },
-      },
-      transformCallback: (callback) => {
-        callbackId += 1
-        callbacks.set(callbackId, callback)
-        return callbackId
-      },
-      unregisterCallback: (id) => callbacks.delete(id),
-    }
-  }, { activeExecutorId: executorId })
-
   page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto(`${ADMIN_URL}/e2e/executor-companion/index.html`)
+  await page.goto(`${ADMIN_URL}/e2e/executor-companion/index.html?scene=running`)
   await page.getByRole('heading', { name: 'Nessie Desktop companion' }).waitFor()
   const stop = page.getByRole('button', { name: 'Stop computer', exact: true })
   await stop.waitFor()
