@@ -56,7 +56,7 @@
   "before": {
     "title": "Înainte de a folosi browserul din cloud",
     "steps": [
-      "Un superutilizator al instanței Nessie configurează contul comun Browserbase la <strong>Superutilizatori → Browsere în cloud</strong>. Nessie furnizează acest cont, deci nu conectați unul și nu aveți nevoie de o cheie API. Verificați soldul prepaid la <strong>Credite și facturare</strong>. Timpul de browser se facturează pe minut început, la prețul afișat în setările browserului. Nessie plătește abonamentul lunar fix.",
+      "Un superutilizator al instanței Nessie configurează contul comun Browserbase la <strong>Superutilizatori → Browsere în cloud</strong>. Nessie furnizează acest cont, deci nu conectați unul și nu aveți nevoie de o cheie API. Verificați soldul prepaid la <strong>Credite și facturare</strong>. Timpul de browser se facturează pe minut început, la prețul afișat în setările browserului. Nessie plătește abonamentul lunar fix. Formularul de configurare al superutilizatorului indică dacă lipsește cheia API sau ID-ul proiectului.",
       "Dacă browserul indică faptul că facturarea necesită atenție, alegeți <strong>Deschide facturarea</strong> sau contactați administratorul organizației.",
       "Activați <strong>Browser</strong> din <strong>Avansat</strong> → <strong>Acces</strong> al agentului, ca să permiteți navigarea cloud cu plată.",
       "Autentificați-vă o dată în conturile pe care trebuie să le folosească agentul, cum este descris la <signIn>Autentificări și parole</signIn>."

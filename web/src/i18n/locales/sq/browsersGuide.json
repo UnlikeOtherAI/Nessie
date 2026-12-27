@@ -56,7 +56,7 @@
   "before": {
     "title": "Para se të përdorni shfletuesin në renë kompjuterike",
     "steps": [
-      "Një superpërdorues i instancës Nessie e konfiguron llogarinë e përbashkët të Browserbase nën <strong>Superpërdoruesit → Shfletuesit në cloud</strong>. Nessie e siguron atë llogari, kështu që ti nuk lidh një të tillë dhe nuk të duhet çelës API. Kontrollo bilancin paraprak te <strong>Kredite dhe faturimi</strong>. Koha e shfletuesit faturohet për çdo minutë të filluar, me çmimin e shfaqur te cilësimet e shfletuesit. Nessie paguan abonimin e fiksuar mujor.",
+      "Një superpërdorues i instancës Nessie e konfiguron llogarinë e përbashkët të Browserbase nën <strong>Superpërdoruesit → Shfletuesit në cloud</strong>. Nessie e siguron atë llogari, kështu që ti nuk lidh një të tillë dhe nuk të duhet çelës API. Kontrollo bilancin paraprak te <strong>Kredite dhe faturimi</strong>. Koha e shfletuesit faturohet për çdo minutë të filluar, me çmimin e shfaqur te cilësimet e shfletuesit. Nessie paguan abonimin e fiksuar mujor. Formulari i konfigurimit për superpërdoruesin tregon nëse mungon çelësi i API-së ose ID-ja e projektit.",
       "Nëse shfletuesi njofton se faturimi kërkon vëmendje, zgjidhni <strong>Hap faturimin</strong> ose kontaktoni administratorin e organizatës suaj.",
       "Ndiz <strong>Shfletuesi</strong> nën <strong>Të avancuara</strong> → <strong>Qasja</strong> të agjentit për të lejuar shfletimin e paguar në cloud.",
       "Hyni një herë në llogaritë që duhet të përdorë agjenti, si përshkruhet te <signIn>Hyrjet dhe fjalëkalimet</signIn>."

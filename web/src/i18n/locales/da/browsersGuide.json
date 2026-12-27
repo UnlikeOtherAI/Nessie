@@ -56,7 +56,7 @@
   "before": {
     "title": "Før du bruger cloudbrowseren",
     "steps": [
-      "En superbruger på Nessie-installationen opsætter den fælles Browserbase-konto under <strong>Superbrugere → Cloudbrowsere</strong>. Nessie leverer den konto, så du forbinder ikke en selv, og du har ikke brug for en API-nøgle. Tjek din forudbetalte saldo under <strong>Kreditter og fakturering</strong>. Browsertid faktureres pr. påbegyndt minut til den pris, der vises i browserindstillingerne. Nessie betaler det faste månedlige abonnement.",
+      "En superbruger på Nessie-installationen opsætter den fælles Browserbase-konto under <strong>Superbrugere → Cloudbrowsere</strong>. Nessie leverer den konto, så du forbinder ikke en selv, og du har ikke brug for en API-nøgle. Tjek din forudbetalte saldo under <strong>Kreditter og fakturering</strong>. Browsertid faktureres pr. påbegyndt minut til den pris, der vises i browserindstillingerne. Nessie betaler det faste månedlige abonnement. Formularen til superbrugere viser, hvis API-nøglen eller projekt-id’et mangler.",
       "Hvis browseren meddeler, at faktureringen kræver opmærksomhed, skal du vælge <strong>Åbn fakturering</strong> eller kontakte din organisations administrator.",
       "Slå <strong>Browser</strong> til under agentens <strong>Avanceret</strong> → <strong>Adgang</strong> for at tillade betalt cloudbrowsing.",
       "Log ind én gang på de konti, agenten skal bruge, som beskrevet under <signIn>Logins og adgangskoder</signIn>."

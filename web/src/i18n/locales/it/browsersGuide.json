@@ -56,7 +56,7 @@
   "before": {
     "title": "Prima di usare il browser cloud",
     "steps": [
-      "Un superutente dell’istanza di Nessie configura l’account Browserbase condiviso in <strong>Superutenti → Browser cloud</strong>. Nessie fornisce quell’account, quindi non ne colleghi uno e non ti serve una chiave API. Controlla il saldo prepagato in <strong>Crediti e fatturazione</strong>. Il tempo del browser è addebitato per ogni minuto iniziato, al prezzo indicato nelle impostazioni del browser. Nessie paga l’abbonamento mensile fisso.",
+      "Un superutente dell’istanza di Nessie configura l’account Browserbase condiviso in <strong>Superutenti → Browser cloud</strong>. Nessie fornisce quell’account, quindi non ne colleghi uno e non ti serve una chiave API. Controlla il saldo prepagato in <strong>Crediti e fatturazione</strong>. Il tempo del browser è addebitato per ogni minuto iniziato, al prezzo indicato nelle impostazioni del browser. Nessie paga l’abbonamento mensile fisso. Il modulo di configurazione del superutente segnala se manca la chiave API o l’ID del progetto.",
       "Se il browser indica che occorre verificare la fatturazione, scegli <strong>Apri Fatturazione</strong> o contatta l’amministratore della tua organizzazione.",
       "Attiva <strong>Browser</strong> in <strong>Avanzate</strong> → <strong>Accesso</strong> dell’agente per permettere la navigazione a pagamento nel cloud.",
       "Accedi una volta agli account che l’agente deve usare, come descritto in <signIn>Accessi e password</signIn>."

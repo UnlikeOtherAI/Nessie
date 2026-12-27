@@ -56,7 +56,7 @@
   "before": {
     "title": "Sebelum menggunakan peramban cloud",
     "steps": [
-      "Superuser instance Nessie mengatur akun Browserbase bersama di <strong>Pengguna super → Peramban cloud</strong>. Nessie menyediakan akun itu, jadi Anda tidak perlu menghubungkan akun dan tidak memerlukan kunci API. Periksa saldo prabayar Anda di <strong>Kredit dan penagihan</strong>. Waktu browser ditagih per menit yang dimulai, dengan harga yang ditampilkan di pengaturan browser. Nessie membayar langganan bulanan tetap.",
+      "Superuser instance Nessie mengatur akun Browserbase bersama di <strong>Pengguna super → Peramban cloud</strong>. Nessie menyediakan akun itu, jadi Anda tidak perlu menghubungkan akun dan tidak memerlukan kunci API. Periksa saldo prabayar Anda di <strong>Kredit dan penagihan</strong>. Waktu browser ditagih per menit yang dimulai, dengan harga yang ditampilkan di pengaturan browser. Nessie membayar langganan bulanan tetap. Formulir pengaturan pengguna super menunjukkan jika kunci API atau ID proyek belum diisi.",
       "Jika browser menyatakan bahwa penagihan perlu ditinjau, pilih <strong>Buka Penagihan</strong> atau hubungi administrator organisasi Anda.",
       "Nyalakan <strong>Peramban</strong> di bawah <strong>Lanjutan</strong> → <strong>Akses</strong> milik agen untuk mengizinkan penelusuran cloud berbayar.",
       "Masuk sekali ke akun yang harus digunakan agen, seperti dijelaskan di <signIn>Masuk dan kata sandi</signIn>."

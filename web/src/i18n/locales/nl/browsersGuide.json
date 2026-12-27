@@ -56,7 +56,7 @@
   "before": {
     "title": "Voordat je de cloudbrowser gebruikt",
     "steps": [
-      "Een supergebruiker van de Nessie-installatie stelt het gedeelde Browserbase-account in onder <strong>Supergebruikers → Cloudbrowsers</strong>. Nessie levert dat account, dus jij koppelt er geen en hebt geen API-sleutel nodig. Controleer je vooruitbetaalde saldo onder <strong>Credits en facturering</strong>. Browsertijd wordt per begonnen minuut gefactureerd, tegen de prijs die in de browserinstellingen staat. Nessie betaalt het vaste maandabonnement.",
+      "Een supergebruiker van de Nessie-installatie stelt het gedeelde Browserbase-account in onder <strong>Supergebruikers → Cloudbrowsers</strong>. Nessie levert dat account, dus jij koppelt er geen en hebt geen API-sleutel nodig. Controleer je vooruitbetaalde saldo onder <strong>Credits en facturering</strong>. Browsertijd wordt per begonnen minuut gefactureerd, tegen de prijs die in de browserinstellingen staat. Nessie betaalt het vaste maandabonnement. Het instelformulier voor de supergebruiker geeft aan of de API-sleutel of de project-ID ontbreekt.",
       "Als de browser meldt dat de facturering aandacht nodig heeft, kies dan <strong>Facturering openen</strong> of neem contact op met de beheerder van je organisatie.",
       "Zet <strong>Browser</strong> aan onder <strong>Geavanceerd</strong> → <strong>Toegang</strong> van de agent om betaald browsen in de cloud toe te staan.",
       "Meld je één keer aan bij de accounts die de agent moet gebruiken, zoals beschreven onder <signIn>Aanmeldingen en wachtwoorden</signIn>."

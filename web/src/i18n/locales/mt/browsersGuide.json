@@ -56,7 +56,7 @@
   "before": {
     "title": "Qabel tuża l-brawżer fil-cloud",
     "steps": [
-      "Superuser tal-istanza ta' Nessie jistabbilixxi l-kont tal-browser kondiviż ta' Browserbase taħt <strong>Super users → Browsers fuq il-cloud</strong>. Nessie jipprovdi dak il-kont, allura ma tgħaqqadx wieħed tiegħek u m'għandekx bżonn API key. Iċċekkja l-bilanċ bil-quddiem tiegħek taħt <strong>Krediti u kontijiet</strong>. Il-ħin tal-browser jinħallas għal kull minuta mibdija, bil-prezz li jidher fl-impostazzjonijiet tal-browser. Nessie iħallas is-sottoskrizzjoni fissa ta' kull xahar.",
+      "Superuser tal-istanza ta' Nessie jistabbilixxi l-kont tal-browser kondiviż ta' Browserbase taħt <strong>Super users → Browsers fuq il-cloud</strong>. Nessie jipprovdi dak il-kont, allura ma tgħaqqadx wieħed tiegħek u m'għandekx bżonn API key. Iċċekkja l-bilanċ bil-quddiem tiegħek taħt <strong>Krediti u kontijiet</strong>. Il-ħin tal-browser jinħallas għal kull minuta mibdija, bil-prezz li jidher fl-impostazzjonijiet tal-browser. Nessie iħallas is-sottoskrizzjoni fissa ta' kull xahar. Il-formola tas-superutent turi jekk tkunx nieqsa ċ-ċavetta tal-API jew l-ID tal-proġett.",
       "Jekk il-brawżer jgħid li l-kontijiet jeħtieġu attenzjoni, agħżel <strong>Iftaħ il-kontijiet</strong> jew ikkuntattja lill-amministratur tal-organizzazzjoni tiegħek.",
       "Iswitch <strong>Browser</strong> taħt <strong>Avvanzat</strong> → <strong>Aċċess</strong> tal-aġent biex tippermetti tfittxija bl-ħlas fuq il-cloud.",
       "Idħol darba fil-kontijiet li l-aġent għandu juża, kif jinġieb fuq <signIn>Dħul u passwords</signIn>."

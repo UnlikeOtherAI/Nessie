@@ -56,7 +56,7 @@
   "before": {
     "title": "Prije upotrebe preglednika u oblaku",
     "steps": [
-      "Superkorisnik Nessie instance postavlja zajednički račun Browserbase pod <strong>Superkorisnici → Preglednici u oblaku</strong>. Nessie osigurava taj račun, pa ne povezujete vlastiti i ne trebate API ključ. Provjerite unaprijed plaćeno stanje pod <strong>Stanje i naplata</strong>. Vrijeme preglednika naplaćuje se po započetoj minuti, po cijeni prikazanoj u postavkama preglednika. Nessie plaća fiksnu mjesečnu pretplatu.",
+      "Superkorisnik Nessie instance postavlja zajednički račun Browserbase pod <strong>Superkorisnici → Preglednici u oblaku</strong>. Nessie osigurava taj račun, pa ne povezujete vlastiti i ne trebate API ključ. Provjerite unaprijed plaćeno stanje pod <strong>Stanje i naplata</strong>. Vrijeme preglednika naplaćuje se po započetoj minuti, po cijeni prikazanoj u postavkama preglednika. Nessie plaća fiksnu mjesečnu pretplatu. Obrazac za superkorisnika označava ako nedostaje API ključ ili ID projekta.",
       "Ako preglednik javi da naplata zahtijeva pozornost, odaberite <strong>Otvori naplatu</strong> ili se obratite administratoru svoje organizacije.",
       "Uključite <strong>Preglednik</strong> pod agentovim <strong>Napredno</strong> → <strong>Pristup</strong> da dopustite plaćeno pregledavanje u oblaku.",
       "Jednom se prijavite na račune koje agent treba koristiti, kako je opisano pod <signIn>Prijave i lozinke</signIn>."

@@ -56,7 +56,7 @@
   "before": {
     "title": "Innan du använder molnwebbläsaren",
     "steps": [
-      "En superanvändare i Nessie-installationen ställer in det delade Browserbase-kontot under <strong>Superanvändare → Molnwebbläsare</strong>. Nessie tillhandahåller det kontot, så du behöver inte ansluta något och du behöver ingen API-nyckel. Kontrollera ditt förbetalda saldo under <strong>Poäng och fakturering</strong>. Webbläsartid faktureras per påbörjad minut till priset som visas i webbläsarinställningarna. Nessie betalar den fasta månadsavgiften.",
+      "En superanvändare i Nessie-installationen ställer in det delade Browserbase-kontot under <strong>Superanvändare → Molnwebbläsare</strong>. Nessie tillhandahåller det kontot, så du behöver inte ansluta något och du behöver ingen API-nyckel. Kontrollera ditt förbetalda saldo under <strong>Poäng och fakturering</strong>. Webbläsartid faktureras per påbörjad minut till priset som visas i webbläsarinställningarna. Nessie betalar den fasta månadsavgiften. Formuläret för superanvändare visar om API-nyckeln eller projektets ID saknas.",
       "Om webbläsaren meddelar att faktureringen behöver ses över väljer du <strong>Öppna fakturering</strong> eller kontaktar organisationens administratör.",
       "Slå på <strong>Browser</strong> under agentens <strong>Avancerat</strong> → <strong>Åtkomst</strong> för att tillåta betald surfning i molnet.",
       "Logga in en gång på de konton agenten ska använda, så som beskrivs under <signIn>Inloggningar och lösenord</signIn>."
