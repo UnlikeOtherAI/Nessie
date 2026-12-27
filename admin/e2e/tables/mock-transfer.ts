@@ -80,6 +80,8 @@ const skippedRows = (count: number) => Array.from({ length: count }, (_, index) 
 const FAX = { ...COLUMNS[3]!, id: '7e000000-0000-4000-8000-0000000000fa', key: 'fax', name: 'Fax',
   options: { format: 'phone' }, position: 9, removedAt: at(60 * 26), removedBy: SCOUT.actor } as TableColumn
 
+export const DELETED_VENUE_IDS = Array.from({ length: 14 }, (_, index) => `deleted-venue-${index + 1}`)
+
 const history = (detail: TableDetailResponse): TableHistoryEntry[] => {
   const id = (key: string) => COLUMNS.find((column) => column.key === key)?.id ?? COLUMNS[0]!.id
   const base = { runId: null, tableId: detail.table.id, restorable: false }
@@ -90,7 +92,7 @@ const history = (detail: TableDetailResponse): TableHistoryEntry[] => {
       detail: { rowIds: Array.from({ length: 120 }, (_, index) => `r-${index + 1}`),
         cells: [{ rowId: 'r-2', columnId: id('researched'), before: false, after: true }] } },
     { ...base, seq: 58, at: at(200), actor: SCOUT, kind: 'rows.delete', rowCount: 14, restorable: true,
-      detail: { rowIds: Array.from({ length: 14 }, (_, index) => `r-${index + 40}`) } },
+      detail: { rowIds: DELETED_VENUE_IDS } },
     { ...base, seq: 57, at: at(60 * 26), actor: SCOUT, kind: 'column.remove', rowCount: 0, restorable: true,
       detail: { columnId: '7e000000-0000-4000-8000-0000000000fa' } },
     { ...base, seq: 56, at: at(60 * 50), actor: MIRO, kind: 'import', rowCount: 4_318,

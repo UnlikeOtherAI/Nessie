@@ -7,8 +7,8 @@ import { useToasts } from '../../../../providers/ToastProvider'
 import { Sheet } from '../../../overlays/Sheet'
 import { Icon } from '../../../primitives/icons'
 import { Skeleton } from '../../../primitives/Skeleton'
-import { tableRefusalMessage, useRestoreColumn, useTableHistory, useWriteTableRows } from '../api'
-import { restoreRequests } from '../grid/row-selection'
+import { tableRefusalMessage, useRestoreColumn, useTableHistory } from '../api'
+import { useDeletedRows } from '../grid/useDeletedRows'
 import { useTablesPaths } from '../paths'
 import { actorName } from '../present'
 import type { TableQueryState } from '../useTableQueryState'
@@ -41,7 +41,7 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
   const history = useTableHistory(detail.table.id, open)
   const entries = useMemo(() => history.data?.pages.flatMap((page) => page.entries) ?? [], [history.data])
   const names = useHistoryNames(detail, entries, locale, yesNo)
-  const write = useWriteTableRows(detail.table.id)
+  const { restoreRows } = useDeletedRows(detail)
   const restoreColumn = useRestoreColumn(detail.table.id)
   const [restoring, setRestoring] = useState<number | null>(null)
 
@@ -58,9 +58,7 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
     try {
       if (sentence.restore.kind === 'column') {
         await restoreColumn.mutateAsync(sentence.restore.columnId)
-      } else {
-        for (const request of restoreRequests(detail.table.key, sentence.restore.ids)) await write.mutateAsync(request)
-      }
+      } else if (!await restoreRows(sentence.restore.ids)) return
       pushToast({ body: '', title: t('history.restored') })
     } catch (error) {
       pushToast({ body: '', title: tableRefusalMessage(error) })

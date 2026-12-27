@@ -99,6 +99,7 @@
     "export": "Exporter la sélection",
     "clear": "Effacer la sélection",
     "undo": "Annuler",
+    "partialRestore": "Restauration de {{restored}} sur {{requested}}.",
     "askBody": "Elles sont conservées 30 jours et peuvent être restaurées depuis l’Historique.",
     "keep": "Conserver",
     "cannotDeleteAll": "Ces lignes ne peuvent pas être supprimées d’un coup. Affinez le filtre et réessayez.",

@@ -169,6 +169,7 @@
     "deleted_many": "{{formatted}} řádku smazáno.",
     "deleted_other": "{{formatted}} řádků smazáno.",
     "undo": "Vrátit zpět",
+    "partialRestore": "Obnoveno {{restored}} z {{requested}}.",
     "askTitle_one": "Smazat {{formatted}} řádek?",
     "askTitle_few": "Smazat {{formatted}} řádky?",
     "askTitle_many": "Smazat {{formatted}} řádku?",

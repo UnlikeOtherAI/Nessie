@@ -8,7 +8,7 @@ import {
 } from './mock-data'
 import { installQueryApi, type QueryFixtureSwitches } from './mock-query'
 import { fixtureRows, installGridApi, servedColumn, type GridFixtureSwitches } from './mock-rows'
-import { installTransferApi, type TransferFixtureSwitches } from './mock-transfer'
+import { DELETED_VENUE_IDS, installTransferApi, type TransferFixtureSwitches } from './mock-transfer'
 
 /**
  * `/api/v1/tables` in its own wire shapes, over a stubbed `fetch`, so the real
@@ -55,8 +55,10 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     if (venues) tables.set(venues.id, { ...venues, rowCount: TABLE_DEFAULT_LIMITS.maxRows })
   }
   const details = new Map<string, TableDetailResponse>()
+  const deleted = switches.transfer.history === 'full'
+    ? DELETED_VENUE_IDS.map((id) => ({ id, version: 2, values: { name: `Former venue ${id}` } })) : []
   const grids = new Map([
-    [TABLE_ID.venues, installGridApi(switches.grid, fixtureRows(4_340))],
+    [TABLE_ID.venues, installGridApi(switches.grid, fixtureRows(4_340), deleted)],
     [TABLE_ID.plain, installGridApi(switches.grid, [])],
   ])
   const detail = (id: string): TableDetailResponse | null => {

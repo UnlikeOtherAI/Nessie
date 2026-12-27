@@ -47,6 +47,9 @@ import '../../src/providers/notifications.css'
  *                          what a cell's save meets: saved, someone else changed
  *                          the row first, another row has the value, or it
  *                          does not fit the column
+ *   write=gone|restoreConflict
+ *                          row 1 deleted elsewhere just before Delete, or
+ *                          the first row in Restore would duplicate a value
  *   column=ok|convert|repeats|blanks
  *                          what a column change meets: saved, a type change
  *                          that would empty 38 values, No duplicates while
@@ -96,7 +99,7 @@ const switches: TablesFixtureSwitches = {
   latency: Math.max(0, Number(params.get('latency') ?? 0) || 0),
   grid: {
     rows: pick('rows', ['ok', 'error'] as const, 'ok'),
-    write: pick('write', ['ok', 'conflict', 'duplicate', 'invalid'] as const, 'ok'),
+    write: pick('write', ['ok', 'conflict', 'duplicate', 'invalid', 'gone', 'restoreConflict'] as const, 'ok'),
     column: pick('column', ['ok', 'convert', 'repeats', 'blanks'] as const, 'ok'),
   },
   query: {

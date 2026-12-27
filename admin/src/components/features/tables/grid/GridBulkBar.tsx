@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next'
 import type { TableDetailResponse, TablePredicate } from '@nessie/schemas'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
-import { tableRefusalMessage, useWriteTableRows } from '../api'
+import { tableRefusalMessage } from '../api'
 import type { TableExportRowsTarget } from '../page/slot-props'
 import { formatCount } from '../present'
-import {
-  DELETE_ASKS_ABOVE, deleteRequests, filterTarget, restoreRequests, selectionCount, type RowSelection,
-} from './row-selection'
+import { rowWriteProblem } from '../refusals'
+import { DELETE_ASKS_ABOVE, deleteRequests, filterTarget, selectionCount, type RowSelection } from './row-selection'
+import { useDeletedRows } from './useDeletedRows'
 
 type GridBulkBarProps = {
   detail: TableDetailResponse
@@ -16,7 +16,7 @@ type GridBulkBarProps = {
   where: TablePredicate | null
   search: string
   onClear: () => void
-  /** Accepted IDs for a ticked selection, or the whole view for deleteWhere. */
+  /** IDs confirmed gone, or the whole view for deleteWhere. */
   onDeleted: (ids: readonly string[] | null) => void
   /** The query tranche's Export, for the rows picked; absent, the button is not shown. */
   onExportRows?: (target: TableExportRowsTarget) => void
@@ -34,50 +34,51 @@ export const GridBulkBar = ({
   const { t } = useTranslation('tablesGrid')
   const { t: tq } = useTranslation('tablesQuery')
   const { pushToast } = useToasts()
-  const write = useWriteTableRows(detail.table.id)
+  const { write, announceDeleted } = useDeletedRows(detail)
   const [asking, setAsking] = useState(false)
   const [pending, setPending] = useState(false)
   const count = selectionCount(selection)
   const formatted = formatCount(count)
   const tableKey = detail.table.key
 
-  const restore = async (ids: readonly string[]) => {
-    try {
-      for (const request of restoreRequests(tableKey, ids)) await write.mutateAsync(request)
-    } catch (error) {
-      pushToast({ title: tableRefusalMessage(error), body: '' })
-    }
-  }
-
   const run = async () => {
     const requests = deleteRequests({ selection, tableKey, where, search })
     if (!requests) { pushToast({ title: t('bulk.cannotDeleteAll'), body: '' }); return }
     setPending(true)
     const deleted: string[] = []
+    const gone: string[] = []
     let removed = 0
+    let problem: string | null = null
     try {
       for (const request of requests) {
         const result = await write.mutateAsync(request)
-        removed += result.accepted
         if (request.mode === 'delete') {
-          deleted.push(...result.outcomes.filter((outcome) => outcome.status === 'accepted' && outcome.id)
-            .map((outcome) => outcome.id as string))
+          problem ??= rowWriteProblem(result, request.ids.length)
+          for (const outcome of result.outcomes) {
+            if (!outcome.id) continue
+            if (outcome.status === 'accepted') deleted.push(outcome.id)
+            else if (outcome.error?.code === 'unknown_row') gone.push(outcome.id)
+          }
+        } else if (request.mode === 'deleteWhere') {
+          removed = result.accepted
+          problem = rowWriteProblem(result, request.expectedCount)
         }
       }
     } catch (error) {
-      pushToast({ title: tableRefusalMessage(error), body: '' })
+      problem = tableRefusalMessage(error)
     } finally {
       setPending(false)
       setAsking(false)
     }
-    if (removed === 0) return
-    onDeleted(selection.kind === 'all' ? null : deleted)
-    onClear()
-    const formattedRemoved = formatCount(removed)
-    pushToast(deleted.length > 0
-      ? { title: t('bulk.deleted', { count: removed, formatted: formattedRemoved }), body: '',
-        actionLabel: t('bulk.undo'), onOpen: () => void restore(deleted) }
-      : { title: tq('bulk.deletedByFilter', { count: removed, formatted: formattedRemoved }), body: '' })
+    if (deleted.length || gone.length || removed) {
+      onDeleted(selection.kind === 'all' ? null : [...deleted, ...gone])
+      onClear()
+    }
+    if (deleted.length) announceDeleted(deleted, problem)
+    else if (removed) {
+      pushToast({ title: tq('bulk.deletedByFilter', { count: removed, formatted: formatCount(removed) }),
+        body: problem ?? '' })
+    } else if (problem) pushToast({ title: problem, body: '' })
   }
 
   const exportTarget = (): TableExportRowsTarget => {

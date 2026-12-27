@@ -10,7 +10,7 @@ import type {
 /** What a row or column write meets: accepted, or one of the refusals the grid has to say in words. */
 export type GridFixtureSwitches = {
   rows: 'ok' | 'error'
-  write: 'ok' | 'conflict' | 'duplicate' | 'invalid'
+  write: 'ok' | 'conflict' | 'duplicate' | 'invalid' | 'gone' | 'restoreConflict'
   column: 'ok' | 'convert' | 'repeats' | 'blanks'
 }
 
@@ -137,9 +137,9 @@ export type GridFixture = ReturnType<typeof installGridApi>
  * The grid's routes on one table: its query, its row writes and its column
  * changes. Answers `null` for a path that is not the grid's.
  */
-export const installGridApi = (switches: GridFixtureSwitches, initial: TableRow[]) => {
+export const installGridApi = (switches: GridFixtureSwitches, initial: TableRow[], deleted: TableRow[] = []) => {
   const rows = [...initial]
-  const removed = new Map<string, TableRow>()
+  const removed = new Map(deleted.map((row) => [row.id, row]))
   const writes: TableWriteRowsRequest[] = []
   let nextId = initial.length + 1
 
@@ -184,9 +184,16 @@ export const installGridApi = (switches: GridFixtureSwitches, initial: TableRow[
       return { outcomes, accepted, refused: outcomes.length - accepted, rowCount: rows.length, seq: writes.length }
     }
     if (body.mode === 'delete' || body.mode === 'restore') {
-      const outcomes = [...new Set(body.ids)].map((id) => {
+      const outcomes = body.ids.map((id, index) => {
+        if (body.mode === 'delete' && switches.write === 'gone' && id === 'r-1') {
+          const missing = rows.findIndex((item) => item.id === id)
+          if (missing >= 0) rows.splice(missing, 1)
+        }
         const row = body.mode === 'delete' ? rows.find((item) => item.id === id) : removed.get(id)
         if (!row) return { id, status: 'refused' as const, version: null, error: refusal('unknown_row') }
+        if (body.mode === 'restore' && switches.write === 'restoreConflict' && index === 0) {
+          return { id, status: 'refused' as const, version: null, error: refusal('duplicate_value') }
+        }
         row.version += 1
         if (body.mode === 'delete') {
           rows.splice(rows.indexOf(row), 1)

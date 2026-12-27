@@ -6,11 +6,26 @@ import { TABLE_REFUSAL_CODES } from '@nessie/schemas'
 import i18n from '../src/i18n/i18n'
 import { catalogs } from './support/catalogs'
 import {
-  isTableNotAvailable, isTablesGettingReady, isTablesUnavailable, tableRefusal, tableRefusalMessage,
+  isTableNotAvailable, isTablesGettingReady, isTablesUnavailable, rowWriteProblem, tableRefusal, tableRefusalMessage,
 } from '../src/components/features/tables/refusals'
 
 const refusal = (code: string, details?: unknown, status = 400) =>
   new ApiClientError('Server words the interface must never show', code, status, details)
+
+test('a successful HTTP response reports refused rows and incomplete writes', async () => {
+  await i18n.changeLanguage('en-GB')
+  const accepted = { id: 'r1', status: 'accepted' as const, version: 2, error: null }
+  const refused = { id: 'r2', status: 'refused' as const, version: null,
+    error: { code: 'duplicate_value' as const, message: 'Server words', path: '/ids/1' } }
+  const result = { outcomes: [accepted], accepted: 1, refused: 0, rowCount: 10, seq: 3 }
+  assert.equal(rowWriteProblem(result, 1), null)
+  assert.equal(rowWriteProblem({ ...result, outcomes: [], accepted: 10 }, 10), null, 'a filter write returns a count')
+  assert.equal(rowWriteProblem({ ...result, outcomes: [accepted, refused], refused: 1 }, 2),
+    'Another row already has this value.')
+  assert.equal(rowWriteProblem({ ...result, outcomes: [refused], accepted: 0, refused: 1 }, 1),
+    'Another row already has this value.')
+  assert.equal(rowWriteProblem(result, 2), "That didn't save. Try again in a moment.")
+})
 
 test('every refusal code has its own sentence in every language, and none repeats the server', async () => {
   for (const language of Object.keys(catalogs)) {

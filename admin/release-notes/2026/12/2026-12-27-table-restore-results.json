@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Table history shows how many rows were restored",
+  "changes": [
+    "When only some rows can be restored, History and Undo show how many came back and why a row could not be restored.",
+    "If someone already deleted a row, the phone view explains what happened. Undo in the grid brings back only rows you deleted."
+  ]
+}

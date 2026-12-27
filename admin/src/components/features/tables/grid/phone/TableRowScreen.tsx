@@ -5,13 +5,12 @@ import { useOpenRoute } from '../../../../../navigation/useOpenRoute'
 import { useToasts } from '../../../../../providers/ToastProvider'
 import { Skeleton } from '../../../../primitives/Skeleton'
 import { ScreenHeader } from '../../../../shared/ScreenHeader'
-import {
-  tableRefusalMessage, useTable, useTableQuery, useWriteTableRows,
-} from '../../api'
+import { tableRefusalMessage, useTable, useTableQuery } from '../../api'
 import { TablesMark } from '../../TablesIcon'
 import { useTablesPaths } from '../../paths'
-import { formatCount } from '../../present'
+import { rowWriteProblem } from '../../refusals'
 import { liveColumns } from '../column-types'
+import { useDeletedRows } from '../useDeletedRows'
 import { useOptimisticCells } from '../useOptimisticCells'
 import { useRowWrites } from '../useRowWrites'
 import { rowSummary } from './TableRowList'
@@ -34,18 +33,18 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
   const query = useMemo(() => rowQuery(detail.table.key, rowId), [detail.table.key, rowId])
   const read = useTableQuery(detail.table.id, query)
   const writes = useRowWrites(detail)
-  const remove = useWriteTableRows(detail.table.id)
+  const { write, announceDeleted } = useDeletedRows(detail)
   const cells = useOptimisticCells(read.data?.mode === 'records' ? read.data.rows : [], writes)
   const row = cells.rows[0]
   const title = row ? rowSummary(row, columns, locale, yesNo).title || t('phone.untitled') : ''
 
   const deleteRow = () => {
-    if (!row) return
-    remove.mutate({ table: detail.table.key, mode: 'delete', ids: [row.id] }, {
-      onSuccess: () => {
-        pushToast({ title: t('bulk.deleted', { count: 1, formatted: formatCount(1) }), body: '',
-          actionLabel: t('bulk.undo'), onOpen: () => remove.mutate({ table: detail.table.key, mode: 'restore',
-            ids: [row.id] }, { onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }) }) })
+    if (!row || write.isPending) return
+    write.mutate({ table: detail.table.key, mode: 'delete', ids: [row.id] }, {
+      onSuccess: (result) => {
+        const problem = rowWriteProblem(result, 1)
+        if (problem) { pushToast({ title: problem, body: '' }); return }
+        announceDeleted([row.id])
         void openRoute(paths.table(detail.table.id))
       },
       onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }),
@@ -57,7 +56,8 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
       <ScreenHeader
         actions={detail.access.canEdit && row ? [{ icon: 'ellipsis', id: 'more', kind: 'menu', label: t('phone.more'),
           priority: 60,
-          items: [{ icon: 'trash', id: 'delete-row', label: t('phone.deleteRow'), onSelect: deleteRow }] }] : []}
+          items: [{ disabled: write.isPending, icon: 'trash', id: 'delete-row', label: t('phone.deleteRow'),
+            onSelect: deleteRow }] }] : []}
         leading={<TablesMark />} onBack={() => void openRoute(paths.table(detail.table.id))}
         subtitle={detail.table.name} title={title} />
       <div className="min-h-0 flex-1 overflow-auto px-[var(--page-gutter)] py-4">
