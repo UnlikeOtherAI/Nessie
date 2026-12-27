@@ -4,7 +4,7 @@
     "find": {
       "title": "Wo Sie sie finden",
       "items": [
-        "Öffnen Sie <strong>Docs</strong> und wählen Sie in dessen erster Spalte <strong>Tabellen</strong>. Die Tabellen eines Projekts finden Sie in diesem Projekt: Öffnen Sie dessen <strong>Docs</strong> und wählen Sie oben <strong>Tabellen</strong>.",
+        "Öffnen Sie <strong>Docs</strong> und wählen Sie in dessen erster Spalte <strong>Tabellen</strong>. Die Tabellen eines Projekts finden Sie in diesem Projekt: Öffnen Sie dessen <strong>Docs</strong> und wählen Sie oben <strong>Tabellen</strong>. Wenn die Liste der aktuellen oder kürzlich gelöschten Tabellen nicht geladen wird, versuchen Sie es auf derselben Seite erneut.",
         "In Docs haben geöffnete Spreadsheets, CSV- oder Excel-Dateien unter ihren Aktionen <strong>Daraus eine Tabelle machen</strong>. Damit öffnet sich der Import mit dieser Datei.",
         "Wenn ein Agent in einer Unterhaltung eine Tabelle anlegt oder ändert, schreibt er eine Karte mit <strong>Tabelle öffnen</strong>."
       ]

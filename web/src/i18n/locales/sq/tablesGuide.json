@@ -4,7 +4,7 @@
     "find": {
       "title": "Ku ta gjeni",
       "items": [
-        "Hapni <strong>Dokumentet</strong> dhe zgjidh <strong>Tabelat</strong> në kolonën e parë. Tabelat e një projekti janë brenda vetë projektit: hap <strong>Dokumentet</strong> e tij dhe zgjidh <strong>Tabelat</strong> lart.",
+        "Hapni <strong>Dokumentet</strong> dhe zgjidh <strong>Tabelat</strong> në kolonën e parë. Tabelat e një projekti janë brenda vetë projektit: hap <strong>Dokumentet</strong> e tij dhe zgjidh <strong>Tabelat</strong> lart. Nëse lista e tabelave ekzistuese ose e atyre të fshira së fundmi nuk ngarkohet, provoni përsëri në të njëjtën faqe.",
         "Te Dokumentet, një spreadsheet, CSV ose Excel i hapur ka <strong>Bëje tabelë nga kjo</strong> te veprimet e saj. Ajo hap importin me atë skedar të zgjedhur.",
         "Kur një agjent krijon ose ndryshon një tabelë në një bisedë, ai publikon një kartelë me <strong>Hap tabelën</strong>."
       ]

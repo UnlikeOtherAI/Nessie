@@ -4,7 +4,7 @@
     "find": {
       "title": "Onde a encontrar",
       "items": [
-        "Abra os <strong>Docs</strong> e escolha <strong>Tabelas</strong> na primeira coluna. As tabelas de um projeto estão nesse projeto: abra lá os <strong>Docs</strong> e escolha <strong>Tabelas</strong> no topo.",
+        "Abra os <strong>Docs</strong> e escolha <strong>Tabelas</strong> na primeira coluna. As tabelas de um projeto estão nesse projeto: abra lá os <strong>Docs</strong> e escolha <strong>Tabelas</strong> no topo. Se a lista de tabelas atuais ou eliminadas recentemente não carregar, tente de novo na mesma página.",
         "Nos Docs, um spreadsheet, um ficheiro CSV ou Excel aberto tem <strong>Criar tabela a partir disto</strong> nas suas ações. Abre a importação com esse ficheiro já escolhido.",
         "Quando um agente cria ou altera uma tabela numa conversa, publica um cartão com <strong>Abrir tabela</strong>."
       ]

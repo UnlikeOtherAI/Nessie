@@ -4,7 +4,7 @@
     "find": {
       "title": "Slik finner du det",
       "items": [
-        "Åpne <strong>Dokumenter</strong> og velg <strong>Tabeller</strong> i den første kolonnen. Et prosjekts egne tabeller finner du i prosjektet: åpne <strong>Dokumenter</strong> der og velg <strong>Tabeller</strong> øverst.",
+        "Åpne <strong>Dokumenter</strong> og velg <strong>Tabeller</strong> i den første kolonnen. Et prosjekts egne tabeller finner du i prosjektet: åpne <strong>Dokumenter</strong> der og velg <strong>Tabeller</strong> øverst. Hvis listen over eksisterende eller nylig slettede tabeller ikke lastes inn, kan du prøve igjen på samme side.",
         "I Dokumenter har et åpnet spreadsheet, CSV- eller Excel-fil <strong>Lag en tabell av dette</strong> blant handlingene. Det åpner importen med den filen valgt.",
         "Når en agent lager eller endrer en tabell i en samtale, legger den inn et kort med <strong>Åpne tabell</strong>."
       ]

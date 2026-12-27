@@ -4,7 +4,7 @@
     "find": {
       "title": "Kje jo najdete",
       "items": [
-        "V levi vrstici odprite <strong>Dokumenti</strong> in v prvem stolpcu izberite <strong>Tabele</strong>. Tabele projekta so v samem projektu: odprite njegove <strong>Dokumenti</strong> in zgoraj izberite <strong>Tabele</strong>.",
+        "V levi vrstici odprite <strong>Dokumenti</strong> in v prvem stolpcu izberite <strong>Tabele</strong>. Tabele projekta so v samem projektu: odprite njegove <strong>Dokumenti</strong> in zgoraj izberite <strong>Tabele</strong>. Če se seznam obstoječih ali nedavno izbrisanih tabel ne naloži, poskusi znova na isti strani.",
         "V Dokumentih ima odprt spreadsheet, datoteka CSV ali Excel med dejanji <strong>Iz tega naredi tabelo</strong>. Odpre se uvoz z izbrano datoteko.",
         "Ko agent v pogovoru ustvari ali spremeni tabelo, objavi kartico z gumbom <strong>Odpri tabelo</strong>."
       ]

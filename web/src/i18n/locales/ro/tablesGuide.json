@@ -4,7 +4,7 @@
     "find": {
       "title": "Unde o găsiți",
       "items": [
-        "Deschideți <strong>Documente</strong> și alegeți <strong>Tabele</strong> din prima coloană. Tabelele unui proiect sunt în acel proiect: deschideți <strong>Documente</strong> din proiect și alegeți <strong>Tabele</strong> din partea de sus.",
+        "Deschideți <strong>Documente</strong> și alegeți <strong>Tabele</strong> din prima coloană. Tabelele unui proiect sunt în acel proiect: deschideți <strong>Documente</strong> din proiect și alegeți <strong>Tabele</strong> din partea de sus. Dacă lista tabelelor existente sau șterse recent nu se încarcă, încercați din nou pe aceeași pagină.",
         "În Documente, un spreadsheet, un fișier CSV sau Excel deschis are <strong>Creați un tabel din acesta</strong> printre acțiuni. Deschide importul cu fișierul acela ales.",
         "Când un agent creează sau modifică o tabelă într-o conversație, postează un card cu <strong>Deschide tabela</strong>."
       ]

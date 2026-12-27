@@ -4,7 +4,7 @@
     "find": {
       "title": "Où le trouver",
       "items": [
-        "Ouvrez <strong>Docs</strong> et choisissez <strong>Tableaux</strong> dans sa première colonne. Les tableaux d’un projet se trouvent dans ce projet : ouvrez ses <strong>Docs</strong> et choisissez <strong>Tableaux</strong> en haut.",
+        "Ouvrez <strong>Docs</strong> et choisissez <strong>Tableaux</strong> dans sa première colonne. Les tableaux d’un projet se trouvent dans ce projet : ouvrez ses <strong>Docs</strong> et choisissez <strong>Tableaux</strong> en haut. Si la liste des tableaux actuels ou récemment supprimés ne se charge pas, réessayez sur la même page.",
         "Dans Docs, un spreadsheet, un fichier CSV ou Excel ouvert propose <strong>En faire un tableau</strong> dans ses actions. Cela ouvre l’importation avec ce fichier sélectionné.",
         "Lorsqu’un agent crée ou modifie un tableau dans une conversation, il publie une carte avec <strong>Ouvrir le tableau</strong>."
       ]

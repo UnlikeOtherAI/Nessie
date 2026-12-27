@@ -4,7 +4,7 @@
     "find": {
       "title": "Where to find it",
       "items": [
-        "Open <strong>Docs</strong> and choose <strong>Tables</strong> in its first column. A project’s own tables are in that project: open its <strong>Docs</strong> and choose <strong>Tables</strong> at the top.",
+        "Open <strong>Docs</strong> and choose <strong>Tables</strong> in its first column. A project’s own tables are in that project: open its <strong>Docs</strong> and choose <strong>Tables</strong> at the top. If the list of current or recently deleted tables fails to load, you can retry on the same page.",
         "In Docs, an open spreadsheet, CSV or Excel file has <strong>Make a table from this</strong> in its actions. It opens the import with that file chosen.",
         "When an agent makes or changes a table in a conversation, it posts a card with <strong>Open table</strong>."
       ]

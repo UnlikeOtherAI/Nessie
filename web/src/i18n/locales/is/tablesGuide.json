@@ -4,7 +4,7 @@
     "find": {
       "title": "Hvar er þetta",
       "items": [
-        "Opnaðu <strong>Skjöl</strong> og veldu <strong>Gagnatöflur</strong> í fyrsta dálki. Gagnatöflur verkefnis eru í verkefninu sjálfu: opnaðu <strong>Skjöl</strong> þess og veldu <strong>Gagnatöflur</strong> efst.",
+        "Opnaðu <strong>Skjöl</strong> og veldu <strong>Gagnatöflur</strong> í fyrsta dálki. Gagnatöflur verkefnis eru í verkefninu sjálfu: opnaðu <strong>Skjöl</strong> þess og veldu <strong>Gagnatöflur</strong> efst. Ef listinn yfir núverandi töflur eða töflur sem nýlega var eytt hleðst ekki geturðu reynt aftur á sömu síðu.",
         "Í Skjölum er <strong>Búa til töflu úr þessu</strong> í aðgerðum opins spreadsheet, CSV- eða Excel-skráar. Það opnar innflutninginn með skránni þegar valinni.",
         "Þegar umboðsmaður býr til eða breytir töflu í samtali birtir hann spjald með <strong>Opna töflu</strong>."
       ]

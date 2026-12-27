@@ -4,7 +4,7 @@
     "find": {
       "title": "Di mana menemukannya",
       "items": [
-        "Buka <strong>Dokumen</strong> dan pilih <strong>Tabel</strong> di kolom pertamanya. Tabel milik proyek ada di dalam proyek itu: buka <strong>Dokumen</strong>-nya dan pilih <strong>Tabel</strong> di bagian atas.",
+        "Buka <strong>Dokumen</strong> dan pilih <strong>Tabel</strong> di kolom pertamanya. Tabel milik proyek ada di dalam proyek itu: buka <strong>Dokumen</strong>-nya dan pilih <strong>Tabel</strong> di bagian atas. Jika daftar tabel yang ada atau yang baru dihapus gagal dimuat, coba lagi di halaman yang sama.",
         "Di Dokumen, berkas spreadsheet, CSV, atau Excel yang terbuka memiliki <strong>Buat tabel dari ini</strong> di tindakannya. Tindakan ini membuka impor dengan berkas tersebut sudah dipilih.",
         "Saat agen membuat atau mengubah tabel dalam percakapan, agen memposting kartu dengan <strong>Buka tabel</strong>."
       ]

@@ -4,7 +4,7 @@
     "find": {
       "title": "Gdzie to znaleźć",
       "items": [
-        "Otwórz <strong>Dokumenty</strong> i wybierz <strong>Tabele</strong> w pierwszej kolumnie. Tabele projektu są w tym projekcie: otwórz w nim <strong>Dokumenty</strong> i wybierz u góry <strong>Tabele</strong>.",
+        "Otwórz <strong>Dokumenty</strong> i wybierz <strong>Tabele</strong> w pierwszej kolumnie. Tabele projektu są w tym projekcie: otwórz w nim <strong>Dokumenty</strong> i wybierz u góry <strong>Tabele</strong>. Jeśli lista bieżących lub ostatnio usuniętych tabel się nie wczyta, spróbuj ponownie na tej samej stronie.",
         "W Dokumentach otwarty spreadsheet, plik CSV lub Excel ma w swoich działaniach <strong>Zrób z tego tabelę</strong>. Otwiera on import z wybranym plikiem.",
         "Gdy agent utworzy lub zmieni tabelę w rozmowie, opublikuje kartę z przyciskiem <strong>Otwórz tabelę</strong>."
       ]

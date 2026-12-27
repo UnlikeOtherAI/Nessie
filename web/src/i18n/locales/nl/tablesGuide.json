@@ -4,7 +4,7 @@
     "find": {
       "title": "Waar je hem vindt",
       "items": [
-        "Open <strong>Docs</strong> en kies <strong>Tabellen</strong> in de eerste kolom. De tabellen van een project staan in dat project: open daar de <strong>Docs</strong> en kies bovenaan <strong>Tabellen</strong>.",
+        "Open <strong>Docs</strong> en kies <strong>Tabellen</strong> in de eerste kolom. De tabellen van een project staan in dat project: open daar de <strong>Docs</strong> en kies bovenaan <strong>Tabellen</strong>. Als de lijst met huidige of onlangs verwijderde tabellen niet wordt geladen, kun je het op dezelfde pagina opnieuw proberen.",
         "In Docs heeft een geopende spreadsheet, CSV- of Excel-bestand onder de acties <strong>Maak hiervan een tabel</strong>. Dat opent de import met dat bestand al gekozen.",
         "Wanneer een agent in een gesprek een tabel maakt of wijzigt, plaatst hij een kaart met <strong>Tabel openen</strong>."
       ]

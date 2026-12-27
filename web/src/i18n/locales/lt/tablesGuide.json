@@ -4,7 +4,7 @@
     "find": {
       "title": "Kur tai rasti",
       "items": [
-        "Atidarykite <strong>Docs</strong> ir pirmame stulpelyje pasirinkite <strong>Lentelės</strong>. Projekto lentelės yra tame projekte: atidarykite jo <strong>Docs</strong> ir viršuje pasirinkite <strong>Lentelės</strong>.",
+        "Atidarykite <strong>Docs</strong> ir pirmame stulpelyje pasirinkite <strong>Lentelės</strong>. Projekto lentelės yra tame projekte: atidarykite jo <strong>Docs</strong> ir viršuje pasirinkite <strong>Lentelės</strong>. Jei nepavyksta įkelti esamų ar neseniai pašalintų lentelių sąrašo, bandykite dar kartą tame pačiame puslapyje.",
         "Docs atidarytoje spreadsheet, CSV ar Excel faile yra veiksmas <strong>Sukurti lentelę iš šio failo</strong>. Jis atveria importavimą su pasirinktu failu.",
         "Kai agentas pokalbyje sukuria ar pakeičia lentelę, jis paskelbia kortelę su <strong>Atidaryti lentelę</strong>."
       ]

@@ -4,7 +4,7 @@
     "find": {
       "title": "在哪里找到它",
       "items": [
-        "打开<strong>文档</strong>，在第一列中选择<strong>表格</strong>。项目自己的表格位于该项目中：打开其<strong>文档</strong>，并在顶部选择<strong>表格</strong>。",
+        "打开<strong>文档</strong>，在第一列中选择<strong>表格</strong>。项目自己的表格位于该项目中：打开其<strong>文档</strong>，并在顶部选择<strong>表格</strong>。如果无法加载现有或最近删除的表格列表，可以在同一页面重试。",
         "在文档中，打开的 spreadsheet、CSV 或 Excel 文件的操作里有<strong>从此创建表格</strong>。它会打开导入页面并选中该文件。",
         "智能体在对话中创建或修改表格时，会发布一张带有<strong>打开表格</strong>的卡片。"
       ]
