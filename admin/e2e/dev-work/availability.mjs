@@ -7,6 +7,41 @@ export const checkAvailability = async (page, url) => {
   const writes = () => page.evaluate(() => window.settingsWrites)
   const saved = panel.getByRole('status').filter({ hasText: 'Saved' })
   const enableBuilds = { builds: { enabled: true, hours: null } }
+  const main = page.locator('main')
+  const availability = main.getByRole('tab', { name: 'Availability', selected: true })
+    .or(main.getByRole('button').filter({ hasText: 'Availability' }))
+  const retryRead = main.getByRole('button', { name: 'Retry', exact: true })
+  const expectReadFailure = async () => {
+    await main.getByText('The machines could not be loaded.').waitFor()
+    await availability.waitFor()
+    await retryRead.waitFor()
+    assert.equal(await main.getByTestId('computers-dashboard').count(), 0)
+    assert.equal(await panel.count(), 0)
+    assert.equal(await main.getByRole('button', { name: 'Pause all work' }).count(), 0)
+  }
+
+  await page.goto(url + '&machines=retry', { timeout: 120_000 })
+  await expectReadFailure()
+  await retryRead.click()
+  await builds.waitFor()
+  assert.equal(await builds.isEnabled(), true)
+  assert.deepEqual(await writes(), [])
+
+  await page.goto(url + '&machines=missing')
+  await main.getByText('This computer is not available.', { exact: true }).waitFor()
+  await availability.waitFor()
+  assert.equal(await main.getByTestId('computers-dashboard').count(), 0)
+  assert.equal(await retryRead.count(), 0)
+
+  await page.goto(url + '&machines=stale')
+  await builds.click()
+  await expectReadFailure()
+  await retryRead.click()
+  await builds.waitFor()
+  assert.equal(await builds.isDisabled(), true)
+  assert.equal(await builds.getAttribute('aria-checked'), 'true')
+  assert.equal(await limit.isDisabled(), true)
+  assert.deepEqual(await writes(), [enableBuilds])
 
   await page.goto(url + '&settings=hold', { timeout: 120_000 })
   await panel.waitFor({ timeout: 90_000 })

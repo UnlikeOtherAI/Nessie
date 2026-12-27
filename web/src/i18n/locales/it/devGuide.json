@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Impostare quando e quanto lavora una macchina",
-    "intro": "Apri la macchina da <strong>Macchine</strong> e scegli la scheda <strong>Disponibilità</strong>. Le modifiche si salvano man mano.",
+    "intro": "Apri la macchina da <strong>Macchine</strong> e scegli la scheda <strong>Disponibilità</strong>. Le modifiche si salvano man mano. Se le impostazioni non si caricano sul web, scegli <strong>Riprova</strong> nella stessa scheda.",
     "steps": [
       "In <strong>Tipo di macchina</strong>, scegli <strong>Un computer personale</strong> (il lavoro del proprietario viene prima) o <strong>Una macchina del team</strong> (riservata al lavoro del team; i ticket vanno prima qui).",
       "In <strong>Sessioni di programmazione</strong>, <strong>Gli agenti possono lavorare sui ticket qui</strong> attiva o disattiva il lavoro sui ticket.",

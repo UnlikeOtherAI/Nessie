@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Atur kapan dan seberapa banyak mesin bekerja",
-    "intro": "Buka mesin dari <strong>Mesin</strong> lalu pilih tab <strong>Ketersediaan</strong>. Perubahan tersimpan saat Anda membuatnya.",
+    "intro": "Buka mesin dari <strong>Mesin</strong> lalu pilih tab <strong>Ketersediaan</strong>. Perubahan tersimpan saat Anda membuatnya. Jika pengaturan di web gagal dimuat, pilih <strong>Coba lagi</strong> di tab yang sama.",
     "steps": [
       "Di <strong>Apa mesin ini</strong>, pilih <strong>Komputer pribadi</strong> (pekerjaan pemiliknya didahulukan) atau <strong>Mesin tim</strong> (disediakan untuk pekerjaan tim; tiket pergi ke sini lebih dulu).",
       "Di <strong>Sesi coding</strong>, <strong>Agen boleh mengerjakan tiket di sini</strong> menyalakan atau mematikan pekerjaan tiket.",

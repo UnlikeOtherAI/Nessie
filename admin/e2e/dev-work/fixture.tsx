@@ -36,6 +36,9 @@ import '../../src/styles.css'
  *   sessions=local|reported|page  fail the first T3, Codex or next-page read
  *   poll=on          let session polling and focus refreshes recover automatically
  *   settings=refuse  refuse the first availability save
+ *   machines=retry   refuse the first machine read
+ *   machines=stale   refuse the refresh after an edit, then return read-only access
+ *   machines=missing keep inventory, but return no machines
  *   settings=hold    hold the first save until the journey releases it
  *   theme=<id>       a built-in theme; the product default when absent
  * A route's own query (`view=done`, `view=availability`) rides along as is.
@@ -67,10 +70,11 @@ const devAnswer = createDevWorkAnswers({
 })
 
 const sessions = params.get('sessions')
+const machineRead = params.get('machines')
 // Leave the first refusal in place for manual inspection. The normal ten-second
 // poll would otherwise retry it before a person can press Retry, or reload the
 // previous page and clear a load-more error without recovering that page.
-if (sessions && params.get('poll') !== 'on') focusManager.setFocused(false)
+if ((sessions || machineRead) && params.get('poll') !== 'on') focusManager.setFocused(false)
 const recovery = { attempts: 0 }
 if (sessions) Object.assign(window, { recovery })
 const sessionAnswer = (pathname: string, query: URLSearchParams) => {
@@ -118,6 +122,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
 }
 
 const settingsWrites: unknown[] = []
+let machineReadRefused = false
 Object.assign(window, { settingsWrites })
 const staticFetch = window.fetch.bind(window)
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -127,6 +132,17 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     && (pathname.startsWith('/__nessie_locales/') || pathname.startsWith('/admin-assets/'))) return staticFetch(input, init)
   if (params.has('restore') && pathname.startsWith('/api/v1/executors/') && sessionStorage.getItem('hold-dev')) {
     await new Promise<void>(resolve => window.addEventListener('resume-dev', () => resolve(), { once: true }))
+  }
+  if (machineRead && pathname === '/api/v1/executors/dev/machines') {
+    if (machineRead === 'missing') return Response.json({ data: { machines: [] } })
+    if (!machineReadRefused && (machineRead === 'retry' || (machineRead === 'stale' && settingsWrites.length > 0))) {
+      machineReadRefused = true
+      return Response.json({ error: { code: 'BAD_REQUEST', message: 'Machine read refused' } }, { status: 400 })
+    }
+    if (machineRead === 'stale' && machineReadRefused) {
+      const rows = machines.machines.map(row => ({ ...row, viewer: { ...row.viewer, owns: false, canManage: false } }))
+      return Response.json({ data: { machines: rows } satisfies DevMachinesResponse })
+    }
   }
   if (init?.method === 'PUT' && pathname.endsWith('/dev-settings')) {
     settingsWrites.push(JSON.parse(String(init.body)))
@@ -180,7 +196,7 @@ const Fixture = () => {
 const entry = new URL(params.get('path') ?? '/dev', window.location.origin)
 const client = createApiClient({ baseUrl: '', token: 'dev-work-fixture' })
 // The lazy sidebar can mount just after Work and otherwise retry its failed read.
-const queries = new QueryClient({ defaultOptions: { queries: { retry: false, retryOnMount: !sessions } } })
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false, retryOnMount: !sessions && !machineRead } } })
 if (params.has('restore')) {
   const cache = bindDevSnapshots(queries, readTeamContentContext())
   cache.activate('fixture')

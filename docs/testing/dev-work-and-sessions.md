@@ -20,8 +20,12 @@ the T3 transport is simulated in the database tests.
   1280 and 390 px into `~/.nessie/testing/dev-work`, over mock data, and presses
   a machine's switch, Pause all work, Resume and a ticket's machine. It opens
   a malformed computer address directly on Sessions and checks the unavailable
-  state before any session catalogue mounts. It also holds and refuses settings
-  writes while the session limit or hours are incomplete. With no computer,
+  state before any session catalogue mounts. On Availability, `machines=retry`
+  refuses the first read and `machines=missing` omits the machine from a
+  successful read. Neither should show Monitor. With `machines=stale`, enable
+  builds once. The refresh fails, Retry returns a read-only machine and the
+  saved switch stays on. Check there was only one write. The runner also
+  holds and refuses writes while the session limit or hours are incomplete. With no computer,
   switch from the setup prompt to Done, back to In progress and to Done
   again. Check both an empty history (`state=empty`) and completed tickets
   after the last computer was disconnected (`state=history`). On Done, open

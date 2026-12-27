@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Set when a machine works and how much",
-    "intro": "Open the machine from <strong>Machines</strong> and choose the <strong>Availability</strong> tab. Changes save as you make them.",
+    "intro": "Open the machine from <strong>Machines</strong> and choose the <strong>Availability</strong> tab. Changes save as you make them. If the settings fail to load on the web, choose <strong>Retry</strong> on the same tab.",
     "steps": [
       "Under <strong>What this machine is</strong>, choose <strong>A personal computer</strong> (its owner's work comes first) or <strong>A team machine</strong> (kept for the team's work; tickets go here first).",
       "Under <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> turns ticket work on or off.",

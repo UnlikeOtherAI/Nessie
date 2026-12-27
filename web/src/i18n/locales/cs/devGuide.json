@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Nastavte, kdy a kolik stroj pracuje",
-    "intro": "Otevřete stroj ze stránky <strong>Stroje</strong> a vyberte kartu <strong>Dostupnost</strong>. Změny se ukládají hned.",
+    "intro": "Otevřete stroj ze stránky <strong>Stroje</strong> a vyberte kartu <strong>Dostupnost</strong>. Změny se ukládají hned. Pokud se nastavení na webu nenačte, zvolte na stejné kartě <strong>Zkusit znovu</strong>.",
     "steps": [
       "V části <strong>Co tento stroj je</strong> zvolte <strong>Osobní počítač</strong> (práce vlastníka má přednost), nebo <strong>Týmový stroj</strong> (vyhrazený pro práci týmu; tikety jdou nejdřív sem).",
       "V části <strong>Programovací relace</strong> zapíná a vypíná práci na tiketech volba <strong>Agenti tady smějí pracovat na tiketech</strong>.",

@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "设置机器何时工作、承担多少",
-    "intro": "从 <strong>Machines</strong> 打开机器并选择 <strong>Availability</strong> 标签页。更改即时保存。",
+    "intro": "从 <strong>Machines</strong> 打开机器并选择 <strong>Availability</strong> 标签页。更改即时保存。如果网页版未能加载设置，请在同一标签页上选择<strong>重试</strong>。",
     "steps": [
       "在 <strong>What this machine is</strong>（这台机器是什么）下，选择 <strong>A personal computer</strong>（个人电脑：所有者的工作优先）或 <strong>A team machine</strong>（团队机器：专供团队工作，工单优先分到这里）。",
       "在 <strong>Coding sessions</strong> 下，<strong>Agents may work on tickets here</strong>（智能体可在此处理工单）用于开启或关闭工单工作。",

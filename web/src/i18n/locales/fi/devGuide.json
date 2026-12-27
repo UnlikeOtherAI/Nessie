@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Aseta, milloin kone tekee työtä ja kuinka paljon",
-    "intro": "Avaa kone sivulta <strong>Koneet</strong> ja valitse välilehti <strong>Saatavuus</strong>. Muutokset tallentuvat sitä mukaa kuin teet niitä.",
+    "intro": "Avaa kone sivulta <strong>Koneet</strong> ja valitse välilehti <strong>Saatavuus</strong>. Muutokset tallentuvat sitä mukaa kuin teet niitä. Jos asetukset eivät lataudu verkkoversiossa, valitse samalla välilehdellä <strong>Yritä uudelleen</strong>.",
     "steps": [
       "Kohdassa <strong>Mikä tämä kone on</strong> valitse <strong>Henkilökohtainen tietokone</strong> (omistajan työ tulee ensin) tai <strong>Tiimin kone</strong> (varattu tiimin työlle; tiketit menevät ensin tänne).",
       "Kohdassa <strong>Koodausistunnot</strong> kytkin <strong>Agentit saavat työstää tikettejä täällä</strong> ottaa tikettityön käyttöön tai pois.",

@@ -8,6 +8,7 @@ import { ComputerStatusIcon } from '../components/features/dev/ComputerStatusIco
 import { NewSessionDialog } from '../components/features/dev/NewSessionDialog'
 import { OsGlyph } from '../components/features/executors/home/computer-glyphs'
 import { PageBody } from '../components/shared/PageBody'
+import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useExecutors } from '../facades/executors/hooks'
 import { useDevFeatures } from '../facades/executors/dev-features'
@@ -53,7 +54,10 @@ const DevComputer = ({ executorId }: { executorId: string }) => {
   const { data: startOptions, refetch: refreshStartOptions } = useExecutorSessionStartOptions(executorId, otherSessions)
   const [starting, setStarting] = useState(false)
   // What the machine may be used for, when, and whether all its work is paused.
-  const machine = useDevMachines().data?.machines.find((record) => record.id === executorId)
+  const machines = useDevMachines()
+  // A failed refresh must not keep management actions from the last good read.
+  const machine = machines.isSuccess ? machines.data.machines.find((record) => record.id === executorId) : undefined
+  const showAvailability = view === 'availability' || machines.isError || Boolean(machine)
   const pause = useDevMachinePauseControl(machine)
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -76,10 +80,20 @@ const DevComputer = ({ executorId }: { executorId: string }) => {
         <TabBar ariaLabel={executorT('catalog.computerView')} items={[
           { value: 'monitor', label: executorT('catalog.monitor') },
           { value: 'sessions', label: executorT('sessions.list') },
-          ...(machine ? [{ value: 'availability' as const, label: t('availability.tab') }] : []),
+          ...(showAvailability ? [{ value: 'availability' as const, label: t('availability.tab') }] : []),
         ]} onChange={setView} value={view} />
-        {view === 'availability' && machine ? <DevMachineAvailability key={machine.id} machine={machine} />
-          : view === 'sessions' ? <ExecutorSessionCatalog executorId={executorId} home="dev"
+        {view === 'availability' ? (
+          <QueryState
+            emptyLabel={t('monitor.notFound')}
+            errorLabel={t('machines.loadError')}
+            isEmpty={!machine}
+            loadingLabel={t('machines.loading')}
+            loadingVariant="detail"
+            query={machines}
+          >
+            {() => machine && <DevMachineAvailability key={machine.id} machine={machine} />}
+          </QueryState>
+        ) : view === 'sessions' ? <ExecutorSessionCatalog executorId={executorId} home="dev"
             windows={computer?.platformFacts?.platform.os === 'windows'} />
           : computers.isPending ? <ComputersDashboard computerId={executorId} />
           : !computers.isError && !computer ? <p>{t('monitor.notFound')}</p>
