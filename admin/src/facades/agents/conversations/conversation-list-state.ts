@@ -1,9 +1,30 @@
+import { ApiClientError } from '@nessie/client-core'
+
 /** What a list source tells the list's state: one query, as React Query reports it. */
 export type ListSource = {
   isPending: boolean
   isError: boolean
   hasNextPage: boolean
   rowCount: number
+  nextFailed?: boolean
+}
+
+/** An older page can fail after the reader has already opened a list. Keep
+ * those rows on a temporary failure, but never on a refusal of access. */
+export const conversationPageSource = (query: {
+  error: unknown
+  hasNextPage: boolean
+  isError: boolean
+  isFetchNextPageError: boolean
+  isLoadingError: boolean
+  isPending: boolean
+}, rowCount: number, split: boolean): ListSource => {
+  const refused = query.error instanceof ApiClientError && [401, 403, 404].includes(query.error.status)
+  const nextFailed = query.isFetchNextPageError && !refused
+  return {
+    rowCount, hasNextPage: query.hasNextPage, isPending: query.isPending, nextFailed,
+    isError: refused || (split ? query.isLoadingError : query.isError && !nextFailed),
+  }
 }
 
 /**
@@ -81,9 +102,10 @@ export const conversationListLayout = (input: {
   folds: readonly ListSource[]
 }): ConversationListLayout => {
   const exchanges = input.exchanges ? [input.exchanges] : []
+  const pageNote = input.chats.nextFailed || input.exchanges?.nextFailed ? 'failed' : null
   if (!input.ongoing) {
     return { state: conversationListState([input.chats, ...exchanges, ...input.folds]),
-      ongoing: 'rows', chats: 'rows', exchanges: 'rows', note: null }
+      ongoing: 'rows', chats: 'rows', exchanges: 'rows', note: pageNote }
   }
   const chats = splitHalfSlot(input.chats)
   const exchangeSlot = input.exchanges ? splitHalfSlot(input.exchanges) : 'rows'
@@ -92,7 +114,7 @@ export const conversationListLayout = (input: {
     ongoing: splitHalfSlot(input.ongoing),
     chats,
     exchanges: exchangeSlot,
-    note: chats !== 'rows' ? chats : exchangeSlot !== 'rows' ? exchangeSlot : null,
+    note: chats !== 'rows' ? chats : exchangeSlot !== 'rows' ? exchangeSlot : pageNote,
   }
 }
 

@@ -100,6 +100,15 @@ internal fun conversationRoomLabel(copy: PageCopy, channel: JSONObject): String 
 
 internal enum class ConversationResults { Pending, Empty, Items }
 
+/** An exchange page may have no visible rows and still lead to an older page. */
+internal fun conversationResults(
+    hasRows: Boolean, waiting: Boolean, cursor: String, olderExchanges: Boolean,
+): ConversationResults = when {
+    hasRows -> ConversationResults.Items
+    waiting || cursor.isNotEmpty() || olderExchanges -> ConversationResults.Pending
+    else -> ConversationResults.Empty
+}
+
 @Composable
 internal fun ConversationSummaryList(
     session: PageSession,
@@ -144,14 +153,14 @@ internal fun ConversationSummaryList(
     var opened by remember(path) { mutableStateOf<Boolean?>(null) }
     // A search opens every fold: a match nobody can see is not a match.
     val open = !fold || (opened ?: (search.isNotEmpty() || rows.any { it.id == route.thread }))
-    val state = when {
-        rows.isNotEmpty() || mixed.isNotEmpty() -> ConversationResults.Items
-        read.failed || read.loading || read.value?.optJSONArray("data") == null ||
-            exchanges?.loading == true || exchanges?.failed == true -> ConversationResults.Pending
-        else -> ConversationResults.Empty
-    }
-    if (emptyKey == null && state == ConversationResults.Empty) return state
     val cursor = next ?: conversationNext(read.value)
+    val state = conversationResults(
+        hasRows = rows.isNotEmpty() || mixed.isNotEmpty(),
+        waiting = read.failed || read.loading || read.value?.optJSONArray("data") == null ||
+            exchanges?.loading == true || exchanges?.failed == true,
+        cursor = cursor, olderExchanges = exchanges?.hasMore == true,
+    )
+    if (emptyKey == null && state == ConversationResults.Empty) return state
     NessieSection(title = if (fold) null else copy(title)) {
         // Counted over the rows loaded so far: more may sit behind "Show more".
         if (fold) NessieSectionHeader(copy(title), isExpanded = open, onToggle = { opened = it }) {
@@ -163,7 +172,7 @@ internal fun ConversationSummaryList(
         if (!open) return@NessieSection
         ConversationReadStatus(session, read, actions)
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        if (rows.isEmpty() && mixed.isEmpty() && read.value != null && emptyKey != null) {
+        if (state == ConversationResults.Empty && emptyKey != null) {
             NessieEmptyState(copy(emptyKey))
         }
         val listed = (rows.take(shown).map { it to false } + mixed.map { it to true }).sortedWith(
@@ -211,9 +220,11 @@ internal fun ConversationSummaryList(
         }
         if (exchanges?.failed == true) NessieErrorState(copy("Couldn’t load these conversations."),
             layout = NessieStateLayout.Inline, onRetry = exchanges::again)
-        if (shown < rows.size || cursor.isNotEmpty() || exchanges?.hasMore == true) {
-            NessieLoadMore(if (actions.busy == "more") NessiePagingState.Loading else NessiePagingState.More, {
-                if (exchanges?.hasMore == true) exchanges.more()
+        val nextExchanges = exchanges?.takeIf { it.hasMore && !it.failed }
+        if (shown < rows.size || cursor.isNotEmpty() || nextExchanges != null) {
+            val loading = actions.busy == "more" || nextExchanges?.loading == true
+            NessieLoadMore(if (loading) NessiePagingState.Loading else NessiePagingState.More, {
+                nextExchanges?.more()
                 if (shown < rows.size) shown += display
                 else if (cursor.isEmpty()) return@NessieLoadMore
                 else actions.submit("more", copy("Try again")) {

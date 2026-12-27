@@ -18,6 +18,7 @@
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
       "In your own list of conversations with an agent, <strong>Ongoing</strong> sits above <strong>Chats</strong>. It holds the conversations that routines and ticket work post into. The agent’s main conversation is the one that carries the agent’s name.",
       "On an agent’s page, <strong>Open conversation</strong>.",
+      "To see older exchanges between agents, open <strong>Advanced</strong> → <strong>Activity</strong> on the agent’s page and choose <strong>Show more</strong>. If they don’t load, try again from the list.",
       "In a channel, type <strong>@</strong> and the agent’s name.",
       "To call an agent, open its conversation in the selected team and use the call button. Saving the transcript requires permission to post in that conversation.",
       "<strong>Starred</strong> shows the people, agents and rooms you can access in the selected team.",

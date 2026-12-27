@@ -29,7 +29,9 @@ const detail = { ...summary, messages: [
 const browser = await launchBrowser()
 try {
   for (const [name, width] of [['desktop', 1280], ['phone', 390]]) {
-    const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: name === 'phone' })
+    const context = await browser.newContext({
+      locale: 'en-GB', viewport: { width, height: 844 }, hasTouch: name === 'phone',
+    })
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin })
     const page = await context.newPage()
     const errors = []
@@ -40,6 +42,8 @@ try {
     let denied = false
     let pageTwo = false
     let withheld = false
+    let olderFailure = 0
+    const cursors = []
     await context.route('**/api/**', async (route) => {
       const url = new URL(route.request().url())
       if (!url.pathname.startsWith('/api/')) return route.continue()
@@ -48,10 +52,12 @@ try {
       })
       if (url.pathname.endsWith('/conversations')) return send([], { hasMore: false, nextCursor: null })
       if (url.pathname.endsWith('/communications')) {
+        cursors.push(url.searchParams.get('cursor'))
         if (failed) return route.fulfill({ status: 503, json: { error: { message: 'Unavailable' } } })
         const searched = url.searchParams.get('q')
         if (searched) return send({ items: [] }, { hasMore: false, nextCursor: null })
         if (url.searchParams.has('cursor')) {
+          if (olderFailure) return route.fulfill({ status: olderFailure, json: { error: { message: 'Unavailable' } } })
           pageTwo = true
           return send({ items: [{ ...summary, id: 'mailbox:older', title: 'An older exchange' }] }, { hasMore: false, nextCursor: null })
         }
@@ -132,12 +138,38 @@ try {
     failed = false
     await page.getByRole('button', { name: 'Try again', exact: true }).click()
     await row.waitFor()
-    withheld = true
-    await page.reload()
-    await page.getByTestId('agent-conversation-list-more').waitFor()
-    assert.equal(await page.getByTestId('agent-communication-row').count(), 0)
-    await page.getByTestId('agent-conversation-list-more').click()
-    await page.getByTestId('agent-communication-row').filter({ hasText: 'An older exchange' }).waitFor()
+    const rows = page.getByTestId('agent-communication-row')
+    const more = page.getByTestId('agent-conversation-list-more')
+    const retry = page.getByRole('button', { name: 'Try again', exact: true })
+    for (const surface of ['', '?activity']) {
+      for (const hideFirstPage of [false, true]) {
+        withheld = hideFirstPage
+        cursors.length = 0
+        olderFailure = 503
+        await page.goto(`${origin}/e2e/agent-communications/index.html${surface}`)
+        await more.waitFor()
+        assert.equal(await rows.count(), withheld ? 0 : 2)
+        await more.click()
+        await retry.waitFor()
+        assert.equal(await more.count(), 0)
+        assert.equal(await rows.count(), withheld ? 0 : 2)
+        assert.equal(await page.getByText('No conversations yet', { exact: true }).count(), 0)
+        if (withheld && surface) await page.screenshot({ path: resolve(artifacts, `${name}-older-retry.png`) })
+        olderFailure = 0
+        await retry.click()
+        await rows.filter({ hasText: 'An older exchange' }).waitFor()
+        assert.deepEqual(cursors, [null, 'older', 'older'])
+        assert.equal(await rows.count(), withheld ? 1 : 3)
+        assert.equal(await retry.count(), 0)
+      }
+      withheld = false
+      olderFailure = 403
+      await page.reload()
+      await row.waitFor()
+      await more.click()
+      await retry.waitFor()
+      assert.equal(await rows.count(), 0, 'the list drops previously visible exchanges after access is refused')
+    }
     assert.deepEqual(errors, [])
     await context.close()
   }

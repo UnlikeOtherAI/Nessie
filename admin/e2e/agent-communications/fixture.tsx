@@ -4,6 +4,7 @@ import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import { AgentConversationBrowser } from '../../src/components/features/agents/conversations/AgentConversationBrowser'
+import { AgentConversationList } from '../../src/components/features/agents/conversations/AgentConversationList'
 import type { AgentRecord } from '../../src/lib/api-client'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { AgentCommunicationPage } from '../../src/pages/AgentCommunicationPage'
@@ -21,11 +22,15 @@ const session = { token: null, me: null } as AuthSessionContextValue
 const client = createApiClient({ baseUrl: '', token: 'communication-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const browser = <div className="h-screen overflow-y-auto bg-[var(--main)] text-[var(--tx)]">
-  <AgentConversationBrowser
-    activeThreadId={null} agent={agent}
-    channelId="00000000-0000-4000-8000-000000000003"
-    layout="tab"
-  />
+  {new URLSearchParams(location.search).has('activity') ? (
+    <AgentConversationList agentId={agent.id} />
+  ) : (
+    <AgentConversationBrowser
+      activeThreadId={null} agent={agent}
+      channelId="00000000-0000-4000-8000-000000000003"
+      layout="tab"
+    />
+  )}
 </div>
 const noAction = () => undefined
 const FixtureShell = () => <ShellStateProvider value={{

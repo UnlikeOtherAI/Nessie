@@ -104,7 +104,8 @@ final class AgentConversationList: ObservableObject {
   func fold(_ part: ConversationListPart) -> ConversationPages { sections[part] ?? ConversationPages() }
   var running: Bool { sections.values.contains { $0.rows.contains { $0["activeRun"] != .null } } }
   var empty: Bool {
-    chats.settled && (query?.split != true || ongoing.settled) && chats.rows.isEmpty && ongoing.rows.isEmpty
+    chats.settled && chats.cursor == nil && chats.rows.isEmpty
+      && (query?.split != true || ongoing.settled && ongoing.rows.isEmpty)
       && (query?.split != false || ConversationListPart.folds.allSatisfy { fold($0).settled && fold($0).rows.isEmpty })
   }
 

@@ -30,7 +30,9 @@ import { useAgentCommunications } from '../../../../facades/agents/communication
 import {
   useAgentConversationRows, type ConversationListShape, type WorkFold, type WorkFoldKind,
 } from '../../../../facades/agents/conversations/useAgentConversationRows'
-import { conversationListLayout } from '../../../../facades/agents/conversations/conversation-list-state'
+import {
+  conversationListLayout, conversationPageSource,
+} from '../../../../facades/agents/conversations/conversation-list-state'
 import { AgentCommunicationRow } from './AgentCommunicationRow'
 import { ConversationHalfNote } from './ConversationHalfNote'
 import {
@@ -191,26 +193,21 @@ export const AgentConversationList = ({
     enabled: withExchanges, pageSize, search,
   })
   const exchangeRows = withExchanges ? communications.items : []
-  // Each part is its own query — chats, exchanges and the Activity page's
-  // folds (`conversationListLayout`). An agent DM's Ongoing, chats and
-  // exchanges stand on their own, as in Tree: one loading or failed keeps a
-  // loading row or its own retry note, and the others are drawn. There a part
-  // fails only with no answer yet; a refetch error keeps its last page.
+  const chats = conversationPageSource(query, conversations.length, ongoing !== null)
+  const exchanges = withExchanges ? conversationPageSource(communications, exchangeRows.length, ongoing !== null) : null
   const layout = conversationListLayout({
     ongoing: ongoing ? { isPending: ongoing.query.isPending, isError: ongoing.query.isLoadingError,
       hasNextPage: ongoing.query.hasNextPage, rowCount: ongoing.rows.length } : null,
-    chats: { isPending: query.isPending, isError: ongoing ? query.isLoadingError : query.isError,
-      hasNextPage: query.hasNextPage, rowCount: conversations.length },
-    exchanges: withExchanges ? { isPending: communications.isPending,
-      isError: ongoing ? communications.isLoadingError : communications.isError,
-      hasNextPage: communications.hasNextPage, rowCount: exchangeRows.length } : null,
+    chats, exchanges,
     folds: folds.map((fold) => ({ isPending: fold.query.isPending, isError: fold.query.isError,
       hasNextPage: fold.query.hasNextPage, rowCount: fold.rows.length })),
   })
   const { state } = layout
   const retryChats = () => {
-    void query.refetch()
-    if (withExchanges) void communications.refetch()
+    if (chats.nextFailed) void query.fetchNextPage({ cancelRefetch: false })
+    else if (chats.isError) void query.refetch()
+    if (exchanges?.nextFailed) void communications.fetchNextPage({ cancelRefetch: false })
+    else if (exchanges?.isError) void communications.refetch()
   }
 
   if (state === 'pending') {
@@ -459,12 +456,12 @@ export const AgentConversationList = ({
           {ordinary.map((row) => row.render())}
         </div>
       ) : null}
-      {/* Under the chat rows: the chats' own note, else the exchanges' while that read has nothing to show. */}
+      {/* Retry the failed read here, including an older page, without advancing the other list. */}
       {layout.note ? (
         <ConversationHalfNote onRetry={retryChats} slot={layout.note} testId="agent-conversation-chats-note" />
       ) : null}
       {folds.map(renderFold)}
-      {chatsMore ? (
+      {chatsMore && !chats.nextFailed && !exchanges?.nextFailed ? (
         // The column's pager is one more quiet row, muted like a chat app's
         // "Show more"; it takes its type from the list around it, since the
         // admin's `button { font: inherit }` outranks a size on the button.
@@ -476,8 +473,10 @@ export const AgentConversationList = ({
             data-testid="agent-conversation-list-more"
             disabled={query.isFetchingNextPage || communications.isFetchingNextPage}
             onClick={() => {
-              if (query.hasNextPage) void query.fetchNextPage()
-              if (withExchanges && communications.hasNextPage) void communications.fetchNextPage()
+              if (layout.chats === 'rows' && query.hasNextPage) void query.fetchNextPage()
+              if (exchanges && layout.exchanges === 'rows' && communications.hasNextPage) {
+                void communications.fetchNextPage()
+              }
             }}
             type="button"
           >
