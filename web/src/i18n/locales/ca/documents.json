@@ -49,7 +49,7 @@
         "Llegeix els detalls. Prem la ruta al costat de <strong>On</strong> per anar a aquella carpeta, o prem <strong>Comparteix</strong> per canviar qui hi té accés."
       ],
       "items": [
-        "<strong>Tipus</strong>, <strong>Mida</strong>, <strong>Creat</strong> i <strong>Modificat</strong> descriuen l’element. Una carpeta també mostra què <strong>Conté</strong>.",
+        "<strong>Tipus</strong>, <strong>Mida</strong>, <strong>Creat</strong> i <strong>Modificat</strong> descriuen l’element. Una carpeta també mostra què <strong>Conté</strong>. Si la carpeta pertany a un tiquet, el pots obrir des d’aquí.",
         "<strong>Al disc</strong> apareix quan l’element ocupa més emmagatzematge que la seva mida, per exemple perquè es guarden versions anteriors.",
         "<strong>Compartició</strong> diu en paraules senzilles qui ho pot veure.",
         "<strong>Cerca</strong> diu <strong>Cercable</strong>, <strong>Indexant…</strong> o <strong>Preparant la cerca…</strong>. Per a una carpeta, compta què és cercable, què encara s’està indexant i què no està indexat.",

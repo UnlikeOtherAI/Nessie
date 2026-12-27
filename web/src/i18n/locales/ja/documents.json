@@ -49,7 +49,7 @@
         "詳細を読みます。<strong>場所</strong>の横のパスを押すと、そのフォルダーに移動します。<strong>共有</strong>を押すと、アクセスできる人を変更できます。"
       ],
       "items": [
-        "<strong>種類</strong>、<strong>サイズ</strong>、<strong>作成日時</strong>、<strong>更新日時</strong>は、その項目を説明します。フォルダーの場合は、<strong>含む</strong>も表示されます。",
+        "<strong>種類</strong>、<strong>サイズ</strong>、<strong>作成日時</strong>、<strong>更新日時</strong>は、その項目を説明します。フォルダーの場合は、<strong>含む</strong>も表示されます。フォルダがチケットに紐づいている場合は、ここからチケットを開けます。",
         "<strong>ディスク上のサイズ</strong>は、項目がそのサイズより多くの保存容量を使っているときに表示されます。例えば、以前のバージョンが保持されている場合です。",
         "<strong>共有</strong>には、誰が見られるかが平易な言葉で表示されます。",
         "<strong>検索</strong>には、<strong>検索可能</strong>、<strong>インデックス作成中…</strong>、または<strong>検索を準備中…</strong>が表示されます。フォルダーの場合は、検索可能な数、インデックス作成中の数、インデックス未作成の数が数えられます。",

@@ -49,7 +49,7 @@
         "Pročitajte detalje. Pritisnite putanju pored <strong>Gdje</strong> da idete u tu fasciklu, ili pritisnite <strong>Podijeli</strong> da promijenite ko ima pristup."
       ],
       "items": [
-        "<strong>Vrsta</strong>, <strong>Veličina</strong>, <strong>Kreirano</strong> i <strong>Izmijenjeno</strong> opisuju stavku. Fascikla pokazuje i šta <strong>Sadrži</strong>.",
+        "<strong>Vrsta</strong>, <strong>Veličina</strong>, <strong>Kreirano</strong> i <strong>Izmijenjeno</strong> opisuju stavku. Fascikla pokazuje i šta <strong>Sadrži</strong>. Ako mapa pripada tiketu, možete ga otvoriti ovdje.",
         "<strong>Na disku</strong> se pojavljuje kad stavka zauzima više prostora od svoje veličine, na primjer zato što se čuvaju ranije verzije.",
         "<strong>Dijeljenje</strong> jednostavnim riječima kaže ko to može vidjeti.",
         "<strong>Pretraga</strong> kaže <strong>Pretraživo</strong>, <strong>Indeksira se…</strong> ili <strong>Priprema pretrage…</strong>. Za fasciklu broji šta je pretraživo, šta se još indeksira i šta nije indeksirano.",

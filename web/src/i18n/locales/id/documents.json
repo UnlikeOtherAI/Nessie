@@ -49,7 +49,7 @@
         "Baca rinciannya. Tekan jalur di sebelah <strong>Di mana</strong> untuk pergi ke folder itu, atau tekan <strong>Berbagi</strong> untuk mengubah siapa yang memiliki akses."
       ],
       "items": [
-        "<strong>Jenis</strong>, <strong>Ukuran</strong>, <strong>Dibuat</strong> dan <strong>Diubah</strong> menjelaskan item itu. Folder juga menampilkan apa yang <strong>Berisi</strong>.",
+        "<strong>Jenis</strong>, <strong>Ukuran</strong>, <strong>Dibuat</strong> dan <strong>Diubah</strong> menjelaskan item itu. Folder juga menampilkan apa yang <strong>Berisi</strong>. Jika folder terkait dengan tiket, Anda dapat membuka tiket tersebut di sini.",
         "<strong>Di disk</strong> muncul ketika item memakai penyimpanan lebih banyak daripada ukurannya, misalnya karena versi sebelumnya disimpan.",
         "<strong>Berbagi</strong> menyatakan dengan kata-kata sederhana siapa yang dapat melihatnya.",
         "<strong>Pencarian</strong> menampilkan <strong>Dapat dicari</strong>, <strong>Mengindeks…</strong> atau <strong>Menyiapkan pencarian…</strong>. Untuk folder, ini menghitung yang dapat dicari, yang masih diindeks, dan yang belum diindeks.",

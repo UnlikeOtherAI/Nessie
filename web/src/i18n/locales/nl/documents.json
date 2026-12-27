@@ -49,7 +49,7 @@
         "Lees de details. Druk op het pad naast <strong>Waar</strong> om naar die map te gaan, of druk op <strong>Delen</strong> om te wijzigen wie toegang heeft."
       ],
       "items": [
-        "<strong>Soort</strong>, <strong>Grootte</strong>, <strong>Aangemaakt</strong> en <strong>Gewijzigd</strong> beschrijven het item. Een map toont ook wat hij <strong>Bevat</strong>.",
+        "<strong>Soort</strong>, <strong>Grootte</strong>, <strong>Aangemaakt</strong> en <strong>Gewijzigd</strong> beschrijven het item. Een map toont ook wat hij <strong>Bevat</strong>. Als de map bij een ticket hoort, kun je het ticket hier openen.",
         "<strong>Op schijf</strong> verschijnt wanneer het item meer opslagruimte gebruikt dan zijn grootte, bijvoorbeeld omdat eerdere versies worden bewaard.",
         "<strong>Delen</strong> zegt in gewone woorden wie het kan zien.",
         "<strong>Zoeken</strong> zegt <strong>Doorzoekbaar</strong>, <strong>Indexeren…</strong> of <strong>Zoekindex voorbereiden…</strong>. Voor een map telt het wat doorzoekbaar is, wat nog wordt geïndexeerd en wat niet is geïndexeerd.",

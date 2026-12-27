@@ -49,7 +49,7 @@
         "Leggi i dettagli. Premi il percorso accanto a <strong>Dove</strong> per andare a quella cartella, oppure premi <strong>Condividi</strong> per cambiare chi ha accesso."
       ],
       "items": [
-        "<strong>Tipo</strong>, <strong>Dimensione</strong>, <strong>Creata</strong> e <strong>Modificato</strong> descrivono l’elemento. Una cartella mostra anche cosa <strong>Contiene</strong>.",
+        "<strong>Tipo</strong>, <strong>Dimensione</strong>, <strong>Creata</strong> e <strong>Modificato</strong> descrivono l’elemento. Una cartella mostra anche cosa <strong>Contiene</strong>. Se la cartella appartiene a un ticket, puoi aprire il ticket da qui.",
         "<strong>Su disco</strong> compare quando l’elemento occupa più spazio della sua dimensione, per esempio perché vengono conservate versioni precedenti.",
         "<strong>Condivisione</strong> dice in parole semplici chi può vederlo.",
         "<strong>Ricerca</strong> dice <strong>Ricercabile</strong>, <strong>Indicizzazione…</strong> o <strong>Preparazione della ricerca…</strong>. Per una cartella conta quanti elementi sono ricercabili, ancora in indicizzazione e non indicizzati.",

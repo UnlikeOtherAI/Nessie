@@ -21,7 +21,7 @@ import { useFinderDocumentTrigger } from './FinderDocumentTrigger'
 import { GetInfoDialog } from './GetInfoDialog'
 import { ShareDialog } from './ShareDialog'
 import { useRemovePageShare } from './share-hooks'
-import { sharingSurfaceFor, buildFinderMenu, finderMenuLabel } from './finder-menu'
+import { buildFinderMenu, finderMenuLabel } from './finder-menu'
 import type { FinderMenuHandlers } from './finder-menu'
 import {
   asColumnRef,
@@ -43,6 +43,7 @@ import type {
 } from './finder-menu-types'
 import {
   contextMenuToSidebarActions,
+  finderSharingDialog,
   finderTargetAccessSummary,
   resolveFinderSpaceTarget,
 } from './finder-menu-context'
@@ -136,42 +137,21 @@ export const useFinderMenus = ({
   const openSharingFor = useCallback((target: FinderMenuActiveTarget | null) => {
     const targetSpace = resolveFinderSpaceTarget(target, space, ownPersonal)
     const access = finderTargetAccessSummary(target, space, ownPersonal)
-    const mode = access?.mode ?? 'unknown'
+    if (!access) return
     const page = target?.kind === 'pages'
       ? target.pages[0]
       : target?.kind === 'virtual'
         ? target.row
         : undefined
-    // The one branch the owner asked for: a document he may grant, or a
-    // read-out of who is already in there.
-    if (page && sharingSurfaceFor(mode, targetSpace?.personal ?? false) === 'grant') {
-      setDialog({
-        kind: 'share',
-        pageId: page.id,
-        spaceId: targetSpace?.spaceId,
-        subjectKind: page.kind === 'folder'
-          ? 'folder'
-          : page.kind === 'file'
-            ? 'file'
-            : page.kind === 'spreadsheet' ? 'spreadsheet' : 'document',
-        title: page.title,
-      })
-      return
-    }
-    if (access) {
-      setDialog({
-        access,
-        kind: 'readout',
-        pageId: page?.id,
-        title: page?.title,
-        subjectKind: page?.kind,
-        projectName: targetSpace?.name ?? null,
-        spaceId: targetSpace?.spaceId,
-      })
-    }
+    setDialog(finderSharingDialog({ access, page,
+      projectName: target?.kind === 'virtual' ? target.row.home.projectName : targetSpace?.name,
+      spaceId: target?.kind === 'virtual' ? target.row.home.spaceId : targetSpace?.spaceId }))
   }, [ownPersonal, space])
 
-  const openSharing = useCallback(() => openSharingFor(active), [active, openSharingFor])
+  const openFolderTicket = useCallback((taskId: string, projectId: string) => {
+    setDialog(null)
+    void navigate(`/projects/${projectId}/board?task=${encodeURIComponent(taskId)}`)
+  }, [navigate])
 
   // ── The handler bag, bound to whatever target was pressed ───────────────
   const handlersForTarget = useCallback((target: FinderMenuActiveTarget | null): FinderMenuHandlers => {
@@ -252,9 +232,7 @@ export const useFinderMenus = ({
       openTicket: () => {
         const taskId = first?.metadata?.taskId as string | undefined
         const projectId = targetSpace?.projectId
-        if (taskId && projectId) {
-          void navigate(`/projects/${projectId}/board?task=${encodeURIComponent(taskId)}`)
-        }
+        if (taskId && projectId) openFolderTicket(taskId, projectId)
       },
       publish: () => first?.latestVersion && knowledge.publishPage(first.id, first.latestVersion.id, first.revision),
       refresh: () => {
@@ -310,7 +288,7 @@ export const useFinderMenus = ({
     onCreateRootFolder, onCreateWebsite, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn,
     onOpenArchive,
     onCreateTable, onOpenRoot, onRefresh, onUploadFiles,
-    openDocument, openSharingFor, ownPersonal, pushToast, t,
+    openDocument, openFolderTicket, openSharingFor, ownPersonal, pushToast, t,
     queryClient, reindex, removeShare, renderMoveTo, space, onUnarchive, pageActions,
   ])
 
@@ -437,7 +415,12 @@ export const useFinderMenus = ({
           }}
           onClose={() => setDialog(null)}
           onRetryIndexing={dialog.pageId ? () => reindex.mutate(dialog.pageId as string, { onError: failed(t('couldNotStartIndexing')) }) : undefined}
-          onSharing={() => { setDialog(null); openSharing() }} open target={dialog.target} />
+          onOpenTicket={openFolderTicket}
+          onSharing={(info) => setDialog(finderSharingDialog({
+            access: info.access, projectName: info.home.projectName, spaceId: info.home.spaceId,
+            page: info.target === 'page' && info.kind !== 'space'
+              ? { id: info.id, kind: info.kind, title: info.title } : undefined,
+          }))} open target={dialog.target} />
       ) : null}
       {dialog?.kind === 'share' ? (
         <ShareDialog onClose={() => setDialog(null)} open pageId={dialog.pageId}
@@ -445,13 +428,22 @@ export const useFinderMenus = ({
       ) : null}
       {dialog?.kind === 'readout' ? (
         <AccessReadoutDialog access={dialog.access} onClose={() => setDialog(null)}
-          onOpenAgent={() => { if (space?.ownerAgentId) void navigate(`/admin/agents/${space.ownerAgentId}`) }}
-          onOpenProjectMembers={() => { if (space?.projectId) void navigate(projectSettingsPath(space.projectId, 'people')) }}
+          onOpenAgent={() => {
+            if (dialog.access.mode !== 'agent') return
+            setDialog(null)
+            void navigate(`/admin/agents/${dialog.access.agentId}`)
+          }}
+          onOpenProjectMembers={() => {
+            if (dialog.access.mode !== 'project') return
+            setDialog(null)
+            void navigate(projectSettingsPath(dialog.access.projectId, 'people'))
+          }}
           onRemoveShare={dialog.pageId && me?.user.id ? () => {
             removeShare.mutate({ granteeUserId: me.user.id, pageId: dialog.pageId as string }, { onError: failed(t('couldNotRemoveThat')) })
             setDialog(null)
           } : undefined}
-          onSpaceSettings={() => { setDialog(null); knowledge.openSpaceSettings() }}
+          onSpaceSettings={space && space.id === dialog.spaceId
+            ? () => { setDialog(null); knowledge.openSpaceSettings() } : undefined}
           open pageId={dialog.pageId ?? undefined} projectName={dialog.projectName}
           subjectKind={dialog.subjectKind} title={dialog.title} />
       ) : null}

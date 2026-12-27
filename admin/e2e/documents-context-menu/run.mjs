@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { KnowledgeItemInfoSchema } from '@nessie/schemas'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -71,9 +72,23 @@ const installWorld = async (context, { projectDocuments = false } = {}) => {
     }
     walk(id)
     const page = pages.find(entry => entry.id === id)
-    await route.fulfill({ json: { data: { id, target: 'page', kind: page?.kind ?? 'folder', title: page?.title ?? 'Gone',
-      counts, truncated: false } } })
+    assert.ok(page, `Missing document ${id}`)
+    const data = KnowledgeItemInfoSchema.parse({
+      id, target: 'page', kind: page.kind, title: page.title, counts, truncated: false,
+      createdAt: page.createdAt, updatedAt: page.updatedAt, createdBy: page.createdBy,
+      sizeBytes: '68', storageBytes: '68', retainedVersions: 0, mime: null, taskId: null,
+      indexing: { indexed: 0, pending: 0, notIndexed: 0 }, ownIndexing: { state: 'not_applicable' },
+      canRetryIndexing: false, home: { spaceId, projectId, ownerAgentId: null, parentPath: [],
+        spaceName: projectDocuments ? 'Hotel operations — Documents' : 'My Documents',
+        rootKind: projectDocuments ? 'project' : 'personal', projectName: projectDocuments ? 'Hotel operations' : null },
+      access: projectDocuments ? { mode: 'project', projectId, projectName: 'Hotel operations', memberCount: 1 }
+        : { mode: 'personal', canShare: true, shareCount: 0 },
+    })
+    await route.fulfill({ json: { data } })
   })
+  await context.route(`**/api/v1/knowledge/pages/${plainId}/public-link`, route =>
+    route.fulfill({ json: { data: { link: null, canManage: true, blockedBy: null } } }))
+  await context.route(`**/api/v1/knowledge/pages/${plainId}/shares`, route => route.fulfill({ json: { data: [] } }))
   return { deletes, moves }
 }
 
@@ -84,6 +99,24 @@ const rowMenu = async (page, scope, name) => {
 }
 
 const dialogNamed = (page, name) => page.getByRole('dialog', { name, exact: true })
+
+const shareFromInfo = async (page, menu, project) => {
+  await menu.getByRole('menuitem', { name: /^Get Info/ }).click()
+  const details = dialogNamed(page, 'Markdown notes')
+  await details.getByRole('button', { name: 'Share', exact: true }).click()
+  const sharing = dialogNamed(page, 'Share “Markdown notes”')
+  await sharing.waitFor()
+  const picker = sharing.getByRole('button', { name: 'Add a person…', exact: true })
+  if (project) {
+    await sharing.getByText('Everyone in the project Hotel operations can see this.', { exact: true }).waitFor()
+    assert.equal(await picker.count(), 0)
+  } else {
+    await picker.waitFor()
+    await sharing.getByRole('radio', { name: 'Can edit', exact: true }).waitFor()
+  }
+  await sharing.getByRole('button', { name: 'Done', exact: true }).click()
+  await sharing.waitFor({ state: 'hidden' })
+}
 
 const server = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
@@ -110,11 +143,13 @@ try {
     assert.ok(items.some(label => label.startsWith('Move to')), `document menu offers Move to: ${items}`)
     assert.ok(items.some(label => label.startsWith('Delete')), `document menu offers Delete: ${items}`)
     await page.screenshot({ path: shot('document-menu'), animations: 'disabled' })
+    await shareFromInfo(page, menu, false)
+    menu = await rowMenu(page, surface, 'Markdown notes')
     if (width === 1280) {
       await page.keyboard.press('Escape')
       menu = await rowMenu(page, page.locator('[data-sidebar-menu="documents"]'), 'Researcher')
       assert.deepEqual((await menu.getByRole('menuitem').allInnerTexts()).map(label => label.split('\n')[0]),
-        ['Open', 'Open agent', 'Get Info', 'Sharing…'])
+        ['Open', 'Open agent', 'Get Info', 'Share'])
       await page.screenshot({ path: shot('agent-menu'), animations: 'disabled' })
       await page.keyboard.press('Escape')
       menu = await rowMenu(page, page.locator('[data-sidebar-menu="documents"]'), 'Markdown notes')
@@ -231,7 +266,9 @@ try {
   page.on('pageerror', error => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}/items/${folderId}/${nestedId}?view=tree`)
   await page.getByText('Markdown notes', { exact: true }).first().waitFor({ state: 'visible', timeout: 90_000 })
-  const menu = await rowMenu(page, page.locator('[data-sidebar-menu="projects"]'), 'Markdown notes')
+  const sidebar = page.locator('[data-sidebar-menu="projects"]')
+  await shareFromInfo(page, await rowMenu(page, sidebar, 'Markdown notes'), true)
+  const menu = await rowMenu(page, sidebar, 'Markdown notes')
   await menu.getByRole('menuitem', { name: /^Move to/ }).click()
   const move = dialogNamed(page, 'Move “Markdown notes” to…')
   const tree = move.locator('[data-move-to-tree]')

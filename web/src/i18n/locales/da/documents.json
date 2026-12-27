@@ -49,7 +49,7 @@
         "Læs detaljerne. Tryk på stien ved siden af <strong>Hvor</strong> for at gå til mappen, eller tryk på <strong>Del</strong> for at ændre, hvem der har adgang."
       ],
       "items": [
-        "<strong>Type</strong>, <strong>Størrelse</strong>, <strong>Oprettet</strong> og <strong>Ændret</strong> beskriver elementet. En mappe viser også, hvad den <strong>Indeholder</strong>.",
+        "<strong>Type</strong>, <strong>Størrelse</strong>, <strong>Oprettet</strong> og <strong>Ændret</strong> beskriver elementet. En mappe viser også, hvad den <strong>Indeholder</strong>. Hvis mappen hører til en ticket, kan du åbne den her.",
         "<strong>På disken</strong> vises, når elementet fylder mere lagerplads end sin størrelse, for eksempel fordi tidligere versioner gemmes.",
         "<strong>Deling</strong> siger med almindelige ord, hvem der kan se det.",
         "<strong>Søg</strong> siger <strong>Søgbar</strong>, <strong>Indekserer…</strong> eller <strong>Forbereder søgning…</strong>. For en mappe tælles, hvad der kan søges i, hvad der stadig indekseres, og hvad der ikke er indekseret.",

@@ -49,7 +49,7 @@
         "Přečtěte si podrobnosti. Stiskněte cestu vedle <strong>Kde</strong>, abyste přešli do té složky, nebo stiskněte <strong>Sdílet</strong> a změňte, kdo má přístup."
       ],
       "items": [
-        "<strong>Druh</strong>, <strong>Velikost</strong>, <strong>Vytvořeno</strong> a <strong>Změněno</strong> popisují položku. Složka navíc ukazuje, co <strong>Obsahuje</strong>.",
+        "<strong>Druh</strong>, <strong>Velikost</strong>, <strong>Vytvořeno</strong> a <strong>Změněno</strong> popisují položku. Složka navíc ukazuje, co <strong>Obsahuje</strong>. Pokud složka patří k úkolu, můžete ho odsud otevřít.",
         "<strong>Na disku</strong> se objeví, když položka zabírá více úložiště, než je její velikost, například proto, že se uchovávají dřívější verze.",
         "<strong>Sdílení</strong> prostými slovy říká, kdo ji může vidět.",
         "<strong>Hledat</strong> ukazuje <strong>Prohledatelný</strong>, <strong>Indexování…</strong> nebo <strong>Příprava vyhledávání…</strong>. U složky počítá, co je prohledatelné, co se stále indexuje a co není indexováno.",

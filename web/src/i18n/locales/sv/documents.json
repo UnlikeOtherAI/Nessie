@@ -49,7 +49,7 @@
         "Läs uppgifterna. Tryck på sökvägen bredvid <strong>Var</strong> för att gå till mappen, eller tryck på <strong>Dela</strong> för att ändra vem som har åtkomst."
       ],
       "items": [
-        "<strong>Typ</strong>, <strong>Storlek</strong>, <strong>Skapad</strong> och <strong>Ändrad</strong> beskriver objektet. En mapp visar också vad den <strong>Innehåller</strong>.",
+        "<strong>Typ</strong>, <strong>Storlek</strong>, <strong>Skapad</strong> och <strong>Ändrad</strong> beskriver objektet. En mapp visar också vad den <strong>Innehåller</strong>. Om mappen hör till ett ärende kan du öppna ärendet här.",
         "<strong>På disk</strong> visas när objektet tar mer lagringsutrymme än dess storlek, till exempel för att tidigare versioner sparas.",
         "<strong>Delning</strong> säger med enkla ord vem som kan se det.",
         "<strong>Sök</strong> säger <strong>Sökbar</strong>, <strong>Indexerar…</strong> eller <strong>Förbereder sökning…</strong>. För en mapp räknar den vad som är sökbart, vad som fortfarande indexeras och vad som inte är indexerat.",

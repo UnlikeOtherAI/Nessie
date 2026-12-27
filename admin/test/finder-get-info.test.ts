@@ -49,7 +49,7 @@ restoreImportGlobals()
 
 const PAGE = '00000000-0000-4000-8000-000000000001'
 
-const failedFile = (canRetryIndexing: boolean) => ({
+const failedFile = (canRetryIndexing: boolean, taskId: string | null = null) => ({
   access: { canShare: false, mode: 'personal', shareCount: 0 },
   canRetryIndexing,
   counts: { documents: 0, files: 0, folders: 0, spreadsheets: 0 },
@@ -65,13 +65,15 @@ const failedFile = (canRetryIndexing: boolean) => ({
   sizeBytes: '10',
   storageBytes: '10',
   target: 'page',
-  taskId: null,
+  taskId,
   title: 'contract.pdf',
   truncated: false,
   updatedAt: '2026-12-01T10:00:00.000Z',
 })
 
-const retryOffered = async (t: test.TestContext, canRetryIndexing: boolean): Promise<boolean> => {
+const renderInfo = async (t: test.TestContext, info: ReturnType<typeof failedFile>, options: {
+  onOpenTicket?: (taskId: string, projectId: string) => void
+} = {}) => {
   const restoreDom = installDom()
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
@@ -84,7 +86,7 @@ const retryOffered = async (t: test.TestContext, canRetryIndexing: boolean): Pro
     restoreDom()
   })
   const api = {
-    get: async (path: string) => (path.endsWith('/info') ? failedFile(canRetryIndexing) : []),
+    get: async (path: string) => (path.endsWith('/info') ? info : []),
   } as unknown as ApiClient
 
   await act(async () => {
@@ -93,6 +95,7 @@ const retryOffered = async (t: test.TestContext, canRetryIndexing: boolean): Pro
         h(ApiClientProvider, { client: api },
           h(MemoryRouter, null,
             h(GetInfoDialog, {
+              ...options,
               onClose: () => undefined,
               onRetryIndexing: () => undefined,
               open: true,
@@ -107,6 +110,11 @@ const retryOffered = async (t: test.TestContext, canRetryIndexing: boolean): Pro
 
   const body = dom.window.document.body
   assert.ok(body.querySelector('[data-testid="get-info-list"]'), 'Get Info has loaded')
+  return body
+}
+
+const retryOffered = async (t: test.TestContext, canRetryIndexing: boolean): Promise<boolean> => {
+  const body = await renderInfo(t, failedFile(canRetryIndexing))
   return [...body.querySelectorAll('button')]
     .some((button) => button.textContent === i18n.t('knowledgeFinder:retry'))
 }
@@ -117,4 +125,16 @@ test('Get Info offers Retry indexing to somebody who may run it', async (t) => {
 
 test('Get Info offers no Retry to somebody who may only read the item', async (t) => {
   assert.equal(await retryOffered(t, false), false)
+})
+
+test('Get Info opens a ticket in the folder’s own project', async (t) => {
+  const folder = { ...failedFile(false, 'task-3'), kind: 'folder',
+    home: { ...failedFile(false).home, rootKind: 'project', projectId: 'project-2' } }
+  const opened: string[][] = []
+  const body = await renderInfo(t, folder, { onOpenTicket: (...ids) => opened.push(ids) })
+  const ticket = [...body.querySelectorAll('button')]
+    .find(button => button.textContent === i18n.t('knowledgeFinder:openFolderTicket'))
+  assert.ok(ticket)
+  ticket.click()
+  assert.deepEqual(opened, [['task-3', 'project-2']])
 })

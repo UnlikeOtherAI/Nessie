@@ -49,7 +49,7 @@
         "Leia os detalhes. Prima o caminho ao lado de <strong>Onde</strong> para ir a essa pasta, ou prima <strong>Partilhar</strong> para alterar quem tem acesso."
       ],
       "items": [
-        "<strong>Tipo</strong>, <strong>Tamanho</strong>, <strong>Criado</strong> e <strong>Modificado</strong> descrevem o item. Uma pasta mostra também o que <strong>Contém</strong>.",
+        "<strong>Tipo</strong>, <strong>Tamanho</strong>, <strong>Criado</strong> e <strong>Modificado</strong> descrevem o item. Uma pasta mostra também o que <strong>Contém</strong>. Se a pasta pertencer a um ticket, pode abri-lo aqui.",
         "<strong>No disco</strong> aparece quando o item ocupa mais armazenamento do que o seu tamanho, por exemplo porque as versões anteriores são mantidas.",
         "<strong>Partilha</strong> diz, em termos simples, quem o pode ver.",
         "<strong>Pesquisar</strong> diz <strong>Pesquisável</strong>, <strong>A indexar…</strong> ou <strong>A preparar a pesquisa…</strong>. Numa pasta, conta o que é pesquisável, o que ainda está a ser indexado e o que não está indexado.",

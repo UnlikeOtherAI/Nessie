@@ -8,6 +8,11 @@ on a top-level folder (My Documents, a project, an agent, a space) opens it as
 pressing its row does. The menu items and their rules are in
 [menus and dialogs](../plans/2026-09-16-documents-finder-ui/menus-and-dialogs.md#2-the-menus).
 
+From **Get Info**, choose **Share**. Check the document title and the controls
+for that item's actual home. A personal document opens the person picker.
+A project document lists the project's members. On a ticket folder, check
+that **Open the ticket this folder belongs to** opens that ticket in its project.
+
 **Move to…** opens the shared folder picker, drawn as the Documents menu draws
 its tree: My Documents, then Projects, Agents and Spaces under their headings,
 with the menu's pictures and names and folders that open and close. One root

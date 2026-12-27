@@ -49,7 +49,7 @@
         "Izlasiet informāciju. Nospiediet ceļu blakus <strong>Kur</strong>, lai pārietu uz šo mapi, vai nospiediet <strong>Share</strong>, lai mainītu piekļuvi."
       ],
       "items": [
-        "<strong>Veids</strong>, <strong>Izmērs</strong>, <strong>Izveidots</strong> un <strong>Mainīts</strong> apraksta vienumu. Mape rāda arī to, ko tā <strong>Satur</strong>.",
+        "<strong>Veids</strong>, <strong>Izmērs</strong>, <strong>Izveidots</strong> un <strong>Mainīts</strong> apraksta vienumu. Mape rāda arī to, ko tā <strong>Satur</strong>. Ja mape ir saistīta ar uzdevumu, varat to atvērt šeit.",
         "<strong>Diskā</strong> parādās, kad vienums aizņem vairāk vietas nekā tā izmērs, piemēram, tāpēc, ka tiek glabātas iepriekšējās versijas.",
         "<strong>Kopīgošana</strong> vienkāršos vārdos saka, kas to var redzēt.",
         "<strong>Search</strong> saka <strong>Meklējams</strong>, <strong>Indeksē…</strong> vai <strong>Sagatavo meklēšanu…</strong>. Mapei tiek saskaitīts, kas ir meklējams, kas vēl tiek indeksēts un kas nav indeksēts.",

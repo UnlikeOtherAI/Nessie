@@ -49,7 +49,7 @@
         "Przeczytaj szczegóły. Naciśnij ścieżkę obok <strong>Gdzie</strong>, aby przejść do tego folderu, albo naciśnij <strong>Share</strong>, aby zmienić, kto ma dostęp."
       ],
       "items": [
-        "<strong>Rodzaj</strong>, <strong>Rozmiar</strong>, <strong>Utworzono</strong> i <strong>Zmodyfikowano</strong> opisują pozycję. Folder pokazuje też, co <strong>Zawiera</strong>.",
+        "<strong>Rodzaj</strong>, <strong>Rozmiar</strong>, <strong>Utworzono</strong> i <strong>Zmodyfikowano</strong> opisują pozycję. Folder pokazuje też, co <strong>Zawiera</strong>. Jeśli folder jest powiązany ze zgłoszeniem, możesz je tutaj otworzyć.",
         "<strong>Na dysku</strong> pojawia się, gdy pozycja zajmuje więcej miejsca niż jej rozmiar, na przykład dlatego, że zachowano wcześniejsze wersje.",
         "<strong>Udostępnianie</strong> mówi prostym językiem, kto to widzi.",
         "<strong>Szukaj</strong> pokazuje <strong>Searchable</strong>, <strong>Indeksowanie…</strong> albo <strong>Przygotowywanie wyszukiwania…</strong>. Dla folderu liczy, ile elementów jest przeszukiwalnych, ile jest jeszcze indeksowanych, a ile nie jest zindeksowanych.",
