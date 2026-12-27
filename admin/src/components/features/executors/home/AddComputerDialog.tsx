@@ -151,7 +151,7 @@ export const useComputerPairing = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the code the dialog opened with
   }, [])
 
-  return { step, setStep, code, setCode, busy, refusal, setRefusal, showInstall, setShowInstall, accept }
+  return { step, setStep, code, setCode, busy, setBusy, refusal, setRefusal, showInstall, setShowInstall, accept }
 }
 
 const AddComputerFlow = ({
@@ -161,7 +161,7 @@ const AddComputerFlow = ({
 }: AddComputerDialogProps) => {
   const { t } = useTranslation('computersHome')
   const words = useComputerWords()
-  const { step, setStep, code, setCode, busy, refusal, setRefusal, showInstall, setShowInstall, accept } =
+  const { step, setStep, code, setCode, busy, setBusy, refusal, setRefusal, showInstall, setShowInstall, accept } =
     useComputerPairing({ connection, initialCode, initialCodeRefusal, initialShowInstall, initialStep, onLookUpCode })
   const secondary = 'admin-button admin-button-secondary'
   const primary = 'admin-button admin-button-primary'
@@ -209,11 +209,13 @@ const AddComputerFlow = ({
               </div>
             ) : null}
             <FormActions wrap>
-              <button className={secondary} onClick={onClose} type="button">{t('cancel')}</button>
+              <button className={secondary} disabled={busy} onClick={onClose} type="button">{t('cancel')}</button>
               {showInstall ? null : (
-                <button className={secondary} onClick={() => setShowInstall(true)} type="button">{t('add.installed.notYet')}</button>
+                <button className={secondary} disabled={busy} onClick={() => setShowInstall(true)} type="button">
+                  {t('add.installed.notYet')}
+                </button>
               )}
-              <button className={primary} onClick={() => { setRefusal(null); setStep('code') }} type="button">
+              <button className={primary} disabled={busy} onClick={() => { setRefusal(null); setStep('code') }} type="button">
                 {t('add.installed.yes')}
               </button>
             </FormActions>
@@ -262,7 +264,7 @@ const AddComputerFlow = ({
             if (/^\d{8}$/.test(code) && !busy) void accept(() => onLookUpCode(code), 'enter')
           }}>
             <Heading text={t('add.enter.text')} title={t('add.enter.title')} />
-            <CodeInput groupSize={4} label={t('add.enter.label')} length={8} numeric
+            <CodeInput disabled={busy} groupSize={4} label={t('add.enter.label')} length={8} numeric
               onChange={(value) => { setCode(value); setRefusal(null) }} value={code} />
             <FormError>{refusal ? t(`add.refusal.${refusal}`) : null}</FormError>
             <FormActions wrap>
@@ -285,8 +287,8 @@ const AddComputerFlow = ({
         ) : null}
 
         {step === 'share' && connection ? (
-          <ShareStep machineName={connection.machineName} onFinished={onFinished} onShare={onShare} teamName={teamName}
-            users={users} />
+          <ShareStep busy={busy} machineName={connection.machineName} onBusyChange={setBusy}
+            onFinished={onFinished} onShare={onShare} teamName={teamName} users={users} />
         ) : null}
       </div>
     </Dialog>

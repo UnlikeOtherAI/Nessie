@@ -15,6 +15,11 @@ An executor belongs to the person who paired it. Pairing uses the current team
 and starts personal; there is no organisation-wide grant or team selector in
 this flow. The pairing owner remains an administrator. A connection belongs to
 one team; distinct connections on a computer retain independent access.
+
+In **Add a computer**, code lookup locks the submitted digits and a desktop
+connection locks the other setup actions. Sharing uses the same dialog lock
+until all writes finish. A refusal restores the controls with the choices intact.
+
 The Computers list's Access column says who can use each connection the
 reader administers, in words that are true — "Only you", "You and 2 people"
 (named people besides the reader, the owner counted for anyone else; projects

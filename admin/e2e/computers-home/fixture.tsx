@@ -36,6 +36,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
  *                         absent, every channel as it will read once published
  *   add=1&step=installed|code|enter|testing|connected|share
  *        &connect=waiting|slow|online|cancelled&how=1&code=bad
+ *        &hold=desktop|lookup|share   pause until resume-computer-setup (first sharing save fails)
  *   page=computer&tab=overview|agents|people|sessions|activity&access=yours|team
  *        &owner=unconfirmed   the owner is asked to confirm a computer with no live owner proof
  *   theme=<id>            a built-in theme; the product default, nessie, when absent
@@ -182,6 +183,13 @@ const OS_PARAM: Record<string, ComputerOs> = { linux: 'linux', mac: 'macos', win
 const Fixture = () => {
   const location = useLocation()
   const params = new URLSearchParams(location.search)
+  const hold = async (action: 'desktop' | 'lookup' | 'share') => {
+    if (params.get('hold') !== action) return
+    await new Promise<void>((resolve) => {
+      window.addEventListener('resume-computer-setup', () => resolve(), { once: true })
+    })
+  }
+  const [refusedShare, setRefusedShare] = useState(false)
   const accessWords = useComputerAccessWords()
   const unavailable = params.get('identity') === 'unavailable'
   const first = params.get('state') === 'first'
@@ -256,16 +264,25 @@ const Fixture = () => {
           nessieAddress={params.get('server') ?? 'https://api.nessie.works'}
           onClose={() => setAdding(false)}
           onConnect={async () => ({ ok: true })}
-          onConnectThisComputer={async () => ({ ok: true })}
+          onConnectThisComputer={async () => {
+            await hold('desktop')
+            return { ok: true }
+          }}
           onFinished={() => setAdding(false)}
           onKeepWaiting={() => undefined}
           onLookUpCode={async (code) => {
+            await hold('lookup')
             if (code !== '01234567') return { ok: false, refusal: 'invalid' }
             setFound({ machineName: machine, os: shell.kind === 'desktop' ? 'windows' : 'macos' })
             return { ok: true }
           }}
           onOtherCode={() => setFound(null)}
-          onShare={async () => true}
+          onShare={async () => {
+            if (params.get('hold') !== 'share' || refusedShare) return true
+            await hold('share')
+            setRefusedShare(true)
+            return false
+          }}
           open={adding}
           shell={shell}
           teamName={TEAM}

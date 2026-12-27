@@ -181,8 +181,10 @@ export const ConnectedStep = ({ connection, onClose, onContinue }: {
 }
 
 /** Share it now, or leave it for later: the whole team, or named people. */
-export const ShareStep = ({ machineName, onFinished, onShare, teamName, users }: {
+export const ShareStep = ({ busy, machineName, onBusyChange, onFinished, onShare, teamName, users }: {
+  busy: boolean
   machineName: string
+  onBusyChange: (busy: boolean) => void
   onFinished: (destination: 'agents' | 'computer') => void
   onShare: (choice: ShareChoice) => Promise<boolean>
   teamName: string
@@ -191,17 +193,18 @@ export const ShareStep = ({ machineName, onFinished, onShare, teamName, users }:
   const { t } = useTranslation('computersHome')
   const [everyone, setEveryone] = useState(false)
   const [people, setPeople] = useState<Recipient[]>([])
-  const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const chosen = everyone || people.length > 0
   const save = async () => {
-    setBusy(true)
+    // The dialog also owns Escape, the scrim and the close button. Sharing
+    // can take several writes and finishing it navigates to the computer.
+    onBusyChange(true)
     setFailed(false)
     try {
       const saved = !chosen || await onShare({ everyone, userIds: people.map((person) => person.id) })
       if (saved) onFinished('agents')
       else setFailed(true)
-    } finally { setBusy(false) }
+    } finally { onBusyChange(false) }
   }
   return (
     <div className="grid gap-4">
