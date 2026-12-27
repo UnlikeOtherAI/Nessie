@@ -199,29 +199,65 @@ runDatabaseTest('hidden message text sends no words, and switching it off refuse
   assert.equal((await start({ todoId: fixture.todoId })).kind, 'switched_off')
 })
 
-runDatabaseTest('an activity iOS ended after its eight hours starts again; a younger one was swiped away', async (t) => {
-  const { prisma, fixture, start, sweep, row, activities, answers } = await setup(t)
-  const id = started(await start({ todoId: fixture.todoId }))
+runDatabaseTest('hiding message text takes the words off the phones although the work stands still', async (t) => {
+  const { prisma, fixture, start, sweep, activities, messages, contentOf } = await setup(t)
+  started(await start({ todoId: fixture.todoId }))
   await sweep()
   const startPush = activities[0].push
   assert.ok(startPush.event === 'start')
-  const key = String(startPush.attributes.key)
+  await reportLiveProgressDevice(prisma, { key: String(startPush.attributes.key), activityToken: ACTIVITY_TOKEN })
+  await sweep(1)
+  assert.deepEqual([activities.length, messages.length], [1, 1])
+  const show = (pushShowMessagePreviews: boolean) =>
+    prisma.user.update({ where: { id: fixture.userId }, data: { preferences: { pushShowMessagePreviews } } })
+  await show(false)
+  await sweep(2)
+  const { push } = activities[1]
+  assert.deepEqual([push.event, push.urgent, push.contentState.title, push.contentState.detail],
+    ['update', true, null, null])
+  assert.equal(contentOf(messages[1].message).title, null)
+  await sweep(3)
+  assert.deepEqual([activities.length, messages.length], [2, 2], 'told once')
+  await show(true)
+  await sweep(4)
+  assert.equal(activities[2].push.contentState.title, 'Ship release 2.4')
+  assert.equal(contentOf(messages[2].message).title, 'Ship release 2.4')
+})
+
+runDatabaseTest('an activity is replaced before its eight hours are over; one with a dead token was swiped away', async (t) => {
+  const { prisma, fixture, start, sweep, row, activities, messages, answers } = await setup(t)
+  const id = started(await start({ todoId: fixture.todoId }))
+  const iphone = async () => {
+    const device = (await row(id)).devices.find((each) => each.deviceTokenId === fixture.iphone.id)
+    assert.ok(device)
+    return device
+  }
+  await sweep()
+  const { reportKey: key } = await iphone()
   await reportLiveProgressDevice(prisma, { key, activityToken: ACTIVITY_TOKEN })
-  answers.activity = gone
-  const move = (done: number) => prisma.agentTodoStep.updateMany({ where: { todoId: fixture.todoId, key: 'build' },
-    data: { progress: { done, total: 10 } } })
-  await move(1)
-  await sweep(8 * 60)
-  const iphone = (await row(id)).devices.find((device) => device.deviceTokenId === fixture.iphone.id)
-  assert.ok(iphone && !iphone.endedAt && !iphone.startedAt && iphone.reportKey !== key)
+  await sweep(7 * 60)
+  assert.equal(activities.length, 1, 'nothing changed, and it has time left')
+
+  answers.activity = { ok: false, status: 503, deadToken: false, failure: 'provider', error: 'ServiceUnavailable' }
+  await sweep(7 * 60 + 46)
+  assert.deepEqual(activities.slice(1).map((each) => each.push.event), ['end'], 'the next one waits for this one to go')
   answers.activity = ok
-  await sweep(8 * 60 + 1)
-  assert.equal(activities.at(-1)?.push.event, 'start')
-  await reportLiveProgressDevice(prisma, { key: iphone.reportKey, activityToken: ACTIVITY_TOKEN })
+  await sweep(7 * 60 + 47)
+  assert.deepEqual(activities.slice(2).map((each) => [each.push.event, each.token]),
+    [['end', ACTIVITY_TOKEN], ['start', START_TOKEN]])
+  assert.equal(messages.length, 1, 'Android keeps its own')
+  const next = await iphone()
+  assert.ok(next.startedAt && !next.endedAt && next.activityToken === null && next.reportKey !== key)
+  assert.equal(await reportLiveProgressDevice(prisma, { key, dismissed: true }), false, 'the old one speaks for nothing')
+  await sweep(7 * 60 + 48)
+  assert.equal(activities.length, 4)
+
+  await reportLiveProgressDevice(prisma, { key: next.reportKey, activityToken: ACTIVITY_TOKEN })
   answers.activity = gone
-  await move(2)
-  await sweep(8 * 60 + 2)
-  assert.ok((await row(id)).devices.find((device) => device.deviceTokenId === fixture.iphone.id)?.endedAt)
+  await prisma.agentTodoStep.updateMany({ where: { todoId: fixture.todoId, key: 'build' },
+    data: { progress: { done: 2, total: 10 } } })
+  await sweep(7 * 60 + 49)
+  assert.ok((await iphone()).endedAt)
 })
 
 runDatabaseTest('tickets count by themselves, and a ticket the person cannot read is no part of it', async (t) => {

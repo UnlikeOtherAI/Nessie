@@ -121,9 +121,10 @@ export const followLiveProgress = async (
     })
     if (saved.count === 0) return now
   }
-  const shown = shouldShowPushMessagePreview(row.user.preferences) ? content : withoutWords(content)
+  const words = shouldShowPushMessagePreview(row.user.preferences)
+  const shown = words ? content : withoutWords(content)
   const delivery = { id, agentName: row.agent.name, channelId: row.channelId, threadId: row.threadId,
-    changedAt, revision, now, urgent: movedOn(stored, content) }
+    changedAt, revision, words, now, urgent: movedOn(stored, content) }
   const outcomes = await Promise.all(row.devices.map((device, index) => deliverLiveProgress(deps, device, readers[index]
     ? { ...delivery, ended, removed: isNothingLeft(content), content: shown }
     // This phone may no longer show it: it is told only that it is over.

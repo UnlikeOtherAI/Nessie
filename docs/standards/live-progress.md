@@ -28,7 +28,8 @@ away, and Stop on the Android notification. Programs use `nessie_live_progress_l
 - One row in `live_progress` for each piece of work, person and team. At most 5 at a time for one person.
 - Every check admits each phone again as a push recipient (`admitPushRecipient`) and reads the work as that person may
   read it now. Lost access, a deleted agent, the switch, a sign-out or another person on the phone takes it away.
-- Message previews off: the phone gets the state and the counts, never a title or a step (`withoutWords`).
+- Message previews off: the phone gets the state and the counts, never a title or a step (`withoutWords`). What is
+  already there loses its words at the next check, also when the work has not moved (`sentWords`).
 - Asked for by name, so quiet hours and focus do not hold it back. The live progress switch and the one for all push do.
 
 ## How it ends
@@ -49,7 +50,8 @@ An end that no push service accepts is retried for an hour. Ended rows are delet
   (`liveActivityStartToken`, iOS 17.2 and later). iOS then issues a token for each activity, which the phone reports to
   `POST /api/v1/messaging/live-progress/devices/report` with the key that came in the push: the app has no session at
   that time.
-- iOS ends any activity after 8 hours. Work that still runs gets a new one.
+- iOS ends any activity after 8 hours. Shortly before, the worker takes it away and starts a new one, also for work
+  that has not moved.
 - APNs has a budget for urgent updates: a new step, state or ticket count goes out with priority 10, a count moving
   inside a step with 5.
 

@@ -45,6 +45,7 @@ CREATE TABLE live_progress_devices (
   activity_token text,
   started_at timestamp(3),
   sent_revision integer,
+  sent_words boolean NOT NULL DEFAULT true,
   ended_at timestamp(3)
 );
 CREATE UNIQUE INDEX live_progress_devices_report_key_key ON live_progress_devices (report_key);

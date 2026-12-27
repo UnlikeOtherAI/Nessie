@@ -22,14 +22,14 @@ import { safeFcmFetch } from '../push-delivery-core.js'
 const ACTIVITY_ATTRIBUTES = 'NessieLiveProgressAttributes'
 /** What `NessieMessagingService.kt` recognises its own messages by. */
 const ANDROID_KIND = 'live_progress'
-/** iOS ends an activity by itself after eight hours; its token is dead from then on. */
+/** iOS ends an activity by itself after eight hours, and leaves what it last showed there. It is replaced before. */
 const ACTIVITY_LIFE_MS = 7.75 * 60 * 60_000
 const DELIVER_WITHIN_MS = 8 * 60 * 60_000
 /** How long the finished state stays on the Lock Screen. */
 const FINISHED_SHOWN_MS = 60 * 60_000
 
 export const liveProgressDeviceSelect = {
-  id: true, reportKey: true, activityToken: true, startedAt: true, sentRevision: true,
+  id: true, reportKey: true, activityToken: true, startedAt: true, sentRevision: true, sentWords: true,
   deviceToken: { select: { id: true, platform: true, token: true, apnsEnvironment: true, liveActivityStartToken: true,
     liveProgress: true, userId: true, organizationId: true, uoaIdentity: true, inactiveAt: true } },
 } satisfies Prisma.LiveProgressDeviceSelect
@@ -61,6 +61,8 @@ export type LiveProgressDelivery = {
   content: LiveProgressContent
   changedAt: Date
   revision: number
+  /** Whether `content` has its words: a person who hides message text is sent the same revision again without them. */
+  words: boolean
   ended: boolean
   /** Ended by the person, or not theirs to see any more: nothing of it stays on the phone. */
   removed: boolean
@@ -90,13 +92,15 @@ const close = (deps: LiveProgressDeliveryDeps, device: LiveProgressDeviceRow, no
 
 const sent = (deps: LiveProgressDeliveryDeps, device: LiveProgressDeviceRow, delivery: LiveProgressDelivery) =>
   deps.prisma.liveProgressDevice.updateMany({ where: { id: device.id },
-    data: { sentRevision: delivery.revision, startedAt: device.startedAt ?? delivery.now,
+    data: { sentRevision: delivery.revision, sentWords: delivery.words, startedAt: device.startedAt ?? delivery.now,
       ...(delivery.ended ? { endedAt: delivery.now } : {}) } })
 
-/** The activity its token belonged to is over; a new one has a key of its own. */
-const forgetActivity = (deps: LiveProgressDeliveryDeps, device: LiveProgressDeviceRow) =>
-  deps.prisma.liveProgressDevice.updateMany({ where: { id: device.id }, data: {
-    activityToken: null, startedAt: null, sentRevision: null, reportKey: randomBytes(32).toString('base64url') } })
+const holds = (device: LiveProgressDeviceRow, delivery: LiveProgressDelivery): boolean =>
+  device.sentRevision === delivery.revision && device.sentWords === delivery.words
+
+/** Close to the age at which iOS ends it, whether or not the work moved since. */
+const isLapsing = ({ deviceToken, startedAt }: LiveProgressDeviceRow, now: Date): boolean =>
+  deviceToken.platform === 'ios' && startedAt !== null && now.getTime() - startedAt.getTime() >= ACTIVITY_LIFE_MS
 
 const startActivity = async (
   deps: LiveProgressDeliveryDeps, creds: ApnsCredentials, device: LiveProgressDeviceRow, delivery: LiveProgressDelivery,
@@ -119,7 +123,7 @@ const startActivity = async (
   })
   if (result.ok) {
     await deps.prisma.liveProgressDevice.updateMany({ where: { id: device.id },
-      data: { sentRevision: delivery.revision } })
+      data: { sentRevision: delivery.revision, sentWords: delivery.words } })
     return 'settled'
   }
   if (result.deadToken) {
@@ -135,14 +139,35 @@ const startActivity = async (
   return 'retry'
 }
 
+/** Takes the activity away and starts the next one in its place. */
+const renewActivity = async (
+  deps: LiveProgressDeliveryDeps, creds: ApnsCredentials, device: LiveProgressDeviceRow, delivery: LiveProgressDelivery,
+): Promise<LiveProgressDeliveryOutcome> => {
+  // The old activity's key says nothing any more, so its going away is not taken for a swipe.
+  const reportKey = randomBytes(32).toString('base64url')
+  const claimed = await deps.prisma.liveProgressDevice.updateMany({
+    where: { id: device.id, reportKey: device.reportKey, endedAt: null }, data: { reportKey } })
+  if (claimed.count === 0) return 'settled'
+  if (device.activityToken) {
+    const result = await deps.senders.activity(creds, { token: device.activityToken }, { event: 'end',
+      at: delivery.now, expiresAt: new Date(delivery.now.getTime() + DELIVER_WITHIN_MS),
+      contentState: contentState(delivery), urgent: true, dismissAt: delivery.now })
+    if (!result.ok && !result.deadToken) return 'retry'
+  }
+  const none = { activityToken: null, startedAt: null, sentRevision: null }
+  await deps.prisma.liveProgressDevice.updateMany({ where: { id: device.id }, data: none })
+  return startActivity(deps, creds, { ...device, ...none, reportKey }, delivery)
+}
+
 const deliverToIphone = async (
   deps: LiveProgressDeliveryDeps, creds: ApnsCredentials, device: LiveProgressDeviceRow, delivery: LiveProgressDelivery,
 ): Promise<LiveProgressDeliveryOutcome> => {
   if (!device.startedAt) return startActivity(deps, creds, device, delivery)
+  if (!delivery.ended && isLapsing(device, delivery.now)) return renewActivity(deps, creds, device, delivery)
   // Not reported yet: the report asks for this again (`reportLiveProgressDevice`).
   if (!device.activityToken) return 'settled'
   const push = { at: delivery.now, expiresAt: new Date(delivery.now.getTime() + DELIVER_WITHIN_MS),
-    contentState: contentState(delivery), urgent: delivery.urgent }
+    contentState: contentState(delivery), urgent: delivery.urgent || device.sentWords !== delivery.words }
   const result = await deps.senders.activity(creds, { token: device.activityToken }, delivery.ended
     ? { ...push, event: 'end', urgent: true,
       dismissAt: delivery.removed ? delivery.now : new Date(delivery.now.getTime() + FINISHED_SHOWN_MS) }
@@ -152,10 +177,6 @@ const deliverToIphone = async (
     return 'settled'
   }
   if (!result.deadToken) return 'retry'
-  if (!delivery.ended && delivery.now.getTime() - device.startedAt.getTime() >= ACTIVITY_LIFE_MS) {
-    await forgetActivity(deps, device)
-    return 'retry'
-  }
   await close(deps, device, delivery.now)
   return 'settled'
 }
@@ -186,7 +207,7 @@ const deliverToAndroid = async (
 export const deliverLiveProgress = async (
   deps: LiveProgressDeliveryDeps, device: LiveProgressDeviceRow, delivery: LiveProgressDelivery,
 ): Promise<LiveProgressDeliveryOutcome> => {
-  if (!delivery.ended && device.sentRevision === delivery.revision) return 'settled'
+  if (!delivery.ended && holds(device, delivery) && !isLapsing(device, delivery.now)) return 'settled'
   const { platform, apnsEnvironment } = device.deviceToken
   const { apnsCreds, fcmCreds } = deps.credentials
   if (platform === 'ios') {

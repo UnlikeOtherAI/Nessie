@@ -12315,6 +12315,8 @@ model LiveProgressDevice {
   startedAt      DateTime?    @map("started_at")
   /// The last `LiveProgress.revision` the provider accepted.
   sentRevision   Int?         @map("sent_revision")
+  /// Whether that state had its words, or was sent to a person who hides message text.
+  sentWords      Boolean      @default(true) @map("sent_words")
   /// The phone needs nothing more: it was sent the end, swiped away or lost access.
   endedAt        DateTime?    @map("ended_at")
   liveProgress   LiveProgress @relation(fields: [liveProgressId], references: [id], onDelete: Cascade)
