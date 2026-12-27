@@ -15,6 +15,7 @@ import { runPickupProofs } from './pickup-run.mjs'
 import { runTypeProofs } from './types-run.mjs'
 import { runCreateImageProof } from './create-images.mjs'
 import { runTitleValidationProofs } from './title-validation.mjs'
+import { assertWorkThread } from './work-thread.mjs'
 
 /**
  * The ticket dialog, rendered (docs/plans/2026-09-21-ticket-comments-
@@ -792,17 +793,12 @@ const run = async () => {
       assert.match(text, line, `${state}: ${text}`)
       assert.match(text, /Started by Ondřej Rafaj/, state)
       assert.doesNotMatch(text, /machine|executor|PC|Mac/i, `${state}: the chip names no machine`)
-      const link = chip.getByRole('link', { name: 'Open the work thread' })
-      assert.equal(await link.count(), linked ? 1 : 0, `${state}: the thread link is only for its readers`)
-      if (linked) {
-        assert.equal(await link.getAttribute('href'),
-          '/channels/70000000-0000-4000-8000-000000000011/threads/70000000-0000-4000-8000-000000000012')
-      }
       // At the head of the meta column, above the ticket's own fields. Both
       // boxes come from one layout, once the dialog has come to rest: it
       // opens with a 4 px rise, so two separate reads on a slow machine can
       // straddle it and disagree by the whole rise with the chip in place.
       await settled(page)
+      await assertWorkThread(chip, state, linked)
       const offset = await dialog.evaluate((root) => {
         const meta = root.querySelector('.task-dialog-meta')?.getBoundingClientRect()
         const own = root.querySelector('[data-testid="ticket-work-chip"]')?.getBoundingClientRect()
@@ -910,6 +906,7 @@ const run = async () => {
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
     assert.ok(scroll <= 375, `nothing scrolls sideways (${scroll})`)
     await settled(page)
+    await assertWorkThread(chip, 'phone-active', true)
     await page.screenshot({ path: shot('18-phone-work.png') })
     await page.close()
   }
@@ -971,6 +968,7 @@ const run = async () => {
       assert.match(await reminder.innerText(), /^Checking back at \S.* — waiting for CI$/)
       assert.equal(await reminder.getByRole('button').count(), 0, 'no Cancel for a reader who cannot edit the board')
       await settled(page)
+      await assertWorkThread(chip, 'reminder-reader', true)
       await chip.screenshot({ path: shot(`19-work-reminder-reader-${width}.png`) })
       await page.close()
     }
