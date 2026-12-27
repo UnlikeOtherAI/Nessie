@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import { PrismaClient } from '@prisma/client'
-import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import {
   parseOrganizationId,
   parseTeamId,
@@ -14,6 +14,7 @@ import { sendApiError } from '../src/lib/api.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerProjectRoutes } from '../src/routes/projects.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { projectUpdateRecorder } from './support/project-update-recorder.js'
 
 const suite = 'f048'
 const orgId = `00000000-0000-4000-8000-${suite}00000001`
@@ -52,9 +53,28 @@ const uoaIdentityDirectory = {
   ],
 }
 
+// Directory and detail reads hydrate explicit members separately from the
+// mirrored team roster. Both must read the same selected-team fixture.
+const personDisplays: LivePersonDisplayResolver = {
+  invalidateOrganization: () => {},
+  resolve: async (_prisma, input) => {
+    assert.equal(input.organizationId, orgId)
+    assert.equal(input.teamId, teamId)
+    assert.equal(input.identity?.organizationId, externalOrgId)
+    assert.equal(input.identity?.teamId, externalTeamId)
+    const people = await uoaIdentityDirectory.listCurrent()
+    return input.userIds.map(userId => {
+      const person = people.find(row => row.uoaSub === uoaSubOf(userId))
+      assert.ok(person)
+      return { userId, subject: person.uoaSub, displayName: person.displayName,
+        email: null, avatarUrl: null, lifecycle: 'active' }
+    })
+  },
+}
+
 const MEMBERSHIP_ROLES = ['owner', 'admin', 'member', 'viewer'] as const
 
-const buildApp = async (prisma: PrismaClient) => {
+const buildApp = async (prisma: PrismaClient, updates: ReturnType<typeof projectUpdateRecorder>) => {
   const helpers = createRequestHelpers(prisma)
   const app = Fastify()
   app.addHook('preHandler', async (request) => {
@@ -65,7 +85,8 @@ const buildApp = async (prisma: PrismaClient) => {
   })
   const deps = {
     prisma,
-    personDisplays: createLivePersonDisplayResolver(),
+    personDisplays,
+    realtimeHub: updates.realtimeHub,
     uoaIdentityDirectory,
     MEMBERSHIP_ROLES,
     isProjectAccessibleToActor: helpers.isProjectAccessibleToActor,
@@ -164,7 +185,8 @@ const seed = async (prisma: PrismaClient) => {
 
 dbTest('non-guest UOA team member can read, list, and edit mirrored anchor project without local ProjectMember row', async (t) => {
   const prisma = new PrismaClient()
-  const app = await buildApp(prisma)
+  const updates = projectUpdateRecorder(orgId, teamId)
+  const app = await buildApp(prisma, updates)
   await seed(prisma)
   t.after(async () => {
     await app.close()
@@ -205,6 +227,8 @@ dbTest('non-guest UOA team member can read, list, and edit mirrored anchor proje
   assert.equal(single.statusCode, 200, single.body)
   assert.equal(single.json().data.access, 'full')
   assert.equal(single.json().data.viewerIsMember, true)
+  assert.equal(single.json().data.members.find((member: { userId: string }) =>
+    member.userId === ownerUserId)?.displayName, 'Owner')
   assert.equal(single.json().data.project.viewerCanWrite, true)
   assert.equal(single.json().data.project.viewerCanManageArchive, true)
   const readable = await call(app, memberUserId, 'GET', `/api/v1/tasks/projects/${publicProjectId}`)
@@ -224,6 +248,7 @@ dbTest('non-guest UOA team member can read, list, and edit mirrored anchor proje
     description: 'Updated by UOA team member',
   })
   assert.equal(patched.statusCode, 200, patched.body)
+  updates.assertProjects(anchorProjectId)
 
   // 5. Security invariants: guest without explicit ProjectMember and security project stay 404.
   const guestPatch = await call(app, guestUserId, 'PATCH', `/api/v1/tasks/projects/${anchorProjectId}`, {
@@ -238,4 +263,5 @@ dbTest('non-guest UOA team member can read, list, and edit mirrored anchor proje
     description: 'Security attempt',
   })
   assert.equal(securityPatch.statusCode, 404, securityPatch.body)
+  updates.assertProjects(anchorProjectId)
 })
