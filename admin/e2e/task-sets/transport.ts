@@ -1,6 +1,6 @@
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import {
-  TaskSetCreateSchema, TaskSetItemInputSchema, TaskSetUpdateSchema,
+  KnowledgePageSummarySchema, TaskSetCreateSchema, TaskSetItemInputSchema, TaskSetUpdateSchema,
   type TaskSetItemRecord, type TaskSetProcessorOption, type TaskSetRecord,
 } from '@nessie/schemas'
 
@@ -51,10 +51,19 @@ let denyResume = false
 let uncertain = false
 const calls: Array<{ method: string; path: string; body?: unknown }> = []
 
-const file = {
+const file = KnowledgePageSummarySchema.parse({
   id: ids.page, spaceId: ids.space, title: 'companies.xlsx', kind: 'file',
-  latestVersion: { id: ids.version },
-}
+  latestVersion: { id: ids.version, pageId: ids.page, versionNumber: 1, body: null, bodyRef: null,
+    attachmentId: '00000000-0000-4000-8000-000000000009', sourceContentHash: null,
+    authorType: 'user', authorId: 'fixture-owner', changeComment: null, createdAt: now },
+  organizationId: '00000000-0000-4000-8000-000000000010', projectId: '00000000-0000-4000-8000-000000000011',
+  visibility: 'project', sensitivityTier: 'normal', taskId: null, createdBy: 'fixture-owner', deletedAt: null,
+  revision: 1, childPageIds: [], parentPageId: null, status: 'draft', labels: [], metadata: null, summary: null,
+  position: 0, publishedVersion: null, publishedVersionId: null, createdAt: now, updatedAt: now,
+  sourceRef: 'fixture:companies', visibilityReason: 'Project readers', policyChainTrace: [],
+})
+let retryFileList = new URLSearchParams(location.search).get('files') === 'retry'
+const nonMemberChannel = '00000000-0000-4000-8000-000000000012'
 const host = () => ({
   id: ids.host, role: 'local_weights', availability: 'online', executorId: 'mini', models: [{ name: 'qwen3:8b', manifestDigest: 'a'.repeat(64) }],
   paused, status: 'active', transport: 'executor', lastSeenAt: now,
@@ -119,9 +128,21 @@ export const client = {
     if (path === '/api/v1/executors') return [{ id: 'mini', name: 'Mac mini' }]
     if (path === '/api/v1/tasks/task-sets/processors') return clone(processors)
     if (path === '/api/v1/inference/local/hosts') return { hosts: [host()] }
-    if (path.startsWith('/api/v1/agents')) return [{ id: ids.agent, name: 'Report writer' }]
-    if (path === '/api/v1/messaging/channels') return [{ id: ids.channel, label: 'Research team' }]
-    if (path.startsWith('/api/v1/knowledge/spaces/') && path.includes('/pages')) return [file]
+    if (path.startsWith('/api/v1/agents')) return [{
+      id: ids.agent, name: 'Report writer', channelIds: [ids.channel, nonMemberChannel],
+    }]
+    if (path === '/api/v1/messaging/channels') return [
+      { id: ids.channel, label: 'Research team', viewerIsMember: true },
+      { id: nonMemberChannel, label: 'Other conversation', viewerIsMember: false },
+      { id: '00000000-0000-4000-8000-000000000013', label: 'Without receiver', viewerIsMember: true },
+    ]
+    if (path === `/api/v1/knowledge/spaces/${ids.space}/page-summaries`) {
+      if (retryFileList) {
+        retryFileList = false
+        throw new ApiClientError('Temporary document listing failure', 'UNAVAILABLE', 503)
+      }
+      return [file]
+    }
     if (path.startsWith('/api/v1/knowledge/pages/')) return file
     if (path.includes('/items/')) return clone(items.find((item) => path.endsWith(item.id)))
     if (path === `/api/v1/tasks/task-sets/${ids.set}`) return clone(set)

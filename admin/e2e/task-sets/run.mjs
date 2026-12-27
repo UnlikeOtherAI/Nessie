@@ -152,7 +152,12 @@ try {
   await shot('resume-access-denied')
 
   // Pinned file identity, output mapping and explicit receiver conversation.
-  await open('source')
+  await open('source&files=retry')
+  await page.getByText('Documents could not be loaded.').getByRole('button', { name: 'Retry' }).click()
+  const inputFile = page.getByLabel('Input file', { exact: true })
+  await inputFile.waitFor()
+  assert.equal(await inputFile.inputValue(), '00000000-0000-4000-8000-000000000005')
+  assert.equal(await inputFile.locator('option:checked').innerText(), 'companies.xlsx')
   await page.getByLabel(/^Name/).fill('Spreadsheet enrichment')
   await page.getByLabel(/^Objective/).fill('Enrich every company row.')
   await page.getByLabel(/^Processor model/).selectOption('hosted')
@@ -166,6 +171,8 @@ try {
   await page.getByLabel('Result columns').fill('Summary = summary\nWebsite = website')
   await page.getByLabel('Receiver agent', { exact: true }).selectOption('00000000-0000-4000-8000-000000000007')
   await page.getByLabel(/^Receiver conversation/).waitFor()
+  assert.deepEqual(await page.getByLabel(/^Receiver conversation/).locator('option').allTextContents(),
+    ['Choose a conversation', 'Research team'])
   await page.getByRole('button', { name: 'Create batch job', exact: true }).click()
   assert.deepEqual(await alerts().allTextContents(), ['Choose a conversation', 'Tell the receiver what to do with the results.'])
   await page.getByLabel(/^Receiver conversation/).selectOption('00000000-0000-4000-8000-000000000008')
@@ -179,7 +186,7 @@ try {
   assert.equal(source.maxParallelRequests, 3)
   assert.deepEqual(source.source.selection, { sheet: 'Companies', firstRow: 125, lastRow: 127 })
   assert.deepEqual(source.output.fields, { Summary: 'summary', Website: 'website' })
-  assert.ok(source.receiver.channelId)
+  assert.equal(source.receiver.channelId, '00000000-0000-4000-8000-000000000008')
 
   // Results remain paged. Item failures describe a remedy and stay actionable.
   await open('blocked')
