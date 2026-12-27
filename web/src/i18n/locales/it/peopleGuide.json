@@ -137,7 +137,7 @@
       "title": "Scegliere il livello di accesso giusto",
       "text": [
         "In Amministrazione → Persone scegli le sezioni accessibili per impostazione predefinita. Apri la scheda di una persona per consentire o negare una sezione. Le modifiche alle impostazioni predefinite valgono anche per i nuovi membri. Documenti e Canali sono sempre disponibili. Finanza mantiene permessi separati.",
-        "Usare <strong>Role</strong> su <strong>Members</strong> per cambiare l'accesso in questo team. Usare <strong>Organisation role</strong> su <strong>Everyone in the organisation</strong> per responsabilità a livello di organizzazione. I ruoli e le azioni disponibili dipendono dalle tue autorizzazioni."
+        "Usare <strong>Role</strong> su <strong>Members</strong> per cambiare l'accesso in questo team. Usare <strong>Organisation role</strong> su <strong>Everyone in the organisation</strong> per responsabilità a livello di organizzazione. I ruoli e le azioni disponibili dipendono dalle tue autorizzazioni. Se la modifica non riesce, vedrai l’ultimo ruolo salvato e potrai riprovare."
       ],
       "items": [
         "<strong>Owner</strong> e <strong>Admin</strong> sono ruoli di gestione. Gli owner e gli admin dell'organizzazione possono amministrare l'organizzazione e, per il billing ospitato, gestire i suoi pagamenti. Un ruolo di gestione del team si applica a quel team.",

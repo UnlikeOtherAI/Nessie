@@ -13,6 +13,12 @@ without expecting the inline error. The current-team People baseline is
 Run focused `@nessie/admin` UI tests locally, and `pnpm lint:translations` for
 the error copy. See [the design system](../../standards/design-system.md).
 
+The member roster journey (`node admin/e2e/member-management/run.mjs`) checks
+read-only team and organisation rows and their empty states. In both scopes,
+`?fail=second-role` accepts Admin, refuses the return to Member once and then
+accepts Retry. The field must show Admin after the refusal and Member after
+retrying, including when the record reopens.
+
 Run `node admin/e2e/news-validation/run.mjs` at the repository root for the
 1280 and 390 px web announcement editor checks. They cover missing headers on
 new and existing articles, oversized images, failed deletion, visibility

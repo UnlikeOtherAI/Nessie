@@ -137,7 +137,7 @@
       "title": "Vælg det rigtige adgangsniveau",
       "text": [
         "Under Administration → Personer vælger du teamets standardadgang. Åbn et medlem for at tillade eller afvise en sektion for den person. Standarderne gælder også for nye medlemmer. Dokumenter og kanaler er altid tilgængelige. Økonomi har særskilte tilladelser.",
-        "Brug <strong>Rolle</strong> under <strong>Medlemmer</strong> for at ændre adgangen i dette team. Brug <strong>Organisationsrolle</strong> under <strong>Alle i organisationen</strong> til ansvar på organisationsniveau. De tilgængelige roller og handlinger afhænger af dine tilladelser."
+        "Brug <strong>Rolle</strong> under <strong>Medlemmer</strong> for at ændre adgangen i dette team. Brug <strong>Organisationsrolle</strong> under <strong>Alle i organisationen</strong> til ansvar på organisationsniveau. De tilgængelige roller og handlinger afhænger af dine tilladelser. Hvis ændringen ikke kan gemmes, ser du den senest gemte rolle og kan prøve igen."
       ],
       "items": [
         "<strong>Ejer</strong> og <strong>Administrator</strong> er administrationsroller. Organisationsejere og administratorer kan administrere organisationen og, ved hosted fakturering, administrere dens betalinger. En teamadministrationsrolle gælder for det pågældende team.",

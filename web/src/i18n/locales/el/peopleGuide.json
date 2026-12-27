@@ -137,7 +137,7 @@
       "title": "Επιλέξτε το σωστό επίπεδο πρόσβασης",
       "text": [
         "Στη Διαχείριση → Άτομα επιλέξτε τις ενότητες που είναι διαθέσιμες από προεπιλογή. Ανοίξτε το προφίλ ενός μέλους για να επιτρέψετε ή να αρνηθείτε την πρόσβαση σε μια ενότητα. Οι προεπιλογές ισχύουν και για τα νέα μέλη. Τα έγγραφα και τα κανάλια είναι πάντα διαθέσιμα. Τα οικονομικά διατηρούν χωριστά δικαιώματα.",
-        "Στα ελληνικά: Use <strong>Role</strong> on <strong>Members</strong> to change access in this team. Use <strong>Organisation role</strong> on <strong>Everyone in the organisation</strong> for organisation-wide responsibilities. The available roles and actions depend on your permissions."
+        "Στην καρτέλα <strong>Μέλη</strong>, αλλάξτε τον <strong>Ρόλο</strong> για να ρυθμίσετε την πρόσβαση στην ομάδα. Στην καρτέλα <strong>Όλοι στον οργανισμό</strong>, ορίστε τον <strong>Ρόλο στον οργανισμό</strong> για τις αρμοδιότητες σε επίπεδο οργανισμού. Οι διαθέσιμοι ρόλοι και ενέργειες εξαρτώνται από τα δικαιώματά σας. Αν η αλλαγή δεν αποθηκευτεί, εμφανίζεται ο τελευταίος αποθηκευμένος ρόλος και μπορείτε να δοκιμάσετε ξανά."
       ],
       "items": [
         "Στα ελληνικά: <strong>Owner</strong> and <strong>Admin</strong> are management roles. Organisation owners and admins can administer the organisation and, for hosted billing, manage its payments. A team management role applies to that team.",

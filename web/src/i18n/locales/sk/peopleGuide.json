@@ -137,7 +137,7 @@
       "title": "Vyberte správnu úroveň prístupu",
       "text": [
         "V časti Správa → Ľudia vyberte sekcie predvolene dostupné tímu. V detaile člena mu môžete prístup k sekcii povoliť alebo zakázať. Predvolené nastavenia platia aj pre nových členov. Dokumenty a kanály sú vždy dostupné. Financie majú samostatné oprávnenia.",
-        "Pomocou položky <strong>Úloha</strong> v časti <strong>Členovia</strong> zmeňte prístup v tomto tíme. Pomocou položky <strong>Úloha v organizácii</strong> v časti <strong>Všetci v organizácii</strong> nastavte povinnosti pre celú organizáciu. Dostupné úlohy a akcie závisia od vašich povolení."
+        "Pomocou položky <strong>Úloha</strong> v časti <strong>Členovia</strong> zmeňte prístup v tomto tíme. Pomocou položky <strong>Úloha v organizácii</strong> v časti <strong>Všetci v organizácii</strong> nastavte povinnosti pre celú organizáciu. Dostupné úlohy a akcie závisia od vašich povolení. Ak sa zmenu nepodarí uložiť, zobrazí sa posledná uložená rola a môžete to skúsiť znova."
       ],
       "items": [
         "<strong>Vlastník</strong> a <strong>Správca</strong> sú riadiace úlohy. Vlastníci a správcovia organizácie môžu spravovať organizáciu a pri hostovanej fakturácii aj jej platby. Úloha správy tímu platí pre daný tím.",

@@ -137,7 +137,7 @@
       "title": "Valitse oikea käyttöoikeustaso",
       "text": [
         "Valitse kohdassa Hallinta → Henkilöt tiimin oletusarvoisesti käytettävissä olevat osiot. Avaa jäsenen tiedot ja salli tai estä osio hänelle erikseen. Oletukset koskevat myös uusia jäseniä. Asiakirjat ja kanavat ovat aina käytettävissä. Talousosiossa on erilliset käyttöoikeudet.",
-        "Käytä <strong>Roolia</strong> <strong>Jäsenissä</strong> muuttaaksesi käyttöoikeuksia tässä tiimissä. Käytä <strong>Organisaatioroolia</strong> kohdassa <strong>Kaikki organisaation jäsenet</strong> organisaationlaajuisiin velvollisuuksiin. Käytettävissä olevat roolit ja toiminnot riippuvat käyttöoikeuksistasi."
+        "Käytä <strong>Roolia</strong> <strong>Jäsenissä</strong> muuttaaksesi käyttöoikeuksia tässä tiimissä. Käytä <strong>Organisaatioroolia</strong> kohdassa <strong>Kaikki organisaation jäsenet</strong> organisaationlaajuisiin velvollisuuksiin. Käytettävissä olevat roolit ja toiminnot riippuvat käyttöoikeuksistasi. Jos muutos epäonnistuu, näet viimeksi tallennetun roolin ja voit yrittää uudelleen."
       ],
       "items": [
         "<strong>Omistaja</strong> ja <strong>Järjestelmänvalvoja</strong> ovat hallinnoijan rooleja. Organisaation omistajat ja järjestelmänvalvojat voivat hallinnoida organisaatiota ja isännöidyn laskutuksen yhteydessä hallinnoida sen maksuja. Ryhmän johtajarooli koskee tätä tiimiä.",

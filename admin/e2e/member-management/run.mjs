@@ -16,7 +16,7 @@ const calls = (page) => page.evaluate(() => window.memberManagementCalls)
 const tab = (page, label) => page.getByRole('tab', { name: label, exact: true }).click()
 try {
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width === 390 })
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 844 }, hasTouch: width === 390 })
     // The fixture has no signed-in account; a 401 is the real anonymous session result.
     await context.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
     await context.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }))
@@ -254,9 +254,16 @@ try {
     assert.equal(await page.getByRole('dialog').count(), 0)
     await member().click()
     assert.equal(await page.getByLabel('Role', { exact: true }).isDisabled(), true)
+    assert.equal(await page.getByRole('dialog').getAttribute('aria-describedby'), null)
+    await page.getByText('You don’t have permission to change their role.', { exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Remove from team', exact: true }).count(), 0)
     await close()
     assert.equal(await page.getByRole('button', { name: 'Invite people', exact: true }).count(), 0)
+    await showInactive.click()
+    await page.getByText('No deactivated members', { exact: true }).waitFor()
+    assert.equal(await page.getByText('Members you deactivate show up here.').count(), 0)
+    await showInactive.click()
+    await member().waitFor()
     await tab(page, 'Pending invitations')
     await page.getByRole('button', { name: 'Open invitation for pending@example.test' }).click()
     assert.equal(await page.getByRole('button', { name: 'Cancel invitation', exact: true }).count(), 0)
@@ -278,6 +285,8 @@ try {
     await open('?scope=organization&noPermissions=1')
     await member().click()
     assert.equal(await page.getByLabel('Organisation role', { exact: true }).isDisabled(), true)
+    assert.equal(await page.getByLabel('Organisation role', { exact: true }).inputValue(), 'member')
+    assert.equal(await page.getByRole('dialog').getAttribute('aria-describedby'), null)
     assert.equal(await page.getByRole('button', { name: 'Save changes', exact: true }).count(), 0)
 
     await open('?pendingApproval=1')
@@ -299,6 +308,33 @@ try {
     await page.screenshot({ path: resolve(output, `${width}-role-refused.png`) })
     // Refused, the choice draws back to the role the member has.
     assert.equal(await page.getByLabel('Role', { exact: true }).inputValue(), roleBefore)
+    await close()
+    await member().click()
+    assert.equal(await page.getByRole('dialog').getByRole('button', { name: 'Retry' }).count(), 0)
+
+    // Returning to the opening role is a real change. Refuse it once after
+    // accepting Admin, then retry without closing the editor.
+    for (const scope of ['team', 'organization']) {
+      await open(`?scope=${scope}&fail=second-role`)
+      await member().click()
+      const detail = page.getByRole('dialog')
+      const field = detail.getByLabel(scope === 'team' ? 'Role' : 'Organisation role', { exact: true })
+      const saved = detail.getByRole('status').filter({ hasText: 'Saved' })
+      await field.selectOption('admin')
+      await saved.waitFor()
+      await field.selectOption('member')
+      const retry = detail.getByRole('button', { name: 'Retry', exact: true })
+      await retry.waitFor()
+      assert.equal(await field.inputValue(), 'admin', 'restore the latest accepted role')
+      await retry.click()
+      await saved.waitFor()
+      assert.equal(await field.inputValue(), 'member')
+      assert.deepEqual((await calls(page)).filter((call) => call.path.endsWith('/subject-jakub/role'))
+        .map((call) => call.body.role), ['admin', 'member', 'member'])
+      await close()
+      await member().click()
+      assert.equal(await field.inputValue(), 'member')
+    }
 
     await open('?slow=1')
     await member().click()

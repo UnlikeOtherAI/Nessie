@@ -137,7 +137,7 @@
       "title": "Pasirinkite tinkamą prieigos lygį",
       "text": [
         "Skiltyje Administravimas → Žmonės pasirinkite komandai pagal numatytuosius nustatymus pasiekiamas skiltis. Atverkite nario kortelę ir leiskite arba uždrauskite jam pasiekti skiltį. Numatytieji nustatymai taikomi ir naujiems nariams. Dokumentai ir kanalai visada pasiekiami. Finansams taikomi atskiri leidimai.",
-        "Skiltyje <strong>Nariai</strong> naudokite <strong>Vaidmuo</strong>, kad pakeistumėte prieigą šioje komandoje. Skiltyje <strong>Visi organizacijos nariai</strong> naudokite <strong>Organizacijos vaidmuo</strong>, kad nustatytumėte visos organizacijos atsakomybes. Galimi vaidmenys ir veiksmai priklauso nuo jūsų leidimų."
+        "Skiltyje <strong>Nariai</strong> naudokite <strong>Vaidmuo</strong>, kad pakeistumėte prieigą šioje komandoje. Skiltyje <strong>Visi organizacijos nariai</strong> naudokite <strong>Organizacijos vaidmuo</strong>, kad nustatytumėte visos organizacijos atsakomybes. Galimi vaidmenys ir veiksmai priklauso nuo jūsų leidimų. Jei pakeitimo išsaugoti nepavyks, matysite paskutinį išsaugotą vaidmenį ir galėsite bandyti dar kartą."
       ],
       "items": [
         "<strong>Savininkas</strong> ir <strong>Administratorius</strong> yra valdymo vaidmenys. Organizacijos savininkai ir administratoriai gali administruoti organizaciją ir, kai atsiskaitymai priglobti, tvarkyti jos mokėjimus. Komandos valdymo vaidmuo taikomas tai komandai.",

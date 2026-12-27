@@ -137,7 +137,7 @@
       "title": "Vali sobiv juurdepääsutase",
       "text": [
         "Valige jaotises Haldus → Inimesed tiimi vaikimisi lubatud jaotised. Avage liikme andmed, et mõni jaotis talle lubada või keelata. Vaikeseaded kehtivad ka uutele liikmetele. Dokumendid ja kanalid on alati saadaval. Rahaasjadel on eraldi õigused.",
-        "Kasuta selle meeskonna juurdepääsu muutmiseks <strong>Members</strong>-is välja <strong>Role</strong>. Organisatsiooniüleste ülesannete jaoks kasuta <strong>Everyone in the organisation</strong>-is välja <strong>Organisation role</strong>. Saadaolevad rollid ja toimingud sõltuvad sinu õigustest."
+        "Kasuta selle meeskonna juurdepääsu muutmiseks <strong>Members</strong>-is välja <strong>Role</strong>. Organisatsiooniüleste ülesannete jaoks kasuta <strong>Everyone in the organisation</strong>-is välja <strong>Organisation role</strong>. Saadaolevad rollid ja toimingud sõltuvad sinu õigustest. Kui muudatuse salvestamine nurjub, näed viimati salvestatud rolli ja saad uuesti proovida."
       ],
       "items": [
         "<strong>Owner</strong> ja <strong>Admin</strong> on haldusrollid. Organisatsiooni omanikud ja administraatorid saavad organisatsiooni hallata ning hostitud arvelduse puhul selle makseid korraldada. Meeskonna haldusroll kehtib selles meeskonnas.",
