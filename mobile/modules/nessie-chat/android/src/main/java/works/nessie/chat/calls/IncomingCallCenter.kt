@@ -77,6 +77,12 @@ internal enum class IncomingCallPresentation {
     }
 }
 
+/** Opening a notification by itself must not ring. Each stream invitation remains independently eligible. */
+internal fun hasRingingInvite(live: List<IncomingCall>, shown: IncomingCall?) =
+    shown != null && live.any { it.callId == shown.callId && it.channelId == shown.channelId }
+
+private class PendingCallAnswer(val callId: String)
+
 /**
  * Rings for calls that arrive while the app is open, from the server's own event stream, and for a call a
  * push tap names. Every ring is read again under the recipient's session before it makes a sound, and it
@@ -96,8 +102,8 @@ internal object IncomingCalls {
         private set
     var presentation by mutableStateOf(IncomingCallPresentation.Ringing)
         private set
-    var pending by mutableStateOf(false)
-        private set
+    private var answering by mutableStateOf<PendingCallAnswer?>(null)
+    val pending get() = answering != null
     /** The meeting could not be opened on this device. */
     var meetingFailed by mutableStateOf(false)
         private set
@@ -114,7 +120,7 @@ internal object IncomingCalls {
     private val dismissed = mutableSetOf<String>()
     private var deepLinked: IncomingCall? = null
     private var presented: Pair<IncomingCall, IncomingCallPresentation>? = null
-    private var verifiedSoundCallId: String? = null
+    private var verifiedRing by mutableStateOf(false)
     /** A call a push tap named before a page could read it. */
     private var requested: IncomingCall.Signal? = null
     private var now = System.currentTimeMillis()
@@ -127,8 +133,7 @@ internal object IncomingCalls {
         private set
     /** The only call allowed to make a sound is one this session has read. */
     val sounding: Boolean
-        get() = displayed != null && presentation == IncomingCallPresentation.Ringing &&
-            verifiedSoundCallId == displayed?.callId
+        get() = verifiedRing && !pending && presentation == IncomingCallPresentation.Ringing
 
     /** The page on screen speaks for the person from now on. Another person or team starts empty. */
     fun attach(session: PageSession) {
@@ -164,8 +169,7 @@ internal object IncomingCalls {
         dismissed.clear()
         deepLinked = null
         presented = null
-        verifiedSoundCallId = null
-        pending = false
+        answering = null
         meetingFailed = false
         refresh()
     }
@@ -244,7 +248,6 @@ internal object IncomingCalls {
             tombstones[call.callId]?.let { call.revision > it } != false) {
             calls[call.callId] = call
         }
-        verifiedSoundCallId = call.callId
         refresh()
     }
 
@@ -256,12 +259,10 @@ internal object IncomingCalls {
 
     /** The call ended for this person: cancelled, or answered somewhere else. */
     private fun end(callId: String, revision: Int) {
-        if (tombstones[callId]?.let { revision >= it } != false) {
+        if (revision >= (tombstones[callId] ?: -1) && revision >= (calls[callId]?.revision ?: -1)) {
             tombstones[callId] = revision
             calls.remove(callId)
         }
-        if (presented == null && deepLinked?.callId == callId) deepLinked = null
-        if (verifiedSoundCallId == callId) verifiedSoundCallId = null
     }
 
     /** Once a second while calls are followed: one that stopped ringing leaves by itself. */
@@ -279,9 +280,10 @@ internal object IncomingCalls {
         }
         val live = calls.values.filter(::liveInvitation).sortedBy { it.expiresAt }
         val shown = presented?.first ?: deepLinked ?: live.firstOrNull { it.callId !in dismissed }
+        if (shown != null && answering?.callId != shown.callId) answering = null
+        verifiedRing = hasRingingInvite(live, shown)
         if (displayed != shown) {
             displayed = shown
-            pending = false
             meetingFailed = false
             toneFailed = false
         }
@@ -313,24 +315,26 @@ internal object IncomingCalls {
             show(call, IncomingCallPresentation.failure(null, action == "decline"))
             return
         }
-        pending = true
+        val request = PendingCallAnswer(call.callId)
+        answering = request
         work.launch {
             try {
                 val result = session.post("/api/v1/messaging/calls/${segment(call.callId)}/$action", JSONObject())
                 // The server's stable answer to an accept; nothing else is read from its words.
-                if (session.active()) {
+                if (session.active() && answering === request) {
                     if (action == "accept") show(call, IncomingCallPresentation.answer(result.text("code")))
                     else if (displayed?.callId == call.callId) close()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                if (session.active()) {
+                if (session.active() && answering === request) {
                     val code = (error as? PageFailure)?.detail?.text("code")?.takeIf(String::isNotEmpty)
                     show(call, IncomingCallPresentation.failure(code, action == "decline"))
                 }
+            } finally {
+                if (answering === request) answering = null
             }
-            pending = false
         }
     }
 
@@ -348,10 +352,12 @@ internal object IncomingCalls {
 
     /** Closes the screen. A call still ringing will not ring again in this visit. */
     fun close() {
-        displayed?.let { dismissed.add(it.callId) }
-        deepLinked = null
-        presented = null
-        verifiedSoundCallId = null
+        displayed?.let {
+            dismissed.add(it.callId)
+            if (deepLinked?.callId == it.callId) deepLinked = null
+            if (presented?.first?.callId == it.callId) presented = null
+        }
+        answering = null
         meetingFailed = false
         refresh()
     }

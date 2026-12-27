@@ -24,7 +24,12 @@ HTTP/SSE, plus the existing caller dialog in a presentation fixture. At 390 and
 1280 pixels it verifies nullable caller/invitee names, recipient fetch before a
 ring, unavailable reads, a terminal event racing a delayed fetch, decline, and
 caller cancellation. It holds the first decline pending, refuses it and checks
-that the next press retries Decline. The notification fixture also covers
+that the next press retries Decline. In the overlap case, Design ends while
+Decline is pending. The Research invitation must be usable immediately and
+stay usable when the first response fails. Repeat with two synthetic rings
+on iOS and Android. The earlier invitation keeps ringing until answered or
+dismissed, then the next live invitation can sound. Check that opening a
+notification alone stays silent. The notification fixture also covers
 retrying Accept without opening a second tab and expiry without a live stream.
 To check caller controls, use `/e2e/calls/index.html?scenario=start-cancel`
 or `?scenario=start-end`. Start the synthetic call. The first Cancel or End

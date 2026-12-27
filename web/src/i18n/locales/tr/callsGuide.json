@@ -42,6 +42,7 @@
       "Toplantıyı açmak için <strong>Kabul et</strong> düğmesine, katılmayacağınızı bildirmek için <strong>Reddet</strong> düğmesine basın."
     ],
     "after": [
+      "Nessie yanıtınızı kaydederken arama sona ererse bir sonraki aramayı hemen yanıtlayabilirsiniz.",
       "Odak modu ve sessiz saatlerde zil sessiz kalır. Arama zaten açıksa pencere bunu söyler ve yine de bağlantıdan katılabilirsiniz. Yanıtınız kaydedilemediyse davetin süresi dolmadan aynı düğmeye tekrar basın."
     ]
   },

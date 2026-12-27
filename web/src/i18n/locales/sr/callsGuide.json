@@ -42,6 +42,7 @@
       "Pritisnite <strong>Prihvati</strong> da otvorite sastanak, ili <strong>Odbij</strong> da kažete da se nećete pridružiti."
     ],
     "after": [
+      "Ako se poziv završi dok Nessie čuva vaš odgovor, možete odmah da se javite na sledeći poziv.",
       "Melodija zvonjave ostaje utišana u režimu Fokus i tokom tihih sati. Ako je poziv već otvoren, prozor to kaže i možete se i dalje pridružiti preko linka. Ako odgovor nije zabeležen, ponovo pritisnite isto dugme pre isteka pozivnice."
     ]
   },

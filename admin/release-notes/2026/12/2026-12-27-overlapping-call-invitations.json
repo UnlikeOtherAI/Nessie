@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Answer calls that arrive close together",
+  "changes": [
+    "A second invitation no longer cuts off the first ringtone. If the first call ends while Nessie records your answer, you can answer the next call straight away."
+  ]
+}

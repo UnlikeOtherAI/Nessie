@@ -80,23 +80,14 @@ export const reduceIncomingCallEvent = (
     return next
   }
 
-  if (event.event === 'call.invite.updated') {
-    if (event.data.userId === input.currentUserId && terminalInviteStates.has(event.data.state)) {
-      const currentTombstone = next.tombstones.get(event.data.callId)
-      if (isNewer(currentTombstone, event.data.revision)) {
-        next.tombstones.set(event.data.callId, event.data.revision)
-        next.calls.delete(event.data.callId)
-      }
-    }
-    return next
-  }
-
-  if (terminalCallStates.has(event.data.status)) {
-    const currentTombstone = next.tombstones.get(event.data.callId)
-    if (isNewer(currentTombstone, event.data.revision)) {
-      next.tombstones.set(event.data.callId, event.data.revision)
-      next.calls.delete(event.data.callId)
-    }
+  const terminal = event.event === 'call.invite.updated'
+    ? event.data.userId === input.currentUserId && terminalInviteStates.has(event.data.state)
+    : terminalCallStates.has(event.data.status)
+  const { callId, revision } = event.data
+  if (terminal && isNewer(next.tombstones.get(callId), revision)
+    && isNewer(next.calls.get(callId)?.revision, revision)) {
+    next.tombstones.set(callId, revision)
+    next.calls.delete(callId)
   }
   return next
 }
@@ -112,3 +103,7 @@ export const liveIncomingCalls = (state: IncomingCallState, now: number): CallIn
   [...state.calls.values()]
     .filter((call) => liveInvitation(state, call, now))
     .sort((left, right) => Date.parse(left.expiresAt) - Date.parse(right.expiresAt))
+
+/** Only a verified stream invitation can sound. A notification opened on its own stays silent. */
+export const hasRingingInvite = (live: CallIncomingEvent[], shown: CallIncomingEvent) =>
+  live.some(call => call.callId === shown.callId && call.channelId === shown.channelId)

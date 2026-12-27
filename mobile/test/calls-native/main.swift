@@ -93,6 +93,7 @@ precondition(CallRingPresentation.answer("HTTP_503") == .retry)
 
 // Rings apply in order. One that ended, at a revision, cannot be revived at that revision or below.
 var log = CallRingLog()
+precondition(!log.canRing(ring(record()), at: now), "A notification alone stays silent")
 log.arrive(ring(record()), now: now)
 precondition(log.live(at: now).map(\.callID) == [call])
 // A frame already applied, or older, says nothing new. A ring is not held to the frames' order, and
@@ -122,7 +123,13 @@ let expired = IncomingCall(
 precondition(expired == nil)
 log.arrive(ring(record(id: later, revision: 1, expires: at(10)), revision: 1, source: "b"), now: now)
 precondition(log.live(at: now).map(\.callID) == [later, call])
+let firstRing = ring(record(revision: 4))
+log.end(call, revision: 3)
+precondition(log.canRing(firstRing, at: now), "Another ring or an older cancellation cannot silence this call")
+precondition(!log.canRing(ring(record(revision: 4), source: "b"), at: now))
 log.forget(source: "b")
+precondition(log.canRing(firstRing, at: now))
+precondition(!log.canRing(firstRing, at: at(31)))
 precondition(log.live(at: now).map(\.callID) == [call])
 precondition(log.live(at: at(31)).isEmpty && log.tombstones[call] == 3)
 

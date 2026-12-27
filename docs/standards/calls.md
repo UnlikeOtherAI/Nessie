@@ -20,6 +20,10 @@ fails, the recipient can retry that same action. Retrying Accept only records
 the answer. Join call remains a separate way to open the meeting. An unanswered
 notification or a retry closes when the invitation expires or a newer terminal
 event arrives, even if the notification opened before the event stream did.
+Keep every verified stream invitation eligible to ring until it expires or ends.
+Only the invitation on screen can make a sound. Opening a push alone stays silent.
+An answer silences its own ringtone immediately. If a different invitation takes
+its place, a late response cannot disable or replace that invitation's controls.
 `meeting_link_create` and `call_start` are PA-only builtins: they re-read the
 acting member and call the same `@nessie/team-admin` functions as the
 routes; `call_start` preserves the run’s original organisation and selected team

@@ -10,7 +10,9 @@ import { callKeys } from '../src/facades/calls/keys.js'
 import {
   callResponseFailure, mapAcceptResponse, presentStartCallFailure, startCallFailureCode,
 } from '../src/facades/calls/call-presentation.js'
-import { initialIncomingCallState, liveInvitation, reduceIncomingCallEvent } from '../src/facades/calls/incoming-call-reducer.js'
+import {
+  hasRingingInvite, initialIncomingCallState, liveIncomingCalls, liveInvitation, reduceIncomingCallEvent,
+} from '../src/facades/calls/incoming-call-reducer.js'
 import { readIncomingCallDetails } from '../src/facades/calls/incoming-call-details.js'
 
 const now = Date.parse('2026-10-18T12:00:00Z')
@@ -95,6 +97,27 @@ test('a notification or retry expires even without a live ring or a later stream
   const cancelled = reduceIncomingCallEvent(state, { currentUserId: userId, eventId: '3', now,
     event: { event: 'call.updated', data: { ...signal, revision: 5, status: 'cancelled' } } })
   assert.equal(liveInvitation(cancelled, incoming, now), null)
+})
+
+test('a second verified invitation cannot silence the first and survives its dismissal', async () => {
+  const first = await readIncomingCallDetails(signal, userId, async () => call, () => now)
+  assert.ok(first)
+  const second = { ...first, callId: '55555555-5555-4555-8555-555555555555',
+    channelId: parseChannelId('66666666-6666-4666-8666-666666666666'), expiresAt: new Date(now + 50_000).toISOString() }
+  let state = initialIncomingCallState()
+  assert.equal(hasRingingInvite(liveIncomingCalls(state, now), first), false, 'a push alone is silent')
+  for (const [index, data] of [first, second].entries()) {
+    state = reduceIncomingCallEvent(state, { currentUserId: userId, now, eventId: String(index + 1),
+      event: { event: 'call.incoming', data } })
+  }
+  state = reduceIncomingCallEvent(state, { currentUserId: userId, now, eventId: '3',
+    event: { event: 'call.updated', data: { ...signal, revision: 3, status: 'cancelled' } } })
+  assert.equal(hasRingingInvite(liveIncomingCalls(state, now), first), true, 'an older revision cannot stop it')
+  state = reduceIncomingCallEvent(state, { currentUserId: userId, now, eventId: '4',
+    event: { event: 'call.updated', data: { ...signal, revision: 5, status: 'cancelled' } } })
+  assert.equal(hasRingingInvite(liveIncomingCalls(state, now), first), false)
+  assert.equal(hasRingingInvite(liveIncomingCalls(state, now), second), true)
+  assert.equal(hasRingingInvite(liveIncomingCalls(state, now + 51_000), second), false)
 })
 
 test('transport failures retry the action the person chose and never imply a successful answer', () => {
