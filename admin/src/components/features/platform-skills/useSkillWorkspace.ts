@@ -126,7 +126,11 @@ export function useSkillWorkspace(route: { skillId?: string; pageId?: string }) 
         editor: owner, values: input, publish: false, create: (values) => write(values),
         update: (values, previous) => write(values, previous),
       })
-    if (locationRef.current.key !== locationKey || attempt?.completeDraft() === false) return
+    if (locationRef.current.key !== locationKey) return
+    if (attempt?.completeDraft() === false) {
+      if (pageId && pageId === result.id) attempt.acknowledgeRevision?.(result.revision)
+      return
+    }
     creationOwners.current.delete(editorDraftIdentity)
     setNotice(t('versionSaved'))
     navigate(result.kind === 'folder' ? `${skillHome}?folder=${result.id}` : `${skillHome}/pages/${result.id}`,

@@ -158,8 +158,14 @@ export const usePageSubmission = ({
     let ownsEditor = () => true
     const ownsCurrentDraft = () => mounted.current && !coveredRef.current && ownsEditor()
       && authoredDraftSignature(pageDraft.readDraft()) === submitted
+    const baseRevision = pageDraft.readDraft().baseRevision
     const attempt: PageSaveAttempt = {
-      baseRevision: pageDraft.readDraft().baseRevision,
+      baseRevision,
+      acknowledgeRevision: next => {
+        if (!mounted.current || !ownsEditor() || coveredRef.current || baseRevision === undefined
+          || pageDraft.readDraft().baseRevision !== baseRevision || next <= baseRevision) return
+        patchDraft({ baseRevision: next })
+      },
       bindEditorOwner: (guard) => { ownsEditor = guard },
       completeDraft: () => {
         if (!ownsCurrentDraft()) return false

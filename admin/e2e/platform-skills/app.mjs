@@ -6,10 +6,12 @@ import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { installTransport } from './transport.mjs'
+import { verifyDraftRecovery } from './draft-recovery.mjs'
 import { verifySkillSaveOwnership } from './save-ownership.mjs'
 
 const output = resolve(process.env.PLATFORM_SKILLS_SCREENSHOT_DIRECTORY ?? 'e2e/platform-skills/screenshots')
 const home = '/admin/advanced/skills'
+const draftOnly = process.env.PLATFORM_SKILLS_DRAFT_ONLY === '1'
 const saveOwnershipOnly = process.env.PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY === '1'
 const publicationAccessOnly = process.env.PLATFORM_SKILLS_PUBLICATION_ACCESS_ONLY === '1'
 assert(!(saveOwnershipOnly && publicationAccessOnly), 'Choose one focused Skills journey')
@@ -47,6 +49,10 @@ try {
       assert.deepEqual(errors, [], name)
     }
     try {
+      if (draftOnly || (!publicationAccessOnly && !saveOwnershipOnly)) {
+        await verifyDraftRecovery({ page, state, id, home, open, row, visible, action, shoot })
+        if (draftOnly) continue
+      }
       if (!publicationAccessOnly) {
         await open('/admin/advanced/tools')
         await visible(page.getByRole('link', { name: 'Skills', exact: true })).click()
@@ -252,7 +258,7 @@ try {
       throw error
     } finally { await context.close() }
   }
-  const scope = saveOwnershipOnly ? 'introduction and save ownership'
+  const scope = draftOnly ? 'draft recovery' : saveOwnershipOnly ? 'introduction and save ownership'
     : publicationAccessOnly ? 'authoring, history, publication and access'
       : 'introduction, save ownership, authoring, history, publication and access'
   console.log(`Real Skills ${scope} journey passed: ${output}`)
