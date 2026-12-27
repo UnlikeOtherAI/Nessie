@@ -128,7 +128,7 @@ private struct RecordsScreen: View {
         }.navigationTitle(title)
       } else {
         RecordsDirectory(api: api, scope: scope, catalog: catalog, location: family == "locations",
-          address: address, navigate: navigate).navigationTitle(title)
+          canConfigure: canConfigure, address: address, navigate: navigate).navigationTitle(title)
       }
     }
     .task(id: fixed ? address[3] : address["team"]) { await load() }
@@ -195,6 +195,7 @@ struct RecordsDirectory: View {
   let scope: RecordsScope
   let catalog: ChatValue
   let location: Bool
+  let canConfigure: Bool
   let address: RecordsAddress
   let navigate: (String) -> Void
   @State private var searchDraft = ""
@@ -241,17 +242,16 @@ struct RecordsDirectory: View {
       if !error.isEmpty { RecordsProblem(message: error, retry: { await load() }) }
       else if page == .null { ProgressView() }
       else {
-        ForEach(page["scopes"].items.filter { $0["status"].text != "ready" }, id: \.self) { failure in
-          let code = failure["status"].text
-          let key = "fields.errors." + code
+        let rows = page["records"].items.filter { $0["teamId"].text == scope.team && $0["provider"].text == scope.provider }
+        let messages = address.directoryMessages(
+          statuses: page["scopes"].items.map { $0["status"].text }, canConfigure: canConfigure,
+          hasRecords: !rows.isEmpty,
+          emptyKey: location ? "profiles.noLocations" : scope.kind == "businesses" ? "businesses.noneYet" : "profiles.noRecords")
+        ForEach(messages, id: \.self) { key in
           let message = recordsText(key)
           Text(message == key ? recordsText("fields.loadFailed") : message)
         }
-        if page["records"].items.isEmpty {
-          Text(recordsText(state == "deleted" ? "recordLifecycle.empty" : search.isEmpty
-            ? (location ? "profiles.noLocations" : scope.kind == "businesses" ? "businesses.noneYet" : "profiles.noRecords") : "profiles.noMatch"))
-        }
-        ForEach(page["records"].items.filter { $0["teamId"].text == scope.team && $0["provider"].text == scope.provider }, id: \.self) { row in
+        ForEach(rows, id: \.self) { row in
           Button { navigate(scope.detail(row["objectId"].text, row.id)) } label: {
             VStack(alignment: .leading) {
               Text(row.label)

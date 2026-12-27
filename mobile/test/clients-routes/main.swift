@@ -38,3 +38,23 @@ let identifier = "11111111-1111-4111-8111-111111111111"
 precondition(ClientsLink.segment(identifier) == identifier)
 precondition(ClientsLink.segment("a/b+c&d=e") == "a%2Fb%2Bc%26d%3De")
 precondition(ClientsLink.path(["comms", "conversations", identifier]) == "/comms/conversations/" + identifier)
+
+// A submitted search is narrower than the Deleted list, and a failed read proves neither is empty.
+let deleted = RecordsAddress("/comms/locations?state=deleted&q=Harbour")
+for code in ["CRM_MODEL_UNCONFIGURED", "CRM_MAPPING_INVALID", "CRM_MODEL_CONFLICT"] {
+  for admin in [true, false] {
+    let key = (admin ? "fields.errors." : "fields.memberErrors.") + code
+    precondition(deleted.directoryMessages(statuses: [code], canConfigure: admin, hasRecords: false,
+      emptyKey: "profiles.noLocations") == [key])
+  }
+}
+precondition(deleted.directoryMessages(statuses: ["ready"], canConfigure: false, hasRecords: false,
+  emptyKey: "profiles.noLocations") == ["profiles.noMatch"])
+let cleared = RecordsAddress(deleted.updating(["q": ""]))
+precondition(cleared.directoryMessages(statuses: ["ready"], canConfigure: false, hasRecords: false,
+  emptyKey: "profiles.noLocations") == ["recordLifecycle.empty"])
+precondition(cleared.directoryMessages(statuses: ["ready"], canConfigure: false, hasRecords: true,
+  emptyKey: "profiles.noLocations").isEmpty)
+let locations = RecordsAddress(cleared.updating(["state": "active"]))
+precondition(locations.directoryMessages(statuses: ["ready"], canConfigure: false, hasRecords: false,
+  emptyKey: "profiles.noLocations") == ["profiles.noLocations"])

@@ -41,6 +41,15 @@ checkout; Chromium runs headless.
 An admitted create whose response cannot be confirmed sends one request and
 asks the person to check the CRM before another attempt.
 
+On iOS and Android, open Locations with the same selected-team directory
+responses as `admin/e2e/crm-records/mapping-errors.mjs`. A failed CRM scope
+with zero records should show just the setup guidance. Members should see
+who can finish setup, and admins should see how to review it. With a ready
+directory, switch to Deleted and search for a missing name. Expect “No
+records match.” Clear the search and expect the deleted records again, or
+“No deleted records.” when there are none. The Swift Clients routes check
+and Android `RecordDirectoryTest` cover these choices.
+
 For paired field-definition validation captures, set
 `CRM_FIELD_VALIDATION_ONLY=1` to stop after the empty name, empty select
 options, and empty reference targets (DeepCRM) states at both viewport widths.
