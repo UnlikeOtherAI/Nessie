@@ -33,7 +33,7 @@
       "Ava jaotises Dev kohalik T3 Code’i seanss, et lugeda varasemaid sõnumeid, saata juhiseid või peatada töö. Uuesti sisse logida pole vaja. T3 Code’i seansis üles kerides laaditakse vanemad sõnumid automaatselt.",
       "<strong>Lõim, mille Nessie pileti jaoks alustab, on tavaline T3 Code'i lõim.</strong> See on näha T3 Code'i rakendustes arendaja teiste lõimede kõrval ning kannab projekti ja töö nime, näiteks <strong>Veebisait: Paranda sisselogimisvorm</strong>. Üks lõim teeb ära kogu pileti: koodi, testid ja muudatuse ülevaatuse. Ülesandel näete tööharu ja viimati kasutatud mudelit. Pärast ühenduse katkemist jätkake sama seanssi. Pärast iga muudatuste saatmist on vaja uut ülevaatust. Arvuti omanik kinnitab iga seadistustaotluse eraldi. Dev-vaates saab piletite vestlusi ainult lugeda."
     ],
-    "native": "Dev loetleb T3 Code'i seansid. Kodeerimisseansid, mida Nessie Computer ise käitab, töötavad nagu enne: ava üks selle tööülesande või seda alustanud vestluse kaudu."
+    "native": "Dev loetleb T3 Code'i seansid. Kodeerimisseansid, mida Nessie Computer ise käitab, töötavad nagu enne: ava üks selle tööülesande või seda alustanud vestluse kaudu. Kui seanssi veebis ei värskendata, vali enne vastamist <strong>Retry</strong>."
   },
   "work": {
     "title": "Vaata, milliseid pileteid arendatakse",

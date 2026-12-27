@@ -32,6 +32,30 @@ const watch = (page, query) => page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=w
 const card = (page, id) => page.getByTestId(`dev-request-${id}`)
 const delivered = (page) => page.evaluate(() => window.devFixture.delivered)
 
+const checkSessionRefresh = async (page) => {
+  const main = page.locator('main')
+  const connected = main.getByText('Connected to Studio Mac', { exact: true })
+  const text = main.getByText('The focused checks pass.', { exact: false }).first()
+  const composer = main.locator('[data-session-composer]')
+  const retry = main.getByRole('button', { name: 'Retry', exact: true })
+  for (const failure of ['retry', 'gone']) {
+    await watch(page, `conversation=managed&viewFailure=${failure}`)
+    await retry.waitFor()
+    await main.getByText(failure === 'retry' ? 'Could not refresh this session.'
+      : 'This session is unavailable or you no longer have permission to view it.').waitFor()
+    assert.equal(await connected.count(), 0)
+    assert.equal(await composer.count(), 0)
+    assert.equal(await main.getByText('Only the person who connected', { exact: false }).count(), 0)
+    assert.equal(await text.isVisible(), failure === 'retry')
+    await retry.click()
+    await connected.waitFor()
+    await composer.waitFor()
+    await text.waitFor()
+    assert.equal(await retry.count(), 0)
+    assert.deepEqual(await delivered(page), [])
+  }
+}
+
 /** Every answer's delivery state, with its picture; a refusal brings the buttons back. */
 const checkDelivery = async (page, output, width) => {
   const notices = {
@@ -270,6 +294,7 @@ export const checkLiveSessions = async (browser, output) => {
     await checkReconnect(page)
     for (const width of [1280, 390]) {
       await page.setViewportSize({ height: 900, width })
+      await checkSessionRefresh(page)
       await checkDelivery(page, output, width)
       await checkRefusals(page, output, width)
     }

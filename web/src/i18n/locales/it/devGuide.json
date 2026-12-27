@@ -33,7 +33,7 @@
       "In Dev, apri la tua sessione locale di T3 Code per leggere i messaggi precedenti, inviare istruzioni o interrompere un’esecuzione. Non devi accedere di nuovo. Scorri verso l’alto in una sessione di T3 Code per caricare automaticamente i messaggi precedenti.",
       "<strong>Un thread che Nessie avvia per un ticket è un normale thread di T3 Code.</strong> Compare nelle app di T3 Code accanto agli altri thread dello sviluppatore e prende il nome dal progetto e dal lavoro, per esempio <strong>Sito web: Correggi il modulo di accesso</strong>. Un solo thread svolge tutto il ticket: il codice, i test e la revisione della modifica. Il ticket mostra il ramo di lavoro e il modello usato nell’ultima esecuzione. Se la connessione si interrompe, riprendi la stessa sessione. Ogni invio di modifiche annulla la revisione precedente. Il proprietario del computer approva ogni richiesta di configurazione separatamente. In Dev, le conversazioni dei ticket sono di sola lettura."
     ],
-    "native": "Dev elenca le sessioni T3 Code. Le sessioni di programmazione eseguite da Nessie Computer funzionano come prima: apri una di esse dal relativo ticket o dalla conversazione che l’ha avviata."
+    "native": "Dev elenca le sessioni T3 Code. Le sessioni di programmazione eseguite da Nessie Computer funzionano come prima: apri una di esse dal relativo ticket o dalla conversazione che l’ha avviata. Se la sessione non si aggiorna sul web, scegli <strong>Riprova</strong> prima di rispondere."
   },
   "work": {
     "title": "Vedere quali ticket sono in sviluppo",

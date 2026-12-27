@@ -5,7 +5,8 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 
 import { devSnapshot } from '../../../lib/dev-snapshots'
 import { executorKeys } from '../../../facades/executors/keys'
-import { TranscriptSchema } from '../../../facades/executors/use-session-transcript'
+import { TranscriptSchema, useSessionTranscript } from '../../../facades/executors/use-session-transcript'
+import { isTemporarySessionReadFailure, type ExecutorSessionToolView } from '../../../facades/executors/session-transport'
 import { ExecutorTranscript } from './ExecutorTranscript'
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
@@ -28,6 +29,17 @@ import { T3LocalSessionView } from '../dev/T3LocalSessionView'
 
 const unavailableComposer: ExecutorSessionConversation = {
   messages: [], sendMode: null, canInterrupt: false, truncated: false, capturedAt: new Date(0).toISOString(),
+}
+
+/** Keep the last messages without mounting the live requests, terminal or composer. */
+const SavedConversation = ({ executorId, sessionId, view }: {
+  executorId: string
+  sessionId: string
+  view: ExecutorSessionToolView
+}) => {
+  const transcript = useSessionTranscript(executorId, sessionId, false)
+  return <ExecutorTranscript legacy={view.conversation?.messages ?? []}
+    events={view.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION ? transcript.data?.events : undefined} />
 }
 
 /**
@@ -61,8 +73,10 @@ const NativeExecutorSessionWatch = ({
   const view = useExecutorSessionView(executorId, sessionId)
   const toolRoot = useRef<HTMLDivElement>(null)
   const live = view.isSuccess && view.isFetchedAfterMount && !view.isPaused
+  const failed = view.isError || view.isPaused
+  const unavailable = view.isError && !isTemporarySessionReadFailure(view.error)
   useSessionSiteAgent(toolRoot, executorId, sessionId, live ? view.data : undefined)
-  const session = view.data?.session
+  const session = unavailable ? undefined : view.data?.session
   const streaming = view.data?.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION
   const computerLabel = view.data?.executorLabel ?? dev('chat.remoteComputer')
   // Who may close is the computer's own answer, and only its administrators
@@ -115,8 +129,8 @@ const NativeExecutorSessionWatch = ({
         title={session?.title ?? t('session.title')}
       />
       <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-[var(--page-gutter)] py-4">
-        <QueryState query={{ ...view, isError: view.isError && !view.data }} loadingVariant="detail"
-          loadingLabel={t('session.loading')} errorLabel={t('session.error')}>
+        <QueryState query={{ isError: failed, isLoading: !live && !failed, refetch: view.refetch }} loadingVariant="detail"
+          loadingLabel={t('session.loading')} errorLabel={t(unavailable ? 'session.error' : 'session.refreshError')}>
           {() => view.data ? (
             <>
               {closeFailed ? (
@@ -186,6 +200,9 @@ const NativeExecutorSessionWatch = ({
             </>
           ) : null}
         </QueryState>
+        {!live && !unavailable && view.data ? (
+          <SavedConversation executorId={executorId} sessionId={sessionId} view={view.data} />
+        ) : null}
       </div>
       {live && view.data?.canShare ? (
         <ExecutorSessionSharing

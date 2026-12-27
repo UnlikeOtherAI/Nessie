@@ -127,6 +127,7 @@
     "subtitle": "Pouze pro prohlížení · Tuto relaci ovládá agent",
     "loading": "Připojování k relaci…",
     "error": "Tato relace není dostupná nebo už nemáte oprávnění ji prohlížet.",
+    "refreshError": "Relaci se nepodařilo aktualizovat.",
     "connected": "Připojeno k počítači",
     "offline": "Počítač je offline · čeká se na opětovné připojení",
     "externalHint": "Přehled nativní relace · Experimentální ovládání poskytovatele a omezení doručování jsou uvedeny výše.",
