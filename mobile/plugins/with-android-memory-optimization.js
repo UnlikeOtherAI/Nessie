@@ -61,6 +61,13 @@ const PROGUARD_RULES = `${PROGUARD_MARKER}
 # Preserve @kotlin.Metadata on explicitly kept Expo Record/Module/View classes (R8 strips it from non-kept classes).
 -keep class kotlin.Metadata { *; }
 
+# Preserve runtime-inspected Expo annotation interfaces so R8 full mode does not assume no proxy implementations.
+-keep @interface expo.modules.kotlin.records.** { *; }
+-keep @interface expo.modules.kotlin.services.** { *; }
+-keep @interface expo.modules.core.interfaces.DoNotStrip { *; }
+-keep class expo.modules.kotlin.records.RecordTypeConverter { *; }
+-keep class expo.modules.kotlin.records.RecordTypeConverter$* { *; }
+
 # Strip Kotlin null-check parameter-name strings and verbose/debug logs in release builds.
 -assumenosideeffects class kotlin.jvm.internal.Intrinsics {
   public static void checkNotNullParameter(java.lang.Object, java.lang.String);

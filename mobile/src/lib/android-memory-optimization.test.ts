@@ -67,6 +67,7 @@ test('Android build gradle, R8 properties, ProGuard rules, and MainApplication p
   assert.equal(rules.match(/Nessie Android memory optimization/g)?.length, 1)
   assert.match(rules, /-repackageclasses 'o'/)
   assert.match(rules, /-keep class kotlin\.Metadata/)
+  assert.match(rules, /-keep @interface expo\.modules\.kotlin\.records\.\*\*/)
   assert.match(rules, /works\.nessie\.session\.\*\*/)
   assert.match(rules, /com\.k2fsa\.sherpa\.onnx\.\*\*/)
   assert.match(rules, /org\.webrtc\.\*\*/)
