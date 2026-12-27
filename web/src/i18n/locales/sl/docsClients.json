@@ -300,7 +300,7 @@
     "title": "Koledarji ob vaših pogovorih",
     "items": [
       "Odprite <strong>Calendars</strong> tik nad <strong>Outbox</strong> za <strong>Vaši dnevi</strong>, <strong>Ekipa</strong> in <strong>Izmene</strong>. Razdelek je privzeto strnjen in si na tej napravi zapomni vašo izbiro. Koledar v skupni rabi prikaže udeležence. Novi dogodki in izmene se začnejo na izbrani dan. V tedenskem pogledu in na seznamu se uporabi današnji dan, če je viden, sicer prvi prikazani dan.",
-      "Pod koledarjem seznam pojasnjuje, kaj pomeni vsaka barva. Pri načrtovanju sestanka počakajte, da se naložijo naslovi članov ekipe. Nato preverite seznam gostov in dodajte manjkajoče naslove.",
+      "V spletni različici se prosti termini prikažejo, ko Nessie preveri razpoložljivost izbranih oseb na izbrane datume. Pod koledarjem seznam pojasnjuje, kaj pomeni vsaka barva. Pri načrtovanju sestanka počakajte, da se naložijo naslovi članov ekipe. Nato preverite seznam gostov in dodajte manjkajoče naslove.",
       "Če ne prejmete potrditve, da je sestanek ustvarjen, pred ponovnim pošiljanjem vabil preverite koledar."
     ]
   },

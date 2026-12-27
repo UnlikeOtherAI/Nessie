@@ -300,7 +300,7 @@
     "title": "Sohbetlerinizin yanında takvimler",
     "items": [
       "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın: <strong>Günleriniz</strong>, <strong>Ekip</strong> ve <strong>Vardiyalar</strong> için. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar. Paylaşılan bir takvim katılımcıları gösterir. Yeni etkinlik ve vardiyalar seçilen günde başlar. Hafta ve liste görünümlerinde bugün görünüyorsa bugünün tarihi, aksi takdirde gösterilen ilk gün kullanılır.",
-      "Takvimin altında, bir liste her rengin neyi ifade ettiğini açıklar. Toplantı planlarken ekip arkadaşlarınızın adreslerinin yüklenmesini bekleyin. Ardından davetlileri kontrol edip eksik adresleri ekleyin.",
+      "Web sürümünde boş saatler, Nessie seçtiğiniz kişilerin belirlediğiniz tarihlerdeki uygunluğunu kontrol ettikten sonra görünür. Takvimin altında, bir liste her rengin neyi ifade ettiğini açıklar. Toplantı planlarken ekip arkadaşlarınızın adreslerinin yüklenmesini bekleyin. Ardından davetlileri kontrol edip eksik adresleri ekleyin.",
       "Toplantının oluşturulduğuna dair onay almazsanız davetleri yeniden göndermeden önce takviminizi kontrol edin."
     ]
   },
