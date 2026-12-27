@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Odprite <strong>Apps</strong> in izberite <strong>Dodaj aplikacijo po meri</strong>.",
-      "Varni naslov prilepite v <strong>Naslov aplikacije</strong>, po želji vnesite <strong>Ime</strong> in izberite <strong>Dodaj aplikacijo</strong>.",
+      "Varni naslov prilepite v <strong>Naslov aplikacije</strong>, po želji vnesite <strong>Ime</strong> in izberite <strong>Dodaj aplikacijo</strong>. Če Nessie zavrne naslov, prilepite celoten naslov HTTPS, ki vam ga je posredoval ponudnik aplikacije. Vneseno ime ostane v obrazcu.",
       "Nessie preveri, kako se aplikacija povezuje, in pokaže podatke za prijavo, preden ustvari račun.",
       "Izberite <strong>Connect for you</strong> ali <strong>Connect za projekt ali kanal</strong>, če jo želite nastaviti za skupno občinstvo, in dokončajte prijavo."
     ],

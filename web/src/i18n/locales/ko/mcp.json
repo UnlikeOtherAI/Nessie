@@ -604,7 +604,7 @@
     ],
     "steps": [
       "<strong>Apps</strong>를 열고 <strong>사용자 지정 앱 추가</strong>를 고르세요.",
-      "안전한 주소를 <strong>앱 주소</strong>에 붙여 넣고, 원하면 <strong>이름</strong>을 입력한 다음 <strong>앱 추가</strong>를 고르세요.",
+      "안전한 주소를 <strong>앱 주소</strong>에 붙여 넣고, 원하면 <strong>이름</strong>을 입력한 다음 <strong>앱 추가</strong>를 고르세요. Nessie에서 주소를 거부하면 앱 제공업체가 알려 준 HTTPS 주소 전체를 붙여넣으세요. 입력한 이름은 양식에 그대로 남습니다.",
       "Nessie가 앱이 연결되는 방식을 확인하고, 계정을 만들기 전에 로그인 정보를 보여 줍니다.",
       "<strong>Connect for you</strong>를 고르거나, 공유 대상을 위해 설정하려면 <strong>프로젝트 또는 채널용 연결</strong>을 고른 다음 로그인을 마치세요."
     ],

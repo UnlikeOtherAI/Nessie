@@ -47,11 +47,16 @@ const captureProductForm = async (page, surface, width) => {
       `sprint-empty-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
   } else if (surface === 'custom-app') {
     const field = form.getByLabel('App address')
+    const invalidAddress = form.getByRole('alert').filter({ hasText: 'Paste the full HTTPS address from the app provider.' })
+    const name = form.getByLabel('Name', { exact: false })
+    await name.fill('Support tools')
     await field.fill('not a valid URL')
     await form.evaluate((element) => element.requestSubmit())
     if (!captureBaseline) {
       assert.equal(await form.evaluate((element) => element.noValidate), true)
-      await form.getByRole('alert').first().waitFor()
+      await invalidAddress.waitFor()
+      assert.equal(await form.getByRole('alert').count(), 1)
+      assert.equal(await name.inputValue(), 'Support tools')
       assert.equal(await field.getAttribute('aria-invalid'), 'true')
       assert.ok(await field.getAttribute('aria-describedby'))
       assert.equal(await page.evaluate(() => window.formsFixture.calls
@@ -64,6 +69,19 @@ const captureProductForm = async (page, surface, width) => {
     }
     await page.screenshot({ path: resolve(artifacts,
       `custom-app-invalid-url-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
+    if (!captureBaseline) {
+      await field.fill('xx')
+      await invalidAddress.waitFor({ state: 'detached' })
+      await form.getByRole('button', { name: 'Add app' }).click()
+      await invalidAddress.waitFor()
+      assert.equal(await form.getByRole('alert').count(), 1)
+      assert.equal(await field.inputValue(), 'xx')
+      await field.fill('')
+      await form.getByRole('button', { name: 'Add app' }).click()
+      await form.getByRole('alert').filter({ hasText: 'Enter the app address.' }).waitFor()
+      assert.equal(await page.evaluate(() => window.formsFixture.calls
+        .filter(call => typeof call !== 'string' && call.path === '/api/v1/integrations/apps/custom').length), 2)
+    }
   } else {
     const provider = form.getByLabel('Provider')
     const pattern = form.getByLabel('Model pattern')

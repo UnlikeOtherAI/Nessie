@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Otevřete <strong>Aplikace</strong> a zvolte <strong>Přidat vlastní aplikaci</strong>.",
-      "Vložte zabezpečenou adresu do pole <strong>Adresa aplikace</strong>, případně zadejte <strong>Název</strong> a zvolte <strong>Přidat aplikaci</strong>.",
+      "Vložte zabezpečenou adresu do pole <strong>Adresa aplikace</strong>, případně zadejte <strong>Název</strong> a zvolte <strong>Přidat aplikaci</strong>. Pokud Nessie adresu odmítne, vložte celou adresu HTTPS od poskytovatele aplikace. Zadaný název zůstane ve formuláři.",
       "Nessie zkontroluje, jak se aplikace připojuje, a než vytvoří účet, ukáže vám přihlašovací údaje.",
       "Zvolte <strong>Připojit pro vás</strong>, nebo <strong>Připojit pro projekt nebo kanál</strong>, pokud ji chcete nastavit pro sdílené publikum, a dokončete přihlášení."
     ],

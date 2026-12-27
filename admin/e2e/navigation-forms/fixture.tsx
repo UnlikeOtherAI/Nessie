@@ -79,6 +79,9 @@ const client = {
   post: async (path: string, body: Record<string, unknown>) => {
     calls.push({ path, body })
     if (path === '/api/v1/integrations/apps/custom') {
+      if (String(body.url).length >= 3) {
+        throw new ApiClientError('App server discovery failed', 'SERVER_INVALID', 400)
+      }
       throw new ApiClientError('Invalid request payload', 'VALIDATION_ERROR', 400,
         { fieldErrors: { url: ['Invalid URL'] } })
     }

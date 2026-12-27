@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Correct a custom app address",
+  "changes": [
+    "When Nessie cannot verify a custom app address, the form asks for the provider’s full HTTPS address and keeps the name you entered."
+  ]
+}

@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Abre <strong>Aplicaciones</strong> y elige <strong>Añadir aplicación personalizada</strong>.",
-      "Pega la dirección segura en <strong>Dirección de la aplicación</strong>, ponle un <strong>Nombre</strong> si quieres y elige <strong>Añadir aplicación</strong>.",
+      "Pega la dirección segura en <strong>Dirección de la aplicación</strong>, ponle un <strong>Nombre</strong> si quieres y elige <strong>Añadir aplicación</strong>. Si Nessie rechaza la dirección, pega la dirección HTTPS completa que te proporcionó el proveedor de la aplicación. El nombre que escribiste se conserva en el formulario.",
       "Nessie comprueba cómo se conecta la aplicación y te muestra los datos de inicio de sesión antes de crear una cuenta.",
       "Elige <strong>Conectar para ti</strong>, o <strong>Conectar para un proyecto o canal</strong> para configurarla para un público compartido, y termina el inicio de sesión."
     ],

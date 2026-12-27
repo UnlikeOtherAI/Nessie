@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Oscail <strong>Apps</strong> agus roghnaigh <strong>Add a custom app</strong>.",
-      "Greamaigh an seoladh slán i <strong>App address</strong>, tabhair <strong>Ainm</strong> dó más maith leat, agus roghnaigh <strong>Add app</strong>.",
+      "Greamaigh an seoladh slán i <strong>App address</strong>, tabhair <strong>Ainm</strong> dó más maith leat, agus roghnaigh <strong>Add app</strong>. Má dhiúltaíonn Nessie don seoladh, greamaigh an seoladh iomlán HTTPS a thug soláthraí na haipe duit. Fanann an t-ainm a chuir tú isteach ar an bhfoirm.",
       "Seiceálann Nessie conas a nascann an aip, agus taispeánann sí na sonraí sínithe isteach duit sula gcruthaítear cuntas.",
       "Roghnaigh <strong>Connect for you</strong>, nó <strong>Nasc le haghaidh tionscadail nó cainéil</strong> chun é a shocrú do lucht féachana roinnte, agus críochnaigh an sínithe isteach."
     ],

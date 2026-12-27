@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Hap <strong>Apps</strong> dhe zgjidh <strong>Shto një aplikacion të personalizuar</strong>.",
-      "Ngjit adresën e sigurt te <strong>Adresa e aplikacionit</strong>, jepi një <strong>Emër</strong> nëse dëshiron, dhe zgjidh <strong>Shto aplikacionin</strong>.",
+      "Ngjit adresën e sigurt te <strong>Adresa e aplikacionit</strong>, jepi një <strong>Emër</strong> nëse dëshiron, dhe zgjidh <strong>Shto aplikacionin</strong>. Nëse Nessie e refuzon adresën, ngjitni adresën e plotë HTTPS që ju dha ofruesi i aplikacionit. Emri që keni shkruar mbetet në formular.",
       "Nessie kontrollon si lidhet aplikacioni dhe të tregon detajet e hyrjes përpara se të krijojë një llogari.",
       "Zgjidh <strong>Connect for you</strong>, ose <strong>Lidh për një projekt ose kanal</strong> për ta përgatitur për një audiencë të përbashkët, dhe përfundo hyrjen."
     ],

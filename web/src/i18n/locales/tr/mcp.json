@@ -604,7 +604,7 @@
     ],
     "steps": [
       "<strong>Apps</strong> bölümünü açın ve <strong>Özel bir uygulama ekle</strong> seçeneğini seçin.",
-      "Güvenli adresi <strong>Uygulama adresi</strong> alanına yapıştırın, isterseniz bir <strong>Ad</strong> verin ve <strong>Uygulama ekle</strong> seçeneğini seçin.",
+      "Güvenli adresi <strong>Uygulama adresi</strong> alanına yapıştırın, isterseniz bir <strong>Ad</strong> verin ve <strong>Uygulama ekle</strong> seçeneğini seçin. Nessie adresi reddederse uygulama sağlayıcısının verdiği HTTPS adresinin tamamını yapıştırın. Girdiğiniz ad formda kalır.",
       "Bir hesap oluşturmadan önce Nessie, uygulamanın nasıl bağlandığını denetler ve oturum açma ayrıntılarını size gösterir.",
       "<strong>Connect for you</strong> seçeneğini ya da paylaşılan bir kitle için kurmak üzere <strong>Proje veya kanal için bağla</strong> seçeneğini seçin ve oturum açmayı tamamlayın."
     ],

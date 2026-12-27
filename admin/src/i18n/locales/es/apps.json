@@ -235,6 +235,7 @@
   },
   "custom": {
     "enterAddress": "Introduce la dirección de la aplicación.",
+    "invalidAddress": "Pega la dirección HTTPS completa que te proporcionó el proveedor de la aplicación.",
     "addError": "No se pudo añadir la aplicación.",
     "description": "Pega la dirección segura proporcionada por la aplicación. Nessie comprobará la conexión y mostrará los datos de inicio de sesión antes de crear una cuenta.",
     "address": "Dirección de la aplicación",

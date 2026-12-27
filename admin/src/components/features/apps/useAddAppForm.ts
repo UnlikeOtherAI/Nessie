@@ -1,18 +1,25 @@
 import { useState } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { appText } from '../../../i18n/apps'
 import type { AppDetailRecord } from '@nessie/schemas'
 
 import { useAddCustomApp } from '../../../facades/apps/connect-hooks'
-import { toFormErrors, type FormErrors } from '../../../facades/forms/form-errors'
-const EMPTY_ERRORS: FormErrors = { fieldErrors: {}, formError: undefined }
+import { EMPTY_FORM_ERRORS, toFormErrors } from '../../../facades/forms/form-errors'
 
 export function useAddAppForm(onAdded: (app: AppDetailRecord) => void, onClose: () => void) {
   const addCustomApp = useAddCustomApp()
-  const [errors, setErrors] = useState<FormErrors>(EMPTY_ERRORS)
+  const [errors, setErrors] = useState(EMPTY_FORM_ERRORS)
+
+  const edit = (field: 'url' | 'name') => {
+    if (!errors.fieldErrors[field] && !errors.formError) return
+    const fieldErrors = { ...errors.fieldErrors }
+    delete fieldErrors[field]
+    setErrors({ fieldErrors, formError: undefined })
+  }
 
   const close = () => {
     if (addCustomApp.isPending) return
-    setErrors(EMPTY_ERRORS)
+    setErrors(EMPTY_FORM_ERRORS)
     onClose()
   }
 
@@ -24,7 +31,7 @@ export function useAddAppForm(onAdded: (app: AppDetailRecord) => void, onClose: 
       return
     }
 
-    setErrors(EMPTY_ERRORS)
+    setErrors(EMPTY_FORM_ERRORS)
     try {
       const result = await addCustomApp.mutateAsync({
         name: name.trim() || undefined,
@@ -33,13 +40,17 @@ export function useAddAppForm(onAdded: (app: AppDetailRecord) => void, onClose: 
       close()
       onAdded(result.app)
     } catch (caught) {
-      const mapped = toFormErrors(caught)
+      const { fieldErrors, formError } = toFormErrors(caught)
+      // A malformed URL fails payload validation. A rejected endpoint fails discovery.
+      if (fieldErrors.url || (caught instanceof ApiClientError && caught.code === 'SERVER_INVALID')) {
+        fieldErrors.url = appText('custom.invalidAddress')
+      }
       setErrors({
-        fieldErrors: mapped.fieldErrors,
-        formError: mapped.formError ?? appText('custom.addError'),
+        fieldErrors,
+        formError: fieldErrors.url || fieldErrors.name ? undefined : formError ?? appText('custom.addError'),
       })
     }
   }
 
-  return { addCustomApp, close, submit, errors }
+  return { addCustomApp, close, edit, submit, errors }
 }

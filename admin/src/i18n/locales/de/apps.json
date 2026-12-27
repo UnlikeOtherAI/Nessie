@@ -235,6 +235,7 @@
   },
   "custom": {
     "enterAddress": "Gib die App-Adresse ein.",
+    "invalidAddress": "Füge die vollständige HTTPS-Adresse des App-Anbieters ein.",
     "addError": "App konnte nicht hinzugefügt werden.",
     "description": "Füge die sichere Adresse der App ein. Nessie prüft die Verbindung und zeigt vor dem Erstellen eines Kontos die Anmeldedaten.",
     "address": "App-Adresse",

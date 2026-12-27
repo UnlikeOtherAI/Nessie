@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Open <strong>Apps</strong> and choose <strong>Add a custom app</strong>.",
-      "Paste the secure address into <strong>App address</strong>, give it a <strong>Name</strong> if you like, and choose <strong>Add app</strong>.",
+      "Paste the secure address into <strong>App address</strong>, give it a <strong>Name</strong> if you like, and choose <strong>Add app</strong>. If Nessie rejects the address, paste the full HTTPS address from the app provider. The name you entered stays in the form.",
       "Nessie checks how the app connects and shows you the sign-in details before creating an account.",
       "Choose <strong>Connect for you</strong>, or <strong>Connect for a project or channel</strong> to set it up for a shared audience, and finish the sign-in."
     ],

@@ -604,7 +604,7 @@
     ],
     "steps": [
       "Atveriet <strong>Apps</strong> un izvēlieties <strong>Pievienot pielāgotu lietotni</strong>.",
-      "Ielīmējiet drošo adresi laukā <strong>Lietotnes adrese</strong>, ja vēlaties, ievadiet <strong>Nosaukumu</strong> un izvēlieties <strong>Pievienot lietotni</strong>.",
+      "Ielīmējiet drošo adresi laukā <strong>Lietotnes adrese</strong>, ja vēlaties, ievadiet <strong>Nosaukumu</strong> un izvēlieties <strong>Pievienot lietotni</strong>. Ja Nessie noraida adresi, ielīmējiet pilnu lietotnes nodrošinātāja sniegto HTTPS adresi. Ievadītais nosaukums paliek veidlapā.",
       "Nessie pārbauda, kā lietotne savienojas, un pirms konta izveides parāda pierakstīšanās datus.",
       "Izvēlieties <strong>Savienot jūsu vārdā</strong> vai <strong>Savienot projektam vai kanālam</strong>, lai to iestatītu kopīgai auditorijai, un pabeidziet pierakstīšanos."
     ],

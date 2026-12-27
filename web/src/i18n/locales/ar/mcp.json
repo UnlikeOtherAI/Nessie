@@ -604,7 +604,7 @@
     ],
     "steps": [
       "افتح <strong>Apps</strong> واختر <strong>Add a custom app</strong>.",
-      "الصق العنوان الآمن في <strong>App address</strong>، وأعطه <strong>الاسم</strong> إذا أردت، ثم اختر <strong>Add app</strong>.",
+      "الصق العنوان الآمن في <strong>App address</strong>، وأعطه <strong>الاسم</strong> إذا أردت، ثم اختر <strong>Add app</strong>. إذا رفض Nessie العنوان، فالصق عنوان HTTPS الكامل الذي قدّمه لك مزوّد التطبيق. يبقى الاسم الذي أدخلته في النموذج.",
       "يفحص Nessie طريقة اتصال التطبيق، ويعرض لك تفاصيل تسجيل الدخول قبل إنشاء أي حساب.",
       "اختر <strong>Connect for you</strong>، أو <strong>الربط لمشروع أو قناة</strong> لإعداده لجمهور مشترك، ثم أكمل تسجيل الدخول."
     ],

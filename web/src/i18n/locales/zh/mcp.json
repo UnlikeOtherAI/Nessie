@@ -604,7 +604,7 @@
     ],
     "steps": [
       "打开 <strong>Apps</strong>,选择 <strong>添加自定义应用</strong>。",
-      "把安全地址粘贴到 <strong>应用地址</strong> 中,如果愿意可以在 <strong>名称</strong> 中填写名字,然后选择 <strong>添加应用</strong>。",
+      "把安全地址粘贴到 <strong>应用地址</strong> 中,如果愿意可以在 <strong>名称</strong> 中填写名字,然后选择 <strong>添加应用</strong>。 如果 Nessie 拒绝该地址，请粘贴应用提供商给出的完整 HTTPS 地址。你输入的名称会保留在表单中。",
       "Nessie 会检查应用的连接方式,并在创建账户前显示登录详情。",
       "选择 <strong>Connect for you</strong>,或选择 <strong>为项目或频道连接</strong> 以便为共享受众进行设置,然后完成登录。"
     ],
