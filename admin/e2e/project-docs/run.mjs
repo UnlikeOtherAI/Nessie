@@ -288,6 +288,14 @@ try {
     await page.screenshot({ path: resolve(output, `retry-${width}.png`) })
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
     await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
+    await page.waitForFunction(() => {
+      const { reads, spaceId } = window.__projectDocsFixture
+      return reads.includes(`/api/v1/knowledge/spaces/${spaceId}/page-summaries`)
+    })
+    assert.equal(await page.evaluate(() => {
+      const { writes, projectId } = window.__projectDocsFixture
+      return writes.filter(write => write.path === `/api/v1/knowledge/projects/${projectId}/documents`).length
+    }), 2, 'Retry resolves the same project folder once after the failed request')
     if (width === 1280) await footer.getByText('0 items', { exact: true }).waitFor()
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=readonly`)
     await page.getByRole('heading', { name: 'Email decisions', exact: true }).first().waitFor()
