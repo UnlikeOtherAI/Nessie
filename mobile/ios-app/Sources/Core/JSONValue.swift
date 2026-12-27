@@ -126,4 +126,12 @@ public enum JSONStringify {
     else { return "{}" }
     return text
   }
+
+  public static func array(_ items: [Any]) -> String {
+    guard JSONSerialization.isValidJSONObject(items),
+          let data = try? JSONSerialization.data(withJSONObject: items),
+          let text = String(data: data, encoding: .utf8)
+    else { return "[]" }
+    return text
+  }
 }

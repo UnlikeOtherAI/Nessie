@@ -136,7 +136,7 @@ public final class AdminMenuSource: MenuSource {
     let teamID = input.me.teamID
     let archivePath = (input.me.providerType == "uoa" && !teamID.isEmpty)
       ? "/api/v1/identity/teams/\(ScreenBarRoutes.encodePathSegment(teamID))/archive/access" : nil
-    async let dangerReq = archivePath.map { fetchJSON(http, $0) }
+    async let dangerReq = fetchOptionalJSON(http, archivePath)
     async let runsReq = fetchTotal(http, "/api/v1/workflows/workflow-runs?status=failed&countOnly=true")
 
     let (billingRes, orgRes, dangerRes, runsRes) = await (billingReq, orgReq, dangerReq, runsReq)
@@ -218,6 +218,11 @@ public final class AdminMenuSource: MenuSource {
   private func isRefusal(_ error: Error) -> Bool {
     guard let failure = error as? APIFailure else { return false }
     return failure.status == 403 || failure.status == 404
+  }
+
+  private func fetchOptionalJSON(_ http: SessionHTTPClient, _ path: String?) async -> Result<JSONValue, Error>? {
+    guard let path else { return nil }
+    return await fetchJSON(http, path)
   }
 
   private func fetchJSON(_ http: SessionHTTPClient, _ path: String) async -> Result<JSONValue, Error> {

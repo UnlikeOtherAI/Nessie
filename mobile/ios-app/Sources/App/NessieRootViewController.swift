@@ -60,6 +60,11 @@ public final class NessieRootViewController: UIViewController, UITabBarDelegate 
     configureLaunchSplash()
     observeKeyboard()
     observeCore()
+    registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitHorizontalSizeClass.self]) {
+      (self: Self, _: UITraitCollection) in
+      self.core.setSystemDark(self.traitCollection.userInterfaceStyle == .dark)
+      self.refreshLayout()
+    }
     syncAll()
   }
 
@@ -73,12 +78,6 @@ public final class NessieRootViewController: UIViewController, UITabBarDelegate 
     super.viewSafeAreaInsetsDidChange()
     layoutSurfaces()
     syncAll()
-  }
-
-  public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-    super.traitCollectionDidChange(previousTraitCollection)
-    core.setSystemDark(traitCollection.userInterfaceStyle == .dark)
-    refreshLayout()
   }
 
   public func refreshAfterForeground() {

@@ -53,7 +53,10 @@ try {
 
   standIn('FirebaseCore', `
 import Foundation
-public enum FirebaseApp { public static func configure() {} }
+public final class FirebaseApp {
+  public static func app() -> FirebaseApp? { nil }
+  public static func configure() {}
+}
 `)
 
   standIn('NessieDictationCore', `

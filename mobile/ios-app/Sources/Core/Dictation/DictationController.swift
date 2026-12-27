@@ -1,6 +1,6 @@
 import Foundation
 import NessieChat
-import NessieDictationCore
+@preconcurrency import NessieDictationCore
 
 /// Pure-Swift local dictation controller wrapping `DictationNativeController` (mic + segmenter +
 /// keyboard handoff + SQLite core) and `NDSherpaEngine` (lazy ONNX recognizer released after 90s

@@ -157,7 +157,12 @@ public final class EntranceCoordinator: ObservableObject {
     } ?? false
 
     if !alreadyOpen {
-      let outcome = await (onSwitchTeam?(choice, address) ?? store.switchTeam(choice))
+      let outcome: SessionOutcome
+      if let switcher = onSwitchTeam {
+        outcome = await switcher(choice, address)
+      } else {
+        outcome = await store.switchTeam(choice)
+      }
       guard case .signedIn = outcome else {
         if activeVisitID == visitID { view = .opening(name: name, home: home, failed: true) }
         return

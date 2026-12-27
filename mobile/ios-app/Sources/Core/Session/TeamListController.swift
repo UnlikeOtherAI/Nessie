@@ -84,7 +84,9 @@ public final class TeamListController {
             return
           }
         }
-        if row.team.active || (await onSwitchTeam(row.team.choice)).isSignedIn {
+        if row.team.active {
+          self.close()
+        } else if (await onSwitchTeam(row.team.choice)).isSignedIn {
           self.close()
         }
       }

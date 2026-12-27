@@ -91,8 +91,11 @@ public final class NessieAppDelegate: UIResponder, UIApplicationDelegate, UNUser
     didReceive response: UNNotificationResponse
   ) async {
     let info = response.notification.request.content.userInfo
+    let callID = info["callId"] as? String
+    let channelID = info["channelId"] as? String
+    let address = (info["url"] as? String) ?? (info["path"] as? String)
     await MainActor.run {
-      self.core.receivePush(userInfo: info)
+      self.core.receivePush(callID: callID, channelID: channelID, address: address)
     }
   }
 

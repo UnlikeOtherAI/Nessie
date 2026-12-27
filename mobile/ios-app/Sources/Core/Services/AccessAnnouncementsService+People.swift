@@ -83,7 +83,13 @@ enum BillingAccessRules {
     var dict: [String: Any] = [
       "title": news.title, "body": body, "dismissible": news.dismissible, "covers": covers,
     ]
-    dict["action"] = elsewhere ? "viewBilling" : (news.action ?? NSNull())
+    if elsewhere {
+      dict["action"] = "viewBilling"
+    } else if let action = news.action {
+      dict["action"] = action
+    } else {
+      dict["action"] = NSNull()
+    }
     dict["deadline"] = news.deadline ?? NSNull()
     return JSONStringify.object(dict)
   }

@@ -218,12 +218,18 @@ public final class AppCore: ObservableObject {
   }
 
   public func receivePush(userInfo: [AnyHashable: Any]) {
-    if let callID = userInfo["callId"] as? String, let channelID = userInfo["channelId"] as? String,
-       !callID.isEmpty, !channelID.isEmpty {
+    let callID = userInfo["callId"] as? String
+    let channelID = userInfo["channelId"] as? String
+    let address = (userInfo["url"] as? String) ?? (userInfo["path"] as? String)
+    receivePush(callID: callID, channelID: channelID, address: address)
+  }
+
+  public func receivePush(callID: String?, channelID: String?, address: String?) {
+    if let callID, let channelID, !callID.isEmpty, !channelID.isEmpty {
       NessieChatHost.presentIncomingCall(callID: callID, channelID: channelID)
       return
     }
-    if let address = (userInfo["url"] as? String) ?? (userInfo["path"] as? String), !address.isEmpty {
+    if let address, !address.isEmpty {
       links.receivePush(address: address)
     }
   }

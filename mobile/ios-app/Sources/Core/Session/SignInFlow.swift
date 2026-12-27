@@ -18,7 +18,7 @@ public struct SignInOptions: Equatable, Sendable {
   public let firstRun: Bool
 }
 
-public struct SignInProblem: Equatable, Sendable {
+public struct SignInProblem: Error, Equatable, Sendable {
   public let reason: String
   public let minutes: Int?
 
