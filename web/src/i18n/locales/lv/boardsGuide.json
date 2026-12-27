@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etiķetes",
     "text": [
-      "Etiķetes ir tagi uzdevumu kārtošanai: veikals, klients, komanda. Tās pieder dēlim. Pievienojiet tās no uzdevuma vai sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Etiķetes</strong> ar <strong>Jauna etiķete</strong>, kur katru var pārdēvēt, pārkrāsot vai dzēst. Pirms jaunas etiķetes izveides tīmekļa lietotnē atveriet pieteikumu un ievadiet daļu nosaukuma, lai meklētu dēļa etiķetēs. Ja melnrakstā esoša etiķete vairs nav pieejama, noņemiet to pirms uzdevuma izveides. Tālrunī atveriet pieteikuma etiķetes un ievadiet pirmās etiķetes nosaukumu."
+      "Etiķetes ir tagi uzdevumu kārtošanai: veikals, klients, komanda. Tās pieder dēlim. Pievienojiet tās no uzdevuma vai sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Etiķetes</strong> ar <strong>Jauna etiķete</strong>, kur katru var pārdēvēt, pārkrāsot vai dzēst. Pirms jaunas etiķetes izveides tīmekļa lietotnē atveriet pieteikumu un ievadiet daļu nosaukuma, lai meklētu dēļa etiķetēs. Ja melnrakstā esoša etiķete vairs nav pieejama, noņemiet to pirms uzdevuma izveides. Tālrunī atveriet pieteikuma etiķetes un ievadiet pirmās etiķetes nosaukumu. Tīmeklī nospiediet Enter, lai izveidotu etiķeti, un uzreiz ievadiet nākamo nosaukumu."
     ]
   },
   "fields": {

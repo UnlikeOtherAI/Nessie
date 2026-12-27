@@ -19,7 +19,7 @@ import { assertWorkThread } from './work-thread.mjs'
 import {
   checkDestinationRetry, checkDraftDestination, checkSiblingDestination, destinationKey, taskDialogProfile,
 } from './ticket-destination.mjs'
-import { checkLabelRecovery, openTicketLabels } from './label-recovery.mjs'
+import { checkLabelFocusTransfer, checkLabelRecovery, openTicketLabels, trackLabelFocus } from './label-recovery.mjs'
 import { checkCreateMenu } from '../create-menu-preview/check.mjs'
 
 /**
@@ -450,6 +450,7 @@ const run = async () => {
     await settled(page)
     await page.screenshot({ path: shot('04-labels-filtered-create.png') })
     // Enter with no active row and no exact match creates it, and keeps focus.
+    assert.ok(await trackLabelFocus(input), 'Labels still has focus before Enter')
     await page.keyboard.press('Enter')
     await dialog.locator('.admin-token-input').first().getByText('perf', { exact: true }).waitFor()
     const created = (await calls(page)).find((call) => call.method === 'POST' && call.path.endsWith('/labels'))
@@ -457,7 +458,11 @@ const run = async () => {
     assert.equal(created?.body?.name, 'perf')
     assert.match(String(created?.body?.color), /^#[0-9a-f]{6}$/)
     assert.equal(await input.inputValue(), '', 'the text cleared')
-    assert.ok(await input.evaluate((node) => node === document.activeElement), 'focus stays in the field')
+    assert.ok(await input.evaluate((node) => node === document.activeElement),
+      `focus stays in the field: ${JSON.stringify(await page.evaluate(() => window.labelFocus()))}`)
+    await page.keyboard.type('Backend')
+    assert.equal(await input.inputValue(), 'Backend', 'continue typing without refocusing')
+    await list.getByRole('option', { name: 'Backend', exact: true }).waitFor()
     await page.close()
   }
   {
@@ -628,6 +633,7 @@ const run = async () => {
     await checkDraftDestination(open, desktop, BOARD, OTHER_BOARD)
     await checkDestinationRetry(open, desktop, PROJECT, OTHER_BOARD)
     await checkLabelRecovery(open, desktop)
+    await checkLabelFocusTransfer(open, desktop)
     await checkCreateMenu(desktop)
   }
 

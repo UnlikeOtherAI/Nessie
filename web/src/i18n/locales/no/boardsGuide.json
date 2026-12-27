@@ -202,7 +202,7 @@
   "labels": {
     "title": "Etiketter",
     "text": [
-      "Etiketter er merkelapper for å sortere saker: en butikk, en kunde, et team. De hører til tavlen. Legg dem til fra en sak, eller under <strong>Tavleinnstillinger…</strong> → <strong>Etiketter</strong> med <strong>Ny etikett</strong>, der hver kan få nytt navn, ny farge eller slettes. I en sak på nettet kan du skrive inn en del av navnet for å søke i tavlens etiketter før du oppretter en ny. Hvis en etikett i utkastet ikke lenger er tilgjengelig, fjerner du den før du oppretter saken. Åpne etikettene på saken på mobilen og skriv inn et navn på den første etiketten."
+      "Etiketter er merkelapper for å sortere saker: en butikk, en kunde, et team. De hører til tavlen. Legg dem til fra en sak, eller under <strong>Tavleinnstillinger…</strong> → <strong>Etiketter</strong> med <strong>Ny etikett</strong>, der hver kan få nytt navn, ny farge eller slettes. I en sak på nettet kan du skrive inn en del av navnet for å søke i tavlens etiketter før du oppretter en ny. Hvis en etikett i utkastet ikke lenger er tilgjengelig, fjerner du den før du oppretter saken. Åpne etikettene på saken på mobilen og skriv inn et navn på den første etiketten. På nettet trykker du på Enter for å opprette en etikett og skriver neste navn med én gang."
     ]
   },
   "fields": {
