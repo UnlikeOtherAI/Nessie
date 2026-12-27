@@ -184,7 +184,7 @@ const server = createServer(async (incoming, response) => {
       const fulfill = async options => {
         const { status = 200, contentType, headers } = options
         const person = url.pathname.startsWith('/api/auth/me') && status === 200 ? recordOf(options).data : null
-        const json = person?.user ? { data: signIn.describe(person) } : options.json
+        const json = person?.user ? { data: signIn.describe(liveProgress.describe(person)) } : options.json
         response.writeHead(status, { 'content-type': contentType || 'application/json', ...headers })
         if (directory && directoryDelay && status === 200) {
           // Hold the first live directory beyond the mount deadline without triggering

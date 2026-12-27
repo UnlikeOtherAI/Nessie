@@ -1,7 +1,7 @@
 import XCTest
 
-/// Settings › Notifications › Live progress on the installed app: what is on the phone, Stop, the way to the work and
-/// the switch. It is opened by the address a tap on the Live Activity hands to the app.
+/// Settings › Notifications › Live progress on the installed app: what is on the phone, Stop, the way to the work
+/// and the switch. It is opened by the address a tap on the Live Activity hands to the app.
 final class LiveProgressSettingsTests: InstalledAppCase {
     private let nothing = "Nothing is on your phone right now."
 
@@ -36,9 +36,10 @@ final class LiveProgressSettingsTests: InstalledAppCase {
         // The row carries the switch at its trailing edge.
         let control = toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
         control.tap()
-        waitUntil(45) { [self] in says(nothing) }
+        waitUntil(45) { [self] in says(nothing) && toggle.value as? String == "0" }
         capture("live-progress-off")
         control.tap()
+        waitUntil { toggle.value as? String == "1" }
     }
 
     /// A fresh installation asks to send notifications, and lays the release notes over the page after the answer.
