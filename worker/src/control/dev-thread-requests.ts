@@ -253,7 +253,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
           + 'Relink only a verified idle copy. Never replace a busy or uncertain writer. Check merges separately.'
           : child ? `A subagent of session ${id} needs approval. Check the parent for other requests too. `
           + 'Check dev_thread_read. An empty parent queue does not clear a child approval. '
-          + 'Nessie routes one private notice per parent turn. Check dev_thread_coordinate status for the approval ID. '
+          + 'Check privateCardDelivered in dev_thread_coordinate status for the owner notice on this turn. '
           + 'Do not send another notice, bypass permissions or restart the writer.'
           : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
           + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '

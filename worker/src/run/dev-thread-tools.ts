@@ -249,7 +249,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         if ((await ticketChildApprovals(client, response, writer.lastRunId)).length) {
           stray.childApprovalPending = true
           notices.push('A T3 subagent needs approval. Nessie routes a private notice to the owner. '
-            + 'Check dev_thread_coordinate status for an approval ID. Do not send a duplicate.')
+            + 'Check privateCardDelivered in dev_thread_coordinate status. Do not send a duplicate.')
         }
         if (notices.length) stray.notice = notices.join(' ')
       })

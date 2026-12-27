@@ -338,6 +338,9 @@ test('child approval scan follows short pages and emits only verified, local pen
   const child = { projectId: 'app', parentThreadId: 'parent', relationshipToParent: 'subagent',
     threadId: 'reviewer', title: 'Private reviewer' }
   const seen: string[] = []
+  let latestRunId = 'first'
+  let origin: string | undefined = latestRunId
+  let conflicting = false
   const client = new DevT3Client(async (tool, args) => {
     if (tool === 't3_thread_list') {
       assert.equal(args.includeSubagents, true)
@@ -350,6 +353,16 @@ test('child approval scan follows short pages and emits only verified, local pen
     }
     assert.equal(tool, 't3_thread_read')
     const threadId = String(args.threadId)
+    if (threadId === 'parent') return { isError: false, content: [], structuredContent: {
+      thread: { threadId, projectId: 'app', title: 'Parent', status: 'running', activeRunId: latestRunId,
+        latestRunId, pendingRequestCount: 0, archived: false, settled: false,
+        providerInstanceId: 'codex', model: 'model', updatedAt: at,
+        pendingBackgroundTasks: ['reviewer', 'different-parent', 'fork'].flatMap(childThreadId => [
+          { kind: 'subagent', childThreadId, runId: origin, description: 'Private reviewer' },
+          ...(conflicting ? [{ kind: 'subagent', childThreadId, runId: 'private' }] : []),
+        ]) },
+      items: [], hasMore: false, nextPosition: null,
+    } }
     seen.push(threadId)
     const item = { sourceThreadId: threadId, visibility: 'local', itemId: 'approval', type: 'approval_request',
       runId: 'current', position: 0, status: 'waiting', title: null, text: 'Private command',
@@ -365,9 +378,19 @@ test('child approval scan follows short pages and emits only verified, local pen
         { ...item, itemId: 'finished', position: 4, status: 'completed' }],
     } }
   }, async () => {})
-  const keys = await client.childApprovalKeys('app', 'parent')
+  const scan = async () => client.childApprovalKeys((await client.read('parent', { limit: 1 })).thread)
+  const keys = await scan()
   assert.deepEqual(seen.sort(), ['different-parent', 'reviewer'])
   assert.equal(keys.length, 1)
   assert.match(keys[0]!, /^[a-f0-9]{64}$/)
-  assert.deepEqual(await client.childApprovalKeys('app', 'parent'), keys)
+  assert.deepEqual(await scan(), keys)
+  seen.length = 0
+  latestRunId = 'later'
+  assert.deepEqual(await scan(), [], 'the child stays pending across a parent turn change')
+  origin = undefined
+  assert.deepEqual(await scan(), [], 'missing origin does not imply the latest turn')
+  origin = latestRunId
+  conflicting = true
+  assert.deepEqual(await scan(), [], 'conflicting parent evidence')
+  assert.deepEqual(seen, [], 'do not read a child from another or unknown turn')
 })

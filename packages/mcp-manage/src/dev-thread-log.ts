@@ -118,7 +118,7 @@ export async function ticketChildApprovals(client: DevT3Client, page: Awaited<Re
   if (!lastRunId || t.latestRunId !== lastRunId || t.archived || t.settled || t.movedTo) return []
   const supervising = t.activeRunId ? page.activeTurnVisible && t.activeRunId === lastRunId
     : page.latestTurnVisible && (t.pendingBackgroundTasks || t.blockedOnThreadWait)
-  return supervising ? client.childApprovalKeys(t.projectId, t.threadId).catch(() => []) : []
+  return supervising ? client.childApprovalKeys(t).catch(() => []) : []
 }
 
 const isRequestActivity = (type: string) => ['approval_request', 'user_input_request', 'secret_request'].includes(type)

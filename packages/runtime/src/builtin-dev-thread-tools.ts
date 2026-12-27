@@ -80,6 +80,7 @@ export const DEV_THREAD_TOOLS = [
     + 'in a later brief, instruction or answer. Use release to queue approved guidance in order. '
     + 'Use question to read an independently classified engineering request. Use decide with answers when the '
     + 'answer follows from the existing brief. Otherwise use escalate with the itemId to ask the ticket owner. '
+    + 'For a delegated approval check privateCardDelivered in status. An ID alone does not confirm card delivery. '
     + 'Protected and unclassified requests stay outside this tool. '
     + 'Model requests record a live checked preference for a later supported launch.',
     { sessionId,

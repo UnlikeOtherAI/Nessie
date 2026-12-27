@@ -1,6 +1,8 @@
 import { Prisma, type DevThreadLink, type DevTicketCoordination, type PrismaClient } from '@prisma/client'
 import { DelegationReadDenied } from './delegation/records.js'
 import type { DevT3Client } from '@nessie/mcp-manage'
+import { APPROVAL_ACTIONS } from '@nessie/schemas'
+import { updateApprovalCardsStatus } from '@nessie/team-admin'
 import {
   AT_REST_SECRET_PURPOSE, decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing, type EncryptionKeyRingInput,
 } from '@nessie/runtime'
@@ -103,6 +105,24 @@ export async function validateCoordinator(db: CoordinationDb, session: Coordinat
 
 export const childNoticePrefix = 'child-approval:'
 
+// Close the actionable card in the same transaction as its coordination item.
+// A concurrent acknowledgement wins if it has already left pending.
+export async function endChildNotices(tx: Prisma.TransactionClient, writerId: string,
+  status: 'closed' | 'stopped', keepRun?: string) {
+  const ended = await tx.devTicketCoordination.updateManyAndReturn({ where: {
+    writerId, kind: 'question', status: 'human', verdict: 'approval', key: { startsWith: childNoticePrefix },
+    ...(keepRun ? { runId: { not: keepRun } } : {}),
+  }, data: { status }, select: { id: true, approvalId: true, organizationId: true, teamId: true, projectId: true } })
+  for (const row of ended) {
+    if (!row.approvalId) continue
+    const expired = await tx.approvalRequest.updateMany({ where: {
+      id: row.approvalId, organizationId: row.organizationId, teamId: row.teamId, projectId: row.projectId,
+      action: APPROVAL_ACTIONS.ticketCodingDecision, status: 'pending', context: { path: ['itemId'], equals: row.id },
+    }, data: { status: 'expired' } })
+    if (expired.count) await updateApprovalCardsStatus(tx, { approvalId: row.approvalId, status: 'cancelled' })
+  }
+}
+
 export async function recordCoordinationObservations(tx: Prisma.TransactionClient, writer: TicketWriter,
   session: CoordinationRow, page: CoordinationPage, pending: string[],
   terminal?: string, childApproval = false) {
@@ -144,11 +164,9 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
     OR: [{ runId: { not: runId } }, { requestId: { notIn: pending } }],
   }, data: { status: 'closed', sealed: Prisma.DbNull } })
   // An empty parent queue or a failed child scan is not evidence of resolution.
-  await tx.devTicketCoordination.updateMany({ where: {
-    ...scope, kind: 'question', requestId: null, status: 'human', OR: [
-      ...(page.thread.pendingRequestCount === 0 ? [{ key: { startsWith: 'protected:' } }] : []),
-      { key: { startsWith: childNoticePrefix }, ...(terminal ? {} : { runId: { not: runId } }) },
-    ],
+  if (runId) await endChildNotices(tx, writer.id, 'closed', terminal ? undefined : runId)
+  if (page.thread.pendingRequestCount === 0) await tx.devTicketCoordination.updateMany({ where: {
+    ...scope, kind: 'question', requestId: null, status: 'human', key: { startsWith: 'protected:' },
   }, data: { status: 'closed' } })
   if (!rows.length) return classifiedKeys
   return [...classifiedKeys, ...(await tx.devTicketCoordination.createManyAndReturn({ data: rows, skipDuplicates: true,
@@ -156,6 +174,7 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
 }
 
 export async function stopCoordination(tx: Prisma.TransactionClient, writer: TicketWriter, requestKey: string) {
+  await endChildNotices(tx, writer.id, 'stopped')
   await tx.devTicketCoordination.updateMany({ where: {
     ...coordinationScope(writer), status: { in: ['open', 'classified', 'human', 'ready', 'sending'] },
   }, data: { status: 'stopped', sealed: Prisma.DbNull } })
@@ -166,6 +185,7 @@ export async function stopCoordination(tx: Prisma.TransactionClient, writer: Tic
 
 /** These rows belong to one reservation, even when the work generation is reused. */
 export async function retireCoordination(tx: Prisma.TransactionClient, writerId: string) {
+  await endChildNotices(tx, writerId, 'stopped')
   await tx.devTicketCoordination.updateMany({ where: { writerId,
     status: { in: ['open', 'classified', 'human', 'ready', 'sending', 'stopped'] },
   }, data: { status: 'stopped', sealed: Prisma.DbNull, leaseUntil: null, requestId: null } })
