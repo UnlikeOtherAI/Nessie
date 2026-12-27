@@ -140,7 +140,7 @@
       "Parašykite pranešimą, pažymėkite <strong>Reikalauja patvirtinimo</strong> ir išsiųskite."
     ],
     "items": [
-      "<strong>Privalomi administratoriaus pranešimai</strong> siunčia įspėjimą apie kiekvieną administratoriaus įrašą kiekvienam aktyviam kanalo komandos žmogui, išskyrus svečius ir autorių. Kanalo nutildymas šių pranešimų neišjungia, o kanalas turi likti viešas.",
+      "<strong>Privalomi administratoriaus pranešimai</strong> siunčia įspėjimą apie kiekvieną administratoriaus įrašą kiekvienam aktyviam kanalo komandos žmogui, išskyrus svečius ir autorių. Kanalo nutildymas šių pranešimų neišjungia, o kanalas turi likti viešas. Norėdami apsaugoti kanalą, pirmiausia išjunkite privalomus skelbimus. Kanale taip pat neturi būti skelbimų, kuriuos reikia patvirtinti.",
       "Skaitytojai paspaudžia <strong>Patvirtinti</strong>. Pranešimuose, kuriems reikia patvirtinimo, atsakymai išjungti. Jei patvirtinimo būsenos įkelti nepavyksta, bandykite dar kartą pačiame pranešime.",
       "Autorius ir kiti pranešimų administratoriai paspaudžia <strong>Peržiūrėti patvirtinimus</strong>, kad pamatytų, kas patvirtino, kas peržiūrėjo nepatvirtindamas ir kas dar nėra peržiūrėjęs.",
       "Administratorius, paskelbęs pranešimą, gali paspausti <strong>Priminti nepatvirtinusiems</strong>. Laukiančiais laikomi tik siuntimo eilėje esantys priminimai."

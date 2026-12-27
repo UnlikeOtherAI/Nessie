@@ -140,7 +140,7 @@
       "Skriv meddelelsen, sæt flueben ved <strong>Kræver bekræftelse</strong>, og send den."
     ],
     "items": [
-      "<strong>Obligatoriske admin-meddelelser</strong> sender en underretning for hvert admin-opslag til alle aktive personer i kanalens team, undtagen gæster og forfatteren. At slå lyden fra på kanalen slår dem ikke fra, og kanalen skal forblive offentlig.",
+      "<strong>Obligatoriske admin-meddelelser</strong> sender en underretning for hvert admin-opslag til alle aktive personer i kanalens team, undtagen gæster og forfatteren. At slå lyden fra på kanalen slår dem ikke fra, og kanalen skal forblive offentlig. Slå først obligatoriske meddelelser fra for at beskytte kanalen. Kanalen må ikke indeholde meddelelser, der kræver bekræftelse.",
       "Læsere trykker på <strong>Bekræft</strong>. Svar er slået fra på en meddelelse, der kræver bekræftelse. Hvis bekræftelsesstatus ikke indlæses, kan du prøve igen direkte på meddelelsen.",
       "Forfatteren og de andre admin-meddelelsesadministratorer trykker på <strong>Se bekræftelser</strong> for at se, hvem der har bekræftet, hvem der har set den uden at bekræfte, og hvem der ikke har set den.",
       "Admin, der har sendt den, kan trykke på <strong>Påmind dem, der ikke har bekræftet</strong>. Kun påmindelser i kø til afsendelse tæller som afventende."

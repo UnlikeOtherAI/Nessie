@@ -1,4 +1,4 @@
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { ChannelDecisionPolicySchema, ChannelRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect } from 'react'
@@ -53,6 +53,10 @@ const client = {
       failNextSave = false
       throw new Error('Unable to save channel. Try again.')
     }
+    const reason = body.mandatoryAnnouncements === true && stored.visibility !== 'public'
+      ? 'public_required'
+      : body.visibility === 'protected' && stored.mandatoryAnnouncements ? 'mandatory_enabled' : null
+    if (reason) throw new ApiClientError('Fixture policy conflict', 'CHANNEL_ANNOUNCEMENT_POLICY', 409, { reason })
     if (body.decisionPolicy) ChannelDecisionPolicySchema.parse(body.decisionPolicy)
     writes.push(body)
     stored = ChannelRecordSchema.parse({ ...stored, ...body })

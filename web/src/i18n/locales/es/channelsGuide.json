@@ -140,7 +140,7 @@
       "Escribe el anuncio, marca <strong>Requiere confirmación</strong> y envíalo."
     ],
     "items": [
-      "<strong>Anuncios obligatorios de administración</strong> envía una alerta por cada publicación de un administrador a cada persona activa del equipo del canal, excepto a los invitados y al autor. Silenciar el canal no desactiva estas alertas, y el canal debe seguir siendo público.",
+      "<strong>Anuncios obligatorios de administración</strong> envía una alerta por cada publicación de un administrador a cada persona activa del equipo del canal, excepto a los invitados y al autor. Silenciar el canal no desactiva estas alertas, y el canal debe seguir siendo público. Para proteger el canal, desactiva primero los anuncios obligatorios. El canal no puede contener anuncios que requieran confirmación.",
       "Los lectores pulsan <strong>Confirmar</strong>. Las respuestas están desactivadas en un anuncio que requiere confirmación. Si no se carga el estado de la confirmación, pulsa Reintentar en el anuncio.",
       "El autor y los demás administradores de anuncios pulsan <strong>Ver confirmaciones</strong> para ver quién ha confirmado, quién lo ha visto sin confirmar y quién no lo ha visto.",
       "El administrador que lo publicó puede pulsar <strong>Recordar a quienes no han confirmado</strong>. Solo cuentan como pendientes los recordatorios en la cola de envío."

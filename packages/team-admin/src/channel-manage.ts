@@ -19,9 +19,16 @@ import { ChannelDecisionPolicyError, validateChannelDecisionPolicy } from './cha
 import { captureChannelPolicyAuthorizer, resolveChannelPolicyAuthorizer } from './channel-policy-authority.js'
 import { endStandingPoliciesForChannelInTransaction } from './standing-policy-fences.js'
 
+const announcementRefusals = {
+  public_required: 'Mandatory announcements require a public channel',
+  automation_attached: 'Remove agents, triggers and workflows targeting this channel before making it read-only',
+  mandatory_enabled: 'Disable mandatory announcements before protecting this channel',
+  confirmation_required: 'A channel with announcements requiring confirmation must remain public',
+}
+
 export class ChannelAnnouncementPolicyError extends Error {
-  constructor(message: string) {
-    super(message)
+  constructor(readonly reason: keyof typeof announcementRefusals) {
+    super(announcementRefusals[reason])
     this.name = 'ChannelAnnouncementPolicyError'
   }
 }
@@ -111,7 +118,7 @@ export const updateChannel = async (
     })) return null
     if ((input.mandatoryAnnouncements ?? channel.mandatoryAnnouncements)
       && (input.visibility ?? channel.visibility) !== 'public') {
-      throw new ChannelAnnouncementPolicyError('Mandatory announcements require a public channel')
+      throw new ChannelAnnouncementPolicyError('public_required')
     }
     if (input.adminOnlyPosting === true && !channel.adminOnlyPosting) {
       const [bindings, triggers, workflows] = await Promise.all([
@@ -123,20 +130,18 @@ export const updateChannel = async (
         prisma.workflowInstallation.count({ where: { channelId: channel.id } }),
       ])
       if (bindings || triggers || workflows) {
-        throw new ChannelAnnouncementPolicyError(
-          'Remove agents, triggers and workflows targeting this channel before making it read-only',
-        )
+        throw new ChannelAnnouncementPolicyError('automation_attached')
       }
     }
   }
   if (input.visibility && input.visibility !== 'public' && channel.mandatoryAnnouncements) {
-    throw new ChannelAnnouncementPolicyError('Disable mandatory announcements before protecting this channel')
+    throw new ChannelAnnouncementPolicyError('mandatory_enabled')
   }
   if (input.visibility && input.visibility !== 'public' && await prisma.message.count({
     where: { requiresConfirmation: true, deletedAt: null,
       thread: { channelId: channel.id } },
   }) > 0) {
-    throw new ChannelAnnouncementPolicyError('Resolve confirmation-required announcements before protecting this channel')
+    throw new ChannelAnnouncementPolicyError('confirmation_required')
   }
   const authorizer = input.decisionPolicy ? captureChannelPolicyAuthorizer(input.actorContext, input) : null
   if (authorizer) await resolveChannelPolicyAuthorizer(prisma, { ...input, authorizer }, authorityDeps)

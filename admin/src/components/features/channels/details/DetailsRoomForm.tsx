@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 import { toChannelNameInput, toChannelSlug } from '@nessie/schemas'
 import { useId, useRef, useState } from 'react'
 import { useUpdateChannel } from '../../../../facades/channels/hooks'
@@ -37,6 +38,19 @@ const ANNOUNCEMENT_FIELDS = ['adminOnlyPosting', 'mandatoryAnnouncements'] as co
 // A choice goes back to what the room holds when it is refused; typed words stay to be corrected.
 const CHOICES: readonly (keyof Settings)[] = ['adminOnlyPosting', 'mandatoryAnnouncements', 'visibility']
 
+const announcementConflict = (cause: unknown) => {
+  if (!(cause instanceof ApiClientError) || cause.code !== 'CHANNEL_ANNOUNCEMENT_POLICY') return null
+  const details = cause.details
+  if (!details || typeof details !== 'object' || !('reason' in details)) return null
+  switch (details.reason) {
+    case 'public_required': return 'overhaul.announcementsNeedPublic'
+    case 'mandatory_enabled': return 'overhaul.turnOffMandatory'
+    case 'confirmation_required': return 'overhaul.confirmationsNeedPublic'
+    case 'automation_attached': return 'overhaul.removeAutomations'
+    default: return null
+  }
+}
+
 type DetailsRoomFormProps = {
   /** `viewerCanManage`: the room's name, topic, description and visibility. */
   canManage: boolean
@@ -72,8 +86,8 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
   const announcementsId = useId()
   const stored = useRef<Settings>(settingsOf(channel))
   const [draft, setDraft] = useState<Settings>(stored.current)
-  const [error, setError] = useState<{ message: string; patch: Partial<Settings> } | null>(null)
-  const nameError = error?.patch.label !== undefined ? error.message : null
+  const [error, setError] = useState<{ message: string; patch: Partial<Settings>; retryable: boolean } | null>(null)
+  const nameError = error?.retryable && error.patch.label !== undefined ? error.message : null
   const admitted: readonly (keyof Settings)[] = [
     ...(canManage ? ROOM_FIELDS : []),
     ...(canConfigureAnnouncements ? ANNOUNCEMENT_FIELDS : []),
@@ -94,7 +108,12 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
   }, (patch, cause) => {
     const back = Object.fromEntries(CHOICES.filter((key) => key in patch).map((key) => [key, stored.current[key]]))
     setDraft((current) => ({ ...current, ...back }))
-    setError({ message: formErrorMessage(cause, t('overhaul.saveChannelFailed')), patch })
+    const conflict = announcementConflict(cause)
+    setError({
+      message: conflict ? t(conflict) : formErrorMessage(cause, t('overhaul.saveChannelFailed')),
+      patch,
+      retryable: !conflict,
+    })
   })
   const { flush, save, saveAfterRest, state } = autosave
   // The displayed choices rolled back on failure. Retry the original values, not the rollback.
@@ -135,7 +154,7 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
         <div className="-mb-3 flex min-h-5 justify-end">
           <SaveStatus
             error={error?.message}
-            onRetry={error && admitted.some((key) => key in error.patch) ? retry : undefined}
+            onRetry={error?.retryable && admitted.some((key) => key in error.patch) ? retry : undefined}
             state={state === 'failed' && (!error || nameError) ? 'idle' : state}
           />
         </div>

@@ -140,7 +140,7 @@
       "Rédigez l’annonce, cochez <strong>Confirmation requise</strong> et envoyez-la."
     ],
     "items": [
-      "<strong>Annonces administratives obligatoires</strong> envoie une alerte pour chaque message d’administrateur à chaque personne active de l’équipe du canal, sauf les invités et l’auteur. Couper le son du canal ne les désactive pas, et le canal doit rester public.",
+      "<strong>Annonces administratives obligatoires</strong> envoie une alerte pour chaque message d’administrateur à chaque personne active de l’équipe du canal, sauf les invités et l’auteur. Couper le son du canal ne les désactive pas, et le canal doit rester public. Pour protéger le canal, désactivez d’abord les annonces obligatoires. Le canal ne doit contenir aucune annonce nécessitant une confirmation.",
       "Les lecteurs appuient sur <strong>Confirmer</strong>. Les réponses sont désactivées sur une annonce qui demande une confirmation. Si l’état de votre confirmation ne s’affiche pas, appuyez sur Réessayer dans l’annonce.",
       "L’auteur et les autres administrateurs des annonces appuient sur <strong>Voir les confirmations</strong> pour voir qui a confirmé, qui l’a vue sans confirmer et qui ne l’a pas vue.",
       "L’administrateur qui l’a publiée peut appuyer sur <strong>Relancer les personnes sans confirmation</strong>. Seuls les rappels en file d’envoi sont comptés comme étant en attente."

@@ -33,13 +33,25 @@ internal fun ConversationInfo(
     var leave by remember(route) { mutableStateOf(false) }
     val patch = { field: String, value: Any ->
         actions.submitRecovering(field, { failure ->
-            val announcementPolicy = (failure as? PageFailure)?.detail?.text("code") == "CHANNEL_ANNOUNCEMENT_POLICY"
-            val message = if (announcementPolicy) when (field) {
-                "adminOnlyPosting" -> "Remove agents, triggers and workflows from this channel before making it read-only."
-                "mandatoryAnnouncements" -> "Mandatory announcements require a public channel."
-                "visibility" -> "Disable mandatory announcements and resolve announcements awaiting confirmation before protecting this channel."
+            val policy = (failure as? PageFailure)?.takeIf { it.detail?.text("code") == "CHANNEL_ANNOUNCEMENT_POLICY" }
+            val message = when (policy?.details?.text("reason")) {
+                "automation_attached" ->
+                    "Remove agents, triggers and workflows from this channel before making it read-only."
+                "public_required" -> "Mandatory announcements require a public channel."
+                "mandatory_enabled" -> "Turn off mandatory announcements before making this channel protected."
+                "confirmation_required" ->
+                    "This channel must stay public while it contains announcements that require confirmation."
+                // Earlier servers returned just the policy code. Preserve the field-specific guidance there.
+                null, "" -> when (field.takeIf { policy != null }) {
+                    "adminOnlyPosting" ->
+                        "Remove agents, triggers and workflows from this channel before making it read-only."
+                    "mandatoryAnnouncements" -> "Mandatory announcements require a public channel."
+                    "visibility" ->
+                        "Disable mandatory announcements and resolve announcements awaiting confirmation before protecting this channel."
+                    else -> null
+                }
                 else -> null
-            } else null
+            }
             message?.let { copy(it) } ?: copy.formRefusal(failure, "details.saveFailed")
         }) {
             session.exchange(route.channelApi, "PATCH", JSONObject().put(field, value))

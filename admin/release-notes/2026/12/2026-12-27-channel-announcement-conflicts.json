@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See why a channel setting could not be saved",
+  "changes": [
+    "Channel details explain when mandatory announcements need a public channel and what prevents switching to protected or read-only."
+  ]
+}

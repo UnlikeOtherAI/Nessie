@@ -140,7 +140,7 @@
       "Skrifaðu tilkynninguna, hakaðu í <strong>Krefst staðfestingar</strong> og sendu hana."
     ],
     "items": [
-      "<strong>Skyldubundnar tilkynningar stjórnenda</strong> sendir viðvörun við hverja færslu stjórnanda til allra virkra notenda í liðinu sem eru í rásinni, nema gesta og höfundarins. Að þagga rásina slekkur ekki á þeim, og rásin verður að vera opin.",
+      "<strong>Skyldubundnar tilkynningar stjórnenda</strong> sendir viðvörun við hverja færslu stjórnanda til allra virkra notenda í liðinu sem eru í rásinni, nema gesta og höfundarins. Að þagga rásina slekkur ekki á þeim, og rásin verður að vera opin. Til að vernda rásina skaltu fyrst slökkva á skyldutilkynningum. Engar tilkynningar sem krefjast staðfestingar mega vera á rásinni.",
       "Lesendur ýta á <strong>Staðfesta</strong>. Svör eru óvirk við tilkynningu sem krefst staðfestingar. Ef staða staðfestingar hleðst ekki skaltu reyna aftur í tilkynningunni sjálfri.",
       "Höfundur og aðrir stjórnendur tilkynninga ýta á <strong>Skoða staðfestingar</strong> til að sjá hverjir hafa staðfest, hverjir hafa séð hana án þess að staðfesta og hverjir hafa ekki séð hana.",
       "Stjórnandinn sem birti hana getur ýtt á <strong>Minna á þá sem hafa ekki staðfest</strong>. Aðeins áminningar í sendingarbiðröð teljast í bið."

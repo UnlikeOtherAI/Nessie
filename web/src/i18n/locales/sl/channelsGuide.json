@@ -140,7 +140,7 @@
       "Napišite obvestilo, obkljukajte <strong>Zahteva potrditev</strong> in ga pošljite."
     ],
     "items": [
-      "<strong>Obvezna obvestila skrbnika</strong> pošlje opozorilo za vsako objavo skrbnika vsaki aktivni osebi v ekipi kanala, razen gostom in avtorju. Izklop zvoka kanala tega ne ustavi, kanal pa mora ostati javen.",
+      "<strong>Obvezna obvestila skrbnika</strong> pošlje opozorilo za vsako objavo skrbnika vsaki aktivni osebi v ekipi kanala, razen gostom in avtorju. Izklop zvoka kanala tega ne ustavi, kanal pa mora ostati javen. Če želite zaščititi kanal, najprej izklopite obvezna obvestila. Kanal ne sme vsebovati obvestil, ki zahtevajo potrditev.",
       "Bralci pritisnejo <strong>Potrdi prejem</strong>. Odgovori so izklopljeni pri obvestilu, ki zahteva potrditev. Če se stanje potrditve ne naloži, poskusite znova v samem obvestilu.",
       "Avtor in drugi skrbniki objav pritisnejo <strong>Poglej potrditve</strong>, da vidijo, kdo je potrdil, kdo je obvestilo videl, a ga ni potrdil, in kdo ga še ni videl.",
       "Skrbnik, ki je objavo objavil, lahko pritisne <strong>Opomni nepotrjene</strong>. Kot čakajoči se štejejo le opomniki v čakalni vrsti za pošiljanje."

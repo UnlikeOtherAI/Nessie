@@ -140,7 +140,7 @@
       "Napíšte oznámenie, zaškrtnite <strong>Vyžaduje potvrdenie</strong> a odošlite ho."
     ],
     "items": [
-      "<strong>Povinné oznámenia správcov</strong> posiela upozornenie pri každom príspevku správcu každej aktívnej osobe v tíme kanála, okrem hostí a autora. Stlmenie kanála ich nevypne a kanál musí zostať verejný.",
+      "<strong>Povinné oznámenia správcov</strong> posiela upozornenie pri každom príspevku správcu každej aktívnej osobe v tíme kanála, okrem hostí a autora. Stlmenie kanála ich nevypne a kanál musí zostať verejný. Ak chcete kanál nastaviť ako chránený, najprv vypnite povinné oznámenia. Kanál nesmie obsahovať oznámenia, ktoré vyžadujú potvrdenie.",
       "Čitatelia stlačia <strong>Potvrdiť</strong>. Odpovede sú vypnuté pri oznámení, ktoré vyžaduje potvrdenie. Ak sa stav potvrdenia nenačíta, skúste to znova priamo v oznámení.",
       "Autor a ďalší správcovia oznámení stlačia <strong>Zobraziť potvrdenia</strong>, aby videli, kto oznámenie potvrdil, kto ho videl bez potvrdenia a kto ho ešte nevidel.",
       "Správca, ktorý oznámenie zverejnil, môže stlačiť <strong>Pripomenúť nepotvrdeným</strong>. Medzi čakajúce sa počítajú len pripomienky v rade na odoslanie."

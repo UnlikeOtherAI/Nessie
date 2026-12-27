@@ -245,7 +245,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       })
     } catch (error) {
       if (error instanceof ChannelAnnouncementPolicyError) {
-        sendApiError(reply, 409, 'CHANNEL_ANNOUNCEMENT_POLICY', error.message)
+        sendApiError(reply, 409, 'CHANNEL_ANNOUNCEMENT_POLICY', error.message, undefined, { reason: error.reason })
         return reply
       }
       if (error instanceof ChannelDecisionPolicyError) {

@@ -140,7 +140,7 @@
       "Kirjuta teade, märgi <strong>Nõuab kinnitust</strong> ja saada."
     ],
     "items": [
-      "<strong>Kohustuslikud administraatori teadaanded</strong> saadavad igast administraatori postitusest teavituse igale aktiivsele inimesele kanali meeskonnas, välja arvatud külalised ja autor. Kanali vaigistamine neid ei lülita välja ning kanal peab jääma avalikuks.",
+      "<strong>Kohustuslikud administraatori teadaanded</strong> saadavad igast administraatori postitusest teavituse igale aktiivsele inimesele kanali meeskonnas, välja arvatud külalised ja autor. Kanali vaigistamine neid ei lülita välja ning kanal peab jääma avalikuks. Kanali kaitsmiseks lülita esmalt kohustuslikud teadaanded välja. Kanalis ei tohi olla kinnitust nõudvaid teadaandeid.",
       "Lugejad vajutavad <strong>Kinnita lugemine</strong>. Kinnitust nõudvale teadaandele vastamine on välja lülitatud. Kui kinnituse olekut ei õnnestu laadida, proovi uuesti teate juures.",
       "Teate autor ja teised teadaannete administraatorid vajutavad <strong>Vaata kinnitusi</strong>, et näha, kes on kinnitanud, kes on seda näinud ilma kinnitamata ja kes ei ole seda näinud.",
       "Administraator, kes selle postitas, saab vajutada <strong>Tuleta kinnitamata inimestele meelde</strong>. Ootel on ainult saatmisjärjekorras olevad meeldetuletused."

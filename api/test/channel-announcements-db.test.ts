@@ -6,6 +6,7 @@ import { parseOrganizationId, parseProjectId, parseTeamId,
   PERSON_MESSAGE_AUTHORSHIP, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { createThreadMessage } from '../src/services/message-create.js'
+import { ChannelAnnouncementPolicyError, updateChannel } from '../src/services/channels.js'
 import { ChannelPostForbiddenError } from '../src/services/channel-posting-policy.js'
 import { softDeleteMessage } from '../src/services/message-edit.js'
 import {
@@ -64,6 +65,11 @@ dbTest('read-only authority, frozen audience, confirmation and one reminder DM',
     } })
     await prisma.thread.create({ data: { id: privateThreadId,
       channelId: privateChannelId, title: 'General' } })
+    const manager = { userId: adminId, organizationId, teamId, isOrganizationAdmin: true }
+    await assert.rejects(updateChannel(prisma, { ...manager, channelId, visibility: 'protected' }),
+      (error) => error instanceof ChannelAnnouncementPolicyError && error.reason === 'mandatory_enabled')
+    await assert.rejects(updateChannel(prisma, { ...manager, channelId: privateChannelId, mandatoryAnnouncements: true }),
+      (error) => error instanceof ChannelAnnouncementPolicyError && error.reason === 'public_required')
     await assert.rejects(createThreadMessage(prisma, {
       authorship: PERSON_MESSAGE_AUTHORSHIP,
       actorContext: actor(adminId, 'admin'),

@@ -140,7 +140,7 @@
       "Duyuruyu yazın, <strong>Onay gerektirir</strong>’i işaretleyin ve gönderin."
     ],
     "items": [
-      "<strong>Zorunlu yönetici duyuruları</strong>, kanalın ekibindeki her aktif kişiye, misafirler ve yazar hariç, her yönetici gönderisi için bildirim gönderir. Kanalı sessize almak bunları kapatmaz ve kanal herkese açık kalmalıdır.",
+      "<strong>Zorunlu yönetici duyuruları</strong>, kanalın ekibindeki her aktif kişiye, misafirler ve yazar hariç, her yönetici gönderisi için bildirim gönderir. Kanalı sessize almak bunları kapatmaz ve kanal herkese açık kalmalıdır. Kanalı korumalı hâle getirmek için önce zorunlu duyuruları kapatın. Kanalda onay gerektiren duyurular da bulunmamalıdır.",
       "Okuyucular <strong>Okudum</strong>’a basar. Onay gerektiren bir duyuruda yanıtlar kapalıdır. Onay durumu yüklenmezse duyuru üzerinden tekrar deneyin.",
       "Duyuruyu yazan kişi ve diğer duyuru yöneticileri, kimin onayladığını, kimin onaylamadan gördüğünü ve kimin görmediğini görmek için <strong>Onayları görüntüle</strong> düğmesine basar.",
       "Duyuruyu paylaşan yönetici <strong>Onaylamayanları hatırlat</strong> düğmesine basabilir. Yalnızca gönderim sırasına alınan hatırlatmalar beklemede sayılır."

@@ -140,7 +140,7 @@
       "Írja meg a közleményt, jelölje be a <strong>Megerősítés szükséges</strong> jelölőnégyzetet, és küldje el."
     ],
     "items": [
-      "A <strong>Kötelező adminisztrátori közlemények</strong> minden adminisztrátori bejegyzésről értesítést küld a csatorna csapatának minden aktív tagjának, a vendégek és a szerző kivételével. A csatorna némítása nem kapcsolja ki ezeket, és a csatornának nyilvánosnak kell maradnia.",
+      "A <strong>Kötelező adminisztrátori közlemények</strong> minden adminisztrátori bejegyzésről értesítést küld a csatorna csapatának minden aktív tagjának, a vendégek és a szerző kivételével. A csatorna némítása nem kapcsolja ki ezeket, és a csatornának nyilvánosnak kell maradnia. A csatorna védetté tételéhez előbb kapcsold ki a kötelező közleményeket. A csatornán nem lehetnek megerősítést igénylő közlemények.",
       "Az olvasók megnyomják a <strong>Nyugtázás</strong> gombot. Megerősítést kérő közleményen a válaszadás ki van kapcsolva. Ha a megerősítés állapota nem töltődik be, próbáld újra a közleménynél.",
       "A közlemény szerzője és a többi közleményadminisztrátor a <strong>Megerősítések megtekintése</strong> gombbal láthatja, ki nyugtázta, ki látta, de nem erősítette meg, és ki nem látta.",
       "A közzétevő adminisztrátor megnyomhatja a <strong>Emlékeztetés a meg nem erősítőknek</strong> gombot. Csak a küldési sorban lévő emlékeztetők számítanak függőben lévőnek."
