@@ -10,6 +10,11 @@ cover native structures, relationships, typed fields and recoverable setup.
 
 ## Repeatable verification
 
+`test:e2e:crm-pagination` opens a filtered record directory at 1280 and 390 pixels.
+It refuses the team CRM, catalogue and directory reads in turn. Each Retry
+must preserve the team, record type and search, then show the matching row.
+A missing record type must never produce an unscoped read or an empty results message.
+
 The admin `test:crm-recovery` Turbo gate checks active/deleted cache separation,
 record-prefix and CRM-root invalidation of both views, and revision-only
 placeholder reuse within the same authority/team/object/record bindings.
