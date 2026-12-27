@@ -194,7 +194,7 @@ runDatabaseTest('on-demand inspection describes Computers access without exposin
   assert.match(ownerView, /ticket work: uses existing agent access in Computers; computer is online/)
   await assert.rejects(runExecutorInspectTool(await contextFor(prisma, s, designerIn(s, 'colleague')), {
     executorId: s.executorId,
-  }), { message: 'Executor not found.' })
+  }), { message: 'Computer not found.' })
   const revision = await prisma.executorCapabilityRevision.findFirstOrThrow({ where: { executorId: s.executorId } })
   const descriptor = ExecutorCapabilityDescriptorSchema.parse(revision.descriptor)
   assert.ok(descriptor.codingSessions)
@@ -209,5 +209,5 @@ runDatabaseTest('on-demand inspection describes Computers access without exposin
     where: { executorId_userId: { executorId: s.executorId, userId: s.authorId } },
     data: { invalidatedAt: new Date() },
   })
-  await assert.rejects(inspect, { message: 'Executor not found.' }, 'the agent grant cannot replace the reader’s revoked grant')
+  await assert.rejects(inspect, { message: 'Computer not found.' }, 'the agent grant cannot replace the reader’s revoked grant')
 })
