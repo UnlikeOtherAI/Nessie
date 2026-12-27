@@ -91,7 +91,7 @@
     "steps": [
       "Apăsați <strong>Răspundeți în fir</strong> la un mesaj. Se deschide panoul <strong>Fir</strong>.",
       "Scrieți răspunsul. Ca să apară și în canal, bifați <strong>Trimite și către</strong>, urmat de numele canalului. Opțiunea se salvează împreună cu schița și se debifează după trimiterea răspunsului.",
-      "Trimiteți răspunsul. O bară sub primul mesaj arată câte răspunsuri sunt și când a sosit ultimul. Dacă livrarea nu este confirmată, încercați din nou să trimiteți răspunsul acelorași persoane."
+      "Trimiteți răspunsul. O bară sub primul mesaj arată câte răspunsuri sunt și când a sosit ultimul. Dacă livrarea nu este confirmată, încercați din nou să trimiteți răspunsul acelorași persoane. În versiunea web, o confirmare de livrare întârziată nu va șterge următoarea schiță și nu va redeschide o conversație pe care ați închis-o."
     ],
     "items": [
       "Urmăriți un fir de îndată ce ați scris primul mesaj în el, ați răspuns sau ați fost menționat.",

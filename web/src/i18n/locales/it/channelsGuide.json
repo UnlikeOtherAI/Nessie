@@ -91,7 +91,7 @@
     "steps": [
       "Premi <strong>Rispondi nel thread</strong> su un messaggio. Si apre il pannello <strong>Thread</strong>.",
       "Scrivi la tua risposta. Per mostrarla anche nel canale, spunta <strong>Invia anche a</strong> seguito dal nome del canale. La scelta viene salvata con la bozza e la casella si deseleziona dopo l’invio della risposta.",
-      "Invia la risposta. Una barra sotto il primo messaggio mostra quante risposte ci sono e quando è arrivata l’ultima. Se la consegna non è confermata, riprova a inviare la risposta alle stesse persone."
+      "Invia la risposta. Una barra sotto il primo messaggio mostra quante risposte ci sono e quando è arrivata l’ultima. Se la consegna non è confermata, riprova a inviare la risposta alle stesse persone. Sul web, una conferma di consegna in ritardo non cancella la bozza successiva e non riapre una chat che hai chiuso."
     ],
     "items": [
       "Segui un thread appena scrivi il primo messaggio, rispondi o vieni menzionato.",

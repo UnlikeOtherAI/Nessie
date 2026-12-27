@@ -8,9 +8,11 @@ import { ThreadInboxCard } from '../../src/pages/channels/ThreadInboxCard'
 import { ThreadReplyPanel } from '../../src/components/features/channels/thread-panel/ThreadReplyPanel'
 import { useReplyThread } from '../../src/components/features/channels/useReplyThread'
 import type { ThreadActivity } from '../../src/facades/threads/activity-hooks'
+import { threadKeys } from '../../src/facades/threads/keys'
 import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { useOpenRoute } from '../../src/navigation/useOpenRoute'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { activateTeamContent } from '../../src/lib/team-content-context'
@@ -68,11 +70,15 @@ let release: (() => void) | undefined
 let reject: (() => void) | undefined
 let updateRoom: ((room: typeof channel) => void) | undefined
 let releaseAudience: (() => void) | undefined
+let changeSurface: (() => void) | undefined
 Object.assign(window, { __replyBroadcast: {
   requests, reactionRequests, reads, ticketReads, deletions, release: () => release?.(), fail: () => reject?.(),
   setCanPost: (viewerCanPost: boolean) => updateRoom?.({ ...channel, viewerCanPost, adminOnlyPosting: !viewerCanPost }),
   get checkingAudience() { return Boolean(releaseAudience) },
   releaseAudience: () => releaseAudience?.(),
+  switchSurface: () => changeSurface?.(),
+  refreshHistory: () => queries.invalidateQueries({ queryKey: threadKeys.repliesOf(threadId, root.id) }),
+  get posting() { return queries.isMutating() > 0 },
 } })
 const client = {
   get: async (path: string) => {
@@ -133,13 +139,14 @@ const client = {
     if (!path.endsWith('/messages')) return {}
     requests.push(body)
     if (delivery === 'retry' && requests.length === 1) throw new TypeError('Synthetic response lost')
-    if (delivery !== 'retry') await new Promise<void>((resolve, refuse) => {
+    if (delivery !== 'retry' && delivery !== 'handoff') await new Promise<void>((resolve, refuse) => {
       release = resolve
       reject = () => refuse(new TypeError('Synthetic response lost'))
     })
     const message = { ...reply, id: id(9 + requests.length), content: String(body.content),
-      createdAt: new Date().toISOString(), metadata: { clientMessageId: body.clientMessageId } }
+      createdAt: new Date().toISOString(), clientMessageId: String(body.clientMessageId) }
     delivered.push(message)
+    if (delivery === 'handoff') await new Promise<void>(resolve => { release = resolve })
     return { message, pendingAgentInvites: [] }
   },
   patch: async (path: string, body: { content: string }) => {
@@ -177,11 +184,16 @@ const ReplyPanel = ({ room }: { room: typeof channel }) => {
 const surface = new URLSearchParams(location.search).get('surface') ?? 'inbox'
 const listViewport = createRef<HTMLDivElement>()
 const Frame = ({ inbox }: { inbox: boolean }) => {
+  const navigate = useOpenRoute()
   const [room, setRoom] = useState(channel)
   useEffect(() => {
     updateRoom = setRoom
     return () => { updateRoom = undefined }
   }, [])
+  useEffect(() => {
+    changeSurface = () => void navigate(inbox ? `${conversationPath}/replies/${root.id}` : '/channels/inbox/threads')
+    return () => { changeSurface = undefined }
+  }, [inbox, navigate])
   return <ReplySurface inbox={inbox} room={room} />
 }
 const ReplySurface = ({ inbox, room }: { inbox: boolean; room: typeof channel }) => <LocalBackProvider><PhoneNavigationProvider><ToastProvider>

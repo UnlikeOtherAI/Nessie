@@ -37,6 +37,7 @@ import { useComposerOptimisticMessages } from './useComposerOptimisticMessages'
 import { useComposerOversizeSend } from './useComposerOversizeSend'
 import { useComposerSendReconciliation } from './useComposerSendReconciliation'
 import { useComposerTextLimit } from './useComposerTextLimit'
+import { afterComposerSend, useComposerVisit } from './useComposerVisit'
 
 interface UseChannelComposerParams {
   addressedAgent?: { id: AgentMention['agentId']; name: string }
@@ -100,19 +101,12 @@ export const useChannelComposer = ({
   const sendAttemptLockedRef = useRef(Boolean(draft.draft.sendAttempt) || sendMessage.isPending)
   sendAttemptLockedRef.current = Boolean(draft.draft.sendAttempt) || sendMessage.isPending
   const sendInFlightRef = useRef(false)
-  const activeDraftContextRef = useRef({ draftKey, generation: 0 })
+  const visit = useComposerVisit(draftKey)
   const [deliveringAttempt, setDeliveringAttempt] = useState<{
-    context: typeof activeDraftContextRef.current
+    context: symbol
     clientMessageId: string
   } | null>(null)
   const activeAttemptIdRef = useRef(draft.draft.sendAttempt?.clientMessageId ?? null)
-  if (activeDraftContextRef.current.draftKey !== draftKey) {
-    activeDraftContextRef.current = {
-      draftKey,
-      generation: activeDraftContextRef.current.generation + 1,
-    }
-    activeAttemptIdRef.current = null
-  }
 
   const setMessage = useCallback<React.Dispatch<React.SetStateAction<string>>>(value => {
     if (sendAttemptLockedRef.current) {
@@ -147,8 +141,9 @@ export const useChannelComposer = ({
     const current = readDraft()
     if (current.sendAttempt?.clientMessageId !== clientMessageId) return
     attachments.clearStaged()
-    if (current.sendAttempt.preserveDraftText && current.text.trim()) {
-      setDraft({ attachments: [], text: current.text, mentionRanges: current.mentionRanges })
+    const remaining = afterComposerSend(current)
+    if (remaining) {
+      setDraft(remaining)
       void flushDraft()
     } else clearDraft()
     activeAttemptIdRef.current = null
@@ -227,15 +222,12 @@ export const useChannelComposer = ({
           ? { requiresConfirmation: true as const } : {}),
         startedAt: new Date().toISOString(),
       }
-      const attemptDraftKey = draftKey
-      const attemptDraftContext = activeDraftContextRef.current
+      const attemptDraftContext = visit.id
       activeAttemptIdRef.current = sendAttempt.clientMessageId
       sendAttemptLockedRef.current = true
       setDeliveringAttempt({ context: attemptDraftContext, clientMessageId: sendAttempt.clientMessageId })
       const isCurrentAttempt = () =>
-        activeDraftContextRef.current === attemptDraftContext
-        && activeDraftContextRef.current.draftKey === attemptDraftKey
-        && activeAttemptIdRef.current === sendAttempt.clientMessageId
+        visit.isOpen() && activeAttemptIdRef.current === sendAttempt.clientMessageId
       let posted = false
       try {
         if (!isRetry) {
@@ -278,6 +270,7 @@ export const useChannelComposer = ({
           ...(sendAttempt.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
           ...(sendAttempt.threadId ? { threadId: sendAttempt.threadId } : {}),
           rememberThread: async (threadId) => {
+            if (!isCurrentAttempt()) throw new MessageNotSentError()
             setDraft((current) => current.sendAttempt?.clientMessageId === sendAttempt.clientMessageId
               ? { ...current, sendAttempt: { ...current.sendAttempt, threadId } } : current)
             await draft.flush()
@@ -295,7 +288,7 @@ export const useChannelComposer = ({
         })
         if (sendAttempt.directCopies?.length) {
           posted = true
-          if (!isCurrentAttempt()) return
+          if (!isCurrentAttempt()) return visit.settleClosed(sendAttempt.clientMessageId, 'sent')
           setDraft(current => current.sendAttempt?.clientMessageId === sendAttempt.clientMessageId
             ? { ...current, sendAttempt: { ...current.sendAttempt, sourcePosted: true } } : current)
           await draft.flush()
@@ -315,7 +308,7 @@ export const useChannelComposer = ({
             throw copyResult.error
           }
         }
-        if (!isCurrentAttempt()) return
+        if (!isCurrentAttempt()) return visit.settleClosed(sendAttempt.clientMessageId, 'sent')
         finishAttempt(sendAttempt.clientMessageId)
         // Surface @mentioned agents that aren't members of this channel so the
         // user can invite them; they were not dispatched.
@@ -324,8 +317,11 @@ export const useChannelComposer = ({
         }
         if (delivered) delivered()
       } catch (error) {
-        if (!isCurrentAttempt()) return
         const definitiveRefusal = !posted && isDefinitiveSendRefusal(error) && !isRetry
+        if (!isCurrentAttempt()) {
+          if (definitiveRefusal) visit.settleClosed(sendAttempt.clientMessageId, 'refused')
+          return
+        }
         if (definitiveRefusal) {
           setOptimisticMessages((current) =>
             current.filter((entry) => entry.clientId !== sendAttempt.clientMessageId),
@@ -353,7 +349,7 @@ export const useChannelComposer = ({
         if (!options.ownsSendLock) sendInFlightRef.current = false
       }
     },
-    [activeChannel, addressedAgent, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey,
+    [activeChannel, addressedAgent, attachments, clearDraft, deliver, deliverDirectCopies, draft, visit,
       interceptSecret, finishAttempt, oversize?.fromEditor, sendMessage, getSendExtras,
       subject, setDraft, requiresConfirmation,
       recordPendingInvites, setOptimisticMessages, setOversizePaste, t],
@@ -435,7 +431,7 @@ export const useChannelComposer = ({
 
   const unresolvedAttempt = draft.draft.sendAttempt
   const isDeliveringCurrentAttempt = deliveringAttempt !== null
-    && deliveringAttempt.context === activeDraftContextRef.current
+    && deliveringAttempt.context === visit.id
     && deliveringAttempt.clientMessageId === unresolvedAttempt?.clientMessageId
   const reconciledInMessages = useComposerSendReconciliation({
     activeThreadId,

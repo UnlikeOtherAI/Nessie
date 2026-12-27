@@ -194,6 +194,40 @@ test('a first message keeps its words through a failed start and a lost answer, 
       assert.equal(composer?.hasUnresolvedAttempt, false)
       assert.deepEqual(composer?.attachments.attachmentIds, [])
       assert.deepEqual(posts, [], 'nothing was posted to the thread on screen')
+
+      // Leave while opening. The delayed conversation must not take the reader back or send the draft.
+      let release!: () => void
+      let requested = 0
+      route = async (attempt) => {
+        await new Promise<void>(resolve => { release = resolve })
+        await attempt.rememberThread(THREAD)
+        requested++
+      }
+      let delayed!: Promise<void>
+      await act(async () => { delayed = composer!.sendText('Keep this for later') })
+      await settle(act)
+      await act(async () => root.render(null))
+      await act(async () => { release(); await delayed })
+      assert.equal(requested, 0)
+      assert.deepEqual(opened, [`${THREAD}:null`])
+      assert.equal(stored().text, 'Keep this for later')
+      assert.equal(stored().sendAttempt, undefined)
+
+      // Leave after the post. A confirmed answer can retire its own stored attempt, but cannot navigate.
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
+      route = async (attempt) => {
+        await attempt.rememberThread(THREAD)
+        requested++
+        await new Promise<void>(resolve => { release = resolve })
+      }
+      await act(async () => { delayed = composer!.sendText(composer!.message) })
+      await settle(act)
+      assert.equal(requested, 1)
+      await act(async () => root.render(null))
+      await act(async () => { release(); await delayed })
+      assert.deepEqual(opened, [`${THREAD}:null`])
+      assert.equal(stored(), null)
     } finally {
       await act(async () => root.unmount())
       queryClient.clear()

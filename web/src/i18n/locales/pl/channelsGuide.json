@@ -91,7 +91,7 @@
     "steps": [
       "Naciśnij przy wiadomości <strong>Odpowiedz w wątku</strong>. Otworzy się panel <strong>Wątek</strong>.",
       "Napisz odpowiedź. Aby pokazała się też w kanale, zaznacz <strong>Also send to</strong> i nazwę kanału. Wybór zostaje zapisany z wersją roboczą i znika po wysłaniu odpowiedzi.",
-      "Wyślij odpowiedź. Pasek pod pierwszą wiadomością pokazuje, ile jest odpowiedzi i kiedy przyszła ostatnia. Jeśli nie ma potwierdzenia dostarczenia, spróbuj ponownie wysłać odpowiedź do tych samych osób."
+      "Wyślij odpowiedź. Pasek pod pierwszą wiadomością pokazuje, ile jest odpowiedzi i kiedy przyszła ostatnia. Jeśli nie ma potwierdzenia dostarczenia, spróbuj ponownie wysłać odpowiedź do tych samych osób. W wersji internetowej spóźnione potwierdzenie dostarczenia nie usunie kolejnego szkicu ani nie otworzy ponownie zamkniętego czatu."
     ],
     "items": [
       "Śledzisz wątek od chwili, gdy napiszesz w nim pierwszą wiadomość, odpowiesz w nim albo zostaniesz w nim wspomniany.",

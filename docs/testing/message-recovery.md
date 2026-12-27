@@ -31,6 +31,19 @@ reply root, or on successful delivery. Text, timestamps and file counts do
 not prove delivery. The reply-broadcast fixture’s `?scenario=similar` case
 checks that an unkeyed lookalike leaves Retry and the original audience intact.
 
+For a delayed web receipt, run the reply-broadcast fixture with
+`?delivery=handoff` from both Inbox and the channel panel. Leave the first
+POST open, switch views and refresh reply history. After the matching row
+unlocks the editor, save another draft with the channel copy selected. Release
+the original response and reload. The second draft and its audience survive,
+and the fixture records only one POST. An editor that has closed can only
+settle its own stored attempt in the same team session.
+
+The agent home delivery test also leaves during the initial conversation
+lookup and after posting. The first case keeps the draft editable without
+sending. The second retires the accepted message. Neither case should
+navigate back to the conversation.
+
 ## Browser handoff gate
 
 Run `pnpm --filter @nessie/admin test:e2e:composer-send-recovery` locally and

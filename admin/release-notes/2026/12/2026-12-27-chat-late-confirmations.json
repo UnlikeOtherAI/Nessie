@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your next reply when a confirmation arrives late",
+  "changes": [
+    "On the web, you can switch between Threads and a channel while a reply is sending. A late confirmation leaves your next draft and its channel copy setting intact.",
+    "Leaving an agent chat while the first message is sending no longer takes you back when the response arrives. If the conversation was still opening, the message stays in drafts."
+  ]
+}

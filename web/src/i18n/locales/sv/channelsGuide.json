@@ -91,7 +91,7 @@
     "steps": [
       "Tryck på <strong>Svara i tråden</strong> på ett meddelande. Panelen <strong>Tråd</strong> öppnas.",
       "Skriv ditt svar. För att även visa det i kanalen, markera <strong>Skicka också till</strong> följt av kanalens namn. Ditt val sparas med utkastet och återställs när svaret har skickats.",
-      "Skicka svaret. En rad under det första meddelandet visar hur många svar det finns och när det senaste kom. Om leveransen inte har bekräftats kan du försöka skicka svaret till samma personer igen."
+      "Skicka svaret. En rad under det första meddelandet visar hur många svar det finns och när det senaste kom. Om leveransen inte har bekräftats kan du försöka skicka svaret till samma personer igen. På webben raderar en försenad leveransbekräftelse inte ditt nästa utkast och öppnar inte heller en chatt som du har stängt."
     ],
     "items": [
       "Du följer en tråd när du har skrivit dess första meddelande, svarat i den eller blivit nämnd i den.",
