@@ -83,7 +83,7 @@
       "Ein Agent, den Nessie bereitstellt, kann eigene Unteragenten mitbringen. Auf seiner Karte steht, wie viele es sind, und beim Einstellen werden alle angelegt, schon mit ihm verbunden. Sie finden sie im Reiter <strong>Unteragenten</strong> des Agenten.",
       "Ein Agent kann mit Hinweisen für den Einstieg kommen. Ist das der Fall, öffnet sich Ihre Unterhaltung mit ihm, sobald Sie ihn einstellen, und er geht die Hinweise mit Ihnen durch: was verbunden werden soll und welche Zeitpläne eingerichtet werden. Einen Zeitplan richtet er erst ein, wenn Sie zustimmen. Beide Hinweise bleiben in seinen Dokumenten als <strong>INSTALL.md</strong> und <strong>IMPORT.md</strong>.",
       "Eine Vorlage kann die integrierten Werkzeuge auf bestimmte Kategorien beschränken. Das gilt auch, wenn die Vorlage zusätzlich Werkzeuge aus Apps auflistet.",
-      "Wenn du eine Agentenvorlage bearbeitest, speichere deine Änderungen, bevor du den Tab wechselst. Nur gespeicherte Änderungen werden veröffentlicht."
+      "Wenn du eine Agentenvorlage bearbeitest, speichere deine Änderungen, bevor du den Tab wechselst. Nur gespeicherte Änderungen werden veröffentlicht. Warte mit weiteren Änderungen, bis das Speichern beider Notizen bestätigt wurde."
     ],
     "access": {
       "title": "Was ein eingestellter Agent anfragt",

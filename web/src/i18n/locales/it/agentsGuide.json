@@ -83,7 +83,7 @@
       "Un agente fornito da Nessie può avere dei sottoagenti propri. La sua scheda dice quanti sono, e assumerlo li crea tutti, già collegati a lui. Li trovi nella scheda <strong>Sottoagenti</strong> dell’agente.",
       "Un agente può arrivare con delle note per iniziare. In quel caso la tua conversazione con lui si apre appena lo assumi, e lui le esamina con te: cosa collegare e quali pianificazioni impostare. Imposta una pianificazione solo dopo il tuo consenso. Entrambe le note restano tra i suoi documenti come <strong>INSTALL.md</strong> e <strong>IMPORT.md</strong>.",
       "Un modello può limitare gli strumenti integrati per categoria. I limiti restano validi anche se il modello elenca strumenti delle app.",
-      "Quando modifichi un modello di agente, salva le modifiche prima di cambiare scheda. Vengono pubblicate solo le modifiche salvate."
+      "Quando modifichi un modello di agente, salva le modifiche prima di cambiare scheda. Vengono pubblicate solo le modifiche salvate. Prima di modificare di nuovo le note, attendi la conferma del salvataggio di entrambe."
     ],
     "access": {
       "title": "Cosa chiede un agente assunto",

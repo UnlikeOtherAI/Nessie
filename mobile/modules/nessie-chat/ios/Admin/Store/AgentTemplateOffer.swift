@@ -94,6 +94,7 @@ struct TemplateOfferForm: View {
         area("install", text: $form.install)
         area("afterImport", text: $form.afterImport)
       }
+      .disabled(busy)
     } else {
       StoreNote(adminText("agentStore.templates.listing.description." + draft["placement"].text))
       StoreBlock { listingFields }
@@ -110,7 +111,7 @@ struct TemplateOfferForm: View {
       ) {
         Task { await submit() }
       }
-      .disabled(busy)
+      .disabled(busy || (tab == "after" && unchanged()))
     }
   }
 

@@ -83,7 +83,7 @@
       "Un agent que ofereix Nessie pot venir amb subagents propis. La seva targeta diu quants en té, i en contractar-lo es creen tots, ja connectats amb ell. Els trobaràs a la pestanya <strong>Subagents</strong> de l'agent.",
       "Un agent pot venir amb notes per començar. Quan passa, la teva conversa amb ell s’obre tan bon punt el contractes, i l’agent les repassa amb tu: què connectar i quines programacions configurar. Només configura una programació quan hi estiguis d’acord. Les dues notes es conserven als seus documents com a <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>.",
       "Una plantilla pot limitar les eines integrades per categoria. Els límits també s’apliquen quan la plantilla inclou eines d’aplicacions.",
-      "Quan editis una plantilla d’agent, desa els canvis abans de canviar de pestanya. Només es publiquen els canvis desats."
+      "Quan editis una plantilla d’agent, desa els canvis abans de canviar de pestanya. Només es publiquen els canvis desats. Abans de continuar editant les dues notes, espereu la confirmació que s’han desat."
     ],
     "access": {
       "title": "Què demana un agent contractat",

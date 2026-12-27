@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See when your agent template notes are saved",
+  "changes": [
+    "The After it is added tab confirms when both notes are saved. The fields pause while the save is in progress. If it fails, your edits stay in place so you can try again."
+  ]
+}

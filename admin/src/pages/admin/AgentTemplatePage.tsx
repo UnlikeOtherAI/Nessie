@@ -234,9 +234,8 @@ export const AgentTemplatePage = () => {
         value={tab}
       />
       {tab === 'team' ? <TemplateTeamTab pkg={detail.draft} /> : null}
-      {tab === 'listing' ? <TemplateListingTab detail={detail} /> : null}
-      {/* Keyed by the revision, so a saved or uploaded working copy is what the form holds. */}
-      {tab === 'after' ? <TemplateNotesTab detail={detail} key={detail.revision} /> : null}
+      {tab === 'listing' ? <TemplateListingTab detail={detail} key={detail.key} /> : null}
+      {tab === 'after' ? <TemplateNotesTab detail={detail} key={detail.key} /> : null}
       {tab === 'check' ? (
         <TemplateCheckTab checking={check.isPending} detail={detail} onCheck={() => check.mutate(detail.revision)} />
       ) : null}

@@ -83,7 +83,7 @@
       "Agen yang disediakan Nessie bisa dilengkapi sub-agennya sendiri. Kartunya menyebut jumlahnya, dan saat agen itu dipekerjakan, semuanya dibuat dan sudah terhubung dengannya. Anda bisa menemukannya di tab <strong>Sub-agen</strong> milik agen.",
       "Agen dapat datang dengan catatan untuk memulai. Jika ada, percakapan Anda dengannya langsung terbuka begitu Anda mempekerjakannya, dan agen itu membahas catatan tersebut bersama Anda: apa yang perlu dihubungkan, dan jadwal mana yang perlu diatur. Agen hanya mengatur jadwal setelah Anda setuju. Kedua catatan tetap berada di dokumennya sebagai <strong>INSTALL.md</strong> dan <strong>IMPORT.md</strong>.",
       "Templat dapat membatasi alat bawaan berdasarkan kategori. Batasan ini tetap berlaku meskipun templat juga mencantumkan alat dari aplikasi.",
-      "Saat mengedit templat agen, simpan perubahan sebelum berpindah tab. Hanya perubahan yang sudah disimpan yang diterbitkan."
+      "Saat mengedit templat agen, simpan perubahan sebelum berpindah tab. Hanya perubahan yang sudah disimpan yang diterbitkan. Tunggu konfirmasi bahwa kedua catatan sudah disimpan sebelum mengeditnya lagi."
     ],
     "access": {
       "title": "Yang diminta agen yang dipekerjakan",
