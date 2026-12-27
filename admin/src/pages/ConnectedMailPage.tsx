@@ -68,8 +68,6 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { HelpRailLayout, useHelpRail } from '../components/shared/HelpRail'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { formErrorMessage } from '../facades/forms/form-errors'
-import { notifyMutationError } from '../providers/ToastProvider'
 import { mailFolderSearch, mailPath, type MailAddress, useConnectedMailAccounts } from '../facades/mail/hooks'
 import { useOpenMailSettings } from '../components/shared/useOpenMailSettings'
 import { useOpenPrograms } from '../components/features/paired-agents/MailAiAppsDoorway'
@@ -289,11 +287,7 @@ export const ConnectedMailPage = () => {
       filter={filter}
       hasProblem={Boolean(problem)}
       isAllInboxes={isAllInboxes}
-      onMoveSelected={!isAllInboxes ? () => {
-        state.organise.reset()
-        state.setMoveTargetIds([...state.selectedThreadIds])
-        state.setMoveDialogOpen(true)
-      } : undefined}
+      onMoveSelected={!isAllInboxes ? () => state.openMove([...state.selectedThreadIds]) : undefined}
       onOpenSettings={openMailSettings}
       onOrganiseBulk={state.runBulkOrganise}
       onPageSizeChange={setPageSize}
@@ -349,9 +343,7 @@ export const ConnectedMailPage = () => {
           onOrganise={(action) => {
             if (!state.effectiveAddress || !state.activeThreadId) return
             if (action === 'move') {
-              state.organise.reset()
-              state.setMoveTargetIds([state.activeThreadId])
-              state.setMoveDialogOpen(true)
+              state.openMove([state.activeThreadId])
               return
             }
             state.runOrganiseFor(state.effectiveAddress, [state.activeThreadId], action)
@@ -456,38 +448,12 @@ export const ConnectedMailPage = () => {
           threadId={state.activeThreadId ?? null}
         />
       ) : null}
-      {state.moveDialogOpen ? (
+      {state.moveTargetIds && state.effectiveAddress ? (
         <MoveMailToFolderDialog
-          error={state.organise.error}
-          folders={state.movableFolders}
-          isError={state.organise.isError}
-          isPending={state.organise.isPending}
-          moveFolderId={state.moveFolderId}
-          onClose={() => { state.organise.reset(); state.setMoveDialogOpen(false) }}
-          onConfirm={() => {
-            if (!state.effectiveAddress || state.moveTargetIds.length === 0 || !state.moveFolderId) return
-            state.organise.mutate(
-              {
-                address: state.effectiveAddress,
-                input: {
-                  action: 'move', folder: state.effectiveAddress.folder,
-                  targetFolder: state.moveFolderId, threadIds: state.moveTargetIds,
-                },
-              },
-              {
-                onError: (cause) => notifyMutationError(formErrorMessage(cause, t('mail.actions.organiseFailed'))),
-                onSuccess: () => {
-                  state.setMoveDialogOpen(false)
-                  state.setSelectedThreadIds(new Set())
-                  if (address && threadId && state.moveTargetIds.includes(threadId)) {
-                    navigate(`${mailPath(address)}${mailFolderSearch(address)}`)
-                  }
-                },
-              },
-            )
-          }}
-          onSelectFolder={state.setMoveFolderId}
-          open={state.moveDialogOpen}
+          address={state.effectiveAddress}
+          onClose={state.closeMove}
+          onMoved={state.finishMove}
+          threadIds={state.moveTargetIds}
         />
       ) : null}
     </HelpRailLayout>

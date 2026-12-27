@@ -42,7 +42,7 @@
       "Con dos o más buzones, <strong>Todas las bandejas</strong> junta su correo, el más reciente primero. Al abrir una conversación, el mensaje más nuevo aparece arriba.",
       "La flecha de un buzón muestra sus carpetas: <strong>Bandeja de entrada</strong>, <strong>Marcados</strong>, <strong>Borradores</strong>, <strong>Enviados</strong>, <strong>Archivo</strong>, <strong>Spam</strong>, <strong>Papelera</strong> y tus carpetas o etiquetas. Los mensajes que envías sin respuesta permanecen en Enviados hasta que alguien conteste.",
       "Muestra <strong>Todos</strong>, <strong>No leídos</strong>, <strong>Marcados</strong> o <strong>Archivos</strong>. En la búsqueda, acota con <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
-      "Selecciona varias conversaciones para marcarlas como leídas, señalarlas, archivarlas, moverlas o enviarlas a la papelera a la vez."
+      "Selecciona varias conversaciones para marcarlas como leídas, señalarlas, archivarlas, moverlas o enviarlas a la papelera a la vez. Elige una carpeta cada vez que muevas correos. Si las carpetas no se cargan, vuelve a intentarlo en la misma ventana."
     ]
   },
   "shortcuts": {

@@ -226,6 +226,7 @@
       "moreActions": "More actions",
       "move": "Move",
       "moveToFolder": "Move to folder",
+      "noDestination": "No folders are available for this move.",
       "organiseFailed": "Could not update conversations. Try again.",
       "replied": "Replied",
       "trash": "Move to Trash",

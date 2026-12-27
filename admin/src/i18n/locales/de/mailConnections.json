@@ -226,6 +226,7 @@
       "moreActions": "Weitere Aktionen",
       "move": "Verschieben",
       "moveToFolder": "In Ordner verschieben",
+      "noDestination": "Für diesen Vorgang ist kein Zielordner verfügbar.",
       "organiseFailed": "Unterhaltungen konnten nicht aktualisiert werden. Versuche es erneut.",
       "replied": "Beantwortet",
       "trash": "In den Papierkorb",

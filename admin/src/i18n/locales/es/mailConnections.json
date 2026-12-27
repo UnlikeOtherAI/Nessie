@@ -226,6 +226,7 @@
       "moreActions": "Más acciones",
       "move": "Mover",
       "moveToFolder": "Mover a carpeta",
+      "noDestination": "No hay carpetas disponibles para este traslado.",
       "organiseFailed": "No se pudieron actualizar las conversaciones. Inténtalo de nuevo.",
       "replied": "Respondido",
       "trash": "Mover a la papelera",

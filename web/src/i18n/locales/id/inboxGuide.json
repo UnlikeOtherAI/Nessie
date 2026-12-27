@@ -42,7 +42,7 @@
       "Dengan dua kotak surat atau lebih, <strong>Semua Kotak Masuk</strong> menampilkan surat bersama, terbaru di atas. Saat membuka percakapan, pesan terbaru tampil di paling atas.",
       "Panah pada kotak surat menampilkan folder: <strong>Kotak Masuk</strong>, <strong>Ditandai</strong>, <strong>Draf</strong>, <strong>Terkirim</strong>, <strong>Arsip</strong>, <strong>Spam</strong>, <strong>Sampah</strong>, serta folder atau label Anda. Pesan yang Anda kirim tanpa balasan tetap berada di Terkirim hingga ada yang membalas.",
       "Tampilkan <strong>Semua</strong>, <strong>Belum dibaca</strong>, <strong>Ditandai</strong>, atau <strong>File</strong>. Dalam pencarian, persempit dengan <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code>, atau <code>since:2026-01-31</code>.",
-      "Pilih beberapa percakapan untuk menandai dibaca, memberi bendera, mengarsipkan, memindahkan, atau membuangnya sekaligus."
+      "Pilih beberapa percakapan untuk menandai dibaca, memberi bendera, mengarsipkan, memindahkan, atau membuangnya sekaligus. Pilih folder setiap kali Anda memindahkan email. Jika folder gagal dimuat, coba lagi di jendela yang sama."
     ]
   },
   "shortcuts": {

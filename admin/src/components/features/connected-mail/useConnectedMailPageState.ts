@@ -16,7 +16,6 @@ import {
   mailReplyPath,
   type MailAddress,
   useConnectedMailConversation,
-  useConnectedMailFolders,
   useConnectedMailThreads,
   useConnectedMailUnifiedThreads,
   useOrganiseConnectedMailThreads,
@@ -174,19 +173,23 @@ export const useConnectedMailPageState = ({
   const [financeTarget, setFinanceTarget] = useState<FinanceBridgeTarget | null>(null)
   const [createTicketOpen, setCreateTicketOpen] = useState(false)
   const [shareChannelOpen, setShareChannelOpen] = useState(false)
-  const [moveDialogOpen, setMoveDialogOpen] = useState(false)
-  const [moveTargetIds, setMoveTargetIds] = useState<string[]>([])
-  const [moveFolderId, setMoveFolderId] = useState('')
-
-  const foldersQuery = useConnectedMailFolders(effectiveAddress, moveDialogOpen)
-  const movableFolders = useMemo(
-    () => (foldersQuery.data ?? []).filter((entry) => entry.selectable !== false),
-    [foldersQuery.data],
-  )
+  // Thread and folder IDs are local to the mailbox that opened the picker.
+  const moveScope = JSON.stringify([listIdentity, cursor, effectiveAddress, activeThreadId, isCompose])
+  const [move, setMove] = useState<{ scope: string; ids: string[] } | null>(null)
+  const moveTargetIds = move?.scope === moveScope && effectiveAccount?.canRead ? move.ids : null
   useEffect(() => {
-    if (!moveDialogOpen || moveFolderId || movableFolders.length === 0) return
-    setMoveFolderId(movableFolders[0]!.id)
-  }, [movableFolders, moveDialogOpen, moveFolderId])
+    if (move && !moveTargetIds) setMove(null)
+  }, [move, moveTargetIds])
+  const openMove = (ids: string[]) => {
+    if (effectiveAddress && ids.length) setMove({ scope: moveScope, ids })
+  }
+  const finishMove = () => {
+    setMove(null)
+    setSelectedThreadIds(new Set())
+    if (!activeThreadId || !moveTargetIds?.includes(activeThreadId)) return
+    if (isAllInboxes) setSelectedUnifiedThread(null)
+    else if (address) navigate(`${mailPath(address)}${mailFolderSearch(address)}`)
+  }
 
   const opened = useRef<string | null>(null)
   useEffect(() => {
@@ -375,7 +378,7 @@ export const useConnectedMailPageState = ({
   const composeAddress = newMailAddress({ accounts: accountsData ?? [], isAllInboxes, open: effectiveAddress })
 
   useMailboxKeyboardShortcuts({
-    enabled: !isLegacyMailRoute && !isCompose && !moveDialogOpen && !createTicketOpen
+    enabled: !isLegacyMailRoute && !isCompose && !moveTargetIds && !createTicketOpen
       && !shareChannelOpen && !saveToDocsTarget && !financeTarget,
     onArchive: () => {
       if (selectedThreadIds.size > 0) runBulkOrganise('archive')
@@ -424,10 +427,10 @@ export const useConnectedMailPageState = ({
     effectiveAddress,
     financeTarget,
     forward,
-    movableFolders,
-    moveDialogOpen,
-    moveFolderId,
+    closeMove: () => setMove(null),
+    finishMove,
     moveTargetIds,
+    openMove,
     openThread,
     organise,
     query,
@@ -443,9 +446,6 @@ export const useConnectedMailPageState = ({
     setCreateTicketOpen,
     setCursors,
     setFinanceTarget,
-    setMoveDialogOpen,
-    setMoveFolderId,
-    setMoveTargetIds,
     setSaveToDocsTarget,
     setSelectedThreadIds,
     setShareChannelOpen,

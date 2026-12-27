@@ -42,7 +42,7 @@
       "Két vagy több postafióknál az <strong>Összes postafiók</strong> együtt mutatja a leveleket, a legújabbal az élen. Beszélgetés megnyitásakor a legújabb üzenet jelenik meg legfelül.",
       "A postafiók nyila mutatja a mappákat: <strong>Beérkezett</strong>, <strong>Megjelölt</strong>, <strong>Piszkozatok</strong>, <strong>Elküldött</strong>, <strong>Archívum</strong>, <strong>Levélszemét</strong>, <strong>Kuka</strong>, valamint a saját mappákat vagy címkéket. A válasz nélkül elküldött üzenetek az Elküldött mappában maradnak, amíg valaki nem válaszol.",
       "Mutassa az <strong>Összes</strong>, <strong>Olvasatlan</strong>, <strong>Megjelölt</strong> vagy <strong>Fájlok</strong> nézetet. Keresésben szűkíthet így: <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> vagy <code>since:2026-01-31</code>.",
-      "Jelöljön ki több beszélgetést, hogy egyszerre jelölje olvasottnak, megjelölje, archiválja, áthelyezze vagy törölje őket."
+      "Jelöljön ki több beszélgetést, hogy egyszerre jelölje olvasottnak, megjelölje, archiválja, áthelyezze vagy törölje őket. A levelek áthelyezésekor minden alkalommal válassz mappát. Ha a mappák nem töltődnek be, próbáld újra ugyanabban az ablakban."
     ]
   },
   "shortcuts": {

@@ -226,6 +226,7 @@
       "moreActions": "Plus d’actions",
       "move": "Déplacer",
       "moveToFolder": "Déplacer vers le dossier",
+      "noDestination": "Aucun dossier n’est disponible pour ce déplacement.",
       "organiseFailed": "Impossible de mettre à jour les conversations. Réessayez.",
       "replied": "Répondu",
       "trash": "Mettre à la corbeille",

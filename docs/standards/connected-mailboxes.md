@@ -28,6 +28,8 @@
 - **Reader & Reply all:** `MailboxWorkspace`, `ColumnEdgeResizer` (`localStorage` `nessie.mail.listWidth`), `EmailMessageBody` + `EmailHtmlFrame` (borderless script-disabled iframe, inert stored CSS, `ResizeObserver`, PostCSS grammar, CSP blocks scripts/forms/loads, per-message remote images). Reply all removes sending account + case-insensitive dupes, never Bcc, never guesses malformed headers.
 - **Structural remedies:** `presentMailboxConnection` derives fixed remedy from `status`; provider error text is never stored, shown, or logged.
 
+- **Moving mail:** Choose a destination for each move within the source mailbox. Web binds the dialog to its original mailbox, folder, list and conversation. Submit only a selectable folder from a successful, settled read. Retry reads the folders again without moving anything. Cancel discards the choice. See the intercepted failure and recovery in `admin/e2e/connected-mail/move-mail.mjs`.
+
 ## Shared mailbox enrollment in Clients
 
 - **Enrollment & roles:** Org owner/admin enrolls team-owned `MailboxConnection` (member: own Clients-only) as read-only `null`-audience `CommsEndpoint`; member may share personal mailbox as `team` endpoint (all live members reply; [clients-mailbox-enrollment.md](clients-mailbox-enrollment.md)). Stores bounded `CommsConversation`, `CommsStream`, `CommsMessage`.
