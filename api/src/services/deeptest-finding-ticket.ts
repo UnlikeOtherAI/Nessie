@@ -11,12 +11,20 @@ export const findingPath = (project: { id: string; isSecurityProject: boolean },
     ? `/projects/security/${project.id}/findings/${encodeURIComponent(findingId)}`
     : `/projects/${project.id}/architecture/findings/${encodeURIComponent(findingId)}`
 
+/** Places a ticket lists. A finding about a whole workflow can quote dozens; the rest are on its page. */
+const PLACES = 10
+
 /** What somebody fixing it needs without opening the review: the problem, why it matters, what to do, where. */
 export const findingTicketText = (
   project: { id: string; isSecurityProject: boolean },
   finding: DeepTestFindingRow,
 ): { detail: string; title: string } => {
   const places = findingPlaces(finding)
+  const more = places.length - PLACES
+  const listed = [
+    ...places.slice(0, PLACES).map((place) => `- \`${place}\``),
+    ...(more > 0 ? [`- and ${more} more in the finding`] : []),
+  ]
   const section = (heading: string, text: string | null | undefined) =>
     text?.trim() ? `**${heading}**\n\n${text.trim()}` : null
   return {
@@ -25,7 +33,7 @@ export const findingTicketText = (
       finding.statement?.trim(),
       section('Why it matters', finding.impact),
       section('What to do', finding.recommendation),
-      places.length > 0 ? `**Where**\n\n${places.map((place) => `- \`${place}\``).join('\n')}` : null,
+      places.length > 0 ? `**Where**\n\n${listed.join('\n')}` : null,
       `[Open the finding](${findingPath(project, finding.id)})`,
     ].filter(Boolean).join('\n\n'),
   }

@@ -1,4 +1,4 @@
-import type { DeepTestInvestigation } from '@nessie/runtime'
+import type { DeepTestInvestigation, DeepTestReviewTrack } from '@nessie/runtime'
 
 import {
   optionalDeepTestClient,
@@ -7,6 +7,12 @@ import {
 } from './deeptest-access.js'
 
 const DEFAULT_PACK = 'software-security'
+
+/** What a review started in DeepTest looks at, by the pack it runs. */
+const PACK_TRACK: Readonly<Record<string, DeepTestReviewTrack>> = {
+  'software-architecture': 'architecture',
+  'system-architecture': 'architecture',
+}
 
 /**
  * How old a review nobody here started must be before it is taken in. Nessie writes its own
@@ -173,6 +179,7 @@ export const adoptMatchingInvestigations = async (
           organizationId: ctx.organizationId,
           investigationId: inv.id,
           packName: inv.pack?.name || DEFAULT_PACK,
+          tracks: [PACK_TRACK[inv.pack?.name ?? ''] ?? 'security'],
           branch,
           commit,
           state,

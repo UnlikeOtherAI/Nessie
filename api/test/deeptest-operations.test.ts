@@ -81,7 +81,7 @@ inWorld('a program reads a review, ignores findings and makes tickets of the res
   const after = await call('get', { projectId })
   assert.deepEqual(after.decisions, { new: 0, ticket: 3, ignored: 1 })
   assert.equal(after.path, `/projects/${projectId}/architecture`)
-  assert.equal('findings' in after || 'liveWsPath' in after, false)
+  assert.deepEqual([after.findings, after.liveWsPath], [undefined, undefined], 'an overview leaves out the list and the page’s own connection')
   await assert.rejects(call('findings_import', { projectId }, ['boards_read']), /boards_write/)
 })
 

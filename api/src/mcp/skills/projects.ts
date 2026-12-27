@@ -29,16 +29,15 @@ export const projectsSkill: SectionSkill = {
     'nessie_board_get lists a board’s columns, types and epics and no tickets: find tickets with nessie_task_search. '
     + 'Its cursor works only for this connection.',
     ...PROJECTS_SHARED_RULES,
-    'Record meaningful progress once on the ticket. A comment, checklist update or status change is enough. '
-      + 'Nessie moves the same chat card and shows 👀 during work. Leave that to Nessie. Never repeat the update '
-      + 'in a message, mention or DM. Answer direct questions and ask for decisions when needed.',
-    'nessie_task_document_link_add also needs `documents_read`. When the ticket’s project cannot read the '
-      + 'document, nothing is linked and the person makes a copy from the ticket in Nessie.',
-    'Removals use the delete runner. nessie_task_delete deletes a native ticket and its comments for good; a '
-      + 'removed file stays downloadable.',
+    'Record meaningful progress once, as a comment, checklist or status change on the ticket. '
+      + 'Nessie moves the chat card, so never repeat it in a message, mention or DM. '
+      + 'Answer direct questions and ask for decisions when needed.',
+    'nessie_task_document_link_add also needs `documents_read`. When the ticket’s project cannot read the document, '
+      + 'nothing is linked and the person copies it from the ticket. nessie_task_delete deletes a ticket '
+      + 'and its comments for good; a removed file stays downloadable.',
   ],
   elsewhere: [
-    { section: 'code-reviews', for: 'Reviewing a project’s code and importing what it finds' },
+    { section: 'code-reviews', for: 'Reviewing a project’s code' },
     { section: 'documents', for: 'Documents a ticket links to' },
     { section: 'clients-inbox', for: 'Tickets made from customer conversations (nessie_clients_conversation_tickets_list)' },
   ],

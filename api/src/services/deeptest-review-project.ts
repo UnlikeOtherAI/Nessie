@@ -16,10 +16,14 @@ const VALID_TRACKS = new Set<DeepTestReviewTrack>(['security', 'decepticon', 'ar
 export const ORDINARY_PROJECT_TRACKS: readonly DeepTestReviewTrack[] = ['architecture']
 
 export const resolveTrackForInvestigationId = (
-  reviews: Array<{ investigationId: string; trackInvestigations?: unknown }>,
+  reviews: Array<{ investigationId: string; trackInvestigations?: unknown; tracks?: string[] }>,
   investigationId: string,
 ): DeepTestReviewTrack | undefined => {
   for (const row of reviews) {
+    // A review of one kind has nothing else to be.
+    if (row.investigationId === investigationId && row.tracks?.length === 1) {
+      return VALID_TRACKS.has(row.tracks[0] as DeepTestReviewTrack) ? row.tracks[0] as DeepTestReviewTrack : undefined
+    }
     if (!row.trackInvestigations || typeof row.trackInvestigations !== 'object') continue
     for (const [track, id] of Object.entries(row.trackInvestigations as Record<string, unknown>)) {
       if (id === investigationId && VALID_TRACKS.has(track as DeepTestReviewTrack)) {

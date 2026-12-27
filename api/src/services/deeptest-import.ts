@@ -27,6 +27,9 @@ import { collectOwnedInvestigationIds } from './deeptest-review-sync.js'
 /** Tickets made per request, so that a review of hundreds of findings never outlasts one. */
 const BATCH = 40
 
+/** Findings read in full at the same time. */
+const READ_AT_ONCE = 8
+
 const boardPathOf = (projectId: string, boardId: string | null): string =>
   `/projects/${projectId}/board${boardId ? `?board=${boardId}` : ''}`
 
@@ -65,6 +68,20 @@ const findFindings = async (
     throw new DeepTestServiceError(404, 'FINDING_NOT_FOUND', 'Some of these findings are not in this project any more.')
   }
   return wanted.map((id) => found.get(id)!)
+}
+
+/** A list names findings without their evidence, and a ticket says where each problem is. */
+const readInFull = async (
+  client: DeepTestClient,
+  ctx: ResolvedDeepTestContext,
+  rows: readonly DeepTestFindingRow[],
+): Promise<DeepTestFindingRow[]> => {
+  const full: DeepTestFindingRow[] = []
+  for (let at = 0; at < rows.length; at += READ_AT_ONCE) {
+    full.push(...await Promise.all(rows.slice(at, at + READ_AT_ONCE).map(async (row) =>
+      row.evidence ? row : { ...row, ...await client.getFinding(ctx.deepTestCall, row.id) })))
+  }
+  return full
 }
 
 type ImportInput = z.infer<typeof DeepTestImportFindingsBodySchema>
@@ -217,7 +234,7 @@ export const importFindings = async (
   }
   const pending = [...problems.values()].sort((a, b) =>
     SEVERITY_ORDER[mapSeverity(a.severity)] - SEVERITY_ORDER[mapSeverity(b.severity)])
-  const batch = pending.slice(0, BATCH)
+  const batch = await readInFull(client, ctx, pending.slice(0, BATCH))
 
   const board = await resolveBoard(deps, project.id, input.boardId, batch.length > 0 && input.groupBy !== 'none')
   const run: ImportRun = { actorContext, board, ctx, deps, project }

@@ -320,10 +320,16 @@ export const findingPlaces = (finding: DeepTestFindingRow): string[] => [...new 
 
 const AREA_DEPTH = 3
 
-/** The folder it is in, three levels at most, so that a large part of the code stays one group. */
+/**
+ * The folder it is in, three levels at most, so that a large part of the code stays one group.
+ * A list of findings carries what each is about and no evidence, so that is asked first: the list, the
+ * finding's own page and an import must all put it in the same group. An architecture finding is about
+ * a workflow, which is named after the place it starts at.
+ */
 const findingArea = (finding: DeepTestFindingRow): string | null => {
-  const path = evidencePath(finding.evidence?.[0])
-    || finding.subjects?.find((subject) => subject.kind === 'file')?.key || ''
+  const subjects = finding.subjects ?? []
+  const about = subjects.find((subject) => subject.kind === 'file') ?? subjects.find((subject) => subject.key?.includes('/'))
+  const path = about?.key || evidencePath(finding.evidence?.[0])
   const folders = path.split('/').slice(0, -1)
   return folders.length > 0 ? folders.slice(0, AREA_DEPTH).join('/') : null
 }

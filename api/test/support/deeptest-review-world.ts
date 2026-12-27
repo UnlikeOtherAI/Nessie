@@ -21,6 +21,7 @@ export const finding = (id: string, over: Partial<DeepTestFindingRow> = {}): Dee
   id, investigation_id: 'inv-arch', job_id: 'job-1', track: 'architecture', title: `Problem ${id}`,
   statement: `The module does ${id}.`, impact: 'A change breaks two features.', severity: 'medium', status: 'validated',
   requirement_key: 'arch.layers', created_at: '2026-12-26T10:00:00.000Z', provenance: { lineage: `line-${id}` },
+  subjects: [{ kind: 'architecture-workflow', key: 'src/orders/api/route.ts:12' }],
   evidence: [{ locator: { path: 'src/orders/api/route.ts', start_line: 12, end_line: 20 }, verification: 'verified' }],
   ...over,
 }) as DeepTestFindingRow
@@ -47,7 +48,7 @@ const world = async (prisma: PrismaClient) => {
     access: { read: true, change: true },
     announced: [] as string[],
     findings: [
-      finding('a', { severity: 'critical', evidence: [] }),
+      finding('a', { severity: 'critical', evidence: [], subjects: [{ kind: 'architecture-workflow', key: 'startup' }] }),
       finding('b', { severity: 'high' }),
       finding('c', { severity: 'high', requirement_key: 'arch.cycles' }),
       finding('d', { severity: 'low' }),
@@ -85,8 +86,9 @@ const world = async (prisma: PrismaClient) => {
       return job(`job-${state.job}`)
     },
     getJob: async (_call: unknown, id: string) => job(id),
-    listJobFindings: async () => state.findings,
-    listFindings: async () => state.findings,
+    // As DeepTest lists them: the evidence comes only with a finding read by itself.
+    listJobFindings: async () => state.findings.map(({ evidence: _evidence, ...row }) => row),
+    listFindings: async () => state.findings.map(({ evidence: _evidence, ...row }) => row),
     getFinding: async (_call: unknown, id: string) => state.findings.find((row) => row.id === id)!,
     getCoverage: async () => null,
     listRequirements: async () => [

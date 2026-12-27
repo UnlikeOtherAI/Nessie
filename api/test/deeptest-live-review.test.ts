@@ -11,7 +11,7 @@ import { registerDeepTestWsRoute } from '../src/routes/integrations/deeptest-ws.
 import type { RouteDeps } from '../src/routes/types.js'
 import type { DeepTestServiceDeps, ResolvedDeepTestContext } from '../src/services/deeptest-access.js'
 import {
-  isStandingFinding, mapFindingDetail, mapJobToReview, mapJobTrackToPart, mapReviewState,
+  isStandingFinding, mapFindingDetail, mapFindingSummary, mapJobToReview, mapJobTrackToPart, mapReviewState,
 } from '../src/services/deeptest-mapper.js'
 import { WEBSOCKET_QUERY_TOKEN_ROUTES } from '../src/services/request-admission.js'
 import { adoptMatchingInvestigations } from '../src/services/deeptest-review-sync.js'
@@ -74,6 +74,16 @@ test('a finding says when to fix it, how sure DeepTest is and what the second re
   assert.deepEqual(lowered.secondOpinion, { state: 'lowered', from: 'high', text: 'Only staff reach it.' })
 })
 
+test('a finding is in the same folder in the list, which has no evidence, and on its own page', () => {
+  const area = (over: Partial<DeepTestFindingRow>) => mapFindingSummary(findingRow(over), UNDECIDED).area
+  const evidence = [{ locator: { path: 'worker/src/jobs/send.ts', start_line: 3 } }]
+  const workflow = [{ kind: 'architecture-workflow', key: 'api/src/routes/orders/create.ts:169' }]
+  assert.deepEqual([area({ subjects: workflow }), area({ evidence, subjects: workflow })], ['api/src/routes', 'api/src/routes'])
+  assert.equal(area({ subjects: [{ kind: 'file', key: 'src/admin.ts' }] }), 'src')
+  assert.equal(area({ evidence, subjects: [{ kind: 'architecture-workflow', key: 'startup' }] }), 'worker/src/jobs')
+  assert.equal(area({ subjects: [{ kind: 'architecture-workflow', key: 'startup' }] }), null)
+})
+
 test('a finding the second reviewer turned down is no longer one', () => {
   assert.deepEqual(['proposed', 'validated', 'rejected', 'superseded', 'withdrawn'].filter((status) => isStandingFinding({ status })),
     ['proposed', 'validated'])
@@ -96,7 +106,8 @@ test('only a settled review nobody owns is taken into a project', async () => {
         investigation('other-project', 60),
         investigation('other-project-track', 60),
         investigation('own-track', 60),
-        investigation('from-elsewhere', 60),
+        investigation('from-elsewhere', 60, { pack: { name: 'system-architecture' } }),
+        investigation('its-security', 60, { pack: { name: 'software-security-fast' } }),
       ],
     },
     prisma: {
@@ -105,8 +116,8 @@ test('only a settled review nobody owns is taken into a project', async () => {
           assert.equal(where.organizationId, ORG_ID)
           return [{ investigationId: 'other-project', trackInvestigations: { architecture: 'other-project-track' } }]
         },
-        create: async ({ data }: { data: { investigationId: string; startedAt: Date } }) => {
-          taken.push(data.investigationId)
+        create: async ({ data }: { data: { investigationId: string; startedAt: Date; tracks: string[] } }) => {
+          taken.push(`${data.investigationId}: ${data.tracks.join()}`)
           return { id: data.investigationId, ...data }
         },
       },
@@ -122,7 +133,7 @@ test('only a settled review nobody owns is taken into a project', async () => {
   }
   const context = { organizationId: ORG_ID, userId: ALICE_ID } as ResolvedDeepTestContext
   await adoptMatchingInvestigations(deps, context, [project])
-  assert.deepEqual(taken, ['from-elsewhere'])
+  assert.deepEqual(taken, ['from-elsewhere: architecture', 'its-security: security'])
 })
 
 const actorContext = {
