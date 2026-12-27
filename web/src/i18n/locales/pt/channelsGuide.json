@@ -56,7 +56,7 @@
   "write": {
     "title": "Escrever e reagir a mensagens",
     "steps": [
-      "Abra o canal e escreva na caixa de mensagens.",
+      "Abra o canal e escreva na caixa de mensagens. Se a mensagem for demasiado longa, pode manter apenas a parte que cabe no limite. Reveja a mensagem antes de a enviar.",
       "Carregue em Enter para enviar, ou carregue em <strong>Enviar mensagem</strong>. Shift e Enter juntos começam uma nova linha."
     ],
     "items": [

@@ -56,7 +56,7 @@
   "write": {
     "title": "Kirjoita viestejä ja reagoi niihin",
     "steps": [
-      "Avaa kanava ja kirjoita viestikenttään.",
+      "Avaa kanava ja kirjoita viestikenttään. Jos viesti on liian pitkä, voit säilyttää siitä vain merkkirajaan mahtuvan osan. Tarkista viesti ennen lähettämistä.",
       "Lähetä painamalla Enter tai painamalla <strong>Lähetä viesti</strong>. Shift ja Enter yhdessä aloittavat uuden rivin."
     ],
     "items": [

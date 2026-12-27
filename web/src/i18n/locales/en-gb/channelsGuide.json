@@ -56,7 +56,7 @@
   "write": {
     "title": "Write and react to messages",
     "steps": [
-      "Open the channel and type in the message box.",
+      "Open the channel and type in the message box. If the message is too long, you can keep just the part that fits. Check it before you send.",
       "Press Enter to send, or press <strong>Send message</strong>. Shift and Enter together start a new line."
     ],
     "items": [

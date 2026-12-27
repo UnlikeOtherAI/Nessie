@@ -56,7 +56,7 @@
   "write": {
     "title": "Rašykite žinutes ir reaguokite į jas",
     "steps": [
-      "Atidarykite kanalą ir rašykite žinutės lauke.",
+      "Atidarykite kanalą ir rašykite žinutės lauke. Jei žinutė per ilga, galite palikti tik tą dalį, kuri telpa. Prieš siųsdami patikrinkite žinutę.",
       "Norėdami siųsti, paspauskite Enter arba <strong>Siųsti žinutę</strong>. Shift ir Enter kartu pradeda naują eilutę."
     ],
     "items": [

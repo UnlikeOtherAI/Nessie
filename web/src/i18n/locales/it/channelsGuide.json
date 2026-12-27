@@ -56,7 +56,7 @@
   "write": {
     "title": "Scrivi e reagisci ai messaggi",
     "steps": [
-      "Apri il canale e scrivi nella casella dei messaggi.",
+      "Apri il canale e scrivi nella casella dei messaggi. Se il messaggio è troppo lungo, puoi tenere solo la parte che rientra nel limite. Rileggilo prima di inviarlo.",
       "Premi Invio per inviare, oppure premi <strong>Invia messaggio</strong>. Maiusc e Invio insieme vanno a capo."
     ],
     "items": [

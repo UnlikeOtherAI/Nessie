@@ -56,7 +56,7 @@
   "write": {
     "title": "Berichten schrijven en erop reageren",
     "steps": [
-      "Open het kanaal en typ in het berichtveld.",
+      "Open het kanaal en typ in het berichtveld. Als het bericht te lang is, kun je alleen het deel behouden dat past. Controleer het bericht voordat je het verstuurt.",
       "Druk op Enter om te versturen, of druk op <strong>Bericht versturen</strong>. Shift en Enter samen maken een nieuwe regel."
     ],
     "items": [

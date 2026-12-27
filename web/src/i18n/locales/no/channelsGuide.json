@@ -56,7 +56,7 @@
   "write": {
     "title": "Skriv og reager på meldinger",
     "steps": [
-      "Åpne kanalen og skriv i meldingsfeltet.",
+      "Åpne kanalen og skriv i meldingsfeltet. Hvis meldingen er for lang, kan du beholde bare den delen det er plass til. Se over meldingen før du sender den.",
       "Trykk på Enter for å sende, eller trykk på <strong>Send melding</strong>. Shift og Enter sammen starter en ny linje."
     ],
     "items": [

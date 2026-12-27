@@ -56,7 +56,7 @@
   "write": {
     "title": "Üzenetek írása és reagálás rájuk",
     "steps": [
-      "Nyissa meg a csatornát, és írjon az üzenetmezőbe.",
+      "Nyissa meg a csatornát, és írjon az üzenetmezőbe. Ha túl hosszú az üzenet, megtarthatja csak azt a részt, amely belefér a keretbe. Küldés előtt ellenőrizze az üzenetet.",
       "Az Enter billentyűvel küldhet, vagy nyomja meg az <strong>Üzenet küldése</strong> gombot. A Shift és az Enter együtt új sort kezd."
     ],
     "items": [

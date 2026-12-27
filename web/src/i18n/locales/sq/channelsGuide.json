@@ -56,7 +56,7 @@
   "write": {
     "title": "Shkruaj dhe reago ndaj mesazheve",
     "steps": [
-      "Hap kanalin dhe shkruaj në kutinë e mesazhit.",
+      "Hap kanalin dhe shkruaj në kutinë e mesazhit. Nëse mesazhi është shumë i gjatë, mund të mbash vetëm pjesën që hyn brenda kufirit. Kontrolloje para se ta dërgosh.",
       "Shtyp Enter për të dërguar, ose shtyp <strong>Dërgo mesazhin</strong>. Shift dhe Enter së bashku fillojnë një rresht të ri."
     ],
     "items": [

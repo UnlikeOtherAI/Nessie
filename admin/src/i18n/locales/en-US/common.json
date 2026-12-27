@@ -52,7 +52,7 @@
   },
   "oversize": {
     "title": "That's too long for chat",
-    "description": "You pasted {{pastedCount}} characters. The chat limit is {{limit}}. Long documents are hard to read inline and fill the model's context. Send it as a file or insert a shorter version.",
+    "description": "The full message would be {{messageLength}} characters long. The limit is {{limit}}.",
     "moreCharacters": "{{formattedCount}} more characters",
     "moreCharacters_one": "{{formattedCount}} more character",
     "moreCharacters_few": "{{formattedCount}} more characters",

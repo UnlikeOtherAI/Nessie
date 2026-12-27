@@ -380,13 +380,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
             externalAgentIdentity={externalAgentIdentity}
             feedItems={messageSurface.feedItems}
             feedScroll={messageSurface.feedScroll}
-            messageHistory={{
-              initialQuery: messageSurface.messagesQuery,
-              hasOlder: Boolean(messageSurface.hasOlderThreadMessages),
-              isLoadingOlder: messageSurface.isLoadingOlderThreadMessages,
-              olderLoadFailed: messageSurface.olderThreadMessagesFailed,
-              retryOlder: messageSurface.feedScroll.loadOlder,
-            }}
+            messageHistory={{ initialQuery: messageSurface.messagesQuery, ...messageSurface.history }}
             isConversationSurface={isConversationSurface}
             isExternalAgentConversation={isExternalAgentActiveChannel}
             ticketsProjectId={ticketsProjectId}
@@ -466,36 +460,26 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
           isPersonalAssistantConversation={isPersonalAssistantConversation}
           me={me}
           mentionEntities={messageSurface.mentionEntities}
-          oversizePaste={messageSurface.oversizePaste}
+          oversizeDialog={messageSurface.composer.oversizeDialog}
           pendingMessages={messageSurface.pendingMessages}
           renderContent={messageSurface.renderContent}
           replyThread={messageSurface.replyThread}
           selectedMessageAgent={selectedMessageAgent}
           selectedMessageUser={selectedMessageUser}
           threadMessages={messageSurface.threadMessages}
-          threadMessageHistory={{
-            hasOlder: Boolean(messageSurface.hasOlderThreadMessages),
-            isLoadingOlder: messageSurface.isLoadingOlderThreadMessages,
-            olderLoadFailed: messageSurface.olderThreadMessagesFailed,
-            retryOlder: messageSurface.feedScroll.loadOlder,
-          }}
+          threadMessageHistory={messageSurface.history}
           threadMessageLoader={{
-            failed: messageSurface.olderThreadMessagesFailed,
-            hasMore: Boolean(messageSurface.hasOlderThreadMessages),
-            isLoading: messageSurface.isLoadingOlderThreadMessages,
+            failed: messageSurface.history.olderLoadFailed,
+            hasMore: messageSurface.history.hasOlder,
+            isLoading: messageSurface.history.isLoadingOlder,
             itemCount: messageSurface.threadMessages.length,
             loadMore: () => messageSurface.fetchOlderThreadMessages({ cancelRefetch: false }),
             pageCount: messageSurface.threadMessagePageCount,
           }}
           threadPendingMessages={messageSurface.threadPendingMessages}
           token={token}
-          onCancelOversizePaste={() => messageSurface.setOversizePaste(null)}
           onCloseSelectedAgent={() => setSelectedMessageAgent(null)}
           onCloseSelectedUser={() => setSelectedMessageUser(null)}
-          onInsertTrimmed={(trimmed) => {
-            messageSurface.setOversizePaste(null)
-            messageSurface.composer.mentionRef.current?.insertText(trimmed)
-          }}
           onCloseCallerDialog={onCloseCallerDialog}
           onCloseStartCallFailure={onCloseStartCallFailure}
           onFinishCall={onFinishCall}

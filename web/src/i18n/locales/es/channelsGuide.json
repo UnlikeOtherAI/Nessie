@@ -56,7 +56,7 @@
   "write": {
     "title": "Escribir y reaccionar a los mensajes",
     "steps": [
-      "Abre el canal y escribe en el cuadro de mensaje.",
+      "Abre el canal y escribe en el cuadro de mensaje. Si el mensaje es demasiado largo, puedes quedarte solo con la parte que cabe. Revísalo antes de enviarlo.",
       "Pulsa Intro para enviar, o pulsa <strong>Enviar mensaje</strong>. Mayús e Intro juntos inician una línea nueva."
     ],
     "items": [

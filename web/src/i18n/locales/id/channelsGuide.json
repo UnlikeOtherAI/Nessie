@@ -56,7 +56,7 @@
   "write": {
     "title": "Menulis dan memberi reaksi pada pesan",
     "steps": [
-      "Buka kanal dan ketik di kotak pesan.",
+      "Buka kanal dan ketik di kotak pesan. Jika pesan terlalu panjang, Anda dapat menyimpan hanya bagian yang muat. Periksa pesan sebelum mengirimkannya.",
       "Tekan Enter untuk mengirim, atau tekan <strong>Kirim pesan</strong>. Shift dan Enter bersamaan memulai baris baru."
     ],
     "items": [

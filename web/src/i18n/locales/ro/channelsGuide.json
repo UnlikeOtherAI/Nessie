@@ -56,7 +56,7 @@
   "write": {
     "title": "Scrieți și reacționați la mesaje",
     "steps": [
-      "Deschideți canalul și scrieți în câmpul de mesaj.",
+      "Deschideți canalul și scrieți în câmpul de mesaj. Dacă mesajul este prea lung, puteți păstra doar partea care se încadrează în limită. Verificați mesajul înainte de a-l trimite.",
       "Apăsați Enter ca să trimiteți sau apăsați <strong>Trimite mesajul</strong>. Shift și Enter împreună încep un rând nou."
     ],
     "items": [

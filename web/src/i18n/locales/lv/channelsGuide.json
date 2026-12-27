@@ -56,7 +56,7 @@
   "write": {
     "title": "Rakstīt un reaģēt uz ziņojumiem",
     "steps": [
-      "Atveriet kanālu un rakstiet ziņojumu laukā.",
+      "Atveriet kanālu un rakstiet ziņojumu laukā. Ja ziņojums ir pārāk garš, varat paturēt tikai to daļu, kas ietilpst atļautajā garumā. Pirms nosūtīšanas pārbaudiet ziņojumu.",
       "Nospiediet Enter, lai nosūtītu, vai nospiediet <strong>Nosūtīt ziņojumu</strong>. Shift un Enter kopā sāk jaunu rindu."
     ],
     "items": [

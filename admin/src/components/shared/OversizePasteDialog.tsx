@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from './Dialog'
 
-type Props = {
+export type OversizePasteDialogProps = {
   limit: number
+  /** A paste shares the message limit with the text already in the editor. */
+  existingLength?: number
   onCancel: () => void
   onInsertTrimmed: (trimmed: string) => void
   // Upload the pasted text as a `.txt` attachment and send it with the message.
@@ -15,32 +17,38 @@ type Props = {
   pastedText: string
 }
 
-/**
- * Shown when a paste would push the composer over the chat character limit.
- * The user can cancel the paste, insert the first `limit` characters, or —
- * where `onSendAsFile` is given — send the whole paste as a `.txt` attachment.
- */
-export const OversizePasteDialog = (props: Props) =>
+// The wire limit counts UTF-16 units. Never keep just the first half of a pair.
+const prefix = (text: string, limit: number) => {
+  const last = text.charCodeAt(limit - 1)
+  return text.slice(0, last >= 0xd800 && last <= 0xdbff ? limit - 1 : limit)
+}
+
+/** Let the writer shorten a long submission or insert as much of a paste as fits. */
+export const OversizePasteDialog = (props: OversizePasteDialogProps) =>
   props.open ? <OpenOversizePasteDialog {...props} /> : null
 
 // A cancelled upload's pending/error state belongs to that dialog alone.
 const OpenOversizePasteDialog = ({
   limit,
+  existingLength = 0,
   onCancel,
   onInsertTrimmed,
   onSendAsFile,
   open,
   pastedText,
-}: Props) => {
+}: OversizePasteDialogProps) => {
   const { t, i18n } = useTranslation('common')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const formatCount = (value: number) => new Intl.NumberFormat(i18n.language).format(value)
-  const preview = pastedText.length > 2000
-    ? `${pastedText.slice(0, 2000)}\n\n…(${t('oversize.moreCharacters', {
-        count: pastedText.length - 2000,
-        formattedCount: formatCount(pastedText.length - 2000),
+  const trimmed = prefix(pastedText, Math.max(0, limit - existingLength))
+  const excerpt = prefix(pastedText, 2000)
+  const hidden = pastedText.length - excerpt.length
+  const preview = hidden > 0
+    ? `${excerpt}\n\n…(${t('oversize.moreCharacters', {
+        count: hidden,
+        formattedCount: formatCount(hidden),
       })})`
     : pastedText
 
@@ -54,8 +62,7 @@ const OpenOversizePasteDialog = ({
       <div className="grid gap-4">
         <p className="text-sm text-[color:var(--tx2)]">
           {t('oversize.description', {
-            count: pastedText.length,
-            pastedCount: formatCount(pastedText.length),
+            messageLength: formatCount(existingLength + pastedText.length),
             limit: formatCount(limit),
           })}
         </p>
@@ -79,13 +86,15 @@ const OpenOversizePasteDialog = ({
           >
             {t('cancel')}
           </button>
-          <button
-            className="admin-button admin-button-secondary"
-            onClick={() => onInsertTrimmed(pastedText.slice(0, limit))}
-            type="button"
-          >
-            {t('oversize.insertFirst', { count: limit, formattedCount: formatCount(limit) })}
-          </button>
+          {trimmed ? (
+            <button
+              className="admin-button admin-button-secondary"
+              onClick={() => onInsertTrimmed(trimmed)}
+              type="button"
+            >
+              {t('oversize.insertFirst', { count: trimmed.length, formattedCount: formatCount(trimmed.length) })}
+            </button>
+          ) : null}
           {onSendAsFile ? (
             <button
               className="admin-button admin-button-primary"

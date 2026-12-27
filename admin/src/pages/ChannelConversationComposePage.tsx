@@ -16,6 +16,7 @@ import { useOverlay } from '../components/overlays/useOverlay'
 import type { AgentMention, MentionInputHandle } from '../components/shared/MentionInput'
 import { DropZoneOverlay } from '../components/shared/DropZoneOverlay'
 import { OversizePasteDialog } from '../components/shared/OversizePasteDialog'
+import { useComposerTextLimit } from '../components/features/channels/useComposerTextLimit'
 import { RecipientBar } from '../components/shared/RecipientBar'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { ChannelComposer } from '../components/features/channels/ChannelComposer'
@@ -79,7 +80,6 @@ export const ChannelConversationComposePage = () => {
   const addFiles = attachments.addFiles
   const [attachmentsRevisionReady, setAttachmentsRevisionReady] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [oversizePaste, setOversizePaste] = useState<string | null>(null)
   const isPending = isSubmitting || startConversation.isPending || sendMessage.isPending
   const hasUnresolvedAttempt = Boolean(draft.draft.sendAttempt) && !isPending
   const activeDraftContextRef = useRef({ draftKey: composerDraftKey, generation: 0 })
@@ -103,6 +103,7 @@ export const ChannelConversationComposePage = () => {
     if (sending.current || sendAttempt) return
     setDraft((current) => ({ ...current, text: value }))
   }, [sendAttempt, setDraft])
+  const { oversizeDialog, setOversizePaste } = useComposerTextLimit(mentionRef, message, setMessage)
   const setRecipients = useCallback((value: Recipient[]) => {
     if (sending.current || sendAttempt) return
     setDraft((current) => ({ ...current, recipients: value }))
@@ -273,6 +274,10 @@ export const ChannelConversationComposePage = () => {
         setMessage('')
         return
       }
+      if (content.length > CHAT_MESSAGE_MAX_CHARS) {
+        setOversizePaste(content, true)
+        return
+      }
       const attempt = {
         agentMentions,
         attachmentIds,
@@ -288,7 +293,7 @@ export const ChannelConversationComposePage = () => {
       })
     },
     [attachments, draft.draft, interceptSecret, recipients,
-      restoreText, runAttempt, setMessage, t],
+      restoreText, runAttempt, setMessage, setOversizePaste, t],
   )
 
   // Saved to the vault: the masked text starts the conversation like any
@@ -421,16 +426,7 @@ export const ChannelConversationComposePage = () => {
               </div>
             </div>
 
-            <OversizePasteDialog
-              limit={CHAT_MESSAGE_MAX_CHARS}
-              onCancel={() => setOversizePaste(null)}
-              onInsertTrimmed={(trimmed) => {
-                setOversizePaste(null)
-                mentionRef.current?.insertText(trimmed)
-              }}
-              open={oversizePaste !== null}
-              pastedText={oversizePaste ?? ''}
-            />
+            <OversizePasteDialog {...oversizeDialog} />
             <DropZoneOverlay active={drop.isDragging} label={t('compose.dropFiles')} />
           </OverlayOwnerProvider>
         </div>

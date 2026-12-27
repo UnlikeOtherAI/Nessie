@@ -56,7 +56,7 @@
   "write": {
     "title": "Pišite in se odzivajte na sporočila",
     "steps": [
-      "Odprite kanal in pišite v polje za sporočilo.",
+      "Odprite kanal in pišite v polje za sporočilo. Če je sporočilo predolgo, lahko obdržite le del, ki se prilega omejitvi dolžine. Pred pošiljanjem sporočilo preverite.",
       "Pritisnite Enter za pošiljanje ali pritisnite <strong>Pošlji sporočilo</strong>. Shift in Enter skupaj začneta novo vrstico."
     ],
     "items": [

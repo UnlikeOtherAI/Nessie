@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
-import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { useSteerRun } from '../../../facades/runs/hooks'
 import type { ChannelRecord } from '../../../lib/api-client'
 import { draftKey } from '../../../hooks/useDraft'
@@ -93,16 +92,7 @@ export const ThoughtProcessComposer = ({
         onSubmitText={(text, agentMentions) => void composer.sendText(text, agentMentions)}
       />
       {/* Trim or cancel; sending the paste as a file is a chat message's way. */}
-      <OversizePasteDialog
-        limit={CHAT_MESSAGE_MAX_CHARS}
-        onCancel={() => composer.setOversizePaste(null)}
-        onInsertTrimmed={(trimmed) => {
-          composer.setOversizePaste(null)
-          composer.mentionRef.current?.insertText(trimmed)
-        }}
-        open={composer.oversizePaste !== null}
-        pastedText={composer.oversizePaste ?? ''}
-      />
+      <OversizePasteDialog {...composer.oversizeDialog} />
     </>
   )
 }

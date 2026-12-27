@@ -52,7 +52,7 @@
   },
   "oversize": {
     "title": "Zu lang für den Chat",
-    "description": "Du hast {{pastedCount}} Zeichen eingefügt. Das Chatlimit beträgt {{limit}}. Lange Dokumente sind im Chat schwer lesbar und füllen den Modellkontext. Sende den Text als Datei oder füge eine gekürzte Version ein.",
+    "description": "Die gesamte Nachricht wäre {{messageLength}} Zeichen lang. Erlaubt sind höchstens {{limit}} Zeichen.",
     "moreCharacters": "{{formattedCount}} weitere Zeichen",
     "moreCharacters_one": "{{formattedCount}} weiteres Zeichen",
     "moreCharacters_few": "{{formattedCount}} weitere Zeichen",

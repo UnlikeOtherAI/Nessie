@@ -5,12 +5,13 @@ import { useDiscardAttachment, useUploadAttachment } from '../../../facades/mess
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { ChannelRecord } from '../../../lib/api-client'
 import type { StagedAttachment } from './useComposerAttachments'
+import type { OversizeSource } from './useComposerTextLimit'
 
 interface UseComposerOversizeSendParams {
   activeChannel: ChannelRecord | null
   activeThreadId: string | undefined
   draftKey: string | null
-  oversize: { text: string; fromEditor: boolean } | null
+  oversize: OversizeSource | null
   deliverText: (
     rawText: string,
     agentMentions?: AgentMention[],
