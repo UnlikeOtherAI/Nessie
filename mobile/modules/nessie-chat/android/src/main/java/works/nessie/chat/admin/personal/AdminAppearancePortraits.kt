@@ -13,7 +13,16 @@ private val adminPortraitPresets = listOf(
     "little-nessies",
 )
 
-private class AdminPortraitState(val level: JSONObject, val organisation: JSONObject, val redraw: JSONObject)
+internal class AdminPortraitRedrawCounts(summary: JSONObject) {
+    val free = summary.getInt("free")
+    val billed = summary.getInt("billed")
+    val uploaded = summary.getInt("uploaded")
+    val count = free + billed
+}
+
+private class AdminPortraitState(
+    val level: JSONObject, val organisation: JSONObject, val redraw: AdminPortraitRedrawCounts?,
+)
 
 private fun adminPortraitName(session: AdminSession, preset: String): String =
     session.adminText("settings.portraits.styles.${preset}.name")
@@ -63,8 +72,9 @@ internal fun AdminAppearancePortraits(session: AdminSession, parentVersion: Int)
         session, "admin-portraits", actions.version + parentVersion,
         load = {
             val level = adminPortraitSetting(session, teamScope)
-            val organisation = if (canManage) adminPortraitSetting(session, "organization") else JSONObject()
-            val redraw = if (canManage) session.get(ADMIN_REDRAW_PATH) else JSONObject()
+            val managingTeam = canManage && teamScope == "team"
+            val organisation = if (managingTeam) adminPortraitSetting(session, "organization") else JSONObject()
+            val redraw = if (managingTeam) AdminPortraitRedrawCounts(session.get(ADMIN_REDRAW_PATH)) else null
             AdminPortraitState(level, organisation, redraw)
         },
         failure = session.adminText("settings.portraits.loadFailed"),
@@ -149,10 +159,8 @@ internal fun AdminAppearancePortraits(session: AdminSession, parentVersion: Int)
                     })
             }
         }
-        if (canManage && teamScope == "team") {
+        if (canManage && teamScope == "team" && state.redraw != null) {
             AdminOrganisationPortraits(session, state.organisation, actions.busy != null, ::write)
-        }
-        if (canManage) {
             AdminPortraitRedraw(session, state.redraw, started, actions.busy == "redraw") {
                 actions.adminSave(
                     session, "redraw", session.adminText("settings.portraits.redraw.failed"),
@@ -230,12 +238,12 @@ private fun AdminOrganisationPortraits(
 
 @Composable
 private fun AdminPortraitRedraw(
-    session: AdminSession, summary: JSONObject, started: Boolean, busy: Boolean, start: () -> Unit,
+    session: AdminSession, summary: AdminPortraitRedrawCounts, started: Boolean, busy: Boolean, start: () -> Unit,
 ) {
-    val free = summary.optJSONArray("free")?.length() ?: 0
-    val billed = summary.optJSONArray("billed")?.length() ?: 0
-    val uploaded = summary.optJSONArray("uploaded")?.length() ?: 0
-    val count = free + billed
+    val free = summary.free
+    val billed = summary.billed
+    val uploaded = summary.uploaded
+    val count = summary.count
     if (count == 0 && !started) return
 
     NessieSectionHeader(session.adminText("settings.portraits.redraw.title"))
