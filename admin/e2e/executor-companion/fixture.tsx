@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client'
 import { ExecutorDesktopCompanionPanel } from '../../src/components/features/executors/ExecutorDesktopCompanionPanel'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { ShellEnvironmentProvider } from '../../src/providers/ShellEnvironmentProvider'
+import { installCompanionSample } from './bridge'
 import '../../src/styles.css'
 
 export const EXECUTOR_FIXTURE_ID = '00000000-0000-4000-8000-000000000701'
+installCompanionSample(EXECUTOR_FIXTURE_ID)
 
 const Fixture = () => (
   <ShellEnvironmentProvider>

@@ -1,5 +1,5 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -13,9 +13,13 @@ import '../../src/styles.css'
 // Other screenshot journeys supply their own routed computer. The opt-in
 // sample answers every API request in memory, including unrecognised writes.
 const params = new URLSearchParams(window.location.search)
+const readFailure = params.get('readFailure') ?? ''
+// Keep a one-shot failure visible until the tester can press Retry. Re-entering
+// T3 after Codex still refreshes the cached result on mount.
+if (readFailure.startsWith('t3') && params.get('poll') !== 'on') focusManager.setFocused(false)
 if (params.get('sample') === '1') {
   const { createComputerAnswers } = await import('./answers.mjs')
-  const { answer } = createComputerAnswers({ readFailure: params.get('readFailure') ?? '' })
+  const { answer } = createComputerAnswers({ readFailure })
   const assets = window.fetch.bind(window)
   window.fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input, window.location.origin)

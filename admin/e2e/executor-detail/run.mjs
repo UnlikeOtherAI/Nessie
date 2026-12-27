@@ -235,7 +235,7 @@ try {
   for (const width of generalWidths) {
     for (const readFailure of ['t3', 't3-refresh']) {
       const { context, errors, page, state } = await openContext(browser, width, { readFailure })
-      await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
+      await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html?readFailure=${readFailure}`)
       await clickTab(page, SECTIONS, 'Sessions')
       const catalog = page.locator(`[data-session-catalog="${executorId}"]`)
       const empty = catalog.getByText(EMPTY_SOURCE, { exact: true })
@@ -249,6 +249,7 @@ try {
       await failed.waitFor()
       await empty.waitFor({ state: 'detached' })
       const before = state.reads.t3
+      assert.equal(before, readFailure === 't3' ? 1 : 2)
       await failed.getByRole('button', { name: 'Retry', exact: true }).click()
       await empty.waitFor()
       assert.equal(state.reads.t3, before + 1)
