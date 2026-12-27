@@ -17,6 +17,9 @@ const fileId = '80000000-0000-4000-8000-000000000002'
 const agentId = '80000000-0000-4000-8000-000000000003'
 const previewPath = `/api/v1/workflows/approvals/${id}/ticket-comment/files/${fileId}`
 const params = new URLSearchParams(location.search)
+const draft = params.get('draft')
+const draftReads: string[] = []
+const deadline = draft === 'expires' ? new Date(Date.now() + 60_000).toISOString() : '2099-10-08T14:00:00.000Z'
 let mode = params.get('mode') ?? 'pending'
 const decision = params.get('decision')
 const setup = decision === 'setup'
@@ -43,25 +46,35 @@ const client = {
     }
     if (path === `/api/v1/workflows/approvals/${id}`) return {
       id, action: 'tool.invoke', toolName: 'ticket_comment_add', agentId,
-      status: ['unknown', 'posted', 'not-copied'].includes(mode) ? 'approved' : 'pending', requiredApproverUserId: 'owner',
+      status: mode === 'rejected' ? 'rejected' : ['unknown', 'posted', 'not-copied'].includes(mode) ? 'approved' : 'pending',
+      requiredApproverUserId: 'owner',
       context: { publicationPreview: true, publicationUnconfirmed: mode === 'unknown', publicationPosted: ['posted', 'not-copied'].includes(mode),
         publicationNotCopied: mode === 'not-copied',
         headline: 'Post the login fix update', audience: 'People who can read KM-1 will see the comment and screenshot.' },
     }
     if (path === `/api/v1/workflows/approvals/${id}/ticket-comment`) {
+      draftReads.push(path)
+      if (draft === 'retry' && draftReads.length === 1) throw new ApiClientError('Try again.', 'UNAVAILABLE', 503)
+      if (mode === 'rejected') {
+        // A newer decision must hide the last successful read even before a
+        // slower GET returns its denial.
+        await afterDecision
+        throw new ApiClientError('Not found', 'NOT_FOUND', 404)
+      }
       // The reader can still inspect the frozen draft after delivery. The
       // approval's context, not this body, records whether Nessie got a copy.
-      if (params.get('draft') === 'readable' && ['unknown', 'posted', 'not-copied'].includes(mode)) return {
-        approvalId: id, body: 'The login error is fixed.', files: [], awaitsAnswer: false,
+      if (draft === 'readable' || draft === 'expires' || draft === 'retry' || draft === 'mismatch') return {
+        approvalId: draft === 'mismatch' ? agentId : id, body: 'The login error is fixed.', files: [], awaitsAnswer: false,
         destination: { ticketTitle: 'Login fails', externalKey: 'KM-1', provider: 'linear' },
-        expiresAt: '2099-10-08T14:00:00.000Z',
-        state: mode === 'unknown' ? 'unknown' : mode === 'posted' ? 'approved' : 'completed',
+        expiresAt: deadline,
+        state: mode === 'unknown' ? 'unknown' : mode === 'posted' ? 'approved' : mode === 'not-copied' ? 'completed' : 'pending',
       }
       if (['closed', 'unknown', 'posted', 'not-copied'].includes(mode)) throw new ApiClientError('Not found', 'NOT_FOUND', 404)
       return { approvalId: id, body: `The login error is fixed.\n\n![Login confirmation](${previewPath})`,
         awaitsAnswer: true, destination: { ticketTitle: 'Login fails', externalKey: 'KM-1', provider: 'linear' },
-        expiresAt: '2099-10-08T14:00:00.000Z', state: 'pending', files: [{ id: fileId,
-          filename: 'login.png', mime: 'image/png', sizeBytes: 70, previewPath, inline: true }] }
+        expiresAt: deadline, state: 'pending', files: [{ id: fileId,
+          filename: 'login.png', mime: 'image/png', sizeBytes: 70,
+          previewPath: draft === 'wrong-file' ? previewPath.replace(id, agentId) : previewPath, inline: true }] }
     }
     if (path.startsWith('/api/v1/agents')) return []
     if (path.startsWith('/api/v1/identity/users')) return []
@@ -79,16 +92,18 @@ const client = {
 
 declare global {
   interface Window {
-    __ticketPublication: { releaseRead: () => void; posts: unknown[]; setMode: (next: string) => Promise<void> }
+    __ticketPublication: {
+      releaseRead: () => void; posts: unknown[]; draftReads: string[]; setMode: (next: string) => Promise<void>
+    }
   }
 }
-window.__ticketPublication = { releaseRead, posts, setMode: async next => {
+window.__ticketPublication = { releaseRead, posts, draftReads, setMode: async next => {
   mode = next
   // The same production consumer receives the content-free committed-state notification.
   invalidateApprovalRealtime(queryClient, WsServerMessageSchema.parse({ type: 'event',
     event: 'approval.resolved', ts: new Date().toISOString(),
     data: { approvalId: id, taskId: '80000000-0000-4000-8000-000000000004', agentId,
-      outcome: 'approved', resolvedAt: new Date().toISOString() } }))
+      outcome: next === 'rejected' ? 'rejected' : 'approved', resolvedAt: new Date().toISOString() } }))
 } }
 const session = { me: { user: { id: 'owner' } } } as AuthSessionContextValue
 await initializeLocalization()

@@ -1,11 +1,12 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
 
 private val screenshotTypes = setOf("image/png", "image/jpeg", "image/webp", "image/gif")
-private val ticketStates = setOf("pending", "approved", "rejected", "unknown", "completed")
+private val ticketStates = setOf("pending", "approved", "unknown", "completed")
 private val ticketImage = Regex("""!\[([^\]]*)]\(([^)\s]*)[^)]*\)""")
 
 internal fun ticketFileMatches(approval: String, id: String, type: String, path: String): Boolean =
@@ -14,6 +15,9 @@ internal fun ticketFileMatches(approval: String, id: String, type: String, path:
 
 internal fun ticketPreviewReviewed(required: List<String>?, reviewed: Set<String>): Boolean =
     required?.all(reviewed::contains) == true
+
+internal fun ticketPreviewOpen(deadline: Long?, now: Long = System.currentTimeMillis()): Boolean =
+    deadline != null && now < deadline
 
 internal enum class TicketPublicationReceipt { Posted, NotCopied, Unknown }
 
@@ -60,19 +64,27 @@ internal fun ApprovalTicket(
     val read = readPageWithPolicy(readKey, actions.version, clearOnAccessLoss = true) {
         card.session.get("$path/ticket-comment")
     }
-    val draft = read.value?.takeIf {
+    val candidate = read.value?.takeIf {
         !read.failed && !read.loading && it.text("approvalId").equals(id, ignoreCase = true) &&
             it.obj("destination").text("provider") == "linear" && it.opt("body") is String &&
             it.text("state") in ticketStates
     }
+    val expires = candidate?.text("expiresAt")?.let(::parseTime)?.time
+    var expired by remember(readKey, expires) { mutableStateOf(!ticketPreviewOpen(expires)) }
+    LaunchedEffect(readKey, expires) {
+        if (expires != null) {
+            delay((expires - System.currentTimeMillis()).coerceAtLeast(0L))
+            expired = true
+        }
+    }
+    val draft = candidate?.takeIf { !expired && ticketPreviewOpen(expires) }
     val files = draft?.ticketScreenshots(id)
     val snapshot = draft?.toString()
     var reviewed by remember(readKey, snapshot) { mutableStateOf(emptySet<String>()) }
     var unavailable by remember(readKey, snapshot) { mutableStateOf(emptySet<String>()) }
     val ready = ticketPreviewReviewed(files?.map { it.id }, reviewed)
-    val expires = draft?.text("expiresAt")?.let(::parseTime)?.time
     fun canApprove() = ready && draft?.text("state") == "pending" &&
-        expires != null && expires > System.currentTimeMillis() && card.session.active()
+        ticketPreviewOpen(expires) && card.session.active()
     val receipt = ticketPublicationReceipt(
         context.optBoolean("publicationPosted"), context.optBoolean("publicationNotCopied"),
         context.optBoolean("publicationUnconfirmed"), draft?.text("state"),
@@ -89,8 +101,14 @@ internal fun ApprovalTicket(
     if (read.loading) {
         NessieSpinner(label = t("Loading the exact comment…"))
     } else if (draft == null || files == null) {
-        if (live) NessieErrorState(t("This draft is unavailable or its work access ended. Prepare a new draft."),
-            onRetry = actions::refresh, layout = NessieStateLayout.Inline)
+        if (live && read.failed && !read.accessLost) {
+            NessieErrorState(
+                t("Could not load this card."), onRetry = actions::refresh, layout = NessieStateLayout.Inline,
+            )
+        } else if (live) {
+            NessieErrorState(t("This draft is unavailable or its work access ended. Prepare a new draft."),
+                layout = NessieStateLayout.Inline)
+        }
     } else {
         val target = draft.obj("destination")
         val place = listOf("Linear", target.text("externalKey"), target.text("ticketTitle"))

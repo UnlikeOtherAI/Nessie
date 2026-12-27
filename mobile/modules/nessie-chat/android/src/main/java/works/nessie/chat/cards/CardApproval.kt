@@ -121,8 +121,11 @@ internal fun CardApproval(card: ConversationCard) {
                         actions.busy == null, refusals, ::decide)
                 "clients.record.apply" in requests ->
                     ApprovalRecord(card, context.obj("clientsRecord"), id, live, actions.busy == null, ::decide)
-                tool == "ticket_comment_add" && context.optBoolean("publicationPreview") ->
-                    ApprovalTicket(card, context, path, id, live, actions.busy == null, ::decide)
+                tool == "ticket_comment_add" && context.optBoolean("publicationPreview") -> {
+                    if (live || status == "approved") {
+                        ApprovalTicket(card, context, path, id, live, actions.busy == null, ::decide)
+                    }
+                }
                 tool == "clients_reply" && live ->
                     ApprovalClientReply(card, context, id, actions.busy == null, ::decide)
                 draftPath != null && live ->

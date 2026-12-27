@@ -231,7 +231,7 @@
     "title": "Odgovorite na njegova vprašanja",
     "intro": "Pred dejanjem, ki zahteva osebo, agent ustavi delo in objavi kartico v pogovoru, v katerem dela. Kartica pove, kaj želi narediti in zakaj.",
     "steps": [
-      "Preberite kartico. Kjer je na voljo, uporabite <strong>Prikaži podrobnosti</strong>, da pregledate, kaj želi agent narediti. Če želi objaviti komentar vstopnice s posnetki zaslona, pred odobritvijo preverite komentar in slike. Če se posnetek zaslona ne naloži, poskusite znova. Komentar lahko odobrite šele, ko so prikazani vsi posnetki zaslona.",
+      "Preberite kartico. Kjer je na voljo, uporabite <strong>Prikaži podrobnosti</strong>, da pregledate, kaj želi agent narediti. Če želi objaviti komentar vstopnice s posnetki zaslona, pred odobritvijo preverite komentar in slike. Če se posnetek zaslona ne naloži, poskusite znova. Komentar lahko odobrite šele, ko so prikazani vsi posnetki zaslona. Če se predogled ne naloži, poskusite znova na kartici. Če je osnutek potekel, prosite agenta za novega.",
       "Pritisnite <strong>Odobri</strong>, da dovolite nadaljevanje. Pri e-pošti je gumb <strong>Pošlji</strong>, oziroma <strong>Pošlji e-pošto</strong>, kadar jo je agent napisal s svojega naslova. Agent nadaljuje tam, kjer je ustavil. Če kartica ne potrdi objave komentarja, pred ponovnim poskusom preverite v aplikaciji Linear.",
       "Pritisnite <strong>Prekliči</strong>, da zavrnete predlagano dejanje. Če želite drugačno spremembo, jo razložite v pogovoru, da lahko agent pripravi nov predlog."
     ],

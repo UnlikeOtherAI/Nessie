@@ -231,7 +231,7 @@
     "title": "Atsakykite į tai, ko jis klausia",
     "intro": "Prieš veiksmą, kuriam reikia žmogaus, agentas sustoja ir paskelbia kortelę pokalbyje, kuriame dirba. Kortelėje parašyta, ką jis nori daryti ir kodėl.",
     "steps": [
-      "Perskaitykite kortelę. Jei siūloma, pasirinkite <strong>Rodyti išsamią informaciją</strong>, kad patikrintumėte, ką agentas nori atlikti. Jei jis prašo paskelbti bilieto komentarą su ekrano kopijomis, prieš patvirtindami patikrinkite komentarą ir vaizdus. Jei ekrano kopija neįkeliama, bandykite dar kartą. Komentarą galėsite patvirtinti tik tada, kai bus rodomos visos ekrano kopijos.",
+      "Perskaitykite kortelę. Jei siūloma, pasirinkite <strong>Rodyti išsamią informaciją</strong>, kad patikrintumėte, ką agentas nori atlikti. Jei jis prašo paskelbti bilieto komentarą su ekrano kopijomis, prieš patvirtindami patikrinkite komentarą ir vaizdus. Jei ekrano kopija neįkeliama, bandykite dar kartą. Komentarą galėsite patvirtinti tik tada, kai bus rodomos visos ekrano kopijos. Jei peržiūra neįkeliama, bandykite dar kartą kortelėje. Jei juodraščio galiojimo laikas baigėsi, paprašykite agento parengti naują.",
       "Paspauskite <strong>Patvirtinti</strong>, kad leistumėte tęsti. Laiškui mygtukas yra <strong>Siųsti</strong>, o kai agentas parašė laišką iš savo adreso, – <strong>Siųsti el. laišką</strong>. Agentas tęsia ten, kur sustojo. Jei kortelėje nepatvirtinta, kad komentaras paskelbtas, prieš bandydami dar kartą patikrinkite „Linear“.",
       "Paspauskite <strong>Atšaukti</strong>, kad atsisakytumėte siūlomo veiksmo. Jei norite kitokio pakeitimo, paaiškinkite jį pokalbyje, kad agentas galėtų paruošti naują pasiūlymą."
     ],

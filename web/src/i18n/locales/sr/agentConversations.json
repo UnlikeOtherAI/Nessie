@@ -231,7 +231,7 @@
     "title": "Odgovorite na ono što pita",
     "intro": "Pre radnje koja zahteva osobu, agent staje i objavljuje karticu u razgovoru u kome radi. Kartica kaže šta želi da uradi i zašto.",
     "steps": [
-      "Pročitajte karticu. Ako je ponuđeno, koristite <strong>Prikaži pojedinosti</strong> da biste pregledali šta agent želi učiniti. Ako traži objavu komentara na karti s fotografijama ekrana, prije odobravanja proverite komentar i slike. Ако се снимак екрана не учита, покушајте поново. Коментар можете да одобрите тек када се прикажу сви снимци екрана.",
+      "Pročitajte karticu. Ako je ponuđeno, koristite <strong>Prikaži pojedinosti</strong> da biste pregledali šta agent želi učiniti. Ako traži objavu komentara na karti s fotografijama ekrana, prije odobravanja proverite komentar i slike. Ако се снимак екрана не учита, покушајте поново. Коментар можете да одобрите тек када се прикажу сви снимци екрана. Ako se pregled ne učita, pokušajte ponovo na kartici. Ako je nacrt istekao, zatražite od agenta da pripremi novi.",
       "Pritisnite <strong>Odobri</strong> da se nastavi. Za imejl dugme je <strong>Pošalji</strong>, ili <strong>Pošalji imejl</strong> kada ga je agent napisao sa svoje adrese. Agent nastavlja tamo gde je stao. Ako kartica ne potvrđuje objavu komentara, proverite u aplikaciji Linear pre nego što pokušate ponovo.",
       "Pritisnite <strong>Otkaži</strong> da biste odbili predloženu radnju. Ako želite drugu izmjenu, objasnite je u razgovoru kako bi agent mogao pripremiti novi predlog."
     ],

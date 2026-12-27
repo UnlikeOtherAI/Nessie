@@ -85,6 +85,7 @@ Server-stamped `origin` + `by` (`taskEventAuthorship`, `TaskEventOriginSchema` i
 
 - On a Linear publication card, review the frozen comment and each copied screenshot before approval. A failed request or unreadable image keeps approval disabled. Retry reads the protected preview again without resolving the card. Web object URLs belong to that preview only and are revoked on close. iOS reloads the draft and pictures. Android retries from the attachment viewer.
 - Show the delivery result on the card whether or not the person can still read the preview. A confirmed post takes precedence over an older uncertain preview. If the local copy failed, direct the reader to Linear. Approval alone never confirms delivery.
+- The preview's `expiresAt` is the earlier of the approval and the frozen publication deadlines. Hide the comment and screenshots at that point, even if the approval still awaits a decision. Check the deadline again when Approve is pressed. Retry a transient preview read without submitting a decision. After a denial, mismatched file or expired preview, keep Approve off.
 - Single builder: `createTaskCommentWriteBackFromSource` (`board-source-writeback.ts`), shared by `api/src/services/task-comments.ts` and `ticket-comments.ts`.
 - Calls provider **before** local tx; upserts echo w/ `externalId`. New comment on `read_only`/unmirrored/unsupported stays local (`propagated: false`). Edit/delete imported: `read_only` → `SOURCE_READ_ONLY`; unsupported → `COMMENT_NOT_WRITABLE`. No file write-back in v1.
 

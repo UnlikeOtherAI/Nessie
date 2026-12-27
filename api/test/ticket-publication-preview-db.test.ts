@@ -51,6 +51,7 @@ dbTest('owner preview freezes body, destination and copied image without exposin
   assert.equal(response.statusCode, 200, response.body)
   assert.equal(response.headers['cache-control'], 'private, no-store')
   const data = response.json().data
+  assert.equal(data.expiresAt, s.approval.expiresAt.toISOString(), 'approval expires before the frozen draft')
   assert.equal(data.destination.externalKey, 'KM-1')
   assert.equal(data.awaitsAnswer, true)
   assert.equal(data.files.length, 1)
@@ -137,6 +138,11 @@ dbTest('publication expiration closes its draft and copied bytes even while appr
   t.after(s.cleanup)
   const app = s.appFor()
   t.after(() => app.close())
+  const earlier = new Date(s.approval.expiresAt.getTime() - 10_000)
+  await s.prisma.ticketCommentPublication.update({ where: { id: s.draft.publicationId }, data: { expiresAt: earlier } })
+  const preview = await app.inject({ method: 'GET', url: `/api/v1/workflows/approvals/${s.approval.id}/ticket-comment` })
+  assert.equal(preview.statusCode, 200, preview.body)
+  assert.equal(preview.json().data.expiresAt, earlier.toISOString(), 'the client sees the actual access deadline')
   await s.prisma.ticketCommentPublication.update({ where: { id: s.draft.publicationId },
     data: { expiresAt: new Date(Date.now() - 1_000) } })
   for (const suffix of ['', `/files/${s.draft.files[0]!.attachmentId}`]) {

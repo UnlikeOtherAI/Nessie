@@ -231,7 +231,7 @@
     "title": "Përgjigjuni asaj që pyet",
     "intro": "Para një veprimi që kërkon një person, agjenti ndalet dhe publikon një kartelë në bisedën ku po punon. Kartela thotë çfarë dëshiron të bëjë dhe pse.",
     "steps": [
-      "Lexoni kartën. Përdorni <strong>Shfaq detajet</strong> kur ofrohet për të parë çfarë dëshiron të bëjë agjenti. Nëse kërkon të postojë një koment bilete me pamje ekrani, kontrolloni komentin dhe imazhet para miratimit. Nëse një pamje ekrani nuk ngarkohet, provo sërish. Mund ta miratosh komentin vetëm kur të shfaqen të gjitha pamjet e ekranit.",
+      "Lexoni kartën. Përdorni <strong>Shfaq detajet</strong> kur ofrohet për të parë çfarë dëshiron të bëjë agjenti. Nëse kërkon të postojë një koment bilete me pamje ekrani, kontrolloni komentin dhe imazhet para miratimit. Nëse një pamje ekrani nuk ngarkohet, provo sërish. Mund ta miratosh komentin vetëm kur të shfaqen të gjitha pamjet e ekranit. Nëse pamja paraprake nuk ngarkohet, provoni përsëri nga karta. Nëse drafti ka skaduar, kërkojini agjentit një të ri.",
       "Shtypni <strong>Miro</strong> për ta lënë të vazhdojë. Për një email, butoni është <strong>Dërgo</strong>, ose <strong>Dërgo email</strong> kur agjenti e ka shkruar nga adresa e vet. Agjenti vazhdon aty ku u ndal. Nëse karta nuk e konfirmon publikimin e komentit, kontrolloni në Linear para se të provoni përsëri.",
       "Shtypni <strong>Anulo</strong> për të refuzuar veprimin e propozuar. Nëse dëshironi një ndryshim tjetër, shpjegojeni në bisedë që agjenti të përgatisë një propozim të ri."
     ],

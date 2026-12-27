@@ -231,7 +231,7 @@
     "title": "Responda ao que ele pede",
     "intro": "Antes de uma ação que precisa de uma pessoa, o agente para e publica um cartão na conversa em que está a trabalhar. O cartão diz o que quer fazer e porquê.",
     "steps": [
-      "Leia o cartão. Use <strong>Mostrar detalhes</strong>, quando disponível, para conferir o que o agente quer fazer. Se ele estiver pedindo para publicar um comentário de ticket com capturas de tela, verifique o comentário e as imagens antes de aprovar. Se uma captura de ecrã não carregar, tente novamente. Só pode aprovar o comentário quando todas as capturas estiverem visíveis.",
+      "Leia o cartão. Use <strong>Mostrar detalhes</strong>, quando disponível, para conferir o que o agente quer fazer. Se ele estiver pedindo para publicar um comentário de ticket com capturas de tela, verifique o comentário e as imagens antes de aprovar. Se uma captura de ecrã não carregar, tente novamente. Só pode aprovar o comentário quando todas as capturas estiverem visíveis. Se a pré-visualização não carregar, tente novamente no cartão. Se o rascunho tiver expirado, peça ao agente que prepare outro.",
       "Carregue em <strong>Aprovar</strong> para o deixar avançar. Num email, o botão é <strong>Enviar</strong>, ou <strong>Enviar email</strong> quando o agente o escreveu a partir do seu próprio endereço. O agente continua de onde parou. Se o cartão não confirmar a publicação do comentário, verifique no Linear antes de tentar novamente.",
       "Pressione <strong>Cancelar</strong> para recusar a ação proposta. Se quiser uma alteração diferente, explique-a na conversa para que o agente possa preparar uma nova proposta."
     ],

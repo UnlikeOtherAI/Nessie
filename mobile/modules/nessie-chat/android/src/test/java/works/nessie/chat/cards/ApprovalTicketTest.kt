@@ -5,6 +5,14 @@ import org.junit.Test
 
 class ApprovalTicketTest {
     @Test
+    fun previewClosesEvenIfApprovalIsStillPending() {
+        assertTrue(ticketPreviewOpen(1000L, 999L))
+        assertFalse(ticketPreviewOpen(1000L, 1000L))
+        assertFalse(ticketPreviewOpen(1000L, 1001L))
+        assertFalse(ticketPreviewOpen(null, 999L))
+    }
+
+    @Test
     fun deliveryRemainsVisibleWithAReadableDraft() {
         assertEquals(TicketPublicationReceipt.NotCopied, ticketPublicationReceipt(true, true, false, "completed"))
         assertEquals(TicketPublicationReceipt.Posted, ticketPublicationReceipt(true, false, false, "unknown"))

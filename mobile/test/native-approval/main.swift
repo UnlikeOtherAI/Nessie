@@ -231,11 +231,21 @@ func ticketDraft(path: String? = nil, mime: String = "image/png", body: String? 
   let text = body ?? "Fixed ![shot](\(route)) and ![x](https://evil.test/p.png)"
   return json("""
     {"approvalId":"\(approval)","body":"\(text)","awaitsAnswer":true,"state":"\(state)",
+    "expiresAt":"\(future)",
     "destination":{"ticketTitle":"Login","externalKey":"NES-1","provider":"linear"},
     "files":[{"id":"\(file)","filename":"shot.png","mime":"\(mime)","previewPath":"\(route)","inline":true}]}
     """)
 }
 let comment = NativeTicketDraft(ticketDraft(), approvalID: approval)
+if let comment {
+  check(comment.isReadable(at: comment.expiresAt.addingTimeInterval(-1)), "one second left to review")
+  check(!comment.isReadable(at: comment.expiresAt), "the comment closes at its own deadline")
+}
+if case .object(var invalid) = ticketDraft() {
+  invalid["expiresAt"] = nil
+  check(NativeTicketDraft(.object(invalid), approvalID: approval) == nil, "no deadline for the comment")
+}
+check(NativeTicketDraft(ticketDraft(state: "rejected"), approvalID: approval) == nil, "no rejected preview")
 check(comment?.files.count == 1 && comment?.awaitsAnswer == true, "ticket draft")
 check(comment?.reviewed(pictures: [], missing: [file]) == false, "failed screenshot")
 check(comment?.reviewed(pictures: [other], missing: []) == false, "waiting for this screenshot on retry")
