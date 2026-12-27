@@ -21,6 +21,7 @@ export const storeMessageUpload = async (
   const attribution = attributionFromActorContext(actor)
   const { attachment, bytesWritten } = await fileService.store({
     attribution, organizationId: actor.tenant.organizationId, uploaderId: actor.actor.actorId,
+    scope: { teamId: actor.tenant.teamId },
     filename: input.filename, mime: input.mime, body: Readable.from([input.bytes]),
   })
   void recordStorageTransferUsage(prisma, {

@@ -112,3 +112,16 @@ test('agent search snippets are plain text', async () => {
     ? { messages: [{ id: 'm' }] } : { id: 'm', snippet: 'Tom&#39;s &lt;plan&gt;' }), 'token', {})
   assert.equal(summary?.snippet, "Tom's <plan>")
 })
+
+test('multipart mail preserves a binary PDF across base64 line wrapping', () => {
+  const content = Buffer.alloc(2_300_000, 0xff)
+  content.write('%PDF-1.7')
+  const raw = decode(buildRawMessage({ ...base, attachments: [
+    { filename: 'report.pdf', mimeType: 'application/pdf', content },
+  ] }))
+  assert.match(raw, /multipart\/mixed/)
+  const part = raw.slice(raw.indexOf('Content-Type: application/pdf'))
+  assert.match(part, /Content-Disposition: attachment;.*report\.pdf/)
+  const data = part.split('\r\n\r\n')[1]!.split('\r\n--')[0]!
+  assert.ok(Buffer.from(data, 'base64').equals(content))
+})

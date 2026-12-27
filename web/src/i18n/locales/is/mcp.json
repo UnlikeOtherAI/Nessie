@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Póstur",
-          "covers": "Tengd pósthólf: leit, lestur, skipulag, uppkast, sending með afturköllun og færsla pósts inn í Nessie."
+          "covers": "Tengd pósthólf: leit, lestur, skipulag, uppkast, sending með afturköllun og færsla pósts inn í Nessie. Hengdu við staðbundnar skrár eða skjöl sem þú mátt lesa í þessu teymi. Með IMAP skaltu senda beint án þess að vista drög."
         },
         "channelsInbox": {
           "title": "Innhólf rása",

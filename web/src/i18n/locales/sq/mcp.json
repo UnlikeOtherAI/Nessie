@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posta",
-          "covers": "Postat e lidhura: kërkim, lexim, organizim, draftim, dërgim me anulim, dhe arkivim i postës në Nessie."
+          "covers": "Postat e lidhura: kërkim, lexim, organizim, draftim, dërgim me anulim, dhe arkivim i postës në Nessie. Bashkëngjitni skedarë lokalë ose dokumente që mund t’i lexoni në këtë ekip. Me IMAP, dërgojeni drejtpërdrejt pa ruajtur një draft."
         },
         "channelsInbox": {
           "title": "Kutia e kanaleve",

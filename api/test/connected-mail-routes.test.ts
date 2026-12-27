@@ -26,11 +26,14 @@ test('mail files use the selected-team source ACL before opening any selected by
     filename: 'export.pdf', mime: 'application/pdf', sizeBytes: 3n }
   const otherTeam = { ...own, id: 'other-team', messageId: 'private-message' }
   let rows = [own, otherTeam]
+  let uploadTeam = TEAM_ID
   const opened: string[] = []
   let messageQuery: unknown
   const deps = {
     prisma: {
       attachment: { findMany: async () => rows },
+      storageUsageEvent: { findFirst: async ({ where }: { where: { teamId: string } }) =>
+        where.teamId === uploadTeam ? { id: 'receipt' } : null },
       smsDocument: { findFirst: async () => null },
       toolImageAttachment: { findUnique: async () => null },
       dashboardDataset: { findMany: async () => [] },
@@ -43,7 +46,7 @@ test('mail files use the selected-team source ACL before opening any selected by
       opened.push(id)
       return { stream: Readable.from(Buffer.from([0, 255, 1])) }
     } },
-  } as unknown as Pick<RouteDeps, 'prisma' | 'fileService'>
+  } as unknown as RouteDeps
   await assert.rejects(loadMailSendFiles(deps, context(), ['owned', 'other-team']), /ATTACHMENTS_UNAVAILABLE/)
   assert.deepEqual(opened, [], 'a denied selection opened another selected file')
   assert.ok(JSON.stringify(messageQuery).includes(TEAM_ID), 'source admission omitted the selected team')
@@ -51,6 +54,9 @@ test('mail files use the selected-team source ACL before opening any selected by
   const files = await loadMailSendFiles(deps, context(), ['owned'])
   assert.deepEqual(files[0]?.bytes, Buffer.from([0, 255, 1]))
   assert.equal(files[0]?.filename, 'export.pdf')
+  uploadTeam = ACCOUNT_ID
+  await assert.rejects(loadMailSendFiles(deps, context(), ['owned']), /ATTACHMENTS_UNAVAILABLE/)
+  assert.deepEqual(opened, ['owned'])
 })
 
 const makeApp = (input: {

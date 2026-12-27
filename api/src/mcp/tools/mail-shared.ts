@@ -187,6 +187,7 @@ export const publicMailAccount = (grant: GrantedMailbox) => ({
   label: grant.label,
   audience: grant.scope,
   provider: grant.source === 'mailbox' ? 'imap' : grant.source,
+  supportsDrafts: grant.source !== 'mailbox',
   canCompose: grant.canCompose ?? true,
   canSend: grant.canSend ?? true,
   status: grant.status ?? 'active',

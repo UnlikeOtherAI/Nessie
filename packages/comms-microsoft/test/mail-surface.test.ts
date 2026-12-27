@@ -457,7 +457,7 @@ test('updates draft attachments by replacing the snapshot and deletes only throu
 
 test('uploads a large inline attachment in consecutive unauthenticated binary ranges before sending', async () => {
   const upload = 'https://outlook.office.com/api/v2.0/AttachmentSessions(test)?authtoken=fixture'
-  const content = Buffer.alloc(3 * 1024 * 1024 + 8, 42)
+  const content = Buffer.alloc(3 * 1024 * 1024, 42)
   content[content.length - 1] = 254
   const { client, calls } = fixture(({ url, headers, method, body }) => {
     if (url.origin === 'https://outlook.office.com') {
@@ -484,7 +484,7 @@ test('uploads a large inline attachment in consecutive unauthenticated binary ra
     name: 'logo.png', contentType: 'image/png', contentId: 'logo', isInline: true, attachmentType: 'file', size: content.length,
   })
   assert.deepEqual(calls.slice(2, -1).map(({ headers }) => headers?.['content-range']), [
-    'bytes 0-1310719/3145736', 'bytes 1310720-2621439/3145736', 'bytes 2621440-3145735/3145736',
+    'bytes 0-1310719/3145728', 'bytes 1310720-2621439/3145728', 'bytes 2621440-3145727/3145728',
   ])
   assert.equal(calls.at(-1)!.url.pathname, MESSAGES + '/draft/send')
 })

@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "E-post",
-          "covers": "Anslutna e-postlådor: sök, läs, ordna, skriv utkast, skicka med ångra och arkivera e-post i Nessie."
+          "covers": "Anslutna e-postlådor: sök, läs, ordna, skriv utkast, skicka med ångra och arkivera e-post i Nessie. Bifoga lokala filer eller dokument som du kan läsa i det här teamet. Med IMAP skickar du direkt utan att spara ett utkast."
         },
         "channelsInbox": {
           "title": "Kanalernas inkorg",

@@ -152,7 +152,7 @@ const attachFile = async (
     isInline: isInline(file),
     ...(cid ? { contentId: cid } : {}),
   }
-  if (file.content.length <= INLINE_PAYLOAD_MAX) {
+  if (file.content.length < INLINE_PAYLOAD_MAX) {
     await client.mailRequest(accessToken, 'attachments.create', attachments, {
       method: 'POST', headers: IMMUTABLE_HEADERS,
       body: {

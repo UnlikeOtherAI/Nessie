@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posta",
-          "covers": "Bağlı posta kutuları: arama, okuma, düzenleme, taslak yazma, geri alma seçeneğiyle gönderme ve e-postaları Nessie’ye kaydetme."
+          "covers": "Bağlı posta kutuları: arama, okuma, düzenleme, taslak yazma, geri alma seçeneğiyle gönderme ve e-postaları Nessie’ye kaydetme. Yerel dosyaları veya bu ekipte okuyabildiğiniz belgeleri ekleyin. IMAP için taslak kaydetmeden doğrudan gönderin."
         },
         "channelsInbox": {
           "title": "Kanal gelen kutusu",

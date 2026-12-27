@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { sendOverSmtp } from '../src/smtp.js'
 import { normalizeAddress } from '../src/address.js'
 import { agentMailAddress, normalizeSenderRule, senderMatchesAnyRule, senderRuleCandidates } from '../src/agent-address.js'
 import { buildOutboundMime, parseInboundEmail, replySubject } from '../src/mime.js'
@@ -363,4 +364,28 @@ test('outbound From display names with RFC 5322 specials are quoted to prevent m
   const parsed = await parseInboundEmail(mime)
   assert.equal(parsed.fromAddressCount, 1)
   assert.equal(parsed.fromAddress, 'support@example.test')
+})
+
+test('SMTP multipart preserves the PDF name, MIME type and bytes', async () => {
+  const content = Buffer.alloc(2_300_000, 0xff)
+  content.write('%PDF-1.7')
+  const mime = buildOutboundMime({
+    fromAddress: 'sender@example.test', to: ['recipient@example.test'], messageId: 'report@example.test',
+    subject: 'Report', text: 'Attached.', attachments: [{ content, contentType: 'application/pdf', filename: 'report.pdf' }],
+  })
+  assert.match(mime, /^Content-Type: multipart\/mixed;/m)
+  const { attachments } = await parseInboundEmail(mime)
+  assert.equal(attachments.length, 1)
+  assert.equal(attachments[0]?.filename, 'report.pdf')
+  assert.equal(attachments[0]?.contentType, 'application/pdf')
+  assert.ok(attachments[0]?.content.equals(content))
+})
+
+test('SMTP checks encoded octets against EHLO SIZE before starting the envelope', async () => {
+  let writes = 0
+  const session = { capabilities: { lines: ['AUTH PLAIN', 'SIZE 10'] }, wire: { write: () => { writes++ } } }
+  await assert.rejects(sendOverSmtp(session as never, {
+    from: 'sender@example.test', recipients: ['recipient@example.test'], mime: '☕☕☕',
+  }), /SMTP server limit of 10 bytes/)
+  assert.equal(writes, 0)
 })

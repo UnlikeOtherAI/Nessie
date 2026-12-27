@@ -34,7 +34,7 @@ export class SmtpError extends Error {
     message: string,
     readonly code: number | null,
     /** Auth failures are the connection's problem to fix, not a transient. */
-    readonly kind: 'auth' | 'protocol' | 'recipient' | 'transient',
+    readonly kind: 'auth' | 'protocol' | 'recipient' | 'transient' | 'size',
     /** Once DATA is accepted, a lost response can no longer safely be retried. */
     readonly deliveryMayHaveStarted = false,
     answered: { stage?: SmtpStage; enhanced?: string | null; reply?: string | null } = {},
@@ -300,6 +300,12 @@ const transact = async (
   const { wire } = session
   const from = envelopeAddress('SMTP sender', message.from)
   const recipients = message.recipients.map((recipient) => envelopeAddress('SMTP recipient', recipient))
+  // RFC 1870 counts the encoded message with CRLF, before dot stuffing.
+  const size = session.capabilities.lines.find(line => /^SIZE +[0-9]+$/i.test(line))
+  const maximum = Number(size?.split(/ +/)[1])
+  if (maximum > 0 && Buffer.byteLength(message.mime.replace(/(?<!\r)\n/g, '\r\n')) + 2 > maximum) {
+    throw new SmtpError(`The encoded message exceeds the SMTP server limit of ${maximum} bytes.`, null, 'size')
+  }
   await command(
     wire,
     `MAIL FROM:<${from}>`,
@@ -373,6 +379,9 @@ export const deliverOverSmtp = async (
     await transact(session, message, handover, options)
     return { outcome: 'accepted' }
   } catch (error) {
+    if (error instanceof SmtpError && error.kind === 'size') {
+      return { error, outcome: 'refused', sessionOpen: true }
+    }
     // Only a 4yz or 5yz is a "no". Anything else where a reply belongs — a
     // stray 2yz, a line with no code — says nothing about the message, and
     // after the body it must not be read as "not delivered".
