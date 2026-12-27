@@ -54,6 +54,12 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.pending = 1
   const pending = await inspect()
   assert.equal(pending.status, 'busy')
+  const withLimit = await runDevThread('dev_thread_read', { sessionId, imports: true,
+    limit: 15, mergedEvidence: false }, ctx, connect, routes)
+  assert.ok('candidates' in withLimit && withLimit.status === 'busy')
+  for (const extra of [{ mergedEvidence: true }, { before: '2' }, { importToken: 'wrong' }, { limit: 101 }]) {
+    await assert.rejects(runDevThread('dev_thread_read', { sessionId, imports: true, ...extra }, ctx, connect, routes))
+  }
   assert.deepEqual(pending.candidates[0]?.questions, ['Run tests?'])
   assert.ok(!JSON.stringify(pending).includes('private'))
   assert.match(JSON.stringify(pending), /import result/)

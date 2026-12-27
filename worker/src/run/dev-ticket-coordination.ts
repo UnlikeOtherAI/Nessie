@@ -5,7 +5,7 @@ import {
   AT_REST_SECRET_PURPOSE, decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing, type EncryptionKeyRingInput,
 } from '@nessie/runtime'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
-import type { WorkspaceReader } from './dev-ticket-workspace.js'
+import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export type CoordinationDb = PrismaClient | Prisma.TransactionClient
 export type CoordinationScope = ReturnType<typeof coordinationScope>
@@ -101,9 +101,11 @@ export async function validateCoordinator(db: CoordinationDb, session: Coordinat
   return work
 }
 
+export const childNoticePrefix = 'child-approval:'
+
 export async function recordCoordinationObservations(tx: Prisma.TransactionClient, writer: TicketWriter,
   session: CoordinationRow, page: CoordinationPage, pending: string[],
-  terminal?: string) {
+  terminal?: string, childApproval = false) {
   if (session.status !== 'open') return []
   const scope = coordinationScope(writer)
   const base = { ...scope, coordinatorRunId: session.coordinatorRunId }
@@ -133,12 +135,20 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
     }
   }
   if (terminal && runId) rows.push({ ...base, key: 'turn:' + runId, kind: 'turn', status: terminal, runId })
+  // A whole group of reviewers can block on the same turn. Keep just one private
+  // reminder for the owner. No child request ID or command can be answered here.
+  if (childApproval && runId) rows.push({ ...base, runId,
+    key: childNoticePrefix + digest([writer.sessionId, runId]), kind: 'question', status: 'human', verdict: 'approval' })
   if (runId) await tx.devTicketCoordination.updateMany({ where: {
     ...scope, kind: 'question', requestId: { not: null }, status: { in: ['open', 'classified', 'human', 'ready'] },
     OR: [{ runId: { not: runId } }, { requestId: { notIn: pending } }],
   }, data: { status: 'closed', sealed: Prisma.DbNull } })
-  if (page.thread.pendingRequestCount === 0) await tx.devTicketCoordination.updateMany({ where: {
-    ...scope, kind: 'question', requestId: null, status: 'human',
+  // An empty parent queue or a failed child scan is not evidence of resolution.
+  await tx.devTicketCoordination.updateMany({ where: {
+    ...scope, kind: 'question', requestId: null, status: 'human', OR: [
+      ...(page.thread.pendingRequestCount === 0 ? [{ key: { startsWith: 'protected:' } }] : []),
+      { key: { startsWith: childNoticePrefix }, ...(terminal ? {} : { runId: { not: runId } }) },
+    ],
   }, data: { status: 'closed' } })
   if (!rows.length) return classifiedKeys
   return [...classifiedKeys, ...(await tx.devTicketCoordination.createManyAndReturn({ data: rows, skipDuplicates: true,

@@ -122,8 +122,10 @@ export const DEV_THREAD_TOOLS = [
     + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId. '
     + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
     + 'even if the original T3 session is offline. Null ancestry is unknown. With imports:true inspect verified destinations, '
-    + 'their shareable work and pending questions. Pass importToken to inspect one copy. Never duplicate a busy writer.',
-    { sessionId, imports: { type: 'boolean' }, importToken, mergedEvidence: { type: 'boolean' }, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
+    + 'their shareable work and pending questions. Pass importToken to inspect one copy. Check imports and merged '
+    + 'evidence separately. Only activity uses limit, before and after. Never duplicate a busy writer.',
+    { sessionId, imports: { type: 'boolean' }, importToken, mergedEvidence: { type: 'boolean' },
+      before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
     ['sessionId'], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,
     { sessionId, timeoutMs: { type: 'integer', maximum: 30_000 } }, ['sessionId'], true),

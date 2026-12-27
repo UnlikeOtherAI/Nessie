@@ -260,12 +260,28 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   await f.check()
   assert.equal(await f.wakes(), before + 3, 'runless reviewer while the visible parent waits')
   assert.ok('childApprovalPending' in await readApproval(), 'visible parent waiting on a runless reviewer')
+  const childNotices = (await f.query()).filter(row => row.verdict === 'approval')
+  assert.equal(childNotices.length, 1, 'one owner notice for all approvals on the same parent turn')
+  const child = childNotices[0]!
+  assert.equal(child.status, 'human')
+  assert.ok(child.approvalId)
+  assert.equal(child.requestId, null)
+  const alerts = await f.prisma.userAlert.findMany({ where: { approvalRequestId: child.approvalId } })
+  assert.equal(alerts.length, 1)
+  assert.equal(alerts[0]?.userId, seed.editorId)
+  assert.ok(alerts[0]?.messageId && alerts[0].channelId !== seed.channelId)
+  const card = await f.prisma.message.findUniqueOrThrow({ where: { id: alerts[0].messageId } })
+  assert.doesNotMatch(JSON.stringify([card.content, card.metadata]), /protected prompt text|reviewer|secret_request/)
+  await assert.rejects(f.tool({ ...answerArgs, itemId: child.id }), /not an eligible engineering question/)
+  assert.equal(f.sentAnswers.size, 1)
   f.remote.child = false
   const priorLists = f.remote.childLists
   assert.ok(!('childApprovalPending' in await readApproval()), 'no stale child flag on a later read')
   assert.equal(f.remote.childLists, priorLists + 1, 'the empty child list was fetched successfully')
   f.remote.background = false
   f.finish()
+  await f.check()
+  assert.equal((await f.query()).find(row => row.id === child.id)?.status, 'closed')
   // The read was scoped to one reply capability. Start the next model turn with a fresh source sink.
   f.ctx.consumedSources = createConsumedSourceSink()
 
@@ -381,6 +397,23 @@ export function registerTicketSpecialistTests(fixture: () => { ctx: Parent; seed
   it('orders backend turns and refuses revoked or stale work', async () => {
     const { ctx, seed } = fixture()
     await checkTicketSpecialistRefusals(ctx, seed)
+  })
+  it('routes a delegated approval privately for an ordinary writer with no parent questions', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    assert.equal((await f.query()).length, 0)
+    f.remote.child = true
+    await Promise.all([f.check(), f.check()])
+    await f.check()
+    const rows = await f.query()
+    assert.equal(rows.filter(row => row.kind === 'questions').length, 1)
+    assert.equal(rows.filter(row => row.verdict === 'approval').length, 1)
+    const child = rows.find(row => row.verdict === 'approval')!
+    assert.ok(child.approvalId)
+    assert.equal(await f.prisma.userAlert.count({ where: { userId: seed.editorId,
+      approvalRequestId: child.approvalId } }), 1)
+    assert.equal(f.sentAnswers.size, 0)
+    assert.equal(f.classificationInputs.length, 0)
   })
   it('answers an ordinary writer after a model switch without enabling specialists', async () => {
     const { ctx, seed } = fixture()

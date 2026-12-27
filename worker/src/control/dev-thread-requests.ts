@@ -142,12 +142,12 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     credentialDigest = link.credentialDigest
   }
   if (writer && credentialDigest !== link.credentialDigest) return
-  const drain = async () => {
+  const drain = async (childApproval = false) => {
     if (!writer || !coordinated || !coordination) return
     await deliverTicketCoordination({ prisma: db, writer, link, session: coordinated,
       client, routes, ...coordination })
     await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
-      realtimeTransport: coordination.realtimeTransport }, writer, link, coordinated, routes, client)
+      realtimeTransport: coordination.realtimeTransport, childApproval }, writer, link, coordinated, routes, client)
   }
   if (coordinated && writer?.pendingTurn) return drain()
   // Request identity and status suffice. Never include a prompt, answer, secret
@@ -180,7 +180,11 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const closed = thread.settled || thread.archived
   const awaiting = !unresolved && writer?.lastRunId && thread.activeRunId === writer.lastRunId
     && !closed && thread.pendingRequestCount > 0 && page.activeTurnVisible
-  if (awaiting && writer && !coordinated) coordinated = await ensureQuestionQueue(db, writer, link, routes)
+  const approvals = writer && !unresolved ? await ticketChildApprovals(client, page, writer.lastRunId) : []
+  const childApproval = approvals.length > 0
+  if ((awaiting || childApproval) && writer && !coordinated) {
+    coordinated = await ensureQuestionQueue(db, writer, link, routes)
+  }
   const pending = awaiting
     ? await client.pendingQuestions(link.threadId!) : []
   if (coordinated && writer && pending.length) {
@@ -188,7 +192,6 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const { snapshot, requestIds } = observeDevThread(link, writer
     ? { ...page, items: page.items.filter(item => item.runId === writer.lastRunId) } : page)
-  const approvals = writer && !unresolved ? await ticketChildApprovals(client, page, writer.lastRunId) : []
   const approvalKeys = new Set(approvals.map(key => 'child-approval:' + key))
   const progress = writer && !unresolved
     ? await readProgress(db, client, writer, link, page, coordination?.humanAuthority).catch(() => null)
@@ -220,7 +223,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     if (coordinated && active?.status !== 'open') return
     if (!unresolved && writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)
     const observed = !unresolved && active && writer
-      ? await recordCoordinationObservations(tx, writer, active, page, pending, finished)
+      ? await recordCoordinationObservations(tx, writer, active, page, pending, finished, childApproval)
       : requestIds
     observed.push(...approvalKeys)
     const quiet = !unresolved && writer && await persistProgress(tx, writer, page, progress)
@@ -250,7 +253,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
           + 'Relink only a verified idle copy. Never replace a busy or uncertain writer. Check merges separately.'
           : child ? `A subagent of session ${id} needs approval. Check the parent for other requests too. `
           + 'Check dev_thread_read. An empty parent queue does not clear a child approval. '
-          + 'Notify the owner privately once with the parent link. Never bypass permissions or restart the writer.'
+          + 'Nessie routes one private notice per parent turn. Check dev_thread_coordinate status for the approval ID. '
+          + 'Do not send another notice, bypass permissions or restart the writer.'
           : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
           + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
           + 'Do not start a second writer or schedule polling reminders.'
@@ -271,7 +275,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       data: { status: 'delivered', deliveredAt } })
     await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
   })
-  if (!unresolved && !raw.hasMore) await drain()
+  if (!unresolved && !raw.hasMore) await drain(childApproval)
 }
 
 export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,

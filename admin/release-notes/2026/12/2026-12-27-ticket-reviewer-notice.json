@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Send reviewer approval requests to the T3 Code connection owner",
+  "changes": [
+    "Nessie groups reviewer approvals from the same coding turn into one private notice. Open T3 Code to review commands and decide there.",
+    "Ticket agents can inspect an imported session even when their tool call includes the default activity limit."
+  ]
+}

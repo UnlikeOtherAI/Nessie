@@ -8,7 +8,8 @@ import { createApprovalUserAlerts, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission, type PgRealtimeTransport } from '@nessie/runtime'
 import { openApprovalCard } from './approval-card.js'
 import { ticketDecisionActor } from './dev-ticket-specialists.js'
-import { coordinationScope, lockedCoordination, validateCoordinator, type CoordinationRow } from './dev-ticket-coordination.js'
+import { childNoticePrefix, coordinationScope, lockedCoordination, validateCoordinator,
+  type CoordinationRow } from './dev-ticket-coordination.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 import type { WorkspaceReader } from './dev-ticket-workspace.js'
 
@@ -22,7 +23,7 @@ const decisionNotice = {
   it: 'Apri la sessione T3 Code collegata per esaminare la decisione in sospeso.',
 }
 
-type NoticeDeps = { prisma: PrismaClient; realtimeTransport?: PgRealtimeTransport;
+type NoticeDeps = { prisma: PrismaClient; realtimeTransport?: PgRealtimeTransport; childApproval: boolean;
   humanAuthority?: HumanAuthorityAdmission }
 
 /** The protected question remains in T3. The durable card asks only the current eligible person to act there. */
@@ -34,6 +35,7 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
   const work = await validateCoordinator(prisma, session, link)
   const items = await prisma.devTicketCoordination.findMany({ where: {
     ...scope, kind: 'question', status: 'human', runId: writer.lastRunId,
+    ...(!deps.childApproval ? { NOT: { key: { startsWith: childNoticePrefix } } } : {}),
   }, take: 8, orderBy: { createdAt: 'asc' } })
   for (const item of items) {
     const scopeDecision = item.verdict === 'scope'
