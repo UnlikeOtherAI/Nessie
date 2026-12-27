@@ -328,6 +328,7 @@
     "cancelThisTask": "Zrušit tento úkol?",
     "thisTask": "tento úkol",
     "unarchive": "Obnovit z archivu",
+    "restoreFailed": "Obnovit do stavu Probíhá",
     "restoreStatus": "Obnovit ({{status}})",
     "close": "Zavřít",
     "createTask": "Vytvořit úkol",

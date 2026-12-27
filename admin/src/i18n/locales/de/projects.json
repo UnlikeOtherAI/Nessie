@@ -328,6 +328,7 @@
     "cancelThisTask": "Diese Aufgabe abbrechen?",
     "thisTask": "diese Aufgabe",
     "unarchive": "Aus dem Archiv holen",
+    "restoreFailed": "Auf „In Bearbeitung“ zurücksetzen",
     "restoreStatus": "Wiederherstellen ({{status}})",
     "close": "Schließen",
     "createTask": "Aufgabe erstellen",

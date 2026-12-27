@@ -164,7 +164,7 @@
     "items": [
       "Un tichet este finalizat când ajunge într-o coloană <strong>Gata</strong>.",
       "<strong>Configurați</strong> → <strong>Arhivează tot ce este gata</strong> sau <strong>Arhivează ce are peste o săptămână</strong> scoate tichetele finalizate din Gata. Ele rămân finalizate și reapar cu <strong>Afișați arhivate</strong>, unde <strong>Dezarhivează</strong> readuce unul.",
-      "<strong>Anulează sarcina</strong>, în partea de jos a unui tichet, îl scoate de pe panou. Un tichet anulat sau eșuat poate fi readus cu <strong>Restaurează</strong>."
+      "<strong>Anulează sarcina</strong>, în partea de jos a unui tichet, îl scoate de pe panou. Un tichet anulat sau eșuat poate fi readus cu <strong>Restaurează</strong>. Tichetele eșuate revin la starea „În curs”. Pentru a anula un tichet finalizat, mută-l mai întâi într-o coloană activă."
     ]
   },
   "types": {

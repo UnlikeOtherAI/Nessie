@@ -164,7 +164,7 @@
     "items": [
       "Een ticket is af wanneer het een kolom <strong>Klaar</strong> bereikt.",
       "<strong>Configureren</strong> → <strong>Alle afgeronde archiveren</strong> of <strong>Ouder dan een week archiveren</strong> haalt afgeronde tickets uit Klaar. Ze blijven afgerond en verschijnen weer met <strong>Gearchiveerde tonen</strong>, waar <strong>Dearchiveren</strong> er één terugzet.",
-      "<strong>Taak annuleren</strong>, onderaan een ticket, haalt het van het bord. Een geannuleerd of mislukt ticket kun je terugzetten met <strong>Herstellen</strong>."
+      "<strong>Taak annuleren</strong>, onderaan een ticket, haalt het van het bord. Een geannuleerd of mislukt ticket kun je terugzetten met <strong>Herstellen</strong>. Mislukte tickets krijgen weer de status In behandeling. Wil je een afgerond ticket annuleren, verplaats het dan eerst naar een actieve kolom."
     ]
   },
   "types": {

@@ -164,7 +164,7 @@
     "items": [
       "Bir görev <strong>Tamamlandı</strong> sütununa ulaştığında bitmiş sayılır.",
       "<strong>Yapılandır</strong> → <strong>Tamamlananların hepsini arşivle</strong> ya da <strong>Bir haftadan eski olanları arşivle</strong>, bitmiş görevleri Tamamlandı’dan çıkarır. Bitmiş olarak kalırlar ve <strong>Arşivlenmişleri göster</strong> ile geri gelirler; oradaki <strong>Arşivden çıkar</strong> birini geri getirir.",
-      "Bir görevin altındaki <strong>Görevi iptal et</strong>, onu panodan kaldırır. İptal edilmiş ya da başarısız olmuş bir görev <strong>Geri yükle</strong> ile geri konabilir."
+      "Bir görevin altındaki <strong>Görevi iptal et</strong>, onu panodan kaldırır. İptal edilmiş ya da başarısız olmuş bir görev <strong>Geri yükle</strong> ile geri konabilir. Başarısız görevler yeniden Devam ediyor durumuna geçer. Tamamlanmış bir görevi iptal etmek için önce etkin bir sütuna taşıyın."
     ]
   },
   "types": {

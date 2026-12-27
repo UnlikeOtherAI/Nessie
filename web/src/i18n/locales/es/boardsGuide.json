@@ -164,7 +164,7 @@
     "items": [
       "Un ticket está terminado cuando llega a una columna <strong>Hecho</strong>.",
       "<strong>Configurar</strong> → <strong>Archivar todo lo hecho</strong> o <strong>Archivar lo anterior a una semana</strong> saca los tickets terminados de Hecho. Siguen como hechos y vuelven con <strong>Mostrar archivados</strong>, donde <strong>Desarchivar</strong> devuelve uno.",
-      "<strong>Cancelar tarea</strong>, al final de un ticket, lo retira del tablero. Un ticket cancelado o fallido puede volver con <strong>Restaurar</strong>."
+      "<strong>Cancelar tarea</strong>, al final de un ticket, lo retira del tablero. Un ticket cancelado o fallido puede volver con <strong>Restaurar</strong>. Los tickets que han fallado vuelven a «En curso». Para cancelar un ticket terminado, pásalo primero a una columna activa."
     ]
   },
   "types": {

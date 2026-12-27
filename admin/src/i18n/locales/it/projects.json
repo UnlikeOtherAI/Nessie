@@ -328,6 +328,7 @@
     "cancelThisTask": "Annullare questa attività?",
     "thisTask": "questa attività",
     "unarchive": "Ripristina dall’archivio",
+    "restoreFailed": "Ripristina lo stato “In corso”",
     "restoreStatus": "Ripristina ({{status}})",
     "close": "Chiudi",
     "createTask": "Crea attività",

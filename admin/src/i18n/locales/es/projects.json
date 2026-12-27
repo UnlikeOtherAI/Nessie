@@ -328,6 +328,7 @@
     "cancelThisTask": "¿Cancelar esta tarea?",
     "thisTask": "esta tarea",
     "unarchive": "Restaurar del archivo",
+    "restoreFailed": "Restaurar a «En curso»",
     "restoreStatus": "Restaurar ({{status}})",
     "close": "Cerrar",
     "createTask": "Crear tarea",

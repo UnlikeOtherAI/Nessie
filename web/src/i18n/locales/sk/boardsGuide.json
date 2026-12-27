@@ -164,7 +164,7 @@
     "items": [
       "Tiket je dokončený, keď sa dostane do stĺpca <strong>Hotovo</strong>.",
       "<strong>Nastaviť</strong> → <strong>Archivovať všetko hotové</strong> alebo <strong>Archivovať staršie ako týždeň</strong> vyčistí dokončené tikety z Hotovo. Zostanú hotové a vrátia sa pomocou <strong>Zobraziť archivované</strong>, kde <strong>Zrušiť archiváciu</strong> vráti jeden z nich.",
-      "<strong>Zrušiť úlohu</strong> v dolnej časti tiketu ho odstráni z nástenky. Zrušený alebo zlyhaný tiket možno vrátiť pomocou <strong>Obnoviť</strong>."
+      "<strong>Zrušiť úlohu</strong> v dolnej časti tiketu ho odstráni z nástenky. Zrušený alebo zlyhaný tiket možno vrátiť pomocou <strong>Obnoviť</strong>. Neúspešné tikety sa vrátia do stavu Prebieha. Ak chcete zrušiť dokončený tiket, najprv ho presuňte do aktívneho stĺpca."
     ]
   },
   "types": {

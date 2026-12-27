@@ -164,7 +164,7 @@
     "items": [
       "Tiket je završen kad dođe u kolonu <strong>Završeno</strong>.",
       "<strong>Podesi</strong> → <strong>Arhiviraj sve završeno</strong> ili <strong>Arhiviraj starije od sedmice</strong> uklanja završene tikete iz Završenog. Ostaju završeni i vraćaju se s <strong>Prikaži arhivirano</strong>, gdje <strong>Vrati iz arhive</strong> vraća jedan.",
-      "<strong>Otkaži zadatak</strong>, pri dnu tiketa, skida ga s table. Otkazani ili neuspjeli tiket može se vratiti s <strong>Vrati</strong>."
+      "<strong>Otkaži zadatak</strong>, pri dnu tiketa, skida ga s table. Otkazani ili neuspjeli tiket može se vratiti s <strong>Vrati</strong>. Neuspjeli tiketi vraćaju se u „U toku“. Da otkažete završeni tiket, prvo ga premjestite u aktivnu kolonu."
     ]
   },
   "types": {

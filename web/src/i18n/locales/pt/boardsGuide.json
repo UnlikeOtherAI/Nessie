@@ -164,7 +164,7 @@
     "items": [
       "Um ticket está concluído quando chega a uma coluna <strong>Concluído</strong>.",
       "<strong>Configurar</strong> → <strong>Arquivar todos os concluídos</strong> ou <strong>Arquivar os mais antigos do que uma semana</strong> tira os tickets concluídos de Concluído. Continuam concluídos e voltam com <strong>Mostrar arquivados</strong>, onde <strong>Desarquivar</strong> devolve um.",
-      "<strong>Cancelar tarefa</strong>, na parte inferior de um ticket, retira-o do quadro. Um ticket cancelado ou falhado pode ser reposto com <strong>Restaurar</strong>."
+      "<strong>Cancelar tarefa</strong>, na parte inferior de um ticket, retira-o do quadro. Um ticket cancelado ou falhado pode ser reposto com <strong>Restaurar</strong>. Os tickets com falha voltam ao estado «Em curso». Para cancelar um ticket concluído, mova-o primeiro para uma coluna ativa."
     ]
   },
   "types": {

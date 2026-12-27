@@ -43,6 +43,7 @@ import { taskTypeFixture } from './task-types'
 
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'details'
+const lifecycle = scenario === 'lifecycle' ? params.get('state') : null
 const theme = params.get('theme')
 if (theme) document.documentElement.dataset.theme = theme
 try {
@@ -90,7 +91,7 @@ const summary = (record: TaskLabelRecord) =>
 
 const task: TaskRecord = {
   agentId: null,
-  archivedAt: null,
+  archivedAt: lifecycle === 'archived' ? T0 : null,
   assigneeAgentId: null,
   assigneeName: 'Jana Nováková',
   assigneeUserId: COLLEAGUE,
@@ -137,7 +138,7 @@ const task: TaskRecord = {
   projectId: PROJECT,
   purpose: 'Large carts render slowly at checkout.',
   runId: null,
-  status: 'in_progress',
+  status: lifecycle === 'archived' ? 'done' : lifecycle ?? 'in_progress',
   storyPoints: null,
   title: 'Speed up checkout for large carts',
   updatedAt: T0,
@@ -263,6 +264,9 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  if (method === 'POST' && route === `/api/v1/tasks/${TASK}/transition`) {
+    return { ...task, status: body?.status }
+  }
   if (method === 'POST' && route === `/api/v1/tasks/${TASK}/assign` && params.has('assignFailOnce')) {
     params.delete('assignFailOnce')
     throw new ApiClientError('Assignment unavailable', 'INTERNAL', 503)

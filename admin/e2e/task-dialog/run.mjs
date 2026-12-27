@@ -16,6 +16,7 @@ import { runTypeProofs } from './types-run.mjs'
 import { runCreateImageProof } from './create-images.mjs'
 import { runTitleValidationProofs } from './title-validation.mjs'
 import { assertWorkThread } from './work-thread.mjs'
+import { checkTicketLifecycle } from './ticket-lifecycle.mjs'
 import {
   checkDestinationRetry, checkDraftDestination, checkSiblingDestination, destinationKey, taskDialogProfile,
 } from './ticket-destination.mjs'
@@ -637,6 +638,7 @@ const run = async () => {
     await checkLabelRecovery(open, desktop)
     await checkLabelFocusTransfer(open, desktop)
     await checkSourceLabels(open, desktop)
+    await checkTicketLifecycle(open, desktop)
     await checkCreateMenu(desktop)
   }
 
@@ -869,6 +871,7 @@ const run = async () => {
     hasTouch: true, isMobile: true, viewport: { height: 812, width: 375 },
   })
   await routeBytes(phone)
+  await checkTicketLifecycle(open, phone)
   {
     const page = await open(phone, 'scenario=details')
     const dialog = page.getByRole('dialog', { name: 'Task details' })

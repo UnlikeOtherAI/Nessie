@@ -164,7 +164,7 @@
     "items": [
       "Naloga je dokončana, ko doseže stolpec <strong>Opravljeno</strong>.",
       "<strong>Nastavi</strong> → <strong>Arhiviraj vse opravljeno</strong> ali <strong>Arhiviraj starejše od tedna</strong> odstrani dokončane naloge iz Opravljeno. Ostanejo opravljene in se vrnejo z <strong>Pokaži arhivirane</strong>, kjer <strong>Odarhiviraj</strong> vrne eno.",
-      "<strong>Prekliči nalogo</strong> na dnu naloge jo odstrani s table. Preklicano ali neuspelo nalogo lahko vrnete z <strong>Obnovi</strong>."
+      "<strong>Prekliči nalogo</strong> na dnu naloge jo odstrani s table. Preklicano ali neuspelo nalogo lahko vrnete z <strong>Obnovi</strong>. Neuspešne naloge se vrnejo v stanje »V teku«. Če želite preklicati dokončano nalogo, jo najprej premaknite v aktiven stolpec."
     ]
   },
   "types": {

@@ -164,7 +164,7 @@
     "items": [
       "Uzdevums ir pabeigts, kad tas nonāk kolonnā <strong>Pabeigts</strong>.",
       "<strong>Konfigurēt</strong> → <strong>Arhivēt visus pabeigtos</strong> vai <strong>Arhivēt vecākus par nedēļu</strong> notīra pabeigtos uzdevumus no kolonnas Pabeigts. Tie paliek pabeigti un atgriežas ar <strong>Rādīt arhivētos</strong>, kur <strong>Dearhivēt</strong> atgriež vienu.",
-      "<strong>Atcelt uzdevumu</strong>, uzdevuma apakšā, noņem to no dēļa. Atcelto vai neizdevušos uzdevumu var atjaunot ar <strong>Atjaunot</strong>."
+      "<strong>Atcelt uzdevumu</strong>, uzdevuma apakšā, noņem to no dēļa. Atcelto vai neizdevušos uzdevumu var atjaunot ar <strong>Atjaunot</strong>. Neizdevušies uzdevumi atgriežas statusā “Procesā”. Lai atceltu pabeigtu uzdevumu, vispirms pārvietojiet to uz aktīvu kolonnu."
     ]
   },
   "types": {

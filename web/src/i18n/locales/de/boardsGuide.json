@@ -164,7 +164,7 @@
     "items": [
       "Ein Ticket ist abgeschlossen, sobald es eine Spalte <strong>Erledigt</strong> erreicht.",
       "<strong>Konfigurieren</strong> → <strong>Alle Erledigten archivieren</strong> oder <strong>Älter als eine Woche archivieren</strong> entfernt abgeschlossene Tickets aus Erledigt. Sie bleiben erledigt und erscheinen wieder mit <strong>Archivierte anzeigen</strong>; dort holt <strong>Wiederherstellen</strong> eines zurück.",
-      "<strong>Aufgabe abbrechen</strong> am unteren Rand eines Tickets nimmt es vom Board. Ein abgebrochenes oder fehlgeschlagenes Ticket lässt sich mit <strong>Wiederherstellen</strong> zurückholen."
+      "<strong>Aufgabe abbrechen</strong> am unteren Rand eines Tickets nimmt es vom Board. Ein abgebrochenes oder fehlgeschlagenes Ticket lässt sich mit <strong>Wiederherstellen</strong> zurückholen. Fehlgeschlagene Tickets erhalten wieder den Status „In Bearbeitung“. Um ein erledigtes Ticket abzubrechen, verschiebe es zuerst in eine aktive Spalte."
     ]
   },
   "types": {

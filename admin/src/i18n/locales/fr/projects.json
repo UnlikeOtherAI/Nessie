@@ -328,6 +328,7 @@
     "cancelThisTask": "Annuler cette tâche ?",
     "thisTask": "cette tâche",
     "unarchive": "Restaurer",
+    "restoreFailed": "Rétablir le statut « En cours »",
     "restoreStatus": "Restaurer ({{status}})",
     "close": "Fermer",
     "createTask": "Créer la tâche",

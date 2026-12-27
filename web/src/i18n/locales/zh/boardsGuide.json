@@ -164,7 +164,7 @@
     "items": [
       "当工单到达<strong>完成</strong>列时，即视为已完成。",
       "<strong>配置</strong> → <strong>归档所有已完成</strong>或<strong>归档一周前的内容</strong>会将已完成的工单从“完成”列中清除。它们仍然是已完成状态，并可通过<strong>显示已归档</strong>重新找到，在那里，<strong>取消归档</strong>可以将其恢复一张。",
-      "工单底部的<strong>取消任务</strong>会将其从看板中移除。已取消或失败的工单可以通过<strong>恢复</strong>放回。"
+      "工单底部的<strong>取消任务</strong>会将其从看板中移除。已取消或失败的工单可以通过<strong>恢复</strong>放回。失败的工单会恢复为“进行中”。要取消已完成的工单，请先将其移回进行中的列。"
     ]
   },
   "types": {

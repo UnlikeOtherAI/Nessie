@@ -328,6 +328,7 @@
     "cancelThisTask": "Cancel this task?",
     "thisTask": "this task",
     "unarchive": "Unarchive",
+    "restoreFailed": "Restore to In progress",
     "restoreStatus": "Restore ({{status}})",
     "close": "Close",
     "createTask": "Create task",

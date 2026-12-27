@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Restore failed tickets to In progress",
+  "changes": [
+    "Open a failed ticket under Show archived and choose Restore to In progress. Cancelled tickets still return to the first stage of work.",
+    "To cancel a finished ticket, first move it out of Done. Cancel task now appears only when the ticket allows it."
+  ]
+}

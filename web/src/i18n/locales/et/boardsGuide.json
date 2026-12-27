@@ -164,7 +164,7 @@
     "items": [
       "Pilet on lõpetatud, kui see jõuab veergu <strong>Valmis</strong>.",
       "<strong>Seadista</strong> → <strong>Arhiveeri kõik valmis</strong> või <strong>Arhiveeri vanemad kui nädal</strong> eemaldab lõpetatud piletid veerust Valmis. Need jäävad valmis ja ilmuvad uuesti valiku <strong>Näita arhiveeritud</strong> alt, kus <strong>Taasarhiveeri</strong> toob ühe tagasi.",
-      "<strong>Tühista ülesanne</strong> pileti all eemaldab selle tahvlilt. Tühistatud või ebaõnnestunud pileti saab tagasi tuua nupuga <strong>Taasta</strong>."
+      "<strong>Tühista ülesanne</strong> pileti all eemaldab selle tahvlilt. Tühistatud või ebaõnnestunud pileti saab tagasi tuua nupuga <strong>Taasta</strong>. Nurjunud piletid lähevad tagasi olekusse „Töös“. Lõpetatud pileti tühistamiseks tõsta see esmalt aktiivsesse veergu."
     ]
   },
   "types": {

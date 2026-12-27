@@ -106,7 +106,8 @@ const TaskDialogEditor = ({
   // the dialog was opened on or told to use.
   const homeBoardId = task ? task.boardId : pickDestination ? destination.boardId : boardId ?? null
   const { data: homeBoards = [] } = useProjectBoards(open ? fieldsProjectId ?? undefined : undefined)
-  const sourceManaged = homeBoards.some(board => board.id === homeBoardId && board.managedSourceId)
+  const sourceManaged = homeBoards.some(board => board.managedSourceId
+    && (homeBoardId ? board.id === homeBoardId : board.isDefault))
 
   const titleRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
@@ -256,7 +257,8 @@ const TaskDialogEditor = ({
     )
   }
 
-  const archived = task ? isArchivedStatus(task.status) : false
+  const archived = task ? Boolean(task.archivedAt) || isArchivedStatus(task.status) : false
+  const canChangeStatus = !sourceManaged && task?.externalLink?.writeMode !== 'read_only' && task?.status !== 'done'
   // The server decides; a viewer outside the project reads the ticket only.
   const canEdit = !readOnly && (task ? task.viewerCanEdit : true)
     && !projects.find((project) => project.id === fieldsProjectId)?.archivedAt
@@ -465,11 +467,11 @@ const TaskDialogEditor = ({
         <TaskDialogActions
           readOnly={!canEdit}
           archived={archived}
-          canChangeStatus={!sourceManaged}
+          canChangeStatus={canChangeStatus}
           canSubmit={canSubmit}
           onCancel={() => setCancelConfirmOpen(true)}
           onClose={handleClose}
-          onRestore={() => void handleStatus('inbox')}
+          onRestore={(status) => void handleStatus(status)}
           onUnarchive={() => void handleUnarchive()}
           saveStatus={isEdit ? (
             <SaveStatus error={autosave.status.error} onRetry={autosave.status.onRetry} state={autosave.status.state} />
@@ -487,7 +489,7 @@ const TaskDialogEditor = ({
           setCancelConfirmOpen(false)
           void handleStatus('cancelled')
         }}
-        open={cancelConfirmOpen}
+        open={cancelConfirmOpen && canEdit && canChangeStatus && !archived}
         title={task
           ? t('taskDialog.cancelNamed', { title: task.title ?? task.purpose ?? t('taskDialog.thisTask') })
           : t('taskDialog.cancelThisTask')}

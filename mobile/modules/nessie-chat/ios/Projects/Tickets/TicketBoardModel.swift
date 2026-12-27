@@ -103,8 +103,16 @@ struct TicketBoardModel {
   /// The tickets the filters and the search leave.
   let visible: [ChatValue]
 
+  static func restoreStatus(_ status: String) -> String? {
+    switch status {
+    case "failed": return "in_progress"
+    case "cancelled": return "inbox"
+    default: return nil
+    }
+  }
+
   static func isArchived(_ task: ChatValue) -> Bool {
-    !task["archivedAt"].text.isEmpty || ["failed", "cancelled"].contains(task["status"].text)
+    !task["archivedAt"].text.isEmpty || restoreStatus(task["status"].text) != nil
   }
 
   static func column(of task: ChatValue) -> String {

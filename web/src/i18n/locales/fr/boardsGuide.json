@@ -164,7 +164,7 @@
     "items": [
       "Un ticket est terminé lorsqu’il atteint une colonne <strong>Terminé</strong>.",
       "<strong>Configurer</strong> → <strong>Archiver tout ce qui est terminé</strong> ou <strong>Archiver ce qui date de plus d’une semaine</strong> retire les tickets terminés de la colonne Terminé. Ils restent terminés et réapparaissent avec <strong>Afficher les archives</strong>, où <strong>Désarchiver</strong> en remet un en place.",
-      "<strong>Annuler la tâche</strong>, en bas d’un ticket, le retire du tableau. Un ticket annulé ou en échec peut être remis en place avec <strong>Restaurer</strong>."
+      "<strong>Annuler la tâche</strong>, en bas d’un ticket, le retire du tableau. Un ticket annulé ou en échec peut être remis en place avec <strong>Restaurer</strong>. Les tickets en échec repassent au statut « En cours ». Pour annuler un ticket terminé, déplacez-le d’abord dans une colonne active."
     ]
   },
   "types": {

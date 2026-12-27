@@ -164,7 +164,7 @@
     "items": [
       "Verkmiði er kláraður þegar hann nær <strong>Lokið</strong>-dálki.",
       "<strong>Stilla</strong> → <strong>Geyma allt lokið</strong> eða <strong>Geyma eldra en viku</strong> hreinsar kláruð verkefni út úr Lokið. Þau haldast kláruð og birtast aftur undir <strong>Sýna geymd</strong>, þar sem <strong>Taka úr geymslu</strong> skilar einu þeirra.",
-      "<strong>Hætta við verkefni</strong>, neðst á verkmiða, tekur hann af borðinu. Hætt við eða mistekinn verkmiði er hægt að setja aftur með <strong>Endurheimta</strong>."
+      "<strong>Hætta við verkefni</strong>, neðst á verkmiða, tekur hann af borðinu. Hætt við eða mistekinn verkmiði er hægt að setja aftur með <strong>Endurheimta</strong>. Verkmiðar sem mistókust fara aftur í vinnslu. Til að hætta við lokið verk skaltu fyrst færa verkmiðann í virkan dálk."
     ]
   },
   "types": {

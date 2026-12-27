@@ -164,7 +164,7 @@
     "items": [
       "Et ticket er færdigt, når det når en kolonne <strong>Færdig</strong>.",
       "<strong>Konfigurér</strong> → <strong>Arkivér alle færdige</strong> eller <strong>Arkivér ældre end en uge</strong> rydder færdige tickets ud af Færdig. De forbliver færdige og kommer tilbage med <strong>Vis arkiverede</strong>, hvor <strong>Fjern fra arkiv</strong> henter ét tilbage.",
-      "<strong>Annullér opgave</strong>, nederst på et ticket, fjerner det fra tavlen. Et annulleret eller mislykket ticket kan sættes tilbage med <strong>Gendan</strong>."
+      "<strong>Annullér opgave</strong>, nederst på et ticket, fjerner det fra tavlen. Et annulleret eller mislykket ticket kan sættes tilbage med <strong>Gendan</strong>. Mislykkede tickets vender tilbage til I gang. Flyt først et afsluttet ticket til en aktiv kolonne, hvis du vil annullere det."
     ]
   },
   "types": {
