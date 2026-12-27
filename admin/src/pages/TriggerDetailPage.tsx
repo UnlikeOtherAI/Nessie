@@ -81,7 +81,7 @@ export function useTriggerDetail(triggerId: string | undefined) {
   const canTakeOver = !readOnly && Boolean(trigger.agentId)
     && trigger.visibility === 'team' && trigger.status === 'needs_reauthorization'
   const managedName = managedTriggerNameKey(trigger)
-  const typeLabel = trigger.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(trigger)
+  const typeLabel = getTriggerTypeLabel(trigger)
   const title = feedbackOnly ? t('repository.name') : manualStart ? t('detail.privateManualStart')
     : managedName ? t(managedName) : trigger.name ?? (trigger.type === 'manual' ? typeLabel : trigger.type)
   const status = manualStart ? deliveryStatusSentence('delivered') : triggerStateSentence(trigger)

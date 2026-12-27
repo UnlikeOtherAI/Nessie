@@ -7,6 +7,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkIntervalClock } from './interval-edit.mjs'
+import { checkScheduleChoices } from './timing-checks.mjs'
 
 /**
  * The agent's Triggers tab, headless, at 1280 and 390 px
@@ -299,15 +300,7 @@ const doorways = async (browser, viewport) => {
     const { context, errors, page } = await open(browser, viewport.options, 'scenario=conversation')
     await page.getByRole('button', { name: 'Add a trigger yourself', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Create a trigger' })
-    await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
-    const name = dialog.locator('#trigger-name')
-    const message = dialog.locator('#trigger-name-error')
-    await message.waitFor()
-    assert.equal(await name.getAttribute('aria-invalid'), 'true')
-    assert.equal(await name.getAttribute('aria-describedby'), 'trigger-name-error')
-    assert.ok(await name.evaluate(input => input === document.activeElement))
-    await name.fill('Weekly summary')
-    await message.waitFor({ state: 'hidden' })
+    await checkScheduleChoices(dialog)
     assert.deepEqual((await state(page)).posted, [])
     assert.deepEqual(errors, [], label)
     await context.close()

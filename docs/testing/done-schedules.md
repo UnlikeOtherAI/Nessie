@@ -76,7 +76,15 @@ the row and the page show a single inline error without a duplicate toast.
 The second **Pause** must clear the error and show **Turned off**.
 
 In **Add a trigger yourself**, submitting a blank name must focus the name
-field and show its inline error without saving. Edit **Disk space watch**
+field and show its inline error without saving. Name it, choose **Schedule**
+and submit without a time. **Run at** must receive focus and clear its error
+when filled. Switch to **Cron**, submit with no repeat choice and expect one
+message linked to **Repeats** and focus on **Hourly**. Choose **Hourly**, then
+**Daily 9:00**. Only the last choice is pressed. A custom time under
+**Advanced** clears that selection. Clear the expression, submit and correct
+the time to dismiss the message. The fixture should record no writes.
+
+Edit **Disk space watch**
 and leave **Every N minutes** with `1.9` entered. The field must show an
 error without saving. Correct it to `1e2` and leave the field. The editor
 must save once with an interval of 100 minutes. With `&clock=hold` the fixture

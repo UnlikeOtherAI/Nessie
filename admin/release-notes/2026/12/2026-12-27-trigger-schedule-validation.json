@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find missing times in a schedule",
+  "changes": [
+    "The trigger editor points to the missing time or repeat choice and clears the message when you edit it. Screen readers announce the selected preset.",
+    "Trigger types in the list, details and editor now use your display language."
+  ]
+}
