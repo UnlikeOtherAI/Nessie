@@ -38,6 +38,7 @@
   "andValue": "Y valor",
   "and": "y",
   "find": "Buscar",
+  "matchPosition": "{{position}} de {{total}}",
   "previousMatch": "Coincidencia anterior",
   "nextMatch": "Siguiente coincidencia",
   "invalidRegex": "La expresión regular aún no es válida.",

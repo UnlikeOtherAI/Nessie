@@ -38,6 +38,7 @@
   "andValue": "Und Wert",
   "and": "und",
   "find": "Suchen",
+  "matchPosition": "{{position}} von {{total}}",
   "previousMatch": "Vorheriger Treffer",
   "nextMatch": "Nächster Treffer",
   "invalidRegex": "Das ist noch kein gültiger regulärer Ausdruck.",

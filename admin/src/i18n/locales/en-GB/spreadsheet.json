@@ -38,6 +38,7 @@
   "andValue": "And value",
   "and": "and",
   "find": "Find",
+  "matchPosition": "{{position}} of {{total}}",
   "previousMatch": "Previous match",
   "nextMatch": "Next match",
   "invalidRegex": "That is not a valid regular expression yet.",

@@ -38,6 +38,7 @@
   "andValue": "E valore",
   "and": "e",
   "find": "Trova",
+  "matchPosition": "{{position}} di {{total}}",
   "previousMatch": "Corrispondenza precedente",
   "nextMatch": "Corrispondenza successiva",
   "invalidRegex": "Questa espressione regolare non è ancora valida.",
