@@ -421,6 +421,9 @@ const apiClient = {
     calls.push({ path, body })
     if (path.endsWith('/mandatory-actions')) return mandatory.put(body as unknown as Parameters<typeof mandatory.put>[0])
     if (path === `/api/v1/integrations/app-connections/${editableAccount.id}/audience`) {
+      if (params.has('holdAudience')) await new Promise<void>((resolve) => {
+        window.addEventListener('resume-audience-save', () => resolve(), { once: true })
+      })
       editableAccount = {
         ...editableAccount,
         ...(body.accountLabel !== undefined ? { accountLabel: body.accountLabel || undefined } : {}),
