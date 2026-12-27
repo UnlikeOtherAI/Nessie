@@ -106,6 +106,16 @@ const ReplaceBodySchema = z.object({
   selection: SpreadsheetSelectionSchema.optional(),
   /** `false` replaces only the match in the first cell of `selection`. */
   all: z.boolean().optional(),
+}).superRefine(({ all, scope, selection, sheet }, context) => {
+  // Only an unscoped request may infer workbook scope from a missing sheet.
+  // An incomplete single-cell or range request must never widen the write.
+  const needsSelection = all === false || scope === 'range'
+  if ((needsSelection || scope === 'sheet') && sheet === undefined) {
+    context.addIssue({ code: 'custom', path: ['sheet'], message: 'Choose a sheet for this replacement.' })
+  }
+  if (needsSelection && !selection) {
+    context.addIssue({ code: 'custom', path: ['selection'], message: 'Choose the cells to replace.' })
+  }
 })
 
 type ReplaceBody = z.infer<typeof ReplaceBodySchema>
