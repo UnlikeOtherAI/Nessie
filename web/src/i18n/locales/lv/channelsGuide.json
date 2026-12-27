@@ -100,7 +100,7 @@
     "title": "Nosūtīt tiešo ziņu",
     "steps": [
       "Nospiediet <strong>Izveidot</strong> un izvēlieties <strong>Ziņojums</strong>. Atveras lapa <strong>Jauns ziņojums</strong>.",
-      "Laukā <strong>Kam</strong> meklējiet cilvēkus vai aģentus un izvēlieties tos.",
+      "Laukā <strong>Kam</strong> meklējiet cilvēkus vai aģentus un izvēlieties tos. Tīmekļa versijā brīdinājums par trūkstošu adresātu pazūd, tiklīdz izvēlaties adresātu. Melnraksts saglabājas.",
       "Uzrakstiet ziņojumu un nosūtiet to. Saruna parādās sadaļā <strong>Tiešās ziņas</strong>."
     ],
     "items": [

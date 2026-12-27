@@ -100,7 +100,7 @@
     "title": "Közvetlen üzenet küldése",
     "steps": [
       "Nyomja meg a <strong>Létrehozás</strong> gombot, és válassza az <strong>Üzenet</strong> lehetőséget. Megnyílik az <strong>Új üzenet</strong> oldal.",
-      "A <strong>Címzett</strong> mezőbe írjon be személyeket vagy ügynököket keresésre, és válassza ki őket.",
+      "A <strong>Címzett</strong> mezőbe írjon be személyeket vagy ügynököket keresésre, és válassza ki őket. A webes felületen a hiányzó címzettre vonatkozó figyelmeztetés azonnal eltűnik, amint kiválaszt egy címzettet. A piszkozat megmarad.",
       "Írja meg az üzenetét, és küldje el. A beszélgetés a <strong>Közvetlen üzenetek</strong> alatt jelenik meg."
     ],
     "items": [

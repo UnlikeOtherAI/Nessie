@@ -100,7 +100,7 @@
     "title": "Odeslání přímé zprávy",
     "steps": [
       "Stiskněte <strong>Vytvořit</strong> a zvolte <strong>Napsat</strong>. Otevře se stránka <strong>Nová zpráva</strong>.",
-      "V poli <strong>Komu</strong> vyhledejte lidi nebo agenty a vyberte je.",
+      "V poli <strong>Komu</strong> vyhledejte lidi nebo agenty a vyberte je. Na webu upozornění na chybějícího příjemce zmizí, jakmile někoho vyberete. Rozepsaná zpráva zůstane zachovaná.",
       "Napište zprávu a odešlete ji. Konverzace se objeví pod <strong>Soukromé zprávy</strong>."
     ],
     "items": [

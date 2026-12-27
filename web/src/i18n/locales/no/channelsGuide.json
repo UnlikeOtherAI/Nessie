@@ -100,7 +100,7 @@
     "title": "Send en direktemelding",
     "steps": [
       "Trykk på <strong>Opprett</strong> og velg <strong>Melding</strong>. Siden <strong>Ny melding</strong> åpnes.",
-      "Søk etter personer eller agenter under <strong>Til</strong> og velg dem.",
+      "Søk etter personer eller agenter under <strong>Til</strong> og velg dem. På nettet forsvinner varselet om at det mangler en mottaker så snart du velger en. Utkastet blir liggende.",
       "Skriv meldingen og send den. Samtalen vises under <strong>Direktemeldinger</strong>."
     ],
     "items": [

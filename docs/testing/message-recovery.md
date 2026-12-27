@@ -39,6 +39,12 @@ The second identical send counts as delivered once the pending bubble is gone,
 both messages remain and the editor is empty and unlocked. Immediately type
 `@Goal` and pick **Goal helper**. The choice must stay available after the
 previous send took focus away. The retry must carry the same agent identity.
+
+On **New message**, try sending a draft before choosing a recipient. The
+warning clears as soon as you choose Taylor. Removing Taylor and trying again
+brings the warning back. Selecting Taylor again keeps the draft and makes no
+conversation or message request until you send.
+
 Phone and desktop screenshots are saved under
 `NESSIE_COMPOSER_RECOVERY_ARTIFACTS_DIR` when set; use an evidence directory
 outside a disposable worktree.

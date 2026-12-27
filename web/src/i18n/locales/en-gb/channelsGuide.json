@@ -100,7 +100,7 @@
     "title": "Send a direct message",
     "steps": [
       "Press <strong>Create</strong> and choose <strong>Message</strong>. The <strong>New message</strong> page opens.",
-      "In <strong>To</strong>, search for people or agents and choose them.",
+      "In <strong>To</strong>, search for people or agents and choose them. On the web, choosing a recipient clears the missing recipient warning and keeps your draft.",
       "Write your message and send it. The conversation appears under <strong>Direct messages</strong>."
     ],
     "items": [

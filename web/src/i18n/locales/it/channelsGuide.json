@@ -100,7 +100,7 @@
     "title": "Invia un messaggio diretto",
     "steps": [
       "Premi <strong>Crea</strong> e scegli <strong>Messaggio</strong>. Si apre la pagina <strong>Nuovo messaggio</strong>.",
-      "In <strong>A</strong>, cerca persone o agenti e scegli quelli giusti.",
+      "In <strong>A</strong>, cerca persone o agenti e scegli quelli giusti. Sul web, l’avviso che manca un destinatario scompare appena ne scegli uno. La bozza rimane intatta.",
       "Scrivi il messaggio e invialo. La conversazione compare sotto <strong>Messaggi diretti</strong>."
     ],
     "items": [

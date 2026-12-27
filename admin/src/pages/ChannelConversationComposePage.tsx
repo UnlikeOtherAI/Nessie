@@ -42,6 +42,8 @@ import {
   storableComposerAttachments,
 } from '../components/features/channels/composer-draft'
 
+type ComposeError = { kind: 'recipient' } | { kind: 'send'; message: string }
+
 export const ChannelConversationComposePage = () => {
   const { t } = useTranslation('channels')
   const location = useLocation()
@@ -79,7 +81,7 @@ export const ChannelConversationComposePage = () => {
   const attachments = useComposerAttachments()
   const addFiles = attachments.addFiles
   const [attachmentsRevisionReady, setAttachmentsRevisionReady] = useState<number | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ComposeError | null>(null)
   const isPending = isSubmitting || startConversation.isPending || sendMessage.isPending
   const hasUnresolvedAttempt = Boolean(draft.draft.sendAttempt) && !isPending
   const activeDraftContextRef = useRef({ draftKey: composerDraftKey, generation: 0 })
@@ -107,6 +109,7 @@ export const ChannelConversationComposePage = () => {
   const setRecipients = useCallback((value: Recipient[]) => {
     if (sending.current || sendAttempt) return
     setDraft((current) => ({ ...current, recipients: value }))
+    if (value.length) setError((current) => current?.kind === 'recipient' ? null : current)
   }, [sendAttempt, setDraft])
   const dropFiles = useCallback((files: File[]) => {
     if (!sending.current && !sendAttempt) addFiles(files)
@@ -167,7 +170,7 @@ export const ChannelConversationComposePage = () => {
     initialDraft?: ChannelConversationDraft,
   ) => {
     if (attempt.creditBudgetIntentInvalid) {
-      setError(t('composer.creditCapInvalid'))
+      setError({ kind: 'send', message: t('composer.creditCapInvalid') })
       return
     }
     if (sending.current || !composerDraftKey) return
@@ -238,7 +241,7 @@ export const ChannelConversationComposePage = () => {
         activeAttemptIdRef.current = null
       }
       setError(definitiveRefusal || isSendAccessRefusal(err)
-        ? formErrorMessage(err, t('compose.startError')) : null)
+        ? { kind: 'send', message: formErrorMessage(err, t('compose.startError')) } : null)
     } finally {
       sending.current = false
       setIsSubmitting(false)
@@ -260,7 +263,7 @@ export const ChannelConversationComposePage = () => {
       }
       if (recipients.length === 0) {
         restoreText(content)
-        setError(t('compose.chooseRecipient'))
+        setError({ kind: 'recipient' })
         addressInputRef.current?.focus()
         return
       }
@@ -406,7 +409,7 @@ export const ChannelConversationComposePage = () => {
                   }}
                   onSubmitText={(text, agentMentions) => void submit(text, agentMentions)}
                   placeholder={t('compose.messagePlaceholder')}
-                  sendError={error}
+                  sendError={error?.kind === 'recipient' ? t('compose.chooseRecipient') : error?.message ?? null}
                   // The questions a send can raise in an existing conversation
                   // do not arise before one exists. Every mention here names a
                   // recipient, and the send makes each a member, so nobody can
