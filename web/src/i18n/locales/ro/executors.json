@@ -257,7 +257,8 @@
     "items": [
       "Deschideți un rând pentru <strong>Overview</strong>, starea conexiunii computerului și ce poate face acesta. Utilizați <strong>Sessions</strong> în antet pentru a găsi sesiuni pe computerele dvs.",
       "Pentru computerele unui proiect, deschideți <strong>Settings</strong> › <strong>Computers</strong> ale proiectului respectiv. Dacă o modificare a folderului local necesită aprobarea dvs., utilizați <strong>Review edits</strong> deasupra listei.",
-      "<strong>Online</strong> înseamnă că aparatul este conectat. Verificați <strong>People</strong> și <strong>Agents</strong> pe pagina computerului pentru acces. Dacă aparatul este <strong>Offline</strong> sau <strong>Oprit</strong>, urmați <recovery>Readuceți un computer online</recovery>."
+      "<strong>Online</strong> înseamnă că aparatul este conectat. Verificați <strong>People</strong> și <strong>Agents</strong> pe pagina computerului pentru acces. Dacă aparatul este <strong>Offline</strong> sau <strong>Oprit</strong>, urmați <recovery>Readuceți un computer online</recovery>.",
+      "Dacă lista de sesiuni este goală, cereți unui agent cu acces la computer să înceapă o sesiune. Dacă Nessie așteaptă T3 Code, lăsați T3 Code și Nessie Computer să ruleze."
     ]
   },
   "overview": {

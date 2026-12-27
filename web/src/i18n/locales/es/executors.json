@@ -257,7 +257,8 @@
     "items": [
       "Abre una fila para ver <strong>Descripción general</strong>, el estado de conexión del ordenador y qué puede hacer. Usa <strong>Sesiones</strong> en el encabezado para encontrar sesiones en tus ordenadores.",
       "Para los ordenadores de un proyecto, abre <strong>Configuración</strong> › <strong>Ordenadores</strong> de ese proyecto. Si un cambio de carpeta local necesita tu aprobación, usa <strong>Revisar cambios</strong> encima de la lista.",
-      "<strong>En línea</strong> significa que la máquina está conectada. Comprueba <strong>Personas</strong> y <strong>Agentes</strong> en la página del ordenador para consultar el acceso. Si la máquina está <strong>Sin conexión</strong> o <strong>Desactivada</strong>, sigue <recovery>Vuelve a conectar un ordenador</recovery>."
+      "<strong>En línea</strong> significa que la máquina está conectada. Comprueba <strong>Personas</strong> y <strong>Agentes</strong> en la página del ordenador para consultar el acceso. Si la máquina está <strong>Sin conexión</strong> o <strong>Desactivada</strong>, sigue <recovery>Vuelve a conectar un ordenador</recovery>.",
+      "Si la lista de sesiones está vacía, pide a un agente con acceso al ordenador que inicie una sesión. Si Nessie está esperando a T3 Code, deja abiertos T3 Code y Nessie Computer."
     ]
   },
   "overview": {

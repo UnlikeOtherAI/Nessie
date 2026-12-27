@@ -257,7 +257,8 @@
     "items": [
       "Öppna en rad för <strong>Översikt</strong>, datorns anslutningsstatus och vad den kan göra. Använd <strong>Sessioner</strong> i rubriken för att hitta sessioner på dina datorer.",
       "För ett projekts datorer öppnar du projektets <strong>Inställningar</strong> › <strong>Datorer</strong>. Om en lokal mappändring behöver ditt godkännande använder du <strong>Granska ändringar</strong> ovanför listan.",
-      "<strong>Online</strong> betyder att maskinen är ansluten. Kontrollera <strong>Personer</strong> och <strong>Agenter</strong> på datorns sida för åtkomst. Om maskinen är <strong>Offline</strong> eller <strong>Avstängd</strong> följer du <recovery>Få en dator online igen</recovery>."
+      "<strong>Online</strong> betyder att maskinen är ansluten. Kontrollera <strong>Personer</strong> och <strong>Agenter</strong> på datorns sida för åtkomst. Om maskinen är <strong>Offline</strong> eller <strong>Avstängd</strong> följer du <recovery>Få en dator online igen</recovery>.",
+      "Om listan över sessioner är tom kan du be en agent med åtkomst till datorn att starta en session. Om Nessie väntar på T3 Code ska du låta T3 Code och Nessie Computer vara igång."
     ]
   },
   "overview": {

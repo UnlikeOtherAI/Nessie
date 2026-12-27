@@ -257,7 +257,8 @@
     "items": [
       "Open een rij voor <strong>Overzicht</strong>, de verbindingsstatus van de computer en wat hij kan. Gebruik <strong>Sessies</strong> in de kop om sessies op al je computers te vinden.",
       "Open voor de computers van een project <strong>Instellingen</strong> › <strong>Computers</strong> van dat project. Moet een wijziging van een lokale map door jou worden goedgekeurd, gebruik dan <strong>Bewerkingen controleren</strong> boven de lijst.",
-      "<strong>Online</strong> betekent dat de machine is verbonden. Controleer <strong>Mensen</strong> en <strong>Agents</strong> op de computerpagina voor toegang. Is de machine <strong>Offline</strong> of <strong>Uitgeschakeld</strong>, volg dan <recovery>Een computer weer online krijgen</recovery>."
+      "<strong>Online</strong> betekent dat de machine is verbonden. Controleer <strong>Mensen</strong> en <strong>Agents</strong> op de computerpagina voor toegang. Is de machine <strong>Offline</strong> of <strong>Uitgeschakeld</strong>, volg dan <recovery>Een computer weer online krijgen</recovery>.",
+      "Als de lijst met sessies leeg is, vraag dan een agent met toegang tot de computer om een sessie te starten. Als Nessie op T3 Code wacht, laat je T3 Code en Nessie Computer draaien."
     ]
   },
   "overview": {

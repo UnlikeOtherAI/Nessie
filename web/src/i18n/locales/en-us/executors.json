@@ -257,7 +257,8 @@
     "items": [
       "Open a row for <strong>Overview</strong>, the computer’s connection status and what it can do. Use <strong>Sessions</strong> in the header to find sessions across your computers.",
       "For a project’s computers, open that project’s <strong>Settings</strong> › <strong>Computers</strong>. If a local folder change needs your approval, use <strong>Review edits</strong> above the list.",
-      "<strong>Online</strong> means the machine is connected. Check <strong>People</strong> and <strong>Agents</strong> on the computer’s page for access. If the machine is <strong>Offline</strong> or <strong>Turned off</strong>, follow <recovery>Get a computer back online</recovery>."
+      "<strong>Online</strong> means the machine is connected. Check <strong>People</strong> and <strong>Agents</strong> on the computer’s page for access. If the machine is <strong>Offline</strong> or <strong>Turned off</strong>, follow <recovery>Get a computer back online</recovery>.",
+      "If the session list is empty, ask an agent with access to the computer to start a session. If Nessie is waiting for T3 Code, keep T3 Code and Nessie Computer running."
     ]
   },
   "overview": {

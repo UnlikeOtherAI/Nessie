@@ -257,7 +257,8 @@
     "items": [
       "Otvorite redak za <strong>Pregled</strong>, status veze računari i ono šta može raditi. Koristite <strong>Sesije</strong> u zaglavlju da biste pronašli sesije na svojim računarima.",
       "Za računari projekta otvorite njegove <strong>Postavke</strong> › <strong>Računala</strong>. Ako promjena lokalne mape treba vaše odobrenje, koristite <strong>Pregledaj izmjene</strong> iznad spiska.",
-      "<strong>Na mreži</strong> znači da je stroj povezan. Na stranici računari proverite <strong>Osobe</strong> i <strong>Agenti</strong> za pristup. Ako je stroj <strong>Izvan mreže</strong> ili <strong>Isključen</strong>, slijedite <recovery>Vratite računar na mrežu</recovery>."
+      "<strong>Na mreži</strong> znači da je stroj povezan. Na stranici računari proverite <strong>Osobe</strong> i <strong>Agenti</strong> za pristup. Ako je stroj <strong>Izvan mreže</strong> ili <strong>Isključen</strong>, slijedite <recovery>Vratite računar na mrežu</recovery>.",
+      "Ako je lista sesija prazna, zamolite agenta koji ima pristup računaru da pokrene sesiju. Ako Nessie čeka T3 Code, ostavite T3 Code i Nessie Computer da rade."
     ]
   },
   "overview": {

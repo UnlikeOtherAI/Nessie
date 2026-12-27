@@ -30,6 +30,9 @@ administrator and for a reader who may only use the computer (`access=team`).
 In Sessions, filter to Codex, reload the empty result, then choose Claude and All.
 The linked ticket reappears on the same computer. The catalogue reserves `page`
 for pagination and clears it when the source changes.
+The same journey opens the cross-computer Sessions page with an empty retained
+directory. It checks a delayed local read, refusal, Retry, a successful empty
+read and a connected computer waiting for its first T3 snapshot.
 `admin/test/computer-page-data.test.ts` pins how API answers become the
 page's model.
 

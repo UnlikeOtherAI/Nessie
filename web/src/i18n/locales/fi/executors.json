@@ -257,7 +257,8 @@
     "items": [
       "Avaa rivi <strong>Yleiskatsaus</strong>, tietokoneen yhteyden tila ja sen toiminnot. Käytä otsikon <strong>Istunnot</strong>-kohtaa löytääksesi istunnot eri tietokoneillasi.",
       "Jos kyseessä on projektin tietokone, avaa projektin <strong>Asetukset</strong> › <strong>Tietokonet</strong>. Jos paikallisen kansion muutos vaatii hyväksynnän, valitse luettelon yläpuolella oleva <strong>Tarkista muokkaukset</strong>.",
-      "<strong>Online</strong> tarkoittaa, että laite on yhdistetty. Tarkista käyttöoikeudet tietokoneen sivulta <strong>Ihmiset</strong> ja <strong>Agentit</strong>. Jos laite on <strong>Offline</strong> tai <strong>Pois päältä</strong>, noudata ohjeita <recovery>Tietokoneen palauttaminen verkkoon</recovery>."
+      "<strong>Online</strong> tarkoittaa, että laite on yhdistetty. Tarkista käyttöoikeudet tietokoneen sivulta <strong>Ihmiset</strong> ja <strong>Agentit</strong>. Jos laite on <strong>Offline</strong> tai <strong>Pois päältä</strong>, noudata ohjeita <recovery>Tietokoneen palauttaminen verkkoon</recovery>.",
+      "Jos istuntoluettelo on tyhjä, pyydä agenttia, jolla on pääsy tietokoneelle, aloittamaan istunto. Jos Nessie odottaa T3 Codea, pidä T3 Code ja Nessie Computer käynnissä."
     ]
   },
   "overview": {

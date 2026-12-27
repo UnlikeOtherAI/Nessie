@@ -257,7 +257,8 @@
     "items": [
       "行を開くと<strong>概要</strong>、コンピューターの接続ステータス、実行可能な内容を確認できます。コンピューター全体のセッションを見つけるには、ヘッダーの<strong>セッション</strong>を使います。",
       "プロジェクトのコンピューターでは、そのプロジェクトの<strong>設定</strong> › <strong>コンピューター</strong>を開きます。ローカルフォルダーの変更に承認が必要な場合は、一覧の上にある<strong>編集を確認</strong>を使います。",
-      "<strong>オンライン</strong>はマシンが接続されていることを意味します。アクセスについてはコンピューターのページの<strong>人</strong>と<strong>エージェント</strong>を確認します。マシンが<strong>オフライン</strong>または<strong>オフにしました</strong>の場合は、<recovery>コンピューターをオンラインに戻す</recovery>に従います。"
+      "<strong>オンライン</strong>はマシンが接続されていることを意味します。アクセスについてはコンピューターのページの<strong>人</strong>と<strong>エージェント</strong>を確認します。マシンが<strong>オフライン</strong>または<strong>オフにしました</strong>の場合は、<recovery>コンピューターをオンラインに戻す</recovery>に従います。",
+      "セッションの一覧が空の場合は、コンピューターにアクセスできるエージェントにセッションの開始を依頼してください。Nessie が T3 Code を待機中の場合は、T3 Code と Nessie Computer を起動したままにしてください。"
     ]
   },
   "overview": {

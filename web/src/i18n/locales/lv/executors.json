@@ -257,7 +257,8 @@
     "items": [
       "Atveriet rindu, lai redzētu <strong>Overview</strong>, datora savienojuma statusu un tā iespējas. Izmantojiet galvenes <strong>Sessions</strong>, lai atrastu sesijas visos savos datoros.",
       "Projekta datoriem atveriet šī projekta <strong>Settings</strong> › <strong>Computers</strong>. Ja lokālās mapes maiņai nepieciešams jūsu apstiprinājums, virs saraksta izmantojiet <strong>Review edits</strong>.",
-      "<strong>Online</strong> nozīmē, ka mašīna ir savienota. Datora lapā pārbaudiet <strong>People</strong> un <strong>Agents</strong>, lai redzētu piekļuvi. Ja mašīna ir <strong>Offline</strong> vai <strong>Turned off</strong>, izpildiet <recovery>Atgrieziet datoru tiešsaistē</recovery>."
+      "<strong>Online</strong> nozīmē, ka mašīna ir savienota. Datora lapā pārbaudiet <strong>People</strong> un <strong>Agents</strong>, lai redzētu piekļuvi. Ja mašīna ir <strong>Offline</strong> vai <strong>Turned off</strong>, izpildiet <recovery>Atgrieziet datoru tiešsaistē</recovery>.",
+      "Ja sesiju saraksts ir tukšs, lūdziet aģentam, kuram ir piekļuve datoram, sākt sesiju. Ja Nessie gaida T3 Code, atstājiet T3 Code un Nessie Computer ieslēgtus."
     ]
   },
   "overview": {

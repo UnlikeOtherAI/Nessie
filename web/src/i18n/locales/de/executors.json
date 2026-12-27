@@ -257,7 +257,8 @@
     "items": [
       "Öffnen Sie einen Eintrag, um die <strong>Übersicht</strong>, den Verbindungsstatus des Computers und seine Funktionen zu sehen. Wählen Sie in der Kopfzeile <strong>Sitzungen</strong>, um Sitzungen auf allen Ihren Computern zu finden.",
       "Öffnen Sie für die Computer eines Projekts dessen <strong>Einstellungen</strong> › <strong>Computer</strong>. Wenn eine lokale Ordneränderung Ihre Genehmigung benötigt, wählen Sie oberhalb der Liste <strong>Änderungen prüfen</strong>.",
-      "<strong>Online</strong> bedeutet, dass der Rechner verbunden ist. Prüfen Sie auf der Computerseite unter <strong>Personen</strong> und <strong>Agents</strong> den Zugriff. Ist der Rechner <strong>Offline</strong> oder <strong>Ausgeschaltet</strong>, folgen Sie der Anleitung <recovery>Computer wieder online bringen</recovery>."
+      "<strong>Online</strong> bedeutet, dass der Rechner verbunden ist. Prüfen Sie auf der Computerseite unter <strong>Personen</strong> und <strong>Agents</strong> den Zugriff. Ist der Rechner <strong>Offline</strong> oder <strong>Ausgeschaltet</strong>, folgen Sie der Anleitung <recovery>Computer wieder online bringen</recovery>.",
+      "Wenn die Sitzungsliste leer ist, bitte einen Agenten mit Zugriff auf den Computer, eine Sitzung zu starten. Wenn Nessie auf T3 Code wartet, lass T3 Code und Nessie Computer laufen."
     ]
   },
   "overview": {
