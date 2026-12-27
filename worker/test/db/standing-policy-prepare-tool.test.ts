@@ -191,7 +191,7 @@ runDatabaseTest('on-demand inspection describes Computers access without exposin
   const inspect = () => runExecutorInspectTool(context, { executorId: s.executorId })
   const ownerView = (await inspect()).outputPreview
   assert.match(ownerView, /manage=true/)
-  assert.match(ownerView, /ticket work: uses existing agent access in Computers; machine is online/)
+  assert.match(ownerView, /ticket work: uses existing agent access in Computers; computer is online/)
   await assert.rejects(runExecutorInspectTool(await contextFor(prisma, s, designerIn(s, 'colleague')), {
     executorId: s.executorId,
   }), { message: 'Executor not found.' })
@@ -203,7 +203,7 @@ runDatabaseTest('on-demand inspection describes Computers access without exposin
     descriptor: descriptor as unknown as Prisma.InputJsonValue,
   } })
   const inspected = (await inspect()).outputPreview
-  assert.match(inspected, /ticket work: uses existing agent access in Computers; machine is online/)
+  assert.match(inspected, /ticket work: uses existing agent access in Computers; computer is online/)
   assert.doesNotMatch(inspected, /ticket work: not yet|approve the new revision/)
   await prisma.executorPrivateAssignment.update({
     where: { executorId_userId: { executorId: s.executorId, userId: s.authorId } },

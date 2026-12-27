@@ -11,7 +11,7 @@ import type { RouteDeps } from '../../src/routes/types.js'
 export const REVIEW_CARD = {
   schemaVersion: 1,
   title: 'Confirm a computer change',
-  subtitle: 'Pause this executor',
+  subtitle: 'Pause this computer',
   blocks: [{ type: 'text', markdown: 'Review opens exactly what changes.' }],
   actions: [{ key: 'review', label: 'Review', style: 'primary', submits: true }],
 }
