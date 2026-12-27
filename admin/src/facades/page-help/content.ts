@@ -112,7 +112,7 @@ const calendar = (t: HelpText): PageHelp => ({
       steps: [1, 2, 3, 4].map(step => t(`help.mine.step${step}`)), after: [t('help.mine.after')] },
     { ...passage(t, 'help.shifts.title', 'help.shifts.body1', 'help.shifts.body2'),
       steps: [1, 2, 3, 4, 5].map(step => t(`help.shifts.step${step}`)),
-      after: [1, 2, 3, 4].map(after => t(`help.shifts.after${after}`)) },
+      after: [1, 2, 3, 4, 5].map(after => t(`help.shifts.after${after}`)) },
     ...titled(t, 'help', 'shows', 'sharing'),
     { title: t('help.steps.title'), steps: [1, 2, 3, 4, 5].map(step => t(`help.steps.step${step}`)) },
     ...titled(t, 'help', 'unknown', 'agents'),

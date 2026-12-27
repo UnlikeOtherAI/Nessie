@@ -215,7 +215,8 @@
       "after1": "Nessie segnala ciò che merita un’occhiata: qualcuno su due turni nello stesso momento, assente o fuori dall’orario di lavoro, un tragitto troppo breve, troppo poco riposo, un mezzo preso due volte o troppe poche persone. Ti avvisa e non ti blocca mai.",
       "after2": "Chi ha pianificato un turno viene avvisato quando qualcuno che ne fa parte non può farlo. Se un turno ha ancora bisogno di persone, chiunque nel team può premere <strong>Prendi questo turno</strong>.",
       "after3": "Ciò che è pianificato per un progetto, un ticket o un cliente compare anche nella sua pagina, sotto <strong>Pianificato</strong>.",
-      "after4": "Nella vista giornaliera, le frecce spostano la data di un giorno alla volta. Vengono pubblicate solo le bozze di quel giorno. Se il luogo è stato salvato ma il turno no, lascia selezionato il luogo salvato e riprova."
+      "after4": "Sul web, ogni volta che rimuovi un evento o un turno ricorrente, viene selezionata solo quella data. Per rimuovere anche altre date, selezionale di nuovo.",
+      "after5": "Nella vista giornaliera, le frecce spostano la data di un giorno alla volta. Vengono pubblicate solo le bozze di quel giorno. Se il luogo è stato salvato ma il turno no, lascia selezionato il luogo salvato e riprova."
     }
   },
   "nessie": {

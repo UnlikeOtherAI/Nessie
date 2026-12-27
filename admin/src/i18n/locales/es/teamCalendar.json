@@ -215,7 +215,8 @@
       "after1": "Nessie marca lo que conviene revisar: alguien en dos turnos a la vez, ausente o fuera de su horario de trabajo, un desplazamiento demasiado corto, poco descanso, una furgoneta reservada dos veces o muy pocas personas. Te avisa, y nunca te impide nada.",
       "after2": "Quien planificó un turno recibe aviso cuando alguien del turno no puede hacerlo. Si un turno todavía necesita gente, cualquiera del equipo puede pulsar <strong>Cubrir este turno</strong>.",
       "after3": "Lo planificado para un proyecto, un ticket o un cliente aparece también en su propia página, en <strong>Planificado</strong>.",
-      "after4": "En la vista de día, las flechas cambian la fecha de día en día. Solo se publican los borradores de ese día. Si se guarda el lugar pero no el turno, deja seleccionado el lugar guardado y vuelve a intentarlo."
+      "after4": "Al eliminar un evento o turno recurrente en la web, cada vez se selecciona solo esa fecha. Para eliminar también otras fechas, vuelve a seleccionarlas.",
+      "after5": "En la vista de día, las flechas cambian la fecha de día en día. Solo se publican los borradores de ese día. Si se guarda el lugar pero no el turno, deja seleccionado el lugar guardado y vuelve a intentarlo."
     }
   },
   "nessie": {
