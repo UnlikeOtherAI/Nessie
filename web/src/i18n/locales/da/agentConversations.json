@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Arbejde på tickets",
-    "intro": "Når en agent arbejder på tickets, får du én samtale pr. projekt under <strong>Igangværende</strong>. Hver gang agenten begynder på et ticket, vises der et <strong>Arbejde startet</strong>-kort, og arbejdets nyheder kommer som svar under kortet.",
+    "intro": "Under <strong>Igangværende</strong> har hvert projekt en samtale. Sagernes kort viser fremskridt uden beskeder eller markeringer af ulæste meddelelser. Når opgaven ændres, flyttes det samme kort ned under den seneste besked. 👀 betyder, at agenten arbejder på opgaven.",
     "items": [
       "For en privat agent går kortet til ejeren, for en delt agent til den, der startede arbejdet, så længe vedkommende kan åbne projektet. Arbejde, som en delt agent selv tager op, får intet kort: det bliver i projektets kanal og på ticketet.",
-      "Under kortet fortæller agenten, når den har stillet et spørgsmål på ticketet, når arbejdet sidder fast, indtil et menneske ser på det, og når arbejdet bliver færdigt eller stopper. Dens trin bliver i ticketets arbejdstråd.",
+      "Fold aktiviteten på kortet ud for at se kommentarer og ændringer med de nyeste øverst. Spørgsmål kommer stadig som svar.",
       "Svar med én besked under kortet. Er den ment til arbejdet på ticketet, giver agenten den ord for ord videre til ticketets arbejdstråd, hvor dem, der kan åbne tråden, læser den. Vedhæftninger følger ikke med: læg filer på ticketet.",
       "Du skal have ret til at redigere ticketets board. Har du sendt flere beskeder, kan agenten bede dig om at gentage svaret i én besked eller skrive det på ticketet. Er arbejdet afsluttet, eller kan agenten ikke give dit svar videre, så skriv det på ticketet.",
       "Slet en tickets kort for at stoppe nyheder om den i din samtale. Selve arbejdet fortsætter.",
-      "Flyttes et ticket til et projekt, du ikke kan åbne, vises dets titel ikke længere. Kun slutningen af arbejdet bliver postet, som et ticket, der er flyttet til et andet projekt.",
+      "Mister du adgang til sagen, skjuler kortet detaljerne.",
       "En projektsamtale har fanen <strong>Tickets</strong> med agentens arbejde på det projekt.",
       "Når du har flyttet et projekts opdateringer, får igangværende arbejde et nyt kort i den nye samtale med sin næste nyhed."
     ]
@@ -155,8 +155,7 @@
       "Kun samtaler med en agent, hvor én person er med, ordnes på denne måde. Kanaler og gruppesamtaler virker som før.",
       "Beskeder, der allerede er postet, bliver, hvor de er.",
       "En rutine, der allerede poster i en af dine chats, bliver ved med at poste der, indtil du flytter den. Den chat står nu under <strong>Igangværende</strong>, medmindre det er agentens hovedsamtale.",
-      "En tilbagevendende rutine, der før postede i agentens hovedsamtale, poster nu i en samtale for sig under <strong>Igangværende</strong>. Det, den allerede har postet, bliver, hvor det var.",
-      "Arbejde på tickets, der allerede har et <strong>Arbejde startet</strong>-kort, bliver ved med at poste sine nyheder under det kort."
+      "En tilbagevendende rutine, der før postede i agentens hovedsamtale, poster nu i en samtale for sig under <strong>Igangværende</strong>. Det, den allerede har postet, bliver, hvor det var."
     ]
   },
   "watch": {

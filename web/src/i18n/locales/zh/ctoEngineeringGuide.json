@@ -9,6 +9,7 @@
   "where": {
     "title": "各功能所在位置",
     "items": [
+      "在命令行中确认开始工作前，请先核对团队和工单。 <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>智能体 → 技能</strong>：为任意智能体开启或关闭 14 项内置工程技能。",
       "<strong>文档</strong> 与 <strong>项目 → 文档</strong>：发布团队级和项目级 <code>development.md</code> 工程手册。",
       "<strong>开发 → 模型偏好</strong>：为团队设置默认的编码、审查模型与思考强度。",

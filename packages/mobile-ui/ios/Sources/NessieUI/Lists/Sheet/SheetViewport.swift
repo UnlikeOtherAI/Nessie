@@ -91,6 +91,18 @@ struct SheetViewport: Equatable {
       width: columns.offset(of: range.right + 1) - left, height: rows.offset(of: range.bottom + 1) - top)
   }
 
+  /// Where the name of a column stands, or the line under it, as far as it shows.
+  func edge(of column: Int, isFooting: Bool) -> CGRect {
+    let y = isFooting ? size.height - footing : 0
+    let height = isFooting ? footing : headings.height
+    guard let pane = panes.first(where: { $0.holdsColumns == (column <= frozenColumns) }) else {
+      return CGRect(x: headings.width, y: y, width: 1, height: height)
+    }
+    let left = max(pane.origin.x + columns.offset(of: column), pane.clip.minX)
+    let right = min(pane.origin.x + columns.offset(of: column + 1), pane.clip.maxX)
+    return CGRect(x: left, y: y, width: max(1, right - left), height: height)
+  }
+
   /// The part that shows a cell, whether or not the cell is scrolled into it.
   func pane(of cell: NessieSheetCell) -> SheetPane? {
     let holdsRows = cell.row <= frozenRows

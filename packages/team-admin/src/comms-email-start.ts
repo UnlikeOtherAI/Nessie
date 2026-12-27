@@ -14,6 +14,7 @@ export type CommsEmailStartInput = Pick<CommsReplyClaimInput, 'admitOutboxClaim'
   additionalTo?: string[]
   cc?: string[]
   subject: string
+  includeSignature?: boolean
   body: string
   idempotencyKey: string
   author: { kind: 'person'; userId: string }

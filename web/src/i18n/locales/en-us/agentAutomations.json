@@ -27,7 +27,7 @@
       "<strong>Interval</strong> — every so many minutes, from a first run you choose, optionally until a <strong>Stop after</strong> time.",
       "<strong>Event</strong> — when something happens in Nessie, such as a task changing state, a workflow finishing, a new comment on the team’s Facebook Page or Instagram account, or recipients opening a newsletter.",
       "<strong>Webhook</strong>: when another service calls Nessie with this trigger’s own key. For data from people or services you do not trust, see <untrusted>Sort untrusted input</untrusted>.",
-      "<strong>Ticket change</strong> — when a person assigns a ticket to the agent or moves it into a start-work column. Each ticket gets its own work thread. Its <strong>Started work</strong> card and its news go into a conversation for the project: the owner’s, for a private agent, or the person’s who started the work, for a shared agent.",
+      "<strong>Ticket change</strong> — when a person assigns a ticket to the agent or moves it into a start-work column. Each ticket gets its own work thread. Its <strong>Ticket</strong> card and its news go into a conversation for the project: the owner’s, for a private agent, or the person’s who started the work, for a shared agent.",
       "<strong>Document change</strong> — after a person saves a project document the agent watches. It reviews the change in a thread.",
       "<strong>Email received</strong> — when mail arrives in a mailbox: <strong>Review email</strong>, <strong>Prepare a reply</strong> or <strong>Reply automatically</strong>.",
       "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>."

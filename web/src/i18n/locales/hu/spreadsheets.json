@@ -52,7 +52,8 @@
         "<strong>Szűrés.</strong> A <strong>Szűrés</strong> minden oszlophoz szűrőt ad. Szűrjön a kipipált értékekre, vagy olyan feltételre, mint a <strong>Nagyobb mint</strong> vagy a <strong>Szöveg tartalmazza</strong>. A rács fölötti sáv felsorolja a használt szűrőket; a <strong>Mind törlése</strong> eltávolítja őket. Az értékek változása után a <strong>Újra alkalmazás</strong> ismét ellenőrzi a sorokat a szűrők szerint.",
         "<strong>Keresés &amp; csere.</strong> Kereshet ebben a munkalapon, az összes munkalapon vagy egy tartományban, a kis- és nagybetű egyezésének, a teljes cellák egyezésének, a képletekben való keresésnek vagy a reguláris kifejezések használatának beállításaival.",
         "<strong>Teljes képernyő.</strong> Kitölti az ablakot a ráccsal.",
-        "<strong>Telefonon vagy táblagépen.</strong> Az alkalmazásokban koppintson egy cellára a kijelöléséhez, majd újra a szerkesztéséhez. Tartomány kijelöléséhez húzza a kerek fogantyúkat, teljes sorhoz vagy oszlophoz pedig koppintson a fejlécre. Képlet írása közben egy cellára koppintva a cella címe kerül be. Oszlop szélességének módosításához jelölje ki az oszlopot, és húzza a fejlécén lévő fogantyút."
+        "<strong>Telefonon vagy táblagépen.</strong> Az alkalmazásokban koppintson egy cellára a kijelöléséhez, majd újra a szerkesztéséhez. Tartomány kijelöléséhez húzza a kerek fogantyúkat, teljes sorhoz vagy oszlophoz pedig koppintson a fejlécre. Képlet írása közben egy cellára koppintva a cella címe kerül be. Oszlop szélességének módosításához jelölje ki az oszlopot, és húzza a fejlécén lévő fogantyút.",
+        "Ha a mobilalkalmazásban beilleszt egy tartományt, az üres cellák törlik a megfelelő célcellák tartalmát. Ha csak egy munkalapon keres, a keresés a következőként megnyitott munkalapon folytatódik."
       ]
     },
     "formulas": {

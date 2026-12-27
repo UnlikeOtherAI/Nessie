@@ -4,7 +4,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { rerenderClientsReplyKickoff } from '../../control/clients-reply-kickoff.js'
 import { rerenderInternalEventKickoff } from '../../control/internal-event-wake.js'
-import { rerenderTicketWorkKickoff } from '../../control/ticket-work-run.js'
+import { kickoffMetadata, rerenderTicketWorkKickoff } from '../../control/ticket-work-run.js'
 import { resolveAgentTodoKickoffPrompt } from './todo-kickoff.js'
 import type { RunContext } from './types.js'
 import { otherRequest, type RunRequest } from './trigger-words.js'
@@ -69,6 +69,8 @@ export const resolveRunKickoffPrompt = async (
     agentId: context.agent.id,
     threadId: context.run.threadId,
   }
+  const kickoff = kickoffMetadata(input.metadata)
+  if (kickoff) context.ticketWorkSteered = kickoff.events.some(event => event.source?.kind === 'thread_message')
   const rendered = await rerenderTicketWorkKickoff(prisma, rerender)
     ?? await rerenderInternalEventKickoff(prisma, rerender, { humanAuthorityAdmission: deps.humanAuthority })
     ?? await rerenderClientsReplyKickoff(prisma, rerender, deps)

@@ -37,6 +37,13 @@
 
 ## Execution and authority
 
+The [CTO CLI](../../cli/README.md) uses the same person session, project channel,
+Goal controls and Run now confirmation. The work chip includes `startedByEventId`
+only for the starter while they can still edit the board. This machine-readable
+correlation lets the CLI distinguish acceptance from pickup without exposing
+the proof, private workers or Computer names. It grants no permission to launch,
+link imported sessions, answer requests or override a hold.
+
 - **Origins:** Only `session` human board edits start work; agent/token/system/source never do (source follows only if enabled). Direct connected-app edit = `token` (starts/steers nothing). Relayed convo answer = `session` even via app (rechecks board right; audits `ticket.work_steered` post-commit w/ app cred).
 - **Origin-skipped pickup:** Offers editor assign action (checks assign rule, board, type, existing work; board picker writer). `nessie_task_get` (`includeWork: true`) returns status + skip reason.
 - **Concurrency:** ≤1 live work/ticket; ticket lock serializes pickup/reassign/teardown; thread run slot serializes execution. Dupes dedupe; pending coalesce. Reassign ends old work + requests session-scoped closes; stale assign checked vs current assignee.
@@ -49,12 +56,12 @@
 
 ## Started-work acknowledgement
 
-Code writes 1 card + news replies in 1 person's DM project convo ([D2](../plans/2026-12-17-agent-conversation-organisation.md)), never the model.
+Code writes one quiet card and replies for questions in one person’s DM project conversation ([D2](../plans/2026-12-17-agent-conversation-organisation.md)), never the model.
 
 - **Recipient:** Private → owner home. Shared (`agentKind: shared`, `surfacePolicy: shared`, `visibility: team`, non-system) → starter's DM (unprompted → nowhere). Hosted: live UOA roster pre-lock; guest matches newest accepted team invite (backend mode, ID only; rechecks identity/binding/setup under work lock). Local: active org member. Both check `ticketWorkAccessFor`. Lost access → nothing; outage → retryable.
-- **Card:** `startTicketWork` enqueues `ticket-work.started-ack` (`{organizationId, workId}`, key `ticket-work-started-ack:<workId>`) in pickup tx → `ensureTicketWorkCard` (`@nessie/team-admin/ticket-work-conversation`) → `ensureBoundConversation` (advisory lock) → 1 `assistant` msg id `ticketWorkCardMessageId(workId, threadId)`: ``Started work on `<title>` (<key>) on `<board>` in `<project>`. I'll post progress in the ticket's work thread.``
-- **Meta:** Names 1-line, ≤120 chars, backticks→quotes, under ticket lock. `metadata.ticketWorkStarted = {schemaVersion: 1, workId, taskId}` ([agent-cards.md](agent-cards.md)); basis = project + ticket (+ agent if private); push w/o preview. Reuses undeleted General card (`id = workId`). Ended / unprompted shared queues none.
-- **News:** `ticket-work.news` (`enqueueTicketWorkNews`, key `ticket-work-news:<workId>:<key>`) → `postTicketWorkNews` replies w/ `ticketWorkNewsMessageId(workId, key)`, `metadata.ticketWorkNews` (quiet card if first). Lang: `localLanguage` (hosted: `en-GB`).
+- **Card:** `startTicketWork` enqueues `ticket-work.started-ack` (`{organizationId, workId}`, key `ticket-work-started-ack:<workId>`) in pickup tx → `ensureTicketWorkCard` (`@nessie/team-admin/ticket-work-conversation`) → `ensureBoundConversation` (advisory lock) → 1 `assistant` msg, reusing the existing card ID or creating `ticketWorkCardMessageId(workId, threadId)`: ``Started work on `<title>` (<key>) on `<board>` in `<project>`.``
+- **Meta:** Names 1-line, ≤120 chars, backticks→quotes, under ticket lock. `metadata.ticketWorkStarted = {schemaVersion: 1, workId, taskId}` ([agent-cards.md](agent-cards.md)); basis = project + ticket (+ agent if private); no push, toast or automatic unread count. Reuses undeleted General card (`id = workId`). Ended / unprompted shared queues none.
+- **News:** `ticket-work.news` (`enqueueTicketWorkNews`, key `ticket-work-news:<workId>:<key>`) → `postTicketWorkNews` ensures the card even if the end beats pickup. Only a current question replies with `ticketWorkNewsMessageId(workId, key)`, `metadata.ticketWorkNews` (quiet card if first). Lang: `localLanguage` (hosted: `en-GB`).
 
 | News | Guard |
 | --- | --- |
@@ -62,8 +69,9 @@ Code writes 1 card + news replies in 1 person's DM project convo ([D2](../plans/
 | `stuck` | `stuck:<parked at>` (`endTicketWork` blocked Goal / `board-research-crm.ts` uncertain research). Matches `agent_ticket_work.stuck_at`; quiet→stuck queues, repeat doesn't, trigger-off clears `stuck_at`. Nothing ends `failed`. |
 | `finished`/`cancelled`/`merged` | `endTicketWork` (`news: 'post'`). Bulk teardowns pass `news: 'quiet'` (trigger off/delete, agent delete/health, policy fence, archive, owner deactivation, source removal, retired-queue migration). |
 
+- **Progress:** All agents use the Projects rule. Record progress on the ticket. The worker suppresses duplicate commentary on unattended writes. A quiet finish needs no classifier. Only ambiguous prose can reach Jev. A confident duplicate stays quiet, otherwise the agent’s answer passes through without a second generative call. The worker mirrors running ticket work as 👀 on its card and clears it when suspended or finished. Direct answers and decisions can still reach the person. Ordinary chat reuses a ticket pointer per agent and thread (v2, no work authority). Assignment binds an existing pointer in place. Restarting after the previous work ends preserves the card and replies. The event journal queues `ticket-progress.refresh` only for tickets with cards. The worker advances the card’s transcript position (`created_at`) to the event time, preserving its ID and using a silent `message.updated` refresh. Late deliveries cannot move a card backwards or beyond newer messages. Expand Activity to see the current visible comments, changes and work milestones, newest first. Explicit unread marks remain possible.
 - **Delete card:** `softDeleteMessage` allows DM's person only (`loadViewerDirectRoom`, `isPersonsOwnSession`) on top-level `ticketWorkStarted` msg (refuses group DM, others, token/app, non-DM owner/admin, other msgs). `lockTicketWorkCard` first, re-read (2nd → not found). Audits `ticket_work.card_deleted` under room's team (never `Channel.teamId`). Mutes news/cards/pushes; Delete shown in that DM only.
-- **Moves/locks:** Moved project convo → fresh card in new binding (old news kept once). Unreadable moved ticket → no new card/text; end posted under newest card as "a ticket that moved to another project". Lock order: ticket then work (`FOR SHARE`, `lockTicketWorkRows`).
+- **Moves/locks:** Moved project convo → fresh card in new binding (old news kept once). Unreadable moved ticket → no new card/text; no end reply. Lock order: ticket then work (`FOR SHARE`, `lockTicketWorkRows`).
 - **Answers (`forwardTicketSteer`):** Card reply gets `ticket-card-exchange-facts.ts`; `agent_conversation_send`/`send_message` forward verbatim as `ticketWorkSteer`. Requires:
   - `personsOwnChatTurn` (`own-chat-turn.ts`, shared w/ `agent_conversation_move`): `liveRequesterOf`, no purpose/delegation/parent, lineage via `run_restart`/Continues to `conversation_message` for exact msg+person; every batched/drained/steered msg = own composer msg (app counts).
   - `personsOwnTypedTurn` (`ticket-steer-turn.ts`): exactly 1 msg (incl. drained/batched/steered + thought steers across turn runs).

@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Ticketwerk",
-    "intro": "Als een agent aan tickets werkt, krijg je onder <strong>Doorlopend</strong> één gesprek per project. Telkens als de agent aan een ticket begint, verschijnt daar een kaartje <strong>Werk gestart</strong>, en het nieuws over dat werk komt als antwoorden onder het kaartje.",
+    "intro": "Onder <strong>Doorlopend</strong> heeft elk project een gesprek. Ticketkaarten tonen de voortgang zonder meldingen of badges voor ongelezen berichten. Als het ticket verandert, verschuift dezelfde kaart naar de plek onder het laatste bericht. 👀 betekent dat de agent aan het ticket werkt.",
     "items": [
       "Bij een privéagent gaat het kaartje naar de eigenaar, bij een gedeelde agent naar degene die het werk startte, zolang die het project kan openen. Werk dat een gedeelde agent uit zichzelf oppakt, krijgt geen kaartje: het blijft in het kanaal van het project en op het ticket.",
-      "Onder het kaartje meldt de agent wanneer hij een vraag op het ticket heeft gesteld, wanneer het werk vastzit tot iemand ernaar kijkt, en wanneer het werk klaar is of stopt. De stappen zelf blijven in de werkthread van het ticket.",
+      "Klap de activiteit op de kaart uit voor opmerkingen en wijzigingen, met de nieuwste bovenaan. Vragen komen nog steeds binnen als reacties.",
       "Antwoord met één bericht onder het kaartje. Is het bedoeld voor het werk aan het ticket, dan geeft de agent het woordelijk door aan de werkthread van het ticket, waar mensen die die thread kunnen openen het lezen. Bijlagen gaan niet mee: voeg bestanden toe op het ticket.",
       "Je hebt het recht nodig om het bord van het ticket te bewerken. Heb je meerdere berichten gestuurd, dan kan de agent je vragen het antwoord in één bericht te herhalen of het op het ticket te schrijven. Is het werk afgelopen of kan de agent je antwoord niet doorgeven, schrijf het dan op het ticket.",
       "Verwijder de kaart van een ticket om het nieuws erover in je gesprek te stoppen. Het werk zelf gaat door.",
-      "Gaat een ticket naar een project dat je niet kunt openen, dan wordt de titel niet meer getoond. Alleen het einde van het werk wordt gepost, als een ticket dat naar een ander project is verplaatst.",
+      "Als je geen toegang meer hebt tot het ticket, verbergt de kaart de details.",
       "Een projectgesprek heeft het tabblad <strong>Tickets</strong> met het werk van de agent aan dat project.",
       "Nadat je de updates van een project hebt verplaatst, krijgt lopend werk bij zijn volgende nieuws een nieuw kaartje in het nieuwe gesprek."
     ]
@@ -155,8 +155,7 @@
       "Alleen gesprekken met een agent waarin één persoon zit, worden zo geordend. Kanalen en groepsgesprekken werken als voorheen.",
       "Berichten die al gepost zijn, blijven waar ze staan.",
       "Een routine die al in een van je chats post, blijft daar posten tot je hem verplaatst. Die chat staat nu onder <strong>Doorlopend</strong>, tenzij het het hoofdgesprek van de agent is.",
-      "Een terugkerende routine die vroeger in het hoofdgesprek van de agent postte, post nu in een eigen gesprek onder <strong>Doorlopend</strong>. Wat al gepost is, blijft staan waar het stond.",
-      "Ticketwerk dat al een kaartje <strong>Werk gestart</strong> heeft, blijft zijn nieuws onder dat kaartje posten."
+      "Een terugkerende routine die vroeger in het hoofdgesprek van de agent postte, post nu in een eigen gesprek onder <strong>Doorlopend</strong>. Wat al gepost is, blijft staan waar het stond."
     ]
   },
   "watch": {

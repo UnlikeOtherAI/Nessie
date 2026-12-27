@@ -64,7 +64,7 @@ struct SettingsLifecycle: View {
     } && ((try? JSONSerialization.data(withJSONObject: rows.map(\.json), options: [.withoutEscapingSlashes]).count) ?? Int.max) <= 13_000
   }
   var body: some View {
-    Form {
+    ThemedForm {
       SettingsStatus(request: request) { Task { await load() } }
       if latest != .null {
         if !latest["canManage"].yes || conflict {

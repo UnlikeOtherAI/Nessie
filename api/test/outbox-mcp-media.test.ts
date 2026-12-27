@@ -86,7 +86,8 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         const person = actor(organizationId, memberId, teamId)
         const actorContext = { ...person, tenant: { ...person.tenant, projectId } }
         const deps = { ...commsRouteDeps(f, memberId), config, authSecret, encryptionKeyRing, fileService,
-          personDisplays: createLivePersonDisplayResolver(), requireActorContext: (request: { actorContext?: typeof person }) =>
+          personDisplays: createLivePersonDisplayResolver(),
+          requireActorContext: (request: { actorContext?: typeof person }) =>
             request.actorContext ?? null,
           allowedCorsOrigins: new Set([site]), parseHeaderValue: (value: string | string[] | undefined) =>
             typeof value === 'string' ? value : value?.[0], isJsonContentType: () => true, rateLimiter }
@@ -182,7 +183,14 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         assert.ok(mail.htmlBody?.includes(site + DOCUMENT_PUBLIC_LINK_PATHS.page(link.token)))
         assert.match(mail.htmlBody ?? '', /<table/)
         assert.equal(received.length, 2)
-        const ownFile = await call('nessie_clients_file_upload', file)
+        const bytes = Buffer.from(file.contentBase64, 'base64')
+        const staged = await call('nessie_clients_file_upload', {
+          filename: file.filename, mime: file.mime, sizeBytes: bytes.length,
+        })
+        assert.equal(staged.uploadUrl, origin + '/mcp/mail/uploads')
+        const put = await fetch(staged.uploadUrl, { method: 'PUT', headers: staged.headers, body: bytes })
+        assert.equal(put.status, 201)
+        const ownFile = await put.json() as { attachmentId: string }
         const started = await call('nessie_clients_message_start', { channel: 'email', endpointId, to: 'new-buyer@example.test', body,
           subject: 'Catalogue with notes', attachmentIds: [ownFile.attachmentId] })
         assert.ok(started.messageId, JSON.stringify(started))
@@ -192,15 +200,17 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         assert.ok(firstMail.htmlBody?.includes(site + DOCUMENT_PUBLIC_LINK_PATHS.page(link.token)))
         assert.equal(firstMail.attachments.find(part => part.filename === 'catalogue.txt')?.content.toString(),
           'Catalogue notes')
-        assert.equal((await prisma.attachment.findUniqueOrThrow({ where: { id: ownFile.attachmentId } })).commsMessageId,
-          started.messageId)
+        const linked = await prisma.attachment.findUniqueOrThrow({ where: { id: ownFile.attachmentId } })
+        assert.equal(linked.commsMessageId, started.messageId)
 
         const conversation = await prisma.commsConversation.update({ where: { id: f.conversationId },
           data: { assignedUserId: memberId, state: 'needs_reply' } })
-        const inbound = await prisma.commsMessage.create({ data: { conversationId: f.conversationId, streamId: f.streamId,
+        const inbound = await prisma.commsMessage.create({ data: {
+          conversationId: f.conversationId, streamId: f.streamId,
           kind: 'inbound', body: 'Is the catalogue available?', salesInboundKind: 'customer', providerMessageId: randomUUID(),
           rfcMessageId: '<question@example.test>', occurredAt: new Date() } })
-        const target = { conversationId: f.conversationId, streamId: f.streamId, expectedRevision: conversation.revision,
+        const target = { conversationId: f.conversationId, streamId: f.streamId,
+          expectedRevision: conversation.revision,
           expectedSendFenceRevision: conversation.sendFenceRevision, inReplyToMessageId: inbound.id }
         const followup = { ...target, idempotencyKey: randomUUID(), message: { body: 'Yes, here it is.' } }
         const drafted = await call('nessie_clients_outbox_followup_prepare', followup)

@@ -27,7 +27,7 @@
       "<strong>Aralık</strong> — seçtiğiniz bir ilk çalıştırmadan itibaren, her belirli sayıda dakikada bir; isterseniz <strong>Şu süre sonra durdur</strong> saatine kadar.",
       "<strong>Olay</strong> — Nessie’de bir şey olduğunda: bir görevin durumu değiştiğinde, bir iş akışı tamamlandığında, ekibin Facebook Sayfası ya da Instagram hesabına yeni bir yorum geldiğinde ya da alıcılar bir bülteni açtığında.",
       "<strong>Webhook</strong>: Başka bir hizmet, bu tetikleyicinin kendi anahtarıyla Nessie’yi çağırdığında. Güvenmediğiniz kişilerden veya hizmetlerden gelen veriler için bkz. <untrusted>Güvenilmeyen girdiyi ayırın</untrusted>.",
-      "<strong>Görev değişikliği</strong> — bir kişi bir görevi ajana atadığında ya da işe başlama sütununa taşıdığında. Her görevin kendi iş konuşma dizisi vardır. <strong>Çalışma başladı</strong> kartı ve haberleri projenin bir konuşmasına gider: ajan özelse sahibinin, paylaşılansa işi başlatan kişinin konuşmasına.",
+      "<strong>Görev değişikliği</strong> — bir kişi bir görevi ajana atadığında ya da işe başlama sütununa taşıdığında. Her görevin kendi iş konuşma dizisi vardır. <strong>Talep</strong> kartı ve haberleri projenin bir konuşmasına gider: ajan özelse sahibinin, paylaşılansa işi başlatan kişinin konuşmasına.",
       "<strong>Belge değişikliği</strong> — bir kişi ajanın izlediği bir proje belgesini kaydettikten sonra. Ajan değişikliği bir konuşmada inceler.",
       "<strong>E-posta alındı</strong> — bir posta kutusuna posta geldiğinde: <strong>E-postayı incele</strong>, <strong>Yanıt taslağı hazırla</strong> ya da <strong>Otomatik yanıtla</strong>.",
       "<strong>Elle</strong> — yalnızca biri <strong>Şimdi çalıştır</strong> düğmesine bastığında."

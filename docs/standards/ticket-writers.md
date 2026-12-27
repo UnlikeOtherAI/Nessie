@@ -53,6 +53,14 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 
 [Builderella revision bindings](../testing/builderella-builds.md#ticket-revision-bindings-and-trusted-checks): writer, work, assignment, generation, repo, exact published head. Controller proves result+snapshot; operator supplies source binding+check policy (writers cannot add either). Dev Work shows earlier receipts; forge checks/approvals stay independent.
 
+## Settlement of verified copies
+
+The assigned ticket agent can request settlement with `dev_thread_recover` and `settleOnly: true`.
+It must select the exact import token for a released writer whose original was settled after a confirmed merge.
+The sweep checks that token, merge, grants and idle state again before dispatch. Selection grants no transcript
+access, sends no input and never counts as a settlement receipt. An ordinary read-only pin remains insufficient
+for a private follow-up. A changed turn needs a fresh decision.
+
 ## Session access and waiting sessions
 
 - Writers and reviewers start with full access up to the connection owner's grant. If T3 refuses that mode before launch, Nessie retries with approval required. A person can change the mode later without ending the reservation.
@@ -88,3 +96,10 @@ Reservation txn checks active assignment+run, team, canonical host, numeric repo
 - Repo feedback replaces CI observations for exact generation+head (partial withdraws prior CI success; new head clears prior unit evidence). Resume rechecks consumed results, reopens downstream if changed.
 - Staging readiness: `stagingVersionUrl` on operator-approved dedicated workspace (public HTTPS, no creds/query/fragment); <=4 KiB JSON, no redirects, lowercase SHA `versionSha` + optional stable `deploymentId`. Unreadable/mismatch stays pending; workflow cannot supply URL or attest.
 - WorkUnit owns pub claims, PR URLs, checks, delivery receipts (assignment = ticket-wide hold; unresolved pub blocks 2nd POST on unit; legacy unscoped keeps ticket lock). Review requests keyed by unit/generation/head (sibling push cannot rotate).
+
+### Delegated approvals
+
+During a visible ticket turn or while its delegated work is still running, check up to eight direct subagents among the newest 100 running or waiting
+project sessions. A pending approval on the child's active turn wakes the assigned ticket agent once, even when
+the parent reports no requests. The wake contains only the parent session reference. Commands, child titles and
+secrets stay in T3. The agent can alert the responsible person privately. This does not confer permission to approve.

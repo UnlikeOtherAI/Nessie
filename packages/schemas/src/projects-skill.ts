@@ -15,6 +15,13 @@ export type CategorySkillGuide = {
   rules: readonly string[]
 }
 
+export const TICKET_PROGRESS_RULE =
+  'Record meaningful progress once on the ticket. A comment or status change is enough. '
+  + 'Nessie updates the same quiet card and shows 👀 while you work. Never send a second progress message, '
+  + 'mention, DM or card. Answer direct questions and ask for decisions when needed. For assigned work, '
+  + 'ask once via ticket_comment_add with awaitsAnswer=true. After a routine update or a check with no change, '
+  + 'output exactly ✅ and stop. Never add a summary or ticket number after ✅.'
+
 /** Rules shared verbatim across both the built-in Projects guide and the MCP Projects skill. */
 export const PROJECTS_SHARED_RULES = [
   'Labels and ticket types belong to one board: always use the ticket’s own board’s ids (updating labelIds replaces '
@@ -40,6 +47,7 @@ export const PROJECTS_CATEGORY_SKILL_GUIDE: CategorySkillGuide = {
     { link: TICKET_DOCUMENT_LINK, via: 'kb_list(taskId), ticket_read, ticket_document_link_add(ticketId, pageId)' },
   ],
   rules: [
+    TICKET_PROGRESS_RULE,
     'Find the intended project and board before creating or moving a ticket; do not infer scope from the ambient session.',
     'Inspect a ticket with ticket_read before changing its status, assignee, fields or board.',
     ...PROJECTS_SHARED_RULES,

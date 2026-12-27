@@ -34,6 +34,10 @@ if let written = TicketDay.instant(of: TicketDay.localKey(morning)) {
   expect("the day sent is the day picked", TicketDay.key(written), "2026-12-24")
 }
 
+// A held day opens the picker on that day in any zone, and an unset one on none.
+expect("a held day in the picker", TicketDay.picked("2026-12-24").map(TicketDay.localKey) ?? "", "2026-12-24")
+expect("no day in the picker", TicketDay.picked("").map(TicketDay.localKey) ?? "none", "none")
+
 // Whole days compare as text: a deadline before today is past, today and tomorrow are not.
 let format = ISO8601DateFormatter()
 let now = format.string(from: Date())

@@ -5,7 +5,7 @@ import { supportTicketEvidence } from '../execute/support-triage-scope.js'
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import {
   canTicketMemberReadRunDerived, IdSchema, TicketStatusSchema, projectFor,
-  projectTicketFor, recordProjectRead, result, ticketProjectIdFor,
+  projectTicketFor, admitProgressTicket, recordProjectRead, result, ticketProjectIdFor,
 } from './ticket-context.js'
 import { ticketDependencyLines } from './ticket-dependencies.js'
 import { ticketLineFor, ticketLinesFor } from './ticket-display.js'
@@ -72,6 +72,7 @@ export const runTicketListTool = async (
   const presented = args.present && visibleTickets.length
     ? await postTicketListCard(context, visibleTickets)
     : null
+  if (!presented && visibleTickets.length === 1) admitProgressTicket(context, visibleTickets[0]!, true)
   return result(
     'ticket_list',
     `projectId=${args.projectId}${presented ? ' (presented)' : ''}`,

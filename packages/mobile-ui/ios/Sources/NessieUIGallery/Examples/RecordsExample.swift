@@ -47,11 +47,11 @@ struct RecordsExample: View {
       headings: headings, labels: .init(tick: "Tick row", tickAll: "Tick every row", footing: "Total"),
       footings: [.init("Filled", text: "24"), .init(), .init("Sum", text: "1,284"), .init(), .init()],
       ticks: ticked.isEmpty ? .none : ticked.count == rows ? .all : .some, isTicked: { ticked.contains($0) },
-      onHeading: { menu = headings[$0 - 1].name },
+      onHeading: { column, _ in menu = headings[column - 1].name },
       onTick: { row in
         if let row { ticked.formSymmetricDifference([row]) } else { ticked = ticked.isEmpty ? Set(1...rows) : [] }
       },
-      onFooting: { menu = headings[$0 - 1].name })
+      onFooting: { column, _ in menu = headings[column - 1].name })
   }
 
   private var editor: NessieSheetEditor? {

@@ -1077,8 +1077,8 @@
         "detail": "Marquer des fils comme lus ou non lus, signaler, archiver, déplacer, libeller, mettre à la corbeille et préparer des brouillons Gmail ou Microsoft 365 sur les boîtes choisies. N’envoie pas d’e-mail."
       },
       "mail_send": {
-        "label": "Envoyer des e-mails avec annulation",
-        "detail": "Mettre en file les e-mails sortants depuis les boîtes cochées ci-dessous via le délai d’annulation de 15 secondes de Nessie sur Gmail, Microsoft 365 et SMTP."
+        "label": "Envoyer des e-mails",
+        "detail": "Envoyer depuis les boîtes sélectionnées. Les canaux de Clients nécessitent aussi « Écrire aux clients » et envoient immédiatement. Pour les autres boîtes, vous avez 15 secondes pour annuler l’envoi."
       },
       "channels_read": {
         "label": "Lire Canaux › Boîte de réception",

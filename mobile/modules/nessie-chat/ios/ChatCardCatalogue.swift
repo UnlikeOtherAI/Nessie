@@ -198,9 +198,10 @@ enum ChatCardCatalogue {
     case "TicketWorkEvent": return role == "system" && metadata["ticketWorkEvent"].isObject
     case "TicketWorkStarted":
       guard role == "assistant", case .object(let started) = metadata["ticketWorkStarted"],
-        Set(started.keys) == ["schemaVersion", "workId", "taskId"] else { return false }
-      let reference = metadata["ticketWorkStarted"]
-      return reference["schemaVersion"] == .number(1) && reference["workId"].isUUID && reference["taskId"].isUUID
+        started["taskId"]?.isUUID == true else { return false }
+      if started["schemaVersion"] == .number(2) { return Set(started.keys) == ["schemaVersion", "taskId"] }
+      return started["schemaVersion"] == .number(1) && started["workId"]?.isUUID == true
+        && Set(started.keys) == ["schemaVersion", "workId", "taskId"]
     default: return false
     }
   }

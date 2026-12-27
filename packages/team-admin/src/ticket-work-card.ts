@@ -1,8 +1,9 @@
 import type { Prisma } from '@prisma/client'
-import { derivedUuid } from '@nessie/runtime'
-import { TICKET_WORK_STARTED_METADATA_KEY, type TicketWorkStarted } from '@nessie/schemas'
+import { enqueueQueueJob } from '@nessie/db'
+import { derivedUuid, insertMessageBasis, isJsonRecord } from '@nessie/runtime'
+import { readTicketProgress, TICKET_WORK_STARTED_METADATA_KEY, type TicketWorkStarted } from '@nessie/schemas'
 
-import { persistAgentNoticeMessage } from './agent-notice-message.js'
+import { persistAgentNoticeMessage, SCHEDULED_MESSAGE_PUBLISH_TOPIC } from './agent-notice-message.js'
 import { ensureBoundConversation } from './agent-source-conversation.js'
 import { resolveTaskHomeBoard } from './board-placement.js'
 import type { TicketCardAdmission } from './ticket-work-card-room.js'
@@ -18,7 +19,7 @@ import { lockTicketWorkRows, type LockedTicketWork } from './ticket-work-card-ro
  * project), opened by `ensureBoundConversation`. Its id is derived from the work
  * and that conversation, so a retry, a second job or a racing writer finds the
  * one already written, and after a move the next writer posts a fresh card in
- * the new conversation. Its news are replies under it (`ticket-work-news.ts`).
+ * the new conversation. Only questions get replies under it (`ticket-work-news.ts`).
  *
  * Two cards written before that stay the card:
  * - work started before this change has its card in General with
@@ -64,10 +65,17 @@ export const ticketWorkStartedText = (input: {
   const project = dataSpan(input.projectName) ?? 'its project'
   const board = dataSpan(input.boardName)
   const place = board ? `on ${board} in ${project}` : `in ${project}`
-  return `Started work on ${ticket} ${place}. I'll post progress in the ticket's work thread.`
+  return `Started work on ${ticket} ${place}.`
 }
 
-/** The card's id: one per piece of work in one conversation. */
+// Both the chat writer and the assignment writer take this lock before choosing a pointer.
+export const lockProgressCard = async (tx: Tx, threadId: string, agentId: string, taskId: string) => {
+  const id = derivedUuid(['ticket-progress', threadId, agentId, taskId])
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))`
+  return id
+}
+
+/** The first assignment creates this id. A later one keeps the original message and its replies. */
 export const ticketWorkCardMessageId = (workId: string, threadId: string): string =>
   derivedUuid(['ticket-work-card', workId, threadId])
 
@@ -107,15 +115,14 @@ const cardsInRoom = (tx: Tx, room: TicketWorkCardRoom, workId: string) => tx.mes
  *
  * Ended work still gets one when news arrives for it, so news never arrives
  * without a card; only the acknowledgement asks for live work first. A ticket
- * the person can no longer open gets no new card: its end is posted under the
- * newest card it already has, in the conversation its updates used to go to.
+ * the person can no longer open gets no new card: an old card cannot deliver a question about it either.
  *
  * Everything is decided and written from one read of the ticket and the work
  * under their row locks (`lockTicketWorkRows`); news passes the read it made.
  */
 export const ensureTicketWorkCard = async (
   tx: Tx,
-  input: TicketCardAdmission & { organizationId: string; workId: string; push: 'none' | 'normal'
+  input: TicketCardAdmission & { organizationId: string; workId: string; push: 'none'
     existing?: 'reuse' | 'skip'; locked?: LockedTicketWork },
 ): Promise<TicketWorkCardOutcome> => {
   await lockTicketWorkCard(tx, input.workId)
@@ -135,7 +142,7 @@ export const ensureTicketWorkCard = async (
     where: { channelId: room.channelId, agentId: room.agentId, kind: 'project', projectId: work.projectId },
     select: { threadId: true },
   })
-  const here = binding && cards.find((card) => card.id === ticketWorkCardMessageId(work.id, binding.threadId))
+  const here = binding && cards.find((card) => card.threadId === binding.threadId)
   if (here) return found(here)
   if (cards.length > 0 && input.existing === 'skip') return { outcome: 'none', reason: 'card_elsewhere' }
   if (!room.ticketReadable) {
@@ -148,9 +155,41 @@ export const ensureTicketWorkCard = async (
     kind: 'project', projectId: work.projectId,
   })
   if (bound.outcome === 'refused') return { outcome: 'none', reason: 'unavailable' }
+  await lockProgressCard(tx, bound.threadId, work.agentId, work.taskId)
   const messageId = ticketWorkCardMessageId(work.id, bound.threadId)
   const raced = cards.find((card) => card.id === messageId)
   if (raced) return found(raced)
+
+  // A conversation can mention a ticket before work starts. Bind that pointer in place.
+  // A retry from a retired assignment must never take a newer card back.
+  const prior = await tx.message.findFirst({
+    where: { threadId: bound.threadId, role: 'assistant', agentId: work.agentId,
+      rootMessageId: null, deletedAt: null,
+      metadata: { path: [TICKET_WORK_STARTED_METADATA_KEY, 'taskId'], equals: task.id } },
+    select: { id: true, threadId: true, metadata: true }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+  })
+  const started: TicketWorkStarted = { schemaVersion: 1, workId: work.id, taskId: work.taskId }
+  if (prior && isJsonRecord(prior.metadata)) {
+    const pointer = readTicketProgress(prior.metadata)
+    if (pointer?.schemaVersion === 1) {
+      if (pointer.workId === work.id) return found(prior)
+      const previous = await tx.agentTicketWork.findUnique({ where: { id: pointer.workId },
+        select: { endedAt: true, projectId: true } })
+      if (!previous?.endedAt || previous.projectId !== work.projectId || !await tx.agentTicketWork.findFirst({
+        where: { id: work.id, startedAt: { gte: previous.endedAt } }, select: { id: true },
+      })) return { outcome: 'none', reason: 'unavailable' }
+    }
+    const changed = await tx.message.updateMany({
+      where: { id: prior.id, deletedAt: null, metadata: { equals: prior.metadata as Prisma.InputJsonObject } },
+      data: { metadata: { ...prior.metadata, [TICKET_WORK_STARTED_METADATA_KEY]: started } as Prisma.InputJsonObject,
+        createdAt: new Date() },
+    })
+    if (!changed.count) return { outcome: 'none', reason: 'unavailable' }
+    await insertMessageBasis(tx, { messageId: prior.id, organizationId: work.organizationId, basis: room.basis })
+    await enqueueQueueJob(tx, { topic: SCHEDULED_MESSAGE_PUBLISH_TOPIC,
+      idempotencyKey: `ticket-bound:${prior.id}:${work.id}`, payload: { messageId: prior.id, boundWorkId: work.id } })
+    return { ...found(prior), created: true }
+  }
 
   // The place named is the ticket's own, as locked: its board is in its current project.
   const project = await tx.project.findUnique({ where: { id: room.ticketProjectId }, select: { name: true } })
@@ -159,7 +198,6 @@ export const ensureTicketWorkCard = async (
   const boardName = board
     ? (await tx.board.findUnique({ where: { id: board.id }, select: { name: true } }))?.name
     : null
-  const started: TicketWorkStarted = { schemaVersion: 1, workId: work.id, taskId: work.taskId }
   await persistAgentNoticeMessage(tx, {
     messageId,
     agentId: work.agentId,
@@ -175,7 +213,7 @@ export const ensureTicketWorkCard = async (
     basis: room.basis,
     privateSources: [],
     metadata: { [TICKET_WORK_STARTED_METADATA_KEY]: started },
-    push: input.push,
+    push: 'none',
   })
   return { outcome: 'card', messageId, threadId: bound.threadId, created: true, ...room }
 }

@@ -353,7 +353,7 @@ private fun ContactListEditor(session: PageSession, actions: PageActions) {
                 if (edit.isEmpty()) PageNote(compose("lists.new.lead"))
                 if (duplicate) PageNote(compose("lists.new.taken").replace("%@", trimmed))
                 PageButton(label, actions.busy == null && trimmed.isNotEmpty() && trimmed.length <= 120 && !duplicate,
-                    ::save)
+                    onClick = ::save)
             }
         }
     }

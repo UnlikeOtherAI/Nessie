@@ -2,6 +2,8 @@ package works.nessie.chat
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.Calendar
 import java.util.Date
 
@@ -152,7 +154,18 @@ internal fun planKinds(personal: Boolean): List<String> =
 internal fun PlanForm.withStart(next: Date): PlanForm {
     val days = repeat.days
     val follows = days == listOf(planWeekday(start))
-    return copy(start = next, end = if (end < start) end else Date(next.time + (end.time - start.time)),
+    val moved = when {
+        end < start -> end
+        allDay -> {
+            // Whole days are counted as days: one of them is 23 or 25 hours long when the clocks change.
+            val zone = ZoneId.systemDefault()
+            val length = ChronoUnit.DAYS.between(
+                start.toInstant().atZone(zone).toLocalDate(), end.toInstant().atZone(zone).toLocalDate())
+            Date.from(next.toInstant().atZone(zone).plusDays(length).toInstant())
+        }
+        else -> Date(next.time + (end.time - start.time))
+    }
+    return copy(start = next, end = moved,
         repeat = if (follows) repeat.copy(days = listOf(planWeekday(next))) else repeat)
 }
 

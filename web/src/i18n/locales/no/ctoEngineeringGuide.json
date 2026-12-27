@@ -9,6 +9,7 @@
   "where": {
     "title": "Hvor hver del hører hjemme",
     "items": [
+      "Sjekk teamet og oppgavene på kommandolinjen før du bekrefter oppstarten. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Ferdigheter</strong>: slå de 14 innebygde utviklingsferdighetene av eller på for en agent.",
       "<strong>Dokumenter</strong> og <strong>Prosjekt → Dokumenter</strong>: publiser teamets og prosjektets egne <code>development.md</code>-håndbøker.",
       "<strong>Utvikling → Modellvalg</strong>: velg standardmodeller og innsatsnivåer for koding og gjennomgang for teamet.",

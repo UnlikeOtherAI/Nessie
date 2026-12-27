@@ -9,6 +9,7 @@
   "where": {
     "title": "Dove si trova ogni parte",
     "items": [
+      "Dalla riga di comando, controlla il team e i ticket prima di confermare l’avvio. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agente → Competenze</strong>: attiva o disattiva le 14 competenze di ingegneria integrate per qualsiasi agente.",
       "<strong>Documenti</strong> e <strong>Progetto → Documenti</strong>: pubblica i playbook di ingegneria <code>development.md</code> di team e di progetto.",
       "<strong>Dev → Preferenze modello</strong>: scegli i modelli e i livelli di impegno predefiniti per sviluppo e revisione del tuo team.",

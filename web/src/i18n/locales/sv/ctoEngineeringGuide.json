@@ -9,6 +9,7 @@
   "where": {
     "title": "Var varje del finns",
     "items": [
+      "Kontrollera teamet och ärendena på kommandoraden innan du bekräftar starten. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Färdigheter</strong>: slå på eller av de 14 inbyggda utvecklingsfärdigheterna för valfri agent.",
       "<strong>Dokument</strong> och <strong>Projekt → Dokument</strong>: publicera teamgemensamma och projektspecifika <code>development.md</code>-handböcker.",
       "<strong>Dev → Modellpreferenser</strong>: välj standardmodeller för kodning och granskning samt ansträngningsnivåer för teamet.",

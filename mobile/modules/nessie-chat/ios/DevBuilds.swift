@@ -12,7 +12,7 @@ struct DevBuilds: View {
 
   var body: some View {
     let path = devRoot + "/builds" + (id.map { "/" + ClientsLink.segment($0) } ?? "")
-    List {
+    ThemedList {
       if id == nil { DevMachineTabs(machine: nil, current: "builds", navigate: navigate) }
       if !result.isEmpty { NessieNotice(devWord("build.result", result)) }
       DevRead(api: api, path: path, loadingKey: "machines.loading", errorKey: "build.unavailable",

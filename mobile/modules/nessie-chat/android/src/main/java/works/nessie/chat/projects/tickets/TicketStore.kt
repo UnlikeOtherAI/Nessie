@@ -32,6 +32,7 @@ internal class TicketStore(
     val taskId: String?,
     canWrite: Boolean,
     private val inEpic: String = "",
+    val chatTimeline: Boolean = false,
 ) {
     private val granted = canWrite
     private val vocabulary = setOf("boards", "fields", "iterations", "people", "agents", "labels", "types")
@@ -73,6 +74,9 @@ internal class TicketStore(
         private set
     var comments by mutableStateOf(emptyList<JSONObject>())
     var commentsNext: String? by mutableStateOf(null)
+    /** True until the first page of comments was read or failed. */
+    var commentsUnread by mutableStateOf(true)
+        private set
     /** The ticket's history, newest first, with what is not read yet and how the page ended. */
     var activity by mutableStateOf(emptyList<JSONObject>())
     var activityNext: String? by mutableStateOf(null)
@@ -88,6 +92,8 @@ internal class TicketStore(
     var removalReason by mutableStateOf("")
     /** Files chosen for a comment that has not posted yet. */
     var staged by mutableStateOf(emptyList<StagedFile>())
+    /** Words typed into a custom field that the server does not hold yet, by the field; JSON's null clears it. */
+    var typedFields by mutableStateOf(emptyMap<String, Any>())
     /** Raised after a write or a read, so a section that keeps its own reads asks for them again. */
     var revision by mutableIntStateOf(0)
         private set
@@ -272,13 +278,23 @@ internal class TicketStore(
             boards.firstOrNull { it.id == boardId } ?: boards.firstOrNull { it.optBoolean("isDefault") }
                 ?: boards.firstOrNull()
         }
+        indexActivityNames()
+        readBoardVocabulary()
+    }
+
+    suspend fun readActivityNames() {
+        people = read("/api/v1/tasks/assignees", "people").rowsOf()
+        agents = read("/api/v1/agents", "agents").rowsOf()
+        indexActivityNames()
+    }
+
+    private fun indexActivityNames() {
         names = buildMap {
             people.filter { it.text("displayName").isNotBlank() }.forEach { put(it.id, it.text("displayName")) }
             agents.filter { it.text("name").isNotBlank() }.forEach { put(it.id, it.text("name")) }
             if (task.text("assigneeUserId").isNotEmpty()) put(task.text("assigneeUserId"), task.text("assigneeName"))
             if (task.text("assigneeAgentId").isNotEmpty()) put(task.text("assigneeAgentId"), task.text("assigneeName"))
         }.filterValues { it.isNotBlank() }
-        readBoardVocabulary()
     }
 
     /** What belongs to the ticket's home board: the labels and the types a ticket on it may wear. */
@@ -370,7 +386,9 @@ internal class TicketStore(
         failures = failures - "comments"
         val after = commentsNext?.takeIf { older }?.let { "&cursor=${segment(it)}" }.orEmpty()
         val page = read("$taskPath/comments?limit=50$after", "comments")
-        if (session.active() && page != null) takeComments(page.obj("data"), older)
+        if (!session.active()) return
+        commentsUnread = false
+        if (page != null) takeComments(page.obj("data"), older)
     }
 
     private fun takeComments(page: JSONObject, appending: Boolean) {
@@ -389,7 +407,8 @@ internal class TicketStore(
     suspend fun readHistory(older: Boolean = false) {
         failures = failures - "activity"
         val before = activityNext?.takeIf { older && it.isNotEmpty() }?.let { "?before=${segment(it)}" }.orEmpty()
-        val path = "$taskPath/activity$before"
+        val timeline = if (!chatTimeline) "" else if (before.isEmpty()) "?timeline=1" else "&timeline=1"
+        val path = "$taskPath/activity$before$timeline"
         val page = read(path, "activity")?.obj("data")
         if (!session.active()) return
         activityUnread = false

@@ -27,7 +27,7 @@
       "<strong>Interval</strong> — setiap sekian menit, mulai dari eksekusi pertama yang Anda pilih, dan secara opsional hingga waktu <strong>Berhenti setelah</strong>.",
       "<strong>Peristiwa</strong> — saat sesuatu terjadi di Nessie, seperti tugas berubah status, alur kerja selesai, komentar baru di Halaman Facebook atau akun Instagram tim, atau penerima membuka buletin.",
       "<strong>Webhook</strong>: saat layanan lain memanggil Nessie dengan kunci pemicu ini sendiri. Untuk data dari orang atau layanan yang tidak Anda percaya, lihat <untrusted>Pilah masukan yang tidak tepercaya</untrusted>.",
-      "<strong>Perubahan tiket</strong> — saat seseorang menugaskan tiket kepada agen atau memindahkannya ke kolom mulai kerja. Setiap tiket mendapat thread kerjanya sendiri. Kartu <strong>Mulai kerja</strong> dan kabarnya masuk ke satu percakapan proyek: milik pemilik untuk agen pribadi, atau milik orang yang memulai pekerjaan untuk agen bersama.",
+      "<strong>Perubahan tiket</strong> — saat seseorang menugaskan tiket kepada agen atau memindahkannya ke kolom mulai kerja. Setiap tiket mendapat thread kerjanya sendiri. Kartu <strong>Tiket</strong> dan kabarnya masuk ke satu percakapan proyek: milik pemilik untuk agen pribadi, atau milik orang yang memulai pekerjaan untuk agen bersama.",
       "<strong>Perubahan dokumen</strong> — setelah seseorang menyimpan dokumen proyek yang diawasi agen. Agen meninjau perubahan tersebut dalam sebuah utas.",
       "<strong>Email diterima</strong> — saat surat masuk ke kotak surat: <strong>Tinjau email</strong>, <strong>Siapkan balasan</strong>, atau <strong>Balas otomatis</strong>.",
       "<strong>Manual</strong> — hanya saat seseorang menekan <strong>Jalankan sekarang</strong>."

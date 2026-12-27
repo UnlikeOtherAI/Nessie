@@ -126,7 +126,8 @@ export class AndroidScreens implements ScenePresenter {
     if (entry.tab.startsWith('family-')) {
       return page(entry, shown, scene, { familyRoot: String(root) })
     }
-    if (slot === null) return page(entry, shown, scene, beside)
+    // Nothing lies beneath a tab's first screen, so its bar has the team where another has Back.
+    if (slot === null) return page(entry, shown, scene, root ? { ...beside, stackRoot: 'true' } : beside)
     return this.menu(slot, entry.key, shown, scene, {
       menuTitle: menuTitle(slot, scene.copy), menuLeading: root ? 'team' : 'back',
     })

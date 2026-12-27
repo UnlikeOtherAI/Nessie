@@ -47,7 +47,7 @@
       "Wählen Sie im selben Ticket <strong>Arbeits-Thread öffnen</strong>. Sie sehen den Agenten arbeiten, und er schreibt dort seinen Fortschritt."
     ],
     "after": [
-      "Eine Karte <strong>Arbeit begonnen</strong> erscheint auch in Ihrer Unterhaltung mit dem Agenten, unter <strong>Laufend</strong>. Siehe <started>Wenn ein Agent an Ihrem Ticket startet</started>."
+      "Eine Karte <strong>Ticket</strong> erscheint auch in Ihrer Unterhaltung mit dem Agenten, unter <strong>Laufend</strong>. Siehe <started>Wenn ein Agent an Ihrem Ticket startet</started>."
     ]
   },
   "check": {

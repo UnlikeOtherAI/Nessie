@@ -5,7 +5,7 @@ import { allowsExternalTicketLaunch, devThreadAdmission, physicalT3OrganizePolic
 import { DEV_T3_CATALOG_ID, t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import { canAdoptThreadModel } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
-import { identity, idle, importProof, type Page } from './dev-ticket-import-proof.js'
+import { identity, idle, importProof, pullLinks, type Page } from './dev-ticket-import-proof.js'
 import { currentWorkspace, currentWriter, endedWriter, launchGrant, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, matchingProjects, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
@@ -146,7 +146,7 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
   if (source.settled !== c.source.settled || identity(source) !== identity(c.source)
     || t3TurnBusy(source) || source.archived !== c.source.archived
     || thread.parentThreadId || identity(thread) !== identity(t) || thread.archived || thread.readOnly || thread.movedTo
-    || (mutate && (!idle(t) || !idle(thread) || thread.settled || t.settled))) {
+    || (mutate && (pullLinks(thread) !== pullLinks(t) || !idle(t) || !idle(thread) || thread.settled || t.settled))) {
     throw new Error('The T3 import changed or is busy. Inspect it again. Do not launch another writer.')
   }
   return thread

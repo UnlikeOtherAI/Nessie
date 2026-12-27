@@ -396,7 +396,7 @@
         "financeWrite": "Prepara i record finanziari e salva impostazioni di reportistica, export e bozze di fattura. Una persona importa comunque gli estratti conto e approva le azioni finanziarie.",
         "mailRead": "Zoek in en lees live mail in mailboxen die u goedkeurt of die door de accounttoegangsinstelling beschikbaar worden gesteld.",
         "mailWrite": "Organizzare la posta di quelle caselle, preparare bozze e agire su un’email",
-        "mailSend": "Inviare da quelle caselle senza chiedere ogni volta. Ogni email si può annullare per 15 secondi",
+        "mailSend": "Inviare da quelle caselle senza chiedere ogni volta. I canali Clienti richiedono clients_send e inviano subito senza possibilità di annullamento",
         "channelsRead": "Il riepilogo dei non letti, discussioni, canali e messaggi diretti",
         "channelsWrite": "Segnare le conversazioni come lette e pubblicare messaggi a tuo nome",
         "approvalsRead": "Richieste in attesa della tua decisione nel team",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posta",
-          "covers": "Caselle collegate: cerca, leggi, organizza, prepara bozze, invia con annulla e archivia la posta in Nessie. Allega file locali o documenti che puoi leggere in questo team. Con IMAP, invia direttamente senza salvare una bozza."
+          "covers": "Caselle collegate: cerca, leggi, organizza, prepara bozze, invia con annulla e archivia la posta in Nessie. Allega file locali o documenti che puoi leggere in questo team. Con IMAP, invia direttamente senza salvare una bozza. Carica file fino a 10 MiB direttamente in Clienti e Documenti."
         },
         "channelsInbox": {
           "title": "Posta in arrivo dei canali",

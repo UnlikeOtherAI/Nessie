@@ -110,7 +110,7 @@ const authorOf = (row: CommentRow): TaskCommentAuthor | null => {
  * Shown only when some author is expressible: a Nessie comment whose author
  * row was deleted has none, and is left out rather than shown as nobody's.
  */
-const listableWhere: Prisma.TaskCommentWhereInput = {
+export const listableCommentWhere: Prisma.TaskCommentWhereInput = {
   deletedAt: null,
   OR: [{ authorUserId: { not: null } }, { authorAgentId: { not: null } }, { sourceId: { not: null } }],
 }
@@ -196,7 +196,7 @@ export const listTaskComments = async (
   if (input.cursor && !after) return { error: 'CURSOR_INVALID' }
   const limit = Math.min(Math.max(input.limit ?? TASK_COMMENT_PAGE_DEFAULT, 1), TASK_COMMENT_PAGE_MAX)
   const newest = input.order === 'newest'
-  const where: Prisma.TaskCommentWhereInput = { taskId: task.id, ...listableWhere }
+  const where: Prisma.TaskCommentWhereInput = { taskId: task.id, ...listableCommentWhere }
   const [rows, total] = await Promise.all([
     prisma.taskComment.findMany({
       where: after

@@ -83,7 +83,7 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
       turns: { select: { runId: true, requestKey: true, receipt: true } },
       coordination: { where: { OR: [{ kind: 'session' }, { status: 'delivered', runId: { not: null } }] },
         select: { id: true, kind: true, runId: true, lineage: true } } } })
-  if (!writer) return { ...page, items: [], activeTurnVisible: false }
+  if (!writer) return { ...page, items: [], activeTurnVisible: false, latestTurnVisible: false }
   if (writer.sessionId !== page.thread.threadId || writer.taskId !== link.taskId
     || writer.teamId !== link.teamId || writer.organizationId !== link.organizationId) {
     throw new DevT3Error('invalid_response')
@@ -106,6 +106,7 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     return allowed.has(item.runId) && !isQuestionToolActivity(item) ? [item] : []
   })
   return { ...page, thread: { ...page.thread, title: link.title }, items,
+    latestTurnVisible: !!page.thread.latestRunId && allowed.has(page.thread.latestRunId),
     activeTurnVisible: !!page.thread.activeRunId && allowed.has(page.thread.activeRunId) }
 }
 

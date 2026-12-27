@@ -81,13 +81,20 @@ public struct NessieChip: View {
 
 /// A row of chips that scrolls sideways when it does not fit: filters above a list, tokens in a field.
 public struct NessieChipStrip<Content: View>: View {
+  @Environment(\.nessieLook) private var look
+  private let hasMargin: Bool
   private let content: Content
 
-  public init(@ViewBuilder content: () -> Content) { self.content = content() }
+  /// The strip runs to the edges of the page and starts at its margin. Without a margin it fits a field, which is
+  /// set in already.
+  public init(hasMargin: Bool = true, @ViewBuilder content: () -> Content) {
+    self.hasMargin = hasMargin
+    self.content = content()
+  }
 
   public var body: some View {
     ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: NessieSpace.s8) { content }.nessiePageMargin()
+      HStack(spacing: NessieSpace.s8) { content }.padding(.horizontal, hasMargin ? look.margin : NessieSpace.s0)
     }
   }
 }

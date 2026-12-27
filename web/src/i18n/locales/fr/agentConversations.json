@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Travail sur les tickets",
-    "intro": "Quand un agent travaille sur des tickets, vous avez une conversation par projet sous <strong>En cours</strong>. Chaque fois que l’agent commence à travailler sur un ticket, une carte <strong>Travail démarré</strong> y apparaît, et les nouvelles de ce travail arrivent en réponses sous la carte.",
+    "intro": "Sous <strong>En cours</strong>, chaque projet a sa conversation. Les fiches des tickets indiquent l’avancement sans alerte ni pastille de message non lu. Quand le ticket change, la même carte se déplace sous le dernier message. 👀 indique que l’agent travaille sur le ticket.",
     "items": [
       "La carte va au propriétaire de l’agent pour un agent privé, et à la personne qui a lancé le travail pour un agent partagé, à condition que cette personne puisse ouvrir le projet. Le travail qu’un agent partagé prend de lui-même ne reçoit pas de carte : il reste dans le canal du projet et sur le ticket.",
-      "Sous la carte, l’agent signale quand il a posé une question sur le ticket, quand le travail est bloqué jusqu’à ce qu’une personne s’en occupe, et quand le travail se termine ou s’arrête. Ses étapes restent dans le fil de travail du ticket.",
+      "Dépliez l’activité de la fiche pour voir les commentaires et les changements, les plus récents en premier. Les questions arrivent toujours sous forme de réponses.",
       "Pour répondre, écrivez un seul message sous la carte. S’il est destiné au travail sur le ticket, l’agent le transmet mot pour mot dans le fil de travail du ticket, où le lisent les personnes qui peuvent ouvrir ce fil. Les pièces jointes ne sont pas transmises : ajoutez les fichiers sur le ticket.",
       "Il vous faut le droit de modifier le tableau du ticket. Si vous avez envoyé plusieurs messages, l’agent peut vous demander de répéter la réponse en un seul message ou de l’écrire sur le ticket. Si le travail est terminé ou si l’agent ne peut pas transmettre votre réponse, écrivez-la sur le ticket.",
       "Pour ne plus recevoir les nouvelles d’un ticket dans votre conversation, supprimez sa carte. Le travail lui-même continue.",
-      "Si un ticket passe dans un projet que vous ne pouvez pas ouvrir, son titre n’est plus affiché. Seule la fin du travail est publiée, comme un ticket déplacé vers un autre projet.",
+      "Si vous perdez l’accès au ticket, la fiche masque ses détails.",
       "Une conversation de projet a un onglet <strong>Tickets</strong> avec le travail de l’agent sur ce projet.",
       "Après le déplacement des mises à jour d’un projet, le travail déjà en cours reçoit une nouvelle carte dans la nouvelle conversation, avec sa prochaine nouvelle."
     ]
@@ -155,8 +155,7 @@
       "Seules les conversations avec un agent où une seule personne est présente sont organisées ainsi. Les canaux et les conversations de groupe fonctionnent comme avant.",
       "Les messages déjà publiés restent où ils sont.",
       "Une routine qui publie déjà dans l’une de vos discussions continue d’y publier jusqu’à ce que vous la déplaciez. Cette discussion figure désormais sous <strong>En cours</strong>, sauf s’il s’agit de la conversation principale de l’agent.",
-      "Une routine récurrente qui publiait dans la conversation principale de l’agent publie désormais dans sa propre conversation sous <strong>En cours</strong>. Ce qu’elle a déjà publié reste où il était.",
-      "Le travail sur un ticket qui a déjà une carte <strong>Travail démarré</strong> continue de publier ses nouvelles sous cette carte."
+      "Une routine récurrente qui publiait dans la conversation principale de l’agent publie désormais dans sa propre conversation sous <strong>En cours</strong>. Ce qu’elle a déjà publié reste où il était."
     ]
   },
   "watch": {

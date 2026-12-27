@@ -102,9 +102,42 @@ runDatabaseTest('the route projects a private agent as its owner and never names
   assert.deepEqual(page.entries[0]!.actor, { kind: 'delegated', owner: { userId: h.ids.secondMemberId, name: 'second' } })
   assert.equal(response.body.includes(privateAgent.id), false, 'the private agent is never named to another member')
 
+  const timeline = await h.app.inject({ method: 'GET', url: `/api/v1/tasks/${h.ids.taskId}/activity?timeline=1` })
+  assert.deepEqual(TicketActivityPageSchema.parse(timeline.json().data).entries[0]?.actor, page.entries[0]!.actor)
+  assert.ok(!timeline.body.includes(privateAgent.name) && !timeline.body.includes(privateAgent.id))
+
   // A change about a comment that is no longer on the ticket ends the history there.
   await prisma.taskComment.delete({ where: { id: comment.id } })
   const stopped = TicketActivityPageSchema.parse((await h.app.inject({ method: 'GET',
     url: `/api/v1/tasks/${h.ids.taskId}/activity` })).json().data)
   assert.deepEqual([stopped.end, stopped.entries], ['unavailable', []])
+})
+
+runDatabaseTest('chat timelines show current visible comments only and keep the same access gate', async t => {
+  const prisma = new PrismaClient()
+  const h = await createRouteHarness(prisma, [registerTicketHistoryRoutes])
+  t.after(async () => {
+    await h.close()
+    await prisma.$disconnect()
+  })
+  const { taskId, organizationId, memberId } = h.ids
+  const url = `/api/v1/tasks/${taskId}/activity`
+  const read = (suffix = '?timeline=1') => h.app.inject({ method: 'GET', url: url + suffix })
+  const comment = await prisma.taskComment.create({ data: {
+    taskId, organizationId, authorUserId: memberId, body: 'Current finding',
+  } })
+  await prisma.taskEvent.create({ data: { taskId, eventType: 'comment_added',
+    payload: { by: memberId, commentId: comment.id, body: 'Never expose this stale body' } } })
+  const page = await read()
+  assert.equal(page.statusCode, 200, page.body)
+  assert.equal(TicketActivityPageSchema.parse(page.json().data).entries[0]?.comment, 'Current finding')
+  assert.ok(!page.body.includes('stale body'))
+  assert.ok(!(await read('')).body.includes('Current finding'))
+  h.as(h.ids.outsiderId)
+  assert.equal((await read()).statusCode, 404)
+  h.as(memberId)
+  await prisma.taskComment.update({ where: { id: comment.id }, data: { deletedAt: new Date() } })
+  const removed = await read()
+  assert.equal(removed.statusCode, 200)
+  assert.ok(!removed.body.includes('Current finding'))
 })

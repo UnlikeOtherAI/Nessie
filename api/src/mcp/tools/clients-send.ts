@@ -39,6 +39,33 @@ const audited = async <Result extends object>(
   return result
 }
 
+export const startClientsEmail = async (
+  context: McpToolContext, input: Parameters<typeof startHumanEmailConversation>[2],
+  authorizeMailbox?: () => Promise<boolean>,
+) => {
+  requireScope(context.scopes, 'clients_send')
+  const clients = context.clients
+  if (!clients) return CLIENTS_UNAVAILABLE
+  const admitted = await admitClientsPerson(context, input.body)
+  if ('error' in admitted) return admitted
+  const started = await clientsCall(() => startHumanEmailConversation(
+    {
+      ...(authorizeMailbox ? { authorizeMailbox } : {}),
+      encryptionSecret: clients.send.encryptionSecret,
+      fileService: clients.send.fileService,
+      personDisplays: context.personDisplays,
+      prisma: context.prisma,
+      publicAssetUrl: clients.outbox?.publicAssetUrl,
+      sendMailbox: clients.outbox?.sendMailbox,
+      threadTokenSecret: clients.send.threadTokenSecret,
+      uoaIdentityDirectory: clients.outbox?.uoaIdentityDirectory,
+    },
+    admitted.actor,
+    input,
+  ))
+  return audited(context, 'email', started, { endpointId: input.endpointId })
+}
+
 export const clientsChannelListTool: McpToolDefinition = {
   description:
     'List the team’s Clients channels — email accounts, SMS numbers, Facebook and Instagram pages, website '
@@ -145,7 +172,8 @@ export const clientsSendTools = (): McpToolDefinition[] => [
     description:
       'Start a new customer conversation by email (`channel: "email"` with `endpointId`, `to`, `subject`, `body`, '
       + 'optional `attachmentIds`) or SMS (`channel: "sms"` with `endpointId`, `to`, `body`; spends team SMS credit). '
-      + 'Find channel ids with nessie_clients_channel_list.' + EMAIL_SEND_MEDIA_GUIDANCE,
+      + 'Use attachmentIds from nessie_clients_file_upload. Find sending channels with nessie_clients_channel_list.'
+      + EMAIL_SEND_MEDIA_GUIDANCE,
     effect: 'write',
     openWorld: true,
     inputSchema: {
@@ -174,23 +202,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
           idempotencyKey: input.idempotencyKey ?? randomUUID(),
         })
         if (!email.success) return { code: 'VALIDATION_ERROR', error: email.error.issues[0]!.message }
-        const admitted = await admitClientsPerson(context, email.data.body)
-        if ('error' in admitted) return admitted
-        const started = await clientsCall(() => startHumanEmailConversation(
-          {
-            encryptionSecret: clients.send.encryptionSecret,
-            fileService: clients.send.fileService,
-            personDisplays: context.personDisplays,
-            prisma: context.prisma,
-            publicAssetUrl: clients.outbox?.publicAssetUrl,
-            sendMailbox: clients.outbox?.sendMailbox,
-            threadTokenSecret: clients.send.threadTokenSecret,
-            uoaIdentityDirectory: clients.outbox?.uoaIdentityDirectory,
-          },
-          admitted.actor,
-          email.data,
-        ))
-        return audited(context, 'email', started, { endpointId: input.endpointId })
+        return startClientsEmail(context, email.data)
       }
       const sms = SmsConversationStartInputSchema.safeParse({
         body: input.body,

@@ -8,7 +8,7 @@ import { isDark } from '../lib/native-colour'
 import {
   NATIVE_CREATION_LANE_CLEARANCE, nativeCreationSheetPalette, type NativeCreationAction,
 } from '../lib/native-creation-menu'
-import { nativeReadableForeground } from '../lib/native-readable-foreground'
+import { nativeReadableForeground, nativeVisibleAccent } from '../lib/native-readable-foreground'
 import { nativeStackTopIsList, type NativeStackTop } from '../lib/native-stack'
 import { withProjectShortcutPictures } from '../lib/project-shortcuts'
 import { statusBarStyleForNativeBackdrop } from '../lib/status-bar'
@@ -87,6 +87,8 @@ export const NativeShellFrame = ({
   // Focus mode and theme switches fade once there is something to see; behind the splash colours snap.
   const theme = useNativeFocusChrome(presentation, { animate: !launchPending })
   const { accent, background, chromeSurface, inactive, phoneHeaderSurface, phoneOnAccent, strongAccent } = theme
+  // Focus gives the light page a dark accent, which the dark dock would swallow.
+  const dockAccent = nativeVisibleAccent(chromeSurface, accent, theme.phoneHeaderText)
 
   const onHome = (stackTop.kind === 'home' && stackShowing) || cachedHome
   const showTabs = launchList || onHome || (!inFront && currentPath !== null && !fullScreen)
@@ -150,8 +152,8 @@ export const NativeShellFrame = ({
 
       {showTabs && !family && IS_ANDROID && !tabsOnSide && !androidKeyboardOpen ? (
         <AndroidDock navigationState={navigationState} bottom={insets.bottom}
-          palette={{ rail: chromeSurface, railInk: inactive, accent, onAccent: nativeReadableForeground(
-            accent, phoneOnAccent,
+          palette={{ rail: chromeSurface, railInk: inactive, accent: dockAccent, onAccent: nativeReadableForeground(
+            dockAccent, phoneOnAccent,
             nativeReadableForeground(phoneHeaderSurface, theme.phoneHeaderText, theme.phoneText),
           ) }}
           onIndexChange={onIndexChange} onMore={onMore} />

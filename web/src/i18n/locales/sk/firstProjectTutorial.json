@@ -47,7 +47,7 @@
       "V tom istom tikete vyberte <strong>Otvoriť vlákno práce</strong>. Uvidíte agenta pri práci a on tam uverejňuje svoj postup."
     ],
     "after": [
-      "Karta <strong>Práca začatá</strong> sa tiež objaví vo vašej konverzácii s agentom, pod <strong>Prebiehajúce</strong>. Pozri <started>Keď agent začne pracovať na vašom tikete</started>."
+      "Karta <strong>Úloha</strong> sa tiež objaví vo vašej konverzácii s agentom, pod <strong>Prebiehajúce</strong>. Pozri <started>Keď agent začne pracovať na vašom tikete</started>."
     ]
   },
   "check": {

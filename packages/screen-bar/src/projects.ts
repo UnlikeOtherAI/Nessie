@@ -1,7 +1,8 @@
 /**
- * The Projects screens an installed build can draw natively. The wire names match
- * `ProjectsSection` in `mobile/modules/nessie-chat/ios/Projects/ProjectsRoute.swift`;
- * the build advertises the ones it has in `window.__nessieNativeShell.nativeProjects`.
+ * The Projects screens of the iOS and Android apps. The wire names match
+ * `ProjectsSection` in `mobile/modules/nessie-chat/ios/Projects/ProjectsRoute.swift`.
+ * Older phones that host the page advertise the ones they have in
+ * `window.__nessieNativeShell.nativeProjects`.
  */
 export const NATIVE_PROJECTS_SECTIONS = [
   'menu',

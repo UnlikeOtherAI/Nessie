@@ -47,7 +47,7 @@
       "在同一工单中，选择<strong>打开工作线程</strong>。你会看到智能体正在工作，并且它会在那里发布进度。"
     ],
     "after": [
-      "你与智能体的对话中，在<strong>进行中</strong>下还会出现一张<strong>已开始工作</strong>卡片。参见<started>智能体何时开始处理你的工单</started>。"
+      "你与智能体的对话中，在<strong>进行中</strong>下还会出现一张<strong>工单</strong>卡片。参见<started>智能体何时开始处理你的工单</started>。"
     ]
   },
   "check": {

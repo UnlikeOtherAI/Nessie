@@ -52,7 +52,8 @@
         "<strong>Filter.</strong> <strong>Filter</strong> dodaje filter svakoj koloni. Filtrirajte po vrednostima koje označite ili po uslovu kao što je <strong>Veće od</strong> ili <strong>Tekst sadrži</strong>. Traka iznad tabele navodi filtere u upotrebi; <strong>Obriši sve</strong> ih uklanja. Kada se vrednosti promene, <strong>Primeni ponovo</strong> ponovo proverava redove prema filterima.",
         "<strong>Pronađi &amp; zameni.</strong> Pretražite ovaj list, sve listove ili opseg, uz opcije da poklapa veličinu slova, poklapa cele ćelije, pretražuje unutar formula ili koristi regularne izraze.",
         "<strong>Preko celog ekrana.</strong> Ispunjava prozor mrežom.",
-        "<strong>Na telefonu ili tabletu.</strong> U aplikacijama dodirnite ćeliju da je izaberete, a zatim je ponovo dodirnite da je izmenite. Prevucite okrugle ručice da izaberete opseg ili dodirnite zaglavlje za ceo red ili kolonu. Dok pišete formulu, dodir na ćeliju unosi njenu adresu. Da promenite širinu kolone, izaberite je i prevucite ručicu na njenom zaglavlju."
+        "<strong>Na telefonu ili tabletu.</strong> U aplikacijama dodirnite ćeliju da je izaberete, a zatim je ponovo dodirnite da je izmenite. Prevucite okrugle ručice da izaberete opseg ili dodirnite zaglavlje za ceo red ili kolonu. Dok pišete formulu, dodir na ćeliju unosi njenu adresu. Da promenite širinu kolone, izaberite je i prevucite ručicu na njenom zaglavlju.",
+        "Kada u mobilnoj aplikaciji nalepite opseg, prazne ćelije brišu sadržaj odgovarajućih odredišnih ćelija. Ako pretražujete samo jedan list, pretraga se nastavlja na sledećem listu koji otvorite."
       ]
     },
     "formulas": {

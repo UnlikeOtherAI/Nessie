@@ -47,7 +47,7 @@
       "Te e njëjta biletë, zgjidhni <strong>Hap fijen e punës</strong>. Shihni agjentin duke punuar, dhe ai e postëron progresin e vet atje."
     ],
     "after": [
-      "Një kartelë <strong>Puna filloi</strong> shfaqet gjithashtu te biseda juaj me agjentin, nën <strong>Në vazhdim</strong>. Shihni <started>Kur një agjent fillon te bileta juaj</started>."
+      "Një kartelë <strong>Kërkesë</strong> shfaqet gjithashtu te biseda juaj me agjentin, nën <strong>Në vazhdim</strong>. Shihni <started>Kur një agjent fillon te bileta juaj</started>."
     ]
   },
   "check": {

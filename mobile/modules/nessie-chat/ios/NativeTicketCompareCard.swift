@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 func ticketStatusLabel(_ value: String) -> String {
@@ -112,7 +113,7 @@ struct TicketCompareCard: View {
   }
 
   @ViewBuilder private var controls: some View {
-    TextField(L("Filter by title"), text: $filter).textFieldStyle(.roundedBorder)
+    NessieSearchField(text: $filter, placeholder: L("Filter by title"))
       .onChange(of: filter) { _, _ in page = 0 }
     Picker(L("Sort tickets"), selection: $order) {
       Text(L("Original order")).tag(Order.original)

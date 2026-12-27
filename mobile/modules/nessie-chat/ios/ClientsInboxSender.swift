@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct ClientsInboxSender: View {
@@ -96,8 +97,8 @@ struct ClientsInboxSender: View {
             if !selected.isEmpty {
               Button(inboxText("sender.clear")) { selected.removeAll(); requestKey = UUID() }.disabled(busy)
             }
-            TextField(inboxText("sender.instructions"), text: $writing.text, axis: .vertical)
-              .textFieldStyle(.roundedBorder).disabled(busy || pending != nil)
+            NessieTextArea(inboxText("sender.instructions"), text: $writing.text, minLines: 1)
+              .disabled(busy || pending != nil)
             Button(inboxText(pending == nil ? "sender.prepare" : "sender.retry")) { Task { await request(target) } }
               .disabled(busy || receipt == nil || writing.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
           } else {
@@ -106,7 +107,7 @@ struct ClientsInboxSender: View {
               Button(inboxText("navigation.settings")) { navigate("/comms/accounts/" + inboxSegment(endpoint)) }
             }
           }
-        }.padding().background(.regularMaterial)
+        }.padding().pageFooter()
           .opacity(admitted ? 1 : 0).disabled(!admitted).accessibilityHidden(!admitted)
       }
     }

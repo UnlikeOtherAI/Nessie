@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Lucrul la tichete",
-    "intro": "Când un agent lucrează la tichete, primești o conversație pentru fiecare proiect, sub <strong>În curs</strong>. De fiecare dată când agentul începe lucrul la un tichet, apare acolo un card <strong>Lucru început</strong>, iar noutățile despre acel lucru sosesc ca răspunsuri sub card.",
+    "intro": "În <strong>În curs</strong>, fiecare proiect are o conversație. Cardurile tichetelor arată progresul fără alerte sau marcaje pentru mesaje necitite. Când se modifică tichetul, același card se mută sub ultimul mesaj. 👀 înseamnă că agentul lucrează la tichet.",
     "items": [
       "Cardul ajunge la proprietar în cazul unui agent privat și la persoana care a pornit lucrul în cazul unui agent partajat, dacă poate deschide proiectul. Lucrul pe care un agent partajat îl preia singur nu primește card: rămâne în canalul proiectului și pe tichet.",
-      "Sub card, agentul anunță când a pus o întrebare pe tichet, când lucrul s-a blocat până se uită un om la el și când lucrul se termină sau se oprește. Pașii lui rămân în firul de lucru al tichetului.",
+      "Extinde activitatea pe card pentru a vedea comentariile și modificările, începând cu cele mai recente. Întrebările sosesc în continuare ca răspunsuri.",
       "Ca să răspunzi, scrie un singur mesaj sub card. Dacă este pentru lucrul la tichet, agentul îl transmite cuvânt cu cuvânt în firul de lucru al tichetului, unde îl citesc persoanele care pot deschide acel fir. Atașamentele nu sunt transferate: adaugă fișierele pe tichet.",
       "Ai nevoie de permisiunea de a edita tabla tichetului. Dacă ai trimis mai multe mesaje, agentul îți poate cere să repeți răspunsul într-un singur mesaj sau să-l scrii pe tichet. Dacă lucrul s-a încheiat sau agentul nu poate transmite răspunsul, scrie-l pe tichet.",
       "Ca să nu mai primiți noutăți despre un tichet în conversație, ștergeți cardul lui. Lucrul în sine continuă.",
-      "Dacă un tichet trece într-un proiect pe care nu îl poți deschide, titlul lui nu mai este afișat. Se publică doar sfârșitul lucrului, ca un tichet mutat în alt proiect.",
+      "Dacă pierzi accesul la tichet, cardul ascunde detaliile.",
       "O conversație de proiect are fila <strong>Tichete</strong> cu lucrul agentului la acel proiect.",
       "După ce muți actualizările unui proiect, lucrul în desfășurare primește un card nou în conversația nouă, odată cu următoarea noutate."
     ]
@@ -155,8 +155,7 @@
       "Doar conversațiile cu un agent în care este o singură persoană sunt organizate așa. Canalele și conversațiile de grup funcționează ca înainte.",
       "Mesajele deja publicate rămân unde sunt.",
       "O rutină care publică deja într-unul dintre chaturile tale continuă să publice acolo până o muți. Acel chat apare acum sub <strong>În curs</strong>, cu excepția cazului în care este conversația principală a agentului.",
-      "O rutină care se repetă și care publica înainte în conversația principală a agentului publică acum într-o conversație proprie, sub <strong>În curs</strong>. Ce a publicat deja rămâne unde era.",
-      "Lucrul la un tichet care are deja un card <strong>Lucru început</strong> continuă să-și publice noutățile sub acel card."
+      "O rutină care se repetă și care publica înainte în conversația principală a agentului publică acum într-o conversație proprie, sub <strong>În curs</strong>. Ce a publicat deja rămâne unde era."
     ]
   },
   "watch": {

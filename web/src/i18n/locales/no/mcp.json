@@ -396,7 +396,7 @@
         "financeWrite": "Forbered økonomiposter og lagre rapportinnstillinger, eksporter og utkast til fakturaer. Et menneske importerer fortsatt utskrifter og godkjenner økonomiske handlinger.",
         "mailRead": "Søk og les e-post i sanntid i postbokser du godtar, eller som innstillingen for kontotilgang gjør tilgjengelig.",
         "mailWrite": "Sortering av e-post i postboksene, utkast og handlinger på en e-post",
-        "mailSend": "Sending fra postboksene uten å spørre hver gang. Hver e-post kan angres i 15 sekunder",
+        "mailSend": "Sending fra postboksene uten å spørre hver gang. Kundekanaler krever clients_send og sender straks uten mulighet til å angre",
         "channelsRead": "Oversikten over uleste, tråder, kanaler og direktemeldinger",
         "channelsWrite": "Merking av samtaler som lest og publisering av meldinger i ditt navn",
         "approvalsRead": "Forespørsler som venter på din avgjørelse i teamet",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "E-post",
-          "covers": "Tilkoblede postkasser: søk, les, organiser, skriv utkast, send med angre, og arkiver e-post i Nessie. Legg ved lokale filer eller dokumenter du kan lese i dette teamet. Med IMAP sender du direkte uten å lagre et utkast."
+          "covers": "Tilkoblede postkasser: søk, les, organiser, skriv utkast, send med angre, og arkiver e-post i Nessie. Legg ved lokale filer eller dokumenter du kan lese i dette teamet. Med IMAP sender du direkte uten å lagre et utkast. Last opp filer på opptil 10 MiB direkte til Kunder og Dokumenter."
         },
         "channelsInbox": {
           "title": "Innboks for kanaler",

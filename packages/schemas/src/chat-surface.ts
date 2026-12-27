@@ -20,7 +20,7 @@ import { AgentHandoffDoorwayMetadataSchema } from './agent-handoff.js'
 import { GoogleCapabilityIdSchema } from './google-capability-ids.js'
 import { MicrosoftCapabilityIdSchema } from './microsoft-capability-ids.js'
 import { readTableCardRef } from './team-data/pointers.js'
-import { readTicketWorkStarted, TicketWorkThreadEventSchema } from './ticket-work-thread.js'
+import { readTicketProgress, TicketWorkThreadEventSchema } from './ticket-work-thread.js'
 import { readVoiceCallRecord } from './voice.js'
 import { WorkflowPreviewMessageMetadataSchema } from './workflow-preview.js'
 import { readWebSearchCard } from './web-search-card.js'
@@ -69,7 +69,7 @@ function carriesComponent(
     case 'WorkflowPreview': return WorkflowPreviewMessageMetadataSchema.shape.workflowPreview.safeParse(metadata.workflowPreview).success
     case 'TicketWorkEvent': return role === 'system' && TicketWorkThreadEventSchema.safeParse(metadata.ticketWorkEvent).success
     // Only the agent's own acknowledgement: a person's message cannot claim one.
-    case 'TicketWorkStarted': return role === 'assistant' && !!readTicketWorkStarted(metadata)
+    case 'TicketWorkStarted': return role === 'assistant' && !!readTicketProgress(metadata)
   }
 }
 

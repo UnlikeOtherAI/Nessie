@@ -82,7 +82,8 @@ internal fun ContactImportMapping(
     if (batch.obj("suggestion").text("state") == "manual_required") {
         val words = session.contacts("import.columnsFailed")
         PageNote(words.substringBefore("<again>").trim())
-        PageButton(plainWords("<again>" + words.substringAfter("<again>")).trimEnd('.'), actions.busy == null, suggest)
+        PageButton(plainWords("<again>" + words.substringAfter("<again>")).trimEnd('.'), actions.busy == null,
+            onClick = suggest)
     } else PageNote(session.contacts("import.columnsIntro"))
     if (sheets.size > 1 || selection.optInt("headerRow", 1) != 1) {
         ClientsPicker(session.contacts("import.sheet"), sheet, sheets.map { it to it }) { sheet = it }
@@ -112,7 +113,7 @@ internal fun ContactImportMapping(
     val indexes = columns.map { it.optInt("index") }
     val problems = session.mappingProblems(properties, indexes.map(::chosen), indexes.map(::title))
     problems.forEach { PageNote(it) }
-    back?.let { PageButton(session.contacts("add.review.back"), actions.busy == null, it) }
+    back?.let { PageButton(session.contacts("add.review.back"), actions.busy == null, onClick = it) }
     PageButton(session.contacts("add.continue"), actions.busy == null && columns.isNotEmpty() && problems.isEmpty()) {
         save(JSONArray(indexes.map { index ->
             val key = chosen(index)

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Follow ticket progress in chat",
+  "changes": [
+    "Agents update a ticket card in chat without sending an alert or adding to your unread count. Open Activity to see comments and changes, newest first.",
+    "Questions that need your answer still arrive as replies."
+  ]
+}

@@ -136,7 +136,7 @@ private struct ClientsFormsFieldEditor: View {
 
   var body: some View {
     NavigationStack {
-      Form {
+      ThemedForm {
         TextField(formsText(field.kind == "consent" ? "fields.sentence" : "fields.label"), text: $field.label, axis: .vertical)
         if field.kind == "email" || field.kind == "consent" {
           LabeledContent(formsText("fields.kind"), value: formsText("fields.kinds." + field.kind))

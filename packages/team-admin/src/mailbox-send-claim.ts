@@ -12,6 +12,12 @@ import { holdsPrivateOutboxClaim, privateOutboxSource } from './outbox/private-e
 
 /** What a mailbox send is, and the Clients admission it must hold at the send boundary. */
 
+export class ClientsDispatchRequired extends ConnectedMailError {
+  constructor() {
+    super('CAPABILITY_UNSUPPORTED')
+  }
+}
+
 export type MailboxSendActionInput = {
   clientRequestId: string
   connection: MailboxConnectionRow
@@ -79,9 +85,7 @@ export const requireCommsDispatchClaim = async (
     return
   }
   const claim = input.commsDispatch
-  if (!claim) {
-    throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-  }
+  if (!claim) throw new ClientsDispatchRequired()
   if (!claim.authorizeCurrentActor || !await claim.authorizeCurrentActor()) {
     throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
   }

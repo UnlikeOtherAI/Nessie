@@ -39,7 +39,7 @@ internal fun OutreachDelivery(
                     PageButton(label("r.delivery.openChannel")) { session.open("/comms/accounts/${segment(senderId)}") }
                 }
                 if (canResume && reason in listOf("credits", "authorization")) {
-                    PageButton(label("r.delivery.resume"), actions.busy == null, resume)
+                    PageButton(label("r.delivery.resume"), actions.busy == null, onClick = resume)
                 }
             }
         }

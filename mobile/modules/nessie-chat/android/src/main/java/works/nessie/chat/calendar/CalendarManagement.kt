@@ -1,6 +1,9 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -18,37 +21,15 @@ internal fun CalendarManagement(
     }
     NessieSection(title = session.cal("nessie.title")) {
         calendars.forEach { row ->
-            NessieListRow(session.calendarName(row), onClick = { focus(row.id) })
-            if (row.optBoolean("canChange") && row.text("kind") != "person") {
-                NessieMenu(listOf(listOf(
-                    NessieMenuItem(session.cal("nessie.rename")) { rename = row; replacement = row.text("name") },
-                    NessieMenuItem(session.cal("nessie.remove"), destructive = true) { remove = row },
-                )), session.calendarName(row)) { PageNote(session.cal("nessie.title")) }
-            }
-        }
-        rename?.let { row ->
-            NessiePageMargin {
-                NessieTextField(replacement, { replacement = it }, session.cal("nessie.name"))
-            }
-            PageButton(session.cal("nessie.save"), replacement.trim().length in 1..80 && actions.busy == null) {
-                actions.submit("rename", session.cal("tryAgain")) {
-                    session.exchange("$CALENDARS/${segment(row.id)}", "PATCH", JSONObject().put("name", replacement.trim()))
-                    rename = null
-                    actions.refresh()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                NessieListRow(session.calendarName(row), Modifier.weight(1f), onClick = { focus(row.id) })
+                if (row.optBoolean("canChange") && row.text("kind") != "person") {
+                    NessieMoreButton(listOf(listOf(
+                        NessieMenuItem(session.cal("nessie.rename")) { rename = row; replacement = row.text("name") },
+                        NessieMenuItem(session.cal("nessie.remove"), destructive = true) { remove = row },
+                    )), label = session.calendarName(row))
                 }
             }
-            PageButton(session.cal("nessie.cancel")) { rename = null }
-        }
-        remove?.let { row ->
-            PageNote(session.copy.text("ClientsCalendar", "nessie.removeAsk", "name" to session.calendarName(row)))
-            PageButton(session.cal("nessie.removeConfirm"), actions.busy == null) {
-                actions.submit("remove", session.cal("tryAgain")) {
-                    session.exchange("$CALENDARS/${segment(row.id)}", "DELETE")
-                    remove = null
-                    actions.refresh()
-                }
-            }
-            PageButton(session.cal("nessie.cancel")) { remove = null }
         }
         if (!hasProvider && calendars.none { it.optBoolean("mine") }) {
             PageButton(session.cal("nessie.keepOwn"), actions.busy == null) {
@@ -81,4 +62,41 @@ internal fun CalendarManagement(
             }
         }
     }
+    rename?.let { row ->
+        LaunchedEffect(Unit) { actions.clearError() }
+        val leave = { actions.clearError(); rename = null }
+        NessieSheet(
+            session.cal("nessie.rename"), isPresented = true, onClose = leave,
+            confirm = NessieSheetAction(
+                session.cal("nessie.save"), replacement.trim().length in 1..80 && actions.busy == null,
+                isLoading = actions.busy == "rename",
+            ) {
+                actions.submit("rename", session.cal("tryAgain")) {
+                    val body = JSONObject().put("name", replacement.trim())
+                    session.exchange("$CALENDARS/${segment(row.id)}", "PATCH", body)
+                    rename = null
+                    actions.refresh()
+                }
+            },
+        ) {
+            NessieFormField(session.cal("nessie.name")) {
+                NessieTextField(replacement, { replacement = it }, session.cal("nessie.name"))
+            }
+            actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+        }
+    }
+    val removed = remove
+    NessieConfirm(
+        isPresented = removed != null,
+        title = session.copy.text("ClientsCalendar", "nessie.removeAsk", "name" to removed?.let(session::calendarName).orEmpty()),
+        confirmTitle = session.cal("nessie.removeConfirm"),
+        cancelTitle = session.cal("nessie.cancel"),
+        onDismiss = { remove = null },
+        onConfirm = {
+            if (removed != null) actions.submit("remove", session.cal("tryAgain")) {
+                session.exchange("$CALENDARS/${segment(removed.id)}", "DELETE")
+                actions.refresh()
+            }
+        },
+    )
 }

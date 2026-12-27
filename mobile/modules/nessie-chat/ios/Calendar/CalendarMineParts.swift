@@ -64,7 +64,6 @@ struct AnswerShifts: View {
             NessieButton(planText("answer.decline"), size: .compact) { send(event, "declined") }
           }
           .disabled(store.busy != nil)
-          .nessiePageMargin()
           if store.tried == "answer:" + event.id, let problem = store.problem {
             NessieErrorState(problem, layout: .inline)
           }
@@ -93,7 +92,11 @@ struct TicketsToPlan: View {
 
   var body: some View {
     if groups.isEmpty {
-      if nothingToAnswer { NessieSection(planText("plan.title")) { PlanNote(planText("plan.nothing")) } }
+      if nothingToAnswer {
+        NessieSection(planText("plan.title")) {
+          PlanNote(planText("plan.nothing")).padding(.vertical, NessieSpace.s12)
+        }
+      }
     } else {
       ForEach(["late", "due", "later"].filter { groups[$0] != nil }, id: \.self) { group in
         let tickets = groups[group] ?? []

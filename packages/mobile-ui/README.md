@@ -117,6 +117,11 @@ NessieTheme(theme = nessieSystemTheme(), strings = strings) { App() }
 The bars keep clear of the system bars by themselves. A host that has already made room for them
 consumes those insets before it shows a `NessieScreen`.
 
+Margins: a `NessieSection` gives a button or a field that stands directly in it the room of a row, on
+both platforms. In Compose a scrolling `NessieScreen` or `NessieSheet` also gives text, buttons and
+fields that stand directly in it the page margin, unless they are given a modifier of their own. In
+SwiftUI put `nessiePageMargin()` on them.
+
 React Native: depend on `@nessie/mobile-ui` (`workspace:*` in this repository). It needs `react`,
 `react-native`, `react-native-safe-area-context` and `@expo/vector-icons` from the app.
 

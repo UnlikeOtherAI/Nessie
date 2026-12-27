@@ -51,12 +51,11 @@ internal fun ShellColumn(
 /** The team where the list is a tab's root, Back where another screen opened it. */
 @Composable
 private fun MenuBar(title: String, root: Boolean, copy: PageCopy, choose: (String, String) -> Unit) {
-    val team = { choose("team-picker", "") }
+    val ask = { what: String -> choose(what, "") }
+    val items = teamItems(copy, ask)
     PageTopBar(title,
-        leading = if (root) NessieBarLeading.Menu(team) else NessieBarLeading.Back { choose("back", "") },
-        overflow = listOf(listOfNotNull(
-            NessieMenuItem(copy("Account"), NessieIconName.Person) { choose("account", "") },
-            if (root) NessieMenuItem(copy("Switch team"), NessieIconName.Team, onClick = team) else null)))
+        leading = if (root) teamLeading(copy, ask) else NessieBarLeading.Back { ask("back") },
+        overflow = listOf(if (root) items else items.take(1)))
 }
 
 private fun menuChoices(

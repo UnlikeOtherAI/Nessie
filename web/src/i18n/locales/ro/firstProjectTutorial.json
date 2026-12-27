@@ -47,7 +47,7 @@
       "În același tichet, alegeți <strong>Deschideți firul de lucru</strong>. Vedeți agentul lucrând, iar acolo își postează progresul."
     ],
     "after": [
-      "Un card <strong>Lucru început</strong> apare și în conversația dvs. cu agentul, sub <strong>În curs</strong>. Vezi <started>Când un agent începe pe tichetul dvs.</started>."
+      "Un card <strong>Tichet</strong> apare și în conversația dvs. cu agentul, sub <strong>În curs</strong>. Vezi <started>Când un agent începe pe tichetul dvs.</started>."
     ]
   },
   "check": {

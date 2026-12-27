@@ -157,7 +157,8 @@ export async function followHandedOffSession(deps: Discovery & {
   move?: { requestKey: string; digest: string }
 }): Promise<HandedOffResult | null> {
   const { db, writer, link, readRoutes, encryption, ownerUserId } = deps
-  if (writer.releasedAt || writer.withdrawnAt || writer.pendingTurn || writer.workUnitId || deps.route.isolation !== 'stock') return null
+  if (writer.releasedAt || writer.withdrawnAt || writer.pendingTurn || writer.workUnitId
+    || deps.route.isolation !== 'stock') return null
   const scan = await discoverImports(deps)
   const chosen = selectImport(scan, deps.token)
   if (!chosen || !chosen.proof.shareable || !idle(chosen.page.thread) || chosen.page.thread.settled) {

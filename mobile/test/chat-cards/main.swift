@@ -75,6 +75,9 @@ precondition(plan(message(metadata: [:])).components.isEmpty)
 // Ticket acknowledgements render natively without handing off the conversation to web.
 let started = obj(["schemaVersion": .number(1), "workId": str(otherID), "taskId": str(messageID)])
 let acknowledgement = ["ticketWorkStarted": started]
+let progress = ["ticketWorkStarted": obj(["schemaVersion": .number(2), "taskId": str(messageID)])]
+precondition(plan(message(metadata: progress)).components == ["TicketWorkStarted"])
+precondition(plan(message(role: "user", metadata: progress)).components.isEmpty)
 let graphlessStarted = plan(message(metadata: acknowledgement))
 precondition(graphlessStarted.components == ["TicketWorkStarted"])
 precondition(plan(message(metadata: acknowledgement, wire: surface(["TicketWorkStarted"]))) == graphlessStarted)

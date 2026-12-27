@@ -396,7 +396,7 @@
         "financeWrite": "Preparar registros financeiros e salvar configurações de relatórios, exportações e rascunhos de faturas. Uma pessoa ainda importa extratos e aprova ações financeiras.",
         "mailRead": "Pesquise e leia e-mails em tempo real nas caixas de correio que você aprovar ou que a configuração de acesso à conta tornar disponíveis.",
         "mailWrite": "Organizar o correio dessas caixas, preparar rascunhos e agir sobre um e-mail",
-        "mailSend": "Enviar dessas caixas sem perguntar de cada vez. Cada e-mail pode ser anulado durante 15 segundos",
+        "mailSend": "Enviar dessas caixas sem perguntar de cada vez. Os canais de Clientes requerem clients_send e enviam de imediato sem opção de anular",
         "channelsRead": "O resumo de não lidas, tópicos, canais e mensagens diretas",
         "channelsWrite": "Marcar conversas como lidas e publicar mensagens em seu nome",
         "approvalsRead": "Pedidos à espera da sua decisão na equipa",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Correio",
-          "covers": "Caixas de correio ligadas: pesquisar, ler, organizar, redigir, enviar com anulação e arquivar o correio na Nessie. Anexe ficheiros locais ou documentos que possa ler nesta equipa. Com IMAP, envie diretamente sem guardar um rascunho."
+          "covers": "Caixas de correio ligadas: pesquisar, ler, organizar, redigir, enviar com anulação e arquivar o correio na Nessie. Anexe ficheiros locais ou documentos que possa ler nesta equipa. Com IMAP, envie diretamente sem guardar um rascunho. Carregue ficheiros até 10 MiB diretamente em Clientes e Documentos."
         },
         "channelsInbox": {
           "title": "Caixa de entrada dos canais",

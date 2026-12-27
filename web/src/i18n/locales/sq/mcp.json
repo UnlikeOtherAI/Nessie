@@ -396,7 +396,7 @@
         "financeWrite": "Përgatisni regjistrat e Financave dhe ruani cilësimet e raportimit, eksportet dhe draftet e faturave. Një person ende importon extract-et dhe miraton veprimet financiare.",
         "mailRead": "Kërkoni dhe lexoni email-e në kohë reale në kutitë e postës që ju miratoni ose ato që cilësimi i qasjes në llogari i bën të disponueshme.",
         "mailWrite": "Rregullimi i postës në ato kuti, drafte dhe veprime mbi një email",
-        "mailSend": "Dërgimi nga ato kuti pa pyetur çdo herë. Çdo email mund të zhbëhet për 15 sekonda",
+        "mailSend": "Dërgimi nga ato kuti pa pyetur çdo herë. Kanalet e klientëve kërkojnë clients_send dhe dërgojnë menjëherë pa mundësi anulimi",
         "channelsRead": "Përmbledhja e të palexuarave, fijet, kanalet dhe mesazhet direkte",
         "channelsWrite": "Shënimi i bisedave si të lexuara dhe postimi i mesazheve në emrin tuaj",
         "approvalsRead": "Kërkesat që presin vendimin tënd në ekip",
@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posta",
-          "covers": "Postat e lidhura: kërkim, lexim, organizim, draftim, dërgim me anulim, dhe arkivim i postës në Nessie. Bashkëngjitni skedarë lokalë ose dokumente që mund t’i lexoni në këtë ekip. Me IMAP, dërgojeni drejtpërdrejt pa ruajtur një draft."
+          "covers": "Postat e lidhura: kërkim, lexim, organizim, draftim, dërgim me anulim, dhe arkivim i postës në Nessie. Bashkëngjitni skedarë lokalë ose dokumente që mund t’i lexoni në këtë ekip. Me IMAP, dërgojeni drejtpërdrejt pa ruajtur një draft. Ngarkoni skedarë deri në 10 MiB drejtpërdrejt te Klientët dhe Dokumentet."
         },
         "channelsInbox": {
           "title": "Kutia e kanaleve",

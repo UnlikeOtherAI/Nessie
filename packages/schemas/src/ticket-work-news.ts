@@ -3,7 +3,8 @@ import { z } from 'zod'
 /**
  * Ticket work in an agent DM's project conversation
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → D2): one live
- * "Started work" card per piece of work, and its news as replies under it.
+ * ticket card per piece of work. Only questions get new replies. Older
+ * status replies remain readable.
  */
 
 const uuid = z.string().uuid()

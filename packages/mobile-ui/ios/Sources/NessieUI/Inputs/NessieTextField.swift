@@ -30,6 +30,18 @@ struct NessieFieldChrome: ViewModifier {
   }
 }
 
+/// A field that is switched off, for example while its text is being saved, also stops being the one in use.
+/// The system closes the keyboard and gives the focus back once the field is on again: it would have its focus ring
+/// and cursor, and a tap would not open the keyboard. It does so after the change, so the field lets go after that.
+struct NessieFieldLeavesWhenDisabled: ViewModifier {
+  @Environment(\.isEnabled) private var isEnabled
+  let leave: () -> Void
+
+  func body(content: Content) -> some View {
+    content.onChange(of: isEnabled) { DispatchQueue.main.async(execute: leave) }
+  }
+}
+
 /// A label above a control, with help below it or the error that replaces the help.
 /// Every labelled control in a form sits in one of these.
 public struct NessieFormField<Content: View>: View {
@@ -71,6 +83,7 @@ public struct NessieFormField<Content: View>: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+    .nessieSectionInset()
   }
 }
 
@@ -79,13 +92,15 @@ public struct NessieFormField<Content: View>: View {
 public struct NessieTextField: View {
   @Environment(\.nessiePalette) private var palette
   @Environment(\.nessieStrings) private var strings
-  @FocusState private var focused: Bool
+  @FocusState private var typingIn: Part?
   @State private var revealed = false
   @Binding private var text: String
   private let placeholder: String
   private let icon: NessieIconName?
   private let isSecure: Bool
   private let hasError: Bool
+  private enum Part { case hidden, shown }
+  private var focused: Bool { typingIn != nil }
 
   public init(
     _ placeholder: String, text: Binding<String>, icon: NessieIconName? = nil, isSecure: Bool = false,
@@ -101,17 +116,10 @@ public struct NessieTextField: View {
   public var body: some View {
     HStack(spacing: NessieSpace.s8) {
       if let icon { NessieIcon(icon, role: .inkSubtle) }
-      Group {
-        if isSecure && !revealed {
-          SecureField(placeholder, text: $text)
-        } else {
-          TextField(placeholder, text: $text)
-        }
-      }
-      .focused($focused)
-      .nessieText(.body, .ink)
+      Group { if isSecure { secret } else { line($text).focused($typingIn, equals: .shown) } }
+        .nessieText(.body, .ink)
       if isSecure {
-        Button { revealed.toggle() } label: { NessieIcon(revealed ? .eyeOff : .eye, role: .inkSubtle) }
+        Button(action: toggleReveal) { NessieIcon(revealed ? .eyeOff : .eye, role: .inkSubtle) }
           .buttonStyle(.nessieFade)
           .accessibilityLabel(revealed ? strings.hide : strings.show)
       } else if focused && !text.isEmpty {
@@ -121,11 +129,56 @@ public struct NessieTextField: View {
       }
     }
     .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
+    .modifier(NessieFieldLeavesWhenDisabled { typingIn = nil })
+    .nessieSectionInset()
+  }
+
+  private func line(_ text: Binding<String>) -> some View {
+    TextField(placeholder, text: text, prompt: .placeholder(placeholder, palette))
+  }
+
+  /// The system has one field that hides what is typed and another that shows it. Both stay in place, and only the
+  /// one in use holds the text: taking away a field in the middle of typing closes the keyboard and loses the place
+  /// in a long page.
+  private var secret: some View {
+    ZStack {
+      SecureField(
+        placeholder, text: revealed ? .constant("") : $text, prompt: .placeholder(placeholder, palette)
+      )
+      .focused($typingIn, equals: .hidden)
+      .modifier(NessieFieldInUse(isInUse: !revealed))
+      line(revealed ? $text : .constant(""))
+        .focused($typingIn, equals: .shown)
+        .modifier(NessieFieldInUse(isInUse: revealed))
+    }
+  }
+
+  private func toggleReveal() {
+    revealed.toggle()
+    if focused { typingIn = revealed ? .shown : .hidden }
+  }
+}
+
+/// Of two fields in the same place, the one that is not in use is neither seen, touched nor read out.
+private struct NessieFieldInUse: ViewModifier {
+  let isInUse: Bool
+
+  func body(content: Content) -> some View {
+    content.opacity(isInUse ? 1 : 0).allowsHitTesting(isInUse).accessibilityHidden(!isInUse)
+  }
+}
+
+extension Text {
+  /// What an empty field suggests. Quieter than what a person has typed: left to itself, SwiftUI draws it in
+  /// the colour of the typed text.
+  static func placeholder(_ words: String, _ palette: NessiePalette) -> Text {
+    Text(words).foregroundColor(palette.inkSubtle)
   }
 }
 
 /// Several lines of text that grow with what is written, between a least and a most number of lines.
 public struct NessieTextArea: View {
+  @Environment(\.nessiePalette) private var palette
   @FocusState private var focused: Bool
   @Binding private var text: String
   private let placeholder: String
@@ -144,12 +197,14 @@ public struct NessieTextArea: View {
   }
 
   public var body: some View {
-    TextField(placeholder, text: $text, axis: .vertical)
+    TextField(placeholder, text: $text, prompt: .placeholder(placeholder, palette), axis: .vertical)
       .lineLimit(minLines...max(minLines, maxLines))
       .focused($focused)
       .nessieText(.body, .ink)
       .padding(.vertical, NessieSpace.s12)
       .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
+      .modifier(NessieFieldLeavesWhenDisabled { focused = false })
+      .nessieSectionInset()
   }
 }
 
@@ -250,7 +305,8 @@ public struct NessieSearchField: View {
   public var body: some View {
     HStack(spacing: NessieSpace.s8) {
       NessieIcon(.search, role: .inkSubtle)
-      TextField(placeholder ?? strings.search, text: $text)
+      let hint = placeholder ?? strings.search
+      TextField(hint, text: $text, prompt: .placeholder(hint, palette))
         .nessieText(.body, .ink)
         .submitLabel(.search)
         .autocorrectionDisabled()
@@ -264,5 +320,6 @@ public struct NessieSearchField: View {
     .padding(.horizontal, NessieSpace.s12)
     .frame(minHeight: look.isOpen ? NessieSize.controlRegular : NessieSize.controlCompact)
     .background(palette.surfaceRaised, in: RoundedRectangle.nessie(look.controlRadius))
+    .nessieSectionInset()
   }
 }

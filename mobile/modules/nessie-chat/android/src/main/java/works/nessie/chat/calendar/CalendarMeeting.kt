@@ -14,7 +14,7 @@ internal data class MeetingDraft(val date: Date, val start: Date? = null)
 @Composable
 internal fun MeetingEditor(
     session: PageSession, draft: MeetingDraft, guest: String, minutes: Int, actions: PageActions,
-    people: List<JSONObject>, loadingPeople: Boolean, done: (Int?) -> Unit,
+    people: List<JSONObject>, loadingPeople: Boolean, openAccounts: () -> Unit, done: (Int?) -> Unit,
 ) = key(draft) {
     val start = remember { draft.start ?: draft.date.atPlanHour(9) }
     var title by remember { mutableStateOf("") }
@@ -52,12 +52,12 @@ internal fun MeetingEditor(
             val names = missing.joinToString(", ") { session.calendarPerson(it) }
             NessieNotice(session.copy.text("ClientsCalendar", "schedule.noAddress", "names" to names))
         }
-        PageNote(session.cal("schedule.howItWorks"))
+        PageNote(session.cal("schedule.howItWorks"), margin = false)
         if (guestsInvalid) NessieErrorState(session.copy.text("ClientsCalendar", "schedule.guestsInvalid",
             "max" to MEETING_MOST_GUESTS), layout = NessieStateLayout.Inline)
         refusal?.let { reason ->
             NessieNotice(session.cal("schedule.refusal.$reason"), tone = NessieTone.Warning)
-            PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
+            PageButton(session.cal("schedule.openAccounts"), margin = false, onClick = openAccounts)
         }
     }
     if (actions.busy != "event") unconfirmed?.let { attempt -> CalendarMeetingCheck(session, attempt, actions) { unconfirmed = null } }

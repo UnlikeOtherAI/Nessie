@@ -41,8 +41,10 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
     })
   }
   return (context: AuthorizedActionContext, inheritMailboxAccess: boolean,
-    reverify: () => Promise<{ actorContext: AuthorizedActionContext; inheritanceEnabled: boolean } | null>,
-    disconnected: AbortSignal, localPort?: number) => {
+    reverify: (clientsSend?: boolean) => Promise<{
+      actorContext: AuthorizedActionContext; inheritanceEnabled: boolean
+    } | null>,
+    disconnected: AbortSignal) => {
     const { organizationId, teamId } = context.tenant
     const credentialId = context.actionContext.agentCredentialId
     if (!credentialId || !teamId || context.actor.actorType !== 'user') return undefined
@@ -60,7 +62,7 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
     // Leave time to recheck admission and release successful groups after a slow search.
     const providerDeadline = AbortSignal.any([deadline, AbortSignal.timeout(30_000)])
     return {
-      localPort, secret: deps.authSecret, credentialId, teamId, userId: actor.userId, signal: deadline,
+      secret: deps.authSecret, credentialId, teamId, userId: actor.userId, signal: deadline,
       observe,
       async allowed() {
         const hit = await limiter.check('mcp.mail.read', { max: 60, windowMs: 60_000 }, credentialId)
@@ -76,9 +78,13 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
       },
       grants: () => listGrantedMailboxes(deps.prisma, context, inheritMailboxAccess),
       threadUrl: resolveUrl,
-      async releaseGrants() {
+      channelFor: (mailbox: GrantedMailbox) => deps.prisma.commsEndpoint.findFirst({
+        where: { organizationId, teamId, provider: 'email', mailboxConnectionId: mailbox.accountId },
+        select: { id: true, status: true, syncHealthCode: true },
+      }),
+      async releaseGrants(clientsSend?: boolean) {
         deadline.throwIfAborted()
-        const current = await reverify()
+        const current = await reverify(clientsSend)
         return current ? listGrantedMailboxes(deps.prisma, current.actorContext, current.inheritanceEnabled) : null
       },
       run: <T>(mailbox: GrantedMailbox, work: (signal: AbortSignal) => Promise<T>) =>
@@ -100,6 +106,6 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
 }
 
 type FullMcpMailRuntime = NonNullable<ReturnType<ReturnType<typeof createMailRuntime>>>
-type OptionalMailKeys = 'localPort' | 'writeAllowed' | 'sendAllowed' | 'folders' | 'attachment' | 'actions'
+type OptionalMailKeys = 'channelFor' | 'writeAllowed' | 'sendAllowed' | 'folders' | 'attachment' | 'actions'
 export type McpMailRuntime =
   Omit<FullMcpMailRuntime, OptionalMailKeys> & Partial<Pick<FullMcpMailRuntime, OptionalMailKeys>>

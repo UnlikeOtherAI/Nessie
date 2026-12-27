@@ -47,7 +47,7 @@
       "V isti nalogi izberite <strong>Odpri nit dela</strong>. Vidite agenta pri delu, ta pa tam objavlja svoj napredek."
     ],
     "after": [
-      "Kartica <strong>Delo se je začelo</strong> se prikaže tudi v vašem pogovoru z agentom, pod <strong>V teku</strong>. Glejte <started>Ko agent začne z vašo nalogo</started>."
+      "Kartica <strong>Zahtevek</strong> se prikaže tudi v vašem pogovoru z agentom, pod <strong>V teku</strong>. Glejte <started>Ko agent začne z vašo nalogo</started>."
     ]
   },
   "check": {

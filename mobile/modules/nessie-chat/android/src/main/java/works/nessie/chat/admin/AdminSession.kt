@@ -18,6 +18,9 @@ internal fun PageSession.adminText(key: String, vararg args: Pair<String, Any?>)
 
 /** Viewer identity and permissions loaded from `/api/auth/me` for the active team grant. */
 internal data class AdminViewer(val raw: JSONObject) {
+    /** An answer that differs only in when the sign-in was renewed must not start the page again. */
+    fun saysTheSame(other: AdminViewer): Boolean = raw.toString() == other.raw.toString()
+
     private val user get() = raw.obj("user")
     private val context get() = raw.obj("context")
     private val auth get() = raw.obj("auth")
@@ -37,6 +40,7 @@ internal data class AdminViewer(val raw: JSONObject) {
     val standing: String get() = context.text("standing")
     val isGuest: Boolean get() = standing == "guest"
     val teamId: String get() = context.text("teamId")
+
     // The context carries ids only; the names are in the teams the same answer lists.
     val teamName: String get() = AdvancedTeam.current(this)?.label.orEmpty()
     val organizationId: String get() = context.text("organizationId")
@@ -44,13 +48,19 @@ internal data class AdminViewer(val raw: JSONObject) {
     val teamInterface: String get() = context.text("teamInterface")
     val providerType: String get() = auth.text("providerType")
     val isUoa: Boolean get() = providerType == "uoa"
-    val authProviderName: String get() = auth.text("providerName")
-    val authProviderUrl: String get() = auth.text("providerUrl")
+    val authProviderId: String get() = auth.text("providerId")
     val allowedSections: List<String> get() {
         val arr = context.optJSONArray("allowedSections") ?: return emptyList()
         return (0 until arr.length()).mapNotNull { arr.optString(it).takeIf(String::isNotEmpty) }
     }
     val writesToClients: Boolean get() = allowedSections.isEmpty() || "comms" in allowedSections
+
+    companion object {
+        fun of(me: JSONObject): AdminViewer {
+            me.optJSONObject("auth")?.run { listOf("issuedAt", "expiresAt").forEach(::remove) }
+            return AdminViewer(me)
+        }
+    }
 }
 
 /** Shared session & action helper passed into every native Admin screen on Android. */

@@ -14,7 +14,6 @@ struct NewsletterEditor: View {
   @State private var sheet: NewsletterSheet?
   @State private var width: NessieEmailWidth?
   @State private var template = ""
-  @State private var confirmingReload = false
   @State private var subject = ""
   @State private var previewText = ""
   @State private var savedSubject = ""
@@ -32,7 +31,7 @@ struct NewsletterEditor: View {
       if locked {
         emailPreview
       } else {
-        List {
+        ThemedList {
           Section {
             Text(newsletterText("builder.save." + saveState)).font(.caption).foregroundStyle(.secondary)
               .accessibilityAddTraits(.updatesFrequently)
@@ -76,7 +75,6 @@ struct NewsletterEditor: View {
               }
             }.disabled(template.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || template.count > 120)
           }
-          Button(newsletterText("builder.reload")) { confirmingReload = true }.disabled(writer != nil)
         }
         .nessieBottomBar {
           NewsletterBuilderBar(builder: builder, history: history, undo: undo, redo: redo).disabled(conflict)
@@ -114,9 +112,6 @@ struct NewsletterEditor: View {
         debounce?.cancel()
         store.openItem(store.item.id)
       }.disabled(writer != nil)
-    }
-    .confirmationDialog(newsletterText("builder.reload"), isPresented: $confirmingReload, titleVisibility: .visible) {
-      Button(newsletterText("builder.reload"), role: .destructive) { reload() }
     }
   }
   @Environment(\.horizontalSizeClass) private var sizeClass

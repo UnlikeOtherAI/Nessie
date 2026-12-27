@@ -11,7 +11,7 @@ struct SettingsFields: View {
   @StateObject private var request = SettingsRequest()
   @State private var authorities = ChatValue.null
   var body: some View {
-    Form {
+    ThemedForm {
       SettingsStatus(request: request) { Task { await load() } }
       if authorities != .null {
         if let authority = authorities["authorities"].items.first(where: { $0["teamId"].text == api.teamID }) {

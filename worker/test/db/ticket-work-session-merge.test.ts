@@ -543,9 +543,9 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   const attempts = await Promise.all([decide('done'), decide('done')])
   const winners = attempts.filter(attempt => attempt.output.startsWith('You moved'))
   assert.equal(winners.length, 1, attempts.map(attempt => attempt.output.split('\n', 1)[0]).join(' / '))
-  assert.ok(winners[0]!.output.includes('The merge is posted under the ticket\'s card'))
+  assert.ok(winners[0]!.output.includes('The merge appears in the ticket timeline'))
   assert.doesNotMatch((await decide('done')).output, /You moved/)
-  // The end is news under the work's card, queued by the move that ended it.
+  // The move updates the card without posting a merge reply.
   await drainTicketWorkNews(prisma, s, new Set())
   assert.equal(await status(), 'done')
   const ended = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
@@ -568,16 +568,5 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   assert.deepEqual([evidence['reviewedHead'], evidence['mergeCommit'], evidence['reviewerModel']],
     [head, exact.merge_commit_sha, model])
   assert.equal((await receipt()).openFindings, undefined)
-  const messages = await completionMessages()
-  assert.equal(messages.length, requesterLosesAccess ? 0 : 1)
-  if (requesterLosesAccess) return
-  assert.match(messages[0]!.content, /https:\/\/github\.com\/acme\/engineering\/pull\/42/)
-  assert.deepEqual(messages[0]!.thread.channel.members.map(m => m.userId), [s.editorId])
-  if (privateHome) {
-    assert.equal(messages[0]!.thread.channelId, privateHome.channel.id)
-    assert.deepEqual(messages[0]!.basisScopes.map(b => b.scopeType + ':' + b.scopeId).sort(),
-      ['agent:' + s.agentId, 'project:' + s.projectId])
-  }
-  assert.equal(await prisma.queueJob.count({ where: { topic: 'scheduled-message.publish',
-    payload: { path: ['messageId'], equals: messages[0]!.id } } }), 1)
+  assert.deepEqual(await completionMessages(), [], 'the card already shows the merge, with no separate DM')
 })

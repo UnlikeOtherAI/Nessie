@@ -68,7 +68,7 @@ fun NessieRichText(
             }
         }
     }
-    val semantics = if (isHeading) modifier.semantics { heading() } else modifier
+    val semantics = modifier.nessieMargin().let { if (isHeading) it.semantics { heading() } else it }
     val style = nessieTextStyle(role).copy(color = palette.ink, textAlign = alignment ?: role.style.textAlign)
     if (selectable && !LocalNessieInBubble.current) {
         SelectionContainer(semantics) { BasicText(text, style = style) }

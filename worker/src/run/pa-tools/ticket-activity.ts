@@ -8,7 +8,8 @@ import { activityEndText, activityNamesFor, ticketActivityText } from './activit
 import { resolveRunTeamId } from './access.js'
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { resolveTicketMember } from './ticket-member.js'
-import { canTicketMemberReadRunDerived, IdSchema, recordProjectRead, result } from './ticket-context.js'
+import { canTicketMemberReadRunDerived, IdSchema, admitProgressTicket,
+  recordProjectRead, result } from './ticket-context.js'
 
 const Input = z.object({
   ticketId: IdSchema,
@@ -75,6 +76,7 @@ export const runTicketActivityTool = async (
     teamId: resolveRunTeamId(context),
     viewerUserId: member.userId,
   }, page.entries.map((entry) => entry.actor))
+  admitProgressTicket(context, ticket, true)
   return result('ticket_activity', `ticketId=${ticket.id}`, [
     `Activity on ticket ${ticket.title ?? 'Untitled'} | ticketId=${ticket.id}, newest first (${page.entries.length}).`,
     'It lists changes to the ticket itself: moves, status, priority, type, epic, assignee, labels, description, '

@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Xogħol fuq il-biljetti",
-    "intro": "Meta aġent jaħdem fuq biljetti, tikseb konverżazzjoni waħda għal kull proġett taħt <strong>Għaddej</strong>. Kull darba li l-aġent jibda jaħdem fuq biljett, tidher hemm kartuna <strong>Ix-xogħol beda</strong>, u l-aħbarijiet ta’ dak ix-xogħol jaslu bħala tweġibiet taħt il-kartuna.",
+    "intro": "Taħt <strong>Għaddej</strong>, kull proġett għandu konverżazzjoni. Il-karti tal-biljetti juru l-progress mingħajr twissijiet jew indikaturi ta’ messaġġi mhux moqrija. Meta jinbidel il-biljett, l-istess karta timxi taħt l-aħħar messaġġ. 👀 tfisser li l-aġent qed jaħdem fuq il-biljett.",
     "items": [
       "F’aġent privat, il-kartuna tmur għand is-sid; f’aġent kondiviż, għand il-persuna li bdiet ix-xogħol, sakemm tkun tista’ tiftaħ il-proġett. Xogħol li aġent kondiviż jieħu waħdu ma jieħu l-ebda kartuna: jibqa’ fil-kanal tal-proġett u fuq il-biljett.",
-      "Taħt il-kartuna, l-aġent jgħid meta jkun staqsa mistoqsija fuq il-biljett, meta x-xogħol ikun weħel sakemm persuna tħares lejh, u meta x-xogħol jispiċċa jew jieqaf. Il-passi tiegħu jibqgħu fil-thread tax-xogħol tal-biljett.",
+      "Iftaħ l-attività fuq il-karta biex tara l-kummenti u l-bidliet, bl-aktar reċenti fuq nett. Il-mistoqsijiet jibqgħu jaslu bħala tweġibiet.",
       "Biex twieġeb, ikteb messaġġ wieħed taħt il-kartuna. Jekk hu maħsub għax-xogħol tal-biljett, l-aġent jgħaddih kelma b’kelma lit-thread tax-xogħol tal-biljett, fejn jaqrawh dawk li jistgħu jiftħu dak it-thread. L-annessi ma jgħaddux: żid il-fajls fuq il-biljett.",
       "Għandek bżonn permess biex teditja l-bord tal-biljett. Jekk bgħatt aktar minn messaġġ wieħed, l-aġent jista’ jitlobok tirrepeti t-tweġiba f’messaġġ wieħed jew tiktibha fuq il-biljett. Jekk ix-xogħol ikun intemm jew l-aġent ma jistax jgħaddi t-tweġiba tiegħek, ikteb it-tweġiba fuq il-biljett.",
       "Biex twaqqaf l-aħbarijiet ta’ biljett fil-konversazzjoni tiegħek, ħassar il-kard tiegħu. Ix-xogħol innifsu jkompli.",
-      "Jekk biljett imur fi proġett li ma tistax tiftaħ, it-titlu tiegħu ma jibqax jintwera. Jiġi ppostjat biss it-tmiem tax-xogħol, bħala biljett li mar fi proġett ieħor.",
+      "Jekk titlef l-aċċess għall-biljett, il-karta taħbi d-dettalji.",
       "Konverżazzjoni ta’ proġett għandha t-tab <strong>Biljetti</strong> bix-xogħol tal-aġent fuq dak il-proġett.",
       "Wara li ċċaqlaq l-aġġornamenti ta’ proġett, ix-xogħol li jkun għaddej jieħu kartuna ġdida fil-konverżazzjoni l-ġdida mal-aħbar li jmiss tiegħu."
     ]
@@ -155,8 +155,7 @@
       "Huma biss il-konverżazzjonijiet ma’ aġent fejn hemm persuna waħda li huma organizzati b’dan il-mod. Il-kanali u l-konverżazzjonijiet tal-grupp jaħdmu bħal qabel.",
       "Il-messaġġi li diġà ġew ippostjati jibqgħu fejn huma.",
       "Rutina li diġà tippostja f’wieħed miċ-chats tiegħek tibqa’ tippostja hemm sakemm iċċaqlaqha. Dak iċ-chat jidher issa taħt <strong>Għaddej</strong>, sakemm ma jkunx il-konverżazzjoni prinċipali tal-aġent.",
-      "Rutina li terġa’ ssir u kienet tippostja fil-konverżazzjoni prinċipali tal-aġent issa tippostja f’konverżazzjoni tagħha stess taħt <strong>Għaddej</strong>. Dak li diġà ġie ppostjat jibqa’ fejn kien.",
-      "Ix-xogħol fuq biljett li diġà għandu kartuna <strong>Ix-xogħol beda</strong> jibqa’ jippostja l-aħbarijiet tiegħu taħt dik il-kartuna."
+      "Rutina li terġa’ ssir u kienet tippostja fil-konverżazzjoni prinċipali tal-aġent issa tippostja f’konverżazzjoni tagħha stess taħt <strong>Għaddej</strong>. Dak li diġà ġie ppostjat jibqa’ fejn kien."
     ]
   },
   "watch": {

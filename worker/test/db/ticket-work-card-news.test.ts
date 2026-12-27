@@ -70,17 +70,22 @@ runDatabaseTest('tickets of one project share a conversation, news before the ca
   assert.equal(await acknowledgeTicketWorkStarted(prisma, { organizationId: s.organizationId, workId: login.id }),
     'already_posted', 'the started job finds the card the news wrote')
 
+  // An agent may have already discussed the ticket here before the assignment arrived.
+  const pointer = await prisma.message.create({ data: { threadId: card.threadId, role: 'assistant',
+    agentId: s.agentId, content: 'Ticket progress',
+    metadata: { ticketWorkStarted: { schemaVersion: 2, taskId: invoices.taskId } } } })
   // A second ticket of the same project: its own card, in the same project conversation.
   assert.equal(await acknowledgeTicketWorkStarted(prisma, { organizationId: s.organizationId, workId: invoices.id }), 'posted')
   const [other] = await cardsOf(prisma, invoices.id)
   assert.ok(other)
+  assert.equal(other.id, pointer.id, 'the assignment binds the chat pointer instead of posting a second card')
   assert.notEqual(other.id, card.id)
   assert.equal(other.threadId, card.threadId)
 
-  // Two workers post the same news at once: one writes, the other finds it.
+  // Concurrent completions reuse the card without writing either reply.
   const raced = await Promise.all([1, 2].map(() => news(prisma, s, invoices.id, 'finished', 'end')))
-  assert.deepEqual([...raced].sort(), ['already_posted', 'posted'])
-  assert.equal(await prisma.message.count({ where: { rootMessageId: other.id } }), 1)
+  assert.deepEqual(raced, ['already_posted', 'already_posted'])
+  assert.equal(await prisma.message.count({ where: { rootMessageId: other.id } }), 0)
 
   // The person moves the project's updates; the next news writes a fresh card there and replies under it.
   const binding = await prisma.agentConversationBinding.findFirstOrThrow({ where: { threadId: card.threadId } })
@@ -98,7 +103,7 @@ runDatabaseTest('tickets of one project share a conversation, news before the ca
   assert.equal(await news(prisma, s, login.id, 'question', firstKey), 'already_posted',
     'a retry of news written before the move does not post it again in the new conversation')
 
-  // A restarted ticket is new work: a card of its own.
+  // A restarted ticket keeps the same card and replies in this conversation.
   await prisma.agentTicketWork.update({ where: { id: login.id },
     data: { status: 'done', endedAt: new Date(), endedReason: 'left_flow' } })
   const restarted = await prisma.agentTicketWork.create({ data: {
@@ -108,6 +113,9 @@ runDatabaseTest('tickets of one project share a conversation, news before the ca
   assert.equal(await acknowledgeTicketWorkStarted(prisma, { organizationId: s.organizationId, workId: restarted.id }), 'posted')
   const [restartedCard] = await cardsOf(prisma, restarted.id)
   assert.equal(restartedCard?.threadId, moved.id)
+  assert.equal(restartedCard?.id, fresh.id)
+  assert.equal(await news(prisma, s, login.id, 'finished', 'end'), 'skipped')
+  assert.equal((await cardsOf(prisma, restarted.id)).length, 1)
 })
 
 runDatabaseTest('a private agent\'s unprompted work is carded in its owner\'s home; nobody\'s and a non-member\'s work is not; reconcile writes once', async (t) => {

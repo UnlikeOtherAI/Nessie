@@ -21,6 +21,7 @@ import {
 } from '@nessie/schemas'
 import type { ReplyPlacement, RunContext } from './types.js'
 import { lockRunForExit, type CancellationOptions } from './cancellation-claim.js'
+import { syncTicketWorking } from './ticket-working-marker.js'
 import { cleanupRunResumeState, cleanupTerminalRun, dropUnreadThoughtSteers } from './terminal-cleanup.js'
 /**
  * This executor no longer owns the run: another one claimed it (our heartbeat
@@ -311,6 +312,8 @@ const finishRunStatusEffects = async (prisma: PrismaClient, runId: string, statu
     // A thought steer is addressed to this execution, and a parked run is
     // over: the run that resumes it is a new one, so nothing waits for it.
     await dropUnreadThoughtSteers(prisma, runId, { mode: 'best-effort', status })
+    const parked = await prisma.run.findUnique({ where: { id: runId }, select: { ticketWorkId: true } })
+    if (parked?.ticketWorkId) await syncTicketWorking(prisma, transport, parked.ticketWorkId)
   }
 
   // Clearing the "looking at this" reaction is fused to the terminal

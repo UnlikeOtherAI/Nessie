@@ -181,7 +181,18 @@ export const projectTicketFor = async (
     throw new Error('Ticket not found. Resolve it with ticket_list first.')
   }
   await projectFor(context, member, ticket.projectId)
+  admitProgressTicket(context, ticket)
   return ticket
+}
+
+/** Only remember tickets after the tool's own viewer and disclosure checks. */
+export const admitProgressTicket = (context: BuiltinToolRuntimeContext,
+  ticket: { id: string; projectId?: string | null }, read = false): void => {
+  if (!context.runContext || !ticket.projectId) return
+  const tickets = context.runContext.progressTickets ??= new Map()
+  const previous = tickets.get(ticket.id)
+  tickets.set(ticket.id, { projectId: ticket.projectId, changed: previous?.changed ?? false,
+    read: read || !!previous?.read })
 }
 
 export const recordProjectRead = (

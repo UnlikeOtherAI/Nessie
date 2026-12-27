@@ -59,6 +59,12 @@ test('a started-work acknowledgement is the agent\'s own card and carries only i
   assert.deepEqual(readChatComponents(surface, id, thread), ['TicketWorkStarted'])
   assert.doesNotMatch(JSON.stringify(surface), new RegExp([work, ticket, 'workId', 'taskId'].join('|')))
   assert.deepEqual(readTicketWorkStarted(metadata), metadata.ticketWorkStarted)
+  const progress = { ticketWorkStarted: { schemaVersion: 2, taskId: ticket } }
+  assert.equal(readTicketWorkStarted(progress), null)
+  assert.equal(createChatSurface(id, progress, thread, 'user'), undefined)
+  const pointer = createChatSurface(id, progress, thread, 'assistant')
+  assert.deepEqual(readChatComponents(pointer, id, thread), ['TicketWorkStarted'])
+  assert.ok(!JSON.stringify(pointer).includes(ticket))
   for (const broken of [{ ...metadata.ticketWorkStarted, schemaVersion: 2 }, { workId: work, taskId: ticket },
     { ...metadata.ticketWorkStarted, title: 'Fix login' }, { ...metadata.ticketWorkStarted, taskId: 'not-a-ticket' }]) {
     assert.equal(readTicketWorkStarted({ ticketWorkStarted: broken }), null)

@@ -9,6 +9,7 @@
   "where": {
     "title": "Gdzie znajduje się każdy element",
     "items": [
+      "W wierszu poleceń sprawdź zespół i zgłoszenia przed potwierdzeniem rozpoczęcia pracy. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Agent → Umiejętności</strong>: włączaj lub wyłączaj 14 wbudowanych umiejętności inżynierskich dla dowolnego agenta.",
       "<strong>Dokumenty</strong> oraz <strong>Projekt → Dokumenty</strong>: publikuj zespołowe i projektowe podręczniki inżynierskie <code>development.md</code>.",
       "<strong>Dev → Preferencje modeli</strong>: wybierz domyślne modele kodowania i przeglądu oraz poziomy wysiłku dla zespołu.",

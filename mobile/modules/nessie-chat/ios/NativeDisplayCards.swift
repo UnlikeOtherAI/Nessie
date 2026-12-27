@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// What a card knows about the message it is drawn for. Every card reads its own contribution from
@@ -206,6 +207,7 @@ private struct MailDoorwayCard: View {
 
 /// Started-work acknowledgement rendered natively from `/api/v1/tasks?ids=` and `/api/v1/tasks/:id/work`.
 private struct TicketWorkStartedCard: View {
+  @Environment(\.nessieStrings) private var strings
   @EnvironmentObject private var palette: ChatPalette
   let card: ChatCardContext
   @State private var task: ChatValue?
@@ -214,25 +216,25 @@ private struct TicketWorkStartedCard: View {
   @State private var failed = false
   @State private var attempt = 0
 
+  @State private var expanded = false
   private var started: ChatValue { card.metadata["ticketWorkStarted"] }
   private var taskID: String { started["taskId"].text }
   private var workID: String { started["workId"].text }
 
-  /// Live work without an explicit goal is read every ten seconds, as on the web.
-  private var polling: Bool {
-    guard let record, !record["goalEnabled"].yes else { return false }
-    return TicketWorkWords.isLive(record["status"].text)
+  // The same message moves on every journal update, including after work ends.
+  private var revision: String {
+    [taskID, workID, card.message["createdAt"].text, String(attempt)].joined(separator: "/")
   }
 
   @MainActor private func load() async {
-    guard !taskID.isEmpty, !workID.isEmpty else {
+    guard !taskID.isEmpty else {
       loaded = true
       return
     }
     failed = false
     do {
       async let listed = card.api.get("/api/v1/tasks?ids=" + taskID, forceNetwork: true)
-      async let work = card.api.get("/api/v1/tasks/" + taskID + "/work", forceNetwork: true)
+      async let work: ChatValue = workID.isEmpty ? .null : card.api.get("/api/v1/tasks/" + taskID + "/work", forceNetwork: true)
       let (tasksResult, workResult) = try await (listed, work)
       try Task.checkCancellation()
       task = tasksResult.items.first { $0.id == taskID }
@@ -248,7 +250,7 @@ private struct TicketWorkStartedCard: View {
 
   var body: some View {
     ChatCardShell {
-      ChatCardHeader(title: L("Started work"))
+      ChatCardHeader(title: L("Ticket"))
       if !loaded {
         ProgressView().frame(maxWidth: .infinity)
       } else if failed {
@@ -258,7 +260,9 @@ private struct TicketWorkStartedCard: View {
           attempt += 1
         }
       } else if let task {
-        let title = [task["title"].text, task["purpose"].text].first { !$0.isEmpty } ?? L("Untitled")
+        let name = [task["title"].text, task["purpose"].text].first { !$0.isEmpty } ?? L("Untitled")
+        let title = [task["key"].text, name].filter { !$0.isEmpty }.joined(separator: " · ")
+        Text(projectsStatusLabel(task["status"].text)).nessieText(.footnote, .inkMuted)
         let projectID = task["projectId"].text
         if UUID(uuidString: projectID) != nil {
           ChatCardDoorway(title: title) { card.navigate("/projects/" + projectID + "/board?task=" + task.id) }
@@ -268,7 +272,7 @@ private struct TicketWorkStartedCard: View {
       } else {
         Text(L("This ticket isn’t available to you.")).font(.caption).foregroundStyle(palette.textMuted)
       }
-      if let record {
+      if let record, task != nil {
         let status = record["status"].text
         let channelID = record["thread"]["channelId"].text
         let threadID = record["thread"]["id"].text
@@ -287,12 +291,44 @@ private struct TicketWorkStartedCard: View {
           }
         }
       }
+      if let task {
+        NessieLink(ticketsText("common.activity.title"), icon: expanded ? .chevronDown : .chevronRight) {
+          expanded.toggle()
+        }
+        .accessibilityHint(expanded ? strings.hide : strings.show)
+        if expanded {
+          CardTicketHistory(api: card.api, projectID: task["projectId"].text, taskID: taskID).id(taskID)
+        }
+      }
     }
-    .task(id: taskID + "/" + workID + "#" + String(attempt)) {
+    .task(id: revision) {
       await load()
-      while !Task.isCancelled, polling {
+      while !Task.isCancelled, let record, TicketWorkWords.isLive(record["status"].text) {
         do { try await Task.sleep(for: .seconds(10)) } catch { return }
         await load()
+      }
+    }
+  }
+}
+
+private struct CardTicketHistory: View {
+  @StateObject private var store: TicketStore
+
+  init(api: ChatAPI, projectID: String, taskID: String) {
+    _store = StateObject(wrappedValue: TicketStore(api: api, projectID: projectID, board: nil,
+      taskID: taskID, canWrite: false))
+  }
+
+  var body: some View {
+    TicketActivitySection(store: store).task {
+      store.chatTimeline = true
+      async let names: Void = store.readActivityNames()
+      await store.readActivityLog()
+      await names
+      while !Task.isCancelled {
+        do { try await Task.sleep(for: .seconds(10)) } catch { return }
+        // Leave older pages in place while someone is reading them.
+        if store.activity.count <= 20 { await store.readActivityLog() }
       }
     }
   }

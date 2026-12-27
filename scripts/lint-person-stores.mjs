@@ -82,6 +82,8 @@ export const STORES = [
   [`${CHAT_IOS}Projects/SearchPages.swift`, 2, 'device'],
   [`${CHAT_IOS}Admin/Apps/AppsStoreList.swift`, 1, 'device'],
   ['mobile/modules/nessie-session/ios/EarlierInstall.swift', 1, 'device'],
+  // It keeps nothing: it takes away what the web page of an earlier version kept.
+  ['mobile/modules/nessie-kelpie/ios/EarlierPage.swift', 1, 'device'],
   // The API's address, and the random keys of the progress that was on this phone. Leaving ends all of it first.
   ['mobile/modules/nessie-live-progress/ios/LiveProgressReports.swift', 1, 'device'],
 
@@ -129,15 +131,12 @@ export const STORES = [
   ['mobile/src/core/navigation/storage.ts', 2, 'session'],
   // What an earlier version kept. It is only removed.
   ['mobile/src/core/navigation/earlier-builds.ts', 5, 'session'],
-  ['mobile/modules/nessie-kelpie/ios/EarlierPage.swift', 1, 'session'],
   ['mobile/src/i18n/use-native-locale.ts', 4, 'device'],
   ['mobile/src/lib/push-notifications.ts', 3, 'device'],
   ['mobile/src/lib/use-direct-android-update.ts', 4, 'device'],
   // The speech model. The texts are in the dictation module's own database.
   ['mobile/src/lib/dictation-download-store.ts', 2, 'device'],
   ['mobile/src/lib/local-dictation.ts', 1, 'device'],
-  // A file on its way to the system's own export, in the temporary folder.
-  ['mobile/src/lib/native-file-storage.ts', 1, 'session'],
 ]
 
 const OPENS = {

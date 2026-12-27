@@ -154,6 +154,22 @@ class CalendarPlanTest {
         assertEquals("the length is kept", at(17), moved.getString("end"))
     }
 
+    /** The clocks go back on 25 October 2026: that Sunday has 25 hours. */
+    @Test
+    fun wholeDaysMovedAcrossAClockChangeStayAsManyDays() {
+        val zone = java.util.TimeZone.getDefault()
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Prague"))
+        try {
+            val holiday = PlanForm("event", "c1", planDay("2026-10-24"), planDay("2026-10-26"), allDay = true)
+            val moved = holiday.withStart(planDay("2026-11-02"))
+            assertEquals("2026-11-04", planDayKey(moved.end))
+            val there = moved.withStart(planDay("2026-10-24"))
+            assertEquals("2026-10-26", planDayKey(there.end))
+        } finally {
+            java.util.TimeZone.setDefault(zone)
+        }
+    }
+
     @Test
     fun aRepeatOnItsOwnDayFollowsANewStart() {
         val repeat = PlanRepeat(every = "week", days = listOf("mon"), until = "2027-01-31")

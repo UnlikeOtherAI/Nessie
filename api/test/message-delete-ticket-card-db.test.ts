@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
+import { ticketWorkQuestionKey } from '@nessie/executor-manage'
 import { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createLivePersonDisplayResolver, ensureDefaultThread } from '@nessie/team-admin'
@@ -99,9 +100,13 @@ databaseTest('the DM\'s person deletes their ticket work card, which mutes its n
   assert.equal(card.outcome, 'card')
   if (card.outcome !== 'card') return
   assert.equal(card.personUserId, person!.id)
-  const news = (key: string) => prisma.$transaction((tx) => postTicketWorkNews(tx,
-    { organizationId: organization.id, workId: work.id, event: 'finished', key, push: 'none' }))
-  assert.equal(await news('before'), 'posted')
+  const question = async (at: Date) => {
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: at } })
+    return { organizationId: organization.id, workId: work.id, event: 'question' as const,
+      key: ticketWorkQuestionKey(at), push: 'none' as const }
+  }
+  const before = await question(new Date('2026-12-01T10:00Z'))
+  assert.equal(await prisma.$transaction(tx => postTicketWorkNews(tx, before)), 'posted')
   const cardRow = await prisma.message.findUniqueOrThrow({ where: { id: card.messageId } })
 
   // An ordinary agent message in the same DM, and the same card in a group DM the person started from it.
@@ -202,12 +207,12 @@ databaseTest('the DM\'s person deletes their ticket work card, which mutes its n
   const held = new Promise<void>((resolve) => { release = resolve })
   let taken!: () => void
   const lockTaken = new Promise<void>((resolve) => { taken = resolve })
+  const during = await question(new Date('2026-12-01T11:00Z'))
   const writing = prisma.$transaction(async (tx) => {
     await lockTicketWorkCard(tx, work.id)
     taken()
     await held
-    return postTicketWorkNews(tx, { organizationId: organization.id, workId: work.id, event: 'finished',
-      key: 'during', push: 'none' })
+    return postTicketWorkNews(tx, during)
   }, { timeout: 20_000 })
   await lockTaken
   const deleting = remove(card.threadId, card.messageId)
@@ -230,7 +235,8 @@ databaseTest('the DM\'s person deletes their ticket work card, which mutes its n
   assert.ok(tombstone.deletedAt)
   assert.equal(tombstone.content, '')
   assert.deepEqual(published, ['message.deleted'])
-  assert.equal(await news('after'), 'skipped', 'no news under a deleted card')
+  const after = await question(new Date('2026-12-01T12:00Z'))
+  assert.equal(await prisma.$transaction(tx => postTicketWorkNews(tx, after)), 'skipped', 'deleted card stays muted')
   const again = await prisma.$transaction((tx) =>
     ensureTicketWorkCard(tx, { organizationId: organization.id, workId: work.id, push: 'none' }))
   assert.deepEqual(again, { outcome: 'none', reason: 'muted' }, 'and no fresh card')

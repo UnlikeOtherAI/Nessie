@@ -1,5 +1,6 @@
 import { projectTicketComments, projectTicketAttachments } from '@nessie/team-admin'
 import { ticketDisplayViewer } from '../../services/ticket-display-viewer.js'
+import { MCP_ATTACHMENT_MAX_BYTES } from '../upload-limit.js'
 import { Readable } from 'node:stream'
 
 import { z } from 'zod'
@@ -53,8 +54,7 @@ import { providerName } from './labels.js'
  * itself on the same `task.activity` event so an open dialog refreshes.
  */
 
-/** The decoded ceiling for a file handed over inline as base64. */
-export const MCP_ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024
+export { MCP_ATTACHMENT_MAX_BYTES }
 /** The run-context image cap: bytes inlined on read only up to this size. */
 export const MCP_ATTACHMENT_INLINE_MAX_BYTES = 4 * 1024 * 1024
 

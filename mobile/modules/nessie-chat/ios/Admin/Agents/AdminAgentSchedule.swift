@@ -142,7 +142,7 @@ private struct AdminAgentTriggers: View {
         if agent.slug.isEmpty {
           NessieListRow(
             adminText("agents.triggers.addByHand"), leading: .icon(.plus), accessory: .chevron
-          ) { session.open(automations) }
+          ) { session.open(automations + "&new=1") }
         }
         NessieListRow(
           adminText("agents.triggers.seeAutomations"), leading: .icon(.automations), accessory: .chevron

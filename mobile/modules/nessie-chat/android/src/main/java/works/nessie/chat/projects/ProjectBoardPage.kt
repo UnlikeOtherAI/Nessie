@@ -266,7 +266,10 @@ internal fun ProjectBoardPage(session: PageSession, projectId: String) {
             columns = columns,
             taskId = null,
             canWrite = true,
-            onClose = { showCreateTask = false },
+            onClose = {
+                creatingInEpic = null
+                showCreateTask = false
+            },
             inEpic = creatingInEpic.orEmpty(),
             onSaved = {
                 creatingInEpic = null

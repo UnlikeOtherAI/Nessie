@@ -9,6 +9,7 @@
   "where": {
     "title": "Fejn tgħix kull parti",
     "items": [
+      "Fil-linja tal-kmand, iċċekkja t-tim u l-kompiti qabel tikkonferma l-bidu tax-xogħol. <code>nessie cto --help</code> · <code>nessie cto context --json</code>",
       "<strong>Aġent → Ħiliet</strong>: ixgħel jew itfi t-14-il ħila tal-inġinerija integrati għal kwalunkwe aġent.",
       "<strong>Dokumenti</strong> u <strong>Proġett → Dokumenti</strong>: ippubblika l-playbooks tal-inġinerija <code>development.md</code> tat-tim u speċifiċi għall-proġett.",
       "<strong>Żvilupp → Preferenzi tal-mudelli</strong>: agħżel mudelli awtomatiċi għall-coding u r-reviżjoni u livelli ta’ sforz għat-tim tiegħek.",

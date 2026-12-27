@@ -137,14 +137,14 @@
   },
   "ticketWork": {
     "title": "Arbete med ärenden",
-    "intro": "När en agent arbetar med ärenden får du en konversation per projekt under <strong>Pågående</strong>. Varje gång agenten börjar på ett ärende visas ett kort <strong>Arbete påbörjat</strong> där, och nyheterna om arbetet kommer som svar under kortet.",
+    "intro": "Under <strong>Pågående</strong> har varje projekt en konversation. Ärendekorten visar förloppet utan aviseringar eller markeringar för olästa meddelanden. När ärendet ändras flyttas samma kort till platsen under det senaste meddelandet. 👀 betyder att agenten arbetar med ärendet.",
     "items": [
       "För en privat agent går kortet till ägaren, för en delad agent till den som startade arbetet, så länge hen kan öppna projektet. Arbete som en delad agent tar sig an på egen hand får inget kort: det stannar i projektets kanal och på ärendet.",
-      "Under kortet säger agenten till när den har ställt en fråga på ärendet, när arbetet har fastnat tills en människa tittar på det, och när arbetet blir klart eller stoppas. Stegen stannar i ärendets arbetstråd.",
+      "Fäll ut aktiviteten på kortet för att se kommentarer och ändringar med de senaste överst. Frågor kommer fortfarande som svar.",
       "Svara med ett meddelande under kortet. Är det menat för arbetet med ärendet skickar agenten det ord för ord vidare till ärendets arbetstråd, där de som kan öppna tråden läser det. Bilagor följer inte med: lägg filer på ärendet.",
       "Du behöver behörighet att redigera ärendets tavla. Har du skickat flera meddelanden kan agenten be dig upprepa svaret i ett enda meddelande eller skriva det på ärendet. Har arbetet tagit slut eller kan agenten inte skicka ditt svar vidare, skriv det på ärendet.",
       "Ta bort en ärendes kort för att sluta få nyheter om det i din konversation. Själva arbetet fortsätter.",
-      "Flyttas ett ärende till ett projekt du inte kan öppna visas inte rubriken längre. Bara slutet på arbetet postas, som ett ärende som har flyttats till ett annat projekt.",
+      "Om du förlorar åtkomsten till ärendet döljer kortet detaljerna.",
       "En projektkonversation har fliken <strong>Ärenden</strong> med agentens arbete i projektet.",
       "När du har flyttat ett projekts uppdateringar får pågående arbete ett nytt kort i den nya konversationen med sin nästa nyhet."
     ]
@@ -155,8 +155,7 @@
       "Bara konversationer med en agent där en person är med ordnas så här. Kanaler och gruppkonversationer fungerar som förut.",
       "Meddelanden som redan har postats stannar där de är.",
       "En rutin som redan postar i en av dina chattar fortsätter att posta där tills du flyttar den. Den chatten listas nu under <strong>Pågående</strong>, om det inte är agentens huvudkonversation.",
-      "En återkommande rutin som tidigare postade i agentens huvudkonversation postar nu i en egen konversation under <strong>Pågående</strong>. Det som redan har postats stannar där det var.",
-      "Ärendearbete som redan har ett kort <strong>Arbete påbörjat</strong> fortsätter att posta sina nyheter under det kortet."
+      "En återkommande rutin som tidigare postade i agentens huvudkonversation postar nu i en egen konversation under <strong>Pågående</strong>. Det som redan har postats stannar där det var."
     ]
   },
   "watch": {

@@ -64,7 +64,7 @@ enum ConversationRules {
       room["viewerCanPost"] != .flag(false), message["deletedAt"] == .null, !message["restricted"].yes,
       message["rootMessageId"] == .null, message["agentId"] == .string(agentID)
     else { return false }
-    return ChatCardCatalogue.carries(
+    return message["metadata"]["ticketWorkStarted"]["schemaVersion"] == .number(1) && ChatCardCatalogue.carries(
       "TicketWorkStarted", message["metadata"], role: message["role"].text, integrationCount: 0)
   }
 

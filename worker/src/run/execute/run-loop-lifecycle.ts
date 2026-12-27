@@ -23,6 +23,7 @@ import { buildScopes } from './scopes.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ToolProgressDescriber } from './tool-progress.js'
 import { recordToolEnd, ticketToolHasPrivateContent } from './tool-events.js'
+import { recordTicketProgress } from './ticket-progress.js'
 import { isTicketWorkRun } from './ticket-work-setup.js'
 import { withTriggerWords } from './trigger-words.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -228,7 +229,9 @@ export const createRunLoopLifecycle = (
         outcome,
       ) => {
         const offeredName = normalizeToolName(toolName)
+        recordTicketProgress(context, offeredName, _argumentsValue, success)
         if (ticketWorkRun) {
+          if (!success && !outcome?.correctable) context.ticketToolFailed = true
           if (offeredName === 'check_back_in' && success) ticketWorkCheckBackSet = true
           else if (!success) ticketWorkCheckBackSet = false
         }
@@ -264,6 +267,7 @@ export const createRunLoopLifecycle = (
       },
       onTextDelta: async (delta) => {
         if (input.inference.consumeStreamedFlag() || context.mailAutomation
+          || context.progressTickets?.size || ticketWorkRun
           || (context.run.triggerId && payload.interactive !== true)) {
           return
         }
