@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Mjeti dërgon një kërkesë POST me tekst të thjeshtë ose me JSON si <code>{\"text\": \"Deploy finished\"}</code>. Një përmbajtje pa fushën <code>text</code> ose <code>content</code> shfaqet si JSON-i që u dërgua.",
-      "<strong>New address</strong> e ndalon menjëherë adresën e vjetër. <strong>Delete</strong> e heq webhook-un dhe i mban mesazhet që ka postuar.",
+      "<strong>New address</strong> e ndalon menjëherë adresën e vjetër. <strong>Delete</strong> e heq webhook-un dhe i mban mesazhet që ka postuar. Ndryshimi i emrit nuk e ndryshon adresën. Pas fshirjes, adresa dhe komanda e provës nuk shfaqen më.",
       "Kushdo që mund ta ndryshojë kanalin mund të shtojë deri në dhjetë webhook. Në një kanal ku postojnë vetëm administratorët, mund ta bëjnë vetëm ata.",
       "Mesazhet nga një webhook mbajnë etiketën <strong>webhook</strong>, nuk përmendin askënd dhe nuk nisin asnjë agjent. Një agjent që pyetet për një mesazh të tillë e lexon si informacion nga një mjet, kurrë si udhëzim."
     ]

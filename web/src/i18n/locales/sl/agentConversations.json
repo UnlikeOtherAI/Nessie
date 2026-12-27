@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Orodje pošlje zahtevo POST z navadnim besedilom ali z JSON, na primer <code>{\"text\": \"Deploy finished\"}</code>. Vsebina brez polja <code>text</code> ali <code>content</code> je prikazana kot poslani JSON.",
-      "<strong>New address</strong> takoj ustavi stari naslov. <strong>Delete</strong> odstrani webhook in ohrani sporočila, ki jih je objavil.",
+      "<strong>New address</strong> takoj ustavi stari naslov. <strong>Delete</strong> odstrani webhook in ohrani sporočila, ki jih je objavil. Preimenovanje ne spremeni naslova. Po izbrisu naslov in preizkusni ukaz nista več prikazana.",
       "Kdor lahko spreminja kanal, lahko doda do deset webhookov. V kanalu, v katerem objavljajo samo skrbniki, lahko to storijo samo oni.",
       "Sporočila iz webhooka imajo oznako <strong>webhook</strong>, nikogar ne omenjajo in ne zaženejo nobenega agenta. Agent, ki ga vprašajo o takem sporočilu, ga bere kot informacijo iz orodja, nikoli kot navodilo."
     ]

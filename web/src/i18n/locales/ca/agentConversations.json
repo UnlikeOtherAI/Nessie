@@ -70,7 +70,7 @@
     ],
     "notes": [
       "L'eina envia una sol·licitud POST amb text pla o amb JSON com ara <code>{\"text\": \"Deploy finished\"}</code>. Un cos sense el camp <code>text</code> ni <code>content</code> es mostra com el JSON que ha enviat.",
-      "<strong>New address</strong> desactiva l'adreça antiga a l'instant. <strong>Delete</strong> elimina el webhook i conserva els missatges que ha publicat.",
+      "<strong>New address</strong> desactiva l'adreça antiga a l'instant. <strong>Delete</strong> elimina el webhook i conserva els missatges que ha publicat. Canviar el nom no canvia l’adreça. Quan suprimeixes el webhook, desapareixen l’adreça i l’ordre de prova.",
       "Qualsevol persona que pugui modificar el canal pot afegir fins a deu webhooks. En un canal on només publiquen els administradors, només ells ho poden fer.",
       "Els missatges d'un webhook porten l'etiqueta <strong>webhook</strong>, no mencionen ningú i no posen en marxa cap agent. Un agent a qui es pregunta per un d'aquests missatges el llegeix com a informació d'una eina, mai com una instrucció."
     ]

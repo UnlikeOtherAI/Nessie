@@ -120,7 +120,7 @@ export const ConversationDetails = ({
   ) : section === 'automations' ? (
     <ChannelAutomationsPanel channelId={channel.id} />
   ) : section === 'webhooks' ? (
-    <DetailsWebhooks channel={channel} />
+    <DetailsWebhooks channel={channel} key={channel.id} />
   ) : (
     <DetailsGeneral
       agentCount={boundAgents.length}

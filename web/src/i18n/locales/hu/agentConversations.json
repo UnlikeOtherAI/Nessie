@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Az eszköz POST-kérést küld egyszerű szöveggel vagy JSON-nal, például <code>{\"text\": \"Deploy finished\"}</code>. A <code>text</code> vagy <code>content</code> mező nélküli tartalom a küldött JSON formájában jelenik meg.",
-      "A <strong>New address</strong> azonnal leállítja a régi címet. A <strong>Delete</strong> eltávolítja a webhookot, de megtartja az általa küldött üzeneteket.",
+      "A <strong>New address</strong> azonnal leállítja a régi címet. A <strong>Delete</strong> eltávolítja a webhookot, de megtartja az általa küldött üzeneteket. Átnevezéskor a cím változatlan marad. Törlés után a cím és a tesztparancs is eltűnik.",
       "Bárki, aki módosíthatja a csatornát, legfeljebb tíz webhookot adhat hozzá. Olyan csatornában, ahol csak adminok írhatnak, csak ők tehetik meg.",
       "A webhookból érkező üzenetek <strong>webhook</strong> címkét kapnak, senkit sem említenek, és nem indítanak ügynököt. Ha egy ügynöktől ilyen üzenetről kérdeznek, azt egy eszköztől származó információként olvassa, sosem utasításként."
     ]

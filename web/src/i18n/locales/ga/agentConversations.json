@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Seolann an uirlis iarratas POST le gnáth-théacs nó le JSON mar <code>{\"text\": \"Deploy finished\"}</code>. Taispeántar corp nach bhfuil réimse <code>text</code> ná <code>content</code> ann mar an JSON a seoladh.",
-      "Stopann <strong>New address</strong> an seanseoladh láithreach. Baineann <strong>Delete</strong> an webhook agus coinníonn sé na teachtaireachtaí a phostáil sé.",
+      "Stopann <strong>New address</strong> an seanseoladh láithreach. Baineann <strong>Delete</strong> an webhook agus coinníonn sé na teachtaireachtaí a phostáil sé. Fanann an seoladh mar atá nuair a athraíonn tú an t-ainm. Tar éis duit é a scriosadh, imíonn an seoladh agus an t-ordú tástála.",
       "Is féidir le duine ar bith atá in ann an cainéal a athrú suas le deich webhook a chur leis. I gcainéal nach bpostálann ach riarthóirí ann, is iadsan amháin atá in ann é sin a dhéanamh.",
       "Bíonn lipéad <strong>webhook</strong> ar theachtaireachtaí ó webhook, ní luann siad aon duine agus ní thosaíonn siad aon ghníomhaire. Léann gníomhaire a gcuirtear ceist air faoi cheann acu é mar fhaisnéis ó uirlis, riamh mar threoir."
     ]

@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Tólið sendir POST-beiðni með hreinum texta eða með JSON eins og <code>{\"text\": \"Deploy finished\"}</code>. Efni án reitsins <code>text</code> eða <code>content</code> er birt sem JSON-ið sem það sendi.",
-      "<strong>New address</strong> stöðvar gamla vistfangið samstundis. <strong>Delete</strong> fjarlægir vefkrókinn og heldur eftir skilaboðunum sem hann sendi.",
+      "<strong>New address</strong> stöðvar gamla vistfangið samstundis. <strong>Delete</strong> fjarlægir vefkrókinn og heldur eftir skilaboðunum sem hann sendi. Heimilisfangið helst óbreytt þegar þú breytir nafninu. Við eyðingu hverfa bæði heimilisfangið og prófunarskipunin.",
       "Allir sem geta breytt rásinni geta bætt við allt að tíu vefkrókum. Í rás þar sem aðeins stjórnendur skrifa geta aðeins þeir það.",
       "Skilaboð frá vefkrók bera merkið <strong>webhook</strong>, nefna engan og ræsa engan umboðsmann. Umboðsmaður sem er spurður um slík skilaboð les þau sem upplýsingar frá tóli, aldrei sem fyrirmæli."
     ]

@@ -1,7 +1,7 @@
 import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { useTranslation } from 'react-i18next'
-import { useState, type FormEvent } from 'react'
-import { CHANNEL_WEBHOOK_NAME_MAX, type ChannelWebhookRecord } from '@nessie/schemas'
+import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react'
+import { CHANNEL_WEBHOOK_NAME_MAX, type ChannelWebhookRecord, type ChannelWebhookWithUrl } from '@nessie/schemas'
 
 import {
   useDeleteChannelWebhook,
@@ -14,9 +14,6 @@ import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { FormError } from '../../../shared/FormActions'
 import { Input } from '../../../shared/FormControls'
 
-/** An address the server just answered, shown once above the list. */
-export type RevealedWebhookAddress = { name: string; url: string; webhookId: string }
-
 type Pending = 'new-address' | 'delete' | null
 
 /**
@@ -27,12 +24,12 @@ type Pending = 'new-address' | 'delete' | null
 export const DetailsWebhookRow = ({
   archived,
   channelId,
-  onRevealed,
+  setRevealed,
   webhook,
 }: {
   archived: boolean
   channelId: string
-  onRevealed: (address: RevealedWebhookAddress) => void
+  setRevealed: Dispatch<SetStateAction<ChannelWebhookWithUrl | null>>
   webhook: ChannelWebhookRecord
 }) => {
   const { i18n, t } = useTranslation('channels')
@@ -52,17 +49,21 @@ export const DetailsWebhookRow = ({
       setEditing(false)
       return
     }
-    if (await rename.mutateAsync({ name: trimmed, webhookId: webhook.id }).catch(() => null)) setEditing(false)
+    const renamed = await rename.mutateAsync({ name: trimmed, webhookId: webhook.id }).catch(() => null)
+    if (!renamed) return
+    setRevealed((current) => current?.webhook.id === renamed.id ? { ...current, webhook: renamed } : current)
+    setEditing(false)
   }
 
   const newAddress = async () => {
     const made = await replace.mutateAsync({ webhookId: webhook.id }).catch(() => null)
     setPending(null)
-    if (made) onRevealed({ name: made.webhook.name, url: made.url, webhookId: made.webhook.id })
+    if (made) setRevealed(made)
   }
 
   const confirmDelete = async () => {
-    await remove.mutateAsync({ webhookId: webhook.id }).catch(() => null)
+    const deleted = await remove.mutateAsync({ webhookId: webhook.id }).then(() => true, () => false)
+    if (deleted) setRevealed((current) => current?.webhook.id === webhook.id ? null : current)
     setPending(null)
   }
 
@@ -108,7 +109,7 @@ export const DetailsWebhookRow = ({
             <ChannelActionButton
               className="admin-button admin-button-secondary admin-button-compact"
               disabled={busy}
-              onClick={() => setEditing(true)}
+              onClick={() => { setName(webhook.name); setEditing(true) }}
               type="button"
             >
               {t('overhaul.webhooks.rename')}

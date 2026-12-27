@@ -51,8 +51,7 @@ import SwiftUI
   @State private var webhookProblem: String?
   @State private var newWebhookName = ""
   @State private var webhookBusy = false
-  @State private var revealedURL = ""
-  @State private var revealedCommand = ""
+  @State private var revealedWebhook: (id: String, url: String)?
   @State private var renamingWebhook: ChatValue?
   @State private var renameWebhookText = ""
   @State private var confirmRotateWebhook: ChatValue?
@@ -379,9 +378,8 @@ import SwiftUI
     } catch {}
   }
 
-  private func showRevealedWebhookURL(_ url: String) {
-    revealedURL = url
-    revealedCommand = "curl -X POST " + url + " -H 'Content-Type: application/json' -d '{\"content\":\"Hello\"}'"
+  private func showRevealedWebhook(_ result: ChatValue) {
+    revealedWebhook = (result["webhook"].id, result["url"].text)
     copiedURL = false
     copiedCurl = false
   }
@@ -396,7 +394,7 @@ import SwiftUI
       do {
         let created = try await api.get("/api/v1/messaging/channels/" + channelID + "/webhooks", "POST", ["name": String(name.prefix(80))])
         newWebhookName = ""
-        showRevealedWebhookURL(created["url"].text)
+        showRevealedWebhook(created)
         await loadWebhooks()
       } catch {
         webhookProblem = chatFormError(error, "Something went wrong. Try again.")
@@ -434,7 +432,7 @@ import SwiftUI
       do {
         let rotated = try await api.get(
           "/api/v1/messaging/channels/" + channelID + "/webhooks/" + target.id + "/new-url", "POST", [:])
-        showRevealedWebhookURL(rotated["url"].text)
+        showRevealedWebhook(rotated)
         await loadWebhooks()
       } catch {
         webhookProblem = chatFormError(error, "Something went wrong. Try again.")
@@ -450,6 +448,7 @@ import SwiftUI
       defer { webhookBusy = false }
       do {
         try await api.get("/api/v1/messaging/channels/" + channelID + "/webhooks/" + target.id, "DELETE")
+        if revealedWebhook?.id == target.id { revealedWebhook = nil }
         await loadWebhooks()
       } catch {
         webhookProblem = chatFormError(error, "Something went wrong. Try again.")
@@ -864,24 +863,20 @@ import SwiftUI
             .listRowBackground(palette.surface)
         }
       } else {
-        if !revealedURL.isEmpty {
+        if let revealed = revealedWebhook, !revealed.url.isEmpty {
           Section(L("Webhook URL")) {
-            Text(revealedURL).font(.caption.monospaced()).textSelection(.enabled).secretOnScreen()
+            Text(revealed.url).font(.caption.monospaced()).textSelection(.enabled).secretOnScreen()
               .listRowBackground(palette.controlSurface)
             Button(L(copiedURL ? "Copied" : "Copy URL")) {
-              SecretPasteboard.copy(revealedURL)
+              SecretPasteboard.copy(revealed.url)
               copiedURL = true
             }.listRowBackground(palette.surface)
-            if !revealedCommand.isEmpty {
-              Button(L(copiedCurl ? "Copied" : "Copy test command")) {
-                SecretPasteboard.copy(revealedCommand)
-                copiedCurl = true
-              }.listRowBackground(palette.surface)
-            }
-            Button(L("Done")) {
-              revealedURL = ""
-              revealedCommand = ""
+            Button(L(copiedCurl ? "Copied" : "Copy test command")) {
+              SecretPasteboard.copy(
+                "curl -X POST " + revealed.url + " -H 'Content-Type: application/json' -d '{\"content\":\"Hello\"}'")
+              copiedCurl = true
             }.listRowBackground(palette.surface)
+            Button(L("Done")) { revealedWebhook = nil }.listRowBackground(palette.surface)
           }
         }
 

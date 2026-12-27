@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Rīks nosūta POST pieprasījumu ar vienkāršu tekstu vai ar JSON, piemēram, <code>{\"text\": \"Deploy finished\"}</code>. Saturs bez lauka <code>text</code> vai <code>content</code> tiek parādīts kā nosūtītais JSON.",
-      "<strong>New address</strong> uzreiz aptur veco adresi. <strong>Delete</strong> noņem webhook, bet saglabā tā publicētās ziņas.",
+      "<strong>New address</strong> uzreiz aptur veco adresi. <strong>Delete</strong> noņem webhook, bet saglabā tā publicētās ziņas. Mainot nosaukumu, adrese nemainās. Pēc dzēšanas vairs netiek rādīta ne adrese, ne pārbaudes komanda.",
       "Ikviens, kas var mainīt kanālu, var pievienot līdz desmit webhook. Kanālā, kurā raksta tikai administratori, to var tikai viņi.",
       "Ziņām no webhook ir etiķete <strong>webhook</strong>, tās nevienu nepiemin un nepalaiž nevienu aģentu. Aģents, kuram par tādu ziņu jautā, to lasa kā informāciju no rīka, nekad kā norādījumu."
     ]

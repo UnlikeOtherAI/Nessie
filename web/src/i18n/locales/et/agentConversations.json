@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Tööriist saadab POST-päringu lihtteksti või JSON-iga, näiteks <code>{\"text\": \"Deploy finished\"}</code>. Sisu, millel pole välja <code>text</code> ega <code>content</code>, kuvatakse saadetud JSON-ina.",
-      "<strong>New address</strong> peatab vana aadressi kohe. <strong>Delete</strong> eemaldab webhooki ja jätab alles sõnumid, mille see postitas.",
+      "<strong>New address</strong> peatab vana aadressi kohe. <strong>Delete</strong> eemaldab webhooki ja jätab alles sõnumid, mille see postitas. Nime muutmisel jääb aadress samaks. Kustutamisel kaovad nii aadress kui ka testkäsk.",
       "Igaüks, kes saab kanalit muuta, saab lisada kuni kümme webhooki. Kanalis, kuhu postitavad ainult administraatorid, saavad seda teha ainult nemad.",
       "Webhooki sõnumitel on silt <strong>webhook</strong>, need ei maini kedagi ega käivita ühtegi agenti. Agent, kellelt sellise sõnumi kohta küsitakse, loeb seda tööriista teabena, mitte kunagi juhisena."
     ]

@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Narzędzie wysyła żądanie POST ze zwykłym tekstem albo z JSON-em, na przykład <code>{\"text\": \"Deploy finished\"}</code>. Treść bez pola <code>text</code> ani <code>content</code> jest wyświetlana jako wysłany JSON.",
-      "<strong>New address</strong> od razu wyłącza stary adres. <strong>Delete</strong> usuwa webhook i zachowuje wiadomości, które opublikował.",
+      "<strong>New address</strong> od razu wyłącza stary adres. <strong>Delete</strong> usuwa webhook i zachowuje wiadomości, które opublikował. Zmiana nazwy nie zmienia adresu. Po usunięciu webhooka adres i polecenie testowe znikają.",
       "Każdy, kto może zmieniać kanał, może dodać do dziesięciu webhooków. Na kanale, na którym piszą tylko administratorzy, mogą to zrobić tylko oni.",
       "Wiadomości z webhooka mają etykietę <strong>webhook</strong>, nikogo nie wspominają i nie uruchamiają żadnego agenta. Agent zapytany o taką wiadomość czyta ją jako informację z narzędzia, nigdy jako polecenie."
     ]

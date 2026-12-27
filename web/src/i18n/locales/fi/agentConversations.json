@@ -70,7 +70,7 @@
     ],
     "notes": [
       "Työkalu lähettää POST-pyynnön, jossa on pelkkää tekstiä tai JSONia, kuten <code>{\"text\": \"Deploy finished\"}</code>. Sisältö, jossa ei ole kenttää <code>text</code> tai <code>content</code>, näytetään lähetettynä JSONina.",
-      "<strong>New address</strong> lopettaa vanhan osoitteen toiminnan heti. <strong>Delete</strong> poistaa webhookin ja säilyttää sen lähettämät viestit.",
+      "<strong>New address</strong> lopettaa vanhan osoitteen toiminnan heti. <strong>Delete</strong> poistaa webhookin ja säilyttää sen lähettämät viestit. Nimen vaihtaminen ei muuta osoitetta. Poistamisen jälkeen osoite ja testikomento eivät enää näy.",
       "Kuka tahansa, joka voi muokata kanavaa, voi lisätä enintään kymmenen webhookia. Kanavalla, jolle vain ylläpitäjät kirjoittavat, vain he voivat tehdä sen.",
       "Webhookin viesteissä on merkintä <strong>webhook</strong>, ne eivät mainitse ketään eivätkä käynnistä yhtään agenttia. Agentti, jolta kysytään tällaisesta viestistä, lukee sen työkalulta tulevana tietona, ei koskaan ohjeena."
     ]

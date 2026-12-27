@@ -70,7 +70,7 @@
     ],
     "notes": [
       "De tool stuurt een POST-verzoek met platte tekst of met JSON zoals <code>{\"text\": \"Deploy finished\"}</code>. Een inhoud zonder veld <code>text</code> of <code>content</code> wordt getoond als de JSON die is verstuurd.",
-      "<strong>New address</strong> schakelt het oude adres direct uit. <strong>Delete</strong> verwijdert de webhook en bewaart de berichten die hij heeft geplaatst.",
+      "<strong>New address</strong> schakelt het oude adres direct uit. <strong>Delete</strong> verwijdert de webhook en bewaart de berichten die hij heeft geplaatst. Als je de naam wijzigt, blijft het adres hetzelfde. Na het verwijderen verdwijnen het adres en de testopdracht.",
       "Iedereen die het kanaal mag wijzigen, kan tot tien webhooks toevoegen. In een kanaal waarin alleen beheerders berichten plaatsen, kunnen alleen zij dat.",
       "Berichten van een webhook hebben het label <strong>webhook</strong>, noemen niemand en starten geen agent. Een agent die naar zo’n bericht wordt gevraagd, leest het als informatie uit een tool, nooit als instructie."
     ]
