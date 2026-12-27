@@ -202,7 +202,7 @@
   "labels": {
     "title": "Oznake",
     "text": [
-      "Oznake su etikete za sortiranje zadataka: prodavnica, kupac, tim. Pripadaju tabli. Dodajte ih iz zadatka, ili u <strong>Podešavanja table…</strong> → <strong>Oznake</strong> sa <strong>Nova oznaka</strong>, gde se svaka može preimenovati, obojiti ili obrisati. U tiketu na vebu unesite deo naziva da biste pretražili oznake na tabli pre nego što napravite novu. Ako oznaka u nacrtu više nije dostupna, uklonite je pre nego što napravite zadatak. На телефону отворите ознаке задатка и унесите назив прве ознаке. На вебу притисните Enter да направите ознаку и одмах унесите следећи назив."
+      "Oznake su etikete za sortiranje zadataka: prodavnica, kupac, tim. Pripadaju tabli. Dodajte ih iz zadatka, ili u <strong>Podešavanja table…</strong> → <strong>Oznake</strong> sa <strong>Nova oznaka</strong>, gde se svaka može preimenovati, obojiti ili obrisati. U tiketu na vebu unesite deo naziva da biste pretražili oznake na tabli pre nego što napravite novu. Ako oznaka u nacrtu više nije dostupna, uklonite je pre nego što napravite zadatak. На телефону отворите ознаке задатка и унесите назив прве ознаке. На вебу притисните Enter да направите ознаку и одмах унесите следећи назив. Листа се затвара када пређете на друго поље."
     ]
   },
   "fields": {

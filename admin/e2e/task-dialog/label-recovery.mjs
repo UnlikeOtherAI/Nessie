@@ -14,18 +14,23 @@ export const checkLabelFocusTransfer = async (open, context) => {
   for (const move of ['stay', 'leave']) {
     const page = await open(context, 'scenario=details&labels=hold')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
-    const { input } = await openTicketLabels(page, dialog)
+    const { input, list } = await openTicketLabels(page, dialog)
     const title = dialog.getByRole('textbox', { name: 'Title' })
     await page.keyboard.type('New on board')
     await page.keyboard.press('Enter')
     await page.waitForFunction(() => typeof window.releaseLabel === 'function')
-    if (move === 'leave') await title.click()
-    else await page.keyboard.type(' later')
+    if (move === 'leave') {
+      // The shared overlay consumes the first outside press to dismiss the list.
+      await title.click()
+      await list.waitFor({ state: 'hidden' })
+      await title.click()
+    } else await page.keyboard.type(' later')
     await page.evaluate(() => window.releaseLabel())
     await dialog.getByRole('button', { name: 'Remove New on board', exact: true }).waitFor()
     await page.waitForFunction(() => window.taskDialogCalls.some(call => call.method === 'PATCH' && call.body?.labelIds))
     const target = move === 'leave' ? title : input
     assert.ok(await target.evaluate(node => document.activeElement === node), `delayed create: ${move}`)
+    assert.equal(await input.getAttribute('aria-expanded'), move === 'leave' ? 'false' : 'true')
     assert.equal(await input.inputValue(), move === 'leave' ? '' : 'New on board later')
     await page.close()
   }

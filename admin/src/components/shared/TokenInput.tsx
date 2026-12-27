@@ -90,6 +90,7 @@ export const TokenInput = ({
   const formatCreateLabel = createLabel ?? ((text: string) => t('tokenInput.createNamed', { name: text }))
   const generatedId = useId()
   const inputId = id ?? `${generatedId}-input`
+  const popoverId = `${generatedId}-popover`
   const listboxId = `${generatedId}-listbox`
   const optionId = (index: number) => `${generatedId}-option-${index}`
 
@@ -247,7 +248,19 @@ export const TokenInput = ({
   }
 
   return (
-    <div className="admin-token-input-wrap">
+    <div
+      className="admin-token-input-wrap"
+      onBlur={(event) => {
+        const next = event.relatedTarget
+        const field = event.currentTarget
+        if (!next || next === field.ownerDocument.body || next === field.closest('[aria-modal="true"]')) return
+        creatingWithFocus.current = false
+        // Focus can move independently of a press or Tab. The portalled
+        // footer (e.g. Manage labels) is still part of this picker.
+        if (field.contains(next) || field.ownerDocument.getElementById(popoverId)?.contains(next)) return
+        close()
+      }}
+    >
       <div
         className="admin-input admin-token-input"
         data-disabled={disabled ? 'true' : undefined}
@@ -296,11 +309,6 @@ export const TokenInput = ({
           className="admin-token-input-text"
           disabled={disabled}
           id={inputId}
-          onBlur={(event) => {
-            const next = event.relatedTarget
-            if (!next || next === event.currentTarget.ownerDocument.body) return
-            if (next !== event.currentTarget.closest('[aria-modal="true"]')) creatingWithFocus.current = false
-          }}
           onChange={(event) => {
             setQuery(event.target.value)
             setActiveIndex(null)
@@ -324,6 +332,7 @@ export const TokenInput = ({
       <Popover
         anchorRef={fieldRef}
         className="admin-token-input-popover"
+        id={popoverId}
         label={ariaLabel}
         matchAnchorWidth
         onClose={close}

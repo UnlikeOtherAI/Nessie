@@ -365,6 +365,8 @@ They run locally on request, never in GitHub Actions; the rules are in
   It checks each gap from the Markdown description through Evals, Depends on,
   Planned and Documents on desktop and phone, followed by Attachments and Comments.
   Desktop keeps those sections beside the compact Labels field in the right column.
+  In a restored draft, choose a label and focus Title. The list closes and leaves
+  Create task clickable. After a board change, only the new board's label is sent.
   The same suite exercises the desktop Create menu at `/e2e/create-menu-preview/index.html`.
   Use `?scope=guest`, `?scope=no-destination`, `?scope=read-only`, `?scope=archived` or `?scope=restricted` to compare
   the available actions. The preview records selections locally.
