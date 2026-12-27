@@ -43,3 +43,11 @@ precondition(section?.tools == retired.crmTools && section?.parts?.first?.tools 
 retired.retireCrmTool("export")
 retired.retireCrmTool("read")
 precondition(retired.groups.flatMap(\.tools).map(\.key) == ["web"])
+
+let selection = owner.review(selection: ["read"], toggles: [:], current: [:])
+precondition(selection == ["web": false, "read": true])
+precondition(owner.review(selection: [], toggles: [:], current: [:]) == ["web": false])
+precondition(owner.review(selection: ["unknown"], toggles: [:], current: [:]).isEmpty)
+precondition(owner.review(selection: ["read"], toggles: ["web": true], current: [:]) == ["read": true])
+precondition(owner.review(selection: nil, toggles: ["archive": true, "export": false], current: [:]).isEmpty)
+precondition(owner.review(selection: nil, toggles: selection, current: selection).isEmpty)

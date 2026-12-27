@@ -347,8 +347,13 @@ internal class AdminAgentAutosave(
 
     /** Exactly these tools. A list with a tool nobody knows is not followed at all. */
     private fun selectTools(keys: List<String>) {
+        if (form.agent != null) {
+            form.proposedTools = emptyMap()
+            form.pendingToolSelection = keys.toSet()
+            return
+        }
         val known = form.toolCatalog?.tools.orEmpty().map { it.key }
-        if (form.agent != null || !known.containsAll(keys)) return
+        if (!known.containsAll(keys)) return
         form.draft = form.draft.copy(tools = form.draft.tools + known.associateWith { it in keys })
     }
 

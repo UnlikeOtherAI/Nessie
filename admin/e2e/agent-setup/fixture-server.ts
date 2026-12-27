@@ -243,6 +243,15 @@ const designerStream = (signal: AbortSignal | null | undefined): ReadableStream<
       await pause(150)
     }
     await pause(300)
+    if (params.get('designer') === 'selection') {
+      await call('1', 'set_tool_selection', { toolIds: ['kb_search', 'kb_document_read', 'file_read'] })
+      await call('2', 'batch_toggle_tools', { tools: [
+        { toolId: 'message_send', enabled: true }, { toolId: 'file_read', enabled: false },
+      ] })
+      send('text.delta', { content: 'Review the suggested tools under Access.' })
+      if (!aborted) controller.close()
+      return
+    }
     await call('1', 'set_name', { name: params.get('assistantFixture') === '1' ? 'Launch Scout' : 'Delivery Helper' })
     if (params.get('designer') === 'slow') {
       while (!aborted) await pause(200)

@@ -6,6 +6,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdminAgentToolPolicyTest {
+    @Test fun completeReviewPreservesProtectedGrantsAndAcceptsLaterToggles() {
+        val web = AdminAgentTool("web", "Web", "")
+        val read = web.copy(key = "read", defaultEnabled = false)
+        val locked = web.copy(key = "clients_record", locked = true)
+        val grant = web.copy(key = "project_creator", guarded = true)
+        val catalog = AdminAgentToolCatalog(listOf(web, read, locked, grant), emptyList())
+        val changes = catalog.review(setOf("read"), emptyMap(), emptyMap())
+        assertEquals(mapOf("read" to true, "web" to false), changes)
+        assertEquals(mapOf("web" to false), catalog.review(emptySet(), emptyMap(), emptyMap()))
+        assertEquals(mapOf("read" to true), catalog.review(setOf("read"), mapOf("web" to true), emptyMap()))
+        assertTrue(catalog.review(setOf("unknown"), emptyMap(), emptyMap()).isEmpty())
+        assertTrue(catalog.review(null, mapOf("project_creator" to false), emptyMap()).isEmpty())
+        assertTrue(catalog.review(null, changes, changes).isEmpty())
+    }
+
     @Test fun retiredEntryLeavesTheGroupAndTheNextSaveButAnEquallyNamedEntryRemains() {
         val gone = AdminAgentTool("removed", "Export", "")
         val other = gone.copy(key = "other")

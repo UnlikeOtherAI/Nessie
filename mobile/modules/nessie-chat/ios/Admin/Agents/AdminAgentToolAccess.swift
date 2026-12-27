@@ -54,8 +54,8 @@ import SwiftUI
     }
   }
 
-  func set(_ key: String, _ on: Bool, session: AdminSession) {
-    want[key] = on
+  func set(_ changes: [String: Bool], session: AdminSession) {
+    want.merge(changes) { $1 }
     guard !saving else { return }
     saving = true
     Task { @MainActor in
@@ -252,10 +252,21 @@ struct AdminAgentTools: View {
   let session: AdminSession
   let agent: AdminAgentRecord
   let editable: Bool
-  /// Switches the assistant moved, waiting for somebody to agree.
-  @Binding var proposed: [String: Bool]
+  @ObservedObject var form: AdminAgentForm
   @StateObject private var access = AdminAgentToolAccess()
   @State private var attempt = 0
+
+  private var proposed: [String: Bool] {
+    guard editable, let catalog = access.catalog else { return [:] }
+    return catalog.review(
+      selection: form.pendingToolSelection, toggles: form.proposedTools, current: access.state)
+  }
+
+  private func settleSelection() {
+    guard form.pendingToolSelection != nil else { return }
+    form.proposedTools = proposed
+    form.pendingToolSelection = nil
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
@@ -265,9 +276,11 @@ struct AdminAgentTools: View {
         AdminAgentToolPicker(
           groups: catalog.groups, state: access.state.merging(proposed) { $1 }, readOnly: !editable
         ) { key, on in
-          proposed[key] = nil
-          access.set(key, on, session: session)
+          settleSelection()
+          form.proposedTools[key] = nil
+          access.set([key: on], session: session)
         }
+        .onChange(of: form.pendingToolSelection, initial: true) { _, _ in settleSelection() }
       } else if let problem = access.problem {
         NessieErrorState(problem, layout: .inline) { attempt += 1 }
       } else {
@@ -289,10 +302,14 @@ struct AdminAgentTools: View {
     if !session.viewer.isOwnerOrAdmin { AdminAgentNote(adminText("agents.tools.protectedAccessOwnerOnly")) }
     if !proposed.isEmpty {
       AdminAgentNote(AdminAgentWords.adminCount("agents.tools.assistantProposed", proposed.count)) {
-        NessieButton(adminText("agents.tools.discardProposed"), size: .compact) { proposed = [:] }
+        NessieButton(adminText("agents.tools.discardProposed"), size: .compact) {
+          form.pendingToolSelection = nil
+          form.proposedTools = [:]
+        }
         NessieButton(adminText("agents.tools.applyProposed"), variant: .primary, size: .compact) {
-          for (key, on) in proposed { access.set(key, on, session: session) }
-          proposed = [:]
+          access.set(proposed, session: session)
+          form.pendingToolSelection = nil
+          form.proposedTools = [:]
         }
       }
     }

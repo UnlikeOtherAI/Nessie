@@ -21,6 +21,7 @@ import SwiftUI
   /// What the assistant changed and nobody has agreed to yet.
   @Published var proposed: Set<AdminAgentSetting> = []
   @Published var proposedTools: [String: Bool] = [:]
+  @Published var pendingToolSelection: Set<String>?
   @Published var saving = Saving.idle
   @Published var problem: String?
   @Published var canRetry = true

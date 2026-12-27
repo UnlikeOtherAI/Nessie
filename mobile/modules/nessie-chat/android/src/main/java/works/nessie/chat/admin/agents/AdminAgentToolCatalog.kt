@@ -122,6 +122,21 @@ internal class AdminAgentToolCatalog(
         tools, groups.mapNotNull { it.removing(key) }, crmTools.filter { it.key != key }, isAdvertising,
     )
 
+    /** Resolve a complete selection only after the visible catalogue arrives. Never offer a protected grant. */
+    fun review(
+        selection: Set<String>?, toggles: Map<String, Boolean>, current: Map<String, Boolean>,
+    ): Map<String, Boolean> {
+        val offered = ordinary.filter { it.key !in AdminAgentAdvertising.names }
+        if (selection != null && !offered.map { it.key }.toSet().containsAll(selection)) return emptyMap()
+        return buildMap {
+            for (tool in offered) {
+                if (!AdminAgentToolPolicy.canMove(tool, current)) continue
+                val on = toggles[tool.key] ?: selection?.contains(tool.key) ?: continue
+                if (on != AdminAgentToolPolicy.isOn(tool, current)) put(tool.key, on)
+            }
+        }
+    }
+
     /** Puts DeepCRM's own sections before the connected apps. */
     fun withCrm(session: AdminSession, answer: JSONObject): AdminAgentToolCatalog {
         val teams = answer.rows("teams")

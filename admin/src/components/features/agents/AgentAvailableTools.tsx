@@ -1,6 +1,6 @@
 import { ADVERTISING_OPERATIONS } from '@nessie/schemas'
 import type { DesignerToolOption } from '../../../facades/designer/tool-catalog'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../lib/api-client'
 import {
@@ -17,6 +17,7 @@ import { useCanEditAgent } from './agent-edit-authority'
 import { ToolPicker } from './designer/ToolPicker'
 import { useDesignerAssistantPanel } from './designer/DesignerAssistantPanelContext'
 import { revealDesignerControl } from './designer/reveal-control'
+import { designerReviewTools, reviewToolChanges, toolSuggestion } from './designer/tool-suggestions'
 import { remainingDeepCrmTools } from './tool-access-save'
 import { useToolAccessAutosave } from './useToolAccessAutosave'
 
@@ -76,83 +77,54 @@ export function useAgentToolsEditor(agent: AgentRecord) {
   const [removed, setRemoved] = useState(() => new Set<string>())
   const onRemoved = useCallback((ids: string[]) => setRemoved(previous => new Set([...previous, ...ids])), [])
   const sections = useMemo(() => remainingDeepCrmTools(deepCrm.groups, removed), [deepCrm.groups, removed])
+  const crmTools = useMemo(() => sections.flatMap(section => section.tools), [sections])
+  const ready = !toolCatalog.isLoading && !deepCrm.isLoading && !toolCatalog.isError && !deepCrm.isError
   const access = useToolAccessAutosave({
     agent,
-    catalogReady: !toolCatalog.isLoading && !deepCrm.isLoading && !toolCatalog.isError && !deepCrm.isError,
-    deepCrmOptions: useMemo(() => sections.flatMap(section => section.tools), [sections]),
+    catalogReady: ready,
+    deepCrmOptions: crmTools,
     onRemoved,
     options: toolCatalog.options,
   })
   const { setToolEnabled } = access
-  // What the page's assistant switched: drawn, never saved until the person
-  // applies it. A person's own press saves; an assistant's waits for them.
-  const [proposed, setProposed] = useState<Record<string, boolean>>({})
   const assistantPanel = useDesignerAssistantPanel()
+  const setProposed = assistantPanel?.setSuggestions
+  const ordinary = useMemo(() => designerReviewTools([...toolCatalog.options, ...crmTools]),
+    [toolCatalog.options, crmTools])
+  const proposed = ready ? reviewToolChanges(ordinary, access.drawnState, assistantPanel?.suggestions ?? {}) : {}
 
   const press = useCallback((key: string, enabled: boolean) => {
-    setProposed((previous) => {
+    setProposed?.(previous => {
       if (!(key in previous)) return previous
       const next = { ...previous }
       delete next[key]
       return next
     })
     setToolEnabled(key, enabled)
-  }, [setToolEnabled])
+  }, [setProposed, setToolEnabled])
 
   const applyProposed = () => {
     for (const [key, enabled] of Object.entries(proposed)) setToolEnabled(key, enabled)
-    setProposed({})
+    setProposed?.({})
   }
 
-  // The assistant can stagger many toggles across a batch (`index * 650` in
-  // `handleAssistantAction` below); every scheduled timer is tracked here so
-  // a tab switch away from this agent before they fire cancels them instead
-  // of revealing/toggling a control that is no longer on screen.
-  const toolChangeTimers = useRef<number[]>([])
-
-  useEffect(() => () => {
-    for (const timer of toolChangeTimers.current) {
-      window.clearTimeout(timer)
-    }
-    toolChangeTimers.current = []
-  }, [])
-
-  const changeTool = useCallback((toolId: string, enabled: boolean, delay = 0) => {
-    const revealTimer = window.setTimeout(() => {
-      revealDesignerControl(`agent-tool-${toolId}`)
-      // Let the smooth reveal begin before changing the same switch a person
-      // would click. This preserves the visible cause-and-effect relationship.
-      const toggleTimer = window.setTimeout(
-        () => setProposed((previous) => ({ ...previous, [toolId]: enabled })),
-        180,
-      )
-      toolChangeTimers.current.push(toggleTimer)
-    }, delay)
-    toolChangeTimers.current.push(revealTimer)
-  }, [])
-
   const handleAssistantAction = useCallback((name: string, args: Record<string, unknown>) => {
-    if (name === 'toggle_tool') {
-      if (typeof args.toolId !== 'string' || !args.toolId) return false
-      // Proposed only: an assistant cannot save, or bypass the owner writer.
-      changeTool(args.toolId, Boolean(args.enabled))
-      return true
-    }
-
-    if (name !== 'batch_toggle_tools' || !Array.isArray(args.tools)) return false
-    args.tools.forEach((item, index) => {
-      const tool = item as { enabled?: unknown; toolId?: unknown }
-      if (typeof tool.toolId === 'string') {
-        changeTool(tool.toolId, Boolean(tool.enabled), index * 650)
-      }
-    })
+    // Own even a refused call. Falling through would edit the hidden About form instead.
+    const suggestion = toolSuggestion(name, args, ordinary)
+    if (!suggestion) return true
+    const toolId = Object.keys(reviewToolChanges(ordinary, access.drawnState, suggestion))[0]
+    if (toolId) revealDesignerControl(`agent-tool-${toolId}`)
+    // A batch is one decision. Staggering its state with timers let later rows undo Discard.
+    setProposed?.(previous => reviewToolChanges(ordinary, access.drawnState,
+      name === 'set_tool_selection' ? suggestion : { ...previous, ...suggestion }))
     return true
-  }, [changeTool])
+  }, [access.drawnState, ordinary, setProposed])
 
   useEffect(() => {
+    if (!ready) return
     assistantPanel?.registerActionHandler(handleAssistantAction)
     return () => assistantPanel?.registerActionHandler(null)
-  }, [assistantPanel, handleAssistantAction])
+  }, [assistantPanel, handleAssistantAction, ready])
 
   const pickerGroups = useMemo(
     () => withDeepCrmSections(toolCatalog.groups, sections),
@@ -184,7 +156,7 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
         >
           <p className="text-sm text-[color:var(--tx2)]">{t('tools.assistantProposed', { count: proposedCount })}</p>
           <span className="flex items-center gap-2">
-            <Button compact onClick={() => setProposed({})} variant="secondary">
+            <Button compact onClick={() => setProposed?.({})} variant="secondary">
               {t('tools.discardProposed')}
             </Button>
             <Button compact onClick={applyProposed} variant="primary">
