@@ -82,7 +82,8 @@
     ],
     "after": [
       "Til að fjarlægja eigin skilaboð skaltu ýta á <strong>Eyða skilaboðum</strong> og staðfesta með <strong>Eyða</strong>. Ekki er hægt að afturkalla það og samtalið sýnir að skilaboðin voru eydd.",
-      "Ekki er hægt að breyta tilkynningum sem biðja um staðfestingu, svörum á spjöldum agenta og rannsóknarspjöldum. Í rás sem aðeins er hægt að lesa geta aðeins þeir sem mega birta tilkynningar breytt þeim eða eytt."
+      "Ekki er hægt að breyta tilkynningum sem biðja um staðfestingu, svörum á spjöldum agenta og rannsóknarspjöldum. Í rás sem aðeins er hægt að lesa geta aðeins þeir sem mega birta tilkynningar breytt þeim eða eytt.",
+      "Ef þú missir leyfið til að senda skilaboð geturðu ekki vistað breytingar og opinn gluggi til að staðfesta eyðingu lokast."
     ]
   },
   "threads": {

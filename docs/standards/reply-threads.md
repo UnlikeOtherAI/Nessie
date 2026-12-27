@@ -25,6 +25,7 @@ On the web the Threads inbox card and the open panel use the same reply permissi
 - **Shell dedupe:** Single ack handles Channels menu + open inbox; duplicate socket/stream delivery covered by active read (different msg schedules follow-up). New posts refresh directory, totals, room detail/search/files; access notices refresh private rooms (unknown room triggers broader refresh).
 - **Manual unread marks:** Only the initial automatic read of a transcript may clear marks. Later reads in that visit send `preserveUnreadMarks: true` on all three clients. The web feed keeps its visit behind a reply panel, so Back does not repeat the initial read. A reply cursor skips deleted, restricted and system rows. A rejected read must not trigger a retry on every render.
 - **Read-only reactions:** Readable messages keep their reaction counts when posting is disabled. The web shows the count without a toggle. Native clients disable the reaction chip. Withheld messages, deleted rows and historical projections do not gain reaction controls or counts.
+- **Open message actions:** Losing posting permission closes pending delete confirmations and reaction pickers. The web closes the editor and retains its draft by message. Native editors keep unsaved text available to copy with Save disabled. The web agent drawer follows the room and ticket posting rules. Changing the selected person or agent retires the previous selection’s actions.
 
 ## Container threads as conversations
 

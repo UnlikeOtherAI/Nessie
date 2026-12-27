@@ -406,6 +406,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
         </div>
 
         <ChannelOverlays replyNotice={posting.replyNotice}
+          canPostToThread={messageSurface.canPostToThread}
           composerDialogs={<>{messageSurface.executorLauncher.dialog}{messageSurface.kelpieComposer.dialog}</>}
           detailsSheet={details.sheet}
           chatToolDock={selectedAgent || selfBrowser ? {

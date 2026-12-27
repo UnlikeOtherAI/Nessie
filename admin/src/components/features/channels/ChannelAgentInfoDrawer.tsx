@@ -39,6 +39,7 @@ import type { AvatarSources } from '../../shared/UserAvatar'
 import { useResearchComposerButton } from '../deep-water/useResearchComposerButton'
 
 type ChannelAgentInfoDrawerProps = {
+  canPostToThread: boolean
   activeChannel: ChannelRecord | null
   activeThreadId: string | null
   agent: ChannelAgentParticipant | null
@@ -94,6 +95,7 @@ const isPersonalAssistantPresence = (
   'isPersonalAssistant' in participant
 
 export const ChannelAgentInfoDrawer = ({
+  canPostToThread,
   activeChannel,
   activeThreadId,
   agent,
@@ -120,10 +122,11 @@ export const ChannelAgentInfoDrawer = ({
     loadedMessages: threadMessages,
   })
   const { message, mentionRef, sendText } = composer
-  const messageActions = useChannelMessageActions(activeThreadId ?? undefined)
 
   const agentMap = useMemo(() => new Map(agents.map((entry) => [entry.id, entry])), [agents])
   const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
+  const canPost = canPostToThread && selectedAgentRecord !== null
+  const messageActions = useChannelMessageActions(canPost ? activeThreadId ?? undefined : undefined, selectedAgentRecord?.id)
   const agentMessages = useMemo(
     () =>
       selectedAgentRecord
@@ -143,20 +146,21 @@ export const ChannelAgentInfoDrawer = ({
 
   const sendAddressedText = useCallback(
     async (rawText: string) => {
-      if (!selectedAgentRecord) return
+      if (!canPost || !selectedAgentRecord) return
       await sendText(buildAddressedMessage(rawText, selectedAgentRecord))
     },
-    [selectedAgentRecord, sendText],
+    [canPost, selectedAgentRecord, sendText],
   )
 
   const sendAddressedForm = useCallback(
     async (event?: FormEvent<HTMLFormElement>) => {
       event?.preventDefault()
+      if (!canPost) return
       const text = mentionRef.current?.getText() ?? message
       mentionRef.current?.clear()
       await sendAddressedText(text)
     },
-    [mentionRef, message, sendAddressedText],
+    [canPost, mentionRef, message, sendAddressedText],
   )
 
   const drawerScroll = useStickToBottom(agent?.id, true, threadMessageLoader)
@@ -267,6 +271,7 @@ export const ChannelAgentInfoDrawer = ({
           <ConversationScrollPane scroll={drawerScroll} testId="agent-info-drawer-messages">
             <ChannelMessageFeed
               {...feedActionProps(messageActions)}
+              readOnly={!canPost}
               agentById={agentMap}
               agentMap={agentMap}
               channelId={activeChannel.id}
@@ -285,7 +290,7 @@ export const ChannelAgentInfoDrawer = ({
             />
           </ConversationScrollPane>
 
-          <ChannelComposer
+          {canPost ? <ChannelComposer
             {...composerCoreProps(composer)}
             canSetGoal
             mentionEntities={mentionEntities}
@@ -305,12 +310,12 @@ export const ChannelAgentInfoDrawer = ({
             })}
             researchButton={researchButton}
             secretCapture={composer.secretCapture}
-          />
+          /> : null}
         </InfoDrawerFrame>
       </Sheet>
 
       {messageActions.deleteConfirm}
-      <ComposerOversizePasteDialog composer={composer} />
+      {canPost ? <ComposerOversizePasteDialog composer={composer} /> : null}
     </>
   )
 }

@@ -26,6 +26,12 @@ enum ChatConversationLogicTests {
     let reply = ChatValue.object(["id": .string("seen")])
     let hidden = ChatValue.object(["id": .string("hidden"), "restricted": .flag(true)])
     let deleted = ChatValue.object(["id": .string("gone"), "deletedAt": .string("today")])
+    let rows = [reply, hidden, deleted]
+    precondition(ChatMessageChange.allowed("seen", in: rows, readOnly: false))
+    precondition(!ChatMessageChange.allowed("seen", in: rows, readOnly: true))
+    for id in ["hidden", "gone", "other"] {
+      precondition(!ChatMessageChange.allowed(id, in: rows, readOnly: false))
+    }
     precondition(ChatTranscriptRead.latest([reply, hidden, deleted], parent: parent, root: "root") == "seen")
     precondition(ChatTranscriptRead.latest([deleted], parent: parent, root: "root") == nil)
     precondition(ChatTranscriptRead.latest([reply], parent: hidden, root: "hidden") == nil)

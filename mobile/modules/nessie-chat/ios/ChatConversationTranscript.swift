@@ -12,7 +12,7 @@ extension ChatConversation {
     }
   }
 
-  private var transcript: some View {
+  private func transcript(readOnly: Bool) -> some View {
     let runs = liveRuns
     let items = ChatTranscript.items(displayRows, unreadAnchor: unreadAnchor, visible: isVisible, runs: runs)
     let isEmpty = items.isEmpty && runs.isEmpty && live.documents.isEmpty
@@ -71,7 +71,7 @@ extension ChatConversation {
         case .unread: NessieTranscriptDivider(L("New messages"), mark: .unread)
         case .tombstone: ChatTombstone()
         case .message(let m):
-          transcriptRow(m)
+          transcriptRow(m, readOnly: readOnly)
           if m.id == parent?.id, let earlier = surfaceCopy.excerpt?.earlier { earlier }
           if let line = steeringLine(under: m) {
             Text(line).font(.caption).foregroundStyle(palette.textMuted)
@@ -109,10 +109,10 @@ extension ChatConversation {
     }
   }
 
-  private var transcriptScroller: some View {
+  private func transcriptScroller(readOnly: Bool) -> some View {
     ScrollViewReader { scroll in
       ScrollView {
-        transcript
+        transcript(readOnly: readOnly)
           .background(
             ChatTranscriptScrollStabilizer(
               isSheetPresented: isPresentingSheet,
@@ -172,7 +172,12 @@ extension ChatConversation {
   }
 
   private func verifiedTranscript(gate: ChatTicketWorkGate?) -> some View {
-    VStack(spacing: 0) {
+    let readOnly = gate?.viewerCanPost == false
+      || ChatPostRefusal.reason(channel: channel, root: root, parent: parent) != nil
+    func canChange(_ id: String) -> Bool {
+      ChatMessageChange.allowed(id, in: displayRows, readOnly: readOnly)
+    }
+    return VStack(spacing: 0) {
       ForEach(ConversationStackSlot.allCases, id: \.self) { slot in
         switch slot {
         case .tabs:
@@ -180,9 +185,9 @@ extension ChatConversation {
           EmptyView()
         case .transcript:
           if inline {
-            transcript
+            transcript(readOnly: readOnly)
           } else {
-            transcriptScroller.overlay { browserMiniature }
+            transcriptScroller(readOnly: readOnly).overlay { browserMiniature }
           }
         case .composer:
           if surfaceCopy.agentFeed != nil {
@@ -263,9 +268,16 @@ extension ChatConversation {
         .presentationBackground(palette.surface)
     }
     .onDisappear { store.stop() }
+    .onChange(of: readOnly) { _, locked in
+      guard locked else { return }
+      // Keep the person's unsaved text available to copy, but retire pending actions.
+      emoji = nil
+      deleting = nil
+      confirmTicket = false
+    }
     .sheet(item: $emoji) { target in
       ChatEmojiSheet { glyph in
-        react(target.id, glyph)
+        if canChange(target.id) { react(target.id, glyph) }
         emoji = nil
       }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         .environment(\.colorScheme, palette.contentScheme)
@@ -304,7 +316,7 @@ extension ChatConversation {
         .navigationTitle(L("Edit message")).toolbar {
           Button(L("Cancel")) { edit = nil }.disabled(editingMessage)
           Button(L("Save")) {
-            guard !editingMessage else { return }
+            guard !editingMessage, canChange(item.id) else { return }
             editingMessage = true
             editError = nil
             Task {
@@ -318,7 +330,7 @@ extension ChatConversation {
               edit = nil
               work { try await refresh() }
             }
-          }.disabled(editingMessage || edited.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+          }.disabled(editingMessage || !canChange(item.id) || edited.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
       }
       .environment(\.colorScheme, palette.contentScheme)
@@ -330,7 +342,7 @@ extension ChatConversation {
                  + "the agent keeps working on it. This cannot be undone."),
       confirmTitle: L("Delete message"), cancelTitle: L("Cancel")
     ) {
-      guard let item = displayRows.first(where: { $0.id == ticketMessageID }),
+      guard canChange(ticketMessageID), let item = displayRows.first(where: { $0.id == ticketMessageID }),
         ConversationRules.deleteTicketCard(item, room: channel, agentID: directAgentID) else { return }
       deleteMessage(item.id)
     }
@@ -339,7 +351,9 @@ extension ChatConversation {
       isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
       presenting: deleting
     ) { item in
-      Button(L("Delete message"), role: .destructive) { deleteMessage(item.id) }
+      Button(L("Delete message"), role: .destructive) {
+        if canChange(item.id) { deleteMessage(item.id) }
+      }.disabled(!canChange(item.id))
     } message: { item in
       Text(L(displayRows.first { $0.id == item.id }?["requiresConfirmation"].yes == true
         ? "Deleting this announcement cancels outstanding acknowledgements and reminders. This cannot be undone."

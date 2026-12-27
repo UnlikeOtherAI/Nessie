@@ -82,7 +82,8 @@
     ],
     "after": [
       "Da uklonite svoju poruku, pritisnite <strong>Obriši poruku</strong> i potvrdite s <strong>Obriši</strong>. Ovo se ne može poništiti, a razgovor pokazuje da je poruka obrisana.",
-      "Obavještenja koja traže potvrdu, odgovori na karticama agenta i kartice istraživanja ne mogu se mijenjati. U kanalu samo za čitanje, samo osobe koje smiju objavljivati obavještenja mogu ih mijenjati ili brisati."
+      "Obavještenja koja traže potvrdu, odgovori na karticama agenta i kartice istraživanja ne mogu se mijenjati. U kanalu samo za čitanje, samo osobe koje smiju objavljivati obavještenja mogu ih mijenjati ili brisati.",
+      "Ako izgubite dozvolu za slanje poruka, ne možete sačuvati izmjene i otvoreni prozor za potvrdu brisanja se zatvara."
     ]
   },
   "threads": {

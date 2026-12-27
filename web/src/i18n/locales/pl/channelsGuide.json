@@ -82,7 +82,8 @@
     ],
     "after": [
       "Aby usunąć swoją wiadomość, naciśnij <strong>Usuń wiadomość</strong> i potwierdź przyciskiem <strong>Usuń</strong>. Nie da się tego cofnąć, a rozmowa pokazuje, że wiadomość została usunięta.",
-      "Ogłoszeń, które wymagają potwierdzenia, odpowiedzi na kartach agentów i kart badań nie można edytować. W kanale tylko do odczytu edytować lub usuwać je mogą tylko osoby, które mogą publikować ogłoszenia."
+      "Ogłoszeń, które wymagają potwierdzenia, odpowiedzi na kartach agentów i kart badań nie można edytować. W kanale tylko do odczytu edytować lub usuwać je mogą tylko osoby, które mogą publikować ogłoszenia.",
+      "Jeśli utracisz uprawnienia do wysyłania wiadomości, nie możesz zapisać zmian, a otwarte okno potwierdzenia usunięcia zostanie zamknięte."
     ]
   },
   "threads": {

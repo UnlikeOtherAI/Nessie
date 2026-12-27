@@ -82,7 +82,8 @@
     ],
     "after": [
       "Om je eigen bericht te verwijderen, druk je op <strong>Bericht verwijderen</strong> en bevestig je met <strong>Verwijderen</strong>. Dit kan niet ongedaan worden gemaakt, en in het gesprek is te zien dat het bericht is verwijderd.",
-      "Aankondigingen die om bevestiging vragen, antwoorden op agentkaarten en onderzoekskaarten kunnen niet worden bewerkt. In een kanaal met alleen-lezen kunnen alleen de mensen die aankondigingen mogen plaatsen, ze bewerken of verwijderen."
+      "Aankondigingen die om bevestiging vragen, antwoorden op agentkaarten en onderzoekskaarten kunnen niet worden bewerkt. In een kanaal met alleen-lezen kunnen alleen de mensen die aankondigingen mogen plaatsen, ze bewerken of verwijderen.",
+      "Als je geen berichten meer mag plaatsen, kun je wijzigingen niet opslaan. Een open venster om het verwijderen te bevestigen sluit vanzelf."
     ]
   },
   "threads": {

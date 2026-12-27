@@ -82,7 +82,8 @@
     ],
     "after": [
       "Um Ihre eigene Nachricht zu entfernen, drücken Sie <strong>Nachricht löschen</strong> und bestätigen Sie mit <strong>Löschen</strong>. Das lässt sich nicht rückgängig machen, und die Unterhaltung zeigt, dass die Nachricht gelöscht wurde.",
-      "Ankündigungen, die eine Bestätigung verlangen, Antworten auf Agentenkarten und Recherchekarten lassen sich nicht bearbeiten. In einem schreibgeschützten Kanal können nur Personen, die Ankündigungen veröffentlichen dürfen, sie bearbeiten oder löschen."
+      "Ankündigungen, die eine Bestätigung verlangen, Antworten auf Agentenkarten und Recherchekarten lassen sich nicht bearbeiten. In einem schreibgeschützten Kanal können nur Personen, die Ankündigungen veröffentlichen dürfen, sie bearbeiten oder löschen.",
+      "Wenn Sie keine Nachrichten mehr senden dürfen, können Sie Änderungen nicht speichern. Ein offenes Fenster zur Bestätigung des Löschens schließt sich."
     ]
   },
   "threads": {

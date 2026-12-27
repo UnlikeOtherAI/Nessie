@@ -195,10 +195,12 @@ const ThreadInboxBody = ({
       threadId: activity.threadId,
     },
   })
-  const messageActions = useChannelMessageActions(activity.threadId)
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
   const load = threadLoadState(rootQuery, repliesQuery)
   const access = useThreadReplyAccess(channel, rootQuery.data?.message ?? null)
+  const messageActions = useChannelMessageActions(
+    access.canReply && !load.failed && !load.loading ? activity.threadId : undefined, activity.rootMessageId,
+  )
 
   return (
     <>

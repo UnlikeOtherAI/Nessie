@@ -82,7 +82,8 @@
     ],
     "after": [
       "Kendi mesajınızı kaldırmak için <strong>İletiyi sil</strong>’e basın ve <strong>Sil</strong> ile onaylayın. Bu geri alınamaz ve sohbette mesajın silindiği görünür.",
-      "Onay isteyen duyurular, ajan kartlarındaki yanıtlar ve araştırma kartları düzenlenemez. Yalnızca okunabilir bir kanalda, duyuru paylaşmaya yetkili kişiler bunları düzenleyebilir ya da silebilir."
+      "Onay isteyen duyurular, ajan kartlarındaki yanıtlar ve araştırma kartları düzenlenemez. Yalnızca okunabilir bir kanalda, duyuru paylaşmaya yetkili kişiler bunları düzenleyebilir ya da silebilir.",
+      "Mesaj gönderme izniniz kaldırılırsa düzenlemeleri kaydedemezsiniz ve açık olan silme onayı penceresi kapanır."
     ]
   },
   "threads": {

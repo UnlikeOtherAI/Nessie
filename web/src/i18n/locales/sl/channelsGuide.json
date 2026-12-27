@@ -82,7 +82,8 @@
     ],
     "after": [
       "Če želite odstraniti svoje sporočilo, pritisnite <strong>Izbriši sporočilo</strong> in potrdite z <strong>Izbriši</strong>. Tega ni mogoče razveljaviti, pogovor pa pokaže, da je bilo sporočilo izbrisano.",
-      "Obvestil, ki zahtevajo potrditev, odgovorov na kartice agentov in kartic raziskav ni mogoče urejati. V kanalu samo za branje lahko obvestila urejajo ali brišejo samo ljudje, ki smejo objavljati obvestila."
+      "Obvestil, ki zahtevajo potrditev, odgovorov na kartice agentov in kartic raziskav ni mogoče urejati. V kanalu samo za branje lahko obvestila urejajo ali brišejo samo ljudje, ki smejo objavljati obvestila.",
+      "Če izgubite dovoljenje za pošiljanje sporočil, sprememb ne morete shraniti, odprto okno za potrditev brisanja pa se zapre."
     ]
   },
   "threads": {

@@ -37,6 +37,7 @@ const OversizePasteDialog = lazyDoorway(() =>
   import('../../../shared/OversizePasteDialog').then((module) => module.OversizePasteDialog))
 
 interface ChannelOverlaysProps {
+  canPostToThread: boolean
   chatToolDock?: ChatToolDockProps | null
   replyNotice: ReactNode
   composerDialogs?: ReactNode
@@ -96,6 +97,7 @@ interface ChannelOverlaysProps {
  * have been opened, because their code loads when one first is.
  */
 export const ChannelOverlays = ({
+  canPostToThread,
   chatToolDock,
   replyNotice,
   composerDialogs,
@@ -238,6 +240,7 @@ export const ChannelOverlays = ({
     {infoDrawersOpened ? (
       <Suspense fallback={null}>
         <ChannelInfoDrawers
+          canPostToThread={canPostToThread}
           activeChannel={activeChannel}
           activeThreadId={activeThreadId}
           agents={agents}

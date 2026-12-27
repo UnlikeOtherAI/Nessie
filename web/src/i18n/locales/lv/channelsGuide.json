@@ -82,7 +82,8 @@
     ],
     "after": [
       "Lai noņemtu savu ziņojumu, nospiediet <strong>Dzēst ziņojumu</strong> un apstipriniet ar <strong>Dzēst</strong>. To nevar atsaukt, un sarunā redzams, ka ziņojums ir dzēsts.",
-      "Paziņojumus, kas prasa apstiprinājumu, atbildes aģentu kartītēs un pētījumu kartītes nevar rediģēt. Kanālā tikai lasīšanai paziņojumus var rediģēt vai dzēst tikai tie, kam ir atļauts publicēt paziņojumus."
+      "Paziņojumus, kas prasa apstiprinājumu, atbildes aģentu kartītēs un pētījumu kartītes nevar rediģēt. Kanālā tikai lasīšanai paziņojumus var rediģēt vai dzēst tikai tie, kam ir atļauts publicēt paziņojumus.",
+      "Ja zaudējat tiesības sūtīt ziņojumus, izmaiņas nevar saglabāt un atvērtais dzēšanas apstiprinājuma logs aizveras."
     ]
   },
   "threads": {

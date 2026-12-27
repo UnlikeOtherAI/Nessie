@@ -82,7 +82,8 @@
     ],
     "after": [
       "Para remover a sua própria mensagem, carregue em <strong>Eliminar mensagem</strong> e confirme com <strong>Eliminar</strong>. Isto não pode ser desfeito, e a conversa mostra que a mensagem foi eliminada.",
-      "Os anúncios que pedem confirmação, as respostas em cartões de agentes e os cartões de investigação não podem ser editados. Num canal só de leitura, apenas as pessoas que podem publicar anúncios podem editá-los ou eliminá-los."
+      "Os anúncios que pedem confirmação, as respostas em cartões de agentes e os cartões de investigação não podem ser editados. Num canal só de leitura, apenas as pessoas que podem publicar anúncios podem editá-los ou eliminá-los.",
+      "Se perder a permissão para enviar mensagens, deixa de poder guardar alterações e fecha-se qualquer janela de confirmação de eliminação que esteja aberta."
     ]
   },
   "threads": {

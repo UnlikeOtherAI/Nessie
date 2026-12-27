@@ -82,7 +82,8 @@
     ],
     "after": [
       "For at fjerne din egen besked trykker du på <strong>Slet besked</strong> og bekræfter med <strong>Slet</strong>. Det kan ikke fortrydes, og samtalen viser, at beskeden blev slettet.",
-      "Meddelelser, der beder om bekræftelse, svar på agentkort og forskningskort kan ikke redigeres. I en skrivebeskyttet kanal kan kun de personer, der må skrive meddelelser, redigere eller slette dem."
+      "Meddelelser, der beder om bekræftelse, svar på agentkort og forskningskort kan ikke redigeres. I en skrivebeskyttet kanal kan kun de personer, der må skrive meddelelser, redigere eller slette dem.",
+      "Hvis du mister retten til at sende beskeder, kan du ikke gemme ændringer, og et åbent vindue til bekræftelse af sletning lukkes."
     ]
   },
   "threads": {

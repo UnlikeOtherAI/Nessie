@@ -3,7 +3,7 @@ import test, { type TestContext } from 'node:test'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { JSDOM } from 'jsdom'
-import { act } from 'react'
+import { act, isValidElement } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { useChannelMessageActions } from '../src/components/features/channels/useChannelMessageActions'
@@ -29,7 +29,10 @@ const setup = async (t: TestContext, beforeSave: () => Promise<void> = async () 
   })
 
   const patches: Array<{ path: string; body: unknown }> = []
+  const mutations: string[] = []
   const api = {
+    delete: async (path: string) => { mutations.push(path); return {} },
+    post: async (path: string) => { mutations.push(path); return { ok: true } },
     patch: async (path: string, body: unknown) => {
       patches.push({ body, path })
       await beforeSave()
@@ -38,23 +41,78 @@ const setup = async (t: TestContext, beforeSave: () => Promise<void> = async () 
   } as unknown as ApiClient
 
   let actions!: ReturnType<typeof useChannelMessageActions>
-  const Harness = ({ thread }: { thread: string }) => {
-    actions = useChannelMessageActions(thread)
+  const Harness = ({ thread, surface }: { thread?: string; surface?: string }) => {
+    actions = useChannelMessageActions(thread, surface)
     return <span data-editing={actions.editingMessageId ?? ''} />
   }
 
-  const showThread = async (thread: string) => act(async () => {
+  const showThread = async (thread?: string, surface?: string) => act(async () => {
     root.render(
       <QueryClientProvider client={queryClient}>
         <ApiClientProvider client={api}>
-          <Harness thread={thread} />
+          <Harness thread={thread} surface={surface} />
         </ApiClientProvider>
       </QueryClientProvider>,
     )
   })
   await showThread('thread-1')
-  return { actions: () => actions, patches, queryClient, showThread }
+  const confirmation = () => {
+    const dialog = actions.deleteConfirm
+    assert.ok(isValidElement<{ open: boolean; onConfirm: () => void; onCancel: () => void }>(dialog))
+    return dialog.props
+  }
+  return { actions: () => actions, confirmation, mutations, patches, queryClient, showThread }
 }
+
+test('revoking posting retires captured message controls without erasing the edit', async (t) => {
+  const { actions, confirmation, mutations, patches, showThread } = await setup(t)
+  await act(async () => actions().startEdit('msg-1', 'Original'))
+  await act(async () => actions().changeEditingContent('  Unsent rewrite  '))
+  await act(async () => actions().confirmDelete('msg-2'))
+  const old = actions()
+  const pending = confirmation()
+  assert.equal(pending.open, true)
+  await showThread(undefined)
+  assert.equal(confirmation().open, false)
+  assert.equal(actions().editingMessageId, null)
+  await act(async () => {
+    pending.onConfirm()
+    old.addReaction('msg-2', '👍')
+    actions().startEdit('msg-2', 'Read only')
+  })
+  assert.equal(actions().editingMessageId, null)
+  await showThread('thread-1')
+  await act(async () => actions().startEdit('msg-1', 'Original'))
+  await act(async () => {
+    await old.submitEdit('msg-1')
+    pending.onConfirm()
+  })
+  assert.equal(actions().editingContent, '  Unsent rewrite  ')
+  assert.deepEqual(mutations, [])
+  assert.deepEqual(patches, [])
+})
+
+test('a confirmation cannot follow another agent in the same conversation drawer', async (t) => {
+  const { actions, confirmation, mutations, showThread } = await setup(t)
+  await showThread('thread-1', 'first-agent')
+  await act(async () => actions().confirmDelete('old-reply'))
+  const pending = confirmation()
+  await showThread('thread-1', 'second-agent')
+  assert.equal(confirmation().open, false)
+  await act(async () => actions().confirmDelete('new-reply'))
+  const cancelled = confirmation()
+  await act(async () => cancelled.onCancel())
+  await act(async () => actions().confirmDelete('new-reply'))
+  await act(async () => pending.onConfirm())
+  await act(async () => cancelled.onConfirm())
+  assert.equal(confirmation().open, true)
+  const current = confirmation()
+  await act(async () => {
+    current.onConfirm()
+    current.onConfirm()
+  })
+  assert.deepEqual(mutations, ['/api/v1/messaging/threads/thread-1/messages/new-reply'])
+})
 
 test('submitting an unmodified channel message edit closes the editor without sending PATCH', async (t) => {
   const { actions, patches } = await setup(t)

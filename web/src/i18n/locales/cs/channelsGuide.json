@@ -82,7 +82,8 @@
     ],
     "after": [
       "Chcete-li odstranit vlastní zprávu, stiskněte <strong>Odstranit zprávu</strong> a potvrďte to tlačítkem <strong>Smazat</strong>. To nelze vrátit zpět a konverzace ukazuje, že zpráva byla smazána.",
-      "Oznámení, která vyžadují potvrzení, odpovědi na karty agentů a výzkumné karty nelze upravit. V kanálu jen pro čtení mohou oznámení upravit nebo smazat pouze lidé, kteří smějí oznámení zveřejňovat."
+      "Oznámení, která vyžadují potvrzení, odpovědi na karty agentů a výzkumné karty nelze upravit. V kanálu jen pro čtení mohou oznámení upravit nebo smazat pouze lidé, kteří smějí oznámení zveřejňovat.",
+      "Pokud ztratíte oprávnění posílat zprávy, nemůžete uložit úpravy a otevřené okno pro potvrzení smazání se zavře."
     ]
   },
   "threads": {

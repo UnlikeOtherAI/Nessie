@@ -82,7 +82,8 @@
     ],
     "after": [
       "Untuk menghapus pesan Anda sendiri, tekan <strong>Hapus pesan</strong> dan konfirmasi dengan <strong>Hapus</strong>. Ini tidak dapat dibatalkan, dan percakapan menunjukkan bahwa pesan itu telah dihapus.",
-      "Pengumuman yang meminta konfirmasi, jawaban pada kartu agen, dan kartu riset tidak dapat diedit. Di kanal hanya-baca, hanya orang yang boleh memposting pengumuman yang dapat mengeditnya atau menghapusnya."
+      "Pengumuman yang meminta konfirmasi, jawaban pada kartu agen, dan kartu riset tidak dapat diedit. Di kanal hanya-baca, hanya orang yang boleh memposting pengumuman yang dapat mengeditnya atau menghapusnya.",
+      "Jika Anda kehilangan izin untuk mengirim pesan, Anda tidak bisa menyimpan perubahan dan jendela konfirmasi penghapusan yang terbuka akan tertutup."
     ]
   },
   "threads": {

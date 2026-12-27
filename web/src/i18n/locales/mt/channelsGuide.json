@@ -82,7 +82,8 @@
     ],
     "after": [
       "Biex titneħħa messaġġ tiegħek stess, agħfas <strong>Ħassar il-messaġġ</strong> u ikkonferma b'<strong>Ħassar</strong>. Dan ma jistax jitneħħa, u l-konverżazzjoni turi li l-messaġġ inħassar.",
-      "Avviżi li jitolbu konferma, tweġibiet fuq karti tal-aġenti u karti ta' riċerka ma jistgħux jiġu editjati. F'kanal li jinqara biss, biss in-nies li jistgħu jibagħtu avviżi jistgħu jeditjawhom jew iħassruhom."
+      "Avviżi li jitolbu konferma, tweġibiet fuq karti tal-aġenti u karti ta' riċerka ma jistgħux jiġu editjati. F'kanal li jinqara biss, biss in-nies li jistgħu jibagħtu avviżi jistgħu jeditjawhom jew iħassruhom.",
+      "Jekk titlef il-permess li tibgħat messaġġi, ma tistax tissejvja l-bidliet u tingħalaq kull tieqa miftuħa għall-konferma tat-tħassir."
     ]
   },
   "threads": {
