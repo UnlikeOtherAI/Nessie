@@ -148,6 +148,23 @@ final class FamilyThingsTests: FamilyWalkCase {
     picture("57-asked-day")
   }
 
+  /// A link or a notification leads somewhere else: the sheet of the page it leaves goes with that page.
+  func testLinkClosesSheet() throws {
+    try server("reset")
+    let sheet = text("Add to the family calendar")
+    try open("/family/calendar?new=" + Self.day(Date().addingTimeInterval(24 * 60 * 60)))
+    shown(sheet)
+    try visit("/family/chat")
+    try eventually("The sheet left with its page.") { !sheet.exists }
+    try visit("/family/calendar")
+    shown(text("Last checked"))
+    XCTAssertFalse(sheet.exists, "Coming back does not open the sheet again.")
+    startEntry("Carol concert")
+    topmost("Everyone").tap()
+    topmost("Add").tap()
+    try eventually("The entry reached the server.") { try holdsEntry("Carol concert") }
+  }
+
   func testNotes() throws {
     try server("reset")
     try open("/family/notes")

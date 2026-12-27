@@ -45,8 +45,10 @@ internal object PageReadCache {
         "ClientInboxAnnotations", "ConversationCards",
     )
 
+    /** `site` is the class of the code that reads. A build that renamed it no longer says which read it is. */
     internal fun isCacheable(scope: PageCacheScope?, site: String): Boolean {
         if (scope == null || scope.generation.isEmpty()) return false
+        if (!site.startsWith("works.nessie.chat.")) return false
         if (NativeDeltaHttp.isExcludedAddress(scope.address)) return false
         if (EXCLUDED_SITES.any { site.contains(it, ignoreCase = true) }) return false
         return true

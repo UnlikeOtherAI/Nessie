@@ -341,6 +341,10 @@ extension PhoneStackHost {
   }
 
   func coreLeaving(previous: [UIViewController], next: [UIViewController]) {
+    // On an iPad a mail list can move from the detail into its own column: it is still on the screen.
+    if let top = previous.last as? StackPageController, top !== next.last, top !== pad?.supplementaryController {
+      top.closePresented()
+    }
     for case let chat as ChatScreenController in previous where chat !== next.last {
       chat.setUncovered(false)
       if !core.keeps(chat), !next.contains(where: { $0 === chat }) { chat.dispose() }

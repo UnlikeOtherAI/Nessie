@@ -38,7 +38,7 @@ enum MailComposeSheetPresenter {
 }
 
 /// Hosts native Inbox/Mail views inside `PhoneStackHost` (iPhone) and `PadColumns` (iPad).
-final class InboxScreenController: UIHostingController<AnyView> {
+final class InboxScreenController: StackPageController {
   private(set) var api: ChatAPI
   private(set) var path: String
   private(set) var inboxRoute: ChatPath.InboxRoute

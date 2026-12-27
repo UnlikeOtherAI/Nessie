@@ -146,6 +146,9 @@ class FamilyWalkCase: XCTestCase {
     refuseNotifications()
   }
 
+  /// A link or a notification, to the app as it stands.
+  func visit(_ path: String) throws { app.open(try address(path)) }
+
   /// How often the system's question about notifications is still waited for.
   private static var questionsAwaited = 3
 

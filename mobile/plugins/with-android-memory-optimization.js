@@ -93,6 +93,9 @@ const PROGUARD_RULES = `${PROGUARD_MARKER}
 -keep class expo.modules.nessiedictation.DictationKeyboard { *; }
 -keep class expo.modules.nessiekelpie.** { *; }
 -keep class works.nessie.session.** { *; }
+# Each read of a page is kept in memory under the class of the code that asks for it (PageReadCache.kt). Renamed or
+# merged, two reads would answer for each other, and what must not be kept could not be told by its name.
+-keep,allowshrinking class works.nessie.chat.** extends kotlin.coroutines.jvm.internal.SuspendLambda
 -keep class expo.modules.nessieimmersive.** { *; }
 
 # Sherpa-ONNX Kotlin/JNI bridge (loaded lazily when dictation runs).
