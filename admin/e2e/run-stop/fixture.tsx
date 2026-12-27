@@ -81,10 +81,10 @@ const initialEntries: PendingStreamMessage[] = [
 
 type AgentStatus = AgentRecord['status']
 
-const agentRecord = (status: AgentStatus) => ({
-  id: AGENT_PAGE_ID,
+const agentRecord = (status: AgentStatus, id: string) => ({
+  id,
   lastActivityAt: '2026-09-23T09:00:00.000Z',
-  name: 'Release manager',
+  name: id === AGENT_PAGE_ID ? 'Release manager' : 'Reviewer',
   provider: 'openai',
   role: 'Ships the weekly release',
   status,
@@ -153,10 +153,12 @@ const WorkingComposerFixture = ({ pending }: { pending: PendingStreamMessage[] }
 
 const Fixture = () => {
   const [entries, setEntries] = useState(initialEntries)
+  const [agentId, setAgentId] = useState(AGENT_PAGE_ID)
   const [agentStatus, setAgentStatus] = useState<AgentStatus>('thinking')
 
   useEffect(() => {
     ;(window as typeof window & { __runStopFixture: unknown }).__runStopFixture = {
+      selectAgent: setAgentId,
       streamText: (runId: string, delta: string) => {
         setEntries((current) => current.map((entry) => entry.runId === runId
           ? { ...entry, content: entry.content + delta } : entry))
@@ -201,7 +203,7 @@ const Fixture = () => {
 
       <section aria-label="Agent page" className="flex items-start gap-3 px-5">
         <AgentIdentityBlock
-          agent={agentRecord(agentStatus)}
+          agent={agentRecord(agentStatus, agentId)}
           avatar={false}
           canEditAvatar={false}
           headingLevel="h2"

@@ -220,7 +220,7 @@
     "title": "Arrêter une exécution",
     "steps": [
       "Appuyez sur le bouton d’arrêt de la bulle de l’agent dans la conversation ou le fil de réponses, ou sur son statut sur la page de l’agent. La bulle comporte aussi un bouton de pause.",
-      "Elle affiche <strong>Arrêt en cours…</strong> pendant que l’agent termine l’étape en cours. Il s’arrête à un point sûr plutôt qu’au milieu d’une action.",
+      "Elle affiche <strong>Arrêt en cours…</strong> pendant que l’agent termine l’étape en cours. Il s’arrête à un point sûr plutôt qu’au milieu d’une action. Si l’arrêt échoue, vérifiez quelle exécution est en cours avant de réessayer. Le bouton arrête uniquement l’exécution en cours.",
       "Ce qu’il a déjà fait reste dans la conversation. Lorsque l’avis d’une exécution arrêtée ou suspendue propose <strong>Continuer</strong>, l’agent reprend là où il s’était arrêté."
     ],
     "busy": "Si le service d’IA est trop chargé pour répondre, l’agent attend puis reprend là où il en était : d’abord au bout d’une minute, puis après des attentes plus longues, jusqu’à quinze minutes. Entre-temps, il continue d’indiquer qu’il travaille. Appuyez sur le bouton d’arrêt pour y mettre fin immédiatement. Si l’attente dure deux heures, l’agent vous le signale une fois dans la conversation et continue d’attendre.",

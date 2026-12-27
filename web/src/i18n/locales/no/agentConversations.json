@@ -220,7 +220,7 @@
     "title": "Stopp en kjøring",
     "steps": [
       "Trykk på stoppknappen på agentens boble i samtalen eller svartråden, eller på statusen til agenten på agentens side. Boblen har også en pauseknapp.",
-      "Den viser <strong>Stopper …</strong> mens agenten fullfører steget den er på. Den stopper på et trygt punkt, ikke midt i en handling.",
+      "Den viser <strong>Stopper …</strong> mens agenten fullfører steget den er på. Den stopper på et trygt punkt, ikke midt i en handling. Hvis stoppingen mislykkes, må du sjekke hvilken kjøring som er aktiv før du prøver igjen. Knappen stopper bare den gjeldende kjøringen.",
       "Det den allerede har gjort, blir i samtalen. Når meldingen om en stoppet eller pauset kjøring tilbyr <strong>Fortsett</strong>, tar agenten opp der den stoppet."
     ],
     "busy": "Hvis KI-tjenesten har for mye å gjøre til å svare, venter agenten og fortsetter så der den slapp: først etter ett minutt, deretter etter stadig lengre pauser på opptil femten minutter. Imens viser den fortsatt at den arbeider. Trykk på stoppknappen for å avslutte den med en gang. Varer ventingen i to timer, sier agenten fra én gang i samtalen og venter videre.",

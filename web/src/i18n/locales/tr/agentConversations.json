@@ -220,7 +220,7 @@
     "title": "Bir çalıştırmayı durdurun",
     "steps": [
       "Sohbetteki ya da yanıt dizisindeki ajan balonunun durdurma düğmesine, ya da ajanın sayfasındaki durumuna basın. Balonda ayrıca bir duraklatma düğmesi vardır.",
-      "Ajan bulunduğu adımı bitirirken <strong>Durduruluyor…</strong> görünür. Bir eylemin ortasında değil, güvenli bir noktada durur.",
+      "Ajan bulunduğu adımı bitirirken <strong>Durduruluyor…</strong> görünür. Bir eylemin ortasında değil, güvenli bir noktada durur. Durdurma başarısız olursa yeniden denemeden önce hangi çalıştırmanın etkin olduğunu kontrol edin. Düğme yalnızca geçerli çalıştırmayı durdurur.",
       "Zaten yaptığı işler sohbette kalır. Durdurulmuş ya da duraklatılmış bir çalıştırmanın bildiriminde <strong>Devam et</strong> sunulursa, ajan kaldığı yerden devam eder."
     ],
     "busy": "Yapay zekâ hizmeti yanıt veremeyecek kadar meşgulse ajan bekler ve ardından kaldığı yerden devam eder: önce bir dakika sonra, sonra on beş dakikaya kadar uzayan aralıklarla. Bu sırada çalıştığını göstermeye devam eder. Hemen sonlandırmak için durdurma düğmesine basın. Bekleme iki saat sürerse ajan bunu sohbette bir kez size bildirir ve beklemeye devam eder.",

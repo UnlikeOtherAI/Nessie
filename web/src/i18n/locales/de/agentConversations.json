@@ -220,7 +220,7 @@
     "title": "Einen Lauf stoppen",
     "steps": [
       "Drücken Sie die Stopp-Schaltfläche an der Sprechblase des Agenten in der Unterhaltung oder im Antwortfaden oder bei seinem Status auf der Seite des Agenten. Die Sprechblase hat außerdem eine Pausieren-Schaltfläche.",
-      "Sie zeigt <strong>Wird gestoppt…</strong>, während der Agent den aktuellen Schritt abschließt. Er hält an einem sicheren Punkt an und nicht mitten in einer Aktion.",
+      "Sie zeigt <strong>Wird gestoppt…</strong>, während der Agent den aktuellen Schritt abschließt. Er hält an einem sicheren Punkt an und nicht mitten in einer Aktion. Falls das Stoppen fehlschlägt, prüfen Sie vor dem nächsten Versuch, welcher Lauf aktiv ist. Die Schaltfläche stoppt nur den aktuellen Lauf.",
       "Was er bereits getan hat, bleibt in der Unterhaltung erhalten. Bietet der Hinweis zu einem gestoppten oder pausierten Lauf <strong>Fortsetzen</strong> an, setzt der Agent dort fort, wo er aufgehört hat."
     ],
     "busy": "Ist der KI-Dienst zu ausgelastet, um zu antworten, wartet der Agent und macht dann dort weiter, wo er war: zuerst nach einer Minute, dann nach immer längeren Pausen von bis zu fünfzehn Minuten. Solange zeigt er weiter an, dass er arbeitet. Mit der Stopp-Schaltfläche beenden Sie ihn sofort. Dauert das Warten zwei Stunden, sagt Ihnen der Agent das einmal in der Unterhaltung und wartet weiter.",

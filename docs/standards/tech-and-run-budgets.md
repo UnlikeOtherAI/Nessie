@@ -61,6 +61,8 @@ Routes: `api/src/routes/runs.ts`, `api/src/services/runs.ts` (`Run.triggerMessag
 
 Stop UI (`admin/src/components/shared/RunStopButton.tsx`, `useCancelRun`) draws only for live `currentRunId` (`stream.start`→`stream.done`; `pending`, `running`, `waiting_approval`, `waiting_input`); Continue UI (`admin/src/components/features/channels/RunStopContinue.tsx`, `useContinueRun`). Gate: `pnpm --filter @nessie/admin test:e2e:run-stop`.
 
+The agent header waits for the selected agent's own status before offering Stop. Both the pending state and a failure belong to one run and clear when the run changes, even without an intervening idle state.
+
 The run-stop and working-composer browser checks use the current conversation feed. Set `NESSIE_RUN_STOP_REUSE_SERVER=1` to use a shared admin serving the revision under test and `NESSIE_RUN_STOP_ARTIFACTS_DIR` to write all screenshots outside the checkout. The runner supplies the API responses, including the run controls and the thought process.
 
 ## Deep.Agent compaction

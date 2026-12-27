@@ -220,7 +220,7 @@
     "title": "Stoppa en körning",
     "steps": [
       "Tryck på stoppknappen på agentens bubbla i konversationen eller svarstråden, eller på dess status på agentens sida. Bubblan har också en pausknapp.",
-      "Den visar <strong>Stoppar…</strong> medan agenten slutför steget den är på. Den stoppar vid en säker punkt i stället för mitt i en åtgärd.",
+      "Den visar <strong>Stoppar…</strong> medan agenten slutför steget den är på. Den stoppar vid en säker punkt i stället för mitt i en åtgärd. Om det inte går att stoppa körningen kontrollerar du vilken körning som är aktiv innan du försöker igen. Knappen stoppar bara den aktuella körningen.",
       "Det den redan gjort finns kvar i konversationen. När meddelandet om en stoppad eller pausad körning erbjuder <strong>Fortsätt</strong>, tar agenten vid där den stannade."
     ],
     "busy": "Om AI-tjänsten har för mycket att göra för att svara väntar agenten och fortsätter sedan där den var: först efter en minut, sedan efter allt längre pauser på upp till femton minuter. Under tiden visar den fortfarande att den arbetar. Tryck på stoppknappen för att avsluta den direkt. Om väntan varar i två timmar säger agenten det en gång i samtalet och fortsätter vänta.",

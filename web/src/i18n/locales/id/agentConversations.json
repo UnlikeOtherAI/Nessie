@@ -220,7 +220,7 @@
     "title": "Hentikan eksekusi",
     "steps": [
       "Tekan tombol berhenti pada gelembung agen di percakapan atau utas balasan, atau pada statusnya di halaman agen. Gelembung juga memiliki tombol jeda.",
-      "Muncul <strong>Menghentikan…</strong> selagi agen menyelesaikan langkah yang sedang dikerjakannya. Agen berhenti di titik aman, bukan di tengah tindakan.",
+      "Muncul <strong>Menghentikan…</strong> selagi agen menyelesaikan langkah yang sedang dikerjakannya. Agen berhenti di titik aman, bukan di tengah tindakan. Jika gagal menghentikan eksekusi, periksa eksekusi mana yang aktif sebelum mencoba lagi. Tombol ini hanya menghentikan eksekusi yang sedang berjalan.",
       "Apa yang sudah dilakukannya tetap ada dalam percakapan. Jika pemberitahuan eksekusi yang dihentikan atau dijeda menawarkan <strong>Lanjutkan</strong>, agen melanjutkan dari tempat ia berhenti."
     ],
     "busy": "Jika layanan AI terlalu sibuk untuk menjawab, agen menunggu lalu melanjutkan dari tempat ia berhenti: pertama setelah satu menit, lalu setelah jeda yang makin panjang hingga lima belas menit. Sementara itu, ia tetap menunjukkan bahwa ia sedang bekerja. Tekan tombol berhenti untuk segera mengakhirinya. Jika penantian berlangsung dua jam, agen memberi tahu Anda sekali di percakapan dan terus menunggu.",
