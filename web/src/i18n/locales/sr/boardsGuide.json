@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Napravite zadatak",
     "steps": [
-      "Na tabli, izaberite <strong>Novi zadatak</strong>. Sa drugog mesta koristite <strong>Napravi novo</strong> → <strong>Zadatak</strong> i izaberite projekat i tablu.",
+      "Na tabli, izaberite <strong>Novi zadatak</strong>. Sa drugog mesta koristite <strong>Napravi novo</strong> → <strong>Zadatak</strong> i izaberite projekat i tablu. Nessie na ovom uređaju pamti vaš izbor za svaki tim zasebno.",
       "Napišite <strong>Naslov</strong>. Sve ostalo je opciono: <strong>Izvod</strong>, <strong>Opis</strong> (nalepite ili prevucite slike u njega), <strong>Vrsta</strong>, <strong>Epik</strong>, <strong>Prioritet</strong>, <strong>Zaduženi</strong>, <strong>Rok</strong>, <strong>Oznake</strong> i sva prilagođena polja.",
       "Izaberite <strong>Napravi zadatak</strong>. Zadatak se pojavljuje u prvoj koloni table."
     ],

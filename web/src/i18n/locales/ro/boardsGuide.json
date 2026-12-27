@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Creați un tichet",
     "steps": [
-      "Pe panou, alegeți <strong>Sarcină nouă</strong>. De oriunde altundeva, folosiți <strong>Creați nou</strong> → <strong>Tichet</strong> și alegeți proiectul și panoul.",
+      "Pe panou, alegeți <strong>Sarcină nouă</strong>. De oriunde altundeva, folosiți <strong>Creați nou</strong> → <strong>Tichet</strong> și alegeți proiectul și panoul. Pe acest dispozitiv, Nessie reține alegerea dvs. separat pentru fiecare echipă.",
       "Scrieți un <strong>Titlu</strong>. Restul este opțional: un <strong>Fragment</strong>, o <strong>Descriere</strong> (lipiți sau trageți imagini în ea), <strong>Tip</strong>, <strong>Epic</strong>, <strong>Prioritate</strong>, <strong>Responsabil</strong>, <strong>Termen</strong>, <strong>Etichete</strong> și orice câmpuri personalizate.",
       "Alegeți <strong>Creați sarcina</strong>. Tichetul apare în prima coloană a panoului."
     ],

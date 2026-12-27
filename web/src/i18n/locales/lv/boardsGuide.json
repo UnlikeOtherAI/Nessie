@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Izveidojiet uzdevumu",
     "steps": [
-      "Dēlī izvēlieties <strong>Jauns uzdevums</strong>. No citurienes izmantojiet <strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> un izvēlieties projektu un dēli.",
+      "Dēlī izvēlieties <strong>Jauns uzdevums</strong>. No citurienes izmantojiet <strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> un izvēlieties projektu un dēli. Šajā ierīcē Nessie saglabā jūsu izvēli katrai komandai atsevišķi.",
       "Uzrakstiet <strong>Nosaukumu</strong>. Viss pārējais ir neobligāts: <strong>Īsais apraksts</strong>, <strong>Apraksts</strong> (ielīmējiet vai ievelciet tajā attēlus), <strong>Veids</strong>, <strong>Epiks</strong>, <strong>Prioritāte</strong>, <strong>Izpildītājs</strong>, <strong>Termiņš</strong>, <strong>Etiķetes</strong> un visi pielāgotie lauki.",
       "Izvēlieties <strong>Izveidot uzdevumu</strong>. Uzdevums parādās dēļa pirmajā kolonnā."
     ],

@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Sukurkite užduotį",
     "steps": [
-      "Lentoje pasirinkite <strong>Nauja užduotis</strong>. Iš kitur naudokite <strong>Kurti naują</strong> → <strong>Užduotis</strong> ir pasirinkite projektą bei lentą.",
+      "Lentoje pasirinkite <strong>Nauja užduotis</strong>. Iš kitur naudokite <strong>Kurti naują</strong> → <strong>Užduotis</strong> ir pasirinkite projektą bei lentą. Šiame įrenginyje „Nessie“ įsimena jūsų pasirinkimą kiekvienai komandai atskirai.",
       "Parašykite <strong>Pavadinimą</strong>. Viskas kita neprivaloma: <strong>Santrauka</strong>, <strong>Aprašymas</strong> (į jį įklijuokite ar įmeskite paveikslėlius), <strong>Tipas</strong>, <strong>Epas</strong>, <strong>Prioritetas</strong>, <strong>Vykdytojas</strong>, <strong>Terminas</strong>, <strong>Žymos</strong> ir visi pasirinktiniai laukai.",
       "Pasirinkite <strong>Sukurti užduotį</strong>. Užduotis pasirodo pirmajame lentos stulpelyje."
     ],

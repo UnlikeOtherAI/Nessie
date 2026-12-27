@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Ein Ticket erstellen",
     "steps": [
-      "Wählen Sie auf dem Board <strong>Neue Aufgabe</strong>. Von anderswo nutzen Sie <strong>Neu erstellen</strong> → <strong>Ticket</strong> und wählen Projekt und Board.",
+      "Wählen Sie auf dem Board <strong>Neue Aufgabe</strong>. Von anderswo nutzen Sie <strong>Neu erstellen</strong> → <strong>Ticket</strong> und wählen Projekt und Board. Nessie merkt sich deine Auswahl auf diesem Gerät für jedes Team getrennt.",
       "Schreiben Sie einen <strong>Titel</strong>. Alles Weitere ist optional: ein <strong>Auszug</strong>, eine <strong>Beschreibung</strong> (Bilder können Sie hineinkopieren oder hineinziehen), der <strong>Typ</strong>, das <strong>Epic</strong>, die <strong>Priorität</strong>, der <strong>Bearbeiter</strong>, die <strong>Frist</strong>, die <strong>Labels</strong> und alle benutzerdefinierten Felder.",
       "Wählen Sie <strong>Aufgabe erstellen</strong>. Das Ticket erscheint in der ersten Spalte des Boards."
     ],

@@ -16,6 +16,7 @@ import { runTypeProofs } from './types-run.mjs'
 import { runCreateImageProof } from './create-images.mjs'
 import { runTitleValidationProofs } from './title-validation.mjs'
 import { assertWorkThread } from './work-thread.mjs'
+import { checkSiblingDestination, destinationKey, taskDialogProfile } from './ticket-destination.mjs'
 
 /**
  * The ticket dialog, rendered (docs/plans/2026-09-21-ticket-comments-
@@ -94,18 +95,8 @@ const PROJECT = '10000000-0000-4000-8000-000000000002'
 const BOARD = '10000000-0000-4000-8000-000000000003'
 const OTHER_BOARD = '10000000-0000-4000-8000-000000000008'
 const OTHER_PROJECT = '10000000-0000-4000-8000-000000000009'
-const PERSON = '20000000-0000-4000-8000-000000000001'
 const IMAGE_ID = '40000000-0000-4000-8000-000000000001'
 const REMOVED_ID = '40000000-0000-4000-8000-000000000005'
-
-// The settings scenario stores a token so the session restores as an owner;
-// every other scenario has none and stays signed out, as it always has.
-const me = {
-  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-  context: { bootstrapMode: false, channelId: null, organizationId: '10000000-0000-4000-8000-000000000001', projectId: null, teamId: null },
-  session: { issuedAt: '2026-09-20T09:00:00.000Z', sessionId: '90000000-0000-4000-8000-000000000001' },
-  user: { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON, roleIds: ['owner'] },
-}
 
 /** Bytes leave through fetch/XHR, not the ApiClient: answer them here. */
 const routeBytes = async (context) => {
@@ -115,6 +106,7 @@ const routeBytes = async (context) => {
       if (!route.request().headers().authorization) {
         await route.fulfill({ body: '{"error":{"message":"signed out"}}', contentType: 'application/json', status: 401 })
       } else {
+        const me = taskDialogProfile(route.request().frame().url())
         await route.fulfill({ body: JSON.stringify({ data: me }), contentType: 'application/json', status: 200 })
       }
       return
@@ -564,7 +556,7 @@ const run = async () => {
   // where the ticket goes, offers that board's labels, and remembers the
   // choice on this device for the next ticket.
   {
-    const stored = `nessie.ticketDestination.${me.context.organizationId}.${PERSON}`
+    const stored = destinationKey
     const labelOptions = async (page, dialog) => {
       await dialog.getByRole('combobox', { name: 'Labels' }).press('ArrowDown')
       const list = page.getByRole('listbox', { name: 'Labels' })
@@ -576,6 +568,7 @@ const run = async () => {
       return names
     }
     const page = await open(desktop, 'scenario=ticket')
+    await page.locator('[data-ticket-team]').waitFor({ state: 'attached' })
     const dialog = page.getByRole('dialog', { name: 'New task' })
     const project = dialog.getByRole('combobox', { name: 'Project' })
     const boardField = dialog.getByRole('combobox', { name: 'Board' })
@@ -606,6 +599,10 @@ const run = async () => {
     assert.equal(created?.body?.projectId, PROJECT)
     assert.equal(created?.body?.boardId, OTHER_BOARD, 'the ticket lands on the board the dialog showed')
     await page.close()
+
+    await checkSiblingDestination(await open(desktop, 'scenario=ticket&keep=1&team=sibling'), {
+      board: BOARD, otherBoard: OTHER_BOARD, project: PROJECT, otherProject: OTHER_PROJECT,
+    })
 
     // The next ticket starts where the last one went.
     const again = await open(desktop, 'scenario=ticket&keep=1')

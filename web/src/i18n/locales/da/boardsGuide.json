@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Opret et ticket",
     "steps": [
-      "På tavlen vælger du <strong>Ny opgave</strong>. Fra andre steder bruger du <strong>Opret ny</strong> → <strong>Ticket</strong> og vælger projekt og tavle.",
+      "På tavlen vælger du <strong>Ny opgave</strong>. Fra andre steder bruger du <strong>Opret ny</strong> → <strong>Ticket</strong> og vælger projekt og tavle. Nessie husker dit valg for hvert team for sig på denne enhed.",
       "Skriv en <strong>Titel</strong>. Alt andet er valgfrit: et <strong>Uddrag</strong>, en <strong>Beskrivelse</strong> (indsæt eller slip billeder i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Ansvarlig</strong>, <strong>Frist</strong>, <strong>Etiketter</strong> og eventuelle brugerdefinerede felter.",
       "Vælg <strong>Opret opgave</strong>. Ticketet vises i tavlens første kolonne."
     ],

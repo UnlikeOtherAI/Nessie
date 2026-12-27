@@ -36,7 +36,7 @@ test('the remembered board is used only on its own project, and only while it is
   assert.equal(resolveTicketBoardId(stored, 'p-alpha', undefined), null)
 })
 
-test('a stored destination is read defensively and kept per person and organisation', () => {
+test('stored ticket destinations are independent for each person, organisation and selected team', () => {
   assert.deepEqual(parseStoredTicketDestination({ boardId: 'b-dev', projectId: 'p-alpha' }), {
     boardId: 'b-dev',
     projectId: 'p-alpha',
@@ -48,8 +48,11 @@ test('a stored destination is read defensively and kept per person and organisat
   assert.equal(parseStoredTicketDestination({ boardId: 'b-dev' }), null)
   assert.equal(parseStoredTicketDestination('p-alpha'), null)
   assert.equal(parseStoredTicketDestination(null), null)
-  assert.notEqual(ticketDestinationStorageKey('org-1', 'user-1'), ticketDestinationStorageKey('org-2', 'user-1'))
-  assert.notEqual(ticketDestinationStorageKey('org-1', 'user-1'), ticketDestinationStorageKey('org-1', 'user-2'))
+  const first = ticketDestinationStorageKey('org-1', 'team-1', 'user-1')
+  assert.notEqual(first, ticketDestinationStorageKey('org-2', 'team-1', 'user-1'))
+  assert.notEqual(first, ticketDestinationStorageKey('org-1', 'team-1', 'user-2'))
+  assert.notEqual(first, ticketDestinationStorageKey('org-1', 'team-2', 'user-1'))
+  assert.notEqual(first, 'nessie.ticketDestination.org-1.user-1', 'the old choice has no team')
 })
 
 test('Create offers Ticket directly after Message, and only with a project to put it in', () => {

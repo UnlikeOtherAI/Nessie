@@ -32,7 +32,9 @@ import SwiftUI
   @State private var problem: String?
 
   private var destinationStorageKey: String {
-    "nessie.ticket.dest." + [api.drafts.scope.organization, api.userID].joined(separator: ":")
+    let scope = api.drafts.scope
+    return "nessie.ticket.dest." + [scope.endpoint.absoluteString, scope.organization, api.teamID, api.userID]
+      .joined(separator: "|")
   }
 
   private var draftFile: TicketDraftFile { TicketDraftFile(api: api, destination: "global") }

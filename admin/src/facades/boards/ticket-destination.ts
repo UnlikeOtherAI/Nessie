@@ -16,8 +16,10 @@ export type TicketDestination = {
   boardId: string | null
 }
 
-export const ticketDestinationStorageKey = (organizationId: string, userId: string): string =>
-  `nessie.ticketDestination.${organizationId}.${userId}`
+// A board shared with two teams may be selected independently in each one.
+// An older, organisation-wide preference cannot tell us which team chose it.
+export const ticketDestinationStorageKey = (organizationId: string, teamId: string, userId: string): string =>
+  `nessie.ticketDestination.${organizationId}.${teamId}.${userId}`
 
 export const parseStoredTicketDestination = (value: unknown): TicketDestination | null => {
   if (!value || typeof value !== 'object') return null

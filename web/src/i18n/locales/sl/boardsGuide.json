@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Ustvarite nalogo",
     "steps": [
-      "Na tabli izberite <strong>Nova naloga</strong>. Drugje uporabite <strong>Ustvari novo</strong> → <strong>Naloga</strong> in izberite projekt in tablo.",
+      "Na tabli izberite <strong>Nova naloga</strong>. Drugje uporabite <strong>Ustvari novo</strong> → <strong>Naloga</strong> in izberite projekt in tablo. Nessie si v tej napravi zapomni vašo izbiro za vsako ekipo posebej.",
       "Napišite <strong>Naslov</strong>. Vse drugo je izbirno: <strong>Izvleček</strong>, <strong>Opis</strong> (vanj prilepite ali spustite slike), <strong>Vrsta</strong>, <strong>Epik</strong>, <strong>Prednost</strong>, <strong>Odgovorna oseba</strong>, <strong>Rok</strong>, <strong>Oznake</strong> in vsa polja po meri.",
       "Izberite <strong>Ustvari nalogo</strong>. Naloga se pojavi v prvem stolpcu table."
     ],

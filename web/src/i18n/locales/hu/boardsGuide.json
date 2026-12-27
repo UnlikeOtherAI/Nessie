@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Jegy létrehozása",
     "steps": [
-      "A táblán válassza az <strong>Új feladat</strong> lehetőséget. Máshonnan az <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpontot használja, és válassza ki a projektet és a táblát.",
+      "A táblán válassza az <strong>Új feladat</strong> lehetőséget. Máshonnan az <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpontot használja, és válassza ki a projektet és a táblát. A Nessie ezen az eszközön minden csapatnál külön megjegyzi a választásodat.",
       "Írjon <strong>Címet</strong>. Minden más opcionális: egy <strong>Kivonat</strong>, egy <strong>Leírás</strong> (képeket illeszthet vagy húzhat bele), a <strong>Típus</strong>, az <strong>Epic</strong>, a <strong>Prioritás</strong>, a <strong>Felelős</strong>, a <strong>Határidő</strong>, a <strong>Címkék</strong> és az egyéni mezők.",
       "Válassza a <strong>Feladat létrehozása</strong> lehetőséget. A jegy a tábla első oszlopában jelenik meg."
     ],

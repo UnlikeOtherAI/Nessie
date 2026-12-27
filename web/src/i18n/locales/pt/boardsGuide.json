@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Criar um ticket",
     "steps": [
-      "No quadro, escolha <strong>Nova tarefa</strong>. A partir de outro ponto, use <strong>Criar novo</strong> → <strong>Ticket</strong> e escolha o projeto e o quadro.",
+      "No quadro, escolha <strong>Nova tarefa</strong>. A partir de outro ponto, use <strong>Criar novo</strong> → <strong>Ticket</strong> e escolha o projeto e o quadro. O Nessie memoriza a sua escolha separadamente para cada equipa neste dispositivo.",
       "Escreva um <strong>Título</strong>. Tudo o resto é opcional: um <strong>Resumo</strong>, uma <strong>Descrição</strong> (cole ou arraste imagens para lá), o <strong>Tipo</strong>, o <strong>Épico</strong>, a <strong>Prioridade</strong>, o <strong>Responsável</strong>, o <strong>Prazo</strong>, as <strong>Etiquetas</strong> e quaisquer campos personalizados.",
       "Escolha <strong>Criar tarefa</strong>. O ticket aparece na primeira coluna do quadro."
     ],

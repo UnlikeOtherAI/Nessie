@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Oħloq biljett",
     "steps": [
-      "Fuq il-bord, agħżel <strong>Kompitu ġdid</strong>. Minn post ieħor, uża <strong>Oħloq ġdid</strong> → <strong>Biljett</strong> u agħżel il-proġett u l-bord.",
+      "Fuq il-bord, agħżel <strong>Kompitu ġdid</strong>. Minn post ieħor, uża <strong>Oħloq ġdid</strong> → <strong>Biljett</strong> u agħżel il-proġett u l-bord. Nessie jiftakar l-għażla tiegħek għal kull tim separatament fuq dan l-apparat.",
       "Ikteb <strong>Titlu</strong>. Kollox ieħor huwa fakultattiv: <strong>Taqsira</strong>, <strong>Deskrizzjoni</strong> (ippejst jew waqqa’ stampi fiha), it-<strong>Tip</strong>, l-<strong>Epic</strong>, il-<strong>Prijorità</strong>, l-<strong>Assenjat</strong>, is-<strong>Skadenza</strong>, it-<strong>Tikketti</strong> u kull kamp personalizzat.",
       "Agħżel <strong>Oħloq biljett</strong>. Il-biljett jidher fl-ewwel kolonna tal-bord."
     ],

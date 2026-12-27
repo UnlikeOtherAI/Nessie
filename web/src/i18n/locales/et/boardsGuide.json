@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "Loo pilet",
     "steps": [
-      "Tahvlil vali <strong>Uus ülesanne</strong>. Mujalt kasuta <strong>Loo uus</strong> → <strong>Pilet</strong> ning vali projekt ja tahvel.",
+      "Tahvlil vali <strong>Uus ülesanne</strong>. Mujalt kasuta <strong>Loo uus</strong> → <strong>Pilet</strong> ning vali projekt ja tahvel. Nessie jätab sinu valiku selles seadmes iga meeskonna jaoks eraldi meelde.",
       "Kirjuta <strong>Pealkiri</strong>. Kõik muu on valikuline: <strong>Lühikokkuvõte</strong>, <strong>Kirjeldus</strong> (kleebi või lohista pilte sinna), <strong>Tüüp</strong>, <strong>Epic</strong>, <strong>Prioriteet</strong>, <strong>Määratud isik</strong>, <strong>Tähtaeg</strong>, <strong>Sildid</strong> ja kõik kohandatud väljad.",
       "Vali <strong>Loo ülesanne</strong>. Pilet ilmub tahvli esimesse veergu."
     ],

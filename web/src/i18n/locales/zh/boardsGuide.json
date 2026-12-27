@@ -88,7 +88,7 @@
   "createTicket": {
     "title": "创建工单",
     "steps": [
-      "在看板上，选择<strong>新建任务</strong>。在其他地方，请使用<strong>新建</strong> → <strong>工单</strong>，并选择项目和看板。",
+      "在看板上，选择<strong>新建任务</strong>。在其他地方，请使用<strong>新建</strong> → <strong>工单</strong>，并选择项目和看板。Nessie 会在此设备上分别记住你为每个团队作出的选择。",
       "填写<strong>标题</strong>。其他所有内容均为可选：<strong>摘要</strong>、<strong>描述</strong>（可粘贴或拖入图片）、<strong>类型</strong>、<strong>史诗</strong>、<strong>优先级</strong>、<strong>负责人</strong>、<strong>截止日期</strong>、<strong>标签</strong>，以及任何自定义字段。",
       "选择<strong>创建任务</strong>。工单会出现在看板的第一列中。"
     ],
