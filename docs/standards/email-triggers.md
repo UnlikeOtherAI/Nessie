@@ -87,6 +87,8 @@ validator under the account/trigger locks after preparing the live selected-team
 requester proof. A channel move resolves a matching destination thread; omitting
 it preserves the existing target. The trigger ID, email source and filter survive
 that edit, and project-qualified channel labels distinguish each General.
+Browser checks match the full required Channel label and verify the selected
+option by both its project-qualified name and channel ID before checking the write.
 An existing Edit saves as it changes, with no Save or Cancel: the channel at
 once when chosen, a name or instructions when the field is left, and Close
 sends what was just typed. Each save is that same generic update with the whole
