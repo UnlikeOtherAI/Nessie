@@ -28,7 +28,7 @@
     "steps": [
       "Atidarykite <strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Darbo eigos</strong> ir pasirinkite <strong>Nauja darbo eiga</strong>.",
       "Suteikite jai pavadinimą viršutiniame lauke.",
-      "Pridėkite pirmą žingsnį iš plytelių kairėje drobės pusėje arba dešiniuoju pelės klavišu spustelėkite drobę. Jutiklinio ekrano atveju palaikykite pirštą. Darbo eiga paprastai prasideda trigerio žingsniu.",
+      "Pridėkite pirmą žingsnį iš plytelių kairėje drobės pusėje arba dešiniuoju pelės klavišu spustelėkite drobę. Jutiklinio ekrano atveju palaikykite pirštą. Norėdami pradėti nuo paleidiklio, pasirinkite <strong>Paleidikliai</strong>, o tada paleidiklio tipą.",
       "Kitą žingsnį pridėkite mygtuku <strong>+</strong> prie ankstesnio žingsnio išvesties. Naujas žingsnis įdedamas po jo ir sujungiamas.",
       "Pasirinkite žingsnį, kad atvertumėte <strong>Žingsnio nustatymai</strong>. Suteikite jam <strong>Pavadinimą</strong> ir užpildykite jo tipo laukus.",
       "Pasirinkite <strong>Sukurti darbo eigą</strong>. Nuo tada darbo eiga išsisaugo pati, kai ją keičiate."

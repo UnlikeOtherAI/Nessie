@@ -28,7 +28,7 @@
     "steps": [
       "Apri <strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Flussi di lavoro</strong> e scegli <strong>Nuovo workflow</strong>.",
       "Dagli un nome nel campo in alto.",
-      "Aggiungi il primo passaggio dalle tessere a sinistra dell’area di disegno, oppure fai clic con il pulsante destro sull’area. Su uno schermo touch, tieni premuto. Un flusso di lavoro di solito inizia con un passaggio trigger.",
+      "Aggiungi il primo passaggio dalle tessere a sinistra dell’area di disegno, oppure fai clic con il pulsante destro sull’area. Su uno schermo touch, tieni premuto. Per iniziare con un trigger, scegli <strong>Trigger</strong> e poi il tipo di trigger.",
       "Aggiungi il passaggio successivo con il <strong>+</strong> sull’uscita del passaggio precedente. Il nuovo passaggio viene posizionato dopo e collegato.",
       "Seleziona un passaggio per aprire le <strong>Impostazioni del passaggio</strong>. Dagli un <strong>Nome</strong> e compila i campi del suo tipo.",
       "Scegli <strong>Crea workflow</strong>. Da quel momento il flusso di lavoro si salva da solo mentre lo modifichi."

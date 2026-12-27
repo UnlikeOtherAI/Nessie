@@ -455,7 +455,10 @@ try {
     await page.locator('[data-workflow-palette="trigger"]').click()
     await page.getByRole('menu').waitFor()
     await shoot(page, 'desktop-empty-palette')
-    await page.getByRole('menuitem', { name: 'Scheduled trigger' }).click()
+    for (const name of ['Event trigger', 'Interval trigger', 'Manual trigger', 'Scheduled trigger', 'Webhook trigger']) {
+      assert.equal(await page.getByRole('menuitem', { name, exact: true }).count(), 1, `one label for ${name}`)
+    }
+    await page.getByRole('menuitem', { name: 'Scheduled trigger', exact: true }).click()
     await page.waitForFunction(() => document.querySelectorAll('[data-workflow-node-id]:not([data-workflow-handle-kind])').length === 1)
     assert.equal(await page.getByText('No steps yet').count(), 0)
     await page.getByTestId('workflow-step-settings').waitFor()

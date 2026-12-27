@@ -28,7 +28,7 @@
     "steps": [
       "Otvorte <strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Pracovné postupy</strong> a vyberte <strong>Nový pracovný postup</strong>.",
       "Dajte mu názov do poľa hore.",
-      "Prvý krok pridajte z dlaždíc vľavo na plátne alebo kliknite pravým tlačidlom na plátno. Na dotykovej obrazovke podržte prst. Pracovný postup zvyčajne začína krokom spúšťača.",
+      "Prvý krok pridajte z dlaždíc vľavo na plátne alebo kliknite pravým tlačidlom na plátno. Na dotykovej obrazovke podržte prst. Ak chcete začať spúšťačom, vyberte <strong>Spúšťače</strong> a potom typ spúšťača.",
       "Ďalší krok pridajte tlačidlom <strong>+</strong> na výstupe predchádzajúceho kroku. Nový krok sa umiestni za ním a pripojí sa.",
       "Vyberte krok, aby sa otvorili <strong>Nastavenia kroku</strong>. Dajte mu <strong>Názov</strong> a vyplňte polia pre jeho druh.",
       "Vyberte <strong>Vytvoriť pracovný postup</strong>. Odvtedy sa pracovný postup ukladá sám, ako ho meníte."

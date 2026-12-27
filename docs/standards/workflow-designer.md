@@ -56,7 +56,7 @@ Canvas standard: `/admin/automations/workflows/designer` (`admin/src/pages/Workf
   1. Left palette (`WorkflowStepPalette.tsx`): `V`/`H`, then Triggers/Tools/Transform/Classifier/Agents→flyout→insert centred selected.
   2. Bg right-click/long press→insert at pointer. (On step→Open step settings, Remove step.)
   3. Step open output `+` (`data-workflow-node-add`): omits Triggers; inserts 1 col right connected; constant screen size.
-- Tool rows show `ToolDescriptor.description`; agent rows show role; **New agent** links out w/ return address.
+- Each choice shows its name once. Tool rows show `ToolDescriptor.description` and agent rows show the role when it differs from the name. **New agent** keeps the return address.
 - **Remove** (hover bar, panel foot, Delete/Backspace when step selected & no field focused): `ConfirmDialog` (no undo; autosave persists). Strips incident edges; W11 header error flags disconnected shape.
 
 ## Browser coverage

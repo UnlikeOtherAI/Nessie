@@ -28,7 +28,7 @@
     "steps": [
       "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Workflows</strong> u agħżel <strong>Workflow ġdid</strong>.",
       "Agħtih isem fil-qasam ta’ fuq.",
-      "Żid l-ewwel pass mill-kaxxi fuq ix-xellug tal-canvas, jew ikklikkja bil-lemin fuq il-canvas. Fuq skrin tal-mess, agħfas u żomm. Workflow normalment jibda b’pass ta’ trigger.",
+      "Żid l-ewwel pass mill-kaxxi fuq ix-xellug tal-canvas, jew ikklikkja bil-lemin fuq il-canvas. Fuq skrin tal-mess, agħfas u żomm. Biex tibda bi trigger, agħżel <strong>Triggers</strong> u mbagħad it-tip ta’ trigger.",
       "Żid il-pass li jmiss bil-<strong>+</strong> fuq l-output tal-pass ta’ qabel. Il-pass il-ġdid jitpoġġa wara dak u jitqabbad.",
       "Agħżel pass biex tiftaħ <strong>Impostazzjonijiet tal-pass</strong>. Agħtih <strong>Isem</strong> u imla l-oqsma tat-tip tiegħu.",
       "Agħżel <strong>Oħloq workflow</strong>. Minn dak il-ħin il-workflow jinħażen waħdu hekk kif tbiddlu."

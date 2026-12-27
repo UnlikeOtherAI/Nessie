@@ -28,7 +28,7 @@
     "steps": [
       "Öffnen Sie <strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Arbeitsabläufe</strong> und wählen Sie <strong>Neuer Workflow</strong>.",
       "Geben Sie ihm im Feld oben einen Namen.",
-      "Fügen Sie den ersten Schritt über die Kacheln links auf der Zeichenfläche hinzu oder klicken Sie mit der rechten Maustaste auf die Zeichenfläche. Auf einem Touchscreen halten Sie gedrückt. Ein Workflow beginnt meist mit einem Trigger-Schritt.",
+      "Fügen Sie den ersten Schritt über die Kacheln links auf der Zeichenfläche hinzu oder klicken Sie mit der rechten Maustaste auf die Zeichenfläche. Auf einem Touchscreen halten Sie gedrückt. Um mit einem Auslöser zu beginnen, wählen Sie <strong>Auslöser</strong> und dann den gewünschten Typ.",
       "Fügen Sie den nächsten Schritt über das <strong>+</strong> am Ausgang des vorherigen Schritts hinzu. Der neue Schritt wird danach platziert und verbunden.",
       "Wählen Sie einen Schritt aus, um die <strong>Schritt-Einstellungen</strong> zu öffnen. Geben Sie ihm einen <strong>Namen</strong> und füllen Sie die Felder für seine Art aus.",
       "Wählen Sie <strong>Workflow erstellen</strong>. Von da an speichert sich der Workflow beim Ändern selbst."

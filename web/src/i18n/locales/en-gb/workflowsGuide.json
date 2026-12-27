@@ -28,7 +28,7 @@
     "steps": [
       "Open <strong>Admin</strong> → <strong>Automations</strong> → <strong>Workflows</strong> and choose <strong>New workflow</strong>.",
       "Give it a name in the field at the top.",
-      "Add the first step from the tiles on the left of the canvas, or right-click the canvas. On a touch screen, press and hold. A workflow usually starts with a trigger step.",
+      "Add the first step from the tiles on the left of the canvas, or right-click the canvas. On a touch screen, press and hold. To start with a trigger, choose <strong>Triggers</strong>, then select the trigger type.",
       "Add the next step with the <strong>+</strong> on the previous step’s output. The new step is placed after it and connected.",
       "Select a step to open <strong>Step settings</strong>. Give it a <strong>Name</strong> and fill in the fields for its kind.",
       "Choose <strong>Create workflow</strong>. From then on the workflow saves itself as you change it."

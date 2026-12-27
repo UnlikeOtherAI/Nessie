@@ -31,14 +31,18 @@ const row = (
   item: StepMenuItem,
   onSelect: (item: StepMenuItem) => void,
   t: Translate,
-): ContextMenuItem => ({
-  detail: item.detail,
-  iconName: item.icon,
-  id: `${group.key}:${item.key}`,
-  kind: 'item',
-  label: group.key === 'trigger' ? t(`triggerType.${item.key}`, { defaultValue: item.label }) : item.label,
-  onSelect: () => onSelect(item),
-})
+): ContextMenuItem => {
+  const label = group.key === 'trigger' ? t(`triggerType.${item.key}`, { defaultValue: item.label }) : item.label
+  return {
+    // The trigger kind is useful on a renamed node, but already names its menu choice.
+    detail: item.detail === label ? undefined : item.detail,
+    iconName: item.icon,
+    id: `${group.key}:${item.key}`,
+    kind: 'item',
+    label,
+    onSelect: () => onSelect(item),
+  }
+}
 
 /** One kind's steps: its rows, a note when it has none, and its doorway out. */
 const groupChildren = (

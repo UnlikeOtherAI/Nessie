@@ -28,7 +28,7 @@
     "steps": [
       "Obre <strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Fluxos de treball</strong> i tria <strong>Nou flux de treball</strong>.",
       "Posa-li un nom al camp de dalt.",
-      "Afegeix el primer pas des de les targetes de l’esquerra del llenç, o fes clic dret al llenç. En una pantalla tàctil, mantén premut. Un flux de treball sol començar amb un pas de disparador.",
+      "Afegeix el primer pas des de les targetes de l’esquerra del llenç, o fes clic dret al llenç. En una pantalla tàctil, mantén premut. Per començar amb un disparador, tria <strong>Disparadors</strong> i després el tipus de disparador.",
       "Afegeix el següent pas amb el <strong>+</strong> de la sortida de l’anterior. El pas nou es col·loca després i es connecta.",
       "Selecciona un pas per obrir la <strong>Configuració del pas</strong>. Posa-li un <strong>Nom</strong> i omple els camps del seu tipus.",
       "Tria <strong>Crea el flux de treball</strong>. A partir d’aquí, el flux de treball es desa sol a mesura que el canvies."

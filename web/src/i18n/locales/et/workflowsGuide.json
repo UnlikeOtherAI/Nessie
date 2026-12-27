@@ -28,7 +28,7 @@
     "steps": [
       "Ava <strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Töövood</strong> ja vali <strong>Uus töövoog</strong>.",
       "Anna sellele nimi ülal olevas väljas.",
-      "Lisa esimene samm lõuendi vasakul olevatelt plaatidelt või paremklõpsa lõuendil. Puuteekraanil vajuta ja hoia all. Töövoog algab tavaliselt päästikuga.",
+      "Lisa esimene samm lõuendi vasakul olevatelt plaatidelt või paremklõpsa lõuendil. Puuteekraanil vajuta ja hoia all. Päästikuga alustamiseks vali <strong>Päästikud</strong> ja seejärel päästiku tüüp.",
       "Lisa järgmine samm eelmise sammu väljundi <strong>+</strong>-nupuga. Uus samm asetatakse selle järele ja ühendatakse.",
       "Samm avamiseks vali see, et avada <strong>Sammu seaded</strong>. Anna sellele <strong>Nimi</strong> ja täida selle liigi väljad.",
       "Vali <strong>Loo töövoog</strong>. Edaspidi salvestab töövoog end ise, kui seda muudad."
