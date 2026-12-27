@@ -63,7 +63,8 @@
       "Íoctar le creidmheasa as obair ar shamhlacha d'eagraíochta. Costaíonn leibhéal níos airde níos mó as an obair chéanna.",
       "Déan leibhéil a chur i gcomparáid leis an meastachán ar gach líne: cé mhéad freagra nó tasc níos faide a cheannaíonn líon socraithe creidmheas. Ríomhtar é ó phraghsanna reatha na samhlacha, mar sin is treoir é agus ní luachan. Ní thaispeánann leibhéal gan praghas foilsithe meastachán ar bith.",
       "Ní liostaíonn an leathanach praghsanna do gach samhail. Chun creidmheasa a cheannach, seiceáil an iarmhéid nó féach cad a gearradh, oscail <strong>Admin</strong> → <strong>Credits and billing</strong>; féach <billing>Credits and billing</billing>.",
-      "Is féidir le sárúsáideoirí praghsanna samhla a sheiceáil faoi <strong>Samhlacha agus leibhéil</strong> → <strong>Gach samhail</strong>. Oscail ró an tsoláthraí atá uait."
+      "Is féidir le sárúsáideoirí praghsanna samhla a sheiceáil faoi <strong>Samhlacha agus leibhéil</strong> → <strong>Gach samhail</strong>. Oscail ró an tsoláthraí atá uait.",
+      "Má theipeann ort praghas saincheaptha a bhaint faoi <strong>Praghsanna na samhlacha</strong> ar an ngréasán, bain triail eile as san fhuinneog deimhnithe nó cealaigh chun an riail a choinneáil."
     ],
     "after": [
       "Cuireann rith i réigiún amháin leis an bpraghas, mar a mhíníonn an chéad chuid eile. Ní úsáideann plean AI de do chuid féin, ná samhail ar do ríomhaire féin, creidmheasa d'eagraíochta."

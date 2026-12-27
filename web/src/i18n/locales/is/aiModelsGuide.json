@@ -63,7 +63,8 @@
       "Vinna á líkönum stofnunarinnar þinnar er greidd með inneignum. Hærra stig kostar meira fyrir sömu vinnu.",
       "Berðu stigin saman eftir áætluninni á hverri línu: hversu mörg svör eða lengri verk ákveðinn fjöldi inneigna kaupir. Hún er reiknuð út frá núverandi verði líkananna, svo hún er viðmið en ekki tilboð. Stig án birts verðs sýnir enga áætlun.",
       "Síðan sýnir ekki verð fyrir hvert líkan. Til að kaupa inneignir, athugaðu stöðuna eða sjáðu hvað var rukkað, opnaðu <strong>Stjórnun</strong> → <strong>Credits and billing</strong>; sjá <billing>Credits and billing</billing>.",
-      "Ofurnotendur geta skoðað verð á líkani undir <strong>Líkön og stig</strong> → <strong>Öll líkön</strong>. Opnaðu röðina fyrir þjónustuveituna sem þú vilt nota."
+      "Ofurnotendur geta skoðað verð á líkani undir <strong>Líkön og stig</strong> → <strong>Öll líkön</strong>. Opnaðu röðina fyrir þjónustuveituna sem þú vilt nota.",
+      "Ef ekki tekst að fjarlægja sérsniðið verð undir <strong>Verð líkana</strong> á vefnum skaltu reyna aftur í staðfestingarglugganum eða hætta við til að halda reglunni."
     ],
     "after": [
       "Keyrsla á einu svæði bætist við verðið, eins og næsti hluti útskýrir. Eigin gervigreindaráskrift þín, eða líkan á þinni eigin tölvu, notar ekki inneignir stofnunarinnar þinnar."

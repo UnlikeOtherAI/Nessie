@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a price removal in the confirmation dialog",
+  "changes": [
+    "If a custom model price can’t be removed on the web, the error now appears once in the confirmation dialog. You can retry there or cancel and keep the rule."
+  ]
+}

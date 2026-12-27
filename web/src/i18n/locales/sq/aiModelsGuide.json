@@ -63,7 +63,8 @@
       "Puna me modelet e organizatës suaj paguhet me kredite. Një nivel më i lartë kushton më shumë për të njëjtën punë.",
       "Krahasoni nivelet me vlerësimin në çdo rresht: sa përgjigje ose detyra më të gjata blen një numër i caktuar kreditesh. Llogaritet nga çmimet aktuale të modeleve, prandaj është një udhëzues dhe jo një ofertë. Një nivel pa çmim të publikuar nuk shfaq vlerësim.",
       "Faqja nuk liston çmimet për secilin model. Për të blerë kredite, kontrolloni bilancin ose shihni çfarë u faturua, hapni <strong>Admin</strong> → <strong>Kredite dhe faturimi</strong>; shihni <billing>Kredite dhe faturimi</billing>.",
-      "Superpërdoruesit mund të kontrollojnë çmimet e një modeli te <strong>Modelet dhe nivelet</strong> → <strong>Të gjitha modelet</strong>. Hap rreshtin e ofruesit që dëshiron."
+      "Superpërdoruesit mund të kontrollojnë çmimet e një modeli te <strong>Modelet dhe nivelet</strong> → <strong>Të gjitha modelet</strong>. Hap rreshtin e ofruesit që dëshiron.",
+      "Nëse heqja e një çmimi të personalizuar te <strong>Çmimet e modeleve</strong> në ueb dështon, provoni sërish në dritaren e konfirmimit ose anuloni për të ruajtur rregullin."
     ],
     "after": [
       "Ekzekutimi në një rajon shton çmimin, siç shpjegon seksioni i ardhshëm. Një plan IA i yti, ose një model në kompjuterin tuaj, nuk përdor kreditet e organizatës suaj."

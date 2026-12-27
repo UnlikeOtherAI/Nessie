@@ -63,7 +63,8 @@
       "Rad na modelima vaše organizacije plaća se kreditima. Viša razina za isti posao košta više.",
       "Razine uspoređujte prema procjeni na svakom retku: koliko odgovora ili duljih zadataka odredeni broj kredita kupuje. Procjena je izračunata iz trenutnih cijena modela, pa je vodič, a ne ponuda. Razina bez objavljene cijene nema procjenu.",
       "Stranica ne navodi cijene za svaki model. Da kupite kredite, provjerite stanje ili vidite što je naplaćeno, otvorite <strong>Administracija</strong> → <strong>Stanje i naplata</strong>; pogledajte <billing>Stanje i naplata</billing>.",
-      "Superkorisnici mogu provjeriti cijene modela u odjeljku <strong>Modeli i razine</strong> → <strong>Svi modeli</strong>. Otvorite redak željenog pružatelja usluge."
+      "Superkorisnici mogu provjeriti cijene modela u odjeljku <strong>Modeli i razine</strong> → <strong>Svi modeli</strong>. Otvorite redak željenog pružatelja usluge.",
+      "Ako uklanjanje prilagođene cijene u odjeljku <strong>Cijene modela</strong> na webu ne uspije, pokušajte ponovno u prozoru za potvrdu ili odustanite da biste zadržali pravilo."
     ],
     "after": [
       "Rad u jednoj regiji povećava cijenu, kao što objašnjava sljedeći odjeljak. Vlastiti AI plan ili model na vlastitom računalu ne troši kredite vaše organizacije."

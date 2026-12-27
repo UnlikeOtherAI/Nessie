@@ -63,7 +63,8 @@
       "A szervezete modelljeivel végzett munka kreditekkel fizethető. Magasabb szint ugyanazért a munkáért többe kerül.",
       "A szinteket az egyes sorokon látható becslés alapján hasonlítsa össze: hány választ vagy hosszabb feladatot vesz meg egy meghatározott számú kredit. Az aktuális modellárakból számítják, ezért útmutató, nem ajánlat. Közzétett ár nélküli szint nem mutat becslést.",
       "Az oldal nem sorolja fel az egyes modellek árait. Kredit vásárlásához, az egyenleg ellenőrzéséhez vagy annak megtekintéséhez, mit számláztak, nyissa meg az <strong>Admin</strong> → <strong>Jóváírások és számlázás</strong> részt; lásd: <billing>Jóváírások és számlázás</billing>.",
-      "A szuperfelhasználók a <strong>Modellek és szintek</strong> → <strong>Összes modell</strong> menüpontban nézhetik meg a modell árait. Nyisd meg a kívánt szolgáltató sorát."
+      "A szuperfelhasználók a <strong>Modellek és szintek</strong> → <strong>Összes modell</strong> menüpontban nézhetik meg a modell árait. Nyisd meg a kívánt szolgáltató sorát.",
+      "Ha a webes felületen a <strong>Modellárak</strong> résznél nem sikerül eltávolítani egy egyéni árat, próbáld újra a megerősítő ablakban, vagy válaszd a megszakítást a szabály megtartásához."
     ],
     "after": [
       "Egy régióban való futtatás felárral jár, ahogy a következő szakasz magyarázza. A saját MI-előfizetés vagy a saját számítógépen futó modell nem használja a szervezete kreditjeit."

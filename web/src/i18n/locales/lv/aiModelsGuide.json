@@ -63,7 +63,8 @@
       "Darbu ar organizācijas modeļiem apmaksā ar kredītiem. Augstāks līmenis tam pašam darbam maksā vairāk.",
       "Salīdziniet līmeņus pēc aplēses katrā rindā: cik atbilžu vai garāku uzdevumu par noteiktu kredītu skaitu var nopirkt. To aprēķina no pašreizējām modeļu cenām, tāpēc tā ir orientācija, nevis piedāvājums. Līmenis bez publicētas cenas aplēsi nerāda.",
       "Lapā nav uzskaitītas katra modeļa cenas. Lai iegādātos kredītus, pārbaudītu atlikumu vai redzētu, kas ir iekasēts, atveriet <strong>Admin</strong> → <strong>Credits and billing</strong>; skatiet <billing>Credits and billing</billing>.",
-      "Superlietotāji modeļa cenas var apskatīt sadaļā <strong>Modeļi un līmeņi</strong> → <strong>Visi modeļi</strong>. Atveriet vajadzīgā pakalpojuma sniedzēja rindu."
+      "Superlietotāji modeļa cenas var apskatīt sadaļā <strong>Modeļi un līmeņi</strong> → <strong>Visi modeļi</strong>. Atveriet vajadzīgā pakalpojuma sniedzēja rindu.",
+      "Ja tīmekļa sadaļā <strong>Modeļu cenas</strong> neizdodas noņemt pielāgotu cenu, mēģiniet vēlreiz apstiprinājuma logā vai atceliet darbību, lai saglabātu noteikumu."
     ],
     "after": [
       "Darbs vienā reģionā palielina cenu, kā paskaidro nākamā sadaļa. Jūsu pašu AI plāns vai modelis jūsu pašā datorā neizmanto jūsu organizācijas kredītus."

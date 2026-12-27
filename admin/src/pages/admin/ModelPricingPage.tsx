@@ -119,9 +119,6 @@ export const ModelPricingPage = () => {
               expandable={false} label={t('pricing.title')} layout="fixed"
               rowKey={(row) => row.profileId} rows={profiles.items} />}
           </QueryState>
-          {remove.isError
-            ? <FormError>{formErrorMessage(remove.error, t('pricing.deleteFailed'))}</FormError>
-            : null}
         </PageBody>
         <PageFooter><PaginationFooter {...profiles} /></PageFooter>
 

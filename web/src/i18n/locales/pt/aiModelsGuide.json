@@ -63,7 +63,8 @@
       "O trabalho com os modelos da sua organização é pago com créditos. Um nível mais alto custa mais pelo mesmo trabalho.",
       "Compare os níveis pela estimativa de cada linha: quantas respostas ou tarefas mais longas um número definido de créditos compra. É calculada a partir dos preços atuais dos modelos, por isso é um guia e não um orçamento. Um nível sem preço publicado não mostra estimativa.",
       "A página não indica os preços de cada modelo. Para comprar créditos, verificar o saldo ou ver o que foi cobrado, abra <strong>Admin</strong> → <strong>Créditos e faturamento</strong>; veja <billing>Créditos e faturamento</billing>.",
-      "Os superutilizadores podem consultar os preços de um modelo em <strong>Modelos e níveis</strong> → <strong>Todos os modelos</strong>. Abra a linha do fornecedor pretendido."
+      "Os superutilizadores podem consultar os preços de um modelo em <strong>Modelos e níveis</strong> → <strong>Todos os modelos</strong>. Abra a linha do fornecedor pretendido.",
+      "Se não conseguir remover um preço personalizado em <strong>Preços dos modelos</strong> na versão web, tente novamente na janela de confirmação ou cancele para manter a regra."
     ],
     "after": [
       "Executar numa região acrescenta ao preço, como explica a secção seguinte. Um plano de IA próprio, ou um modelo no seu próprio computador, não usa os créditos da sua organização."

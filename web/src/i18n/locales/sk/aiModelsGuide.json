@@ -63,7 +63,8 @@
       "Práca s modelmi vašej organizácie sa platí kreditmi. Vyššia úroveň stojí za rovnakú prácu viac.",
       "Úrovne porovnávajte podľa odhadu na každom riadku: koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov. Počíta sa z aktuálnych cien modelov, takže je to orientačné, nie ponuka. Úroveň bez zverejnenej ceny nemá odhad.",
       "Stránka neuvádza ceny jednotlivých modelov. Na nákup kreditov, kontrolu zostatku alebo prehľad účtovaných položiek otvorte <strong>Admin</strong> → <strong>Kredity a fakturácia</strong>; pozrite si <billing>Kredity a fakturácia</billing>.",
-      "Superpoužívatelia nájdu ceny modelu v ponuke <strong>Modely a úrovne</strong> → <strong>Všetky modely</strong>. Otvorte riadok vybraného poskytovateľa."
+      "Superpoužívatelia nájdu ceny modelu v ponuke <strong>Modely a úrovne</strong> → <strong>Všetky modely</strong>. Otvorte riadok vybraného poskytovateľa.",
+      "Ak sa vo webovej verzii v časti <strong>Ceny modelov</strong> nepodarí odstrániť vlastnú cenu, skúste to znova v potvrdzovacom okne alebo akciu zrušte a pravidlo ponechajte."
     ],
     "after": [
       "Beh v jednom regióne zvyšuje cenu, ako vysvetľuje ďalšia časť. Vlastný AI plán alebo model na vašom počítači nepoužíva kredity vašej organizácie."

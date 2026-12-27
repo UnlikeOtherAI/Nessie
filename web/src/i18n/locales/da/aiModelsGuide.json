@@ -63,7 +63,8 @@
       "Arbejde på din organisations modeller betales med kreditter. Et højere niveau koster mere for det samme arbejde.",
       "Sammenlign niveauer med estimatet på hver række: hvor mange svar eller længere opgaver et fast antal kreditter køber. Det beregnes ud fra de aktuelle modelpriser, så det er en vejledning og ikke et tilbud. Et niveau uden offentliggjort pris viser intet estimat.",
       "Siden viser ikke priser for hver model. For at købe kreditter, kontrollere saldoen eller se, hvad der blev opkrævet, åbner du <strong>Admin</strong> → <strong>Kreditter og fakturering</strong>; se <billing>Kreditter og fakturering</billing>.",
-      "Superbrugere kan se priserne på en model under <strong>Modeller og niveauer</strong> → <strong>Alle modeller</strong>. Åbn rækken for den ønskede udbyder."
+      "Superbrugere kan se priserne på en model under <strong>Modeller og niveauer</strong> → <strong>Alle modeller</strong>. Åbn rækken for den ønskede udbyder.",
+      "Hvis du ikke kan fjerne en tilpasset pris under <strong>Modelpriser</strong> på nettet, kan du prøve igen i bekræftelsesvinduet eller annullere for at beholde reglen."
     ],
     "after": [
       "Kørsel i én region øger prisen, som næste afsnit forklarer. En AI-plan, du selv har, eller en model på din egen computer, bruger ikke din organisations kreditter."

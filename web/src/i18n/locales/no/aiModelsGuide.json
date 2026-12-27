@@ -63,7 +63,8 @@
       "Arbeid med organisasjonens modeller betales med kreditter. Et høyere nivå koster mer for det samme arbeidet.",
       "Sammenlign nivåene etter anslaget på hver rad: hvor mange svar eller lengre oppgaver et fast antall kreditter kjøper. Det regnes ut fra dagens modellpriser, så det er et veiledende anslag og ikke et tilbud. Et nivå uten publisert pris viser ikke noe anslag.",
       "Siden lister ikke priser for hver modell. For å kjøpe kreditter, sjekke saldoen eller se hva som er belastet, åpner du <strong>Admin</strong> → <strong>Kreditter og betaling</strong>; se <billing>Kreditter og betaling</billing>.",
-      "Superbrukere kan se prisene for en modell under <strong>Modeller og nivåer</strong> → <strong>Alle modeller</strong>. Åpne raden for leverandøren du ønsker."
+      "Superbrukere kan se prisene for en modell under <strong>Modeller og nivåer</strong> → <strong>Alle modeller</strong>. Åpne raden for leverandøren du ønsker.",
+      "Hvis du ikke får fjernet en egendefinert pris under <strong>Modellpriser</strong> på nettet, kan du prøve igjen i bekreftelsesvinduet eller avbryte for å beholde regelen."
     ],
     "after": [
       "Kjøring i én region legger til i prisen, som neste avsnitt forklarer. En KI-plan du selv har, eller en modell på din egen maskin, bruker ikke organisasjonens kreditter."
