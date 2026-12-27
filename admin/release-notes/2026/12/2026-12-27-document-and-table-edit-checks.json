@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check draft recovery and the first table edit",
+  "changes": [
+    "Project Docs checks that Cancel keeps the new title locally without creating a page.",
+    "The table check types a name, clicks Filter, confirms the server accepted the edit and looks for the name after reload."
+  ]
+}
