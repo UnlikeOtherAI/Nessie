@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pasts",
-          "covers": "Pieslēgtās pastkastes: meklēšana, lasīšana, kārtošana, melnraksti, sūtīšana ar atsaukšanas iespēju un pasta pārvietošana uz Nessie. Pievienojiet vietējos failus vai dokumentus, kurus varat lasīt šajā komandā. Izmantojot IMAP, sūtiet uzreiz, nesaglabājot melnrakstu."
+          "covers": "Pieslēgtās pastkastes: meklēšana, lasīšana, kārtošana, melnraksti, sūtīšana ar atsaukšanas iespēju un pasta pārvietošana uz Nessie. Pievienojiet vietējos failus vai dokumentus, kurus varat lasīt šajā komandā. Izmantojot IMAP, sūtiet uzreiz, nesaglabājot melnrakstu. Sūtiet klientu kanālu vēstules sadaļā Klienti. Augšupielādējiet līdz 10 MiB lielus failus tieši sadaļās Klienti un Dokumenti."
         },
         "channelsInbox": {
           "title": "Kanālu iesūtne",

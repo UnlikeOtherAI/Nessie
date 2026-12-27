@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Poczta",
-          "covers": "Podłączone skrzynki: szukanie, czytanie, porządkowanie, szkice, wysyłanie z możliwością cofnięcia i zapisywanie poczty w Nessie. Dołącz lokalne pliki lub dokumenty, które możesz czytać w tym zespole. W przypadku IMAP wyślij wiadomość bezpośrednio bez zapisywania wersji roboczej."
+          "covers": "Podłączone skrzynki: szukanie, czytanie, porządkowanie, szkice, wysyłanie z możliwością cofnięcia i zapisywanie poczty w Nessie. Dołącz lokalne pliki lub dokumenty, które możesz czytać w tym zespole. W przypadku IMAP wyślij wiadomość bezpośrednio bez zapisywania wersji roboczej. Wysyłaj pocztę z kanałów klientów w sekcji Klienci. Przesyłaj pliki do 10 MiB bezpośrednio do sekcji Klienci i Dokumenty."
         },
         "channelsInbox": {
           "title": "Skrzynka kanałów",

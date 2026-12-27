@@ -1,5 +1,6 @@
 import { EmailAttachmentError } from '@nessie/runtime'
 import { EmailRecipientSchema } from '@nessie/schemas'
+import { ClientsDispatchRequired } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import type { GrantedMailbox, McpMailComposePayload, McpMailRuntime } from '../mail-runtime.js'
@@ -21,6 +22,11 @@ const imapDraftError = {
 }
 
 const composeFailure = (error: unknown, fallback: string) => {
+  if (error instanceof ClientsDispatchRequired) {
+    return { code: 'CLIENTS_DISPATCH_REQUIRED',
+      error: 'Clients manages this mailbox. Check nessie_clients_channel_list for a channel with canReply enabled. '
+        + 'Use nessie_clients_message_start with its endpointId for new mail. A read-only channel cannot send.' }
+  }
   if (error instanceof EmailAttachmentError) {
     return { code: error.code, error: error.code === 'ATTACHMENTS_TOO_LARGE'
       ? 'Attachments exceed 25 MiB combined. Remove files or reduce their size.'
@@ -241,7 +247,8 @@ export const mailComposeTools = (): McpToolDefinition[] => [
     openWorld: true,
     description:
       'Send either a prepared draftId or a direct compose payload through Nessie’s universal 15-second Undo Send '
-      + 'hold across Gmail, Microsoft 365, and IMAP/SMTP (direct only). Direct sends accept attachmentIds '
+      + 'hold. For Clients channels use nessie_clients_message_start instead. Supports '
+      + 'Gmail, Microsoft 365, and IMAP/SMTP (direct only). Direct sends accept attachmentIds '
       + 'from nessie_mail_file_upload and readable documentIds from this team only (10 files, 25 MiB total). '
       + 'Update a draft before sending to change its attachments.',
     inputSchema: {

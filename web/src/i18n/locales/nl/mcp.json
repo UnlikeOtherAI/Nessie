@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "E-mail",
-          "covers": "Gekoppelde mailboxen: zoeken, lezen, ordenen, concepten maken, versturen met ongedaan maken, en mail in Nessie opslaan. Voeg lokale bestanden toe of documenten die je in dit team mag lezen. Verstuur bij IMAP direct zonder een concept op te slaan."
+          "covers": "Gekoppelde mailboxen: zoeken, lezen, ordenen, concepten maken, versturen met ongedaan maken, en mail in Nessie opslaan. Voeg lokale bestanden toe of documenten die je in dit team mag lezen. Verstuur bij IMAP direct zonder een concept op te slaan. Verstuur e-mail van klantkanalen via Klanten. Upload bestanden tot 10 MiB rechtstreeks naar Klanten en Documenten."
         },
         "channelsInbox": {
           "title": "Postvak kanalen",

@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Mail",
-          "covers": "Forbundne postkasser: søg, læs, ordn, skriv kladder, send med fortryd og arkiver post i Nessie. Vedhæft lokale filer eller dokumenter, du kan læse i dette team. Med IMAP skal du sende direkte uden en kladde."
+          "covers": "Forbundne postkasser: søg, læs, ordn, skriv kladder, send med fortryd og arkiver post i Nessie. Vedhæft lokale filer eller dokumenter, du kan læse i dette team. Med IMAP skal du sende direkte uden en kladde. Send mail fra kundekanaler via Kunder. Upload filer på op til 10 MiB direkte til Kunder og Dokumenter."
         },
         "channelsInbox": {
           "title": "Kanalindbakke",

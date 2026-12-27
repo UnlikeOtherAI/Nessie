@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Připojené poštovní schránky: hledání, čtení, třídění, koncepty, odeslání s možností vrácení a zařazení pošty do Nessie. Přiložte místní soubory nebo dokumenty, které smíte v tomto týmu číst. Přes IMAP odešlete zprávu přímo bez konceptu."
+          "covers": "Připojené poštovní schránky: hledání, čtení, třídění, koncepty, odeslání s možností vrácení a zařazení pošty do Nessie. Přiložte místní soubory nebo dokumenty, které smíte v tomto týmu číst. Přes IMAP odešlete zprávu přímo bez konceptu. Z kanálů Klientů odesílejte poštu přes Klienty. Soubory do 10 MiB nahrajte přímo do Klientů a Dokumentů."
         },
         "channelsInbox": {
           "title": "Doručená pošta kanálů",

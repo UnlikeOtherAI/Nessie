@@ -6,25 +6,34 @@ import { z } from 'zod'
 import { checkActorEmailMedia, guardEmailMedia, storeEmailLinkPreview } from '../../services/email-media.js'
 import { storeMessageUpload } from '../../services/message-upload.js'
 import { CLIENTS_UNAVAILABLE, NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime.js'
+import { binaryFields, stageBinary } from '../mail-upload.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { admitClientsPerson } from './clients-person.js'
-import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
+import { MCP_ATTACHMENT_MAX_BYTES } from '../upload-limit.js'
 
 const uploadInput = z.object({
+  ...binaryFields,
   mime: z.string().trim().min(1).max(255).optional(),
   filename: z.string().trim().min(1).max(255),
   contentBase64: z.string().max(Math.ceil(MCP_ATTACHMENT_MAX_BYTES / 3) * 4)
-    .regex(/^[A-Za-z0-9+/]*={0,2}$/u),
+    .regex(/^[A-Za-z0-9+/]*={0,2}$/u).optional(),
 })
 
 const pictureMarkdown = (attachmentId: string, variant: 'plain' | 'play', label: string) =>
   `![${label}](${formatEmailPictureSource({ attachmentId, variant })})`
 
+export const clientsUploadReceipt = async (stored: { id: string; mime: string }, bytes: Buffer) => {
+  const picture = isEmailPictureMime(stored.mime) && bytes.length <= emailPictureByteLimit(stored.mime)
+    && await renderEmailPicture(bytes, stored.mime, false).catch(() => null)
+  return { attachmentId: stored.id, ...(picture ? { markdown: pictureMarkdown(stored.id, 'plain', 'Picture') } : {}) }
+}
+
 export const clientsEmailMediaTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_file_upload', title: 'Upload a file for Clients', effect: 'write',
-    description: 'Upload a file as base64, up to 10 MiB, and get its ID for attachmentIds on email start or reply. '
+    description: 'Upload up to 10 MiB. Give filename, mime, sizeBytes and optional sha256 for a single-use PUT, '
+      + 'or contentBase64 for small files. Use the returned attachmentId on email start or reply. '
       + 'Email-ready PNG, JPEG, WebP and GIF files also return Markdown for an inline picture.',
     inputSchema: uploadInput.shape,
     run: async (context, input) => {
@@ -34,6 +43,10 @@ export const clientsEmailMediaTools = (): McpToolDefinition[] => [
       if (!await newsletterScope(prisma, actorContext)) return NOT_IN_CLIENTS
       const startedAt = Date.now()
       const { mime = 'application/octet-stream', filename, contentBase64 } = uploadInput.parse(input)
+      if (input.sizeBytes !== undefined) return stageBinary(context, input, { kind: 'clients' })
+      if (contentBase64 === undefined || input.sha256 !== undefined) {
+        return { code: 'VALIDATION_ERROR', error: 'Supply sizeBytes for PUT or contentBase64 for inline upload.' }
+      }
       const bytes = Buffer.from(contentBase64, 'base64')
       if (bytes.toString('base64') !== contentBase64) {
         return { code: 'VALIDATION_ERROR', error: 'Supply the complete file as canonical base64.' }
@@ -45,9 +58,7 @@ export const clientsEmailMediaTools = (): McpToolDefinition[] => [
         const stored = await storeMessageUpload({ fileService, prisma }, actorContext, {
           bytes, mime, filename, source: 'mcp.clients.file_upload', startedAt,
         })
-        const picture = isEmailPictureMime(stored.mime) && bytes.length <= emailPictureByteLimit(stored.mime)
-          && await renderEmailPicture(bytes, stored.mime, false).catch(() => null)
-        return { attachmentId: stored.id, ...(picture ? { markdown: pictureMarkdown(stored.id, 'plain', 'Picture') } : {}) }
+        return clientsUploadReceipt(stored, bytes)
       })
     },
   },

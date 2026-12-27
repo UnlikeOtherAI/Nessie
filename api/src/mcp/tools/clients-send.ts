@@ -145,7 +145,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
     description:
       'Start a new customer conversation by email (`channel: "email"` with `endpointId`, `to`, `subject`, `body`, '
       + 'optional `attachmentIds`) or SMS (`channel: "sms"` with `endpointId`, `to`, `body`; spends team SMS credit). '
-      + 'Find channel ids with nessie_clients_channel_list.' + EMAIL_SEND_MEDIA_GUIDANCE,
+      + 'Use attachmentIds from nessie_clients_file_upload. Find sending channels with nessie_clients_channel_list.' + EMAIL_SEND_MEDIA_GUIDANCE,
     effect: 'write',
     openWorld: true,
     inputSchema: {

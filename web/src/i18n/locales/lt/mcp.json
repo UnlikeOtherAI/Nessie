@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Paštas",
-          "covers": "Prijungtos pašto dėžutės: paieška, skaitymas, tvarkymas, juodraščiai, siuntimas su atšaukimu ir laiškų įkėlimas į Nessie. Pridėkite vietinius failus arba dokumentus, kuriuos galite skaityti šioje komandoje. Naudodami IMAP siųskite tiesiogiai neišsaugodami juodraščio."
+          "covers": "Prijungtos pašto dėžutės: paieška, skaitymas, tvarkymas, juodraščiai, siuntimas su atšaukimu ir laiškų įkėlimas į Nessie. Pridėkite vietinius failus arba dokumentus, kuriuos galite skaityti šioje komandoje. Naudodami IMAP siųskite tiesiogiai neišsaugodami juodraščio. Klientų kanalų laiškus siųskite skiltyje „Klientai“. Iki 10 MiB dydžio failus įkelkite tiesiai į skiltis „Klientai“ ir „Dokumentai“."
         },
         "channelsInbox": {
           "title": "Kanalų gautieji",

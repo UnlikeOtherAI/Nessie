@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posta",
-          "covers": "Caselle collegate: cerca, leggi, organizza, prepara bozze, invia con annulla e archivia la posta in Nessie. Allega file locali o documenti che puoi leggere in questo team. Con IMAP, invia direttamente senza salvare una bozza."
+          "covers": "Caselle collegate: cerca, leggi, organizza, prepara bozze, invia con annulla e archivia la posta in Nessie. Allega file locali o documenti che puoi leggere in questo team. Con IMAP, invia direttamente senza salvare una bozza. Invia le email dei canali Clienti da Clienti. Carica file fino a 10 MiB direttamente in Clienti e Documenti."
         },
         "channelsInbox": {
           "title": "Posta in arrivo dei canali",

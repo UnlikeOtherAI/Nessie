@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "E-post",
-          "covers": "Anslutna e-postlådor: sök, läs, ordna, skriv utkast, skicka med ångra och arkivera e-post i Nessie. Bifoga lokala filer eller dokument som du kan läsa i det här teamet. Med IMAP skickar du direkt utan att spara ett utkast."
+          "covers": "Anslutna e-postlådor: sök, läs, ordna, skriv utkast, skicka med ångra och arkivera e-post i Nessie. Bifoga lokala filer eller dokument som du kan läsa i det här teamet. Med IMAP skickar du direkt utan att spara ett utkast. Skicka e-post från kundkanaler via Kunder. Ladda upp filer på upp till 10 MiB direkt till Kunder och Dokument."
         },
         "channelsInbox": {
           "title": "Kanalernas inkorg",

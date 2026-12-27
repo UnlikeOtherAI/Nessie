@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Mail",
-          "covers": "Căsuțe de e-mail conectate: căutare, citire, organizare, ciorne, trimitere cu posibilitate de anulare și arhivarea e-mailului în Nessie. Atașează fișiere locale sau documente pe care le poți citi în această echipă. Cu IMAP, trimite direct fără a salva o ciornă."
+          "covers": "Căsuțe de e-mail conectate: căutare, citire, organizare, ciorne, trimitere cu posibilitate de anulare și arhivarea e-mailului în Nessie. Atașează fișiere locale sau documente pe care le poți citi în această echipă. Cu IMAP, trimite direct fără a salva o ciornă. Trimite e-mailuri de pe canalele clienților din secțiunea Clienți. Încarcă fișiere de până la 10 MiB direct în Clienți și Documente."
         },
         "channelsInbox": {
           "title": "Căsuța Canale",

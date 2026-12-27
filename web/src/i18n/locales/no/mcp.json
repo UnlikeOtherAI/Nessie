@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "E-post",
-          "covers": "Tilkoblede postkasser: søk, les, organiser, skriv utkast, send med angre, og arkiver e-post i Nessie. Legg ved lokale filer eller dokumenter du kan lese i dette teamet. Med IMAP sender du direkte uten å lagre et utkast."
+          "covers": "Tilkoblede postkasser: søk, les, organiser, skriv utkast, send med angre, og arkiver e-post i Nessie. Legg ved lokale filer eller dokumenter du kan lese i dette teamet. Med IMAP sender du direkte uten å lagre et utkast. Send e-post fra kundekanaler via Kunder. Last opp filer på opptil 10 MiB direkte til Kunder og Dokumenter."
         },
         "channelsInbox": {
           "title": "Innboks for kanaler",

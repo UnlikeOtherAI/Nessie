@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Post",
-          "covers": "Verbundene Postfächer: suchen, lesen, ordnen, Entwürfe schreiben, senden mit Rückgängig und Mails in Nessie ablegen. Hängen Sie lokale Dateien oder Dokumente an, die Sie in diesem Team lesen dürfen. Senden Sie bei IMAP direkt ohne Entwurf."
+          "covers": "Verbundene Postfächer: suchen, lesen, ordnen, Entwürfe schreiben, senden mit Rückgängig und Mails in Nessie ablegen. Hängen Sie lokale Dateien oder Dokumente an, die Sie in diesem Team lesen dürfen. Senden Sie bei IMAP direkt ohne Entwurf. Senden Sie E-Mails aus Kundenkanälen über Kunden. Laden Sie Dateien bis 10 MiB direkt in Kunden und Dokumente hoch."
         },
         "channelsInbox": {
           "title": "Posteingang der Kanäle",

@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Povezani poštanski sandučići: pretraga, čitanje, sortiranje, nacrti, slanje uz mogućnost poništavanja i smeštanje pošte u Nessie. Приложите локалне датотеке или документе које можете да читате у овом тиму. За IMAP пошаљите директно без чувања нацрта."
+          "covers": "Povezani poštanski sandučići: pretraga, čitanje, sortiranje, nacrti, slanje uz mogućnost poništavanja i smeštanje pošte u Nessie. Приложите локалне датотеке или документе које можете да читате у овом тиму. За IMAP пошаљите директно без чувања нацрта. Пошту са канала клијената шаљите преко одељка Клијенти. Отпремите датотеке до 10 MiB директно у одељке Клијенти и Документи."
         },
         "channelsInbox": {
           "title": "Ulazno sanduče kanala",

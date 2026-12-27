@@ -3,6 +3,7 @@ export * from './connected-mail.js'
 export { readConnectedMailAttachment } from './connected-mail-attachments.js'
 export { markConnectedMailConversationRead } from './connected-mail-read-state.js'
 export * from './mailbox-send-actions.js'
+export { ClientsDispatchRequired } from './mailbox-send-claim.js'
 export {
   dispatchHeldMailboxSend,
   MAILBOX_UNDO_MAX_MS,

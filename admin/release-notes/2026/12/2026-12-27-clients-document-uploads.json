@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Upload files directly to Clients and Documents",
+  "changes": [
+    "Connected programs can upload files up to 10 MiB to Clients and Documents without putting the file contents in the conversation.",
+    "When Clients manages a mailbox, Mail now tells the program how to find a channel that can send."
+  ]
+}

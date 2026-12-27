@@ -182,7 +182,14 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         assert.ok(mail.htmlBody?.includes(site + DOCUMENT_PUBLIC_LINK_PATHS.page(link.token)))
         assert.match(mail.htmlBody ?? '', /<table/)
         assert.equal(received.length, 2)
-        const ownFile = await call('nessie_clients_file_upload', file)
+        const bytes = Buffer.from(file.contentBase64, 'base64')
+        const staged = await call('nessie_clients_file_upload', {
+          filename: file.filename, mime: file.mime, sizeBytes: bytes.length,
+        })
+        assert.equal(staged.uploadUrl, origin + '/mcp/mail/uploads')
+        const put = await fetch(staged.uploadUrl, { method: 'PUT', headers: staged.headers, body: bytes })
+        assert.equal(put.status, 201)
+        const ownFile = await put.json() as { attachmentId: string }
         const started = await call('nessie_clients_message_start', { channel: 'email', endpointId, to: 'new-buyer@example.test', body,
           subject: 'Catalogue with notes', attachmentIds: [ownFile.attachmentId] })
         assert.ok(started.messageId, JSON.stringify(started))

@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Courrier",
-          "covers": "Boîtes e-mail connectées : recherche, lecture, classement, brouillon, envoi avec annulation, et classement des e-mails dans Nessie. Joignez des fichiers locaux ou des documents que vous pouvez lire dans cette équipe. Avec IMAP, envoyez directement sans enregistrer de brouillon."
+          "covers": "Boîtes e-mail connectées : recherche, lecture, classement, brouillon, envoi avec annulation, et classement des e-mails dans Nessie. Joignez des fichiers locaux ou des documents que vous pouvez lire dans cette équipe. Avec IMAP, envoyez directement sans enregistrer de brouillon. Pour les canaux de Clients, envoyez vos e-mails depuis Clients. Importez des fichiers de 10 MiB maximum directement dans Clients et Documents."
         },
         "channelsInbox": {
           "title": "Boîte de réception des canaux",

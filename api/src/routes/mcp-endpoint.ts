@@ -1,3 +1,4 @@
+import { beginMailUpload } from '../mcp/mail-upload.js'
 import { registerMailUpload } from './mcp-mail-upload.js'
 import { canUseTeamSection, isSelectedTeam } from '@nessie/db'
 import { readMemberSupervision } from '@nessie/team-admin'
@@ -122,7 +123,6 @@ export const registerMcpEndpointRoutes = (
   // deployment lists the placebo or answers with it.
   const skillEval = skillEvalEnabled(deps.config.mode)
   const sitePages = createSitePagesRuntime(deps)
-  registerMailUpload(app, deps, authority)
   const mailFor = createMailRuntime(deps, metric => app.log.info(metric, 'Mailbox MCP read'))
   // The Calendar page's own functions; a provider failure is logged by its cause's name only.
   const calendar = createMcpCalendarRuntime(deps, {
@@ -149,6 +149,8 @@ export const registerMcpEndpointRoutes = (
     captureApiFault(error, 'mcp', 'knowledge_access_setup_failed')
     console.error('[mcp] knowledge access unavailable; document tools will refuse', error)
   }
+
+  registerMailUpload(app, deps, authority, knowledge)
 
   // The stateless transport keeps no server-to-client stream and no session to
   // end, so the Streamable HTTP spec's answer to both is 405. Declared, and
@@ -222,6 +224,11 @@ export const registerMcpEndpointRoutes = (
       const inheritMailboxAccess = canInheritMcpResources(credential, request.mcpAccessInheritanceEnabled === true)
         && hasAnyMailAccessScope(credential.scopes)
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
+        beginUpload: (details, target) => {
+          const origin = new URL(publicOrigin)
+          if (deps.config.mode === 'local' && !deps.config.api.publicUrl && request.port) origin.port = String(request.port)
+          return beginMailUpload(deps.authSecret, origin.href, teamActor, details, target)
+        },
         mail: mailFor(teamActor, inheritMailboxAccess, async () => {
           const token = request.headers.authorization?.slice('Bearer '.length).trim()
           if (!token) return null

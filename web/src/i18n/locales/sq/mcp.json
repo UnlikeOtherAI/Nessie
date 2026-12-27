@@ -475,7 +475,7 @@
         },
         "mail": {
           "title": "Posta",
-          "covers": "Postat e lidhura: kërkim, lexim, organizim, draftim, dërgim me anulim, dhe arkivim i postës në Nessie. Bashkëngjitni skedarë lokalë ose dokumente që mund t’i lexoni në këtë ekip. Me IMAP, dërgojeni drejtpërdrejt pa ruajtur një draft."
+          "covers": "Postat e lidhura: kërkim, lexim, organizim, draftim, dërgim me anulim, dhe arkivim i postës në Nessie. Bashkëngjitni skedarë lokalë ose dokumente që mund t’i lexoni në këtë ekip. Me IMAP, dërgojeni drejtpërdrejt pa ruajtur një draft. Dërgoni email nga kanalet e klientëve përmes seksionit Klientët. Ngarkoni skedarë deri në 10 MiB drejtpërdrejt te Klientët dhe Dokumentet."
         },
         "channelsInbox": {
           "title": "Kutia e kanaleve",
