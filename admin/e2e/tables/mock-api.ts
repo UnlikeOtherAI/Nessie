@@ -219,12 +219,15 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     return null
   }
 
+  let writeGate: Promise<void> | undefined
+  let resumeWrites: (() => void) | undefined
   const original = window.fetch.bind(window)
   window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const url = new URL(raw, window.location.origin)
     if (!url.pathname.startsWith('/api/')) return original(input, init)
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : undefined
+    if (writeGate && url.pathname.endsWith('/rows') && init?.method === 'POST') await writeGate
     if (switches.latency > 0) await new Promise((resolve) => window.setTimeout(resolve, switches.latency))
     return answer(init?.method ?? 'GET', url.pathname, body)
   }) as typeof window.fetch
@@ -232,6 +235,22 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     creates: () => creates,
     updates: () => updates,
     transfer,
+    holdWrites: () => { writeGate = new Promise<void>(resolve => { resumeWrites = resolve }) },
+    releaseWrites: () => { resumeWrites?.(); writeGate = undefined },
+    /** Another editor acts before this tab's next read or queued write. */
+    remoteEdit: (rowId: string, name: string | null) => {
+      const rows = grids.get(TABLE_ID.venues)?.rows
+      const table = tables.get(TABLE_ID.venues)
+      const row = rows?.find(item => item.id === rowId)
+      if (!table || !rows || !row) throw new Error(`Missing fixture venue ${rowId}`)
+      if (name === null) {
+        rows.splice(rows.indexOf(row), 1)
+        tables.set(table.id, { ...table, rowCount: rows.length })
+      } else {
+        row.values = { ...row.values, name }
+        row.version += 1
+      }
+    },
     /** The row writes the grid sent to a table, oldest first, for a journey to check. */
     writes: (tableId: string) => grids.get(tableId)?.writes ?? [],
     row: (tableId: string, rowId: string) => grids.get(tableId)?.rows.find((row) => row.id === rowId) ?? null,

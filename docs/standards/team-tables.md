@@ -23,10 +23,12 @@
 ## Editing in the grid
 
 - `admin/src/components/features/tables/grid/`: `useOptimisticCells` overlays edits (`cell-overlay.ts`) until row version matches or save fails (conflict shows server value + **Use mine**).
+- A grid edit follows the row and column IDs through a refresh. The web and native row editors retain the version each changed field started on. A refresh that already contains the typed value needs no write. Leaving an unchanged field alone never reverts somebody else's update.
+- Only accepted writes advance the version used by queued changes. A conflict offers **Use mine** against the returned version. It gives no other pending write permission to overwrite that version.
 - `useRowWrites` serializes writes tracking accepted versions; `useWriteTableRows(tableId, { refresh: false })` triggers single `refreshAfterRowWrites` on drain. Mutation key `tableKeys.write(tableId)` defers inbound `table.changed` in-flight & ignores own `seq`.
 - Refusal reopens the cell with the typed value (toast if editing elsewhere). The reason flows below the full-height field so the user can click and correct it, even after repeated errors. Yes/No cells always render a centered checkbox (empty = No/unset).
 - In the web row editor, pending saves use the same overlay as the grid. A rejected text entry stays in its field for correction. A later edit takes precedence over an earlier save's response. Presses inside the grid editor leave focus with its control.
-- Tests: `admin/test/tables-grid-overlay.test.ts`, `admin/test/tables-grid-cells.test.ts`.
+- Tests include `admin/test/tables-grid-overlay.test.ts`, `admin/test/tables-grid-cells.test.ts`, `admin/e2e/tables/run-live-edits.mjs`, `mobile/test/tables-native/grid.swift` and `TableGridLogicTest.kt`.
 
 ### In the iPad, iPhone and Android apps
 

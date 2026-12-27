@@ -54,7 +54,7 @@
     "edit": {
       "title": "Breyta röðum og dálkum",
       "items": [
-        "<strong>Reitir.</strong> Smelltu á reit til að velja hann. Skrifaðu, ýttu á Enter eða tvísmelltu til að breyta. Enter vistar og fer niður, Tab vistar og fer til hægri, Escape skilur hann eftir óbreyttan. Afrita og líma virkar fyrir einn reit og fyrir reitablokk.",
+        "<strong>Reitir.</strong> Smelltu á reit til að velja hann. Skrifaðu, ýttu á Enter eða tvísmelltu til að breyta. Enter vistar og fer niður, Tab vistar og fer til hægri, Escape skilur hann eftir óbreyttan. Afrita og líma virkar fyrir einn reit og fyrir reitablokk. Ef lína færist á meðan þú skrifar færist breytingin með henni.",
         "<strong>Raðir.</strong> <strong>Bæta við röð</strong> bætir við röð og setur bendilinn í fyrsta reit hennar. Hakaðu við raðir í vinstri dálkinum til að eyða þeim eða flytja út saman. Ef gátreitur er í fyrsta reitnum helst hann auður þar til þú hakar við hann. Þú getur fyllt út nýja línu jafnvel þótt leitin skili engum niðurstöðum.",
         "<strong>Dálkar.</strong> <strong>+</strong> í enda hausins bætir við dálki. Valmynd hvers dálks raðar, síar, felur, setur inn dálk við hliðina á honum, breytir honum eða fjarlægir hann. Dragðu hausinn til að færa dálk, eða jaðarinn til að gera hann breiðari. Smelltu á heiti dálks til að breyta því. Texti sem þú slærð inn eða límir hér breytir ekki völdum reitum.",
         "<strong>Gerðir.</strong> Dálkur er Texti, Langur texti, Tala, Heiltala, Já/Nei, Dagsetning, Dagsetning og tími, Val, Netfang, Tengill eða Sími. <strong>Má ekki vera tómur</strong> og <strong>Engin tvítök</strong> eru tveir rofar í stillingum dálksins.",

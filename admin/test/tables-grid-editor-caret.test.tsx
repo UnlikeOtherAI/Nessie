@@ -36,8 +36,8 @@ test('an editor opened by a typed key keeps the caret after that key, for short 
       const root = createRoot(window.document.getElementById('root')!)
       try {
         await act(async () => root.render(h(CellEditor, {
-          column: columnFor(format), error: null, initialText: 'b', label: 'Notes',
-          onCancel: () => {}, onCommit: () => {}, pending: false,
+          column: columnFor(format), error: null, text: 'b', label: 'Notes',
+          onCancel: () => {}, onCommit: () => {}, onDraftChange: () => {},
         })))
         const field = window.document.querySelector<HTMLInputElement | HTMLTextAreaElement>('textarea, input')
         assert.ok(field, `${format}: the editor renders a field`)

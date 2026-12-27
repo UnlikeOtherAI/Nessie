@@ -156,7 +156,7 @@ final class TableGridModel: ObservableObject {
     guard let index = rows.firstIndex(where: { $0.id == row.id }),
       let place = columns.firstIndex(where: { $0.id == column.id })
     else { return }
-    editing = Editing(row: rows[index], index: index, column: column, text: text, error: error)
+    editing = Editing(row: row, index: index, column: column, text: text, error: error)
     selection = NessieSheetRange(NessieSheetCell(row: index + 1, column: place + 1))
   }
 
@@ -191,10 +191,10 @@ final class TableGridModel: ObservableObject {
     case .value(let value):
       let row = rows.first { $0.id == open.row.id } ?? open.row
       editing = nil
-      if value == (row.values[open.column.key] ?? .null) {
-        compose()
+      if let base = tableEditBase(open.row, latest: row, key: open.column.key, value: value) {
+        save(base, open.column, value, typed: open.text)
       } else {
-        save(row, open.column, value, typed: open.text)
+        compose()
       }
       if moving, let cell, cell.row < rows.count {
         selection = NessieSheetRange(NessieSheetCell(row: cell.row + 1, column: cell.column))

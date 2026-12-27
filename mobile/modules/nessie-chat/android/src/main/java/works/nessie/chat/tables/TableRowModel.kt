@@ -24,8 +24,10 @@ internal sealed class TableRowPhase {
 internal class TableRowModel(private val session: PageSession, val tableId: String, val rowId: String) {
     var phase by mutableStateOf<TableRowPhase>(TableRowPhase.Loading)
         private set
-    /** The editor text of each field typed over, by column key. */
-    var edits by mutableStateOf<Map<String, String>>(emptyMap())
+    data class Draft(val text: String, val original: TableRow)
+
+    /** Each field may have been started before a different live refresh. */
+    var edits by mutableStateOf<Map<String, Draft>>(emptyMap())
         private set
     /** The sentence under a field the server or this phone refused, by column key. */
     var problems by mutableStateOf<Map<String, String>>(emptyMap())
@@ -87,11 +89,12 @@ internal class TableRowModel(private val session: PageSession, val tableId: Stri
     }
 
     /** The editor text of a column: what was typed, else what is stored. */
-    fun text(column: TableColumn, row: TableRow): String = edits[column.key]
+    fun text(column: TableColumn, row: TableRow): String = edits[column.key]?.text
         ?: tableEditText(column.style, row.values[column.key] ?: TableCell.Empty, session.copy.locale)
 
     fun set(key: String, text: String) {
-        edits = edits + (key to text)
+        val row = (phase as? TableRowPhase.Shown)?.row ?: return
+        edits = edits + (key to Draft(text, edits[key]?.original ?: row))
         problems = problems - key
     }
 
@@ -100,14 +103,16 @@ internal class TableRowModel(private val session: PageSession, val tableId: Stri
         val shown = phase as? TableRowPhase.Shown ?: return
         if (busy) return
         val values = LinkedHashMap<String, TableCell>()
+        var version = shown.row.version
         val refused = LinkedHashMap<String, String>()
         for (column in shown.detail.liveColumns) {
-            val typed = edits[column.key] ?: continue
-            when (val input = tableCellInput(column.style, typed, session.copy.locale)) {
-                is TableCellInput.Value ->
-                    if (input.cell != (shown.row.values[column.key] ?: TableCell.Empty)) {
-                        values[column.key] = input.cell
-                    }
+            val draft = edits[column.key] ?: continue
+            when (val input = tableCellInput(column.style, draft.text, session.copy.locale)) {
+                is TableCellInput.Value -> {
+                    val base = tableEditBase(draft.original, shown.row, column.key, input.cell) ?: continue
+                    version = minOf(version, base.version)
+                    values[column.key] = input.cell
+                }
                 is TableCellInput.Refused ->
                     refused[column.key] = session.tablesValueRefusal(input.code, column.style)
             }
@@ -118,7 +123,7 @@ internal class TableRowModel(private val session: PageSession, val tableId: Stri
             edits = emptyMap()
             return
         }
-        update(values, shown.row.version)
+        update(values, version)
     }
 
     /** "Use mine": this person's values over the row as it is now. */

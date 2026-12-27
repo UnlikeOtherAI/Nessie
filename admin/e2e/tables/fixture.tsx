@@ -12,6 +12,7 @@ import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { TableCard } from '../../src/components/features/tables/card/TableCard'
+import { refreshAfterRowWrites } from '../../src/components/features/tables/api'
 import { installTablesApi, type TablesFixtureSwitches } from './mock-api'
 import { ORG, PROJECT, TABLE_ID, TEAM, USER, VIEW_ID } from './mock-data'
 import { HIDDEN_TABLE } from './mock-transfer'
@@ -115,7 +116,6 @@ const switches: TablesFixtureSwitches = {
   },
 }
 const fixture = installTablesApi(switches)
-Object.assign(window, { tablesFixture: fixture })
 
 const tableId = params.get('tableId') === 'plain' ? TABLE_ID.plain : TABLE_ID.venues
 const page = params.get('page') ?? 'list'
@@ -217,6 +217,10 @@ if (!readTeamContentContext().key) {
 const noAction = () => undefined
 const client = createApiClient({ baseUrl: '', token: 'tables-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+Object.assign(window, { tablesFixture: {
+  ...fixture,
+  refreshVenues: () => refreshAfterRowWrites(queries, TABLE_ID.venues),
+} })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Tables fixture root is missing.')
 const journeyTheme = (window as { __tablesFixtureTheme?: string }).__tablesFixtureTheme

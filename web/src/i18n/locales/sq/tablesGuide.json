@@ -54,7 +54,7 @@
     "edit": {
       "title": "Redaktoni rreshtat dhe kolonat",
       "items": [
-        "<strong>Qelizat.</strong> Klikoni një qelizë për ta zgjedhur. Shkruani, shtypni Enter ose klikoni dy herë për ta redaktuar. Enter ruan dhe zbret poshtë, Tab ruan dhe kalon djathtas, Escape e lë siç ishte. Kopjimi dhe ngjitja funksionojnë për një qelizë dhe për një bllok qelizash.",
+        "<strong>Qelizat.</strong> Klikoni një qelizë për ta zgjedhur. Shkruani, shtypni Enter ose klikoni dy herë për ta redaktuar. Enter ruan dhe zbret poshtë, Tab ruan dhe kalon djathtas, Escape e lë siç ishte. Kopjimi dhe ngjitja funksionojnë për një qelizë dhe për një bllok qelizash. Nëse rreshti lëviz ndërsa shkruani, ndryshimi juaj lëviz bashkë me të.",
         "<strong>Rreshtat.</strong> <strong>Shto rresht</strong> shton një rresht dhe vendos kursorin në qelizën e parë. Zgjidhni rreshtat te shiriti i majtë për t’i fshirë ose eksportuar bashkë. Nëse qeliza e parë ka një kuti përzgjedhjeje, ajo mbetet bosh derisa ta shënoni. Mund të plotësoni një rresht të ri edhe kur kërkimi nuk gjen asgjë.",
         "<strong>Kolonat.</strong> Shenja <strong>+</strong> në fund të titullit shton një kolonë. Menuja e çdo kolone rendit, filtron, fsheh, fut një kolonë pranë saj, e redakton ose e heq. Tërhiqni një titull për ta zhvendosur kolonën, ose skajin e tij për ta zgjeruar. Klikoni emrin e kolonës për ta ndryshuar. Teksti që shkruani ose ngjitni këtu nuk ndryshon qelizat e zgjedhura.",
         "<strong>Llojet.</strong> Një kolonë është Tekst, Tekst i gjatë, Numër, Numër i plotë, Po/Jo, Datë, Datë dhe orë, Zgjedhje, Email, Lidhje ose Telefon. <strong>Nuk mund të jetë bosh</strong> dhe <strong>Pa dublikata</strong> janë dy çelësa te cilësimet e kolonës.",
