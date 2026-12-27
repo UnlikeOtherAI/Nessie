@@ -61,7 +61,8 @@
       "Pažymėkite <strong>Patvirtinu, kad visi aktualūs pardavimų įrašai šiose Xero knygose priklauso šiai Nessie komandai.</strong> Pasirinkite <strong>Išsaugoti deklaraciją</strong>, tada <strong>Patvirtinti nuosavybę</strong>."
     ],
     "after": [
-      "Tas pačias Xero knygas diegime gali turėti tik viena Nessie komanda. <strong>Nutraukti deklaraciją</strong> ją baigia; istorija išsaugoma."
+      "Tas pačias Xero knygas diegime gali turėti tik viena Nessie komanda. <strong>Nutraukti deklaraciją</strong> ją baigia; istorija išsaugoma.",
+      "Jei deklaracija pasikeičia, patvirtinimo langas užsidaro. Prieš bandydami dar kartą peržiūrėkite dabartinę deklaraciją."
     ]
   },
   "cfo": {

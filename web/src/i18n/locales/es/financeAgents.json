@@ -61,7 +61,8 @@
       "Marca <strong>Confirmo que todos los registros de ventas pertinentes de esta contabilidad de Xero pertenecen a este equipo de Nessie.</strong> Elige <strong>Guardar declaración</strong> y después <strong>Confirmar titularidad</strong>."
     ],
     "after": [
-      "Solo un equipo de Nessie de cada instalación puede tener los mismos libros de Xero. <strong>Retirar declaración</strong> la termina; el historial se conserva."
+      "Solo un equipo de Nessie de cada instalación puede tener los mismos libros de Xero. <strong>Retirar declaración</strong> la termina; el historial se conserva.",
+      "Si cambia la declaración, se cierra la ventana de confirmación. Revisa la declaración actual antes de volver a intentarlo."
     ]
   },
   "cfo": {

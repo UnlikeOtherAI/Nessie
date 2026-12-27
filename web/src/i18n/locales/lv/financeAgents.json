@@ -61,7 +61,8 @@
       "Atzīmējiet <strong>Apstiprinu, ka visi attiecīgie pārdošanas ieraksti šajās Xero grāmatās pieder šai Nessie komandai.</strong> Izvēlieties <strong>Saglabāt deklarāciju</strong>, pēc tam <strong>Apstiprināt īpašumtiesības</strong>."
     ],
     "after": [
-      "Vienā instalācijā tās pašas Xero grāmatas var turēt tikai viena Nessie komanda. <strong>Atsaukt deklarāciju</strong> to beidz; vēsture tiek saglabāta."
+      "Vienā instalācijā tās pašas Xero grāmatas var turēt tikai viena Nessie komanda. <strong>Atsaukt deklarāciju</strong> to beidz; vēsture tiek saglabāta.",
+      "Ja deklarācija mainās, apstiprinājuma logs tiek aizvērts. Pirms mēģināt vēlreiz, pārskatiet pašreizējo deklarāciju."
     ]
   },
   "cfo": {

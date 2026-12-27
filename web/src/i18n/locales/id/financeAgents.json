@@ -61,7 +61,8 @@
       "Centang <strong>Saya memastikan bahwa semua catatan penjualan yang relevan di buku Xero ini milik tim Nessie ini.</strong> Pilih <strong>Simpan deklarasi</strong>, lalu <strong>Konfirmasi kepemilikan</strong>."
     ],
     "after": [
-      "Di satu instalasi, hanya satu tim Nessie yang dapat memegang buku Xero yang sama. <strong>Akhiri deklarasi</strong> menghentikannya; riwayatnya tetap disimpan."
+      "Di satu instalasi, hanya satu tim Nessie yang dapat memegang buku Xero yang sama. <strong>Akhiri deklarasi</strong> menghentikannya; riwayatnya tetap disimpan.",
+      "Jika deklarasi berubah, jendela konfirmasi akan tertutup. Periksa deklarasi saat ini sebelum mencoba lagi."
     ]
   },
   "cfo": {

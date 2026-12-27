@@ -61,7 +61,8 @@
       "Bocka i <strong>Jag bekräftar att alla relevanta försäljningsposter i dessa Xero-böcker tillhör detta Nessie-team.</strong> Välj <strong>Spara förklaring</strong> och sedan <strong>Bekräfta ägarskap</strong>."
     ],
     "after": [
-      "Bara ett Nessie-team i en installation kan ha samma Xero-bokföring. <strong>Avsluta förklaring</strong> avslutar den; historiken sparas."
+      "Bara ett Nessie-team i en installation kan ha samma Xero-bokföring. <strong>Avsluta förklaring</strong> avslutar den; historiken sparas.",
+      "Om förklaringen ändras stängs bekräftelsefönstret. Granska den aktuella förklaringen innan du försöker igen."
     ]
   },
   "cfo": {

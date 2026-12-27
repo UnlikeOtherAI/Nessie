@@ -51,7 +51,7 @@ const mount = async (mode = 'ready') => {
     const button = Array.from(dom.window.document.querySelectorAll('button')).find(b => b.textContent === label)
     assert.ok(button, 'missing button ' + label); button.click()
   })
-  return { ...data, opened, dom, render, flush, waitFor, text, click,
+  return { ...data, opened, dom, render, flush, waitFor, text, click, queries,
     hide: async () => act(async () => {
       visibility = 'hidden'; dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'))
     }),
@@ -284,6 +284,39 @@ test('provider refusal after confirmation retains the exact failed attempt and r
     assert.equal(ui.state.calls.filter(call => call.path.endsWith('/prepare')).length, 1)
   } finally { await ui.close() }
 })
+test('checking again after a refused retirement does not reopen the confirmation', async () => {
+  const ui = await mount('retireRefused')
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Ownership declaration saved.'))
+    await ui.click('Retire declaration')
+    const confirm = ui.dom.window.document.querySelector<HTMLButtonElement>('[data-testid=confirm-dialog-confirm]')
+    assert.ok(confirm)
+    await act(async () => confirm.click())
+    await ui.waitFor(() => ui.text().includes('Check again'))
+    await ui.click('Check again')
+    await ui.waitFor(() => ui.text().includes('Ownership declaration saved.'))
+    assert.equal(ui.dom.window.document.querySelector('[role=dialog]'), null)
+    assert.equal(ui.state.calls.filter(call => call.path.endsWith('/retire')).length, 1)
+  } finally { await ui.close() }
+})
+
+test('an open retirement never switches to a replacement declaration for the same books', async () => {
+  const ui = await mount('configured')
+  try {
+    await ui.render(); await ui.waitFor(() => ui.text().includes('Ownership declaration saved.'))
+    await ui.click('Retire declaration')
+    const dialog = () => ui.dom.window.document.querySelector('[role=dialog]')
+    assert.ok(dialog())
+    ui.setup.binding!.generationId = '40000000-0000-4000-8000-000000000002'
+    await act(async () => { await ui.queries.refetchQueries({ type: 'active' }) })
+    await ui.waitFor(() => !dialog())
+    assert.ok(ui.text().includes('Ownership declaration saved.'))
+    assert.equal(ui.state.calls.filter(call => call.path.endsWith('/retire')).length, 0)
+    await ui.click('Retire declaration')
+    assert.ok(dialog())
+  } finally { await ui.close() }
+})
+
 test('an app without connections uses the existing Connect doorway without a books request', async () => {
   const ui = await mount()
   try {

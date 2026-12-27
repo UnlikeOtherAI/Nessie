@@ -61,7 +61,8 @@
       "<strong>Bu Xero defterlerindeki ilgili tüm satış kayıtlarının bu Nessie ekibine ait olduğunu onaylıyorum.</strong> seçeneğini işaretleyin. <strong>Beyanı kaydet</strong>’i, sonra <strong>Sahipliği onayla</strong>’yı seçin."
     ],
     "after": [
-      "Bir Nessie kurulumunda aynı Xero defterlerini yalnızca bir Nessie ekibi tutabilir. <strong>Beyanı geri çek</strong> bunu sonlandırır; geçmiş korunur."
+      "Bir Nessie kurulumunda aynı Xero defterlerini yalnızca bir Nessie ekibi tutabilir. <strong>Beyanı geri çek</strong> bunu sonlandırır; geçmiş korunur.",
+      "Beyan değişirse onay penceresi kapanır. Tekrar denemeden önce geçerli beyanı gözden geçirin."
     ]
   },
   "cfo": {

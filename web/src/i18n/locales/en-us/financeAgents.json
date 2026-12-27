@@ -61,7 +61,8 @@
       "Check <strong>I confirm that all relevant sales records in these Xero books belong to this Nessie team.</strong> Choose <strong>Save declaration</strong>, then <strong>Confirm ownership</strong>."
     ],
     "after": [
-      "Only one Nessie team on an installation can hold the same Xero books. <strong>Retire declaration</strong> ends it; the history is kept."
+      "Only one Nessie team on an installation can hold the same Xero books. <strong>Retire declaration</strong> ends it; the history is kept.",
+      "If the declaration changes, the confirmation closes. Review the current declaration before trying again."
     ]
   },
   "cfo": {

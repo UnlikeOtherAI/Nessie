@@ -61,7 +61,8 @@
       "Zaznacz <strong>Potwierdzam, że wszystkie istotne dane sprzedażowe w tych księgach Xero należą do tego zespołu Nessie.</strong> Wybierz <strong>Zapisz deklarację</strong>, a potem <strong>Potwierdź własność</strong>."
     ],
     "after": [
-      "Tylko jeden zespół Nessie w instalacji może mieć te same księgi Xero. <strong>Wycofaj deklarację</strong> ją kończy; historia zostaje zachowana."
+      "Tylko jeden zespół Nessie w instalacji może mieć te same księgi Xero. <strong>Wycofaj deklarację</strong> ją kończy; historia zostaje zachowana.",
+      "Jeśli deklaracja się zmieni, okno potwierdzenia się zamknie. Przed kolejną próbą sprawdź aktualną deklarację."
     ]
   },
   "cfo": {

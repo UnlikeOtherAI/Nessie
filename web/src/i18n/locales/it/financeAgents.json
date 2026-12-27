@@ -61,7 +61,8 @@
       "Spunta <strong>Confermo che tutti i registri di vendita pertinenti di questa contabilità Xero appartengono a questo team Nessie.</strong> Scegli <strong>Salva dichiarazione</strong>, poi <strong>Conferma appartenenza</strong>."
     ],
     "after": [
-      "Su un’installazione, un solo team Nessie può avere gli stessi libri Xero. <strong>Ritira dichiarazione</strong> la termina; la cronologia viene conservata."
+      "Su un’installazione, un solo team Nessie può avere gli stessi libri Xero. <strong>Ritira dichiarazione</strong> la termina; la cronologia viene conservata.",
+      "Se la dichiarazione cambia, la finestra di conferma si chiude. Controlla la dichiarazione attuale prima di riprovare."
     ]
   },
   "cfo": {

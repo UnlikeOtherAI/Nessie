@@ -61,7 +61,8 @@
       "Marca <strong>Confirmo que tots els registres de vendes pertinents d’aquests llibres de Xero pertanyen a aquest equip de Nessie.</strong> Tria <strong>Desa la declaració</strong> i després <strong>Confirma la propietat</strong>."
     ],
     "after": [
-      "Només un equip de Nessie en una instal·lació pot tenir els mateixos llibres de Xero. <strong>Retira la declaració</strong> hi posa fi; l’historial es conserva."
+      "Només un equip de Nessie en una instal·lació pot tenir els mateixos llibres de Xero. <strong>Retira la declaració</strong> hi posa fi; l’historial es conserva.",
+      "Si la declaració canvia, es tanca la finestra de confirmació. Reviseu la declaració actual abans de tornar-ho a provar."
     ]
   },
   "cfo": {

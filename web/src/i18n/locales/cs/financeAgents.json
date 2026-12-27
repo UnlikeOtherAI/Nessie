@@ -61,7 +61,8 @@
       "Zaškrtněte <strong>Potvrzuji, že všechny příslušné záznamy o prodeji v tomto účetnictví v Xeru patří tomuto týmu Nessie.</strong> Zvolte <strong>Uložit prohlášení</strong> a pak <strong>Potvrdit vlastnictví</strong>."
     ],
     "after": [
-      "Stejné účetní knihy Xero může na jedné instalaci držet jen jeden tým Nessie. <strong>Vyřadit prohlášení</strong> ho ukončí; historie se uchová."
+      "Stejné účetní knihy Xero může na jedné instalaci držet jen jeden tým Nessie. <strong>Vyřadit prohlášení</strong> ho ukončí; historie se uchová.",
+      "Pokud se prohlášení změní, potvrzovací okno se zavře. Než to zkusíte znovu, zkontrolujte aktuální prohlášení."
     ]
   },
   "cfo": {
