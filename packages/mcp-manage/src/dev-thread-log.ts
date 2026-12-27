@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { DevSessionOrganizeStateSchema, DevWorkSessionSchema, type DevSessionState, type DevSessionLog,
@@ -110,15 +111,25 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     activeTurnVisible: !!page.thread.activeRunId && allowed.has(page.thread.activeRunId) }
 }
 
+// T3's newest run can be an unstarted message behind the running writer.
+// This exception applies only to observations of the visible active turn.
+export function queuedBehindWriter(page: Awaited<ReturnType<typeof ticketTimeline>>, runId: string | null) {
+  const t = page.thread
+  return !!runId && page.activeTurnVisible && t.activeRunId === runId && !!t.latestRunId
+    && t.latestRunId !== runId && !t.archived && !t.settled && !t.movedTo
+    && !!page.recentRuns?.some(r => r.runId === t.latestRunId && r.status === 'queued' && r.startedAt === null)
+}
+
 // A zero parent count says nothing about delegated reviewers. Use the same visibility
 // fence on agent reads and event delivery. A bounded scan can prove presence only.
 export async function ticketChildApprovals(client: DevT3Client, page: Awaited<ReturnType<typeof ticketTimeline>>,
   lastRunId: string | null) {
   const t = page.thread
-  if (!lastRunId || t.latestRunId !== lastRunId || t.archived || t.settled || t.movedTo) return []
+  if (!lastRunId || t.archived || t.settled || t.movedTo
+    || (t.latestRunId !== lastRunId && !queuedBehindWriter(page, lastRunId))) return []
   const supervising = t.activeRunId ? page.activeTurnVisible && t.activeRunId === lastRunId
     : page.latestTurnVisible && (t.pendingBackgroundTasks || t.blockedOnThreadWait)
-  return supervising ? client.childApprovalKeys(t.projectId, t.threadId).catch(() => []) : []
+  return supervising ? client.childApprovalKeys(t).catch(() => []) : []
 }
 
 const isRequestActivity = (type: string) => ['approval_request', 'user_input_request', 'secret_request'].includes(type)
@@ -158,13 +169,17 @@ export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client,
   return { session: linkedSession(current, machine), olderCursor: page.earlierPosition?.toString() ?? null,
     newestCursor: page.nextPosition?.toString() ?? query.after ?? null,
     entries: page.items.map(item => {
+      // The display key is bounded by DevLogEntrySchema. Retain the exact
+      // activity identity for verification and deduplication above.
+      const id = item.itemId.length <= 200 ? item.itemId
+        : 'activity:' + createHash('sha256').update(item.itemId).digest('hex')
       if (isRequestActivity(item.type)) {
-        return { id: item.itemId, at: item.updatedAt, kind: 'status' as const, text: '',
+        return { id, at: item.updatedAt, kind: 'status' as const, text: '',
           truncated: false, tool: null }
       }
       const kind = item.type === 'assistant_message' ? 'assistant' : item.type === 'user_message' ? 'user'
         : ['command_execution', 'tool_call', 'mcp_tool_call'].includes(item.type) ? 'tool' : 'status'
-      return { id: item.itemId, at: item.updatedAt, kind, text: item.text ?? item.title?.slice(0, 20_000) ?? '',
+      return { id, at: item.updatedAt, kind, text: item.text ?? item.title?.slice(0, 20_000) ?? '',
         truncated: item.textTruncated, tool: kind === 'tool' ? { name: (item.title ?? item.type).slice(0, 200),
           output: item.text, status: item.status === 'completed' ? 'succeeded' : item.status === 'failed' ? 'failed'
             : item.status === 'running' ? 'running' : null } : null }

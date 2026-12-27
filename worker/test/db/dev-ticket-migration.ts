@@ -346,7 +346,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal(busy.candidates[0]?.pending, 2)
   assert.ok(!JSON.stringify(busy).includes('secret human'))
   assert.match(JSON.stringify(busy), /Continued after handoff on A/)
-  await assert.rejects(runDevThread('dev_thread_recover', { sessionId, importToken: busy.candidates[0]!.importToken },
+  await assert.rejects(runDevThread('dev_thread_recover', { sessionId, importRef: busy.candidates[0]!.importRef },
     ctx, connect, routes), /Do not launch/)
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, threadB.threadId)
   handedA.pending = 0
@@ -400,7 +400,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   handedB.movedTo = { environmentId: 't3-env-mac-a', threadId: preHandedA.threadId }
   const verified = await inspect()
   assert.ok('candidates' in verified && verified.status === 'verified')
-  const relink = { sessionId, importToken: verified.candidates[0]!.importToken }
+  const relink = { sessionId, importRef: verified.candidates[0]!.importRef }
   preHandedA.worktreePath += '-changed'
   await assert.rejects(runDevThread('dev_thread_recover', relink, ctx, connect, routes), /Do not launch/)
   preHandedA.worktreePath = '/wt/pre-handed-a'

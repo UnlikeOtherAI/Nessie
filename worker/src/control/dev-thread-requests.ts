@@ -1,6 +1,7 @@
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
-import { coordinationSession, ensureQuestionQueue, recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
+import { coordinationSession, endChildNotices, ensureQuestionQueue,
+  recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
 import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
 import { notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
 import type { DecisionModelClient, EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
@@ -8,7 +9,7 @@ import { retrySetupCards } from '../run/execute/approval-suspend.js'
 import { followSession } from '../run/dev-ticket-follow.js'
 import { followThreadConfig } from '../run/dev-ticket-config.js'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
-import { currentWriter, readWriter, recordThreadEvidence } from '../run/dev-ticket-writer.js'
+import { currentWriter, readWriter, recordThreadEvidence, threadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketImports } from './ticket-import-settlement.js'
 import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
@@ -18,7 +19,7 @@ import { projectInTeamWhere } from '@nessie/db'
 import { liveDevThreadStates } from '@nessie/executor-manage'
 import {
   createMcpSecretResolver, DevT3Error, DevT3Refusal, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
-  ticketChildApprovals, ticketTimeline, type SecretResolver,
+  queuedBehindWriter, ticketChildApprovals, ticketTimeline, type SecretResolver,
 } from '@nessie/mcp-manage'
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
@@ -142,12 +143,12 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     credentialDigest = link.credentialDigest
   }
   if (writer && credentialDigest !== link.credentialDigest) return
-  const drain = async () => {
+  const drain = async (childApproval = false) => {
     if (!writer || !coordinated || !coordination) return
     await deliverTicketCoordination({ prisma: db, writer, link, session: coordinated,
       client, routes, ...coordination })
     await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
-      realtimeTransport: coordination.realtimeTransport }, writer, link, coordinated, routes, client)
+      realtimeTransport: coordination.realtimeTransport, childApproval }, writer, link, coordinated, routes, client)
   }
   if (coordinated && writer?.pendingTurn) return drain()
   // Request identity and status suffice. Never include a prompt, answer, secret
@@ -176,11 +177,36 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const page = await ticketTimeline(db, link, raw)
   const { thread } = page
-  if (!unresolved && writer && (thread.latestRunId ?? null) !== writer.lastRunId) return
+  const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
+    updatedAt: link.updatedAt }
+  const queued = !!writer && !unresolved && queuedBehindWriter(page, writer.lastRunId)
+  if (!unresolved && writer && !queued && (thread.latestRunId ?? null) !== writer.lastRunId) {
+    // A coordinated or workflow writer cannot adopt an outside turn. It can
+    // still retire the former turn's notice without reading the new activity.
+    const started = thread.activeRunId ? thread.activeRunId === thread.latestRunId
+      : page.recentRuns?.some(run => run.runId === thread.latestRunId && !!run.startedAt)
+    if (coordinated && started && thread.latestRunId && writer.lastRunId) {
+      threadEvidence(writer, page)
+      await db.$transaction(async tx => {
+        await lockTicketDeliveryTrigger(tx, triggerId)
+        await lockTicketForWork(tx, taskId)
+        const fresh = await permitted(tx, link, candidate)
+        if (!fresh || fresh.launchRevision !== current.launchRevision) return
+        await currentWriter(tx, writer, link, routes, true)
+        if (await tx.devThreadLink.count({ where: fence })) await endChildNotices(tx, writer.id, 'closed')
+      })
+    }
+    return
+  }
   const closed = thread.settled || thread.archived
-  const awaiting = !unresolved && writer?.lastRunId && thread.activeRunId === writer.lastRunId
+  const awaiting = !queued && !unresolved && writer?.lastRunId && thread.activeRunId === writer.lastRunId
     && !closed && thread.pendingRequestCount > 0 && page.activeTurnVisible
-  if (awaiting && writer && !coordinated) coordinated = await ensureQuestionQueue(db, writer, link, routes)
+  const approvals = writer && !unresolved ? await ticketChildApprovals(client, page, writer.lastRunId) : []
+  const childApproval = approvals.length > 0
+  if (queued && !childApproval) return
+  if ((awaiting || childApproval) && writer && !coordinated) {
+    coordinated = await ensureQuestionQueue(db, writer, link, routes)
+  }
   const pending = awaiting
     ? await client.pendingQuestions(link.threadId!) : []
   if (coordinated && writer && pending.length) {
@@ -188,9 +214,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   const { snapshot, requestIds } = observeDevThread(link, writer
     ? { ...page, items: page.items.filter(item => item.runId === writer.lastRunId) } : page)
-  const approvals = writer && !unresolved ? await ticketChildApprovals(client, page, writer.lastRunId) : []
   const approvalKeys = new Set(approvals.map(key => 'child-approval:' + key))
-  const progress = writer && !unresolved
+  const progress = writer && !unresolved && !queued
     ? await readProgress(db, client, writer, link, page, coordination?.humanAuthority).catch(() => null)
     : null
   // A completed parent can still have children doing real work. Only the
@@ -202,8 +227,6 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     : undefined
   if (unresolved) requestIds.splice(0, requestIds.length, 'import:' + unresolved)
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
-  const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
-    updatedAt: link.updatedAt }
   await db.$transaction(async tx => {
     if (approvalKeys.size || requestIds.length || coordinated || progress) {
       await lockTicketDeliveryTrigger(tx, triggerId)
@@ -213,17 +236,18 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     if (writer) await currentWriter(tx, writer, link, routes, true)
     const updated = await tx.devThreadLink.updateMany({ where: fence, data: {
-      ...(unresolved ? { state: 'idle' } : snapshot), pollPosition: raw.nextPosition ?? link.pollPosition,
+      ...(unresolved ? { state: 'idle' } : snapshot), pollPosition: queued ? link.pollPosition
+        : raw.nextPosition ?? link.pollPosition,
     } })
     if (!updated.count) return
     const active = writer && coordinated ? await coordinationSession(tx, writer) : null
     if (coordinated && active?.status !== 'open') return
     if (!unresolved && writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)
     const observed = !unresolved && active && writer
-      ? await recordCoordinationObservations(tx, writer, active, page, pending, finished)
+      ? await recordCoordinationObservations(tx, writer, active, page, pending, finished, childApproval)
       : requestIds
     observed.push(...approvalKeys)
-    const quiet = !unresolved && writer && await persistProgress(tx, writer, page, progress)
+    const quiet = !unresolved && !queued && writer && await persistProgress(tx, writer, page, progress)
     if (quiet) observed.push(quiet)
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
     if (!observed.length) return
@@ -250,7 +274,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
           + 'Relink only a verified idle copy. Never replace a busy or uncertain writer. Check merges separately.'
           : child ? `A subagent of session ${id} needs approval. Check the parent for other requests too. `
           + 'Check dev_thread_read. An empty parent queue does not clear a child approval. '
-          + 'Notify the owner privately once with the parent link. Never bypass permissions or restart the writer.'
+          + 'Check privateCardDelivered in dev_thread_coordinate status for the owner notice on this turn. '
+          + 'Do not send another notice, bypass permissions or restart the writer.'
           : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
           + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
           + 'Do not start a second writer or schedule polling reminders.'
@@ -271,7 +296,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       data: { status: 'delivered', deliveredAt } })
     await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
   })
-  if (!unresolved && !raw.hasMore) await drain()
+  if (!unresolved && (childApproval || !raw.hasMore)) await drain(childApproval)
 }
 
 export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,

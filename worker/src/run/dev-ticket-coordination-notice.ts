@@ -1,4 +1,4 @@
-import type { DevT3Client } from '@nessie/mcp-manage'
+import { publicThreadUrl, type DevT3Client } from '@nessie/mcp-manage'
 import { digest } from './dev-ticket-workspace.js'
 import { randomUUID } from 'node:crypto'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
@@ -8,7 +8,8 @@ import { createApprovalUserAlerts, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission, type PgRealtimeTransport } from '@nessie/runtime'
 import { openApprovalCard } from './approval-card.js'
 import { ticketDecisionActor } from './dev-ticket-specialists.js'
-import { coordinationScope, lockedCoordination, validateCoordinator, type CoordinationRow } from './dev-ticket-coordination.js'
+import { childNoticePrefix, coordinationScope, lockedCoordination, validateCoordinator,
+  type CoordinationRow } from './dev-ticket-coordination.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 import type { WorkspaceReader } from './dev-ticket-workspace.js'
 
@@ -22,19 +23,51 @@ const decisionNotice = {
   it: 'Apri la sessione T3 Code collegata per esaminare la decisione in sospeso.',
 }
 
-type NoticeDeps = { prisma: PrismaClient; realtimeTransport?: PgRealtimeTransport;
+type NoticeDeps = { prisma: PrismaClient; realtimeTransport?: PgRealtimeTransport; childApproval: boolean;
   humanAuthority?: HumanAuthorityAdmission }
 
+// T3's hosted route opens in its own clients without enabling Nessie's personal
+// session feed. T3 IDs may contain literal percent escapes, so encode each once.
+const hostedSegment = (id: string) => encodeURIComponent(id)
+  .replace(/[.!~*'()]/gu, char => '%' + char.charCodeAt(0).toString(16).toUpperCase())
+
+async function cardTarget(prisma: PrismaClient, link: DevThreadLink, writer: TicketWriter, client?: DevT3Client) {
+  const url = publicThreadUrl(link.openUrl ?? undefined)
+  if (url?.startsWith('https://') && url.length <= 2048) return url.replaceAll('(', '%28').replaceAll(')', '%29')
+  if (!link.threadId || ['.', '..'].includes(link.threadId)) return null
+  const env = await prisma.devEnvironment.findFirstOrThrow({ where: { id: link.environmentId,
+    organizationId: writer.organizationId, teamId: writer.teamId, machineId: writer.machineId,
+    instanceId: writer.intent.instanceId }, select: { remoteEnvironmentId: true } })
+  const environment = env.remoteEnvironmentId ?? (await client?.environment().catch(() => null))?.environmentId
+  if (!environment || ['.', '..'].includes(environment)) return null
+  const hosted = 'https://app.t3.codes/threads/' + hostedSegment(environment) + '/' + hostedSegment(link.threadId)
+  return hosted.length <= 2048 ? hosted : null
+}
+
 /** The protected question remains in T3. The durable card asks only the current eligible person to act there. */
-export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWriter, link: DevThreadLink,
+export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWriter, prior: DevThreadLink,
   session: CoordinationRow, routes: WorkspaceReader, client?: DevT3Client) {
   const { prisma } = deps
   if (session.status !== 'open') return
   const scope = coordinationScope(writer)
+  const pending = { ...scope, kind: 'question', status: 'human', runId: writer.lastRunId }
+  const grouped = { key: { startsWith: childNoticePrefix } }
+  const child = deps.childApproval ? await prisma.devTicketCoordination.findFirst({
+    where: { ...pending, ...grouped },
+  }) : null
+  const items = await prisma.devTicketCoordination.findMany({
+    where: { ...pending, NOT: grouped }, take: child ? 7 : 8,
+    orderBy: { createdAt: 'asc' },
+  })
+  if (child) items.unshift(child)
+  if (!items.length) return
+  const link = await prisma.devThreadLink.findFirstOrThrow({ where: {
+    id: writer.id, teamId: writer.teamId, organizationId: writer.organizationId, projectId: writer.projectId,
+    taskId: writer.taskId, threadId: writer.sessionId, agentId: prior.agentId, environmentId: prior.environmentId,
+    credentialDigest: prior.credentialDigest, turnKey: prior.turnKey,
+  } })
   const work = await validateCoordinator(prisma, session, link)
-  const items = await prisma.devTicketCoordination.findMany({ where: {
-    ...scope, kind: 'question', status: 'human', runId: writer.lastRunId,
-  }, take: 8, orderBy: { createdAt: 'asc' } })
+  const target = await cardTarget(prisma, link, writer, client)
   for (const item of items) {
     const scopeDecision = item.verdict === 'scope'
     const connection = await prisma.mcpServerInstance.findFirstOrThrow({ where: {
@@ -42,6 +75,8 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
     }, select: { installedBy: true } })
     const userId = scopeDecision ? work.task.ownerUserId ?? work.startedByUserId : connection.installedBy
     if (!userId) continue
+    if (item.approvalId && await prisma.userAlert.count({ where: { organizationId: writer.organizationId,
+      approvalRequestId: item.approvalId, userId, messageId: { not: null } } })) continue
     const machine = !scopeDecision ? await prisma.executor.findFirst({ where: {
       id: writer.machineId, organizationId: writer.organizationId, pairingOwnerUserId: userId, removedAt: null,
     }, select: { pairingUoaIdentity: true } }) : null
@@ -64,7 +99,7 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
       action: APPROVAL_ACTIONS.ticketCodingDecision, reason: decisionNotice[locale ?? 'en-GB'],
       taskId: writer.taskId, projectId: writer.projectId, teamId: writer.teamId, channelId: null,
       context: { sessionId: link.id, itemId: item.id, kind: item.verdict,
-        ...(link.openUrl ? { openUrl: link.openUrl } : {}) },
+        ...(target ? { openUrl: target } : {}) },
       findExisting: tx => tx.approvalRequest.findFirst({ where: { teamId: writer.teamId,
         action: APPROVAL_ACTIONS.ticketCodingDecision,
         organizationId: writer.organizationId, requiredApproverUserId: userId,
@@ -83,7 +118,7 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
     if (approval.status !== 'pending') continue
     await createApprovalUserAlerts(prisma, { approvalId: approval.id, requiredApproverUserId: userId,
       actorAgentId: link.agentId, organizationId: writer.organizationId })
-    if (!deps.realtimeTransport) continue
+    if (!deps.realtimeTransport || !target && item.key.startsWith(childNoticePrefix)) continue
     const original = HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data
     const origin = original?.userId === userId ? original : pairedOrigin
     const ownerGrant = deps.humanAuthority && origin?.userId === userId && origin.uoaIdentity
@@ -102,7 +137,7 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
         }
       }
     }
-    if (link.openUrl) content += '\n\n[T3 Code](' + link.openUrl + ')'
+    if (target) content += '\n\n[T3 Code](' + target + ')'
     await openApprovalCard({ prisma, realtimeTransport: deps.realtimeTransport }, {
       organizationId: writer.organizationId, teamId: writer.teamId, agentId: link.agentId,
       originChannelId: work.thread.channelId, originThreadId: work.threadId,

@@ -55,9 +55,14 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 
 ## Settlement of verified copies
 
-The assigned ticket agent can request settlement with `dev_thread_recover` and `settleOnly: true`.
-It must select the exact import token for a released writer whose original was settled after a confirmed merge.
-The sweep checks that token, merge, grants and idle state again before dispatch. Selection grants no transcript
+For a released writer whose original was settled after a confirmed merge, the assigned ticket agent reads
+`dev_thread_read({ sessionId, imports: true })` and selects the verified idle copy. It requests settlement with
+`dev_thread_recover({ sessionId, importRef, settleOnly: true })` using the original session ID and the copy's
+current reference. If the reference is missing or invalid, read the imports again. Launch recovery uses separate fields.
+The tool returns a UUID in `importRef` so the agent can refer to a copy after output redaction. It identifies
+one observation. Nessie scans again and requires exactly one match. It keeps the full verification fingerprint
+on the server and checks the assignment, turn and access again before acting.
+The sweep checks that fingerprint, merge, grants and idle state again before dispatch. Selection grants no transcript
 access, sends no input and never counts as a settlement receipt. An ordinary read-only pin remains insufficient
 for a private follow-up. A changed turn needs a fresh decision.
 
@@ -75,7 +80,7 @@ for a private follow-up. A changed turn needs a fresh decision.
 - A session can start a turn without a message from Nessie: its background work ends, or a person writes to it in T3 Code. The record follows it (`followSession`), so the ticket agent can still read, steer, review and publish it, and is woken when that turn ends. A turn nobody wrote to keeps the audience of the turn before it. A turn somebody wrote to, and whatever carries on from it, stays in T3 Code: the agent gets a notice and asks the session with `dev_thread_send`. Coordinated sessions and workflow work units still answer only to the turn they asked for.
 - A verified merge wakes active ticket work once per merge commit, including retired writers. Recheck sibling PRs against the new base. The sweep settles the idle bound writer and uses normal archive confirmation to free its slot. A hold, an active turn or a delivery policy prevents early settlement. Use `dev_thread_read` with `mergedEvidence: true` to check host evidence under the original ticket, project and workspace grants. Includes verified GitHub follow-ups on the same marked branch and ancestry at the observed base SHA. Verify the merged revision and acceptance criteria before Done. The ticket can still read its ended session under the original grant.
 - **Switching provider/model and moving Computers.** `dev_thread_configure` calls T3 Code's `t3_thread_configure` on an idle session after verifying live `orchestrator_capabilities` (rejecting Fable, workflow work units, and unallowlisted providers on isolated routes) and updates `dev_ticket_writers` + `dev_thread_links`. If a session switches itself with `t3_thread_configure` (or in T3 Code), `followThreadConfig` syncs the allowed change on read, send, sweep, and PR feedback delivery so checks/comments keep flowing. `dev_thread_move` moves an active stock session to another granted Computer in the same team (preserving `sessionId`, branch, and PR) after verifying the source is idle and the branch is pushed. Configure separately after a handoff.
-- **Imported sessions (agent tools only).** Inspect with `dev_thread_read({ sessionId, imports: true })`. A registered destination needs current project and team access, the same owner and repository, an independent worktree, an exact move receipt or the server-imported launch and first reply from the archived writer, and an identified current turn. A branch alone never grants access. Only shareable turns and questions are visible. The agent can relink or request cleanup of a verified copy while its private history stays hidden. Select a verified idle copy with `dev_thread_recover({ sessionId, importToken })`. An ended session stays released. A move receipt or a writable branch match keeps the active reservation even after a log refresh. Nessie stores only fingerprints for this check. The reservation survives outages and parked work. A complete scan of the same T3 environment and project can clear it after the writer disappears, even if the original reopened. If a Computer was removed, restore the same T3 connection and project with current grants to check it. Removing access does not prove that a writer stopped. The match alone never permits relinking. An unresolved move wakes the ticket agent once per observed change. An unrelated offline Computer alone cannot hold an ordinary archive. Launching a replacement still needs a complete check. Source settlement and destination settlement are separate receipts. Cleanup checks the merged PR, holds, grants, pending requests and background activity again, and reads back an uncertain settlement without repeating it.
+- **Imported sessions (agent tools only).** Inspect with `dev_thread_read({ sessionId, imports: true })`. Activity limits do not page imports. Check merged evidence separately. A registered destination needs current project and team access, the same owner and repository, an independent worktree, an exact move receipt or the server-imported launch and first reply from the archived writer, and an identified current turn. A branch alone never grants access. Only shareable turns and questions are visible. The agent can relink or request cleanup of a verified copy while its private history stays hidden. Select a verified idle copy with `dev_thread_recover({ sessionId, importRef })`. An ended session stays released. A move receipt or a writable branch match keeps the active reservation even after a log refresh. Nessie stores only fingerprints for this check. The reservation survives outages and parked work. A complete scan of the same T3 environment and project can clear it after the writer disappears, even if the original reopened. If a Computer was removed, restore the same T3 connection and project with current grants to check it. Removing access does not prove that a writer stopped. The match alone never permits relinking. An unresolved move wakes the ticket agent once per observed change. An unrelated offline Computer alone cannot hold an ordinary archive. Launching a replacement still needs a complete check. Source settlement and destination settlement are separate receipts. Cleanup checks the merged PR, holds, grants, pending requests and background activity again, and reads back an uncertain settlement without repeating it.
 - **Merged head changes.** On a released writer, publication with the exact final head or an attempted restart after a merge can return read-only host evidence. Verify base ancestry, ownership, the final revision and checks. This neither transfers a branch nor changes the historical head or gives a new commit an earlier review.
 - Changing trigger instructions or signing in again as the same person keeps sessions running. Changes to the agent, channel, project, board, pickup or end rules, limits or model subscription stop them, as do revoking a tool grant or disabling the trigger.
 
@@ -100,12 +105,24 @@ Reservation txn checks active assignment+run, team, canonical host, numeric repo
 ### Delegated approvals
 
 During a visible ticket turn or while its delegated work is still running, check up to eight direct subagents among the newest 100 running or waiting
-project sessions. A pending approval on the child's active turn wakes the assigned ticket agent once, even when
+project sessions. When the parent is waiting, require T3's pending subagent task to name the child and the visible
+parent run that started it. T3 omits this list during an active run. For a blocking delegation, fetch the exact
+local activity item on the parent before reading the child. Its run must match the visible active run, and its
+item ID, subagent node and child thread must carry the same encoded delegation command ID.
+Withhold approvals if that proof is missing, ambiguous or points to an earlier turn.
+A pending approval on the child's active turn wakes the assigned ticket agent once, even when
 the parent reports no requests. The wake contains only the parent session reference. Commands, child titles and
-secrets stay in T3. The agent can alert the responsible person privately. This does not confer permission to approve.
+secrets stay in T3. The question queue groups these approvals by writer and parent turn. It routes one private
+card to the eligible T3 connection owner using the existing coding decision alert. The card uses the latest saved
+web link or T3's hosted link for the bound environment and parent thread. Both ordinary and coordinated writers
+can reach the owner with the personal session feed disabled. An acknowledgement never runs a command.
+Check `privateCardDelivered` in `dev_thread_coordinate` status. Only a message linked to the owner's alert
+confirms delivery. A request ID alone leaves delivery unconfirmed. A finished or superseded turn closes any
+pending card, even if a coordinated writer cannot follow the new run. A queued follow-up can be cancelled
+before it starts. Keep checking the visible active turn for new approvals while the follow-up waits.
+An unstarted follow-up or an inconclusive scan leaves the current card open.
 
 The ticket agent can recheck with `dev_thread_read` (machine-only). A positive observation returns
 `childApprovalPending: true` and a notice. The same visibility check applies on reads and wakes.
 A missing flag cannot confirm resolution because the scan is bounded and Computers can go offline.
-Verify the outcome in T3 before withdrawing the request. Ask the owner privately once for each unresolved
-issue and respect the scope of the grant on that Computer.
+Verify the outcome in T3 before withdrawing the request. Do not repeat the private notice. Respect the scope of the grant on that Computer.

@@ -13,6 +13,7 @@ import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
+import { registerReviewerApprovalTests } from './dev-ticket-reviewer-approvals.js'
 import { registerTicketRepairTests } from './dev-ticket-review-regressions.js'
 import { fixtureStart } from './dev-ticket-writer.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
@@ -245,10 +246,24 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   f.remote.protectedItem = null
   f.remote.child = true
   const readApproval = () => runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes)
+  f.remote.childOrigin = 'earlier-private-run'
+  assert.ok(!('childApprovalPending' in await readApproval()))
+  await f.check()
+  assert.equal(await f.wakes(), before + 1, 'a pending reviewer from another turn cannot wake this turn')
+  assert.ok(!(await f.query()).some(row => row.verdict === 'approval'))
+  f.remote.childOrigin = undefined
+  // Already handled older items must not take the whole notification batch.
+  const { organizationId, teamId, projectId, workId, writerId, coordinatorRunId } = secret
+  await f.prisma.devTicketCoordination.createMany({ data: Array.from({ length: 8 }, (_, index) => ({
+    organizationId, teamId, projectId, workId, generation: secret.generation, writerId, coordinatorRunId,
+    key: 'backlog:' + index, kind: 'question', verdict: 'secret', status: 'human',
+    approvalId: secret.approvalId, runId: f.remote.latest, createdAt: new Date(0),
+  })) })
   const waiting = await readApproval()
   assert.ok('childApprovalPending' in waiting && waiting.childApprovalPending)
   assert.match(String(waiting.notice), /subagent needs approval/)
   assert.doesNotMatch(JSON.stringify(waiting), /protected prompt text|secret_request|approval_request/)
+  f.remote.link = 't3-thread://v1/session'
   await f.check()
   await f.check()
   assert.equal(await f.wakes(), before + 2, 'one redacted wake even when the parent has no pending request')
@@ -260,12 +275,56 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   await f.check()
   assert.equal(await f.wakes(), before + 3, 'runless reviewer while the visible parent waits')
   assert.ok('childApprovalPending' in await readApproval(), 'visible parent waiting on a runless reviewer')
-  f.remote.child = false
+  const childNotices = (await f.query()).filter(row => row.verdict === 'approval')
+  assert.equal(childNotices.length, 1, 'one owner notice for all approvals on the same parent turn')
+  const child = childNotices[0]!
+  assert.equal(child.status, 'human')
+  assert.ok(child.approvalId)
+  assert.equal(child.requestId, null)
+  await f.prisma.devTicketCoordination.deleteMany({ where: { writerId, key: { startsWith: 'backlog:' } } })
+  const alerts = await f.prisma.userAlert.findMany({ where: { approvalRequestId: child.approvalId } })
+  assert.equal(alerts.length, 1)
+  assert.equal(alerts[0]?.userId, seed.editorId)
+  assert.ok(alerts[0]?.messageId && alerts[0].channelId !== seed.channelId)
+  const card = await f.prisma.message.findUniqueOrThrow({ where: { id: alerts[0].messageId } })
+  assert.doesNotMatch(JSON.stringify([card.content, card.metadata]), /protected prompt text|reviewer|secret_request/)
+  const writer = await readWriter(f.prisma, f.sessionId)
+  assert.ok(writer?.sessionId)
+  assert.equal(await f.prisma.executorT3SessionFeed.count({ where: { executorId: writer.machineId } }), 0)
+  assert.ok(card.content.includes('[T3 Code](https://app.t3.codes/threads/fixture%3Aremote/' + writer.sessionId + ')'))
+  assert.ok(!card.content.includes('t3-thread:'))
+  const delivered = async () => {
+    const status = await f.tool({ action: 'status' })
+    assert.ok('items' in status && Array.isArray(status.items))
+    return status.items.find(item => item.id === child.id)?.privateCardDelivered
+  }
+  assert.equal(await delivered(), true)
+  const alert = { id: alerts[0].id }
+  await f.prisma.userAlert.update({ where: alert, data: { messageId: null } })
+  assert.equal(await delivered(), false, 'a request and alert alone are not a card receipt')
+  await f.prisma.userAlert.update({ where: alert, data: { messageId: card.id } })
+  await assert.rejects(f.tool({ ...answerArgs, itemId: child.id }), /not an eligible engineering question/)
+  assert.equal(f.sentAnswers.size, 1)
+  // Keep the parent task as origin proof while the child is missing from the list.
+  f.remote.hideChild = true
   const priorLists = f.remote.childLists
   assert.ok(!('childApprovalPending' in await readApproval()), 'no stale child flag on a later read')
   assert.equal(f.remote.childLists, priorLists + 1, 'the empty child list was fetched successfully')
+  await f.check()
+  const request = () => f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: child.approvalId! } })
+  assert.equal((await request()).status, 'pending', 'an inconclusive scan cannot close the notice')
+  const afterScan = f.remote.childLists
+  f.remote.child = false
+  assert.ok(!('childApprovalPending' in await readApproval()))
+  assert.equal(f.remote.childLists, afterScan, 'a command alone cannot authorize listing reviewers')
+  f.remote.hideChild = false
   f.remote.background = false
   f.finish()
+  await f.check()
+  assert.equal((await f.query()).find(row => row.id === child.id)?.status, 'closed')
+  assert.equal((await request()).status, 'expired')
+  const closedCard = await f.prisma.message.findUniqueOrThrow({ where: { id: card.id } })
+  assert.equal((closedCard.metadata as { approvalGate: { status: string } }).approvalGate.status, 'cancelled')
   // The read was scoped to one reply capability. Start the next model turn with a fresh source sink.
   f.ctx.consumedSources = createConsumedSourceSink()
 
@@ -382,6 +441,7 @@ export function registerTicketSpecialistTests(fixture: () => { ctx: Parent; seed
     const { ctx, seed } = fixture()
     await checkTicketSpecialistRefusals(ctx, seed)
   })
+  registerReviewerApprovalTests(fixture)
   it('answers an ordinary writer after a model switch without enabling specialists', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')

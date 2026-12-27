@@ -2,7 +2,7 @@ import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { allowsExternalTicketLaunch, devThreadAdmission, liveDevThreadStates, lockT3PhysicalThread } from '@nessie/executor-manage'
 import { devT3ChoiceId, publicThreadUrl, t3State, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { coordinationScope } from './dev-ticket-coordination.js'
+import { coordinationScope, endChildNotices } from './dev-ticket-coordination.js'
 import { confirmImport, observeActiveImports, sameRepository, selectImport,
   type Discovery } from './dev-ticket-import.js'
 import { idle, type Page } from './dev-ticket-import-proof.js'
@@ -68,6 +68,7 @@ export async function rebindTicketSession(
     if (await tx.devTicketCoordination.count({ where: { ...scope, OR: [
       { status: { in: ['ready', 'sending'] } }, { leaseUntil: { gt: new Date() } },
     ] } })) throw new Error('Finish the queued ticket answer before moving the session.')
+    await endChildNotices(tx, writer.id, 'closed')
     await tx.devTicketCoordination.updateMany({ where: { ...scope, kind: 'question',
       status: { in: ['open', 'classified', 'human'] } }, data: { status: 'closed' } })
     const sameMachine = target.env.machineId === writer.machineId

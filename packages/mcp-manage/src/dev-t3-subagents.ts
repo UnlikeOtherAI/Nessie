@@ -1,0 +1,92 @@
+import { createHash } from 'node:crypto'
+import { z } from 'zod'
+
+const task = z.object({ kind: z.literal('subagent'), childThreadId: z.string().min(1), runId: z.unknown().optional() })
+const fingerprint = (parts: unknown[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+
+// The task belongs to the run that started it, which can precede the visible turn.
+// Discard descriptions and identifiers. Absent or conflicting origins prove nothing.
+export function backgroundActivity(tasks: unknown[] | null | undefined, latestRunId?: string | null):
+  { pendingBackgroundTasks?: boolean | null; childOrigins?: Set<string> } {
+  const children = new Map<string, boolean>()
+  for (const value of tasks ?? []) {
+    const parsed = task.safeParse(value)
+    if (!parsed.success) continue
+    const { childThreadId, runId } = parsed.data
+    children.set(childThreadId, !!latestRunId && runId === latestRunId && children.get(childThreadId) !== false)
+  }
+  const proofs = [...children].flatMap(([child, current]) => current ? [fingerprint([child, latestRunId])] : [])
+  return { pendingBackgroundTasks: tasks == null ? tasks : tasks.length > 0,
+    ...(proofs.length ? { childOrigins: new Set(proofs) } : {}) }
+}
+
+// A 256-character client request ID is encoded into the child thread, then
+// encoded again in its run and activity IDs. These values stay in this scan.
+const wireId = z.string().min(1).max(8192)
+const childRef = z.object({ projectId: wireId, threadId: wireId, parentThreadId: wireId.nullish(),
+  relationshipToParent: z.string().nullish() })
+export const reviewerList = z.object({ projectId: wireId, nextCursor: z.number().int().nonnegative().safe().nullable(),
+  threads: z.array(childRef.nullable().catch(null)).max(100) })
+export const reviewerActivity = z.object({
+  thread: childRef.extend({ archived: z.boolean(), settled: z.boolean(), movedTo: z.null().optional(),
+    pendingRequestCount: z.number().int().nonnegative(), activeRunId: wireId.nullish(),
+    latestRunId: wireId.nullish(), pendingBackgroundTasks: z.array(z.unknown()).nullish() }),
+  items: z.array(z.object({ itemId: wireId, subagentId: wireId.nullish(), type: z.string(),
+    sourceThreadId: wireId, visibility: z.string(), runId: wireId.nullish(), status: z.string() })).max(100),
+})
+type ReadActivity = (threadId: string, itemId?: string) => Promise<z.infer<typeof reviewerActivity>>
+type Parent = { projectId: string; threadId: string; latestRunId?: string | null; childOrigins?: Set<string>
+  activeRunId?: string | null; pendingBackgroundTasks?: boolean | null }
+type Child = z.infer<typeof childRef>
+
+function directChild(parent: Parent, child: Child) {
+  return child.projectId === parent.projectId && child.parentThreadId === parent.threadId
+    && child.relationshipToParent === 'subagent'
+}
+
+// T3 suppresses background tasks during a blocking delegation. Its IdAllocator
+// makes the node and the child from the same encoded command ID. Require the
+// exact structured node in this run's local activity. Never infer a native
+// child's origin from a title, prompt, timestamp or parent thread alone.
+const nodePrefix = 'node:delegated-task:'
+const threadPrefix = 'thread:delegated-task:'
+async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
+  const runId = parent.activeRunId
+  const command = child.threadId.slice(threadPrefix.length)
+  if (!runId || parent.pendingBackgroundTasks
+    || !child.threadId.startsWith(threadPrefix) || !command) return false
+  const itemId = 'turn-item:delegated-task:' + command
+  const { thread, items } = await read(parent.threadId, itemId)
+  if (thread.threadId !== parent.threadId || thread.projectId !== parent.projectId || thread.activeRunId !== runId
+    || thread.latestRunId !== parent.latestRunId || thread.archived || thread.settled
+    || thread.pendingBackgroundTasks?.length) return false
+  const [item] = items
+  return items.length === 1 && item?.type === 'subagent' && item.runId === runId
+    && item.itemId === itemId && item.subagentId === nodePrefix + command
+    && item.sourceThreadId === parent.threadId && item.visibility === 'local'
+    && ['running', 'waiting', 'pending'].includes(item.status)
+}
+
+export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null)[], read: ReadActivity) {
+  // A queued run has no authority over approvals in the active run.
+  if (parent.activeRunId && parent.latestRunId !== parent.activeRunId && parent.pendingBackgroundTasks) return []
+  const origins = parent.childOrigins
+  const matching = listed.filter((c): c is Child => !!c && directChild(parent, c) && (origins
+    ? origins.has(fingerprint([c.threadId, parent.latestRunId])) : c.threadId.startsWith(threadPrefix))).slice(0, 8)
+  return (await Promise.all(matching.map(async child => {
+    if (!origins && !await activeOrigin(read, parent, child)) return []
+    const { thread: t, items } = await read(child.threadId)
+    if (t.threadId !== child.threadId || !directChild(parent, t) || !t.pendingRequestCount
+      || t.archived || t.settled) return []
+    return approvalKeys(t, items)
+  }).map(request => request.catch(() => [])))).flat()
+}
+
+type ApprovalItem = { type: string; runId?: string | null; sourceThreadId: string; visibility: string
+  status: string; itemId: string }
+
+function approvalKeys(thread: Child & { activeRunId?: string | null }, items: ApprovalItem[]) {
+  return items.filter(i => i.type === 'approval_request' && (i.runId ?? null) === (thread.activeRunId ?? null)
+    && i.sourceThreadId === thread.threadId && i.visibility === 'local' && ['pending', 'waiting'].includes(i.status))
+    .map(i => fingerprint([thread.threadId, thread.activeRunId, i.itemId]))
+}
