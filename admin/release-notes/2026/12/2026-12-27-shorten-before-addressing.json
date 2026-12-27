@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Shorten a new message before choosing a recipient",
+  "changes": [
+    "On the web, you can shorten a long first message or cancel to keep the whole draft. You still need to choose a recipient before sending."
+  ]
+}
