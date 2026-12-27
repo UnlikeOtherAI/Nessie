@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Right-size mobile-ios-app Builderella reservation to unblock dictator scheduling",
+  "changes": [
+    "Lowered [recipes.mobile-ios-app] in builderella.toml from 4 CPUs / 12 GiB memory to 2 CPUs / 8 GiB memory based on cold build telemetry (4.86 GiB peak memory, 1.06 average CPUs), preventing multi-hour queue stalls when dictator grants ~11.7 GiB effective memory. This is an internal build-infrastructure change with no effect on app use."
+  ]
+}
