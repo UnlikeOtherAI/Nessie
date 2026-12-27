@@ -40,7 +40,8 @@ export async function followSession(db: PrismaClient, client: DevT3Client, write
   const { lastRunId, sessionId } = writer
   const latest = page.thread.latestRunId
   if (!latest || !lastRunId || !sessionId || !sessionMovedOn(writer, page.thread) || writer.workUnitId
-    || page.thread.movedTo || page.thread.archived || page.thread.settled || (await coordinationSession(db, writer))?.kind === 'session') return writer
+    || page.thread.movedTo || page.thread.archived || page.thread.settled
+    || (await coordinationSession(db, writer))?.kind === 'session') return writer
   threadEvidence(writer, page)
   const turns = await db.devTicketTurn.findMany({ where: { writerId: writer.id },
     select: { runId: true, receipt: true } })

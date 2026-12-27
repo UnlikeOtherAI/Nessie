@@ -20,6 +20,7 @@ type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Ctx = ReturnType<typeof ticketWorkToolContext>
 type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
 type MockThread = {
+  movedTo?: { environmentId: string; threadId: string }
   threadId: string; projectId: string; branch: string; worktreePath: string; providerInstanceId: string; model: string
   options: { id: string; value: string | boolean }[]; status: 'running' | 'completed' | 'idle'
   activeRunId: string | null; latestRunId: string | null; archived: boolean; settled: boolean; readOnly?: true
@@ -91,7 +92,8 @@ function createMockHost(spec: {
       if (t.latestRunId && !runIds.includes(t.latestRunId)) runIds.push(t.latestRunId)
       return ok({
         thread: { threadId: t.threadId, projectId: t.projectId, title: 'Ticket', status: t.status,
-          archived: t.archived, settled: t.settled, pendingRequestCount: 0, ...(t.readOnly ? { readOnly: true } : {}),
+          movedTo: t.movedTo, archived: t.archived, settled: t.settled, pendingRequestCount: 0,
+          ...(t.readOnly ? { readOnly: true } : {}),
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
           providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,
           link: `t3-thread://v2/env/${t.threadId}` },
@@ -410,6 +412,14 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   handedA.items.push({ runId: 'human-on-a', type: 'user_message', text: 'secret human note' },
     { runId: 'human-on-a', type: 'assistant_message', text: 'secret human reply' })
   handedA.latestRunId = 'human-on-a'
+  const recovery = { taskId: task.id, requestKey: writerBeforeMove.requestKey, environmentId: envA.env.id,
+    refresh: true }
+  threadB.movedTo = { environmentId: 't3-env-mac-a', threadId: 'different-thread' }
+  await assert.rejects(runDevThread('dev_thread_recover', recovery, ctx, connect, routes), /verify the destination/)
+  assert.equal((await readWriter(prisma, sessionId))?.sessionId, threadB.threadId)
+  threadB.movedTo.threadId = handedA.threadId
+  const recovered = await runDevThread('dev_thread_recover', recovery, ctx, connect, routes)
+  assert.ok('moved' in recovered && recovered.moved)
   const followedRead = await runDevThread('dev_thread_read', { sessionId }, ctx, connect, routes)
   assert.ok('entries' in followedRead && Array.isArray(followedRead.entries))
   assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).environmentId, envA.env.id)

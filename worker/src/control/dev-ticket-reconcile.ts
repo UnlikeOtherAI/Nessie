@@ -98,7 +98,8 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
   let worktree: string | null = null
   try {
     const { thread } = await client.read(threadId, { limit: 1 }, 50)
-    if (thread.movedTo || thread.projectId !== writer.intent.t3ProjectId || !link.threadId && thread.branch !== writer.branch) return
+    if (thread.movedTo || thread.projectId !== writer.intent.t3ProjectId
+      || !link.threadId && thread.branch !== writer.branch) return
     if (thread.branch === writer.branch) worktree = thread.worktreePath ?? null
     if (!thread.archived || thread.activeRunId) {
       const cancelled = await db.$transaction(async tx => {

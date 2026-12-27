@@ -28,10 +28,12 @@ export async function reconcileMergedTicket(tx: Prisma.TransactionClient, writer
   const counts = Object.values(snapshot.checks).map(check => check.state)
   const repo = writer.intent.repository
   const note = 'Verified PR #' + writer.prNumber + ' merged into ' + repo.base + ' at ' + sha + ' (head '
-    + snapshot.head + '). ' + counts.filter(s => s === 'passed').length + ' passing checks, '
-    + counts.filter(s => s === 'failed').length + ' failing. Unverified sections: '
-    + (snapshot.incomplete.join(', ') || 'none') + '. '
-    + 'Verify the landed change against the ticket and Evals now, even if someone else merged it or the writer is gone. '
+    + snapshot.head + '). ' + (counts.length ? counts.filter(s => s === 'passed').length + ' passing checks, '
+    + counts.filter(s => s === 'failed').length + ' failing. ' : 'No checks confirmed. ')
+    + (snapshot.incomplete.length ? 'Unverified sections: ' + snapshot.incomplete.join(', ') + '. ' : '')
+    + (snapshot.followUps ?? []).map(pr => 'Also merged #' + pr.number + ' at ' + pr.mergeCommit + '. ').join('')
+    + 'Use dev_thread_read with sessionId ' + writer.id + ' and mergedEvidence true for current base ancestry. '
+    + 'Verify the landed change against the ticket and Evals, even if someone else merged it or the writer is gone. '
     + 'A missing transcript alone is no blocker. Reassess any open question. Record evidence, update the checklist '
     + 'and Evals, and move to Done when verified. Respect holds and required review and live checks. '
     + 'If a gap remains, name it and act on it. Do not poll the old session.'
@@ -68,7 +70,8 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
   }
   const triggerId = await eligible(db)
   if (!triggerId) return false
-  const { client, credentialDigest } = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, triggerId)
+  const { client, credentialDigest } = await connect(db, resolver, writer.organizationId,
+    writer.intent.instanceId, triggerId)
   if (credentialDigest !== link.credentialDigest) return false
   return db.$transaction(async tx => {
     const all = await physicalT3OrganizePolicy(tx, { threadId, registrationId: link.environmentId,

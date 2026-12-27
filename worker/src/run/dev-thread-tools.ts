@@ -13,8 +13,9 @@ import { configureTicketThread, followThreadConfig } from './dev-ticket-config.j
 import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { moveTicketThread } from './dev-ticket-move.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
-import { currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
-import { publication, publishTicket } from './dev-ticket-pull-request.js'
+import { currentWorkspace, currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
+import { mergedTicketEvidence } from './dev-ticket-merged-evidence.js'
+import { publication, publisher, publishTicket } from './dev-ticket-pull-request.js'
 import {
   digest, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader,
 } from './dev-ticket-workspace.js'
@@ -59,6 +60,15 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     else if (writer) route = await currentWriter(prisma, writer, link, readRoutes)
   }
   await revalidate()
+  if (name === 'dev_thread_read' && linkArgs.extend({ mergedEvidence: z.literal(true) }).safeParse(args).success) {
+    if (!writer || !ctx.consumedSources) throw new Error('No ticket writer for this session.')
+    const workspace = await currentWorkspace(prisma, writer, link, readRoutes)
+    const evidence = await mergedTicketEvidence(writer, await publisher(workspace, { maxReadBytes: 2_000_000 }))
+    await revalidate()
+    await currentWorkspace(prisma, writer, link, readRoutes)
+    ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
+    return evidence
+  }
   const coordinated = writer && await coordinationSession(prisma, writer)
   if (name === 'dev_thread_move') {
     if (!writer) throw new Error('No writer reservation for this session.')

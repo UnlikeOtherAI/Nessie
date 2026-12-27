@@ -116,8 +116,10 @@ export const DEV_THREAD_TOOLS = [
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
     'Read a page of activity from a linked ticket thread (newest first, 15 items by default; pass limit up to 100 if more context is needed). ticketUsage counts the tokens the ticket has used so far, by '
     + 'role, model and effort. A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '
-    + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId.',
-    { sessionId, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
+    + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId. '
+    + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
+    + 'even if the original T3 session is offline. Null ancestry is unknown.',
+    { sessionId, mergedEvidence: { type: 'boolean' }, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
     ['sessionId'], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,
     { sessionId, timeoutMs: { type: 'integer', maximum: 30_000 } }, ['sessionId'], true),

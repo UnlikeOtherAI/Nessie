@@ -299,7 +299,8 @@ export async function followHandedOffSession(deps: {
         throw error
       })
       if (deps.destination && found?.thread.threadId !== deps.destination.threadId) continue
-      if (!found || found.thread.movedTo || !found.thread.worktreePath || !canAdoptThreadModel(writer, proj, found.thread)) continue
+      if (!found || found.thread.movedTo || !found.thread.worktreePath
+        || !canAdoptThreadModel(writer, proj, found.thread)) continue
       if (await db.devThreadLink.count({
         where: { environmentId: row.id, threadId: found.thread.threadId, id: { not: link.id } },
       })) continue

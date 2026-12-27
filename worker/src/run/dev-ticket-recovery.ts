@@ -41,12 +41,14 @@ export async function recoverTicketThread(ctx: BuiltinToolRuntimeContext, args: 
   const route = await currentWriter(prisma, writer, link, readRoutes)
   if (refresh && link.threadId && auth.triggerId && ctx.mcpSecrets) {
     const resolver = ctx.mcpSecrets.resolver
-    const { client, credentialDigest } = await connect(prisma, resolver, auth.organizationId, currentAuth.env.instanceId, auth.triggerId)
+    const { client, credentialDigest } = await connect(prisma, resolver, auth.organizationId,
+      currentAuth.env.instanceId, auth.triggerId)
     if (credentialDigest !== link.credentialDigest) throw new Error('The T3 sign-in changed.')
     const page = await client.read(link.threadId, { limit: 1 }, 50)
     if (page.thread.movedTo) {
       const moved = await followHandedOffSession({ db: prisma, writer, link, route, readRoutes, resolver, connect,
-        destination: page.thread.movedTo, encryption: ring, triggerId: auth.triggerId, ownerUserId: currentAuth.ownerUserId })
+        destination: page.thread.movedTo, encryption: ring, triggerId: auth.triggerId,
+        ownerUserId: currentAuth.ownerUserId })
       if (!moved) throw new Error('Could not verify the destination Computer. Do not start another writer.')
       return { sessionId: link.id, environmentId: moved.env.id, state: moved.link.state, moved: true,
         choice: moved.writer.intent.choice, ...launchEvidence(moved.writer) }

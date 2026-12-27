@@ -30,9 +30,6 @@ export const syncTicketMerges = async (
       WITH batch AS (
         SELECT id FROM agent_ticket_work WHERE status = 'active' AND project_id = ${source.projectId}::uuid
           AND organization_id = ${source.organizationId}::uuid
-          AND (delivery_receipt ? 'deliveryPolicy' OR delivery_receipt ? 'hold'
-            OR EXISTS (SELECT 1 FROM tasks t JOIN projects p ON p.id = t.project_id
-              WHERE t.id = agent_ticket_work.task_id AND (t.live_verification_required OR p.live_verification_required)))
           AND starts_with(lower(pull_request_url), lower(${'https://github.com/' + name + '/pull/'}))
           AND (delivery_receipt->'merge' IS NULL
             OR delivery_receipt->'repository'->>'epochId' IS DISTINCT FROM ${connection.authorityEpochId}

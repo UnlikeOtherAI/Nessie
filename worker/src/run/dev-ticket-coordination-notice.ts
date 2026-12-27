@@ -1,10 +1,9 @@
 import type { DevT3Client } from '@nessie/mcp-manage'
-import { redactDetectedSecrets } from '@nessie/schemas'
 import { digest } from './dev-ticket-workspace.js'
 import { randomUUID } from 'node:crypto'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { createApprovalRequestOnce, mayReviewTicketDecision } from '@nessie/team-admin'
-import { APPROVAL_ACTIONS, HumanAuthorizationOriginSchema, UiLanguageSchema } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, HumanAuthorizationOriginSchema, redactDetectedSecrets, UiLanguageSchema } from '@nessie/schemas'
 import { createApprovalUserAlerts, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission, type PgRealtimeTransport } from '@nessie/runtime'
 import { openApprovalCard } from './approval-card.js'
@@ -92,9 +91,11 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
     // Keep question text off the approval record, ticket, alerts and logs. Only the private card
     // can quote a known scope or cost question. Never copy a secret, command or pre-filled answer.
     let content = approval.reason
-    if (client && link.threadId && item.requestId && item.questionDigest && (scopeDecision || item.verdict === 'spend')) {
+    if (client && link.threadId && item.requestId && item.questionDigest
+      && (scopeDecision || item.verdict === 'spend')) {
       const question = await client.readQuestion(link.threadId, item.requestId).catch(() => null)
-      if (question && digest(question) === item.questionDigest && question.questions.every(q => q.initialAnswer === undefined)) {
+      if (question && digest(question) === item.questionDigest
+        && question.questions.every(q => q.initialAnswer === undefined)) {
         const quote = question.questions.map(q => q.question).join('\n').slice(0, 1800)
         if (redactDetectedSecrets(quote) === quote) content += '\n\n' + quote.split('\n').map(line => '    ' + line).join('\n')
       }
