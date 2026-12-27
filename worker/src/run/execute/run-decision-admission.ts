@@ -1,3 +1,4 @@
+import { JEV_MODEL_ID } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 import { serializeDecisionRequest, type DecisionModelClient, type LedgerAttribution,
   type RunDecisionEvaluator } from '@nessie/runtime'
@@ -24,7 +25,7 @@ export const createAdmittedRunDecision = (
   }
   const state = { ...input.state, protectedRunContext: messages }
   const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
-  const body = serializeDecisionRequest('typesafe-ai/jev', state, input.questions)
+  const body = serializeDecisionRequest(JEV_MODEL_ID, state, input.questions)
   const inputTokens = new TextEncoder().encode(body).length + 4096
   // Each admitted criterion yields one finite numeric probability and a choice.
   // UTF8 keys plus generous numeric/protocol framing bound the complete response.
@@ -59,7 +60,7 @@ export const createAdmittedRunDecision = (
           await context.assertContextSources?.()
           const archive = context.archiveProviderRequest
           if (!archive) throw new ContextDurabilityError('Finite decisions require canonical request archival')
-          return await archive({ ...wire, model: 'typesafe-ai/jev', protocol: 'jev_evaluate' })
+          return await archive({ ...wire, model: JEV_MODEL_ID, protocol: 'jev_systemone' })
         } catch (error) { preDispatchFailure = true; throw error }
       },
       timeoutMs: Math.min(input.timeoutMs ?? 10_000, reservation.maxActiveMs),

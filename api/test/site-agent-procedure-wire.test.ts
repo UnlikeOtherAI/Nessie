@@ -41,12 +41,12 @@ const fixture = (answers: unknown[]) => {
     baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek', apiKey: 'synthetic-test-key',
     requestHeaders: async (usage) => { headerAttributions.push(usage); return { 'X-Test-Delegation': 'synthetic' } },
     transport: { resolveHost: async () => ['8.8.8.8'], fetchImpl: async (url, init) => {
-      assert.equal(url.toString(), 'https://ledger.unlikeotherai.com/v1/vercel/evaluate')
+      assert.equal(url.toString(), 'https://ledger.unlikeotherai.com/v1/typesafe/systemone')
       assert.equal(init.method, 'POST')
       assert.equal(init.redirect, 'manual')
       assert.equal(new Headers(init.headers).get('x-test-delegation'), 'synthetic')
       const body = JSON.parse(init.body as string) as EvaluationWire
-      assert.equal(body.model, 'typesafe-ai/jev')
+      assert.equal(body.model, 'jev-latest')
       assert.equal('messages' in body, false, 'Jev uses the evaluation wire, never a chat prompt')
       assert.deepEqual(Object.keys(body.questions), ['privacy'])
       assert.equal(body.questions.privacy!.type, 'choice')
@@ -54,8 +54,8 @@ const fixture = (answers: unknown[]) => {
       wires.push(body); events.push('jev_http')
       const answer = answers[wires.length - 1]
       assert.notEqual(answer, undefined, 'Unexpected extra review must not silently receive a safe answer')
-      return Response.json({ model: 'typesafe-ai/jev', answers: { privacy: answer },
-        usage: { inputTokens: 2110, outputTokens: 47 } })
+      return Response.json({ model: 'jev-latest', answers: { privacy: answer },
+        usage: { input_tokens: 2110, output_tokens: 47 } })
     } },
     recordUsage: async (...record) => { metered.push(record) },
   })
@@ -86,8 +86,8 @@ test('generic target and full private context are distinct on the actual Jev HTT
   assert.equal(JSON.stringify(result).includes('Květinka'), false)
   assert.equal(JSON.stringify(result).includes(original.page.epoch), false)
   const [invocations, usage] = f.metered[0]!
-  assert.equal(invocations[0]!.provider, 'vercel')
-  assert.equal(invocations[0]!.metadata?.wireProtocol, 'jev_evaluate')
+  assert.equal(invocations[0]!.provider, 'typesafe')
+  assert.equal(invocations[0]!.metadata?.wireProtocol, 'jev_systemone')
   assert.deepEqual(invocations[0]!.usage, { inputTokens: 2110, outputTokens: 47 })
   assert.equal(usage.teamId, original.usage.teamId)
   assert.equal(f.headerAttributions[0]!.userId, original.usage.userId)

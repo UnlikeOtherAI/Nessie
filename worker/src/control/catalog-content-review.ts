@@ -1,3 +1,4 @@
+import { JEV_MODEL_ID } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
@@ -57,7 +58,7 @@ export const executeCatalogContentReview = async (
         leaseUntil: new Date(Date.now() + CHECK_LEASE_MS) }),
     })
     await write({ state: result.state, units: result.units as Prisma.InputJsonValue,
-      model: 'typesafe-ai/jev', completedAt: new Date(), leaseToken: null, leaseUntil: null,
+      model: JEV_MODEL_ID, completedAt: new Date(), leaseToken: null, leaseUntil: null,
       result: { complete: result.state === 'clean', digest: row.digest } })
   } catch (error) {
     if (signal?.aborted) {

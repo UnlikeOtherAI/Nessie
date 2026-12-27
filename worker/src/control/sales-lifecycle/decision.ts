@@ -1,10 +1,11 @@
+import { JEV_MODEL_ID } from '@nessie/schemas'
 import type { DecisionAnswer, DecisionQuestion } from '@nessie/runtime'
 import type { SalesStage } from '@nessie/schemas'
 
 // Stage keys start with a lower-case letter. The reserved choice cannot
 // collide with a team-defined stage, even after a rename.
 const ABSTAIN = '_abstain'
-export const SALES_MODEL = 'typesafe-ai/jev'
+export const SALES_MODEL = JEV_MODEL_ID
 
 export const stageQuestion = (stages: SalesStage[]): DecisionQuestion => ({
   type: 'choice',

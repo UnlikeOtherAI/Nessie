@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { captureScheduledLaunchOrigin, createAgentTrigger, updateAgentTrigger } from '@nessie/team-admin'
-import { triggerVisibilityRevision } from '@nessie/schemas'
+import { triggerVisibilityRevision, UntrustedInputReceiptSchema } from '@nessie/schemas'
 import { processUntrustedInput } from '../../src/control/untrusted-input.js'
 import { dispatchWebhookTrigger } from '../../src/control/trigger-webhook.js'
 import { runDatabaseTest } from './support.js'
@@ -45,7 +45,10 @@ runDatabaseTest('untrusted intake stays isolated under forced clear, replay, rev
   await screen(first.id)
   assert.equal(calls, 1)
   const result = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: first.id } })
-  assert.deepEqual(result.payload, { kind: 'untrustedInput', rubric: 1, model: 'typesafe-ai/jev',
+  assert.equal(UntrustedInputReceiptSchema.safeParse({
+    kind: 'untrustedInput', rubric: 1, model: 'typesafe-ai/jev', outcome: 'clear',
+  }).success, true)
+  assert.deepEqual(result.payload, { kind: 'untrustedInput', rubric: 1, model: 'jev-latest',
     outcome: 'clear', category: 'Events' })
   await dispatchWebhookTrigger(prisma, { triggerId: trigger.id, launchRevision: trigger.launchRevision,
     dedupeKey: randomUUID(), payload: { text: 'ordinary dispatcher' } }, s.admission)

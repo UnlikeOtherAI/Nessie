@@ -20,14 +20,14 @@ const request = {
   },
 }
 const response = () => ({
-  model: 'typesafe-ai/jev',
+  model: 'jev-1.13.0',
   answers: {
     decision: {
       type: 'choice', choice: 'proposed',
       probabilities: { proposed: 0.95, confirmed: 0.04, unrelated: 0.01 },
     },
   },
-  usage: { inputTokens: 300, outputTokens: 32 },
+  usage: { input_tokens: 300, output_tokens: 32 },
 })
 const transport = (fetchImpl: PinnedFetch) => ({ fetchImpl, resolveHost: async () => ['8.8.8.8'] })
 const base = { baseUrl: 'https://ledger.unlikeotherai.com/v1/openai', apiKey: 'synthetic-test-key' }
@@ -43,20 +43,21 @@ test('Ledger evaluation preserves enum options, signed attribution, and input/ou
       return { 'X-Test-Provenance': 'signed' }
     },
     transport: transport(async (url, init) => {
-      // Ledger's unified Vercel connector; the old `vercel-evaluate` service is gone.
-      assert.equal(url.toString(), 'https://ledger.unlikeotherai.com/v1/vercel/evaluate')
+      assert.equal(url.toString(), 'https://ledger.unlikeotherai.com/v1/typesafe/systemone')
       assert.equal(new Headers(init?.headers).get('X-Test-Provenance'), 'signed')
       const body = JSON.parse(init?.body as string)
       assert.deepEqual(body.questions, request.questions)
-      assert.equal(body.model, 'typesafe-ai/jev')
+      assert.equal(body.model, 'jev-latest')
       assert.equal(body.messages, undefined)
       assert.equal(init?.redirect, 'manual')
       return Response.json(response())
     }),
     recordUsage: async (invocations, attribution) => {
-      assert.equal(invocations[0]?.provider, 'vercel')
+      assert.equal(invocations[0]?.provider, 'typesafe')
+      assert.equal(invocations[0]?.model, 'jev-latest')
+      assert.equal(invocations[0]?.metadata?.['resolvedModel'], 'jev-1.13.0')
       assert.equal(invocations[0]?.metadata?.['utilityPurpose'], 'decision')
-      assert.equal(invocations[0]?.metadata?.['wireProtocol'], 'jev_evaluate')
+      assert.equal(invocations[0]?.metadata?.['wireProtocol'], 'jev_systemone')
       assert.equal(invocations[0]?.metadata?.['providerInputEvidenceRef'], 'fixture-evidence')
       assert.match(String(invocations[0]?.metadata?.['providerInputBodyHash']), /^[a-f0-9]{64}$/)
       assert.deepEqual(invocations[0]?.usage, { inputTokens: 300, outputTokens: 32 })
@@ -205,7 +206,7 @@ const answering = (
   inspect?.(body, url.toString())
   const [id] = Object.keys(body.questions)
   return Response.json({
-    model: 'typesafe-ai/jev', answers: { [id!]: answer }, usage: { inputTokens: 120, outputTokens: 8 },
+    model: 'jev-latest', answers: { [id!]: answer }, usage: { input_tokens: 120, output_tokens: 8 },
   })
 }
 
@@ -224,12 +225,12 @@ test('a yes/no question is one signed, metered boolean question', async () => {
     transport: transport(async (url, init) => {
       assert.equal(new Headers(init?.headers).get('X-Test-Provenance'), 'signed')
       assert.equal(new Headers(init?.headers).get('Authorization'), `Bearer ${base.apiKey}`)
-      return answering({ type: 'boolean', probability: 0.91 }, (body, target) => {
-        assert.equal(target, 'https://ledger.unlikeotherai.com/v1/vercel/evaluate')
-        assert.equal(body.model, 'typesafe-ai/jev')
+      return answering({ type: 'noul', noul: 0.91 }, (body, target) => {
+        assert.equal(target, 'https://ledger.unlikeotherai.com/v1/typesafe/systemone')
+        assert.equal(body.model, 'jev-latest')
         // Text is a state in its own right; it is not wrapped in a record.
         assert.equal(body.state, 'helo, i wnat my mony back pls!! objednávka dorazila rozbitá')
-        assert.deepEqual(Object.values(body.questions), [question])
+        assert.deepEqual(Object.values(body.questions), [{ ...question, type: 'noul' }])
       })(url, init)
     }),
     recordUsage: async (invocations, attribution) => {
@@ -294,10 +295,11 @@ test('a malformed yes/no answer is refused', async () => {
     .classify({ state: 'I want my money back.', question, usage: typedUsage })
 
   for (const answer of [
-    { type: 'boolean', probability: 1.4 },
-    { type: 'boolean', probability: -0.1 },
-    { type: 'boolean', probability: 'likely' },
-    { type: 'boolean' },
+    { type: 'noul', noul: 1.4 },
+    { type: 'noul', noul: -0.1 },
+    { type: 'noul', noul: 'likely' },
+    { type: 'noul' },
+    { type: 'boolean', probability: 0.9 },
     { type: 'verdict', probability: 0.5 },
   ]) {
     await assert.rejects(ask(answer), /malformed answer/, JSON.stringify(answer))

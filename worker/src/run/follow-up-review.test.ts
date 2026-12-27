@@ -178,7 +178,9 @@ test('review spend beyond the target does not prevent completion follow-ups', as
   })
   assert.equal(result.exhaustedBudget, null)
   assert.equal(result.iterations, 5)
-  assert.equal(result.totalTokensUsed, 500_000)
+  // The fifth answer follows four reviews without tool work. It incurs no fifth review charge.
+  assert.equal(reviews, 4)
+  assert.equal(result.totalTokensUsed, 400_000)
   assert.equal(result.finalText, 'Disk: 1 TB.')
 })
 
