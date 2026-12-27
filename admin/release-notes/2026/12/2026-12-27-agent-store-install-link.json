@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check direct Agent Store install links",
+  "changes": [
+    "The standalone Agent Store fixture now tracks route replacements. The install check verifies that a direct link opens the form once and Cancel returns to the listing without adding an agent."
+  ]
+}

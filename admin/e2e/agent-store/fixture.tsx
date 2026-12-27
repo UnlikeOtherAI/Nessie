@@ -3,12 +3,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from 'i18next'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
+import { createMemoryRouter, Outlet, RouterProvider, useLocation } from 'react-router-dom'
 
 import { AgentStoreSection } from '../../src/components/features/agent-store/AgentStoreSection'
 import { AppsPage } from '../../src/pages/AppsPage'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { AgentStoreReviewPage } from '../../src/pages/admin/AgentStoreReviewPage'
 import { AgentStoreSubmissionPage } from '../../src/pages/admin/AgentStoreSubmissionPage'
 import { AgentListingPage } from '../../src/pages/AgentListingPage'
@@ -126,8 +127,15 @@ const routeDefinitions = [
   },
   { element: framed(<LeftTo />), path: '*' },
 ]
-const router = createMemoryRouter(navigationJourney
-  ? [{ element: <NavigationFixtureFrame />, children: routeDefinitions }] : routeDefinitions,
+// PhoneNavigationProvider tracks each replacement in the shell. The standalone
+// fixture needs that same key for the redirect after a link's intent is consumed.
+const StoreOutlet = () => {
+  useTrackLocationKey()
+  return <Outlet />
+}
+const router = createMemoryRouter([
+  { element: navigationJourney ? <NavigationFixtureFrame /> : <StoreOutlet />, children: routeDefinitions },
+],
 { basename, initialEntries: [`${basename === '/' ? '' : basename}${entry}`] })
 Object.assign(window, { __agentStoreRouter: router })
 

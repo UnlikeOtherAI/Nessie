@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-import { calls, leftTo, openAt, shoot } from './helpers.mjs'
+import { address, calls, leftTo, openAt, shoot } from './helpers.mjs'
 
 /**
  * Adding a listing: the model prefilled from the recommendation and changed,
@@ -124,6 +124,12 @@ export const installSteps = async (context, viewport) => {
 
   // A link an agent writes can land on the dialog; the instruction is consumed.
   const linked = await openAt(context, '/admin/agent-store/refund-desk?add=true')
-  await linked.getByRole('dialog', { name: 'Add Refund Desk to Customer Support' }).waitFor()
+  const linkedDialog = linked.getByRole('dialog', { name: 'Add Refund Desk to Customer Support' })
+  await linkedDialog.waitFor()
+  assert.equal(await address(linked), '/admin/agent-store/refund-desk?install=refund-desk')
+  await linkedDialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await linkedDialog.waitFor({ state: 'hidden' })
+  assert.equal(await address(linked), '/admin/agent-store/refund-desk')
+  assert.deepEqual(await calls(linked), [], 'opening and dismissing the link never installs the agent')
   await linked.close()
 }

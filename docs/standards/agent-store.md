@@ -166,7 +166,10 @@ their reads enforce current reviewer or publishing-team management authority.
 
 The fixture browser suite is `test:e2e:agent-store`. Its listing checks open
 Release Notes Writer from the Team filter and Refund Desk from its direct
-address. Each listing has its own instructions and install plan. The Apps comparison is
+address. Each listing has its own instructions and install plan. The install
+journey checks that a direct `?add=true` link opens the form once, replaces
+the instruction with `?install=<slug>`, and returns to the listing on Cancel
+without submitting. The Apps comparison is
 `test:e2e:agent-store:apps`. The [real-stack suite](../testing/agent-store-real.md)
 is `test:e2e:agent-store-real`: it drives the real API and embedded worker with
 deterministic model responses and checks persisted documents, schedules,
