@@ -172,7 +172,7 @@
       "title": "Annulation et historique",
       "items": [
         "Les lignes supprimées, les colonnes retirées et les tableaux supprimés sont conservés 30 jours et peuvent être restaurés, qu’une personne ou un agent les ait supprimés. Si seules certaines lignes peuvent être restaurées, Nessie indique le nombre de lignes restaurées et la cause de l’erreur.",
-        "<strong>Historique</strong>, dans le menu <strong>Plus</strong> du tableau, liste chaque modification, la plus récente en premier : qui a changé quoi et quand. Une entrée de lignes supprimées ou de colonne retirée a <strong>Restaurer</strong>. Pour voir les modifications plus anciennes, utilisez le bouton en bas de l’historique.",
+        "<strong>Historique</strong>, dans le menu <strong>Plus</strong> du tableau, liste chaque modification, la plus récente en premier : qui a changé quoi et quand. Une entrée de lignes supprimées ou de colonne retirée a <strong>Restaurer</strong>. Pour voir les modifications plus anciennes, utilisez le bouton en bas de l’historique. Si une ligne ou des modifications antérieures ne se chargent pas, réessayez sans quitter la page. Les entrées déjà affichées restent visibles.",
         "<strong>Supprimés récemment</strong>, sous la liste des Tableaux quand elle contient quelque chose, liste les tableaux supprimés avec <strong>Restaurer</strong>. Les propriétaires et administrateurs de l’organisation peuvent aussi choisir <strong>Tout supprimer définitivement</strong>, ce qui est irréversible."
       ]
     },

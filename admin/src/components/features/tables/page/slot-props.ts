@@ -60,6 +60,6 @@ export type TableImportSlotProps = {
 
 /** `grid/TableRowSlot.tsx`: one row's page on a phone, `/tables/:tableId/rows/:rowId`. */
 export type TableRowSlotProps = {
-  tableId: string
+  detail: TableDetailResponse
   rowId: string
 }

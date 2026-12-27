@@ -35,6 +35,58 @@ export async function checkListRecovery(page, fixture) {
     assert.deepEqual(await page.evaluate(() => window.tablesFixture.readActivity()), { list, bin, mutations: [] }, query)
   }
   await checkSetupRecovery(page, fixture)
+  await checkRowRecovery(page, fixture)
+  await checkHistoryRecovery(page, fixture)
+}
+
+async function checkRowRecovery(page, fixture) {
+  const target = '7b000000-0000-4000-8000-000000000001'
+  const row = page.getByTestId('table-row-screen')
+  const query = {
+    version: '0', mode: 'records', from: 'venues', take: 1,
+    where: { kind: 'predicate', field: 'id', op: 'eq', value: 'r-1' },
+  }
+  for (const recover of ['table', 'row']) {
+    await page.goto(`${fixture}?page=row&recover=${recover}`)
+    if (recover === 'table') {
+      const failed = page.getByTestId('table-open-failed')
+      await failed.getByText("We couldn't open this table", { exact: true }).waitFor()
+      await failed.getByRole('button', { name: 'Try again', exact: true }).click()
+    } else {
+      const alert = row.getByRole('alert')
+      await alert.getByText("That didn't work. Try again in a moment.", { exact: true }).waitFor()
+      await alert.getByRole('button', { name: 'Retry', exact: true }).click()
+    }
+    const field = row.getByTestId('row-field-town').locator('input')
+    await field.waitFor()
+    assert.equal(await field.inputValue(), 'Hollowmere')
+    assert.equal(await page.locator('main').getAttribute('data-fixture-path'), `/knowledge-base/tables/${target}/rows/r-1`)
+    const expected = recover === 'row' ? [query, query] : [query]
+    assert.deepEqual(await page.evaluate(() => window.tablesFixture.rowActivity()), {
+      detailsRead: recover === 'table' ? 2 : 1, rowQueries: expected,
+      mutations: expected.map(() => `POST /api/v1/tables/${target}/query`),
+    })
+  }
+}
+
+async function checkHistoryRecovery(page, fixture) {
+  await page.goto(`${fixture}?page=table&history=retry&open=More&then=History`)
+  const drawer = page.getByTestId('table-history')
+  const entries = drawer.getByTestId('history-entry')
+  const retry = drawer.getByRole('alert').getByRole('button', { name: 'Retry', exact: true })
+  await retry.click()
+  await drawer.getByRole('button', { name: 'The Copper Kettle', exact: true }).waitFor()
+  assert.equal(await entries.count(), 2)
+  await drawer.getByRole('button', { name: 'Show earlier changes', exact: true }).click()
+  await retry.waitFor()
+  assert.equal(await entries.count(), 2)
+  await retry.click()
+  await entries.filter({ hasText: 'Miro Tannick imported 4,318 rows' }).waitFor()
+  assert.equal(await entries.count(), 5)
+  assert.equal(await drawer.getByRole('alert').count(), 0)
+  assert.deepEqual(await page.evaluate(() => window.tablesFixture.transfer.historyReads()),
+    ['', '', '?cursor=before-59', '?cursor=before-59'])
+  assert.equal(await page.evaluate(() => window.tablesFixture.transfer.restoredColumns()), 0)
 }
 
 /** Setup failed before this visit. No request exists to repeat until a person submits one. */

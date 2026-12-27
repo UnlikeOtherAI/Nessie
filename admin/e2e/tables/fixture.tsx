@@ -42,6 +42,7 @@ import '../../src/providers/notifications.css'
  *   view=<id>              with page=table: a saved view is open (mock-data.ts → VIEW_ID)
  *   bin=some|empty         what Recently deleted holds
  *   recover=list|bin|both  first read of each selected list fails with HTTP 500
+ *   recover=table|row      first table detail or row read fails with HTTP 500
  *   full=1                 with page=table: Venues holds as many rows as a table may
  *   latency=<ms>           every answer waits this long, as a distant server does
  *   rows=ok|error          with page=table: the grid's rows read, or "That took too long"
@@ -75,6 +76,7 @@ import '../../src/providers/notifications.css'
  *   into=1                 with page=import: the rows go into Venues
  *   upload=1               with page=import: a file is already uploaded (step 2)
  *   history=full           History lists one change of each kind, with Restore
+ *   history=retry          History has two pages and refuses the first read of each
  *   page=card              the table card in a conversation; card=table|view|project|deleted|hidden
  *   project=events|public  the screen is opened from that project's Docs (`/projects/:id/docs/tables…`):
  *                          its list holds only its tables, and new tables start as its own
@@ -97,7 +99,7 @@ const switches: TablesFixtureSwitches = {
   create: pick('create', ['ok', 'preparing', 'unavailable', 'refused'] as const, 'ok'),
   table: pick('table', ['ok', 'deleted', 'missing', 'error'] as const, 'ok'),
   bin: pick('bin', ['some', 'empty'] as const, 'some'),
-  recover: pick('recover', ['none', 'list', 'bin', 'both'] as const, 'none'),
+  recover: pick('recover', ['none', 'list', 'bin', 'both', 'table', 'row'] as const, 'none'),
   full: params.get('full') === '1',
   latency: Math.max(0, Number(params.get('latency') ?? 0) || 0),
   grid: {
@@ -114,7 +116,7 @@ const switches: TablesFixtureSwitches = {
     file: pick('file', ['ok', 'workbook', 'unsupported', 'unreadable', 'tooMany'] as const, 'ok'),
     run: pick('run', ['done', 'skipped', 'failed'] as const, 'done'),
     firstImport: params.get('firstImport') === '1',
-    history: pick('history', ['off', 'full'] as const, 'off'),
+    history: pick('history', ['off', 'full', 'retry'] as const, 'off'),
   },
 }
 const fixture = installTablesApi(switches)

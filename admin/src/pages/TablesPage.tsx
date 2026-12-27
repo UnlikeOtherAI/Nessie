@@ -70,12 +70,14 @@ export const TablePage = whenTablesOn(() => <TableOne />)
 
 const TableOne = () => {
   const { t } = useTranslation('tables')
-  const { tableId = '' } = useParams<{ tableId: string }>()
+  const { rowId, tableId = '' } = useParams<{ rowId?: string; tableId: string }>()
   const table = useTable(tableId)
   const openRoute = useOpenRoute()
   const paths = useTablesPaths()
-  if (table.data) return <TableScreen detail={table.data} key={table.data.table.id} />
   if (table.isError && isTableNotAvailable(table.error)) return <NotFoundPage />
+  if (table.data) return rowId
+    ? <TableRowSlot detail={table.data} key={`${tableId}:${rowId}`} rowId={rowId} />
+    : <TableScreen detail={table.data} key={table.data.table.id} />
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader leading={<TablesMark />} onBack={() => void openRoute(paths.list)}
@@ -89,11 +91,4 @@ const TableOne = () => {
 }
 
 /** `…/tables/:tableId/rows/:rowId`: one row, as a phone edits it; a table that is not the reader's is not found. */
-export const TableRowPage = whenTablesOn(() => <TableRowOne />)
-
-const TableRowOne = () => {
-  const { rowId = '', tableId = '' } = useParams<{ rowId: string; tableId: string }>()
-  const table = useTable(tableId)
-  if (table.isError && isTableNotAvailable(table.error)) return <NotFoundPage />
-  return <TableRowSlot rowId={rowId} tableId={tableId} />
-}
+export const TableRowPage = whenTablesOn(() => <TableOne />)
