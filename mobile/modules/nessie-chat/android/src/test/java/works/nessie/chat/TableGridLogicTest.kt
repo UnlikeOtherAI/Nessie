@@ -127,6 +127,16 @@ class TableGridLogicTest {
     }
 
     @Test
+    fun aLiveReadCannotGrantAnOpenEditorPermissionToOverwriteANewerVersion() {
+        val old = row("r1", 3, "name" to text("Old"))
+        val latest = row("r1", 4, "name" to text("Theirs"))
+        assertEquals(old, tableEditBase(old, latest, "name", text("Mine")))
+        assertNull(tableEditBase(old, latest, "name", text("Old")))
+        assertNull(tableEditBase(old, latest, "name", text("Theirs")))
+        assertNull(tableEditBase(old, row("r2", 1), "name", text("Mine")))
+    }
+
+    @Test
     fun aRefusedChangeShowsTheOldValueAgain() {
         val changed = TableCellOverlay().put("r1", "name", text("New"), 1)
         assertEquals(text("New"), changed.appliedTo(rows).first().values["name"])

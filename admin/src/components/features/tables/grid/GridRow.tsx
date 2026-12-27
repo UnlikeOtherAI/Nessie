@@ -17,6 +17,7 @@ export type GridRowEvents = {
   doubleClick: (cell: GridCell) => void
   toggle: (cell: GridCell) => void
   check: (row: TableRow) => void
+  changeDraft: (text: string) => void
   commit: (commit: CellCommit) => void
   cancel: () => void
 }
@@ -102,9 +103,9 @@ export const GridRow = memo(({
                 value={row.values[column.key]} yesNo={yesNo} />
             </div>
             {isEditing && editing ? (
-              <CellEditor column={column} error={editing.error} initialText={editing.initialText}
+              <CellEditor column={column} error={editing.error} text={editing.text}
                 key={`${row.id}:${column.id}`} label={column.name} onCancel={events.cancel} onCommit={events.commit}
-                pending={editing.pending} />
+                onDraftChange={events.changeDraft} />
             ) : null}
           </div>
         )

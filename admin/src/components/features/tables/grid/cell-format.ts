@@ -1,4 +1,4 @@
-import type { TableCellValue, TableChoice } from '@nessie/schemas'
+import type { TableCellValue, TableChoice, TableRow } from '@nessie/schemas'
 import { columnType, type ColumnType, type GridColumn } from './column-types'
 
 // How a cell's value reads, and how what a person typed or pasted becomes a
@@ -9,6 +9,11 @@ import { columnType, type ColumnType, type GridColumn } from './column-types'
 /** A cell that could not be read: the refusal code whose sentence says why. */
 export type CellParseError = 'invalid_value' | 'unknown_choice'
 export type CellParse = { ok: true; value: TableCellValue } | { ok: false; code: CellParseError }
+
+/** An untouched field must not revert a live update. A real edit still names the version it started on. */
+export const tableEditBase = (original: TableRow, latest: TableRow, key: string, value: TableCellValue) =>
+  original.id !== latest.id || value === (original.values[key] ?? null) || value === (latest.values[key] ?? null)
+    ? null : original
 
 const choicesOf = (column: GridColumn): TableChoice[] =>
   column.kind === 'enum' ? column.options.choices : []

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import type { TableCellValue, TableRow } from '@nessie/schemas'
 import { useToasts } from '../../../../providers/ToastProvider'
-import { copyText, editText, parseCellInput } from './cell-format'
+import { copyText, editText, parseCellInput, tableEditBase } from './cell-format'
 import type { CellCommit } from './CellEditor'
 import { columnType, type GridColumn } from './column-types'
 import {
@@ -26,7 +26,20 @@ type ControllerInput = {
   canEdit: boolean
 }
 
-export type GridEditing = { cell: GridCell; initialText: string; error: string | null; pending: boolean }
+export type GridEditing = {
+  cell: GridCell
+  /** Keep the version and value that were on screen when the edit started. */
+  original: TableRow
+  columnId: string
+  text: string
+  error: string | null
+}
+
+const locate = (rows: readonly TableRow[], columns: readonly GridColumn[], rowId: string, columnId: string) => {
+  const row = rows.findIndex((entry) => entry.id === rowId)
+  const col = columns.findIndex((column) => column.id === columnId)
+  return row < 0 || col < 0 ? null : { row, col }
+}
 
 /**
  * The grid's cursor: which cell (or block) is selected, which one is being
@@ -42,6 +55,14 @@ export const useGridController = ({
   const { pushToast } = useToasts()
   const [range, setRange] = useState<GridRange | null>(null)
   const [editing, setEditing] = useState<GridEditing | null>(null)
+  // A live read can move the row or column, or remove it entirely. Never
+  // let the occupant of the old coordinates inherit the open editor.
+  if (editing && (!canEdit || rows[editing.cell.row]?.id !== editing.original.id
+    || columns[editing.cell.col]?.id !== editing.columnId)) {
+    const cell = canEdit ? locate(rows, columns, editing.original.id, editing.columnId) : null
+    setEditing(cell ? { ...editing, cell } : null)
+    setRange(cell ? { anchor: cell, focus: cell } : null)
+  }
   const bounds = { rows: rows.length, cols: columns.length }
   // What is on screen when a save answers, which is later than the press that made it.
   const latest = useRef({ columns, editing, rows })
@@ -58,8 +79,8 @@ export const useGridController = ({
     if (!canEdit || !column || !row) return
     if (columnType(column) === 'boolean') { toggle(cell); return }
     setRange({ anchor: cell, focus: cell })
-    setEditing({ cell, initialText: typed ?? editText(column, row.values[column.key], locale), error: null,
-      pending: false })
+    setEditing({ cell, original: row, columnId: column.id,
+      text: typed ?? editText(column, row.values[column.key], locale), error: null })
   }
 
   const toggle = (cell: GridCell) => {
@@ -71,13 +92,12 @@ export const useGridController = ({
   }
 
   /** A refused value: its cell opens again with what was typed and why, unless another cell is being edited. */
-  const reopen = (rowId: string, columnId: string, text: string, sentence: string) => {
+  const reopen = (original: TableRow, columnId: string, text: string, sentence: string) => {
     const now = latest.current
-    const cell = { row: now.rows.findIndex((row) => row.id === rowId),
-      col: now.columns.findIndex((column) => column.id === columnId) }
-    if (now.editing || cell.row < 0 || cell.col < 0) { pushToast({ title: sentence, body: '' }); return }
+    const cell = locate(now.rows, now.columns, original.id, columnId)
+    if (now.editing || !cell) { pushToast({ title: sentence, body: '' }); return }
     setRange({ anchor: cell, focus: cell })
-    setEditing({ cell, initialText: text, error: sentence, pending: false })
+    setEditing({ cell, original, columnId, text, error: sentence })
     reveal(cell)
   }
 
@@ -93,22 +113,24 @@ export const useGridController = ({
   const commit = async ({ dcol, drow, text }: CellCommit): Promise<boolean> => {
     if (!editing) return true
     const { column, row } = cellAt(editing.cell)
-    if (!column || !row) { setEditing(null); return true }
+    const { original, columnId } = editing
+    if (!canEdit || column?.id !== columnId || row?.id !== original.id) { setEditing(null); return true }
     const parsed = parseCellInput(column, text, locale, yesNo)
     if (!parsed.ok) {
       setEditing({ ...editing, error: valueRefusalSentence(parsed.code, column) })
       return false
     }
-    const before = row.values[column.key] ?? null
     setEditing(null)
     moveAfterCommit(editing.cell, drow, dcol)
-    if (parsed.value === before) return true
-    void save(row, column, parsed.value).then((result) => {
-      if (result.kind === 'refused') reopen(row.id, column.id, text, result.sentence)
+    const base = tableEditBase(original, row, column.key, parsed.value)
+    if (!base) return true
+    void save(base, column, parsed.value).then((result) => {
+      if (result.kind === 'refused') reopen(original, column.id, text, result.sentence)
     })
     return true
   }
 
+  const changeDraft = (text: string) => setEditing((current) => current ? { ...current, text } : null)
   const cancel = () => setEditing(null)
 
   /** Empty every selected cell, in one write. */
@@ -164,7 +186,7 @@ export const useGridController = ({
     if (plan.rows.length || plan.skipped) void writes.saveBlock(plan.rows, plan.skipped)
   }
 
-  return { range, setRange, select, editing, startEdit, commit, cancel, toggle, onKeyDown, onCopy, onPaste }
+  return { range, setRange, select, editing, startEdit, changeDraft, commit, cancel, toggle, onKeyDown, onCopy, onPaste }
 }
 
 export type GridController = ReturnType<typeof useGridController>

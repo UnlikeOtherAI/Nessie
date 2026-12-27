@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { TableRow } from '@nessie/schemas'
 import { Input, Select, Textarea } from '../../../../shared/FormControls'
 import { Switch } from '../../../../primitives/Switch'
-import { editText, parseCellInput } from '../cell-format'
+import { editText, parseCellInput, tableEditBase } from '../cell-format'
 import { columnType, isNumericType, type GridColumn } from '../column-types'
 import type { CellSaveResult } from '../useRowWrites'
 import { valueRefusalSentence } from '../value-refusals'
@@ -31,8 +31,8 @@ export const RowField = ({ canEdit, column, locale, row, save, yesNo }: RowField
   const type = columnType(column)
   const stored = row.values[column.key]
   // The grid's overlay owns pending and saved values. Only unfinished or refused input lives here.
-  const [draft, setDraft] = useState<string | null>(null)
-  const text = draft ?? editText(column, stored, locale)
+  const [draft, setDraft] = useState<{ text: string; original: TableRow } | null>(null)
+  const text = draft?.text ?? editText(column, stored, locale)
   const revision = useRef(0)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -46,25 +46,27 @@ export const RowField = ({ canEdit, column, locale, row, save, yesNo }: RowField
 
   const edit = (value: string) => {
     revision.current += 1
-    setDraft(value)
+    setDraft((current) => ({ text: value, original: current?.original ?? row }))
     setSaved(false)
     setError(null)
   }
 
-  const commit = async (value: string) => {
+  const commit = async (value: string, original = row) => {
+    if (!canEdit || original.id !== row.id) return
     const change = ++revision.current
     setSaved(false)
     const parsed = parseCellInput(column, value, locale, yesNo)
     if (!parsed.ok) { setError(valueRefusalSentence(parsed.code, column)); return }
     setDraft(null)
     setError(null)
-    if (parsed.value === (stored ?? null)) return
+    const base = tableEditBase(original, row, column.key, parsed.value)
+    if (!base) return
     setPending(true)
-    const result = await save(row, column, parsed.value)
+    const result = await save(base, column, parsed.value)
     setPending(false)
     if (change !== revision.current) return
     if (result.kind === 'refused') {
-      if (type !== 'boolean' && type !== 'enum') setDraft(value)
+      if (type !== 'boolean' && type !== 'enum') setDraft({ text: value, original })
       setError(result.sentence)
       return
     }
@@ -75,7 +77,7 @@ export const RowField = ({ canEdit, column, locale, row, save, yesNo }: RowField
   const common = {
     'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined, disabled: !canEdit, id,
   }
-  const saveDraft = () => { if (draft !== null) void commit(draft) }
+  const saveDraft = () => { if (draft !== null) void commit(draft.text, draft.original) }
 
   let control
   if (type === 'boolean') {

@@ -54,7 +54,7 @@
     "edit": {
       "title": "Urejanje vrstic in stolpcev",
       "items": [
-        "<strong>Celice.</strong> Kliknite celico, da jo izberete. Pišite, pritisnite Enter ali dvakrat kliknite za urejanje. Enter shrani in gre navzdol, Tab shrani in gre desno, Escape pusti vrednost nespremenjeno. Kopiranje in lepljenje delujeta za eno celico in za blok celic.",
+        "<strong>Celice.</strong> Kliknite celico, da jo izberete. Pišite, pritisnite Enter ali dvakrat kliknite za urejanje. Enter shrani in gre navzdol, Tab shrani in gre desno, Escape pusti vrednost nespremenjeno. Kopiranje in lepljenje delujeta za eno celico in za blok celic. Če se vrstica med tipkanjem premakne, se z njo premakne tudi vaš popravek.",
         "<strong>Vrstice.</strong> <strong>Dodaj vrstico</strong> doda vrstico in postavi kazalec v njeno prvo celico. Označite vrstice v levem robu, da jih skupaj izbrišete ali izvozite. Če je v prvi celici potrditveno polje, ostane prazno, dokler ga ne označite. Novo vrstico lahko izpolnite tudi, če iskanje ne najde ničesar.",
         "<strong>Stolpci.</strong> <strong>+</strong> na koncu glave doda stolpec. Meni vsakega stolpca razvršča, filtrira, skriva, vstavi stolpec ob njem, ga ureja ali odstrani. Glavo povlecite za premik stolpca ali njegov rob za širino. Če želite preimenovati stolpec, kliknite njegovo ime. Vnos ali lepljenje besedila v to polje ne spremeni izbranih celic.",
         "<strong>Vrste.</strong> Stolpec je Besedilo, Dolgo besedilo, Število, Celo število, Da/Ne, Datum, Datum in čas, Izbira, E-pošta, Povezava ali Telefon. <strong>Ne sme biti prazno</strong> in <strong>Brez dvojnikov</strong> sta dve stikali v nastavitvah stolpca.",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { columnType, isNumericType, type GridColumn } from './column-types'
 import { GRID_LAYERS } from './grid-geometry'
@@ -8,11 +8,11 @@ export type CellCommit = { text: string; drow: number; dcol: number }
 
 type CellEditorProps = {
   column: GridColumn
-  /** What the field opens with: the value as typed, or the key that started editing. */
-  initialText: string
+  /** The controller keeps the draft across a virtual row unmount. */
+  text: string
+  onDraftChange: (text: string) => void
   /** The sentence under the field when the value did not fit. */
   error: string | null
-  pending: boolean
   onCommit: (commit: CellCommit) => void
   onCancel: () => void
   /** The editor's own label, for a screen reader: the column's name. */
@@ -28,10 +28,9 @@ const FIELD = 'h-full w-full min-w-0 border-0 bg-[color:var(--sheet-bg)] px-2 te
  * moves down, Tab saves and moves right, Escape abandons; a value that does
  * not fit keeps the editor open with its reason under it.
  */
-export const CellEditor = ({ column, error, initialText, label, onCancel, onCommit, pending }: CellEditorProps) => {
+export const CellEditor = ({ column, error, label, onCancel, onCommit, onDraftChange, text }: CellEditorProps) => {
   const { t } = useTranslation('tablesGrid')
   const type = columnType(column)
-  const [text, setText] = useState(initialText)
   const field = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(null)
   useEffect(() => {
     const element: HTMLElement | null = field.current
@@ -54,21 +53,21 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
     event.preventDefault()
     event.stopPropagation()
     if (action.kind === 'cancel') { settled.current = true; onCancel() }
-    if (action.kind === 'commit' && !pending) {
+    if (action.kind === 'commit') {
       settled.current = true
       onCommit({ text: field.current?.value ?? text, drow: action.drow, dcol: action.dcol })
     }
   }
   // Leaving the field saves it where it is, as a spreadsheet does; a refusal reopens the question with its reason.
   const onBlur = () => {
-    if (settled.current || pending) return
+    if (settled.current) return
     settled.current = true
     onCommit({ text: field.current?.value ?? text, drow: 0, dcol: 0 })
   }
   // A second invalid attempt can have the same error. Re-arm blur when the person edits again.
   const change = (value: string) => {
     settled.current = false
-    setText(value)
+    onDraftChange(value)
   }
   const describedBy = error ? `cell-editor-error-${column.id}` : undefined
   const common = {
@@ -87,7 +86,6 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
     control = (
       <select {...common} className={`${FIELD} py-1`} onChange={(event) => change(event.target.value)}
         onDoubleClick={() => {
-          if (pending) return
           settled.current = true
           onCommit({ text: field.current?.value ?? text, drow: 1, dcol: 0 })
         }}

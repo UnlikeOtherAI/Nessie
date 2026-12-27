@@ -162,7 +162,7 @@ internal class TableGridModel(
         val index = rows.indexOfFirst { it.id == row.id }
         val place = columns.indexOfFirst { it.id == column.id }
         if (index < 0 || place < 0) return
-        editing = Editing(rows[index], index, column, text, error)
+        editing = Editing(row, index, column, text, error)
         selection = NessieSheetRange(NessieSheetCell(index + 1, place + 1))
     }
 
@@ -198,8 +198,8 @@ internal class TableGridModel(
         }
         val row = rows.firstOrNull { it.id == open.row.id } ?: open.row
         editing = null
-        if (value == (row.values[open.column.key] ?: TableCell.Empty)) compose()
-        else save(row, open.column, value, typed = open.text)
+        val base = tableEditBase(open.row, row, open.column.key, value)
+        if (base == null) compose() else save(base, open.column, value, typed = open.text)
         if (moving && cell != null && cell.row < rows.size) {
             selection = NessieSheetRange(NessieSheetCell(cell.row + 1, cell.column))
         }

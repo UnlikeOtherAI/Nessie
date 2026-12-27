@@ -15,8 +15,13 @@ final class TableRowModel: ObservableObject {
   }
 
   @Published var phase: Phase = .loading
-  /// The editor text of each field typed over, by column key.
-  @Published var edits: [String: String] = [:]
+  struct Draft {
+    let text: String
+    let original: TableRow
+  }
+
+  /// Each field may have been started before a different live refresh.
+  @Published private(set) var edits: [String: Draft] = [:]
   /// The sentence under a field the server or this phone refused, by column key.
   @Published var problems: [String: String] = [:]
   /// A sentence for a failure no field carries.
@@ -85,11 +90,13 @@ final class TableRowModel: ObservableObject {
 
   /// The editor text of a column: what was typed, else what is stored.
   func text(_ column: TableColumn, _ row: TableRow) -> String {
-    edits[column.key] ?? tableEditText(column.style, row.values[column.key] ?? .null, locale: chatLocale())
+    edits[column.key]?.text ?? tableEditText(column.style, row.values[column.key] ?? .null, locale: chatLocale())
   }
 
   func set(_ column: TableColumn, _ text: String) {
-    edits[column.key] = text
+    guard case .shown(_, let row) = phase else { return }
+    let original = edits[column.key]?.original ?? row
+    edits[column.key] = Draft(text: text, original: original)
     problems[column.key] = nil
   }
 
@@ -97,12 +104,16 @@ final class TableRowModel: ObservableObject {
   func save() async {
     guard case .shown(let detail, let row) = phase, !busy else { return }
     var values: [String: Any] = [:]
+    var version = row.version
     var refused: [String: String] = [:]
     for column in detail.liveColumns {
-      guard let typed = edits[column.key] else { continue }
-      switch tableCellInput(column.style, typed, locale: chatLocale()) {
+      guard let draft = edits[column.key] else { continue }
+      switch tableCellInput(column.style, draft.text, locale: chatLocale()) {
       case .value(let value):
-        if value != (row.values[column.key] ?? .null) { values[column.key] = value.wire }
+        if let base = tableEditBase(draft.original, latest: row, key: column.key, value: value) {
+          version = min(version, base.version)
+          values[column.key] = value.wire
+        }
       case .refused(let code):
         refused[column.key] = tablesValueRefusal(code, style: column.style)
       }
@@ -113,7 +124,7 @@ final class TableRowModel: ObservableObject {
       edits = [:]
       return
     }
-    await update(values, version: row.version)
+    await update(values, version: version)
   }
 
   /// "Use mine": this person's values over the row as it is now.

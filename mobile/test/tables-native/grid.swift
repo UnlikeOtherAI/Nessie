@@ -16,6 +16,7 @@ func checkGrid(_ columns: [TableColumn], english: Locale, czech: Locale) {
   checkClipboard()
   checkPastedCells(columns, english: english, czech: czech)
   checkPaste(columns, english: english)
+  checkLiveEdit()
   checkOverlay()
   checkShape(columns)
 }
@@ -95,6 +96,18 @@ private func checkPaste(_ columns: [TableColumn], english: Locale) {
   check(
     empty.updates.first?.values == ["name": .null, "email": .null, "spend": .null],
     "clearing empties every selected cell")
+}
+
+private func checkLiveEdit() {
+  let old = row("r1", 3, ["name": .string("Old")])
+  let latest = row("r1", 4, ["name": .string("Theirs")])
+  func base(_ name: String, on current: TableRow) -> TableRow? {
+    tableEditBase(old, latest: current, key: "name", value: .string(name))
+  }
+  check(base("Mine", on: latest) == old, "a real edit still names the version it started on")
+  check(base("Old", on: latest) == nil, "leaving a field alone keeps a live update")
+  check(base("Theirs", on: latest) == nil, "no write when the latest read already has the new value")
+  check(base("Mine", on: row("r2", 1, [:])) == nil, "another row never inherits the edit")
 }
 
 private func checkOverlay() {

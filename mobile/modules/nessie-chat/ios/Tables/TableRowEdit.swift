@@ -9,6 +9,14 @@ enum TableCellInput: Equatable {
   case refused(String)
 }
 
+/// An open field keeps the row it started on. A refresh can make the write
+/// unnecessary, but it cannot give permission to overwrite a newer version.
+func tableEditBase(_ original: TableRow, latest: TableRow, key: String, value: TableCellValue) -> TableRow? {
+  guard original.id == latest.id, value != (original.values[key] ?? .null),
+    value != (latest.values[key] ?? .null) else { return nil }
+  return original
+}
+
 /// The text an editor starts with: what is stored, in the reader's own decimal mark.
 func tableEditText(_ style: TableCellStyle, _ cell: TableCellValue, locale: Locale) -> String {
   switch cell {

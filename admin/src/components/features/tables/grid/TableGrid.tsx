@@ -143,6 +143,7 @@ export const TableGrid = ({
     },
     check: (row: TableRow) => setSelection((current) =>
       toggleRow(current, row.id, latest.current.rows.map((entry) => entry.id))),
+    changeDraft: (text) => latest.current.controller.changeDraft(text),
     commit: (commit) => {
       void latest.current.controller.commit(commit).then((closed) => {
         // A key that saved hands the keyboard back to the grid; leaving the field by a click already moved it.

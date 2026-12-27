@@ -77,6 +77,7 @@ test('single-clicking a Yes/No checkbox toggles without requiring double-click, 
     doubleClick: (cell) => doubleClicked.push(cell),
     toggle: (cell) => toggled.push(cell),
     check: () => {},
+    changeDraft: () => {},
     commit: () => {},
     cancel: () => {},
   }

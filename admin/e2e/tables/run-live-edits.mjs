@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+
+const editElsewhere = (page, id, name) => page.evaluate(async ({ id, name }) => {
+  window.tablesFixture.remoteEdit(id, name)
+  await window.tablesFixture.refreshVenues()
+}, { id, name })
+
+const changes = (page, table) => page.evaluate(id => window.tablesFixture.writes(id).flatMap(write => write.rows), table)
+const change = (id, name, ifVersion) => ({ id, values: { name }, ifVersion })
+
+export async function checkLiveEdits(page, fixture, table) {
+  const cell = index => page.locator(`[role="gridcell"][data-row="${index}"][data-col="0"]`)
+  const field = index => cell(index).getByTestId('cell-editor').locator('input')
+  const open = async (index, name) => {
+    await cell(index).dblclick()
+    await field(index).fill(name)
+  }
+  const saved = (id, name) => page.waitForFunction(([table, id, name]) =>
+    window.tablesFixture.row(table, id)?.values.name === name, [table, id, name])
+
+  // A new first row is still the same record the person started typing in.
+  await page.goto(`${fixture}?page=table`)
+  await open(1, 'Gull House')
+  await editElsewhere(page, 'r-1', null)
+  await cell(0).getByText('Gull & Lantern', { exact: true }).waitFor()
+  assert.equal(await field(0).inputValue(), 'Gull House')
+  await field(0).press('Enter')
+  await saved('r-2', 'Gull House')
+  assert.deepEqual(await changes(page, table), [change('r-2', 'Gull House', 1)])
+
+  // Removing the edited record must not hand a draft or Delete to its neighbour.
+  await page.goto(`${fixture}?page=table`)
+  await open(1, 'Lost venue')
+  await editElsewhere(page, 'r-2', null)
+  await cell(1).getByText('Ropewalk Hall', { exact: true }).waitFor()
+  assert.equal(await page.getByTestId('cell-editor').count(), 0)
+  await page.getByRole('grid', { name: 'Rows of Venues', exact: true }).press('Delete')
+  assert.deepEqual(await changes(page, table), [])
+
+  // The read arrives while the editor is open. Only Use mine can overwrite it.
+  await page.goto(`${fixture}?page=table`)
+  await open(0, 'My venue')
+  await editElsewhere(page, 'r-1', 'Their venue')
+  await cell(0).getByText('Their venue', { exact: true }).waitFor()
+  assert.equal(await field(0).inputValue(), 'My venue')
+  await field(0).press('Enter')
+  const useMine = page.getByRole('button', { name: 'Use mine' })
+  await useMine.waitFor()
+  await cell(0).getByText('Their venue', { exact: true }).waitFor()
+  assert.deepEqual(await changes(page, table), [change('r-1', 'My venue', 1)])
+  await useMine.click()
+  await saved('r-1', 'My venue')
+  assert.deepEqual(await changes(page, table), [change('r-1', 'My venue', 1), change('r-1', 'My venue', 2)])
+
+  // A refusal of the first write must not silently authorize the one queued behind it.
+  await page.goto(`${fixture}?page=table`)
+  await page.evaluate(() => window.tablesFixture.holdWrites())
+  await open(0, 'First edit')
+  await field(0).press('Enter')
+  await cell(0).getByText('First edit', { exact: true }).waitFor()
+  await open(0, 'Second edit')
+  await field(0).press('Enter')
+  await cell(0).getByText('Second edit', { exact: true }).waitFor()
+  assert.deepEqual(await changes(page, table), [])
+  await page.evaluate(() => {
+    window.tablesFixture.remoteEdit('r-1', 'Other editor')
+    window.tablesFixture.releaseWrites()
+  })
+  await page.waitForFunction(id => window.tablesFixture.writes(id).length >= 2, table)
+  await cell(0).getByText('Other editor', { exact: true }).waitFor()
+  assert.deepEqual(await changes(page, table), [change('r-1', 'First edit', 1), change('r-1', 'Second edit', 1)])
+  await saved('r-1', 'Other editor')
+}
+
+export async function checkPhoneEdit(page, fixture, table) {
+  await page.goto(`${fixture}?page=row`)
+  const town = page.getByTestId('row-field-town').locator('input')
+  await town.fill('New town')
+  await editElsewhere(page, 'r-1', 'Updated venue')
+  await page.getByText('Updated venue', { exact: true }).waitFor()
+  assert.equal(await town.inputValue(), 'New town')
+  await town.blur()
+  await page.getByRole('button', { name: 'Use mine' }).waitFor()
+  assert.deepEqual(await changes(page, table), [{ id: 'r-1', values: { town: 'New town' }, ifVersion: 1 }])
+  assert.equal(await town.inputValue(), 'Hollowmere')
+}

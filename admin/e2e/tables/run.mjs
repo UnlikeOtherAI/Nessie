@@ -9,6 +9,7 @@ import { queryRuns } from './run-query.mjs'
 import { checkNewTableRows } from './run-new-rows.mjs'
 import { checkGridDeletion, checkPhoneDeletion } from './run-row-removal.mjs'
 import { checkColumnRename } from './run-grid-typing.mjs'
+import { checkLiveEdits, checkPhoneEdit } from './run-live-edits.mjs'
 import { TRANSFER_SCREENS, transferJourneys } from './run-transfer.mjs'
 
 /**
@@ -245,6 +246,7 @@ const gridJourneys = async (page) => {
   await see(page, 'They are kept for 30 days and can be restored from History.')
   await checkGridDeletion(page, FIXTURE, VENUES)
   await checkColumnRename(page, FIXTURE, VENUES)
+  await checkLiveEdits(page, FIXTURE, VENUES)
   // A type change that would empty values says how many, names the cost, and shows those rows.
   await page.goto(`${FIXTURE}?page=table&column=convert&open=${TOWN_MENU}&then=Edit column`)
   await page.getByText('Whole number', { exact: true }).click()
@@ -306,6 +308,7 @@ const phoneJourneys = async (browser) => {
   await page.getByTestId('row-field-town').getByText('Saved').waitFor()
   assert.deepEqual((await lastWrite(page)).rows[0].values, { town: 'Lowmoor' })
   await checkPhoneDeletion(page, FIXTURE, VENUES)
+  await checkPhoneEdit(page, FIXTURE, VENUES)
   await context.close()
 }
 
