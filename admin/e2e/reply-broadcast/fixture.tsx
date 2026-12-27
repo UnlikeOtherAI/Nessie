@@ -58,6 +58,15 @@ Object.assign(window, { __replyBroadcast: {
 } })
 const client = {
   get: async (path: string) => {
+    if (path === `/api/v1/messaging/messages/${root.id}/confirmation-status`) {
+      return {
+        canRemind: true, seen: [], unseen: [],
+        acknowledged: [{
+          id: id(20), displayName: 'Morgan Example', seenAt: '2026-10-23T09:05:00Z',
+          acknowledgedAt: '2026-10-23T09:06:00Z', reminderSent: false, reminderPending: false, reminderError: null,
+        }],
+      }
+    }
     if (path.endsWith(`/messages/${root.id}`)) {
       reads.root += 1
       if (scenario === 'root-error' && reads.root === 1) throw new Error('Synthetic root read failure')
