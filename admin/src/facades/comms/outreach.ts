@@ -1,4 +1,5 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
 import {
   OutreachBatchPageSchema,
   OutreachBatchReviewResultSchema,
@@ -94,6 +95,12 @@ export const useUpdateOutreachBatch = () =>
   useApiMutation({
     mutationFn: async (api, { id, patch }: { id: string; patch: OutreachBatchUpdate }) =>
       batchOf(await api.patch(batchPath(id), patch)),
+    onError: async (error, { id }, { queryClient }) => {
+      // Drafts do not poll. Read the other editor's version before offering Retry.
+      if (error instanceof ApiClientError && error.code === 'OUTREACH_REVISION_CONFLICT') {
+        await queryClient.invalidateQueries({ queryKey: customerCommsKeys.outreachBatch(id) })
+      }
+    },
     onSuccess: async (batch, _v, { queryClient }) => {
       queryClient.setQueryData(customerCommsKeys.outreachBatch(batch.id), batch)
       await queryClient.invalidateQueries({ queryKey: customerCommsKeys.outreachBatches('all') })

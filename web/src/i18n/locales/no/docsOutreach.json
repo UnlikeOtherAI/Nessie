@@ -39,7 +39,8 @@
       "Trykk på <strong>Send til … personer</strong>, eller <strong>Planlegg for … personer</strong> hvis du valgte et tidspunkt."
     ],
     "after": [
-      "Meldingene går ut noen få i minuttet, og du kan forlate siden. Hver enkelt er en vanlig samtale, så et svar havner i Clients-innboksen, merket med batchen det kom fra."
+      "Meldingene går ut noen få i minuttet, og du kan forlate siden. Hver enkelt er en vanlig samtale, så et svar havner i Clients-innboksen, merket med batchen det kom fra.",
+      "Hvis noen andre redigerer utkastet, må du sjekke den nyeste versjonen på nettet før du prøver å lagre endringen din igjen."
     ],
     "figure": {
       "alt": "Dialogen Gjennomgå og send for en batch, med kanalen, mottakerne, de som er utelatt, og en eksempelmelding på hvert språk.",

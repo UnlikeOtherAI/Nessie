@@ -39,7 +39,8 @@
       "Vajuta <strong>Saada … inimesele</strong> või <strong>Ajasta … inimesele</strong>, kui valisid aja."
     ],
     "after": [
-      "Sõnumid lähevad välja mõned minutis ja sa võid lehe sulgeda. Iga sõnum on tavaline vestlus, seega vastus jõuab Klientide postkasti ja on märgitud partiiga, millest see tuli."
+      "Sõnumid lähevad välja mõned minutis ja sa võid lehe sulgeda. Iga sõnum on tavaline vestlus, seega vastus jõuab Klientide postkasti ja on märgitud partiiga, millest see tuli.",
+      "Kui keegi teine muudab mustandit, vaata veebiversioonis uusim seis üle, enne kui proovid oma muudatust uuesti salvestada."
     ],
     "figure": {
       "alt": "Partii dialoog Vaata üle ja saada, kus on kanal, adressaadid, need, kes on välja jäetud, ja näidissõnum igas keeles.",

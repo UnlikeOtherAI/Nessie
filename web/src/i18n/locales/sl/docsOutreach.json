@@ -39,7 +39,8 @@
       "Pritisnite <strong>Pošlji … osebam</strong> ali <strong>Načrtuj za … oseb</strong>, če ste izbrali čas."
     ],
     "after": [
-      "Sporočila odhajajo nekaj na minuto, stran pa lahko zapustite. Vsako sporočilo je običajen pogovor, zato odgovor pristane v nabiralniku Clients, označen s serijo, iz katere je prišel."
+      "Sporočila odhajajo nekaj na minuto, stran pa lahko zapustite. Vsako sporočilo je običajen pogovor, zato odgovor pristane v nabiralniku Clients, označen s serijo, iz katere je prišel.",
+      "Če osnutek spremeni še kdo drug, v spletni aplikaciji preverite najnovejšo različico, preden znova poskusite shraniti spremembo."
     ],
     "figure": {
       "alt": "Pogovorno okno Preglej in pošlji za serijo s kanalom, prejemniki, osebami, ki so izpuščene, in vzorčnim sporočilom v vsakem jeziku.",

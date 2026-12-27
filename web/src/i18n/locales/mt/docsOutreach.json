@@ -39,7 +39,8 @@
       "Agħfas <strong>Ibgħat lil … persuna</strong>, jew <strong>Skeda għal … persuna</strong> jekk għażilt ħin."
     ],
     "after": [
-      "Il-messaġġi joħorġu ftit kull minuta, u tista’ titlaq mill-paġna. Kull wieħed huwa konversazzjoni normali, għalhekk tweġiba timmerġa fl-inbox tal-Clients, immarkata bil-batch li ġiet minnu."
+      "Il-messaġġi joħorġu ftit kull minuta, u tista’ titlaq mill-paġna. Kull wieħed huwa konversazzjoni normali, għalhekk tweġiba timmerġa fl-inbox tal-Clients, immarkata bil-batch li ġiet minnu.",
+      "Fuq il-web, jekk xi ħadd ieħor jeditja l-abbozz, iċċekkja l-aħħar verżjoni qabel terġa’ tipprova ssalva l-bidla tiegħek."
     ],
     "figure": {
       "alt": "Id-djalogu Irrevedi u ibgħat għal batch, b’il-kanal tiegħu, ir-riċevituri, dawk li tħallew barra u messaġġ kampjun f’kull lingwa.",

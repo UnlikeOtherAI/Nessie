@@ -39,7 +39,8 @@
       "Pritisnite <strong>Pošalji ljudima: …</strong>, ili <strong>Zakaži za … ljudi</strong> ako ste izabrali vreme."
     ],
     "after": [
-      "Poruke izlaze po nekoliko u minutu, a možete napustiti stranicu. Svaka je obični razgovor, pa odgovor stiže u inbox Klijenata, obeležen serijom iz koje dolazi."
+      "Poruke izlaze po nekoliko u minutu, a možete napustiti stranicu. Svaka je obični razgovor, pa odgovor stiže u inbox Klijenata, obeležen serijom iz koje dolazi.",
+      "Ako neko drugi uredi nacrt, u veb-aplikaciji proverite najnoviju verziju pre nego što ponovo pokušate da sačuvate izmenu."
     ],
     "figure": {
       "alt": "Dijalog Pregled i slanje za seriju, sa kanalom, primaocima, osobama koje su izostavljene i primernom porukom na svakom jeziku.",

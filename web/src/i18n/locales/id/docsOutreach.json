@@ -39,7 +39,8 @@
       "Tekan <strong>Kirim ke … orang</strong>, atau <strong>Jadwalkan untuk … orang</strong> jika Anda memilih waktu."
     ],
     "after": [
-      "Pesan dikirim beberapa setiap menit, dan Anda dapat meninggalkan halaman. Setiap pesan adalah percakapan biasa, sehingga balasan masuk ke kotak masuk Klien, ditandai dengan kumpulan asalnya."
+      "Pesan dikirim beberapa setiap menit, dan Anda dapat meninggalkan halaman. Setiap pesan adalah percakapan biasa, sehingga balasan masuk ke kotak masuk Klien, ditandai dengan kumpulan asalnya.",
+      "Di web, jika orang lain mengedit draf, periksa versi terbaru sebelum mencoba menyimpan perubahan Anda lagi."
     ],
     "figure": {
       "alt": "Dialog Tinjau dan kirim untuk sebuah kumpulan, dengan saluran, penerima, orang yang dikecualikan, dan contoh pesan dalam setiap bahasa.",

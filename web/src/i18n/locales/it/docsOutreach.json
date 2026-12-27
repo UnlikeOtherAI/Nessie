@@ -39,7 +39,8 @@
       "Premi <strong>Invia a … persone</strong>, oppure <strong>Pianifica per … persone</strong> se hai scelto un orario."
     ],
     "after": [
-      "I messaggi partono a qualche unità al minuto, e puoi lasciare la pagina. Ciascuno è una normale conversazione, quindi una risposta arriva nella casella di Clienti, contrassegnata con il lotto da cui proviene."
+      "I messaggi partono a qualche unità al minuto, e puoi lasciare la pagina. Ciascuno è una normale conversazione, quindi una risposta arriva nella casella di Clienti, contrassegnata con il lotto da cui proviene.",
+      "Sul web, se qualcun altro modifica la bozza, controlla l’ultima versione prima di riprovare a salvare la tua modifica."
     ],
     "figure": {
       "alt": "La finestra Verifica e invia per un lotto, con il suo canale, i destinatari, le persone escluse e un messaggio di esempio in ogni lingua.",

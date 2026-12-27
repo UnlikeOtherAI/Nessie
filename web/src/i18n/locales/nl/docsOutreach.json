@@ -39,7 +39,8 @@
       "Druk op <strong>Verzenden naar … personen</strong>, of op <strong>Plannen voor … personen</strong> als je een tijdstip hebt gekozen."
     ],
     "after": [
-      "Berichten gaan enkele per minuut de deur uit, en je kunt de pagina verlaten. Elk bericht is een gewoon gesprek, dus een antwoord komt in de Clients-inbox terecht, gemarkeerd met de batch waaruit het komt."
+      "Berichten gaan enkele per minuut de deur uit, en je kunt de pagina verlaten. Elk bericht is een gewoon gesprek, dus een antwoord komt in de Clients-inbox terecht, gemarkeerd met de batch waaruit het komt.",
+      "Als iemand anders het concept bewerkt, controleer dan in de webversie de nieuwste versie voordat je je wijziging opnieuw probeert op te slaan."
     ],
     "figure": {
       "alt": "Het venster Beoordelen en verzenden voor een batch, met het kanaal, de ontvangers, de mensen die zijn weggelaten en een voorbeeldbericht in elke taal.",

@@ -39,7 +39,8 @@
       "Prem <strong>Envia a … persones</strong>, o <strong>Programa per a … persones</strong> si has triat una hora."
     ],
     "after": [
-      "Els missatges surten a raó de uns quants per minut, i pots deixar la pàgina. Cada missatge és una conversa normal, de manera que una resposta arriba a la safata d'entrada de Clients, marcada amb el lot del qual prové."
+      "Els missatges surten a raó de uns quants per minut, i pots deixar la pàgina. Cada missatge és una conversa normal, de manera que una resposta arriba a la safata d'entrada de Clients, marcada amb el lot del qual prové.",
+      "A la versió web, si algú altre modifica l’esborrany, revisa’n l’última versió abans de tornar a provar de desar el canvi."
     ],
     "figure": {
       "alt": "El diàleg Revisa i envia per a un lot, amb el seu canal, els destinataris, les persones que queden fora i un missatge d'exemple en cada llengua.",

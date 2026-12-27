@@ -53,7 +53,7 @@ export const BatchSetup = ({ batch, now, onBack }: { batch: OutreachBatch; now: 
     <>
       <ScreenHeader actions={actions} onBack={onBack}
         {...(locked ? {} : { rename: { label: t('rename.label'), maxLength: OUTREACH_LIMITS.nameCharacters,
-          onRename: (name: string) => editor.change({ name }, { name }) } })}
+          onRename: (name: string) => editor.change({ name }) } })}
         title={draft.name} />
       <PageBody className="gap-5">
         <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">

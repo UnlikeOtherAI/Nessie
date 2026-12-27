@@ -39,7 +39,8 @@
       "Paspauskite <strong>Siųsti … žmonėms</strong> arba <strong>Suplanuoti … žmonėms</strong>, jei pasirinkote laiką."
     ],
     "after": [
-      "Žinutės išeina po kelias per minutę, ir galite palikti puslapį. Kiekviena yra įprastas pokalbis, todėl atsakymas patenka į Klientų gautuosius, pažymėtas paketu, iš kurio atėjo."
+      "Žinutės išeina po kelias per minutę, ir galite palikti puslapį. Kiekviena yra įprastas pokalbis, todėl atsakymas patenka į Klientų gautuosius, pažymėtas paketu, iš kurio atėjo.",
+      "Jei kas nors kitas pakeitė juodraštį, žiniatinklio programoje patikrinkite naujausią versiją ir tik tada vėl bandykite išsaugoti savo pakeitimą."
     ],
     "figure": {
       "alt": "Paketo Peržiūrėti ir siųsti dialogas: kanalas, gavėjai, žmonės, kurie praleisti, ir pavyzdinė žinutė kiekviena kalba.",

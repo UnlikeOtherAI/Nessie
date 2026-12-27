@@ -39,7 +39,8 @@
       "Carregue em <strong>Enviar para … pessoas</strong>, ou em <strong>Agendar para … pessoas</strong> se escolheu uma hora."
     ],
     "after": [
-      "As mensagens saem a um ritmo de algumas por minuto, e pode sair da página. Cada uma é uma conversa comum, por isso uma resposta chega à Caixa de entrada de Clientes, marcada com o lote de onde veio."
+      "As mensagens saem a um ritmo de algumas por minuto, e pode sair da página. Cada uma é uma conversa comum, por isso uma resposta chega à Caixa de entrada de Clientes, marcada com o lote de onde veio.",
+      "Na versão Web, se outra pessoa alterar o rascunho, verifique a versão mais recente antes de voltar a tentar guardar a sua alteração."
     ],
     "figure": {
       "alt": "A janela Rever e enviar de um lote, com o seu canal, os destinatários, as pessoas excluídas e uma mensagem de exemplo em cada língua.",

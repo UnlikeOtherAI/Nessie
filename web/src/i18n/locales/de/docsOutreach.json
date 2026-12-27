@@ -39,7 +39,8 @@
       "Drücken Sie <strong>An … Personen senden</strong> oder <strong>Für … Personen planen</strong>, wenn Sie eine Uhrzeit gewählt haben."
     ],
     "after": [
-      "Nachrichten gehen einige pro Minute hinaus, und Sie können die Seite verlassen. Jede ist eine gewöhnliche Unterhaltung, daher landet eine Antwort im Clients-Posteingang, markiert mit dem Stapel, aus dem sie stammt."
+      "Nachrichten gehen einige pro Minute hinaus, und Sie können die Seite verlassen. Jede ist eine gewöhnliche Unterhaltung, daher landet eine Antwort im Clients-Posteingang, markiert mit dem Stapel, aus dem sie stammt.",
+      "Wenn jemand anderes den Entwurf bearbeitet hat, prüfen Sie in der Webversion den aktuellen Stand, bevor Sie erneut versuchen, Ihre Änderung zu speichern."
     ],
     "figure": {
       "alt": "Der Dialog Prüfen und senden für einen Stapel mit Kanal, Empfängern, den ausgelassenen Personen und einer Musternachricht in jeder Sprache.",

@@ -39,7 +39,8 @@
       "Tryck på <strong>Skicka till … personer</strong>, eller <strong>Schemalägg för … personer</strong> om du valde en tid."
     ],
     "after": [
-      "Meddelanden skickas några i minuten, och du kan lämna sidan. Varje meddelande är en vanlig konversation, så ett svar hamnar i Clients-inkorgen, markerat med batchen det kom från."
+      "Meddelanden skickas några i minuten, och du kan lämna sidan. Varje meddelande är en vanlig konversation, så ett svar hamnar i Clients-inkorgen, markerat med batchen det kom från.",
+      "Om någon annan ändrar utkastet kan du granska den senaste versionen på webben innan du försöker spara din ändring igen."
     ],
     "figure": {
       "alt": "Dialogen Granska och skicka för en batch, med dess kanal, mottagare, de personer som lämnats utanför och ett exempelmeddelande på varje språk.",

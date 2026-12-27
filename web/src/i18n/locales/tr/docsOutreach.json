@@ -39,7 +39,8 @@
       "<strong>… kişiye gönder</strong>’e basın ya da bir zaman seçtiyseniz <strong>… kişi için zamanla</strong>’ya basın."
     ],
     "after": [
-      "Mesajlar dakikada birkaç tane gider ve sayfadan ayrılabilirsiniz. Her biri sıradan bir konuşmadır; bu nedenle bir yanıt Clients gelen kutusuna, geldiği grupla işaretlenmiş olarak düşer."
+      "Mesajlar dakikada birkaç tane gider ve sayfadan ayrılabilirsiniz. Her biri sıradan bir konuşmadır; bu nedenle bir yanıt Clients gelen kutusuna, geldiği grupla işaretlenmiş olarak düşer.",
+      "Web sürümünde taslağı başka biri düzenlediyse değişikliğinizi yeniden kaydetmeyi denemeden önce son sürümü kontrol edin."
     ],
     "figure": {
       "alt": "Bir grup için İncele ve gönder iletişim kutusu; kanalı, alıcıları, dışarıda bırakılan kişileri ve her dilde örnek bir mesajla.",

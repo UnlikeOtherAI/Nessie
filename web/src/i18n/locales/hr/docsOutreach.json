@@ -39,7 +39,8 @@
       "Pritisnite <strong>Pošalji … osobama</strong> ili, ako ste odabrali vrijeme, <strong>Zakaži za … osoba</strong>."
     ],
     "after": [
-      "Poruke odlaze nekoliko u minuti, a stranicu možete napustiti. Svaka je obična razgovor, pa odgovor stiže u sandučić Clients, označen serijom iz koje dolazi."
+      "Poruke odlaze nekoliko u minuti, a stranicu možete napustiti. Svaka je obična razgovor, pa odgovor stiže u sandučić Clients, označen serijom iz koje dolazi.",
+      "Ako netko drugi uredi skicu, u web-verziji provjerite najnoviju verziju prije nego što ponovno pokušate spremiti izmjenu."
     ],
     "figure": {
       "alt": "Dijaloški okvir Pregled i slanje za seriju, s kanalom, primateljima, ljudima koji su izostavljeni i primjerom poruke na svakom jeziku.",

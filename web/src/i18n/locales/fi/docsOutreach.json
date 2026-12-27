@@ -39,7 +39,8 @@
       "Paina <strong>Lähetä … ihmiselle</strong> tai <strong>Ajasta … ihmiselle</strong>, jos valitsit ajan."
     ],
     "after": [
-      "Viestejä lähtee muutama minuutissa, ja voit poistua sivulta. Jokainen on tavallinen keskustelu, joten vastaus saapuu Clients-postilaatikkoon merkittynä erästä, josta se tuli."
+      "Viestejä lähtee muutama minuutissa, ja voit poistua sivulta. Jokainen on tavallinen keskustelu, joten vastaus saapuu Clients-postilaatikkoon merkittynä erästä, josta se tuli.",
+      "Jos joku muu muokkaa luonnosta, tarkista uusin versio verkkosovelluksessa ennen kuin yrität tallentaa muutoksesi uudelleen."
     ],
     "figure": {
       "alt": "Erän Tarkista ja lähetä -ikkuna kanavineen, vastaanottajineen, pois jätettyine ihmisineen ja näytesanoman jokaisella kielellä.",
