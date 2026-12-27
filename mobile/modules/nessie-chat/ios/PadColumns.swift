@@ -29,7 +29,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     static let empty = Sections(items: [], selected: nil, creation: [], creationLabel: "")
   }
 
-  private struct BarKey: Equatable {
+  struct BarKey: Equatable {
     let bar: StackBar?
     let title: String?
     let creation: [StackCreation]
