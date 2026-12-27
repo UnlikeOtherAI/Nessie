@@ -17,9 +17,17 @@ export const checkNewTableRows = async page => {
   await cell(0, 1).click()
   await editor.waitFor({ state: 'detached' })
   await cell(0, 0).getByText('Quayside stall', { exact: true }).waitFor()
+  const search = page.getByPlaceholder('Search this table')
+  await search.fill('Market stall')
+  await page.getByTestId('grid-no-match').waitFor()
   await page.locator('[data-page-header-action="add-row"]').filter({ visible: true }).click()
+  await editor.waitFor()
+  assert.equal(await page.getByTestId('grid-no-match').count(), 0)
+  assert.equal(await page.getByRole('grid').getAttribute('aria-rowcount'), '1')
   await editor.pressSequentially('Market stall')
   await editor.press('Enter')
+  await cell(0, 0).getByText('Market stall', { exact: true }).waitFor()
+  await search.fill('')
   await cell(1, 0).getByText('Market stall', { exact: true }).waitFor()
   await page.waitForFunction(id => window.tablesFixture.writes(id).length >= 4, tableId)
   const edits = await writes()
@@ -44,4 +52,19 @@ export const checkNewTableRows = async page => {
   assert.equal(updated.length, 6)
   assert.deepEqual(updated[5].rows[0], { id: 'r-3', ifVersion: 1, values: { done: true } })
   assert.equal(await done.isChecked(), true)
+
+  // An inserted row's local placeholder must never come back after deletion.
+  await cell(2, 0).hover()
+  await page.getByLabel('Select row 3', { exact: true }).check()
+  await page.getByRole('button', { name: 'Delete 1 row', exact: true }).click()
+  await page.getByText('1 row deleted.', { exact: true }).waitFor()
+  await cell(2, 0).waitFor({ state: 'detached' })
+  assert.equal(await page.getByRole('gridcell').getByRole('checkbox', { name: 'Done', exact: true }).count(), 2)
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await done.waitFor()
+  assert.equal(await done.isChecked(), true, 'Undo restores the saved value rather than an empty placeholder')
+  const changes = (await writes()).slice(6)
+  assert.deepEqual(changes.map(({ mode, ids }) => ({ mode, ids })), [
+    { mode: 'delete', ids: ['r-3'] }, { mode: 'restore', ids: ['r-3'] },
+  ])
 }

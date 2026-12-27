@@ -146,17 +146,20 @@ export const TableGrid = ({
   }), [scrollRef])
 
   const total = data.total
+  // A blank row need not match the current search until the person fills it in.
+  const visibleCount = total === null ? null : Math.max(total, rows.length)
   const allSelected: boolean | 'mixed' = selection.kind === 'all' ? true : selection.ids.size === 0 ? false
-    : selection.ids.size === total ? true : 'mixed'
+    : selection.ids.size === visibleCount ? true : 'mixed'
   const box = controller.range ? rangeBox(controller.range) : null
-  const empty = !data.loading && !data.error && total === 0
+  const empty = !data.loading && !data.error && visibleCount === 0
   const bodyHeight = data.loading ? SKELETON_ROWS * ROW : rows.length * ROW
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2" data-testid="table-grid">
       <GridFullLine detail={detail} />
       <div className="table-sheet-frame flex min-h-0 flex-1 flex-col overflow-hidden bg-[color:var(--panel)]">
-        <div aria-label={t('grid.label', { name: detail.table.name })} aria-multiselectable aria-rowcount={total ?? -1}
+        <div aria-label={t('grid.label', { name: detail.table.name })} aria-multiselectable
+          aria-rowcount={visibleCount ?? -1}
           className="table-sheet relative isolate min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2
             focus-visible:ring-inset focus-visible:ring-[color:var(--sheet-cursor)]"
           data-theme="daylight"
@@ -172,7 +175,11 @@ export const TableGrid = ({
               { onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }) },
             )}
             onResize={layout.setWidth}
-            onSelectAll={(checked) => setSelection(checked && total ? { kind: 'all', count: total } : NO_SELECTION)}
+            onSelectAll={(checked) => {
+              if (!checked || !visibleCount) setSelection(NO_SELECTION)
+              else if (total && total >= rows.length) setSelection({ kind: 'all', count: total })
+              else setSelection({ kind: 'ids', ids: new Set(rows.map((row) => row.id)) })
+            }}
             widthOf={layout.widthOf} />
           <TableRowsStateFrame
             canEdit={canEdit}
@@ -224,7 +231,7 @@ export const TableGrid = ({
               rowsQuery={state.query} shown={total} tableId={detail.table.id} widths={widths} yesNo={yesNo} />
           ) : null}
         </div>
-        <GridBulkBar detail={detail} onClear={() => setSelection(NO_SELECTION)}
+        <GridBulkBar detail={detail} onClear={() => setSelection(NO_SELECTION)} onDeleted={data.removeLocal}
           onExportRows={onExportRows} search={state.parts.search} selection={selection} where={state.parts.where} />
       </div>
       <GridColumnMenu detail={detail} onClose={() => setMenu(null)} onDialog={setDialog} open={menu} state={state} />

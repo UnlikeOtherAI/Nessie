@@ -55,7 +55,7 @@
       "title": "Úprava řádků a sloupců",
       "items": [
         "<strong>Buňky.</strong> Kliknutím buňku vyberte. Pište, stiskněte Enter nebo dvakrát klikněte pro úpravu. Enter uloží a přesune dolů, Tab uloží a přesune doprava, Escape ponechá původní hodnotu. Kopírování a vkládání funguje pro jednu buňku i pro blok buněk.",
-        "<strong>Řádky.</strong> <strong>Přidat řádek</strong> přidá řádek a kurzor umístí do jeho první buňky. Zaškrtněte řádky v levém okraji a smažte je nebo exportujte najednou. Pokud je v první buňce zaškrtávací políčko, zůstane prázdné, dokud ho nezaškrtnete.",
+        "<strong>Řádky.</strong> <strong>Přidat řádek</strong> přidá řádek a kurzor umístí do jeho první buňky. Zaškrtněte řádky v levém okraji a smažte je nebo exportujte najednou. Pokud je v první buňce zaškrtávací políčko, zůstane prázdné, dokud ho nezaškrtnete. Nový řádek můžete vyplnit, i když hledání nic nenajde.",
         "<strong>Sloupce.</strong> <strong>+</strong> na konci záhlaví přidá sloupec. Nabídka každého sloupce řadí, filtruje, skrývá, vkládá sloupec vedle, upravuje nebo odstraňuje. Záhlaví přetáhněte pro přesun sloupce, nebo jeho okraj pro zvětšení šířky.",
         "<strong>Typy.</strong> Sloupec je Text, Dlouhý text, Číslo, Celé číslo, Ano/Ne, Datum, Datum a čas, Volba, E-mail, Odkaz nebo Telefon. <strong>Nesmí být prázdné</strong> a <strong>Bez duplicit</strong> jsou dva přepínače v nastavení sloupce.",
         "<strong>Hodnota, která se nevejde,</strong> nechá buňku otevřenou s důvodem pod ní, například „To není číslo.“ Na telefonu opravte hodnotu ve stejném poli a klepnutím na jiné pole ji uložte.",
