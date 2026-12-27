@@ -38,18 +38,22 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     try {
       const route = parked
         ? await currentWorkspace(db, writer, link, routes) : await currentWriter(db, writer, link, routes)
+      if (parked && writer.intent.importWatch) return
       // A log refresh can independently observe the archived source as closed. Check for a
       // move before withdrawing. Re-arm the ordinary poll even if the last turn already woke it.
       if (!parked && encryption && work?.triggerId && !writer.workUnitId && !writer.pendingTurn
-        && route.isolation === 'stock' && link.threadId && (link.state === 'closed' || link.state === 'failed')) {
+        && route.isolation === 'stock' && link.threadId
+        && (link.state === 'closed' || link.state === 'failed' || writer.intent.importWatch)) {
         const scan = await observeActiveImports({ db, writer, link, route, readRoutes: routes, resolver, connect,
           encryption, triggerId: work.triggerId, ownerUserId: null }).catch(error => {
           if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
           throw error
         })
         if (scan?.movedTo || scan?.held || scan?.candidates.length || writer.intent.importWatch) {
-          await db.devThreadLink.updateMany({ where: { id, threadId: link.threadId, updatedAt: link.updatedAt,
-            state: link.state }, data: { state: 'idle', requestCheckAt: null } })
+          if (link.state === 'closed' || link.state === 'failed') {
+            await db.devThreadLink.updateMany({ where: { id, threadId: link.threadId, updatedAt: link.updatedAt,
+              state: link.state }, data: { state: 'idle', requestCheckAt: null } })
+          }
           return
         }
       }

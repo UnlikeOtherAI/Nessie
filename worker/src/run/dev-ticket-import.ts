@@ -63,14 +63,15 @@ export async function discoverImports(deps: Discovery) {
   if (old.credentialDigest !== link.credentialDigest) return denied
   const { thread: source } = await old.client.read(link.threadId, { limit: 1 }, 50)
   const movedTo = source.movedTo ?? null
-  if ((!movedTo && !source.archived) || t3TurnBusy(source)) return { ...denied, movedTo }
+  const watchOnly = (!movedTo && !source.archived) || t3TurnBusy(source)
+  if (watchOnly && !outstanding.size) return { ...denied, movedTo }
   const routes = await readRoutes(writer)
   const environments = await db.devEnvironment.findMany({ where: {
     organizationId, teamId, id: { not: link.environmentId }, instanceId: { not: null }, machineId: { not: null },
     ...(source.movedTo ? { remoteEnvironmentId: source.movedTo.environmentId } : {}),
   }, orderBy: { id: 'asc' }, take: 51 })
   if (environments.length > 50) return { ...denied, movedTo }
-  let incomplete = false
+  let incomplete = watchOnly
   for (const row of environments) {
     const { id, instanceId, machineId, remoteEnvironmentId } = row
     const base = routes.find(r => r.environmentId === id && r.machineId === machineId && r.isolation === 'stock'
@@ -88,12 +89,16 @@ export async function discoverImports(deps: Discovery) {
       for (const project of projects) {
         // A complete scan of this same project is the only negative evidence. An outage,
         // a missing grant, or a truncated list must never erase a previously observed writer.
-        const scope = digest([id, machineId, instanceId, remoteEnvironmentId, project.t3ProjectId])
+        // The T3 environment and project survive removing and re-adding a Nessie Computer.
+        // Ownership, machine, grants and repository were checked on the current registration above.
+        const scope = digest([remoteEnvironmentId, project.t3ProjectId])
+        if (watchOnly && !outstanding.has(scope)) continue
         const pages = await remote.client.branchThreads(project.t3ProjectId, writer.branch, true, ids => {
           outstanding.delete(scope)
           if (ids.length) watch[scope] = digest(ids.sort())
           else delete watch[scope]
         })
+        if (watchOnly) continue
         const attempt = writer.intent.importAttempt
         if (attempt?.environmentId === id && !pages.some(p => p.thread.threadId === attempt.threadId)) {
           const saved = await remote.client.read(attempt.threadId, { limit: 1 }, 50)

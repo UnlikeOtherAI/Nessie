@@ -7,7 +7,7 @@ import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
-import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
+import { digest, type WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
@@ -72,11 +72,23 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   const offline = await refresh()
   assert.equal(offline.withdrawnAt, null, 'an outage cannot retire a known writer after a log refresh')
   assert.deepEqual(offline.intent.importWatch, busy.intent.importWatch)
+  assert.deepEqual(Object.keys(offline.intent.importWatch!), [digest(['t3-env-linux-b', 'proj-b'])],
+    'the watch key survives local re-registration of the same T3 environment and project')
+  await db.agentTicketWork.update({ where: { id: original.workId }, data: { status: 'parked' } })
+  assert.equal((await refresh()).withdrawnAt, null, 'parked work retains a known import')
+  await db.agentTicketWork.update({ where: { id: original.workId }, data: { status: 'active' } })
   host.setOffline(false)
   first.items[1]!.text = 'unproven launch'
   assert.equal((await refresh()).withdrawnAt, null, 'a writable match with unverified history still holds')
   assert.equal((await inspect()).status, 'unavailable')
   first.items[1]!.text = 'first reply'
+  source.archived = source.settled = false
+  host.threads.delete(first.threadId)
+  const reopened = await refresh()
+  assert.equal(reopened.withdrawnAt, null)
+  assert.equal(reopened.intent.importWatch, undefined, 'a complete, empty scan clears a reopened source')
+  source.archived = source.settled = true
+  host.threads.set(first.threadId, first)
   const reviewer = { ...first, threadId: 'reviewer', readOnly: true as const }
   host.threads.set(reviewer.threadId, reviewer)
   assert.equal((await inspect()).status, 'busy', 'a read-only reviewer may share the writer checkout')
