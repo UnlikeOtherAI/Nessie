@@ -176,7 +176,7 @@
     "title": "Prüfen, ob ein unbestätigtes Speichern durchgegangen ist",
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Monatsabschluss</strong> und wählen Sie <strong>Finanzvorgang nachschlagen</strong>.",
-      "Geben Sie den <strong>Vorgangsschlüssel</strong> ein oder wählen Sie einen der aufgelisteten Schlüssel unbestätigter Speicherungen.",
+      "Geben Sie den <strong>Vorgangsschlüssel</strong> ein oder wählen Sie einen der aufgelisteten Schlüssel unbestätigter Speicherungen. Wenn Sie einen Link zu einem anderen Vorgang öffnen, ersetzt dessen Ergebnis das bisherige.",
       "Wählen Sie <strong>Datensätze suchen</strong>. Finanzen zeigt, wann er erfasst wurde, mit <strong>Datensatz öffnen</strong>, oder sagt, dass der Vorgang nicht verfügbar ist."
     ],
     "after": [

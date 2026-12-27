@@ -122,7 +122,9 @@ Receipt inventory accepts `receiptStatus=auto|unposted|posted|voided`; an omitte
 Automatic selection prefers awaiting entries in the searched period. All filtering precedes pagination.
 Classification requests opt into live actor names with `attribution=names`. Month end shows unconfirmed cash
 operations from this viewer and team on this device. Looking up a key rechecks recovery and target access and
-preserves the command's replay key.
+preserves the command's replay key. Add `--operations-only` to the Finance list journey to check
+two recorded operations, Back and Forward, the selected account, an unavailable operation,
+clearing the key and manual entry without reloading the document.
 
 
 ### Payroll policy translations

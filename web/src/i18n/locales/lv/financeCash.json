@@ -176,7 +176,7 @@
     "title": "Pārbaudiet, vai neapstiprināta saglabāšana ir izdevusies",
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Mēneša beigas</strong> un izvēlieties <strong>Meklēt Finanses darbību</strong>.",
-      "Ievadiet <strong>Darbības atslēgu</strong> vai izvēlieties vienu no sarakstā redzamajām neapstiprināto saglabāšanu atslēgām.",
+      "Ievadiet <strong>Darbības atslēgu</strong> vai izvēlieties vienu no sarakstā redzamajām neapstiprināto saglabāšanu atslēgām. Atverot saiti uz citu darbību, tās rezultāts aizstāj iepriekšējo.",
       "Izvēlieties <strong>Meklēt ierakstus</strong>. Finanses parāda, kad tas tika reģistrēts, ar <strong>Atvērt ierakstu</strong>, vai paziņo, ka darbība nav pieejama."
     ],
     "after": [

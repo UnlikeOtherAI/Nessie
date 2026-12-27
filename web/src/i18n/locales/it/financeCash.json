@@ -176,7 +176,7 @@
     "title": "Verifica se un salvataggio non confermato è andato a buon fine",
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Chiusura mensile</strong> e scegli <strong>Cerca un’operazione finanziaria</strong>.",
-      "Inserisci la <strong>Chiave dell’operazione</strong>, oppure scegli una delle chiavi elencate dei salvataggi non confermati.",
+      "Inserisci la <strong>Chiave dell’operazione</strong>, oppure scegli una delle chiavi elencate dei salvataggi non confermati. Quando apri il link a un’altra operazione, il suo risultato sostituisce quello precedente.",
       "Scegli <strong>Cerca registrazioni</strong>. Finanze mostra quando è stata registrata, con <strong>Apri scheda</strong>, oppure indica che l’operazione non è disponibile."
     ],
     "after": [

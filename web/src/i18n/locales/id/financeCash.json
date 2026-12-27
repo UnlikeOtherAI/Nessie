@@ -176,7 +176,7 @@
     "title": "Periksa apakah penyimpanan yang belum dikonfirmasi berhasil",
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Akhir bulan</strong> lalu pilih <strong>Cari operasi Keuangan</strong>.",
-      "Masukkan <strong>Kunci operasi</strong>, atau pilih salah satu kunci penyimpanan yang belum dikonfirmasi dalam daftar.",
+      "Masukkan <strong>Kunci operasi</strong>, atau pilih salah satu kunci penyimpanan yang belum dikonfirmasi dalam daftar. Saat Anda membuka tautan ke operasi lain, hasilnya menggantikan hasil sebelumnya.",
       "Pilih <strong>Cari catatan</strong>. Keuangan menampilkan kapan operasi itu dicatat, dengan <strong>Buka catatan</strong>, atau memberi tahu bahwa operasinya tidak tersedia."
     ],
     "after": [

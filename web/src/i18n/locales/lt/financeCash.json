@@ -176,7 +176,7 @@
     "title": "Patikrinkite, ar nepatvirtintas įrašymas pavyko",
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Mėnesio pabaiga</strong> ir pasirinkite <strong>Ieškoti Finansų operacijos</strong>.",
-      "Įveskite <strong>Operacijos raktas</strong> arba pasirinkite vieną iš nepatvirtintų įrašymų raktų sąraše.",
+      "Įveskite <strong>Operacijos raktas</strong> arba pasirinkite vieną iš nepatvirtintų įrašymų raktų sąraše. Atidarius nuorodą į kitą operaciją, jos rezultatas pakeičia ankstesnį.",
       "Pasirinkite <strong>Ieškoti įrašų</strong>. Finansai parodo, kada jis įrašytas, su <strong>Atidaryti įrašą</strong>, arba praneša, kad operacija nepasiekiama."
     ],
     "after": [

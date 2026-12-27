@@ -31,10 +31,16 @@ function recordPath(target: FinanceCashRecoveryReference['target']) {
 }
 
 export function CashOperationLookup() {
+  const [params] = useSearchParams()
+  const routeKey = params.get('key')
+  // A different operation can open in the same books and route. Retire the
+  // prior form and its private read together, including on Back and Forward.
+  return <CashOperationForm key={routeKey ?? ''} initialKey={FinanceCashRecoveryKeySchema.safeParse(routeKey).data} />
+}
+
+function CashOperationForm({ initialKey }: { initialKey: string | undefined }) {
   const { t, i18n } = useTranslation('finance')
   const open = useOpenRoute()
-  const [params] = useSearchParams()
-  const initialKey = FinanceCashRecoveryKeySchema.safeParse(params.get('key')).data
   const [input, setInput] = useState(initialKey ?? '')
   const [key, setKey] = useState<string | undefined>(initialKey)
   const [invalid, setInvalid] = useState(false)

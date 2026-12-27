@@ -176,7 +176,7 @@
     "title": "Zjistěte, zda neověřené uložení proběhlo",
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Měsíční uzávěrka</strong> a zvolte <strong>Vyhledat finanční operaci</strong>.",
-      "Zadejte <strong>Klíč operace</strong>, nebo zvolte jeden z uvedených klíčů neověřených uložení.",
+      "Zadejte <strong>Klíč operace</strong>, nebo zvolte jeden z uvedených klíčů neověřených uložení. Když otevřete odkaz na jinou operaci, její výsledek nahradí ten předchozí.",
       "Zvolte <strong>Hledat záznamy</strong>. Finance ukáže, kdy byla operace zaznamenána, s tlačítkem <strong>Otevřít záznam</strong>, nebo uvede, že operace není dostupná."
     ],
     "after": [

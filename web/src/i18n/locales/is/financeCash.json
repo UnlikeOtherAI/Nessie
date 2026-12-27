@@ -176,7 +176,7 @@
     "title": "Athugaðu hvort vistun sem var ekki staðfest tókst",
     "steps": [
       "Opnaðu <strong>Fjármál</strong> › <strong>Mánaðarlok</strong> og veldu <strong>Fletta upp Fjármálaaðgerð</strong>.",
-      "Sláðu inn <strong>Auðkenni aðgerðar</strong>, eða veldu eitt af skráðum auðkennum vistana sem ekki hafa verið staðfestar.",
+      "Sláðu inn <strong>Auðkenni aðgerðar</strong>, eða veldu eitt af skráðum auðkennum vistana sem ekki hafa verið staðfestar. Þegar þú opnar tengil á aðra aðgerð kemur niðurstaða hennar í stað þeirrar fyrri.",
       "Veldu <strong>Leita í skrám</strong>. Fjármál sýnir hvenær hún var skráð, með <strong>Opna skrá</strong>, eða segir að aðgerðin sé ekki tiltæk."
     ],
     "after": [

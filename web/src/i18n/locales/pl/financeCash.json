@@ -176,7 +176,7 @@
     "title": "Sprawdź, czy zapis bez potwierdzenia się udał",
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Zamknięcie miesiąca</strong> i wybierz <strong>Wyszukaj operację finansową</strong>.",
-      "Wpisz <strong>Klucz operacji</strong> albo wybierz jeden z wypisanych kluczy zapisów bez potwierdzenia.",
+      "Wpisz <strong>Klucz operacji</strong> albo wybierz jeden z wypisanych kluczy zapisów bez potwierdzenia. Gdy otworzysz link do innej operacji, jej wynik zastąpi poprzedni.",
       "Wybierz <strong>Szukaj rekordów</strong>. Finanse pokażą, kiedy został zarejestrowany, wraz z <strong>Otwórz rekord</strong>, albo napiszą, że operacja jest niedostępna."
     ],
     "after": [

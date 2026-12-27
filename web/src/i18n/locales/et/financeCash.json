@@ -176,7 +176,7 @@
     "title": "Kontrolli, kas kinnitamata salvestus läks läbi",
     "steps": [
       "Ava <strong>Finance</strong> › <strong>Kuu lõpp</strong> ja vali <strong>Otsi Finance'i toimingut</strong>.",
-      "Sisesta <strong>Toimingu võti</strong> või vali üks loetletud kinnitamata salvestuste võtmetest.",
+      "Sisesta <strong>Toimingu võti</strong> või vali üks loetletud kinnitamata salvestuste võtmetest. Kui avad teise toimingu lingi, asendab selle tulemus eelmise.",
       "Vali <strong>Otsi kirjeid</strong>. Finance näitab, millal see salvestati, koos nupuga <strong>Ava kirje</strong>, või ütleb, et toiming pole saadaval."
     ],
     "after": [

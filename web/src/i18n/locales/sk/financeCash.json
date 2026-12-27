@@ -176,7 +176,7 @@
     "title": "Skontrolujte, či neoverené uloženie prebehlo",
     "steps": [
       "Otvorte <strong>Financie</strong> › <strong>Koniec mesiaca</strong> a zvoľte <strong>Vyhľadať operáciu Financií</strong>.",
-      "Zadajte <strong>Kľúč operácie</strong> alebo zvoľte jeden z uvedených kľúčov neoverených uložení.",
+      "Zadajte <strong>Kľúč operácie</strong> alebo zvoľte jeden z uvedených kľúčov neoverených uložení. Keď otvoríte odkaz na inú operáciu, jej výsledok nahradí ten predchádzajúci.",
       "Zvoľte <strong>Hľadať záznamy</strong>. Financie ukážu, kedy bola operácia zaznamenaná, s tlačidlom <strong>Otvoriť záznam</strong>, alebo uvedú, že operácia nie je dostupná."
     ],
     "after": [

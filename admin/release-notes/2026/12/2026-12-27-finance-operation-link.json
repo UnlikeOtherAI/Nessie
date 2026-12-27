@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Finance opens the operation you selected",
+  "changes": [
+    "On the web, following another operation link or using Back and Forward updates the key, result and Open record button together. Opening the lookup without a key clears the previous result."
+  ]
+}

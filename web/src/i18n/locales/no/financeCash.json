@@ -176,7 +176,7 @@
     "title": "Sjekk om en ubekreftet lagring gikk gjennom",
     "steps": [
       "Åpne <strong>Økonomi</strong> › <strong>Månedsavslutning</strong> og velg <strong>Slå opp en operasjon i Økonomi</strong>.",
-      "Skriv inn <strong>Operasjonsnøkkel</strong>, eller velg en av de listede nøklene for ubekreftede lagringer.",
+      "Skriv inn <strong>Operasjonsnøkkel</strong>, eller velg en av de listede nøklene for ubekreftede lagringer. Når du åpner en lenke til en annen handling, erstatter resultatet det forrige.",
       "Velg <strong>Søk i poster</strong>. Økonomi viser når den ble registrert, med <strong>Åpne post</strong>, eller sier at operasjonen ikke er tilgjengelig."
     ],
     "after": [

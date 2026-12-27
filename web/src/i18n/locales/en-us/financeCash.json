@@ -176,7 +176,7 @@
     "title": "Check whether an unconfirmed save went through",
     "steps": [
       "Open <strong>Finance</strong> › <strong>Month end</strong> and choose <strong>Look up a Finance operation</strong>.",
-      "Enter the <strong>Operation key</strong>, or choose one of the listed keys of unconfirmed saves.",
+      "Enter the <strong>Operation key</strong>, or choose one of the listed keys of unconfirmed saves. Opening a link to another operation replaces the previous result.",
       "Choose <strong>Search records</strong>. Finance shows when it was recorded, with <strong>Open record</strong>, or says the operation is unavailable."
     ],
     "after": [

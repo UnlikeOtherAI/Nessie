@@ -176,7 +176,7 @@
     "title": "Preverite, ali je neprijavljeno shranjevanje uspelo",
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Konec meseca</strong> in izberite <strong>Poišči operacijo Financ</strong>.",
-      "Vnesite <strong>Ključ operacije</strong> ali izberite enega od navedenih ključev neprijavljenih shranjevanj.",
+      "Vnesite <strong>Ključ operacije</strong> ali izberite enega od navedenih ključev neprijavljenih shranjevanj. Ko odprete povezavo do drugega opravila, njegov rezultat nadomesti prejšnjega.",
       "Izberite <strong>Išči zapise</strong>. Finance pokaže, kdaj je bila zabeležena, z <strong>Odpri zapis</strong>, ali sporoči, da operacija ni na voljo."
     ],
     "after": [

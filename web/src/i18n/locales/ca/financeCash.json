@@ -176,7 +176,7 @@
     "title": "Comprova si un desament no confirmat s’ha fet",
     "steps": [
       "Obre <strong>Finances</strong> › <strong>Final de mes</strong> i tria <strong>Cerca una operació de Finances</strong>.",
-      "Escriu la <strong>Clau de l’operació</strong>, o tria una de les claus llistades de desaments no confirmats.",
+      "Escriu la <strong>Clau de l’operació</strong>, o tria una de les claus llistades de desaments no confirmats. Quan obres l’enllaç a una altra operació, el resultat substitueix l’anterior.",
       "Tria <strong>Cerca registres</strong>. Finances mostra quan es va registrar, amb <strong>Obre el registre</strong>, o indica que l’operació no està disponible."
     ],
     "after": [

@@ -176,7 +176,7 @@
     "title": "检查未确认的保存是否已完成",
     "steps": [
       "打开<strong>财务</strong> › <strong>月末</strong>，然后选择<strong>查找财务操作</strong>。",
-      "输入<strong>操作密钥</strong>，或选择列出的某个未确认保存的密钥。",
+      "输入<strong>操作密钥</strong>，或选择列出的某个未确认保存的密钥。打开另一项操作的链接后，该操作的结果会替换之前的结果。",
       "选择<strong>搜索记录</strong>。财务会显示记录的时间，并提供<strong>打开记录</strong>；如果该操作不可用，则会提示。"
     ],
     "after": [

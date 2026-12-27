@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
+import { walkOperationLookup } from './operation-lookup.mjs'
 
 process.env.NESSIE_FINANCE_LISTS_E2E_FIXTURE = '1'
 const admin = await startAdmin()
@@ -36,6 +37,12 @@ try {
       if (shots) await page.screenshot({ animations: 'disabled', path: join(shots, width + '-' + name + '.png') })
     }
     try {
+      await walkOperationLookup({ page, button, visit, shot })
+      if (process.argv.includes('--operations-only')) {
+        assert.deepEqual(errors.filter(message => !message.includes('net::ERR_ABORTED')), [])
+        console.log('Finance operation lookup passed at', width)
+        continue
+      }
       const toggle = text => page.locator('summary').filter({ hasText: text })
       const business = 'North Harbour Restoration and Conservation'
       await visit('/finance/live')

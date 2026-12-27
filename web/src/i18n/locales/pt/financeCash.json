@@ -176,7 +176,7 @@
     "title": "Verifique se um guardar não confirmado foi concluído",
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Fecho do mês</strong> e escolha <strong>Procurar uma operação das Finanças</strong>.",
-      "Escreva a <strong>Chave da operação</strong>, ou escolha uma das chaves listadas de guardares não confirmados.",
+      "Escreva a <strong>Chave da operação</strong>, ou escolha uma das chaves listadas de guardares não confirmados. Ao abrir uma ligação para outra operação, o resultado dessa operação substitui o anterior.",
       "Escolha <strong>Pesquisar registos</strong>. As Finanças mostram quando foi registado, com <strong>Abrir registo</strong>, ou dizem que a operação não está disponível."
     ],
     "after": [

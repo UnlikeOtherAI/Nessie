@@ -176,7 +176,7 @@
     "title": "Ellenőrizze, sikeres volt-e a nem megerősített mentés",
     "steps": [
       "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Hónapzárás</strong> részt, és válassza a <strong>Pénzügyi művelet keresése</strong> lehetőséget.",
-      "Adja meg a <strong>Művelet kulcsát</strong>, vagy válasszon a felsorolt, nem megerősített mentések kulcsai közül.",
+      "Adja meg a <strong>Művelet kulcsát</strong>, vagy válasszon a felsorolt, nem megerősített mentések kulcsai közül. Ha megnyitja egy másik művelet hivatkozását, annak eredménye lép az előző helyébe.",
       "Válassza a <strong>Rekordok keresése</strong> lehetőséget. A Pénzügyek megmutatja, mikor került rögzítésre, a <strong>Rekord megnyitása</strong> gombbal, vagy jelzi, hogy a művelet nem elérhető."
     ],
     "after": [

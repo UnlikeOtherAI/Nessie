@@ -176,7 +176,7 @@
     "title": "Vérifier si un enregistrement non confirmé a abouti",
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Clôture mensuelle</strong> et choisissez <strong>Rechercher une opération financière</strong>.",
-      "Saisissez la <strong>Clé de l’opération</strong>, ou choisissez une des clés listées des enregistrements non confirmés.",
+      "Saisissez la <strong>Clé de l’opération</strong>, ou choisissez une des clés listées des enregistrements non confirmés. Lorsque vous ouvrez le lien vers une autre opération, son résultat remplace le précédent.",
       "Choisissez <strong>Rechercher des fiches</strong>. Finances indique quand elle a été enregistrée, avec <strong>Ouvrir la fiche</strong>, ou indique que l’opération n’est pas disponible."
     ],
     "after": [

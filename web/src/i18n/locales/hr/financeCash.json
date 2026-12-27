@@ -176,7 +176,7 @@
     "title": "Provjerite je li spremanje bez potvrde uspjelo",
     "steps": [
       "Otvorite <strong>Financije</strong> › <strong>Kraj mjeseca</strong> i odaberite <strong>Potraži operaciju u Financijama</strong>.",
-      "Upišite <strong>Ključ operacije</strong> ili odaberite jedan od navedenih ključeva spremanja bez potvrde.",
+      "Upišite <strong>Ključ operacije</strong> ili odaberite jedan od navedenih ključeva spremanja bez potvrde. Kad otvorite poveznicu na drugu radnju, njezin rezultat zamjenjuje prethodni.",
       "Odaberite <strong>Pretraži zapise</strong>. Financije prikazuju kada je evidentirano, uz <strong>Otvori zapis</strong>, ili javljaju da operacija nije dostupna."
     ],
     "after": [
