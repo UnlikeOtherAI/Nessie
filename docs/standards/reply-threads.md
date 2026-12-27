@@ -35,6 +35,7 @@ The Threads inbox checks the room and conversation together before offering repl
 ## Container threads as conversations
 
 - **New message:** The first message keeps its selected people and agents with the draft. The address is locked while the room resolves, during posting and on an unconfirmed retry. Reopening on the same device restores the address. Native apps save both the resolved room and thread before posting. If a single agent's conversation cannot be started, they keep the draft instead of posting in General. A reply to a dismissed iOS sheet cannot reopen it.
+- **Web draft mentions:** Saved channel, reply, agent panel and New message drafts store picked identities and their UTF-16 ranges, including the principal for an assistant. Replacing editor text uses only the incoming draft's ranges. Unsupported or mismatched spans stay plain text. A pending send keeps the separate request snapshot it already owns.
 
 - **Threads inbox on the web:** A send or a live activity event refreshes the current page without first removing its cards. A card that stays on the page keeps its editor while the request runs. A failed page offers Retry. Changing Unread only clears the cursor trail and retains the page size and device preference. When a successful unread refresh leaves a later page empty with no next cursor, return to the first page with the same filter and size.
 

@@ -60,7 +60,7 @@
       "Tryk på Enter for at sende, eller tryk på <strong>Send besked</strong>. Shift og Enter sammen starter en ny linje."
     ],
     "items": [
-      "<strong>Nævn nogen.</strong> Skriv @ og vælg en person eller en agent. Brug pil op og pil ned for at bevæge dig gennem listen, Enter eller Tab for at vælge og Escape for at lukke den. Se <mention>hvad der sker, når de ikke er i kanalen</mention>. Lige efter at du har sendt en besked, kan du skrive @ for at vælge, hvem du vil nævne i den næste.",
+      "<strong>Nævn nogen.</strong> Skriv @ og vælg en person eller en agent. Brug pil op og pil ned for at bevæge dig gennem listen, Enter eller Tab for at vælge og Escape for at lukke den. Se <mention>hvad der sker, når de ikke er i kanalen</mention>. Lige efter at du har sendt en besked, kan du skrive @ for at vælge, hvem du vil nævne i den næste. På nettet beholder kladden de valgte omtaler, også når du genindlæser siden.",
       "<strong>Nævn en kanal.</strong> Skriv # og vælg en kanal.",
       "<strong>Tilføj filer.</strong> Tryk på <strong>Vedhæft filer</strong>, træk filer ind i samtalen, eller indsæt et skærmbillede. På nettet kan du sende en lang tekst, du indsætter, som en fil. Det, du allerede har skrevet, bliver i beskedfeltet. Du kan annullere afsendelsen, mens filen uploades. Hvis samtalen bliver skrivebeskyttet under overførslen, bliver filen ikke sendt.",
       "<strong>Reagér.</strong> Tryk på <strong>Tilføj emoji-reaktion</strong> på en besked. Tryk på en reaktion under beskeden for at tilføje din egen eller fjerne den igen. I en samtale med skrivebeskyttelse kan du se antallet af reaktioner, men du kan ikke tilføje eller fjerne din egen."

@@ -64,7 +64,7 @@ export type MentionInputHandle = {
    * already inside this editor.
    * Painting stored state never emits a user edit through `onChange`.
    */
-  setText: (text: string) => void
+  setText: (text: string, mentions?: ReturnType<typeof collectMentionRanges>) => void
 }
 
 type Props = {
@@ -203,7 +203,7 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
         const element = editorRef.current
         if (!element || signal?.aborted || submitDisabled
           || (maxLength !== undefined && text.length > maxLength)) return false
-        decorateMarkdownEditor(element, text)
+        decorateMarkdownEditor(element, text, [])
         element.focus({ preventScroll: true })
         const cursor = document.createRange()
         cursor.selectNodeContents(element)
@@ -315,16 +315,16 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
       insertHashSign() {
         insertTrigger('#')
       },
-      setText(text: string) {
+      setText(text: string, mentions: ReturnType<typeof collectMentionRanges> = []) {
         const el = editorRef.current
         if (!el) return
+        setMentionContext(null)
         if (!text) {
           clearChildren(el)
           setHasContent(false)
-          setMentionContext(null)
           return
         }
-        decorateMarkdownEditor(el, text)
+        decorateMarkdownEditor(el, text, mentions)
         setHasContent(text.trim().length > 0)
       },
       insertText(text: string) {

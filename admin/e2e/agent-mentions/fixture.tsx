@@ -12,6 +12,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import type { ChannelRecord, ThreadMessageRecord } from '../../src/lib/api-client'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 
 const stateKey = 'nessie.e2e.agent-mentions'
@@ -185,6 +186,7 @@ const Fixture = () => {
           isSendPending={composer.isSendPending}
           mentionEntities={mentionEntities}
           mentionInvite={composer.mentionInvite}
+          mentionRanges={composer.mentionRanges}
           mentionRef={composer.mentionRef as RefObject<MentionInputHandle | null>}
           message={composer.message}
           onChangeMessage={composer.setMessage}
@@ -208,6 +210,12 @@ const Fixture = () => {
   )
 }
 
+activateTeamContent({
+  apiOrigin: 'http://fixture.example',
+  organizationId: '50000000-0000-4000-8000-000000000006',
+  teamId: '50000000-0000-4000-8000-000000000008',
+  userId,
+})
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <AuthSessionContext.Provider value={session}>

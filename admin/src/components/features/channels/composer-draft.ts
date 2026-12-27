@@ -13,6 +13,8 @@ import { z } from 'zod'
 import { draftKey } from '../../../hooks/useDraft'
 import type { SendMessageThreadExtras } from '../../../facades/messages/hooks'
 import { MessageNotSentError } from './composer-delivery'
+import { reviveDraftMentions } from './composer-mention-draft'
+import type { MentionRange } from '../../../lib/markdown-editor'
 import type { StagedAttachment } from './useComposerAttachments'
 
 /**
@@ -22,6 +24,7 @@ import type { StagedAttachment } from './useComposerAttachments'
  * restored draft needs to attach it to the eventual send.
  */
 export type ComposerDraft = {
+  mentionRanges?: MentionRange[]
   attachments: StagedAttachment[]
   /** Opt in for this reply only. A retry always uses its original destination. */
   alsoSendToChannel?: boolean
@@ -230,6 +233,7 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
     : []
   return text.length === 0 && attachments.length === 0 && !sendAttempt
     ? null
-    : { attachments, text, ...(stored.alsoSendToChannel === true ? { alsoSendToChannel: true } : {}),
+    : { attachments, text, ...reviveDraftMentions(text, stored.mentionRanges),
+      ...(stored.alsoSendToChannel === true ? { alsoSendToChannel: true } : {}),
       ...(sendAttempt ? { sendAttempt } : {}) }
 }

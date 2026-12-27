@@ -50,6 +50,7 @@ interface ChannelComposerProps {
   allowAttachments?: boolean
   canSetGoal?: boolean
   mentionRef: RefObject<MentionInputHandle | null>
+  mentionRanges?: ReturnType<MentionInputHandle['getMentionRanges']>
   mentionEntities: MentionEntity[]
   placeholder: string
   message: string
@@ -92,6 +93,7 @@ export const ChannelComposer = ({
   allowAttachments = true,
   canSetGoal = false,
   mentionRef,
+  mentionRanges,
   mentionEntities,
   placeholder,
   message,
@@ -126,11 +128,12 @@ export const ChannelComposer = ({
   const { holdSend = false, open = false, plain, subject, takeFiles, tools } = useComposerPolicy()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [sendSlotRef, sendWidth] = useSendSlotWidth()
-  const initialMessageRef = useRef(message)
+  const initialMessageRef = useRef({ message, mentionRanges })
   // A tab can remount this editor while the conversation's draft hook stays
   // alive. Restore that draft on mount too, without repainting each keystroke.
   useEffect(() => {
-    mentionRef.current?.setText(initialMessageRef.current)
+    const initial = initialMessageRef.current
+    mentionRef.current?.setText(initial.message, initial.mentionRanges)
   }, [mentionRef])
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   // Text or at least one finished upload, and never mid-upload.

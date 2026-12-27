@@ -79,6 +79,19 @@ try {
   page.on('pageerror', (error) => errors.push(String(error)))
   await resetScenario()
 
+  // A draft saved before any attempt has only the editor's picked tags to identify its audience.
+  await enterMentionedMessage(' Děkuju za kontrolu')
+  await page.waitForFunction(() => Object.entries(localStorage).some(([key, value]) =>
+    key.includes(':draft:composer:') && value.includes('Děkuju za kontrolu')))
+  await page.reload()
+  await editor().locator('[data-mention-type="agent"]').waitFor()
+  await editor().press('Enter')
+  await page.getByText(/@Project Manager isn’t in #sales/).waitFor()
+  const reopened = await fixtureState()
+  assert.deepEqual(reopened.messageRequests[0]?.body.agentMentions, [{ type: 'agent', agentId }])
+  assert.equal(reopened.agentBindingRequests.length, 0)
+  await resetScenario()
+
   // A structured @mention is posted first. The server's accepted response
   // surfaces the unbound agent as an invitation; no channel binding is sent
   // until the person chooses the explicit action.
