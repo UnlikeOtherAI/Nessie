@@ -144,7 +144,10 @@ internal fun planFormOf(detail: JSONObject): PlanForm? {
 }
 
 /** What the sheet asks for. A person's own calendar names nobody; travel to a shift is the shift's to say. */
-internal data class PlanFields(val kind: String, val personal: Boolean, val ofShift: Boolean = false) {
+internal data class PlanFields(val kind: String, val personal: Boolean, val leg: String? = null) {
+    val ofShift = leg != null
+    val editableStart = leg != "back"
+    val editableEnd = leg != "there"
     val people = !personal && !ofShift
     val crew = people && kind != "block"
     val lead = when {

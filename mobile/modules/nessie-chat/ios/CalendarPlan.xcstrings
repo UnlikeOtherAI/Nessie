@@ -5368,6 +5368,59 @@
     }
    }
   },
+  "draftJourneyNote": {
+   "extractionState": "manual",
+   "localizations": {
+    "cs": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tato cesta je koncept. Otevřete směnu a zveřejněte ji i s cestami."
+     }
+    },
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese Fahrt ist ein Entwurf. Öffne die Schicht, um sie zusammen mit den Fahrten zu veröffentlichen."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "This journey is a draft. Open the shift to publish it with its journeys."
+     }
+    },
+    "en-GB": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "This journey is a draft. Open the shift to publish it with its journeys."
+     }
+    },
+    "en-US": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "This journey is a draft. Open the shift to publish it with its journeys."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Este desplazamiento es un borrador. Abre el turno para publicarlo con sus desplazamientos."
+     }
+    },
+    "fr": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ce trajet est un brouillon. Ouvrez le créneau pour le publier avec ses trajets."
+     }
+    },
+    "it": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Questo tragitto è una bozza. Apri il turno per pubblicarlo insieme ai suoi tragitti."
+     }
+    }
+   }
+  },
   "draftNote": {
    "extractionState": "manual",
    "localizations": {

@@ -5,7 +5,7 @@ import type { CalendarSchedule, NessieCalendarEvent } from '@nessie/schemas'
 
 import { planDays, type PlanView } from '../src/components/features/calendar/calendar-address'
 import {
-  formOf, newForm, newPlanSpan, nextSpan, nothingChanged, patchOf, spanOf, withStart, writeOf,
+  fieldsOf, formOf, newForm, newPlanSpan, nextSpan, nothingChanged, patchOf, spanOf, withStart, writeOf,
 } from '../src/components/features/calendar/event-form'
 import {
   cellChange, cellStart, checksWithBusy, draftsIn, hoursOf, scheduledEvents, shiftRows,
@@ -138,6 +138,16 @@ test('planned hours leave out the break, and only drafts the reader may publish 
   assert.deepEqual(keys(draftsIn(schedule)), ['s2'])
   const kept = schedule.calendars.map((calendar) => ({ ...calendar, canChange: false }))
   assert.deepEqual(draftsIn({ ...schedule, calendars: kept }), [])
+})
+
+test('a journey may change only the end away from its shift and the driver can still be chosen', () => {
+  const journey = { kind: 'journey' } as const
+  const there = fieldsOf(journey, false, 'there')
+  const back = fieldsOf(journey, false, 'back')
+  const separate = fieldsOf(journey, false)
+  assert.deepEqual([there.start, there.end, there.people, there.lead], [true, false, false, 'drives'])
+  assert.deepEqual([back.start, back.end, back.people, back.lead], [false, true, false, 'drives'])
+  assert.deepEqual([separate.start, separate.end, separate.people], [true, true, true])
 })
 
 test('moving the start keeps the length, also through midnight, and a weekly repeat follows its day', () => {

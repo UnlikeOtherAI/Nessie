@@ -18,6 +18,16 @@ func expectEqual<Value: Equatable>(_ left: Value, _ right: Value, _ what: String
 }
 
 do {
+  let there = PlanFields(kind: "journey", personal: false, leg: "there")
+  let back = PlanFields(kind: "journey", personal: false, leg: "back")
+  let separate = PlanFields(kind: "journey", personal: false)
+  expect(there.editableStart && !there.editableEnd && !there.people, "The shift fixes arrival")
+  expect(!back.editableStart && back.editableEnd && !back.people, "The shift fixes departure")
+  expectEqual(there.lead, "field.driver")
+  expect(separate.editableStart && separate.editableEnd && separate.people, "Independent journey")
+}
+
+do {
   var copy = CalendarWeekCopy()
   copy.toggle(2)
   copy.toggle(3)

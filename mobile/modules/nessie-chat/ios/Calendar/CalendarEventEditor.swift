@@ -56,12 +56,14 @@ struct CalendarEventEditor: View {
   private var plan: PlanAround? { store[path].map { PlanAround(schedule: $0) } }
   private var personal: Bool { plan?.personal(form) ?? (form.calendar == "mine") }
   private var fields: PlanFields {
-    PlanFields(kind: form.kind, personal: personal, ofShift: event?["shiftId"].text.isEmpty == false)
+    PlanFields(
+      kind: form.kind, personal: personal,
+      leg: event?["shiftId"].text.isEmpty == false ? event?["leg"].text : nil)
   }
   private var mayDraft: Bool { !personal && !fields.ofShift && event?["draft"].yes != false }
   /// Words for a place somebody who plans could keep, so the next shift there only has to choose it.
   private var keepsPlace: Bool {
-    plan?.canPlan == true && form.place.isEmpty
+    fields.editableEnd && plan?.canPlan == true && form.place.isEmpty
       && !form.location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
   private var trying: [String: ChatValue]? { plan == nil ? nil : form.trying(event, personal: personal) }
@@ -114,7 +116,9 @@ struct CalendarEventEditor: View {
     }
     EventBasics(form: $form, plan: plan, fields: fields)
     if keepsPlace { NessieSwitchRow(planText("place.keep"), isOn: $keepPlace) }
-    if fields.people { EventNamed(form: $form, plan: plan, fields: fields) }
+    if fields.people || fields.ofShift && !form.attendees.isEmpty {
+      EventNamed(form: $form, plan: plan, fields: fields)
+    }
     // Beside who and when, which is what puts it right.
     if !trial.checks.isEmpty {
       NessieSection(planText("check.label")) {
@@ -127,7 +131,7 @@ struct CalendarEventEditor: View {
       PlanNumber(label: planText("field.headcount"), text: $form.headcount, help: planText("field.headcountHelp"))
       PlanNumber(label: planText("field.break"), text: $form.breakMinutes)
     }
-    EventExtras(api: api, form: $form, plan: plan, fields: fields)
+    if !fields.ofShift { EventExtras(api: api, form: $form, plan: plan, fields: fields) }
     calendars(plan)
     if event?["seriesId"].text.isEmpty == false {
       NessieSection(planText("scope.ask")) {
@@ -181,7 +185,7 @@ struct CalendarEventEditor: View {
       return try await api.get(path, "POST", body).id
     }
     let patch = ready.patch(
-      from: start.form, personal: personal, scope: scope, publish: !draft && event["draft"].yes)
+      from: start.form, personal: personal, scope: scope, publish: !draft && !fields.ofShift && event["draft"].yes)
     if !patch.isEmpty { try await api.get(PlanAPI.event(event.id), "PATCH", patch.mapValues(\.json)) }
     return event.id
   }
@@ -195,28 +199,35 @@ private struct EventBasics: View {
 
   var body: some View {
     let mode: NessieDateMode = form.allDay ? .date : .dateTime
-    NessieFormField(planText("field.title"), isRequired: true) {
-      NessieTextField(planText("example." + form.kind), text: $form.title)
+    if !fields.ofShift {
+      NessieFormField(planText("field.title"), isRequired: true) {
+        NessieTextField(planText("example." + form.kind), text: $form.title)
+      }
+      .nessiePageMargin()
     }
-    .nessiePageMargin()
     NessieSection {
       if !fields.ofShift { NessieSwitchRow(planText("allDay"), isOn: $form.allDay) }
-      NessieDateField(
-        planText("field.start"), selection: Binding(get: { form.start }, set: { form.move(to: $0) }), mode: mode)
-      NessieDateField(planText("field.end"), selection: $form.end, mode: mode)
+      if fields.editableStart {
+        NessieDateField(planText("field.start"), selection: Binding(get: { form.start }, set: { next in
+          if fields.editableEnd { form.move(to: next) } else { form.start = next }
+        }), mode: mode)
+      }
+      if fields.editableEnd { NessieDateField(planText("field.end"), selection: $form.end, mode: mode) }
     }
-    if fields.from {
+    if fields.from && fields.editableStart {
       PlanPlace(label: planText("field.from"), plan: plan, place: form.fromPlace, location: form.fromLocation) {
         form.fromPlace = $0
         form.fromLocation = $1
       }
     }
-    PlanPlace(
-      label: planText(fields.from ? "field.to" : "field.place"), plan: plan, place: form.place,
-      location: form.location
-    ) {
-      form.place = $0
-      form.location = $1
+    if fields.editableEnd {
+      PlanPlace(
+        label: planText(fields.from ? "field.to" : "field.place"), plan: plan, place: form.place,
+        location: form.location
+      ) {
+        form.place = $0
+        form.location = $1
+      }
     }
     if fields.from { PlanNumber(label: planText("field.distance"), text: $form.km) }
   }
@@ -268,7 +279,7 @@ private struct EventNamed: View {
         ) { form = plan.with(crew: $0, form) }
       }
       if form.kind == "event" { NessieSwitchRow(planText("field.everyone"), isOn: $form.everyone) }
-      if !form.everyone {
+      if fields.people && !form.everyone {
         PlanChoices(
           label: planText("field.who"), values: form.attendees, options: options(plan.people),
           none: planText("field.addPerson"), icon: .person

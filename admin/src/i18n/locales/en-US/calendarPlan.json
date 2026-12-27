@@ -72,6 +72,7 @@
   "more_one": "{{count}} more",
   "more_other": "{{count}} more",
   "draft": "Draft",
+  "draftJourneyNote": "This journey is a draft. Open the shift to publish it with its journeys.",
   "draftNote": "A draft. Nobody has been told, and it takes nobody's time until it is published.",
   "leads": "Leads",
   "drives": "Drives",

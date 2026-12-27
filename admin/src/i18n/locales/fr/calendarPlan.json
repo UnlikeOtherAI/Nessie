@@ -86,6 +86,7 @@
   "more_many": "{{count}} de plus",
   "more_other": "{{count}} de plus",
   "draft": "Brouillon",
+  "draftJourneyNote": "Ce trajet est un brouillon. Ouvrez le créneau pour le publier avec ses trajets.",
   "draftNote": "Un brouillon. Personne n’a été prévenu, et il ne prend le temps de personne tant qu’il n’est pas publié.",
   "leads": "Responsable",
   "drives": "Conduite",

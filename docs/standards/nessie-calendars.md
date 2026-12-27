@@ -116,10 +116,17 @@ sharing works with all four unchanged.
 - **A draft takes nobody's time.** It is seen only by people who may change the
   calendar, and only on Shifts, marked as a draft. It is on nobody's row, in
   nobody's Free for all and in nobody's bell until it is published. A published
-  event never goes back to being a draft.
+  event never goes back to being a draft. When the web editor offers both
+  **Save as draft** and **Publish**, Enter in the title saves a draft.
+  Publication needs an explicit choice on each platform.
 - **A shift's journeys follow it** (`shiftId`, `leg` `there` or `back`). Move the
   shift, change its people or remove it, and they go with it. Changing the
-  journey itself changes the shift's travel. Both are named after the shift, so
+  journey itself changes the shift's travel. Edit the departure time and place
+  on the way there, the arrival time and place on the way back, and the driver
+  or distance on either leg. The shift sets the other end, title and people.
+  Its link on the journey opens the shift for publishing together with both
+  journeys. An independent journey keeps its own title, times, people, notes
+  and publishing action. Both linked journeys are named after the shift, so
   wherever only a name is told it says which way it goes (`titleOf` on the web,
   `planTitle` in the apps, `planBlockTitle` on a block, which cuts a long name off
   at its end); the team's week carries `leg` for that. A month folds them into

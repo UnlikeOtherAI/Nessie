@@ -207,7 +207,11 @@ struct PlanFields {
 
   let kind: String
   let personal: Bool
-  var ofShift = false
+  var leg: String?
+
+  var ofShift: Bool { leg != nil }
+  var editableStart: Bool { leg != "back" }
+  var editableEnd: Bool { leg != "there" }
 
   var people: Bool { !personal && !ofShift }
   var crew: Bool { people && kind != "block" }

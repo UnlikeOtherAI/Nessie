@@ -84,6 +84,7 @@
   "more_one": "{{count}} weitere",
   "more_other": "{{count}} weitere",
   "draft": "Entwurf",
+  "draftJourneyNote": "Diese Fahrt ist ein Entwurf. Öffne die Schicht, um sie zusammen mit den Fahrten zu veröffentlichen.",
   "draftNote": "Ein Entwurf. Niemand wurde informiert, und er kostet niemandes Zeit, bis er veröffentlicht ist.",
   "leads": "Leitet",
   "drives": "Fährt",
