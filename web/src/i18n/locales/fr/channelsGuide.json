@@ -113,7 +113,7 @@
   "settings": {
     "title": "Modifier les réglages d’un canal",
     "text": [
-      "Appuyez sur <strong>Détails</strong> dans l’en-tête du canal. Tout membre du canal peut modifier ses réglages, comme un propriétaire ou administrateur de l’organisation. Les autres peuvent les consulter. Les modifications s’enregistrent au fur et à mesure."
+      "Appuyez sur <strong>Détails</strong> dans l’en-tête du canal. Tout membre du canal peut modifier ses réglages, comme un propriétaire ou administrateur de l’organisation. Les autres peuvent les consulter. Les modifications s’enregistrent au fur et à mesure. Si votre choix n’est pas enregistré dans l’application web, appuyez sur Réessayer pour renvoyer le même choix."
     ],
     "steps": [
       "Ouvrez <strong>Détails</strong> et restez sur <strong>Général</strong>.",

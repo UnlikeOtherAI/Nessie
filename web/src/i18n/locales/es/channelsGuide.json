@@ -113,7 +113,7 @@
   "settings": {
     "title": "Cambiar los ajustes de un canal",
     "text": [
-      "Pulsa <strong>Detalles</strong> en la cabecera del canal. Cualquier miembro del canal puede cambiar sus ajustes, y también un propietario o administrador de la organización. Los demás solo pueden leerlos. Los cambios se guardan a medida que los haces."
+      "Pulsa <strong>Detalles</strong> en la cabecera del canal. Cualquier miembro del canal puede cambiar sus ajustes, y también un propietario o administrador de la organización. Los demás solo pueden leerlos. Los cambios se guardan a medida que los haces. Si no se guarda tu selección en la web, pulsa Reintentar para volver a enviarla."
     ],
     "steps": [
       "Abre <strong>Detalles</strong> y quédate en <strong>General</strong>.",

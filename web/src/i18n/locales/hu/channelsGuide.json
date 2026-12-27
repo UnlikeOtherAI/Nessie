@@ -113,7 +113,7 @@
   "settings": {
     "title": "Csatorna beállításainak módosítása",
     "text": [
-      "Nyomja meg a csatorna fejlécében a <strong>Részletek</strong> gombot. A csatorna bármely tagja módosíthatja a beállításait, és ezt a szervezet tulajdonosa vagy rendszergazdája is megteheti. Mindenki más csak olvashatja őket. A módosítások a változtatással egyidejűleg mentődnek."
+      "Nyomja meg a csatorna fejlécében a <strong>Részletek</strong> gombot. A csatorna bármely tagja módosíthatja a beállításait, és ezt a szervezet tulajdonosa vagy rendszergazdája is megteheti. Mindenki más csak olvashatja őket. A módosítások a változtatással egyidejűleg mentődnek. Ha a webes alkalmazás nem tudja menteni a választásodat, az Újrapróbálkozás gombbal újra elküldheted ugyanazt a beállítást."
     ],
     "steps": [
       "Nyissa meg a <strong>Részletek</strong> részt, és maradjon az <strong>Általános</strong> lapon.",

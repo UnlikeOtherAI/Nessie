@@ -113,7 +113,7 @@
   "settings": {
     "title": "Spremenite nastavitve kanala",
     "text": [
-      "Pritisnite <strong>Podrobnosti</strong> v glavi kanala. Vsak član kanala lahko spremeni njegove nastavitve, enako lahko lastnik ali skrbnik organizacije. Vsi drugi jih lahko preberejo. Spremembe se shranijo takoj, ko jih naredite."
+      "Pritisnite <strong>Podrobnosti</strong> v glavi kanala. Vsak član kanala lahko spremeni njegove nastavitve, enako lahko lastnik ali skrbnik organizacije. Vsi drugi jih lahko preberejo. Spremembe se shranijo takoj, ko jih naredite. Če se izbira v spletni aplikaciji ne shrani, pritisnite »Poskusi znova«, da ponovno pošljete isto izbiro."
     ],
     "steps": [
       "Odprite <strong>Podrobnosti</strong> in ostanite na <strong>Splošno</strong>.",

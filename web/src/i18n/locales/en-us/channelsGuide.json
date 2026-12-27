@@ -113,7 +113,7 @@
   "settings": {
     "title": "Change a channel’s settings",
     "text": [
-      "Press <strong>Details</strong> in the channel header. Any member of the channel can change its settings, and so can an organization owner or admin. Everyone else can read them. Changes save as you make them."
+      "Press <strong>Details</strong> in the channel header. Any member of the channel can change its settings, and so can an organization owner or admin. Everyone else can read them. Changes save as you make them. If a choice fails to save on the web, press Retry to send the same choice again."
     ],
     "steps": [
       "Open <strong>Details</strong> and stay on <strong>General</strong>.",

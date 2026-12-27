@@ -113,7 +113,7 @@
   "settings": {
     "title": "Skift en kanals indstillinger",
     "text": [
-      "Tryk på <strong>Detaljer</strong> i kanalens header. Ethvert medlem af kanalen kan ændre dens indstillinger, og det samme kan en organisationsejer eller -administrator. Alle andre kan læse dem. Ændringer gemmes, mens du laver dem."
+      "Tryk på <strong>Detaljer</strong> i kanalens header. Ethvert medlem af kanalen kan ændre dens indstillinger, og det samme kan en organisationsejer eller -administrator. Alle andre kan læse dem. Ændringer gemmes, mens du laver dem. Hvis dit valg ikke bliver gemt i webappen, kan du trykke på Prøv igen for at sende det samme valg igen."
     ],
     "steps": [
       "Åbn <strong>Detaljer</strong>, og bliv på <strong>Generelt</strong>.",

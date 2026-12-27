@@ -113,7 +113,7 @@
   "settings": {
     "title": "Muuda kanali seadeid",
     "text": [
-      "Vajuta kanali päises <strong>Üksikasjad</strong>. Iga kanali liige saab muuta selle seadeid, samuti organisatsiooni omanik või administraator. Kõik teised saavad neid lugeda. Muudatused salvestuvad kohe, kui neid teed."
+      "Vajuta kanali päises <strong>Üksikasjad</strong>. Iga kanali liige saab muuta selle seadeid, samuti organisatsiooni omanik või administraator. Kõik teised saavad neid lugeda. Muudatused salvestuvad kohe, kui neid teed. Kui veebirakendus ei salvesta sinu valikut, vajuta sama valiku uuesti saatmiseks „Proovi uuesti“."
     ],
     "steps": [
       "Ava <strong>Üksikasjad</strong> ja jää jaotisse <strong>Üldine</strong>.",
