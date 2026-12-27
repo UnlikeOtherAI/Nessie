@@ -13,6 +13,7 @@ export const checkSessionRecovery = async (page, admin) => {
     assert.equal(await catalog.getByText('Nothing is running on the computers you can reach.').count(), 0)
     if (scenario !== 'reported') await first.waitFor()
     assert.equal(await more.count(), 0)
+    assert.equal(await page.evaluate(() => window.recovery.attempts), 1, 'no automatic retry before the click')
     await alert.getByRole('button', { name: 'Retry' }).click()
     await alert.waitFor({ state: 'detached' })
     await first.waitFor()
@@ -21,5 +22,6 @@ export const checkSessionRecovery = async (page, admin) => {
       assert.equal(await first.count(), 1)
       assert.equal(await more.count(), 0)
     }
+    assert.equal(await page.evaluate(() => window.recovery.attempts), 2, 'Retry repeats the refused read once')
   }
 }
