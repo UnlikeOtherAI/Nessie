@@ -256,7 +256,7 @@ const Fixture = () => {
           // The pre-destructive snapshot an agent's delete would have taken.
           // Phase 3b feeds this from the live lane's batch summary; here it is
           // supplied directly so the notice and its Restore are on screen.
-          versionNotice={{
+          versionNotice={options.get('history') === 'empty' ? null : {
             action: 'delete rows 2-4',
             actorName: 'Forecast Assistant',
             versionId: '00000000-0000-4000-8000-000000000103',
