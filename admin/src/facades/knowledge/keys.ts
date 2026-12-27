@@ -111,6 +111,8 @@ export const knowledgeKeys = {
   spreadsheet: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'spreadsheet'] as const,
   spreadsheetFilter: (pageId?: string, sheet?: number) =>
     ['knowledge-page', pageId ?? 'none', 'spreadsheet', 'filter', sheet ?? 'all'] as const,
+  spreadsheetFilterLayout: (pageId: string, sheet: number) =>
+    ['knowledge-page', pageId, 'spreadsheet', 'filter-layout', sheet] as const,
   workbookPreview: (pageId: string | undefined, versionId: string | undefined, draftRevision: number | undefined,
     sheet: string | undefined, firstRow: number, limit: number) =>
     ['knowledge-page', pageId ?? 'none', 'workbook', versionId ?? 'none', draftRevision ?? 0,

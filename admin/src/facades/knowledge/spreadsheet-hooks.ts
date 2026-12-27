@@ -129,7 +129,7 @@ export const useFilterLayout = (pageId: string, sheet: number, enabled: boolean)
     enabled,
     path: withQueryParams(`${base}/pages/${pageId}/spreadsheet/layout`, { sheet }),
     schema: SpreadsheetLayoutSchema,
-    queryKey: [...knowledgeKeys.spreadsheet(pageId), 'filter-layout', sheet],
+    queryKey: knowledgeKeys.spreadsheetFilterLayout(pageId, sheet),
     staleTime: 0,
     refetchOnWindowFocus: false,
   })
