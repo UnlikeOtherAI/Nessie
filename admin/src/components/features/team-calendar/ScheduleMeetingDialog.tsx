@@ -139,10 +139,12 @@ export const ScheduleMeetingDialog = ({ teamId, slot, people, guests, onClose, o
           </FormField>
           <div className="tcal-schedule-when">
             <FormField id="tcal-schedule-start" label={t('schedule.start')} required>
-              <Input disabled={schedule.isPending} onChange={(event) => setStart(event.target.value)} type="datetime-local" value={start} />
+              <Input disabled={schedule.isPending}
+                onChange={(event) => setStart(event.target.value)} type="datetime-local" value={start} />
             </FormField>
             <FormField id="tcal-schedule-end" label={t('schedule.end')} required>
-              <Input disabled={schedule.isPending} min={start} onChange={(event) => setEnd(event.target.value)} type="datetime-local" value={end} />
+              <Input disabled={schedule.isPending} min={start}
+                onChange={(event) => setEnd(event.target.value)} type="datetime-local" value={end} />
             </FormField>
           </div>
           <FormField help={t('schedule.guestsHelp')} id="tcal-schedule-guests" label={t('schedule.guests')}>

@@ -4946,49 +4946,101 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This message page is no longer available. Restart from newest or retry."
+            "value": "Could not load this page of messages."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tato stránka zpráv už není dostupná. Začněte znovu od nejnovějších nebo to zkuste znovu."
+            "value": "Tuto stránku zpráv se nepodařilo načíst."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Nachrichtenseite ist nicht mehr verfügbar. Beginne erneut mit den neuesten Nachrichten oder versuche es noch einmal."
+            "value": "Diese Nachrichtenseite konnte nicht geladen werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This message page is no longer available. Restart from newest or retry."
+            "value": "Could not load this page of messages."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "This message page is no longer available. Restart from newest or retry."
+            "value": "Could not load this page of messages."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta página de mensajes ya no está disponible. Vuelve a empezar por los más recientes o inténtalo de nuevo."
+            "value": "No se pudo cargar esta página de mensajes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette page de messages n’est plus disponible. Reprenez depuis les plus récents ou réessayez."
+            "value": "Impossible de charger cette page de messages."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa pagina di messaggi non è più disponibile. Riparti dai più recenti o riprova."
+            "value": "Impossibile caricare questa pagina di messaggi."
+          }
+        }
+      }
+    },
+    "agentPage.activity.noVisibleMessages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No visible messages on this page"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na této stránce nejsou žádné viditelné zprávy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dieser Seite sind keine Nachrichten sichtbar"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No visible messages on this page"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No visible messages on this page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay mensajes visibles en esta página"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun message visible sur cette page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun messaggio visibile in questa pagina"
           }
         }
       }
@@ -71757,58 +71809,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aggiorna ricordo"
-          }
-        }
-      }
-    },
-    "agents.messages.empty": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No recent messages for this agent yet."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tento agent zatím nemá žádné nedávné zprávy."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für diesen Agenten gibt es noch keine aktuellen Nachrichten."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No recent messages for this agent yet."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No recent messages for this agent yet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este agente aún no tiene mensajes recientes."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun message récent pour cet agent."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun messaggio recente per questo agente."
           }
         }
       }
