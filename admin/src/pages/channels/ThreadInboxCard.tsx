@@ -195,8 +195,12 @@ const InboxTranscript = ({
     ),
     [activity.replyCount, repliesQuery.data, rootQuery.data],
   )
+  const load = threadLoadState(rootQuery, repliesQuery)
+  const workNotice = work ? <WorkThreadReadOnlyNotice {...work} /> : null
+  const access = useThreadReplyAccess(channel, rootQuery.data?.message ?? null, work?.readOnly ? workNotice : null)
+  const canPost = access.canReply && !load.failed && !load.loading
   const composer = useChannelComposer({
-    activeChannel: channel,
+    activeChannel: canPost ? channel : null,
     // The row's own thread, not the room's General one: an inbox card renders
     // one reply thread, and that thread may live in a conversation.
     activeThreadId: activity.threadId,
@@ -215,11 +219,8 @@ const InboxTranscript = ({
     },
   })
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
-  const load = threadLoadState(rootQuery, repliesQuery)
-  const workNotice = work ? <WorkThreadReadOnlyNotice {...work} /> : null
-  const access = useThreadReplyAccess(channel, rootQuery.data?.message ?? null, work?.readOnly ? workNotice : null)
   const messageActions = useChannelMessageActions(
-    access.canReply && !load.failed && !load.loading ? activity.threadId : undefined, activity.rootMessageId,
+    canPost ? activity.threadId : undefined, activity.rootMessageId,
   )
 
   return (

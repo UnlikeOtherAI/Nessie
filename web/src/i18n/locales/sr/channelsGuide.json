@@ -62,7 +62,7 @@
     "items": [
       "<strong>Pomenite nekoga.</strong> Ukucajte @ i izaberite osobu ili agenta. Strelicama gore i dole krećete se kroz listu, Enter ili Tab biraju, a Escape je zatvara. Pogledajte <mention>šta se dešava kada nisu u kanalu</mention>. Odmah nakon slanja poruke možete da unesete @ i izaberete koga ćete pomenuti u sledećoj poruci.",
       "<strong>Pomenite kanal.</strong> Ukucajte # i izaberite kanal.",
-      "<strong>Dodajte fajlove.</strong> Pritisnite <strong>Priloži fajlove</strong>, prevucite fajlove na razgovor ili nalepite snimak ekrana. U veb-aplikaciji možete poslati dugačak nalepljeni tekst kao datoteku. Ono što ste već napisali ostaje u polju za poruku. Dok se datoteka otprema, možete da otkažete slanje.",
+      "<strong>Dodajte fajlove.</strong> Pritisnite <strong>Priloži fajlove</strong>, prevucite fajlove na razgovor ili nalepite snimak ekrana. U veb-aplikaciji možete poslati dugačak nalepljeni tekst kao datoteku. Ono što ste već napisali ostaje u polju za poruku. Dok se datoteka otprema, možete da otkažete slanje. Ако током отпремања разговор постане доступан само за читање, датотека се неће послати.",
       "<strong>Reagujte.</strong> Pritisnite <strong>Dodaj emoji reakciju</strong> na poruci. Pritisnite reakciju ispod poruke da dodate svoju ili je povučete. U razgovoru koji možete samo da čitate vidite broj reakcija, ali ne možete da dodate ili uklonite svoju reakciju."
     ],
     "after": [

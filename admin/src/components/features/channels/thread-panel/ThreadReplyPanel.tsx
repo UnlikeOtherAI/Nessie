@@ -91,9 +91,10 @@ export const ThreadReplyPanel = ({
   const load = threadLoadState(rootQuery, repliesQuery)
   const access = useThreadReplyAccess(activeChannel, root, postingNotice)
   const replyCanPost = access.canReply && !load.loading && !load.failed
+  const posting = replyCanPost && !isClosing
   const replies = useMemo(() => repliesQuery.data ?? [], [repliesQuery.data])
   const composer = useChannelComposer({
-    activeChannel,
+    activeChannel: posting ? activeChannel : null,
     activeThreadId,
     currentUserId: meUserId,
     draftKey: replyComposerDraftKey(openRootMessageId),
@@ -103,9 +104,9 @@ export const ThreadReplyPanel = ({
   const { attachments, hasUnresolvedAttempt, isSendPending, mentionInvite, mentionRef, message } = composer
   const replyDrop = useFileDrop(
     attachments.addFiles,
-    !replyCanPost || isSendPending || hasUnresolvedAttempt,
+    !posting || isSendPending || hasUnresolvedAttempt,
   )
-  const messageActions = useChannelMessageActions(replyCanPost && !isClosing ? activeThreadId : undefined)
+  const messageActions = useChannelMessageActions(posting ? activeThreadId : undefined)
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {

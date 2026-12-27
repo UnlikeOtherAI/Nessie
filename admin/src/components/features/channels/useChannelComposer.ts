@@ -470,7 +470,7 @@ export const useChannelComposer = ({
     setMessage,
     optimisticMessages,
     oversizePaste: oversize?.text ?? null,
-    oversizeDialog,
+    oversizeDialog: { ...oversizeDialog, open: Boolean(activeChannel) && oversizeDialog.open },
     setOversizePaste,
     mentionRef,
     isSendPending: mentionGate.controller.pending || sendMessage.isPending

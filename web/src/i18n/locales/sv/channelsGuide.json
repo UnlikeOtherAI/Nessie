@@ -62,7 +62,7 @@
     "items": [
       "<strong>Nämn någon.</strong> Skriv @ och välj en person eller en agent. Använd pilarna upp och ned för att gå igenom listan, Enter eller Tab för att välja och Escape för att stänga den. Se <mention>vad som händer när de inte är i kanalen</mention>. Direkt efter att du skickat ett meddelande kan du skriva @ för att välja vem du vill nämna i nästa meddelande.",
       "<strong>Nämn en kanal.</strong> Skriv # och välj en kanal.",
-      "<strong>Lägg till filer.</strong> Tryck på <strong>Bifoga filer</strong>, dra filer till konversationen eller klistra in en skärmbild. På webben kan du skicka en lång text som du klistrar in som en fil. Det du redan har skrivit finns kvar i meddelandefältet. Du kan avbryta sändningen medan filen laddas upp.",
+      "<strong>Lägg till filer.</strong> Tryck på <strong>Bifoga filer</strong>, dra filer till konversationen eller klistra in en skärmbild. På webben kan du skicka en lång text som du klistrar in som en fil. Det du redan har skrivit finns kvar i meddelandefältet. Du kan avbryta sändningen medan filen laddas upp. Om konversationen blir skrivskyddad under uppladdningen skickas inte filen.",
       "<strong>Reagera.</strong> Tryck på <strong>Lägg till emoji-reaktion</strong> på ett meddelande. Tryck på en reaktion under meddelandet för att lägga till din egen eller ta bort den. I en skrivskyddad konversation ser du antalet reaktioner, men du kan inte lägga till eller ta bort din egen."
     ],
     "after": [

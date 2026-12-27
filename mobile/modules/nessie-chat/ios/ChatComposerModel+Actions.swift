@@ -7,6 +7,7 @@ extension ChatComposerModel {
   /// Asks the server which mentioned people are outside the room. Nil means the send is held for an answer
   /// from the person, or stopped with a reason.
   func resolveAudience(_ turn: Turn, _ context: ChatComposerContext) async -> Delivery? {
+    guard let original = visit.id else { return nil }
     let people = context.mentions.addressedPeople(in: turn.content, picked: draft.people)
     if people.ambiguous {
       error = L("Choose the person from the @ menu. More than one teammate has this name.")
@@ -17,6 +18,7 @@ extension ChatComposerModel {
     do {
       let check = try await api.get(
         "/api/v1/messaging/channels/" + context.channel.id + "/mention-audience?userIds=" + ids.joined(separator: ","))
+      guard visit.accepts(original, hasAttempt: draft.attempt != nil) else { return nil }
       if check["unavailable"].yes {
         error = L("A mentioned person is no longer available in this team. Update the mention before sending.")
         return nil
@@ -34,7 +36,7 @@ extension ChatComposerModel {
         turn: turn, ids: ids, outsiders: outsiders, canInvite: check["viewerCanAddMembers"].yes,
         announcement: announcement)
     } catch {
-      if api.isActive, !(error is CancellationError) {
+      if visit.accepts(original), api.isActive, !(error is CancellationError) {
         self.error = failureText(error, fallback: L("Couldn’t check channel membership. Try again."))
       }
     }
@@ -49,6 +51,7 @@ extension ChatComposerModel {
   /// Delivers to the people outside the room as chosen. Adding them happens first and may stop part-way, in
   /// which case the question stays open with the people still to add.
   func chooseAudience(_ choice: AudienceChoice, _ context: ChatComposerContext) async {
+    guard let original = visit.id else { return }
     guard var held = audience, !held.working, choice != .invite || held.canInvite else { return }
     held.working = true
     held.error = nil
@@ -57,10 +60,11 @@ extension ChatComposerModel {
       for person in held.outsiders {
         do {
           try await api.get("/api/v1/messaging/channels/" + context.channel.id + "/members", "POST", ["userId": person.id])
+          guard visit.accepts(original) else { return }
           held.outsiders.removeAll { $0 == person }
           audience = held
         } catch {
-          guard api.isActive else { return }
+          guard visit.accepts(original), api.isActive else { return }
           held.working = false
           let names = held.outsiders.map(\.label).formatted(.list(type: .and))
           held.error = String(
@@ -121,7 +125,7 @@ extension ChatComposerModel {
 
   /// Saves the credential to the vault, then sends the turn with every detected value masked.
   func saveSecret(name: String, inProject: Bool, _ context: ChatComposerContext) async {
-    guard let held = secret, !secretWorking else { return }
+    guard let original = visit.id, let held = secret, !secretWorking else { return }
     secretWorking = true
     secretError = nil
     defer { secretWorking = false }
@@ -130,6 +134,7 @@ extension ChatComposerModel {
       if inProject, let project = held.projectID { request["scopeId"] = project }
       let saved = try await api.get("/api/v1/workflows/secrets", "POST", request)
       secret = nil
+      guard visit.accepts(original) else { return }
       let key = saved["name"].text.isEmpty ? name : saved["name"].text
       let note = "[Secret protected and saved as " + key + "; the value was replaced.]"
       let content = [held.replacement, note].filter { !$0.isEmpty }.joined(separator: "\n\n")
@@ -150,7 +155,7 @@ extension ChatComposerModel {
 
   /// Posts the text as a file instead, with a one-line message naming it. The draft's own words stay until it lands.
   func sendAsFile(_ text: String, _ context: ChatComposerContext) async {
-    guard !busy else { return }
+    guard let original = visit.id, !busy else { return }
     if let found = ChatSecretScan.detect(text).first {
       await hold(found, turn: Turn(content: text, agentIDs: [], goal: false), context, asFile: true)
       return
@@ -159,12 +164,18 @@ extension ChatComposerModel {
     defer { working = false }
     do {
       let file = try await api.upload(Data(text.utf8), name: "pasted-text.txt", mime: "text/plain")
+      guard visit.accepts(original, hasAttempt: draft.attempt != nil) else {
+        if api.isActive { _ = try? await api.get("/api/attachments/" + file.id, "DELETE") }
+        return
+      }
       oversize = nil
       await start(
         Turn(content: "Shared file: " + file["filename"].text, agentIDs: [], goal: false), delivery: nil, context,
         extraFiles: [file.id])
     } catch {
-      if api.isActive, !(error is CancellationError) { self.error = failureText(error, fallback: L("Upload failed")) }
+      if visit.accepts(original), api.isActive, !(error is CancellationError) {
+        self.error = failureText(error, fallback: L("Upload failed"))
+      }
     }
   }
 

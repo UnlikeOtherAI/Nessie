@@ -43,6 +43,20 @@ func room(_ id: String, _ presences: [ChatValue]) -> ChatValue {
   object(["id": text(id), "personalAssistantPresences": .array(presences)])
 }
 
+// MARK: Leaving a writable composer while a file or audience check is pending
+
+var visit = ChatComposerVisit()
+visit.enter()
+let beforeLock = visit.id!
+visit.enter()
+check(visit.accepts(beforeLock), "the mounted composer keeps its in-flight check")
+visit.leave()
+check(!visit.accepts(beforeLock), "a read-only conversation cannot accept a late upload")
+visit.enter()
+check(!visit.accepts(beforeLock), "regaining access does not send a previous draft automatically")
+check(!visit.accepts(visit.id!, hasAttempt: true), "another composer has already taken the draft")
+check(visit.accepts(visit.id!), "the new composer may start a fresh send")
+
 // MARK: What a refusal settles
 
 let refused = ChatFailure(message: "Not allowed", status: 403, code: "FORBIDDEN")
