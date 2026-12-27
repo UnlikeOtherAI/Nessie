@@ -19,7 +19,8 @@
       ],
       "after": [
         "Open the <strong>Nessie Family</strong> app and sign in. If you have no family in the UnlikeOtherAI Authenticator, enter a family name and press <strong>Create a family</strong>.",
-        "Any step can wait: press <strong>Do this later</strong>. What you leave waits in <strong>Me</strong>, under <strong>Setting up</strong>. The people you invite only go through their own part: a grown-up connects their own email and calendar, and a child just gets a welcome.",
+        "If a step can wait, press <strong>Do this later</strong>. What you leave waits in <strong>Me</strong>, under <strong>Setting up</strong>. If your choice fails to save, try again on the same step. You can also go back and return to it later.",
+        "The people you invite only go through their own part. A grown-up connects their own email and calendar, and a child just gets a welcome.",
         "To come back, open the <strong>Nessie Family</strong> app if you have it installed, or press <strong>Sign in</strong> at the top of this website. Open the regular <strong>Nessie</strong> app to use your work teams."
       ]
     },

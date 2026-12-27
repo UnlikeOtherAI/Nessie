@@ -194,6 +194,20 @@ try {
   }
   const progressOf = async (token) => (await call(`/api/v1/workflows/settings/scoped?keys=${FIRST_RUN}&scope=user`, { token }))
     .settings.find((setting) => setting.key === FIRST_RUN)?.value?.steps ?? {}
+  const checkRefusedStep = async (page, words) => {
+    await page.route(`**/api/v1/workflows/settings/scoped/${FIRST_RUN}`, route => route.fulfill({
+      status: 400, json: { error: { code: 'BAD_REQUEST', message: 'Step refused' } },
+    }), { times: 1 })
+    await page.getByTestId('family-setup-later').click()
+    const error = page.locator('.fsetup-error').filter({ hasText: words.saveFailed })
+    await error.waitFor()
+    await page.locator('[data-setup-step="email"]').getByRole('button', { name: words.back, exact: true }).click()
+    await atStep(page, 'welcome')
+    assert.equal(await error.count(), 0, 'the failed step did not leave an error on Welcome')
+    await page.getByTestId('family-setup-continue').click()
+    await atStep(page, 'email')
+    assert.deepEqual(await progressOf(family.token), { welcome: 'done' }, 'Welcome did not resend the refused step')
+  }
   const until = async (read, expected) => {
     for (let attempt = 0; attempt < 40 && JSON.stringify(await read()) !== JSON.stringify(expected); attempt += 1) {
       await new Promise((done) => setTimeout(done, 250))
@@ -218,6 +232,7 @@ try {
     for (const [step, next] of [['welcome', 'email'], ['email', 'helpers'], ['helpers', 'people'], ['people', 'done']]) {
       await page.getByTestId('family-setup-continue').click()
       await atStep(page, next)
+      if (next === 'email') await checkRefusedStep(page, words)
       await noSideScroll(page)
       if (next === 'helpers') await page.getByTestId('family-setup-helper-basil').waitFor()
       await shot(page, `${tag}-${['email', 'helpers', 'people', 'done'].indexOf(next) + 2}-${next}`)
@@ -250,6 +265,7 @@ try {
     await shot(page, '1280-en-2-email')
     check('1280 px: the email step offers Google, Microsoft and another mailbox through the existing mailbox form')
 
+    await checkRefusedStep(page, en)
     await page.getByTestId('family-setup-later').click()
     await atStep(page, 'helpers')
     await until(() => progressOf(family.token), { welcome: 'done', email: 'later' })
