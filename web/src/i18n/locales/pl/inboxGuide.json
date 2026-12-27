@@ -88,7 +88,7 @@
   "activity": {
     "title": "Nadrabianie rozmów w Nessie",
     "items": [
-      "<strong>Wątki</strong> to wątki odpowiedzi, które obserwujesz. Zostają w menu, nawet gdy nic nie czeka. Nowe powiadomienia nie przerywają edycji. Jeśli lista się nie wczyta, możesz spróbować ponownie.",
+      "<strong>Wątki</strong> to wątki odpowiedzi, które obserwujesz. Zostają w menu, nawet gdy nic nie czeka. Nowe powiadomienia nie przerywają edycji. Jeśli lista się nie wczyta, możesz spróbować ponownie. W wersji internetowej po opróżnieniu ostatniej strony nieprzeczytanych wątków wracasz na pierwszą stronę.",
       "Wiersz pojawia się dla każdego projektu z nieprzeczytanymi wiadomościami oraz dla kanałów <strong>Bezpośrednie</strong> i <strong>Wspólne</strong>. Znika po przeczytaniu wszystkiego.",
       "Na komputerze wybierz kanał z nieprzeczytanymi wiadomościami, aby zobaczyć podgląd najnowszej wiadomości. Podgląd zamknie się, gdy oznaczysz kanał jako przeczytany lub ukryjesz go za pomocą filtra.",
       "Prawym przyciskiem lub przytrzymaniem oznaczysz wiersz jako przeczytany."

@@ -88,7 +88,7 @@
   "activity": {
     "title": "Dohnání konverzací v Nessie",
     "items": [
-      "<strong>Vlákna</strong> obsahují vlákna odpovědí, která sledujete. V nabídce zůstávají, i když není nic nepřečteného. Nová upozornění nepřeruší úpravy. Pokud se seznam nenačte, můžete to zkusit znovu.",
+      "<strong>Vlákna</strong> obsahují vlákna odpovědí, která sledujete. V nabídce zůstávají, i když není nic nepřečteného. Nová upozornění nepřeruší úpravy. Pokud se seznam nenačte, můžete to zkusit znovu. Když se na webu vyprázdní poslední stránka nepřečtených vláken, vrátíte se na první stránku.",
       "Řádek se zobrazí pro každý projekt s nepřečtenými zprávami a pro kanály <strong>Přímé</strong> a <strong>Sdílené</strong>. Jakmile v něm vše přečtete, zmizí.",
       "Na počítači vyberte kanál s nepřečtenými zprávami. Zobrazí se náhled poslední zprávy. Náhled se zavře, když kanál označíte jako přečtený nebo ho skryjete filtrem.",
       "Pravým tlačítkem nebo podržením označíte řádek jako přečtený."

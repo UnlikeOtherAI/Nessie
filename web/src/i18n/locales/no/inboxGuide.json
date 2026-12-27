@@ -88,7 +88,7 @@
   "activity": {
     "title": "Ta igjen Nessie-samtaler",
     "items": [
-      "<strong>Tråder</strong> viser svartrådene du følger. Den blir i menyen selv når ingenting er ulest. Nye varsler avbryter ikke redigeringen. Hvis listen ikke lastes inn, kan du prøve igjen.",
+      "<strong>Tråder</strong> viser svartrådene du følger. Den blir i menyen selv når ingenting er ulest. Nye varsler avbryter ikke redigeringen. Hvis listen ikke lastes inn, kan du prøve igjen. På nett kommer du tilbake til første side når den siste siden med uleste tråder blir tom.",
       "Det vises en rad for hvert prosjekt med uleste meldinger, og for <strong>Direkte</strong> og <strong>Delte</strong> kanaler. Den forsvinner når alt er lest.",
       "Velg en kanal med uleste meldinger på datamaskinen for å forhåndsvise den nyeste meldingen. Forhåndsvisningen lukkes når du merker kanalen som lest eller skjuler den med et filter.",
       "Høyreklikk eller hold på en rad for å merke den som lest."

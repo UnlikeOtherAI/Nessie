@@ -88,7 +88,7 @@
   "activity": {
     "title": "Hinna ikapp i Nessie",
     "items": [
-      "<strong>Trådar</strong> visar svarstrådarna du följer. Den finns kvar i menyn även när inget är oläst. Nya aviseringar avbryter inte redigeringen. Om listan inte läses in kan du försöka igen.",
+      "<strong>Trådar</strong> visar svarstrådarna du följer. Den finns kvar i menyn även när inget är oläst. Nya aviseringar avbryter inte redigeringen. Om listan inte läses in kan du försöka igen. På webben kommer du tillbaka till första sidan när den sista sidan med olästa trådar blir tom.",
       "En rad visas för varje projekt med olästa meddelanden och för <strong>Direkta</strong> och <strong>Delade</strong> kanaler. Den försvinner när allt är läst.",
       "Välj en kanal med olästa meddelanden på datorn för att förhandsvisa det senaste meddelandet. Förhandsvisningen stängs när du markerar kanalen som läst eller döljer den med ett filter.",
       "Högerklicka eller håll på en rad för att märka den som läst."

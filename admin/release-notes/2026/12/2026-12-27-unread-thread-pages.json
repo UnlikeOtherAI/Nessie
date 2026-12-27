@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep unread threads in view",
+  "changes": [
+    "On the web, marking the last thread on a later unread page as read returns you to the first page, where you can see what’s left."
+  ]
+}

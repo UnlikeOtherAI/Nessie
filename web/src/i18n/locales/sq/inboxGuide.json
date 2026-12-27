@@ -88,7 +88,7 @@
   "activity": {
     "title": "Ndjekja e bisedave në Nessie",
     "items": [
-      "<strong>Fijet</strong> rendisin fijet e përgjigjeve që ndiqni. Qëndrojnë në menu edhe kur s’ka asgjë të palexuar. Njoftimet e reja nuk e ndërpresin redaktimin. Nëse lista nuk ngarkohet, mund të provoni përsëri.",
+      "<strong>Fijet</strong> rendisin fijet e përgjigjeve që ndiqni. Qëndrojnë në menu edhe kur s’ka asgjë të palexuar. Njoftimet e reja nuk e ndërpresin redaktimin. Nëse lista nuk ngarkohet, mund të provoni përsëri. Në ueb, kur zbrazet faqja e fundit me diskutime të palexuara, ktheheni në faqen e parë.",
       "Shfaqet një rresht për çdo projekt me mesazhe të palexuara dhe për kanalet <strong>Direkte</strong> dhe <strong>të Përbashkëta</strong>. Zhduket kur lexoni gjithçka.",
       "Në kompjuter, zgjidhni një kanal me mesazhe të palexuara për të parë paraprakisht mesazhin më të fundit. Pamja paraprake mbyllet kur e shënoni kanalin si të lexuar ose e fshihni me një filtër.",
       "Me klik të djathtë ose shtypje të gjatë e shënoni rreshtin si të lexuar."

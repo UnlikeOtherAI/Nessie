@@ -88,7 +88,7 @@
   "activity": {
     "title": "Praćenje razgovora u Nessieju",
     "items": [
-      "<strong>Niti</strong> prikazuju niti odgovora koje pratite. Ostaju u izborniku i kad nema ničega nepročitanog. Nove obavijesti ne prekidaju uređivanje. Ako se popis ne učita, možete pokušati ponovno.",
+      "<strong>Niti</strong> prikazuju niti odgovora koje pratite. Ostaju u izborniku i kad nema ničega nepročitanog. Nove obavijesti ne prekidaju uređivanje. Ako se popis ne učita, možete pokušati ponovno. Na webu se vraćate na prvu stranicu kad se posljednja stranica nepročitanih niti isprazni.",
       "Redak se pojavljuje za svaki projekt s nepročitanim porukama te za <strong>Izravne</strong> i <strong>Zajedničke</strong> kanale. Nestaje kad sve pročitate.",
       "Na računalu odaberite kanal s nepročitanim porukama za pretpregled posljednje poruke. Pretpregled se zatvara kad kanal označite kao pročitan ili ga sakrijete filtrom.",
       "Desnim klikom ili dugim pritiskom označite redak pročitanim."

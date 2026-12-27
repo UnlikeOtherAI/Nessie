@@ -19,7 +19,7 @@ import { useUsers } from '../facades/users/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
 import { ThreadInboxCard } from './channels/ThreadInboxCard'
-import { useThreadInboxUnreadOnly } from './thread-inbox-filter'
+import { firstThreadPage, useThreadInboxUnreadOnly } from './thread-inbox-filter'
 
 export const ThreadsPage = () => {
   const { t } = useTranslation('inbox')
@@ -42,6 +42,16 @@ export const ThreadsPage = () => {
   const { data: users = [] } = useUsers()
   const bulkRead = useBulkRead()
   const items = list.items
+  // A read here or on another device can remove the final card on a later page.
+  // Only a settled response can distinguish that from a failed or pending read.
+  const pageGone = !isLegacyThreadsPath && unreadOnly && list.page > 0 && items.length === 0
+    && activity.isSuccess && !activity.isFetching && list.meta?.hasMore === false
+  useEffect(() => {
+    if (!pageGone) return
+    const search = firstThreadPage(new URLSearchParams(location.search)).toString()
+    redirect({ pathname: location.pathname, search, hash: location.hash }, { state: location.state })
+  }, [location, pageGone, redirect])
+
   const headerActions: PageHeaderAction[] = [{
     checked: unreadOnly,
     id: 'unread-only',
@@ -75,7 +85,7 @@ export const ThreadsPage = () => {
                   <QueryState
                     emptyLabel={unreadOnly ? t('threads.noUnread') : t('threads.empty')}
                     errorLabel={t('threads.loadError')}
-                    isEmpty={items.length === 0}
+                    isEmpty={items.length === 0 && !pageGone}
                     loadingLabel={t('threads.loading')}
                     loadingVariant="feed"
                     query={activity}
@@ -103,7 +113,7 @@ export const ThreadsPage = () => {
               }}</ScreenSlots>
             </div>
           ),
-          pagination: <PageFooter><PaginationFooter {...list} /></PageFooter>,
+          pagination: <PageFooter>{pageGone ? null : <PaginationFooter {...list} />}</PageFooter>,
         }}</ScreenSlots>
       </section>
     </ResearchBriefHost>

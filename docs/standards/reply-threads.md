@@ -25,7 +25,7 @@ On the web the Threads inbox card and the open panel use the same reply permissi
 
 ## Container threads as conversations
 
-- **Threads inbox on the web:** A send or a live activity event refreshes the current page without first removing its cards. A card that stays on the page keeps its editor while the request runs. A failed page offers Retry. Changing Unread only clears the cursor trail and retains the page size and device preference.
+- **Threads inbox on the web:** A send or a live activity event refreshes the current page without first removing its cards. A card that stays on the page keeps its editor while the request runs. A failed page offers Retry. Changing Unread only clears the cursor trail and retains the page size and device preference. When a successful unread refresh leaves a later page empty with no next cursor, return to the first page with the same filter and size.
 
 - **Inbox SQL & recheck:** Threads inbox pages followed activity in SQL, hydrating page bodies only. Private-msg admission binds preflight disclosure scopes/sources/agent/channel; hydration rechecks room + disclosure under admitted human authority (lost access retries once; drift → HTTP `409`). Channels inbox requests Threads total only (same admission/retry, skips counts/bodies/authors; room previews + counts in 1 SQL query; workspace threads in agent DM excluded).
 - **Conversation threads:** `Thread.agent_id != NULL` = isolated context/window/run slot/title inside same room (inherits channel ACL; General keeps `agent_id NULL`; `startedByUserId` governs rename).

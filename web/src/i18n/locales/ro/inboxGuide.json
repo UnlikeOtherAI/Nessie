@@ -88,7 +88,7 @@
   "activity": {
     "title": "Recuperarea conversațiilor Nessie",
     "items": [
-      "<strong>Fire</strong> listează firele de răspunsuri pe care le urmăriți. Rămâne în meniu și când nu e nimic necitit. Alertele noi nu întrerup editarea. Dacă lista nu se încarcă, poți încerca din nou.",
+      "<strong>Fire</strong> listează firele de răspunsuri pe care le urmăriți. Rămâne în meniu și când nu e nimic necitit. Alertele noi nu întrerup editarea. Dacă lista nu se încarcă, poți încerca din nou. Pe web, când ultima pagină de fire necitite se golește, revii la prima pagină.",
       "Apare un rând pentru fiecare proiect cu mesaje necitite și pentru canalele <strong>Directe</strong> și <strong>Partajate</strong>. Dispare după ce citiți tot.",
       "Pe computer, selectează un canal cu mesaje necitite pentru a previzualiza cel mai recent mesaj. Previzualizarea se închide când marchezi canalul ca citit sau îl ascunzi cu un filtru.",
       "Clic dreapta sau apăsare lungă pe un rând îl marchează drept citit."

@@ -88,7 +88,7 @@
   "activity": {
     "title": "Indhent Nessie-samtaler",
     "items": [
-      "<strong>Tråde</strong> viser de svartråde, du følger. Punktet bliver i menuen, også når intet er ulæst. Nye beskeder afbryder ikke din redigering. Hvis listen ikke indlæses, kan du prøve igen.",
+      "<strong>Tråde</strong> viser de svartråde, du følger. Punktet bliver i menuen, også når intet er ulæst. Nye beskeder afbryder ikke din redigering. Hvis listen ikke indlæses, kan du prøve igen. På nettet kommer du tilbage til første side, når den sidste side med ulæste tråde bliver tom.",
       "Der vises en række for hvert projekt med ulæste beskeder og for <strong>Direkte</strong> og <strong>Delte</strong> kanaler. Den forsvinder, når alt er læst.",
       "På en computer kan du vælge en kanal med ulæste beskeder for at se den seneste besked. Forhåndsvisningen lukker, når du markerer kanalen som læst eller skjuler den med et filter.",
       "Højreklik eller hold på en række for at markere den som læst."

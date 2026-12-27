@@ -88,7 +88,7 @@
   "activity": {
     "title": "Nessie-gesprekken inhalen",
     "items": [
-      "<strong>Threads</strong> toont de antwoordthreads die je volgt. Het blijft in het menu staan, ook zonder ongelezen berichten. Nieuwe meldingen onderbreken het bewerken niet. Als de lijst niet wordt geladen, kun je het opnieuw proberen.",
+      "<strong>Threads</strong> toont de antwoordthreads die je volgt. Het blijft in het menu staan, ook zonder ongelezen berichten. Nieuwe meldingen onderbreken het bewerken niet. Als de lijst niet wordt geladen, kun je het opnieuw proberen. Op het web ga je terug naar de eerste pagina zodra de laatste pagina met ongelezen gesprekken leeg is.",
       "Er verschijnt een regel voor elk project met ongelezen berichten en voor <strong>Directe</strong> en <strong>Gedeelde</strong> kanalen. Hij verdwijnt als je alles hebt gelezen.",
       "Selecteer op de computer een kanaal met ongelezen berichten om een voorbeeld van het nieuwste bericht te zien. Het voorbeeld sluit zodra je het kanaal als gelezen markeert of met een filter verbergt.",
       "Klik rechts of houd een regel ingedrukt om hem als gelezen te markeren."
