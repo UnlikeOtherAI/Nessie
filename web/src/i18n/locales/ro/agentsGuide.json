@@ -331,7 +331,7 @@
       "steps": [
         "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
         "La <strong>Computerele dvs.</strong>, alegeți <strong>Codex pe</strong> sau <strong>Claude Code pe</strong>, urmat de numele computerului.",
-        "Citiți nota de sub câmp: spune că solicitările și răspunsurile merg la OpenAI sau Anthropic, conform planului dvs. Salvați."
+        "Citiți nota de sub câmp: spune că solicitările și răspunsurile merg la OpenAI sau Anthropic, conform planului dvs. Salvați. Redeschide setările agentului pentru a vedea ce computer ai ales. Dacă acesta nu este disponibil, Nessie nu va alege automat altul."
       ],
       "wordsIntro": "Când programul nu poate răspunde, câmpul de model al agentului, <strong>AI care rulează pe acest computer</strong> de pe computer și conversația spun de ce:",
       "words": [

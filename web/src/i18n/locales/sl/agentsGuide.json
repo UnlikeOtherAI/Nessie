@@ -331,7 +331,7 @@
       "steps": [
         "Odprite zavihek <strong>O agentu</strong> in pojdite na <strong>Model</strong>.",
         "Pod <strong>Vaši računalniki</strong> izberite <strong>Codex na</strong> ali <strong>Claude Code na</strong>, za njim pa ime računalnika.",
-        "Preberite opombo pod poljem: pove, da gredo pozivi in odgovori k OpenAI ali Anthropic pod vašim načrtom. Shranite."
+        "Preberite opombo pod poljem: pove, da gredo pozivi in odgovori k OpenAI ali Anthropic pod vašim načrtom. Shranite. Ko znova odprete nastavitve agenta, boste videli, kateri računalnik ste izbrali. Če ni na voljo, Nessie ne bo samodejno izbral drugega."
       ],
       "wordsIntro": "Kadar program ne more odgovoriti, polje modela agenta, <strong>UI, ki teče na tem računalniku</strong> na računalniku in pogovor povedo, zakaj:",
       "words": [

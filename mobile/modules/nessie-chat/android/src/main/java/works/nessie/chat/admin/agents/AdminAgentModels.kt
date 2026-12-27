@@ -72,6 +72,7 @@ internal data class AdminAgentOption(
     val source: String = "ledger",
     val cli: String = "",
     val computer: String = "",
+    val localBinding: String = "",
     val teamCodex: Boolean = false,
     /** The person's own Codex sign-in, which they may lend to a team agent of theirs. */
     val ownCodex: Boolean = false,
@@ -161,6 +162,7 @@ internal data class AdminAgentOption(
             source = value.text("source").ifEmpty { "ledger" },
             cli = value.text("localCliEngine"),
             computer = value.text("localComputerLabel"),
+            localBinding = value.text("localInferenceBindingId"),
             teamCodex = value.optBoolean("teamCodex"),
             ownCodex = value.optBoolean("ownCodex"),
             disabled = value.optBoolean("selectionDisabled"),

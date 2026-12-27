@@ -331,7 +331,7 @@
       "steps": [
         "Obre la pestanya <strong>Quant a</strong> de l’agent i ves a <strong>Model</strong>.",
         "A <strong>Els teus ordinadors</strong>, tria <strong>Codex a</strong> o <strong>Claude Code a</strong> seguit del nom de l'ordinador.",
-        "Llegeix la nota sota el camp: indica que les instruccions i les respostes van a OpenAI o Anthropic segons el teu pla. Desa."
+        "Llegeix la nota sota el camp: indica que les instruccions i les respostes van a OpenAI o Anthropic segons el teu pla. Desa. Quan tornis a obrir la configuració de l’agent, veuràs l’ordinador que has triat. Si no està disponible, Nessie no en triarà cap altre automàticament."
       ],
       "wordsIntro": "Quan el programa no pot respondre, el camp de model de l'agent, <strong>IA que s'executa en aquest ordinador</strong> de l'ordinador i la conversa indiquen el motiu:",
       "words": [

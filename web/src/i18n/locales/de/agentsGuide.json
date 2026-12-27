@@ -331,7 +331,7 @@
       "steps": [
         "Öffnen Sie den Tab <strong>Info</strong> des Agenten und gehen Sie zu <strong>Modell</strong>.",
         "Wählen Sie unter <strong>Ihre Computer</strong> entweder <strong>Codex auf</strong> oder <strong>Claude Code auf</strong>, gefolgt vom Namen des Computers.",
-        "Lesen Sie den Hinweis unter dem Feld: Er sagt, dass Eingaben und Antworten unter Ihrem Abo an OpenAI bzw. Anthropic gehen. Speichern Sie."
+        "Lesen Sie den Hinweis unter dem Feld: Er sagt, dass Eingaben und Antworten unter Ihrem Abo an OpenAI bzw. Anthropic gehen. Speichern Sie. Wenn du die Einstellungen des Agenten erneut öffnest, siehst du den gewählten Computer. Ist er nicht verfügbar, wählt Nessie nicht automatisch einen anderen."
       ],
       "wordsIntro": "Kann das Programm nicht antworten, nennen das das Modellfeld des Agenten, der Bereich <strong>KI, die auf diesem Computer läuft</strong> des Computers und die Unterhaltung den Grund:",
       "words": [

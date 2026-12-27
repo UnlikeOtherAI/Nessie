@@ -7,7 +7,7 @@ import { SCREENSHOTS, createHarness } from './harness.mjs'
 import { deletionCases } from './deletion.mjs'
 import { listCases } from './list.mjs'
 import { createdConversationCases, newAgentCases } from './new-agent.mjs'
-import { settingsCases, telephoneVoice } from './settings.mjs'
+import { savedComputerCase, settingsCases, telephoneVoice } from './settings.mjs'
 import { contextStrategyCases } from './context-strategy.mjs'
 import { personalCreationCases } from './personal-creation.mjs'
 
@@ -48,7 +48,9 @@ try {
     context.setDefaultNavigationTimeout(180_000)
     const harness = createHarness(context, viewport)
     try {
-      if (process.argv.includes('--conversation-only')) {
+      if (process.argv.includes('--saved-computer-only')) {
+        await savedComputerCase(harness)
+      } else if (process.argv.includes('--conversation-only')) {
         await createdConversationCases(harness)
       } else if (process.argv.includes('--delete-only')) {
         await deletionCases(harness)

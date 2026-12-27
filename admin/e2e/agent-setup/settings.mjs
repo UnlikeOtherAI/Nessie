@@ -136,7 +136,29 @@ const noSwitch = async (harness) => {
   await harness.close(readerAdvanced)
 }
 
+export const savedComputerCase = async (harness) => {
+  const page = await harness.open('scenario=settings&current=codex')
+  const selected = page.getByTestId('agent-capability-custom')
+  await selected.getByText('Codex on Office Mac', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  assert.equal((await agentWrites(page)).length, 0)
+  await page.reload()
+  await selected.getByText('Codex on Office Mac', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  assert.equal((await agentWrites(page)).length, 0, 'reading the model never changes it')
+  await selected.scrollIntoViewIfNeeded()
+  await harness.shoot(page, 'saved-computer', false)
+  await harness.close(page)
+
+  const away = await harness.open('scenario=settings&current=codex&offline=1')
+  await away.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
+  await away.locator('[data-testid="agent-model-more"] > summary').click()
+  await away.locator('a[href*="/settings/accounts?tab=ai"]').first().waitFor({ timeout: SETTLE_MS })
+  assert.equal(await away.getByTestId('agent-capability-custom').count(), 0)
+  assert.equal((await agentWrites(away)).length, 0)
+  await harness.close(away)
+}
+
 export const settingsCases = async (harness) => {
+  await savedComputerCase(harness)
   await level(harness)
   await todos(harness)
   await noSwitch(harness)

@@ -331,7 +331,7 @@
       "steps": [
         "Abra o separador <strong>Sobre</strong> do agente e vá a <strong>Modelo</strong>.",
         "Em <strong>Os seus computadores</strong>, escolha <strong>Codex em</strong> ou <strong>Claude Code em</strong>, seguido do nome do computador.",
-        "Leia a nota por baixo do campo: indica que os pedidos e as respostas vão para a OpenAI ou para a Anthropic, ao abrigo do seu plano. Guarde."
+        "Leia a nota por baixo do campo: indica que os pedidos e as respostas vão para a OpenAI ou para a Anthropic, ao abrigo do seu plano. Guarde. Volte a abrir as definições do agente para ver que computador escolheu. Se não estiver disponível, o Nessie não escolherá outro automaticamente."
       ],
       "wordsIntro": "Quando o programa não consegue responder, o campo de modelo do agente, o <strong>IA que corre neste computador</strong> do computador e a conversa indicam porquê:",
       "words": [

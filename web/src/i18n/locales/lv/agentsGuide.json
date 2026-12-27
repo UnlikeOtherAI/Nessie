@@ -331,7 +331,7 @@
       "steps": [
         "Atveriet aģenta cilni <strong>Par</strong> un dodieties uz <strong>Modelis</strong>.",
         "Zem <strong>Jūsu datori</strong> izvēlieties <strong>Codex šajā</strong> vai <strong>Claude Code šajā</strong>, kam seko datora nosaukums.",
-        "Izlasiet piezīmi zem lauka: tajā teikts, ka uzvednes un atbildes nonāk pie OpenAI vai Anthropic saskaņā ar jūsu plānu. Saglabājiet."
+        "Izlasiet piezīmi zem lauka: tajā teikts, ka uzvednes un atbildes nonāk pie OpenAI vai Anthropic saskaņā ar jūsu plānu. Saglabājiet. Vēlreiz atverot aģenta iestatījumus, redzēsiet, kuru datoru izvēlējāties. Ja tas nav pieejams, Nessie automātiski neizvēlēsies citu."
       ],
       "wordsIntro": "Kad programma nevar atbildēt, aģenta modeļa laukā, datora <strong>MI, kas darbojas šajā datorā</strong> un sarunā ir teikts iemesls:",
       "words": [

@@ -331,7 +331,7 @@
       "steps": [
         "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
         "A <strong>Az Ön számítógépei</strong> alatt válassza a <strong>Codex ezen</strong> vagy a <strong>Claude Code ezen</strong> lehetőséget, majd a számítógép nevét.",
-        "Olvassa el a mező alatti megjegyzést: az közli, hogy a kérések és válaszok az Ön előfizetése szerint az OpenAI-hoz vagy az Anthropichez kerülnek. Mentés."
+        "Olvassa el a mező alatti megjegyzést: az közli, hogy a kérések és válaszok az Ön előfizetése szerint az OpenAI-hoz vagy az Anthropichez kerülnek. Mentés. Az ügynök beállításait újra megnyitva láthatod, melyik számítógépet választottad. Ha nem érhető el, a Nessie nem választ automatikusan másikat."
       ],
       "wordsIntro": "Ha a program nem tud válaszolni, az ügynök modellmezője, a számítógép <strong>Ezen a számítógépen futó MI</strong> része és a beszélgetés megmondja, miért:",
       "words": [

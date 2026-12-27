@@ -27,7 +27,7 @@ const mayUseOwnCodexForTeam = async (prisma: PrismaClient, input: { organization
 export const listLocalInferenceModelOptions = async (
   prisma: PrismaClient,
   input: { organizationId: string; teamId?: string | null; userId: string; config?: NessieConfig; agentId?: string;
-    privateCreate?: boolean; humanAuthority?: HumanAuthorityAdmission },
+    privateCreate?: boolean; humanAuthority?: HumanAuthorityAdmission; localInferenceBindingId?: string },
 ): Promise<AgentModelOption[]> => {
   const enabled = await resolveScopedSetting<boolean>(prisma, {
     organizationId: input.organizationId,
@@ -57,7 +57,7 @@ export const listLocalInferenceModelOptions = async (
   const cliIds = hosts.filter((host) => host.role === 'local_cli').map((host) => host.id)
   const needsAgent = input.config && input.teamId && hosts.some(host =>
     host.role === 'chatgpt' && host.personalTeamId === input.teamId)
-  const [computers, agent, teamApproval, ownsTeamAgent] = await Promise.all([
+  const [computers, agent, teamApproval, ownsTeamAgent, binding] = await Promise.all([
     cliIds.length ? localInferenceHostComputers(prisma, { hostIds: cliIds, organizationId: input.organizationId })
       : new Map<string, { label: string }>(),
     needsAgent && input.agentId ? prisma.agent.findFirst({ where: {
@@ -70,6 +70,11 @@ export const listLocalInferenceModelOptions = async (
     input.teamId && hosts.some(host => host.cliEngine === 'codex')
       ? readTeamCodexApproval(prisma, { organizationId: input.organizationId, teamId: input.teamId }) : null,
     hosts.some(host => host.cliEngine === 'codex' && !host.cliProfileId) && mayUseOwnCodexForTeam(prisma, input),
+    input.agentId && input.localInferenceBindingId ? prisma.agentLocalInferenceBinding.findFirst({
+      where: { id: input.localInferenceBindingId, organizationId: input.organizationId, agentId: input.agentId,
+        scopeUserId: '', hostId: { in: hosts.map(host => host.id) }, status: 'active' },
+      select: { id: true, hostId: true, modelName: true, manifestDigest: true },
+    }) : null,
   ])
   const options = await Promise.all(hosts.map(async (host): Promise<AgentModelOption[]> => {
     if (host.role === 'chatgpt') {
@@ -141,5 +146,12 @@ export const listLocalInferenceModelOptions = async (
       }]
     })
   }))
-  return options.flat()
+  // Mark only an already offered model. A missing computer never contributes a new catalogue row.
+  const available = options.flat()
+  if (binding) {
+    const saved = available.find(option => option.localInferenceHostId === binding.hostId
+      && option.model === binding.modelName && option.localManifestDigest === binding.manifestDigest)
+    if (saved) saved.localInferenceBindingId = binding.id
+  }
+  return available
 }
