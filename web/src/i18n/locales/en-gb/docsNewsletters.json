@@ -11,7 +11,7 @@
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> has four rows: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> and <strong>Settings</strong>.",
       "Finished designs open from <strong>New campaign</strong> › <strong>Start from</strong> › <strong>Designs</strong>, and from <strong>Write the email</strong> on a draft that has no email yet.",
-      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> holds the forms people write to you through.",
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> holds the forms people write to you through. If you opened a form or campaign from a list, use the Back button at the top to return to that list.",
       "Open a contact list and press <strong>Send a newsletter to this list</strong> or <strong>Signup form for this list</strong>, and the list is already chosen. If the contact lists don’t load, choose Retry without closing the dialog. The name you entered stays in place."
     ]
   },

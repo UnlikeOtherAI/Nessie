@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { verifyFormBack } from './detail-back.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -139,6 +140,7 @@ try {
       await dialog.getByRole('button', { name: 'Create form' }).click()
       await see(tab, 'Where messages go')
       await shoot(tab, `flow-created-${width}.png`, { fullPage: true })
+      if (width >= 768) await verifyFormBack(tab, 'Contact forms', 'Spring fair', 'Where messages go')
 
       // A dropdown added; the preview draws it with its sample options.
       await open(tab, WEBSITE)

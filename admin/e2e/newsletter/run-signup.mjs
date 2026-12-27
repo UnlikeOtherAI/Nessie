@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { verifyFormBack } from './detail-back.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -148,6 +149,7 @@ try {
       await dialog.getByRole('button', { name: 'Create form' }).click()
       await see(tab, 'Who joins where')
       await shoot(tab, `flow-created-${width}.png`, { fullPage: true })
+      if (width >= 768) await verifyFormBack(tab, 'Signup forms', 'Spring fair', 'Who joins where')
 
       // A field added and the preview following it; the look changed to horizontal.
       await open(tab, WEBSITE)

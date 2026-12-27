@@ -181,6 +181,10 @@ See [newsletter signup forms](newsletter-signup-forms.md).
 
 ## The admin
 
+Loaded campaign setup, reports and both kinds of form pass the same Back action
+to `ScreenHeader` as their loading states. The shell resolves Back when present.
+The page fallback returns to campaigns, signup forms or contact forms respectively.
+
 - `admin/src/components/features/comms/newsletter/`, facade `admin/src/facades/comms-newsletter/hooks.ts` (1 query-key root; waits before showing empty).
 - `StartingPoints` / `StartEmailDialog` (`useStartingPoint`): Layouts (`email/layouts.ts`, `EmailWireframe`), Designs (`presets.ts`, `EmailThumbnail`), templates, past campaigns (Blank first).
 - When campaigns load after the dialog opens, the first visible past campaign supplies both the preview and the copy. Selecting it pins its ID across refreshes. If it disappears, require a new choice. Keep both starting dialogs locked through the design subject and preview update.

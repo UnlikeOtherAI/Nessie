@@ -56,6 +56,7 @@ const PublicFormScreenBody = <T extends FormBase, TRecordsTab extends string>({
   form,
   formatError,
   maxNameLength,
+  onBack,
   onRename,
   pageUrl,
   recordsCount,
@@ -72,6 +73,7 @@ const PublicFormScreenBody = <T extends FormBase, TRecordsTab extends string>({
   form: T
   formatError: (error: unknown, fallback: string) => string
   maxNameLength: number
+  onBack: () => void
   onRename: (name: string) => Promise<unknown>
   pageUrl: string
   recordsCount?: number
@@ -115,7 +117,7 @@ const PublicFormScreenBody = <T extends FormBase, TRecordsTab extends string>({
   ]
   return (
     <>
-      <ScreenHeader actions={actions} onBack={() => undefined}
+      <ScreenHeader actions={actions} onBack={onBack}
         rename={{ label: words.renameLabel, maxLength: maxNameLength, onRename: title.rename }}
         title={title.name} />
       <PageBody className="gap-5">
@@ -229,6 +231,7 @@ export const PublicFormScreenShell = <T extends FormBase, TRecordsTab extends st
       formatError={formatError}
       key={form.id}
       maxNameLength={maxNameLength}
+      onBack={onBack}
       onRename={(name) => renameMutation.mutateAsync({ id: form.id, patch: { name } })}
       pageUrl={pageUrl(form)}
       recordsCount={recordsCount(form)}
