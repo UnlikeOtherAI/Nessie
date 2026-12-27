@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Its voice on the phone",
-    "text": "<strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a telephone call. It is separate from <strong>Voice</strong>, also under <strong>More options</strong>, which is the voice for calls you make from the app. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>. On guest calls, the agent greets the caller without using its private instructions."
+    "text": "<strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a telephone call. It is separate from <strong>Voice</strong>, also under <strong>More options</strong>, which is the voice for calls you make from the app. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>. On guest calls, the agent greets the caller without using its private instructions.",
+    "recovery": "If the telephone voice settings don’t load, select <strong>Retry</strong>. If a change is refused, the previous voice returns and you can choose the voice you want again."
   },
   "model": {
     "title": "Choose its model",

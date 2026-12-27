@@ -62,6 +62,7 @@ const state = {
   } as z.infer<typeof AgentModelFundingSchema>,
   telephoneVoice: { enabled: false, provider: null as string | null,
     model: null as string | null, voice: null as string | null },
+  telephoneReads: { choice: 0, models: 0 },
   listReads: [] as string[],
   designerRequests: [] as unknown[],
   preferences: (params.get('pref') === 'advanced' ? { agentSetupMode: 'advanced' } : {}) as Record<string, unknown>,
@@ -87,6 +88,15 @@ const me = () => ({
   },
 })
 
+const telephoneRead = (part: 'choice' | 'models') => {
+  const failure = params.get('telephone-error')
+  state.telephoneReads[part]++
+  if ((failure === part || failure === 'both') && state.telephoneReads[part] === 1) {
+    throw new Error('Fixture telephone read refused')
+  }
+}
+let refuseVoice = params.get('refuse') === 'telephone'
+
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   const deletion = deletionRead(url.pathname, params.get('zip'))
@@ -108,16 +118,20 @@ const get = async (path: string): Promise<unknown> => {
       return [...modelOptions(), ...(state.funding.current ? [state.funding.current] : [])]
     case '/api/v1/inference/local/hosts': return { hosts: params.get('personal') ? [personalHost] : [] }
     case `/api/v1/agents/${AGENT_ID}/model-funding`: return state.funding
-    case '/api/v1/agents/voice/telephone/models': return {
-      protocolVersion: '2',
-      models: [{ provider: 'openai', model: 'gpt-realtime',
-        voices: ['marin', 'alloy'].map(voice => ({ provider: 'openai', voice })),
-        transport: '/v1/voice/openai/session', protocolVersion: '2', format: 'audio/pcmu',
-        limits: { maxResponses: 32, maxOutputTokens: 4096, maxDurationSeconds: 900 } }],
-      unavailable: [{ provider: 'gemini', reason: 'final_usage_evidence_unverified' },
-        { provider: 'inception', reason: 'metered_speech_pipeline_unavailable' }],
-    }
-    case `/api/v1/agents/${AGENT_ID}/telephone-voice`: return state.telephoneVoice
+    case '/api/v1/agents/voice/telephone/models':
+      telephoneRead('models')
+      return {
+        protocolVersion: '2',
+        models: [{ provider: 'openai', model: 'gpt-realtime',
+          voices: ['marin', 'alloy'].map(voice => ({ provider: 'openai', voice })),
+          transport: '/v1/voice/openai/session', protocolVersion: '2', format: 'audio/pcmu',
+          limits: { maxResponses: 32, maxOutputTokens: 4096, maxDurationSeconds: 900 } }],
+        unavailable: [{ provider: 'gemini', reason: 'final_usage_evidence_unverified' },
+          { provider: 'inception', reason: 'metered_speech_pipeline_unavailable' }],
+      }
+    case `/api/v1/agents/${AGENT_ID}/telephone-voice`:
+      telephoneRead('choice')
+      return state.telephoneVoice
     case '/api/v1/inference/tiers':
       if (refuseLevels) {
         refuseLevels = false
@@ -190,6 +204,10 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
     return state.funding
   }
   if (path === `/api/v1/agents/${AGENT_ID}/telephone-voice`) {
+    if (refuseVoice) {
+      refuseVoice = false
+      throw new Error('Fixture telephone save refused')
+    }
     state.telephoneVoice = body as typeof state.telephoneVoice
     return state.telephoneVoice
   }

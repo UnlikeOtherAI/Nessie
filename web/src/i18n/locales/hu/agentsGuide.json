@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Hangja telefonon",
-    "text": "A <strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Telefonos hang</strong> azt határozza meg, milyen modellel és hanggal beszél az ügynök telefonhíváson. Ez különbözik a <strong>Hang</strong> beállítástól, amely szintén a <strong>További beállítások</strong> alatt van, és az alkalmazásból indított hívások hangja. A csapat telefonszámait magukat a Clients részben állítják be; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>. Vendéghívásoknál az ügynök a privát utasításai nélkül köszönti a hívót."
+    "text": "A <strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Telefonos hang</strong> azt határozza meg, milyen modellel és hanggal beszél az ügynök telefonhíváson. Ez különbözik a <strong>Hang</strong> beállítástól, amely szintén a <strong>További beállítások</strong> alatt van, és az alkalmazásból indított hívások hangja. A csapat telefonszámait magukat a Clients részben állítják be; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>. Vendéghívásoknál az ügynök a privát utasításai nélkül köszönti a hívót.",
+    "recovery": "Ha a telefonos hang beállításai nem töltődnek be, válassza az <strong>Újra</strong> lehetőséget. Ha a rendszer elutasítja a módosítást, visszaáll a korábbi hang, és ismét kiválaszthatja a kívánt hangot."
   },
   "model": {
     "title": "Válassza ki a modelljét",

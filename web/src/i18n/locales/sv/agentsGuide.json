@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Dess röst i telefon",
-    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Fler alternativ</strong> → <strong>Telefonröst</strong> väljer modellen och rösten agenten talar med i ett telefonsamtal. Den är separat från <strong>Röst</strong>, också under <strong>Fler alternativ</strong>, som är rösten för samtal du ringer från appen. Teamets telefonnummer ställs in i Clients. Se <crm>telefonnummer och kundkanaler</crm>. I gästsamtal hälsar agenten på den som ringer utan att använda sina privata instruktioner."
+    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Fler alternativ</strong> → <strong>Telefonröst</strong> väljer modellen och rösten agenten talar med i ett telefonsamtal. Den är separat från <strong>Röst</strong>, också under <strong>Fler alternativ</strong>, som är rösten för samtal du ringer från appen. Teamets telefonnummer ställs in i Clients. Se <crm>telefonnummer och kundkanaler</crm>. I gästsamtal hälsar agenten på den som ringer utan att använda sina privata instruktioner.",
+    "recovery": "Om röstinställningarna för telefonsamtal inte läses in väljer du <strong>Försök igen</strong>. Om ändringen nekas återställs den tidigare rösten och du kan välja den röst du vill ha igen."
   },
   "model": {
     "title": "Välj dess modell",

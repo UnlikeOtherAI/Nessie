@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Jego głos w telefonie",
-    "text": "<strong>O agencie</strong> → <strong>Model</strong> → <strong>Więcej opcji</strong> → <strong>Głos telefoniczny</strong> wybiera model i głos, którymi agent mówi podczas rozmowy telefonicznej. Jest oddzielony od <strong>Głos</strong>, również w <strong>Więcej opcji</strong>, który dotyczy rozmów wykonywanych z aplikacji. Numery telefonów zespołu ustawia się w Clients; zobacz <crm>numery telefonów i kanały klientów</crm>. W rozmowach gości agent wita dzwoniącego, nie korzystając z jego prywatnych instrukcji."
+    "text": "<strong>O agencie</strong> → <strong>Model</strong> → <strong>Więcej opcji</strong> → <strong>Głos telefoniczny</strong> wybiera model i głos, którymi agent mówi podczas rozmowy telefonicznej. Jest oddzielony od <strong>Głos</strong>, również w <strong>Więcej opcji</strong>, który dotyczy rozmów wykonywanych z aplikacji. Numery telefonów zespołu ustawia się w Clients; zobacz <crm>numery telefonów i kanały klientów</crm>. W rozmowach gości agent wita dzwoniącego, nie korzystając z jego prywatnych instrukcji.",
+    "recovery": "Jeśli ustawienia głosu do rozmów telefonicznych się nie wczytają, wybierz <strong>Spróbuj ponownie</strong>. Po odrzuceniu zmiany wróci poprzedni głos i będzie można ponownie wybrać ten, którego chcesz użyć."
   },
   "model": {
     "title": "Wybierz jego model",

@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Tā balss tālrunī",
-    "text": "<strong>Par</strong> → <strong>Modelis</strong> → <strong>Papildu opcijas</strong> → <strong>Telefona balss</strong> izvēlas modeli un balsi, ar kuru aģents runā telefona zvanā. Tā ir atsevišķa no <strong>Balss</strong>, kas arī atrodas zem <strong>Papildu opcijas</strong> un ir balss zvaniem, ko veicat no lietotnes. Paši komandas tālruņa numuri tiek iestatīti sadaļā Klienti; skatiet <crm>tālruņa numurus un klientu kanālus</crm>. Viesu zvanos aģents sveicina zvanītāju, neizmantojot tā privātos norādījumus."
+    "text": "<strong>Par</strong> → <strong>Modelis</strong> → <strong>Papildu opcijas</strong> → <strong>Telefona balss</strong> izvēlas modeli un balsi, ar kuru aģents runā telefona zvanā. Tā ir atsevišķa no <strong>Balss</strong>, kas arī atrodas zem <strong>Papildu opcijas</strong> un ir balss zvaniem, ko veicat no lietotnes. Paši komandas tālruņa numuri tiek iestatīti sadaļā Klienti; skatiet <crm>tālruņa numurus un klientu kanālus</crm>. Viesu zvanos aģents sveicina zvanītāju, neizmantojot tā privātos norādījumus.",
+    "recovery": "Ja tālruņa zvanu balss iestatījumi netiek ielādēti, atlasiet <strong>Mēģināt vēlreiz</strong>. Ja izmaiņas tiek noraidītas, tiek atjaunota iepriekšējā balss un varat vēlreiz izvēlēties vajadzīgo balsi."
   },
   "model": {
     "title": "Izvēlieties tā modeli",

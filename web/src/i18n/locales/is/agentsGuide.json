@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Rödd hans í símanum",
-    "text": "<strong>Um</strong> → <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> → <strong>Símaröddin</strong> velur líkanið og röddina sem umboðsmaðurinn talar með í símtali. Hún er aðskilin frá <strong>Rödd</strong>, einnig undir <strong>Fleiri valkostir</strong>, sem er röddin fyrir símtöl sem þú hringir úr forritinu. Símanúmer teymisins eru sjálf sett upp í Viðskiptavinum; sjá <crm>símanúmer og rásir viðskiptavina</crm>. Í gestasímtölum heilsar umboðsmaðurinn þeim sem hringir án þess að nota einkafyrirmæli sín."
+    "text": "<strong>Um</strong> → <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> → <strong>Símaröddin</strong> velur líkanið og röddina sem umboðsmaðurinn talar með í símtali. Hún er aðskilin frá <strong>Rödd</strong>, einnig undir <strong>Fleiri valkostir</strong>, sem er röddin fyrir símtöl sem þú hringir úr forritinu. Símanúmer teymisins eru sjálf sett upp í Viðskiptavinum; sjá <crm>símanúmer og rásir viðskiptavina</crm>. Í gestasímtölum heilsar umboðsmaðurinn þeim sem hringir án þess að nota einkafyrirmæli sín.",
+    "recovery": "Ef raddstillingar fyrir símtöl hlaðast ekki skaltu velja <strong>Reyna aftur</strong>. Ef breytingu er hafnað birtist fyrri röddin aftur og þú getur valið þá rödd sem þú vilt á ný."
   },
   "model": {
     "title": "Veldu líkan hans",

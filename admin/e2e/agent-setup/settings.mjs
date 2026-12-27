@@ -225,7 +225,45 @@ export const settingsCases = async (harness) => {
   await telephoneVoice(harness)
 }
 
+const telephoneRecovery = async (harness) => {
+  for (const part of ['models', 'choice', 'both']) {
+    const page = await harness.open(`scenario=settings&telephone-error=${part}&refuse=telephone`)
+    await page.locator('[data-testid="agent-model-more"] > summary').click()
+    const voice = page.locator('#agent-telephone-voice')
+    const failure = page.getByText('Telephone voice settings are unavailable.')
+    await failure.waitFor({ timeout: SETTLE_MS })
+    assert.equal(await voice.count(), 0)
+    await failure.getByRole('button', { name: 'Retry' }).click()
+    await voice.waitFor({ timeout: SETTLE_MS })
+    const initial = await fixtureState(page)
+    const path = `/api/v1/agents/${initial.agent.id}/telephone-voice`
+    assert.deepEqual(initial.telephoneReads, {
+      choice: part === 'models' ? 1 : 2, models: part === 'choice' ? 1 : 2,
+    })
+    assert.equal((await writesTo(page, path)).length, 0)
+    assert.equal(await voice.inputValue(), 'marin')
+    if (part === 'both') {
+      await voice.selectOption('alloy')
+      const refused = page.getByRole('alert').filter({ hasText: 'Could not save telephone voice.' })
+      await refused.waitFor({ timeout: SETTLE_MS })
+      assert.equal(await voice.inputValue(), 'marin', 'a refused choice rolls back')
+      assert.equal((await writesTo(page, path)).length, 1)
+      await voice.selectOption('alloy')
+      await expectEventually(async () => (await fixtureState(page)).telephoneVoice.voice, 'alloy',
+        'choosing the same voice retries the refused save')
+      await page.locator('#agent-telephone-voice:enabled').waitFor()
+      assert.equal(await refused.count(), 0)
+      assert.equal(await voice.inputValue(), 'alloy')
+      const attempts = await writesTo(page, path)
+      assert.equal(attempts.length, 2)
+      assert.deepEqual(attempts[1].body, attempts[0].body)
+    }
+    await harness.close(page)
+  }
+}
+
 export const telephoneVoice = async (harness) => {
+  await telephoneRecovery(harness)
   const page = await harness.open('scenario=settings')
   const model = page.locator('#agent-telephone-model')
   const voice = page.locator('#agent-telephone-voice')

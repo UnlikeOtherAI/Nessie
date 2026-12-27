@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Zijn stem aan de telefoon",
-    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Meer opties</strong> → <strong>Telefoonstem</strong> kiest het model en de stem waarmee de agent spreekt tijdens een telefoongesprek. Dat staat los van <strong>Stem</strong>, ook onder <strong>Meer opties</strong>, de stem voor gesprekken die je vanuit de app voert. De telefoonnummers van het team stel je in bij Clients; zie <crm>telefoonnummers en klantkanalen</crm>. Bij gesprekken van gasten begroet de agent de beller zonder zijn privé-instructies te gebruiken."
+    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Meer opties</strong> → <strong>Telefoonstem</strong> kiest het model en de stem waarmee de agent spreekt tijdens een telefoongesprek. Dat staat los van <strong>Stem</strong>, ook onder <strong>Meer opties</strong>, de stem voor gesprekken die je vanuit de app voert. De telefoonnummers van het team stel je in bij Clients; zie <crm>telefoonnummers en klantkanalen</crm>. Bij gesprekken van gasten begroet de agent de beller zonder zijn privé-instructies te gebruiken.",
+    "recovery": "Als de steminstellingen voor telefoongesprekken niet worden geladen, kies je <strong>Opnieuw proberen</strong>. Als de wijziging wordt geweigerd, verschijnt de vorige stem weer en kun je de gewenste stem opnieuw kiezen."
   },
   "model": {
     "title": "Kies zijn model",

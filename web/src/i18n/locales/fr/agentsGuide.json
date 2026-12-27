@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Sa voix au téléphone",
-    "text": "<strong>À propos</strong> → <strong>Modèle</strong> → <strong>Plus d’options</strong> → <strong>Voix téléphonique</strong> choisit le modèle et la voix avec lesquels l’agent parle lors d’un appel téléphonique. Elle est distincte de <strong>Voix</strong>, également sous <strong>Plus d’options</strong>, qui est la voix des appels passés depuis l’application. Les numéros de téléphone de l’équipe se configurent dans Clients ; voir <crm>numéros de téléphone et canaux clients</crm>. Lors des appels d’invités, l’agent salue la personne sans utiliser ses instructions privées."
+    "text": "<strong>À propos</strong> → <strong>Modèle</strong> → <strong>Plus d’options</strong> → <strong>Voix téléphonique</strong> choisit le modèle et la voix avec lesquels l’agent parle lors d’un appel téléphonique. Elle est distincte de <strong>Voix</strong>, également sous <strong>Plus d’options</strong>, qui est la voix des appels passés depuis l’application. Les numéros de téléphone de l’équipe se configurent dans Clients ; voir <crm>numéros de téléphone et canaux clients</crm>. Lors des appels d’invités, l’agent salue la personne sans utiliser ses instructions privées.",
+    "recovery": "Si les réglages de la voix au téléphone ne se chargent pas, sélectionnez <strong>Réessayer</strong>. Si la modification est refusée, la voix précédente est rétablie et vous pouvez à nouveau choisir la voix souhaitée."
   },
   "model": {
     "title": "Choisir son modèle",

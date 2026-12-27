@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "A ghuth ar an bhfón",
-    "text": "Roghnaíonn <strong>Faoi</strong> → <strong>Samhail</strong> → <strong>Tuilleadh roghanna</strong> → <strong>Guth teileafóin</strong> an tsamhail agus an guth a labhraíonn an gníomhaire le linn glao teileafóin. Tá sé ar leith ó <strong>Guth</strong>, faoi <strong>Tuilleadh roghanna</strong> freisin, arb é an guth le haghaidh glaonna a dhéanann tú ón aip. Socraítear uimhreacha gutháin na foirne sa Clients féin; féach <crm>uimhreacha gutháin agus cainéil custaiméirí</crm>. Ar ghlaonna aíonna, beannaíonn an gníomhaire don ghlaoiteoir gan a threoracha príobháideacha a úsáid."
+    "text": "Roghnaíonn <strong>Faoi</strong> → <strong>Samhail</strong> → <strong>Tuilleadh roghanna</strong> → <strong>Guth teileafóin</strong> an tsamhail agus an guth a labhraíonn an gníomhaire le linn glao teileafóin. Tá sé ar leith ó <strong>Guth</strong>, faoi <strong>Tuilleadh roghanna</strong> freisin, arb é an guth le haghaidh glaonna a dhéanann tú ón aip. Socraítear uimhreacha gutháin na foirne sa Clients féin; féach <crm>uimhreacha gutháin agus cainéil custaiméirí</crm>. Ar ghlaonna aíonna, beannaíonn an gníomhaire don ghlaoiteoir gan a threoracha príobháideacha a úsáid.",
+    "recovery": "Mura lódáiltear socruithe ghuth an ghutháin, roghnaigh <strong>Bain triail eile as</strong>. Má dhiúltaítear d’athrú, filleann an guth roimhe sin agus is féidir leat an guth atá uait a roghnú arís."
   },
   "model": {
     "title": "Roghnaigh a shamhail",

@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Zëri i tij në telefon",
-    "text": "<strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> → <strong>Zëri i telefonit</strong> zgjedh modelin dhe zërin me të cilin agjenti flet në një thirrje telefonike. Është i ndarë nga <strong>Zëri</strong>, gjithashtu nën <strong>Opsione të tjera</strong>, që është zëri për thirrjet që bëni nga aplikacioni. Numrat e telefonit të ekipit vendosen vetë në Clients; shihni <crm>numrat e telefonit dhe kanalet e klientëve</crm>. Në thirrjet e mysafirëve, agjenti i përshëndet thirrësit pa përdorur udhëzimet e tij private."
+    "text": "<strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> → <strong>Zëri i telefonit</strong> zgjedh modelin dhe zërin me të cilin agjenti flet në një thirrje telefonike. Është i ndarë nga <strong>Zëri</strong>, gjithashtu nën <strong>Opsione të tjera</strong>, që është zëri për thirrjet që bëni nga aplikacioni. Numrat e telefonit të ekipit vendosen vetë në Clients; shihni <crm>numrat e telefonit dhe kanalet e klientëve</crm>. Në thirrjet e mysafirëve, agjenti i përshëndet thirrësit pa përdorur udhëzimet e tij private.",
+    "recovery": "Nëse cilësimet e zërit për telefonatat nuk ngarkohen, zgjidhni <strong>Provo përsëri</strong>. Nëse ndryshimi refuzohet, rikthehet zëri i mëparshëm dhe mund të zgjidhni sërish zërin që dëshironi."
   },
   "model": {
     "title": "Zgjidhni modelin e tij",

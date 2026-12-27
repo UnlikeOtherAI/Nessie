@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "Tema hääl telefonis",
-    "text": "<strong>Teave</strong> → <strong>Mudel</strong> → <strong>Rohkem valikuid</strong> → <strong>Telefoni hääl</strong> valib mudeli ja hääle, millega agent telefonikõnes räägib. See on eraldi jaotisest <strong>Hääl</strong>, mis asub samuti jaotises <strong>Rohkem valikuid</strong> ja on hääl kõnedele, mida teed rakendusest. Meeskonna telefoninumbrid seadistatakse ise Klientides; vaata <crm>telefoninumbreid ja klientide kanaleid</crm>. Külaliskõnedes tervitab agent helistajat, kasutamata oma privaatseid juhiseid."
+    "text": "<strong>Teave</strong> → <strong>Mudel</strong> → <strong>Rohkem valikuid</strong> → <strong>Telefoni hääl</strong> valib mudeli ja hääle, millega agent telefonikõnes räägib. See on eraldi jaotisest <strong>Hääl</strong>, mis asub samuti jaotises <strong>Rohkem valikuid</strong> ja on hääl kõnedele, mida teed rakendusest. Meeskonna telefoninumbrid seadistatakse ise Klientides; vaata <crm>telefoninumbreid ja klientide kanaleid</crm>. Külaliskõnedes tervitab agent helistajat, kasutamata oma privaatseid juhiseid.",
+    "recovery": "Kui telefonikõnede häälesätteid ei laadita, vali <strong>Proovi uuesti</strong>. Kui muudatus lükatakse tagasi, taastatakse eelmine hääl ja saad soovitud hääle uuesti valida."
   },
   "model": {
     "title": "Vali tema mudel",

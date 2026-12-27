@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "La sua voce al telefono",
-    "text": "<strong>Informazioni</strong> → <strong>Modello</strong> → <strong>Altre opzioni</strong> → <strong>Voce telefonica</strong> sceglie il modello e la voce con cui l’agente parla in una chiamata telefonica. È separata da <strong>Voce</strong>, anch’essa sotto <strong>Altre opzioni</strong>, che è la voce per le chiamate fatte dall’app. I numeri di telefono del team si impostano in Clienti; vedi <crm>numeri di telefono e canali clienti</crm>. Nelle chiamate di ospiti, l’agente saluta chi chiama senza usare le sue istruzioni private."
+    "text": "<strong>Informazioni</strong> → <strong>Modello</strong> → <strong>Altre opzioni</strong> → <strong>Voce telefonica</strong> sceglie il modello e la voce con cui l’agente parla in una chiamata telefonica. È separata da <strong>Voce</strong>, anch’essa sotto <strong>Altre opzioni</strong>, che è la voce per le chiamate fatte dall’app. I numeri di telefono del team si impostano in Clienti; vedi <crm>numeri di telefono e canali clienti</crm>. Nelle chiamate di ospiti, l’agente saluta chi chiama senza usare le sue istruzioni private.",
+    "recovery": "Se le impostazioni della voce per le telefonate non si caricano, seleziona <strong>Riprova</strong>. Se la modifica viene rifiutata, viene ripristinata la voce precedente e puoi scegliere di nuovo quella desiderata."
   },
   "model": {
     "title": "Scegliere il suo modello",

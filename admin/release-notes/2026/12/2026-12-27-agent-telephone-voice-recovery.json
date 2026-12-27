@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Recover an agent’s telephone voice settings on the web",
+  "changes": [
+    "Retry loading telephone voice settings from the agent’s About tab. If a voice change is refused, the previous choice returns so you can select the same voice again."
+  ]
+}

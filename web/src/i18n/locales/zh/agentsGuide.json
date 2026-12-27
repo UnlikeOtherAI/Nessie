@@ -242,7 +242,8 @@
   },
   "phone": {
     "title": "它的电话语音",
-    "text": "<strong>关于</strong> → <strong>模型</strong> → <strong>更多选项</strong> → <strong>电话语音</strong>用于选择智能体在电话通话中使用的模型和语音。它与同样位于<strong>更多选项</strong>下的<strong>语音</strong>不同，后者是你从应用中拨打的电话所使用的语音。团队的电话号码本身在“客户”中设置；参见<crm>电话号码和客户渠道</crm>。在访客通话中，智能体会向来电者问候，而不使用其私有指令。"
+    "text": "<strong>关于</strong> → <strong>模型</strong> → <strong>更多选项</strong> → <strong>电话语音</strong>用于选择智能体在电话通话中使用的模型和语音。它与同样位于<strong>更多选项</strong>下的<strong>语音</strong>不同，后者是你从应用中拨打的电话所使用的语音。团队的电话号码本身在“客户”中设置；参见<crm>电话号码和客户渠道</crm>。在访客通话中，智能体会向来电者问候，而不使用其私有指令。",
+    "recovery": "如果电话语音设置未能加载，请选择<strong>重试</strong>。如果更改被拒绝，系统会恢复之前的语音，你可以再次选择所需的语音。"
   },
   "model": {
     "title": "选择它的模型",
