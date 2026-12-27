@@ -27,11 +27,11 @@ export const canAddPeople = (channel: ChannelRecord): boolean =>
   isRoom(channel) && channel.viewerCanManage
 
 const PeopleRead = ({ query }: Pick<QueryStateProps, 'query'>) => {
-  const { t } = useTranslation('settings')
+  const { t: settingsText } = useTranslation('settings')
   return (
     <QueryState
-      errorLabel={t('people.peopleLoadFailed')}
-      loadingLabel={t('people.loadingPeople')}
+      errorLabel={settingsText('people.peopleLoadFailed')}
+      loadingLabel={settingsText('people.loadingPeople')}
       query={query}
     >
       {() => null}
