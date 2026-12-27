@@ -100,6 +100,6 @@ export const useChannelCall = ({
     onCloseCallerDialog,
     onCloseStartCallFailure,
     onFinishCall,
-    startCallFailureCode: getStartCallFailureCode(startCall.error),
+    startCallFailureCode: startCall.isError ? getStartCallFailureCode(startCall.error) : undefined,
   }
 }

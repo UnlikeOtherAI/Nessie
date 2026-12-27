@@ -14,6 +14,8 @@ struct CallStartFailure: Equatable {
   var message: String {
     switch code {
     case "GOOGLE_NOT_CONNECTED": return L("Connect Google before starting a Google Meet call.")
+    case "GOOGLE_ACCOUNT_AMBIGUOUS":
+      return L("More than one Google account is connected. Disconnect the one you do not want used.")
     case "MEET_SCOPE_MISSING": return L("Reconnect Google to allow Nessie to create Google Meet links.")
     case "GOOGLE_REAUTH_REQUIRED": return L("Reconnect Google before starting this call.")
     case "MICROSOFT_NOT_CONNECTED": return L("Connect Microsoft before starting a Microsoft Teams call.")
@@ -34,10 +36,10 @@ struct CallStartFailure: Equatable {
   /// The page where the missing connection is made.
   var connection: (title: String, path: String)? {
     switch code {
-    case "GOOGLE_NOT_CONNECTED", "MEET_SCOPE_MISSING", "GOOGLE_REAUTH_REQUIRED":
+    case "GOOGLE_NOT_CONNECTED", "GOOGLE_ACCOUNT_AMBIGUOUS", "MEET_SCOPE_MISSING", "GOOGLE_REAUTH_REQUIRED":
       return (L("Connect Google"), "/settings/accounts")
     case "MICROSOFT_NOT_CONNECTED", "TEAMS_SCOPE_MISSING", "MICROSOFT_REAUTH_REQUIRED",
-      "MICROSOFT_ACCOUNT_AMBIGUOUS":
+      "MICROSOFT_ACCOUNT_AMBIGUOUS", "TEAMS_LINK_FAILED":
       return (L("Connect Microsoft"), "/admin/apps/integrations/microsoft-365")
     default: return nil
     }

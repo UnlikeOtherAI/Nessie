@@ -71,7 +71,7 @@
       "Þegar teymið þitt notar Google Meet eða Microsoft Teams þarf sá sem hringir að hafa eigin reikning tengdan, því fundurinn er búinn til í þeim reikningi. Þeir sem eru aðeins boðnir þurfa bara tengilinn."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Ef Nessie biður um það skaltu ýta á <strong>Tengja Google</strong> og leyfa því að búa til Google Meet-tengla. Sjá <accounts>tengda reikninga</accounts>.",
+      "<strong>Google Meet.</strong> Ef Nessie biður um það skaltu ýta á <strong>Tengja Google</strong> og leyfa því að búa til Google Meet-tengla. Sjá <accounts>tengda reikninga</accounts>. Ef þú hefur tengt fleiri en einn Google-reikning skaltu aftengja þann sem þú vilt ekki nota.",
       "<strong>Microsoft Teams.</strong> Ýttu á <strong>Tengja Microsoft</strong>. Teams-fundir þurfa vinnu- eða skólareikning. Hver fundur er bókaður í eina klukkustund og hægt er að taka þátt í honum eftir þann tíma.",
       "Ef þú hefur tengt fleiri en einn Microsoft-reikning skaltu aftengja þann sem þú vilt ekki nota."
     ]

@@ -71,7 +71,7 @@
       "Kad jūsu komanda izmanto Google Meet vai Microsoft Teams, personai, kas sāk zvanu, jābūt savienotam savam kontam, jo sapulce tiek izveidota šajā kontā. Cilvēkiem, kuri ir tikai uzaicināti, vajag tikai saiti."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Ja Nessie to prasa, nospiediet <strong>Savienot Google</strong> un atļaujiet izveidot Google Meet saites. Skatiet <accounts>savienotos kontus</accounts>.",
+      "<strong>Google Meet.</strong> Ja Nessie to prasa, nospiediet <strong>Savienot Google</strong> un atļaujiet izveidot Google Meet saites. Skatiet <accounts>savienotos kontus</accounts>. Ja ir pievienoti vairāki Google konti, atvienojiet to, kuru nevēlaties izmantot.",
       "<strong>Microsoft Teams.</strong> Nospiediet <strong>Savienot Microsoft</strong>. Teams sapulcēm vajag darba vai skolas kontu. Katra sapulce tiek rezervēta uz vienu stundu, un pēc tam tai var pievienoties.",
       "Ja esat savienojis vairāk nekā vienu Microsoft kontu, atvienojiet to, kuru nevēlaties izmantot."
     ]

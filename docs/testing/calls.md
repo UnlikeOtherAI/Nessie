@@ -26,6 +26,12 @@ ring, unavailable reads, a terminal event racing a delayed fetch, decline, and
 caller cancellation. It holds the first decline pending, refuses it and checks
 that the next press retries Decline. The notification fixture also covers
 retrying Accept without opening a second tab and expiry without a live stream.
+For start failures, use `/e2e/calls/index.html?scenario=start-google`,
+`?scenario=start-teams` or `?scenario=start-offline`. Press Start a call.
+The first two should offer Connected accounts and Microsoft 365 respectively.
+The last one should offer only Close. Check the link destination without
+opening the provider. Repeat on iOS and Android with synthetic start failures.
+
 Use `/e2e/calls/index.html?scenario=decline`, `?scenario=accept` or
 `?scenario=expires`. The last one expires after eight seconds. Check the same
 three outcomes with synthetic invitations on iOS and Android.

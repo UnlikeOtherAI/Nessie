@@ -71,7 +71,7 @@
       "Kur ekipi yt përdor Google Meet ose Microsoft Teams, personi që fillon thirrjen ka nevojë për llogarinë e vet të lidhur, sepse takimi krijohet në atë llogari. Personat që janë ftuar vetëm kanë nevojë për lidhjen."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Nëse Nessie e kërkon, shtyp <strong>Lidh Google</strong> dhe lejo që të krijojë lidhje Google Meet. Shih <accounts>llogaritë e lidhura</accounts>.",
+      "<strong>Google Meet.</strong> Nëse Nessie e kërkon, shtyp <strong>Lidh Google</strong> dhe lejo që të krijojë lidhje Google Meet. Shih <accounts>llogaritë e lidhura</accounts>. Nëse keni lidhur më shumë se një llogari Google, shkëputni atë që nuk dëshironi të përdorni.",
       "<strong>Microsoft Teams.</strong> Shtyp <strong>Lidh Microsoft</strong>. Takimet e Teams kërkojnë llogari pune ose shkolle. Çdo takim rezervohet për një orë dhe mund t'i bashkohesh edhe pas kësaj.",
       "Nëse ke lidhur më shumë se një llogari Microsoft, shkëput atë që nuk dëshiron të përdoret."
     ]

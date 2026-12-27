@@ -592,6 +592,7 @@
         "microsoftNotConnected": "Před zahájením hovoru Microsoft Teams připojte Microsoft.",
         "teamsScopeMissing": "Na stránce Microsoft 365 povolte Nessie vytvářet odkazy na schůzky Teams.",
         "microsoftReauthRequired": "Před zahájením hovoru se znovu přihlaste k Microsoftu.",
+        "googleAccountAmbiguous": "Je připojeno více účtů Google. Odpojte ten, který se používat nemá.",
         "microsoftAccountAmbiguous": "Je připojeno více účtů Microsoft. Odpojte ten, který se používat nemá.",
         "teamsLinkFailed": "Microsoft Teams nevytvořil odkaz. Schůzky Teams vyžadují pracovní nebo školní účet.",
         "alreadyRunning": "V tomto kanálu už probíhá hovor.",

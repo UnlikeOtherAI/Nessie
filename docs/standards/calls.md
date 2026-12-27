@@ -48,7 +48,9 @@ missing or blocked permission, a dead grant or two accounts are the typed
 `MICROSOFT_NOT_CONNECTED`, `TEAMS_SCOPE_MISSING`, `MICROSOFT_REAUTH_REQUIRED`
 and `MICROSOFT_ACCOUNT_AMBIGUOUS`; a Graph refusal (a personal account
 included) is `TEAMS_LINK_FAILED`. The call dialog's button for each opens the
-Microsoft 365 page.
+Microsoft 365 page. When Google cannot select one of several connected
+accounts (`GOOGLE_ACCOUNT_AMBIGUOUS`), the dialog links to Connected accounts.
+An uncoded transport failure uses the generic start failure message.
 
 This is the calling of *people into meetings*; calling the Personal Assistant
 by voice is a different subsystem —

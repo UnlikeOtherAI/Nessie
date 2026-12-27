@@ -71,7 +71,7 @@
       "当你的团队使用 Google Meet 或 Microsoft Teams 时，发起通话的人需要连接自己的账户，因为会议是在该账户下创建的。仅受邀的人只需要链接。"
     ],
     "items": [
-      "<strong>Google Meet。</strong>如果 Nessie 提示，请点按<strong>连接 Google</strong>，并允许其创建 Google Meet 链接。请参见<accounts>已连接的账户</accounts>。",
+      "<strong>Google Meet。</strong>如果 Nessie 提示，请点按<strong>连接 Google</strong>，并允许其创建 Google Meet 链接。请参见<accounts>已连接的账户</accounts>。如果连接了多个 Google 账号，请断开不想使用的账号。",
       "<strong>Microsoft Teams。</strong>点按<strong>连接 Microsoft</strong>。Teams 会议需要工作或学校账户。每场会议会预订一小时，之后仍可加入。",
       "如果你连接了多个 Microsoft 账户，请断开不想使用的那个。"
     ]

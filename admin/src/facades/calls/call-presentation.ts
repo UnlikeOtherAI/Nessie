@@ -18,31 +18,29 @@ export const callProviderLabel = (provider: CallProvider): string => {
 
 export type StartCallFailure = {
   connection: 'google' | 'microsoft' | null
+  message: string
 }
 
+/** Keep each refusal's explanation and its recovery action together. */
 export const presentStartCallFailure = (code: string | undefined): StartCallFailure => {
   switch (code) {
-    case 'GOOGLE_NOT_CONNECTED':
-      return { connection: 'google' }
-    case 'MEET_SCOPE_MISSING':
-      return { connection: 'google' }
-    case 'GOOGLE_REAUTH_REQUIRED':
-      return { connection: 'google' }
-    case 'MICROSOFT_NOT_CONNECTED':
-    case 'TEAMS_SCOPE_MISSING':
-    case 'MICROSOFT_REAUTH_REQUIRED':
-    case 'MICROSOFT_ACCOUNT_AMBIGUOUS':
-      return { connection: 'microsoft' }
-    case 'ACTIVE_CALL_EXISTS':
-      return { connection: null }
-    default:
-      return { connection: null }
+    case 'GOOGLE_NOT_CONNECTED': return { connection: 'google', message: 'googleNotConnected' }
+    case 'GOOGLE_ACCOUNT_AMBIGUOUS': return { connection: 'google', message: 'googleAccountAmbiguous' }
+    case 'MEET_SCOPE_MISSING': return { connection: 'google', message: 'meetScopeMissing' }
+    case 'GOOGLE_REAUTH_REQUIRED': return { connection: 'google', message: 'googleReauthRequired' }
+    case 'MICROSOFT_NOT_CONNECTED': return { connection: 'microsoft', message: 'microsoftNotConnected' }
+    case 'TEAMS_SCOPE_MISSING': return { connection: 'microsoft', message: 'teamsScopeMissing' }
+    case 'TEAMS_LINK_FAILED': return { connection: 'microsoft', message: 'teamsLinkFailed' }
+    case 'MICROSOFT_REAUTH_REQUIRED': return { connection: 'microsoft', message: 'microsoftReauthRequired' }
+    case 'MICROSOFT_ACCOUNT_AMBIGUOUS': return { connection: 'microsoft', message: 'microsoftAccountAmbiguous' }
+    case 'ACTIVE_CALL_EXISTS': return { connection: null, message: 'alreadyRunning' }
+    default: return { connection: null, message: 'startFailed' }
   }
 }
 
-/** Extracts the server's stable start failure code without matching its prose. */
-export const startCallFailureCode = (error: unknown): string | undefined =>
-  error instanceof ApiClientError ? error.code : undefined
+/** A failed request with no server code still needs the generic failure dialog. */
+export const startCallFailureCode = (error: unknown): string =>
+  error instanceof ApiClientError && error.code ? error.code : 'CALL_START_FAILED'
 
 export type AcceptResponsePresentation = 'open' | 'missed' | 'retry'
 

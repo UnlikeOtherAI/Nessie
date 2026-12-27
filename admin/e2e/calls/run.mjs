@@ -133,6 +133,21 @@ try {
     await page.getByText('Call missed', { exact: true }).waitFor()
     assert.equal((await page.locator('body').innerText()).includes('Historical copied name'), false)
     await page.screenshot({ path: resolve(output, `banner-unavailable-name-${width}.png`) })
+    for (const [mode, text, path] of [
+      ['start-google', 'More than one Google account is connected.', '/settings/accounts'],
+      ['start-teams', 'Microsoft Teams could not create a link.', '/admin/apps/integrations/microsoft-365'],
+      ['start-offline', 'Unable to start a call right now. Try again.', null],
+    ]) {
+      await page.goto(`${adminUrl}/e2e/calls/index.html?scenario=${mode}`)
+      await page.getByRole('button', { name: 'Start a call' }).click()
+      const refusal = page.getByRole('dialog', { name: 'Couldn’t start call', exact: true })
+      await refusal.getByText(text, { exact: false }).waitFor()
+      const connection = refusal.getByRole('link')
+      if (path) assert.equal(await connection.getAttribute('href'), path)
+      else assert.equal(await connection.count(), 0)
+      await refusal.getByRole('button', { name: 'Close', exact: true }).last().click()
+      await refusal.waitFor({ state: 'hidden' })
+    }
     await page.goto(`${adminUrl}/e2e/calls/index.html?scenario=accept`)
     const retry = page.getByRole('dialog', { name: 'Couldn’t accept call' })
     await retry.getByRole('button', { name: 'Accept', exact: true }).click()

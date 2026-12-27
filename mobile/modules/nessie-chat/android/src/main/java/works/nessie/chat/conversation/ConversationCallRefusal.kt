@@ -20,6 +20,8 @@ internal fun ConversationCallRefusal(
     val existing = code == "ACTIVE_CALL_EXISTS"
     val message = when (code) {
         "GOOGLE_NOT_CONNECTED" -> "Connect Google before starting a Google Meet call."
+        "GOOGLE_ACCOUNT_AMBIGUOUS" ->
+            "More than one Google account is connected. Disconnect the one you do not want used."
         "MEET_SCOPE_MISSING" -> "Reconnect Google to allow Nessie to create Google Meet links."
         "GOOGLE_REAUTH_REQUIRED" -> "Reconnect Google before starting this call."
         "MICROSOFT_NOT_CONNECTED" -> "Connect Microsoft before starting a Microsoft Teams call."
@@ -36,7 +38,7 @@ internal fun ConversationCallRefusal(
     }
     val connection = when {
         code.startsWith("GOOGLE_") || code == "MEET_SCOPE_MISSING" -> "Connect Google" to "/settings/accounts"
-        code.startsWith("MICROSOFT_") || code == "TEAMS_SCOPE_MISSING" ->
+        code.startsWith("MICROSOFT_") || code == "TEAMS_SCOPE_MISSING" || code == "TEAMS_LINK_FAILED" ->
             "Connect Microsoft" to "/admin/apps/integrations/microsoft-365"
         else -> null
     }

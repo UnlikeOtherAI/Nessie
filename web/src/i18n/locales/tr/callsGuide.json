@@ -71,7 +71,7 @@
       "Ekibiniz Google Meet veya Microsoft Teams kullandığında, aramayı başlatan kişinin kendi hesabı bağlı olmalıdır, çünkü toplantı o hesapta oluşturulur. Yalnızca davet edilen kişilerin bağlantıya ihtiyacı vardır."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Nessie sorarsa <strong>Google’ı bağla</strong> düğmesine basın ve Google Meet bağlantıları oluşturmasına izin verin. Bkz. <accounts>bağlı hesaplar</accounts>.",
+      "<strong>Google Meet.</strong> Nessie sorarsa <strong>Google’ı bağla</strong> düğmesine basın ve Google Meet bağlantıları oluşturmasına izin verin. Bkz. <accounts>bağlı hesaplar</accounts>. Birden fazla Google hesabı bağladıysanız kullanmak istemediğiniz hesabın bağlantısını kesin.",
       "<strong>Microsoft Teams.</strong> <strong>Microsoft’u bağla</strong> düğmesine basın. Teams toplantıları iş veya okul hesabı gerektirir. Her toplantı bir saat için ayrılır ve bundan sonra da katılınabilir.",
       "Birden fazla Microsoft hesabı bağladıysanız, kullanılmasını istemediğiniz hesabın bağlantısını kesin."
     ]

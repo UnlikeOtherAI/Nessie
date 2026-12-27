@@ -221,16 +221,6 @@ export const StartCallFailureDialog = ({
   const failure = presentStartCallFailure(code)
   const isExistingCall = code === 'ACTIVE_CALL_EXISTS'
   const connectLabel = t(failure.connection === 'microsoft' ? 'child.call.connectMicrosoft' : 'child.call.connectGoogle')
-  const failureKey = code === 'GOOGLE_NOT_CONNECTED' ? 'googleNotConnected'
-    : code === 'MEET_SCOPE_MISSING' ? 'meetScopeMissing'
-      : code === 'GOOGLE_REAUTH_REQUIRED' ? 'googleReauthRequired'
-        : code === 'MICROSOFT_NOT_CONNECTED' ? 'microsoftNotConnected'
-          : code === 'TEAMS_SCOPE_MISSING' ? 'teamsScopeMissing'
-            : code === 'MICROSOFT_REAUTH_REQUIRED' ? 'microsoftReauthRequired'
-              : code === 'MICROSOFT_ACCOUNT_AMBIGUOUS' ? 'microsoftAccountAmbiguous'
-                : code === 'TEAMS_LINK_FAILED' ? 'teamsLinkFailed'
-                  : code === 'ACTIVE_CALL_EXISTS' ? 'alreadyRunning'
-                    : 'startFailed'
 
   return (
     <Dialog
@@ -242,7 +232,7 @@ export const StartCallFailureDialog = ({
         <p className="text-sm text-[color:var(--tx2)]">
           {isExistingCall && existingCall?.meetingUri
             ? t('child.call.alreadyRunning')
-            : t(`child.call.failure.${failureKey}`)}
+            : t(`child.call.failure.${failure.message}`)}
         </p>
         {isExistingCall && existingCall?.meetingUri ? (
           <ExternalMeetingAnchor
