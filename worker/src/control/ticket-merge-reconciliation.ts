@@ -1,3 +1,4 @@
+import { settlementBeforeDone } from './ticket-session-check.js'
 import { physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import { t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { DevThreadLink, PrismaClient, Prisma } from '@prisma/client'
@@ -55,7 +56,7 @@ export async function reconcileMergedTicket(tx: Prisma.TransactionClient, writer
     + 'Use dev_thread_read with sessionId ' + writer.id + ' and mergedEvidence true for current base ancestry. '
     + 'Verify the landed change against the ticket and Evals, even if someone else merged it or the writer is gone. '
     + 'A missing transcript alone is no blocker. Reassess any open question. Record evidence, update the checklist '
-    + 'and Evals, and move to Done when verified. Respect holds and required review and live checks. '
+    + 'and Evals. Respect holds and required review and live checks. ' + settlementBeforeDone + ' '
     + 'If a gap remains, name it and act on it. Do not poll the old session.'
   if (!gate.merge) await wakeTicketNow(tx, work, agentId, null, note)
   state.mergeWake = sha

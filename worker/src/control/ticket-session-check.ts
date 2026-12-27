@@ -51,3 +51,8 @@ export async function checkTicketSession(db: Prisma.TransactionClient, scope: Sc
   const note = facts && sessionCheckNote(facts)
   return note ? ' ' + note + ' Recheck current status and authority before acting. Respect pending work and gates.' : ''
 }
+
+export const settlementBeforeDone = 'If T3 was used, verify original and verified import receipts before Done. '
+  + 'Keep missing receipts in Review and recheck within an hour. If policy or no PR prevents early settlement, '
+  + 'ask the owner once to settle finished work in T3. For a confirmed missing original record its absence and '
+  + 'verified completion evidence instead. Offline or missing history is not proof. Never retire to bypass a hold.'
