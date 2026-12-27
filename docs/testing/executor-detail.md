@@ -52,7 +52,12 @@ inventory table and opens the same machine page. Screenshots are in
 `e2e/screenshots/executor-detail/` unless `NESSIE_FORMS_ARTIFACTS_DIR` points elsewhere.
 
 `test:e2e:executor-coding-sessions` and `test:e2e:executor-lease` drive the
-same page's Sessions tab (Close, Watch, ticket work, Apps in use and End);
+same page's Sessions tab (Close, View, ticket work, Apps in use and End).
+`executor-coding-sessions` serves the shared per-source catalog, checks the
+source on entry to the viewer and separates the session rows from the private
+management report. It covers terminal updates, adding and removing a viewer,
+revocation, external Codex sessions, and Load more across 203 rows in the
+all-computers catalog. A catalog row alone must never confer Close.
 `test:e2e:computers-home` draws it over its model with `?screen=computer`, for an
 administrator and for a reader who may only use the computer (`access=team`).
 In Sessions, filter to Codex, reload the empty result, then choose Claude and All.

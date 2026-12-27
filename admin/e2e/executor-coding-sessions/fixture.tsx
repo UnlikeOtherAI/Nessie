@@ -10,13 +10,14 @@ import { ComputerDetailContent } from '../../src/pages/ComputerDetailPage'
 import { ExecutorSessionPage } from '../../src/pages/ExecutorSessionPage'
 import { ExecutorSessionsPage } from '../../src/pages/ExecutorSessionsPage'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 
 await initializeLocalization()
 
 /**
  * The coding sessions open on a machine, drawn by the real computer page on
- * its Sessions tab — running now and earlier, with Close — over the real
+ * its Sessions tab — the source catalog, with Close — over the real
  * facade hooks and API client. Every API answer is the runner's
  * (docs/executor-protocol/host-coding-sessions.md → "The executor page"), so
  * who may Close and which agent a reader may see are the API route tests'
@@ -25,6 +26,11 @@ await initializeLocalization()
  */
 
 const EXECUTOR_ID = '33333333-3333-4333-8333-333333333333'
+// The detail resolver requires an admitted team before it reads the selected session.
+activateTeamContent({
+  apiOrigin: location.origin, userId: '11111111-1111-4111-8111-111111111111',
+  organizationId: '22222222-2222-4222-8222-222222222222', teamId: '44444444-4444-4444-8444-444444444444',
+})
 const initialPath = new URLSearchParams(window.location.search).get('sessions') === '1'
   ? '/admin/computers/sessions' : `/admin/computers/${EXECUTOR_ID}?tab=sessions`
 // Keep the fixture document served by Vite while exercising real browser history and reload.
