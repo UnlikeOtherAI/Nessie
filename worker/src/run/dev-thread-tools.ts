@@ -25,6 +25,7 @@ import { DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedTh
   queuedBehindWriter, ticketChildApprovals, t3TurnBusy } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receipt.js'
+import { changeTicketReference, ticketReferences } from './dev-ticket-references.js'
 import { runDevThreadOrganize } from './dev-thread-organize.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
 
@@ -52,6 +53,11 @@ const requestScope = (auth: Awaited<ReturnType<typeof authorizeDevThread>>) => (
 
 export async function runDevThread(name: string, args: unknown, ctx: BuiltinToolRuntimeContext,
   connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(ctx.prisma)) {
+  if (args && typeof args === 'object') {
+    if (name === 'dev_thread_read' && 'references' in args) return ticketReferences(ctx, args)
+    if (name === 'dev_thread_organize' && 'action' in args
+      && (args.action === 'reference' || args.action === 'unreference')) return changeTicketReference(ctx, args)
+  }
   if (name === 'dev_thread_organize' || name === 'dev_thread_group') return runDevThreadOrganize(name, args, ctx, connect)
   const { prisma, mcpSecrets } = ctx
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
@@ -285,7 +291,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       }
       await revalidate()
       if (writer && result.runId !== writer.lastRunId) await follow(await readActiveThread())
-      if (writer && (writer.pendingTurn || result.runId !== writer.lastRunId)) {
+      if (writer?.pendingTurn) throw new Error('Unconfirmed send. Reconcile the identical message and request key first.')
+      if (writer && result.runId !== writer.lastRunId) {
         throw new Error('Wait returned a different T3 turn.')
       }
       return result

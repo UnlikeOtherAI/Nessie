@@ -49,6 +49,7 @@ export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: strin
     WHERE l.thread_id IS NOT NULL AND dw.withdrawn_at IS NULL AND dw.released_at IS NULL
       AND ((dw.pending_turn IS NULL AND (l.state IN (${Prisma.join(liveDevThreadStates)})
         OR dw.last_wake IS DISTINCT FROM dw.last_run_id
+        OR (dw.id IS NOT NULL AND l.state = 'idle' AND l.request_check_at IS NULL)
         OR (l.state = 'idle' AND dw.id IS NOT NULL
           AND NOT EXISTS (SELECT 1 FROM dev_ticket_coordination assigned
             WHERE assigned.writer_id = l.id AND assigned.kind = 'session')
@@ -199,11 +200,11 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     return
   }
   const closed = thread.settled || thread.archived
-  const awaiting = !queued && !unresolved && writer?.lastRunId && thread.activeRunId === writer.lastRunId
+  const awaiting = !unresolved && writer?.lastRunId && thread.activeRunId === writer.lastRunId
     && !closed && thread.pendingRequestCount > 0 && page.activeTurnVisible
   const approvals = writer && !unresolved ? await ticketChildApprovals(client, page, writer.lastRunId) : []
   const childApproval = approvals.length > 0
-  if (queued && !childApproval) return
+  if (queued && !childApproval && !awaiting) return
   if ((awaiting || childApproval) && writer && !coordinated) {
     coordinated = await ensureQuestionQueue(db, writer, link, routes)
   }
@@ -282,7 +283,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
           : finished ? `T3 Code reported ${finished} for a turn in session ${id}. Read the result with dev_thread_read. `
           + 'Check the evidence against the ticket and acceptance criteria before accepting any claim of completion. '
           + 'Use the same writer for repairs and resolve conflicts on its branch. When authorized, have it merge '
-          + 'after checks and review pass. If already merged, verify the merged change and finish the ticket.'
+          + 'after checks and review pass. Verify the merge and required session receipts before Done.'
           : active ? `Check session ${id} with dev_thread_coordinate status, then question. `
           + 'Use decide for engineering and process choices within the approved brief. Otherwise use escalate. '
           + 'Never interrupt or replace a session to bypass a question, approval or secret.'
@@ -300,24 +301,31 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
 }
 
 export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
-  'prisma' | 'encryptionKeyRing' | 'abortSignal' | 'humanAuthorityAdmission' | 'realtimeTransport' | 'modelClient'>) {
+  'prisma' | 'pgListener' | 'encryptionKeyRing' | 'abortSignal' | 'humanAuthorityAdmission' | 'realtimeTransport' | 'modelClient'>) {
   const { prisma, abortSignal } = deps
   const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
   const seam = createTicketWorkSeam(prisma, deps.humanAuthorityAdmission)
   let running = false
-  let importsRunning = false
+  let queued = false
+  let stopped = false
+  // Maintenance can wait on a remote Computer. A permission request must not queue behind it.
+  const maintenance = (run: () => Promise<unknown>, label: string) => {
+    let busy = false
+    return () => {
+      if (busy || stopped || abortSignal.aborted) return
+      busy = true
+      void run().catch(() => console.warn('[worker.dev-thread] ' + label + ' pending'))
+        .finally(() => { busy = false })
+    }
+  }
+  const imports = maintenance(() => reconcileTicketImports(prisma, resolver, deps.encryptionKeyRing), 'imports')
+  const writers = maintenance(() => reconcileTicketWriters(prisma, resolver, deps.encryptionKeyRing), 'writers')
+  const cards = maintenance(() => retrySetupCards(deps), 'setup cards')
   const tick = async () => {
-    if (abortSignal.aborted || running) return
+    if (stopped || abortSignal.aborted) return
+    if (running) { queued = true; return }
     running = true
     try {
-      if (!importsRunning) {
-        importsRunning = true
-        void reconcileTicketImports(prisma, resolver, deps.encryptionKeyRing)
-          .catch(() => console.warn('[worker.dev-thread] import reconciliation pending'))
-          .finally(() => { importsRunning = false })
-      }
-      await reconcileTicketWriters(prisma, resolver, deps.encryptionKeyRing)
-      await retrySetupCards(deps)
       const batch = await claimDevThreadChecks(prisma, new Date())
       await Promise.all(batch.map(async row => {
         try { await checkDevThreadRequest(prisma, row, resolver, seam, devT3Connection, ticketWorkspaces(prisma), {
@@ -334,9 +342,21 @@ export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
       console.warn('[worker.dev-thread] unable to claim request checks')
     } finally {
       running = false
+      if (queued) { queued = false; void tick() }
     }
   }
-  const timer = setInterval(() => { void tick() }, intervalMs)
+  const wake = () => { void tick() }
+  const unsubscribe = deps.pgListener.subscribe('nessie_t3_ticket_request', wake, { onReconnect: wake })
+  const timer = setInterval(() => {
+    wake()
+    writers()
+    imports()
+    cards()
+  }, intervalMs)
   timer.unref()
-  return () => clearInterval(timer)
+  return () => {
+    stopped = true
+    clearInterval(timer)
+    unsubscribe()
+  }
 }

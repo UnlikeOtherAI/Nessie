@@ -4,6 +4,7 @@ export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from
 export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
 import { exchangeBuilderella } from './builderella-dashboard.js'
 import { handleT3LocalBridgeHeartbeat } from './t3-local-bridge.js'
+import { exchangeTicketWatch } from './t3-ticket-watch.js'
 import { exchangeDevUsage } from './dev-ticket-usage.js'
 import { receiveT3SessionList } from './t3-local-sessions.js'
 import { cancelT3OrganizeTurns, clearT3Organize, prepareT3OrganizeDelivery } from './t3-organize-queue.js'
@@ -17,10 +18,9 @@ import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   ExecutorPlatformFactsSchema,
-  type ExecutorMonitorSnapshot,
-  type BuilderellaReport, type BuilderellaRequest,
+  type ExecutorMonitorSnapshot, type BuilderellaReport, type BuilderellaRequest,
   type T3LocalBridgeReport, type T3LocalBridgeRequest,
-  type T3SessionsReport, type T3SessionsRequest, type T3ThreadUsageReport, type T3ThreadUsageRequest,
+  type T3TicketWatch, type T3SessionsReport, type T3SessionsRequest, type T3ThreadUsageReport, type T3ThreadUsageRequest,
   type ExecutorSoftwareStatus,
   type ExecutorLocalMcpReport,
   type FolderSyncHeartbeatSummary,
@@ -153,7 +153,7 @@ export const reportExecutorHeartbeat = async (
     t3ConnectHost?: string
     t3Sessions?: T3SessionsReport
     t3SessionsServiceOnly?: true
-    t3ThreadUsage?: T3ThreadUsageReport
+    t3TicketAttention?: T3TicketWatch; t3ThreadUsage?: T3ThreadUsageReport
     software?: ExecutorSoftwareStatus
     localMcp?: ExecutorLocalMcpReport
     /** Present, and true, exactly while the owner has paused this team on the computer. */
@@ -166,14 +166,11 @@ export const reportExecutorHeartbeat = async (
   humanAuthority?: HumanAuthorityAdmission,
 ): Promise<{
   existingSessionsAllowed: boolean
-  builderellaSupported?: true
-  builderellaRequests?: BuilderellaRequest[]
-  t3LocalBridgeSupported?: true
-  t3LocalBridgeRequests?: T3LocalBridgeRequest[]
+  builderellaSupported?: true; builderellaRequests?: BuilderellaRequest[]
+  t3LocalBridgeSupported?: true; t3LocalBridgeRequests?: T3LocalBridgeRequest[]
   t3Discovery?: true
-  t3SessionsRequest?: T3SessionsRequest
-  t3SessionsSupported?: true
-  t3ThreadUsageRequest?: T3ThreadUsageRequest
+  t3SessionsRequest?: T3SessionsRequest; t3SessionsSupported?: true
+  t3TicketWatch?: T3TicketWatch; t3ThreadUsageRequest?: T3ThreadUsageRequest
   t3ThreadOrganizeSupported?: true
   monitorRequest?: { expiresAt: string } | null
   devMonitorSupported?: true
@@ -195,9 +192,7 @@ export const reportExecutorHeartbeat = async (
       connectionEpoch: input.connectionEpoch,
       executorId: executor.id,
       ...(input.folderSync === undefined ? {} : { folderSync: input.folderSync }),
-      // The field joins the signed payload exactly when the daemon sent it.
-      // Canonical JSON distinguishes an absent key from a present one, so a
-      // daemon too old to report still verifies the payload it always sent.
+      // Omit absent fields from the signed payload for older Computers.
       ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
       observedAt: input.observedAt,
       ...(input.monitor === undefined ? {} : { monitor: input.monitor }),
@@ -205,6 +200,7 @@ export const reportExecutorHeartbeat = async (
       ...(input.t3SessionsServiceOnly ? { t3SessionsServiceOnly: true } : {}),
       ...(input.builderella ? { builderella: input.builderella } : {}),
       ...(input.t3LocalBridge ? { t3LocalBridge: input.t3LocalBridge } : {}),
+      ...(input.t3TicketAttention ? { t3TicketAttention: input.t3TicketAttention } : {}),
       ...(input.t3ThreadUsage ? { t3ThreadUsage: input.t3ThreadUsage } : {}),
       ...(input.t3ConnectHost === undefined ? {} : { t3ConnectHost: input.t3ConnectHost }),
       ...(input.monitorVersion === undefined ? {} : { monitorVersion: input.monitorVersion }),
@@ -254,6 +250,10 @@ export const reportExecutorHeartbeat = async (
     const t3Bridge = await handleT3LocalBridgeHeartbeat(
       tx, executor, input.t3LocalBridge, t3BridgeAllowed, observedAt, monitorEncryption, now,
     )
+    const t3TicketWatch = dashboardAllowed && !input.t3SessionsServiceOnly && input.t3ConnectHost
+      && executor.t3ConnectHost === input.t3ConnectHost && !executor.ownerPausedAt
+      && (!executor.t3ConnectObservedAt || observedAt > executor.t3ConnectObservedAt)
+      ? await exchangeTicketWatch(tx, executor.id, input.t3TicketAttention, now) : undefined
     const t3ThreadUsageRequest = dashboardAllowed
       ? await exchangeDevUsage(tx, executor.id, input.t3ThreadUsage, observedAt, now) : undefined
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
@@ -346,6 +346,7 @@ export const reportExecutorHeartbeat = async (
       ...(t3BridgeAllowed ? { t3LocalBridgeSupported: true as const } : {}),
       ...(t3Bridge.requests.length ? { t3LocalBridgeRequests: t3Bridge.requests } : {}),
       ...(t3SessionsRequest ? { t3SessionsRequest } : {}),
+      ...(t3TicketWatch ? { t3TicketWatch } : {}),
       ...(t3ThreadUsageRequest ? { t3ThreadUsageRequest } : {}),
       ...(discovery ? { t3Discovery: true as const, t3SessionsSupported: true as const,
         t3ThreadOrganizeSupported: true as const } : {}),

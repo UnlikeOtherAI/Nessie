@@ -159,3 +159,15 @@ dbTest('an active thread is read every five minutes and a quiet one once a day',
     assert.equal(await at(90_000, 100_000), true)
   } finally { await f.cleanup() }
 })
+
+dbTest('signed ticket hints need a current registered writer even when usage is tracked', async () => {
+  const f = await seed()
+  try {
+    const link = await f.link('usage-only')
+    const extra = { t3TicketAttention: { environmentId: f.physical, threadIds: ['usage-only'] } }
+    const reply = await f.beat(after(f.now, 1), extra)
+    assert.equal(reply.t3TicketWatch, undefined)
+    assert.equal((await f.beat(after(f.now, 2), { ...extra, ownerPaused: true })).t3TicketWatch, undefined)
+    assert.deepEqual(await f.db.devThreadLink.findUnique({ where: { id: link.id } }), link)
+  } finally { await f.cleanup() }
+})

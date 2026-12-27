@@ -125,18 +125,22 @@ export const DEV_THREAD_TOOLS = [
     + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
     + 'even if the original T3 session is offline. Null ancestry is unknown. With imports:true inspect verified destinations, '
     + 'their shareable work and pending questions. Pass importRef to inspect one copy. Check imports and merged '
-    + 'evidence separately. Only activity uses limit, before and after. Never duplicate a busy writer.',
-    { sessionId, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
+    + 'evidence separately. To list all ticket sessions and shared status references pass only references:true '
+    + 'and optional after from the previous page. Other modes require sessionId. Never steer a statusOnly reference.',
+    { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
-    ['sessionId'], true),
+    [], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,
     { sessionId, timeoutMs: { type: 'integer', maximum: 30_000 } }, ['sessionId'], true),
   tool('dev_thread_organize', 'Organize ticket session',
     'Move, snooze or retire a specific ticket session.',
     'Change an exact session of this ticket or work unit. Keep its main writer open through review. '
+    + 'Use reference or unreference with sessionId and ticketId to share status with another active ticket '
+    + 'under the same assignment rule. Only the owning ticket can manage the session. '
     + 'Snooze requires snoozedUntil. Use retire only to settle or archive an explicitly superseded writer.',
     { sessionId, workUnitId: { type: 'string', format: 'uuid', description: 'Required when the session is linked to a work unit.' },
-      action: { type: 'string', enum: ['pin', 'unpin', 'snooze', 'unsnooze', 'settle', 'unsettle', 'archive', 'unarchive'] },
+      ticketId: { type: 'string', format: 'uuid' },
+      action: { type: 'string', enum: ['reference', 'unreference', 'pin', 'unpin', 'snooze', 'unsnooze', 'settle', 'unsettle', 'archive', 'unarchive'] },
       snoozedUntil: { type: 'string', format: 'date-time' }, retire: { type: 'boolean', enum: [true] } },
     ['sessionId', 'action'], false),
   tool('dev_thread_group', 'Group ticket session',

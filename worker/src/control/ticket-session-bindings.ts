@@ -1,0 +1,51 @@
+import { Prisma } from '@prisma/client'
+
+// An annotation belongs to two *assignments*, never just a ticket number. Both
+// ends have the same team agent, authorizer, board rule and project audience.
+// Use this predicate on write AND read. Never infer an edge from a branch or title.
+export const eligible = Prisma.sql`
+  FROM dev_ticket_writers d
+  JOIN dev_thread_links l ON l.id = d.id AND l.thread_id = d.session_id AND l.agent_id = d.agent_id
+    AND l.task_id = d.task_id AND l.team_id = d.team_id AND l.organization_id = d.organization_id
+    AND l.project_id = d.project_id AND l.environment_id::text = d.intent->>'environmentId'
+    AND l.remote_project_id = d.intent->>'t3ProjectId'
+  JOIN agent_ticket_work w ON w.id = d.work_id AND w.task_id = d.task_id AND w.agent_id = d.agent_id
+    AND w.organization_id = d.organization_id AND w.project_id = d.project_id
+    AND w.status = 'active' AND w.ended_at IS NULL AND w.delivery_receipt->>'hold' IS NULL
+  JOIN agents a ON a.id = w.agent_id AND a.visibility = 'team' AND a.deleted_at IS NULL
+  JOIN agent_triggers g ON g.id = w.trigger_id AND g.agent_id = w.agent_id
+    AND g.type = 'ticket_changed' AND g.enabled AND g.status = 'active'
+  JOIN tasks src ON src.id = w.task_id AND src.project_id = w.project_id AND src.organization_id = w.organization_id
+    AND src.archived_at IS NULL AND src.assignee_user_id IS NULL AND src.owner_user_id IS NULL
+    AND (src.team_id IS NULL OR src.team_id = d.team_id)
+    AND (src.assignee_agent_id IS NULL OR src.assignee_agent_id = w.agent_id)
+    AND src.assignment_revision = d.assignment_revision AND src.start_generation = d.generation
+    AND (w.start_generation IS NULL OR w.start_generation = d.generation)
+  JOIN agent_ticket_work peer ON peer.agent_id = w.agent_id AND peer.trigger_id = w.trigger_id
+    AND peer.started_by_user_id = w.started_by_user_id AND peer.project_id = w.project_id
+    AND peer.organization_id = w.organization_id AND peer.task_id <> w.task_id
+    AND peer.status = 'active' AND peer.ended_at IS NULL AND peer.delivery_receipt->>'hold' IS NULL
+  JOIN tasks dst ON dst.id = peer.task_id AND dst.project_id = w.project_id AND dst.organization_id = w.organization_id
+    AND dst.board_id IS NOT DISTINCT FROM src.board_id AND dst.archived_at IS NULL
+    AND dst.assignee_user_id IS NULL AND dst.owner_user_id IS NULL AND (dst.team_id IS NULL OR dst.team_id = d.team_id)
+    AND (dst.assignee_agent_id IS NULL OR dst.assignee_agent_id = peer.agent_id)
+    AND (peer.start_generation IS NULL OR peer.start_generation = dst.start_generation)
+  JOIN threads origin ON origin.id = w.thread_id
+  JOIN threads target ON target.id = peer.thread_id AND target.channel_id = origin.channel_id`
+
+export const referenceEdges = Prisma.sql`${eligible}
+  JOIN dev_ticket_session_references ref ON ref.writer_id = d.id AND ref.work_id = peer.id
+    AND ref.assignment_revision = dst.assignment_revision AND ref.generation = dst.start_generation`
+
+/** The owner handles all questions. A dependent ticket needs a status check, never a second intervention. */
+export async function sharedSessionBlocked(db: Prisma.TransactionClient, workId: string, teamId: string) {
+  const blocked = await db.$queryRaw<{ present: boolean }[]>`
+    SELECT true AS present ${referenceEdges}
+    WHERE peer.id = ${workId}::uuid AND d.team_id = ${teamId}::uuid AND d.source = 't3'
+      AND d.work_unit_id IS NULL AND d.released_at IS NULL
+      AND (d.pending_turn IS NOT NULL OR d.intent ? 'importWatch' OR l.state IN ('waiting','failed','closed')
+        OR COALESCE(l.last_checked_at, l.started_at) < now() - interval '1 hour'
+        OR l.updated_at < now() - interval '1 hour')
+    LIMIT 1`
+  return blocked.length > 0
+}

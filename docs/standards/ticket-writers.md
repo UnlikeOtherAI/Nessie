@@ -126,3 +126,24 @@ The ticket agent can recheck with `dev_thread_read` (machine-only). A positive o
 `childApprovalPending: true` and a notice. The same visibility check applies on reads and wakes.
 A missing flag cannot confirm resolution because the scan is bounded and Computers can go offline.
 Verify the outcome in T3 before withdrawing the request. Do not repeat the private notice. Respect the scope of the grant on that Computer.
+
+## Session references and input signals
+
+These are machine-only extensions to the CTO’s existing ticket tools, Dev session
+status and private approval delivery. They introduce no separate user controls.
+
+- Every writer has one controlling ticket. The agent can page through `dev_thread_read`
+  with `references: true` and the returned `after`. This includes ended writers.
+  `dev_thread_organize` with `reference` or `unreference` pairs one owning session
+  with another ticket for status only. Both assignments must be active under the same
+  team agent, project, board, channel, trigger and authorizer. Assignment changes
+  invalidate the reference. No copied turns, grant, duplicate billing or second writer.
+- The Computer can monitor up to 64 registered parent threads independently of the
+  personal feed. A new request sends the parent ID on a signed heartbeat. The API
+  verifies the pairing, epoch, endpoint and current assignment, advances only a
+  matching status check and signals workers after commit. Normal polling remains
+  available on older Computers, on missed signals and beyond the limit.
+- Every check verifies the request and audience again in T3. Only a new eligible
+  question needs classification. Jev receives the permitted question and structural
+  status, never authority to grant a permission. The ticket agent resolves engineering
+  choices. The connection owner retains protected approvals and secrets.

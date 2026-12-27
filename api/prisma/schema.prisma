@@ -6718,6 +6718,7 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  sessionReferences DevTicketSessionReference[]
   /// A terminal work consumes its guarded start generation without taking the ticket lock.
   startGeneration Int? @map("start_generation")
   pendingStartApproval Json? @map("pending_start_approval")
@@ -22036,6 +22037,7 @@ model DevEnvironment {
 /// Partial unique indexes reserve a single writer per ticket and one native
 /// session per machine. Prisma cannot express those predicates.
 model DevTicketWriter {
+  referencesFrom DevTicketSessionReference[]
   workUnitId String? @map("work_unit_id") @db.Uuid
   workUnit WorkUnit? @relation(fields: [workUnitId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   canonicalRepository String? @map("canonical_repository")
@@ -22081,6 +22083,20 @@ model DevTicketWriter {
   coordination       DevTicketCoordination[]
   @@unique([taskId, requestKey])
   @@map("dev_ticket_writers")
+}
+
+/// A status reference from a second assignment. Never another reservation, grant or usage owner.
+model DevTicketSessionReference {
+  workId             String @map("work_id") @db.Uuid
+  work               AgentTicketWork @relation(fields: [workId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  writerId           String @map("writer_id") @db.Uuid
+  writer             DevTicketWriter @relation(fields: [writerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  assignmentRevision Int @map("assignment_revision")
+  generation         Int
+  createdAt          DateTime @default(now()) @map("created_at")
+  @@id([workId, writerId])
+  @@index([writerId])
+  @@map("dev_ticket_session_references")
 }
 
 model DevTicketTurn {

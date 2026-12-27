@@ -211,6 +211,9 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + 'Have the writer update its branch for conflicts and merge its PR when authorized and checks and review pass. '
         + 'After any merge, verify the merged revision even if the session ended. Record evidence, update the checklist '
         + 'and Evals. Keep real holds and unmet criteria open with the specific gap.',
+      'Drive delivery unless the developer opted out for this project. Load the current t3-mcp skill before T3 use. '
+        + 'Check all sessions with dev_thread_read references:true on an hourly discrepancy. '
+        + 'For shared work, reference the related ticket from the owning session. Only the owner steers it.',
       settlementBeforeDone,
       'Use the computers already granted to you. Choose another available computer if one is offline. '
         + 'Active coding sessions wake you automatically when a turn ends, fails, closes, or goes quiet for 15 minutes — '

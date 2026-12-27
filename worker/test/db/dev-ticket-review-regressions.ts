@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { referenceTests } from './dev-ticket-references.js'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
@@ -26,6 +27,7 @@ async function readyWriter(parent: Parent, seed: TicketWorkSeed) {
 }
 
 export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  referenceTests(fixture)
   it('waits for delegated work and the complete page, then reports one end for the exact run', async () => {
     const { ctx, seed } = fixture()
     const f = await readyWriter(ctx, seed)
