@@ -103,7 +103,7 @@
     "write": {
       "title": "Shkruani dhe publikoni një dokument",
       "steps": [
-        "Hapni dokumentin dhe shtypni <strong>Redakto</strong>.",
+        "Hapni dokumentin dhe shtypni <strong>Redakto</strong>. Lexuesit e ekranit e njohin tekstin e ruajtur si dokument dhe redaktuesin si kuti teksti.",
         "Shkruani. Në një dokument që ekziston, ndryshimet ruhen ndërsa shkruani.",
         "Shtypni <strong>Publiko</strong> kur është gati për të tjerët, ose mbajeni si draft. Shtypni <strong>Gati</strong> për të ndaluar redaktimin."
       ],

@@ -103,7 +103,7 @@
     "write": {
       "title": "Skriv og publicér et dokument",
       "steps": [
-        "Åbn dokumentet, og tryk på <strong>Redigér</strong>.",
+        "Åbn dokumentet, og tryk på <strong>Redigér</strong>. Skærmlæsere genkender den gemte tekst som et dokument og under redigering som et tekstfelt.",
         "Skriv. I et dokument, der allerede findes, gemmes dine ændringer, mens du skriver.",
         "Tryk på <strong>Publicér</strong>, når det er klar til andre, eller behold det som kladde. Tryk på <strong>Færdig</strong> for at stoppe redigeringen."
       ],

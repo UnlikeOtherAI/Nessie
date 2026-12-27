@@ -32,7 +32,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   The real shared provider, Finder, editor and nested navigation run over an
   isolated API fixture whose paginated spaces list omits the canonical folder.
   At 1280 and 390 px it checks Columns, Tree and List creation, the exact
-  canonical-space write, failed-read Retry and read-only permissions. Set
+  canonical-space write, failed-read Retry and read-only permissions. Saved
+  rich text must expose a named document with the checklist and exact code
+  intact before and after an edit. Only the editor offers a body textbox.
+  The comment composer remains a separate editable control. Set
   `PROJECT_DOCS_SCREENSHOT_DIRECTORY` outside the worktree to preserve evidence.
   This checks the UI contract; existing API knowledge tests own server access
   and canonical provisioning.

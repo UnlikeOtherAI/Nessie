@@ -234,6 +234,16 @@ try {
       let readBack = state.pages.find((item) => item.title === titleValue)
       assert.ok(readBack, 'normal facade readback contains the new document')
       assert.equal(readBack.latestVersion?.body, creates[0].body.body, 'rendered readback matches the saved document')
+      const reader = page.getByRole('document', { name: 'Document body', exact: true })
+      const checkReader = async () => {
+        await reader.getByText('☐ Check the approval path', { exact: true }).waitFor()
+        await reader.getByText('☑ Keep the receipt', { exact: true }).waitFor()
+        const block = reader.locator('pre > code').filter({ hasText: 'export const approved = true' })
+        assert.equal(await block.textContent(), codeBlockText, 'the reader preserves the exact fenced code')
+        assert.equal(await reader.getAttribute('contenteditable'), 'false')
+        assert.equal(await page.getByRole('textbox', { name: 'Document body', exact: true }).count(), 0)
+      }
+      await checkReader()
       const saved = await inspect()
       await checked(saved, `${view}/${width}/saved-document-detail`)
       await page.screenshot({ path: resolve(output, `saved-document-detail-${view}-${width}.png`) })
@@ -241,6 +251,7 @@ try {
       assert.ok(commentComposer.control.ref, 'saved document exposes an accessible comment composer ref')
       await click('Edit document', 'button')
       await page.getByRole('textbox', { name: 'Document body', exact: true }).waitFor()
+      assert.equal(await reader.count(), 0)
       const editBefore = await inspect()
       await checked(editBefore, `${view}/${width}/existing-document-editor`)
       await page.screenshot({ path: resolve(output, `existing-document-before-edit-${view}-${width}.png`) })
@@ -263,6 +274,8 @@ try {
       assert.ok(readBack?.latestVersion?.body.includes('<pre><code'))
       assert.ok(readBack.latestVersion.body.includes('Edited through the shared page editor.'),
         'the updated document is present in the normal facade readback')
+      await checkReader()
+      await reader.getByText('Edited through the shared page editor.', { exact: true }).waitFor()
       const savedEdit = await inspect()
       await checked(savedEdit, `${view}/${width}/edited-document-detail`)
       await page.screenshot({ path: resolve(output, `edited-document-detail-${view}-${width}.png`) })

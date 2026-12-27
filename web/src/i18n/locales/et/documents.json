@@ -103,7 +103,7 @@
     "write": {
       "title": "Kirjuta ja avalda dokument",
       "steps": [
-        "Ava dokument ja vajuta <strong>Muuda</strong>.",
+        "Ava dokument ja vajuta <strong>Muuda</strong>. Ekraanilugeja tuvastab salvestatud teksti dokumendina ja redaktori tekstiväljana.",
         "Kirjuta. Olemasolevas dokumendis salvestuvad sinu muudatused kirjutamise ajal.",
         "Vajuta <strong>Avalda</strong>, kui see on valmis teistele, või hoia see mustandina. Vajuta <strong>Valmis</strong>, et lõpetada muutmine."
       ],

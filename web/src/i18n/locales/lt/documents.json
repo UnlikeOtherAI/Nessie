@@ -103,7 +103,7 @@
     "write": {
       "title": "Rašykite ir skelbkite dokumentą",
       "steps": [
-        "Atidarykite dokumentą ir paspauskite <strong>Redaguoti</strong>.",
+        "Atidarykite dokumentą ir paspauskite <strong>Redaguoti</strong>. Ekrano skaitytuvai įrašytą tekstą atpažįsta kaip dokumentą, o rengyklę – kaip teksto lauką.",
         "Rašykite. Jau esančiame dokumente pakeitimai išsaugomi, kai rašote.",
         "Paspauskite <strong>Skelbti</strong>, kai jis paruoštas kitiems, arba palikite kaip juodraštį. Paspauskite <strong>Atlikta</strong>, kad baigtumėte redaguoti."
       ],

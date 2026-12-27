@@ -103,7 +103,7 @@
     "write": {
       "title": "Napišite i objavite dokument",
       "steps": [
-        "Otvorite dokument i pritisnite <strong>Izmeni</strong>.",
+        "Otvorite dokument i pritisnite <strong>Izmeni</strong>. Čitači ekrana prepoznaju sačuvani tekst kao dokument, a uređivač kao polje za tekst.",
         "Pišite. U dokumentu koji već postoji, vaše izmene se čuvaju dok kucate.",
         "Pritisnite <strong>Objavi</strong> kada je spreman za druge, ili ga ostavite kao nacrt. Pritisnite <strong>Gotovo</strong> da prestanete da menjate."
       ],

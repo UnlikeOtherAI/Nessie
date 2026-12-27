@@ -103,7 +103,7 @@
     "write": {
       "title": "Tulis dan terbitkan dokumen",
       "steps": [
-        "Buka dokumen dan tekan <strong>Sunting</strong>.",
+        "Buka dokumen dan tekan <strong>Sunting</strong>. Pembaca layar mengenali teks yang disimpan sebagai dokumen dan editor sebagai kotak teks.",
         "Tulis. Pada dokumen yang sudah ada, perubahan Anda disimpan saat Anda mengetik.",
         "Tekan <strong>Terbitkan</strong> saat dokumen siap untuk orang lain, atau simpan sebagai draf. Tekan <strong>Selesai</strong> untuk berhenti menyunting."
       ],
