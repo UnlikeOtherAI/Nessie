@@ -74,19 +74,24 @@ runDatabaseTest('the backfill numbers each project’s tickets by when they were
   const tie = [await ticket(s.projectId, { createdAt: at(2) }), await ticket(s.projectId, { createdAt: at(2) })]
     .map((task) => task.id).sort()
   const elsewhere = await ticket(s.otherProjectId, { createdAt: at(2) })
+  const unassigned = await ticket(null)
   const statement = /UPDATE tasks t SET number = ranked\.number FROM \([\s\S]*?\) ranked WHERE ranked\.id = t\.id/u
     .exec(migrationSql)?.[0]
   assert.ok(statement, 'the migration numbers tickets with one UPDATE')
   const numbers = await prisma.$transaction(async (tx) => {
-    // The migration runs it before the trigger exists, so it runs without it here.
-    await tx.$executeRaw(Prisma.sql`SET LOCAL session_replication_role = replica`)
-    await tx.$executeRaw(Prisma.sql`UPDATE tasks SET number = NULL WHERE organization_id = ${s.organizationId}::uuid`)
-    await tx.$executeRaw(Prisma.sql`${Prisma.raw(statement)} AND t.organization_id = ${s.organizationId}::uuid`)
-    return new Map((await tx.task.findMany({ where: { organizationId: s.organizationId }, select: { id: true, number: true } }))
-      .map((task) => [task.id, task.number]))
+    // Reproduce the pre-trigger table for this transaction. The migration's
+    // unqualified references resolve to this session's copy of the fixture.
+    await tx.$executeRaw`CREATE TEMP TABLE tasks ON COMMIT DROP AS
+      SELECT id, project_id, created_at, NULL::integer AS number FROM tasks
+      WHERE organization_id = ${s.organizationId}::uuid`
+    await tx.$executeRaw`SET LOCAL search_path = pg_temp`
+    await tx.$executeRaw(Prisma.sql`${Prisma.raw(statement)}`)
+    const rows = await tx.$queryRaw<Array<{ id: string; number: number | null }>>`SELECT id, number FROM pg_temp.tasks`
+    return new Map(rows.map((task) => [task.id, task.number]))
   }, { timeout: 30_000 })
   assert.deepEqual([first.id, ...tie, third.id].map((id) => numbers.get(id)), [1, 2, 3, 4])
   assert.equal(numbers.get(elsewhere.id), 1)
+  assert.equal(numbers.get(unassigned.id), null)
 })
 
 runDatabaseTest('a ticket is found by its key, its number or its title, inside the projects searched', async (t) => {
